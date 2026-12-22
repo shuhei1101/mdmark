@@ -1,0 +1,659 @@
+test	Set up job	﻿2026-12-22T14:56:43.2900251Z Current runner version: '2.338.2'
+test	Set up job	2026-12-22T14:56:43.2936561Z ##[group]Runner Image Provisioner
+test	Set up job	2026-12-22T14:56:43.2938379Z Hosted Compute Agent
+test	Set up job	2026-12-22T14:56:43.2939484Z Version: 20261207.648
+test	Set up job	2026-12-22T14:56:43.2940875Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+test	Set up job	2026-12-22T14:56:43.2942259Z Build Date: 2026-12-07T12:11:09Z
+test	Set up job	2026-12-22T14:56:43.2943435Z Worker ID: {c70414c4-e10f-4031-ac68-1dfdddc33152}
+test	Set up job	2026-12-22T14:56:43.2944850Z Region: canadaeast
+test	Set up job	2026-12-22T14:56:43.2945996Z Cloud: Azure
+test	Set up job	2026-12-22T14:56:43.2947664Z ##[endgroup]
+test	Set up job	2026-12-22T14:56:43.2950636Z ##[group]Operating System
+test	Set up job	2026-12-22T14:56:43.2951778Z Ubuntu
+test	Set up job	2026-12-22T14:56:43.2952808Z 26.04.1
+test	Set up job	2026-12-22T14:56:43.2953723Z LTS
+test	Set up job	2026-12-22T14:56:43.2954752Z ##[endgroup]
+test	Set up job	2026-12-22T14:56:43.2955798Z ##[group]Runner Image
+test	Set up job	2026-12-22T14:56:43.2956867Z Image: ubuntu-26.04
+test	Set up job	2026-12-22T14:56:43.2958304Z Version: 20261214.36.1
+test	Set up job	2026-12-22T14:56:43.2960271Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+test	Set up job	2026-12-22T14:56:43.2963430Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+test	Set up job	2026-12-22T14:56:43.2965143Z ##[endgroup]
+test	Set up job	2026-12-22T14:56:43.2967174Z ##[group]GITHUB_TOKEN Permissions
+test	Set up job	2026-12-22T14:56:43.2970332Z Contents: read
+test	Set up job	2026-12-22T14:56:43.2971440Z Metadata: read
+test	Set up job	2026-12-22T14:56:43.2972421Z ##[endgroup]
+test	Set up job	2026-12-22T14:56:43.2975627Z Secret source: Actions
+test	Set up job	2026-12-22T14:56:43.2977266Z Cache mode: write
+test	Set up job	2026-12-22T14:56:43.2979079Z Prepare workflow directory
+test	Set up job	2026-12-22T14:56:43.3658763Z Prepare all required actions
+test	Set up job	2026-12-22T14:56:43.3770683Z Getting action download info
+test	Set up job	2026-12-22T14:56:43.7455873Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+test	Set up job	2026-12-22T14:56:43.8815505Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+test	Set up job	2026-12-22T14:56:43.9763280Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+test	Set up job	2026-12-22T14:56:44.0502562Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+test	Set up job	2026-12-22T14:56:44.2618690Z Complete job name: test
+test	ブランチを取得する	﻿2026-12-22T14:56:44.3642382Z ##[group]Run actions/checkout@v4
+test	ブランチを取得する	2026-12-22T14:56:44.3643814Z with:
+test	ブランチを取得する	2026-12-22T14:56:44.3644675Z   repository: shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T14:56:44.3653734Z   token: ***
+test	ブランチを取得する	2026-12-22T14:56:44.3654604Z   ssh-strict: true
+test	ブランチを取得する	2026-12-22T14:56:44.3655484Z   ssh-user: git
+test	ブランチを取得する	2026-12-22T14:56:44.3656376Z   persist-credentials: true
+test	ブランチを取得する	2026-12-22T14:56:44.3657489Z   clean: true
+test	ブランチを取得する	2026-12-22T14:56:44.3658389Z   sparse-checkout-cone-mode: true
+test	ブランチを取得する	2026-12-22T14:56:44.3659445Z   fetch-depth: 1
+test	ブランチを取得する	2026-12-22T14:56:44.3660407Z   fetch-tags: false
+test	ブランチを取得する	2026-12-22T14:56:44.3661296Z   show-progress: true
+test	ブランチを取得する	2026-12-22T14:56:44.3662193Z   lfs: false
+test	ブランチを取得する	2026-12-22T14:56:44.3663046Z   submodules: false
+test	ブランチを取得する	2026-12-22T14:56:44.3663953Z   set-safe-directory: true
+test	ブランチを取得する	2026-12-22T14:56:44.3664965Z   allow-unsafe-pr-checkout: false
+test	ブランチを取得する	2026-12-22T14:56:44.3666310Z env:
+test	ブランチを取得する	2026-12-22T14:56:44.3667114Z   LAYER: integration
+test	ブランチを取得する	2026-12-22T14:56:44.3669593Z   PATHS: tests/integration/lib/build.test.ts tests/integration/lib/init.test.ts tests/integration/lib/upgrade.test.ts tests/integration/ClaudeCodeプラグイン
+test	ブランチを取得する	2026-12-22T14:56:44.3672164Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T14:56:44.4760081Z Syncing repository: shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T14:56:44.4764426Z ##[group]Getting Git version info
+test	ブランチを取得する	2026-12-22T14:56:44.4766806Z Working directory is '/home/runner/work/mdmark/mdmark'
+test	ブランチを取得する	2026-12-22T14:56:44.4770561Z [command]/usr/bin/git version
+test	ブランチを取得する	2026-12-22T14:56:44.4772486Z git version 2.56.1
+test	ブランチを取得する	2026-12-22T14:56:44.4785198Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T14:56:44.4801147Z Temporarily overriding HOME='/home/runner/work/_temp/df6da47c-fe48-45a5-aed4-f2524521a686' before making global git config changes
+test	ブランチを取得する	2026-12-22T14:56:44.4806362Z Adding repository directory to the temporary git global config as a safe directory
+test	ブランチを取得する	2026-12-22T14:56:44.4810463Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/mdmark/mdmark
+test	ブランチを取得する	2026-12-22T14:56:44.4872053Z Deleting the contents of '/home/runner/work/mdmark/mdmark'
+test	ブランチを取得する	2026-12-22T14:56:44.4876378Z ##[group]Initializing the repository
+test	ブランチを取得する	2026-12-22T14:56:44.4881219Z [command]/usr/bin/git init /home/runner/work/mdmark/mdmark
+test	ブランチを取得する	2026-12-22T14:56:44.5005734Z hint: Using 'master' as the name for the initial branch. This default branch name
+test	ブランチを取得する	2026-12-22T14:56:44.5008603Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test	ブランチを取得する	2026-12-22T14:56:44.5010555Z hint: to use in all of your new repositories, which will suppress this warning,
+test	ブランチを取得する	2026-12-22T14:56:44.5012376Z hint: call:
+test	ブランチを取得する	2026-12-22T14:56:44.5013174Z hint:
+test	ブランチを取得する	2026-12-22T14:56:44.5014283Z hint: 	git config --global init.defaultBranch <name>
+test	ブランチを取得する	2026-12-22T14:56:44.5015638Z hint:
+test	ブランチを取得する	2026-12-22T14:56:44.5017016Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test	ブランチを取得する	2026-12-22T14:56:44.5020529Z hint: 'development'. The just-created branch can be renamed via this command:
+test	ブランチを取得する	2026-12-22T14:56:44.5022198Z hint:
+test	ブランチを取得する	2026-12-22T14:56:44.5023052Z hint: 	git branch -m <name>
+test	ブランチを取得する	2026-12-22T14:56:44.5024530Z hint:
+test	ブランチを取得する	2026-12-22T14:56:44.5025965Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test	ブランチを取得する	2026-12-22T14:56:44.5028621Z Initialized empty Git repository in /home/runner/work/mdmark/mdmark/.git/
+test	ブランチを取得する	2026-12-22T14:56:44.5032573Z [command]/usr/bin/git remote add origin https://github.com/shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T14:56:44.5083206Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T14:56:44.5085217Z ##[group]Disabling automatic garbage collection
+test	ブランチを取得する	2026-12-22T14:56:44.5086787Z [command]/usr/bin/git config --local gc.auto 0
+test	ブランチを取得する	2026-12-22T14:56:44.5116823Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T14:56:44.5118843Z ##[group]Setting up auth
+test	ブランチを取得する	2026-12-22T14:56:44.5123029Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	ブランチを取得する	2026-12-22T14:56:44.5155856Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	ブランチを取得する	2026-12-22T14:56:44.5585750Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	ブランチを取得する	2026-12-22T14:56:44.5619816Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	ブランチを取得する	2026-12-22T14:56:44.5892793Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	ブランチを取得する	2026-12-22T14:56:44.5927692Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	ブランチを取得する	2026-12-22T14:56:44.6200355Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test	ブランチを取得する	2026-12-22T14:56:44.6240318Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T14:56:44.6241854Z ##[group]Fetching the repository
+test	ブランチを取得する	2026-12-22T14:56:44.6250702Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b84aee0618edcf53bc1f8cc09f3558f31253afd1:refs/remotes/origin/docs/guide/feature-folders-and-reference
+test	ブランチを取得する	2026-12-22T14:56:48.6094384Z From https://github.com/shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T14:56:48.6095773Z  * [new ref]         b84aee0618edcf53bc1f8cc09f3558f31253afd1 -> origin/docs/guide/feature-folders-and-reference
+test	ブランチを取得する	2026-12-22T14:56:48.6100698Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T14:56:48.6101580Z ##[group]Determining the checkout info
+test	ブランチを取得する	2026-12-22T14:56:48.6104376Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T14:56:48.6112215Z [command]/usr/bin/git sparse-checkout disable
+test	ブランチを取得する	2026-12-22T14:56:48.6167045Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test	ブランチを取得する	2026-12-22T14:56:48.6200256Z ##[group]Checking out the ref
+test	ブランチを取得する	2026-12-22T14:56:48.6205305Z [command]/usr/bin/git checkout --progress --force -B docs/guide/feature-folders-and-reference refs/remotes/origin/docs/guide/feature-folders-and-reference
+test	ブランチを取得する	2026-12-22T14:56:49.2674590Z Switched to a new branch 'docs/guide/feature-folders-and-reference'
+test	ブランチを取得する	2026-12-22T14:56:49.2683667Z branch 'docs/guide/feature-folders-and-reference' set up to track 'origin/docs/guide/feature-folders-and-reference'.
+test	ブランチを取得する	2026-12-22T14:56:49.2721315Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T14:56:49.2770481Z [command]/usr/bin/git log -1 --format=%H
+test	ブランチを取得する	2026-12-22T14:56:49.2795610Z b84aee0618edcf53bc1f8cc09f3558f31253afd1
+test	Node をインストールする	﻿2026-12-22T14:56:49.3055988Z ##[group]Run actions/setup-node@v4
+test	Node をインストールする	2026-12-22T14:56:49.3056358Z with:
+test	Node をインストールする	2026-12-22T14:56:49.3056566Z   node-version: 24
+test	Node をインストールする	2026-12-22T14:56:49.3056792Z   always-auth: false
+test	Node をインストールする	2026-12-22T14:56:49.3057025Z   check-latest: false
+test	Node をインストールする	2026-12-22T14:56:49.3059722Z   token: ***
+test	Node をインストールする	2026-12-22T14:56:49.3059948Z env:
+test	Node をインストールする	2026-12-22T14:56:49.3060148Z   LAYER: integration
+test	Node をインストールする	2026-12-22T14:56:49.3060794Z   PATHS: tests/integration/lib/build.test.ts tests/integration/lib/init.test.ts tests/integration/lib/upgrade.test.ts tests/integration/ClaudeCodeプラグイン
+test	Node をインストールする	2026-12-22T14:56:49.3061466Z ##[endgroup]
+test	Node をインストールする	2026-12-22T14:56:49.4760778Z Found in cache @ /opt/hostedtoolcache/node/24.24.0/x64
+test	Node をインストールする	2026-12-22T14:56:49.4764939Z (node:2349) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Node をインストールする	2026-12-22T14:56:49.4766514Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Node をインストールする	2026-12-22T14:56:49.4769026Z ##[group]Environment details
+test	Node をインストールする	2026-12-22T14:56:51.6355638Z node: v24.24.0
+test	Node をインストールする	2026-12-22T14:56:51.6356510Z npm: 11.21.3
+test	Node をインストールする	2026-12-22T14:56:51.6356918Z yarn: 1.22.22
+test	Node をインストールする	2026-12-22T14:56:51.6358476Z ##[endgroup]
+test	Ubuntu の apt のリポジトリを有効にする	﻿2026-12-22T14:56:51.6503942Z ##[group]Run if apt-cache policy | grep -q 'ubuntu.com'; then
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6504531Z if apt-cache policy | grep -q 'ubuntu.com'; then
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6504891Z   exit 0
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6505117Z fi
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6505345Z . /etc/os-release
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6505724Z sudo tee /etc/apt/sources.list.d/ubuntu.sources > /dev/null <<EOF
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6506118Z Types: deb
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6506406Z URIs: http://archive.ubuntu.com/ubuntu
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6506922Z Suites: ${VERSION_CODENAME} ${VERSION_CODENAME}-updates ${VERSION_CODENAME}-backports
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6507744Z Components: main restricted universe multiverse
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6508252Z Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6508620Z 
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6508829Z Types: deb
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6509102Z URIs: http://security.ubuntu.com/ubuntu
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6509472Z Suites: ${VERSION_CODENAME}-security
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6509832Z Components: main restricted universe multiverse
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6510242Z Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6510595Z EOF
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6510816Z sudo apt-get update
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6560207Z shell: /usr/bin/bash -e {0}
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6560515Z env:
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6560727Z   LAYER: integration
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6561380Z   PATHS: tests/integration/lib/build.test.ts tests/integration/lib/init.test.ts tests/integration/lib/upgrade.test.ts tests/integration/ClaudeCodeプラグイン
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:51.6562074Z ##[endgroup]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.0971416Z Get:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.1411919Z Get:2 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [243 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.1993437Z Get:3 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [230 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.2420307Z Get:4 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.2692870Z Get:5 http://archive.ubuntu.com/ubuntu resolute InRelease [136 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.3731922Z Get:6 http://security.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [864 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.4835445Z Get:7 http://security.ubuntu.com/ubuntu resolute-security/main Translation-en [189 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.5135279Z Get:8 http://security.ubuntu.com/ubuntu resolute-security/main amd64 c-n-f Metadata [4616 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.5404391Z Get:9 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [684 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.5804905Z Get:10 http://security.ubuntu.com/ubuntu resolute-security/restricted Translation-en [144 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.6093521Z Get:11 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64 c-n-f Metadata [396 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.6373607Z Get:12 http://security.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [628 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.6381671Z Get:13 http://archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.6751464Z Get:14 http://security.ubuntu.com/ubuntu resolute-security/universe Translation-en [127 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.7036713Z Get:15 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 c-n-f Metadata [3552 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.7305892Z Get:16 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.7579125Z Get:17 http://security.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.7802746Z Get:18 http://archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.7849404Z Get:19 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:53.9107844Z Get:20 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 Packages [1483 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:54.2656548Z Get:21 http://archive.ubuntu.com/ubuntu resolute/main Translation-en [524 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:54.3674160Z Get:22 http://archive.ubuntu.com/ubuntu resolute/main amd64 c-n-f Metadata [32.4 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:54.4501017Z Get:23 http://archive.ubuntu.com/ubuntu resolute/restricted amd64v3 Packages [152 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:54.5370213Z Get:24 http://archive.ubuntu.com/ubuntu resolute/restricted Translation-en [25.8 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:54.6193571Z Get:25 http://archive.ubuntu.com/ubuntu resolute/restricted amd64 c-n-f Metadata [388 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:54.7014087Z Get:26 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 Packages [16.3 MB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:55.2769343Z Get:27 http://archive.ubuntu.com/ubuntu resolute/universe Translation-en [6329 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:55.5294570Z Get:28 http://archive.ubuntu.com/ubuntu resolute/universe amd64 c-n-f Metadata [313 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:55.6138088Z Get:29 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64v3 Packages [291 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:55.6983358Z Get:30 http://archive.ubuntu.com/ubuntu resolute/multiverse Translation-en [127 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:55.7810273Z Get:31 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64 c-n-f Metadata [8276 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:55.9847553Z Get:32 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1091 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:56.0774372Z Get:33 http://archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [238 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:56.1606981Z Get:34 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 c-n-f Metadata [5756 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:56.2428063Z Get:35 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [790 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:56.3318186Z Get:36 http://archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [167 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:56.4149503Z Get:37 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64 c-n-f Metadata [392 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:56.4972229Z Get:38 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [818 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:56.5863422Z Get:39 http://archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [186 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:56.6692037Z Get:40 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 c-n-f Metadata [4704 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:56.7513117Z Get:41 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:56.8337691Z Get:42 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:56.9159985Z Get:43 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64 c-n-f Metadata [256 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:56.9978778Z Get:44 http://archive.ubuntu.com/ubuntu resolute-backports/main amd64 c-n-f Metadata [112 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:57.0799121Z Get:45 http://archive.ubuntu.com/ubuntu resolute-backports/restricted amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:57.2850108Z Get:46 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64v3 Packages [3144 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:57.3670670Z Get:47 http://archive.ubuntu.com/ubuntu resolute-backports/universe Translation-en [7988 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:57.4491634Z Get:48 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64 c-n-f Metadata [116 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:56:57.5312660Z Get:49 http://archive.ubuntu.com/ubuntu resolute-backports/multiverse amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:57:00.6064330Z Fetched 32.6 MB in 5s (7200 kB/s)
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T14:57:01.3708557Z Reading package lists...
+test	依存とブラウザを復元する	﻿2026-12-22T14:57:01.4731053Z ##[group]Run actions/cache/restore@v4
+test	依存とブラウザを復元する	2026-12-22T14:57:01.4731510Z with:
+test	依存とブラウザを復元する	2026-12-22T14:57:01.4731915Z   path: node_modules
+test	依存とブラウザを復元する	vscode/node_modules
+test	依存とブラウザを復元する	~/.cache/ms-playwright
+test	依存とブラウザを復元する	
+test	依存とブラウザを復元する	2026-12-22T14:57:01.4732689Z   key: test-deps-Linux-b52de7069e0902520a7a4203940c1cbf05c2852f89012c6b66fd413db0524770
+test	依存とブラウザを復元する	2026-12-22T14:57:01.4733323Z   enableCrossOsArchive: false
+test	依存とブラウザを復元する	2026-12-22T14:57:01.4733618Z   fail-on-cache-miss: false
+test	依存とブラウザを復元する	2026-12-22T14:57:01.4733886Z   lookup-only: false
+test	依存とブラウザを復元する	2026-12-22T14:57:01.4734117Z env:
+test	依存とブラウザを復元する	2026-12-22T14:57:01.4734324Z   LAYER: integration
+test	依存とブラウザを復元する	2026-12-22T14:57:01.4735020Z   PATHS: tests/integration/lib/build.test.ts tests/integration/lib/init.test.ts tests/integration/lib/upgrade.test.ts tests/integration/ClaudeCodeプラグイン
+test	依存とブラウザを復元する	2026-12-22T14:57:01.4735778Z ##[endgroup]
+test	依存とブラウザを復元する	2026-12-22T14:57:01.5957890Z (node:2536) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	依存とブラウザを復元する	2026-12-22T14:57:01.5959373Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	依存とブラウザを復元する	2026-12-22T14:57:01.7582194Z Cache hit for: test-deps-Linux-b52de7069e0902520a7a4203940c1cbf05c2852f89012c6b66fd413db0524770
+test	依存とブラウザを復元する	2026-12-22T14:57:01.7747870Z (node:2536) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+test	依存とブラウザを復元する	2026-12-22T14:57:02.8883536Z Received 155189248 of 570917882 (27.2%), 147.6 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T14:57:03.8949389Z Received 406847488 of 570917882 (71.3%), 193.7 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T14:57:04.4712640Z Received 570917882 of 570917882 (100.0%), 210.6 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T14:57:04.4714417Z Cache Size: ~544 MB (570917882 B)
+test	依存とブラウザを復元する	2026-12-22T14:57:04.4830325Z [command]/usr/bin/tar -xf /home/runner/work/_temp/715e9079-0390-4949-b80f-596d74ac2a03/cache.tzst -P -C /home/runner/work/mdmark/mdmark --use-compress-program unzstd
+test	依存とブラウザを復元する	2026-12-22T14:57:09.3624329Z Cache restored successfully
+test	依存とブラウザを復元する	2026-12-22T14:57:09.3948974Z Cache restored from key: test-deps-Linux-b52de7069e0902520a7a4203940c1cbf05c2852f89012c6b66fd413db0524770
+test	Chromium の OS のライブラリを入れる	﻿2026-12-22T14:57:09.4513465Z ##[group]Run npx playwright install-deps chromium
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:09.4513916Z npx playwright install-deps chromium
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:09.4562131Z shell: /usr/bin/bash -e {0}
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:09.4562535Z env:
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:09.4562744Z   LAYER: integration
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:09.4564096Z   PATHS: tests/integration/lib/build.test.ts tests/integration/lib/init.test.ts tests/integration/lib/upgrade.test.ts tests/integration/ClaudeCodeプラグイン
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:09.4565270Z ##[endgroup]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:12.1425095Z Installing dependencies...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:12.1503150Z Switching to root user to install dependencies...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:12.2961734Z Hit:1 http://archive.ubuntu.com/ubuntu resolute InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:12.3076082Z Hit:2 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:12.3155962Z Hit:3 http://archive.ubuntu.com/ubuntu resolute-updates InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:12.3419789Z Hit:4 http://archive.ubuntu.com/ubuntu resolute-backports InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:12.4434202Z Hit:5 http://security.ubuntu.com/ubuntu resolute-security InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.3680941Z Reading package lists...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.3953843Z Reading package lists...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.5714370Z Building dependency tree...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.5722036Z Reading state information...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6048666Z libasound2t64 is already the newest version (1.2.15.3-1ubuntu1.3).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6049429Z libasound2t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6050138Z libatk-bridge2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6050857Z libatk-bridge2.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6051525Z libatk1.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6052155Z libatk1.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6052807Z libatspi2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6053467Z libatspi2.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6054079Z libcairo2 is already the newest version (1.18.4-3).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6054663Z libcairo2 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6055261Z libcups2t64 is already the newest version (2.4.16-1ubuntu1.6).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6055857Z libcups2t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6056461Z libdbus-1-3 is already the newest version (1.16.2-2ubuntu4.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6057039Z libdbus-1-3 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6057837Z libdrm2 is already the newest version (2.4.134-3~ubuntu0.26.04.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6058439Z libdrm2 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6059026Z libgbm1 is already the newest version (26.2.4-1ubuntu1~26.04.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6059598Z libgbm1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6060212Z libglib2.0-0t64 is already the newest version (2.88.0-1ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6060837Z libglib2.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6061449Z libnspr4 is already the newest version (2:4.38.2-1ubuntu1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6062032Z libnspr4 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6062614Z libnss3 is already the newest version (2:3.120-1ubuntu2.2).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6063170Z libnss3 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6063747Z libx11-6 is already the newest version (2:1.8.13-1ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6064326Z libx11-6 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6064881Z libxcb1 is already the newest version (1.17.0-2ubuntu1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6065490Z libxcb1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6066127Z libxcomposite1 is already the newest version (1:0.4.6-1build1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6066742Z libxcomposite1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6067483Z libxdamage1 is already the newest version (1:1.1.7-1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6068059Z libxdamage1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6068636Z libxext6 is already the newest version (2:1.3.4-1build3).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6069185Z libxext6 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6069784Z libxfixes3 is already the newest version (1:6.0.0-2build2).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6070962Z libxfixes3 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6071528Z libxkbcommon0 is already the newest version (1.13.1-1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6072098Z libxkbcommon0 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6072706Z libxrandr2 is already the newest version (2:1.5.4-1build1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6073344Z libxrandr2 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6073932Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6074782Z fonts-noto-color-emoji is already the newest version (2.051-1build1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6075561Z libfontconfig1 is already the newest version (2.17.1-3ubuntu1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6076167Z libfontconfig1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6076831Z libfreetype6 is already the newest version (2.14.2+dfsg-1ubuntu0.2).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6077670Z libfreetype6 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6078548Z fonts-liberation is already the newest version (1:2.1.5-3build1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6079200Z fonts-liberation set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.6729096Z Solving dependencies...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.7612278Z The following additional packages will be installed:
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.7617899Z   libpangocairo-1.0-0 libpangoft2-1.0-0 xfonts-encodings xfonts-utils
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.7624680Z Recommended packages:
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.7625206Z   fonts-ipafont-mincho fonts-tlwg-loma
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.7878465Z The following NEW packages will be installed:
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.7879367Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.7887653Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.7888338Z   xfonts-utils
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.7893186Z The following packages will be upgraded:
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.7897706Z   libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.9707725Z 3 upgraded, 9 newly installed, 0 to remove and 94 not upgraded.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.9708725Z Need to get 22.2 MB of archives.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.9709460Z After this operation, 80.2 MB of additional disk space will be used.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:13.9710738Z Get:1 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-ipafont-gothic all 00303-23ubuntu1 [3703 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:14.7424318Z Get:2 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 fonts-freefont-ttf all 20211204+svn4273-4build1 [5656 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:14.9496668Z Get:3 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-tlwg-loma-otf all 1:0.7.3-1build1 [106 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:15.0325286Z Get:4 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-unifont all 1:16.0.04-1build1 [3169 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:15.2015772Z Get:5 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-wqy-zenhei all 0.9.45-8build1 [7863 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:15.4700873Z Get:6 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangocairo-1.0-0 amd64 1.57.0-1ubuntu0.1 [29.3 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:15.5526110Z Get:7 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangoft2-1.0-0 amd64 1.57.0-1ubuntu0.1 [52.9 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:15.6351175Z Get:8 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpango-1.0-0 amd64 1.57.0-1ubuntu0.1 [236 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:15.7189988Z Get:9 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-encodings all 1:1.0.5-0ubuntu3 [576 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:15.8059076Z Get:10 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-utils amd64 1:7.7+7build1 [97.3 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:15.8885817Z Get:11 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-cyrillic all 1:1.0.5+nmu1build1 [384 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:15.9737282Z Get:12 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-scalable all 1:1.0.3-1.3build1 [304 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3095365Z Fetched 22.2 MB in 2s (10.2 MB/s)
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3356375Z Selecting previously unselected package fonts-ipafont-gothic.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3683203Z (Reading database ... 
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3684189Z (Reading database ... 5%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3684516Z (Reading database ... 10%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3684804Z (Reading database ... 15%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3685084Z (Reading database ... 20%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3685512Z (Reading database ... 25%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3685989Z (Reading database ... 30%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3686462Z (Reading database ... 35%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3686949Z (Reading database ... 40%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3687614Z (Reading database ... 45%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.3688073Z (Reading database ... 50%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.4527170Z (Reading database ... 55%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.5543504Z (Reading database ... 60%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.5960262Z (Reading database ... 65%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.6334967Z (Reading database ... 70%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.6725535Z (Reading database ... 75%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.7939300Z (Reading database ... 80%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:16.9458634Z (Reading database ... 85%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.1886894Z (Reading database ... 90%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.3622897Z (Reading database ... 95%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.3623609Z (Reading database ... 100%
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.3624240Z (Reading database ... 214874 files and directories currently installed.)
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.3668095Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-23ubuntu1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.3766913Z Unpacking fonts-ipafont-gothic (00303-23ubuntu1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.4449492Z Selecting previously unselected package fonts-freefont-ttf.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.4586256Z Preparing to unpack .../01-fonts-freefont-ttf_20211204+svn4273-4build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.4594113Z Unpacking fonts-freefont-ttf (20211204+svn4273-4build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.5435439Z Selecting previously unselected package fonts-tlwg-loma-otf.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.5573746Z Preparing to unpack .../02-fonts-tlwg-loma-otf_1%3a0.7.3-1build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.5580095Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.5813972Z Selecting previously unselected package fonts-unifont.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.5952163Z Preparing to unpack .../03-fonts-unifont_1%3a16.0.04-1build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.5961088Z Unpacking fonts-unifont (1:16.0.04-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.7098573Z Selecting previously unselected package fonts-wqy-zenhei.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.7240015Z Preparing to unpack .../04-fonts-wqy-zenhei_0.9.45-8build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.7391807Z Unpacking fonts-wqy-zenhei (0.9.45-8build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.8498063Z Preparing to unpack .../05-libpangocairo-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.8535630Z Unpacking libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.8994788Z Preparing to unpack .../06-libpangoft2-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.9014537Z Unpacking libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.9397132Z Preparing to unpack .../07-libpango-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.9417587Z Unpacking libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.9677965Z Selecting previously unselected package xfonts-encodings.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.9816095Z Preparing to unpack .../08-xfonts-encodings_1%3a1.0.5-0ubuntu3_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:17.9822231Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu3) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.0131902Z Selecting previously unselected package xfonts-utils.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.0270684Z Preparing to unpack .../09-xfonts-utils_1%3a7.7+7build1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.0277550Z Unpacking xfonts-utils (1:7.7+7build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.0675839Z Selecting previously unselected package xfonts-cyrillic.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.0814919Z Preparing to unpack .../10-xfonts-cyrillic_1%3a1.0.5+nmu1build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.0822606Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.1186059Z Selecting previously unselected package xfonts-scalable.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.1323081Z Preparing to unpack .../11-xfonts-scalable_1%3a1.0.3-1.3build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.1331501Z Unpacking xfonts-scalable (1:1.0.3-1.3build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.1798554Z Setting up libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.1818910Z Setting up fonts-wqy-zenhei (0.9.45-8build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.1965912Z Setting up fonts-freefont-ttf (20211204+svn4273-4build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.1984396Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.2004521Z Setting up xfonts-encodings (1:1.0.5-0ubuntu3) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.2024397Z Setting up fonts-ipafont-gothic (00303-23ubuntu1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.2086775Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.2102351Z Setting up libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.2139720Z Setting up libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.2158103Z Setting up fonts-unifont (1:16.0.04-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.2178792Z Setting up xfonts-utils (1:7.7+7build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.2239317Z Setting up xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.2909178Z Setting up xfonts-scalable (1:1.0.3-1.3build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.3332828Z Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.3686485Z Processing triggers for man-db (2.13.1-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.3712459Z Not building database; man-db/auto-update is not 'true'.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:18.3727245Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1415006Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1415947Z Running kernel seems to be up-to-date.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1416375Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1416587Z Restarting services...
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1511147Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1511768Z Service restarts being deferred:
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1515393Z  systemctl restart hosted-compute-agent.service
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1515750Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1516475Z No containers need to be restarted.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1516810Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1517042Z No user sessions are running outdated binaries.
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1517757Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T14:57:19.1518135Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+test	結合テストの道具を用意する	﻿2026-12-22T14:57:20.2459561Z ##[group]Run sudo apt-get update
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2459962Z sudo apt-get update
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2460244Z sudo apt-get install -y tmux xvfb
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2460565Z sudo loginctl enable-linger "$USER"
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2460866Z uid=$(id -u)
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2461142Z # ランナーの実測（待たずにソケットがあった。1 秒の刻みで 1 回未満）の 10 倍
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2461445Z n=0
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2461689Z until [ -S "/run/user/$uid/bus" ]; do
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2461982Z   n=$((n+1))
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2462218Z   if [ "$n" -ge 10 ]; then
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2462522Z     echo "systemd のユーザーのマネージャーが 10 秒で起動しません" >&2
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2462850Z     exit 1
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2463064Z   fi
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2463272Z   sleep 1
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2463479Z done
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2463753Z echo "XDG_RUNTIME_DIR=/run/user/$uid" >> "$GITHUB_ENV"
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2464284Z echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus" >> "$GITHUB_ENV"
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2501629Z shell: /usr/bin/bash -e {0}
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2501893Z env:
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2502095Z   LAYER: integration
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2502724Z   PATHS: tests/integration/lib/build.test.ts tests/integration/lib/init.test.ts tests/integration/lib/upgrade.test.ts tests/integration/ClaudeCodeプラグイン
+test	結合テストの道具を用意する	2026-12-22T14:57:20.2503392Z ##[endgroup]
+test	結合テストの道具を用意する	2026-12-22T14:57:20.3965834Z Hit:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease
+test	結合テストの道具を用意する	2026-12-22T14:57:20.4541627Z Hit:2 http://security.ubuntu.com/ubuntu resolute-security InRelease
+test	結合テストの道具を用意する	2026-12-22T14:57:20.5659038Z Hit:3 http://archive.ubuntu.com/ubuntu resolute InRelease
+test	結合テストの道具を用意する	2026-12-22T14:57:20.6485125Z Hit:4 http://archive.ubuntu.com/ubuntu resolute-updates InRelease
+test	結合テストの道具を用意する	2026-12-22T14:57:20.7308992Z Hit:5 http://archive.ubuntu.com/ubuntu resolute-backports InRelease
+test	結合テストの道具を用意する	2026-12-22T14:57:21.6997187Z Reading package lists...
+test	結合テストの道具を用意する	2026-12-22T14:57:21.7332475Z Reading package lists...
+test	結合テストの道具を用意する	2026-12-22T14:57:21.9170252Z Building dependency tree...
+test	結合テストの道具を用意する	2026-12-22T14:57:21.9177165Z Reading state information...
+test	結合テストの道具を用意する	2026-12-22T14:57:21.9525872Z tmux is already the newest version (3.6a-2ubuntu0.3).
+test	結合テストの道具を用意する	2026-12-22T14:57:21.9526586Z tmux set to manually installed.
+test	結合テストの道具を用意する	2026-12-22T14:57:21.9527599Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+test	結合テストの道具を用意する	2026-12-22T14:57:22.0252245Z Solving dependencies...
+test	結合テストの道具を用意する	2026-12-22T14:57:22.1499464Z 0 upgraded, 0 newly installed, 0 to remove and 94 not upgraded.
+test	部分実行の指定を分ける	﻿2026-12-22T14:57:22.1705428Z ##[group]Run vitest=()
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1705744Z vitest=()
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1705983Z vscode=false
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1706428Z # PATHS は空白で区切った並びのため、引用符で囲まずに分ける
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1706745Z # shellcheck disable=SC2086
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1707042Z for path in $PATHS; do
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1707554Z   if [[ "$path" == vscode/* ]]; then
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1707958Z     vscode=true
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1708204Z   else
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1708428Z     vitest+=("$path")
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1708695Z   fi
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1708904Z done
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1709172Z echo "vitest=${vitest[*]}" >> "$GITHUB_OUTPUT"
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1709537Z echo "vscode=$vscode" >> "$GITHUB_OUTPUT"
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1746343Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1746713Z env:
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1746929Z   LAYER: integration
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1747844Z   PATHS: tests/integration/lib/build.test.ts tests/integration/lib/init.test.ts tests/integration/lib/upgrade.test.ts tests/integration/ClaudeCodeプラグイン
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1748553Z   XDG_RUNTIME_DIR: /run/user/1001
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1748890Z   DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/1001/bus
+test	部分実行の指定を分ける	2026-12-22T14:57:22.1749228Z ##[endgroup]
+test	結合テストを回す	﻿2026-12-22T14:57:22.1851614Z ##[group]Run if [ -z "$PATHS" ]; then
+test	結合テストを回す	2026-12-22T14:57:22.1851963Z if [ -z "$PATHS" ]; then
+test	結合テストを回す	2026-12-22T14:57:22.1852294Z   npm run test:integration 2>&1 | tee test.log
+test	結合テストを回す	2026-12-22T14:57:22.1852610Z else
+test	結合テストを回す	2026-12-22T14:57:22.1852858Z   # VITEST_PATHS は空白で区切った並びのため、引用符で囲まずに分ける
+test	結合テストを回す	2026-12-22T14:57:22.1853182Z   # shellcheck disable=SC2086
+test	結合テストを回す	2026-12-22T14:57:22.1853602Z   npx vitest run --project 'integration*' $VITEST_PATHS 2>&1 | tee test.log
+test	結合テストを回す	2026-12-22T14:57:22.1854021Z fi
+test	結合テストを回す	2026-12-22T14:57:22.1885336Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+test	結合テストを回す	2026-12-22T14:57:22.1885700Z env:
+test	結合テストを回す	2026-12-22T14:57:22.1885900Z   LAYER: integration
+test	結合テストを回す	2026-12-22T14:57:22.1886527Z   PATHS: tests/integration/lib/build.test.ts tests/integration/lib/init.test.ts tests/integration/lib/upgrade.test.ts tests/integration/ClaudeCodeプラグイン
+test	結合テストを回す	2026-12-22T14:57:22.1887232Z   XDG_RUNTIME_DIR: /run/user/1001
+test	結合テストを回す	2026-12-22T14:57:22.1887816Z   DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/1001/bus
+test	結合テストを回す	2026-12-22T14:57:22.1888189Z   XDG_CONFIG_HOME: 
+test	結合テストを回す	2026-12-22T14:57:22.1888816Z   VITEST_PATHS: tests/integration/lib/build.test.ts tests/integration/lib/init.test.ts tests/integration/lib/upgrade.test.ts tests/integration/ClaudeCodeプラグイン
+test	結合テストを回す	2026-12-22T14:57:22.1889485Z ##[endgroup]
+test	結合テストを回す	2026-12-22T14:57:23.2308931Z 
+test	結合テストを回す	2026-12-22T14:57:23.2339230Z  RUN  v5.0.4 /home/runner/work/mdmark/mdmark
+test	結合テストを回す	2026-12-22T14:57:23.2349013Z 
+test	結合テストを回す	2026-12-22T14:58:26.7031668Z  ✓  integration-node  tests/integration/lib/upgrade.test.ts (28 tests) 53669ms
+test	結合テストを回す	2026-12-22T14:58:26.7033386Z    ✓ test_normal 567ms
+test	結合テストを回す	2026-12-22T14:58:26.7034491Z    ✓ test_normal_when_settings 522ms
+test	結合テストを回す	2026-12-22T14:58:26.7035547Z    ✓ test_normal_when_plan 715ms
+test	結合テストを回す	2026-12-22T14:58:26.7036595Z    ✓ test_normal_when_value_asked 634ms
+test	結合テストを回す	2026-12-22T14:58:26.7038902Z    ✓ test_normal_when_version_missing 1343ms
+test	結合テストを回す	2026-12-22T14:58:26.7040055Z    ✓ test_normal_when_up_to_date 477ms
+test	結合テストを回す	2026-12-22T14:58:26.7041180Z    ✓ test_normal_when_destructive_with_yes 519ms
+test	結合テストを回す	2026-12-22T14:58:26.7042255Z    ✓ test_normal_when_reapplied 987ms
+test	結合テストを回す	2026-12-22T14:58:26.7043328Z    ✓ test_normal_when_tag_vocabulary_dropped 621ms
+test	結合テストを回す	2026-12-22T14:58:26.7044578Z    ✓ test_error_when_destructive_declined 400ms
+test	結合テストを回す	2026-12-22T14:58:26.7045740Z    ✓ test_error_when_step_fails 442ms
+test	結合テストを回す	2026-12-22T14:58:26.7047248Z    ✓ test_error_when_check_fails 675ms
+test	結合テストを回す	2026-12-22T14:58:26.7048556Z    ✓ test_error_when_local_version_newer 372ms
+test	結合テストを回す	2026-12-22T14:58:26.7049759Z    ✓ test_error_when_version_format_invalid 415ms
+test	結合テストを回す	2026-12-22T14:58:26.7050911Z    ✓ test_error_when_answer_missing 341ms
+test	結合テストを回す	2026-12-22T14:58:26.7052022Z    ✓ test_error_when_steps_invalid 360ms
+test	結合テストを回す	2026-12-22T14:58:26.7053147Z    ✓ test_error_when_config_missing 332ms
+test	結合テストを回す	2026-12-22T14:58:26.7054229Z    ✓ test_error_when_diagram_drift 474ms
+test	結合テストを回す	2026-12-22T14:58:26.7055421Z    ✓ test_normal_when_retired_diagrams_migrated 1666ms
+test	結合テストを回す	2026-12-22T14:58:26.7056665Z    ✓ test_normal_when_retired_er_migrated 665ms
+test	結合テストを回す	2026-12-22T14:58:26.7058886Z    ✓ test_normal_when_retired_map_options_migrated 1777ms
+test	結合テストを回す	2026-12-22T14:58:26.7060150Z    ✓ test_normal_when_document_marks_migrated 1199ms
+test	結合テストを回す	2026-12-22T14:58:26.7061800Z    ✓ test_error_when_local_version_develop 507ms
+test	結合テストを回す	2026-12-22T14:58:26.7062986Z    ✓ test_normal_when_cli_built_from_develop 569ms
+test	結合テストを回す	2026-12-22T14:58:26.7064251Z    ✓ test_error_when_develop_build_has_unreleased_steps 377ms
+test	結合テストを回す	2026-12-22T14:58:26.7065464Z    ✓ test_error_when_build_out_of_schema 466ms
+test	結合テストを回す	2026-12-22T14:58:26.7066592Z    ✓ test_error_when_index_points_outside 402ms
+test	結合テストを回す	2026-12-22T14:58:26.7067992Z    ✓ test_error_when_document_outside_config_dir 421ms
+test	結合テストを回す	2026-12-22T14:58:49.2017165Z  ✓  integration-node  tests/integration/lib/build.test.ts (10 tests) 76637ms
+test	結合テストを回す	2026-12-22T14:58:49.2020838Z    ✓ test_normal 16529ms
+test	結合テストを回す	2026-12-22T14:58:49.2022050Z    ✓ test_normal_when_version_given 14064ms
+test	結合テストを回す	2026-12-22T14:58:49.2022985Z    ✓ test_error_when_version_format_invalid 722ms
+test	結合テストを回す	2026-12-22T14:58:49.2023731Z    ✓ test_error_when_dist_file_too_large 3537ms
+test	結合テストを回す	2026-12-22T14:58:49.2025322Z    ✓ test_error_when_api_missing_in_baseline_browser 10667ms
+test	結合テストを回す	2026-12-22T14:58:49.2026837Z    ✓ test_error_when_schema_changed_without_steps 811ms
+test	結合テストを回す	2026-12-22T14:58:49.2028398Z    ✓ test_error_when_next_steps_left_in_release 805ms
+test	結合テストを回す	2026-12-22T14:58:49.2029834Z    ✓ test_error_when_steps_invalid 835ms
+test	結合テストを回す	2026-12-22T14:58:49.2031086Z    ✓ test_normal_when_released_migrations_kept 18607ms
+test	結合テストを回す	2026-12-22T14:58:49.2032360Z    ✓ test_normal_when_develop 9792ms
+test	結合テストを回す	2026-12-22T14:58:56.4777244Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/check.test.ts (9 tests) 6618ms
+test	結合テストを回す	2026-12-22T14:58:56.4779414Z    ✓ test_normal 554ms
+test	結合テストを回す	2026-12-22T14:58:56.4780581Z    ✓ test_normal_when_drift 801ms
+test	結合テストを回す	2026-12-22T14:58:56.4781821Z    ✓ test_error_when_config_missing 385ms
+test	結合テストを回す	2026-12-22T14:58:56.4783117Z    ✓ test_normal_when_base_given 1273ms
+test	結合テストを回す	2026-12-22T14:58:56.4784213Z    ✓ test_normal_when_plain_md_has_marks 873ms
+test	結合テストを回す	2026-12-22T14:58:56.4785080Z    ✓ test_error_when_project_dir_missing 399ms
+test	結合テストを回す	2026-12-22T14:58:56.4786076Z    ✓ test_normal_when_text_and_key 1174ms
+test	結合テストを回す	2026-12-22T14:58:56.4786732Z    ✓ test_normal_when_include_targets_missing 787ms
+test	結合テストを回す	2026-12-22T14:58:56.4787621Z    ✓ test_normal_when_annotations 370ms
+test	結合テストを回す	2026-12-22T14:58:57.9395749Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/setup-start-server.test.ts (14 tests) 30471ms
+test	結合テストを回す	2026-12-22T14:58:57.9397096Z    ✓ test_normal 2121ms
+test	結合テストを回す	2026-12-22T14:58:57.9398151Z    ✓ test_normal_when_already_running 2976ms
+test	結合テストを回す	2026-12-22T14:58:57.9399121Z    ✓ test_normal_when_unit_not_listening 2520ms
+test	結合テストを回す	2026-12-22T14:58:57.9400239Z    ✓ test_normal_when_unit_outdated 3609ms
+test	結合テストを回す	2026-12-22T14:58:57.9401275Z    ✓ test_normal_when_moved_from_tmux 2643ms
+test	結合テストを回す	2026-12-22T14:58:57.9402256Z    ✓ test_normal_when_tmux 1690ms
+test	結合テストを回す	2026-12-22T14:58:57.9403653Z    ✓ test_normal_when_tmux_already_running 1774ms
+test	結合テストを回す	2026-12-22T14:58:57.9407557Z    ✓ test_normal_when_session_stale 1462ms
+test	結合テストを回す	2026-12-22T14:58:57.9408596Z    ✓ test_normal_when_fixed_to_tmux 3727ms
+test	結合テストを回す	2026-12-22T14:58:57.9409790Z    ✓ test_normal_when_launcher_argument_is_tmux 3488ms
+test	結合テストを回す	2026-12-22T14:58:57.9410736Z    ✓ test_error_when_port_in_use 349ms
+test	結合テストを回す	2026-12-22T14:58:57.9411818Z    ✓ test_error_when_server_exited 956ms
+test	結合テストを回す	2026-12-22T14:58:57.9412987Z    ✓ test_error_when_start_timed_out 2992ms
+test	結合テストを回す	2026-12-22T14:58:59.3193028Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/guide-notice.test.ts (7 tests) 779ms
+test	結合テストを回す	2026-12-22T14:59:05.2317633Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/apply-template.test.ts (7 tests) 5244ms
+test	結合テストを回す	2026-12-22T14:59:05.2322999Z    ✓ test_normal 719ms
+test	結合テストを回す	2026-12-22T14:59:05.2323787Z    ✓ test_normal_when_overwriting 1282ms
+test	結合テストを回す	2026-12-22T14:59:05.2324902Z    ✓ test_normal_when_dir_given 850ms
+test	結合テストを回す	2026-12-22T14:59:05.2325961Z    ✓ test_error_when_css_exists 693ms
+test	結合テストを回す	2026-12-22T14:59:05.2327065Z    ✓ test_error_when_config_missing 682ms
+test	結合テストを回す	2026-12-22T14:59:05.2328453Z    ✓ test_error_when_template_missing 567ms
+test	結合テストを回す	2026-12-22T14:59:05.2329611Z    ✓ test_normal_when_annotations 450ms
+test	結合テストを回す	2026-12-22T14:59:08.4155692Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/setup-status.test.ts (5 tests) 2507ms
+test	結合テストを回す	2026-12-22T14:59:08.4157197Z    ✓ test_normal 363ms
+test	結合テストを回す	2026-12-22T14:59:08.4158270Z    ✓ test_normal_when_already_set_up 1642ms
+test	結合テストを回す	2026-12-22T14:59:10.5651035Z  ✓  integration-node  tests/integration/lib/init.test.ts (5 tests) 13186ms
+test	結合テストを回す	2026-12-22T14:59:10.5653003Z    ✓ test_normal 583ms
+test	結合テストを回す	2026-12-22T14:59:10.5654344Z    ✓ test_normal_when_javascript 1050ms
+test	結合テストを回す	2026-12-22T14:59:10.5655655Z    ✓ test_normal_when_file_exists 315ms
+test	結合テストを回す	2026-12-22T14:59:10.5657053Z    ✓ test_error_when_unwritable 311ms
+test	結合テストを回す	2026-12-22T14:59:10.5680461Z    ✓ test_normal_when_cli_built_from_develop 10926ms
+test	結合テストを回す	2026-12-22T14:59:11.7251744Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/add-template.test.ts (5 tests) 2654ms
+test	結合テストを回す	2026-12-22T14:59:11.7252885Z    ✓ test_normal 583ms
+test	結合テストを回す	2026-12-22T14:59:11.7253444Z    ✓ test_normal_when_overwriting 627ms
+test	結合テストを回す	2026-12-22T14:59:11.7254012Z    ✓ test_error_when_name_exists 571ms
+test	結合テストを回す	2026-12-22T14:59:11.7254553Z    ✓ test_error_when_file_missing 428ms
+test	結合テストを回す	2026-12-22T14:59:11.7255095Z    ✓ test_normal_when_annotations 442ms
+test	結合テストを回す	2026-12-22T14:59:15.9252407Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/export-html.test.ts (5 tests) 4715ms
+test	結合テストを回す	2026-12-22T14:59:15.9258446Z    ✓ test_normal 1330ms
+test	結合テストを回す	2026-12-22T14:59:15.9259736Z    ✓ test_normal_when_traces_kept 2063ms
+test	結合テストを回す	2026-12-22T14:59:15.9261242Z    ✓ test_error_when_file_missing 454ms
+test	結合テストを回す	2026-12-22T14:59:15.9262386Z    ✓ test_error_when_project_dir_missing 423ms
+test	結合テストを回す	2026-12-22T14:59:15.9263510Z    ✓ test_normal_when_annotations 444ms
+test	結合テストを回す	2026-12-22T14:59:17.4953656Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/build-site.test.ts (5 tests) 5160ms
+test	結合テストを回す	2026-12-22T14:59:17.4954577Z    ✓ test_normal 1434ms
+test	結合テストを回す	2026-12-22T14:59:17.4955111Z    ✓ test_normal_when_traces_kept 2001ms
+test	結合テストを回す	2026-12-22T14:59:17.4955731Z    ✓ test_error_when_build_missing 789ms
+test	結合テストを回す	2026-12-22T14:59:17.4956332Z    ✓ test_error_when_project_dir_missing 463ms
+test	結合テストを回す	2026-12-22T14:59:17.4956910Z    ✓ test_normal_when_annotations 472ms
+test	結合テストを回す	2026-12-22T14:59:20.1129477Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/list-templates.test.ts (4 tests) 1929ms
+test	結合テストを回す	2026-12-22T14:59:20.1130974Z    ✓ test_normal 596ms
+test	結合テストを回す	2026-12-22T14:59:20.1132170Z    ✓ test_normal_when_folder_missing 400ms
+test	結合テストを回す	2026-12-22T14:59:20.1133385Z    ✓ test_error_when_index_invalid 492ms
+test	結合テストを回す	2026-12-22T14:59:20.1134563Z    ✓ test_normal_when_annotations 439ms
+test	結合テストを回す	2026-12-22T14:59:21.5332166Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/serve.test.ts (6 tests) 2481ms
+test	結合テストを回す	2026-12-22T14:59:21.5333523Z    ✓ test_normal 522ms
+test	結合テストを回す	2026-12-22T14:59:21.5334507Z    ✓ test_normal_when_launched_by_systemd 437ms
+test	結合テストを回す	2026-12-22T14:59:21.5335576Z    ✓ test_normal_when_port_overridden 416ms
+test	結合テストを回す	2026-12-22T14:59:21.5336505Z    ✓ test_normal_when_stop 391ms
+test	結合テストを回す	2026-12-22T14:59:21.5337589Z    ✓ test_error_when_port_in_use 347ms
+test	結合テストを回す	2026-12-22T14:59:21.5338305Z    ✓ test_error_when_port_invalid 367ms
+test	結合テストを回す	2026-12-22T14:59:22.8950093Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/setup-write-settings.test.ts (4 tests) 679ms
+test	結合テストを回す	2026-12-22T14:59:23.1989608Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/export-markdown.test.ts (4 tests) 2424ms
+test	結合テストを回す	2026-12-22T14:59:23.1991440Z    ✓ test_normal 1137ms
+test	結合テストを回す	2026-12-22T14:59:23.1992376Z    ✓ test_error_when_file_missing 430ms
+test	結合テストを回す	2026-12-22T14:59:23.1993446Z    ✓ test_error_when_project_dir_missing 414ms
+test	結合テストを回す	2026-12-22T14:59:23.1994449Z    ✓ test_normal_when_annotations 441ms
+test	結合テストを回す	2026-12-22T14:59:24.0626462Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/setup-write-config.test.ts (3 tests) 513ms
+test	結合テストを回す	2026-12-22T14:59:24.1682188Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/setup-keys.test.ts (2 tests) 328ms
+test	結合テストを回す	2026-12-22T14:59:24.7742916Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/pre-tool-use.test.ts (2 tests) 92ms
+test	結合テストを回す	2026-12-22T14:59:24.9112970Z  ✓  integration-node  tests/integration/ClaudeCodeプラグイン/session-start.test.ts (2 tests) 120ms
+test	結合テストを回す	2026-12-22T14:59:24.9156952Z 
+test	結合テストを回す	2026-12-22T14:59:24.9161560Z  Test Files  19 passed (19)
+test	結合テストを回す	2026-12-22T14:59:24.9162933Z       Tests  127 passed (127)
+test	結合テストを回す	2026-12-22T14:59:24.9163758Z    Start at  14:57:23
+test	結合テストを回す	2026-12-22T14:59:24.9170132Z    Duration  121.64s (tests 94%, import 5%, transform 1%)
+test	結合テストを回す	2026-12-22T14:59:24.9184645Z 
+test	ログを成果物に上げる	﻿2026-12-22T14:59:25.1108707Z ##[group]Run actions/upload-artifact@v4
+test	ログを成果物に上げる	2026-12-22T14:59:25.1109045Z with:
+test	ログを成果物に上げる	2026-12-22T14:59:25.1109254Z   name: test-log
+test	ログを成果物に上げる	2026-12-22T14:59:25.1109478Z   path: test.log
+test	ログを成果物に上げる	2026-12-22T14:59:25.1109702Z   if-no-files-found: ignore
+test	ログを成果物に上げる	2026-12-22T14:59:25.1109963Z   compression-level: 6
+test	ログを成果物に上げる	2026-12-22T14:59:25.1110227Z   overwrite: false
+test	ログを成果物に上げる	2026-12-22T14:59:25.1110463Z   include-hidden-files: false
+test	ログを成果物に上げる	2026-12-22T14:59:25.1110705Z env:
+test	ログを成果物に上げる	2026-12-22T14:59:25.1110902Z   LAYER: integration
+test	ログを成果物に上げる	2026-12-22T14:59:25.1111517Z   PATHS: tests/integration/lib/build.test.ts tests/integration/lib/init.test.ts tests/integration/lib/upgrade.test.ts tests/integration/ClaudeCodeプラグイン
+test	ログを成果物に上げる	2026-12-22T14:59:25.1112204Z   XDG_RUNTIME_DIR: /run/user/1001
+test	ログを成果物に上げる	2026-12-22T14:59:25.1112521Z   DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/1001/bus
+test	ログを成果物に上げる	2026-12-22T14:59:25.1112840Z ##[endgroup]
+test	ログを成果物に上げる	2026-12-22T14:59:25.2844572Z (node:6746) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	ログを成果物に上げる	2026-12-22T14:59:25.2845465Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	ログを成果物に上げる	2026-12-22T14:59:25.2892019Z With the provided path, there will be 1 file uploaded
+test	ログを成果物に上げる	2026-12-22T14:59:25.2897122Z Artifact name is valid!
+test	ログを成果物に上げる	2026-12-22T14:59:25.2898527Z Root directory input is valid!
+test	ログを成果物に上げる	2026-12-22T14:59:25.5560069Z Beginning upload of artifact content to blob storage
+test	ログを成果物に上げる	2026-12-22T14:59:25.5756847Z (node:6746) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+test	ログを成果物に上げる	2026-12-22T14:59:25.6852112Z Uploaded bytes 1902
+test	ログを成果物に上げる	2026-12-22T14:59:25.7213306Z Finished uploading artifact content to blob storage!
+test	ログを成果物に上げる	2026-12-22T14:59:25.7214948Z SHA256 digest of uploaded artifact zip is 4adeac18ea4284fbd23660de344de7eefb2c46f9903d781a9646e707ec5a1826
+test	ログを成果物に上げる	2026-12-22T14:59:25.7216159Z Finalizing artifact upload
+test	ログを成果物に上げる	2026-12-22T14:59:26.0526178Z Artifact test-log.zip successfully finalized. Artifact ID 17559013050
+test	ログを成果物に上げる	2026-12-22T14:59:26.0527639Z Artifact test-log has been successfully uploaded! Final size is 1902 bytes. Artifact ID is 17559013050
+test	ログを成果物に上げる	2026-12-22T14:59:26.0532711Z Artifact download URL: https://github.com/shuhei1101/mdmark/actions/runs/51088710195/artifacts/17559013050
+test	Post Node をインストールする	﻿2026-12-22T14:59:26.0740283Z Post job cleanup.
+test	Post Node をインストールする	2026-12-22T14:59:26.2032974Z (node:6759) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Post Node をインストールする	2026-12-22T14:59:26.2034558Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Post ブランチを取得する	﻿2026-12-22T14:59:26.2225503Z Post job cleanup.
+test	Post ブランチを取得する	2026-12-22T14:59:26.3196721Z [command]/usr/bin/git version
+test	Post ブランチを取得する	2026-12-22T14:59:26.3242871Z git version 2.56.1
+test	Post ブランチを取得する	2026-12-22T14:59:26.3283316Z Temporarily overriding HOME='/home/runner/work/_temp/d9b6a314-bbaa-4247-a62b-3187e62ea3df' before making global git config changes
+test	Post ブランチを取得する	2026-12-22T14:59:26.3284994Z Adding repository directory to the temporary git global config as a safe directory
+test	Post ブランチを取得する	2026-12-22T14:59:26.3288922Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/mdmark/mdmark
+test	Post ブランチを取得する	2026-12-22T14:59:26.3332122Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	Post ブランチを取得する	2026-12-22T14:59:26.3372046Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	Post ブランチを取得する	2026-12-22T14:59:26.3692036Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	Post ブランチを取得する	2026-12-22T14:59:26.3728216Z http.https://github.com/.extraheader
+test	Post ブランチを取得する	2026-12-22T14:59:26.3741878Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+test	Post ブランチを取得する	2026-12-22T14:59:26.3780841Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	Post ブランチを取得する	2026-12-22T14:59:26.4089327Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	Post ブランチを取得する	2026-12-22T14:59:26.4128318Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	Complete job	﻿2026-12-22T14:59:26.4605042Z Cleaning up orphan processes
+test	Complete job	2026-12-22T14:59:26.5004134Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
