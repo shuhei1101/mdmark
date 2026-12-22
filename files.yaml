@@ -57,8 +57,8 @@ files:
         type: see_also
   - path: project-index.yaml
     visibility: internal
-    description: 配信元 mdmark の設定（検索の対象の文書の行・メタデータの取り出し方・dev-docs の画面のタブとサイドバー）を受け持つ。配信する文書の範囲や画面の並びを変えるときに参照する。
-    tags: [topic:配信, tool:project-index, tool:dev-docs]
+    description: 配信元 mdmark の設定（検索の対象の文書の行・メタデータの取り出し方・書き込みの前の検査コマンド・dev-docs の画面のタブとサイドバー）を受け持ち、配信する文書の範囲・検査や画面の並びを変える際に参照する。
+    tags: [topic:配信, tool:project-index, tool:dev-docs, tool:rule-inject, topic:検査, topic:設定]
     related:
       - to: LAY-472-1
         type: see_also
