@@ -2558,7 +2558,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-次の型を `dist/index.d.ts` から import できる: `MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentListRender`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・`MdmarkCommentEditRequestDetail`・`MdmarkCommentRestoreDetail`。`HTMLElementTagNameMap` は `mdmark-comment-list` を、`HTMLElementEventMap` は 7 つのイベントを持つ。`mdmark-comment-edit` の `detail` は `<mdmark-comments>` の `MdmarkCommentEditDetail` と同じ型
+次の型を `dist/index.d.ts` から import できる: `MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentListRenderRow`・`MdmarkCommentListRenderBody`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・`MdmarkCommentEditRequestDetail`・`MdmarkCommentRestoreDetail`。`HTMLElementTagNameMap` は `mdmark-comment-list` を、`HTMLElementEventMap` は 7 つのイベントを持つ。`mdmark-comment-edit` の `detail` は `<mdmark-comments>` の `MdmarkCommentEditDetail` と同じ型
 
 #### コメントごとの場所
 
