@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T07:53:28.268498+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: エディタの切り替えに伴う render の送信の失敗を、失敗したことを保持してやり直す対象に含めるかを決め、IF-472-21 にも記載する（reviewer の提案。含める案を推奨）。postRender の送信の失敗を受け取る方法も決める
+    updated_by: planner
+    updated_at: '2026-12-22T09:33:50.074377+00:00'
   - process: ドキュメント修正
     status: skipped
     reason: 設計書のほかに更新するドキュメントが無いため

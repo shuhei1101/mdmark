@@ -18,9 +18,10 @@
 | --- | --- | --- |
 | 原因の修正 | 結合テストの共通の処理 `openDiffView` が、差分ビューを左の列（`ViewColumn.One`）を指定して開き、左の列のアクティブなタブが差分ビューになるまで待つ | 原因は「原因の切り分け」の表。差分ビューへの追従の判定は変えない |
 | fail 時の出力 | `変更後の側の render が送信されない` のメッセージに、パネルのタイトルと `visible`・アクティブなタブグループの列・アクティブなエディタの URI・アクティブなタブの種類・送信した `render` の URI の一覧・`ready` を受けた回数・拡張機能のログを添える | タイトルは変更前と変更後のどちらも `プレビュー guide.md` になるため、URI で区別する |
-| 追従の失敗のログ | `handleActiveEditor` の失敗を拡張機能のログに `error` で出力する | 結合テスト `test_error_when_switch_fails` を追加する |
-| 追従の失敗の後のやり直し | 失敗したことを保持し、次にアクティブになった Markdown が同じ文書でも、HTML をもう一度入れて替える処理をやり直す | 今は、文書を替えた後に `load` が失敗すると、同じ文書へ戻っても追従しない |
-| `render` の送信の失敗のログ | `renderNow` が完了を待たずに始める `postRender` の失敗も、拡張機能のログに `error` で出力する | 結合テスト `test_error_when_render_fails` を追加する |
+| 追従の失敗のログ | `PreviewManager.handleActiveEditor` の中で失敗を受け、拡張機能のログに `error` で出力する。`extension.ts` は変えない | 結合テスト `test_error_when_switch_fails` を追加する |
+| 追従の失敗の後のやり直し | 失敗したことを `PreviewPanel.switchFailed` に保持し、次にアクティブになった Markdown が同じ文書でも、HTML をもう一度入れて替える処理をやり直す。切り替えた後の最初の描画までの `render` の送信の失敗も含める | 単体テスト `test_should_follow_editor_when_switch_failed` と結合テスト `test_error_when_switch_render_fails` を追加する |
+| `render` の送信の失敗のログ | `renderNow` が、`render` を組む処理と Webview への送信の完了までの失敗を受け、拡張機能のログに `error` で出力する | 結合テスト `test_error_when_render_fails` を追加する |
+| パネルを閉じたとき | 処理を待つ間にパネルを閉じたことによる失敗は、ログに出力しない | 利用者の操作の結果で、調査の対象にならないため |
 | 安定して pass することの確認 | 下の「確認の基準」の表のとおり、結合テスト作成の工程で確認する | - |
 | バージョン | `vscode/package.json` の `version` を `0.4.0` から `0.4.1` に上げる | knowledge の規約『VS Code 拡張機能の配布』 |
 
@@ -62,6 +63,7 @@ fail した[全件実行](https://github.com/shuhei1101/mdmark/actions/runs/5099
 | --- | --- | --- |
 | インターフェース定義設計 | `811614ba..92b7bbd8` | - |
 | インターフェース定義設計 | `92b7bbd8..b5fb3657` | レビューの指摘の修正 |
+| モジュール構成設計 | `b5fb3657..97d4a866` | `IF-472-21` の修正を含む（前回の合格の提案の反映） |
 
 ## テスト結果
 
