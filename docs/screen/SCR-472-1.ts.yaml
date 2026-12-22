@@ -140,9 +140,9 @@ elements:
     id: notify-dist-unavailable
     kind: toast
     position: VS Code の通知
-    description: 書き出すときに、決めたバージョンの `dist/index.js` を取得できず、拡張機能の保存先にも無いときに `showErrorMessage` で出す（`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf`）
+    description: 書き出すときに、決めたバージョンの `dist/index.js` を取得できないとき（リリースバージョンは、拡張機能の保存先にも無いときのみ）に `showErrorMessage` で出す（`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf`）
     label: '`HTML を書き出せませんでした。mdmark {バージョン} の配布物を取得できません（{理由}）。ネットワークにつながっているかを確認してから、もう一度実行してください。`'
-    visible_when: 決めたバージョンの `dist/index.js` を jsDelivr から取得できず、保存先にも無いとき
+    visible_when: 決めたバージョンがリリースバージョンの場合は、その `dist/index.js` を jsDelivr から取得できず、保存先にも無いとき。`develop` などのプレリリースの場合は、保存先の有無によらず取得できないとき
     action_ref: IF-472-15#constraints[バージョンと描く処理]
     status: planned
   - name: 描いた HTML から起動できないバージョンの通知

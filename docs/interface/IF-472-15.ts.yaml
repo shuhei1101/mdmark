@@ -495,7 +495,7 @@ exceptions:
     condition: '`aliases` の行の `paths` に該当するファイルが無い・YAML として読み込めない・行やレコードが `buildAliases` で使用できない'
     notes: 例外を投げず、使用できない行・レコードを除いたエイリアスを埋めて書き出し、出力チャネルに警告を記載する
   - name: なし（配布物を取得できない）
-    condition: 決めたバージョンの `dist/index.js` を jsDelivr から取得できず、拡張機能の保存先にもそのバージョンが無い
+    condition: 決めたバージョンの `dist/index.js` を jsDelivr から取得できない。リリースバージョンは、拡張機能の保存先にもそのバージョンが無い場合に限る。`develop` などのプレリリースは、保存先の有無によらない
     notes: 記載せずに、取得できないバージョンと理由を `showErrorMessage` で出す
   - name: なし（描いた HTML から起動できないバージョン）
     condition: 決めたバージョンの配布物が `renderForMount` を公開していない（`renderForMount` を追加したバージョンより前）
