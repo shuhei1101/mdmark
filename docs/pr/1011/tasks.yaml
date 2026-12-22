@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T17:51:03.718371+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: TP-472-1 の run_runner 2 か所と IF-472-44 の補足を修正し、コマンドの動作を確認する
+    updated_by: planner
+    updated_at: '2026-12-22T22:43:54.183251+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: 変更は設計書のみで、コードを変えないため対象外
