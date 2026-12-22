@@ -3,10 +3,15 @@
 // ほかの列は配布物が決めた幅のまま変えない。表全体が見える幅を超える場合は、今と同じく表の中で横にスクロールする。
 //
 // nowrap を記載した列（.mdmark-wide）は折り返せないため狭めない。
-// つまみは、見える幅より広い範囲まで広げられる（上限は、見える幅と、折り返さずに中身が収まる幅の大きい方）
+// つまみは、見える幅より広い範囲まで広げられる（上限は、見える幅と、折り返さずに中身が収まる幅の大きい方）。
+// 狭めた列は、見出しの中身が収まる幅まで狭められる。
+// 狭めた列のピン止めは、狭める前の幅で判定するため留まらない（留めると、その列が表全体を覆う）
 
 /** 矢印キー 1 回で変える幅（px。配布物と同じ） */
 const STEP = 16;
+
+/** 選んだが留まっていない列のピン止めのボタンの名前の後ろに付ける文言（配布物の PIN_UNPINNED_SUFFIX と同じ） */
+const UNPINNED_SUFFIX = "（表の幅に収まらないため留まっていません）";
 
 /** セルの左右の余白と罫線の幅（px） */
 const insetOf = (cell) => {
@@ -43,6 +48,9 @@ const attach = (wrapper) => {
   const contents = measureContents(table, heads);
   // 読者がつまみで変えた列の外側の幅（px）
   const resized = new Map();
+  // 見える幅まで狭めている列と、狭めている間にピン止めを押した列
+  const cappedColumns = new Set();
+  const waiting = new Map();
   const cellsOf = (column) => [...table.rows].flatMap((row) => (row.cells.length === heads.length ? [row.cells[column]] : []));
   const limit = () => scroller.clientWidth - 2;
   const autoWidth = (head) => Number.parseFloat(head.style.getPropertyValue("--mdmark-auto-width")) || head.offsetWidth;
@@ -53,6 +61,9 @@ const attach = (wrapper) => {
     const widths = heads.map((head, column) => {
       const auto = autoWidth(head);
       const capped = !head.classList.contains("mdmark-wide") && auto > limit();
+      // 書き換えた後の値は上限と同じになるため、上限と同じ値の列も狭めたままとみなす
+      if (capped || (cappedColumns.has(column) && auto === limit())) cappedColumns.add(column);
+      else cappedColumns.delete(column);
       if (capped) head.style.setProperty("--mdmark-auto-width", `${limit()}px`);
       if (capped) for (const cell of cellsOf(column)) cell.classList.add("mock-capped");
       return resized.get(column) ?? (capped ? limit() : auto);
@@ -62,6 +73,40 @@ const attach = (wrapper) => {
       table.style.setProperty("--mdmark-auto-table-width", total);
     }
   };
+
+  /** 狭めた列のピン止めのボタンを、選んだが留まっていない外観にする・元に戻す */
+  const markWaiting = (column, pin, on) => {
+    if (on) waiting.set(column, pin.getAttribute("aria-label"));
+    const label = on ? `${waiting.get(column)}${UNPINNED_SUFFIX}` : waiting.get(column);
+    if (!on) waiting.delete(column);
+    pin.classList.toggle("is-unpinned", on);
+    pin.setAttribute("aria-pressed", String(on));
+    pin.setAttribute("aria-label", label);
+    if (on) pin.title = label;
+    else pin.removeAttribute("title");
+  };
+
+  // 配布物のピン止めの処理へ、押下をそのまま渡している間か
+  let passing = false;
+  const passClick = (pin) => {
+    passing = true;
+    pin.click();
+    passing = false;
+  };
+
+  heads.forEach((head, column) => {
+    const pin = head.querySelector(".mdmark-pin");
+    pin?.addEventListener(
+      "click",
+      (event) => {
+        // つまみで幅を変えた列は、変えた幅で配布物が判定する
+        if (passing || !cappedColumns.has(column) || resized.has(column)) return;
+        event.stopImmediatePropagation();
+        markWaiting(column, pin, !waiting.has(column));
+      },
+      { capture: true },
+    );
+  });
 
   /** 列の外側の幅を変える。undefined は描いた直後の幅に戻す */
   const resize = (column, width) => {
@@ -114,9 +159,28 @@ const attach = (wrapper) => {
     });
   });
 
+  /** 見える幅が変わった後、押してあるピン止めを、狭めた列では外し、狭めなくなった列では留め直す */
+  const updatePins = () => {
+    heads.forEach((head, column) => {
+      const pin = head.querySelector(".mdmark-pin");
+      if (!pin || resized.has(column)) return;
+      const capped = cappedColumns.has(column);
+      if (waiting.has(column) && !capped) {
+        markWaiting(column, pin, false);
+        passClick(pin);
+      } else if (!waiting.has(column) && capped && pin.getAttribute("aria-pressed") === "true") {
+        passClick(pin);
+        markWaiting(column, pin, true);
+      }
+    });
+  };
+
   apply();
   new MutationObserver(apply).observe(table, { attributes: true, subtree: true, attributeFilter: ["style"] });
-  new ResizeObserver(apply).observe(scroller);
+  new ResizeObserver(() => {
+    apply();
+    updatePins();
+  }).observe(scroller);
 };
 
 /** 描いた文書の全ての表に、列の幅の上限を当てる */
