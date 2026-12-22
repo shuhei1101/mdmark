@@ -309,7 +309,7 @@ export const createPreviewManager = ({
     }
     await panel.load();
   };
-  /** アクティブなエディタの Markdown へ、差分でないパネルが描く Markdown を替える */
+  /** アクティブなエディタの Markdown へ、差分でないパネルが描く Markdown を替える。替えられなければ例外を投げずにログに出力する（待つ間にパネルが閉じられたときは出力しない） */
   const handleActiveEditor = async (
     editor: TextEditor | undefined,
   ): Promise<void> => {
@@ -326,9 +326,22 @@ export const createPreviewManager = ({
         input instanceof TabInputTextDiff
           ? input.original.toString()
           : undefined,
+      switchFailed: panel.switchFailed,
     });
-    if (follow) {
+    if (!follow) {
+      return;
+    }
+    try {
       await panel.switchDocument(editor.document);
+    } catch (error) {
+      if (preview !== panel) {
+        return;
+      }
+      deps.log.error(
+        "描く Markdown を替えられない",
+        editor.document.uri.fsPath,
+        error instanceof Error ? error : String(error),
+      );
     }
   };
   /** 移す先の倍率を今の倍率にして `globalState` に保持し、全てのパネルへ適用する。パネルが無いか移す段階が無ければ何もしない */
