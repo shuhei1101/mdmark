@@ -48,7 +48,9 @@ docs:
   - page: docs/guide/README.md
     new: false
     change: index.yaml に合わせて目次を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T14:16:08.837282+00:00'
   - page: docs/_theme/_data/nav.project.yml
     new: false
     change: files.yml の分類から、上タブとページの対応を修正する（今の files.yml にあって載っていない 4 ページを含む）
@@ -139,7 +141,9 @@ docs:
     updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/dev-command/CMD-472-1.yaml
     change: ビルド・生成に、リファレンスのページを生成するコマンドを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T14:16:08.837282+00:00'
   - page: docs/guide/用語集.yaml
     change: 用語の詳細のリンクを移動後のパスに合わせる
     status: done
@@ -158,3 +162,9 @@ scope_out:
   - item: mdmark check が、設定の map.kinds・map.lines の知らない色の名前と、map.packets の知らない値を検出しない不具合の修正
     reason: IF-472-39 の制約「map の設定の点検」と Schema に実装が合わない。mdmark check の動作の変更は、今回の要望に含まれない
     plan: '#1001'
+  - item: 表の多い大きい文書で、表ごとの幅の計測が文書全体の再レイアウトを繰り返し、画面が止まる不具合の修正
+    reason: この PR の前からある `src/table/` の不具合で、ライブラリの動作の変更は今回の要望に含まれない。生成した API のページは文字数が増え、表示が今の 2〜3 倍の時間になる
+    plan: '#1004'
+  - item: project-index.yaml の設計書の Schema のバージョン（v8.4.0・v9.7.0・v12.1.1）を統一し、design_docs の publish・validate をそのまま実行できる状態にする移行
+    reason: v12.1.1 に揃えると全設計書で約 2,000 件の違反が出る。設計書全体の移行は今回の要望に含まれない
+    plan: to_file

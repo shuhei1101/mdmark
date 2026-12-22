@@ -91,6 +91,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T14:01:10.427368+00:00'
   - process: 実装
-    status: todo
+    status: done
+    note: リファレンス 5 ページの生成。公開サイトの上タブと分類のトップページ（nav.project.yml・リファレンス.md）は、ai-monitor#4060 の完了後に生成する
+    updated_by: planner
+    updated_at: '2026-12-22T14:24:49.941296+00:00'
   - process: 結合テスト作成
     status: todo
+    note: ai-monitor#4060 の完了を待って上タブと分類のトップページを生成した後に進める
