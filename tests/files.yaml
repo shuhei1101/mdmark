@@ -813,8 +813,9 @@ files:
     description: 実装が無い間もテストのファイルを読み込めるよう、import.meta.glob で実装を読み込む処理を受け持つ。単体テストの準備や比べ方を変えるときに参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vite]
   - path: unit/helpers/part-modules.ts
-    description: 部品のモジュールを読み込んで描くカスタム要素が、描画を終えるまで待つ処理を受け持つ。カスタム要素の単体テストで描画の完了を待つときに参照する。
-    tags: [topic:単体テスト, tool:vitest, topic:部品]
+    name: 部品の読み込みと描画の完了待ち
+    description: 部品のモジュールの読み込みと、続く描画か失敗時の処理が終わるまで待つ処理を受け持ち、部品を描く単体テストで完了を待つ際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:部品, topic:カスタム要素]
   - path: unit/helpers/render.ts
     description: 単体テストで、機能のオン・オフを重ねた設定で Markdown を描いて HTML を返却する処理を受け持つ。単体テストの準備や比べ方を変えるときに参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:フィクスチャ]
