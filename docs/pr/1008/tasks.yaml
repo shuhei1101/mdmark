@@ -73,10 +73,10 @@ tasks:
     status: todo
     note: CMP-472-25 への状態の追加
   - process: 画面設計
-    status: skipped
-    reason: '判定フローチャート『画面設計要否』: 変わる UI 項目はビューの部品で、部品設計が持つ。SCR-472-1 の通知の条件は望む動作と一致しており、変更しない'
+    status: done
     updated_by: planner
-    updated_at: '2026-12-22T16:43:51.970766+00:00'
+    updated_at: '2026-12-22T17:18:15.337782+00:00'
+    note: '判定フローチャート『画面設計要否』: SCR-472-1 の配布物を取得できない通知の条件が変わる。ビューの変更は部品設計が持つ'
   - process: モジュール構成設計
     status: todo
     note: MOD-472-369・MOD-472-110・MOD-472-44・MOD-472-211・MOD-797-1・MOD-472-154・MOD-472-156・MOD-472-160・MOD-472-170（必要に応じて MOD-472-214）

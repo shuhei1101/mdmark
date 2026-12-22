@@ -145,6 +145,12 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-22T17:14:34.507022+00:00'
+  - page: docs/screen/SCR-472-1.ts.yaml
+    new: false
+    change: 配布物を取得できない通知の条件を、リリースバージョンと develop などのプレリリースに分ける
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:18:11.433223+00:00'
 scope_out:
   - item: mindstella の回避策の CSS を、追加する指定へ付け替える
     reason: mindstella のリポジトリの作業で、今回追加する指定を前提にするため、この作業 PR には含めない（#993 の「利用側の回避策」）

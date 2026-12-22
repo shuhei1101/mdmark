@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | ドキュメント | [docs/module/MOD-472-369.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-369.ts.yaml?rev=develop) | `dist.ts` の構成。保存済みの配布物を使用する条件が `v{X}.{Y}.{Z}` のまま | 更新対象 |
 | ドキュメント | [docs/interface/IF-472-15.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-15.ts.yaml?rev=develop) | HTML への書き出し。制約「バージョンと描く処理」の条件が `v{X}.{Y}.{Z}` のまま | 更新対象 |
-| ドキュメント | [docs/screen/SCR-472-1.ts.yaml](https://docs.shuhdev.com/mdmark/docs/screen/SCR-472-1.ts.yaml?rev=develop) | 配布物を取得できない通知の条件 | 望む動作と一致しており、変更しない |
+| ドキュメント | [docs/screen/SCR-472-1.ts.yaml](https://docs.shuhdev.com/mdmark/docs/screen/SCR-472-1.ts.yaml?rev=develop) | 配布物を取得できない通知の条件 | 更新対象。保存先にも無い場合に限る条件が、`develop` の動作と合わない |
 | ドキュメント | [docs/guide/VSCodeで確認する/プレビューを開く.md](https://docs.shuhdev.com/mdmark/docs/guide/VSCodeで確認する/プレビューを開く.md?rev=develop)・[docs/guide/VSCodeで確認する/HTMLとPDFにする.md](https://docs.shuhdev.com/mdmark/docs/guide/VSCodeで確認する/HTMLとPDFにする.md?rev=develop)・[vscode/README.md](https://github.com/shuhei1101/mdmark/blob/develop/vscode/README.md) | バージョンを GitHub のタグ一覧で決めると記載している | 更新対象。実装は npm の registry の dist-tags を使用する |
 | 実装 | [vscode/src/export/dist.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/export/dist.ts) | `RELEASE_VERSION` が `v` の付いたバージョンのみに一致し、`saveRelease` へ進まない | 更新対象 |
 | 実装 | [vscode/src/version.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/version.ts) | `decideVersion` が `v` の無い npm のバージョンを返却する | 変更しない |
@@ -27,7 +27,7 @@
 | リリースバージョンの判定 | `RELEASE_VERSION` を `{X}.{Y}.{Z}` に一致させる。`{X}.{Y}.{Z}-develop.…` などのプレリリースには一致させない | `develop` は今までどおり呼ぶたびに取得し、取得できないときは保存したものへ戻らない |
 | 更新前の `develop` の配布物 | プレリリースの取得と保存に成功した後、`dist/` のほかのフォルダのうち、名前がリリースバージョンでないものを削除する | 削除に失敗しても書き出しを続ける |
 | 単体テスト | リリースと `develop` の両方を、`decideVersion` が返却する形式のバージョンで確認する | 修正前の実装で fail することを確認する |
-| 結合テスト | `commands.test.ts` に、保存済みのバージョンでは取得できなくても通知を出さないことを、`export.test.ts` に `IF-472-15` の 3 つのフロー（保存済みの配布物・更新前の `develop` の削除・`develop` を取得できない）を追加する | - |
+| 結合テスト | `commands.test.ts` に、保存済みのリリースバージョンでは通知を出さず、保存済みでも `develop` では出すことを、`export.test.ts` に `IF-472-15` の 3 つのフロー（保存済みの配布物・更新前の `develop` の削除・`develop` を取得できない）を追加する | - |
 | 拡張機能のバージョン | `vscode/package.json` の `version` を `0.4.2` に上げ、.vsix の入れ替えを反映作業で依頼する | 規約『VS Code 拡張機能の配布』 |
 
 <!-- /table -->
@@ -38,6 +38,7 @@
 | --- | --- | --- |
 | 単一ユースケース設計 | [d2a05be9..de43b957](https://github.com/shuhei1101/mdmark/compare/d2a05be9ea2b7c19b6e24d91fbb16cbfb116879e...de43b957d15ae5e258a0e99efc717d70ac33f874) | SC-472-6 |
 | インターフェース定義設計 | [de43b957..34e4214a](https://github.com/shuhei1101/mdmark/compare/de43b957d15ae5e258a0e99efc717d70ac33f874...34e4214a8149a9383f2c5310b68b3a9ff559b0b2) | IF-472-15 |
+| インターフェース定義設計・画面設計 | [34e4214a..cd6df07f](https://github.com/shuhei1101/mdmark/compare/34e4214a8149a9383f2c5310b68b3a9ff559b0b2...cd6df07fe0c2af0b0b220f8efb6192eb52caea61) | レビューの指摘の修正（IF-472-15・SCR-472-1） |
 
 ## テスト結果
 
