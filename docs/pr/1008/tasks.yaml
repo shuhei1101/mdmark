@@ -35,8 +35,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T16:43:51.970766+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
     note: SC-472-6・SC-472-78・SC-472-56・SC-472-76・SC-797-2
+    updated_by: planner
+    updated_at: '2026-12-22T16:50:28.463716+00:00'
   - process: モック作成
     status: skipped
     reason: '判定フローチャート『モック要否』: 見た目の結果（要素の高さに収まり、中で縦・横にスクロールする）が依頼で決まっており、作る人が決める余地が無い'

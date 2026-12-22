@@ -32,6 +32,12 @@
 
 <!-- /table -->
 
+## 設計書の確定コミット
+
+| 工程 | 範囲 | 補足 |
+| --- | --- | --- |
+| 単一ユースケース設計 | [d2a05be9..de43b957](https://github.com/shuhei1101/mdmark/compare/d2a05be9ea2b7c19b6e24d91fbb16cbfb116879e...de43b957d15ae5e258a0e99efc717d70ac33f874) | SC-472-6 |
+
 ## テスト結果
 
 未実施
