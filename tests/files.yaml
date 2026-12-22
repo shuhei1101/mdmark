@@ -192,6 +192,9 @@ files:
   - path: integration/touch-setup.ts
     description: タッチの点があるブラウザの結合テストのプロジェクトで、タッチの操作を確かめるテストだけを動かす処理を受け持つ。結合テストの準備や確認方法を変えるときに参照する。
     tags: [topic:結合テスト, tool:vitest]
+  - path: integration/part-modules.ts
+    description: ブラウザの結合テストが、描くときに読み込む部品のモジュール（map・view・comments）を準備で先に読み込む処理を受け持つ。結合テストの準備や確認方法を変えるときに参照する。
+    tags: [topic:結合テスト, tool:vitest]
   - path: integration/lib/backlinks.story.test.ts
     description: 部品設計『関連文書の一覧』のストーリーを実際のブラウザで開き、状態ごとの描画を確認する結合テスト。部品の引数や状態を変えたときに参照する。
     tags: [topic:結合テスト, topic:ストーリー, tool:playwright, tool:vitest, topic:被参照]

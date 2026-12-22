@@ -11,6 +11,7 @@ import {
 import { VIEW_ICON_PATHS } from "../../../src/views/view.part.ts";
 import { checked } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
+import { preloadParts } from "../part-modules.ts";
 
 type Built = typeof IndexModule;
 
@@ -60,8 +61,7 @@ const loadStylesheet = (): Promise<void> => {
 const loadBuilt = async (): Promise<Built> => {
   await loadStylesheet();
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
-  // 描くときに読み込む部品のモジュールを先に読み込み、表示の待ちに読み込みの時間を含めない
-  await import(/* @vite-ignore */ distUrl("view.js"));
+  await preloadParts(["view.js"]);
   return built;
 };
 
