@@ -97,11 +97,11 @@ docs:
     status: todo
   - page: docs/guide/VSCodeで確認する/プレビューを開く.md
     new: false
-    change: GitHub のタグ一覧でバージョンを決める記載を、npm の registry の dist-tags に修正する
+    change: '#1006 の本文の表の 5 か所を修正する。前提・最新のバージョン・バージョンの固定の取得元を npm の registry の dist-tags にし、develop も registry を照会して dist-tags.develop の完全なバージョンの URL から読み込むことと、dist-tags.develop を取得できない場合もバージョンを決められず、前回のバージョンで代用しないことを記載する'
     status: todo
   - page: docs/guide/VSCodeで確認する/HTMLとPDFにする.md
     new: false
-    change: タグ一覧の記載を npm の registry に修正し、一度書き出したリリースバージョンはオフラインでも書き出せることを追加する
+    change: エラーの表のタグ一覧の記載を npm の registry の dist-tags に修正し、dist-tags.develop を取得できない場合を追加する。一度書き出したリリースバージョンはオフラインでも書き出せることを追加する
     status: todo
   - page: vscode/README.md
     new: false
@@ -130,3 +130,6 @@ scope_out:
   - item: 'base64 でない SVG の data: URL の画像'
     reason: 無害化の処理（DATA_IMAGE_PATTERN）が許可せず、書き出しは base64 のみを使用するため、許可する範囲を広げない
     plan: none
+  - item: バージョンの取得元を GitHub のタグ一覧とする残りの記載（docs/scenario/SC-472-48.yaml・SC-472-88.yaml・SC-472-94.yaml、vscode/files.yaml、tests/files.yaml、vscode/src/extension.ts と vscode/tests/integration/00-undecidable.test.ts のコメント）
+    reason: '同じ原因の更新前の記載を、この作業 PR の完了後に #1006 がまとめて修正する分担になっている（#1006 の受付判断）'
+    plan: '#1006'
