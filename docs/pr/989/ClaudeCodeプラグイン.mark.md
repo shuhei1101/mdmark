@@ -41,6 +41,7 @@
 | 工程 | 範囲 | 補足 |
 | --- | --- | --- |
 | インターフェース定義設計 | [811614ba..eb2a9a77](https://github.com/shuhei1101/mdmark/compare/811614ba8e325afe1b243ce8f5bb5c7134b6fba4...eb2a9a7783eeb62aed9680ad03f50cb4901787bc) | - |
+| インターフェース定義設計 | [eb2a9a77..66928d14](https://github.com/shuhei1101/mdmark/compare/eb2a9a7783eeb62aed9680ad03f50cb4901787bc...66928d14a8a76dadb376474a6865ac1b801ea50f) | レビューの指摘の修正 |
 
 ## テスト結果
 

@@ -18,3 +18,4 @@ scope_out:
   - item: '`*.story.test.ts` のテスト関数の名前を設計書に記載すること'
     reason: 規約『V字モデル』で部品設計の記録先は `test_file` のみのため、関数の名前が設計書に無いのは規約どおり
     plan: none
+docs: []
