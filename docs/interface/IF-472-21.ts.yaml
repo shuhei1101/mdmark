@@ -638,6 +638,36 @@ flows:
     test: test_normal_when_switched_back
     refs:
       - SC-472-10#scenarios[正常シナリオ（別の Markdown へ切り替えて戻る）]
+  - name: 異常系（描く Markdown を替えられない）
+    summary: アクティブなエディタの Markdown へ替える処理が失敗すると、拡張機能のログに文書のパスと理由を出力し、次のエディタの切り替えで追従を続ける
+    setup:
+      - name: 2 つのフォルダを持つワークスペース
+        description: 別のフォルダにある `a.md` と `docs/b.md` を左の列のエディタで開き、`a.md` のプレビューを右の列に開いて `rendered` を受けた状態
+      - name: Mock
+        description: 正常系と同じ。`b.md` へ替える間のみ、Webview の `html` への代入で例外を投げる
+        notes: 例外のメッセージは `HTML を入れられない`
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: 左の列で b.md のタブを選ぶ（onDidChangeActiveTextEditor）
+        EX->>PV: b.md のフォルダを base にした HTML を入れる
+        PV-->>EX: 例外
+        EX->>EX: 拡張機能のログに error で出力する
+        U->>EX: 左の列で a.md のタブを選ぶ（onDidChangeActiveTextEditor）
+        EX->>PV: render（a.md の全文）
+      ```
+
+      <!-- /map -->
+    expected:
+      - 拡張機能のログに、`描く Markdown を替えられない`・`b.md` のパス・`HTML を入れられない` を持つ `error` の行が 1 行ある
+      - '`uri` が `b.md` の `render` が 0 回'
+      - 例外を投げなくした後に `a.md` のタブを選ぶと、`uri` が `a.md` の `render` が送信される
+    test: test_error_when_switch_fails
 lead: 開いているプレビューを、Markdown と設定ファイルの最後の内容で再描画する。
 idempotent: true
 side_effects: Webview へ `render`・`configError`・`configOk`・`scrollToLine` を送信する。差分でないパネルが描く Markdown をアクティブな Markdown のエディタの文書に替え、タブのタイトルを替える。Markdown と設定ファイルは書き換えない
@@ -652,6 +682,9 @@ exceptions:
   - name: なし（設定ファイルを読み込めない）
     condition: 重ねた設定ファイルのどれかが YAML として読み込めない・設定の構造に合わない
     notes: 例外を投げず、前に使用した設定（無ければそのファイルを除いた残りの設定）で描いたまま、`configError` で読み込めないファイルと行かキーを通知する
+  - name: なし（描く Markdown を替えられない）
+    condition: アクティブなエディタの Markdown へ替える処理が失敗した
+    notes: 例外を投げず、拡張機能のログに `error` で文書のパスと理由を出力する。パネルは開いたままで、次のエディタの切り替えで追従を続ける
 constraints:
   - item: 再描画するきっかけ
     constraint: '`mdmark.preview.liveUpdate` が `true` のときは Markdown の変更から、`false` のときは Markdown の保存から再描画する。重ねた設定ファイル（ワークスペースの外の端末の設定を含む）・`theme` の CSS・`extensions` のファイル・前回 `aliases` を作るときに読み込んだ YAML のファイル（`paths` の glob に該当する新規のファイルは、設定を再読み込みするまで取得しない）の作成・変更・削除、前回送った `includes` のファイルの保存・削除、`mdmark.configPath`・`mdmark.preview.theme`・`mdmark.colorTheme` の変更でも再描画する。保存と設定ファイルは待たずに送信する'
@@ -711,7 +744,7 @@ constraints:
 
       まとめられない・登録できない拡張は飛ばして描く'
   - item: アクティブなエディタへの追従
-    constraint: '`window.onDidChangeActiveTextEditor` で受けたエディタの文書の `languageId` が `markdown` のとき、差分でないパネルが描く Markdown をその文書に替え、タブのタイトルを `プレビュー {ファイル名}` にする。替えた文書のフォルダが前の文書のフォルダと違えば、プレビューを開く.ts の制約「パネル」のとおり `<base>` を替えた文書のフォルダにした HTML をもう一度入れ、`ready` を受けて `zoom`・`render` を送信する。同じフォルダなら HTML を入れず、その文書の全文とその文書のフォルダから重ねた設定で `render` だけを送信する（制約「送信する中身」。`config` か `aliases` が前と違えば Webview は `mount` で再描画する）。エディタが無いとき・文書が Markdown でないとき・文書が今描いている Markdown と同じときは何も送信せず、最後に描いた Markdown を出し続ける。アクティブなタブの入力が `TabInputTextDiff` で、文書の URI がその `original` のとき（差分ビューの変更前の側）は替えない。変更後の側は、差分でないパネルに `previous` を持たない `render` で色分けせずに描く。差分のパネルは追従しない。パネルが背面にある間は描く Markdown だけを替えて送信せず、`ready` を受けて替えた文書を送信する（制約「背面のパネル」）'
+    constraint: '`window.onDidChangeActiveTextEditor` で受けたエディタの文書の `languageId` が `markdown` のとき、差分でないパネルが描く Markdown をその文書に替え、タブのタイトルを `プレビュー {ファイル名}` にする。替えた文書のフォルダが前の文書のフォルダと違えば、プレビューを開く.ts の制約「パネル」のとおり `<base>` を替えた文書のフォルダにした HTML をもう一度入れ、`ready` を受けて `zoom`・`render` を送信する。同じフォルダなら HTML を入れず、その文書の全文とその文書のフォルダから重ねた設定で `render` だけを送信する（制約「送信する中身」。`config` か `aliases` が前と違えば Webview は `mount` で再描画する）。エディタが無いとき・文書が Markdown でないとき・文書が今描いている Markdown と同じときは何も送信せず、最後に描いた Markdown を出し続ける。アクティブなタブの入力が `TabInputTextDiff` で、文書の URI がその `original` のとき（差分ビューの変更前の側）は替えない。変更後の側は、差分でないパネルに `previous` を持たない `render` で色分けせずに描く。差分のパネルは追従しない。パネルが背面にある間は描く Markdown だけを替えて送信せず、`ready` を受けて替えた文書を送信する（制約「背面のパネル」）。替える処理が失敗したときは、拡張機能のログに `error` で `描く Markdown を替えられない`・文書のパス・理由を出力する'
   - item: 描く Markdown を替えたときの位置
     constraint: Webview の状態（`setState`）に保存する元の行番号には、`render` の `uri` を添える。再作成した Webview は、最初の `render` の `uri` が保存した `uri` と違えば保存した行へ戻さない。Webview は `rendered` に描いた `render` の `uri` を添える。拡張機能は描く Markdown を替えた後、替えた先の `uri` を持つ最初の `rendered` を受けたら、替えた先のエディタの `visibleRanges[0].start.line` を `scrollToLine` で送信する。`mdmark.preview.scrollPreviewWithEditor` が `false` のときは送信せず、文書の先頭から描く
 tags:
