@@ -26,7 +26,7 @@ issue_form:
 # 本文を描く mdmark の配布物の npm の完全なバージョン（jsDelivr の /npm/@shuhei_nishikawa/mdmark@{version}/dist/）
 # develop の配布物を再作成する workflow が、公開して registry の照会に反映されたバージョンへ書き換える
 mdmark:
-  version: "0.15.0-develop.g007ef85"
+  version: "0.15.0-develop.g7486bee"
 
 # Markdown 処理（kramdown + GFM 互換）
 markdown: kramdown
