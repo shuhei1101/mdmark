@@ -1,0 +1,6 @@
+confirmations:
+  - topic: dev-docs の mdmark のタブとサイドバーの並び
+    decision: 変更後の画面で進める（推奨案 A。グループ名をフォルダ名に統一し、タブ「リファレンス」から手書きの一覧 3 ページを除く）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1000#discussion_r5018083643
