@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T05:03:03.306273+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: project-index.yaml・README.md・files.yaml
+    updated_by: planner
+    updated_at: '2026-12-22T05:16:32.183140+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: コードを変えない

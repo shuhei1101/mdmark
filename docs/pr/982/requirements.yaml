@@ -2,15 +2,21 @@ docs:
   - page: project-index.yaml
     new: false
     change: nav.tabs[] をはじめに・使い方・設計書・リファレンスの 4 つにし、コアコンセプトと nav に無い 3 ページを使い方へ、用語集をリファレンスの末尾へ移し、リファレンスの 5 ページを設計書のページに置き換える
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:16:26.152859+00:00'
   - page: README.md
     new: false
     change: テンプレート『プロジェクト README』の書式に合わせ、リンクを実在するページに修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:16:26.152859+00:00'
   - page: files.yaml
     new: false
     change: README.md の行に名前「概要」を追加し、description を修正後の中身に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:16:26.152859+00:00'
 scope_out:
   - item: docs/guide/ の機能ごとのフォルダ分け・設計書と同じ中身を手で記載したページの廃止・公開サイトでのコアコンセプトの分類
     reason: 要望は nav.tabs[] の構成で、docs/guide/ のファイル構成と公開サイトの変更を含まない。設計書は公開サイトに出ないため、ページの廃止には公開サイトでの扱いの決定が要る

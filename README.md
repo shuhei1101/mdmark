@@ -2,7 +2,7 @@
 
 Markdown 文書の表示（拡張記法・図・差分・部品）を各アプリで共通に使うライブラリ
 
-[使い方](./docs/guide/) ・ [導入](./docs/guide/導入-配布物を読み込む.md) ・ [変更履歴](./docs/guide/変更履歴.mark.md)
+[使い方](./docs/guide/導入-文書を描く.md) ・ [導入](./docs/guide/導入-配布物を読み込む.md) ・ [変更履歴](./docs/guide/変更履歴.mark.md)
 
 ![mdmark で描いた文書の画面](./docs/images/document.png)
 
@@ -33,8 +33,8 @@ mdmark の記法を使用する文書の拡張子は `.mark.md` にしてくだ�
 
 | タブ | 内容 |
 | --- | --- |
-| [使い方](./docs/guide/) | 導入・記載・図・カスタマイズ・書き出しなどの手順書 |
-| [設計書](./docs/architecture/) | アーキテクチャ図・シナリオ・インターフェース定義などの設計書 |
+| [使い方](./docs/guide/導入-配布物を読み込む.md) | 導入・記載・図・カスタマイズ・書き出しなどの手順書 |
+| [設計書](./docs/architecture/ARCH-472-1.yaml) | アーキテクチャ図・シナリオ・インターフェース定義などの設計書 |
 | [リファレンス](./docs/guide/記法.mark.md) | 記法・設定・公開関数・CLI・MCP・用語集 |
 
 公開サイト: https://shuhei1101.github.io/mdmark/
