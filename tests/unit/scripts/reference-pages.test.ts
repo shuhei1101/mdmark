@@ -209,6 +209,38 @@ test("test_render_reference_pages", async () => {
   expect(content.endsWith("\n\n")).toBe(false);
 });
 
+// セクションの末尾に関連ページのリンクを並べる（正常系）
+test("test_render_reference_pages_when_guides", async () => {
+  // 準備
+  const { renderReferencePages } = await loadPages();
+  // 実行
+  const { pages, problems } = renderReferencePages({
+    pages: [
+      createPage({
+        sections: [
+          createInterfaceSection({
+            guides: ["導入/文書を描く.md", "書き方/記法.mark.md#表"],
+          }),
+        ],
+      }),
+    ],
+    unpublished: NO_UNPUBLISHED,
+    publicLinks: {},
+    documents: createDocuments([createInterface()]),
+    cssValues: EMPTY_CSS_VALUES,
+  });
+  // 検証
+  expect(problems).toEqual([]);
+  expect(pages[0]?.content).toContain(
+    [
+      "### 関連ページ",
+      "",
+      "- [文書を描く](./導入/文書を描く.md)",
+      "- [記法](./書き方/記法.mark.md#表)",
+    ].join("\n"),
+  );
+});
+
 // 公開できない記載の場所を返却する（正常系）
 test("test_render_reference_pages_when_internal_text", async () => {
   // 準備
