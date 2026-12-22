@@ -1,0 +1,72 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-15.yaml
+    impact: changed
+    detail: 参照するガイドのページの場所を、機能ごとのフォルダに変更する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-85.yaml
+    impact: following
+    detail: 参照するガイドのページの場所の変更に追随する
+    depends_on:
+      - docs/scenario/SC-472-15.yaml
+docs:
+  - page: project-index.yaml
+    new: false
+    change: タブ「使い方」を機能のフォルダのグループにし、タブ「リファレンス」から手書きの 3 ページを除き、instructions のページのパスを移動後に合わせる
+    status: todo
+  - page: docs/guide/files.yml
+    new: false
+    change: 移動したページのパスを修正し、廃止するページの行を削除し、コアコンセプト 10 ページの category を使用方法に変更する
+    status: todo
+  - page: docs/guide/index.yaml
+    new: false
+    change: 目次を機能のフォルダと、直下に残すページの行にする
+    status: todo
+  - page: docs/guide/使用方法.md
+    new: false
+    change: 分類のトップページのリンクを移動後のパスに合わせ、コアコンセプトの行を追加する
+    status: todo
+  - page: docs/guide/はじめに.md
+    new: false
+    change: コアコンセプトの行を除く
+    status: todo
+  - page: docs/guide/リファレンス.md
+    new: false
+    change: 公開サイトでのリファレンスの扱いの決定に合わせて行を修正する
+    status: todo
+  - page: docs/guide/README.md
+    new: false
+    change: index.yaml に合わせて目次を修正する
+    status: todo
+  - page: docs/_theme/_data/nav.project.yml
+    new: false
+    change: files.yml の分類から、上タブとページの対応を修正する（今の files.yml にあって載っていない 4 ページを含む）
+    status: todo
+  - page: plugin/guide-index.yaml
+    new: false
+    change: ガイドのページのパスを移動後に合わせる
+    status: todo
+  - page: docs/layout/LAY-472-1.yaml
+    new: false
+    change: docs/guide/ の機能のフォルダを追加する
+    status: todo
+  - page: config/distribution.yaml
+    new: false
+    change: 除外する目次に、機能のフォルダの index.yaml を追加する
+    status: todo
+  - page: README.md
+    new: false
+    change: 移動したページを指すリンクを修正する
+    status: todo
+  - page: CLAUDE.md
+    new: false
+    change: 使用方法のページを指すリンクが移動後も開くことを確認し、必要なら修正する
+    status: todo
+scope_out:
+  - item: ほかのリポジトリ（knowledge の LIB-137-1・ui-markdown-value・ui-mdmark-parts、claude-balancer の LIB-374-1）から develop の docs/guide/ のページを指すリンクの修正
+    reason: 修正後のリンクは、移動先と廃止するページの代わりの参照先をこの PR で決定した後に確定する。gui-support の 2 件はタグ v0.16.0 を指すため、移動してもリンク切れにならない
+    plan: to_file
+  - item: docs/guide/変更履歴.mark.md の移動
+    reason: AI Monitor のリリースの手順と mdmark upgrade が、このパスを固定で参照するため、直下に残す
+    plan: none
