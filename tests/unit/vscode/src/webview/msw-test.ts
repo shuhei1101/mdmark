@@ -9,22 +9,16 @@ const DIST_ORIGIN = "https://cdn.jsdelivr.net";
 
 /** ハンドラに該当せず、配布物の配信元へ出た要求の URL */
 const unhandledUrls: string[] = [];
+worker.events.on("request:unhandled", ({ request }) => {
+  if (new URL(request.url).origin === DIST_ORIGIN) {
+    unhandledUrls.push(request.url);
+  }
+});
 
 // 読み込んだテストファイルの各テストの間だけ Service Worker を動かす
 beforeEach(async () => {
   unhandledUrls.length = 0;
-  await worker.start({
-    quiet: true,
-    onUnhandledFrame: ({ frame }) => {
-      if (frame.protocol !== "http") {
-        return;
-      }
-      const { url } = frame.data.request;
-      if (new URL(url).origin === DIST_ORIGIN) {
-        unhandledUrls.push(url);
-      }
-    },
-  });
+  await worker.start({ quiet: true, onUnhandledFrame: "bypass" });
 });
 afterEach(() => {
   worker.resetHandlers();
