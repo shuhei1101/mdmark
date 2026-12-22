@@ -1,21 +1,26 @@
-"""配布先のリポジトリの mdmark の参照が全て最新のタグのバージョンを指し、mdmark-version.ini がそのタグかを確認する。"""
+"""配布先のリポジトリの書き換えの対象の mdmark の参照が全て最新のタグのバージョンを指し、mdmark-version.ini がそのタグかを確認する。"""
 
 import sys
 
 sys.dont_write_bytecode = True
 
-from common import COMPLIANCE_FILE, latest_version, remaining, target_root  # noqa: E402
+from common import COMPLIANCE_FILE, latest_version, pinned, remaining, target_root  # noqa: E402
 
 
 def main(argv: list[str]) -> int:
-    """準拠バージョンと残りの参照を観測する。"""
+    """準拠バージョン・残りの参照・手作業で判断する参照を観測する。"""
     try:
         root, _ = target_root(argv)
     except ValueError as error:
         print("対象のリポジトリ: failed")
         print(error)
         return 1
-    version = latest_version()
+    try:
+        version = latest_version()
+    except RuntimeError as error:
+        print("mdmark のタグ: failed")
+        print(error)
+        return 1
     failed = False
     # 準拠バージョンのファイル
     ini = root / COMPLIANCE_FILE
@@ -35,6 +40,11 @@ def main(argv: list[str]) -> int:
         failed = True
     else:
         print("mdmark の参照: ok")
+    # 書き換えの対象外の参照。残すかを手作業で判断するため、失敗にはしない
+    kept = pinned(root, version)
+    for line in kept:
+        print(line)
+    print(f"手作業で判断する参照（commit の ID・integrity）: ok（{len(kept)} 件）")
     return 1 if failed else 0
 
 
