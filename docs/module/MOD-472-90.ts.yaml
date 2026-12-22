@@ -93,6 +93,14 @@ classes:
         type: () => number
         access: private
         description: 今の倍率を返却する関数。作るときに `PreviewManager` が自分の `zoom` を返却する関数を指定する
+      - name: switchFailed
+        type: boolean
+        access: public
+        description: 描く Markdown の切り替えに失敗したままか。`switchDocument` の失敗と、切り替えた後の最初の `rendered` を受ける前の `render` の送信の失敗で `true` にし、`load` で HTML を入れたら `false` にする（`load` が失敗したときは値を残す）。外からは読み込むだけ
+      - name: disposed
+        type: boolean
+        access: private
+        description: パネルが閉じられたか。`onDidDispose` で `true` にする
     methods:
       - name: load
         title: 読み込む
@@ -111,8 +119,8 @@ classes:
           4. 記録した番号が今の `loadToken` と違えば、後の呼び出しに任せて終わる
           5. `extensions` のパスの並びかそのファイルが `loaded` と違う場合、拡張をまとめ（拡張をまとめる）、まとめたコードを `{globalStorageUri}/extensions/{コードの SHA-256}.mjs` に記載する。まとめられない拡張は飛ばす
              - `[warn]` 拡張をまとめられない（パス・理由）
-          6. `webview.options` の `localResourceRoots` に、`assets.root` のフォルダ・`theme` のファイルのフォルダ・`{globalStorageUri}/extensions` を加えてもう一度入れる（前に加えたフォルダは削除する）。CSP には `extensions` のための origin を追加しない（URL の import はまとめに取り込む）
-          7. `ready` を `false` にし、HTML を組んで（Webview の HTML を組む。`themeHref` は `theme` の `asWebviewUri`、`extensions` は記載した各ファイルの `asWebviewUri`。配布物の URL は決めた npm のバージョンで組み、描けない理由に出す `version` は `mdmark.version` が `v{X}.{Y}.{Z}` ならその値、それ以外は決めた npm のバージョン）`webview.html` に入れる。入れた `theme`・`extensions` のパスを記録する。決められないときは配布物を読み込まない HTML（`status: "versionUndecidable"`）
+          6. `webview.options` の `localResourceRoots` を、描いている Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）・拡張機能の `media/`・`assets.root` のフォルダ・`theme` のファイルのフォルダ・`{globalStorageUri}/extensions` にする。設定すると VS Code が今の HTML を読み込み直し、前の HTML から `ready` が届くため、間に待ちを挟まずに手順 7 で HTML を入れる。CSP には `extensions` のための origin を追加しない（URL の import はまとめに取り込む）
+          7. `ready` を `false` にし、HTML を組んで（Webview の HTML を組む。`themeHref` は `theme` の `asWebviewUri`、`extensions` は記載した各ファイルの `asWebviewUri`。配布物の URL は決めた npm のバージョンで組み、描けない理由に出す `version` は `mdmark.version` が `v{X}.{Y}.{Z}` ならその値、それ以外は決めた npm のバージョン）`webview.html` に入れる。入れたら `switchFailed` を `false` にする。入れた `theme`・`extensions` のパスを記録する。決められないときは配布物を読み込まない HTML（`status: "versionUndecidable"`）
         callees:
           - MOD-472-22#functions[decideVersion]
           - MOD-472-22#functions[fetchDistTags]
@@ -173,6 +181,11 @@ classes:
           - IF-472-21#constraints[送信する中身]
           - IF-472-21#constraints[背面のパネル]
           - IF-472-22#constraints[差分の受け渡し]
+        process: |-
+          1. 再描画の待ちを削除する。パネルが見えていないか `ready` を受けていなければ終わる
+          2. 描いている Markdown を記録し、`render` を組んで Webview への送信の完了まで待つ処理を始める（`renderNow` は完了を待たずに終わる）
+          3. 手順 2 の処理が終わったときに `disposed` が `true` なら何もしない。手順 2 の処理が例外で終わったか、`postMessage` が `false`（Webview に届かなかった）を返却してパネルが見えている場合を失敗とする。`false` でパネルが見えていなければ、表に戻したときの `ready` で送信するため何もしない。失敗した場合はログに出力し、描いている Markdown が記録したもののままで `syncEditorOnRendered` が `true`（切り替えた後の最初の `rendered` を受けていない）なら `switchFailed` を `true` にする
+             - `[error]` render を送信できない（文書のパス・理由）
       - name: handleMessage
         title: Webview のメッセージを受ける
         kind: メソッド
@@ -297,7 +310,7 @@ classes:
       - name: switchDocument
         title: 描く Markdown を替える
         kind: メソッド
-        summary: 差分でないパネルが描く Markdown を指定した Markdown に替える。同じ Markdown なら何もしない
+        summary: 差分でないパネルが描く Markdown を指定した Markdown に替える。同じ Markdown なら、切り替えに失敗したままのときだけやり直す
         is_async: true
         args:
           - name: document
@@ -308,10 +321,11 @@ classes:
           type: Promise<void>
           description: 替えた Markdown を送信するか HTML をもう一度入れたら解決する
         process: |-
-          1. `document` が描いている Markdown と同じなら何もしない
+          1. `document` が描いている Markdown と同じで、`switchFailed` が `false` なら何もしない
           2. 再描画の待ちを削除し、`document`・`fileUri` を替え、タブのタイトルを `プレビュー {ファイル名}` にし、`syncEditorOnRendered` を `true` にする
-          3. 替えた Markdown のフォルダが前の Markdown のフォルダと違う場合、`localResourceRoots` を替えた Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）と拡張機能の `media/` にして読み込む（読み込む。`<base>` は替えた Markdown のフォルダになる）
-          4. 同じ場合、設定を再読み込みし（設定を再読み込みする）、読み込めない設定ファイルが無ければ今すぐ送信する（今すぐ送信する）
+          3. 替えた Markdown のフォルダが前の Markdown のフォルダと違うか、`switchFailed` が `true` の場合、読み込む（読み込む。`localResourceRoots` と `<base>` は替えた Markdown のフォルダになる）
+          4. それ以外の場合、設定を再読み込みし（設定を再読み込みする）、読み込めない設定ファイルが無ければ今すぐ送信する（今すぐ送信する）
+          5. 手順 3・4 が失敗した場合、描いている Markdown が手順 2 で替えたもののままなら `switchFailed` を `true` にし、受けた例外を呼び出し元へ投げ直す
         refs:
           - IF-472-22#constraints[パネル]
           - IF-472-21#constraints[アクティブなエディタへの追従]

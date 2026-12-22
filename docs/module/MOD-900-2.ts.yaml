@@ -10,13 +10,13 @@ functions:
     kind: 関数
     container: vscode/src/preview/follow.ts
     usecase: 記載した内容をプレビューに映す
-    summary: エディタの文書の `languageId` が `markdown` で、URI が差分でないパネルが描いている Markdown と違い、差分ビューの変更前の側でないとき `true` を返却する
+    summary: エディタの文書の `languageId` が `markdown` で、差分ビューの変更前の側でなく、URI が差分でないパネルが描いている Markdown と違うか、前の切り替えに失敗しているとき `true` を返却する
     scope: public
     args:
       - name: options
-        type: '{ languageId: string; uri: string; current: string; diffOriginal: string | undefined }'
+        type: '{ languageId: string; uri: string; current: string; diffOriginal: string | undefined; switchFailed: boolean }'
         required: true
-        description: アクティブなエディタの文書の `languageId` と URI の文字列、差分でないパネルが描いている Markdown の URI の文字列、アクティブなタブが差分ビュー（`TabInputTextDiff`）のときの変更前の URI の文字列（差分ビューでなければ `undefined`）
+        description: アクティブなエディタの文書の `languageId` と URI の文字列、差分でないパネルが描いている Markdown の URI の文字列、アクティブなタブが差分ビュー（`TabInputTextDiff`）のときの変更前の URI の文字列（差分ビューでなければ `undefined`）、差分でないパネルが描く Markdown の切り替えに失敗したままか
     returns:
       type: boolean
       description: 描く Markdown を替えるか
@@ -24,15 +24,21 @@ functions:
       - name: test_should_follow_editor
         case: 正常
         summary: 別の Markdown と差分ビューの変更後の側には追従する
-        condition: '`current` が `file:///a.md` で、`{ languageId: "markdown", uri: "file:///b.md", diffOriginal: undefined }` と `{ languageId: "markdown", uri: "file:///g.md", diffOriginal: "git:/g.md" }`'
+        condition: '`current` が `file:///a.md`、`switchFailed` が `false` で、`{ languageId: "markdown", uri: "file:///b.md", diffOriginal: undefined }` と `{ languageId: "markdown", uri: "file:///g.md", diffOriginal: "git:/g.md" }`'
         mock: なし
         expected: どちらも `true`
       - name: test_should_follow_editor_when_not_follow
         case: 正常
         summary: Markdown でない文書・描いている Markdown・差分ビューの変更前の側には追従しない
-        condition: '`current` が `file:///a.md` で、`languageId` が `plaintext` の `file:///notes.txt`、`languageId` が `markdown` の `file:///a.md`、`languageId` が `markdown` で `uri` と `diffOriginal` がどちらも `git:/g.md`'
+        condition: '`current` が `file:///a.md`、`switchFailed` が `false` で、`languageId` が `plaintext` の `file:///notes.txt`、`languageId` が `markdown` の `file:///a.md`、`languageId` が `markdown` で `uri` と `diffOriginal` がどちらも `git:/g.md`'
         mock: なし
         expected: どれも `false`
+      - name: test_should_follow_editor_when_switch_failed
+        case: 正常
+        summary: 切り替えに失敗したままなら、描いている Markdown と同じでも追従し、Markdown でない文書と差分ビューの変更前の側には追従しない
+        condition: '`current` が `file:///a.md`、`switchFailed` が `true` で、`languageId` が `markdown` の `file:///a.md`、`languageId` が `plaintext` の `file:///notes.txt`、`languageId` が `markdown` で `uri` と `diffOriginal` がどちらも `git:/g.md`'
+        mock: なし
+        expected: 順に `true`・`false`・`false`
     refs:
       - IF-472-21#constraints[アクティブなエディタへの追従]
 notes:
