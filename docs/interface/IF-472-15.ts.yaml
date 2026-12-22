@@ -107,7 +107,7 @@ flows:
     expected:
       - 戻り値が `undefined` で、`.html` が記載されない
       - '`showErrorMessage` が 1 回呼ばれる'
-    test: test_error_when_version_undecidable
+    test: test_error_when_version_undecidable_on_export
   - name: 正常系（選んだテーマで書き出す）
     summary: 設定ファイルの `colorTheme` を `mdmark.colorTheme` で上書きしたテーマで、書き出した HTML を描く
     setup:

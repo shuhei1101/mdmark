@@ -1,0 +1,152 @@
+id: IF-989-2
+visibility: internal
+title: コマンドとボタンを登録する
+lead: VS Code 拡張機能が、コマンド・エディタのタイトルのボタン・ショートカット・コマンドパレットの表示条件を VS Code へ登録する。
+entry:
+  kind: trigger
+  value: VS Code による `vscode/package.json` の `contributes` の読み込みと、拡張機能の有効化（`onLanguage:markdown`・`onWebviewPanel:mdmark.preview`・コマンドの実行）
+idempotent: true
+side_effects: なし（VS Code への登録のみで、設定もファイルも書き換えない）
+exceptions:
+  - name: なし（正常終了）
+    condition: 全てのコマンドを登録する
+constraints:
+  - item: コマンドの表示名
+    constraint: |-
+      カテゴリは全て `mdmark`。表示名は次のとおり。
+
+      | コマンド | 表示名 |
+      | --- | --- |
+      | `mdmark.openPreviewToSide` | プレビューを横に開く |
+      | `mdmark.openPreview` | プレビューを開く |
+      | `mdmark.refreshPreview` | プレビューをリロード |
+      | `mdmark.preview.zoomIn` | プレビューを拡大 |
+      | `mdmark.preview.zoomOut` | プレビューを縮小 |
+      | `mdmark.preview.zoomReset` | プレビューの倍率を戻す |
+      | `mdmark.openConfig` | 設定ファイルを開く |
+      | `mdmark.openSettings` | 設定を開く |
+      | `mdmark.exportHtml` | HTML に書き出す |
+      | `mdmark.openInBrowser` | ブラウザで開く |
+      | `mdmark.printToPdf` | PDF に印刷 |
+  - item: エディタのタイトルのボタン
+    constraint: "`editor/title` の `navigation` に、`mdmark.openPreviewToSide`（アイコン `$(open-preview)`。`when` は `editorLangId == markdown`）と `mdmark.openSettings`（アイコン `$(gear)`。`when` は `activeWebviewPanelId == 'mdmark.preview'`）をこの順に配置する"
+  - item: プレビューを横に開くショートカット
+    constraint: '`mdmark.openPreviewToSide` に `shift+alt+d`（macOS も同じ）を登録し、`when` は `editorLangId == markdown`'
+  - item: 拡大・縮小のショートカット
+    constraint: 『プレビューを拡大・縮小する』の制約「ショートカット」のとおり
+    decided_by: IF-900-1#constraints[ショートカット]
+  - item: コマンドパレットの表示条件
+    constraint: |-
+      `commandPalette` の `when` は次のとおり。
+
+      | コマンド | `when` |
+      | --- | --- |
+      | `mdmark.openPreviewToSide`・`mdmark.openPreview`・`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` | `editorLangId == markdown` か `activeWebviewPanelId == 'mdmark.preview'` |
+      | `mdmark.refreshPreview`・`mdmark.preview.zoomIn`・`mdmark.preview.zoomOut`・`mdmark.preview.zoomReset` | `mdmark.previewOpen` |
+      | `mdmark.openConfig`・`mdmark.openSettings` | なし（常に出す） |
+flows:
+  - name: 正常系（コマンドの表示名）
+    summary: 全てのコマンドを、決めた表示名とカテゴリで登録する
+    setup:
+      - name: 有効化した拡張機能
+        description: 拡張機能ホストで拡張機能を有効化した状態
+      - name: Mock
+        description: なし（VS Code の拡張機能ホストで実行する）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant VS as VS Code
+        participant EX as 拡張機能
+        VS->>EX: 有効化する
+        EX->>VS: コマンドを登録する
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`contributes.commands` のコマンドと表示名の組が、制約「コマンドの表示名」の一覧と過不足なく等しい'
+      - 全てのコマンドのカテゴリが `mdmark`
+      - 全てのコマンドが `getCommands` の一覧にある
+    test: test_normal_when_command_titles
+  - name: 正常系（エディタのタイトルのボタンとショートカット）
+    summary: エディタのタイトルのボタンと既定のショートカットを、決めた条件で登録する
+    setup:
+      - name: 拡張機能のマニフェスト
+        description: VS Code が読み込んだ拡張機能の `packageJSON` の `contributes`
+      - name: Mock
+        description: なし（VS Code の拡張機能ホストで実行する）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant VS as VS Code
+        participant EX as 拡張機能
+        VS-->>EX: contributes の menus・keybindings を読み込む
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`editor/title` の並びが、制約「エディタのタイトルのボタン」と過不足なく等しい'
+      - '`mdmark.openPreviewToSide` のアイコンが `$(open-preview)`'
+      - '`keybindings` の並びが、制約「プレビューを横に開くショートカット」「拡大・縮小のショートカット」と過不足なく等しい'
+    test: test_normal_when_editor_title_button
+  - name: 正常系（設定を開くボタン）
+    summary: プレビューがアクティブな場合のみ出る歯車のボタンを、表示名つきで登録する
+    setup:
+      - name: 拡張機能のマニフェスト
+        description: 正常系（エディタのタイトルのボタンとショートカット）と同じ
+      - name: Mock
+        description: なし（VS Code の拡張機能ホストで実行する）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant VS as VS Code
+        participant EX as 拡張機能
+        VS-->>EX: contributes の menus・commands を読み込む
+      ```
+
+      <!-- /map -->
+    expected:
+      - "`editor/title` の `mdmark.openSettings` の `when` が `activeWebviewPanelId == 'mdmark.preview'`、`group` が `navigation`"
+      - '`mdmark.openSettings` のアイコンが `$(gear)`、カテゴリが `mdmark`、表示名が `設定を開く`'
+    test: test_normal_when_settings_button
+    refs:
+      - IF-472-24#constraints[歯車のボタン]
+  - name: 正常系（コマンドパレットの表示条件）
+    summary: コマンドパレットに出す条件を、コマンドごとに登録する
+    setup:
+      - name: 拡張機能のマニフェスト
+        description: 正常系（エディタのタイトルのボタンとショートカット）と同じ
+      - name: Mock
+        description: なし（VS Code の拡張機能ホストで実行する）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant VS as VS Code
+        participant EX as 拡張機能
+        VS-->>EX: contributes の menus.commandPalette を読み込む
+      ```
+
+      <!-- /map -->
+    expected:
+      - コマンドと `when` の組が、制約「コマンドパレットの表示条件」と過不足なく等しい
+    test: test_normal_when_command_palette_conditions
+    refs:
+      - IF-900-1#constraints[コマンドの表示]
+refs:
+  - IF-472-22#
+  - IF-472-24#
+  - IF-900-1#
+tags:
+  - name: topic:コマンド
+    main: true
+  - name: tool:vscode
+  - name: action:登録
+  - name: topic:ショートカット
+  - name: topic:ボタン

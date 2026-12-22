@@ -121,6 +121,28 @@ flows:
       - '`isError` が立つ'
       - 内容の文に、索引のパスと `templates[0].file` が出る
     test: test_error_when_index_invalid
+  - name: 正常系（ツールの一覧の annotations）
+    summary: ツールの一覧で、読み取りのみの操作であることを annotations で返却する
+    setup:
+      - name: 作業のフォルダ
+        description: 空の一時フォルダ
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as Claude Code
+        participant S as MCP サーバー
+        C->>S: tools/list
+        S-->>C: ツールの一覧
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`list_templates` の `annotations` が `{ readOnlyHint: true }` と等しい'
+    test: test_normal_when_annotations
 test_file: tests/integration/ClaudeCodeプラグイン/list-templates.test.ts
 tags:
   - name: topic:テンプレート

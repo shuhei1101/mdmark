@@ -104,6 +104,28 @@ flows:
       - '`isError` が立つ'
       - 内容の文に `project_dir` と、プラグインを入れたセッションから呼ぶことが出る
     test: test_error_when_project_dir_missing
+  - name: 正常系（ツールの一覧の annotations）
+    summary: ツールの一覧で、既存のデータを上書きしうる操作であることを annotations で返却する
+    setup:
+      - name: 作業のフォルダ
+        description: 空の一時フォルダ
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as Claude Code
+        participant S as MCP サーバー
+        C->>S: tools/list
+        S-->>C: ツールの一覧
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`build_site` の `annotations` が `{ readOnlyHint: false, destructiveHint: true }` と等しい'
+    test: test_normal_when_annotations
 lead: '`mdmark build` と同じ処理で、設定の `build` の文書を行き来できる 1 枚の HTML にまとめ、書き出したパス・入れた文書の数・警告を返却する。'
 idempotent: true
 side_effects: '`build.out` の HTML を書き込む（あれば上書きする）'

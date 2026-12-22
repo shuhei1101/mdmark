@@ -349,6 +349,35 @@ flows:
       - '`registerExtension` が例外を投げない'
       - 'マーカーの場所の文字が `{"options":{"target":"world"}}` で、`figure.mdmark-diagram` が無い'
     test: test_normal_when_directive_is_diagram_name
+  - name: 異常系（部品の定義が 2 つある・記載の警告）
+    summary: 範囲に `json` のコードブロックが 2 つあるマーカーの場所を記載の警告にし、モジュールを読み込まない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 拡張
+        description: 正常系と同じ
+      - name: 定義を 2 つ持つマーカーの Markdown
+        description: '`<!-- greet -->` 〜 `<!-- /greet -->` に、`json` のコードブロックを 2 つ配置した文書'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: registerExtension({ name, directive, load })
+        P->>M: mount({ el, markdown })
+        M->>M: 範囲の json のコードブロックが 2 つある
+        M->>P: マーカーの場所を記載の警告に替える
+      ```
+
+      <!-- /map -->
+    expected:
+      - class `mdmark-syntax-warning` の要素があり、`json のコードブロックが 2 つあります` を持つ
+      - '`load` が 1 回も呼ばれていない'
+    test: test_error_when_definition_two_blocks
 lead: 利用側が、自分のマーカーの名前と、そのマーカーを描くモジュールの読み込み方を mdmark へ登録する。`mount` は文書にそのマーカーがあるときだけ、引数を検査してからモジュールを読み込んで描かせる。
 test_file: tests/integration/lib/register-extension.browser.test.ts
 idempotent: false
