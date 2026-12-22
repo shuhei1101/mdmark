@@ -39,6 +39,7 @@
 | 単一ユースケース設計 | [d2a05be9..de43b957](https://github.com/shuhei1101/mdmark/compare/d2a05be9ea2b7c19b6e24d91fbb16cbfb116879e...de43b957d15ae5e258a0e99efc717d70ac33f874) | SC-472-6 |
 | インターフェース定義設計 | [de43b957..34e4214a](https://github.com/shuhei1101/mdmark/compare/de43b957d15ae5e258a0e99efc717d70ac33f874...34e4214a8149a9383f2c5310b68b3a9ff559b0b2) | IF-472-15 |
 | インターフェース定義設計・画面設計 | [34e4214a..cd6df07f](https://github.com/shuhei1101/mdmark/compare/34e4214a8149a9383f2c5310b68b3a9ff559b0b2...cd6df07fe0c2af0b0b220f8efb6192eb52caea61) | レビューの指摘の修正（IF-472-15・SCR-472-1） |
+| モジュール構成設計 | [cd6df07f..ac846c04](https://github.com/shuhei1101/mdmark/compare/cd6df07fe0c2af0b0b220f8efb6192eb52caea61...ac846c042cfb0d085f2343e08087b1facc63656c) | MOD-472-369 |
 
 ## テスト結果
 

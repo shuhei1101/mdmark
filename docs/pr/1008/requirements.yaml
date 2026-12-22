@@ -153,6 +153,54 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-22T17:18:11.433223+00:00'
+  - page: docs/module/MOD-472-369.ts.yaml
+    new: false
+    change: 保存した配布物を再利用するバージョンの形式を修正し、更新前のプレリリースの削除を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-110.ts.yaml
+    new: false
+    change: map の color と packets の点検を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-44.yaml
+    new: false
+    change: map の color を Schema で拒まないことを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-211.ts.yaml
+    new: false
+    change: validateLink の上書きと単体テストを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-214.ts.yaml
+    new: false
+    change: 解析器と共用する DATA_IMAGE_PATTERN を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-154.ts.yaml
+    new: false
+    change: fill の検査を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-797-1.ts.yaml
+    new: false
+    change: プロパティ fill と、描き直しでのスクロールの位置の保持を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-170.css.yaml
+    new: false
+    change: 要素の高さに収めるビューの規則と印刷の規則を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
 scope_out:
   - item: mindstella の回避策の CSS を、追加する指定へ付け替える
     reason: mindstella のリポジトリの作業で、今回追加する指定を前提にするため、この作業 PR には含めない（#993 の「利用側の回避策」）
