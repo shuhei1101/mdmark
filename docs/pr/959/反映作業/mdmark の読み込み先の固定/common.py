@@ -14,8 +14,9 @@ from typing import cast
 
 # mdmark のリポジトリ（バージョンのタグを取る）
 MDMARK_REPO = "https://github.com/shuhei1101/mdmark.git"
-# npm の registry のパッケージ mdmark
-REGISTRY = "https://registry.npmjs.org/mdmark"
+# npm のパッケージ名と registry の URL
+PACKAGE = "@shuhei_nishikawa/mdmark"
+REGISTRY = f"https://registry.npmjs.org/{PACKAGE}"
 # 配布先のリポジトリの直下に作る準拠バージョンのファイル
 COMPLIANCE_FILE = "mdmark-version.ini"
 # 書き換える対象から除外するパスの先頭（経緯の記録・バックアップ）とファイル名（変更履歴・ロックファイル）
@@ -27,6 +28,8 @@ EXCLUDED_NAMES = frozenset(
 MAX_FILE_BYTES = 2_000_000
 # 書き換えるファイルの数の上限。超えたら想定外として止める
 MAX_CHANGED_FILES = 100
+# 残りの参照の行を出力する文字数の上限（ビルドした生成物の長い行を切り詰める）
+MAX_LINE_CHARS = 200
 # 一時的な通信エラーの再試行（回数 3・間隔 5 秒。1 回の打ち切り 30 秒と合わせ、待ちの合計を 300 秒以内に収める）
 RETRY_COUNT = 3
 RETRY_INTERVAL_SECONDS = 5
@@ -36,9 +39,9 @@ GIT = "git"
 
 # 参照のバージョンの部分（develop・ブランチ名・バージョン）。テンプレートの変数（`${version}` 等）は該当しない
 REF = r"(?:develop|master|main|latest|v?\d+(?:\.\d+){0,2}(?:[-+][\w.]+)?)"
-# jsDelivr の配布物の URL（gh・npm のどちらも）
+# jsDelivr の配布物の URL（gh と、npm のパッケージ名 2 つ。npm の mdmark は公開されていない名前）
 CDN_DIST = re.compile(
-    rf"https://cdn\.jsdelivr\.net/(?:gh/shuhei1101/mdmark|npm/mdmark)@{REF}/dist/"
+    rf"https://cdn\.jsdelivr\.net/(?:gh/shuhei1101/mdmark|npm/mdmark|npm/{PACKAGE})@{REF}/dist/"
 )
 # jsDelivr の gh の配布物以外の URL（schemas 等。npm のパッケージは dist/ のみを持つ）
 CDN_GH_OTHER = re.compile(rf"https://cdn\.jsdelivr\.net/gh/shuhei1101/mdmark@{REF}/(?!dist/)")
@@ -48,12 +51,23 @@ RAW = re.compile(rf"https://raw\.githubusercontent\.com/shuhei1101/mdmark/{REF}/
 GITHUB_REF = re.compile(rf"github:shuhei1101/mdmark#{REF}(?![\w.\-])")
 # mdmark.config.yaml の手元のバージョン
 CONFIG_VERSION = re.compile(r"^(version:[ \t]*)(['\"]?)(develop|v\d+\.\d+\.\d+)\2[ \t]*$", re.M)
+# commit の ID を指す参照（jsDelivr・raw.githubusercontent.com・GitHub の参照）。意図した固定の可能性があるため書き換えない
+COMMIT_REF = re.compile(
+    r"(?:cdn\.jsdelivr\.net/gh/shuhei1101/mdmark@|raw\.githubusercontent\.com/shuhei1101/mdmark/"
+    r"|github:shuhei1101/mdmark#)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![\w.\-])"
+)
+# integrity の値を持つ配布物の参照（HTML のタグの属性と、import map の integrity の項目）
+INTEGRITY_REF = re.compile(
+    rf"<[^<>]*{CDN_DIST.pattern}[^<>]*\bintegrity=[^<>]*>"
+    rf"|<[^<>]*\bintegrity=[^<>]*{CDN_DIST.pattern}[^<>]*>"
+    rf"|{CDN_DIST.pattern}[^\"'\s]*[\"']\s*:\s*[\"']sha(?:256|384|512)-"
+)
 # 書き換えずに残る develop の参照（テンプレートの既定値で develop を指す mdmark の URL など）
 DEVELOP_LITERAL = re.compile(r"mdmark@[^\s\"'`]*\{\{[^}]*develop|mdmark@[^\s]*\bdevelop\b")
 
 
 def run(command: list[str]) -> subprocess.CompletedProcess[str]:
-    """コマンドを実行して結果を返却する。"""
+    """コマンドを実行して結果を返却する。時間切れは `subprocess.TimeoutExpired`。"""
     return subprocess.run(
         command, capture_output=True, text=True, timeout=REQUEST_TIMEOUT_SECONDS, check=False
     )
@@ -76,21 +90,31 @@ def target_root(argv: list[str]) -> tuple[Path, bool]:
     return root, dry_run
 
 
+def list_tags() -> str:
+    """mdmark のタグの一覧を返却する（失敗と時間切れは再試行し、上限に達したら `RuntimeError`）。"""
+    command = [GIT, "ls-remote", "--tags", "--refs", "--", MDMARK_REPO, "refs/tags/v*"]
+    last_error = ""
+    for attempt in range(RETRY_COUNT):
+        try:
+            result = run(command)
+        except subprocess.TimeoutExpired as error:
+            # 時間切れ: 失敗と同じく再試行する
+            last_error = str(error)
+        else:
+            if result.returncode == 0:
+                return result.stdout
+            last_error = result.stderr
+        if attempt < RETRY_COUNT - 1:
+            time.sleep(RETRY_INTERVAL_SECONDS)
+    message = f"{' '.join(command)}\n{last_error}"
+    raise RuntimeError(message)
+
+
 def latest_version() -> str:
     """mdmark のバージョンのタグのうち最大のバージョン（先頭の v を除く）を返却する。"""
-    command = [GIT, "ls-remote", "--tags", "--refs", "--", MDMARK_REPO, "refs/tags/v*"]
-    result = run(command)
-    for _ in range(RETRY_COUNT - 1):
-        if result.returncode == 0:
-            break
-        time.sleep(RETRY_INTERVAL_SECONDS)
-        result = run(command)
-    if result.returncode != 0:
-        message = f"{' '.join(command)}\n{result.stderr}"
-        raise RuntimeError(message)
     versions = [
         (int(m.group(1)), int(m.group(2)), int(m.group(3)))
-        for m in re.finditer(r"refs/tags/v(\d+)\.(\d+)\.(\d+)$", result.stdout, re.M)
+        for m in re.finditer(r"refs/tags/v(\d+)\.(\d+)\.(\d+)$", list_tags(), re.M)
     ]
     if not versions:
         message = "mdmark のバージョンのタグがありません"
@@ -159,9 +183,16 @@ def read_text(path: Path) -> str | None:
         return None
 
 
-def rewrite(path: Path, text: str, version: str) -> str:
+def has_integrity(text: str) -> bool:
+    """本文に、integrity の値を持つ mdmark の配布物の参照があるかを返却する。"""
+    return INTEGRITY_REF.search(text) is not None
+
+
+def rewrite(path: Path, text: str, version: str, *, keep_dist: bool) -> str:
     """1 ファイルの mdmark の参照を、そのバージョンの参照へ書き換えた本文を返却する。"""
-    text = CDN_DIST.sub(f"https://cdn.jsdelivr.net/npm/mdmark@{version}/dist/", text)
+    # integrity の値を持つファイルの配布物の URL は、値と一致しなくなるため書き換えない
+    if not keep_dist:
+        text = CDN_DIST.sub(f"https://cdn.jsdelivr.net/npm/{PACKAGE}@{version}/dist/", text)
     text = CDN_GH_OTHER.sub(f"https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v{version}/", text)
     text = RAW.sub(f"https://raw.githubusercontent.com/shuhei1101/mdmark/v{version}/", text)
     text = GITHUB_REF.sub(f"github:shuhei1101/mdmark#v{version}", text)
@@ -178,7 +209,7 @@ def plan(root: Path, version: str) -> dict[Path, tuple[str, str]]:
         before = read_text(path)
         if before is None:
             continue
-        after = rewrite(path, before, version)
+        after = rewrite(path, before, version, keep_dist=has_integrity(before))
         if after != before:
             changes[path] = (before, after)
     ini = root / COMPLIANCE_FILE
@@ -209,7 +240,28 @@ def remaining(root: Path, version: str) -> list[str]:
         text = read_text(path)
         if text is None:
             continue
+        keep_dist = has_integrity(text)
         for no, line in enumerate(text.splitlines(), 1):
-            if rewrite(path, line + "\n", version) != line + "\n" or DEVELOP_LITERAL.search(line):
-                found.append(f"{path.relative_to(root)}:{no}: {line.strip()}")
+            before = line + "\n"
+            after = rewrite(path, before, version, keep_dist=keep_dist)
+            if after != before or DEVELOP_LITERAL.search(line):
+                found.append(f"{path.relative_to(root)}:{no}: {line.strip()[:MAX_LINE_CHARS]}")
+    return found
+
+
+def pinned(root: Path, version: str) -> list[str]:
+    """書き換えの対象外の参照（commit の ID を指す参照と、integrity の値を持つファイルの配布物の URL）を返却する。"""
+    current = f"https://cdn.jsdelivr.net/npm/{PACKAGE}@{version}/dist/"
+    found: list[str] = []
+    for path in tracked_files(root):
+        text = read_text(path)
+        if text is None:
+            continue
+        keep_dist = has_integrity(text)
+        for no, line in enumerate(text.splitlines(), 1):
+            refs = [m.group() for m in COMMIT_REF.finditer(line)]
+            # そのバージョンを指す配布物の URL は、判断が要らないため除外する
+            if keep_dist:
+                refs += [m.group() for m in CDN_DIST.finditer(line) if m.group() != current]
+            found.extend(f"{path.relative_to(root)}:{no}: {ref}" for ref in refs)
     return found
