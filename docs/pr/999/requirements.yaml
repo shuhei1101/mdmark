@@ -1,0 +1,13 @@
+docs:
+  - page: docs/module/MOD-472-250.js.yaml
+    new: false
+    change: 全体の ignores の記載に vscode/.vscode-test/** と vscode/out/** を追加
+    status: todo
+  - page: docs/library/LIB-472-12.yaml
+    new: false
+    change: ESLint のコマンドの説明にある ignores の除外対象に vscode/.vscode-test/ と vscode/out/ を追加
+    status: todo
+scope_out:
+  - item: mdmark-table・mdmark-comment-list の単体テストの 0 ms の flush()
+    reason: 要素の実装が部品のモジュールを読み込まず、20 ms の固定の待ちと原因が異なるため対応しない（#997 の受付判断のレビューで確認済み）
+    plan: none
