@@ -1,0 +1,266 @@
+# lint（commit: 3da71c58）
+$ npm run lint
+
+> lint
+> biome check .
+
+tests/unit/src/map/band.browser.test.ts:48:13 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    46 │         step === undefined
+    47 │           ? undefined
+  > 48 │           : steps.findIndex((item) => item === step),
+       │             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    49 │       ),
+    50 │     onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     46  46 │           step === undefined
+     47  47 │             ? undefined
+     48     │ - ··········:·steps.findIndex((item)·=>·item·===·step),
+         48 │ + ··········:·steps.indexOf(step),
+     49  49 │         ),
+     50  50 │       onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1079 files in 6s. No fixes applied.
+Found 1 info.
+exit 0
+
+$ npm run lint:eslint
+
+> lint:eslint
+> node scripts/eslint.ts
+
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 323 packages, and audited 324 packages in 11s
+
+138 packages are looking for funding
+  run `npm fund` for details
+
+10 vulnerabilities (9 moderate, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/extensions/html-language-features/server/lib/jquery.d.ts
+  25:1  error  Parsing error: The keyword 'interface' is reserved
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/canvas.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/cliVersion.d.ts
+  1:8  error  Parsing error: Unexpected token declare
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/client.d.ts
+  3:24  error  Parsing error: Unexpected token AhpHostOptions
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/copilotRequestHandler.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/extension.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/ffiRuntimeHost.d.ts
+  2:8  error  Parsing error: Unexpected token declare
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/generated/rpc.d.ts
+  5:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/generated/session-events.d.ts
+  6:8  error  Parsing error: Unexpected token type
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/host.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/index.d.ts
+  7:8  error  Parsing error: Unexpected token type
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/installationConfirmation.d.ts
+  1:15  error  Parsing error: Unexpected token CancellationToken
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/runtimeArtifacts.d.ts
+  1:8  error  Parsing error: Unexpected token interface
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/schema.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/sdkProtocolVersion.d.ts
+  5:8  error  Parsing error: Unexpected token declare
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/session.d.ts
+  2:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/sessionFsProvider.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/telemetry.d.ts
+  9:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/toolSet.d.ts
+  23:8  error  Parsing error: Unexpected token declare
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/types.d.ts
+  4:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node_modules.asar.unpacked/@github/copilot-sdk-linux-x64/copilot-sdk/workflow.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/out/vscode-dts/vscode.d.ts
+  6:9  error  Parsing error: Unexpected token module
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/extensions/html-language-features/server/lib/jquery.d.ts
+  25:1  error  Parsing error: The keyword 'interface' is reserved
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/canvas.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/cliVersion.d.ts
+  1:8  error  Parsing error: Unexpected token declare
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/client.d.ts
+  3:24  error  Parsing error: Unexpected token AhpHostOptions
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/copilotRequestHandler.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/entra.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/extension.d.ts
+  2:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/ffiRuntimeHost.d.ts
+  2:8  error  Parsing error: Unexpected token declare
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/generated/lifecycle-diagnostics.d.ts
+  8:8  error  Parsing error: Unexpected token type
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/generated/options-compatibility.d.ts
+  1:8  error  Parsing error: Unexpected token declare
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/generated/rpc.d.ts
+  5:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/generated/session-events.d.ts
+  6:8  error  Parsing error: Unexpected token type
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/host.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/index.d.ts
+  7:8  error  Parsing error: Unexpected token type
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/installationConfirmation.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/jsonValue.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/jsonrpcTypes.d.ts
+  1:8  error  Parsing error: Unexpected token interface
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/optionsCompatibility.d.ts
+  1:15  error  Parsing error: Unexpected token CopilotClientOptions
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/providerConfiguration.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/rpcCancellation.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/runtimeArtifacts.d.ts
+  1:8  error  Parsing error: Unexpected token interface
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/schema.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/sdkProtocolVersion.d.ts
+  5:8  error  Parsing error: Unexpected token declare
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/session.d.ts
+  2:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/sessionFsProvider.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/settingsJson.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/taskAnalyticsJson.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/telemetry.d.ts
+  9:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/toolSet.d.ts
+  24:8  error  Parsing error: Unexpected token declare
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/types.d.ts
+  4:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-linux-x64/copilot-sdk/workflow.d.ts
+  1:13  error  Parsing error: Unexpected token {
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-diff-modified-side-follow/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vscode-dts/vscode.d.ts
+  6:9  error  Parsing error: Unexpected token module
+
+✖ 54 problems (54 errors, 0 warnings)
+
+exit 1
+
+$ npm run typecheck
+
+> typecheck
+> tsc --noEmit
+
+exit 0
+
+$ npm --prefix vscode run typecheck
+
+> mdmark-vscode@0.4.1 typecheck
+> tsc --noEmit
+
+exit 0
+
+$ npm run lint:py
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+Using CPython 3.14.3
+Creating virtual environment at: .venv
+Installed 5 packages in 623ms
+All checks passed!
+132 files already formatted
+exit 0
+
+$ npm run typecheck:py
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+exit 0
+
+$ actionlint
+exit 0
+
+# npm run lint:eslint の違反 54 件は、全て git 管理外の vscode/.vscode-test/（VS Code 拡張機能の結合テストが取得した VS Code の本体）のファイル。このフォルダを一時的に退避して再実行した結果は次のとおり
+
+$ npm run lint:eslint
+
+> lint:eslint
+> node scripts/eslint.ts
+
+exit 0
