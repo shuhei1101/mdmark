@@ -229,6 +229,15 @@ const revealAtTop = async ({
     new vscode.Range(line, 0, line, 0),
     vscode.TextEditorRevealType.AtTop,
   );
+  // スクロールが始まる前の位置を、止まった位置とみなさない（AtTop は指定した行の手前に数行を空ける）
+  const start = (): number => editor.visibleRanges[0]?.start.line ?? 0;
+  await waitFor({
+    condition: () => start() <= line && start() > line - 10,
+    options: {
+      message: () =>
+        `${String(line)} 行を先頭にするスクロールが始まらない: ${String(start())}`,
+    },
+  });
   return settledStart(editor);
 };
 
