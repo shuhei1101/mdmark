@@ -50,8 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T07:53:28.268498+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
     note: 最初に CI のログの参照と繰り返しの実行で原因を切り分け、IF-472-21 に追従の失敗のログの出力を記載する
+    updated_by: planner
+    updated_at: '2026-12-22T09:00:51.855266+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーを変えないため
