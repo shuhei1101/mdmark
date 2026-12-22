@@ -324,6 +324,7 @@ export const exportMarkdown = async ({
     version: decision.version,
     storageDir: deps.context.globalStorageUri.fsPath,
     distBase: deps.distBase,
+    log: deps.log,
   });
   if (renderer.kind === "unavailable") {
     log.error("配布物を取得できない", decision.version, renderer.reason);

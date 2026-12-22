@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { MdmarkRendered } from "../../../src/mount.ts";
 import { isRecord } from "../../../src/shared/narrow.logic.ts";
+import type { Logger } from "../log.ts";
 import { distUrl } from "../preview/html.ts";
 
 /** 配布物の公開関数 `renderForMount`（インターフェース定義『書き出す文書を描く』） */
@@ -30,14 +31,14 @@ const fetchTextByDefault = async (url: string): Promise<string> => {
   return response.text();
 };
 
-/** 保存して使い回すバージョン（`develop` は内容が更新されるため使い回さない） */
-const RELEASE_VERSION = /^v\d+\.\d+\.\d+$/;
+/** 保存した配布物を再利用するバージョン（公開した内容が変わらない、プレリリースでない npm のバージョン） */
+const RELEASE_VERSION = /^\d+\.\d+\.\d+$/;
 
 /** 誤りの文 */
 const reasonOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-/** `v{X}.{Y}.{Z}` の配布物: 保存先の `index.js` が無いときだけ取得して保存する */
+/** リリースバージョンの配布物: 保存先の `index.js` が無いときだけ取得して保存する */
 const saveRelease = async ({
   dir,
   fetchText,
@@ -65,7 +66,30 @@ const saveRelease = async ({
   }
 };
 
-/** `develop` の配布物: 呼ぶたびに取得し、内容ごとのファイルに保存して、同じフォルダのほかの `.js` を削除する（`import()` が前に読み込んだモジュールを返却しないようにする） */
+/** 更新前のプレリリースの配布物のフォルダ（`version` でもリリースバージョンでもない名前）を削除する。削除できないフォルダは警告を出して残す */
+const removeOldPrereleases = async ({
+  distDir,
+  version,
+  log,
+}: {
+  /** 保存先の `dist/` */
+  distDir: string;
+  version: string;
+  log: Logger;
+}): Promise<void> => {
+  const names = (await readdir(distDir)).filter(
+    (name) => name !== version && !RELEASE_VERSION.test(name),
+  );
+  for (const name of names) {
+    try {
+      await rm(join(distDir, name), { recursive: true, force: true });
+    } catch (error) {
+      log.warn("更新前の配布物を削除できない", name, reasonOf(error));
+    }
+  }
+};
+
+/** プレリリースの配布物: 呼ぶたびに取得し、内容ごとのファイルに保存して、同じフォルダのほかの `.js` を削除する（`import()` が前に読み込んだモジュールを返却しないようにする） */
 const saveLatest = async ({
   fetchText,
   url,
@@ -97,6 +121,7 @@ export const loadDistRenderer = async ({
   version,
   storageDir,
   distBase,
+  log,
   fetchText: fetchTextOption,
 }: {
   /** 読み込む mdmark のバージョン */
@@ -105,23 +130,19 @@ export const loadDistRenderer = async ({
   storageDir: string;
   /** 配布物の配信元（`ExtensionDeps.distBase`） */
   distBase: string;
+  /** ログの出力先（`ExtensionDeps.log`） */
+  log: Logger;
   /** 取得する関数。省くと `fetch` で取得する */
   fetchText?: (url: string) => Promise<string>;
 }): Promise<DistRenderer> => {
   const fetchText = fetchTextOption ?? fetchTextByDefault;
   const url = distUrl({ base: distBase, version, file: "index.js" });
-  const saved = RELEASE_VERSION.test(version)
-    ? await saveRelease({
-        dir: join(storageDir, "dist", version),
-        url,
-        fetchText,
-      })
-    : await saveLatest({
-        dir: join(storageDir, "dist", version),
-        url,
-        fetchText,
-      });
+  const distDir = join(storageDir, "dist");
+  const isRelease = RELEASE_VERSION.test(version);
+  const save = isRelease ? saveRelease : saveLatest;
+  const saved = await save({ dir: join(distDir, version), url, fetchText });
   if ("reason" in saved) return { kind: "unavailable", reason: saved.reason };
+  if (!isRelease) await removeOldPrereleases({ distDir, version, log });
   const file = saved.file;
   // 拡張機能の本体は CJS のため、指定子を変数にして esbuild が `import()` を `require` に置き換えないようにする
   const specifier = pathToFileURL(file).href;
