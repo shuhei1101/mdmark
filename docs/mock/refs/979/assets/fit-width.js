@@ -164,6 +164,27 @@ const decide = (columns, available, plan) => {
   return { widths: result, overflow: true };
 };
 
+/** 見出しにピン止めのボタンの幅を足した下限で先に決め、収まらなければボタンを除いた下限で決める */
+const decideWithPin = (columns, available, plan) => {
+  const originals = new Map();
+  const padded = columns.map((column) => {
+    const next = {
+      ...column,
+      min: Math.max(column.min, column.floorWithPin),
+      floor: column.floorWithPin,
+      readable: Math.max(column.readable, column.floorWithPin),
+    };
+    originals.set(next, column);
+    return next;
+  });
+  const decided = decide(padded, available, plan);
+  if (!decided || decided.overflow) return decide(columns, available, plan);
+  return {
+    ...decided,
+    widths: new Map([...decided.widths].map(([column, width]) => [originals.get(column), width])),
+  };
+};
+
 /** 表 1 つに、縮めた幅を当て続ける */
 const attach = (wrapper, plan) => {
   const scroller = wrapper.querySelector(".mdmark-table-scroll");
@@ -175,7 +196,7 @@ const attach = (wrapper, plan) => {
     // 描かれていない間（幅 0）は決めない
     if (scroller.clientWidth === 0) return;
     const available = scroller.clientWidth - 2 - columns.length;
-    const decided = decide(columns, available, plan);
+    const decided = decideWithPin(columns, available, plan);
     if (!decided) {
       delete wrapper.dataset.mockFit;
       return;
