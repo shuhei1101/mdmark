@@ -1,0 +1,6 @@
+scope_out:
+  - item: 部品のモジュールの読み込みを含まない vi.waitFor への timeout の指定
+    reason: 操作の後の状態の変化のみを待ち、時間切れの原因になった読み込みを含まないため対応しない
+    plan: none
+use_cases: []
+docs: []
