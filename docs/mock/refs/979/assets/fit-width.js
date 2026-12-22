@@ -23,16 +23,19 @@ const MEASURE_ROWS = 200;
 /** 測った幅に足す端数の幅（px） */
 const SLACK = 2;
 
-/** 文字か見出しの中身を、折り返さずに置いたときの幅（px） */
-const measure = (parent, content) => {
-  const probe = document.createElement("span");
-  probe.style.cssText =
-    "position:absolute;visibility:hidden;width:max-content;white-space:nowrap;text-wrap:nowrap";
-  probe.append(content);
-  parent.append(probe);
-  const width = probe.getBoundingClientRect().width;
-  probe.remove();
-  return width;
+/** セルごとの文字を、折り返さずに置いたときの幅（px）。測る要素を全て置いてから幅をまとめて読む */
+const measureAll = (items) => {
+  const probes = items.map(({ cell, text }) => {
+    const probe = document.createElement("span");
+    probe.style.cssText =
+      "position:absolute;visibility:hidden;width:max-content;white-space:nowrap;text-wrap:nowrap";
+    probe.textContent = text;
+    cell.append(probe);
+    return probe;
+  });
+  const widths = probes.map((probe) => probe.getBoundingClientRect().width);
+  for (const probe of probes) probe.remove();
+  return widths;
 };
 
 /** セルの左右の余白と罫線の幅（px） */
@@ -69,13 +72,16 @@ const measureTable = (wrapper, table, heads) => {
     const bare = head.querySelector(".mdmark-pin") ? withPin - PIN_WIDTH : withPin;
     let longest = bare;
     let word = 0;
-    for (const row of rows) {
-      const cell = row.cells[column];
-      const padding = paddingOf(cell) + SLACK;
-      longest = Math.max(longest, measure(cell, cell.textContent) + padding);
-      for (const part of cell.textContent.match(/[\x21-\x7e]+/g) ?? []) {
-        word = Math.max(word, measure(cell, part) + padding);
-      }
+    const cells = rows.map((row) => row.cells[column]);
+    if (cells.length > 0) {
+      const padding = paddingOf(cells[0]) + SLACK;
+      const lines = cells.map((cell) => ({ cell, text: cell.textContent }));
+      const words = lines.flatMap(({ cell, text }) =>
+        (text.match(/[\x21-\x7e]+/g) ?? []).map((part) => ({ cell, text: part })),
+      );
+      const widths = measureAll([...lines, ...words]);
+      longest = Math.max(longest, ...widths.slice(0, lines.length).map((width) => width + padding));
+      word = Math.max(0, ...widths.slice(lines.length).map((width) => width + padding));
     }
     const range = ranges.get(column);
     const nowrap = head.classList.contains("mdmark-wide");
