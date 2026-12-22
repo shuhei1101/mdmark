@@ -24,13 +24,13 @@ functions:
       - name: test_should_follow_editor
         case: 正常
         summary: 別の Markdown と差分ビューの変更後の側には追従する
-        condition: '`current` が `file:///a.md` で、`{ languageId: "markdown", uri: "file:///b.md", diffOriginal: undefined }` と `{ languageId: "markdown", uri: "file:///g.md", diffOriginal: "git:/g.md" }`'
+        condition: '`current` が `file:///a.md`、`switchFailed` が `false` で、`{ languageId: "markdown", uri: "file:///b.md", diffOriginal: undefined }` と `{ languageId: "markdown", uri: "file:///g.md", diffOriginal: "git:/g.md" }`'
         mock: なし
         expected: どちらも `true`
       - name: test_should_follow_editor_when_not_follow
         case: 正常
         summary: Markdown でない文書・描いている Markdown・差分ビューの変更前の側には追従しない
-        condition: '`current` が `file:///a.md` で、`languageId` が `plaintext` の `file:///notes.txt`、`languageId` が `markdown` の `file:///a.md`、`languageId` が `markdown` で `uri` と `diffOriginal` がどちらも `git:/g.md`'
+        condition: '`current` が `file:///a.md`、`switchFailed` が `false` で、`languageId` が `plaintext` の `file:///notes.txt`、`languageId` が `markdown` の `file:///a.md`、`languageId` が `markdown` で `uri` と `diffOriginal` がどちらも `git:/g.md`'
         mock: なし
         expected: どれも `false`
       - name: test_should_follow_editor_when_switch_failed

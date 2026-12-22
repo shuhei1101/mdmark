@@ -96,7 +96,7 @@ classes:
       - name: switchFailed
         type: boolean
         access: public
-        description: 描く Markdown の切り替えに失敗したままか。`switchDocument` の失敗と、切り替えた後の最初の `rendered` を受ける前の `render` の送信の失敗で `true` にし、`load` を始めるときに `false` にする。外からは読み込むだけ
+        description: 描く Markdown の切り替えに失敗したままか。`switchDocument` の失敗と、切り替えた後の最初の `rendered` を受ける前の `render` の送信の失敗で `true` にし、`load` で HTML を入れたら `false` にする（`load` が失敗したときは値を残す）。外からは読み込むだけ
       - name: disposed
         type: boolean
         access: private
@@ -112,7 +112,7 @@ classes:
           type: Promise<void>
           description: HTML を入れたら解決する
         process: |-
-          1. `loadToken` を増やして記録し、`switchFailed` を `false` にする
+          1. `loadToken` を増やして記録する
           2. 設定を読み込み（設定を読み込む）、読み込むバージョンを決める（読み込むバージョンを決める）
              - `lastVersion` がある場合、その値を `mdmark.lastVersion` に記載する（`fetchDistTags` は `deps.registryUrl`・`REGISTRY_TIMEOUT_MS`・`globalThis.fetch` で呼ぶ）
           3. 設定を再読み込みする（設定を再読み込みする）
@@ -120,7 +120,7 @@ classes:
           5. `extensions` のパスの並びかそのファイルが `loaded` と違う場合、拡張をまとめ（拡張をまとめる）、まとめたコードを `{globalStorageUri}/extensions/{コードの SHA-256}.mjs` に記載する。まとめられない拡張は飛ばす
              - `[warn]` 拡張をまとめられない（パス・理由）
           6. `webview.options` の `localResourceRoots` に、`assets.root` のフォルダ・`theme` のファイルのフォルダ・`{globalStorageUri}/extensions` を加えてもう一度入れる（前に加えたフォルダは削除する）。CSP には `extensions` のための origin を追加しない（URL の import はまとめに取り込む）
-          7. `ready` を `false` にし、HTML を組んで（Webview の HTML を組む。`themeHref` は `theme` の `asWebviewUri`、`extensions` は記載した各ファイルの `asWebviewUri`。配布物の URL は決めた npm のバージョンで組み、描けない理由に出す `version` は `mdmark.version` が `v{X}.{Y}.{Z}` ならその値、それ以外は決めた npm のバージョン）`webview.html` に入れる。入れた `theme`・`extensions` のパスを記録する。決められないときは配布物を読み込まない HTML（`status: "versionUndecidable"`）
+          7. `ready` を `false` にし、HTML を組んで（Webview の HTML を組む。`themeHref` は `theme` の `asWebviewUri`、`extensions` は記載した各ファイルの `asWebviewUri`。配布物の URL は決めた npm のバージョンで組み、描けない理由に出す `version` は `mdmark.version` が `v{X}.{Y}.{Z}` ならその値、それ以外は決めた npm のバージョン）`webview.html` に入れる。入れたら `switchFailed` を `false` にする。入れた `theme`・`extensions` のパスを記録する。決められないときは配布物を読み込まない HTML（`status: "versionUndecidable"`）
         callees:
           - MOD-472-22#functions[decideVersion]
           - MOD-472-22#functions[fetchDistTags]
@@ -184,7 +184,7 @@ classes:
         process: |-
           1. 再描画の待ちを削除する。パネルが見えていないか `ready` を受けていなければ終わる
           2. 描いている Markdown を記録し、`render` を組んで Webview への送信の完了まで待つ処理を始める（`renderNow` は完了を待たずに終わる）
-          3. 手順 2 の処理が失敗した場合、`disposed` が `true` なら何もしない。`false` ならログに出力し、描いている Markdown が記録したもののままで `syncEditorOnRendered` が `true`（切り替えた後の最初の `rendered` を受けていない）なら `switchFailed` を `true` にする
+          3. 手順 2 の処理が例外で終わったか、`postMessage` が `false`（Webview に届かなかった）を返却してパネルが見えている場合を失敗とする。`false` でパネルが見えていなければ、表に戻したときの `ready` で送信するため何もしない。失敗した場合、`disposed` が `true` なら何もしない。`false` ならログに出力し、描いている Markdown が記録したもののままで `syncEditorOnRendered` が `true`（切り替えた後の最初の `rendered` を受けていない）なら `switchFailed` を `true` にする
              - `[error]` render を送信できない（文書のパス・理由）
       - name: handleMessage
         title: Webview のメッセージを受ける
