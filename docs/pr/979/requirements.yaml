@@ -46,6 +46,24 @@ use_cases:
     impact: run_only
     detail: プレビューで文書を切り替える流れは変わらない。戻る状態に列の幅が加わるため、回帰を確認する
     depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: following
+    detail: 表と重なる位置で右側の目次を出す流れは変わらない。列を縮めても表がはみ出すことを前提に記載する
+    depends_on:
+      - docs/scenario/SC-472-73.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-25.yaml
+    impact: following
+    detail: 背景の上書きで、横にスクロールした表のピン止めした列を確認する流れは変わらない。列を縮めても表がはみ出すことを前提に記載する
+    depends_on:
+      - docs/scenario/SC-472-73.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: following
+    detail: 書き出した HTML の表にピン止めのボタンが付くことの確認は変わらない。列を縮めても表がはみ出すことを前提に記載する
+    depends_on:
+      - docs/scenario/SC-472-73.yaml
 docs:
   - page: docs/guide/記載する-表に機能を付ける.md
     new: false

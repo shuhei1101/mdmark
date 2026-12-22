@@ -5,7 +5,7 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 見本の文書
-        description: 表のマーカー・用語集の表・Chart.js のマーカー・相対パスで指す画像・他の文書へのリンク・`script` 要素を持つ文書 1 つと、`theme.css` を指す設定
+        description: 表のマーカー・用語集の表・Chart.js のマーカー・相対パスで指す画像・他の文書へのリンク・`script` 要素を持つ文書 1 つ（表のマーカーで囲んだ表は、列を縮めても描く先の要素の幅を超える）と、`theme.css` を指す設定
       - name: Mock
         description: 外部ライブラリは、URL の代わりに相対パスの手元のモジュールを `libraries` に記載する（書き出しがネットワークを読み込まない）
     flow: |-

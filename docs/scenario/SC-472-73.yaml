@@ -2954,6 +2954,36 @@ scenarios:
       - 変えた後の文書の表は、4 列とも既定の幅で描かれる
       - ページに捕捉されない例外と記載の警告が出ていない
     test: test_normal_when_column_width_not_restored_after_columns_changed
+  - name: 正常シナリオ（短い値の列も折り返して本文の幅に収める）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: 描く先の要素の幅は 1000px
+      - name: 短い値の列を多く持つ表の Markdown
+        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、説明（全角 120 文字の文）と、全角 18 文字の値を持つ 5 列の、6 列 3 行の表を囲んだ文書'
+        notes: 5 列の値は 20 文字未満で、長文の列にならない。長文の説明の列を縮める下限まで縮めても合計が描く先の要素の幅を超え、ほかの列も折り返せば収まる
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 長文の列を縮めても見える幅を超えるので、ほかの列も縮めて本文の幅に収める
+        M-->>P: 6 列とも本文の幅に収め、セルの中で折り返した表を描く
+        P-->>U: 横にスクロールせずに全ての列が見える表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 全角 18 文字の値を持つ列のうち 1 列以上で、セルが折り返して出ている
+      - 表の外側の枠線の幅が本文の幅と同じ（差が 1px 以内）で、表とページに横スクロールが出ない
+      - 見出しの列名とボタンが重ならず、どのセルの中身も隣の列に重ならない
+    test: test_normal_when_short_columns_also_wrapped
 lead: '文書の作成者が `<!-- table: {JSON のオブジェクト} -->` 〜 `<!-- /table -->` で表を囲み、読者が描かれた表を見出し行を見ながらページのスクロールで読み込み、列で並べ替え・絞り込み・ピン止めし、閉じた表を開き、表と行の URL をコピーする。'
 primary_actor: 読者
 stakeholders:
@@ -2972,3 +3002,4 @@ tags:
   - name: topic:テーブル
     main: true
   - name: action:操作
+  - name: topic:状態
