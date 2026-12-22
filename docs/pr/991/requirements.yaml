@@ -2,12 +2,32 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-77.yaml
     impact: run_only
-    detail: エディタを切り替えた際と差分ビューを開いた際に、プレビューが切り替えた先の文書を描く流れが壊れないことを確認する。シナリオの記述は変わらない
+    detail: エディタを切り替えた際に、プレビューが切り替えた先の文書を描く流れが壊れないことを確認する。シナリオの記述は変わらない
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-48.yaml
+    impact: run_only
+    detail: プレビューを開いたまま差分ビューを開いた際に、差分でないプレビューが変更後の側を描き、別の Markdown を選ぶとその文書を描く流れが壊れないことを確認する。シナリオの記述は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-10.yaml
+    impact: run_only
+    detail: 別の Markdown へ切り替えて戻る際に、プレビューが選んだ文書を描き、読者が変えた状態を保つ流れが壊れないことを確認する。シナリオの記述は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-31.yaml
+    impact: run_only
+    detail: プレビューの Markdown へのリンクを押した際に、開いた文書をプレビューが描く流れが壊れないことを確認する。シナリオの記述は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-900-1.yaml
+    impact: run_only
+    detail: 描く文書を切り替えても倍率を保つ流れが壊れないことを確認する。シナリオの記述は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-14.yaml
     impact: none
-    detail: 差分ビューから開く差分のプレビューは、エディタに追従せず、振る舞いが変わらない
+    detail: どのシナリオも 1 つの文書の中のスクロールを確認し、エディタの切り替えを通らない
     depends_on: []
 scope_out:
   - item: ほかの結合テストの fail 時の出力の追加
