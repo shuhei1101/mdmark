@@ -96,5 +96,8 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T14:24:49.941296+00:00'
   - process: 結合テスト作成
-    status: todo
-    note: ai-monitor#4060 の完了を待って上タブと分類のトップページを生成した後に進める
+    status: skipped
+    note: ''
+    reason: インターフェースの振る舞いを変えない（インターフェース定義の変更は、公開する文と補足の分け方・記載漏れの追加のみ）。リファレンスの生成は開発コマンドで、単体テストで確認する
+    updated_by: planner
+    updated_at: '2026-12-22T15:51:38.262971+00:00'

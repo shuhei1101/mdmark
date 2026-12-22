@@ -44,7 +44,9 @@ docs:
   - page: docs/guide/リファレンス.md
     new: false
     change: 分類のトップページのリンクを、書き方のフォルダと設計書から生成したページに合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T15:57:44.968359+00:00'
   - page: docs/guide/README.md
     new: false
     change: index.yaml に合わせて目次を修正する
@@ -54,7 +56,9 @@ docs:
   - page: docs/_theme/_data/nav.project.yml
     new: false
     change: files.yml の分類から、上タブとページの対応を修正する（今の files.yml にあって載っていない 4 ページを含む）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T15:57:44.968359+00:00'
   - page: plugin/guide-index.yaml
     new: false
     change: ガイドのページのパスを移動後に合わせる
@@ -149,6 +153,12 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-22T13:42:18.001153+00:00'
+  - page: docs/_config.yml
+    new: false
+    change: 公開範囲から、サイトの除外と、拡張子 .mark.md のページの URL を生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T15:57:46.460157+00:00'
 scope_out:
   - item: docs/guide/変更履歴.mark.md の移動
     reason: AI Monitor のリリースの手順と mdmark upgrade が、このパスを固定で参照するため、直下に残す
