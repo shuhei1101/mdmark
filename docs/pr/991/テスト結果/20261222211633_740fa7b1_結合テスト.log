@@ -1811,3 +1811,382 @@ Exit code:   1
   	at waitFor (file:///tmp/mm991/wt/vscode/out/test/preview-rerender.test.mjs:326:13)
   	at async selectTab (file:///tmp/mm991/wt/vscode/out/test/preview-rerender.test.mjs:869:3)
   	at async Context.<anonymous> (file:///tmp/mm991/wt/vscode/out/test/preview-rerender.test.mjs:1351:7)
+
+# 繰り返し（commit: 740fa7b1・手元・並列数 1）: test_normal_when_diff_modified_side を 40 回。VS Code 1.141.0
+$ VERS=1.141.0 REP=40 GREP='test_normal_when_diff_modified_side$' xvfb-run -a node tests/integration/run.ts
+ 21:17:42 up 1 day, 22:09,  0 user,  load average: 73.10, 69.82, 67.18
+- Resolving version...
+✔ Validated version: 1.141.0
+✔ Found existing install in /tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.141.0
+[main 2026-12-22T12:18:14.505Z] [node-compile-cache] main: packaged cache inactive (status: disabled, configured: /tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node-compile-cache/main, active: none)
+[main 2026-12-22T12:18:14.656Z] StorageMainService: creating application shared storage
+[main 2026-12-22T12:18:14.905Z] [shared storage] Creating shared storage database at ':memory:' (wasCreated: true)
+[main 2026-12-22T12:18:14.905Z] [shared storage] Initializing fallback application storage (path: in-memory)
+[main 2026-12-22T12:18:15.028Z] [shared storage] Fallback application storage initialized with 3 items
+[main 2026-12-22T12:18:15.029Z] update#setState disabled
+[main 2026-12-22T12:18:15.029Z] update#ctor - updates are disabled by the environment
+Creation of workbench contribution 'workbench.contrib.remoteStatusIndicator' took 38ms.
+Creation of workbench contribution 'workbench.contrib.chatSetup' took 25ms.
+Started local extension host with pid 61319.
+[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+(Use `exe --trace-deprecation ...` to show where the warning was created)
+
+Unknown channel: agentHostClientByokLm
+Unknown channel: agentHostClientProxy
+Unknown channel: agentHostClientProxy
+Unknown channel: agentHostClientProxy
+Loading development extension at /tmp/mm991/cmp-new/vscode
+Extension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.
+package.json (LOSES): agentSessionsWorkspace
+agentsWindowConfiguration
+chatDebug
+chatHooks
+envIsConnectionMetered
+extensionsAny
+newSymbolNamesProvider
+interactive
+codeActionAI
+activeComment
+commentReveal
+contribCommentThreadAdditionalMenu
+contribCommentsViewThreadMenus
+contribChatEditorInlineGutterMenu
+documentFiltersExclusive
+embeddings
+findTextInFiles
+findTextInFiles2
+languageModelToolSupportsModel
+findFiles2
+textSearchProvider
+terminalDataWriteEvent
+terminalExecuteCommandEvent
+terminalSelection
+terminalQuickFixProvider
+mappedEditsProvider
+aiRelatedInformation
+aiSettingsSearch
+chatParticipantAdditions
+defaultChatParticipant
+contribSourceControlInputBoxMenu
+authLearnMore
+authIssuers
+testObserver
+aiTextSearchProvider
+chatParticipantPrivate
+chatProvider
+contribDebugCreateConfiguration
+chatReferenceDiagnostic
+textSearchProvider2
+chatReferenceBinaryData
+languageModelSystem
+languageModelCapabilities
+languageModelPricing
+inlineCompletionsAdditions
+chatStatusItem
+chatInputNotification
+taskProblemMatcherStatus
+contribLanguageModelToolSets
+textDocumentChangeReason
+resolvers
+taskExecutionTerminal
+dataChannels
+languageModelThinkingPart
+chatSessionsProvider
+devDeviceId
+contribEditorContentMenu
+chatPromptFiles
+mcpServerDefinitions
+tabInputMultiDiff
+workspaceTrust
+environmentPower
+terminalTitle
+toolInvocationApproveCombination
+chatSessionCustomizationProvider
+product.json (WINS): agentSessionsWorkspace
+agentsWindowConfiguration
+interactive
+terminalDataWriteEvent
+terminalExecuteCommandEvent
+terminalSelection
+terminalQuickFixProvider
+chatParticipantAdditions
+defaultChatParticipant
+embeddings
+chatProvider
+mappedEditsProvider
+aiRelatedInformation
+aiSettingsSearch
+codeActionAI
+findTextInFiles
+findTextInFiles2
+textSearchProvider
+textSearchProvider2
+activeComment
+commentReveal
+contribSourceControlInputBoxMenu
+contribCommentEditorActionsMenu
+contribCommentThreadAdditionalMenu
+contribCommentsViewThreadMenus
+contribChatEditorInlineGutterMenu
+extensionAffinity
+newSymbolNamesProvider
+findFiles2
+chatReferenceDiagnostic
+extensionsAny
+authLearnMore
+testObserver
+aiTextSearchProvider
+documentFiltersExclusive
+chatParticipantPrivate
+contribDebugCreateConfiguration
+inlineCompletionsAdditions
+chatReferenceBinaryData
+languageModelSystem
+languageModelCapabilities
+languageModelThinkingPart
+languageModelToolSupportsModel
+chatStatusItem
+taskProblemMatcherStatus
+contribLanguageModelToolSets
+textDocumentChangeReason
+resolvers
+taskExecutionTerminal
+dataChannels
+chatSessionsProvider
+chatSessionCustomizationProvider
+devDeviceId
+contribEditorContentMenu
+tokenInformation
+toolInvocationApproveCombination
+chatPromptFiles
+mcpServerDefinitions
+tabInputMultiDiff
+workspaceTrust
+chatHooks
+chatDebug
+envIsConnectionMetered
+environmentPower
+terminalTitle
+languageModelPricing
+chatInputNotification
+DELTA: authIssuers
+Proceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.
+Settings Sync: Account status changed from uninitialized to unavailable
+[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+[CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]
+
+  プレビューを再描画する
+(node:61319) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `exe --trace-deprecation ...` to show where the warning was created)
+    ✔ test_normal_when_diff_modified_side (6161ms)
+    ✔ test_normal_when_diff_modified_side (3175ms)
+    ✔ test_normal_when_diff_modified_side (2982ms)
+    ✔ test_normal_when_diff_modified_side (3205ms)
+    ✔ test_normal_when_diff_modified_side (3596ms)
+    ✔ test_normal_when_diff_modified_side (3402ms)
+    ✔ test_normal_when_diff_modified_side (2759ms)
+    ✔ test_normal_when_diff_modified_side (3424ms)
+    ✔ test_normal_when_diff_modified_side (2900ms)
+    ✔ test_normal_when_diff_modified_side (3773ms)
+    ✔ test_normal_when_diff_modified_side (3652ms)
+    ✔ test_normal_when_diff_modified_side (3089ms)
+    ✔ test_normal_when_diff_modified_side (2638ms)
+    ✔ test_normal_when_diff_modified_side (3108ms)
+    ✔ test_normal_when_diff_modified_side (2767ms)
+    ✔ test_normal_when_diff_modified_side (875ms)
+    ✔ test_normal_when_diff_modified_side (2319ms)
+    ✔ test_normal_when_diff_modified_side (3420ms)
+    ✔ test_normal_when_diff_modified_side (5234ms)
+    ✔ test_normal_when_diff_modified_side (4522ms)
+    ✔ test_normal_when_diff_modified_side (5743ms)
+    ✔ test_normal_when_diff_modified_side (3961ms)
+    ✔ test_normal_when_diff_modified_side (3894ms)
+    ✔ test_normal_when_diff_modified_side (3342ms)
+    ✔ test_normal_when_diff_modified_side (3192ms)
+    ✔ test_normal_when_diff_modified_side (2993ms)
+    ✔ test_normal_when_diff_modified_side (2701ms)
+    ✔ test_normal_when_diff_modified_side (2712ms)
+    ✔ test_normal_when_diff_modified_side (3210ms)
+    ✔ test_normal_when_diff_modified_side (435ms)
+    ✔ test_normal_when_diff_modified_side (3182ms)
+    ✔ test_normal_when_diff_modified_side (3940ms)
+    ✔ test_normal_when_diff_modified_side (2517ms)
+    ✔ test_normal_when_diff_modified_side (2922ms)
+    ✔ test_normal_when_diff_modified_side (2933ms)
+    ✔ test_normal_when_diff_modified_side (2604ms)
+    ✔ test_normal_when_diff_modified_side (2667ms)
+    ✔ test_normal_when_diff_modified_side (2746ms)
+    ✔ test_normal_when_diff_modified_side (2024ms)
+    ✔ test_normal_when_diff_modified_side (3570ms)
+  40 passing (2m)
+[main 2026-12-22T12:20:52.019Z] Extension host with pid 61319 exited with code: 0, signal: unknown.
+Exit code:   0
+exit 0
+ 21:20:52 up 1 day, 22:13,  0 user,  load average: 61.82, 68.31, 67.33
+
+# 繰り返し（commit: 740fa7b1・手元・並列数 1）: test_normal_when_diff_modified_side を 40 回。VS Code stable
+$ VERS=stable REP=40 GREP='test_normal_when_diff_modified_side$' xvfb-run -a node tests/integration/run.ts
+ 21:20:52 up 1 day, 22:13,  0 user,  load average: 61.82, 68.31, 67.33
+- Resolving version...
+✔ Validated version: 1.151.1
+✔ Found existing install in /tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1
+[main 2026-12-22T12:21:13.417Z] [node-compile-cache] main: packaged cache enabled (status: enabled, configured: /tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node-compile-cache/main, active: /tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node-compile-cache/main/v24.22.3-x64-c7cbf323)
+[main 2026-12-22T12:21:13.606Z] StorageMainService: creating application shared storage
+[main 2026-12-22T12:21:13.942Z] [shared storage] Creating shared storage database at ':memory:' (wasCreated: true)
+[main 2026-12-22T12:21:13.942Z] [shared storage] Initializing fallback application storage (path: in-memory)
+[main 2026-12-22T12:21:14.047Z] [shared storage] Fallback application storage initialized with 3 items
+[main 2026-12-22T12:21:14.048Z] update#setState disabled
+[main 2026-12-22T12:21:14.048Z] update#ctor - updates are disabled by the environment
+Via 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+Via 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+Via 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+Creation of workbench contribution 'workbench.contrib.preferencesActions' took 49ms.
+Creation of workbench contribution 'workbench.chat.agentHostOpenSessionLinkOpener' took 34ms.
+Creation of workbench contribution 'workbench.contrib.remoteStatusIndicator' took 31ms.
+Creation of workbench contribution 'workbench.contrib.browserEditorResolver' took 36ms.
+Creation of workbench contribution 'workbench.contrib.chatLanguageModelsData' took 45ms.
+Creation of workbench contribution 'workbench.contrib.chatSetup' took 27ms.
+Creation of workbench contribution 'workbench.contrib.startupPageEditorResolver' took 25ms.
+Creation of workbench contribution 'workbench.contrib.localHistoryTimeline' took 48ms.
+Creation of workbench contribution 'workbench.contrib.agentHostPrewarm' took 26ms.
+Creation of workbench contribution 'workbench.contrib.editorCanvasActions' took 43ms.
+Creation of workbench contribution 'workbench.contrib.agentsWindowInvitation' took 42ms.
+Started local extension host with pid 99470.
+[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+[CopilotCliAgentPluginDiscovery] Failed to read plugin 'file:///home/shuhei2441/.copilot/installed-plugins/copilot-skills-marketplace/skill-creator' { fileOperationResult: 1 }
+Loading development extension at /tmp/mm991/cmp-new/vscode
+(Use `exe --trace-deprecation ...` to show where the warning was created)
+
+[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+
+  プレビューを再描画する
+(node:99470) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `exe --trace-deprecation ...` to show where the warning was created)
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+[CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+Settings Sync: Account status changed from uninitialized to unavailable
+Creation of workbench contribution 'workbench.contrib.onboarding' took 118ms.
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+Creation of workbench contribution 'workbench.contrib.chatInputSpotlightTour' took 130ms.
+[CopilotCliAgentPluginDiscovery] Failed to read plugin 'file:///home/shuhei2441/.copilot/installed-plugins/copilot-skills-marketplace/skill-creator' { fileOperationResult: 1 }
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+    ✔ test_normal_when_diff_modified_side (10780ms)
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+Creation of workbench contribution 'workbench.contrib.chat.clientToolSets' took 116ms.
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/cmp-new/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+    ✔ test_normal_when_diff_modified_side (3235ms)
+    ✔ test_normal_when_diff_modified_side (2369ms)
+    ✔ test_normal_when_diff_modified_side (2675ms)
+    ✔ test_normal_when_diff_modified_side (3272ms)
+    ✔ test_normal_when_diff_modified_side (3136ms)
+    ✔ test_normal_when_diff_modified_side (3017ms)
+    ✔ test_normal_when_diff_modified_side (3121ms)
+    ✔ test_normal_when_diff_modified_side (2803ms)
+    ✔ test_normal_when_diff_modified_side (235ms)
+    ✔ test_normal_when_diff_modified_side (2319ms)
+    ✔ test_normal_when_diff_modified_side (2684ms)
+    ✔ test_normal_when_diff_modified_side (2590ms)
+    ✔ test_normal_when_diff_modified_side (1911ms)
+    ✔ test_normal_when_diff_modified_side (1847ms)
+    ✔ test_normal_when_diff_modified_side (1820ms)
+    ✔ test_normal_when_diff_modified_side (2284ms)
+    ✔ test_normal_when_diff_modified_side (2327ms)
+    ✔ test_normal_when_diff_modified_side (2092ms)
+    ✔ test_normal_when_diff_modified_side (2124ms)
+    ✔ test_normal_when_diff_modified_side (1433ms)
+    ✔ test_normal_when_diff_modified_side (724ms)
+    ✔ test_normal_when_diff_modified_side (1453ms)
+    ✔ test_normal_when_diff_modified_side (1904ms)
+    ✔ test_normal_when_diff_modified_side (1869ms)
+    ✔ test_normal_when_diff_modified_side (2078ms)
+    ✔ test_normal_when_diff_modified_side (2126ms)
+    ✔ test_normal_when_diff_modified_side (2359ms)
+    ✔ test_normal_when_diff_modified_side (2440ms)
+    ✔ test_normal_when_diff_modified_side (2055ms)
+    ✔ test_normal_when_diff_modified_side (2144ms)
+    ✔ test_normal_when_diff_modified_side (2079ms)
+    ✔ test_normal_when_diff_modified_side (1952ms)
+    ✔ test_normal_when_diff_modified_side (2142ms)
+    ✔ test_normal_when_diff_modified_side (689ms)
+    ✔ test_normal_when_diff_modified_side (2657ms)
+    ✔ test_normal_when_diff_modified_side (2567ms)
+    ✔ test_normal_when_diff_modified_side (2330ms)
+    ✔ test_normal_when_diff_modified_side (2702ms)
+    ✔ test_normal_when_diff_modified_side (2667ms)
+  40 passing (2m)
+[main 2026-12-22T12:23:21.675Z] Extension host with pid 99470 exited with code: 0, signal: unknown.
+Exit code:   0
+exit 0
+ 21:23:22 up 1 day, 22:15,  0 user,  load average: 50.36, 62.11, 65.27
