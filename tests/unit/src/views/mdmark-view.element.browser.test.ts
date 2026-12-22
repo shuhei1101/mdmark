@@ -671,6 +671,15 @@ test("test_render_now_when_fill", async () => {
   const board = measure(".mdmark-view-board");
   switchToTable(element);
   const table = measure(".mdmark-view-table");
+  const area = partOf({ element, selector: ".mdmark-view-table" });
+  const headOffset = () =>
+    partOf({ element, selector: "thead th" }).getBoundingClientRect().top -
+    area.getBoundingClientRect().top;
+  area.scrollTop = area.scrollHeight;
+  // 見出し行は、スクロールの後のフレームで区画の上端へ移る
+  await vi.waitFor(() => {
+    expect(Math.abs(headOffset())).toBeLessThanOrEqual(1);
+  });
   element.fill = false;
   await flush();
   const released = measure(".mdmark-view-table");
