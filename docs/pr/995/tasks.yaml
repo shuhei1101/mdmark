@@ -95,8 +95,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T09:31:15.622982+00:00'
   - process: 実装
-    status: todo
+    status: done
     note: docs/pr/959 の 2 つの反映作業のスクリプトの修正と、追従 Issue への案内の反映作業スクリプトの記載
+    updated_by: planner
+    updated_at: '2026-12-22T09:44:57.702424+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: インターフェースと画面を変えず、反映作業のスクリプトは結合テストの対象外
