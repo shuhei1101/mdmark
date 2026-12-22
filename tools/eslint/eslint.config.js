@@ -77,7 +77,14 @@ const RESTRICTED_INTERFACE = {
 export default defineConfig([
   {
     basePath: REPO_ROOT,
-    ignores: ["**/node_modules/**", "**/dist/**", "**/*.{js,mjs,cjs}"],
+    ignores: [
+      "**/node_modules/**",
+      "**/dist/**",
+      // 結合テストが取得した VS Code 本体と、結合テストのビルドの出力
+      "vscode/.vscode-test/**",
+      "vscode/out/**",
+      "**/*.{js,mjs,cjs}",
+    ],
   },
   {
     basePath: REPO_ROOT,
