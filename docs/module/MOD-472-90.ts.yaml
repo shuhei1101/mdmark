@@ -119,7 +119,7 @@ classes:
           4. 記録した番号が今の `loadToken` と違えば、後の呼び出しに任せて終わる
           5. `extensions` のパスの並びかそのファイルが `loaded` と違う場合、拡張をまとめ（拡張をまとめる）、まとめたコードを `{globalStorageUri}/extensions/{コードの SHA-256}.mjs` に記載する。まとめられない拡張は飛ばす
              - `[warn]` 拡張をまとめられない（パス・理由）
-          6. `webview.options` の `localResourceRoots` に、`assets.root` のフォルダ・`theme` のファイルのフォルダ・`{globalStorageUri}/extensions` を加えてもう一度入れる（前に加えたフォルダは削除する）。CSP には `extensions` のための origin を追加しない（URL の import はまとめに取り込む）
+          6. `webview.options` の `localResourceRoots` を、描いている Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）・拡張機能の `media/`・`assets.root` のフォルダ・`theme` のファイルのフォルダ・`{globalStorageUri}/extensions` にする。設定すると VS Code が今の HTML を読み込み直し、前の HTML から `ready` が届くため、間に待ちを挟まずに手順 7 で HTML を入れる。CSP には `extensions` のための origin を追加しない（URL の import はまとめに取り込む）
           7. `ready` を `false` にし、HTML を組んで（Webview の HTML を組む。`themeHref` は `theme` の `asWebviewUri`、`extensions` は記載した各ファイルの `asWebviewUri`。配布物の URL は決めた npm のバージョンで組み、描けない理由に出す `version` は `mdmark.version` が `v{X}.{Y}.{Z}` ならその値、それ以外は決めた npm のバージョン）`webview.html` に入れる。入れたら `switchFailed` を `false` にする。入れた `theme`・`extensions` のパスを記録する。決められないときは配布物を読み込まない HTML（`status: "versionUndecidable"`）
         callees:
           - MOD-472-22#functions[decideVersion]
@@ -323,7 +323,7 @@ classes:
         process: |-
           1. `document` が描いている Markdown と同じで、`switchFailed` が `false` なら何もしない
           2. 再描画の待ちを削除し、`document`・`fileUri` を替え、タブのタイトルを `プレビュー {ファイル名}` にし、`syncEditorOnRendered` を `true` にする
-          3. 替えた Markdown のフォルダが前の Markdown のフォルダと違うか、`switchFailed` が `true` の場合、`localResourceRoots` を替えた Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）と拡張機能の `media/` にして読み込む（読み込む。`<base>` は替えた Markdown のフォルダになる）
+          3. 替えた Markdown のフォルダが前の Markdown のフォルダと違うか、`switchFailed` が `true` の場合、読み込む（読み込む。`localResourceRoots` と `<base>` は替えた Markdown のフォルダになる）
           4. それ以外の場合、設定を再読み込みし（設定を再読み込みする）、読み込めない設定ファイルが無ければ今すぐ送信する（今すぐ送信する）
           5. 手順 3・4 が失敗した場合、描いている Markdown が手順 2 で替えたもののままなら `switchFailed` を `true` にし、受けた例外を呼び出し元へ投げ直す
         refs:
