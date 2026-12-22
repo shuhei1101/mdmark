@@ -52,4 +52,17 @@ VS Code 拡張機能のインターフェース定義は `test_file` の記載�
 
 ### 結合
 
-未実行
+[ランナーでの実行](https://github.com/shuhei1101/mdmark/actions/runs/51022921840)で全て pass。ログは `テスト結果/20261222185828_032d903f_結合テスト.log`。
+
+<!-- table: {"kind": "data"} -->
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [vscode/tests/integration/commands.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/commands.test.ts) | 全実行 | 変更 | ✓ | 9 テスト pass |
+| `vscode/tests/integration` のほかのファイル | 全実行 | 実行のみ | ✓ | `commands.test.ts` を含めて、VS Code 1.141.0 と stable のそれぞれで 108 テスト pass |
+
+<!-- /table -->
+
+### lint
+
+lint 層の全件を実行し、違反は無い。ログは `テスト結果/20261222185828_032d903f_lint.log`。

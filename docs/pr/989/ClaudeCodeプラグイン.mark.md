@@ -55,4 +55,22 @@
 
 ### 結合
 
-未実行
+[ランナーでの実行](https://github.com/shuhei1101/mdmark/actions/runs/51022921840)で全て pass。ログは `テスト結果/20261222185828_032d903f_結合テスト.log`。
+
+<!-- table: {"kind": "data"} -->
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [tests/integration/ClaudeCodeプラグイン/add-template.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/ClaudeCode%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3/add-template.test.ts) | 全実行 | 変更 | ✓ | - |
+| [tests/integration/ClaudeCodeプラグイン/apply-template.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/ClaudeCode%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3/apply-template.test.ts) | 全実行 | 変更 | ✓ | - |
+| [tests/integration/ClaudeCodeプラグイン/build-site.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/ClaudeCode%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3/build-site.test.ts) | 全実行 | 変更 | ✓ | - |
+| [tests/integration/ClaudeCodeプラグイン/check.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/ClaudeCode%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3/check.test.ts) | 全実行 | 変更 | ✓ | - |
+| [tests/integration/ClaudeCodeプラグイン/export-html.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/ClaudeCode%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3/export-html.test.ts) | 全実行 | 変更 | ✓ | - |
+| [tests/integration/ClaudeCodeプラグイン/export-markdown.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/ClaudeCode%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3/export-markdown.test.ts) | 全実行 | 変更 | ✓ | - |
+| [tests/integration/ClaudeCodeプラグイン/list-templates.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/ClaudeCode%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3/list-templates.test.ts) | 全実行 | 変更 | ✓ | - |
+
+<!-- /table -->
+
+### lint
+
+lint 層の全件を実行し、違反は無い。ログは `テスト結果/20261222185828_032d903f_lint.log`。

@@ -35,4 +35,19 @@
 
 ### 結合
 
-未実行
+手元の実行で 57 テスト pass。ログは `テスト結果/20261222185828_032d903f_結合テスト.log`。
+
+<!-- table: {"kind": "data"} -->
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [tests/integration/ClaudeCodeプラグイン/mdmark-style/screen.test.tsx](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/ClaudeCode%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3/mdmark-style/screen.test.tsx) | 全実行 | 変更 | ✓ | 33 テスト pass |
+| [tests/integration/ClaudeCodeプラグイン/mdmark-style/render-reply.test.tsx](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/ClaudeCode%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3/mdmark-style/render-reply.test.tsx) | 全実行 | 実行のみ | ✓ | 15 テスト pass。変更した `world.ts` を使用する |
+| [tests/integration/ClaudeCodeプラグイン/mdmark-style/mark-user-terms.test.tsx](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/ClaudeCode%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3/mdmark-style/mark-user-terms.test.tsx) | 全実行 | 実行のみ | ✓ | 5 テスト pass。変更した `world.ts` を使用する |
+| [tests/integration/ClaudeCodeプラグイン/mdmark-style/inject-marker-guide.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/ClaudeCode%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3/mdmark-style/inject-marker-guide.test.ts) | 全実行 | 実行のみ | ✓ | 4 テスト pass。変更した `world.ts` を使用する |
+
+<!-- /table -->
+
+### lint
+
+lint 層の全件を実行し、違反は無い。ログは `テスト結果/20261222185828_032d903f_lint.log`。
