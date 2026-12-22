@@ -127,14 +127,6 @@ export const createPreviewPanel = ({
     syncEditorOnRendered = true;
     try {
       if (dirname(fileUri.fsPath) !== previousDir || switchFailed) {
-        webviewPanel.webview.options = {
-          ...webviewPanel.webview.options,
-          localResourceRoots: [
-            Uri.file(baseDirOf(fileUri)),
-            Uri.joinPath(deps.context.extensionUri, "media"),
-          ],
-        };
-        addedResourceRoots = [];
         await load();
         return;
       }
@@ -606,12 +598,13 @@ export const createPreviewPanel = ({
     }
     log.warn("配布物を読み込めない", reason, loaded?.version, loaded?.distJs);
   };
-  /** `localResourceRoots` に `assets.root` のフォルダ・`theme` のファイルのフォルダ・まとめた拡張のフォルダを加えてもう一度入れる（前に加えたものは削除する） */
+  /** `localResourceRoots` を、描いている Markdown の基準のフォルダ・拡張機能の `media/`・`assets.root` のフォルダ・`theme` のファイルのフォルダ・まとめた拡張のフォルダにする。設定すると今の HTML が読み込み直されるため、HTML を入れる直前に呼ぶ */
   const updateResourceRoots = (): void => {
     const webview = webviewPanel.webview;
-    const base = (webview.options.localResourceRoots ?? []).filter(
-      (root) => !addedResourceRoots.includes(root.fsPath),
-    );
+    const base = [
+      Uri.file(baseDirOf(fileUri)),
+      Uri.joinPath(deps.context.extensionUri, "media"),
+    ];
     const roots = [
       ...(assetsRoot === undefined ? [] : [assetsRoot]),
       ...(wanted.theme === undefined ? [] : [dirname(wanted.theme)]),
@@ -620,7 +613,6 @@ export const createPreviewPanel = ({
     const added = [...new Set(roots)].filter(
       (path) => !base.some((root) => root.fsPath === path),
     );
-    addedResourceRoots = added;
     webview.options = {
       ...webview.options,
       localResourceRoots: [...base, ...added.map((path) => Uri.file(path))],
@@ -784,8 +776,6 @@ export const createPreviewPanel = ({
   let nextInspectId = 1;
   /** 設定ファイルの `assets.root` の絶対パス（無ければ `undefined`） */
   let assetsRoot: string | undefined;
-  /** `localResourceRoots` に加えたフォルダ（もう一度入れるときに削除する） */
-  let addedResourceRoots: string[] = [];
   /** 描く Markdown を替えた後の最初の `rendered` で、エディタの見えている先頭の行へ合わせるか */
   let syncEditorOnRendered = false;
   /** 描く Markdown の切り替えに失敗したままか。HTML を入れたら `false` に戻す */
