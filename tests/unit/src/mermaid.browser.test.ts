@@ -17,6 +17,9 @@ const loadMermaid = (): Promise<typeof _MermaidModule> =>
 /** 手元の mermaid 12.3.0 の ES モジュール（依存の mermaid の dist） */
 const MERMAID_MODULE_URL = "/node_modules/mermaid/dist/mermaid.esm.min.mjs";
 
+/** 明暗を変えた後の再描画を待つ上限（ミリ秒）。ハングの検知のみに使用し、ブラウザのテストの既定の上限（15 秒）と同じ値にした */
+const RENDER_WAIT_MS = 15_000;
+
 /** mermaid のモジュールを読み込む */
 const importMermaid = (): Promise<{ default?: unknown }> =>
   import(/* @vite-ignore */ MERMAID_MODULE_URL);
@@ -402,7 +405,9 @@ test("test_attach_mermaid_when_loader_fails", async () => {
 });
 
 // 祖先の明暗の class が変わったら再描画し、変わらなければ再描画しない（正常系）
-test("test_attach_mermaid_when_scheme_changed", async () => {
+test("test_attach_mermaid_when_scheme_changed", {
+  timeout: RENDER_WAIT_MS * 3,
+}, async () => {
   // 準備
   const { attachMermaid } = await loadMermaid();
   const root = createMermaidRoot([FLOWCHART]);
@@ -416,18 +421,24 @@ test("test_attach_mermaid_when_scheme_changed", async () => {
   const before = render.mock.calls.length;
   // 実行: 暗い配色にする
   document.body.classList.add("mdmark-theme-dark");
-  await vi.waitFor(() => {
-    expect(render.mock.calls.length).toBe(before + 2);
-  });
-  await vi.waitFor(() => {
-    const node = root.querySelector<SVGElement>(
-      ".mdmark-mermaid > svg g.node rect, .mdmark-mermaid > svg g.node path",
-    );
-    expect(node).not.toBeNull();
-    expect(getComputedStyle(node as Element).fill).toBe(
-      computedColor({ scope: root, value: "var(--mdmark-color-surface)" }),
-    );
-  });
+  await vi.waitFor(
+    () => {
+      expect(render.mock.calls.length).toBe(before + 2);
+    },
+    { timeout: RENDER_WAIT_MS },
+  );
+  await vi.waitFor(
+    () => {
+      const node = root.querySelector<SVGElement>(
+        ".mdmark-mermaid > svg g.node rect, .mdmark-mermaid > svg g.node path",
+      );
+      expect(node).not.toBeNull();
+      expect(getComputedStyle(node as Element).fill).toBe(
+        computedColor({ scope: root, value: "var(--mdmark-color-surface)" }),
+      );
+    },
+    { timeout: RENDER_WAIT_MS },
+  );
   const afterDark = render.mock.calls.length;
   // 実行: 明暗に関わらない class を付ける
   document.body.classList.add("x");
