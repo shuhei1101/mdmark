@@ -17,7 +17,7 @@ docs:
     status: todo
   - page: docs/guide/files.yml
     new: false
-    change: 移動したページのパスを修正し、廃止するページの行を削除し、コアコンセプト 10 ページの category を使用方法に変更する
+    change: 移動したページのパスを修正し、コアコンセプト 10 ページの category を使用方法に変更する
     status: todo
   - page: docs/guide/index.yaml
     new: false
@@ -33,7 +33,7 @@ docs:
     status: todo
   - page: docs/guide/リファレンス.md
     new: false
-    change: 公開サイトでのリファレンスの扱いの決定に合わせて行を修正する
+    change: 分類のトップページのリンクを、書き方のフォルダと設計書から生成したページに合わせる
     status: todo
   - page: docs/guide/README.md
     new: false
