@@ -161,6 +161,47 @@ export const installRecorder = (): void => {
   );
 };
 
+/** Webview の `html` への代入で `message` の例外を投げるようにし、元に戻す関数を返却する */
+export const failHtmlAssignment = ({
+  record,
+  message,
+}: {
+  record: RecordedPanel;
+  message: string;
+}): (() => void) => {
+  const { webview } = record.panel;
+  const descriptor = Object.getOwnPropertyDescriptor(webview, "html");
+  assert.ok(descriptor, "記録した Webview の html が無い");
+  Object.defineProperty(webview, "html", {
+    ...descriptor,
+    set: () => {
+      throw new Error(message);
+    },
+  });
+  return () => {
+    Object.defineProperty(webview, "html", descriptor);
+  };
+};
+
+/** 拡張機能が次に送信する `render` を 1 回だけ `message` の例外で失敗させる（失敗した `render` は `sent` に記録しない） */
+export const failNextRender = ({
+  record,
+  message,
+}: {
+  record: RecordedPanel;
+  message: string;
+}): void => {
+  const { webview } = record.panel;
+  const original = webview.postMessage.bind(webview);
+  webview.postMessage = (sent: unknown) => {
+    if (isHostMessage(sent) && sent.type === "render") {
+      webview.postMessage = original;
+      return Promise.reject(new Error(message));
+    }
+    return original(sent);
+  };
+};
+
 /** Webview に追加する、テストの操作の中継のスクリプト。`testClick` はセレクタに該当する最初の要素を押し、`testFocus` はその要素にフォーカスを移し、`testScrollIntoView` はその要素の上端を見えている範囲の先頭までスクロールし、`testDrag` はその要素の中央で押して横に `dx` 動かして離す（動かす・離すは `window` へ送信し、`click` は送信しない）（合成のポインターは捕捉できないため、`setPointerCapture` を何もしない関数にする） */
 const RELAY_SCRIPT = [
   'window.addEventListener("message", (event) => {',
@@ -941,7 +982,7 @@ export const gitUri = async ({
   return (await gitApi()).toGitUri(file, ref);
 };
 
-/** 2 つの URI の差分ビューを開き、アクティブなタブが差分ビューになるまで待つ */
+/** 2 つの URI の差分ビューを左の列に開き、左の列のアクティブなタブが差分ビューになるまで待つ */
 export const openDiffView = async ({
   original,
   modified,
@@ -954,11 +995,14 @@ export const openDiffView = async ({
     original,
     modified,
     "差分",
+    // プレビューの Webview が遅れてフォーカスを取り直すと、列を指定しない差分ビューはプレビューの列に開いてパネルを背面に回す
+    { viewColumn: vscode.ViewColumn.One },
   );
   await waitFor({
     condition: () =>
-      vscode.window.tabGroups.activeTabGroup.activeTab?.input instanceof
-      vscode.TabInputTextDiff,
+      vscode.window.tabGroups.all.find(
+        (group) => group.viewColumn === vscode.ViewColumn.One,
+      )?.activeTab?.input instanceof vscode.TabInputTextDiff,
     options: { message: "差分ビューが開かない" },
   });
 };
