@@ -233,3 +233,6 @@ scope_out:
   - item: バージョンの取得元を GitHub のタグ一覧とする残りの記載（docs/scenario/SC-472-48.yaml・SC-472-88.yaml・SC-472-94.yaml、vscode/files.yaml、tests/files.yaml、vscode/src/extension.ts と vscode/tests/integration/00-undecidable.test.ts のコメント）
     reason: '同じ原因の更新前の記載を、この作業 PR の完了後に #1006 がまとめて修正する分担になっている（#1006 の受付判断）'
     plan: '#1006'
+  - item: 公開ドキュメント（docs/guide/ の HTMLとPDFにする.md・プレビューを開く.md・部品をカスタム要素で使用する.mark.md）の本文が常体で記載されている
+    reason: 規約『文章の書き方』の「ユーザー向け文書の文体」（本文の段落は敬体）に合わないが、ページ全体の書き換えになり、今回の要望に含まれない
+    plan: to_file
