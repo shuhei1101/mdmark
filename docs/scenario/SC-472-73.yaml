@@ -2783,6 +2783,76 @@ scenarios:
       - 表の外側の枠線の幅が本文の幅以下で、表とページに横スクロールが出ない
       - 1 行目の値をコピーした文字列が、元の 120 文字のパスと同じ（改行・空白が入らない）
     test: test_normal_when_long_inline_code_wraps
+  - name: 正常シナリオ（表の見える幅を超える列を見える幅に収める）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: 画面と描く先の要素の幅は 390px で描き、確認した後に 1280px へ広げる
+      - name: 見える幅を超える列を持つ表の Markdown
+        description: '`<!-- table: {"kind": "data", "columns": {"補足": {"width": {"min": 40}}}} -->` 〜 `<!-- /table -->` で、名前（全角 4 文字）・説明（全角 120 文字の文）・状態（全角 2 文字）・参照先（空白を持たない半角 80 文字の URL）・補足（全角 60 文字の文）の 5 列 3 行の表を囲んだ文書'
+        notes: 説明は長文の列（最小の幅 45em）で、補足は `width.min` が 40em。390px では、説明・参照先・補足の 3 列の最小の幅がそれぞれ表の見える幅を超える
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 最小の幅が見える幅を超える列を、見える幅にする
+        M-->>P: 3 つの列を見える幅で折り返した表を描く
+        U->>P: 表を説明の列まで横にスクロールする
+        P-->>U: 説明の文を左右に動かさずに参照できる表
+        U->>P: 画面の幅を 1280px へ広げる
+        M-->>P: 列の幅をもう一度決定した表を描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 390px で、`説明`・`参照先`・`補足` の列の幅がそれぞれ表の見える幅と同じ（差が 2px 以内）で、セルが折り返して出ている
+      - 390px で、`名前`・`状態` の列の幅は 1280px へ広げた後の幅と同じ（差が 1px 以内）で、セルが折り返さず 1 行で出ている
+      - 390px で、`参照先` の URL は列の幅の中で折り返し、どのセルの中身も隣の列に重ならない
+      - 390px で、表は表の中で横にスクロールし、ページに横スクロールが出ない
+      - 1280px へ広げた後、`説明` の列の幅が長文の列の最小の幅（45em）以上、`補足` の列の幅が 40em 以上になる
+    test: test_normal_when_column_capped_to_visible_width
+  - name: 正常シナリオ（見える幅に収めた列を広げる）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: 画面と描く先の要素の幅は 390px
+      - name: 見える幅を超える列を持つ表の Markdown
+        description: 正常シナリオ（表の見える幅を超える列を見える幅に収める）と同じ文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 説明の列を見える幅で折り返した表を描く
+        U->>P: 説明の列のつまみにフォーカスし、→ キーを 12 回押す
+        P-->>U: 説明の列が見える幅より広がった表
+        U->>P: 画面の幅を 360px へ狭める
+        P-->>U: 説明の列が広げた幅のままの表
+        U->>P: 説明の列のつまみで Enter を押す
+        P-->>U: 説明の列が見える幅に収まった表
+      ```
+
+      <!-- /map -->
+    expected:
+      - → キーを 12 回押した後、`説明` の列の幅が表の見える幅より広く、ほかの列の幅は押す前と同じ（差が 1px 以内）
+      - '`説明` の列のつまみの `aria-valuemax` が表の見える幅より大きく、`aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax`'
+      - 360px へ狭めた後も、`説明` の列の幅は広げた幅のまま（差が 1px 以内）で、幅を変えていない `参照先`・`補足` の列の幅は狭めた後の見える幅と同じ（差が 2px 以内）
+      - Enter を押した後、`説明` の列の幅が今の表の見える幅と同じ（差が 2px 以内）
+      - どの時点でも、ページに横スクロールが出ない
+    test: test_normal_when_capped_column_widened
 lead: '文書の作成者が `<!-- table: {JSON のオブジェクト} -->` 〜 `<!-- /table -->` で表を囲み、読者が描かれた表を見出し行を見ながらページのスクロールで読み込み、列で並べ替え・絞り込み・ピン止めし、閉じた表を開き、表と行の URL をコピーする。'
 primary_actor: 読者
 stakeholders:
