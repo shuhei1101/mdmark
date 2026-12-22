@@ -419,6 +419,76 @@ test("test_render_interface_section_omits_internal", async () => {
   }
 });
 
+// 副作用と重ねて呼んだ場合の扱いを掲載する（正常系）
+test("test_render_interface_section_when_effects", async () => {
+  // 準備
+  const { renderInterfaceSection } = await loadPages();
+  const documents = createDocuments([
+    createInterface({
+      side_effects: "要素の中身を書き換える。",
+      exclusivity: "後の呼び出しで描き直す。",
+    }),
+  ]);
+  // 実行
+  const markdown = renderInterfaceSection({
+    section: createInterfaceSection(),
+    documents,
+  });
+  const command = renderInterfaceSection({
+    section: createInterfaceSection({ style: "cli" }),
+    documents,
+  });
+  // 検証
+  expect(markdown).toContain("### 副作用\n\n要素の中身を書き換える。");
+  expect(markdown).toContain(
+    "### 重ねて呼んだ場合\n\n後の呼び出しで描き直す。",
+  );
+  expect(command).toContain(
+    "### 重ねて実行した場合\n\n後の呼び出しで描き直す。",
+  );
+});
+
+// 指定した項目と、制約をほかの見出しに任せるセクションの副作用を掲載しない（正常系）
+test("test_render_interface_section_omits_effects", async () => {
+  // 準備
+  const { renderInterfaceSection } = await loadPages();
+  const documents = createDocuments([
+    createInterface({
+      side_effects: "内部の状態を書き換える。",
+      exclusivity: "後の呼び出しで描き直す。",
+    }),
+  ]);
+  // 実行
+  const omitted = renderInterfaceSection({
+    section: createInterfaceSection({ omitEffects: ["side_effects"] }),
+    documents,
+  });
+  const shared = renderInterfaceSection({
+    section: createInterfaceSection({
+      sameAs: { heading: "描く", parts: ["constraints"] },
+    }),
+    documents,
+  });
+  // 検証
+  expect(omitted).not.toContain("内部の状態を書き換える。");
+  expect(omitted).toContain("後の呼び出しで描き直す。");
+  expect(shared).not.toContain("内部の状態を書き換える。");
+  expect(shared).not.toContain("後の呼び出しで描き直す。");
+});
+
+// 設計書に無い項目を掲載しない指定にした定義で止める（異常系）
+test("test_render_interface_section_when_unknown_effect", async () => {
+  // 準備
+  const { renderInterfaceSection } = await loadPages();
+  // 実行・検証
+  expect(() =>
+    renderInterfaceSection({
+      section: createInterfaceSection({ omitEffects: ["exclusivity"] }),
+      documents: createDocuments([createInterface()]),
+    }),
+  ).toThrow("文書を描く: IF-1-1 の exclusivity がありません");
+});
+
 // 上限の値を原本から掲載する（正常系）
 test("test_render_interface_section_when_limits", async () => {
   // 準備
