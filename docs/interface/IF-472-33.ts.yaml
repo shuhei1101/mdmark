@@ -314,7 +314,7 @@ flows:
     summary: 画像を data URL で埋め、動画・音声を出力の隣のフォルダへコピーし、文書からの相対パスに無いファイルをアセットのルートで探す
     setup:
       - name: 書き出す文書とファイル
-        description: '`docs/guide.md` が相対パスで `images/chart.png`・`images/dark.png#only-dark`・`images/build.gif`・`media/demo.mp4`（`poster=images/poster.png`）・`media/voice.mp3`・`images/logo.png` を指し、リンクだけの段落 `[仕様書](files/spec.pdf)` を持つ'
+        description: '`docs/guide.md` が相対パスで `images/chart.png`・`images/flow.svg`・`images/dark.png#only-dark`・`images/build.gif`・`media/demo.mp4`（`poster=images/poster.png`）・`media/voice.mp3`・`images/logo.png` を指し、リンクだけの段落 `[仕様書](files/spec.pdf)` を持つ'
         notes: '`images/logo.png` は `docs/` の下に無く、`assets/images/logo.png` にだけある。ほかのファイルは `docs/` からの相対パスにある'
       - name: 設定
         description: '`mdmark.config.yaml` の `assets.root` が `assets`'
@@ -338,10 +338,11 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 0 で、標準エラーが空
-      - '`chart.png`・`dark.png`・`build.gif`・`poster.png`・`logo.png` が `data:` URL で埋まり、`dark.png` の `src` が `#only-dark` を持つ'
+      - '`chart.png`・`flow.svg`・`dark.png`・`build.gif`・`poster.png`・`logo.png` が `data:` URL で埋まり、`dark.png` の `src` が `#only-dark` を持つ'
       - '`docs/guide_files/docs/media/demo.mp4` と `docs/guide_files/docs/media/voice.mp3` があり、HTML の `video`・`audio` の `src` が `guide_files/docs/media/demo.mp4`・`guide_files/docs/media/voice.mp3`'
       - '`files/spec.pdf` はコピーされず、カードの `href` が `files/spec.pdf` のまま'
       - '`guide.html` と `guide_files/` だけを空のフォルダへコピーして file:// で開くと、描き終えるまでにページ自身・`guide_files/` の下のファイルと画像の `data:` のほかの要求が 0 件'
+      - file:// で開くと、`chart.png` と `flow.svg` の `img` の `naturalWidth` が 0 より大きく、本文に文字 `![` が無い
     test: test_normal_when_media_embedded
     refs:
       - SC-472-56#scenarios[正常シナリオ（画像・動画・音声を埋める）]
@@ -775,7 +776,7 @@ constraints:
     constraint: 文書（取り込む文書を含む）の `icon:` と、map の図のアイコン（flowchart の `@{ icon }`・architecture-beta のアイコンを対応表で Lucide にした名前・分岐のアイコン・設定の `map.kinds` のアイコン）のうち配布物にまとめていない名前の IconNode を、依存の lucide から取り出して `icons` として埋め、開いたとき jsDelivr を読み込まない。lucide に無い名前は埋めず警告に出し（書き出しは止めない）、開いたときはその場所を行内のコードのままにして記載の警告を配置する。`icons` を埋める `script` の直前に、注釈 `<!-- lucide {バージョン} - ISC License (c) Lucide Contributors / MIT License (c) 2013-present Cole Bemis -->` を 1 行置く（埋める名前が無いときは配置しない。隠す書き出しでは、同じ文をまとめたスクリプトの先頭の `/*! … */` に配置する）
     notes: ライセンスの表示を残すことは外部ライブラリ『lucide』の `license`
   - item: map の設定
-    constraint: 設定の `map` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いときは写さず、`mount` の既定に任せる。`map` がマップでないときは設定ファイルの誤り（終了コード 1）にする。記載できる値に無い値（`node_fit` の知らない値・`url_state` が真偽値でない・知らない形・模様・太さ・矢じり・色の名前）は書き出しを止めずにコピーし、`mount` が無視して既定にする（`mdmark check` が `schema` のずれにする）。Lucide に無いアイコンの名前はコピーし、`mount` が無視する（`mdmark check` が `map_unknown_icon` にする）
+    constraint: 設定の `map` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いときは写さず、`mount` の既定に任せる。`map` がマップでないときは設定ファイルの誤り（終了コード 1）にする。記載できる値に無い値（`node_fit` の知らない値・`url_state` が真偽値でない・知らない形・模様・太さ・矢じり・色の名前・`packets` の知らない塗り方と色合い）は書き出しを止めずにコピーし、`mount` が無視して既定にする（`mdmark check` が `schema` のずれにする）。Lucide に無いアイコンの名前はコピーし、`mount` が無視する（`mdmark check` が `map_unknown_icon` にする）
     decided_by: IF-472-35#request[config.map.kinds]
   - item: mdmark の痕跡
     constraint: '`--keep-traces` が無いとき、組み立てた HTML の全体に次を適用してから書き込む。
@@ -822,3 +823,4 @@ tags:
     main: true
   - name: tool:html
   - name: topic:cli
+  - name: topic:画像
