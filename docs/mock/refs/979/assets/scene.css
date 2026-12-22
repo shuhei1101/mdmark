@@ -1,0 +1,12 @@
+/* #979 の文書の場面: 文書を描く先の要素を画面の幅いっぱいに広げる */
+
+.host {
+  max-width: none;
+}
+
+/* 縮めた表のセル: 折り返さない列も、縮めたときはセルの中で折り返す。
+   nowrap を記載した列（.mdmark-wide）は折り返さない */
+[data-mock-fit] :is(th, td):not(.mdmark-wide) {
+  white-space: normal;
+  text-wrap: wrap;
+}

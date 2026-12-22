@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>document / b-keep-readable（画面の幅を超える表） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../../../dist/index.css">
+  <!-- 利用側のページの外観と、モック専用の操作列（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../../../refs/287/assets/scene.css">
+  <!-- 画面の幅いっぱいに描く場面と、縮めた表のセルの規則（#979 で共有するアセット） -->
+  <link rel="stylesheet" href="../../../../refs/979/assets/scene.css">
+  <!-- 配布物の mount で文書を描き、続けて列を縮める -->
+  <script type="module" src="../../../../refs/979/assets/scene.js"></script>
+</head>
+<body data-plan="b">
+  <!-- モック専用の操作列: 案・データの量・明暗の切り替え。行き先の URL と今の値の aria-current は scene.js が当てる -->
+  <div class="mock-bar" data-mock-bar>
+    <div class="mock-bar-group" role="group" aria-label="案">
+      <a class="mock-bar-item" data-scene-plan href="../a-shrink-to-word/index.html">案 A: 収まるまで縮める</a>
+      <a class="mock-bar-item" data-scene-plan href="../b-keep-readable/index.html" aria-current="page">案 B: 読みやすい幅で止める</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="データの量">
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="normal">通常</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="long">長い</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="many">多い</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="over">上限を超える</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="empty">空</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="明暗">
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="light">明るい配色</a>
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="dark">ダーク</a>
+    </div>
+  </div>
+
+  <!-- 利用側のページのトップバー（mdmark の外） -->
+  <header class="host-bar">利用側のアプリ</header>
+
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../../../index.md">pages</a> / <a href="../../index.md">document</a> / <a href="../index.md">979</a> / b-keep-readable
+  </nav>
+
+  <main class="host">
+    <!-- mount で描く先の要素 -->
+    <div id="doc"></div>
+  </main>
+</body>
+</html>
