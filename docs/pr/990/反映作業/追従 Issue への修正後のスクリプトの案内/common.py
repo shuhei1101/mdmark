@@ -38,8 +38,10 @@ SCRIPTS = ("common.py", "疎通確認.py", "実行.py", "確認.py")
 START_MARK = f"<!-- mdmark-pr-{PR}:start -->"
 END_MARK = f"<!-- mdmark-pr-{PR}:end -->"
 COMMENT_MARK = f"<!-- mdmark-pr-{PR}:notice -->"
-# 着手済みの Issue で、作業 PR への連絡を依頼する相手の確認ラベル
-RELAY_LABEL = "確認:task-planner"
+# 着手済みの Issue の作業 PR で、連絡を届ける担当の確認ラベル
+PLANNER_LABEL = "確認:planner"
+# エージェントが担当か作業中であることを表すラベルの先頭。付いていれば、担当が次のターンでコメントを参照する
+ACTIVE_LABEL_PREFIXES = ("確認:", "処理中:")
 # 着手済みの Issue の本文にある、作業 PR の行
 WORK_PR_LINE = re.compile(r"^作業 PR: #(\d+)\s*$", re.M)
 # 実行の全体の期限。1 回の呼び出しの上限は、この期限までの残り時間にする
@@ -58,6 +60,17 @@ class TransientError(Exception):
 
 
 @dataclass(frozen=True)
+class WorkPull:
+    """着手済みの追従 Issue の、open の作業 PR の今の状態。"""
+
+    number: int
+    # 連絡のコメントの ID。投稿していなければ None
+    notice_id: int | None
+    # 担当のエージェントが、連絡のコメントを参照する状態か（確認ラベルを付ける必要が無いか）
+    is_assigned: bool
+
+
+@dataclass(frozen=True)
 class Issue:
     """追従 Issue の今の状態。"""
 
@@ -65,21 +78,13 @@ class Issue:
     number: int
     is_open: bool
     body: str
-    # 案内のコメントの ID。投稿していなければ None
-    notice_id: int | None
-    # 案内のコメントの後に、task-planner の確認ラベルを付けたか
-    is_labeled: bool
+    # open の作業 PR。着手前か、作業 PR が閉じていれば None
+    work_pull: WorkPull | None
 
     @property
     def name(self) -> str:
         """`{owner}/{repo}#{番号}` を返却する。"""
         return f"{self.repo}#{self.number}"
-
-    @property
-    def work_pr(self) -> str | None:
-        """本文の作業 PR の番号を返却する。着手前なら None。"""
-        match = WORK_PR_LINE.search(self.body)
-        return match.group(1) if match else None
 
 
 def is_object(value: object) -> TypeGuard[dict[str, object]]:
@@ -201,33 +206,52 @@ def _pages(path: str) -> list[dict[str, object]]:
     return [item for page in pages if is_array(page) for item in page if is_object(item)]
 
 
-def _label_name(item: object) -> str:
-    """ラベルのオブジェクトの名前を返却する。"""
-    return str(item["name"]) if is_object(item) else ""
+def _is_active_label(label: object) -> bool:
+    """エージェントが担当か作業中であることを表すラベルか。"""
+    return is_object(label) and str(label["name"]).startswith(ACTIVE_LABEL_PREFIXES)
+
+
+def _read_work_pull(repo: str, number: int) -> WorkPull | None:
+    """作業 PR の状態を返却する。閉じていれば None。"""
+    path = f"repos/{repo}/issues/{number}"
+    pull = gh_json(["api", path])
+    if not is_object(pull):
+        message = f"{repo}#{number} を参照できません"
+        raise RuntimeError(message)
+    if pull["state"] != "open":
+        return None
+    notice = next((c for c in _pages(f"{path}/comments") if COMMENT_MARK in str(c["body"])), None)
+    labels = pull["labels"]
+    is_assigned = is_array(labels) and any(_is_active_label(label) for label in labels)
+    # 今は付いていなくても、連絡の後に付いていれば、担当が参照を終えている
+    if notice is not None and not is_assigned:
+        is_assigned = any(
+            event["event"] == "labeled"
+            and _is_active_label(event["label"])
+            and str(event["created_at"]) >= str(notice["created_at"])
+            for event in _pages(f"{path}/events")
+        )
+    return WorkPull(
+        number=number,
+        notice_id=int(str(notice["id"])) if notice else None,
+        is_assigned=is_assigned,
+    )
 
 
 def read_issue(repo: str, number: int) -> Issue:
-    """追従 Issue の状態・本文と、連絡の依頼の適用状況を返却する。"""
-    path = f"repos/{repo}/issues/{number}"
-    issue = gh_json(["api", path])
+    """追従 Issue の状態・本文と、open の作業 PR の状態を返却する。"""
+    issue = gh_json(["api", f"repos/{repo}/issues/{number}"])
     if not is_object(issue):
         message = f"{repo}#{number} を参照できません"
         raise RuntimeError(message)
-    notice = next((c for c in _pages(f"{path}/comments") if COMMENT_MARK in str(c["body"])), None)
-    # コメントの後に確認ラベルを付けたか。task-planner が処理した後はラベルが外れるため、イベントで判定する
-    is_labeled = notice is not None and any(
-        event["event"] == "labeled"
-        and _label_name(event["label"]) == RELAY_LABEL
-        and str(event["created_at"]) >= str(notice["created_at"])
-        for event in _pages(f"{path}/events")
-    )
+    body = str(issue["body"] or "").replace("\r\n", "\n")
+    work_pr = WORK_PR_LINE.search(body)
     return Issue(
         repo=repo,
         number=number,
         is_open=issue["state"] == "open",
-        body=str(issue["body"] or "").replace("\r\n", "\n"),
-        notice_id=int(str(notice["id"])) if notice else None,
-        is_labeled=is_labeled,
+        body=body,
+        work_pull=_read_work_pull(repo, int(work_pr.group(1))) if work_pr else None,
     )
 
 
@@ -256,31 +280,32 @@ def section(commit: str) -> str:
 {END_MARK}"""
 
 
-def notice(work_pr: str) -> str:
-    """着手済みの追従 Issue へ投稿する、作業 PR への連絡を依頼するコメントを返却する。"""
-    return f"""> from: planner
-> to: task-planner
+def notice(issue: Issue) -> str:
+    """作業 PR の planner へ、本文に追記した案内を伝えるコメントを返却する。"""
+    # from が宛先と同じ名前だと、planner が自分の投稿とみなして対応しないため、mdmark の planner と分かる名前にする
+    return f"""> from: mdmark-planner
+> to: planner
 
-## 要件の追記の連絡の依頼
+## 配布先の反映作業「{WORK_NAME}」の訂正の連絡
 
-本文の末尾に「配布先の反映作業「{WORK_NAME}」の訂正」のセクションを追記した。
-作業 PR #{work_pr} の planner へ、要件の追記として連絡してほしい。
+起点 Issue #{issue.number} の本文の末尾に、修正後のスクリプトの案内（「配布先の反映作業「{WORK_NAME}」の訂正」のセクション）を追記した。
 
-- 追記: 配布先の反映作業「{WORK_NAME}」は、本文のセクションにある修正後のスクリプトを使用する。読み込み先を手作業で書き換え済みの場合は、`確認.py` のみを使用する
-- 依頼元: [{REPO}#{PR}](https://github.com/{REPO}/pull/{PR}) の反映作業
+- 読み込み先の書き換えが済んでいない場合は、修正後のスクリプトを使用する
+- 読み込み先を手作業で書き換え済みの場合は、修正後の `確認.py` のみを使用し、残りの参照を確認する
+- 連絡元: [{REPO}#{PR}](https://github.com/{REPO}/pull/{PR}) の反映作業
 
 {COMMENT_MARK}"""
 
 
 def without_section(body: str) -> str:
-    """本文から案内のセクションを除いて返却する。"""
+    """本文から案内のセクションを除いて返却する。前後の段落の間の空行は残す。"""
     pattern = rf"\n*{re.escape(START_MARK)}.*?{re.escape(END_MARK)}\n*"
-    return re.sub(pattern, "\n", body, flags=re.S)
+    return re.sub(pattern, "\n\n", body, flags=re.S).rstrip() + "\n"
 
 
 def with_section(body: str, commit: str) -> str:
     """本文の末尾に案内のセクションを 1 つ持つ本文を返却する。"""
-    return f"{without_section(body).rstrip()}\n\n{section(commit)}\n"
+    return f"{without_section(body)}\n{section(commit)}\n"
 
 
 def fail(step: str, detail: str) -> int:

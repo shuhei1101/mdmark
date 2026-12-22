@@ -1,4 +1,4 @@
-"""open の追従 Issue の本文へ修正後のスクリプトの案内を追記し、着手済みの Issue では作業 PR への連絡を依頼する。"""
+"""open の追従 Issue の本文へ修正後のスクリプトの案内を追記し、着手済みの Issue では作業 PR の planner へ連絡する。"""
 
 import sys
 from pathlib import Path
@@ -9,47 +9,59 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
 BODY_STEP = "本文への追記"
-COMMENT_STEP = "連絡の依頼のコメント"
-LABEL_STEP = "確認ラベルの付与"
+COMMENT_STEP = "作業 PR への連絡"
+LABEL_STEP = "作業 PR の確認ラベル"
 
 
 def steps(issue: common.Issue, commit: str) -> dict[str, bool]:
     """Issue 1 件の書き込みごとに、書き込みが要るかを返却する。"""
-    # 着手前の Issue は着手するときに本文を参照するため、連絡の依頼は着手済みの Issue のみ
-    relays = issue.is_open and issue.work_pr is not None
+    # 着手前の Issue は着手するときに本文を参照するため、連絡は着手済みの Issue のみ
+    pull = issue.work_pull if issue.is_open else None
     return {
         # 閉じた Issue は追従を終えているため、何も書き込まない
         BODY_STEP: issue.is_open and common.section(commit) not in issue.body,
-        COMMENT_STEP: relays and issue.notice_id is None,
-        # task-planner がコメントの無い状態で起動しないよう、コメントの後に付ける
-        LABEL_STEP: relays and not issue.is_labeled,
+        COMMENT_STEP: pull is not None and pull.notice_id is None,
+        # planner がコメントの無い状態で起動しないよう、コメントの後に付ける
+        LABEL_STEP: pull is not None and not pull.is_assigned,
     }
 
 
 def apply(step: str, issue: common.Issue, commit: str) -> None:
     """手順 1 つを書き込む。"""
-    path = f"repos/{issue.repo}/issues/{issue.number}"
 
     def latest() -> common.Issue:
         return common.read_issue(issue.repo, issue.number)
 
+    def latest_pull() -> common.WorkPull | None:
+        return latest().work_pull
+
     if step == BODY_STEP:
         # 計画の後に変わった本文を上書きしないよう、取得し直した本文へ追記する
-        body = common.with_section(latest().body, commit)
-        common.write("PATCH", path, {"body": body}, lambda: common.section(commit) in latest().body)
-    elif step == COMMENT_STEP:
+        common.write(
+            "PATCH",
+            f"repos/{issue.repo}/issues/{issue.number}",
+            {"body": common.with_section(latest().body, commit)},
+            lambda: common.section(commit) in latest().body,
+        )
+        return
+    # 計画の後に閉じた作業 PR には書き込まない
+    pull = latest_pull()
+    if pull is None:
+        return
+    path = f"repos/{issue.repo}/issues/{pull.number}"
+    if step == COMMENT_STEP:
         common.write(
             "POST",
             f"{path}/comments",
-            {"body": common.notice(issue.work_pr or "")},
-            lambda: latest().notice_id is not None,
+            {"body": common.notice(issue)},
+            lambda: (now := latest_pull()) is None or now.notice_id is not None,
         )
-    else:
+    elif not pull.is_assigned:
         common.write(
             "POST",
             f"{path}/labels",
-            {"labels": [common.RELAY_LABEL]},
-            lambda: latest().is_labeled,
+            {"labels": [common.PLANNER_LABEL]},
+            lambda: (now := latest_pull()) is None or now.is_assigned,
         )
 
 

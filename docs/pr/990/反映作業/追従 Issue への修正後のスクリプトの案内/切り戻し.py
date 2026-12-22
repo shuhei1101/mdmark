@@ -1,4 +1,4 @@
-"""追従 Issue の本文から案内のセクションを除き、連絡の依頼のコメントを削除する。
+"""追従 Issue の本文から案内のセクションを除き、open の作業 PR への連絡のコメントを削除する。
 
 確認ラベルは、ほかの用件で付いたものと区別できないため外さない。
 """
@@ -24,16 +24,17 @@ def revert(issue: common.Issue) -> None:
         print(f"{issue.name} 本文の書き戻し: changed")
     else:
         print(f"{issue.name} 本文の書き戻し: skipped")
-    if issue.notice_id is None:
-        print(f"{issue.name} コメントの削除: skipped")
+    notice_id = issue.work_pull.notice_id if issue.work_pull else None
+    if notice_id is None:
+        print(f"{issue.name} 連絡の削除: skipped")
         return
-    common.write(
-        "DELETE",
-        f"repos/{issue.repo}/issues/comments/{issue.notice_id}",
-        None,
-        lambda: common.read_issue(issue.repo, issue.number).notice_id is None,
-    )
-    print(f"{issue.name} コメントの削除: changed")
+
+    def is_deleted() -> bool:
+        pull = common.read_issue(issue.repo, issue.number).work_pull
+        return pull is None or pull.notice_id is None
+
+    common.write("DELETE", f"repos/{issue.repo}/issues/comments/{notice_id}", None, is_deleted)
+    print(f"{issue.name} 連絡の削除: changed")
 
 
 def main() -> int:

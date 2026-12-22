@@ -1,4 +1,4 @@
-"""open の追従 Issue に、修正後のスクリプトの案内と連絡の依頼があるかを、参照するだけで観測する。"""
+"""open の追従 Issue に、修正後のスクリプトの案内と、作業 PR への連絡があるかを、参照するだけで観測する。"""
 
 import sys
 from pathlib import Path
@@ -26,13 +26,15 @@ def main() -> int:
         passed = count == 1 and common.section(commit) in issue.body
         print(f"{issue.name} 案内のセクション（{count} 件）: {'ok' if passed else 'failed'}")
         failed |= not passed
-        # 着手済みの Issue は、連絡の依頼のコメントと確認ラベルも要る
-        if issue.work_pr is not None:
-            noticed = issue.notice_id is not None and issue.is_labeled
+        # 着手済みの Issue は、open の作業 PR への連絡と、担当のエージェントのラベルも要る
+        pull = issue.work_pull
+        if pull is not None:
+            is_noticed = pull.notice_id is not None and pull.is_assigned
             print(
-                f"{issue.name} 連絡の依頼（作業 PR #{issue.work_pr}）: {'ok' if noticed else 'failed'}"
+                f"{issue.name} 作業 PR #{pull.number} への連絡（コメント: {pull.notice_id}・"
+                f"担当のラベル: {pull.is_assigned}）: {'ok' if is_noticed else 'failed'}"
             )
-            failed |= not noticed
+            failed |= not is_noticed
     return 1 if failed else 0
 
 
