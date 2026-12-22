@@ -2202,7 +2202,7 @@ files:
       - to: vscode/src/webview/main.tsx
         type: tests
   - path: unit/vscode/src/webview/msw-test.ts
-    description: MSW の Service Worker をテストの間だけ動かし、ハンドラに該当せず外部へ出た要求があれば失敗させる Vitest の test。配布物の HEAD を代役にするテストを追加するときに参照する。
+    description: MSW の Service Worker をテストの間だけ動かし、ハンドラに該当せず配布物の配信元へ出た要求があれば失敗させる Vitest の test。配布物の HEAD を代役にするテストを追加するときに参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
   - path: unit/vscode/src/webview/webview-helpers.ts
     description: Webview の単体テストが共有する道具（mdmark の代役・render のメッセージ・スクロールの位置・描く先の要素）。Webview のテストを追加するときに参照する。

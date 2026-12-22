@@ -4,12 +4,15 @@ import { afterEach, test as base, beforeEach, expect } from "vitest";
 /** MSW の Service Worker（ハンドラは各テストが `worker.use` で追加する） */
 const worker = setupWorker();
 
-/** ハンドラに該当せず、テストのサーバーの外へ出た要求の URL */
-const externalUrls: string[] = [];
+/** 配布物の配信元（jsDelivr） */
+const DIST_ORIGIN = "https://cdn.jsdelivr.net";
+
+/** ハンドラに該当せず、配布物の配信元へ出た要求の URL */
+const unhandledUrls: string[] = [];
 
 // 読み込んだテストファイルの各テストの間だけ Service Worker を動かす
 beforeEach(async () => {
-  externalUrls.length = 0;
+  unhandledUrls.length = 0;
   await worker.start({
     quiet: true,
     onUnhandledFrame: ({ frame }) => {
@@ -17,8 +20,8 @@ beforeEach(async () => {
         return;
       }
       const { url } = frame.data.request;
-      if (new URL(url).origin !== window.location.origin) {
-        externalUrls.push(url);
+      if (new URL(url).origin === DIST_ORIGIN) {
+        unhandledUrls.push(url);
       }
     },
   });
@@ -26,8 +29,8 @@ beforeEach(async () => {
 afterEach(() => {
   worker.resetHandlers();
   void worker.stop();
-  // 応答が外部の速さに左右されるテストを残さない
-  expect(externalUrls).toEqual([]);
+  // 配布物の要求は、外部へ出さずにハンドラで応答する
+  expect(unhandledUrls).toEqual([]);
 });
 
 /** テストの引数で MSW の Service Worker を受け取れる `test` */

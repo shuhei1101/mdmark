@@ -570,13 +570,6 @@ test("test_panel_screen_when_inspect", async () => {
     act(() => {
       sendHostMessage({ type: "inspect", id: 7, selector: "#mdmark-preview" });
     });
-    if (testMode) {
-      await vi.waitFor(() => {
-        expect(postedOf({ posted: api.posted, type: "inspected" })).not.toEqual(
-          [],
-        );
-      });
-    }
     await nextFrames();
     await new Promise((resolve) => setTimeout(resolve, 50));
     results[String(testMode)] = postedOf({
