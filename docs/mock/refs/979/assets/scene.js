@@ -1,12 +1,13 @@
-// #979 の文書の場面: 配布物の mount で、画面の幅を超える表と収まる表を持つ文書を描き、案の縮め方を当てる。
-// 案は body の data-plan（a・b）、明暗は URL の ?scheme=（light・dark）、データの量は ?data=（long・many・over・empty）で選ぶ
+// #979 の文書の場面: 配布物の mount で、画面の幅を超える列を持つ表と持たない表の文書を描き、列の幅に上限を付ける。
+// 今の表示との比較は URL の ?cap=（on・off）、明暗は ?scheme=（light・dark）、データの量は ?data=（long・many・over・empty）で選ぶ
 
 import { mount } from "../../../../../dist/index.js";
-import { attachFitWidth } from "./fit-width.js";
+import { attachColumnCap } from "./cap-column-width.js";
 
 const params = new URLSearchParams(location.search);
 const scheme = params.get("scheme") ?? "light";
 const data = params.get("data") ?? "normal";
+const cap = params.get("cap") ?? "on";
 
 // 操作列のリンク: 今の値を保って、選んだ値だけを替える
 for (const link of document.querySelectorAll("[data-scene-key]")) {
@@ -14,10 +15,7 @@ for (const link of document.querySelectorAll("[data-scene-key]")) {
   const next = new URLSearchParams(params);
   next.set(key, value);
   link.href = `?${next}`;
-  if ({ scheme, data }[key] === value) link.setAttribute("aria-current", "page");
-}
-for (const link of document.querySelectorAll("[data-scene-plan]")) {
-  link.search = params.toString();
+  if ({ scheme, data, cap }[key] === value) link.setAttribute("aria-current", "page");
 }
 
 /** 表の Markdown を作る */
@@ -65,7 +63,7 @@ const wideHeads = data === "over" ? [...HEADS, ...HEADS.map((head) => `${head} 2
 const text = ROWS[0][3] + ROWS[2][3];
 const short = ["受付の窓口で本人が受け取る方法です", "指定した住所へ翌日までに届ける方法", "駅の受け取り場所で夜に受け取る方法", "代わりの人が書類を示して受け取る", "平日の昼に勤め先で受け取れる方法"];
 
-const markdown = `# 画面の幅を超える表
+const markdown = `# 画面の幅を超える列
 
 ## 9 列の表
 
@@ -85,6 +83,10 @@ ${tableOf(["手順の名前", "説明", "備考"], data === "empty" ? [] : [["�
 
 ${tableOf(Array.from({ length: 12 }, (_, index) => `${index + 1} 月の件数`), data === "empty" ? [] : [1, 2, 3].map((row) => Array.from({ length: 12 }, (_, index) => String((index + 3) * row * 1207))))}
 
+## 長い英数字の値を持つ表
+
+${tableOf(["名前", "参照先"], data === "empty" ? [] : [["概要", `${LONG_URL.slice(8)}`], ["手順", "example_identifier_with_forty_characters"]])}
+
 ## 収まる表
 
 ${tableOf(["名前", "数量", "説明"], data === "empty" ? [] : [["受付", "12", "窓口と電話の両方で受け付ける"], ["確認", "8", "担当が内容を確かめる"]])}
@@ -95,6 +97,6 @@ mount({ el, markdown, config: { colorScheme: scheme, features: { "side-toc": fal
 await document.fonts.ready;
 // 配布物が列の幅を決めた後に当てる
 requestAnimationFrame(() => {
-  attachFitWidth({ root: el, plan: document.body.dataset.plan });
+  if (cap === "on") attachColumnCap({ root: el });
   document.body.dataset.ready = "";
 });

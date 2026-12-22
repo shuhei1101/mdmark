@@ -2,12 +2,12 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-73.yaml
     impact: changed
-    detail: 画面の幅を超える表が、既定で本文の幅に収まって描かれる。読者は列を手で広げられ、広げた分は横にスクロールする。変えた列の幅は、同じ文書を開き直しても保たれる
+    detail: 画面の幅を超える列が、画面の幅まで狭まって折り返して描かれる。ほかの列の幅は変わらず、読者はつまみで画面の幅より広げられる。変えた列の幅は、同じ文書を開き直しても保たれる
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-793-2.yaml
     impact: changed
-    detail: アプリの画面が、並べ替え・絞り込み・ページ分けを済ませた 1 ページ分の行と全体の件数を指定して表を描き、利用者の操作の通知を受けて行を再取得する。画面の幅を超える表は本文の幅に収まる
+    detail: アプリの画面が、並べ替え・絞り込み・ページ分けを済ませた 1 ページ分の行と全体の件数を指定して表を描き、利用者の操作の通知を受けて行を再取得する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-59.yaml
@@ -17,8 +17,8 @@ use_cases:
       - docs/scenario/SC-472-73.yaml
   - kind: composite
     scenario: docs/scenario/SC-793-1.yaml
-    impact: following
-    detail: 一覧を探して編集する流れは変わらない。表が既定で本文の幅に収まり、ピン止めは表がはみ出した後に操作できるため、列の幅を広げる操作をピン止めの前に移す
+    impact: run_only
+    detail: 一覧を探して編集する流れは変わらない。同じ表の部品を使用するため、回帰を確認する
     depends_on:
       - docs/scenario/SC-793-2.yaml
   - kind: composite
@@ -46,36 +46,18 @@ use_cases:
     impact: run_only
     detail: プレビューで文書を切り替える流れは変わらない。戻る状態に列の幅が加わるため、回帰を確認する
     depends_on: []
-  - kind: single
-    scenario: docs/scenario/SC-472-68.yaml
-    impact: following
-    detail: 表と重なる位置で右側の目次を出す流れは変わらない。列を縮めても表がはみ出すことを前提に記載する
-    depends_on:
-      - docs/scenario/SC-472-73.yaml
-  - kind: single
-    scenario: docs/scenario/SC-472-25.yaml
-    impact: following
-    detail: 背景の上書きで、横にスクロールした表のピン止めした列を確認する流れは変わらない。列を縮めても表がはみ出すことを前提に記載する
-    depends_on:
-      - docs/scenario/SC-472-73.yaml
-  - kind: single
-    scenario: docs/scenario/SC-472-56.yaml
-    impact: following
-    detail: 書き出した HTML の表にピン止めのボタンが付くことの確認は変わらない。列を縮めても表がはみ出すことを前提に記載する
-    depends_on:
-      - docs/scenario/SC-472-73.yaml
 docs:
   - page: docs/guide/記載する-表に機能を付ける.md
     new: false
-    change: 列の幅の決め方を、画面の幅を超える表は本文の幅に収める説明へ修正し、「変えた幅は保存せず」の記載を、文書を見分けるキーを指定した場合に保つ説明へ修正する
+    change: 列の幅の決め方に、画面の幅を超える列を画面の幅まで狭めて折り返すことと、つまみで画面の幅より広げられることを追加し、「変えた幅は保存せず」の記載を、文書を見分けるキーを指定した場合に保つ説明へ修正する
     status: todo
   - page: docs/guide/記法.mark.md
     new: false
-    change: 表の列の幅の説明（最小の幅の合計が見える幅を超える場合の描き方）を修正する
+    change: 表の列の幅の説明に、1 列の幅の上限（表の見える幅）を追加する
     status: todo
   - page: docs/guide/設定.mark.md
     new: false
-    change: 「長文の列の最小の幅」（`table.long_column_min`）の説明に、本文の幅に収める場合の扱いを追加する
+    change: 「長文の列の最小の幅」（`table.long_column_min`）の説明に、表の見える幅を超える場合は見える幅にすることを追加する
     status: todo
   - page: docs/guide/導入-文書を描く.md
     new: false
@@ -95,7 +77,7 @@ docs:
     status: todo
   - page: docs/config/CFG-472-3.yaml
     new: false
-    change: '`table.long_column_min` の説明に、本文の幅に収める場合の扱いを追加する（`schemas/mdmark.config.schema.json` の説明も合わせる）'
+    change: '`table.long_column_min` の説明に、表の見える幅を超える場合は見える幅にすることを追加する（`schemas/mdmark.config.schema.json` の説明も合わせる）'
     status: todo
   - page: docs/dev-command/CMD-472-1.yaml
     new: false

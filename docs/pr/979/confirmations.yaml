@@ -1,0 +1,6 @@
+confirmations:
+  - topic: 画面の幅を超える表の扱い（1 列が画面の幅を超えないようにする、という理解で合っているか）
+    decision: '案 A: 画面の幅を超える列のみを画面の幅まで細くして折り返す内容に #972 を修正し、この PR で進める（推奨案）。表全体を本文の幅に収めるために全ての列を縮める案は取りやめる'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/979#discussion_r5012158373

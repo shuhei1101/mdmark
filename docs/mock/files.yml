@@ -2291,33 +2291,29 @@ files:
     visibility: internal
     description: '部品『comment-selection-actions』のモック: <mdmark-comments> の文字を選んだときに、コメントのボタンの直後に selectionActions のアイコンだけのボタンを並べる（動く見本・状態・長い名前・多い件数の折り返し・指定の誤りの通知）。部品の外観や状態を決めるときに参照する。'
     tags: [topic:モック, topic:コメント]
-  - path: pages/document/979/a-shrink-to-word/index.html
+  - path: pages/document/979/a-cap-column-width/index.html
     visibility: internal
-    description: '#979 の画面のモックの案『a-shrink-to-word』: 画面の幅を超える表を、見出しの中身と最も長い半角の単語が収まる幅まで縮めて本文の幅に収める。データの量と明暗を切り替える。画面の外観や振る舞いを決めるときに参照する。'
-    tags: [topic:モック, topic:テーブル]
-  - path: pages/document/979/b-keep-readable/index.html
-    visibility: internal
-    description: '#979 の画面のモックの案『b-keep-readable』: 長文の列を 12em より細くせず、収まらない表は横にスクロールする。ほかは案 A と同じ。画面の外観や振る舞いを決めるときに参照する。'
+    description: '#979 の画面のモックの案『a-cap-column-width』: 画面の幅を超える列だけを、画面の幅まで狭めて折り返す。今の表示との比較・データの量・明暗を切り替える。画面の外観や振る舞いを決めるときに参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: pages/document/979/index.md
     visibility: internal
-    description: '#979（画面の幅を超える表を本文の幅に収める）の画面のモックの案の一覧。案ごとの違いを見比べるときに参照する。'
+    description: '#979（表の 1 列が画面の幅を超えないようにする）の画面のモックの案の一覧。案の内容を確認するときに参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: refs/979/index.md
     visibility: internal
-    description: '#979（画面の幅を超える表を本文の幅に収める）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'
+    description: '#979（表の 1 列が画面の幅を超えないようにする）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'
     tags: [topic:モック, topic:テーブル]
-  - path: refs/979/assets/fit-width.js
+  - path: refs/979/assets/cap-column-width.js
     visibility: internal
-    description: '#979 のモックが共通で読み込む素材: 列を縮める順と下限を案ごとに計算し、配布物が決めた列の幅を書き換える。列を縮める計算の見本を変えるときに参照する。'
+    description: '#979 のモックが共通で読み込む素材: 配布物が決めた列の幅のうち、表の見える幅を超える列の値を書き換え、つまみで見える幅より広げられるようにする。列の幅の上限の見本を変えるときに参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: refs/979/assets/scene.js
     visibility: internal
-    description: '#979 のモックが共通で読み込む素材: 画面の幅を超える表と収まる表を持つ文書を、データの量と明暗ごとに描く。見本の文書を変えるときに参照する。'
+    description: '#979 のモックが共通で読み込む素材: 画面の幅を超える列を持つ表と持たない表の文書を、データの量と明暗ごとに描く。見本の文書を変えるときに参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: refs/979/assets/scene.css
     visibility: internal
-    description: '#979 のモックが共通で読み込む素材: 画面の幅いっぱいに描く場面と、縮めた表のセルの折り返しの規則。見本の外観を変えるときに参照する。'
+    description: '#979 のモックが共通で読み込む素材: 画面の幅いっぱいに描く場面と、狭めた列のセルの折り返しの規則。見本の外観を変えるときに参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: pages/document/898/a-overlay/index.html
     visibility: internal
