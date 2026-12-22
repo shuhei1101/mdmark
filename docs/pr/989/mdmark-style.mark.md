@@ -18,7 +18,7 @@
 
 | 対象 | 方針 | 補足 |
 | --- | --- | --- |
-| `screen.test.tsx` の 7 つのテスト関数 | `elements` の確認項目（`label`・`visible_when`・`initial_value`・`action`）と 1 件ずつ突き合わせ、欠けている確認を追加する | 結合テスト作成の工程で実施する |
+| `screen.test.tsx` の 7 つのテスト関数 | `elements` の確認項目（`label`・`visible_when`・`initial_value`・`action`）1 つにテスト関数 1 つが対応するように分割し、欠けている確認を追加する | 結合テスト作成の工程で実施する |
 | 設計書に無い確認 | 見つかった場合は、画面設計の工程を `todo` に戻して `elements` を修正する | 現状では、画面設計を変更する根拠は無い |
 
 <!-- /table -->
