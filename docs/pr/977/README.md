@@ -50,6 +50,7 @@ mdmark の `rules.yaml` は `files_top` の行で 1 ファイルの文書とし�
 | `docs/dev-command/CMD-472-1.yaml` | R7（参照する結合テストが無い） | - | - |
 | `docs/layout/LAY-472-1.yaml` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/977/README.md` | R7（参照する結合テストが無い） | - | - |
+| `docs/pr/977/confirmations.yaml` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/977/requirements.yaml` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/977/tasks.yaml` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/977/テスト結果/20261222132658_09f6b612_lint.log` | R7（参照する結合テストが無い） | - | - |

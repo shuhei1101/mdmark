@@ -1,0 +1,7 @@
+confirmations:
+  - topic: ルール索引の配信を追加した後の開発ドキュメントの画面で進めてよいか
+    decision: '案 A: この画面で進め、サイドバーにルール索引の項目を追加しない（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: f667f0b5
+    thread: https://github.com/shuhei1101/mdmark/pull/977#discussion_r5011785274
