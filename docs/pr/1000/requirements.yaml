@@ -140,6 +140,11 @@ docs:
   - page: docs/dev-command/CMD-472-1.yaml
     change: ビルド・生成に、リファレンスのページを生成するコマンドを追加する
     status: todo
+  - page: docs/guide/用語集.yaml
+    change: 用語の詳細のリンクを移動後のパスに合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:42:18.001153+00:00'
 scope_out:
   - item: docs/guide/変更履歴.mark.md の移動
     reason: AI Monitor のリリースの手順と mdmark upgrade が、このパスを固定で参照するため、直下に残す
