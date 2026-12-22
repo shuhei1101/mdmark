@@ -5824,3 +5824,21 @@ files:
   tags:
   - topic:pr
   - pr:999
+- path: 999/VS Code 拡張機能.mark.md
+  name: 'PR #999 VS Code 拡張機能の計画書'
+  description: 'PR #999「結合テスト後の作業ツリーで失敗する lint:eslint と、高負荷時に間欠的に fail するブラウザの単体テストを修正する」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:999
+- path: 999/ライブラリ本体.mark.md
+  name: 'PR #999 ライブラリ本体の計画書'
+  description: 'PR #999「結合テスト後の作業ツリーで失敗する lint:eslint と、高負荷時に間欠的に fail するブラウザの単体テストを修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:999
+- path: 999/要件.mark.md
+  name: 'PR #999 要件と変更箇所の由来'
+  description: 'PR #999「結合テスト後の作業ツリーで失敗する lint:eslint と、高負荷時に間欠的に fail するブラウザの単体テストを修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:999
