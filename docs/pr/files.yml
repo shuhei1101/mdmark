@@ -5734,3 +5734,33 @@ files:
   tags:
   - topic:pr
   - pr:989
+- path: 989/ClaudeCodeプラグイン.mark.md
+  name: 'PR #989 ClaudeCodeプラグインの計画書'
+  description: 'PR #989「設計書の行に対応していない結合テストのテスト関数を、設計書の行に対応させる」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:989
+- path: 989/VSCode拡張機能.mark.md
+  name: 'PR #989 VSCode拡張機能の計画書'
+  description: 'PR #989「設計書の行に対応していない結合テストのテスト関数を、設計書の行に対応させる」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:989
+- path: 989/mdmark-style.mark.md
+  name: 'PR #989 mdmark-style の計画書'
+  description: 'PR #989「設計書の行に対応していない結合テストのテスト関数を、設計書の行に対応させる」のmdmark-style の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:989
+- path: 989/ライブラリ本体.mark.md
+  name: 'PR #989 ライブラリ本体の計画書'
+  description: 'PR #989「設計書の行に対応していない結合テストのテスト関数を、設計書の行に対応させる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:989
+- path: 989/要件.mark.md
+  name: 'PR #989 要件'
+  description: 'PR #989「設計書の行に対応していない結合テストのテスト関数を、設計書の行に対応させる」の要件を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:989

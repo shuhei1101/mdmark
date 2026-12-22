@@ -1,0 +1,20 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-57.yaml
+    impact: none
+    detail: 索引・エイリアスを指定した文書の描画結果は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-10.yaml
+    impact: none
+    detail: プレビューを開く操作と表示は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-30.yaml
+    impact: none
+    detail: プレビューから設定を開く操作は変わらない
+    depends_on: []
+scope_out:
+  - item: '`*.story.test.ts` のテスト関数の名前を設計書に記載すること'
+    reason: 規約『V字モデル』で部品設計の記録先は `test_file` のみのため、関数の名前が設計書に無いのは規約どおり
+    plan: none
