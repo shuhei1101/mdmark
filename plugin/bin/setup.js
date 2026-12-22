@@ -41788,7 +41788,7 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.16.0+develop.adb8f4c"),
+    version: localVersionOf("v0.16.0+develop.ce1ffcf"),
     run: runExternal,
     stdout: (line) => {
       console.log(line);
