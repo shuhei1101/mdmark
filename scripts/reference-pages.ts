@@ -75,8 +75,9 @@ export const loadDesignDocuments = async ({
       .filter((name) => name.endsWith(".yaml"))
       .sort();
     const values = await Promise.all(
-      names.map(async (name): Promise<unknown> =>
-        parse(await readFile(join(root, folder, name), "utf8")),
+      names.map(
+        async (name): Promise<unknown> =>
+          parse(await readFile(join(root, folder, name), "utf8")),
       ),
     );
     for (const value of values) {

@@ -73,7 +73,10 @@ export type ConstraintSection = SectionBase & {
 };
 
 export type ReferenceSection =
-  InterfaceSection | SettingsSection | CssVariableSection | ConstraintSection;
+  | InterfaceSection
+  | SettingsSection
+  | CssVariableSection
+  | ConstraintSection;
 
 /** 生成するページ 1 つの定義 */
 export type ReferencePage = {
