@@ -6,7 +6,7 @@
 // nowrap を記載した列（.mdmark-wide）は折り返せないため狭めない。
 // つまみは、見える幅より広い範囲まで広げられる（上限は、見える幅と、折り返さずに中身が収まる幅の大きい方）。
 // 狭めた列は、見出しの中身が収まる幅まで狭められる。
-// 狭めた列のピン止めは、狭める前の幅で判定するため留まらない（留めると、その列が表全体を覆う）
+// 狭めた列のピン止めは、狭める前の幅で判定する。見える幅を超える列は留まらず、見える幅に収まる列は狭めた幅で留まる
 
 /** 矢印キー 1 回で変える幅（px。配布物と同じ） */
 const STEP = 16;
@@ -49,7 +49,7 @@ const attach = (wrapper, ratio) => {
   const contents = measureContents(table, heads);
   // 読者がつまみで変えた列の外側の幅（px）
   const resized = new Map();
-  // 見える幅まで狭めている列と、狭めている間にピン止めを押した列
+  // 見える幅まで狭めている列と、留められない間にピン止めを押した列
   const cappedColumns = new Set();
   const waiting = new Map();
   const cellsOf = (column) => [...table.rows].flatMap((row) => (row.cells.length === heads.length ? [row.cells[column]] : []));
@@ -98,7 +98,7 @@ const attach = (wrapper, ratio) => {
     }
   };
 
-  /** 狭めた列のピン止めのボタンを、選んだが留まっていない外観にする・元に戻す */
+  /** 留められない列のピン止めのボタンを、選んだが留まっていない外観にする・元に戻す */
   const markWaiting = (column, pin, on) => {
     if (on) waiting.set(column, pin.getAttribute("aria-label"));
     const label = on ? `${waiting.get(column)}${UNPINNED_SUFFIX}` : waiting.get(column);
@@ -109,6 +109,10 @@ const attach = (wrapper, ratio) => {
     if (on) pin.title = label;
     else pin.removeAttribute("title");
   };
+
+  /** 狭める前の幅が見える幅を超えるため、留めない列か。つまみで幅を変えた列は、変えた幅で配布物が判定する */
+  const isTooWide = (column) =>
+    !resized.has(column) && cappedColumns.has(column) && decided.get(column) > visible();
 
   // 配布物のピン止めの処理へ、押下をそのまま渡している間か
   let passing = false;
@@ -123,8 +127,7 @@ const attach = (wrapper, ratio) => {
     pin?.addEventListener(
       "click",
       (event) => {
-        // つまみで幅を変えた列は、変えた幅で配布物が判定する
-        if (passing || !cappedColumns.has(column) || resized.has(column)) return;
+        if (passing || !isTooWide(column)) return;
         event.stopImmediatePropagation();
         markWaiting(column, pin, !waiting.has(column));
       },
@@ -183,16 +186,16 @@ const attach = (wrapper, ratio) => {
     });
   });
 
-  /** 見える幅が変わった後、押してあるピン止めを、狭めた列では外し、狭めなくなった列では留め直す */
+  /** 見える幅が変わった後、押してあるピン止めを、見える幅を超える列では外し、収まるようになった列では留め直す */
   const updatePins = () => {
     heads.forEach((head, column) => {
       const pin = head.querySelector(".mdmark-pin");
       if (!pin || resized.has(column)) return;
-      const capped = cappedColumns.has(column);
-      if (waiting.has(column) && !capped) {
+      const tooWide = isTooWide(column);
+      if (waiting.has(column) && !tooWide) {
         markWaiting(column, pin, false);
         passClick(pin);
-      } else if (!waiting.has(column) && capped && pin.getAttribute("aria-pressed") === "true") {
+      } else if (!waiting.has(column) && tooWide && pin.getAttribute("aria-pressed") === "true") {
         passClick(pin);
         markWaiting(column, pin, true);
       }
