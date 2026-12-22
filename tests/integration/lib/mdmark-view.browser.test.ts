@@ -838,6 +838,7 @@ test("test_normal_when_filled", async () => {
   });
   const freeBoard = partOf({ element: free, selector: ".mdmark-view-board" });
   expect(plainBoard.offsetHeight).toBeGreaterThan(400);
+  expect(plainBoard.scrollHeight).toBeLessThanOrEqual(plainBoard.clientHeight);
   expect(freeBoard.offsetHeight).toBe(plainBoard.offsetHeight);
 });
 
