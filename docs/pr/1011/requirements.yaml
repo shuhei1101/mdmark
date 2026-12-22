@@ -1,0 +1,23 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-82.yaml
+    impact: none
+    detail: 開発者がテストを実行するフローと期待結果は変わらない。E2E テストは `run_runner` のコマンドを使用しない
+    depends_on: []
+docs:
+  - page: docs/test-procedure/TP-472-1.yaml
+    new: false
+    change: TL-3・TL-5 の `run_runner` を、実行の `status` が `completed` になるまで上限つきで待機を再開し、終了コードを実行の `conclusion` で決めるコマンドにする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:54:18.750538+00:00'
+  - page: docs/interface/IF-472-44.yaml
+    new: false
+    change: 補足「止めた実行の結論」を、`run_runner` が実行の `conclusion` で `cancelled` を失敗と判定する記載にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:54:18.750538+00:00'
+scope_out:
+  - item: '`.github/workflows/test.yml` の job への `timeout-minutes` の追加'
+    reason: 要望に含まれない。`run_runner` の待機の上限は、step の `timeout-minutes` と GitHub Actions の job の上限（360 分）から決められるため対応しない
+    plan: none
