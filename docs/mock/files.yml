@@ -2293,7 +2293,7 @@ files:
     tags: [topic:モック, topic:コメント]
   - path: pages/document/979/a-cap-column-width/index.html
     visibility: internal
-    description: '#979 の画面のモックの案『a-cap-column-width』: 画面の幅を超える列だけを、画面の幅まで狭めて折り返す。今の表示との比較・データの量・明暗を切り替える。画面の外観や振る舞いを決めるときに参照する。'
+    description: '#979 の画面のモックの案『a-cap-column-width』: 1 列の幅を、表の見える幅に割合（既定 0.8）を掛けた幅までに狭めて折り返す。割合・データの量・明暗を切り替える。画面の外観や振る舞いを決めるときに参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: pages/document/979/index.md
     visibility: internal
@@ -2305,7 +2305,7 @@ files:
     tags: [topic:モック, topic:テーブル]
   - path: refs/979/assets/cap-column-width.js
     visibility: internal
-    description: '#979 のモックが共通で読み込む素材: 配布物が決めた列の幅のうち、表の見える幅を超える列の値を書き換え、つまみで見える幅より広げられるようにする。列の幅の上限の見本を変えるときに参照する。'
+    description: '#979 のモックが共通で読み込む素材: 配布物が決めた列の幅のうち、上限（表の見える幅 × 割合）を超える列の値を書き換え、つまみで見える幅より広げられるようにする。列の幅の上限の見本を変えるときに参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: refs/979/assets/scene.js
     visibility: internal

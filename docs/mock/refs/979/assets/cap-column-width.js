@@ -1,6 +1,7 @@
-// #979 の表の見本: 表の見える幅を超える列だけを、見える幅まで狭めてセルの中で折り返す。
-// 配布物が決めた列の幅（--mdmark-auto-width・--mdmark-auto-table-width）のうち、見える幅を超える列の値だけを書き換える。
+// #979 の表の見本: 1 列の幅の上限（表の見える幅 × 割合）を超える列だけを、上限まで狭めてセルの中で折り返す。
+// 配布物が決めた列の幅（--mdmark-auto-width・--mdmark-auto-table-width）のうち、上限を超える列の値だけを書き換える。
 // ほかの列は配布物が決めた幅のまま変えない。表全体が見える幅を超える場合は、今と同じく表の中で横にスクロールする。
+// 今の幅で収まる表は変えない。狭めた結果で表が収まる場合は、余った幅を狭めた列へ戻し、表を見える幅に合わせる。
 //
 // nowrap を記載した列（.mdmark-wide）は折り返せないため狭めない。
 // つまみは、見える幅より広い範囲まで広げられる（上限は、見える幅と、折り返さずに中身が収まる幅の大きい方）。
@@ -39,8 +40,8 @@ const measureContents = (table, heads) => {
   return heads.map((head, column) => Math.ceil(Math.max(0, ...widths.map((row) => row[column])) + insetOf(head)));
 };
 
-/** 表 1 つに、列の幅の上限を当て続ける */
-const attach = (wrapper) => {
+/** 表 1 つに、列の幅の上限を当て続ける。ratio は表の見える幅に掛ける割合 */
+const attach = (wrapper, ratio) => {
   const scroller = wrapper.querySelector(".mdmark-table-scroll");
   const table = scroller?.querySelector("table");
   if (!table?.tHead) return;
@@ -52,23 +53,46 @@ const attach = (wrapper) => {
   const cappedColumns = new Set();
   const waiting = new Map();
   const cellsOf = (column) => [...table.rows].flatMap((row) => (row.cells.length === heads.length ? [row.cells[column]] : []));
-  const limit = () => scroller.clientWidth - 2;
-  const autoWidth = (head) => Number.parseFloat(head.style.getPropertyValue("--mdmark-auto-width")) || head.offsetWidth;
+  const visible = () => scroller.clientWidth - 2;
+  const limit = () => Math.floor(visible() * ratio);
+  // 列ごとの、配布物が決めた幅と、見本が書き換えた幅（px）。今の値が書き換えた幅と違えば、配布物が決め直した値とみなす
+  const decided = new Map();
+  const written = new Map();
+  const autoWidth = (head, column) => {
+    const now = Number.parseFloat(head.style.getPropertyValue("--mdmark-auto-width")) || head.offsetWidth;
+    if (now !== written.get(column)) decided.set(column, now);
+    return decided.get(column);
+  };
 
   const apply = () => {
     // 描かれていない間（幅 0）は決めない
     if (scroller.clientWidth === 0) return;
-    const widths = heads.map((head, column) => {
-      const auto = autoWidth(head);
-      const capped = !head.classList.contains("mdmark-wide") && auto > limit();
-      // 書き換えた後の値は上限と同じになるため、上限と同じ値の列も狭めたままとみなす
-      if (capped || (cappedColumns.has(column) && auto === limit())) cappedColumns.add(column);
+    const autos = heads.map(autoWidth);
+    const sum = (values) => values.reduce((total, value) => total + value, 0);
+    const overflowing = sum(autos) > visible();
+    heads.forEach((head, column) => {
+      const capped = overflowing && !head.classList.contains("mdmark-wide") && autos[column] > limit();
+      if (capped) cappedColumns.add(column);
       else cappedColumns.delete(column);
-      if (capped) head.style.setProperty("--mdmark-auto-width", `${limit()}px`);
-      if (capped) for (const cell of cellsOf(column)) cell.classList.add("mock-capped");
-      return resized.get(column) ?? (capped ? limit() : auto);
+      for (const cell of cellsOf(column)) cell.classList.toggle("mock-capped", capped);
     });
-    const total = `${widths.reduce((sum, width) => sum + width, 0)}px`;
+    const caps = autos.map((auto, column) => (cappedColumns.has(column) ? limit() : auto));
+    // 狭めた結果で表が収まる場合は、余った幅を狭めた列へ均等に戻す
+    const rest = Math.max(0, visible() - sum(caps));
+    const widths = caps.map((cap, column) => {
+      const width = cappedColumns.has(column)
+        ? Math.min(autos[column], cap + Math.floor(rest / cappedColumns.size))
+        : cap;
+      if (width !== autos[column]) {
+        written.set(column, width);
+        heads[column].style.setProperty("--mdmark-auto-width", `${width}px`);
+      } else if (written.has(column)) {
+        written.delete(column);
+        heads[column].style.setProperty("--mdmark-auto-width", `${width}px`);
+      }
+      return resized.get(column) ?? width;
+    });
+    const total = `${sum(widths)}px`;
     if (table.style.getPropertyValue("--mdmark-auto-table-width") !== total) {
       table.style.setProperty("--mdmark-auto-table-width", total);
     }
@@ -116,7 +140,7 @@ const attach = (wrapper) => {
       head.style.removeProperty("width");
     } else {
       const min = Number.parseFloat(head.style.getPropertyValue("--mdmark-column-head-width")) || 0;
-      const next = Math.min(Math.max(width, min), Math.max(limit(), contents[column]));
+      const next = Math.min(Math.max(width, min), Math.max(visible(), contents[column]));
       resized.set(column, next);
       head.style.width = `${next - insetOf(head)}px`;
     }
@@ -184,6 +208,6 @@ const attach = (wrapper) => {
 };
 
 /** 描いた文書の全ての表に、列の幅の上限を当てる */
-export const attachColumnCap = ({ root }) => {
-  for (const wrapper of root.querySelectorAll(".mdmark-table")) attach(wrapper);
+export const attachColumnCap = ({ root, ratio }) => {
+  for (const wrapper of root.querySelectorAll(".mdmark-table")) attach(wrapper, ratio);
 };

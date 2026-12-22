@@ -1,5 +1,5 @@
 // #979 の文書の場面: 配布物の mount で、画面の幅を超える列を持つ表と持たない表の文書を描き、列の幅に上限を付ける。
-// 今の表示との比較は URL の ?cap=（on・off）、明暗は ?scheme=（light・dark）、データの量は ?data=（long・many・over・empty）で選ぶ
+// 列の幅の上限の割合は URL の ?ratio=（0.6・0.7・0.8・0.9・1・off）、明暗は ?scheme=（light・dark）、データの量は ?data=（long・many・over・empty）で選ぶ
 
 import { mount } from "../../../../../dist/index.js";
 import { attachColumnCap } from "./cap-column-width.js";
@@ -7,7 +7,8 @@ import { attachColumnCap } from "./cap-column-width.js";
 const params = new URLSearchParams(location.search);
 const scheme = params.get("scheme") ?? "light";
 const data = params.get("data") ?? "normal";
-const cap = params.get("cap") ?? "on";
+// 表の見える幅に掛ける割合（設定 table.column_max_ratio の見本）。off は今の表示
+const ratio = params.get("ratio") ?? "0.8";
 
 // 操作列のリンク: 今の値を保って、選んだ値だけを替える
 for (const link of document.querySelectorAll("[data-scene-key]")) {
@@ -15,7 +16,7 @@ for (const link of document.querySelectorAll("[data-scene-key]")) {
   const next = new URLSearchParams(params);
   next.set(key, value);
   link.href = `?${next}`;
-  if ({ scheme, data, cap }[key] === value) link.setAttribute("aria-current", "page");
+  if ({ scheme, data, ratio }[key] === value) link.setAttribute("aria-current", "page");
 }
 
 /** 表の Markdown を作る */
@@ -97,6 +98,6 @@ mount({ el, markdown, config: { colorScheme: scheme, features: { "side-toc": fal
 await document.fonts.ready;
 // 配布物が列の幅を決めた後に当てる
 requestAnimationFrame(() => {
-  if (cap === "on") attachColumnCap({ root: el });
+  if (ratio !== "off") attachColumnCap({ root: el, ratio: Number(ratio) });
   document.body.dataset.ready = "";
 });

@@ -2,7 +2,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-73.yaml
     impact: changed
-    detail: 画面の幅を超える列が、画面の幅まで狭まって折り返して描かれる。ほかの列の幅は変わらず、読者はつまみで画面の幅より広げられる。変えた列の幅は、同じ文書を開き直しても保たれる
+    detail: 画面の幅を超える表で、1 列の幅の上限（表の見える幅に割合を掛けた幅。割合は設定で変えられ、既定は 0.8）を超える列が、上限まで狭まって折り返して描かれる。ほかの列の幅は変わらず、読者はつまみで画面の幅より広げられる。変えた列の幅は、同じ文書を開き直しても保たれる
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-793-2.yaml
@@ -49,15 +49,15 @@ use_cases:
 docs:
   - page: docs/guide/記載する-表に機能を付ける.md
     new: false
-    change: 列の幅の決め方に、画面の幅を超える列を画面の幅まで狭めて折り返すことと、つまみで画面の幅より広げられることを追加し、「変えた幅は保存せず」の記載を、文書を見分けるキーを指定した場合に保つ説明へ修正する
+    change: 列の幅の決め方に、1 列の幅の上限（表の見える幅に `table.column_max_ratio` を掛けた幅）まで狭めて折り返すことと、つまみで画面の幅より広げられることを追加し、「変えた幅は保存せず」の記載を、文書を見分けるキーを指定した場合に保つ説明へ修正する
     status: todo
   - page: docs/guide/記法.mark.md
     new: false
-    change: 表の列の幅の説明に、1 列の幅の上限（表の見える幅）を追加する
+    change: 表の列の幅の説明に、1 列の幅の上限（表の見える幅に `table.column_max_ratio` を掛けた幅）を追加する
     status: todo
   - page: docs/guide/設定.mark.md
     new: false
-    change: 「長文の列の最小の幅」（`table.long_column_min`）の説明に、表の見える幅を超える場合は見える幅にすることを追加する
+    change: 設定 `table.column_max_ratio`（1 列の幅の上限の割合。既定 0.8）を追加し、「長文の列の最小の幅」（`table.long_column_min`）の説明に上限を優先することを追加する
     status: todo
   - page: docs/guide/導入-文書を描く.md
     new: false
@@ -77,7 +77,7 @@ docs:
     status: todo
   - page: docs/config/CFG-472-3.yaml
     new: false
-    change: '`table.long_column_min` の説明に、表の見える幅を超える場合は見える幅にすることを追加する（`schemas/mdmark.config.schema.json` の説明も合わせる）'
+    change: '`table.column_max_ratio` を追加し、`table.long_column_min` の説明に上限を優先することを追加する（`schemas/mdmark.config.schema.json` も合わせる）'
     status: todo
   - page: docs/dev-command/CMD-472-1.yaml
     new: false

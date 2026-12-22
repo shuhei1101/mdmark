@@ -15,11 +15,15 @@
   <script type="module" src="../../../../refs/979/assets/scene.js"></script>
 </head>
 <body>
-  <!-- モック専用の操作列: 今の表示との比較・データの量・明暗の切り替え。行き先の URL と今の値の aria-current は scene.js が当てる -->
+  <!-- モック専用の操作列: 列の幅の上限の割合・データの量・明暗の切り替え。行き先の URL と今の値の aria-current は scene.js が当てる -->
   <div class="mock-bar" data-mock-bar>
-    <div class="mock-bar-group" role="group" aria-label="列の幅">
-      <a class="mock-bar-item" data-scene-key="cap" data-scene-value="on">上限あり</a>
-      <a class="mock-bar-item" data-scene-key="cap" data-scene-value="off">今の表示</a>
+    <div class="mock-bar-group" role="group" aria-label="列の幅の上限">
+      <a class="mock-bar-item" data-scene-key="ratio" data-scene-value="0.6">0.6</a>
+      <a class="mock-bar-item" data-scene-key="ratio" data-scene-value="0.7">0.7</a>
+      <a class="mock-bar-item" data-scene-key="ratio" data-scene-value="0.8">0.8（既定）</a>
+      <a class="mock-bar-item" data-scene-key="ratio" data-scene-value="0.9">0.9</a>
+      <a class="mock-bar-item" data-scene-key="ratio" data-scene-value="1">1</a>
+      <a class="mock-bar-item" data-scene-key="ratio" data-scene-value="off">今の表示</a>
     </div>
     <div class="mock-bar-group" role="group" aria-label="データの量">
       <a class="mock-bar-item" data-scene-key="data" data-scene-value="normal">通常</a>
