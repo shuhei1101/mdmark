@@ -106,7 +106,9 @@ docs:
   - page: docs/component/CMP-472-25.ts.yaml
     new: false
     change: 要素の高さに収めたボード（横に並べた列・縦に並べた列）と、要素の高さに収めた表形式の状態を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:22:14.943518+00:00'
   - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
     new: false
     change: ボードと表形式の表を要素の高さに収める指定 fill の使用方法を追加する
