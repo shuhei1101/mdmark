@@ -836,13 +836,13 @@ files:
         type: tests
   - path: unit/scripts/css-values.test.ts
     description: scripts/css-values.ts（「公開する CSS 変数の値を CSS から読み込む」）を確認する単体テスト。css-values.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
-    tags: [topic:テスト, topic:リファレンス, topic:css]
+    tags: [topic:単体テスト, tool:vitest, topic:リファレンス, topic:css]
     related:
       - to: scripts/css-values.ts
         type: tests
   - path: unit/scripts/reference-pages.test.ts
     description: scripts/reference-pages.ts（「リファレンスのページを設計書から組み立てて書き出す」）を確認する単体テスト。reference-pages.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
-    tags: [topic:テスト, topic:リファレンス]
+    tags: [topic:単体テスト, tool:vitest, topic:リファレンス]
     related:
       - to: scripts/reference-pages.ts
         type: tests
