@@ -5,9 +5,9 @@ VS Code 拡張機能の入れ替え:
   時期: マージの後
   回数: 1 回限り
   可逆: true
-  疎通確認: null
-  実行: null
-  確認: null
+  疎通確認: VS Code 拡張機能の入れ替え/疎通確認.sh
+  実行: VS Code 拡張機能の入れ替え/実行.sh
+  確認: VS Code 拡張機能の入れ替え/確認.sh
   切り戻し: null
   失敗時: 実行者が出力の失敗した手順と stderr を確認して 1 回再実行し、2 回続けて失敗したら依頼元へ返却する
   確認方法: code --list-extensions --show-versions の一覧に ShuheiNishikawa.mdmark-vscode@0.4.2 がある
