@@ -14,23 +14,33 @@ docs:
   - page: project-index.yaml
     new: false
     change: タブ「使い方」を機能のフォルダのグループにして使用方法の分類に絞った auto を末尾に追加し、タブ「リファレンス」から手書きの 3 ページを除き、instructions のページのパスを移動後に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/files.yml
     new: false
     change: 移動したページのパスを修正し、コアコンセプト 10 ページの category を使用方法に変更する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/index.yaml
     new: false
     change: 目次を機能のフォルダの行（導入/ など）と、直下に残すページの行にする
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/使用方法.md
     new: false
     change: 分類のトップページのリンクを移動後のパスに合わせ、コアコンセプトの行を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/はじめに.md
     new: false
     change: コアコンセプトの行を除く
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/リファレンス.md
     new: false
     change: 分類のトップページのリンクを、書き方のフォルダと設計書から生成したページに合わせる
@@ -46,7 +56,9 @@ docs:
   - page: plugin/guide-index.yaml
     new: false
     change: ガイドのページのパスを移動後に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/layout/LAY-472-1.yaml
     new: false
     change: docs/guide/ の機能のフォルダと生成するリファレンスのページ・生成のスクリプトを追加する
@@ -56,51 +68,75 @@ docs:
   - page: README.md
     new: false
     change: 移動したページを指すリンクを修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/index.md
     new: false
     change: 「はじめに」の概要からコアコンセプトを除き、「使用方法」の概要に追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/導入/index.yaml
     new: true
     change: フォルダの中のページの目次を作成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/記載する/index.yaml
     new: true
     change: フォルダの中のページの目次を作成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/図を描く/index.yaml
     new: true
     change: フォルダの中のページの目次を作成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/カスタマイズ/index.yaml
     new: true
     change: フォルダの中のページの目次を作成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/書き出す/index.yaml
     new: true
     change: フォルダの中のページの目次を作成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/VSCodeで確認する/index.yaml
     new: true
     change: フォルダの中のページの目次を作成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/ClaudeCodeで使用する/index.yaml
     new: true
     change: フォルダの中のページの目次を作成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/コアコンセプト/index.yaml
     new: true
     change: フォルダの中のページの目次を作成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/guide/書き方/index.yaml
     new: true
     change: フォルダの中のページの目次を作成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: config/distribution.yaml
     new: false
     change: 除外する目次に、機能のフォルダの index.yaml を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T13:22:23.087415+00:00'
   - page: docs/dev-command/CMD-472-1.yaml
     change: ビルド・生成に、リファレンスのページを生成するコマンドを追加する
     status: todo
