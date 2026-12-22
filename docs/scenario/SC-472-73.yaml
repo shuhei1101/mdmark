@@ -2853,6 +2853,82 @@ scenarios:
       - Enter を押した後、`説明` の列の幅が今の表の見える幅と同じ（差が 2px 以内）
       - どの時点でも、ページに横スクロールが出ない
     test: test_normal_when_capped_column_widened
+  - name: 正常シナリオ（文書を開き直しても変えた列の幅を保つ）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: 画面の幅は 1280px。`mount` の `documentKey` を `doc-a`・`doc-b` と変えて、`destroy` してから描く
+      - name: 文書 A の Markdown
+        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、チャプター・ビートの概要・資料名・資料の概要・変化・出典の 6 列 5 行の表を囲み、同じ表を 2 つ並べた文書'
+        notes: ビートの概要・資料の概要・変化は全角 60〜120 文字の文、ほかの列は全角 8 文字以下。表は描く先の要素の幅を超え、横にスクロールする
+      - name: 文書 B の Markdown
+        description: 文書 A と同じ列の表を 2 つ持ち、行を入れ替えた文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: documentKey doc-a で文書 A を描かせる
+        M-->>P: 既定の幅の 2 つの表を描く
+        U->>P: 2 つ目の表のビートの概要と変化の列を広げ、変化の列はダブルクリックで元に戻す
+        P->>M: documentKey doc-b で文書 B を描かせる
+        M-->>P: 既定の幅の表を描く
+        P->>M: documentKey doc-a で文書 A をもう一度描かせる
+        M-->>P: 2 つ目の表のビートの概要の列を、広げた幅で描く
+        U->>P: 同じタブでページを再読み込みする
+        P->>M: documentKey doc-a で文書 A を描かせる
+        M-->>P: 再読み込みの前と同じ幅の表を描く
+        U->>P: 新しいタブで同じページを開く
+        P->>M: documentKey doc-a で文書 A を描かせる
+        M-->>P: 既定の幅の表を描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 文書 B の 2 つの表は、どの列も既定の幅で描かれる
+      - もう一度描いた文書 A の 2 つ目の表で、`ビートの概要` の列の幅が広げた幅、ほかの列の幅が広げた直後と同じ幅（差が 1px 以内）
+      - もう一度描いた文書 A で、元に戻した `変化` の列は既定の幅で、1 つ目の表はどの列も既定の幅
+      - 再読み込みした後も、2 つ目の表の各列の幅が再読み込みの前と同じ（差が 1px 以内）
+      - 再読み込みした後に `ビートの概要` の列のつまみをダブルクリックすると、既定の幅に戻る
+      - 新しいタブで開いた文書 A は、どの列も既定の幅で描かれる
+    test: test_normal_when_column_width_restored
+  - name: 正常シナリオ（列が変わった表では列の幅を戻さない）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: '`mount` の `documentKey` を `doc-a` にし、`destroy` してから描く'
+      - name: 変える前の Markdown
+        description: 正常シナリオ（列の幅を変える）の 1 つ目の表を持つ文書
+      - name: 変えた後の Markdown
+        description: 変える前の表の名前の列の前に、番号の列を加えた文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: documentKey doc-a で変える前の文書を描かせる
+        M-->>P: 既定の幅の表を描く
+        U->>P: 名前の列のつまみを右へ 80px ドラッグする
+        P-->>U: 名前の列が広がった表
+        P->>M: documentKey doc-a で変えた後の文書を描かせる
+        M-->>P: 4 列とも既定の幅の表を描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 変えた後の文書の表は、4 列とも既定の幅で描かれる
+      - ページに捕捉されない例外と記載の警告が出ていない
+    test: test_normal_when_column_width_not_restored_after_columns_changed
 lead: '文書の作成者が `<!-- table: {JSON のオブジェクト} -->` 〜 `<!-- /table -->` で表を囲み、読者が描かれた表を見出し行を見ながらページのスクロールで読み込み、列で並べ替え・絞り込み・ピン止めし、閉じた表を開き、表と行の URL をコピーする。'
 primary_actor: 読者
 stakeholders:
