@@ -95,6 +95,7 @@ const NO_ELEMENT_OPTIONS = {
   filterDrawer: undefined,
   stackMaxWidth: undefined,
   dragScroll: undefined,
+  fill: undefined,
 };
 
 // 正しい指定と省いた指定は誤りを返却しない（正常系）
@@ -115,6 +116,8 @@ test("test_check_view_element_options", async () => {
       stackMaxWidth: 767,
     },
     { ...NO_ELEMENT_OPTIONS, dragScroll: true },
+    { ...NO_ELEMENT_OPTIONS, fill: true },
+    { ...NO_ELEMENT_OPTIONS, fill: false },
   ];
   // 実行・検証
   for (const opts of cases) {
@@ -133,6 +136,7 @@ test("test_check_view_element_options_when_invalid", async () => {
     { opts: { stackMaxWidth: 0 }, name: "stackMaxWidth" },
     { opts: { stackMaxWidth: 767.5 }, name: "stackMaxWidth" },
     { opts: { dragScroll: 1 }, name: "dragScroll" },
+    { opts: { fill: "yes" }, name: "fill" },
   ];
   // 実行・検証
   for (const { opts, name } of cases) {

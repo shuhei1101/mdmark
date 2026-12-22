@@ -97,6 +97,46 @@ test("test_create_parser_when_info_has_quote", async () => {
   expect(html).toContain('aria-label="コード: ts&quot;x"');
 });
 
+// base64 の SVG の data: URL を画像にする（正常系）
+test("test_create_parser_when_svg_data_image", async () => {
+  // 準備
+  const url = `data:image/svg+xml;base64,${btoa("<svg/>")}`;
+  const markdown = [
+    `![図](${url})`,
+    `![図](${url}#only-dark)`,
+    "![図][a]",
+    `[a]: ${url}`,
+    "",
+  ].join("\n\n");
+  // 実行
+  const html = await parse(markdown);
+  // 検証
+  const sources = [...html.matchAll(/<img [^>]*src="([^"]*)"/g)].map(
+    (match) => match[1],
+  );
+  expect(sources).toEqual([url, `${url}#only-dark`, url]);
+  expect(html).not.toContain("![");
+  expect(html).not.toContain("[a]:");
+});
+
+// 許可する構造でない URL は画像にもリンクにもしない（異常系）
+test("test_create_parser_when_link_forbidden", async () => {
+  // 準備
+  const sources = [
+    "![図](data:image/svg+xml,%3Csvg/%3E)",
+    "![図](data:text/html;base64,PHA+)",
+    "[押す](javascript:alert(1))",
+  ];
+  // 実行
+  const html = await parse(sources.join("\n\n"));
+  // 検証
+  expect(html).not.toContain("<img");
+  expect(html).not.toContain("<a ");
+  for (const source of sources) {
+    expect(html).toContain(source);
+  }
+});
+
 // ブロックと行内のマーカーを行の番号つきで取得する（正常系）
 test("test_find_marks", async () => {
   // 準備

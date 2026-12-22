@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type * as MdmarkViewElementModule from "../../../../src/views/mdmark-view.element.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
@@ -599,4 +600,151 @@ test("test_render_now_when_sort_order", async () => {
     expect(notice).toContain("この箇所を表示できません");
     expect(notice).toContain("<code>sortOrder</code>");
   }
+});
+
+/** 高さに収める確認で使用する、`fill` を持つ要素 */
+type FillViewElement = ViewElement & { fill?: unknown };
+
+/** 幅 400px・高さ 240px の、ページに配置した <mdmark-view> */
+const createSizedView = (): FillViewElement => {
+  const element: FillViewElement = createView();
+  element.style.width = "400px";
+  element.style.height = "240px";
+  return element;
+};
+
+/** 状態が 1 つの列に偏る 20 件と、ほかの 5 列の 1 件ずつ */
+const manyItems = () => [
+  ...Array.from({ length: 20 }, (...[, index]) => ({
+    key: `A${String(index)}`,
+    values: { タイトル: `項目 ${String(index)}`, 状態: "未着手", 担当: "佐藤" },
+  })),
+  ...["進行中", "保留", "確認中", "完了", "中止"].map((...[state, index]) => ({
+    key: `B${String(index)}`,
+    values: {
+      タイトル: `別の項目 ${String(index)}`,
+      状態: state,
+      担当: "鈴木",
+    },
+  })),
+];
+
+/** セレクターに合う要素の中の最初の要素 */
+const partOf = ({
+  element,
+  selector,
+}: {
+  element: HTMLElement;
+  selector: string;
+}): HTMLElement => defined(element.querySelector<HTMLElement>(selector));
+
+/** 表形式に切り替える */
+const switchToTable = (element: HTMLElement): void => {
+  partOf({
+    element,
+    selector: '.mdmark-view-switch-item[data-mode="table"]',
+  }).click();
+};
+
+// fill で要素に data-fill を付け、ボードと表形式の表を要素の高さに収める（正常系）
+test("test_render_now_when_fill", async () => {
+  // 準備
+  await loadElement();
+  const element = createSizedView();
+  const measure = (selector: string) => {
+    const area = partOf({ element, selector });
+    return {
+      over:
+        area.getBoundingClientRect().bottom -
+        element.getBoundingClientRect().bottom,
+      hidden: area.scrollHeight - area.clientHeight,
+      height: area.getBoundingClientRect().height,
+    };
+  };
+  // 実行
+  element.columns = columns();
+  element.items = manyItems();
+  element.group = "状態";
+  element.fill = true;
+  await flush();
+  const marked = element.hasAttribute("data-fill");
+  const board = measure(".mdmark-view-board");
+  switchToTable(element);
+  const table = measure(".mdmark-view-table");
+  element.fill = false;
+  await flush();
+  const released = measure(".mdmark-view-table");
+  // 検証
+  expect(marked).toBe(true);
+  expect(board.over).toBeLessThanOrEqual(0.5);
+  expect(board.hidden).toBeGreaterThan(0);
+  expect(table.over).toBeLessThanOrEqual(0.5);
+  expect(table.hidden).toBeGreaterThan(0);
+  expect(element.hasAttribute("data-fill")).toBe(false);
+  expect(released.height).toBeGreaterThan(240);
+});
+
+// fill の描き直しで、表示しているビューのスクロールの位置を保つ（正常系）
+test("test_render_now_when_fill_redrawn", async () => {
+  // 準備
+  await loadElement();
+  const element = createSizedView();
+  const longColumns = [...columns(), "備考"];
+  const longItems = () =>
+    manyItems().map(({ key, values }) => ({
+      key,
+      values: { ...values, 備考: "x".repeat(120) },
+    }));
+  element.columns = longColumns;
+  element.items = longItems();
+  element.group = "状態";
+  element.fill = true;
+  await flush();
+  const area = (selector: string) => partOf({ element, selector });
+  // 実行（ボード）
+  area(".mdmark-view-board").scrollTo(60, 80);
+  element.items = longItems();
+  await flush();
+  const board = {
+    top: area(".mdmark-view-board").scrollTop,
+    left: area(".mdmark-view-board").scrollLeft,
+  };
+  // 実行（表形式）
+  switchToTable(element);
+  area(".mdmark-view-table th button").click();
+  const orderBefore = shownKeys(element);
+  area(".mdmark-view-table").scrollTop = 90;
+  area(".mdmark-view-table .mdmark-table-scroll").scrollLeft = 40;
+  element.items = longItems();
+  await flush();
+  // 検証
+  expect(board).toEqual({ top: 80, left: 60 });
+  expect(area(".mdmark-view-table").scrollTop).toBe(90);
+  expect(area(".mdmark-view-table .mdmark-table-scroll").scrollLeft).toBe(40);
+  expect(shownKeys(element)).toEqual(orderBefore);
+  expect(orderBefore).not.toEqual(longItems().map(({ key }) => key));
+});
+
+// 真偽値でない fill は通知ブロックにし、data-fill を取り除く（異常系）
+test("test_render_now_when_fill_invalid", async () => {
+  // 準備
+  await loadElement();
+  const element = createSizedView();
+  element.columns = columns();
+  element.items = items();
+  element.fill = true;
+  await flush();
+  const marked = element.hasAttribute("data-fill");
+  // 実行
+  const assign = () => {
+    element.fill = "yes";
+  };
+  // 検証
+  expect(assign).not.toThrow();
+  await flush();
+  expect(marked).toBe(true);
+  const notice = element.querySelector(".mdmark-notice")?.innerHTML ?? "";
+  expect(notice).toContain("この箇所を表示できません");
+  expect(notice).toContain("<code>fill</code>");
+  expect(element.hasAttribute("data-fill")).toBe(false);
 });
