@@ -36,6 +36,12 @@
 
 <!-- /table -->
 
+## 設計書の確定コミット
+
+| 工程 | 範囲 | 補足 |
+| --- | --- | --- |
+| インターフェース定義設計 | [811614ba..eb2a9a77](https://github.com/shuhei1101/mdmark/compare/811614ba8e325afe1b243ce8f5bb5c7134b6fba4...eb2a9a7783eeb62aed9680ad03f50cb4901787bc) | - |
+
 ## テスト結果
 
 ### 単体
