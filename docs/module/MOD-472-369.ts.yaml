@@ -85,7 +85,6 @@ functions:
       - IF-472-15#constraints[バージョンと描く処理]
     callees:
       - MOD-472-92#functions[distUrl]
-    status: planned
 lead: 書き出しで使用する配布物の取得・保存・読み込みを受け持ち、書き出しで描く配布物の読み込み方を変えるときに参照する。
 tags:
   - name: topic:書き出し
