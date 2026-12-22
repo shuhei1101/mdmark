@@ -8,3 +8,5 @@ scope_out:
   - item: 配布先のリポジトリへコピー済みのスクリプトの修正
     reason: 配布先ごとの追従 Issue で実施するため、このリポジトリでは案内のみを実施する
     plan: none
+use_cases: []
+docs: []
