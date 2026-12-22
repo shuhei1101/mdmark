@@ -15,7 +15,7 @@ scope_out:
   - item: mdmark-table・mdmark-comment-list の単体テストの 0 ms の flush()
     reason: 要素の実装が部品のモジュールを読み込まず、20 ms の固定の待ちと原因が異なるため対応しない（#997 の受付判断のレビューで確認済み）
     plan: none
-  - item: 負荷が高い場合に fail する、対象の 3 件とは別の原因の単体テスト（Node の 30 秒の時間切れ・margin・mermaid・flow-view・mount-parts など）
-    reason: 20 ms の固定の待ち・配布物の URL・部品のモジュールの初回の読み込みとは原因が異なり、#997 の終了の条件に含まれない。mount-parts の 1 件は、読み込みの失敗を待つテストのため、先に読み込む修正方法を使用できない
+  - item: 負荷が高い場合に fail する、対象の 3 件とは別の原因の単体テスト（Node の 30 秒の時間切れ・margin・mermaid・flow-view など）
+    reason: 20 ms の固定の待ち・配布物の URL・部品のモジュールの読み込みの待ちとは原因が異なり、#997 の終了の条件に含まれない
     plan: '#1002'
 use_cases: []

@@ -53,7 +53,7 @@
 
 ### 単体
 
-[ランナーでの全件実行](https://github.com/shuhei1101/mdmark/actions/runs/51057193633)で 361 ファイル・3,399 テストが pass。ログは `テスト結果/20261222212934_22c13c33_単体テスト.log`。
+[ランナーでの全件実行](https://github.com/shuhei1101/mdmark/actions/runs/51060953946)で 361 ファイル・3,399 テストが pass。ログは `テスト結果/20261222214929_c9c271c7_単体テスト.log`。
 テストのみの修正と ESLint の設定の変更のため、実装の前から pass する（Red にならない）。
 
 <!-- table: {"kind": "data"} -->

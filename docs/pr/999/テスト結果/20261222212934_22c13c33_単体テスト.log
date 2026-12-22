@@ -1006,7 +1006,7 @@ test	Complete job	﻿2026-12-22T12:28:56.7712404Z Cleaning up orphan processes
 test	Complete job	2026-12-22T12:28:56.7990419Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
 
 # 2. 手元の繰り返し: 修正前（a4205c3c）。$ npm run test:unit を 10 回。1・2 回目の一部は、原因を調べる計測と同時に実行した
-run-01 終了 2026-12-22 19:44:38 +0900 rc=1 load: 65.07 53.89 44.18 実行中の load の平均: 62.3
+run-01 開始 2026-12-22 19:41:17 +0900 load: 57.89 43.11 39.00 / 終了 2026-12-22 19:44:38 +0900 rc=1 load: 65.07 53.89 44.18 実行中の load の平均: 62.3
  FAIL  |unit-browser (chromium)| tests/unit/src/comments/mdmark-comments.element.browser.test.ts > test_attach_now
  FAIL  |unit-browser (chromium)| tests/unit/src/map/mdmark-map.element.browser.test.ts > test_render_now
  FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_attach_mermaid_when_scheme_changed
@@ -1018,7 +1018,7 @@ run-01 終了 2026-12-22 19:44:38 +0900 rc=1 load: 65.07 53.89 44.18 実行中�
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds_when_unreadable
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
-run-02 終了 2026-12-22 19:48:03 +0900 rc=1 load: 58.44 58.26 48.13 実行中の load の平均: 64.9
+run-02 開始 2026-12-22 19:44:38 +0900 load: 65.07 53.89 44.18 / 終了 2026-12-22 19:48:03 +0900 rc=1 load: 58.44 58.26 48.13 実行中の load の平均: 64.9
  FAIL  |unit-browser (chromium)| tests/unit/src/comments/mdmark-comments.element.browser.test.ts > test_attach_now
  FAIL  |unit-browser (chromium)| tests/unit/src/map/mdmark-map.element.browser.test.ts > test_render_now
  FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_attach_mermaid_when_scheme_changed
@@ -1028,32 +1028,32 @@ run-02 終了 2026-12-22 19:48:03 +0900 rc=1 load: 58.44 58.26 48.13 実行中�
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/plugin/tools.test.ts > test_call_tool
-run-03 終了 2026-12-22 19:49:57 +0900 rc=1 load: 52.84 56.65 48.83 実行中の load の平均: 56.2
+run-03 開始 2026-12-22 19:48:03 +0900 load: 58.44 58.26 48.13 / 終了 2026-12-22 19:49:57 +0900 rc=1 load: 52.84 56.65 48.83 実行中の load の平均: 56.2
  FAIL  |unit-browser (chromium)| tests/unit/src/map/mdmark-map.element.browser.test.ts > test_render_now
  FAIL  |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_connected_callback_when_upgraded
  FAIL  |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_card_rendered
  FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx > test_use_load_mdmark_when_failed
  FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx > test_panel_screen_when_load_failed
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
-run-04 終了 2026-12-22 19:51:15 +0900 rc=1 load: 49.83 54.70 48.78 実行中の load の平均: 50.4
+run-04 開始 2026-12-22 19:49:57 +0900 load: 52.84 56.65 48.83 / 終了 2026-12-22 19:51:15 +0900 rc=1 load: 49.83 54.70 48.78 実行中の load の平均: 50.4
  FAIL  |unit-browser (chromium)| tests/unit/src/map/mdmark-map.element.browser.test.ts > test_render_now
  FAIL  |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_card_rendered
-run-05 終了 2026-12-22 19:52:28 +0900 rc=1 load: 44.75 51.91 48.29 実行中の load の平均: 46.4
+run-05 開始 2026-12-22 19:51:15 +0900 load: 49.83 54.70 48.78 / 終了 2026-12-22 19:52:28 +0900 rc=1 load: 44.75 51.91 48.29 実行中の load の平均: 46.4
  FAIL  |unit-browser (chromium)| tests/unit/src/map/mdmark-map.element.browser.test.ts > test_render_now
  FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx > test_use_load_mdmark_when_failed
-run-06 終了 2026-12-22 19:54:14 +0900 rc=1 load: 55.80 53.92 49.42 実行中の load の平均: 52.9
+run-06 開始 2026-12-22 19:52:28 +0900 load: 44.75 51.91 48.29 / 終了 2026-12-22 19:54:14 +0900 rc=1 load: 55.80 53.92 49.42 実行中の load の平均: 52.9
  FAIL  |unit-browser (chromium)| tests/unit/src/comments/margin.browser.test.ts > test_attach_margin_markers_when_changed
  FAIL  |unit-browser (chromium)| tests/unit/src/map/mdmark-map.element.browser.test.ts > test_render_now
-run-07 終了 2026-12-22 19:55:19 +0900 rc=1 load: 47.66 51.97 49.09 実行中の load の平均: 51.7
+run-07 開始 2026-12-22 19:54:14 +0900 load: 55.80 53.92 49.42 / 終了 2026-12-22 19:55:19 +0900 rc=1 load: 47.66 51.97 49.09 実行中の load の平均: 51.7
  FAIL  |unit-browser (chromium)| tests/unit/src/comments/mdmark-comments.element.browser.test.ts > test_attach_now
  FAIL  |unit-browser (chromium)| tests/unit/src/map/mdmark-map.element.browser.test.ts > test_render_now
  FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx > test_use_load_mdmark_when_failed
-run-08 終了 2026-12-22 19:56:19 +0900 rc=0 load: 48.91 51.67 49.18 実行中の load の平均: 49.2
-run-09 終了 2026-12-22 19:57:06 +0900 rc=0 load: 40.15 48.88 48.36 実行中の load の平均: 43.2
-run-10 終了 2026-12-22 19:58:06 +0900 rc=0 load: 38.11 46.66 47.63 実行中の load の平均: 39.4
+run-08 開始 2026-12-22 19:55:19 +0900 load: 47.66 51.97 49.09 / 終了 2026-12-22 19:56:19 +0900 rc=0 load: 48.91 51.67 49.18 実行中の load の平均: 49.2
+run-09 開始 2026-12-22 19:56:19 +0900 load: 48.91 51.67 49.18 / 終了 2026-12-22 19:57:06 +0900 rc=0 load: 40.15 48.88 48.36 実行中の load の平均: 43.2
+run-10 開始 2026-12-22 19:57:06 +0900 load: 40.15 48.88 48.36 / 終了 2026-12-22 19:58:06 +0900 rc=0 load: 38.11 46.66 47.63 実行中の load の平均: 39.4
 
 # 3. 手元の繰り返し: 修正後（22c13c33）。$ npm run test:unit を 29 回
-run-01 終了 2026-12-22 20:18:39 +0900 rc=1 load: 59.71 59.79 53.00 実行中の load の平均: 69.0
+run-01 開始 2026-12-22 20:15:26 +0900 load: 50.46 50.21 48.58 / 終了 2026-12-22 20:18:39 +0900 rc=1 load: 59.71 59.79 53.00 実行中の load の平均: 69.0
  FAIL  |unit-browser (chromium)| tests/unit/src/html-scripts.browser.test.ts > test_run_html_scripts
  FAIL  |unit-browser (chromium)| tests/unit/src/section/section.interact.browser.test.ts > test_attach_sections_when_row_has_term
  FAIL  |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view
@@ -1065,17 +1065,17 @@ run-01 終了 2026-12-22 20:18:39 +0900 rc=1 load: 59.71 59.79 53.00 実行中�
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
  FAIL  |unit| tests/unit/src/viewer/options.test.ts > test_rendered_options
-run-02 終了 2026-12-22 20:20:57 +0900 rc=1 load: 46.91 55.83 52.59 実行中の load の平均: 55.7
+run-02 開始 2026-12-22 20:18:39 +0900 load: 59.71 59.79 53.00 / 終了 2026-12-22 20:20:57 +0900 rc=1 load: 46.91 55.83 52.59 実行中の load の平均: 55.7
  FAIL  |unit-browser (chromium)| tests/unit/src/comments/margin.browser.test.ts > test_attach_margin_markers_when_changed
  FAIL  |unit| tests/unit/scripts/storybook-render.test.ts > test_render_part_when_notice
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/viewer/options.test.ts > test_rendered_options
-run-03 終了 2026-12-22 20:22:35 +0900 rc=1 load: 41.60 51.67 51.45 実行中の load の平均: 45.2
+run-03 開始 2026-12-22 20:20:57 +0900 load: 46.91 55.83 52.59 / 終了 2026-12-22 20:22:35 +0900 rc=1 load: 41.60 51.67 51.45 実行中の load の平均: 45.2
  FAIL  |unit-browser (chromium)| tests/unit/src/comments/margin.browser.test.ts > test_attach_margin_markers_when_changed
-run-04 終了 2026-12-22 20:25:08 +0900 rc=1 load: 54.64 52.13 51.56 実行中の load の平均: 47.6
+run-04 開始 2026-12-22 20:22:41 +0900 load: 39.84 50.96 51.22 / 終了 2026-12-22 20:25:08 +0900 rc=1 load: 54.64 52.13 51.56 実行中の load の平均: 47.6
  FAIL  |unit-browser (chromium)| tests/unit/src/comments/margin.browser.test.ts > test_attach_margin_markers_when_changed
-run-05 終了 2026-12-22 20:28:01 +0900 rc=1 load: 61.27 57.78 53.99 実行中の load の平均: 63.3
+run-05 開始 2026-12-22 20:25:08 +0900 load: 54.64 52.13 51.56 / 終了 2026-12-22 20:28:01 +0900 rc=1 load: 61.27 57.78 53.99 実行中の load の平均: 63.3
  FAIL  |unit-browser (chromium)| tests/unit/src/media/media-modal.interact.browser.test.ts > test_attach_media_modal
  FAIL  |unit| tests/unit/scripts/storybook-render.test.ts > test_render_part_when_notice
  FAIL  |unit| tests/unit/src/cli/check.test.ts > test_run_check
@@ -1084,7 +1084,7 @@ run-05 終了 2026-12-22 20:28:01 +0900 rc=1 load: 61.27 57.78 53.99 実行中�
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
  FAIL  |unit| tests/unit/src/viewer/options.test.ts > test_rendered_options
-run-06 終了 2026-12-22 20:31:13 +0900 rc=1 load: 57.18 58.77 55.26 実行中の load の平均: 61.9
+run-06 開始 2026-12-22 20:28:01 +0900 load: 61.27 57.78 53.99 / 終了 2026-12-22 20:31:13 +0900 rc=1 load: 57.18 58.77 55.26 実行中の load の平均: 61.9
  FAIL  |unit| tests/unit/scripts/build.test.ts > test_emit_declarations
  FAIL  |unit| tests/unit/scripts/storybook-render.test.ts > test_render_part_when_notice
  FAIL  |unit| tests/unit/src/cli/check.test.ts > test_run_check
@@ -1092,18 +1092,18 @@ run-06 終了 2026-12-22 20:31:13 +0900 rc=1 load: 57.18 58.77 55.26 実行中�
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
  FAIL  |unit| tests/unit/src/viewer/options.test.ts > test_rendered_options
-run-07 終了 2026-12-22 20:34:09 +0900 rc=0 load: 59.81 59.38 56.07 実行中の load の平均: 58.7
-run-08 終了 2026-12-22 20:35:45 +0900 rc=1 load: 47.43 55.23 54.91 実行中の load の平均: 51.5
+run-07 開始 2026-12-22 20:31:25 +0900 load: 53.10 57.78 54.99 / 終了 2026-12-22 20:34:09 +0900 rc=0 load: 59.81 59.38 56.07 実行中の load の平均: 58.7
+run-08 開始 2026-12-22 20:34:09 +0900 load: 59.81 59.38 56.07 / 終了 2026-12-22 20:35:45 +0900 rc=1 load: 47.43 55.23 54.91 実行中の load の平均: 51.5
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
-run-09 終了 2026-12-22 20:37:20 +0900 rc=1 load: 50.09 53.02 54.09 実行中の load の平均: 45.6
+run-09 開始 2026-12-22 20:35:45 +0900 load: 47.43 55.23 54.91 / 終了 2026-12-22 20:37:20 +0900 rc=1 load: 50.09 53.02 54.09 実行中の load の平均: 45.6
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
-run-10 終了 2026-12-22 20:39:39 +0900 rc=1 load: 49.49 51.68 53.42 実行中の load の平均: 49.8
+run-10 開始 2026-12-22 20:37:20 +0900 load: 50.09 53.02 54.09 / 終了 2026-12-22 20:39:39 +0900 rc=1 load: 49.49 51.68 53.42 実行中の load の平均: 49.8
  FAIL  |unit| tests/unit/src/cli/check.test.ts > test_run_check
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds_when_unreadable
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/index.test.ts > test_version
-run-11 終了 2026-12-22 20:43:05 +0900 rc=1 load: 69.17 60.52 56.56 実行中の load の平均: 63.7
+run-11 開始 2026-12-22 20:39:47 +0900 load: 49.13 51.57 53.37 / 終了 2026-12-22 20:43:05 +0900 rc=1 load: 69.17 60.52 56.56 実行中の load の平均: 63.7
  FAIL  |unit-browser (chromium)| tests/unit/src/html-scripts.browser.test.ts > test_run_html_scripts
  FAIL  |unit| tests/unit/src/cli/check.test.ts > test_run_check
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
@@ -1112,39 +1112,39 @@ run-11 終了 2026-12-22 20:43:05 +0900 rc=1 load: 69.17 60.52 56.56 実行中�
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version_when_missing
  FAIL  |unit| tests/unit/src/index.test.ts > test_version
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
-run-12 終了 2026-12-22 20:45:25 +0900 rc=1 load: 53.33 57.54 56.06 実行中の load の平均: 59.2
+run-12 開始 2026-12-22 20:43:05 +0900 load: 69.17 60.52 56.56 / 終了 2026-12-22 20:45:25 +0900 rc=1 load: 53.33 57.54 56.06 実行中の load の平均: 59.2
  FAIL  |unit| tests/unit/src/cli/check.test.ts > test_run_check
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/index.test.ts > test_version
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
-run-13 終了 2026-12-22 20:47:41 +0900 rc=1 load: 61.74 58.40 56.49 実行中の load の平均: 55.2
+run-13 開始 2026-12-22 20:45:25 +0900 load: 53.33 57.54 56.06 / 終了 2026-12-22 20:47:41 +0900 rc=1 load: 61.74 58.40 56.49 実行中の load の平均: 55.2
  FAIL  |unit| tests/unit/src/cli/check.test.ts > test_run_check
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/index.test.ts > test_version
-run-14 終了 2026-12-22 20:50:22 +0900 rc=1 load: 68.48 61.95 58.09 実行中の load の平均: 63.4
+run-14 開始 2026-12-22 20:47:42 +0900 load: 61.74 58.40 56.49 / 終了 2026-12-22 20:50:22 +0900 rc=1 load: 68.48 61.95 58.09 実行中の load の平均: 63.4
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
  FAIL  |unit| tests/unit/src/index.test.ts > test_version
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
-run-15 終了 2026-12-22 20:52:27 +0900 rc=0 load: 58.23 60.43 58.03 実行中の load の平均: 62.0
-run-16 終了 2026-12-22 20:54:35 +0900 rc=1 load: 62.09 61.13 58.60 実行中の load の平均: 60.5
+run-15 開始 2026-12-22 20:50:22 +0900 load: 68.48 61.95 58.09 / 終了 2026-12-22 20:52:27 +0900 rc=0 load: 58.23 60.43 58.03 実行中の load の平均: 62.0
+run-16 開始 2026-12-22 20:52:27 +0900 load: 58.23 60.43 58.03 / 終了 2026-12-22 20:54:35 +0900 rc=1 load: 62.09 61.13 58.60 実行中の load の平均: 60.5
  FAIL  |unit| tests/unit/src/cli/check.test.ts > test_run_check
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/index.test.ts > test_version
-run-17 終了 2026-12-22 20:57:01 +0900 rc=1 load: 63.25 61.67 59.16 実行中の load の平均: 61.7
+run-17 開始 2026-12-22 20:54:35 +0900 load: 62.09 61.13 58.60 / 終了 2026-12-22 20:57:01 +0900 rc=1 load: 63.25 61.67 59.16 実行中の load の平均: 61.7
  FAIL  |unit| tests/unit/src/cli/check.test.ts > test_run_check
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds_when_unreadable
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/index.test.ts > test_version
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
-run-18 終了 2026-12-22 20:59:16 +0900 rc=1 load: 61.44 60.68 59.07 実行中の load の平均: 59.0
+run-18 開始 2026-12-22 20:57:04 +0900 load: 60.91 61.21 59.03 / 終了 2026-12-22 20:59:16 +0900 rc=1 load: 61.44 60.68 59.07 実行中の load の平均: 59.0
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
  FAIL  |unit| tests/unit/src/index.test.ts > test_version
-run-19 終了 2026-12-22 21:02:02 +0900 rc=0 load: 69.24 66.04 61.46 実行中の load の平均: 70.7
-run-20 終了 2026-12-22 21:05:42 +0900 rc=1 load: 71.45 71.66 65.01 実行中の load の平均: 77.0
+run-19 開始 2026-12-22 20:59:16 +0900 load: 61.44 60.68 59.07 / 終了 2026-12-22 21:02:02 +0900 rc=0 load: 69.24 66.04 61.46 実行中の load の平均: 70.7
+run-20 開始 2026-12-22 21:02:02 +0900 load: 69.24 66.04 61.46 / 終了 2026-12-22 21:05:42 +0900 rc=1 load: 71.45 71.66 65.01 実行中の load の平均: 77.0
  FAIL  |unit-browser (chromium)| tests/unit/src/html-scripts.browser.test.ts > test_run_html_scripts
  FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/shared/components/config-band.browser.test.tsx > test_config_band_when_clicked
  FAIL  |unit| tests/unit/scripts/storybook-render.test.ts > test_render_part_when_notice
@@ -1154,7 +1154,7 @@ run-20 終了 2026-12-22 21:05:42 +0900 rc=1 load: 71.45 71.66 65.01 実行中�
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_start_with_systemd
-run-21 終了 2026-12-22 21:08:38 +0900 rc=1 load: 72.82 73.74 67.14 実行中の load の平均: 76.7
+run-21 開始 2026-12-22 21:05:44 +0900 load: 71.45 71.66 65.01 / 終了 2026-12-22 21:08:38 +0900 rc=1 load: 72.82 73.74 67.14 実行中の load の平均: 76.7
  FAIL  |unit-browser (chromium)| tests/unit/src/media/media-modal.interact.browser.test.ts > test_attach_media_modal
  FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_attach_mermaid_when_scheme_changed
  FAIL  |unit| tests/unit/scripts/storybook-render.test.ts > test_render_part_when_notice
@@ -1164,24 +1164,24 @@ run-21 終了 2026-12-22 21:08:38 +0900 rc=1 load: 72.82 73.74 67.14 実行中�
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
-run-22 終了 2026-12-22 21:10:57 +0900 rc=1 load: 58.32 68.17 66.07 実行中の load の平均: 65.9
+run-22 開始 2026-12-22 21:08:38 +0900 load: 72.82 73.74 67.14 / 終了 2026-12-22 21:10:57 +0900 rc=1 load: 58.32 68.17 66.07 実行中の load の平均: 65.9
  FAIL  |unit-browser (chromium)| tests/unit/src/comments/margin.browser.test.ts > test_attach_margin_markers_when_changed
  FAIL  |unit-browser (chromium)| tests/unit/src/html-scripts.browser.test.ts > test_run_html_scripts
  FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx > test_use_link_clicks
  FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/shared/components/config-band.browser.test.tsx > test_config_band_when_clicked
-run-23 終了 2026-12-22 21:13:58 +0900 rc=1 load: 65.63 66.85 65.88 実行中の load の平均: 62.7
+run-23 開始 2026-12-22 21:10:57 +0900 load: 58.32 68.17 66.07 / 終了 2026-12-22 21:13:58 +0900 rc=1 load: 65.63 66.85 65.88 実行中の load の平均: 62.7
  FAIL  |unit| tests/unit/scripts/storybook-render.test.ts > test_render_part_when_notice
  FAIL  |unit| tests/unit/src/cli/build.test.ts > test_run_build
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
-run-24 終了 2026-12-22 21:17:25 +0900 rc=1 load: 73.73 69.77 67.12 実行中の load の平均: 69.2
+run-24 開始 2026-12-22 21:13:59 +0900 load: 65.63 66.85 65.88 / 終了 2026-12-22 21:17:25 +0900 rc=1 load: 73.73 69.77 67.12 実行中の load の平均: 69.2
  FAIL  |unit-browser (chromium)| tests/unit/src/viewer/bundle.browser.test.ts > test_start_bundle_when_switch_clears_map_query
  FAIL  |unit| tests/unit/scripts/storybook-render.test.ts > test_render_part_when_notice
  FAIL  |unit| tests/unit/src/cli/build.test.ts > test_run_build
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds_when_unreadable
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
-run-25 終了 2026-12-22 21:20:28 +0900 rc=1 load: 64.89 69.30 67.61 実行中の load の平均: 72.8
+run-25 開始 2026-12-22 21:17:25 +0900 load: 73.73 69.77 67.12 / 終了 2026-12-22 21:20:28 +0900 rc=1 load: 64.89 69.30 67.61 実行中の load の平均: 72.8
  FAIL  |unit-browser (chromium)| tests/unit/src/elements.browser.test.ts > test_define_elements
  FAIL  |unit-browser (chromium)| tests/unit/src/html-scripts.browser.test.ts > test_run_html_scripts
  FAIL  |unit-browser (chromium)| tests/unit/src/media/media-modal.interact.browser.test.ts > test_attach_media_modal_when_closed
@@ -1195,7 +1195,7 @@ run-25 終了 2026-12-22 21:20:28 +0900 rc=1 load: 64.89 69.30 67.61 実行中�
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
  FAIL  |unit| tests/unit/src/viewer/options.test.ts > test_rendered_options
-run-26 終了 2026-12-22 21:22:35 +0900 rc=1 load: 54.17 65.22 66.41 実行中の load の平均: 63.6
+run-26 開始 2026-12-22 21:20:28 +0900 load: 64.89 69.30 67.61 / 終了 2026-12-22 21:22:35 +0900 rc=1 load: 54.17 65.22 66.41 実行中の load の平均: 63.6
  FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_centered_content_overflows
  FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_closed_group_measured
  FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_content_above_bottom_padding
@@ -1208,10 +1208,10 @@ run-26 終了 2026-12-22 21:22:35 +0900 rc=1 load: 54.17 65.22 66.41 実行中�
  FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds_when_unreadable
  FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
  FAIL  |unit| tests/unit/src/viewer/options.test.ts > test_rendered_options
-run-27 終了 2026-12-22 21:24:24 +0900 rc=0 load: 45.67 58.68 63.88 実行中の load の平均: 48.6
-run-28 終了 2026-12-22 21:25:48 +0900 rc=1 load: 41.86 53.16 61.39 実行中の load の平均: 38.5
+run-27 開始 2026-12-22 21:22:39 +0900 load: 52.47 64.68 66.23 / 終了 2026-12-22 21:24:24 +0900 rc=0 load: 45.67 58.68 63.88 実行中の load の平均: 48.6
+run-28 開始 2026-12-22 21:24:24 +0900 load: 44.26 58.17 63.69 / 終了 2026-12-22 21:25:48 +0900 rc=1 load: 41.86 53.16 61.39 実行中の load の平均: 38.5
  FAIL  |unit-browser (chromium)| tests/unit/src/mount-parts.browser.test.ts > test_attach_parts_when_module_unavailable
-run-29 終了 2026-12-22 21:26:37 +0900 rc=0 load: 39.67 50.46 59.98 実行中の load の平均: 39.3
+run-29 開始 2026-12-22 21:25:48 +0900 load: 41.86 53.16 61.39 / 終了 2026-12-22 21:26:37 +0900 rc=0 load: 39.67 50.46 59.98 実行中の load の平均: 39.3
 
 # 4. 固定の遅延による再現（読み込みを 100 ms、React の反映を 150 ms 遅らせる）。修正前
    × test_render_now 1166ms
