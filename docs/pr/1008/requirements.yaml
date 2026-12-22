@@ -229,6 +229,12 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-22T23:11:24.157736+00:00'
+  - page: docs/module/MOD-472-340.ts.yaml
+    new: false
+    change: view の fill の包み方と、fillViewHost・VIEW_FILL_HEIGHT の再利用と新規作成の判定を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T23:47:05.891651+00:00'
 scope_out:
   - item: mindstella の回避策の CSS を、追加する指定へ付け替える
     reason: mindstella のリポジトリの作業で、今回追加する指定を前提にするため、この作業 PR には含めない（#993 の「利用側の回避策」）
