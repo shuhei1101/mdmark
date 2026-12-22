@@ -144,27 +144,27 @@ const decide = (columns, available, plan) => {
     for (const [column, width] of widths) result.set(column, width);
   };
   const as = (items, key) => new Map(items.map((column) => [column, column[key]]));
-  const fits = { widths: result, overflow: false };
+  const fits = (stage) => ({ widths: result, overflow: false, stage });
   if (sum(longs, "readable") + sum(shorts, "min") <= room) {
     put(as(shorts, "min"));
     put(share(longs, room - sum(shorts, "min"), (c) => c.readable, (c) => c.min));
-    return fits;
+    return fits(1);
   }
   if (sum(longs, "readable") + sum(shorts, "floor") <= room) {
     put(share([...longs, ...shorts], room, (c) => (c.wraps ? c.readable : c.floor), (c) => c.min));
-    return fits;
+    return fits(2);
   }
   if (plan === "a" && sum(longs, "floor") + sum(shorts, "floor") <= room) {
     put(as(shorts, "floor"));
     put(share(longs, room - sum(shorts, "floor"), (c) => c.floor, (c) => c.readable));
-    return fits;
+    return fits(3);
   }
   for (const column of longs) result.set(column, Math.max(column.readable, column.floorWithPin));
   put(as(shorts, "floorWithPin"));
-  return { widths: result, overflow: true };
+  return { widths: result, overflow: true, stage: 4 };
 };
 
-/** 見出しにピン止めのボタンの幅を足した下限で先に決め、収まらなければボタンを除いた下限で決める */
+/** 見出しにピン止めのボタンの幅を足した下限で先に決める。ボタンを除いた下限より縮める段が進むときは、除いた下限で決める */
 const decideWithPin = (columns, available, plan) => {
   const originals = new Map();
   const padded = columns.map((column) => {
@@ -178,7 +178,8 @@ const decideWithPin = (columns, available, plan) => {
     return next;
   });
   const decided = decide(padded, available, plan);
-  if (!decided || decided.overflow) return decide(columns, available, plan);
+  const bare = decide(columns, available, plan);
+  if (!decided || !bare || decided.stage > bare.stage || decided.overflow) return bare;
   return {
     ...decided,
     widths: new Map([...decided.widths].map(([column, width]) => [originals.get(column), width])),
