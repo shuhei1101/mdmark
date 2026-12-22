@@ -15,9 +15,9 @@ functions:
     side_effects: バージョンがリリースバージョン（`{X}.{Y}.{Z}`）の場合は `storageDir` の `dist/{バージョン}/index.js` に書き込む（無い場合のみ）。それ以外（`develop` の `{X}.{Y}.{Z}-develop.g{短縮 SHA}` などのプレリリース）は `dist/{バージョン}/{内容の SHA-256 の先頭 16 桁}.js` に書き込み、同じフォルダのほかの `.js` と、`dist/` のほかのフォルダのうち名前がリリースバージョンでないものを削除する
     args:
       - name: options
-        type: '{ version: string; storageDir: string; distBase: string; fetchText?: (url: string) => Promise<string> }'
+        type: '{ version: string; storageDir: string; distBase: string; log: Logger; fetchText?: (url: string) => Promise<string> }'
         required: true
-        description: バージョン・保存先のフォルダ（`ExtensionContext.globalStorageUri` の `fsPath`）・配布物の配信元（`ExtensionDeps.distBase`）。`fetchText` は省くと `fetch` で取得する（テストで差し替える）。`vscode` を読み込まないため、単体テスト（`unit` プロジェクト）で実行できる
+        description: バージョン・保存先のフォルダ（`ExtensionContext.globalStorageUri` の `fsPath`）・配布物の配信元（`ExtensionDeps.distBase`）・ログの出力先（`ExtensionDeps.log`）。`fetchText` は省くと `fetch` で取得する（テストで差し替える）。`vscode` を読み込まないため、単体テスト（`unit` プロジェクト）で実行できる
     returns:
       type: 'Promise<{ kind: "ok"; renderForMount: (options: { markdown: string } & Record<string, unknown>) => Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> } | { kind: "unavailable"; reason: string } | { kind: "unsupported" }>'
       description: 書き出す文書を描く公開関数か、取得できない理由か、描いた HTML から起動できないバージョンであること
@@ -25,7 +25,8 @@ functions:
       1. バージョンが `RELEASE_VERSION` に合う場合は、保存先の `dist/{バージョン}/index.js` が無ければ `distUrl`（`base` は `distBase`、`file` は `index.js`）の内容を取得して書き込み、あれば取得しない
       2. 合わない場合（`develop` などのプレリリース）は、呼ぶたびに取得し、`dist/{バージョン}/{内容の SHA-256 の先頭 16 桁}.js` に書き込んで同じフォルダのほかの `.js` を削除する（内容ごとにファイルを分け、`import()` が前に読み込んだモジュールを返さないようにする）
          1. 書き込んだ後に、`dist/` のフォルダのうち、名前が今のバージョンでも `RELEASE_VERSION` に合う値でもないものを削除する。更新前の `develop` と、`v` を付けた名前のフォルダが対象になる
-         2. フォルダの削除に失敗しても続ける（残ったフォルダは次の取得の後に削除する）
+         2. フォルダの削除に失敗した場合は、残りのフォルダの削除と書き出しを続ける（残ったフォルダは次の取得の後に削除する）
+            - `[warn]` 更新前の配布物を削除できない（フォルダの名前・誤りの文。失敗したフォルダごとに 1 件）
       3. 1・2 で取得できない場合は、保存したものへ戻らず `unavailable`（`reason` は誤りの文）を返却し、2 の削除をしない
       4. 保存したファイルを `import(pathToFileURL(ファイル).href)` で読み込む。拡張機能の本体は CJS のため、指定子を変数にして esbuild が `import()` を `require` に置き換えないようにする
       5. 読み込んだモジュールの `renderForMount` が関数でないときは `unsupported` を返却する（`version()` の文字列は比べない）
@@ -73,6 +74,12 @@ functions:
         condition: '`9.9.9-develop.gbbbbbbb` を一度読み込んだ後に `9.9.9-develop.gaaaaaaa` のフォルダを作り、`fetchText` が誤りを投げる状態で同じバージョンをもう一度読み込む'
         mock: '`fetchText`・一時フォルダの `storageDir`'
         expected: '`unavailable` で、`reason` が誤りの文。`dist/` の 2 つのフォルダが残る'
+      - name: test_load_dist_renderer_when_old_dist_undeletable
+        case: 異常
+        summary: 更新前のフォルダを削除できない場合も、警告を出して描く処理を返却する
+        condition: 保存先の `dist/` に `9.9.8-develop.gaaaaaaa`・`9.9.9-develop.gaaaaaaa` のフォルダがあり、前者の削除のみが誤りを投げる。`version` が `9.9.9-develop.gbbbbbbb`
+        mock: '`fetchText`・一時フォルダの `storageDir`・`node:fs/promises` の `rm`（前者のフォルダのみ誤りを投げ、ほかは元の関数を呼ぶ）・`log`（記録する代役）'
+        expected: '`ok` で、`log.warn` が 1 回呼ばれ、引数に `9.9.8-develop.gaaaaaaa` と誤りの文を持つ。`9.9.9-develop.gaaaaaaa` のフォルダは削除される'
     refs:
       - IF-472-51#constraints[対応の判定]
       - IF-472-15#constraints[バージョンと描く処理]
