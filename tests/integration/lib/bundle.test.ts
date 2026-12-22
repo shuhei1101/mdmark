@@ -15,6 +15,7 @@ import {
   readMapStore,
   readMediaSamples,
   runCli,
+  SVG_SOURCE,
   TEST_LIB_SOURCE,
   useBrowser,
   useTempDirs,
@@ -434,6 +435,8 @@ const createMediaDir = async (): Promise<string> => {
         "",
         "![グラフ](images/chart.png)",
         "",
+        "![流れ](images/flow.svg)",
+        "",
         "![操作](media/demo.mp4)",
         "",
         "続きは [B](sub/b.md) を読み込む。",
@@ -444,10 +447,13 @@ const createMediaDir = async (): Promise<string> => {
         "",
         "![グラフ](../images/chart.png)",
         "",
+        "![流れ](../images/flow.svg)",
+        "",
         "![スクリーンリーダー](media/voice.mp3)",
         "",
       ].join("\n"),
       "images/chart.png": PNG_BYTES,
+      "images/flow.svg": SVG_SOURCE,
       "media/demo.mp4": media.mp4,
       "sub/media/voice.mp3": media.mp3,
     },
@@ -469,6 +475,8 @@ test("test_normal_when_media_embedded", async () => {
   const html = await readFile(join(dir, "dist", "docs.html"), "utf8");
   const pngData = `data:image/png;base64,${PNG_BYTES.toString("base64")}`;
   expect(html.split(pngData)).toHaveLength(2);
+  const svgData = `data:image/svg+xml;base64,${Buffer.from(SVG_SOURCE).toString("base64")}`;
+  expect(html.split(svgData)).toHaveLength(2);
   expect(existsSync(join(dir, "dist", "docs_files", "media", "demo.mp4"))).toBe(
     true,
   );
@@ -489,12 +497,27 @@ test("test_normal_when_media_embedded", async () => {
     );
     return page.locator(`article ${selector}`).getAttribute("src");
   };
+  // 開いている文書の PNG と SVG の画像が表示され、画像の記法の文字が残らない
+  const expectImagesShown = async () => {
+    await page.waitForFunction(() =>
+      ["グラフ", "流れ"].every(
+        (alt) =>
+          (document.querySelector<HTMLImageElement>(`article img[alt="${alt}"]`)
+            ?.naturalWidth ?? 0) > 0,
+      ),
+    );
+    expect(await page.locator("article").first().innerText()).not.toContain(
+      "![",
+    );
+  };
   await expect(ready("video")).resolves.toBe("docs_files/media/demo.mp4");
+  await expectImagesShown();
   await page.locator('article p a[href="#/sub/b.md"]').click();
   await page.waitForFunction(() =>
     document.querySelector("article.zq h1")?.textContent.includes("B"),
   );
   await expect(ready("audio")).resolves.toBe("docs_files/sub/media/voice.mp3");
+  await expectImagesShown();
   expect(externalRequests()).toEqual([]);
   await page.close();
 });
