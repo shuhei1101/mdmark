@@ -164,8 +164,8 @@ scope_out:
     reason: AI Monitor のリリースの手順と mdmark upgrade が、このパスを固定で参照するため、直下に残す
     plan: none
   - item: ほかのリポジトリ（knowledge の ui-mdmark-parts、claude-balancer の LIB-374-1）から develop の docs/guide/ の移動するページを指すリンクの修正
-    reason: 修正後のリンクは、この PR のページの移動を前提にする。knowledge の LIB-137-1・ui-markdown-value が指す CLI・API のページはパスを保ち、gui-support の 2 件はタグ v0.16.0 を指すため、リンク切れにならない
-    plan: to_file
+    reason: 修正後のリンクは、この PR のページの移動を前提にする。knowledge の LIB-137-1・ui-markdown-value が指す CLI・API のページはパスを保ち、gui-support の 2 件はタグ v0.16.0 を指すため、リンク切れにならない。claude-balancer の分は shuhei1101/claude-balancer#448 に起票した
+    plan: shuhei1101/knowledge#756
   - item: project-index の docs/guide/設定.md の nav の表（auto.group_by の行）にある、管理用の YAML の行の文書はグループ化しないという記載の修正
     reason: dev-docs の実装と説明が異なる。別のリポジトリの文書で、今回の要望に含まれない
     plan: shuhei1101/project-index#408
@@ -177,7 +177,7 @@ scope_out:
     plan: '#1004'
   - item: project-index.yaml の設計書の Schema のバージョン（v8.4.0・v9.7.0・v12.1.1）を統一し、design_docs の publish・validate をそのまま実行できる状態にする移行
     reason: v12.1.1 に揃えると全設計書で約 2,000 件の違反が出る。設計書全体の移行は今回の要望に含まれない
-    plan: to_file
+    plan: '#1005'
   - item: docs/guide/VSCodeで確認する/プレビューを開く.md の、バージョンの取得元を GitHub のタグ一覧とする記載の修正
     reason: 実装（vscode/src/version.ts）と IF-472-22 は npm の registry の dist-tags を使用する。移動したページの中身の修正は、今回の要望に含まれない
-    plan: to_file
+    plan: '#1006'
