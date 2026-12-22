@@ -1,0 +1,132 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-6.yaml
+    impact: changed
+    detail: リリースバージョンを一度書き出した後は、ネットワークにつながらなくても HTML に書き出せる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-78.yaml
+    impact: changed
+    detail: 設定の図の種類・線の色の名前と、流れる点の塗り・配色の誤った値が、点検のずれに出る
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: changed
+    detail: SVG の画像を持つ文書を 1 枚の HTML に書き出すと、画像が表示される
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-76.yaml
+    impact: changed
+    detail: SVG の画像を持つ文書をまとめた HTML で、画像が表示される
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: アプリの画面が、ビューのボードを要素の高さに収め、中で縦・横にスクロールさせる指定をする
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-9.yaml
+    impact: run_only
+    detail: PDF への印刷も同じ書き出しを使用するため、保存済みの配布物の再利用が壊しうる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-27.yaml
+    impact: run_only
+    detail: 適用後の点検の対象が増え、誤った値を記載した設定ではバージョンを上げる操作が元に戻る
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-67.yaml
+    impact: run_only
+    detail: 画像の URL の許可の変更が、画像の表示を壊しうる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: ボードの高さの指定が、印刷したボードの表示を壊しうる
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-88.yaml
+    impact: run_only
+    detail: 連鎖に HTML への書き出しと PDF への印刷を含む
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: 連鎖にビューのカスタム要素の描画を含む
+    depends_on: []
+docs:
+  - page: docs/data/DATA-797-1.yaml
+    new: false
+    change: ボードを要素の高さに収める指定のキーを追加する
+    status: todo
+  - page: docs/interface/IF-797-1.ts.yaml
+    new: false
+    change: ボードを要素の高さに収める指定と、要素の高さが未指定の場合・表形式・ドラッグ・印刷の制約を追加する
+    status: todo
+  - page: docs/interface/IF-472-15.ts.yaml
+    new: false
+    change: 制約「バージョンと描く処理」の保存済みの配布物を使用する条件を、npm のバージョンの形式に修正する
+    status: todo
+  - page: docs/interface/IF-472-39.ts.yaml
+    new: false
+    change: 制約「map の設定の点検」に packets を追加する
+    status: todo
+  - page: docs/interface/IF-472-33.ts.yaml
+    new: false
+    change: 制約「map の設定」に packets を追加し、書き出しで SVG の画像を表示することを確認する
+    status: todo
+  - page: docs/interface/IF-472-34.ts.yaml
+    new: false
+    change: '制約「URL のスキーム」に、画像に許可する data: URL の範囲と、リンクの href には許可しないことを追加する'
+    status: todo
+  - page: docs/interface/IF-472-38.ts.yaml
+    new: false
+    change: まとめた HTML で SVG の画像を表示することを確認する
+    status: todo
+  - page: docs/config/CFG-472-3.yaml
+    new: false
+    change: map.kinds・map.lines の color と map.packets の「検査しない」の記載を、点検の実装に合わせる
+    status: todo
+  - page: docs/component/CMP-472-25.ts.yaml
+    new: false
+    change: 要素の高さに収めたボード（横に並べた列・縦に並べた列）の状態を追加する
+    status: todo
+  - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
+    new: false
+    change: ボードを要素の高さに収める指定の使用方法を追加する
+    status: todo
+  - page: docs/guide/VSCodeで確認する/プレビューを開く.md
+    new: false
+    change: GitHub のタグ一覧でバージョンを決める記載を、npm の registry の dist-tags に修正する
+    status: todo
+  - page: docs/guide/VSCodeで確認する/HTMLとPDFにする.md
+    new: false
+    change: タグ一覧の記載を npm の registry に修正し、一度書き出したリリースバージョンはオフラインでも書き出せることを追加する
+    status: todo
+  - page: vscode/README.md
+    new: false
+    change: 動作条件のタグ一覧の記載を、npm の registry の dist-tags に修正する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に npm run docs:reference で再生成する
+    status: todo
+  - page: docs/guide/設定.mark.md
+    new: false
+    change: 設計書の変更後に npm run docs:reference で再生成する
+    status: todo
+  - page: docs/guide/CLI.mark.md
+    new: false
+    change: 設計書の変更後に npm run docs:reference で再生成する
+    status: todo
+  - page: docs/guide/VSCode拡張機能.mark.md
+    new: false
+    change: 設計書の変更後に npm run docs:reference で再生成する
+    status: todo
+scope_out:
+  - item: mindstella の回避策の CSS を、追加する指定へ付け替える
+    reason: mindstella のリポジトリの作業で、今回追加する指定を前提にするため、この作業 PR には含めない（#993 の「利用側の回避策」）
+    plan: to_file
+  - item: 'base64 でない SVG の data: URL の画像'
+    reason: 無害化の処理（DATA_IMAGE_PATTERN）が許可せず、書き出しは base64 のみを使用するため、許可する範囲を広げない
+    plan: none
