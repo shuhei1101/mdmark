@@ -64,7 +64,7 @@ tasks:
     updated_at: '2026-12-22T10:32:35.251124+00:00'
   - process: 部品設計
     status: todo
-    note: 設計書に記載の無い CSS 変数 11 個の追加
+    note: CSS 変数の名前・既定値・テーマごとの値・使用する場所の突き合わせと、値の原本の決定
   - process: 画面設計
     status: skipped
     reason: UI 項目と操作が変わらない

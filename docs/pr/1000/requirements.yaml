@@ -21,7 +21,7 @@ docs:
     status: todo
   - page: docs/guide/index.yaml
     new: false
-    change: 機能のフォルダの中のページを、移動後のパスで 1 行ずつ並べる
+    change: 目次を機能のフォルダの行（導入/ など）と、直下に残すページの行にする
     status: todo
   - page: docs/guide/使用方法.md
     new: false
@@ -58,6 +58,46 @@ docs:
   - page: docs/index.md
     new: false
     change: 「はじめに」の概要からコアコンセプトを除き、「使用方法」の概要に追加する
+    status: todo
+  - page: docs/guide/導入/index.yaml
+    new: true
+    change: フォルダの中のページの目次を作成する
+    status: todo
+  - page: docs/guide/記載する/index.yaml
+    new: true
+    change: フォルダの中のページの目次を作成する
+    status: todo
+  - page: docs/guide/図を描く/index.yaml
+    new: true
+    change: フォルダの中のページの目次を作成する
+    status: todo
+  - page: docs/guide/カスタマイズ/index.yaml
+    new: true
+    change: フォルダの中のページの目次を作成する
+    status: todo
+  - page: docs/guide/書き出す/index.yaml
+    new: true
+    change: フォルダの中のページの目次を作成する
+    status: todo
+  - page: docs/guide/VSCodeで確認する/index.yaml
+    new: true
+    change: フォルダの中のページの目次を作成する
+    status: todo
+  - page: docs/guide/ClaudeCodeで使用する/index.yaml
+    new: true
+    change: フォルダの中のページの目次を作成する
+    status: todo
+  - page: docs/guide/コアコンセプト/index.yaml
+    new: true
+    change: フォルダの中のページの目次を作成する
+    status: todo
+  - page: docs/guide/書き方/index.yaml
+    new: true
+    change: フォルダの中のページの目次を作成する
+    status: todo
+  - page: config/distribution.yaml
+    new: false
+    change: 除外する目次に、機能のフォルダの index.yaml を追加する
     status: todo
 scope_out:
   - item: docs/guide/変更履歴.mark.md の移動
