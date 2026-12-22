@@ -11,3 +11,4 @@ scope_out:
   - item: mdmark-table・mdmark-comment-list の単体テストの 0 ms の flush()
     reason: 要素の実装が部品のモジュールを読み込まず、20 ms の固定の待ちと原因が異なるため対応しない（#997 の受付判断のレビューで確認済み）
     plan: none
+use_cases: []
