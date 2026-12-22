@@ -47,27 +47,27 @@ use_cases:
     detail: プレビューで文書を切り替える流れは変わらない。戻る状態に列の幅が加わるため、回帰を確認する
     depends_on: []
 docs:
-  - page: docs/guide/記載する-表に機能を付ける.md
+  - page: docs/guide/記載する/表に機能を付ける.md
     new: false
     change: 列の幅の決め方に、1 列の幅の上限（表の見える幅に `table.column_max_ratio` を掛けた幅）まで狭めて折り返すことと、つまみで画面の幅より広げられることを追加し、「変えた幅は保存せず」の記載を、文書を見分けるキーを指定した場合に保つ説明へ修正する
     status: todo
-  - page: docs/guide/記法.mark.md
+  - page: docs/guide/書き方/記法.mark.md
     new: false
     change: 表の列の幅の説明に、1 列の幅の上限（表の見える幅に `table.column_max_ratio` を掛けた幅）を追加する
     status: todo
   - page: docs/guide/設定.mark.md
     new: false
-    change: 設定 `table.column_max_ratio`（1 列の幅の上限の割合。既定 0.8）を追加し、「長文の列の最小の幅」（`table.long_column_min`）の説明に上限を優先することを追加する
+    change: '`CFG-472-3` の修正の後に `npm run docs:reference` で再生成し、`table.column_max_ratio` のセクションの追加と、`table.long_column_min` の説明の変更を反映する（直接編集しない）。`scripts/reference-page-definitions.ts` の `CONFIG_PAGE` にセクションの定義を追加する'
     status: todo
-  - page: docs/guide/導入-文書を描く.md
+  - page: docs/guide/導入/文書を描く.md
     new: false
     change: '`documentKey` を指定した場合に保つ状態の一覧へ、表の列の幅を追加する'
     status: todo
   - page: docs/guide/API.mark.md
     new: false
-    change: '`documentKey` の説明に表の列の幅を、`<mdmark-table>` のプロパティの一覧に行の処理を呼び出し側で行う指定・全体の件数・絞り込みの選択肢を追加する'
+    change: '`IF-472-35`・`IF-793-1`・`DATA-793-1` の修正の後に `npm run docs:reference` で再生成し、`documentKey` の説明と `<mdmark-table>` のプロパティの変更を反映する（直接編集しない）'
     status: todo
-  - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
+  - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
     new: false
     change: 1 ページ分の行のみを代入して描く手順（指定・全体の件数・選択肢・`mdmark-table-state` を受けて行を再取得する流れ）を追加する
     status: todo
