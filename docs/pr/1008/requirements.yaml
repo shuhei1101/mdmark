@@ -112,35 +112,51 @@ docs:
   - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
     new: false
     change: ボードと表形式の表を要素の高さに収める指定 fill の使用方法を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
   - page: docs/guide/VSCodeで確認する/プレビューを開く.md
     new: false
     change: '#1006 の本文の表の 5 か所を修正する。前提・最新のバージョン・バージョンの固定の取得元を npm の registry の dist-tags にし、develop も registry を照会して dist-tags.develop の完全なバージョンの URL から読み込むことと、dist-tags.develop を取得できない場合もバージョンを決められず、前回のバージョンで代用しないことを記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
   - page: docs/guide/VSCodeで確認する/HTMLとPDFにする.md
     new: false
     change: エラーの表のタグ一覧の記載を npm の registry の dist-tags に修正し、dist-tags.develop を取得できない場合を追加する。一度書き出したリリースバージョンはオフラインでも書き出せることと、書き出した HTML を開くときはネットワークが要ることを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
   - page: vscode/README.md
     new: false
     change: 動作条件のタグ一覧の記載を、npm の registry の dist-tags に修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: 設計書の変更後に npm run docs:reference で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
   - page: docs/guide/設定.mark.md
     new: false
     change: 設計書の変更後に npm run docs:reference で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
   - page: docs/guide/CLI.mark.md
     new: false
     change: 設計書の変更後に npm run docs:reference で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
   - page: docs/guide/VSCode拡張機能.mark.md
     new: false
     change: 設計書の変更後に npm run docs:reference で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
   - page: docs/library/LIB-472-16.yaml
     new: false
     change: 一覧に validateLink を追加し、上書きの動作確認を記載する

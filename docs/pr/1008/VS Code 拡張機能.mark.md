@@ -42,7 +42,10 @@
 | インターフェース定義設計・画面設計 | [34e4214a..cd6df07f](https://github.com/shuhei1101/mdmark/compare/34e4214a8149a9383f2c5310b68b3a9ff559b0b2...cd6df07fe0c2af0b0b220f8efb6192eb52caea61) | レビューの指摘の修正（IF-472-15・SCR-472-1） |
 | モジュール構成設計 | [cd6df07f..ac846c04](https://github.com/shuhei1101/mdmark/compare/cd6df07fe0c2af0b0b220f8efb6192eb52caea61...ac846c042cfb0d085f2343e08087b1facc63656c) | MOD-472-369 |
 | モジュール構成設計 | [ac846c04..36f3108f](https://github.com/shuhei1101/mdmark/compare/ac846c042cfb0d085f2343e08087b1facc63656c...36f3108f339e483ee42571ee7bd3184a21bebe89) | レビューの指摘の修正（MOD-472-369・MOD-472-99） |
+| インターフェース定義設計 | [36f3108f..e9f9089a](https://github.com/shuhei1101/mdmark/compare/36f3108f339e483ee42571ee7bd3184a21bebe89...e9f9089a060919011e95cc1024da5adc96f7b4cd) | リファレンスの生成で検出した記載の修正（IF-472-15。意味は変えない） |
 
 ## テスト結果
 
-未実施
+ドキュメント修正（ガイド・`vscode/README.md`）に関係する単体・結合テストは無い。文書の文言を確認するテストを持たないため。
+
+単体・結合テストは未実施。
