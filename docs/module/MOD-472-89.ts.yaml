@@ -188,7 +188,9 @@ classes:
         process: |-
           1. `editor` か `preview` が無ければ何もしない
           2. アクティブなタブが `TabInputTextDiff` なら、その変更前の URI の文字列を得る
-          3. エディタに追従するかを決め（エディタに追従するかを決める）、追従するなら `preview.switchDocument(editor.document)` を呼ぶ
+          3. エディタに追従するかを決め（エディタに追従するかを決める。`switchFailed` には `preview.switchFailed` を指定する）、追従するなら `preview.switchDocument(editor.document)` を呼ぶ
+          4. 手順 3 が失敗した場合、例外を投げずにログに出力して終わる。待つ間にパネルが閉じられていれば（`preview` が呼んだパネルと違えば）出力しない
+             - `[error]` 描く Markdown を替えられない（文書のパス・理由）
         callees:
           - MOD-900-2#functions[shouldFollowEditor]
           - MOD-472-90#classes[PreviewPanel].methods[switchDocument]

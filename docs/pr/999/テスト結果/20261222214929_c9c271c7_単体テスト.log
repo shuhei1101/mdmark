@@ -1,0 +1,1007 @@
+# 1. ランナーでの単体テストの全件実行（全 pass）
+$ gh workflow run test.yml --ref fix/test/lint-ignore-and-flaky-browser-tests -f layer=unit
+https://github.com/shuhei1101/mdmark/actions/runs/51060953946
+test	Set up job	﻿2026-12-22T12:46:05.6368801Z Current runner version: '2.338.2'
+test	Set up job	2026-12-22T12:46:05.6389354Z ##[group]Runner Image Provisioner
+test	Set up job	2026-12-22T12:46:05.6390171Z Hosted Compute Agent
+test	Set up job	2026-12-22T12:46:05.6390785Z Version: 20261207.648
+test	Set up job	2026-12-22T12:46:05.6391565Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+test	Set up job	2026-12-22T12:46:05.6392270Z Build Date: 2026-12-07T12:11:09Z
+test	Set up job	2026-12-22T12:46:05.6392901Z Worker ID: {b3015abf-725d-49af-b400-88428407da49}
+test	Set up job	2026-12-22T12:46:05.6393553Z Region: southcentralus
+test	Set up job	2026-12-22T12:46:05.6394088Z Cloud: Azure
+test	Set up job	2026-12-22T12:46:05.6394599Z ##[endgroup]
+test	Set up job	2026-12-22T12:46:05.6396048Z ##[group]Operating System
+test	Set up job	2026-12-22T12:46:05.6396676Z Ubuntu
+test	Set up job	2026-12-22T12:46:05.6397148Z 26.04.1
+test	Set up job	2026-12-22T12:46:05.6397655Z LTS
+test	Set up job	2026-12-22T12:46:05.6398142Z ##[endgroup]
+test	Set up job	2026-12-22T12:46:05.6398620Z ##[group]Runner Image
+test	Set up job	2026-12-22T12:46:05.6399178Z Image: ubuntu-26.04
+test	Set up job	2026-12-22T12:46:05.6399684Z Version: 20261214.36.1
+test	Set up job	2026-12-22T12:46:05.6400615Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+test	Set up job	2026-12-22T12:46:05.6402330Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+test	Set up job	2026-12-22T12:46:05.6403234Z ##[endgroup]
+test	Set up job	2026-12-22T12:46:05.6404226Z ##[group]GITHUB_TOKEN Permissions
+test	Set up job	2026-12-22T12:46:05.6406291Z Contents: read
+test	Set up job	2026-12-22T12:46:05.6406837Z Metadata: read
+test	Set up job	2026-12-22T12:46:05.6407360Z ##[endgroup]
+test	Set up job	2026-12-22T12:46:05.6409170Z Secret source: Actions
+test	Set up job	2026-12-22T12:46:05.6410029Z Cache mode: write
+test	Set up job	2026-12-22T12:46:05.6410689Z Prepare workflow directory
+test	Set up job	2026-12-22T12:46:05.7984564Z Prepare all required actions
+test	Set up job	2026-12-22T12:46:05.8049351Z Getting action download info
+test	Set up job	2026-12-22T12:46:06.1861695Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+test	Set up job	2026-12-22T12:46:06.2695601Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+test	Set up job	2026-12-22T12:46:06.3579860Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+test	Set up job	2026-12-22T12:46:06.4296185Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+test	Set up job	2026-12-22T12:46:06.6911925Z Complete job name: test
+test	ブランチを取得する	﻿2026-12-22T12:46:06.8738875Z ##[group]Run actions/checkout@v4
+test	ブランチを取得する	2026-12-22T12:46:06.8740326Z with:
+test	ブランチを取得する	2026-12-22T12:46:06.8741205Z   repository: shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T12:46:06.8748640Z   token: ***
+test	ブランチを取得する	2026-12-22T12:46:06.8749684Z   ssh-strict: true
+test	ブランチを取得する	2026-12-22T12:46:06.8750611Z   ssh-user: git
+test	ブランチを取得する	2026-12-22T12:46:06.8751715Z   persist-credentials: true
+test	ブランチを取得する	2026-12-22T12:46:06.8752790Z   clean: true
+test	ブランチを取得する	2026-12-22T12:46:06.8753634Z   sparse-checkout-cone-mode: true
+test	ブランチを取得する	2026-12-22T12:46:06.8754651Z   fetch-depth: 1
+test	ブランチを取得する	2026-12-22T12:46:06.8755503Z   fetch-tags: false
+test	ブランチを取得する	2026-12-22T12:46:06.8756310Z   show-progress: true
+test	ブランチを取得する	2026-12-22T12:46:06.8757234Z   lfs: false
+test	ブランチを取得する	2026-12-22T12:46:06.8758038Z   submodules: false
+test	ブランチを取得する	2026-12-22T12:46:06.8758986Z   set-safe-directory: true
+test	ブランチを取得する	2026-12-22T12:46:06.8759921Z   allow-unsafe-pr-checkout: false
+test	ブランチを取得する	2026-12-22T12:46:06.8761270Z env:
+test	ブランチを取得する	2026-12-22T12:46:06.8762448Z   LAYER: unit
+test	ブランチを取得する	2026-12-22T12:46:06.8763314Z   PATHS: 
+test	ブランチを取得する	2026-12-22T12:46:06.8764093Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:46:06.9674626Z Syncing repository: shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T12:46:06.9676867Z ##[group]Getting Git version info
+test	ブランチを取得する	2026-12-22T12:46:06.9677954Z Working directory is '/home/runner/work/mdmark/mdmark'
+test	ブランチを取得する	2026-12-22T12:46:06.9679540Z [command]/usr/bin/git version
+test	ブランチを取得する	2026-12-22T12:46:06.9680432Z git version 2.56.1
+test	ブランチを取得する	2026-12-22T12:46:06.9825387Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:46:06.9832547Z Temporarily overriding HOME='/home/runner/work/_temp/98a458cf-a092-43fc-86aa-d2e86baf32fc' before making global git config changes
+test	ブランチを取得する	2026-12-22T12:46:06.9834910Z Adding repository directory to the temporary git global config as a safe directory
+test	ブランチを取得する	2026-12-22T12:46:06.9836603Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/mdmark/mdmark
+test	ブランチを取得する	2026-12-22T12:46:06.9839135Z Deleting the contents of '/home/runner/work/mdmark/mdmark'
+test	ブランチを取得する	2026-12-22T12:46:06.9840818Z ##[group]Initializing the repository
+test	ブランチを取得する	2026-12-22T12:46:06.9842577Z [command]/usr/bin/git init /home/runner/work/mdmark/mdmark
+test	ブランチを取得する	2026-12-22T12:46:06.9871057Z hint: Using 'master' as the name for the initial branch. This default branch name
+test	ブランチを取得する	2026-12-22T12:46:06.9872923Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test	ブランチを取得する	2026-12-22T12:46:06.9874075Z hint: to use in all of your new repositories, which will suppress this warning,
+test	ブランチを取得する	2026-12-22T12:46:06.9874853Z hint: call:
+test	ブランチを取得する	2026-12-22T12:46:06.9875295Z hint:
+test	ブランチを取得する	2026-12-22T12:46:06.9875839Z hint: 	git config --global init.defaultBranch <name>
+test	ブランチを取得する	2026-12-22T12:46:06.9876828Z hint:
+test	ブランチを取得する	2026-12-22T12:46:06.9877458Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test	ブランチを取得する	2026-12-22T12:46:06.9878429Z hint: 'development'. The just-created branch can be renamed via this command:
+test	ブランチを取得する	2026-12-22T12:46:06.9879444Z hint:
+test	ブランチを取得する	2026-12-22T12:46:06.9880048Z hint: 	git branch -m <name>
+test	ブランチを取得する	2026-12-22T12:46:06.9880540Z hint:
+test	ブランチを取得する	2026-12-22T12:46:06.9881171Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test	ブランチを取得する	2026-12-22T12:46:06.9885997Z Initialized empty Git repository in /home/runner/work/mdmark/mdmark/.git/
+test	ブランチを取得する	2026-12-22T12:46:06.9894926Z [command]/usr/bin/git remote add origin https://github.com/shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T12:46:06.9938427Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:46:06.9939245Z ##[group]Disabling automatic garbage collection
+test	ブランチを取得する	2026-12-22T12:46:06.9941693Z [command]/usr/bin/git config --local gc.auto 0
+test	ブランチを取得する	2026-12-22T12:46:06.9965201Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:46:06.9965989Z ##[group]Setting up auth
+test	ブランチを取得する	2026-12-22T12:46:06.9970701Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	ブランチを取得する	2026-12-22T12:46:06.9996993Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	ブランチを取得する	2026-12-22T12:46:07.0350340Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	ブランチを取得する	2026-12-22T12:46:07.0376508Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	ブランチを取得する	2026-12-22T12:46:07.0577312Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	ブランチを取得する	2026-12-22T12:46:07.0601860Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	ブランチを取得する	2026-12-22T12:46:07.0799127Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test	ブランチを取得する	2026-12-22T12:46:07.0830929Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:46:07.0832244Z ##[group]Fetching the repository
+test	ブランチを取得する	2026-12-22T12:46:07.0839088Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c9c271c782532c1009b67128dac1d0f77cebf436:refs/remotes/origin/fix/test/lint-ignore-and-flaky-browser-tests
+test	ブランチを取得する	2026-12-22T12:46:10.2184790Z From https://github.com/shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T12:46:10.2186287Z  * [new ref]         c9c271c782532c1009b67128dac1d0f77cebf436 -> origin/fix/test/lint-ignore-and-flaky-browser-tests
+test	ブランチを取得する	2026-12-22T12:46:10.2188461Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:46:10.2189078Z ##[group]Determining the checkout info
+test	ブランチを取得する	2026-12-22T12:46:10.2191249Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:46:10.2196248Z [command]/usr/bin/git sparse-checkout disable
+test	ブランチを取得する	2026-12-22T12:46:10.2267661Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test	ブランチを取得する	2026-12-22T12:46:10.2356138Z ##[group]Checking out the ref
+test	ブランチを取得する	2026-12-22T12:46:10.2360165Z [command]/usr/bin/git checkout --progress --force -B fix/test/lint-ignore-and-flaky-browser-tests refs/remotes/origin/fix/test/lint-ignore-and-flaky-browser-tests
+test	ブランチを取得する	2026-12-22T12:46:10.9669355Z Switched to a new branch 'fix/test/lint-ignore-and-flaky-browser-tests'
+test	ブランチを取得する	2026-12-22T12:46:10.9684950Z branch 'fix/test/lint-ignore-and-flaky-browser-tests' set up to track 'origin/fix/test/lint-ignore-and-flaky-browser-tests'.
+test	ブランチを取得する	2026-12-22T12:46:10.9703931Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:46:10.9748353Z [command]/usr/bin/git log -1 --format=%H
+test	ブランチを取得する	2026-12-22T12:46:10.9769304Z c9c271c782532c1009b67128dac1d0f77cebf436
+test	Node をインストールする	﻿2026-12-22T12:46:11.1045579Z ##[group]Run actions/setup-node@v4
+test	Node をインストールする	2026-12-22T12:46:11.1045928Z with:
+test	Node をインストールする	2026-12-22T12:46:11.1046191Z   node-version: 24
+test	Node をインストールする	2026-12-22T12:46:11.1046415Z   always-auth: false
+test	Node をインストールする	2026-12-22T12:46:11.1046646Z   check-latest: false
+test	Node をインストールする	2026-12-22T12:46:11.1049153Z   token: ***
+test	Node をインストールする	2026-12-22T12:46:11.1049366Z env:
+test	Node をインストールする	2026-12-22T12:46:11.1049566Z   LAYER: unit
+test	Node をインストールする	2026-12-22T12:46:11.1049776Z   PATHS: 
+test	Node をインストールする	2026-12-22T12:46:11.1049983Z ##[endgroup]
+test	Node をインストールする	2026-12-22T12:46:11.2428092Z Found in cache @ /opt/hostedtoolcache/node/24.24.0/x64
+test	Node をインストールする	2026-12-22T12:46:11.2432272Z (node:2105) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Node をインストールする	2026-12-22T12:46:11.2433879Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Node をインストールする	2026-12-22T12:46:11.2434941Z ##[group]Environment details
+test	Node をインストールする	2026-12-22T12:46:11.7498529Z node: v24.24.0
+test	Node をインストールする	2026-12-22T12:46:11.7499111Z npm: 11.21.3
+test	Node をインストールする	2026-12-22T12:46:11.7499465Z yarn: 1.22.22
+test	Node をインストールする	2026-12-22T12:46:11.7500198Z ##[endgroup]
+test	Ubuntu の apt のリポジトリを有効にする	﻿2026-12-22T12:46:11.7648108Z ##[group]Run if apt-cache policy | grep -q 'ubuntu.com'; then
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7648662Z if apt-cache policy | grep -q 'ubuntu.com'; then
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7648979Z   exit 0
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7649195Z fi
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7649408Z . /etc/os-release
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7649754Z sudo tee /etc/apt/sources.list.d/ubuntu.sources > /dev/null <<EOF
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7650112Z Types: deb
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7650392Z URIs: http://archive.ubuntu.com/ubuntu
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7650841Z Suites: ${VERSION_CODENAME} ${VERSION_CODENAME}-updates ${VERSION_CODENAME}-backports
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7651297Z Components: main restricted universe multiverse
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7651936Z Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7652292Z 
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7652487Z Types: deb
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7652744Z URIs: http://security.ubuntu.com/ubuntu
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7653097Z Suites: ${VERSION_CODENAME}-security
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7653416Z Components: main restricted universe multiverse
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7653781Z Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7654095Z EOF
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7654301Z sudo apt-get update
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7690978Z shell: /usr/bin/bash -e {0}
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7691297Z env:
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7691733Z   LAYER: unit
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7691962Z   PATHS: 
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:11.7692161Z ##[endgroup]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.0891213Z Get:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.1110244Z Get:2 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [243 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.1303284Z Get:3 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [230 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.3819108Z Get:4 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.3854075Z Get:5 http://archive.ubuntu.com/ubuntu resolute InRelease [136 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.5992825Z Get:6 http://archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.6035064Z Get:7 http://security.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [864 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.6810287Z Get:8 http://archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.7566052Z Get:9 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 Packages [1483 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.7984947Z Get:10 http://security.ubuntu.com/ubuntu resolute-security/main Translation-en [189 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.8529481Z Get:11 http://security.ubuntu.com/ubuntu resolute-security/main amd64 c-n-f Metadata [4616 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.9008300Z Get:12 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [684 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.9625145Z Get:13 http://archive.ubuntu.com/ubuntu resolute/main Translation-en [524 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:13.9732274Z Get:14 http://security.ubuntu.com/ubuntu resolute-security/restricted Translation-en [144 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.0213767Z Get:15 http://archive.ubuntu.com/ubuntu resolute/main amd64 c-n-f Metadata [32.4 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.0261226Z Get:16 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64 c-n-f Metadata [396 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.0698964Z Get:17 http://archive.ubuntu.com/ubuntu resolute/restricted amd64v3 Packages [152 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.0740358Z Get:18 http://security.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [628 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.1200507Z Get:19 http://archive.ubuntu.com/ubuntu resolute/restricted Translation-en [25.8 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.1442307Z Get:20 http://security.ubuntu.com/ubuntu resolute-security/universe Translation-en [127 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.1678888Z Get:21 http://archive.ubuntu.com/ubuntu resolute/restricted amd64 c-n-f Metadata [388 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.1959720Z Get:22 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 c-n-f Metadata [3552 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.2155491Z Get:23 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 Packages [16.3 MB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.2437495Z Get:24 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.2927893Z Get:25 http://security.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.3405398Z Get:26 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.5528180Z Get:27 http://archive.ubuntu.com/ubuntu resolute/universe Translation-en [6329 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.6998621Z Get:28 http://archive.ubuntu.com/ubuntu resolute/universe amd64 c-n-f Metadata [313 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.7489494Z Get:29 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64v3 Packages [291 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.7978963Z Get:30 http://archive.ubuntu.com/ubuntu resolute/multiverse Translation-en [127 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.8460785Z Get:31 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64 c-n-f Metadata [8276 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:14.9816711Z Get:32 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1090 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.0351791Z Get:33 http://archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [238 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.0836708Z Get:34 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 c-n-f Metadata [5756 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.1315330Z Get:35 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [790 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.1833448Z Get:36 http://archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [167 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.2321716Z Get:37 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64 c-n-f Metadata [392 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.2799330Z Get:38 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [818 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.3319097Z Get:39 http://archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [186 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.3802523Z Get:40 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 c-n-f Metadata [4704 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.4282704Z Get:41 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.4761345Z Get:42 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.5237477Z Get:43 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64 c-n-f Metadata [256 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.5713189Z Get:44 http://archive.ubuntu.com/ubuntu resolute-backports/main amd64 c-n-f Metadata [112 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.6188705Z Get:45 http://archive.ubuntu.com/ubuntu resolute-backports/restricted amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.7546369Z Get:46 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64v3 Packages [3144 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.8024639Z Get:47 http://archive.ubuntu.com/ubuntu resolute-backports/universe Translation-en [7988 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.8501340Z Get:48 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64 c-n-f Metadata [116 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:15.8979122Z Get:49 http://archive.ubuntu.com/ubuntu resolute-backports/multiverse amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:18.4955167Z Fetched 32.6 MB in 3s (10.8 MB/s)
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:46:19.1701937Z Reading package lists...
+test	依存とブラウザを復元する	﻿2026-12-22T12:46:19.3016116Z ##[group]Run actions/cache/restore@v4
+test	依存とブラウザを復元する	2026-12-22T12:46:19.3016389Z with:
+test	依存とブラウザを復元する	2026-12-22T12:46:19.3016643Z   path: node_modules
+test	依存とブラウザを復元する	vscode/node_modules
+test	依存とブラウザを復元する	~/.cache/ms-playwright
+test	依存とブラウザを復元する	
+test	依存とブラウザを復元する	2026-12-22T12:46:19.3017107Z   key: test-deps-Linux-4e73e3d25d92f5e8e273afbee74121aa03acfcb883a219cf998a1e23ea156421
+test	依存とブラウザを復元する	2026-12-22T12:46:19.3017507Z   enableCrossOsArchive: false
+test	依存とブラウザを復元する	2026-12-22T12:46:19.3017738Z   fail-on-cache-miss: false
+test	依存とブラウザを復元する	2026-12-22T12:46:19.3017966Z   lookup-only: false
+test	依存とブラウザを復元する	2026-12-22T12:46:19.3018154Z env:
+test	依存とブラウザを復元する	2026-12-22T12:46:19.3018320Z   LAYER: unit
+test	依存とブラウザを復元する	2026-12-22T12:46:19.3018494Z   PATHS: 
+test	依存とブラウザを復元する	2026-12-22T12:46:19.3018660Z ##[endgroup]
+test	依存とブラウザを復元する	2026-12-22T12:46:19.3963154Z (node:2306) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	依存とブラウザを復元する	2026-12-22T12:46:19.3964251Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	依存とブラウザを復元する	2026-12-22T12:46:19.5515431Z Cache hit for: test-deps-Linux-4e73e3d25d92f5e8e273afbee74121aa03acfcb883a219cf998a1e23ea156421
+test	依存とブラウザを復元する	2026-12-22T12:46:19.5601735Z (node:2306) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+test	依存とブラウザを復元する	2026-12-22T12:46:20.7038944Z Received 100663296 of 571002942 (17.6%), 95.8 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T12:46:21.7047259Z Received 247463936 of 571002942 (43.3%), 117.9 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T12:46:22.7041860Z Received 390070272 of 571002942 (68.3%), 123.9 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T12:46:23.7037890Z Received 528482304 of 571002942 (92.6%), 125.9 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T12:46:24.0367562Z Received 571002942 of 571002942 (100.0%), 125.6 MBs/sec
+test	依存とブラウザを復元する	2026-12-22T12:46:24.0369433Z Cache Size: ~545 MB (571002942 B)
+test	依存とブラウザを復元する	2026-12-22T12:46:24.0403774Z [command]/usr/bin/tar -xf /home/runner/work/_temp/c69848b6-c764-489a-8ce9-89bf7d574cb6/cache.tzst -P -C /home/runner/work/mdmark/mdmark --use-compress-program unzstd
+test	依存とブラウザを復元する	2026-12-22T12:46:30.2856196Z Cache restored successfully
+test	依存とブラウザを復元する	2026-12-22T12:46:30.3110115Z Cache restored from key: test-deps-Linux-4e73e3d25d92f5e8e273afbee74121aa03acfcb883a219cf998a1e23ea156421
+test	Chromium の OS のライブラリを入れる	﻿2026-12-22T12:46:30.3891913Z ##[group]Run npx playwright install-deps chromium
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:30.3892335Z npx playwright install-deps chromium
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:30.3915147Z shell: /usr/bin/bash -e {0}
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:30.3915424Z env:
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:30.3915630Z   LAYER: unit
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:30.3915844Z   PATHS: 
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:30.3916041Z ##[endgroup]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:31.5384536Z Installing dependencies...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:31.5448118Z Switching to root user to install dependencies...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:31.6573103Z Hit:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:31.8421933Z Hit:2 http://archive.ubuntu.com/ubuntu resolute InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:31.9446129Z Hit:3 http://security.ubuntu.com/ubuntu resolute-security InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:31.9565861Z Hit:4 http://archive.ubuntu.com/ubuntu resolute-updates InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:32.0695397Z Hit:5 http://archive.ubuntu.com/ubuntu resolute-backports InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:32.8989806Z Reading package lists...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:32.9200928Z Reading package lists...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0283805Z Building dependency tree...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0290367Z Reading state information...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0609226Z libasound2t64 is already the newest version (1.2.15.3-1ubuntu1.3).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0609784Z libasound2t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0610660Z libatk-bridge2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0611201Z libatk-bridge2.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0611872Z libatk1.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0612359Z libatk1.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0612834Z libatspi2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0613347Z libatspi2.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0613852Z libcairo2 is already the newest version (1.18.4-3).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0614269Z libcairo2 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0614659Z libcups2t64 is already the newest version (2.4.16-1ubuntu1.6).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0615039Z libcups2t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0615418Z libdbus-1-3 is already the newest version (1.16.2-2ubuntu4.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0615783Z libdbus-1-3 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0616167Z libdrm2 is already the newest version (2.4.134-3~ubuntu0.26.04.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0616541Z libdrm2 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0616916Z libgbm1 is already the newest version (26.2.4-1ubuntu1~26.04.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0617264Z libgbm1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0617695Z libglib2.0-0t64 is already the newest version (2.88.0-1ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0618065Z libglib2.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0618451Z libnspr4 is already the newest version (2:4.38.2-1ubuntu1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0618803Z libnspr4 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0619168Z libnss3 is already the newest version (2:3.120-1ubuntu2.2).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0619540Z libnss3 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0619906Z libx11-6 is already the newest version (2:1.8.13-1ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0620251Z libx11-6 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0620604Z libxcb1 is already the newest version (1.17.0-2ubuntu1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0620956Z libxcb1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0621333Z libxcomposite1 is already the newest version (1:0.4.6-1build1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0622004Z libxcomposite1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0622375Z libxdamage1 is already the newest version (1:1.1.7-1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0622717Z libxdamage1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0623085Z libxext6 is already the newest version (2:1.3.4-1build3).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0623421Z libxext6 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0623773Z libxfixes3 is already the newest version (1:6.0.0-2build2).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0624127Z libxfixes3 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0624476Z libxkbcommon0 is already the newest version (1.13.1-1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0625057Z libxkbcommon0 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0625433Z libxrandr2 is already the newest version (2:1.5.4-1build1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0625785Z libxrandr2 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0626147Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0626599Z fonts-noto-color-emoji is already the newest version (2.051-1build1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0627076Z libfontconfig1 is already the newest version (2.17.1-3ubuntu1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0627446Z libfontconfig1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0627841Z libfreetype6 is already the newest version (2.14.2+dfsg-1ubuntu0.2).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0628226Z libfreetype6 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0628615Z fonts-liberation is already the newest version (1:2.1.5-3build1).
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.0628997Z fonts-liberation set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.1055070Z Solving dependencies...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.2005479Z The following additional packages will be installed:
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.2010385Z   libpangocairo-1.0-0 libpangoft2-1.0-0 xfonts-encodings xfonts-utils
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.2017661Z Recommended packages:
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.2018057Z   fonts-ipafont-mincho fonts-tlwg-loma
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.2213635Z The following NEW packages will be installed:
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.2214535Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.2219612Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.2220097Z   xfonts-utils
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.2225185Z The following packages will be upgraded:
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.2229906Z   libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.5421008Z 3 upgraded, 9 newly installed, 0 to remove and 94 not upgraded.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.5421796Z Need to get 22.2 MB of archives.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.5422227Z After this operation, 80.2 MB of additional disk space will be used.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:33.5422935Z Get:1 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-ipafont-gothic all 00303-23ubuntu1 [3703 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:34.9098649Z Get:2 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 fonts-freefont-ttf all 20211204+svn4273-4build1 [5656 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:35.3536874Z Get:3 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-tlwg-loma-otf all 1:0.7.3-1build1 [106 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:35.5012430Z Get:4 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-unifont all 1:16.0.04-1build1 [3169 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:35.8000215Z Get:5 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-wqy-zenhei all 0.9.45-8build1 [7863 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:36.2807770Z Get:6 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangocairo-1.0-0 amd64 1.57.0-1ubuntu0.1 [29.3 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:36.4272313Z Get:7 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangoft2-1.0-0 amd64 1.57.0-1ubuntu0.1 [52.9 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:36.5736022Z Get:8 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpango-1.0-0 amd64 1.57.0-1ubuntu0.1 [236 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:36.7235838Z Get:9 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-encodings all 1:1.0.5-0ubuntu3 [576 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:36.8798849Z Get:10 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-utils amd64 1:7.7+7build1 [97.3 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.0268951Z Get:11 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-cyrillic all 1:1.0.5+nmu1build1 [384 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.1796205Z Get:12 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-scalable all 1:1.0.3-1.3build1 [304 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.4829933Z Fetched 22.2 MB in 4s (5609 kB/s)
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.5053549Z Selecting previously unselected package fonts-ipafont-gothic.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.5278977Z (Reading database ... 
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.5279616Z (Reading database ... 5%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.5279943Z (Reading database ... 10%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.5280495Z (Reading database ... 15%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.5280718Z (Reading database ... 20%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.5280942Z (Reading database ... 25%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.5281201Z (Reading database ... 30%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.5281641Z (Reading database ... 35%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.5281931Z (Reading database ... 40%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.5282233Z (Reading database ... 45%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.5282934Z (Reading database ... 50%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.6256637Z (Reading database ... 55%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.6958411Z (Reading database ... 60%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.7396346Z (Reading database ... 65%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.7763648Z (Reading database ... 70%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.8126276Z (Reading database ... 75%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:37.9320100Z (Reading database ... 80%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.0753674Z (Reading database ... 85%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.2763935Z (Reading database ... 90%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.4355205Z (Reading database ... 95%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.4355765Z (Reading database ... 100%
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.4356505Z (Reading database ... 214874 files and directories currently installed.)
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.4402257Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-23ubuntu1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.4477835Z Unpacking fonts-ipafont-gothic (00303-23ubuntu1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.5704144Z Selecting previously unselected package fonts-freefont-ttf.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.5824403Z Preparing to unpack .../01-fonts-freefont-ttf_20211204+svn4273-4build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.5835156Z Unpacking fonts-freefont-ttf (20211204+svn4273-4build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.6787717Z Selecting previously unselected package fonts-tlwg-loma-otf.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.6905380Z Preparing to unpack .../02-fonts-tlwg-loma-otf_1%3a0.7.3-1build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.6915281Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.7082312Z Selecting previously unselected package fonts-unifont.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.7201355Z Preparing to unpack .../03-fonts-unifont_1%3a16.0.04-1build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.7285796Z Unpacking fonts-unifont (1:16.0.04-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.9315100Z Selecting previously unselected package fonts-wqy-zenhei.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.9429418Z Preparing to unpack .../04-fonts-wqy-zenhei_0.9.45-8build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:38.9539554Z Unpacking fonts-wqy-zenhei (0.9.45-8build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.1338848Z Preparing to unpack .../05-libpangocairo-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.1418733Z Unpacking libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.1946112Z Preparing to unpack .../06-libpangoft2-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.2088612Z Unpacking libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.5018452Z Preparing to unpack .../07-libpango-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.6291179Z Unpacking libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.6787836Z Selecting previously unselected package xfonts-encodings.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.6966443Z Preparing to unpack .../08-xfonts-encodings_1%3a1.0.5-0ubuntu3_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.6993072Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu3) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.8378273Z Selecting previously unselected package xfonts-utils.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.8504265Z Preparing to unpack .../09-xfonts-utils_1%3a7.7+7build1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.8784264Z Unpacking xfonts-utils (1:7.7+7build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.9612850Z Selecting previously unselected package xfonts-cyrillic.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.9740697Z Preparing to unpack .../10-xfonts-cyrillic_1%3a1.0.5+nmu1build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:39.9785199Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:40.1014896Z Selecting previously unselected package xfonts-scalable.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:40.1138641Z Preparing to unpack .../11-xfonts-scalable_1%3a1.0.3-1.3build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:40.1185481Z Unpacking xfonts-scalable (1:1.0.3-1.3build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:40.2160142Z Setting up libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:40.2202625Z Setting up fonts-wqy-zenhei (0.9.45-8build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:40.2596008Z Setting up fonts-freefont-ttf (20211204+svn4273-4build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:40.4786518Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:40.5791977Z Setting up xfonts-encodings (1:1.0.5-0ubuntu3) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:40.5885348Z Setting up fonts-ipafont-gothic (00303-23ubuntu1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:40.5942348Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:40.7785233Z Setting up libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:41.1287071Z Setting up libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:41.5195149Z Setting up fonts-unifont (1:16.0.04-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:41.6004107Z Setting up xfonts-utils (1:7.7+7build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:41.6135718Z Setting up xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:41.6514855Z Setting up xfonts-scalable (1:1.0.3-1.3build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:41.6847639Z Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:41.9012811Z Processing triggers for man-db (2.13.1-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:41.9033141Z Not building database; man-db/auto-update is not 'true'.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:41.9046484Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5040810Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5041663Z Running kernel seems to be up-to-date.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5042056Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5042237Z Restarting services...
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5107721Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5108356Z Service restarts being deferred:
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5111928Z  systemctl restart hosted-compute-agent.service
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5112205Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5112464Z No containers need to be restarted.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5112676Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5112858Z No user sessions are running outdated binaries.
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5113084Z 
+test	Chromium の OS のライブラリを入れる	2026-12-22T12:46:42.5113342Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+test	単体テストを回す	﻿2026-12-22T12:46:43.3051106Z ##[group]Run npm run test:unit 2>&1 | tee test.log
+test	単体テストを回す	2026-12-22T12:46:43.3051667Z npm run test:unit 2>&1 | tee test.log
+test	単体テストを回す	2026-12-22T12:46:43.3076126Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+test	単体テストを回す	2026-12-22T12:46:43.3076498Z env:
+test	単体テストを回す	2026-12-22T12:46:43.3076719Z   LAYER: unit
+test	単体テストを回す	2026-12-22T12:46:43.3076932Z   PATHS: 
+test	単体テストを回す	2026-12-22T12:46:43.3077136Z ##[endgroup]
+test	単体テストを回す	2026-12-22T12:46:43.3935288Z 
+test	単体テストを回す	2026-12-22T12:46:43.3935695Z > test:unit
+test	単体テストを回す	2026-12-22T12:46:43.3936201Z > vitest run --project 'unit*'
+test	単体テストを回す	2026-12-22T12:46:43.3936506Z 
+test	単体テストを回す	2026-12-22T12:46:44.0488509Z 
+test	単体テストを回す	2026-12-22T12:46:44.0489933Z  RUN  v5.0.4 /home/runner/work/mdmark/mdmark
+test	単体テストを回す	2026-12-22T12:46:44.0490755Z 
+test	単体テストを回す	2026-12-22T12:46:45.9934494Z  ✓  unit  tests/unit/src/table/table.part.test.ts (66 tests) 536ms
+test	単体テストを回す	2026-12-22T12:46:45.9945270Z    ✓ test_render_table 447ms
+test	単体テストを回す	2026-12-22T12:46:45.9946790Z  ✓  unit  tests/unit/src/map/layout.test.ts (42 tests) 579ms
+test	単体テストを回す	2026-12-22T12:46:45.9948213Z    ✓ test_layout_map 345ms
+test	単体テストを回す	2026-12-22T12:46:48.3875703Z  ✓  unit  tests/unit/src/map/map.part.test.ts (73 tests) 2930ms
+test	単体テストを回す	2026-12-22T12:46:48.3877277Z    ✓ test_render_map_flow 798ms
+test	単体テストを回す	2026-12-22T12:46:48.3878328Z    ✓ test_render_map_sequence_when_wire_hit_segments 543ms
+test	単体テストを回す	2026-12-22T12:46:49.3494144Z stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-22T12:46:49.3542901Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:46:49.3683519Z stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-22T12:46:49.3684840Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:46:49.3962810Z stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-22T12:46:49.4022485Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:46:49.4112831Z stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-22T12:46:49.4173103Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:46:49.4178838Z stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-22T12:46:49.4207613Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:46:49.4266361Z stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-22T12:46:49.4322536Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:46:49.4384533Z stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-22T12:46:49.4427297Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:46:51.0123358Z  ✓  unit  tests/unit/src/table/table.syntax.test.ts (36 tests) 412ms
+test	単体テストを回す	2026-12-22T12:46:51.9483703Z  ✓  unit  tests/unit/src/config-files.test.ts (48 tests) 385ms
+test	単体テストを回す	2026-12-22T12:46:52.0973689Z  ✓  unit  tests/unit/src/cli/check.test.ts (40 tests) 4368ms
+test	単体テストを回す	2026-12-22T12:46:52.1041864Z    ✓ test_run_check 3217ms
+test	単体テストを回す	2026-12-22T12:46:52.5746549Z stderr | tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_closed_group_measured
+test	単体テストを回す	2026-12-22T12:46:52.5832379Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:46:52.6912890Z stderr | tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_content_in_bottom_padding
+test	単体テストを回す	2026-12-22T12:46:52.6963670Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:46:52.8353245Z stderr | tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_centered_content_overflows
+test	単体テストを回す	2026-12-22T12:46:52.8446905Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:46:52.9345423Z  ✓  unit-browser (chromium)  tests/unit/src/table/table.interact.browser.test.ts (114 tests) 5344ms
+test	単体テストを回す	2026-12-22T12:46:52.9393435Z    ✓ test_attach_tables_when_cell_has_term 425ms
+test	単体テストを回す	2026-12-22T12:46:53.5302248Z  ✓  unit  tests/unit/src/knowledge/matches.test.ts (21 tests) 675ms
+test	単体テストを回す	2026-12-22T12:46:53.5373390Z    ✓ test_collect_matches_ignores_avoided_terms 543ms
+test	単体テストを回す	2026-12-22T12:46:54.1159457Z  ✓  unit-browser (chromium)  tests/unit/src/map/flow-view.browser.test.ts (28 tests) 5279ms
+test	単体テストを回す	2026-12-22T12:46:54.1185627Z    ✓ test_attach_map_flow_when_toggle 361ms
+test	単体テストを回す	2026-12-22T12:46:54.1213686Z    ✓ test_attach_map_flow_when_walk_keeps_zoom 2608ms
+test	単体テストを回す	2026-12-22T12:46:54.1217486Z    ✓ test_attach_map_flow_when_changes 432ms
+test	単体テストを回す	2026-12-22T12:46:54.1463263Z  ✓  unit-browser (chromium)  tests/unit/src/mount.browser.test.ts (65 tests) 6533ms
+test	単体テストを回す	2026-12-22T12:46:54.1490373Z    ✓ test_mount 423ms
+test	単体テストを回す	2026-12-22T12:46:54.1491764Z    ✓ test_mount_when_mermaid 1227ms
+test	単体テストを回す	2026-12-22T12:46:54.1522649Z    ✓ test_mount_when_plain_mermaid_styled 399ms
+test	単体テストを回す	2026-12-22T12:46:54.1553018Z    ✓ test_mount_when_document_key_restores_map_and_sizes 1440ms
+test	単体テストを回す	2026-12-22T12:46:54.4866463Z  ✓  unit  tests/unit/src/diagram/diagram.part.test.ts (24 tests) 376ms
+test	単体テストを回す	2026-12-22T12:46:54.9047003Z  ✓  unit-browser (chromium)  tests/unit/src/table/table-width.interact.browser.test.ts (22 tests) 1266ms
+test	単体テストを回す	2026-12-22T12:46:56.5583940Z  ✓  unit-browser (chromium)  tests/unit/src/diagram/diagram.interact.browser.test.ts (25 tests) 874ms
+test	単体テストを回す	2026-12-22T12:46:56.6617712Z  ✓  unit-browser (chromium)  tests/unit/src/comments/index.browser.test.ts (27 tests) 1829ms
+test	単体テストを回す	2026-12-22T12:46:57.3144237Z  ✓  unit-browser (chromium)  tests/unit/src/section/side-toc.interact.browser.test.ts (32 tests) 1783ms
+test	単体テストを回す	2026-12-22T12:46:57.3173936Z    ✓ test_attach_side_toc_when_heading_in_unselected_tab 306ms
+test	単体テストを回す	2026-12-22T12:46:57.3254185Z    ✓ test_attach_side_toc_when_pinned_keeps_end 334ms
+test	単体テストを回す	2026-12-22T12:46:57.5107344Z  ✓  unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts (26 tests) 333ms
+test	単体テストを回す	2026-12-22T12:46:57.5775696Z  ✓  unit-browser (chromium)  tests/unit/src/shared/zoom.interact.browser.test.ts (30 tests) 259ms
+test	単体テストを回す	2026-12-22T12:46:58.5934925Z  ✓  unit-browser (chromium)  tests/unit/src/table/mdmark-table.interact.browser.test.ts (20 tests) 294ms
+test	単体テストを回す	2026-12-22T12:46:58.6563562Z  ✓  unit-browser (chromium)  tests/unit/src/tabs/tabs.interact.browser.test.ts (27 tests) 598ms
+test	単体テストを回す	2026-12-22T12:46:58.7947811Z  ✓  unit  tests/unit/src/cli/export.test.ts (29 tests) 6522ms
+test	単体テストを回す	2026-12-22T12:46:58.7949348Z    ✓ test_prepare_embeds 5455ms
+test	単体テストを回す	2026-12-22T12:46:59.0205069Z  ✓  unit  tests/unit/src/cli/upgrade.test.ts (26 tests) 4084ms
+test	単体テストを回す	2026-12-22T12:46:59.0254576Z    ✓ test_write_config_version 1566ms
+test	単体テストを回す	2026-12-22T12:46:59.0266917Z    ✓ test_run_upgrade_when_local_newer 1357ms
+test	単体テストを回す	2026-12-22T12:46:59.1535763Z  ✓  unit  tests/unit/scripts/build.test.ts (38 tests) 12197ms
+test	単体テストを回す	2026-12-22T12:46:59.1573001Z    ✓ test_main 3270ms
+test	単体テストを回す	2026-12-22T12:46:59.1582938Z    ✓ test_main_when_version_given 338ms
+test	単体テストを回す	2026-12-22T12:46:59.1586427Z    ✓ test_main_when_guide_index_invalid 467ms
+test	単体テストを回す	2026-12-22T12:46:59.1587632Z    ✓ test_main_when_api_missing_in_baseline_browser 381ms
+test	単体テストを回す	2026-12-22T12:46:59.1588588Z    ✓ test_build_dist 385ms
+test	単体テストを回す	2026-12-22T12:46:59.1589460Z    ✓ test_build_dist_when_nested_css 468ms
+test	単体テストを回す	2026-12-22T12:46:59.1590383Z    ✓ test_build_dist_when_postcss_imported 476ms
+test	単体テストを回す	2026-12-22T12:46:59.1591362Z    ✓ test_build_dist_when_cli_and_viewer 543ms
+test	単体テストを回す	2026-12-22T12:46:59.1592635Z    ✓ test_emit_declarations 4260ms
+test	単体テストを回す	2026-12-22T12:46:59.1593636Z    ✓ test_emit_declarations_when_type_error 304ms
+test	単体テストを回す	2026-12-22T12:46:59.3477025Z  ✓  unit-browser (chromium)  tests/unit/src/diff/blocks.browser.test.ts (22 tests) 202ms
+test	単体テストを回す	2026-12-22T12:46:59.4053179Z  ✓  unit  tests/unit/src/table/mdmark-table.logic.test.ts (36 tests) 166ms
+test	単体テストを回す	2026-12-22T12:46:59.4709396Z  ✓  unit  tests/unit/src/knowledge/check.test.ts (27 tests) 57ms
+test	単体テストを回す	2026-12-22T12:47:00.1073655Z  ✓  unit  tests/unit/src/code-block/code-block.syntax.test.ts (36 tests) 167ms
+test	単体テストを回す	2026-12-22T12:47:00.3984016Z  ✓  unit-browser (chromium)  tests/unit/src/table/mdmark-table.element.browser.test.ts (20 tests) 1107ms
+test	単体テストを回す	2026-12-22T12:47:00.5314875Z  ✓  unit  tests/unit/src/map/convert.test.ts (22 tests) 243ms
+test	単体テストを回す	2026-12-22T12:47:00.8933578Z  ✓  unit  tests/unit/src/map/check.test.ts (27 tests) 483ms
+test	単体テストを回す	2026-12-22T12:47:01.0873936Z  ✓  unit-browser (chromium)  tests/unit/src/diff/panel.browser.test.ts (14 tests) 864ms
+test	単体テストを回す	2026-12-22T12:47:01.2942107Z  ✓  unit  tests/unit/src/code-block/code-block.part.test.ts (22 tests) 36ms
+test	単体テストを回す	2026-12-22T12:47:01.4345782Z  ✓  unit-browser (chromium)  tests/unit/src/section/section.interact.browser.test.ts (21 tests) 493ms
+test	単体テストを回す	2026-12-22T12:47:01.4463108Z  ✓  unit  tests/unit/src/plugin/templates.test.ts (30 tests) 358ms
+test	単体テストを回す	2026-12-22T12:47:02.4172565Z  ✓  unit-browser (chromium)  tests/unit/src/views/index.browser.test.ts (15 tests) 1071ms
+test	単体テストを回す	2026-12-22T12:47:02.4182056Z    ✓ test_draw_view_when_drag_scroll 877ms
+test	単体テストを回す	2026-12-22T12:47:02.6185782Z  ✓  unit  tests/unit/src/knowledge/dictionary.test.ts (20 tests) 233ms
+test	単体テストを回す	2026-12-22T12:47:02.9412718Z  ✓  unit  tests/unit/src/plugin/setup/server.test.ts (17 tests) 2953ms
+test	単体テストを回す	2026-12-22T12:47:02.9438602Z    ✓ test_build_tmux_args 499ms
+test	単体テストを回す	2026-12-22T12:47:02.9462791Z    ✓ test_start_with_tmux 1284ms
+test	単体テストを回す	2026-12-22T12:47:02.9522703Z    ✓ test_list_tool_names 674ms
+test	単体テストを回す	2026-12-22T12:47:03.0946456Z  ✓  unit  tests/unit/vscode/src/config.test.ts (26 tests) 763ms
+test	単体テストを回す	2026-12-22T12:47:03.0969773Z    ✓ test_resolve_config_path 517ms
+test	単体テストを回す	2026-12-22T12:47:03.9493482Z  ✓  unit  tests/unit/src/cli/embed.test.ts (25 tests) 554ms
+test	単体テストを回す	2026-12-22T12:47:03.9514609Z    ✓ test_used_parts 306ms
+test	単体テストを回す	2026-12-22T12:47:04.0767053Z  ✓  unit  tests/unit/src/media/image.syntax.test.ts (22 tests) 149ms
+test	単体テストを回す	2026-12-22T12:47:04.1105001Z  ✓  unit-browser (chromium)  tests/unit/src/mermaid.browser.test.ts (24 tests) 5515ms
+test	単体テストを回す	2026-12-22T12:47:04.1112679Z    ✓ test_attach_mermaid 2619ms
+test	単体テストを回す	2026-12-22T12:47:04.1113987Z    ✓ test_attach_mermaid_when_scheme_changed 447ms
+test	単体テストを回す	2026-12-22T12:47:04.1115095Z    ✓ test_draw_mermaid_diagram_when_end_in_name 363ms
+test	単体テストを回す	2026-12-22T12:47:04.1140196Z  ✓  unit-browser (chromium)  tests/unit/src/comments/mdmark-comments.element.browser.test.ts (17 tests) 570ms
+test	単体テストを回す	2026-12-22T12:47:04.5119461Z  ✓  unit  tests/unit/src/diagram/chart.part.test.ts (15 tests) 135ms
+test	単体テストを回す	2026-12-22T12:47:04.8762423Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx (16 tests) 2478ms
+test	単体テストを回す	2026-12-22T12:47:04.8782068Z    ✓ test_panel_screen_when_rendered 602ms
+test	単体テストを回す	2026-12-22T12:47:04.8832292Z    ✓ test_panel_screen_when_reload_clicked 426ms
+test	単体テストを回す	2026-12-22T12:47:04.9795754Z  ✓  unit  tests/unit/src/plugin/tools.test.ts (21 tests) 1873ms
+test	単体テストを回す	2026-12-22T12:47:04.9822572Z    ✓ test_call_tool 729ms
+test	単体テストを回す	2026-12-22T12:47:04.9902614Z    ✓ test_run_check_tool_when_base_given 501ms
+test	単体テストを回す	2026-12-22T12:47:05.0993005Z stderr | tests/unit/src/render/sanitize.test.ts > test_resolve_id_href
+test	単体テストを回す	2026-12-22T12:47:05.0995611Z [mdmark] resolveIdLink が例外を投げました Error: boom
+test	単体テストを回す	2026-12-22T12:47:05.0998084Z     at resolveIdLink (/home/runner/work/mdmark/mdmark/tests/unit/src/render/sanitize.test.ts:482:35)
+test	単体テストを回す	2026-12-22T12:47:05.1002057Z     at resolveIdHref (/home/runner/work/mdmark/mdmark/src/render/sanitize.ts:393:16)
+test	単体テストを回す	2026-12-22T12:47:05.1004303Z     at /home/runner/work/mdmark/mdmark/tests/unit/src/render/sanitize.test.ts:494:19
+test	単体テストを回す	2026-12-22T12:47:05.1036624Z     at Array.map (<anonymous>)
+test	単体テストを回す	2026-12-22T12:47:05.1049616Z     at /home/runner/work/mdmark/mdmark/tests/unit/src/render/sanitize.test.ts:494:5
+test	単体テストを回す	2026-12-22T12:47:05.1051182Z     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+test	単体テストを回す	2026-12-22T12:47:05.1052901Z     at async file:///home/runner/work/mdmark/mdmark/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20
+test	単体テストを回す	2026-12-22T12:47:05.1055510Z 
+test	単体テストを回す	2026-12-22T12:47:05.1056577Z  ✓  unit  tests/unit/src/render/sanitize.test.ts (24 tests) 227ms
+test	単体テストを回す	2026-12-22T12:47:05.4334187Z  ✓  unit  tests/unit/src/knowledge/aliases.test.ts (15 tests) 118ms
+test	単体テストを回す	2026-12-22T12:47:05.4693715Z  ✓  unit  tests/unit/src/cli/migrations.test.ts (23 tests) 1184ms
+test	単体テストを回す	2026-12-22T12:47:05.4716919Z    ✓ test_load_migration_versions_when_steps_invalid 961ms
+test	単体テストを回す	2026-12-22T12:47:05.6057385Z  ✓  unit-browser (chromium)  tests/unit/src/footnote/footnote.interact.browser.test.ts (12 tests) 367ms
+test	単体テストを回す	2026-12-22T12:47:05.8178290Z  ✓  unit  tests/unit/src/config.test.ts (22 tests) 104ms
+test	単体テストを回す	2026-12-22T12:47:05.8717596Z stderr | tests/unit/src/views/mdmark-view.element.browser.test.ts > test_apply_stacked_when_resized
+test	単体テストを回す	2026-12-22T12:47:05.8751815Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:47:05.9004033Z stderr | tests/unit/src/views/mdmark-view.element.browser.test.ts > test_apply_stacked_when_resized
+test	単体テストを回す	2026-12-22T12:47:05.9015876Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:47:05.9352592Z  ✓  unit-browser (chromium)  tests/unit/src/knowledge/term.interact.browser.test.ts (12 tests) 858ms
+test	単体テストを回す	2026-12-22T12:47:05.9395736Z    ✓ test_attach_term_tips_when_no_room_above 565ms
+test	単体テストを回す	2026-12-22T12:47:05.9454319Z  ✓  unit-browser (chromium)  tests/unit/src/views/mdmark-view.element.browser.test.ts (15 tests) 419ms
+test	単体テストを回す	2026-12-22T12:47:06.2093353Z  ✓  unit  tests/unit/src/knowledge/term.syntax.test.ts (14 tests) 188ms
+test	単体テストを回す	2026-12-22T12:47:06.3953788Z  ✓  unit  tests/unit/src/comments/comment-list.part.test.ts (8 tests) 273ms
+test	単体テストを回す	2026-12-22T12:47:06.4333488Z  ✓  unit-browser (chromium)  tests/unit/src/mount-parts.browser.test.ts (17 tests) 649ms
+test	単体テストを回す	2026-12-22T12:47:06.7014011Z  ✓  unit-browser (chromium)  tests/unit/src/diagram/diagram-tips.interact.browser.test.ts (13 tests) 252ms
+test	単体テストを回す	2026-12-22T12:47:06.7587223Z  ✓  unit  tests/unit/scripts/npm-package.test.ts (21 tests) 182ms
+test	単体テストを回す	2026-12-22T12:47:06.9793255Z  ✓  unit  tests/unit/src/mdmark-style/blocks.test.ts (21 tests) 318ms
+test	単体テストを回す	2026-12-22T12:47:07.4332191Z  ✓  unit  tests/unit/src/render/mark-schema.test.ts (10 tests) 200ms
+test	単体テストを回す	2026-12-22T12:47:07.5064249Z  ✓  unit  tests/unit/src/map/flowchart.test.ts (20 tests) 149ms
+test	単体テストを回す	2026-12-22T12:47:07.6393942Z  ✓  unit-browser (chromium)  tests/unit/src/table/table-resize.interact.browser.test.ts (11 tests) 183ms
+test	単体テストを回す	2026-12-22T12:47:07.8603675Z  ✓  unit  tests/unit/src/knowledge/term-tip.part.test.ts (10 tests) 87ms
+test	単体テストを回す	2026-12-22T12:47:08.2056994Z  ✓  unit  tests/unit/src/map/class-diagram.test.ts (15 tests) 406ms
+test	単体テストを回す	2026-12-22T12:47:08.2115221Z    ✓ test_parse_class_diagram 369ms
+test	単体テストを回す	2026-12-22T12:47:08.2766417Z  ✓  unit-browser (chromium)  tests/unit/src/map/sequence-view.browser.test.ts (15 tests) 848ms
+test	単体テストを回す	2026-12-22T12:47:08.3644978Z  ✓  unit-browser (chromium)  tests/unit/src/map/drag.browser.test.ts (18 tests) 83ms
+test	単体テストを回す	2026-12-22T12:47:08.3813151Z  ✓  unit-browser (chromium)  tests/unit/src/map/index.browser.test.ts (19 tests) 1516ms
+test	単体テストを回す	2026-12-22T12:47:08.3842060Z    ✓ test_attach_map 684ms
+test	単体テストを回す	2026-12-22T12:47:08.7020355Z  ✓  unit  tests/unit/src/mdmark-style/reply.test.ts (17 tests) 3061ms
+test	単体テストを回す	2026-12-22T12:47:08.7077344Z    ✓ test_render_reply_when_disabled 1118ms
+test	単体テストを回す	2026-12-22T12:47:08.7092905Z    ✓ test_render_reply_when_over_limit 1890ms
+test	単体テストを回す	2026-12-22T12:47:08.8726596Z  ✓  unit  tests/unit/src/render/marks.test.ts (14 tests) 422ms
+test	単体テストを回す	2026-12-22T12:47:08.8762604Z    ✓ test_take_marks 307ms
+test	単体テストを回す	2026-12-22T12:47:09.1203746Z  ✓  unit  tests/unit/src/footnote/footnote.syntax.test.ts (16 tests) 206ms
+test	単体テストを回す	2026-12-22T12:47:09.4193459Z  ✓  unit  tests/unit/src/knowledge/glossary.syntax.test.ts (13 tests) 385ms
+test	単体テストを回す	2026-12-22T12:47:09.4219958Z    ✓ test_read_glossary_table 322ms
+test	単体テストを回す	2026-12-22T12:47:09.6269196Z  ✓  unit-browser (chromium)  tests/unit/src/interact.browser.test.ts (13 tests) 639ms
+test	単体テストを回す	2026-12-22T12:47:09.6288878Z    ✓ test_attach_interactions 339ms
+test	単体テストを回す	2026-12-22T12:47:09.6390781Z  ✓  unit  tests/unit/src/knowledge/references.test.ts (17 tests) 188ms
+test	単体テストを回す	2026-12-22T12:47:09.7283585Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts (20 tests) 1141ms
+test	単体テストを回す	2026-12-22T12:47:09.7288277Z    ✓ test_inspect_when_play 1036ms
+test	単体テストを回す	2026-12-22T12:47:10.1170029Z  ✓  unit-browser (chromium)  tests/unit/src/libraries.browser.test.ts (12 tests) 126ms
+test	単体テストを回す	2026-12-22T12:47:10.1546281Z  ✓  unit  tests/unit/src/comments/comment.part.test.ts (17 tests) 191ms
+test	単体テストを回す	2026-12-22T12:47:10.2100584Z  ✓  unit  tests/unit/src/embedded-html/embedded-html.syntax.test.ts (14 tests) 127ms
+test	単体テストを回す	2026-12-22T12:47:10.3504041Z  ✓  unit-browser (chromium)  tests/unit/src/map/mindmap-view.browser.test.ts (12 tests) 902ms
+test	単体テストを回す	2026-12-22T12:47:10.5340660Z  ✓  unit  tests/unit/src/knowledge/index-shape.test.ts (12 tests) 33ms
+test	単体テストを回す	2026-12-22T12:47:10.9859535Z  ✓  unit-browser (chromium)  tests/unit/src/comments/bubble.browser.test.ts (8 tests) 353ms
+test	単体テストを回す	2026-12-22T12:47:11.1063566Z  ✓  unit  tests/unit/src/syntax-definitions.test.ts (13 tests) 526ms
+test	単体テストを回す	2026-12-22T12:47:11.4635578Z  ✓  unit-browser (chromium)  tests/unit/src/viewer/bundle.browser.test.ts (12 tests) 766ms
+test	単体テストを回す	2026-12-22T12:47:11.5926544Z  ✓  unit  tests/unit/scripts/storybook-render.test.ts (17 tests) 2304ms
+test	単体テストを回す	2026-12-22T12:47:11.5983076Z    ✓ test_render_part_when_notice 1726ms
+test	単体テストを回す	2026-12-22T12:47:11.6078673Z    ✓ test_create_render_server_when_media_resize_script 322ms
+test	単体テストを回す	2026-12-22T12:47:11.6317163Z  ✓  unit  tests/unit/src/views/view.part.test.ts (13 tests) 163ms
+test	単体テストを回す	2026-12-22T12:47:11.6795486Z  ✓  unit  tests/unit/src/render/index.test.ts (13 tests) 812ms
+test	単体テストを回す	2026-12-22T12:47:11.6843229Z    ✓ test_render 648ms
+test	単体テストを回す	2026-12-22T12:47:11.8480945Z  ✓  unit-browser (chromium)  tests/unit/src/table/table-sticky.interact.browser.test.ts (9 tests) 1376ms
+test	単体テストを回す	2026-12-22T12:47:11.8491364Z    ✓ test_attach_sticky_rows_when_timeline 301ms
+test	単体テストを回す	2026-12-22T12:47:11.9706209Z  ✓  unit-browser (chromium)  tests/unit/src/code-block/code-block.interact.browser.test.ts (10 tests) 257ms
+test	単体テストを回す	2026-12-22T12:47:12.1434995Z  ✓  unit  tests/unit/src/compare/compare.part.test.ts (9 tests) 38ms
+test	単体テストを回す	2026-12-22T12:47:12.3243459Z  ✓  unit-browser (chromium)  tests/unit/src/tree/tree.interact.browser.test.ts (8 tests) 162ms
+test	単体テストを回す	2026-12-22T12:47:12.5033964Z  ✓  unit  tests/unit/src/footnote/annotations.syntax.test.ts (13 tests) 190ms
+test	単体テストを回す	2026-12-22T12:47:12.8662110Z  ✓  unit  tests/unit/src/tree/tree.part.test.ts (9 tests) 162ms
+test	単体テストを回す	2026-12-22T12:47:12.9273426Z  ✓  unit  tests/unit/scripts/baseline.test.ts (19 tests) 699ms
+test	単体テストを回す	2026-12-22T12:47:13.2983651Z  ✓  unit  tests/unit/src/map/axis-grid.test.ts (11 tests) 59ms
+test	単体テストを回す	2026-12-22T12:47:13.3664771Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts (15 tests) 100ms
+test	単体テストを回す	2026-12-22T12:47:13.3753490Z  ✓  unit-browser (chromium)  tests/unit/src/diff/minimap.browser.test.ts (7 tests) 277ms
+test	単体テストを回す	2026-12-22T12:47:13.5282110Z  ✓  unit  tests/unit/src/tabs/tabs.syntax.test.ts (15 tests) 149ms
+test	単体テストを回す	2026-12-22T12:47:14.0793909Z  ✓  unit-browser (chromium)  tests/unit/src/highlight.browser.test.ts (9 tests) 89ms
+test	単体テストを回す	2026-12-22T12:47:14.2420688Z  ✓  unit  tests/unit/src/tree/tree.syntax.test.ts (14 tests) 187ms
+test	単体テストを回す	2026-12-22T12:47:14.6783890Z  ✓  unit  tests/unit/src/render/parser.test.ts (18 tests) 733ms
+test	単体テストを回す	2026-12-22T12:47:14.6862856Z    ✓ test_create_parser_when_task_list 560ms
+test	単体テストを回す	2026-12-22T12:47:14.7773615Z  ✓  unit  tests/unit/src/cli/build.test.ts (11 tests) 1529ms
+test	単体テストを回す	2026-12-22T12:47:14.7832648Z    ✓ test_run_build 896ms
+test	単体テストを回す	2026-12-22T12:47:14.8660454Z  ✓  unit  tests/unit/src/footnote/footnote.part.test.ts (9 tests) 139ms
+test	単体テストを回す	2026-12-22T12:47:15.1823966Z  ✓  unit-browser (chromium)  tests/unit/src/media/media-resize.interact.browser.test.ts (8 tests) 249ms
+test	単体テストを回す	2026-12-22T12:47:15.1951622Z  ✓  unit  tests/unit/src/section/side-toc.part.test.ts (9 tests) 58ms
+test	単体テストを回す	2026-12-22T12:47:15.3361090Z  ✓  unit-browser (chromium)  tests/unit/src/map/c4-view.browser.test.ts (11 tests) 813ms
+test	単体テストを回す	2026-12-22T12:47:15.3435177Z    ✓ test_attach_map_c4 446ms
+test	単体テストを回す	2026-12-22T12:47:15.3717966Z  ✓  unit-browser (chromium)  tests/unit/src/map/mdmark-map.element.browser.test.ts (10 tests) 2109ms
+test	単体テストを回す	2026-12-22T12:47:15.3733274Z    ✓ test_render_now_when_unsupported_drawn_by_mermaid 791ms
+test	単体テストを回す	2026-12-22T12:47:15.3794546Z    ✓ test_render_now_when_fill 351ms
+test	単体テストを回す	2026-12-22T12:47:15.4263038Z  ✓  unit  tests/unit/src/knowledge/positions.test.ts (5 tests) 152ms
+test	単体テストを回す	2026-12-22T12:47:15.6630728Z  ✓  unit  tests/unit/src/diff/compute.test.ts (10 tests) 123ms
+test	単体テストを回す	2026-12-22T12:47:15.7343727Z  ✓  unit  tests/unit/src/markdown/pure-markdown.test.ts (9 tests) 677ms
+test	単体テストを回す	2026-12-22T12:47:15.7356619Z    ✓ test_to_pure_markdown 588ms
+test	単体テストを回す	2026-12-22T12:47:15.8579324Z  ✓  unit  tests/unit/src/map/structure.test.ts (15 tests) 31ms
+test	単体テストを回す	2026-12-22T12:47:16.0181822Z  ✓  unit  tests/unit/src/part-modules.test.ts (11 tests) 33ms
+test	単体テストを回す	2026-12-22T12:47:16.0813298Z  ✓  unit  tests/unit/scripts/build-plugin.test.ts (11 tests) 115ms
+test	単体テストを回す	2026-12-22T12:47:16.2459523Z  ✓  unit  tests/unit/src/map/state.test.ts (13 tests) 25ms
+test	単体テストを回す	2026-12-22T12:47:16.4193601Z  ✓  unit  tests/unit/src/map/packet.test.ts (10 tests) 32ms
+test	単体テストを回す	2026-12-22T12:47:16.4510608Z  ✓  unit-browser (chromium)  tests/unit/src/comments/margin.browser.test.ts (10 tests) 571ms
+test	単体テストを回す	2026-12-22T12:47:16.6164516Z  ✓  unit-browser (chromium)  tests/unit/src/code-block/code-fold.interact.browser.test.ts (7 tests) 94ms
+test	単体テストを回す	2026-12-22T12:47:16.8206896Z  ✓  unit  tests/unit/src/mdmark-style/document-parts.test.ts (6 tests) 488ms
+test	単体テストを回す	2026-12-22T12:47:16.8220038Z    ✓ test_render_steps 460ms
+test	単体テストを回す	2026-12-22T12:47:17.1951194Z  ✓  unit-browser (chromium)  tests/unit/src/media/lightbox.interact.browser.test.ts (8 tests) 808ms
+test	単体テストを回す	2026-12-22T12:47:17.2017517Z    ✓ test_attach_lightbox_when_closed 373ms
+test	単体テストを回す	2026-12-22T12:47:17.4573400Z  ✓  unit  tests/unit/src/cli/markdown-check.test.ts (10 tests) 917ms
+test	単体テストを回す	2026-12-22T12:47:17.4643003Z    ✓ test_check_markdown_source 725ms
+test	単体テストを回す	2026-12-22T12:47:17.8784542Z  ✓  unit  tests/unit/src/map/map.syntax.test.ts (10 tests) 159ms
+test	単体テストを回す	2026-12-22T12:47:17.9390390Z  ✓  unit  tests/unit/src/shared/document-state.logic.test.ts (11 tests) 57ms
+test	単体テストを回す	2026-12-22T12:47:17.9878890Z  ✓  unit  tests/unit/migrations/retired-diagrams.test.ts (5 tests) 1048ms
+test	単体テストを回す	2026-12-22T12:47:17.9909842Z    ✓ test_migrate_retired_diagrams 325ms
+test	単体テストを回す	2026-12-22T12:47:17.9957571Z    ✓ test_migrate_retired_diagrams_when_bundled 606ms
+test	単体テストを回す	2026-12-22T12:47:18.2526936Z  ✓  unit  tests/unit/vscode/src/export/html.test.ts (9 tests) 60ms
+test	単体テストを回す	2026-12-22T12:47:19.2140488Z  ✓  unit  tests/unit/src/diagram/definition.test.ts (11 tests) 24ms
+test	単体テストを回す	2026-12-22T12:47:19.2153993Z  ✓  unit-browser (chromium)  tests/unit/src/map/class-view.browser.test.ts (7 tests) 543ms
+test	単体テストを回す	2026-12-22T12:47:19.2154982Z    ✓ test_attach_map_class 454ms
+test	単体テストを回す	2026-12-22T12:47:20.5718151Z  ✓  unit-browser (chromium)  tests/unit/src/map/export.browser.test.ts (11 tests) 2101ms
+test	単体テストを回す	2026-12-22T12:47:20.5722061Z    ✓ test_export_map_svg 795ms
+test	単体テストを回す	2026-12-22T12:47:20.5725346Z    ✓ test_export_map_svg_when_pseudo_element 500ms
+test	単体テストを回す	2026-12-22T12:47:20.7463709Z  ✓  unit  tests/unit/src/cli/traces.test.ts (10 tests) 19ms
+test	単体テストを回す	2026-12-22T12:47:20.9283363Z  ✓  unit  tests/unit/src/map/mindmap-layout.test.ts (5 tests) 178ms
+test	単体テストを回す	2026-12-22T12:47:21.0362711Z  ✓  unit  tests/unit/src/plugin/guide-notice.test.ts (9 tests) 249ms
+test	単体テストを回す	2026-12-22T12:47:21.3342303Z  ✓  unit-browser (chromium)  tests/unit/src/html-scripts.browser.test.ts (9 tests) 3188ms
+test	単体テストを回す	2026-12-22T12:47:21.3356741Z    ✓ test_run_html_scripts 3121ms
+test	単体テストを回す	2026-12-22T12:47:21.6010509Z  ✓  unit-browser (chromium)  tests/unit/src/map/axis-grid-view.browser.test.ts (5 tests) 441ms
+test	単体テストを回す	2026-12-22T12:47:21.6409902Z  ✓  unit-browser (chromium)  tests/unit/src/comments/anchor.browser.test.ts (14 tests) 22ms
+test	単体テストを回す	2026-12-22T12:47:21.6713141Z  ✓  unit  tests/unit/src/mdmark-style/user-message.test.ts (8 tests) 511ms
+test	単体テストを回す	2026-12-22T12:47:21.6722947Z    ✓ test_render_user_message 487ms
+test	単体テストを回す	2026-12-22T12:47:21.7358505Z  ✓  unit  tests/unit/scripts/fake-npm-registry.test.ts (6 tests) 386ms
+test	単体テストを回す	2026-12-22T12:47:21.9514729Z  ✓  unit  tests/unit/src/views/view.syntax.test.ts (8 tests) 153ms
+test	単体テストを回す	2026-12-22T12:47:22.2558739Z  ✓  unit-browser (chromium)  tests/unit/src/table/table-tree.interact.browser.test.ts (7 tests) 850ms
+test	単体テストを回す	2026-12-22T12:47:22.2604751Z    ✓ test_attach_table_tree_when_folded 344ms
+test	単体テストを回す	2026-12-22T12:47:22.2920155Z  ✓  unit-browser (chromium)  tests/unit/src/shared/part-states.interact.browser.test.ts (10 tests) 41ms
+test	単体テストを回す	2026-12-22T12:47:22.8563124Z  ✓  unit-browser (chromium)  tests/unit/src/map/band.browser.test.ts (10 tests) 327ms
+test	単体テストを回す	2026-12-22T12:47:22.8652396Z  ✓  unit  tests/unit/scripts/migrations.test.ts (9 tests) 793ms
+test	単体テストを回す	2026-12-22T12:47:23.0253645Z  ✓  unit-browser (chromium)  tests/unit/src/code-block/code-preview.interact.browser.test.ts (6 tests) 91ms
+test	単体テストを回す	2026-12-22T12:47:23.3169111Z  ✓  unit  tests/unit/vscode/src/export/embed.test.ts (7 tests) 988ms
+test	単体テストを回す	2026-12-22T12:47:23.3170260Z    ✓ test_embed_local_libraries 881ms
+test	単体テストを回す	2026-12-22T12:47:23.4226881Z  ✓  unit  tests/unit/migrations/alias-rows.test.ts (6 tests) 133ms
+test	単体テストを回す	2026-12-22T12:47:23.5310741Z  ✓  unit  tests/unit/src/cli/export-markdown.test.ts (8 tests) 1401ms
+test	単体テストを回す	2026-12-22T12:47:23.5342207Z    ✓ test_run_export_markdown 999ms
+test	単体テストを回す	2026-12-22T12:47:23.5369839Z    ✓ test_run_export_markdown_when_document_missing 313ms
+test	単体テストを回す	2026-12-22T12:47:23.6891954Z stderr | tests/unit/src/compare/compare.interact.browser.test.ts > test_attach_compare_when_narrow
+test	単体テストを回す	2026-12-22T12:47:23.6968340Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:47:23.7275417Z stderr | tests/unit/src/compare/compare.interact.browser.test.ts > test_attach_compare_when_narrow
+test	単体テストを回す	2026-12-22T12:47:23.7308682Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:47:23.7882508Z stderr | tests/unit/src/compare/compare.interact.browser.test.ts > test_attach_compare_when_narrow_tabs
+test	単体テストを回す	2026-12-22T12:47:23.7883838Z [Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-22T12:47:23.8756016Z  ✓  unit-browser (chromium)  tests/unit/src/compare/rows.browser.test.ts (6 tests) 121ms
+test	単体テストを回す	2026-12-22T12:47:23.9379175Z  ✓  unit  tests/unit/src/markdown/pure-blocks.logic.test.ts (11 tests) 236ms
+test	単体テストを回す	2026-12-22T12:47:23.9833225Z  ✓  unit-browser (chromium)  tests/unit/src/compare/compare.interact.browser.test.ts (9 tests) 714ms
+test	単体テストを回す	2026-12-22T12:47:23.9839237Z    ✓ test_attach_compare 412ms
+test	単体テストを回す	2026-12-22T12:47:24.3946016Z  ✓  unit  tests/unit/src/compare/compare.syntax.test.ts (9 tests) 147ms
+test	単体テストを回す	2026-12-22T12:47:24.6381800Z  ✓  unit  tests/unit/src/render/includes.test.ts (8 tests) 123ms
+test	単体テストを回す	2026-12-22T12:47:24.7944454Z  ✓  unit-browser (chromium)  tests/unit/src/section/back-to-top.interact.browser.test.ts (6 tests) 534ms
+test	単体テストを回す	2026-12-22T12:47:25.0704064Z  ✓  unit-browser (chromium)  tests/unit/src/table/table-settings.interact.browser.test.ts (5 tests) 388ms
+test	単体テストを回す	2026-12-22T12:47:25.0833172Z  ✓  unit  tests/unit/src/map/er.test.ts (10 tests) 307ms
+test	単体テストを回す	2026-12-22T12:47:25.1412022Z  ✓  unit  tests/unit/src/plugin/http.test.ts (8 tests) 1042ms
+test	単体テストを回す	2026-12-22T12:47:25.1413166Z    ✓ test_route_request 691ms
+test	単体テストを回す	2026-12-22T12:47:25.1451225Z  ✓  unit  tests/unit/src/extensions.test.ts (10 tests) 67ms
+test	単体テストを回す	2026-12-22T12:47:25.5132129Z  ✓  unit-browser (chromium)  tests/unit/src/print.browser.test.ts (6 tests) 527ms
+test	単体テストを回す	2026-12-22T12:47:25.5144013Z    ✓ test_attach_print_when_syntax 417ms
+test	単体テストを回す	2026-12-22T12:47:25.5360086Z  ✓  unit  tests/unit/src/media/media.part.test.ts (8 tests) 184ms
+test	単体テストを回す	2026-12-22T12:47:25.6214815Z  ✓  unit  tests/unit/vscode/src/version.test.ts (10 tests) 192ms
+test	単体テストを回す	2026-12-22T12:47:25.7895378Z  ✓  unit  tests/unit/src/cli/assets.test.ts (9 tests) 312ms
+test	単体テストを回す	2026-12-22T12:47:26.0269495Z stderr | tests/unit/src/inline-icons.browser.test.ts > test_load_inline_icons_when_offline
+test	単体テストを回す	2026-12-22T12:47:26.0283029Z mdmark: Lucide のアイコンを読み込めません: https://cdn.jsdelivr.net/npm/lucide@1.59.0/dist/esm/icons/sailboat.mjs
+test	単体テストを回す	2026-12-22T12:47:26.0284611Z stderr | tests/unit/src/inline-icons.browser.test.ts > test_load_inline_icons_when_offline
+test	単体テストを回す	2026-12-22T12:47:26.0286000Z mdmark: Lucide のアイコンを読み込めません: https://cdn.jsdelivr.net/npm/lucide@1.59.0/dist/esm/icons/anchor.mjs
+test	単体テストを回す	2026-12-22T12:47:26.0392212Z  ✓  unit-browser (chromium)  tests/unit/src/inline-icons.browser.test.ts (9 tests) 151ms
+test	単体テストを回す	2026-12-22T12:47:26.1678311Z  ✓  unit  tests/unit/src/plugin/setup/write.test.ts (9 tests) 234ms
+test	単体テストを回す	2026-12-22T12:47:26.2267605Z  ✓  unit  tests/unit/src/map/c4.test.ts (11 tests) 195ms
+test	単体テストを回す	2026-12-22T12:47:26.4560584Z  ✓  unit  tests/unit/src/comments/spec.test.ts (10 tests) 36ms
+test	単体テストを回す	2026-12-22T12:47:26.6231770Z  ✓  unit-browser (chromium)  tests/unit/src/viewer/view-state.browser.test.ts (8 tests) 270ms
+test	単体テストを回す	2026-12-22T12:47:26.8028608Z  ✓  unit  tests/unit/vscode/src/preview/html.test.ts (7 tests) 37ms
+test	単体テストを回す	2026-12-22T12:47:27.3402825Z  ✓  unit-browser (chromium)  tests/unit/src/map/list.browser.test.ts (4 tests) 424ms
+test	単体テストを回す	2026-12-22T12:47:27.3432975Z    ✓ test_attach_map_list 364ms
+test	単体テストを回す	2026-12-22T12:47:27.4359218Z  ✓  unit  tests/unit/src/map/axis-grid-layout.test.ts (6 tests) 77ms
+test	単体テストを回す	2026-12-22T12:47:27.4843078Z  ✓  unit  tests/unit/migrations/retired-er.test.ts (4 tests) 927ms
+test	単体テストを回す	2026-12-22T12:47:27.4875701Z    ✓ test_migrate_retired_er 369ms
+test	単体テストを回す	2026-12-22T12:47:27.4898939Z    ✓ test_migrate_retired_er_when_bundled 503ms
+test	単体テストを回す	2026-12-22T12:47:27.8712141Z  ✓  unit  tests/unit/src/plugin/prompt.test.ts (9 tests) 130ms
+test	単体テストを回す	2026-12-22T12:47:27.9137250Z  ✓  unit-browser (chromium)  tests/unit/src/diagram/mdmark-graph.element.browser.test.ts (5 tests) 368ms
+test	単体テストを回す	2026-12-22T12:47:28.1234485Z  ✓  unit-browser (chromium)  tests/unit/src/diagram/diagram-resize.interact.browser.test.ts (5 tests) 73ms
+test	単体テストを回す	2026-12-22T12:47:28.1953833Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/assets.browser.test.ts (6 tests) 83ms
+test	単体テストを回す	2026-12-22T12:47:28.2943831Z  ✓  unit-browser (chromium)  tests/unit/src/media/media-modal.interact.browser.test.ts (6 tests) 2533ms
+test	単体テストを回す	2026-12-22T12:47:28.2972586Z    ✓ test_attach_media_modal 374ms
+test	単体テストを回す	2026-12-22T12:47:28.3002964Z    ✓ test_attach_media_modal_when_closed 634ms
+test	単体テストを回す	2026-12-22T12:47:28.3032583Z    ✓ test_attach_media_modal_when_arrow 323ms
+test	単体テストを回す	2026-12-22T12:47:28.3062486Z    ✓ test_attach_media_modal_when_cleaned_up 562ms
+test	単体テストを回す	2026-12-22T12:47:28.3092404Z    ✓ test_attach_media_modal_when_autoplay_off 448ms
+test	単体テストを回す	2026-12-22T12:47:28.9123494Z  ✓  unit  tests/unit/src/table/table-tree.syntax.test.ts (4 tests) 123ms
+test	単体テストを回す	2026-12-22T12:47:29.0492582Z  ✓  unit  tests/unit/src/plugin/mcp.test.ts (5 tests) 925ms
+test	単体テストを回す	2026-12-22T12:47:29.0519054Z    ✓ test_create_mcp_server 748ms
+test	単体テストを回す	2026-12-22T12:47:29.0923049Z  ✓  unit  tests/unit/vscode/src/export/dist.test.ts (5 tests) 3050ms
+test	単体テストを回す	2026-12-22T12:47:29.0943928Z    ✓ test_extension_bundle_keeps_dynamic_import 2791ms
+test	単体テストを回す	2026-12-22T12:47:29.4383821Z  ✓  unit  tests/unit/src/map/data.test.ts (10 tests) 46ms
+test	単体テストを回す	2026-12-22T12:47:29.4946783Z  ✓  unit-browser (chromium)  tests/unit/src/map/state-view.browser.test.ts (3 tests) 463ms
+test	単体テストを回す	2026-12-22T12:47:29.6513438Z  ✓  unit-browser (chromium)  tests/unit/src/map/er-view.browser.test.ts (4 tests) 403ms
+test	単体テストを回す	2026-12-22T12:47:29.7994947Z  ✓  unit-browser (chromium)  tests/unit/src/map/architecture-view.browser.test.ts (3 tests) 385ms
+test	単体テストを回す	2026-12-22T12:47:29.8028387Z    ✓ test_attach_map_architecture 309ms
+test	単体テストを回す	2026-12-22T12:47:29.9102291Z  ✓  unit  tests/unit/src/render/used.test.ts (8 tests) 587ms
+test	単体テストを回す	2026-12-22T12:47:29.9160562Z    ✓ test_used_library_marks 401ms
+test	単体テストを回す	2026-12-22T12:47:29.9598826Z  ✓  unit  tests/unit/src/diagram/diagram.syntax.test.ts (7 tests) 173ms
+test	単体テストを回す	2026-12-22T12:47:30.0061953Z  ✓  unit  tests/unit/src/plugin/session-start.test.ts (6 tests) 134ms
+test	単体テストを回す	2026-12-22T12:47:30.3573569Z  ✓  unit  tests/unit/src/shared/narrow.logic.test.ts (13 tests) 20ms
+test	単体テストを回す	2026-12-22T12:47:30.3882532Z  ✓  unit-browser (chromium)  tests/unit/src/viewer/index.browser.test.ts (3 tests) 312ms
+test	単体テストを回す	2026-12-22T12:47:30.6852381Z  ✓  unit  tests/unit/src/shared/notice.part.test.ts (9 tests) 30ms
+test	単体テストを回す	2026-12-22T12:47:30.7503179Z  ✓  unit  tests/unit/migrations/marker-json.test.ts (2 tests) 452ms
+test	単体テストを回す	2026-12-22T12:47:30.7506151Z    ✓ test_migrate_document_marks 410ms
+test	単体テストを回す	2026-12-22T12:47:30.9098760Z  ✓  unit  tests/unit/src/plugin/arguments.test.ts (11 tests) 734ms
+test	単体テストを回す	2026-12-22T12:47:30.9100219Z    ✓ test_check_arguments 728ms
+test	単体テストを回す	2026-12-22T12:47:31.1292967Z  ✓  unit-browser (chromium)  tests/unit/src/table/table-code-wrap.interact.browser.test.ts (3 tests) 19ms
+test	単体テストを回す	2026-12-22T12:47:31.1330970Z  ✓  unit  tests/unit/scripts/skill-md.test.ts (5 tests) 62ms
+test	単体テストを回す	2026-12-22T12:47:31.1752440Z  ✓  unit-browser (chromium)  tests/unit/src/media/gif.interact.browser.test.ts (3 tests) 120ms
+test	単体テストを回す	2026-12-22T12:47:31.1839752Z  ✓  unit  tests/unit/src/map/sequence.test.ts (9 tests) 126ms
+test	単体テストを回す	2026-12-22T12:47:31.3323517Z  ✓  unit  tests/unit/migrations/retired-map-options.test.ts (4 tests) 110ms
+test	単体テストを回す	2026-12-22T12:47:31.3861308Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/shared/components/preview-status.browser.test.tsx (5 tests) 724ms
+test	単体テストを回す	2026-12-22T12:47:31.3893344Z    ✓ test_preview_status 441ms
+test	単体テストを回す	2026-12-22T12:47:31.9059033Z  ✓  unit  tests/unit/src/media/gallery.syntax.test.ts (5 tests) 130ms
+test	単体テストを回す	2026-12-22T12:47:31.9759037Z  ✓  unit-browser (chromium)  tests/unit/src/media/media-ratio.interact.browser.test.ts (2 tests) 59ms
+test	単体テストを回す	2026-12-22T12:47:32.0370872Z  ✓  unit  tests/unit/src/cli/aliases.test.ts (5 tests) 565ms
+test	単体テストを回す	2026-12-22T12:47:32.0461105Z    ✓ test_load_aliases 441ms
+test	単体テストを回す	2026-12-22T12:47:32.3512677Z  ✓  unit  tests/unit/src/cli/html.test.ts (5 tests) 21ms
+test	単体テストを回す	2026-12-22T12:47:32.6214643Z  ✓  unit  tests/unit/src/cli/documents.test.ts (10 tests) 1023ms
+test	単体テストを回す	2026-12-22T12:47:32.6237109Z    ✓ test_read_index_with_documents_when_missing 823ms
+test	単体テストを回す	2026-12-22T12:47:32.6843484Z  ✓  unit-browser (chromium)  tests/unit/src/shared/text.interact.browser.test.ts (4 tests) 10ms
+test	単体テストを回す	2026-12-22T12:47:32.6895898Z  ✓  unit  tests/unit/src/viewer/modules.test.ts (4 tests) 483ms
+test	単体テストを回す	2026-12-22T12:47:32.6972391Z    ✓ test_prepare_modules 469ms
+test	単体テストを回す	2026-12-22T12:47:32.7629119Z  ✓  unit  tests/unit/src/media/image.part.test.ts (7 tests) 92ms
+test	単体テストを回す	2026-12-22T12:47:32.8525018Z  ✓  unit-browser (chromium)  tests/unit/src/diagram/param.interact.browser.test.ts (2 tests) 234ms
+test	単体テストを回す	2026-12-22T12:47:32.9753050Z  ✓  unit  tests/unit/src/diff/diff-side-by-side.part.test.ts (3 tests) 20ms
+test	単体テストを回す	2026-12-22T12:47:33.1549126Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx (3 tests) 1108ms
+test	単体テストを回す	2026-12-22T12:47:33.1581676Z    ✓ test_use_link_clicks 844ms
+test	単体テストを回す	2026-12-22T12:47:33.2723995Z  ✓  unit  tests/unit/src/plugin/setup/systemd.test.ts (8 tests) 22ms
+test	単体テストを回す	2026-12-22T12:47:33.3306009Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx (3 tests) 252ms
+test	単体テストを回す	2026-12-22T12:47:33.4506893Z  ✓  unit  tests/unit/src/section/heading.syntax.test.ts (9 tests) 105ms
+test	単体テストを回す	2026-12-22T12:47:33.4950216Z  ✓  unit  tests/unit/src/callout/callout.syntax.test.ts (5 tests) 92ms
+test	単体テストを回す	2026-12-22T12:47:33.6006347Z  ✓  unit-browser (chromium)  tests/unit/src/viewer/route.browser.test.ts (5 tests) 37ms
+test	単体テストを回す	2026-12-22T12:47:33.6347306Z  ✓  unit  tests/unit/src/tabs/tabs.part.test.ts (7 tests) 17ms
+test	単体テストを回す	2026-12-22T12:47:33.7077958Z  ✓  unit-browser (chromium)  tests/unit/src/map/annotations.browser.test.ts (2 tests) 73ms
+test	単体テストを回す	2026-12-22T12:47:33.8486508Z  ✓  unit  tests/unit/src/map/mindmap.test.ts (6 tests) 132ms
+test	単体テストを回す	2026-12-22T12:47:33.9433144Z  ✓  unit  tests/unit/migrations/drop-tag-vocabulary.test.ts (6 tests) 134ms
+test	単体テストを回す	2026-12-22T12:47:33.9933688Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx (1 test) 126ms
+test	単体テストを回す	2026-12-22T12:47:34.1601981Z  ✓  unit  tests/unit/src/views/spec.test.ts (4 tests) 62ms
+test	単体テストを回す	2026-12-22T12:47:34.2235959Z  ✓  unit  tests/unit/src/cli/includes.test.ts (4 tests) 232ms
+test	単体テストを回す	2026-12-22T12:47:34.4283350Z  ✓  unit  tests/unit/src/mdmark-style/settings.test.ts (9 tests) 118ms
+test	単体テストを回す	2026-12-22T12:47:34.7290627Z  ✓  unit-browser (chromium)  tests/unit/src/layout/wide.interact.browser.test.ts (2 tests) 60ms
+test	単体テストを回す	2026-12-22T12:47:34.7780007Z  ✓  unit  tests/unit/src/cli/init.test.ts (5 tests) 68ms
+test	単体テストを回す	2026-12-22T12:47:34.8169600Z  ✓  unit-browser (chromium)  tests/unit/src/embedded-html/embedded-html.interact.browser.test.ts (1 test) 145ms
+test	単体テストを回す	2026-12-22T12:47:34.8203192Z  ✓  unit  tests/unit/src/map/list.part.test.ts (3 tests) 287ms
+test	単体テストを回す	2026-12-22T12:47:34.8551137Z  ✓  unit  tests/unit/src/figure/figure.syntax.test.ts (4 tests) 97ms
+test	単体テストを回す	2026-12-22T12:47:34.9390517Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/shared/components/config-band.browser.test.tsx (3 tests) 425ms
+test	単体テストを回す	2026-12-22T12:47:35.0077944Z  ✓  unit  tests/unit/src/diagram/geometry.test.ts (8 tests) 24ms
+test	単体テストを回す	2026-12-22T12:47:35.2002823Z  ✓  unit-browser (chromium)  tests/unit/src/shared/clipboard.interact.browser.test.ts (3 tests) 22ms
+test	単体テストを回す	2026-12-22T12:47:35.4152594Z  ✓  unit  tests/unit/src/mdmark-style/inline-marks.test.ts (8 tests) 98ms
+test	単体テストを回す	2026-12-22T12:47:35.5183222Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts (2 tests) 22ms
+test	単体テストを回す	2026-12-22T12:47:35.5207471Z  ✓  unit  tests/unit/src/cli/figure-svg.test.ts (4 tests) 143ms
+test	単体テストを回す	2026-12-22T12:47:35.5620406Z  ✓  unit  tests/unit/src/shared/syntax-warning.syntax.test.ts (4 tests) 89ms
+test	単体テストを回す	2026-12-22T12:47:35.8236701Z  ✓  unit-browser (chromium)  tests/unit/src/shared/sticky-top.browser.test.ts (3 tests) 14ms
+test	単体テストを回す	2026-12-22T12:47:35.9953427Z  ✓  unit-browser (chromium)  tests/unit/src/shared/scroller.interact.browser.test.ts (2 tests) 5ms
+test	単体テストを回す	2026-12-22T12:47:36.0334323Z  ✓  unit-browser (chromium)  tests/unit/src/table/csv.interact.browser.test.ts (1 test) 104ms
+test	単体テストを回す	2026-12-22T12:47:36.0506173Z  ✓  unit-browser (chromium)  tests/unit/src/elements.browser.test.ts (3 tests) 1085ms
+test	単体テストを回す	2026-12-22T12:47:36.0527901Z    ✓ test_define_elements 1069ms
+test	単体テストを回す	2026-12-22T12:47:36.1903528Z  ✓  unit  tests/unit/src/steps/steps.syntax.test.ts (6 tests) 127ms
+test	単体テストを回す	2026-12-22T12:47:36.2703019Z  ✓  unit  tests/unit/src/card/card-grid.syntax.test.ts (5 tests) 77ms
+test	単体テストを回す	2026-12-22T12:47:36.7178658Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/hooks/use-document-view.browser.test.tsx (1 test) 169ms
+test	単体テストを回す	2026-12-22T12:47:36.7673484Z  ✓  unit  tests/unit/src/cli/git.test.ts (4 tests) 310ms
+test	単体テストを回す	2026-12-22T12:47:36.9363500Z  ✓  unit-browser (chromium)  tests/unit/src/shared/own-scope.interact.browser.test.ts (2 tests) 2ms
+test	単体テストを回す	2026-12-22T12:47:37.1454003Z  ✓  unit-browser (chromium)  tests/unit/src/knowledge/dictionary.browser.test.ts (2 tests) 26ms
+test	単体テストを回す	2026-12-22T12:47:37.1740472Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/hooks/use-host-messages.browser.test.tsx (2 tests) 38ms
+test	単体テストを回す	2026-12-22T12:47:37.2043414Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/app/app.browser.test.tsx (1 test) 595ms
+test	単体テストを回す	2026-12-22T12:47:37.2092661Z    ✓ test_app_when_render_error 595ms
+test	単体テストを回す	2026-12-22T12:47:37.3813276Z  ✓  unit  tests/unit/src/cli/main.test.ts (6 tests) 1583ms
+test	単体テストを回す	2026-12-22T12:47:37.3873524Z    ✓ test_main 1080ms
+test	単体テストを回す	2026-12-22T12:47:37.3874819Z    ✓ test_main_when_keep_traces 410ms
+test	単体テストを回す	2026-12-22T12:47:37.6029990Z  ✓  unit  tests/unit/src/cli/versions.test.ts (11 tests) 13ms
+test	単体テストを回す	2026-12-22T12:47:37.6684635Z  ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/main.browser.test.tsx (1 test) 391ms
+test	単体テストを回す	2026-12-22T12:47:37.6702552Z    ✓ test_start_preview_when_no_root 390ms
+test	単体テストを回す	2026-12-22T12:47:38.0585010Z  ✓  unit  tests/unit/src/cli/backup.test.ts (4 tests) 835ms
+test	単体テストを回す	2026-12-22T12:47:38.0682821Z    ✓ test_take_backup_when_outside 805ms
+test	単体テストを回す	2026-12-22T12:47:38.3653404Z  ✓  unit  tests/unit/src/plugin/pre-tool-use.test.ts (4 tests) 595ms
+test	単体テストを回す	2026-12-22T12:47:38.3707760Z    ✓ test_run_pre_tool_use_when_matcher 587ms
+test	単体テストを回す	2026-12-22T12:47:38.5936243Z  ✓  unit  tests/unit/src/section/section.syntax.test.ts (5 tests) 73ms
+test	単体テストを回す	2026-12-22T12:47:38.5942333Z  ✓  unit  tests/unit/src/table/table-tree.logic.test.ts (6 tests) 14ms
+test	単体テストを回す	2026-12-22T12:47:38.8800751Z  ✓  unit  tests/unit/src/media/lightbox.part.test.ts (5 tests) 59ms
+test	単体テストを回す	2026-12-22T12:47:38.9366327Z  ✓  unit  tests/unit/src/map/architecture.test.ts (5 tests) 173ms
+test	単体テストを回す	2026-12-22T12:47:39.2013404Z  ✓  unit  tests/unit/src/media/media-modal.part.test.ts (3 tests) 69ms
+test	単体テストを回す	2026-12-22T12:47:39.3373048Z  ✓  unit  tests/unit/src/map/state-diagram.test.ts (4 tests) 237ms
+test	単体テストを回す	2026-12-22T12:47:39.4453406Z  ✓  unit  tests/unit/src/map/spec.test.ts (8 tests) 22ms
+test	単体テストを回す	2026-12-22T12:47:39.6263655Z  ✓  unit  tests/unit/src/code-block/code-fold.logic.test.ts (9 tests) 14ms
+test	単体テストを回す	2026-12-22T12:47:39.7466888Z  ✓  unit  tests/unit/vscode/scripts/build.test.ts (2 tests) 3261ms
+test	単体テストを回す	2026-12-22T12:47:39.7522898Z    ✓ test_build_extension 2255ms
+test	単体テストを回す	2026-12-22T12:47:39.7562976Z    ✓ test_build_extension_when_tests 1004ms
+test	単体テストを回す	2026-12-22T12:47:39.9200592Z  ✓  unit  tests/unit/src/plugin/setup/status.test.ts (3 tests) 100ms
+test	単体テストを回す	2026-12-22T12:47:40.0993276Z  ✓  unit  tests/unit/src/render/mark-options.test.ts (7 tests) 11ms
+test	単体テストを回す	2026-12-22T12:47:40.2101371Z  ✓  unit  tests/unit/src/mdmark-style/terms.test.ts (6 tests) 288ms
+test	単体テストを回す	2026-12-22T12:47:40.2703474Z  ✓  unit  tests/unit/src/cli/config.test.ts (6 tests) 693ms
+test	単体テストを回す	2026-12-22T12:47:40.2704763Z    ✓ test_find_config_file_when_missing 591ms
+test	単体テストを回す	2026-12-22T12:47:40.2942999Z  ✓  unit  tests/unit/src/embedded-html/scope-css.logic.test.ts (5 tests) 10ms
+test	単体テストを回す	2026-12-22T12:47:40.3713455Z  ✓  unit  tests/unit/src/table/table-cells.logic.test.ts (5 tests) 8ms
+test	単体テストを回す	2026-12-22T12:47:40.4293286Z  ✓  unit  tests/unit/src/shared/style-tokens.logic.test.ts (4 tests) 12ms
+test	単体テストを回す	2026-12-22T12:47:40.4890051Z  ✓  unit  tests/unit/src/frontmatter/frontmatter.logic.test.ts (6 tests) 7ms
+test	単体テストを回す	2026-12-22T12:47:40.5714524Z  ✓  unit  tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts (5 tests) 42ms
+test	単体テストを回す	2026-12-22T12:47:40.6393213Z  ✓  unit  tests/unit/src/diff/revision-picker.part.test.ts (1 test) 74ms
+test	単体テストを回す	2026-12-22T12:47:40.7407859Z  ✓  unit  tests/unit/scripts/eslint.test.ts (3 tests) 21ms
+test	単体テストを回す	2026-12-22T12:47:40.7675714Z  ✓  unit  tests/unit/src/cli/alias-schema.test.ts (4 tests) 142ms
+test	単体テストを回す	2026-12-22T12:47:40.8193806Z  ✓  unit  tests/unit/src/table/table-code-wrap.logic.test.ts (5 tests) 8ms
+test	単体テストを回す	2026-12-22T12:47:40.9217148Z  ✓  unit  tests/unit/src/diff/diff-blocks.part.test.ts (3 tests) 7ms
+test	単体テストを回す	2026-12-22T12:47:41.0823518Z  ✓  unit  tests/unit/src/plugin/setup/paths.test.ts (7 tests) 97ms
+test	単体テストを回す	2026-12-22T12:47:41.2143427Z  ✓  unit  tests/unit/src/plugin/setup/keys.test.ts (2 tests) 35ms
+test	単体テストを回す	2026-12-22T12:47:41.3443320Z  ✓  unit  tests/unit/src/plugin/port.test.ts (5 tests) 18ms
+test	単体テストを回す	2026-12-22T12:47:41.4263281Z  ✓  unit  tests/unit/vscode/src/extensions-bundle.test.ts (2 tests) 534ms
+test	単体テストを回す	2026-12-22T12:47:41.4302697Z    ✓ test_bundle_extensions 476ms
+test	単体テストを回す	2026-12-22T12:47:41.5703096Z  ✓  unit  tests/unit/scripts/test-mdmark-style.test.ts (2 tests) 39ms
+test	単体テストを回す	2026-12-22T12:47:41.6463268Z  ✓  unit  tests/unit/src/highlight-lines.test.ts (4 tests) 10ms
+test	単体テストを回す	2026-12-22T12:47:41.6734014Z  ✓  unit  tests/unit/src/shared/icons.part.test.ts (2 tests) 127ms
+test	単体テストを回す	2026-12-22T12:47:41.7434012Z  ✓  unit  tests/unit/src/diff/diff-html.part.test.ts (3 tests) 8ms
+test	単体テストを回す	2026-12-22T12:47:41.8474363Z  ✓  unit  tests/unit/src/mermaid-source.test.ts (5 tests) 13ms
+test	単体テストを回す	2026-12-22T12:47:42.0167047Z  ✓  unit  tests/unit/src/plugin/guide.test.ts (5 tests) 10ms
+test	単体テストを回す	2026-12-22T12:47:42.0618469Z  ✓  unit  tests/unit/src/card/card.syntax.test.ts (5 tests) 51ms
+test	単体テストを回す	2026-12-22T12:47:42.1747914Z  ✓  unit  tests/unit/src/table/csv.syntax.test.ts (4 tests) 66ms
+test	単体テストを回す	2026-12-22T12:47:42.2050081Z  ✓  unit  tests/unit/src/knowledge/paths.test.ts (6 tests) 8ms
+test	単体テストを回す	2026-12-22T12:47:42.3557716Z  ✓  unit  tests/unit/src/diff/diff-lines.part.test.ts (2 tests) 7ms
+test	単体テストを回す	2026-12-22T12:47:42.3814962Z  ✓  unit  tests/unit/src/markdown/pure-inline.logic.test.ts (7 tests) 53ms
+test	単体テストを回す	2026-12-22T12:47:42.5048352Z  ✓  unit  tests/unit/src/knowledge/backlinks.syntax.test.ts (3 tests) 55ms
+test	単体テストを回す	2026-12-22T12:47:42.5572999Z  ✓  unit  tests/unit/src/map/mermaid-style.test.ts (3 tests) 10ms
+test	単体テストを回す	2026-12-22T12:47:42.7558759Z  ✓  unit  tests/unit/src/media/gif.part.test.ts (3 tests) 60ms
+test	単体テストを回す	2026-12-22T12:47:42.8520398Z  ✓  unit  tests/unit/src/inline/text-color.syntax.test.ts (5 tests) 43ms
+test	単体テストを回す	2026-12-22T12:47:42.9391173Z  ✓  unit  tests/unit/src/diff/source.test.ts (6 tests) 11ms
+test	単体テストを回す	2026-12-22T12:47:42.9406410Z  ✓  unit  tests/unit/src/inline/badge.syntax.test.ts (5 tests) 47ms
+test	単体テストを回す	2026-12-22T12:47:43.0682653Z  ✓  unit  tests/unit/src/mdmark-style/marker-guide.test.ts (4 tests) 55ms
+test	単体テストを回す	2026-12-22T12:47:43.1022481Z  ✓  unit  tests/unit/src/viewer/doc-list.part.test.ts (2 tests) 8ms
+test	単体テストを回す	2026-12-22T12:47:43.1638328Z  ✓  unit  tests/unit/src/mdmark-style/table-layout.test.ts (7 tests) 28ms
+test	単体テストを回す	2026-12-22T12:47:43.3245013Z  ✓  unit  tests/unit/src/card/card.part.test.ts (3 tests) 7ms
+test	単体テストを回す	2026-12-22T12:47:43.3514606Z  ✓  unit  tests/unit/src/diagram/param.part.test.ts (3 tests) 85ms
+test	単体テストを回す	2026-12-22T12:47:43.4683303Z  ✓  unit  tests/unit/src/frontmatter/frontmatter.syntax.test.ts (3 tests) 223ms
+test	単体テストを回す	2026-12-22T12:47:43.5593394Z  ✓  unit  tests/unit/src/map/sequence-rows.test.ts (4 tests) 61ms
+test	単体テストを回す	2026-12-22T12:47:43.6234549Z  ✓  unit  tests/unit/vscode/src/settings.test.ts (3 tests) 8ms
+test	単体テストを回す	2026-12-22T12:47:43.7557698Z  ✓  unit  tests/unit/src/section/section.part.test.ts (3 tests) 6ms
+test	単体テストを回す	2026-12-22T12:47:43.8305319Z  ✓  unit  tests/unit/src/layout/wide.syntax.test.ts (3 tests) 43ms
+test	単体テストを回す	2026-12-22T12:47:43.9950595Z  ✓  unit  tests/unit/migrations-dir.test.ts (4 tests) 11ms
+test	単体テストを回す	2026-12-22T12:47:44.0263839Z  ✓  unit  tests/unit/src/layout/layout-columns.syntax.test.ts (2 tests) 63ms
+test	単体テストを回す	2026-12-22T12:47:44.1805510Z  ✓  unit  tests/unit/src/layout/details.syntax.test.ts (3 tests) 45ms
+test	単体テストを回す	2026-12-22T12:47:44.2241128Z  ✓  unit  tests/unit/src/callout/callout.part.test.ts (4 tests) 6ms
+test	単体テストを回す	2026-12-22T12:47:44.2497519Z  ✓  unit  tests/unit/src/card/card-grid.part.test.ts (2 tests) 84ms
+test	単体テストを回す	2026-12-22T12:47:44.3889326Z  ✓  unit  tests/unit/vscode/src/export/write.test.ts (2 tests) 25ms
+test	単体テストを回す	2026-12-22T12:47:44.4338846Z  ✓  unit  tests/unit/src/diagram/mermaid.part.test.ts (1 test) 6ms
+test	単体テストを回す	2026-12-22T12:47:44.5390062Z  ✓  unit  tests/unit/src/shared/placement.logic.test.ts (3 tests) 5ms
+test	単体テストを回す	2026-12-22T12:47:44.5983894Z  ✓  unit  tests/unit/src/inline/inline-icon.syntax.test.ts (3 tests) 36ms
+test	単体テストを回す	2026-12-22T12:47:44.6303684Z  ✓  unit  tests/unit/src/render/page.test.ts (4 tests) 39ms
+test	単体テストを回す	2026-12-22T12:47:44.6895882Z  ✓  unit  tests/unit/vscode/src/preview/follow.test.ts (2 tests) 8ms
+test	単体テストを回す	2026-12-22T12:47:44.7518644Z  ✓  unit  tests/unit/src/cli/changelog.test.ts (1 test) 7ms
+test	単体テストを回す	2026-12-22T12:47:44.8317624Z  ✓  unit  tests/unit/vscode/src/preview/zoom.test.ts (4 tests) 15ms
+test	単体テストを回す	2026-12-22T12:47:44.8913277Z  ✓  unit  tests/unit/vscode/src/preview/scroll-guard.test.ts (3 tests) 6ms
+test	単体テストを回す	2026-12-22T12:47:44.9852774Z  ✓  unit  tests/unit/src/cli/icons.test.ts (2 tests) 195ms
+test	単体テストを回す	2026-12-22T12:47:45.0424921Z  ✓  unit  tests/unit/src/features.test.ts (4 tests) 5ms
+test	単体テストを回す	2026-12-22T12:47:45.1377444Z  ✓  unit  tests/unit/src/shared/collapsible.part.test.ts (3 tests) 7ms
+test	単体テストを回す	2026-12-22T12:47:45.1963117Z  ✓  unit  tests/unit/vscode/src/preview/diff-target.test.ts (3 tests) 9ms
+test	単体テストを回す	2026-12-22T12:47:45.2851734Z  ✓  unit  tests/unit/src/plugin/setup/main.test.ts (2 tests) 302ms
+test	単体テストを回す	2026-12-22T12:47:45.3049134Z  ✓  unit  tests/unit/src/shared/syntax-warning.part.test.ts (2 tests) 5ms
+test	単体テストを回す	2026-12-22T12:47:45.3584230Z  ✓  unit  tests/unit/src/map/icon-names.test.ts (2 tests) 6ms
+test	単体テストを回す	2026-12-22T12:47:45.4714741Z  ✓  unit  tests/unit/vscode/scripts/release-check.test.ts (3 tests) 12ms
+test	単体テストを回す	2026-12-22T12:47:45.6350175Z  ✓  unit  tests/unit/src/diff/diff-message.part.test.ts (1 test) 4ms
+test	単体テストを回す	2026-12-22T12:47:45.7151961Z  ✓  unit  tests/unit/src/table/row-detail.syntax.test.ts (2 tests) 58ms
+test	単体テストを回す	2026-12-22T12:47:45.8161859Z  ✓  unit  tests/unit/src/diagram/hint.part.test.ts (1 test) 50ms
+test	単体テストを回す	2026-12-22T12:47:45.8769615Z  ✓  unit  tests/unit/src/steps/steps.part.test.ts (2 tests) 7ms
+test	単体テストを回す	2026-12-22T12:47:45.9496115Z  ✓  unit  tests/unit/src/viewer/options.test.ts (1 test) 445ms
+test	単体テストを回す	2026-12-22T12:47:45.9506836Z    ✓ test_rendered_options 444ms
+test	単体テストを回す	2026-12-22T12:47:45.9750778Z  ✓  unit  tests/unit/src/knowledge/backlinks.part.test.ts (2 tests) 6ms
+test	単体テストを回す	2026-12-22T12:47:46.0234750Z  ✓  unit  tests/unit/src/diff/diff-minimap.part.test.ts (1 test) 5ms
+test	単体テストを回す	2026-12-22T12:47:46.1197435Z  ✓  unit  tests/unit/src/section/back-to-top.part.test.ts (2 tests) 51ms
+test	単体テストを回す	2026-12-22T12:47:46.1510261Z  ✓  unit  tests/unit/src/cli/prompt.test.ts (2 tests) 29ms
+test	単体テストを回す	2026-12-22T12:47:46.1874230Z  ✓  unit  tests/unit/src/cli/issues.test.ts (2 tests) 5ms
+test	単体テストを回す	2026-12-22T12:47:46.2557928Z  ✓  unit  tests/unit/vscode/src/preview/links.test.ts (2 tests) 9ms
+test	単体テストを回す	2026-12-22T12:47:46.3156705Z  ✓  unit  tests/unit/vscode/src/preview/includes.test.ts (1 test) 15ms
+test	単体テストを回す	2026-12-22T12:47:46.3838111Z  ✓  unit  tests/unit/src/shared/collapse.logic.test.ts (3 tests) 5ms
+test	単体テストを回す	2026-12-22T12:47:46.4095300Z  ✓  unit  tests/unit/src/layout/wide.part.test.ts (1 test) 56ms
+test	単体テストを回す	2026-12-22T12:47:46.4596315Z  ✓  unit  tests/unit/src/shared/embed.part.test.ts (2 tests) 5ms
+test	単体テストを回す	2026-12-22T12:47:46.5323711Z  ✓  unit  tests/unit/vscode/src/webview/features/preview/panel/diff-source.test.ts (1 test) 9ms
+test	単体テストを回す	2026-12-22T12:47:46.5572496Z  ✓  unit  tests/unit/src/figure/figure.part.test.ts (1 test) 5ms
+test	単体テストを回す	2026-12-22T12:47:46.6863126Z  ✓  unit  tests/unit/vscode/src/preview/assets.test.ts (2 tests) 7ms
+test	単体テストを回す	2026-12-22T12:47:46.8312915Z  ✓  unit  tests/unit/src/inline/kbd.syntax.test.ts (2 tests) 27ms
+test	単体テストを回す	2026-12-22T12:47:46.8543424Z  ✓  unit  tests/unit/src/media/gallery.part.test.ts (1 test) 5ms
+test	単体テストを回す	2026-12-22T12:47:46.9875905Z  ✓  unit  tests/unit/src/inline/highlight.syntax.test.ts (2 tests) 43ms
+test	単体テストを回す	2026-12-22T12:47:47.0193088Z  ✓  unit  tests/unit/vscode/src/webview/shared/lib/media-error.test.ts (1 test) 5ms
+test	単体テストを回す	2026-12-22T12:47:47.0462963Z  ✓  unit  tests/unit/src/inline/inline-icon.part.test.ts (1 test) 6ms
+test	単体テストを回す	2026-12-22T12:47:47.1493118Z  ✓  unit  tests/unit/src/section/toc.part.test.ts (1 test) 6ms
+test	単体テストを回す	2026-12-22T12:47:47.2143729Z  ✓  unit  tests/unit/src/inline/badge.part.test.ts (2 tests) 9ms
+test	単体テストを回す	2026-12-22T12:47:47.2551091Z  ✓  unit  tests/unit/src/layout/layout-columns.part.test.ts (1 test) 6ms
+test	単体テストを回す	2026-12-22T12:47:47.4693316Z  ✓  unit  tests/unit/src/diff/diff-toggle.part.test.ts (1 test) 50ms
+test	単体テストを回す	2026-12-22T12:47:47.6027736Z  ✓  unit  tests/unit/src/mdmark-style/mod.test.ts (1 test) 259ms
+test	単体テストを回す	2026-12-22T12:47:47.6754212Z  ✓  unit  tests/unit/vscode/src/webview/shared/adapters/vscode-api.test.ts (1 test) 13ms
+test	単体テストを回す	2026-12-22T12:47:47.7314445Z  ✓  unit  tests/unit/src/section/toc.syntax.test.ts (1 test) 52ms
+test	単体テストを回す	2026-12-22T12:47:47.7978438Z  ✓  unit  tests/unit/src/table/row-detail.part.test.ts (1 test) 12ms
+test	単体テストを回す	2026-12-22T12:47:47.8855102Z  ✓  unit  tests/unit/src/inline/highlight.part.test.ts (1 test) 5ms
+test	単体テストを回す	2026-12-22T12:47:47.9230218Z  ✓  unit  tests/unit/src/shared/icon-node.logic.test.ts (1 test) 6ms
+test	単体テストを回す	2026-12-22T12:47:47.9797660Z  ✓  unit  tests/unit/git-env.test.ts (1 test) 8ms
+test	単体テストを回す	2026-12-22T12:47:48.0391610Z  ✓  unit  tests/unit/src/shared/own.logic.test.ts (1 test) 5ms
+test	単体テストを回す	2026-12-22T12:47:48.0939322Z  ✓  unit  tests/unit/src/frontmatter/frontmatter.part.test.ts (1 test) 4ms
+test	単体テストを回す	2026-12-22T12:47:48.1404694Z  ✓  unit  tests/unit/src/shared/row-hash.logic.test.ts (1 test) 5ms
+test	単体テストを回す	2026-12-22T12:47:48.1925578Z  ✓  unit  tests/unit/src/inline/text-color.part.test.ts (1 test) 4ms
+test	単体テストを回す	2026-12-22T12:47:48.3450164Z  ✓  unit  tests/unit/src/inline/kbd.part.test.ts (1 test) 5ms
+test	単体テストを回す	2026-12-22T12:47:48.4920603Z  ✓  unit  tests/unit/src/shared/colors.logic.test.ts (1 test) 4ms
+test	単体テストを回す	2026-12-22T12:47:48.5131105Z  ✓  unit  tests/unit/src/layout/pagebreak.syntax.test.ts (1 test) 42ms
+test	単体テストを回す	2026-12-22T12:47:48.6229076Z  ✓  unit  tests/unit/src/shared/escape.logic.test.ts (1 test) 4ms
+test	単体テストを回す	2026-12-22T12:47:48.7473629Z  ✓  unit  tests/unit/src/index.test.ts (1 test) 473ms
+test	単体テストを回す	2026-12-22T12:47:48.7474289Z    ✓ test_version 472ms
+test	単体テストを回す	2026-12-22T12:47:48.7559403Z 
+test	単体テストを回す	2026-12-22T12:47:48.7571056Z  Test Files  361 passed (361)
+test	単体テストを回す	2026-12-22T12:47:48.7599448Z       Tests  3399 passed (3399)
+test	単体テストを回す	2026-12-22T12:47:48.7600102Z    Start at  12:46:44
+test	単体テストを回す	2026-12-22T12:47:48.7608065Z    Duration  64.69s (worker 93%, tests 5%, import 2%)
+test	単体テストを回す	2026-12-22T12:47:48.7628854Z 
+test	ログを成果物に上げる	﻿2026-12-22T12:47:48.9524216Z ##[group]Run actions/upload-artifact@v4
+test	ログを成果物に上げる	2026-12-22T12:47:48.9524546Z with:
+test	ログを成果物に上げる	2026-12-22T12:47:48.9524761Z   name: test-log
+test	ログを成果物に上げる	2026-12-22T12:47:48.9524979Z   path: test.log
+test	ログを成果物に上げる	2026-12-22T12:47:48.9525199Z   if-no-files-found: ignore
+test	ログを成果物に上げる	2026-12-22T12:47:48.9525462Z   compression-level: 6
+test	ログを成果物に上げる	2026-12-22T12:47:48.9525691Z   overwrite: false
+test	ログを成果物に上げる	2026-12-22T12:47:48.9525916Z   include-hidden-files: false
+test	ログを成果物に上げる	2026-12-22T12:47:48.9526159Z env:
+test	ログを成果物に上げる	2026-12-22T12:47:48.9526362Z   LAYER: unit
+test	ログを成果物に上げる	2026-12-22T12:47:48.9526565Z   PATHS: 
+test	ログを成果物に上げる	2026-12-22T12:47:48.9526762Z ##[endgroup]
+test	ログを成果物に上げる	2026-12-22T12:47:49.0992433Z (node:5661) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	ログを成果物に上げる	2026-12-22T12:47:49.0993169Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	ログを成果物に上げる	2026-12-22T12:47:49.1031173Z With the provided path, there will be 1 file uploaded
+test	ログを成果物に上げる	2026-12-22T12:47:49.1035892Z Artifact name is valid!
+test	ログを成果物に上げる	2026-12-22T12:47:49.1036578Z Root directory input is valid!
+test	ログを成果物に上げる	2026-12-22T12:47:49.4014708Z Beginning upload of artifact content to blob storage
+test	ログを成果物に上げる	2026-12-22T12:47:49.4183373Z (node:5661) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+test	ログを成果物に上げる	2026-12-22T12:47:49.6009528Z Uploaded bytes 7555
+test	ログを成果物に上げる	2026-12-22T12:47:49.6498853Z Finished uploading artifact content to blob storage!
+test	ログを成果物に上げる	2026-12-22T12:47:49.6499806Z SHA256 digest of uploaded artifact zip is 37919932ddc907b9281d9939a424837cf1ad0725453c6a316ddf9a8947b5ba64
+test	ログを成果物に上げる	2026-12-22T12:47:49.6501021Z Finalizing artifact upload
+test	ログを成果物に上げる	2026-12-22T12:47:50.0361643Z Artifact test-log.zip successfully finalized. Artifact ID 17547517519
+test	ログを成果物に上げる	2026-12-22T12:47:50.0362643Z Artifact test-log has been successfully uploaded! Final size is 7555 bytes. Artifact ID is 17547517519
+test	ログを成果物に上げる	2026-12-22T12:47:50.0367161Z Artifact download URL: https://github.com/shuhei1101/mdmark/actions/runs/51060953946/artifacts/17547517519
+test	Post Node をインストールする	﻿2026-12-22T12:47:50.0684257Z Post job cleanup.
+test	Post Node をインストールする	2026-12-22T12:47:50.1847847Z (node:5673) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Post Node をインストールする	2026-12-22T12:47:50.1848571Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Post ブランチを取得する	﻿2026-12-22T12:47:50.2212065Z Post job cleanup.
+test	Post ブランチを取得する	2026-12-22T12:47:50.2937688Z [command]/usr/bin/git version
+test	Post ブランチを取得する	2026-12-22T12:47:50.2966533Z git version 2.56.1
+test	Post ブランチを取得する	2026-12-22T12:47:50.2993874Z Temporarily overriding HOME='/home/runner/work/_temp/02a40272-a3fc-410a-aec8-2fba5e8fe8f8' before making global git config changes
+test	Post ブランチを取得する	2026-12-22T12:47:50.2994562Z Adding repository directory to the temporary git global config as a safe directory
+test	Post ブランチを取得する	2026-12-22T12:47:50.2997714Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/mdmark/mdmark
+test	Post ブランチを取得する	2026-12-22T12:47:50.3028483Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	Post ブランチを取得する	2026-12-22T12:47:50.3055204Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	Post ブランチを取得する	2026-12-22T12:47:50.3268749Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	Post ブランチを取得する	2026-12-22T12:47:50.3286483Z http.https://github.com/.extraheader
+test	Post ブランチを取得する	2026-12-22T12:47:50.3294500Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+test	Post ブランチを取得する	2026-12-22T12:47:50.3319506Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	Post ブランチを取得する	2026-12-22T12:47:50.3529785Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	Post ブランチを取得する	2026-12-22T12:47:50.3558791Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	Complete job	﻿2026-12-22T12:47:50.3874043Z Cleaning up orphan processes
+test	Complete job	2026-12-22T12:47:50.4139397Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+# 2. 部品のモジュールの読み込みを 1.5 秒遅らせた再現（mount-parts・mount）。修正前（8200f227）
+   × test_mount_when_view_marked 1859ms
+   × test_mount_when_comments_without_side_toc 1265ms
+   × test_mount_when_update_keeps_map_without_document_key 1285ms
+   × test_attach_parts 1794ms
+   × test_attach_parts_when_comments_without_store 330ms
+   × test_attach_parts_when_module_unavailable 1201ms
+   × test_attach_parts_when_map_module_unavailable 1251ms
+   × test_attach_parts_when_comments_reload_after_detach 1083ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  8 failed | 5 passed | 69 skipped (82)
+修正後（ab650911）
+      Tests  13 passed | 69 skipped (82)

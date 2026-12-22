@@ -16,6 +16,7 @@ import { INQUIRY_COUNT_TEXT, wrapHtml } from "../helpers/charts.ts";
 import { restoreClipboard, stubClipboard } from "../helpers/clipboard.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../helpers/diagrams.ts";
 import { addStyles } from "../helpers/dom.ts";
+import { settlePart } from "../helpers/part-modules.ts";
 
 /** 描く処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMount = () => import("../../../src/mount.ts");
@@ -1780,6 +1781,7 @@ test("test_mount_when_view_marked", async () => {
         el,
         opts: { markdown: VIEW_MARKDOWN },
       });
+      await settlePart("view");
       await vi.waitFor(() => {
         expect(record.attached).toHaveLength(1);
       });
@@ -1817,6 +1819,7 @@ test("test_mount_when_comments_without_side_toc", async () => {
           docId: "doc",
         },
       });
+      await settlePart("comments");
       await vi.waitFor(() => {
         expect(record.attached).toHaveLength(1);
       });
@@ -2457,6 +2460,7 @@ test("test_mount_when_update_keeps_map_without_document_key", async () => {
   const markdown = MAP_STATE_MARKDOWN.split("```mermaid\npie")[0] ?? "";
   const el = createElement();
   const handle = await mountTracked({ el, opts: { markdown } });
+  await settlePart("map");
   await vi.waitFor(() => {
     expect(
       el.querySelector('[data-group-toggle="lib"][aria-expanded="true"]'),

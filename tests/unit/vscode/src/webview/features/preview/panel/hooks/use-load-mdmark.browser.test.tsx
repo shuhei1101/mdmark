@@ -12,7 +12,7 @@ const loadHook = () =>
 
 /** 配布物の URL（MSW の HEAD のハンドラが該当する） */
 const DIST_JS =
-  "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v9.9.9/dist/index.js";
+  "https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@9.9.9/dist/index.js";
 /** 読み込み中を出すまでの待ち（設計書の `LOADING_DELAY_MS`） */
 const LOADING_DELAY_MS = 1000;
 

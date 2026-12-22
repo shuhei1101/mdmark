@@ -17,6 +17,10 @@ import {
   clickInPreview,
   closeRepositories,
   createRepo,
+  extensionLogSince,
+  extensionLogSize,
+  failHtmlAssignment,
+  failNextRender,
   gitUri,
   guideMarkdown,
   inspect,
@@ -30,6 +34,7 @@ import {
   type RecordedPanel,
   readFixture,
   recordedPanels,
+  recordHtmlUpdates,
   renders,
   replaceFirstLine,
   resetEnvironment,
@@ -224,6 +229,15 @@ const revealAtTop = async ({
     new vscode.Range(line, 0, line, 0),
     vscode.TextEditorRevealType.AtTop,
   );
+  // スクロールが始まる前の位置を、止まった位置とみなさない（AtTop は指定した行の手前に数行を空ける）
+  const start = (): number => editor.visibleRanges[0]?.start.line ?? 0;
+  await waitFor({
+    condition: () => start() <= line && start() > line - 10,
+    options: {
+      message: () =>
+        `${String(line)} 行を先頭にするスクロールが始まらない: ${String(start())}`,
+    },
+  });
   return settledStart(editor);
 };
 
@@ -276,6 +290,67 @@ const selectTab = async ({
         `${editor.document.fileName} の見えている先頭が ${String(start)} 行に戻らない: ${String(shown.visibleRanges[0]?.start.line)}`,
     },
   });
+};
+
+/** 拡張機能のログに `texts` を全て持つ `error` の行が出るまで待ち、その行が 1 行だけであることを確認する */
+const assertErrorLogged = async ({
+  offset,
+  texts,
+}: {
+  offset: number;
+  texts: string[];
+}): Promise<void> => {
+  const errors = async (): Promise<string[]> =>
+    (await extensionLogSince(offset)).filter((line) =>
+      ["[error]", ...texts].every((text) => line.includes(text)),
+    );
+  await waitFor({
+    condition: async () => (await errors()).length > 0,
+    options: {
+      message: async () =>
+        `error の行が出ない: ${texts.join("・")}\n${(await extensionLogSince(offset)).join("\n")}`,
+    },
+  });
+  assert.strictEqual((await errors()).length, 1);
+};
+
+/** Webview に `text` を含む h1 が描かれるまで待つ */
+const waitForTitle = async (text: string): Promise<void> => {
+  await waitFor({
+    condition: async () =>
+      (await inspect({ selector: "h1" })).some((item) =>
+        item.text.includes(text),
+      ),
+    options: { message: `${text} の見出しを描かない` },
+  });
+};
+
+/** 今の Webview の HTML の `<base>` の URL（無ければ空文字） */
+const htmlBaseOf = (record: RecordedPanel): string =>
+  /<base[^>]*href="([^"]*)"/.exec(record.panel.webview.html)?.[1] ?? "";
+
+/** プレビューの追従がどこまで進んだかを表す行（fail のメッセージに添える） */
+const followState = async ({
+  record,
+  logOffset,
+}: {
+  record: RecordedPanel;
+  logOffset: number;
+}): Promise<string> => {
+  const { activeTabGroup } = vscode.window.tabGroups;
+  const input = activeTabGroup.activeTab?.input;
+  return [
+    `パネル: ${record.panel.title}（列 ${String(record.panel.viewColumn)}・visible ${String(record.panel.visible)}）`,
+    `アクティブな列: ${String(activeTabGroup.viewColumn)}`,
+    `アクティブなタブ: ${activeTabGroup.activeTab?.label ?? "なし"}（差分ビュー ${String(input instanceof vscode.TabInputTextDiff)}）`,
+    `アクティブなエディタ: ${String(vscode.window.activeTextEditor?.document.uri)}`,
+    `render の URI: ${renders(record)
+      .map((message) => message.uri)
+      .join(", ")}`,
+    `ready の回数: ${String(record.received.filter((message) => message.type === "ready").length)}`,
+    "拡張機能のログ:",
+    ...(await extensionLogSince(logOffset)),
+  ].join("\n");
 };
 
 /** `relative` の文書の URI の文字列 */
@@ -807,6 +882,7 @@ suite("プレビューを再描画する", () => {
     const { b, bStart: start, record } = await openTwoFolders();
     const sentBefore = record.sent.length;
     const receivedBefore = record.received.length;
+    const updates = recordHtmlUpdates(record);
     // 実行
     await selectTab({ editor: b, start });
     // 検証
@@ -821,6 +897,8 @@ suite("プレビューを再描画する", () => {
     assert.deepStrictEqual(render.config.features, { callout: false });
     assert.strictEqual(recordedPanels().length, 1);
     assert.strictEqual(record.panel.title, "プレビュー b.md");
+    // フォルダの設定と HTML の入れ替えの間に待ちを挟まない（挟むと、読み込み直された前の HTML に b.md を描く）
+    assert.deepStrictEqual(updates, ["options", "html", "wait"]);
     assert.ok(
       record.received
         .slice(receivedBefore)
@@ -907,6 +985,7 @@ suite("プレビューを再描画する", () => {
     const record = lastPanel();
     await waitForRendered({ record });
     const modified = vscode.Uri.file(join(dir, "guide.md"));
+    const logOffset = await extensionLogSize();
     // 実行: 左の列にフォーカスを戻し、差分ビューを開く
     await openMarkdown("a.md");
     await openDiffView({
@@ -917,7 +996,8 @@ suite("プレビューを再描画する", () => {
     await waitFor({
       condition: () => renders(record).at(-1)?.uri === modified.toString(),
       options: {
-        message: "変更後の側の render が送信されない",
+        message: async () =>
+          `変更後の側の render が送信されない\n${await followState({ record, logOffset })}`,
       },
     });
     const render = renders(record).at(-1);
@@ -1377,5 +1457,137 @@ suite("プレビューを再描画する", () => {
     });
     // 設定ファイルは書き換わらない
     assert.strictEqual(await readFixture("mdmark.config.yaml"), config);
+  });
+
+  // アクティブなエディタの Markdown へ替える処理が失敗すると、ログに出力し、同じ Markdown へ戻ったときも替える処理をやり直す
+  test("test_error_when_switch_fails", async function () {
+    // HTML の入れ直しを 3 回待つ
+    this.timeout(60000);
+    // 準備
+    await writeFixture({ relative: "a.md", content: "# A の文書\n" });
+    await writeFixture({ relative: "docs/b.md", content: "# B の文書\n" });
+    await writeFixture({ relative: "notes.txt", content: "メモ\n" });
+    await openMarkdown("docs/b.md");
+    await openMarkdown("notes.txt");
+    await openMarkdown("a.md");
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    const record = lastPanel();
+    await waitForRendered({ record });
+    const logOffset = await extensionLogSize();
+    const restoreHtml = failHtmlAssignment({
+      record,
+      message: "HTML を入れられない",
+    });
+    // 実行: b.md へ替える処理を失敗させる
+    await openMarkdown("docs/b.md");
+    // 検証
+    await assertErrorLogged({
+      offset: logOffset,
+      texts: [
+        "描く Markdown を替えられない",
+        join("docs", "b.md"),
+        "HTML を入れられない",
+      ],
+    });
+    assert.strictEqual(record.panel.title, "プレビュー b.md");
+    restoreHtml();
+    // 実行: Markdown でないエディタへ移る
+    await openMarkdown("notes.txt");
+    await sleep(700);
+    // 検証
+    assert.strictEqual(record.panel.title, "プレビュー b.md");
+    assert.ok(
+      !htmlBaseOf(record).endsWith("/docs/"),
+      "失敗した後に b.md のフォルダの HTML を入れた",
+    );
+    assert.ok(
+      !renders(record).some((message) => message.uri === uriOf("docs/b.md")),
+      "失敗した後に、前の HTML に b.md を描いた",
+    );
+    const receivedBefore = record.received.length;
+    // 実行: 同じ b.md へ戻る
+    await openMarkdown("docs/b.md");
+    // 検証
+    await waitFor({
+      condition: () =>
+        htmlBaseOf(record).endsWith("/docs/") &&
+        record.received
+          .slice(receivedBefore)
+          .some((message) => message.type === "ready") &&
+        renders(record).at(-1)?.uri === uriOf("docs/b.md"),
+      options: {
+        message: async () =>
+          `戻った後に b.md の render が送信されない\n${await followState({ record, logOffset })}`,
+      },
+    });
+    await waitForTitle("B の文書");
+    // 実行: 続けて a.md を選ぶ
+    await openMarkdown("a.md");
+    // 検証
+    await waitFor({
+      condition: () => renders(record).at(-1)?.uri === uriOf("a.md"),
+      options: { message: "a.md の render が送信されない" },
+    });
+  });
+
+  // render を送信する処理が失敗すると、ログに出力し、次の書き換えで再描画する
+  test("test_error_when_render_fails", async () => {
+    // 準備
+    const { editor, record } = await openGuide();
+    const logOffset = await extensionLogSize();
+    failNextRender({ record, message: "メッセージを送信できない" });
+    // 実行: 1 回目の書き換えの render を失敗させる
+    await replaceFirstLine({ editor, text: "# 1 回目" });
+    // 検証
+    await assertErrorLogged({
+      offset: logOffset,
+      texts: ["render を送信できない", "guide.md", "メッセージを送信できない"],
+    });
+    // 実行: 2 回目の書き換え
+    await replaceFirstLine({ editor, text: "# 2 回目" });
+    // 検証
+    await waitForTitle("2 回目");
+  });
+
+  // 同じフォルダの Markdown へ替えた直後の render の送信が失敗すると、同じ Markdown へ戻ったときに HTML をもう一度入れてやり直す
+  test("test_error_when_switch_render_fails", async () => {
+    // 準備
+    await writeFixture({ relative: "a.md", content: "# A の文書\n" });
+    await writeFixture({ relative: "c.md", content: "# C の文書\n" });
+    await writeFixture({ relative: "notes.txt", content: "メモ\n" });
+    await openMarkdown("c.md");
+    await openMarkdown("notes.txt");
+    await openMarkdown("a.md");
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    const record = lastPanel();
+    await waitForRendered({ record });
+    const logOffset = await extensionLogSize();
+    failNextRender({ record, message: "メッセージを送信できない" });
+    // 実行: c.md へ替えた直後の render を失敗させる
+    await openMarkdown("c.md");
+    // 検証
+    await assertErrorLogged({
+      offset: logOffset,
+      texts: ["render を送信できない", "c.md", "メッセージを送信できない"],
+    });
+    // 実行: Markdown でないエディタへ移り、同じ c.md へ戻る
+    await openMarkdown("notes.txt");
+    const receivedBefore = record.received.length;
+    await openMarkdown("c.md");
+    // 検証
+    await waitFor({
+      condition: () => renders(record).at(-1)?.uri === uriOf("c.md"),
+      options: {
+        message: async () =>
+          `戻った後に c.md の render が送信されない\n${await followState({ record, logOffset })}`,
+      },
+    });
+    assert.ok(
+      record.received
+        .slice(receivedBefore)
+        .some((message) => message.type === "ready"),
+      "c.md へ戻った後に ready が届かない",
+    );
+    await waitForTitle("C の文書");
   });
 });

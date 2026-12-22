@@ -4,6 +4,7 @@ import type * as PartModulesModule from "../../../src/part-modules.ts";
 import { unchecked } from "../../unchecked.ts";
 import { valueAt } from "../../value-at.ts";
 import { loadSource } from "../helpers/lazy.ts";
+import { settlePart } from "../helpers/part-modules.ts";
 
 /** 公開関数と部品を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMountParts = () =>
@@ -308,9 +309,7 @@ test("test_attach_parts", async () => {
     isCurrent: () => true,
     warned: { missingStore: false },
   });
-  await vi.waitFor(() => {
-    expect(recorder.attachView).toHaveLength(2);
-  });
+  await settlePart("view");
   detach();
   // 検証
   expect(recorder.attachView).toEqual([
@@ -383,7 +382,7 @@ test("test_attach_parts_when_detached_while_loading", async () => {
   });
   detach();
   release();
-  await settle();
+  await settlePart("view");
   // 検証
   expect(recorder.attachView).toEqual([]);
 });
@@ -404,10 +403,7 @@ test("test_attach_parts_when_module_unavailable", async () => {
     isCurrent: () => true,
     warned: { missingStore: false },
   });
-  await vi.waitFor(() => {
-    expect(spy).toHaveBeenCalled();
-  });
-  await settle();
+  await settlePart("view");
   // 検証
   expect(root.innerHTML).toBe(before);
   expect(spy).toHaveBeenCalledTimes(1);
@@ -436,10 +432,7 @@ test("test_attach_parts_when_map_module_unavailable", async () => {
     warned: { missingStore: false },
     config: resolveConfig({}),
   });
-  await vi.waitFor(() => {
-    expect(spy).toHaveBeenCalled();
-  });
-  await settle();
+  await settlePart("map");
   // 検証
   const maps = [...root.querySelectorAll<HTMLElement>("div.mdmark-map")];
   expect(maps).toHaveLength(2);
@@ -579,9 +572,8 @@ test("test_attach_parts_when_comments_reload_after_detach", async () => {
     isCurrent: () => true,
     warned: { missingStore: false },
   });
-  await vi.waitFor(() => {
-    expect(recorder.attachComments).toHaveLength(1);
-  });
+  await settlePart("comments");
+  expect(recorder.attachComments).toHaveLength(1);
   // 実行: attachComments の解決の前に削除し、その後に再読み込みする
   handle.detach();
   release();

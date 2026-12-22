@@ -1,0 +1,106 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 対象のモジュール構成（MOD-472-250）が既にある
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めの依頼ではない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 未検証の技術機構に依存しない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 検査の設定と単体テストの修正で、利用者の流れは変わらない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: 画面の外観は変わらない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の外観は変わらない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: 単一ユースケース設計
+    status: skipped
+    reason: 利用者の操作の振る舞いは変えない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: モック作成
+    status: skipped
+    reason: 画面の外観は変わらない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: データ設計
+    status: skipped
+    reason: データの構造は変えない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: インターフェース定義設計
+    status: skipped
+    reason: 公開のインターフェースは変えない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP サーバーを変えない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM を呼び出さない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM を呼び出さない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: 部品設計
+    status: skipped
+    reason: 部品を変えない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: 画面設計
+    status: skipped
+    reason: 変更が画面に及ばない
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'
+  - process: モジュール構成設計
+    status: done
+    note: MOD-472-250 の ignores の記載
+    updated_by: planner
+    updated_at: '2026-12-22T10:29:10.542472+00:00'
+  - process: ドキュメント修正
+    status: done
+    note: docs/library/LIB-472-12.yaml の ignores の記載
+    updated_by: planner
+    updated_at: '2026-12-22T10:29:10.542472+00:00'
+  - process: 単体テスト作成
+    status: done
+    note: 間欠的に fail するブラウザの単体テストの原因の特定と修正
+    updated_by: planner
+    updated_at: '2026-12-22T12:29:39.044741+00:00'
+  - process: 実装
+    status: done
+    note: tools/eslint/eslint.config.js の ignores への追加
+    updated_by: planner
+    updated_at: '2026-12-22T12:29:39.044741+00:00'
+  - process: 結合テスト作成
+    status: skipped
+    reason: 配布物と拡張機能の実装を変えず、結合テストの対象が無い
+    updated_by: planner
+    updated_at: '2026-12-22T10:24:18.018002+00:00'

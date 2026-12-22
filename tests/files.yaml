@@ -812,6 +812,10 @@ files:
   - path: unit/helpers/lazy.ts
     description: 実装が無い間もテストのファイルを読み込めるよう、import.meta.glob で実装を読み込む処理を受け持つ。単体テストの準備や比べ方を変えるときに参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vite]
+  - path: unit/helpers/part-modules.ts
+    name: 部品の読み込みと描画の完了待ち
+    description: 部品のモジュールの読み込みと、続く描画か失敗時の処理が終わるまで待つ処理を受け持ち、部品を描く単体テストで完了を待つ際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:部品, topic:カスタム要素]
   - path: unit/helpers/render.ts
     description: 単体テストで、機能のオン・オフを重ねた設定で Markdown を描いて HTML を返却する処理を受け持つ。単体テストの準備や比べ方を変えるときに参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:フィクスチャ]
@@ -2199,7 +2203,7 @@ files:
       - to: vscode/src/webview/main.tsx
         type: tests
   - path: unit/vscode/src/webview/msw-test.ts
-    description: MSW の Service Worker をテストの間だけ動かす Vitest の test。配布物の HEAD を代役にするテストを追加するときに参照する。
+    description: MSW の Service Worker をテストの間だけ動かし、ハンドラに該当せず配布物の配信元へ出た要求があれば失敗させる Vitest の test。配布物の HEAD を代役にするテストを追加するときに参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
   - path: unit/vscode/src/webview/webview-helpers.ts
     description: Webview の単体テストが共有する道具（mdmark の代役・render のメッセージ・スクロールの位置・描く先の要素）。Webview のテストを追加するときに参照する。
