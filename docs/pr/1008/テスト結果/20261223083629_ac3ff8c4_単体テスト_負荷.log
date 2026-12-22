@@ -1,0 +1,194 @@
+# 負荷をかけた単体テストの全件実行の繰り返し（8 コア。リポジトリの複製 3 つで同時に実行し、a・b・c は複製の区別）
+$ npm run test:unit -- --reporter=verbose
+# avg は 5 秒ごとに取った 1 分平均の load average の、実行中の平均。fail は fail した行の数
+
+## 修正前（894a452a。実行ごとに node_modules/.vite を削除。1 組目は複製した直後）
+1 組目 a: 1 rc=1 sec=209 start=54.38 end=65.21 avg=64.5 fail=28       Tests  14 failed | 3437 passed (3451)
+1 組目 b: 1 rc=1 sec=210 start=54.38 end=65.21 avg=64.4 fail=24       Tests  12 failed | 3439 passed (3451)
+1 組目 c: 1 rc=1 sec=209 start=54.38 end=65.21 avg=64.5 fail=14       Tests  7 failed | 3444 passed (3451)
+2 組目 a: 1 rc=0 sec=115 start=30.57 end=45.05 avg=41.0 fail=0       Tests  3451 passed (3451)
+2 組目 a: 2 rc=0 sec=116 start=45.05 end=52.20 avg=50.8 fail=0       Tests  3451 passed (3451)
+2 組目 a: 3 rc=1 sec=136 start=52.20 end=48.68 avg=53.2 fail=2       Tests  1 failed | 3450 passed (3451)
+2 組目 a: 4 rc=1 sec=197 start=48.68 end=47.18 avg=56.9 fail=6       Tests  3 failed | 3448 passed (3451)
+2 組目 b: 1 rc=1 sec=115 start=30.57 end=45.05 avg=41.0 fail=2       Tests  1 failed | 3450 passed (3451)
+2 組目 b: 2 rc=0 sec=116 start=45.05 end=52.20 avg=50.8 fail=0       Tests  3451 passed (3451)
+2 組目 b: 3 rc=0 sec=141 start=52.20 end=46.62 avg=53.0 fail=0       Tests  3451 passed (3451)
+2 組目 b: 4 rc=1 sec=188 start=46.62 end=50.77 avg=57.2 fail=4       Tests  2 failed | 3449 passed (3451)
+2 組目 c: 1 rc=1 sec=115 start=30.57 end=45.05 avg=41.0 fail=12       Tests  6 failed | 3445 passed (3451)
+2 組目 c: 2 rc=0 sec=116 start=45.05 end=52.20 avg=50.8 fail=0       Tests  3451 passed (3451)
+2 組目 c: 3 rc=0 sec=131 start=52.20 end=50.74 avg=53.3 fail=0       Tests  3451 passed (3451)
+2 組目 c: 4 rc=1 sec=198 start=50.74 end=50.77 avg=56.8 fail=6       Tests  3 failed | 3448 passed (3451)
+
+fail したテストと誤り
+- pre-a-1.log
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_crowded
+  TypeError: layoutMap.mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_closed_group_measured
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_content_in_bottom_padding
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_content_above_bottom_padding
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_centered_content_overflows
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_kind_row_hidden
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit| tests/unit/scripts/storybook-render.test.ts > test_render_part_when_notice
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/index.test.ts > test_version
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/cli/check.test.ts > test_run_check
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds_when_unreadable
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/viewer/options.test.ts > test_rendered_options
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
+  Error: Test timed out in 30000ms.
+  Error: Cannot verify that chromium request interception is active after 5s; module mocks would not apply reliably (#8339)
+- pre-b-1.log
+   FAIL  |unit| tests/unit/src/cli/check.test.ts > test_run_check
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds_when_unreadable
+  Error: ENOTEMPTY: directory not empty, rmdir '/tmp/mdmark-cli-Jyf2Ml'
+   FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/viewer/options.test.ts > test_rendered_options
+  Error: Test timed out in 30000ms.
+   FAIL  |unit-browser (chromium)| tests/unit/src/comments/margin.browser.test.ts > test_attach_margin_markers_when_changed
+  AssertionError: expected <button …(5)>…(1)</button> to be <button …(5)>…(1)</button> // Object.is equality
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_crowded
+  TypeError: layoutMap.mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_closed_group_measured
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_content_in_bottom_padding
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_content_above_bottom_padding
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_centered_content_overflows
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_kind_row_hidden
+  TypeError: vi.mocked(...).mockClear is not a function
+  Error: Cannot verify that chromium request interception is active after 5s; module mocks would not apply reliably (#8339)
+- pre-c-1.log
+   FAIL  |unit-browser (chromium)| tests/unit/src/comments/margin.browser.test.ts > test_attach_margin_markers_when_changed
+  AssertionError: expected <button …(5)>…(1)</button> to be <button …(5)>…(1)</button> // Object.is equality
+   FAIL  |unit| tests/unit/src/cli/check.test.ts > test_run_check
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds_when_unreadable
+  Error: ENOTEMPTY: directory not empty, rmdir '/tmp/mdmark-cli-sCxBmx'
+   FAIL  |unit| tests/unit/src/cli/upgrade.test.ts > test_write_config_version
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/viewer/options.test.ts > test_rendered_options
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names
+  Error: Test timed out in 30000ms.
+- cold-a-1.log
+- cold-a-2.log
+- cold-a-3.log
+   FAIL  |unit-browser (chromium)| tests/unit/src/media/media-modal.interact.browser.test.ts > test_attach_media_modal
+  TimeoutError: locator.click: Timeout 14340ms exceeded.
+- cold-a-4.log
+   FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds_when_unreadable
+  Error: ENOTEMPTY: directory not empty, rmdir '/tmp/mdmark-cli-HDzBAM'
+   FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_attach_mermaid_when_scheme_changed
+  AssertionError: expected 2 to be 3 // Object.is equality
+- cold-b-1.log
+   FAIL  |unit-browser (chromium)| tests/unit/src/comments/margin.browser.test.ts > test_attach_margin_markers_when_changed
+  AssertionError: expected <button …(5)>…(1)</button> to be <button …(5)>…(1)</button> // Object.is equality
+- cold-b-2.log
+- cold-b-3.log
+- cold-b-4.log
+   FAIL  |unit| tests/unit/src/cli/check.test.ts > test_run_check
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
+  Error: Test timed out in 30000ms.
+- cold-c-1.log
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_crowded
+  TypeError: layoutMap.mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_closed_group_measured
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_content_in_bottom_padding
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_content_above_bottom_padding
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_centered_content_overflows
+  TypeError: vi.mocked(...).mockClear is not a function
+   FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_kind_row_hidden
+  TypeError: vi.mocked(...).mockClear is not a function
+  Error: Cannot verify that chromium request interception is active after 5s; module mocks would not apply reliably (#8339)
+- cold-c-2.log
+- cold-c-3.log
+- cold-c-4.log
+   FAIL  |unit| tests/unit/scripts/storybook-render.test.ts > test_render_part_when_notice
+  Error: Test timed out in 30000ms.
+   FAIL  |unit| tests/unit/src/mdmark-style/reply.test.ts > test_render_reply_when_disabled
+  Error: Test timed out in 30000ms.
+   FAIL  |unit-browser (chromium)| tests/unit/src/html-scripts.browser.test.ts > test_run_html_scripts
+  Error: Test timed out in 15000ms.
+
+## 修正前（キャッシュを残した実行。回数に含めない）
+a: 2 rc=0 sec=80 start=65.21 end=53.51 avg=59.0 fail=0       Tests  3451 passed (3451)
+a: 3 rc=0 sec=95 start=53.51 end=58.65 avg=56.8 fail=0       Tests  3451 passed (3451)
+a: 4 rc=0 sec=50 start=58.65 end=40.06 avg=49.9 fail=0       Tests  3451 passed (3451)
+b: 2 rc=0 sec=80 start=65.21 end=53.51 avg=59.0 fail=0       Tests  3451 passed (3451)
+b: 3 rc=0 sec=101 start=53.51 end=54.46 avg=57.1 fail=0       Tests  3451 passed (3451)
+c: 2 rc=0 sec=81 start=65.21 end=53.51 avg=59.0 fail=0       Tests  3451 passed (3451)
+c: 3 rc=0 sec=95 start=53.51 end=56.67 avg=56.8 fail=0       Tests  3451 passed (3451)
+
+## 修正後（ac3ff8c4。実行ごとに node_modules/.vite を削除）
+post-a: 1 rc=0 sec=95 start=38.81 end=40.99 avg=42.6 fail=0       Tests  3460 passed (3460)
+post-a: 2 rc=0 sec=90 start=40.99 end=40.07 avg=41.5 fail=0       Tests  3460 passed (3460)
+post-a: 3 rc=0 sec=116 start=40.07 end=46.07 avg=42.1 fail=0       Tests  3460 passed (3460)
+post-a: 4 rc=0 sec=125 start=46.07 end=50.52 avg=49.5 fail=0       Tests  3460 passed (3460)
+post-a: 5 rc=0 sec=125 start=50.52 end=53.00 avg=51.6 fail=0       Tests  3460 passed (3460)
+post-a: 6 rc=0 sec=116 start=53.00 end=45.66 avg=50.0 fail=0       Tests  3460 passed (3460)
+post-a: 7 rc=0 sec=105 start=45.66 end=44.40 avg=45.0 fail=0       Tests  3460 passed (3460)
+post-a: 8 rc=0 sec=141 start=44.40 end=51.56 avg=50.5 fail=0       Tests  3460 passed (3460)
+post-a: 9 rc=0 sec=95 start=51.56 end=43.71 avg=46.3 fail=0       Tests  3460 passed (3460)
+post-a: 10 rc=0 sec=96 start=43.71 end=43.52 avg=43.6 fail=0       Tests  3460 passed (3460)
+post-a: 11 rc=0 sec=95 start=43.52 end=42.29 avg=44.7 fail=0       Tests  3460 passed (3460)
+post-a: 12 rc=0 sec=105 start=42.29 end=40.67 avg=41.6 fail=0       Tests  3460 passed (3460)
+post-a: 13 rc=0 sec=121 start=40.67 end=46.67 avg=46.2 fail=0       Tests  3460 passed (3460)
+post-a: 14 rc=0 sec=136 start=46.67 end=50.30 avg=50.0 fail=0       Tests  3460 passed (3460)
+post-b: 1 rc=0 sec=95 start=38.81 end=40.99 avg=42.6 fail=0       Tests  3460 passed (3460)
+post-b: 2 rc=0 sec=90 start=40.99 end=40.07 avg=41.5 fail=0       Tests  3460 passed (3460)
+post-b: 3 rc=0 sec=111 start=40.07 end=46.43 avg=41.9 fail=0       Tests  3460 passed (3460)
+post-b: 4 rc=0 sec=120 start=46.43 end=49.32 avg=49.4 fail=0       Tests  3460 passed (3460)
+post-b: 5 rc=0 sec=126 start=49.32 end=53.13 avg=51.4 fail=0       Tests  3460 passed (3460)
+post-b: 6 rc=0 sec=116 start=53.13 end=45.36 avg=50.7 fail=0       Tests  3460 passed (3460)
+post-b: 7 rc=0 sec=105 start=45.36 end=45.00 avg=45.0 fail=0       Tests  3460 passed (3460)
+post-b: 8 rc=0 sec=131 start=45.00 end=51.86 avg=49.8 fail=0       Tests  3460 passed (3460)
+post-b: 9 rc=0 sec=95 start=51.86 end=45.93 avg=47.9 fail=0       Tests  3460 passed (3460)
+post-b: 10 rc=0 sec=100 start=45.93 end=43.85 avg=43.5 fail=0       Tests  3460 passed (3460)
+post-b: 11 rc=0 sec=96 start=43.85 end=41.67 avg=45.1 fail=0       Tests  3460 passed (3460)
+post-b: 12 rc=0 sec=105 start=41.67 end=39.60 avg=41.9 fail=0       Tests  3460 passed (3460)
+post-b: 13 rc=0 sec=121 start=39.60 end=49.32 avg=45.2 fail=0       Tests  3460 passed (3460)
+post-b: 14 rc=0 sec=141 start=49.32 end=54.52 avg=49.6 fail=0       Tests  3460 passed (3460)
+post-c: 1 rc=0 sec=95 start=38.81 end=40.99 avg=42.6 fail=0       Tests  3460 passed (3460)
+post-c: 2 rc=0 sec=95 start=40.99 end=37.75 avg=41.5 fail=0       Tests  3460 passed (3460)
+post-c: 3 rc=0 sec=116 start=37.75 end=45.58 avg=42.3 fail=0       Tests  3460 passed (3460)
+post-c: 4 rc=0 sec=131 start=45.58 end=49.60 avg=49.7 fail=0       Tests  3460 passed (3460)
+post-c: 5 rc=0 sec=130 start=49.60 end=53.27 avg=52.0 fail=0       Tests  3460 passed (3460)
+post-c: 6 rc=0 sec=111 start=53.27 end=44.31 avg=49.1 fail=0       Tests  3460 passed (3460)
+post-c: 7 rc=0 sec=105 start=44.31 end=44.11 avg=44.9 fail=0       Tests  3460 passed (3460)
+post-c: 8 rc=0 sec=136 start=44.11 end=49.99 avg=51.0 fail=0       Tests  3460 passed (3460)
+post-c: 9 rc=0 sec=95 start=49.99 end=43.26 avg=45.9 fail=0       Tests  3460 passed (3460)
+post-c: 10 rc=0 sec=91 start=43.26 end=43.52 avg=43.6 fail=0       Tests  3460 passed (3460)
+post-c: 11 rc=0 sec=95 start=43.52 end=42.29 avg=44.7 fail=0       Tests  3460 passed (3460)
+post-c: 12 rc=0 sec=105 start=42.29 end=40.67 avg=41.6 fail=0       Tests  3460 passed (3460)
+post-c: 13 rc=0 sec=121 start=40.67 end=46.67 avg=46.2 fail=0       Tests  3460 passed (3460)
+post-c: 14 rc=0 sec=136 start=46.67 end=50.30 avg=50.0 fail=0       Tests  3460 passed (3460)
+post2-a: 1 rc=0 sec=111 start=50.30 end=44.74 avg=47.3 fail=0       Tests  3460 passed (3460)
+post2-b: 1 rc=0 sec=111 start=50.30 end=44.74 avg=47.3 fail=0       Tests  3460 passed (3460)
+post2-c: 1 rc=0 sec=111 start=50.30 end=44.74 avg=47.3 fail=0       Tests  3460 passed (3460)
