@@ -184,7 +184,7 @@ settings:
     type: boolean
     required: false
     default: 'true'
-    description: 文書の末尾に関連文書（被参照）の一覧を配置し、索引の文書の `aliases` に一致した単語のツールチップに関連文書を出す。オフのときは末尾の一覧を出さず、文書の別名にのみ一致する単語に下線を付けない。オフの文書は参照の表で参照元にも参照先にもならない
+    description: 文書の末尾に関連文書（被参照）の一覧を配置し、索引の文書の `aliases` に一致した単語のツールチップに関連文書を出す。オフのときは末尾の一覧を出さず、文書の別名にのみ一致する単語に下線を付けず、ツールチップから「関連文書」の区分を削除する。オフの文書は参照の表で参照元にも参照先にもならない
     reload: reload
     status: planned
     refs:
@@ -489,7 +489,7 @@ settings:
     type: boolean
     required: false
     default: 'false'
-    description: 読者が本文の選んだ箇所にコメントを付けられるようにする。利用側が `mount` にコメントの読み込みと保存の関数（`commentStore`）を指定したときだけ有効になる
+    description: 読者が本文の選んだ箇所にコメントを付けられるようにする。利用側が `mount` にコメントの読み込みと保存の関数（`commentStore`）と `docId` を指定したときだけ有効になる
     reason: コメントは利用側の保存先が要り、使用しない文書で文字を選ぶたびにボタンを出さないため、既定をオフにする
     reload: reload
     status: planned
@@ -497,13 +497,14 @@ settings:
       補足: |-
         - オフの場合は、文字を選んでもコメントのボタンを出さず、読み込みと保存の関数の `load` も呼ばない
         - オンで読み込みと保存の関数を指定しない場合は、ボタンを出さず、`console.error` に関数が要ることを 1 回のみ出す
+        - `commentStore` を指定して `docId` を省くと、`mount` は何も描かずに `TypeError` を出す
   - key: features.code
     title: コードブロックを飾る機能
     file: mdmark.config.yaml
     type: boolean
     required: false
     default: 'true'
-    description: 'コードブロックに、直前の `<!-- code: -->` のタイトル・行番号・行の強調と、行末のコードの行のマーカー（`[!code ++]`・`[!code --]`・`[!code highlight]`）を適用する。オフのときはタイトル・行番号・行の強調を付けず、コードの行のマーカーは記載した文字のまま描く'
+    description: 'コードブロックに、直前の `<!-- code: -->` のタイトル・行番号・行の強調と、行末のコードの行のマーカー（`[!code ++]`・`[!code --]`・`[!code highlight]`）を適用する。オフのときはコードブロックのマーカーを取り除き、タイトル・行番号・行の強調を付けず、コードの行のマーカーは記載した文字のまま描く'
     reload: reload
     status: planned
   - key: tooltips.placement
@@ -565,7 +566,7 @@ settings:
     type: boolean
     required: false
     default: 'true'
-    description: 描いた文書の右側に h1〜h3 の目次を配置する。見出しが無い文書には配置しない。オフのときは、すべて展開・すべて折りたたむのボタンと、Markdown のコピーとエクスポートのボタンも配置しない。文書の `features` のマーカーでその文書だけオン・オフできる
+    description: 描いた文書の右側に h1〜h3 の目次を配置する。見出しが無い文書には配置しない。オフのときは右側の目次を配置せず、すべて展開・すべて折りたたむのボタンと、Markdown のコピーとエクスポートのボタンも配置しない。文書の `features` のマーカーでその文書だけオン・オフできる
     reload: reload
     refs:
       - IF-472-35#constraints[右側の目次]
@@ -578,7 +579,7 @@ settings:
     type: boolean
     required: false
     default: 'true'
-    description: 描いた文書をスクロールする場所の高さ分スクロールしたら、スクロールする場所の右下に先頭へ戻るボタンを出す。文書の `features` のマーカーでその文書だけオン・オフできる
+    description: 描いた文書をスクロールする場所の高さ分スクロールしたら、スクロールする場所の右下に先頭へ戻るボタンを出す。オフのときは配置しない。文書の `features` のマーカーでその文書だけオン・オフできる
     reload: reload
     refs:
       - IF-472-35#constraints[先頭へ戻るボタン]
@@ -688,7 +689,7 @@ settings:
     type: boolean
     required: false
     default: 'true'
-    description: '`<!-- cards -->` 〜 `<!-- /cards -->` で囲んだリストを、カードの格子にする。オフのときはリストのまま描く'
+    description: '`<!-- cards -->` 〜 `<!-- /cards -->` で囲んだリストを、カードの格子にする。オフのときはマーカーを取り除き、リストのまま描く'
     reload: reload
     status: planned
     refs:
@@ -701,7 +702,7 @@ settings:
     default: '`今の値をコピーする`'
     description: 操作できる部品の今の値をコピーするボタンの、アイコンの後ろに描く文言。ボタンのスクリーンリーダー向けの名前もこの文言になる。`labels` は部品の文言をまとめるマップで、知らないキーは読み込まない
     reload: reload
-    allowed: 空でない文字列。`mount` は空文字と文字列でない値を無視して既定の文言にし、CLI は設定ファイルの誤りにする
+    allowed: 空でない文字列。`mount` は空文字と文字列でない値を無視して既定の文言にし、CLI は設定ファイルの誤りにする。CLI は、`labels` がマップでないときも設定ファイルの誤りにする
     refs:
       - IF-472-35#request[config.labels.paramCopy]
     status: implemented
@@ -917,7 +918,7 @@ settings:
     file: mdmark.config.yaml
     reload: reload
     status: planned
-    description: '`<!-- details: {"title": "タイトル"} -->` の範囲を、タイトルから開閉する折りたたみにする。オフのときはマーカーを取り除き、中身を順に描く'
+    description: '`<!-- details: {"title": "タイトル"} -->` の範囲を、タイトルから開閉する折りたたみにする。オフのときはマーカーを取り除き、中身を折りたたまずに描く'
     refs:
       - IF-472-34#constraints[details の範囲]
   - key: features.pagebreak
@@ -928,7 +929,7 @@ settings:
     file: mdmark.config.yaml
     reload: reload
     status: planned
-    description: '`<!-- pagebreak -->` の場所で、印刷のときに改ページする。オフのときはマーカーを取り除く'
+    description: '`<!-- pagebreak -->` の場所で、印刷のときに改ページする。オフのときはマーカーを取り除き、改ページしない'
     refs:
       - IF-472-34#constraints[改ページ]
   - key: features.include
@@ -1138,7 +1139,7 @@ settings:
     type: boolean
     required: false
     default: 'false'
-    description: 文書の先頭の YAML のフロントマターを、本文の先頭の閉じた折りたたみ（見出し `フロントマター`）に言語 `yaml` のコードブロックで出す。オフのときもフロントマターは本文から除外し、本文・見出しに出さない
+    description: 文書の先頭の YAML のフロントマターを、本文の先頭の閉じた折りたたみ（見出し `フロントマター`）に言語 `yaml` のコードブロックで出す。オフのときもフロントマターは本文から除外し、本文・見出し・目次に出さない
     reason: フロントマターは文書を扱う道具のためのメタデータで、読者に向けた本文ではないため、既定をオフにする
     reload: reload
     status: planned
@@ -1193,11 +1194,12 @@ settings:
     notes:
       実装: src/config.ts#resolveMapConfig
       補足: '`false` の場合は、クエリ文字列の読み込みも書き込みもせず、利用側が文書を見分けるキー（`documentKey`）を指定した場合の文書の状態のみに保つ。'
+    allowed: '`true` / `false`。`mdmark check` は他の値を `schema` のずれにする'
   - key: map.kinds
     title: map のノードの種類
     type: 'Record<string, { label?: string; icon?: string; shape?: "rounded" | "rect" | "pill" | "double"; color?: string }>'
     default: なし
-    allowed: キーは Mermaid のクラス名。`shape` と `color` は記載の値と色の名前のみ（描く際は他の値を無視して既定にし、`mdmark check` は `schema` のずれにする）。`icon` は Lucide のアイコンの名前（無い名前は `mdmark check` が `map_unknown_icon` にし、描く際は無視する）
+    allowed: キーは Mermaid のクラス名。`shape` と `color` は記載の値と色の名前のみで、描く際は他の値を無視して既定にする。`mdmark check` は `shape` の他の値を `schema` のずれにし、`color` は検査しない。`icon` は Lucide のアイコンの名前（無い名前は `mdmark check` が `map_unknown_icon` にし、描く際は無視する）
     description: Mermaid のクラス名ごとのノードの種類の行の名前・アイコン・形状・色
     file: mdmark.config.yaml
     required: false
@@ -1230,7 +1232,7 @@ settings:
     title: map の線の種類
     type: 'Record<string, { dash?: "solid" | "dashed" | "dotted" | "dash-dot" | "long-dash"; width?: "thin" | "normal" | "thick"; head?: "filled" | "open" | "none"; color?: string }>'
     default: なし
-    allowed: キーは Mermaid の矢印（`-->`・`-.->`・`==>`）か、補足の `layout` の `line` の名前。値は記載の値と色の名前のみ（描く際は他の値を無視して既定にし、`mdmark check` は `schema` のずれにする）
+    allowed: キーは Mermaid の矢印（`-->`・`-.->`・`==>`）か、補足の `layout` の `line` の名前。値は記載の値と色の名前のみで、描く際は他の値を無視して既定にする。`mdmark check` は `dash`・`width`・`head` の他の値を `schema` のずれにし、`color` は検査しない
     description: 矢印ごと・名前ごとの線の模様・太さ・矢じり・色
     file: mdmark.config.yaml
     required: false
@@ -1249,7 +1251,7 @@ settings:
     type: boolean
     required: false
     default: "true"
-    description: 右側の目次の頭に、開いている文書を純粋な Markdown にしてクリップボードへコピーするボタンと、`.md` のファイルに保存するボタンを配置する。右側の目次が無い文書（見出しが無い・`side-toc` がオフ）には配置しない。オフのときも、CLI・MCP の Markdown への書き出しは変わらない。文書の `features` のマーカーでその文書だけオン・オフできる
+    description: 右側の目次の頭に、開いている文書を純粋な Markdown にしてクリップボードへコピーするボタンと、`.md` のファイルに保存するボタンを配置する。右側の目次が無い文書（見出しが無い・`side-toc` がオフ）には配置しない。オフのときはボタンを配置せず、CLI・MCP の Markdown への書き出しは変わらない。文書の `features` のマーカーでその文書だけオン・オフできる
     reload: reload
     refs:
       - IF-472-35#constraints[右側の目次]
@@ -1282,7 +1284,7 @@ settings:
     title: map のデータの印の塗り方と色合い
     type: '{ fill?: "solid" | "ring" | "tinted" | "glow" | "shine" | "random"; palette?: "accent" | "vivid" | "pastel" | "muted" | "cool" }'
     default: '`{ fill: "tinted", palette: "accent" }`'
-    allowed: 記載の値のみ。`mount` と CLI の書き出しは他の値を無視して既定にし、`mdmark check` は `schema` のずれにする
+    allowed: 記載の値のみ。`mount` と CLI の書き出しは他の値を無視して既定にする。`mdmark check` は検査しない
     description: データの印の塗り方（`solid` は 1 色で塗り背景の色の縁を付ける・`ring` は二重の輪・`tinted` は淡い面と濃い輪郭・`glow` は淡い光・`shine` は照り・`random` は線ごとにほかの 5 つから選ぶ）と、色を指定したノードの無い図で線ごとに順に使う色合い（`accent` は今のアクセントの文字の色・`vivid` は鮮やか・`pastel` はパステル・`muted` はくすみ・`cool` は寒色寄り）。補足の `layout` の線の `packet` はこれより優先する
     file: mdmark.config.yaml
     required: false
