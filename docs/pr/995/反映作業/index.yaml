@@ -1,0 +1,14 @@
+追従 Issue への修正後スクリプトの案内:
+  説明: "open の追従 Issue（shuhei1101/ai-monitor#4047・shuhei1101/aituber#681・shuhei1101/dev-docs#476・shuhei1101/gui-support#292・shuhei1101/knowledge#736・shuhei1101/mindstella#950・shuhei1101/project-index#420）の本文の末尾に、反映作業『mdmark の読み込み先の固定』『公開関数の呼び出しの書き換え』の修正後スクリプトの案内セクション（マージの commit に固定した URL・差し替え手順・同等の修正を適用済みの場合の扱い）を追記する。本文の作業 PR の行が指す作業 PR が open の Issue では、その作業 PR へ planner 宛ての連絡コメントを投稿し、確認:* も 処理中:* も付いていない場合のみ 確認:planner を付ける。閉じた Issue は対象外にする。切り戻しは、追記したセクションと、open の作業 PR に投稿したコメントを削除する（確認ラベルは、ほかの用件で付いたものと区別できないため外さない）"
+  タグ: [配布先, Issue]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: "open の追従 Issue の本文に、マージの commit に固定した 2 つの作業のスクリプト URL を持つ案内セクションが 1 つあり、作業 PR が open の Issue では、その作業 PR に planner 宛ての連絡コメントがあり、確認:* か 処理中:* のラベルが付いている（連絡の後に付いて外れた場合を含む）"
+  状態: skipped
