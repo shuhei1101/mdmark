@@ -45,11 +45,13 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T16:43:51.970766+00:00'
   - process: データ設計
-    status: todo
-    note: DATA-797-1 へのビューの指定の追加
+    status: done
+    note: DATA-797-1 へのビューの指定の追加と、CFG-472-3 の map の記載
+    updated_by: planner
+    updated_at: '2026-12-22T17:03:50.701057+00:00'
   - process: インターフェース定義設計
     status: todo
-    note: IF-472-15・IF-472-33・IF-472-34・IF-472-38・IF-472-39・IF-797-1・CFG-472-3
+    note: IF-472-15・IF-472-33・IF-472-34・IF-472-38・IF-472-39・IF-797-1
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: '判定フローチャート『機能を呼ぶインターフェースの選び方』: エージェント・MCP サーバーを追加・変更しない'

@@ -58,7 +58,9 @@ docs:
   - page: docs/data/DATA-797-1.yaml
     new: false
     change: ボードを要素の高さに収める指定のキーを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:03:48.021046+00:00'
   - page: docs/interface/IF-797-1.ts.yaml
     new: false
     change: ボードを要素の高さに収める指定と、要素の高さが未指定の場合・表形式・ドラッグ・印刷の制約を追加する
@@ -86,7 +88,9 @@ docs:
   - page: docs/config/CFG-472-3.yaml
     new: false
     change: map.kinds・map.lines の color と map.packets の「検査しない」の記載を、点検の実装に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:03:48.021046+00:00'
   - page: docs/component/CMP-472-25.ts.yaml
     new: false
     change: 要素の高さに収めたボード（横に並べた列・縦に並べた列）の状態を追加する
