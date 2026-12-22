@@ -70,8 +70,6 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
 | --- | --- | --- | --- | --- |
 | `file` | 必須 | `string` |  | 書き出す Markdown のパス（`project_dir` からの相対パスか絶対パス） |
@@ -80,22 +78,16 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 | `keep_traces` | 任意 | `boolean` | なし（`false`。`mdmark export` と同じく mdmark の痕跡を隠す） | `true` のとき、`mdmark export --keep-traces` と同じく、mdmark の名前・HTML のコメント・バージョン・mdmark 自身のライセンスの表記を残して書き出す<br>開発のときだけ使用する |
 | `project_dir` | 必須 | `string` |  | 作業のフォルダの絶対パス。プラグインの PreToolUse のフックが `CLAUDE_PROJECT_DIR` の値を入れる<br>絶対パスで、そのフォルダがある<br>`tools/list` の `inputSchema` には出さず、サーバーの引数の検査だけが必須にする |
 
-<!-- /table -->
-
 ```json
 {"file": "docs/guide.md"}
 ```
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | `out` | `string` | 書き出した HTML の絶対パス |
 | `warnings` | `string[]` | `mdmark export` が標準エラーに出す警告の文 |
-
-<!-- /table -->
 
 ```json
 {"out": "/home/user/docs/guide.html", "warnings": []}
@@ -103,15 +95,11 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 書き出せた |  |
 | ツールのエラー（文書が無い） | `file` のファイルが無い | 設定ファイルが無い・読み込めないときと書き出せないときも、`mdmark export` が終了コード 1 で終わるときと同じ文でエラーにする |
 | ツールのエラー（作業のフォルダが無い） | `project_dir` が無い、絶対パスでない、またはそのフォルダが無い | 内容の文に、`project_dir` が無いか違うことと、プラグインを入れたセッションから呼ぶことを記載する |
-
-<!-- /table -->
 
 ツールの結果を `isError: true` にし、内容のテキストに `mdmark export` が標準エラーに出すのと同じ文を書き込む。
 
@@ -131,8 +119,6 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
 | --- | --- | --- | --- | --- |
 | `file` | 必須 | `string` |  | 書き出す Markdown のパス（`project_dir` からの相対パスか絶対パス） |
@@ -140,15 +126,11 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 | `config` | 任意 | `string` | なし（`export_html` と同じく重ねた設定） | 使用する設定ファイルのパス |
 | `project_dir` | 必須 | `string` |  | 作業のフォルダの絶対パス。プラグインの PreToolUse のフックが `CLAUDE_PROJECT_DIR` の値を入れる<br>絶対パスで、そのフォルダがある<br>`tools/list` の `inputSchema` には出さず、サーバーの引数の検査だけが必須にする |
 
-<!-- /table -->
-
 ```json
 {"file": "docs/guide.mark.md"}
 ```
 
 ### レスポンス
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
@@ -156,23 +138,17 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 | `images` | `string[]` | 書き出した SVG の絶対パスの並び（文書の中の順） |
 | `warnings` | `string[]` | `mdmark export-markdown` が標準エラーに出す警告の文 |
 
-<!-- /table -->
-
 ```json
 {"out": "/home/user/docs/guide-markdown/guide.md", "images": ["/home/user/docs/guide-markdown/images/figure-1.svg"], "warnings": []}
 ```
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 書き出せた |  |
 | ツールのエラー（文書が無い） | `file` のファイルが無い | 設定ファイルの誤りと出力先へ書き込めないときも、`mdmark export-markdown` が終了コード 1 で終わるときと同じ文でエラーにする |
 | ツールのエラー（作業のフォルダが無い） | `project_dir` が無い、絶対パスでない、またはそのフォルダが無い | `export_html` と同じ文でエラーにする |
-
-<!-- /table -->
 
 ツールの結果を `isError: true` にし、内容のテキストに `mdmark export-markdown` が標準エラーに出すのと同じ文を書き込む。
 
@@ -188,15 +164,11 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
 | --- | --- | --- | --- | --- |
 | `config` | 任意 | `string` | なし（端末の設定と、`project_dir` から上のフォルダの `mdmark.config.yaml` を重ねる。端末の設定は `mdmark serve` のプロセスの環境変数で決定する） | 使用する設定ファイルのパス |
 | `keep_traces` | 任意 | `boolean` | なし（`false`。`mdmark build` と同じく mdmark の痕跡を隠す） | `true` のとき、`mdmark build --keep-traces` と同じく、mdmark の名前・HTML のコメント・バージョン・mdmark 自身のライセンスの表記を残して書き出す<br>開発のときだけ使用する |
 | `project_dir` | 必須 | `string` |  | 作業のフォルダの絶対パス。プラグインの PreToolUse のフックが `CLAUDE_PROJECT_DIR` の値を入れる<br>絶対パスで、そのフォルダがある<br>`tools/list` の `inputSchema` には出さず、サーバーの引数の検査だけが必須にする |
-
-<!-- /table -->
 
 ```json
 {}
@@ -204,15 +176,11 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | `out` | `string` | 書き出した HTML の絶対パス |
 | `docs` | `number` | 入れた文書の数 |
 | `warnings` | `string[]` | `mdmark build` が標準エラーに出す警告の文（切れた参照など） |
-
-<!-- /table -->
 
 ```json
 {"out": "/home/user/docs/dist/docs.html", "docs": 2, "warnings": []}
@@ -220,15 +188,11 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | まとめられた |  |
 | ツールのエラー（設定に build が無い） | 設定に `build` が無い | 設定ファイルが無い・読み込めないとき、`include` に該当する文書が 0 件のとき、書き出せないときも、`mdmark build` が終了コード 1 で終わるときと同じ文でエラーにする |
 | ツールのエラー（作業のフォルダが無い） | `project_dir` が無い、絶対パスでない、またはそのフォルダが無い | 内容の文に、`project_dir` が無いか違うことと、プラグインを入れたセッションから呼ぶことを記載する |
-
-<!-- /table -->
 
 ツールの結果を `isError: true` にし、内容のテキストに `mdmark build` が標準エラーに出すのと同じ文を書き込む。
 
@@ -267,16 +231,12 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | `issues[].file` | `string` | ずれのあるファイル（設定ファイルのあるフォルダからの相対パス。`text` のときは `-`、設定ファイルが無いときは `project_dir` からの相対パス） |
 | `issues[].where` | `string` | 行かキーのパス。無いときは空の文字列 |
 | `issues[].kind` | [設定と索引を点検する](./CLI.mark.md#設定と索引を点検する)の「種類」の型 | ずれの種類。意味は『設定と索引を点検する』の「種類」 |
 | `issues[].message` | `string` | 何が合わないかと修正方法の 1 文 |
-
-<!-- /table -->
 
 ```json
 {"issues": [{"file": "index.yaml", "where": "docs[1].path", "kind": "missing_doc", "message": "`old.md` が見つかりません。文書を戻すか、索引の `docs[1]` を削除してください。"}]}
@@ -286,8 +246,6 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 点検できた。ずれの有無を問わない |  |
@@ -295,8 +253,6 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 | ツールのエラー（比べる基準を参照できない） | `base` を指定し、`mdmark check --base` が比べる基準を参照できないときと同じ条件 | `mdmark check` が標準エラーに出すのと同じ文を書き込む |
 | ツールのエラー（作業のフォルダが無い） | `project_dir` が無い、絶対パスでない、またはそのフォルダが無い | 内容の文に、`project_dir` が無いか違うことと、プラグインを入れたセッションから呼ぶことを記載する |
 | ツールのエラー（引数の組が誤り・ファイルを読み込めない・キーが無い） | `mdmark check` が引数の組の誤り・点検するファイルを読み込めない・キーが無いで終わるときと同じ条件 | `mdmark check` が標準エラーに出すのと同じ文を書き込む |
-
-<!-- /table -->
 
 ツールの結果を `isError: true` にし、内容のテキストに `mdmark check` が標準エラーに出すのと同じ文を書き込む。
 
@@ -312,13 +268,9 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
 | `project_dir` | 必須 | `string` | 作業のフォルダの絶対パス。プラグインの PreToolUse のフックが `CLAUDE_PROJECT_DIR` の値を入れる<br>絶対パスで、そのフォルダがある<br>`tools/list` の `inputSchema` には出さず、サーバーの引数の検査だけが必須にする |
-
-<!-- /table -->
 
 ```json
 {}
@@ -326,13 +278,9 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | `templates` | `{ name: string; description: string; tags: string[]; path: string }[]` | 索引の行を索引の順に並べたもの。`path` は CSS の絶対パス。フォルダか索引が無ければ空の並び |
-
-<!-- /table -->
 
 ```json
 {"templates": [{"name": "brand", "description": "見出しを社の色にする", "tags": ["見出し", "色"], "path": "/home/user/.config/mdmark/templates/css/brand.css"}]}
@@ -340,15 +288,11 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 索引を読み込めた、またはテンプレートのフォルダか索引が無い |  |
 | ツールのエラー（索引を読み込めない） | 索引が YAML として読み込めない、または索引のスキーマに合わない | 内容の文に、索引のパスと、読み込めない行か合わないキーと、修正方法を記載する |
 | ツールのエラー（作業のフォルダが無い） | `project_dir` が無い、絶対パスでない、またはそのフォルダが無い | ほかのツールと同じ文 |
-
-<!-- /table -->
 
 ツールの結果を `isError: true` にし、内容のテキストに、何が合わないかと修正方法を日本語の 1 文で記載する。
 
@@ -387,15 +331,11 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | `name` | `string` | 登録した名前 |
 | `path` | `string` | テンプレートのフォルダの CSS の絶対パス |
 | `replaced` | `boolean` | 同じ名前のテンプレートを置き換えたか |
-
-<!-- /table -->
 
 ```json
 {"name": "brand", "path": "/home/user/.config/mdmark/templates/css/brand.css", "replaced": false}
@@ -442,8 +382,6 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
 | --- | --- | --- | --- | --- |
 | `name` | 必須 | `string` |  | 配置するテンプレートの名前 |
@@ -451,23 +389,17 @@ mdmark の記法で記載する文書の拡張子は `.mark.md` で、利用者�
 | `overwrite` | 任意 | `boolean` | `false` | 配置先に同じ名前のファイルがあるとき、置き換えるか |
 | `project_dir` | 必須 | `string` |  | 作業のフォルダの絶対パス。プラグインの PreToolUse のフックが `CLAUDE_PROJECT_DIR` の値を入れる<br>絶対パスで、そのフォルダがある<br>`tools/list` の `inputSchema` には出さず、サーバーの引数の検査だけが必須にする |
 
-<!-- /table -->
-
 ```json
 {"name": "brand"}
 ```
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | `path` | `string` | 配置した CSS の絶対パス（`{配置先}/{name}.css`） |
 | `theme` | `string \| undefined` | 設定の `theme` に記載する値。基準の設定ファイル（[基準の設定ファイル](./MCP.mark.md#基準の設定ファイル)）のフォルダから `path` への相対パスで、`./` で始まる（基準の設定ファイルは配置先か、その上のフォルダにある）。基準の設定ファイルが無ければ返却しない |
 | `replaced` | `boolean` | 配置先の同じ名前のファイルを置き換えたか |
-
-<!-- /table -->
 
 ```json
 {"path": "/home/user/repo/brand.css", "theme": "./brand.css", "replaced": false}

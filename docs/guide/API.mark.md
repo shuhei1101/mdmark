@@ -48,23 +48,15 @@
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 型 | 説明 | 例 |
 | --- | --- | --- |
 | `string` | ビルドで埋めたバージョン | `v0.0.1` |
 
-<!-- /table -->
-
 ### エラー
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 発生条件 |
 | --- | --- |
 | なし（正常終了） | 常に埋めたバージョンを返却する |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -153,16 +145,12 @@
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | `update` | `(args: { markdown: string; baseMarkdown?: string \| null; includes?: Record<string, string> }) => void` | 本文だけを再描画し、記法の操作をもう一度付ける。設定は `mount` に指定したものを使用する<br>`destroy` の後は何もしない。`baseMarkdown` を指定すると比較元を差し替え、`null` で比較元を解除する。`baseMarkdown` を省くと前の比較元のまま描く。`includes` を指定すると取り込む文書の表を差し替え、省くと前の表のまま描く |
 | `reloadComments` | `() => Promise<void>` | 本文を再描画せずに `commentStore.load` をもう一度呼び、コメントのマーカーをもう一度付ける<br>`comments` がオフ・`commentStore` が無い・コメントの部品のモジュールを読み込めないとき、`destroy` の後は、`load` を呼ばずに解決する |
 | `focusComment` | `(id: string) => void` | その `id` のコメントのマーカーを画面に入れてフォーカスを移し、強調する<br>マーカーが無い `id`（箇所が見つからないコメントと、`load` を待っている間を含む）と `destroy` の後は何もしない |
 | `destroy` | `() => void` | `el` の中を空にして class `mdmark` を削除し、記法の操作と `beforeprint`・`afterprint`・`hashchange`・`document` の受け取りを解除する<br>2 回目以降は何もしない |
-
-<!-- /table -->
 
 ### エラー
 
@@ -695,13 +683,9 @@ sessionStorage を読み書きできないときは `console.warn` に出し、�
 
 ### 上限
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 値 |
 | --- | --- |
 | 状態を保つ文書の数の上限 | 9 |
-
-<!-- /table -->
 
 ## 差分の出し方を読み込む
 
@@ -732,26 +716,18 @@ sessionStorage を読み書きできないときは `console.warn` に出し、�
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 型 | 説明 |
 | --- | --- |
 | `string` | 本文の HTML 文字列。描く先の要素は含まない。利用側が class `mdmark` の要素の中に配置すると mdmark の CSS が該当する |
-
-<!-- /table -->
 
 同じ引数には、ブラウザでも Node でも同じ文字列を返却する。
 閉じたセクション・選んでいないタブ・ツールチップ・被参照の一覧の中身も文字列に含むため、スクリプトを動かさない環境でも読み込める。並べ替え・タブの切り替え・開閉などの操作は `mount` が付ける。
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 |
 | --- | --- |
 | なし（正常終了） | 常に HTML 文字列を返却する。未知のマーカーと許可していない要素・属性は落とす |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -1013,28 +989,20 @@ title を持つときは、ボタンの後ろに `<span class="mdmark-media-open
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | `rendered` | `MdmarkRendered` | `mount` の `rendered` にそのまま指定する描いた結果。`html`（本文の HTML）・`features`（文書のマーカーを重ねた機能のオン・オフ）・`page`（ページの設定）・`paramDefinitions`・`extensionDefinitions` を持つ |
 | `pureMarkdown` | `string` | `toPureMarkdown` の `markdown` と同じ純粋な Markdown。`mount` の `pureMarkdown` に指定する |
-
-<!-- /table -->
 
 > [!NOTE]
 > 同じ引数では同じ値を返却する。
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 |
 | --- | --- |
 | なし（正常終了） | 描けた |
 | TypeError | `markdown` が文字列でない |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -1084,29 +1052,21 @@ const { markdown, warnings } = await toPureMarkdown({
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | `markdown` | `string` | 純粋な Markdown。HTML のコメントと生の HTML を含まない |
 | `warnings` | `string[]` | 取り除いた中身（範囲のスクリプト・`https` の画像・書き出しのフックの無い拡張のマーカー）と場所（元の行番号）の文 |
-
-<!-- /table -->
 
 > [!NOTE]
 > 同じ引数では同じ `markdown` を返却する。`figure` は文書の中の順に 1 回ずつ呼ぶ。
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 変換できた |  |
 | TypeError | `markdown` が文字列でない、または `figure` が関数でない |  |
 | なし（書き出しのフックが例外を送出する） | 拡張の `toMarkdown` が例外を送出するか、文字列でない値を返却する | そのマーカーを取り除き、`warnings` に拡張の名前と場所を入れる |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -1180,16 +1140,12 @@ Mermaid のコードブロックだけを残し、補足（`map-data` と注記�
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 | 例 |
 | --- | --- | --- | --- | --- | --- |
 | `input.index` | 必須 | `MdmarkIndex` |  | 利用側が索引の YAML を読み込んだオブジェクト。構造は [索引](./書き方/索引.mark.md)<br>Schema に合わない文書・用語の項目は除いて作る |  |
 | `input.documents` | 必須 | `Record<string, string>` |  | 文書のパス（索引のファイルからの相対パス。区切りは `/`）から、その文書の Markdown を参照する表<br>索引に無いパスの文書は、先頭のフロントマターに使用できる `title` を持つときだけ索引の文書として加え（[フロントマターのメタデータ](./API.mark.md#フロントマターのメタデータ)）、ほかは無視する。索引にあって表に無い文書は、`related` だけで参照に入る | { "設計/arch.md": "# アーキテクチャ\n" } |
 | `input.config` | 任意 | `MdmarkConfig` | なし（全てのキーに既定を適用する） | `mount` の `config` と同じ。読み込むのは `features`（文書ごとの `<!-- features: {…} -->` を重ねて、`backlinks`・`glossary` がオフの文書を算出から除外する）だけ |  |
 | `input.frontmatter` | 任意 | `Record<string, unknown>` | なし（フロントマターで補わず、索引に無い文書も加えない） | 文書のパス（`documents` のキーと同じ記載方法）から、その文書の本文の先頭のフロントマターの中身を呼ぶ側が YAML として解析した値を参照する表<br>フロントマターの範囲は `splitFrontmatter` と同じ判定で取り出す。解析できない文書は表に入れない。配布物に YAML の解析器を入れないため、解析は呼ぶ側が行う | { "note.md": { "title": "メモ" } } |
-
-<!-- /table -->
 
 ```json
 {
@@ -1241,14 +1197,10 @@ Mermaid のコードブロックだけを残し、補足（`map-data` と注記�
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 参照の表を返却する |  |
 | なし（Schema に合わない索引） | 索引の文書・用語の項目が Schema に合わない | 例外を投げず、合わない項目を除いて作る。合わないことを知るには `checkIndex` を呼ぶ |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -1286,8 +1238,6 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 | 例 |
 | --- | --- | --- | --- | --- | --- |
 | `input.index` | 必須 | `MdmarkIndex` |  | 利用側が索引の YAML を読み込んだオブジェクト。構造は [索引](./書き方/索引.mark.md)<br>Schema に合わない文書・用語の項目は除いて照合する（`collectReferences` と同じ） |  |
@@ -1295,8 +1245,6 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 | `input.config` | 任意 | `MdmarkConfig` | なし（全てのキーに既定を適用する） | `mount` の `config` と同じ。読み込むのは `features`（文書ごとの `<!-- features: {…} -->` を重ねて、`glossary`・`backlinks`・`html`・`diagrams` のオン・オフを文書ごとに決める）だけ |  |
 | `input.aliases` | 任意 | `MdmarkAlias[]` | なし（エイリアスを照合しない） | `mount` の `aliases` と同じ。構造は [エイリアス](./API.mark.md#エイリアスを作る)<br>使用できないエイリアス（`env` を含む）は `mount` と同じく除いて照合する |  |
 | `input.frontmatter` | 任意 | `Record<string, unknown>` | なし（フロントマターで補わない） | `collectReferences` の `input.frontmatter` と同じ |  |
-
-<!-- /table -->
 
 ```json
 {
@@ -1371,14 +1319,10 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 文書ごとの一致と、まとめた参照先を返却する |  |
 | なし（Schema に合わない索引） | 索引の文書・用語の項目が Schema に合わない | 例外を投げず、合わない項目を除いて照合する。合わないことを知るには `checkIndex` を呼ぶ |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -1424,8 +1368,6 @@ Node とブラウザで動き、DOM に頼らない。単語の区切りは実�
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 | 例 |
 | --- | --- | --- | --- | --- | --- |
 | `input.index` | 必須 | `unknown` |  | 利用側が索引の YAML を読み込んだ値。構造を確認する前の値をそのまま指定する<br>構造は [索引](./書き方/索引.mark.md)。合わないところを `schema` のずれで返却する |  |
@@ -1434,11 +1376,7 @@ Node とブラウザで動き、DOM に頼らない。単語の区切りは実�
 | `input.changedPaths` | 任意 | `string[]` | なし（修正漏れを確認しない） | 比べる基準から変わった文書のパス（`documents` のキーと同じ記載方法）。指定したときだけ、`change_together` の組のうち片方だけが変わった組を `missed_change_together` で返却する<br>パスの引き方（git の比べ方）は呼ぶ側が決める。索引のどの `path` にも該当しないパスは無視する | ["設計/arch.md"] |
 | `input.frontmatter` | 任意 | `Record<string, unknown>` | なし（フロントマターで補わず、`frontmatter_mismatch` を確認しない） | `collectReferences` の `input.frontmatter` と同じ |  |
 
-<!-- /table -->
-
 ### レスポンス
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 型 | 説明 | 例 |
 | --- | --- | --- | --- |
@@ -1447,8 +1385,6 @@ Node とブラウザで動き、DOM に頼らない。単語の区切りは実�
 | `[].where` | `string` | 索引のキーのパス（`docs[3].path`・`docs[0].tags[1]`・`docs[0].related[1].to`）か、文書の行（`3 行目`）。ファイル全体のずれは空文字 | `docs[3].path` |
 | `[].kind` | `'schema' \| 'missing_doc' \| 'orphan_doc' \| 'broken_ref' \| 'untyped_related' \| 'one_sided_change_together' \| 'related_link_overlap' \| 'missed_change_together' \| 'frontmatter_mismatch' \| 'duplicate_term' \| 'avoided_term'` | ずれの種類<br>`schema` は Schema に合わない索引、`missing_doc` は索引にあって消えた文書、`orphan_doc` は索引に無く、先頭のフロントマターに使用できる `title` も持たない文書、`broken_ref` は `related` の切れた `id`、`untyped_related` は `type` と `when` を持たない文字列の関連、`one_sided_change_together` は相手が自分への `change_together` を記載していない `change_together`、`related_link_overlap` は本文でリンクしている文書への関連（`change_together` を除く）、`missed_change_together` は `changedPaths` で片方だけが変わった `change_together` の組、`frontmatter_mismatch` は索引とフロントマターの両方にあって値の違うキー、`duplicate_term` は用語の重複、`avoided_term` は本文に出た用語のやめた言い方 |  |
 | `[].message` | `string` | ずれの内容と修正方法。日本語の 1 文 | `設計/旧.md` が見つかりません。文書を戻すか、索引の `docs[3]` を削除してください。 |
-
-<!-- /table -->
 
 ```json
 [
@@ -1459,14 +1395,10 @@ Node とブラウザで動き、DOM に頼らない。単語の区切りは実�
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | ずれの一覧を返却する（ずれが無ければ空） |  |
 | なし（Schema に合わない索引） | `index` が Schema に合わない | 例外を投げず、合わないところごとに `schema` のずれを返却する。読み込めた文書・用語でほかのずれも確認する |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -1603,14 +1535,10 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 作ったエイリアスとずれの一覧を返却する |  |
 | なし（使用できない行・レコード） | 行・レコードが使用できない | 例外を投げず、その行・レコードを除いてずれにし、ほかの行・レコードからエイリアスを作る |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -1672,8 +1600,6 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 | 例 |
 | --- | --- | --- | --- | --- | --- |
 | `extension.name` | 必須 | `string` |  | 拡張の名前。通知ブロック・記載の警告・`console.error` に出す<br>空でない | `greet` |
@@ -1681,8 +1607,6 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 | `extension.load` | 必須 | `() => Promise<MdmarkExtensionModule>` |  | 拡張のモジュールを読み込む関数。文書にマーカーがあるときだけ、`mount`・`update` が描くごとに 1 回呼ぶ | `() => import("/extensions/greet.js")` |
 | `extension.schema` | 任意 | `StandardSchemaV1<MdmarkMarkArgs>` | なし（引数を検査しない） | `{ options, definition }` を検査する Standard Schema。zod・valibot など、`~standard` を持つ検査ライブラリの schema をそのまま指定できる |  |
 | `extension.toMarkdown` | 任意 | `(value: MdmarkMarkArgs) => string \| Promise<string>` | なし（`toPureMarkdown` はその拡張のマーカーと範囲を取り除く） | 書き出しのフック。検査を通ったマーカーの引数を受け、その場所に入れる純粋な Markdown を返却する<br>関数。それ以外は `TypeError`<br>DOM を使用せず、ブラウザと Node の両方で動く関数にする |  |
-
-<!-- /table -->
 
 ```ts
 import { registerExtension } from "https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/index.js";
@@ -1700,13 +1624,9 @@ registerExtension({
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 型 | 説明 |
 | --- | --- |
 | `void` | 戻り値は無い |
-
-<!-- /table -->
 
 ### エラー
 
@@ -1805,27 +1725,19 @@ zod 4.6.7 と valibot 1.5.0 の schema の `~standard.validate` が、合わな�
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | (Promise の値).destroy | `() => void` | `el` の中を空にし、ビューの操作と `document` の受け取りを解除する<br>2 回目以降は何もしない |
 
-<!-- /table -->
-
 戻り値は `Promise<{ destroy }>`。部品のモジュールを読み込み、ビューを描いてから解決する。引数の誤りは Promise を返却せずに同期で TypeError を投げる
 
 ### エラー
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | ビューを描き、`{ destroy }` で解決する |  |
 | TypeError | `el` が HTMLElement でない、`columns` が空か文字列の配列でないか重なりを持つ、`items` が配列でないか要素がオブジェクトでない、`group`・`filter` の列名が `columns` に無い、`filter` の種類が `select`・`text`・`date` でない、`default` が `board`・`table` でないか `group` が無いのに `board`、`icons` に使用できないアイコンの名前がある、`sortOrder` の列名が `columns` に無いか、値がオブジェクトでないか整数でない番号を持つ | 同期で投げ、`el` を書き換えない。メッセージに誤った引数の名前を含める |
 | なし（通知ブロック・読み込みの失敗） | ビューの部品のモジュールを読み込めない | `el` の中に通知ブロックを配置して、Promise を元のエラーで reject する。通知ブロックの構造は[通知ブロック](./API.mark.md#通知ブロック)で、タイトルは `この箇所を表示できません` |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -1938,14 +1850,10 @@ zod 4.6.7 と valibot 1.5.0 の schema の `~standard.validate` が、合わな�
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 指定を確認して表を描く |  |
 | なし（通知ブロック・データの誤り） | `columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない | プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -2148,27 +2056,19 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | `mdmark-item-click.detail.key` | `string` | 押した項目の `items[].key` |
 
-<!-- /table -->
-
 `mdmark-item-click` は `<mdmark-view>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ
 
 ### エラー
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 指定を確認してビューを描く |  |
 | なし（通知ブロック・データの誤り） | `mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`viewSwitch`・`filterDrawer`・`dragScroll` が真偽値でない、`stackMaxWidth` が 1 以上の整数でない | プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
 | なし（通知ブロック・モジュールを読み込めない） | ビューの部品のモジュールを読み込めない | 文書のビューのマーカーと同じ読み込めない旨の通知ブロックを配置する |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -2297,16 +2197,12 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 指定を確認してコメントを付けられるようにする |  |
 | なし（通知ブロック・データの誤り） | `comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が文字列でない | プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に通知ブロック（タイトル `この箇所を表示できません`）を配置し、コメントの操作を付けない |
 | なし（通知ブロック・選んだ箇所のボタンの指定の誤り） | `selectionActions` が配列でない、要素が `id`・`label`・`icon` を空でない文字列で持たない、`id` が重なる | プロパティの代入は例外を投げない。要素の中の先頭に通知ブロック（タイトル `選んだ箇所のボタンを表示できません`、本文に最初の誤りの名前と修正方法）を 1 つ配置し、コメントの操作と正しい指定のボタンは付ける。`comments` の誤りと重なったときは、`comments` の通知ブロックの後ろに配置する |
 | なし（記載の警告・Lucide に無いアイコンの名前） | `selectionActions[].icon` が配布物にまとめたアイコンにも Lucide にも無い名前（Lucide のモジュールの URL の `HEAD` が 404） | ボタンは並べ、アイコンの代わりに `label` の先頭の 1 文字を出す。要素の中の先頭に、行内のアイコンと同じ文の記載の警告（`selectionActions[{位置}].icon` の名前）を配置する。404 でなく読み込めないときは警告を出さずに同じく 1 文字を出す |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -2443,14 +2339,10 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### エラー
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 指定を確認して一覧を描く |  |
 | なし（通知ブロック・データの誤り） | `comments` が配列でない、要素がオブジェクトでないか必須のキーが文字列でない、`docId` を持つ要素の `docTitle` が文字列でない、`docId`・`quote`・`location` が文字列でない、`createdAt` が日時として解釈できない、`id` が重なる、`selected` が文字列の配列でない、`actions` が配列でないか `key`・`label` が空でない文字列でないか `key` が重なる、`emptyText` が文字列でない、`quoteLines` が 1 以上の整数でない、`unanchoredTitle` が文字列でない、`externalForm` が真偽値でない、`removed` が文字列の配列でない、`renderRowLead`・`renderRowFooter`・`renderBody` が関数でない | プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -2566,34 +2458,22 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
 | `definition` | 必須 | `MdmarkChartDefinition` | グラフの定義（要素のプロパティ）。[グラフ・操作できる部品のカスタム要素の指定](./API.mark.md#プロパティの構造-4)の `definition`<br>`chart` のマーカーの定義と同じ構造の確認 |
 
-<!-- /table -->
-
 ### レスポンス
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | （なし） | `-` | イベントを送信しない |
 
-<!-- /table -->
-
 ### エラー
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 定義を確認してグラフを描く |  |
 | なし（通知ブロック・定義の誤り） | 定義がオブジェクトでないか、構造の確認で読み込めない箇所がある | プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません` |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -2623,13 +2503,9 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### プロパティの構造
 
-<!-- table: {"kind": "data"} -->
-
 | キー | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
 | `definition` | 必須 | `object` | 描く図の部品の定義。キーと意味は、グラフは `chart`、操作できる部品は `param` のマーカーの範囲に記載する JSON と同じで、同じ構造の確認を実行する |
-
-<!-- /table -->
 
 ## 操作できる部品をカスタム要素で描く
 
@@ -2637,37 +2513,25 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
 | `definition` | 必須 | `MdmarkParamDefinition` | 操作できる部品の定義（要素のプロパティ）。[グラフ・操作できる部品のカスタム要素の指定](./API.mark.md#プロパティの構造-4)の `definition`<br>`param` のマーカーの定義と同じ構造の確認 |
 
-<!-- /table -->
-
 ### レスポンス
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | `mdmark-param-change.detail.key` | `string` | 動かしたスライダーの `knob.key` |
 | `mdmark-param-change.detail.value` | `number` | スライダーの今の値 |
 
-<!-- /table -->
-
 `mdmark-param-change` は `<mdmark-param-graph>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。スライダーの `input` ごとに送信し、`definition` を代入したときは送信しない
 
 ### エラー
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 定義を確認して部品を描く |  |
 | なし（通知ブロック・定義の誤り） | 定義がオブジェクトでないか、構造の確認で読み込めない箇所がある | プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません` |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -2697,13 +2561,9 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### プロパティの構造
 
-<!-- table: {"kind": "data"} -->
-
 | キー | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
 | `definition` | 必須 | `object` | 描く図の部品の定義。キーと意味は、グラフは `chart`、操作できる部品は `param` のマーカーの範囲に記載する JSON と同じで、同じ構造の確認を実行する |
-
-<!-- /table -->
 
 ## map の図をカスタム要素で描く
 
@@ -2728,27 +2588,19 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | `mdmark-node-click.detail.id` | `string` | 押したノードの Mermaid の ID |
 
-<!-- /table -->
-
 `mdmark-node-click` は `<mdmark-map>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。グループのタイトル・線・図の枠のボタンを押したときは送信しない
 
 ### エラー
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 指定を確認して図を描く |  |
 | なし（通知ブロック・データの誤り） | `source` が文字列でないか、`options.unsupported` が `mermaid` でないときに map が描けない種類、`data` が補足の検査に通らない、`options` が受け付けないキーを持つか、`before` が文字列でない、`raw`・`wheelZoom`・`fill` が真偽値でない、`unsupported` が `notice`・`mermaid` でない | プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません` |
 | なし（通知ブロック・モジュールを読み込めない） | map の部品のモジュールを読み込めない | 文書の map の範囲と同じ読み込めない旨の通知ブロックを配置する |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -2823,8 +2675,6 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 | 例 |
 | --- | --- | --- | --- | --- | --- |
 | `el` | 必須 | `HTMLElement` |  | コメントを付けられる範囲の要素。中の文字を選ぶとコメントのボタンを出す |  |
@@ -2832,17 +2682,11 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 | `docId` | 必須 | `string` |  | 読み込みと保存の関数に指定する、コメントを付ける対象の ID<br>空でない文字列 | `panel-setup` |
 | `matchIgnore` | 任意 | `string` | なし（除外せずに比べる） | 比べる前に、空白と一緒に本文の文字とコメントの `quote`・`prefix`・`suffix` から除外する文字<br>空の文字列は空白だけを除外する | *_~`#> |
 
-<!-- /table -->
-
 ### レスポンス
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | (Promise の値).destroy | `() => void` | マーカーを削除して `el` の文字を呼ぶ前の並びに戻し、コメントのボタン・入力欄・吹き出しと `document` の受け取りを解除する<br>2 回目以降は何もしない |
-
-<!-- /table -->
 
 戻り値は `Promise<{ destroy }>`。`load` の結果でマーカーを付けてから解決する。引数の誤りは Promise を返却せずに同期で TypeError を投げる
 
@@ -2885,14 +2729,10 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 
 ### リクエスト
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
 | `name` | 必須 | `"map" \| "view" \| "comments" \| "mermaid"` | 部品の名前か `mermaid`<br>4 つの名前のどれか |
 | `loader` | 必須 | `() => Promise<Record<string, unknown>>` | 部品のモジュールを返却する関数。利用側が埋めた部品の配布ファイル（`dist/map.js`・`dist/view.js`・`dist/comments.js`）を `import()` した結果を返却する。`mermaid` は、利用側が 1 つのモジュールにまとめて埋めた mermaid を `import()` した結果を返却する<br>関数<br>部品を初めて使用するときに 1 回だけ呼ぶ。指定しない部品は今と同じく `dist/index.js` の隣から読み込む。`mermaid` は mermaid で描くコードブロックがある文書を初めて描くときに 1 回だけ呼ぶ。指定しない `mermaid` は、書き出した HTML の起動の処理がまとめた mermaid か、設定の `mermaid.url` から読み込む |
-
-<!-- /table -->
 
 ```js
 const map = await import(URL.createObjectURL(new Blob([mapSource], { type: "text/javascript" })));
@@ -2901,25 +2741,17 @@ setPartModuleLoader({ name: "map", loader: () => Promise.resolve(map) });
 
 ### レスポンス
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | (戻り値) | `undefined` | 返却しない |
 
-<!-- /table -->
-
 ### エラー
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 名前と関数が正しい |  |
 | TypeError | `name` が 4 つの名前のどれでもないか、`loader` が関数でない | 記録を変えずに同期で投げる |
 | なし（読み込みの失敗） | `loader` が拒否するか、返却したモジュールが部品の関数を export していないか（`mermaid` は既定の export が `initialize`・`render` を持たないか）、指定しなかった部品の隣の URL を作れない | `setPartModuleLoader` は投げない。部品を使用する `mount` は `console.error` に部品の名前と元のエラーを出して描画を続け、`mountView`・`mountComments` は戻り値の Promise を拒否する。`mermaid` を読み込めないときは、[文書を描く](./API.mark.md#文書を描く)の mermaid を読み込めないときと同じく描き、`mermaid.url` へ再要求しない |
-
-<!-- /table -->
 
 ### 決まり
 

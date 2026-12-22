@@ -34,14 +34,10 @@ Node 24 以降で動く。
 
 文書の作成者が、設定・利用側の CSS・索引・拡張の雛形をフォルダに配置する。雛形の原本はリポジトリの `templates/` に配置し、既にあるファイルは上書きしない。
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | 標準出力 | `string` | 配置したファイルの行（`配置した: {パス}`）と、既にあって配置しなかったファイルの行（`配置しなかった（既にある）: {パス}`）を、雛形の並びで 1 行ずつ出す<br>パスは配置先のフォルダからの相対パス |
 | 終了コード | `0 \| 1` | 配置できたら（配置しなかったファイルがあっても）0、書き込めなかったら 1 |
-
-<!-- /table -->
 
 ```text
 配置しなかった（既にある）: mdmark.config.yaml
@@ -60,25 +56,17 @@ npx github:shuhei1101/mdmark#v{バージョン} init [{配置先のフォルダ}
 
 ### 引数
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
 | --- | --- | --- | --- | --- |
 | {配置先のフォルダ} | 任意 | `string` | `.`（今のフォルダ） | 雛形を配置するフォルダ<br>無ければ作る |
 | `--js` | 任意 | `boolean` | false（TypeScript の拡張の雛形を配置する） | 拡張の雛形を JavaScript で配置する<br>`package.json` を配置せず、`tsconfig.json` は JavaScript を点検するものを配置する |
 
-<!-- /table -->
-
 ### 終了コード
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 無い雛形を全て記載した（既にあるファイルは配置せずに一覧に出す）。終了コード 0 |  |
 | 記載できない（終了コード 1） | 配置先のフォルダを作れない、またはファイルを書き込めない | 標準エラーに書き込めなかったパスと修正方法の 1 文を出す。記載できたファイルは残す |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -106,16 +94,12 @@ Node 24 以降
 
 文書の作成者が Markdown を 1 つ、配布物・利用側の CSS・外部ライブラリのモジュール・拡張・画像を埋めた 1 枚の HTML に書き出す。開いた HTML は `mount` で文書を描き、外へ要求しない。
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | 標準出力 | `string` | `書き出した: {出力のパス}` の 1 行 |
 | 標準エラー | `string` | 警告 1 つを 1 行（`警告: {ファイル}: {内容}`）で並べる<br>読み込めない画像・動画・音声・モジュール・拡張・`theme`、知らない `colorTheme` の名前、埋めずに残した絶対 URL の画像・動画・音声 |
 | 終了コード | `0 \| 1` | 書き出したら（警告があっても）0、書き出せなかったら 1 |
 | 出力の HTML | ファイル | 配布物の CSS・`theme` の CSS・配布物の JavaScript・まとめたモジュールと拡張・書き出すときに描いた文書の結果と純粋な Markdown・設定・索引・参照の表を埋めた 1 枚の HTML。元の Markdown と取り込む文書の本文は埋めない。起動の処理と埋めるモジュール・拡張をまとめた 1 つのスクリプトを `script` 要素で直接動かす。開くと、読み込み済みのモジュールを外部ライブラリ・部品・色分けの読み込みに指定し、埋めた拡張を `registerExtension` で登録してから、埋めた描いた結果を `mount` の `rendered`、純粋な Markdown を `pureMarkdown` に指定して文書を描く。`blob:` URL と動的 `import()` を使用しない。`--keep-traces` が無ければ、[mdmark の痕跡](./CLI.mark.md#mdmark-の痕跡)のとおり隠す |
-
-<!-- /table -->
 
 ```text
 書き出した: docs/使用方法/guide.html
@@ -133,8 +117,6 @@ npx github:shuhei1101/mdmark#v{バージョン} export {文書} [--out {出力}]
 
 ### 引数
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 | 例 |
 | --- | --- | --- | --- | --- | --- |
 | {文書} | 必須 | `string` |  | 書き出す Markdown のパス | docs/使用方法/guide.md |
@@ -142,11 +124,7 @@ npx github:shuhei1101/mdmark#v{バージョン} export {文書} [--out {出力}]
 | `--config` | 任意 | `string` | なし（端末の設定と、今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねる。[設定を重ねて読み込む](./コアコンセプト/設定を重ねて読み込む仕組み.mark.md)を `purpose: export` で呼ぶ） | 使用する設定ファイルのパス<br>探し方は[設定と索引を点検する](./CLI.mark.md#設定と索引を点検する)と同じ |  |
 | `--keep-traces` | 任意 | `boolean` | なし（[mdmark の痕跡](./CLI.mark.md#mdmark-の痕跡)のとおり隠して書き出す） | 開発のときに、mdmark の名前・HTML のコメント・バージョン・mdmark 自身のライセンスの表記を残して書き出す<br>値を取らないフラグ |  |
 
-<!-- /table -->
-
 ### 終了コード
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
@@ -154,8 +132,6 @@ npx github:shuhei1101/mdmark#v{バージョン} export {文書} [--out {出力}]
 | 設定ファイルの誤り（終了コード 1） | 設定ファイルが無い・読み込めない・Schema に合わない（空の設定ファイルを含む）。重ねた設定ファイル（端末の設定を含む）のどれかが読み込めない・Schema に合わないときも同じ | 標準エラーに原因と修正方法の 1 文を出す。Schema に合わないときは `mdmark check` でどこが合わないかを確認できることを記載する |
 | 文書を読み込めない（終了コード 1） | `{文書}` のファイルが無い・読み込めない | 標準エラーにパスと修正方法を出す |
 | 出力先へ書き込めない（終了コード 1） | 出力のパスか、動画・音声のコピー先の `_files/` へ書き込めない（親がファイル・同じ名前のファイルがある・権限が無い） | 標準エラーに書き込めなかったパスと修正方法を出す。HTML はどこにも記載しない |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -301,8 +277,6 @@ Chrome 99・Firefox 98・Safari 16.4 以降
 
 文書の作成者が mdmark の文書を 1 つ、純粋な Markdown と、`chart`・`param`・埋め込んだ HTML ごとの SVG のファイルに書き出す。書き出したファイルはほかのファイル・URL を参照せず、mdmark の無い表示で読み取れる。
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | 標準出力 | `string` | `書き出した: {Markdown のパス} （SVG {件数} 件）` の 1 行 |
@@ -310,8 +284,6 @@ Chrome 99・Firefox 98・Safari 16.4 以降
 | 終了コード | `0 \| 1` | 書き出せたら 0、それ以外は 1 |
 | 出力の Markdown | ファイル | `{出力のフォルダ}/{名前}.md`。`toPureMarkdown` の `markdown` |
 | 出力の SVG | ファイル | `{出力のフォルダ}/images/figure-{番号}.svg`。番号は `figure.index` |
-
-<!-- /table -->
 
 ### 使用方法
 
@@ -321,19 +293,13 @@ npx github:shuhei1101/mdmark#v{バージョン} export-markdown {文書} [--out 
 
 ### 引数
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
 | --- | --- | --- | --- | --- |
 | {文書} | 必須 | `string` |  | 書き出す Markdown のパス |
 | `--out` | 任意 | `string` | なし（文書と同じフォルダの `{名前}-markdown/`。`{名前}` は文書のファイル名から `.mark.md`・`.md` を除いたもの） | 書き出すフォルダのパス。無ければ作る |
 | `--config` | 任意 | `string` | なし（`mdmark export` と同じく、端末の設定と、今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねる） | 使用する設定ファイルのパス |
 
-<!-- /table -->
-
 ### 終了コード
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
@@ -341,8 +307,6 @@ npx github:shuhei1101/mdmark#v{バージョン} export-markdown {文書} [--out 
 | 設定ファイルの誤り（終了コード 1） | 設定ファイルが無い・読み込めない・Schema に合わない | `mdmark export` と同じ文を標準エラーに出す |
 | 文書を読み込めない（終了コード 1） | `{文書}` のファイルが無い・読み込めない | 標準エラーにパスと修正方法を出す |
 | 出力先へ書き込めない（終了コード 1） | 出力のフォルダのパスがファイルを指す、または作れない・書き込めない | 標準エラーに書き込めないパスと修正方法（`--out` で別のフォルダを指定する）を出す |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -382,16 +346,12 @@ include のマーカーの取り込み先は、`mdmark export` と同じく設�
 
 文書の作成者が設定の `build` で決めた文書を、参照・被参照・用語のツールチップが有効になり、文書を行き来できる 1 枚の HTML にまとめる。埋めるものと外へ要求しないことは[文書をHTMLに書き出す](./CLI.mark.md#文書を-html-に書き出す)と同じ。
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | 標準出力 | `string` | `書き出した: {build.out}（文書 {件数} 件）` の 1 行 |
 | 標準エラー | `string` | 警告 1 つを 1 行（`警告: {ファイル}: {内容}`）で並べる<br>[文書をHTMLに書き出す](./CLI.mark.md#文書を-html-に書き出す)の警告に、まとめた HTML に含まれない文書へのリンク・`build.glossary` と `build.entry` がまとめる文書に該当しないことを追加する |
 | 終了コード | `0 \| 1` | 書き出したら（警告があっても）0、書き出せなかったら 1 |
 | 出力の HTML | ファイル | [文書をHTMLに書き出す](./CLI.mark.md#文書を-html-に書き出す)と同じものを埋め、文書はまとめる全ての文書の描いた結果と純粋な Markdown をパスで参照できる構造で埋め、元の Markdown は埋めない。開くと、文書の一覧と、URL が指す文書（指していなければ `build.entry`）を描く |
-
-<!-- /table -->
 
 ```text
 書き出した: dist/docs.html（文書 3 件）
@@ -409,18 +369,12 @@ npx github:shuhei1101/mdmark#v{バージョン} build [--config {設定ファイ
 
 ### 引数
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
 | --- | --- | --- | --- | --- |
 | `--config` | 任意 | `string` | なし（端末の設定と、今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねる。[設定を重ねて読み込む](./コアコンセプト/設定を重ねて読み込む仕組み.mark.md)を `purpose: export` で呼ぶ） | 使用する設定ファイルのパス<br>まとめる文書と書き出す先は設定の `build` が持つ |
 | `--keep-traces` | 任意 | `boolean` | なし（[mdmark の痕跡](./CLI.mark.md#mdmark-の痕跡-1)のとおり隠してまとめる） | 開発のときに、mdmark の名前・HTML のコメント・バージョン・mdmark 自身のライセンスの表記を残してまとめる<br>値を取らないフラグ |
 
-<!-- /table -->
-
 ### 終了コード
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
@@ -428,8 +382,6 @@ npx github:shuhei1101/mdmark#v{バージョン} build [--config {設定ファイ
 | 設定ファイルの誤り（終了コード 1） | 設定ファイルが無い・読み込めない・Schema に合わない（空の設定ファイルを含む。重ねた設定ファイルのどれかでも同じ）、または重ねた設定に `build` が無い。`build` の glob と `build.out` は `build` を記載した設定ファイルのフォルダから適用する | 標準エラーに原因と修正方法の 1 文を出す |
 | 対象の文書が 0 件（終了コード 1） | `build.include` に該当し `build.exclude` に該当しない文書が 0 件 | 標準エラーに、対象が 0 件であることと `build.include` を修正することを出す。HTML は記載しない |
 | 出力先へ書き込めない（終了コード 1） | `build.out` か、動画・音声のコピー先の `_files/` へ書き込めない | 標準エラーに書き込めなかったパスと修正方法を出す。HTML は記載しない |
-
-<!-- /table -->
 
 ### 決まり
 
@@ -509,15 +461,11 @@ sessionStorage。キーは履歴の項目ごとに振る ID（`history.state` �
 
 文書の作成者が、設定ファイルの構造・索引と文書のずれ（`checkIndex`）・`build` の対象の有無・文書の本文にある知らないマーカー・文書が指す見つからないファイル・文書の図の部品の定義を点検し、ファイル・場所・種類・内容の一覧を受け取る。`--text` か `--file` と `--key` を指定したときは、設定と索引の点検の代わりに、指定した Markdown を描いたときの記載の警告と図の定義のずれを同じ一覧で受け取る。点検は設定・索引・文書を書き換えない。
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | 標準出力 | `string` | ずれ 1 つを 1 行（`{ファイル}:{場所}: {種類}: {内容}`。場所が空のときは `{ファイル}: {種類}: {内容}`）で並べ、最後に `ずれ {件数} 件` の行を出す<br>ファイルは設定ファイルのあるフォルダからの相対パス（`--text` のときは `-`、設定ファイルが無いときは今のフォルダからの相対パス）。`--text`・`--file` のときの並びは、場所の行の順（同じ行は描いたときの警告の順で、`unknown_mark`・`legacy_mark`・`unknown_mark_arg`・`mark_option_unapplied` は警告の後ろ）。並びは設定の `schema` → `unknown_color_theme` → `unknown_color_scheme` → `no_documents` → `checkIndex` が返却した並び → エイリアスのずれ（`buildAliases` が返却した並び。`alias_no_files`・`alias_unreadable` は読み込んだ行の順にその場所へ配置する） → `missing_file` → `unknown_mark` → `legacy_mark`・`unknown_mark_arg`・`mark_option_unapplied`・`mark_option_invalid` → `include_target_missing`・`include_circular` → `diagram_invalid`・`retired_diagram` → `map_` で始まる種類と `annotation_undefined` → `compare_text_count` → `plain_md_with_marks` → `glossary_alias_row_missing`（`missing_file` からは、どれも文書のパスの順、同じ文書の中は行の順）。設定の `map.kinds` のアイコンの `map_unknown_icon` は、設定の `schema` と同じ位置に出す |
 | 種類 | `'schema' \| 'unknown_color_theme' \| 'unknown_color_scheme' \| 'no_documents' \| 'missing_doc' \| 'orphan_doc' \| 'broken_ref' \| 'untyped_related' \| 'one_sided_change_together' \| 'related_link_overlap' \| 'missed_change_together' \| 'frontmatter_mismatch' \| 'duplicate_term' \| 'avoided_term' \| 'alias_no_files' \| 'alias_unreadable' \| 'duplicate_alias_row_id' \| 'alias_records_missing' \| 'alias_field_missing' \| 'alias_unknown_type' \| 'alias_required_empty' \| 'duplicate_alias_id' \| 'unknown_mark' \| 'missing_file' \| 'include_target_missing' \| 'include_circular' \| 'diagram_invalid' \| 'retired_diagram' \| 'syntax_warning' \| 'unknown_mark_arg' \| 'legacy_mark' \| 'mark_option_unapplied' \| 'mark_option_invalid' \| 'compare_text_count' \| 'plain_md_with_marks' \| 'glossary_alias_row_missing' \| 'annotation_undefined' \| 'annotation_unused' \| 'annotation_duplicate' \| 'map_invalid' \| 'map_unknown_ref' \| 'map_ambiguous_ref' \| 'map_unknown_key' \| 'map_retired_key' \| 'map_invalid_value' \| 'map_unknown_icon' \| 'map_unknown_class' \| 'map_unknown_line'` | `schema` は設定か索引が Schema に合わない（`build.glossary`・`build.entry` が `include` に該当しないもの・`aliases` の行の Schema のずれを含む）、`unknown_color_theme` は設定の `colorTheme` が mdmark に入っているテーマの名前のどれでもない、`unknown_color_scheme` は設定の `colorScheme` が `light`・`dark`・`auto` のどれでもない、`no_documents` は `build.include` に該当する文書が 0 件、`alias_no_files` は `aliases` の行の `paths` に該当するファイルが 0 件、`alias_unreadable` は `paths` に該当したファイルを YAML として読み込めない、`unknown_mark` は文書の本文に知っているマーカーのどれにも該当しないマーカーがある、`missing_file` は文書が指す画像・動画・音声・添付のファイルが文書からの相対パスにもアセットのルートにも無い、`include_target_missing` は include のマーカーが指すファイル・見出し・行の範囲が無いか、設定ファイルのフォルダの外を指す、`include_circular` は include の取り込みが循環する、`diagram_invalid` は図の部品の定義を読み込めないか構造が合わない、`retired_diagram` は文書に廃止した `flow`・`sequence`・`er` の範囲がある、`syntax_warning` は `--text`・`--file` で指定した Markdown を描いたときに出る記載の警告のうち `unknown_mark`・`diagram_invalid`・`retired_diagram`・`legacy_mark`・`annotation_undefined`・`annotation_unused`・`annotation_duplicate`・`map_` で始まる種類に該当しないもの（include の取り込み先が無い警告を除く）、`unknown_mark_arg` はマーカーの JSON のオブジェクトに、描くときに警告を配置せずに無視する知らないキーがある、`legacy_mark` はマーカーの引数が今の書き方（JSON のオブジェクトでない）、`mark_option_unapplied` は `enabled` を `false` にした機能の列の設定がある、`mark_option_invalid` は点検する文書のマーカーの引数が JSON として読み取れないか、型・選べる値・必須に合わない、`compare_text_count` は compare の範囲を見出しで区切った文が 2 つでない（`--text`・`--file` のときは `syntax_warning`）、`plain_md_with_marks` は拡張子が純粋な `.md` の文書が mdmark の記法を含む、`glossary_alias_row_missing` は `glossary` のマーカーの `alias_row` が設定の `term` の行に無い。`annotation_undefined` は定義の無い注記の ID を参照している（設定の文書の点検では map の補足からの参照のみ）、`annotation_unused` は注記の定義がどこからも参照されていない、`annotation_duplicate` は同じ ID の注記の定義が 2 つ以上ある（`annotation_unused`・`annotation_duplicate` は `--text`・`--file` の場合のみ）。`map_invalid` は map の範囲の Mermaid を読み取れないか、ブロック・補足の数か図の種類が誤っている、`map_unknown_ref` は補足が Mermaid に無い ID を指す、`map_ambiguous_ref` は補足のキーか `focus` が同じ文字・名前を持つ 2 つ以上の項目を指す、`map_unknown_key` は補足かマーカーに知らないキーがある、`map_retired_key` はマーカーに廃止した `play`・`interval` がある、`map_invalid_value` は補足かマーカーの値が合わない、`map_unknown_icon` は Lucide のアイコンに対応しない名前がある、`map_unknown_class` はノードのクラスが設定の `map.kinds` に無い、`map_unknown_line` は `layout` の `line` の名前が設定の `map.lines` に無い。`duplicate_alias_row_id`〜`duplicate_alias_id` は[エイリアスを作る](./API.mark.md#エイリアスを作る)の `kind`、ほかは[索引を点検する](./API.mark.md#索引を点検する)の `kind` |
 | 終了コード | `0 \| 1` | ずれが 0 件なら 0、ずれがあるか点検できないときは 1 |
-
-<!-- /table -->
 
 ```text
 docs/index.yaml:docs[1].path: missing_doc: `old.md` が見つかりません。文書を戻すか、索引の `docs[1]` を削除してください。
@@ -533,8 +481,6 @@ npx github:shuhei1101/mdmark#v{バージョン} check [--config {設定ファイ
 
 ### 引数
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 | 例 |
 | --- | --- | --- | --- | --- | --- |
 | `--config` | 任意 | `string` | なし（端末の設定と、今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねる。[設定を重ねて読み込む](./コアコンセプト/設定を重ねて読み込む仕組み.mark.md)を `purpose: export` で呼び、重ねた設定ファイルのそれぞれの構造を検めて、ずれの `file` にそのファイルを出す） | 使用する設定ファイルのパス | `docs/mdmark.config.yaml` |
@@ -542,8 +488,6 @@ npx github:shuhei1101/mdmark#v{バージョン} check [--config {設定ファイ
 | `--text` | 任意 | `string` | なし（設定と索引を点検する） | 点検する Markdown の文字列。`-` を指定すると標準入力から読み込む<br>`--base`・`--file`・`--key` と一緒に指定できない | `-` |
 | `--file` | 任意 | `string` | なし（設定と索引を点検する） | Markdown をキーの値に持つ YAML のファイルのパス（今のフォルダからの相対パスか絶対パス）<br>`--key` と一緒に指定する。`--base`・`--text` と一緒に指定できない | `records.yaml` |
 | `--key` | 任意 | `string` | なし | `--file` の YAML の中で点検する文字列の値のキーのパス。記載方法は索引のずれの場所と同じ（`.` でキーを、`[位置]` で配列の要素をたどる）<br>`--file` と一緒に指定する | `items[0].body` |
-
-<!-- /table -->
 
 ### 終了コード
 
@@ -690,15 +634,11 @@ flowchart の `click` と classDiagram の `click`・`link` の `id:` で始ま�
 
 文書の作成者が、設定の手元のバージョンから呼んだ CLI のバージョンまでの移行の手順をバージョンの順に設定・索引・文書へ適用し、`mdmark check` と同じ点検が通ったら設定の `version` を呼んだ CLI のバージョンにする。適用する前にコピーを取り、失敗したらコピーから戻す。
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | 標準出力 | `string` | `手元のバージョン: {バージョン}`・`目標のバージョン: {バージョン}` の後に、適用するバージョンごとに `{バージョン}:` の行と手順 1 つ 1 行（`  {種類}: {説明}`。壊すマーカーのある手順は種類の後ろに `（壊す手順）`）、`変更履歴:` の行と変更履歴の行 1 つ 1 行（`  {バージョン} {PR} {変更}`）を出す。最後に、適用したときは `コピー: {パス}` と `バージョンを {目標のバージョン} にしました`、`--plan` のときは `--plan のため書き換えていません`、適用する手順が無いときは `手元のバージョンが目標のバージョンと同じです。適用する手順はありません` を出す<br>コピーのパスは設定ファイルのあるフォルダからの相対パス。手順のないバージョンは行を出さない |
 | 標準エラー | `string` | 質問の文と、誤りの原因と修正方法の 1 文。点検が通らないときは、`mdmark check` と同じ構造のずれの行を出す |
 | 終了コード | `0 \| 1` | 適用したとき・`--plan` で示したとき・適用する手順が無いときは 0、それ以外は 1 |
-
-<!-- /table -->
 
 ```text
 手元のバージョン: v0.3.0
@@ -722,8 +662,6 @@ npx github:shuhei1101/mdmark#v{目標のバージョン} upgrade [--plan] [--yes
 
 ### 引数
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 | 例 |
 | --- | --- | --- | --- | --- | --- |
 | `--plan` | 任意 | `boolean` | `false` | 何も書き換えず、適用するバージョンごとの手順・変更履歴の行・壊す手順の有無を出す |  |
@@ -731,8 +669,6 @@ npx github:shuhei1101/mdmark#v{目標のバージョン} upgrade [--plan] [--yes
 | `--config` | 任意 | `string` | なし（今のフォルダから上のフォルダへ順に `mdmark.config.yaml` を探し、最初に見つかったものを使用する。`config.cascade` によらず、上のフォルダの設定と端末の設定は書き換えない） | 使用する設定ファイルのパス | `docs/mdmark.config.yaml` |
 | `--settings` | 任意 | `boolean` | `false` | 移行の対象を端末の設定（`MDMARK_CONFIG`、無ければ `${XDG_CONFIG_HOME:-~/.config}/mdmark/settings.yaml`）にする。`--config` と一緒には指定できない<br>`file: config` の手順と `files` が `[config]` だけの `call` だけを端末の設定へ当て（`call` のスクリプトの `--config` は端末の設定のパス）、`index`・`documents` の手順は飛ばす。点検は端末の設定の構造だけを確認する |  |
 | 標準入力 | 任意 | `string` | なし（質問が無ければ読み込まない） | 質問への回答。質問 1 つに 1 行を読み込む。質問は手元のバージョン（設定に `version` が無いとき）→ 値を聞く手順（適用する順）→ 壊す手順の確認（`--yes` が無いとき）の順に出す | `v0.3.0` |
-
-<!-- /table -->
 
 ### 終了コード
 
@@ -875,14 +811,10 @@ map の印の `play`・`interval` を廃止したバージョンの移行の手�
 
 Claude Code のプラグインがつなぐ MCP の常駐サーバーを、127.0.0.1 の Streamable HTTP で起動する。Ctrl+C（SIGINT）か SIGTERM で止める。
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
 | 標準出力 | `string` | 待ち受けた際に、接続先の URL を 1 行出す（`MCP サーバーを起動しました: http://127.0.0.1:{ポート}/mcp`）<br>出した後は、SIGINT か SIGTERM を受けるまで動き続ける |
 | 終了コード | `0 \| 1` | SIGINT か SIGTERM を受けて待ち受けを閉じたら 0、待ち受けを開始できなければ 1 |
-
-<!-- /table -->
 
 ### 使用方法
 
@@ -892,26 +824,18 @@ npx github:shuhei1101/mdmark#v{バージョン} serve
 
 ### 引数
 
-<!-- table: {"kind": "data"} -->
-
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
 | --- | --- | --- | --- | --- |
 | `MDMARK_PORT` | 任意 | `string` | `8782` | 待ち受けるポート。プラグインの `.mcp.json` の url も同じ環境変数で決定する<br>1〜65535 の整数 |
 | `MDMARK_LAUNCHER` | 任意 | `"systemd" \| "tmux"` | なし | 常駐サーバーを動かしている方法。`setup.js start-server` が指定し、`instructions` が伝える場所を決める |
 
-<!-- /table -->
-
 ### 終了コード
-
-<!-- table: {"kind": "data"} -->
 
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | SIGINT か SIGTERM を受けて待ち受けを閉じた。終了コード 0 |  |
 | なし（ポートが使用されている・終了コード 1） | ポートを別のプロセスが使用している | 標準エラー出力に、ポートの番号と、`~/.claude/settings.json` の `env` と `mdmark serve` の環境の両方に同じ `MDMARK_PORT` を設定すれば別のポートで動かせること、`mdmark serve` が既に起動しているならそのまま使用できることを出す |
 | なし（MDMARK_PORT が使用できない値・終了コード 1） | `MDMARK_PORT` が 1〜65535 の整数でない | 標準エラー出力に、受け取った値と 1〜65535 の整数を設定することを出す |
-
-<!-- /table -->
 
 ### 決まり
 

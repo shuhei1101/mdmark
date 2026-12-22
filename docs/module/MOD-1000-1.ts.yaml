@@ -541,7 +541,7 @@ functions:
     container: scripts/reference-pages.ts
     usecase: 共通
     role: 処理
-    summary: 列の名前と行から、`table` のマーカーで囲んだ Markdown の表を作る
+    summary: 列の名前と行から、Markdown の表を作る。6 行以上の表は `table` のマーカーで囲む
     scope: public
     is_async: false
     args:
@@ -551,12 +551,12 @@ functions:
         description: 列の名前と、列と同じ数の値を持つ行
     returns:
       type: string
-      description: '`table` のマーカーの範囲の Markdown。行が無ければ空の文字列'
+      description: '表の Markdown。行が無ければ空の文字列'
     process: |-
       1. 全ての行で値が空の列を除く
       2. コードブロックか箇条書きを含む値は、セルを「表の後に記載」にし、表の後ろに、行の先頭の値を太字にした段落に続けて配置する
       3. セルの改行を `<br>` にする。`\|` は `|` に戻す（次の手順が全ての `|` を `\|` にするため）
-      4. 見出しと行を `tableToMarkdown` に指定して表にし、`table` のマーカーで囲む
+      4. 見出しと行を `tableToMarkdown` に指定して表にする。6 行以上の表のみ、絞り込みを付ける `table` のマーカー（`kind` は `data`）で囲む
     unit_tests:
       - name: test_render_table
         case: 正常
@@ -576,6 +576,12 @@ functions:
         condition: 2 列目の値がコードブロックを含む行
         mock: なし
         expected: 表のセルが `表の後に記載` で、表の後ろにコードブロックがある
+      - name: test_render_table_when_many_rows
+        case: 正常
+        summary: 行の多い表をマーカーで囲む
+        condition: 5 行の表と 6 行の表
+        mock: なし
+        expected: 6 行の表のみが `table` のマーカーで囲まれる
     callees:
       - MOD-472-218#functions[tableToMarkdown]
   - name: main

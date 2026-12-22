@@ -131,7 +131,10 @@ const BLOCK_PATTERN = /^\s*(?:```|- |\d+\. |\|)/mu;
 
 const BLOCK_PLACEHOLDER = "表の後に記載";
 
-/** 列の名前と行から、`table` のマーカーで囲んだ Markdown の表を作る */
+/** `table` のマーカーで囲んで、絞り込みを付ける表の行の数の下限 */
+const WRAPPED_ROWS = 6;
+
+/** 列の名前と行から、Markdown の表を作る。行の多い表は `table` のマーカーで囲む */
 export const renderTable = ({
   headings,
   rows,
@@ -160,7 +163,9 @@ export const renderTable = ({
     ...rows.map(cellsOf),
   ]);
   return joinBlocks([
-    `<!-- table: {"kind": "data"} -->\n\n${table}\n\n<!-- /table -->`,
+    rows.length < WRAPPED_ROWS
+      ? table
+      : `<!-- table: {"kind": "data"} -->\n\n${table}\n\n<!-- /table -->`,
     ...blocks,
   ]);
 };
