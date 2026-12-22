@@ -39,4 +39,5 @@ excludes:
   - "**/files.yaml"
   - "**/files.yml"
   - "docs/guide/index.yaml"
+  - "docs/guide/*/index.yaml"
   - "docs/pr/**"

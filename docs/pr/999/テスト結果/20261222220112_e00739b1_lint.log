@@ -1,0 +1,55 @@
+# develop（bf0ba4fa）を取り込んだ後の lint の全件実行。vscode/.vscode-test/ に VS Code 1.141.0 を取得した作業ツリーで実行
+$ (rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; npm run lint:py || rc=1; npm run typecheck:py || rc=1; actionlint || rc=1; exit $rc)
+
+> lint
+> biome check .
+
+tests/unit/src/map/band.browser.test.ts:48:13 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    46 │         step === undefined
+    47 │           ? undefined
+  > 48 │           : steps.findIndex((item) => item === step),
+       │             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    49 │       ),
+    50 │     onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     46  46 │           step === undefined
+     47  47 │             ? undefined
+     48     │ - ··········:·steps.findIndex((item)·=>·item·===·step),
+         48 │ + ··········:·steps.indexOf(step),
+     49  49 │         ),
+     50  50 │       onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1081 files in 8s. No fixes applied.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+
+> typecheck
+> tsc --noEmit
+
+
+> mdmark-vscode@0.4.1 typecheck
+> tsc --noEmit
+
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+All checks passed!
+137 files already formatted
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+終了コード 0

@@ -349,7 +349,7 @@ flows:
       - Ubuntu のアーカイブを参照するイメージのランナーでは、step「Ubuntu の apt のリポジトリを有効にする」が参照先を追加せずに成功する
 notes:
   確認の方法: フローは、テストのファイルを持たず、規約『Git フックと CI で動かすもの』の手順で作業ブランチのランナーを動かして確認する。
-  止めた実行の結論: '排他（`cancel-in-progress: true`）で止めた実行の結論は `cancelled` になる。テスト実行方法の `run_runner` は、`gh run watch --exit-status` の終了コードで `cancelled` も失敗として終える。'
+  止めた実行の結論: '排他（`cancel-in-progress: true`）で止めた実行の結論は `cancelled` になる。テスト実行方法の `run_runner` は、実行の結論（`conclusion`）が `success` の場合のみ成功とし、`cancelled` も失敗として終える。'
 refs:
   - TP-472-1#layers[単体テスト（フロント）]
   - TP-472-1#layers[結合テスト（フロント）]

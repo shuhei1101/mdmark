@@ -60,7 +60,6 @@ events:
 css_properties:
   - name: --mdmark-color-surface
     syntax: <color>
-    default: '#f4f4f5（ダーク #1b1b1f）'
     description: 詳細の行の背景色
 accessibility:
   rules:

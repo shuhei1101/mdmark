@@ -881,6 +881,41 @@ flows:
     test: test_error_when_develop_undecidable
     refs:
       - SC-472-10#scenarios[異常シナリオ（develop のバージョンを決められない）]
+  - name: 正常系（読み込み中の表示）
+    summary: 開いてから 1 秒を過ぎても描き終えない場合に読み込み中を出し、描き終えたら取り除く
+    setup:
+      - name: 見本のワークスペース
+        description: 正常系と同じ
+      - name: Mock
+        description: 正常系と同じ。配布物を配る手元のサーバーは、応答を遅らせる
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        participant CDN as jsDelivr
+        U->>EX: mdmark.openPreviewToSide
+        EX->>PV: HTML を入れる
+        PV-->>CDN: index.js・index.css（応答が遅い）
+        PV->>PV: 1 秒を過ぎたら読み込み中を出す
+        CDN-->>PV: 配布物
+        PV->>EX: ready
+        EX->>PV: render
+        PV->>PV: 描き終えて読み込み中を取り除く
+        PV->>EX: rendered
+      ```
+
+      <!-- /map -->
+    expected:
+      - 開いてから 1 秒を過ぎるまで読み込み中を出さず、過ぎると出す
+      - 読み込み中の要素が `role="status"` を持ち、`mdmark を読み込んでいます` と `role="img"` の `svg` 1 つがある
+      - '`rendered` を受けた後、読み込み中の要素が無く、本文に `h1` がある'
+    test: test_normal_when_loading_shown
+    refs:
+      - SCR-472-2#elements[読み込み中の表示]
 lead: 文書の作成者が、開いている Markdown の横の列か同じ列に、mdmark で描くプレビューのパネルを開く。拡張機能は読み込む mdmark のバージョンを決め、Webview に jsDelivr の配布物を読み込ませて描かせる。差分ビューから開いたときは、変更前と変更後の Markdown を読み込み、変更後の文書のブロックを色分けして描かせる。
 idempotent: true
 side_effects: Webview のパネルを開く。`mdmark.version` が `latest` のとき npm の registry の dist-tags を 1 回取り、選んだバージョンを拡張機能の `globalState` の `mdmark.lastVersion` に記載する。差分ビューのときは、変更前と変更後の文書を `workspace.openTextDocument` で読み込む。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown・設定ファイル・Git のリポジトリは書き換えない
@@ -951,8 +986,8 @@ constraints:
   - item: 描けない理由の見分け方
     constraint: Webview は `import()` が失敗したら、同じ `index.js` の URL を `fetch` の `HEAD` で確認する。404 なら `versionMissing`、それ以外（ネットワークのエラーを含む）は `offline` を拡張機能へ通知し、パネルに描けない理由を出す。バージョンを決められないときは、拡張機能が配布物を読み込まない HTML で理由を出す
   - item: 配色
-    constraint: '`mdmark.preview.theme` が `light`・`dark` のときは、Webview の描く先の要素を包む要素に `mdmark-theme-light`・`mdmark-theme-dark` を付ける。`auto` のときは付けず、設定ファイルの `colorScheme` を `config` で指定し、無ければ VS Code が `body` に付ける class に任せる。`light`・`dark` のときは `config` から `colorScheme` を除く。明暗は、文書の page のマーカー → `mdmark.preview.theme`（`auto` 以外）→ 設定ファイルの `colorScheme` → VS Code のテーマの順に決定する（確認ログ）。設定を変えると開いているパネルへ `render` をもう一度送信する'
-    notes: docs/interface/IF-472-35.ts の制約「配色の切り替え」
+    constraint: '`mdmark.preview.theme` が `light`・`dark` のときは、Webview の描く先の要素を包む要素に `mdmark-theme-light`・`mdmark-theme-dark` を付ける。`auto` のときは付けず、設定ファイルの `colorScheme` を `config` で指定し、無ければ VS Code が `body` に付ける class に任せる。`light`・`dark` のときは `config` から `colorScheme` を除く。明暗は、文書の page のマーカー → `mdmark.preview.theme`（`auto` 以外）→ 設定ファイルの `colorScheme` → VS Code のテーマの順に決定する。設定を変えると開いているパネルへ `render` をもう一度送信する'
+    notes: docs/interface/IF-472-35.ts の制約「配色の切り替え」。明暗の優先の順は確認ログの決定
   - item: テストのときの差し替え
     constraint: '`ExtensionContext.extensionMode` が `ExtensionMode.Test` のときだけ、環境変数 `MDMARK_VSCODE_DIST_BASE`（配布物の配信元）と `MDMARK_VSCODE_REGISTRY_URL`（registry の `GET /@shuhei_nishikawa/mdmark` の取得先）を読み込む。
 
@@ -999,6 +1034,8 @@ constraints:
   - item: エイリアス
     constraint: '重ねた設定に `aliases` があるとき、インターフェース定義『エイリアスを作る』の CLI と同じ読み込み方（`src/cli/aliases.ts` の `loadAliases`）で、各行の `paths` を値を記載した設定ファイルのフォルダから参照して YAML を読み込み、作ったエイリアスを `render` の `aliases` に入れる。`loadAliases` に指定する設定ファイルは、最も近い `mdmark.config.yaml`（`mdmark.configPath` を記載したときはそのファイル）で、無いときは端末の設定ファイルにする（CLI の `requireConfig` と同じく、重ねた設定のパスの値をそのファイルのフォルダからの相対パスに戻して指定する）。Webview は `mount` の `aliases` に指定する。使用できない行・レコードは除き、ずれごとに CLI の `mdmark check` と同じ `{file}:{where}: {kind}: {message}`（`where` が空なら `{file}: {kind}: {message}`）の警告を出力チャネルに書き込む。エイリアスを作るのは設定を再読み込みしたときと、制約の YAML のファイルが変わったときだけで、Markdown の書き換えでは再作成しない'
     notes: 書き出す HTML も同じ読み込み方でエイリアスを埋める（HTMLに書き出す.ts の制約「エイリアス」）
+  - item: コマンドの表示
+    constraint: "コマンドパレットの表示は「mdmark: プレビューを横に開く」「mdmark: プレビューを開く」で、`when` は `editorLangId == markdown || activeWebviewPanelId == 'mdmark.preview'`。`openPreviewToSide` は、既定のショートカット `shift+alt+d`（macOS は `shift+option+d`）と、エディタのタイトルのボタン（アイコンは `$(open-preview)`）も持ち、どちらも `when` は `editorLangId == markdown`"
 tags:
   - name: topic:プレビュー
     main: true

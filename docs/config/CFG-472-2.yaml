@@ -21,7 +21,7 @@ settings:
     default: latest
     description: '`latest` のときはプレビューを開くときとリロードしたときに npm の registry の `dist-tags.latest` のバージョンを使用する。`develop` のときは `dist-tags.develop` の develop の最新の配布物を読み込む。バージョンを記載するとそのバージョンに固定する（配布物は npm の `{X}.{Y}.{Z}` を読み込む）'
     reload: reload
-    allowed: '`latest`・`develop`・`v{X}.{Y}.{Z}` のどれか（`package.json` の `pattern`）'
+    allowed: '`latest`・`develop`・`v{X}.{Y}.{Z}` のどれか。ほかの値は VS Code が設定の入力欄で警告する'
     refs:
       - IF-472-22#constraints[バージョンの決め方]
     status: planned
@@ -53,7 +53,7 @@ settings:
     type: integer
     required: false
     default: '300'
-    description: 最後に打ってから再描画するまでのミリ秒
+    description: 最後に打ってから再描画するまでのミリ秒。範囲の外の値は既定の値として扱う
     reload: immediate
     allowed: 0〜5000
     refs:
@@ -86,7 +86,7 @@ settings:
     type: '"auto" | "light" | "dark"'
     required: false
     default: auto
-    description: '`auto` は設定ファイルの `colorScheme`、無ければ VS Code のテーマの明暗に合わせ、`light`・`dark` はその配色に固定する。文書の先頭の `<!-- page: {"scheme": …} -->` はこの設定より優先する'
+    description: '`auto` は設定ファイルの `colorScheme`、無ければ VS Code のテーマの明暗に合わせ、`light`・`dark` はその配色に固定する。文書の先頭の `<!-- page: {"scheme": …} -->` はこの設定より優先する。書き出す HTML には使用しない'
     reload: immediate
     refs:
       - IF-472-35#constraints[配色の切り替え]
@@ -211,7 +211,7 @@ settings:
     type: string
     required: false
     default: なし（`mount` に指定せず、VS Code のテーマの明暗で描く）
-    description: '`mdmark.preview.theme` が `auto` のときだけ、拡張機能は記載した値をそのまま `mount` の `config.colorScheme` に指定する。`light`・`dark` のときは指定しない'
+    description: '`mdmark.preview.theme` が `auto` のときだけ、拡張機能は記載した値をそのまま `mount` の `config.colorScheme` に指定する。`light`・`dark` のときは指定しない。書き出す HTML では `mdmark.preview.theme` によらず指定する'
     reload: immediate
     refs:
       - CFG-472-3#settings[colorScheme]
@@ -350,6 +350,30 @@ settings:
       - CFG-472-3#settings[media.width]
       - CFG-472-3#settings[media.max-height]
       - IF-472-21#constraints[設定の取り出し方]
+    visibility: user
+  - key: theme
+    title: 利用側の CSS（拡張機能が読み込む）
+    file: mdmark.config.yaml
+    type: string
+    required: false
+    default: なし（配布物の CSS のみで描く）
+    description: その値を記載した設定ファイルのフォルダから解決する。プレビューでは配布物の CSS の後に読み込み、書き出す HTML には埋める。`mount` には指定しない
+    reload: immediate
+    refs:
+      - CFG-472-3#settings[theme]
+      - IF-472-21#constraints[theme と extensions]
+    visibility: user
+  - key: extensions
+    title: 拡張のモジュール（拡張機能が読み込む）
+    file: mdmark.config.yaml
+    type: string[]
+    required: false
+    default: なし（拡張を登録しない）
+    description: その値を記載した設定ファイルのフォルダから解決し、`mount` の前に `registerExtension` で登録する。書き出す HTML には、拡張ごとに import する先も含めて 1 つのモジュールにまとめて埋める。`mount` には指定しない
+    reload: immediate
+    refs:
+      - CFG-472-3#settings[extensions]
+      - IF-472-21#constraints[theme と extensions]
     visibility: user
 tags:
   - name: topic:設定

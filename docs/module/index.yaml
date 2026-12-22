@@ -906,3 +906,9 @@ items:
   summary: ClaudeCodeプラグイン / MCPサーバー / prompt.ts
 - page: MOD-775-2.ts.yaml
   summary: ClaudeCodeプラグイン / プラグインのビルド / skill-md.ts
+- page: MOD-1000-1.ts.yaml
+  summary: ライブラリ本体 / 公開ドキュメント / reference-pages.ts
+- page: MOD-1000-2.ts.yaml
+  summary: ライブラリ本体 / 公開ドキュメント / reference-page-definitions.ts
+- page: MOD-1000-3.ts.yaml
+  summary: ライブラリ本体 / 公開ドキュメント / css-values.ts

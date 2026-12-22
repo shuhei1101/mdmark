@@ -267,7 +267,7 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '`MdmarkMapElement`・`MdmarkNodeClickDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-map`、`HTMLElementEventMap` に `mdmark-node-click` を加える'
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkMapElement`・`MdmarkNodeClickDetail`。`HTMLElementTagNameMap` は `mdmark-map` を、`HTMLElementEventMap` は `mdmark-node-click` を持つ'
   - item: 差分
     constraint: '`options.before` を持つときは、変更前と今のノード・線を ID で比べ、今にだけあるものを追加、変更前にだけあるものを削除として配置に含めて描く。図の枠の中の図の下に追加・削除の凡例を並べる。`before` を Mermaid として読み込めないときと、`source` と図の種類が違うときは、差分を出さずに `source` だけを描き、図の枠の上に差分を出せない理由の警告を出す'
   - item: Raw の切り替え

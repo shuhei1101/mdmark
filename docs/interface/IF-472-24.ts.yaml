@@ -71,10 +71,12 @@ constraints:
     constraint: '`commands.executeCommand("workbench.action.openSettings", "@ext:ShuheiNishikawa.mdmark-vscode")` を呼ぶ。拡張機能の ID は `package.json` の `publisher`.`name` から作る。YAML の設定ファイルは開かない（それは `mdmark.openConfig`）'
     decided_by: CFG-472-2#
   - item: 歯車のボタン
-    constraint: '`contributes.menus` の `editor/title` に `mdmark.openSettings` を配置し、mdmark のプレビューのパネルがアクティブなときだけ出す（`when` はプレビューの Webview の `activeWebviewPanelId`）。アイコンは `$(gear)`。表示名・ツールチップの文言は画面設計で決める'
+    constraint: '`contributes.menus` の `editor/title` に `mdmark.openSettings` を配置し、mdmark のプレビューのパネルがアクティブなときだけ出す（`when` はプレビューの Webview の `activeWebviewPanelId`）。アイコンは `$(gear)`。ツールチップとスクリーンリーダー向けの名前は、制約「コマンドの表示」の文言になる。ボタンはキーボードで押せる'
     notes: モックの合意で、歯車はプレビューの中でなくエディタのタイトルの帯に配置することに決めた（[確認ログ（見た目のテーマを選べるようにし、プレビューから設定を開けるようにする）](../pr/181/%E7%A2%BA%E8%AA%8D%E3%83%AD%E3%82%B0.md)）
   - item: プレビューへの影響
     constraint: プレビューのパネルを閉じず、Webview へメッセージを送信しない
+  - item: コマンドの表示
+    constraint: 'コマンドパレットの表示は「mdmark: 設定を開く」で、`when` を持たず常に出す'
 tags:
   - name: topic:設定
     main: true

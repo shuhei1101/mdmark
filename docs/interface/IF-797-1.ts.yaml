@@ -406,7 +406,8 @@ exceptions:
     notes: 文書のビューのマーカーと同じ読み込めない旨の通知ブロックを配置する
 constraints:
   - item: 要素の登録
-    constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-view` がまだ登録されていなければ登録する。登録の関数は `src/elements.ts` の並びに加える'
+    constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-view` がまだ登録されていなければ登録する'
+    notes: 登録の関数は `src/elements.ts` の並びに加える
   - item: 描く先
     constraint: Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ配置して、その中に `mountView` と同じ処理で描く
   - item: 描くとき
@@ -421,7 +422,7 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '`MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkViewRenderCard` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-view`、`HTMLElementEventMap` に `mdmark-item-click` を加える'
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkViewRenderCard`。`HTMLElementTagNameMap` は `mdmark-view` を、`HTMLElementEventMap` は `mdmark-item-click` を持つ'
   - item: カードの中身の差し替え
     constraint: '`renderCard` を持つときは、カードの中身だけを返却した値にする。カードの中のボタン・入力欄・リンクを押しても `mdmark-item-click` を送信しない。`renderCard` が例外を投げたか `Node`・文字列でない値を返却したときは、そのカードを今と同じ中身で描き、元のエラーを `console.error` に出す'
   - item: 選択中の項目

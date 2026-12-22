@@ -161,6 +161,47 @@ export const installRecorder = (): void => {
   );
 };
 
+/** Webview の `html` への代入で `message` の例外を投げるようにし、元に戻す関数を返却する */
+export const failHtmlAssignment = ({
+  record,
+  message,
+}: {
+  record: RecordedPanel;
+  message: string;
+}): (() => void) => {
+  const { webview } = record.panel;
+  const descriptor = Object.getOwnPropertyDescriptor(webview, "html");
+  assert.ok(descriptor, "記録した Webview の html が無い");
+  Object.defineProperty(webview, "html", {
+    ...descriptor,
+    set: () => {
+      throw new Error(message);
+    },
+  });
+  return () => {
+    Object.defineProperty(webview, "html", descriptor);
+  };
+};
+
+/** 拡張機能が次に送信する `render` を 1 回だけ `message` の例外で失敗させる（失敗した `render` は `sent` に記録しない） */
+export const failNextRender = ({
+  record,
+  message,
+}: {
+  record: RecordedPanel;
+  message: string;
+}): void => {
+  const { webview } = record.panel;
+  const original = webview.postMessage.bind(webview);
+  webview.postMessage = (sent: unknown) => {
+    if (isHostMessage(sent) && sent.type === "render") {
+      webview.postMessage = original;
+      return Promise.reject(new Error(message));
+    }
+    return original(sent);
+  };
+};
+
 /** Webview に追加する、テストの操作の中継のスクリプト。`testClick` はセレクタに該当する最初の要素を押し、`testFocus` はその要素にフォーカスを移し、`testScrollIntoView` はその要素の上端を見えている範囲の先頭までスクロールし、`testDrag` はその要素の中央で押して横に `dx` 動かして離す（動かす・離すは `window` へ送信し、`click` は送信しない）（合成のポインターは捕捉できないため、`setPointerCapture` を何もしない関数にする） */
 const RELAY_SCRIPT = [
   'window.addEventListener("message", (event) => {',
@@ -183,25 +224,85 @@ const RELAY_SCRIPT = [
   "});",
 ].join("");
 
-/** `testClick` のメッセージを受けたら、セレクタに該当する最初の要素を押す（クリックの代わり）スクリプトを、Webview の HTML に追加する。HTML を入れるたびに、その HTML の nonce を付けて追加する */
-const injectClickRelay = (webview: vscode.Webview): void => {
+/** Webview の `name` の getter・setter。`from` とそのプロトタイプから探す */
+const accessorOf = ({
+  webview,
+  name,
+  from,
+}: {
+  webview: vscode.Webview;
+  name: "html" | "options";
+  from: unknown;
+}): {
+  get: () => unknown;
+  set: (value: unknown) => void;
+} => {
   let descriptor: PropertyDescriptor | undefined;
-  let proto: unknown = Object.getPrototypeOf(webview);
-  while (typeof proto === "object" && proto !== null && !descriptor) {
-    descriptor = Object.getOwnPropertyDescriptor(proto, "html");
-    proto = Object.getPrototypeOf(proto);
+  let target = from;
+  while (typeof target === "object" && target !== null && !descriptor) {
+    descriptor = Object.getOwnPropertyDescriptor(target, name);
+    target = Object.getPrototypeOf(target);
   }
-  // 元の html の getter・setter（PropertyDescriptor の get・set はメソッドの型のため、値として取り出す）
+  // PropertyDescriptor の get・set はメソッドの型のため、値として取り出す
   const get: unknown = descriptor && Reflect.get(descriptor, "get");
   const set: unknown = descriptor && Reflect.get(descriptor, "set");
   assert.ok(
     typeof get === "function" && typeof set === "function",
-    "Webview の html を差し替えられない",
+    `Webview の ${name} を差し替えられない`,
   );
+  return {
+    get: () => {
+      const value: unknown = Reflect.apply(get, webview, []);
+      return value;
+    },
+    set: (value) => {
+      Reflect.apply(set, webview, [value]);
+    },
+  };
+};
+
+/** Webview の `options` と `html` への代入を起きた順に記録する配列を返却する。`options` の代入の後に処理が待ちに入ると `wait` を記録する */
+export const recordHtmlUpdates = (
+  record: RecordedPanel,
+): Array<"options" | "html" | "wait"> => {
+  const { webview } = record.panel;
+  const updates: Array<"options" | "html" | "wait"> = [];
+  const options = accessorOf({ webview, name: "options", from: webview });
+  const html = accessorOf({ webview, name: "html", from: webview });
+  Object.defineProperty(webview, "options", {
+    configurable: true,
+    get: () => options.get(),
+    set: (value: unknown) => {
+      updates.push("options");
+      queueMicrotask(() => {
+        updates.push("wait");
+      });
+      options.set(value);
+    },
+  });
+  Object.defineProperty(webview, "html", {
+    configurable: true,
+    get: () => html.get(),
+    set: (value: unknown) => {
+      updates.push("html");
+      html.set(value);
+    },
+  });
+  return updates;
+};
+
+/** `testClick` のメッセージを受けたら、セレクタに該当する最初の要素を押す（クリックの代わり）スクリプトを、Webview の HTML に追加する。HTML を入れるたびに、その HTML の nonce を付けて追加する */
+const injectClickRelay = (webview: vscode.Webview): void => {
+  // ほかのファイルの差し替えに重ねるとスクリプトが 2 つ以上入るため、差し替える前の getter・setter を使う
+  const { get, set } = accessorOf({
+    webview,
+    name: "html",
+    from: Object.getPrototypeOf(webview),
+  });
   Object.defineProperty(webview, "html", {
     configurable: true,
     get: () => {
-      const html: unknown = Reflect.apply(get, webview, []);
+      const html = get();
       return typeof html === "string" ? html : "";
     },
     set: (value: string) => {
@@ -209,11 +310,11 @@ const injectClickRelay = (webview: vscode.Webview): void => {
       const relay = nonce
         ? `<script nonce="${nonce}">${RELAY_SCRIPT}</script>`
         : "";
-      Reflect.apply(set, webview, [
+      set(
         value.includes("</body>")
           ? value.replace("</body>", `${relay}</body>`)
           : `${value}${relay}`,
-      ]);
+      );
     },
   });
 };
@@ -647,10 +748,10 @@ export const registryRequestCount = async (): Promise<number> => {
   return (await stub.requests()).filter((path) => path === "/registry").length;
 };
 
-/** 見本の map の構成図の範囲（`docs/guide/図を描く-見本.mark.md` の最初の `<!-- map -->` から `<!-- /map -->` まで） */
+/** 見本の map の構成図の範囲（`docs/guide/図を描く/見本.mark.md` の最初の `<!-- map -->` から `<!-- /map -->` まで） */
 export const sampleMapRange = async (): Promise<string> => {
   const sample = await readFile(
-    join(REPO_ROOT, "docs", "guide", "図を描く-見本.mark.md"),
+    join(REPO_ROOT, "docs", "guide", "図を描く", "見本.mark.md"),
     "utf8",
   );
   const range = /<!-- map: [\s\S]*?<!-- \/map -->/.exec(sample)?.[0];
@@ -658,10 +759,10 @@ export const sampleMapRange = async (): Promise<string> => {
   return range;
 };
 
-/** 見本の操作できる部品の範囲（`docs/guide/図を描く-見本.mark.md` の `<!-- param -->` から `<!-- /param -->` まで）を持つ Markdown */
+/** 見本の操作できる部品の範囲（`docs/guide/図を描く/見本.mark.md` の `<!-- param -->` から `<!-- /param -->` まで）を持つ Markdown */
 export const paramMarkdown = async (): Promise<string> => {
   const sample = await readFile(
-    join(REPO_ROOT, "docs", "guide", "図を描く-見本.mark.md"),
+    join(REPO_ROOT, "docs", "guide", "図を描く", "見本.mark.md"),
     "utf8",
   );
   const range = /<!-- param -->[\s\S]*?<!-- \/param -->/.exec(sample)?.[0];
@@ -941,7 +1042,7 @@ export const gitUri = async ({
   return (await gitApi()).toGitUri(file, ref);
 };
 
-/** 2 つの URI の差分ビューを開き、アクティブなタブが差分ビューになるまで待つ */
+/** 2 つの URI の差分ビューを左の列に開き、左の列のアクティブなタブが差分ビューになるまで待つ */
 export const openDiffView = async ({
   original,
   modified,
@@ -954,11 +1055,14 @@ export const openDiffView = async ({
     original,
     modified,
     "差分",
+    // プレビューの Webview が遅れてフォーカスを取り直すと、列を指定しない差分ビューはプレビューの列に開いてパネルを背面に回す
+    { viewColumn: vscode.ViewColumn.One },
   );
   await waitFor({
     condition: () =>
-      vscode.window.tabGroups.activeTabGroup.activeTab?.input instanceof
-      vscode.TabInputTextDiff,
+      vscode.window.tabGroups.all.find(
+        (group) => group.viewColumn === vscode.ViewColumn.One,
+      )?.activeTab?.input instanceof vscode.TabInputTextDiff,
     options: { message: "差分ビューが開かない" },
   });
 };

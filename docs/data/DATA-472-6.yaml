@@ -14,7 +14,7 @@ fields:
 - key: enabled
   title: 有効
   type: bool
-  description: '`false` のとき、この行からエイリアスを作らない'
+  description: '`false` のとき、この行からエイリアスを作らず、ずれにもしない。省くと `true`'
   example: 'true'
 - key: paths
   title: 読み込む YAML
@@ -25,7 +25,7 @@ fields:
 - key: alias_type
   title: 引用の種類
   type: string
-  description: 行の全レコードのエイリアスの種類（エイリアスの `alias_type`）
+  description: 行の全レコードのエイリアスの種類（エイリアスの `alias_type`）。`term`・`doc`・`command`・`url`・`skill`・`tool`・`path`・`env`・`avoid` のどれか
   required: true
   example: term
 - key: records
@@ -41,7 +41,7 @@ fields:
 - key: metadata
   title: エイリアスのキーの列
   type: object
-  description: エイリアスのキーごとに、値を取るレコードの列の名前を文字列で配置する。入れ子の列は `meta.summary` のように `.` でつなぐ。記載しないキーは同じ名前の列から取る
+  description: エイリアスのキーごとに、値を取るレコードの列の名前を文字列で配置する。入れ子の列は `meta.summary` のように `.` でつなぐ。記載しないキーは同じ名前の列から取る（列が無ければ持たない）。キーは `id`・`name`・`aliases`・`description`・`related`・`command`・`cwd`・`url`・`avoid`・`skill`・`tool`・`path`・`port`・`replacement`・`details` で、行と `metadata` のほかのキーは拒まず使用しない
   example: '{name: term, description: meta.meaning}'
 refs:
 - ER-472-3#tables[aliases]

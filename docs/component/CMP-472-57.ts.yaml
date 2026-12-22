@@ -79,11 +79,9 @@ states:
 css_properties:
   - name: --mdmark-color-footnote-ref
     syntax: <color>
-    default: var(--mdmark-color-link)
     description: 一覧の番号の色（本文の番号と同じ変数）
   - name: --mdmark-color-annotation-ref
     syntax: <color>
-    default: var(--mdmark-color-footnote-ref)
     description: 注記の一覧の「※{番号}」の色（本文の注記のマーカーと同じ変数）
 uses:
   - component: CMP-472-58#

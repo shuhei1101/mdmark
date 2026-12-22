@@ -99,7 +99,7 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '`MdmarkGraphElement` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-graph` を加える'
+    constraint: '型 `MdmarkGraphElement` を `dist/index.d.ts` から import できる。`HTMLElementTagNameMap` は `mdmark-graph` を持つ'
 refs:
   - DATA-797-3#
   - IF-793-1#

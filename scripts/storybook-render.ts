@@ -358,7 +358,8 @@ const SAMPLE_DOCUMENT = join(
   REPO_ROOT,
   "docs",
   "guide",
-  "図を描く-見本.mark.md",
+  "図を描く",
+  "見本.mark.md",
 );
 const SAMPLE_KEYS: Record<string, string> = {
   "reply-time": '"series"',

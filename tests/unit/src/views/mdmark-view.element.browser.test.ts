@@ -3,6 +3,7 @@ import type * as MdmarkViewElementModule from "../../../../src/views/mdmark-view
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
+import { settlePart } from "../../helpers/part-modules.ts";
 
 /** ビューのカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadElement = () =>
@@ -22,6 +23,8 @@ const elements: HTMLElement[] = [];
 
 beforeAll(async () => {
   addStyles();
+  // ビューの部品の初回の読み込みを、各テストの待ちに含めない
+  await loadViews();
   const { defineViewElement } = await loadElement().catch(() => ({
     defineViewElement: undefined,
   }));
@@ -71,7 +74,7 @@ const createView = (parent: HTMLElement = document.body): ViewElement => {
 };
 
 /** 描き終えるまで待つ（部品のモジュールの読み込みを含む） */
-const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
+const flush = () => settlePart("view");
 
 /** ビューの部品の代役のモジュール。`drawView` を呼ばれた回数と片付けを記録する */
 const recordingModule = () => {

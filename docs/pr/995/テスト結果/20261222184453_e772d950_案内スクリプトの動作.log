@@ -1,0 +1,172 @@
+# gh を、状態を持つ代役に差し替えて実行（commit e772d950）。実際の Issue・PR には書き込んでいない
+
+$ 疎通確認.py
+shuhei1101/mdmark#995: ok
+shuhei1101/ai-monitor#4047: ok
+shuhei1101/aituber#681: ok
+shuhei1101/dev-docs#476: ok
+shuhei1101/gui-support#292: ok
+shuhei1101/knowledge#736: ok
+shuhei1101/mindstella#950: ok
+shuhei1101/project-index#420: ok
+（終了コード 0）
+
+$ 実行.py --dry-run
+前提確認: ok（e772d950a090d4f49f62651376bdd0598e3e4e9d）
+追記するセクション:
+<!-- mdmark-pr-995:start -->
+## 配布先の反映作業スクリプトの訂正（git の失敗の検出）
+
+これまでに案内したスクリプト（`v0.16.0` のタグと `ce1ffcf6`）は、`git ls-files` が失敗すると対象を 0 件として扱い、`確認.py` が残りの参照・呼び出しを検出せずに合格を出力する（[shuhei1101/mdmark#992](https://github.com/shuhei1101/mdmark/issues/992)）。
+次の 2 つの作業では、このセクションのスクリプトを使用する。
+
+- 作業が未実施の場合は、タグのスクリプトをコピーした後に差し替える
+- 作業が実施済みの場合は、差し替えた `確認.py` のみを実行し、残りの参照・呼び出しを確認する
+- `git ls-files` の失敗を検出する修正を適用済みの場合は、差し替えない
+
+### mdmark の読み込み先の固定
+
+[修正後のスクリプト](https://github.com/shuhei1101/mdmark/tree/e772d950a090d4f49f62651376bdd0598e3e4e9d/docs/pr/959/%E5%8F%8D%E6%98%A0%E4%BD%9C%E6%A5%AD/mdmark%20%E3%81%AE%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%E5%85%88%E3%81%AE%E5%9B%BA%E5%AE%9A)を `反映作業/mdmark の読み込み先の固定/` へ配置する。そのフォルダで次を実行する。
+
+```bash
+curl -fsSL -o "common.py" "https://raw.githubusercontent.com/shuhei1101/mdmark/e772d950a090d4f49f62651376bdd0598e3e4e9d/docs/pr/959/%E5%8F%8D%E6%98%A0%E4%BD%9C%E6%A5%AD/mdmark%20%E3%81%AE%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%E5%85%88%E3%81%AE%E5%9B%BA%E5%AE%9A/common.py"
+curl -fsSL -o "疎通確認.py" "https://raw.githubusercontent.com/shuhei1101/mdmark/e772d950a090d4f49f62651376bdd0598e3e4e9d/docs/pr/959/%E5%8F%8D%E6%98%A0%E4%BD%9C%E6%A5%AD/mdmark%20%E3%81%AE%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%E5%85%88%E3%81%AE%E5%9B%BA%E5%AE%9A/%E7%96%8E%E9%80%9A%E7%A2%BA%E8%AA%8D.py"
+curl -fsSL -o "実行.py" "https://raw.githubusercontent.com/shuhei1101/mdmark/e772d950a090d4f49f62651376bdd0598e3e4e9d/docs/pr/959/%E5%8F%8D%E6%98%A0%E4%BD%9C%E6%A5%AD/mdmark%20%E3%81%AE%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%E5%85%88%E3%81%AE%E5%9B%BA%E5%AE%9A/%E5%AE%9F%E8%A1%8C.py"
+curl -fsSL -o "確認.py" "https://raw.githubusercontent.com/shuhei1101/mdmark/e772d950a090d4f49f62651376bdd0598e3e4e9d/docs/pr/959/%E5%8F%8D%E6%98%A0%E4%BD%9C%E6%A5%AD/mdmark%20%E3%81%AE%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%E5%85%88%E3%81%AE%E5%9B%BA%E5%AE%9A/%E7%A2%BA%E8%AA%8D.py"
+```
+
+### 公開関数の呼び出しの書き換え
+
+[修正後のスクリプト](https://github.com/shuhei1101/mdmark/tree/e772d950a090d4f49f62651376bdd0598e3e4e9d/docs/pr/959/%E5%8F%8D%E6%98%A0%E4%BD%9C%E6%A5%AD/%E5%85%AC%E9%96%8B%E9%96%A2%E6%95%B0%E3%81%AE%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%81%AE%E6%9B%B8%E3%81%8D%E6%8F%9B%E3%81%88)を `反映作業/公開関数の呼び出しの書き換え/` へ配置する。そのフォルダで次を実行する。
+
+```bash
+curl -fsSL -o "common.py" "https://raw.githubusercontent.com/shuhei1101/mdmark/e772d950a090d4f49f62651376bdd0598e3e4e9d/docs/pr/959/%E5%8F%8D%E6%98%A0%E4%BD%9C%E6%A5%AD/%E5%85%AC%E9%96%8B%E9%96%A2%E6%95%B0%E3%81%AE%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%81%AE%E6%9B%B8%E3%81%8D%E6%8F%9B%E3%81%88/common.py"
+curl -fsSL -o "疎通確認.py" "https://raw.githubusercontent.com/shuhei1101/mdmark/e772d950a090d4f49f62651376bdd0598e3e4e9d/docs/pr/959/%E5%8F%8D%E6%98%A0%E4%BD%9C%E6%A5%AD/%E5%85%AC%E9%96%8B%E9%96%A2%E6%95%B0%E3%81%AE%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%81%AE%E6%9B%B8%E3%81%8D%E6%8F%9B%E3%81%88/%E7%96%8E%E9%80%9A%E7%A2%BA%E8%AA%8D.py"
+curl -fsSL -o "実行.py" "https://raw.githubusercontent.com/shuhei1101/mdmark/e772d950a090d4f49f62651376bdd0598e3e4e9d/docs/pr/959/%E5%8F%8D%E6%98%A0%E4%BD%9C%E6%A5%AD/%E5%85%AC%E9%96%8B%E9%96%A2%E6%95%B0%E3%81%AE%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%81%AE%E6%9B%B8%E3%81%8D%E6%8F%9B%E3%81%88/%E5%AE%9F%E8%A1%8C.py"
+curl -fsSL -o "確認.py" "https://raw.githubusercontent.com/shuhei1101/mdmark/e772d950a090d4f49f62651376bdd0598e3e4e9d/docs/pr/959/%E5%8F%8D%E6%98%A0%E4%BD%9C%E6%A5%AD/%E5%85%AC%E9%96%8B%E9%96%A2%E6%95%B0%E3%81%AE%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%81%AE%E6%9B%B8%E3%81%8D%E6%8F%9B%E3%81%88/%E7%A2%BA%E8%AA%8D.py"
+```
+<!-- mdmark-pr-995:end -->
+
+shuhei1101/ai-monitor#4047 本文への追記: changed
+shuhei1101/ai-monitor#4047 作業 PR への連絡: skipped
+shuhei1101/ai-monitor#4047 作業 PR の確認ラベル: skipped
+shuhei1101/aituber#681 本文への追記: changed
+shuhei1101/aituber#681 作業 PR への連絡: skipped
+shuhei1101/aituber#681 作業 PR の確認ラベル: skipped
+shuhei1101/dev-docs#476 本文への追記: changed
+shuhei1101/dev-docs#476 作業 PR への連絡: skipped
+shuhei1101/dev-docs#476 作業 PR の確認ラベル: skipped
+shuhei1101/gui-support#292 本文への追記: changed
+shuhei1101/gui-support#292 作業 PR への連絡: changed
+shuhei1101/gui-support#292 作業 PR の確認ラベル: skipped
+shuhei1101/knowledge#736 本文への追記: changed
+shuhei1101/knowledge#736 作業 PR への連絡: changed
+shuhei1101/knowledge#736 作業 PR の確認ラベル: changed
+shuhei1101/mindstella#950 本文への追記: changed
+shuhei1101/mindstella#950 作業 PR への連絡: skipped
+shuhei1101/mindstella#950 作業 PR の確認ラベル: skipped
+shuhei1101/project-index#420 本文への追記: skipped
+shuhei1101/project-index#420 作業 PR への連絡: skipped
+shuhei1101/project-index#420 作業 PR の確認ラベル: skipped
+（終了コード 0）
+
+書き込みの累計: 0 件
+
+$ 確認.py
+shuhei1101/ai-monitor#4047 案内のセクション（0 件）: failed
+shuhei1101/aituber#681 案内のセクション（0 件）: failed
+shuhei1101/dev-docs#476 案内のセクション（0 件）: failed
+shuhei1101/gui-support#292 案内のセクション（0 件）: failed
+shuhei1101/gui-support#292 作業 PR #294 への連絡（コメント: None・担当のラベル: True）: failed
+shuhei1101/knowledge#736 案内のセクション（0 件）: failed
+shuhei1101/knowledge#736 作業 PR #740 への連絡（コメント: None・担当のラベル: False）: failed
+shuhei1101/mindstella#950 案内のセクション（0 件）: failed
+shuhei1101/project-index#420: skipped（closed）
+（終了コード 1）
+
+$ 実行.py
+前提確認: ok（e772d950a090d4f49f62651376bdd0598e3e4e9d）
+shuhei1101/ai-monitor#4047 本文への追記: changed
+shuhei1101/ai-monitor#4047 作業 PR への連絡: skipped
+shuhei1101/ai-monitor#4047 作業 PR の確認ラベル: skipped
+shuhei1101/aituber#681 本文への追記: changed
+shuhei1101/aituber#681 作業 PR への連絡: skipped
+shuhei1101/aituber#681 作業 PR の確認ラベル: skipped
+shuhei1101/dev-docs#476 本文への追記: changed
+shuhei1101/dev-docs#476 作業 PR への連絡: skipped
+shuhei1101/dev-docs#476 作業 PR の確認ラベル: skipped
+shuhei1101/gui-support#292 本文への追記: changed
+shuhei1101/gui-support#292 作業 PR への連絡: changed
+shuhei1101/gui-support#292 作業 PR の確認ラベル: skipped
+shuhei1101/knowledge#736 本文への追記: changed
+shuhei1101/knowledge#736 作業 PR への連絡: changed
+shuhei1101/knowledge#736 作業 PR の確認ラベル: changed
+shuhei1101/mindstella#950 本文への追記: changed
+shuhei1101/mindstella#950 作業 PR への連絡: skipped
+shuhei1101/mindstella#950 作業 PR の確認ラベル: skipped
+shuhei1101/project-index#420 本文への追記: skipped
+shuhei1101/project-index#420 作業 PR への連絡: skipped
+shuhei1101/project-index#420 作業 PR の確認ラベル: skipped
+（終了コード 0）
+
+書き込みの累計: 9 件
+
+$ 実行.py
+前提確認: ok（e772d950a090d4f49f62651376bdd0598e3e4e9d）
+shuhei1101/ai-monitor#4047 本文への追記: skipped
+shuhei1101/ai-monitor#4047 作業 PR への連絡: skipped
+shuhei1101/ai-monitor#4047 作業 PR の確認ラベル: skipped
+shuhei1101/aituber#681 本文への追記: skipped
+shuhei1101/aituber#681 作業 PR への連絡: skipped
+shuhei1101/aituber#681 作業 PR の確認ラベル: skipped
+shuhei1101/dev-docs#476 本文への追記: skipped
+shuhei1101/dev-docs#476 作業 PR への連絡: skipped
+shuhei1101/dev-docs#476 作業 PR の確認ラベル: skipped
+shuhei1101/gui-support#292 本文への追記: skipped
+shuhei1101/gui-support#292 作業 PR への連絡: skipped
+shuhei1101/gui-support#292 作業 PR の確認ラベル: skipped
+shuhei1101/knowledge#736 本文への追記: skipped
+shuhei1101/knowledge#736 作業 PR への連絡: skipped
+shuhei1101/knowledge#736 作業 PR の確認ラベル: skipped
+shuhei1101/mindstella#950 本文への追記: skipped
+shuhei1101/mindstella#950 作業 PR への連絡: skipped
+shuhei1101/mindstella#950 作業 PR の確認ラベル: skipped
+shuhei1101/project-index#420 本文への追記: skipped
+shuhei1101/project-index#420 作業 PR への連絡: skipped
+shuhei1101/project-index#420 作業 PR の確認ラベル: skipped
+（終了コード 0）
+
+書き込みの累計: 9 件
+
+$ 確認.py
+shuhei1101/ai-monitor#4047 案内のセクション（1 件）: ok
+shuhei1101/aituber#681 案内のセクション（1 件）: ok
+shuhei1101/dev-docs#476 案内のセクション（1 件）: ok
+shuhei1101/gui-support#292 案内のセクション（1 件）: ok
+shuhei1101/gui-support#292 作業 PR #294 への連絡（コメント: 62・担当のラベル: True）: ok
+shuhei1101/knowledge#736 案内のセクション（1 件）: ok
+shuhei1101/knowledge#736 作業 PR #740 への連絡（コメント: 70・担当のラベル: True）: ok
+shuhei1101/mindstella#950 案内のセクション（1 件）: ok
+shuhei1101/project-index#420: skipped（closed）
+（終了コード 0）
+
+$ 切り戻し.py
+shuhei1101/ai-monitor#4047 本文の書き戻し: changed
+shuhei1101/ai-monitor#4047 連絡の削除: skipped
+shuhei1101/aituber#681 本文の書き戻し: changed
+shuhei1101/aituber#681 連絡の削除: skipped
+shuhei1101/dev-docs#476 本文の書き戻し: changed
+shuhei1101/dev-docs#476 連絡の削除: skipped
+shuhei1101/gui-support#292 本文の書き戻し: changed
+shuhei1101/gui-support#292 連絡の削除: changed
+shuhei1101/knowledge#736 本文の書き戻し: changed
+shuhei1101/knowledge#736 連絡の削除: changed
+shuhei1101/mindstella#950 本文の書き戻し: changed
+shuhei1101/mindstella#950 連絡の削除: skipped
+shuhei1101/project-index#420 本文の書き戻し: skipped
+shuhei1101/project-index#420 連絡の削除: skipped
+（終了コード 0）
+
+書き込みの累計: 17 件
+
+切り戻し後の本文とコメントが実行前と一致: True

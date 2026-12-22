@@ -111,23 +111,23 @@ entries:
     schema: mdmark.config.schema.json
     sha256: 760489a2e5ba9667efa2bdb082d60a21ff2e9156e9f30220bef34343faa04bbb
     reason: features に省いてよい media-resize と、省いてよい media（width）を足しただけで、古い設定もそのまま新しい Schema に合う
-  - version: next
+  - version: v0.16.0
     schema: mdmark.config.schema.json
     sha256: 561901a155bd6fd4c30cc60ae595e436278cfb03a250e16e855d63e269fb9851
     reason: 省いてよい code（wrap）を足しただけで、古い設定もそのまま新しい Schema に合う
-  - version: next
+  - version: v0.16.0
     schema: mdmark.config.schema.json
     sha256: 58d40b518d82e094d1dc6e497405e55f39072eca93f00beec9a68758c69adf48
     reason: media に省いてよい max-height を足しただけで、古い設定もそのまま新しい Schema に合う
-  - version: next
+  - version: v0.16.0
     schema: mdmark.config.schema.json
     sha256: d19b90ac0d5ed7f52e9850bfdbfa068b6c0592847a855a2d573222dc69023fb7
     reason: features に省いてよい compare を足しただけで、古い設定もそのまま新しい Schema に合う
-  - version: next
+  - version: v0.16.0
     schema: mdmark.config.schema.json
     sha256: 5b55f2a3935ea560d5758f0efbe5711f96d5fa3747d3c80396e0a767fdf92fec
     reason: features に省いてよい icon・columns・highlight・kbd・details・pagebreak・include・wide・csv を足し、features の default に全ての機能の既定を記載し、機能の title を除いただけで、古い設定もそのまま新しい Schema に合う
-  - version: next
+  - version: v0.16.0
     schema: mdmark.config.schema.json
     sha256: ffad76c150783b4a175ddc6e8ddef23b51785d91245744f8689aacc67da52fcf
     reason: index の説明の中の mount・render の引数の名前を opts.index から index に直しただけで、キーと値の構造は変わらず、古い設定もそのまま新しい Schema に合う

@@ -157,11 +157,9 @@ events:
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    default: var(--mdmark-color-bg)
     description: 帯とキャプションの背景色
   - name: --mdmark-color-border
     syntax: <color>
-    default: '#e4e4e7（ダーク #26262b）'
     description: 帯の下端の線とボタンの線の色
 uses:
   - component: CMP-472-39#

@@ -644,14 +644,14 @@ request:
     default: 文書と同じフォルダの、拡張子を `.html` に替えたパス
     location: argument
     description: 書き出す HTML のパス
-    notes: 親のフォルダが無ければ作る
+    notes: 親のフォルダが無ければ作り、同じパスのファイルがあれば上書きする
   - name: --config
     type: string
     required: false
     default: 'なし（端末の設定と、今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねる。インターフェース定義『設定を重ねて読み込む』を `purpose: export` で呼ぶ）'
     location: argument
     description: 使用する設定ファイルのパス
-    notes: 探し方はインターフェース定義『設定と索引を点検する』と同じ
+    notes: 指定した場合は上のフォルダを探さず、このファイルと端末の設定のみを重ねる
   - name: --keep-traces
     type: boolean
     required: false
@@ -737,10 +737,10 @@ constraints:
     constraint: 設定の `side-toc` を、`features` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いときは写さず、`mount` の既定（`hover`）に任せる。`mode` が `hover`・`fixed` 以外の値は設定ファイルの誤り（終了コード 1）にする
     decided_by: CFG-472-3#settings[side-toc.mode]
   - item: エイリアス
-    constraint: 設定に `aliases` があるとき、インターフェース定義『設定と索引を点検する』のエイリアスの点検と同じく行の `paths` の YAML を読み込んで `buildAliases` に指定し、返った `aliases`（`env` を含まない）を埋めて `mount` の `aliases` に指定する。返った `problems` と、該当するファイルが無い行・読み込めないファイルは警告に出し、終了コードは 0 のまま
+    constraint: '設定に `aliases` があるとき、インターフェース定義『設定と索引を点検する』のエイリアスの点検と同じく行の `paths` の YAML を読み込んで `buildAliases` に指定し、返った `aliases`（`env` を含まない）を埋めて `mount` の `aliases` に指定する。返った `problems` と、該当するファイルが無い行・読み込めないファイルは警告（`警告: {ファイル}:{場所}: {種類}: {内容}`。場所が空の場合は `警告: {ファイル}: {種類}: {内容}`）に出し、終了コードは 0 のまま'
     decided_by: IF-472-26#
   - item: 選ぶテーマ
-    constraint: 設定の `colorTheme` と `colorScheme` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いときは写さず、`mount` の既定（`dev-swiss`）に任せる。知らないテーマの名前もコピーしたうえで、標準エラーに知らないテーマの名前である旨を出す（終了コードは 0 のまま）
+    constraint: '設定の `colorTheme` と `colorScheme` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いときは写さず、`mount` の既定（`dev-swiss`）に任せる。知らないテーマの名前もコピーしたうえで、標準エラーに `警告: {設定ファイル}: 不明なテーマ名 {名前} です。既定の dev-swiss で描画します。` を出す（終了コードは 0 のまま）'
     decided_by: CFG-472-3#settings[colorTheme]
   - item: 部品の文言
     constraint: 設定の `labels` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いときは写さず、`mount` の既定に任せる。`labels` がマップでない、または `labels.paramCopy` が空でない文字列でないときは設定ファイルの誤り（終了コード 1）にする
@@ -808,6 +808,7 @@ constraints:
     constraint: |-
       書き出す文書を、開いたときに `mount` に指定する設定・索引・`docId`・参照の表・エイリアス・取り込む文書の表・アイコン・文書のパス（`path`。設定ファイルのフォルダからの相対パス）と同じ値で `render` と同じ処理にかけ、本文の HTML・機能のオン・オフ・ページの設定・操作できる部品の定義（`paramDefinitions`）・範囲の拡張のマーカーの部品の定義（`extensionDefinitions`）を `docs[].rendered` として埋める（記載の警告の一覧と注記の ID は埋めない）。
       同じ文書を `toPureMarkdown` に `config`・`index`・`docId`・`includes` を指定して変換した純粋な Markdown を `docs[].pureMarkdown` として埋める。
+      開いた HTML の「Markdown でコピー」「Markdown でエクスポート」は、この純粋な Markdown を使用する。
       元の Markdown（`docs[].markdown`）と取り込む文書の表（`includes`）は埋めない。
       描く前に、画像の `data:` URL への置き換えと動画・音声の `src` のコピーへの置き換えを Markdown に適用する。
       外部ライブラリと拡張のマーカーは、`render` が描くマーカーの場所の要素（引数を属性に持つ）のまま埋め、開いたときに埋めたモジュールで描く

@@ -54,10 +54,12 @@ constraints:
     constraint: '`dist/index.js` に部品と mermaid のモジュールを含めない'
     notes: 非機能要件『配布ファイル 1 つのサイズ』
   - item: 型の配布
-    constraint: '`setPartModuleLoader` を `dist/index.d.ts` に書き出す'
+    constraint: '`setPartModuleLoader` の型は `dist/index.d.ts` が持つ'
   - item: mermaid の読み込み先の優先
     constraint: '`mermaid` は、この関数で指定した `loader`、書き出した HTML の起動の処理が指定したまとめた mermaid、設定の `mermaid.url` の順に、最初にあるものから読み込む'
     notes: 書き出した HTML の起動の処理はこの関数で `mermaid` を指定しないため、書き出した HTML の描き方は変わらない
+  - item: 配布物を埋めたページ
+    constraint: 配布物を 1 枚の HTML に埋めて、アドレスを持たない場所から読み込むページでは、使用する部品を全て指定する。指定しない部品は `dist/index.js` の隣の URL を作れず、読み込めない
 flows:
   - name: 正常系
     summary: 指定した関数で部品を読み込み、配布物の隣へ要求せずに map・ビュー・コメントを描く

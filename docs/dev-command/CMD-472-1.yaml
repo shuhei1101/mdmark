@@ -182,6 +182,12 @@ categories:
       npm run fixtures:mermaid
       ```
 
+      公開ドキュメントのリファレンス（`docs/guide/` の設定・API・CLI・MCP・VSCode拡張機能）を設計書と `src/index.css` から生成する。インターフェース定義・設定・公開する CSS 変数を変えたら実行し、設計書と一緒に commit する（生成したページは直接編集しない）。公開できない記載と定義の漏れがあると、書き込まずに終了コード 1 で終わる（2026-12-22 に、5 ページの書き込みと終了コード 0、公開できない記載がある場合の終了コード 1 を確認した）。
+
+      ```bash
+      npm run docs:reference
+      ```
+
       `docs/` のフォルダの目次の原本（`index.yaml`）を変えたら、そのフォルダの `README.md` を AI Monitor の README の生成で再生成し、`index.yaml` と一緒に commit する（`--only` には `index.yaml` の拡張子を除いたパスを指定する）。
 
       ```bash
@@ -335,7 +341,7 @@ categories:
       公開したバージョンと dist-tag を確認する。
 
       ```bash
-      npm view mdmark dist-tags versions --json
+      npm view @shuhei_nishikawa/mdmark dist-tags versions --json
       ```
 
       develop へ push すると、GitHub Actions の `develop-dist.yml` が `npm run build -- --develop` で `dist/`・`plugin/` の生成物を再作成し、差分があれば develop へ commit して、変わった配布ファイルの jsDelivr の `@develop` のキャッシュを削除する（手順 5 の commit の後も同じ）。続けて、npm に `{X.Y.Z}-develop.g{短縮 SHA}` が無ければ、生成物に差分が無い実行でも dist-tag `develop` で公開する。
@@ -434,7 +440,7 @@ categories:
         公開されていない `9.9.9` で回数と間隔を縮めて走らせると、`Marketplace に 9.9.9: failed` を出して終了コード 1 を返却し、実行したシェルは閉じないことを確認した。
         一覧に出るまでの時間は 1 回（約 11 分）しか測っていない。公開のたびに測り、待ちの上限を見直す。
         develop-dist の結果の待ちは、2026-12-19 に `SHA` を PR #969 のマージの commit `ce98fd79` にして走らせ、run と Pages ビルド（`6520b10f`）の両方で `ok` を出して終了コード 0 で終わることを確認した。run の無い commit（全て 0 の SHA）で回数と間隔を縮めて走らせると、`failed（run なし）` を出して終了コード 1 を返却し、実行したシェルは閉じないことを確認した。
-        npm への公開の手動の起動は、本物の npm へ書き込むため走らせていない。2026-12-18 に、公開の準備のスクリプトが作ったパッケージを、手元のテスト用の registry へ npm 11.9.0 の `npm publish` で公開できることを確認した。`npm view mdmark dist-tags versions --json` は公開の後に確認する
+        npm への公開の手動の起動は、本物の npm へ書き込むため走らせていない。2026-12-18 に、公開の準備のスクリプトが作ったパッケージを、手元のテスト用の registry へ npm 11.9.0 の `npm publish` で公開できることを確認した。2026-12-22 に、`npm view @shuhei_nishikawa/mdmark dist-tags versions --json` が公開済みのバージョンと dist-tag を返却することを確認した
 tags:
   - name: topic:コマンド
     main: true

@@ -10,6 +10,8 @@ items:
   summary: 利用側のページが、要素の中に Markdown を文書として描く（mount）
 - page: IF-472-34.ts.yaml
   summary: 画面を持たずに Markdown を HTML 文字列にする（render）
+- page: IF-989-1.ts.yaml
+  summary: 利用側のページが、ブラウザで Markdown を Node と同じ HTML 文字列にする（render）
 - page: IF-472-48.ts.yaml
   summary: 画面を持たずに mdmark の文書を純粋な Markdown にする（toPureMarkdown）
 - page: IF-472-49.ts.yaml

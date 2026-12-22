@@ -12652,7 +12652,6 @@ request:
     description: マーカーの名前から外部ライブラリのモジュールの URL を参照する対応表。mdmark が持つ既定の対応表に重ね、同じ名前は URL を上書きし、無い名前は追加する
     constraints: URL はページの `document.baseURI` を基準に解決する
     example: '{ "test-lib": "/fixtures/test-lib.js" }'
-    notes: '無い名前を追加できることは確認ログの決定（推奨案 A）。[コードブロックの HTML を表示し、図・チャートの部品とヒントを持たせる](https://github.com/shuhei1101/mdmark/issues/6) の `registerComponent()` との棲み分けは [コードブロックの HTML を表示し、図・チャートの部品とヒントを持たせる](https://github.com/shuhei1101/mdmark/issues/6) が決める'
   - name: index
     type: MdmarkIndex
     required: false
@@ -12698,7 +12697,7 @@ request:
     location: argument
     description: 比較元の Markdown。指定すると、本文の中で比較元から追加・変更したブロックと削除したブロックを、`diffMode` が `blocks` のときと同じ色で塗り分ける
     constraints: 文字列か `null`。それ以外は `TypeError`
-    notes: '`diffSource` は要らない。`null` は省いたときと同じ。`update` の `baseMarkdown` で差し替える'
+    notes: '`diffSource` は要らない。`null` は省いたときと同じ。`update` の `baseMarkdown` で差し替える。塗り分けている間は、右側の目次の変わったセクションの項目に変更のマーカーを出す'
   - name: onColumnsChange
     type: '(event: MdmarkColumnsChange) => void'
     required: false
@@ -12850,7 +12849,7 @@ request:
     description: map の構成図の、名前が長いノードの広げ方。`height` は幅を上限 220px のまま折り返して高さを増やし、`width` は幅を上限 360px まで広げてから折り返す
     constraints: 知らない値は無視して `height` にする
     example: '"width"'
-    notes: 既定は確認ログで決定した。`mdmark.config.yaml` の `map.node_fit` と同じ値
+    notes: '`mdmark.config.yaml` の `map.node_fit` と同じ値'
   - name: config.map.url_state
     type: boolean
     required: false
@@ -12866,7 +12865,7 @@ request:
     default: なし（種類の行を空にし、角の丸い四角で描く）
     location: argument
     description: Mermaid のクラス名（`:::名前`）ごとのノードの種類。`label` は種類の行の名前、`icon` は Lucide のアイコンの名前、`shape` は形（既定 `rounded`）、`color` は色の名前
-    constraints: 知らない形・色の名前・Lucide に無いアイコンの名前は無視して既定にする。Mermaid のクラスが `map.kinds` に無いノードは、種類の行を空にして角の丸い四角で描き、図の前の書き方の警告に記載する。mdmark は種類を持たない（プリセットも持たない。確認ログ）
+    constraints: 知らない形・色の名前・Lucide に無いアイコンの名前は無視して既定にする。Mermaid のクラスが `map.kinds` に無いノードは、種類の行を空にして角の丸い四角で描き、図の前の書き方の警告に記載する。mdmark は種類を持たない（プリセットも持たない）
     example: '{ "store": { "label": "保存先", "icon": "database", "shape": "rect", "color": "purple" } }'
   - name: config.map.lines
     type: 'Record<string, { dash?: "solid" | "dashed" | "dotted" | "dash-dot" | "long-dash"; width?: "thin" | "normal" | "thick"; head?: "filled" | "open" | "none"; color?: string }>'
@@ -12881,8 +12880,7 @@ request:
     required: false
     location: argument
     default: なし（`id:` のリンク先を許可しないリンク先として扱う）
-    description: '`render` の `resolveIdLink` と同じ。本文のリンクに加えて、map の構成図の `click` のノードのリンク（制約『map のノードのリンク』）と、クラス図の `click`・`link` のクラスのリンク（制約『map のクラス図』）にも適用する。例外を投げたときも URL を返却しなかったものとして扱い（本文のリンクは `href` を落とし、map のノードは書き方の警告にする）、描画を続ける'
-    notes: '確認ログ『map の flowchart の click の id: をどこで URL に変えるか』'
+    description: '`render` の `resolveIdLink` と同じ。本文のリンクに加えて、map の構成図の `click` のノードのリンク（制約『map のノードのリンク』）と、クラス図の `click`・`link` のクラスのリンクにも適用する。例外を投げたときも URL を返却しなかったものとして扱い（本文のリンクは `href` を落とし、map のノードは書き方の警告にする）、描画を続ける'
     example: (ref) => `https://docs.example.com/${ref.slice(3)}`
   - name: config.table.pin_default
     type: boolean
@@ -12948,7 +12946,7 @@ request:
     description: データの印の塗り方（`fill`）と、色を指定したノードの無い図で線ごとに順に使う色合い（`palette`）
     constraints: 知らない値は無視して既定にする。補足の `layout` の線の `packet` の `fill`・`color`・`shape` はこれより優先する
     example: '{ "fill": "ring", "palette": "vivid" }'
-    notes: '`mdmark.config.yaml` の `map.packets` と同じ値。既定は確認ログで決定した'
+    notes: '`mdmark.config.yaml` の `map.packets` と同じ値'
   - name: diffControls
     type: boolean
     required: false
@@ -13059,7 +13057,7 @@ exceptions:
     notes: 例外を投げず、`button` として描く
   - name: なし（ブロックの色分けを出せない）
     condition: '`diffMode` が `blocks` で、取り出し元の `revisions`・`content` が reject するか、返却した値が制約「差分の取り出し元」の構造に合わない'
-    notes: 例外を投げず、`markdown` を色を適用せずに描いた本文を残し、本文の先頭に通知ブロック（タイトル `変更を表示できません`・本文 `比べるリビジョンの本文を取り出せませんでした。色分けせずに表示しています。`）を配置する。`console.error` は差分の通知ブロックと同じ。文言は一覧と本文のどちらの失敗でも同じ（確認ログの決定）
+    notes: 例外を投げず、`markdown` を色を適用せずに描いた本文を残し、本文の先頭に通知ブロック（タイトル `変更を表示できません`・本文 `比べるリビジョンの本文を取り出せませんでした。色分けせずに表示しています。`）を配置する。`console.error` は差分の通知ブロックと同じ。文言は一覧と本文のどちらの失敗でも同じ
   - name: なし（範囲のスクリプトを動かせない）
     condition: 範囲の `ts`・`js` の既定のエクスポートが関数でないか、評価か関数の呼び出しが例外を投げるか、構文エラー（`transform` の例外か、`script` 要素からの登録が無い）
     notes: 例外を投げず、その範囲の前に記載の警告を配置し、範囲の `html`・`css` とほかの範囲・本文は描いたまま残す。範囲の通し番号と元のエラーを `console.error` に出す
@@ -13098,6 +13096,7 @@ constraints:
     constraint: '`draw({ slot, options }: { slot: HTMLElement; options: Record<string, unknown> }): void | Promise<void>` を名前付きで export する。`slot` はマーカーの場所の要素、`options` はマーカーの引数の JSON のオブジェクト（引数の無いマーカーは `{}`）。引数が JSON のオブジェクトでない（今の書き方の）マーカーは読み込まず、`render` と同じ記載の警告をその場所に描く'
   - item: 外部ライブラリの読み込み
     constraint: 対応表の URL を `import()` に指定する。import map は使用しない。同じ文書の同じ名前のマーカーは 1 回だけ読み込む
+    notes: 利用側が既定の対応表に無い名前を追加できることは確認ログの決定
   - item: 外部ライブラリのマーカーの場所
     constraint: 読み込みの間は、class `mdmark-embed`・`role="status"`・文字 `図を読み込んでいます` の要素を配置する
     notes: 高さは本文の CSS が先に取る（モジュール構成設計）
@@ -13433,8 +13432,7 @@ constraints:
   - item: 余白のマーカーの再配置
     constraint: マーカーのもう一度付け（描くたびの `load`・保存）・描く先の要素の大きさの変化・セクションと行の詳細の開閉・タブの切り替え・吹き出しの開閉で、`requestAnimationFrame` で 1 フレームに 1 回にまとめてもう一度配置する。印刷では余白の列を出さない。`destroy` で余白の列と受け取りを解除する
   - item: 配色の切り替え
-    constraint: '描く先の要素かその祖先が持つ class で、画面の配色を次の優先順に決める（描く先の要素に mount が付ける class は制約「明暗の当て方」）。(1) `mdmark-theme-dark` はダーク、`mdmark-theme-light` はライト (2) `vscode-high-contrast-light`・`vscode-light` はライト、`vscode-dark` と、`vscode-high-contrast-light` を一緒に持たない `vscode-high-contrast` はダーク (3) どれも無ければ `prefers-color-scheme`。同じ優先度の class が両方あるときは、描く先に近い祖先の class に従う。ダークの値は `prefers-color-scheme: dark` のときと同じ変数の値で、差分のミニマップの色も同じ規則で決める。印刷では class によらず明るい配色にする'
-    notes: '`vscode-*` は VS Code が Webview の `body` に付ける class。`mdmark-theme-*` は、利用側が OS やホストの配色によらず固定するときに付ける（VS Code 拡張機能の `mdmark.preview.theme` が `light`・`dark` のとき）。利用側が層の外で上書きした変数は、どの配色でも層の中の値に勝つ'
+    constraint: '描く先の要素かその祖先が持つ class で、画面の配色を次の優先順に決める（描く先の要素に mount が付ける class は制約「明暗の当て方」）。(1) `mdmark-theme-dark` はダーク、`mdmark-theme-light` はライト (2) `vscode-high-contrast-light`・`vscode-light` はライト、`vscode-dark` と、`vscode-high-contrast-light` を一緒に持たない `vscode-high-contrast` はダーク (3) どれも無ければ `prefers-color-scheme`。同じ優先度の class が両方あるときは、描く先に近い祖先の class に従う。ダークの値は `prefers-color-scheme: dark` のときと同じ変数の値で、差分のミニマップの色も同じ規則で決める。印刷では class によらず明るい配色にする。`vscode-*` は VS Code が Webview の `body` に付ける。`mdmark-theme-*` は、利用側が OS やホストの配色によらず固定する場合に付ける（VS Code 拡張機能は、`mdmark.preview.theme` が `light`・`dark` の場合に付ける）。利用側が層の外で上書きした変数は、どの配色でも層の中の値に勝つ'
   - item: やめた言い方のマーカー
     constraint: '`glossary` がオンのとき、索引の `terms[].avoid` の単語と、`aliases` の `avoid` の種類の `name`・`aliases` と `term` の種類の `avoid` の単語と、描く文書の用語集の表と `references` の `glossary` のやめた言い方の列の単語も制約の「用語と文書の別名の下線」と同じ区切り・同じ正規化・同じ範囲で照合し、同じ位置で用語の単語・別名にも該当するときは用語を選ぶ。
 
@@ -13472,9 +13470,9 @@ constraints:
   - item: 見出し行と集計の行を留める
     constraint: |-
       見出し行と集計の行を留めるのは、本文の行を持つ全ての表で、表の種類（`default`・`data`・`plain`）・`+機能`・`-機能`・`config.features.table` によらない（`features.table` がオフで表の部品で包まない表も留める）。
-      表は縦の高さの上限を持たず、列の幅は制約「列の幅」で決める。
+      表は縦の高さの上限を持たない。
       列の幅の合計が本文の幅に収まる表は本文の幅まで広げず、長文の列が折り返す表は本文の幅いっぱいまで広げる。
-      全ての列の最小の幅の合計が本文の幅に収まらないときだけ表の中で横にスクロールする（横にスクロールさせる要素の構造はモジュール構成設計）。
+      全ての列の最小の幅の合計が本文の幅に収まらないときだけ表の中で横にスクロールする。
       留める位置の基準は、表の部品の横のスクロールの要素（`features.table` がオフで表の部品で包まない表は `table` 要素）の外側で最も近い、縦にスクロールする祖先（`overflow-y` の計算値が `auto`・`scroll`・`hidden` で、中身が縦にはみ出している（`scrollHeight` が `clientHeight` より大きい）要素。無ければ画面）で、以下ではスクロールする場所と呼ぶ。
       横にだけスクロールする要素（`<!-- wide -->` の範囲・埋め込んだ HTML など）は、`overflow-y` の計算値が `auto` でも縦にはみ出さないため、スクロールする場所にしない。スクロールする場所は、表と区画の大きさが変わったときに再選択する。
       表がスクロールする場所に残っている間、見出し行のセルを、スクロールする場所の上端から `--mdmark-sticky-top` だけ下の位置まで（本文の最後の行を越えない範囲で）下げ、集計の行のセルをスクロールする場所の下端まで（本文の最初の行を越えない範囲で）上げる。
@@ -13620,7 +13618,7 @@ constraints:
       `destroy` で適用したテーマを解除する。
 
       `update` は差し替えた本文の page のマーカーの `theme` でもう一度決め、マーカーが無ければ `mount` に指定したテーマで描く'
-    notes: テーマの値はデザイン方針の `## 採用スタイル`。描く先に属性 `data-mdmark-color-theme` を付け、`:root:has()` で適用する（モジュール構成『描く』の `COLOR_THEME_ATTRIBUTE`）
+    notes: テーマの値の原本は `src/index.css`。変数の一覧はデータ『テーマの CSS 変数』。描く先に属性 `data-mdmark-color-theme` を付け、`:root:has()` で適用する（モジュール構成『描く』の `COLOR_THEME_ATTRIBUTE`）
   - item: ページの設定のマーカー
     constraint: '文書の先頭（最初の見出し・段落・表・リスト・コードブロック・HTML のブロックより前。空の行とほかのマーカーは前にあってよい）の `<!-- page: {JSON のオブジェクト} -->` を読み込み、`scheme` を `config.colorScheme`、`theme` を `config.colorTheme`、`toc.mode` を `config.side-toc.mode`、`media.width` を `config.media.width`、`media.max-height` を `config.media.max-height` より優先して適用する（制約「配色の切り替え」「選んだテーマ」と右側の目次の出し方）。
 
@@ -13668,7 +13666,8 @@ constraints:
     constraint: 配布物の `dist/index.js` は `diffModes`（`readonly ["button", "open", "blocks", "side-by-side"]`）を名前付きで公開する。利用側は、読み込んだ配布物が `diffModes` を持たないか目的の出し方を含まないとき、その出し方に対応しないバージョンと見なす
     notes: '`diffMode` を知らない前のバージョンの `mount` は指定を黙って無視するため、利用側が描く前に見分けられるようにする（VS Code 拡張機能の差分に対応しないバージョンの理由）'
   - item: 型の配布
-    constraint: '`baseMarkdown`・`onColumnsChange`・`mediaAutoplay`・`update` の引数・`reloadComments`・`focusComment` を `dist/mount.d.ts` の `MountOptions`・`MountHandle` に入れ、`MdmarkColumnsChange` を `dist/mount.d.ts` に書き出して `dist/index.d.ts` から名前付きで公開する'
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MountOptions`・`MountHandle`・`MdmarkColumnsChange`・`DiffMode`・`DiffSource`・`DiffRevision`・`MdmarkCommentStore`・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkRendered`・`MdmarkPageSettings`・`MdmarkIconNode`'
+    notes: '`MountOptions`・`MountHandle`・`MdmarkColumnsChange` は `dist/mount.d.ts` に書き出し、`dist/index.d.ts` から名前付きで公開する'
   - item: 描いた文書のブロックの色分け
     constraint: |-
       前と後の Markdown をそれぞれ今の描き方で描き、ブロックに分ける。
@@ -13980,7 +13979,7 @@ constraints:
   - item: mermaid の描き方
     constraint: '`initialize` には `startOnLoad: false`・`securityLevel: "strict"`・`theme`・`themeVariables` を指定し、利用側の設定でこの 2 つ（`startOnLoad`・`securityLevel`）を変えさせない。
 
-      対象を文書の順に `render` し、返った SVG を図の枠（部品設計『図の枠』の種類 `mermaid`）の表示する枠に入れて、対象のコードブロックと置き換える。
+      対象を文書の順に `render` し、返った SVG を図の枠（種類 `mermaid`）の表示する枠に入れて、対象のコードブロックと置き換える。
 
       図の枠のタイトルは front matter の `title`、無ければ `accTitle`、どちらも無ければ図の種類の名前（`flowchart`・`graph` → フローチャート／`sequenceDiagram` → シーケンス図／`classDiagram` → クラス図／`stateDiagram`・`stateDiagram-v2` → 状態遷移図／`erDiagram` → ER 図／`gantt` → ガントチャート／`timeline` → タイムライン／`gitGraph` → Git グラフ／`journey` → ジャーニー／`block-beta` → ブロック図／`pie` → 円グラフ／ほか → 図）にし、front matter の `title` は図の中に重ねて描かない。
 
@@ -13994,8 +13993,6 @@ constraints:
     notes: 外観はモック `docs/mock/components/mermaid-diagram/`（確認ログ）。倍率の下限とガントチャートの幅はモックで描いて決めた
   - item: mermaid のテーマ
     constraint: '`theme` が `mdmark` のとき、描く先の要素の計算済みの CSS 変数（色は試しの要素の `color` で解決して sRGB の hex。`rgb()`・`rgba()` は値を読み込み、ほかの記載方法は canvas で変換する）から mermaid の `base` テーマの変数を作る。
-
-      対応はモジュール構成で表にする。
 
       どのテーマでも `useGradient: false`・`dropShadow: "none"` にし、SVG の filter の影も削除する。
 
@@ -14025,7 +14022,7 @@ constraints:
     constraint: インターフェース定義『文書をHTML文字列にする』の制約「フロントマター」と同じく、文書の先頭のフロントマターを除外して描き、機能 `frontmatter` がオンのときだけ本文の先頭に閉じた折りたたみを描く。右側の目次・目次・セクションの開閉はフロントマターとその表示を対象にしない。折りたたみの開閉は、印刷の前に開く折り畳みに含める。`update` は差し替えた本文のフロントマターでもう一度決め、折りたたみの開閉は制約「再描画で部品の開閉を保つ」のとおりに描く
   - item: map の図
     constraint: '`div.mdmark-map`（文書をHTML文字列にする.ts の制約『map の範囲』）を、`flowchart` は入れ子のグループを内側から自動配置したフロー図、`sequenceDiagram` は全ての記法を描いたシーケンス図、`erDiagram` はテーブルを列の行を持つノードにした ER 図（制約『map の ER 図』）、`stateDiagram-v2`・`stateDiagram` は状態をノードにした状態遷移図（制約『map の状態遷移図』）、`classDiagram` はクラスをメンバーの行を持つノードにしたクラス図（制約『map のクラス図』）、`architecture-beta` は service をアイコンを持つノードにしたアーキテクチャ図（制約『map のアーキテクチャ図』）、`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` は要素を種類の行と説明を持つノードにした C4 図（制約『map の C4 図』）、`mindmap` は根を中央に配置して枝を左右の外へ広げる木の配置のマインドマップ（制約『map のマインドマップ』）、`gantt` は日付の軸に沿ったガントチャート（制約『map のガントチャート』）、`timeline` は記載順の軸に沿ったタイムライン（制約『map のタイムライン』）、`gitGraph` はブランチの横の線に commit を記載順に並べた Git グラフ（制約『map の Git グラフ』）、`journey` はタスクを記載順に点数の高さへ並べたジャーニー（制約『map のジャーニー』）、`block-beta` は `columns` の格子に記載順に並べたブロック図（制約『map のブロック図』）にして、`figure.mdmark-diagram[data-diagram="map"]` の図の枠に入れる。図の枠は置き場所の幅いっぱい（右側の目次をピン止めしていないときは右端の線の手前、ピン止めしたときはパネルの手前）に広げ、本文の幅との切り替えのボタン、凡例、範囲と更新日を出さない。倍率は 1 より小さくしない。ノードの大きさは描いた中身を測って決め、大きさが変わったら再配置する。種類を持たないノードは種類の行の高さを空けず、名前をノードの上下の中央に描く。シーケンス図の `actor` の参加者は、設定の `map.kinds.actor` があればその種類で、無ければ lucide の人のアイコンを持つ既定の種類で描く。`data-map-plain` を持つ範囲の外の map の図も、この制約と map の制約を範囲と同じく適用する'
-    notes: 外観はモック `docs/mock/pages/document/445/a-map/` と `docs/mock/components/map-kinds/`（確認ログ）。配置の方式はライブラリ本体.md の `## PoC 結果`
+    notes: 外観はモック `docs/mock/pages/document/445/a-map/` と `docs/mock/components/map-kinds/`（確認ログ）。配置の方式はライブラリ本体.md の `## PoC 結果`。`map.node_fit` の既定と、ノードの種類のプリセットを持たないことは確認ログの決定
   - item: map の強調
     constraint: '線のホバー・シーケンス図の参加者の箱とライフラインのホバー・案内・再生・ノードと参加者の選択では、強調する要素の表示は変えず、ほかのノード・線・ラベル・ライフラインを薄い表示にし、強調する線の上をデータの印が流れ続ける（両向きの線は両方へ）。選択の強調は案内・再生の強調より優先する。シーケンス図の参加者の箱かライフラインのホバーは、その参加者を 1 人選んだときと同じ要素を強調し、選択を変えない。選択を解いた直後は、ポインターをその箱・ライフラインの外へ動かすまでホバーの強調を出さない。読者が始めたデータの印は `prefers-reduced-motion` でも流す。薄い表示は、文字を持つ要素（ノード・グループ・線のラベル・多重度・参加者の見出し・項目）を `opacity` で薄くせず、文字を本文の文字色と背景の色を 68% : 32% で混ぜた色にし、枠と面も背景の色と混ぜる（どのテーマのライトとダークでも、文字の背景に対するコントラストを 4.5:1 以上にする）。文字を持たない線・ライフライン・関係の端の形状は `opacity` 0.25 にする。中へ入ったときに外側に残す要素（`map-faded`）の文字も同じ薄い表示にする'
   - item: map の状態の保存
@@ -14038,7 +14035,7 @@ constraints:
     constraint: 印の引数は shuhei1101/mdmark#451 の資料 A-128 の構成の JSON のオブジェクトで、`title`（図の枠と折りたたみの見出し）・`focus`（最初に入るグループの ID）・`collapse`（A-128 の共通の折り畳み。`open`・`title`）・`arrange`（マインドマップの配置。制約『map のマインドマップ』）だけを読み取る。マインドマップでない図の `arrange` と知らない値の `arrange` は適用しない（記載の警告は文書をHTML文字列にする.ts の制約『map の書き方の誤り』）。廃止した `play`・`interval` は読み取らない（書き方の警告は文書をHTML文字列にする.ts の制約『map の書き方の誤り』）。知らないキーは無視し、型の合わない値は既定にする（どちらも点検が通知する。型の合わない値は書き方の警告にもする）。最初に入るグループは、クエリ文字列の `map-{図の番号}` → sessionStorage → `focus` の順で決める（無いグループの ID は飛ばす。マインドマップは中へ入らず、`focus` だけを制約『map のマインドマップ』のとおりに使用する）
     notes: 記載の警告は文書をHTML文字列にする.ts の制約『map の書き方の誤り』。`play`・`interval` の廃止は確認ログ『連続再生の廃止に、今ある自動で進める機能とマーカーの引数 play・interval を含めるか』
   - item: map の書き方の警告
-    constraint: Mermaid の読み取れない行（行番号・行の文字・修正方法）・閉じの無い `subgraph` と複合フラグメント・補足の JSON の読み取れない箇所（行と原因）・知らないキー・スキーマに合わない値・補足が指す Mermaid に無いノード・線・グループの ID・HTML コメントの中にそのまま記載した `--` を含む補足の文字・設定の `map.kinds` に無いクラス・`map.lines` に無い線の名前・Lucide のアイコンに対応付けられない外部のアイコン集の名前（flowchart の `@{ icon }` と architecture-beta の service・group のアイコン）・マインドマップの 2 つ目の根の行と適用しない `layout` のキー（並び順は Mermaid の行の順で変える旨を添える）・マインドマップの `walkthroughs` の `enter`（手順から `enter` を削除する修正の方法を添える）・ID を持たない同じ文字の 2 つ以上の項目と同じ名前の 2 つ以上の section を指す補足のキー（項目は ID を記載して ID で指す、section は名前を分ける修正の方法を添える）・軸と格子の配置の図で適用しない `layout` のキー（制約『map の軸と格子の配置の図の補足』）・使用できない図の種類の `changes` と列・メンバーを指す `changes` のキー（制約『map の計画した変更』）・`resolveIdLink` が URL を返さなかった `id:` のリンク先を、`dist/map.js` が集めて図の枠の前の書き方の警告にする。`render` が範囲の形の警告を配置していれば、その警告に項目を追加する
+    constraint: Mermaid の読み取れない行（行番号・行の文字・修正方法）・閉じの無い `subgraph` と複合フラグメント・補足の JSON の読み取れない箇所（行と原因）・知らないキー・スキーマに合わない値・補足が指す Mermaid に無いノード・線・グループの ID・HTML コメントの中にそのまま記載した `--` を含む補足の文字・設定の `map.kinds` に無いクラス・`map.lines` に無い線の名前・Lucide のアイコンに対応付けられない外部のアイコン集の名前（flowchart の `@{ icon }` と architecture-beta の service・group のアイコン）・マインドマップの 2 つ目の根の行と適用しない `layout` のキー（並び順は Mermaid の行の順で変える旨を添える）・マインドマップの `walkthroughs` の `enter`（手順から `enter` を削除する修正の方法を添える）・ID を持たない同じ文字の 2 つ以上の項目と同じ名前の 2 つ以上の section を指す補足のキー（項目は ID を記載して ID で指す、section は名前を分ける修正の方法を添える）・軸と格子の配置の図で適用しない `layout` のキー・使用できない図の種類の `changes` と列・メンバーを指す `changes` のキー・`resolveIdLink` が URL を返さなかった `id:` のリンク先を、`dist/map.js` が集めて図の枠の前の書き方の警告にする。`render` が範囲の形の警告を配置していれば、その警告に項目を追加する
     notes: '`render` が確認する範囲の形は文書をHTML文字列にする.ts の制約『map の書き方の誤り』'
   - item: map の用語の下線
     constraint: 文書をHTML文字列にする.ts の制約『map の範囲』の `data-map-terms` の用語を、構成図のノードの名前と、シーケンス図の参加者の名前・メッセージの文・ノートの文の中で見つけ、今の図のノードの用語と同じく `span.mdmark-term`（フォーカスでき、図のツールチップに意味を出す）にする。用語の文字は、文字を逃がした名前の中に配置し、名前の文字の選択とコピーを妨げない。構成図のツールチップ（ノード・線・グループの補足の `notes` の説明）の文の中の用語は、フォーカスを持たない下線（`tabindex` とツールチップの持ち主を持たない `span.mdmark-term`）にし、そのツールチップの末尾に用語ごとに「{用語}：{意味}」の行を並べる。押せる要素の中の文字（グループのタイトルのボタン・ツールチップを持つ線のラベル）と、案内と再生の帯の文には付けない（今の図と同じく、押せる要素とツールチップの中に、フォーカスできる用語を入れ子にしない）。同じ図の構成図のノードの説明（補足の `notes`）のツールチップも、図の枠のツールチップの層に配置する
@@ -14288,9 +14285,10 @@ constraints:
     constraint: |-
       `rendered` を指定したときは、Markdown を描く処理を飛ばし、`rendered.html` を要素に入れて、`rendered.features`・`rendered.page`・`rendered.paramDefinitions`・`rendered.extensionDefinitions` を Markdown から描いたときの機能のオン・オフ・ページの設定・操作できる部品の定義・範囲の拡張のマーカーの部品の定義として、それぞれ同じ処理に指定し、Markdown から描いたときと同じ操作（外部ライブラリと拡張のマーカーの場所の描画・色分け・mermaid・アイコン・範囲のスクリプト・右側の目次・記法の操作・ツールチップ・ビュー）を付ける。
       同じ文書を同じ引数で Markdown から描いたときと、要素の中の DOM と付いた操作が同じになる。
+      `rendered.html` はサニタイズせずに要素へ入れるため、`render` と同じ処理が返却した値のみを指定する。
       `diffSource`・`baseMarkdown`・`commentStore` と一緒には指定できない（TypeError）。
       `update({ markdown })` を呼ぶと、その後は差し替えた Markdown を描く
-    notes: 書き出した HTML の起動の処理が使用する。`rendered.html` はもう一度サニタイズせずに入れるため、利用側は `render` と同じ処理が返却した値だけを指定する
+    notes: 書き出した HTML の起動の処理が使用する
   - item: map の計画した変更
     constraint: |-
       補足の `changes`（ER 図『map の補足』の表 `changes`）を、flowchart・ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図のノード・グループ・線に描く。
@@ -14351,7 +14349,7 @@ constraints:
   - item: map のデータの印
     constraint: データの印は今の 8 割の大きさで、外側の輪郭・光を含めた大きさをどの塗り方も塗り方 `shine` と同じにする。1 本の線の印は 1 つの形状と色にし、形状（丸・四角・ひし形・三角）は線ごとに順に使う。色を指定したノードが無い図では、色も設定の `map.packets.palette` の 5 色を線ごとに順に使い、色を指定したノードが 1 つでもある図では、出発点のノードの色（指定の無いノードからは灰色）にする。塗り方は設定の `map.packets.fill`（`random` は線ごとにほかの 5 つから選ぶ）。印の速さは線ごとに既定の 0.9〜1.1 倍の範囲で変え、同じ図を描き直しても同じ線は同じ速さと塗り方にする。同じ長さの線が並んでも、印が同じ位置に並んで流れない。印は線のラベルとノードの下に描き、線がノードの下を通る所では印もノードに隠れる。色の並びは配色（明るい・暗い）ごとに CSS 変数で持ち、どの色も背景とのコントラスト比を 3:1 以上にする。補足の `layout` の線の `packet` の指定は、これより優先する
     decided_by: SC-472-8#scenarios[正常シナリオ（ノードを選んで強調する）]
-    notes: モック `docs/mock/components/map-wire-packet/`（確認ログ）
+    notes: モック `docs/mock/components/map-wire-packet/`（確認ログ）。塗り方と色合いの既定も確認ログの決定
   - item: 変更表示のボタンと欄を出さない
     constraint: |-
       `diffControls` が `false` で `diffMode` が `button`・`open`・`side-by-side` のとき、「変更表示」のボタンと前と後のリビジョンを選ぶ欄を配置せず、タイトルの直後（`h1` が無ければ本文の先頭）に差分の場所だけを配置する。
@@ -14453,10 +14451,10 @@ constraints:
 
       記載した文書のキーの件数が上限を超えたら、最後に記載してから最も時間の経った文書のキーの状態を削除する。
 
-      sessionStorage を読み書きできないときは `console.warn` に出し、状態を保たずに描く（例外を外へ出さない）。キーと値の構造と件数の上限はモジュール構成で決める。
+      sessionStorage を読み書きできないときは `console.warn` に出し、状態を保たずに描く（例外を外へ出さない）。
 
-      状態を保つ部品を追加するときは、この制約の一覧に状態を追加し、モジュール構成 `document-state.logic.ts` の文書のキーの状態にキーを追加する。部品ごとに別の sessionStorage・localStorage のキーで保たない。`group` を持つタブの選択は、文書をまたいで同じ組のタブを揃える扱いで、この状態に含めず、`documentKey` によらず localStorage の `mdmark-tabs:{group}` に保つ
-    notes: 保つ範囲は確認ログ『#843 で描き直したときに戻す状態の範囲』（推奨案 A）。行の詳細・階層の表の行・YAML の見本は、確認ログ『行の詳細・最終列の畳み・表のツリーと見本を文書のキーの状態に入れるか』（推奨案 A）で範囲に加えた
+      `group` を持つタブの選択は、文書をまたいで同じ組のタブを揃える扱いで、この状態に含めず、`documentKey` によらず localStorage の `mdmark-tabs:{group}` に保つ
+    notes: 保つ範囲は確認ログ『#843 で描き直したときに戻す状態の範囲』（推奨案 A）。行の詳細・階層の表の行・YAML の見本は、確認ログ『行の詳細・最終列の畳み・表のツリーと見本を文書のキーの状態に入れるか』（推奨案 A）で範囲に加えた。キーと値の構造と件数の上限はモジュール構成で決める。状態を保つ部品を追加するときは、この制約の一覧に状態を追加し、モジュール構成 `document-state.logic.ts` の文書のキーの状態にキーを追加する。部品ごとに別の sessionStorage・localStorage のキーで保たない
   - item: 値ごとの並べ替えの順
     constraint: '`data-sort-order` に位置を持つ列で並べ替えるときは、セルの値（前後の空白を除いた文字。`data-check` の列は `data-value`）に対応する番号で比べ、昇順は番号の小さい順、降順は番号の大きい順に並べる。同じ番号の値どうしは、番号を持たない列と同じ比べ方で並べる。番号の無い値（空のセルを含む）は、向きによらず番号のある値の後ろに、番号を持たない列と同じ比べ方と向きで並べる。比べた結果が同じ行は元の並びの順のままにする'
     notes: 比べ方は `<mdmark-table>` の `columns[].sortOrder`（インターフェース定義『表をカスタム要素で描く』）と同じ

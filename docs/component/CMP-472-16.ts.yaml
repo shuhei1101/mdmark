@@ -88,15 +88,12 @@ events:
 css_properties:
   - name: --mdmark-color-error
     syntax: <color>
-    default: '#b91c1c（ダーク #f87171）'
     description: 通知の文字とアイコン、`aria-invalid` の本文の欄の枠の色
   - name: --mdmark-color-text
     syntax: <color>
-    default: '#18181b（ダーク #ededef）'
     description: 「コメントを保存」のボタンの背景と線の色
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    default: var(--mdmark-color-bg)
     description: 「コメントを保存」のボタンの文字の色
 accessibility:
   rules:

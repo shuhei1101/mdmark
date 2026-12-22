@@ -55,7 +55,6 @@ states:
 css_properties:
   - name: --mdmark-content-width
     syntax: <length>
-    default: 値は [デザイン方針](../design-policy.md)
     description: 本文の幅。ボタンの帯の幅と `narrow` の範囲の幅
 accessibility:
   rules:

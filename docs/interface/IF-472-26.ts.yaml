@@ -73,7 +73,7 @@ flows:
       - name: 配布物を読み込む Node の処理
         description: 正常系と同じ
       - name: 詳細のページを持つ用語の行
-        description: '`metadata` に `details: pages` を記載した `alias_type` が `term` の行 `terms` と、`docs/guide/用語集.yaml` の 1 件の用語 `marker`。`pages` は `{ title: 文書を描く仕組み, href: ./コアコンセプト-文書を描く仕組み.md#流れ }`・`{ title: 仕様, href: https://example.com/spec }`・`{ title: リンク先の無い要素 }` の 3 件'
+        description: '`metadata` に `details: pages` を記載した `alias_type` が `term` の行 `terms` と、`docs/guide/用語集.yaml` の 1 件の用語 `marker`。`pages` は `{ title: 文書を描く仕組み, href: ./コアコンセプト/文書を描く仕組み.md#流れ }`・`{ title: 仕様, href: https://example.com/spec }`・`{ title: リンク先の無い要素 }` の 3 件'
         notes: リンク先の無い要素で、使用しない要素を決定的に発生させる
       - name: Mock
         description: 差し替える依存は無い
@@ -92,7 +92,7 @@ flows:
       <!-- /map -->
     expected:
       - '`marker` の `row` が `terms`'
-      - '`marker` の `details` が 2 件で、1 件目の `href` が `docs/guide/コアコンセプト-文書を描く仕組み.md#流れ`、2 件目の `href` が `https://example.com/spec`'
+      - '`marker` の `details` が 2 件で、1 件目の `href` が `docs/guide/コアコンセプト/文書を描く仕組み.md#流れ`、2 件目の `href` が `https://example.com/spec`'
       - リンク先の無い要素が `details` に入っていない
       - '`problems` が空'
     test: test_normal_when_row_and_details
@@ -109,7 +109,7 @@ request:
     type: unknown[]
     required: true
     location: argument
-    description: 利用側が設定の `aliases` を読み込んだ配列。構造は ER 図『エイリアスの元の行』
+    description: 利用側が設定の `aliases` を読み込んだ配列。構造はデータ『エイリアスの元の行』
     notes: '`id`・`paths`・`alias_type` を持たない行は使用せず、ずれにもしない（構造は `mdmark check` の `schema` が確認する）'
   - name: input.sources
     type: MdmarkAliasSource[]
@@ -225,7 +225,24 @@ constraints:
   - item: 名前の既定
     constraint: '`name` が空のとき、行が `body_file` を持ちレコードのその列が空でなければ、その値のパスの最後の名前から拡張子を除いたものにする。それも空のとき、`records` を持つ行はレコードの `id`、持たない行はファイルのパスの最後の名前から拡張子を除いたものにする'
   - item: 種類と必須のキー
-    constraint: '行の `alias_type` が `term`・`doc`・`command`・`url`・`skill`・`tool`・`path`・`env`・`avoid` に無い行は、レコードを読み込まず `alias_unknown_type` にする。種類の必須のキー（ER 図『エイリアス』の補足。`env` は `id`・`name` と、`url`・`port` の 1 つ以上）が空のレコードは `alias_required_empty` にして使用しない'
+    constraint: |-
+      行の `alias_type` が次の 9 つに無い行は、レコードを読み込まず `alias_unknown_type` にする。種類の必須のキーが空のレコードは `alias_required_empty` にして使用しない。
+
+      <!-- table: {"kind": "data"} -->
+
+      | `alias_type` | ツールチップの区分 | 必須のキー |
+      | --- | --- | --- |
+      | `term` | 用語 | `id`・`name`・`description` |
+      | `doc` | 文書 | `id`・`name`・`description` |
+      | `command` | コマンド | `id`・`name`・`command` |
+      | `url` | URL | `id`・`name`・`url` |
+      | `skill` | スキル | `id`・`name`・`skill` |
+      | `tool` | ツール | `id`・`name`・`tool` |
+      | `path` | パス | `id`・`name`・`path` |
+      | `env` | ツールチップを出さない | `id`・`name` と、`url`・`port` の 1 つ以上 |
+      | `avoid` | 代わりの用語 | `id`・`name`・`replacement` |
+
+      <!-- /table -->
     notes: '`url` の URL が http・https かは確認しない（`mount` がリンクにするかを決める）'
   - item: env
     constraint: '`env` のレコードも種類と必須のキーを確認してずれを返却するが、`aliases` には入れない'
@@ -239,6 +256,8 @@ constraints:
   - item: 詳細のページのリンク先
     constraint: '`details[].href` が URL（`http:`・`https:` などのスキームで始まる）か `#` で始まるときはそのまま入れる。それ以外は、そのレコードのファイルの `path` のフォルダからの相対パスとして解き、設定ファイルのフォルダからの相対パス（区切りは `/`、先頭の `./` を持たない）に書き換える。見出しのアンカー（`#` 以降）はそのまま残す'
     notes: 設定ファイルのフォルダの外を指すパスは `../` で始まる値になる
+  - item: 型の配布
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkAlias`・`MdmarkAliasType`・`MdmarkAliasDetail`・`MdmarkAliasSource`・`MdmarkAliasProblem`'
 test_file: tests/integration/lib/build-aliases.test.ts
 refs:
   - ER-472-3#

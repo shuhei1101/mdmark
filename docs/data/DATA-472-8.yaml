@@ -28,6 +28,6 @@ fields:
   type: string
   description: 本文にするページ。リポジトリの直下からの相対パス。`docs/files.yaml` のこのページの行にタグ `topic:ガイド` を付ける
   required: true
-  example: docs/guide/記法.mark.md
+  example: docs/guide/書き方/記法.mark.md
 refs:
 - ER-472-4#tables[guides]

@@ -74,7 +74,6 @@ slots:
 css_properties:
   - name: --mdmark-color-muted
     syntax: <color>
-    default: '#52525b（ダーク #b4b4bc）'
     description: タイトルの文字の色
 accessibility:
   rules:

@@ -148,7 +148,7 @@ functions:
         summary: 行の term のエイリアスだけを 5 列の表にし、詳細のリンク先を描く文書からの相対パスにする
         condition: インターフェース定義『文書をHTML文字列にする』の正常系（エイリアスの行から用語集の表を描く）のエイリアスと `env.path`
         mock: なし
-        expected: 見出しが 5 列で行が `マーカー`・`機能` の 2 行、リンクの `href` が `コアコンセプト-文書を描く仕組み.md`、`warning` が無い
+        expected: 見出しが 5 列で行が `マーカー`・`機能` の 2 行、リンクの `href` が `コアコンセプト/文書を描く仕組み.md`、`warning` が無い
       - name: test_alias_glossary_tokens_when_row_missing
         case: 異常
         summary: 行の term のエイリアスが無いとき、表を作らず警告を返却する

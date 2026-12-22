@@ -100,7 +100,7 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '`MdmarkParamGraphElement`・`MdmarkParamChangeDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-param-graph`、`HTMLElementEventMap` に `mdmark-param-change` を加える'
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkParamGraphElement`・`MdmarkParamChangeDetail`。`HTMLElementTagNameMap` は `mdmark-param-graph` を、`HTMLElementEventMap` は `mdmark-param-change` を持つ'
 refs:
   - DATA-797-3#
   - IF-793-1#

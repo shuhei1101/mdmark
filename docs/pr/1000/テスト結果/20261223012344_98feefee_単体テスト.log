@@ -1,0 +1,27 @@
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/docs-guide-feature-folders-and-reference
+
+ ❯ |unit| tests/unit/src/cli/export.test.ts (29 tests | 1 failed) 50207ms
+   × test_prepare_embeds 30013ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/src/cli/export.test.ts > test_prepare_embeds
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/src/cli/export.test.ts:39:1
+     37|
+     38| // マーカーのあるモジュールだけをまとめ、拡張と theme を読み込む（正常系）
+     39| test("test_prepare_embeds", async () => {
+       | ^
+     40|   // 準備
+     41|   const { prepareEmbeds } = await loadExport();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 362 passed (363)
+      Tests  1 failed | 3450 passed (3451)
+   Start at  01:23:44
+   Duration  138.03s (worker 81%, tests 12%, import 4%, transform 2%)
+

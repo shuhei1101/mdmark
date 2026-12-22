@@ -441,18 +441,78 @@ entries:
           - README.md
       - type: folder
         name: guide
-        contents: 利用者が参照する公開ドキュメント（はじめに・使用方法・リファレンス）と、その目次と管理用の YAML
+        contents: 利用者が参照する公開ドキュメントと、その目次と管理用の YAML。直下には、変更履歴・用語集・設計書から生成するリファレンス・分類のトップのページを配置し、ほかのページは機能のフォルダに分ける
         content_types:
           - public_doc
           - pages
         naming:
           - '{page}.md'
-          - '{category}-{page}.md'
           - '{page}.mark.md'
-          - '{category}-{page}.mark.md'
           - index.yaml
           - README.md
           - files.yml
+        children:
+          - type: folder
+            name: '{feature}'
+            contents: 機能ごとのページ（導入・記載する・図を描く・カスタマイズ・書き出す・VSCodeで確認する・ClaudeCodeで使用する・コアコンセプト・書き方）と、そのフォルダの目次
+            content_types:
+              - public_doc
+              - pages
+            naming:
+              - '{page}.md'
+              - '{page}.mark.md'
+              - index.yaml
+              - README.md
+          - type: file
+            name: 設定.mark.md
+            contents: 設定のキーのリファレンス
+            content_types:
+              - public_doc
+              - pages
+            generated_from:
+              path: docs/config/
+              command: CMD-472-1#categories[ビルド・生成]
+              tracked: GitHub Pages と dev-docs が git のファイルから配信する
+          - type: file
+            name: API.mark.md
+            contents: 公開関数・カスタム要素・CSS 変数のリファレンス
+            content_types:
+              - public_doc
+              - pages
+            generated_from:
+              path: docs/interface/
+              command: CMD-472-1#categories[ビルド・生成]
+              tracked: GitHub Pages と dev-docs が git のファイルから配信する
+          - type: file
+            name: CLI.mark.md
+            contents: CLI のコマンドのリファレンス
+            content_types:
+              - public_doc
+              - pages
+            generated_from:
+              path: docs/interface/
+              command: CMD-472-1#categories[ビルド・生成]
+              tracked: GitHub Pages と dev-docs が git のファイルから配信する
+          - type: file
+            name: MCP.mark.md
+            contents: MCP のツールのリファレンス
+            content_types:
+              - public_doc
+              - pages
+            generated_from:
+              path: docs/interface/
+              command: CMD-472-1#categories[ビルド・生成]
+              tracked: GitHub Pages と dev-docs が git のファイルから配信する
+          - type: file
+            name: VSCode拡張機能.mark.md
+            contents: VS Code 拡張機能のコマンドと設定のリファレンス
+            content_types:
+              - public_doc
+              - pages
+            generated_from:
+              path: docs/interface/
+              command: CMD-472-1#categories[ビルド・生成]
+              tracked: GitHub Pages と dev-docs が git のファイルから配信する
       - type: folder
         name: mock
         contents: モック HTML。部品・画面・スタイル・参考の種類のフォルダに分ける
@@ -682,6 +742,13 @@ entries:
         naming:
           - '{name}.yaml'
           - index.yaml
+      - type: folder
+        name: images
+        contents: '`README.md` に掲載する画像'
+        content_types:
+          - public_doc
+        naming:
+          - '{name}.png'
   - type: folder
     name: migrations
     contents: mdmark upgrade が適用する、バージョンごとの移行の手順
@@ -942,6 +1009,24 @@ entries:
         contents: npm への公開の workflow をテストで動かす際に起動するテスト用の registry
         content_types:
           - script
+      - type: file
+        name: reference-pages.ts
+        contents: 設計書から公開ドキュメントのリファレンスのページを書き出す
+        content_types:
+          - script
+          - pages
+      - type: file
+        name: reference-page-definitions.ts
+        contents: リファレンスの見出しの並びと、元にする設計書の対応
+        content_types:
+          - script
+          - pages
+      - type: file
+        name: css-values.ts
+        contents: '`src/index.css` などから、公開する CSS 変数の値を読み込む'
+        content_types:
+          - script
+          - pages
   - type: folder
     name: src
     contents: ライブラリ本体・CLI・Claude Code プラグインのフックのコード。記法は機能ごとのフォルダに分け、直下は公開関数の起点と、複数のフォルダが使用する処理

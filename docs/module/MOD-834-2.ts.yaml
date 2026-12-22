@@ -103,17 +103,16 @@ data_models:
         description: 削除を押したコメントの `id`
     refs:
       - IF-834-1#response[mdmark-comment-delete.detail.id]
-  - name: MdmarkCommentListRender
-    title: 行の中身を返却する関数
+  - name: MdmarkCommentListRenderRow
+    title: 行の頭・本文の下に差し込む中身を返却する関数
     container: src/comments/mdmark-comment-list.element.ts
     usecase: 部品をカスタム要素で描く
     role: 公開の型
-    summary: '`renderRowLead`・`renderRowFooter`・`renderBody` の型'
-    description: '`(comment: MdmarkCommentListItem) => Node | string | null`。`renderBody` は `null` を返却しない'
+    summary: '`renderRowLead`・`renderRowFooter` の型'
+    description: '`(comment: MdmarkCommentListItem) => Node | string | null`。`null` を返却すると、その場所を配置しない'
     refs:
       - IF-834-1#request[renderRowLead]
       - IF-834-1#request[renderRowFooter]
-      - IF-834-1#request[renderBody]
   - name: MdmarkCommentEditRequestDetail
     title: 修正の要求のイベントの値
     container: src/comments/mdmark-comment-list.element.ts
@@ -138,6 +137,15 @@ data_models:
         description: 「元に戻す」を押したコメントの `id`
     refs:
       - IF-834-1#response[mdmark-comment-restore.detail.id]
+  - name: MdmarkCommentListRenderBody
+    title: 本文の代わりに描く中身を返却する関数
+    container: src/comments/mdmark-comment-list.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`renderBody` の型'
+    description: '`(comment: MdmarkCommentListItem) => Node | string`'
+    refs:
+      - IF-834-1#request[renderBody]
 classes:
   - name: MdmarkCommentListElement
     title: コメントの一覧のカスタム要素
@@ -199,15 +207,15 @@ classes:
         default: '[]'
         description: 元に戻す行で描くコメントの `id`。代入すると `scheduleRender` を呼び、`editing` は元に戻す行に入ったときだけ除く（ほかのプロパティと違い修正中の入力欄を保つ）
       - name: renderRowLead
-        type: MdmarkCommentListRender | undefined
+        type: MdmarkCommentListRenderRow | undefined
         access: public
         description: 行の頭に差し込む中身を返却する関数。代入すると `scheduleRender` を呼ぶ
       - name: renderRowFooter
-        type: MdmarkCommentListRender | undefined
+        type: MdmarkCommentListRenderRow | undefined
         access: public
         description: 行の本文の下に差し込む中身を返却する関数。代入すると `scheduleRender` を呼ぶ
       - name: renderBody
-        type: MdmarkCommentListRender | undefined
+        type: MdmarkCommentListRenderBody | undefined
         access: public
         description: 行の本文の代わりに描く中身を返却する関数。代入すると `scheduleRender` を呼ぶ
       - name: renderedRemoved

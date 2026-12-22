@@ -180,7 +180,7 @@ constraints:
   - item: セッション
     constraint: セッションを持たない（stateless）。リクエストごとに処理し、呼び出しの間で状態を持ち越さない
   - item: 作業のフォルダ
-    constraint: ツールの作業のフォルダは引数の `project_dir` から取る。サーバーのカレントディレクトリは使用しない
+    constraint: ツールの作業のフォルダは引数の `project_dir` から取る。サーバーのカレントディレクトリは使用しない。`project_dir` は、プラグインの PreToolUse のフックが呼び出しのたびにセッションの作業のフォルダ（`CLAUDE_PROJECT_DIR`）へ置き換えるため、エージェントは記載しない
   - item: 配布物
     constraint: 配布物は `mdmark serve` を呼んだパッケージから読み込む
   - item: instructions
@@ -218,3 +218,11 @@ tags:
     main: true
   - name: topic:常駐
   - name: tool:mcp
+response:
+  - name: 標準出力
+    type: string
+    description: '待ち受けた際に、接続先の URL を 1 行出す（`MCP サーバーを起動しました: http://127.0.0.1:{ポート}/mcp`）'
+    notes: 出した後は、SIGINT か SIGTERM を受けるまで動き続ける
+  - name: 終了コード
+    type: 0 | 1
+    description: SIGINT か SIGTERM を受けて待ち受けを閉じたら 0、待ち受けを開始できなければ 1

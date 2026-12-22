@@ -301,11 +301,9 @@ css_properties:
     description: 色を持たないグループの枠線の色
   - name: --mdmark-map-packet-1
     syntax: <color>
-    default: 色合いの 1 番目の色（`accent` は `var(--mdmark-color-accent-blue-text)`）
     description: 色を指定したノードの無い図で、線の番号を 5 で割った余りが 0 の線の印の色。`--mdmark-map-packet-2`〜`-5` も同じく余り 1〜4 の線の色で、色合いごとの値は補足『データの印の色合い』。利用側のテーマで上書きできる
   - name: --mdmark-map-packet-gray
     syntax: <color>
-    default: var(--mdmark-color-accent-gray-text)
     description: 色を指定したノードがある図で、色の指定の無いノードから出る線の印の色
 uses:
   - component: CMP-472-38#

@@ -1,4 +1,4 @@
-import sample from "../../../docs/guide/図を描く-見本.mark.md?raw";
+import sample from "../../../docs/guide/図を描く/見本.mark.md?raw";
 import {
   arrayOf,
   isRecord,

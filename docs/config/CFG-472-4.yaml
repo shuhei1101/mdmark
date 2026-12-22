@@ -206,6 +206,16 @@ settings:
     visibility: user
 notes:
   再読み込み: 設定ファイルと用語集は `ui.render`・`classic.SessionStart` のたびに再読み込みする。読み込んだ値をプロセスの中に持ち越さないため、反映は `immediate`（次に描く返答・発言から反映される）
+  記載例: |-
+    ```yaml
+    global:
+      parts:
+        fold: false
+      glossary: ~/notes/mdmark.config.yaml
+    projects:
+      - match: mdmark
+        glossary: docs/mdmark.config.yaml
+    ```
 tags:
   - name: topic:設定
     main: true

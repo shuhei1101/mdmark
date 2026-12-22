@@ -225,7 +225,7 @@ test("test_normal_when_row_and_details", async () => {
             pages: [
               {
                 title: "文書を描く仕組み",
-                href: "./コアコンセプト-文書を描く仕組み.md#流れ",
+                href: "./コアコンセプト/文書を描く仕組み.md#流れ",
               },
               { title: "仕様", href: "https://example.com/spec" },
               { title: "リンク先の無い要素" },
@@ -242,7 +242,7 @@ test("test_normal_when_row_and_details", async () => {
   expect(aliases[0]?.row).toBe("terms");
   expect(aliases[0]?.details).toHaveLength(2);
   expect(aliases[0]?.details?.[0]?.href).toBe(
-    "docs/guide/コアコンセプト-文書を描く仕組み.md#流れ",
+    "docs/guide/コアコンセプト/文書を描く仕組み.md#流れ",
   );
   expect(aliases[0]?.details?.[1]?.href).toBe("https://example.com/spec");
 });
