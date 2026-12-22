@@ -1,0 +1,1 @@
+# 配布先の反映作業「mdmark の読み込み先の固定」のスクリプトを npm パッケージ名 @shuhei_nishikawa/mdmark に合わせ、追従 Issue へ修正後のスクリプトを案内する
