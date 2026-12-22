@@ -22,6 +22,8 @@ const elements: HTMLElement[] = [];
 
 beforeAll(async () => {
   addStyles();
+  // map の部品の初回の読み込みを、各テストの待ちに含めない
+  await loadMap();
   const { defineMapElement } = await loadElement().catch(() => ({
     defineMapElement: undefined,
   }));
