@@ -100,7 +100,7 @@ functions:
       type: '{ pages: { path: string; content: string }[]; problems: string[] }'
       description: ページのパスと中身（末尾に改行を 1 つ持つ）と、修正が要る箇所の文。問題が無ければ `problems` は空
     process: |-
-      1. 全てのページの定義から、設計書の種類と名前を、公開するセクションへのリンクに対応させた表を作る。掲載する制約は、制約の小見出しへのリンクを加える。同じ設計書のセクションが 2 つ以上あれば、最初のものを使用する。見出しの ID は `slugify` で作り、`used` はページごとに新規作成する。`publicLinks` を表に加える
+      1. 全てのページの定義から、セクションごとに公開する先（`ReferenceLink`）を定義の順に作る。掲載する制約は、制約の小見出しへのリンクを `constraints` に持つ（小見出しの無い設定のセクションと制約のセクションは、セクションの見出しへのリンク）。見出しの ID は `slugify` で作り、`used` はページごとに新規作成する。`publicLinks` の行を加える
       2. ページごとに、`GENERATED_NOTICE`・`# {title}`・`lead`・`## 一覧` の表・セクションの順に並べる。一覧の表は、見出しへのリンク・`label`・`summary` の 3 列にする
       3. セクションは、`kind` ごとの関数で組み立てる
       4. 組み立てた文の設計書の参照をリンクに変換し、残った記載を、ページと見出しを添えて `problems` に加える（設計書の参照を変換する）
@@ -124,6 +124,13 @@ functions:
         condition: リポジトリの設計書・`src/index.css`・`src/map/packet.ts` と `REFERENCE_PAGES`
         mock: なし
         expected: '`problems` が空で、5 ページの中身が `docs/guide/` のファイルと同じ。異なる場合の失敗の文は `npm run docs:reference` を含む'
+      - name: test_render_reference_pages_when_same_as_missing
+        case: 異常
+        summary: 同じページに無い見出しへ任せる定義で止める
+        condition: '`sameAs.heading` がページのどの見出しとも異なる定義'
+        mock: なし
+        expected: '`Error` を投げ、メッセージにその見出しを含む'
+        exception: '`sameAs.heading` の見出しが同じページに無い'
     callees:
       - '#functions[renderInterfaceSection]'
       - '#functions[renderSettingsSection]'
@@ -135,6 +142,10 @@ functions:
     refs:
       - MOD-1000-2#data_models[ReferencePage]
     status: planned
+    exceptions:
+      - name: Error
+        condition: '`sameAs.heading` の見出しが同じページに無い'
+        message: '{見出し}: {sameAs.heading} が同じページにありません'
   - name: renderInterfaceSection
     title: インターフェースのセクションを組み立てる
     kind: 関数
@@ -245,7 +256,7 @@ functions:
       7. `reload` は、`immediate` を「即時」、`reload` を「再読み込み」、`restart` を「再起動」に変換する。ほかの値は `Error` を投げる
     exceptions:
       - name: Error
-        condition: 定義が指すキーが設計書に無い
+        condition: 定義が指すキー・制約・補足が設計書に無い
         message: '{見出し}: {ID} の {キー} がありません'
       - name: Error
         condition: '`reload` が知らない値'
@@ -269,7 +280,7 @@ functions:
         condition: 設計書に無いキー
         mock: なし
         expected: '`Error` を投げ、メッセージにキーを含む'
-        exception: 定義が指すキーが設計書に無い
+        exception: 定義が指すキー・制約・補足が設計書に無い
       - name: test_render_settings_section_when_constraints
         case: 正常
         summary: 表の後ろに制約と設計書の補足を掲載する
@@ -289,6 +300,13 @@ functions:
         mock: なし
         expected: '`Error` を投げ、メッセージにキーと `later` を含む'
         exception: '`reload` が知らない値'
+      - name: test_render_settings_section_when_unknown_note
+        case: 異常
+        summary: 設計書に無い補足の指定で止める
+        condition: '`documentNotes` に設計書の `notes` に無いキー'
+        mock: なし
+        expected: '`Error` を投げ、メッセージに設計書の ID とそのキーを含む'
+        exception: 定義が指すキー・制約・補足が設計書に無い
     callees:
       - '#functions[renderTable]'
       - '#functions[renderConstraintSection]'
@@ -389,33 +407,35 @@ functions:
     is_async: false
     args:
       - name: options
-        type: '{ text: string; title: string; links: ReadonlyMap<string, string> }'
+        type: '{ text: string; source: string; page: string; links: readonly ReferenceLink[] }'
         required: true
-        description: 組み立てた文・その文の元の設計書の名前・リンク先を参照する表。表のキーは、設計書が `種類『名前』`、掲載した制約が `{設計書の名前}#{制約の item}`
+        description: 組み立てた文・その文の元の設計書の ID・その文を掲載するページのパス・公開する先の並び
     returns:
       type: '{ text: string; rest: string[] }'
       description: 変換した文と、`INTERNAL_REFERENCE_PATTERNS` に該当した記載
     process: |-
-      コードブロックと行内のコードの外にある次の参照のうち、表にあるものを `[名前](リンク先)` に変換する。上の行から順に適用する。
+      1. コードブロックと行内のコードの外にある次の参照を取り出し、公開する先の候補を選ぶ。上の行から順に適用する
 
-      | 参照 | 表のキー |
-      | --- | --- |
-      | `インターフェース定義『名前』の制約『項目』`・`名前.ts の制約『項目』`（項目は `「」` でもよい） | `{名前}#{項目}` |
-      | `制約『項目』`・`制約「項目」` | `{title}#{項目}` |
-      | `種類『名前』` | `種類『名前』` |
+         | 参照 | 候補 |
+         | --- | --- |
+         | `インターフェース定義『名前』の制約『項目』`・`名前.ts の制約『項目』`（項目は `「」` でもよい） | 名前が同じで、その制約を掲載したもの |
+         | `制約『項目』`・`制約「項目」` | `source` が同じで、その制約を掲載したもの |
+         | `種類『名前』` | 名前が同じもの |
 
-      変換した後、コードブロックと変換してできたリンクを除く文を `INTERNAL_REFERENCE_PATTERNS` で検索し、該当した文字列を並べる。
+      2. 候補が 2 つ以上あれば、`page` が同じものに絞る。同じページに無ければ絞らない
+      3. 候補の `source` が 1 つなら、最初の候補へのリンク `[名前](リンク先)` に変換する。候補が無いか、`source` が 2 つ以上残れば変換しない
+      4. コードブロックと変換してできたリンクを除く文を `INTERNAL_REFERENCE_PATTERNS` で検索し、該当した文字列を並べる。変換しなかった参照もここで該当する
     unit_tests:
       - name: test_link_design_references
         case: 正常
         summary: 公開するセクションへのリンクにする
-        condition: '`インターフェース定義『文書を描く』の制約` と、その名前を持つ表'
+        condition: '`インターフェース定義『文書を描く』の結果` と、その名前を持つ公開する先 1 つ'
         mock: なし
         expected: 名前がリンクになり、`rest` が空
       - name: test_link_design_references_when_internal
         case: 正常
         summary: 公開できない記載を返却する
-        condition: 部品設計の名前・`モデリング『map の補足』`・設計書の ID・`src/` のパス・Issue の番号・`確認ログ`・`結合テスト` を含む文と、空の表
+        condition: 部品設計の名前・`モデリング『map の補足』`・設計書の ID・`src/` のパス・Issue の番号・`確認ログ`・`結合テスト` を含む文と、空の並び
         mock: なし
         expected: '`rest` が 7 件'
       - name: test_link_design_references_ignores_code
@@ -427,9 +447,27 @@ functions:
       - name: test_link_design_references_when_constraint
         case: 正常
         summary: 掲載した制約へのリンクにする
-        condition: '`title` の設計書の中の `制約『図の移動』`、`文書を描く.ts の制約「表の操作」`、表に無い `制約『掲載しない項目』` を含む文'
+        condition: '`source` の設計書が掲載した制約を指す `制約『図の移動』`、別の設計書が掲載した制約を指す `文書を描く.ts の制約「表の操作」`、掲載していない `制約『掲載しない項目』` を含む文'
         mock: なし
         expected: 前の 2 つがリンクになり、`rest` が 3 つ目のみ
+      - name: test_link_design_references_when_same_name
+        case: 正常
+        summary: 同じ名前の設計書は、同じページのものへのリンクにする
+        condition: 同じ名前で `source` と `page` が異なる公開する先 2 つと、一方のページの文
+        mock: なし
+        expected: 同じページのほうへのリンクになり、`rest` が空。並びの順を逆にしても同じ
+      - name: test_link_design_references_when_same_name_constraint
+        case: 正常
+        summary: 同じページに無ければ、指定した制約を掲載したものへのリンクにする
+        condition: 同じ名前の公開する先 2 つのうち 1 つのみが掲載した制約への参照と、どちらでもないページの文
+        mock: なし
+        expected: その制約を掲載したほうへのリンクになり、`rest` が空
+      - name: test_link_design_references_when_ambiguous
+        case: 正常
+        summary: 1 つに決定できない参照を返却する
+        condition: 同じ名前の公開する先 2 つと、どちらでもないページの、制約を指定しない参照
+        mock: なし
+        expected: 文が変わらず、`rest` にその参照がある
     status: planned
   - name: findUncoveredSources
     title: 定義の漏れを検査する
@@ -627,3 +665,26 @@ tags:
   - name: action:生成
   - name: topic:設計書
   - name: action:検査
+data_models:
+  - name: ReferenceLink
+    title: 公開する設計書へのリンク
+    container: scripts/reference-pages.ts
+    usecase: 共通
+    summary: 設計書の参照をリンクに変換するための、公開する先 1 つ
+    properties:
+      - name: name
+        type: string
+        description: 参照の `種類『名前』`。別の設計書が同じ名前を持つことがある
+      - name: source
+        type: string | undefined
+        description: 設計書の ID。`publicLinks` から作った行は持たない
+      - name: page
+        type: string
+        description: リンク先のページのパス
+      - name: url
+        type: string
+        description: リンク先
+      - name: constraints
+        type: ReadonlyMap<string, string>
+        description: 掲載した制約の `item` から、その小見出しへのリンク先を参照する表
+    status: planned
