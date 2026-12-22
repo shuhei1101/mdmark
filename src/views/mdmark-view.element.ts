@@ -85,6 +85,9 @@ const BaseElement: typeof HTMLElement =
     ? emptyBase
     : HTMLElement;
 
+/** ビューの部品のモジュール */
+type ViewModule = Awaited<ReturnType<typeof loadPartModule<"view">>>["module"];
+
 /** 指定の誤り */
 type ViewIssue = { name: string; reason: string };
 
@@ -151,9 +154,7 @@ export class MdmarkViewElement extends BaseElement {
   /** 選択中の項目のほかの指定が変わり、描き直しが要るか */
   #stale = true;
   /** 描いたときの部品のモジュール（描いていなければ `undefined`） */
-  #module:
-    | Awaited<ReturnType<typeof loadPartModule<"view">>>["module"]
-    | undefined;
+  #module: ViewModule | undefined;
   #detach: (() => void) | undefined;
   /** 描画の番号。部品のモジュールを待つ間に次の描画が始まったら、前の描画をやめる */
   #renders = 0;
@@ -425,9 +426,21 @@ export class MdmarkViewElement extends BaseElement {
     }
     const state = this.#captureState();
     this.#detach?.();
-    this.toggleAttribute("data-fill", this.#fill === true);
     this.#module = module;
     this.#stale = false;
+    this.#detach = this.#draw({ module, items });
+    this.#restoreState(state);
+  }
+
+  /** 要素の `data-fill` を `fill` に合わせてから `drawView` で描き、描画を片付ける関数を返却する */
+  #draw({
+    module,
+    items,
+  }: {
+    module: ViewModule;
+    items: MdmarkViewItem[];
+  }): () => void {
+    this.toggleAttribute("data-fill", this.#fill === true);
     const detachView = module.drawView({
       el: this,
       opts: this.#options(items),
@@ -455,11 +468,10 @@ export class MdmarkViewElement extends BaseElement {
     // 高さに収めた表は、見出し行と集計の行を区画の上端と下端に留める
     const detachSticky =
       this.#fill === true ? attachStickyRows(this) : undefined;
-    this.#detach = () => {
+    return () => {
       detachSticky?.();
       detachView();
     };
-    this.#restoreState(state);
   }
 
   /** 描画の番号 `render` が最後の描画で、要素が文書の中にあるか */
@@ -492,9 +504,7 @@ export class MdmarkViewElement extends BaseElement {
   }
 
   /** ビューの部品のモジュールを読み込む。読み込めなければ通知ブロックを描いて `undefined` を返却する */
-  async #loadViewModule(): Promise<
-    Awaited<ReturnType<typeof loadPartModule<"view">>>["module"] | undefined
-  > {
+  async #loadViewModule(): Promise<ViewModule | undefined> {
     try {
       return (await loadPartModule({ name: "view" })).module;
     } catch {
