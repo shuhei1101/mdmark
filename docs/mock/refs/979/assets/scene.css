@@ -10,3 +10,35 @@
   white-space: normal;
   text-wrap: wrap;
 }
+
+/* 長い半角の単語: 部分の中では折り返さず、部分の間でのみ折り返す。縮めていない表には折り返す位置を入れない */
+[data-mock-fit] .mock-word-part {
+  white-space: nowrap;
+}
+
+.mdmark-table:not([data-mock-fit]) wbr {
+  display: none;
+}
+
+/* ポインターを乗せられる端末: 押していないピン止めのボタンに幅を取らせず、見えるときに列の幅のつまみの左へ重ねる。
+   絞り込みのボタンがある列は、その左へ重ねる */
+@media (hover: hover) {
+  .mdmark-table[data-mock-fit] thead th .mdmark-pin[aria-pressed="false"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 24px;
+    margin-block: auto;
+    background: var(--mdmark-color-table-head);
+  }
+
+  .mdmark-table[data-mock-fit] thead th .mdmark-filter ~ .mdmark-pin[aria-pressed="false"] {
+    inset-inline-end: calc(24px + 1.65rem);
+  }
+}
+
+/* ポインターを乗せられない端末: 見出しに収まらないボタンを、列名を割らずに次の行へ移す */
+@media not (hover: hover) {
+  [data-mock-fit] .mdmark-th {
+    flex-wrap: wrap;
+  }
+}

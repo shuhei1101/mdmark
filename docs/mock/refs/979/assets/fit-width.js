@@ -9,6 +9,9 @@
 // 3. 案 A だけ: 長文の列を、見出しの中身と最も長い半角の単語が収まる幅まで縮める
 // どの段でも収まらない表は、2 の幅で描いて表の中で横にスクロールする
 //
+// 32 文字より長い半角の単語（URL など）は、縮めた表でのみ行内のコードと同じ決まりで折り返し、折り返した部分の幅を下限に数える。
+// ピン止めのボタンの幅は、横にはみ出す表でのみ数える
+//
 // つまみで変えた列は、縮める計算に変える前の幅で入れ、決めた後に変えた幅へ置き換える（ほかの列は縮めない）
 
 /** 長文の列を先に縮める幅（em） */
@@ -22,6 +25,55 @@ const MEASURE_ROWS = 200;
 
 /** 測った幅に足す端数の幅（px） */
 const SLACK = 2;
+
+/** 折り返す半角の単語の文字数（配布物の行内のコードの CODE_WRAP_DEFAULTS・CODE_WRAP_SEPARATORS と同じ） */
+const WORD_WRAP = { start: 16, max: 32, separators: "/._-:?&=," };
+
+/** 半角の単語を、最大の文字数ごとに区切りの記号の後ろか最大の文字数で区切る（配布物の codeWrapParts と同じ） */
+const wordParts = (word) => {
+  const { start, max, separators } = WORD_WRAP;
+  const parts = [];
+  let rest = word;
+  while (rest.length > max) {
+    let end = max;
+    for (let i = max - 1; i >= start - 1; i -= 1) {
+      if (separators.includes(rest[i])) {
+        end = i + 1;
+        break;
+      }
+    }
+    parts.push(rest.slice(0, end));
+    rest = rest.slice(end);
+  }
+  return [...parts, rest];
+};
+
+/** 本文のセルの長い半角の単語に、折り返す位置の wbr を入れる（縮めていない表では CSS が wbr を無効にする） */
+const markLongWords = (table) => {
+  const long = new RegExp(`[\\x21-\\x7e]{${WORD_WRAP.max + 1},}`, "g");
+  for (const cell of table.querySelectorAll("tbody :is(th, td):not(.mdmark-wide)")) {
+    const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      if (node.parentElement.closest("code") || node.data.search(long) < 0) continue;
+      const pieces = [];
+      let from = 0;
+      for (const match of node.data.matchAll(long)) {
+        pieces.push(node.data.slice(from, match.index));
+        wordParts(match[0]).forEach((part, index) => {
+          const span = document.createElement("span");
+          span.className = "mock-word-part";
+          span.textContent = part;
+          if (index > 0) pieces.push(document.createElement("wbr"));
+          pieces.push(span);
+        });
+        from = match.index + match[0].length;
+      }
+      node.replaceWith(...pieces, node.data.slice(from));
+    }
+  }
+};
 
 /** セルごとの文字を、折り返さずに置いたときの幅（px）。測る要素を全て置いてから幅をまとめて読む */
 const measureAll = (items) => {
@@ -71,24 +123,29 @@ const measureTable = (wrapper, table, heads) => {
     const withPin = Number.parseFloat(head.style.getPropertyValue("--mdmark-column-head-width")) || 0;
     const bare = head.querySelector(".mdmark-pin") ? withPin - PIN_WIDTH : withPin;
     let longest = bare;
+    // 今の最小の幅に数える最も長い半角の単語と、縮める下限に数える折り返した後の単語
     let word = 0;
+    let part = 0;
     const cells = rows.map((row) => row.cells[column]);
     if (cells.length > 0) {
       const padding = paddingOf(cells[0]) + SLACK;
       const lines = cells.map((cell) => ({ cell, text: cell.textContent }));
       const words = lines.flatMap(({ cell, text }) =>
-        (text.match(/[\x21-\x7e]+/g) ?? []).map((part) => ({ cell, text: part })),
+        (text.match(/[\x21-\x7e]+/g) ?? []).map((found) => ({ cell, text: found })),
       );
-      const widths = measureAll([...lines, ...words]);
+      const parts = words.flatMap(({ cell, text }) => wordParts(text).map((piece) => ({ cell, text: piece })));
+      const widths = measureAll([...lines, ...words, ...parts]);
       longest = Math.max(longest, ...widths.slice(0, lines.length).map((width) => width + padding));
-      word = Math.max(0, ...widths.slice(lines.length).map((width) => width + padding));
+      const wordsEnd = lines.length + words.length;
+      word = Math.max(0, ...widths.slice(lines.length, wordsEnd).map((width) => width + padding));
+      part = Math.max(0, ...widths.slice(wordsEnd).map((width) => width + padding));
     }
     const range = ranges.get(column);
     const nowrap = head.classList.contains("mdmark-wide");
     const wraps = !nowrap && (range !== undefined || long.has(column));
-    const floor = Math.max(bare, word);
+    const floor = Math.max(bare, part);
     const base = range?.min ? range.min * em : Math.min(longest, LONG_MIN_EM * em);
-    const min = wraps ? Math.max(base, floor) : longest;
+    const min = wraps ? Math.max(base, bare, word) : longest;
     return {
       head,
       min,
@@ -98,7 +155,7 @@ const measureTable = (wrapper, table, heads) => {
       kept: nowrap || range?.min !== undefined,
       floor,
       // 横にはみ出す表は見出しにピン止めのボタンが出るため、その幅を足した下限にする
-      floorWithPin: Math.max(withPin, word),
+      floorWithPin: Math.max(withPin, part),
       readable: Math.min(min, Math.max(READABLE_EM * em, floor)),
     };
   });
@@ -144,46 +201,24 @@ const decide = (columns, available, plan) => {
     for (const [column, width] of widths) result.set(column, width);
   };
   const as = (items, key) => new Map(items.map((column) => [column, column[key]]));
-  const fits = (stage) => ({ widths: result, overflow: false, stage });
+  const fits = () => ({ widths: result, overflow: false });
   if (sum(longs, "readable") + sum(shorts, "min") <= room) {
     put(as(shorts, "min"));
     put(share(longs, room - sum(shorts, "min"), (c) => c.readable, (c) => c.min));
-    return fits(1);
+    return fits();
   }
   if (sum(longs, "readable") + sum(shorts, "floor") <= room) {
     put(share([...longs, ...shorts], room, (c) => (c.wraps ? c.readable : c.floor), (c) => c.min));
-    return fits(2);
+    return fits();
   }
   if (plan === "a" && sum(longs, "floor") + sum(shorts, "floor") <= room) {
     put(as(shorts, "floor"));
     put(share(longs, room - sum(shorts, "floor"), (c) => c.floor, (c) => c.readable));
-    return fits(3);
+    return fits();
   }
   for (const column of longs) result.set(column, Math.max(column.readable, column.floorWithPin));
   put(as(shorts, "floorWithPin"));
-  return { widths: result, overflow: true, stage: 4 };
-};
-
-/** 見出しにピン止めのボタンの幅を足した下限で先に決める。ボタンを除いた下限より縮める段が進むときは、除いた下限で決める */
-const decideWithPin = (columns, available, plan) => {
-  const originals = new Map();
-  const padded = columns.map((column) => {
-    const next = {
-      ...column,
-      min: Math.max(column.min, column.floorWithPin),
-      floor: column.floorWithPin,
-      readable: Math.max(column.readable, column.floorWithPin),
-    };
-    originals.set(next, column);
-    return next;
-  });
-  const decided = decide(padded, available, plan);
-  const bare = decide(columns, available, plan);
-  if (!decided || !bare || decided.stage > bare.stage || decided.overflow) return bare;
-  return {
-    ...decided,
-    widths: new Map([...decided.widths].map(([column, width]) => [originals.get(column), width])),
-  };
+  return { widths: result, overflow: true };
 };
 
 /** 表 1 つに、縮めた幅を当て続ける */
@@ -193,11 +228,12 @@ const attach = (wrapper, plan) => {
   if (!table?.tHead) return;
   const heads = [...[...table.tHead.rows].at(-1).cells];
   const columns = measureTable(wrapper, table, heads);
+  markLongWords(table);
   const apply = () => {
     // 描かれていない間（幅 0）は決めない
     if (scroller.clientWidth === 0) return;
     const available = scroller.clientWidth - 2 - columns.length;
-    const decided = decideWithPin(columns, available, plan);
+    const decided = decide(columns, available, plan);
     if (!decided) {
       delete wrapper.dataset.mockFit;
       return;
@@ -209,11 +245,9 @@ const attach = (wrapper, plan) => {
       fits.set(widest, fits.get(widest) + scroller.clientWidth - 2 - total([...fits.values()]));
     }
     let width = 0;
-    let resized = false;
     for (const column of columns) {
       const fit = fits.get(column);
       if (column.head.classList.contains("is-resized")) {
-        resized = true;
         width += Math.round(Number.parseFloat(column.head.style.width) + paddingOf(column.head));
         continue;
       }
@@ -227,7 +261,7 @@ const attach = (wrapper, plan) => {
     }
     wrapper.dataset.mockFit = "";
     // ピン止めのボタンは、表がはみ出すときだけ出す
-    const overflow = decided.overflow || (resized && width > scroller.clientWidth);
+    const overflow = width > scroller.clientWidth;
     for (const pin of table.tHead.querySelectorAll(".mdmark-pin")) {
       if (pin.hidden === overflow) pin.hidden = !overflow;
     }
