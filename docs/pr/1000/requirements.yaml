@@ -13,7 +13,7 @@ use_cases:
 docs:
   - page: project-index.yaml
     new: false
-    change: タブ「使い方」を機能のフォルダのグループにし、タブ「リファレンス」から手書きの 3 ページを除き、instructions のページのパスを移動後に合わせる
+    change: タブ「使い方」を機能のフォルダのグループにして使用方法の分類に絞った auto を末尾に追加し、タブ「リファレンス」から手書きの 3 ページを除き、instructions のページのパスを移動後に合わせる
     status: todo
   - page: docs/guide/files.yml
     new: false
@@ -21,7 +21,7 @@ docs:
     status: todo
   - page: docs/guide/index.yaml
     new: false
-    change: 目次を機能のフォルダと、直下に残すページの行にする
+    change: 機能のフォルダの中のページを、移動後のパスで 1 行ずつ並べる
     status: todo
   - page: docs/guide/使用方法.md
     new: false
@@ -51,22 +51,21 @@ docs:
     new: false
     change: docs/guide/ の機能のフォルダを追加する
     status: todo
-  - page: config/distribution.yaml
-    new: false
-    change: 除外する目次に、機能のフォルダの index.yaml を追加する
-    status: todo
   - page: README.md
     new: false
     change: 移動したページを指すリンクを修正する
     status: todo
-  - page: CLAUDE.md
+  - page: docs/index.md
     new: false
-    change: 使用方法のページを指すリンクが移動後も開くことを確認し、必要なら修正する
+    change: 「はじめに」の概要からコアコンセプトを除き、「使用方法」の概要に追加する
     status: todo
 scope_out:
-  - item: ほかのリポジトリ（knowledge の LIB-137-1・ui-markdown-value・ui-mdmark-parts、claude-balancer の LIB-374-1）から develop の docs/guide/ のページを指すリンクの修正
-    reason: 修正後のリンクは、移動先と廃止するページの代わりの参照先をこの PR で決定した後に確定する。gui-support の 2 件はタグ v0.16.0 を指すため、移動してもリンク切れにならない
-    plan: to_file
   - item: docs/guide/変更履歴.mark.md の移動
     reason: AI Monitor のリリースの手順と mdmark upgrade が、このパスを固定で参照するため、直下に残す
     plan: none
+  - item: ほかのリポジトリ（knowledge の ui-mdmark-parts、claude-balancer の LIB-374-1）から develop の docs/guide/ の移動するページを指すリンクの修正
+    reason: 修正後のリンクは、この PR のページの移動を前提にする。knowledge の LIB-137-1・ui-markdown-value が指す CLI・API のページはパスを保ち、gui-support の 2 件はタグ v0.16.0 を指すため、リンク切れにならない
+    plan: to_file
+  - item: project-index の docs/guide/設定.md の nav の表（auto.group_by の行）にある、管理用の YAML の行の文書はグループ化しないという記載の修正
+    reason: dev-docs の実装と説明が異なる。別のリポジトリの文書で、今回の要望に含まれない
+    plan: shuhei1101/project-index#408
