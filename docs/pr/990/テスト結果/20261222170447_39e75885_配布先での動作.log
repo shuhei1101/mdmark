@@ -1,0 +1,246 @@
+# 配布先 7 リポジトリの develop の複製で、疎通確認 → dry-run → 実行 → 確認の順に実行した出力（実行の差分は省略し、長い行は 240 文字で切り詰めた）
+## ai-monitor（develop 27925037a）
+$ python3 疎通確認.py
+対象のリポジトリ: ok（/tmp/pin990/ai-monitor）
+mdmark のタグ: ok（v0.16.0）
+npm の公開: ok
+終了コード: 0
+$ python3 実行.py --dry-run
+前提確認: ok（/tmp/pin990/ai-monitor・v0.16.0）
+読み込み先の固定: changed（6 ファイル）
+終了コード: 0
+dry-run の後の変更: 0 件
+$ python3 実行.py
+前提確認: ok（/tmp/pin990/ai-monitor・v0.16.0）
+読み込み先の固定: changed（6 ファイル）
+終了コード: 0
+$ python3 確認.py
+mdmark-version.ini: v0.16.0
+準拠バージョン: ok
+docs/_theme/_layouts/default.html:9: <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{{ site.mdmark.version | default: 'develop' }}/dist/index.css">
+docs/_theme/_layouts/default.html:50: data-mdmark-url="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{{ site.mdmark.version | default: 'develop' }}/dist/"
+docs/library/LIB-3038-28.yaml:156: <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{{ site.mdmark.version | default: 'develop' }}/dist/index.css">
+docs/module/MOD-3044-28.html.yaml:66: - 本文の後処理が使用する外部ライブラリは `<head>` で読み込む。[Mermaid](id:LIB-3038-29) は設計書の図の検査と同じバージョンに固定した `assets/vendor/mermaid
+docs/module/MOD-3119-1.py.yaml:220: expected: "`{{ '/assets/' | relative_url }}style.css`・`data-site-root=\"{{ '/' | relative_url }}\"`・`{% include sidebar-source.html %}`・`{% include tab-link.html tab=tab current=data_tab %}`・`{{ p
+tests/integration/design_docs/test_publish.py:511: "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{{ site.mdmark.version | default: 'develop' }}"
+tests/unit/ai_monitor/features/design_docs/test_pages_layout.py:28: "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{{ site.mdmark.version | default: 'develop' }}/dist/index.css"
+mdmark の参照: failed（7 行）
+手作業で判断する参照（commit の ID・integrity）: ok（0 件）
+終了コード: 1
+
+## aituber（develop 62d69905e）
+$ python3 疎通確認.py
+対象のリポジトリ: ok（/tmp/pin990/aituber）
+mdmark のタグ: ok（v0.16.0）
+npm の公開: ok
+終了コード: 0
+$ python3 実行.py --dry-run
+前提確認: ok（/tmp/pin990/aituber・v0.16.0）
+読み込み先の固定: changed（6 ファイル）
+終了コード: 0
+dry-run の後の変更: 0 件
+$ python3 実行.py
+前提確認: ok（/tmp/pin990/aituber・v0.16.0）
+読み込み先の固定: changed（6 ファイル）
+終了コード: 0
+$ python3 確認.py
+mdmark-version.ini: v0.16.0
+準拠バージョン: ok
+docs/_theme/_layouts/default.html:9: <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{{ site.mdmark.version | default: 'develop' }}/dist/index.css">
+docs/_theme/_layouts/default.html:50: data-mdmark-url="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{{ site.mdmark.version | default: 'develop' }}/dist/"
+mdmark の参照: failed（2 行）
+手作業で判断する参照（commit の ID・integrity）: ok（0 件）
+終了コード: 1
+
+## dev-docs（develop 6864cd4）
+$ python3 疎通確認.py
+対象のリポジトリ: ok（/tmp/pin990/dev-docs）
+mdmark のタグ: ok（v0.16.0）
+npm の公開: ok
+終了コード: 0
+$ python3 実行.py --dry-run
+前提確認: ok（/tmp/pin990/dev-docs・v0.16.0）
+読み込み先の固定: changed（11 ファイル）
+終了コード: 0
+dry-run の後の変更: 0 件
+$ python3 実行.py
+前提確認: ok（/tmp/pin990/dev-docs・v0.16.0）
+読み込み先の固定: changed（11 ファイル）
+終了コード: 0
+$ python3 確認.py
+mdmark-version.ini: v0.16.0
+準拠バージョン: ok
+tests/integration/frontend/support/jsdelivr-cache.ts:14: `${JSDELIVR_ORIGIN}/gh/shuhei1101/mdmark@develop/dist/index.js`,
+tests/integration/frontend/support/jsdelivr-cache.ts:15: `${JSDELIVR_ORIGIN}/gh/shuhei1101/mdmark@develop/dist/index.css`,
+mdmark の参照: failed（2 行）
+docs/mock/pages/doc-view/56/a-poc-order/index.html:10: cdn.jsdelivr.net/gh/shuhei1101/mdmark@580fae8
+docs/mock/pages/doc-view/56/b-examples-first/index.html:10: cdn.jsdelivr.net/gh/shuhei1101/mdmark@580fae8
+docs/mock/pages/doc-view/56/c-a43/index.html:10: cdn.jsdelivr.net/gh/shuhei1101/mdmark@580fae8
+docs/mock/refs/56/assets/prompt-doc.js:5: cdn.jsdelivr.net/gh/shuhei1101/mdmark@580fae8
+手作業で判断する参照（commit の ID・integrity）: ok（4 件）
+終了コード: 1
+
+## gui-support（develop 39e6bef）
+$ python3 疎通確認.py
+対象のリポジトリ: ok（/tmp/pin990/gui-support）
+mdmark のタグ: ok（v0.16.0）
+npm の公開: ok
+終了コード: 0
+$ python3 実行.py --dry-run
+前提確認: ok（/tmp/pin990/gui-support・v0.16.0）
+読み込み先の固定: changed（6 ファイル）
+終了コード: 0
+dry-run の後の変更: 0 件
+$ python3 実行.py
+前提確認: ok（/tmp/pin990/gui-support・v0.16.0）
+読み込み先の固定: changed（6 ファイル）
+終了コード: 0
+$ python3 確認.py
+mdmark-version.ini: v0.16.0
+準拠バージョン: ok
+mdmark の参照: ok
+docs/library/LIB-206-1.yaml:31: cdn.jsdelivr.net/gh/shuhei1101/mdmark@ae0ccc81a95344dd0dfd462d5bbb309adbd0715e
+docs/library/LIB-206-1.yaml:32: cdn.jsdelivr.net/gh/shuhei1101/mdmark@ae0ccc81a95344dd0dfd462d5bbb309adbd0715e
+docs/mock/pages/admin/215/a-schema-v12/index.html:7: cdn.jsdelivr.net/gh/shuhei1101/mdmark@b8bd9b0944dfb79b0251e9829b91e32cee7c09da
+docs/mock/pages/admin/215/a-schema-v12/index.html:452: cdn.jsdelivr.net/gh/shuhei1101/mdmark@b8bd9b0944dfb79b0251e9829b91e32cee7c09da
+docs/mock/pages/admin/217/a-tap-to-wrap/index.html:7: cdn.jsdelivr.net/gh/shuhei1101/mdmark@b8bd9b0944dfb79b0251e9829b91e32cee7c09da
+docs/mock/pages/admin/217/a-tap-to-wrap/index.html:455: cdn.jsdelivr.net/gh/shuhei1101/mdmark@b8bd9b0944dfb79b0251e9829b91e32cee7c09da
+docs/mock/pages/admin/219/a-key-and-preset/index.html:7: cdn.jsdelivr.net/gh/shuhei1101/mdmark@b8bd9b0944dfb79b0251e9829b91e32cee7c09da
+docs/mock/pages/admin/219/a-key-and-preset/index.html:456: cdn.jsdelivr.net/gh/shuhei1101/mdmark@b8bd9b0944dfb79b0251e9829b91e32cee7c09da
+docs/mock/pages/admin/273/a-mantine/app.js:605: cdn.jsdelivr.net/gh/shuhei1101/mdmark@b8bd9b0944dfb79b0251e9829b91e32cee7c09da
+docs/mock/pages/admin/273/a-mantine/index.html:12: cdn.jsdelivr.net/gh/shuhei1101/mdmark@b8bd9b0944dfb79b0251e9829b91e32cee7c09da
+docs/mock/pages/admin/281/a-splitter-theme/app.js:700: cdn.jsdelivr.net/gh/shuhei1101/mdmark@b8bd9b0944dfb79b0251e9829b91e32cee7c09da
+docs/mock/pages/admin/281/a-splitter-theme/index.html:12: cdn.jsdelivr.net/gh/shuhei1101/mdmark@b8bd9b0944dfb79b0251e9829b91e32cee7c09da
+docs/mock/pages/admin/282/a-voice-description/app.js:700: cdn.jsdelivr.net/gh/shuhei1101/mdmark@b8bd9b0944dfb79b0251e9829b91e32cee7c09da
+docs/mock/pages/admin/282/a-voice-description/index.html:12: cdn.jsdelivr.net/gh/shuhei1101/mdmark@b8bd9b0944dfb79b0251e9829b91e32cee7c09da
+frontend/index.html:11: cdn.jsdelivr.net/gh/shuhei1101/mdmark@ae0ccc81a95344dd0dfd462d5bbb309adbd0715e
+frontend/src/shared/adapters/mdmark-loader.ts:5: cdn.jsdelivr.net/gh/shuhei1101/mdmark@ae0ccc81a95344dd0dfd462d5bbb309adbd0715e
+src/aituber_support/server/ui/dist/assets/index-BGc7lZZI.js:118: cdn.jsdelivr.net/gh/shuhei1101/mdmark@ae0ccc81a95344dd0dfd462d5bbb309adbd0715e
+src/aituber_support/server/ui/dist/index.html:11: cdn.jsdelivr.net/gh/shuhei1101/mdmark@ae0ccc81a95344dd0dfd462d5bbb309adbd0715e
+手作業で判断する参照（commit の ID・integrity）: ok（18 件）
+終了コード: 0
+
+## knowledge（develop 49b4f5a）
+$ python3 疎通確認.py
+対象のリポジトリ: ok（/tmp/pin990/knowledge）
+mdmark のタグ: ok（v0.16.0）
+npm の公開: ok
+終了コード: 0
+$ python3 実行.py --dry-run
+前提確認: ok（/tmp/pin990/knowledge・v0.16.0）
+読み込み先の固定: changed（6 ファイル）
+終了コード: 0
+dry-run の後の変更: 0 件
+$ python3 実行.py
+前提確認: ok（/tmp/pin990/knowledge・v0.16.0）
+読み込み先の固定: changed（6 ファイル）
+終了コード: 0
+$ python3 確認.py
+mdmark-version.ini: v0.16.0
+準拠バージョン: ok
+mdmark の参照: ok
+手作業で判断する参照（commit の ID・integrity）: ok（0 件）
+終了コード: 0
+
+## mindstella（develop 5231e095）
+$ python3 疎通確認.py
+対象のリポジトリ: ok（/tmp/pin990/mindstella）
+mdmark のタグ: ok（v0.16.0）
+npm の公開: ok
+終了コード: 0
+$ python3 実行.py --dry-run
+前提確認: ok（/tmp/pin990/mindstella・v0.16.0）
+読み込み先の固定: changed（6 ファイル）
+終了コード: 0
+dry-run の後の変更: 0 件
+$ python3 実行.py
+前提確認: ok（/tmp/pin990/mindstella・v0.16.0）
+読み込み先の固定: changed（6 ファイル）
+終了コード: 0
+$ python3 確認.py
+mdmark-version.ini: v0.16.0
+準拠バージョン: ok
+docs/library/LIB-489-13.yaml:8: source: https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{dist-tags.develop が指す完全なバージョン}/dist/index.js
+docs/scenario/SC-489-12.yaml:312: - 画面が mdmark を、`dist-tags.develop` が指す完全なバージョンの jsDelivr の npm の URL（`npm/@shuhei_nishikawa/mdmark@{完全なバージョン}`）から参照し、`@develop` など�
+docs/scenario/SC-489-12.yaml:600: - 画面が mdmark を jsDelivr の npm の `npm/@shuhei_nishikawa/mdmark@develop` の URL から参照し、開いた画面に D-1 がある
+plugins/mindstella/skills/mindmap/preview/export/index.html:116: `)){let e=Ej.exec(r)?.[1];if(n!==null){e!==void 0&&e[0]===n[0]&&e.length>=n.length&&(n=null);continue}if(e!==void 0){n=e;continue}t.push(r.replace(Dj,``))}return t},Fj=(e,t)=>
+plugins/mindstella/skills/mindmap/preview/spa/assets/index-D-Nlw61i.js:106: `)){let e=Ej.exec(r)?.[1];if(n!==null){e!==void 0&&e[0]===n[0]&&e.length>=n.length&&(n=null);continue}if(e!==void 0){n=e;continue}t.push(r.replace(Dj,``))}return t}
+plugins/mindstella/skills/mindmap/schemas/settings.schema.json:129: "description": "読み込む mdmark のバージョン。`latest`（jsDelivr の `gh/shuhei1101/mdmark@develop`）か `v{数字}.{数字}.{数字}` のタグ。無ければ
+mdmark の参照: failed（6 行）
+docs/mock/pages/comment-thread/427/a-below/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/comment-thread/427/a-below/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/comment-thread/427/b-head/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/comment-thread/427/b-head/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/comments/422/a-pin-icon/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/comments/422/a-pin-icon/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/comments/422/b-pin-label/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/comments/422/b-pin-label/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/decisions/422/standard/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/decisions/422/standard/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/decisions/542/standard/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/decisions/542/standard/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-full/348/a-embedded-html/index.html:21: cdn.jsdelivr.net/gh/shuhei1101/mdmark@a8c3d80
+docs/mock/pages/detail-full/348/a-embedded-html/index.html:22: cdn.jsdelivr.net/gh/shuhei1101/mdmark@a8c3d80
+docs/mock/pages/detail-full/385/a-ring/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-full/385/a-ring/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-full/385/b-label/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-full/385/b-label/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-full/422/standard/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-full/422/standard/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/348/a-embedded-html/index.html:21: cdn.jsdelivr.net/gh/shuhei1101/mdmark@a8c3d80
+docs/mock/pages/detail-panel/348/a-embedded-html/index.html:22: cdn.jsdelivr.net/gh/shuhei1101/mdmark@a8c3d80
+docs/mock/pages/detail-panel/385/a-ring/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/385/a-ring/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/385/b-label/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/385/b-label/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/396/a-segment/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/396/a-segment/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/396/b-toggle/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/396/b-toggle/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/427/a-below/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/427/a-below/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/427/b-head/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/427/b-head/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/609/a-icon/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/609/a-icon/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/609/b-count/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/detail-panel/609/b-count/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/doc-export-menu/348/a-in-menu/index.html:21: cdn.jsdelivr.net/gh/shuhei1101/mdmark@a8c3d80
+docs/mock/pages/doc-export-menu/348/a-in-menu/index.html:22: cdn.jsdelivr.net/gh/shuhei1101/mdmark@a8c3d80
+docs/mock/pages/doc-export-menu/348/b-confirm-modal/index.html:21: cdn.jsdelivr.net/gh/shuhei1101/mdmark@a8c3d80
+docs/mock/pages/doc-export-menu/348/b-confirm-modal/index.html:22: cdn.jsdelivr.net/gh/shuhei1101/mdmark@a8c3d80
+docs/mock/pages/docs/385/a-ring/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/docs/385/a-ring/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/docs/385/b-label/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/docs/385/b-label/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/pending-edits/422/standard/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/pending-edits/422/standard/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/settings-panel/422/standard/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/settings-panel/422/standard/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/settings-panel/542/standard/index.html:21: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+docs/mock/pages/settings-panel/542/standard/index.html:22: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.8.0/dist/
+手作業で判断する参照（commit の ID・integrity）: ok（52 件）
+終了コード: 1
+
+## project-index（develop 8625e186）
+$ python3 疎通確認.py
+対象のリポジトリ: ok（/tmp/pin990/project-index）
+mdmark のタグ: ok（v0.16.0）
+npm の公開: ok
+終了コード: 0
+$ python3 実行.py --dry-run
+前提確認: ok（/tmp/pin990/project-index・v0.16.0）
+読み込み先の固定: changed（1 ファイル）
+終了コード: 0
+dry-run の後の変更: 0 件
+$ python3 実行.py
+前提確認: ok（/tmp/pin990/project-index・v0.16.0）
+読み込み先の固定: changed（1 ファイル）
+終了コード: 0
+$ python3 確認.py
+mdmark-version.ini: v0.16.0
+準拠バージョン: ok
+mdmark の参照: ok
+手作業で判断する参照（commit の ID・integrity）: ok（0 件）
+終了コード: 0
+

@@ -85,16 +85,20 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-22T07:47:23.175000+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: CMD-472-1 の公開したバージョンの確認コマンドと、docs/pr/959/反映作業/index.yaml の説明の修正
+    updated_by: planner
+    updated_at: '2026-12-22T08:01:27.401078+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: 反映作業のスクリプトは単体テストの対象外。配布先 7 リポジトリの複製での実行で確認する
     updated_by: planner
     updated_at: '2026-12-22T07:47:23.175000+00:00'
   - process: 実装
-    status: todo
+    status: done
     note: docs/pr/959 の「mdmark の読み込み先の固定」のスクリプトの修正と、追従 Issue への案内の反映作業のスクリプトの記載
+    updated_by: planner
+    updated_at: '2026-12-22T08:01:27.401078+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: インターフェースと画面を変えず、反映作業のスクリプトは結合テストの対象外
