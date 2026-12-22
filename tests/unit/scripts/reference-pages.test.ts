@@ -628,7 +628,7 @@ test("test_render_settings_section_when_constraints", async () => {
     documents,
   });
   // 検証
-  const table = markdown.lastIndexOf("<!-- /table -->");
+  const table = markdown.lastIndexOf("\n| ");
   const constraint = markdown.indexOf("近い設定を使用する。");
   const note = markdown.indexOf("設計書の記載例。");
   expect(table).toBeGreaterThan(-1);
@@ -1049,11 +1049,26 @@ test("test_render_table", async () => {
     rows: [["a | b", String.raw`a \| b`, "1 行目\n2 行目"]],
   });
   // 検証
-  expect(markdown.startsWith("<!-- table")).toBe(true);
-  expect(markdown.trimEnd().endsWith("<!-- /table -->")).toBe(true);
+  expect(markdown).not.toContain("<!-- table");
   expect(markdown).toContain(
     String.raw`| a \| b | a \| b | 1 行目<br>2 行目 |`,
   );
+});
+
+// 行の多い表をマーカーで囲む（正常系）
+test("test_render_table_when_many_rows", async () => {
+  // 準備
+  const { renderTable } = await loadPages();
+  const rowsOf = (count: number): string[][] =>
+    Array.from({ length: count }, () => ["a", "b"]);
+  // 実行
+  const [few, many] = [5, 6].map((count) =>
+    renderTable({ headings: ["一", "二"], rows: rowsOf(count) }),
+  );
+  // 検証
+  expect(few).not.toContain("<!-- table");
+  expect(many?.startsWith('<!-- table: {"kind": "data"} -->')).toBe(true);
+  expect(many?.trimEnd().endsWith("<!-- /table -->")).toBe(true);
 });
 
 // 全て空の列を除く（正常系）
@@ -1089,7 +1104,7 @@ test("test_render_table_when_block_in_cell", async () => {
   });
   // 検証
   expect(markdown).toContain("| `options` | 表の後に記載 |");
-  const after = markdown.slice(markdown.indexOf("<!-- /table -->"));
+  const after = markdown.slice(markdown.lastIndexOf("\n| "));
   expect(after).toContain("**`options`**");
   expect(after).toContain("```ts\nconst a = 1;\n```");
 });
