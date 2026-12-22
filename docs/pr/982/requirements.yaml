@@ -1,0 +1,32 @@
+docs:
+  - page: project-index.yaml
+    new: false
+    change: nav.tabs[] をはじめに・使い方・設計書・リファレンスの 4 つにし、コアコンセプトと nav に無い 3 ページを使い方へ、用語集をリファレンスの末尾へ移し、リファレンスの設定・MCP の 2 ページを設計書に置き換える
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:16:26.152859+00:00'
+  - page: README.md
+    new: false
+    change: テンプレート『プロジェクト README』の書式に合わせ、リンクを実在するページに修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:16:26.152859+00:00'
+  - page: files.yaml
+    new: false
+    change: README.md の行に名前「概要」を追加し、description を修正後の中身に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:16:26.152859+00:00'
+  - page: docs/layout/LAY-472-1.yaml
+    new: false
+    change: docs の children に、README.md に掲載する画像のフォルダ images を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T05:43:32.245276+00:00'
+scope_out:
+  - item: docs/guide/ の機能ごとのフォルダ分け・設計書と同じ中身を手で記載したページの廃止・公開サイトでのコアコンセプトの分類
+    reason: 要望は nav.tabs[] の構成で、docs/guide/ のファイル構成と公開サイトの変更を含まない。設計書は公開サイトに出ないため、ページの廃止には公開サイトでの扱いの決定が要る
+    plan: '#983'
+  - item: コード・テストの文書の配信（documents の行）の廃止
+    reason: 画面のタブに並べないのみで、検索・関連の参照に使用するため配信は続ける
+    plan: none

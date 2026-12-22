@@ -682,6 +682,13 @@ entries:
         naming:
           - '{name}.yaml'
           - index.yaml
+      - type: folder
+        name: images
+        contents: '`README.md` に掲載する画像'
+        content_types:
+          - public_doc
+        naming:
+          - '{name}.png'
   - type: folder
     name: migrations
     contents: mdmark upgrade が適用する、バージョンごとの移行の手順

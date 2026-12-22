@@ -577,17 +577,8 @@ nav:
   tabs:
     - title: はじめに
       items:
-        - group: コアコンセプト
-          items:
-            - page: docs/guide-concept-rendering
-            - page: docs/guide-concept-common-and-local
-            - page: docs/guide-concept-index-and-backlinks
-            - page: docs/guide-concept-bundle
-            - page: docs/guide-concept-layered-config
-            - page: docs/guide-concept-upgrade
-            - page: docs/guide-concept-map
-            - page: docs/guide-concept-diff
-            - page: docs/guide-concept-claude-code
+        - page: files_top/README.md
+          title: 概要
         - page: docs/guide-changelog
     - title: 使い方
       items:
@@ -623,6 +614,8 @@ nav:
             - page: docs/guide-customize-features
             - page: docs/guide-customize-extensions
             - page: docs/guide-customize-parts-js
+            - page: docs/guide-customize-table-element
+            - page: docs/guide-customize-part-elements
             - page: docs/guide-customize-print
         - group: 書き出す
           items:
@@ -641,6 +634,19 @@ nav:
             - page: docs/guide-claude-code-setup
             - page: docs/guide-claude-code-server
             - page: docs/guide-claude-code-mcp-tools
+            - page: docs/guide-claude-code-style
+        - group: コアコンセプト
+          items:
+            - page: docs/guide-concept-rendering
+            - page: docs/guide-concept-common-and-local
+            - page: docs/guide-concept-index-and-backlinks
+            - page: docs/guide-concept-bundle
+            - page: docs/guide-concept-layered-config
+            - page: docs/guide-concept-upgrade
+            - page: docs/guide-concept-map
+            - page: docs/guide-concept-custom-elements
+            - page: docs/guide-concept-diff
+            - page: docs/guide-concept-claude-code
     - title: 設計書
       items:
         - group: 全体
@@ -714,135 +720,6 @@ nav:
               title: テスト実行方法
             - page: dev_command
               title: 開発コマンド
-    - title: コード
-      items:
-        - group: ライブラリ本体
-          items:
-            - group: 直下
-              items:
-                - auto: {document: src, filter: {field: id, op: regex, values: ['^src/[^/]+$']}}
-            - group: callout
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/callout/]}}
-            - group: card
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/card/]}}
-            - group: cli
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/cli/]}}
-            - group: code-block
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/code-block/]}}
-            - group: comments
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/comments/]}}
-            - group: diagram
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/diagram/]}}
-            - group: diff
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/diff/]}}
-            - group: embedded-html
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/embedded-html/]}}
-            - group: figure
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/figure/]}}
-            - group: footnote
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/footnote/]}}
-            - group: frontmatter
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/frontmatter/]}}
-            - group: inline
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/inline/]}}
-            - group: knowledge
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/knowledge/]}}
-            - group: layout
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/layout/]}}
-            - group: map
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/map/]}}
-            - group: media
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/media/]}}
-            - group: plugin
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/plugin/]}}
-            - group: render
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/render/]}}
-            - group: section
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/section/]}}
-            - group: shared
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/shared/]}}
-            - group: steps
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/steps/]}}
-            - group: table
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/table/]}}
-            - group: tabs
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/tabs/]}}
-            - group: tree
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/tree/]}}
-            - group: viewer
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/viewer/]}}
-            - group: views
-              items:
-                - auto: {document: src, filter: {field: id, op: prefix, values: [src/views/]}}
-        - group: VS Code 拡張機能
-          items:
-            - auto: {document: vscode}
-        - group: Claude Code プラグイン
-          items:
-            - auto: {document: plugin}
-        - group: Schema
-          items:
-            - auto: {document: schemas}
-        - group: 移行の手順
-          items:
-            - auto: {document: migrations}
-        - group: 雛形
-          items:
-            - auto: {document: init_templates}
-        - group: テスト
-          items:
-            - group: 直下
-              items:
-                - auto: {document: tests, filter: {field: id, op: regex, values: ['^tests/[^/]+$']}}
-            - group: fixtures
-              items:
-                - auto: {document: tests, filter: {field: id, op: prefix, values: [tests/fixtures/]}}
-            - group: integration
-              items:
-                - auto: {document: tests, filter: {field: id, op: prefix, values: [tests/integration/]}}
-            - group: unit
-              items:
-                - auto: {document: tests, filter: {field: id, op: prefix, values: [tests/unit/]}}
-        - group: Storybook の設定
-          items:
-            - auto: {document: storybook}
-        - group: 開発のスクリプト
-          items:
-            - auto: {document: scripts}
-        - group: ワークフロー
-          items:
-            - auto: {document: workflows}
-        - group: リポジトリの直下・tools・.claude-plugin
-          items:
-            - auto: {document: files_top, filter: {not: {field: id, op: prefix, values: [docs/]}}}
-        - group: 公開ドキュメントのサイト
-          items:
-            - auto: {document: files_top, filter: {and: [{field: id, op: prefix, values: [docs/]}, {not: {field: id, op: eq, values: [docs/design-policy.md]}}]}}
     - title: リファレンス
       items:
         - group: 書き方
@@ -854,15 +731,69 @@ nav:
               title: HTML の記載方法
         - group: 設定と索引
           items:
-            - page: docs/guide-reference-config
+            - page: config/CFG-472-3
+            - page: config/CFG-472-2
+            - page: config/CFG-472-1
+            - page: config/CFG-472-4
+            - page: er/ER-472-3
             - page: docs/guide-reference-index
-        - group: 呼び出し方
+        - group: 公開関数
           items:
             - page: docs/guide-reference-api
+              title: 公開関数と CSS 変数の一覧
+            - page: interface/IF-472-35
+            - page: interface/IF-472-34
+            - page: interface/IF-472-51
+            - page: interface/IF-472-48
+            - page: interface/IF-472-31
+            - page: interface/IF-472-36
+            - page: interface/IF-472-37
+            - page: interface/IF-472-26
+            - page: interface/IF-472-32
+            - page: interface/IF-472-30
+            - page: interface/IF-472-27
+            - page: interface/IF-655-1
+            - page: interface/IF-472-29
+        - group: カスタム要素
+          items:
+            - page: interface/IF-793-1
+            - page: interface/IF-797-1
+            - page: interface/IF-797-2
+            - page: interface/IF-834-1
+            - page: interface/IF-797-3
+            - page: interface/IF-797-4
+            - page: interface/IF-797-5
+        - group: CLI
+          items:
             - page: docs/guide-reference-cli
-            - page: docs/guide-reference-mcp
+              title: コマンドの一覧
+            - page: interface/IF-472-42
+            - page: interface/IF-472-33
+            - page: interface/IF-472-49
+            - page: interface/IF-472-38
+            - page: interface/IF-472-39
+            - page: interface/IF-472-28
+            - page: interface/IF-472-4
+        - group: MCP
+          items:
+            - page: mcp_server
+            - page: interface/IF-472-9
+            - page: interface/IF-472-50
+            - page: interface/IF-472-13
+            - page: interface/IF-472-10
+            - page: interface/IF-472-1
+            - page: interface/IF-472-2
+            - page: interface/IF-472-3
+        - group: VS Code 拡張機能
+          items:
             - page: docs/guide-reference-vscode
-              title: VS Code 拡張機能
-    - title: 用語集
-      items:
+              title: コマンドとショートカットの一覧
+            - page: interface/IF-472-22
+            - page: interface/IF-472-20
+            - page: interface/IF-900-1
+            - page: interface/IF-472-15
+            - page: interface/IF-472-16
+            - page: interface/IF-472-18
+            - page: interface/IF-472-24
+            - page: interface/IF-472-25
         - page: docs/guide-reference-glossary
