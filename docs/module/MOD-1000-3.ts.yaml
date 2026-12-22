@@ -20,7 +20,6 @@ data_models:
       - name: rules
         type: readonly string[]
         description: 外側から順に並べた、囲む at ルールの条件と選択子
-    status: planned
   - name: CssValues
     title: 公開する変数の値
     container: scripts/css-values.ts
@@ -36,7 +35,6 @@ data_models:
       - name: themes
         type: 'ReadonlyMap<string, { light: ReadonlyMap<string, string>; dark: ReadonlyMap<string, string> }>'
         description: テーマの名前から、明るい配色とダークの配色の値を参照する表。`src/index.css` で宣言した順
-    status: planned
 functions:
   - name: readDeclarations
     title: 変数の宣言を取り出す
@@ -84,7 +82,6 @@ functions:
         mock: なし
         expected: '`Error` を投げる'
         exception: 波括弧の対応が合わない
-    status: planned
   - name: readCssValues
     title: 公開する変数の値を読み込む
     kind: 関数
@@ -108,6 +105,7 @@ functions:
       3. `--mdmark-map-packet-{n}` は、`[data-packet-palette="accent"]` の `--mdmark-map-packet-palette-{n}` の値にする
       4. 宣言の無い変数は、`css`・`packetSource` の順に、その変数を参照する `var()` の 2 つ目の引数を既定の値にする。引数は、改行と入れ子の丸括弧を含めて対応する閉じ括弧まで取り出し、続く空白を 1 つにまとめる。参照ごとに異なる場合は `Error` を投げる
       5. `--mdmark-color-bg-opaque` は、同じ配色の `--mdmark-color-bg` の値にする
+      6. 値の丸括弧の内側の空白を除く
     exceptions:
       - name: Error
         condition: '`var()` の 2 つ目の引数が、参照ごとに異なる'
@@ -149,7 +147,6 @@ functions:
     refs:
       - DATA-1000-1#
       - MOD-472-170#
-    status: planned
 notes:
   再利用と新規作成の判定: |-
     <!-- table: {"kind": "data"} -->

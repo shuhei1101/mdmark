@@ -406,7 +406,8 @@ exceptions:
     notes: 文書のビューのマーカーと同じ読み込めない旨の通知ブロックを配置する
 constraints:
   - item: 要素の登録
-    constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-view` がまだ登録されていなければ登録する。登録の関数は `src/elements.ts` の並びに加える'
+    constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-view` がまだ登録されていなければ登録する'
+    notes: 登録の関数は `src/elements.ts` の並びに加える
   - item: 描く先
     constraint: Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ配置して、その中に `mountView` と同じ処理で描く
   - item: 描くとき

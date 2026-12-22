@@ -1376,9 +1376,9 @@ constraints:
   - item: 記法の点検の場所
     constraint: '`--text` のずれの場所は、文字列の中の行の番号（1 から）。`--file` のずれのファイルは YAML のファイル、場所は YAML のファイルの行の番号（1 から）。キーの値がブロックスカラー（`|`・`>`）なら、値の中の行を YAML のファイルの行へ置き換え、それ以外の記載方法の値はキーの行にする。警告の場所は、警告の元になったマーカー（範囲なら開きのマーカー）の行。マーカーを持たない警告（読み込めないファイルツリーなど）は、警告を配置した場所の後ろのブロックの開始の行'
   - item: 重ねた設定ファイルの点検
-    constraint: '索引と文書のずれは、インターフェース定義『設定を重ねて読み込む』を `purpose: export` で呼んで重ねた設定で点検する。設定の構造は、重ねた設定ファイルのそれぞれと、`config.applyToExport` によらず端末の設定のファイルがあればその構造も検める。ずれの `file` は『設定を重ねて読み込む』の制約「パスの表示」のパス（今のフォルダからの相対パスか `~` のパス）にする'
+    constraint: '索引と文書のずれは、インターフェース定義『設定を重ねて読み込む』を `purpose: export` で呼んで重ねた設定で点検する。設定の構造は、重ねた設定ファイルのそれぞれと、`config.applyToExport` によらず端末の設定のファイルがあればその構造も検める。ずれの `file` は今のフォルダからの相対パスか `~` のパスにする'
   - item: map の点検
-    constraint: '制約「点検する文書」の文書ごとに、map の範囲を文書をHTML文字列にする.ts の制約「map の範囲」と同じ読み込み方で読み込み、制約「map の書き方の誤り」の項目を 1 つにつき 1 件のずれにする。
+    constraint: '制約「点検する文書」の文書ごとに、map の範囲を文書をHTML文字列にする.ts の制約「map の範囲」と同じ読み込み方で読み込み、インターフェース定義『文書をHTML文字列にする』の制約「map の書き方の誤り」の項目を 1 つにつき 1 件のずれにする。
 
       Mermaid の読み取れない行・閉じの無いブロック・範囲の中の mermaid のブロックと補足の数の誤り・描けない図の種類は `map_invalid`、補足が指す Mermaid に無いノード・線・グループの ID（軸と格子の配置の図は、どの項目の ID・表示する文字・commit の記載順の `c{番号}`・section の名前にも一致しないキー）は `map_unknown_ref`、マインドマップと軸と格子の配置の図で ID を持たない 2 つ以上の項目が同じ文字を持つか 2 つ以上の section が同じ名前を持ち、補足のキーと印の `focus` がその文字・名前のものは `map_ambiguous_ref`（内容に、その項目に ID を記載して ID で指すか、section の名前を分ける修正の方法）、補足の `notes.{ID}.annotations` が指す定義の無い注記の ID は `annotation_undefined`、補足の知らないキーと印の JSON のオブジェクトの知らないキーは `map_unknown_key`、印の廃止したキー `play`・`interval` は `map_retired_key`（内容に廃止したキーと `mdmark upgrade` で削除できる旨）、補足のスキーマに合わない値・シーケンス図とマインドマップと軸と格子の配置の図の補足の `changes`（内容に使用できる図の種類）・ER 図の列とクラス図のメンバーを指す `changes` のキー・マインドマップと軸と格子の配置の図に適用しない `layout` のキー（`color`・`collapsed` のほか）・マインドマップの `walkthroughs` の `enter`（内容に、マインドマップでは中へ入る手順を適用しない旨と手順から `enter` を削除する修正の方法）・印の `arrange` の知らない値（内容に選べる値 `tidy`・`radial`）とマインドマップでない図の印の `arrange`（内容に、マインドマップだけに適用する旨とマーカーから削除する修正の方法）・許可しないノードのリンク先・HTML コメントの中にそのまま記載した `--` を含む値（JSON の Unicode エスケープで記載した `--` は含めない）・JSON として読み取れない印の引数・型の合わない印の値は `map_invalid_value`、Mermaid のクラスが設定の `map.kinds` に無いノードは `map_unknown_class`、補足の `layout` の `line` の名前が設定の `map.lines` に無い線は `map_unknown_line`、flowchart の `@{ icon }` と architecture-beta の service・group のアイコンに記載した外部のアイコン集の名前のうち、Lucide のアイコンに対応付けられないものは `map_unknown_icon`（内容に、対応表にある名前を記載する修正方法）にする（設定に `map` が無いときも同じ）。
 
@@ -1396,8 +1396,9 @@ constraints:
       点検はブラウザを使用しない'
     notes: '`--text`・`--file` の点検でも同じ種類にする（制約「記法の点検」の `syntax_warning` にしない）'
   - item: map の設定の点検
-    constraint: 設定の `map.node_fit`・`map.url_state`・`map.kinds`・`map.lines` は、制約「設定の点検」の Schema で検査し、`node_fit` の知らない値・`url_state` が真偽値でない値・知らない形・模様・太さ・矢じり・色の名前を `schema` のずれにする。`map.kinds` の `icon` が Lucide に無い名前のものは、1 つにつき 1 件の `map_unknown_icon` のずれにする。ファイルは設定ファイル、場所はキーのパス（`map.kinds.store.icon`）、内容は記載した名前と、Lucide のアイコンの名前にする修正方法の 1 文。Lucide の名前の一覧は、外部ライブラリ『lucide』の採用バージョンのパッケージのアイコンの名前を使用する
+    constraint: 設定の `map.node_fit`・`map.url_state`・`map.kinds`・`map.lines` は、制約「設定の点検」の Schema で検査し、`node_fit` の知らない値・`url_state` が真偽値でない値・知らない形・模様・太さ・矢じり・色の名前を `schema` のずれにする。`map.kinds` の `icon` が Lucide に無い名前のものは、1 つにつき 1 件の `map_unknown_icon` のずれにする。ファイルは設定ファイル、場所はキーのパス（`map.kinds.store.icon`）、内容は記載した名前と、Lucide のアイコンの名前にする修正方法の 1 文
     decided_by: IF-472-35#request[config.map.kinds]
+    notes: Lucide の名前の一覧は、外部ライブラリ『lucide』の採用バージョンのパッケージのアイコンの名前を使用する
   - item: フロントマターのメタデータ
     constraint: '`checkIndex` には、索引のフォルダの各文書の先頭のフロントマターの中身を YAML として解析した値を `frontmatter` に指定する。解析できない文書は指定せず、ずれにもしない'
   - item: 用語集の表のエイリアスの行の点検

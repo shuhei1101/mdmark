@@ -339,7 +339,7 @@ flows:
       - 例外を投げない
       - '戻り値が `{ file: "index.yaml", where: "docs[0].title", kind: "frontmatter_mismatch" }` の 1 つだけで、`message` に `使用方法` と `使い方` がある'
     test: test_normal_when_frontmatter_mismatch
-lead: 利用側の処理（#9 の `mdmark check`・#11 の MCP の `check`）が、索引と、索引のフォルダにある文書の本文を指定して、索引と文書のずれの一覧を受け取る。ファイルを読み込むのは呼ぶ側で、mdmark は指定された値だけを確認する。
+lead: 利用側の処理（`mdmark check`・MCP の `check`）が、索引と、索引のフォルダにある文書の本文を指定して、索引と文書のずれの一覧を受け取る。ファイルを読み込むのは呼ぶ側で、mdmark は指定された値だけを確認する。
 idempotent: true
 side_effects: なし（引数・索引・文書を書き換えない）
 request:

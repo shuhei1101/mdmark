@@ -103,7 +103,7 @@ response:
     description: Webview に HTML をもう一度入れたら解決する
 exceptions:
   - name: なし（正常終了）
-    condition: もう一度決めたバージョンと設定で描く。描けないときはプレビューを開く.ts の描けない理由と同じものを出す
+    condition: もう一度決めたバージョンと設定で描く。描けないときは、プレビューを開くときと同じ理由を出す
   - name: なし（プレビューが無い）
     condition: mdmark のパネルが 1 つも開いていない
     notes: 何もしない。コマンドは mdmark のプレビューが 1 つ以上開いているときだけコマンドパレットに出す

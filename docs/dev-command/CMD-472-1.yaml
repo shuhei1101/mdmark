@@ -182,6 +182,12 @@ categories:
       npm run fixtures:mermaid
       ```
 
+      公開ドキュメントのリファレンス（`docs/guide/` の設定・API・CLI・MCP・VSCode拡張機能）を設計書と `src/index.css` から生成する。インターフェース定義・設定・公開する CSS 変数を変えたら実行し、設計書と一緒に commit する（生成したページは直接編集しない）。公開できない記載と定義の漏れがあると、書き込まずに終了コード 1 で終わる（2026-12-22 に、5 ページの書き込みと終了コード 0、公開できない記載がある場合の終了コード 1 を確認した）。
+
+      ```bash
+      npm run docs:reference
+      ```
+
       `docs/` のフォルダの目次の原本（`index.yaml`）を変えたら、そのフォルダの `README.md` を AI Monitor の README の生成で再生成し、`index.yaml` と一緒に commit する（`--only` には `index.yaml` の拡張子を除いたパスを指定する）。
 
       ```bash

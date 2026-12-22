@@ -24,7 +24,6 @@ data_models:
       - name: sections
         type: readonly ReferenceSection[]
         description: 見出しの並び。`ReferenceSection` は 4 種類のセクションの union で、`kind` で区別する
-    status: planned
   - name: SectionBase
     title: セクションの共通の項目
     container: scripts/reference-page-definitions.ts
@@ -47,7 +46,6 @@ data_models:
         type: string | undefined
         description: 見出しに固有の説明文。記載した場合は、設計書の `lead` の代わりに掲載する
         notes: 1 つの設計書を複数の見出しに分ける場合と、設計書に `lead` にあたる文が無い場合に記載する
-    status: planned
   - name: InterfaceSection
     title: インターフェースのセクション
     container: scripts/reference-page-definitions.ts
@@ -78,7 +76,6 @@ data_models:
         type: "{ heading: string; parts: readonly ('request' | 'response' | 'exceptions' | 'constraints')[] } | undefined"
         description: 同じページのほかの見出しに任せる項目。`parts` の小見出しには、表の代わりに `heading` へのリンクを出す
         notes: 「プレビューを開く」（IF-472-22）や「プレビューを縮小」（IF-900-1）など、同じ設計書を元にする 2 つ目以降の見出しに記載する
-    status: planned
   - name: SettingsSection
     title: 設定のセクション
     container: scripts/reference-page-definitions.ts
@@ -102,7 +99,9 @@ data_models:
       - name: documentNotes
         type: readonly string[] | undefined
         description: 表の後ろに掲載する、設定の設計書の最上位の `notes` のキー（CFG-472-4 の `記載例` など）
-    status: planned
+      - name: data
+        type: 'readonly { heading: string; source: string }[] | undefined'
+        description: 表の後ろに `fields` の表を出すデータの設計書（`aliases` の行のキーの DATA-472-6）
   - name: CssVariableSection
     title: CSS 変数のセクション
     container: scripts/reference-page-definitions.ts
@@ -113,7 +112,6 @@ data_models:
       - name: kind
         type: "'css_variables'"
         description: 種類
-    status: planned
   - name: ConstraintSection
     title: 制約のセクション
     container: scripts/reference-page-definitions.ts
@@ -127,7 +125,6 @@ data_models:
       - name: items
         type: readonly string[]
         description: 掲載する制約の `item`
-    status: planned
   - name: ReferenceLimit
     title: 原本を指す上限
     container: scripts/reference-page-definitions.ts
@@ -143,7 +140,6 @@ data_models:
       - name: key
         type: string
         description: 非機能要件の `requirements[].id` か、モジュール構成の `constants[].name`
-    status: planned
   - name: UnpublishedSources
     title: 公開しない設計書とキー
     container: scripts/reference-page-definitions.ts
@@ -156,7 +152,6 @@ data_models:
       - name: settings
         type: Readonly<Record<string, string>>
         description: '`{設計書の ID}#{キー}` から、掲載しない理由を参照する表。設計書の全てのキーを掲載しない場合は `{設計書の ID}#*`'
-    status: planned
 constants:
   - name: REFERENCE_PAGES
     title: リファレンスのページの定義
@@ -170,7 +165,7 @@ constants:
         description: '記法の機能と画面を描く mod の設定（CFG-472-4）は `layout: table`、ほかの見出しは `layout: each`。mod の設定の配置場所と `projects` の重ね方は `intro` に記載する'
       - key: docs/guide/API.mark.md
         value: IF-472-26・27・29・30・31・32・34・35・36・37・48・51、IF-655-1、IF-793-1、IF-797-1〜5、IF-834-1、DATA-1000-1
-        description: バージョンの CSS 変数と差分の出し方の一覧は、`constraints` のセクションにする。文書を描く見出しは、MOD-843-1 の `DOCUMENT_STATE_LIMIT` を `limits` に持つ
+        description: カスタム要素の見出しは、プロパティの構造のデータの設計書を `data` に持つ。バージョンの CSS 変数と差分の出し方の一覧は、`constraints` のセクションにする。文書を描く見出しは、MOD-843-1 の `DOCUMENT_STATE_LIMIT` を `limits` に持つ
       - key: docs/guide/CLI.mark.md
         value: IF-472-42・33・49・38・39・28・4
         description: '`style: cli`'
@@ -183,14 +178,12 @@ constants:
     refs:
       - NFR-472-1#
       - MOD-843-1#constants[DOCUMENT_STATE_LIMIT]
-    status: planned
   - name: UNPUBLISHED_SOURCES
     title: 公開しない設計書とキーの一覧
     container: scripts/reference-page-definitions.ts
     usecase: 共通
     summary: フック・ワークフロー・スキルが呼ぶスクリプト・内部の関数のインターフェース定義と、開発者のみが使用する設定のキー
     value: UnpublishedSources
-    status: planned
   - name: PUBLIC_DOCUMENT_LINKS
     title: 設計書の名前からガイドのページを参照する表
     container: scripts/reference-page-definitions.ts
@@ -201,9 +194,6 @@ constants:
       - key: ER 図『索引』
         value: ./書き方/索引.mark.md
         description: 索引のキーの一覧
-      - key: データ『エイリアスの元の行』
-        value: ./設定.mark.md#エイリアスの元の行
-        description: 設定の `aliases` の行
       - key: ER 図『マーカーの設定の共通の決まり』
         value: ./書き方/記法.mark.md
         description: マーカーの引数の一覧
@@ -213,7 +203,6 @@ constants:
       - key: ER 図『エイリアス』
         value: ./API.mark.md#エイリアスを作る
         description: '`buildAliases` が作るエイリアスの構造'
-    status: planned
 notes:
   配置場所: |-
     判定フローチャート『設定値の置き場所』で、TypeScript の定数にする。
@@ -238,6 +227,18 @@ notes:
     | --- | --- | --- | --- |
     | `REFERENCE_PAGES`・型 | リファレンス・reference・ページの定義 | `plugin/guide-index.yaml`（ガイドの索引）・`docs/guide/files.yml`（ページの管理） | 別途新規作成する。見出しと設計書の対応を持つものは無い |
     | `UNPUBLISHED_SOURCES`・`PUBLIC_DOCUMENT_LINKS` | 公開・visibility・link | 設計書の `visibility`（インターフェース定義は全て `internal`） | 別途新規作成する。`visibility` は設計書の文書の公開範囲で、リファレンスへの掲載とは意味が異なる |
+
+    <!-- /table -->
+  掲載しない制約の選び方: |-
+    次の制約を `omitConstraints` に記載する。
+
+    <!-- table: {"kind": "data"} -->
+
+    | 設計書 | 掲載しない制約 |
+    | --- | --- |
+    | IF-472-35 | 記法・図・画面の部品ごとの操作と外観。記法と使用方法のページが持つ。引数の構造・外部ライブラリの読み込み・差分・コメント・配色・状態の保持と、掲載する制約が参照する制約は掲載する |
+    | IF-472-34 | 記法ごとの HTML の構造。許可する要素と URL・マーカーの場所・拡張と、掲載する制約が参照する制約は掲載する |
+    | VS Code 拡張機能のコマンド | Webview とのメッセージ・CSP など、拡張機能の中の処理。コマンドの表示とショートカットは `usage` が持つ |
 
     <!-- /table -->
 tags:

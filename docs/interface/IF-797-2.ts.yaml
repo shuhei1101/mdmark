@@ -345,7 +345,8 @@ constraints:
   - item: 型の配布
     constraint: '`MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・`MdmarkCommentQuoteDetail`・`MdmarkSelectionAction`・`MdmarkSelectionActionDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-comments`、`HTMLElementEventMap` に 5 つのイベントを加える'
   - item: イベントを送信した後の表示
-    constraint: 今のコメントの処理（`src/comments/`）は、保存・編集・削除の関数の戻り値でマーカーを付ける・吹き出しを書き換える・失敗の表示を出す。カスタム要素から付けるときは、戻り値を待たずに入力欄・編集欄・削除の確認を閉じ、表示を変えない指定を今のコメントの処理に追加する。`mountComments` と文書のコメントは今の扱いのまま
+    constraint: 保存・編集・削除のイベントを送信したら、アプリの処理の結果を待たずに入力欄・編集欄・削除の確認を閉じる。マーカー・吹き出しの表示は、アプリが `comments` を代入し直すまで変えず、失敗の表示も出さない
+    notes: 今のコメントの処理（`src/comments/`）は、保存・編集・削除の関数の戻り値でマーカーを付ける・吹き出しを書き換える・失敗の表示を出す。カスタム要素から付けるときは、戻り値を待たず、表示を変えない指定を今のコメントの処理に追加する。`mountComments` と文書のコメントは今の扱いのまま
   - item: アプリの入力欄
     constraint: '`externalForm` が `true` の要素は、コメントのボタンを押すと入力欄を開かずに `mdmark-comment-quote` を 1 回送信し、ボタンを閉じる。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。ボタンを出す条件（要素の中の文字を選んだときだけ）とマーカー・吹き出しは `false` のときと同じ'
   - item: 箇所の比べ方

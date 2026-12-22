@@ -453,7 +453,7 @@ notes:
     | --- | --- | --- |
     | 既定（明るい配色） | `@layer mdmark` の直下の `:root` の宣言 | 下の「既定」の 5 行に無い全ての変数 |
     | 既定 | `@layer mdmark` の直下の `.mdmark` の宣言 | `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap`・`--mdmark-comment-margin-width`・`--mdmark-color-border-muted` |
-    | 既定 | `pre.mdmark-code-foldable code` の宣言 | `--mdmark-code-fold-width` |
+    | 既定 | `@layer mdmark` の直下の `.mdmark` の中の、`pre.mdmark-code-foldable code` の宣言 | `--mdmark-code-fold-width` |
     | 既定 | `var()` の 2 つ目の引数 | `--mdmark-icon-inline-size`・`--mdmark-highlight-bg`・`--mdmark-diagram-box-shadow`・`--mdmark-h1-marker`・`--mdmark-h2-marker`・`--mdmark-h3-marker` |
     | 既定 | `src/map/packet.ts` の `var()` の 2 つ目の引数 | `--mdmark-map-packet-gray` |
     | 既定 | `@layer mdmark` の直下の `[data-packet-palette="accent"]` の `--mdmark-map-packet-palette-{n}` の宣言 | `--mdmark-map-packet-1`〜`--mdmark-map-packet-5` |

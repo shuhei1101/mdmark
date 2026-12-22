@@ -11,14 +11,12 @@ constants:
     usecase: 共通
     summary: リポジトリの直下からの、リファレンスの元にする設計書のフォルダ
     value: '["docs/interface", "docs/config", "docs/data", "docs/module", "docs/nonfunctional"]'
-    status: planned
   - name: GENERATED_NOTICE
     title: 生成したページの先頭に配置する文
     container: scripts/reference-pages.ts
     usecase: 共通
     summary: ページの 1 行目に配置する HTML コメント。英小文字の名前で始まらないため、mdmark のマーカーとして扱われない
     value: <!-- このページは npm run docs:reference が設計書から生成する。直接編集せず、設計書を修正して再実行する -->
-    status: planned
   - name: INTERNAL_REFERENCE_PATTERNS
     title: 公開するページに残せない記載
     container: scripts/reference-pages.ts
@@ -32,8 +30,8 @@ constants:
         value: /(?:インターフェース定義|設定|データ|モデリング|モジュール構成|部品設計|画面設計|単一 ?UC|非機能要件|ER 図|デザイン方針|外部ライブラリ)『[^』]+』/
         description: 設計書の種類と名前。公開する先へのリンクに変換できたものは残らない
       - key: source_path
-        value: /`(?:src|scripts|tests|vscode\/src|docs)\//
-        description: リポジトリの中のパス
+        value: /`(?:src|scripts|tests|vscode\/src|docs\/(?:{公開ドキュメントと設計書のフォルダ}))\//
+        description: リポジトリの中のパス。`docs/` は、このリポジトリにあるフォルダの中のみを対象にし、利用側の文書の例（`docs/guide.md` など）は対象にしない
       - key: issue_number
         value: /(?<![\w&\[`])#\d{1,4}(?![\w-])/
         description: Issue・PR の番号。行内のコードの色の値は該当しない
@@ -44,15 +42,17 @@ constants:
         value: /制約(?:の)?[『「][^』」]+[』」]/
         description: 制約の項目への参照。掲載した制約へのリンクに変換できたものは残らない
       - key: design_file
-        value: /\S+\.ts の/
-        description: 設計書をファイル名で指す記載（`文書を描く.ts の制約` など）
+        value: /[^\s`]+\.ts (?=[のがとはを])/
+        description: 設計書をファイル名で指す記載（`文書を描く.ts の制約` など）。公開する先へのリンクに変換できたものは残らない
       - key: decision_log
         value: /確認ログ/
         description: PR ドキュメントの確認ログ
       - key: test_method
         value: /(?:単体|結合)テスト/
         description: テストの方法
-    status: planned
+      - key: design_kind
+        value: /(?:モジュール構成|画面設計|部品設計)(?!『)/
+        description: 名前を持たない、設計書の種類への参照
 functions:
   - name: loadDesignDocuments
     title: 設計書を読み込む
@@ -81,7 +81,6 @@ functions:
         condition: '`docs/interface/` に `id` を持つ YAML 1 つと `index.yaml`、`docs/config/` に `id` を持つ YAML 1 つ'
         mock: 一時フォルダ
         expected: 表のキーが 2 つの設計書の ID のみ
-    status: planned
   - name: renderReferencePages
     title: リファレンスのページを組み立てる
     kind: 関数
@@ -100,7 +99,7 @@ functions:
       type: '{ pages: { path: string; content: string }[]; problems: string[] }'
       description: ページのパスと中身（末尾に改行を 1 つ持つ）と、修正が要る箇所の文。問題が無ければ `problems` は空
     process: |-
-      1. 全てのページの定義から、セクションごとに公開する先（`ReferenceLink`）を定義の順に作る。掲載する制約は、制約の小見出しへのリンクを `constraints` に持つ（小見出しの無い設定のセクションと制約のセクションは、セクションの見出しへのリンク）。見出しの ID は `slugify` で作り、`used` はページごとに新規作成する。`publicLinks` の行を加える
+      1. 全てのページの定義から、セクションごとに公開する先（`ReferenceLink`）を定義の順に作る。掲載する制約は、制約の小見出しへのリンクを `constraints` に持つ（小見出しの無い設定のセクションと制約のセクションは、セクションの見出しへのリンク）。見出しの ID は `slugify` で作り、`used` はページごとに新規作成する。セクションの `data` の設計書も、その表の見出しへのリンクを持つ公開する先にする。`publicLinks` の行を加える
       2. ページごとに、`GENERATED_NOTICE`・`# {title}`・`lead`・`## 一覧` の表・セクションの順に並べる。一覧の表は、見出しへのリンク・`label`・`summary` の 3 列にする
       3. セクションは、`kind` ごとの関数で組み立てる
       4. 組み立てた文の設計書の参照をリンクに変換し、残った記載を、ページと見出しを添えて `problems` に加える（設計書の参照を変換する）
@@ -141,7 +140,6 @@ functions:
       - MOD-1000-3#data_models[CssValues]
     refs:
       - MOD-1000-2#data_models[ReferencePage]
-    status: planned
     exceptions:
       - name: Error
         condition: '`sameAs.heading` の見出しが同じページに無い'
@@ -155,7 +153,7 @@ functions:
     summary: インターフェース定義 1 つから、説明・リクエスト・レスポンス・エラー・決まりのセクションを組み立てる
     description: |-
       小見出しは、`style` が `call` の場合は `リクエスト`・`レスポンス`・`エラー`、`cli` の場合は `使用方法`・`引数`・`終了コード`、`command` の場合は `使用方法`・`引数`・`エラー` にする。
-      `request`・`response`・`exceptions` の `notes` は、説明の後ろに続ける。
+      `request`・`response` の `constraints`・`notes` は、説明の後ろに続ける。
       `constraints` の `notes`・`decided_by`・`reason` と、`flows`・`callers`・`refs`・`status` は掲載しない。
     scope: public
     is_async: false
@@ -169,9 +167,9 @@ functions:
       description: '`## {heading}` から始まる Markdown'
     process: |-
       1. `lead`（`intro` があれば `intro`）と、定義にある場合は `usage` を記載する。`sameAs.parts` にある項目は、以降の手順の中身の代わりに、`sameAs.heading` へのリンクと「と同じ。」を出す
-      2. `request` を、名前・必須 / 任意・型・既定・説明の表にし、`request_example` を続ける
-      3. `response` を名前・型・説明の表にし、`response_example`・`response_notes` を続ける。`response` が無ければ「なし。」にする。`cli` では、出力の説明として `lead` の後ろに配置する
-      4. `exceptions` を発生条件・内容の表にし、`error_format` を続ける
+      2. `request` を、名前・必須 / 任意・型・既定・説明・例の表にし、`request_example` を続ける。`request` が無ければ「なし。」にする
+      3. `response` を名前・型・説明・例の表にし、`response_example`・`response_notes` を続ける。`response` が無ければ「なし。」にする。`cli` では、出力の説明として `lead` の後ろに配置する。`command` では、拡張機能の中で使用する値のため掲載しない
+      4. `exceptions` を名前・発生条件・内容（`notes`）の表にし、`error_format` を続ける
       5. `constraints` のうち `omitConstraints` に無いものを、`### 決まり` の下に、`item` を小見出しにして並べる
       6. `data` の設計書ごとに、`fields` のキー・必須・型・既定・説明の表を `### {heading}` で続ける
       7. `limits` があれば、名前と原本の値の表を `### 上限` で続ける（原本の値を読み込む）
@@ -228,7 +226,6 @@ functions:
       - '#functions[readLimit]'
     refs:
       - MOD-1000-2#data_models[InterfaceSection]
-    status: planned
   - name: renderSettingsSection
     title: 設定のセクションを組み立てる
     kind: 関数
@@ -249,10 +246,10 @@ functions:
     process: |-
       1. `intro` があれば記載する
       2. `layout` が `each` の場合、キーごとに `description` と、型・既定・許可する値・省いた場合・反映の属性の表を並べる。キーが 2 つ以上なら、キーを小見出しにする
-      3. `layout` が `table` の場合、キー・型・既定・許可する値・説明の 1 つの表にする
+      3. `layout` が `table` の場合、キー・型・既定・許可する値・説明・反映の 1 つの表にする
       4. どちらも、キーの `notes` の `補足`・`記載例` のみを続ける
       5. `constraints` の制約を、`renderConstraintSection` と同じように段落で続ける
-      6. `documentNotes` にある、設計書の最上位の `notes` を続ける
+      6. `documentNotes` にある、設計書の最上位の `notes` と、`data` の設計書のキーの表を続ける
       7. `reload` は、`immediate` を「即時」、`reload` を「再読み込み」、`restart` を「再起動」に変換する。ほかの値は `Error` を投げる
     exceptions:
       - name: Error
@@ -312,7 +309,6 @@ functions:
       - '#functions[renderConstraintSection]'
     refs:
       - MOD-1000-2#data_models[SettingsSection]
-    status: planned
   - name: renderCssVariableSection
     title: CSS 変数のセクションを組み立てる
     kind: 関数
@@ -357,14 +353,13 @@ functions:
     refs:
       - DATA-1000-1#
       - MOD-1000-2#data_models[CssVariableSection]
-    status: planned
   - name: renderConstraintSection
     title: 制約のセクションを組み立てる
     kind: 関数
     container: scripts/reference-pages.ts
     usecase: 共通
     role: 処理
-    summary: インターフェース定義の制約のうち、`items` にある項目の `constraint` を、その順に段落で並べる
+    summary: インターフェース定義の制約のうち、`items` にある項目の `constraint` を、その順に段落で並べる。`intro` があれば前に配置する
     scope: public
     is_async: false
     args:
@@ -395,7 +390,6 @@ functions:
         exception: 定義が指す制約の項目が設計書に無い
     refs:
       - MOD-1000-2#data_models[ConstraintSection]
-    status: planned
   - name: linkDesignReferences
     title: 設計書の参照を変換する
     kind: 関数
@@ -420,11 +414,13 @@ functions:
          | --- | --- |
          | `インターフェース定義『名前』の制約『項目』`・`名前.ts の制約『項目』`（項目は `「」` でもよい） | 名前が同じで、その制約を掲載したもの |
          | `制約『項目』`・`制約「項目」` | `source` が同じで、その制約を掲載したもの |
+         | `名前.ts`（後ろに助詞が続くもの） | 名前が同じインターフェース定義 |
          | `種類『名前』` | 名前が同じもの |
 
+         `制約の「A」「B」` のように項目を続けて並べた参照は、全ての項目のリンク先が決まる場合のみ変換する
       2. 候補が 2 つ以上あれば、`page` が同じものに絞る。同じページに無ければ絞らない
       3. 候補の `source` が 1 つなら、最初の候補へのリンク `[名前](リンク先)` に変換する。候補が無いか、`source` が 2 つ以上残れば変換しない
-      4. コードブロックと変換してできたリンクを除く文を `INTERNAL_REFERENCE_PATTERNS` で検索し、該当した文字列を並べる。変換しなかった参照もここで該当する
+      4. コードブロックとリンク（`id:` のリンクは残す）を除く文を `INTERNAL_REFERENCE_PATTERNS` で検索し、該当した文字列を並べる。変換しなかった参照もここで該当する
     unit_tests:
       - name: test_link_design_references
         case: 正常
@@ -435,9 +431,9 @@ functions:
       - name: test_link_design_references_when_internal
         case: 正常
         summary: 公開できない記載を返却する
-        condition: 部品設計の名前・`モデリング『map の補足』`・設計書の ID・`src/` のパス・Issue の番号・`確認ログ`・`結合テスト` を含む文と、空の並び
+        condition: 部品設計の名前・`モデリング『map の補足』`・設計書の ID・`src/` のパス・Issue の番号・`確認ログ`・`結合テスト`・`文書を描く.ts と`・`モジュール構成で`・`id:` のリンクを含む文と、空の並び
         mock: なし
-        expected: '`rest` が 7 件'
+        expected: '`rest` が 10 件'
       - name: test_link_design_references_ignores_code
         case: 正常
         summary: 色の値とコードブロックを対象にしない
@@ -468,7 +464,6 @@ functions:
         condition: 同じ名前の公開する先 2 つと、どちらでもないページの、制約を指定しない参照
         mock: なし
         expected: 文が変わらず、`rest` にその参照がある
-    status: planned
   - name: findUncoveredSources
     title: 定義の漏れを検査する
     kind: 関数
@@ -509,7 +504,6 @@ functions:
         condition: '`unpublished.interfaces` に設計書の無い ID'
         mock: なし
         expected: その ID を含む文の 1 件
-    status: planned
   - name: readLimit
     title: 原本の値を読み込む
     kind: 関数
@@ -533,7 +527,6 @@ functions:
         message: '{ID} の {名前} がありません'
     refs:
       - MOD-1000-2#data_models[ReferenceLimit]
-    status: planned
     unit_tests:
       - name: test_read_limit_when_missing
         case: 異常
@@ -583,7 +576,6 @@ functions:
         condition: 2 列目の値がコードブロックを含む行
         mock: なし
         expected: 表のセルが `表の後に記載` で、表の後ろにコードブロックがある
-    status: planned
     callees:
       - MOD-472-218#functions[tableToMarkdown]
   - name: main
@@ -629,7 +621,6 @@ functions:
       - MOD-1000-3#functions[readCssValues]
     refs:
       - MOD-1000-2#constants[REFERENCE_PAGES]
-    status: planned
 notes:
   ずれの検査: |-
     リファレンスのページと設計書のずれは、単体テスト `test_reference_pages_up_to_date` が検出する。検査専用のコマンドは作らない。
@@ -687,4 +678,3 @@ data_models:
       - name: constraints
         type: ReadonlyMap<string, string>
         description: 掲載した制約の `item` から、その小見出しへのリンク先を参照する表
-    status: planned
