@@ -69,6 +69,8 @@ fail した[全件実行](https://github.com/shuhei1101/mdmark/actions/runs/5099
 | 1 回目の全件実行 | `release.test.ts` の 2 件 | 期待値のバージョン `0.4.0` の更新が漏れていた。`0.4.1` に修正した |
 | 1 回目の全件実行 | `test_error_when_switch_fails` | 失敗した後に、前の HTML が読み込み直されて `b.md` を描く動作が、`IF-472-21` の期待値と違った。期待値を実際の動作に合わせ、やり直しは HTML の `<base>` で確認する |
 | 2 回目の繰り返し（`1.141.0` の 40 回のうち 1 回） | `test_normal_when_diff_modified_side` の `inspect の応答が来ない` | 下の説明のとおり、拡張機能を修正した |
+| レビューの指摘の修正中の手元の実行（1 回） | `test_normal_when_editor_switched` の `0 行に戻らない` | テストの補助関数 `revealAtTop` が、スクロールが始まる前の位置を止まった位置とみなしていた。始まるまで待つようにした |
+| レビューの指摘の修正中の全件実行（`2b68346b` で 2 回） | クリックを使うテスト 4 件と 3 件 | `injectClickRelay` の共通化で、クリックの中継のスクリプトがテストのファイルの数だけ重なって入った。差し替える前の setter を使う形に戻した |
 
 拡張機能は、切り替えの初めに `localResourceRoots` を設定し、設定ファイルなどの読み込みを待ってから HTML を入れていた。
 VS Code は `localResourceRoots` を設定すると今の HTML を読み込み直すため、待ちが長いと前の HTML から `ready` が届き、そこに替えた先の Markdown を描く。
@@ -80,6 +82,9 @@ VS Code は `localResourceRoots` を設定すると今の HTML を読み込み�
 
 繰り返しで出た 1 回の fail が、この順で起きたことの直接の記録は無い（記録を加えた 100 回では再現しなかった）。
 
+設定と HTML の入れ替えの間に待ちが無いことは、`test_normal_when_editor_switched` で確認する。
+設定の時点を修正前に戻すと、このテストは 2 回とも fail した。
+
 ## 設計書の確定コミット
 
 | 工程 | 範囲 | 補足 |
@@ -90,6 +95,7 @@ VS Code は `localResourceRoots` を設定すると今の HTML を読み込み�
 | モジュール構成設計 | `97d4a866..f0f24ea8` | レビューの指摘の修正 |
 | 実装 | `f0f24ea8..3da71c58` | `MOD-472-90` の `renderNow` で、閉じられたかの確認を先にする（合格の提案の反映） |
 | 結合テスト作成 | `3da71c58..e499c6cb` | `IF-472-21` の追従に失敗した後の動作と、`MOD-472-90` の `localResourceRoots` を設定する時点の修正。develop の取り込みを含む |
+| 結合テスト作成 | `e499c6cb..fb39556c` | レビューの指摘の修正（`IF-472-21` に、待ちを挟まない制約と、追従に失敗した後の期待値を記載） |
 
 ## テスト結果
 
@@ -104,7 +110,7 @@ VS Code は `localResourceRoots` を設定すると今の HTML を読み込み�
 `panel.ts` を最後に変更する前の全件実行も全て pass した（`テスト結果/20261222191610_7553494c_単体テスト.log`）。
 手元の全件実行では、この PR が変更しないコードのブラウザのテスト 3 件が間欠的に fail した（[#997](https://github.com/shuhei1101/mdmark/issues/997)）。
 実装の前の Red のログは `テスト結果/20261222185326_6fe2e66d_単体テスト.log`、lint のログは `テスト結果/20261222190117_3da71c58_lint.log`。
-`panel.ts` を最後に変更した後の lint のログは `テスト結果/20261222201405_f844067d_lint.log`。
+最後の変更の後の lint のログは `テスト結果/20261222210910_740fa7b1_lint.log`。
 lint は、git 管理外の `vscode/.vscode-test/` を除くと違反が無い（[#996](https://github.com/shuhei1101/mdmark/issues/996)）。
 
 `manager.ts`・`panel.ts` は `vscode` を import するため単体テストを持たず、結合テストで確認する。
@@ -128,6 +134,8 @@ lint は、git 管理外の `vscode/.vscode-test/` を除くと違反が無い�
 | `docs/pr/991/テスト結果/20261222201405_f844067d_lint.log` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
 | `docs/pr/991/テスト結果/20261222201554_f844067d_結合テスト.log` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
 | `docs/pr/991/テスト結果/20261222201839_f844067d_単体テスト.log` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/テスト結果/20261222210910_740fa7b1_lint.log` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
+| `docs/pr/991/テスト結果/20261222211633_740fa7b1_結合テスト.log` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
 | `docs/pr/991/反映作業/VS Code 拡張機能の入れ替え/dry-run.log` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
 | `docs/pr/991/反映作業/VS Code 拡張機能の入れ替え/実行.sh` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
 | `docs/pr/991/反映作業/VS Code 拡張機能の入れ替え/疎通確認.sh` | R7（設計書・PR ドキュメントで、結合テストが参照しない） | - | - |
@@ -153,7 +161,7 @@ VS Code 拡張機能の結合テストは、VS Code の 1 回の起動で全て�
 
 | ファイル | メソッド | 変更種別 | 結果 | 補足 |
 | --- | --- | --- | --- | --- |
-| [vscode/tests/integration/preview-rerender.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/preview-rerender.test.ts) | 全実行 | 変更 | ✓ | `test_error_when_switch_fails`・`test_error_when_render_fails`・`test_error_when_switch_render_fails` を追加し、`test_normal_when_diff_modified_side` を修正<br>`テスト結果/20261222201554_f844067d_結合テスト.log` |
+| [vscode/tests/integration/preview-rerender.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/preview-rerender.test.ts) | 全実行 | 変更 | ✓ | `test_error_when_switch_fails`・`test_error_when_render_fails`・`test_error_when_switch_render_fails` を追加し、`test_normal_when_diff_modified_side` を修正。`test_normal_when_editor_switched` に、設定と HTML の入れ替えの間の待ちの確認を追加<br>`テスト結果/20261222211633_740fa7b1_結合テスト.log` |
 | [vscode/tests/integration/release.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/release.test.ts) | 全実行 | 変更 | ✓ | バージョンの期待値を `0.4.1` に修正。上と同じログ |
 | `vscode/tests/integration/` のほかの 11 ファイル | 全実行 | 実行のみ | ✓ | 上と同じログ |
 
@@ -161,6 +169,7 @@ VS Code 拡張機能の結合テストは、VS Code の 1 回の起動で全て�
 
 | 確認 | 結果 |
 | --- | --- |
-| 繰り返しの実行 | `1.141.0`・`stable`（`1.151.1`）とも、並列数 1 で 40 回全て pass。`変更後の側の render が送信されない` は 0 件（端末の load average は 40〜60） |
-| 全件実行 | [ランナーの実行](https://github.com/shuhei1101/mdmark/actions/runs/51041903110)で、2 つのバージョンとも 111 件全て pass |
+| 繰り返しの実行 | `1.141.0`・`stable`（`1.151.1`）とも、並列数 1 で 40 回全て pass。`変更後の側の render が送信されない` は 0 件（端末の load average は 40〜60。`f844067d` で実行し、その後に `src/` の変更は無い。`テスト結果/20261222201554_f844067d_結合テスト.log`） |
+| 指摘で修正したテストの繰り返し | `test_normal_when_editor_switched`・`test_error_when_switch_fails` も、2 つのバージョンとも 40 回ずつ全て pass（`2b68346b`） |
+| 全件実行 | [ランナーの実行](https://github.com/shuhei1101/mdmark/actions/runs/51053702983)で、2 つのバージョンとも 111 件全て pass |
 | 別の理由の fail | 途中の実行で出た fail は「確認の途中で見つかった別の fail」のとおり修正し、両方をやり直した |

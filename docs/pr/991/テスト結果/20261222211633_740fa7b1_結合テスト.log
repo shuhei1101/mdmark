@@ -1,0 +1,1813 @@
+# 結合テスト（commit: 740fa7b1）
+# VS Code の起動時の ChatModelSelection・AgentHost の行は省いた
+
+$ gh workflow run test.yml --ref fix/vscode/diff-modified-side-follow -f layer=integration -f paths=vscode/tests/integration
+# https://github.com/shuhei1101/mdmark/actions/runs/51053702983
+test	Set up job	﻿2026-12-22T12:09:22.2325074Z Current runner version: '2.338.2'
+test	Set up job	2026-12-22T12:09:22.2346384Z ##[group]Runner Image Provisioner
+test	Set up job	2026-12-22T12:09:22.2347173Z Hosted Compute Agent
+test	Set up job	2026-12-22T12:09:22.2347657Z Version: 20261207.648
+test	Set up job	2026-12-22T12:09:22.2348230Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+test	Set up job	2026-12-22T12:09:22.2348825Z Build Date: 2026-12-07T12:11:09Z
+test	Set up job	2026-12-22T12:09:22.2349382Z Worker ID: {f4bfd2c3-e4c5-4cc7-ae6e-983ab631fc35}
+test	Set up job	2026-12-22T12:09:22.2350053Z Region: eastus2
+test	Set up job	2026-12-22T12:09:22.2350510Z Cloud: Azure
+test	Set up job	2026-12-22T12:09:22.2351174Z ##[endgroup]
+test	Set up job	2026-12-22T12:09:22.2352958Z ##[group]Operating System
+test	Set up job	2026-12-22T12:09:22.2354016Z Ubuntu
+test	Set up job	2026-12-22T12:09:22.2354707Z 26.04.1
+test	Set up job	2026-12-22T12:09:22.2355305Z LTS
+test	Set up job	2026-12-22T12:09:22.2355912Z ##[endgroup]
+test	Set up job	2026-12-22T12:09:22.2356687Z ##[group]Runner Image
+test	Set up job	2026-12-22T12:09:22.2357457Z Image: ubuntu-26.04
+test	Set up job	2026-12-22T12:09:22.2358178Z Version: 20261214.36.1
+test	Set up job	2026-12-22T12:09:22.2359195Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+test	Set up job	2026-12-22T12:09:22.2360616Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+test	Set up job	2026-12-22T12:09:22.2361412Z ##[endgroup]
+test	Set up job	2026-12-22T12:09:22.2362327Z ##[group]GITHUB_TOKEN Permissions
+test	Set up job	2026-12-22T12:09:22.2364303Z Contents: read
+test	Set up job	2026-12-22T12:09:22.2364854Z Metadata: read
+test	Set up job	2026-12-22T12:09:22.2365317Z ##[endgroup]
+test	Set up job	2026-12-22T12:09:22.2366979Z Secret source: Actions
+test	Set up job	2026-12-22T12:09:22.2367823Z Cache mode: write
+test	Set up job	2026-12-22T12:09:22.2368425Z Prepare workflow directory
+test	Set up job	2026-12-22T12:09:22.2922308Z Prepare all required actions
+test	Set up job	2026-12-22T12:09:22.3004574Z Getting action download info
+test	Set up job	2026-12-22T12:09:22.5877102Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+test	Set up job	2026-12-22T12:09:23.0430893Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+test	Set up job	2026-12-22T12:09:23.1524676Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+test	Set up job	2026-12-22T12:09:23.2922705Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+test	Set up job	2026-12-22T12:09:23.6845503Z Complete job name: test
+test	ブランチを取得する	﻿2026-12-22T12:09:23.7666892Z ##[group]Run actions/checkout@v4
+test	ブランチを取得する	2026-12-22T12:09:23.7668073Z with:
+test	ブランチを取得する	2026-12-22T12:09:23.7669034Z   repository: shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T12:09:23.7677023Z   token: ***
+test	ブランチを取得する	2026-12-22T12:09:23.7677790Z   ssh-strict: true
+test	ブランチを取得する	2026-12-22T12:09:23.7678673Z   ssh-user: git
+test	ブランチを取得する	2026-12-22T12:09:23.7679529Z   persist-credentials: true
+test	ブランチを取得する	2026-12-22T12:09:23.7680446Z   clean: true
+test	ブランチを取得する	2026-12-22T12:09:23.7681219Z   sparse-checkout-cone-mode: true
+test	ブランチを取得する	2026-12-22T12:09:23.7682162Z   fetch-depth: 1
+test	ブランチを取得する	2026-12-22T12:09:23.7682906Z   fetch-tags: false
+test	ブランチを取得する	2026-12-22T12:09:23.7683846Z   show-progress: true
+test	ブランチを取得する	2026-12-22T12:09:23.7684637Z   lfs: false
+test	ブランチを取得する	2026-12-22T12:09:23.7685430Z   submodules: false
+test	ブランチを取得する	2026-12-22T12:09:23.7686204Z   set-safe-directory: true
+test	ブランチを取得する	2026-12-22T12:09:23.7687079Z   allow-unsafe-pr-checkout: false
+test	ブランチを取得する	2026-12-22T12:09:23.7688245Z env:
+test	ブランチを取得する	2026-12-22T12:09:23.7688956Z   LAYER: integration
+test	ブランチを取得する	2026-12-22T12:09:23.7689779Z   PATHS: vscode/tests/integration
+test	ブランチを取得する	2026-12-22T12:09:23.7690883Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:09:23.8500031Z Syncing repository: shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T12:09:23.8502520Z ##[group]Getting Git version info
+test	ブランチを取得する	2026-12-22T12:09:23.8504197Z Working directory is '/home/runner/work/mdmark/mdmark'
+test	ブランチを取得する	2026-12-22T12:09:23.8505903Z [command]/usr/bin/git version
+test	ブランチを取得する	2026-12-22T12:09:23.8506792Z git version 2.56.1
+test	ブランチを取得する	2026-12-22T12:09:23.8510261Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:09:23.8520683Z Temporarily overriding HOME='/home/runner/work/_temp/53ff4a8e-dc5a-4cef-b356-593514766229' before making global git config changes
+test	ブランチを取得する	2026-12-22T12:09:23.8523039Z Adding repository directory to the temporary git global config as a safe directory
+test	ブランチを取得する	2026-12-22T12:09:23.8525329Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/mdmark/mdmark
+test	ブランチを取得する	2026-12-22T12:09:24.1072501Z Deleting the contents of '/home/runner/work/mdmark/mdmark'
+test	ブランチを取得する	2026-12-22T12:09:24.1076552Z ##[group]Initializing the repository
+test	ブランチを取得する	2026-12-22T12:09:24.1080938Z [command]/usr/bin/git init /home/runner/work/mdmark/mdmark
+test	ブランチを取得する	2026-12-22T12:09:24.1202639Z hint: Using 'master' as the name for the initial branch. This default branch name
+test	ブランチを取得する	2026-12-22T12:09:24.1203553Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test	ブランチを取得する	2026-12-22T12:09:24.1204246Z hint: to use in all of your new repositories, which will suppress this warning,
+test	ブランチを取得する	2026-12-22T12:09:24.1204684Z hint: call:
+test	ブランチを取得する	2026-12-22T12:09:24.1204888Z hint:
+test	ブランチを取得する	2026-12-22T12:09:24.1205241Z hint: 	git config --global init.defaultBranch <name>
+test	ブランチを取得する	2026-12-22T12:09:24.1205714Z hint:
+test	ブランチを取得する	2026-12-22T12:09:24.1206025Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test	ブランチを取得する	2026-12-22T12:09:24.1206483Z hint: 'development'. The just-created branch can be renamed via this command:
+test	ブランチを取得する	2026-12-22T12:09:24.1206827Z hint:
+test	ブランチを取得する	2026-12-22T12:09:24.1207071Z hint: 	git branch -m <name>
+test	ブランチを取得する	2026-12-22T12:09:24.1207366Z hint:
+test	ブランチを取得する	2026-12-22T12:09:24.1207689Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test	ブランチを取得する	2026-12-22T12:09:24.1215277Z Initialized empty Git repository in /home/runner/work/mdmark/mdmark/.git/
+test	ブランチを取得する	2026-12-22T12:09:24.1223636Z [command]/usr/bin/git remote add origin https://github.com/shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T12:09:24.1263939Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:09:24.1264547Z ##[group]Disabling automatic garbage collection
+test	ブランチを取得する	2026-12-22T12:09:24.1267649Z [command]/usr/bin/git config --local gc.auto 0
+test	ブランチを取得する	2026-12-22T12:09:24.1293055Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:09:24.1293642Z ##[group]Setting up auth
+test	ブランチを取得する	2026-12-22T12:09:24.1298622Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	ブランチを取得する	2026-12-22T12:09:24.1324662Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	ブランチを取得する	2026-12-22T12:09:24.1705833Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	ブランチを取得する	2026-12-22T12:09:24.1731814Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	ブランチを取得する	2026-12-22T12:09:24.1961307Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	ブランチを取得する	2026-12-22T12:09:24.1988887Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	ブランチを取得する	2026-12-22T12:09:24.2228704Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test	ブランチを取得する	2026-12-22T12:09:24.2262156Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:09:24.2262847Z ##[group]Fetching the repository
+test	ブランチを取得する	2026-12-22T12:09:24.2269350Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +740fa7b122069e4f5dbcb3925ea37d60925a0d6e:refs/remotes/origin/fix/vscode/diff-modified-side-follow
+test	ブランチを取得する	2026-12-22T12:09:27.8055625Z From https://github.com/shuhei1101/mdmark
+test	ブランチを取得する	2026-12-22T12:09:27.8056442Z  * [new ref]         740fa7b122069e4f5dbcb3925ea37d60925a0d6e -> origin/fix/vscode/diff-modified-side-follow
+test	ブランチを取得する	2026-12-22T12:09:27.8060600Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:09:27.8061111Z ##[group]Determining the checkout info
+test	ブランチを取得する	2026-12-22T12:09:27.8084829Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:09:27.8085614Z [command]/usr/bin/git sparse-checkout disable
+test	ブランチを取得する	2026-12-22T12:09:27.8785875Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test	ブランチを取得する	2026-12-22T12:09:27.8877930Z ##[group]Checking out the ref
+test	ブランチを取得する	2026-12-22T12:09:27.8884416Z [command]/usr/bin/git checkout --progress --force -B fix/vscode/diff-modified-side-follow refs/remotes/origin/fix/vscode/diff-modified-side-follow
+test	ブランチを取得する	2026-12-22T12:09:28.5386549Z Switched to a new branch 'fix/vscode/diff-modified-side-follow'
+test	ブランチを取得する	2026-12-22T12:09:28.5391708Z branch 'fix/vscode/diff-modified-side-follow' set up to track 'origin/fix/vscode/diff-modified-side-follow'.
+test	ブランチを取得する	2026-12-22T12:09:28.5429593Z ##[endgroup]
+test	ブランチを取得する	2026-12-22T12:09:28.5470875Z [command]/usr/bin/git log -1 --format=%H
+test	ブランチを取得する	2026-12-22T12:09:28.5492838Z 740fa7b122069e4f5dbcb3925ea37d60925a0d6e
+test	Node をインストールする	﻿2026-12-22T12:09:28.6122248Z ##[group]Run actions/setup-node@v4
+test	Node をインストールする	2026-12-22T12:09:28.6122528Z with:
+test	Node をインストールする	2026-12-22T12:09:28.6122690Z   node-version: 24
+test	Node をインストールする	2026-12-22T12:09:28.6122859Z   always-auth: false
+test	Node をインストールする	2026-12-22T12:09:28.6123031Z   check-latest: false
+test	Node をインストールする	2026-12-22T12:09:28.6125243Z   token: ***
+test	Node をインストールする	2026-12-22T12:09:28.6125416Z env:
+test	Node をインストールする	2026-12-22T12:09:28.6125578Z   LAYER: integration
+test	Node をインストールする	2026-12-22T12:09:28.6125775Z   PATHS: vscode/tests/integration
+test	Node をインストールする	2026-12-22T12:09:28.6125978Z ##[endgroup]
+test	Node をインストールする	2026-12-22T12:09:28.7254133Z Found in cache @ /opt/hostedtoolcache/node/24.24.0/x64
+test	Node をインストールする	2026-12-22T12:09:28.7257660Z (node:2120) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Node をインストールする	2026-12-22T12:09:28.7258490Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Node をインストールする	2026-12-22T12:09:28.7259738Z ##[group]Environment details
+test	Node をインストールする	2026-12-22T12:09:29.1015761Z node: v24.24.0
+test	Node をインストールする	2026-12-22T12:09:29.1016183Z npm: 11.21.3
+test	Node をインストールする	2026-12-22T12:09:29.1016450Z yarn: 1.22.22
+test	Node をインストールする	2026-12-22T12:09:29.1017133Z ##[endgroup]
+test	Ubuntu の apt のリポジトリを有効にする	﻿2026-12-22T12:09:29.1130352Z ##[group]Run if apt-cache policy | grep -q 'ubuntu.com'; then
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1130803Z if apt-cache policy | grep -q 'ubuntu.com'; then
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1131078Z   exit 0
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1131249Z fi
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1131419Z . /etc/os-release
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1131707Z sudo tee /etc/apt/sources.list.d/ubuntu.sources > /dev/null <<EOF
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1132002Z Types: deb
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1132220Z URIs: http://archive.ubuntu.com/ubuntu
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1132644Z Suites: ${VERSION_CODENAME} ${VERSION_CODENAME}-updates ${VERSION_CODENAME}-backports
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1133040Z Components: main restricted universe multiverse
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1133360Z Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1133963Z 
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1134122Z Types: deb
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1134331Z URIs: http://security.ubuntu.com/ubuntu
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1134630Z Suites: ${VERSION_CODENAME}-security
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1134896Z Components: main restricted universe multiverse
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1135206Z Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1135469Z EOF
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1135635Z sudo apt-get update
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1177902Z shell: /usr/bin/bash -e {0}
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1178147Z env:
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1178311Z   LAYER: integration
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1178503Z   PATHS: vscode/tests/integration
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:29.1178704Z ##[endgroup]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:32.7644106Z Get:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:32.7869908Z Get:2 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [230 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:32.7988050Z Get:3 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [243 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:32.8608822Z Get:4 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:32.9550101Z Get:5 http://security.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [864 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.0269145Z Get:6 http://security.ubuntu.com/ubuntu resolute-security/main Translation-en [189 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.0462201Z Get:7 http://security.ubuntu.com/ubuntu resolute-security/main amd64 c-n-f Metadata [4616 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.0638218Z Get:8 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [684 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.0673637Z Get:9 http://archive.ubuntu.com/ubuntu resolute InRelease [136 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.0901669Z Get:10 http://security.ubuntu.com/ubuntu resolute-security/restricted Translation-en [144 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.1089410Z Get:11 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64 c-n-f Metadata [396 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.1277782Z Get:12 http://security.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [628 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.1531706Z Get:13 http://security.ubuntu.com/ubuntu resolute-security/universe Translation-en [127 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.1723219Z Get:14 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 c-n-f Metadata [3552 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.1900319Z Get:15 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.2077643Z Get:16 http://security.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.2252619Z Get:17 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.6371001Z Get:18 http://archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:33.8557810Z Get:19 http://archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:34.0571145Z Get:20 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 Packages [1483 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:34.6042720Z Get:21 http://archive.ubuntu.com/ubuntu resolute/main Translation-en [524 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:34.7607711Z Get:22 http://archive.ubuntu.com/ubuntu resolute/main amd64 c-n-f Metadata [32.4 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:34.8883951Z Get:23 http://archive.ubuntu.com/ubuntu resolute/restricted amd64v3 Packages [152 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:35.0230839Z Get:24 http://archive.ubuntu.com/ubuntu resolute/restricted Translation-en [25.8 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:35.1504100Z Get:25 http://archive.ubuntu.com/ubuntu resolute/restricted amd64 c-n-f Metadata [388 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:35.2770539Z Get:26 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 Packages [16.3 MB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:36.1751996Z Get:27 http://archive.ubuntu.com/ubuntu resolute/universe Translation-en [6329 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:36.5650808Z Get:28 http://archive.ubuntu.com/ubuntu resolute/universe amd64 c-n-f Metadata [313 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:36.6951106Z Get:29 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64v3 Packages [291 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:36.8252744Z Get:30 http://archive.ubuntu.com/ubuntu resolute/multiverse Translation-en [127 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:37.0107205Z Get:31 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64 c-n-f Metadata [8276 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:37.3049302Z Get:32 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1090 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:37.4558247Z Get:33 http://archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [238 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:37.5858218Z Get:34 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 c-n-f Metadata [5756 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:37.7125199Z Get:35 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [790 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:37.8501881Z Get:36 http://archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [167 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:37.9781508Z Get:37 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64 c-n-f Metadata [392 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:38.1048980Z Get:38 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [818 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:38.2425663Z Get:39 http://archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [186 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:38.3707352Z Get:40 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 c-n-f Metadata [4704 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:38.4974162Z Get:41 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:38.6241928Z Get:42 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:38.7508137Z Get:43 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64 c-n-f Metadata [256 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:38.8777545Z Get:44 http://archive.ubuntu.com/ubuntu resolute-backports/main amd64 c-n-f Metadata [112 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:39.0043632Z Get:45 http://archive.ubuntu.com/ubuntu resolute-backports/restricted amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:39.2968564Z Get:46 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64v3 Packages [3144 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:39.4235923Z Get:47 http://archive.ubuntu.com/ubuntu resolute-backports/universe Translation-en [7988 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:39.5502254Z Get:48 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64 c-n-f Metadata [116 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:39.6768293Z Get:49 http://archive.ubuntu.com/ubuntu resolute-backports/multiverse amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:42.5631169Z Fetched 32.6 MB in 7s (4658 kB/s)
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-22T12:09:43.1964283Z Reading package lists...
+test	依存とブラウザを復元する	﻿2026-12-22T12:09:43.2660791Z ##[group]Run actions/cache/restore@v4
+test	依存とブラウザを復元する	2026-12-22T12:09:43.2661039Z with:
+test	依存とブラウザを復元する	2026-12-22T12:09:43.2661263Z   path: node_modules
+test	依存とブラウザを復元する	vscode/node_modules
+test	依存とブラウザを復元する	~/.cache/ms-playwright
+test	依存とブラウザを復元する	
+test	依存とブラウザを復元する	2026-12-22T12:09:43.2661678Z   key: test-deps-Linux-b52de7069e0902520a7a4203940c1cbf05c2852f89012c6b66fd413db0524770
+test	依存とブラウザを復元する	2026-12-22T12:09:43.2662055Z   enableCrossOsArchive: false
+test	依存とブラウザを復元する	2026-12-22T12:09:43.2662276Z   fail-on-cache-miss: false
+test	依存とブラウザを復元する	2026-12-22T12:09:43.2662488Z   lookup-only: false
+test	依存とブラウザを復元する	2026-12-22T12:09:43.2662653Z env:
+test	依存とブラウザを復元する	2026-12-22T12:09:43.2662806Z   LAYER: integration
+test	依存とブラウザを復元する	2026-12-22T12:09:43.2662984Z   PATHS: vscode/tests/integration
+test	依存とブラウザを復元する	2026-12-22T12:09:43.2663182Z ##[endgroup]
+test	依存とブラウザを復元する	2026-12-22T12:09:43.3550664Z (node:2309) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	依存とブラウザを復元する	2026-12-22T12:09:43.3551341Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	依存とブラウザを復元する	2026-12-22T12:09:43.4405058Z Cache not found for input keys: test-deps-Linux-b52de7069e0902520a7a4203940c1cbf05c2852f89012c6b66fd413db0524770
+test	依存をインストールする	﻿2026-12-22T12:09:43.4520344Z ##[group]Run npm ci
+test	依存をインストールする	2026-12-22T12:09:43.4520571Z npm ci
+test	依存をインストールする	2026-12-22T12:09:43.4520758Z npm --prefix vscode ci
+test	依存をインストールする	2026-12-22T12:09:43.4553867Z shell: /usr/bin/bash -e {0}
+test	依存をインストールする	2026-12-22T12:09:43.4554074Z env:
+test	依存をインストールする	2026-12-22T12:09:43.4554230Z   LAYER: integration
+test	依存をインストールする	2026-12-22T12:09:43.4554418Z   PATHS: vscode/tests/integration
+test	依存をインストールする	2026-12-22T12:09:43.4554637Z ##[endgroup]
+test	依存をインストールする	2026-12-22T12:09:54.4065791Z 
+test	依存をインストールする	2026-12-22T12:09:54.4066573Z added 551 packages, and audited 558 packages in 11s
+test	依存をインストールする	2026-12-22T12:09:54.4066946Z 
+test	依存をインストールする	2026-12-22T12:09:54.4067165Z 109 packages are looking for funding
+test	依存をインストールする	2026-12-22T12:09:54.4067702Z   run `npm fund` for details
+test	依存をインストールする	2026-12-22T12:09:54.4290356Z 
+test	依存をインストールする	2026-12-22T12:09:54.4290995Z 14 vulnerabilities (10 moderate, 2 high, 2 critical)
+test	依存をインストールする	2026-12-22T12:09:54.4291232Z 
+test	依存をインストールする	2026-12-22T12:09:54.4291414Z To address issues that do not require attention, run:
+test	依存をインストールする	2026-12-22T12:09:54.4291683Z   npm audit fix
+test	依存をインストールする	2026-12-22T12:09:54.4291792Z 
+test	依存をインストールする	2026-12-22T12:09:54.4291899Z To address all issues, run:
+test	依存をインストールする	2026-12-22T12:09:54.4292192Z   npm audit fix --force
+test	依存をインストールする	2026-12-22T12:09:54.4292312Z 
+test	依存をインストールする	2026-12-22T12:09:54.4292405Z Run `npm audit` for details.
+test	依存をインストールする	2026-12-22T12:09:54.4299001Z npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+test	依存をインストールする	2026-12-22T12:09:54.4299913Z npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+test	依存をインストールする	2026-12-22T12:09:54.4300392Z npm warn install-scripts
+test	依存をインストールする	2026-12-22T12:09:54.4301114Z npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+test	依存をインストールする	2026-12-22T12:09:59.9300668Z 
+test	依存をインストールする	2026-12-22T12:09:59.9301429Z added 307 packages, and audited 314 packages in 5s
+test	依存をインストールする	2026-12-22T12:09:59.9301751Z 
+test	依存をインストールする	2026-12-22T12:09:59.9301891Z 93 packages are looking for funding
+test	依存をインストールする	2026-12-22T12:09:59.9302227Z   run `npm fund` for details
+test	依存をインストールする	2026-12-22T12:09:59.9458654Z 
+test	依存をインストールする	2026-12-22T12:09:59.9459528Z 9 vulnerabilities (5 moderate, 3 high, 1 critical)
+test	依存をインストールする	2026-12-22T12:09:59.9459775Z 
+test	依存をインストールする	2026-12-22T12:09:59.9459940Z To address issues that do not require attention, run:
+test	依存をインストールする	2026-12-22T12:09:59.9460246Z   npm audit fix
+test	依存をインストールする	2026-12-22T12:09:59.9460347Z 
+test	依存をインストールする	2026-12-22T12:09:59.9460521Z To address all issues (including breaking changes), run:
+test	依存をインストールする	2026-12-22T12:09:59.9460795Z   npm audit fix --force
+test	依存をインストールする	2026-12-22T12:09:59.9460919Z 
+test	依存をインストールする	2026-12-22T12:09:59.9461011Z Run `npm audit` for details.
+test	依存をインストールする	2026-12-22T12:09:59.9466893Z npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+test	依存をインストールする	2026-12-22T12:09:59.9468221Z npm warn install-scripts   @vscode/vsce-sign@2.1.1 (postinstall: node ./src/postinstall.js)
+test	依存をインストールする	2026-12-22T12:09:59.9469014Z npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+test	依存をインストールする	2026-12-22T12:09:59.9469530Z npm warn install-scripts
+test	依存をインストールする	2026-12-22T12:09:59.9470261Z npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+test	Chromium をインストールする	﻿2026-12-22T12:10:00.0988579Z ##[group]Run npx playwright install --with-deps chromium
+test	Chromium をインストールする	2026-12-22T12:10:00.0989131Z npx playwright install --with-deps chromium
+test	Chromium をインストールする	2026-12-22T12:10:00.1025131Z shell: /usr/bin/bash -e {0}
+test	Chromium をインストールする	2026-12-22T12:10:00.1025350Z env:
+test	Chromium をインストールする	2026-12-22T12:10:00.1025510Z   LAYER: integration
+test	Chromium をインストールする	2026-12-22T12:10:00.1025704Z   PATHS: vscode/tests/integration
+test	Chromium をインストールする	2026-12-22T12:10:00.1025910Z ##[endgroup]
+test	Chromium をインストールする	2026-12-22T12:10:00.7162830Z Installing dependencies...
+test	Chromium をインストールする	2026-12-22T12:10:00.7228596Z Switching to root user to install dependencies...
+test	Chromium をインストールする	2026-12-22T12:10:00.8355378Z Hit:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease
+test	Chromium をインストールする	2026-12-22T12:10:00.9249118Z Hit:2 http://security.ubuntu.com/ubuntu resolute-security InRelease
+test	Chromium をインストールする	2026-12-22T12:10:00.9914554Z Hit:3 http://archive.ubuntu.com/ubuntu resolute InRelease
+test	Chromium をインストールする	2026-12-22T12:10:01.0893727Z Hit:4 http://archive.ubuntu.com/ubuntu resolute-updates InRelease
+test	Chromium をインストールする	2026-12-22T12:10:01.1873017Z Hit:5 http://archive.ubuntu.com/ubuntu resolute-backports InRelease
+test	Chromium をインストールする	2026-12-22T12:10:01.9642166Z Reading package lists...
+test	Chromium をインストールする	2026-12-22T12:10:01.9876045Z Reading package lists...
+test	Chromium をインストールする	2026-12-22T12:10:02.1685285Z Building dependency tree...
+test	Chromium をインストールする	2026-12-22T12:10:02.1691770Z Reading state information...
+test	Chromium をインストールする	2026-12-22T12:10:02.2007529Z libasound2t64 is already the newest version (1.2.15.3-1ubuntu1.3).
+test	Chromium をインストールする	2026-12-22T12:10:02.2008276Z libasound2t64 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2008850Z libatk-bridge2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2009426Z libatk-bridge2.0-0t64 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2010046Z libatk1.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2010573Z libatk1.0-0t64 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2011097Z libatspi2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2011585Z libatspi2.0-0t64 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2011888Z libcairo2 is already the newest version (1.18.4-3).
+test	Chromium をインストールする	2026-12-22T12:10:02.2012178Z libcairo2 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2012518Z libcups2t64 is already the newest version (2.4.16-1ubuntu1.6).
+test	Chromium をインストールする	2026-12-22T12:10:02.2012834Z libcups2t64 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2013149Z libdbus-1-3 is already the newest version (1.16.2-2ubuntu4.1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2013699Z libdbus-1-3 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2014033Z libdrm2 is already the newest version (2.4.134-3~ubuntu0.26.04.1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2014363Z libdrm2 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2014680Z libgbm1 is already the newest version (26.2.4-1ubuntu1~26.04.1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2014983Z libgbm1 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2015296Z libglib2.0-0t64 is already the newest version (2.88.0-1ubuntu0.1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2015618Z libglib2.0-0t64 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2015951Z libnspr4 is already the newest version (2:4.38.2-1ubuntu1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2016255Z libnspr4 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2016559Z libnss3 is already the newest version (2:3.120-1ubuntu2.2).
+test	Chromium をインストールする	2026-12-22T12:10:02.2016852Z libnss3 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2017153Z libx11-6 is already the newest version (2:1.8.13-1ubuntu0.1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2017445Z libx11-6 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2017730Z libxcb1 is already the newest version (1.17.0-2ubuntu1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2018021Z libxcb1 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2018354Z libxcomposite1 is already the newest version (1:0.4.6-1build1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2019108Z libxcomposite1 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2019410Z libxdamage1 is already the newest version (1:1.1.7-1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2019834Z libxdamage1 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2020169Z libxext6 is already the newest version (2:1.3.4-1build3).
+test	Chromium をインストールする	2026-12-22T12:10:02.2020465Z libxext6 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2020761Z libxfixes3 is already the newest version (1:6.0.0-2build2).
+test	Chromium をインストールする	2026-12-22T12:10:02.2021058Z libxfixes3 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2021579Z libxkbcommon0 is already the newest version (1.13.1-1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2021870Z libxkbcommon0 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2022180Z libxrandr2 is already the newest version (2:1.5.4-1build1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2022489Z libxrandr2 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2022789Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+test	Chromium をインストールする	2026-12-22T12:10:02.2023174Z fonts-noto-color-emoji is already the newest version (2.051-1build1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2023667Z libfontconfig1 is already the newest version (2.17.1-3ubuntu1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2023981Z libfontconfig1 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2024321Z libfreetype6 is already the newest version (2.14.2+dfsg-1ubuntu0.2).
+test	Chromium をインストールする	2026-12-22T12:10:02.2024648Z libfreetype6 set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2025002Z fonts-liberation is already the newest version (1:2.1.5-3build1).
+test	Chromium をインストールする	2026-12-22T12:10:02.2025328Z fonts-liberation set to manually installed.
+test	Chromium をインストールする	2026-12-22T12:10:02.2677639Z Solving dependencies...
+test	Chromium をインストールする	2026-12-22T12:10:02.3470731Z The following additional packages will be installed:
+test	Chromium をインストールする	2026-12-22T12:10:02.3475861Z   libpangocairo-1.0-0 libpangoft2-1.0-0 xfonts-encodings xfonts-utils
+test	Chromium をインストールする	2026-12-22T12:10:02.3480322Z Recommended packages:
+test	Chromium をインストールする	2026-12-22T12:10:02.3480672Z   fonts-ipafont-mincho fonts-tlwg-loma
+test	Chromium をインストールする	2026-12-22T12:10:02.6057319Z The following NEW packages will be installed:
+test	Chromium をインストールする	2026-12-22T12:10:02.6058022Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+test	Chromium をインストールする	2026-12-22T12:10:02.6064846Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+test	Chromium をインストールする	2026-12-22T12:10:02.6065328Z   xfonts-utils
+test	Chromium をインストールする	2026-12-22T12:10:02.6069668Z The following packages will be upgraded:
+test	Chromium をインストールする	2026-12-22T12:10:02.6073256Z   libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0
+test	Chromium をインストールする	2026-12-22T12:10:02.6627451Z 3 upgraded, 9 newly installed, 0 to remove and 94 not upgraded.
+test	Chromium をインストールする	2026-12-22T12:10:02.6627870Z Need to get 22.2 MB of archives.
+test	Chromium をインストールする	2026-12-22T12:10:02.6628220Z After this operation, 80.2 MB of additional disk space will be used.
+test	Chromium をインストールする	2026-12-22T12:10:02.6628848Z Get:1 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-ipafont-gothic all 00303-23ubuntu1 [3703 kB]
+test	Chromium をインストールする	2026-12-22T12:10:02.8284367Z Get:2 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 fonts-freefont-ttf all 20211204+svn4273-4build1 [5656 kB]
+test	Chromium をインストールする	2026-12-22T12:10:02.8810537Z Get:3 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-tlwg-loma-otf all 1:0.7.3-1build1 [106 kB]
+test	Chromium をインストールする	2026-12-22T12:10:02.9227071Z Get:4 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-unifont all 1:16.0.04-1build1 [3169 kB]
+test	Chromium をインストールする	2026-12-22T12:10:02.9784235Z Get:5 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-wqy-zenhei all 0.9.45-8build1 [7863 kB]
+test	Chromium をインストールする	2026-12-22T12:10:03.0406067Z Get:6 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangocairo-1.0-0 amd64 1.57.0-1ubuntu0.1 [29.3 kB]
+test	Chromium をインストールする	2026-12-22T12:10:03.0585866Z Get:7 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangoft2-1.0-0 amd64 1.57.0-1ubuntu0.1 [52.9 kB]
+test	Chromium をインストールする	2026-12-22T12:10:03.0758868Z Get:8 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpango-1.0-0 amd64 1.57.0-1ubuntu0.1 [236 kB]
+test	Chromium をインストールする	2026-12-22T12:10:03.0944811Z Get:9 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-encodings all 1:1.0.5-0ubuntu3 [576 kB]
+test	Chromium をインストールする	2026-12-22T12:10:03.1145958Z Get:10 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-utils amd64 1:7.7+7build1 [97.3 kB]
+test	Chromium をインストールする	2026-12-22T12:10:03.1320986Z Get:11 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-cyrillic all 1:1.0.5+nmu1build1 [384 kB]
+test	Chromium をインストールする	2026-12-22T12:10:03.1511092Z Get:12 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-scalable all 1:1.0.3-1.3build1 [304 kB]
+test	Chromium をインストールする	2026-12-22T12:10:03.5662213Z Fetched 22.2 MB in 1s (41.3 MB/s)
+test	Chromium をインストールする	2026-12-22T12:10:03.6448792Z Selecting previously unselected package fonts-ipafont-gothic.
+test	Chromium をインストールする	2026-12-22T12:10:03.6870542Z (Reading database ... 
+test	Chromium をインストールする	2026-12-22T12:10:03.6870983Z (Reading database ... 5%
+test	Chromium をインストールする	2026-12-22T12:10:03.6871292Z (Reading database ... 10%
+test	Chromium をインストールする	2026-12-22T12:10:03.6872150Z (Reading database ... 15%
+test	Chromium をインストールする	2026-12-22T12:10:03.6872478Z (Reading database ... 20%
+test	Chromium をインストールする	2026-12-22T12:10:03.6872694Z (Reading database ... 25%
+test	Chromium をインストールする	2026-12-22T12:10:03.6872898Z (Reading database ... 30%
+test	Chromium をインストールする	2026-12-22T12:10:03.6873094Z (Reading database ... 35%
+test	Chromium をインストールする	2026-12-22T12:10:03.6873286Z (Reading database ... 40%
+test	Chromium をインストールする	2026-12-22T12:10:03.6873695Z (Reading database ... 45%
+test	Chromium をインストールする	2026-12-22T12:10:03.6873885Z (Reading database ... 50%
+test	Chromium をインストールする	2026-12-22T12:10:03.8109200Z (Reading database ... 55%
+test	Chromium をインストールする	2026-12-22T12:10:03.8742236Z (Reading database ... 60%
+test	Chromium をインストールする	2026-12-22T12:10:03.9572665Z (Reading database ... 65%
+test	Chromium をインストールする	2026-12-22T12:10:03.9891085Z (Reading database ... 70%
+test	Chromium をインストールする	2026-12-22T12:10:04.0222655Z (Reading database ... 75%
+test	Chromium をインストールする	2026-12-22T12:10:04.2935674Z (Reading database ... 80%
+test	Chromium をインストールする	2026-12-22T12:10:04.4571737Z (Reading database ... 85%
+test	Chromium をインストールする	2026-12-22T12:10:04.6245706Z (Reading database ... 90%
+test	Chromium をインストールする	2026-12-22T12:10:04.7780530Z (Reading database ... 95%
+test	Chromium をインストールする	2026-12-22T12:10:04.7780945Z (Reading database ... 100%
+test	Chromium をインストールする	2026-12-22T12:10:04.7781502Z (Reading database ... 214874 files and directories currently installed.)
+test	Chromium をインストールする	2026-12-22T12:10:04.7826478Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-23ubuntu1_all.deb ...
+test	Chromium をインストールする	2026-12-22T12:10:04.7911285Z Unpacking fonts-ipafont-gothic (00303-23ubuntu1) ...
+test	Chromium をインストールする	2026-12-22T12:10:05.0459381Z Selecting previously unselected package fonts-freefont-ttf.
+test	Chromium をインストールする	2026-12-22T12:10:05.0582208Z Preparing to unpack .../01-fonts-freefont-ttf_20211204+svn4273-4build1_all.deb ...
+test	Chromium をインストールする	2026-12-22T12:10:05.0733010Z Unpacking fonts-freefont-ttf (20211204+svn4273-4build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:05.1851675Z Selecting previously unselected package fonts-tlwg-loma-otf.
+test	Chromium をインストールする	2026-12-22T12:10:05.1973841Z Preparing to unpack .../02-fonts-tlwg-loma-otf_1%3a0.7.3-1build1_all.deb ...
+test	Chromium をインストールする	2026-12-22T12:10:05.1978882Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:05.2173125Z Selecting previously unselected package fonts-unifont.
+test	Chromium をインストールする	2026-12-22T12:10:05.2293710Z Preparing to unpack .../03-fonts-unifont_1%3a16.0.04-1build1_all.deb ...
+test	Chromium をインストールする	2026-12-22T12:10:05.2299413Z Unpacking fonts-unifont (1:16.0.04-1build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:05.5819165Z Selecting previously unselected package fonts-wqy-zenhei.
+test	Chromium をインストールする	2026-12-22T12:10:05.5942436Z Preparing to unpack .../04-fonts-wqy-zenhei_0.9.45-8build1_all.deb ...
+test	Chromium をインストールする	2026-12-22T12:10:05.6067059Z Unpacking fonts-wqy-zenhei (0.9.45-8build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:05.8753210Z Preparing to unpack .../05-libpangocairo-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium をインストールする	2026-12-22T12:10:05.8932698Z Unpacking libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium をインストールする	2026-12-22T12:10:06.0036486Z Preparing to unpack .../06-libpangoft2-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium をインストールする	2026-12-22T12:10:06.0273674Z Unpacking libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium をインストールする	2026-12-22T12:10:06.2853002Z Preparing to unpack .../07-libpango-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium をインストールする	2026-12-22T12:10:06.6716475Z Unpacking libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium をインストールする	2026-12-22T12:10:06.7429497Z Selecting previously unselected package xfonts-encodings.
+test	Chromium をインストールする	2026-12-22T12:10:06.7553235Z Preparing to unpack .../08-xfonts-encodings_1%3a1.0.5-0ubuntu3_all.deb ...
+test	Chromium をインストールする	2026-12-22T12:10:06.8101744Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu3) ...
+test	Chromium をインストールする	2026-12-22T12:10:07.3736075Z Selecting previously unselected package xfonts-utils.
+test	Chromium をインストールする	2026-12-22T12:10:07.3862861Z Preparing to unpack .../09-xfonts-utils_1%3a7.7+7build1_amd64v3.deb ...
+test	Chromium をインストールする	2026-12-22T12:10:07.4938386Z Unpacking xfonts-utils (1:7.7+7build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:07.6710340Z Selecting previously unselected package xfonts-cyrillic.
+test	Chromium をインストールする	2026-12-22T12:10:07.6842976Z Preparing to unpack .../10-xfonts-cyrillic_1%3a1.0.5+nmu1build1_all.deb ...
+test	Chromium をインストールする	2026-12-22T12:10:07.7236149Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:08.3465153Z Selecting previously unselected package xfonts-scalable.
+test	Chromium をインストールする	2026-12-22T12:10:08.3595482Z Preparing to unpack .../11-xfonts-scalable_1%3a1.0.3-1.3build1_all.deb ...
+test	Chromium をインストールする	2026-12-22T12:10:08.3719530Z Unpacking xfonts-scalable (1:1.0.3-1.3build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:08.5586885Z Setting up libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium をインストールする	2026-12-22T12:10:08.9162720Z Setting up fonts-wqy-zenhei (0.9.45-8build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:08.9493615Z Setting up fonts-freefont-ttf (20211204+svn4273-4build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:09.0000684Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:09.0190029Z Setting up xfonts-encodings (1:1.0.5-0ubuntu3) ...
+test	Chromium をインストールする	2026-12-22T12:10:09.0957343Z Setting up fonts-ipafont-gothic (00303-23ubuntu1) ...
+test	Chromium をインストールする	2026-12-22T12:10:09.1430174Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+test	Chromium をインストールする	2026-12-22T12:10:09.1499045Z Setting up libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium をインストールする	2026-12-22T12:10:09.1590806Z Setting up libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium をインストールする	2026-12-22T12:10:09.1688684Z Setting up fonts-unifont (1:16.0.04-1build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:09.2492963Z Setting up xfonts-utils (1:7.7+7build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:09.2584441Z Setting up xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:09.3193052Z Setting up xfonts-scalable (1:1.0.3-1.3build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:09.4958567Z Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+test	Chromium をインストールする	2026-12-22T12:10:10.0173718Z Processing triggers for man-db (2.13.1-1build1) ...
+test	Chromium をインストールする	2026-12-22T12:10:10.0378916Z Not building database; man-db/auto-update is not 'true'.
+test	Chromium をインストールする	2026-12-22T12:10:10.0464516Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+test	Chromium をインストールする	2026-12-22T12:10:11.4107515Z 
+test	Chromium をインストールする	2026-12-22T12:10:11.4108481Z Running kernel seems to be up-to-date.
+test	Chromium をインストールする	2026-12-22T12:10:11.4109162Z 
+test	Chromium をインストールする	2026-12-22T12:10:11.4109570Z Restarting services...
+test	Chromium をインストールする	2026-12-22T12:10:11.4202271Z 
+test	Chromium をインストールする	2026-12-22T12:10:11.4202794Z Service restarts being deferred:
+test	Chromium をインストールする	2026-12-22T12:10:11.4205805Z  systemctl restart hosted-compute-agent.service
+test	Chromium をインストールする	2026-12-22T12:10:11.4206153Z 
+test	Chromium をインストールする	2026-12-22T12:10:11.4206829Z No containers need to be restarted.
+test	Chromium をインストールする	2026-12-22T12:10:11.4207047Z 
+test	Chromium をインストールする	2026-12-22T12:10:11.4207392Z No user sessions are running outdated binaries.
+test	Chromium をインストールする	2026-12-22T12:10:11.4207749Z 
+test	Chromium をインストールする	2026-12-22T12:10:11.4208129Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+test	Chromium をインストールする	2026-12-22T12:10:12.5258512Z Downloading Chrome for Testing 156.0.8078.4 (playwright chromium v1248) from https://cdn.playwright.dev/builds/cft/156.0.8078.4/linux64/chrome-linux64.zip
+test	Chromium をインストールする	2026-12-22T12:10:12.8582851Z |                                                                                |   0% of 191.1 MiB
+test	Chromium をインストールする	2026-12-22T12:10:12.9835925Z |■■■■■■■■                                                                        |  10% of 191.1 MiB
+test	Chromium をインストールする	2026-12-22T12:10:13.0399899Z |■■■■■■■■■■■■■■■■                                                                |  20% of 191.1 MiB
+test	Chromium をインストールする	2026-12-22T12:10:13.1031518Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 191.1 MiB
+test	Chromium をインストールする	2026-12-22T12:10:13.1485492Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 191.1 MiB
+test	Chromium をインストールする	2026-12-22T12:10:13.2060808Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 191.1 MiB
+test	Chromium をインストールする	2026-12-22T12:10:13.2646532Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 191.1 MiB
+test	Chromium をインストールする	2026-12-22T12:10:13.3217267Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 191.1 MiB
+test	Chromium をインストールする	2026-12-22T12:10:13.4266418Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 191.1 MiB
+test	Chromium をインストールする	2026-12-22T12:10:13.4897319Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 191.1 MiB
+test	Chromium をインストールする	2026-12-22T12:10:13.5538354Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 191.1 MiB
+test	Chromium をインストールする	2026-12-22T12:10:15.8851449Z Chrome for Testing 156.0.8078.4 (playwright chromium v1248) downloaded to /home/runner/.cache/ms-playwright/chromium-1248
+test	Chromium をインストールする	2026-12-22T12:10:15.8855658Z Downloading FFmpeg (playwright ffmpeg v1013) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-linux.zip
+test	Chromium をインストールする	2026-12-22T12:10:16.1739462Z |                                                                                |   0% of 2.2 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.1850823Z |■■■■■■■■                                                                        |  10% of 2.2 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.1898695Z |■■■■■■■■■■■■■■■■                                                                |  20% of 2.2 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.1934008Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.2 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.1948944Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.2 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.1959721Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.2 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.1980684Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.2 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.1995093Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.2 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.2005829Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.2 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.2014389Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.2 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.2020351Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.2 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.2472995Z FFmpeg (playwright ffmpeg v1013) downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1013
+test	Chromium をインストールする	2026-12-22T12:10:16.2475538Z Downloading Chrome Headless Shell 156.0.8078.4 (playwright chromium-headless-shell v1248) from https://cdn.playwright.dev/builds/cft/156.0.8078.4/linux64/chrome-headless-shell-linux64.zip
+test	Chromium をインストールする	2026-12-22T12:10:16.5604238Z |                                                                                |   0% of 120 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.6505361Z |■■■■■■■■                                                                        |  10% of 120 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.7004280Z |■■■■■■■■■■■■■■■■                                                                |  20% of 120 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.7377212Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 120 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.7894460Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 120 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.8130376Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 120 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.8388292Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 120 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.8855187Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 120 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.9168452Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 120 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.9440408Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 120 MiB
+test	Chromium をインストールする	2026-12-22T12:10:16.9857336Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 120 MiB
+test	Chromium をインストールする	2026-12-22T12:10:18.6549069Z Chrome Headless Shell 156.0.8078.4 (playwright chromium-headless-shell v1248) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1248
+test	結合テストの道具を用意する	﻿2026-12-22T12:10:18.6811516Z ##[group]Run sudo apt-get update
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6811803Z sudo apt-get update
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6812020Z sudo apt-get install -y tmux xvfb
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6812297Z sudo loginctl enable-linger "$USER"
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6812527Z uid=$(id -u)
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6812757Z # ランナーの実測（待たずにソケットがあった。1 秒の刻みで 1 回未満）の 10 倍
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6813002Z n=0
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6813190Z until [ -S "/run/user/$uid/bus" ]; do
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6813612Z   n=$((n+1))
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6813833Z   if [ "$n" -ge 10 ]; then
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6814065Z     echo "systemd のユーザーのマネージャーが 10 秒で起動しません" >&2
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6814297Z     exit 1
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6814464Z   fi
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6814624Z   sleep 1
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6814791Z done
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6815008Z echo "XDG_RUNTIME_DIR=/run/user/$uid" >> "$GITHUB_ENV"
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6815412Z echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus" >> "$GITHUB_ENV"
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6849046Z shell: /usr/bin/bash -e {0}
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6849275Z env:
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6849434Z   LAYER: integration
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6849624Z   PATHS: vscode/tests/integration
+test	結合テストの道具を用意する	2026-12-22T12:10:18.6849830Z ##[endgroup]
+test	結合テストの道具を用意する	2026-12-22T12:10:18.7758923Z Hit:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease
+test	結合テストの道具を用意する	2026-12-22T12:10:18.7760066Z Hit:2 http://archive.ubuntu.com/ubuntu resolute InRelease
+test	結合テストの道具を用意する	2026-12-22T12:10:18.7761090Z Hit:3 http://security.ubuntu.com/ubuntu resolute-security InRelease
+test	結合テストの道具を用意する	2026-12-22T12:10:18.7926733Z Hit:4 http://archive.ubuntu.com/ubuntu resolute-updates InRelease
+test	結合テストの道具を用意する	2026-12-22T12:10:18.8096232Z Hit:5 http://archive.ubuntu.com/ubuntu resolute-backports InRelease
+test	結合テストの道具を用意する	2026-12-22T12:10:19.5743276Z Reading package lists...
+test	結合テストの道具を用意する	2026-12-22T12:10:19.6041365Z Reading package lists...
+test	結合テストの道具を用意する	2026-12-22T12:10:19.8054081Z Building dependency tree...
+test	結合テストの道具を用意する	2026-12-22T12:10:19.8060654Z Reading state information...
+test	結合テストの道具を用意する	2026-12-22T12:10:19.8415174Z tmux is already the newest version (3.6a-2ubuntu0.3).
+test	結合テストの道具を用意する	2026-12-22T12:10:19.8415684Z tmux set to manually installed.
+test	結合テストの道具を用意する	2026-12-22T12:10:19.8416606Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+test	結合テストの道具を用意する	2026-12-22T12:10:19.9078468Z Solving dependencies...
+test	結合テストの道具を用意する	2026-12-22T12:10:20.0264084Z 0 upgraded, 0 newly installed, 0 to remove and 94 not upgraded.
+test	部分実行の指定を分ける	﻿2026-12-22T12:10:20.0437800Z ##[group]Run vitest=()
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0438037Z vitest=()
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0438205Z vscode=false
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0438394Z # PATHS は空白で区切った並びのため、引用符で囲まずに分ける
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0438632Z # shellcheck disable=SC2086
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0438858Z for path in $PATHS; do
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0439071Z   if [[ "$path" == vscode/* ]]; then
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0439292Z     vscode=true
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0439465Z   else
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0439629Z     vitest+=("$path")
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0439818Z   fi
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0439978Z done
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0440169Z echo "vitest=${vitest[*]}" >> "$GITHUB_OUTPUT"
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0440449Z echo "vscode=$vscode" >> "$GITHUB_OUTPUT"
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0475160Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0475447Z env:
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0475611Z   LAYER: integration
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0475847Z   PATHS: vscode/tests/integration
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0476061Z   XDG_RUNTIME_DIR: /run/user/1001
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0476294Z   DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/1001/bus
+test	部分実行の指定を分ける	2026-12-22T12:10:20.0476536Z ##[endgroup]
+test	VS Code 拡張機能の結合テストを回す	﻿2026-12-22T12:10:20.0594316Z ##[group]Run xvfb-run -a npm --prefix vscode run test:integration 2>&1 | tee -a test.log
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:20.0594782Z xvfb-run -a npm --prefix vscode run test:integration 2>&1 | tee -a test.log
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:20.0624716Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:20.0624985Z env:
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:20.0625150Z   LAYER: integration
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:20.0625341Z   PATHS: vscode/tests/integration
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:20.0625555Z   XDG_RUNTIME_DIR: /run/user/1001
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:20.0625799Z   DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/1001/bus
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:20.0626040Z ##[endgroup]
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:20.6182333Z 
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:20.6182625Z > mdmark-vscode@0.4.1 test:integration
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:20.6183028Z > node scripts/build.ts --tests && node tests/integration/run.ts
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:20.6183252Z 
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:28.6957786Z - Resolving version...
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:28.7910396Z ✔ Validated version: 1.141.0
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:28.7919387Z - Found at https://update.code.visualstudio.com/1.141.0/linux-x64/stable?released=true
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:28.8962449Z ✔ Found at https://update.code.visualstudio.com/1.141.0/linux-x64/stable?released=true
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:28.8965999Z - Downloading (343.79 MB)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:33.6038594Z ✔ Downloaded VS Code (286f582d285a0bc8cb4c5cf3217fc5811544b39a) into /home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.141.0
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:34.5096965Z [main 2026-12-22T12:10:34.508Z] [node-compile-cache] main: packaged cache inactive (status: disabled, configured: /home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node-compile-cache/main, active: none)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:34.5427325Z [main 2026-12-22T12:10:34.542Z] StorageMainService: creating application shared storage
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:34.6322619Z [main 2026-12-22T12:10:34.630Z] [shared storage] Creating shared storage database at ':memory:' (wasCreated: true)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:34.6324609Z [main 2026-12-22T12:10:34.631Z] [shared storage] Initializing fallback application storage (path: in-memory)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:34.7442226Z [main 2026-12-22T12:10:34.743Z] [shared storage] Fallback application storage initialized with 3 items
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:34.7446495Z [main 2026-12-22T12:10:34.744Z] update#setState disabled
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:34.7447397Z [main 2026-12-22T12:10:34.744Z] update#ctor - updates are disabled by the environment
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:35.4944124Z workbench#open()
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.0424918Z (Use `exe --trace-deprecation ...` to show where the warning was created)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.0455776Z 
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.1214266Z Started local extension host with pid 3343.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.1240995Z IExtensionHostStarter.start() took 42 ms.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.2094594Z Started initializing default profile extensions in extensions installation folder. file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/extensions
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.4825021Z Completed initializing default profile extensions in extensions installation folder. file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/extensions
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5168406Z Loading development extension at /home/runner/work/mdmark/mdmark/vscode
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5192091Z Extension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5205050Z package.json (LOSES): agentSessionsWorkspace
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5205653Z agentsWindowConfiguration
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5206020Z chatDebug
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5206359Z chatHooks
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5206711Z envIsConnectionMetered
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5207049Z extensionsAny
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5207341Z newSymbolNamesProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5207663Z interactive
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5207909Z codeActionAI
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5208135Z activeComment
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5208432Z commentReveal
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5208780Z contribCommentThreadAdditionalMenu
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5209256Z contribCommentsViewThreadMenus
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5209710Z contribChatEditorInlineGutterMenu
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5210148Z documentFiltersExclusive
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5210497Z embeddings
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5210748Z findTextInFiles
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5211055Z findTextInFiles2
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5211432Z languageModelToolSupportsModel
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5211784Z findFiles2
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5212083Z textSearchProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5212425Z terminalDataWriteEvent
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5212785Z terminalExecuteCommandEvent
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5213147Z terminalSelection
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5213650Z terminalQuickFixProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5214013Z mappedEditsProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5214340Z aiRelatedInformation
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5214659Z aiSettingsSearch
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5214949Z chatParticipantAdditions
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5215310Z defaultChatParticipant
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5215700Z contribSourceControlInputBoxMenu
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5216385Z authLearnMore
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5216639Z authIssuers
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5216921Z testObserver
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5217227Z aiTextSearchProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5217561Z chatParticipantPrivate
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5217884Z chatProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5218282Z contribDebugCreateConfiguration
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5218673Z chatReferenceDiagnostic
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5219013Z textSearchProvider2
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5219354Z chatReferenceBinaryData
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5219702Z languageModelSystem
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5220045Z languageModelCapabilities
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5220508Z languageModelPricing
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5220913Z inlineCompletionsAdditions
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5221268Z chatStatusItem
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5221595Z chatInputNotification
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5227392Z taskProblemMatcherStatus
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5227993Z contribLanguageModelToolSets
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5228622Z textDocumentChangeReason
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5229044Z resolvers
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5229479Z taskExecutionTerminal
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5230032Z dataChannels
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5230428Z languageModelThinkingPart
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5230901Z chatSessionsProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5236022Z devDeviceId
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5240280Z contribEditorContentMenu
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5240788Z chatPromptFiles
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5241246Z mcpServerDefinitions
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5241674Z tabInputMultiDiff
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5242037Z workspaceTrust
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5242401Z environmentPower
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5243074Z terminalTitle
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5243673Z toolInvocationApproveCombination
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5244227Z chatSessionCustomizationProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5244760Z product.json (WINS): agentSessionsWorkspace
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5245254Z agentsWindowConfiguration
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5245640Z interactive
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5246101Z terminalDataWriteEvent
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5246536Z terminalExecuteCommandEvent
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5246978Z terminalSelection
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5247383Z terminalQuickFixProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5247868Z chatParticipantAdditions
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5249154Z defaultChatParticipant
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5249606Z embeddings
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5249948Z chatProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5250339Z mappedEditsProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5250742Z aiRelatedInformation
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5251106Z aiSettingsSearch
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5251459Z codeActionAI
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5251801Z findTextInFiles
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5252173Z findTextInFiles2
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5252578Z textSearchProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5253038Z textSearchProvider2
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5253699Z activeComment
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5254174Z commentReveal
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5254695Z contribSourceControlInputBoxMenu
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5255248Z contribCommentEditorActionsMenu
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5256383Z contribCommentThreadAdditionalMenu
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5256920Z contribCommentsViewThreadMenus
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5257444Z contribChatEditorInlineGutterMenu
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5257892Z extensionAffinity
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5258304Z newSymbolNamesProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5259363Z findFiles2
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5259777Z chatReferenceDiagnostic
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5261439Z extensionsAny
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5261834Z authLearnMore
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5263657Z testObserver
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5264149Z aiTextSearchProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5264574Z documentFiltersExclusive
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5265148Z chatParticipantPrivate
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5265618Z contribDebugCreateConfiguration
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5266119Z inlineCompletionsAdditions
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5266601Z chatReferenceBinaryData
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5267042Z languageModelSystem
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5267474Z languageModelCapabilities
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5272913Z languageModelThinkingPart
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5273614Z languageModelToolSupportsModel
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5274122Z chatStatusItem
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5274551Z taskProblemMatcherStatus
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5275072Z contribLanguageModelToolSets
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5275574Z textDocumentChangeReason
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5276255Z resolvers
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5276651Z taskExecutionTerminal
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5277063Z dataChannels
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5277764Z chatSessionsProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5278271Z chatSessionCustomizationProvider
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5278738Z devDeviceId
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5279152Z contribEditorContentMenu
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5279576Z tokenInformation
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5280042Z toolInvocationApproveCombination
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5294710Z chatPromptFiles
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5295293Z mcpServerDefinitions
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5295829Z tabInputMultiDiff
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5296231Z workspaceTrust
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5296617Z chatHooks
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5296976Z chatDebug
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5297374Z envIsConnectionMetered
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5297906Z environmentPower
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5298293Z terminalTitle
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5298772Z languageModelPricing
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5299206Z chatInputNotification
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5299653Z DELTA: authIssuers
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5300865Z Proceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.5302786Z filterEnabledExtensions: extension 'GitHub.copilot-chat' is disabled
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.6424459Z NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.scannedExtensions: TypeScriptTeam.jsts-chat-features,vscode.bat,vscode.clojure,vscode.coffeescript,vscode.configuration-editing,GitHub.copilot-chat,vscode.cpp,vscode.csharp,vscode.css,vscode.css-language-features,vscode.dart,vscode.debug-auto-launch,vscode.debug-server-ready,vscode.diff,vscode.docker,vscode.dotenv,vscode.emmet,vscode.extension-editing,vscode.fsharp,vscode.git,vscode.git-base,vscode.github,vscode.github-authentication,vscode.go,vscode.groovy,vscode.grunt,vscode.gulp,vscode.handlebars,vscode.hlsl,vscode.html,vscode.html-language-features,vscode.ini,vscode.ipynb,vscode.jake,vscode.java,vscode.javascript,vscode.json,vscode.json-language-features,vscode.julia,vscode.latex,vscode.less,vscode.log,vscode.lua,vscode.make,vscode.markdown,vscode.markdown-language-features,vscode.markdown-math,vscode.media-preview,vscode.merge-conflict,vscode.mermaid-markdown-features,vscode.microsoft-authentication,ms-vscode.js-debug,ms-vscode.js-debug-companion,ms-vscode.vscode-js-profile-table,vscode.builtin-notebook-renderers,vscode.npm,vscode.objective-c,vscode.perl,vscode.php,vscode.php-language-features,vscode.powershell,vscode.prompt,vscode.pug,vscode.python,vscode.r,vscode.razor,vscode.references-view,vscode.restructuredtext,vscode.ruby,vscode.rust,vscode.scss,vscode.search-result,vscode.shaderlab,vscode.shellscript,vscode.simple-browser,vscode.sql,vscode.swift,vscode.terminal-suggest,vscode.theme-abyss,vscode.theme-defaults,vscode.theme-kimbie-dark,vscode.vscode-modern-icons,vscode.theme-monokai,vscode.theme-monokai-dimmed,vscode.theme-quietlight,vscode.theme-red,vscode.vscode-theme-seti,vscode.theme-solarized-dark,vscode.theme-solarized-light,vscode.theme-tomorrow-night-blue,vscode.tunnel-forwarding,vscode.typescript,vscode.typescript-language-features,vscode.vb,vscode.xml,vscode.yaml,ShuheiNishikawa.mdmark-vscode
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.6480701Z filterEnabledExtensions: extension 'GitHub.copilot-chat' is disabled
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.6530010Z NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.localExtensions: ShuheiNishikawa.mdmark-vscode,TypeScriptTeam.jsts-chat-features,vscode.bat,vscode.clojure,vscode.coffeescript,vscode.configuration-editing,vscode.cpp,vscode.csharp,vscode.css,vscode.css-language-features,vscode.dart,vscode.debug-auto-launch,vscode.debug-server-ready,vscode.diff,vscode.docker,vscode.dotenv,vscode.emmet,vscode.extension-editing,vscode.fsharp,vscode.git,vscode.git-base,vscode.github,vscode.github-authentication,vscode.go,vscode.groovy,vscode.grunt,vscode.gulp,vscode.handlebars,vscode.hlsl,vscode.html,vscode.html-language-features,vscode.ini,vscode.ipynb,vscode.jake,vscode.java,vscode.javascript,vscode.json,vscode.json-language-features,vscode.julia,vscode.latex,vscode.less,vscode.log,vscode.lua,vscode.make,vscode.markdown,vscode.markdown-language-features,vscode.markdown-math,vscode.media-preview,vscode.merge-conflict,vscode.mermaid-markdown-features,vscode.microsoft-authentication,ms-vscode.js-debug,ms-vscode.js-debug-companion,ms-vscode.vscode-js-profile-table,vscode.builtin-notebook-renderers,vscode.npm,vscode.objective-c,vscode.perl,vscode.php,vscode.php-language-features,vscode.powershell,vscode.prompt,vscode.pug,vscode.python,vscode.r,vscode.razor,vscode.references-view,vscode.restructuredtext,vscode.ruby,vscode.rust,vscode.scss,vscode.search-result,vscode.shaderlab,vscode.shellscript,vscode.simple-browser,vscode.sql,vscode.swift,vscode.terminal-suggest,vscode.theme-abyss,vscode.theme-defaults,vscode.theme-kimbie-dark,vscode.vscode-modern-icons,vscode.theme-monokai,vscode.theme-monokai-dimmed,vscode.theme-quietlight,vscode.theme-red,vscode.vscode-theme-seti,vscode.theme-solarized-dark,vscode.theme-solarized-light,vscode.theme-tomorrow-night-blue,vscode.tunnel-forwarding,vscode.typescript,vscode.typescript-language-features,vscode.vb,vscode.xml,vscode.yaml
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.6624993Z NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.myExtensions: ShuheiNishikawa.mdmark-vscode,TypeScriptTeam.jsts-chat-features,vscode.bat,vscode.clojure,vscode.coffeescript,vscode.configuration-editing,vscode.cpp,vscode.csharp,vscode.css,vscode.css-language-features,vscode.dart,vscode.debug-auto-launch,vscode.debug-server-ready,vscode.diff,vscode.docker,vscode.dotenv,vscode.emmet,vscode.extension-editing,vscode.fsharp,vscode.git,vscode.git-base,vscode.github,vscode.github-authentication,vscode.go,vscode.groovy,vscode.grunt,vscode.gulp,vscode.handlebars,vscode.hlsl,vscode.html,vscode.html-language-features,vscode.ini,vscode.ipynb,vscode.jake,vscode.java,vscode.javascript,vscode.json,vscode.json-language-features,vscode.julia,vscode.latex,vscode.less,vscode.log,vscode.lua,vscode.make,vscode.markdown,vscode.markdown-language-features,vscode.markdown-math,vscode.media-preview,vscode.merge-conflict,vscode.mermaid-markdown-features,vscode.microsoft-authentication,ms-vscode.js-debug,ms-vscode.js-debug-companion,ms-vscode.vscode-js-profile-table,vscode.builtin-notebook-renderers,vscode.npm,vscode.objective-c,vscode.perl,vscode.php,vscode.php-language-features,vscode.powershell,vscode.prompt,vscode.pug,vscode.python,vscode.r,vscode.razor,vscode.references-view,vscode.restructuredtext,vscode.ruby,vscode.rust,vscode.scss,vscode.search-result,vscode.shaderlab,vscode.shellscript,vscode.simple-browser,vscode.sql,vscode.swift,vscode.terminal-suggest,vscode.theme-abyss,vscode.theme-defaults,vscode.theme-kimbie-dark,vscode.vscode-modern-icons,vscode.theme-monokai,vscode.theme-monokai-dimmed,vscode.theme-quietlight,vscode.theme-red,vscode.vscode-theme-seti,vscode.theme-solarized-dark,vscode.theme-solarized-light,vscode.theme-tomorrow-night-blue,vscode.tunnel-forwarding,vscode.typescript,vscode.typescript-language-features,vscode.vb,vscode.xml,vscode.yaml
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:36.9952356Z Unknown channel: agentHostClientByokLm
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:37.0120475Z Unknown channel: agentHostClientProxy
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:37.2136710Z Unknown channel: agentHostClientProxy
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:37.2685141Z [AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:37.5384961Z 
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:37.5466205Z   バージョンを決められない（前回のバージョンが空）
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:37.5775034Z Settings Sync: Account status changed from uninitialized to unavailable
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:37.7536993Z (node:3343) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:37.7556213Z (Use `exe --trace-deprecation ...` to show where the warning was created)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:39.0471887Z Unknown channel: agentHostClientProxy
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:42.2663262Z [AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:46.1971540Z     ✔ test_error_when_version_undecidable (8524ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:49.5269399Z     ✔ test_error_when_version_undecidable_on_export (3032ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:49.5924583Z   コマンドと通知の入口
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:49.5931437Z     ✔ test_editor_title_open_preview_visible_when
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:49.6411665Z     ✔ test_editor_title_open_settings_visible_when
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:49.7051559Z     ✔ test_command_titles_label
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:49.7433000Z     ✔ test_command_titles_visible_when
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:50.0500129Z     ✔ test_config_template_label (233ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:50.2057281Z     ✔ test_notify_dist_unavailable_label (59ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:50.5213999Z     ✔ test_notify_dist_unavailable_visible_when (222ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:50.6725193Z     ✔ test_notify_version_unsupported_label (47ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:50.8754289Z     ✔ test_notify_version_unsupported_visible_when (117ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:50.9642317Z   HTML に書き出す
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:51.5436669Z     ✔ test_normal (579ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:52.0244194Z     ✔ test_normal_when_output_dir (420ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:52.2492680Z     ✔ test_error_when_output_unwritable (120ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:10:55.6259468Z     ✔ test_error_when_develop_undecidable (3285ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:01.3264585Z     ✔ test_normal_when_relative_mermaid (5575ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:01.8112216Z     ✔ test_normal_when_tooltips_and_relative_syntax (408ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:03.4765400Z     ✔ test_normal_when_relative_libraries (1585ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:04.0701526Z     ✔ test_normal_when_config_color_scheme (538ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:04.6622456Z     ✔ test_normal_when_param_copy_label (513ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:05.1895451Z     ✔ test_normal_when_code_wrap_and_media (457ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:05.2629033Z   ブラウザで開く
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:05.8414963Z     ✔ test_normal (573ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:06.0361360Z     ✔ test_error_when_output_unwritable (110ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:06.5134170Z     ✔ test_normal_when_color_theme_selected (394ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:06.6144327Z   PDF に印刷
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:10.1015662Z     ✔ test_normal (3487ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:11.1605398Z     ✔ test_normal_when_wait_limit_reached (1005ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:11.8396908Z     ✔ test_normal_when_color_theme_selected (559ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:12.1811364Z     ✔ test_error_when_output_unwritable (262ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:12.2830412Z   設定ファイルを開く
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:12.3811875Z     ✔ test_normal (72ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:12.5367009Z     ✔ test_normal_when_template_created (69ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:12.6690549Z     ✔ test_error_when_template_declined (42ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:12.7242524Z   設定を開く
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:13.5089216Z     ✔ test_normal (784ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:13.6377925Z     ✔ test_normal_when_command_palette
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:13.7015321Z   差分ビューの変更をプレビューで確認する
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:14.3091074Z     ✔ test_normal_when_opened_from_diff_view (585ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:15.2949020Z     ✔ test_normal_when_commit_diff (881ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:15.5100472Z Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:15.5100952Z 	at ChildProcess._handle.onexit (node:internal/child_process:287:19)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:15.5101320Z 	at onErrorNT (node:internal/child_process:525:16)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:15.5101733Z 	at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:15.5173981Z Error: Unexpected SIGPIPE
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:15.5174752Z 	at process.<anonymous> (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/out/bootstrap-fork.js:4:1710)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.1574595Z 	at process.emit (node:events:514:28)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.2807749Z     ✔ test_error_when_version_without_diff (882ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5104987Z rejected promise not handled within 1 second: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5105652Z stack trace: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5106184Z 	at ChildProcess._handle.onexit (node:internal/child_process:287:19)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5106749Z 	at onErrorNT (node:internal/child_process:525:16)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5108251Z 	at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5108892Z spawn git ENOENT: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5109388Z 	at ChildProcess._handle.onexit (node:internal/child_process:287:19)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5109897Z 	at onErrorNT (node:internal/child_process:525:16)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5110358Z 	at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5111175Z rejected promise not handled within 1 second: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5111791Z stack trace: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5112351Z 	at ChildProcess._handle.onexit (node:internal/child_process:287:19)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5112891Z 	at onErrorNT (node:internal/child_process:525:16)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5113742Z 	at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5116673Z rejected promise not handled within 1 second: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5117301Z stack trace: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5117804Z 	at ChildProcess._handle.onexit (node:internal/child_process:287:19)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5118258Z 	at onErrorNT (node:internal/child_process:525:16)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5118712Z 	at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5119271Z rejected promise not handled within 1 second: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5120282Z stack trace: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5120762Z 	at ChildProcess._handle.onexit (node:internal/child_process:287:19)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5121289Z 	at onErrorNT (node:internal/child_process:525:16)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:16.5121747Z 	at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:18.0589163Z     ✔ test_normal_when_diff_modified_side_edited (1443ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:20.0166617Z     ✔ test_normal_when_diff_preview (1776ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:20.1269938Z   プレビューのリンクを開く
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:20.5211549Z     ✔ test_normal_when_external_link (396ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:21.0256445Z     ✔ test_normal_when_markdown_link (342ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:21.8266628Z     ✔ test_normal_when_anchor_link (716ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:22.8215896Z     ✔ test_normal_when_side_toc_link (853ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0227414Z rejected promise not handled within 1 second: spawn git ENOENT {
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0228005Z   "gitErrorCode": "NotAGitRepository"
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0228719Z }Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0229093Z 	at ChildProcess._handle.onexit (node:internal/child_process:287:19)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0229442Z 	at onErrorNT (node:internal/child_process:525:16)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0229833Z 	at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0230210Z stack trace: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0230794Z 	at ChildProcess.<anonymous> (/home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/extensions/git/dist/main.js:22:9865)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0231376Z 	at ChildProcess.wrapper (node:events:639:12)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0231647Z 	at ChildProcess.emit (node:events:514:28)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0231970Z 	at ChildProcess._handle.onexit (node:internal/child_process:293:12)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0232300Z 	at onErrorNT (node:internal/child_process:525:16)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0232687Z 	at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0236566Z spawn git ENOENT: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0237483Z 	at ChildProcess.<anonymous> (/home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/extensions/git/dist/main.js:22:9865)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0238314Z 	at ChildProcess.wrapper (node:events:639:12)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0238733Z 	at ChildProcess.emit (node:events:514:28)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0239297Z 	at ChildProcess._handle.onexit (node:internal/child_process:293:12)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0239778Z 	at onErrorNT (node:internal/child_process:525:16)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.0240380Z 	at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:24.1942494Z     ✔ test_error_when_link_target_missing (1142ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:25.4875135Z     ✔ test_normal_when_map_node_link (1209ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:25.7103812Z   プレビューを開く
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:29.4551662Z     ✔ test_normal (3745ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:30.4852524Z     ✔ test_normal_when_mermaid (935ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:31.1698837Z     ✔ test_normal_when_tooltips_and_relative_syntax (529ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:32.1931099Z     ✔ test_normal_when_range_scripts (920ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:32.6625113Z     ✔ test_normal_when_aliases (382ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:33.0939453Z     ✔ test_error_when_aliases_missing (343ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:33.6118700Z     ✔ test_normal_when_includes (435ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:34.1255922Z     ✔ test_normal_when_same_column (427ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:34.8213768Z     ✔ test_normal_when_already_open (641ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:35.5073968Z     ✔ test_normal_when_already_open_same_column (624ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:40.5076010Z     ✔ test_normal_when_version_pinned (4939ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:45.5640610Z     ✔ test_normal_when_develop (4963ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:11:58.3885956Z     ✔ test_error_when_develop_undecidable (12713ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:03.5401101Z     ✔ test_normal_when_registry_unreachable (5037ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:04.1159044Z     ✔ test_normal_when_theme_fixed (484ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:04.8017553Z     ✔ test_normal_when_color_scheme (565ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:05.3581639Z     ✔ test_normal_when_relative_image (434ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:06.3294349Z     ✔ test_error_when_image_outside_workspace (887ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:06.6903634Z     ✔ test_error_when_distribution_unreachable (284ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:19.1024888Z     ✔ test_normal_when_loading_shown (12325ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:19.5651295Z     ✔ test_error_when_version_missing (366ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:20.2214198Z     ✔ test_error_when_not_markdown (521ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:20.6426894Z Webview.loadLocalResource - Error using fileReader. requestUri=file:///tmp/mdmark-vscode-4bcWwv/docs/media/intro.mp3, resourceToLoad=file:///tmp/mdmark-vscode-4bcWwv/docs/media/intro.mp3
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:21.6740963Z     ✔ test_normal_when_relative_media (1399ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:23.1765046Z     ✔ test_normal_when_modal_relative_media (1409ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:23.7252475Z     ✔ test_error_when_unsupported_media (453ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:24.4090874Z     ✔ test_normal_when_code_wrap_and_media (521ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:24.5159214Z   プレビューをリロードする
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:25.1549434Z     ✔ test_normal (640ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:25.9015219Z     ✔ test_normal_when_from_command (581ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:26.5190049Z     ✔ test_error_when_no_preview (523ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:26.5872991Z   プレビューを再描画する
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:28.0775250Z     ✔ test_normal (1492ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:29.3447302Z     ✔ test_normal_when_live_update_off (1100ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:30.1791927Z     ✔ test_normal_when_config_saved (732ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:30.9285972Z     ✔ test_normal_when_param_copy_label_configured (649ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:31.7182178Z     ✔ test_normal_when_map_configured (695ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:32.3550872Z     ✔ test_normal_when_aliases_yaml_saved (540ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:33.6351734Z     ✔ test_normal_when_include_target_saved (1200ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:34.3232479Z     ✔ test_normal_when_config_missing (600ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:37.7406645Z     ✔ test_normal_when_revealed (3330ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:39.9383053Z     ✔ test_normal_when_diff_revealed (1963ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:41.5370984Z     ✔ test_normal_when_editor_switched (1512ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:42.7612279Z     ✔ test_normal_when_non_markdown_editor (1138ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:44.2573947Z     ✔ test_normal_when_diff_modified_side (1425ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3368010Z rejected promise not handled within 1 second: spawn git ENOENT {
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3368665Z   "gitErrorCode": "NotAGitRepository"
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3368966Z }Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3369308Z 	at ChildProcess._handle.onexit (node:internal/child_process:287:19)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3369837Z 	at onErrorNT (node:internal/child_process:525:16)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3370441Z 	at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3370933Z stack trace: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3371517Z 	at ChildProcess.<anonymous> (/home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/extensions/git/dist/main.js:22:9865)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3372067Z 	at ChildProcess.wrapper (node:events:639:12)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3372342Z 	at ChildProcess.emit (node:events:514:28)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3372658Z 	at ChildProcess._handle.onexit (node:internal/child_process:293:12)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3373260Z 	at onErrorNT (node:internal/child_process:525:16)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3374012Z 	at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3374614Z spawn git ENOENT: Error: spawn git ENOENT
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3375432Z 	at ChildProcess.<anonymous> (/home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/extensions/git/dist/main.js:22:9865)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3375975Z 	at ChildProcess.wrapper (node:events:639:12)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3376242Z 	at ChildProcess.emit (node:events:514:28)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3376547Z 	at ChildProcess._handle.onexit (node:internal/child_process:293:12)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3376871Z 	at onErrorNT (node:internal/child_process:525:16)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:45.3377243Z 	at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:47.2166995Z     ✔ test_normal_when_switched_while_hidden (2808ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:48.6521318Z     ✔ test_normal_when_editor_switched_in_same_folder (1359ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:49.4111612Z     ✔ test_normal_when_switched_back (687ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:49.9429650Z     ✔ test_normal_when_relative_library (464ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:51.2776462Z     ✔ test_error_when_config_unreadable (1233ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:51.8623705Z     ✔ test_normal_when_config_fixed (496ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:52.6445122Z     ✔ test_normal_when_library_origin_added (687ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:53.5465531Z     ✔ test_normal_when_color_theme_changed (741ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:55.4765456Z     ✔ test_error_when_switch_fails (1771ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:56.6164250Z     ✔ test_error_when_render_fails (1073ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:57.6146266Z     ✔ test_error_when_switch_render_fails (738ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:57.7180588Z   プレビューを拡大・縮小する
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:12:59.5459900Z     ✔ test_normal (1827ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5405765Z     ✔ test_normal_when_command_palette (905ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5528893Z [3047:1222/121300.552323:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5530980Z [3047:1222/121300.552365:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5532878Z [3047:1222/121300.552474:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5535214Z [3047:1222/121300.552488:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5537308Z [3047:1222/121300.552492:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5539088Z [3047:1222/121300.552497:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5540897Z [3047:1222/121300.552503:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5574567Z [3047:1222/121300.557063:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5576649Z [3047:1222/121300.557086:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5578634Z [3047:1222/121300.557188:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5580464Z [3047:1222/121300.557198:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5582342Z [3047:1222/121300.557203:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5584619Z [3047:1222/121300.557210:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5587076Z [3047:1222/121300.557215:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5746207Z [3047:1222/121300.574006:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5747630Z [3047:1222/121300.574033:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5748983Z [3047:1222/121300.574135:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5750309Z [3047:1222/121300.574144:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5751632Z [3047:1222/121300.574149:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5752960Z [3047:1222/121300.574154:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:00.5754575Z [3047:1222/121300.574159:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:395] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:02.9925762Z     ✔ test_normal_when_at_limit (2346ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:03.7106757Z     ✔ test_normal_when_document_switched (636ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:04.6252926Z     ✔ test_error_when_no_preview (830ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:05.3104466Z     ✔ test_normal_when_reopened (619ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:05.3883702Z   拡張機能の配布物を作る
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:08.4622354Z     ✔ test_normal (3073ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:08.7902209Z     ✔ test_error_when_version_mismatch (325ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:08.7902635Z   エディタとプレビューのスクロールを合わせる
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:10.4125460Z     ✔ test_normal (1622ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:11.7230817Z     ✔ test_normal_when_from_preview (1218ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:14.8559145Z     ✔ test_normal_when_sync_off (3035ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:17.2135763Z     ✔ test_normal_when_in_closed_section (2212ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:20.0687835Z     ✔ test_normal_when_zoomed (2676ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:21.3179615Z     ✔ test_error_when_editor_hidden (1187ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:21.3781781Z   111 passing (3m)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:21.3783349Z Extension host test runner exit code: 0
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:21.3902826Z Asking native host service to exit with code 0.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:21.3965165Z [main 2026-12-22T12:13:21.396Z] Extension host with pid 3343 exited with code: 0, signal: unknown.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:21.4857196Z Exit code:   0
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:21.5080288Z - Resolving version...
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:21.5081199Z ✔ Validated version: 1.151.1
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:21.5086016Z - Found at https://update.code.visualstudio.com/1.151.1/linux-x64/stable?released=true
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:21.8316882Z ✔ Found at https://update.code.visualstudio.com/1.151.1/linux-x64/stable?released=true
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:21.8317591Z - Downloading (347.50 MB)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:25.9800758Z ✔ Downloaded VS Code (286f582d285a0bc8cb4c5cf3217fc5811544b39a) into /home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:26.1982688Z [main 2026-12-22T12:13:26.196Z] [node-compile-cache] main: packaged cache enabled (status: enabled, configured: /home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node-compile-cache/main, active: /home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node-compile-cache/main/v24.22.3-x64-c7cbf323)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:26.2305413Z [main 2026-12-22T12:13:26.230Z] StorageMainService: creating application shared storage
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:26.2956784Z [main 2026-12-22T12:13:26.293Z] [shared storage] Creating shared storage database at ':memory:' (wasCreated: true)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:26.2957649Z [main 2026-12-22T12:13:26.294Z] [shared storage] Initializing fallback application storage (path: in-memory)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:26.3150530Z [4763:1222/121326.313528:ERROR:gpu/ipc/client/command_buffer_proxy_impl.cc:285] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:26.3258357Z [main 2026-12-22T12:13:26.324Z] [shared storage] Fallback application storage initialized with 3 items
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:26.3262839Z [main 2026-12-22T12:13:26.324Z] update#setState disabled
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:26.3263874Z [main 2026-12-22T12:13:26.325Z] update#ctor - updates are disabled by the environment
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:27.2588721Z workbench#open()
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:27.2807107Z Via 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:27.2812269Z Via 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:27.2818155Z Via 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:27.8804282Z Started local extension host with pid 5013.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:27.8807141Z IExtensionHostStarter.start() took 25 ms.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:28.2601708Z [AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:28.3590127Z Loading development extension at /home/runner/work/mdmark/mdmark/vscode
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:28.3605164Z filterEnabledExtensions: extension 'GitHub.copilot-chat' is disabled
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:28.5108976Z NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.scannedExtensions: TypeScriptTeam.jsts-chat-features,vscode.bat,vscode.clojure,vscode.coffeescript,vscode.configuration-editing,GitHub.copilot-chat,vscode.cpp,vscode.csharp,vscode.css,vscode.css-language-features,vscode.dart,vscode.debug-auto-launch,vscode.debug-server-ready,vscode.diff,vscode.docker,vscode.dotenv,vscode.emmet,vscode.extension-editing,vscode.fsharp,vscode.git,vscode.git-base,vscode.github,vscode.github-authentication,vscode.go,vscode.groovy,vscode.grunt,vscode.gulp,vscode.handlebars,vscode.hlsl,vscode.html,vscode.html-language-features,vscode.ini,vscode.ipynb,vscode.jake,vscode.java,vscode.javascript,vscode.json,vscode.json-language-features,vscode.julia,vscode.latex,vscode.less,vscode.log,vscode.lua,vscode.make,vscode.markdown,vscode.markdown-language-features,vscode.markdown-math,vscode.merge-conflict,vscode.mermaid-markdown-features,vscode.microsoft-authentication,ms-vscode.js-debug,ms-vscode.js-debug-companion,ms-vscode.vscode-js-profile-table,vscode.builtin-notebook-renderers,vscode.npm,vscode.objective-c,vscode.pdf-preview,vscode.perl,vscode.php,vscode.php-language-features,vscode.powershell,vscode.prompt,vscode.pug,vscode.python,vscode.r,vscode.razor,vscode.references-view,vscode.restructuredtext,vscode.ruby,vscode.rust,vscode.scss,vscode.search-result,vscode.shaderlab,vscode.shellscript,vscode.simple-browser,vscode.sql,vscode.swift,vscode.terminal-suggest,vscode.theme-abyss,vscode.theme-defaults,vscode.theme-kimbie-dark,vscode.vscode-modern-icons,vscode.theme-monokai,vscode.theme-monokai-dimmed,vscode.theme-quietlight,vscode.theme-red,vscode.vscode-theme-seti,vscode.theme-solarized-dark,vscode.theme-solarized-light,vscode.theme-tomorrow-night-blue,vscode.tunnel-forwarding,vscode.typescript,vscode.typescript-language-features,vscode.vb,vscode.xml,vscode.yaml,ShuheiNishikawa.mdmark-vscode
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:28.5156214Z filterEnabledExtensions: extension 'GitHub.copilot-chat' is disabled
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:28.5204299Z NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.localExtensions: ShuheiNishikawa.mdmark-vscode,TypeScriptTeam.jsts-chat-features,vscode.bat,vscode.clojure,vscode.coffeescript,vscode.configuration-editing,vscode.cpp,vscode.csharp,vscode.css,vscode.css-language-features,vscode.dart,vscode.debug-auto-launch,vscode.debug-server-ready,vscode.diff,vscode.docker,vscode.dotenv,vscode.emmet,vscode.extension-editing,vscode.fsharp,vscode.git,vscode.git-base,vscode.github,vscode.github-authentication,vscode.go,vscode.groovy,vscode.grunt,vscode.gulp,vscode.handlebars,vscode.hlsl,vscode.html,vscode.html-language-features,vscode.ini,vscode.ipynb,vscode.jake,vscode.java,vscode.javascript,vscode.json,vscode.json-language-features,vscode.julia,vscode.latex,vscode.less,vscode.log,vscode.lua,vscode.make,vscode.markdown,vscode.markdown-language-features,vscode.markdown-math,vscode.merge-conflict,vscode.mermaid-markdown-features,vscode.microsoft-authentication,ms-vscode.js-debug,ms-vscode.js-debug-companion,ms-vscode.vscode-js-profile-table,vscode.builtin-notebook-renderers,vscode.npm,vscode.objective-c,vscode.pdf-preview,vscode.perl,vscode.php,vscode.php-language-features,vscode.powershell,vscode.prompt,vscode.pug,vscode.python,vscode.r,vscode.razor,vscode.references-view,vscode.restructuredtext,vscode.ruby,vscode.rust,vscode.scss,vscode.search-result,vscode.shaderlab,vscode.shellscript,vscode.simple-browser,vscode.sql,vscode.swift,vscode.terminal-suggest,vscode.theme-abyss,vscode.theme-defaults,vscode.theme-kimbie-dark,vscode.vscode-modern-icons,vscode.theme-monokai,vscode.theme-monokai-dimmed,vscode.theme-quietlight,vscode.theme-red,vscode.vscode-theme-seti,vscode.theme-solarized-dark,vscode.theme-solarized-light,vscode.theme-tomorrow-night-blue,vscode.tunnel-forwarding,vscode.typescript,vscode.typescript-language-features,vscode.vb,vscode.xml,vscode.yaml
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:28.5332428Z NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.myExtensions: ShuheiNishikawa.mdmark-vscode,TypeScriptTeam.jsts-chat-features,vscode.bat,vscode.clojure,vscode.coffeescript,vscode.configuration-editing,vscode.cpp,vscode.csharp,vscode.css,vscode.css-language-features,vscode.dart,vscode.debug-auto-launch,vscode.debug-server-ready,vscode.diff,vscode.docker,vscode.dotenv,vscode.emmet,vscode.extension-editing,vscode.fsharp,vscode.git,vscode.git-base,vscode.github,vscode.github-authentication,vscode.go,vscode.groovy,vscode.grunt,vscode.gulp,vscode.handlebars,vscode.hlsl,vscode.html,vscode.html-language-features,vscode.ini,vscode.ipynb,vscode.jake,vscode.java,vscode.javascript,vscode.json,vscode.json-language-features,vscode.julia,vscode.latex,vscode.less,vscode.log,vscode.lua,vscode.make,vscode.markdown,vscode.markdown-language-features,vscode.markdown-math,vscode.merge-conflict,vscode.mermaid-markdown-features,vscode.microsoft-authentication,ms-vscode.js-debug,ms-vscode.js-debug-companion,ms-vscode.vscode-js-profile-table,vscode.builtin-notebook-renderers,vscode.npm,vscode.objective-c,vscode.pdf-preview,vscode.perl,vscode.php,vscode.php-language-features,vscode.powershell,vscode.prompt,vscode.pug,vscode.python,vscode.r,vscode.razor,vscode.references-view,vscode.restructuredtext,vscode.ruby,vscode.rust,vscode.scss,vscode.search-result,vscode.shaderlab,vscode.shellscript,vscode.simple-browser,vscode.sql,vscode.swift,vscode.terminal-suggest,vscode.theme-abyss,vscode.theme-defaults,vscode.theme-kimbie-dark,vscode.vscode-modern-icons,vscode.theme-monokai,vscode.theme-monokai-dimmed,vscode.theme-quietlight,vscode.theme-red,vscode.vscode-theme-seti,vscode.theme-solarized-dark,vscode.theme-solarized-light,vscode.theme-tomorrow-night-blue,vscode.tunnel-forwarding,vscode.typescript,vscode.typescript-language-features,vscode.vb,vscode.xml,vscode.yaml
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.1452922Z   code: -32603,
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.1464070Z   message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.1466274Z     '    at KK.resultError (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.1468321Z     '    at KK.getMcpInstallations (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.1470468Z     '    at KK.list (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.1473195Z     '    at async ac._handleCatalogManagementRequest (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.1474791Z }
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.1996135Z   code: -32603,
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.2002423Z   message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.2004430Z     '    at KK.resultError (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.2009001Z     '    at KK.getMcpInstallations (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.2011157Z     '    at KK.list (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.2013209Z     '    at async ac._handleCatalogManagementRequest (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.2015187Z }
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.4664038Z 
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.4735966Z   バージョンを決められない（前回のバージョンが空）
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.4765144Z Settings Sync: Account status changed from uninitialized to unavailable
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.5474338Z   code: -32603,
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.5474928Z   message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.5476305Z     '    at KK.resultError (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.5477444Z     '    at KK.getMcpInstallations (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.5478458Z     '    at KK.list (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.5479998Z     '    at async ac._handleCatalogManagementRequest (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.5480766Z }
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.5893993Z (node:5013) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.5897591Z (Use `exe --trace-deprecation ...` to show where the warning was created)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.6019268Z [CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.6459119Z   code: -32603,
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.6459894Z   message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.6461448Z     '    at KK.resultError (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.6463362Z     '    at KK.getMcpInstallations (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.6467987Z     '    at KK.list (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.6469958Z     '    at async ac._handleCatalogManagementRequest (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.6471135Z }
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.7726606Z   code: -32603,
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.7727288Z   message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.7728834Z     '    at KK.resultError (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.7730709Z     '    at KK.getMcpInstallations (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.7732742Z     '    at KK.list (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.7735443Z     '    at async ac._handleCatalogManagementRequest (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.7737090Z }
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.9410996Z (Use `exe --trace-deprecation ...` to show where the warning was created)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:29.9411554Z 
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.5889483Z   code: -32603,
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.5904514Z   message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.5906120Z     '    at KK.resultError (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.5908031Z     '    at KK.getMcpInstallations (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.5909807Z     '    at KK.list (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.5915230Z     '    at async ac._handleCatalogManagementRequest (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.5916459Z }
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.9060092Z   code: -32603,
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.9060917Z   message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.9062451Z     '    at KK.resultError (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.9064403Z     '    at KK.getMcpInstallations (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.9066065Z     '    at KK.list (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.9069349Z     '    at async ac._handleCatalogManagementRequest (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:30.9073918Z }
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.2770148Z   code: -32603,
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.2770750Z   message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.2772181Z     '    at KK.resultError (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.2776720Z     '    at KK.getMcpInstallations (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.2778050Z     '    at KK.list (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.2779477Z     '    at async ac._handleCatalogManagementRequest (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.2780209Z }
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.9711780Z   code: -32603,
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.9712362Z   message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.9713297Z     '    at KK.resultError (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.9715152Z     '    at KK.getMcpInstallations (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.9716330Z     '    at KK.list (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.9717468Z     '    at async ac._handleCatalogManagementRequest (file:///home/runner/work/mdmark/mdmark/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:31.9718108Z }
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:33.2490969Z [AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:38.2723897Z     ✔ test_error_when_version_undecidable (8613ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:41.7684285Z     ✔ test_error_when_version_undecidable_on_export (3050ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:41.8399386Z   コマンドと通知の入口
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:41.8399848Z     ✔ test_editor_title_open_preview_visible_when
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:41.8947250Z     ✔ test_editor_title_open_settings_visible_when
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:41.9535878Z     ✔ test_command_titles_label
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:41.9958786Z     ✔ test_command_titles_visible_when
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:42.3045092Z     ✔ test_config_template_label (231ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:42.5459007Z     ✔ test_notify_dist_unavailable_label (54ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:42.9740680Z     ✔ test_notify_dist_unavailable_visible_when (333ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:43.1340467Z     ✔ test_notify_version_unsupported_label (55ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:43.3321992Z     ✔ test_notify_version_unsupported_visible_when (105ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:43.4297108Z   HTML に書き出す
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:43.9102122Z     ✔ test_normal (478ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:44.4020297Z     ✔ test_normal_when_output_dir (432ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:44.6268224Z     ✔ test_error_when_output_unwritable (122ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:47.8210191Z     ✔ test_error_when_develop_undecidable (3116ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:53.8064286Z     ✔ test_normal_when_relative_mermaid (5911ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:54.3805393Z     ✔ test_normal_when_tooltips_and_relative_syntax (486ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:55.8741449Z     ✔ test_normal_when_relative_libraries (1421ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:56.4769673Z     ✔ test_normal_when_config_color_scheme (540ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:57.0655378Z     ✔ test_normal_when_param_copy_label (499ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:57.5969274Z     ✔ test_normal_when_code_wrap_and_media (472ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:57.6719723Z   ブラウザで開く
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:58.3535445Z     ✔ test_normal (679ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:58.5266630Z     ✔ test_error_when_output_unwritable (102ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:58.9951062Z     ✔ test_normal_when_color_theme_selected (398ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:13:59.0999046Z   PDF に印刷
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:02.5954250Z     ✔ test_normal (3495ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:03.6271202Z     ✔ test_normal_when_wait_limit_reached (961ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:04.2655861Z     ✔ test_normal_when_color_theme_selected (554ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:04.9994441Z     ✔ test_error_when_output_unwritable (652ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:05.0915255Z   設定ファイルを開く
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:05.1899492Z     ✔ test_normal (74ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:05.3609325Z     ✔ test_normal_when_template_created (70ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:05.4736924Z     ✔ test_error_when_template_declined
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:05.5528525Z   設定を開く
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:06.3845161Z     ✔ test_normal (831ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:06.5115030Z     ✔ test_normal_when_command_palette
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:06.5834535Z   差分ビューの変更をプレビューで確認する
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:07.3545434Z     ✔ test_normal_when_opened_from_diff_view (743ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:08.0534912Z     ✔ test_normal_when_commit_diff (602ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:08.5612765Z     ✔ test_error_when_version_without_diff (411ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:10.1488140Z     ✔ test_normal_when_diff_modified_side_edited (1450ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:12.0547109Z     ✔ test_normal_when_diff_preview (1706ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:12.1764419Z   プレビューのリンクを開く
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:12.5583774Z     ✔ test_normal_when_external_link (387ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:12.9887029Z     ✔ test_normal_when_markdown_link (343ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:13.7190324Z     ✔ test_normal_when_anchor_link (643ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:14.6847535Z     ✔ test_normal_when_side_toc_link (829ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:15.9593058Z     ✔ test_error_when_link_target_missing (1134ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:17.2611263Z     ✔ test_normal_when_map_node_link (1212ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:17.3554707Z   プレビューを開く
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:21.2490493Z     ✔ test_normal (3900ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:22.4099190Z     ✔ test_normal_when_mermaid (991ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:23.0955309Z     ✔ test_normal_when_tooltips_and_relative_syntax (587ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:24.1685237Z     ✔ test_normal_when_range_scripts (966ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:24.6380497Z     ✔ test_normal_when_aliases (376ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:24.9795839Z     ✔ test_error_when_aliases_missing (248ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:25.5102480Z     ✔ test_normal_when_includes (439ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:26.0271633Z     ✔ test_normal_when_same_column (425ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:26.7293066Z     ✔ test_normal_when_already_open (637ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:27.4434293Z     ✔ test_normal_when_already_open_same_column (642ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:32.4021768Z     ✔ test_normal_when_version_pinned (4889ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:37.4337295Z     ✔ test_normal_when_develop (4934ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:50.3165994Z     ✔ test_error_when_develop_undecidable (12727ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:55.3795849Z     ✔ test_normal_when_registry_unreachable (4945ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:56.0059361Z     ✔ test_normal_when_theme_fixed (501ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:56.7239878Z     ✔ test_normal_when_color_scheme (604ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:57.2535479Z     ✔ test_normal_when_relative_image (426ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:58.2688017Z     ✔ test_error_when_image_outside_workspace (924ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:14:58.6233120Z     ✔ test_error_when_distribution_unreachable (270ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:11.0389984Z     ✔ test_normal_when_loading_shown (12310ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:11.4876310Z     ✔ test_error_when_version_missing (355ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:12.1122650Z     ✔ test_error_when_not_markdown (524ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:13.5523299Z     ✔ test_normal_when_relative_media (1388ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:15.0438418Z     ✔ test_normal_when_modal_relative_media (1398ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:15.5829774Z     ✔ test_error_when_unsupported_media (450ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:16.1338430Z     ✔ test_normal_when_code_wrap_and_media (462ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:16.2225995Z   プレビューをリロードする
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:17.0873274Z     ✔ test_normal (864ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:17.7006016Z     ✔ test_normal_when_from_command (516ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:18.3251953Z     ✔ test_error_when_no_preview (527ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:18.3917485Z   プレビューを再描画する
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:19.7906021Z     ✔ test_normal (1398ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:21.0743672Z     ✔ test_normal_when_live_update_off (1115ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:21.8978116Z     ✔ test_normal_when_config_saved (715ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:22.7014851Z     ✔ test_normal_when_param_copy_label_configured (712ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:23.4385767Z     ✔ test_normal_when_map_configured (643ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:24.1227822Z     ✔ test_normal_when_aliases_yaml_saved (594ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:25.4047462Z     ✔ test_normal_when_include_target_saved (1194ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:26.0671301Z     ✔ test_normal_when_config_missing (578ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:29.4857365Z     ✔ test_normal_when_revealed (3330ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:31.5167778Z     ✔ test_normal_when_diff_revealed (1866ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:33.1423234Z     ✔ test_normal_when_editor_switched (1533ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:34.3294810Z     ✔ test_normal_when_non_markdown_editor (1107ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:35.8657268Z     ✔ test_normal_when_diff_modified_side (1456ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:38.7643347Z     ✔ test_normal_when_switched_while_hidden (2796ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:40.2797187Z     ✔ test_normal_when_editor_switched_in_same_folder (1438ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:41.0244110Z     ✔ test_normal_when_switched_back (668ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:41.4942315Z     ✔ test_normal_when_relative_library (397ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:42.8016994Z     ✔ test_error_when_config_unreadable (1183ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:43.4055268Z     ✔ test_normal_when_config_fixed (505ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:44.1897220Z     ✔ test_normal_when_library_origin_added (683ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:45.0888314Z     ✔ test_normal_when_color_theme_changed (813ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:46.9109607Z     ✔ test_error_when_switch_fails (1692ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:47.9752833Z     ✔ test_error_when_render_fails (996ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:48.8711891Z     ✔ test_error_when_switch_render_fails (694ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:48.9630130Z   プレビューを拡大・縮小する
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:50.6565608Z     ✔ test_normal (1693ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:51.6572746Z     ✔ test_normal_when_command_palette (912ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:54.0308508Z     ✔ test_normal_when_at_limit (2286ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:54.8247196Z     ✔ test_normal_when_document_switched (677ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:55.7244384Z     ✔ test_error_when_no_preview (825ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:56.3422216Z     ✔ test_normal_when_reopened (555ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:56.4417307Z   拡張機能の配布物を作る
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:15:59.8746460Z     ✔ test_normal (3433ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:00.1945918Z     ✔ test_error_when_version_mismatch (319ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:00.1947590Z   エディタとプレビューのスクロールを合わせる
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:01.6961507Z     ✔ test_normal (1500ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:02.9818485Z     ✔ test_normal_when_from_preview (1195ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:06.0191815Z     ✔ test_normal_when_sync_off (2951ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:08.2790316Z     ✔ test_normal_when_in_closed_section (2120ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:11.1051071Z     ✔ test_normal_when_zoomed (2641ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:12.2947099Z     ✔ test_error_when_editor_hidden (1140ms)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:12.3525460Z   111 passing (3m)
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:12.3529405Z Extension host test runner exit code: 0
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:12.3639259Z Asking native host service to exit with code 0.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:12.3739893Z [main 2026-12-22T12:16:12.373Z] Extension host with pid 5013 exited with code: 0, signal: unknown.
+test	VS Code 拡張機能の結合テストを回す	2026-12-22T12:16:12.7234679Z Exit code:   0
+test	ログを成果物に上げる	﻿2026-12-22T12:16:12.8435776Z ##[group]Run actions/upload-artifact@v4
+test	ログを成果物に上げる	2026-12-22T12:16:12.8436112Z with:
+test	ログを成果物に上げる	2026-12-22T12:16:12.8436268Z   name: test-log
+test	ログを成果物に上げる	2026-12-22T12:16:12.8436455Z   path: test.log
+test	ログを成果物に上げる	2026-12-22T12:16:12.8436631Z   if-no-files-found: ignore
+test	ログを成果物に上げる	2026-12-22T12:16:12.8436903Z   compression-level: 6
+test	ログを成果物に上げる	2026-12-22T12:16:12.8437082Z   overwrite: false
+test	ログを成果物に上げる	2026-12-22T12:16:12.8437256Z   include-hidden-files: false
+test	ログを成果物に上げる	2026-12-22T12:16:12.8437486Z env:
+test	ログを成果物に上げる	2026-12-22T12:16:12.8437676Z   LAYER: integration
+test	ログを成果物に上げる	2026-12-22T12:16:12.8437860Z   PATHS: vscode/tests/integration
+test	ログを成果物に上げる	2026-12-22T12:16:12.8438069Z   XDG_RUNTIME_DIR: /run/user/1001
+test	ログを成果物に上げる	2026-12-22T12:16:12.8438388Z   DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/1001/bus
+test	ログを成果物に上げる	2026-12-22T12:16:12.8438645Z ##[endgroup]
+test	ログを成果物に上げる	2026-12-22T12:16:12.9863775Z (node:6335) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	ログを成果物に上げる	2026-12-22T12:16:12.9864489Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	ログを成果物に上げる	2026-12-22T12:16:12.9900311Z With the provided path, there will be 1 file uploaded
+test	ログを成果物に上げる	2026-12-22T12:16:12.9904007Z Artifact name is valid!
+test	ログを成果物に上げる	2026-12-22T12:16:12.9904771Z Root directory input is valid!
+test	ログを成果物に上げる	2026-12-22T12:16:13.2034184Z Beginning upload of artifact content to blob storage
+test	ログを成果物に上げる	2026-12-22T12:16:13.2204005Z (node:6335) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+test	ログを成果物に上げる	2026-12-22T12:16:13.2934028Z Uploaded bytes 12457
+test	ログを成果物に上げる	2026-12-22T12:16:13.3121638Z Finished uploading artifact content to blob storage!
+test	ログを成果物に上げる	2026-12-22T12:16:13.3122383Z SHA256 digest of uploaded artifact zip is bbe94d8b346dbf4ba11c2babf4cdc7a62401eed103dac30af186111766d995ec
+test	ログを成果物に上げる	2026-12-22T12:16:13.3123130Z Finalizing artifact upload
+test	ログを成果物に上げる	2026-12-22T12:16:13.6471980Z Artifact test-log.zip successfully finalized. Artifact ID 17544907885
+test	ログを成果物に上げる	2026-12-22T12:16:13.6473073Z Artifact test-log has been successfully uploaded! Final size is 12457 bytes. Artifact ID is 17544907885
+test	ログを成果物に上げる	2026-12-22T12:16:13.6478956Z Artifact download URL: https://github.com/shuhei1101/mdmark/actions/runs/51053702983/artifacts/17544907885
+test	Post Node をインストールする	﻿2026-12-22T12:16:13.6637110Z Post job cleanup.
+test	Post Node をインストールする	2026-12-22T12:16:13.7651607Z (node:6349) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Post Node をインストールする	2026-12-22T12:16:13.7652685Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Post ブランチを取得する	﻿2026-12-22T12:16:13.7789555Z Post job cleanup.
+test	Post ブランチを取得する	2026-12-22T12:16:13.8477271Z [command]/usr/bin/git version
+test	Post ブランチを取得する	2026-12-22T12:16:13.8510746Z git version 2.56.1
+test	Post ブランチを取得する	2026-12-22T12:16:13.8541037Z Temporarily overriding HOME='/home/runner/work/_temp/8f28e883-a760-4947-823e-ffaa74448bfd' before making global git config changes
+test	Post ブランチを取得する	2026-12-22T12:16:13.8542159Z Adding repository directory to the temporary git global config as a safe directory
+test	Post ブランチを取得する	2026-12-22T12:16:13.8545572Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/mdmark/mdmark
+test	Post ブランチを取得する	2026-12-22T12:16:13.8580647Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	Post ブランチを取得する	2026-12-22T12:16:13.8613750Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	Post ブランチを取得する	2026-12-22T12:16:13.8882535Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	Post ブランチを取得する	2026-12-22T12:16:13.8908231Z http.https://github.com/.extraheader
+test	Post ブランチを取得する	2026-12-22T12:16:13.8917872Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+test	Post ブランチを取得する	2026-12-22T12:16:13.8950123Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	Post ブランチを取得する	2026-12-22T12:16:13.9205466Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	Post ブランチを取得する	2026-12-22T12:16:13.9235786Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	Complete job	﻿2026-12-22T12:16:13.9612433Z Cleaning up orphan processes
+test	Complete job	2026-12-22T12:16:13.9953144Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+# 繰り返し（commit: 2b68346b・手元・並列数 1）: test_normal_when_editor_switched と test_error_when_switch_fails を 40 回ずつ。VS Code 1.141.0。対象・回数・バージョンを選ぶ指定を加えたコピーで実行した
+$ VERS=1.141.0 REP=40 GREP='(test_normal_when_editor_switched|test_error_when_switch_fails)$' xvfb-run -a node tests/integration/run.ts
+ 20:50:55 up 1 day, 21:40,  0 user,  load average: 60.60, 60.73, 57.82
+- Resolving version...
+✔ Validated version: 1.141.0
+✔ Found existing install in /tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.141.0
+[main 2026-12-22T11:51:19.294Z] [node-compile-cache] main: packaged cache inactive (status: disabled, configured: /tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.141.0/resources/app/node-compile-cache/main, active: none)
+[main 2026-12-22T11:51:19.503Z] StorageMainService: creating application shared storage
+[main 2026-12-22T11:51:19.810Z] [shared storage] Creating shared storage database at ':memory:' (wasCreated: true)
+[main 2026-12-22T11:51:19.810Z] [shared storage] Initializing fallback application storage (path: in-memory)
+[79880:1222/205119.893884:ERROR:gpu/ipc/client/command_buffer_proxy_impl.cc:285] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer.
+[main 2026-12-22T11:51:19.985Z] [shared storage] Fallback application storage initialized with 3 items
+[main 2026-12-22T11:51:19.992Z] update#setState disabled
+[main 2026-12-22T11:51:20.008Z] update#ctor - updates are disabled by the environment
+Started local extension host with pid 81534.
+[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+(Use `exe --trace-deprecation ...` to show where the warning was created)
+
+Unknown channel: agentHostClientByokLm
+Unknown channel: agentHostClientProxy
+Unknown channel: agentHostClientProxy
+Loading development extension at /tmp/mm991/wt2/vscode
+Extension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.
+package.json (LOSES): agentSessionsWorkspace
+agentsWindowConfiguration
+chatDebug
+chatHooks
+envIsConnectionMetered
+extensionsAny
+newSymbolNamesProvider
+interactive
+codeActionAI
+activeComment
+commentReveal
+contribCommentThreadAdditionalMenu
+contribCommentsViewThreadMenus
+contribChatEditorInlineGutterMenu
+documentFiltersExclusive
+embeddings
+findTextInFiles
+findTextInFiles2
+languageModelToolSupportsModel
+findFiles2
+textSearchProvider
+terminalDataWriteEvent
+terminalExecuteCommandEvent
+terminalSelection
+terminalQuickFixProvider
+mappedEditsProvider
+aiRelatedInformation
+aiSettingsSearch
+chatParticipantAdditions
+defaultChatParticipant
+contribSourceControlInputBoxMenu
+authLearnMore
+authIssuers
+testObserver
+aiTextSearchProvider
+chatParticipantPrivate
+chatProvider
+contribDebugCreateConfiguration
+chatReferenceDiagnostic
+textSearchProvider2
+chatReferenceBinaryData
+languageModelSystem
+languageModelCapabilities
+languageModelPricing
+inlineCompletionsAdditions
+chatStatusItem
+chatInputNotification
+taskProblemMatcherStatus
+contribLanguageModelToolSets
+textDocumentChangeReason
+resolvers
+taskExecutionTerminal
+dataChannels
+languageModelThinkingPart
+chatSessionsProvider
+devDeviceId
+contribEditorContentMenu
+chatPromptFiles
+mcpServerDefinitions
+tabInputMultiDiff
+workspaceTrust
+environmentPower
+terminalTitle
+toolInvocationApproveCombination
+chatSessionCustomizationProvider
+product.json (WINS): agentSessionsWorkspace
+agentsWindowConfiguration
+interactive
+terminalDataWriteEvent
+terminalExecuteCommandEvent
+terminalSelection
+terminalQuickFixProvider
+chatParticipantAdditions
+defaultChatParticipant
+embeddings
+chatProvider
+mappedEditsProvider
+aiRelatedInformation
+aiSettingsSearch
+codeActionAI
+findTextInFiles
+findTextInFiles2
+textSearchProvider
+textSearchProvider2
+activeComment
+commentReveal
+contribSourceControlInputBoxMenu
+contribCommentEditorActionsMenu
+contribCommentThreadAdditionalMenu
+contribCommentsViewThreadMenus
+contribChatEditorInlineGutterMenu
+extensionAffinity
+newSymbolNamesProvider
+findFiles2
+chatReferenceDiagnostic
+extensionsAny
+authLearnMore
+testObserver
+aiTextSearchProvider
+documentFiltersExclusive
+chatParticipantPrivate
+contribDebugCreateConfiguration
+inlineCompletionsAdditions
+chatReferenceBinaryData
+languageModelSystem
+languageModelCapabilities
+languageModelThinkingPart
+languageModelToolSupportsModel
+chatStatusItem
+taskProblemMatcherStatus
+contribLanguageModelToolSets
+textDocumentChangeReason
+resolvers
+taskExecutionTerminal
+dataChannels
+chatSessionsProvider
+chatSessionCustomizationProvider
+devDeviceId
+contribEditorContentMenu
+tokenInformation
+toolInvocationApproveCombination
+chatPromptFiles
+mcpServerDefinitions
+tabInputMultiDiff
+workspaceTrust
+chatHooks
+chatDebug
+envIsConnectionMetered
+environmentPower
+terminalTitle
+languageModelPricing
+chatInputNotification
+DELTA: authIssuers
+Proceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.
+Settings Sync: Account status changed from uninitialized to unavailable
+Unknown channel: agentHostClientProxy
+[CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]
+
+  プレビューを再描画する
+[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+(node:81534) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `exe --trace-deprecation ...` to show where the warning was created)
+    ✔ test_normal_when_editor_switched (5763ms)
+    ✔ test_normal_when_editor_switched (3401ms)
+    ✔ test_normal_when_editor_switched (3220ms)
+    ✔ test_normal_when_editor_switched (2692ms)
+    ✔ test_normal_when_editor_switched (2086ms)
+    ✔ test_normal_when_editor_switched (2942ms)
+    ✔ test_normal_when_editor_switched (5138ms)
+    ✔ test_normal_when_editor_switched (4269ms)
+    ✔ test_normal_when_editor_switched (3198ms)
+    ✔ test_normal_when_editor_switched (2798ms)
+    ✔ test_normal_when_editor_switched (2807ms)
+    ✔ test_normal_when_editor_switched (3077ms)
+    ✔ test_normal_when_editor_switched (962ms)
+    ✔ test_normal_when_editor_switched (2483ms)
+    ✔ test_normal_when_editor_switched (2149ms)
+    ✔ test_normal_when_editor_switched (2605ms)
+    ✔ test_normal_when_editor_switched (2730ms)
+    ✔ test_normal_when_editor_switched (2532ms)
+    ✔ test_normal_when_editor_switched (3190ms)
+    ✔ test_normal_when_editor_switched (2260ms)
+    ✔ test_normal_when_editor_switched (2683ms)
+    ✔ test_normal_when_editor_switched (3035ms)
+    ✔ test_normal_when_editor_switched (2174ms)
+    ✔ test_normal_when_editor_switched (3541ms)
+    ✔ test_normal_when_editor_switched (3094ms)
+    ✔ test_normal_when_editor_switched (4581ms)
+    ✔ test_normal_when_editor_switched (6026ms)
+    ✔ test_normal_when_editor_switched (5010ms)
+    ✔ test_normal_when_editor_switched (3211ms)
+    ✔ test_normal_when_editor_switched (3114ms)
+    ✔ test_normal_when_editor_switched (2612ms)
+    ✔ test_normal_when_editor_switched (2595ms)
+    ✔ test_normal_when_editor_switched (3528ms)
+    ✔ test_normal_when_editor_switched (3859ms)
+    ✔ test_normal_when_editor_switched (2947ms)
+    ✔ test_normal_when_editor_switched (3550ms)
+    ✔ test_normal_when_editor_switched (3423ms)
+    ✔ test_normal_when_editor_switched (697ms)
+    ✔ test_normal_when_editor_switched (3716ms)
+    ✔ test_normal_when_editor_switched (3221ms)
+    ✔ test_error_when_switch_fails (3279ms)
+    ✔ test_error_when_switch_fails (4184ms)
+    ✔ test_error_when_switch_fails (2526ms)
+    ✔ test_error_when_switch_fails (4010ms)
+    ✔ test_error_when_switch_fails (3603ms)
+    ✔ test_error_when_switch_fails (3740ms)
+    ✔ test_error_when_switch_fails (3947ms)
+    ✔ test_error_when_switch_fails (3347ms)
+    ✔ test_error_when_switch_fails (3329ms)
+    ✔ test_error_when_switch_fails (2785ms)
+    ✔ test_error_when_switch_fails (2843ms)
+    ✔ test_error_when_switch_fails (3497ms)
+    ✔ test_error_when_switch_fails (3033ms)
+    ✔ test_error_when_switch_fails (2158ms)
+    ✔ test_error_when_switch_fails (3451ms)
+    ✔ test_error_when_switch_fails (3307ms)
+    ✔ test_error_when_switch_fails (3378ms)
+    ✔ test_error_when_switch_fails (3016ms)
+    ✔ test_error_when_switch_fails (2670ms)
+    ✔ test_error_when_switch_fails (4570ms)
+    ✔ test_error_when_switch_fails (3438ms)
+    ✔ test_error_when_switch_fails (4069ms)
+    ✔ test_error_when_switch_fails (3771ms)
+    ✔ test_error_when_switch_fails (3303ms)
+    ✔ test_error_when_switch_fails (2653ms)
+    ✔ test_error_when_switch_fails (3534ms)
+    ✔ test_error_when_switch_fails (3265ms)
+    ✔ test_error_when_switch_fails (2923ms)
+    ✔ test_error_when_switch_fails (829ms)
+    ✔ test_error_when_switch_fails (3353ms)
+    ✔ test_error_when_switch_fails (3080ms)
+    ✔ test_error_when_switch_fails (4602ms)
+    ✔ test_error_when_switch_fails (2928ms)
+    ✔ test_error_when_switch_fails (2812ms)
+    ✔ test_error_when_switch_fails (3111ms)
+    ✔ test_error_when_switch_fails (4199ms)
+    ✔ test_error_when_switch_fails (2600ms)
+    ✔ test_error_when_switch_fails (6553ms)
+    ✔ test_error_when_switch_fails (6754ms)
+    ✔ test_error_when_switch_fails (5039ms)
+  80 passing (5m)
+[main 2026-12-22T11:56:22.867Z] Extension host with pid 81534 exited with code: 0, signal: unknown.
+Exit code:   0
+exit 0
+ 20:56:23 up 1 day, 21:46,  0 user,  load average: 63.04, 61.66, 59.06
+
+# 繰り返し（commit: 2b68346b・手元・並列数 1）: test_normal_when_editor_switched と test_error_when_switch_fails を 40 回ずつ。VS Code stable。対象・回数・バージョンを選ぶ指定を加えたコピーで実行した
+$ VERS=stable REP=40 GREP='(test_normal_when_editor_switched|test_error_when_switch_fails)$' xvfb-run -a node tests/integration/run.ts
+ 20:56:23 up 1 day, 21:46,  0 user,  load average: 63.04, 61.66, 59.06
+- Resolving version...
+✔ Validated version: 1.151.1
+✔ Found existing install in /tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1
+[main 2026-12-22T11:56:45.663Z] [node-compile-cache] main: packaged cache enabled (status: enabled, configured: /tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node-compile-cache/main, active: /tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/node-compile-cache/main/v24.22.3-x64-c7cbf323)
+[main 2026-12-22T11:56:45.861Z] StorageMainService: creating application shared storage
+[main 2026-12-22T11:56:46.157Z] [shared storage] Creating shared storage database at ':memory:' (wasCreated: true)
+[main 2026-12-22T11:56:46.158Z] [shared storage] Initializing fallback application storage (path: in-memory)
+[main 2026-12-22T11:56:46.216Z] [shared storage] Fallback application storage initialized with 3 items
+[main 2026-12-22T11:56:46.216Z] update#setState disabled
+[main 2026-12-22T11:56:46.216Z] update#ctor - updates are disabled by the environment
+Via 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+Via 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+Via 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+Started local extension host with pid 57278.
+[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+Loading development extension at /tmp/mm991/wt2/vscode
+Settings Sync: Account status changed from uninitialized to unavailable
+[CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]
+[CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]
+[CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]
+[CopilotCliAgentPluginDiscovery] Failed to read plugin 'file:///home/shuhei2441/.copilot/installed-plugins/copilot-skills-marketplace/skill-creator' { fileOperationResult: 1 }
+[CopilotCliAgentPluginDiscovery] Failed to read plugin 'file:///home/shuhei2441/.copilot/installed-plugins/copilot-skills-marketplace/skill-creator' { fileOperationResult: 1 }
+(Use `exe --trace-deprecation ...` to show where the warning was created)
+
+
+[CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]
+  プレビューを再描画する
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+(node:57278) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `exe --trace-deprecation ...` to show where the warning was created)
+[CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]
+[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+Creation of workbench contribution 'workbench.contrib.chat.clientToolSets' took 159ms.
+[CopilotCliAgentPluginDiscovery] Failed to read plugin 'file:///home/shuhei2441/.copilot/installed-plugins/copilot-skills-marketplace/skill-creator' { fileOperationResult: 1 }
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+  code: -32603,
+  message: 'Error: Could not list installed MCP servers. (refused: policy-context-unavailable)\n' +
+    '    at KK.resultError (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:50760)\n' +
+    '    at KK.getMcpInstallations (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:47697)\n' +
+    '    at KK.list (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:661:24305)\n' +
+    '    at async ac._handleCatalogManagementRequest (file:///tmp/mm991/wt2/vscode/.vscode-test/vscode-linux-x64-1.151.1/resources/app/out/vs/platform/agentHost/node/agentHostMain.js:1708:190830)'
+}
+    ✔ test_normal_when_editor_switched (5721ms)
+    ✔ test_normal_when_editor_switched (3294ms)
+    ✔ test_normal_when_editor_switched (2679ms)
+    ✔ test_normal_when_editor_switched (4264ms)
+    ✔ test_normal_when_editor_switched (3351ms)
+    ✔ test_normal_when_editor_switched (3457ms)
+[56153:1222/205720.584745:ERROR:components/viz/service/display/display.cc:273] Frame latency is negative: -0.205 ms
+    ✔ test_normal_when_editor_switched (2734ms)
+    ✔ test_normal_when_editor_switched (1290ms)
+    ✔ test_normal_when_editor_switched (2705ms)
+    ✔ test_normal_when_editor_switched (2672ms)
+    ✔ test_normal_when_editor_switched (2471ms)
+    ✔ test_normal_when_editor_switched (2432ms)
+    ✔ test_normal_when_editor_switched (3844ms)
+    ✔ test_normal_when_editor_switched (3540ms)
+    ✔ test_normal_when_editor_switched (3622ms)
+[56153:1222/205749.753601:ERROR:components/viz/service/display/display.cc:273] Frame latency is negative: -0.159 ms
+    ✔ test_normal_when_editor_switched (2652ms)
+    ✔ test_normal_when_editor_switched (1707ms)
+    ✔ test_normal_when_editor_switched (3831ms)
+    ✔ test_normal_when_editor_switched (3475ms)
+    ✔ test_normal_when_editor_switched (3048ms)
+    ✔ test_normal_when_editor_switched (4168ms)
+    ✔ test_normal_when_editor_switched (5193ms)
+    ✔ test_normal_when_editor_switched (4035ms)
+    ✔ test_normal_when_editor_switched (3905ms)
+    ✔ test_normal_when_editor_switched (3522ms)
+    ✔ test_normal_when_editor_switched (2609ms)
+    ✔ test_normal_when_editor_switched (4124ms)
+    ✔ test_normal_when_editor_switched (3574ms)
+    ✔ test_normal_when_editor_switched (4348ms)
+    ✔ test_normal_when_editor_switched (3144ms)
+    ✔ test_normal_when_editor_switched (1263ms)
+    ✔ test_normal_when_editor_switched (3141ms)
+    ✔ test_normal_when_editor_switched (3475ms)
+    ✔ test_normal_when_editor_switched (2924ms)
+    ✔ test_normal_when_editor_switched (3867ms)
+    ✔ test_normal_when_editor_switched (3990ms)
+    ✔ test_normal_when_editor_switched (3063ms)
+    ✔ test_normal_when_editor_switched (4476ms)
+    ✔ test_normal_when_editor_switched (1888ms)
+    ✔ test_normal_when_editor_switched (2780ms)
+    ✔ test_error_when_switch_fails (3394ms)
+    ✔ test_error_when_switch_fails (2112ms)
+    ✔ test_error_when_switch_fails (4166ms)
+    ✔ test_error_when_switch_fails (4151ms)
+    ✔ test_error_when_switch_fails (4002ms)
+    ✔ test_error_when_switch_fails (2462ms)
+    ✔ test_error_when_switch_fails (563ms)
+    ✔ test_error_when_switch_fails (2747ms)
+    ✔ test_error_when_switch_fails (2981ms)
+    ✔ test_error_when_switch_fails (3128ms)
+    ✔ test_error_when_switch_fails (3027ms)
+    ✔ test_error_when_switch_fails (3207ms)
+    ✔ test_error_when_switch_fails (3213ms)
+    ✔ test_error_when_switch_fails (4707ms)
+    ✔ test_error_when_switch_fails (2986ms)
+    ✔ test_error_when_switch_fails (5036ms)
+    ✔ test_error_when_switch_fails (5106ms)
+    ✔ test_error_when_switch_fails (7242ms)
+    ✔ test_error_when_switch_fails (5049ms)
+    ✔ test_error_when_switch_fails (6139ms)
+    ✔ test_error_when_switch_fails (7080ms)
+    ✔ test_error_when_switch_fails (5261ms)
+    ✔ test_error_when_switch_fails (5370ms)
+    ✔ test_error_when_switch_fails (2597ms)
+    ✔ test_error_when_switch_fails (3531ms)
+    ✔ test_error_when_switch_fails (4014ms)
+    ✔ test_error_when_switch_fails (3046ms)
+    ✔ test_error_when_switch_fails (3962ms)
+    ✔ test_error_when_switch_fails (3832ms)
+    ✔ test_error_when_switch_fails (4222ms)
+    ✔ test_error_when_switch_fails (2956ms)
+    ✔ test_error_when_switch_fails (3413ms)
+    ✔ test_error_when_switch_fails (5031ms)
+    ✔ test_error_when_switch_fails (5643ms)
+    ✔ test_error_when_switch_fails (3790ms)
+    ✔ test_error_when_switch_fails (4055ms)
+    ✔ test_error_when_switch_fails (4698ms)
+    ✔ test_error_when_switch_fails (3768ms)
+    ✔ test_error_when_switch_fails (3681ms)
+    ✔ test_error_when_switch_fails (4327ms)
+  80 passing (5m)
+[main 2026-12-22T12:02:17.687Z] Extension host with pid 57278 exited with code: 0, signal: unknown.
+Exit code:   0
+exit 0
+ 21:02:21 up 1 day, 21:53,  0 user,  load average: 73.82, 67.26, 61.96
+
+# 740fa7b1 の helpers.ts での、クリックを使う 7 件と上の 2 件の実行
+## 1.141.0
+    ✔ test_normal_when_anchor_link (5613ms)
+    ✔ test_normal_when_side_toc_link
+    ✔ test_normal_when_map_node_link (2643ms)
+    ✔ test_normal_when_range_scripts (2218ms)
+    ✔ test_normal_when_modal_relative_media (2624ms)
+    ✔ test_error_when_unsupported_media (1197ms)
+    ✔ test_normal_when_editor_switched (3460ms)
+    ✔ test_normal_when_switched_back (2372ms)
+    ✔ test_error_when_switch_fails (3879ms)
+  9 passing (28s)
+## stable
+    ✔ test_normal_when_anchor_link (10820ms)
+    ✔ test_normal_when_side_toc_link (3122ms)
+    ✔ test_normal_when_map_node_link (3509ms)
+    ✔ test_normal_when_range_scripts (644ms)
+    ✔ test_normal_when_modal_relative_media (2920ms)
+    ✔ test_error_when_unsupported_media (1923ms)
+    ✔ test_normal_when_editor_switched (4233ms)
+    ✔ test_normal_when_switched_back (2642ms)
+    ✔ test_error_when_switch_fails (6105ms)
+  9 passing (45s)
+
+# localResourceRoots の設定を切り替えの初めに戻したときの test_normal_when_editor_switched（fail することの確認）
+  0 passing (11s)
+  2 failing
+  1) プレビューを再描画する
+       test_normal_when_editor_switched:
+
+      AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    'options',
++   'wait',
++   'options',
+    'html',
+    'wait'
+  ]
+
+      + expected - actual
+
+       [
+         "options"
+      -  "wait"
+      -  "options"
+         "html"
+         "wait"
+       ]
+      
+  	at Context.<anonymous> (file:///tmp/mm991/wt/vscode/out/test/preview-rerender.test.mjs:1363:15)
+
+  2) プレビューを再描画する
+       test_normal_when_editor_switched:
+
+      AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    'options',
++   'wait',
++   'options',
+    'html',
+    'wait'
+  ]
+
+      + expected - actual
+
+       [
+         "options"
+      -  "wait"
+      -  "options"
+         "html"
+         "wait"
+       ]
+      
+  	at Context.<anonymous> (file:///tmp/mm991/wt/vscode/out/test/preview-rerender.test.mjs:1363:15)
+
+Error: 2 tests failed
+	at Module.run (file:///tmp/mm991/wt/vscode/out/test/index.mjs:18:11)
+[main 2026-12-22T11:30:07.315Z] Extension host with pid 25233 exited with code: 0, signal: unknown.
+Exit code:   1
+TestRunFailedError: Test run failed with code 1
+    at ChildProcess.onProcessClosed (/tmp/mm991/wt/vscode/node_modules/@vscode/test-electron/out/runTest.js:125:24)
+    at ChildProcess.emit (node:events:508:28)
+
+# 以下は、全 pass の前の実行（fail の記録）
+
+# commit: 2b68346b・https://github.com/shuhei1101/mdmark/actions/runs/51050162435
+  107 passing (4m)
+  4 failing
+  1) プレビューのリンクを開く
+       test_normal_when_map_node_link:
+     Error: 条件が成り立たなかった
+  	at waitFor (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-link.test.mjs:228:13)
+  	at async Context.<anonymous> (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-link.test.mjs:688:5)
+
+  2) プレビューを開く
+       test_normal_when_range_scripts:
+     Error: 範囲の ts が動かない
+  	at waitFor (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-open.test.mjs:244:13)
+  	at async Context.<anonymous> (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-open.test.mjs:925:7)
+
+  3) プレビューを開く
+       test_error_when_unsupported_media:
+     Error: openExternal が呼ばれない
+  	at waitFor (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-open.test.mjs:244:13)
+  	at async Context.<anonymous> (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-open.test.mjs:1702:5)
+
+  4) プレビューを再描画する
+       test_normal_when_switched_back:
+     Error: 導入のセクションが開かないか、lib のグループが閉じない
+  	at waitFor (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-rerender.test.mjs:331:13)
+  	at async Context.<anonymous> (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-rerender.test.mjs:1620:5)
+
+Error: 4 tests failed
+	at Module.run (file:///home/runner/work/mdmark/mdmark/vscode/out/test/index.mjs:18:11)
+Extension host test runner error Error: 4 tests failed
+	at Module.run (file:///home/runner/work/mdmark/mdmark/vscode/out/test/index.mjs:18:11)
+Asking native host service to exit with code 1.
+[main 2026-12-22T11:56:09.869Z] Extension host with pid 3532 exited with code: 0, signal: unknown.
+Exit code:   1
+
+# commit: 2b68346b・https://github.com/shuhei1101/mdmark/actions/runs/51051325032
+  107 passing (4m)
+  4 failing
+  1) プレビューのリンクを開く
+       test_normal_when_map_node_link:
+     Error: 条件が成り立たなかった
+  	at waitFor (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-link.test.mjs:228:13)
+  	at async Context.<anonymous> (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-link.test.mjs:688:5)
+
+  2) プレビューを開く
+       test_normal_when_range_scripts:
+     Error: 範囲の ts が動かない
+  	at waitFor (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-open.test.mjs:244:13)
+  	at async Context.<anonymous> (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-open.test.mjs:925:7)
+
+  3) プレビューを開く
+       test_error_when_unsupported_media:
+     Error: openExternal が呼ばれない
+  	at waitFor (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-open.test.mjs:244:13)
+  	at async Context.<anonymous> (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-open.test.mjs:1702:5)
+
+  4) プレビューを再描画する
+       test_normal_when_switched_back:
+     Error: 導入のセクションが開かないか、lib のグループが閉じない
+  	at waitFor (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-rerender.test.mjs:331:13)
+  	at async Context.<anonymous> (file:///home/runner/work/mdmark/mdmark/vscode/out/test/preview-rerender.test.mjs:1620:5)
+
+Error: 4 tests failed
+	at Module.run (file:///home/runner/work/mdmark/mdmark/vscode/out/test/index.mjs:18:11)
+Extension host test runner error Error: 4 tests failed
+	at Module.run (file:///home/runner/work/mdmark/mdmark/vscode/out/test/index.mjs:18:11)
+Asking native host service to exit with code 1.
+[main 2026-12-22T12:01:46.408Z] Extension host with pid 3347 exited with code: 0, signal: unknown.
+Exit code:   1
+
+# 4b6a8b68 の前の手元の実行（revealAtTop の競合）
+     Error: /tmp/mdmark-vscode-K1HGas/docs/b.md の見えている先頭が 0 行に戻らない: 329
+  	at waitFor (file:///tmp/mm991/wt/vscode/out/test/preview-rerender.test.mjs:326:13)
+  	at async selectTab (file:///tmp/mm991/wt/vscode/out/test/preview-rerender.test.mjs:869:3)
+  	at async Context.<anonymous> (file:///tmp/mm991/wt/vscode/out/test/preview-rerender.test.mjs:1351:7)
