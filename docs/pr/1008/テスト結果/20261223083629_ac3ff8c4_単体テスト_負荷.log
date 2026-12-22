@@ -2,7 +2,7 @@
 $ npm run test:unit -- --reporter=verbose
 # avg は 5 秒ごとに取った 1 分平均の load average の、実行中の平均。fail は fail した行の数
 
-## 修正前（894a452a。実行ごとに node_modules/.vite を削除。1 組目は複製した直後）
+## 修正前（894a452a。1 組目は複製した直後の実行で、キャッシュを削除していない。2 組目は実行ごとに node_modules/.vite を削除）
 1 組目 a: 1 rc=1 sec=209 start=54.38 end=65.21 avg=64.5 fail=28       Tests  14 failed | 3437 passed (3451)
 1 組目 b: 1 rc=1 sec=210 start=54.38 end=65.21 avg=64.4 fail=24       Tests  12 failed | 3439 passed (3451)
 1 組目 c: 1 rc=1 sec=209 start=54.38 end=65.21 avg=64.5 fail=14       Tests  7 failed | 3444 passed (3451)
