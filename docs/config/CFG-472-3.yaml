@@ -1197,9 +1197,9 @@ settings:
     allowed: '`true` / `false`。`mdmark check` は他の値を `schema` のずれにする'
   - key: map.kinds
     title: map のノードの種類
-    type: 'Record<string, { label?: string; icon?: string; shape?: "rounded" | "rect" | "pill" | "double"; color?: string }>'
+    type: 'Record<string, { label?: string; icon?: string; shape?: "rounded" | "rect" | "pill" | "double"; color?: "blue" | "red" | "green" | "yellow" | "orange" | "purple" | "gray" }>'
     default: なし
-    allowed: キーは Mermaid のクラス名。`shape` と `color` は記載の値と色の名前のみで、描く際は他の値を無視して既定にする。`mdmark check` は `shape` の他の値を `schema` のずれにし、`color` は検査しない。`icon` は Lucide のアイコンの名前（無い名前は `mdmark check` が `map_unknown_icon` にし、描く際は無視する）
+    allowed: キーは Mermaid のクラス名。`shape` と `color` は記載の値と色の名前のみで、描く際は他の値を無視して既定にする。`mdmark check` は `shape`・`color` の他の値を `schema` のずれにする。`icon` は Lucide のアイコンの名前（無い名前は `mdmark check` が `map_unknown_icon` にし、描く際は無視する）
     description: Mermaid のクラス名ごとのノードの種類の行の名前・アイコン・形状・色
     file: mdmark.config.yaml
     required: false
@@ -1230,9 +1230,9 @@ settings:
         ```
   - key: map.lines
     title: map の線の種類
-    type: 'Record<string, { dash?: "solid" | "dashed" | "dotted" | "dash-dot" | "long-dash"; width?: "thin" | "normal" | "thick"; head?: "filled" | "open" | "none"; color?: string }>'
+    type: 'Record<string, { dash?: "solid" | "dashed" | "dotted" | "dash-dot" | "long-dash"; width?: "thin" | "normal" | "thick"; head?: "filled" | "open" | "none"; color?: "blue" | "red" | "green" | "yellow" | "orange" | "purple" | "gray" }>'
     default: なし
-    allowed: キーは Mermaid の矢印（`-->`・`-.->`・`==>`）か、補足の `layout` の `line` の名前。値は記載の値と色の名前のみで、描く際は他の値を無視して既定にする。`mdmark check` は `dash`・`width`・`head` の他の値を `schema` のずれにし、`color` は検査しない
+    allowed: キーは Mermaid の矢印（`-->`・`-.->`・`==>`）か、補足の `layout` の `line` の名前。値は記載の値と色の名前のみで、描く際は他の値を無視して既定にする。`mdmark check` は `dash`・`width`・`head`・`color` の他の値を `schema` のずれにする
     description: 矢印ごと・名前ごとの線の模様・太さ・矢じり・色
     file: mdmark.config.yaml
     required: false
@@ -1284,7 +1284,7 @@ settings:
     title: map のデータの印の塗り方と色合い
     type: '{ fill?: "solid" | "ring" | "tinted" | "glow" | "shine" | "random"; palette?: "accent" | "vivid" | "pastel" | "muted" | "cool" }'
     default: '`{ fill: "tinted", palette: "accent" }`'
-    allowed: 記載の値のみ。`mount` と CLI の書き出しは他の値を無視して既定にする。`mdmark check` は検査しない
+    allowed: 記載の値のみ。`mount` と CLI の書き出しは他の値を無視して既定にする。`mdmark check` は `fill`・`palette` の他の値を `schema` のずれにする
     description: データの印の塗り方（`solid` は 1 色で塗り背景の色の縁を付ける・`ring` は二重の輪・`tinted` は淡い面と濃い輪郭・`glow` は淡い光・`shine` は照り・`random` は線ごとにほかの 5 つから選ぶ）と、色を指定したノードの無い図で線ごとに順に使う色合い（`accent` は今のアクセントの文字の色・`vivid` は鮮やか・`pastel` はパステル・`muted` はくすみ・`cool` は寒色寄り）。補足の `layout` の線の `packet` はこれより優先する
     file: mdmark.config.yaml
     required: false
@@ -1377,3 +1377,4 @@ tags:
   - name: topic:設定
     main: true
   - name: topic:ライブラリ
+  - name: topic:map

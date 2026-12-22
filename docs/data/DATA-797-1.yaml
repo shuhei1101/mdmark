@@ -98,6 +98,11 @@ fields:
     type: int
     description: その値の並べ替えの順の番号。小さいほど昇順で先に並ぶ。重なっても飛んでもよい
     example: '1'
+  - key: fill
+    title: 要素の高さいっぱいの表示
+    type: bool
+    description: '`true` の場合、ボードと表形式の表を要素の高さに収め、はみ出した分をその中で縦・横にスクロールさせる。`stackMaxWidth` で列を縦に並べたボードは、中で縦にスクロールさせる。要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。印刷では高さを制限しない。省くと `false`（中身の高さまで伸びる）'
+    example: 'true'
 lifecycle:
   - key: （全体）
     growth: ビューのカスタム要素 1 つに 1 件
@@ -125,7 +130,13 @@ usage:
       - stackMaxWidth
       - dragScroll
       - sortOrder
+      - fill
 refs:
   - DATA-793-1#
 notes:
   カードの中身の差し替え: カードの中身の描き方は、データでなく JavaScript の関数になるため、インターフェース定義設計で決める（表のカスタム要素のセルの中身の描き方と同じ考え方）
+tags:
+  - name: topic:ビュー
+    main: true
+  - name: topic:カスタム要素
+  - name: topic:スクロール
