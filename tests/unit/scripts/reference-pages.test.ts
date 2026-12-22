@@ -828,13 +828,16 @@ test("test_link_design_references_when_internal", async () => {
       "#123 で決めた。",
       "確認ログを参照する。",
       "結合テストで確認する。",
+      "文書を描く.ts と同じ順に描く。",
+      "構造はモジュール構成で決める。",
+      "[種類](id:IF-472-39#response[種類]) の値。",
     ].join("\n"),
     source: "IF-1-1",
     page: PAGE_PATH,
     links: [],
   });
   // 検証
-  expect(rest).toHaveLength(7);
+  expect(rest).toHaveLength(10);
 });
 
 // 色の値とコードブロックを対象にしない（正常系）
