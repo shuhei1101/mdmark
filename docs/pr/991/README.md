@@ -1,0 +1,1 @@
+# VS Code 拡張機能の結合テスト test_normal_when_diff_modified_side がまれに fail する原因を特定して修正する
