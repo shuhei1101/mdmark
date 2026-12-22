@@ -9,15 +9,15 @@ categories:
     commands: |-
       1. 結合テストが使用する Chromium を入れる。
 
-      ```bash
-      npx playwright install chromium
-      ```
+         ```bash
+         npx playwright install chromium
+         ```
 
       2. ルール索引 `rules.yaml` のエントリの書き込みを検査するコマンドがあるかを確認する。無い端末では、Claude Code で `/rule-inject:global-setup` を実行する（コマンドが無いと、project-index によるエントリの書き込みが全て断られる）。
 
-      ```bash
-      command -v rule-inject-validate-entry
-      ```
+         ```bash
+         command -v rule-inject-validate-entry
+         ```
     effects: '1 は `~/.cache/ms-playwright` に Chromium（数百 MB）をダウンロードする。一度入れれば、どの作業ツリーからも使用できる'
     verification:
       state: 済
