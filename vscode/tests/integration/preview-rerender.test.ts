@@ -315,6 +315,10 @@ const waitForTitle = async (text: string): Promise<void> => {
   });
 };
 
+/** 今の Webview の HTML の `<base>` の URL（無ければ空文字） */
+const htmlBaseOf = (record: RecordedPanel): string =>
+  /<base[^>]*href="([^"]*)"/.exec(record.panel.webview.html)?.[1] ?? "";
+
 /** プレビューの追従がどこまで進んだかを表す行（fail のメッセージに添える） */
 const followState = async ({
   record,
@@ -1480,14 +1484,18 @@ suite("プレビューを再描画する", () => {
     // 検証
     assert.strictEqual(record.panel.title, "プレビュー b.md");
     assert.ok(
-      !renders(record).some((message) => message.uri === uriOf("docs/b.md")),
-      "失敗した後に b.md の render を送信した",
+      !htmlBaseOf(record).endsWith("/docs/"),
+      "失敗した後に b.md のフォルダの HTML を入れた",
     );
+    const before = renders(record).length;
     // 実行: 同じ b.md へ戻る
     await openMarkdown("docs/b.md");
     // 検証
     await waitFor({
-      condition: () => renders(record).at(-1)?.uri === uriOf("docs/b.md"),
+      condition: () =>
+        htmlBaseOf(record).endsWith("/docs/") &&
+        renders(record).length > before &&
+        renders(record).at(-1)?.uri === uriOf("docs/b.md"),
       options: {
         message: async () =>
           `戻った後に b.md の render が送信されない\n${await followState({ record, logOffset })}`,
