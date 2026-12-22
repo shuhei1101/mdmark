@@ -1,0 +1,87 @@
+$ bash run_fake.sh（TL-3・TL-5 の run_runner を、差し替えた gh と、1 秒に短縮した sleep で実行。limit・hang のみ上限を 4 秒に短縮）
+✓ TL-3 success: exit=0 log=1 watch=1 sleep=[] stderr=[fatal: not a git repository (or any of the parent directories): .git|]
+✓ TL-3 failure: exit=1 log=1 watch=1 sleep=[] stderr=[fatal: not a git repository (or any of the parent directories): .git|]
+✓ TL-3 cancelled: exit=1 log=1 watch=1 sleep=[] stderr=[fatal: not a git repository (or any of the parent directories): .git|]
+✓ TL-3 interrupted: exit=0 log=1 watch=2 sleep=[sleep 30,] stderr=[fatal: not a git repository (or any of the parent directories): .git|HTTP 404|]
+✓ TL-3 early-zero: exit=0 log=1 watch=2 sleep=[sleep 30,] stderr=[fatal: not a git repository (or any of the parent directories): .git|]
+✓ TL-3 view-fail: exit=0 log=1 watch=2 sleep=[sleep 30,] stderr=[fatal: not a git repository (or any of the parent directories): .git|]
+✓ TL-3 log-retry: exit=0 log=1 watch=1 sleep=[sleep 30,] stderr=[fatal: not a git repository (or any of the parent directories): .git|]
+✓ TL-3 log-fail: exit=1 log=0 watch=1 sleep=[sleep 30,sleep 30,] stderr=[fatal: not a git repository (or any of the parent directories): .git|実行 777 のログを 3 回取得できません|]
+✓ TL-3 limit: exit=1 log=0 watch=5 sleep=[sleep 30,sleep 30,sleep 30,sleep 30,] stderr=[fatal: not a git repository (or any of the parent directories): .git|実行 777 が 4 秒で終わりません|]
+✓ TL-3 hang: exit=1 log=0 watch=1 sleep=[] stderr=[fatal: not a git repository (or any of the parent directories): .git|実行 777 が 4 秒で終わりません|]
+✓ TL-5 success: exit=0 log=1 watch=1 sleep=[] stderr=[fatal: not a git repository (or any of the parent directories): .git|]
+✓ TL-5 failure: exit=1 log=1 watch=1 sleep=[] stderr=[fatal: not a git repository (or any of the parent directories): .git|]
+✓ TL-5 cancelled: exit=1 log=1 watch=1 sleep=[] stderr=[fatal: not a git repository (or any of the parent directories): .git|]
+✓ TL-5 interrupted: exit=0 log=1 watch=2 sleep=[sleep 30,] stderr=[fatal: not a git repository (or any of the parent directories): .git|HTTP 404|]
+✓ TL-5 early-zero: exit=0 log=1 watch=2 sleep=[sleep 30,] stderr=[fatal: not a git repository (or any of the parent directories): .git|]
+✓ TL-5 view-fail: exit=0 log=1 watch=2 sleep=[sleep 30,] stderr=[fatal: not a git repository (or any of the parent directories): .git|]
+✓ TL-5 log-retry: exit=0 log=1 watch=1 sleep=[sleep 30,] stderr=[fatal: not a git repository (or any of the parent directories): .git|]
+✓ TL-5 log-fail: exit=1 log=0 watch=1 sleep=[sleep 30,sleep 30,] stderr=[fatal: not a git repository (or any of the parent directories): .git|実行 777 のログを 3 回取得できません|]
+✓ TL-5 limit: exit=1 log=0 watch=5 sleep=[sleep 30,sleep 30,sleep 30,sleep 30,] stderr=[fatal: not a git repository (or any of the parent directories): .git|実行 777 が 4 秒で終わりません|]
+✓ TL-5 hang: exit=1 log=0 watch=1 sleep=[] stderr=[fatal: not a git repository (or any of the parent directories): .git|実行 777 が 4 秒で終わりません|]
+終了コード 0
+
+# run_fake.sh
+#!/bin/bash
+fail=0
+for tl in TL-3 TL-5; do
+ sed -E 's/\b(21900|5700)\b/4/g' $tl.sh > $tl.short.sh
+ while read -r CASE want wantlog wantwatch msg; do
+  export CASE STATE=$(mktemp -d)
+  s=$tl.sh; case $CASE in hang|limit) s=$tl.short.sh;; esac
+  PATH="$PWD/bin:$PATH" bash $s > $STATE/out 2> $STATE/err; rc=$?
+  log=$(grep -c LOG-LINE $STATE/out); w=$(cat $STATE/watch); ok=✓
+  { [ $rc = $want ] && [ $log = $wantlog ] && { [ $wantwatch = - ] || [ $w = $wantwatch ]; } && { [ -z "$msg" ] || grep -q "777.*$msg" $STATE/err; }; } || { ok=✗; fail=1; }
+  echo "$ok $tl $CASE: exit=$rc log=$log watch=$w sleep=[$(grep ^sleep $STATE/calls | tr '\n' ',')] stderr=[$(tr '\n' '|' < $STATE/err)]"
+ done <<'C'
+success 0 1 1
+failure 1 1 1
+cancelled 1 1 1
+interrupted 0 1 2
+early-zero 0 1 2
+view-fail 0 1 2
+log-retry 0 1 1
+log-fail 1 0 1 回取得できません
+limit 1 0 - 秒で終わりません
+hang 1 0 - 秒で終わりません
+C
+done
+exit $fail
+
+# 差し替えた gh
+#!/bin/bash
+# STATE フォルダに呼び出し回数を保存し、CASE ごとの応答を返す gh の差し替え
+c() { local n; n=$(( $(cat "$STATE/$1" 2>/dev/null || echo 0) + 1 )); echo $n > "$STATE/$1"; echo $n; }
+echo "gh $*" >> "$STATE/calls"
+case "$1 $2" in
+  "workflow run") echo "https://github.com/o/r/actions/runs/777" ;;
+  "api "*) exit 0 ;;
+  "run watch") n=$(c watch)
+    case "$CASE" in
+      failure|cancelled) exit 1 ;;
+      interrupted) [ "$n" = 1 ] && { echo "HTTP 404" >&2; exit 1; }; exit 0 ;;
+      early-zero) exit 0 ;;
+      hang) exec /bin/sleep 60 ;;
+      limit) exit 1 ;;
+    esac ;;
+  "run view")
+    if [[ "$*" == *--log* ]]; then n=$(c log)
+      [ "$CASE" = log-retry ] && [ "$n" = 1 ] && exit 1
+      [ "$CASE" = log-fail ] && exit 1
+      echo "LOG-LINE"
+    else n=$(c view)
+      case "$CASE" in
+        failure) echo "completed failure" ;;
+        cancelled) echo "completed cancelled" ;;
+        interrupted|early-zero) [ "$n" = 1 ] && echo "in_progress " || echo "completed success" ;;
+        view-fail) [ "$n" = 1 ] && exit 1; echo "completed success" ;;
+        hang|limit) echo "in_progress " ;;
+        *) echo "completed success" ;;
+      esac
+    fi ;;
+esac
+
+# 差し替えた sleep
+#!/bin/bash
+echo "sleep $1" >> "$STATE/calls"
+exec /bin/sleep 1
