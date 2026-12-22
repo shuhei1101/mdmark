@@ -23,8 +23,9 @@ files:
     description: mdmark のライセンスの条文を受け持つ。配布物の利用条件を確認するときに参照する。
     tags: [topic:ライセンス]
   - path: README.md
+    name: 概要
     visibility: internal
-    description: mdmark の概要・導入・ドキュメントへのリンクを受け持つ。リポジトリの紹介の文を修正するときに参照する。
+    description: mdmark の一言の紹介・主な機能・導入のコード・ドキュメントへのリンクを受け持ち、mdmark を初めて確認するときと、リポジトリの紹介の文を修正するときに参照する。
     tags: [topic:readme]
   - path: ai-monitor-theme.yaml
     visibility: internal
