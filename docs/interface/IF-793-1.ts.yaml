@@ -902,6 +902,194 @@ flows:
     refs:
       - SC-793-2#scenarios[正常シナリオ（全体の件数が減って最後のページへ移る）]
     test: test_normal_when_total_decreased
+  - name: 正常系（アプリが行を処理する）
+    summary: '`rowProcessing` が `app` の表は、代入した行をその順で全て描き、操作では状態の送信のみを行い、代入し直すまで行を変えない'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`features` に `sort: {}` を加え、`rowProcessing` に `app`、`pageSize` に `2`、`totalRows` に `5` を指定する。`mdmark-table-state` を受けて `detail` を配列に記録し、受けた後に、その状態で用意した 1 ページ分の行と件数を代入し直す'
+      - name: 列の定義と行のデータ
+        description: '正常系と同じ 4 列と 5 行（`R1`〜`R5`）のうち、描いた直後は `R1`・`R2` を代入する。`state` の列は `filter: { type: "select", options: ["未着手", "レビュー中", "完了", "保留"] }`'
+        notes: '`state` の値は上から `レビュー中`・`完了`・`レビュー中`・`未着手`・`レビュー中` で、`保留` の行は無い。並べ替えの後に代入する 2 行は、更新日の昇順の並びにする（押した向きの降順と違う順）'
+      - name: Mock
+        description: 正常系と同じ。代入し直すまでの間を確認できるよう、代入し直す時点はテストが決める
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: rowProcessing app・pageSize 2・totalRows 5・columns・1 ページ目の rows を指定する
+        T->>A: 代入した 2 行とページの操作
+        A->>T: 次へを押す
+        T-->>A: mdmark-table-state（page: 2）
+        A->>T: 2 ページ目の rows を代入し直す
+        T->>A: 2 ページ目の 2 行
+        A->>T: 更新日の見出しを押す
+        T-->>A: mdmark-table-state（sort・page: 1）
+        A->>T: 並べ替えた rows を代入し直す
+        T->>A: 代入した順の 2 行
+        A->>T: 状態を レビュー中 で絞り込む
+        T-->>A: mdmark-table-state（filters・page: 1）
+        A->>T: 絞り込んだ rows と totalRows 3 を代入し直す
+        T->>A: 代入した 2 行と 3 件のページの操作
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後は、`R1`・`R2` の 2 行をその順で描き、`5 件中 1〜2 件`・`1 / 3` が出る。表のメニューのボタンの `aria-label` は `表のメニュー（5 件）`
+      - 次へを押すと、`detail.page` が `2` の `mdmark-table-state` が 1 回届き、`2 / 3` になる。代入し直すまで `R1`・`R2` の行が出たままで、2 ページ目の行を代入し直すと `R3`・`R4` と `5 件中 3〜4 件` になる
+      - '更新日の見出しを押すと、`sort` と `page: 1` を持つ `mdmark-table-state` が 1 回だけ届き、見出しの `aria-sort` が `descending`、ページの表示が `1 / 3` になる。行は代入し直すまで変わらず、代入し直した後は代入した順のまま並ぶ'
+      - 200 文字のタイトルを代入していても、タイトルの見出しに並べ替えのボタンがある
+      - 状態の絞り込みの値の候補が、`未着手`・`レビュー中`・`完了`・`保留` の順に 4 つ出る
+      - '`レビュー中` を選ぶと、`filters` と `page: 1` を持つ `mdmark-table-state` が 1 回だけ届き、代入し直すまでどの行も隠れない。絞り込んだ 2 行と `totalRows` の `3` を代入し直すと、`3 件中 1〜2 件`・`1 / 2` と `表のメニュー（3 件）` になる'
+      - '`rows`・`totalRows` の代入では `mdmark-table-state` が届かない'
+      - 見出し・絞り込みのドロワー・ページの操作の要素の構造と class が、`rowProcessing` を省いて同じ列を描いた表と同じ
+    refs:
+      - SC-793-2#scenarios[正常シナリオ（並べ替え・絞り込み・ページ分けをアプリが行う）]
+    test: test_normal_when_rows_processed_by_app
+  - name: 正常系（行を代入し直しても絞り込みの操作を続ける）
+    summary: '`app` の表の `rows`・`totalRows` を代入し直しても、開いているドロワー・入力中の文字・フォーカス・スクロールの位置を保つ'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（アプリが行を処理する）と同じ。`totalRows` に `40` を指定する
+        notes: 要素の幅は 800px で、4 列の最小の幅の合計が収まらず、表が横にはみ出す
+      - name: 列の定義と行のデータ
+        description: '正常系（アプリが行を処理する）と同じ 4 列。`title` に `filter: { type: "text" }` を付け、`state` の `options` を 30 個にする。行は 40 行のうち 1 ページ分の 2 行を代入する'
+        notes: 30 個の選択肢はドロワーの高さに収まらず、一覧がスクロールする
+      - name: Mock
+        description: 正常系（アプリが行を処理する）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 表を右へスクロールし、タイトルの絞り込みを開いて 1 文字目を入力する
+        T-->>A: mdmark-table-state（filters）
+        A->>T: rows と totalRows を代入し直す
+        T->>A: ドロワーと入力欄を保ったまま行と件数を更新した表
+        A->>T: 2 文字目を入力する
+        A->>T: 状態の絞り込みに替え、選択肢の一覧を末尾までスクロールして末尾の 1 つを選ぶ
+        T-->>A: mdmark-table-state（filters）
+        A->>T: rows と totalRows を代入し直す
+        T->>A: ドロワーと一覧のスクロールの位置を保った表
+        A->>T: 次へを押し、2 ページ目の rows を代入し直す
+        T->>A: 次へのボタンにフォーカスを残した表
+        A->>T: 行にフォーカスを移し、同じキーの行を持つ rows と持たない rows を順に代入する
+        T->>A: 同じキーの行、続けて先頭の行にフォーカスを移した表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 代入し直した後も、タイトルの絞り込みのドロワーが `hidden` でなく、キーワードの入力欄が代入の前と同じ要素のままフォーカスを持ち、`value` と `selectionStart` が変わらない
+      - 2 文字目を入力すると、入力欄の値が 1 文字目に続く 2 文字になる
+      - 状態の選択肢を選んで代入し直した後も、ドロワーが開いたままで、選んだ選択肢のチェックボックスがフォーカスを持ち、一覧の `scrollTop` が代入の前と同じ
+      - 次へを押して代入し直した後も、`document.activeElement` が次へのボタン
+      - 表のメニューとテーブル設定のパネルのどちらも、開いた状態で代入し直すと開いたまま残る
+      - 代入し直すたびに、表の `scrollLeft` が代入の前と同じ
+      - フォーカスを持つ行と同じキーの行を代入するとその行が、同じキーの無い行を代入すると先頭の行がフォーカスを持つ
+    refs:
+      - SC-793-2#scenarios[正常シナリオ（行を再取得しても絞り込みの操作を続ける）]
+    test: test_normal_when_rows_replaced_during_filtering
+  - name: 正常系（アプリの絞り込みの結果が 0 件）
+    summary: '`app` の表に空の `rows` と `totalRows` の `0` を代入しても、列の定義で決めた絞り込みの操作を行がある場合と同じに出す'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（アプリが行を処理する）と同じ
+      - name: 列の定義と行のデータ
+        description: '正常系（アプリが行を処理する）の 4 列に、`tags`（タグ。`multiValue: true`、`filter: { options: ["設計", "表", "図"] }`）を加える'
+        notes: '`R1` の `tags` は `["設計", "表"]`、`R2` の `tags` は文字列の `"表"`'
+      - name: Mock
+        description: 正常系（アプリが行を処理する）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 状態を 保留 で絞り込む
+        T-->>A: mdmark-table-state（filters・page: 1）
+        A->>T: 空の rows と totalRows 0 を代入し直す
+        T->>A: 0 件の表
+        A->>T: タグの絞り込みを開く
+        T->>A: 選択肢と、どれかを含む・全てを含むのボタン
+        A->>T: 状態の絞り込みを解除し、rows と totalRows 5 を代入し直す
+        T->>A: 1 ページ目の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 0 件の場合、見出し行が残り、`0 件`・`1 / 1` が出て、前へ・次へが `aria-disabled="true"`
+      - 0 件の場合も、状態の絞り込みの値の候補が 4 つ、タグの絞り込みの値の候補が `設計`・`表`・`図` の 3 つで、タグのドロワーに「どれかを含む」「全てを含む」のボタンがある
+      - 状態の絞り込みを解除して代入し直すと、2 行と `5 件中 1〜2 件` に戻り、`R2` のタグのセルが `表` のチップを 1 つ持つ
+    refs:
+      - SC-793-2#scenarios[正常シナリオ（アプリが行う絞り込みの結果が 0 件になる）]
+    test: test_normal_when_app_filter_returns_no_rows
+  - name: 異常系（読み込めない全体の件数）
+    summary: '`app` の表で `totalRows` が無いか 0 以上の整数でない場合、例外を投げずに要素の中へ誤りの通知ブロックを配置する'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（アプリが行を処理する）と同じ。`<mdmark-table>` の後ろに文字 `後ろの段落` の `p` を持つ
+      - name: 誤った指定
+        description: '`totalRows` に `-1`・`1.5`・`"5"` を指定する 3 通りと、`totalRows` を指定しない 1 通り'
+        notes: 比べるために、`rowProcessing` を省いて `totalRows` に `-1` を指定した表も描く
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: rowProcessing app と誤った totalRows を指定する
+        T->>T: 指定を確認する
+        T->>A: 要素の中に通知ブロック
+      ```
+
+      <!-- /map -->
+    expected:
+      - 4 通りとも、プロパティの代入が例外を投げない
+      - 4 通りとも、要素の中に表とページの操作が無く、タイトル `この表を表示できません` の通知ブロックの本文に `totalRows` の `code` 要素がある
+      - 後ろの段落が表示されている
+      - '`totalRows` に `5` を代入し直すと、通知ブロックが消えて表が描かれる'
+      - '`rowProcessing` を省いた表は、`totalRows` が `-1` でも通知ブロックを出さずに描く'
+    refs:
+      - SC-793-2#scenarios[異常シナリオ（読み込めない全体の件数）]
+    test: test_error_when_total_invalid
+  - name: 異常系（アプリが行を処理する表の指定の不足）
+    summary: '`app` の表の列の定義に要る指定が無いか、`rowProcessing`・`columns[].multiValue` の値を読み込めない場合、誤りの通知ブロックを配置する'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（アプリが行を処理する）と同じ。`<mdmark-table>` の後ろに文字 `後ろの段落` の `p` を持つ
+      - name: 誤った指定
+        description: '正常系（アプリが行を処理する）の指定を、次の 5 通りに変える。`state` の列を `filter: { type: "select" }` にする・`state` の列を `multiValue: true` と `filter: {}` にする・`multiValue` を省いた `owner` の列の値に `["佐藤", "鈴木"]` を持つ行を代入する・`rowProcessing` に `server` を指定する・`state` の列の `multiValue` に `"true"` を指定する'
+        notes: 比べるために、`rowProcessing` を省いて 1 つ目と 3 つ目の指定をした表も描く
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 要る指定の無い columns か、読み込めない値を指定する
+        T->>T: 指定を確認する
+        T->>A: 要素の中に通知ブロック
+      ```
+
+      <!-- /map -->
+    expected:
+      - 5 通りとも、プロパティの代入が例外を投げない
+      - 5 通りとも、要素の中に表が無く、タイトル `この表を表示できません` の通知ブロックがある
+      - 通知ブロックの本文の `code` 要素が、`options` の無い 2 通りは `columns[1].filter.options`、配列の値の 1 通りは `columns[2].multiValue`、`rowProcessing` の 1 通りは `rowProcessing`、`multiValue` の 1 通りは `columns[1].multiValue`
+      - 後ろの段落が表示されている
+      - '`rowProcessing` を省いた 2 つの表は、通知ブロックを出さずに描く'
+    test: test_error_when_app_spec_incomplete
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -1228,7 +1416,7 @@ constraints:
   - item: 描くとき
     constraint: 要素がページにあり、`columns` と `rows` の両方が指定されているときに描く。どちらかが無い間は何も描かない。要素を登録する前に代入したプロパティも、登録した後に読み取る
   - item: 描く表
-    constraint: インターフェース定義『文書を描く』の制約の「表の操作」の、種類 `data` の表と同じ要素と操作にする。付ける機能は `features` と列の定義の機能だけで、集計・コピー・行へのリンクは付けない
+    constraint: インターフェース定義『文書を描く』の制約の「表の操作」の、種類 `data` の表と同じ要素と操作にする。付ける機能は `features` と列の定義の機能だけで、集計・コピー・行へのリンクは付けない。1 列の幅の上限の割合は、設定の `table.column_max_ratio` の既定の値にする
     notes: docs/interface/IF-472-35.ts
   - item: 値の出し方
     constraint: 列名と行の値は文字として出し、HTML として解釈しない。数値は `String(value)` で出し、並べ替えでは数値どうしを数の大きさで比べる
@@ -1253,9 +1441,9 @@ constraints:
   - item: 型の配布
     constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・`MdmarkTableValue`（`string | number | null`）・`MdmarkTableFeatures`・`MdmarkTableState`・`MdmarkTableRowClickDetail`・`MdmarkTableCellEditDetail`・`MdmarkTableRowAddDetail`。`HTMLElementTagNameMap` は `mdmark-table` を、`HTMLElementEventMap` は 4 つのイベントを持つ'
   - item: どの幅でも応答する
-    constraint: 表が要素の幅からはみ出すかどうかの境目の幅（列の幅の合計と要素の幅が等しいとき）を含むどの幅でも、描画・ピン止め・列の幅の変更で列の幅の計算を 1 回の描画で終える。列の幅の計算がその計算自身の変更でもう一度走らないようにする
+    constraint: 表が要素の幅からはみ出すかどうかの境目の幅（全ての列の最小の幅の合計と要素の幅が等しいときと、1 列の幅の上限を適用した最小の幅の合計と要素の幅が等しいとき）を含むどの幅でも、描画・ピン止め・列の幅の変更で列の幅の計算を 1 回の描画で終える。列の幅の計算がその計算自身の変更でもう一度走らないようにする
   - item: 入力欄の列の幅の見積もり
-    constraint: '`columns[].width` を持たない列で `render` が `input`・`select`・`textarea` を返却したときは、その入力欄の値と `select` の選択肢の最も長い文字が収まる幅を列の最小の幅にする。入力欄はセルの幅に合わせて縮む（`width: 100%`・`min-width: 0`）'
+    constraint: '`columns[].width` を持たない列で `render` が `input`・`select`・`textarea` を返却したときは、その入力欄の値と `select` の選択肢の最も長い文字が収まる幅を列の最小の幅にする。入力欄はセルの幅に合わせて縮む（`width: 100%`・`min-width: 0`）。入力欄は折り返して全文を表示できないため、この列にはインターフェース定義『文書を描く』の制約「1 列の幅の上限」を適用しない'
   - item: 行ごとの指定
     constraint: '`rows[].className` を行の `tr`、`rows[].cellClassNames` をセルの `td` に付ける。並べ替え・絞り込み・列の並びの変更で行とセルが移っても、同じ行のキーと列のキーの要素に付けたままにする'
   - item: 行のキーの入力
