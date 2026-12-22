@@ -873,6 +873,35 @@ flows:
       - 要素の中に `table` とページの操作が無く、後ろの段落が表示されている
       - '`pageSize` を持たない表は全行を描き、表の下にページの操作を配置しない'
     test: test_error_when_page_size_invalid
+  - name: 正常系（全体の件数が減る）
+    summary: '`totalRows` が減って今のページが全ページ数を超えたら、最後のページに合わせて状態を 1 回送信する'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（アプリが行を処理する）と同じ。3 ページ目を開いた状態にする
+      - name: 列の定義と行のデータ
+        description: 正常系（アプリが行を処理する）と同じ
+      - name: Mock
+        description: 正常系（アプリが行を処理する）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 空の rows と totalRows 3 を代入し直す
+        T-->>A: mdmark-table-state（page: 2）
+        A->>T: 2 ページ目の rows を代入し直す
+        T->>A: 最後のページの表
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`totalRows` に `3` を代入すると、`detail.page` が `2` の `mdmark-table-state` が 1 回届く'
+      - 2 ページ目の 1 行を代入し直すと、その行と `3 件中 3〜3 件`・`2 / 2` が出て、`mdmark-table-state` はそれ以上届かない
+    refs:
+      - SC-793-2#scenarios[正常シナリオ（全体の件数が減って最後のページへ移る）]
+    test: test_normal_when_total_decreased
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
