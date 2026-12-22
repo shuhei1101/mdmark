@@ -4,3 +4,9 @@ confirmations:
     decided_by: thumbs_up
     approver: shuhei1101
     thread: https://github.com/shuhei1101/mdmark/pull/979#discussion_r5012158373
+  - topic: 1 列の最大幅の係数（設定 `table.column_max_ratio`）は、既定 0.8 で進めてよいか
+    decision: '案 A: 既定を 0.8 にする（推奨案）。短い文の列も上限を超えれば折り返す表示を含め、モックの内容で進める'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: eab5bd7c
+    thread: https://github.com/shuhei1101/mdmark/pull/979#discussion_r5012763831
