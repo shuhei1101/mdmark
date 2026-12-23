@@ -456,6 +456,7 @@ test("test_attach_parts_when_map_range_fails", async () => {
   const { attachParts } = await loadMountParts();
   const { setPartModuleLoader } = await loadPartModules();
   const { resolveConfig } = await import("../../../src/config.ts");
+  await resetParts();
   const failure = new Error("描けない図");
   const detached = vi.fn();
   setPartModuleLoader({

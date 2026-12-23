@@ -1052,7 +1052,7 @@ test("test_attach_zoom_steps_when_resize_steps", async () => {
   for (const { tools, viewport } of frames) {
     button({ root: tools, name: "拡大" }).click();
     button({ root: tools, name: "拡大" }).click();
-    viewport.scrollLeft = 60;
+    viewport.scrollLeft = 200;
   }
   const next = { width: 1400, height: 500 };
   const [bySteps, byCall] = zooms;

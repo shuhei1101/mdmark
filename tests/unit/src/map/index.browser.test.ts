@@ -459,7 +459,7 @@ const attachWithHooks = async ({
   hooks,
 }: {
   markdown: string;
-  hooks: Record<string, unknown>;
+  hooks: NonNullable<Parameters<AttachMap>[0]["hooks"]>;
 }) => {
   const { attachMap } = await loadMap();
   const { resolveConfig } = await loadConfig();
@@ -468,7 +468,7 @@ const attachWithHooks = async ({
     attachMap({
       root,
       config: resolveConfig({ config: { map: CONFIG } }),
-      hooks: hooks satisfies Parameters<typeof attachMap>[0]["hooks"],
+      hooks,
     }),
   );
   return root;
