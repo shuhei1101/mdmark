@@ -2,6 +2,7 @@ import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { defined } from "../../../src/shared/narrow.logic.ts";
 import { itemsOf } from "../../checked.ts";
+import { LONG_NAME } from "../../unit/helpers/map.ts";
 import { valueAt } from "../../value-at.ts";
 import {
   expectFlowApart,
@@ -1379,4 +1380,111 @@ test("test_label_line_breaks", async () => {
   expect(long.lines.length).toBeGreaterThan(1);
   expect(long.text.right).toBeLessThanOrEqual(long.holder.right);
   expect(long.text.left).toBeGreaterThanOrEqual(long.holder.left);
+});
+
+// 矢じりの無い線は両端に矢じりを持たず、対になる矢印と同じ色・模様・太さで描く（HeadlessWires）
+test("test_headless_wires", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "headless-wires" });
+  // 検証
+  const wires = await page
+    .locator("path.mdmark-diagram-wire[data-wire]")
+    .evaluateAll((paths) =>
+      Object.fromEntries(
+        paths.map((path) => {
+          const style = getComputedStyle(path);
+          return [
+            path.getAttribute("data-wire") ?? "",
+            {
+              start: path.hasAttribute("marker-start"),
+              end: path.hasAttribute("marker-end"),
+              color: style.stroke,
+              dash: style.strokeDasharray,
+              width: style.strokeWidth,
+            },
+          ];
+        }),
+      ),
+    );
+  const headless = ["A->B", "A->C", "A->D", "B->E", "B->F", "C->G", "D->H"];
+  for (const id of headless)
+    expect(wires[id], id).toMatchObject({ start: false, end: false });
+  for (const id of ["E->I", "F->J", "G->K"])
+    expect(wires[id], id).toMatchObject({ start: false, end: true });
+  const pairs = [
+    ["A->B", "E->I"],
+    ["B->E", "E->I"],
+    ["A->C", "F->J"],
+    ["A->D", "G->K"],
+  ] as const;
+  for (const [plain, arrow] of pairs) {
+    const { color, dash, width } = defined(wires[arrow]);
+    expect(wires[plain], plain).toMatchObject({ color, dash, width });
+  }
+  // 検証: 設定した色・模様・太さが、指定の無い線と異なる
+  expect(wires["A->B"]?.color).not.toBe(wires["A->D"]?.color);
+  expect(wires["A->C"]?.dash).not.toBe("none");
+  expect(wires["A->D"]?.width).not.toBe(wires["A->B"]?.width);
+  const labels = await page
+    .locator(".mdmark-diagram-label[data-wire]")
+    .evaluateAll((elements) => elements.map((element) => element.textContent));
+  expect(labels).toEqual(["線", "文", "点線", "太線"]);
+});
+
+// 長いタイトルをグループの幅で折り返して全文を描き、中のノードと線のラベルに重ならず、2 文字のタイトルは 1 行のまま（LongGroupTitle）
+test("test_long_group_title", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "long-group-title" });
+  // 検証
+  const parts = await page
+    .locator(".mdmark-diagram-stage")
+    .evaluate((stage) => {
+      const boxOf = (element: Element | Range) => {
+        const { left, top, right, bottom } = element.getBoundingClientRect();
+        return { left, top, right, bottom };
+      };
+      const groups = [...stage.querySelectorAll(".map-group")].map((group) => {
+        const title = group.querySelector(".map-group-title");
+        const toggle = group.querySelector(".map-disclosure");
+        const bar = group.querySelector(".map-group-bar");
+        if (!title || !toggle || !bar) throw new Error("見出しが無い");
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        return {
+          id: group.getAttribute("data-group"),
+          content: title.textContent,
+          tops: new Set([...range.getClientRects()].map((rect) => rect.top))
+            .size,
+          group: boxOf(group),
+          text: boxOf(range),
+          title: boxOf(title),
+          toggle: boxOf(toggle),
+          bar: boxOf(bar),
+        };
+      });
+      return {
+        groups,
+        others: [
+          ...stage.querySelectorAll(
+            ".mdmark-diagram-node, .mdmark-diagram-label",
+          ),
+        ].map(boxOf),
+      };
+    });
+  const long = defined(parts.groups.find((group) => group.id === "g1"));
+  const short = defined(parts.groups.find((group) => group.id === "g2"));
+  expect(long.content).toBe(LONG_NAME);
+  expect(long.tops).toBeGreaterThanOrEqual(2);
+  expect(short.tops).toBe(1);
+  for (const { text, title, toggle, group } of [long, short]) {
+    expect(text.left).toBeGreaterThanOrEqual(group.left);
+    expect(text.right).toBeLessThanOrEqual(group.right);
+    for (const other of [...parts.others, toggle])
+      expect(overlaps({ a: title, b: other })).toBe(false);
+    expect(toggle.right - toggle.left).toBe(24);
+    expect(toggle.bottom - toggle.top).toBe(24);
+  }
+  expect(long.group.right - long.title.right).toBeGreaterThanOrEqual(24);
+  expect(short.bar.bottom - short.bar.top).toBe(36);
+  await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });

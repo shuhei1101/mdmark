@@ -316,6 +316,27 @@ test("test_group_collapsed", async () => {
   expect(into.sort()).toEqual(["記録->商品", "顧客->記録"].sort());
 });
 
+// subgraph「外の枠」を閉じると、入れ子の「中の枠」の中を含む「テーブル 3 件」の行を出し、開いた分類「記録」は変わらない（SubgraphCollapsed）
+test("test_subgraph_collapsed", async () => {
+  // 準備・実行
+  const page = await openEr({ id: "subgraph-collapsed" });
+  // 検証
+  await expectCountBelowTitle({
+    page,
+    selector: '.map-closed-group[data-group="外の枠"]',
+    text: "テーブル 3 件",
+  });
+  const nodes = await page
+    .locator(".mdmark-diagram-node[data-node]")
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute("data-node")),
+    );
+  expect(nodes.sort()).toEqual(["入金", "支払い", "設定"].sort());
+  await expect(
+    page.locator('[data-group-toggle="記録"]').getAttribute("aria-expanded"),
+  ).resolves.toBe("true");
+});
+
 // 分類「記録」の中へ入ると、外のテーブルが薄い（Entered）
 test("test_entered", async () => {
   // 準備・実行

@@ -7,7 +7,12 @@ import {
   expectNoBreakTags,
   figureReaderOf,
 } from "../map-lines.ts";
-import { createBrowserHolder, overlaps, pageOverflows } from "../story.ts";
+import {
+  createBrowserHolder,
+  overlaps,
+  pageOverflows,
+  resolveColorIn,
+} from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -175,6 +180,29 @@ test("test_colored", async () => {
     "map-mindmap-filled",
   );
   await expect(purpose.getAttribute("style")).resolves.toContain("purple");
+  // 検証: 色を指定した 3 つの面と、四角と形状の指定の無い項目の縁が、指定した色で描かれる
+  const colorsOf = async (id: string) =>
+    page.locator(`[data-node="${id}"]`).evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { face: style.backgroundColor, edge: style.borderTopColor };
+    });
+  const expected = async (name: string) => {
+    const [face, edge] = await Promise.all(
+      ["bg", "text"].map((part) =>
+        resolveColorIn({
+          page,
+          selector: ".mdmark-diagram-stage",
+          expression: `var(--mdmark-color-accent-${name}-${part})`,
+        }),
+      ),
+    );
+    return { face, edge };
+  };
+  expect(await colorsOf("a1")).toEqual(await expected("purple"));
+  expect(await colorsOf("利用者を増やす")).toEqual(await expected("green"));
+  expect((await colorsOf("スケジュール")).face).toBe(
+    (await expected("red")).face,
+  );
   await expect(
     page.locator('[data-mindmap-toggle="予算"]').getAttribute("aria-expanded"),
   ).resolves.toBe("false");

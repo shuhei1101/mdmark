@@ -35,6 +35,14 @@ import {
 } from "../../unit/helpers/diagrams.ts";
 import { erText, shopEr } from "../../unit/helpers/er.ts";
 import {
+  ER_SUBGRAPH,
+  ER_SUBGRAPH_DATA,
+  HEADLESS_BLOCK,
+  HEADLESS_FLOW,
+  LONG_BLOCK_NAME,
+  LONG_NAME,
+  LONG_TAG,
+  LONG_TEXT_MAPS,
   ARCH as MAP_ARCH,
   ARCH_DATA as MAP_ARCH_DATA,
   BLOCK as MAP_BLOCK,
@@ -13416,7 +13424,8 @@ test("test_normal_when_comment_store_without_edit", async () => {
 
 // update が reject すると、入力欄と書き換えた本文を残して通知を出す（異常系）
 test("test_error_when_comment_update_rejected", async () => {
-  // 準備
+  // 準備: 破棄の確認には OK を返却する
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
   const spy = vi.spyOn(console, "error").mockImplementation(() => {});
   const store = createEditableStore([EDIT_THEME_COMMENT, EDIT_CSS_COMMENT]);
   store.update.mockRejectedValue(new Error("network"));
@@ -13452,6 +13461,7 @@ test("test_error_when_comment_update_rejected", async () => {
     selector: '[data-action="cancel-edit"]',
   }).click();
   // 検証
+  expect(confirm).toHaveBeenCalledTimes(1);
   expect(bubble.querySelector(".mdmark-comment-body")?.textContent).toBe(
     "テーマのコメント",
   );
@@ -13495,6 +13505,790 @@ test("test_error_when_comment_remove_rejected", async () => {
   for (const text of ["remove", "guide", "c2", "network"]) {
     expect(logged).toContain(text);
   }
+});
+
+/** 入力欄か編集欄を破棄する確認の文 */
+const DISCARD_TEXT = "記載したコメントを捨てて閉じますか？";
+
+/** `EDIT_THEME_COMMENT` と同じ箇所に付いた、もう 1 件のコメント */
+const EDIT_OTHER_COMMENT: MdmarkComment = {
+  ...EDIT_THEME_COMMENT,
+  id: "c3",
+  body: "もう 1 件のコメント",
+};
+
+/** 段落の後ろの、見出し「終わり」を指すリンクと見出し */
+const LINK_TO_END = "[終わりへ移る](#終わり)\n\n## 終わり\n";
+
+/** 要素をポインターで押して離す（`click` は、押した先の要素に直接起こす） */
+const pressOn = (target: HTMLElement): void => {
+  firePointer({ target, type: "pointerdown", pointerType: "mouse" });
+  firePointer({ target, type: "pointerup", pointerType: "mouse" });
+  target.click();
+};
+
+/** URL の `#` の後ろの文字 */
+const hashText = (): string => decodeURIComponent(location.hash.slice(1));
+
+/** 開いている吹き出し（無ければ `null`） */
+const openedBubble = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>(".mdmark-comment-bubble");
+
+/** 吹き出しの中の、その `id` のコメント（無ければ `null`） */
+const commentItem = (id: string): HTMLElement | null =>
+  document.querySelector<HTMLElement>(
+    `.mdmark-comment-bubble li[data-comment-id="${id}"]`,
+  );
+
+/** 吹き出しの中の、その `id` のコメントの操作のボタン */
+const commentAction = ({
+  id,
+  action,
+}: {
+  id: string;
+  action: string;
+}): HTMLButtonElement =>
+  find({
+    type: HTMLButtonElement,
+    el: defined(commentItem(id)),
+    selector: `[data-action="${action}"]`,
+  });
+
+/** 吹き出しの閉じるボタン */
+const bubbleCloseButton = (): HTMLButtonElement =>
+  find({
+    type: HTMLButtonElement,
+    el: document.body,
+    selector: ".mdmark-comment-close",
+  });
+
+/** 本文の欄に文字を入れる */
+const typeBody = ({
+  field,
+  body,
+}: {
+  field: HTMLTextAreaElement;
+  body: string;
+}): void => {
+  field.value = body;
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+};
+
+/** 吹き出しの中の編集欄の、本文の欄 */
+const editField = (): HTMLTextAreaElement =>
+  find({
+    type: HTMLTextAreaElement,
+    el: document.body,
+    selector: ".mdmark-comment-bubble textarea",
+  });
+
+/** `テーマの変数` の吹き出しを開いて `c1` の編集欄を開き、`body` があれば本文を書き換える */
+const startEdit = ({
+  el,
+  body,
+}: {
+  el: HTMLElement;
+  body?: string;
+}): HTMLTextAreaElement => {
+  openCommentBubble(commentMark({ el, text: "テーマの変数" }));
+  commentAction({ id: "c1", action: "edit" }).click();
+  const field = editField();
+  if (body !== undefined) typeBody({ field, body });
+  return field;
+};
+
+/** 段落の文字を選んで、コメントの入力欄を開く */
+const openCommentForm = async ({
+  el,
+  start,
+  end,
+}: {
+  el: HTMLElement;
+  start: number;
+  end: number;
+}): Promise<{ form: HTMLElement; field: HTMLTextAreaElement }> => {
+  selectText({
+    element: find({ type: Element, el, selector: "p" }),
+    start,
+    end,
+  });
+  await vi.waitFor(() => {
+    expect(visibleCommentButton()).toBeDefined();
+  });
+  visibleCommentButton()?.click();
+  const form = find({
+    type: HTMLElement,
+    el: document.body,
+    selector: ".mdmark-comment-form",
+  });
+  return {
+    form,
+    field: find({ type: HTMLTextAreaElement, el: form, selector: "textarea" }),
+  };
+};
+
+/** テストが完了させるまで待つ Promise */
+const createGate = (): { wait: Promise<void>; open: () => void } => {
+  let release = (): void => {};
+  const wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return {
+    wait,
+    open: () => {
+      release();
+    },
+  };
+};
+
+/** 幅 1280px・高さ 600px の画面で実行し、画面の大きさを元に戻す */
+const withWidePage = async (run: () => Promise<void>): Promise<void> => {
+  const original = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(1280, 600);
+  try {
+    await run();
+  } finally {
+    await page.viewport(original.width, original.height);
+  }
+};
+
+/** 余白のマーカーが `テーマの変数` と `CSS` で分かれるよう、`CSS` が 2 行目になる幅の段落で実行する */
+const withSplitMargin = (run: () => Promise<void>): Promise<void> => {
+  addOuterStyle(".mdmark-content p { width: 20.5em }");
+  return withWidePage(run);
+};
+
+/** 編集と削除を試す文書を、読み込みと保存の関数を指定して余白の列のある幅で描き、余白のマーカーが 2 つに分かれるのを待つ */
+const mountWithMargin = async ({
+  store,
+  markdown,
+}: {
+  store: ReturnType<typeof createEditableStore>;
+  markdown: string;
+}): Promise<HTMLElement> => {
+  const el = createElement();
+  setElementWidth({ el, width: 960 });
+  await mountTracked({
+    el,
+    opts: {
+      markdown,
+      config: { features: { comments: true } },
+      docId: "guide",
+      commentStore: store,
+    },
+  });
+  await vi.waitFor(() => {
+    expect(marginMarkers(el)).toHaveLength(2);
+  });
+  return el;
+};
+
+// 未入力の入力欄は外側の押下で閉じ、本文のある入力欄は確認を出して、残すか閉じてリンクを開く（正常系（コメントの入力欄を外側の押下で閉じる））
+test("test_normal_when_comment_form_closed_from_outside", async () => {
+  // 準備
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  const store = createCommentStore();
+  const el = createElement();
+  await mountTracked({
+    el,
+    opts: {
+      markdown: `${COMMENT_TEXT}\n\n${LINK_TO_END}`,
+      config: { features: { comments: true } },
+      docId: "guide",
+      commentStore: store,
+    },
+  });
+  await vi.waitFor(() => {
+    expect(store.load).toHaveBeenCalledTimes(1);
+  });
+  const heading = find({ type: HTMLElement, el, selector: "h2" });
+  const link = find({
+    type: HTMLAnchorElement,
+    el,
+    selector: 'p > a[href^="#"]',
+  });
+  const openForm = () => openCommentForm({ el, start: 9, end: 15 });
+  // 実行・検証: 未入力と、空白のみの入力欄は、押した時点で確認を出さずに閉じる
+  for (const body of ["", " 　\n"]) {
+    const { form, field } = await openForm();
+    typeBody({ field, body });
+    firePointer({
+      target: heading,
+      type: "pointerdown",
+      pointerType: "mouse",
+    });
+    expect(form.isConnected, JSON.stringify(body)).toBe(false);
+    heading.click();
+    expect(document.activeElement).not.toBe(
+      document.querySelector(".mdmark-comment-add"),
+    );
+    expect(confirm).not.toHaveBeenCalled();
+  }
+  // 実行: 本文を記載して、スクロールの操作（`click` が起きない）をする
+  const { form, field } = await openForm();
+  typeBody({ field, body: COMMENT_BODY });
+  firePointer({ target: heading, type: "pointerdown", pointerType: "touch" });
+  heading.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
+  window.dispatchEvent(new Event("scroll"));
+  await settle();
+  // 検証
+  expect(form.isConnected).toBe(true);
+  expect(confirm).not.toHaveBeenCalled();
+  // 実行: 外側のリンクを押して、確認でキャンセルを選ぶ
+  pressOn(link);
+  await settle();
+  // 検証
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(confirm).toHaveBeenCalledWith(DISCARD_TEXT);
+  expect(form.isConnected).toBe(true);
+  expect(field.value).toBe(COMMENT_BODY);
+  expect(document.activeElement).toBe(field);
+  expect(hashText()).toBe("");
+  // 実行: もう一度押して、OK を選ぶ
+  confirm.mockReturnValue(true);
+  pressOn(link);
+  // 検証
+  expect(confirm).toHaveBeenCalledTimes(2);
+  expect(form.isConnected).toBe(false);
+  await vi.waitFor(() => {
+    expect(hashText()).toBe("終わり");
+  });
+  expect(store.save).not.toHaveBeenCalled();
+});
+
+/** 編集欄を閉じる操作と、閉じた後の表示の確認 */
+type CloseEditCase = {
+  name: string;
+  run: () => Promise<void> | void;
+  expectClosed: () => void;
+};
+
+/** 編集欄を閉じる操作の全て（制約「コメントの入力欄と編集欄の閉じ方」） */
+const closeEditCases = (el: HTMLElement): CloseEditCase[] => {
+  const theme = () => commentMark({ el, text: "テーマの変数" });
+  const css = () => commentMark({ el, text: "CSS" });
+  const cssMargin = () => markerOf({ el, quote: "CSS" });
+  /** 要素へフォーカスを移してキーを押す */
+  const keyOn = async ({
+    target,
+    key,
+  }: {
+    target: HTMLElement;
+    key: string;
+  }): Promise<void> => {
+    target.focus();
+    await userEvent.keyboard(key);
+  };
+  /** 編集欄を閉じて、吹き出しの「編集」へフォーカスが移ったか */
+  const expectEditFocused = (): void => {
+    expect(document.activeElement).toBe(
+      commentAction({ id: "c1", action: "edit" }),
+    );
+  };
+  /** そのマーカーの吹き出しが開いたか */
+  const expectBubbleOf = (mark: HTMLElement): void => {
+    expect(openedBubble()?.querySelector("textarea")).toBeNull();
+    expect(
+      openedBubble()?.querySelector(".mdmark-comment-quote")?.textContent,
+    ).toContain(`「${mark.textContent}」`);
+    expect(mark.getAttribute("aria-expanded")).toBe("true");
+  };
+  /** マーカーの押下・Enter・Space で、その吹き出しが開く操作 */
+  const markerCases = ({
+    name,
+    target,
+    mark,
+  }: {
+    name: string;
+    target: () => HTMLElement;
+    mark: () => HTMLElement;
+  }): CloseEditCase[] => [
+    {
+      name: `${name}の押下`,
+      run: () => {
+        pressOn(target());
+      },
+      expectClosed: () => {
+        expectBubbleOf(mark());
+      },
+    },
+    ...["{Enter}", " "].map((key) => ({
+      name: `${name}の ${key === " " ? "Space" : "Enter"}`,
+      run: () => keyOn({ target: target(), key }),
+      expectClosed: () => {
+        expectBubbleOf(mark());
+      },
+    })),
+  ];
+  return [
+    {
+      name: "キャンセル",
+      run: () => {
+        commentAction({ id: "c1", action: "cancel-edit" }).click();
+      },
+      expectClosed: expectEditFocused,
+    },
+    {
+      name: "Esc",
+      run: () => userEvent.keyboard("{Escape}"),
+      expectClosed: expectEditFocused,
+    },
+    {
+      name: "外側の押下",
+      run: () => {
+        pressOn(find({ type: HTMLElement, el, selector: "h2" }));
+      },
+      expectClosed: () => {
+        expect(openedBubble()).toBeNull();
+        expect(document.activeElement).not.toBe(theme());
+      },
+    },
+    {
+      name: "吹き出しの閉じるボタン",
+      run: () => {
+        bubbleCloseButton().click();
+      },
+      expectClosed: () => {
+        expect(openedBubble()).toBeNull();
+        expect(document.activeElement).toBe(theme());
+      },
+    },
+    {
+      name: "ほかのコメントの「編集」",
+      run: () => {
+        commentAction({ id: "c3", action: "edit" }).click();
+      },
+      expectClosed: () => {
+        expect(commentItem("c1")?.querySelector("textarea")).toBeNull();
+        expect(commentItem("c3")?.querySelector("textarea")?.value).toBe(
+          EDIT_OTHER_COMMENT.body,
+        );
+      },
+    },
+    {
+      name: "ほかのコメントの「削除」",
+      run: () => {
+        commentAction({ id: "c3", action: "remove" }).click();
+      },
+      expectClosed: () => {
+        expect(commentItem("c1")?.querySelector("textarea")).toBeNull();
+        expect(
+          commentItem("c3")?.querySelector(".mdmark-comment-confirm"),
+        ).not.toBeNull();
+      },
+    },
+    ...markerCases({ name: "開いたマーカー", target: theme, mark: theme }),
+    ...markerCases({ name: "`CSS` のマーカー", target: css, mark: css }),
+    ...markerCases({ name: "余白のマーカー", target: cssMargin, mark: css }),
+  ];
+};
+
+/** 書き換えていない編集欄・削除の確認・吹き出しを、Esc で順に閉じる */
+const closeCleanBubble = async (): Promise<void> => {
+  for (let count = 0; count < 2 && openedBubble(); count++)
+    await userEvent.keyboard("{Escape}");
+  expect(openedBubble()).toBeNull();
+};
+
+// 編集欄は、書き換えていなければ確認なしに閉じ、書き換えていれば確認を出して、残すか閉じて操作の対象を実行する（正常系（コメントの編集欄を閉じる））
+test("test_normal_when_comment_edit_closed", async () => {
+  await withSplitMargin(async () => {
+    // 準備
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const store = createEditableStore([
+      EDIT_THEME_COMMENT,
+      EDIT_OTHER_COMMENT,
+      EDIT_CSS_COMMENT,
+    ]);
+    const el = await mountWithMargin({
+      store,
+      markdown: `${EDIT_TEXT}\n\n## 終わり\n`,
+    });
+    for (const { name, run, expectClosed } of closeEditCases(el)) {
+      confirm.mockClear();
+      // 実行・検証: 本文を変えていない編集欄は、確認を出さずに閉じる
+      startEdit({ el });
+      await run();
+      await vi.waitFor(expectClosed);
+      expect(confirm, name).not.toHaveBeenCalled();
+      await closeCleanBubble();
+      // 実行: 本文を書き換えて、確認でキャンセルを選ぶ
+      confirm.mockReturnValue(false);
+      const field = startEdit({ el, body: "書き換えたコメント" });
+      const bubble = openedBubble();
+      await run();
+      await settle();
+      // 検証
+      expect(confirm, name).toHaveBeenCalledTimes(1);
+      expect(confirm, name).toHaveBeenCalledWith(DISCARD_TEXT);
+      expect(openedBubble(), name).toBe(bubble);
+      expect(editField(), name).toBe(field);
+      expect(field.value, name).toBe("書き換えたコメント");
+      expect(document.activeElement, name).toBe(field);
+      expect(
+        commentMark({ el, text: "CSS" }).getAttribute("aria-expanded"),
+        name,
+      ).not.toBe("true");
+      expect(
+        commentItem("c3")?.querySelector("textarea, .mdmark-comment-confirm"),
+        name,
+      ).toBeNull();
+      // 実行: 同じ操作をもう一度して、OK を選ぶ
+      confirm.mockReturnValue(true);
+      await run();
+      // 検証
+      await vi.waitFor(expectClosed);
+      expect(confirm, name).toHaveBeenCalledTimes(2);
+      expect(store.update, name).not.toHaveBeenCalled();
+      await closeCleanBubble();
+      // 実行・検証: 開き直した本文は、書き換える前のまま
+      openCommentBubble(commentMark({ el, text: "テーマの変数" }));
+      expect(
+        commentItem("c1")?.querySelector(".mdmark-comment-body")?.textContent,
+        name,
+      ).toBe(EDIT_THEME_COMMENT.body);
+      await closeCleanBubble();
+    }
+  });
+}, 60_000);
+
+// 保存・修正・削除を待つ間は、閉じる操作をしても閉じず、外側のリンクは動き、完了すると結果を描く（正常系（コメントの処理を待つ間は閉じない））
+test("test_normal_when_comment_kept_open_while_waiting", async () => {
+  await withSplitMargin(async () => {
+    // 準備
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const gates = {
+      save: createGate(),
+      update: createGate(),
+      remove: createGate(),
+    };
+    const store = createEditableStore([EDIT_THEME_COMMENT, EDIT_CSS_COMMENT]);
+    store.update.mockReturnValue(gates.update.wait);
+    store.remove.mockReturnValue(gates.remove.wait);
+    store.save.mockImplementation(async ({ comment }) => {
+      await gates.save.wait;
+      return { id: "c9", ...comment };
+    });
+    const el = await mountWithMargin({
+      store,
+      markdown: `${EDIT_TEXT}\n\n${LINK_TO_END}`,
+    });
+    const heading = find({ type: HTMLElement, el, selector: "h2" });
+    const link = find({
+      type: HTMLAnchorElement,
+      el,
+      selector: 'p > a[href^="#"]',
+    });
+    /** 待つ間に外側のリンクを押すと、リンクが動く */
+    const expectLinkWorks = async (): Promise<void> => {
+      history.replaceState(null, "", location.pathname);
+      pressOn(link);
+      await vi.waitFor(() => {
+        expect(hashText()).toBe("終わり");
+      });
+    };
+    /** 待つ間の閉じる操作で、吹き出しが変わらない */
+    const expectBubbleKept = async (): Promise<void> => {
+      const bubble = defined(openedBubble());
+      const html = bubble.innerHTML;
+      const presses: Array<() => Promise<void> | void> = [
+        () => {
+          pressOn(heading);
+        },
+        () => userEvent.keyboard("{Escape}"),
+        () => {
+          bubbleCloseButton().click();
+        },
+        ...["テーマの変数", "CSS"].flatMap((text) => [
+          () => {
+            pressOn(commentMark({ el, text }));
+          },
+          () => {
+            pressOn(markerOf({ el, quote: text }));
+          },
+        ]),
+      ];
+      for (const [index, press] of presses.entries()) {
+        await press();
+        await settle();
+        expect(openedBubble(), String(index)).toBe(bubble);
+        expect(bubble.innerHTML, String(index)).toBe(html);
+        expect(
+          document.querySelectorAll(".mdmark-comment-bubble"),
+          String(index),
+        ).toHaveLength(1);
+      }
+      await expectLinkWorks();
+      expect(openedBubble()).toBe(bubble);
+    };
+    // 実行・検証: 修正を待つ間
+    editAndSave({
+      bubble: openCommentBubble(commentMark({ el, text: "テーマの変数" })),
+      body: "書き換えたコメント",
+    });
+    expect(store.update).toHaveBeenCalledTimes(1);
+    await expectBubbleKept();
+    gates.update.open();
+    await vi.waitFor(() => {
+      expect(
+        commentItem("c1")?.querySelector(".mdmark-comment-body")?.textContent,
+      ).toBe("書き換えたコメント");
+    });
+    // 実行・検証: 削除を待つ間
+    commentAction({ id: "c1", action: "remove" }).click();
+    commentAction({ id: "c1", action: "confirm-remove" }).click();
+    expect(store.remove).toHaveBeenCalledTimes(1);
+    await expectBubbleKept();
+    gates.remove.open();
+    await vi.waitFor(() => {
+      expect(openedBubble()).toBeNull();
+      expect(
+        [...el.querySelectorAll("mark.mdmark-comment-mark")].map(
+          (mark) => mark.textContent,
+        ),
+      ).toEqual(["CSS"]);
+    });
+    // 実行: 保存を待つ間に閉じる操作をする
+    const { form, field } = await openCommentForm({ el, start: 0, end: 5 });
+    typeBody({ field, body: COMMENT_BODY });
+    find({
+      type: HTMLButtonElement,
+      el: form,
+      selector: ".is-primary",
+    }).click();
+    expect(store.save).toHaveBeenCalledTimes(1);
+    pressOn(heading);
+    await userEvent.keyboard("{Escape}");
+    find({
+      type: HTMLButtonElement,
+      el: form,
+      selector: '[data-action="cancel"]',
+    }).click();
+    await settle();
+    // 検証
+    expect(form.isConnected).toBe(true);
+    expect(field.value).toBe(COMMENT_BODY);
+    await expectLinkWorks();
+    expect(form.isConnected).toBe(true);
+    // 実行・検証: 保存を完了させる
+    gates.save.open();
+    await vi.waitFor(() => {
+      expect(form.isConnected).toBe(false);
+      expect(commentMark({ el, text: "描いた文書" })).toBeDefined();
+    });
+    expect(confirm).not.toHaveBeenCalled();
+  });
+}, 60_000);
+
+/** 1 回目と 2 回目の `load` の結果を指定して編集の段落を描き、1 回目のマーカーが付くのを待つ */
+const mountReloadable = async ({
+  first,
+  second,
+}: {
+  first: MdmarkComment[];
+  second: MdmarkComment[];
+}) => {
+  const store = createEditableStore([]);
+  const gate = createGate();
+  store.load.mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+  store.update.mockReturnValue(gate.wait);
+  store.remove.mockReturnValue(gate.wait);
+  const el = createElement();
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: `${EDIT_TEXT}\n`,
+      config: { features: { comments: true } },
+      docId: "guide",
+      commentStore: store,
+    },
+  });
+  await vi.waitFor(() => {
+    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
+  return {
+    el,
+    gate,
+    reload: () => handle.reloadComments(),
+    theme: () => commentMark({ el, text: "テーマの変数" }),
+    destroy: () => {
+      handle.destroy();
+    },
+  };
+};
+
+/** 吹き出しの中の、その `id` のコメントの本文（編集欄か、コメントが無ければ `undefined`） */
+const bubbleBody = (id: string): string | undefined =>
+  commentItem(id)?.querySelector(".mdmark-comment-body")?.textContent;
+
+// 再読み込みは、書き換えた編集欄と処理を待つ吹き出しを残して付け直したマーカーに対応付け、それ以外の吹き出しを閉じる（正常系（編集中と処理中にコメントを再読み込みする））
+test("test_normal_when_comments_reloaded_while_editing", async () => {
+  // 準備
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  const added = {
+    first: [EDIT_THEME_COMMENT],
+    second: [EDIT_THEME_COMMENT, EDIT_OTHER_COMMENT, EDIT_CSS_COMMENT],
+  };
+  const dropped = {
+    first: [EDIT_THEME_COMMENT, EDIT_OTHER_COMMENT],
+    second: [EDIT_OTHER_COMMENT],
+  };
+  // 実行: 書き換えた編集欄を開いたまま再読み込みする
+  const edited = await mountReloadable(added);
+  const field = startEdit({ el: edited.el, body: "書き換えたコメント" });
+  await edited.reload();
+  // 検証
+  expect(editField()).toBe(field);
+  expect(field.value).toBe("書き換えたコメント");
+  expect(document.activeElement).toBe(field);
+  expect(confirm).not.toHaveBeenCalled();
+  expect(bubbleBody("c3")).toBe(EDIT_OTHER_COMMENT.body);
+  expect(edited.theme().getAttribute("aria-expanded")).toBe("true");
+  // 実行: 確認で OK を選んで編集欄を閉じ、続けて吹き出しを閉じる
+  await userEvent.keyboard("{Escape}");
+  expect(confirm).toHaveBeenCalledTimes(1);
+  await userEvent.keyboard("{Escape}");
+  // 検証
+  expect(openedBubble()).toBeNull();
+  expect(document.activeElement).toBe(edited.theme());
+  edited.destroy();
+  // 実行・検証: 修正を待つ間に再読み込みし、完了させる
+  const updating = await mountReloadable(added);
+  editAndSave({
+    bubble: openCommentBubble(updating.theme()),
+    body: "書き換えたコメント",
+  });
+  await updating.reload();
+  updating.gate.open();
+  await vi.waitFor(() => {
+    expect(bubbleBody("c1")).toBe("書き換えたコメント");
+  });
+  updating.destroy();
+  // 実行・検証: 削除を待つ間に再読み込みし、完了させる
+  const removing = await mountReloadable(added);
+  openCommentBubble(removing.theme());
+  commentAction({ id: "c1", action: "remove" }).click();
+  commentAction({ id: "c1", action: "confirm-remove" }).click();
+  await removing.reload();
+  removing.gate.open();
+  await vi.waitFor(() => {
+    expect(commentItem("c1")).toBeNull();
+  });
+  expect(bubbleBody("c3")).toBe(EDIT_OTHER_COMMENT.body);
+  removing.destroy();
+  // 実行・検証: 本文を変えていない編集欄と、編集していない吹き出しは閉じる
+  for (const editing of [true, false]) {
+    const clean = await mountReloadable(added);
+    if (editing) startEdit({ el: clean.el });
+    else openCommentBubble(clean.theme());
+    await clean.reload();
+    expect(openedBubble(), String(editing)).toBeNull();
+    clean.destroy();
+  }
+  // 実行: 削除を待つ間に、`c3` のみを読み込む
+  const removingDropped = await mountReloadable(dropped);
+  openCommentBubble(removingDropped.theme());
+  commentAction({ id: "c1", action: "remove" }).click();
+  commentAction({ id: "c1", action: "confirm-remove" }).click();
+  await removingDropped.reload();
+  // 検証
+  expect(removingDropped.theme().getAttribute("aria-expanded")).toBe("true");
+  // 実行・検証: 完了させる
+  removingDropped.gate.open();
+  await vi.waitFor(() => {
+    expect(commentItem("c1")).toBeNull();
+  });
+  expect(document.activeElement).toBe(
+    commentItem("c3")?.querySelector("button"),
+  );
+  removingDropped.destroy();
+  // 実行: `c1` の編集中に、`c3` のみを読み込む
+  const editingDropped = await mountReloadable(dropped);
+  const kept = startEdit({
+    el: editingDropped.el,
+    body: "書き換えたコメント",
+  });
+  await editingDropped.reload();
+  // 検証
+  expect(editField()).toBe(kept);
+  expect(kept.value).toBe("書き換えたコメント");
+  // 実行・検証: 確認で OK を選んで編集欄を閉じる
+  commentAction({ id: "c1", action: "cancel-edit" }).click();
+  expect(commentItem("c1")).toBeNull();
+  expect(bubbleBody("c3")).toBe(EDIT_OTHER_COMMENT.body);
+  editingDropped.destroy();
+  // 実行: `c1` の編集中に、`c1` の本文が変わった結果を読み込む
+  const changed = await mountReloadable({
+    first: [EDIT_THEME_COMMENT],
+    second: [{ ...EDIT_THEME_COMMENT, body: "読み込んだコメント" }],
+  });
+  const draft = startEdit({ el: changed.el, body: "書き換えたコメント" });
+  await changed.reload();
+  // 検証
+  expect(editField()).toBe(draft);
+  expect(draft.value).toBe("書き換えたコメント");
+  // 実行・検証: 確認で OK を選んで編集欄を閉じる
+  commentAction({ id: "c1", action: "cancel-edit" }).click();
+  expect(bubbleBody("c1")).toBe("読み込んだコメント");
+});
+
+// 編集中のコメントが再読み込みの結果に無いと、編集欄を残し、保存では通知を出し、閉じるとマーカーのあった段落へフォーカスを移す（異常系（編集中のコメントが再読み込みの結果に無い））
+test("test_error_when_edited_comment_missing_after_reload", async () => {
+  // 準備
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  const store = createEditableStore([]);
+  store.load
+    .mockResolvedValueOnce([EDIT_THEME_COMMENT])
+    .mockResolvedValueOnce([]);
+  const el = createElement();
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: `${EDIT_TEXT}\n`,
+      config: { features: { comments: true } },
+      docId: "guide",
+      commentStore: store,
+    },
+  });
+  await vi.waitFor(() => {
+    expect(el.querySelector("mark.mdmark-comment-mark")).not.toBeNull();
+  });
+  const field = startEdit({ el, body: "書き換えたコメント" });
+  // 実行
+  await handle.reloadComments();
+  // 検証
+  expect(el.querySelector("mark.mdmark-comment-mark")).toBeNull();
+  expect(editField()).toBe(field);
+  expect(field.value).toBe("書き換えたコメント");
+  // 実行: 保存を押す
+  find({
+    type: HTMLButtonElement,
+    el: defined(commentItem("c1")),
+    selector: "button.is-primary",
+  }).click();
+  // 検証
+  await vi.waitFor(() => {
+    expect(
+      find({
+        type: Element,
+        el: defined(openedBubble()),
+        selector: '[role="alert"]',
+      }).textContent,
+    ).toBe(
+      "コメントを保存できませんでした。記載したコメントは残っています。もう一度「保存」を押してください。",
+    );
+  });
+  expect(store.update).not.toHaveBeenCalled();
+  expect(editField().value).toBe("書き換えたコメント");
+  expect(confirm).not.toHaveBeenCalled();
+  // 実行: 吹き出しの閉じるボタンを押して、確認で OK を選ぶ
+  bubbleCloseButton().click();
+  // 検証
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(openedBubble()).toBeNull();
+  const paragraph = find({ type: HTMLElement, el, selector: "p" });
+  expect(paragraph.getAttribute("tabindex")).toBe("-1");
+  expect(document.activeElement).toBe(paragraph);
 });
 
 // reloadComments で load をもう一度呼び、本文を再描画せずにマーカーだけをもう一度付ける（正常系）
@@ -30081,8 +30875,16 @@ test("test_normal_when_map_section_toggled", async () => {
     "開発を閉じる",
   );
   toggle({ index: 0, key: "開発" }).click();
-  const dev = axisItem({ figure: figure(0), key: "開発" });
-  expect(dev.textContent.replace(/\s+/g, "")).toContain("開発（タスク2件）");
+  expect(axisItem({ figure: figure(0), key: "開発" }).textContent.trim()).toBe(
+    "",
+  );
+  expect(
+    find({
+      type: HTMLElement,
+      el: figure(0),
+      selector: '.map-axis-frame[data-section="開発"]',
+    }).textContent,
+  ).toBe("開発（タスク 2 件）");
   expect(ticksOf()).toEqual(ticks);
   expect(toggle({ index: 0, key: "開発" }).getAttribute("aria-expanded")).toBe(
     "false",
@@ -30102,8 +30904,12 @@ test("test_normal_when_map_section_toggled", async () => {
   // 実行・検証: ジャーニーの点検するを閉じると平均の点数の高さ
   toggle({ index: 2, key: "点検する" }).click();
   expect(
-    axisItem({ figure: figure(2), key: "点検する" }).textContent,
-  ).toContain("（タスク 2 件）");
+    find({
+      type: HTMLElement,
+      el: figure(2),
+      selector: ".map-axis-closed-task",
+    }).textContent,
+  ).toBe("点検する（タスク 2 件）");
   expect(
     Math.abs(
       mapCenter(axisItem({ figure: figure(2), key: "点検する" }))[1] -
@@ -36914,3 +37720,1229 @@ test("test_normal_when_map_line_breaks_exported", async () => {
     ]);
   }
 }, 120_000);
+
+/** 要素の中の、axe の target-size に検出される要素 */
+const targetSizeIssues = async (el: Element): Promise<string[]> => {
+  const { default: axe } = await import("axe-core");
+  const { violations } = await axe.run(el, {
+    runOnly: { type: "rule", values: ["target-size"] },
+  });
+  return violations.flatMap(({ nodes }) =>
+    nodes.map((node) => node.target.join(" ")),
+  );
+};
+
+/** 図の中の線の、色・模様・太さと、両端の矢じりの種類（無ければ `undefined`） */
+const wireStyle = ({ figure, id }: { figure: Element; id: string }) => {
+  const wire = find({
+    type: SVGPathElement,
+    el: figure,
+    selector: `path.mdmark-diagram-wire[data-wire="${id}"]`,
+  });
+  const endOf = (name: "marker-start" | "marker-end"): string | undefined => {
+    const target = /url\(#([^)]+)\)/.exec(wire.getAttribute(name) ?? "")?.[1];
+    if (target === undefined) return undefined;
+    const marker = defined(document.getElementById(target));
+    const shape = marker.querySelector("path")?.getAttribute("fill");
+    return (
+      marker.getAttribute("data-end") ?? (shape === "none" ? "open" : "filled")
+    );
+  };
+  const style = getComputedStyle(wire);
+  return {
+    start: endOf("marker-start"),
+    end: endOf("marker-end"),
+    color: style.stroke,
+    dash: style.strokeDasharray,
+    width: style.strokeWidth,
+  };
+};
+
+/** 矢じりの無い線（ラベルを持つ線を含む）と、対になる矢印 */
+const HEADLESS_PAIRS = {
+  "---": { plain: ["A->B", "B->E", "B->F"], arrow: "E->I" },
+  "-.-": { plain: ["A->C", "C->G"], arrow: "F->J" },
+  "===": { plain: ["A->D", "D->H"], arrow: "G->K" },
+} as const;
+
+/** 設定の `map.lines` を指定して、矢じりの無い線を持つ構成図とブロック図を描く */
+const drawHeadless = async (lines?: Record<string, unknown>) => {
+  const { figures } = await mountMap({
+    markdown: [
+      mapRange({ mermaid: HEADLESS_FLOW }),
+      mapRange({ mermaid: HEADLESS_BLOCK }),
+    ].join("\n"),
+    config: { map: lines === undefined ? {} : { lines } },
+  });
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(2);
+  });
+  const [flow, block] = figures();
+  return {
+    flow: defined(flow),
+    block: defined(block),
+    styleOf: (id: string) => wireStyle({ figure: defined(flow), id }),
+  };
+};
+
+/** `---` のキーの設定に従って描き、`-->` の設定を使用しないことを確かめる */
+const expectOwnHeadlessStyle = async ({
+  head,
+  arrowColor,
+}: {
+  head: "open" | undefined;
+  arrowColor: string;
+}): Promise<void> => {
+  const { styleOf } = await drawHeadless({
+    "-->": { color: "blue" },
+    "---": { dash: "dashed", ...(head === undefined ? {} : { head }) },
+  });
+  const arrow = styleOf("E->I");
+  expect(arrow).toMatchObject({ color: arrowColor, end: "filled" });
+  for (const id of HEADLESS_PAIRS["---"].plain) {
+    const style = styleOf(id);
+    expect(style, id).toMatchObject({ start: undefined, end: head });
+    expect(style.dash, id).not.toBe(arrow.dash);
+    expect(style.color, id).not.toBe(arrowColor);
+  }
+};
+
+// 矢じりの無い線（`---`・`-.-`・`===`）は両端に矢じりを持たず、対になる矢印の設定に従い、`---` のキーの設定を優先する（正常系（map の矢じりの無い線を描く））
+test("test_normal_when_map_headless_links_drawn", async () => {
+  // 準備・実行: 設定を指定しない
+  const plain = await drawHeadless();
+  // 検証
+  const ends = (id: string) => {
+    const { start, end } = plain.styleOf(id);
+    return { start, end };
+  };
+  for (const { plain: ids, arrow } of Object.values(HEADLESS_PAIRS)) {
+    for (const id of ids)
+      expect(ends(id), id).toEqual({ start: undefined, end: undefined });
+    expect(ends(arrow), arrow).toEqual({ start: undefined, end: "filled" });
+  }
+  expect(ends("H->L")).toEqual({ start: "filled", end: "filled" });
+  expect(ends("I->M")).toEqual({ start: undefined, end: "circle" });
+  expect(ends("J->N")).toEqual({ start: undefined, end: "cross" });
+  expect(
+    [...plain.flow.querySelectorAll(".mdmark-diagram-label[data-wire]")].map(
+      (label) => label.textContent,
+    ),
+  ).toEqual(["線", "文", "点線", "太線"]);
+  expect(
+    [...plain.block.querySelectorAll('path[data-wire="arrow"]')].map((wire) => [
+      wire.hasAttribute("marker-start"),
+      wire.hasAttribute("marker-end"),
+    ]),
+  ).toEqual([
+    [false, false],
+    [false, true],
+  ]);
+  // 実行: 矢印のキーのみを指定する
+  const { styleOf } = await drawHeadless({
+    "-->": { color: "blue" },
+    "-.->": { dash: "dotted", head: "open" },
+    "==>": { width: "thick" },
+  });
+  // 検証
+  for (const { plain: ids, arrow } of Object.values(HEADLESS_PAIRS))
+    for (const id of ids)
+      expect(styleOf(id), id).toEqual({
+        ...styleOf(arrow),
+        start: undefined,
+        end: undefined,
+      });
+  const solid = styleOf("E->I");
+  expect(solid.color).not.toBe(plain.styleOf("E->I").color);
+  expect(styleOf("F->J").end).toBe("open");
+  expect(styleOf("F->J").dash).not.toBe(solid.dash);
+  expect(styleOf("G->K").width).not.toBe(solid.width);
+  // 実行・検証: `---` のキーに `head` を持つ設定と、持たない設定
+  for (const head of ["open", undefined] as const)
+    await expectOwnHeadlessStyle({ head, arrowColor: solid.color });
+});
+
+/** 引用符で囲んだタイトルを持つアーキテクチャ図 */
+const QUOTED_ARCHITECTURE = `architecture-beta
+  group app(cloud)["受付の窓口"]
+  service api(server)['受付 API'] in app
+  service db(database)["記録[正本]"] in app
+  api:R -- L:db
+`;
+
+/** 引用符で囲んだブランチ名と属性を持つ Git グラフ */
+const QUOTED_GIT_GRAPH = `gitGraph
+  commit id: 'c1' tag: 'v1'
+  branch "開発 用"
+  commit id: "c2"
+  branch "dev"
+  commit id: "c3"
+  checkout "開発 用"
+  commit id: "c4"
+  checkout dev
+  commit id: "c5"
+  switch 'dev'
+  commit id: "c6"
+  checkout main
+  merge "開発 用"
+`;
+
+/** `QUOTED_GIT_GRAPH` の補足 */
+const QUOTED_GIT_GRAPH_DATA = `{"version": 1, "notes": {"c1": {"text": "最初の commit"}, "開発 用": {"text": "開発のブランチ"}}}`;
+
+// アーキテクチャ図のタイトルと Git グラフのブランチ名・属性から、囲む引用符を除いて描く（正常系（map の引用符で囲んだ名前を描く））
+test("test_normal_when_map_quoted_names_drawn", async () => {
+  // 準備・実行
+  const { el, figures } = await mountMap({
+    markdown: [
+      mapRange({ mermaid: QUOTED_ARCHITECTURE }),
+      mapRange({ mermaid: QUOTED_GIT_GRAPH, data: QUOTED_GIT_GRAPH_DATA }),
+    ].join("\n"),
+  });
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(2);
+  });
+  const architecture = itemAt({ items: figures(), index: 0 });
+  const graph = itemAt({ items: figures(), index: 1 });
+  // 検証
+  expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
+  for (const index of [0, 1]) {
+    const { names, content } = readFigureTexts(index);
+    expect(content).not.toMatch(/["']/);
+    expect(names.filter((name) => /["']/.test(name))).toEqual([]);
+  }
+  // 検証: アーキテクチャ図のタイトル
+  expect(
+    architecture.querySelector('.map-group[data-group="app"] .map-group-title')
+      ?.textContent,
+  ).toBe("受付の窓口");
+  expect(
+    ["api", "db"].map((id) =>
+      mapNode({ figure: architecture, id })
+        .querySelector(".mdmark-diagram-node-name")
+        ?.textContent.trim(),
+    ),
+  ).toEqual(["受付 API", "記録[正本]"]);
+  // 検証: ブランチと、commit のあるブランチの線
+  const branches = [
+    ...graph.querySelectorAll<HTMLElement>("button[data-map-branch]"),
+  ];
+  expect(branches.map((branch) => branch.textContent)).toEqual([
+    "main",
+    "開発 用",
+    "dev",
+  ]);
+  const rowOf = (element: Element): number =>
+    Math.round(rectOf(element).top + rectOf(element).height / 2);
+  const rows = new Map(
+    branches.map((branch) => [rowOf(branch), branch.textContent]),
+  );
+  const merge = find({
+    type: HTMLElement,
+    el: graph,
+    selector: '.map-axis-item[data-shape="merge"]',
+  });
+  expect(
+    [
+      ...["c1", "c2", "c3", "c4", "c5", "c6"].map((key) =>
+        axisItem({ figure: graph, key }),
+      ),
+      merge,
+    ].map((item) => rows.get(rowOf(item))),
+  ).toEqual(["main", "開発 用", "dev", "開発 用", "dev", "dev", "main"]);
+  // 検証: 合流の線の両端が、「開発 用」の最後の commit と合流の commit の中心にある
+  const [points] = readPathPoints({
+    index: 1,
+    selector: 'path[data-wire="merge"]',
+  });
+  for (const [end, item] of [
+    [defined(points?.[0]), axisItem({ figure: graph, key: "c4" })],
+    [defined(points?.at(-1)), merge],
+  ] as const) {
+    const [x, y] = mapCenter(item);
+    expect(Math.abs(end.x - x)).toBeLessThan(2);
+    expect(Math.abs(end.y - y)).toBeLessThan(2);
+  }
+  // 検証: commit の下の文字・札・説明のマーカー
+  expect(graph.querySelector(".map-axis-caption")?.textContent).toBe("c1");
+  expect(graph.querySelector(".map-axis-tag")?.textContent).toBe("v1");
+  expect(
+    axisItem({ figure: graph, key: "c1" }).querySelector(
+      ".mdmark-diagram-info",
+    ),
+  ).not.toBeNull();
+});
+
+/** 図の種類ごとの、2 文字のタイトルのグループと、外からラベルを持つ線が入る長いタイトルのグループを持つ図（ラベルの記法が無いアーキテクチャ図は、ラベルの無い線）。`+` で始まる行は、長いタイトルのグループを除いた図で省く */
+const GROUP_TITLE_MAPS: Record<string, string> = {
+  flowchart: `flowchart TB
+  x[申込]
++  x -->|登録| a
++  subgraph g1["${LONG_NAME}"]
++    a[受付]
++  end
++  a --> c
+  subgraph g2[請求]
+    c[請求書]
+  end
+`,
+  state: `stateDiagram-v2
+  受付
++  受付 --> 審査: 登録
++  state "${LONG_NAME}" as g1 {
++    審査
++  }
++  審査 --> 請求書
+  state "請求" as g2 {
+    請求書
+  }
+`,
+  class: `classDiagram
+  class 契約者
++  namespace ${LONG_NAME} {
++    class 契約
++  }
+  namespace 請求 {
+    class 請求書
+  }
++  契約者 --> 契約 : 登録
++  契約 --> 請求書
+`,
+  er: `erDiagram
+  direction TB
+  契約者 {
+    int id PK
+  }
++  subgraph ${LONG_NAME}
++    契約 {
++      int id PK
++    }
++  end
+  subgraph 請求
+    請求書 {
+      int id PK
+    }
+  end
++  契約者 ||--o{ 契約 : 登録
++  契約 ||--o{ 請求書 : 作る
+`,
+  architecture: `architecture-beta
++  group g1(cloud)[${LONG_NAME}]
+  group g2(cloud)[請求]
+  service x(internet)[申込]
++  service a(server)[API] in g1
+  service c(server)[請求書] in g2
++  x:B --> T:a
++  a:B --> T:c
+`,
+  c4: `C4Context
+  Person(x, "申込", "登録する")
++  System_Boundary(g1, "${LONG_NAME}") {
++    System(a, "API", "受け付ける")
++  }
+  System_Boundary(g2, "請求") {
+    System(c, "請求書", "作成する")
+  }
++  Rel(x, a, "登録")
++  Rel(a, c, "作る")
+`,
+};
+
+/** 6 種類の図の文書（`long` が偽なら、長いタイトルのグループを除く） */
+const groupTitleMarkdown = (long: boolean): string =>
+  Object.values(GROUP_TITLE_MAPS)
+    .map((source) =>
+      mapRange({
+        mermaid: source.replaceAll(/^\+(.*\n)/gm, long ? "$1" : ""),
+      }),
+    )
+    .join("\n");
+
+/** 図の中の、タイトルが `name` で始まるグループの、枠・タイトル・タイトルの文字・行の数・開閉のボタン・動かす範囲 */
+const groupParts = ({ figure, name }: { figure: Element; name: string }) => {
+  const title = defined(
+    [...figure.querySelectorAll<HTMLElement>(".map-group-title")].find(
+      ({ textContent }) => textContent.startsWith(name),
+    ),
+  );
+  const group = defined(title.closest<HTMLElement>(".map-group"));
+  const range = document.createRange();
+  range.selectNodeContents(title);
+  return {
+    group,
+    title,
+    text: range.getBoundingClientRect(),
+    lineCount: new Set([...range.getClientRects()].map(({ top }) => top)).size,
+    toggle: find({ type: HTMLElement, el: group, selector: ".map-disclosure" }),
+    bar: find({
+      type: HTMLElement,
+      el: group,
+      selector: ".map-group-bar:not(.is-left, .is-right, .is-bottom)",
+    }),
+  };
+};
+
+/** 折り返したタイトルが全文を描き、枠に収まり、中のノード・開閉のボタン・線のラベルに重ならないことを確かめる */
+const expectGroupTitleFits = ({
+  figure,
+  label,
+}: {
+  figure: HTMLElement;
+  label: string;
+}): void => {
+  const { group, title, text, lineCount, toggle } = groupParts({
+    figure,
+    name: LONG_NAME,
+  });
+  expect(title.textContent, label).toContain(LONG_NAME);
+  expect(lineCount, label).toBeGreaterThanOrEqual(2);
+  const frame = rectOf(group);
+  expect(text.left, label).toBeGreaterThanOrEqual(frame.left);
+  expect(text.top, label).toBeGreaterThanOrEqual(frame.top);
+  expect(text.right, label).toBeLessThanOrEqual(frame.right);
+  expect(text.bottom, label).toBeLessThanOrEqual(frame.bottom);
+  const others = figure.querySelectorAll(
+    ".mdmark-diagram-node, .mdmark-diagram-label, .map-er-label, .map-class-label",
+  );
+  for (const other of [...others, toggle])
+    expect(
+      mapOverlaps({ a: text, b: rectOf(other) }),
+      `${label} ${other.textContent}`,
+    ).toBe(false);
+  expect([rectOf(toggle).width, rectOf(toggle).height], label).toEqual([
+    24, 24,
+  ]);
+};
+
+/** 折り返したタイトルが、外から入る線を隠すことを確かめ、線とタイトルが交わる点の数を返却する */
+const expectTitleAboveWires = ({
+  figure,
+  index,
+  label,
+}: {
+  figure: HTMLElement;
+  index: number;
+  label: string;
+}): number => {
+  const { title } = groupParts({ figure, name: LONG_NAME });
+  const box = rectOf(title);
+  const crossed = readPathPoints({
+    index,
+    selector: "path.mdmark-diagram-wire",
+  })
+    .flat()
+    .filter(
+      ({ x, y }) =>
+        x > box.left && x < box.right && y > box.top && y < box.bottom,
+    );
+  for (const { x, y } of crossed)
+    expect(document.elementFromPoint(x, y), label).toBe(title);
+  const [, , , alpha] = colorChannels(getComputedStyle(title).backgroundColor);
+  expect(alpha, label).toBe(1);
+  return crossed.length;
+};
+
+/** 2 文字のタイトルのグループの、タイトルの行の数・動かす範囲の高さ・グループの上端から中のノードまでの高さ */
+const shortGroupLayout = (figure: Element) => {
+  const { group, bar, lineCount } = groupParts({ figure, name: "請求" });
+  const frame = rectOf(group);
+  const node = defined(
+    [...figure.querySelectorAll(".mdmark-diagram-node")].find((item) =>
+      mapOverlaps({ a: rectOf(item), b: frame }),
+    ),
+  );
+  return {
+    lineCount,
+    bar: Math.round(rectOf(bar).height),
+    node: Math.round(rectOf(node).top - frame.top),
+  };
+};
+
+/** 折り返したタイトルの右端の、グループを動かす範囲をドラッグすると、グループが動くことを確かめる */
+const expectDraggedByTitleEnd = async ({
+  figure,
+  label,
+}: {
+  figure: () => HTMLElement;
+  label: string;
+}): Promise<void> => {
+  const { group, title } = groupParts({ figure: figure(), name: LONG_NAME });
+  const id = defined(group.dataset["group"]);
+  const [frame, box] = [rectOf(group), rectOf(title)];
+  expect(frame.right - box.right, label).toBeGreaterThanOrEqual(24);
+  const before = groupRect({ figure: figure(), id });
+  const at = {
+    bubbles: true,
+    pointerId: 1,
+    button: 0,
+    clientX: frame.right - 12,
+    clientY: box.top + box.height / 2,
+  };
+  const target = document.elementFromPoint(at.clientX, at.clientY);
+  expect(target?.closest("[data-group]"), label).toBe(group);
+  target?.dispatchEvent(new PointerEvent("pointerdown", at));
+  const moved = { ...at, clientX: at.clientX + 40, clientY: at.clientY + 24 };
+  window.dispatchEvent(new PointerEvent("pointermove", moved));
+  window.dispatchEvent(new PointerEvent("pointerup", moved));
+  await vi.waitFor(() => {
+    const after = groupRect({ figure: figure(), id });
+    expect([after.x, after.y], label).not.toEqual([before.x, before.y]);
+  });
+};
+
+// 6 種類の図で、長いタイトルをグループの幅で折り返して全文を描き、中身を下げ、右端のドラッグで動かせる（正常系（map のグループの長いタイトルを折り返す））
+test("test_normal_when_map_group_title_wrapped", async () => {
+  await withWidePage(async () => {
+    // 準備
+    const kinds = Object.keys(GROUP_TITLE_MAPS);
+    // 実行: 長いタイトルのグループを除いた文書を描く
+    const plain = await mountMap({ markdown: groupTitleMarkdown(false) });
+    await vi.waitFor(() => {
+      expect(plain.figures()).toHaveLength(kinds.length);
+    });
+    await nextFrames();
+    const expected = plain.figures().map(shortGroupLayout);
+    handles.pop()?.destroy();
+    plain.el.remove();
+    // 実行: 長いタイトルのグループを持つ文書を描く
+    const { el, figures } = await mountMap({
+      markdown: groupTitleMarkdown(true),
+    });
+    await vi.waitFor(() => {
+      expect(figures()).toHaveLength(kinds.length);
+    });
+    await nextFrames();
+    // 検証
+    expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
+    await expect(targetSizeIssues(el)).resolves.toEqual([]);
+    for (const [index, label] of kinds.entries()) {
+      const figure = () => itemAt({ items: figures(), index });
+      // 検証: 2 文字のタイトルは 1 行で、配置が変わらない
+      expect(shortGroupLayout(figure()), label).toEqual(expected[index]);
+      expect(expected[index], label).toMatchObject({ lineCount: 1, bar: 36 });
+      // 検証: 長いタイトル
+      expectGroupTitleFits({ figure: figure(), label });
+      groupParts({
+        figure: figure(),
+        name: LONG_NAME,
+      }).title.scrollIntoView({ block: "center" });
+      await nextFrames();
+      const crossed = expectTitleAboveWires({
+        figure: figure(),
+        index,
+        label,
+      });
+      // 検証: 横に並べるクラス図のほかは、外から入る線がタイトルと交わる
+      if (label !== "class") expect(crossed, label).toBeGreaterThan(0);
+      // 実行・検証: 右端のドラッグ
+      await expectDraggedByTitleEnd({ figure, label });
+    }
+  });
+}, 60_000);
+
+/** 長い文字を収める 5 種類の図 */
+const LONG_AXIS_KINDS = [
+  "gitGraph",
+  "journey",
+  "gantt",
+  "timeline",
+  "block",
+] as const;
+
+type LongAxisKind = (typeof LONG_AXIS_KINDS)[number];
+
+/** 1 行に収まるか、ボタンの下の 1 行に収まる見出しの section を持つジャーニーの行 */
+const FITTED_JOURNEY_SECTIONS = `  section 準備中
+    準備する: 2: 利用者
+  section 要件定義
+    決める: 3: 利用者
+  section 初回の請求
+    支払う: 4: 利用者
+`;
+
+/** 図の種類ごとの、長い文字を入れる要素の名前（`short` は、比べる図の短い名前） */
+const axisNameOf = ({
+  kind,
+  short = false,
+}: {
+  kind: LongAxisKind;
+  short?: boolean;
+}): string => {
+  if (kind === "block") return short ? "core" : LONG_BLOCK_NAME;
+  return short ? "受付" : LONG_NAME;
+};
+
+/** 長い文字か、全ての見出しがボタンの右の 1 行に収まる短い文字の、5 種類の図の文書 */
+const longAxisMarkdown = (short = false): string =>
+  LONG_AXIS_KINDS.map((kind) => {
+    const source = LONG_TEXT_MAPS[kind](axisNameOf({ kind, short }));
+    if (short)
+      return mapRange({
+        mermaid: defined(source.split("  section 準備中")[0]),
+      });
+    return mapRange({
+      mermaid: kind === "journey" ? source + FITTED_JOURNEY_SECTIONS : source,
+    });
+  }).join("\n");
+
+/** 長い文字の 5 種類の図を描き、文字を測って配置し直すまで待つ（図の下に、画面の高さを超える余白を持つ） */
+const mountLongAxis = async ({
+  short = false,
+  config = {},
+}: {
+  short?: boolean;
+  config?: Record<string, unknown>;
+} = {}) => {
+  const { el, figures } = await mountMap({
+    markdown: longAxisMarkdown(short),
+    config,
+  });
+  el.style.paddingBottom = "1500px";
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(LONG_AXIS_KINDS.length);
+  });
+  await document.fonts.ready;
+  await nextFrames();
+  return {
+    el,
+    figureOf: (kind: LongAxisKind) =>
+      itemAt({ items: figures(), index: LONG_AXIS_KINDS.indexOf(kind) }),
+  };
+};
+
+/** 図の中の、種類とキーの文字の要素 */
+const axisText = ({
+  figure,
+  kind,
+  key,
+}: {
+  figure: Element;
+  kind: "branch" | "tag" | "frame" | "collapsed";
+  key: string;
+}): HTMLElement =>
+  find({
+    type: HTMLElement,
+    el: figure,
+    selector: `[data-axis-text="${kind}"][data-axis-key="${CSS.escape(key)}"]`,
+  });
+
+/** 描いた文字が、要素の中に収まらずに隠れているか */
+const isClipped = (element: Element): boolean =>
+  element.scrollWidth > element.clientWidth + 1 ||
+  element.scrollHeight > element.clientHeight + 1;
+
+/** 文字が省略記号で終わる `lines` 行で、`others` のどれにも重ならないことを確かめる */
+const expectEllipsis = ({
+  text,
+  lines = 1,
+  others,
+}: {
+  text: HTMLElement;
+  lines?: 1 | 2;
+  others: Iterable<Element>;
+}): void => {
+  const label = text.dataset["axisKey"];
+  const style = getComputedStyle(text);
+  expect(isClipped(text), label).toBe(true);
+  expect(style.textOverflow, label).toBe("ellipsis");
+  expect(style.overflow, label).toBe("hidden");
+  expect(style.webkitLineClamp, label).toBe(lines === 2 ? "2" : "none");
+  if (lines === 1) expect(style.whiteSpace, label).toBe("nowrap");
+  expect(rectOf(text).height, label).toBeGreaterThanOrEqual(24);
+  for (const other of others)
+    expect(
+      mapOverlaps({ a: rectOf(text), b: rectOf(other) }),
+      `${String(label)} と ${other.textContent}`,
+    ).toBe(false);
+};
+
+/** 図の中の要素の、図の中身の左上からの座標（px の整数） */
+const stageOffset = ({
+  figure,
+  element,
+}: {
+  figure: Element;
+  element: Element;
+}): [number, number] => {
+  const stage = rectOf(
+    find({ type: Element, el: figure, selector: ".mdmark-diagram-stage" }),
+  );
+  const box = rectOf(element);
+  return [Math.round(box.left - stage.left), Math.round(box.top - stage.top)];
+};
+
+/** 見出しの高さを反映しない配置（この修正の前に描いた、短い文字の図）の、項目と見出しの座標と線の `d` */
+const FLAT_AXIS_LAYOUTS = {
+  gitGraph: {
+    items: [
+      [168, 44],
+      [272, 44],
+      [376, 108],
+      [480, 108],
+      [584, 44],
+      [688, 44],
+    ],
+    titles: [],
+    wires: ["M492 120 C648 120 700 56 700 56"],
+  },
+  journey: {
+    items: [
+      [108, 88],
+      [212, 120],
+      [316, 56],
+    ],
+    titles: [
+      [132, 28],
+      [340, 28],
+    ],
+    wires: ["M124 104 L228 136", "M228 136 L332 72"],
+  },
+  gantt: {
+    items: [
+      [224, 94],
+      [252, 158],
+    ],
+    titles: [
+      [84, 61],
+      [84, 125],
+    ],
+    wires: [],
+  },
+  timeline: {
+    items: [
+      [24, 56],
+      [24, 104],
+      [128, 56],
+      [128, 104],
+    ],
+    titles: [
+      [81, 29],
+      [185, 29],
+    ],
+    wires: ["M68 88 V104", "M172 88 V104"],
+  },
+  block: {
+    items: [
+      [32, 56],
+      [110, 56],
+      [196, 24],
+    ],
+    titles: [[85, 29]],
+    wires: [],
+  },
+};
+
+/** 見出しが 2 行の図の、見出しの高さの分だけ下がる距離（1 行 18px） */
+const TWO_LINES_PX = 36;
+
+/** 見出しより下の、比べる図にもある項目 */
+const LOWERED_ITEMS = {
+  journey: ["登録する", "確認する", "請求書を受け取る"],
+  timeline: ["4月", "登録", "5月", "請求書"],
+  block: ["a", "b"],
+} as const;
+
+/** 図の線の始点と終点の、図の中身の上端からの高さ */
+const wireEndTops = (figure: Element): number[][] => {
+  const { top } = rectOf(
+    find({ type: Element, el: figure, selector: ".mdmark-diagram-stage" }),
+  );
+  return [...figure.querySelectorAll<SVGPathElement>("path.map-axis-wire")].map(
+    (wire) => {
+      const matrix = defined(wire.getScreenCTM());
+      return [0, wire.getTotalLength()].map((at) =>
+        Math.round(wire.getPointAtLength(at).matrixTransform(matrix).y - top),
+      );
+    },
+  );
+};
+
+/** 図の中の section か入れ子のブロックの、開閉のボタン */
+const sectionToggle = ({
+  figure,
+  name,
+}: {
+  figure: Element;
+  name: string;
+}): HTMLButtonElement =>
+  find({
+    type: HTMLButtonElement,
+    el: figure,
+    selector: `[data-map-section-toggle="${CSS.escape(name)}"]`,
+  });
+
+/** 5 種類のうちの section か入れ子のブロックを持つ図の、最初の section を閉じる */
+const closeFirstSections = ({
+  figureOf,
+  short = false,
+}: {
+  figureOf: (kind: LongAxisKind) => HTMLElement;
+  short?: boolean;
+}): void => {
+  for (const kind of ["journey", "gantt", "timeline", "block"] as const)
+    sectionToggle({
+      figure: figureOf(kind),
+      name: axisNameOf({ kind, short }),
+    }).click();
+};
+
+/** 閉じた項目の大きさ（図の種類の順） */
+const closedSizes = (figureOf: (kind: LongAxisKind) => HTMLElement) =>
+  (["journey", "gantt", "timeline", "block"] as const).map((kind) => {
+    const { width, height } = rectOf(
+      find({
+        type: HTMLElement,
+        el: figureOf(kind),
+        selector: ".map-axis-item.map-axis-collapsed",
+      }),
+    );
+    return [kind, Math.round(width), Math.round(height)];
+  });
+
+/** 開閉と中へ入るボタン */
+const SECTION_BUTTONS = "[data-map-section-toggle], [data-map-section-enter]";
+
+/** 図の項目・見出し・線の配置（図の中身の左上からの座標） */
+const axisLayout = (figure: Element) => {
+  const offsets = (selector: string) =>
+    [...figure.querySelectorAll(selector)].map((element) =>
+      stageOffset({ figure, element }),
+    );
+  return {
+    items: offsets(".map-axis-item"),
+    titles: offsets(".map-axis-frame-title"),
+    wires: [...figure.querySelectorAll(".map-axis-wire")].map((wire) =>
+      wire.getAttribute("d"),
+    ),
+  };
+};
+
+/** 見出しより下の、比べる図にもある項目と線の、図の中身の上端からの高さ */
+const loweredTops = (figureOf: (kind: LongAxisKind) => HTMLElement) =>
+  (["journey", "timeline", "block"] as const).flatMap((kind) => {
+    const figure = figureOf(kind);
+    return [
+      ...LOWERED_ITEMS[kind].map(
+        (key) => stageOffset({ figure, element: axisItem({ figure, key }) })[1],
+      ),
+      // 比べる図の線は、ジャーニーとタイムラインの始めの 2 本
+      ...wireEndTops(figure).slice(0, 2).flat(),
+    ];
+  });
+
+/** ブランチ名とタグとガントチャートの長い見出しを、1 行で省略していることを確かめる */
+const expectSingleLineTexts = (
+  figureOf: (kind: LongAxisKind) => HTMLElement,
+): void => {
+  const git = figureOf("gitGraph");
+  const branch = axisText({ figure: git, kind: "branch", key: LONG_NAME });
+  const tag = axisText({ figure: git, kind: "tag", key: "c2" });
+  expect(branch.textContent).toBe(LONG_NAME);
+  expect(tag.textContent).toBe(LONG_TAG);
+  const parts = [
+    ...git.querySelectorAll(
+      ".map-axis-item, .map-axis-caption, [data-axis-text]",
+    ),
+  ];
+  for (const text of [branch, tag])
+    expectEllipsis({ text, others: parts.filter((other) => other !== text) });
+  const gantt = figureOf("gantt");
+  expectEllipsis({
+    text: axisText({ figure: gantt, kind: "frame", key: LONG_NAME }),
+    others: gantt.querySelectorAll(
+      `.map-axis-item, .map-axis-name, ${SECTION_BUTTONS}`,
+    ),
+  });
+};
+
+/** 長い見出しを、ボタンの下の 2 行で省略していることを確かめる */
+const expectTitleBelowButtons = ({
+  figure,
+  name,
+}: {
+  figure: HTMLElement;
+  name: string;
+}): void => {
+  const title = axisText({ figure, kind: "frame", key: name });
+  expectEllipsis({
+    text: title,
+    lines: 2,
+    others: figure.querySelectorAll(`.map-axis-item, ${SECTION_BUTTONS}`),
+  });
+  expect(rectOf(title).top, name).toBeGreaterThanOrEqual(
+    rectOf(sectionToggle({ figure, name })).bottom,
+  );
+};
+
+/** 収まる見出しを省略せず、「請求」がボタンの右の 1 行のままであることを確かめる */
+const expectFittedTitles = (figure: HTMLElement): void => {
+  for (const key of ["請求", "準備中", "要件定義", "初回の請求"]) {
+    const title = axisText({ figure, kind: "frame", key });
+    expect(isClipped(title), key).toBe(false);
+    expect(title.textContent).toBe(key);
+  }
+  const title = rectOf(axisText({ figure, kind: "frame", key: "請求" }));
+  const toggle = rectOf(sectionToggle({ figure, name: "請求" }));
+  expect(title.left).toBeGreaterThan(toggle.right);
+  expect(title.top).toBeLessThan(toggle.bottom);
+};
+
+/** 閉じた項目の件数と、名前と件数が収まる要素（ジャーニーはタスク名の場所、ガントチャートはタスク名の列の幅の見出しの行） */
+const CLOSED_AXIS_TEXTS = {
+  journey: {
+    count: "（タスク 2 件）",
+    text: "collapsed",
+    holder: ".map-axis-closed-task",
+  },
+  gantt: {
+    count: "（タスク 1 件）",
+    text: "frame",
+    holder: ".map-axis-frame-head",
+  },
+  timeline: {
+    count: "（期間 1 件）",
+    text: "collapsed",
+    holder: ".map-axis-item",
+  },
+  block: {
+    count: "（ブロック 2 件）",
+    text: "collapsed",
+    holder: ".map-axis-item",
+  },
+} as const;
+
+/** 閉じた項目の長い名前を 1 行で省略し、件数を全て出し、ボタンに重ならず、全文をツールチップで出すことを確かめる */
+const expectClosedText = ({
+  figure,
+  kind,
+}: {
+  figure: HTMLElement;
+  kind: keyof typeof CLOSED_AXIS_TEXTS;
+}): void => {
+  const expected = CLOSED_AXIS_TEXTS[kind];
+  const name = axisNameOf({ kind });
+  const buttons = figure.querySelectorAll(SECTION_BUTTONS);
+  const text = axisText({ figure, kind: expected.text, key: name });
+  const count = find({
+    type: HTMLElement,
+    el: figure,
+    selector: ".map-axis-count",
+  });
+  expectEllipsis({ text, others: buttons });
+  expect(count.textContent, kind).toBe(expected.count);
+  expect(isClipped(count), kind).toBe(false);
+  for (const button of buttons)
+    expect(mapOverlaps({ a: rectOf(count), b: rectOf(button) }), kind).toBe(
+      false,
+    );
+  const holder = rectOf(defined(count.closest(expected.holder)));
+  for (const part of [text, count]) {
+    expect(rectOf(part).left, kind).toBeGreaterThanOrEqual(holder.left - 0.5);
+    expect(rectOf(part).right, kind).toBeLessThanOrEqual(holder.right + 0.5);
+  }
+  text.focus();
+  expect(openTipText(text), kind).toBe(name);
+  text.blur();
+};
+
+// ブランチ名・タグ・見出しの長い文字を省略し、収まらない見出しをボタンの下に配置し、閉じた項目の名前も省略する（正常系（map の軸と格子の配置の図の長い文字を収める））
+test("test_normal_when_map_axis_long_labels_fitted", async () => {
+  await withWidePage(async () => {
+    // 準備・実行: 短い文字の図を描く
+    const short = await mountLongAxis({ short: true });
+    // 検証: 見出しの高さを反映しない配置と同じ
+    for (const kind of LONG_AXIS_KINDS)
+      expect(axisLayout(short.figureOf(kind)), kind).toEqual(
+        FLAT_AXIS_LAYOUTS[kind],
+      );
+    const flatTops = loweredTops(short.figureOf);
+    closeFirstSections({ figureOf: short.figureOf, short: true });
+    await nextFrames();
+    const shortClosed = closedSizes(short.figureOf);
+    handles.pop()?.destroy();
+    short.el.remove();
+    // 実行: 長い文字の図を描く
+    const { el, figureOf } = await mountLongAxis();
+    // 検証
+    expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
+    await expect(targetSizeIssues(el)).resolves.toEqual([]);
+    expectSingleLineTexts(figureOf);
+    for (const kind of ["journey", "timeline", "block"] as const)
+      expectTitleBelowButtons({
+        figure: figureOf(kind),
+        name: axisNameOf({ kind }),
+      });
+    for (const kind of ["journey", "timeline"] as const)
+      expectFittedTitles(figureOf(kind));
+    // 検証: 見出しより下の項目と線が、見出しの高さの分だけ下がる
+    expect(loweredTops(figureOf)).toEqual(
+      flatTops.map((top) => top + TWO_LINES_PX),
+    );
+    // 実行: 長い名前の section と入れ子のブロックを閉じる
+    closeFirstSections({ figureOf });
+    await nextFrames();
+    // 検証: 項目の大きさが、短い名前の閉じた項目と同じ
+    expect(closedSizes(figureOf)).toEqual(shortClosed);
+    await expect(targetSizeIssues(el)).resolves.toEqual([]);
+    for (const kind of ["journey", "gantt", "timeline", "block"] as const)
+      expectClosedText({ figure: figureOf(kind), kind });
+    // 検証: ガントチャートの名前と件数が、1 日の棒に重ならない
+    const gantt = figureOf("gantt");
+    const bar = axisItem({ figure: gantt, key: LONG_NAME });
+    expect(bar.textContent.trim()).toBe("");
+    expect(
+      rectOf(find({ type: Element, el: gantt, selector: ".map-axis-count" }))
+        .right,
+    ).toBeLessThanOrEqual(rectOf(bar).left);
+  });
+}, 60_000);
+
+/** 要素の `aria-describedby` が指す、開いているツールチップ（閉じていれば `undefined`） */
+const openTip = (owner: Element): HTMLElement | undefined => {
+  const tip = document.getElementById(
+    owner.getAttribute("aria-describedby") ?? "",
+  );
+  return tip && !tip.hidden && getComputedStyle(tip).visibility === "visible"
+    ? tip
+    : undefined;
+};
+
+/** 省略した文字の全文が、文字の上に出ていることを確かめる */
+const expectFullTextAbove = ({
+  owner,
+  label,
+}: {
+  owner: HTMLElement;
+  label: string;
+}): void => {
+  const tip = defined(openTip(owner));
+  expect(tip.getAttribute("role"), label).toBe("tooltip");
+  expect(tip.textContent, label).toBe(owner.textContent);
+  expect(rectOf(tip).bottom, label).toBeLessThanOrEqual(rectOf(owner).top);
+};
+
+/** 5 種類の図の中の、省略した文字の要素を取得する関数（描き直した後も、今の要素を取得する） */
+const truncatedOwners = (
+  figureOf: (kind: LongAxisKind) => HTMLElement,
+): Array<{ label: string; owner: () => HTMLElement }> => [
+  {
+    label: "タグ",
+    owner: () =>
+      axisText({ figure: figureOf("gitGraph"), kind: "tag", key: "c2" }),
+  },
+  {
+    label: "ブランチ名",
+    owner: () =>
+      axisText({
+        figure: figureOf("gitGraph"),
+        kind: "branch",
+        key: LONG_NAME,
+      }),
+  },
+  ...(["journey", "gantt", "timeline", "block"] as const).map((kind) => ({
+    label: `${kind} の見出し`,
+    owner: () =>
+      axisText({
+        figure: figureOf(kind),
+        kind: "frame",
+        key: axisNameOf({ kind }),
+      }),
+  })),
+];
+
+/** 文字の外側を押す */
+const pressOutsideText = (): void => {
+  firePointer({
+    target: document.body,
+    type: "pointerdown",
+    pointerType: "mouse",
+  });
+};
+
+/** 省略した文字のどれも、ポインター・フォーカス・タップで全文を文字の上に出し、外側の押下で閉じることを確かめる */
+const expectFullTextOpens = (
+  figureOf: (kind: LongAxisKind) => HTMLElement,
+): void => {
+  for (const { label, owner } of truncatedOwners(figureOf)) {
+    owner().scrollIntoView({ block: "center" });
+    // 実行・検証: ポインターを乗せる
+    firePointer({
+      target: owner(),
+      type: "pointerenter",
+      pointerType: "mouse",
+    });
+    expectFullTextAbove({ owner: owner(), label: `${label} ポインター` });
+    pressOutsideText();
+    expect(openTip(owner()), label).toBeUndefined();
+    // 実行・検証: フォーカスする
+    owner().focus({ preventScroll: true });
+    expectFullTextAbove({ owner: owner(), label: `${label} フォーカス` });
+    owner().blur();
+    pressOutsideText();
+    expect(openTip(owner()), label).toBeUndefined();
+    // 実行・検証: タップする
+    firePointer({
+      target: owner(),
+      type: "pointerdown",
+      pointerType: "touch",
+    });
+    expectFullTextAbove({ owner: owner(), label: `${label} タップ` });
+    pressOutsideText();
+    expect(openTip(owner()), label).toBeUndefined();
+  }
+};
+
+/** 図の前から最後の図の見出しまで Tab で移り、省略した文字の全てで全文が見え、収まる文字（ブランチ名と入れ子のブロックの見出しを除く）へ移らないことを確かめる */
+const expectFullTextByTab = async ({
+  el,
+  last,
+}: {
+  el: HTMLElement;
+  last: HTMLElement;
+}): Promise<void> => {
+  const start = document.createElement("button");
+  el.before(start);
+  elements.push(start);
+  start.focus();
+  const visited = new Set<Element>();
+  for (let count = 0; count < 200 && !visited.has(last); count++) {
+    await userEvent.tab();
+    const active = defined(document.activeElement ?? undefined);
+    visited.add(active);
+    if (active.classList.contains("is-truncated"))
+      await vi.waitFor(() => {
+        expect(openTip(active)?.textContent).toBe(active.textContent);
+      });
+  }
+  for (const text of el.querySelectorAll("[data-axis-text]")) {
+    const truncated = text.classList.contains("is-truncated");
+    expect(visited.has(text), text.textContent).toBe(
+      truncated || text instanceof HTMLButtonElement,
+    );
+    expect(text.hasAttribute("aria-describedby"), text.textContent).toBe(
+      truncated,
+    );
+  }
+};
+
+/** フォーカスした省略した文字の全文が、60px のスクロールで文字と同じだけ動き、画面の上端の近くでは文字の下に出ることを確かめる */
+const expectFullTextFollows = async (title: HTMLElement): Promise<void> => {
+  title.scrollIntoView({ block: "center" });
+  title.focus({ preventScroll: true });
+  const tipTop = () => rectOf(defined(openTip(title))).top;
+  const before = { tip: tipTop(), text: rectOf(title).top };
+  window.scrollBy({ top: 60, behavior: "instant" });
+  await vi.waitFor(() => {
+    expect(Math.round(before.text - rectOf(title).top)).toBe(60);
+    expect(Math.round(before.tip - tipTop())).toBe(60);
+  });
+  title.blur();
+  pressOutsideText();
+  window.scrollBy({ top: rectOf(title).top - 10, behavior: "instant" });
+  title.focus({ preventScroll: true });
+  expect(tipTop()).toBeGreaterThanOrEqual(rectOf(title).bottom);
+  title.blur();
+  pressOutsideText();
+};
+
+// 省略した文字は、ポインター・キーボード・タップのどれでも全文を文字の上に出し、`hints` と `tooltips.diagramPlacement` によらない（正常系（map の省略した文字の全文を出す））
+test("test_normal_when_map_truncated_label_shown", async () => {
+  await withWidePage(async () => {
+    // 準備・実行・検証: `hints` を `false` にした設定と、ツールチップを下に出す設定
+    for (const config of [
+      { features: { hints: false } },
+      { tooltips: { diagramPlacement: "bottom" } },
+    ]) {
+      const drawn = await mountLongAxis({ config });
+      expectFullTextOpens(drawn.figureOf);
+      handles.pop()?.destroy();
+      drawn.el.remove();
+    }
+    // 準備・実行・検証: 設定を指定しない
+    const { el, figureOf } = await mountLongAxis();
+    expectFullTextOpens(figureOf);
+    // 実行・検証: Tab で移る
+    window.scrollTo(0, 0);
+    await expectFullTextByTab({
+      el,
+      last: axisText({
+        figure: figureOf("block"),
+        kind: "frame",
+        key: LONG_BLOCK_NAME,
+      }),
+    });
+    // 実行・検証: フォーカスしたままスクロールする
+    await expectFullTextFollows(
+      axisText({
+        figure: figureOf("timeline"),
+        kind: "frame",
+        key: LONG_NAME,
+      }),
+    );
+    // 実行: 省略したブランチ名をタップする
+    const branch = () =>
+      axisText({
+        figure: figureOf("gitGraph"),
+        kind: "branch",
+        key: LONG_NAME,
+      });
+    branch().scrollIntoView({ block: "center" });
+    firePointer({
+      target: branch(),
+      type: "pointerdown",
+      pointerType: "touch",
+    });
+    firePointer({ target: branch(), type: "pointerup", pointerType: "touch" });
+    branch().focus({ preventScroll: true });
+    branch().click();
+    // 検証: 選んだ 1 秒後も、全文が出ている
+    expect(branch().getAttribute("aria-pressed")).toBe("true");
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expectFullTextAbove({ owner: branch(), label: "選んだブランチ名" });
+    // 実行・検証: Esc で全文が閉じ、フォーカスが文字の要素に残る
+    await userEvent.keyboard("{Escape}");
+    expect(openTip(branch())).toBeUndefined();
+    expect(document.activeElement).toBe(branch());
+  });
+}, 60_000);
+
+// `subgraph` のグループと分類を閉じると、入れ子のグループの中を含むテーブルの数を出し、外側を開いても内側は閉じたまま（正常系（map の ER 図の subgraph のグループを閉じる））
+test("test_normal_when_map_er_subgraph_collapsed", async () => {
+  // 準備
+  const { figures } = await mountMap({
+    markdown: mapRange({ mermaid: ER_SUBGRAPH, data: ER_SUBGRAPH_DATA }),
+  });
+  const figure = () => defined(figures()[0]);
+  const toggle = (id: string): void => {
+    find({
+      type: HTMLButtonElement,
+      el: figure(),
+      selector: `[data-group-toggle="${id}"]`,
+    }).click();
+  };
+  const closed = (id: string): HTMLElement =>
+    find({
+      type: HTMLElement,
+      el: figure(),
+      selector: `.map-closed-group[data-group="${id}"]`,
+    });
+  // 実行・検証: 内側・外側・分類の順に閉じる
+  for (const [id, count] of [
+    ["中の枠", "テーブル 2 件"],
+    ["外の枠", "テーブル 3 件"],
+    ["記録", "テーブル 2 件"],
+  ] as const) {
+    toggle(id);
+    expect(closed(id).querySelector(".map-closed-count")?.textContent, id).toBe(
+      count,
+    );
+  }
+  // 実行・検証: 外側を開く
+  toggle("外の枠");
+  expect(
+    figure().querySelector('.map-closed-group[data-group="外の枠"]'),
+  ).toBeNull();
+  expect(closed("中の枠").querySelector(".map-closed-count")?.textContent).toBe(
+    "テーブル 2 件",
+  );
+});
