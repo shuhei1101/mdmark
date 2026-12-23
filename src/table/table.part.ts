@@ -1889,6 +1889,10 @@ const pinStateOf = ({
   };
 };
 
+/** 列の位置の集まり（指定が無ければ空） */
+const columnSet = (columns: number[] | undefined): Set<number> =>
+  new Set(columns ?? []);
+
 /** 列ごとの表示の状態を返却する */
 const columnStateOf = ({
   features,
@@ -1906,15 +1910,15 @@ const columnStateOf = ({
     hidden: new Set(
       features.includes("columns") ? (hiddenColumns ?? hide ?? []) : [],
     ),
-    narrowHidden: new Set(narrowHidden ?? []),
-    valignTop: new Set(valignTop ?? []),
-    checkColumns: new Set(check ?? []),
-    wideColumns: new Set(wide ?? []),
+    narrowHidden: columnSet(narrowHidden),
+    valignTop: columnSet(valignTop),
+    checkColumns: columnSet(check),
+    wideColumns: columnSet(wide),
     widthOf: new Map((widths ?? []).map((item) => [item.column, item.width])),
     autoWidthOf: new Map(
       (autoWidths ?? []).map((item) => [item.column, item.width]),
     ),
-    cappedColumns: new Set(capped ?? []),
+    cappedColumns: columnSet(capped),
   };
 };
 

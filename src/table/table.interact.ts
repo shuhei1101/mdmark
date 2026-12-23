@@ -1931,7 +1931,8 @@ const attachTable = ({
     }
   };
   // 列の幅を自動で決める処理（付ける前は無い）
-  let autoWidths: ReturnType<typeof attachAutoColumnWidths> | undefined;
+  const autoWidths: { current?: ReturnType<typeof attachAutoColumnWidths> } =
+    {};
   /** 留まるかを決める列の幅。上限まで狭めた列は、つまみで幅を変えていなければ狭める前の幅で数える */
   const fitWidth = ({
     column,
@@ -1943,7 +1944,7 @@ const attachTable = ({
   }): number =>
     width === 0 || headCells[column]?.classList.contains("is-resized")
       ? width
-      : Math.max(width, autoWidths?.uncappedWidth(column) ?? 0);
+      : Math.max(width, autoWidths.current?.uncappedWidth(column) ?? 0);
   /** 留める列を `columns` にし、表がはみ出す間だけ、留める列のセルを `left`（`each` は `right` も）で留める（空で削除する） */
   const pinColumns = (columns: number[]): void => {
     pinned = columns;
@@ -2686,7 +2687,7 @@ const attachTable = ({
       },
     },
   });
-  autoWidths = widthControls;
+  autoWidths.current = widthControls;
   cleanups.push(widthControls.detach);
   widthDecisions.set(wrapper, (callback) => {
     if (table.hasAttribute("data-auto-width")) {
@@ -2803,45 +2804,47 @@ const attachTable = ({
       options: { hiddenColumns, narrowHidden, columnCount: headCells.length },
     });
   };
-  if (isApp) {
-    rowReplacers.set(
-      wrapper,
-      ({ rowsHtml, totalRows: total, beforeMeasure }) => {
-        const { scrollLeft } = scroller;
-        const page = paging.current();
-        const active = document.activeElement;
-        const focusedRow = tbody?.contains(active)
-          ? active?.closest("tr")
-          : undefined;
-        const template = document.createElement("template");
-        template.innerHTML = `<table><tbody>${rowsHtml}</tbody></table>`;
-        tbody?.replaceChildren(
-          ...(template.content.querySelector("tbody")?.children ?? []),
-          ...(drawers.size > 0 ? [empty] : []),
-        );
-        originalRows = bodyRows(table);
-        totalRows = total;
-        dressRows();
-        markEmpty(collectFilters());
-        paging.apply(page);
-        updateSummary();
-        beforeMeasure?.();
-        widthControls.remeasure();
-        if (pinned.length > 0) {
-          pinColumns(pinned);
-        }
-        if (focusedRow) {
-          focusReplacedRow({
-            rows: originalRows,
-            key: focusedRow.dataset["key"],
-            scroller,
-          });
-        }
-        scroller.scrollLeft = scrollLeft;
-        pageControls.get(wrapper)?.notifyClamped(page);
-      },
+  /** 本文の行の要素を `rowsHtml` の行に置き換える */
+  const swapRows = (rowsHtml: string): void => {
+    const template = document.createElement("template");
+    template.innerHTML = `<table><tbody>${rowsHtml}</tbody></table>`;
+    tbody?.replaceChildren(
+      ...(template.content.querySelector("tbody")?.children ?? []),
+      ...(drawers.size > 0 ? [empty] : []),
     );
-  }
+    originalRows = bodyRows(table);
+    dressRows();
+  };
+  /** 本文の行と全体の件数だけを置き換える（アプリが行を処理する表だけに登録する） */
+  const replaceRows = ({
+    rowsHtml,
+    totalRows: total,
+    beforeMeasure,
+  }: Omit<ReplaceRowsOptions, "wrapper">): void => {
+    const { scrollLeft } = scroller;
+    const page = paging.current();
+    const focused = focusedRowIn(tbody);
+    totalRows = total;
+    swapRows(rowsHtml);
+    markEmpty(collectFilters());
+    paging.apply(page);
+    updateSummary();
+    beforeMeasure?.();
+    widthControls.remeasure();
+    if (pinned.length > 0) {
+      pinColumns(pinned);
+    }
+    if (focused) {
+      focusReplacedRow({
+        rows: originalRows,
+        key: focused.dataset["key"],
+        scroller,
+      });
+    }
+    scroller.scrollLeft = scrollLeft;
+    pageControls.get(wrapper)?.notifyClamped(page);
+  };
+  registerRowReplacer({ wrapper, isApp, replaceRows });
   cleanups.push(() => {
     tree?.detach();
     closeDrawer(false);
@@ -2913,6 +2916,27 @@ const columnsNotifier = ({
   };
 };
 
+/** 列の幅を決める指定（省いた指定は既定にする） */
+const widthOptionsOf = ({
+  longColumnMin = DEFAULT_LONG_COLUMN_MIN_EM,
+  columnMaxRatio = DEFAULT_COLUMN_MAX_RATIO,
+}: {
+  longColumnMin?: number | undefined;
+  columnMaxRatio?: number | undefined;
+}): { longColumnMin: number; columnMaxRatio: number } => ({
+  longColumnMin,
+  columnMaxRatio,
+});
+
+/** アプリが行を処理する表の全体の件数（ほかの表は `undefined`） */
+const appTotalOf = ({
+  rowProcessing,
+  totalRows = 0,
+}: {
+  rowProcessing: "element" | "app" | undefined;
+  totalRows: number | undefined;
+}): number | undefined => (rowProcessing === "app" ? totalRows : undefined);
+
 /** 各 `mdmark-table` の `data-features`・`data-filter`・`data-pin` を読み込み、見出しにボタンとドロワーを配置して、並べ替え・ピン止め・絞り込みを付ける。`onColumnsChange` を指定したときは列の表示を切り替えるたびに通知する。ボタン・ドロワー・受け取り・`ResizeObserver` を削除する関数を返却する */
 export const attachTables = ({
   root,
@@ -2949,8 +2973,8 @@ export const attachTables = ({
   const {
     onColumnsChange,
     pinMode = "each",
-    longColumnMin = DEFAULT_LONG_COLUMN_MIN_EM,
-    columnMaxRatio = DEFAULT_COLUMN_MAX_RATIO,
+    rowProcessing,
+    totalRows,
     partStates,
     followHash,
   } = options;
@@ -2985,12 +3009,8 @@ export const attachTables = ({
             : undefined,
           pinMode,
           pinDefault: options.pinDefault === true,
-          longColumnMin,
-          columnMaxRatio,
-          appTotal:
-            options.rowProcessing === "app"
-              ? (options.totalRows ?? 0)
-              : undefined,
+          ...widthOptionsOf(options),
+          appTotal: appTotalOf({ rowProcessing, totalRows }),
           partStates,
           followHash: followHash !== false,
           onStateChange: () => {
@@ -3628,6 +3648,29 @@ type ReplaceRowsOptions = {
   totalRows: number;
   /** 行を入れた後・列の幅を測る前に呼ぶ（セルの中身を差し替える） */
   beforeMeasure?: (() => void) | undefined;
+};
+
+/** フォーカスを持つ本文の行（中の要素が持つ場合を含む。無ければ `undefined`） */
+const focusedRowIn = (
+  tbody: HTMLTableSectionElement | undefined,
+): HTMLTableRowElement | undefined => {
+  const active = document.activeElement;
+  return (tbody?.contains(active) && active?.closest("tr")) || undefined;
+};
+
+/** アプリが行を処理する表だけ、行を置き換える関数を登録する */
+const registerRowReplacer = ({
+  wrapper,
+  isApp,
+  replaceRows,
+}: {
+  wrapper: HTMLElement;
+  isApp: boolean;
+  replaceRows: (options: Omit<ReplaceRowsOptions, "wrapper">) => void;
+}): void => {
+  if (isApp) {
+    rowReplacers.set(wrapper, replaceRows);
+  }
 };
 
 /** 置き換えた行のうち同じ行のキーの行へ、無ければ先頭の行へ、1 行も無ければ表を包む要素へフォーカスを移す */

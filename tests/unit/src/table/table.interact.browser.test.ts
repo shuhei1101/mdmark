@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type { TableSortFilterStates } from "../../../../src/table/table.interact.ts";
+import type { TableOptions } from "../../../../src/table/table.part.ts";
 import { elementOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
@@ -4990,11 +4991,7 @@ const appTableOptions = ({
   rows: string[][];
   total?: number;
 }) =>
-  unchecked<
-    Parameters<
-      typeof import("../../../../src/table/table.part.ts").renderTable
-    >[0]
-  >({
+  unchecked<TableOptions>({
     kind: "data",
     features: ["sort", "pin", "filter", "resize", "count"],
     columns: ["タイトル", "状態", "更新日", "備考"],

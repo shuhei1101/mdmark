@@ -312,6 +312,17 @@ export class MdmarkTableElement extends BaseElement {
       );
       return;
     }
+    this.#drawTable({ state, previousPage });
+  }
+
+  /** 要素の中に表を描いて操作を付け、状態を戻す */
+  #drawTable({
+    state,
+    previousPage,
+  }: {
+    state: TableState | undefined;
+    previousPage: number | undefined;
+  }): void {
     const spec = this.#spec();
     const options = withColumnsFeature({
       options: this.#tableOptions({ spec, pinned: state?.pinned }),

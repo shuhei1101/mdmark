@@ -319,7 +319,13 @@ const urlOr = ({
   return typeof url === "string" ? url : fallback;
 };
 
-/** 表の設定。ピン止めの動きは through だけを受け、他の値は each にする。既定の列を留めるかは true だけを受け、他の値は false にする。長文の列の最小の幅は、0 より大きい有限の数だけを、1 列の幅の上限の割合は 0 より大きく 1 以下の数だけを受け、他の値は既定にする */
+/** 1 列の幅の上限の割合は、0 より大きく 1 以下の数だけを受け、他の値は既定にする */
+const resolveColumnMaxRatio = (ratio: unknown): number =>
+  typeof ratio === "number" && ratio > 0 && ratio <= 1
+    ? ratio
+    : DEFAULT_COLUMN_MAX_RATIO;
+
+/** 表の設定。ピン止めの動きは through だけを受け、他の値は each にする。既定の列を留めるかは true だけを受け、他の値は false にする。長文の列の最小の幅は、0 より大きい有限の数だけを受け、他の値は既定にする */
 const resolveTable = (
   table: MdmarkConfig["table"],
 ): ResolvedConfig["table"] => {
@@ -328,15 +334,11 @@ const resolveTable = (
     typeof requestedMin === "number" &&
     Number.isFinite(requestedMin) &&
     requestedMin > 0;
-  const ratio = table?.column_max_ratio;
   return {
     pin: table?.pin === "through" ? "through" : DEFAULT_TABLE_PIN_MODE,
     pinDefault: table?.pin_default === true,
     longColumnMin: valid ? requestedMin : DEFAULT_LONG_COLUMN_MIN_EM,
-    columnMaxRatio:
-      typeof ratio === "number" && ratio > 0 && ratio <= 1
-        ? ratio
-        : DEFAULT_COLUMN_MAX_RATIO,
+    columnMaxRatio: resolveColumnMaxRatio(table?.column_max_ratio),
   };
 };
 
