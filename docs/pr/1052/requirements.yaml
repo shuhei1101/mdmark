@@ -1,0 +1,131 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: changed
+    detail: 矢じりの無い線・引用符で囲んだ名前・改行を持たない長い文字・色を指定したマインドマップの項目が、記載どおりに表示されることを追加し、形状の指定が無い項目を下線とする更新前の記載を修正する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: changed
+    detail: ER 図のグループを閉じると、入れ子の中を含むテーブルの数が表示されることを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-80.yaml
+    impact: changed
+    detail: 入力欄と編集欄を外側の押下などで閉じる際に、入力した内容があれば破棄の確認を挟み、保存を待つ間は閉じないことを追加する。シナリオ名の誤字も修正する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-87.yaml
+    impact: run_only
+    detail: 図を記載して点検し、グループの開閉・巡回・再生で読み取る流れが、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-90.yaml
+    impact: run_only
+    detail: ビューで探した箇所にコメントを付ける流れが、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: アプリの画面のコメントと図が、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-477-2.yaml
+    impact: run_only
+    detail: 座標で記載した図を移行した後の線の矢じりと枠の名前の表示を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-616-1.yaml
+    impact: run_only
+    detail: 移行した ER 図の分類を閉じた際の件数と表示を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: map の範囲の外に記載した mermaid の図も、同じ描き方になることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-18.yaml
+    impact: run_only
+    detail: 構成図の線とタイトルの表示を変えるため、構成図の上での再生を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-40.yaml
+    impact: run_only
+    detail: 図の線・ノード・グループのツールチップが、今の期待値のまま出ることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-41.yaml
+    impact: run_only
+    detail: 図の案内の手順の表示を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: run_only
+    detail: 書き出した HTML で、図の表示とコメントを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-81.yaml
+    impact: run_only
+    detail: 利用側の画面に付けたコメントの入力欄が、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: カスタム要素で描いたコメントと図が、今の期待値のまま動くことを確認する
+    depends_on: []
+docs:
+  - page: docs/guide/記載する/ビューとコメントを使用する.mark.md
+    new: false
+    change: コメントの入力欄と吹き出しの閉じ方に破棄の確認を追加し、見出しの誤字「もう一度付き」を修正する
+    status: todo
+  - page: docs/guide/書き方/記法.mark.md
+    new: false
+    change: 「map」に、矢じりの無い線・引用符で囲んだ名前・長い文字の扱いを追加し、誤字「形状状」を修正する
+    status: todo
+  - page: docs/guide/書き方/構成図の決まり.mark.md
+    new: false
+    change: 誤字「形状状」を修正する
+    status: todo
+  - page: docs/guide/図を描く/図を描く.md
+    new: false
+    change: 誤字「形状状」2 か所を修正する
+    status: todo
+  - page: docs/guide/図を描く/コードブロックのHTMLを描く.md
+    new: false
+    change: 誤字「形状状」を修正する
+    status: todo
+  - page: docs/guide/書き出す/文書を1枚にまとめる.md
+    new: false
+    change: 誤字「有効にしる」を修正する
+    status: todo
+  - page: docs/guide/記載する/文書の記載方法.md
+    new: false
+    change: 誤字「もう一度言い」を修正する
+    status: todo
+  - page: docs/guide/ClaudeCodeで使用する/MCPのツールを使用する.md
+    new: false
+    change: 誤字「もう一度従ってせ」を修正する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に `npm run docs:reference` で再生成する（コメントの閉じ方と誤字）
+    status: todo
+  - page: docs/guide/CLI.mark.md
+    new: false
+    change: 設計書の誤字の修正後に `npm run docs:reference` で再生成する
+    status: todo
+  - page: docs/guide/設定.mark.md
+    new: false
+    change: 設計書の `map.lines` と誤字の修正後に `npm run docs:reference` で再生成する
+    status: todo
+scope_out:
+  - item: 設計書の検証（`design_docs validate`）の自動実行
+    reason: 要望は設計書の記載の修正と管理用の YAML の行の検査で、設計書と実ファイルの照合の自動化を含まないため
+    plan: '#1049'
+  - item: 図の多い文書を描く際の計測の所要時間の短縮
+    reason: '作業 PR #1050 が対応中のため'
+    plan: '#1041'
+  - item: '`docs/pr/`・`docs/mock/`・変更履歴に残る誤字の修正'
+    reason: 過去の記録のため修正しない
+    plan: none
