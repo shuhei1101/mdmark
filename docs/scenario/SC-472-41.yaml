@@ -259,6 +259,35 @@ scenarios:
       - 手順のバー・左右の矢印・繰り返しの再生・停止・矢印キー・なめらかな移動の動きは、構成図の案内と同じ
       - C4Container の図には、補足の `walkthroughs` を持たないため帯が出ない（C4Dynamic のほかの C4 の種類は関係を再生しない）
     test: test_normal_when_c4_dynamic_played
+  - name: 正常シナリオ（Git グラフを案内する）
+    setup:
+      - name: 図を描いたページ
+        description: 『Mermaidと補足で図を描く』の正常シナリオ（Git グラフ）の図に、補足の `walkthroughs` で手順 2 つの案内を追加して描いたページ
+        notes: 手順 1 は、ブランチ 1 つをブランチ名で指して強調する。手順 2 は、別のブランチの commit 1 つを強調する
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant D as Git グラフ
+        U->>D: 案内の右の矢印を押す
+        D-->>U: 手順 1 のブランチを強調し、説明を出す
+        U->>D: 右の矢印を押す
+        D-->>U: 手順 2 の commit を強調し、説明を出す
+        U->>D: 図の枠の空いた場所を押す
+        D-->>U: 強調を解除する
+      ```
+
+      <!-- /map -->
+    expected:
+      - 手順 1 は、ブランチ名を押して選んだ場合（『Mermaidと補足で図を描く』の正常シナリオ（Git グラフのブランチを選んで強調する））と同じ範囲の表示が変わらず、ほかが薄くなる
+      - 手順 2 は、その commit だけが強調され、ほかが薄くなる
+      - 案内の帯・手順の移動・停止で強調を解く動きが、構成図の案内と同じになる
+      - 記載の警告が出ない
+    test: test_normal_when_git_graph_walked
 tags:
   - name: topic:map
     main: true

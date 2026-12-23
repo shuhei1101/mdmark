@@ -1067,6 +1067,37 @@ scenarios:
       - 4 通りとも、`<mdmark-table>` の場所に誤った指定の名前（全体の件数）を記載した誤りの通知が出る
       - '`<mdmark-table>` の後ろの段落が表示されている'
     test: test_error_when_total_invalid
+  - name: 正常シナリオ（横にはみ出す表の見出しを表のメニューのボタンに隠れずに読む）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオと同じ
+        notes: 画面の幅は 390px
+      - name: 列の定義と行のデータ
+        description: 8 列の列の定義と 5 行のデータ。絞り込みを持つ列を含み、件数・テーブル設定・コピーの機能を指定する
+        notes: 390px で 8 列の最小の幅の合計は収まらない
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 8 列の列の定義と行のデータを指定する
+        T-->>U: 表のメニューのボタンを見出しと重ならない場所に持つ、横にスクロールする表
+        U->>T: 途中の位置まで横にスクロールする
+        T-->>U: ボタンが同じ場所に残り、見出しが横に流れた表
+        U->>T: 右端まで横にスクロールする
+        T-->>U: 最後の列の見出しがボタンに隠れずに見える表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 横のスクロールが左端・途中・右端のどの位置でも、表のメニューのボタンが、見えている見出しの文字・並べ替えと絞り込みとピン止めのボタン・列の幅のつまみのどれとも重ならない
+      - 表と表のメニューのボタンが `<mdmark-table>` の幅からはみ出さず、アプリの画面に横スクロールが出ない
+    test: test_normal_when_table_menu_clear_of_heads
 tags:
   - name: topic:表
     main: true
