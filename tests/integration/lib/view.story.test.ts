@@ -455,3 +455,86 @@ test("test_drag_scroll", async () => {
   expect(state.head).toBe("grab");
   expect(state.card).not.toBe("grab");
 });
+
+/** ストーリーを包む要素と、表示しているボードか表の区画の、下端の位置とはみ出した長さ */
+const measureFill = (
+  page: Page,
+): Promise<{
+  height: number;
+  over: number;
+  hiddenHeight: number;
+  hiddenWidth: number;
+}> =>
+  page.evaluate(() => {
+    const host = document.querySelector<HTMLElement>("mdmark-view[data-fill]");
+    const area = [
+      ...document.querySelectorAll<HTMLElement>(
+        ".mdmark-view-board, .mdmark-view-table",
+      ),
+    ].find((element) => !element.hidden);
+    if (!host || !area) {
+      throw new Error("高さに収めたビューが無い");
+    }
+    return {
+      height: host.offsetHeight,
+      over:
+        area.getBoundingClientRect().bottom -
+        host.getBoundingClientRect().bottom,
+      hiddenHeight: area.scrollHeight - area.clientHeight,
+      hiddenWidth: area.scrollWidth - area.clientWidth,
+    };
+  });
+
+// 高さに収めたボードを幅 800px で開く（FillBoard）
+test("test_fill_board", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-view--fill-board",
+    viewport: { width: 800, height: 600 },
+  });
+  // 検証
+  const fill = await measureFill(page);
+  expect(fill.height).toBe(240);
+  expect(fill.over).toBeLessThanOrEqual(1);
+  expect(fill.hiddenHeight).toBeGreaterThan(0);
+  expect(fill.hiddenWidth).toBeGreaterThan(0);
+  await expect(
+    page
+      .locator(".mdmark-view-column")
+      .first()
+      .evaluate((column) => getComputedStyle(column).cursor),
+  ).resolves.toBe("grab");
+});
+
+// 高さに収めた、縦に並べたボードを幅 390px で開く（FillStacked）
+test("test_fill_stacked", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-view--fill-stacked",
+    viewport: NARROW_VIEW,
+  });
+  // 検証
+  await expect(
+    page.locator(".mdmark-view-board.is-stacked").count(),
+  ).resolves.toBe(1);
+  const fill = await measureFill(page);
+  expect(fill.height).toBe(240);
+  expect(fill.over).toBeLessThanOrEqual(1);
+  expect(fill.hiddenHeight).toBeGreaterThan(0);
+  expect(fill.hiddenWidth).toBeLessThanOrEqual(0);
+});
+
+// 高さに収めた表形式を幅 800px で開く（FillTable）
+test("test_fill_table", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-view--fill-table",
+    viewport: { width: 800, height: 600 },
+  });
+  // 検証
+  await expect(hiddenView(page)).resolves.toEqual(["mdmark-view-board"]);
+  const fill = await measureFill(page);
+  expect(fill.height).toBe(240);
+  expect(fill.over).toBeLessThanOrEqual(1);
+  expect(fill.hiddenHeight).toBeGreaterThan(0);
+});

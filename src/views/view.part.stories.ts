@@ -343,3 +343,81 @@ export const DragScroll: Story = {
     id: "story-view",
   },
 };
+
+export const FillBoard: Story = {
+  name: "FillBoard",
+  parameters: {
+    server: { id: "view" },
+    viewport: {
+      options: {
+        wide: {
+          name: "800x600",
+          styles: { width: "800px", height: "600px" },
+          type: "desktop",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "wide", isRotated: false } },
+  args: {
+    columns: '["タイトル","状態"]',
+    items:
+      '[["項目 1","未着手"],["項目 2","未着手"],["項目 3","未着手"],["項目 4","未着手"],["項目 5","未着手"],["項目 6","未着手"],["項目 7","未着手"],["項目 8","未着手"],["項目 9","進行中"],["項目 10","保留"],["項目 11","レビュー"],["項目 12","完了"],["項目 13","中止"]]',
+    group: "状態",
+    dragScroll: "true",
+    fill: "true",
+    id: "story-view",
+  },
+};
+
+export const FillStacked: Story = {
+  name: "FillStacked",
+  parameters: {
+    server: { id: "view" },
+    viewport: {
+      options: {
+        phone: {
+          name: "390x844",
+          styles: { width: "390px", height: "844px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  args: {
+    columns: '["タイトル","状態"]',
+    items:
+      '[["項目 1","未着手"],["項目 2","未着手"],["項目 3","未着手"],["項目 4","進行中"],["項目 5","進行中"],["項目 6","完了"]]',
+    group: "状態",
+    stacked: "true",
+    fill: "true",
+    id: "story-view",
+  },
+};
+
+export const FillTable: Story = {
+  name: "FillTable",
+  parameters: {
+    server: { id: "view" },
+    viewport: {
+      options: {
+        wide: {
+          name: "800x600",
+          styles: { width: "800px", height: "600px" },
+          type: "desktop",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "wide", isRotated: false } },
+  args: {
+    columns: '["タイトル","状態"]',
+    items:
+      '[["項目 1","未着手"],["項目 2","未着手"],["項目 3","未着手"],["項目 4","未着手"],["項目 5","未着手"],["項目 6","未着手"],["項目 7","未着手"],["項目 8","未着手"],["項目 9","進行中"],["項目 10","保留"],["項目 11","レビュー"],["項目 12","完了"],["項目 13","中止"]]',
+    group: "状態",
+    mode: "table",
+    fill: "true",
+    id: "story-view",
+  },
+};

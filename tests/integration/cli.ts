@@ -30,6 +30,10 @@ export type CliResult = {
   stderr: string;
 };
 
+/** 画像の見本: 幅と高さを持つ SVG */
+export const SVG_SOURCE =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="#3b82f6"/></svg>\n';
+
 /** 画像の見本: 1 ピクセルの PNG */
 export const PNG_BYTES = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",

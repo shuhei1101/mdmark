@@ -257,7 +257,7 @@ flows:
     summary: 2 つの文書が指す同じ画像を 1 回だけ埋め、動画・音声を出力の隣のフォルダへコピーする
     setup:
       - name: まとめる文書とファイル
-        description: 設定の `build` の `a.md` と `sub/b.md` が、同じ `images/chart.png`（`a.md` からは `images/chart.png`、`sub/b.md` からは `../images/chart.png`）と、別々の `media/demo.mp4`・`sub/media/voice.mp3` を相対パスで指す。`build.out` は `dist/docs.html`
+        description: 設定の `build` の `a.md` と `sub/b.md` が、同じ `images/chart.png`（`a.md` からは `images/chart.png`、`sub/b.md` からは `../images/chart.png`）と `images/flow.svg`（指し方は `images/chart.png` と同じ）と、別々の `media/demo.mp4`・`sub/media/voice.mp3` を相対パスで指す。`build.out` は `dist/docs.html`
       - name: Mock
         description: 差し替える依存は無い。まとめた HTML は Playwright の Chromium で file:// で開き、要求を記録する
     flow: |-
@@ -277,10 +277,11 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 0
-      - '`chart.png` の `data:` URL が HTML の中に 1 回だけある'
+      - '`chart.png` と `flow.svg` の `data:` URL が、HTML の中に 1 回ずつだけある'
       - '`dist/docs_files/media/demo.mp4` と `dist/docs_files/sub/media/voice.mp3` がある'
       - どちらの文書を開いても、`video`・`audio` の `src` がコピーへの相対パスで、`readyState` が 1 以上になる
       - '`docs.html` と `docs_files/` だけを空のフォルダへコピーして file:// で開き、文書を移っても、ページ自身・`docs_files/` の下のファイルと画像の `data:` のほかの要求が 0 件'
+      - どちらの文書を開いても、`chart.png` と `flow.svg` の `img` の `naturalWidth` が 0 より大きく、本文に文字 `![` が無い
     test: test_normal_when_media_embedded
     refs:
       - SC-472-76#scenarios[正常シナリオ（画像・動画・音声を埋める）]
@@ -794,3 +795,4 @@ tags:
     main: true
   - name: action:まとめ
   - name: topic:cli
+  - name: topic:画像

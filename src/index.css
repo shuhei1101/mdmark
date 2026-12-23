@@ -1829,6 +1829,58 @@
     }
   }
 
+  /* 高さに収めたビューのカスタム要素（fill）: 要素からボードと表の区画までを縦の flex にし、区画の中でスクロールさせる。印刷では収めない */
+  @media not print {
+    mdmark-view[data-fill],
+    mdmark-view[data-fill] > .mdmark,
+    mdmark-view[data-fill] > .mdmark > .mdmark-view {
+      display: flex;
+      flex-direction: column;
+    }
+
+    mdmark-view[data-fill] {
+      > .mdmark,
+      > .mdmark > .mdmark-view,
+      .mdmark-view-board,
+      .mdmark-view-table {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .mdmark-view-switch {
+        flex: none;
+        align-self: start;
+      }
+
+      .mdmark-view-board {
+        align-content: start;
+        overflow: auto;
+
+        &.is-stacked {
+          overflow-x: hidden;
+        }
+      }
+
+      /* 見出し行と集計の行は、区画の上端と下端に留める */
+      .mdmark-view-table {
+        --mdmark-sticky-top: 0px;
+
+        overflow-y: auto;
+      }
+    }
+  }
+
+  /* 高さに収めたビューの印刷: 利用側の CSS が決めた要素の高さを解除し、全ての項目を出す */
+  @media print {
+    mdmark-view[data-fill] {
+      display: block;
+      /* biome-ignore lint/complexity/noImportantStyles: 層の外の利用側の CSS の指定より強くする */
+      height: auto !important;
+      /* biome-ignore lint/complexity/noImportantStyles: 層の外の利用側の CSS の指定より強くする */
+      max-height: none !important;
+    }
+  }
+
   .mdmark {
     /* 文書の中の小さな操作ボタン（絞り込み・ピン止め・行の詳細の開閉・見出しのアンカー）: 高さを統一し、地を透明にする */
     :is(.mdmark-filter, .mdmark-pin, .mdmark-row-toggle, .mdmark-anchor) {

@@ -338,6 +338,65 @@ scenarios:
     test: test_normal_when_code_wrap_and_media
     refs:
       - SC-472-10#scenarios[正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）]
+  - name: 正常シナリオ（オフラインで保存済みの配布物を使用する）
+    setup:
+      - name: 見本のワークスペース
+        description: 正常シナリオと同じ。`mdmark.version` は既定の `latest` で、拡張機能の保存先に配布物はまだ無い
+      - name: Mock
+        description: 正常シナリオと同じ。1 回目の書き出しの後は、npm の registry と配布物を配る手元のサーバーのどちらも要求に応えない（オフラインの代わり）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant S as 拡張機能の保存先
+        participant R as registry と配布物のサーバー
+        W->>EX: mdmark: HTML に書き出す
+        EX->>R: 最新のバージョンと配布物を取得する
+        R-->>EX: バージョンと配布物
+        EX->>S: 配布物を保存する
+        EX-->>W: 書き出したパスの通知
+        W->>EX: オフラインで、書き換えた Markdown を書き出す
+        EX->>R: 最新のバージョンを取得する
+        R-->>EX: 応答なし
+        EX->>S: 前回のバージョンの配布物を読み込む
+        EX-->>W: 書き出したパスの通知
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 回目の書き出しでも `.html` が記載され、書き換えた内容が入っている
+      - 2 回目の書き出しで、配布物を取得できないことを示す通知が出ない
+      - 拡張機能からの配布物の要求が、2 回の書き出しを合わせて 1 件
+      - '続けて「mdmark: ブラウザで開く」と「mdmark: PDF に印刷」を実行しても、配布物を取得できないことを示す通知が出ずに書き出される'
+    test: test_normal_when_offline_with_saved_dist
+  - name: 異常シナリオ（develop の配布物を取得できない）
+    setup:
+      - name: 見本のワークスペース
+        description: 正常シナリオと同じ。`mdmark.version` は `develop` で、一度書き出した後のもの
+      - name: Mock
+        description: 正常シナリオと同じ。npm の registry は応え、配布物を配る手元のサーバーは応えない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant R as registry と配布物のサーバー
+        W->>EX: mdmark: HTML に書き出す
+        EX->>R: develop のバージョンと配布物を取得する
+        R-->>EX: 配布物の応答なし
+        EX-->>W: 配布物を取得できないことの通知
+      ```
+
+      <!-- /map -->
+    expected:
+      - 保存した配布物があっても使用せず、配布物を取得できないことを示す通知が出る
+      - 前に書き出した `.html` の内容が変わらない
+    test: test_error_when_develop_dist_unavailable
 lead: 文書の作成者が、開いている Markdown をコマンドパレットから HTML に書き出し、既定のブラウザで開く。
 primary_actor: 文書の作成者
 stakeholders:
@@ -356,3 +415,4 @@ tags:
   - name: tool:html
   - name: tool:vscode
   - name: topic:フロントマター
+  - name: topic:配布物

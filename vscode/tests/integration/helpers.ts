@@ -12,7 +12,7 @@ import {
 import { createServer, type Server } from "node:http";
 import { createRequire } from "node:module";
 import type * as NetModule from "node:net";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { promisify } from "node:util";
 import * as vscode from "vscode";
 import {
@@ -738,6 +738,46 @@ export const extensionLogSince = async (offset: number): Promise<string[]> => {
     .filter((line) => line !== "");
 };
 
+/** 拡張機能が書き出しの配布物を保存するフォルダ（`ExtensionContext.globalStorageUri` の `dist/`） */
+const savedDistDir = (): string => {
+  const userDataDir = process.env["MDMARK_TEST_USER_DATA_DIR"];
+  assert.ok(userDataDir, "ユーザーデータの場所が無い");
+  return join(
+    userDataDir,
+    "User",
+    "globalStorage",
+    EXTENSION_ID.toLowerCase(),
+    "dist",
+  );
+};
+
+/** 保存した配布物を、`versions` のフォルダのみがある状態にする */
+export const resetSavedDist = async (versions: string[]): Promise<void> => {
+  await rm(savedDistDir(), { recursive: true, force: true });
+  for (const version of versions) {
+    await mkdir(join(savedDistDir(), version), { recursive: true });
+    await writeFile(join(savedDistDir(), version, "index.js"), "export {};\n");
+  }
+};
+
+/** 保存した配布物のファイルの、`dist/` からの相対パス */
+export const savedDistFiles = async (): Promise<string[]> => {
+  const entries = await readdir(savedDistDir(), {
+    recursive: true,
+    withFileTypes: true,
+  });
+  return entries
+    .filter((entry) => entry.isFile())
+    .map((entry) =>
+      relative(savedDistDir(), join(entry.parentPath, entry.name)),
+    )
+    .sort();
+};
+
+/** 保存した配布物のバージョンのフォルダの名前 */
+export const savedDistVersions = async (): Promise<string[]> =>
+  (await readdir(savedDistDir())).sort();
+
 /** 配布物の要求だけ（registry を除く） */
 export const distRequests = async (): Promise<string[]> => {
   return (await stub.requests()).filter((path) => path !== "/registry");
@@ -787,7 +827,7 @@ export const guideMarkdown = async (): Promise<string> => {
   ].join("\n");
 };
 
-/** 全てのパネルとエディタを閉じ、テストが作ったファイルと記載した設定を戻し、代役の配信を元の状態に戻す */
+/** 全てのパネルとエディタを閉じ、テストが作ったファイルと記載した設定を戻し、保存した配布物を削除し、代役の配信を元の状態に戻す */
 export const resetEnvironment = async (): Promise<void> => {
   for (const record of recorded.splice(0)) {
     record.panel.dispose();
@@ -817,6 +857,7 @@ export const resetEnvironment = async (): Promise<void> => {
     await rm(path, { recursive: true, force: true });
   }
   createdFiles.clear();
+  await resetSavedDist([]);
   await writeZoom(undefined);
   await stub.setDistTags({ ...DEFAULT_DIST_TAGS });
   await stub.setMode({ registry: "ok", dist: "ok" });

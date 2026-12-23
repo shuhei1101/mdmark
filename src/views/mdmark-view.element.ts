@@ -7,6 +7,7 @@ import {
   type TableState,
 } from "../table/table.interact.ts";
 import type { FilterKind } from "../table/table.logic.ts";
+import { attachStickyRows } from "../table/table-sticky.interact.ts";
 import {
   checkViewElementOptions,
   checkViewOptions,
@@ -51,7 +52,25 @@ const PROPERTIES = [
   "filterDrawer",
   "stackMaxWidth",
   "dragScroll",
+  "fill",
 ] as const;
+
+/** `fill` の描き直しでスクロールの位置を保つ要素: ボード・表の区画・表を包む横のスクロールの要素 */
+const SCROLL_AREAS = [
+  ".mdmark-view-board",
+  ".mdmark-view-table",
+  ".mdmark-view-table .mdmark-table-scroll",
+] as const;
+
+/** 描き直しの前後で保つ表示の状態 */
+type ViewState = {
+  /** 表示しているビュー */
+  mode?: string;
+  /** 表形式の並べ替え・絞り込み */
+  table?: TableState;
+  /** `fill` のときの、`SCROLL_AREAS` の要素のスクロールの位置 */
+  scrolls?: Array<{ selector: string; top: number; left: number }>;
+};
 
 /** `extends` に渡せる関数かを確認する。HTMLElement の無い環境（Node）の基底に使用する */
 const isElementClass = (value: unknown): value is typeof HTMLElement =>
@@ -65,6 +84,9 @@ const BaseElement: typeof HTMLElement =
   typeof HTMLElement === "undefined" && isElementClass(emptyBase)
     ? emptyBase
     : HTMLElement;
+
+/** ビューの部品のモジュール */
+type ViewModule = Awaited<ReturnType<typeof loadPartModule<"view">>>["module"];
 
 /** 指定の誤り */
 type ViewIssue = { name: string; reason: string };
@@ -125,15 +147,14 @@ export class MdmarkViewElement extends BaseElement {
   #filterDrawer: boolean | undefined;
   #stackMaxWidth: number | undefined;
   #dragScroll: boolean | undefined;
+  #fill: boolean | undefined;
   /** 自身の幅の変化を受け、縦に並べるかを再判定する */
   #resizeObserver: ResizeObserver | undefined;
   #pending = false;
   /** 選択中の項目のほかの指定が変わり、描き直しが要るか */
   #stale = true;
   /** 描いたときの部品のモジュール（描いていなければ `undefined`） */
-  #module:
-    | Awaited<ReturnType<typeof loadPartModule<"view">>>["module"]
-    | undefined;
+  #module: ViewModule | undefined;
   #detach: (() => void) | undefined;
   /** 描画の番号。部品のモジュールを待つ間に次の描画が始まったら、前の描画をやめる */
   #renders = 0;
@@ -310,6 +331,17 @@ export class MdmarkViewElement extends BaseElement {
     this.scheduleRender();
   }
 
+  /** `true` でボードと表形式の表を要素の高さに収め、中でスクロールさせる */
+  get fill(): boolean | undefined {
+    return this.#fill;
+  }
+
+  set fill(value: boolean | undefined) {
+    this.#fill = value;
+    this.#stale = true;
+    this.scheduleRender();
+  }
+
   /** 要素の幅が `stackMaxWidth` 以下かで、描き直さずにボードを縦に並べるかを切り替える */
   applyStacked(): void {
     if (!this.#module || !this.#detach) {
@@ -396,7 +428,20 @@ export class MdmarkViewElement extends BaseElement {
     this.#detach?.();
     this.#module = module;
     this.#stale = false;
-    this.#detach = module.drawView({
+    this.#detach = this.#draw({ module, items });
+    this.#restoreState(state);
+  }
+
+  /** 要素の `data-fill` を `fill` に合わせてから `drawView` で描き、描画を片付ける関数を返却する */
+  #draw({
+    module,
+    items,
+  }: {
+    module: ViewModule;
+    items: MdmarkViewItem[];
+  }): () => void {
+    this.toggleAttribute("data-fill", this.#fill === true);
+    const detachView = module.drawView({
       el: this,
       opts: this.#options(items),
       hooks: {
@@ -420,7 +465,13 @@ export class MdmarkViewElement extends BaseElement {
         },
       },
     });
-    this.#restoreState(state);
+    // 高さに収めた表は、見出し行と集計の行を区画の上端と下端に留める
+    const detachSticky =
+      this.#fill === true ? attachStickyRows(this) : undefined;
+    return () => {
+      detachSticky?.();
+      detachView();
+    };
   }
 
   /** 描画の番号 `render` が最後の描画で、要素が文書の中にあるか */
@@ -453,9 +504,7 @@ export class MdmarkViewElement extends BaseElement {
   }
 
   /** ビューの部品のモジュールを読み込む。読み込めなければ通知ブロックを描いて `undefined` を返却する */
-  async #loadViewModule(): Promise<
-    Awaited<ReturnType<typeof loadPartModule<"view">>>["module"] | undefined
-  > {
+  async #loadViewModule(): Promise<ViewModule | undefined> {
     try {
       return (await loadPartModule({ name: "view" })).module;
     } catch {
@@ -491,6 +540,7 @@ export class MdmarkViewElement extends BaseElement {
       filterDrawer: this.#filterDrawer,
       stackMaxWidth: this.#stackMaxWidth,
       dragScroll: this.#dragScroll,
+      fill: this.#fill,
     });
     if (elementIssue) {
       return elementIssue;
@@ -521,14 +571,15 @@ export class MdmarkViewElement extends BaseElement {
 
   /** 要素の中を class `mdmark` の要素の中の通知ブロックにする */
   #showNotice(html: string): void {
+    this.removeAttribute("data-fill");
     const root = document.createElement("div");
     root.className = "mdmark";
     root.innerHTML = html;
     this.replaceChildren(root);
   }
 
-  /** 表示しているビューと、表形式の並べ替え・絞り込みを記録する */
-  #captureState(): { mode?: string; table?: TableState } {
+  /** 表示しているビューと、表形式の並べ替え・絞り込みと、`fill` を続けるときのスクロールの位置を記録する */
+  #captureState(): ViewState {
     const view = this.querySelector<HTMLElement>(".mdmark-view");
     if (!view) {
       return {};
@@ -542,11 +593,24 @@ export class MdmarkViewElement extends BaseElement {
     return {
       ...(mode === undefined ? {} : { mode }),
       ...(table ? { table: captureTableState(table) } : {}),
+      ...(this.#fill === true && this.hasAttribute("data-fill")
+        ? { scrolls: this.#captureScrolls() }
+        : {}),
     };
   }
 
-  /** 記録したビューと並べ替え・絞り込みを、同じ列名について戻す */
-  #restoreState(state: { mode?: string; table?: TableState }): void {
+  /** `SCROLL_AREAS` の要素のスクロールの位置 */
+  #captureScrolls(): NonNullable<ViewState["scrolls"]> {
+    return SCROLL_AREAS.flatMap((selector) => {
+      const area = this.querySelector<HTMLElement>(selector);
+      return area
+        ? [{ selector, top: area.scrollTop, left: area.scrollLeft }]
+        : [];
+    });
+  }
+
+  /** 記録したビューと並べ替え・絞り込みを同じ列名について戻し、続けてスクロールの位置を戻す */
+  #restoreState(state: ViewState): void {
     if (state.mode !== undefined) {
       this.querySelector<HTMLButtonElement>(
         `.mdmark-view-switch-item[data-mode="${CSS.escape(state.mode)}"]:not(:disabled)`,
@@ -557,6 +621,13 @@ export class MdmarkViewElement extends BaseElement {
     );
     if (table && state.table) {
       restoreTableState({ wrapper: table, state: state.table });
+    }
+    for (const { selector, top, left } of state.scrolls ?? []) {
+      this.querySelector<HTMLElement>(selector)?.scrollTo({
+        top,
+        left,
+        behavior: "instant",
+      });
     }
   }
 }

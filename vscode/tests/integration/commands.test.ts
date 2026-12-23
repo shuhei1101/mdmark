@@ -1,5 +1,6 @@
 import * as assert from "node:assert";
 import { existsSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import * as vscode from "vscode";
 import {
@@ -22,6 +23,7 @@ import {
   readFixture,
   resetEnvironment,
   setSetting,
+  stub,
   trackFile,
   workspaceDir,
   writeFixture,
@@ -154,16 +156,20 @@ const UNAVAILABLE_VERSION = "9.9.9";
 /** 代役の配信が `renderForMount` を持たない配布物を返却するバージョン */
 const UNSUPPORTED_VERSION = "0.8.0";
 
-/** `mdmark.version` を指定して `guide.md` を HTML に書き出し、出た誤りの通知を返却する */
-const exportWith = async (version: string): Promise<string[]> => {
+/** `mdmark.version` の値を指定して `guide.md` を HTML に書き出し、出た誤りの通知を返却する */
+const exportWithSetting = async (value: string): Promise<string[]> => {
   await writeFixture({ relative: "guide.md", content: "# 見出し\n" });
   trackFile("guide.html");
-  await setSetting({ key: "version", value: `v${version}` });
+  await setSetting({ key: "version", value });
   await openMarkdown("guide.md");
   clearMessages();
   await vscode.commands.executeCommand("mdmark.exportHtml");
   return [...messages.error];
 };
+
+/** バージョンを固定して `guide.md` を HTML に書き出し、出た誤りの通知を返却する */
+const exportWith = (version: string): Promise<string[]> =>
+  exportWithSetting(`v${version}`);
 
 /** 書き出した HTML があるか */
 const isExported = (): boolean =>
@@ -302,13 +308,22 @@ suite("コマンドと通知の入口", () => {
     ]);
   });
 
-  // 配布物を取得できない通知: 配布物を取得できない場合に出して書き出さず、取得できる場合は出さない（表示条件）
+  // 配布物を取得できない通知: 取得できない場合に出して書き出さず、取得できる場合と、リリースバージョンが保存先にある場合は出さない。develop は保存先にあっても出す（表示条件）
   test("test_notify_dist_unavailable_visible_when", async () => {
     assert.strictEqual((await exportWith(UNAVAILABLE_VERSION)).length, 1);
     assert.ok(!isExported());
     assert.deepStrictEqual(opened, []);
     assert.deepStrictEqual(await exportWith("0.10.0"), []);
     assert.ok(isExported());
+    assert.deepStrictEqual(await exportWithSetting("develop"), []);
+    // 配布物を取得できなくする（どちらのバージョンも保存先にある）
+    await stub.setMode({ registry: "ok", dist: "drop" });
+    await rm(join(workspaceDir(), "guide.html"));
+    assert.deepStrictEqual(await exportWith("0.10.0"), []);
+    assert.ok(isExported());
+    await rm(join(workspaceDir(), "guide.html"));
+    assert.strictEqual((await exportWithSetting("develop")).length, 1);
+    assert.ok(!isExported());
   });
 
   // 描いた HTML から起動できないバージョンの通知: バージョンと対処を示す（表示文言）

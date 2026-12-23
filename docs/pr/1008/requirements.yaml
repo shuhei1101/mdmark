@@ -1,0 +1,253 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-6.yaml
+    impact: changed
+    detail: リリースバージョンを一度書き出した後は、ネットワークにつながらなくても HTML に書き出せる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-78.yaml
+    impact: changed
+    detail: 設定の図の種類・線の色の名前と、流れる点の塗り・配色の誤った値が、点検のずれに出る
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: changed
+    detail: SVG の画像を持つ文書を 1 枚の HTML に書き出すと、画像が表示される
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-76.yaml
+    impact: changed
+    detail: SVG の画像を持つ文書をまとめた HTML で、画像が表示される
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: アプリの画面が、ビューのボードと表形式の表を要素の高さに収め、中でスクロールさせる指定をする
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-9.yaml
+    impact: run_only
+    detail: PDF への印刷も同じ書き出しを使用するため、保存済みの配布物の再利用が壊しうる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-27.yaml
+    impact: run_only
+    detail: 適用後の点検の対象が増え、誤った値を記載した設定ではバージョンを上げる操作が元に戻る
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-67.yaml
+    impact: run_only
+    detail: 画像の URL の許可の変更が、画像の表示を壊しうる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: ボードの高さの指定が、印刷したボードの表示を壊しうる
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-88.yaml
+    impact: run_only
+    detail: 連鎖に HTML への書き出しと PDF への印刷を含む
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: 連鎖にビューのカスタム要素の描画を含む
+    depends_on: []
+docs:
+  - page: docs/data/DATA-797-1.yaml
+    new: false
+    change: ボードを要素の高さに収める指定のキーを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:03:48.021046+00:00'
+  - page: docs/interface/IF-797-1.ts.yaml
+    new: false
+    change: ボードと表形式の表を要素の高さに収める指定 fill と、要素の高さが未指定の場合・ドラッグ・印刷の制約を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:13:43.959085+00:00'
+  - page: docs/interface/IF-472-15.ts.yaml
+    new: false
+    change: 制約「バージョンと描く処理」「通信」の保存済みの配布物を使用する条件を npm のバージョンの形式に修正し、更新前の develop の配布物の削除と、3 つのフローを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:13:43.959085+00:00'
+  - page: docs/interface/IF-472-39.ts.yaml
+    new: false
+    change: 制約「map の設定の点検」に packets を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:13:43.959085+00:00'
+  - page: docs/interface/IF-472-33.ts.yaml
+    new: false
+    change: 制約「map の設定」に packets を追加し、書き出しで SVG の画像を表示することを確認する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:13:43.959085+00:00'
+  - page: docs/interface/IF-472-34.ts.yaml
+    new: false
+    change: '制約「URL のスキーム」に、画像に許可する data: URL の範囲と、リンクの href には許可しないことを追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:13:43.959085+00:00'
+  - page: docs/interface/IF-472-38.ts.yaml
+    new: false
+    change: まとめた HTML で SVG の画像を表示することを確認する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:13:43.959085+00:00'
+  - page: docs/config/CFG-472-3.yaml
+    new: false
+    change: map.kinds・map.lines の color と map.packets の「検査しない」の記載を、点検の実装に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:03:48.021046+00:00'
+  - page: docs/component/CMP-472-25.ts.yaml
+    new: false
+    change: 要素の高さに収めたボード（横に並べた列・縦に並べた列）と、要素の高さに収めた表形式の状態を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:22:14.943518+00:00'
+  - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
+    new: false
+    change: ボードと表形式の表を要素の高さに収める指定 fill の使用方法を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
+  - page: docs/guide/VSCodeで確認する/プレビューを開く.md
+    new: false
+    change: '#1006 の本文の表の 5 か所を修正する。前提・最新のバージョン・バージョンの固定の取得元を npm の registry の dist-tags にし、develop も registry を照会して dist-tags.develop の完全なバージョンの URL から読み込むことと、dist-tags.develop を取得できない場合もバージョンを決められず、前回のバージョンで代用しないことを記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
+  - page: docs/guide/VSCodeで確認する/HTMLとPDFにする.md
+    new: false
+    change: エラーの表のタグ一覧の記載を npm の registry の dist-tags に修正し、dist-tags.develop を取得できない場合を追加する。一度書き出したリリースバージョンはオフラインでも書き出せることと、書き出した HTML を開くときはネットワークが要ることを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
+  - page: vscode/README.md
+    new: false
+    change: 動作条件のタグ一覧の記載を、npm の registry の dist-tags に修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に npm run docs:reference で再生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
+  - page: docs/guide/設定.mark.md
+    new: false
+    change: 設計書の変更後に npm run docs:reference で再生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
+  - page: docs/guide/CLI.mark.md
+    new: false
+    change: 設計書の変更後に npm run docs:reference で再生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
+  - page: docs/guide/VSCode拡張機能.mark.md
+    new: false
+    change: 設計書の変更後に npm run docs:reference で再生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:45:43.673210+00:00'
+  - page: docs/library/LIB-472-16.yaml
+    new: false
+    change: 一覧に validateLink を追加し、上書きの動作確認を記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:14:34.507022+00:00'
+  - page: docs/screen/SCR-472-1.ts.yaml
+    new: false
+    change: 配布物を取得できない通知の条件を、リリースバージョンと develop などのプレリリースに分ける
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:18:11.433223+00:00'
+  - page: docs/module/MOD-472-369.ts.yaml
+    new: false
+    change: 保存した配布物を再利用するバージョンの形式を修正し、更新前のプレリリースの削除を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-110.ts.yaml
+    new: false
+    change: map の color と packets の点検を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-44.yaml
+    new: false
+    change: map の color を Schema で拒まないことを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-211.ts.yaml
+    new: false
+    change: validateLink の上書きと単体テストを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-214.ts.yaml
+    new: false
+    change: 解析器と共用する DATA_IMAGE_PATTERN を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-154.ts.yaml
+    new: false
+    change: fill の検査を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-797-1.ts.yaml
+    new: false
+    change: プロパティ fill と、描き直しでのスクロールの位置の保持を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-170.css.yaml
+    new: false
+    change: 要素の高さに収めるビューの規則と印刷の規則を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:32:20.851632+00:00'
+  - page: docs/module/MOD-472-99.ts.yaml
+    new: false
+    change: loadDistRenderer にログの出力先を指定することを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T17:40:34.474866+00:00'
+  - page: docs/test-procedure/TP-472-1.yaml
+    new: false
+    change: 単体テスト（フロント）に、unit の後に unit-browser を実行する順番と理由を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T23:11:24.157736+00:00'
+  - page: docs/module/MOD-472-340.ts.yaml
+    new: false
+    change: view の fill の包み方と、fillViewHost・VIEW_FILL_HEIGHT の再利用と新規作成の判定を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-22T23:47:05.891651+00:00'
+scope_out:
+  - item: mindstella の回避策の CSS を、追加する指定へ付け替える
+    reason: mindstella のリポジトリの作業で、今回追加する指定を前提にするため、この作業 PR には含めない（#993 の「利用側の回避策」）
+    plan: shuhei1101/mindstella#998
+  - item: 'base64 でない SVG の data: URL の画像'
+    reason: 無害化の処理（DATA_IMAGE_PATTERN）が許可せず、書き出しは base64 のみを使用するため、許可する範囲を広げない
+    plan: none
+  - item: バージョンの取得元を GitHub のタグ一覧とする残りの記載（docs/scenario/SC-472-48.yaml・SC-472-88.yaml・SC-472-94.yaml、vscode/files.yaml、tests/files.yaml、vscode/src/extension.ts と vscode/tests/integration/00-undecidable.test.ts のコメント）
+    reason: '同じ原因の更新前の記載を、この作業 PR の完了後に #1006 がまとめて修正する分担になっている（#1006 の受付判断）'
+    plan: '#1006'
+  - item: 公開ドキュメント（docs/guide/ の HTMLとPDFにする.md・プレビューを開く.md・部品をカスタム要素で使用する.mark.md）の本文が常体で記載されている
+    reason: 規約『文章の書き方』の「ユーザー向け文書の文体」（本文の段落は敬体）に合わないが、ページ全体の書き換えになり、今回の要望に含まれない
+    plan: '#1012'
+  - item: '実装済みの行に status: planned が残っている（docs/screen/SCR-472-1.ts.yaml の elements、docs/module/MOD-472-110.ts.yaml の functions、docs/config/CFG-472-3.yaml の settings）'
+    reason: フェーズ『実装』の「実装した行の status を除く」に合わないが、この作業 PR より前からの記載で、今回の要望に含まれない
+    plan: '#1013'

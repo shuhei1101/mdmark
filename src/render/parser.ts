@@ -78,7 +78,11 @@ import {
   resolvePageSettings,
   takeMarks,
 } from "./marks.ts";
-import { type ResolveIdLink, resolveIdHref } from "./sanitize.ts";
+import {
+  DATA_IMAGE_PATTERN,
+  type ResolveIdLink,
+  resolveIdHref,
+} from "./sanitize.ts";
 
 /** markdown-it の `env` としてコアルールに指定する値と、コアルールが取得したマーカー */
 export type RenderEnv = {
@@ -407,6 +411,10 @@ export const createParser = (): MarkdownItParser => {
   const parser = new MarkdownIt(PARSER_OPTIONS);
   // スキームを持たないドメインも取得させ、後で文字に戻すものを選ぶ
   parser.linkify.set({ fuzzyLink: true });
+  // 既定の判定が拒む base64 の SVG の画像も許可する。リンクの data: URL は sanitize が href を落とす
+  const validateLink = parser.validateLink.bind(parser);
+  parser.validateLink = (url) =>
+    validateLink(url) || DATA_IMAGE_PATTERN.test(url);
   // マーカー → 機能の重ね合わせ → 取り込み → フロントマターの表示 → 蛍光ペン（`useHighlight` が取り込みの後に追加する）→ 脚注の機能のオン・オフ → 注記の番号と機能のオン・オフ → 記法（アイコン → 見出し → 用語集の表 → 行の詳細 → ビュー → CSV の表 → 表 → タブ → ステップ → 注意書き → ファイルツリー → バッジ → キー → 本文の文字の色 → 図の部品 → 埋め込んだ HTML → map の範囲 → コードブロックの飾り → 画像の属性と種類 → 図表の番号 → ギャラリー → 画像と動画と音声の図 → カード → 段組み → details の範囲 → wide の範囲 → 改ページ → 用語の下線 → セクション → 目次 → 脚注の一覧 → 注記の一覧 → 関連文書の一覧）→ タスクリスト → www の自動リンク → 本文の id: のリンク先 → 残ったマーカー → 元の行番号 → 脚注の定義の取り出し → 注記の定義の取り出し
   const rules: Array<[string, (state: StateCore) => void]> = [
     ["mdmark_take_marks", takeMarks],

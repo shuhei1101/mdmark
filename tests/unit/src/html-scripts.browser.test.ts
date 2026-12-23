@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type { Transpiler } from "../../../src/html-scripts.ts";
 import { checked } from "../../checked.ts";
 import { createRootFromHtml, removeRoots } from "../helpers/dom.ts";
@@ -9,6 +9,14 @@ const loadHtmlScripts = () => import("../../../src/html-scripts.ts");
 
 /** 手元の @babel/standalone を読み込む `importModule` */
 const importBabel = () => import("@babel/standalone");
+
+/** @babel/standalone の読み込みを待つ上限（ミリ秒）。負荷の高い端末での全件実行で、読み込みを含む最初のテストの最大 11.7 秒の 10 倍を 10 秒単位で切り上げた */
+const BABEL_LOAD_TIMEOUT_MS = 120_000;
+
+// 約 4MB のモジュールの初回の読み込みを、各テストの待ちに含めない
+beforeAll(async () => {
+  await importBabel();
+}, BABEL_LOAD_TIMEOUT_MS);
 
 afterEach(async () => {
   const { setEmbeddedHtmlScripts } = await loadHtmlScripts();

@@ -6058,3 +6058,40 @@ test("test_normal_when_compare_invalid", async () => {
   );
   expect(last).toContain('<div class="mdmark-compare" data-mode="tabs">');
 });
+
+// base64 の画像の data: URL を SVG を含めて画像に描き、リンクの href には残さない（正常系（data: URL の画像とリンク））
+test("test_normal_when_data_url_images", async () => {
+  // 準備
+  const render = await loadRender();
+  const svg = `data:image/svg+xml;base64,${btoa("<svg/>")}`;
+  const png = `data:image/png;base64,${btoa("png")}`;
+  const plainSvg = "![平文](data:image/svg+xml,%3Csvg/%3E)";
+  // 実行
+  const html = render({
+    markdown: [
+      `![図](${svg})`,
+      `![暗い図](${svg}#only-dark)`,
+      "![参照][a]",
+      `![写真](${png})`,
+      plainSvg,
+      `[SVG のリンク](${svg})`,
+      `[PNG のリンク](${png})`,
+      `[a]: ${svg}`,
+      "",
+    ].join("\n\n"),
+  });
+  // 検証: 画像は記載した URL のまま描く
+  const sources = startTags({ html, tagName: "img" }).map(
+    (tag) => /\ssrc="([^"]*)"/.exec(tag)?.[1],
+  );
+  expect(sources).toEqual([svg, `${svg}#only-dark`, svg, png]);
+  expect(html).not.toContain("[a]:");
+  // 検証: base64 でない SVG は記法の文字のまま残す
+  expect(html).toContain(plainSvg);
+  // 検証: リンクは画像の種類によらず href を持たない
+  for (const text of ["SVG のリンク", "PNG のリンク"]) {
+    const tag = new RegExp(`<a\\b[^>]*>(?=${text}</a>)`).exec(html)?.[0];
+    expect(tag, text).toBeDefined();
+    expect(tag, text).not.toContain("href");
+  }
+});

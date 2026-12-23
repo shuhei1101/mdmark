@@ -515,6 +515,13 @@ styles:
       - class_name: .mdmark-table tr.is-page-hidden
         target: 今のページの外の行とその行の詳細の行
         value: '`display: none`。印刷でも隠す'
+      - class_name: mdmark-view[data-fill]
+        target: 要素の高さに収めたビュー（印刷以外）
+        value: '`mdmark-view[data-fill]`・直下の `.mdmark`・その直下の `.mdmark-view` を `display: flex`・`flex-direction: column` にし、`.mdmark`・`.mdmark-view`・`.mdmark-view-board`・`.mdmark-view-table` を `flex: 1 1 auto`・`min-height: 0` にする。ボードは `overflow: auto`・`align-content: start`、`.is-stacked` のボードは `overflow-x: hidden`、表の区画は `overflow-y: auto` と `--mdmark-sticky-top: 0px`。`.mdmark` の余白は変えず、要素に高さの指定が無い場合は `data-fill` を持たない場合と同じ高さになる。規則は `@media not print` に配置し、印刷では今のビューと表の印刷の規則をそのまま適用する'
+        notes: 縦の flex の組み方は `mdmark-map[data-fill]` と統一する。`[hidden]` のボードと表の区画は、今の規則のとおり表示しない
+      - class_name: '@media print mdmark-view[data-fill]'
+        target: 要素の高さに収めたビューの印刷
+        value: '`display: block` にし、`height: auto`・`max-height: none` を `!important` で適用する。層の中の `!important` は、層の外のアプリの CSS の指定に勝つ'
       - class_name: .mdmark .mdmark-table :is(th, td).is-capped
         target: 見える幅の上限まで狭めた列のセル
         value: '`overflow-wrap: anywhere`・`white-space: normal`・`text-wrap: wrap` にし、空白の無い長い英数字（URL など）もセルの右端で折り返す。行内のコードの区切りの折り返し（`.mdmark-code-wrap-part` の `white-space: nowrap`）も、`is-capped` のセルでは `white-space: normal` にして右端で折り返す。値は `docs/mock/refs/979/assets/scene.css` の `.mock-capped`'

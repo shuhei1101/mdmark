@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
+import { PACKET_FILLS, PACKET_PALETTES } from "../../../src/map/packet.ts";
+import { COLOR_NAMES } from "../../../src/shared/colors.logic.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
 import { chartDefinitionOf } from "../../definitions.ts";
 import { unchecked } from "../../unchecked.ts";
@@ -1543,6 +1545,15 @@ test("test_normal_when_map_config_drift", async () => {
       "    store:",
       "      shape: hexagon",
       "      icon: no-such-icon",
+      "      color: bleu",
+      "    api:",
+      "      color: blue",
+      "  lines:",
+      "    async:",
+      "      color: pink",
+      "  packets:",
+      "    fill: stripe",
+      "    palette: neon",
       "",
     ].join("\n"),
   });
@@ -1554,10 +1565,24 @@ test("test_normal_when_map_config_drift", async () => {
   const lines = linesOf(result.stdout);
   const config = lines.filter((line) => line.startsWith("mdmark.config.yaml"));
   const schema = config.filter((line) => line.includes(" schema:"));
-  expect(schema).toHaveLength(2);
-  expect(schema.some((line) => line.includes("map.node_fit"))).toBe(true);
-  expect(schema.some((line) => line.includes("map.kinds.store.shape"))).toBe(
-    true,
+  const allowedValues: Record<string, readonly string[]> = {
+    "map.node_fit": ["height", "width"],
+    "map.kinds.store.shape": ["rounded", "rect", "pill", "double"],
+    "map.kinds.store.color": COLOR_NAMES,
+    "map.lines.async.color": COLOR_NAMES,
+    "map.packets.fill": PACKET_FILLS,
+    "map.packets.palette": PACKET_PALETTES,
+  };
+  expect(schema).toHaveLength(Object.keys(allowedValues).length);
+  for (const [where, values] of Object.entries(allowedValues)) {
+    const found = schema.filter((line) => line.includes(`:${where}: schema:`));
+    expect(found, where).toHaveLength(1);
+    for (const value of values) {
+      expect(found[0], where).toContain(`\`${value}\``);
+    }
+  }
+  expect(lines.some((line) => line.includes("map.kinds.api.color"))).toBe(
+    false,
   );
   const icon = config.filter((line) => line.includes(" map_unknown_icon:"));
   expect(icon).toHaveLength(1);
@@ -1572,7 +1597,7 @@ test("test_normal_when_map_config_drift", async () => {
   expect(doc("map_unknown_line")).toHaveLength(1);
   expect(doc("map_unknown_line")[0]).toContain("back");
   expect(doc("map_unknown_line")[0]).toContain("map.lines");
-  expect(lines.at(-1)).toBe("ずれ 5 件");
+  expect(lines.at(-1)).toBe("ずれ 9 件");
   expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
 });
 

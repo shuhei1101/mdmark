@@ -359,7 +359,7 @@ files:
     visibility: public
     category: 使用方法
     description: VS Code で開いている Markdown を HTML に書き出し、ブラウザで開き、PDF に印刷する手順を説明し、VS Code から文書を配るときに参照する。
-    tags: [tool:vscode, topic:書き出し, topic:印刷, tool:html]
+    tags: [tool:vscode, topic:書き出し, topic:印刷, tool:html, topic:配布物]
   - path: ClaudeCodeで使用する/プラグインを入れる.mark.md
     id: guide-claude-code-plugin
     name: プラグインを入れる

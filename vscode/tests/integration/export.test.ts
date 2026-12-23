@@ -27,6 +27,7 @@ import {
   CODE_WRAP_MEDIA_CONFIG,
   CODE_WRAP_MEDIA_MARKDOWN,
   clearMessages,
+  distPath,
   distRequests,
   guideMarkdown,
   installMessages,
@@ -39,7 +40,11 @@ import {
   paramMarkdown,
   REPO_ROOT,
   readFixture,
+  replaceFirstLine,
   resetEnvironment,
+  resetSavedDist,
+  savedDistFiles,
+  savedDistVersions,
   setSetting,
   sleep,
   startLibraryServer,
@@ -437,6 +442,85 @@ suite("HTML に書き出す", () => {
     );
     assert.ok(!existsSync(join(workspaceDir(), "docs", "guide.html")));
     assert.deepStrictEqual(await distRequests(), []);
+  });
+
+  // 一度書き出したリリースバージョンは、registry と配信元が応えなくても保存した配布物で書き出す（正常系（保存済みの配布物で書き出す））
+  test("test_normal_when_saved_release_offline", async () => {
+    // 準備
+    await resetSavedDist([]);
+    await openGuide();
+    trackFile("docs/guide.html");
+    const path = join(workspaceDir(), "docs", "guide.html");
+    const exportHtml = () =>
+      vscode.commands.executeCommand<vscode.Uri | undefined>(
+        "mdmark.exportHtml",
+      );
+    // 実行: 1 回目は取得して保存し、2 回目は registry と配信元が応えない
+    const first = await exportHtml();
+    await stub.setMode({ registry: "hang", dist: "drop" });
+    const editor = vscode.window.activeTextEditor;
+    assert.ok(editor);
+    await replaceFirstLine({ editor, text: "# オフラインの見出し" });
+    const second = await exportHtml();
+    // 検証
+    assert.strictEqual(first?.fsPath, path);
+    assert.strictEqual(second?.fsPath, path);
+    assert.ok(
+      (await readFixture("docs/guide.html")).includes("オフラインの見出し"),
+    );
+    assert.deepStrictEqual(messages.error, []);
+    assert.deepStrictEqual(await distRequests(), [
+      distPath({ version: "0.10.0", file: "index.js" }),
+    ]);
+  });
+
+  // develop の配布物を取得したとき、更新前の配布物を削除してリリースバージョンを残す（正常系（更新前の develop の配布物を削除する））
+  test("test_normal_when_old_develop_dist_removed", async () => {
+    // 準備
+    await resetSavedDist(["0.10.0", "0.11.0-develop.gaaaaaaa", "v0.9.0"]);
+    await stub.setDistTags({
+      latest: "0.10.0",
+      develop: "0.11.0-develop.gbbbbbbb",
+    });
+    await setSetting({ key: "version", value: "develop" });
+    await openGuide();
+    trackFile("docs/guide.html");
+    // 実行
+    await vscode.commands.executeCommand("mdmark.exportHtml");
+    // 検証
+    assert.deepStrictEqual(messages.error, []);
+    assert.ok(existsSync(join(workspaceDir(), "docs", "guide.html")));
+    assert.deepStrictEqual(await savedDistVersions(), [
+      "0.10.0",
+      "0.11.0-develop.gbbbbbbb",
+    ]);
+  });
+
+  // develop の配布物を取得できないときは、保存したものへ戻らずに理由を通知する（異常系（develop の配布物を取得できない・通知））
+  test("test_error_when_develop_dist_unavailable", async () => {
+    // 準備: 同じバージョンを一度書き出し、書き出した HTML を削除する
+    const version = "0.11.0-develop.gbbbbbbb";
+    await resetSavedDist(["0.10.0"]);
+    await stub.setDistTags({ latest: "0.10.0", develop: version });
+    await setSetting({ key: "version", value: "develop" });
+    await openGuide();
+    trackFile("docs/guide.html");
+    const path = join(workspaceDir(), "docs", "guide.html");
+    await vscode.commands.executeCommand("mdmark.exportHtml");
+    assert.ok(existsSync(path), "準備の書き出しが終わらない");
+    await rm(path);
+    const saved = await savedDistFiles();
+    assert.ok(saved.some((file) => file.startsWith(version)));
+    await stub.setMode({ registry: "ok", dist: "drop" });
+    clearMessages();
+    // 実行
+    const result = await vscode.commands.executeCommand("mdmark.exportHtml");
+    // 検証
+    assert.strictEqual(result, undefined);
+    assert.ok(!existsSync(path));
+    assert.strictEqual(messages.error.length, 1);
+    assert.ok(messages.error[0]?.includes(version));
+    assert.deepStrictEqual(await savedDistFiles(), saved);
   });
 
   // 相対パスの mermaid.url を、本体と chunk をまとめた data: の URL で埋め、Chromium で file:// で開いて描く

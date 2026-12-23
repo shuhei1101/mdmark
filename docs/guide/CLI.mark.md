@@ -252,7 +252,7 @@ Chrome 99・Firefox 98・Safari 16.4 以降
 
 #### map の設定
 
-設定の `map` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いときは写さず、`mount` の既定に任せる。`map` がマップでないときは設定ファイルの誤り（終了コード 1）にする。記載できる値に無い値（`node_fit` の知らない値・`url_state` が真偽値でない・知らない形・模様・太さ・矢じり・色の名前）は書き出しを止めずにコピーし、`mount` が無視して既定にする（`mdmark check` が `schema` のずれにする）。Lucide に無いアイコンの名前はコピーし、`mount` が無視する（`mdmark check` が `map_unknown_icon` にする）
+設定の `map` を、`tooltips.placement` と同じく埋める設定にコピーして `mount` の `config` に指定する。無いときは写さず、`mount` の既定に任せる。`map` がマップでないときは設定ファイルの誤り（終了コード 1）にする。記載できる値に無い値（`node_fit` の知らない値・`url_state` が真偽値でない・知らない形・模様・太さ・矢じり・色の名前・`packets` の知らない塗り方と色合い）は書き出しを止めずにコピーし、`mount` が無視して既定にする（`mdmark check` が `schema` のずれにする）。Lucide に無いアイコンの名前はコピーし、`mount` が無視する（`mdmark check` が `map_unknown_icon` にする）
 
 #### mdmark の痕跡
 
@@ -653,7 +653,7 @@ flowchart の `click` と classDiagram の `click`・`link` の `id:` で始ま�
 
 #### map の設定の点検
 
-設定の `map.node_fit`・`map.url_state`・`map.kinds`・`map.lines` は、[設定の点検](./CLI.mark.md#設定の点検)の Schema で検査し、`node_fit` の知らない値・`url_state` が真偽値でない値・知らない形・模様・太さ・矢じり・色の名前を `schema` のずれにする。`map.kinds` の `icon` が Lucide に無い名前のものは、1 つにつき 1 件の `map_unknown_icon` のずれにする。ファイルは設定ファイル、場所はキーのパス（`map.kinds.store.icon`）、内容は記載した名前と、Lucide のアイコンの名前にする修正方法の 1 文
+設定の `map.node_fit`・`map.url_state`・`map.kinds`・`map.lines`・`map.packets` は、`node_fit` の知らない値・`url_state` が真偽値でない値・知らない形・模様・太さ・矢じり・色の名前・`packets` の知らない塗り方（`fill`）と色合い（`palette`）を、1 つにつき 1 件の `schema` のずれにし、内容に記載できる値を並べる。`color` は Schema では文字列のままとし、色の名前の一覧との照合はこの点検のみで行う。`map.kinds` の `icon` が Lucide に無い名前のものは、1 つにつき 1 件の `map_unknown_icon` のずれにする。ファイルは設定ファイル、場所はキーのパス（`map.kinds.store.icon`）、内容は記載した名前と、Lucide のアイコンの名前にする修正方法の 1 文
 
 #### フロントマターのメタデータ
 

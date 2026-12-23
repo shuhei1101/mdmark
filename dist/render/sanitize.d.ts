@@ -1,5 +1,7 @@
 /** 図の部品が定義から出した要素だけが持てる要素。文書に記載したものは取り除く */
 export declare const DIAGRAM_ONLY_TAGS: Set<string>;
+/** 画像の `src` と動画の `poster` に許す `data:` URL（書き出しが埋める画像）: 画像の種類と base64 と、配色ごとの画像のフラグメントだけ */
+export declare const DATA_IMAGE_PATTERN: RegExp;
 /** 本文のリンクと同じ許可（`SANITIZE_OPTIONS` の `allowedSchemes` のスキームか、スキームを持たない相対 URL）に該当する URL か */
 export declare const isAllowedUrl: (url: string) => boolean;
 /** `id:` で始まるリンク先（`id:` を含む値）を開く URL に変える、利用側の関数 */

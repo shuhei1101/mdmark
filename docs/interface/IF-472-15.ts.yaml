@@ -373,9 +373,100 @@ flows:
     test: test_normal_when_code_wrap_and_media
     refs:
       - SC-472-6#scenarios[正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）]
+  - name: 正常系（保存済みの配布物で書き出す）
+    summary: 一度書き出したリリースバージョンは、registry と配布物の配信元が応えなくても、保存した配布物で書き出す
+    setup:
+      - name: 見本のワークスペース
+        description: 正常系と同じ。`mdmark.version` は既定の `latest`。拡張機能の保存先の `dist/` は空
+      - name: Mock
+        description: 正常系と同じ。1 回目の書き出しの後は、registry と配信元の代役が要求に応えない。`showErrorMessage` は文字を記録する代役
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant S as 拡張機能の保存先
+        participant N as registry と配信元
+        U->>EX: mdmark.exportHtml
+        EX->>N: dist-tags と dist/index.js を取得する
+        N-->>EX: 0.10.0 と配布物
+        EX->>S: dist/0.10.0/index.js を書き込む
+        U->>EX: 見出しを書き換えて mdmark.exportHtml
+        EX->>N: dist-tags を取得する
+        N-->>EX: 応答なし
+        EX->>S: 前回のバージョンの dist/0.10.0/index.js を読み込む
+        EX->>EX: docs/guide.html を書き込む
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 回とも戻り値が `docs/guide.html` のファイルで、2 回目の HTML に書き換えた見出しが入る
+      - '`showErrorMessage` の代役が呼ばれない'
+      - 配信元の代役が受けた、拡張機能からの `dist/index.js` の要求が 1 件
+    test: test_normal_when_saved_release_offline
+    refs:
+      - SC-472-6#scenarios[正常シナリオ（オフラインで保存済みの配布物を使用する）]
+  - name: 正常系（更新前の develop の配布物を削除する）
+    summary: '`develop` の配布物を取得したとき、保存先に残る更新前の配布物を削除し、リリースバージョンを残す'
+    setup:
+      - name: 見本のワークスペース
+        description: 正常系と同じ。`mdmark.version` は `develop`
+      - name: 拡張機能の保存先
+        description: '`dist/` に `0.10.0`・`0.11.0-develop.gaaaaaaa`・`v0.9.0` の 3 つのフォルダを持つ'
+      - name: Mock
+        description: 正常系と同じ。registry の代役は `dist-tags.develop` に `0.11.0-develop.gbbbbbbb` を返却する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant S as 拡張機能の保存先
+        U->>EX: mdmark.exportHtml
+        EX->>EX: 0.11.0-develop.gbbbbbbb の配布物を取得する
+        EX->>S: 取得した配布物を書き込む
+        EX->>S: リリースバージョンでないほかのフォルダを削除する
+        EX->>EX: docs/guide.html を書き込む
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`docs/guide.html` が記載される'
+      - 保存先の `dist/` のフォルダが `0.10.0` と `0.11.0-develop.gbbbbbbb` の 2 つになる
+    test: test_normal_when_old_develop_dist_removed
+  - name: 異常系（develop の配布物を取得できない・通知）
+    summary: '`develop` の配布物を取得できないときは、保存したものへ戻らずに理由を通知する'
+    setup:
+      - name: 見本のワークスペース
+        description: 正常系と同じ。`mdmark.version` は `develop` で、同じバージョンを一度書き出した後に `docs/guide.html` を削除したもの
+      - name: Mock
+        description: 正常系と同じ。registry の代役は応え、配信元の代役は応えない。`showErrorMessage` は文字を記録する代役
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        U->>EX: mdmark.exportHtml
+        EX->>EX: develop の配布物を取得できない
+        EX->>U: 理由の通知
+      ```
+
+      <!-- /map -->
+    expected:
+      - 戻り値が `undefined` で、`docs/guide.html` が記載されない
+      - '`showErrorMessage` が 1 回呼ばれ、文字に取得できないバージョンが入る'
+      - 保存先のフォルダが変わらない
+    test: test_error_when_develop_dist_unavailable
+    refs:
+      - SC-472-6#scenarios[異常シナリオ（develop の配布物を取得できない）]
 lead: 開いている Markdown を、jsDelivr の配布物を読み込んで `mount` で描く 1 つの HTML に書き出し、書き出したパスを通知で通知する。
 idempotent: true
-side_effects: 書き出す先に `{Markdown の名前}.html` を書き込む（あれば上書きする）。`mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取る。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown は書き換えない
+side_effects: 書き出す先に `{Markdown の名前}.html` を書き込む（あれば上書きする）。`mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取る。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。取得した配布物を拡張機能の保存先に書き込み、`develop` の配布物を取得したときは、保存先のほかのフォルダのうちリリースバージョンでないものを削除する。Markdown は書き換えない
 callers:
   - SC-472-6#
 exclusivity: 同じ書き出す先への書き出しが重なったら、後に書き込み終えた内容が残る（一時ファイルから置き換えるため、書き込みかけは残らない）
@@ -404,7 +495,7 @@ exceptions:
     condition: '`aliases` の行の `paths` に該当するファイルが無い・YAML として読み込めない・行やレコードが `buildAliases` で使用できない'
     notes: 例外を投げず、使用できない行・レコードを除いたエイリアスを埋めて書き出し、出力チャネルに警告を記載する
   - name: なし（配布物を取得できない）
-    condition: 決めたバージョンの `dist/index.js` を jsDelivr から取得できず、拡張機能の保存先にもそのバージョンが無い
+    condition: 決めたバージョンの `dist/index.js` を jsDelivr から取得できない。リリースバージョンは、拡張機能の保存先にもそのバージョンが無い場合に限る。`develop` などのプレリリースは、保存先の有無によらない
     notes: 記載せずに、取得できないバージョンと理由を `showErrorMessage` で出す
   - name: なし（描いた HTML から起動できないバージョン）
     condition: 決めたバージョンの配布物が `renderForMount` を公開していない（`renderForMount` を追加したバージョンより前）
@@ -432,7 +523,7 @@ constraints:
       HTML に `<base href="{Markdown のフォルダの file: の URL}/">` を配置し、本文の相対パスの画像とリンクを Markdown のフォルダから解決する'
     notes: '`http:`・`https:` の `libraries`・`html-scripts.url`・`mermaid.url`・`syntax.url` は URL のまま読み込む。相対パスの `mermaid.url` は、`html-scripts.url` と同じく本体と chunk をまとめた `data:` の URL で埋める'
   - item: 通信
-    constraint: 書き出すときと書き出した HTML を開くときは、jsDelivr へ届く必要がある。配布物を HTML に埋めない
+    constraint: 書き出した HTML を開くときは、jsDelivr へ届く必要がある。書き出すときは、保存済みのリリースバージョンの配布物を使用する場合を除き、jsDelivr へ届く必要がある。配布物を HTML に埋めない
     notes: 書き出す HTML の作り方は確認ログの決定。外へ要求しない 1 枚の HTML は CLI の `mdmark export` が作る
   - item: 通知
     constraint: 書き出せたら `showInformationMessage` で書き出したパスと「ブラウザで開く」のボタンを出し、押されたら `env.openExternal` で開く。文言は画面設計で決める
@@ -448,7 +539,7 @@ constraints:
   - item: ページのタイトル
     constraint: 書き出す HTML の `<title>` は、文書の先頭のフロントマターの使用できる `title`（インターフェース定義『参照の表を作る』の制約「フロントマターのメタデータ」と同じ判定）、無ければ Markdown のファイル名。索引は参照しない
   - item: バージョンと描く処理
-    constraint: バージョンはプレビューを開く.ts の制約「バージョンの決め方」で決める。書き出すときに、そのバージョンの jsDelivr の `dist/index.js` を取得し、拡張機能のホストで ES モジュールとして読み込んで `renderForMount` を呼ぶ（`dist/index.js` は外部ライブラリのほかへ import しない 1 つのファイル）。取得した `dist/index.js` はバージョンごとに拡張機能の保存先（`ExtensionContext.globalStorageUri`）に保存し、バージョンが `v{X}.{Y}.{Z}` のときは次の書き出しで保存したものを読み込む。`develop` は内容が更新されるため書き出すたびに取得し、取得できないときは保存したものへ戻らず例外「配布物を取得できない」にする。拡張機能に同梱した `src/` の描く処理は使用しない
+    constraint: バージョンはプレビューを開く.ts の制約「バージョンの決め方」で決める。書き出すときに、そのバージョンの jsDelivr の `dist/index.js` を取得し、拡張機能のホストで ES モジュールとして読み込んで `renderForMount` を呼ぶ（`dist/index.js` は外部ライブラリのほかへ import しない 1 つのファイル）。取得した `dist/index.js` はバージョンごとに拡張機能の保存先（`ExtensionContext.globalStorageUri`）に保存し、決めた npm のバージョンがリリースバージョン（`{X}.{Y}.{Z}`）のときは、次の書き出しで取得せずに保存したものを読み込む。`develop` のバージョン（`{X}.{Y}.{Z}-develop.g{短縮 SHA}`）などのプレリリースは書き出すたびに取得し、取得できないときは保存したものへ戻らず例外「配布物を取得できない」にする。プレリリースを取得して保存したときは、保存先の `dist/` のほかのフォルダのうち、名前がリリースバージョンでないものを削除する。削除に失敗しても書き出しを続ける。拡張機能に同梱した `src/` の描く処理は使用しない
     notes: '開いたときに読み込む配布物のバージョンと、描いたバージョンを一致させるため（要件の #769 の案 A）。描いた HTML の class と操作の付け方はバージョンごとに変わりうる'
   - item: コマンドの表示
     constraint: "コマンドパレットの表示は「mdmark: HTML に書き出す」で、`when` は `editorLangId == markdown || activeWebviewPanelId == 'mdmark.preview'`"
@@ -457,5 +548,6 @@ tags:
     main: true
   - name: tool:html
   - name: tool:vscode
+  - name: topic:配布物
 refs:
   - IF-472-51#

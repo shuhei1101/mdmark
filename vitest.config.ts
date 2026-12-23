@@ -23,8 +23,10 @@ const INTEGRATION_MAX_WORKERS = Math.max(
   1,
   Math.floor(availableParallelism() / 2),
 );
+// unit-browser を unit の後に実行する。同時に起動すると、1 つの親プロセスが両方のモジュールの変換と配信を受け持ち、最初の import が各テストの待ちの上限を超えることがある
+const UNIT_BROWSER_GROUP_ORDER = 1;
 // 結合テストのプロジェクトを unit・unit-browser と別のグループにする（maxWorkers が違うプロジェクトは同じグループに置けない）
-const INTEGRATION_GROUP_ORDER = 1;
+const INTEGRATION_GROUP_ORDER = 2;
 
 // Git のフックなど GIT_DIR を持つ環境から呼んでも、一時のフォルダで git を呼ぶテストが作業中のリポジトリへ書き込まないようにする
 clearGitLocalEnv();
@@ -65,6 +67,7 @@ export default defineConfig({
         test: {
           name: "unit-browser",
           include: ["tests/unit/**/*.browser.test.{ts,tsx}"],
+          sequence: { groupOrder: UNIT_BROWSER_GROUP_ORDER },
           browser: {
             enabled: true,
             headless: true,

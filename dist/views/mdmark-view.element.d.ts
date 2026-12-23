@@ -66,6 +66,9 @@ export declare class MdmarkViewElement extends BaseElement {
     /** `true` でボードの列の背景のドラッグで横にスクロールする */
     get dragScroll(): boolean | undefined;
     set dragScroll(value: boolean | undefined);
+    /** `true` でボードと表形式の表を要素の高さに収め、中でスクロールさせる */
+    get fill(): boolean | undefined;
+    set fill(value: boolean | undefined);
     /** 要素の幅が `stackMaxWidth` 以下かで、描き直さずにボードを縦に並べるかを切り替える */
     applyStacked(): void;
     /** 登録する前に代入されていたプロパティを取り出してアクセサーへ設定し、描画を予約する */

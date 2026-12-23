@@ -15,6 +15,8 @@ notes:
 
     `colorScheme` も文字列（知らない値は `unknown_color_scheme` で返却する）。
 
+    `map.kinds`・`map.lines` の `color` も文字列（知らない色の名前は Schema で拒まず、`mdmark check` が `schema` で返却する）。
+
     `labels` は `paramCopy`（`minLength: 1` の文字列）を持つオブジェクト。
 
     Schema を変えたら `migrations/no-steps.yaml` に `version: next` の行を配置する。
