@@ -124,7 +124,7 @@ functions:
       | --- | --- |
       | `tree` | `tree` を持つ表は `features` から `sort` を除き、`tree` の無い表の `tree.*` は無い |
       | `header.rows`・`header.columns` | `header.rows` が表の行の数以上・`header.columns` が表の列の数以上なら既定にして警告にする |
-      | 先頭の列の `hidden` | 適用せずに警告にする |
+      | 先頭の列の `hidden` | 適用せずに警告にする。必須の列が先頭にある表は、必須の列を除いた後に先頭になる列（2 列目）も同じ警告にする |
       | `features.{機能}.enabled` が `false` の機能の列の設定 | 適用しない（注記は `takeMarks` が記録する） |
       | `columns.{列名}.sort` | `true` は `features` に `sort` を加え、`sort` の機能を持つ表の `columns.{列名}.sort` を `sorts` に入れる |
       | `columns.{列名}.sort_order` | `sort` の機能を持つ表の組を `sortOrders` に入れる（`features` に `sort` を加えない） |
@@ -216,6 +216,12 @@ functions:
         condition: '`{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}` と、`{"kind": "plain", "columns": {"状態": {"sort_order": {"未着手": 1}}}}`（見出し `名前`・`状態`）'
         mock: なし
         expected: '1 つ目の `sortOrders` が `[{column: 1, order: {"未着手": 1, "完了": 4}}]`、2 つ目の `features` が `sort` を持たず、`sortOrders` が `[]`'
+      - name: test_read_table_spec_when_first_column_after_required_hidden
+        case: 異常
+        summary: 必須の列を除いた後に先頭になる列の hidden を警告にして適用しない
+        condition: 見出しが `必須`・`キー`・`説明` で、`tree.required` が `必須`、`キー` と `説明` に `hidden` を指定する
+        mock: なし
+        expected: '`hide` が `[2]`、`warnings` に `キー`（先頭の列）の項目が 1 件'
     callees:
       - MOD-472-270#functions[readCollapse]
   - name: decorateTables
@@ -571,7 +577,7 @@ functions:
       | `tree` | 位置 1 つ |
       | `sortOrder` | 位置をキーにした対応 |
 
-      変換した後の `hide` から、先頭の列（位置 0）を除く（先頭の列は隠さない）。
+      変換した後に先頭になる列の `hidden` は、`readTableSpec` が警告にして `hide` に入れないため、この関数では扱わない。
     args:
       - name: params
         type: '{ options: Parameters<typeof renderTable>[0]; required: number | undefined }'

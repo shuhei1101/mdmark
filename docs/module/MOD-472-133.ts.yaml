@@ -54,8 +54,8 @@ data_models:
         type: '{ nodes: string[]; wires: string[] } | undefined'
         description: 選択と強調の代わりに残すノードと線（ほかを薄くする）
       - name: nodeParts
-        type: 'Record<string, { head: string; body: string; tips: string }> | undefined'
-        description: ノードの ID ごとに、種類の行の末尾（`head`）とノードの末尾（`body`）へ入れる HTML と、そのツールチップ（ER 図の列の開閉のボタンと列の行）
+        type: 'Record<string, { head: string; body: string; tips: string; nameRow?: number }> | undefined'
+        description: ノードの ID ごとに、種類の行の末尾（`head`）とノードの末尾（`body`）へ入れる HTML と、そのツールチップ（ER 図の列の開閉のボタンと列の行）。`nameRow` はテーブルとクラスの名前の行の高さ（px。ほかのノードは持たない）
       - name: changes
         type: Record<string, "added" | "changed" | "removed"> | undefined
         description: 部品設計『mapの構成図』の `changes`。ノード・グループに class `map-change-{値}` と右上のバッジ `span.mdmark-map-change`（`data-change`、`aria-hidden`）を付け、押せる要素のスクリーンリーダー向けの名前の末尾に「、{変更の名前}」を追加する。線は線の `path` に class `map-change-{値}` を付ける。色・破線・取り消し線は CSS が持ち、`layout` の `color` と種類の色のインラインの値より優先する
@@ -278,6 +278,31 @@ constants:
     role: 定数
     summary: 引数の `id` を省いた図の番号（ツールチップと矢じりの id の頭）。描く関数は `id` を省いたときにこの値を使用し、シーケンス図は後ろに `-seq` を付ける
     value: '"map"'
+  - name: MAP_STATE
+    title: 状態遷移図のノードの寸法
+    container: src/map/map.part.ts
+    usecase: Mermaidと補足で図を描く
+    role: 定数
+    summary: 部品『mapの状態遷移図』のノードと、同じ状態への遷移の寸法（px）
+    entries:
+      - key: point
+        value: '32'
+        description: 開始・終了の幅と高さ
+      - key: choice
+        value: '40'
+        description: 分岐の幅と高さ
+      - key: loopSpace
+        value: '56'
+        description: 同じ状態への遷移を持つ状態の上に空ける高さ（ラベルが 1 行の場合）
+      - key: loopLine
+        value: '16'
+        description: 同じ状態への遷移のラベルの、2 行目からの 1 行の高さ（`MAP_ER.labelLine` と同じ）
+      - key: forkWidth
+        value: '72'
+        description: 並行の分岐と合流の棒の幅
+      - key: forkHeight
+        value: '10'
+        description: 並行の分岐と合流の棒の高さ
 functions:
   - name: renderMapFlow
     title: mapの構成図のHTML
@@ -607,14 +632,14 @@ functions:
     role: 処理
     summary: 部品設計『mapのER図』。テーブルのノードに列の行と関連の多重度・ラベルを重ねて描く
     description: |-
-      `renderMapFlow` のテーブルのノードに `renderMapEr` の列の行と開閉のボタンを入れ、`renderMapErMarks` の多重度とラベル、`renderMapErFanouts` の行が増える関連のマーカーを重ねる。テーブルの名前ごとの名前の行の高さ `heads`（`erOverrides` の値）を、`nodeParts` の `nameRow` と `renderMapEr` の `head` に指定する。
+      `renderMapFlow` のテーブルのノードに `renderMapEr` の列の行と開閉のボタンを入れ、`renderMapErMarks` の多重度とラベル、`renderMapErFanouts` の行が増える関連のマーカーを重ねる。`heads` の値を、`nodeParts` の `nameRow` と `renderMapEr` の `head` に指定する。
       関連の線は設定の線の種類によらず矢じりを持たず（`..` は破線）、テーブルを 1 つ選んだときはその関連と相手のテーブルを `keep` で残す
     scope: public
     args:
       - name: args
-        type: 'MapFlowArgs & { tables: Array<{ name: string; columns: ErColumn[]; notes: Record<string, string> }>; relations: MapErRelation[]; fanouts: MapErFanout[] }'
+        type: 'MapFlowArgs & { tables: Array<{ name: string; columns: ErColumn[]; notes: Record<string, string> }>; relations: MapErRelation[]; heads?: Record<string, number>; fanouts: MapErFanout[] }'
         required: true
-        description: 構成図の部品の引数（`layout` の関連の線は `rewireMapEr` で付け替えた線）と、テーブル・関連・行が増える関連（`{ wire, from, to }`）。`annotations` の `{テーブル}.{列}` のキーの注記は、そのテーブルの `renderMapEr` に列の名前ごとの注記として指定する（`ownerPrefix` は `mdmark-note-owner-{図の通し番号}-`）。`hints` はそのまま各テーブルの `renderMapEr` に指定する
+        description: 構成図の部品の引数（`layout` の関連の線は `rewireMapEr` で付け替えた線）と、テーブル・関連・テーブル名ごとの名前の行の高さ（`erOverrides` の `heads`。無いテーブルは `MAP_ER.head`）・行が増える関連（`{ wire, from, to }`）。`annotations` の `{テーブル}.{列}` のキーの注記は、そのテーブルの `renderMapEr` に列の名前ごとの注記として指定する（`ownerPrefix` は `mdmark-note-owner-{図の通し番号}-`）。`hints` はそのまま各テーブルの `renderMapEr` に指定する
     returns:
       type: MapPart
       description: 図の中身とツールチップの HTML
@@ -647,9 +672,9 @@ functions:
     scope: public
     args:
       - name: args
-        type: '{ layout: MapLayout; tables: Array<{ name: string; columns: Array<{ name: string }> }>; relations: MapErRelation[]; collapsed: string[]; ends?: Record<string, { from?: string; to?: string }> }'
+        type: '{ layout: MapLayout; tables: Array<{ name: string; columns: Array<{ name: string }> }>; relations: MapErRelation[]; collapsed: string[]; heads?: Record<string, number>; ends?: Record<string, { from?: string; to?: string }> }'
         required: true
-        description: 配置の結果・テーブルの列・関連・列を閉じたテーブル・補足の `layout` の `{関連}.ends`
+        description: 配置の結果・テーブルの列・関連・列を閉じたテーブル・テーブル名ごとの名前の行の高さ（`erOverrides` の `heads`。無いテーブルは `MAP_ER.head`）・補足の `layout` の `{関連}.ends`
     returns:
       type: MapLayout["wires"]
       description: 付け替えた線
@@ -675,7 +700,7 @@ functions:
         condition: '`heads` が 54 のテーブルの 1 つ目の列につなぐ関連'
         mock: なし
         expected: 線の端が、テーブルの上端から 54 + 14 の位置
-    description: 列の行の上下の位置は、引数に加える `heads`（テーブルの名前ごとの名前の行の高さ。無いテーブルは `MAP_ER.head`）から求める
+    description: 列の行の上下の位置は、`heads` の高さの下から求める
   - name: renderMapErMarks
     title: ER図の多重度とラベルのHTML
     kind: 関数
@@ -773,13 +798,13 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: 部品設計『mapのER図』のテーブルのノードの中身。列ごとにキー・名前・型・説明のボタンの行（テーブル名の行の下 `MAP_ER.head`（36px。テーブル名の行を 1 行にする）から `MAP_ER.row` の高さで並べる）と、テーブル名の行の右端の列の開閉のボタン（`data-node-toggle`。枠線の無い下向きの山形のアイコンだけを持ち、列の数を出さない）を描く。説明のボタンは丸を持たない 14px の i のアイコンで、行の高さの中央に置く
+    summary: 部品設計『mapのER図』のテーブルのノードの中身。列ごとにキー・名前・型・説明のボタンの行（テーブル名の行の下（`head` の高さ。1 行の名前は 36px）から `MAP_ER.row` の高さで並べる）と、テーブル名の行の右端の列の開閉のボタン（`data-node-toggle`。枠線の無い下向きの山形のアイコンだけを持ち、列の数を出さない）を描く。説明のボタンは丸を持たない 14px の i のアイコンで、行の高さの中央に置く
     scope: public
     args:
       - name: table
-        type: '{ name: string; columns: ErColumn[]; notes: Record<string, string>; collapsed: boolean; annotations?: Record<string, Array<{ number: number; html: string }>>; ownerPrefix?: string; hints?: boolean }'
+        type: '{ name: string; columns: ErColumn[]; notes: Record<string, string>; collapsed: boolean; head?: number; annotations?: Record<string, Array<{ number: number; html: string }>>; ownerPrefix?: string; hints?: boolean }'
         required: true
-        description: テーブルと、列ごとの説明（補足の `{テーブル}.{列}` かコメント）と、列を閉じているかと、列の名前ごとの注記（番号の順）と持ち主の `id` の頭。注記を持つ列は、説明を持たなくても説明のボタンを持ち、ボタンに `id="{ownerPrefix}{テーブル}.{列}"`（空白は `_`）を付け、ツールチップの末尾に注記ごとの `注記 {番号}` の区分を出す。ボタンの `aria-label` は、注記だけなら `{列}の注記`、説明と注記なら `{列}の説明と注記`
+        description: テーブルと、列ごとの説明（補足の `{テーブル}.{列}` かコメント）と、列を閉じているかと、名前の行の高さ（`head`。px。省くと `MAP_ER.head`）と、列の名前ごとの注記（番号の順）と持ち主の `id` の頭。注記を持つ列は、説明を持たなくても説明のボタンを持ち、ボタンに `id="{ownerPrefix}{テーブル}.{列}"`（空白は `_`）を付け、ツールチップの末尾に注記ごとの `注記 {番号}` の区分を出す。ボタンの `aria-label` は、注記だけなら `{列}の注記`、説明と注記なら `{列}の説明と注記`
     returns:
       type: '{ toggle: string; columns: string; tips: string }'
       description: 開閉のボタン・列の行・説明のツールチップの HTML
@@ -814,7 +839,7 @@ functions:
         condition: '`name` が `表の一<br>表の二`・`head` が 54 のテーブル'
         mock: なし
         expected: 列の行の上端が 54px、開閉のボタンの名前が `表の一 表の二の列を閉じる`、`data-node-toggle` が記載した文字のまま
-    description: 列の行は、名前の行の高さ（引数の `head`。省くと `MAP_ER.head`）の下から並べる。開閉のボタンの名前は、テーブルの名前を `toSingleLineLabel` で 1 行にする
+    description: 開閉のボタンの名前は、テーブルの名前を `toSingleLineLabel` で 1 行にする
     callees:
       - MOD-1037-1#functions[toSingleLineLabel]
   - name: renderMapState
@@ -1332,13 +1357,13 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: クラスのノードの幅と高さ。高さは、メンバーを閉じたクラスとメンバーを持たないクラスは `MAP_CLASS.head`、それ以外は `head` と、メンバーごとの `row + (lines - 1) × line` の和と、区切り線 2 本と `foot`
+    summary: クラスのノードの幅と高さ。高さは、メンバーを閉じたクラスとメンバーを持たないクラスは `head`、それ以外は `head` と、メンバーごとの `row + (lines - 1) × line` の和と、区切り線 2 本と `foot`
     scope: public
     args:
       - name: args
-        type: '{ width: number; lines: number[]; collapsed: boolean }'
+        type: '{ width: number; lines: number[]; collapsed: boolean; head?: number }'
         required: true
-        description: クラスの幅、メンバーごとの行の数（属性とメソッドの並び）、メンバーを閉じているか
+        description: クラスの幅、メンバーごとの行の数（属性とメソッドの並び）、メンバーを閉じているか、名前の行の高さ（px。省くと `MAP_CLASS.head`）
     returns:
       type: '{ w: number; h: number }'
       description: ノードの大きさ
@@ -1349,7 +1374,7 @@ functions:
         condition: '`lines` が `[1, 3]` と `[1, 1]`、幅 220'
         mock: なし
         expected: '`[1, 3]` の高さが `[1, 1]` より `MAP_CLASS.line × 2` 大きく、幅がどちらも 220。`collapsed` が `true` なら高さが `MAP_CLASS.head`'
-    description: 引数に `head`（名前の行の高さ。省くと `MAP_CLASS.head`）を加え、`MAP_CLASS.head` の代わりに使用する。ER 図の `mapErNodeSize` も同じ引数を持つ
+    description: ER 図の `mapErNodeSize` も同じ `head` を受ける
   - name: mapNameRowHeight
     title: 名前の行の高さを決める
     kind: 関数

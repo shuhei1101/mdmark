@@ -32,7 +32,7 @@ functions:
       1. 中だけを描くブロックがあれば、その中のメッセージと、それに関わる参加者だけにする
       2. 閉じたブロックの中のメッセージを、種類・名前・件数の 1 行にまとめる（入れ子は外側の閉じたブロックにまとめる）
       3. ノートとブロックの見出しの行を、メッセージのラベルと重ならないように空きの行で挟む
-      4. `headRows` は、参加者の名前ごとに箱の文字の幅で `brokenLineCount` に指定した行の数の最大から 1 を減らした数にする
+      4. `headRows` は、参加者の名前ごとに、箱の文字の幅 107px（箱の幅 150px から、左の余白 10px・右の余白 30px・左右の枠線 3px を除いた幅）と `estimateTextWidth` を `brokenLineCount` に指定した行の数の最大から 1 を減らした数にする
     unit_tests:
       - name: test_sequence_rows
         case: 正常
@@ -66,6 +66,7 @@ functions:
         expected: '`headRows` が 2 と 0'
     callees:
       - MOD-472-141#functions[brokenLineCount]
+      - MOD-472-141#functions[estimateTextWidth]
   - name: sequenceRowTops
     title: 行ごとの上下の位置を決める
     kind: 関数
@@ -83,17 +84,18 @@ functions:
       | ノート・ブロックのタイトル・区切り（下に伸びる） | 0 | （行の数 − 1）× 18 |
       | 閉じたブロック・空き | 0 | 0 |
 
-      メッセージ・ブロックのタイトル・区切りは自動で折り返さないため、行の数は改行の文字で分けた数にする。ノートの行の数は、ノートの幅で `brokenLineCount` に指定して求める
+      メッセージ・ブロックのタイトル・区切りは自動で折り返さないため、行の数は改行の文字で分けた数にする。ノートの行の数は、`noteWidthOf` の幅と、`estimateTextWidth` の幅を文字の大きさの比（12 / 13）で換算する関数を `brokenLineCount` に指定して求める
     args:
       - name: options
         type: '{ sequence: Sequence; rows: SequenceRow[]; firstY: number; rowH: number; noteWidthOf: (note: SequenceNote) => number }'
         required: true
-        description: 読み取り結果・表示する行・最初の行の位置・1 行の間隔・ノートの文字の幅を返却する関数
+        description: 読み取り結果・表示する行・最初の行の位置・1 行の間隔・ノートの文字の幅（箱の幅から左右の余白 16px と枠線 2px を除いた幅）を返却する関数
     returns:
       type: number[]
       description: 行ごとの上下の位置（px）
     callees:
       - MOD-472-141#functions[brokenLineCount]
+      - MOD-472-141#functions[estimateTextWidth]
     unit_tests:
       - name: test_sequence_row_tops
         case: 正常

@@ -60,8 +60,8 @@ functions:
     process: |-
       1. 1 行目の図の種類を `kind` にし、行ごとに、`title {文}`・境界の関数（`Enterprise_Boundary`・`System_Boundary`・`Container_Boundary`・`Boundary`）と配置先のノードの関数（`Deployment_Node`・`Node`・`Node_L`・`Node_R`）と `{`・要素の関数（`Person`・`System`・`SystemDb`・`SystemQueue`・`Container`・`ContainerDb`・`ContainerQueue`・`Component`・`ComponentDb`・`ComponentQueue` とその `_Ext`）・関係の関数（`Rel`・`BiRel`・`RelIndex`・`Rel_U`・`Rel_D`・`Rel_L`・`Rel_R` と長い名前）・`}`・`%%`・空の行に分けて読み取る
       2. 関数の引数は `"…"` と識別子をカンマで分けて読み取り、要素は別名・名前・（コンテナ・コンポーネントは技術・）説明、配置先のノードは別名・名前・種類、関係は元・先・ラベル・技術の順にする。`RelIndex` は第 1 引数を捨てて残りを関係と同じに読み取る。`C4Dynamic` の関係に記載順の `index` を振る
-      3. 要素の名前・説明、境界と配置先のノードの名前・種類、要素の技術は `toMultilineLabel`、関係のラベルと技術は `toWireLabel` で改行にし、`title` は `toSingleLineLabel` で空白にする
          - 読み取れない行・閉じの無い境界と配置先のノード・その図の種類で使用しない関数は `map_invalid` の項目にしてスキップする
+      3. 要素の名前・説明、境界と配置先のノードの名前・種類、要素の技術は `toMultilineLabel`、関係のラベルと技術は `toWireLabel` で改行にし、`title` は `toSingleLineLabel` で空白にする
     unit_tests:
       - name: test_parse_c4_context
         case: 正常

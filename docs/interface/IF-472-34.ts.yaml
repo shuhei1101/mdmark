@@ -4152,7 +4152,7 @@ constraints:
       `tree.type.column` の列のセルは、`a \| b` の構造なら値ごとの `<span class="mdmark-type-chip">`、それ以外は `<span class="mdmark-type-badge" data-type="{文字}">` に替える。
       `tree.required.column` の列は見出しとセルを出さず、その列の文字が `✓`・`true` の行のキーの名前の後ろに `<span class="mdmark-tree-required" aria-label="必須">*</span>` を配置する。
 
-      列の位置を持つ属性（`data-tree`・`data-filter`・`data-hide`・`data-total`・`data-pin`・`data-unpin`・`data-check`・`data-merge-columns`・`data-long`・`data-no-sort`・`data-sort-order`・`data-width`）は、必須の列を除いた後の位置で出す。必須の列自体への設定は、どの属性にも出さない。
+      列の位置を持つ属性（`data-tree`・`data-filter`・`data-hide`・`data-total`・`data-pin`・`data-unpin`・`data-check`・`data-merge-columns`・`data-long`・`data-no-sort`・`data-sort-order`・`data-width`）は、必須の列を除いた後の位置で出す。必須の列自体への設定は、どの属性にも出さない。必須の列を除いた後に先頭になる列の `hidden` は、先頭の列と同じく適用せず、記載の警告を出す。
       `tree.default.column` の列の空でないセルは中身を `<span class="mdmark-tree-default">` で囲む。
       開閉のボタン・コピーのボタン・全体のパスのツールチップは `mount` が付ける
     notes: 表示の決まりはシナリオ『表を操作する』とモック（`docs/mock/components/table/` の `#state-303-tree`）

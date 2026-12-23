@@ -75,7 +75,7 @@ data_models:
         description: 種類に固有の値（ガントチャートの開始日・終了日・タグ、Git グラフのブランチ・`tag:`・元の ID、ジャーニーの点数と人、ブロック図の幅）。`kind` で判別できる union
       - name: key
         type: string
-        description: 補足とマーカーの引数の `focus` が指すキー（`id`、無ければ `label`、どちらも空の commit は `c{order}`）
+        description: 補足とマーカーの引数の `focus` が指すキー（`id`、無ければ改行を変換する前の記載したままの表示する文字、どちらも空の commit は `c{order}`）
       - name: stateKey
         type: string
         description: 状態の保存と描画が項目を区別するキー。`key` と同じ。ID を持たない同じ文字の項目が 2 つ以上あるときは、その項目だけ `n{order}`
@@ -94,7 +94,7 @@ data_models:
         description: section の名前か、入れ子のブロックの ID
       - name: stateKey
         type: string
-        description: 状態のキー。`label`、同じ名前の section が 2 つ以上あるときはその section だけ `s{order}`
+        description: 状態のキー。`key` と同じ。同じ名前の section が 2 つ以上あるときはその section だけ `s{order}`
       - name: members
         type: number[]
         description: 中の項目の `order`（タイムラインは期間だけ。出来事は期間に属する）

@@ -111,7 +111,9 @@ functions:
         condition: モックの `ARCH`
         mock: なし
         expected: '`r3` が `rankless` で、`worker` の上書きが `align: api` と `api` より大きい `order`、`r1` の元が `web`、`hub` の幅と高さが 16'
-    description: 閉じた group のノードの大きさは、タイトルを `toSingleLineLabel` で 1 行にした文字から決める
+    description: |-
+      アイコンを持つ group の上書きに、`titleAside` として 16（アイコン 14px と間 2px）を指定する。
+      閉じた group のノードの大きさは、タイトルを `toSingleLineLabel` で 1 行にした文字から決める
     callees:
       - MOD-1037-1#functions[toSingleLineLabel]
 refs:
