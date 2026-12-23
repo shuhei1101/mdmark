@@ -34632,9 +34632,10 @@ test("test_normal_when_resized_table_printed", async () => {
     });
     const [table] = itemsOf({ list: await waitForColumnWidths(el), count: 1 });
     const { handles: grips } = resizeParts(table);
-    dragResizeHandle({ handle: itemAt({ items: grips, index: 0 }), dx: 900 });
+    // 1280px の画面には収まり、紙の幅は超える幅にする（画面にちょうど収まる幅では、画面の幅を変えて戻すだけで、ほかの列の幅が変わる）
+    dragResizeHandle({ handle: itemAt({ items: grips, index: 0 }), dx: 600 });
     const before = printedHeadWidths(table);
-    expect(before[0]).toBeGreaterThan(900);
+    expect(table.offsetWidth).toBeGreaterThan(718);
     // 実行
     sendPrintEvent("beforeprint");
     for (const width of [718, 600]) {
