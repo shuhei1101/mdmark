@@ -35,9 +35,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T09:17:19.867637+00:00'
   - process: 単一ユースケース設計
-    status: done
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-23T09:23:46.588005+00:00'
+    updated_at: '2026-12-23T09:32:03.843322+00:00'
+    note: '#1021 の追記（印刷の後の列の幅）による SC-472-58 の期待値の修正のみが残る。ほかの変更は 0af24fda6 で reviewer に合格済み'
   - process: モック作成
     status: skipped
     reason: 表示の結果が子 Issue の終了の条件で決定しており、作る人が決める余地が無い
