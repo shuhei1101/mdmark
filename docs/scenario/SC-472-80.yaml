@@ -597,6 +597,43 @@ scenarios:
       - 修正と削除を待つ間も、外側の押下・Esc・閉じるボタン・吹き出しを開いたマーカーの押下・ほかのマーカーの押下のどれでも吹き出しが閉じず、破棄の確認も出ない
       - 待った処理が成功すると、入力欄・編集欄・削除の確認が閉じ、結果が表示される
     test: test_normal_when_kept_open_while_saving
+  - name: 正常シナリオ（編集中と処理を待つ間に再読み込みする）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオ（再読み込みする）と同じ
+      - name: コメントの読み込みと保存の関数
+        description: 1 回目の読み込みで `テーマの変数` のコメント 1 件、2 回目以降で `テーマの変数` と `CSS` のコメント 2 件を返却し、`update`・`remove` が、テストが完了させるまで待つ Promise を返却する手元の関数
+        notes: '`テーマの変数` のコメントの `id` と本文は、どの読み込みでも同じ'
+      - name: 段落を持つ Markdown
+        description: 正常シナリオ（コメントを修正・削除する）と同じ
+      - name: 再読み込みする時点
+        description: 本文を書き換えた編集欄を開いている間・`update` を待つ間・`remove` を待つ間
+        notes: 時点ごとに、ページを開き直して実行する
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant S as 読み込みと保存の関数
+        U->>P: 「編集」を押し、本文を書き換える
+        P->>M: reloadComments()
+        M->>S: コメントを読み込む
+        S-->>M: コメント 2 件
+        M-->>P: マーカーを付け直し、編集欄を残した文書
+        P-->>U: 書き換えた本文を残した編集欄
+      ```
+
+      <!-- /map -->
+    expected:
+      - 本文を書き換えた編集欄は、再読み込みの後も破棄の確認を出さずに開いたままで、書き換えた本文が残る
+      - '`update`・`remove` を待つ間の吹き出しは、再読み込みの後も破棄の確認を出さずに開いたままで、待った処理が成功すると結果が表示される'
+      - '`reloadComments()` の Promise が解決した時点で、`テーマの変数` と `CSS` の両方にマーカーが付いている'
+    test: test_normal_when_reloaded_while_editing
 lead: 読者が、描いた文書の本文の文字を選んでコメントを付け、付いた箇所のマーカーからコメントを開く。コメントは利用側が `mount` に指定した読み込みと保存の関数で残る。
 primary_actor: 読者
 stakeholders:
