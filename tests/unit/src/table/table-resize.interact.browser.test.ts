@@ -1,22 +1,66 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
+import type { ColumnResizeOptions } from "../../../../src/table/table-resize.interact.ts";
 import {
   addStyles,
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { runSteps } from "../../helpers/layout-steps.ts";
+
+/** `attachColumnResize` の引数。通知の関数は工程に区切らない関数で指定する */
+type AttachParams = {
+  table: HTMLTableElement;
+  options: Omit<
+    ColumnResizeOptions,
+    "onResize" | "onWidthWritten" | "schedule"
+  > & {
+    onResize: (column: number) => void;
+    onWidthWritten?: () => void;
+  };
+};
 
 /** 列の幅のつまみの操作を、工程に区切った処理を最後まで進める関数にして返却する（実装が無い間は各テストが個別に失敗する） */
 const loadResize = async () => {
-  const [{ runLayoutSteps }, { attachColumnResize, ...rest }] =
-    await Promise.all([
-      import("../../../../src/shared/layout-steps.logic.ts"),
-      import("../../../../src/table/table-resize.interact.ts"),
-    ]);
+  const { attachColumnResize, ...rest } = await import(
+    "../../../../src/table/table-resize.interact.ts"
+  );
   return {
     ...rest,
-    attachColumnResize: (params: Parameters<typeof attachColumnResize>[0]) =>
-      defined(runLayoutSteps([attachColumnResize(params)])[0]),
+    attachColumnResize: ({
+      table,
+      options: { onResize, onWidthWritten, ...options },
+    }: AttachParams) => {
+      const attached = runSteps(
+        attachColumnResize({
+          table,
+          options: {
+            ...options,
+            onResize: function* (column) {
+              yield "write";
+              onResize(column);
+            },
+            ...(onWidthWritten
+              ? {
+                  onWidthWritten: function* () {
+                    yield "write";
+                    onWidthWritten();
+                  },
+                }
+              : {}),
+            schedule: (steps) => {
+              runSteps(steps);
+            },
+          },
+        }),
+      );
+      return {
+        ...attached,
+        refreshValues: () => {
+          runSteps(attached.refreshValues());
+        },
+      };
+    },
   };
 };
 

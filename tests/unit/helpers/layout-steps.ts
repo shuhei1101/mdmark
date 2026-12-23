@@ -11,21 +11,36 @@ export const runSteps = <T>(steps: LayoutSteps<T>): T => {
   throw new Error("処理が終わっていない");
 };
 
-/** ページが実行したレイアウトの計算の回数の累計 */
-const layoutCount = async (): Promise<number> => {
+/** ページが実行したレイアウトの計算とスタイルの計算の回数の累計 */
+const renderingCounts = async (): Promise<{
+  layouts: number;
+  styles: number;
+}> => {
   await cdp().send("Performance.enable");
   const { metrics } = await cdp().send("Performance.getMetrics");
-  return defined(metrics.find(({ name }) => name === "LayoutCount")).value;
+  const countOf = (target: string): number =>
+    defined(metrics.find(({ name }) => name === target)).value;
+  return {
+    layouts: countOf("LayoutCount"),
+    styles: countOf("RecalcStyleCount"),
+  };
 };
 
-/** 描画が落ち着いた後に `run` を実行し、`run` の戻り値と、`run` の間に増えたレイアウトの計算の回数を返却する */
+/** 描画が落ち着いた後に `run` を実行し、`run` の戻り値と、`run` の間に増えたレイアウトの計算とスタイルの計算の回数を返却する */
 export const countLayouts = async <T>(
-  run: () => T,
-): Promise<{ result: T; layouts: number }> => {
+  run: () => T | Promise<T>,
+): Promise<{ result: T; layouts: number; styles: number }> => {
   for (let frame = 0; frame < 2; frame += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
-  const before = await layoutCount();
-  const result = run();
-  return { result, layouts: (await layoutCount()) - before };
+  const before = await renderingCounts();
+  const result = await run();
+  // 残っている計算を次のフレームに任せず、ここで終える
+  document.body.getBoundingClientRect();
+  const after = await renderingCounts();
+  return {
+    result,
+    layouts: after.layouts - before.layouts,
+    styles: after.styles - before.styles,
+  };
 };

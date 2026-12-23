@@ -18,11 +18,15 @@ const loadLayoutSteps = () =>
     ),
   );
 
-/** `attachAutoColumnWidths` の引数。`onApply` は工程に区切らない関数で指定する */
+/** `attachAutoColumnWidths` の引数。`onApply`・`onDecided` は工程に区切らない関数で指定する */
 type AttachParams = {
   table: HTMLTableElement;
-  options: Omit<TableWidthInteractModule.AutoColumnWidthsOptions, "onApply"> & {
+  options: Omit<
+    TableWidthInteractModule.AutoColumnWidthsOptions,
+    "onApply" | "onDecided"
+  > & {
     onApply?: () => void;
+    onDecided?: () => void;
   };
 };
 
@@ -35,6 +39,13 @@ const importTableWidth = (): Promise<typeof TableWidthInteractModule> =>
     ).href
   );
 
+/** 工程に区切らない関数を、工程に区切った処理を返却する関数にする */
+const toSteps = (run: () => void) =>
+  function* (): LayoutStepsLogicModule.LayoutSteps<void> {
+    yield "write";
+    run();
+  };
+
 /** 列の幅を自動で決める処理を、工程に区切った処理を最後まで進める関数にして返却する（実装が無い間は各テストが個別に失敗する） */
 const loadTableWidth = async () => {
   const { runLayoutSteps } = await loadLayoutSteps();
@@ -46,26 +57,28 @@ const loadTableWidth = async () => {
       defined(runLayoutSteps([measureColumns(params)])[0]),
     attachAutoColumnWidths: ({
       table,
-      options: { onApply, ...options },
-    }: AttachParams) =>
-      defined(
+      options: { onApply, onDecided, ...options },
+    }: AttachParams) => {
+      const attached = defined(
         runLayoutSteps([
           attachAutoColumnWidths({
             table,
             options: {
               ...options,
-              ...(onApply
-                ? {
-                    onApply: function* () {
-                      yield "write";
-                      onApply();
-                    },
-                  }
-                : {}),
+              ...(onApply ? { onApply: toSteps(onApply) } : {}),
+              ...(onDecided ? { onDecided: toSteps(onDecided) } : {}),
             },
           }),
         ])[0],
-      ),
+      );
+      return {
+        ...attached,
+        refresh: () => runLayoutSteps([attached.refresh()]),
+        columnsChanged: () => runLayoutSteps([attached.columnsChanged()]),
+        redistribute: () => runLayoutSteps([attached.redistribute()]),
+        remeasure: () => runLayoutSteps([attached.remeasure()]),
+      };
+    },
   };
 };
 

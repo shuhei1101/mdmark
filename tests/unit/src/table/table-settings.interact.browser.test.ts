@@ -260,3 +260,43 @@ test("test_attach_table_settings_when_click_without_drag", async () => {
   );
   expect(rowOrders(root)[0]).toEqual(["0", "2", "1", "3"]);
 });
+
+// 閉じたパネルのつまみで動かした後は、フォーカスを移さない（正常系）
+test("test_attach_table_settings_when_moved_while_closed", async () => {
+  // 準備
+  const { root } = await openSettings({ markdown: REORDER_TABLE });
+  const grip = gripOf({ root, name: "型" });
+  const focus = vi.spyOn(grip, "focus");
+  const press = (): void => {
+    grip.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowUp",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  };
+  // 実行・検証: 開いたパネルではつまみへ戻す
+  press();
+  expect(focus).toHaveBeenCalledTimes(1);
+  // 実行: Escape で閉じてから、列を元の順へ戻す
+  grip.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
+  const closed = root.querySelector<HTMLElement>(".mdmark-table-settings");
+  expect(closed?.hidden).toBe(true);
+  focus.mockClear();
+  const other = gripOf({ root, name: "名前" });
+  const otherFocus = vi.spyOn(other, "focus");
+  other.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "ArrowUp",
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  // 検証
+  expect(rowOrders(root)[0]).toEqual(["0", "1", "2", "3"]);
+  expect(focus).not.toHaveBeenCalled();
+  expect(otherFocus).not.toHaveBeenCalled();
+});

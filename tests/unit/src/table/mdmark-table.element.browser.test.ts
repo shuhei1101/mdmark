@@ -1,8 +1,14 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { renderTable } from "../../../../src/table/table.part.ts";
 import { elementOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { recordAt } from "../../../value-at.ts";
 import { addStyles } from "../../helpers/dom.ts";
+import { countLayouts } from "../../helpers/layout-steps.ts";
+
+// 描く関数の動きを変えずに、呼ばれた引数を記録する
+vi.mock("../../../../src/table/table.part.ts", { spy: true });
 
 /** 表のカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadElement = () =>
@@ -1102,4 +1108,356 @@ test("test_render_now_when_printed", async () => {
   expect(printing).toBe(true);
   expect(printed).toBe(false);
   expect(document.adoptedStyleSheets).toHaveLength(count);
+});
+
+/** 予約した描画と、その間に予約された描画を、フレームを挟まずに待つ */
+const settle = async (): Promise<void> => {
+  for (let turn = 0; turn < 4; turn += 1) {
+    await new Promise<void>((resolve) => {
+      queueMicrotask(resolve);
+    });
+  }
+};
+
+/** 描いた要素を、指定した数だけ配置する */
+const createDrawn = async (count: number): Promise<StatefulTable[]> => {
+  await loadElement();
+  const tables = Array.from({ length: count }, (): StatefulTable => {
+    const element = createTable();
+    element.columns = columns();
+    element.rows = rows();
+    return element;
+  });
+  await flush();
+  return tables;
+};
+
+/** 先頭の列のセルを描く最初の 1 回だけ `run` を呼ぶ 4 列の定義 */
+const columnsWithFirstRender = (run: () => void) => {
+  let called = false;
+  return columns().map((...[column, index]) =>
+    index === 0
+      ? {
+          ...column,
+          render: ({ value }: { value: unknown }) => {
+            if (!called) {
+              called = true;
+              run();
+            }
+            return String(value);
+          },
+        }
+      : column,
+  );
+};
+
+/** 条件に合う見出しのセルの `offsetWidth` の読み取りで例外を投げ、元に戻す関数を返却する */
+const failHeadWidth = ({
+  when,
+  error,
+}: {
+  when: (head: HTMLElement) => boolean;
+  error: Error;
+}): (() => void) => {
+  const original = defined(
+    Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth"),
+  );
+  Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
+    ...original,
+    get(this: HTMLElement): number {
+      if (this.tagName === "TH" && when(this)) {
+        throw error;
+      }
+      return Number(original.get?.call(this));
+    },
+  });
+  return () => {
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", original);
+  };
+};
+
+/** `window` の `error` イベントの値を記録し、記録と受け取りを取り除く関数を返却する */
+const recordErrors = (): { errors: unknown[]; stop: () => void } => {
+  const errors: unknown[] = [];
+  const onError = (event: ErrorEvent): void => {
+    errors.push(event.error);
+    event.preventDefault();
+  };
+  window.addEventListener("error", onError);
+  return {
+    errors,
+    stop: () => {
+      window.removeEventListener("error", onError);
+    },
+  };
+};
+
+/** 並べ替えの向き（列ごと） */
+const sortStates = (element: HTMLElement): Array<string | null> =>
+  [...element.querySelectorAll("thead th")].map((head) =>
+    head.getAttribute("aria-sort"),
+  );
+
+// 描いている途中で取り除かれた要素は、操作を残さない（正常系）
+test("test_render_now_when_removed_while_rendering", async () => {
+  // 準備
+  await loadElement();
+  const element = createTable();
+  await flush();
+  const listeners = new Map<unknown, unknown>();
+  const added = vi.spyOn(window, "addEventListener");
+  const removed = vi.spyOn(window, "removeEventListener");
+  // 実行
+  element.columns = columnsWithFirstRender(() => {
+    element.remove();
+  });
+  element.rows = rows();
+  await settle();
+  for (const [type, listener] of added.mock.calls) {
+    listeners.set(listener, type);
+  }
+  for (const [, listener] of removed.mock.calls) {
+    listeners.delete(listener);
+  }
+  const attachedCount = added.mock.calls.length;
+  added.mockRestore();
+  removed.mockRestore();
+  element
+    .querySelectorAll("thead th")[3]
+    ?.querySelector<HTMLButtonElement>(".mdmark-sort")
+    ?.click();
+  // 検証
+  expect(shownKeys(element)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
+  expect(attachedCount).toBeGreaterThan(0);
+  expect([...listeners.values()]).toEqual([]);
+  // 実行・検証: ページへ戻すと操作を付けて描き直す
+  document.body.append(element);
+  await flush();
+  sortButton({ element, column: 3 }).click();
+  expect(shownKeys(element)).toEqual(["R2", "R5", "R1", "R3", "R4"]);
+});
+
+// 描いている途中で代入された状態を、次の描画で適用する（正常系）
+test("test_render_now_when_state_assigned_while_rendering", async () => {
+  // 準備
+  await loadElement();
+  const element: StatefulTable = createTable();
+  // 実行
+  element.columns = columnsWithFirstRender(() => {
+    element.state = { sort: { key: "updated", direction: "desc" } };
+  });
+  element.rows = rows();
+  await flush();
+  // 検証
+  expect(sortStates(element)[3]).toBe("descending");
+  expect(shownKeys(element)).toEqual(["R2", "R5", "R1", "R3", "R4"]);
+});
+
+// 表の操作を解除して中を空にし、代入し直すと描く（正常系）
+test("test_discard", async () => {
+  // 準備
+  const [element] = await createDrawn(1);
+  const table: StatefulTable & { discard?: () => void } = defined(element);
+  // 実行
+  table.discard?.();
+  const children = table.childElementCount;
+  table.rows = rows();
+  await flush();
+  sortButton({ element: table, column: 3 }).click();
+  // 検証
+  expect(children).toBe(0);
+  expect(shownKeys(table)).toEqual(["R2", "R5", "R1", "R3", "R4"]);
+});
+
+// 適用する前に失敗した state を次の描画で適用し、途中で代入された state を優先する（正常系）
+test("test_discard_when_state_assigned", async () => {
+  // 準備
+  await loadElement();
+  const { errors, stop } = recordErrors();
+  const failed: StatefulTable = createTable();
+  const reassigned: StatefulTable = createTable();
+  const error = new Error("値の読み取りの失敗");
+  let reads = 0;
+  // 実行: 指定の確認の後の読み取りで失敗させ、行だけを代入し直す
+  failed.columns = columns();
+  failed.state = { sort: { key: "updated", direction: "desc" } };
+  failed.rows = rows().map((...[row, index]) =>
+    index === 0
+      ? {
+          key: row.key,
+          get values() {
+            reads += 1;
+            if (reads > 1) {
+              throw error;
+            }
+            return row.values;
+          },
+        }
+      : row,
+  );
+  await settle();
+  const childrenAfterFailure = failed.childElementCount;
+  failed.rows = rows();
+  await settle();
+  // 実行: 描く途中で別の状態を代入した後に、列の幅の計測で失敗させる
+  let failing = true;
+  const restore = failHeadWidth({
+    when: (head) => {
+      const hit = failing && reassigned.contains(head);
+      failing &&= !hit;
+      return hit;
+    },
+    error,
+  });
+  reassigned.columns = columnsWithFirstRender(() => {
+    reassigned.state = { sort: { key: "title", direction: "asc" } };
+  });
+  reassigned.state = { sort: { key: "updated", direction: "desc" } };
+  reassigned.rows = rows();
+  await settle();
+  restore();
+  stop();
+  // 検証
+  expect(childrenAfterFailure).toBe(0);
+  expect(errors).toEqual([error, error]);
+  expect(sortStates(failed)[3]).toBe("descending");
+  expect(failing).toBe(false);
+  expect(sortStates(reassigned)[0]).toBe("ascending");
+  expect(sortStates(reassigned)[3]).not.toBe("descending");
+});
+
+// 同じマイクロタスクの予約を 1 回にまとめる（正常系）
+test("test_reserve_render_when_reserved_together", async () => {
+  // 準備
+  await loadElement();
+  const tables = Array.from({ length: 3 }, createTable);
+  await flush();
+  const queue = vi.spyOn(globalThis, "queueMicrotask");
+  // 実行
+  for (const element of tables) {
+    element.columns = columns();
+    element.rows = rows();
+  }
+  const queued = queue.mock.calls.length;
+  queue.mockRestore();
+  await flush();
+  // 検証
+  expect(queued).toBe(1);
+  expect(tables.map((element) => bodyRows(element).length)).toEqual([5, 5, 5]);
+});
+
+// 描く間に予約された要素は、次のマイクロタスクで描く（正常系）
+test("test_reserve_render_when_reserved_while_rendering", async () => {
+  // 準備
+  const [drawn] = await createDrawn(1);
+  const other = defined(drawn);
+  const element = createTable();
+  await flush();
+  const shown: string[][] = [];
+  // 実行
+  element.columns = columnsWithFirstRender(() => {
+    other.rows = rows().slice(0, 2);
+  });
+  element.rows = rows();
+  queueMicrotask(() => {
+    shown.push(shownKeys(other));
+    queueMicrotask(() => {
+      shown.push(shownKeys(other));
+    });
+  });
+  await flush();
+  // 検証
+  expect(shown).toEqual([
+    ["R1", "R2", "R3", "R4", "R5"],
+    ["R1", "R2"],
+  ]);
+});
+
+// 要素の数によらず、レイアウトの計算の回数を同じにする（正常系）
+test("test_render_reserved_when_many_elements", async () => {
+  // 準備
+  await loadElement();
+  /** 列の幅とピン止めの状態を持つ要素を並べて描き、描き直して、それぞれの回数を返却する */
+  const drawMany = async (count: number) => {
+    const tables = Array.from(
+      { length: count },
+      (): StatefulTable => createTable(),
+    );
+    await flush();
+    const first = await countLayouts(async () => {
+      for (const element of tables) {
+        element.columns = columns();
+        element.rows = rows().slice(0, 3);
+        element.state = { pinned: ["title"], widths: { owner: 10 } };
+      }
+      await settle();
+    });
+    const again = await countLayouts(async () => {
+      for (const element of tables) {
+        element.rows = rows().slice(1, 4);
+      }
+      await settle();
+    });
+    const keys = tables.map(shownKeys);
+    for (const element of tables) {
+      element.remove();
+    }
+    return { layouts: [first.layouts, again.layouts], keys };
+  };
+  // 実行
+  const two = await drawMany(2);
+  const six = await drawMany(6);
+  // 検証
+  expect(six.layouts).toEqual(two.layouts);
+  expect(six.keys).toEqual(Array.from({ length: 6 }, () => ["R2", "R3", "R4"]));
+});
+
+// 工程の途中で例外が起きた要素だけを片付け、ほかの要素を描き終える（異常系）
+test("test_render_reserved_when_failed_between_steps", async () => {
+  // 準備
+  const tables = await createDrawn(3);
+  const failing = defined(tables[1]);
+  const error = new Error("計測の失敗");
+  const { errors, stop } = recordErrors();
+  const restore = failHeadWidth({
+    when: (head) => failing.contains(head),
+    error,
+  });
+  // 実行
+  for (const element of tables) {
+    element.rows = rows().slice(0, 2);
+  }
+  await settle();
+  restore();
+  stop();
+  // 検証
+  expect(tables.map(shownKeys)).toEqual([["R1", "R2"], [], ["R1", "R2"]]);
+  expect(failing.childElementCount).toBe(0);
+  expect(errors).toEqual([error]);
+});
+
+// 描き始める前に代入し直された要素は、新しい値で 1 回だけ描く（正常系）
+test("test_render_reserved_when_assigned_while_rendering", async () => {
+  // 準備
+  await loadElement();
+  const first = createTable();
+  const second = createTable();
+  await flush();
+  vi.mocked(renderTable).mockClear();
+  // 実行
+  first.columns = columnsWithFirstRender(() => {
+    second.rows = rows().slice(3);
+  });
+  first.rows = rows();
+  second.columns = columns();
+  second.rows = rows().slice(0, 1);
+  await flush();
+  // 検証
+  expect(
+    vi.mocked(renderTable).mock.calls.map(([options]) => options.rowKeys),
+  ).toEqual([
+    ["R1", "R2", "R3", "R4", "R5"],
+    ["R4", "R5"],
+  ]);
+  expect(shownKeys(second)).toEqual(["R4", "R5"]);
 });
