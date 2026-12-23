@@ -68,7 +68,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T11:23:16.571007+00:00'
   - process: 部品設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T11:50:09.187230+00:00'
   - process: 画面設計
     status: skipped
     reason: UI 項目と操作の追加・変更・削除が無く、画面設計『文書』（SCR-472-4）の記載は変わらない。型のバッジの色と図の文字の改行は部品設計で定める
