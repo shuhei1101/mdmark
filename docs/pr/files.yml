@@ -5968,3 +5968,9 @@ files:
   tags:
   - topic:pr
   - pr:1016
+- path: 1026/README.md
+  name: 'PR #1026 目次と概要'
+  description: 'PR #1026「src/files.yaml を YAML として読み取れるように修正し、管理用の YAML の構文を単体テストで検査する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1026
