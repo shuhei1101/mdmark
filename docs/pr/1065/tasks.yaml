@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T19:33:47.946281+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T19:38:49.904284+00:00'
   - process: モック作成
     status: todo
     note: 表のメニューのボタンの場所の取り方（#1062）と、Git グラフのブランチの説明のマーカーの配置場所（#1061）に決める余地があるため、変わる部品のみモックを作り、ユーザーへ確認する
