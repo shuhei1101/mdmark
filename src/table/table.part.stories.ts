@@ -1755,6 +1755,7 @@ export const TreeTypes: Story = {
   parameters: { server: { id: "table" } },
   args: {
     kind: "data",
+    features: "[]",
     columns: '["キー","型","必須","既定","説明"]',
     rows: '[["features.table","bool","✓","true","表の機能のオン・オフ"],["features.html","string","","","埋め込んだ HTML の名前"],["aliases","array","","","エイリアスの元の行"],["theme","object","","","テーマの設定"]]',
     tree: 0,
