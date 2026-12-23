@@ -1,6 +1,6 @@
 ---
 name: setup
-description: 文書のフォルダの mdmark.config.yaml を、キーを 1 つずつ利用者に確認しながら作る・修正する。新しい文書のフォルダで mdmark を使用し始めるときと、文書のフォルダの設定を見直すときに使用する
+description: 文書のフォルダで mdmark を初めて使用する場合と、設定を見直す場合に、そのフォルダの mdmark.config.yaml を、キーを 1 つずつ利用者に確認しながら作成・修正する
 arguments:
   - dir
 argument-hint: "[文書のフォルダ]"
