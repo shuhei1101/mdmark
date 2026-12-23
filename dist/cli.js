@@ -66864,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.16.0+develop.f4c774f";
+  return "v0.16.0+develop.1b219eb";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -68077,9 +68077,10 @@ var mergeSpans = ({
   const spans = values.map(() => columns.map(() => 1));
   const starts = columns.map(() => 0);
   for (let row2 = 1; row2 < values.length; row2++) {
-    const found = columns.findIndex(
-      (...[, index]) => values[row2]?.[index] !== values[starts[index] ?? 0]?.[index]
-    );
+    const found = columns.findIndex((...[, index]) => {
+      const value = values[row2]?.[index];
+      return value === void 0 || value !== values[starts[index] ?? 0]?.[index];
+    });
     const breakAt = found === -1 ? columns.length : found;
     for (const [index] of columns.entries()) {
       if (index >= breakAt) {
@@ -80397,7 +80398,15 @@ var renderTableBody = ({
     drawers.push(cell2.drawer);
     return cell2.html;
   };
-  const head = options.headRows ? renderHeadRows({ headRows: options.headRows, columns, headCell }) : `<tr>${columns.map((...[column, index]) => headCell({ column, index })).join("")}</tr>`;
+  const head = options.headRows ? renderHeadRows({
+    headRows: options.headRows,
+    columns,
+    hidden: /* @__PURE__ */ new Set([
+      ...options.hiddenColumns ?? [],
+      ...options.narrowHidden ?? []
+    ]),
+    headCell
+  }) : `<tr>${columns.map((...[column, index]) => headCell({ column, index })).join("")}</tr>`;
   const order = sortedIndexes(options);
   const shownOrder = order.filter(
     (rowIndex) => rowMatches({ context, row: rows[rowIndex] ?? [], rowIndex })
@@ -81449,9 +81458,27 @@ var renderTreeExample = ({
   const hidden = example.hidden === true;
   return `<div class="mdmark-tree-layout${hidden ? " is-example-hidden" : ""}"><div class="mdmark-tree-bar">${renderTreeTools({ kind: "example", expanded: !hidden, controls: exampleId })}</div>${table2}<aside class="mdmark-tree-example" id="${exampleId}" aria-label="\u898B\u672C: ${escapeHtml2(example.heading)}"${hidden ? " hidden" : ""}>${tabs}</aside></div>`;
 };
+var groupHeadSpan = ({
+  cell: cell2,
+  hidden
+}) => {
+  const span = cell2.colspan ?? 1;
+  if (span <= 1) {
+    return "";
+  }
+  const shown = Array.from(
+    { length: span },
+    (...[, index]) => cell2.column + index
+  ).filter((column) => !hidden.has(column)).length;
+  if (shown === 0) {
+    return ` colspan="${String(span)}" hidden`;
+  }
+  return shown === span ? ` colspan="${String(span)}"` : ` colspan="${String(shown)}" data-colspan="${String(span)}"`;
+};
 var renderHeadRows = ({
   headRows,
   columns,
+  hidden,
   headCell
 }) => {
   const bottom = bottomHeadCells(
@@ -81469,7 +81496,7 @@ var renderHeadRows = ({
       );
       const rowspan = cell2.rowspan ?? 1;
       const colspan = cell2.colspan ?? 1;
-      const spans = `${rowspan > 1 ? ` rowspan="${String(rowspan)}"` : ""}${colspan > 1 ? ` colspan="${String(colspan)}"` : ""}`;
+      const spans = `${rowspan > 1 ? ` rowspan="${String(rowspan)}"` : ""}${groupHeadSpan({ cell: cell2, hidden })}`;
       const scope = colspan > 1 ? "colgroup" : "col";
       if (column >= 0) {
         return headCell({

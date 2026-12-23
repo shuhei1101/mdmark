@@ -121,11 +121,20 @@ export declare const bottomHeadCells: (rows: Array<Array<{
     row: number;
     cell: number;
 } | undefined>;
-/** 表示している行の結合する列の値から、列ごとに隣り合う同じ値の範囲の `rowspan` を決める。範囲の始まりは覆う行の数、続く行は 0。左にある結合する列の範囲の切れ目でも切る */
+/** 表示している行の結合する列の値から、列ごとに隣り合う同じ値の範囲の `rowspan` を決める。範囲の始まりは覆う行の数、続く行は 0。左にある結合する列の範囲の切れ目でも切る。値が `undefined` のセルは前後のどちらの行とも結合しない */
 export declare const mergeSpans: ({ values, columns, }: {
-    values: string[][];
+    values: Array<Array<string | undefined>>;
     columns: number[];
 }) => number[][];
+/** 横に結合した範囲を、表示している列の今の並びで分ける。元の列の位置ごとに、隣り合う部分の最も左の列へ列の数、続く列と隠している列へ 0 を返却する */
+export declare const leftMergeSpans: ({ starts, order, hidden, }: {
+    /** 元の列の位置ごとの、属する範囲の始まりの列の位置（結合していない列は自分の位置） */
+    starts: number[];
+    /** 今の並びの順の、元の列の位置 */
+    order: number[];
+    /** 隠している列の元の位置 */
+    hidden: Set<number>;
+}) => number[];
 /** `data-pin` の位置・行見出しの列の数・ピン止めの動きから、描いた直後に留める列の位置を小さい順に返却する */
 export declare const initialPinnedColumns: ({ pin, rowHeadCount, mode, pinDefault, unpin, }: {
     /** `data-pin` の位置（無ければ空） */
@@ -254,14 +263,10 @@ export declare const columnBounds: ({ nowrap, long, range, longest, longestWord,
 }) => ColumnBounds;
 /** 幅を分ける列 1 つ */
 export type DistributedColumn = ColumnBounds & {
-    /** 読者がつまみで幅を変えた列か（`wanted` の幅のまま分けない） */
-    fixed?: boolean;
     /** 上限まで狭めてよい列か */
     cappable?: boolean;
     /** 狭める下限（px） */
     floor?: number;
-    /** 幅を指定していない場合の最小の幅（px。省くと `min`） */
-    natural?: number;
 };
 /** 列ごとの最小の幅・望む幅と表の見える幅から、列の幅（px）と横にスクロールさせるかと、上限まで狭める列の位置を返却する */
 export declare const distributeColumnWidths: ({ columns, available, cap, }: {
