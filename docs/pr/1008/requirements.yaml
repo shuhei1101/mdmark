@@ -238,7 +238,7 @@ docs:
 scope_out:
   - item: mindstella の回避策の CSS を、追加する指定へ付け替える
     reason: mindstella のリポジトリの作業で、今回追加する指定を前提にするため、この作業 PR には含めない（#993 の「利用側の回避策」）
-    plan: to_file
+    plan: shuhei1101/mindstella#998
   - item: 'base64 でない SVG の data: URL の画像'
     reason: 無害化の処理（DATA_IMAGE_PATTERN）が許可せず、書き出しは base64 のみを使用するため、許可する範囲を広げない
     plan: none
@@ -247,7 +247,7 @@ scope_out:
     plan: '#1006'
   - item: 公開ドキュメント（docs/guide/ の HTMLとPDFにする.md・プレビューを開く.md・部品をカスタム要素で使用する.mark.md）の本文が常体で記載されている
     reason: 規約『文章の書き方』の「ユーザー向け文書の文体」（本文の段落は敬体）に合わないが、ページ全体の書き換えになり、今回の要望に含まれない
-    plan: to_file
+    plan: '#1012'
   - item: '実装済みの行に status: planned が残っている（docs/screen/SCR-472-1.ts.yaml の elements、docs/module/MOD-472-110.ts.yaml の functions、docs/config/CFG-472-3.yaml の settings）'
     reason: フェーズ『実装』の「実装した行の status を除く」に合わないが、この作業 PR より前からの記載で、今回の要望に含まれない
-    plan: to_file
+    plan: '#1013'
