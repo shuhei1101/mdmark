@@ -571,7 +571,7 @@ styles:
       - class_name: .map-axis-caption・.map-axis-task・.map-axis-wire-label
         target: Git グラフの commit の下の文字・ジャーニーのタスク名・ブロック図の線のラベル
         value: '`white-space: pre-line` を加える。幅は変えない'
-      - class_name: .map-group-head:has(.is-multiline)・.map-disclosure
+      - class_name: .map-group-head.is-multiline・.map-disclosure
         target: 折り返したタイトルの行と開閉のボタン
         value: '開いたグループのタイトルの行は `right: 30px; z-index: 1`（`MAP_LAYOUT.groupTitleDragInset` と合わせ、線より前面に描く）。ボタンと説明のマーカーは `flex-shrink: 0`'
       - class_name: .map-mindmap-item.map-mindmap-filled

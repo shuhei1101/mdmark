@@ -378,7 +378,7 @@ functions:
       | ノードの名前・線のラベル・開いたグループのタイトル | 改行の文字のまま出す |
       | 閉じたグループのタイトル・`aria-label`・`title`・ツールチップの見出しとまとめた線の並び | `toSingleLineLabel` で 1 行にする |
 
-      開いたグループの面に、`layout` の `titleHeight` を `--map-group-title-height` として指定する。`titleHeight` が `MAP_LAYOUT.groupTitle` より大きいタイトル（描いて 2 行以上のタイトル）に class `is-multiline` を付ける。`nodeParts` の `nameRow` を持つノードには、その高さを `--map-name-row` として指定し、`layout` のノードの `label` が改行の文字を持てば class `map-multiline-name` を付ける
+      開いたグループの面に、`layout` の `titleHeight` を `--map-group-title-height` として指定する。`titleHeight` が `MAP_LAYOUT.groupTitle` より大きいタイトル（描いて 2 行以上のタイトル）と、そのタイトルの行（`.map-group-head`）に class `is-multiline` を付ける。`nodeParts` の `nameRow` を持つノードには、その高さを `--map-name-row` として指定し、`layout` のノードの `label` が改行の文字を持てば class `map-multiline-name` を付ける
     scope: public
     callees:
       - MOD-747-1#functions[textColorOn]
@@ -551,7 +551,7 @@ functions:
         summary: 改行を持つ名前・線のラベル・グループのタイトル
         condition: 全て 2 行の、説明を持つノード・線のラベル・開いたグループ・閉じたグループ
         mock: なし
-        expected: 名前・ラベル・開いたグループのタイトルが改行の文字を持ち、グループの面の `--map-group-title-height` が 48px で、タイトルが `is-multiline` を持つ。全ての `aria-label`・ツールチップの見出し・閉じたグループのタイトルは空白
+        expected: 名前・ラベル・開いたグループのタイトルが改行の文字を持ち、グループの面の `--map-group-title-height` が 48px で、タイトルとタイトルの行が `is-multiline` を持つ。全ての `aria-label`・ツールチップの見出し・閉じたグループのタイトルは空白
       - name: test_render_map_flow_when_beside_label_lines
         case: 正常
         summary: 線の横に置く、改行を持つラベル
