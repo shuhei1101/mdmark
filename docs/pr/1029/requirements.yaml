@@ -5,3 +5,5 @@ scope_out:
   - item: docs/guide/files.yml・docs/pr/files.yml の「ときに参照する」を「際に参照する」に統一する
     reason: 全ての行が 1 文で記載済みで、起点 Issue の要望に含まれない。project-index.yaml の案内も、ガイドの行の「〜ときに参照する」で該当ページを選ぶよう伝えているため対応しない
     plan: none
+use_cases: []
+docs: []
