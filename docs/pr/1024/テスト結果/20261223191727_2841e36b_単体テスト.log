@@ -1,0 +1,387 @@
+# 単体テスト（Red）。追加・変更した単体テストを持つファイルのみを実行した
+# fail 14 件は、全て実装が無いことによる
+# 実装の前から pass した追加・変更のテスト（振る舞いが 37ca4922d 時点のコードに既にある）:
+# - test_distribute_column_widths_when_capped_floor: src/table/table.logic.ts の distributeColumnWidths（上限と下限）
+# - test_attach_auto_column_widths_when_resized_narrower: src/table/table-width.interact.ts の markCapped と write
+# - test_attach_print_when_tree_disabled: src/print.ts の isEnabled の確認
+# - test_attach_tables_when_merged_detached: src/table/table.interact.ts の後片付け（列の表示と originalMerges）
+# - test_column_heads_of_when_grouped_column_hidden: src/table/table.interact.ts の columnHeadsOf（colSpan を変えない間は成り立つ。変更後の退行を検出する）
+
+$ npx vitest run --project unit-browser tests/unit/src/table/table.interact.browser.test.ts tests/unit/src/table/table-width.interact.browser.test.ts tests/unit/src/print.browser.test.ts tests/unit/src/map/flow-view.browser.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-table-and-map-display-defects
+
+ ❯ |unit-browser (chromium)| tests/unit/src/print.browser.test.ts (8 tests | 1 failed) 375ms
+   × test_attach_print_when_filtered_tree 146ms
+stderr | tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_width_restored
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts (32 tests | 1 failed) 1729ms
+   × test_attach_auto_column_widths_when_width_restored 345ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts (144 tests | 10 failed) 3400ms
+   × test_merge_spans_when_excluded 102ms
+   × test_left_merge_spans 65ms
+   × test_left_merge_spans_when_hidden 66ms
+   × test_left_merge_spans_when_separated 53ms
+   × test_attach_tables_when_left_merged_column_hidden 72ms
+   × test_attach_tables_when_left_merged_column_reordered 62ms
+   × test_attach_tables_when_left_merged_without_columns 70ms
+   × test_attach_tables_when_left_merged_reordered_without_columns 66ms
+   × test_attach_tables_when_grouped_head_column_hidden 97ms
+   × test_attach_tables_when_grouped_head_rendered_hidden 71ms
+ ❯ |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts (29 tests | 1 failed) 3133ms
+   × test_attach_map_flow_when_name_wraps_more_lines 82ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/print.browser.test.ts > test_attach_print_when_filtered_tree
+AssertionError: expected [ false, true, false, true, false ] to deeply equal [ false, true, true, true, false ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/print.browser.test.ts/test_attach_print_when_filtered_tree.png
+
+- Expected
++ Received
+
+  [
+    false,
+    true,
+-   true,
++   false,
+    true,
+    false,
+  ]
+
+ ❯ tests/unit/src/print.browser.test.ts:290:28
+    288|   window.dispatchEvent(new Event("beforeprint"));
+    289|   // 検証
+    290|   expect(hiddenRows(root)).toEqual([false, true, true, true, false]);
+       |                            ^
+    291|   // 実行
+    292|   window.dispatchEvent(new Event("afterprint"));
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_name_wraps_more_lines
+AssertionError: expected 5 to be greater than 5
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/flow-view.browser.test.ts/test_attach_map_flow_when_name_wraps_more_lines.png
+
+ ❯ tests/unit/src/map/flow-view.browser.test.ts:809:22
+    807|   // 検証
+    808|   const long = boxOf("a");
+    809|   expect(long.lines).toBeGreaterThan(estimated);
+       |                      ^
+    810|   expect(Math.abs(long.height - leafHeight(long.lines))).toBeLessThanO…
+    811|   expect(boxOf("b")).toEqual({ height: leafHeight(2), lines: 2 });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_width_restored
+AssertionError: expected 140 to be less than or equal to 1
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_width_restored.png
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:1719:9
+    1717|       expect(
+    1718|         Math.abs((widths()[index] ?? 0) - (before.widths[index] ?? 0)),
+    1719|       ).toBeLessThanOrEqual(1);
+       |         ^
+    1720|       expect(
+    1721|         Math.abs((autoWidths()[index] ?? 0) - (before.autoWidths[index…
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:1716:12
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_merge_spans_when_excluded
+AssertionError: expected [ [ 1 ], [ 2 ], [ +0 ], [ 2 ], [ +0 ] ] to deeply equal [ [ 1 ], [ 1 ], [ 1 ], [ 2 ], [ +0 ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_merge_spans_when_excluded.png
+
+- Expected
++ Received
+
+@@ -1,14 +1,14 @@
+  [
+    [
+      1,
+    ],
+    [
+-     1,
++     2,
+    ],
+    [
+-     1,
++     0,
+    ],
+    [
+      2,
+    ],
+    [
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:2951:17
+    2949|   });
+    2950|   // 検証
+    2951|   expect(spans).toEqual([[1], [1], [1], [2], [0]]);
+       |                 ^
+    2952| });
+    2953|
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_left_merge_spans
+TypeError: leftMergeSpans is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_left_merge_spans.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:2959:17
+    2957|   const { leftMergeSpans } = await loadLogic();
+    2958|   // 実行
+    2959|   const spans = leftMergeSpans({
+       |                 ^
+    2960|     starts: [0, 1, 1, 1],
+    2961|     order: [0, 1, 2, 3],
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_left_merge_spans_when_hidden
+TypeError: leftMergeSpans is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_left_merge_spans_when_hidden.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:2974:5
+    2972|   // 実行
+    2973|   const spans = [[1], [2], [1, 2, 3]].map((hidden) =>
+    2974|     leftMergeSpans({
+       |     ^
+    2975|       starts: [0, 1, 1, 1],
+    2976|       order: [0, 1, 2, 3],
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:2973:39
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_left_merge_spans_when_separated
+TypeError: leftMergeSpans is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_left_merge_spans_when_separated.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:2994:5
+    2992|   // 実行
+    2993|   const spans = [[], [3]].map((hidden) =>
+    2994|     leftMergeSpans({
+       |     ^
+    2995|       starts: [0, 1, 1, 3],
+    2996|       order: [0, 1, 3, 2],
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:2993:27
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_left_merged_column_hidden
+AssertionError: expected { hidden: false, colspan: '2', …(1) } to deeply equal { hidden: false, colspan: null, …(1) }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_left_merged_column_hidden.png
+
+- Expected
++ Received
+
+  {
+-   "colspan": null,
++   "colspan": "2",
+    "hidden": false,
+    "rowspan": null,
+  }
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:5755:63
+    5753|   // 実行・検証: 件数を隠す
+    5754|   clickEye({ root, column: 2 });
+    5755|   expect(spanState(mergedCells({ root, branch: "仙台" }).shop)).toEqual(
+       |                                                               ^
+    5756|     SINGLE_CELL,
+    5757|   );
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_left_merged_column_reordered
+AssertionError: expected { hidden: false, colspan: '2', …(1) } to deeply equal { hidden: false, colspan: null, …(1) }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_left_merged_column_reordered.png
+
+- Expected
++ Received
+
+  {
+-   "colspan": null,
++   "colspan": "2",
+    "hidden": false,
+    "rowspan": null,
+  }
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:5782:27
+    5780|   // 検証
+    5781|   const { shop, count } = mergedCells({ root, branch: "仙台" });
+    5782|   expect(spanState(shop)).toEqual(SINGLE_CELL);
+       |                           ^
+    5783|   expect(spanState(count)).toEqual(SINGLE_CELL);
+    5784|   expect(
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_left_merged_without_columns
+AssertionError: 付けた直後: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_left_merged_without_columns.png
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ expectMerged tests/unit/src/table/table.interact.browser.test.ts:5805:33
+    5803|     const { shop, count } = mergedCells({ root, branch: "仙台" });
+    5804|     expect(shop.getAttribute("colspan"), label).toBe("2");
+    5805|     expect(count.hidden, label).toBe(true);
+       |                                 ^
+    5806|   };
+    5807|   // 検証
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:5808:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_left_merged_reordered_without_columns
+AssertionError: expected { hidden: false, colspan: '2', …(1) } to deeply equal { hidden: false, colspan: null, …(1) }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_left_merged_reordered_without_columns.png
+
+- Expected
++ Received
+
+  {
+-   "colspan": null,
++   "colspan": "2",
+    "hidden": false,
+    "rowspan": null,
+  }
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:5832:27
+    5830|   moveColumnByKey({ root, column: 2, key: "ArrowDown" });
+    5831|   const { shop, count } = mergedCells({ root, branch: "仙台" });
+    5832|   expect(spanState(shop)).toEqual(SINGLE_CELL);
+       |                           ^
+    5833|   expect(spanState(count)).toEqual(SINGLE_CELL);
+    5834|   // 実行・検証
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_grouped_head_column_hidden
+AssertionError: expected [ true, 2 ] to deeply equal [ false, 1 ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_grouped_head_column_hidden.png
+
+- Expected
++ Received
+
+  [
+-   false,
+-   1,
++   true,
++   2,
+  ]
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:5861:41
+    5859|   // 実行・検証: 件数を隠す
+    5860|   clickEye({ root, column: 1 });
+    5861|   expect([group.hidden, group.colSpan]).toEqual([false, 1]);
+       |                                         ^
+    5862|   expect(topHead({ root, text: "備考" }).hidden).toBe(false);
+    5863|   // 実行・検証: 金額も隠す
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_grouped_head_rendered_hidden
+AssertionError: expected [ 2, 2 ] to deeply equal [ 1, 1 ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_grouped_head_rendered_hidden.png
+
+- Expected
++ Received
+
+  [
+-   1,
+-   1,
++   2,
++   2,
+  ]
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:5904:46
+    5902|   const groups = ["上期", "下期"].map((text) => topHead({ root, text }));
+    5903|   // 検証
+    5904|   expect(groups.map((cell) => cell.colSpan)).toEqual([1, 1]);
+       |                                              ^
+    5905|   // 実行
+    5906|   clickEye({ root, column: 3 });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1385bb1c:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  13 failed | 200 passed (213)
+   Start at  19:17:20
+   Duration  5.00s (tests 72%, import 24%, worker 4%)
+
+
+$ npx vitest run --project unit tests/unit/src/table/table.part.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-table-and-map-display-defects
+
+ ❯ |unit| tests/unit/src/table/table.part.test.ts (70 tests | 1 failed) 103ms
+   × test_render_table_when_merged_header_hidden 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_merged_header_hidden
+AssertionError: expected '<th colspan="2" scope="colgroup">' to contain 'data-colspan="2"'
+
+Expected: "data-colspan="2""
+Received: "<th colspan="2" scope="colgroup">"
+
+ ❯ tests/unit/src/table/table.part.test.ts:1015:17
+    1013|   for (const group of partly.groups) {
+    1014|     const [tag = ""] = group.match(/^<th\b[^>]*>/) ?? [];
+    1015|     expect(tag).toContain('data-colspan="2"');
+       |                 ^
+    1016|     expect(tag).not.toContain(' colspan="2"');
+    1017|     expect(tag).not.toMatch(/\shidden\b/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 69 passed (70)
+   Start at  19:17:26
+   Duration  193ms (tests 81%, import 9%, transform 8%, worker 2%)
+
