@@ -5262,11 +5262,11 @@ test("test_attach_tables_when_many_tables", async () => {
   expect(six.root.querySelectorAll("table[data-auto-width]")).toHaveLength(6);
 });
 
-/** 先頭の列を最初から留め、表のメニューと行の詳細を持つ、横にはみ出す 5 列の表を、指定した数だけ並べた Markdown */
+/** 先頭の列を最初から留め、集計の行・表のメニュー・行の詳細を持つ、横にはみ出す 5 列の表を、指定した数だけ並べた Markdown */
 const manyPinnedTables = (count: number): string =>
   Array.from({ length: count }, () =>
     [
-      '<!-- table: {"kind": "data", "features": {"columns": {}}, "columns": {"列1": {"pinned": true}}} -->',
+      '<!-- table: {"kind": "data", "features": {"columns": {}}, "columns": {"列1": {"pinned": true}, "列2": {"total": [{"calc": "count"}]}}} -->',
       "",
       "| 列1 | 列2 | 列3 | 列4 | 列5 |",
       "| --- | --- | --- | --- | --- |",
@@ -5283,7 +5283,7 @@ const manyPinnedTables = (count: number): string =>
     ].join("\n"),
   ).join("\n");
 
-// 最初から留める列・表のメニュー・行の詳細を持つ表でも、レイアウトの計算の回数が増えない（正常系）
+// 最初から留める列・集計の行・表のメニュー・行の詳細を持つ表でも、レイアウトの計算の回数が増えない（正常系）
 test("test_attach_tables_when_many_pinned_tables", async () => {
   // 準備
   addStyles();
@@ -5311,6 +5311,9 @@ test("test_attach_tables_when_many_pinned_tables", async () => {
     ).toBe(false);
     expect(head.classList.contains("is-pinned-col")).toBe(true);
     expect(head.style.left).toBe("0px");
+    const total = defined(table.tFoot?.rows[0]?.cells[0]);
+    expect(total.classList.contains("is-pinned-col")).toBe(true);
+    expect(total.style.left).toBe("0px");
     expect(wrapper.style.getPropertyValue("--mdmark-table-menu-top")).toMatch(
       /px$/,
     );
