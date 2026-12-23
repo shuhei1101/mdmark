@@ -1049,3 +1049,28 @@ test("test_render_now_when_app_page_clamped_once", async () => {
   expect(details).toHaveLength(0);
   expect(pagerPage(element)).toBe("2 / 3");
 });
+
+// 列を並べ替えた後に行を入れ替えても、render の結果をその列のセルに描く（正常系）
+test("test_render_now_when_app_rows_replaced_after_reorder", async () => {
+  // 準備
+  const element = await createAppTable({ features: { reorder: {} } });
+  element.columns = appColumns().map((column) =>
+    column.key === "owner"
+      ? {
+          ...column,
+          render: ({ value }: { value: unknown }) => `担当:${String(value)}`,
+        }
+      : column,
+  );
+  element.state = { order: ["title", "owner", "state", "updated"] };
+  await flush();
+  const redraws = countRedraws(element);
+  // 実行
+  element.rows = [appRow({ key: "R3", owner: "田中" })];
+  await flush();
+  // 検証
+  expect(redraws()).toBe(0);
+  expect(
+    [...(bodyRows(element)[0]?.cells ?? [])].map((cell) => cell.textContent),
+  ).toEqual(["R3", "担当:田中", "進行中", "2026-11-20"]);
+});

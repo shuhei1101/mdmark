@@ -1546,3 +1546,60 @@ test("test_attach_auto_column_widths_when_remeasured", async () => {
   expect(head.offsetWidth).toBe(width);
   expect(head.style.width).toBe("200px");
 });
+
+// 隠していた上限を超える列を表示すると、上限まで狭めて is-capped を付け、ほかの列の幅を変えない（正常系）
+test("test_attach_auto_column_widths_when_capped_column_shown", async () => {
+  // 準備
+  addStyles();
+  const { attachAutoColumnWidths } = await loadTableWidth();
+  const { root } = createRoot(CAPPED_TABLE);
+  const { wrapper, table, scroller, headCells } = tableParts(root);
+  setScrollerWidth({ root, scroller, width: 360 });
+  /** 参照先の列の見出しとセルの `hidden` を切り替える */
+  const setUrlHidden = (hidden: boolean): void => {
+    for (const row of table.rows) {
+      defined(row.cells[3]).hidden = hidden;
+    }
+  };
+  setUrlHidden(true);
+  const attached = attachAutoColumnWidths({
+    table,
+    options: {
+      wrapper,
+      scroller,
+      headCells,
+      longColumnMin: 45,
+      columnMaxRatio: 0.8,
+    },
+  });
+  detachers.push(attached.detach);
+  const others = [0, 1, 2, 4];
+  const before = others.map((column) => autoWidthOf(headCells[column]));
+  // 実行
+  setUrlHidden(false);
+  attached.columnsChanged();
+  // 検証
+  expect(autoWidthOf(headCells[3])).toBe(Math.ceil(scroller.clientWidth * 0.8));
+  expect(isCappedColumn({ table, column: 3 })).toBe(true);
+  expect(others.map((column) => autoWidthOf(headCells[column]))).toEqual(
+    before,
+  );
+});
+
+// 列を並べ替えた行でも、元の列の位置のセルを返却する（正常系）
+test("test_cell_of_column", async () => {
+  // 準備
+  const { cellOfColumn } = await loadTableWidth();
+  const table = document.createElement("table");
+  table.innerHTML =
+    '<tbody><tr><td>A</td><td>B</td></tr><tr><td data-col="1">B</td><td data-col="0">A</td></tr></tbody>';
+  const [plain, reordered] = [...table.rows];
+  // 実行・検証
+  expect(cellOfColumn({ row: defined(plain), column: 1 })?.textContent).toBe(
+    "B",
+  );
+  expect(
+    cellOfColumn({ row: defined(reordered), column: 1 })?.textContent,
+  ).toBe("B");
+  expect(cellOfColumn({ row: defined(reordered), column: 2 })).toBeUndefined();
+});
