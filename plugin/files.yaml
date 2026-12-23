@@ -1,61 +1,61 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v8.4.0/schemas/knowledge-files.schema.yaml
 files:
   - path: .claude-plugin/plugin.json
-    description: モジュール構成『ClaudeCodeプラグイン / プラグインのビルド』のうち「名前・説明・バージョン（バージョンはビルドが記載する）」を受け持つ。プラグインの配布物の作り方を変えるときに参照する。
+    description: モジュール構成『ClaudeCodeプラグイン / プラグインのビルド』のうち「名前・説明・バージョン（バージョンはビルドが記載する）」を受け持ち、プラグインの配布物の作り方を変える際に参照する。
     tags: [topic:プラグイン, tool:claude-code, tool:esbuild]
     related:
       - to: MOD-472-14
         type: implements
   - path: .mcp.json
-    description: 'モジュール構成『ClaudeCodeプラグイン / プラグインのビルド』のうち「type: http で http://127.0.0.1:${MDMARK_PORT:-8782}/mcp につなぐ」を受け持つ。プラグインの配布物の作り方を変えるときに参照する。'
+    description: 'モジュール構成『ClaudeCodeプラグイン / プラグインのビルド』のうち「type: http で http://127.0.0.1:${MDMARK_PORT:-8782}/mcp につなぐ」を受け持ち、プラグインの配布物の作り方を変える際に参照する。'
     tags: [topic:プラグイン, tool:claude-code, tool:esbuild, tool:mcp]
     related:
       - to: MOD-472-14
         type: implements
   - path: content/prompts/hooks/session-start-not-listening.yaml
-    description: モジュール構成『ClaudeCodeプラグイン / SessionStartのフック』のうち「常駐サーバーが待ち受けていないときの文」を受け持つプロンプトファイル。SessionStart で入れる文を変えるときに参照する。
+    description: モジュール構成『ClaudeCodeプラグイン / SessionStartのフック』のうち「常駐サーバーが待ち受けていないときの文」を受け持つプロンプトファイルで、SessionStart で入れる文を変える際に参照する。
     tags: [topic:プラグイン, topic:フック, topic:プロンプト, tool:claude-code]
     related:
       - to: MOD-472-3
         type: implements
   - path: content/prompts/hooks/session-start-port-invalid.yaml
-    description: モジュール構成『ClaudeCodeプラグイン / SessionStartのフック』のうち「MDMARK_PORT が使用できない値のときの文」を受け持つプロンプトファイル。SessionStart で入れる文を変えるときに参照する。
+    description: モジュール構成『ClaudeCodeプラグイン / SessionStartのフック』のうち「MDMARK_PORT が使用できない値のときの文」を受け持つプロンプトファイルで、SessionStart で入れる文を変える際に参照する。
     tags: [topic:プラグイン, topic:フック, topic:プロンプト, tool:claude-code]
     related:
       - to: MOD-472-3
         type: implements
   - path: content/prompts/hooks/guide-notice.yaml
-    description: モジュール構成『ClaudeCodeプラグイン / フック / guide-notice.ts』のうち「記法のルールの参照の案内の文」を受け持つプロンプトファイル。案内の文を変えるときに参照する。
+    description: モジュール構成『ClaudeCodeプラグイン / フック / guide-notice.ts』のうち「記法のルールの参照の案内の文」を受け持つプロンプトファイルで、案内の文を変える際に参照する。
     tags: [topic:プラグイン, topic:フック, topic:プロンプト, tool:claude-code]
     related:
       - to: MOD-472-349
         type: implements
   - path: guide-index.yaml
-    description: モジュール構成『ClaudeCodeプラグイン / プラグインのビルド』のうち「ガイドの索引の原本」を受け持つ。プラグインの配布物の作り方を変えるときに参照する。
+    description: モジュール構成『ClaudeCodeプラグイン / プラグインのビルド』のうち「ガイドの索引の原本」を受け持ち、プラグインの配布物の作り方を変える際に参照する。
     tags: [topic:プラグイン, tool:claude-code, tool:esbuild, topic:ガイド]
     related:
       - to: MOD-472-14
         type: implements
   - path: hooks/hooks.json
-    description: モジュール構成『ClaudeCodeプラグイン / プラグインのビルド』のうち「`project_dir` を使用するツールの PreToolUse で scripts/pre-tool-use.js、`Write|Edit` の PreToolUse・UserPromptSubmit・PreCompact で scripts/guide-notice.js を実行する」を受け持つ。プラグインの配布物の作り方を変えるときに参照する。
+    description: モジュール構成『ClaudeCodeプラグイン / プラグインのビルド』のうち「`project_dir` を使用するツールの PreToolUse で scripts/pre-tool-use.js、`Write|Edit` の PreToolUse・UserPromptSubmit・PreCompact で scripts/guide-notice.js を実行する」を受け持ち、プラグインの配布物の作り方を変える際に参照する。
     tags: [topic:プラグイン, tool:claude-code, tool:esbuild]
     related:
       - to: MOD-472-14
         type: implements
   - path: settings.sample.yaml
-    description: モジュール構成『ClaudeCodeプラグイン / セットアップ / 書き込み』のうち「端末の設定の雛形」を受け持つ。端末の設定のキーを変えるときに参照する。
+    description: モジュール構成『ClaudeCodeプラグイン / セットアップ / 書き込み』のうち「端末の設定の雛形」を受け持ち、端末の設定のキーを変える際に参照する。
     tags: [topic:プラグイン, topic:設定, tool:claude-code]
     related:
       - to: MOD-472-10
         type: implements
   - path: skills/global-setup/SKILL.md
-    description: '`/mdmark:global-setup` のスキルの本文。端末の設定と常駐サーバーを用意する手順を変えるときに参照する。'
+    description: '`/mdmark:global-setup` のスキルの本文で、端末の設定と常駐サーバーを用意する手順を変える際に参照する。'
     tags: [topic:プラグイン, topic:スキル, tool:claude-code]
     related:
       - to: MOD-472-9
         type: implements
   - path: skills/setup/SKILL.md
-    description: '`/mdmark:setup` のスキルの本文。文書のフォルダの設定を作る手順を変えるときに参照する。'
+    description: '`/mdmark:setup` のスキルの本文で、文書のフォルダの設定を作る手順を変える際に参照する。'
     tags: [topic:プラグイン, topic:スキル, tool:claude-code]
     related:
       - to: MOD-472-9
