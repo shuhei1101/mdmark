@@ -137,6 +137,10 @@ classes:
         access: private
         default: 'false'
         description: 描いている途中でページから取り除かれたか。`disconnectedCallback` で `true` にし、表を描き始める際に `false` にする
+      - name: renderingState
+        type: MdmarkTableState | undefined
+        access: private
+        description: 描いている途中の、適用している `assignedState`。描く処理が例外を投げた際に `discard` が戻す。全ての操作を付け終えたら `undefined` にする
     methods:
       - name: connectedCallback
         title: ページに入った
@@ -194,7 +198,7 @@ classes:
           2-2. `rowProcessing` が `app` で、`structureChanged` が `false` で、`assignedState` が無く、`detach` があり（操作を付けたままの表）、`checkTableSpec` が誤りを返却しない場合に限り（`rows`・`totalRows` のみを代入し直した）、`detach` を呼ばずに部分更新する。`cancelTableEdit` で編集中のセルを通知せずに取り消し、`toTableOptions` の結果で `renderPlainTable` を呼び、その `tbody` の中身の HTML と `totalRows` と、`applyCellRenderers` を呼ぶ `beforeMeasure` で `replaceTableRows` の工程を進めて終える。書き込みの工程へ進んだ際の `pending` とページにあるかの確認は、2 と同じ
           3. `checkTableSpec`（`editCaret`・`pageSize`・`rowProcessing`・`totalRows` も指定する）が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice({ name: issue.path, source: "table-data", reason: issue.reason })` にして終える
           4. `edits` を重ねた行のデータと戻す状態の `pinned`（戻す状態が無ければ指定しない）と `pageSize`（`null` は指定しない）と `rowProcessing`・`totalRows` で `toTableOptions` を呼び、要素の中を `div.mdmark` の中の `renderTable({ ...options, body: renderPlainTable(options) })` にする（記法の表と同じく、操作を付ける前の表を囲みの中に配置する）
-          5. 4 の前に、`assignedState` を `undefined`、`renderedPageSize` を今の `pageSize`、`structureChanged` と `left` を `false` にする（描く間に代入された値を次の描画で使用するため）。`applyCellRenderers` を呼び、`attachTablesSteps`（`pinMode` は `each`、`narrowTarget` は要素自身、`rowProcessing`・`totalRows` は要素の値。列の幅の自動の計算とつまみも付く）・`attachTableRows`・`attachTablePrint` を付け、戻す状態を `restoreTableStateSteps({ wrapper, state })` で戻した後に `attachStickyRowsSteps` を付ける（状態を戻して変わった表の高さで、留める位置を測る）。付けるたびに、解除する関数を `detach` に加える。描く間に要素がページから取り除かれていれば（`left` が `true`）、`detach` を呼んで終える。`rowProcessing` が `app` でない表は、前の表から戻したとき、`currentPageOf(wrapper)` が前のページと違えば `mdmark-table-state` を 1 回送信する（`assignedState` で描いたときは送信しない）。`app` の表はこの送信をせず、ページを合わせた通知は `attachTables` の `onStateChange` のみが行う（`assignedState` で描いた場合も含む）。`attachTables` の `onStateChange` は、`toPublicState({ state: captureTableState(wrapper), emPx })` を `detail` にした `mdmark-table-state` を `bubbles`・`composed` で送信する
+          5. 4 の前に、`assignedState` を `renderingState` に移して `undefined`、`renderedPageSize` を今の `pageSize`、`structureChanged` と `left` を `false` にする（描く間に代入された値を次の描画で使用するため）。`applyCellRenderers` を呼び、`attachTablesSteps`（`pinMode` は `each`、`narrowTarget` は要素自身、`rowProcessing`・`totalRows` は要素の値。列の幅の自動の計算とつまみも付く）・`attachTableRows`・`attachTablePrint` を付け、戻す状態を `restoreTableStateSteps({ wrapper, state })` で戻した後に `attachStickyRowsSteps` を付ける（状態を戻して変わった表の高さで、留める位置を測る）。付けるたびに、解除する関数を `detach` に加える。全て付け終えたら `renderingState` を `undefined` にする。描く間に要素がページから取り除かれていれば（`left` が `true`）、`detach` を呼んで終える。`rowProcessing` が `app` でない表は、前の表から戻したとき、`currentPageOf(wrapper)` が前のページと違えば `mdmark-table-state` を 1 回送信する（`assignedState` で描いたときは送信しない）。`app` の表はこの送信をせず、ページを合わせた通知は `attachTables` の `onStateChange` のみが行う（`assignedState` で描いた場合も含む）。`attachTables` の `onStateChange` は、`toPublicState({ state: captureTableState(wrapper), emPx })` を `detail` にした `mdmark-table-state` を `bubbles`・`composed` で送信する
           6. `attachTableRows` に指定する通知先は、描いた時点の `spec` を閉じ込めず、呼ぶたびに要素の今の `columns`・`rows`（`edits` を重ねた行）と `features` から行・値・`checkNewRowKey` の `rows` を参照する。`features.add.keyTitle` があれば `attachTableRows` に `addInput` を指定する。`addInput.fields` は、`hidden` が `true` でなく `addInput` が `false` でない列のキーと列名を `columns` の順に並べる。`onSubmit` は `checkNewRowKey`（`emptyKeyMessage`・`duplicateKeyMessage` は `features.add` の値）が誤りの文言を返却したら `error`、`validateKey` が例外を投げたら `console.error` に出して `kept`、誤りが無ければ `cancelable` の `mdmark-row-add`（`detail` は `{ key, values }`）を送信して取り消されたら `kept`、取り消されなければ `added` を返却する。`attachTableRows` の通知先は、`mdmark-row-click`・`mdmark-row-add`（`keyTitle` を持たないときは `detail` が空のオブジェクト）を `bubbles`・`composed` の `CustomEvent` で送信し、`mdmark-cell-edit` を `cancelable` も付けて送信して `dispatchEvent` の戻り値を返却する。`true` のときは `edits` に入れる。`editCaretOf` は表示している列の番号の `columns[].editCaret`、無ければ `editCaret`、無ければ `select` を返却する
         unit_tests:
           - name: test_render_now
@@ -401,7 +405,7 @@ classes:
       - name: discard
         title: 描画の失敗を片付ける
         kind: メソッド
-        summary: 描く処理が例外を投げた後に、`detach` を呼んで付けた分の操作を解除し、要素の中を空にして `structureChanged` を `true` にする
+        summary: 描く処理が例外を投げた後に、`detach` を呼んで付けた分の操作を解除し、要素の中を空にして、適用する前の `state` を次の描画に残す
         returns:
           type: void
           description: '-'
@@ -413,12 +417,21 @@ classes:
             condition: 描いた要素で `discard` を呼び、続けて `rows` を代入し直す
             mock: なし
             expected: '`discard` の後は子の要素が無い。代入し直した後は `table` を描き、並べ替えのボタンで行が並ぶ'
+          - name: test_discard_when_state_assigned
+            case: 正常
+            summary: 適用する前に失敗した state を、次の描画で適用する
+            condition: 並べ替えを持つ `state` と、2 回目以降の読み取りで例外を投げる getter を持つ行を同じマイクロタスクで代入して失敗させ、続けて正しい `rows` のみを代入し直す。別の要素では、失敗する描画の途中（先に描くセルの `render`）で別の並べ替えを持つ `state` を代入する
+            mock: '`window` の `error` イベントを記録して `preventDefault()` する。別の要素の失敗は、`HTMLElement.prototype` の `offsetWidth` を、最初の描画の間のみその要素の中の `th` で例外を投げる getter に差し替えて起こす'
+            expected: 1 つ目は、代入した並べ替えの `th` が `aria-sort` を持つ。別の要素は、途中で代入した方の並べ替えになる
         refs:
           - to: IF-793-1
             item: constraints[複数の表をまとめて描く]
             type: requires
             when: メソッド `discard` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「複数の表をまとめて描く」を守っているかを確認する。
         status: planned
+        process: |-
+          1. `detach` を呼び、要素の中を空にして、`structureChanged` を `true` にする
+          2. 描く間に `state` が代入し直されていなければ（`assignedState` が `undefined`）、`assignedState` を `renderingState` に戻し、正しい指定を代入し直した際に適用する。`state` を代入せずに、前の表から記録した状態（読者が変えた並べ替えなど）は、データの誤りの通知ブロックを描いた場合と同じく失われる
     refs:
       - to: IF-793-1
         type: requires
@@ -466,6 +479,19 @@ functions:
       type: void
       description: '-'
     status: planned
+    unit_tests:
+      - name: test_reserve_render_when_reserved_together
+        case: 正常
+        summary: 同じマイクロタスクの予約を 1 回にまとめる
+        condition: 3 つの要素に、同じマイクロタスクで `columns`・`rows` を代入する
+        mock: '`queueMicrotask` を、呼ばれた回数を記録する関数で包む'
+        expected: '`queueMicrotask` が 1 回のみ呼ばれ、3 つの要素が表を描く'
+      - name: test_reserve_render_when_reserved_while_rendering
+        case: 正常
+        summary: 描く間に予約された要素は、次のマイクロタスクで描く
+        condition: 描き終えた要素 B を持つページで、要素 A の `render` の 1 回目の呼び出しが B の `rows` を代入し直すようにして A を描く。A の描画を予約した直後に予約したマイクロタスクと、その中で予約した次のマイクロタスクで、B の行を記録する
+        mock: なし
+        expected: 1 つ目の記録は代入し直す前の行、2 つ目の記録は代入し直した行
   - name: renderReserved
     title: 予約した要素をまとめて描く
     container: src/table/mdmark-table.element.ts
@@ -493,7 +519,7 @@ functions:
         case: 異常
         summary: 工程の途中で例外が起きた要素だけを片付け、ほかの要素を描き終える
         condition: 描いた 3 つの要素の `rows` を同じマイクロタスクで代入し直す
-        mock: 2 つ目の要素の見出しのセルの `offsetWidth` を、読み取ると例外を投げる getter に差し替える。`window` の `error` イベントを記録する
+        mock: 代入し直す前に、`HTMLElement.prototype` の `offsetWidth` を、対象が 2 つ目の要素の中の `th` の場合のみ例外を投げる getter に差し替え（描き直しで新規作成されるセルでも例外が起きる）、テストの終了後に戻す。`window` の `error` イベントを記録する
         expected: 1 つ目と 3 つ目は代入し直した行を描き、2 つ目は子の要素が無い。`error` イベントが 1 回届き、`error` が投げた例外と同じ
       - name: test_render_reserved_when_assigned_while_rendering
         case: 正常
