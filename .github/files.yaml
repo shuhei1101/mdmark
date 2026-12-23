@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v8.4.0/schemas/knowledge-files.schema.yaml
 files:
   - path: workflows/vscode-release.yml
-    description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「vscode-v* のタグで .vsix を作り Release に添える」を受け持つ。拡張機能のビルド・テスト・配布を変えるときに参照する。
+    description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「vscode-v* のタグで .vsix を作り Release に添える」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
     tags: [tool:vscode, topic:ci]
     related:
       - to: MOD-472-83
         type: implements
   - path: workflows/develop-dist.yml
-    description: develop への push で配布物（`dist/`・`plugin/` の生成物）を `--develop` でビルドし、差分があれば develop へ commit する。develop の配布物の作り方を変えるときに参照する。
+    description: develop への push で配布物（`dist/`・`plugin/` の生成物）を `--develop` でビルドし、差分があれば develop へ commit し、develop の配布物の作り方を変える際に参照する。
     tags: [topic:ci, topic:配布物, action:ビルド]
     related:
       - to: IF-472-41

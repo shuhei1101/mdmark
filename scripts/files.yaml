@@ -1,91 +1,91 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v8.4.0/schemas/knowledge-files.schema.yaml
 files:
   - path: baseline.ts
-    description: モジュール構成『ライブラリ本体 / ビルド』のうち「利用側のブラウザが読み込む JS を minify せずにまとめ、対応ブラウザの下限に無い API を取得する」を受け持つ。配布物のビルドや検査を変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / ビルド』のうち「利用側のブラウザが読み込む JS を minify せずにまとめ、対応ブラウザの下限に無い API を取得する」を受け持ち、配布物のビルドや検査を変える際に参照する。
     tags: [topic:バンドル, tool:esbuild]
     related:
       - to: MOD-472-165
         type: implements
   - path: build-plugin.ts
-    description: モジュール構成『ClaudeCodeプラグイン / プラグインのビルド』のうち「プラグインのビルド」を受け持つ。プラグインの配布物の作り方を変えるときに参照する。
+    description: モジュール構成『ClaudeCodeプラグイン / プラグインのビルド』のうち「プラグインのビルド」を受け持ち、プラグインの配布物の作り方を変える際に参照する。
     tags: [topic:プラグイン, tool:claude-code, tool:esbuild, topic:バンドル]
     related:
       - to: MOD-472-14
         type: implements
   - path: css-values.ts
-    description: モジュール構成『ライブラリ本体 / 公開ドキュメント / css-values.ts』のうち「公開する CSS 変数の値を `src/index.css` から読み込む」を受け持つ。公開する CSS 変数の値の読み込み元を変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / 公開ドキュメント / css-values.ts』のうち「公開する CSS 変数の値を `src/index.css` から読み込む」を受け持ち、公開する CSS 変数の値の読み込み元を変える際に参照する。
     tags: [topic:css, topic:テーマ, topic:リファレンス]
     related:
       - to: MOD-1000-3
         type: implements
   - path: reference-page-definitions.ts
-    description: モジュール構成『ライブラリ本体 / 公開ドキュメント / reference-page-definitions.ts』のうち「リファレンスのページごとの見出しと設計書の対応」を受け持つ。リファレンスに掲載する関数・コマンド・設定のキーを変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / 公開ドキュメント / reference-page-definitions.ts』のうち「リファレンスのページごとの見出しと設計書の対応」を受け持ち、リファレンスに掲載する関数・コマンド・設定のキーを変える際に参照する。
     tags: [topic:リファレンス, topic:設計書]
     related:
       - to: MOD-1000-2
         type: implements
   - path: reference-pages.ts
-    description: モジュール構成『ライブラリ本体 / 公開ドキュメント / reference-pages.ts』のうち「リファレンスの 5 ページを設計書から組み立てて書き出す」を受け持つ。リファレンスの出力内容を変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / 公開ドキュメント / reference-pages.ts』のうち「リファレンスの 5 ページを設計書から組み立てて書き出す」を受け持ち、リファレンスの出力内容を変える際に参照する。
     tags: [topic:リファレンス, topic:設計書]
     related:
       - to: MOD-1000-1
         type: implements
   - path: skill-md.ts
-    description: モジュール構成『ClaudeCodeプラグイン / プラグインのビルド / skill-md.ts』の「エージェントフローから SKILL.md を作る」を受け持つ。スキルの SKILL.md の作り方を変えるときに参照する。
+    description: モジュール構成『ClaudeCodeプラグイン / プラグインのビルド / skill-md.ts』の「エージェントフローから SKILL.md を作る」を受け持ち、スキルの SKILL.md の作り方を変える際に参照する。
     tags: [topic:スキル, tool:claude-code]
     related:
       - to: MOD-775-2
         type: implements
   - path: build.ts
-    description: モジュール構成『ライブラリ本体 / ビルド』のうち「バージョンの決定と検査・esbuild の呼び出し・まとめたライブラリのライセンスの書き出し・サイズの検査」を受け持つ。配布物のビルドや検査を変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / ビルド』のうち「バージョンの決定と検査・esbuild の呼び出し・まとめたライブラリのライセンスの書き出し・サイズの検査」を受け持ち、配布物のビルドや検査を変える際に参照する。
     tags: [topic:バンドル, tool:esbuild]
     related:
       - to: MOD-472-166
         type: implements
   - path: bundle.ts
-    description: モジュール構成『ライブラリ本体 / ビルド』のうち「build.ts と build-plugin.ts が使用する Node とブラウザのまとめの target・先頭の行・postcss の差し替え・まとめたパッケージとライセンスの引き方」を受け持つ。配布物のビルドや検査を変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / ビルド』のうち「build.ts と build-plugin.ts が使用する Node とブラウザのまとめの target・先頭の行・postcss の差し替え・まとめたパッケージとライセンスの引き方」を受け持ち、配布物のビルドや検査を変える際に参照する。
     tags: [topic:バンドル, tool:esbuild]
     related:
       - to: MOD-472-167
         type: implements
   - path: fake-npm-registry.ts
-    description: モジュール構成『ライブラリ本体 / ビルド / fake-npm-registry.ts』の、npm への公開の workflow がテストで起動するテスト用の registry を受け持つ。npm への公開の E2E の代役を変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / ビルド / fake-npm-registry.ts』の、npm への公開の workflow がテストで起動するテスト用の registry を受け持ち、npm への公開の E2E の代役を変える際に参照する。
     tags: [topic:ci, tool:npm, action:配布]
     related:
       - to: MOD-950-2
         type: implements
   - path: eslint.ts
-    description: モジュール構成『ライブラリ本体 / 検査』のうち「tools/eslint/ の ESLint が無ければ入れてから起動する」を受け持つ。Webview の ESLint の起動を変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / 検査』のうち「tools/eslint/ の ESLint が無ければ入れてから起動する」を受け持ち、Webview の ESLint の起動を変える際に参照する。
     tags: [tool:eslint, topic:lint]
     related:
       - to: MOD-472-252
         type: implements
   - path: mermaid-fixtures.ts
-    description: モジュール構成『ライブラリ本体 / 部品の描画』のうち「mermaid の見本の SVG を記載する writeMermaidFixtures」を受け持つ。mermaid のバージョンを変えたときや、mermaid の図のストーリーの見本を変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / 部品の描画』のうち「mermaid の見本の SVG を記載する writeMermaidFixtures」を受け持ち、mermaid のバージョンを変えたときや、mermaid の図のストーリーの見本を変える際に参照する。
     tags: [tool:storybook, tool:playwright, topic:図]
     related:
       - to: MOD-472-344
         type: implements
   - path: migrations.ts
-    description: モジュール構成『ライブラリ本体 / ビルド』のうち「スキーマを変えたバージョンに移行の手順があるかの点検」を受け持つ。配布物のビルドや検査を変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / ビルド』のうち「スキーマを変えたバージョンに移行の手順があるかの点検」を受け持ち、配布物のビルドや検査を変える際に参照する。
     tags: [topic:バンドル, tool:esbuild]
     related:
       - to: MOD-472-168
         type: implements
   - path: npm-package.ts
-    description: モジュール構成『ライブラリ本体 / ビルド / npm-package.ts』の、配布物のバージョンから npm のバージョンと dist-tag を決め、公開用のパッケージを作る処理を受け持つ。npm への公開の判定やパッケージの中身を変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / ビルド / npm-package.ts』の、配布物のバージョンから npm のバージョンと dist-tag を決め、公開用のパッケージを作る処理を受け持ち、npm への公開の判定やパッケージの中身を変える際に参照する。
     tags: [action:配布, tool:npm, topic:配布物, topic:バージョン]
     related:
       - to: MOD-950-1
         type: implements
   - path: storybook-render.ts
-    description: モジュール構成『ライブラリ本体 / 部品の描画』のうち「描画のインターフェース（部品の HTML と CSS を返却する HTTP サーバー）」を受け持つ。Storybook で部品を確認する仕組みを変えるときに参照する。
+    description: モジュール構成『ライブラリ本体 / 部品の描画』のうち「描画のインターフェース（部品の HTML と CSS を返却する HTTP サーバー）」を受け持ち、Storybook で部品を確認する仕組みを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook]
     related:
       - to: MOD-472-340
         type: implements
   - path: test-mdmark-style.ts
-    description: モジュール構成『ClaudeCodeプラグイン / mdmark-style / test-mdmark-style.ts』のうち「結合テストをビルドしたプラグインの横に並べて claude plugin test で実行する」を受け持つ。mdmark-style の結合テストの実行を変えるときに参照する。
+    description: モジュール構成『ClaudeCodeプラグイン / mdmark-style / test-mdmark-style.ts』のうち「結合テストをビルドしたプラグインの横に並べて claude plugin test で実行する」を受け持ち、mdmark-style の結合テストの実行を変える際に参照する。
     tags: [topic:テスト, tool:claude-code]
     related:
       - to: MOD-472-360
