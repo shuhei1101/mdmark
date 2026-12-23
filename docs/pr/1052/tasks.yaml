@@ -39,8 +39,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T15:14:35.044612+00:00'
   - process: モック作成
-    status: todo
+    status: done
     note: 長い文字の収め方と全文の参照（#1043）に決める余地があるため、変わる図のみモックを作る。コメントの入力欄の閉じ方（#1048）は、合意済みのモックの動作の変更としてユーザーへ確認する
+    updated_by: planner
+    updated_at: '2026-12-23T16:07:35.401197+00:00'
   - process: データ設計
     status: skipped
     reason: データの構造は変えない

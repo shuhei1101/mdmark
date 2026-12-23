@@ -1,0 +1,25 @@
+confirmations:
+  - topic: map の図で、枠に収まらない長い文字をどう表示するか
+    decision: '案 A: 省略し、全文はホバー・Tab・タップで出るツールチップで参照する。グループのタイトルは折り返す（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/1052#discussion_r5035108185
+  - topic: 省略する場合に、1 行に収まらない見出しをどこに配置するか
+    decision: '案 B: 収まらない見出しのみ、ボタンの下に幅いっぱいで配置し、2 行を超える分を省略する（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/1052#discussion_r5035110954
+  - topic: 新規コメントの入力欄を、外側の押下で閉じるようにしてよいか
+    decision: '案 A: 外側の押下で閉じ、入力済みの場合は破棄を確認する（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/1052#discussion_r5035112631
+  - topic: 外側を押した後の動作（破棄しない場合と、閉じた場合）
+    decision: '案 A: 破棄しない場合は、押した先を実行せずに本文の欄へフォーカスを戻す。閉じた場合は、フォーカスを戻さず押した先に任せる（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/1052#discussion_r5035114811
