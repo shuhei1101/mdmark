@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T12:44:46.764016+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: 更新ドキュメントのガイド 55 ページと vscode/README.md を敬体に修正し、シナリオ 3 件の代役と前提の記載を dist-tags に修正する
+    updated_by: planner
+    updated_at: '2026-12-23T12:50:16.956180+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: 実行するコードの振る舞いを変えず、追加・変更する単体テストが無い。既存の単体テストの全件は『実装』で実行する
