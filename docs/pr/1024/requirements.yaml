@@ -52,3 +52,6 @@ scope_out:
   - item: 狭い幅で隠す列（`hideMaxWidth`）と、`<<` で結合したセルの組み合わせ
     reason: '`hideMaxWidth` は表のカスタム要素のみの指定で、`<<` の結合は Markdown の表のみで付くため、併用されない'
     plan: none
+  - item: 階層の表の型のバッジの、文字と背景のコントラストの不足（axe-core の `color-contrast`）の修正
+    reason: 改修前からある配色の不具合で、印刷・結合・列の幅・図の改行の要望に含まれないため
+    plan: '#1034'
