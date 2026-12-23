@@ -1290,7 +1290,7 @@ var require_errors2 = __commonJS({
     exports.keyword$DataError = {
       message: ({ keyword, schemaType }) => schemaType ? (0, codegen_1.str)`"${keyword}" keyword must be ${schemaType} ($data)` : (0, codegen_1.str)`"${keyword}" keyword is invalid ($data)`
     };
-    function reportError(cxt, error2 = exports.keywordError, errorPaths, overrideAllErrors) {
+    function reportError2(cxt, error2 = exports.keywordError, errorPaths, overrideAllErrors) {
       const { it } = cxt;
       const { gen, compositeRule, allErrors } = it;
       const errObj = errorObjectCode(cxt, error2, errorPaths);
@@ -1300,7 +1300,7 @@ var require_errors2 = __commonJS({
         returnErrors(it, (0, codegen_1._)`[${errObj}]`);
       }
     }
-    exports.reportError = reportError;
+    exports.reportError = reportError2;
     function reportExtraError(cxt, error2 = exports.keywordError, errorPaths) {
       const { it } = cxt;
       const { gen, compositeRule, allErrors } = it;
@@ -53597,14 +53597,14 @@ var require_errors = /* @__PURE__ */ __commonJSMin(((exports) => {
   const names_1 = require_names();
   exports.keywordError = { message: ({ keyword }) => (0, codegen_1.str)`must pass "${keyword}" keyword validation` };
   exports.keyword$DataError = { message: ({ keyword, schemaType }) => schemaType ? (0, codegen_1.str)`"${keyword}" keyword must be ${schemaType} ($data)` : (0, codegen_1.str)`"${keyword}" keyword is invalid ($data)` };
-  function reportError(cxt, error2 = exports.keywordError, errorPaths, overrideAllErrors) {
+  function reportError2(cxt, error2 = exports.keywordError, errorPaths, overrideAllErrors) {
     const { it } = cxt;
     const { gen, compositeRule, allErrors } = it;
     const errObj = errorObjectCode(cxt, error2, errorPaths);
     if (overrideAllErrors !== null && overrideAllErrors !== void 0 ? overrideAllErrors : compositeRule || allErrors) addError(gen, errObj);
     else returnErrors(it, (0, codegen_1._)`[${errObj}]`);
   }
-  exports.reportError = reportError;
+  exports.reportError = reportError2;
   function reportExtraError(cxt, error2 = exports.keywordError, errorPaths) {
     const { it } = cxt;
     const { gen, compositeRule, allErrors } = it;
@@ -62303,22 +62303,22 @@ function createMcpHandler(factory, options = {}) {
   if (typeof legacy === "function") throw new TypeError("The 'legacy' option only accepts 'stateless' or 'reject', not a handler function. To serve 2025-era traffic with your own handler, route in user land with the exported isLegacyRequest(request) predicate in front of a strict (legacy: 'reject') handler.");
   const inflight = /* @__PURE__ */ new Set();
   let closed = false;
-  const reportError = (error2) => {
+  const reportError2 = (error2) => {
     try {
       onerror?.(error2);
     } catch {
     }
   };
-  const bus = options.bus ?? new InMemoryServerEventBus(reportError);
+  const bus = options.bus ?? new InMemoryServerEventBus(reportError2);
   const notify = createServerNotifier(bus);
   const listenRouter = createListenRouter({
     bus,
     maxSubscriptions: options.maxSubscriptions ?? DEFAULT_MAX_SUBSCRIPTIONS,
     keepAliveMs: options.keepAliveMs ?? DEFAULT_SSE_KEEP_ALIVE_MS,
-    onerror: reportError
+    onerror: reportError2
   });
   if (responseMode === "json") console.warn("responseMode: 'json' drops mid-call notifications. subscriptions/listen streams are always served over SSE regardless; other notifications emitted before a result are dropped.");
-  const legacyHandler = legacy === "reject" ? void 0 : createLegacyStatelessFallback(factory, reportError, options.keepAliveMs, maxRequestBodySize);
+  const legacyHandler = legacy === "reject" ? void 0 : createLegacyStatelessFallback(factory, reportError2, options.keepAliveMs, maxRequestBodySize);
   async function serveModern(route, request, authInfo) {
     const claimedRevision = route.classification.revision;
     if (claimedRevision === void 0 || !SUPPORTED_MODERN_PROTOCOL_VERSIONS.includes(claimedRevision)) {
@@ -62326,7 +62326,7 @@ function createMcpHandler(factory, options = {}) {
         supported: [...SUPPORTED_MODERN_PROTOCOL_VERSIONS],
         requested: claimedRevision ?? "unknown"
       });
-      reportError(error2);
+      reportError2(error2);
       return jsonRpcErrorResponse(400, error2.code, error2.message, error2.data, echoableRequestId(route.message));
     }
     const stdHeaderRejection = validateStandardRequestHeaders({
@@ -62334,7 +62334,7 @@ function createMcpHandler(factory, options = {}) {
       ...standardHeadersOf(request)
     }, route);
     if (stdHeaderRejection !== void 0) {
-      reportError(/* @__PURE__ */ new Error(`Rejected inbound request (${stdHeaderRejection.cell}): ${stdHeaderRejection.message}`));
+      reportError2(/* @__PURE__ */ new Error(`Rejected inbound request (${stdHeaderRejection.cell}): ${stdHeaderRejection.message}`));
       return rejectionResponse(stdHeaderRejection, echoableRequestId(route.message));
     }
     const meta2 = route.messageKind === "request" ? requestMetaOf(route.message.params) : void 0;
@@ -62345,7 +62345,7 @@ function createMcpHandler(factory, options = {}) {
         const missing = missingClientCapabilities(required2, declaredClientCapabilities);
         if (missing !== void 0) {
           const error2 = new MissingRequiredClientCapabilityError({ requiredCapabilities: missing });
-          reportError(error2);
+          reportError2(error2);
           return jsonRpcErrorResponse(httpStatusForErrorCode(error2.code, "ladder"), error2.code, error2.message, error2.data, route.message.id);
         }
       }
@@ -62360,7 +62360,7 @@ function createMcpHandler(factory, options = {}) {
     if (route.messageKind === "request" && route.message.method === "subscriptions/listen") {
       const capabilities = server.getCapabilities();
       const serverInfo = serverIdentityOf(server);
-      product.close().catch(reportError);
+      product.close().catch(reportError2);
       return listenRouter.serve(route.message, request.signal, capabilities, serverInfo);
     }
     if (route.messageKind === "request" && route.message.method === "tools/call" && product instanceof McpServer) {
@@ -62372,8 +62372,8 @@ function createMcpHandler(factory, options = {}) {
         if (scan.valid && scan.declarations.length > 0) {
           const rejection2 = validateMcpParamHeaders(scan.declarations, callParams?.arguments, request.headers);
           if (rejection2 !== void 0) {
-            product.close().catch(reportError);
-            reportError(/* @__PURE__ */ new Error(`Rejected inbound request (${rejection2.cell}): ${rejection2.message}`));
+            product.close().catch(reportError2);
+            reportError2(/* @__PURE__ */ new Error(`Rejected inbound request (${rejection2.cell}): ${rejection2.message}`));
             return rejectionResponse(rejection2, route.message.id);
           }
         }
@@ -62382,12 +62382,12 @@ function createMcpHandler(factory, options = {}) {
     if (route.messageKind === "request" && product instanceof McpServer) try {
       const challenge = await findScopeChallenge([route.message], authInfo, (context) => product.resolveScopeChallenge(context));
       if (challenge !== void 0) {
-        product.close().catch(reportError);
+        product.close().catch(reportError2);
         return createScopeChallengeResponse(challenge, scopeChallengeResourceMetadataUrl(authInfo));
       }
     } catch (error2) {
-      product.close().catch(reportError);
-      reportError(toError(error2));
+      product.close().catch(reportError2);
+      reportError2(toError(error2));
       return internalServerErrorResponse(route.message.id);
     }
     assertNotServing(server);
@@ -62421,7 +62421,7 @@ function createMcpHandler(factory, options = {}) {
       await server.close().catch(() => {
       });
       inflight.delete(server);
-      reportError(toError(error2));
+      reportError2(toError(error2));
       return internalServerErrorResponse(echoableRequestId(route.message));
     }
   }
@@ -62432,13 +62432,13 @@ function createMcpHandler(factory, options = {}) {
     });
     const strict = modernOnlyStrictRejection(route, SUPPORTED_MODERN_PROTOCOL_VERSIONS);
     if (strict === void 0) return new Response(null, { status: 202 });
-    reportError(/* @__PURE__ */ new Error(`Rejected 2025-era request on a modern-only endpoint (${strict.cell}): ${strict.message}`));
+    reportError2(/* @__PURE__ */ new Error(`Rejected 2025-era request on a modern-only endpoint (${strict.cell}): ${strict.message}`));
     return rejectionResponse(strict, echoableRequestId(parsedBody));
   }
   async function handle(request, requestOptions) {
     const authInfo = requestOptions?.authInfo;
     if (request.method.toUpperCase() === "POST" && !isJsonContentType(request.headers.get("content-type"))) {
-      reportError(/* @__PURE__ */ new Error("Unsupported Media Type: Content-Type must be application/json"));
+      reportError2(/* @__PURE__ */ new Error("Unsupported Media Type: Content-Type must be application/json"));
       return jsonRpcErrorResponse(415, -32e3, "Unsupported Media Type: Content-Type must be application/json");
     }
     const classified = await classifyEntryRequest(request, requestOptions?.parsedBody, true, maxRequestBodySize);
@@ -62452,7 +62452,7 @@ function createMcpHandler(factory, options = {}) {
     try {
       switch (outcome.kind) {
         case "reject":
-          reportError(/* @__PURE__ */ new Error(`Rejected inbound request (${outcome.cell}): ${outcome.message}`));
+          reportError2(/* @__PURE__ */ new Error(`Rejected inbound request (${outcome.cell}): ${outcome.message}`));
           return rejectionResponse(outcome, echoableRequestId(body));
         case "modern":
           return await serveModern(outcome, request, authInfo);
@@ -62460,7 +62460,7 @@ function createMcpHandler(factory, options = {}) {
           return await serveLegacyRoute(outcome, forwardRequest, authInfo, parsedBody);
       }
     } catch (error2) {
-      reportError(toError(error2));
+      reportError2(toError(error2));
       return internalServerErrorResponse(echoableRequestId(body));
     }
   }
@@ -62469,7 +62469,7 @@ function createMcpHandler(factory, options = {}) {
     try {
       return await handle(request, requestOptions);
     } catch (error2) {
-      reportError(toError(error2));
+      reportError2(toError(error2));
       return internalServerErrorResponse(echoableRequestId(requestOptions?.parsedBody));
     }
   };
@@ -66864,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.0+develop.ea2fdc3";
+  return "v0.17.0+develop.38fc6f5";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
