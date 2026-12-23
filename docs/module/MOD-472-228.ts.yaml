@@ -468,6 +468,12 @@ functions:
         condition: '`rowProcessing: "app"`・`totalRows: 5`・`data-page-size` が 2 の表に付け、`restoreTableState` で `page` を 9、3 の順に戻す'
         mock: '`onStateChange` を記録する関数'
         expected: '`page` 9 の後は今のページが 3 で `onStateChange` が 1 回。`page` 3 の後は呼ばれない'
+      - name: test_attach_tables_when_capped_url
+        case: 正常
+        summary: 描いたときの幅が上限より広い列も、表の操作を付けると上限まで狭める
+        condition: 幅 390px の要素に、名前と、半角 100 文字の URL を持つ参照先の 2 列の `data` の表を付ける
+        mock: なし（ブラウザ）
+        expected: 参照先の `th` が `is-capped` を持ち、`offsetWidth` が表を包む要素の `clientWidth` 以下で、どの本文のセルも `scrollWidth` が `clientWidth` 以下
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - MOD-472-218#functions[computeTotal]

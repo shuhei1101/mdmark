@@ -958,6 +958,7 @@ notes:
     | `isSortOrder` | 判定・検査・整数・integer・isInteger | `checkTableSpec` の `hideMaxWidth` の検査（`mdmark-table.logic.ts`）・`validateMarkOptions` の `integer` の確認（`mark-schema.ts`） | 別に新規作成する。既存は 1 つの値が整数かの確認で、キーと整数の番号の組のオブジェクトかを判定しない。`checkTableSpec` と `attachTables` の 2 か所で同じ判定を使用するため、1 か所にまとめる。マーカーの指定は `validateMarkOptions` がスキーマで確認するため使用しない |
     | `DEFAULT_COLUMN_MAX_RATIO` | 上限・割合・ratio・max・既定 | `DEFAULT_LONG_COLUMN_MIN_EM`（このファイル） | 別に新規作成する。長文の列の最小の幅（em）と、見える幅に掛ける割合は意味が違う。どちらも設定の既定のため同じファイルに並べる |
     | `distributeColumnWidths` の `cap`・`capped` | 上限・狭める・cap・列の幅・distribute | `distributeColumnWidths`・`shareRest`（このファイル） | 既存を広げる。表の列の幅を決める同じ知識（部品設計『表』の 2 つ目の図）の分岐で、引数 `cap` を省くと今と同じ結果になる |
+    | `DistributedColumn`（型） | 列・幅・境界・bounds・column | `ColumnBounds`（このファイル） | 既存を広げる。`ColumnBounds` に、幅を分けるときのみ使用する `fixed`・`cappable`・`floor`・`natural` を加えた型にし、`table-width.interact.ts` と同じ型を使用する |
     | `shareCappedRest`（非公開） | 分ける・再配分・share・rest | `shareRest`（このファイル） | 別に新規作成する。`shareRest` は最小の幅で下から止め、`shareCappedRest` は狭める前の幅で上から止める。分岐の引数でまとめると「分岐用の引数が増える」ため分ける |
     | `columnWidthLimit` の `natural` | 上限・limit・つまみ・最も長い行 | `columnWidthLimit`（このファイル） | 既存を広げる。つまみの上限という同じ知識で、留まっていない列の上限の決め方のみが変わる |
     | `tablePageRange` | ページ・page・範囲・range・切り上げ・ceil | 無し（`Math.ceil` の使用は図の寸法の計算だけ） | 別に新規作成する。切り上げ・0 行・最後のページに合わせる境界を DOM を持たない計算にし、Node の単体テストで確認する |

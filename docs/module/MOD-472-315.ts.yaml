@@ -866,6 +866,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `TableOptions` の `narrowHide`・`narrowHidden`・`valignTop`、`TableSettingsOptions` の `narrowHidden`、定数 `NARROW_HIDDEN_NOTE`・`narrowHiddenEyeLabel`（export） | 隠す・hide・hidden・狭い・上揃え・vertical・案内・eye | `hide`・`hiddenColumns`・`hiddenAttribute`・`is-merged`・案内の `先頭の列は隠せません` | 別に新規作成する。`hide`・`hiddenColumns` は利用者が切り替える表の状態で、要素の幅で隠すかを判定する隠し方と意味が違う（部品設計『表』の `notes`）。目のアイコンの名前と案内の文言は、`renderTableSettings` と `table.interact.ts` の幅の変化の書き換えの 2 か所で使用するため定数と関数で 1 か所にまとめる |
+    | `TableMenuCount`（型） | 件数・count・total・shown | `tableMenuLabel`・`updateTableMenuButton` の引数 `count` | 既存を広げる。全体の件数のみを出す表（アプリが行を処理する表）のため、`shown` を省けるようにした型を 2 つの関数で共通に使用する |
     | `renderAddInput` | 入力行・入力欄・追加 | `renderCellEditor`・`renderAddRow` | 別に新規作成する。`renderCellEditor` はセル 1 つの入力欄と案内で、ラベル・誤りの文言・複数の入力欄を持たない。`renderAddRow` はそのまま使用し、入力行を開いている間だけ出さない |
     | `renderFilterMatch` | 切り替え・aria-pressed・ボタンの組 | `renderViewSwitch`（`view.part.ts`） | 別に新規作成する。表の部品からビューの部品を参照すると依存の向きが逆になる。ボタンの中身（アイコンの有無）も違う |
     | `matchesArrayFilter`（export）・`cellFilterValues`・`addRowArea`（内部の関数） | match・候補・絞り込み・行追加 | `matchesFilter`（`table.logic.ts`）・候補の集め方・`renderAddRow` | 別に新規作成する。`matchesFilter` は 1 つの値と候補を比べ、値の配列の「どれかを含む」「全てを含む」を持たない。`matchesArrayFilter` は描いた HTML と `table.interact.ts` の両方の判定で使用するため export する。候補の集め方と行追加の場所は、配列の値の列を値ごとに分ける・`addInput` で出し分ける分だけ関数に分ける |
