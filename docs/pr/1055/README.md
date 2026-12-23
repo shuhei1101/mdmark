@@ -1,0 +1,1 @@
+# lint の層に、workflow の uses のバージョンが GitHub に実在するかの検査を追加する
