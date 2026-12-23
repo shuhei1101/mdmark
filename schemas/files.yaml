@@ -19,7 +19,7 @@ files:
       - to: MOD-472-45
         type: implements
   - path: mdmark.templates.schema.json
-    description: ER 図『CSSのテンプレート』の「端末の設定のフォルダの templates/css/templates.yaml の JSON Schema」を受け持ち、テンプレートの索引のキーを変える際に参照する。
+    description: ER 図『CSSのテンプレート』の「端末の設定のフォルダに配置するテンプレートの索引の JSON Schema」を受け持ち、テンプレートの索引のキーを変える際に参照する。
     tags: [topic:テンプレート, topic:スキーマ, tool:jsonschema]
     related:
       - to: ER-472-1

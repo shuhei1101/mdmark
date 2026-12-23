@@ -13,13 +13,13 @@ files:
       - to: MOD-472-14
         type: implements
   - path: css-values.ts
-    description: モジュール構成『ライブラリ本体 / 公開ドキュメント / css-values.ts』のうち「公開する CSS 変数の値を `src/index.css` から読み込む」を受け持ち、公開する CSS 変数の値の読み込み元を変える際に参照する。
+    description: 「公開する CSS 変数の値をライブラリ本体の CSS から読み込む」を受け持ち、公開する CSS 変数の値の読み込み元を変える際に参照する。
     tags: [topic:css, topic:テーマ, topic:リファレンス]
     related:
       - to: MOD-1000-3
         type: implements
   - path: reference-page-definitions.ts
-    description: モジュール構成『ライブラリ本体 / 公開ドキュメント / reference-page-definitions.ts』のうち「リファレンスのページごとの見出しと設計書の対応」を受け持ち、リファレンスに掲載する関数・コマンド・設定のキーを変える際に参照する。
+    description: 「リファレンスのページごとの見出しと設計書の対応」を受け持ち、リファレンスに掲載する関数・コマンド・設定のキーを変える際に参照する。
     tags: [topic:リファレンス, topic:設計書]
     related:
       - to: MOD-1000-2
@@ -43,13 +43,13 @@ files:
       - to: MOD-472-166
         type: implements
   - path: bundle.ts
-    description: モジュール構成『ライブラリ本体 / ビルド』のうち「build.ts と build-plugin.ts が使用する Node とブラウザのまとめの target・先頭の行・postcss の差し替え・まとめたパッケージとライセンスの引き方」を受け持ち、配布物のビルドや検査を変える際に参照する。
+    description: 「本体とプラグインのビルドが使用するまとめの target・postcss の差し替え・まとめたパッケージとライセンスの引き方」を受け持ち、配布物のビルドや検査を変える際に参照する。
     tags: [topic:バンドル, tool:esbuild]
     related:
       - to: MOD-472-167
         type: implements
   - path: fake-npm-registry.ts
-    description: モジュール構成『ライブラリ本体 / ビルド / fake-npm-registry.ts』の、npm への公開の workflow がテストで起動するテスト用の registry を受け持ち、npm への公開の E2E の代役を変える際に参照する。
+    description: npm への公開の workflow がテストで起動するテスト用の registry を受け持ち、npm への公開の E2E の代役を変える際に参照する。
     tags: [topic:ci, tool:npm, action:配布]
     related:
       - to: MOD-950-2
@@ -61,7 +61,7 @@ files:
       - to: MOD-472-252
         type: implements
   - path: mermaid-fixtures.ts
-    description: モジュール構成『ライブラリ本体 / 部品の描画』のうち「mermaid の見本の SVG を記載する writeMermaidFixtures」を受け持ち、mermaid のバージョンを変えたときや、mermaid の図のストーリーの見本を変える際に参照する。
+    description: 「mermaid の見本の SVG を記載する writeMermaidFixtures」を受け持ち、mermaid のバージョンを変えたときや、mermaid の図のストーリーの見本を変える際に参照する。
     tags: [tool:storybook, tool:playwright, topic:図]
     related:
       - to: MOD-472-344
@@ -73,7 +73,7 @@ files:
       - to: MOD-472-168
         type: implements
   - path: npm-package.ts
-    description: モジュール構成『ライブラリ本体 / ビルド / npm-package.ts』の、配布物のバージョンから npm のバージョンと dist-tag を決め、公開用のパッケージを作る処理を受け持ち、npm への公開の判定やパッケージの中身を変える際に参照する。
+    description: 配布物のバージョンから npm のバージョンと dist-tag を決め、公開用のパッケージを作る処理を受け持ち、npm への公開の判定やパッケージの中身を変える際に参照する。
     tags: [action:配布, tool:npm, topic:配布物, topic:バージョン]
     related:
       - to: MOD-950-1
@@ -85,7 +85,7 @@ files:
       - to: MOD-472-340
         type: implements
   - path: test-mdmark-style.ts
-    description: モジュール構成『ClaudeCodeプラグイン / mdmark-style / test-mdmark-style.ts』のうち「結合テストをビルドしたプラグインの横に並べて claude plugin test で実行する」を受け持ち、mdmark-style の結合テストの実行を変える際に参照する。
+    description: 「結合テストをビルドしたプラグインの横に並べて claude plugin test で実行する」を受け持ち、mdmark-style の結合テストの実行を変える際に参照する。
     tags: [topic:テスト, tool:claude-code]
     related:
       - to: MOD-472-360

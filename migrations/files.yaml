@@ -25,7 +25,7 @@ files:
       - to: MOD-472-30
         type: implements
   - path: v0.10.0/alias-rows.mjs
-    description: モジュール構成『ライブラリ本体 / バージョンを上げる』のうち「設定の aliases の行を alias-inject v0.3.0 の構造へ書き換える移行のスクリプト（migrateAliasRows）」を受け持ち、エイリアスの元の行の移行を変える際に参照する。
+    description: 「設定の aliases の行を alias-inject v0.3.0 の構造へ書き換える移行のスクリプト（migrateAliasRows）」を受け持ち、エイリアスの元の行の移行を変える際に参照する。
     tags: [topic:バージョン, topic:移行, topic:エイリアス]
     related:
       - to: MOD-472-30
@@ -43,13 +43,13 @@ files:
       - to: MOD-477-4
         type: implements
   - path: v0.11.0/legacy-marks.js
-    description: モジュール構成『ライブラリ本体 / バージョンを上げる』のうち「移行のスクリプトが読み込む、今の書き方の引数を JSON に書き換える処理をまとめたファイル（buildLegacyMarks が書き込む）」を受け持ち、文書のマーカーの移行が使う書き換えの処理を確かめる際に参照する。
+    description: 「移行のスクリプトが読み込む、今の書き方の引数を JSON に書き換える処理をまとめたファイル（buildLegacyMarks が書き込む）」を受け持ち、文書のマーカーの移行が使う書き換えの処理を確かめる際に参照する。
     tags: [topic:バージョン, topic:移行, topic:マーカー]
     related:
       - to: MOD-472-166
         type: implements
   - path: v0.11.0/THIRD_PARTY_LICENSES.txt
-    description: モジュール構成『ライブラリ本体 / ビルド / build.ts』のうち「legacy-marks.js にまとめた依存のライセンス（buildLegacyMarks が書き込む）」を受け持ち、移行の手順のフォルダにまとめた依存のライセンスを確かめる際に参照する。
+    description: 「legacy-marks.js にまとめた依存のライセンス（buildLegacyMarks が書き込む）」を受け持ち、移行の手順のフォルダにまとめた依存のライセンスを確かめる際に参照する。
     tags: [topic:バージョン, topic:移行, topic:ライセンス]
     related:
       - to: MOD-472-166
@@ -61,19 +61,19 @@ files:
       - to: MOD-472-30
         type: implements
   - path: v0.13.0/retired-diagrams.mjs
-    description: モジュール構成『ライブラリ本体 / バージョンを上げる / retired-diagrams.mjs』のうち「文書の廃止した flow・sequence の範囲を map の範囲へ書き換え、設定に map.kinds・map.lines を書き足す移行のスクリプト」を受け持ち、廃止した図の移行を変える際に参照する。
+    description: 「文書の廃止した flow・sequence の範囲を map の範囲へ書き換え、設定に map.kinds・map.lines を書き足す移行のスクリプト」を受け持ち、廃止した図の移行を変える際に参照する。
     tags: [topic:バージョン, topic:移行, topic:図]
     related:
       - to: MOD-477-6
         type: implements
   - path: v0.13.0/retired-diagrams.js
-    description: モジュール構成『ライブラリ本体 / ビルド / build.ts』のうち「retired-diagrams.mjs が読み込む書き換えの処理と拡張・設定の読み込みをまとめたファイル（buildRetiredDiagrams が書き込む）」を受け持ち、廃止した図の移行の手順が読み込む処理を確かめる際に参照する。
+    description: 「retired-diagrams.mjs が読み込む書き換えの処理と拡張・設定の読み込みをまとめたファイル（buildRetiredDiagrams が書き込む）」を受け持ち、廃止した図の移行の手順が読み込む処理を確かめる際に参照する。
     tags: [topic:バージョン, topic:移行, topic:図]
     related:
       - to: MOD-472-166
         type: implements
   - path: v0.13.0/THIRD_PARTY_LICENSES.txt
-    description: モジュール構成『ライブラリ本体 / ビルド / build.ts』のうち「retired-diagrams.js にまとめた依存のライセンス（buildRetiredDiagrams が書き込む）」を受け持ち、移行の手順のフォルダにまとめた依存のライセンスを確かめる際に参照する。
+    description: 「retired-diagrams.js にまとめた依存のライセンス（buildRetiredDiagrams が書き込む）」を受け持ち、移行の手順のフォルダにまとめた依存のライセンスを確かめる際に参照する。
     tags: [topic:バージョン, topic:移行, topic:ライセンス]
     related:
       - to: MOD-472-166
@@ -91,13 +91,13 @@ files:
       - to: MOD-616-1
         type: implements
   - path: v0.14.0/retired-diagrams.js
-    description: モジュール構成『ライブラリ本体 / ビルド / build.ts』のうち「retired-er.mjs が読み込む書き換えの処理と拡張・設定の読み込みをまとめたファイル（buildRetiredDiagrams が書き込む）」を受け持ち、ER 図の部品の移行の手順が読み込む処理を確かめる際に参照する。
+    description: 「retired-er.mjs が読み込む書き換えの処理と拡張・設定の読み込みをまとめたファイル（buildRetiredDiagrams が書き込む）」を受け持ち、ER 図の部品の移行の手順が読み込む処理を確かめる際に参照する。
     tags: [topic:バージョン, topic:移行, topic:図]
     related:
       - to: MOD-472-166
         type: implements
   - path: v0.14.0/THIRD_PARTY_LICENSES.txt
-    description: モジュール構成『ライブラリ本体 / ビルド / build.ts』のうち「retired-diagrams.js にまとめた依存のライセンス（buildRetiredDiagrams が書き込む）」を受け持ち、移行の手順のフォルダにまとめた依存のライセンスを確かめる際に参照する。
+    description: 「retired-diagrams.js にまとめた依存のライセンス（buildRetiredDiagrams が書き込む）」を受け持ち、移行の手順のフォルダにまとめた依存のライセンスを確かめる際に参照する。
     tags: [topic:バージョン, topic:移行, topic:ライセンス]
     related:
       - to: MOD-472-166
@@ -109,7 +109,7 @@ files:
       - to: MOD-472-30
         type: implements
   - path: v0.15.0/retired-map-options.mjs
-    description: モジュール構成『ライブラリ本体 / バージョンを上げる / retired-map-options.mjs』のうち「文書の map のマーカーから廃止した play・interval を削除する移行のスクリプト」を受け持ち、map のマーカーの引数の移行を変える際に参照する。
+    description: 「文書の map のマーカーから廃止した play・interval を削除する移行のスクリプト」を受け持ち、map のマーカーの引数の移行を変える際に参照する。
     tags: [topic:バージョン, topic:移行, topic:map]
     related:
       - to: MOD-660-1

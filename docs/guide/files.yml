@@ -88,7 +88,7 @@ files:
     name: 配布物を読み込む
     visibility: public
     category: 使用方法
-    description: npm のパッケージ @shuhei_nishikawa/mdmark のバージョンを指定した URL で JavaScript と CSS を読み込み、最新のバージョンを dist-tags で決める手順を説明し、利用側のページへ mdmark を組み込むときに参照する。
+    description: npm のパッケージのバージョンを指定した URL で JavaScript と CSS を読み込み、最新のバージョンを dist-tags で決める手順を説明し、利用側のページへ mdmark を組み込むときに参照する。
     tags: [topic:セットアップ手順, topic:配布物, action:読み込み, tool:npm, tool:jsdelivr]
   - path: 導入/文書を描く.md
     id: guide-install-mount
@@ -288,7 +288,7 @@ files:
     aliases: [mdmark-view を使う, mdmark-map を使う, mdmark-comment-list を使う, 部品のカスタム要素を使う]
     visibility: public
     category: 使用方法
-    description: アプリの画面にビュー・コメント・コメントの一覧・グラフ・操作できる部品・map の図のカスタム要素を配置し、プロパティでデータを指定して描き、操作をイベントで受け取る手順を説明し、アプリの画面のデータを mdmark の部品で表示するときに参照する。
+    description: アプリの画面にビュー・コメント・グラフ・map の図などのカスタム要素を配置し、プロパティでデータを指定して描き、操作をイベントで受け取る手順を説明し、アプリの画面のデータを mdmark の部品で表示するときに参照する。
     tags: [topic:部品, topic:ビュー, topic:コメント, topic:グラフ, topic:map, topic:api, topic:イベント, topic:カスタマイズ, topic:ガイド, topic:ボタン, action:選択]
   - path: カスタマイズ/印刷する.mark.md
     id: guide-customize-print
