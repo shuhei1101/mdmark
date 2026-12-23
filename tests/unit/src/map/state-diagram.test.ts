@@ -100,3 +100,49 @@ test("test_parse_state_diagram_when_mermaid_syntax", async () => {
     color: "#fff",
   });
 });
+
+// 名前・説明・遷移・ノート・入れ子の状態の改行（正常系）
+test("test_parse_state_diagram_when_line_breaks", async () => {
+  // 準備
+  const { parseStateDiagram } = await loadState();
+  const source = [
+    "stateDiagram-v2",
+    '  state "名前の一<br>名前の二" as s1',
+    "  s2 : 説明の一<br/>説明の二",
+    "  s1 --> s2 : 遷移の一<br>遷移の二",
+    "  note right of s1 : 注の一<br>注の二",
+    '  state "枠の一<br>枠の二" as g {',
+    "    s3",
+    "  }",
+  ].join("\n");
+  // 実行
+  const diagram = parseStateDiagram(source);
+  // 検証
+  const labelOf = (id: string) =>
+    diagram.states.find((state) => state.id === id)?.label;
+  expect(diagram.problems).toEqual([]);
+  expect(labelOf("s1")).toBe("名前の一\n名前の二");
+  expect(labelOf("s2")).toBe("説明の一\n説明の二");
+  expect(diagram.transitions[0]?.label).toBe("遷移の一\n遷移の二");
+  expect(diagram.notes[0]?.text).toBe("注の一\n注の二");
+  expect(diagram.composites[0]?.title).toBe("枠の一\n枠の二");
+});
+
+// 改行を持つ同じ状態への遷移のラベル（正常系）
+test("test_state_part_inputs_when_loop_label_lines", async () => {
+  // 準備
+  const { parseStateDiagram, stateToFlowchart, statePartInputs } =
+    await loadState();
+  const diagram = parseStateDiagram(
+    [
+      "stateDiagram-v2",
+      "  s1 --> s1 : 保存する",
+      "  s2 --> s2 : 遷移の一<br>遷移の二",
+    ].join("\n"),
+  );
+  // 実行
+  const { overrides } = statePartInputs(stateToFlowchart(diagram));
+  // 検証
+  expect(overrides["s1"]?.above).toBe(56);
+  expect(overrides["s2"]?.above).toBe(72);
+});

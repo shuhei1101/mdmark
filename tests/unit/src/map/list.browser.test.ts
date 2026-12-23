@@ -179,3 +179,44 @@ test("test_sequence_list_items", async () => {
   expect(items[3]?.name).toBe("画面 → API: OK");
   expect(items[0]?.id).not.toBe(items[3]?.id);
 });
+
+// 改行を持つノード・グループ・線（正常系）
+test("test_flow_list_items_when_line_breaks", async () => {
+  // 準備
+  const { flowListItems } = await loadList();
+  const { parseFlowchart } = await loadFlowchart();
+  const chart = parseFlowchart(
+    'flowchart LR\n  subgraph g["枠の一<br>枠の二"]\n    a["名前の一<br>名前の二"]\n  end\n  b["先の一<br>先の二"]\n  a -->|線の一<br>線の二| b\n',
+  );
+  // 実行
+  const items = flowListItems({
+    chart,
+    notes: {},
+    changes: {},
+    kindLabel: () => undefined,
+  });
+  // 検証
+  expect(items.map((item) => item.name)).toEqual([
+    "枠の一 枠の二",
+    "先の一 先の二",
+  ]);
+  expect(items[0]?.children?.[0]).toMatchObject({
+    id: "a",
+    name: "名前の一 名前の二",
+    out: ["→ 先の一 先の二（線の一 線の二）"],
+  });
+});
+
+// 改行を持つ参加者とメッセージ（正常系）
+test("test_sequence_list_items_when_line_breaks", async () => {
+  // 準備
+  const { sequenceListItems } = await loadList();
+  const { parseSequence } = await loadSequence();
+  const sequence = parseSequence(
+    "sequenceDiagram\n  participant a as 元の一<br>元の二\n  participant b as 先の一<br>先の二\n  a->>b: 文の一<br>文の二\n",
+  );
+  // 実行
+  const items = sequenceListItems(sequence);
+  // 検証
+  expect(items[0]?.name).toBe("元の一 元の二 → 先の一 先の二: 文の一 文の二");
+});

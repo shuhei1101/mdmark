@@ -106,3 +106,21 @@ test("test_parse_architecture_when_unknown_icon", async () => {
     ),
   ).toBe(false);
 });
+
+// group と service の改行（正常系）
+test("test_parse_architecture_when_line_breaks", async () => {
+  // 準備
+  const { parseArchitecture } = await loadArch();
+  // 実行
+  const diagram = parseArchitecture(
+    [
+      "architecture-beta",
+      "  group g(cloud)[枠の一<br>枠の二]",
+      "  service s(server)[名前の一<br/>名前の二] in g",
+    ].join("\n"),
+  );
+  // 検証
+  expect(diagram.problems).toEqual([]);
+  expect(diagram.groups[0]?.title).toBe("枠の一\n枠の二");
+  expect(diagram.services[0]?.label).toBe("名前の一\n名前の二");
+});

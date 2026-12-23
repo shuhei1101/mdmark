@@ -206,3 +206,65 @@ test("test_c4_to_flowchart_when_unreadable", async () => {
   // 検証
   expect(chart.edges.map((edge) => edge.id)).toEqual(["r1"]);
 });
+
+/** 表示する文字の全てに改行を持つ C4 のコンテナの図 */
+const LINE_BREAKS = [
+  "C4Container",
+  "  title 図の一<br>図の二",
+  '  System_Boundary(b, "境界の一<br>境界の二") {',
+  '    Container(a, "名前の一<br>名前の二", "技術の一<br>技術の二", "説明の一<br>説明の二")',
+  '    Container(c, "保存先")',
+  "  }",
+  '  Rel(a, c, "関係の一<br>関係の二", "技術の一<br>技術の二")',
+].join("\n");
+
+// 名前・説明・技術・関係・境界・タイトルの改行（正常系）
+test("test_parse_c4_when_line_breaks", async () => {
+  // 準備
+  const { parseC4 } = await loadC4();
+  // 実行
+  const diagram = parseC4(LINE_BREAKS);
+  // 検証
+  expect(diagram.problems).toEqual([]);
+  expect(diagram.title).toBe("図の一 図の二");
+  expect(diagram.boundaries[0]?.label).toBe("境界の一\n境界の二");
+  expect(diagram.elements[0]).toMatchObject({
+    label: "名前の一\n名前の二",
+    technology: "技術の一\n技術の二",
+    description: "説明の一\n説明の二",
+  });
+  expect(diagram.relations[0]).toMatchObject({
+    label: "関係の一\n関係の二",
+    technology: "技術の一\n技術の二",
+  });
+});
+
+// 改行を持つ関係・配置先・種類の行（正常系）
+test("test_c4_to_flowchart_when_line_breaks", async () => {
+  // 準備
+  const { parseC4, c4ToFlowchart } = await loadC4();
+  const relation = 'Rel(a, c, "関係の一<br>関係の二", "技術の一<br>技術の二")';
+  // 実行
+  const container = c4ToFlowchart(parseC4(LINE_BREAKS));
+  const dynamic = c4ToFlowchart(
+    parseC4(
+      `C4Dynamic\n  Container(a, "画面")\n  Container(c, "保存先")\n  ${relation}\n`,
+    ),
+  );
+  const deployment = c4ToFlowchart(
+    parseC4(
+      'C4Deployment\n  Deployment_Node(d, "配置の一<br>配置の二", "技術の一<br>技術の二") {\n    Container(a, "画面")\n  }\n',
+    ),
+  );
+  // 検証
+  const label = "関係の一\n関係の二 [技術の一\n技術の二]";
+  expect(container.chart.edges[0]?.label).toBe(label);
+  expect(dynamic.chart.edges[0]?.label).toBe(`1: ${label}`);
+  expect(deployment.chart.groups[0]?.title).toBe(
+    "配置の一\n配置の二［技術の一\n技術の二］",
+  );
+  expect(Object.values(container.kinds).map((kind) => kind.label)).toEqual([
+    "[Container: 技術の一 技術の二]",
+  ]);
+  expect(container.overrides["b"]?.titleSuffix).toBe("［Software System］");
+});

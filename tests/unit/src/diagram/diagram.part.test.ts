@@ -947,3 +947,32 @@ test("test_render_diagram_frame_when_diff_legend", async () => {
     }),
   ).toBe(true);
 });
+
+// 改行を持つ名前の説明のボタンとリンク（正常系）
+test("test_render_flow_when_name_line_breaks", async () => {
+  // 準備
+  const { renderFlow } = await loadDiagram();
+  const definition = threeNodes([
+    {
+      id: "a",
+      name: "名前の一\n名前の二",
+      hint: "説明",
+      href: "./a.md",
+    },
+  ]);
+  // 実行
+  const { html, tips } = renderFlow({
+    definition,
+    id: "flow",
+    options: { hints: true },
+  });
+  // 検証
+  expect(innerHtml({ html, needle: "mdmark-diagram-node-name" })).toBe(
+    "名前の一\n名前の二",
+  );
+  const labels = matches({ text: html, pattern: /aria-label="[^"]*"/g });
+  expect(labels).toHaveLength(2);
+  for (const label of labels) expect(label).toContain("名前の一 名前の二");
+  expect(tips).toContain("名前の一 名前の二");
+  expect(tips).not.toContain("\n");
+});

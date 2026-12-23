@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  AXIS_GRID_LINE_BREAKS,
   BLOCK,
   GANTT,
   GANTT_UNREADABLE,
@@ -281,4 +282,91 @@ test("test_parse_axis_grid_when_main_branch_in_range", async () => {
   // 検証
   expect(grid.problems).toEqual([]);
   expect(grid.branches).toEqual(["MetroLine1", "MetroLine2"]);
+});
+
+// 5 種類の改行と空白の分け方（正常系）
+test("test_parse_axis_grid_when_line_breaks", async () => {
+  // 準備
+  const { parseAxisGrid } = await loadAxisGrid();
+  const parse = (kind: keyof typeof AXIS_GRID_LINE_BREAKS) =>
+    parseAxisGrid({ kind, source: AXIS_GRID_LINE_BREAKS[kind] });
+  // 実行
+  const gantt = parse("gantt");
+  const timeline = parse("timeline");
+  const git = parse("gitGraph");
+  const journey = parse("journey");
+  const block = parse("block");
+  // 検証: 改行にする文字
+  expect(timeline.items.map((item) => item.label)).toEqual([
+    "期間の一\n期間の二",
+    "出来事の一\n出来事の二",
+  ]);
+  expect(journey.items[0]?.label).toBe("仕事の一\n仕事の二");
+  expect(git.items[1]?.label).toBe("文の一\n文の二");
+  expect(block.items[0]?.label).toBe("箱の一\n箱の二");
+  expect(block.links[0]?.label).toBe("線の一\n線の二");
+  // 検証: 空白にする文字
+  for (const grid of [gantt, timeline, journey]) {
+    expect(grid.title).toBe("図の一 図の二");
+    expect(grid.sections[0]).toMatchObject({
+      label: "節の一 節の二",
+      key: "節の一<br>節の二",
+      stateKey: "節の一<br>節の二",
+    });
+    expect(grid.items[0]?.section).toBe("節の一<br>節の二");
+  }
+  expect(gantt.items[0]?.label).toBe("作業の一 作業の二");
+  expect(git.items[0]?.detail).toMatchObject({ tag: "札の一 札の二" });
+  // 検証: 記載した文字のまま残す値
+  expect([gantt, timeline, journey].map((grid) => grid.items[0]?.key)).toEqual([
+    "作業の一<br>作業の二",
+    "期間の一<br>期間の二",
+    "仕事の一<br>仕事の二",
+  ]);
+  expect(git.items.map((item) => [item.key, item.stateKey])).toEqual([
+    ["印の一<br>印の二", "印の一<br>印の二"],
+    ["文の一<br>文の二", "文の一<br>文の二"],
+  ]);
+  expect(git.branches).toEqual(["main", "枝の一<br>枝の二"]);
+  expect(journey.actors).toEqual(["人の一<br>人の二"]);
+  for (const grid of [gantt, timeline, git, journey, block])
+    expect(grid.problems).toEqual([]);
+});
+
+// 改行を含むキー（正常系）
+test("test_axis_grid_item_of_when_line_breaks", async () => {
+  // 準備
+  const { parseAxisGrid, axisGridItemOf } = await loadAxisGrid();
+  const grid = parseAxisGrid({
+    kind: "timeline",
+    source: AXIS_GRID_LINE_BREAKS.timeline,
+  });
+  // 実行
+  const item = axisGridItemOf({ grid, key: "期間の一<br>期間の二" });
+  const section = axisGridItemOf({ grid, key: "節の一<br>節の二" });
+  // 検証
+  expect(item).toEqual({ kind: "item", item: grid.items[0] });
+  expect(section).toEqual({ kind: "section", section: grid.sections[0] });
+});
+
+// ID・メッセージ・cherry-pick・無し（正常系）
+test("test_git_caption_of", async () => {
+  // 準備
+  const { parseAxisGrid, gitCaptionOf } = await loadAxisGrid();
+  const grid = parseAxisGrid({
+    kind: "gitGraph",
+    source: [
+      "gitGraph",
+      "  commit",
+      '  commit msg: "説明"',
+      "  branch dev",
+      '  commit id: "印の一<br>印の二"',
+      "  checkout main",
+      '  cherry-pick id: "印の一<br>印の二"',
+    ].join("\n"),
+  });
+  // 実行
+  const captions = grid.items.map(gitCaptionOf);
+  // 検証
+  expect(captions).toEqual(["", "説明", "印の一\n印の二", "← 印の一\n印の二"]);
 });
