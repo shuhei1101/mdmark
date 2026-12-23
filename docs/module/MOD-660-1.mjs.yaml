@@ -7,14 +7,14 @@ lead: 移行の手順のスクリプト。文書の map の印から廃止した
 constants:
   - name: RETIRED_KEYS
     title: 削除する印のキー
-    container: migrations/next/retired-map-options.mjs
+    container: migrations/v0.15.0/retired-map-options.mjs
     usecase: バージョンを上げる
     summary: map の印から削除するキー
     value: '["play", "interval"]'
 functions:
   - name: removeRetiredMapOptions
     title: 文書の map の印から廃止した引数を削除する
-    container: migrations/next/retired-map-options.mjs
+    container: migrations/v0.15.0/retired-map-options.mjs
     usecase: バージョンを上げる
     kind: 関数
     scope: public
@@ -48,7 +48,7 @@ functions:
         expected: 本文が変わらず、`changed` が `false`
   - name: migrateRetiredMapOptions
     title: 文書の map の印の廃止した引数を削除する
-    container: migrations/next/retired-map-options.mjs
+    container: migrations/v0.15.0/retired-map-options.mjs
     usecase: バージョンを上げる
     kind: 関数
     scope: public

@@ -515,6 +515,9 @@ styles:
       - class_name: .mdmark-table tr.is-page-hidden
         target: 今のページの外の行とその行の詳細の行
         value: '`display: none`。印刷でも隠す'
+      - class_name: .mdmark .mdmark-table :is(th, td).is-capped
+        target: 見える幅の上限まで狭めた列のセル
+        value: '`overflow-wrap: anywhere`・`white-space: normal`・`text-wrap: wrap` にし、空白の無い長い英数字（URL など）もセルの右端で折り返す。行内のコードの区切りの折り返し（`.mdmark-code-wrap-part` の `white-space: nowrap`）も、`is-capped` のセルでは `white-space: normal` にして右端で折り返す。値は `docs/mock/refs/979/assets/scene.css` の `.mock-capped`'
     refs:
       - SCR-472-4#
       - CMP-472-65#

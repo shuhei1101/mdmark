@@ -46,18 +46,22 @@ functions:
 
       行へ移る処理は、`followHash` が `true` のときだけ、付けたときと `hashchange` で `rowIdFromHash` の ID を持つ行を探し、囲む閉じた `details` を開き（閉じたセクションは、`attachInteractions` が先に付けた `attachSections` が同じきっかけで開いている）、行が `hidden` ならその表の絞り込みを全て削除し、`scrollIntoView` してその行だけに `data-target` を付ける。行へのリンクのマーカーを押すと、移る動きはそのままにマーカーの `href` プロパティ（解決済みの絶対 URL）を `copyText` で記載し、描いたときにマーカーの横へ配置した `mdmark-row-link-notice` に `data-state` と文言（`リンクをコピーしました`・`リンクをコピーできませんでした`）を入れて 2 秒後に空に戻す。
 
-      ピン止めは、`pinColumns` が選んだ列（`through` は押した列までの列）を今の列の並びで `fitPinnedColumns` に指定し、表を包む要素の `clientWidth` に収まる列だけを `pinOffsets` で留め、収まらない列のセルは `left`・`right` と `is-pinned-col` を解除する。押した列のボタン（`each` はその列、`through` は最も右の列）が収まらない列なら、`aria-pressed` を `true` のまま `is-unpinned` を付け、`aria-label` と `title` に `（表の幅に収まらないため留まっていません）` を付ける（収まれば解除する）。`pinColumns` は、ピン止めのボタン・描く先の要素の幅の変化・列の幅の変更・列の表示の切り替え・列の並べ替えのたびに呼ぶ。
+      ピン止めは、`pinColumns` が選んだ列（`through` は押した列までの列）を今の列の並びで `fitPinnedColumns` に指定し（`fitPinnedColumns` に指定する列の幅は、`is-capped` で `is-resized` でない列のみ `attachAutoColumnWidths` の `uncappedWidth(column)`（狭める前の幅）にする。留める位置の `pinOffsets` には描いた幅を使用する）、表を包む要素の `clientWidth` に収まる列だけを `pinOffsets` で留め、収まらない列のセルは `left`・`right` と `is-pinned-col` を解除する。押した列のボタン（`each` はその列、`through` は最も右の列）が収まらない列なら、`aria-pressed` を `true` のまま `is-unpinned` を付け、`aria-label` と `title` に `（表の幅に収まらないため留まっていません）` を付ける（収まれば解除する）。`pinColumns` は、ピン止めのボタン・描く先の要素の幅の変化・列の幅の変更・列の表示の切り替え・列の並べ替えのたびに呼ぶ。
 
-      列の幅は、`attachColumnResize` に、列の幅の上限を返却する関数（`columnWidthLimit` に、表を包む要素の `clientWidth`・はみ出しているか・列ごとの幅・`fitPinnedColumns` の `fitted`（実際に留まっている列）を指定する）と、幅を変えた後の処理と、幅を入れた後・測る前に `attachAutoColumnWidths` の `refresh` を呼ぶ関数を指定する。幅を変えた後と戻した後は、`refresh` で表の幅を列の幅の合計にし、留める列があれば `pinColumns` で留める位置と境の線をもう一度決める。`attachAutoColumnWidths` が列の幅を決めた（決め直した）後（`onDecided`。描く先の要素を document に取り付けて表を包む要素の見える幅が 0 から変わったとき・見える幅が変わったとき・ピン止めのボタンを出し入れして決め直したとき。`onApply` で留める位置を決めた後に呼ばれる）は、`attachColumnResize` の戻り値の `refreshValues` を呼び、全ての列のつまみの値を更新する。つまみで幅を変えた後の `refresh` では `onDecided` が呼ばれないため更新せず、幅を変えた列の値は `attachColumnResize` が入れる。片付けでは戻り値の `detach` を呼ぶ。
+      列の幅は、`attachColumnResize` に、列の幅の上限を返却する関数（`columnWidthLimit` に、表を包む要素の `clientWidth`・はみ出しているか・列ごとの幅・`fitPinnedColumns` の `fitted`（実際に留まっている列）・`attachAutoColumnWidths` の `naturalWidth(column)` を `natural` として指定する）と、幅を変えた後の処理と、幅を入れた後・測る前に `attachAutoColumnWidths` の `refresh` を呼ぶ関数を指定する。幅を変えた後と戻した後は、`refresh` で表の幅を列の幅の合計にし、留める列があれば `pinColumns` で留める位置と境の線をもう一度決める。`attachAutoColumnWidths` が列の幅を決めた（決め直した）後（`onDecided`。描く先の要素を document に取り付けて表を包む要素の見える幅が 0 から変わったとき・見える幅が変わったとき・ピン止めのボタンを出し入れして決め直したとき。`onApply` で留める位置を決めた後に呼ばれる）は、`attachColumnResize` の戻り値の `refreshValues` を呼び、全ての列のつまみの値を更新する。つまみで幅を変えた後の `refresh` では `onDecided` が呼ばれないため更新せず、幅を変えた列の値は `attachColumnResize` が入れる。片付けでは戻り値の `detach` を呼ぶ。
 
       `data-narrow-hide` の表は、`narrowTarget`（省くと `root`）の幅を `ResizeObserver` で確認し、`contentRect.width` が `maxWidth` 以下の列を狭い幅で隠す列にする（最初の判定は `ResizeObserver` の最初の通知で行い、付けた直後に同期では判定しない。付けた直後に続けて呼ぶ `restoreTableState` を、全ての列を表示した状態で適用させるため）。
       隠す列の集まりが変わったときだけ `applyNarrowHidden` を呼び、見出し・本文・集計のセル（`data-col` の列の位置）の class `is-narrow-hidden` を付けては解除し、全ての列にまたがる行の `colSpan` を `hideColumnCells` で利用者が隠した列と狭い幅で隠した列を除いた数にし（`colSpan` の計算は `hideColumnCells` の 1 か所にする）、テーブル設定の目のアイコンを `updateEyeButton` で書き換え、パネルの案内の `span.mdmark-table-settings-narrow-note` を出し入れし、`mdmark-th-menu-space` を付け直し、`attachAutoColumnWidths` の `redistribute` を呼んで表示している列の幅を今の見える幅で決め直し（長文の列が広く取った幅を残さない）、留める列があれば `pinColumns` を呼ぶ。
       並べ替え・絞り込み・ピン止め・列の幅・列の並びと `hiddenColumns` は変えず、`onStateChange`・`onColumnsChange` は呼ばない。
       `data-valign-top` の表は操作で何もしない（`mdmark-cell-top` はセルに付いたまま行・列と一緒に動く）。
 
-      `sortFilterStates` を指定したときは、囲みごとに `partKey`（種類 `table`）の鍵と、列のキー（`captureTableState` と同じ）を元の列の順に並べた配列の `JSON.stringify` をマーカーにする。付けたときに鍵の記録の `marker` が同じなら、`captureTableState` の今の状態の `sort`・`filters` を記録の値に替えた状態で `restoreTableState` を呼ぶ。利用者の操作で並べ替え・絞り込みが変わった後（`onStateChange` を呼ぶのと同じとき）に、`captureTableState` の `sort`・`filters` とマーカーを鍵へ書き込む。列のキーが重なる表（見出しの文字が同じ列を持つ表）は、鍵へ書き込まず、付けたときに記録も戻さない。
+      `sortFilterStates` を指定したときは、囲みごとに `partKey`（種類 `table`）の鍵と、列のキー（`captureTableState` と同じ）を元の列の順に並べた配列の `JSON.stringify` をマーカーにする。付けたときに鍵の記録の `marker` が同じなら、`captureTableState` の今の状態の `sort`・`filters` を記録の値に替えた状態で `restoreTableState` を呼ぶ。利用者の操作で並べ替え・絞り込み・列の幅が変わった後（`onStateChange` を呼ぶのと同じとき）に、`captureTableState` の `sort`・`filters`・`widths` とマーカーを鍵へ書き込む。戻すときは、`captureTableState` の今の状態の `widths` も記録の値に替えて `restoreTableState` を呼ぶ（`attachAutoColumnWidths` が全ての列の幅を決めた後に、記録のある列のみを置き換える。`resize` を持たない表は `widths` を空にして戻す）。列のキーが重なる表（見出しの文字が同じ列を持つ表）は、鍵へ書き込まず、付けたときに記録も戻さない。
 
-      列の幅を自動で決める処理は、囲みごとに `attachAutoColumnWidths` に、囲み・表を包む要素・最下段の見出しのセル・`longColumnMin` と、幅を入れた後に留める列があれば `pinColumns` を呼ぶ関数を指定して付ける。列の表示を切り替えた後は、戻り値の `columnsChanged` を呼ぶ。ピン止めのボタンを出すかのはみ出しは、幅を入れた後に測る。
+      `rowProcessing` が `app` のとき（`<mdmark-table>` のアプリが行を処理する表。インターフェース定義『表をカスタム要素で描く』の制約「アプリが行を処理する表」）は、並べ替え・絞り込み・ページの操作で本文の行を並べ替えず、`hidden`・`is-page-hidden` を付けない。操作では `aria-sort`・絞り込みの選択・今のページの表示のみを更新して `onStateChange` を 1 回呼ぶ（並べ替えと絞り込みは 1 ページ目に戻す）。件数・範囲・全ページ数は `tablePageRange` に `totalRows` を行の数として指定して決め、表のメニューの件数は `{totalRows} 件` にする。select の絞り込みの候補は、行の値を参照せず `data-filter-options` の値を全てその順で出す。付けた直後と `restoreTableState` で今のページが全ページ数を超えた場合は、最後のページに合わせて `onStateChange` を 1 回呼ぶ。
+
+      `rowProcessing` が `app` の表は、行を代入し直す関数を `div.mdmark-table` をキーにした `WeakMap` に記録し、`replaceTableRows` が使用する。
+
+      列の幅を自動で決める処理は、囲みごとに `attachAutoColumnWidths` に、囲み・表を包む要素・最下段の見出しのセル・`longColumnMin`・`columnMaxRatio` と、幅を入れた後に留める列があれば `pinColumns` を呼ぶ関数を指定して付ける。列の表示を切り替えた後は、戻り値の `columnsChanged` を呼ぶ。ピン止めのボタンを出すかのはみ出しは、幅を入れた後に測る。
 
       ページの操作（`div.mdmark-table-pager`）を持つ表は、付けたときと絞り込み・並べ替えを適用するたびに、行の詳細・`一致する行がありません` の行を除く本文の行のうち `hidden` を持たない行を今の並びで `data-page-size` 行ずつに区切り、`tablePageRange` で決めた今のページの外の行とその行の詳細の行に class `is-page-hidden` を付ける（ページの中の行からは解除する）。
       件数・集計の行・コピー・絞り込みの候補は `is-page-hidden` を参照せず区切る前の行で作り、`data-merge-columns` の縦の結合は今のページの行で決める。
@@ -68,7 +72,7 @@ functions:
       階層の表（`data-tree`）は区切らない。
     args:
       - name: params
-        type: '{ root: HTMLElement; options?: { onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void; narrowTarget?: HTMLElement; sortFilterStates?: TableSortFilterStates } }'
+        type: '{ root: HTMLElement; options?: { onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; columnMaxRatio?: number; rowProcessing?: "element" | "app"; totalRows?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void; narrowTarget?: HTMLElement; sortFilterStates?: TableSortFilterStates } }'
         required: true
         description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
       - name: params.root
@@ -76,9 +80,9 @@ functions:
         required: true
         description: 描いた要素
       - name: params.options
-        type: '{ onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void; narrowTarget?: HTMLElement; sortFilterStates?: TableSortFilterStates }'
+        type: '{ onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; columnMaxRatio?: number; rowProcessing?: "element" | "app"; totalRows?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void; narrowTarget?: HTMLElement; sortFilterStates?: TableSortFilterStates }'
         required: false
-        description: 列の表示の通知と、ピン止めの動き（既定 `each`）と、長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`）。`partStates` は階層の表の `attachTableTree` に `states` として指定する部品の開閉の記録。`followHash` は URL の `#ID` の指す行へ移るか（既定 `true`）。`onStateChange` は利用者の操作で並べ替え・絞り込み（絞り込みの方法を含む）・ピン止め・列の表示・列の並び・列の幅（つまみを離したときと元の幅に戻したとき）・今のページが変わった後に 1 回呼ぶ。`restoreTableState` の適用では呼ばない。`narrowTarget` は `data-narrow-hide` の表で幅を測る要素（省くと `root`。`<mdmark-table>` は要素自身を指定する）。`sortFilterStates` は文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない）
+        description: 列の表示の通知と、ピン止めの動き（既定 `each`）と、長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`）、1 列の幅の上限を決める割合（既定 `DEFAULT_COLUMN_MAX_RATIO`）。`rowProcessing` は行の処理の担当（既定 `element`）で、`totalRows` は `app` の表の全体の件数。`partStates` は階層の表の `attachTableTree` に `states` として指定する部品の開閉の記録。`followHash` は URL の `#ID` の指す行へ移るか（既定 `true`）。`onStateChange` は利用者の操作で並べ替え・絞り込み（絞り込みの方法を含む）・ピン止め・列の表示・列の並び・列の幅（つまみを離したときと元の幅に戻したとき）・今のページが変わった後に 1 回呼ぶ。`restoreTableState` の適用では呼ばない。`narrowTarget` は `data-narrow-hide` の表で幅を測る要素（省くと `root`。`<mdmark-table>` は要素自身を指定する）。`sortFilterStates` は文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない）
     returns:
       type: () => void
       description: ボタン・ドロワー・パネル・受け取り・`ResizeObserver`・タイマー・自動の列の幅を削除する関数
@@ -440,13 +444,31 @@ functions:
         condition: '`test_attach_tables_when_paged` の表で 2 ページ目に移ってから列の見出しで並べ替え、もう一度 2 ページ目に移ってから 3 行が該当する値で絞り込む'
         mock: なし（ブラウザ）
         expected: 並べ替えると並べた順の先頭 2 行と `1 / 3` になり、その操作で `onStateChange` が 1 回。絞り込むと 3 行の先頭 2 行と `3 件中 1〜2 件`・`1 / 2`
+      - name: test_attach_tables_when_app_rows
+        case: 正常
+        summary: アプリが行を処理する表は、操作で行を並べ替えず隠さず、状態のみを通知する
+        condition: '`rowProcessing: "app"`・`totalRows: 5`・`data-page-size` が 2 の 2 行の表で、更新日の見出しを押し、状態の列を `レビュー中` で絞り込み、次へを押す。状態の列の `data-filter-options` は行に無い `保留` を含む 4 つ'
+        mock: '`onStateChange` を記録する関数'
+        expected: 行の順と `hidden`・`is-page-hidden` がどの操作でも変わらない。`aria-sort` が付き、絞り込みの候補が 4 つ。範囲が `5 件中 1〜2 件` から、次へで `5 件中 3〜4 件`。`onStateChange` が操作ごとに 1 回
+      - name: test_attach_tables_when_capped_pinned
+        case: 正常
+        summary: 上限まで狭めた列は、狭める前の幅で留まるかを判定する
+        condition: 表を包む要素の幅 390px で、説明の列（狭める前 45em）を上限まで狭めた表の説明の列のピン止めを押し、包む要素の幅を 750px にする
+        mock: なし
+        expected: 390px では説明の列のセルが `sticky` でなく、ボタンが `is-unpinned` を持つ。750px では説明の列のセルが `sticky` で、ボタンが `is-unpinned` を持たない
+      - name: test_attach_tables_when_widths_states
+        case: 正常
+        summary: つまみで変えた列の幅を記録し、描き直しで変えた列のみを戻す
+        condition: '`sortFilterStates` を指定して付けた `resize` の表で名前の列を → キーで 32px 広げ、付け直す。別の回で広げた列を Enter で戻してから付け直す。列を 1 つ加えた表に付け直す'
+        mock: なし
+        expected: 付け直した後、名前の列の幅が広げた幅で、ほかの列は最初に付けた直後と同じ幅。戻した後の記録の `widths` が空。列を加えた表ではどの列も幅を戻さない
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - MOD-472-218#functions[computeTotal]
       - MOD-472-218#functions[tableToTsv]
       - MOD-583-17#functions[rowIdFromHash]
-      - MOD-472-315#functions[renderTableBar]
       - MOD-472-315#functions[renderTotalRows]
+      - MOD-472-315#functions[renderTableMenu]
   - name: captureTableState
     title: 表の操作の状態を記録する
     container: src/table/table.interact.ts
@@ -624,6 +646,51 @@ functions:
     refs:
       - IF-793-1#constraints[ページで区切る]
       - IF-793-1#flows[正常系（別のページの行へフォーカスを移す）]
+  - name: replaceTableRows
+    title: アプリが行を処理する表の行を代入し直す
+    container: src/table/table.interact.ts
+    kind: 関数
+    scope: internal
+    status: planned
+    summary: '`rowProcessing` が `app` の `div.mdmark-table` の本文の行と全体の件数のみを置き換え、開いているドロワー・メニュー・パネル・入力行・フォーカス・横のスクロールの位置を保つ'
+    description: |-
+      `attachTables` が `rowProcessing: "app"` で付けた囲みに記録した関数を呼ぶ（記録が無ければ `false` を返却し、呼ぶ側が描き直す）。
+      本文の `tbody` の行を `rowsHtml` の行に置き換え、件数・範囲・ページの操作・表のメニューの件数を `totalRows` で書き換える。見出し・ドロワー・表のメニュー・テーブル設定のパネル・行の追加の入力行・ページの操作の要素は作り直さない。
+      置き換えた後、列の表示と並び・狭い幅で隠す列・ピン止めを新規の行のセルにも適用し、`attachAutoColumnWidths` の測った値を捨てて、`is-resized` でない列の幅を新規の行から決め直す。
+      横のスクロールの位置は置き換える前の `scrollLeft` を入れ直し、表の幅が縮んで届かなければ右端に合わせる。
+      行がフォーカスを持っていた場合は、同じ `data-key` の行へ、無ければ先頭の行へ、0 行なら表を包む要素へフォーカスを移す。
+      `totalRows` で今のページが全ページ数を超えた場合は、最後のページに合わせて `onStateChange` を 1 回呼ぶ。それ以外では呼ばない
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; rowsHtml: string; totalRows: number }'
+        required: true
+        description: 表の囲み、`renderTable` の本文の行と同じ構造の `tr` の HTML、全体の件数
+    returns:
+      type: boolean
+      description: 置き換えたか（`app` で付けた表でなければ `false`）
+    side_effects: 表の本文の行・件数・ページの操作・列の幅を書き換える
+    refs:
+      - IF-793-1#constraints[行を代入し直したときの表示の維持]
+      - IF-793-1#constraints[アプリが行を処理する表]
+    unit_tests:
+      - name: test_replace_table_rows
+        case: 正常
+        summary: 行と件数のみを置き換え、開いているドロワーと入力欄と横のスクロールの位置を保つ
+        condition: '`rowProcessing: "app"`・`totalRows: 40` で付けたはみ出す表で、文字の絞り込みのドロワーを開いて入力欄に 1 文字を入れ、`scrollLeft` を 120 にしてから、2 行の `rowsHtml` と `totalRows: 12` で呼ぶ'
+        mock: '`onStateChange` を記録する関数'
+        expected: '`true` を返却し、本文が 2 行で、件数の範囲が `12 件中 1〜2 件`。ドロワーの要素と入力欄の要素が呼ぶ前と同じで、入力欄がフォーカスと値と `selectionStart` を保ち、`scrollLeft` が 120。`onStateChange` は呼ばれない'
+      - name: test_replace_table_rows_when_focus_and_clamp
+        case: 正常
+        summary: 行のフォーカスを移し、全体の件数が減ったら最後のページに合わせて 1 回通知する
+        condition: '3 ページ目を開いた `pageSize: 2` の `app` の表で、`R5` の行がフォーカスを持つ状態から、(a) `R5` を含む行・(b) `R5` を含まない行・(c) 空の行と `totalRows: 3` を順に置き換える'
+        mock: '`onStateChange` を記録する関数'
+        expected: (a) `R5` の行、(b) 先頭の行、(c) 表を包む要素がフォーカスを持つ。(c) で今のページが 2 になり、`onStateChange` が 1 回呼ばれる
+      - name: test_replace_table_rows_when_not_app
+        case: 異常
+        summary: '`app` で付けていない表は置き換えない'
+        condition: '`rowProcessing` を省いて付けた表で呼ぶ'
+        mock: なし
+        expected: '`false` を返却し、本文の行が変わらない'
 lead: '表の並べ替え・ピン止め・絞り込み・件数・列の表示・集計・コピーの操作を受け持ち、表の操作を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -666,7 +733,7 @@ data_models:
     title: 表の並べ替えと絞り込みの記録
     container: src/table/table.interact.ts
     usecase: 利用側のページが文書を描く
-    summary: '読者が変えた表の並べ替えと絞り込みを、`partKey`（種類 `table`）の鍵で参照する `Map<string, { sort: TableState["sort"]; filters: TableState["filters"]; marker: string }>`'
+    summary: '読者が変えた表の並べ替えと絞り込みを、`partKey`（種類 `table`）の鍵で参照する `Map<string, { sort: TableState["sort"]; filters: TableState["filters"]; widths: TableState["widths"]; marker: string }>`。読者がつまみで変えた列の幅も持つ（名前は `DocumentState.tables` と合わせて変えない）'
     properties:
       - name: sort
         type: TableState["sort"]
@@ -677,6 +744,9 @@ data_models:
       - name: marker
         type: string
         description: 記録したときの元の列の順の列のキーの配列の `JSON.stringify`
+      - name: widths
+        type: TableState["widths"]
+        description: 読者がつまみで変えた列の幅（列のキーごとの px）。幅の指定を解除した列は含めない。前の記録に無ければ空の配列
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

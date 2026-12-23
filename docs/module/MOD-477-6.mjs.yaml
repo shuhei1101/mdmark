@@ -7,7 +7,7 @@ lead: 移行の手順のスクリプト。文書の廃止した `flow`・`sequen
 functions:
   - name: migrateRetiredDiagrams
     title: 廃止した図の範囲を map の範囲へ書き換える
-    container: migrations/next/retired-diagrams.mjs
+    container: migrations/v0.13.0/retired-diagrams.mjs
     usecase: バージョンを上げる
     kind: 関数
     scope: public

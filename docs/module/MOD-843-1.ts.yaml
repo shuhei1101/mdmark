@@ -52,8 +52,8 @@ data_models:
         type: 'Record<string, { name: string; marker: string }>'
         description: 組の無いタブの選んだタブ名（`TabStates` の中身）
       - name: tables
-        type: 'Record<string, { sort: TableState["sort"]; filters: TableState["filters"]; marker: string }>'
-        description: 表の並べ替えと絞り込み（`TableSortFilterStates` の中身）
+        type: 'Record<string, { sort: TableState["sort"]; filters: TableState["filters"]; widths?: TableState["widths"]; marker: string }>'
+        description: 表の並べ替え・絞り込み・読者が変えた列の幅（`TableSortFilterStates` の中身）。`widths` は列の幅の記録を持たない前の記録と互換を保つため省ける
       - name: maps
         type: Record<string, Partial<MapState>>
         description: map の図の状態（図の番号ごと。`MapState` は `src/map/state.ts` から型だけを読み込む）
@@ -124,7 +124,7 @@ functions:
     description: |-
       `storage` が `null`・値が無い・JSON として読み込めない・`sections`・`parts`・`tabs`・`tables` のどれかがオブジェクトでないときは `undefined` を返却する。
       `maps`・`diagramHeights`・`mediaWidths` は、無いかオブジェクトでなければ空のオブジェクトにする。
-      値の要素のうち `open`・`marker`・`name` の型が合わないもの、`maps` のオブジェクトでない値、`diagramHeights`・`mediaWidths` の正の整数でない値は除いて返却する。
+      値の要素のうち `open`・`marker`・`name` の型が合わないもの、`tables` の値の `widths` が配列でないもの（`widths` を空の配列にする）と `widths` の要素のうち `key` が文字列でないか `width` が正の有限の数でないもの、`maps` のオブジェクトでない値、`diagramHeights`・`mediaWidths` の正の整数でない値は除いて返却する。
       `getItem` の例外は `console.warn` に出して `undefined` を返却する
     args:
       - name: options
@@ -159,6 +159,12 @@ functions:
         condition: '`getItem` が `SecurityError` を投げる `storage`'
         mock: '`console.warn` を差し替える'
         expected: 例外を投げず `undefined` を返却し、`console.warn` が 1 回呼ばれる
+      - name: test_read_document_state_when_table_widths
+        case: 正常
+        summary: 表の列の幅を読み込み、型の合わない幅を除き、幅を持たない前の記録も読み込む
+        condition: '`tables` の値が `widths: [{key: "名前", width: 180}, {key: 1, width: 90}, {key: "説明", width: -4}]` の記録と、`widths` を持たない記録と、`widths: "wide"` の記録'
+        mock: なし
+        expected: '1 つ目の `widths` が `[{key: "名前", width: 180}]`、2 つ目と 3 つ目の `widths` が `[]` で、どれも `sort`・`filters`・`marker` を保つ'
   - name: writeDocumentState
     title: 文書の状態を記載する
     container: src/shared/document-state.logic.ts
