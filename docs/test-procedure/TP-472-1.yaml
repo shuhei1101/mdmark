@@ -141,15 +141,27 @@ layers:
     run_all: 未確定
   - id: TL-8
     name: lint
-    description: Biome の check（lint と整形）と、ESLint（`tools/eslint/` の ESLint 9。`src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に複雑さと記載方法の規則、同じ範囲（`tests/integration/ClaudeCodeプラグイン/mdmark-style/` を除く）に型の情報を使用する規則（typescript-eslint の `strictTypeChecked`・`switch-exhaustiveness-check`・`consistent-type-assertions`）、Webview（`vscode/src/webview/`）に React などの規則。除外の一覧 `tools/eslint/eslint-suppressions.json` の件数を超える違反と、一覧より違反が減ったファイルで失敗する）と、ルートと VS Code 拡張機能（`vscode/`）の tsc の型検査と、`docs/pr/` の Python の ruff の lint（`pyproject.toml` の `per-file-ignores` に記録した規則を除く）と整形の検査と、basedpyright の型検査（`.basedpyright/baseline.json` に無い違反と、違反が減ったのに更新していないベースラインで失敗する）と、`.github/workflows/` の workflow の actionlint の検査。どれかが失敗しても全てを最後まで回し、1 つでも失敗したら失敗で終える。
+    description: Biome の check（lint と整形）と、ESLint（`tools/eslint/` の ESLint 9。`src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に複雑さと記載方法の規則、同じ範囲（`tests/integration/ClaudeCodeプラグイン/mdmark-style/` を除く）に型の情報を使用する規則（typescript-eslint の `strictTypeChecked`・`switch-exhaustiveness-check`・`consistent-type-assertions`）、Webview（`vscode/src/webview/`）に React などの規則。除外の一覧 `tools/eslint/eslint-suppressions.json` の件数を超える違反と、一覧より違反が減ったファイルで失敗する）と、ルートと VS Code 拡張機能（`vscode/`）の tsc の型検査と、`docs/pr/` の Python の ruff の lint（`pyproject.toml` の `per-file-ignores` に記録した規則を除く）と整形の検査と、basedpyright の型検査（`.basedpyright/baseline.json` に無い違反と、違反が減ったのに更新していないベースラインで失敗する）と、`.github/workflows/` の workflow の actionlint の検査と、AI Monitor の `design_docs validate` による設計書の検証。設計書の検証は構造の検査で、変更したファイルに限らず、リポジトリ全体の違反で失敗する。「テスト関数がありません」の違反は、結合テストの関数を実装の後に作成するため、失敗にしない（AI Monitor のフェーズ『マージ』が、変更した設計書について検出する）。どれかが失敗しても全てを最後まで回し、1 つでも失敗したら失敗で終える。
     prerequisites:
       - '`npm ci` で依存を入れてある（`tools/eslint/` の依存は、無ければ `npm run lint:eslint` が起動の前に入れる）'
       - '`vscode/` の依存を入れてある（`npm --prefix vscode ci`）'
       - actionlint を PATH に入れてある（取得方法は [actionlint の公式のドキュメント](https://github.com/rhysd/actionlint/blob/main/docs/install.md)）
       - uv を PATH に入れてある（Python 3.14 と `pyproject.toml` の開発の依存は、`uv run` が起動の前に入れる。取得方法は [uv の公式のドキュメント](https://docs.astral.sh/uv/getting-started/installation/)）
+      - jq を PATH に入れてある（設計書の検証の結果の選別に使用する。取得方法は [jq の公式のドキュメント](https://jqlang.org/download/)）
+      - 環境変数 `AI_MONITOR_HOME` に、AI Monitor クローンの作業ツリーを指す絶対パスを指定してある（設計書の検証は、AI Monitor の Python 環境で `uv run --project` が実行する）
+      - 設計書の検証が図の検査に使用する Chromium を、`uv run --project "$AI_MONITOR_HOME" playwright install --only-shell chromium` で入れてある（無い端末では、違反が無くても失敗する）
     run_all: |-
       ```bash
-      (rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; npm run lint:py || rc=1; npm run typecheck:py || rc=1; actionlint || rc=1; exit $rc)
+      (rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; npm run lint:py || rc=1; npm run typecheck:py || rc=1; actionlint || rc=1
+        out=$(PYTHONPATH="$AI_MONITOR_HOME/src" uv run --project "$AI_MONITOR_HOME" python -m ai_monitor.design_docs validate --root . --format json); status=$?
+        # 終了コード 0 は違反なし、1 は違反あり。実行の失敗でも 1 になるため、出力が JSON として読み取れない場合も失敗にする
+        { [ "$status" -le 1 ] && printf '%s' "$out" | jq -rs '
+          (.[0].problems // error("設計書の検証の出力を読み取れません"))
+          | map(select((.kind == "test" and (.reason | startswith("テスト関数がありません: "))) | not))
+          | (.[] | "\(.file) \(.item_path): \(.reason)"),
+            (if length == 0 then "設計書の検証: 違反なし" else "設計書の検証: 違反 \(length) 件\n" | halt_error(1) end)
+        '; } || rc=1
+        exit $rc)
       ```
     location: local
 tags:
