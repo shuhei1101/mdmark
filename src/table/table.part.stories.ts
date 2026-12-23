@@ -1616,3 +1616,87 @@ export const CappedWidened: Story = {
       '[{"column":0,"width":96},{"column":2,"width":96},{"column":3,"width":280},{"column":4,"width":280}]',
   },
 };
+
+export const PrintStacked: Story = {
+  name: "PrintStacked",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","resize"]',
+    columns: '["拠点","1月","2月","3月","4月","5月","6月","7月"]',
+    rows: '[["東京","190","243","296","349","402","455","508"],["大阪","227","280","333","386","439","492","545"]]',
+    printWidth: 900,
+  },
+};
+
+export const PrintFits: Story = {
+  name: "PrintFits",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","resize"]',
+    columns: '["名前","状態","識別子","資料"]',
+    rows: '[["表の幅","確認中","example_identifier_example_identifier_example_identifier_example_identifier","https://example.com/docs/table/column-width/print/fit-paper-width/2026-12-23"]]',
+    widths: '[{"column":0,"width":900}]',
+    printWidth: 420,
+    printBreak: "[2,3]",
+  },
+};
+
+export const PrintStackedMixed: Story = {
+  name: "PrintStackedMixed",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","filter","columns","total"]',
+    columns: '["地域","支店","件数","説明","備考"]',
+    rows: '[["東日本","札幌","14","受付で本人の確認を済ませた後に、申し込みの内容と受け取りの方法を順に確かめ、変更がある場合は窓口の担当へ伝えて控えを受け取る","控えあり"],["東日本","仙台","11","受け取りの日時と場所を決めて、当日に必要な書類と控えをそろえて持参する","控えなし"],["東日本","東京","40","窓口で控えを受け取る","控えあり"]]',
+    rowHeader: 1,
+    mergeColumns: "[0]",
+    long: "[3]",
+    hiddenColumns: "[4]",
+    totals: '[{"column":2,"calc":"sum"}]',
+    printWidth: 900,
+    printBreak: "[3]",
+    filters: '[{"column":1,"kind":"select"}]',
+    filterValues: '[{"column":1,"values":["札幌","仙台"]}]',
+  },
+};
+
+export const PrintStackedEmpty: Story = {
+  name: "PrintStackedEmpty",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort"]',
+    columns: '["拠点","1月","2月","3月","4月","5月","6月","7月"]',
+    rows: "[]",
+    printWidth: 900,
+  },
+};
+
+export const PrintNarrow: Story = {
+  name: "PrintNarrow",
+  ...PHONE_VIEWPORT,
+  args: {
+    kind: "data",
+    features: '["sort"]',
+    columns: '["地域","支店","件数"]',
+    rows: '[["東日本","札幌","14"],["東日本","仙台","11"]]',
+    rowHeader: 1,
+    mergeColumns: "[0]",
+    printWidth: 200,
+  },
+};
+
+export const PrintUnmeasured: Story = {
+  name: "PrintUnmeasured",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort"]',
+    columns: '["名前","説明","状態"]',
+    rows: '[["表の幅","受付で本人の確認を済ませた後に、申し込みの内容と受け取りの方法を順に確かめ、変更がある場合は窓口の担当へ伝えて控えを受け取り、翌日までに届く連絡の内容と照らし合わせる","確認中"]]',
+    wide: "[1]",
+  },
+};

@@ -4697,6 +4697,33 @@
         }
       }
 
+      /* 表の幅: 紙の幅に収め、つまみで変えた列の幅（インラインの指定）・折り返さない列の指定・つまみのための余白を適用しない */
+      .mdmark-table .mdmark-table-scroll > table {
+        width: 100%;
+        max-width: 100%;
+
+        /* 見出しの操作のまとまり: 操作を出さないため、列名との間隔も空けない */
+        .mdmark-th {
+          gap: 0;
+        }
+
+        > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+          /* biome-ignore lint/complexity/noImportantStyles: 見出しのセルのインラインの幅を適用しない */
+          width: auto !important;
+          /* biome-ignore lint/complexity/noImportantStyles: 見出しのセルのインラインの幅を適用しない */
+          min-width: 0 !important;
+          padding-inline: 0.5em;
+          white-space: normal;
+        }
+      }
+
+      /* 印刷に必要な幅を測った表を包む要素: 「列名: 値」の並びに切り替える幅の判定の基準にする。中身の幅が親へ伝わらないため、測った幅を中身の幅の代わりにする */
+      .mdmark-table-scroll.is-print-container {
+        container: mdmark-print-table / inline-size;
+        contain-intrinsic-inline-size: var(--mdmark-print-width);
+        min-inline-size: 0;
+      }
+
       /* 行の詳細の中身: 紙では表が横にスクロールしないので、見えている幅の上限と左端に留める指定を削除する */
       .mdmark-row-detail > td > * {
         position: static;
@@ -4761,17 +4788,97 @@
     }
   }
 
+  /* 紙の幅が 40rem を超えるとき: 印刷に必要な幅を測った表は、短い値の列を折り返さず、長文・長い単語・リンクの列のみを折り返す */
+  @media print and (min-width: 40.01rem) {
+    .mdmark .mdmark-table .mdmark-table-scroll > table[data-print-width] {
+      > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+        white-space: nowrap;
+
+        &:is(.is-print-break, [colspan]) {
+          white-space: normal;
+          overflow-wrap: anywhere;
+
+          :not(pre, pre *) {
+            white-space: normal;
+            overflow-wrap: anywhere;
+          }
+        }
+
+        &.is-print-break {
+          /* biome-ignore lint/complexity/noImportantStyles: 見出しのセルのインラインの幅を適用しない */
+          min-width: 10em !important;
+        }
+      }
+    }
+  }
+
+  /* 印刷に必要な幅を測る間の表: 測る時点は画面の媒体のため、上の印刷の表と同じ余白・折り返し・最小の幅を適用し、印刷で出さない操作と、列と 1 対 1 でない行を除く */
+  .mdmark .mdmark-table .mdmark-table-scroll.is-print-measuring > table {
+    table-layout: auto;
+    width: min-content;
+    min-width: 0;
+    max-width: none;
+
+    :is(
+        .mdmark-pin,
+        .mdmark-filter,
+        .mdmark-col-resize,
+        .mdmark-row-anchor,
+        .mdmark-row-toggle,
+        .mdmark-tree-toggle,
+        .mdmark-tree-copy,
+        .mdmark-row-link-notice
+      ),
+    .mdmark-sort::after,
+    tr:is(.mdmark-row-detail, .mdmark-table-empty) {
+      display: none;
+    }
+
+    .mdmark-th {
+      gap: 0;
+    }
+
+    > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+      /* biome-ignore lint/complexity/noImportantStyles: 見出しのセルのインラインの幅を適用しない */
+      width: auto !important;
+      /* biome-ignore lint/complexity/noImportantStyles: 見出しのセルのインラインの幅を適用しない */
+      min-width: 0 !important;
+      max-width: none;
+      padding: 0.35em 0.5em;
+      white-space: nowrap;
+
+      &.is-print-break {
+        /* biome-ignore lint/complexity/noImportantStyles: 見出しのセルのインラインの幅を適用しない */
+        width: 10em !important;
+        /* biome-ignore lint/complexity/noImportantStyles: 見出しのセルのインラインの幅を適用しない */
+        min-width: 10em !important;
+        white-space: normal;
+        overflow-wrap: anywhere;
+
+        :not(pre, pre *) {
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+      }
+    }
+  }
+
   /* 紙の幅が 40rem 以下のとき: 表を行ごとの「列名: 値」の並びに追加し、列が細く折れないようにする */
   @media print and (max-width: 40rem) {
     .mdmark {
       /* 表の部品: 表の組みをやめて縦に並べる */
-      :is(table, tbody, tfoot, tr, td) {
+      :is(table, tbody, tfoot, tr, td, tbody th) {
         display: block;
       }
 
       /* 隠した列のセル: 追加した並びでも出さない */
-      td[hidden] {
+      :is(td, tbody th)[hidden] {
         display: none;
+      }
+
+      /* 結合で隠したセル: 行ごとに値を読めるよう、結合の始まりのセルと同じ値を出す */
+      :is(td, tbody th).is-print-merged {
+        display: block;
       }
 
       /* 見出し行: 各セルの前に列名を出すので隠す */
@@ -4787,14 +4894,16 @@
 
       /* セル: 罫線を削除し、値の統一を列の配置の class より強い指定で左に戻す */
       td,
-      td[class] {
+      td[class],
+      tbody th[scope="row"] {
         padding: 0.15em 0;
         border: 0;
         text-align: start;
       }
 
       /* セルの前の列名（data-label は描くときに見出し行から写す） */
-      td::before {
+      td::before,
+      tbody th[scope="row"]::before {
         display: block;
         color: var(--mdmark-color-muted);
         content: attr(data-label);

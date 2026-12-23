@@ -36,6 +36,7 @@ import {
   renderTable,
   type TableOptions,
 } from "./table.part.ts";
+import { attachTablePrint } from "./table-print.interact.ts";
 import { attachStickyRows } from "./table-sticky.interact.ts";
 
 export type { MdmarkTableCellEditDetail };
@@ -352,6 +353,7 @@ export class MdmarkTableElement extends BaseElement {
       }),
       attachStickyRows(root),
       attachTableRows({ wrapper, handlers: this.#handlers() }),
+      attachTablePrint(root),
     ];
     this.#detach = () => {
       for (const detach of detachers.reverse()) {

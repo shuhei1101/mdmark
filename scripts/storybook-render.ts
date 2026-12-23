@@ -274,6 +274,7 @@ const SCRIPT_SOURCES: Record<string, string> = {
   "/render/tables.js": "src/table/table.interact.ts",
   "/render/table-width.js": "src/table/table-width.interact.ts",
   "/render/layout-steps.js": "src/table/layout-steps.logic.ts",
+  "/render/table-print.js": "src/table/table-print.interact.ts",
   "/render/trees.js": "src/tree/tree.interact.ts",
   "/render/media-resize.js": "src/media/media-resize.interact.ts",
   "/render/tabs.js": "src/tabs/tabs.interact.ts",
@@ -947,6 +948,8 @@ const isTableOptions = objectOf({
       ),
     ),
     autoWidths: orUndefined(isColumnWidths),
+    printWidth: orUndefined(isNumber),
+    printBreak: orUndefined(isNumbers),
     body: orUndefined(isString),
     id: orUndefined(isString),
     highlight: orUndefined(

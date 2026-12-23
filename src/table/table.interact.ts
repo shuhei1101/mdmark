@@ -191,7 +191,7 @@ const chipTexts = (cell: Element | undefined): string[] => {
 };
 
 /** `data-hide`（`1 3`）から隠す列の位置を読み込む */
-const readColumnList = (value: string | undefined): number[] => {
+export const readColumnList = (value: string | undefined): number[] => {
   return (value ?? "")
     .split(/\s+/)
     .filter(Boolean)
@@ -548,7 +548,9 @@ const headColumnsOf = (
 };
 
 /** 列ごとの、ボタンを配置する見出しのセルを返却する。見出しが多段なら `bottomHeadCells` で決めた最下段のセルで、複数の列をまたぐセルしか無い列は DOM に配置しない空のセルにする */
-const columnHeadsOf = (table: HTMLTableElement): HTMLTableCellElement[] => {
+export const columnHeadsOf = (
+  table: HTMLTableElement,
+): HTMLTableCellElement[] => {
   const rows = [...(table.tHead?.rows ?? [])];
   if (rows.length <= 1) {
     return [...(rows[0]?.cells ?? [])];
