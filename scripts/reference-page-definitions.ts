@@ -273,6 +273,7 @@ const MOUNT_OMITTED = [
   "map のデータの印",
   "手順のバーの今の区切り",
   "列の幅",
+  "1 列の幅の上限",
 ];
 
 const CONFIG_PAGE: ReferencePage = {
@@ -558,6 +559,15 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       summary: "表の長文の列を、これより狭く描かない幅（em）",
       source: "CFG-472-3",
       keys: ["table.long_column_min"],
+    },
+    {
+      kind: "settings",
+      layout: "each",
+      heading: "1 列の幅の上限の割合",
+      label: "`table.column_max_ratio`",
+      summary: "はみ出す表の 1 列の幅の上限を決める、表の見える幅に掛ける割合",
+      source: "CFG-472-3",
+      keys: ["table.column_max_ratio"],
     },
     {
       kind: "settings",

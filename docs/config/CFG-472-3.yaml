@@ -1384,6 +1384,12 @@ settings:
     status: planned
     notes:
       実装: src/config.ts#resolveConfig
+      補足: '`render` は読み込まない。'
+      記載例: |-
+        ```yaml
+        table:
+          column_max_ratio: 0.9
+        ```
 refs:
   - IF-472-35#
 tags:
