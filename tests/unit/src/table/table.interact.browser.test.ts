@@ -784,6 +784,25 @@ test("test_distribute_column_widths_when_capped_floor_and_fixed", async () => {
   });
 });
 
+// 狭める下限が狭める前の幅より広い列は、狭める前の幅より広げない（正常系）
+test("test_distribute_column_widths_when_capped_floor_wider", async () => {
+  // 準備
+  const { distributeColumnWidths } = await loadLogic();
+  const column = { wraps: true, min: 119, wanted: 119, cappable: true };
+  // 実行
+  const result = distributeColumnWidths({
+    columns: [{ ...column, floor: 125 }, column],
+    available: 116,
+    cap: 96,
+  });
+  // 検証
+  expect(result).toEqual({
+    widths: [119, 96],
+    overflow: true,
+    capped: [0, 1],
+  });
+});
+
 // cap を省くと、上限を適用しない（正常系）
 test("test_distribute_column_widths_when_no_cap", async () => {
   // 準備
@@ -2594,7 +2613,7 @@ test("test_attach_tables_when_resized_with_unpinned", async () => {
       "",
     ].join("\n"),
   );
-  setRootWidth({ root, width: 390 });
+  setRootWidth({ root, width: 410 });
   detachers.push(attachTables({ root, options: { pinDefault: true } }));
   const table = root.querySelector<HTMLElement>(".mdmark-table");
   const scroller = root.querySelector<HTMLElement>(".mdmark-table-scroll");
@@ -2610,7 +2629,7 @@ test("test_attach_tables_when_resized_with_unpinned", async () => {
   defined(pins[2]).click();
   defined(pins[8]).click();
   defined(handles[2]).focus();
-  // 検証: 狭める前は 3 列の合計が見えている幅を超え、9 列目は留まらず、3 列目の今の幅が上限を超えるため aria-valuemax は今の幅
+  // 検証: 狭める前は 3・9 列目が留まらず、3 列目の上限は見えている幅と最も長い行の幅の大きい方で、1 列目の幅を引かない
   const limit = Math.floor(
     scroller.clientWidth - defined(heads[0]).offsetWidth,
   );
@@ -2619,13 +2638,17 @@ test("test_attach_tables_when_resized_with_unpinned", async () => {
   );
   expect(defined(pins[8]).classList.contains("is-unpinned")).toBe(true);
   expect(defined(heads[2]).offsetWidth).toBeGreaterThan(limit);
-  expect(defined(handles[2]).getAttribute("aria-valuemax")).toBe(
-    defined(handles[2]).getAttribute("aria-valuenow"),
-  );
-  // 実行: ← キーを 1 回押す
-  pressResizeKey({ handle: defined(handles[2]), key: "ArrowLeft" });
-  // 検証: 3 列目は上限に収まり、上限は 1 列目の幅だけを引く（9 列目の幅は引かない）
-  expect(defined(heads[2]).offsetWidth).toBe(limit);
+  expect(stickyColumns(table)[2]).toBe(false);
+  expect(
+    Number(defined(handles[2]).getAttribute("aria-valuemax")),
+  ).toBeGreaterThanOrEqual(scroller.clientWidth);
+  // 実行: 3 列目が留まるまで ← キーを押す
+  for (let i = 0; i < 10 && stickyColumns(table)[2] !== true; i += 1) {
+    pressResizeKey({ handle: defined(handles[2]), key: "ArrowLeft" });
+  }
+  // 検証: 3 列目が留まり、上限は 1 列目の幅だけを引く（留まっていない 9 列目の幅は引かない）
+  expect(stickyColumns(table)[2]).toBe(true);
+  expect(defined(pins[8]).classList.contains("is-unpinned")).toBe(true);
   expect(defined(handles[2]).getAttribute("aria-valuemax")).toBe(String(limit));
   // 実行: 3 列目を列の最小幅まで狭める
   for (let i = 0; i < 200; i += 1) {
@@ -4309,7 +4332,13 @@ test("test_attach_tables_when_sort_filter_states", async () => {
     ?.querySelector<HTMLButtonElement>(".mdmark-sort")
     ?.click();
   // 検証
-  expect(duplicateStates.size).toBe(0);
+  expect(
+    [...duplicateStates.values()].map(({ sort, filters, widths }) => ({
+      sort,
+      filters,
+      widths,
+    })),
+  ).toEqual([{ sort: undefined, filters: [], widths: [] }]);
 });
 
 // 列のキーの無い表は見出しの文字で記録する（正常系）
@@ -4981,6 +5010,7 @@ const appTableOptions = ({
       },
     ],
     wide: [3],
+    pressable: true,
     pager: { page: 1, pageSize: 2, total },
   });
 
@@ -4995,7 +5025,7 @@ const appTable = async ({
 }: {
   rows?: string[][];
   total?: number;
-  processing?: "app" | undefined;
+  processing?: "app" | "element";
 } = {}) => {
   const { renderPlainTable, renderTable } = await import(
     "../../../../src/table/table.part.ts"
@@ -5011,7 +5041,8 @@ const appTable = async ({
       root,
       options: {
         onStateChange,
-        ...(processing ? { rowProcessing: processing, totalRows: total } : {}),
+        rowProcessing: processing,
+        totalRows: total,
       },
     }),
   );
@@ -5327,7 +5358,7 @@ test("test_replace_table_rows_when_focus_and_clamp", async () => {
 test("test_replace_table_rows_when_not_app", async () => {
   // 準備
   const { replaceTableRows } = await loadTables();
-  const { root, wrapper } = await appTable({ processing: undefined });
+  const { root, wrapper } = await appTable({ processing: "element" });
   const before = columnTexts({ root, column: 0 });
   // 実行
   const replaced = replaceTableRows({

@@ -2226,8 +2226,10 @@ test("test_render_table_when_capped", async () => {
   const { renderTable } = await loadTable();
   /** 見出しと本文のセルごとに、class を持つか */
   const marks = ({ html, name }: { html: string; name: string }): boolean[][] =>
-    ["<th ", "<td "].map((needle) =>
-      findTags({ html, needle }).map((tag) => tag.includes(name)),
+    [/<th(?=[ >])[^>]*>/g, /<td(?=[ >])[^>]*>/g].map((pattern) =>
+      (
+        html.split('<tr class="mdmark-table-empty"')[0]?.match(pattern) ?? []
+      ).map((tag) => tag.includes(name)),
     );
   // 実行
   const capped = renderTable(cappedOptions);

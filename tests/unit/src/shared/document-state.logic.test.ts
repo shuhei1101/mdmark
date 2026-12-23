@@ -17,6 +17,7 @@ const STATE = {
     "table||0": {
       sort: { key: "値", direction: "descending" as const },
       filters: [],
+      widths: [{ column: 0, width: 180 }],
       marker: '["名前","値"]',
     },
   },

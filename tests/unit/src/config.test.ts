@@ -88,7 +88,12 @@ test("test_resolve_config", async () => {
     sideToc: { mode: "hover" },
     media: { width: undefined, maxHeight: undefined },
     code: { wrap: false },
-    table: { pin: "each", pinDefault: false, longColumnMin: 45 },
+    table: {
+      pin: "each",
+      pinDefault: false,
+      longColumnMin: 45,
+      columnMaxRatio: 0.8,
+    },
     colorTheme: "dev-swiss",
     colorScheme: "auto",
     labels: { paramCopy: "今の値をコピーする" },

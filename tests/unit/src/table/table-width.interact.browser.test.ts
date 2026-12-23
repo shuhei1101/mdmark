@@ -6,6 +6,9 @@ import type * as TableWidthInteractModule from "../../../../src/table/table-widt
 import { addStyles, createRoot, removeRoots } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
+/** 1 列の幅の上限が効かない割合（上限を確認しないテストで使用する） */
+const NO_CAP_RATIO = 100;
+
 /** 列の幅を自動で決める処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
 const loadTableWidth = (): Promise<typeof TableWidthInteractModule> =>
   import(
@@ -458,6 +461,7 @@ test("test_attach_auto_column_widths", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
     },
   });
   detachers.push(handle.detach);
@@ -498,6 +502,7 @@ test("test_attach_auto_column_widths_when_resized_container", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
       onApply,
     },
   });
@@ -554,6 +559,7 @@ test("test_attach_auto_column_widths_when_columns_toggled", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
     },
   });
   detachers.push(handle.detach);
@@ -624,6 +630,7 @@ test("test_attach_auto_column_widths_when_hidden", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
     },
   });
   detachers.push(handle.detach);
@@ -654,6 +661,7 @@ test("test_attach_auto_column_widths_when_detached", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
       onApply,
     },
   });
@@ -767,6 +775,7 @@ test("test_attach_auto_column_widths_when_head_tools_wider", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
     },
   });
   detachers.push(handle.detach);
@@ -800,6 +809,7 @@ test("test_attach_auto_column_widths_when_pin_hidden", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
       onApply,
       onDecided,
     },
@@ -859,6 +869,7 @@ test("test_attach_auto_column_widths_when_fits_without_pin", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
     },
   });
   detachers.push(handle.detach);
@@ -896,6 +907,7 @@ test("test_attach_auto_column_widths_when_batched", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
     },
   });
   const recorded = readCalls();
@@ -951,6 +963,7 @@ test("test_attach_auto_column_widths_when_content_width", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
     },
   });
   detachers.push(handle.detach);
@@ -986,6 +999,7 @@ test("test_attach_auto_column_widths_when_decided", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
       onApply: () => calls.push("apply"),
       onDecided: () => calls.push("decided"),
     },
@@ -1143,6 +1157,7 @@ test("test_attach_auto_column_widths_when_boundary_width", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
       onApply,
       onDecided,
     },
@@ -1198,6 +1213,7 @@ test("test_attach_auto_column_widths_when_redistributed", async () => {
       scroller,
       headCells,
       longColumnMin: 45,
+      columnMaxRatio: NO_CAP_RATIO,
     },
   });
   detachers.push(handle.detach);
