@@ -1074,3 +1074,32 @@ test("test_render_now_when_app_rows_replaced_after_reorder", async () => {
     [...(bodyRows(element)[0]?.cells ?? [])].map((cell) => cell.textContent),
   ).toEqual(["R3", "担当:田中", "進行中", "2026-11-20"]);
 });
+
+// 表を印刷の前に測り、要素を外した後は測らない（正常系）
+test("test_render_now_when_printed", async () => {
+  // 準備
+  const element = createTable();
+  const keys = Array.from(
+    { length: 24 },
+    (...[, index]) => `c${String(index)}`,
+  );
+  element.columns = keys.map((key) => ({ key, title: key }));
+  element.rows = [
+    { key: "R1", values: Object.fromEntries(keys.map((key) => [key, "v"])) },
+  ];
+  await flush();
+  const table = element.querySelector(".mdmark-table-scroll > table");
+  const count = document.adoptedStyleSheets.length;
+  // 実行
+  window.dispatchEvent(new Event("beforeprint"));
+  const printing = table?.hasAttribute("data-print-width");
+  window.dispatchEvent(new Event("afterprint"));
+  const printed = table?.hasAttribute("data-print-width");
+  element.remove();
+  await flush();
+  window.dispatchEvent(new Event("beforeprint"));
+  // 検証
+  expect(printing).toBe(true);
+  expect(printed).toBe(false);
+  expect(document.adoptedStyleSheets).toHaveLength(count);
+});

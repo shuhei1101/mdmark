@@ -2252,3 +2252,94 @@ test("test_render_table_when_capped", async () => {
     [false, true, false, false, false],
   ]);
 });
+
+/** 部品設計の PrintStackedMixed の表の指定 */
+const printMixedOptions = {
+  kind: "data" as const,
+  features: ["sort", "filter", "columns", "total"],
+  columns: ["地域", "支店", "件数", "説明", "備考"],
+  rows: [
+    ["東日本", "札幌", "14", "受付で本人の確認を済ませる", "控えあり"],
+    ["東日本", "仙台", "11", "必要な書類と控えを持参する", "控えなし"],
+    ["東日本", "東京", "40", "窓口で控えを受け取る", "控えあり"],
+  ],
+  rowHeader: 1,
+  mergeColumns: [0],
+  long: [3],
+  hiddenColumns: [4],
+  totals: [{ column: 2, calc: "sum" as const }],
+  printWidth: 900,
+  printBreak: [3],
+  filters: [{ column: 1, kind: "select" as const }],
+  filterValues: [{ column: 1, values: ["札幌", "仙台"] }],
+};
+
+/** 行ごとの、class を持つセルの位置 */
+const markedCells = ({
+  html,
+  name,
+}: {
+  html: string;
+  name: string;
+}): number[][] =>
+  rowsOf(html)
+    .filter((row) => !/^<tr class="mdmark-table-(?:empty|total)/.test(row))
+    .map((row) =>
+      (row.match(/<t[hd](?=[ >])[^>]*>/g) ?? []).flatMap((...[tag, index]) =>
+        tag.includes(name) ? [index] : [],
+      ),
+    );
+
+// 印刷に必要な幅と、折り返す列・結合で隠したセルの class を付ける（正常系）
+test("test_render_table_when_print_width", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  // 実行
+  const fits = renderTable({
+    kind: "data",
+    features: ["sort", "pin", "filter", "resize"],
+    columns: ["名前", "状態", "識別子", "資料"],
+    rows: [["表の幅", "確認中", "example_identifier", "https://example.com/"]],
+    widths: [{ column: 0, width: 900 }],
+    printWidth: 420,
+    printBreak: [2, 3],
+  });
+  const mixed = renderTable(printMixedOptions);
+  // 検証
+  expect(findTag({ html: fits, needle: "<table" })).toContain(
+    'data-print-width="420"',
+  );
+  expect(findTag({ html: fits, needle: "is-print-container" })).toContain(
+    'style="--mdmark-print-width:420px"',
+  );
+  expect(markedCells({ html: fits, name: "is-print-break" })).toEqual([
+    [2, 3],
+    [2, 3],
+  ]);
+  expect(markedCells({ html: mixed, name: "is-print-merged" })[2]).toEqual([0]);
+  expect(mixed.split("is-print-merged")).toHaveLength(2);
+});
+
+// printWidth を省くと、印刷の属性と class を付けない（正常系）
+test("test_render_table_when_print_width_omitted", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  const options = {
+    kind: "data" as const,
+    features: ["sort"],
+    columns: ["名前", "説明", "状態"],
+    rows: [["表の幅", "受付で本人の確認を済ませる", "確認中"]],
+    wide: [1],
+  };
+  // 実行
+  const htmls = [
+    renderTable(options),
+    renderTable({ ...options, printBreak: [1] }),
+  ];
+  // 検証
+  for (const html of htmls) {
+    expect(html).not.toMatch(
+      /data-print-width|is-print-container|is-print-break/,
+    );
+  }
+});
