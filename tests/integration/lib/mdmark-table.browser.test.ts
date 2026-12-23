@@ -3623,6 +3623,8 @@ test("test_normal_when_resized_table_width_restored", async () => {
 
 /** 多数の表を並べた画面で、代入してから全ての表の列の幅を決定するまでの時間の上限（ミリ秒） */
 const MANY_TABLES_COLUMN_WIDTH_MS = 1500;
+/** 多数の表を並べるテスト全体の制限時間（ミリ秒）。ハングを検知する値で、手元での実測 6.1 秒の 10 倍を切り上げ、`waitForWidths` の待ちの上限（30 秒）より長くする */
+const MANY_TABLES_TEST_TIMEOUT_MS = 65_000;
 /** 多数の表を並べた画面の表の数 */
 const MANY_TABLE_COUNT = 16;
 /** 計算の回数を比べる、表の少ない画面の表の数 */
@@ -3813,7 +3815,9 @@ const rowTexts = (list: MdmarkTableRow[]): string[][] =>
   );
 
 // 多数の表を並べても、計算を表の数だけ繰り返さず、1 つのみの場合と同じに描く（正常系（多数の表を並べた画面を描く））
-test("test_normal_when_many_elements_rendered", async () => {
+test("test_normal_when_many_elements_rendered", {
+  timeout: MANY_TABLES_TEST_TIMEOUT_MS,
+}, async () => {
   await withPrintPage(async () => {
     // 準備
     const manyFeatures: MdmarkTableFeatures = {
@@ -3965,7 +3969,9 @@ const manyState = (): MdmarkTableState => ({
 });
 
 // 多数の表の状態を戻しても、計算を表の数だけ繰り返さず、1 つのみの場合と同じ状態にする（正常系（多数の表の状態をまとめて戻す））
-test("test_normal_when_many_element_states_restored", async () => {
+test("test_normal_when_many_element_states_restored", {
+  timeout: MANY_TABLES_TEST_TIMEOUT_MS,
+}, async () => {
   await withPrintPage(async () => {
     // 準備
     /** 状態と、見出しのセルの幅 */
@@ -4029,6 +4035,8 @@ test("test_normal_when_many_element_states_restored", async () => {
         hidden: ["note"],
         pinned: ["name", "kind"],
       });
+      // 幅は px で入れるため、em に換算した値には端数が残る
+      expect(state?.widths?.["name"]).toBeCloseTo(20, 1);
     }
     for (const table of indexes(MANY_TABLE_COUNT)) {
       const single = await restoreMany([table]);
