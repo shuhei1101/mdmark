@@ -20,6 +20,9 @@ const HEAD_WIDTH_VARIABLE = "--mdmark-column-head-width";
 /** 見出しのセルに入れる、列の中身が収まる外側の幅の変数（列の幅のつまみの最小幅） */
 const CONTENT_WIDTH_VARIABLE = "--mdmark-column-content-width";
 
+/** 見出しのセルに入れる、描いたときの幅の変数（狭める下限には数えない） */
+const DRAWN_WIDTH_VARIABLE = "--mdmark-column-min-width";
+
 /** 自動で決めた幅を当てた表の属性 */
 const AUTO_WIDTH_ATTRIBUTE = "data-auto-width";
 
@@ -410,6 +413,28 @@ const readLongColumns = (value: string | undefined): Set<number> =>
       .map((item) => Number(item)),
   );
 
+/** 見出しのセルごとの、描いたときの幅の変数を除いて測ったセルの最小の幅（外側の幅。px） */
+const cellMinWidths = (headCells: HTMLTableCellElement[]): number[] => {
+  const drawn = headCells.map((head) =>
+    head.style.getPropertyValue(DRAWN_WIDTH_VARIABLE),
+  );
+  for (const head of headCells) {
+    head.style.removeProperty(DRAWN_WIDTH_VARIABLE);
+  }
+  const widths = headCells.map(
+    (head) =>
+      (Number.parseFloat(getComputedStyle(head).minWidth) || 0) +
+      paddingOf(head),
+  );
+  headCells.forEach((...[head, column]) => {
+    const value = drawn[column];
+    if (value) {
+      head.style.setProperty(DRAWN_WIDTH_VARIABLE, value);
+    }
+  });
+  return widths;
+};
+
 /** 列の幅を自動で決める処理の引数 */
 export type AutoColumnWidthsOptions = {
   /** 表の囲み（`div.mdmark-table`） */
@@ -468,11 +493,7 @@ export const attachAutoColumnWidths = ({
   // 元の列の位置ごとに自動で決めた幅（外側の幅。px）。つまみで変えた列は、戻したときのために前の幅を残す
   const assigned = new Map<number, number>();
   // 元の列の位置ごとの、つまみで幅を変える前のセルの最小の幅（外側の幅。px）。上限まで狭める列の下限にする
-  const cellMins = headCells.map(
-    (head) =>
-      (Number.parseFloat(getComputedStyle(head).minWidth) || 0) +
-      paddingOf(head),
-  );
+  const cellMins = cellMinWidths(headCells);
   // 上限まで狭めた列の、元の列の位置ごとの狭める前の最小の幅（px）
   const uncapped = new Map<number, number>();
   let lastWidth: number | undefined;

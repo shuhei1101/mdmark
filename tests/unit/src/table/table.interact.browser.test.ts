@@ -5155,6 +5155,41 @@ test("test_attach_tables_when_capped_pinned", async () => {
   expect(pin.classList.contains("is-unpinned")).toBe(false);
 });
 
+// 描いたときの幅が上限より広い列も、表の操作を付けると上限まで狭める（正常系）
+test("test_attach_tables_when_capped_url", async () => {
+  // 準備
+  addStyles();
+  const { attachTables } = await loadTables();
+  const { root } = createRoot(
+    [
+      '<!-- table: {"kind": "data"} -->',
+      "",
+      "| 名前 | 参照先 |",
+      "| --- | --- |",
+      `| 表 | https://example.com/${"a".repeat(80)} |`,
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n"),
+  );
+  setRootWidth({ root, width: 390 });
+  // 実行
+  detachers.push(attachTables({ root }));
+  // 検証
+  const scroller = elementOf({
+    value: root.querySelector(".mdmark-table-scroll"),
+    type: HTMLElement,
+  });
+  const head = defined(root.querySelectorAll<HTMLElement>("thead th")[1]);
+  expect(head.classList.contains("is-capped")).toBe(true);
+  expect(head.offsetWidth).toBeLessThanOrEqual(scroller.clientWidth);
+  expect(
+    [...root.querySelectorAll("tbody td")].every(
+      (cell) => cell.scrollWidth <= cell.clientWidth,
+    ),
+  ).toBe(true);
+});
+
 /** 列の幅のつまみにキーを送り、その列の見出しのセルの幅を返却する */
 const pressWidthKey = ({
   root,
