@@ -422,3 +422,8 @@ tags:
   - name: action:操作
   - name: topic:部品
   - name: action:配置
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `SIDE_TOC_ATTRIBUTE`（内部の定数。描く先の要素に付ける属性の名前） | 属性・data-mdmark・右側の目次・描く先の要素・ATTRIBUTE | `mount.ts` の `COLOR_THEME_ATTRIBUTE`（描く先の要素に付ける、配色の名前の属性） | 別に新規作成する。表す内容が違う。付ける処理と取り除く処理の 2 か所で使用するため、ファイル先頭の定数にする |

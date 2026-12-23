@@ -297,6 +297,8 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `attachKindSteps`（内部の関数） | 種類・範囲・付ける・FLOW_BASED・attachRange | `FLOW_BASED`（構成図を元にする種類の付け方の対応表）・`attachMap` の範囲ごとの処理の中の、種類による分岐 | 別に新規作成する。分岐を範囲ごとの処理から移し、全ての種類で、付け終えた後に同じ順で記載の警告と図の枠への表示を入れられるようにする。`FLOW_BASED` は中で引き続き使用する |
+    | `RangeTarget`（内部の型） | 範囲・引数・MapRangeSource・target | `structure.ts` の `MapRangeSource`（点検に指定する範囲の中身） | 別に新規作成する。`MapRangeSource` は DOM の要素を持たず、点検の入力として CLI も使用するため広げない。範囲の要素・読み取った引数・`MapRangeSource` の組を、種類ごとの付け方の 3 つの関数に指定する |
     | `guardRangeSteps`（内部の関数） | 例外・失敗・元に戻す・コードブロック・onError | `mount-parts.ts` の `placeMapNotices`（通知ブロックの配置のみで、図の枠を書き込んだ範囲は戻さない） | 別に新規作成する。範囲 1 つの処理が投げた例外を受け、範囲の子のノードを戻して例外を記録する |
     | `diffMapSources` | 差分・diff・比べる・changes | 文書の差分の行の比較（`diff` のモジュール）・補足の `changes` の読み込み | 別に新規作成する。文書の差分は Markdown の行を比べる処理で、ノード・線の ID で比べる map と比べる単位が違う。結果は補足の `changes` と同じ形式にし、描き方は計画した変更の処理を使用する |
     | `diffMapSources` が使用するノード・線の ID の集まり | mermaid・ID・ノード・線 | `check.ts` の `mermaidIdsOf`（補足の参照の点検で使用する内部の関数） | 再利用する。`check.ts` から `mermaidIdsOf` と型 `MermaidIds` を export して呼ぶ |
