@@ -105,4 +105,6 @@ if (document.body.dataset.plan !== "current") {
     }
   }
 }
+// 撮影で表ごとに指せるよう、並び順の番号を付ける
+for (const [index, table] of [...el.querySelectorAll(".mdmark-table-scroll > table")].entries()) table.dataset.sample = String(index + 1);
 document.body.dataset.ready = "";
