@@ -1,0 +1,66 @@
+id: MOD-1004-1
+visibility: internal
+title: ライブラリ本体 / 表 / layout-steps.logic.ts
+lead: 複数の表の処理を、レイアウトの書き込みと読み取りの工程ごとにそろえて進める処理を受け持ち、表をまたいで計測をまとめる仕組みを変える際に参照する。
+test_files:
+  - tests/unit/src/table/layout-steps.logic.test.ts
+data_models:
+  - name: LayoutSteps
+    title: 工程に区切った処理
+    container: src/table/layout-steps.logic.ts
+    usecase: 利用側のページが文書を描く
+    summary: レイアウトの書き込みと読み取りの切り替わりで `yield` する処理。型は `Generator<void, T, void>` の別名で、`T` は処理の戻り値の型
+    description: |-
+      1 つの工程の中では、書き込みと読み取りのどちらか一方のみを実行する。
+      値は `yield` で指定せず、処理の中の変数で次の工程へ引き継ぐ。
+functions:
+  - name: runLayoutSteps
+    title: 処理を工程ごとにそろえて進める
+    container: src/table/layout-steps.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 指定した全ての処理を並びの順に 1 工程ずつ進め、全ての処理が工程を終えてから次の工程へ進む。全ての処理が終わったら、処理ごとの戻り値を並びの順で返却する
+    description: |-
+      先に終えた処理は、残りの工程で進めない。
+      同期で動き、処理が投げた例外はそのまま呼び出し元へ送出する。
+      1 つの処理のみを最後まで進める場合も、要素が 1 つの配列を指定して使用する。
+    args:
+      - name: steps
+        type: LayoutSteps<T>[]
+        required: true
+        description: 工程に区切った処理の並び
+    returns:
+      type: T[]
+      description: 処理ごとの戻り値。並びは `steps` と同じ
+    unit_tests:
+      - name: test_run_layout_steps
+        case: 正常
+        summary: 全ての処理が同じ工程を終えてから次の工程へ進む
+        condition: 工程ごとに名前と工程の番号を記録する 3 工程の処理 `a`・`b`
+        mock: なし
+        expected: 記録の順が `a1`・`b1`・`a2`・`b2`・`a3`・`b3`
+      - name: test_run_layout_steps_when_lengths_differ
+        case: 正常
+        summary: 工程の数が違う処理は、終えた処理を除いて進め、戻り値を並びの順で返却する
+        condition: 1 工程で `a` を返却する処理・3 工程で `b` を返却する処理・2 工程で `c` を返却する処理
+        mock: なし
+        expected: 記録の順が `a1`・`b1`・`c1`・`b2`・`c2`・`b3` で、戻り値が `a`・`b`・`c` の並び
+      - name: test_run_layout_steps_when_empty
+        case: 正常
+        summary: 処理が無ければ空の配列を返却する
+        condition: 空の配列
+        mock: なし
+        expected: 空の配列
+    refs:
+      - IF-472-35#constraints[列の幅]
+    status: planned
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `LayoutSteps`・`runLayoutSteps` | 工程・まとめて・交互に・計測・Generator・yield・requestAnimationFrame | `measureGroups`（`src/table/table-width.interact.ts`）・スクロールを 1 フレームにまとめる処理（`table-sticky.interact.ts`・`margin.ts` など） | 別に新規作成する。`measureGroups` は計測用の要素の配置と取得のみをまとめ、ほかの書き込みと読み取りを持たない。1 フレームにまとめる処理は、同じ処理の繰り返しを間引くもので、別々の処理の工程をそろえない |
+tags:
+  - name: topic:テーブル
+    main: true
+  - name: topic:レイアウト
+  - name: action:計測

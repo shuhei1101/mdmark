@@ -61,6 +61,22 @@ functions:
 
       `rowProcessing` が `app` の表は、行を代入し直す関数を `div.mdmark-table` をキーにした `WeakMap` に記録し、`replaceTableRows` が使用する。
 
+      表ごとに付ける処理は `LayoutSteps` にし、`root` の中の全ての表の処理を `runLayoutSteps` でそろえて進める。1 つの工程では書き込みと読み取りのどちらか一方のみを実行し、レイアウトの計算の回数を表の数に比例させない。
+
+      | 順 | 種類 | 工程の内容 |
+      | --- | --- | --- |
+      | 1 | 書き込み | 見出しのボタンとドロワーを配置し、表の `width` を `auto` にする |
+      | 2 | 読み取り | 見出しのセルの描いたときの幅（`offsetWidth`） |
+      | 3 | 書き込み | `--mdmark-column-min-width` を入れて表の `width` を戻し、表のメニューなどの残りの部品を配置し、受け取りを付ける |
+      | 4 | 読み取りと書き込みの工程の並び | `attachAutoColumnWidths` で列の幅を決めて入れる |
+      | 5 | 読み取り | 表のメニューのボタンの位置・表がはみ出しているか・列ごとの幅・表を包む要素の見える幅とスクロールの位置・行の詳細を持つ表の見える幅 |
+      | 6 | 書き込み | 表のメニューのボタンの位置・ピン止めのボタンの表示・留める列・行の詳細に使用する見える幅を入れる |
+      | 7 | - | 列の幅のつまみの操作を付ける |
+
+      5 と 6 は、列の幅を決めなかった表（表を包む要素の見える幅が 0 の表）でも実行する。
+      `ResizeObserver`・利用者の操作・`replaceTableRows` で 1 つの表のみを再計算する場合は、同じ処理を要素が 1 つの配列にして `runLayoutSteps` で最後まで進める。
+      記録した状態の復元（`sortFilterStates`）は、全ての表の処理を終えた後に、文書の順で行う。
+
       列の幅を自動で決める処理は、囲みごとに `attachAutoColumnWidths` に、囲み・表を包む要素・最下段の見出しのセル・`longColumnMin`・`columnMaxRatio` と、幅を入れた後に留める列があれば `pinColumns` を呼ぶ関数を指定して付ける。列の表示を切り替えた後は、戻り値の `columnsChanged` を呼ぶ。ピン止めのボタンを出すかのはみ出しは、幅を入れた後に測る。
 
       ページの操作（`div.mdmark-table-pager`）を持つ表は、付けたときと絞り込み・並べ替えを適用するたびに、行の詳細・`一致する行がありません` の行を除く本文の行のうち `hidden` を持たない行を今の並びで `data-page-size` 行ずつに区切り、`tablePageRange` で決めた今のページの外の行とその行の詳細の行に class `is-page-hidden` を付ける（ページの中の行からは解除する）。
@@ -107,6 +123,7 @@ functions:
       - MOD-472-348#functions[partKey]
       - MOD-472-218#functions[compareSortCells]
       - MOD-472-218#functions[isSortOrder]
+      - MOD-1004-1#functions[runLayoutSteps]
     unit_tests:
       - name: test_attach_tables_when_sorted
         case: 正常
@@ -474,6 +491,18 @@ functions:
         condition: 幅 390px の要素に、名前と、半角 100 文字の URL を持つ参照先の 2 列の `data` の表を付ける
         mock: なし（ブラウザ）
         expected: 参照先の `th` が `is-capped` を持ち、`offsetWidth` が表を包む要素の `clientWidth` 以下で、どの本文のセルも `scrollWidth` が `clientWidth` 以下
+      - name: test_attach_tables_when_many_tables
+        case: 正常
+        summary: 表の数を増やしても、レイアウトの計算の回数が増えない
+        condition: 幅 800px の要素に、3 列・3 行で並べ替え・ピン止め・列の幅の変更を持つ表を 2 個配置した場合と 6 個配置した場合。CDP の `Performance.getMetrics` の `LayoutCount` を、`attachTables` を呼ぶ前後で取得する
+        mock: なし（ブラウザ）
+        expected: 増えた回数が 2 個と 6 個で同じ。6 個の表の列ごとの `offsetWidth` が、同じ表を 1 個のみ配置して付けた場合と同じで、全ての表が `data-auto-width` を持つ
+      - name: test_attach_tables_when_many_pinned_tables
+        case: 正常
+        summary: 最初から留める列・表のメニュー・行の詳細を持つ表でも、レイアウトの計算の回数が増えない
+        condition: 幅 300px の要素に、先頭の列を `data-pin` で留め、`columns` の機能と行の詳細を持つ、横にはみ出す 5 列の表を 2 個配置した場合と 6 個配置した場合。回数の取得は test_attach_tables_when_many_tables と同じ
+        mock: なし（ブラウザ）
+        expected: '増えた回数が 2 個と 6 個で同じ。全ての表で、ピン止めのボタンが出て、先頭の列が `is-pinned-col` と `left: 0px` を持ち、囲みが `--mdmark-table-menu-top` を、表が `--mdmark-table-visible-width` を持つ'
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - MOD-472-218#functions[computeTotal]
