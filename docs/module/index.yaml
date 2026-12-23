@@ -777,7 +777,7 @@ items:
 - page: MOD-472-17.yaml
   summary: 拡張機能を esbuild、Webview を Vite で書き出し、タグとバージョンを照合して .vsix を GitHub Release に添え、Marketplace へ公開する。拡張機能ホストで実行する結合テストの起動も持つ。配布物には入らない。
 - page: MOD-472-18.yaml
-  summary: Markdown ごとのプレビューのパネルを開き、Webview の HTML・CSP を組み、再描画し・スクロールの同期・リンクの振り分けを担う拡張機能の側の処理。
+  summary: Markdown ごとのプレビューのパネルを開き、Webview の HTML・CSP を組み、再描画・スクロールの同期・リンクの振り分けを担う拡張機能の側の処理。
 - page: MOD-472-19.yaml
   summary: 拡張機能の `activate` と、`vscode/package.json` の `contributes`（コマンド・ショートカット・メニュー・設定）。コマンドと VS Code の通知を各機能へつなぐ。
 - page: MOD-472-20.yaml

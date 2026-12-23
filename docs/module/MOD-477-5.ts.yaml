@@ -134,7 +134,7 @@ constants:
     title: 廃止した図の線の種類の追記する値
     container: src/map/convert.ts
     usecase: バージョンを上げる
-    summary: '`flow` 以外の線の種類ごとに、設定の `map.lines` へ追記する値（模様・太さ・矢じりは今の図の線と同じ）。`flow` は Mermaid の `-->` の既定のまま追記さない'
+    summary: '`flow` 以外の線の種類ごとに、設定の `map.lines` へ追記する値（模様・太さ・矢じりは今の図の線と同じ）。`flow` は Mermaid の `-->` の既定のまま追記しない'
     entries:
       - key: read
         value: '{ dash: "dashed", width: "normal", head: "open" }'

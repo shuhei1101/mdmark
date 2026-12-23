@@ -403,8 +403,8 @@ settings:
     file: mdmark.config.yaml
     type: string[]
     default: '[]'
-    description: 用語集の表（`<!-- glossary -->`）の用語を、まとめた全ての文書で有効にしる文書のパスの並び。索引が無いときも有効になる
-    missing: 索引に載った文書の用語集の表だけをまとめた全ての文書で有効にしる（索引が無ければ、各文書の表はその文書の中だけで有効になる）
+    description: 用語集の表（`<!-- glossary -->`）の用語を、まとめた全ての文書で有効にする文書のパスの並び。索引が無いときも有効になる
+    missing: 索引に載った文書の用語集の表だけをまとめた全ての文書で有効にする（索引が無ければ、各文書の表はその文書の中だけで有効になる）
     reload: reload
     allowed: '`include` に該当する文書のパス。該当しないパスは `mdmark check` で `schema` のずれにし、`mdmark build` では警告に出す'
     status: planned

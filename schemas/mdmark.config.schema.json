@@ -568,7 +568,7 @@
         },
         "lines": {
           "title": "線の種類",
-          "description": "Mermaid の矢印（`-->`・`-.->`・`==>`）ごとと、補足の `layout` の `line` で指す名前ごとの線の種類。",
+          "description": "Mermaid の線の記号（`-->`・`-.->`・`==>` と、矢じりの無い `---`・`-.-`・`===`）ごとと、補足の `layout` の `line` で指す名前ごとの線の種類。",
           "type": "object",
           "additionalProperties": {
             "type": "object",
@@ -655,7 +655,7 @@
         },
         "glossary": {
           "title": "用語集の文書",
-          "description": "用語集の表（`<!-- glossary -->`）の用語を、まとめた全ての文書で有効にしる文書のパスの並び。",
+          "description": "用語集の表（`<!-- glossary -->`）の用語を、まとめた全ての文書で有効にする文書のパスの並び。",
           "type": "array",
           "items": {
             "type": "string"

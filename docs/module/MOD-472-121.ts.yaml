@@ -9,7 +9,7 @@ functions:
     container: src/cli/build.ts
     usecase: 複数の文書を1枚のHTMLにまとめる
     summary: '`build` の対象の文書を `kind: bundle` の中身にして `build.out` に HTML を書き込み、警告と `書き出した: {build.out}（文書 {件数} 件）` を出す'
-    description: 警告には `prepareEmbeds` のものに、`findOutsideLinks` のリンク、`build.glossary` と `build.entry` がまとめる文書に該当しないことを追加する。`build.glossary` の文書は、索引が無いときもその用語集の表を全ての文書で有効にしるため、索引の `docs` に無ければ追加してから `collectReferences` を呼ぶ
+    description: 警告には `prepareEmbeds` のものに、`findOutsideLinks` のリンク、`build.glossary` と `build.entry` がまとめる文書に該当しないことを追加する。`build.glossary` の文書は、索引が無いときもその用語集の表を全ての文書で有効にするため、索引の `docs` に無ければ追加してから `collectReferences` を呼ぶ
     kind: 関数
     scope: public
     is_async: true

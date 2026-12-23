@@ -1,7 +1,7 @@
 id: MOD-472-18
 visibility: internal
 title: "VS Code 拡張機能 / プレビュー"
-lead: 差分でないプレビューのパネル 1 つと差分のパネルを開き、Webview の HTML・CSP を組み、再描画し・スクロールの同期・リンクの振り分け・エディタへの追従・倍率を担う拡張機能の側の処理。
+lead: 差分でないプレビューのパネル 1 つと差分のパネルを開き、Webview の HTML・CSP を組み、再描画・スクロールの同期・リンクの振り分け・エディタへの追従・倍率を担う拡張機能の側の処理。
 diagrams:
   - name: 全体
     diagram: |-

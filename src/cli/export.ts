@@ -188,7 +188,7 @@ const prepareReferences = async ({
   const indexPathOf = (path: string): string =>
     toPosix(relative(baseDir, join(loaded.dir, path)));
 
-  // 参照の表に指定する索引と文書: 索引が無くても `build.glossary` の用語集の表を全ての文書で有効にしるため、追加する
+  // 参照の表に指定する索引と文書: 索引が無くても `build.glossary` の用語集の表を全ての文書で有効にするため、追加する
   const referenceDocs = [...(index?.docs ?? [])];
   const documents: Record<string, string> = { ...info?.documents };
   addGlossaryDocs({

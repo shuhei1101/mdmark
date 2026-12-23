@@ -7656,7 +7656,7 @@ test("test_normal_when_comment_added", async () => {
   expect(document.activeElement).toBe(mark);
 });
 
-// 読み込んだコメントにマーカーを付け、update の後も前後の文字でもう一度付き、見つからないものは末尾の一覧に出す（正常系）
+// 読み込んだコメントにマーカーを付け、update の後も前後の文字で再度付与され、見つからないものは末尾の一覧に出す（正常系）
 test("test_normal_when_comments_reanchored", async () => {
   // 準備
   const el = createElement();

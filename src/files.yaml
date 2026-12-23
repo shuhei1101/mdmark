@@ -2228,7 +2228,7 @@ files:
       - to: MOD-472-300
         type: implements
   - path: standard-schema.ts
-    description: モジュール構成『ライブラリ本体 / 拡張』のうち「Standard Schema の型（仕様の型を記載しコピーたもの）」を受け持ち、registerExtension の登録や引数の検査を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / 拡張』のうち「Standard Schema の型（仕様の型をコピーしたもの）」を受け持ち、registerExtension の登録や引数の検査を変える際に参照する。
     tags: [topic:拡張, topic:スキーマ]
     related:
       - to: MOD-472-202

@@ -374,7 +374,7 @@ flows:
       - ほかのプロセスはポートを待ち受けたまま
     test: test_error_when_port_in_use
   - name: 異常系（mdmark serve が終わった・終了コード 1）
-    summary: unit で起動した `mdmark serve` が待ちの間に終わると、再起動しを待たずに unit を disable --now して journal の末尾を返却する
+    summary: unit で起動した `mdmark serve` が待ちの間に終わると、再起動を待たずに unit を disable --now して journal の末尾を返却する
     setup:
       - name: 一時の端末
         description: 正常系と同じ

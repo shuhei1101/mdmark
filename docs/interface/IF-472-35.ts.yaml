@@ -8514,7 +8514,7 @@ flows:
         type: references
         when: フロー「正常系（タッチで列の幅を変える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（タッチで列の幅を変える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（狭い幅で列の幅を変える）
-    summary: 列の幅を変えても、ほかの列の幅を再計算しず、最終列を畳まない
+    summary: 列の幅を変えても、ほかの列の幅を再計算せず、最終列を畳まない
     setup:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。描く先の `div` の幅は 600px
@@ -15209,7 +15209,7 @@ request:
     default: なし（実線・太さ normal・塗りの矢じりで描く）
     location: argument
     description: Mermaid の線の記号（`-->`・`-.->`・`==>` と、矢じりの無い `---`・`-.-`・`===`）ごとと、補足の `layout` の `line` で指す名前ごとの線の種類
-    constraints: 知らない模様・太さ・矢じり・色の名前は無視して既定にする。`---`・`-.-`・`===` のキーが無い場合は、対になる `-->`・`-.->`・`==>` の模様・太さ・色で、矢じりを付けずに描く（制約『map の矢じりの無い線』）。補足の `layout` の `line` の名前が `map.lines` に無い線は既定の線で描き、図の前の書き方の警告に記載する。凡例は出さない
+    constraints: 知らない模様・太さ・矢じり・色の名前は無視して既定にする。`---`・`-.-`・`===` のキーが無い場合は、対になる `-->`・`-.->`・`==>` の模様・太さ・色で、矢じりを付けずに描く。補足の `layout` の `line` の名前が `map.lines` に無い線は既定の線で描き、図の前の書き方の警告に記載する。凡例は出さない
     example: '{ "-.->": { "dash": "dashed", "head": "open" }, "back": { "dash": "dotted" } }'
   - name: resolveIdLink
     type: '(ref: string) => string | undefined'
@@ -15746,7 +15746,7 @@ constraints:
   - item: コメントの再読み込み
     constraint: '`reloadComments` は `load` を 1 回呼び、解決したら今のマーカーを削除してから制約「コメントの箇所」のとおりマーカーと「箇所が見つからないコメント」の一覧をもう一度付け、その後に Promise を解決する。本文の HTML と記法の操作の状態（並べ替え・絞り込み・開閉）は変えない。開いている吹き出しは閉じ、記載している入力欄は残す。ただし、書き換えた内容がある編集欄を持つ吹き出しと、修正・削除を待つ間の吹き出しは残す（制約「編集中と処理中の再読み込み」）。待つ間に `update`・`destroy`・次の `reloadComments` があったときは、その結果を描かずに解決する'
   - item: コメントの箇所へ移る
-    constraint: '`focusComment(id)` は、その `id` のコメントを持つマーカーを、閉じたセクション・閉じた表の行の詳細の中なら開いてから `scrollIntoView({ block: "nearest" })` で画面に入れ、フォーカスを移して `data-focused` を付ける。ほかのマーカーの `data-focused` は削除する。吹き出しは開かない。`data-focused` は次の `focusComment` と、マーカーをもう一度付ける（再描画し・再読み込み）まで残す'
+    constraint: '`focusComment(id)` は、その `id` のコメントを持つマーカーを、閉じたセクション・閉じた表の行の詳細の中なら開いてから `scrollIntoView({ block: "nearest" })` で画面に入れ、フォーカスを移して `data-focused` を付ける。ほかのマーカーの `data-focused` は削除する。吹き出しは開かない。`data-focused` は次の `focusComment` と、マーカーをもう一度付ける（再描画・再読み込み）まで残す'
     notes: 強調の外観（背景を濃くし、2px の線で全周を囲む）は部品設計『コメントのマーカー』とモックの合意
   - item: 余白のマーカー
     constraint: '`comments` がオンで `commentStore` を指定したとき、`el` の中を `div.mdmark-content` とその右の余白の列 `div.mdmark-comment-margin`（幅 `--mdmark-comment-margin-width`）に分け、右側の目次があるときは余白の列を `aside.mdmark-side-toc` の前に配置する。
