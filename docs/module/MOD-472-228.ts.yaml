@@ -33,10 +33,11 @@ functions:
 
       `thead` が複数の行を持つ表は `bottomHeadCells` で列ごとの最下段の見出しのセルを決め、ボタンをそのセルにだけ配置し、列の位置はそのセルの列で数える（`cellIndex` を使用しない）。
       `data-merge-columns` の表は、並べ替え・絞り込みのたびに、表示している本文の行のその列の値から `mergeSpans` で結合を決め、始まりのセルに `rowspan` と `is-merged`、続くセルに `hidden` をもう一度付ける。
-      `<<` で横に結合した範囲は、付けたときに本文の行ごとの `data-merge="left"` のセルから読み取り、列の表示か並びが変わるたびに `leftMergeSpans` で決め直して、セルに `colspan`（1 列なら付けない）か `hidden` を付ける（`hideColumnCells` の 1 か所で、列を隠す処理と一緒に適用する）。
-      この範囲のセルは、離れて表示している間も `mergeSpans` に `undefined` で指定し、縦に結合しない。
-      複数の列をまたぐ見出しのセルは、付けたときの `colSpan` と格子の列の位置をまたぐ列として記録し、`colSpan` を、またぐ列のうち表示している列（利用者が隠した列と狭い幅で隠した列を除く）の数にする。0 列なら `hidden` にし、class `is-narrow-hidden` は付けない。ピン止めの判定は記録したまたぐ列で数える。
-      片付けでは、結合に関わる全てのセルの `hidden`・`colspan`・`rowspan`・`is-merged` を付けたときの値に戻す。
+      `<<` で横に結合した範囲は、付けたときに本文の行ごとの `data-merge="left"` のセルから読み取り、列の表示か並びが変わるたびに `leftMergeSpans` で決定し、セルに `colspan`（1 列なら付けない）か `hidden` を付ける（`hideColumnCells` の 1 か所で、列を隠す処理と一緒に適用する）。
+      `hideColumnCells` は、列の表示の切り替えと狭い幅で隠す列の変化に加え、列の並べ替え（`attachTableSettings` の `onReorder`）でも、縦の再結合の前に呼ぶ。
+      この範囲のセルは、離れて表示している間も `mergeSpans` に `undefined` で指定し、縦に結合しない。縦の再結合（`applyMerges`）は、この範囲のセルの `hidden`・`colspan`・`rowspan`・`is-merged` を変えない（`columns` を持たない表は `hideColumnCells` を呼ばず、`render` が付けた横の結合のままにする）。
+      複数の列をまたぐ見出しのセルは、`data-colspan`（無ければ付けた際の `colSpan` を入れる）と格子の列の位置からまたぐ列を決定し、`colSpan` を、またぐ列のうち表示している列（利用者が隠した列と狭い幅で隠した列を除く）の数にする。0 列なら `hidden` にし、class `is-narrow-hidden` は付けない。格子の列の位置とピン止めの判定は、`data-colspan` の列の数で数える。
+      片付けでは、結合に関わる全てのセルの `hidden`・`colspan`・`rowspan`・`is-merged` を付けた際の値に戻し、付けた `data-colspan` を削除する。
       結合で隠したセルも値を持つセルとして並べ替え・絞り込み・コピー・集計に使用する。
 
       囲み・表から探す部品の要素（ピン止めのボタン・ドロワー・行の詳細の行など）は、`closest(".mdmark-table")` がその囲みのものだけにし、行の詳細の中の表の要素を取得しない。
@@ -551,6 +552,24 @@ functions:
         condition: 横と縦の結合を持つ本文の表と、結合した見出しの表で、結合に関わる列を隠してから、戻り値の関数を呼ぶ
         mock: なし
         expected: 全ての `th`・`td` の `hidden`・`colspan`・`rowspan` が、操作を付ける前と同じ
+      - name: test_attach_tables_when_left_merged_without_columns
+        case: 正常
+        summary: 列の表示と列の並べ替えを持たない表でも、`<<` のセルを隠したままにする
+        condition: '`test_attach_tables_when_left_merged_column_hidden` と同じ表を、`features` を `sort`・`filter` のみにして付ける。件数の列は `<<` と `^^` の両方を持つ。続けて支店の列で並べ替え、`仙台` で絞り込み、絞り込みを解除する'
+        mock: なし
+        expected: 付けた直後と、どの操作の後も、`仙台` の行の支店のセルが `colspan="2"` を持ち、件数のセルが `hidden` を持つ
+      - name: test_attach_tables_when_left_merged_reordered_without_columns
+        case: 正常
+        summary: 列の並べ替えのみを持つ表でも、並べ替えた後に横の結合を決定する
+        condition: 同じ表を `features` を `reorder` のみにして付け、件数を備考の後ろへ動かしてから元の位置へ戻す
+        mock: なし
+        expected: 動かした後、`仙台` の行の支店と件数のセルが `hidden` と `colspan` を持たない。戻した後、全てのセルの `hidden`・`colspan`・`rowspan` が付けた直後と同じ
+      - name: test_attach_tables_when_grouped_head_rendered_hidden
+        case: 正常
+        summary: 列を隠して描いた結合した見出しの表で、列を表示すると元の列の数に戻す
+        condition: '`renderTable` に部品設計の状態 `MergedHeaderHidden` の引数と `hide: [3, 4]` を指定して描いた表に付け、2 つの列を目のアイコンで表示する'
+        mock: なし
+        expected: 付けた直後は `上期`・`下期` の `colSpan` が 1、表示した後は 2
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - MOD-472-218#functions[computeTotal]
@@ -795,7 +814,7 @@ functions:
     summary: 列ごとの、ボタンを配置する見出しのセルを返却する。見出しが多段なら `bottomHeadCells` で決めた最下段のセルにする
     description: |-
       複数の列をまたぐセルしか無い列は、DOM に配置しない空のセルにする。
-      列を隠して `colSpan` を減らした見出しのセルは、操作を付けたときの `colSpan`（モジュールの `WeakMap` に記録した値）で数える。
+      列を隠して `colSpan` を減らした見出しのセルは、元の列の数（`data-colspan`）で数える。
       印刷の表の処理（`attachTablePrint`）も、列を隠しているかの判定に使用する。
     args:
       - name: table
@@ -878,7 +897,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
-    | 見出しのセルの付けたときの `colSpan` の `WeakMap`（内部の変数） | colSpan・colspan・span・見出し・またぐ | `headColumnsOf`・`bottomHeadCells`・`data-group` | 別に新規作成する。`headColumnsOf` は左端の列の位置のみを持ち、`data-group` は最下段のセルにのみ付く。どちらも、`colSpan` を減らした後の元の列の数を持たない |
+    | `data-colspan`（見出しのセルの、元の列の数の属性） | colSpan・colspan・span・見出し・またぐ | `headColumnsOf`・`bottomHeadCells`・`data-group` | 別に新規作成する。`headColumnsOf` は左端の列の位置のみを持ち、`data-group` は最下段のセルにのみ付く。どちらも、`colspan` を減らした後の元の列の数を持たない。`renderTable` が列を隠して描いた見出しにも操作を付けるため、モジュールの記録でなく属性で持つ |
     | 横の結合と見出しの `colSpan` の適用（内部の処理） | 隠す・hidden・結合・merge | `hideColumnCells`・`applyMerges` | 既存の `hideColumnCells` を広げる。列の表示をセルに適用する同じ知識で、`hidden` を付ける箇所を分けると互いの値を上書きする |
     | `readFilterMatches`・`chipTexts`（内部の関数） | match・チップ・cellValue | `cellValue`・`readFilterValues` | 別に新規作成する。`cellValue` はセルを 1 つの文字にし、配列の値の列のチップを値ごとに分けない。絞り込みの方法のボタンの押した状態を参照する処理も無い。判定は `table.part.ts` の `matchesArrayFilter` を使用する |
     | `notifyState`・`restoringTables`（内部の関数と集まり） | 通知・onColumnsChange・state | `onColumnsChange` の通知 | 別に新規作成する。`onColumnsChange` は列の表示だけの通知で、並べ替え・絞り込み・幅の変更と、`restoreTableState` の適用中に通知しない区別を持たない |

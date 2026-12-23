@@ -57,6 +57,7 @@ functions:
       `highlight`・`rowColors` は、`render` では記法のコアルールがトークンに付けるため、Storybook の外観にだけ使用する。
 
       `headRows` を指定すると `thead` を行ごとのセル（`rowspan`・`colspan`・`scope`）で描き、`bottomHeadCells` で決めた最下段のセルにだけ `renderTableTools` のボタンを配置する。
+      複数の列をまたぐセルは、またぐ列に隠している列（`hiddenColumns`・`narrowHidden`）があれば、`colspan` を表示している列の数にして、元の列の数を `data-colspan` に入れる。全て隠していれば `hidden` にする。`bottomHeadCells` には元の列の数を指定し、1 列に減らしたセルを最下段として扱わない。
 
       `pinned` を省いたときは `rowHeader` の全ての列を留める。
       留める列は `pinned` の位置のセルに `is-pinned-col` を付け、結合した見出しのセルはまたぐ列が全て `pinned` にあるときだけ付ける。
@@ -256,6 +257,12 @@ functions:
         condition: 部品設計の `PrintUnmeasured` と、`printBreak` のみを指定した同じ表
         mock: なし
         expected: どちらの HTML も `data-print-width`・`is-print-container`・`is-print-break` を持たない
+      - name: test_render_table_when_merged_header_hidden
+        case: 正常
+        summary: 結合した見出しの下の列を隠すと、表示している列の数で描く
+        condition: '部品設計の状態 `MergedHeaderHidden` の引数（`hiddenColumns: [3, 4]`）と、`hiddenColumns` を `[2, 3]` に変えた引数'
+        mock: なし
+        expected: 前者は `上期`・`下期` の `th` が、どちらも `colspan` が 2 でなく `data-colspan="2"` を持ち、`hidden` と並べ替えのボタンを持たない。後者は `上期` が `hidden` を持ち、`下期` が `colspan="2"`。どちらも、2 行目の表示している `th` が並べ替えのボタンを持つ
   - name: renderCheckCell
     title: 真偽値のセルの中身を描く
     container: src/table/table.part.ts
