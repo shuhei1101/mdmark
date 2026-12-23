@@ -66864,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.1";
+  return "v0.17.1+develop.8ba79ec";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
