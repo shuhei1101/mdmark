@@ -1728,6 +1728,13 @@ const MAP_FLOW_MEASURED = `flowchart LR
   doc["文書の Markdown"]:::step --> user(["利用側のページ"]):::outside
 `;
 
+/** map の構成図の、`<br>` を持つラベルと長い半角の単語を並べたラベルの見本（部品設計の状態 NameLineBreaks。ストーリーは見積もりの高さで配置する） */
+const MAP_FLOW_LINE_BREAKS = `flowchart LR
+  short["短い<br>名前"] --> list["配信元の一覧<br>再読み込みする(端末の設定) list<br>行ごとに読み込む(端末の設定) None"]
+  list --> words["設定<br>loadSettingsValue readSettingsValue saveSettingsValue findSettingsValue copySettingsValue"]
+  words --> total["注文の明細を月ごとに集計する"]
+`;
+
 /** map の状態遷移図の、半角を含む名前の状態の見本（部品設計の状態 MeasuredName。`map.kinds` の `state` で種類の行を持たせて描く） */
 const MAP_STATE_MEASURED = `stateDiagram-v2
   [*] --> 読み込み
@@ -2007,6 +2014,7 @@ const mapFlowStorySource = ({
     plain: MAP_FLOW_PLAIN,
     wrapped: MAP_FLOW_WRAPPED,
     measured: MAP_FLOW_MEASURED,
+    "line-breaks": MAP_FLOW_LINE_BREAKS,
     parallel: MAP_FLOW_PARALLEL,
     "shared-side": MAP_FLOW_SHARED_SIDE,
     styled: MAP_FLOW_STYLED,

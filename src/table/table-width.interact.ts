@@ -616,29 +616,9 @@ export const attachAutoColumnWidths = function* ({
       };
     });
 
-  /** つまみで幅を変えた列を、その幅のまま分けない列にする */
-  const fixResized = ({
-    columns,
-    bounds,
-  }: {
-    columns: ColumnMeasure[];
-    bounds: DistributedColumn[];
-  }): DistributedColumn[] =>
-    bounds.map((...[bound, index]) => {
-      const head = headCells[columns[index]?.column ?? -1];
-      if (!head?.classList.contains("is-resized")) {
-        return bound;
-      }
-      const width = resizedWidth(head);
-      return {
-        ...bound,
-        wraps: false,
-        min: width,
-        wanted: width,
-        fixed: true,
-        natural: bound.min,
-      };
-    });
+  /** 読者がつまみで幅を変えた列か */
+  const isResized = (column: number): boolean =>
+    headCells[column]?.classList.contains("is-resized") === true;
 
   /** 列の中身が収まる幅（折り返さない列は最も長い行、折り返す列は最も長い半角の単語）を、つまみの最小幅として `--mdmark-column-content-width` に入れる。つまみで変えた列は前に入れた値を残し、上限まで狭めた列は中身の幅より狭くできるように解除する */
   const writeContentWidths = ({
@@ -652,7 +632,7 @@ export const attachAutoColumnWidths = function* ({
       const bound = bounds[index];
       if (uncapped.has(column)) {
         headCells[column]?.style.removeProperty(CONTENT_WIDTH_VARIABLE);
-      } else if (bound && !bound.fixed) {
+      } else if (bound && !isResized(column)) {
         const width = bound.wraps ? longestWord : longest;
         headCells[column]?.style.setProperty(
           CONTENT_WIDTH_VARIABLE,
@@ -684,27 +664,19 @@ export const attachAutoColumnWidths = function* ({
     );
   };
 
-  /** 列ごとの幅（外側の幅）を見出しのセルに入れ、表の幅を入れ直す。つまみで変えた列は、幅の指定を解除したときのために、幅を指定していない場合の幅を入れる */
+  /** 列ごとの幅（外側の幅）を決めて見出しのセルに入れ、表の幅を入れ直す。つまみで変えた列にも、幅の指定を解除したときのために入れる */
   const write = ({
     columns,
     bounds,
     split,
   }: {
     columns: ColumnMeasure[];
-    /** 幅を指定していない場合の境界と、つまみで変えた列をその幅で止めた境界 */
-    bounds: { natural: DistributedColumn[]; fixed: DistributedColumn[] };
+    bounds: DistributedColumn[];
     split: WidthSplit;
   }): { widths: number[]; capped: number[] } => {
-    const decided = distributeColumnWidths({
-      columns: bounds.fixed,
-      ...split,
-    });
-    const unspecified = bounds.fixed.some((bound) => bound.fixed)
-      ? distributeColumnWidths({ columns: bounds.natural, ...split }).widths
-      : decided.widths;
+    const decided = distributeColumnWidths({ columns: bounds, ...split });
     columns.forEach((...[{ column }, index]) => {
-      const widths = bounds.fixed[index]?.fixed ? unspecified : decided.widths;
-      const width = Math.ceil(widths[index] ?? 0);
+      const width = Math.ceil(decided.widths[index] ?? 0);
       assigned.set(column, width);
       headCells[column]?.style.setProperty(
         AUTO_WIDTH_VARIABLE,
@@ -715,7 +687,7 @@ export const attachAutoColumnWidths = function* ({
     return decided;
   };
 
-  /** ピン止めのボタンを含む見出しの幅で収まらず、ボタンを除いた幅なら収まるときは、ボタンを除いた幅の境界を返却する（表が収まるとボタンは出ないため）。そのときは描いたボタンを先に隠し、描かれた幅にボタンを数えない */
+  /** ピン止めのボタンを含む見出しの幅で収まらず、ボタンを除いた幅なら収まるときは、ボタンを除いた幅の境界を返却する（表が収まるとボタンは出ないため）。つまみで変えた幅は数えない。ボタンを除くときは描いたボタンを先に隠し、描かれた幅にボタンを数えない */
   const fittingBounds = ({
     columns,
     split,
@@ -724,10 +696,7 @@ export const attachAutoColumnWidths = function* ({
     split: WidthSplit;
   }): DistributedColumn[] => {
     const overflows = (bounds: DistributedColumn[]): boolean =>
-      distributeColumnWidths({
-        columns: fixResized({ columns, bounds }),
-        ...split,
-      }).overflow;
+      distributeColumnWidths({ columns: bounds, ...split }).overflow;
     const withPin = naturalBoundsOf({ columns });
     if (!overflows(withPin)) {
       return withPin;
@@ -777,14 +746,13 @@ export const attachAutoColumnWidths = function* ({
     const columns = yield* shownMeasures();
     yield "write";
     const split = splitOf({ space, count: columns.length });
-    const natural = fittingBounds({ columns, split });
-    const bounds = fixResized({ columns, bounds: natural });
+    const bounds = fittingBounds({ columns, split });
     table.setAttribute(AUTO_WIDTH_ATTRIBUTE, "");
-    const first = write({ columns, bounds: { natural, fixed: bounds }, split });
+    const first = write({ columns, bounds, split });
     uncapped.clear();
     for (const index of first.capped) {
       const column = columns[index]?.column;
-      const bound = natural[index];
+      const bound = bounds[index];
       if (column !== undefined && bound) {
         uncapped.set(column, bound.min);
       }
@@ -793,9 +761,12 @@ export const attachAutoColumnWidths = function* ({
     writeContentWidths({ columns, bounds });
     yield "read";
     const adjusted = bounds.map((...[bound, index]) => {
-      const head = headCells[columns[index]?.column ?? -1];
-      const drawn = head?.offsetWidth ?? 0;
-      if (bound.fixed || drawn <= Math.ceil(first.widths[index] ?? 0) + 1) {
+      const column = columns[index]?.column ?? -1;
+      const drawn = headCells[column]?.offsetWidth ?? 0;
+      if (
+        isResized(column) ||
+        drawn <= Math.ceil(first.widths[index] ?? 0) + 1
+      ) {
         return bound;
       }
       return {
@@ -810,7 +781,7 @@ export const attachAutoColumnWidths = function* ({
     );
     if (widened) {
       yield "write";
-      write({ columns, bounds: { natural, fixed: adjusted }, split });
+      write({ columns, bounds: adjusted, split });
     }
     lastWidth = visible;
     if (onApply) {
@@ -828,9 +799,7 @@ export const attachAutoColumnWidths = function* ({
   const keepWidths = (): void => {
     const [measured = []] = runLayoutSteps([shownMeasures()]);
     const fresh = measured.filter(
-      ({ column }) =>
-        !assigned.has(column) &&
-        headCells[column]?.classList.contains("is-resized") !== true,
+      ({ column }) => !assigned.has(column) && !isResized(column),
     );
     const bounds = naturalBoundsOf({ columns: fresh });
     const minimums = bounds.map((bound) => Math.ceil(bound.min));

@@ -264,3 +264,59 @@ test("test_attach_print_when_code_folded", async () => {
   expect(lines[3]?.hasAttribute("hidden")).toBe(true);
   expect(inner?.open).toBe(false);
 });
+
+/** 絞り込みに一致する畳んだ行 */
+const FOLDED_ROW =
+  '<tr class="mdmark-tree-row" data-tree-folded hidden><td>畳んだ行</td></tr>';
+
+/** 絞り込みに一致しない行と、表示している一致なしの行 */
+const UNMATCHED_ROWS =
+  '<tr class="mdmark-tree-row" hidden><td>一致しない行</td></tr><tr class="mdmark-table-empty"><td>一致する行がありません</td></tr>';
+
+/** 行ごとの `hidden` の有無 */
+const hiddenRows = (root: HTMLElement): boolean[] =>
+  [...root.querySelectorAll("tr")].map((row) => row.hasAttribute("hidden"));
+
+// 一致する畳んだ行のみを開いて一致なしの行を隠し、印刷の後に戻す（正常系）
+test("test_attach_print_when_filtered_tree", async () => {
+  // 準備
+  const root = document.createElement("div");
+  root.innerHTML = `<table>${FOLDED_ROW}${UNMATCHED_ROWS}</table><table>${UNMATCHED_ROWS}</table>`;
+  await attachTracked({ root, isEnabled: () => true });
+  const before = hiddenRows(root);
+  // 実行
+  window.dispatchEvent(new Event("beforeprint"));
+  // 検証
+  expect(hiddenRows(root)).toEqual([false, true, true, true, false]);
+  // 実行
+  window.dispatchEvent(new Event("afterprint"));
+  // 検証
+  expect(hiddenRows(root)).toEqual(before);
+});
+
+// 印刷の機能がオフなら、畳んだ階層の行と隠した見本を開かない（正常系）
+test("test_attach_print_when_tree_disabled", async () => {
+  // 準備
+  const root = document.createElement("div");
+  root.innerHTML = `<div class="mdmark-tree-layout is-example-hidden"><table>${FOLDED_ROW}</table><aside class="mdmark-tree-example" hidden></aside></div>`;
+  await attachTracked({ root, isEnabled: () => false });
+  // 実行
+  window.dispatchEvent(new Event("beforeprint"));
+  // 検証
+  expect(hiddenRows(root)).toEqual([true]);
+  expect(root.querySelector("aside")?.hidden).toBe(true);
+});
+
+// 階層の表の行の詳細にあるほかの表の、一致なしの行を隠さない（正常系）
+test("test_attach_print_when_nested_table_empty", async () => {
+  // 準備
+  const root = document.createElement("div");
+  root.innerHTML = `<table>${FOLDED_ROW}<tr class="mdmark-row-detail"><td><table>${UNMATCHED_ROWS}</table></td></tr></table>`;
+  await attachTracked({ root, isEnabled: () => true });
+  // 実行
+  window.dispatchEvent(new Event("beforeprint"));
+  // 検証
+  expect(
+    root.querySelector(".mdmark-table-empty")?.hasAttribute("hidden"),
+  ).toBe(false);
+});

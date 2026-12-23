@@ -690,6 +690,22 @@ export const MergedFiltered: Story = {
   },
 };
 
+export const MergedHeaderHidden: Story = {
+  name: "MergedHeaderHidden",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","columns"]',
+    columns: '["地域","支店","売上（万円）","件数","売上（万円）","件数"]',
+    rows: '[["東日本","札幌","120","14","135","16"],["東日本","仙台","98","11","102","12"],["東日本","東京","310","40","342","45"],["西日本","大阪","260","31","248","29"],["西日本","福岡","140","17","151","19"]]',
+    headRows:
+      '[[{"html":"地域","column":0,"rowspan":2},{"html":"支店","column":1,"rowspan":2},{"html":"上期","column":2,"colspan":2},{"html":"下期","column":4,"colspan":2}],[{"html":"売上（万円）","column":2},{"html":"件数","column":3},{"html":"売上（万円）","column":4},{"html":"件数","column":5}]]',
+    rowHeader: 1,
+    mergeColumns: "[0]",
+    hiddenColumns: "[3,4]",
+  },
+};
+
 export const RowHeaderPinned: Story = {
   name: "RowHeaderPinned",
   parameters: { server: { id: "table" } },
@@ -1698,5 +1714,38 @@ export const PrintUnmeasured: Story = {
     columns: '["名前","説明","状態"]',
     rows: '[["表の幅","受付で本人の確認を済ませた後に、申し込みの内容と受け取りの方法を順に確かめ、変更がある場合は窓口の担当へ伝えて控えを受け取り、翌日までに届く連絡の内容と照らし合わせる","確認中"]]',
     wide: "[1]",
+  },
+};
+
+export const PrintControlsHidden: Story = {
+  name: "PrintControlsHidden",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features:
+      '["sort","pin","filter","resize","count","columns","total","copy"]',
+    columns: '["名前","説明","更新日"]',
+    rows: '[["りんご","描画を速くする","2026-10-01"],["みかん","印刷を修正する","2026-10-10"],["りんご飴","描画の崩れを修正する","2026-10-20"]]',
+    filters: '[{"column":2,"kind":"date"}]',
+    totals: '[{"column":2,"calc":"count"}]',
+  },
+};
+
+export const PrintTreeFiltered: Story = {
+  name: "PrintTreeFiltered",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["pin","filter","count"]',
+    columns: '["キー","型","必須","既定","説明"]',
+    rows: '[["features.table","bool","✓","true","表の機能のオン・オフ"],["features.html","bool","","","埋め込んだ HTML のオン・オフ"],["aliases[].id","string","","","行の ID"],["aliases[].metadata.alias_type.type","ref | custom","","","値の取り方"]]',
+    tree: 0,
+    treeType: 1,
+    treeRequired: 2,
+    treeDefault: 3,
+    filters: '[{"column":0,"kind":"text"}]',
+    treeFilter: "id",
+    example:
+      '{"heading":"設定の見本","tabs":[{"name":"最小","lines":[{"text":"features:","path":"features"},{"text":"  table: true","path":"features.table"}]},{"name":"エイリアス","lines":[{"text":"aliases:","path":"aliases[]"},{"text":"  - id: terms","path":"aliases[].id"},{"text":"    metadata:","path":"aliases[].metadata"},{"text":"      alias_type:","path":"aliases[].metadata.alias_type"},{"text":"        type: custom","path":"aliases[].metadata.alias_type.type"}]}],"active":0,"hidden":true}',
   },
 };

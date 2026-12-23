@@ -399,12 +399,12 @@ functions:
     container: src/table/table.logic.ts
     kind: 関数
     scope: internal
-    summary: 表示している行の結合する列の値から、列ごとに隣り合う同じ値の範囲を決める。左にある結合する列の範囲の切れ目でも切る
+    summary: 表示している行の結合する列の値から、列ごとに隣り合う同じ値の範囲を決める。左にある結合する列の範囲の切れ目でも切る。値が `undefined` のセルは、前後のどちらの行とも結合しない
     args:
       - name: options
-        type: '{ values: string[][]; columns: number[] }'
+        type: '{ values: (string | undefined)[][]; columns: number[] }'
         required: true
-        description: '`values` は表示している行ごとの、`columns` の列の値（`columns` と同じ順）。`columns` は結合する列の位置（小さい順）'
+        description: '`values` は表示している行ごとの、`columns` の列の値（`columns` と同じ順。縦に結合しないセルは `undefined`）。`columns` は結合する列の位置（小さい順）'
     returns:
       type: number[][]
       description: 行と `columns` の順ごとの `rowspan`。範囲の始まりは覆う行の数、続く行は 0
@@ -421,6 +421,12 @@ functions:
         condition: 2 列の値 `[東, 札幌]`・`[東, 札幌]`・`[西, 札幌]`
         mock: なし
         expected: '`[[2, 2], [0, 0], [1, 1]]`'
+      - name: test_merge_spans_when_excluded
+        case: 正常
+        summary: 値が `undefined` のセルを結合せず、その前後で範囲を切る
+        condition: 1 列の値 `A`・`undefined`・`undefined`・`A`・`A`
+        mock: なし
+        expected: '`[[1], [1], [1], [2], [0]]`'
     status: planned
   - name: canMoveColumn
     title: 列を動かせるかを決める
@@ -764,16 +770,16 @@ functions:
     kind: 関数
     scope: internal
     summary: 部品設計『表』の注記「列の幅」の 2 つ目の図で、列ごとの最小の幅・望む幅と表の見える幅から、列の幅（px）と横にスクロールするかを返却する
-    description: 最小の幅の合計が `available` を超えるときは、`cap` が無ければ各列を最小の幅にして `overflow` を `true` にする。`cap` があれば、部品設計『表』の注記「列の幅」の ※6 のとおりにする。`fixed` の列も `natural`（幅を指定していない場合の最小の幅。省くと `min`）で数えた最小の幅の合計が `available` を超える場合に、`cappable` が真でその最小の幅が `cap` を超える列を `capped` に入れる。ただし、`fixed` の列を `min` で数えた最小の幅の合計が `available` 以下なら上限を適用せず、`capped` をそのうち `fixed` の列のみにして、下の望む幅以降の配分へ進む。`capped` のうち `fixed` でない列の最小の幅を `Math.max(cap, floor ?? 0)`（狭める前の最小の幅より広ければ、狭める前の最小の幅）にし、その合計が `available` を超えれば各列をその最小の幅にして `overflow` を `true` にする。収まれば、余りを `fixed` でない `capped` の列へ狭める前の最小の幅の比で分け、狭める前の最小の幅を超える列はその幅で止めて、止めた列を除いた残りを分け直し（止める列が出なくなるまで繰り返す。非公開の `shareCappedRest`）、`overflow` を `false` にする。望む幅の合計が `available` 以下なら望む幅にする。どちらでもなければ、`available` から折り返さない列の幅を引いた残りを、折り返す列へ望む幅の比で分け、最小の幅を下回る列は最小の幅で止めて、止めた列を除いた残りをほかの列へ再配分する（止める列が出なくなるまで繰り返す）。`fixed` の列（読者がつまみで幅を変えた列）は `wanted` の幅のまま分けない
+    description: 最小の幅の合計が `available` を超えるときは、`cap` が無ければ各列を最小の幅にして `overflow` を `true` にする。`cap` があれば、部品設計『表』の注記「列の幅」の ※6 のとおりにする。`cappable` が真で最小の幅が `cap` を超える列を `capped` に入れ、その列の最小の幅を `Math.max(cap, floor ?? 0)`（狭める前の最小の幅より広ければ、狭める前の最小の幅）にし、その合計が `available` を超えれば各列をその最小の幅にして `overflow` を `true` にする。収まれば、余りを `capped` の列へ狭める前の最小の幅の比で分け、狭める前の最小の幅を超える列はその幅で止めて、止めた列を除いた残りを分け直し（止める列が出なくなるまで繰り返す。非公開の `shareCappedRest`）、`overflow` を `false` にする。望む幅の合計が `available` 以下なら望む幅にする。どちらでもなければ、`available` から折り返さない列の幅を引いた残りを、折り返す列へ望む幅の比で分け、最小の幅を下回る列は最小の幅で止めて、止めた列を除いた残りをほかの列へ再配分する（止める列が出なくなるまで繰り返す）。読者がつまみで幅を変えた列も、幅を指定していない場合の幅で受け取り、区別しない（指定した幅で描くのは `attachAutoColumnWidths` と CSS）
     args:
       - name: params
-        type: '{ columns: { wraps: boolean; min: number; wanted: number; fixed?: boolean; cappable?: boolean; floor?: number; natural?: number }[]; available: number; cap?: number }'
+        type: '{ columns: { wraps: boolean; min: number; wanted: number; cappable?: boolean; floor?: number }[]; available: number; cap?: number }'
         required: true
         description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
       - name: params.columns
-        type: '{ wraps: boolean; min: number; wanted: number; fixed?: boolean; cappable?: boolean; floor?: number; natural?: number }[]'
+        type: '{ wraps: boolean; min: number; wanted: number; cappable?: boolean; floor?: number }[]'
         required: true
-        description: 列ごとの `columnBounds` の結果（読者が幅を変えた列は、その幅を `min`・`wanted` に入れて `fixed` を `true` にし、幅を指定していない場合の最小の幅を `natural` に入れる）。`cappable` は上限まで狭めてよい列か（`nowrap` の列・セルの中身が入力欄の列は偽）、`floor` は狭める下限（見出しの中身の幅とセルの `min-width` の大きい方。px）
+        description: 列ごとの `columnBounds` の結果。`cappable` は上限まで狭めてよい列か（`nowrap` の列・セルの中身が入力欄の列は偽）、`floor` は狭める下限（見出しの中身の幅とセルの `min-width` の大きい方。px）
       - name: params.available
         type: number
         required: true
@@ -788,12 +794,6 @@ functions:
         condition: '(a) `[{false, 80, 80}, {true, 323, 323}]`・`available: 1000`、(b) `[{false, 388, 388}, {true, 630, 1700}]`・`available: 1145`、(c) `[{false, 67, 67}, {true, 630, 1700}, {true, 323, 323}]`・`available: 1145`、(d) `[{false, 67, 67}, {true, 630, 1700}, {true, 630, 1100}]`・`available: 390`'
         mock: なし
         expected: (a) `{[80, 323], false}`、(b) `{[388, 757], false}`、(c) `{[67, 755, 323], false}`、(d) `{[67, 630, 630], true}`
-      - name: test_distribute_column_widths_when_fixed
-        case: 正常
-        summary: 読者が幅を変えた列は分けずにその幅のまま残す
-        condition: '`[{false, 118, 118, fixed: true}, {true, 630, 1700}]`・`available: 1145`'
-        mock: なし
-        expected: '`{[118, 1027], false}`'
       - name: test_distribute_column_widths_when_capped
         case: 正常
         summary: 上限を超える列のみを上限まで狭め、収まらなければ横にスクロールさせる
@@ -806,24 +806,18 @@ functions:
         condition: '(a) `[{false, 96, 96}, {true, 630, 1700, cappable}]`・`available: 680`・`cap: 544`、(b) `[{true, 101, 101, cappable}, {true, 1000, 1000, cappable}]`・`available: 500`・`cap: 100`'
         mock: なし
         expected: (a) `{[96, 584], false, [1]}`、(b) `{[101, 399], false, [0, 1]}`（101px の列は狭める前の幅で止める）
-      - name: test_distribute_column_widths_when_capped_floor_and_fixed
+      - name: test_distribute_column_widths_when_capped_floor
         case: 正常
-        summary: 狭める下限を守り、幅を変えた列と狭められない列の幅を変えない
-        condition: '`[{true, 630, 1700, cappable, floor: 320}, {true, 480, 480, fixed, natural: 630, cappable}, {false, 700, 700}]`・`available: 360`・`cap: 288`'
+        summary: 狭める下限を守り、狭められない列の幅を変えない
+        condition: '`[{true, 630, 1700, cappable, floor: 320}, {true, 630, 630, cappable}, {false, 700, 700}]`・`available: 360`・`cap: 288`'
         mock: なし
-        expected: '`{[320, 480, 700], true, [0, 1]}`（1 列目は `floor` で止め、2 列目は `capped` に入れるが幅は 480 のまま、3 列目は `cappable` でないため狭めない）'
+        expected: '`{[320, 288, 700], true, [0, 1]}`（1 列目は `floor` で止め、3 列目は `cappable` でないため狭めない）'
       - name: test_distribute_column_widths_when_no_cap
         case: 正常
         summary: '`cap` を省くと今と同じ結果になる'
         condition: '`test_distribute_column_widths` の (d) を `cap` を省いて呼ぶ'
         mock: なし
         expected: '`{[67, 630, 630], true, []}`'
-      - name: test_distribute_column_widths_when_capped_fixed_fits
-        case: 正常
-        summary: つまみで狭めた列をその幅で数えると収まる表は、上限を適用せずに望む幅まで広げる
-        condition: '`[{true, 96, 96, fixed, natural: 630, cappable}, {true, 630, 1700, cappable}, {false, 96, 96}]`・`available: 1000`・`cap: 600`'
-        mock: なし
-        expected: '`{[96, 808, 96], false, [0]}`（`natural` で数えると 1・2 列目が上限を超えるが、幅を変えた列を 96 で数えると 822 で収まる。`capped` は幅を変えた 1 列目のみで、2 列目は上限で狭めずに残りを広げる）'
       - name: test_distribute_column_widths_when_capped_floor_wider
         case: 正常
         summary: 狭める下限が狭める前の幅より広い列は、狭める前の幅より広げない
@@ -940,6 +934,40 @@ functions:
     refs:
       - IF-793-1#constraints[ページで区切る]
       - CMP-472-61#args[pager]
+  - name: leftMergeSpans
+    title: 横に結合した範囲を表示している列の並びで分ける
+    container: src/table/table.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 1 行のセルの横に結合した範囲と、列の今の並び・隠している列から、列ごとの `colspan` を決める
+    description: 隠している列を並びから除き、同じ範囲の列が隣り合う部分ごとに、最も左の列へ隣り合う列の数、続く列へ 0 を返却する。離れた列は 1 にする。隠している列は 0 にする。
+    args:
+      - name: options
+        type: '{ starts: number[]; order: number[]; hidden: Set<number> }'
+        required: true
+        description: '`starts` は元の列の位置ごとの、属する範囲の始まりの列の位置（結合していない列は自分の位置）。`order` は今の並びの順の、元の列の位置。`hidden` は隠している列の元の位置'
+    returns:
+      type: number[]
+      description: 元の列の位置ごとの `colspan`。0 のセルは表示しない
+    unit_tests:
+      - name: test_left_merge_spans
+        case: 正常
+        summary: 隣り合う範囲を 1 つに結合する
+        condition: '`starts: [0, 1, 1, 1]`・`order: [0, 1, 2, 3]`・`hidden` は空'
+        mock: なし
+        expected: '`[1, 3, 0, 0]`'
+      - name: test_left_merge_spans_when_hidden
+        case: 正常
+        summary: 範囲の列を隠すと、残りの列のみで結合する
+        condition: '`starts: [0, 1, 1, 1]`・`order: [0, 1, 2, 3]` で、`hidden` を (a) `{1}`、(b) `{2}`、(c) `{1, 2, 3}` にする'
+        mock: なし
+        expected: (a) `[1, 0, 2, 0]`、(b) `[1, 2, 0, 0]`、(c) `[1, 0, 0, 0]`
+      - name: test_left_merge_spans_when_separated
+        case: 正常
+        summary: 離れた列はそれぞれ表示し、間の列を隠すと結合する
+        condition: '`starts: [0, 1, 1, 3]`・`order: [0, 1, 3, 2]` で、`hidden` を (a) 空、(b) `{3}` にする'
+        mock: なし
+        expected: (a) `[1, 1, 1, 1]`、(b) `[1, 2, 0, 0]`
 lead: '表の並べ替え・絞り込み・集計・コピーの計算を受け持ち、表の操作の計算を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -954,6 +982,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `leftMergeSpans` | 結合・merge・span・colspan・左 | `mergeSpans`（このファイル）・`planCellMerges`（`table-cells.logic.ts`） | 別に新規作成する。`mergeSpans` は隣り合う行の同じ値を縦に結合し、`planCellMerges` は記載した文字から結合を決める。`leftMergeSpans` は決定済みの範囲を、表示している列の並びで分けるため、入力も意味も異なる |
     | `SortCell`・`compareSortCells` | 並べ替え・sort・compare・順・order・比べる | `compareCells`・`orderFilterCandidates`（`table.part.ts`） | 別に新規作成する。`compareCells` に順の番号と向きの引数を加えて広げると、番号の無いセルを向きによらず後ろにする分岐の引数が増え、文字の比べ方だけを使用する呼び出し元（絞り込みの候補の並び）にも不要な引数が付く。`orderFilterCandidates` は `options` の順を先に並べる候補の並べ方で、値ごとの並べ替えの順は絞り込みの選択肢の並びに使用しない（要件）ため意味が違う。`compareCells` はそのまま使用する |
     | `isSortOrder` | 判定・検査・整数・integer・isInteger | `checkTableSpec` の `hideMaxWidth` の検査（`mdmark-table.logic.ts`）・`validateMarkOptions` の `integer` の確認（`mark-schema.ts`） | 別に新規作成する。既存は 1 つの値が整数かの確認で、キーと整数の番号の組のオブジェクトかを判定しない。`checkTableSpec` と `attachTables` の 2 か所で同じ判定を使用するため、1 か所にまとめる。マーカーの指定は `validateMarkOptions` がスキーマで確認するため使用しない |
     | `DEFAULT_COLUMN_MAX_RATIO` | 上限・割合・ratio・max・既定 | `DEFAULT_LONG_COLUMN_MIN_EM`（このファイル） | 別に新規作成する。長文の列の最小の幅（em）と、見える幅に掛ける割合は意味が違う。どちらも設定の既定のため同じファイルに並べる |

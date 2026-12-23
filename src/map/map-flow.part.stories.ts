@@ -111,6 +111,12 @@ export const MeasuredName: Story = {
   args: { source: "measured" },
 };
 
+export const NameLineBreaks: Story = {
+  name: "NameLineBreaks",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "line-breaks" },
+};
+
 export const PlannedChanges: Story = {
   name: "PlannedChanges",
   parameters: { server: { id: "map-flow" } },

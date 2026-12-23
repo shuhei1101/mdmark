@@ -1818,7 +1818,15 @@ const renderTableBody = ({
     return cell.html;
   };
   const head = options.headRows
-    ? renderHeadRows({ headRows: options.headRows, columns, headCell })
+    ? renderHeadRows({
+        headRows: options.headRows,
+        columns,
+        hidden: new Set([
+          ...(options.hiddenColumns ?? []),
+          ...(options.narrowHidden ?? []),
+        ]),
+        headCell,
+      })
     : `<tr>${columns.map((...[column, index]) => headCell({ column, index })).join("")}</tr>`;
   const order = sortedIndexes(options);
   const shownOrder = order.filter((rowIndex) =>
@@ -3260,14 +3268,41 @@ const renderTreeExample = ({
   return `<div class="mdmark-tree-layout${hidden ? " is-example-hidden" : ""}"><div class="mdmark-tree-bar">${renderTreeTools({ kind: "example", expanded: !hidden, controls: exampleId })}</div>${table}<aside class="mdmark-tree-example" id="${exampleId}" aria-label="見本: ${escapeHtml(example.heading)}"${hidden ? " hidden" : ""}>${tabs}</aside></div>`;
 };
 
+/** 結合した見出しのセルの、またぐ列の属性。隠している列を除いた数を `colspan`、元の数を `data-colspan` にし、全て隠していれば `hidden` にする */
+const groupHeadSpan = ({
+  cell,
+  hidden,
+}: {
+  cell: TableHeadCell;
+  hidden: Set<number>;
+}): string => {
+  const span = cell.colspan ?? 1;
+  if (span <= 1) {
+    return "";
+  }
+  const shown = Array.from(
+    { length: span },
+    (...[, index]) => cell.column + index,
+  ).filter((column) => !hidden.has(column)).length;
+  if (shown === 0) {
+    return ` colspan="${String(span)}" hidden`;
+  }
+  return shown === span
+    ? ` colspan="${String(span)}"`
+    : ` colspan="${String(shown)}" data-colspan="${String(span)}"`;
+};
+
 /** 多段の見出しの行を描く。`bottomHeadCells` で決めた列ごとの最下段のセルは `headCell` で、ほかのセルは文字だけで描く */
 const renderHeadRows = ({
   headRows,
   columns,
+  hidden,
   headCell,
 }: {
   headRows: TableHeadCell[][];
   columns: string[];
+  /** 隠している列の位置（狭い幅で隠している列を含む） */
+  hidden: Set<number>;
   headCell: (args: { column: string; index: number }) => string;
 }): string => {
   const bottom = bottomHeadCells(
@@ -3287,7 +3322,7 @@ const renderHeadRows = ({
           );
           const rowspan = cell.rowspan ?? 1;
           const colspan = cell.colspan ?? 1;
-          const spans = `${rowspan > 1 ? ` rowspan="${String(rowspan)}"` : ""}${colspan > 1 ? ` colspan="${String(colspan)}"` : ""}`;
+          const spans = `${rowspan > 1 ? ` rowspan="${String(rowspan)}"` : ""}${groupHeadSpan({ cell, hidden })}`;
           const scope = colspan > 1 ? "colgroup" : "col";
           if (column >= 0) {
             // 列のボタンを持つセルに、セルの結合の属性を追加する

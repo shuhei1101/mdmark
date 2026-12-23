@@ -391,12 +391,12 @@ const joinSpan = ({
   }
 };
 
-/** 表示している行の結合する列の値から、列ごとに隣り合う同じ値の範囲の `rowspan` を決める。範囲の始まりは覆う行の数、続く行は 0。左にある結合する列の範囲の切れ目でも切る */
+/** 表示している行の結合する列の値から、列ごとに隣り合う同じ値の範囲の `rowspan` を決める。範囲の始まりは覆う行の数、続く行は 0。左にある結合する列の範囲の切れ目でも切る。値が `undefined` のセルは前後のどちらの行とも結合しない */
 export const mergeSpans = ({
   values,
   columns,
 }: {
-  values: string[][];
+  values: Array<Array<string | undefined>>;
   columns: number[];
 }): number[][] => {
   const spans = values.map(() => columns.map(() => 1));
@@ -404,10 +404,12 @@ export const mergeSpans = ({
   const starts = columns.map(() => 0);
   for (let row = 1; row < values.length; row++) {
     // 最初に値が変わった列から右は、範囲を切る
-    const found = columns.findIndex(
-      (...[, index]) =>
-        values[row]?.[index] !== values[starts[index] ?? 0]?.[index],
-    );
+    const found = columns.findIndex((...[, index]) => {
+      const value = values[row]?.[index];
+      return (
+        value === undefined || value !== values[starts[index] ?? 0]?.[index]
+      );
+    });
     const breakAt = found === -1 ? columns.length : found;
     for (const [index] of columns.entries()) {
       if (index >= breakAt) {
@@ -416,6 +418,34 @@ export const mergeSpans = ({
         joinSpan({ spans, at: { start: starts[index] ?? 0, row, index } });
       }
     }
+  }
+  return spans;
+};
+
+/** 横に結合した範囲を、表示している列の今の並びで分ける。元の列の位置ごとに、隣り合う部分の最も左の列へ列の数、続く列と隠している列へ 0 を返却する */
+export const leftMergeSpans = ({
+  starts,
+  order,
+  hidden,
+}: {
+  /** 元の列の位置ごとの、属する範囲の始まりの列の位置（結合していない列は自分の位置） */
+  starts: number[];
+  /** 今の並びの順の、元の列の位置 */
+  order: number[];
+  /** 隠している列の元の位置 */
+  hidden: Set<number>;
+}): number[] => {
+  const spans = starts.map(() => 0);
+  /** 今の部分の最も左の列 */
+  let first: number | undefined;
+  for (const column of order) {
+    if (hidden.has(column)) {
+      continue;
+    }
+    if (first === undefined || starts[first] !== starts[column]) {
+      first = column;
+    }
+    spans[first] = (spans[first] ?? 0) + 1;
   }
   return spans;
 };
@@ -765,33 +795,10 @@ const shareCappedRest = ({
 
 /** 幅を分ける列 1 つ */
 export type DistributedColumn = ColumnBounds & {
-  /** 読者がつまみで幅を変えた列か（`wanted` の幅のまま分けない） */
-  fixed?: boolean;
   /** 上限まで狭めてよい列か */
   cappable?: boolean;
   /** 狭める下限（px） */
   floor?: number;
-  /** 幅を指定していない場合の最小の幅（px。省くと `min`） */
-  natural?: number;
-};
-
-/** 見える幅を超える表の、上限を超える列の位置。`fixed` の列も幅を指定していない場合の幅で数える */
-const cappedColumnsOf = ({
-  columns,
-  available,
-  cap,
-}: {
-  columns: DistributedColumn[];
-  available: number;
-  cap: number;
-}): number[] => {
-  const naturals = columns.map((column) => column.natural ?? column.min);
-  if (naturals.reduce((...[sum, width]) => sum + width, 0) <= available) {
-    return [];
-  }
-  return columns.flatMap((...[column, index]) =>
-    column.cappable && (naturals[index] ?? 0) > cap ? [index] : [],
-  );
 };
 
 /** 列ごとの最小の幅・望む幅と表の見える幅から、列の幅（px）と横にスクロールさせるかと、上限まで狭める列の位置を返却する */
@@ -805,14 +812,14 @@ export const distributeColumnWidths = ({
   /** 1 列の幅の上限（px。省くと狭めない） */
   cap?: number;
 }): { widths: number[]; overflow: boolean; capped: number[] } => {
-  const capped =
-    cap === undefined ? [] : cappedColumnsOf({ columns, available, cap });
   const minimum = columns.reduce((...[sum, column]) => sum + column.min, 0);
   if (minimum > available) {
-    const narrowed = capped.flatMap((index) => {
-      const column = columns[index];
-      return column && !column.fixed ? [{ index, min: column.min }] : [];
-    });
+    const narrowed = columns.flatMap((...[column, index]) =>
+      cap !== undefined && column.cappable && column.min > cap
+        ? [{ index, min: column.min }]
+        : [],
+    );
+    const capped = narrowed.map(({ index }) => index);
     const widths = columns.map((column) => column.min);
     for (const { index, min } of narrowed) {
       // 下限が狭める前の幅より広い列は、狭める前の幅より広げない
@@ -828,23 +835,19 @@ export const distributeColumnWidths = ({
     shareCappedRest({ columns: narrowed, rest, widths });
     return { widths, overflow: false, capped };
   }
-  // 収まる表は狭めない。読者が幅を変えた列は、折り返しを変えないよう上限を超える列のまま残す
-  const kept = capped.filter((index) => columns[index]?.fixed);
   const widths = columns.map((column) => column.wanted);
   const wanted = widths.reduce((...[sum, width]) => sum + width, 0);
   if (wanted <= available) {
-    return { widths, overflow: false, capped: kept };
+    return { widths, overflow: false, capped: [] };
   }
   const wrapping = columns.flatMap((...[column, index]) =>
-    column.wraps && !column.fixed
-      ? [{ index, min: column.min, wanted: column.wanted }]
-      : [],
+    column.wraps ? [{ index, min: column.min, wanted: column.wanted }] : [],
   );
-  const fixed = columns
-    .filter((column) => !column.wraps || column.fixed)
+  const unwrapped = columns
+    .filter((column) => !column.wraps)
     .reduce((...[sum, column]) => sum + column.wanted, 0);
-  shareRest({ wrapping, rest: available - fixed, widths });
-  return { widths, overflow: false, capped: kept };
+  shareRest({ wrapping, rest: available - unwrapped, widths });
+  return { widths, overflow: false, capped: [] };
 };
 
 /** 列が属する結合した見出しの範囲とピン止めの側 */

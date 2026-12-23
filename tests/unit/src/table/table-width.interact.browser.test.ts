@@ -1654,3 +1654,95 @@ test("test_cell_of_column", async () => {
   ).toBe("B");
   expect(cellOfColumn({ row: defined(reordered), column: 2 })).toBeUndefined();
 });
+
+/** 名前・区分・説明（長文）の 3 列の表 */
+const LONG_COLUMN_TABLE = [
+  '<!-- table: {"kind": "data"} -->',
+  "",
+  "| 名前 | 区分 | 説明 |",
+  "| --- | --- | --- |",
+  `| 表の幅 | 仕様 | ${wide(120)} |`,
+  "",
+  "<!-- /table -->",
+  "",
+].join("\n");
+
+// つまみで広げた後に見える幅を変えて戻しても、ほかの列の幅を変えない（正常系）
+test("test_attach_auto_column_widths_when_width_restored", async () => {
+  addStyles();
+  const { attachAutoColumnWidths } = await loadTableWidth();
+  for (const markdown of [plainTable(3), LONG_COLUMN_TABLE]) {
+    // 準備
+    const { root } = createRoot(markdown);
+    setRootWidth({ root, width: 1280 });
+    const { wrapper, table, scroller, headCells } = tableParts(root);
+    insertHeadTools(headCells);
+    const attached = attachAutoColumnWidths({
+      table,
+      options: {
+        wrapper,
+        scroller,
+        headCells,
+        longColumnMin: 45,
+        columnMaxRatio: 0.8,
+      },
+    });
+    detachers.push(attached.detach);
+    const head = defined(headCells[0]);
+    const others = headCells.slice(1);
+    const style = getComputedStyle(head);
+    const padding = head.offsetWidth - Number.parseFloat(style.width);
+    const rest = others.reduce((...[sum, cell]) => sum + autoWidthOf(cell), 0);
+    // 短い値の表は、ピン止めのボタンを含む幅の合計が見える幅を 10px 超える幅にする
+    const outer =
+      markdown === LONG_COLUMN_TABLE
+        ? head.offsetWidth + 100
+        : scroller.clientWidth - rest + 10;
+    resizeHead({
+      head,
+      width: style.boxSizing === "border-box" ? outer : outer - padding,
+    });
+    attached.refresh();
+    showPins(root);
+    const widths = () => others.map((cell) => cell.offsetWidth);
+    const autoWidths = () => others.map(autoWidthOf);
+    const before = { widths: widths(), autoWidths: autoWidths() };
+    // 実行
+    for (const width of [1279, 1280, 980, 1280]) {
+      setRootWidth({ root, width });
+      await nextFrames();
+    }
+    // 検証
+    others.forEach((...[, index]) => {
+      expect(
+        Math.abs((widths()[index] ?? 0) - (before.widths[index] ?? 0)),
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs((autoWidths()[index] ?? 0) - (before.autoWidths[index] ?? 0)),
+      ).toBeLessThanOrEqual(1);
+    });
+  }
+});
+
+// つまみで狭めた列があっても、ほかの列の上限の適用を変えない（正常系）
+test("test_attach_auto_column_widths_when_resized_narrower", async () => {
+  // 準備
+  const { root, table, scroller, headCells, attached } = await attachCapped({
+    markdown: FITTING_TABLE,
+    width: 680,
+  });
+  const name = autoWidthOf(headCells[0]);
+  const head = defined(headCells[1]);
+  resizeHead({ head, width: 200 });
+  attached.refresh();
+  const resized = head.offsetWidth;
+  // 実行
+  for (const width of [679, 680]) {
+    setScrollerWidth({ root, scroller, width });
+    await nextFrames();
+  }
+  // 検証
+  expect(head.offsetWidth).toBe(resized);
+  expect(isCappedColumn({ table, column: 1 })).toBe(true);
+  expect(Math.abs(autoWidthOf(headCells[0]) - name)).toBeLessThanOrEqual(1);
+});

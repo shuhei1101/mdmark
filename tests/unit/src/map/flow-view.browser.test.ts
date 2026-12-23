@@ -720,15 +720,15 @@ const MEASURED_FLOW = `flowchart LR
   short --> both
 `;
 
-/** 描いた文書の CSS を当てて、名前の幅を測る構成図を描いて付ける */
-const setUpMeasured = async () => {
+/** 描いた文書の CSS を当てて、名前の幅を測る構成図（既定は `MEASURED_FLOW`）を描いて付ける */
+const setUpMeasured = async (mermaid = MEASURED_FLOW) => {
   addStyles();
   const { attachMapFlow } = await loadFlowView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
     renderDoc({
-      markdown: mapRange({ mermaid: MEASURED_FLOW, data: '{"version": 1}' }),
+      markdown: mapRange({ mermaid, data: '{"version": 1}' }),
     }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
@@ -774,6 +774,77 @@ test("test_attach_map_flow_when_measured_name", async () => {
       id,
     ).toBeLessThanOrEqual(1);
   }
+});
+
+// 描いた名前の行数が見積もりより多いノードを、描いた行数の高さにする（正常系）
+test("test_attach_map_flow_when_name_wraps_more_lines", async () => {
+  // 準備・実行
+  await clearLayoutCalls();
+  const { root } = await setUpMeasured(`flowchart LR
+  a["設定<br>loadSettingsValue readSettingsValue saveSettingsValue findSettingsValue copySettingsValue"]
+  b["短い<br>名前"]
+  a --> b
+`);
+  const { layoutMap, leafHeight } = await loadLayout();
+  const placed = checked({
+    value: vi.mocked(layoutMap).mock.results[0]?.value,
+    is: objectOf({
+      required: {
+        nodes: arrayOf(
+          objectOf({ required: { id: isString, lines: arrayOf(isString) } }),
+        ),
+      },
+    }),
+  });
+  const estimated = defined(placed.nodes.find((node) => node.id === "a")).lines
+    .length;
+  const boxOf = (id: string) => {
+    const node = root.querySelector<HTMLElement>(
+      `.mdmark-diagram-node[data-node="${id}"]`,
+    ) as HTMLElement;
+    const name = node.querySelector(".mdmark-diagram-node-name") as HTMLElement;
+    return {
+      height: node.offsetHeight,
+      lines: Math.round(
+        name.offsetHeight /
+          Number.parseFloat(getComputedStyle(name).lineHeight),
+      ),
+    };
+  };
+  // 検証
+  const long = boxOf("a");
+  expect(long.lines).toBeGreaterThan(estimated);
+  expect(Math.abs(long.height - leafHeight(long.lines))).toBeLessThanOrEqual(1);
+  expect(boxOf("b")).toEqual({ height: leafHeight(2), lines: 2 });
+  // 検証: 測り直しても変わらない
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        resolve();
+      });
+    });
+  });
+  expect(boxOf("a")).toEqual(long);
+  expect(boxOf("b").lines).toBe(2);
+});
+
+// 名前の要素が 1 行より高く伸びても、名前が 1 行のノードを高くしない（正常系）
+test("test_attach_map_flow_when_name_element_stretched", async () => {
+  // 準備
+  const style = document.createElement("style");
+  style.textContent = ".mdmark-diagram-node-name { min-height: 36px; }";
+  document.head.append(style);
+  onTestFinished(() => {
+    style.remove();
+  });
+  // 実行
+  const { root } = await setUpMeasured('flowchart LR\n  a["短い名前"]\n');
+  // 検証
+  const { leafHeight } = await loadLayout();
+  expect(
+    root.querySelector<HTMLElement>('.mdmark-diagram-node[data-node="a"]')
+      ?.offsetHeight,
+  ).toBe(leafHeight(1));
 });
 
 // 最初の種類が pill でないノードは pill の左の余白で見積もらない（正常系）

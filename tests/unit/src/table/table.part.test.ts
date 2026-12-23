@@ -984,6 +984,50 @@ test("test_render_table_when_merged", async () => {
   }
 });
 
+// 結合した見出しの下の列を隠すと、表示している列の数で描く（正常系）
+test("test_render_table_when_merged_header_hidden", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  const headsOf = (hiddenColumns: number[]) => {
+    const rows = rowsOf(
+      innerHtml({
+        html: renderTable({
+          ...MERGED,
+          features: ["sort", "pin", "filter", "columns"],
+          hiddenColumns,
+        }),
+        needle: "<thead",
+      }),
+    ).map((row) => row.match(/<th\b[\s\S]*?<\/th>/g) ?? []);
+    const groupOf = (text: string): string =>
+      rows[0]?.find((cell) => cell.includes(text)) ?? "";
+    return {
+      groups: ["上期", "下期"].map(groupOf),
+      bottom: rows[1] ?? [],
+    };
+  };
+  // 実行
+  const partly = headsOf([3, 4]);
+  const whole = headsOf([2, 3]);
+  // 検証: 1 列ずつ隠すと、どちらも 1 列にまたがる
+  for (const group of partly.groups) {
+    const [tag = ""] = group.match(/^<th\b[^>]*>/) ?? [];
+    expect(tag).toContain('data-colspan="2"');
+    expect(tag).not.toContain(' colspan="2"');
+    expect(tag).not.toMatch(/\shidden\b/);
+    expect(group).not.toContain("mdmark-sort");
+  }
+  // 検証: 上期の 2 列を隠すと、上期の見出しも隠す
+  expect(whole.groups[0]).toMatch(/^<th\b[^>]*\shidden\b/);
+  expect(whole.groups[1]).toContain(' colspan="2"');
+  // 検証: 2 行目の表示しているセルは並べ替えのボタンを持つ
+  for (const { bottom } of [partly, whole]) {
+    const shown = bottom.filter((cell) => !/^<th\b[^>]*\shidden\b/.test(cell));
+    expect(shown).toHaveLength(2);
+    expect(shown.every((cell) => cell.includes("mdmark-sort"))).toBe(true);
+  }
+});
+
 // 並べ替えた順で隣り合う同じ値だけを結合する（正常系）
 test("test_render_table_when_merged_sorted", async () => {
   // 準備
