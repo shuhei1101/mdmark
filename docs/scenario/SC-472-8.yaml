@@ -1531,7 +1531,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 長い文字を持つ map の Markdown
         description: flowchart・stateDiagram-v2・classDiagram・architecture-beta・C4Context・gitGraph・journey・gantt・timeline・block-beta の map の範囲を 1 つずつ持つ文書
-        notes: 改行を持たない日本語 40 文字の名前を、グループのタイトル（`subgraph`・入れ子の状態・`namespace`・group・境界）・Git グラフのブランチ名とタグ・section の見出し・入れ子のブロックの見出しに 1 つずつ使用する。どの図も、短い文字の同じ要素を 1 つずつ持つ
+        notes: 改行を持たない日本語 40 文字の名前を、グループのタイトル（`subgraph`・入れ子の状態・`namespace`・group・境界）・Git グラフのブランチ名とタグ・section の見出し・入れ子のブロックの見出しに 1 つずつ使用する。どの図も、短い文字の同じ要素を 1 つずつ持つ。Git グラフは、補足の `notes` で長い名前のブランチを指して説明を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1557,6 +1557,7 @@ scenarios:
       - 省略された文字は省略記号を持ち、ポインター・キーボード・タッチのどの操作でも全文を参照できる
       - どの図でも、axe の target-size に検出される要素が無い
       - 短い文字の要素は、1 行のまま省略されずに出る
+      - 長い名前のブランチの説明のマーカーが、省略されたブランチ名に重ならず、ブランチ名の全文と説明の両方を、ポインター・キーボード・タッチのどの操作でも参照できる
     test: test_normal_when_long_labels
   - name: 正常シナリオ（Git グラフのブランチに色を指定する）
     setup:
@@ -1593,7 +1594,7 @@ scenarios:
       - name: 図を描くページ
         description: 正常シナリオと同じ
       - name: 適用しない指定を持つ Git グラフの Markdown
-        description: 正常シナリオ（Git グラフ）の map の範囲を 2 つ記載し、1 つ目はブランチ名を、2 つ目は commit の ID を、マーカーの引数の `focus`・補足の `layout` の `collapsed`・補足の `walkthroughs` の手順の `enter` に指定したもの
+        description: 正常シナリオ（Git グラフ）の map の範囲を 3 つ記載し、1 つ目はブランチ名を、2 つ目は commit の ID を、マーカーの引数の `focus`・補足の `layout` の `collapsed`・補足の `walkthroughs` の手順の `enter` に指定し、3 つ目は図のどの項目にも一致しない名前を `focus` だけに指定したもの
       - name: Mock
         description: 正常シナリオと同じ
     flow: |
@@ -1612,8 +1613,9 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 2 つの図とも、図の枠の上の記載の警告が、`focus`・`collapsed`・`enter` のそれぞれを指して、Git グラフでは適用しない旨と修正の方法を記載する
-      - 2 つの図とも、全てのブランチと commit が、適用しない指定を記載しない場合と同じ位置に描かれ、中へ入ったことを示す道筋が出ない
+      - 1 つ目と 2 つ目の図は、図の枠の上の記載の警告が、`focus`・`collapsed`・`enter` のそれぞれを指して、Git グラフでは適用しない旨と修正の方法を記載する
+      - 3 つ目の図は、図の枠の上の記載の警告が 1 件で、`focus` を Git グラフでは適用しない旨と、`focus` を削除する修正の方法を記載する。一致する項目が無い旨の警告は出ない
+      - どの図も、全てのブランチと commit が、適用しない指定を記載しない場合と同じ位置に描かれ、中へ入ったことを示す道筋が出ない
     test: test_normal_when_git_graph_unsupported_options
   - name: 正常シナリオ（focus が図に無い項目を指す）
     setup:
