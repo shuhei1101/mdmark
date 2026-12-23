@@ -92,7 +92,6 @@ functions:
         item: constraints[コメントの入力欄と編集欄の閉じ方]
         type: requires
         when: 関数 `attachOutsidePress` を変えるときに、インターフェース定義『文書を描く』の制約「コメントの入力欄と編集欄の閉じ方」を守っているかを確認する。
-    status: planned
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
