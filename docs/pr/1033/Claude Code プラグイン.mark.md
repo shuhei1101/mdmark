@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | `global-setup.yaml` の `summary` | 起動の手段（systemd --user の unit か tmux のセッション）の記載を削り、120 字以内の 1 文にする | 手段は手順の本文に残る |
 | `setup.yaml` の `summary` | 2 文を 1 文にまとめる | - |
-| 使用する場面 | 全て残す。`global-setup` は端末ごとに 1 回、再インストール・端末の移行・プラグインの更新の後、常駐サーバーが待ち受けていない場合。`setup` は新しい文書のフォルダで使用し始める場合と、設定を見直す場合 | Claude Code がスキルを呼ぶ場面の判定に使用するため |
+| 使用する場面 | 全て残す。`global-setup` は端末ごとに 1 回、再インストール・端末の移行・プラグインの更新の後、常駐サーバーが待ち受けていない場合。`setup` は文書のフォルダで初めて使用する場合と、設定を見直す場合 | Claude Code がスキルを呼ぶ場面の判定に使用するため |
 | `SKILL.md` 2 件 | `npm run build` で再生成し、手で編集しない | commit は `SKILL.md` 2 件の差分のみを含め、`dist/` と `plugin/` のほかの生成物の差分は戻す |
 
 <!-- /table -->
@@ -32,4 +32,20 @@
 
 ## テスト結果
 
-なし（『実装』で記入する）。
+### 単体
+
+<!-- table: {"kind": "data"} -->
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [tests/unit/scripts/skill-md.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/unit/scripts/skill-md.test.ts) | 全実行 | 実行のみ | ✓ | 5 テスト pass。`test_skill_md_matches_repository` を含む<br>`テスト結果/20261223192734_ad4c6bc8_単体テスト.log` |
+
+<!-- /table -->
+
+`summary` は `global-setup` が 103 字、`setup` が 93 字の 1 文になった。
+単体テストの全件実行は、『実装』で行う。
+
+### 結合
+
+なし。
+変更は設計書の `summary` とスキルの `description` の文言のみで、関係する結合テストが無い。

@@ -8,11 +8,15 @@ docs:
   - page: docs/agent-flow/global-setup.yaml
     new: false
     change: summary を、使用する場面を全て残した 120 字以内の 1 文にする
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T10:27:09.364445+00:00'
   - page: docs/agent-flow/setup.yaml
     new: false
     change: summary を、使用する場面を全て残した 1 文にする
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T10:27:09.364445+00:00'
 scope_out:
   - item: docs/pr/files.yml の description の字数と PR 番号
     reason: 行は AI Monitor のツールが PR の番号とタイトルから定型文で作成し、手で修正しても次の PR から同じ文が追加されるため対応しない
