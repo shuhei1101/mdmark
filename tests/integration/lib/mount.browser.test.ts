@@ -27044,25 +27044,28 @@ test("test_normal_when_long_column_min_configured", async () => {
 /** 表の多い文書を描いて全ての表の列の幅を決定するまでの時間の上限（ミリ秒） */
 const TABLE_HEAVY_DOCUMENT_COLUMN_WIDTH_MS = 1000;
 
-/** 列の幅を中身から決める確認の 6 列の表を 5 行にし、手順の列に半角の単語を混ぜた表を 16 個並べた Markdown（本文のセルは 480 個） */
+/** 列の幅を中身から決める確認の 6 列の表を 5 行にし、手順の列に半角の単語を混ぜた表の Markdown（本文のセルは 30 個） */
+const heavyTable = (index: number): string => {
+  return [
+    '<!-- table: {"kind": "data"} -->',
+    "",
+    "| No | 状態 | 更新日 | 名前 | 手順 | 説明 |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...[1, 2, 3, 4, 5].map(
+      (no) =>
+        `| ${String(index * 10 + no)} | \`badge:対応中\` | 2026-11-0${String(no)} | ${fullWidth(6)} | ${fullWidth(10)} run-step-${String(no)}<br>${fullWidth(8)} npm test<br>${fullWidth(6)} | ${fullWidth(120)} |`,
+    ),
+    "",
+    "<!-- /table -->",
+    "",
+  ].join("\n");
+};
+
+/** `heavyTable` の表を、見出しの後に 1 つずつ 16 個並べた Markdown（本文のセルは 480 個） */
 const tableHeavyMarkdown = (): string => {
-  const table = (index: number): string =>
-    [
-      `## 表 ${String(index + 1)}`,
-      "",
-      '<!-- table: {"kind": "data"} -->',
-      "",
-      "| No | 状態 | 更新日 | 名前 | 手順 | 説明 |",
-      "| --- | --- | --- | --- | --- | --- |",
-      ...[1, 2, 3, 4, 5].map(
-        (no) =>
-          `| ${String(index * 10 + no)} | \`badge:対応中\` | 2026-11-0${String(no)} | ${fullWidth(6)} | ${fullWidth(10)} run-step-${String(no)}<br>${fullWidth(8)} npm test<br>${fullWidth(6)} | ${fullWidth(120)} |`,
-      ),
-      "",
-      "<!-- /table -->",
-      "",
-    ].join("\n");
-  return Array.from({ length: 16 }, (...[, index]) => table(index)).join("\n");
+  return Array.from({ length: 16 }, (...[, index]) =>
+    [`## 表 ${String(index + 1)}`, "", heavyTable(index)].join("\n"),
+  ).join("\n");
 };
 
 // 表の多い文書を描いても、全ての表の列の幅を上限の時間の中で決める（正常系（表の多い文書の列の幅を決める））
@@ -27107,6 +27110,115 @@ test("test_normal_when_many_tables_column_widths", async () => {
         }
       }
       expect(el.querySelector("table span[style*='visibility']")).toBeNull();
+    },
+  });
+});
+
+/** 表と文字数の多い文書を描いて全ての表の列の幅を決定するまでの時間の上限（ミリ秒） */
+const LARGE_TABLE_HEAVY_DOCUMENT_COLUMN_WIDTH_MS = 6000;
+/** 表と文字数の多い文書のテスト全体の制限時間（ミリ秒）。ハングを検知する値で、ランナーでの実測 10.4 秒の 10 倍を切り上げ、`waitForColumnWidths` の待ちの上限（30 秒）より長くする */
+const LARGE_TEST_TIMEOUT_MS = 105_000;
+/** 表と文字数の多い文書の表の数 */
+const LARGE_TABLE_COUNT = 74;
+/** 表と文字数の多い文書で、各セクションの表の後に並べる段落の数（文書全体を約 21 万文字にする） */
+const LARGE_FILLER_PARAGRAPHS = 7;
+
+/** 見出し・200 文字の段落・`heavyTable` の表を並べたセクションの Markdown */
+const largeSection = (index: number): string => {
+  return [
+    `## 表 ${String(index + 1)}`,
+    "",
+    fullWidth(200),
+    "",
+    heavyTable(index),
+  ].join("\n");
+};
+
+/** `largeSection` の後に 200 文字の段落を並べたものを、74 個並べた Markdown（本文のセルは 2,220 個） */
+const largeTableHeavyMarkdown = (): string => {
+  const filler = Array.from({ length: LARGE_FILLER_PARAGRAPHS }, () =>
+    fullWidth(200),
+  ).join("\n\n");
+  return Array.from(
+    { length: LARGE_TABLE_COUNT },
+    (...[, index]) => `${largeSection(index)}\n${filler}\n`,
+  ).join("\n");
+};
+
+/** ページが実行したレイアウトの計算の回数の累計 */
+const layoutCount = async (): Promise<number> => {
+  await cdp().send("Performance.enable");
+  const { metrics } = await cdp().send("Performance.getMetrics");
+  return defined(metrics.find(({ name }) => name === "LayoutCount")).value;
+};
+
+/** 全ての表の列の幅が決まるまで待ち、表を返却する */
+const waitForColumnWidths = async (
+  el: HTMLElement,
+): Promise<HTMLTableElement[]> => {
+  const tables = [...el.querySelectorAll<HTMLTableElement>("table")];
+  await vi.waitFor(
+    () => {
+      for (const table of tables) {
+        expect(table.hasAttribute("data-auto-width")).toBe(true);
+      }
+    },
+    { timeout: 30_000, interval: 5 },
+  );
+  return tables;
+};
+
+/** 表の列ごとの幅 */
+const columnWidths = (table: HTMLTableElement): number[] => {
+  return headCellsOf(table).map((head) => head.getBoundingClientRect().width);
+};
+
+// 表と文字数の多い文書を描いても、全ての表の列の幅を上限の時間の中で決める（正常系（表と文字数の多い文書の列の幅を決める））
+test("test_normal_when_large_table_heavy_document_column_widths", {
+  timeout: LARGE_TEST_TIMEOUT_MS,
+}, async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 準備
+      const markdown = largeTableHeavyMarkdown();
+      const el = createElement();
+      el.style.width = "1280px";
+      await loadBuilt();
+      const layoutsBefore = await layoutCount();
+      // 実行
+      const start = performance.now();
+      const largeHandle = await mountTracked({ el, opts: { markdown } });
+      const tables = await waitForColumnWidths(el);
+      const elapsed = performance.now() - start;
+      const layouts = (await layoutCount()) - layoutsBefore;
+      // 検証
+      expect(tables).toHaveLength(LARGE_TABLE_COUNT);
+      expect(el.querySelectorAll("tbody td")).toHaveLength(2220);
+      expect(elapsed).toBeLessThanOrEqual(
+        LARGE_TABLE_HEAVY_DOCUMENT_COLUMN_WIDTH_MS,
+      );
+      expect(layouts).toBeLessThan(LARGE_TABLE_COUNT);
+      expect(el.querySelector("table span[style*='visibility']")).toBeNull();
+      // 検証: 表ごとの列の幅は、同じ表を 1 つのみ持つ文書と同じ
+      const widths = tables.map(columnWidths);
+      largeHandle.destroy();
+      el.remove();
+      for (const [index, actual] of widths.entries()) {
+        const single = createElement();
+        single.style.width = "1280px";
+        const handle = await mountTracked({
+          el: single,
+          opts: { markdown: largeSection(index) },
+        });
+        const [table] = itemsOf({
+          list: await waitForColumnWidths(single),
+          count: 1,
+        });
+        expect(actual).toEqual(columnWidths(table));
+        handle.destroy();
+        single.remove();
+      }
     },
   });
 });

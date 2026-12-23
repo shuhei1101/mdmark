@@ -6,9 +6,19 @@ import {
   removeRoots,
 } from "../../helpers/dom.ts";
 
-/** 列の幅のつまみの操作を読み込む（実装が無い間は各テストが個別に失敗する） */
-const loadResize = () =>
-  import("../../../../src/table/table-resize.interact.ts");
+/** 列の幅のつまみの操作を、工程に区切った処理を最後まで進める関数にして返却する（実装が無い間は各テストが個別に失敗する） */
+const loadResize = async () => {
+  const [{ runLayoutSteps }, { attachColumnResize, ...rest }] =
+    await Promise.all([
+      import("../../../../src/table/layout-steps.logic.ts"),
+      import("../../../../src/table/table-resize.interact.ts"),
+    ]);
+  return {
+    ...rest,
+    attachColumnResize: (params: Parameters<typeof attachColumnResize>[0]) =>
+      defined(runLayoutSteps([attachColumnResize(params)])[0]),
+  };
+};
 
 const detachers: Array<() => void> = [];
 

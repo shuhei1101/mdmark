@@ -163,7 +163,7 @@ states:
       - name: pinMode
         value: through
   - name: DefaultFits
-    description: 既定の種類で幅に収まる表。各列に並べ替えのボタンが出て、ピン止めのボタンは出さない
+    description: 既定の種類で幅に収まる表。各列に並べ替えのボタンが出て、ピン止めのボタンは出さない。列の幅を指定しないため、描いた後に中身から決める
     args:
       - name: features
         value: '["sort","pin"]'

@@ -2137,6 +2137,12 @@ files:
     related:
       - to: MOD-472-268
         type: implements
+  - path: table/layout-steps.logic.ts
+    description: 複数の表の処理を、レイアウトの書き込みの工程と読み取りの工程ごとにまとめて進める処理を受け持ち、表をまたいで計測をまとめる仕組みを変える際に参照する。
+    tags: [topic:テーブル, topic:レイアウト]
+    related:
+      - to: MOD-1004-1
+        type: implements
   - path: table/table-cells.logic.ts
     description: モジュール構成『ライブラリ本体 / 表』のうち「表のセルの `^^`・`<<` の結合の計画」を受け持つ。セルの結合の決め方や警告を変えるときに参照する。
     tags: [topic:markdown, topic:構文, topic:テーブル]

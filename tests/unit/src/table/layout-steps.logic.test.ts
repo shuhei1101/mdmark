@@ -1,0 +1,97 @@
+import { expect, test } from "vitest";
+import type * as LayoutStepsLogicModule from "../../../../src/table/layout-steps.logic.ts";
+import { loadSource } from "../../helpers/lazy.ts";
+
+/** 工程の種類 */
+type StepKind = "write" | "read";
+
+/** 処理を書き込みと読み取りにまとめて進める処理を読み込む（実装が無い間は各テストが個別に失敗する） */
+const loadSteps = () =>
+  loadSource(
+    import.meta.glob<typeof LayoutStepsLogicModule>(
+      "../../../../src/table/layout-steps.logic.ts",
+    ),
+  );
+
+/** 工程ごとに名前と工程の番号を `log` に記録し、名前を返却する処理。`rest` は 2 つ目からの工程の種類（1 つ目は書き込み） */
+const recordSteps = function* ({
+  name,
+  rest,
+  log,
+}: {
+  name: string;
+  rest: StepKind[];
+  log: string[];
+}): Generator<StepKind, string, void> {
+  log.push(`${name}1`);
+  for (const [index, kind] of rest.entries()) {
+    yield kind;
+    log.push(`${name}${String(index + 2)}`);
+  }
+  return name;
+};
+
+// 全ての処理の書き込みを終えてから、全ての処理の読み取りへ進む（正常系）
+test("test_run_layout_steps", async () => {
+  // 準備
+  const { runLayoutSteps } = await loadSteps();
+  const log: string[] = [];
+  // 実行
+  runLayoutSteps([
+    recordSteps({ name: "a", rest: ["read", "write"], log }),
+    recordSteps({ name: "b", rest: ["read", "write"], log }),
+  ]);
+  // 検証
+  expect(log).toEqual(["a1", "b1", "a2", "b2", "a3", "b3"]);
+});
+
+// 工程の数と種類の並びが違う処理でも、書き込みと読み取りを交互に実行しない（正常系）
+test("test_run_layout_steps_when_kinds_differ", async () => {
+  // 準備
+  const { runLayoutSteps } = await loadSteps();
+  const log: string[] = [];
+  // 実行
+  runLayoutSteps([
+    recordSteps({ name: "a", rest: ["read", "write", "read"], log }),
+    recordSteps({ name: "b", rest: ["read", "read"], log }),
+    recordSteps({ name: "c", rest: ["write", "read"], log }),
+  ]);
+  // 検証
+  expect(log).toEqual([
+    "a1",
+    "b1",
+    "c1",
+    "c2",
+    "a2",
+    "b2",
+    "c3",
+    "b3",
+    "a3",
+    "a4",
+  ]);
+});
+
+// 工程の数が違う処理の戻り値を並びの順で返却する（正常系）
+test("test_run_layout_steps_when_lengths_differ", async () => {
+  // 準備
+  const { runLayoutSteps } = await loadSteps();
+  const log: string[] = [];
+  // 実行
+  const results = runLayoutSteps([
+    recordSteps({ name: "a", rest: [], log }),
+    recordSteps({ name: "b", rest: ["read", "write"], log }),
+    recordSteps({ name: "c", rest: ["read"], log }),
+  ]);
+  // 検証
+  expect(results).toEqual(["a", "b", "c"]);
+});
+
+// 処理が無ければ空の配列を返却する（正常系）
+test("test_run_layout_steps_when_empty", async () => {
+  // 準備
+  const { runLayoutSteps } = await loadSteps();
+  // 実行
+  const results = runLayoutSteps([]);
+  // 検証
+  expect(results).toEqual([]);
+});
