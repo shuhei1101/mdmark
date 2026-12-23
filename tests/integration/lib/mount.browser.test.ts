@@ -35125,7 +35125,9 @@ test("test_normal_when_table_controls_hidden_in_print", async () => {
       expect(count.textContent.trim()).toBe("3 / 3 件を表示");
       expect(isLaidOut(count)).toBe(true);
     }
-    // 実行
+    // 実行: 実際の印刷と同じく、画面の幅の配置に戻してから画面の媒体にする
+    await page.viewport(1280, 800);
+    await nextFrames();
     await showScreen(1280);
     sendPrintEvent("afterprint");
     // 検証
@@ -35135,11 +35137,13 @@ test("test_normal_when_table_controls_hidden_in_print", async () => {
   });
 });
 
-/** キーと説明を絞り込める階層の表（説明は `aliases[].id` の行のみが `識別子` を含む）。`extra` の数だけ短い値の列を加える */
+/** キーと説明を絞り込める、必須の列を指定しない階層の表（説明は `aliases[].id` の行のみが `識別子` を含む）。`extra` の数だけ短い値の列を加える */
 const filterableTreeMarkdown = (extra: number): string => {
   const [mark = ""] = treeMarkdown({
     top: ', "columns": {"キー": {"filter": {"type": "text"}}, "説明": {"filter": {"type": "text"}}}',
-  }).split("\n");
+  })
+    .replace(', "required": {"column": "必須"}', "")
+    .split("\n");
   const numbers = Array.from({ length: extra }, (...[, index]) => index + 1);
   const rows = TREE_TABLE_ROWS.map((...[row, index]) => {
     const cells = numbers.map((no) => {
