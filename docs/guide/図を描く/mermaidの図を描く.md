@@ -2,7 +2,7 @@
 
 mermaid のコードブロックを記載して mdmark の外観の図にし、テーマを変える手順
 
-ほかのツールで記載した mermaid を、VS Code のプレビューと書き出した HTML で図にして読み込ませるときに実行する。
+ほかのツールで記載した mermaid を、VS Code のプレビューと書き出した HTML で図にして読み込ませるときに実行します。
 
 ## 前提
 
@@ -28,13 +28,13 @@ flowchart LR
 ```
 ````
 
-言語を `mermaid` にしたコードブロックが、図の枠に入った図になる。
-front matter の `title` が図の枠のタイトルになり、図の中には重ねて描かない。
-`title` が無ければ `accTitle`、どちらも無ければ図の種類の名前（`フローチャート`・`シーケンス図` など）がタイトルになる。
-`flowchart`・`sequenceDiagram`・`erDiagram`・`stateDiagram-v2`・`classDiagram`・`architecture-beta`・`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment`・`mindmap`・`gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` は、map の範囲に入れなくても map の図で描く（機能 `map` がオフのときは mermaid の図で描く）。
-説明のツールチップ・案内・配置の上書きを付けるときは、[Mermaidと補足で図を描く](./Mermaidと補足で図を描く.md) の map の範囲に入れて補足を記載する。
-map の図は、mermaid が読み取れる行を全て読み取り、mermaid と同じ意味で描く。
-次の行を持つコードブロックも map の図で描く。
+言語を `mermaid` にしたコードブロックが、図の枠に入った図になります。
+front matter の `title` が図の枠のタイトルになり、図の中には重ねて描きません。
+`title` が無ければ `accTitle`、どちらも無ければ図の種類の名前（`フローチャート`・`シーケンス図` など）がタイトルになります。
+`flowchart`・`sequenceDiagram`・`erDiagram`・`stateDiagram-v2`・`classDiagram`・`architecture-beta`・`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment`・`mindmap`・`gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` は、map の範囲に入れなくても map の図で描きます（機能 `map` がオフのときは mermaid の図で描く）。
+説明のツールチップ・案内・配置の上書きを付けるときは、[Mermaidと補足で図を描く](./Mermaidと補足で図を描く.md) の map の範囲に入れて補足を記載してください。
+map の図は、mermaid が読み取れる行を全て読み取り、mermaid と同じ意味で描きます。
+次の行を持つコードブロックも map の図で描きます。
 
 | 行 | map の図での扱い |
 | --- | --- |
@@ -43,9 +43,9 @@ map の図は、mermaid が読み取れる行を全て読み取り、mermaid と
 | mindmap の `::icon()` | 描かない |
 | mermaid でも読み取れない行 | その行を記載の警告にし、読み取れた部分を map の図で描く |
 
-`pie`・`xychart-beta` など、map が描かない種類は mermaid の図で描く。
-シーケンス図の `actor` は、mdmark のほかの図と同じ人のアイコンで描く。
-記載方法の一覧は [mermaid のコードブロック](../書き方/記法.mark.md#mermaid-のコードブロック)。
+`pie`・`xychart-beta` など、map が描かない種類は mermaid の図で描きます。
+シーケンス図の `actor` は、mdmark のほかの図と同じ人のアイコンで描きます。
+記載方法の一覧は [mermaid のコードブロック](../書き方/記法.mark.md#mermaid-のコードブロック)です。
 
 ### ノードをリンクにする
 
@@ -60,12 +60,12 @@ flowchart LR
 ```
 ````
 
-`flowchart` の `click {ノード} href "{URL}"`・`click {ノード} "{URL}"` と、`classDiagram` の `click {クラス} href "{URL}"`・`link {クラス} "{URL}"` の行を記載すると、そのノードが記載した URL のリンクになる。
-リンクは本文のリンクと同じ色と下線で、押すか Tab でフォーカスして Enter を押すと同じタブで開く。
-後ろに記載した `_blank` などの開く先とツールチップは使用しない。
-URL は本文のリンクと同じく `http`・`https`・`mailto` と相対パスだけをリンクにし、`javascript:` などはリンクにしない。
-`flowchart` と `classDiagram` の `id:` で始まる URL は、`mount` の `resolveIdLink` が返却した URL のリンクにする（[Mermaidと補足で図を描く](./Mermaidと補足で図を描く.md#ノードにリンク先を持たせる)）。
-`click {ノード} call {関数}()` などの関数を呼ぶ行は動かさない。
+`flowchart` の `click {ノード} href "{URL}"`・`click {ノード} "{URL}"` と、`classDiagram` の `click {クラス} href "{URL}"`・`link {クラス} "{URL}"` の行を記載すると、そのノードが記載した URL のリンクになります。
+リンクは本文のリンクと同じ色と下線で、押すか Tab でフォーカスして Enter を押すと同じタブで開きます。
+後ろに記載した `_blank` などの開く先とツールチップは使用しません。
+URL は本文のリンクと同じく `http`・`https`・`mailto` と相対パスだけをリンクにし、`javascript:` などはリンクにしません。
+`flowchart` と `classDiagram` の `id:` で始まる URL は、`mount` の `resolveIdLink` が返却した URL のリンクにします（[Mermaidと補足で図を描く](./Mermaidと補足で図を描く.md#ノードにリンク先を持たせる)）。
+`click {ノード} call {関数}()` などの関数を呼ぶ行は動かしません。
 
 ### テーマを変える
 
@@ -76,12 +76,12 @@ mermaid:
     mainBkg: "#e0f2f1"
 ```
 
-テーマは mermaid で描く図にだけ適用し、map の図は map の配色で描く。
-既定のテーマ `mdmark` は、描いた文書の配色（`--mdmark-color-*` の CSS 変数）から図の色を作り、明暗を切り替えると図も再描画する。
-`theme` に mermaid のテーマの名前（`default`・`neutral`・`dark`・`forest`・`base`）を記載すると、そのテーマで描く。
-`themeVariables` は、選んだテーマの変数に重ねる。
-どのテーマでも、グラデーションと影は付けない。
-キーの一覧は [mermaid の設定](../設定.mark.md#mermaid-の設定)。
+テーマは mermaid で描く図にだけ適用し、map の図は map の配色で描きます。
+既定のテーマ `mdmark` は、描いた文書の配色（`--mdmark-color-*` の CSS 変数）から図の色を作り、明暗を切り替えると図も再描画します。
+`theme` に mermaid のテーマの名前（`default`・`neutral`・`dark`・`forest`・`base`）を記載すると、そのテーマで描きます。
+`themeVariables` は、選んだテーマの変数に重ねます。
+どのテーマでも、グラデーションと影は付けません。
+キーの一覧は [mermaid の設定](../設定.mark.md#mermaid-の設定)です。
 
 ### 読み込み先を差し替える
 
@@ -90,24 +90,24 @@ mermaid:
   url: /vendor/mermaid/mermaid.esm.min.mjs
 ```
 
-既定では、バージョンを固定した jsDelivr の URL から、mermaid で描くコードブロックがある文書でだけ読み込む。
-外へ要求できない環境では、mermaid の `dist/` をそのまま配置した場所を指す。
-`mdmark export`・`mdmark build` は、mermaid で描くコードブロックがある文書のときだけ mermaid を 1 枚の HTML に埋めるため、開いたときに外へ要求しない（[1枚にまとめる仕組み](../コアコンセプト/1枚にまとめる仕組み.md)）。
+既定では、バージョンを固定した jsDelivr の URL から、mermaid で描くコードブロックがある文書でだけ読み込みます。
+外へ要求できない環境では、mermaid の `dist/` をそのまま配置した場所を指してください。
+`mdmark export`・`mdmark build` は、mermaid で描くコードブロックがある文書のときだけ mermaid を 1 枚の HTML に埋めるため、開いたときに外へ要求しません（[1枚にまとめる仕組み](../コアコンセプト/1枚にまとめる仕組み.md)）。
 
 ### 読者ができること
 
-図の枠の右上に重ねたパネルのボタンとキーの `+`・`-`・`0`・ピンチで拡大・縮小し、ドラッグと矢印キーで動かし、全画面で開き、表示する枠の下端のリサイズハンドルで高さを変える。
-図の中の文字はドラッグで選んでコピーでき、文字の無い所のドラッグは図を動かす。
-map の図では、ノード・参加者の選択と強調、ノード・グループ・線の移動と参加者の並べ替え、グループの開閉、シーケンス図の再生のバーも使用できる。
-シーケンス図の参加者かライフラインにポインターを合わせている間は、その参加者を選んだときと同じく強調する。
-シーケンス図の参加者の行は、図の中を縦に動かしたときも文書をスクロールしたときも上端に留まる。
-操作は [図を描く](./図を描く.md#読者ができること)。
+図の枠の右上に重ねたパネルのボタンとキーの `+`・`-`・`0`・ピンチで拡大・縮小し、ドラッグと矢印キーで動かし、全画面で開き、表示する枠の下端のリサイズハンドルで高さを変えます。
+図の中の文字はドラッグで選んでコピーでき、文字の無い所のドラッグは図を動かします。
+map の図では、ノード・参加者の選択と強調、ノード・グループ・線の移動と参加者の並べ替え、グループの開閉、シーケンス図の再生のバーも使用できます。
+シーケンス図の参加者かライフラインにポインターを合わせている間は、その参加者を選んだときと同じく強調します。
+シーケンス図の参加者の行は、図の中を縦に動かしたときも文書をスクロールしたときも上端に留まります。
+操作は [図を描く](./図を描く.md#読者ができること)です。
 
 ## 反映
 
-即時。
-`mount` と `update` で描くたびに、mermaid のコードブロックから再描画する。
-`render` が返却する HTML 文字列は図にせず、コードブロックのまま返却する。
+即時です。
+`mount` と `update` で描くたびに、mermaid のコードブロックから再描画します。
+`render` が返却する HTML 文字列は図にせず、コードブロックのまま返却します。
 
 ## 確認
 
@@ -117,8 +117,8 @@ map の図では、ノード・参加者の選択と強調、ノード・グル�
 [...document.querySelectorAll(".mdmark figure.mdmark-diagram")].map((f) => f.dataset.diagram)
 ```
 
-記載した順に、map が描ける種類は `map`、ほかの種類と mermaid の図で描いたコードブロックは `mermaid` が出る。
-図の枠のタイトルが front matter の `title` の文字になっている。
+記載した順に、map が描ける種類は `map`、ほかの種類と mermaid の図で描いたコードブロックは `mermaid` が出ます。
+図の枠のタイトルが front matter の `title` の文字になっています。
 
 #### ノードがリンクになっている
 
@@ -126,19 +126,19 @@ map の図では、ノード・参加者の選択と強調、ノード・グル�
 [...document.querySelectorAll(".mdmark a.mdmark-diagram-node-link")].map((a) => a.getAttribute("href"))
 ```
 
-`click`・`link` の行に記載した URL が、記載した文字のまま出る。
+`click`・`link` の行に記載した URL が、記載した文字のまま出ます。
 
 #### 読み込めないとき・記載方法を誤ったとき
 
-`mermaid.url` を無いファイルにすると、コードブロックの上にタイトル `この図を表示できません` の枠が出て、コードブロックのまま残る。
-map が描く種類（`flowchart` など）のコードブロックは、map の部品のモジュール（`dist/map.js`）を読み込めないときも、同じタイトルの枠がコードブロックの上に出て、コードブロックのまま残る。
-図の種類の行が無いソースを記載すると、コードブロックの上にタイトル `記載の警告` の枠が出て、`mermaid の図を描けません（` から始まる文が記載される。
+`mermaid.url` を無いファイルにすると、コードブロックの上にタイトル `この図を表示できません` の枠が出て、コードブロックのまま残ります。
+map が描く種類（`flowchart` など）のコードブロックは、map の部品のモジュール（`dist/map.js`）を読み込めないときも、同じタイトルの枠がコードブロックの上に出て、コードブロックのまま残ります。
+図の種類の行が無いソースを記載すると、コードブロックの上にタイトル `記載の警告` の枠が出て、`mermaid の図を描けません（` から始まる文が記載されます。
 
-外観と操作は [描いた図を確認する](./描いた図を確認する.mark.md) の手順で経由する。
+外観と操作は [描いた図を確認する](./描いた図を確認する.mark.md) の手順で経由します。
 
 ## 元に戻す
 
-コードブロックの言語を `mermaid` 以外にするか、コードブロックを削除する。
-map が描ける種類を mermaid の図で描くときは、`features.map` をオフにする。
-mermaid の図を描く機能ごと止めるときは、`features.mermaid` をオフにする。
-オフにすると mermaid を読み込まず、コードブロックのまま描く。
+コードブロックの言語を `mermaid` 以外にするか、コードブロックを削除してください。
+map が描ける種類を mermaid の図で描くときは、`features.map` をオフにします。
+mermaid の図を描く機能ごと止めるときは、`features.mermaid` をオフにします。
+オフにすると mermaid を読み込まず、コードブロックのまま描きます。
