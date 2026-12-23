@@ -49,7 +49,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | 拡張機能の入れ替え | バージョンを `0.4.2` に上げ、反映作業のスクリプトを `反映作業/VS Code 拡張機能の入れ替え/` に追加した |
-| 結合テストで見つけた不具合の修正 | 書き出しの 3 つのコマンドが、`IF-472-15` の定める戻り値（書き出した HTML のファイル）を返却していなかった。`vscode/src/extension.ts` で `exportMarkdown` の戻り値を返却するように修正した。この作業 PR より前からの食い違い |
+| 結合テストで見つけた不具合の修正 | `mdmark.exportHtml` が、`IF-472-15` の定める戻り値（書き出した HTML のファイル）を返却していなかった。`vscode/src/extension.ts` で、`mdmark.exportHtml` のときのみ `exportMarkdown` の戻り値を返却するように修正した。`mdmark.openInBrowser`・`mdmark.printToPdf` は、`IF-472-18`・`IF-472-16` のとおり値を返却しない。この作業 PR より前からの食い違い |
 
 ## テスト結果
 
