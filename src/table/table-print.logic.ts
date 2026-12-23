@@ -12,8 +12,7 @@ export const hasLongWord = (text: string): boolean => LONG_WORD.test(text);
 
 /** 必要な幅が `width` の表の、「列名: 値」を段に並べる規則。`table` は規則の起点のセレクタ */
 const stackRulesOf = (table: string): string => {
-  // 隠している行には `display` を適用しない。階層の表の畳んだ行は、印刷で開くため除かない
-  const row = "tr:not([hidden]:not(.mdmark-tree-row), .is-page-hidden)";
+  const row = "tr:not([hidden], .is-page-hidden)";
   // 結合で隠したセルは出し、隠した列のセルは出さない
   const cell =
     ":is(th, td):is(:not([hidden], .is-narrow-hidden), .is-print-merged)";
@@ -52,6 +51,7 @@ ${table} > :is(tbody, tfoot) > tr > [data-label]::before {
   font-size: 0.85em;
   font-weight: 600;
 }
+${table} > tbody > tr[hidden] { display: none; }
 ${table} > tbody > tr > .is-print-long,
 ${table} > tbody > :is(.mdmark-row-detail, .mdmark-table-empty) > td {
   grid-column: 1 / -1;
@@ -72,7 +72,7 @@ ${table} > tfoot > tr > ${cell}:not(:has(.mdmark-total-name, .mdmark-total-value
 ${empty} > thead { display: block; }
 ${empty} > tbody { display: none; }
 ${empty} > thead > tr { display: none; }
-${empty} > thead > tr:last-child { display: flex; flex-wrap: wrap; gap: 0.25em 1em; }
+${empty} > thead > tr:last-child { display: flex; flex-wrap: wrap; gap: 0.25em 1em; padding: 0.6em 0.75em; }
 ${empty} > thead > tr > th:not([hidden], .is-narrow-hidden) {
   display: block;
   padding: 0;

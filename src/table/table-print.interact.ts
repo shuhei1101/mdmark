@@ -2,6 +2,7 @@ import { removeHiddenText } from "../shared/text.interact.ts";
 import { type LayoutSteps, runLayoutSteps } from "./layout-steps.logic.ts";
 import { columnHeadsOf, readColumnList } from "./table.interact.ts";
 import { hasLongWord, printStackRules } from "./table-print.logic.ts";
+import { LINE_BREAK_SELECTOR } from "./table-width.interact.ts";
 
 /** 印刷に必要な幅を持つ表の属性 */
 const PRINT_WIDTH_ATTRIBUTE = "data-print-width";
@@ -26,6 +27,9 @@ const MERGED_CLASS = "is-print-merged";
 
 /** 列と 1 対 1 でない行（行の詳細・一致する行が無いときの通知） */
 const IRREGULAR_ROW_SELECTOR = ".mdmark-row-detail, .mdmark-table-empty";
+
+/** セルの中で単語を区切る要素（行を分ける要素と、値の配列のチップ） */
+const WORD_BREAK_SELECTOR = `${LINE_BREAK_SELECTOR}, .mdmark-cell-chip`;
 
 /** 印刷の間に付けたものを取り除く関数 */
 type Cleanup = () => void;
@@ -70,6 +74,10 @@ const needsBreak = (cell: HTMLTableCellElement): boolean => {
   }
   const copy = cell.cloneNode(true) as HTMLTableCellElement;
   removeHiddenText(copy);
+  // 改行とチップで区切った単語をつなげて数えないよう、区切りの後ろに空白を入れる
+  for (const separator of copy.querySelectorAll(WORD_BREAK_SELECTOR)) {
+    separator.after(" ");
+  }
   return hasLongWord(copy.textContent);
 };
 
