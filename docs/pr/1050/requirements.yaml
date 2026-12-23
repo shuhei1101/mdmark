@@ -1,8 +1,10 @@
 docs:
   - page: docs/guide/API.mark.md
     new: false
-    change: 設計書の変更後に `npm run docs:reference` で再生成し、差分があれば含める
-    status: todo
+    change: 設計書の変更後に `npm run docs:reference` で再生成する。モジュール構成設計まで反映した状態で再生成し、差分は無かった
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T15:40:54.209392+00:00'
 use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-59.yaml
