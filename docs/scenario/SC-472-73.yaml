@@ -3105,7 +3105,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 必須の列の位置が違う 3 つの階層の表を持つ Markdown
         description: キー・型・必須・既定・件数・説明・備考の列を持つ階層の表を 3 つ並べた文書。必須の列を、1 つ目は型の後ろ、2 つ目は先頭、3 つ目は最後に配置する
-        notes: '表のマーカーは 3 つとも `"tree": {"key": {"column": "キー"}, "type": {"column": "型"}, "required": {"column": "必須"}}` と `"columns": {"必須": {"filter": {}}, "既定": {"filter": {}, "pinned": true}, "件数": {"total": [{"calc": "sum"}]}, "説明": {"width": {"min": 20, "max": 24}}, "備考": {"hidden": true}}` を持つ。行は 3 行で、件数は 10・20・12、説明は 60 文字以上'
+        notes: '表のマーカーは 3 つとも `"tree": {"key": {"column": "キー"}, "type": {"column": "型"}, "required": {"column": "必須"}}` と `"columns": {"必須": {"filter": {}}, "既定": {"filter": {}, "pinned": true}, "件数": {"total": [{"calc": "sum"}]}, "説明": {"width": {"min": 20, "max": 24}}, "備考": {"hidden": true}}` を持つ。行は 3 行で、キーは上から `features.table`・`features.html`・`aliases[].id`、必須は `✓`・空・`✓`、既定は `true`・`false`・`なし`、件数は `10`・`20`・`12`、説明は 60 文字以上。親の `features`・`aliases[]` の行は無い'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |
@@ -3119,16 +3119,17 @@ scenarios:
         P->>M: 設定と Markdown を指定して描かせる
         M->>M: 必須の列を除き、列の設定を残りの列に適用する
         M-->>P: 必須の列を出さない階層の表
-        U->>P: 既定の列の絞り込みで値を 1 つ選ぶ
+        U->>P: 既定の列の絞り込みで false を選ぶ
         P-->>U: 選んだ値の行に絞り込んだ表
       ```
 
       <!-- /map -->
     expected:
-      - 3 つの表の全てで、必須の列が出ず、`✓` の行のキーの後ろに * がある
-      - 3 つの表の全てで、絞り込みのボタンが `既定` の見出しにあり、ほかの見出しに無い。選んだ値を `既定` に持つ行と、その親の行のみが出る
-      - 3 つの表の全てで、`既定` の列がピン止めされ、`件数` の列に合計の `42` が出て、`説明` の列が指定した範囲の幅で折り返し、`備考` の列が隠れている
+      - 3 つの表の全てで、必須の列が出ず、`features.table` と `aliases[].id` のキーの後ろに * があり、`features.html` のキーの後ろに無い
+      - 3 つの表の全てで、絞り込みのボタンが `既定` の見出しにあり、ほかの見出しに無い。`false` を選んだ後、`features.html` の行と親の `features` の行が出て、`features.table`・`aliases[]`・`aliases[].id` の行が隠れている
+      - 描いた直後、3 つの表の全てで、`既定` の列がピン止めされ、合計の行の `件数` が `42` で、`説明` の列が指定した範囲の幅で折り返し、`備考` の列が隠れている
       - 必須の列に指定した絞り込みは、どの列にも付かない
+      - '`false` を選んだ後、3 つの表の全てで、合計の行の `件数` が `20`'
     test: test_normal_when_tree_required_with_column_settings
   - name: 正常シナリオ（階層の表の型のバッジを読み取る）
     setup:

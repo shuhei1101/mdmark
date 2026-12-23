@@ -51,18 +51,18 @@ use_cases:
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-56.yaml
-    impact: run_only
-    detail: 書き出した HTML でも、表と図が画面と同じ表示になることを確認する
+    impact: changed
+    detail: 書き出した HTML で、図の文字に記載した改行が改行として表示されることを追加する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-58.yaml
-    impact: run_only
-    detail: 必須の列を持つ階層の表を絞り込んで印刷した表示を確認する
+    impact: changed
+    detail: 階層の表を絞り込んで印刷するシナリオの前提に、必須の列の指定を戻す
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-477-2.yaml
-    impact: run_only
-    detail: 移行の手順が出力した図の改行が、改行として表示されることを確認する
+    impact: changed
+    detail: 改行を含む枠の名前と線のラベルを持つ図を移行した後に、改行として表示されることを追加する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-797-2.yaml

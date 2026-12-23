@@ -5,7 +5,7 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 見本の文書
-        description: 表のマーカー・用語集の表・Chart.js のマーカー・相対パスで指す画像・他の文書へのリンク・`script` 要素を持つ文書 1 つと、`theme.css` を指す設定
+        description: 表のマーカー・用語集の表・Chart.js のマーカー・相対パスで指す画像・他の文書へのリンク・`script` 要素・ノードの名前と線のラベルに `<br>` を記載した構成図の map の範囲を持つ文書 1 つと、`theme.css` を指す設定
       - name: Mock
         description: 外部ライブラリは、URL の代わりに相対パスの手元のモジュールを `libraries` に記載する（書き出しがネットワークを読み込まない）
     flow: |-
@@ -35,6 +35,7 @@ scenarios:
       - '`theme.css` の上書きが該当している'
       - 他の文書へのリンクが記載したままの `href` で残る
       - 文書に記載した `script` 要素が実行されていない
+      - 構成図のノードの名前と線のラベルが `<br>` の位置で改行し、`<br>` の文字が出ない
     test: test_normal
   - name: 正常シナリオ（読み込めない画像とモジュールがある）
     setup:
