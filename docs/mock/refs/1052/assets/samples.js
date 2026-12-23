@@ -80,6 +80,12 @@ const SOURCES = {
   c["請求"]`,
 };
 
+/** 短い文字の場面のみ追加する、2〜5 文字の見出しを持つ項目 1 つずつの section */
+const SHORT_SECTIONS = {
+  journey: ["準備中: 3", "要件定義: 4", "初回の請求: 5"].map((line) => `\n  section ${line.split(":")[0]}\n    確認する:${line.split(":")[1]}: 利用者`).join(""),
+  timeline: ["準備中", "要件定義", "初回の請求"].map((name) => `\n  section ${name}\n    6月 : 確認`).join(""),
+};
+
 /** 図の種類・見出し・長い文字を入れる要素・まとまり */
 export const KINDS = [
   ["flowchart", "構成図", "subgraph のタイトル", "group"],
@@ -113,5 +119,5 @@ export const markdownOf = ({ kind, amount, title, wrapped }) => {
   const own = kind === "class" ? label.replaceAll("-", "_") : label;
   const at = kind in FIRST_LINE ? (amount === "over" ? (FIRST_LINE[kind] < 10 ? 8 : 17) : FIRST_LINE[kind]) : undefined;
   const broken = wrapped && at !== undefined && amount !== "short" ? `${own.slice(0, at)}<br>${own.slice(at)}` : own;
-  return map({ title, source: SOURCES[kind](broken, tag) });
+  return map({ title, source: SOURCES[kind](broken, tag) + (amount === "short" ? (SHORT_SECTIONS[kind] ?? "") : "") });
 };

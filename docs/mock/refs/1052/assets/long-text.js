@@ -1,11 +1,12 @@
 // #1052 のモック: 配布物の mount で実物の map の図を描き、長い文字の収め方のみを案ごとに重ねる。
-// 案は URL の ?plan=（now・a・b）、文字は ?data=（long・over・short）、配色は ?scheme=（light・dark）で選ぶ
+// 案は URL の ?plan=（now・a・b）、案 A の見出しの配置は ?head=（below・row）、文字は ?data=（long・over・short）、配色は ?scheme=（light・dark）で選ぶ
 import { mount } from "../../../../../dist/index.js";
 import { KINDS, markdownOf } from "./samples.js";
 
 const params = new URLSearchParams(location.search);
 const scene = {
   plan: params.get("plan") ?? "a",
+  head: params.get("head") ?? "below",
   data: params.get("data") ?? "long",
   scheme: params.get("scheme") ?? "light",
 };
@@ -33,16 +34,23 @@ const closeTip = () => {
   owner?.removeAttribute("aria-describedby");
   owner = undefined;
 };
+/** 全文を、省略した文字の上（入らなければ下）へ配置する。文字が図の枠か画面の外にある間は見せない */
+const placeTip = () => {
+  const a = owner.getBoundingClientRect();
+  const box = owner.closest(".mdmark-diagram-viewport").getBoundingClientRect();
+  const inside = a.bottom > Math.max(0, box.top) && a.top < Math.min(innerHeight, box.bottom) && a.right > box.left && a.left < box.right;
+  tip.style.visibility = inside ? "" : "hidden";
+  const { width, height } = tip.getBoundingClientRect();
+  tip.style.left = `${Math.max(16, Math.min(a.left, document.documentElement.clientWidth - width - 16))}px`;
+  tip.style.top = `${a.top - 6 - height > 0 ? a.top - 6 - height : a.bottom + 6}px`;
+};
 const openTip = (element) => {
   closeTip();
   owner = element;
   element.setAttribute("aria-describedby", tip.id);
   tip.textContent = element.textContent;
   tip.hidden = false;
-  const a = element.getBoundingClientRect();
-  const { width, height } = tip.getBoundingClientRect();
-  tip.style.left = `${Math.max(16, Math.min(a.left, document.documentElement.clientWidth - width - 16))}px`;
-  tip.style.top = `${a.top - 6 - height > 0 ? a.top - 6 - height : a.bottom + 6}px`;
+  placeTip();
 };
 const closeSoon = () =>
   setTimeout(() => {
@@ -53,11 +61,19 @@ document.addEventListener("keydown", (event) => event.key === "Escape" && closeT
 document.addEventListener("pointerdown", (event) => {
   if (owner && !owner.contains(event.target) && !tip.contains(event.target)) closeTip();
 });
-document.addEventListener("scroll", closeTip, true);
+// フォーカスのある文字の全文は、フォーカスで起きる自動スクロールで閉じず、文字に付いて動かす
+document.addEventListener(
+  "scroll",
+  () => {
+    if (owner?.matches(":focus")) placeTip();
+    else closeTip();
+  },
+  true,
+);
 
 const attachTruncated = (host) => {
   for (const element of host.querySelectorAll(AXIS_TEXTS)) {
-    if (element.classList.contains("is-truncated") || element.scrollWidth <= element.clientWidth) continue;
+    if (element.classList.contains("is-truncated") || (element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight + 1)) continue;
     element.classList.add("is-truncated");
     element.removeAttribute("aria-hidden");
     if (!element.matches("button")) element.tabIndex = 0;
@@ -67,6 +83,28 @@ const attachTruncated = (host) => {
     element.addEventListener("blur", closeSoon);
     element.addEventListener("click", () => openTip(element));
   }
+  // ブランチ名を押すと図を描き直すため、開いていた全文を、フォーカスを引き継いだ新規の要素へ付け替える
+  if (owner && !owner.isConnected) {
+    const next = document.activeElement;
+    if (next?.classList.contains("is-truncated") && next.textContent === tip.textContent) openTip(next);
+    else closeTip();
+  }
+};
+
+/** 案 A の見出し: 1 行に収まらない見出しをボタンの下の行へ移し、同じ高さに並ぶ見出しの最も高いものに合わせて図を下げる */
+const attachBelow = (host) => {
+  const stage = host.querySelector(".map-axis-frame")?.parentElement;
+  if (!stage || stage.dataset.mockBelow) return;
+  stage.dataset.mockBelow = "true";
+  const grown = new Map();
+  for (const frame of stage.querySelectorAll('.map-axis-frame:not([data-frame="row"])')) {
+    const head = frame.querySelector(".map-axis-frame-head");
+    const title = head.querySelector(".map-axis-frame-title");
+    if (title.scrollWidth > title.clientWidth) head.classList.add("is-below");
+    const top = parseFloat(frame.style.top);
+    grown.set(top, Math.max(grown.get(top) ?? 0, head.offsetHeight - 28));
+  }
+  stretch(stage, [...grown].map(([top, by]) => ({ at: top + 24, by: Math.max(0, by) })));
 };
 
 /* ---------- 案 B: 折り返した行数だけ、図を縦に広げる ---------- */
@@ -152,7 +190,7 @@ const add = (parent, tag, text, className) => parent.append(Object.assign(docume
 const GROUPS = { group: "グループのタイトル", axis: "軸と格子の配置の図の文字" };
 const NOTES = {
   group: { now: "", a: "折り返した行数を、動かす範囲と中身の配置に反映する", b: "折り返した行数を、動かす範囲と中身の配置に反映する（案 A と同じ）" },
-  axis: { now: "", a: "1 行で省略し、全文をツールチップに出す", b: "全て折り返し、行数に合わせて図を縦に広げる" },
+  axis: { now: "", a: "収まらない文字を省略し、全文をツールチップに出す", b: "全て折り返し、行数に合わせて図を縦に広げる" },
 };
 
 for (const [group, heading] of Object.entries(GROUPS)) {
@@ -173,7 +211,10 @@ for (const [group, heading] of Object.entries(GROUPS)) {
     if (own === "group" && (scene.data === "short" || !["class", "c4"].includes(kind))) continue;
     const apply = () => {
       if (own === "group") attachGroup(host, kind);
-      else if (scene.plan === "a") attachTruncated(host);
+      else if (scene.plan === "a") {
+        if (scene.head === "below") attachBelow(host);
+        attachTruncated(host);
+      }
       else attachWrapped(host);
     };
     new MutationObserver(apply).observe(host, { childList: true, subtree: true });

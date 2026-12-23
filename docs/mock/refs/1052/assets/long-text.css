@@ -18,6 +18,13 @@
 :is([data-plan="a"], [data-plan="b"]) .mdmark-diagram[data-diagram="map"] {
   & .map-group-head:has(.is-multiline) { right: 30px; }
   & .map-group-head .map-disclosure { flex-shrink: 0; }
+  /* 折り返したタイトル: 外から中へ入る線より前面に描き、文字の後ろにグループの面と同じ色を敷く */
+  & .map-group-head:has(.is-multiline) { z-index: 1; }
+  & .map-group-title.is-multiline { background: var(--mdmark-color-bg-opaque); }
+  & .map-group:not(.map-c4-boundary) .map-group-title.is-multiline {
+    --mock-face: var(--map-fill, color-mix(in srgb, var(--mdmark-color-surface) 50%, transparent));
+    background: linear-gradient(var(--mock-face) 0 0) var(--mdmark-color-bg-opaque);
+  }
 }
 
 /* 案 A: ブランチ名・タグ・見出しを 1 行で省略する */
@@ -55,6 +62,26 @@
   & .is-truncated:focus-visible {
     outline: 2px solid var(--mdmark-color-link);
     outline-offset: -2px;
+  }
+}
+
+/* 案 A の見出しの配置「ボタンの下に 2 行」: 1 行に収まらない見出しのみ、開閉などのボタンの下の行に幅いっぱいで配置し、2 行を超える分を省略する */
+[data-plan="a"] .map-axis-frame-head.is-below {
+  flex-wrap: wrap;
+  row-gap: 0;
+  width: 100%;
+  height: auto;
+  padding-bottom: 4px;
+
+  & .map-axis-frame-title {
+    display: -webkit-box;
+    flex: 1 0 100%;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+    text-align: start;
+    white-space: normal;
   }
 }
 
