@@ -27,6 +27,7 @@ import {
   VIEW_SOURCE,
   writeFiles,
 } from "../cli.ts";
+import { figureReaderOf, MAP_FIGURE } from "../map-lines.ts";
 import {
   countCommentNodes,
   reportTraces,
@@ -1227,3 +1228,53 @@ test("test_normal_when_traces_kept", async () => {
     /class="[^"]*\bmdmark-/,
   );
 }, 240_000);
+
+// 図の文字の `<br>` を、書き出した HTML でも改行として出す（正常系（改行を持つ map の図））
+test("test_normal_when_map_labels_have_line_breaks", async () => {
+  // 準備
+  const dir = await createTempDir();
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "{}\n",
+      "guide.md": [
+        "# ガイド",
+        "",
+        "<!-- map -->",
+        "",
+        "```mermaid",
+        "flowchart LR",
+        '  subgraph g["枠の一<br>枠の二"]',
+        '    a["短い<br>名前"] -->|線の一<br>線の二| b[保存先]',
+        "  end",
+        "```",
+        "",
+        "<!-- /map -->",
+        "",
+      ].join("\n"),
+    },
+  });
+  // 実行
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
+  // 検証
+  expect(result.code).toBe(0);
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "guide.html"),
+  });
+  await page.waitForSelector(`${MAP_FIGURE} .mdmark-diagram-label`);
+  const reader = figureReaderOf(page);
+  const { content } = await reader.figure();
+  expect(content).not.toMatch(/<\/?br\s*\/?>/i);
+  for (const [selector, lines] of [
+    ['[data-node="a"] .mdmark-diagram-node-name', ["短い", "名前"]],
+    [".mdmark-diagram-label", ["線の一", "線の二"]],
+    [".map-group .map-group-title", ["枠の一", "枠の二"]],
+  ] as const) {
+    const texts = await reader.texts({ selector });
+    expect(
+      texts.map((text) => text.lines),
+      selector,
+    ).toEqual([lines]);
+  }
+  await page.close();
+}, 180_000);

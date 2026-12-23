@@ -2,6 +2,12 @@ import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { textContaining } from "../../matchers.ts";
 import {
+  expectFlowApart,
+  expectLineTexts,
+  expectNoBreakTags,
+  figureReaderOf,
+} from "../map-lines.ts";
+import {
   type Box,
   createBrowserHolder,
   expectCountBelowTitle,
@@ -385,4 +391,15 @@ test("test_wrapped_name", async () => {
   expect(first.width).toBeLessThanOrEqual(220.5);
   expect(first.lines).toBeGreaterThanOrEqual(2);
   expect(first.fits).toBe(true);
+});
+
+// 状態の名前と説明・遷移のラベル・ノート・入れ子の状態のタイトルを改行し、ラベルが状態に重ならない（LineBreaks）
+test("test_line_breaks", async () => {
+  // 準備・実行
+  const page = await openState({ id: "line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "state", reader });
+  await expectNoBreakTags({ label: "state", reader });
+  await expectFlowApart({ kind: "state", reader });
 });

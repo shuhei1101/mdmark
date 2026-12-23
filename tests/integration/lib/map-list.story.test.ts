@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { arrayContaining } from "../../matchers.ts";
 import { createBrowserHolder, pageOverflows } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -128,4 +129,32 @@ test("test_narrow", async () => {
     .evaluate((tree) => tree.scrollWidth <= tree.clientWidth + 1);
   expect(fits).toBe(true);
   await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 項目の名前と出る線の文字を、改行の位置を空白 1 つにして出す（LineBreaks）
+test("test_line_breaks", async () => {
+  // 準備・実行
+  const page = await openList({ id: "line-breaks" });
+  // 検証
+  const items = await itemsOf(page);
+  expect(items.filter((item) => /<\/?br\s*\/?>|\n/i.test(item.label))).toEqual(
+    [],
+  );
+  const names = await page
+    .locator('[role="treeitem"] .mdmark-map-list-name')
+    .allTextContents();
+  expect(names).toEqual(
+    arrayContaining([
+      "枠名の一 枠名の二",
+      "名前の一 名前の二",
+      "閉名の一 閉名の二",
+    ]),
+  );
+  const rows = await page
+    .locator('[role="treeitem"] .mdmark-map-list-row')
+    .allTextContents();
+  expect(
+    [...names, ...rows].filter((text) => /<\/?br\s*\/?>|\n/i.test(text)),
+  ).toEqual([]);
+  expect(rows.some((row) => row.includes("（線名の一 線名の二）"))).toBe(true);
 });

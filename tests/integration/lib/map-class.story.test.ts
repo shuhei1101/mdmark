@@ -1,6 +1,12 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import {
+  expectFlowApart,
+  expectLineTexts,
+  expectNoBreakTags,
+  figureReaderOf,
+} from "../map-lines.ts";
+import {
   type Box,
   createBrowserHolder,
   expectCountBelowTitle,
@@ -338,4 +344,15 @@ test("test_long_members", async () => {
     for (const other of labels.slice(i + 1))
       expect(overlaps({ a: label, b: other })).toBe(false);
   }
+});
+
+// クラスの名前・メンバー・関係のラベル・ノート・namespace のタイトルを改行し、多重度は空白にした 1 行で出す（LineBreaks）
+test("test_line_breaks", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "class", reader });
+  await expectNoBreakTags({ label: "class", reader });
+  await expectFlowApart({ kind: "class", reader });
 });
