@@ -992,6 +992,24 @@ const placeBlockChild = ({
   return height;
 };
 
+/** 同じ行のブロックの高さを、最も高いブロックにそろえる（入れ子は含めない） */
+const alignBlockRow = ({
+  context,
+  keys,
+}: {
+  context: BlockContext;
+  keys: readonly string[];
+}): void => {
+  const { layout, boxes } = context;
+  const items = layout.items.filter((item) => keys.includes(item.stateKey));
+  const height = Math.max(0, ...items.map((item) => item.height));
+  for (const item of items) {
+    item.height = height;
+    const { x, y, width } = item;
+    boxes.set(item.stateKey, { x, y, width, height });
+  }
+};
+
 /** 入れ子の中を `columns` の格子に並べ、占めた高さを返却する */
 const placeBlockGrid = ({
   context,
@@ -1022,12 +1040,15 @@ const placeBlockGrid = ({
   let column = 0;
   let rowTop = area.top;
   let rowHeight = 0;
+  let rowKeys: string[] = [];
   for (const child of blockChildren({
     grid,
     container: area.container?.stateKey,
   })) {
     const span = Math.min(Math.max(child.width, 1), columns);
     if (column + span > columns) {
+      alignBlockRow({ context, keys: rowKeys });
+      rowKeys = [];
       column = 0;
       rowTop += rowHeight + gapY;
       rowHeight = 0;
@@ -1038,8 +1059,10 @@ const placeBlockGrid = ({
       rowHeight,
       placeBlockChild({ context, child, box: { x, y: rowTop, width } }),
     );
+    if (child.kind === "item") rowKeys.push(child.item.stateKey);
     column += span;
   }
+  alignBlockRow({ context, keys: rowKeys });
   return rowTop + rowHeight - area.top;
 };
 
