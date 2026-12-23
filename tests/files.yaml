@@ -2206,7 +2206,7 @@ files:
       - to: vscode/src/settings.ts
         type: tests
   - path: unit/vscode/src/version.test.ts
-    description: 「タグ一覧の取得・最新のバージョンの選び方・読み込むバージョンの決め方」を確認する単体テストで、version.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「dist-tags の取得・読み込むバージョンの決め方」を確認する単体テストで、version.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:バージョン]
     related:
       - to: vscode/src/version.ts
