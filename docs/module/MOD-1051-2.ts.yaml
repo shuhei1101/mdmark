@@ -14,10 +14,13 @@ data_models:
     properties:
       - name: contains
         type: '(node: Node) => boolean'
-        description: 内側として扱う要素か（吹き出しは、開いたマーカーを含む）
+        description: '`pointerdown` で内側として扱う要素か（吹き出しは、開いたマーカーを含む）'
       - name: state
         type: '"clean" | "dirty" | "busy"'
         description: '`clean` は確認が不要、`dirty` は記載した内容がある、`busy` は保存・修正・削除を待つ間'
+      - name: element
+        type: HTMLElement
+        description: 入力欄か吹き出しの要素。`click` は、この中なら内側として扱う（開いたマーカーを含まない）
 functions:
   - name: attachOutsidePress
     title: 外側の押下を受け取る
@@ -35,10 +38,10 @@ functions:
     returns:
       type: () => void
       description: 受け取りを解除する関数
-    side_effects: '`document` に `pointerdown` と `click` の受け取りをキャプチャーフェーズで付ける'
+    side_effects: '`document` に `pointerdown`・`pointercancel`・`click` の受け取りをキャプチャーフェーズで付ける'
     process: |-
-      1. `pointerdown` で、対象があり押した先が内側でなければ外側の押下として記録し、`state` が `clean` なら `close` を呼ぶ。`dirty` と `busy` では閉じない。内側なら記録を削除する
-      2. `click` で、対象が無ければ何もしない。`busy` なら、押した先がコメントのマーカーか余白のマーカーの場合のみ `preventDefault` と `stopPropagation` を呼ぶ（ほかのリンクとボタンは通常のとおり動く）
+      1. `pointerdown` で、対象の有無によらず、外側の押下の記録を更新する（対象があり、押した先が内側でない場合のみ記録し、ほかは記録を削除する）。記録した場合に `state` が `clean` なら `close` を呼び、`dirty` と `busy` では閉じない。`pointercancel` と、`click` の処理の終わりで、記録を削除する
+      2. `click` で、対象が無いか、押した先が対象の要素の中なら何もしない（キーボードで内側のボタンを押すと、`pointerdown` を伴わずに `click` が発火するため）。`busy` なら、押した先がコメントのマーカーか余白のマーカーの場合のみ `preventDefault` と `stopPropagation` を呼ぶ（ほかのリンクとボタンは通常のとおり動く）
       3. `click` で `state` が `dirty` なら、手順 1 の記録があるか、押した先がコメントのマーカー・余白のマーカーの場合に `confirmLeave` を 1 回呼ぶ。真なら `close` を呼び、押した先の処理を続ける。偽なら `preventDefault` と `stopPropagation` を呼び、押した先を実行しない
       4. 指の移動によるスクロールは `click` を発火しないため、確認を出さない。本文の欄から外側へ文字を選択した場合の `click` は、手順 1 の記録が無いため確認を出さない
     unit_tests:
@@ -72,6 +75,18 @@ functions:
         condition: '`dirty` の対象の外側に `pointerdown`・`pointercancel` のみを送信する。続けて、内側に `pointerdown`、外側に `click` を送信する'
         mock: '`confirmLeave` は呼ばれたかを記録する'
         expected: '`confirmLeave` が呼ばれない'
+      - name: test_attach_outside_press_when_saved_by_keyboard
+        case: 正常
+        summary: 外側の押下の後に、内側のボタンをキーボードで押しても確認を出さない
+        condition: '`dirty` の対象で、外側のボタンを押した後と、外側に `pointerdown`・`pointercancel` を送信した後のそれぞれで、内側のボタンへ `click` のみを送信する'
+        mock: '`confirmLeave` は偽を返却し、呼ばれた回数を記録する'
+        expected: 内側の `click` では `confirmLeave` の回数が増えず、ボタンの `click` が届く
+      - name: test_attach_outside_press_when_reopened
+        case: 正常
+        summary: 前の対象の記録を、次に開いた対象へ引き継がない
+        condition: '`dirty` の対象を外側の押下で破棄し、対象が無い間にボタンを押し、別の `dirty` の対象に替えて、外側に `click` のみを送信する'
+        mock: '`confirmLeave` は真を返却し、呼ばれた回数を記録する'
+        expected: '`confirmLeave` が 1 回のまま'
     refs:
       - to: IF-472-35
         item: constraints[コメントの入力欄と編集欄の閉じ方]

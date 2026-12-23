@@ -128,7 +128,7 @@ states:
     notes:
       定義: モックの `BLOCK`・`BLOCK_DATA`
   - name: GanttCollapsed
-    description: ガントチャートの section「開発」を閉じた。「開発（タスク 2 件）」の 1 行の 1 本の棒で、日付の軸は変わらない
+    description: ガントチャートの section「開発」を閉じた。見出しの行に「開発（タスク 2 件）」を出し、同じ行に文字を持たない 1 本の棒を描く。日付の軸は変わらない
     args:
       - name: kind
         value: gantt
@@ -142,7 +142,7 @@ states:
       - name: collapsed
         value: '["記法を作る"]'
   - name: JourneyCollapsed
-    description: ジャーニーの section「点検する」を閉じた。点数の平均の高さの破線のマーカー 1 つ
+    description: ジャーニーの section「点検する」を閉じた。点数の平均の高さの破線のマーカー 1 つで、タスク名の場所に名前と件数を出す
     args:
       - name: kind
         value: journey
@@ -287,7 +287,7 @@ states:
     notes:
       定義: モック `docs/mock/components/map-long-text/` の「ブロック図」
   - name: LongTextCollapsed
-    description: 40 文字の名前の section と入れ子のブロックを閉じた 4 種類の図（タイムライン・ブロック図・ジャーニー・ガントチャート）。名前は 1 行で省略され、件数は全て見える。項目の大きさは名前の長さで変わらず、名前と件数は開閉と中へ入るボタンに重ならない
+    description: 40 文字の名前の section と入れ子のブロックを閉じた 4 種類の図（タイムライン・ブロック図・ジャーニー・ガントチャート）。名前は 1 行で省略され、件数は全て見える。ガントチャートは 1 日の section を閉じ、名前と件数がタスク名の列に収まって、短い棒に重ならない。項目の大きさは名前の長さで変わらず、名前と件数は開閉と中へ入るボタンに重ならない
     notes:
       定義: TimelineLongText・BlockLongText・JourneyLongText・GanttLongText の長い名前の section と入れ子のブロックを `collapsed` に指定した 4 つの図を並べる
   - name: TruncatedTip

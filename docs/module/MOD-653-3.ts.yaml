@@ -37,6 +37,7 @@ functions:
       - MOD-562-2#functions[linkAnnotationOwners]
       - MOD-472-144#functions[mermaidKindName]
       - MOD-1037-1#functions[toSingleLineLabel]
+      - MOD-472-130#functions[drawnTextLines]
     args:
       - name: params
         type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; today?: () => string } }'
@@ -137,6 +138,12 @@ functions:
         condition: '`display: none` の要素の中で全角 40 文字のブランチ名の Git グラフを描き、要素を見せる'
         mock: なし
         expected: 見せた後に、ブランチ名が全文のツールチップを持つ
+      - name: test_attach_map_axis_grid_when_short_gantt_collapsed
+        case: 正常
+        summary: 1 日の section を閉じても、名前と件数が棒に重ならない
+        condition: 全角 40 文字の名前で、軸の先頭の日の 1 日のタスク 12 個と補足の説明を持つ section と、全角 2 文字の名前の section を持つガントチャートで、両方を閉じる
+        mock: なし
+        expected: 長い名前のみが省略されて全文のツールチップを持ち、「（タスク 12 件）」の文字の幅が表示する幅に収まる。見出しの行と、その中のボタン・説明のマーカーの右端が棒の左端以下で、長い名前の幅は 24px 以上、棒の幅は 28px
     refs:
       - to: IF-472-35
         item: constraints[map の section の開閉と中へ入る]
@@ -164,3 +171,4 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | 描いた文字の計測（手順 8 の内部の処理） | 計測・行の数・measure・drawnTextLines・scrollWidth | `flow-view.ts` の `drawnTextLines`（描いた行の数） | ボタンの下の見出しの行の数は `drawnTextLines` を公開して使用する。省略したかの判定は、同じ役割の既存が無いため新規作成する |
+  計測の回数の上限: 手順 8 の 4 回は、見出しの移動・行の数の確定・省略の判定の 3 回に、1 回の余裕を加えた値。
