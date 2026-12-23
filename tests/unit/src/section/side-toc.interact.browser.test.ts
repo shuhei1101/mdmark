@@ -1318,7 +1318,9 @@ test("test_attach_side_toc_when_css_judged_by_attribute", () => {
   const selectorsOf = (rules: CSSRuleList): string[] =>
     [...rules].flatMap((rule) => [
       ...(rule instanceof CSSStyleRule ? [rule.selectorText] : []),
-      ...("cssRules" in rule ? selectorsOf(rule.cssRules as CSSRuleList) : []),
+      ...("cssRules" in rule && rule.cssRules instanceof CSSRuleList
+        ? selectorsOf(rule.cssRules)
+        : []),
     ]);
   // 実行
   const selectors = selectorsOf(sheet.cssRules);

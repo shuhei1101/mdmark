@@ -1061,7 +1061,7 @@ test("test_attach_zoom_steps_when_resize_steps", async () => {
   runSteps(bySteps.resizeSteps(next));
   byCall.resize(next);
   // 検証
-  const results = frames.map(({ viewport, content, tools }, index) => ({
+  const results = frames.map((...[{ viewport, content, tools }, index]) => ({
     text: zoomText(tools),
     transform: content.style.transform,
     sizer: content.parentElement?.style.width,

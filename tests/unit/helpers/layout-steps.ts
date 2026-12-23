@@ -7,11 +7,8 @@ import { defined } from "../../../src/shared/narrow.logic.ts";
 
 /** 工程に区切った処理を最後まで進め、処理の戻り値を返却する */
 export const runSteps = <T>(steps: LayoutSteps<T>): T => {
-  const results = runLayoutSteps([steps]);
-  if (results.length !== 1) {
-    throw new Error("処理が終わっていない");
-  }
-  return results[0] as T;
+  for (const result of runLayoutSteps([steps])) return result;
+  throw new Error("処理が終わっていない");
 };
 
 /** ページが実行したレイアウトの計算の回数の累計 */
