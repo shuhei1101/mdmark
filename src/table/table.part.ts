@@ -2104,6 +2104,20 @@ const pinnedClasses = ({
     : ["is-pinned-col"];
 };
 
+/** 印刷で折り返す列・長文の列のセルの class */
+const printClasses = ({
+  context,
+  column,
+}: {
+  context: BodyContext;
+  column: number;
+}): string[] => {
+  return [
+    ...(context.printBreakColumns.has(column) ? ["is-print-break"] : []),
+    ...(context.printLongColumns.has(column) ? ["is-print-long"] : []),
+  ];
+};
+
 /** セルの class 属性（ピン止めした列・強調する列・広く取る列・真偽値の列・`extra`）と色 */
 const cellClass = ({
   context,
@@ -2123,8 +2137,7 @@ const cellClass = ({
     ...(context.widthOf.has(column) ? ["is-resized"] : []),
     ...(context.cappedColumns.has(column) ? ["is-capped"] : []),
     ...(context.narrowHidden.has(column) ? ["is-narrow-hidden"] : []),
-    ...(context.printBreakColumns.has(column) ? ["is-print-break"] : []),
-    ...(context.printLongColumns.has(column) ? ["is-print-long"] : []),
+    ...printClasses({ context, column }),
     ...extra,
   ];
   const colorAttribute = color ? ` data-color="${color}"` : "";
@@ -2495,15 +2508,16 @@ const renderBodyCell = ({
           }),
           valueAttribute: "",
         };
-  const { spanAttribute, mergedHidden } = mergeAttributes({ context, cell });
+  const { spanAttribute, mergedHidden, mergedClasses } = mergeAttributes({
+    context,
+    cell,
+  });
   const classes = cellClass({
     context,
     column: index,
     extra: [
       ...(spanAttribute ? ["is-merged"] : []),
-      ...(mergedHidden && context.printWidth !== undefined
-        ? ["is-print-merged"]
-        : []),
+      ...mergedClasses,
       ...editableClasses({
         options: context.options,
         cell: {
@@ -2582,21 +2596,28 @@ const bodyCellContent = ({
   };
 };
 
-/** 結合する列のセルの `rowspan` と、上のセルに結合されて隠すときの `hidden` の属性を返却する */
+/** 結合する列のセルの `rowspan` と、上のセルに結合されて隠すときの `hidden` の属性・印刷の class を返却する */
 const mergeAttributes = ({
   context,
   cell,
 }: {
   context: BodyContext;
   cell: { index: number; spans: number[] | undefined };
-}): { spanAttribute: string; mergedHidden: string } => {
+}): {
+  spanAttribute: string;
+  mergedHidden: string;
+  mergedClasses: string[];
+} => {
   const { index, spans } = cell;
   const merge = context.mergeColumns.indexOf(index);
   const span = merge >= 0 ? spans?.[merge] : undefined;
+  const merged = span === 0 && !context.hidden.has(index);
   return {
     spanAttribute:
       span !== undefined && span > 1 ? ` rowspan="${String(span)}"` : "",
-    mergedHidden: span === 0 && !context.hidden.has(index) ? " hidden" : "",
+    mergedHidden: merged ? " hidden" : "",
+    mergedClasses:
+      merged && context.printWidth !== undefined ? ["is-print-merged"] : [],
   };
 };
 
