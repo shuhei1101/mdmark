@@ -400,3 +400,8 @@ constants:
     container: src/map/axis-grid.ts
     summary: '`AxisGridKind` の値の並び（`readonly AxisGridKind[]`）。属性やストーリーの引数から来た文字を `oneOf` で種類へ絞るときに使用する'
     value: '`["gantt", "timeline", "gitGraph", "journey", "block"]`'
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `gitCaptionOf` | commit の下の文字・caption・label | `map.part.ts` の `axisGridLabel` の中の `caption`（出す文字を決める式） | 既存を広げる。配置の計算も同じ文字を使用するため、式を読み取りの側の関数へ移し、`axisGridLabel` もこの関数を呼ぶ |

@@ -112,3 +112,8 @@ tags:
   - name: topic:map
     main: true
   - name: topic:図
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `sequenceRowTops` | 行の位置・上下・seqRowY・rowTop・Tops | `map.part.ts` の `seqRowY`（行の番号から固定の間隔で求める）・`axis-grid-layout.ts` の `rowTop`（格子の配置の途中の値） | 既存を広げる。`seqRowY` と意味が同じ知識のため、行の文字の行数を反映する関数にして置き換え、`seqRowY` を削除する |
