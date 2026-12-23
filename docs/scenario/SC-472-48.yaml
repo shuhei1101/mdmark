@@ -9,7 +9,7 @@ scenarios:
       - name: 差分ビュー
         description: Source Control のビューの変更から `a.md` の作業ツリーの変更を開いた状態
       - name: Mock
-        description: jsDelivr の代わりに、このブランチでビルドした配布物をバージョン付きの構造の URL で配る手元のサーバー。GitHub のタグ一覧は差分に対応するバージョンを最新として返却する代役
+        description: jsDelivr の代わりに、このブランチでビルドした配布物をバージョン付きの構造の URL で配る手元のサーバー。npm の registry は、差分に対応するバージョンを `dist-tags.latest` に返却する代役
     flow: |-
       <!-- map -->
 
