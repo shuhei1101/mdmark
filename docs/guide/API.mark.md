@@ -736,6 +736,9 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 | `journey` | タスク名 | section の見出し・人の名前・`title` |
 | `gitGraph` | commit の丸の下の文字 | `tag:` の札・ブランチの名前 |
 | `block-beta` | ブロックの名前・線のラベル | - |
+| 範囲の外の map の図の全ての種類 | - | front matter の `title` か `accTitle` から出る図の枠のタイトル |
+
+マーカーの引数と補足の JSON の文字は対象にしない。
 
 改行する文字は `<br>` の位置で改行し、自動の折り返しの有無は変えない。
 
@@ -1015,7 +1018,7 @@ Markdown の 1 行目が `---` だけの行で、2 行目以降に `---` か `..
 範囲の中のほかの Markdown とマーカーの文字は出力に残さない。
 `render` は配置と図を描かない（図にするのは `mount`）。
 範囲の中の mermaid のブロックは、[mermaid のコードブロック](./API.mark.md#mermaid-のコードブロック)の対象にしない。
-範囲の外の map の図: [mermaid のコードブロック](./API.mark.md#mermaid-のコードブロック)から回ったコードブロックも、補足を持たない範囲として同じ `div.mdmark-map` にし、属性 `data-map-plain` を付ける。図の番号は範囲と通しで数える。`data-map-args` は `title` だけを持ち、値は front matter の `title`、無ければ `accTitle`、どちらも無ければ図の種類の名前（[mermaid の描き方](./API.mark.md#mermaid-の描き方)の対応）にする。中のコードブロックのソースから front matter を除く。範囲の中で `title` の引数を持たない図は、タイトルを空にする
+範囲の外の map の図: [mermaid のコードブロック](./API.mark.md#mermaid-のコードブロック)から回ったコードブロックも、補足を持たない範囲として同じ `div.mdmark-map` にし、属性 `data-map-plain` を付ける。図の番号は範囲と通しで数える。`data-map-args` は `title` だけを持ち、値は front matter の `title`、無ければ `accTitle`、どちらも無ければ図の種類の名前（[mermaid の描き方](./API.mark.md#mermaid-の描き方)の対応）にする。front matter の `title` と `accTitle` の値に記載した `<br>` などの改行（[map の文字の改行](./API.mark.md#map-の文字の改行)）は、空白 1 つにする。中のコードブロックのソースから front matter を除く。範囲の中で `title` の引数を持たない図は、タイトルを空にする
 機能 `map` は文書の `<!-- features: {"map": false} -->` を受け、返却する `features` に含める
 
 #### map の書き方の誤り

@@ -3642,6 +3642,34 @@ flows:
     refs:
       - SC-472-73#scenarios[正常シナリオ（必須の列を持つ階層の表に列の設定を付ける）]
       - '#constraints[階層の表]'
+  - name: 正常系（範囲の外の map の図のタイトルの改行）
+    summary: front matter の `title` と `accTitle` に記載した `<br>` を、図の枠のタイトルで空白にする
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: タイトルに改行を持つ mermaid のコードブロックの Markdown
+        description: 'map の範囲の外に、mermaid のコードブロックを 2 つ持つ文書。1 つ目は front matter の `title: 図の一<br>図の二` を持つ `flowchart`、2 つ目は `accTitle: 図の一<BR/>図の二` を持つ `sequenceDiagram`'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown })
+        M->>M: front matter の title か accTitle を取り出し、改行の記載を空白にする
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 つの `div.mdmark-map[data-map-plain]` の `data-map-args` が、どちらも `{"title":"図の一 図の二"}`
+    test: test_normal_when_plain_map_title_has_line_breaks
+    refs:
+      - SC-472-8#scenarios[正常シナリオ（図の文字を改行する）]
+      - '#constraints[map の範囲]'
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
@@ -4279,7 +4307,7 @@ constraints:
 
       範囲の中の mermaid のブロックは、制約『mermaid のコードブロック』の対象にしない。
 
-      範囲の外の map の図: 制約『mermaid のコードブロック』から回ったコードブロックも、補足を持たない範囲として同じ `div.mdmark-map` にし、属性 `data-map-plain` を付ける。図の番号は範囲と通しで数える。`data-map-args` は `title` だけを持ち、値は front matter の `title`、無ければ `accTitle`、どちらも無ければ図の種類の名前（文書を描く.ts の制約『mermaid の描き方』の対応）にする。中のコードブロックのソースから front matter を除く。範囲の中で `title` の引数を持たない図は、タイトルを空にする
+      範囲の外の map の図: 制約『mermaid のコードブロック』から回ったコードブロックも、補足を持たない範囲として同じ `div.mdmark-map` にし、属性 `data-map-plain` を付ける。図の番号は範囲と通しで数える。`data-map-args` は `title` だけを持ち、値は front matter の `title`、無ければ `accTitle`、どちらも無ければ図の種類の名前（文書を描く.ts の制約『mermaid の描き方』の対応）にする。front matter の `title` と `accTitle` の値に記載した `<br>` などの改行（文書を描く.ts の制約『map の文字の改行』）は、空白 1 つにする。中のコードブロックのソースから front matter を除く。範囲の中で `title` の引数を持たない図は、タイトルを空にする
 
       機能 `map` は文書の `<!-- features: {"map": false} -->` を受け、返却する `features` に含める'
     notes: 印の引数（`title`・`focus`・`collapse`）の構成は shuhei1101/mdmark#451 の資料 A-128 のとおりで、意味は文書を描く.ts の制約『map の印の引数』。補足の構造は ER 図『mapの補足』
