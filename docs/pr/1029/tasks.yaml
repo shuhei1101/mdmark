@@ -95,8 +95,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T10:04:24.525864+00:00'
   - process: 実装
-    status: todo
+    status: done
     note: 管理用の YAML 12 ファイルの description を 1 文に修正し、変換の前後で description 以外の値が一致することを確認する
+    updated_by: planner
+    updated_at: '2026-12-23T10:07:05.483420+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: 配布物とインターフェースを変えず、結合テストの対象が無い
