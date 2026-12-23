@@ -600,7 +600,7 @@ functions:
       - name: test_decorate_tables_when_tree_required_before_columns
         case: 正常
         summary: 必須の列より後ろの列の全ての設定
-        condition: キー・必須・型・既定・説明の列を持つ `tree.required` の表で、既定に絞り込み・ピン止め・並べ替えの順、説明に非表示・幅・集計・真偽値の指定を持つ
+        condition: キー・必須・型・既定・説明の列を持つ `tree.required` の表で、既定に絞り込み・ピン止め、説明に非表示・幅・集計・真偽値の指定を持つ
         mock: なし
         expected: 囲みの列の位置を持つ属性が、全て必須の列を除いた後の位置（既定が 2、説明が 3）
       - name: test_decorate_tables_when_tree_required_first_or_last
