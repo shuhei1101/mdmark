@@ -78,47 +78,74 @@ docs:
   - page: docs/guide/記載する/ビューとコメントを使用する.mark.md
     new: false
     change: コメントの入力欄と吹き出しの閉じ方に破棄の確認を追加し、見出しの誤字「もう一度付き」を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:29:54.741775+00:00'
   - page: docs/guide/書き方/記法.mark.md
     new: false
     change: 「map」に、矢じりの無い線・引用符で囲んだ名前・長い文字の扱いを追加し、誤字「形状状」を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:29:54.741775+00:00'
   - page: docs/guide/書き方/構成図の決まり.mark.md
     new: false
     change: 誤字「形状状」を修正し、`tooltips.diagramPlacement` の説明に、省略した文字の全文は対象外であることを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:29:54.741775+00:00'
   - page: docs/guide/図を描く/図を描く.md
     new: false
     change: 誤字「形状状」2 か所を修正し、ツールチップの位置の説明に、省略した文字の全文は文字の上に出ることを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:29:54.741775+00:00'
   - page: docs/guide/図を描く/コードブロックのHTMLを描く.md
     new: false
     change: 誤字「形状状」を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:29:54.741775+00:00'
   - page: docs/guide/書き出す/文書を1枚にまとめる.md
     new: false
     change: 誤字「有効にしる」を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:29:54.741775+00:00'
   - page: docs/guide/記載する/文書の記載方法.md
     new: false
     change: 誤字「もう一度言い」を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:29:54.741775+00:00'
   - page: docs/guide/ClaudeCodeで使用する/MCPのツールを使用する.md
     new: false
     change: 誤字「もう一度従ってせ」を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:29:54.741775+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: 設計書の変更後に `npm run docs:reference` で再生成する（コメントの閉じ方と誤字）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:29:54.741775+00:00'
   - page: docs/guide/CLI.mark.md
     new: false
     change: 設計書の誤字の修正後に `npm run docs:reference` で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:29:54.741775+00:00'
   - page: docs/guide/設定.mark.md
     new: false
     change: 設計書の `map.lines` と誤字の修正後に `npm run docs:reference` で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:29:54.741775+00:00'
+  - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
+    change: '`map.lines` の説明に、矢じりの無い線の記号と既定を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:29:54.741775+00:00'
 scope_out:
   - item: 設計書の検証（`design_docs validate`）の自動実行
     reason: 要望は設計書の記載の修正と管理用の YAML の行の検査で、設計書と実ファイルの照合の自動化を含まないため
