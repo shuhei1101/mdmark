@@ -88,7 +88,12 @@ test("test_resolve_config", async () => {
     sideToc: { mode: "hover" },
     media: { width: undefined, maxHeight: undefined },
     code: { wrap: false },
-    table: { pin: "each", pinDefault: false, longColumnMin: 45 },
+    table: {
+      pin: "each",
+      pinDefault: false,
+      longColumnMin: 45,
+      columnMaxRatio: 0.8,
+    },
     colorTheme: "dev-swiss",
     colorScheme: "auto",
     labels: { paramCopy: "今の値をコピーする" },
@@ -271,6 +276,26 @@ test("test_resolve_config_when_long_column_min_given", async () => {
   );
   // 検証
   expect(result).toEqual([30, 45, 45, 45, 45]);
+});
+
+// 0 より大きく 1 以下の数のみを 1 列の幅の上限の割合にし、ほかは既定の 0.8 にする（正常系）
+test("test_resolve_config_when_column_max_ratio_given", async () => {
+  // 準備
+  const { resolveConfig } = await loadConfig();
+  const configs = unchecked<MdmarkConfig[]>([
+    { table: { column_max_ratio: 0.5 } },
+    { table: { column_max_ratio: 1 } },
+    { table: { column_max_ratio: 0 } },
+    { table: { column_max_ratio: 1.2 } },
+    { table: { column_max_ratio: "half" } },
+    {},
+  ]);
+  // 実行
+  const result = configs.map(
+    (config) => resolveConfig({ config }).table.columnMaxRatio,
+  );
+  // 検証
+  expect(result).toEqual([0.5, 1, 0.8, 0.8, 0.8, 0.8]);
 });
 
 // table.pin_default は true のときだけ pinDefault を true にし、無い値・他の値は false にする（正常系）

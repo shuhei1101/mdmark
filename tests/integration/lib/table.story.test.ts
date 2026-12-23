@@ -3291,3 +3291,106 @@ test("test_long_code_wrapped", async () => {
   expect(result.overflowing).toBe(false);
   expect(result.selected).toBe("table.long_column_min_width_em_value");
 });
+
+/** 上限まで狭めた列を確認する表の、列ごとの幅・class・中身のはみ出しと行の数、表の見える幅 */
+const cappedTable = (page: Page) =>
+  page.evaluate(() => {
+    const scroller = document.querySelector<HTMLElement>(
+      "#storybook-root .mdmark-table-scroll",
+    );
+    const cells = [
+      ...document.querySelectorAll<HTMLElement>(
+        "#storybook-root tbody tr:first-child td",
+      ),
+    ];
+    const heads = [
+      ...document.querySelectorAll<HTMLElement>("#storybook-root thead th"),
+    ];
+    return {
+      clientWidth: scroller?.clientWidth ?? 0,
+      scrollWidth: scroller?.scrollWidth ?? 0,
+      pins: [
+        ...document.querySelectorAll<HTMLElement>(
+          "#storybook-root thead .mdmark-pin",
+        ),
+      ].filter((pin) => pin.getClientRects().length > 0).length,
+      columns: cells.map((...[cell, column]) => {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        const lines = new Set(
+          [...range.getClientRects()].map((rect) => Math.round(rect.top)),
+        );
+        return {
+          width: heads[column]?.offsetWidth ?? 0,
+          capped: [heads[column], cell].every((item) =>
+            item?.classList.contains("is-capped"),
+          ),
+          resized: cell.classList.contains("is-resized"),
+          overflows: cell.scrollWidth > cell.clientWidth,
+          lines: lines.size,
+        };
+      }),
+    };
+  });
+
+/** 画面の幅 390px */
+const PHONE = { width: 390, height: 844 };
+
+// 説明・参照先・補足の 3 列を上限の幅まで狭めて折り返し、参照先の URL も隣の列へはみ出さず、表は横にスクロールする（CappedColumns）
+test("test_capped_columns", async () => {
+  // 準備・実行
+  const page = await open({ id: "capped-columns", viewport: PHONE });
+  // 検証
+  const table = await cappedTable(page);
+  expect(table.columns.map((column) => column.capped)).toEqual([
+    false,
+    true,
+    false,
+    true,
+    true,
+  ]);
+  for (const column of table.columns) {
+    expect(column.overflows).toBe(false);
+    if (column.capped) {
+      expect(column.width).toBe(280);
+      expect(column.lines).toBeGreaterThan(1);
+    } else {
+      expect(column.lines).toBe(1);
+    }
+  }
+  expect(table.scrollWidth).toBeGreaterThan(table.clientWidth);
+});
+
+// 説明の列を狭めると収まる表は、横にスクロールせず、ピン止めのボタンを出さない（CappedFits）
+test("test_capped_fits", async () => {
+  // 準備・実行
+  const page = await open({
+    id: "capped-fits",
+    viewport: { width: 1280, height: 800 },
+  });
+  // 検証
+  const table = await cappedTable(page);
+  expect(table.columns.map((column) => column.capped)).toEqual([false, true]);
+  expect(table.columns.map((column) => column.width)).toEqual([96, 584]);
+  expect(table.columns[1]?.lines).toBeGreaterThan(1);
+  expect(table.scrollWidth).toBeLessThanOrEqual(table.clientWidth);
+  expect(table.pins).toBe(0);
+});
+
+// 狭めた説明の列をつまみで見える幅より広い 480px にしても、折り返しと is-capped を保つ（CappedWidened）
+test("test_capped_widened", async () => {
+  // 準備・実行
+  const page = await open({ id: "capped-widened", viewport: PHONE });
+  // 検証
+  const table = await cappedTable(page);
+  const widened = table.columns[1];
+  expect(widened?.capped).toBe(true);
+  expect(widened?.resized).toBe(true);
+  expect(widened?.width).toBeGreaterThanOrEqual(480);
+  expect(widened?.width).toBeGreaterThan(table.clientWidth);
+  expect(widened?.lines).toBeGreaterThan(1);
+  expect([3, 4].map((column) => table.columns[column]?.width)).toEqual([
+    280, 280,
+  ]);
+  expect(table.columns.some((column) => column.overflows)).toBe(false);
+});

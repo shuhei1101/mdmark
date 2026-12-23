@@ -425,6 +425,53 @@ test("test_attach_column_resize_when_content_width", async () => {
   expect(handles[0]?.getAttribute("aria-valuemin")).toBe("320");
 });
 
+// 上限まで狭めた列は、最も長い半角の単語の幅に止められず、見出しの中身の幅まで狭められる（正常系）
+test("test_attach_column_resize_when_capped", async () => {
+  // 準備
+  addStyles();
+  stubPointerCapture();
+  const { attachColumnResize } = await loadResize();
+  const { table, headCells, handles } = resizableTable();
+  const [head] = headCells;
+  const cell = defined(table.tBodies[0]?.rows[0]?.cells[0]);
+  cell.textContent = `https://example.com/${"a".repeat(60)}`;
+  table.setAttribute("data-auto-width", "");
+  for (const target of [defined(head), cell]) {
+    target.classList.add("is-capped");
+  }
+  head?.style.setProperty("--mdmark-column-head-width", "120px");
+  head?.style.setProperty("--mdmark-column-min-width", "6em");
+  const lineHeight = Number.parseFloat(getComputedStyle(cell).lineHeight);
+  track(
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => 2000,
+        onResize: () => undefined,
+      },
+    }),
+  );
+  // 実行
+  drag({ handle: defined(handles[0]), dx: 400 });
+  drag({ handle: defined(handles[0]), dx: -900 });
+  // 検証
+  const style = getComputedStyle(defined(head));
+  const sixEm =
+    6 * Number.parseFloat(style.fontSize) +
+    Number.parseFloat(style.paddingLeft) +
+    Number.parseFloat(style.paddingRight) +
+    Number.parseFloat(style.borderLeftWidth) +
+    Number.parseFloat(style.borderRightWidth);
+  const narrowest = Math.max(120, sixEm);
+  expect(Math.abs((head?.offsetWidth ?? 0) - narrowest)).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(Number(handles[0]?.getAttribute("aria-valuemin")) - narrowest),
+  ).toBeLessThanOrEqual(1);
+  expect(cell.scrollWidth).toBeLessThanOrEqual(cell.offsetWidth);
+  expect(cell.offsetHeight).toBeGreaterThan(lineHeight * 2);
+});
+
 // document に取り付ける前に付けた表でも NaN を入れず、取り付けた後の refreshValues で全ての列の値を書き換える（正常系）
 test("test_attach_column_resize_when_attached_after", async () => {
   // 準備: 表を描いた要素を document から外す

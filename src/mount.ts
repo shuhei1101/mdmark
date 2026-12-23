@@ -194,6 +194,7 @@ const createDiffHtmlRenderer = ({
           pinDefault: config.table.pinDefault,
           codeWrap: config.code.wrap,
           longColumnMin: config.table.longColumnMin,
+          columnMaxRatio: config.table.columnMaxRatio,
         }),
     };
   };
@@ -493,6 +494,7 @@ export const mount = ({
       pinDefault: config.table.pinDefault,
       codeWrap: config.code.wrap,
       longColumnMin: config.table.longColumnMin,
+      columnMaxRatio: config.table.columnMaxRatio,
       onColumnsChange,
       mediaAutoplay,
       sectionStates,

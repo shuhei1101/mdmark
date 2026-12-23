@@ -68,12 +68,12 @@ fields:
 - key: columns.{列名}.width.mode
   title: '`"nowrap"` は折り返さず、値の長さの幅を取る'
   type: string
-  description: '`"nowrap"` は折り返さず、値の長さの幅を取る。省くと `"auto"`（列の中身から折り返すかを決める。`wrap` とは既定が逆）'
+  description: '`"nowrap"` は折り返さず、値の長さの幅を取る。1 列の幅の上限（設定の `table.column_max_ratio`）も適用しない。省くと `"auto"`（列の中身から折り返すかを決める。`wrap` とは既定が逆）'
   example: nowrap
 - key: columns.{列名}.width.min
   title: 最小の幅
   type: int
-  description: 最小の幅（em）。記載した列は文字数によらず折り返す。省くと、部品設計『表』の注記「列の幅」の判定フローチャートで自動で計算する（長文の列は既定 45em）
+  description: 最小の幅（em）。記載した列は文字数によらず折り返す。表が見える幅を超える場合は、1 列の幅の上限（設定の `table.column_max_ratio`）を優先する。省くと、部品設計『表』の注記「列の幅」の判定フローチャートで自動で計算する（長文の列は既定 45em）
   example: '8'
 - key: columns.{列名}.width.max
   title: 最大の幅

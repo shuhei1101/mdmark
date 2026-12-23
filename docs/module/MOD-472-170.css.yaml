@@ -522,6 +522,9 @@ styles:
       - class_name: '@media print mdmark-view[data-fill]'
         target: 要素の高さに収めたビューの印刷
         value: '`display: block` にし、`height: auto`・`max-height: none` を `!important` で適用する。層の中の `!important` は、層の外のアプリの CSS の指定に勝つ'
+      - class_name: .mdmark .mdmark-table :is(th, td).is-capped
+        target: 見える幅の上限まで狭めた列のセル
+        value: '`overflow-wrap: anywhere`・`white-space: normal`・`text-wrap: wrap` にし、空白の無い長い英数字（URL など）もセルの右端で折り返す。行内のコードの区切りの折り返し（`.mdmark-code-wrap-part` の `white-space: nowrap`）も、`is-capped` のセルでは `white-space: normal` にして右端で折り返す。値は `docs/mock/refs/979/assets/scene.css` の `.mock-capped`'
     refs:
       - SCR-472-4#
       - CMP-472-65#

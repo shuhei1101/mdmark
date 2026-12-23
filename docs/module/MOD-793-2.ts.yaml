@@ -70,6 +70,7 @@ functions:
       description: 受け取りを解除し、編集中のセルを取り消す関数
     side_effects: '`wrapper` に `click`・`keydown`・`focusout` を付け、行の `tabindex` とセルの中身を書き換える'
     process: |-
+      0. 編集中のセルを通知せずに記録した中身へ戻す関数を、`wrapper` をキーにした公開しない `WeakMap` に記録し（`cancelTableEdit` が使用する）、戻り値の関数で削除する。`handlers` の関数は呼ぶたびに呼ぶ側の今の行を参照するものを指定する（本文の行を置き換えても付け直さないため）
       1. 表示している本文の行（`hidden` と `mdmark-table-empty` を除く）の最初の行を `tabindex="0"`、ほかを `-1` にする。並べ替え・絞り込みで `tabindex="0"` の行が隠れたら、表示している最初の行へ移す（`tbody` の `MutationObserver`）。表示している行からは class `is-page-hidden` の行（今のページの外の行）も除き、`MutationObserver` は `hidden` と `class` の変化を受ける
       2. `click` は、押した要素が表の中の `button`・`input`・`a`・`select`・`textarea` の中なら何もしない。`mdmark-cell-editable` のセルなら編集を始め、それ以外の本文の行のセルならその行を `tabindex="0"` にして `onRowClick(data-key)` を呼ぶ。`行追加` のボタンなら、`addInput` があれば表の下に `renderAddInput` の入力行を開いて行のキーの入力欄へフォーカスを移し、無ければ `onRowAdd()` を呼ぶ
       3. 行の `keydown` は、↑・↓ で表示している前・次の行を `tabindex="0"` にしてフォーカスを移す（端では動かない）。Enter で `onRowClick`、F2 で行の中の最初の `mdmark-cell-editable` のセルの編集を始める（無ければ何もしない）。どれも `preventDefault` する
@@ -188,7 +189,7 @@ functions:
       description: '-'
     side_effects: セルの中身と `data-value` を書き換える
     process: |-
-      1. `render` を持つ列ごとに、`data-key` の行のその列の `td` に `data-value` を `cellText(value)` で付ける（並べ替え・絞り込み・絞り込みの候補は `data-value` を値にする）
+      1. `render` を持つ列ごとに、`data-key` の行のその列の `td`（`cellOfColumn` で参照する。読者が列を並べ替えた表では、並びの位置と列の定義の位置が異なるため）に `data-value` を `cellText(value)` で付ける（並べ替え・絞り込み・絞り込みの候補は `data-value` を値にする）
       2. `render({ value, row })` を呼び、`Node` はセルの子に置き換え、文字列は `textContent` にする
       3. 例外を投げたか `Node`・文字列でない値を返却したときは、セルを `cellText(value)` の文字のままにし、元のエラーか返却値を `console.error` に出す
     unit_tests:
@@ -206,6 +207,7 @@ functions:
         expected: セルが値の文字。`console.error` が元のエラーで 1 回呼ばれる
     callees:
       - MOD-793-1#functions[cellText]
+      - MOD-472-347#functions[cellOfColumn]
     refs:
       - IF-793-1#constraints[セルの中身の描き方の例外]
   - name: renderCellContent
@@ -323,6 +325,31 @@ functions:
         expected: '`2` と `undefined`'
     refs:
       - IF-793-1#constraints[編集を始めるときの入力位置]
+  - name: cancelTableEdit
+    title: 編集中のセルを取り消す
+    container: src/table/mdmark-table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`attachTableRows` を付けた表の編集中のセルを、`onCellEdit` を呼ばずに記録した中身へ戻す'
+    description: '`attachTableRows` が記録した関数を呼ぶ。編集中のセルが無いか、記録が無ければ何もしない。入力欄を削除する前に編集の状態を解除するため、削除で起きる `focusout` で確定しない。編集の状態を解除した後・入力欄を削除する前に、入力欄がフォーカスを持っていればそのセルの行へフォーカスを移す（Esc での取り消しと同じ移動先）。行を置き換える `replaceTableRows` は、その行のフォーカスとして同じキーの行・先頭の行・表を包む要素の順に移す'
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement }'
+        required: true
+        description: '`attachTableRows` を付けた `div.mdmark-table`'
+    returns:
+      type: boolean
+      description: 編集中のセルを取り消したか
+    side_effects: 編集中のセルの中身と class を戻す
+    refs:
+      - IF-793-1#constraints[行を代入し直したときの表示の維持]
+    unit_tests:
+      - name: test_cancel_table_edit
+        case: 正常
+        summary: 編集中のセルを通知せずに戻し、入力欄を削除しても確定しない
+        condition: 編集できるセルを押して入力欄に 1 文字を足し、`cancelTableEdit` を呼んでからその行を `tbody` から削除する。別の回で編集中のセルが無い表で呼ぶ
+        mock: '`onCellEdit` を記録する関数'
+        expected: 1 回目は `true` を返却し、セルが押す前の中身で `mdmark-cell-editing` を持たず、`onCellEdit` は呼ばれず、呼んだ直後（行を削除する前）はセルの行がフォーカスを持つ（`document.activeElement` が `body` にならない）。編集中のセルが無い表では `false`
 tags:
   - name: topic:表
     main: true

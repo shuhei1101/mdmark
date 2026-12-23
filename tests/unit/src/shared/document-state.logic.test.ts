@@ -17,6 +17,7 @@ const STATE = {
     "table||0": {
       sort: { key: "値", direction: "descending" as const },
       filters: [],
+      widths: [{ column: 0, width: 180 }],
       marker: '["名前","値"]',
     },
   },
@@ -115,6 +116,44 @@ test("test_read_document_state_when_map_and_sizes", async () => {
   expect(read?.diagramHeights).toEqual({ "0:流れ": 420 });
   expect(read?.mediaWidths).toEqual({});
   expect(old).toMatchObject({ maps: {}, diagramHeights: {}, mediaWidths: {} });
+});
+
+// 表の列の幅を読み込み、型の合わない幅を除き、幅を持たない前の記録も読み込む（正常系）
+test("test_read_document_state_when_table_widths", async () => {
+  // 準備
+  const { readDocumentState } = await loadDocumentState();
+  const table = {
+    sort: { key: "値", direction: "descending" },
+    filters: [{ key: "状態", value: { values: ["完了"] } }],
+    marker: '["名前"]',
+  };
+  const widths = [
+    { column: 0, width: 180 },
+    { column: "名前", width: 90 },
+    { column: 1.5, width: 90 },
+    { column: 2, width: -4 },
+  ];
+  const state = {
+    sections: {},
+    parts: {},
+    tabs: {},
+    tables: {
+      kept: { ...table, widths },
+      old: table,
+      broken: { ...table, widths: "wide" },
+    },
+  };
+  // 実行
+  const read = readDocumentState({
+    storage: memoryStorage({ k: JSON.stringify(state) }),
+    key: "k",
+  });
+  // 検証
+  expect(read?.tables).toEqual({
+    kept: { ...table, widths: [{ column: 0, width: 180 }] },
+    old: { ...table, widths: [] },
+    broken: { ...table, widths: [] },
+  });
 });
 
 // 読み込みの例外は警告にする（異常系）

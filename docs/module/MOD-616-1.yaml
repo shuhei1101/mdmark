@@ -7,7 +7,7 @@ lead: 移行の手順のスクリプト。文書の廃止した `er` の範囲�
 functions:
   - name: migrateRetiredEr
     title: 廃止した ER 図の範囲を map の範囲へ書き換える
-    container: migrations/next/retired-er.mjs
+    container: migrations/v0.14.0/retired-er.mjs
     usecase: バージョンを上げる
     kind: 関数
     scope: public

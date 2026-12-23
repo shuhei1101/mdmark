@@ -2788,10 +2788,10 @@ files:
       - to: migrations/v0.11.0/marker-json.mjs
         type: tests
   - path: unit/migrations/retired-map-options.test.ts
-    description: 'migrations/next/retired-map-options.mjs（「文書の map のマーカーから廃止した play・interval を削除する移行のスクリプト」）を確認する単体テスト。retired-map-options.mjs を変えたときに、合わせて再確認するケースを探すときに参照する。'
+    description: 'migrations/v0.15.0/retired-map-options.mjs（「文書の map のマーカーから廃止した play・interval を削除する移行のスクリプト」）を確認する単体テスト。retired-map-options.mjs を変えたときに、合わせて再確認するケースを探すときに参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:map]
     related:
-      - to: migrations/next/retired-map-options.mjs
+      - to: migrations/v0.15.0/retired-map-options.mjs
         type: tests
   - path: unit/src/cli/markdown-check.test.ts
     description: 'src/cli/markdown-check.ts（「指定した Markdown の文字列とファイルの YAML のキーの値の記法の点検 checkMarkdownSource」）を確認する単体テスト。markdown-check.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'

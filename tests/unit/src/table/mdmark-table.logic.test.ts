@@ -931,3 +931,143 @@ test("test_to_table_options_when_page_size", async () => {
   expect(paged.rows).toHaveLength(5);
   expect(plain).not.toHaveProperty("pager");
 });
+
+/** アプリが行を処理する表の 5 列の定義（タグは値の配列の列） */
+const appColumns = (): Array<Record<string, unknown>> => [
+  { key: "title", title: "タイトル" },
+  {
+    key: "state",
+    title: "状態",
+    filter: { options: ["未着手", "進行中", "完了"] },
+  },
+  { key: "owner", title: "担当", filter: {} },
+  {
+    key: "tags",
+    title: "タグ",
+    multiValue: true,
+    filter: { options: ["設計", "表"] },
+  },
+  { key: "updated", title: "更新日", sortOrder: { "2026-11-20": 1 } },
+];
+
+/** アプリが行を処理する表の 2 行のデータ */
+const appRows = (): MdmarkTableRow[] => [
+  {
+    key: "R1",
+    values: { title: "設計", state: "完了", owner: "佐藤", tags: ["表"] },
+  },
+  {
+    key: "R2",
+    values: { title: "幅", state: "未着手", owner: "鈴木", tags: [] },
+  },
+];
+
+/** 2 列目か指定した列の定義を書き換えた列の定義 */
+const appColumnsWith = (
+  change: Record<string, unknown>,
+): Array<Record<string, unknown>> => {
+  const list = appColumns();
+  list[1] = { key: "state", title: "状態", ...change };
+  return list;
+};
+
+// アプリが行を処理する表の、件数と列の定義に要る指定の不足を誤りにする（異常系）
+test("test_check_table_spec_when_app_spec_incomplete", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  const base = {
+    columns: appColumns(),
+    rows: appRows(),
+    features: undefined,
+    rowProcessing: "app",
+    totalRows: 5,
+  };
+  const arrayOwner = [
+    { key: "R1", values: { title: "設計", owner: ["佐藤", "鈴木"] } },
+  ];
+  const pathOf = (change: Record<string, unknown>) =>
+    checkTableSpec({ ...base, ...change })?.path;
+  // 実行・検証
+  expect(pathOf({})).toBeUndefined();
+  expect(
+    [-1, 1.5, "5", undefined].map((totalRows) => pathOf({ totalRows })),
+  ).toEqual(["totalRows", "totalRows", "totalRows", "totalRows"]);
+  expect(
+    pathOf({ columns: appColumnsWith({ filter: { type: "select" } }) }),
+  ).toBe("columns[1].filter.options");
+  expect(
+    pathOf({ columns: appColumnsWith({ multiValue: true, filter: {} }) }),
+  ).toBe("columns[1].filter.options");
+  expect(pathOf({ rows: arrayOwner })).toBe("columns[2].multiValue");
+  expect(pathOf({ columns: appColumnsWith({ multiValue: "true" }) })).toBe(
+    "columns[1].multiValue",
+  );
+  expect(pathOf({ rowProcessing: "server" })).toBe("rowProcessing");
+  expect(
+    pathOf({ rowProcessing: undefined, totalRows: -1, rows: arrayOwner }),
+  ).toBeUndefined();
+});
+
+// 行の処理の担当によらず、真偽値でない multiValue を誤りにする（異常系）
+test("test_check_table_spec_when_multi_value_invalid", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  const check = (multiValue: unknown) =>
+    checkTableSpec({
+      columns: appColumnsWith({ multiValue }),
+      rows: appRows(),
+      features: undefined,
+    });
+  // 実行・検証
+  expect(check("true")?.path).toBe("columns[1].multiValue");
+  expect(check(true)).toBeUndefined();
+});
+
+// アプリが行を処理する表は、件数を totalRows にし、絞り込みの種類と配列の列を列の定義から決める（正常系）
+test("test_to_table_options_when_app", async () => {
+  // 準備
+  const { toTableOptions } = await loadLogic();
+  // 実行
+  const options = toTableOptions({
+    spec: unchecked<Parameters<typeof toTableOptions>[0]["spec"]>({
+      columns: appColumns(),
+      rows: appRows(),
+      features: undefined,
+    }),
+    pageSize: 2,
+    rowProcessing: "app",
+    totalRows: 40,
+  });
+  // 検証
+  expect(options.pager).toEqual({ page: 1, pageSize: 2, total: 40 });
+  expect(options.filters?.map(({ column, kind }) => [column, kind])).toEqual([
+    [1, "select"],
+    [2, "text"],
+    [3, "select"],
+  ]);
+  expect(options.arrayColumns).toEqual([3]);
+  expect(options.sortOrder).toBeUndefined();
+});
+
+// element の表でも multiValue の列を、配列の値の行が無くても配列の列にする（正常系）
+test("test_to_table_options_when_multi_value_element", async () => {
+  // 準備
+  const { toTableOptions } = await loadLogic();
+  const rowsWithText = appRows().map((row) => ({
+    ...row,
+    values: { ...row.values, tags: "表" },
+  }));
+  // 実行
+  const options = toTableOptions({
+    spec: unchecked<Parameters<typeof toTableOptions>[0]["spec"]>({
+      columns: appColumns(),
+      rows: rowsWithText,
+      features: undefined,
+    }),
+  });
+  // 検証
+  expect(options.arrayColumns).toEqual([3]);
+  expect(options.filters?.find((filter) => filter.column === 3)?.match).toBe(
+    "any",
+  );
+});

@@ -1661,6 +1661,18 @@
       }
     }
 
+    /* 1 列の幅の上限を超える列: セルの中で折り返し、列の幅に収まらない半角の単語と行内のコードも列の右端で折り返す */
+    .mdmark-table :is(th, td).is-capped {
+      overflow-wrap: anywhere;
+      white-space: normal;
+      text-wrap: wrap;
+
+      :is(code, a, .mdmark-code-wrap-part) {
+        overflow-wrap: anywhere;
+        white-space: normal;
+      }
+    }
+
     /* 表のセル: 下と左の線だけを描く（右端は外側の枠が受け持つので、最後の列を隠しても右端の線は 1 本）。縦の罫線は太さ 0 のときは出ない。狭い幅でも列を数文字より細くしない */
     :where(th, td) {
       min-width: 6em;
@@ -11811,6 +11823,11 @@
 
         :is(th, td) {
           min-width: 0;
+        }
+
+        /* 1 列の幅の上限を超える列は、中身の幅でつまみの最小幅を止めないため、セルの最小の幅を残す */
+        th.is-capped {
+          min-width: 6em;
         }
 
         /* 自動で決めた幅は外側の幅なので、つまみで幅を変えていない見出しのセルは余白と罫線を含めた幅にする */

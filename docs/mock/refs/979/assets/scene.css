@@ -1,0 +1,12 @@
+/* #979 の文書の場面: 文書を描く先の要素を画面の幅いっぱいに広げる */
+
+.host {
+  max-width: none;
+}
+
+/* 見える幅まで狭めた列のセル: 折り返さない列も折り返し、列より長い半角の単語（URL など）は列の右端で折り返す */
+.mock-capped {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-wrap: wrap;
+}

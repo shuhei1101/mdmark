@@ -34,7 +34,12 @@ const resolvedConfig = (
     colorTheme: "dev-swiss",
     colorScheme: "auto",
     labels: { paramCopy: "今の値をコピーする" },
-    table: { pin: "each", pinDefault: false, longColumnMin: 45 },
+    table: {
+      pin: "each",
+      pinDefault: false,
+      longColumnMin: 45,
+      columnMaxRatio: 0.8,
+    },
     map: {
       node_fit: "height",
       url_state: true,

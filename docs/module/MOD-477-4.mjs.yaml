@@ -6,7 +6,7 @@ test_files:
 functions:
   - name: migrateDocumentMarks
     title: 文書のマーカーを JSON の記載へ書き換える
-    container: migrations/next/marker-json.mjs
+    container: migrations/v0.11.0/marker-json.mjs
     usecase: バージョンを上げる
     kind: 関数
     scope: public

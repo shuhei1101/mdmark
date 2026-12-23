@@ -131,3 +131,7 @@ entries:
     schema: mdmark.config.schema.json
     sha256: ffad76c150783b4a175ddc6e8ddef23b51785d91245744f8689aacc67da52fcf
     reason: index の説明の中の mount・render の引数の名前を opts.index から index に直しただけで、キーと値の構造は変わらず、古い設定もそのまま新しい Schema に合う
+  - version: next
+    schema: mdmark.config.schema.json
+    sha256: 8abf7d9e782a40a98e3a723e51e087083260d500583f9c47295fc470b2bcefb0
+    reason: table に省いてよい column_max_ratio を足し、long_column_min の説明に 1 列の幅の上限を優先することを加えただけで、古い設定もそのまま新しい Schema に合う

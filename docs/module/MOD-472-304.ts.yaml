@@ -42,8 +42,8 @@ data_models:
         type: '{ url?: string; theme?: string; themeVariables?: Record<string, unknown> } | undefined'
         description: mermaid の設定。`url` は mermaid の ES モジュールの URL、`theme` はテーマの名前（知らない値も受けて `resolveConfig` が `mdmark` にするため、型は `string`）、`themeVariables` はテーマの変数の上書き
       - name: table
-        type: '{ pin?: string; pin_default?: unknown; long_column_min?: unknown } | undefined'
-        description: 表の設定。`pin` はピン止めの動き（`each` / `through`）。知らない値も受けて `resolveConfig` が `each` にするため、型は `string`。`pin_default` は描いた直後に既定の列を留めるか。読み込めない値も受けて `resolveConfig` が `false` にするため、型は `unknown`。`long_column_min` は長文の列の最小の幅（em）。読み込めない値も受けて `resolveConfig` が既定にするため、型は `unknown`
+        type: '{ pin?: string; pin_default?: unknown; long_column_min?: unknown; column_max_ratio?: unknown } | undefined'
+        description: 表の設定。`pin` はピン止めの動き（`each` / `through`）。知らない値も受けて `resolveConfig` が `each` にするため、型は `string`。`pin_default` は描いた直後に既定の列を留めるか。読み込めない値も受けて `resolveConfig` が `false` にするため、型は `unknown`。`long_column_min` は長文の列の最小の幅（em）。`column_max_ratio` は 1 列の幅の上限を決める、表の見える幅に掛ける割合。どちらも読み込めない値も受けて `resolveConfig` が既定にするため、型は `unknown`
       - name: map
         type: '{ node_fit?: "height" | "width"; url_state?: boolean; kinds?: Record<string, MapKind>; lines?: Record<string, MapLine> }'
         description: map の図のノードの広げ方・クエリ文字列に保つか・ノードの種類・線の種類（インターフェース定義『文書を描く』の `config.map.*`）
@@ -105,8 +105,8 @@ data_models:
         type: '{ node_fit: "height" | "width"; url_state: boolean; kinds: Record<string, MapKind>; lines: Record<string, MapLine> }'
         description: '`resolveMapConfig` で既定を適用した設定の `map`'
       - name: table
-        type: '{ pin: TablePinMode; pinDefault: boolean; longColumnMin: number }'
-        description: '`pin` は設定の `table.pin` が `through` のときだけ `through`、それ以外は `each`。`pinDefault` は設定の `table.pin_default` が `true` のときだけ `true`、それ以外は `false`。`longColumnMin` は設定の `table.long_column_min` が 0 より大きい有限の数ならその値、それ以外は `DEFAULT_LONG_COLUMN_MIN_EM`'
+        type: '{ pin: TablePinMode; pinDefault: boolean; longColumnMin: number; columnMaxRatio: number }'
+        description: '`pin` は設定の `table.pin` が `through` のときだけ `through`、それ以外は `each`。`pinDefault` は設定の `table.pin_default` が `true` のときだけ `true`、それ以外は `false`。`longColumnMin` は設定の `table.long_column_min` が 0 より大きい有限の数ならその値、それ以外は `DEFAULT_LONG_COLUMN_MIN_EM`。`columnMaxRatio` は設定の `table.column_max_ratio` が 0 より大きく 1 以下の有限の数ならその値、それ以外は `DEFAULT_COLUMN_MAX_RATIO`'
       - name: media
         type: '{ width: string | undefined; maxHeight: string | undefined }'
         description: '`width` は設定の `media.width` が `MEDIA_PERCENT_PATTERN` に合い `100%` でなければその値、`maxHeight` は設定の `media.max-height` が `MEDIA_PERCENT_PATTERN` に合い `DEFAULT_MEDIA_MAX_HEIGHT` でなければその値。それ以外は `undefined`'
@@ -466,6 +466,12 @@ functions:
         mock: なし
         name: test_resolve_config_when_media_max_height_given
         summary: 高さの上限を書式に合う既定でない値だけ取る
+      - name: test_resolve_config_when_column_max_ratio_given
+        case: 正常
+        summary: 0 より大きく 1 以下の数のみを 1 列の幅の上限の割合にし、ほかは既定の 0.8 にする
+        condition: '`{ table: { column_max_ratio: 0.5 } }`、`{ table: { column_max_ratio: 1 } }`、`{ table: { column_max_ratio: 0 } }`、`{ table: { column_max_ratio: 1.2 } }`、`{ table: { column_max_ratio: "half" } }`、`{}`'
+        mock: なし
+        expected: '`table.columnMaxRatio` が順に `0.5`・`1`・`0.8`・`0.8`・`0.8`・`0.8`'
   - name: applyPageSettings
     title: ページの設定を重ねる
     container: src/config.ts

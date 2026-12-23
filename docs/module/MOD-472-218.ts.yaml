@@ -72,6 +72,13 @@ constants:
     value: '"each"'
     refs:
       - CFG-472-3#settings[table.pin]
+  - name: DEFAULT_COLUMN_MAX_RATIO
+    title: 1 列の幅の上限の割合の既定
+    container: src/table/table.logic.ts
+    summary: 設定の `table.column_max_ratio` が無いか読み込めないときの、1 列の幅の上限を決める割合
+    value: '0.8'
+    refs:
+      - IF-472-35#request[config.table.column_max_ratio]
 functions:
   - name: compareCells
     title: セルを比べる
@@ -591,13 +598,13 @@ functions:
     container: src/table/table.logic.ts
     kind: 関数
     scope: internal
-    summary: 表の見えている幅から、ほかに留めている列の幅の合計を引いた幅を返却する
-    description: 表がはみ出していないときは、留める列を適用していないので表の見えている幅をそのまま返却する
+    summary: 留まっている列は、表の見えている幅からほかに留めている列の幅の合計を引いた幅を、留まっていない列は表の見えている幅と `natural` の大きい方を返却する
+    description: 表がはみ出していないときと、`column` が `pinned` に無いときは、留まっていない列として `Math.max(visibleWidth, natural ?? 0)` を返却する（インターフェース定義『文書を描く』の制約「列の幅」）
     args:
       - name: options
-        type: '{ visibleWidth: number; overflowing: boolean; widths: number[]; pinned: number[]; column: number }'
+        type: '{ visibleWidth: number; overflowing: boolean; widths: number[]; pinned: number[]; column: number; natural?: number }'
         required: true
-        description: 表を包む要素の `clientWidth`、はみ出しているか、列ごとの幅（隠した列は 0）、留めている列の位置、幅を変える列の位置
+        description: 表を包む要素の `clientWidth`、はみ出しているか、列ごとの幅（隠した列は 0）、留めている列の位置、幅を変える列の位置、その列の最も長い行が折り返さずに収まる幅（px。省くと 0）
     returns:
       type: number
       description: 上限の幅（px）
@@ -607,7 +614,13 @@ functions:
         summary: ほかに留めた列の幅だけを引く
         condition: '`visibleWidth: 300`・`widths: [100, 80, 60]`・`pinned: [0, 2]` で、`column` が `0` と `1`、はみ出しているときといないとき'
         mock: なし
-        expected: 'はみ出しているとき、`column: 0` は `240`（2 列目の 60 を引く）、`column: 1` は `140`。はみ出していないときはどちらも `300`'
+        expected: 'はみ出しているとき、`column: 0` は `240`（2 列目の 60 を引く）、留めていない `column: 1` は `300`（見える幅）。はみ出していないときはどちらも `300`'
+      - name: test_column_width_limit_when_natural
+        case: 正常
+        summary: 留まっていない列は、見える幅と最も長い行の幅の大きい方を上限にする
+        condition: '`visibleWidth: 360`・`widths: [96, 288, 288]`・`pinned: [0]`・はみ出しているで、`column: 1` の `natural` が `1900` と `200`、`column: 0` の `natural` が `1900`'
+        mock: なし
+        expected: '`column: 1` は `1900` と `360`。留まっている `column: 0` は `natural` によらず `360`（ほかに留めた列が無い）'
     status: planned
   - name: isCompactCellText
     title: 短い値だけのセルか
@@ -751,23 +764,23 @@ functions:
     kind: 関数
     scope: internal
     summary: 部品設計『表』の注記「列の幅」の 2 つ目の図で、列ごとの最小の幅・望む幅と表の見える幅から、列の幅（px）と横にスクロールするかを返却する
-    description: 最小の幅の合計が `available` を超えるときは各列を最小の幅にして `overflow` を `true` にする。望む幅の合計が `available` 以下なら望む幅にする。どちらでもなければ、`available` から折り返さない列の幅を引いた残りを、折り返す列へ望む幅の比で分け、最小の幅を下回る列は最小の幅で止めて、止めた列を除いた残りをほかの列へ再配分する（止める列が出なくなるまで繰り返す）。`fixed` の列（読者がつまみで幅を変えた列）は `wanted` の幅のまま分けない
+    description: 最小の幅の合計が `available` を超えるときは、`cap` が無ければ各列を最小の幅にして `overflow` を `true` にする。`cap` があれば、部品設計『表』の注記「列の幅」の ※6 のとおりにする。`fixed` の列も `natural`（幅を指定していない場合の最小の幅。省くと `min`）で数えた最小の幅の合計が `available` を超える場合に、`cappable` が真でその最小の幅が `cap` を超える列を `capped` に入れる。ただし、`fixed` の列を `min` で数えた最小の幅の合計が `available` 以下なら上限を適用せず、`capped` をそのうち `fixed` の列のみにして、下の望む幅以降の配分へ進む。`capped` のうち `fixed` でない列の最小の幅を `Math.max(cap, floor ?? 0)`（狭める前の最小の幅より広ければ、狭める前の最小の幅）にし、その合計が `available` を超えれば各列をその最小の幅にして `overflow` を `true` にする。収まれば、余りを `fixed` でない `capped` の列へ狭める前の最小の幅の比で分け、狭める前の最小の幅を超える列はその幅で止めて、止めた列を除いた残りを分け直し（止める列が出なくなるまで繰り返す。非公開の `shareCappedRest`）、`overflow` を `false` にする。望む幅の合計が `available` 以下なら望む幅にする。どちらでもなければ、`available` から折り返さない列の幅を引いた残りを、折り返す列へ望む幅の比で分け、最小の幅を下回る列は最小の幅で止めて、止めた列を除いた残りをほかの列へ再配分する（止める列が出なくなるまで繰り返す）。`fixed` の列（読者がつまみで幅を変えた列）は `wanted` の幅のまま分けない
     args:
       - name: params
-        type: '{ columns: { wraps: boolean; min: number; wanted: number; fixed?: boolean }[]; available: number }'
+        type: '{ columns: { wraps: boolean; min: number; wanted: number; fixed?: boolean; cappable?: boolean; floor?: number; natural?: number }[]; available: number; cap?: number }'
         required: true
         description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
       - name: params.columns
-        type: '{ wraps: boolean; min: number; wanted: number; fixed?: boolean }[]'
+        type: '{ wraps: boolean; min: number; wanted: number; fixed?: boolean; cappable?: boolean; floor?: number; natural?: number }[]'
         required: true
-        description: 列ごとの `columnBounds` の結果（読者が幅を変えた列は、その幅を `min`・`wanted` に入れて `fixed` を `true` にする）
+        description: 列ごとの `columnBounds` の結果（読者が幅を変えた列は、その幅を `min`・`wanted` に入れて `fixed` を `true` にし、幅を指定していない場合の最小の幅を `natural` に入れる）。`cappable` は上限まで狭めてよい列か（`nowrap` の列・セルの中身が入力欄の列は偽）、`floor` は狭める下限（見出しの中身の幅とセルの `min-width` の大きい方。px）
       - name: params.available
         type: number
         required: true
         description: 表の見える幅から、表の左右の枠線と列ごとに切り上げる 1px を引いた幅（px）
     returns:
-      type: '{ widths: number[]; overflow: boolean }'
-      description: 列ごとの幅（px）と、最小の幅で横にスクロールさせるか
+      type: '{ widths: number[]; overflow: boolean; capped: number[] }'
+      description: 列ごとの幅（px）と、最小の幅で横にスクロールさせるかと、上限まで狭める列の位置（小さい順。`cap` が無ければ空）
     unit_tests:
       - name: test_distribute_column_widths
         case: 正常
@@ -781,6 +794,42 @@ functions:
         condition: '`[{false, 118, 118, fixed: true}, {true, 630, 1700}]`・`available: 1145`'
         mock: なし
         expected: '`{[118, 1027], false}`'
+      - name: test_distribute_column_widths_when_capped
+        case: 正常
+        summary: 上限を超える列のみを上限まで狭め、収まらなければ横にスクロールさせる
+        condition: '`[{false, 96, 96}, {true, 630, 1700, cappable}, {false, 96, 96}, {false, 700, 700, cappable}, {true, 560, 1200, cappable}]`・`available: 360`・`cap: 288`'
+        mock: なし
+        expected: '`{[96, 288, 96, 288, 288], true, [1, 3, 4]}`'
+      - name: test_distribute_column_widths_when_capped_fits
+        case: 正常
+        summary: 狭めると収まる表は、余った幅を狭めた列へ分け、狭める前の幅で止めて再配分する
+        condition: '(a) `[{false, 96, 96}, {true, 630, 1700, cappable}]`・`available: 680`・`cap: 544`、(b) `[{true, 101, 101, cappable}, {true, 1000, 1000, cappable}]`・`available: 500`・`cap: 100`'
+        mock: なし
+        expected: (a) `{[96, 584], false, [1]}`、(b) `{[101, 399], false, [0, 1]}`（101px の列は狭める前の幅で止める）
+      - name: test_distribute_column_widths_when_capped_floor_and_fixed
+        case: 正常
+        summary: 狭める下限を守り、幅を変えた列と狭められない列の幅を変えない
+        condition: '`[{true, 630, 1700, cappable, floor: 320}, {true, 480, 480, fixed, natural: 630, cappable}, {false, 700, 700}]`・`available: 360`・`cap: 288`'
+        mock: なし
+        expected: '`{[320, 480, 700], true, [0, 1]}`（1 列目は `floor` で止め、2 列目は `capped` に入れるが幅は 480 のまま、3 列目は `cappable` でないため狭めない）'
+      - name: test_distribute_column_widths_when_no_cap
+        case: 正常
+        summary: '`cap` を省くと今と同じ結果になる'
+        condition: '`test_distribute_column_widths` の (d) を `cap` を省いて呼ぶ'
+        mock: なし
+        expected: '`{[67, 630, 630], true, []}`'
+      - name: test_distribute_column_widths_when_capped_fixed_fits
+        case: 正常
+        summary: つまみで狭めた列をその幅で数えると収まる表は、上限を適用せずに望む幅まで広げる
+        condition: '`[{true, 96, 96, fixed, natural: 630, cappable}, {true, 630, 1700, cappable}, {false, 96, 96}]`・`available: 1000`・`cap: 600`'
+        mock: なし
+        expected: '`{[96, 808, 96], false, [0]}`（`natural` で数えると 1・2 列目が上限を超えるが、幅を変えた列を 96 で数えると 822 で収まる。`capped` は幅を変えた 1 列目のみで、2 列目は上限で狭めずに残りを広げる）'
+      - name: test_distribute_column_widths_when_capped_floor_wider
+        case: 正常
+        summary: 狭める下限が狭める前の幅より広い列は、狭める前の幅より広げない
+        condition: '`[{true, 119, 119, cappable, floor: 125}, {true, 119, 119, cappable}]`・`available: 116`・`cap: 96`'
+        mock: なし
+        expected: '`{[119, 96], true, [0, 1]}`'
     status: planned
   - name: isSortOrder
     title: 値ごとの並べ替えの順か判定する
@@ -907,4 +956,9 @@ notes:
     | --- | --- | --- | --- |
     | `SortCell`・`compareSortCells` | 並べ替え・sort・compare・順・order・比べる | `compareCells`・`orderFilterCandidates`（`table.part.ts`） | 別に新規作成する。`compareCells` に順の番号と向きの引数を加えて広げると、番号の無いセルを向きによらず後ろにする分岐の引数が増え、文字の比べ方だけを使用する呼び出し元（絞り込みの候補の並び）にも不要な引数が付く。`orderFilterCandidates` は `options` の順を先に並べる候補の並べ方で、値ごとの並べ替えの順は絞り込みの選択肢の並びに使用しない（要件）ため意味が違う。`compareCells` はそのまま使用する |
     | `isSortOrder` | 判定・検査・整数・integer・isInteger | `checkTableSpec` の `hideMaxWidth` の検査（`mdmark-table.logic.ts`）・`validateMarkOptions` の `integer` の確認（`mark-schema.ts`） | 別に新規作成する。既存は 1 つの値が整数かの確認で、キーと整数の番号の組のオブジェクトかを判定しない。`checkTableSpec` と `attachTables` の 2 か所で同じ判定を使用するため、1 か所にまとめる。マーカーの指定は `validateMarkOptions` がスキーマで確認するため使用しない |
+    | `DEFAULT_COLUMN_MAX_RATIO` | 上限・割合・ratio・max・既定 | `DEFAULT_LONG_COLUMN_MIN_EM`（このファイル） | 別に新規作成する。長文の列の最小の幅（em）と、見える幅に掛ける割合は意味が違う。どちらも設定の既定のため同じファイルに並べる |
+    | `distributeColumnWidths` の `cap`・`capped` | 上限・狭める・cap・列の幅・distribute | `distributeColumnWidths`・`shareRest`（このファイル） | 既存を広げる。表の列の幅を決める同じ知識（部品設計『表』の 2 つ目の図）の分岐で、引数 `cap` を省くと今と同じ結果になる |
+    | `DistributedColumn`（型） | 列・幅・境界・bounds・column | `ColumnBounds`（このファイル） | 既存を広げる。`ColumnBounds` に、幅を分けるときのみ使用する `fixed`・`cappable`・`floor`・`natural` を加えた型にし、`table-width.interact.ts` と同じ型を使用する |
+    | `shareCappedRest`（非公開） | 分ける・再配分・share・rest | `shareRest`（このファイル） | 別に新規作成する。`shareRest` は最小の幅で下から止め、`shareCappedRest` は狭める前の幅で上から止める。分岐の引数でまとめると「分岐用の引数が増える」ため分ける |
+    | `columnWidthLimit` の `natural` | 上限・limit・つまみ・最も長い行 | `columnWidthLimit`（このファイル） | 既存を広げる。つまみの上限という同じ知識で、留まっていない列の上限の決め方のみが変わる |
     | `tablePageRange` | ページ・page・範囲・range・切り上げ・ceil | 無し（`Math.ceil` の使用は図の寸法の計算だけ） | 別に新規作成する。切り上げ・0 行・最後のページに合わせる境界を DOM を持たない計算にし、Node の単体テストで確認する |

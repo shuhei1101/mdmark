@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type { TableSortFilterStates } from "../../../../src/table/table.interact.ts";
+import type { TableOptions } from "../../../../src/table/table.part.ts";
 import { elementOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
@@ -674,10 +675,10 @@ test("test_distribute_column_widths", async () => {
   ];
   // 検証
   expect(result).toEqual([
-    { widths: [80, 323], overflow: false },
-    { widths: [388, 757], overflow: false },
-    { widths: [67, 755, 323], overflow: false },
-    { widths: [67, 630, 630], overflow: true },
+    { widths: [80, 323], overflow: false, capped: [] },
+    { widths: [388, 757], overflow: false, capped: [] },
+    { widths: [67, 755, 323], overflow: false, capped: [] },
+    { widths: [67, 630, 630], overflow: true, capped: [] },
   ]);
 });
 
@@ -694,7 +695,163 @@ test("test_distribute_column_widths_when_fixed", async () => {
     available: 1145,
   });
   // 検証
-  expect(result).toEqual({ widths: [118, 1027], overflow: false });
+  expect(result).toEqual({
+    widths: [118, 1027],
+    overflow: false,
+    capped: [],
+  });
+});
+
+// 上限を超える列のみを上限まで狭め、収まらなければ横にスクロールさせる（正常系）
+test("test_distribute_column_widths_when_capped", async () => {
+  // 準備
+  const { distributeColumnWidths } = await loadLogic();
+  // 実行
+  const result = distributeColumnWidths({
+    columns: [
+      { wraps: false, min: 96, wanted: 96 },
+      { wraps: true, min: 630, wanted: 1700, cappable: true },
+      { wraps: false, min: 96, wanted: 96 },
+      { wraps: false, min: 700, wanted: 700, cappable: true },
+      { wraps: true, min: 560, wanted: 1200, cappable: true },
+    ],
+    available: 360,
+    cap: 288,
+  });
+  // 検証
+  expect(result).toEqual({
+    widths: [96, 288, 96, 288, 288],
+    overflow: true,
+    capped: [1, 3, 4],
+  });
+});
+
+// 狭めると収まる表は、余った幅を狭めた列へ分け、狭める前の幅で止めて再配分する（正常系）
+test("test_distribute_column_widths_when_capped_fits", async () => {
+  // 準備
+  const { distributeColumnWidths } = await loadLogic();
+  // 実行
+  const single = distributeColumnWidths({
+    columns: [
+      { wraps: false, min: 96, wanted: 96 },
+      { wraps: true, min: 630, wanted: 1700, cappable: true },
+    ],
+    available: 680,
+    cap: 544,
+  });
+  const stopped = distributeColumnWidths({
+    columns: [
+      { wraps: true, min: 101, wanted: 101, cappable: true },
+      { wraps: true, min: 1000, wanted: 1000, cappable: true },
+    ],
+    available: 500,
+    cap: 100,
+  });
+  // 検証
+  expect(single).toEqual({ widths: [96, 584], overflow: false, capped: [1] });
+  expect(stopped).toEqual({
+    widths: [101, 399],
+    overflow: false,
+    capped: [0, 1],
+  });
+});
+
+// 狭める下限を守り、幅を変えた列と狭められない列の幅を変えない（正常系）
+test("test_distribute_column_widths_when_capped_floor_and_fixed", async () => {
+  // 準備
+  const { distributeColumnWidths } = await loadLogic();
+  // 実行
+  const result = distributeColumnWidths({
+    columns: [
+      { wraps: true, min: 630, wanted: 1700, cappable: true, floor: 320 },
+      {
+        wraps: true,
+        min: 480,
+        wanted: 480,
+        fixed: true,
+        natural: 630,
+        cappable: true,
+      },
+      { wraps: false, min: 700, wanted: 700 },
+    ],
+    available: 360,
+    cap: 288,
+  });
+  // 検証
+  expect(result).toEqual({
+    widths: [320, 480, 700],
+    overflow: true,
+    capped: [0, 1],
+  });
+});
+
+// 狭める下限が狭める前の幅より広い列は、狭める前の幅より広げない（正常系）
+test("test_distribute_column_widths_when_capped_floor_wider", async () => {
+  // 準備
+  const { distributeColumnWidths } = await loadLogic();
+  const column = { wraps: true, min: 119, wanted: 119, cappable: true };
+  // 実行
+  const result = distributeColumnWidths({
+    columns: [{ ...column, floor: 125 }, column],
+    available: 116,
+    cap: 96,
+  });
+  // 検証
+  expect(result).toEqual({
+    widths: [119, 96],
+    overflow: true,
+    capped: [0, 1],
+  });
+});
+
+// cap を省くと、上限を適用しない（正常系）
+test("test_distribute_column_widths_when_no_cap", async () => {
+  // 準備
+  const { distributeColumnWidths } = await loadLogic();
+  // 実行
+  const result = distributeColumnWidths({
+    columns: [
+      { wraps: false, min: 67, wanted: 67 },
+      { wraps: true, min: 630, wanted: 1700, cappable: true },
+      { wraps: true, min: 630, wanted: 1100, cappable: true },
+    ],
+    available: 390,
+  });
+  // 検証
+  expect(result).toEqual({
+    widths: [67, 630, 630],
+    overflow: true,
+    capped: [],
+  });
+});
+
+// つまみで狭めた列をその幅で数えると収まる表は、上限を適用せずに望む幅まで広げる（正常系）
+test("test_distribute_column_widths_when_capped_fixed_fits", async () => {
+  // 準備
+  const { distributeColumnWidths } = await loadLogic();
+  // 実行
+  const result = distributeColumnWidths({
+    columns: [
+      {
+        wraps: true,
+        min: 96,
+        wanted: 96,
+        fixed: true,
+        natural: 630,
+        cappable: true,
+      },
+      { wraps: true, min: 630, wanted: 1700, cappable: true },
+      { wraps: false, min: 96, wanted: 96 },
+    ],
+    available: 1000,
+    cap: 600,
+  });
+  // 検証
+  expect(result).toEqual({
+    widths: [96, 808, 96],
+    overflow: false,
+    capped: [0],
+  });
 });
 
 /** 画面に収まる表の位置（上端 0・下端 800 の画面で、本文の 140〜500） */
@@ -2457,7 +2614,7 @@ test("test_attach_tables_when_resized_with_unpinned", async () => {
       "",
     ].join("\n"),
   );
-  setRootWidth({ root, width: 390 });
+  setRootWidth({ root, width: 410 });
   detachers.push(attachTables({ root, options: { pinDefault: true } }));
   const table = root.querySelector<HTMLElement>(".mdmark-table");
   const scroller = root.querySelector<HTMLElement>(".mdmark-table-scroll");
@@ -2473,7 +2630,7 @@ test("test_attach_tables_when_resized_with_unpinned", async () => {
   defined(pins[2]).click();
   defined(pins[8]).click();
   defined(handles[2]).focus();
-  // 検証: 狭める前は 3 列の合計が見えている幅を超え、9 列目は留まらず、3 列目の今の幅が上限を超えるため aria-valuemax は今の幅
+  // 検証: 狭める前は 3・9 列目が留まらず、3 列目の上限は見えている幅と最も長い行の幅の大きい方で、1 列目の幅を引かない
   const limit = Math.floor(
     scroller.clientWidth - defined(heads[0]).offsetWidth,
   );
@@ -2482,13 +2639,17 @@ test("test_attach_tables_when_resized_with_unpinned", async () => {
   );
   expect(defined(pins[8]).classList.contains("is-unpinned")).toBe(true);
   expect(defined(heads[2]).offsetWidth).toBeGreaterThan(limit);
-  expect(defined(handles[2]).getAttribute("aria-valuemax")).toBe(
-    defined(handles[2]).getAttribute("aria-valuenow"),
-  );
-  // 実行: ← キーを 1 回押す
-  pressResizeKey({ handle: defined(handles[2]), key: "ArrowLeft" });
-  // 検証: 3 列目は上限に収まり、上限は 1 列目の幅だけを引く（9 列目の幅は引かない）
-  expect(defined(heads[2]).offsetWidth).toBe(limit);
+  expect(stickyColumns(table)[2]).toBe(false);
+  expect(
+    Number(defined(handles[2]).getAttribute("aria-valuemax")),
+  ).toBeGreaterThanOrEqual(scroller.clientWidth);
+  // 実行: 3 列目が留まるまで ← キーを押す
+  for (let i = 0; i < 10 && stickyColumns(table)[2] !== true; i += 1) {
+    pressResizeKey({ handle: defined(handles[2]), key: "ArrowLeft" });
+  }
+  // 検証: 3 列目が留まり、上限は 1 列目の幅だけを引く（留まっていない 9 列目の幅は引かない）
+  expect(stickyColumns(table)[2]).toBe(true);
+  expect(defined(pins[8]).classList.contains("is-unpinned")).toBe(true);
   expect(defined(handles[2]).getAttribute("aria-valuemax")).toBe(String(limit));
   // 実行: 3 列目を列の最小幅まで狭める
   for (let i = 0; i < 200; i += 1) {
@@ -3104,7 +3265,7 @@ test("test_column_width_limit", async () => {
   const base = { visibleWidth: 300, widths: [100, 80, 60], pinned: [0, 2] };
   // 実行・検証: はみ出しているとき
   expect(columnWidthLimit({ ...base, overflowing: true, column: 0 })).toBe(240);
-  expect(columnWidthLimit({ ...base, overflowing: true, column: 1 })).toBe(140);
+  expect(columnWidthLimit({ ...base, overflowing: true, column: 1 })).toBe(300);
   // 実行・検証: はみ出していないとき
   expect(columnWidthLimit({ ...base, overflowing: false, column: 0 })).toBe(
     300,
@@ -3112,6 +3273,22 @@ test("test_column_width_limit", async () => {
   expect(columnWidthLimit({ ...base, overflowing: false, column: 1 })).toBe(
     300,
   );
+});
+
+// 留まっていない列は、見える幅と最も長い行の幅の大きい方を上限にする（正常系）
+test("test_column_width_limit_when_natural", async () => {
+  // 準備
+  const { columnWidthLimit } = await loadLogic();
+  const base = {
+    visibleWidth: 360,
+    overflowing: true,
+    widths: [96, 288, 288],
+    pinned: [0],
+  };
+  // 実行・検証
+  expect(columnWidthLimit({ ...base, column: 1, natural: 1900 })).toBe(1900);
+  expect(columnWidthLimit({ ...base, column: 1, natural: 200 })).toBe(360);
+  expect(columnWidthLimit({ ...base, column: 0, natural: 1900 })).toBe(360);
 });
 
 /** つまみにキーを送信する */
@@ -4156,7 +4333,13 @@ test("test_attach_tables_when_sort_filter_states", async () => {
     ?.querySelector<HTMLButtonElement>(".mdmark-sort")
     ?.click();
   // 検証
-  expect(duplicateStates.size).toBe(0);
+  expect(
+    [...duplicateStates.values()].map(({ sort, filters, widths }) => ({
+      sort,
+      filters,
+      widths,
+    })),
+  ).toEqual([{ sort: undefined, filters: [], widths: [] }]);
 });
 
 // 列のキーの無い表は見出しの文字で記録する（正常系）
@@ -4788,4 +4971,464 @@ test("test_reveal_table_row_when_filtered", async () => {
   expect(moved).toBe(false);
   expect(pagerPage(root)).toBe(page);
   expect(onStateChange).toHaveBeenCalledTimes(calls);
+});
+
+/** アプリが行を処理する表の、行の値から `tr` の HTML を作る */
+const appRowsHtml = async (rows: string[][]): Promise<string> => {
+  const { renderPlainTable } = await import(
+    "../../../../src/table/table.part.ts"
+  );
+  const template = document.createElement("template");
+  template.innerHTML = renderPlainTable(appTableOptions({ rows }));
+  return template.content.querySelector("tbody")?.innerHTML ?? "";
+};
+
+/** アプリが行を処理する表の、描く指定（タイトルは文字、状態は候補で絞り込む） */
+const appTableOptions = ({
+  rows,
+  total = 5,
+}: {
+  rows: string[][];
+  total?: number;
+}) =>
+  unchecked<TableOptions>({
+    kind: "data",
+    features: ["sort", "pin", "filter", "resize", "count"],
+    columns: ["タイトル", "状態", "更新日", "備考"],
+    columnKeys: ["title", "state", "updated", "note"],
+    rows,
+    rowKeys: rows.map((row) => row[0] ?? ""),
+    filters: [
+      { column: 0, kind: "text" },
+      {
+        column: 1,
+        kind: "select",
+        options: ["未着手", "レビュー中", "完了", "保留"],
+      },
+    ],
+    wide: [3],
+    pressable: true,
+    pager: { page: 1, pageSize: 2, total },
+  });
+
+/** 1 ページ 2 行の、アプリが行を処理する表を描いて表の操作を付ける */
+const appTable = async ({
+  rows = [
+    ["R1", "レビュー中", "2026-11-20", "備考"],
+    ["R2", "完了", "2026-11-22", "備考"],
+  ],
+  total = 5,
+  processing = "app",
+}: {
+  rows?: string[][];
+  total?: number;
+  processing?: "app" | "element";
+} = {}) => {
+  const { renderPlainTable, renderTable } = await import(
+    "../../../../src/table/table.part.ts"
+  );
+  const { attachTables } = await loadTables();
+  const onStateChange = vi.fn();
+  const options = appTableOptions({ rows, total });
+  const root = createRootFromHtml(
+    renderTable({ ...options, body: renderPlainTable(options) }),
+  );
+  detachers.push(
+    attachTables({
+      root,
+      options: {
+        onStateChange,
+        rowProcessing: processing,
+        totalRows: total,
+      },
+    }),
+  );
+  const wrapper = elementOf({
+    value: root.querySelector(".mdmark-table"),
+    type: HTMLElement,
+  });
+  return { root, wrapper, onStateChange };
+};
+
+/** 本文の行のキーと、隠しているか・ページの外か */
+const rowStates = (root: HTMLElement): string[] =>
+  bodyRows(root).map(
+    (row) =>
+      `${row.dataset["key"] ?? ""}:${String(row.hidden)}:${String(row.classList.contains("is-page-hidden"))}`,
+  );
+
+// アプリが行を処理する表は、操作で行を並べ替えず隠さず、状態のみを通知する（正常系）
+test("test_attach_tables_when_app_rows", async () => {
+  // 準備
+  const { root, onStateChange } = await appTable();
+  const drawn = rowStates(root);
+  const range = pagerRange(root);
+  const heads = root.querySelectorAll("thead th");
+  // 実行: 更新日で並べ替える
+  heads[2]?.querySelector<HTMLButtonElement>(".mdmark-sort")?.click();
+  // 検証
+  expect(drawn).toEqual(["R1:false:false", "R2:false:false"]);
+  expect(rowStates(root)).toEqual(drawn);
+  expect(heads[2]?.getAttribute("aria-sort")).toBe("descending");
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+  // 実行: 状態を レビュー中 で絞り込む
+  heads[1]?.querySelector<HTMLButtonElement>(".mdmark-filter")?.click();
+  const drawer = defined(
+    root.querySelector<HTMLElement>(".mdmark-filter-drawer:not([hidden])"),
+  );
+  const candidates = [
+    ...drawer.querySelectorAll<HTMLInputElement>(
+      ".mdmark-filter-options input",
+    ),
+  ].map((input) => input.value);
+  findCheckbox({ drawer, text: "レビュー中" }).click();
+  // 検証
+  expect(candidates).toEqual(["未着手", "レビュー中", "完了", "保留"]);
+  expect(rowStates(root)).toEqual(drawn);
+  expect(onStateChange).toHaveBeenCalledTimes(2);
+  expect(countText(root)).toBe("5 件");
+  // 実行: 次のページへ移る
+  pagerButton({ root, action: "next" }).click();
+  // 検証
+  expect(range).toBe("5 件中 1〜2 件");
+  expect(pagerRange(root)).toBe("5 件中 3〜4 件");
+  expect(rowStates(root)).toEqual(drawn);
+  expect(onStateChange).toHaveBeenCalledTimes(3);
+});
+
+// アプリが行を処理する表は、戻す状態で全ページ数を超えた場合のみ 1 回通知する（正常系）
+test("test_attach_tables_when_app_page_clamped", async () => {
+  // 準備
+  const { root, wrapper, onStateChange } = await appTable();
+  const { captureTableState, restoreTableState } = await loadTables();
+  const state = captureTableState(wrapper);
+  // 実行
+  restoreTableState({ wrapper, state: { ...state, page: 9 } });
+  // 検証
+  expect(pagerPage(root)).toBe("3 / 3");
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+  // 実行
+  restoreTableState({ wrapper, state: { ...state, page: 3 } });
+  // 検証
+  expect(pagerPage(root)).toBe("3 / 3");
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+});
+
+// 上限まで狭めた列は、狭める前の幅で留まるかを判定する（正常系）
+test("test_attach_tables_when_capped_pinned", async () => {
+  // 準備
+  addStyles();
+  const { attachTables } = await loadTables();
+  const { root } = createRoot(
+    [
+      '<!-- table: {"kind": "data"} -->',
+      "",
+      "| 名前 | 説明 | 状態 | 更新日 |",
+      "| --- | --- | --- | --- |",
+      `| 表の幅 | ${wide(120)} | レビュー中 | 2026-11-20 |`,
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n"),
+  );
+  setRootWidth({ root, width: 390 });
+  detachers.push(attachTables({ root }));
+  const table = elementOf({
+    value: root.querySelector(".mdmark-table"),
+    type: HTMLElement,
+  });
+  await nextFrames();
+  const head = defined(root.querySelectorAll<HTMLElement>("thead th")[1]);
+  const pin = defined(head.querySelector<HTMLButtonElement>(".mdmark-pin"));
+  // 実行
+  pin.click();
+  // 検証
+  expect(head.classList.contains("is-capped")).toBe(true);
+  expect(stickyColumns(table)[1]).toBe(false);
+  expect(pin.classList.contains("is-unpinned")).toBe(true);
+  // 実行
+  setRootWidth({ root, width: 750 });
+  await nextFrames();
+  // 検証
+  expect(head.classList.contains("is-capped")).toBe(true);
+  expect(stickyColumns(table)[1]).toBe(true);
+  expect(pin.classList.contains("is-unpinned")).toBe(false);
+});
+
+// 描いたときの幅が上限より広い列も、表の操作を付けると上限まで狭める（正常系）
+test("test_attach_tables_when_capped_url", async () => {
+  // 準備
+  addStyles();
+  const { attachTables } = await loadTables();
+  const { root } = createRoot(
+    [
+      '<!-- table: {"kind": "data"} -->',
+      "",
+      "| 名前 | 参照先 |",
+      "| --- | --- |",
+      `| 表 | https://example.com/${"a".repeat(80)} |`,
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n"),
+  );
+  setRootWidth({ root, width: 390 });
+  // 実行
+  detachers.push(attachTables({ root }));
+  // 検証
+  const scroller = elementOf({
+    value: root.querySelector(".mdmark-table-scroll"),
+    type: HTMLElement,
+  });
+  const head = defined(root.querySelectorAll<HTMLElement>("thead th")[1]);
+  expect(head.classList.contains("is-capped")).toBe(true);
+  expect(head.offsetWidth).toBeLessThanOrEqual(scroller.clientWidth);
+  expect(
+    [...root.querySelectorAll("tbody td")].every(
+      (cell) => cell.scrollWidth <= cell.clientWidth,
+    ),
+  ).toBe(true);
+});
+
+/** 列の幅のつまみにキーを送り、その列の見出しのセルの幅を返却する */
+const pressWidthKey = ({
+  root,
+  column,
+  key,
+}: {
+  root: HTMLElement;
+  column: number;
+  key: string;
+}): number => {
+  const head = defined(root.querySelectorAll<HTMLElement>("thead th")[column]);
+  pressResizeKey({
+    handle: defined(head.querySelector<HTMLElement>(".mdmark-col-resize")),
+    key,
+  });
+  return head.offsetWidth;
+};
+
+/** 列ごとの見出しのセルの幅 */
+const allHeadWidths = (root: HTMLElement): number[] =>
+  [...root.querySelectorAll<HTMLElement>("thead th")].map(
+    (head) => head.offsetWidth,
+  );
+
+// つまみで変えた列の幅を記録し、描き直しで変えた列のみを戻す（正常系）
+test("test_attach_tables_when_widths_states", async () => {
+  // 準備
+  addStyles();
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(
+    () => undefined,
+  );
+  const { attachTables } = await loadTables();
+  const sortFilterStates: TableSortFilterStates = new Map();
+  /** 前の描画を片付けて描き直し、同じ記録で付ける */
+  const draw = (markdown: string): HTMLElement => {
+    for (const detach of detachers.splice(0)) {
+      detach();
+    }
+    removeRoots();
+    const { root } = createRoot(markdown);
+    setRootWidth({ root, width: 600 });
+    detachers.push(attachTables({ root, options: { sortFilterStates } }));
+    return root;
+  };
+  const first = draw(stateTable());
+  const drawn = allHeadWidths(first);
+  // 実行: 名前の列を 32px 広げて描き直す
+  pressWidthKey({ root: first, column: 0, key: "ArrowRight" });
+  const widened = pressWidthKey({
+    root: first,
+    column: 0,
+    key: "ArrowRight",
+  });
+  const second = draw(stateTable());
+  // 検証
+  expect(widened).toBe((drawn[0] ?? 0) + 32);
+  expect(allHeadWidths(second)).toEqual([widened, ...drawn.slice(1)]);
+  // 実行: 列を 1 つ加えた表に付ける
+  const added = draw(stateTable("備考"));
+  // 検証
+  expect(added.querySelector("th.is-resized")).toBeNull();
+  // 実行: 幅を戻してから描き直す
+  const third = draw(stateTable());
+  pressWidthKey({ root: third, column: 0, key: "Enter" });
+  const cleared = [...sortFilterStates.values()].map((state) => state.widths);
+  const fourth = draw(stateTable());
+  // 検証
+  expect(cleared).toEqual([[]]);
+  expect(allHeadWidths(fourth)).toEqual(drawn);
+  // 実行: 見出しが重なる表の 2 列目を広げて描き直す
+  sortFilterStates.clear();
+  const duplicated = [
+    '<!-- table: {"kind": "data"} -->',
+    "",
+    "| 名前 | 名前 |",
+    "| --- | --- |",
+    "| a | b |",
+    "",
+    "<!-- /table -->",
+    "",
+  ].join("\n");
+  const fifth = draw(duplicated);
+  const [other] = allHeadWidths(fifth);
+  const second2 = pressWidthKey({ root: fifth, column: 1, key: "ArrowRight" });
+  const recorded = [...sortFilterStates.values()].map((state) => state.widths);
+  const sixth = draw(duplicated);
+  // 検証
+  expect(recorded).toEqual([[{ column: 1, width: second2 }]]);
+  expect(allHeadWidths(sixth)).toEqual([other, second2]);
+});
+
+// 行と件数のみを置き換え、開いているドロワーと入力欄と横のスクロールの位置を保つ（正常系）
+test("test_replace_table_rows", async () => {
+  // 準備
+  addStyles();
+  const { replaceTableRows } = await loadTables();
+  const long = wide(40);
+  const { root, wrapper, onStateChange } = await appTable({
+    rows: [
+      ["R1", "完了", "2026-11-20", long],
+      ["R2", "完了", "2026-11-22", long],
+    ],
+    total: 40,
+  });
+  setRootWidth({ root, width: 400 });
+  await nextFrames();
+  const { drawer } = openDrawer(root);
+  const input = elementOf({
+    value: drawer.querySelector("input"),
+    type: HTMLInputElement,
+  });
+  input.focus();
+  input.value = "R";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.setSelectionRange(0, 0);
+  const scroller = elementOf({
+    value: root.querySelector(".mdmark-table-scroll"),
+    type: HTMLElement,
+  });
+  scroller.scrollLeft = 120;
+  onStateChange.mockClear();
+  // 実行
+  const replaced = replaceTableRows({
+    wrapper,
+    rowsHtml: await appRowsHtml([
+      ["R8", "完了", "2026-11-01", long],
+      ["R9", "完了", "2026-11-02", long],
+    ]),
+    totalRows: 12,
+  });
+  // 検証
+  expect(replaced).toBe(true);
+  expect(columnTexts({ root, column: 0 })).toEqual(["R8", "R9"]);
+  expect(pagerRange(root)).toBe("12 件中 1〜2 件");
+  expect(countText(root)).toBe("12 件");
+  expect(root.querySelector(".mdmark-filter-drawer:not([hidden])")).toBe(
+    drawer,
+  );
+  expect(document.activeElement).toBe(input);
+  expect([input.value, input.selectionStart]).toEqual(["R", 0]);
+  expect(scroller.scrollLeft).toBe(120);
+  expect(
+    bodyRows(root).every((row) =>
+      [...row.cells].every(
+        (...[cell, column]) => cell.dataset["col"] === String(column),
+      ),
+    ),
+  ).toBe(true);
+  expect(onStateChange).not.toHaveBeenCalled();
+});
+
+// 行のフォーカスを移し、全体の件数が減ったら最後のページに合わせて 1 回通知する（正常系）
+test("test_replace_table_rows_when_focus_and_clamp", async () => {
+  // 準備
+  const { captureTableState, replaceTableRows, restoreTableState } =
+    await loadTables();
+  const row = (key: string): string[] => [key, "完了", "2026-11-20", "備考"];
+  const { root, wrapper, onStateChange } = await appTable({
+    rows: [row("R5")],
+  });
+  restoreTableState({
+    wrapper,
+    state: { ...captureTableState(wrapper), page: 3 },
+  });
+  const focusFirst = (): void => {
+    const [first] = bodyRows(root);
+    if (first) {
+      first.tabIndex = 0;
+      first.focus();
+    }
+  };
+  focusFirst();
+  // 実行・検証: 同じキーの行へ移す
+  replaceTableRows({
+    wrapper,
+    rowsHtml: await appRowsHtml([row("R4"), row("R5")]),
+    totalRows: 5,
+  });
+  expect(document.activeElement).toBe(rowOf({ root, title: "R5" }));
+  // 実行・検証: 無ければ先頭の行へ移す
+  replaceTableRows({
+    wrapper,
+    rowsHtml: await appRowsHtml([row("R6"), row("R7")]),
+    totalRows: 5,
+  });
+  expect(document.activeElement).toBe(rowOf({ root, title: "R6" }));
+  expect(onStateChange).not.toHaveBeenCalled();
+  // 実行・検証: 0 行なら表を包む要素へ移し、最後のページに合わせる
+  replaceTableRows({ wrapper, rowsHtml: "", totalRows: 3 });
+  expect(document.activeElement).toBe(
+    root.querySelector(".mdmark-table-scroll"),
+  );
+  expect(pagerPage(root)).toBe("2 / 2");
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+});
+
+// app で付けていない表は置き換えない（異常系）
+test("test_replace_table_rows_when_not_app", async () => {
+  // 準備
+  const { replaceTableRows } = await loadTables();
+  const { root, wrapper } = await appTable({ processing: "element" });
+  const before = columnTexts({ root, column: 0 });
+  // 実行
+  const replaced = replaceTableRows({
+    wrapper,
+    rowsHtml: await appRowsHtml([["R9", "完了", "2026-11-20", "備考"]]),
+    totalRows: 1,
+  });
+  // 検証
+  expect(replaced).toBe(false);
+  expect(columnTexts({ root, column: 0 })).toEqual(before);
+});
+
+// セルの中身を差し替えてから列の幅を測り直す（正常系）
+test("test_replace_table_rows_when_measured_after_render", async () => {
+  // 準備
+  addStyles();
+  const { replaceTableRows } = await loadTables();
+  const { root, wrapper } = await appTable();
+  setRootWidth({ root, width: 1200 });
+  await nextFrames();
+  const head = defined(root.querySelectorAll<HTMLElement>("thead th")[3]);
+  const before = head.offsetWidth;
+  let link: HTMLElement | undefined;
+  // 実行
+  replaceTableRows({
+    wrapper,
+    rowsHtml: await appRowsHtml([["R9", "完了", "2026-11-20", "備考"]]),
+    totalRows: 1,
+    beforeMeasure: () => {
+      link = document.createElement("a");
+      link.textContent = "a".repeat(60);
+      bodyRows(root)[0]?.cells[3]?.replaceChildren(link);
+    },
+  });
+  // 検証
+  const linkWidth = link?.getBoundingClientRect().width ?? 0;
+  expect(linkWidth).toBeGreaterThan(before);
+  expect(
+    Number.parseFloat(head.style.getPropertyValue("--mdmark-auto-width")),
+  ).toBeGreaterThan(linkWidth);
 });

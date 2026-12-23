@@ -2,6 +2,7 @@ import { renderNotice } from "../shared/notice.part.ts";
 import {
   applyCellRenderers,
   attachTableRows,
+  cancelTableEdit,
   focusRowByKey,
   type MdmarkTableCellEditDetail,
   renderCellContent,
@@ -14,6 +15,7 @@ import {
   type MdmarkTableEditCaret,
   type MdmarkTableFeatures,
   type MdmarkTableRow,
+  type MdmarkTableRowProcessing,
   type MdmarkTableState,
   type MdmarkTableValue,
   type TableSpec,
@@ -24,6 +26,7 @@ import {
 import {
   attachTables,
   captureTableState,
+  replaceTableRows,
   restoreTableState,
   type TableState,
 } from "./table.interact.ts";
@@ -62,6 +65,8 @@ const PROPERTIES = [
   "state",
   "editCaret",
   "pageSize",
+  "rowProcessing",
+  "totalRows",
 ] as const;
 
 /** 編集した値の上書きのキー */
@@ -98,6 +103,30 @@ export class MdmarkTableElement extends BaseElement {
   #pageSize: number | null | undefined;
   /** 前の描画で使用した `pageSize`（指定し直したかを判定する） */
   #renderedPageSize: number | null | undefined;
+  #rowProcessing: MdmarkTableRowProcessing | undefined;
+  #totalRows: number | undefined;
+  /** 前の描画の後に、行と全体の件数のほかを代入したか（アプリが行を処理する表で、行だけを置き換えるかの判定に使用する） */
+  #structureChanged = true;
+
+  /** 並べ替え・絞り込み・ページ分けの担当（既定 `element`）。`app` は、アプリが処理した 1 ページ分の行を `rows` に、全てのページの行の数を `totalRows` に指定する */
+  get rowProcessing(): MdmarkTableRowProcessing | undefined {
+    return this.#rowProcessing;
+  }
+
+  set rowProcessing(value: MdmarkTableRowProcessing | undefined) {
+    this.#rowProcessing = value;
+    this.#changeStructure();
+  }
+
+  /** アプリが行を処理する表の、絞り込んだ後の全てのページの行の数 */
+  get totalRows(): number | undefined {
+    return this.#totalRows;
+  }
+
+  set totalRows(value: number | undefined) {
+    this.#totalRows = value;
+    this.scheduleRender();
+  }
 
   /** 1 ページの行数。`undefined`・`null` は区切らない */
   get pageSize(): number | null | undefined {
@@ -106,7 +135,7 @@ export class MdmarkTableElement extends BaseElement {
 
   set pageSize(value: number | null | undefined) {
     this.#pageSize = value;
-    this.scheduleRender();
+    this.#changeStructure();
   }
 
   /** 編集を始めたときの入力位置（列の `editCaret` が優先。既定 `select`） */
@@ -116,7 +145,7 @@ export class MdmarkTableElement extends BaseElement {
 
   set editCaret(value: MdmarkTableEditCaret | undefined) {
     this.#editCaret = value;
-    this.scheduleRender();
+    this.#changeStructure();
   }
 
   /** 列の定義 */
@@ -126,7 +155,7 @@ export class MdmarkTableElement extends BaseElement {
 
   set columns(value: MdmarkTableColumn[] | undefined) {
     this.#columns = value;
-    this.scheduleRender();
+    this.#changeStructure();
   }
 
   /** 行のデータ */
@@ -147,7 +176,7 @@ export class MdmarkTableElement extends BaseElement {
 
   set features(value: MdmarkTableFeatures | undefined) {
     this.#features = value;
-    this.scheduleRender();
+    this.#changeStructure();
   }
 
   /** 表の状態。代入するとその状態で描き直し、読み取ると今の状態を全てのキーで返却する（返却する値はコピー） */
@@ -164,7 +193,7 @@ export class MdmarkTableElement extends BaseElement {
   set state(value: MdmarkTableState | undefined) {
     this.#assignedState =
       value === undefined ? undefined : structuredClone(value);
-    this.scheduleRender();
+    this.#changeStructure();
   }
 
   /** その行を画面に入れてフォーカスを移す。表を描いていないときと無いキーは何もしない */
@@ -189,8 +218,15 @@ export class MdmarkTableElement extends BaseElement {
 
   /** 操作を解除する（要素の中身とプロパティは残す） */
   disconnectedCallback(): void {
+    this.#structureChanged = true;
     this.#detach?.();
     this.#detach = undefined;
+  }
+
+  /** 次の描画で表を作り直すことにして、描画を予約する */
+  #changeStructure(): void {
+    this.#structureChanged = true;
+    this.scheduleRender();
   }
 
   /** 描画を次のマイクロタスクに 1 回だけ予約する */
@@ -252,7 +288,12 @@ export class MdmarkTableElement extends BaseElement {
       state: this.#assignedState,
       editCaret: this.#editCaret,
       pageSize: this.#pageSize,
+      rowProcessing: this.#rowProcessing,
+      totalRows: this.#totalRows,
     });
+    if (issue === undefined && this.#replaceRows()) {
+      return;
+    }
     const { state, previousPage } = this.#stateToApply({
       columns: this.#columns,
       valid: issue === undefined,
@@ -271,17 +312,20 @@ export class MdmarkTableElement extends BaseElement {
       );
       return;
     }
-    const spec: TableSpec = {
-      columns: this.#columns,
-      rows: this.#editedRows(this.#rows),
-      features: this.#features,
-    };
+    this.#drawTable({ state, previousPage });
+  }
+
+  /** 要素の中に表を描いて操作を付け、状態を戻す */
+  #drawTable({
+    state,
+    previousPage,
+  }: {
+    state: TableState | undefined;
+    previousPage: number | undefined;
+  }): void {
+    const spec = this.#spec();
     const options = withColumnsFeature({
-      options: toTableOptions({
-        spec,
-        pinned: state?.pinned,
-        pageSize: this.#pageSize ?? undefined,
-      }),
+      options: this.#tableOptions({ spec, pinned: state?.pinned }),
       state,
     });
     const root = this.#container(
@@ -302,33 +346,89 @@ export class MdmarkTableElement extends BaseElement {
             this.#sendState(wrapper);
           },
           narrowTarget: this,
+          rowProcessing: this.#rowProcessing,
+          totalRows: this.#totalRows,
         },
       }),
       attachStickyRows(root),
-      attachTableRows({ wrapper, handlers: this.#handlers(spec) }),
+      attachTableRows({ wrapper, handlers: this.#handlers() }),
     ];
-    if (state) {
-      restoreTableState({ wrapper, state });
-    }
-    this.#afterRender({ wrapper, previousPage });
     this.#detach = () => {
       for (const detach of detachers.reverse()) {
         detach();
       }
     };
+    // 状態を戻す間の通知の受け取りで代入された値を次の描画で使用するため、戻す前に描いた記録をする
+    this.#assignedState = undefined;
+    this.#renderedPageSize = this.#pageSize;
+    this.#structureChanged = false;
+    if (state) {
+      restoreTableState({ wrapper, state });
+    }
+    this.#sendMovedPage({ wrapper, previousPage });
   }
 
-  /** 描いた後に、代入した状態と使用した `pageSize` を記録し、描いていた表から戻して今のページが変わったら `mdmark-table-state` を送信する */
-  #afterRender({
+  /** 今の列の定義・確定した編集を重ねた行・機能 */
+  #spec(): TableSpec {
+    return {
+      columns: this.#columns ?? [],
+      rows: this.#editedRows(this.#rows ?? []),
+      features: this.#features,
+    };
+  }
+
+  /** 表の部品の引数 */
+  #tableOptions({
+    spec,
+    pinned,
+  }: {
+    spec: TableSpec;
+    pinned?: string[] | undefined;
+  }): TableOptions {
+    return toTableOptions({
+      spec,
+      pinned,
+      pageSize: this.#pageSize ?? undefined,
+      rowProcessing: this.#rowProcessing,
+      totalRows: this.#totalRows,
+    });
+  }
+
+  /** アプリが行を処理する表で、行と全体の件数だけが代入し直されていれば、表を作り直さずに置き換える。置き換えたかを返却する */
+  #replaceRows(): boolean {
+    const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
+    if (
+      this.#rowProcessing !== "app" ||
+      this.#structureChanged ||
+      !this.#detach ||
+      !wrapper
+    ) {
+      return false;
+    }
+    cancelTableEdit({ wrapper });
+    const spec = this.#spec();
+    const template = document.createElement("template");
+    template.innerHTML = renderPlainTable(this.#tableOptions({ spec }));
+    return replaceTableRows({
+      wrapper,
+      rowsHtml: template.content.querySelector("tbody")?.innerHTML ?? "",
+      totalRows: this.#totalRows ?? 0,
+      beforeMeasure: () => {
+        applyCellRenderers({ wrapper, spec });
+      },
+    });
+  }
+
+  /** 描いていた表から戻して今のページが変わったら `mdmark-table-state` を送信する（アプリが行を処理する表は、`attachTables` の通知だけが送信する） */
+  #sendMovedPage({
     wrapper,
     previousPage,
   }: {
     wrapper: HTMLElement;
     previousPage: number | undefined;
   }): void {
-    this.#assignedState = undefined;
-    this.#renderedPageSize = this.#pageSize;
     if (
+      this.#rowProcessing !== "app" &&
       previousPage !== undefined &&
       captureTableState(wrapper).page !== previousPage
     ) {
@@ -381,15 +481,15 @@ export class MdmarkTableElement extends BaseElement {
   }
 
   /** 行のキーの入力行の指定（`features.add.keyTitle` を持たなければ `undefined`） */
-  #addInput(spec: TableSpec) {
-    const add = spec.features?.add;
+  #addInput() {
+    const add = this.#features?.add;
     if (!add?.keyTitle) {
       return undefined;
     }
     return {
       id: `${TABLE_ELEMENT_NAME}-add-${String(++addInputCounter)}`,
       keyTitle: add.keyTitle,
-      fields: shownFields(spec),
+      fields: shownFields(this.#columns ?? []),
       onSubmit: ({
         key,
         values,
@@ -402,7 +502,7 @@ export class MdmarkTableElement extends BaseElement {
           message = checkNewRowKey({
             key,
             values,
-            rows: spec.rows,
+            rows: this.#rows ?? [],
             validateKey: add.validateKey,
             emptyKeyMessage: add.emptyKeyMessage,
             duplicateKeyMessage: add.duplicateKeyMessage,
@@ -428,8 +528,10 @@ export class MdmarkTableElement extends BaseElement {
   }
 
   /** 行とセルの操作の通知先（要素のイベントを送信する） */
-  #handlers(spec: TableSpec) {
-    const rowOf = new Map(spec.rows.map((row) => [row.key, row]));
+  #handlers() {
+    // 行だけを代入し直した後も今の行を参照するよう、呼ぶたびに引く
+    const rowOf = (key: string): MdmarkTableRow | undefined =>
+      this.#rows?.find((row) => row.key === key);
     const readValue = ({
       key,
       column,
@@ -437,9 +539,9 @@ export class MdmarkTableElement extends BaseElement {
       key: string;
       column: number;
     }): MdmarkTableValue | string[] => {
-      const columnKey = spec.columns[column]?.key ?? "";
+      const columnKey = this.#columns?.[column]?.key ?? "";
       const edited = this.#edits.get(editKey({ row: key, column: columnKey }));
-      return edited ?? rowOf.get(key)?.values[columnKey] ?? null;
+      return edited ?? rowOf(key)?.values[columnKey] ?? null;
     };
     return {
       onRowClick: (key: string) => {
@@ -477,7 +579,7 @@ export class MdmarkTableElement extends BaseElement {
           }),
         );
       },
-      addInput: this.#addInput(spec),
+      addInput: this.#addInput(),
       renderCell: ({
         cell,
         key,
@@ -487,28 +589,30 @@ export class MdmarkTableElement extends BaseElement {
         key: string;
         column: number;
       }) => {
-        const definition = spec.columns[column];
-        const row = rowOf.get(key);
+        const definition = this.#columns?.[column];
+        const row = rowOf(key);
         if (definition?.render && row) {
           const value = readValue({ key, column });
           renderCellContent({
             cell,
             column: definition,
-            row: { key, values: { ...row.values, [definition.key]: value } },
+            row: this.#editedRows([row])[0] ?? row,
             value,
           });
         }
       },
       valueOf: readValue,
       editCaretOf: (column: number) =>
-        spec.columns[column]?.editCaret ?? this.#editCaret ?? "select",
+        this.#columns?.[column]?.editCaret ?? this.#editCaret ?? "select",
     };
   }
 }
 
 /** 表示している列のうち、行の追加の入力行に欄を配置する列のキーと列名 */
-const shownFields = (spec: TableSpec): Array<{ key: string; title: string }> =>
-  spec.columns
+const shownFields = (
+  columns: MdmarkTableColumn[],
+): Array<{ key: string; title: string }> =>
+  columns
     .filter((column) => column.hidden !== true && column.addInput !== false)
     .map((column) => ({ key: column.key, title: column.title }));
 

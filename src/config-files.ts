@@ -543,7 +543,7 @@ const isValidCode = ({
   return true;
 };
 
-/** 設定の `table` を検める。キーと値の構造でなければ、`pin` が `each` と `through` のどちらでもなければ、`pin_default` が真偽値でなければ、`long_column_min` が 0 より大きい有限の数でなければ、`schema` のずれを追加して `false` を返却する */
+/** 設定の `table` を検める。キーと値の構造でなければ、`pin` が `each` と `through` のどちらでもなければ、`pin_default` が真偽値でなければ、`long_column_min` が 0 より大きい有限の数でなければ、`column_max_ratio` が 0 より大きく 1 以下の数でなければ、`schema` のずれを追加して `false` を返却する */
 const isValidTable = ({
   value,
   file,
@@ -591,6 +591,37 @@ const isValidTable = ({
         where: "table.long_column_min",
         message:
           "`table.long_column_min` は 0 より大きい数で記載してください。",
+      }),
+    );
+    return false;
+  }
+  return isValidColumnMaxRatio({
+    value: value["column_max_ratio"],
+    file,
+    issues,
+  });
+};
+
+/** 設定の `table.column_max_ratio` を検める。あって 0 より大きく 1 以下の数でなければ、`schema` のずれを追加して `false` を返却する */
+const isValidColumnMaxRatio = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
+  if (
+    value !== undefined &&
+    (typeof value !== "number" || !(value > 0 && value <= 1))
+  ) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "table.column_max_ratio",
+        message:
+          "`table.column_max_ratio` は 0 より大きく 1 以下の数で記載してください。",
       }),
     );
     return false;

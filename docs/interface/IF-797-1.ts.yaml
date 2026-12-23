@@ -343,6 +343,37 @@ flows:
     test: test_normal_when_filled_view_printed
     refs:
       - SC-797-2#scenarios[正常シナリオ（ボードを要素の高さに収める）]
+  - name: 正常系（要素の高さに収めた表を境目の幅で描く）
+    summary: '`fill` の表形式の表は、1 列の幅の上限を適用する前と後の境目の幅でも、列の幅の計算を繰り返さずに描く'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。CSS で高さ 400px にし、`fill` を `true` にした要素を表形式に切り替え、要素の幅を境目の幅 W1・W2 とそれぞれの ±1px へ順に変える
+        notes: W1 は上限を適用しなくても表が収まる最小の要素の幅、W2 は上限を適用すると表が収まる最小の要素の幅。どちらも描いた表から求める
+      - name: 列名と項目
+        description: タイトル（全角 120 文字の文）・状態の 2 列の 40 件
+        notes: 40 行は 400px に収まらず、表の区画が縦にスクロールする
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: fill を指定し、表形式に切り替える
+        V->>A: 要素の高さに収まった表
+        A->>V: 要素の幅を境目の幅とその ±1px にする
+        V->>A: 幅ごとに 1 回の計算で列の幅を決めた表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 境目の幅とその ±1px の 6 通りとも、幅を変えてから 1 秒以内にページの別のボタンの押下に反応し、どの列の幅も 2 回以上変わらない
+      - どの幅でも、表の区画の下端が要素の下端を越えず、区画の `scrollHeight` が `clientHeight` より大きい
+    test: test_normal_when_filled_table_at_boundary_widths
+    refs:
+      - IF-793-1#constraints[どの幅でも応答する]
 idempotent: true
 side_effects: 要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
 callers:

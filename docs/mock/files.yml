@@ -2291,6 +2291,30 @@ files:
     visibility: internal
     description: '部品『comment-selection-actions』のモック: <mdmark-comments> の文字を選んだときに、コメントのボタンの直後に selectionActions のアイコンだけのボタンを並べる（動く見本・状態・長い名前・多い件数の折り返し・指定の誤りの通知）。部品の外観や状態を決めるときに参照する。'
     tags: [topic:モック, topic:コメント]
+  - path: pages/document/979/a-cap-column-width/index.html
+    visibility: internal
+    description: '#979 の画面のモックの案『a-cap-column-width』: 1 列の幅を、表の見える幅に割合（既定 0.8）を掛けた幅までに狭めて折り返す。割合・データの量・明暗を切り替える。画面の外観や振る舞いを決めるときに参照する。'
+    tags: [topic:モック, topic:テーブル]
+  - path: pages/document/979/index.md
+    visibility: internal
+    description: '#979（表の 1 列が画面の幅を超えないようにする）の画面のモックの案の一覧。案の内容を確認するときに参照する。'
+    tags: [topic:モック, topic:テーブル]
+  - path: refs/979/index.md
+    visibility: internal
+    description: '#979（表の 1 列が画面の幅を超えないようにする）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'
+    tags: [topic:モック, topic:テーブル]
+  - path: refs/979/assets/cap-column-width.js
+    visibility: internal
+    description: '#979 のモックが共通で読み込む素材: 配布物が決めた列の幅のうち、上限（表の見える幅 × 割合）を超える列の値を書き換え、つまみで見える幅より広げられるようにする。列の幅の上限の見本を変えるときに参照する。'
+    tags: [topic:モック, topic:テーブル]
+  - path: refs/979/assets/scene.js
+    visibility: internal
+    description: '#979 のモックが共通で読み込む素材: 画面の幅を超える列を持つ表と持たない表の文書を、データの量と明暗ごとに描く。見本の文書を変えるときに参照する。'
+    tags: [topic:モック, topic:テーブル]
+  - path: refs/979/assets/scene.css
+    visibility: internal
+    description: '#979 のモックが共通で読み込む素材: 画面の幅いっぱいに描く場面と、狭めた列のセルの折り返しの規則。見本の外観を変えるときに参照する。'
+    tags: [topic:モック, topic:テーブル]
   - path: pages/document/898/a-overlay/index.html
     visibility: internal
     description: '#898 の画面のモックの案『a-overlay』: 狭い幅で余白の列を幅 0 にして本文の列の右端に重ね、余白のマーカーを本文の右端の内側に出す。先頭へ戻るボタンの位置と表の中の行内のコードの折り返しも重ね、値の量・右側の目次・描く先の要素の幅を切り替える。画面の外観や振る舞いを決めるときに参照する。'
