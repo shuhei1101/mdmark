@@ -450,6 +450,62 @@ test("test_attach_parts_when_map_module_unavailable", async () => {
   expect(loggedText(spy)).toContain(url);
 });
 
+// map の図 1 件を描く処理が失敗すると、その範囲のみに通知ブロックを配置する（異常系）
+test("test_attach_parts_when_map_range_fails", async () => {
+  // 準備
+  const { attachParts } = await loadMountParts();
+  const { setPartModuleLoader } = await loadPartModules();
+  const { resolveConfig } = await import("../../../src/config.ts");
+  const failure = new Error("描けない図");
+  const detached = vi.fn();
+  setPartModuleLoader({
+    name: "map",
+    loader: () =>
+      Promise.resolve({
+        attachMap: ({
+          root,
+          hooks,
+        }: {
+          root: HTMLElement;
+          hooks?: { onError?: (error: unknown) => void };
+        }) => {
+          root
+            .querySelector("div.mdmark-map")
+            ?.replaceChildren(document.createElement("figure"));
+          hooks?.onError?.(failure);
+          return detached;
+        },
+      }),
+  });
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  const range =
+    '<div class="mdmark-map"><div class="mdmark-code"><pre><code>flowchart LR</code></pre></div></div>';
+  const root = createHost(range.repeat(2));
+  // 実行
+  const { detach } = attachParts({
+    root,
+    features: { map: true },
+    isCurrent: () => true,
+    warned: { missingStore: false },
+    config: resolveConfig({}),
+  });
+  await settlePart("map");
+  // 検証
+  const notices = root.querySelectorAll(".mdmark-notice");
+  expect(notices).toHaveLength(1);
+  expect(notices[0]?.textContent).toContain("この図を表示できません");
+  expect(notices[0]?.nextElementSibling?.matches("div.mdmark-code")).toBe(true);
+  expect(notices[0]?.closest(".mdmark-map")).toBe(
+    root.querySelectorAll(".mdmark-map")[1],
+  );
+  expect(spy).toHaveBeenCalledTimes(1);
+  expect(spy.mock.calls[0]).toContain(failure);
+  // 実行
+  detach();
+  // 検証
+  expect(detached).toHaveBeenCalledTimes(1);
+});
+
 // root の中に mountView・mountComments で付けた部品も削除する関数で片付け、root の外の部品は片付けない（正常系）
 test("test_attach_parts_when_parts_mounted_inside", async () => {
   // 準備

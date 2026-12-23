@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+import { runSteps } from "../../helpers/layout-steps.ts";
 import { ER, ER_DATA, mapRange } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
@@ -28,11 +29,13 @@ const setUp = async () => {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapEr({
-      range,
-      config: resolveConfig({}),
-      options: { args: parseMapArgs("").args },
-    }),
+    runSteps(
+      attachMapEr({
+        range,
+        config: resolveConfig({}),
+        options: { args: parseMapArgs("").args },
+      }),
+    ),
   );
   return root;
 };

@@ -8,6 +8,7 @@ import {
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { countLayouts, runSteps } from "../../helpers/layout-steps.ts";
 import {
   MINDMAP,
   MINDMAP_DATA,
@@ -70,14 +71,16 @@ const setUp = async ({
   if (width !== undefined) root.style.width = `${String(width)}px`;
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapMindmap({
-      range,
-      config: resolveConfig({ config: options.config ?? {} }),
-      options: {
-        args: parseMapArgs(options.args ?? "").args,
-        states,
-      },
-    }),
+    runSteps(
+      attachMapMindmap({
+        range,
+        config: resolveConfig({ config: options.config ?? {} }),
+        options: {
+          args: parseMapArgs(options.args ?? "").args,
+          states,
+        },
+      }),
+    ),
   );
   return root;
 };
@@ -447,4 +450,41 @@ test("test_attach_map_mindmap_when_entered_recorded", async () => {
     expect(call.urlState).toBe(false);
   }
   expect(replaceState).not.toHaveBeenCalled();
+});
+
+// 項目の数が増えても、レイアウトの計算の回数が増えない（正常系）
+test("test_attach_map_mindmap_when_many_items", async () => {
+  // 準備
+  const { attachMapMindmap } = await loadMindmapView();
+  const { parseMapArgs } = await loadSpec();
+  const { resolveConfig } = await loadConfig();
+  const attachItems = async (count: number) => {
+    const items = Array.from(
+      { length: count - 1 },
+      (...[, index]) => `    項目 ${String(index + 1)}\n`,
+    ).join("");
+    const root = createRootFromHtml(
+      renderDoc({
+        markdown: mapRange({ mermaid: `mindmap\n  root\n${items}` }),
+      }).html,
+    );
+    const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
+    const { result, layouts } = await countLayouts(() =>
+      runSteps(
+        attachMapMindmap({
+          range,
+          config: resolveConfig({}),
+          options: { args: parseMapArgs("").args, states: new Map() },
+        }),
+      ),
+    );
+    handles.push(result);
+    expect(root.querySelectorAll(".map-mindmap-item")).toHaveLength(count);
+    return layouts;
+  };
+  // 実行
+  const few = await attachItems(4);
+  const many = await attachItems(20);
+  // 検証
+  expect(many - few).toBeLessThan(16);
 });

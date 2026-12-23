@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+import { runSteps } from "../../helpers/layout-steps.ts";
 import {
   C4,
   C4_COMPONENT,
@@ -48,13 +49,15 @@ const setUp = async ({
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapC4({
-      range,
-      config: resolveConfig({}),
-      options: {
-        args: parseMapArgs(args ?? "").args,
-      },
-    }),
+    runSteps(
+      attachMapC4({
+        range,
+        config: resolveConfig({}),
+        options: {
+          args: parseMapArgs(args ?? "").args,
+        },
+      }),
+    ),
   );
   return root;
 };

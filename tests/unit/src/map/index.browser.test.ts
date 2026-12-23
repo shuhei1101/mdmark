@@ -1,10 +1,39 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
-import { CONFIG, DATA, FLOW, mapRange, SEQUENCE } from "../../helpers/map.ts";
+import {
+  addStyles,
+  createRootFromHtml,
+  removeRoots,
+} from "../../helpers/dom.ts";
+import { countLayouts } from "../../helpers/layout-steps.ts";
+import {
+  ARCH,
+  BLOCK,
+  C4,
+  C4_COMPONENT,
+  C4_CONTAINER,
+  C4_DEPLOYMENT,
+  C4_DYNAMIC,
+  CLASS,
+  CONFIG,
+  DATA,
+  ER,
+  FLOW,
+  GANTT,
+  GIT_GRAPH,
+  JOURNEY,
+  MINDMAP,
+  mapRange,
+  SEQUENCE,
+  STATE,
+  TIMELINE,
+} from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
 /** dist/map.js の入口を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMap = () => import("../../../../src/map/index.ts");
+/** `attachMap` の型 */
+type AttachMap = Awaited<ReturnType<typeof loadMap>>["attachMap"];
+
 const loadConfig = () => import("../../../../src/config.ts");
 
 const detachers: Array<() => void> = [];
@@ -567,4 +596,244 @@ test("test_diff_map_sources_when_kind_differs", async () => {
     "変更前の Mermaid を読み込めないため、差分を表示できません。",
   );
   expect(reasons[0]).not.toBe(reasons[1]);
+});
+
+// シーケンス図にも、読み取れない行の記載の警告・差分の凡例・Raw のボタン・ホイールの指定が付く（正常系）
+test("test_attach_map_when_sequence_decorated", async () => {
+  // 準備・実行
+  const { root: plain } = await attach(
+    "```mermaid\nsequenceDiagram\n  A->>B: 呼ぶ\n  A -> ->\n```\n",
+  );
+  const before = "sequenceDiagram\n  A->>B: 呼ぶ\n";
+  const decorated = await attachWithHooks({
+    markdown: mapRange({ mermaid: `${before}  B-->>A: 返す\n` }),
+    hooks: { before, raw: true, wheelZoom: true },
+  });
+  // 検証
+  const warnings = plain.querySelectorAll(".mdmark-map .mdmark-syntax-warning");
+  expect(warnings).toHaveLength(1);
+  expect(warnings[0]?.textContent).toContain("A -> ->");
+  const figure = decorated.querySelector("figure.mdmark-diagram");
+  expect(
+    figure?.querySelector(
+      '.mdmark-diagram-legend [data-sample="change-added"]',
+    ),
+  ).not.toBeNull();
+  expect(
+    figure?.querySelector(".mdmark-diagram-tools .mdmark-code-raw"),
+  ).not.toBeNull();
+  expect(figure?.hasAttribute("data-wheel-zoom")).toBe(true);
+});
+
+// 構成図がシーケンス図より後ろにある再生（正常系）
+test("test_attach_map_when_plays_over_later", async () => {
+  // 準備
+  const { root } = await attach(
+    `${mapRange({ mermaid: SEQUENCE, data: '{"version": 1, "plays_over": 2}' })}\n${mapRange({ mermaid: FLOW, data: DATA })}`,
+  );
+  const flow = root.querySelectorAll("figure.mdmark-diagram")[1];
+  const dimmed = (id: string) =>
+    flow?.querySelector(`[data-node="${id}"]`)?.classList.contains("map-dim");
+  // 実行
+  root.querySelector<HTMLElement>(".map-band-seg")?.click();
+  // 検証
+  expect([dimmed("user"), dimmed("mount")]).toEqual([false, false]);
+  expect([dimmed("marker"), dimmed("route")]).toEqual([true, true]);
+});
+
+/** 図の範囲ごとの、図の枠と元のコードブロックがあるか */
+const rangeStates = (root: HTMLElement) =>
+  [...root.querySelectorAll(".mdmark-map")].map((range) => ({
+    figure: range.querySelector("figure.mdmark-diagram") !== null,
+    code: range.querySelector("pre code") !== null,
+  }));
+
+/** 拡大のボタンで倍率の文字が変わるか */
+const zooms = (range: Element | undefined): boolean => {
+  const text = () => range?.querySelector('[data-tool="fit"]')?.textContent;
+  const before = text();
+  range?.querySelector<HTMLButtonElement>('[data-tool="in"]')?.click();
+  return text() !== before;
+};
+
+/** 図の番号 `number` の状態を読み込むと例外を投げる記録 */
+const failingStates = ({
+  number,
+  error,
+}: {
+  number: number;
+  error: Error;
+}): NonNullable<NonNullable<Parameters<AttachMap>[0]["hooks"]>["states"]> => {
+  const states: NonNullable<
+    NonNullable<Parameters<AttachMap>[0]["hooks"]>["states"]
+  > = new Map();
+  vi.spyOn(states, "get").mockImplementation((key) => {
+    if (key === String(number)) throw error;
+    return undefined;
+  });
+  return states;
+};
+
+// 1 件の図を描く処理が失敗しても、ほかの図は描き終える（異常系）
+test.each([{ number: 2 }, { number: 3 }])(
+  "test_attach_map_when_one_fails",
+  async ({ number }) => {
+    // 準備
+    const { attachMap } = await loadMap();
+    const { resolveConfig } = await loadConfig();
+    const root = createRootFromHtml(
+      renderDoc({
+        markdown: [FLOW, MINDMAP, SEQUENCE, FLOW]
+          .map((mermaid) => mapRange({ mermaid }))
+          .join("\n"),
+      }).html,
+    );
+    const error = new Error("描けない図");
+    const calls: Array<{ error: unknown; figures: number }> = [];
+    // 実行
+    const detach = attachMap({
+      root,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      hooks: {
+        states: failingStates({ number, error }),
+        onError: (received) => {
+          calls.push({
+            error: received,
+            figures: root.querySelectorAll("figure.mdmark-diagram").length,
+          });
+        },
+      },
+    });
+    // 検証
+    const ranges = [...root.querySelectorAll(".mdmark-map")];
+    expect(rangeStates(root)).toEqual(
+      ranges.map((...[, index]) =>
+        index === number - 1
+          ? { figure: false, code: true }
+          : { figure: true, code: false },
+      ),
+    );
+    expect(calls).toEqual([{ error, figures: 3 }]);
+    const drawn = ranges.filter((...[, index]) => index !== number - 1);
+    expect(drawn.map(zooms)).toEqual([true, true, true]);
+    // 実行
+    detach();
+    // 検証
+    expect(drawn.map(zooms)).toEqual([false, false, false]);
+  },
+);
+
+// 図の枠を書き込んだ後に失敗した範囲も、元のコードブロックに戻す（異常系）
+test("test_attach_map_when_fails_after_frame", async () => {
+  // 準備
+  const error = new Error("測れない枠");
+  const original = Object.getOwnPropertyDescriptor(
+    Element.prototype,
+    "clientWidth",
+  );
+  let failed = 0;
+  vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(
+    function (this: Element) {
+      if (
+        this.matches(".mdmark-diagram-viewport") &&
+        this.closest(".mdmark-map") === document.querySelector(".mdmark-map")
+      ) {
+        failed += 1;
+        throw error;
+      }
+      return Number(original?.get?.call(this));
+    },
+  );
+  const errors: unknown[] = [];
+  // 実行
+  const root = await attachWithHooks({
+    markdown: `${mapRange({ mermaid: FLOW })}\n${mapRange({ mermaid: FLOW })}`,
+    hooks: {
+      onError: (received) => {
+        errors.push(received);
+      },
+    },
+  });
+  // 検証
+  expect(failed).toBeGreaterThan(0);
+  expect(errors).toEqual([error]);
+  expect(rangeStates(root)).toEqual([
+    { figure: false, code: true },
+    { figure: true, code: false },
+  ]);
+  expect(zooms(root.querySelectorAll(".mdmark-map")[1])).toBe(true);
+});
+
+// onError を省くと、例外を投げ直す（異常系）
+test("test_attach_map_when_fails_without_on_error", async () => {
+  // 準備
+  const { attachMap } = await loadMap();
+  const { resolveConfig } = await loadConfig();
+  const root = createRootFromHtml(
+    renderDoc({
+      markdown: `${mapRange({ mermaid: FLOW })}\n${mapRange({ mermaid: FLOW })}`,
+    }).html,
+  );
+  const error = new Error("描けない図");
+  // 実行・検証
+  expect(() =>
+    attachMap({
+      root,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      hooks: { states: failingStates({ number: 1, error }) },
+    }),
+  ).toThrow(error);
+  const second = root.querySelectorAll(".mdmark-map")[1];
+  expect(second?.querySelector("figure.mdmark-diagram")).not.toBeNull();
+  expect(zooms(second)).toBe(false);
+});
+
+/** `<br>` を持つグループのタイトルとノードの名前を持つ構成図 */
+const BREAK_FLOW = `flowchart LR
+  subgraph g ["受付<br>窓口"]
+    a["問い合わせ<br>の<br>受け取り"]
+  end
+  a --> b["記録"]
+`;
+
+// どの種類の図も、図の数が増えてもレイアウトの計算の回数が比例して増えない（正常系）
+test.each([
+  { kind: "flowchart", mermaid: BREAK_FLOW },
+  { kind: "sequenceDiagram", mermaid: SEQUENCE },
+  { kind: "erDiagram", mermaid: ER },
+  { kind: "stateDiagram-v2", mermaid: STATE },
+  { kind: "classDiagram", mermaid: CLASS },
+  { kind: "architecture-beta", mermaid: ARCH },
+  { kind: "C4Context", mermaid: C4 },
+  { kind: "C4Container", mermaid: C4_CONTAINER },
+  { kind: "C4Component", mermaid: C4_COMPONENT },
+  { kind: "C4Dynamic", mermaid: C4_DYNAMIC },
+  { kind: "C4Deployment", mermaid: C4_DEPLOYMENT },
+  { kind: "mindmap", mermaid: MINDMAP },
+  { kind: "gantt", mermaid: GANTT },
+  { kind: "timeline", mermaid: TIMELINE },
+  { kind: "gitGraph", mermaid: GIT_GRAPH },
+  { kind: "journey", mermaid: JOURNEY },
+  { kind: "block-beta", mermaid: BLOCK },
+])("test_attach_map_when_many", async ({ kind, mermaid }) => {
+  // 準備
+  addStyles();
+  const { attachMap } = await loadMap();
+  const { resolveConfig } = await loadConfig();
+  const attachAll = async (count: number) => {
+    const root = createRootFromHtml(
+      renderDoc({ markdown: `${mapRange({ mermaid })}\n`.repeat(count) }).html,
+    );
+    const { result, layouts } = await countLayouts(() =>
+      attachMap({ root, config: resolveConfig({ config: { map: CONFIG } }) }),
+    );
+    detachers.push(result);
+    expect(root.querySelectorAll("figure.mdmark-diagram")).toHaveLength(count);
+    return layouts;
+  };
+  // 実行
+  const two = await attachAll(2);
+  const eight = await attachAll(8);
+  // 検証
+  expect(eight - two, kind).toBeLessThan(6);
 });

@@ -6,11 +6,13 @@ import {
   renderFlow,
 } from "../../../../src/diagram/diagram.part.ts";
 import { renderMermaidDiagram } from "../../../../src/diagram/mermaid.part.ts";
+import { runLayoutSteps } from "../../../../src/shared/layout-steps.logic.ts";
 import {
   addStyles,
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { countLayouts } from "../../helpers/layout-steps.ts";
 
 /** 図の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadDiagrams = () =>
@@ -943,4 +945,99 @@ test("test_attach_diagrams_when_fill_with_fit_min", async () => {
   expect(stageScale(root)).toBeLessThan(1);
   expect(stageScale(root)).toBeCloseTo(viewport.clientHeight / 1200, 2);
   expect(zoomText(root)).toBe("100%");
+});
+
+/** 幅 600px の描く先の要素に、幅 1100 の図を `count` 件だけ描く */
+const createManyDiagrams = (count: number): HTMLElement => {
+  const root = createRootFromHtml(
+    Array.from({ length: count }, (...[, index]) =>
+      mermaidFigure({ width: 1100, height: 400, id: `m${String(index)}` }),
+    ).join(""),
+  );
+  root.style.width = "600px";
+  root.style.setProperty("--mdmark-padding", "0");
+  return root;
+};
+
+/** 図ごとの、表示する枠の高さと中身の倍率 */
+const figureStates = (root: HTMLElement) =>
+  [...root.querySelectorAll<HTMLElement>("figure.mdmark-diagram")].map(
+    (figure) => ({
+      height: viewportOf(figure).clientHeight,
+      transform: figure.querySelector<HTMLElement>(".mdmark-diagram-stage")
+        ?.style.transform,
+    }),
+  );
+
+// 複数の図へまとめて付けても、レイアウトの計算の回数が図の数に比例しない（正常系）
+test("test_attach_diagrams_when_many", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const attachAll = async (count: number) => {
+    const root = createManyDiagrams(count);
+    const { result, layouts } = await countLayouts(() =>
+      attachDiagrams({ root, placement: "top" }),
+    );
+    detachers.push(result);
+    return { layouts, states: figureStates(root) };
+  };
+  // 実行
+  const one = await attachAll(1);
+  const two = await attachAll(2);
+  const six = await attachAll(6);
+  // 検証
+  expect(six.layouts).toBe(two.layouts);
+  expect(six.states).toEqual(Array.from({ length: 6 }, () => one.states[0]));
+});
+
+// 参加者の行を持つ図へまとめて付けても、計算の回数が図の数に比例せず、行を留める位置が図ごとに決まる（正常系）
+test("test_attach_diagram_steps_when_many", async () => {
+  // 準備
+  const { attachDiagramSteps } = await loadDiagrams();
+  const spacer = document.createElement("div");
+  spacer.style.height = "3000px";
+  detachers.push(() => {
+    spacer.remove();
+    window.scrollTo(0, 0);
+  });
+  /** 図ごとの留める位置（2em は文字の大きさ 20px で 40px） */
+  const topOf = (index: number) => (index % 2 === 0 ? 48 : 40);
+  const attachAll = async (count: number) => {
+    const roots = Array.from({ length: count }, (...[, index]) => {
+      const root = createSequenceRoot();
+      root.style.fontSize = "20px";
+      root.style.setProperty(
+        "--mdmark-sticky-top",
+        index % 2 === 0 ? "48px" : "2em",
+      );
+      return root;
+    });
+    document.body.append(spacer);
+    const { result, layouts } = await countLayouts(() =>
+      runLayoutSteps(
+        roots.map((root) =>
+          attachDiagramSteps({
+            root,
+            figure: root.querySelector("figure.mdmark-diagram") as HTMLElement,
+            placement: "bottom",
+          }),
+        ),
+      ),
+    );
+    detachers.push(...result);
+    return { layouts, roots };
+  };
+  // 実行
+  const two = await attachAll(2);
+  const six = await attachAll(6);
+  // 検証
+  expect(six.layouts).toBe(two.layouts);
+  for (const [index, root] of six.roots.entries()) {
+    const viewport = viewportOf(root);
+    window.scrollBy(0, viewport.getBoundingClientRect().top + 100);
+    window.dispatchEvent(new Event("scroll"));
+    const heads = root.querySelector(".mdmark-diagram-seq-heads");
+    const top = heads?.getBoundingClientRect().top ?? Number.NaN;
+    expect(Math.abs(top - topOf(index))).toBeLessThanOrEqual(1);
+  }
 });

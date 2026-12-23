@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import indexCss from "../../../../src/index.css?inline";
 import type { SideTocState } from "../../../../src/section/side-toc.interact.ts";
 import { wrapHtml } from "../../helpers/charts.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
@@ -1272,4 +1273,62 @@ test("test_markdown_file_name", async () => {
   expect(markdownFileName(" 手順. ")).toBe("手順.md");
   expect(markdownFileName(undefined)).toBe("document.md");
   expect(markdownFileName("***")).toBe("___.md");
+});
+
+// 右側の目次がある間のみ、描く先の要素に出し方の属性を付ける（正常系）
+test("test_attach_side_toc_when_attribute", async () => {
+  // 準備
+  const { attachSideToc } = await loadSideToc();
+  const attributeOf = (root: HTMLElement) =>
+    root.getAttribute("data-mdmark-side-toc");
+  const attachMode = ({
+    markdown,
+    mode,
+  }: {
+    markdown: string;
+    mode: "hover" | "fixed";
+  }) => {
+    const { root } = createRoot(markdown);
+    const { detach } = attachSideToc({
+      el: root,
+      mode,
+      sections: true,
+      state: createState(),
+    });
+    const attached = attributeOf(root);
+    detach();
+    return { attached, detached: attributeOf(root) };
+  };
+  const markdown = "# 手引き\n\n## 導入\n";
+  // 実行
+  const hover = attachMode({ markdown, mode: "hover" });
+  const fixed = attachMode({ markdown, mode: "fixed" });
+  const none = attachMode({ markdown: "段落だけ\n", mode: "hover" });
+  // 検証
+  expect(hover).toEqual({ attached: "hover", detached: null });
+  expect(fixed).toEqual({ attached: "fixed", detached: null });
+  expect(none).toEqual({ attached: null, detached: null });
+});
+
+// 右側の目次の有無を :has() で判定する規則が CSS に無い（正常系）
+test("test_attach_side_toc_when_css_judged_by_attribute", () => {
+  // 準備
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(indexCss);
+  const selectorsOf = (rules: CSSRuleList): string[] =>
+    [...rules].flatMap((rule) => [
+      ...(rule instanceof CSSStyleRule ? [rule.selectorText] : []),
+      ...("cssRules" in rule ? selectorsOf(rule.cssRules as CSSRuleList) : []),
+    ]);
+  // 実行
+  const selectors = selectorsOf(sheet.cssRules);
+  // 検証
+  expect(
+    selectors.filter((selector) =>
+      /:has\(\s*>\s*\.mdmark-side-toc(?![\w-])/.test(selector),
+    ),
+  ).toEqual([]);
+  expect(
+    selectors.some((selector) => selector.includes("[data-mdmark-side-toc]")),
+  ).toBe(true);
 });

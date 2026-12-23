@@ -818,6 +818,9 @@ files:
   - path: unit/helpers/index-fixtures.ts
     description: 単体テストが使用する、文書 3 つと用語 1 つを持つ見本の索引と本文を受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:フィクスチャ]
+  - path: unit/helpers/layout-steps.ts
+    description: 工程に区切った処理を最後まで進める処理と、レイアウトの計算の回数を数える処理を受け持ち、図の操作をまとめて付ける単体テストの準備や比べ方を変える際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:レイアウト]
   - path: unit/helpers/lazy.ts
     description: 実装が無い間もテストのファイルを読み込めるよう、import.meta.glob で実装を読み込む処理を受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vite]
@@ -1178,6 +1181,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:アイコン]
     related:
       - to: src/inline-icons.ts
+        type: tests
+  - path: unit/src/shared/layout-steps.logic.test.ts
+    description: 「複数の部品の処理を書き込みと読み取りにまとめて進める runLayoutSteps」を確認する単体テストで、layout-steps.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:レイアウト, topic:図]
+    related:
+      - to: src/shared/layout-steps.logic.ts
         type: tests
   - path: unit/src/shared/clipboard.interact.browser.test.ts
     description: 「クリップボードへ書き込む（表・行の URL・コードブロック・ファイルツリーが使用する）」を確認するブラウザで実行する単体テストで、clipboard.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -3098,12 +3107,6 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:カード]
     related:
       - to: src/card/card-grid.syntax.ts
-        type: tests
-  - path: unit/src/table/layout-steps.logic.test.ts
-    description: 「複数の表の処理を書き込みと読み取りにまとめて進める runLayoutSteps」を確認する単体テストで、layout-steps.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
-    tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:レイアウト]
-    related:
-      - to: src/table/layout-steps.logic.ts
         type: tests
   - path: unit/src/table/table-print.logic.test.ts
     description: '「印刷の「列名: 値」の並びの規則と、長い半角の単語の判定」を確認する単体テストで、table-print.logic.ts を変える際に、合わせて再確認するケースを探すために参照する。'

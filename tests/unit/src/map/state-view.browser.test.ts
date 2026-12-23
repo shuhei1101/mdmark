@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import { itemsOf } from "../../../checked.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+import { runSteps } from "../../helpers/layout-steps.ts";
 import { mapRange, STATE, STATE_DATA } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
@@ -34,13 +35,15 @@ const setUp = async (data = STATE_DATA) => {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapState({
-      range,
-      config: resolveConfig({}),
-      options: {
-        args: parseMapArgs('{"title": "作業の状態"}').args,
-      },
-    }),
+    runSteps(
+      attachMapState({
+        range,
+        config: resolveConfig({}),
+        options: {
+          args: parseMapArgs('{"title": "作業の状態"}').args,
+        },
+      }),
+    ),
   );
   return root;
 };
