@@ -18,6 +18,8 @@ export type ColumnMeasure = {
     /** セルの中身が入力欄の列か */
     input: boolean;
 };
+/** 行を分ける要素（この要素の後ろで行を変える） */
+export declare const LINE_BREAK_SELECTOR = "br, li, p";
 /** 行の元の列の位置のセル（列を並べ替えた後もセルの `data-col` で参照する。無ければ今の並びの位置） */
 export declare const cellOfColumn: ({ row, column, }: {
     row: HTMLTableRowElement;

@@ -30297,7 +30297,7 @@ function cloneNode(node2, recursive2 = false) {
     result = clone2;
   } else if (isDocument(node2)) {
     const children = recursive2 ? cloneChildren(node2.children) : [];
-    const clone2 = new Document(children);
+    const clone2 = new Document2(children);
     for (const child of children) {
       child.parent = clone2;
     }
@@ -30331,7 +30331,7 @@ function cloneChildren(childs) {
   }
   return children;
 }
-var Node2, DataNode, Text3, Comment3, ProcessingInstruction, NodeWithChildren, CDATA2, Document, Element2;
+var Node2, DataNode, Text3, Comment3, ProcessingInstruction, NodeWithChildren, CDATA2, Document2, Element2;
 var init_node = __esm({
   "node_modules/domhandler/dist/node.js"() {
     init_dist2();
@@ -30470,7 +30470,7 @@ var init_node = __esm({
         return 4;
       }
     };
-    Document = class extends NodeWithChildren {
+    Document2 = class extends NodeWithChildren {
       type = ElementType.Root;
       get nodeType() {
         return 9;
@@ -30540,7 +30540,7 @@ var init_dist3 = __esm({
       /** The elements of the DOM */
       dom = [];
       /** The root element for the DOM */
-      root = new Document(this.dom);
+      root = new Document2(this.dom);
       /** Called once parsing has completed. */
       callback;
       /** Settings for the handler. */
@@ -30579,7 +30579,7 @@ var init_dist3 = __esm({
       // Resets the handler back to starting state
       onreset() {
         this.dom = [];
-        this.root = new Document(this.dom);
+        this.root = new Document2(this.dom);
         this.done = false;
         this.tagStack = [this.root];
         this.lastNode = null;
@@ -33459,7 +33459,7 @@ var require_document = __commonJS({
     var Container2 = require_container();
     var LazyResult;
     var Processor2;
-    var Document3 = class extends Container2 {
+    var Document4 = class extends Container2 {
       constructor(defaults) {
         super({ type: "document", ...defaults });
         if (!this.nodes) {
@@ -33471,14 +33471,14 @@ var require_document = __commonJS({
         return lazy2.stringify();
       }
     };
-    Document3.registerLazyResult = (dependant) => {
+    Document4.registerLazyResult = (dependant) => {
       LazyResult = dependant;
     };
-    Document3.registerProcessor = (dependant) => {
+    Document4.registerProcessor = (dependant) => {
       Processor2 = dependant;
     };
-    module.exports = Document3;
-    Document3.default = Document3;
+    module.exports = Document4;
+    Document4.default = Document4;
   }
 });
 
@@ -37089,7 +37089,7 @@ var require_lazy_result = __commonJS({
   "node_modules/postcss/lib/lazy-result.js"(exports, module) {
     "use strict";
     var Container2 = require_container();
-    var Document3 = require_document();
+    var Document4 = require_document();
     var MapGenerator = require_map_generator();
     var parse15 = require_parse();
     var Result2 = require_result();
@@ -37607,7 +37607,7 @@ var require_lazy_result = __commonJS({
     module.exports = LazyResult;
     LazyResult.default = LazyResult;
     Root3.registerLazyResult(LazyResult);
-    Document3.registerLazyResult(LazyResult);
+    Document4.registerLazyResult(LazyResult);
   }
 });
 
@@ -37730,7 +37730,7 @@ var require_no_work_result = __commonJS({
 var require_processor = __commonJS({
   "node_modules/postcss/lib/processor.js"(exports, module) {
     "use strict";
-    var Document3 = require_document();
+    var Document4 = require_document();
     var LazyResult = require_lazy_result();
     var NoWorkResult = require_no_work_result();
     var Root3 = require_root();
@@ -37780,7 +37780,7 @@ var require_processor = __commonJS({
     module.exports = Processor2;
     Processor2.default = Processor2;
     Root3.registerProcessor(Processor2);
-    Document3.registerProcessor(Processor2);
+    Document4.registerProcessor(Processor2);
   }
 });
 
@@ -37793,7 +37793,7 @@ var require_postcss = __commonJS({
     var Container2 = require_container();
     var CssSyntaxError2 = require_css_syntax_error();
     var Declaration2 = require_declaration();
-    var Document3 = require_document();
+    var Document4 = require_document();
     var fromJSON2 = require_fromJSON();
     var Input2 = require_input();
     var LazyResult = require_lazy_result();
@@ -37852,12 +37852,12 @@ var require_postcss = __commonJS({
     postcss2.decl = (defaults) => new Declaration2(defaults);
     postcss2.rule = (defaults) => new Rule2(defaults);
     postcss2.root = (defaults) => new Root3(defaults);
-    postcss2.document = (defaults) => new Document3(defaults);
+    postcss2.document = (defaults) => new Document4(defaults);
     postcss2.CssSyntaxError = CssSyntaxError2;
     postcss2.Declaration = Declaration2;
     postcss2.Container = Container2;
     postcss2.Processor = Processor2;
-    postcss2.Document = Document3;
+    postcss2.Document = Document4;
     postcss2.Comment = Comment5;
     postcss2.Warning = Warning2;
     postcss2.AtRule = AtRule2;
@@ -66864,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.16.0+develop.03e343d";
+  return "v0.16.0+develop.563f52a";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -79705,6 +79705,8 @@ var sortedIndexes = ({
   widthRanges,
   autoWidths,
   capped,
+  printWidth,
+  printBreak,
   body,
   id,
   highlight,
@@ -79794,6 +79796,8 @@ var sortedIndexes = ({
         widthRanges,
         autoWidths,
         capped,
+        printWidth,
+        printBreak,
         body,
         id,
         highlight,
@@ -80405,8 +80409,8 @@ var renderTableBody = ({
   const footer = renderBodyFooter({ context, shownRows });
   const { button, menus } = menuParts(shownRows.length);
   const panel = options.copyFallback ? renderCopyPanel({ id: `${id}-panel`, ...options.copyFallback }) : "";
-  const tableHtml = `<table tabindex="0" aria-label="\u8868"${autoWidthAttribute(context.autoWidthOf)}><thead>${head}</thead><tbody>${body}${empty}</tbody>${footer}</table>`;
-  return `${panel}<div class="mdmark-table-scroll">${options.order ? reorderCellsHtml({ html: tableHtml, order: options.order }) : tableHtml}</div>${button}${addRowArea(options)}${menus}${drawers.join("")}`;
+  const tableHtml = `<table tabindex="0" aria-label="\u8868"${autoWidthAttribute(context.autoWidthOf)}${printWidthAttribute(context.printWidth)}><thead>${head}</thead><tbody>${body}${empty}</tbody>${footer}</table>`;
+  return `${panel}<div ${scrollerAttributes(context.printWidth)}>${options.order ? reorderCellsHtml({ html: tableHtml, order: options.order }) : tableHtml}</div>${button}${addRowArea(options)}${menus}${drawers.join("")}`;
 };
 var lastShownColumn = ({
   order,
@@ -80467,7 +80471,10 @@ var columnStateOf = ({
   wide,
   widths,
   autoWidths,
-  capped
+  capped,
+  printWidth,
+  printBreak,
+  long
 }) => {
   return {
     hidden: new Set(
@@ -80481,7 +80488,12 @@ var columnStateOf = ({
     autoWidthOf: new Map(
       (autoWidths ?? []).map((item) => [item.column, item.width])
     ),
-    cappedColumns: columnSet(capped)
+    cappedColumns: columnSet(capped),
+    printWidth,
+    printBreakColumns: columnSet(
+      printWidth === void 0 ? void 0 : printBreak
+    ),
+    printLongColumns: columnSet(printWidth === void 0 ? void 0 : long)
   };
 };
 var columnKeyAttribute = ({
@@ -80569,6 +80581,15 @@ var pinnedClasses = ({
   }
   return column === context.pinnedEdge ? ["is-pinned-col", "is-pinned-edge"] : ["is-pinned-col"];
 };
+var printClasses = ({
+  context,
+  column
+}) => {
+  return [
+    ...context.printBreakColumns.has(column) ? ["is-print-break"] : [],
+    ...context.printLongColumns.has(column) ? ["is-print-long"] : []
+  ];
+};
 var cellClass = ({
   context,
   column,
@@ -80583,6 +80604,7 @@ var cellClass = ({
     ...context.widthOf.has(column) ? ["is-resized"] : [],
     ...context.cappedColumns.has(column) ? ["is-capped"] : [],
     ...context.narrowHidden.has(column) ? ["is-narrow-hidden"] : [],
+    ...printClasses({ context, column }),
     ...extra
   ];
   const colorAttribute = color ? ` data-color="${color}"` : "";
@@ -80839,12 +80861,16 @@ var renderBodyCell = ({
     }),
     valueAttribute: ""
   };
-  const { spanAttribute, mergedHidden } = mergeAttributes({ context, cell: cell2 });
+  const { spanAttribute, mergedHidden, mergedClasses } = mergeAttributes({
+    context,
+    cell: cell2
+  });
   const classes = cellClass({
     context,
     column: index,
     extra: [
       ...spanAttribute ? ["is-merged"] : [],
+      ...mergedClasses,
       ...editableClasses({
         options: context.options,
         cell: {
@@ -80918,9 +80944,11 @@ var mergeAttributes = ({
   const { index, spans } = cell2;
   const merge2 = context.mergeColumns.indexOf(index);
   const span = merge2 >= 0 ? spans?.[merge2] : void 0;
+  const merged = span === 0 && !context.hidden.has(index);
   return {
     spanAttribute: span !== void 0 && span > 1 ? ` rowspan="${String(span)}"` : "",
-    mergedHidden: span === 0 && !context.hidden.has(index) ? " hidden" : ""
+    mergedHidden: merged ? " hidden" : "",
+    mergedClasses: merged && context.printWidth !== void 0 ? ["is-print-merged"] : []
   };
 };
 var totalsOf = ({ features, totals }) => {
@@ -81006,6 +81034,12 @@ var autoWidthAttribute = (autoWidthOf) => {
     0
   );
   return ` data-auto-width style="--mdmark-auto-table-width:${String(autoTotal)}px"`;
+};
+var scrollerAttributes = (printWidth) => {
+  return printWidth === void 0 ? 'class="mdmark-table-scroll"' : `class="mdmark-table-scroll is-print-container" style="--mdmark-print-width:${String(printWidth)}px"`;
+};
+var printWidthAttribute = (printWidth) => {
+  return printWidth === void 0 ? "" : ` data-print-width="${String(printWidth)}"`;
 };
 var reorderCellsHtml = ({
   html,
@@ -81135,6 +81169,8 @@ var treeContextOf = ({
   widthRanges,
   autoWidths,
   capped,
+  printWidth,
+  printBreak,
   body,
   id,
   highlight,
@@ -81221,6 +81257,8 @@ var treeContextOf = ({
       widthRanges,
       autoWidths,
       capped,
+      printWidth,
+      printBreak,
       body,
       id,
       highlight,
@@ -81485,6 +81523,8 @@ var renderTable = ({
   widthRanges,
   autoWidths,
   capped,
+  printWidth,
+  printBreak,
   body,
   highlight,
   rowColors,
@@ -81566,6 +81606,8 @@ var renderTable = ({
         widthRanges,
         autoWidths,
         capped,
+        printWidth,
+        printBreak,
         body,
         highlight,
         rowColors,
@@ -81607,7 +81649,7 @@ var renderTable = ({
     });
   }
   const kind = kindOption ?? "default";
-  const attributes = `${featureAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${columnAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}`;
+  const attributes = `${featureAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${columnAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}`;
   const inner = wrapCollapse({
     options: {
       tree,
@@ -81650,6 +81692,8 @@ var renderTable = ({
       widthRanges,
       autoWidths,
       capped,
+      printWidth,
+      printBreak,
       body,
       highlight,
       rowColors,
@@ -81728,6 +81772,8 @@ var renderTable = ({
       widthRanges,
       autoWidths,
       capped,
+      printWidth,
+      printBreak,
       body,
       highlight,
       rowColors,
@@ -81812,6 +81858,8 @@ var renderTable = ({
       widthRanges,
       autoWidths,
       capped,
+      printWidth,
+      printBreak,
       body,
       highlight,
       rowColors,
@@ -81922,6 +81970,8 @@ var featureAttributes = ({
   widthRanges,
   autoWidths,
   capped,
+  printWidth,
+  printBreak,
   body,
   id,
   highlight,
@@ -82013,6 +82063,8 @@ var featureAttributes = ({
         widthRanges,
         autoWidths,
         capped,
+        printWidth,
+        printBreak,
         body,
         id,
         highlight,
@@ -82051,7 +82103,7 @@ var featureAttributes = ({
         arrayValues
       }).map((total) => `${String(total.column)}:${total.calc}`)
     }
-  )}${pin}${unpin}${sortOrderAttribute({ features, filters: filtersOption, hide: hideOption, pin: pinOption, unpin: unpinOption, arrayColumns, kind, columns, rows, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, body, id, highlight, rowColors, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayValues })}`;
+  )}${pin}${unpin}${sortOrderAttribute({ features, filters: filtersOption, hide: hideOption, pin: pinOption, unpin: unpinOption, arrayColumns, kind, columns, rows, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, id, highlight, rowColors, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayValues })}`;
 };
 var columnAttributes = ({
   widthRanges,
@@ -82124,6 +82176,8 @@ var tableContent = ({
   widthRanges,
   autoWidths,
   capped,
+  printWidth,
+  printBreak,
   highlight,
   rowColors,
   pin,
@@ -82205,6 +82259,8 @@ var tableContent = ({
       widthRanges,
       autoWidths,
       capped,
+      printWidth,
+      printBreak,
       highlight,
       rowColors,
       pin,
@@ -82244,7 +82300,7 @@ var tableContent = ({
       arrayValues
     },
     id: id ?? "mdmark-table"
-  })}${pagerHtml}` : `<div class="mdmark-table-scroll">${body}</div>${addRowArea({ body, id, kind, features, columns, rows, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${pagerHtml}`;
+  })}${pagerHtml}` : `<div class="mdmark-table-scroll">${body}</div>${addRowArea({ body, id, kind, features, columns, rows, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${pagerHtml}`;
 };
 var wrapCollapse = ({
   options,
@@ -95415,6 +95471,9 @@ var KEY_STEPS2 = {
   ArrowDown: MEDIA_RESIZE.step
 };
 
+// src/table/table-width.interact.ts
+var LINE_BREAK_SELECTOR = "br, li, p";
+
 // src/markdown/pure-blocks.logic.ts
 var FIGURE_MARKS = {
   chart: "diagrams",
@@ -96277,6 +96336,13 @@ var renderQueue = Promise.resolve();
 // src/section/side-toc.interact.ts
 var CURRENT_LINE_RATIO = 0.25;
 var LINE_BAND_MARGIN = `0px 0px -${String((1 - CURRENT_LINE_RATIO) * 100)}% 0px`;
+
+// src/table/table-print.logic.ts
+var PRINT_WORD_CHARS = 32;
+var LONG_WORD = new RegExp(`[\\x21-\\x7e]{${String(PRINT_WORD_CHARS + 1)},}`);
+
+// src/table/table-print.interact.ts
+var WORD_BREAK_SELECTOR = `${LINE_BREAK_SELECTOR}, .mdmark-cell-chip`;
 
 // src/mount.ts
 var renderForMount = async ({
@@ -103121,7 +103187,7 @@ var CssSyntaxError = import_postcss.default.CssSyntaxError;
 var Declaration = import_postcss.default.Declaration;
 var Container = import_postcss.default.Container;
 var Processor = import_postcss.default.Processor;
-var Document2 = import_postcss.default.Document;
+var Document3 = import_postcss.default.Document;
 var Comment4 = import_postcss.default.Comment;
 var Warning = import_postcss.default.Warning;
 var AtRule = import_postcss.default.AtRule;
