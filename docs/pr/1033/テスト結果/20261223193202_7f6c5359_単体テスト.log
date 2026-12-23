@@ -2,7 +2,7 @@ $ npx vitest run --project unit tests/unit/scripts/skill-md.test.ts --reporter=v
 
  RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/docs-metadata-description-conventions
 
- ✓ |unit| tests/unit/scripts/skill-md.test.ts > test_render_skill_md 8ms
+ ✓ |unit| tests/unit/scripts/skill-md.test.ts > test_render_skill_md 9ms
  ✓ |unit| tests/unit/scripts/skill-md.test.ts > test_render_skill_md_with_arguments 2ms
  ✓ |unit| tests/unit/scripts/skill-md.test.ts > test_render_skill_md_when_not_skill 0ms
  ✓ |unit| tests/unit/scripts/skill-md.test.ts > test_write_skills 12ms
@@ -10,6 +10,6 @@ $ npx vitest run --project unit tests/unit/scripts/skill-md.test.ts --reporter=v
 
  Test Files  1 passed (1)
       Tests  5 passed (5)
-   Start at  19:27:34
-   Duration  129ms (tests 44%, import 35%, transform 18%, worker 4%)
+   Start at  19:32:03
+   Duration  135ms (tests 45%, import 34%, transform 18%, worker 4%)
 

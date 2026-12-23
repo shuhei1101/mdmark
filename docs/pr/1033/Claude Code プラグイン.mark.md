@@ -30,6 +30,13 @@
 
 スキルの文言はプラグインの配布で届くため、個別の反映作業は無い。
 
+## 設計書の確定コミット
+
+| 工程 | 範囲 | 補足 |
+| --- | --- | --- |
+| ドキュメント修正 | `f9dcd708..ad4c6bc8` | - |
+| ドキュメント修正 | `ad4c6bc8..7f6c5359` | レビューの指摘の修正 |
+
 ## テスト結果
 
 ### 単体
@@ -38,7 +45,7 @@
 
 | ファイル | メソッド | 変更種別 | 結果 | 補足 |
 | --- | --- | --- | --- | --- |
-| [tests/unit/scripts/skill-md.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/unit/scripts/skill-md.test.ts) | 全実行 | 実行のみ | ✓ | 5 テスト pass。`test_skill_md_matches_repository` を含む<br>`テスト結果/20261223192734_ad4c6bc8_単体テスト.log` |
+| [tests/unit/scripts/skill-md.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/unit/scripts/skill-md.test.ts) | 全実行 | 実行のみ | ✓ | 5 テスト pass。`test_skill_md_matches_repository` を含む<br>`テスト結果/20261223193202_7f6c5359_単体テスト.log` |
 
 <!-- /table -->
 
