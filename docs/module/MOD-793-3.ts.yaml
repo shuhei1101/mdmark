@@ -497,7 +497,7 @@ functions:
     scope: internal
     summary: 予約の一覧を取り出して空にし、全ての要素の `renderNow` の処理を `runLayoutSteps` でまとめて進める
     description: |-
-      要素ごとの処理は、例外を受け止める処理で包んでから指定する。例外を投げた要素は `discard` で片付け、ほかの要素の処理を続ける。
+      要素ごとの処理は、`guardSteps` で包んでから指定する。例外を投げた要素は `discard` で片付け、ほかの要素の処理を続ける。
       受け止めた例外は、全ての要素を描き終えた後に、起きた順に 1 件ずつ `reportError` で `window` の `error` イベントにする。
       一覧は描き始める前に空にするため、描く間に予約された要素は、次のマイクロタスクで描く。
     returns:
@@ -506,6 +506,7 @@ functions:
     side_effects: 要素の中身を書き換え、例外を `window` の `error` イベントで通知する
     callees:
       - MOD-1004-1#functions[runLayoutSteps]
+      - MOD-1004-1#functions[guardSteps]
     unit_tests:
       - name: test_render_reserved_when_many_elements
         case: 正常

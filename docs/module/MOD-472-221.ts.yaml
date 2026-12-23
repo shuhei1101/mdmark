@@ -122,7 +122,7 @@ functions:
 
       工程の途中で例外が起きた場合は、表とスクロールする場所の要素の監視を止め、付けた属性と CSS 変数を取り除いてから例外を投げる。
 
-      表とスクロールする場所の要素の大きさは、モジュールに 1 つの `ResizeObserver` で監視し、全ての `root` で共有する。監視する要素ごとに、大きさが変わった場合に進める処理を `Map` に記録する。通知では、同じフレームで大きさが変わった要素の処理を重なりを除いて集め、同じ工程を `runLayoutSteps` でまとめて進める（付けた直後の通知でも、レイアウトの計算の回数を要素の数に比例させない）。解除した `root` の処理のみを記録から取り除き、記録が空になった要素の監視を止める。監視する要素が無くなったら、`ResizeObserver` も取り除く。
+      表とスクロールする場所の要素の大きさは、モジュールに 1 つの `ResizeObserver` で監視し、全ての `root` で共有する。監視する要素ごとに、大きさが変わった場合に進める処理を `Map` に記録する。通知では、同じフレームで大きさが変わった要素の処理を重なりを除いて集め、同じ工程を `runLayoutSteps` でまとめて進める（付けた直後の通知でも、レイアウトの計算の回数を要素の数に比例させない）。例外を投げた処理は `guardSteps` でその処理のみを終え、全て進めた後に `reportError` で通知する。解除した `root` の処理のみを記録から取り除き、記録が空になった要素の監視を止める。監視する要素が無くなったら、`ResizeObserver` も取り除く。
       スクロールでは、`script` の全ての表の 4 と 5 をまとめて進める。
     side_effects: 留める要素の属性と表の CSS 変数を書き換え、`window` の `scroll`・`resize` を受け取る
     args:
@@ -158,12 +158,19 @@ functions:
         condition: 表を 1 つずつ持つ 2 つの要素に付け、1 つ目のみを解除して、両方の表に行を 1 行加える
         mock: '`CSS.supports` を `true` を返却する関数に差し替える'
         expected: 2 つ目の `--mdmark-sticky-head-max` が大きくなり、1 つ目は値を持たない
+      - name: test_attach_sticky_rows_steps_when_notification_failed
+        case: 異常
+        summary: 1 つの表の再計算が失敗しても、ほかの表の再計算を続け、例外を通知する
+        condition: 表を 1 つずつ持つ 2 つの要素に付けて 2 フレーム待ち、両方の表に行を 1 行加える
+        mock: '`CSS.supports` を `true` を返却する関数に差し替える。付けた後に、1 つ目の `thead` の `getBoundingClientRect` を例外を投げる関数に差し替える。`window` の `error` イベントを記録する'
+        expected: 2 つ目の `--mdmark-sticky-head-max` が大きくなり、`error` イベントが投げた例外で 1 回届く
     callees:
       - MOD-472-371#functions[stickyTopSteps]
       - MOD-472-218#functions[stickyShift]
       - MOD-472-218#functions[stickyRange]
       - MOD-1004-1#functions[joinLayoutSteps]
       - MOD-1004-1#functions[runLayoutSteps]
+      - MOD-1004-1#functions[guardSteps]
     refs:
       - to: IF-793-1
         item: constraints[複数の表をまとめて描く]

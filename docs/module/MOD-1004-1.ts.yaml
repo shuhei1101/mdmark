@@ -116,10 +116,33 @@ functions:
         item: constraints[複数の表をまとめて描く]
         type: requires
         when: 関数 `joinLayoutSteps` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「複数の表をまとめて描く」を守っているかを確認する。
+  - name: guardSteps
+    title: 処理の例外を受け止める
+    container: src/shared/layout-steps.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 処理が投げた例外を `onError` に指定して、その処理のみを終える
+    description: '`runLayoutSteps`・`joinLayoutSteps` でまとめたほかの処理を止めないように、呼ぶ側が処理ごとに包んでから指定する。通知と片付けは `onError` が受け持つ。'
+    args:
+      - name: params
+        type: '{ steps: LayoutSteps<unknown>; onError: (error: unknown) => void }'
+        required: true
+        description: 工程に区切った処理と、投げた例外を受け取る関数
+    returns:
+      type: LayoutSteps<void>
+      description: 例外を投げない、工程に区切った処理
+    unit_tests:
+      - name: test_guard_steps
+        case: 正常
+        summary: 例外を投げた処理のみを終えて通知し、ほかの処理を最後まで進める
+        condition: 読み取りの工程で例外を投げる処理と、3 工程の処理 `b` をそれぞれ包み、`runLayoutSteps` に指定する
+        mock: なし
+        expected: '`onError` が投げた例外で 1 回呼ばれ、`b` の 3 工程が全て記録される'
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `guardSteps` | 例外・受け止める・guard・失敗・工程 | `guardRangeSteps`（`src/map/index.ts`） | 別に新規作成する。`guardRangeSteps` は、図の範囲を元のコードブロックに戻す処理と、図の失敗の一覧に結び付いている。表の描画と見出し行の固定の 2 箇所が使用する |
     | `joinLayoutSteps` | まとめる・合流・join・merge・工程 | `runLayoutSteps`（このファイル） | 既存を分ける。`runLayoutSteps` のまとめて進める処理を、工程の種類を外へ `yield` する処理に分け、まとめた処理をさらに外の処理とまとめられるようにする。`runLayoutSteps` は、この処理を最後まで進めるだけにする |
     | `LayoutSteps`・`runLayoutSteps` | 工程・まとめて・交互に・計測・Generator・yield・requestAnimationFrame | `measureGroups`（`src/table/table-width.interact.ts`）・スクロールを 1 フレームにまとめる処理（`table-sticky.interact.ts`・`margin.ts` など） | 別に新規作成する。`measureGroups` は計測用の要素の配置と取得のみをまとめ、ほかの書き込みと読み取りを持たない。1 フレームにまとめる処理は、同じ処理の繰り返しを間引くもので、別々の処理の書き込みと読み取りをまとめない |
 tags:
