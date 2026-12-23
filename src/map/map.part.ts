@@ -3999,7 +3999,7 @@ const textRect = ({ x, y, w, lines = 1 }: PlacedText): Rect => ({
 /**
  * 関係のラベルの置き場所。両端を除いた区間を長い順に、区間の中ほど → 4 分の 1 → 4 分の 3 の位置で、
  * 縦の区間なら右 → 左、横の区間なら上 → 下を試し、避ける矩形のどれとも重ならない最初の置き場所にする。
- * 全て重なるときは両端の区間も同じく試し、それも重なるときは無し
+ * 全て重なるときは、改行を持つラベルのみ両端の区間も同じく試し、それも重なるときは無し
  */
 const classLabelPlace = ({
   points,
@@ -4010,6 +4010,7 @@ const classLabelPlace = ({
 }):
   | { at: Point; left: number; anchor: "start" | "middle" | "end" }
   | undefined => {
+  const { width, lines } = label;
   const inner = points.slice(1, -1);
   const first = defined(points[0]) satisfies Point;
   const last = defined(points[points.length - 1]) satisfies Point;
@@ -4028,13 +4029,14 @@ const classLabelPlace = ({
               .slice(0, -1)
               .map((...[a, at]) => [a, defined(inner[at + 1]) satisfies Point]),
           ),
-          ...byLength([
-            [first, innerFirst],
-            [innerLast, last],
-          ]),
+          ...(lines > 1
+            ? byLength([
+                [first, innerFirst],
+                [innerLast, last],
+              ])
+            : []),
         ]
       : [[first, last]];
-  const { width, lines } = label;
   const gap = MAP_CLASS.labelGap;
   // 縦の区間の横に置くラベルは、行の並びの中央を区間の位置に合わせる
   const middle = 4 + ((lines - 1) * MAP_ER.labelLine) / 2;
