@@ -2350,7 +2350,7 @@ files:
     description: テストが参照する、移行の手順のスクリプトを持つリポジトリの移行の手順のフォルダ（`migrations/next/` か `migrations/v{バージョン}/`）を探す処理を受け持ち、テストが移行の手順を参照する場所を変える際に読む。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行]
   - path: unit/migrations-dir.test.ts
-    description: 「移行の手順のスクリプトを持つフォルダを探す」を確認する単体テストで、migrations-dir.ts を変えたときに、合わせて修正するケースを探す際に読む。
+    description: 「移行の手順のスクリプトを持つフォルダを探す」を確認する単体テストで、migrations-dir.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行]
     related:
       - to: tests/migrations-dir.ts
@@ -2818,7 +2818,7 @@ files:
       - to: src/comments/margin.ts
         type: tests
   - path: unit/src/config-files.test.ts
-    description: 「モジュール構成『ライブラリ本体 / 設定を重ねて読み込む』」を確認する単体テストで、config-files.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「端末の設定と上のフォルダの設定ファイルを探して重ね、設定の構造を検査する処理」を確認する単体テストで、config-files.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:設定]
     related:
       - to: src/config-files.ts
