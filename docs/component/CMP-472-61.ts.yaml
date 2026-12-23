@@ -1858,16 +1858,16 @@ states:
       - name: printBreak
         value: '[2,3]'
   - name: PrintStackedMixed
-    description: 印刷の媒体・画面の幅 718px で、行見出し・縦の結合・長文の列・隠した列・集計の行を持つ表を段に並べる。行見出しに列名が出て、結合した 2 行目にも地域が出て、説明は行の幅いっぱいに広がる。隠した備考の列は出さず、集計の行は計算の名前と件数のみを並べる
+    description: 印刷の媒体・画面の幅 718px で、行見出し・縦の結合・長文の列・隠した列・集計の行を持ち、支店を札幌と仙台で絞り込んだ表を段に並べる。絞り込みで隠した東京の行と、一致する行が無いときの通知の行は出さない。行見出しに列名が出て、結合した 2 行目にも地域が出て、説明は行の幅いっぱいに広がる。隠した備考の列は出さず、集計の行は計算の名前と件数のみを並べる
     args:
       - name: kind
         value: data
       - name: features
-        value: '["sort","columns","total"]'
+        value: '["sort","filter","columns","total"]'
       - name: columns
         value: '["地域","支店","件数","説明","備考"]'
       - name: rows
-        value: '[["東日本","札幌","14","受付で本人の確認を済ませた後に、申し込みの内容と受け取りの方法を順に確かめ、変更がある場合は窓口の担当へ伝えて控えを受け取る","控えあり"],["東日本","仙台","11","受け取りの日時と場所を決めて、当日に必要な書類と控えをそろえて持参する","控えなし"]]'
+        value: '[["東日本","札幌","14","受付で本人の確認を済ませた後に、申し込みの内容と受け取りの方法を順に確かめ、変更がある場合は窓口の担当へ伝えて控えを受け取る","控えあり"],["東日本","仙台","11","受け取りの日時と場所を決めて、当日に必要な書類と控えをそろえて持参する","控えなし"],["東日本","東京","40","窓口で控えを受け取る","控えあり"]]'
       - name: rowHeader
         value: '1'
       - name: mergeColumns
@@ -1882,6 +1882,10 @@ states:
         value: '900'
       - name: printBreak
         value: '[3]'
+      - name: filters
+        value: '[{"column":1,"kind":"select"}]'
+      - name: filterValues
+        value: '[{"column":1,"values":["札幌","仙台"]}]'
   - name: PrintStackedEmpty
     description: 印刷の媒体・画面の幅 718px で、本文の行が無い表。列名のみを折り返して並べる
     args:
@@ -2762,6 +2766,7 @@ notes:
     | 表の組み | ほかの列 | `white-space: nowrap` |
     | 段の並び | 表と見出し行 | `table`・`tbody`・`tfoot` をブロックにし、`thead` を出さない。表の中の行の間で改ページできる（`break-inside: auto`） |
     | 段の並び | 行 | `display: grid`・`repeat(auto-fill, minmax(10em, 1fr))`・間隔 0.4em 1em・余白 0.6em 0.75em、下に `--mdmark-color-border` の 1px の線。行の途中で改ページしない |
+    | 段の並び | 画面で隠している行（絞り込みで一致しない行・ほかのページの行・出していない通知と集計の行） | 出さない。`grid`・`flex` の指定が `hidden` 属性の既定の `display: none` より優先されるため、隠している行を指定の対象から除く |
     | 段の並び | セル（行見出しの `th` を含む） | 上下の余白 0.15em、枠線なし、左寄せ。中身は任意の位置で折り返す |
     | 段の並び | 列名 | 値の上に `data-label` を `--mdmark-color-muted`・0.85em・太さ 600 で出す |
     | 段の並び | `long` の列・列と 1 対 1 でない行のセル | 行の幅いっぱいの 1 段 |
@@ -2770,9 +2775,14 @@ notes:
     | 段の並び | 本文の行が無い表 | `thead` の最下段の見出しのみを、間隔 0.25em 1em で折り返して並べる。面の色と枠線を付けない |
     | 縦 1 列の並び | 行見出し・結合で隠したセル | 段の並びと同じく列名と値を出す。ほかは今の外観のまま |
 
-    `printWidth` の表は、`table` に `data-print-width="{printWidth}"`、`printBreak` の列の `th`・`td` に class `is-print-break`、結合で隠したセルに class `is-print-merged` を持ち、表を囲む要素の末尾に `<style class="mdmark-table-print">` を持つ。
-    表を包む要素を `container-type: inline-size` の `mdmark-print-table` にし、`<style>` が `@media print and (min-width: 40.01rem)` の `@container mdmark-print-table (width < {printWidth}px)` で段の並びを適用する。コンテナクエリの条件に CSS 変数を使用できないため、表ごとに幅を埋め込む。
-    コンテナクエリに対応しないブラウザ（非機能要件の動作環境に含まれる Chrome 99〜104・Firefox 98〜109）と、ページの CSP が `<style>` を拒否する場合は、`printWidth` を付けず、全てのセルを折り返す表の組みにする。
+    `printWidth` の表は、`table` に `data-print-width="{printWidth}"`、`printBreak` の列の `th`・`td` に class `is-print-break`、結合で隠したセルに class `is-print-merged` を持つ。
+    段の並びは、表を包む要素をコンテナ（`mdmark-print-table`）にし、`@media print and (min-width: 40.01rem)` の `@container mdmark-print-table (width < {printWidth}px)` の規則で適用する。条件に CSS 変数を使用できないため、`printWidth` の値ごとに規則を作る。
+
+    - 規則は `CSSStyleSheet` に入れ、表の属するルート（document か shadow root）の `adoptedStyleSheets` に加え、印刷の後に取り除く。`<style>` 要素は、ページの CSP が拒否する場合があるため使用しない
+    - 規則は `@layer mdmark` の中に入れ、利用側がレイヤーの外に記載した印刷の CSS を優先させる
+    - `container-type: inline-size` は、印刷の媒体で `printWidth` を持つ表を包む要素のみに指定する。中身の幅が親へ伝わらず、中身で幅が決まる親（flex の項目など）の中で幅が 0 になるため、同じ要素に `contain-intrinsic-inline-size: {printWidth}px` と `min-inline-size: 0` を指定する
+
+    コンテナクエリか `adoptedStyleSheets` に対応しないブラウザ（非機能要件の動作環境に含まれる Chrome 99〜104・Firefox 98〜109）では、`printWidth` を付けず、全てのセルを折り返す表の組みにする。
 
     モックは `docs/mock/pages/document/1016/c-grid/` と `docs/mock/refs/1016/assets/print-table.css`。
 tags:
