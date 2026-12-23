@@ -842,7 +842,7 @@ elements:
       - name: default
         value: docs/component/CMP-531-1.ts#（`collapsed`・`entered`・`selected` は sessionStorage とクエリ文字列 `map-{図の番号}` の状態）
     position: 描く先の要素
-    description: map の範囲の `erDiagram` を、列の行を持つテーブルのノードと分類のグループにして自動配置した ER 図。補足に `walkthroughs` があれば、図の枠の下に要素「map の案内の帯」を配置する
+    description: map の範囲の `erDiagram` を、列の行を持つテーブルのノードと、分類・`subgraph` のグループにして自動配置した ER 図。補足に `walkthroughs` があれば、図の枠の下に要素「map の案内の帯」を配置する
     visible_when: '`map` がオンで、map の範囲に `erDiagram` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
     action: 要素「map の構成図」と同じ図の枠の操作に加え、テーブルの開閉のボタンで列を開閉する。2 つのテーブルを押すと経路を残し、行が増える旨のマーカーにフォーカスすると説明を出す
     refs:
@@ -1464,11 +1464,11 @@ elements:
       本文の欄は空で保存できない（空のときは空の通知を出して本文の欄へフォーカスを移す）
     io: input
     type: 文字列
-    visible_when: コメントのボタンを押してから、保存できるかキャンセル・Esc で閉じるまで
+    visible_when: コメントのボタンを押してから、保存できるかキャンセル・Esc・外側の押下で閉じるまで
     autofocus: true
     initial_value: 空
     target: コメントを付ける.request.store（`save` の `comment.body`。`quote`・`prefix`・`suffix` は選んだ範囲から作る）
-    action: 「コメントを保存」で保存し、待つ間は保存のボタンを押せなくして `保存しています…` にする。保存できたら入力欄を閉じ、選んだ文字をマーカーで包んでマーカーへフォーカスを移す。保存できないときは入力欄と本文を残す。キャンセルか Esc で閉じ（本文があるときは `記載したコメントを捨てて閉じますか？` を確認する）、外側の押下では閉じない
+    action: 「コメントを保存」で保存し、待つ間は保存のボタンを押せなくして `保存しています…` にする。保存できたら入力欄を閉じ、選んだ文字をマーカーで包んでマーカーへフォーカスを移す。保存できないときは入力欄と本文を残す。キャンセル・Esc・外側の押下で閉じる（本文があるときは `記載したコメントを捨てて閉じますか？` を確認し、捨てないときは入力欄を残して本文の欄へフォーカスを移し、押した先を実行しない）。保存を待つ間は閉じず、確認も出さない
     action_ref: IF-472-27#
     refs:
       - to: IF-472-35
@@ -1479,10 +1479,10 @@ elements:
     notes:
       エラーメッセージ: '本文が空: `コメントを記載してから保存してください。` / 保存できない: `コメントを保存できませんでした。記載したコメントは残っています。もう一度「コメントを保存」を押してください。`（理由は `console.error` に出す）'
     close:
-      outside_click: none
+      outside_click: confirm
       escape: confirm
     initial_focus: 本文の欄
-    return_focus: 保存したときはコメントのマーカー
+    return_focus: 保存したときはコメントのマーカー。キャンセルと Esc ではコメントのボタン。外側の押下では戻さない
     modal: false
   - name: コメントのマーカー
     id: comment-mark
@@ -1540,7 +1540,7 @@ elements:
     io: input
     visible_when: マーカーを押してから閉じるまで
     target: 文書を描く.request.commentStore（「保存」で `update` の `body`、確認の「削除」で `remove`）
-    action: 閉じるボタン・外側の押下・Esc で閉じる。閉じるボタンと Esc ではフォーカスをマーカーへ戻す。「編集」でそのコメントを入力欄に替え、「保存」で `update` を呼ぶ。「削除」でそのコメントの下に削除の確認を出し、確認の「削除」で `remove` を呼ぶ。入力欄・削除の確認を開いている間の Esc は、それだけを閉じる
+    action: 閉じるボタン・外側の押下・Esc で閉じる。閉じるボタンと Esc ではフォーカスをマーカーへ戻す。「編集」でそのコメントを入力欄に替え、「保存」で `update` を呼ぶ。「削除」でそのコメントの下に削除の確認を出し、確認の「削除」で `remove` を呼ぶ。入力欄・削除の確認を開いている間の Esc は、それだけを閉じる。入力欄の本文を書き換えているときは、入力欄を閉じる全ての操作（キャンセル・閉じるボタン・外側の押下・Esc・ほかのコメントの「編集」「削除」・コメントのマーカーと余白のマーカー）で `記載したコメントを捨てて閉じますか？` を確認し、捨てないときは入力欄を残して本文の欄へフォーカスを移し、押した先を実行しない。`update`・`remove` を待つ間は閉じず、確認も出さない。`reloadComments` では、書き換えている入力欄と、待つ間の吹き出しを残す
     action_ref: IF-472-35#constraints[コメントの修正と削除]
     refs:
       - to: IF-472-35
@@ -1555,10 +1555,10 @@ elements:
     notes:
       エラーメッセージ: '修正できない: `コメントを保存できませんでした。記載したコメントは残っています。もう一度「保存」を押してください。` / 削除できない: `コメントを削除できませんでした。もう一度「削除」を押してください。`（理由は `console.error` に出す）'
     close:
-      outside_click: close
-      escape: close
+      outside_click: confirm
+      escape: confirm
     initial_focus: 吹き出しそのもの（`tabindex="-1"`）
-    return_focus: コメントのマーカー
+    return_focus: 閉じるボタンと Esc ではコメントのマーカー。外側の押下では戻さない
     modal: false
   - name: 箇所が見つからないコメントの一覧
     id: comment-orphans
@@ -2834,9 +2834,9 @@ elements:
       - name: default
         value: docs/component/CMP-653-1.ts#（`collapsed`・`entered`・`selected` は sessionStorage とクエリ文字列 `map-{図の番号}` の状態。section のキーは名前で、同じ名前の section だけ `s{番号}`）
     position: 描く先の要素
-    description: map の範囲と範囲の外の `gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` を、日付の軸・記載順の軸・`columns` の格子に沿って配置した図。ガントチャート・タイムライン・Git グラフ・ジャーニーは、図の枠の下に要素「map の案内の帯」を配置する（補足に `walkthroughs` が無ければ再生）
+    description: map の範囲と範囲の外の `gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` を、日付の軸・記載順の軸・`columns` の格子に沿って配置した図。収まらないブランチ名・タグ・見出し・閉じた項目の名前は省略する（収め方は部品設計『mapの軸と格子の配置の図』）。ガントチャート・タイムライン・Git グラフ・ジャーニーは、図の枠の下に要素「map の案内の帯」を配置する（補足に `walkthroughs` が無ければ再生）
     visible_when: '`map` がオンで、map の範囲に 5 種類の mermaid のブロックがあるとき。範囲の外の 5 種類のコードブロックも同じ'
-    action: 要素「map の構成図」と同じ図の枠の操作に加え、section と入れ子のブロックを持ち手のボタンで開閉し、中へ入る。項目を押すと種類ごとのつながりを残す。項目はドラッグで動かない
+    action: 要素「map の構成図」と同じ図の枠の操作に加え、section と入れ子のブロックを持ち手のボタンで開閉し、中へ入る。項目を押すと種類ごとのつながりを残す。項目はドラッグで動かない。省略したブランチ名・タグ・見出し・閉じた項目の名前は、ポインターを乗せる・Tab で移る・タップで全文のツールチップを出す
     refs:
       - to: IF-472-35
         item: constraints[map の図]
