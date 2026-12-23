@@ -93,10 +93,10 @@ functions:
         required: true
         description: 図の枠・モード・再生で進める単位（既定 `message`。`renderMapBand` の `unit` に指定する）・手順・強調を適用する関数・手順へ移ったときに呼ぶ関数（図の移動に使用する）
     returns:
-      type: BandHandle
-      description: 止める関数と片付ける関数
+      type: LayoutSteps<BandHandle>
+      description: 付け終えると、止める関数と片付ける関数を返却する処理
     process: |-
-      1. `renderMapBand`（`titles` は手順の `title`）で帯を描き、手順のバーの幅を `ResizeObserver` で見て、区切りの幅（バーの幅から区切りの間を引いて手順の数で割った幅）が `BAND_DENSE_PX` より細いときだけバーに `is-dense` を付ける
+      1. `renderMapBand`（`titles` は手順の `title`）で帯を描き、手順のバーの幅を `ResizeObserver` で見て、区切りの幅（バーの幅から区切りの間を引いて手順の数で割った幅）が `BAND_DENSE_PX` より細いときだけバーに `is-dense` を付ける。帯を描いて `is-dense` を付ける処理は、帯の HTML の書き込み → バーの `clientWidth` の取得（読み取り）→ `is-dense` の付け外し（書き込み）の工程に区切る。付けるときは `attachBand` の工程として進め、付けた後の再描画と `ResizeObserver` からは `runLayoutSteps` で最後まで進める
       2. 区切りの押下・左右の矢印のボタン・バーの ← → Home End で手順へ移る（矢印のボタンと ← → は端で反対の端へ回し、始める前の左は最後、右は最初）。移ったら `apply` で強調を適用して `onStep` を呼び、今の区切りの全体を塗る（`renderMapBand` の `playing` を `true` にする。`requestAnimationFrame` で少しずつ塗らず、次の手順へは進めない）。今の手順の区切りを押したときは、`apply` を再度呼び出す
       3. 再描画する前にフォーカスが帯の中にあれば、矢印のボタンなら同じ向きのボタンへ、それ以外ならバーへ、再描画した後にフォーカスを戻す
       4. 帯の中のバーと矢印のボタンの外の押下・バーの Esc・図の枠の表示する枠の中でノード（`[data-node]`・`[data-participant]`）・線の押せる帯（`.map-wire-hit`）・ボタン・リンクの外を押して `DRAG_THRESHOLD` 未満の動きで離したときに停止する。停止で塗りを止め、`apply(undefined)` を呼び、始めた段に戻して帯をバーと矢印のボタンだけにし、始めたときに表示する枠に見えていた範囲へ `zoomControlOf` の `focusRect`（余白 0・時間 0）で倍率と位置を戻す
@@ -150,6 +150,15 @@ functions:
         condition: 40 手順の帯を、幅 390px と幅 1280px の図の枠で描く
         mock: なし
         expected: 幅 390px ではバーが `is-dense` を持ち、幅 1280px では持たない
+      - name: test_attach_band_when_many
+        case: 正常
+        summary: 複数の帯をまとめて付けても、レイアウトの計算の回数が帯の数に比例しない
+        condition: 40 手順の帯を、幅 390px の図の枠 2 つと 6 つに、それぞれ `runLayoutSteps` でまとめて付ける
+        mock: なし（回数は CDP の `Performance.getMetrics` の `LayoutCount` で数える）
+        expected: 2 つの場合と 6 つの場合で、増えたレイアウトの計算の回数が同じ。どのバーも `is-dense` を持つ
+    callees:
+      - MOD-1004-1#data_models[LayoutSteps]
+      - MOD-1004-1#functions[runLayoutSteps]
   - name: createFollow
     title: 表示する枠をノードへスクロールする
     kind: 関数

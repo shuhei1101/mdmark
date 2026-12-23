@@ -64,6 +64,8 @@ functions:
       - MOD-649-3#functions[attachMapMindmap]
       - MOD-653-3#functions[attachMapAxisGrid]
       - MOD-472-135#functions[collectPlainMapProblems]
+      - MOD-1004-1#data_models[LayoutSteps]
+      - MOD-1004-1#functions[runLayoutSteps]
     args:
       - name: params
         type: '{ root: HTMLElement; config: ResolvedConfig; hooks?: MapHooks }'
@@ -90,6 +92,7 @@ functions:
       3. シーケンス図の補足の `plays_over` が指す構成図を探し、再生の強調を構成図にも適用する。片方の図で案内か再生を始めたら、もう片方の強調を解く。再生でメッセージへ移ったら構成図の `resumeFollow` と `follow` で、送り手と受け手のノードが収まる倍率と位置へ構成図を移す（構成図に無い相手のメッセージでは移さない）
       4. 図を描くたびに、中が空の `span.mdmark-map-icon[data-icon]`（配布物にまとめていない名前の種類の行のアイコン）の名前ごとに `findIconNode`（`hooks.icons` → jsDelivr のモジュールの順）で 1 回だけ形状を探し、見つかれば同じ名前の全ての場所に svg を入れる。Lucide に無い名前（`findIconNode` が `HEAD` の 404 を返却した名前）は、その場所に `MAP_DEFAULT_ICON` の形状を入れ、行内のアイコンの `missingIconMessage` と同じ確認先（https://lucide.dev/icons/）と、既定のアイコンで描いたことを示す項目を、範囲ごとに名前ごとに 1 件だけ図の枠の前の記載の警告に追加する（描画の `lucideIconOf` は Lucide の一覧を持たないため、ここで判定する）。それ以外で読み込めないときは空のまま残す
       5. `data-map-plain` を持つ範囲は、mermaid の図に戻さずに手順 1 のとおり図を付ける。手順 2 の代わりに `collectPlainMapProblems` の項目（Mermaid の読み取れない行・閉じの無い `subgraph` と複合フラグメント・Lucide のアイコンに対応付けられない外部のアイコン集の名前）だけを、図の枠の前の記載の警告にする（許可しないリンク先はリンクを持たないノード、設定の `map.kinds` に無いクラスは種類を持たないノードで描き、警告にしない）
+      6. 範囲ごとの処理（手順 1・2・5 と、図の枠への差分の凡例・Raw のボタン・ホイールの指定）は `LayoutSteps` にし、シーケンス図のほかの全ての範囲を `runLayoutSteps` でまとめて進めた後に、全てのシーケンス図を `runLayoutSteps` でまとめて進める（`plays_over` が指す構成図を先に付け終えるため）。画面に入っていない図も同じ呼び出しの中で描き、描画を遅らせない
     unit_tests:
       - name: test_attach_map
         case: 正常
@@ -193,6 +196,18 @@ functions:
         condition: '`hooks` が `{ raw: true, wheelZoom: true }`'
         mock: なし（ブラウザ）
         expected: 図の枠のパネルに `Raw` のボタンがあり、図の枠が `data-wheel-zoom` を持つ
+      - name: test_attach_map_when_many
+        case: 正常
+        summary: どの種類の図も、図の数が増えてもレイアウトの計算の回数が比例して増えない
+        condition: '`flowchart`（`<br>` を持つグループのタイトルとノードの名前）・`sequenceDiagram`・`erDiagram`・`stateDiagram-v2`・`classDiagram`・`architecture-beta`・C4 の 5 種類・`mindmap`・`gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` のそれぞれで、同じ図を 2 件持つ要素と 8 件持つ要素に付ける'
+        mock: なし（回数は CDP の `Performance.getMetrics` の `LayoutCount` で数える）
+        expected: 種類ごとに、増えたレイアウトの計算の回数の差が、図の数の差（6）より少ない
+      - name: test_attach_map_when_plays_over_later
+        case: 正常
+        summary: 構成図がシーケンス図より後ろにある再生
+        condition: '`plays_over: 2` のシーケンス図の後ろに構成図を持つ文書で、シーケンス図の 1 つ目の区切りを押す'
+        mock: なし
+        expected: 構成図の送り手と受け手のノードのほかに `map-dim` が付く
     refs:
       - to: IF-472-35
         item: constraints[範囲の外の map の図の設定の行と見た目を指定する行]
@@ -202,6 +217,10 @@ functions:
         item: constraints[範囲の外の map の図に付く操作]
         type: requires
         when: 関数 `attachMap` を変えるときに、インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map の図をまとめて描く]
+        type: requires
+        when: 関数 `attachMap` を変えるときに、インターフェース定義『文書を描く』の制約「map の図をまとめて描く」を守っているかを確認する。
     notes:
       書き出し: '範囲ごとに `attachMapExport` を文書の中の map の番号（`data-map`）と今の図の枠のタイトル（`figcaption` の題名。プレーンの map の図の種類の名前はタイトルとして扱う）で付け、片付ける関数を返却する片付けで呼ぶ。全ての種類の map の図が `renderDiagramFrame` に `exportable: true` を指定する'
   - name: diffMapSources

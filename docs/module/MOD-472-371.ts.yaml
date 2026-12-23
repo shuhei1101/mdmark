@@ -9,9 +9,7 @@ functions:
     container: src/shared/sticky-top.ts
     summary: 要素に効いている `--mdmark-sticky-top` を px に換算して返却する
     description: |-
-      `getComputedStyle` の `--mdmark-sticky-top` は `@property` で登録していないと指定した文字列のまま返るため、`Number.parseFloat` では `calc()`・`rem`・`em`・`vh` を読み込めない。
-      `el` の中に `position: absolute`・`visibility: hidden`・`block-size: var(--mdmark-sticky-top, 0px)` の測るための要素を 1 つ配置し、`getBoundingClientRect().height` を読み込んでから取り除く。
-      `el` の中に配置するため、`em` は `el` の文字の大きさ、`%` は `el` の高さを基準にする。
+      `stickyTopSteps` を `runLayoutSteps` で最後まで進めた値を返却する。
     kind: 関数
     scope: internal
     side_effects: '`el` に測るための要素を一時的に配置して取り除く'
@@ -48,8 +46,50 @@ functions:
         type: requires
         when: 関数 `readStickyTop` を変えるときに、インターフェース定義『文書を描く』の制約「本文の幅と見出し行を留める位置」を守っているかを確認する。
     status: planned
+    callees:
+      - '#functions[stickyTopSteps]'
+      - MOD-1004-1#functions[runLayoutSteps]
+  - name: stickyTopSteps
+    title: 留める位置のずれを読み込む処理を工程に区切る
+    container: src/shared/sticky-top.ts
+    kind: 関数
+    scope: internal
+    summary: 要素に効いている `--mdmark-sticky-top` を px に換算する処理を `LayoutSteps` で返却する
+    description: |-
+      `getComputedStyle` の `--mdmark-sticky-top` は `@property` で登録していないと指定した文字列のまま返るため、`Number.parseFloat` では `calc()`・`rem`・`em`・`vh` を読み込めない。
+      `el` の中に `position: absolute`・`visibility: hidden`・`block-size: var(--mdmark-sticky-top, 0px)` の測るための要素を 1 つ配置し（書き込み）、`getBoundingClientRect().height` を取得してから（読み取り）、取り除く（書き込み）。
+      `el` の中に配置するため、`em` は `el` の文字の大きさ、`%` は `el` の高さを基準にする。
+      基準が要素ごとに違うため、図をまたいで値を使い回さない。
+    side_effects: '`el` に測るための要素を一時的に配置して取り除く'
+    args:
+      - name: el
+        type: HTMLElement
+        required: true
+        description: '`--mdmark-sticky-top` を受け継ぐ要素（描いた要素か、その中の図・表など）'
+    returns:
+      type: LayoutSteps<number>
+      description: '`--mdmark-sticky-top` の px を返却する処理。指定が無いときは 0'
+    callees:
+      - MOD-1004-1#data_models[LayoutSteps]
+    unit_tests:
+      - name: test_sticky_top_steps_when_many
+        case: 正常
+        summary: 複数の要素をまとめて測っても、要素ごとの値を返却する
+        condition: '`--mdmark-sticky-top` が `48px`・`2em`（文字の大きさ 20px）・指定なしの 3 つの要素の処理を、`runLayoutSteps` でまとめて進める'
+        mock: なし
+        expected: 戻り値が `48`・`40`・`0` で、どの要素の子の数も呼ぶ前と同じ
+    refs:
+      - to: IF-472-35
+        item: constraints[map の図をまとめて描く]
+        type: requires
+        when: 関数 `stickyTopSteps` を変えるときに、インターフェース定義『文書を描く』の制約「map の図をまとめて描く」を守っているかを確認する。
 lead: '利用側が指定した `--mdmark-sticky-top` を長さの書き方によらず px で読み込む処理を受け持ち、留める位置を JS で使用する処理を変えるときに参照する。'
 tags:
   - name: topic:css
     main: true
   - name: action:読み込み
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `stickyTopSteps` | 留める位置・sticky-top・工程・LayoutSteps | `readStickyTop`（同じファイル） | 換算の処理は `readStickyTop` と同じ知識のため、処理を `stickyTopSteps` に移し、`readStickyTop` はそれを最後まで進める関数にする。表・先頭へ戻るボタンは 1 つずつ測るため、`readStickyTop` を引き続き使用する |
