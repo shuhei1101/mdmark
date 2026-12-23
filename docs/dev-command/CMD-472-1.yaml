@@ -275,7 +275,7 @@ categories:
 
         2026-11-08 に、`npm run fixtures:mermaid` が終了コード 0 で `tests/fixtures/mermaid-svg/` に 9 つの SVG（暗い配色の flowchart は明るい配色と塗りの色が違い、sequence は actor が `svg.mdmark-mermaid-actor`）を書き込み、書き込んだパスを標準出力に出すことを確認した。
 
-        2026-12-23 に、`design_docs validate` が違反 0 件・終了コード 0 で終わり、`design_docs publish` が終了コード 0 で Git の差分を出さないことを確認した
+        2026-12-24 に、`AI_MONITOR_HOME` を使用する `design_docs validate` が違反 0 件・終了コード 0 で終わることを確認した。2026-12-23 に、`design_docs publish` が終了コード 0 で Git の差分を出さないことを確認した
 
         2026-11-16 に、アイコンの書き出しのコマンドを Playwright 1.64.0 で実行し、終了コード 0 で 256×256px の PNG を書き込むことを確認した
 
