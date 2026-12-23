@@ -367,7 +367,7 @@ functions:
       | ノードの名前・線のラベル・開いたグループのタイトル | 改行の文字のまま出す |
       | 閉じたグループのタイトル・`aria-label`・`title`・ツールチップの見出しとまとめた線の並び | `toSingleLineLabel` で 1 行にする |
 
-      開いたグループの面に、`layout` の `titleHeight` を `--map-group-title-height` として指定する。改行の文字を持つタイトルに class `is-multiline` を付ける。`nodeParts` の `nameRow` を持つノードには、その高さを `--map-name-row` として指定し、名前が改行の文字を持てば class `map-multiline-name` を付ける
+      開いたグループの面に、`layout` の `titleHeight` を `--map-group-title-height` として指定する。改行の文字を持つタイトルに class `is-multiline` を付ける。`nodeParts` の `nameRow` を持つノードには、その高さを `--map-name-row` として指定し、`layout` のノードの `label` が改行の文字を持てば class `map-multiline-name` を付ける
     scope: public
     callees:
       - MOD-747-1#functions[textColorOn]
@@ -662,6 +662,12 @@ functions:
         condition: モックの `ER` を配置して `rewireMapEr` で付け替え、「注文」の列 `状態` に説明を指定し、`hints` を `false` にする
         mock: なし
         expected: 「注文」のノードに `button.map-er-note` が無く、ツールチップに列 `状態` の説明が無い。列の行（`div.map-er-column`）は描かれる
+      - name: test_render_map_er_diagram_when_name_has_term_and_line_break
+        case: 正常
+        summary: 用語と改行を持つテーブルの名前
+        condition: 「注文」のノードの `label` が `注文の一\n注文の二`（`\n` は改行の文字）・`heads` が 54・`terms` に `注文`。「顧客」は改行を持たない
+        mock: なし
+        expected: 「注文」のノードが class `map-multiline-name` と `--map-name-row:54px` を持ち、「顧客」のノードは class を持たない
   - name: rewireMapEr
     title: ER図の関連の端の付け替え
     kind: 関数
