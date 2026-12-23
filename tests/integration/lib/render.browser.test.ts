@@ -15,6 +15,14 @@ import {
   MARKDOWN,
   REFERENCES,
 } from "./index-render.ts";
+import {
+  expectBodyCellsFit,
+  expectFits,
+  LONG_TEXT_MARKDOWN,
+  showPaper,
+  tablesIn,
+  withPrintPage,
+} from "./print-tables.ts";
 
 type Built = typeof IndexModule;
 
@@ -65,4 +73,43 @@ test("test_normal_when_aliases", async () => {
   const html = render({ markdown: ALIAS_MARKDOWN, aliases: ALIASES });
   // 検証
   expect(stripSourceLine(html)).toBe(ALIAS_EXPECTED_HTML);
+});
+
+/** ビルドした CSS を読み込み終えるまで待つ */
+const loadStylesheet = (): Promise<void> =>
+  new Promise((...[resolve, reject]) => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = `/@fs${inject("builtRoot")}/dist/index.css`;
+    link.onload = () => {
+      resolve();
+    };
+    link.onerror = reject;
+    document.head.append(link);
+  });
+
+// HTML 文字列を配置したページの印刷でも、文字数の多い表を紙の幅に収める（正常系（文字数の多い表を印刷する））
+test("test_normal_when_long_text_table_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const { render } = await loadBuilt();
+    await loadStylesheet();
+    const el = document.createElement("div");
+    el.className = "mdmark";
+    // 実行
+    el.innerHTML = render({ markdown: LONG_TEXT_MARKDOWN });
+    document.body.append(el);
+    const tables = tablesIn(el);
+    try {
+      for (const width of [718, 600]) {
+        await showPaper(width);
+        // 検証
+        expect(tables).toHaveLength(4);
+        await expectFits(tables);
+        expectBodyCellsFit(tables);
+      }
+    } finally {
+      el.remove();
+    }
+  });
 });

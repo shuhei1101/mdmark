@@ -84,6 +84,27 @@ import { recordAt } from "../../value-at.ts";
 import { toRgb } from "../colors.ts";
 import { preloadParts } from "../part-modules.ts";
 import { ALIASES, AVOID_DOC_ID, AVOID_INDEX } from "./index-render.ts";
+import {
+  cellAt,
+  DATA_MARK,
+  dataRows,
+  expectBodyCellsFit,
+  expectFits,
+  expectNear,
+  expectStacked,
+  isLaidOut,
+  LONG_TEXT_MARKDOWN,
+  LONG_TEXT_TABLES,
+  labelOf,
+  lineCountOf,
+  manyColumnsMarkdown,
+  rowInnerWidth,
+  showPaper,
+  showScreen,
+  tableMarkdown,
+  tablesIn,
+  withPrintPage,
+} from "./print-tables.ts";
 
 type Built = typeof IndexModule;
 
@@ -34543,5 +34564,469 @@ test("test_normal_when_capped_table_fits", async () => {
         ).toBeLessThanOrEqual(1);
       }
     },
+  });
+});
+
+/** 表の列ごとの見出しのセルの `offsetWidth` */
+const printedHeadWidths = (table: HTMLTableElement): number[] =>
+  headCellsOf(table).map((head) => head.offsetWidth);
+
+/** 表の列の幅を決め終えるまで待ってから、印刷の前のイベントを送信する */
+const startPrint = async (el: HTMLElement): Promise<void> => {
+  await waitForColumnWidths(el);
+  sendPrintEvent("beforeprint");
+};
+
+// 印刷では、文字数の多い列・折り返さない列・長い単語・行内のコードを折り返して紙の幅に収める（正常系（文字数の多い表を印刷する））
+test("test_normal_when_long_text_table_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    await mountTracked({ el, opts: { markdown: LONG_TEXT_MARKDOWN } });
+    const tables = tablesIn(el);
+    // 実行
+    await startPrint(el);
+    for (const width of [718, 600]) {
+      await showPaper(width);
+      // 検証
+      expect(tables).toHaveLength(4);
+      await expectFits(tables);
+      expectBodyCellsFit(tables);
+      expect(
+        tables.map((table) =>
+          dataRows(table).map((row) =>
+            [...row.cells].map((cell) => cell.textContent),
+          ),
+        ),
+      ).toEqual(
+        LONG_TEXT_TABLES.map(({ rows }) =>
+          rows.map((row) => row.map((text) => text.replaceAll("`", ""))),
+        ),
+      );
+    }
+    // 実行・検証: 718px では表の組みのまま、短い値の列を折り返さない
+    await showPaper(718);
+    expect(tables.map((table) => getComputedStyle(table).display)).toEqual([
+      "table",
+      "table",
+      "table",
+      "table",
+    ]);
+    for (const table of [tables[0], tables[3]]) {
+      const [row] = dataRows(defined(table));
+      const lines = [...defined(row).cells].map(lineCountOf);
+      expect(lines.slice(0, 5)).toEqual([1, 1, 1, 1, 1]);
+      expect(lines[5]).toBeGreaterThan(1);
+    }
+  });
+});
+
+// 印刷ではつまみで変えた列の幅を適用せず、印刷の後に変えた幅へ戻す（正常系（列の幅を変えた表を印刷する））
+test("test_normal_when_resized_table_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    await mountTracked({
+      el,
+      opts: { markdown: manyColumnsMarkdown({ columns: 3 }) },
+    });
+    const [table] = itemsOf({ list: await waitForColumnWidths(el), count: 1 });
+    const { handles: grips } = resizeParts(table);
+    dragResizeHandle({ handle: itemAt({ items: grips, index: 0 }), dx: 900 });
+    const before = printedHeadWidths(table);
+    expect(before[0]).toBeGreaterThan(900);
+    // 実行
+    sendPrintEvent("beforeprint");
+    for (const width of [718, 600]) {
+      await showPaper(width);
+      // 検証
+      await expectFits([table]);
+      expectBodyCellsFit([table]);
+    }
+    // 実行
+    await showScreen(1280);
+    sendPrintEvent("afterprint");
+    // 検証
+    await vi.waitFor(() => {
+      expect(printedHeadWidths(table)).toEqual(before);
+    });
+  });
+});
+
+// 短い値の列を折り返さないと収まらない表のみを、「列名: 値」の段の並びにする（正常系（列の多い表を印刷する））
+test("test_normal_when_many_columns_table_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    await mountTracked({
+      el,
+      opts: {
+        markdown: [24, 12, 3]
+          .map((columns) => manyColumnsMarkdown({ columns }))
+          .join("\n"),
+      },
+    });
+    const [many, fitting, small] = itemsOf({
+      list: await waitForColumnWidths(el),
+      count: 3,
+    });
+    const tables = [many, fitting, small];
+    /** 表ごとの列の幅と属性 */
+    const snapshot = () =>
+      tables.map((table) => ({
+        widths: printedHeadWidths(table),
+        attributes: [...table.attributes].map(({ name, value }) => [
+          name,
+          value,
+        ]),
+      }));
+    const before = snapshot();
+    // 実行
+    sendPrintEvent("beforeprint");
+    await showPaper(718);
+    // 検証: 24 列の表は段の並びになり、行の間で改ページできる
+    await expectFits(tables);
+    expectStacked(many);
+    for (const row of dataRows(many)) {
+      expect([...row.cells].map(labelOf)).toEqual(
+        headCellsOf(many).map((head) => `"${head.textContent.trim()}"`),
+      );
+      expect(getComputedStyle(row).breakInside).toBe("avoid");
+    }
+    expect(getComputedStyle(many).breakInside).toBe("auto");
+    // 検証: ほかの表は表の組みのまま、折り返さない
+    for (const table of [fitting, small]) {
+      expect(getComputedStyle(table).display).toBe("table");
+      expect(isLaidOut(table.tHead)).toBe(true);
+      for (const cell of [
+        ...headCellsOf(table),
+        ...table.querySelectorAll("tbody td"),
+      ].filter(isLaidOut)) {
+        expect(lineCountOf(cell)).toBe(1);
+      }
+    }
+    // 実行・検証: 測り直さずに紙を広げると、表の組みに戻る
+    await showPaper(1400);
+    await expectFits(tables);
+    expect(getComputedStyle(many).display).toBe("table");
+    // 実行・検証: 狭い紙では、縦 1 列に並べる
+    await showPaper(600);
+    await expectFits(tables);
+    for (const table of tables) {
+      const [row] = dataRows(table);
+      expect(isLaidOut(table.tHead)).toBe(false);
+      expect(
+        cellAt({ row, index: 1 }).getBoundingClientRect().top,
+      ).toBeGreaterThanOrEqual(
+        cellAt({ row, index: 0 }).getBoundingClientRect().bottom,
+      );
+    }
+    // 実行・検証: 印刷の後
+    await showScreen(1280);
+    sendPrintEvent("afterprint");
+    await vi.waitFor(() => {
+      expect(snapshot()).toEqual(before);
+    });
+  });
+});
+
+// 段に並べた表で、集計の行は値のある列のみ、長文の列は幅いっぱい、行の無い表は列名のみを出す（正常系（集計の行・長文の列・行の無い列の多い表を印刷する））
+test("test_normal_when_many_columns_table_variants_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    await mountTracked({
+      el,
+      opts: {
+        markdown: [
+          manyColumnsMarkdown({
+            columns: 24,
+            mark: '{"kind": "data", "columns": {"列2": {"total": [{"calc": "sum"}]}}}',
+            cell: ({ row, column }) =>
+              column === 2 ? String(row * 10) : undefined,
+          }),
+          manyColumnsMarkdown({
+            columns: 24,
+            rows: 2,
+            cell: ({ column }) => (column === 3 ? fullWidth(120) : undefined),
+          }),
+          manyColumnsMarkdown({ columns: 24, rows: 0 }),
+        ].join("\n"),
+      },
+    });
+    const [totaled, long, empty] = itemsOf({ list: tablesIn(el), count: 3 });
+    // 実行
+    sendPrintEvent("beforeprint");
+    await showPaper(718);
+    // 検証
+    await expectFits([totaled, long, empty]);
+    const footCells = [
+      ...totaled.querySelectorAll<HTMLTableCellElement>("tfoot td"),
+    ];
+    const shown = footCells.filter(isLaidOut);
+    expect(shown).toHaveLength(2);
+    expect(shown[0]?.textContent).toContain("合計");
+    expect(shown[1]?.textContent).toContain("60");
+    expect(shown[1]?.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      defined(shown[0]).getBoundingClientRect().right,
+    );
+    expect(shown[1]?.getBoundingClientRect().top).toBeLessThan(
+      defined(shown[0]).getBoundingClientRect().bottom,
+    );
+    for (const cell of footCells.filter((item) => !shown.includes(item))) {
+      expect(getComputedStyle(cell).display).toBe("none");
+    }
+    const [longRow] = dataRows(long);
+    const longCell = cellAt({ row: longRow, index: 2 });
+    expectNear({
+      actual: longCell.getBoundingClientRect().width,
+      expected: rowInnerWidth(defined(longRow)),
+    });
+    expect(
+      cellAt({ row: longRow, index: 3 }).getBoundingClientRect().top,
+    ).toBeGreaterThanOrEqual(longCell.getBoundingClientRect().bottom);
+    const heads = headCellsOf(empty).filter(isLaidOut);
+    expect(heads).toHaveLength(24);
+    expect(
+      new Set(heads.map((head) => head.getBoundingClientRect().top)).size,
+    ).toBeGreaterThan(1);
+  });
+});
+
+// 閉じた範囲の中の表も、開いた後に測って段に並べる（正常系（閉じた範囲の中の列の多い表を印刷する））
+test("test_normal_when_many_columns_table_in_closed_range_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    const wide = manyColumnsMarkdown({ columns: 24 });
+    await mountTracked({
+      el,
+      opts: {
+        markdown: [
+          "<details>",
+          "<summary>閉じた折り畳み</summary>",
+          "",
+          wide,
+          "</details>",
+          "",
+          "<!-- tabs -->",
+          "",
+          "### 1 つ目",
+          "",
+          "本文",
+          "",
+          "### 2 つ目",
+          "",
+          wide,
+          "<!-- /tabs -->",
+          "",
+          "## 閉じたセクション",
+          "",
+          '<!-- section: {"open": false} -->',
+          "",
+          wide,
+        ].join("\n"),
+      },
+    });
+    const tables = tablesIn(el);
+    const visible = () => tables.map((table) => table.checkVisibility());
+    expect(visible()).toEqual([false, false, false]);
+    // 実行
+    sendPrintEvent("beforeprint");
+    await showPaper(718);
+    // 検証
+    expect(visible()).toEqual([true, true, true]);
+    await expectFits(tables);
+    for (const table of tables) {
+      expectStacked(table);
+    }
+    // 実行
+    await showScreen(1280);
+    sendPrintEvent("afterprint");
+    // 検証
+    expect(visible()).toEqual([false, false, false]);
+    expect(el.querySelector("details")?.open).toBe(false);
+  });
+});
+
+// 機能 print がオフの文書でも、折り畳みを開かずに列の多い表を段に並べる（正常系（印刷の機能がオフの文書の列の多い表を印刷する））
+test("test_normal_when_many_columns_table_printed_without_print_feature", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    await mountTracked({
+      el,
+      opts: {
+        markdown: [
+          "<details><summary>s</summary>閉じた本文</details>",
+          "",
+          manyColumnsMarkdown({ columns: 24 }),
+        ].join("\n"),
+        config: { features: { print: false } },
+      },
+    });
+    // 実行
+    await startPrint(el);
+    await showPaper(718);
+    // 検証
+    const [table] = itemsOf({ list: tablesIn(el), count: 1 });
+    expect(el.querySelector("details")?.open).toBe(false);
+    await expectFits([table]);
+    expectStacked(table);
+  });
+});
+
+// 表の多い文書でも、印刷の前の測定でレイアウトの計算を表の数だけ繰り返さない（正常系（表の多い文書を印刷する））
+test("test_normal_when_large_table_heavy_document_printed", {
+  timeout: LARGE_TEST_TIMEOUT_MS,
+}, async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    await mountTracked({ el, opts: { markdown: largeTableHeavyMarkdown() } });
+    const tables = await waitForColumnWidths(el);
+    await nextFrames();
+    const before = await layoutCount();
+    // 実行
+    sendPrintEvent("beforeprint");
+    const layouts = (await layoutCount()) - before;
+    // 検証
+    expect(tables).toHaveLength(LARGE_TABLE_COUNT);
+    expect(
+      tables.every((table) => table.hasAttribute("data-print-width")),
+    ).toBe(true);
+    expect(layouts).toBeLessThan(LARGE_TABLE_COUNT);
+    expect(el.querySelector(".is-print-measuring")).toBeNull();
+    expect(el.querySelector("table span[style*='visibility']")).toBeNull();
+  });
+});
+
+// リンクの後ろに併記する URL を折り返し、短い文字のリンクを持つ表を紙の幅に収める（正常系（リンクを持つ表を印刷する））
+test("test_normal_when_link_table_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    const url = `https://example.com/${"path/".repeat(16)}`;
+    expect(url).toHaveLength(100);
+    await mountTracked({
+      el,
+      opts: {
+        markdown: tableMarkdown({
+          mark: DATA_MARK,
+          columns: ["名前", "状態", "参照"],
+          rows: [["a", "済", `[資料](${url})`]],
+        }),
+      },
+    });
+    const [table] = itemsOf({ list: tablesIn(el), count: 1 });
+    const link = find({
+      type: HTMLAnchorElement,
+      el,
+      selector: "tbody a",
+    });
+    // 実行
+    await startPrint(el);
+    for (const width of [600, 718]) {
+      await showPaper(width);
+      // 検証
+      await expectFits([table]);
+      expectBodyCellsFit([table]);
+      expect(getComputedStyle(link, "::after").content).toContain(url);
+    }
+    // 検証: 718px では表の組みのまま、10em 以上の幅を残す
+    const cell = cellAt({ row: dataRows(table)[0], index: 2 });
+    expect(getComputedStyle(table).display).toBe("table");
+    expect(cell.getBoundingClientRect().width).toBeGreaterThanOrEqual(
+      Number.parseFloat(getComputedStyle(cell).fontSize) * 10,
+    );
+  });
+});
+
+// 「列名: 値」の並びで、行見出しに列名を付け、行の詳細を幅いっぱいにし、結合した全ての行と列に値を出す（正常系（行見出し・行の詳細・結合したセルを持つ列の多い表を印刷する））
+test("test_normal_when_header_detail_merged_table_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const merged: Record<string, string> = {
+      "1-2": "上",
+      "2-2": "^^",
+      "3-3": "左",
+      "3-4": "<<",
+    };
+    const el = createElement();
+    await mountTracked({
+      el,
+      opts: {
+        markdown: [
+          manyColumnsMarkdown({
+            columns: 24,
+            mark: '{"kind": "data", "header": {"columns": 1}}',
+            cell: ({ row, column }) =>
+              merged[`${String(row)}-${String(column)}`],
+          }),
+          '<!-- row-detail: {"at": 3} -->',
+          "",
+          "行の詳細の本文",
+          "",
+          "<!-- /row-detail -->",
+          "",
+        ].join("\n"),
+      },
+    });
+    const [table] = itemsOf({ list: tablesIn(el), count: 1 });
+    const detail = find({
+      type: HTMLTableRowElement,
+      el,
+      selector: "tr.mdmark-row-detail",
+    });
+    const rows = dataRows(table);
+    const up = cellAt({ row: rows[1], index: 1 });
+    const left = cellAt({ row: rows[2], index: 3 });
+    // 実行
+    await startPrint(el);
+    for (const width of [718, 600]) {
+      await showPaper(width);
+      await expectFits([table]);
+      // 検証: 行見出し
+      for (const row of rows) {
+        const head = cellAt({ row, index: 0 });
+        const plain = getComputedStyle(cellAt({ row, index: 4 }));
+        const style = getComputedStyle(head);
+        expect(head.tagName).toBe("TH");
+        expect(labelOf(head)).toBe('"列1"');
+        expect([style.padding, style.borderWidth]).toEqual([
+          plain.padding,
+          plain.borderWidth,
+        ]);
+      }
+      // 検証: 結合したセル
+      expect([isLaidOut(up), labelOf(up), up.textContent]).toEqual([
+        true,
+        '"列2"',
+        "上",
+      ]);
+      expect([isLaidOut(left), labelOf(left), left.textContent]).toEqual([
+        true,
+        '"列4"',
+        "左",
+      ]);
+      // 検証: 行の詳細
+      if (width === 718) {
+        expectNear({
+          actual: cellAt({ row: detail, index: 0 }).getBoundingClientRect()
+            .width,
+          expected: rowInnerWidth(detail),
+        });
+      }
+    }
+    // 実行
+    await showScreen(1280);
+    sendPrintEvent("afterprint");
+    // 検証
+    expect([isLaidOut(up), isLaidOut(left), isLaidOut(detail)]).toEqual([
+      false,
+      false,
+      false,
+    ]);
+    expect(cellAt({ row: rows[0], index: 1 }).rowSpan).toBe(2);
   });
 });
