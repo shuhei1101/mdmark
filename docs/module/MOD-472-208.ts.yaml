@@ -25,7 +25,9 @@ functions:
          - `hidden` を持つ `mdmark-section-body`・`mdmark-row-detail`・`div.mdmark-tree` の入れ子の `ul` の `hidden` を削除する（ツリーの `ul` は、そのフォルダの `mdmark-tree-toggle` を `aria-expanded="true"` にする）
          - `aria-expanded="false"` の `mdmark-code-fold` を `setCodeFoldOpen` で開く
          - `role="tabpanel"` の `hidden` を削除し、`mdmark-tabs` に `data-printing` を付ける（印刷の CSS がタブの並びを隠し、タブ名のタイトルを出す）
-      2. `afterprint` を受けたとき、記録したものを元に戻し（セクションとツリーの入れ子の `ul` は `hidden="until-found"`、ツリーの開閉のボタンは `aria-expanded="false"`、行の詳細とタブの中身は `hidden`、コードブロックの行は `setCodeFoldOpen` でもう一度畳む、`data-printing` を削除する）、記録を空にする
+         - 絞り込みに一致する畳んだ階層の表の行（`tr.mdmark-tree-row[data-tree-folded]`）の `hidden` を削除し、その行を持つ表の一致なしの行（`tr.mdmark-table-empty`）が表示されていれば `hidden` にする。`data-tree-folded` を持たない `hidden` の行（絞り込みに一致しない行）は変えない
+         - `is-example-hidden` を持つ `mdmark-tree-layout` から class を解除し、見本の `hidden` を削除する
+      2. `afterprint` を受けたとき、記録したものを元に戻し（セクションとツリーの入れ子の `ul` は `hidden="until-found"`、ツリーの開閉のボタンは `aria-expanded="false"`、行の詳細とタブの中身は `hidden`、コードブロックの行は `setCodeFoldOpen` でもう一度畳む、`data-printing` を削除する。畳んだ階層の表の行と隠した見本は `hidden`、隠した一致なしの行は `hidden` を削除する）、記録を空にする
       3. 削除する関数は、2 つの受け取りを `window` から除外する
     unit_tests:
       - name: test_attach_print
@@ -64,6 +66,18 @@ functions:
         condition: 操作を付けた、2 行目を畳んだコードブロックと、入れ子の注意書きを閉じた `details`。`isEnabled` は `true`
         mock: なし
         expected: '`beforeprint` の後に 3 行目以降が `hidden` を持たず、内側の注意書きの `details` も `open` を持つ。`afterprint` の後に 2 行目のボタンが `aria-expanded="false"` で後ろの行が `hidden`、内側の `details` が `open` を持たない'
+      - name: test_attach_print_when_filtered_tree
+        case: 正常
+        summary: 一致する畳んだ行のみを開いて一致なしの行を隠し、印刷の後に戻す
+        condition: 階層の表 2 つ。1 つ目は `hidden` と `data-tree-folded` を持つ行・`hidden` のみを持つ行・表示している一致なしの行、2 つ目は `hidden` のみを持つ行・表示している一致なしの行を持つ。`isEnabled` は `true`
+        mock: なし
+        expected: '`beforeprint` の後、1 つ目は `data-tree-folded` の行のみが `hidden` を持たず、一致なしの行が `hidden` を持つ。2 つ目は変わらない。`afterprint` の後、全ての行の `hidden` が `beforeprint` の前と同じ'
+      - name: test_attach_print_when_tree_disabled
+        case: 正常
+        summary: 印刷の機能がオフなら、畳んだ階層の行と隠した見本を開かない
+        condition: '`data-tree-folded` の行と隠した見本を持つ階層の表。`isEnabled` は `false`'
+        mock: なし
+        expected: '`beforeprint` の後も、行と見本が `hidden` を持つ'
     callees:
       - MOD-472-235#functions[setFolderOpen]
       - MOD-472-225#functions[setCodeFoldOpen]
