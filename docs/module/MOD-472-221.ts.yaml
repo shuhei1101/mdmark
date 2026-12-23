@@ -156,7 +156,6 @@ functions:
         item: constraints[複数の表をまとめて描く]
         type: requires
         when: 関数 `attachStickyRowsSteps` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「複数の表をまとめて描く」を守っているかを確認する。
-    status: planned
 lead: '表の見出し行と集計の行を画面の端に留める処理を受け持ち、表の見出しの固定を変えるときに参照する。'
 tags:
   - name: action:操作

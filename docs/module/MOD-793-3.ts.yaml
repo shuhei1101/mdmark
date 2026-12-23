@@ -428,7 +428,6 @@ classes:
             item: constraints[複数の表をまとめて描く]
             type: requires
             when: メソッド `discard` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「複数の表をまとめて描く」を守っているかを確認する。
-        status: planned
         process: |-
           1. `detach` を呼び、要素の中を空にして、`structureChanged` を `true` にする
           2. 描く間に `state` が代入し直されていなければ（`assignedState` が `undefined`）、`assignedState` を `renderingState` に戻し、正しい指定を代入し直した際に適用する。戻した後と、代入し直されていた場合は、`renderingState` を `undefined` にする。`state` を代入せずに、前の表から記録した状態（読者が変えた並べ替えなど）は、データの誤りの通知ブロックを描いた場合と同じく失われる
@@ -478,7 +477,6 @@ functions:
     returns:
       type: void
       description: '-'
-    status: planned
     unit_tests:
       - name: test_reserve_render_when_reserved_together
         case: 正常
@@ -532,7 +530,6 @@ functions:
         item: constraints[複数の表をまとめて描く]
         type: requires
         when: 関数 `renderReserved` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「複数の表をまとめて描く」を守っているかを確認する。
-    status: planned
 tags:
   - name: topic:表
     main: true

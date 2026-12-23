@@ -116,7 +116,6 @@ functions:
         item: constraints[複数の表をまとめて描く]
         type: requires
         when: 関数 `joinLayoutSteps` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「複数の表をまとめて描く」を守っているかを確認する。
-    status: planned
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

@@ -927,7 +927,6 @@ functions:
         item: constraints[複数の表をまとめて描く]
         type: requires
         when: 関数 `attachTablesSteps` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「複数の表をまとめて描く」を守っているかを確認する。
-    status: planned
   - name: restoreTableStateSteps
     title: 表の操作の状態を戻す処理
     container: src/table/table.interact.ts
@@ -978,7 +977,6 @@ functions:
         item: constraints[複数の表をまとめて描く]
         type: requires
         when: 関数 `restoreTableStateSteps` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「複数の表をまとめて描く」を守っているかを確認する。
-    status: planned
   - name: currentPageOf
     title: 今のページを読み取る
     container: src/table/table.interact.ts
@@ -1000,7 +998,6 @@ functions:
         condition: '`pageSize` 2 の 5 行の表を 2 ページ目へ移した囲みと、ページの操作を持たない表の囲み'
         mock: なし
         expected: '`2` と `1`'
-    status: planned
 lead: '表の並べ替え・ピン止め・絞り込み・件数・列の表示・集計・コピーの操作を受け持ち、表の操作を変えるときに参照する。'
 tags:
   - name: topic:テーブル
