@@ -370,3 +370,70 @@ test("test_git_caption_of", async () => {
   // 検証
   expect(captions).toEqual(["", "説明", "印の一\n印の二", "← 印の一\n印の二"]);
 });
+
+// 引用符で囲んだブランチ名と属性（正常系）
+test("test_parse_axis_grid_when_quoted_branch", async () => {
+  // 準備
+  const { parseAxisGrid } = await loadAxisGrid();
+  const source = [
+    "gitGraph",
+    "  commit id: 'c 1' tag: 'v 1'",
+    '  branch "機能 A" order: 2',
+    "  commit",
+    "  checkout main",
+    "  checkout '機能 A'",
+    '  commit msg: "it\'s"',
+    "  checkout main",
+    "  merge \"機能 A\" tag: 'v2'",
+    '  branch "dev"',
+    "  checkout dev",
+  ].join("\n");
+  // 実行
+  const grid = parseAxisGrid({ kind: "gitGraph", source });
+  // 検証
+  expect(grid.problems).toEqual([]);
+  expect(grid.branches).toEqual(["main", "機能 A", "dev"]);
+  const [first, , quoted, merged] = grid.items;
+  expect(first?.id).toBe("c 1");
+  expect(first?.detail).toMatchObject({ tag: "v 1" });
+  expect(quoted?.label).toBe("it's");
+  expect(quoted?.detail).toMatchObject({ branch: "機能 A" });
+  expect(merged?.detail).toMatchObject({ branch: "main", tag: "v2" });
+  expect(grid.links.find((link) => link.kind === "merge")).toMatchObject({
+    from: quoted?.stateKey,
+    to: merged?.stateKey,
+  });
+});
+
+// 閉じる引用符の無い行（異常系）
+test("test_parse_axis_grid_when_unclosed_quote", async () => {
+  // 準備
+  const { parseAxisGrid } = await loadAxisGrid();
+  // 実行
+  const grid = parseAxisGrid({
+    kind: "gitGraph",
+    source: "gitGraph\n  commit\n  branch \"機能 A\n  commit tag: 'v1\n",
+  });
+  // 検証
+  expect(grid.problems.map(({ kind }) => kind)).toEqual([
+    "map_invalid",
+    "map_invalid",
+  ]);
+  expect(grid.branches).toEqual(["main"]);
+  expect(grid.items).toHaveLength(1);
+});
+
+// ブロック図の矢じりの無い線（正常系）
+test("test_parse_axis_grid_when_headless_block_link", async () => {
+  // 準備
+  const { parseAxisGrid } = await loadAxisGrid();
+  // 実行
+  const grid = parseAxisGrid({
+    kind: "block",
+    source:
+      'block-beta\n  columns 4\n  a b c d\n  a --- b\n  b --> c\n  c -- "線" --> d\n',
+  });
+  // 検証
+  expect(grid.problems).toEqual([]);
+  expect(grid.links.map(({ head }) => head)).toEqual([false, true, true]);
+});

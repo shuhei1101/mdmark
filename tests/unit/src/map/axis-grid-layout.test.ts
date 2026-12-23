@@ -24,12 +24,14 @@ const layOut = async ({
   entered,
   collapsed,
   selected,
+  titleLines,
 }: {
   kind: "gantt" | "timeline" | "gitGraph" | "journey" | "block";
   source: string;
   entered?: string;
   collapsed?: string[];
   selected?: { kind: "item" | "branch" | "actor"; key: string };
+  titleLines?: Record<string, 1 | 2>;
 }) => {
   const { parseAxisGrid } = await loadAxisGrid();
   const { layoutAxisGrid } = await loadLayout();
@@ -40,6 +42,7 @@ const layOut = async ({
     collapsed: new Set(collapsed ?? []),
     today: "2026-11-12",
     selected,
+    ...(titleLines === undefined ? {} : { titleLines }),
   });
   const keyOf = (label: string) =>
     grid.items.find((item) => item.label === label || item.id === label)
@@ -269,4 +272,94 @@ test("test_layout_axis_grid_when_block_row_line_breaks", async () => {
   const [a, b, c, d] = ["a", "b", "c", "d"].map((key) => present(placed(key)));
   expect([a?.height, b?.height]).toEqual([42, 42]);
   expect([c?.height, d?.height]).toEqual([32, 32]);
+});
+
+// タイムラインとジャーニーのボタンの下の見出し（正常系）
+test("test_layout_axis_grid_when_title_lines", async () => {
+  // 準備
+  const sources = {
+    timeline:
+      "timeline\n  section 一\n    期間 1 : 出来事 1\n  section 二\n    期間 2 : 出来事 2\n",
+    journey:
+      "journey\n  section 一\n    調べる: 3: 作成者\n  section 二\n    記載する: 5: 作成者\n",
+  };
+  /** 線の `d` の y 座標だけを `shift` 下げた文字にする */
+  const lowered = ({ d, shift }: { d: string; shift: number }): string =>
+    d.replace(
+      /(-?[\d.]+)([ ,])(-?[\d.]+)/gu,
+      (...[, x, separator, y]: string[]) =>
+        `${x ?? ""}${separator ?? ""}${String(Number(y) + shift)}`,
+    );
+  for (const kind of ["timeline", "journey"] as const) {
+    // 実行
+    const source = sources[kind];
+    const { layout: before } = await layOut({ kind, source });
+    const { layout: after } = await layOut({
+      kind,
+      source,
+      titleLines: { 一: 2, 二: 1 },
+    });
+    // 検証
+    expect(after.height).toBe(before.height + 36);
+    expect(after.items).toEqual(
+      before.items.map((item) => ({ ...item, y: item.y + 36 })),
+    );
+    expect(after.ticks).toEqual(
+      before.ticks.map((tick) => ({ ...tick, y: tick.y + 36 })),
+    );
+    expect(after.links.map(({ d }) => d)).toEqual(
+      before.links.map(({ d }) => lowered({ d, shift: 36 })),
+    );
+    expect(before.frames.map(({ titleLines }) => titleLines)).toEqual([0, 0]);
+    expect(after.frames.map(({ titleLines }) => titleLines)).toEqual([2, 1]);
+  }
+});
+
+// ブロック図の同じ行の入れ子の見出し（正常系）
+test("test_layout_axis_grid_when_block_title_lines", async () => {
+  // 準備
+  const source = [
+    "block-beta",
+    "  columns 2",
+    "  block:one",
+    '    a["一"]',
+    "  end",
+    "  block:two",
+    '    b["二"]',
+    "  end",
+    "  block:three:2",
+    '    c["三"]',
+    "  end",
+  ].join("\n");
+  // 実行
+  const before = await layOut({ kind: "block", source });
+  const after = await layOut({
+    kind: "block",
+    source,
+    titleLines: { one: 2 },
+  });
+  // 検証
+  const yOf = ([{ placed }, key]: [typeof before, string]) =>
+    present(placed(key)).y;
+  const topOf = ([{ layout }, key]: [typeof before, string]) =>
+    present(layout.frames.find((frame) => frame.key === key)).y;
+  for (const key of ["a", "b", "c"])
+    expect(yOf([after, key])).toBe(yOf([before, key]) + 36);
+  for (const key of ["one", "two"])
+    expect(topOf([after, key])).toBe(topOf([before, key]));
+  expect(topOf([after, "three"])).toBe(topOf([before, "three"]) + 36);
+  expect(yOf([after, "c"]) - topOf([after, "three"])).toBe(
+    yOf([before, "c"]) - topOf([before, "three"]),
+  );
+});
+
+// ブロック図の矢じりの無い線（正常系）
+test("test_layout_axis_grid_when_headless_link", async () => {
+  // 準備・実行
+  const { layout } = await layOut({
+    kind: "block",
+    source: "block-beta\n  columns 3\n  a b c\n  a --- b\n  b --> c\n",
+  });
+  // 検証
+  expect(layout.links.map(({ head }) => head)).toEqual([false, true]);
 });

@@ -478,3 +478,41 @@ test("test_parse_flowchart_when_line_breaks", async () => {
     "線の一\n線の二",
   ]);
 });
+
+// 矢じりの記号を持たない線（正常系）
+test("test_parse_flowchart_when_headless_edges", async () => {
+  // 準備
+  const { parseFlowchart } = await loadFlowchart();
+  const source = [
+    "flowchart LR",
+    "  A --- B",
+    "  A -.- C",
+    "  A === D",
+    "  A ---|線| E",
+    "  A -. 線 .- F",
+    "  A == 線 === G",
+    "  A -..- H",
+    "  A --o I",
+    "  A -.-> J",
+    "  A ==> K",
+  ].join("\n");
+  // 実行
+  const chart = parseFlowchart(source);
+  // 検証
+  expect(chart.problems).toEqual([]);
+  expect(chart.edges.map((edge) => edge.arrow)).toEqual([
+    "---",
+    "-.-",
+    "===",
+    "---",
+    "-.-",
+    "===",
+    "-.-",
+    "---",
+    "-.->",
+    "==>",
+  ]);
+  const edge = (id: string) => chart.edges.find((item) => item.id === id);
+  expect(edge("A->H")?.length).toBe(2);
+  expect(edge("A->I")?.ends).toEqual({ to: "circle" });
+});

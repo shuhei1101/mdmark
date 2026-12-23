@@ -557,3 +557,91 @@ test("test_attach_diagram_tips_when_wire_band_hovered", async () => {
   // 検証
   expect(tip.hidden).toBe(true);
 });
+
+/** 全文のツールチップの持ち主にした線のラベルを持つ図に、操作を付ける */
+const attachFullText = async () => {
+  const { attachDiagramTips } = await loadTips();
+  const figure = createFigure();
+  figure
+    .closest<HTMLElement>(".mdmark")
+    ?.style.setProperty("margin", "100vh 0");
+  const owner = tipOwner(figure);
+  owner.setAttribute("data-tip-full", "");
+  const { detach } = attachDiagramTips({ figure, placement: "bottom" });
+  detachers.push(detach);
+  return { figure, owner, tip: tipOf(owner) };
+};
+
+// 全文のツールチップを、指定した側によらず上に配置し、上に収まらなければ下に配置する（正常系）
+test("test_attach_diagram_tips_when_full_text_placed", async () => {
+  // 準備
+  const { owner, tip } = await attachFullText();
+  owner.scrollIntoView({ block: "center" });
+  // 実行・検証: 画面の中央
+  owner.focus({ preventScroll: true });
+  expect(tip.hidden).toBe(false);
+  expect(tip.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    owner.getBoundingClientRect().top,
+  );
+  // 実行・検証: 画面の上端の近く
+  owner.blur();
+  await userEvent.keyboard("{Escape}");
+  window.scrollBy(0, owner.getBoundingClientRect().top - 4);
+  owner.focus({ preventScroll: true });
+  expect(tip.hidden).toBe(false);
+  expect(tip.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    owner.getBoundingClientRect().bottom,
+  );
+});
+
+// 全文のツールチップは、持ち主をもう一度タップしても閉じない（正常系）
+test("test_attach_diagram_tips_when_full_text_touched", async () => {
+  // 準備
+  vi.useFakeTimers();
+  const { owner, tip } = await attachFullText();
+  // 実行
+  tap(owner);
+  vi.advanceTimersByTime(1000);
+  tap(owner);
+  vi.advanceTimersByTime(1000);
+  // 検証
+  expect(tip.hidden).toBe(false);
+  // 実行: 図の外
+  document.body.dispatchEvent(
+    pointer({ type: "pointerdown", pointerType: "touch" }),
+  );
+  // 検証
+  expect(tip.hidden).toBe(true);
+});
+
+// 持ち主が表示する枠の外にある間は、全文のツールチップを見せない（正常系）
+test("test_attach_diagram_tips_when_full_text_scrolled_out", async () => {
+  // 準備
+  const { figure, owner, tip } = await attachFullText();
+  const viewport = figure.querySelector<HTMLElement>(
+    ".mdmark-diagram-viewport",
+  );
+  const stage = figure.querySelector<HTMLElement>(".mdmark-diagram-sizer");
+  if (!viewport || !stage) {
+    throw new Error("表示する枠が無い");
+  }
+  stage.style.width = "4000px";
+  owner.scrollIntoView({ block: "center", inline: "nearest" });
+  owner.focus({ preventScroll: true });
+  const scrollTo = async (left: number): Promise<void> => {
+    viewport.scrollLeft = left;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  };
+  // 実行・検証: 枠の外
+  await scrollTo(1500);
+  expect(viewport.scrollLeft).toBe(1500);
+  expect(tip.hidden).toBe(false);
+  expect(getComputedStyle(tip).visibility).toBe("hidden");
+  // 実行・検証: 枠の中
+  await scrollTo(0);
+  expect(getComputedStyle(tip).visibility).toBe("visible");
+  expect(tip.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    owner.getBoundingClientRect().top,
+  );
+});

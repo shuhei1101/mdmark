@@ -2365,7 +2365,7 @@ files:
       - to: tests/git-env.ts
         type: tests
   - path: unit/files-yaml.test.ts
-    description: Git が追跡する管理用 YAML の構文と、description の文の数・字数・記載しない番号とパスの検査を受け持ち、検査方法や検査対象を変える際に参照する。
+    description: Git が追跡する管理用 YAML の構文と、description の記載方法の検査と、行の追加漏れ・実体の無い行の検査を受け持ち、検査方法や検査対象を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:yaml, tool:git, topic:構文, topic:検査, topic:メタデータ]
   - path: migrations-dir.ts
     description: テストが参照する、移行の手順のスクリプトを持つリポジトリの移行の手順のフォルダ（`migrations/next/` か `migrations/v{バージョン}/`）を探す処理を受け持ち、テストが移行の手順を参照する場所を変える際に読む。
@@ -3404,6 +3404,18 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:書き出し]
     related:
       - to: src/viewer/options.ts
+        type: tests
+  - path: unit/src/comments/outside-press.browser.test.ts
+    description: 「入力欄と吹き出しの外側の押下で閉じる処理」を確認するブラウザで実行する単体テストで、outside-press.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:コメント, topic:イベント]
+    related:
+      - to: src/comments/outside-press.ts
+        type: tests
+  - path: unit/src/shared/quoted-text.logic.test.ts
+    description: 「引用符で囲んだ文字の読み取り」を確認する単体テストで、quoted-text.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:構文]
+    related:
+      - to: src/shared/quoted-text.logic.ts
         type: tests
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166

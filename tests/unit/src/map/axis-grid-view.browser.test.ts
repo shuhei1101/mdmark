@@ -1,7 +1,11 @@
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import type * as AxisGridViewModule from "../../../../src/map/axis-grid-view.ts";
 import type { MapState } from "../../../../src/map/state.ts";
-import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+import {
+  addStyles,
+  createRootFromHtml,
+  removeRoots,
+} from "../../helpers/dom.ts";
 import { runSteps } from "../../helpers/layout-steps.ts";
 import {
   AXIS_GRID_LINE_BREAKS,
@@ -35,6 +39,7 @@ afterEach(() => {
   removeRoots();
   states.clear();
   history.replaceState(null, "", location.pathname);
+  vi.restoreAllMocks();
 });
 
 /** 図の状態の記録（`attachMap` の `hooks.states` の代わり。鍵は図の番号の文字） */
@@ -315,4 +320,270 @@ test("test_attach_map_axis_grid_when_line_breaks", async () => {
   expect(itemOf({ scope: figureOf({ root }), key })?.style.cssText).toContain(
     "purple",
   );
+});
+
+/** 全角 40 文字の名前 */
+const LONG_NAME = "長い名前の節".repeat(7).slice(0, 40);
+
+/** 描いた文書の CSS を適用し、機能 `hints` の設定を指定して範囲を描き、図を付ける */
+const setUpStyled = async ({
+  mermaid,
+  data,
+  hints = true,
+  hidden = false,
+}: {
+  mermaid: string;
+  data?: string;
+  hints?: boolean;
+  /** `display: none` の要素の中で描くか */
+  hidden?: boolean;
+}) => {
+  addStyles();
+  const { attachMapAxisGrid } = await loadAxisGridView();
+  const { parseMapArgs } = await loadSpec();
+  const { resolveConfig } = await loadConfig();
+  const root = createRootFromHtml(
+    renderDoc({ markdown: mapRange({ mermaid, data }) }).html,
+  );
+  root.style.width = "1000px";
+  if (hidden) root.style.display = "none";
+  const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
+  const handle = runSteps(
+    attachMapAxisGrid({
+      range,
+      config: resolveConfig({ config: { features: { hints } } }),
+      options: {
+        args: parseMapArgs("").args,
+        states,
+        today: () => "2026-11-12",
+      },
+    }),
+  );
+  handles.push(handle);
+  return { root, handle };
+};
+
+/** 要素の中の、省略した文字の持ち主 */
+const truncatedIn = (scope: ParentNode | null | undefined): HTMLElement[] => [
+  ...(scope?.querySelectorAll<HTMLElement>("[data-tip-full]") ?? []),
+];
+
+/** 省略した文字が指す全文のツールチップ */
+const fullTipOf = (owner: Element | null | undefined): HTMLElement | null =>
+  document.getElementById(owner?.getAttribute("aria-describedby") ?? "");
+
+/** section の開閉のボタンを押す */
+const toggleSection = ({ root, key }: { root: HTMLElement; key: string }) => {
+  root
+    .querySelector<HTMLElement>(
+      `[data-map-section-toggle="${CSS.escape(key)}"]`,
+    )
+    ?.click();
+};
+
+/** ブランチ名のボタン */
+const branchOf = ({ root, name }: { root: HTMLElement; name: string }) =>
+  root.querySelector<HTMLElement>(`[data-map-branch="${CSS.escape(name)}"]`);
+
+/** 長さの違うブランチ名を 1 つ持つ Git グラフ */
+const gitGraphOf = (branch: string): string =>
+  `gitGraph\n  commit id: "a"\n  branch ${branch}\n  commit id: "b"\n`;
+
+/** 要素の中の件数の文字が、表示する幅に収まるか */
+const countFits = (scope: Element | null): boolean => {
+  const count = scope?.querySelector<HTMLElement>(".map-axis-count");
+  return (
+    count !== null &&
+    count !== undefined &&
+    count.clientWidth > 0 &&
+    count.scrollWidth <= count.clientWidth
+  );
+};
+
+/** 次の描画が終わるまで待つ */
+const settle = async (): Promise<void> => {
+  for (let frame = 0; frame < 3; frame += 1)
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+};
+
+// 長さの違う見出し（正常系）
+test("test_attach_map_axis_grid_when_long_titles", async () => {
+  // 準備・実行
+  const names = [LONG_NAME, "二つ目の節の名前", "節"];
+  const { root } = await setUpStyled({
+    mermaid: [
+      "timeline",
+      ...names.flatMap((...[name, at]) => [
+        `  section ${name}`,
+        `    期間 ${String(at)} : 出来事 ${String(at)}`,
+      ]),
+      "",
+    ].join("\n"),
+  });
+  // 検証
+  const heads = names.map(
+    (name) =>
+      root.querySelector(
+        `.map-axis-frame[data-section="${name}"] .map-axis-frame-head`,
+      ) as HTMLElement,
+  );
+  const lines = heads.map((head) => {
+    if (!head.classList.contains("is-below")) return 0;
+    const title = head.querySelector(".map-axis-frame-title") as HTMLElement;
+    return Math.round(title.clientHeight / 18);
+  });
+  expect(lines).toEqual([2, 1, 0]);
+  expect(heads.map((head) => truncatedIn(head).length)).toEqual([1, 0, 0]);
+  const bottom = Math.max(
+    ...heads.map(
+      (head) =>
+        head.querySelector(".map-axis-frame-title")?.getBoundingClientRect()
+          .bottom ?? 0,
+    ),
+  );
+  for (const period of root.querySelectorAll('[data-shape="period"]'))
+    expect(period.getBoundingClientRect().top).toBeGreaterThan(bottom);
+});
+
+// 省略したブランチ名の押下（正常系）
+test("test_attach_map_axis_grid_when_truncated_branch_pressed", async () => {
+  for (const hints of [true, false]) {
+    // 準備
+    const { root, handle } = await setUpStyled({
+      mermaid: gitGraphOf(LONG_NAME),
+      hints,
+    });
+    const button = () => branchOf({ root, name: LONG_NAME });
+    // 実行
+    button()?.focus();
+    button()?.click();
+    // 検証
+    expect(button()?.getAttribute("aria-pressed")).toBe("true");
+    expect(document.activeElement).toBe(button());
+    const tip = fullTipOf(button());
+    expect(tip?.textContent).toContain(LONG_NAME);
+    expect(tip?.hidden).toBe(false);
+    handle.destroy();
+    removeRoots();
+    states.clear();
+  }
+});
+
+// 名前の長さの違う section を閉じる（正常系）
+test("test_attach_map_axis_grid_when_long_name_collapsed", async () => {
+  // 準備
+  const { root } = await setUpStyled({
+    mermaid: `timeline\n  section ${LONG_NAME}\n    期間 1 : 一\n  section 短節\n    期間 2 : 二\n`,
+  });
+  // 実行
+  for (const key of [LONG_NAME, "短節"]) toggleSection({ root, key });
+  // 検証
+  const long = itemOf({ scope: root, key: LONG_NAME });
+  const short = itemOf({ scope: root, key: "短節" });
+  const sizeOf = (item: HTMLElement | null) => {
+    const box = item?.getBoundingClientRect();
+    return [box?.width, box?.height];
+  };
+  expect(sizeOf(long)).toEqual(sizeOf(short));
+  expect(truncatedIn(long)).toHaveLength(1);
+  expect(truncatedIn(short)).toHaveLength(0);
+  expect(countFits(long)).toBe(true);
+  expect(countFits(short)).toBe(true);
+});
+
+// 隠れた要素の中で描いてから見せる（正常系）
+test("test_attach_map_axis_grid_when_shown_later", async () => {
+  // 準備
+  const { root } = await setUpStyled({
+    mermaid: gitGraphOf(LONG_NAME),
+    hidden: true,
+  });
+  expect(truncatedIn(root)).toHaveLength(0);
+  // 実行
+  root.style.display = "";
+  // 検証
+  await vi.waitFor(() => {
+    expect(
+      fullTipOf(branchOf({ root, name: LONG_NAME }))?.textContent,
+    ).toContain(LONG_NAME);
+  });
+});
+
+// 軸の先頭の短い section を閉じたガントチャート（正常系）
+test("test_attach_map_axis_grid_when_short_gantt_collapsed", async () => {
+  // 準備
+  const { root } = await setUpStyled({
+    mermaid: [
+      "gantt",
+      "  dateFormat YYYY-MM-DD",
+      `  section ${LONG_NAME}`,
+      ...Array.from(
+        { length: 12 },
+        (...[, at]) => `    作業 ${String(at)} :t${String(at)}, 2026-11-01, 1d`,
+      ),
+      "  section 短節",
+      "    検証 :u1, 2026-11-05, 20d",
+      "",
+    ].join("\n"),
+    data: JSON.stringify({
+      version: 1,
+      notes: { [LONG_NAME]: "節の説明" },
+    }),
+  });
+  // 実行
+  for (const key of [LONG_NAME, "短節"]) toggleSection({ root, key });
+  // 検証
+  const headOf = (name: string) =>
+    root.querySelector(
+      `.map-axis-frame[data-section="${name}"] .map-axis-frame-head`,
+    ) as HTMLElement;
+  const head = headOf(LONG_NAME);
+  const [title, ...others] = truncatedIn(head);
+  expect(others).toEqual([]);
+  expect(fullTipOf(title)?.textContent).toContain(LONG_NAME);
+  expect(title?.getBoundingClientRect().width).toBeGreaterThanOrEqual(24);
+  expect(truncatedIn(headOf("短節"))).toHaveLength(0);
+  expect(head.textContent).toContain("（タスク 12 件）");
+  expect(countFits(head)).toBe(true);
+  const bar = itemOf({ scope: root, key: LONG_NAME })?.getBoundingClientRect();
+  expect(bar?.width).toBeCloseTo(28, 0);
+  for (const element of [
+    head,
+    ...head.querySelectorAll("button, .mdmark-diagram-info"),
+  ])
+    expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(
+      (bar?.left ?? 0) + 0.5,
+    );
+});
+
+// 書体の読み込みが終わった後の再計測（正常系）
+test("test_attach_map_axis_grid_when_fonts_ready", async () => {
+  // 準備
+  let resolveReady: (fonts: FontFaceSet) => void = () => undefined;
+  const ready = new Promise<FontFaceSet>((resolve) => {
+    resolveReady = resolve;
+  });
+  vi.spyOn(document.fonts, "ready", "get").mockReturnValue(ready);
+  const name = "iiiiiiiiiiiiii";
+  const changed = await setUpStyled({ mermaid: gitGraphOf(name) });
+  const kept = await setUpStyled({ mermaid: gitGraphOf(name) });
+  const destroyed = await setUpStyled({ mermaid: gitGraphOf(name) });
+  const button = (root: HTMLElement) => branchOf({ root, name });
+  expect(truncatedIn(changed.root)).toHaveLength(0);
+  for (const { root } of [changed, destroyed]) {
+    const figure = figureOf({ root });
+    figure.style.setProperty("font-family", "monospace");
+    figure.style.setProperty("letter-spacing", "8px");
+  }
+  destroyed.handle.destroy();
+  const before = [kept, destroyed].map(({ root }) => button(root));
+  // 実行
+  resolveReady(document.fonts);
+  await ready;
+  await settle();
+  // 検証
+  expect(fullTipOf(button(changed.root))?.textContent).toContain(name);
+  expect([kept, destroyed].map(({ root }) => button(root))).toEqual(before);
+  for (const [at, { root }] of [kept, destroyed].entries())
+    expect(button(root)).toBe(before[at]);
 });

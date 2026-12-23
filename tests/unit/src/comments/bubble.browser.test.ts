@@ -34,17 +34,22 @@ const createStore = () => {
 const setup = async ({
   store: storeOption,
   isActive,
+  discards = true,
+  bodies = ["一つ目", "二つ目"],
 }: {
   store?: ReturnType<typeof createStore>;
   isActive?: () => boolean;
+  /** 破棄の確認で OK を選ぶか */
+  discards?: boolean;
+  bodies?: string[];
 } = {}) => {
   const { attachCommentActions } = await loadBubble();
   const { renderCommentBubble } = await loadParts();
   const template = document.createElement("template");
   template.innerHTML = renderCommentBubble({
     quote: "手順",
-    bodies: ["一つ目", "二つ目"],
-    ids: ["c1", "c2"],
+    bodies,
+    ids: bodies.map((...[, index]) => `c${String(index + 1)}`),
     canEdit: true,
     canRemove: true,
   });
@@ -54,6 +59,8 @@ const setup = async ({
   const store = storeOption ?? createStore();
   const onUpdated = vi.fn();
   const onRemoved = vi.fn(() => true);
+  const confirmDiscard = vi.fn(() => discards);
+  const onEmpty = vi.fn();
   const actions = attachCommentActions({
     bubble,
     store,
@@ -61,8 +68,18 @@ const setup = async ({
     isActive: isActive ?? (() => true),
     onUpdated,
     onRemoved,
+    confirmDiscard,
+    onEmpty,
   });
-  return { bubble, store, onUpdated, onRemoved, actions };
+  return {
+    bubble,
+    store,
+    onUpdated,
+    onRemoved,
+    confirmDiscard,
+    onEmpty,
+    actions,
+  };
 };
 
 /** 吹き出しの `li` を並んだ順に返却する */
@@ -348,4 +365,122 @@ test("test_attach_comment_actions_when_inactive", async () => {
   });
   expect((submit as HTMLButtonElement).disabled).toBe(true);
   expect(submit.textContent).toBe("保存しています…");
+});
+
+/** そのコメントの `data-action` のボタンを押す */
+const act = ({
+  item,
+  action,
+}: {
+  item: HTMLElement | undefined;
+  action: string;
+}): void => {
+  find({ parent: item, selector: `[data-action="${action}"]` }).click();
+};
+
+/** 本文を表示しているコメントの文字 */
+const bodyOf = (item: HTMLElement | undefined): string =>
+  find({ parent: item, selector: ".mdmark-comment-body" }).textContent;
+
+/** 読み込んだコメント */
+const loaded = ({ id, body }: { id: string; body: string }) => ({
+  id,
+  quote: "手順",
+  prefix: "",
+  suffix: "",
+  body,
+});
+
+// 書き換えた入力欄から離れる操作ごとに確認し、破棄しなければ残す（正常系）
+test("test_attach_comment_actions_when_dirty_edit_left", async () => {
+  // 準備
+  const { bubble, actions, confirmDiscard } = await setup({ discards: false });
+  act({ item: items(bubble)[0], action: "edit" });
+  type({ item: items(bubble)[0], body: "書き込みかけ" });
+  const leaves = [
+    () => {
+      act({ item: items(bubble)[0], action: "cancel-edit" });
+    },
+    () => {
+      expect(actions.cancel()).toBe(true);
+    },
+    () => {
+      act({ item: items(bubble)[1], action: "edit" });
+    },
+    () => {
+      act({ item: items(bubble)[1], action: "remove" });
+    },
+  ];
+  for (const [index, leave] of leaves.entries()) {
+    // 実行
+    leave();
+    // 検証
+    expect(confirmDiscard).toHaveBeenCalledTimes(index + 1);
+    const textarea = field(items(bubble)[0]);
+    expect(textarea.value).toBe("書き込みかけ");
+    expect(document.activeElement).toBe(textarea);
+    expect(bodyOf(items(bubble)[1])).toBe("二つ目");
+    expect(bubble.querySelector(".mdmark-comment-confirm")).toBeNull();
+  }
+  expect(actions.state()).toBe("dirty");
+});
+
+// 書き換えていない入力欄と削除の確認では確認を出さない（正常系）
+test("test_attach_comment_actions_when_clean_edit_left", async () => {
+  // 準備
+  const { bubble, actions, confirmDiscard } = await setup();
+  for (const action of ["edit", "remove"]) {
+    // 実行
+    act({ item: items(bubble)[0], action });
+    // 検証
+    expect(actions.state()).toBe("clean");
+    expect(actions.canLeave()).toBe(true);
+    actions.cancel();
+  }
+  expect(confirmDiscard).not.toHaveBeenCalled();
+});
+
+// 再読み込みの結果を、書き換えた入力欄を残して反映する（正常系）
+test("test_attach_comment_actions_when_synced", async () => {
+  // 準備
+  const { bubble, actions } = await setup();
+  act({ item: items(bubble)[0], action: "edit" });
+  type({ item: items(bubble)[0], body: "書き込みかけ" });
+  // 実行
+  actions.sync([
+    loaded({ id: "c1", body: "読み込んだ一つ目" }),
+    loaded({ id: "c2", body: "読み込んだ二つ目" }),
+  ]);
+  // 検証
+  expect(field(items(bubble)[0]).value).toBe("書き込みかけ");
+  expect(document.activeElement).toBe(field(items(bubble)[0]));
+  expect(bodyOf(items(bubble)[1])).toBe("読み込んだ二つ目");
+  // 実行・検証: 破棄すると読み込んだ本文を出す
+  act({ item: items(bubble)[0], action: "cancel-edit" });
+  expect(bodyOf(items(bubble)[0])).toBe("読み込んだ一つ目");
+});
+
+// 削除を待つ間に、そのコメントが再読み込みで無くなる（正常系）
+test("test_attach_comment_actions_when_synced_missing_while_removing", async () => {
+  // 準備
+  const store = createStore();
+  const pending = deferred();
+  store.remove.mockReturnValue(pending.promise);
+  const { bubble, actions, onEmpty } = await setup({
+    store,
+    bodies: ["一つ目"],
+  });
+  act({ item: items(bubble)[0], action: "remove" });
+  act({ item: items(bubble)[0], action: "confirm-remove" });
+  // 実行
+  actions.sync([]);
+  // 検証
+  expect(actions.state()).toBe("busy");
+  expect(bubble.querySelector(".mdmark-comment-confirm")).not.toBeNull();
+  expect(onEmpty).not.toHaveBeenCalled();
+  // 実行・検証: 解決した後
+  pending.resolve();
+  await vi.waitFor(() => {
+    expect(onEmpty).toHaveBeenCalledTimes(1);
+  });
 });

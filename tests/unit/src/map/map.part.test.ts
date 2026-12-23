@@ -2382,11 +2382,15 @@ const axisGridArgs = async ({
   collapsed: collapsedOption,
   entered,
   selected,
+  source,
+  titleLines,
 }: {
   kind?: "gantt" | "timeline" | "gitGraph" | "journey" | "block";
   collapsed?: string[];
   entered?: string;
   selected?: { kind: "item" | "branch" | "actor"; key: string };
+  source?: string;
+  titleLines?: Record<string, 1 | 2>;
 } = {}) => {
   const samples = await import("../../helpers/map.ts");
   const { parseAxisGrid } = await import("../../../../src/map/axis-grid.ts");
@@ -2401,7 +2405,7 @@ const axisGridArgs = async ({
     journey: samples.JOURNEY,
     block: samples.BLOCK,
   };
-  const grid = parseAxisGrid({ kind, source: sources[kind] });
+  const grid = parseAxisGrid({ kind, source: source ?? sources[kind] });
   const collapsed = collapsedOption ?? [];
   const layout = layoutAxisGrid({
     grid,
@@ -2409,6 +2413,7 @@ const axisGridArgs = async ({
     collapsed: new Set(collapsed),
     today: "2026-11-12",
     selected,
+    ...(titleLines === undefined ? {} : { titleLines }),
   });
   return {
     grid,
@@ -2474,7 +2479,11 @@ test("test_render_map_axis_grid_when_collapsed", async () => {
     await axisGridArgs({ kind: "block", collapsed: ["core"] }),
   );
   // 検証
-  expect(plainText(gantt.html)).toContain("開発（タスク 2 件）");
+  const head = outerHtml({ html: gantt.html, needle: 'data-section="開発"' });
+  expect(plainText(head)).toBe("開発（タスク 2 件）");
+  const bar = outerHtml({ html: gantt.html, needle: 'data-node="開発"' });
+  expect(bar).toContain('aria-label="開発（タスク 2 件）"');
+  expect(plainText(bar)).toBe("");
   expect(plainText(block.html).replace(/\s+/g, "")).toContain(
     "core（ブロック2件）",
   );
@@ -3246,6 +3255,9 @@ test("test_render_map_flow_when_line_breaks", async () => {
   expect(findTag({ html: group, needle: 'class="map-group-title' })).toMatch(
     /class="map-group-title[^"]* is-multiline"/,
   );
+  expect(findTag({ html: group, needle: 'class="map-group-head' })).toMatch(
+    /class="map-group-head is-multiline"/,
+  );
   expect(innerHtml({ html: group, needle: 'class="map-group-title' })).toBe(
     "枠の一\n枠の二",
   );
@@ -3817,4 +3829,265 @@ test("test_render_map_state_when_label_lines", async () => {
   expect(double?.lines).toEqual(["遷移の一", "遷移の二"]);
   expect(double?.bottom).toBe(single?.bottom);
   expect(two).toContain('aria-label="遷移の一 遷移の二（同じ状態への遷移）"');
+});
+
+/** 線の記号ごとの線を描いた HTML から、線の `path` の開始タグを取り出す関数を作る */
+const drawnWires = async (lines: Record<string, object>) => {
+  const { renderMapFlow } = await loadParts();
+  const args = await plainFlowArgs(
+    [
+      "flowchart LR",
+      "  A --- B",
+      "  A -.- C",
+      "  A === D",
+      "  A --> E",
+      "  A --o F",
+    ].join("\n"),
+  );
+  const { html } = renderMapFlow({ ...args, lines });
+  return (id: string): string =>
+    findTags({ html, needle: 'class="mdmark-diagram-wire"' }).find((tag) =>
+      tag.includes(`data-wire="A-&gt;${id}"`),
+    ) ?? "";
+};
+
+// 矢じりの無い線の種類（正常系）
+test("test_render_map_flow_when_headless_wires", async () => {
+  // 準備
+  const paired = {
+    "-->": { width: "thick", color: "blue" },
+    "-.->": { dash: "dotted", color: "red" },
+    "==>": { dash: "long-dash", color: "green" },
+  };
+  /** 線の模様・太さ・色 */
+  const looks = (tag: string) => ({
+    dash: / stroke-dasharray="([^"]*)"/.exec(tag)?.[1],
+    width: / stroke-width="([^"]*)"/.exec(tag)?.[1],
+    style: / style="([^"]*)"/.exec(tag)?.[1],
+  });
+  // 実行
+  const pairs = await drawnWires(paired);
+  const dashed = await drawnWires({ ...paired, "---": { dash: "dashed" } });
+  const headed = await drawnWires({ ...paired, "---": { head: "open" } });
+  const empty = await drawnWires({});
+  // 検証: 対になるキーの外観
+  expect(looks(pairs("B"))).toEqual(looks(pairs("E")));
+  expect(looks(pairs("B")).style).toContain("blue");
+  expect(looks(pairs("C")).dash).toBeDefined();
+  expect(looks(pairs("C")).style).toContain("red");
+  expect(looks(pairs("D")).dash).toBeDefined();
+  expect(looks(pairs("D")).style).toContain("green");
+  // 検証: 矢じり
+  for (const wires of [pairs, dashed, empty]) {
+    for (const id of ["B", "C", "D"]) {
+      expect(wires(id)).not.toBe("");
+      expect(wires(id)).not.toContain("marker-end");
+    }
+    expect(wires("E")).toContain("marker-end");
+  }
+  expect(looks(dashed("B")).dash).toBeDefined();
+  expect(headed("B")).toContain("marker-end");
+  // 検証: 端に丸を付ける線は、対になるキーを使用しない
+  expect(looks(pairs("F"))).toEqual(looks(empty("F")));
+});
+
+// タイトルの行に重なる線のラベル（正常系）
+test("test_render_map_flow_when_label_on_title", async () => {
+  // 準備: 上端が 90px のグループへ、中央が 100px の縦の線が入る
+  const { renderMapFlow } = await loadParts();
+  const args = await plainFlowArgs("flowchart TB\n  a[A]\n");
+  const topOf = (titleHeight: number): number => {
+    const { html } = renderMapFlow({
+      ...args,
+      layout: {
+        width: 400,
+        height: 300,
+        nodes: [],
+        groups: [
+          {
+            id: "g",
+            title: titleHeight > 36 ? "枠の一\n枠の二" : "枠",
+            x: 100,
+            y: 90,
+            w: 200,
+            h: 200,
+            titleHeight,
+            collapsed: false,
+            faded: false,
+            ancestors: [],
+          },
+        ],
+        wires: [
+          {
+            id: "a->b",
+            from: "a",
+            to: "b",
+            label: "線",
+            merged: undefined,
+            points: [
+              [200, 0],
+              [200, 200],
+            ] satisfies Array<[number, number]>,
+          },
+        ],
+      },
+    });
+    const label = findTag({ html, needle: "mdmark-diagram-label" });
+    expect(label).toMatch(/left:\s*200px/);
+    return Number(/top:\s*([\d.]+)px/.exec(label)?.[1]);
+  };
+  // 実行
+  const two = topOf(48);
+  const one = topOf(36);
+  // 検証: 高さ 20px のラベルが、2 行のタイトルの行（90〜138px）を避けて線の上にある
+  expect(two + 10 <= 90 || two - 10 >= 138).toBe(true);
+  expect(two - 10).toBeGreaterThanOrEqual(0);
+  expect(two + 10).toBeLessThanOrEqual(200);
+  expect(one).toBe(100);
+});
+
+/** `aria-describedby` が指すツールチップの要素 */
+const describedTip = ({ tag, tips }: { tag: string; tips: string }): string => {
+  const id = defined(/ aria-describedby="([^"]+)"/.exec(tag)?.[1]);
+  return outerHtml({ html: tips, needle: `id="${id}"` });
+};
+
+// 省略した文字の全文（正常系）
+test("test_render_map_axis_grid_when_truncated", async () => {
+  // 準備
+  const { renderMapAxisGrid } = await loadParts();
+  const git = await axisGridArgs({
+    kind: "gitGraph",
+    source: [
+      "gitGraph",
+      '  commit id: "a" tag: "長い札"',
+      '  commit id: "b" tag: "短い札"',
+      "  branch 長い枝",
+      "  commit",
+    ].join("\n"),
+  });
+  const timeline = await axisGridArgs({
+    kind: "timeline",
+    source:
+      "timeline\n  section 長い節\n    期間 1 : 一\n  section 短い節\n    期間 2 : 二\n",
+  });
+  for (const hints of [true, false]) {
+    // 実行
+    const branch = renderMapAxisGrid({
+      ...git,
+      hints,
+      truncated: [
+        { kind: "branch", key: "長い枝" },
+        { kind: "tag", key: "a" },
+      ],
+    });
+    const title = renderMapAxisGrid({
+      ...timeline,
+      hints,
+      truncated: [{ kind: "frame", key: "長い節" }],
+    });
+    // 検証: 省略した文字
+    const button = findTag({
+      html: branch.html,
+      needle: 'data-map-branch="長い枝"',
+    });
+    const [longTag = "", shortTag = ""] = findTags({
+      html: branch.html,
+      needle: 'class="map-axis-tag',
+    });
+    const [longTitle = "", shortTitle = ""] = findTags({
+      html: title.html,
+      needle: 'class="map-axis-frame-title',
+    });
+    for (const { tag, tips, text } of [
+      { tag: button, tips: branch.tips, text: "長い枝" },
+      { tag: longTag, tips: branch.tips, text: "長い札" },
+      { tag: longTitle, tips: title.tips, text: "長い節" },
+    ]) {
+      expect(tag).toContain("is-truncated");
+      expect(tag).toContain("data-tip-full");
+      expect(tag).not.toContain("aria-hidden");
+      expect(plainText(describedTip({ tag, tips }))).toContain(text);
+    }
+    expect(button).toMatch(/^<button /);
+    expect(button).not.toContain("tabindex");
+    for (const tag of [longTag, longTitle])
+      expect(tag).toContain('tabindex="0"');
+    // 検証: 収まる文字
+    const main = findTag({
+      html: branch.html,
+      needle: 'data-map-branch="main"',
+    });
+    for (const tag of [main, shortTag, shortTitle]) {
+      expect(tag).not.toBe("");
+      expect(tag).not.toContain("tabindex");
+      expect(tag).not.toContain("aria-describedby");
+    }
+  }
+});
+
+// ボタンの下に配置する見出し（正常系）
+test("test_render_map_axis_grid_when_title_below", async () => {
+  // 準備
+  const { renderMapAxisGrid } = await loadParts();
+  const args = await axisGridArgs({
+    kind: "timeline",
+    source:
+      "timeline\n  section 長い節\n    期間 1 : 一\n  section 短い節\n    期間 2 : 二\n",
+    titleLines: { 長い節: 2 },
+  });
+  // 実行
+  const { html } = renderMapAxisGrid(args);
+  // 検証
+  const below = findTags({ html, needle: 'class="map-axis-frame-head' }).map(
+    (tag) => tag.includes("is-below"),
+  );
+  expect(below).toEqual([true, false]);
+});
+
+// ブロック図の矢じりの無い線（正常系）
+test("test_render_map_axis_grid_when_headless_link", async () => {
+  // 準備
+  const { renderMapAxisGrid } = await loadParts();
+  const args = await axisGridArgs({
+    kind: "block",
+    source: "block-beta\n  columns 3\n  a b c\n  a --- b\n  b --> c\n",
+  });
+  // 実行
+  const { html } = renderMapAxisGrid(args);
+  // 検証
+  const headed = findTags({ html, needle: 'data-wire="arrow"' }).map((tag) =>
+    tag.includes("marker-end"),
+  );
+  expect(headed).toEqual([false, true]);
+});
+
+// 閉じたジャーニーの section の名前と件数（正常系）
+test("test_render_map_axis_grid_when_journey_collapsed_name", async () => {
+  // 準備
+  const { renderMapAxisGrid } = await loadParts();
+  const args = await axisGridArgs({ kind: "journey", collapsed: ["点検する"] });
+  const placed = defined(
+    args.layout.items.find((item) => item.stateKey === "点検する"),
+  );
+  // 実行
+  const { html } = renderMapAxisGrid(args);
+  // 検証: タスク名の行の、マーカーの中央に合わせた場所
+  const names = matches({
+    text: html,
+    pattern: /<(?:span|div) class="map-axis-task[^"]*"[^>]*>/g,
+  }).filter((tag) =>
+    plainText(outerHtml({ html, needle: tag })).includes("点検する"),
+  );
+  expect(names).toHaveLength(1);
+  const [name = ""] = names;
+  expect(name).toContain(`top:${String(args.layout.baseline)}px`);
+  expect(name).toContain(`left:${String(placed.x + placed.width / 2 - 52)}px`);
+  const label = outerHtml({ html, needle: name });
+  expect(
+    plainText(outerHtml({ html: label, needle: "mdmark-diagram-node-name" })),
+  ).toBe("点検する");
+  expect(
+    plainText(outerHtml({ html: label, needle: "map-axis-count" })),
+  ).toMatch(/^（タスク \d+ 件）$/);
 });
