@@ -453,6 +453,10 @@ export const attachColumnResize = function* ({
   try {
     yield* refreshValues();
   } catch (error) {
+    // 最小幅を測るために変数を解除している間に失敗した列も、付ける前の値に戻す
+    for (const column of allColumns) {
+      clearWidth(column);
+    }
     detach();
     throw error;
   }

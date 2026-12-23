@@ -257,6 +257,58 @@ const updateShift = function* ({
   }
 };
 
+/** 大きさの変化を監視している要素と、変化したときに進める処理 */
+const resizeUpdates = new Map<Element, Set<() => LayoutSteps<unknown>>>();
+/** `resizeUpdates` の要素を監視する、全ての描く先の要素で共有する `ResizeObserver`（監視する要素が無い間は `undefined`） */
+let resizeObserver: ResizeObserver | undefined;
+
+/** 同じフレームで大きさが変わった要素の処理を、重なりを除いてまとめて進める */
+const updateResized = (entries: ResizeObserverEntry[]): void => {
+  const updates = new Set(
+    entries.flatMap(({ target }) => [...(resizeUpdates.get(target) ?? [])]),
+  );
+  runLayoutSteps([...updates].map((update) => update()));
+};
+
+/** 要素の大きさが変わったときに `update` の処理を進める */
+const watchResize = ({
+  target,
+  update,
+}: {
+  target: Element;
+  update: () => LayoutSteps<unknown>;
+}): void => {
+  const updates = resizeUpdates.get(target);
+  if (updates) {
+    updates.add(update);
+    return;
+  }
+  resizeUpdates.set(target, new Set([update]));
+  resizeObserver ??= new ResizeObserver(updateResized);
+  resizeObserver.observe(target);
+};
+
+/** `watchResize` の監視を止める */
+const unwatchResize = ({
+  target,
+  update,
+}: {
+  target: Element;
+  update: () => LayoutSteps<unknown>;
+}): void => {
+  const updates = resizeUpdates.get(target);
+  updates?.delete(update);
+  if (updates?.size !== 0) {
+    return;
+  }
+  resizeUpdates.delete(target);
+  resizeObserver?.unobserve(target);
+  if (resizeUpdates.size === 0) {
+    resizeObserver?.disconnect();
+    resizeObserver = undefined;
+  }
+};
+
 /** `attachStickyRows` の処理を、レイアウトの書き込みと読み取りの工程に区切って返却する。`root` の中の本文の行を持つ全ての表の見出し行をスクロールする場所の上端（`--mdmark-sticky-top`）に、集計の行をその下端に、表がスクロールする場所にかかっている間だけ留める。受け取りと `ResizeObserver` を削除し、属性と CSS 変数を取り除く関数を返却する */
 export const attachStickyRowsSteps = function* (
   root: HTMLElement,
@@ -286,10 +338,14 @@ export const attachStickyRowsSteps = function* (
   const modes = new Map<HTMLTableElement, StickyMode>();
   /** 表ごとの留める位置（px）。付けたときと大きさが変わったときだけ求め、スクロールでは保持した値を使用する */
   const stickyTops = new Map<HTMLTableElement, number>();
-  const observer = new ResizeObserver(() => {
-    runLayoutSteps([updateAll()]);
-  });
+  /** 大きさの変化を監視している、表とスクロールする場所の要素 */
   const observed = new Set<Element>();
+  const observe = (target: Element): void => {
+    if (!observed.has(target)) {
+      observed.add(target);
+      watchResize({ target, update: updateAll });
+    }
+  };
   /** 表の留め方とスクロールする場所を選び直し、留め方が変わった表は前の留め方の CSS 変数を取り除く */
   const chooseMode = function* (
     table: HTMLTableElement,
@@ -301,10 +357,9 @@ export const attachStickyRowsSteps = function* (
       ? timelineContainerOf(subject)
       : undefined;
     yield "write";
-    if (container !== null && !observed.has(container)) {
+    if (container !== null) {
       // 区画の高さが変わると留める下端が変わるため、スクロールする場所の要素も監視する
-      observed.add(container);
-      observer.observe(container);
+      observe(container);
     }
     const mode: StickyMode =
       timelineSupported && timelineContainer === container
@@ -348,7 +403,10 @@ export const attachStickyRowsSteps = function* (
   };
   /** 監視・受け取り・属性・CSS 変数を取り除く */
   const detach = (): void => {
-    observer.disconnect();
+    for (const target of observed) {
+      unwatchResize({ target, update: updateAll });
+    }
+    observed.clear();
     window.removeEventListener("scroll", onScroll, { capture: true });
     window.removeEventListener("resize", onResize);
     if (frame !== undefined) {
@@ -363,7 +421,7 @@ export const attachStickyRowsSteps = function* (
   };
   try {
     for (const table of tables) {
-      observer.observe(table);
+      observe(table);
     }
     yield* updateAll();
   } catch (error) {

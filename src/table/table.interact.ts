@@ -2212,20 +2212,24 @@ const attachTable = function* ({
       runLayoutSteps([steps]);
     }
   };
-  const pinSteps = function* (columns: number[]): LayoutSteps<void> {
+  /** 今の幅を測って、今の留める列を留め直す */
+  const pinSteps = function* (): LayoutSteps<void> {
     yield "read";
     const measured = measurePins();
     yield "write";
-    applyPins({ columns, measured });
+    applyPins({ columns: pinned, measured });
   };
+  /** 留める列があれば、今の幅で決め直す */
   const refreshPinSteps = function* (): LayoutSteps<void> {
     if (pinned.length > 0) {
-      yield* pinSteps(pinned);
+      yield* pinSteps();
     }
   };
   /** 今の幅を測って、留める列を `columns` にする */
   const pinColumns = (columns: number[]): void => {
-    schedule(pinSteps(columns));
+    // 計測をためている間に続けて押された列も加えられるよう、測る前に留める列を変える
+    pinned = columns;
+    schedule(pinSteps());
   };
   /** 留める列があれば、今の幅で決め直す */
   const refreshPins = (): void => {
@@ -2890,6 +2894,7 @@ const attachTable = function* ({
     pageControls.delete(wrapper);
     rowReplacers.delete(wrapper);
     widthDecisions.delete(wrapper);
+    widthSetters.delete(wrapper);
     for (const row of originalRows) {
       row.hidden = false;
       for (const element of [row, ...detailsOf(row)]) {
