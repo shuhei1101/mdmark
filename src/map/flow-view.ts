@@ -415,15 +415,16 @@ const contentOverflow = (element: HTMLElement): number => {
   return bottom - top + frame - element.offsetHeight;
 };
 
-/** 描いた名前の行の数（名前の要素が無ければ 0） */
+/** 描いた名前の行の数（名前の要素が無ければ 0）。名前の要素はノードに合わせて伸びることがあるため、文字の範囲の高さで数える */
 const drawnNameLines = (element: HTMLElement): number => {
   const name = element.querySelector<HTMLElement>(".mdmark-diagram-node-name");
-  const lineHeight = name
-    ? Number.parseFloat(getComputedStyle(name).lineHeight)
-    : Number.NaN;
-  return name && lineHeight > 0
-    ? Math.round(name.offsetHeight / lineHeight)
-    : 0;
+  if (!name || element.offsetHeight === 0) return 0;
+  const lineHeight = Number.parseFloat(getComputedStyle(name).lineHeight);
+  const scale = element.getBoundingClientRect().height / element.offsetHeight;
+  const range = document.createRange();
+  range.selectNodeContents(name);
+  const height = range.getBoundingClientRect().height / scale;
+  return lineHeight > 0 ? Math.round(height / lineHeight) : 0;
 };
 
 /** 描いた中身から決めたノードの高さ。中身が上下の余白の内側に入る高さと、見積もりより多い行で描いた名前の行の数の高さのうち、大きい方（今の高さより低くしない） */
