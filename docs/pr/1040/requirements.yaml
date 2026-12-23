@@ -390,4 +390,6 @@ docs:
   - page: docs/component/CMP-472-29.ts.yaml
     new: false
     change: VersionUndecidable の文面を、latest と develop の両方に合う内容に修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T13:06:20.744853+00:00'

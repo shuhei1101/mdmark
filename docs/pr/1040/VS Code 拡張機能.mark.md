@@ -10,6 +10,7 @@
 | ドキュメント | [docs/config/CFG-472-2.yaml](https://docs.shuhdev.com/mdmark/docs/config/CFG-472-2.yaml?rev=develop) | 拡張機能の設定 | 変更なし。取得元の基準 |
 | ドキュメント | [docs/component/CMP-472-29.ts.yaml](https://docs.shuhdev.com/mdmark/docs/component/CMP-472-29.ts.yaml?rev=develop) | 『プレビューの状態の表示』の部品設計 | 更新対象。`VersionUndecidable` の文面が GitHub を取得元としている |
 | ドキュメント | [docs/screen/SCR-472-1.ts.yaml](https://docs.shuhdev.com/mdmark/docs/screen/SCR-472-1.ts.yaml?rev=develop) | 拡張機能の画面設計 | 書き出しの通知の文面は取得元を記載しておらず、表示条件は `latest` と `develop` の両方を記載している |
+| ドキュメント | [docs/screen/SCR-472-2.ts.yaml](https://docs.shuhdev.com/mdmark/docs/screen/SCR-472-2.ts.yaml?rev=develop) | プレビューの画面設計 | 変更なし。「描けない理由」は部品へ状態（`versionUndecidable`）のみを指定し、文面を持たない |
 | ドキュメント | [docs/scenario/SC-472-48.yaml](https://docs.shuhdev.com/mdmark/docs/scenario/SC-472-48.yaml?rev=develop)<br>[docs/scenario/SC-472-88.yaml](https://docs.shuhdev.com/mdmark/docs/scenario/SC-472-88.yaml?rev=develop)<br>[docs/scenario/SC-472-94.yaml](https://docs.shuhdev.com/mdmark/docs/scenario/SC-472-94.yaml?rev=develop) | 差分ビュー・記載から PDF まで・端末の設定のシナリオ | 更新対象。代役と前提が GitHub のタグ一覧のまま |
 | ドキュメント | [vscode/README.md](https://docs.shuhdev.com/mdmark/vscode/README.md?rev=develop) | 拡張機能の利用者向けの説明 | 更新対象。本文が常体 |
 | ドキュメント | [vscode/files.yaml](https://docs.shuhdev.com/mdmark/vscode/files.yaml?rev=develop)<br>[tests/files.yaml](https://docs.shuhdev.com/mdmark/tests/files.yaml?rev=develop) | ファイルのメタデータ | 更新対象。`description` の 4 件が「タグ一覧」のまま |
@@ -44,6 +45,7 @@
 | 工程 | 範囲 | 補足 |
 | --- | --- | --- |
 | ドキュメント修正 | `4515004ca..0cbfa9551` | シナリオ 3 件。`vscode/README.md` は [ライブラリ本体](./ライブラリ本体.mark.md) の範囲に含む |
+| 部品設計 | `8b71ae386..e046f72f1` | CMP-472-29 の `VersionUndecidable` の文面。推奨の案 A で記載し、レビューの後にユーザーへ確認する |
 
 ## テスト結果
 
