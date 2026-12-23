@@ -27368,18 +27368,21 @@ const waitForMapFigures = async ({
   );
 };
 
-/** トレースのイベントの引数 `args.{key}` が持つフレームの ID（無ければ `undefined`） */
-const traceFrameOf = ({
+/** トレースのイベントの引数 `args.{key}`（オブジェクトでなければ空） */
+const traceArgsOf = ({
   event,
   key,
 }: {
   event: Record<string, unknown>;
   key: string;
-}): unknown => {
+}): Record<string, unknown> => {
   const args = event["args"];
   const data = isRecord(args) ? args[key] : undefined;
-  return isRecord(data) ? data["frame"] : undefined;
+  return isRecord(data) ? data : {};
 };
+
+/** このテストのフレームのイベントを見分ける、`console.timeStamp` の文字 */
+const OWN_FRAME_MARK = "own-frame";
 
 /** `run` の間にこのページのフレームで起きた、スタイルの計算（トレースの `UpdateLayoutTree`）とレイアウトの計算の回数を数える */
 const countCalculations = async (
@@ -27390,7 +27393,16 @@ const countCalculations = async (
   const collect = ({ value }: { value: Record<string, unknown>[] }): void => {
     events.push(...value);
   };
+  let complete = (): void => {};
+  const completed = new Promise<void>((resolve) => {
+    complete = resolve;
+  });
+  const onComplete = (): void => {
+    complete();
+  };
+  // `once` は Vitest が登録を解除しないため、`on` と `off` を使用する
   session.on("Tracing.dataCollected", collect);
+  session.on("Tracing.tracingComplete", onComplete);
   const layoutsBefore = await layoutCount();
   await session.send("Tracing.start", {
     transferMode: "ReportEvents",
@@ -27399,27 +27411,26 @@ const countCalculations = async (
   let layouts = 0;
   try {
     // 同時に実行しているほかのファイルのフレームを数えないよう、このフレームの ID を記録する
-    console.timeStamp("own-frame");
+    console.timeStamp(OWN_FRAME_MARK);
     await run();
     await nextFrames();
     layouts = (await layoutCount()) - layoutsBefore;
   } finally {
-    const completed = new Promise<void>((resolve) => {
-      session.once("Tracing.tracingComplete", () => {
-        resolve();
-      });
-    });
     await session.send("Tracing.end");
     await completed;
     session.off("Tracing.dataCollected", collect);
+    session.off("Tracing.tracingComplete", onComplete);
   }
-  const mark = events.find(({ name }) => name === "TimeStamp");
-  const frame = traceFrameOf({ event: defined(mark), key: "data" });
+  const mark = events
+    .filter(({ name }) => name === "TimeStamp")
+    .map((event) => traceArgsOf({ event, key: "data" }))
+    .find(({ message }) => message === OWN_FRAME_MARK);
+  const frame = defined(mark)["frame"];
   expect(isString(frame)).toBe(true);
   const styles = events.filter(
     (event) =>
       event["name"] === "UpdateLayoutTree" &&
-      traceFrameOf({ event, key: "beginData" }) === frame,
+      traceArgsOf({ event, key: "beginData" })["frame"] === frame,
   ).length;
   // 数え方が有効なことの確認: 文書を描くと必ず計算が起きる
   expect(styles).toBeGreaterThan(0);
