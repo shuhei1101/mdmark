@@ -31,7 +31,7 @@ docs:
     updated_at: '2026-12-23T14:38:33.864465+00:00'
   - page: docs/module/MOD-472-353.ts.yaml
     new: false
-    change: splitBlocks の制約ごとの refs 9 件を、制約全体への関連 1 件にまとめる
+    change: splitBlocks の refs 9 件のうち、定数 STACK_MARKERS が既に持つ「縦に並べる範囲」への関連を除いて 8 件にし、関連の要素の形式へ移行する
     status: done
     updated_by: planner
     updated_at: '2026-12-23T14:38:33.864465+00:00'
@@ -131,6 +131,12 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/module/MOD-472-271.ts.yaml
+    new: false
+    change: buildImageFigures の重複した関連 1 件を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:50:40.132417+00:00'
 scope_out:
   - item: pr_tasks（ai-monitor の Schema）と rule_index（rule-inject の Schema）の参照のバージョンの変更
     reason: 提供元が異なり、起点 Issue で対象外と定めているため
