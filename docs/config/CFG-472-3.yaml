@@ -1135,7 +1135,7 @@ settings:
         when: 設定 `tooltips.diagramPlacement` を変えるときに、インターフェース定義『文書を描く』の入力 `config.tooltips.diagramPlacement` と、型・既定・許す値が一致するかを確認する。
     status: planned
     notes:
-      補足: '`render` は読み込まない。'
+      補足: '`render` は読み込まない。map の軸と格子の配置の図の省略した文字の全文は、この値によらず文字の上に出し、上に収まらない場合のみ下に出す。'
       記載例: |-
         ```yaml
         tooltips:

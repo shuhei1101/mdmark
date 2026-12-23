@@ -85,11 +85,11 @@ docs:
     status: todo
   - page: docs/guide/書き方/構成図の決まり.mark.md
     new: false
-    change: 誤字「形状状」を修正する
+    change: 誤字「形状状」を修正し、`tooltips.diagramPlacement` の説明に、省略した文字の全文は対象外であることを追加する
     status: todo
   - page: docs/guide/図を描く/図を描く.md
     new: false
-    change: 誤字「形状状」2 か所を修正する
+    change: 誤字「形状状」2 か所を修正し、ツールチップの位置の説明に、省略した文字の全文は文字の上に出ることを追加する
     status: todo
   - page: docs/guide/図を描く/コードブロックのHTMLを描く.md
     new: false

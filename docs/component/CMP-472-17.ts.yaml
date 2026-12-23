@@ -256,3 +256,4 @@ tags:
     main: true
   - name: topic:吹き出し
   - name: action:開閉
+  - name: action:編集

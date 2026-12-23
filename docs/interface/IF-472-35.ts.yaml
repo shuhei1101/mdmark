@@ -14707,7 +14707,7 @@ flows:
     summary: 省略した文字の全文を、ポインター・キーボード・タッチで出し、スクロールと描き直しの後も保つ
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系（map の構成図を描く）と同じ。`config.features.hints` は指定しない場合と `false` の 2 通り
+        description: 正常系（map の構成図を描く）と同じ。`config.features.hints` は指定しない場合と `false` の 2 通り、`config.tooltips.diagramPlacement` は指定しない場合と `bottom` の 2 通り
       - name: 長い文字を持つ map の Markdown
         description: 正常系（map の軸と格子の配置の図の長い文字を収める）と同じ
       - name: Mock
@@ -14735,6 +14735,7 @@ flows:
       - Esc で全文が閉じ、フォーカスは文字の要素に残る。外側の押下でも閉じる
       - 収まる文字は Tab で移らず（ブランチ名のボタンを除く）、全文のツールチップを持たない
       - '`hints` が `false` の場合も、同じ操作で全文が出る'
+      - '`config.tooltips.diagramPlacement` を指定しない場合と `bottom` の場合のどちらも、全文は文字の上に出る。画面の上端に近く、上に収まらない文字の全文は、文字の下に出る'
     test: test_normal_when_map_truncated_label_shown
   - name: 正常系（map の ER 図の subgraph のグループを閉じる）
     summary: '`subgraph` のグループを閉じると、入れ子を含む中のテーブルの数を出す'
@@ -15056,7 +15057,7 @@ request:
     default: '`bottom`'
     location: argument
     description: 図の線・ノード・グループのタイトル・グラフの項目と、map の図（構成図・シーケンス図・ER 図・状態遷移図）の説明と、埋め込んだ HTML のヒントのツールチップを、持ち主の上と下のどちらに先に出すか
-    notes: '`bottom` は下に出し、下に収まらず上に収まるときだけ上に出す。`top` は上に出し、上に収まらないときだけ下に出す。他の値は無視して `bottom` にする。本文と図の部品の中の用語のツールチップは `tooltips.placement` に従う'
+    notes: '`bottom` は下に出し、下に収まらず上に収まるときだけ上に出す。`top` は上に出し、上に収まらないときだけ下に出す。他の値は無視して `bottom` にする。本文と図の部品の中の用語のツールチップは `tooltips.placement` に従う。map の軸と格子の配置の図の省略した文字の全文は、この値によらず文字の上に出し、上に収まらない場合のみ下に出す'
   - name: config.table.pin
     type: '"each" | "through"'
     required: false
