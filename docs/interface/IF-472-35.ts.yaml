@@ -13149,7 +13149,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系（文字数の多い表を印刷する）と同じ
       - name: 絞り込める階層の表を持つ Markdown
-        description: '正常系（階層の表のツールチップとコピー）の表のマーカーに `"columns": {"キー": {"filter": {"type": "text"}}, "説明": {"filter": {"type": "text"}}}` を加えた表と、同じ表に短い値の列を 20 列加えた表を持つ文書'
+        description: '正常系（階層の表のツールチップとコピー）の表のマーカーから `tree.required` を除き、`"columns": {"キー": {"filter": {"type": "text"}}, "説明": {"filter": {"type": "text"}}}` を加えた表と、同じ表に短い値の列を 20 列加えた表を持つ文書'
         notes: '説明の列は、`aliases[].id` の行のみが `識別子` を含む。列を加えた表は、718px で「列名: 値」の並びになる'
       - name: Mock
         description: 正常系（列の幅を変えた表を印刷する）と同じ

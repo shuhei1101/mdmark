@@ -633,7 +633,7 @@ scenarios:
       - name: 文書を描いたページ
         description: 正常シナリオ（文字数の多い表を紙の幅に収める）と同じ
       - name: 絞り込める階層の表を持つ Markdown
-        description: '『表を操作する』の正常シナリオ（キーの列を階層で描く）の表のマーカーに `"columns": {"キー": {"filter": {"type": "text"}}, "説明": {"filter": {"type": "text"}}}` を加えた文書'
+        description: '『表を操作する』の正常シナリオ（キーの列を階層で描く）の表のマーカーから `tree.required` を除き、`"columns": {"キー": {"filter": {"type": "text"}}, "説明": {"filter": {"type": "text"}}}` を加えた文書'
         notes: 説明の列は、`aliases[].id` の行のみが `識別子` を含む
       - name: Mock
         description: 正常シナリオ（列の幅を変えた表を紙の幅に収める）と同じ
