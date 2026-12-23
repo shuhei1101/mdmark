@@ -20,6 +20,8 @@ export type MapHooks = {
     icons?: Record<string, MdmarkIconNode> | undefined;
     /** `mount` が指定する図の状態の記録。省くと `attachMap` ごとに空の記録を作る */
     states?: Map<string, Partial<MapState>> | undefined;
+    /** 図を描く処理が例外を投げた範囲ごとに、全ての図を付けた後に 1 回呼ぶ。省くと、付けた操作を全て解除してから最初の例外を投げ直す（map の図のカスタム要素） */
+    onError?: ((error: unknown) => void) | undefined;
 };
 /** 変更前と今の Mermaid の差分（`unavailable` は差分を出せない理由） */
 export type MapSourceDiff = {
@@ -35,7 +37,7 @@ export declare const diffMapSources: ({ before, source, }: {
     before: string;
     source: string;
 }) => MapSourceDiff;
-/** `root` の中の `div.mdmark-map` ごとに、種類で構成図かシーケンス図を付け、案内と再生をつなぎ、片付ける関数を返す */
+/** `root` の中の全ての `div.mdmark-map` に種類の図をまとめて付け、案内と再生をつなぎ、片付ける関数を返す */
 export declare const attachMap: ({ root, config, hooks, }: {
     root: HTMLElement;
     config: ResolvedConfig;

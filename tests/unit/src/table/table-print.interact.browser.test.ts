@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { cdp, page } from "vitest/browser";
+import { runLayoutSteps } from "../../../../src/shared/layout-steps.logic.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
-import { runLayoutSteps } from "../../../../src/table/layout-steps.logic.ts";
 import { attachTables } from "../../../../src/table/table.interact.ts";
 import type * as TablePrintInteractModule from "../../../../src/table/table-print.interact.ts";
 import {

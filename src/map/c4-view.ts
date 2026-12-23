@@ -1,5 +1,6 @@
 import type { ResolvedConfig } from "../config.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
+import type { LayoutSteps } from "../shared/layout-steps.logic.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import { type C4Diagram, c4ToFlowchart, MAP_C4_KINDS, parseC4 } from "./c4.ts";
 import { type MapNote, type MapStep, parseMapData } from "./data.ts";
@@ -151,7 +152,7 @@ export const attachMapC4 = ({
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
   };
-}): MapFlowHandle => {
+}): LayoutSteps<MapFlowHandle> => {
   const { args, resolveIdLink, states } = options;
   const diagram = parseC4(range.querySelector("code")?.textContent ?? "");
   const { chart, overrides, reversed, kinds } = c4ToFlowchart(diagram);

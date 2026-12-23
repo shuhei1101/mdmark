@@ -1,8 +1,8 @@
 import type { Preview } from "@storybook/react-vite";
 import { setupWorker } from "msw/browser";
 import { mswLoader } from "msw-storybook-addon/csf3";
+import type { LayoutSteps } from "../src/shared/layout-steps.logic.ts";
 import { defined } from "../src/shared/narrow.logic.ts";
-import type { LayoutSteps } from "../src/table/layout-steps.logic.ts";
 import { withServerHtml } from "./server-html.tsx";
 import { withVsCodeTheme } from "./vscode-theme.tsx";
 
@@ -27,6 +27,24 @@ const preview: Preview = {
   parameters: { a11y: { test: "error" } },
 };
 export default preview;
+
+// 右側の目次のストーリーは、描く先の要素に、`attachSideToc` が付けるのと同じ出し方の属性を付ける（ストーリーは右側の目次の HTML のみを配置する）
+/** 直下に右側の目次を持つ描く先の要素に属性を付ける。読み込んだ時点でも 1 度呼ぶ */
+const markStorySideTocs = (): void => {
+  for (const aside of document.querySelectorAll<HTMLElement>(
+    ".mdmark > aside.mdmark-side-toc",
+  )) {
+    aside.parentElement?.setAttribute(
+      "data-mdmark-side-toc",
+      aside.dataset["mode"] ?? "",
+    );
+  }
+};
+new MutationObserver(markStorySideTocs).observe(document.documentElement, {
+  childList: true,
+  subtree: true,
+});
+markStorySideTocs();
 
 // 図のストーリー（`data-story-fit` のマーカーを持つもの）は、描いた直後に全体が収まる倍率にする操作を付ける
 const fitted = new WeakSet<Element>();

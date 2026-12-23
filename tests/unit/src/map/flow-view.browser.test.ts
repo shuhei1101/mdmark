@@ -17,6 +17,7 @@ import {
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { runSteps } from "../../helpers/layout-steps.ts";
 import { CONFIG, DATA, FLOW, mapRange } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
@@ -73,11 +74,13 @@ const setUp = async ({
     renderDoc({ markdown: mapRange({ mermaid, data: DATA }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
-  const handle = attachMapFlow({
-    range,
-    config: resolveConfig({ config: { map: CONFIG } }),
-    options: { args: parseMapArgs("").args, states },
-  });
+  const handle = runSteps(
+    attachMapFlow({
+      range,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      options: { args: parseMapArgs("").args, states },
+    }),
+  );
   handles.push(handle);
   return root;
 };
@@ -659,14 +662,16 @@ test("test_attach_map_flow_when_walk_into_closed_group", async () => {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapFlow({
-      range,
-      config: resolveConfig({ config: { map: CONFIG } }),
-      options: {
-        args: parseMapArgs("").args,
-        states,
-      },
-    }),
+    runSteps(
+      attachMapFlow({
+        range,
+        config: resolveConfig({ config: { map: CONFIG } }),
+        options: {
+          args: parseMapArgs("").args,
+          states,
+        },
+      }),
+    ),
   );
   // 実行
   root.querySelectorAll<HTMLElement>(".map-band-seg")[0]?.click();
@@ -732,11 +737,13 @@ const setUpMeasured = async (mermaid = MEASURED_FLOW) => {
     }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
-  const handle = attachMapFlow({
-    range,
-    config: resolveConfig({ config: { map: CONFIG } }),
-    options: { args: parseMapArgs("").args, states },
-  });
+  const handle = runSteps(
+    attachMapFlow({
+      range,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      options: { args: parseMapArgs("").args, states },
+    }),
+  );
   handles.push(handle);
   return { root, handle };
 };
@@ -1013,14 +1020,16 @@ test("test_attach_map_flow_when_mermaid_styles", async () => {
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   // 実行
   handles.push(
-    attachMapFlow({
-      range,
-      config: resolveConfig({ config: { map: CONFIG } }),
-      options: {
-        args: parseMapArgs("").args,
-        states,
-      },
-    }),
+    runSteps(
+      attachMapFlow({
+        range,
+        config: resolveConfig({ config: { map: CONFIG } }),
+        options: {
+          args: parseMapArgs("").args,
+          states,
+        },
+      }),
+    ),
   );
   // 検証
   const nodeA = root.querySelector<HTMLElement>('[data-node="A"]');
@@ -1047,15 +1056,17 @@ test("test_attach_map_flow_when_packet_style", async () => {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapFlow({
-      range,
-      config: resolveConfig({
-        config: {
-          map: { ...CONFIG, packets: { fill: "glow", palette: "vivid" } },
-        },
+    runSteps(
+      attachMapFlow({
+        range,
+        config: resolveConfig({
+          config: {
+            map: { ...CONFIG, packets: { fill: "glow", palette: "vivid" } },
+          },
+        }),
+        options: { args: parseMapArgs("").args, states },
       }),
-      options: { args: parseMapArgs("").args, states },
-    }),
+    ),
   );
   const node = root.querySelector<HTMLElement>(
     '.mdmark-diagram-node[data-node="mount"] .mdmark-diagram-node-kind',
@@ -1094,14 +1105,16 @@ test("test_attach_map_flow_when_packet_color_overridden", async () => {
   doc.style.setProperty("--mdmark-map-packet-gray", "rgb(1, 2, 3)");
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapFlow({
-      range,
-      config: resolveConfig({ config: { map: CONFIG } }),
-      options: {
-        args: parseMapArgs("").args,
-        states,
-      },
-    }),
+    runSteps(
+      attachMapFlow({
+        range,
+        config: resolveConfig({ config: { map: CONFIG } }),
+        options: {
+          args: parseMapArgs("").args,
+          states,
+        },
+      }),
+    ),
   );
   const node = root.querySelector<HTMLElement>(
     '.mdmark-diagram-node[data-node="mount"] .mdmark-diagram-node-kind',

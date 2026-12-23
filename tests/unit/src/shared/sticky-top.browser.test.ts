@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "vitest";
+import { runLayoutSteps } from "../../../../src/shared/layout-steps.logic.ts";
 import type * as StickyTopModule from "../../../../src/shared/sticky-top.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
@@ -67,4 +68,20 @@ test("test_read_sticky_top_when_unset", async () => {
   const top = readStickyTop(el);
   // 検証
   expect(top).toBe(0);
+});
+
+// 複数の要素をまとめて測っても、要素ごとの値を返却する（正常系）
+test("test_sticky_top_steps_when_many", async () => {
+  // 準備
+  const { stickyTopSteps } = await loadStickyTop();
+  const px = createElement("48px");
+  const em = createElement("2em");
+  em.style.fontSize = "20px";
+  const targets = [px, em, createElement()];
+  const childrenBefore = targets.map((el) => el.childElementCount);
+  // 実行
+  const tops = runLayoutSteps(targets.map((el) => stickyTopSteps(el)));
+  // 検証
+  expect(tops).toEqual([48, 40, 0]);
+  expect(targets.map((el) => el.childElementCount)).toEqual(childrenBefore);
 });

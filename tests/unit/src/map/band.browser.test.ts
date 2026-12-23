@@ -1,5 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { runLayoutSteps } from "../../../../src/shared/layout-steps.logic.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+import { countLayouts, runSteps } from "../../helpers/layout-steps.ts";
 
 /** 案内と再生の帯を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadBand = () => import("../../../../src/map/band.ts");
@@ -37,18 +39,20 @@ const setUp = async ({
   const stage = root.querySelector(".stage") as HTMLElement;
   const applied: Array<number | undefined> = [];
   const stepped: number[] = [];
-  const handle = attachBand({
-    figure,
-    mode: "walkthrough",
-    steps,
-    apply: (step) =>
-      applied.push(
-        step === undefined
-          ? undefined
-          : steps.findIndex((item) => item === step),
-      ),
-    onStep: ({ index }) => stepped.push(index),
-  });
+  const handle = runSteps(
+    attachBand({
+      figure,
+      mode: "walkthrough",
+      steps,
+      apply: (step) =>
+        applied.push(
+          step === undefined
+            ? undefined
+            : steps.findIndex((item) => item === step),
+        ),
+      onStep: ({ index }) => stepped.push(index),
+    }),
+  );
   const segment = (index: number) =>
     root.querySelectorAll<HTMLElement>(".map-band-seg")[index] as HTMLElement;
   const arrow = (dir: -1 | 1) =>
@@ -226,6 +230,43 @@ test("test_attach_band_when_dense", async () => {
   // 検証
   expect(isNarrowDense).toBe(true);
   expect(wide.bar().classList.contains("is-dense")).toBe(false);
+});
+
+// 複数の帯をまとめて付けても、レイアウトの計算の回数が帯の数に比例しない（正常系）
+test("test_attach_band_when_many", async () => {
+  // 準備
+  const { attachBand } = await loadBand();
+  const attachAll = async (count: number) => {
+    const root = createRootFromHtml(
+      '<figure class="mdmark-diagram" style="width: 390px"><div class="mdmark-diagram-box"></div></figure>'.repeat(
+        count,
+      ),
+    );
+    const figures = [...root.querySelectorAll<HTMLElement>("figure")];
+    const { result, layouts } = await countLayouts(() =>
+      runLayoutSteps(
+        figures.map((figure) =>
+          attachBand({
+            figure,
+            mode: "walkthrough",
+            steps: stepsOf(40),
+            apply: () => {},
+          }),
+        ),
+      ),
+    );
+    const dense = [...root.querySelectorAll(".map-band-steps")].map((bar) =>
+      bar.classList.contains("is-dense"),
+    );
+    for (const handle of result) handle.destroy();
+    return { layouts, dense };
+  };
+  // 実行
+  const two = await attachAll(2);
+  const six = await attachAll(6);
+  // 検証
+  expect(six.layouts).toBe(two.layouts);
+  expect(six.dense).toEqual(Array.from({ length: 6 }, () => true));
 });
 
 /** 図の枠とノード 2 つを配置して拡大・縮小を付け、矩形へ移す処理を見張る */

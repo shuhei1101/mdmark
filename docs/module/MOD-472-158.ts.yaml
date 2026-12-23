@@ -141,7 +141,7 @@ functions:
     process: |-
       1. `features.views` がオンで `root` に `div.mdmark-view` があれば `loadPartModule({ name: "view" })` を待ち、`isCurrent()` で削除していなければ、`div.mdmark-view` ごとに `attachView` を呼んで削除する関数を記録する
       2. `features.comments` がオンで `commentStore` と `docId` があれば `loadPartModule({ name: "comments" })` を待ち、`isCurrent()` で削除していなければ `attachComments({ root, store: commentStore, docId, reveal: openEnclosing, margin: true })` を待って `CommentsController` を記録する（待つ間に削除したら、得た `detach` をすぐ呼ぶ）。この待ちの Promise（読み込めない・削除したときは `undefined` で解決する）も記録する。`features.comments` がオンで `commentStore` を指定していなければ、モジュールを読み込まず、コメントの機能に読み込みと保存の関数が要ることを `console.error` に出す（`mount` ごとに 1 回。`mount` が指定する `warned` で記録する）
-      3. `features.map` がオンで `root` に `div.mdmark-map` があれば `loadPartModule({ name: "map" })` を待ち、`isCurrent()` で削除していなければ `attachMap({ root, config, hooks: { resolveIdLink, icons, states: mapStates } })` を呼んで削除する関数を記録する
+      3. `features.map` がオンで `root` に `div.mdmark-map` があれば `loadPartModule({ name: "map" })` を待ち、`isCurrent()` で削除していなければ `attachMap({ root, config, hooks: { resolveIdLink, icons, states: mapStates, onError } })` を呼んで削除する関数を記録する。`onError` は、手順 4 の `map` を読み込めないときと同じ通知ブロックを、コードブロックの残る範囲に配置し、図を描けないことと例外を `console.error` に図ごとに 1 回出す
       4. 読み込めないときは付けずに、部品の名前（`view`・`comments`・`map`）・URL・元のエラーを `console.error` に 1 回出す（ページの中で部品ごとに 1 回）。ビューのマーカーの場所は `render` の表のまま残す。`map` を読み込めないときは、`isCurrent()` で削除していなければ、`root` の中の `div.mdmark-map` ごとに、中のコードブロック（`div.mdmark-code`。`code` の機能がオフなら `pre`）の前に `renderNotice({ name: "map", figure: true, source: "part" })` の通知ブロックを配置し、コードブロックはそのまま残す
       5. `reloadComments` は、コメントの待ちの Promise を記録していなければ解決した Promise を返却する。記録していれば待ち、`CommentsController` を得て削除していなければその `reload()` を返却し、それ以外は解決する。`focusComment(id)` は、`CommentsController` を記録していて削除していなければその `focus(id)` を呼ぶ
       6. `detach` は、削除したマーカーを起動し、記録した削除する関数を逆の順に呼ぶ。続けて `root` の中の要素ごとに、`mountedViews`・`mountedComments` に残っている戻り値の `destroy` を呼ぶ（拡張の `draw` から呼んだ `mountView`・`mountComments` を、`mount` の `update`・`destroy` で片付ける）
@@ -206,6 +206,12 @@ functions:
         condition: '`attachComments` の解決の前に `detach` を呼び、その後に `reloadComments()`'
         mock: 合図で解決する `attachComments`
         expected: '`reloadComments()` が解決し、`reload` は呼ばれず、得た `detach` が 1 回呼ばれる'
+      - name: test_attach_parts_when_map_range_fails
+        case: 異常
+        summary: map の図 1 件を描く処理が失敗すると、その範囲のみに通知ブロックを配置する
+        condition: '`div.mdmark-code` を持つ `div.mdmark-map` 2 つ、`map: true`'
+        mock: '`importModule` は、1 つ目の範囲を `figure` に置き換え、`hooks.onError` を例外と一緒に 1 回呼び、呼ばれたかを記録する削除する関数を返却する `attachMap` を持つモジュールを返却する。`console.error` を記録する'
+        expected: 2 つ目の範囲のみに、`div.mdmark-code` の直前にタイトル `この図を表示できません` の通知ブロックがある。`console.error` が例外を引数に含めて 1 回呼ばれる。`detach` で削除する関数が呼ばれる
     refs:
       - to: IF-472-35
         item: exceptions[なし（ビュー・コメントの部品のモジュールを読み込めない）]
@@ -219,6 +225,10 @@ functions:
         item: exceptions[なし（map の部品を読み込めない）]
         type: requires
         when: 関数 `attachParts` を変えるときに、インターフェース定義『文書を描く』の例外「なし（map の部品を読み込めない）」の条件とメッセージに合うかを確認する。
+      - to: IF-472-35
+        item: constraints[map の図をまとめて描く]
+        type: requires
+        when: 関数 `attachParts` を変えるときに、インターフェース定義『文書を描く』の制約「map の図をまとめて描く」を守っているかを確認する。
 lead: 'ビューとコメントの公開関数と、描いた文書に部品を付ける処理を受け持ち、ビューやコメントの呼び出し方を変えるときに参照する。'
 tags:
   - name: topic:ビュー

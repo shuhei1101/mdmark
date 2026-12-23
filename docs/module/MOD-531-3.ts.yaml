@@ -22,6 +22,7 @@ functions:
       - MOD-472-133#functions[rewireMapEr]
       - MOD-472-133#functions[renderMapErDiagram]
       - MOD-472-133#functions[renderMapErFanouts]
+      - MOD-1004-1#data_models[LayoutSteps]
     args:
       - name: params
         type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; resolveIdLink?: ResolveIdLink } }'
@@ -40,8 +41,8 @@ functions:
         required: true
         description: '`args` は `parseMapArgs` の結果、`resolveIdLink` は `attachMap` の `hooks.resolveIdLink`'
     returns:
-      type: MapFlowHandle
-      description: 構成図と同じ操作のインターフェース
+      type: LayoutSteps<MapFlowHandle>
+      description: '`attachMapFlow` の工程を進め、付け終えると、構成図と同じ操作のインターフェースを返却する処理'
     process: |-
       1. `parseErDiagram` と `erToFlowchart` で `Flowchart` を作り、`erPartRelations` で関連の端をつなぐ列を選び、`attachMapFlow` に `extension` と `options.resolveIdLink` と一緒に指定する
       2. `extension.overrides` に、`attachMapFlow` が指定する名前の幅を測る関数（`measureText`）で呼ぶ `erOverrides`（`heads` は保って `rewireMapEr` と `renderMapErDiagram` に指定する。テーブルの幅・列の数と開閉で決定する大きさ・左右に空ける幅）、`extension.rewire` に `rewireMapEr`（`layout` の `r{番号}.ends` を指定する）、`extension.render` に `renderMapErDiagram` を指定する（列を閉じた状態は `collapsed` に持つ）

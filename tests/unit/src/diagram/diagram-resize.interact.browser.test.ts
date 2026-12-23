@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+import { runSteps } from "../../helpers/layout-steps.ts";
 
 /** リサイズハンドルの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadResize = () =>
@@ -37,16 +38,18 @@ const setUp = async ({
     throw new Error("表示する枠かリサイズハンドルが無い");
   }
   const resized: Array<number | null> = [];
-  const result = attachDiagramResize({
-    viewport,
-    handle,
-    key: KEY,
-    heights,
-    fit: () => fit,
-    onResize: (height) => {
-      resized.push(height);
-    },
-  });
+  const result = runSteps(
+    attachDiagramResize({
+      viewport,
+      handle,
+      key: KEY,
+      heights,
+      fit: () => fit,
+      onResize: (height) => {
+        resized.push(height);
+      },
+    }),
+  );
   detachers.push(result.detach);
   return { viewport, handle, resized, result };
 };

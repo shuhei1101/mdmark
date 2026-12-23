@@ -1,7 +1,8 @@
 import type { ResolvedConfig } from "../config.ts";
-import { attachDiagrams } from "../diagram/diagram.interact.ts";
+import { attachDiagramSteps } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
 import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
+import type { LayoutSteps } from "../shared/layout-steps.logic.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
 import { attachBand, type BandHandle, createFollow } from "./band.ts";
@@ -300,8 +301,8 @@ const PARTICIPANT_TYPE_KINDS: Record<string, { icon: string; label: string }> =
 /** 設定の `map.kinds.actor` が無いときの actor の種類（lucide の人のアイコンだけ） */
 const DEFAULT_ACTOR_KIND = { icon: "user" } as const;
 
-/** シーケンス図を読み取り、状態を読んで表示する行を決めて描き、ブロックの開閉・中だけを描く・参加者の選択と並べ替えを付ける */
-export const attachMapSequence = ({
+/** シーケンス図を読み取り、状態を読んで表示する行を決めて描き、ブロックの開閉・中だけを描く・参加者の選択と並べ替えを付ける処理を、書き込みと読み取りの工程に区切って返却する */
+export const attachMapSequence = function* ({
   range,
   config,
   options,
@@ -316,7 +317,7 @@ export const attachMapSequence = ({
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
   };
-}): MapSequenceHandle => {
+}): LayoutSteps<MapSequenceHandle> {
   const redraw = () => {
     const { html, tips, rows } = view();
     // 開閉・中だけを描くで再生するメッセージが変わったら、帯の手順を差し替えて再生を止める
@@ -503,10 +504,10 @@ export const attachMapSequence = ({
     figure,
     reducedMotion: prefersReducedMotion(),
   });
-  const detachDiagrams = attachDiagrams({
+  const detachDiagrams = yield* attachDiagramSteps({
     root: range,
+    figure,
     placement: config.tooltips.diagramPlacement,
-    figures: [figure],
   });
   const save = () => {
     writeMapState({
@@ -823,7 +824,7 @@ export const attachMapSequence = ({
   let band: BandHandle | undefined;
   let shown = shownMessages(first.rows);
   if (sequence.messages.length > 0) {
-    band = attachBand({
+    band = yield* attachBand({
       figure,
       mode: "playback",
       steps: stepsOf(shown),

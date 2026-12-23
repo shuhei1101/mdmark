@@ -37,6 +37,8 @@ functions:
       - MOD-562-2#functions[linkAnnotationOwners]
       - MOD-472-144#functions[mermaidKindName]
       - MOD-1037-1#functions[toSingleLineLabel]
+      - MOD-1004-1#data_models[LayoutSteps]
+      - MOD-472-183#functions[attachDiagramSteps]
       - MOD-472-130#functions[drawnTextLines]
     args:
       - name: params
@@ -56,12 +58,12 @@ functions:
         required: true
         description: '`parseMapArgs` の結果と、今日の日付を返却する関数（既定は端末の今日の `YYYY-MM-DD`。テストで差し替える）'
     returns:
-      type: MapAxisGridHandle
-      description: 片付ける関数
+      type: LayoutSteps<MapAxisGridHandle>
+      description: 付け終えると、片付ける関数を返却する処理
     process: |-
       1. `parseAxisGrid`・`parseMapData` で参照し、補足の `notes`・`layout`・`walkthroughs` の `nodes` と `enter`・マーカーの引数の `focus` のキーを `axisGridItemOf` で `stateKey` にする。`ambiguous`・`missing` のキーはどの項目にも適用しない。`layout` は `color` と `collapsed` だけを使用する
       2. `readMapState` に、section と入れ子のブロックの `stateKey`・引数の `focus` の `stateKey`・`layout` の `collapsed` が `true` の `stateKey` を指定して状態を参照する
-      3. `layoutAxisGrid` で配置し、`renderMapAxisGrid`（`readMapAnnotations` の注記、`hints` は `config.features.hints`）を部品『図の枠』（種類 `map`・タイトルはマーカーの `title`、無ければ `grid.title`、無ければ `mermaidKindName` に `grid.firstWord`（`block-beta` など Mermaid の 1 行目の単語）を指定した名前・ジャーニーは描くたびに `renderMapAxisGridLegend` を凡例の行に入れる・`wide`・`fitMin` 1）に入れる。ツールのボタンは「外へ戻る」（中へ入っているときだけ押せる）・「全て開く」「全て閉じる」（section か入れ子のブロックを持つときだけ）・「配置と選択を元に戻す」（選んだときだけ押せる）。図のツールチップと拡大と縮小・ドラッグでのスクロールは `attachDiagrams` で付け、描くたびに `linkAnnotationOwners` で注記の持ち主を合わせる。項目にはドラッグの操作を付けない
+      3. `layoutAxisGrid` で配置し、`renderMapAxisGrid`（`readMapAnnotations` の注記、`hints` は `config.features.hints`）を部品『図の枠』（種類 `map`・タイトルはマーカーの `title`、無ければ `grid.title`、無ければ `mermaidKindName` に `grid.firstWord`（`block-beta` など Mermaid の 1 行目の単語）を指定した名前・ジャーニーは描くたびに `renderMapAxisGridLegend` を凡例の行に入れる・`wide`・`fitMin` 1）に入れる。ツールのボタンは「外へ戻る」（中へ入っているときだけ押せる）・「全て開く」「全て閉じる」（section か入れ子のブロックを持つときだけ）・「配置と選択を元に戻す」（選んだときだけ押せる）。図のツールチップと拡大と縮小・ドラッグでのスクロールは `attachDiagramSteps` で付け、描くたびに `linkAnnotationOwners` で注記の持ち主を合わせる。項目にはドラッグの操作を付けない
       4. 開閉のボタン（`data-map-section-toggle`）で `collapsed` を切り替え、中へ入るボタン（`data-map-section-enter`）で `entered` をその section にして `collapsed` から除外する。「外へ戻る」と Esc（選んでいないとき）で `entered` を外の入れ子（無ければ無し）にする
       5. 項目・ガントチャートのタスク名・Git グラフのブランチ名のボタン・ジャーニーの凡例のボタンを押すと `selected` をその `{kind}:{key}`（`item:des` など）の 1 件にし、同じものを押すと解除する。Enter・Space でも選ぶ。ブロック図は構成図と同じく、ブロックと入れ子のブロックの名前（`data-map-section-select`）を押すと選んだものに追加し（`selected` に `item:{key}` を 2 つまで保つ。3 つ目は前の 1 つを解除する）、選んだものをもう一度押すと解除する。Esc は選んでいれば選択を解除する
       6. 再描画した後、押したボタンか項目の押せる要素・省略した文字の要素へフォーカスを戻し、消えたときは表示する枠へ移す。フォーカスを受けた要素が省略した文字の持ち主なら、`attachDiagramTips` の `focus` の受け取りで全文が再び開く
@@ -77,6 +79,7 @@ functions:
          | ブランチ名・タグ・ガントチャートの見出し・閉じた項目の名前 | 中身の幅が表示する幅を超える | `truncated` に入れる |
 
       9. 開閉・中へ入る・外へ戻る操作と、`document.fonts.ready` の解決で、手順 8 の結果を捨てて測り直す（`destroy` の後は測らない）。図の幅が 0 の間（閉じた折りたたみの中など）は測らず、`ResizeObserver` で幅が 0 でなくなった時に測る
+      10. 付ける処理は `LayoutSteps` で、図の枠の HTML の書き込み → `attachDiagramSteps` の工程 → `attachBand` の工程 → 再描画（書き込み）の工程に区切る
     unit_tests:
       - name: test_attach_map_axis_grid
         case: 正常

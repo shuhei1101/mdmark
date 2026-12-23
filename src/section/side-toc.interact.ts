@@ -117,6 +117,9 @@ const saveMarkdown = ({ text, name }: { text: string; name: string }): void => {
   }, 0);
 };
 
+/** 右側の目次がある間、描く先の要素に付ける属性（値は出し方） */
+const SIDE_TOC_ATTRIBUTE = "data-mdmark-side-toc";
+
 /** パネルの ID に続ける通し番号 */
 let serial = 0;
 
@@ -418,6 +421,8 @@ export const attachSideToc = ({
   });
   const aside = template.content.firstElementChild as HTMLElement;
   el.append(content, aside);
+  // CSS は、右側の目次の有無をこの属性で判定する
+  el.setAttribute(SIDE_TOC_ATTRIBUTE, mode);
 
   const toggle = aside.querySelector<HTMLButtonElement>(
     ".mdmark-side-toc-toggle",
@@ -568,6 +573,7 @@ export const attachSideToc = ({
       cancelAnimationFrame(frame);
       content.replaceWith(...content.childNodes);
       aside.remove();
+      el.removeAttribute(SIDE_TOC_ATTRIBUTE);
     },
   };
 };

@@ -10,7 +10,7 @@ import {
 const loadResize = async () => {
   const [{ runLayoutSteps }, { attachColumnResize, ...rest }] =
     await Promise.all([
-      import("../../../../src/table/layout-steps.logic.ts"),
+      import("../../../../src/shared/layout-steps.logic.ts"),
       import("../../../../src/table/table-resize.interact.ts"),
     ]);
   return {

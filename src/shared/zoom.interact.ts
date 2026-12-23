@@ -1,4 +1,6 @@
 import { fitScale, ZOOM } from "../diagram/geometry.ts";
+import { type LayoutSteps, runLayoutSteps } from "./layout-steps.logic.ts";
+import { defined } from "./narrow.logic.ts";
 
 // 倍率を比べるときの誤差
 const ZOOM_EPSILON = 0.001;
@@ -68,8 +70,11 @@ export const scrollParentOf = (element: HTMLElement): Element => {
   return document.scrollingElement ?? document.documentElement;
 };
 
-/** 倍率が変わったときに呼ぶ関数 */
-export type ZoomChange = (args: { zoom: number; fit: number }) => void;
+/** 倍率が変わったときに呼ぶ関数。工程に区切った処理を返却すると、倍率を適用する処理の中で続けて進める */
+export type ZoomChange = (args: {
+  zoom: number;
+  fit: number;
+}) => LayoutSteps<void> | void;
 
 /** `attachZoom` が返却する操作 */
 export type ZoomControl = {
@@ -88,6 +93,8 @@ export type ZoomControl = {
   centerRect(args: { rect: FocusRect; options: { duration: number } }): void;
   /** 中身の大きさを差し替え、全体が収まる倍率に対する今の倍率の比（倍率の文字）を保つ */
   resize(next: { width: number; height: number }): void;
+  /** `resize` と同じ処理を、工程に区切って返却する */
+  resizeSteps(next: { width: number; height: number }): LayoutSteps<void>;
   /** 全体が収まる倍率に対する今の倍率の比を返却する */
   ratio(): number;
   /** 倍率を「全体が収まる倍率 × `ratio`」（下限・上限に収める）にし、表示する枠の中央にあった中身の座標を中央に保つ */
@@ -174,8 +181,8 @@ const listenWheelToScroller = ({
   );
 };
 
-/** 表示する枠と中身に、全体が収まる倍率の `ZOOM.minRatio` 倍から `ZOOM.maxRatio` 倍までの拡大・縮小（ボタン・キー・ピンチ）と、拡大中の移動（キー・ドラッグ）を付ける */
-export const attachZoom = ({
+/** `attachZoom` の付ける処理を、書き込みと読み取りの工程に区切って返却する */
+export const attachZoomSteps = function* ({
   viewport,
   content,
   size,
@@ -219,7 +226,7 @@ export const attachZoom = ({
   touchPan?: "native" | "pointer";
   /** 拡大して縦にスクロールできる間のホイールを、縦にスクロールする祖先へ渡すか（既定 `false`） */
   wheelToScroller?: boolean;
-}): ZoomControl => {
+}): LayoutSteps<ZoomControl> {
   /** 倍率の文字とスクリーンリーダー向けの名前を合わせる */
   const showZoomText = (scale: number): void => {
     if (!zoomText) {
@@ -329,15 +336,21 @@ export const attachZoom = ({
     size.width * state.scale > viewport.clientWidth + 1 ||
     size.height * state.scale > viewport.clientHeight + 1;
 
-  /** 倍率を当て、ボタンの有効・無効と倍率の文字を合わせる */
-  const apply = (scale: number): void => {
+  /** 倍率を当て、ボタンの有効・無効と倍率の文字を合わせる処理。当てた後のスクロールの位置を返却する */
+  const applySteps = function* (
+    scale: number,
+  ): LayoutSteps<{ left: number; top: number }> {
     state.scale = scale;
     content.style.transform = `scale(${String(scale)})`;
     // 倍率で縮む押せる部品が、倍率の逆数で大きさを補えるようにする
     content.style.setProperty("--mdmark-zoom", String(scale));
     sizer.style.width = `${String(size.width * scale)}px`;
     sizer.style.height = `${String(size.height * scale)}px`;
-    onChange?.({ zoom: scale, fit: state.fit });
+    const change = onChange?.({ zoom: scale, fit: state.fit });
+    if (typeof change === "object") {
+      yield* change;
+      yield "write";
+    }
     showZoomText(scale);
     const out = button("out");
     const zoomIn = button("in");
@@ -347,22 +360,35 @@ export const attachZoom = ({
     if (zoomIn) {
       zoomIn.disabled = scale >= ceil() - ZOOM_EPSILON;
     }
+    yield "read";
+    const { clientHeight, scrollLeft, scrollTop } = viewport;
+    yield "write";
     // 全体が収まる倍率でも、中身が表示する枠に縦に収まらない間は付けない（指の縦の動きを図の中の移動にする）
     viewport.toggleAttribute(
       "data-at-fit",
       scale <= state.fit + ZOOM_EPSILON &&
-        size.height * scale <= viewport.clientHeight + 1,
+        size.height * scale <= clientHeight + 1,
     );
     keepFocus();
+    return { left: scrollLeft, top: scrollTop };
+  };
+  const apply = (scale: number): void => {
+    runLayoutSteps([applySteps(scale)]);
   };
 
-  /** 全体が収まる倍率と位置に戻す */
-  const reset = (): void => {
+  /** 全体が収まる倍率と位置に戻す処理 */
+  const resetSteps = function* (): LayoutSteps<void> {
+    yield "read";
     state.fit = computeFit();
+    yield "write";
     state.atFit = true;
-    apply(state.fit);
-    viewport.scrollLeft = 0;
-    viewport.scrollTop = 0;
+    const { left, top } = yield* applySteps(state.fit);
+    // 左上にある図のスクロールの位置は書き込まない（書き込みのたびにレイアウトの計算が起きる）
+    if (left !== 0) viewport.scrollLeft = 0;
+    if (top !== 0) viewport.scrollTop = 0;
+  };
+  const reset = (): void => {
+    runLayoutSteps([resetSteps()]);
   };
 
   /** 表示する枠の中央を保ったまま倍率を変える */
@@ -647,7 +673,9 @@ export const attachZoom = ({
   // 表示する枠の大きさが変わったとき: 全体が収まる倍率で確認していたなら、新しい大きさで収まる倍率にもう一度合わせる
   const sizeOf = (): string =>
     `${String(viewport.clientWidth)}x${String(useHeight() ? viewport.clientHeight : 0)}`;
+  yield "read";
   let lastSize = sizeOf();
+  yield* resetSteps();
   const observer = new ResizeObserver(() => {
     const current = sizeOf();
     if (current === lastSize) {
@@ -662,8 +690,6 @@ export const attachZoom = ({
     }
   });
   observer.observe(viewport);
-
-  reset();
 
   /** 今の倍率と位置を保ったまま、全体が収まる倍率をもう一度求める（倍率が新しい下限より小さいときは下限にする） */
   const refit = (): void => {
@@ -683,8 +709,8 @@ export const attachZoom = ({
   };
   listenStops({ viewport, tools, stop: stopMoving, signal });
 
-  /** 倍率と、表示する枠の中央に来る中身の座標を当てる */
-  const place = ({
+  /** 倍率と、表示する枠の中央に来る中身の座標を当てる処理 */
+  const placeSteps = function* ({
     scale,
     cx,
     cy,
@@ -692,11 +718,17 @@ export const attachZoom = ({
     scale: number;
     cx: number;
     cy: number;
-  }): void => {
+  }): LayoutSteps<void> {
     state.atFit = Math.abs(scale - state.fit) < ZOOM_EPSILON;
-    apply(scale);
-    viewport.scrollLeft = cx * scale - viewport.clientWidth / 2;
-    viewport.scrollTop = cy * scale - viewport.clientHeight / 2;
+    yield* applySteps(scale);
+    yield "read";
+    const { clientWidth, clientHeight } = viewport;
+    yield "write";
+    viewport.scrollLeft = cx * scale - clientWidth / 2;
+    viewport.scrollTop = cy * scale - clientHeight / 2;
+  };
+  const place = (target: { scale: number; cx: number; cy: number }): void => {
+    runLayoutSteps([placeSteps(target)]);
   };
 
   const focusRect = ({
@@ -743,8 +775,12 @@ export const attachZoom = ({
     moveTo({ target: state.scale, to: centerOf(rect), duration });
   };
 
-  const resize = (next: { width: number; height: number }): void => {
+  const resizeSteps = function* (next: {
+    width: number;
+    height: number;
+  }): LayoutSteps<void> {
     stopMoving();
+    yield "read";
     const ratio = state.scale / state.fit;
     const center = {
       x: (viewport.scrollLeft + viewport.clientWidth / 2) / state.scale,
@@ -753,11 +789,16 @@ export const attachZoom = ({
     size.width = next.width;
     size.height = next.height;
     if (state.atFit) {
-      reset();
+      yield* resetSteps();
       return;
     }
     state.fit = computeFit();
-    place({ scale: clamp(ratio * state.fit), cx: center.x, cy: center.y });
+    yield "write";
+    yield* placeSteps({
+      scale: clamp(ratio * state.fit),
+      cx: center.x,
+      cy: center.y,
+    });
   };
 
   const setRatio = (ratio: number): void => {
@@ -775,7 +816,10 @@ export const attachZoom = ({
     refit,
     focusRect,
     centerRect,
-    resize,
+    resize: (next) => {
+      runLayoutSteps([resizeSteps(next)]);
+    },
+    resizeSteps,
     ratio: () => state.scale / state.fit,
     setRatio,
     detach: () => {
@@ -789,3 +833,8 @@ export const attachZoom = ({
   controls.set(viewport, control);
   return control;
 };
+
+/** 表示する枠と中身に、全体が収まる倍率の `ZOOM.minRatio` 倍から `ZOOM.maxRatio` 倍までの拡大・縮小（ボタン・キー・ピンチ）と、拡大中の移動（キー・ドラッグ）を付ける */
+export const attachZoom = (
+  options: Parameters<typeof attachZoomSteps>[0],
+): ZoomControl => defined(runLayoutSteps([attachZoomSteps(options)])[0]);

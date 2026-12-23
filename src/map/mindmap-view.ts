@@ -1,6 +1,10 @@
 import type { ResolvedConfig } from "../config.ts";
-import { attachDiagrams } from "../diagram/diagram.interact.ts";
+import { attachDiagramSteps } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../shared/layout-steps.logic.ts";
 import { markDefaults } from "../syntax-definitions.ts";
 import {
   linkAnnotationOwners,
@@ -121,27 +125,30 @@ const ancestorKeysOf = ({
   return keys;
 };
 
-/** 描いた項目の、中身から決まる大きさ（小数の幅と高さを切り上げた値で、四捨五入した幅で名前を折り返さない。丸は幅と高さの大きいほうの正方形） */
-const measureItems = (stage: HTMLElement): Map<string, Size> => {
+/** 描いた項目の、中身から決まる大きさ（小数の幅と高さを切り上げた値で、四捨五入した幅で名前を折り返さない。丸は幅と高さの大きいほうの正方形）を測る処理。全ての項目の配置の幅と高さを外してからまとめて測り、元に戻す */
+const measureItemSteps = function* (
+  stage: HTMLElement,
+): LayoutSteps<Map<string, Size>> {
   const sizes = new Map<string, Size>();
+  const items = [
+    ...stage.querySelectorAll<HTMLElement>(".map-mindmap-item"),
+  ].map((element) => {
+    const { width, minHeight } = element.style;
+    element.style.width = "";
+    element.style.minHeight = "";
+    return { element, width, minHeight };
+  });
+  yield "read";
   // 拡大・縮小した図では、画面の上の大きさを拡大率で割って図の中の大きさにする
   const scale = stage.getBoundingClientRect().width / (stage.offsetWidth || 1);
   const ratio = Math.abs(scale - 1) < 0.001 || scale === 0 ? 1 : scale;
-  for (const element of stage.querySelectorAll<HTMLElement>(
-    ".map-mindmap-item",
-  )) {
+  for (const { element } of items) {
     const key = element.dataset["node"] ?? "";
-    const width = element.style.width;
-    const minHeight = element.style.minHeight;
-    element.style.width = "";
-    element.style.minHeight = "";
     const rect = element.getBoundingClientRect();
     const size = {
       width: Math.ceil(rect.width / ratio),
       height: Math.ceil(rect.height / ratio),
     };
-    element.style.width = width;
-    element.style.minHeight = minHeight;
     const side = Math.max(size.width, size.height);
     sizes.set(
       key,
@@ -149,6 +156,11 @@ const measureItems = (stage: HTMLElement): Map<string, Size> => {
         ? { width: side, height: side }
         : size,
     );
+  }
+  yield "write";
+  for (const { element, width, minHeight } of items) {
+    element.style.width = width;
+    element.style.minHeight = minHeight;
   }
   return sizes;
 };
@@ -275,8 +287,8 @@ const toolsOf = (state: MapState) => [
   },
 ];
 
-/** 最初に描いたとき、強調する項目があればその中心を、無ければ根を表示する枠に入れる（根は `tidy` なら左端のまま縦だけ、`radial` なら中心を中央に合わせる） */
-const scrollFirst = ({
+/** 最初に描いたとき、強調する項目があればその中心を、無ければ根を表示する枠に入れる（根は `tidy` なら左端のまま縦だけ、`radial` なら中心を中央に合わせる）処理 */
+const scrollFirstSteps = function* ({
   figure,
   view,
 }: {
@@ -286,7 +298,7 @@ const scrollFirst = ({
     focus: string | undefined;
     arrange: MapMindmapArrange;
   };
-}): void => {
+}): LayoutSteps<void> {
   const viewport = figure.querySelector<HTMLElement>(
     ".mdmark-diagram-viewport",
   );
@@ -295,18 +307,21 @@ const scrollFirst = ({
   const root = view.tree.items.find((item) => item.side === "root");
   const target = focused ?? root;
   if (!viewport || !stage || !target) return;
+  yield "read";
   const scale =
     stage.getBoundingClientRect().width / (stage.offsetWidth || 1) || 1;
+  const { clientWidth, clientHeight } = viewport;
+  yield "write";
   viewport.scrollLeft =
     focused === undefined && view.arrange === "tidy"
       ? 0
-      : (target.x + target.width / 2) * scale - viewport.clientWidth / 2;
+      : (target.x + target.width / 2) * scale - clientWidth / 2;
   viewport.scrollTop =
-    (target.y + target.height / 2) * scale - viewport.clientHeight / 2;
+    (target.y + target.height / 2) * scale - clientHeight / 2;
 };
 
-/** `mindmap` を読み取って木の配置で描き、枝の開閉・項目の選択・案内と、状態の保存・ツールチップ・拡大と縮小を付ける */
-export const attachMapMindmap = ({
+/** `mindmap` を読み取って木の配置で描き、枝の開閉・項目の選択・案内と、状態の保存・ツールチップ・拡大と縮小を付ける処理を、書き込みと読み取りの工程に区切って返却する */
+export const attachMapMindmap = function* ({
   range,
   config,
   options,
@@ -318,7 +333,7 @@ export const attachMapMindmap = ({
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
   };
-}): MapMindmapHandle => {
+}): LayoutSteps<MapMindmapHandle> {
   const { args } = options;
   const states = mapStatesOr(options.states);
   const { index, mindmap, data } = readMindmapRange(range);
@@ -398,10 +413,10 @@ export const attachMapMindmap = ({
   });
   const stage = figure.querySelector(".mdmark-diagram-stage") as HTMLElement;
   const sizer = figure.querySelector(".mdmark-diagram-sizer") as HTMLElement;
-  const detachDiagrams = attachDiagrams({
+  const detachDiagrams = yield* attachDiagramSteps({
     root: range,
+    figure,
     placement: config.tooltips.diagramPlacement,
-    figures: [figure],
   });
   /** 今の状態で配置して描き直す（測った大きさが変われば配置し直す） */
   const draw = () => {
@@ -423,12 +438,12 @@ export const attachMapMindmap = ({
   };
   /** 押したボタン（描き直した後にフォーカスを戻す先） */
   let pressed: Element | null = null;
-  /** 描き直し、押したボタンか項目へフォーカスを戻す（消えたときは表示する枠へ移す） */
-  const refresh = () => {
+  /** 描き直し、押したボタンか項目へフォーカスを戻す（消えたときは表示する枠へ移す）処理 */
+  const refreshSteps = function* (): LayoutSteps<void> {
     const selector = focusSelectorOf(pressed ?? document.activeElement);
     pressed = null;
     draw();
-    const measured = measureItems(stage);
+    const measured = yield* measureItemSteps(stage);
     if (sizesChanged({ measured, used: sizes })) {
       sizes = measured;
       draw();
@@ -438,6 +453,9 @@ export const attachMapMindmap = ({
       figure.querySelector<HTMLElement>(selector) ??
       figure.querySelector<HTMLElement>(".mdmark-diagram-viewport");
     target?.focus();
+  };
+  const refresh = () => {
+    runLayoutSteps([refreshSteps()]);
   };
   const change = (next: MapState) => {
     state = next;
@@ -511,7 +529,7 @@ export const attachMapMindmap = ({
   let band: BandHandle | undefined;
   const steps = bandStepsOf({ mindmap, data });
   if (steps.length > 0) {
-    band = attachBand({
+    band = yield* attachBand({
       figure,
       mode: "walkthrough",
       steps,
@@ -526,9 +544,9 @@ export const attachMapMindmap = ({
     });
   }
 
-  refresh();
+  yield* refreshSteps();
   if (focusKey !== undefined) save();
-  scrollFirst({
+  yield* scrollFirstSteps({
     figure,
     view: { tree, focus: focusKey, arrange: source.arrange },
   });

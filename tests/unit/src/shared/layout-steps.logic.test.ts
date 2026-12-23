@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type * as LayoutStepsLogicModule from "../../../../src/table/layout-steps.logic.ts";
+import type * as LayoutStepsLogicModule from "../../../../src/shared/layout-steps.logic.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 工程の種類 */
@@ -9,7 +9,7 @@ type StepKind = "write" | "read";
 const loadSteps = () =>
   loadSource(
     import.meta.glob<typeof LayoutStepsLogicModule>(
-      "../../../../src/table/layout-steps.logic.ts",
+      "../../../../src/shared/layout-steps.logic.ts",
     ),
   );
 

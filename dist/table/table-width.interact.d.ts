@@ -1,4 +1,4 @@
-import { type LayoutSteps } from "./layout-steps.logic.ts";
+import { type LayoutSteps } from "../shared/layout-steps.logic.ts";
 /** 列の幅を決めるときに測る本文の行の数の上限。表の先頭から数える */
 export declare const MEASURE_ROWS = 200;
 /** 表示している列 1 つを測った結果 */

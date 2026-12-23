@@ -1,13 +1,17 @@
 import type { ResolvedConfig, TooltipPlacement } from "../config.ts";
 import {
   type AttachModal,
-  attachDiagrams,
+  attachDiagramSteps,
   DIAGRAM_REDRAW_EVENT,
 } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
 import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
-import { isRecord } from "../shared/narrow.logic.ts";
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../shared/layout-steps.logic.ts";
+import { defined, isRecord } from "../shared/narrow.logic.ts";
 import { DRAG_THRESHOLD, zoomControlOf } from "../shared/zoom.interact.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
 import {
@@ -271,14 +275,16 @@ const textMeasurerOf = (
   const context = document.createElement("canvas").getContext("2d");
   if (!context)
     throw new Error("名前の幅を測る canvas の 2D の描画を使えません");
+  /** 範囲の書体を canvas の書体にする */
+  const readFont = (): void => {
+    context.font = `400 ${String(LABEL_METRICS.nameSize)}px ${getComputedStyle(range).fontFamily}`;
+  };
   let widths = new Map<string, number>();
-  let font: string | undefined;
+  readFont();
   return {
     measureText: (text) => {
       const known = widths.get(text);
       if (known !== undefined) return known;
-      font ??= `400 ${String(LABEL_METRICS.nameSize)}px ${getComputedStyle(range).fontFamily}`;
-      context.font = font;
       const width = context.measureText(text).width;
       widths.set(text, width);
       return width;
@@ -286,12 +292,10 @@ const textMeasurerOf = (
     remeasure: () => {
       const before = widths;
       widths = new Map();
-      font = undefined;
-      return [...before].some(([text, width]) => {
-        font ??= `400 ${String(LABEL_METRICS.nameSize)}px ${getComputedStyle(range).fontFamily}`;
-        context.font = font;
-        return context.measureText(text).width !== width;
-      });
+      readFont();
+      return [...before].some(
+        ([text, width]) => context.measureText(text).width !== width,
+      );
     },
   };
 };
@@ -518,6 +522,10 @@ const resizeObserverOf = (callback: () => void): ResizeObserver | undefined =>
     ? undefined
     : new ResizeObserver(callback);
 
+/** 書体を読み込み終えると解決する Promise（`document.fonts` を持たない jsdom では `undefined`）。取得した時点でレイアウトの計算が起きるため、読み取りの工程で呼ぶ */
+const documentFontsReady = (): Promise<unknown> | undefined =>
+  "fonts" in document ? document.fonts.ready : undefined;
+
 /** 動きを減らす設定か */
 export const prefersReducedMotion = (): boolean =>
   typeof matchMedia !== "undefined" &&
@@ -625,7 +633,7 @@ const mountModalFrame = ({
 };
 
 /** 図の枠を描いて一覧の表示と拡大・縮小・全画面を付ける。全画面のモーダルに付け直すときは、複製した図をそのまま使う */
-const mountFlowFrame = ({
+const mountFlowFrameSteps = function* ({
   range,
   context,
 }: {
@@ -638,12 +646,7 @@ const mountFlowFrame = ({
     placement: TooltipPlacement;
     attachModal: AttachModal;
   };
-}): {
-  figure: HTMLElement;
-  detachList: () => void;
-  detachDiagrams: () => void;
-  linkOwners: () => void;
-} => {
+}): LayoutSteps<ReturnType<typeof mountModalFrame>> {
   const { modal } = context;
   if (modal) return mountModalFrame({ modal, listItems: context.listItems });
   range.innerHTML = renderDiagramFrame({
@@ -660,10 +663,10 @@ const mountFlowFrame = ({
   });
   linkAnnotationOwners(range);
   const figure = range.querySelector<HTMLElement>("figure") as HTMLElement;
-  const detachDiagrams = attachDiagrams({
+  const detachDiagrams = yield* attachDiagramSteps({
     root: range,
+    figure,
     placement: context.placement,
-    figures: [figure],
     attachModal: context.attachModal,
   });
   return {
@@ -1028,8 +1031,8 @@ const kindLabelOf = ({
   return undefined;
 };
 
-/** 構成図を読み取り、状態を読んで配置し、描いて測った大きさで配置し直し、操作を付ける */
-export const attachMapFlow = ({
+/** 構成図を読み取り、状態を読んで配置し、描いて測った大きさで配置し直し、操作を付ける処理を、書き込みと読み取りの工程に区切って返却する */
+export const attachMapFlow = function* ({
   range,
   config,
   options,
@@ -1048,7 +1051,7 @@ export const attachMapFlow = ({
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
   };
-}): MapFlowHandle => {
+}): LayoutSteps<MapFlowHandle> {
   /** 文書の状態の記録から元の図と共有する状態を読み直して再配置する（全画面を閉じた後） */
   const reloadShared = () => {
     const fresh = readMapState({
@@ -1126,8 +1129,9 @@ export const attachMapFlow = ({
       },
     });
   };
-  /** 描いたノードと閉じたグループの中身を測り、見積もりより大きいものを測った大きさにして配置し直す */
-  const measure = () => {
+  /** 描いたノードと閉じたグループの中身を測り、見積もりより大きいものを測った大きさにして配置し直す処理 */
+  const measureSteps = function* (): LayoutSteps<void> {
+    yield "read";
     let changed = false;
     const measured = [
       ...layout.nodes.map((node) => ({ item: node, attribute: "data-node" })),
@@ -1147,7 +1151,12 @@ export const attachMapFlow = ({
       }
     }
     if (measureTitles()) changed = true;
-    if (changed) refresh();
+    if (!changed) return;
+    yield "write";
+    yield* refreshSteps();
+  };
+  const measure = () => {
+    runLayoutSteps([measureSteps()]);
   };
   /** 開いたグループの改行を持つタイトルの描いた行の数を測り、配置に使用した行の数と違うものを記録する。違うものがあれば `true` を返却する */
   const measureTitles = (): boolean => {
@@ -1242,7 +1251,9 @@ export const attachMapFlow = ({
     annotations,
     hints: config.features["hints"] === true,
   });
+  yield "read";
   const measurer = textMeasurerOf(range);
+  yield "write";
   const { measureText } = measurer;
   const paddings = pillPaddings({ chart, kinds });
   let focus: { nodes: string[]; wires: string[] } | undefined;
@@ -1358,21 +1369,23 @@ export const attachMapFlow = ({
   };
   /** 全画面のモーダルの図に操作を付け直し、閉じたら元の図を共有する状態から再配置する */
   const attachModal: AttachModal = ({ modal: modalFigure }) => {
-    const handle = attachMapFlow({
-      range,
-      config,
-      options: {
-        ...options,
-        states,
-        modal: { figure: modalFigure, index, chart, data },
-      },
-    });
+    const [handle] = runLayoutSteps([
+      attachMapFlow({
+        range,
+        config,
+        options: {
+          ...options,
+          states,
+          modal: { figure: modalFigure, index, chart, data },
+        },
+      }),
+    ]);
     return () => {
-      handle.destroy();
+      defined(handle).destroy();
       reloadShared();
     };
   };
-  const mounted = mountFlowFrame({
+  const mounted = yield* mountFlowFrameSteps({
     range,
     context: {
       modal,
@@ -1418,8 +1431,8 @@ export const attachMapFlow = ({
       scope: modal ? "modal" : "page",
     });
   };
-  /** 図の中身を描き直す */
-  const drawStage = () => {
+  /** 図の中身を描き直す処理 */
+  const drawStageSteps = function* (): LayoutSteps<void> {
     const part = body();
     const stage = figure.querySelector<HTMLElement>(".mdmark-diagram-stage");
     const sizer = figure.querySelector<HTMLElement>(".mdmark-diagram-sizer");
@@ -1438,7 +1451,8 @@ export const attachMapFlow = ({
     }
     if (zoom) {
       // 中身の大きさが変わったら、倍率の文字を保って倍率と大きさのノードを合わせる
-      if (resized) zoom.resize({ width: part.width, height: part.height });
+      if (resized)
+        yield* zoom.resizeSteps({ width: part.width, height: part.height });
     } else if (sizer) {
       sizer.style.width = `${String(part.width)}px`;
       sizer.style.height = `${String(part.height)}px`;
@@ -1446,10 +1460,11 @@ export const attachMapFlow = ({
     replaceTips({ figure, tips: part.tips });
     mounted.linkOwners();
   };
-  /** 状態から配置し直して、図の中身とツールを描き直す */
-  const refresh = (relayout = true) => {
+  /** 状態から配置し直して、図の中身とツールを描き直す処理 */
+  const refreshSteps = function* (relayout = true): LayoutSteps<void> {
     if (relayout) layout = place();
-    drawStage();
+    yield* drawStageSteps();
+    yield "write";
     for (const item of tools()) {
       const button = figure.querySelector<HTMLButtonElement>(
         `[data-tool="${item.name}"]`,
@@ -1458,6 +1473,9 @@ export const attachMapFlow = ({
     }
     emphasize();
     observeNodes();
+  };
+  const refresh = (relayout = true) => {
+    runLayoutSteps([refreshSteps(relayout)]);
   };
   /** ノードの大きさの変化（文字の読み込みなど）を見て、測り直す */
   const resizeObserver = resizeObserverOf(() => {
@@ -1487,18 +1505,18 @@ export const attachMapFlow = ({
     save();
     emphasize();
   };
-  measure();
+  yield* measureSteps();
+  yield "read";
+  const fontsReady = documentFontsReady();
+  yield "write";
   observeNodes();
   // 書体を読み込み終えたら名前の幅を測り直し、変わっていれば測った大きさを捨てて配置し直す
   let destroyed = false;
-  // jsdom は `document.fonts` を持たない
-  if ("fonts" in document) {
-    void document.fonts.ready.then(() => {
-      if (destroyed || !measurer.remeasure()) return;
-      forgetMeasured();
-      refresh();
-    });
-  }
+  void fontsReady?.then(() => {
+    if (destroyed || !measurer.remeasure()) return;
+    forgetMeasured();
+    refresh();
+  });
   // 保った選択の強調と印を、初めに描いた図にも当てる
   emphasize();
 
@@ -1864,7 +1882,7 @@ export const attachMapFlow = ({
   const walkthroughs = extension?.walkthroughs ?? data.walkthroughs;
   if (walkthroughs.length > 0) {
     const steps = bandStepsOf(walkthroughs);
-    band = attachBand({
+    band = yield* attachBand({
       figure,
       ...bandModeOf(extension),
       steps,

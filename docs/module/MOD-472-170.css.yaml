@@ -124,7 +124,7 @@ styles:
 
           `.mdmark` に `--mdmark-comment-margin-width` を配置する。
 
-          右側の目次を持たず余白の列を持つ描く先の要素（`.mdmark:has(> .mdmark-comment-margin):not(:has(> .mdmark-side-toc))`）は、`display: flex`・`flex-wrap: nowrap`・`gap: var(--mdmark-space)`・`align-items: flex-start`・`max-width: none` にして本文の列と余白の列を横に並べる（行の長さの上限は本文の列が持つ）。
+          右側の目次を持たず余白の列を持つ描く先の要素（`.mdmark:has(> .mdmark-comment-margin):not([data-mdmark-side-toc])`）は、`display: flex`・`flex-wrap: nowrap`・`gap: var(--mdmark-space)`・`align-items: flex-start`・`max-width: none` にして本文の列と余白の列を横に並べる（行の長さの上限は本文の列が持つ）。
 
           この要素には `container: mdmark / inline-size` と `@container mdmark (width < 48rem)` の帯の規則を適用しない（帯は右側の目次の規則）。
 
@@ -169,11 +169,14 @@ styles:
 
           `.mdmark-mermaid a.mdmark-diagram-node-link` は `cursor: pointer` で、中のノードの文字（`foreignObject` の中の要素と `text`）を `color`・`fill` を `var(--mdmark-color-link)`、`text-decoration: underline`、`user-select: none`、`cursor: pointer` にする。`:focus-visible` はノードの外側に `var(--mdmark-color-link)` の 2px の `outline` を出す（部品設計『mermaid の図』の状態 `NodeLink`）'
         notes: 印刷用の SVG は暗い配色で描いたときだけ配置する（インターフェース定義『文書を描く』の制約「mermaid のテーマ」）
-      - class_name: .mdmark:has(> .mdmark-side-toc) と .mdmark-content・.mdmark-side-toc-*・.mdmark-fold-all
+      - class_name: .mdmark[data-mdmark-side-toc] と .mdmark-content・.mdmark-side-toc-*・.mdmark-fold-all
         target: 右側の目次と本文の列
         value: '部品設計（右側の目次）の HTML に適用する規則。
 
           `docs/mock/refs/166/assets/side-toc.css` から取る。
+
+          右側の目次の有無は、`attachSideToc` が描く先の要素に付ける属性 `data-mdmark-side-toc` で判定する。`.mdmark` の子の右側の目次を `:has()` で調べると、文書の中の要素を書き換えるたびに時間のかかるスタイルの計算が起きるため、使用しない。
+
 
           右側の目次を持つ描く先の要素を `container: mdmark / inline-size` の flex にして本文の列と右側の目次を並べ、行の長さの上限（`--mdmark-content-width`）は本文の列が持つ。
 

@@ -5,6 +5,7 @@ import {
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { runSteps } from "../../helpers/layout-steps.ts";
 import { CLASS, CLASS_DATA, mapRange } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
@@ -40,14 +41,16 @@ const setUp = async ({
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapClass({
-      range,
-      config: resolveConfig({}),
-      options: {
-        args: parseMapArgs("").args,
-        resolveIdLink,
-      },
-    }),
+    runSteps(
+      attachMapClass({
+        range,
+        config: resolveConfig({}),
+        options: {
+          args: parseMapArgs("").args,
+          resolveIdLink,
+        },
+      }),
+    ),
   );
   return root;
 };

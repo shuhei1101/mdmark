@@ -1,6 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../../../../src/shared/layout-steps.logic.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+import { countLayouts, runSteps } from "../../helpers/layout-steps.ts";
 
 /** 拡大・縮小・移動の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadZoom = () => import("../../../../src/shared/zoom.interact.ts");
@@ -941,4 +946,129 @@ test("test_attach_zoom_when_ratio", async () => {
   expect(ratio).toBeCloseTo(1.5625);
   expect(restored).toBe("156%");
   expect(zoomText(second.root)).toBe("500%");
+});
+
+/** 幅 600px の枠と幅 1100 の中身の組を `count` 個だけ配置し、`attachZoom` の引数の並びを返却する */
+const createFrames = (count: number) => {
+  const root = createRootFromHtml(
+    `<div class="frame">${TOOLS_HTML}<div class="viewport" tabindex="0" style="width: 600px; height: 400px; overflow: auto"><div class="sizer"><div class="content" style="width: 1100px; height: 300px"></div></div></div></div>`.repeat(
+      count,
+    ),
+  );
+  return [...root.querySelectorAll<HTMLElement>(".frame")].map((frame) => ({
+    viewport: frame.querySelector(".viewport") as HTMLElement,
+    content: frame.querySelector(".content") as HTMLElement,
+    size: { width: 1100, height: 300 },
+    tools: frame.querySelector(".tools") as HTMLElement,
+  }));
+};
+
+/** 枠の倍率・`data-at-fit`・押せないボタン */
+const frameState = ({
+  viewport,
+  content,
+  tools,
+}: {
+  viewport: HTMLElement;
+  content: HTMLElement;
+  tools: HTMLElement;
+}) => ({
+  transform: content.style.transform,
+  text: zoomText(tools),
+  atFit: viewport.hasAttribute("data-at-fit"),
+  disabled: [...tools.querySelectorAll("button")].map((item) => item.disabled),
+});
+
+// 複数の枠へまとめて付けても、レイアウトの計算の回数が枠の数に比例しない（正常系）
+test("test_attach_zoom_steps_when_many", async () => {
+  // 準備
+  const { attachZoom, attachZoomSteps } = await loadZoom();
+  const attachAll = async (count: number) => {
+    const frames = createFrames(count);
+    const { result, layouts } = await countLayouts(() =>
+      runLayoutSteps(frames.map((frame) => attachZoomSteps(frame))),
+    );
+    detachers.push(
+      ...result.map((zoom) => () => {
+        zoom.detach();
+      }),
+    );
+    return { layouts, states: frames.map(frameState) };
+  };
+  const [single] = createFrames(1);
+  if (!single) throw new Error("枠が無い");
+  const zoom = attachZoom(single);
+  detachers.push(() => {
+    zoom.detach();
+  });
+  // 実行
+  const two = await attachAll(2);
+  const six = await attachAll(6);
+  // 検証
+  expect(six.layouts).toBe(two.layouts);
+  expect(six.states).toEqual(
+    Array.from({ length: 6 }, () => frameState(single)),
+  );
+});
+
+// onChange が返却した工程を進める（正常系）
+test("test_attach_zoom_steps_when_change_steps", async () => {
+  // 準備
+  const { attachZoomSteps } = await loadZoom();
+  const [frame] = createFrames(1);
+  if (!frame) throw new Error("枠が無い");
+  const log: string[] = [];
+  const onChange = function* (): LayoutSteps<void> {
+    log.push("write");
+    yield "read";
+    log.push("read");
+    yield "write";
+    log.push("end");
+  };
+  // 実行
+  const zoom = runSteps(attachZoomSteps({ ...frame, onChange }));
+  detachers.push(() => {
+    zoom.detach();
+  });
+  // 検証
+  expect(log.splice(0)).toEqual(["write", "read", "end"]);
+  // 実行
+  button({ root: frame.tools, name: "拡大" }).click();
+  // 検証
+  expect(log).toEqual(["write", "read", "end"]);
+});
+
+// resizeSteps は resize と同じ結果にする（正常系）
+test("test_attach_zoom_steps_when_resize_steps", async () => {
+  // 準備
+  const { attachZoomSteps } = await loadZoom();
+  const frames = createFrames(2);
+  const zooms = frames.map((frame) => runSteps(attachZoomSteps(frame)));
+  detachers.push(
+    ...zooms.map((zoom) => () => {
+      zoom.detach();
+    }),
+  );
+  for (const { tools, viewport } of frames) {
+    button({ root: tools, name: "拡大" }).click();
+    button({ root: tools, name: "拡大" }).click();
+    viewport.scrollLeft = 200;
+  }
+  const next = { width: 1400, height: 500 };
+  const [bySteps, byCall] = zooms;
+  if (!bySteps || !byCall) throw new Error("枠が無い");
+  // 実行
+  runSteps(bySteps.resizeSteps(next));
+  byCall.resize(next);
+  // 検証
+  const results = frames.map((...[{ viewport, content, tools }, index]) => ({
+    text: zoomText(tools),
+    transform: content.style.transform,
+    sizer: content.parentElement?.style.width,
+    left: viewport.scrollLeft,
+    top: viewport.scrollTop,
+    ratio: zooms[index]?.ratio(),
+  }));
+  expect(results[0]).toEqual(results[1]);
+  expect(results[0]?.left).toBeGreaterThan(0);
 });

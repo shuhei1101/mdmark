@@ -2,6 +2,7 @@ import { afterEach, expect, test } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { itemsOf } from "../../../checked.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+import { runSteps } from "../../helpers/layout-steps.ts";
 import { ARCH, ARCH_DATA, mapRange } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
@@ -29,13 +30,15 @@ const setUp = async () => {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapArchitecture({
-      range,
-      config: resolveConfig({}),
-      options: {
-        args: parseMapArgs("").args,
-      },
-    }),
+    runSteps(
+      attachMapArchitecture({
+        range,
+        config: resolveConfig({}),
+        options: {
+          args: parseMapArgs("").args,
+        },
+      }),
+    ),
   );
   return root;
 };
