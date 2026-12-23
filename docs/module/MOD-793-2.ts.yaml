@@ -329,7 +329,6 @@ functions:
     container: src/table/mdmark-table.interact.ts
     kind: 関数
     scope: internal
-    status: planned
     summary: '`attachTableRows` を付けた表の編集中のセルを、`onCellEdit` を呼ばずに記録した中身へ戻す'
     description: '`attachTableRows` が記録した関数を呼ぶ。編集中のセルが無いか、記録が無ければ何もしない。入力欄を削除する前に編集の状態を解除するため、削除で起きる `focusout` で確定しない。編集の状態を解除した後・入力欄を削除する前に、入力欄がフォーカスを持っていればそのセルの行へフォーカスを移す（Esc での取り消しと同じ移動先）。行を置き換える `replaceTableRows` は、その行のフォーカスとして同じキーの行・先頭の行・表を包む要素の順に移す'
     args:

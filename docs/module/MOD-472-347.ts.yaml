@@ -35,8 +35,8 @@ functions:
         required: true
         description: 列ごとの最下段の見出しのセル
     returns:
-      type: '{ column: number; longest: number; longestWord: number; em: number; head: number; headBare: number }[]'
-      description: 表示している列ごとの、元の列の位置・最も長い行の幅・最も長い半角の単語の幅（px）と、見出しのセルの文字の大きさ（px）と、見出しのセルの中身（列名とボタン）が収まる外側の幅（px）と、ピン止めのボタンを除いた見出しの中身が収まる外側の幅（px）
+      type: '{ column: number; longest: number; longestWord: number; em: number; head: number; headBare: number; input: boolean }[]'
+      description: 表示している列ごとの、元の列の位置・最も長い行の幅・最も長い半角の単語の幅（px）と、見出しのセルの文字の大きさ（px）と、見出しのセルの中身（列名とボタン）が収まる外側の幅（px）と、ピン止めのボタンを除いた見出しの中身が収まる外側の幅（px）と、セルの中身が入力欄の列か
     unit_tests:
       - name: test_measure_columns
         case: 正常
@@ -120,7 +120,7 @@ functions:
       そのため見出しの最小の幅は描いたボタンの有無で変わらず、ピン止めのボタンの出し入れでは測り直さず、列の幅も再計算しない（`MutationObserver` は付けない）。
       表を包む要素を `ResizeObserver` で見、`contentRect.width` が前と変わったときだけ再計算する（高さだけの変化・並べ替え・絞り込み・列の表示の切り替えでは再計算しない）。
       戻り値の `columnsChanged` は、列の表示を切り替えた後に呼び、再計測せず、表示している列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅の合計にする。
-      後から表示した列は、前に決めた幅があればその幅、無ければその時点で測って `columnBounds` の `min`（`is-resized` の列は `offsetWidth`）を入れる。
+      後から表示した列は、前に決めた幅があればその幅、無ければその時点で測って `columnBounds` の `min`（`is-resized` の列は `offsetWidth`）を入れる。測った列を加えた幅の合計が `available` を超える場合は、`min` が `cap` を超える `cappable` の列を `capped` の列と同じく上限まで狭める。
       戻り値の `refresh` は、列の幅のつまみで幅を入れた後と戻した後に呼び、再計測せず、ほかの列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅（`is-resized` の列はインラインの `width` に余白と罫線を追加した外側の幅）の合計にする（つまみで戻した列は、今の見える幅で決めた幅指定なしの幅に戻る）。
       まだ幅を決めていない表では、`refresh` は決め、`columnsChanged` は何もしない。
       戻り値の `redistribute` は、狭い幅で隠す列が変わった後に呼び、表示している列を今の見える幅で描いた直後と同じ手順で決め直す（`ResizeObserver` と同じ処理）。

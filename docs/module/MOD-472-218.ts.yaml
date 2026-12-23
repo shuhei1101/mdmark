@@ -79,7 +79,6 @@ constants:
     value: '0.8'
     refs:
       - IF-472-35#request[config.table.column_max_ratio]
-    status: planned
 functions:
   - name: compareCells
     title: セルを比べる
@@ -765,7 +764,7 @@ functions:
     kind: 関数
     scope: internal
     summary: 部品設計『表』の注記「列の幅」の 2 つ目の図で、列ごとの最小の幅・望む幅と表の見える幅から、列の幅（px）と横にスクロールするかを返却する
-    description: 最小の幅の合計が `available` を超えるときは、`cap` が無ければ各列を最小の幅にして `overflow` を `true` にする。`cap` があれば、部品設計『表』の注記「列の幅」の ※6 のとおりにする。`fixed` の列も `natural`（幅を指定していない場合の最小の幅。省くと `min`）で数えた最小の幅の合計が `available` を超える場合に、`cappable` が真でその最小の幅が `cap` を超える列を `capped` に入れる。ただし、`fixed` の列を `min` で数えた最小の幅の合計が `available` 以下なら上限を適用せず、`capped` をそのうち `fixed` の列のみにして、下の望む幅以降の配分へ進む。`capped` のうち `fixed` でない列の最小の幅を `Math.max(cap, floor ?? 0)` にし、その合計が `available` を超えれば各列をその最小の幅にして `overflow` を `true` にする。収まれば、余りを `fixed` でない `capped` の列へ狭める前の最小の幅の比で分け、狭める前の最小の幅を超える列はその幅で止めて、止めた列を除いた残りを分け直し（止める列が出なくなるまで繰り返す。非公開の `shareCappedRest`）、`overflow` を `false` にする。望む幅の合計が `available` 以下なら望む幅にする。どちらでもなければ、`available` から折り返さない列の幅を引いた残りを、折り返す列へ望む幅の比で分け、最小の幅を下回る列は最小の幅で止めて、止めた列を除いた残りをほかの列へ再配分する（止める列が出なくなるまで繰り返す）。`fixed` の列（読者がつまみで幅を変えた列）は `wanted` の幅のまま分けない
+    description: 最小の幅の合計が `available` を超えるときは、`cap` が無ければ各列を最小の幅にして `overflow` を `true` にする。`cap` があれば、部品設計『表』の注記「列の幅」の ※6 のとおりにする。`fixed` の列も `natural`（幅を指定していない場合の最小の幅。省くと `min`）で数えた最小の幅の合計が `available` を超える場合に、`cappable` が真でその最小の幅が `cap` を超える列を `capped` に入れる。ただし、`fixed` の列を `min` で数えた最小の幅の合計が `available` 以下なら上限を適用せず、`capped` をそのうち `fixed` の列のみにして、下の望む幅以降の配分へ進む。`capped` のうち `fixed` でない列の最小の幅を `Math.max(cap, floor ?? 0)`（狭める前の最小の幅より広ければ、狭める前の最小の幅）にし、その合計が `available` を超えれば各列をその最小の幅にして `overflow` を `true` にする。収まれば、余りを `fixed` でない `capped` の列へ狭める前の最小の幅の比で分け、狭める前の最小の幅を超える列はその幅で止めて、止めた列を除いた残りを分け直し（止める列が出なくなるまで繰り返す。非公開の `shareCappedRest`）、`overflow` を `false` にする。望む幅の合計が `available` 以下なら望む幅にする。どちらでもなければ、`available` から折り返さない列の幅を引いた残りを、折り返す列へ望む幅の比で分け、最小の幅を下回る列は最小の幅で止めて、止めた列を除いた残りをほかの列へ再配分する（止める列が出なくなるまで繰り返す）。`fixed` の列（読者がつまみで幅を変えた列）は `wanted` の幅のまま分けない
     args:
       - name: params
         type: '{ columns: { wraps: boolean; min: number; wanted: number; fixed?: boolean; cappable?: boolean; floor?: number; natural?: number }[]; available: number; cap?: number }'
@@ -825,6 +824,12 @@ functions:
         condition: '`[{true, 96, 96, fixed, natural: 630, cappable}, {true, 630, 1700, cappable}, {false, 96, 96}]`・`available: 1000`・`cap: 600`'
         mock: なし
         expected: '`{[96, 808, 96], false, [0]}`（`natural` で数えると 1・2 列目が上限を超えるが、幅を変えた列を 96 で数えると 822 で収まる。`capped` は幅を変えた 1 列目のみで、2 列目は上限で狭めずに残りを広げる）'
+      - name: test_distribute_column_widths_when_capped_floor_wider
+        case: 正常
+        summary: 狭める下限が狭める前の幅より広い列は、狭める前の幅より広げない
+        condition: '`[{true, 119, 119, cappable, floor: 125}, {true, 119, 119, cappable}]`・`available: 116`・`cap: 96`'
+        mock: なし
+        expected: '`{[119, 96], true, [0, 1]}`'
     status: planned
   - name: isSortOrder
     title: 値ごとの並べ替えの順か判定する

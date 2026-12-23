@@ -2266,7 +2266,6 @@ args:
     type: array
     required: false
     default: '`[]`'
-    status: planned
     description: '1 列の幅の上限まで狭めた列の位置（`mount` が注記の「列の幅」の ※6 で決める）。列の `th`・`td` に class `is-capped` を付け、長文でない列もセルの中で折り返し、列の幅に収まらない半角の単語と行内のコード（`mdmark-code-wrap` を含む）を列の右端で途中から折り返す（`overflow-wrap: anywhere`）。`widths` を指定した列も、幅の指定が無ければ上限まで狭める列なら入れ、折り返しと列の最小幅を狭めた列と同じにする（幅の値は `widths` を優先する）。`mount` が描くたびと表の見える幅が変わるたびに再設定する（要素は整数）'
 events:
   - name: 並べ替える

@@ -1381,7 +1381,6 @@ settings:
     reason: 上限を見える幅と同じにすると、列の右端のつまみが画面の端に来て押しづらいため、既定を `0.8` にする
     reload: reload
     allowed: 0 より大きく 1 以下の数。`mount` は他の値を無視して `0.8` にし、CLI は他の値を設定ファイルの誤りにする
-    status: planned
     notes:
       実装: src/config.ts#resolveConfig
       補足: '`render` は読み込まない。'

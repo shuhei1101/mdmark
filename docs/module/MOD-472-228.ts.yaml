@@ -48,7 +48,7 @@ functions:
 
       ピン止めは、`pinColumns` が選んだ列（`through` は押した列までの列）を今の列の並びで `fitPinnedColumns` に指定し（`fitPinnedColumns` に指定する列の幅は、`is-capped` で `is-resized` でない列のみ `attachAutoColumnWidths` の `uncappedWidth(column)`（狭める前の幅）にする。留める位置の `pinOffsets` には描いた幅を使用する）、表を包む要素の `clientWidth` に収まる列だけを `pinOffsets` で留め、収まらない列のセルは `left`・`right` と `is-pinned-col` を解除する。押した列のボタン（`each` はその列、`through` は最も右の列）が収まらない列なら、`aria-pressed` を `true` のまま `is-unpinned` を付け、`aria-label` と `title` に `（表の幅に収まらないため留まっていません）` を付ける（収まれば解除する）。`pinColumns` は、ピン止めのボタン・描く先の要素の幅の変化・列の幅の変更・列の表示の切り替え・列の並べ替えのたびに呼ぶ。
 
-      列の幅は、`attachColumnResize` に、列の幅の上限を返却する関数（`columnWidthLimit` に、表を包む要素の `clientWidth`・はみ出しているか・列ごとの幅・`fitPinnedColumns` の `fitted`（実際に留まっている列）・`attachAutoColumnWidths` の `naturalWidth(column)` を `natural` として指定する）と、幅を変えた後の処理と、幅を入れた後・測る前に `attachAutoColumnWidths` の `refresh` を呼ぶ関数を指定する。幅を変えた後と戻した後は、`refresh` で表の幅を列の幅の合計にし、留める列があれば `pinColumns` で留める位置と境の線をもう一度決める。`attachAutoColumnWidths` が列の幅を決めた（決め直した）後（`onDecided`。描く先の要素を document に取り付けて表を包む要素の見える幅が 0 から変わったとき・見える幅が変わったとき・ピン止めのボタンを出し入れして決め直したとき。`onApply` で留める位置を決めた後に呼ばれる）は、`attachColumnResize` の戻り値の `refreshValues` を呼び、全ての列のつまみの値を更新する。つまみで幅を変えた後の `refresh` では `onDecided` が呼ばれないため更新せず、幅を変えた列の値は `attachColumnResize` が入れる。片付けでは戻り値の `detach` を呼ぶ。
+      列の幅は、`attachColumnResize` に、列の幅の上限を返却する関数（`columnWidthLimit` に、表を包む要素の `clientWidth`・はみ出しているか・列ごとの幅・`fitPinnedColumns` の `fitted`（実際に留まっている列）・`attachAutoColumnWidths` の `naturalWidth(column)` を `natural` として指定する）と、幅を変えた後の処理と、幅を入れた後・測る前に `attachAutoColumnWidths` の `refresh` を呼ぶ関数を指定する。幅を変えた後と戻した後は、`refresh` で表の幅を列の幅の合計にし、留める列があれば `pinColumns` で留める位置と境の線をもう一度決める。`attachAutoColumnWidths` が列の幅を決めた（決め直した）後（`onDecided`。描く先の要素を document に取り付けて表を包む要素の見える幅が 0 から変わったとき・見える幅が変わったとき・ピン止めのボタンを出し入れして決め直したとき。`onApply` で留める位置を決めた後に呼ばれる）は、`attachColumnResize` の戻り値の `refreshValues` を呼び、全ての列のつまみの値を更新する。ピン止めのボタンを押した後も、留まっているかで上限が変わるため `refreshValues` を呼ぶ。つまみで幅を変えた後の `refresh` では `onDecided` が呼ばれないため更新せず、幅を変えた列の値は `attachColumnResize` が入れる。片付けでは戻り値の `detach` を呼ぶ。
 
       `data-narrow-hide` の表は、`narrowTarget`（省くと `root`）の幅を `ResizeObserver` で確認し、`contentRect.width` が `maxWidth` 以下の列を狭い幅で隠す列にする（最初の判定は `ResizeObserver` の最初の通知で行い、付けた直後に同期では判定しない。付けた直後に続けて呼ぶ `restoreTableState` を、全ての列を表示した状態で適用させるため）。
       隠す列の集まりが変わったときだけ `applyNarrowHidden` を呼び、見出し・本文・集計のセル（`data-col` の列の位置）の class `is-narrow-hidden` を付けては解除し、全ての列にまたがる行の `colSpan` を `hideColumnCells` で利用者が隠した列と狭い幅で隠した列を除いた数にし（`colSpan` の計算は `hideColumnCells` の 1 か所にする）、テーブル設定の目のアイコンを `updateEyeButton` で書き換え、パネルの案内の `span.mdmark-table-settings-narrow-note` を出し入れし、`mdmark-th-menu-space` を付け直し、`attachAutoColumnWidths` の `redistribute` を呼んで表示している列の幅を今の見える幅で決め直し（長文の列が広く取った幅を残さない）、留める列があれば `pinColumns` を呼ぶ。
@@ -297,9 +297,9 @@ functions:
       - name: test_attach_tables_when_resized_with_unpinned
         case: 正常
         summary: 留まっていない列があるとき、列の幅の上限は実際に留まっている列だけを引き、列を狭めて収まれば再び留める
-        condition: '`pinDefault: true` を指定して、幅 390px の要素に `data-features="pin resize"` の 10 列の表を付ける。1・9 列目は 2 文字の値で列の最小幅（6em）になり、3 列目は `width.min` が 20 の折り返す列で 30 文字の全角の値を持つ（1・3・9 列目の幅の合計が見えている幅を超え、3 列目を最小幅にすると収まる）。3 列目と 9 列目のピン止めを押し、3 列目のつまみにフォーカスして、← キーを `aria-valuenow` が `aria-valuemin` になるまで押す'
+        condition: '`pinDefault: true` を指定して、幅 410px の要素に `data-features="pin resize"` の 10 列の表を付ける。1・9 列目は 2 文字の値で列の最小幅（6em）になり、3 列目は `width.min` が 20 の折り返す列で 30 文字の全角の値を持つ（1・3・9 列目の幅の合計が見えている幅を超え、3 列目を最小幅にすると収まる）。3 列目と 9 列目のピン止めを押し、3 列目のつまみにフォーカスして、← キーを `aria-valuenow` が `aria-valuemin` になるまで押す'
         mock: なし
-        expected: ← キーの前、1・3・9 列目の `th` の `offsetWidth` の合計が表を包む要素の `clientWidth` より大きく、9 列目のボタンが `is-unpinned` を持ち、3 列目の `th` の `offsetWidth` が、`clientWidth` から 1 列目の `th` の `offsetWidth` を引いた上限（9 列目の幅は引かない。切り捨て）より大きく、3 列目のつまみの `aria-valuemax` が今の幅（`aria-valuenow`）と同じ。← キーを 1 回押した後、3 列目の `th` の `offsetWidth` とつまみの `aria-valuemax` が、どちらも `clientWidth` から 1 列目の `th` の `offsetWidth` を引いた値（9 列目の幅は引かない。切り捨て）。最小幅まで狭めた後、1・3・9 列目の `th` の `offsetWidth` の合計が `clientWidth` 以下で、9 列目のセルが `sticky` でボタンが `is-unpinned` を持たない
+        expected: ← キーの前、1・3・9 列目の `th` の `offsetWidth` の合計が表を包む要素の `clientWidth` より大きく、3・9 列目が留まらず、3 列目のつまみの `aria-valuemax` が `clientWidth` 以上（1 列目の幅を引かない）。3 列目が留まるまで ← キーを押した後、9 列目のボタンが `is-unpinned` を持ち、3 列目のつまみの `aria-valuemax` が `clientWidth` から 1 列目の `th` の `offsetWidth` を引いた値（留まっていない 9 列目の幅は引かない。切り捨て）。最小幅まで狭めた後、1・3・9 列目の `th` の `offsetWidth` の合計が `clientWidth` 以下で、9 列目のセルが `sticky` でボタンが `is-unpinned` を持たない
       - name: test_attach_tables_when_pinned_under_merged_header
         case: 正常
         summary: 結合した見出しの下の 1 列だけを留めると、結合したセルは留めない
@@ -401,7 +401,7 @@ functions:
         summary: Markdown の表の並べ替えと絞り込みを記録し、描き直しで戻す
         condition: '`data-column-key` を持たない `data` の表（名前・状態・値の列）に空の `sortFilterStates` で付け、値を降順に並べ替えて状態を `進行中` に絞り込み、削除して同じ HTML を描き直した要素に同じ `sortFilterStates` で付ける。別に、列を 1 つ加えた HTML に同じ `sortFilterStates` で付ける。さらに別に、見出しの文字が `値` の列を 2 つ持つ表に空の `sortFilterStates` で付け、1 つ目の `値` を降順に並べ替える'
         mock: なし（ブラウザ）
-        expected: 同じ HTML では値の `th` が `aria-sort="descending"` で `進行中` の行だけを表示し、鍵が `table||0`。列を加えたものは元の並びで全ての行を表示する。`値` の列が 2 つある表は `sortFilterStates` が空のまま
+        expected: 同じ HTML では値の `th` が `aria-sort="descending"` で `進行中` の行だけを表示し、鍵が `table||0`。列を加えたものは元の並びで全ての行を表示する。`値` の列が 2 つある表の記録は、`sort` を持たず `filters`・`widths` が空
       - name: test_attach_tables_when_array_values_rendered
         case: 正常
         summary: チップの無い値の配列の列も `data-values` の値で候補を作り、絞り込む
@@ -657,7 +657,6 @@ functions:
     container: src/table/table.interact.ts
     kind: 関数
     scope: internal
-    status: planned
     summary: '`rowProcessing` が `app` の `div.mdmark-table` の本文の行と全体の件数のみを置き換え、開いているドロワー・メニュー・パネル・入力行・フォーカス・横のスクロールの位置を保つ'
     description: |-
       `attachTables` が `rowProcessing: "app"` で付けた囲みに記録した関数を呼ぶ（記録が無ければ `false` を返却し、呼ぶ側が描き直す）。
