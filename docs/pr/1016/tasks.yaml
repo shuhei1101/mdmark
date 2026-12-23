@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T02:42:58.914208+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T02:45:45.128915+00:00'
   - process: モック作成
     status: todo
     note: 列の多い表の収め方のみに決める余地があるため、印刷の表示のモックを作る
