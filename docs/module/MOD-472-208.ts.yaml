@@ -25,7 +25,7 @@ functions:
          - `hidden` を持つ `mdmark-section-body`・`mdmark-row-detail`・`div.mdmark-tree` の入れ子の `ul` の `hidden` を削除する（ツリーの `ul` は、そのフォルダの `mdmark-tree-toggle` を `aria-expanded="true"` にする）
          - `aria-expanded="false"` の `mdmark-code-fold` を `setCodeFoldOpen` で開く
          - `role="tabpanel"` の `hidden` を削除し、`mdmark-tabs` に `data-printing` を付ける（印刷の CSS がタブの並びを隠し、タブ名のタイトルを出す）
-         - 絞り込みに一致する畳んだ階層の表の行（`tr.mdmark-tree-row[data-tree-folded]`）の `hidden` を削除し、その行を持つ表の一致なしの行（`tr.mdmark-table-empty`）が表示されていれば `hidden` にする。`data-tree-folded` を持たない `hidden` の行（絞り込みに一致しない行）は変えない
+         - 絞り込みに一致する畳んだ階層の表の行（`tr.mdmark-tree-row[data-tree-folded]`）の `hidden` を削除し、その行を持つ表の一致なしの行（`tr.mdmark-table-empty`。行の詳細の中にあるほかの表の行を除く）が表示されていれば `hidden` にする。`data-tree-folded` を持たない `hidden` の行（絞り込みに一致しない行）は変えない
          - `is-example-hidden` を持つ `mdmark-tree-layout` から class を解除し、見本の `hidden` を削除する
       2. `afterprint` を受けたとき、記録したものを元に戻し（セクションとツリーの入れ子の `ul` は `hidden="until-found"`、ツリーの開閉のボタンは `aria-expanded="false"`、行の詳細とタブの中身は `hidden`、コードブロックの行は `setCodeFoldOpen` でもう一度畳む、`data-printing` を削除する。畳んだ階層の表の行と隠した見本は `hidden`、隠した一致なしの行は `hidden` を削除する）、記録を空にする
       3. 削除する関数は、2 つの受け取りを `window` から除外する
@@ -78,6 +78,12 @@ functions:
         condition: '`data-tree-folded` の行と隠した見本を持つ階層の表。`isEnabled` は `false`'
         mock: なし
         expected: '`beforeprint` の後も、行と見本が `hidden` を持つ'
+      - name: test_attach_print_when_nested_table_empty
+        case: 正常
+        summary: 階層の表の行の詳細にあるほかの表の、一致なしの行を隠さない
+        condition: '`data-tree-folded` の行と、表示している一致なしの行を持つ表を入れた行の詳細の行を持つ階層の表。`isEnabled` は `true`'
+        mock: なし
+        expected: '`beforeprint` の後も、中の表の一致なしの行が `hidden` を持たない'
     callees:
       - MOD-472-235#functions[setFolderOpen]
       - MOD-472-225#functions[setCodeFoldOpen]

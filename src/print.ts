@@ -123,7 +123,7 @@ const collectTree = (root: HTMLElement): TreeTargets => {
     treeRows,
     emptyRows: [...tables].flatMap((table) => [
       ...(table?.querySelectorAll<HTMLElement>(
-        "tr.mdmark-table-empty:not([hidden])",
+        ":scope > tbody > tr.mdmark-table-empty:not([hidden])",
       ) ?? []),
     ]),
     examples: [
