@@ -1,0 +1,102 @@
+docs:
+  - page: project-index.yaml
+    new: false
+    change: knowledge の Schema を指す全ての行を design-schemas/v14.4.0 に統一し、削除する docs/README.md の除外を取り除く
+    status: todo
+  - page: docs/layout/LAY-472-1.yaml
+    new: false
+    change: フォルダとファイルの記載を実ファイルに合わせ、目次の README.md を公開ドキュメントのフォルダのみの記載にする
+    status: todo
+  - page: docs/dev-command/CMD-472-1.yaml
+    new: false
+    change: 目次の README.md の再生成の手順を、publish の動作に合わせて修正する
+    status: todo
+  - page: docs/er/ER-477-1.yaml
+    new: false
+    change: 上限の 8 件を超える refs を修正し、関連の要素の形式へ移行する
+    status: todo
+  - page: docs/module/MOD-472-150.ts.yaml
+    new: false
+    change: 上限の 8 件を超える refs を修正し、関連の要素の形式へ移行する
+    status: todo
+  - page: docs/module/MOD-472-353.ts.yaml
+    new: false
+    change: 上限の 8 件を超える refs を修正し、関連の要素の形式へ移行する
+    status: todo
+  - page: docs/module/MOD-472-228.ts.yaml
+    new: false
+    change: attachTables の refs の参照先を修正し、関連の要素の形式へ移行する
+    status: todo
+  - page: docs/screen/SCR-472-1.ts.yaml
+    new: false
+    change: close.outside_click を close・confirm・none の値に変更する
+    status: todo
+  - page: docs/screen/SCR-472-3.ts.yaml
+    new: false
+    change: close.outside_click を close・confirm・none の値に変更する
+    status: todo
+  - page: docs/screen/SCR-472-4.ts.yaml
+    new: false
+    change: close.outside_click を close・confirm・none の値に変更する
+    status: todo
+  - page: docs/architecture
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: todo
+  - page: docs/config
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: todo
+  - page: docs/data
+    new: false
+    change: refs を関連の要素の形式へ移行し、$schema の注釈を統一する
+    status: todo
+  - page: docs/er
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: todo
+  - page: docs/external-api
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: todo
+  - page: docs/interface
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: todo
+  - page: docs/library
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: todo
+  - page: docs/module
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: todo
+  - page: docs/scenario
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: todo
+  - page: docs/README.md
+    new: false
+    change: 目次の README.md を削除する（docs/component・docs/dev-command・docs/layout・docs/nonfunctional・docs/screen・docs/test-procedure の README.md も同じ）
+    status: todo
+  - page: files.yaml
+    new: false
+    change: $schema の注釈を design-schemas/v14.4.0 に統一し、削除するファイルの行を除く（ほかの管理用の YAML・プロンプト・用語集も同じ）
+    status: todo
+  - page: docs/guide/設定.mark.md
+    new: false
+    change: 設計書の変更後に npm run docs:reference で再生成し、差分があれば含める（API・CLI・MCP・VSCode拡張機能も同じ）
+    status: todo
+scope_out:
+  - item: pr_tasks（ai-monitor の Schema）と rule_index（rule-inject の Schema）の参照のバージョンの変更
+    reason: 提供元が異なり、起点 Issue で対象外と定めているため
+    plan: none
+  - item: '実装済みの設計書の行に残っている status: planned の削除'
+    reason: 別の Issue で対応するため
+    plan: '#1013'
+  - item: モジュール構成の test_files に記載の無い単体テストの対応付け
+    reason: 別の Issue で対応するため
+    plan: '#1028'
+  - item: design_docs validate を CI で実行し、設計書と実ファイルの不一致の再発を検知する仕組みの追加
+    reason: 要望に含まれず、違反が 0 件になった後でなければ導入できないため
+    plan: to_file
