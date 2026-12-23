@@ -1,4 +1,5 @@
 import {
+  guardSteps,
   type LayoutSteps,
   runLayoutSteps,
 } from "../shared/layout-steps.logic.ts";
@@ -98,28 +99,22 @@ const BaseElement: typeof HTMLElement =
 /** 描画を予約した要素（予約した順） */
 const reserved = new Set<MdmarkTableElement>();
 
-/** 例外を投げた要素の処理だけを終え、例外を記録する */
-const guarded = function* ({
-  element,
-  failures,
-}: {
-  element: MdmarkTableElement;
-  failures: unknown[];
-}): LayoutSteps<void> {
-  try {
-    yield* element.renderNow();
-  } catch (error) {
-    element.discard();
-    failures.push(error);
-  }
-};
-
 /** 予約した全ての要素をまとめて描き、描く処理が投げた例外を `window` の `error` イベントで通知する */
 const renderReserved = (): void => {
   const elements = [...reserved];
   reserved.clear();
   const failures: unknown[] = [];
-  runLayoutSteps(elements.map((element) => guarded({ element, failures })));
+  runLayoutSteps(
+    elements.map((element) =>
+      guardSteps({
+        steps: element.renderNow(),
+        onError: (error) => {
+          element.discard();
+          failures.push(error);
+        },
+      }),
+    ),
+  );
   for (const error of failures) {
     reportError(error);
   }

@@ -1,4 +1,5 @@
 import {
+  guardSteps,
   joinLayoutSteps,
   type LayoutSteps,
   runLayoutSteps,
@@ -262,12 +263,23 @@ const resizeUpdates = new Map<Element, Set<() => LayoutSteps<unknown>>>();
 /** `resizeUpdates` の要素を監視する、全ての描く先の要素で共有する `ResizeObserver`（監視する要素が無い間は `undefined`） */
 let resizeObserver: ResizeObserver | undefined;
 
-/** 同じフレームで大きさが変わった要素の処理を、重なりを除いてまとめて進める */
+/** 同じフレームで大きさが変わった要素の処理を、重なりを除いてまとめて進める。例外を投げた処理だけを終え、全て進めた後に `window` の `error` イベントで通知する */
 const updateResized = (entries: ResizeObserverEntry[]): void => {
   const updates = new Set(
     entries.flatMap(({ target }) => [...(resizeUpdates.get(target) ?? [])]),
   );
-  runLayoutSteps([...updates].map((update) => update()));
+  const failures: unknown[] = [];
+  runLayoutSteps(
+    [...updates].map((update) =>
+      guardSteps({
+        steps: update(),
+        onError: (error) => failures.push(error),
+      }),
+    ),
+  );
+  for (const error of failures) {
+    reportError(error);
+  }
 };
 
 /** 要素の大きさが変わったときに `update` の処理を進める */

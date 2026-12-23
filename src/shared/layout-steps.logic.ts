@@ -62,3 +62,18 @@ export const runLayoutSteps = <T>(steps: Array<LayoutSteps<T>>): T[] => {
   }
   return step.value;
 };
+
+/** 処理が投げた例外を `onError` に渡して、その処理だけを終える（ほかの処理とまとめても、ほかの処理を止めない） */
+export const guardSteps = function* ({
+  steps,
+  onError,
+}: {
+  steps: LayoutSteps<unknown>;
+  onError: (error: unknown) => void;
+}): LayoutSteps<void> {
+  try {
+    yield* steps;
+  } catch (error) {
+    onError(error);
+  }
+};
