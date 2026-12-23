@@ -2775,14 +2775,14 @@ notes:
     | 段の並び | 本文の行が無い表 | `thead` の最下段の見出しのみを、間隔 0.25em 1em で折り返して並べる。面の色と枠線を付けない |
     | 縦 1 列の並び | 行見出し・結合で隠したセル | 段の並びと同じく列名と値を出す。ほかは今の外観のまま |
 
-    `printWidth` の表は、`table` に `data-print-width="{printWidth}"`、`printBreak` の列の `th`・`td` に class `is-print-break`、結合で隠したセルに class `is-print-merged` を持つ。
+    `printWidth` の表は、`table` に `data-print-width="{printWidth}"`、`printBreak` の列の `th`・`td` に class `is-print-break`、結合で隠したセルに class `is-print-merged` を持ち、表を包む要素に class `is-print-container` と `--mdmark-print-width: {printWidth}px` を持つ。
     段の並びは、表を包む要素をコンテナ（`mdmark-print-table`）にし、`@media print and (min-width: 40.01rem)` の `@container mdmark-print-table (width < {printWidth}px)` の規則で適用する。条件に CSS 変数を使用できないため、`printWidth` の値ごとに規則を作る。
 
     - 規則は `CSSStyleSheet` に入れ、表の属するルート（document か shadow root）の `adoptedStyleSheets` に加え、印刷の後に取り除く。`<style>` 要素は、ページの CSP が拒否する場合があるため使用しない
     - 規則は `@layer mdmark` の中に入れ、利用側がレイヤーの外に記載した印刷の CSS を優先させる
     - `container-type: inline-size` は、印刷の媒体で `printWidth` を持つ表を包む要素のみに指定する。中身の幅が親へ伝わらず、中身で幅が決まる親（flex の項目など）の中で幅が 0 になるため、同じ要素に `contain-intrinsic-inline-size: {printWidth}px` と `min-inline-size: 0` を指定する
 
-    コンテナクエリか `adoptedStyleSheets` に対応しないブラウザ（非機能要件の動作環境に含まれる Chrome 99〜104・Firefox 98〜109）では、`printWidth` を付けず、全てのセルを折り返す表の組みにする。
+    コンテナクエリ・`contain-intrinsic-inline-size`・`adoptedStyleSheets` のどれかに対応しないブラウザ（非機能要件の動作環境に含まれる Chrome 99〜104・Firefox 98〜109・Safari 16.4〜16.6）では、`printWidth` を付けず、全てのセルを折り返す表の組みにする。
 
     モックは `docs/mock/pages/document/1016/c-grid/` と `docs/mock/refs/1016/assets/print-table.css`。
 tags:
