@@ -27,7 +27,7 @@ tests/unit/src/map/band.browser.test.ts:48:13 lint/complexity/useIndexOf  FIXABL
      50  50 │       onStep: ({ index }) => stepped.push(index),
   
 
-Checked 1099 files in 3s. No fixes applied.
+Checked 1099 files in 4s. No fixes applied.
 Found 1 info.
 終了コード: 0
 
@@ -47,7 +47,7 @@ $ npm run typecheck
 
 $ npm --prefix vscode run typecheck
 
-> mdmark-vscode@0.4.2 typecheck
+> mdmark-vscode@0.4.3 typecheck
 > tsc --noEmit
 
 終了コード: 0

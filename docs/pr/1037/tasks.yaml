@@ -94,5 +94,7 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T12:54:12.812153+00:00'
   - process: 結合テスト作成
-    status: todo
-    note: テストのコードと実行範囲の表は `8a817a3b2` でレビューに合格済み。残りは、base の取り込みの後の実行
+    status: done
+    note: ''
+    updated_by: planner
+    updated_at: '2026-12-23T14:14:11.498952+00:00'
