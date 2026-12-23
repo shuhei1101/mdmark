@@ -2,6 +2,8 @@ docs:
   - page: docs/test-procedure/TP-472-1.yaml
     new: false
     change: lint の層の run_all・description・prerequisites に、workflow の uses のバージョンが GitHub に実在するかの検査と、gh のインストール・認証の前提を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T16:06:26.965960+00:00'
 use_cases: []
 scope_out: []

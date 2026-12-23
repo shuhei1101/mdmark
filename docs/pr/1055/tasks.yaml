@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T16:01:27.128592+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: docs/test-procedure/TP-472-1.yaml の lint の層
+    updated_by: planner
+    updated_at: '2026-12-23T16:06:28.261409+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: ソースコードを変更しない。確認は lint の層の実行で行う
