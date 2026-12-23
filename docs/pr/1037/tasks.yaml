@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T11:23:16.571007+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T11:25:48.610705+00:00'
   - process: モック作成
     status: skipped
     reason: バッジの色・列の設定の適用先・改行の位置が依頼で決定しており、作る人が決める余地が無い
