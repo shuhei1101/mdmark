@@ -45,16 +45,16 @@ export type AutoColumnWidthsOptions = {
     /** 幅を入れた後に進める、工程に区切った処理を返却する */
     onApply?: () => LayoutSteps<void>;
     /** 列の幅を決めた（決め直した）後だけ、`onApply` の後に呼ぶ */
-    onDecided?: () => void;
+    onDecided?: () => LayoutSteps<void>;
 };
 /** 列の幅を自動で決める処理の操作 */
 export type AutoColumnWidths = {
-    refresh: () => void;
-    columnsChanged: () => void;
+    refresh: () => LayoutSteps<void>;
+    columnsChanged: () => LayoutSteps<void>;
     /** 表示している列の幅を、今の見える幅で決め直す（狭い幅で隠す列が変わった後に呼ぶ） */
-    redistribute: () => void;
+    redistribute: () => LayoutSteps<void>;
     /** 測った値を捨て、今のセルを測り直してから決め直す（本文の行を置き換えた後に呼ぶ） */
-    remeasure: () => void;
+    remeasure: () => LayoutSteps<void>;
     /** 上限まで狭めた列の、狭める前の最小の幅（ほかの列は `undefined`） */
     uncappedWidth: (column: number) => number | undefined;
     /** 列の最も長い行の幅（測っていない列は `undefined`） */

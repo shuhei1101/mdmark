@@ -995,6 +995,7 @@ const API_PAGE: ReferencePage = {
       summary:
         "列の定義と行のデータから表を描き、行の押下・セルの編集・行の追加を要素のイベントで通知する",
       source: "IF-793-1",
+      omitConstraints: ["多数の表を描く時間"],
       data: [{ heading: "プロパティの構造", source: "DATA-793-1" }],
     },
     {

@@ -95,3 +95,85 @@ test("test_run_layout_steps_when_empty", async () => {
   // 検証
   expect(results).toEqual([]);
 });
+
+// まとめた処理どうしをまとめても、書き込みと読み取りを交互に実行しない（正常系）
+test("test_join_layout_steps_when_nested", async () => {
+  // 準備
+  const { joinLayoutSteps, runLayoutSteps } = await loadSteps();
+  const log: string[] = [];
+  const stepsOf = (name: string) =>
+    recordSteps({ name, rest: ["read", "write"], log });
+  // 実行
+  const results = runLayoutSteps([
+    joinLayoutSteps([stepsOf("a"), stepsOf("b")]),
+    joinLayoutSteps([stepsOf("c"), stepsOf("d")]),
+  ]);
+  // 検証
+  expect(log).toEqual(
+    ["1", "2", "3"].flatMap((step) =>
+      ["a", "b", "c", "d"].map((name) => `${name}${step}`),
+    ),
+  );
+  expect(results).toEqual([
+    ["a", "b"],
+    ["c", "d"],
+  ]);
+});
+
+// 次に進める処理が無い種類は yield しない（正常系）
+test("test_join_layout_steps_when_kinds_skipped", async () => {
+  // 準備
+  const { joinLayoutSteps } = await loadSteps();
+  // 実行
+  const [writeOnly, writeAndRead] = [[], ["read" as const]].map((rest) => [
+    ...joinLayoutSteps([recordSteps({ name: "a", rest, log: [] })]),
+  ]);
+  // 検証
+  expect(writeOnly).toEqual([]);
+  expect(writeAndRead).toEqual(["read"]);
+});
+
+// 処理が投げた例外をそのまま送出し、残りの処理を進めない（異常系）
+test("test_join_layout_steps_when_failed", async () => {
+  // 準備
+  const { joinLayoutSteps, runLayoutSteps } = await loadSteps();
+  const error = new Error("計測の失敗");
+  const log: string[] = [];
+  const failing = function* (): Generator<StepKind, string, void> {
+    yield "read";
+    throw error;
+  };
+  // 実行・検証
+  expect(() =>
+    runLayoutSteps([
+      joinLayoutSteps([
+        failing(),
+        recordSteps({ name: "b", rest: ["read", "write"], log }),
+      ]),
+    ]),
+  ).toThrow(error);
+  expect(log).toEqual(["b1"]);
+});
+
+// 例外を投げた処理だけを終えて通知し、ほかの処理を最後まで進める（正常系）
+test("test_guard_steps", async () => {
+  // 準備
+  const { guardSteps, runLayoutSteps } = await loadSteps();
+  const error = new Error("計測の失敗");
+  const failures: unknown[] = [];
+  const log: string[] = [];
+  const failing = function* (): Generator<StepKind, string, void> {
+    yield "read";
+    throw error;
+  };
+  // 実行
+  runLayoutSteps(
+    [failing(), recordSteps({ name: "b", rest: ["read", "write"], log })].map(
+      (steps) =>
+        guardSteps({ steps, onError: (thrown) => failures.push(thrown) }),
+    ),
+  );
+  // 検証
+  expect(failures).toEqual([error]);
+  expect(log).toEqual(["b1", "b2", "b3"]);
+});

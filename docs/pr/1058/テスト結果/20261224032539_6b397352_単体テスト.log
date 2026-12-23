@@ -1,0 +1,101 @@
+# 単体テスト（レビューの指摘の Red。テストコードの commit: 6b397352、実装は 247ed3ba の src/）
+# 追加した 5 件のうち 3 件が fail した。次の 2 件は、247ed3ba に既にある振る舞いを確認するため pass した。
+# - test_attach_auto_column_widths_when_failed: src/table/table-width.interact.ts の attachAutoColumnWidths の片付け
+# - test_attach_sticky_rows_steps_when_one_detached: src/table/table-sticky.interact.ts の要素ごとの監視（共有する監視に変えた後も保つ）
+
+$ npx vitest run --project 'unit*' tests/unit/src/table/table-resize.interact.browser.test.ts tests/unit/src/table/table-sticky.interact.browser.test.ts tests/unit/src/table/table-width.interact.browser.test.ts tests/unit/src/table/table.interact.browser.test.ts
+
+ RUN  v5.0.4 /tmp/claude-1058/proto
+
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table-resize.interact.browser.test.ts (13 tests | 1 failed) 261ms
+   × test_attach_column_resize_when_failed 189ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table-sticky.interact.browser.test.ts (14 tests | 1 failed) 1136ms
+   × test_attach_sticky_rows_steps_when_notified_together 232ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts (153 tests | 1 failed) 4360ms
+   × test_restore_table_state_steps_when_columns_pinned 135ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-resize.interact.browser.test.ts > test_attach_column_resize_when_failed
+AssertionError: expected [ '', '', '' ] to deeply equal [ '90px', '90px', '90px' ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-resize.interact.browser.test.ts/test_attach_column_resize_when_failed.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "90px",[39m
+[32m-   "90px",[39m
+[32m-   "90px",[39m
+[31m+   "",[39m
+[31m+   "",[39m
+[31m+   "",[39m
+[2m  ][22m
+
+ ❯ tests/unit/src/table/table-resize.interact.browser.test.ts:628:37
+    626|     }),
+    627|   ).toThrow(error);
+    628|   expect(headCells.map(minWidthOf)).toEqual(
+       |                                     ^
+    629|     headCells.map(() => INITIAL_MIN_WIDTH),
+    630|   );
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-UKiVVsR9.js?v=c564c30d:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-sticky.interact.browser.test.ts > test_attach_sticky_rows_steps_when_notified_together
+AssertionError: expected 15 to be 7 // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-sticky.interact.browser.test.ts/test_attach_sticky_rows_steps_when_notified_together.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 7[39m
+[31m+ 15[39m
+
+ ❯ tests/unit/src/table/table-sticky.interact.browser.test.ts:565:15
+    563|   spacer.remove();
+    564|   // 検証
+    565|   expect(six).toBe(two);
+       |               ^
+    566| });
+    567|
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-UKiVVsR9.js?v=c564c30d:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_steps_when_columns_pinned
+AssertionError: expected [ 'updated' ] to deeply equal [ 'title', 'updated' ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_restore_table_state_steps_when_columns_pinned.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "title",[39m
+[2m    "updated",[22m
+[2m  ][22m
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:6343:45
+    6341|   const scroller = defined(root.querySelector(".mdmark-table-scroll"));
+    6342|   expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+    6343|   expect(captureTableState(wrapper).pinned).toEqual(["title", "updated…
+       |                                             ^
+    6344|   expect(
+    6345|     [0, 1, 2, 3].map((column) =>
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-UKiVVsR9.js?v=c564c30d:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  3 failed | 210 passed (213)
+   Start at  03:25:31
+   Duration  7.60s (tests 46%, worker 38%, import 16%)
+

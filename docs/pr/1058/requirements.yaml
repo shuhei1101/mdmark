@@ -1,0 +1,48 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: run_only
+    detail: アプリの画面で表を描く流れは変わらない。多数の表を描く処理の順を変えるため、回帰を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 一覧を探して編集する流れは変わらない。表の描き直しの順を変えるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: 文書の表の操作は変わらない。同じ表の処理を使用するため、列の幅・ピン止め・見出し行の固定の回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描く流れは変わらない。同じ表の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-74.yaml
+    impact: run_only
+    detail: 表形式のビューの絞り込みは変わらない。同じ表の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: 部品をアプリの画面に描く流れは変わらない。ビューの表形式が同じ見出し行の固定を使用するため、回帰を確認する
+    depends_on: []
+docs:
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に `npm run docs:reference` で再生成し、`<mdmark-table>` の排他制御と制約の記載を設計書に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:28:59.598394+00:00'
+scope_out:
+  - item: '`<mdmark-view>`・`<mdmark-map>` など、表のほかのカスタム要素で要素をまたいで計測をまとめること'
+    reason: 要望の対象は `<mdmark-table>`。ほかのカスタム要素を 1 画面に多数並べて停止する報告と計測の結果が無い
+    plan: none
+  - item: ai-monitor の結合テストの待ちの上限の延長
+    reason: 起票元の shuhei1101/ai-monitor#4137 が対応している
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none

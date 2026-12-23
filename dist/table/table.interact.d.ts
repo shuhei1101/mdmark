@@ -1,5 +1,6 @@
 import type { TablePinMode } from "../config.ts";
 import type { MdmarkColumnsChange } from "../mount.ts";
+import { type LayoutSteps } from "../shared/layout-steps.logic.ts";
 import { type PartStates } from "../shared/part-states.interact.ts";
 import type { MdmarkTableRowProcessing } from "./mdmark-table.logic.ts";
 import { compareCells, type FilterValue, matchesFilter } from "./table.logic.ts";
@@ -12,8 +13,8 @@ export declare const columnHeadsOf: (table: HTMLTableElement) => HTMLTableCellEl
 export declare const placeOpenTablePanels: (wrapper: HTMLElement) => void;
 /** 表のメニューのボタンを持つ囲む要素に、ボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を CSS 変数で入れる。ボタンや表が無ければ何もしない */
 export declare const placeTableMenuButton: (wrapper: HTMLElement) => void;
-/** 各 `mdmark-table` の `data-features`・`data-filter`・`data-pin` を読み込み、見出しにボタンとドロワーを配置して、並べ替え・ピン止め・絞り込みを付ける。`onColumnsChange` を指定したときは列の表示を切り替えるたびに通知する。ボタン・ドロワー・受け取り・`ResizeObserver` を削除する関数を返却する */
-export declare const attachTables: ({ root, options, }: {
+/** `attachTables` の処理を、レイアウトの書き込みと読み取りの工程に区切って返却する。各 `mdmark-table` の `data-features`・`data-filter`・`data-pin` を読み込み、見出しにボタンとドロワーを配置して、並べ替え・ピン止め・絞り込みを付ける。`onColumnsChange` を指定したときは列の表示を切り替えるたびに通知する。ボタン・ドロワー・受け取り・`ResizeObserver` を削除する関数を返却する */
+export declare const attachTablesSteps: ({ root, options, }: {
     root: HTMLElement;
     options?: {
         /** 列の表示を切り替えたときに通知する */
@@ -41,7 +42,9 @@ export declare const attachTables: ({ root, options, }: {
         /** 文書のキーで保つ並べ替え・絞り込み・列の幅の記録（省くと記録しない） */
         sortFilterStates?: TableSortFilterStates | undefined;
     };
-}) => (() => void);
+}) => LayoutSteps<() => void>;
+/** `root` の中の全ての表に操作を付け、取り除く関数を返却する（`attachTablesSteps` を最後まで進める） */
+export declare const attachTables: (args: Parameters<typeof attachTablesSteps>[0]) => (() => void);
 /** 表の操作の状態（列を列のキーで指す） */
 export type TableState = {
     /** 並べ替えた列と向き */
@@ -82,10 +85,17 @@ export type TableSortFilterStates = Map<string, {
     /** 記録したときの元の列の順の列のキーの配列の `JSON.stringify` */
     marker: string;
 }>;
+/** 表の今のページ（1 始まり）。ページの操作を持たない表は `1` */
+export declare const currentPageOf: (wrapper: HTMLElement) => number;
 /** `attachTables` を付けた表から、並べ替え・絞り込み・列の表示と順・列の幅・ピン止めを記録する */
 export declare const captureTableState: (wrapper: HTMLElement) => TableState;
-/** `attachTables` を付けた直後の表に、記録した状態のうち今の表にある列の状態を、利用者の操作と同じ処理で適用する */
-export declare const restoreTableState: ({ wrapper, state, }: {
+/** `restoreTableState` の処理を、レイアウトの書き込みと読み取りの工程に区切って返却する。`attachTables` を付けた直後の表に、記録した状態のうち今の表にある列の状態を、利用者の操作と同じ処理で適用する */
+export declare const restoreTableStateSteps: ({ wrapper, state, }: {
+    wrapper: HTMLElement;
+    state: TableState;
+}) => LayoutSteps<void>;
+/** `attachTables` を付けた直後の表に、記録した状態を適用する（`restoreTableStateSteps` を最後まで進める） */
+export declare const restoreTableState: (args: {
     wrapper: HTMLElement;
     state: TableState;
 }) => void;
@@ -105,5 +115,5 @@ type ReplaceRowsOptions = {
     /** 行を入れた後・列の幅を測る前に呼ぶ（セルの中身を差し替える） */
     beforeMeasure?: (() => void) | undefined;
 };
-/** アプリが行を処理する表の本文の行と全体の件数だけを置き換え、開いているドロワー・メニュー・入力欄・横のスクロールの位置を保つ。置き換えたかを返却する（`app` で付けた表でなければ `false`） */
-export declare const replaceTableRows: ({ wrapper, ...options }: ReplaceRowsOptions) => boolean;
+/** アプリが行を処理する表の本文の行と全体の件数だけを置き換え、開いているドロワー・メニュー・入力欄・横のスクロールの位置を保つ。工程に区切った処理で、戻り値は置き換えたか（`app` で付けた表でなければ `false`） */
+export declare const replaceTableRows: ({ wrapper, ...options }: ReplaceRowsOptions) => LayoutSteps<boolean>;

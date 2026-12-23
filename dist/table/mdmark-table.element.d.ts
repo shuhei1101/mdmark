@@ -1,3 +1,4 @@
+import { type LayoutSteps } from "../shared/layout-steps.logic.ts";
 import { type MdmarkTableCellEditDetail } from "./mdmark-table.interact.ts";
 import { type MdmarkTableColumn, type MdmarkTableEditCaret, type MdmarkTableFeatures, type MdmarkTableRow, type MdmarkTableRowProcessing, type MdmarkTableState } from "./mdmark-table.logic.ts";
 export type { MdmarkTableCellEditDetail };
@@ -52,8 +53,10 @@ export declare class MdmarkTableElement extends BaseElement {
     disconnectedCallback(): void;
     /** 描画を次のマイクロタスクに 1 回だけ予約する */
     scheduleRender(): void;
-    /** 指定を確認して、表か通知ブロックを描く */
-    renderNow(): void;
+    /** 描く処理が例外を投げた後に、付けた操作を解除して中を空にし、適用していた `state` を次の描画に残す */
+    discard(): void;
+    /** 指定を確認して、表か通知ブロックを描く処理を、レイアウトの書き込みと読み取りの工程に区切って返却する */
+    renderNow(): LayoutSteps<void>;
 }
 /** 登録先に `mdmark-table` が登録されていなければ `MdmarkTableElement` を登録する */
 export declare const defineTableElement: (registry: CustomElementRegistry) => void;

@@ -60,13 +60,13 @@ functions:
       並べ替え・絞り込み・ピン止め・列の幅・列の並びと `hiddenColumns` は変えず、`onStateChange`・`onColumnsChange` は呼ばない。
       `data-valign-top` の表は操作で何もしない（`mdmark-cell-top` はセルに付いたまま行・列と一緒に動く）。
 
-      `sortFilterStates` を指定したときは、囲みごとに `partKey`（種類 `table`）の鍵と、列のキー（`captureTableState` と同じ）を元の列の順に並べた配列の `JSON.stringify` をマーカーにする。付けたときに鍵の記録の `marker` が同じなら、`captureTableState` の今の状態の `sort`・`filters` を記録の値に替えた状態で `restoreTableState` を呼ぶ。利用者の操作で並べ替え・絞り込み・列の幅が変わった後（`onStateChange` を呼ぶのと同じとき）に、`captureTableState` の `sort`・`filters` と、`is-resized` の見出しのセルの元の列の位置（`data-col`）と `offsetWidth` の組の `widths` とマーカーを鍵へ書き込む。戻すときは、`restoreTableState` の後に、`attachAutoColumnWidths` が全ての列の幅を決めた後で `widths` の元の列の位置の見出しのセルへ、`restoreWidth`（`restoreTableState` と同じつまみの操作）で幅を戻す（記録のない列は変えない。`resize` を持たない表は戻さない）。列のキーが重なる表（見出しの文字が同じ列を持つ表）は、`sort`・`filters` を空にして書き込み、付けたときに並べ替えと絞り込みは戻さず、列の幅のみを戻す。
+      `sortFilterStates` を指定したときは、囲みごとに `partKey`（種類 `table`）の鍵と、列のキー（`captureTableState` と同じ）を元の列の順に並べた配列の `JSON.stringify` をマーカーにする。付けたときに鍵の記録の `marker` が同じなら、`captureTableState` の今の状態の `sort`・`filters` を記録の値に替えた状態で `restoreTableState` を呼ぶ。利用者の操作で並べ替え・絞り込み・列の幅が変わった後（`onStateChange` を呼ぶのと同じとき）に、`captureTableState` の `sort`・`filters` と、`is-resized` の見出しのセルの元の列の位置（`data-col`）と `offsetWidth` の組の `widths` とマーカーを鍵へ書き込む。戻すときは、`restoreTableState` の後に、`attachAutoColumnWidths` が全ての列の幅を決めた後で `widths` の元の列の位置の見出しのセルへ、`restoreWidth`（`restoreTableState` と同じ幅の変更）で幅を戻す（記録のない列は変えない。`resize` を持たない表は戻さない）。列のキーが重なる表（見出しの文字が同じ列を持つ表）は、`sort`・`filters` を空にして書き込み、付けたときに並べ替えと絞り込みは戻さず、列の幅のみを戻す。
 
       `rowProcessing` が `app` のとき（`<mdmark-table>` のアプリが行を処理する表。インターフェース定義『表をカスタム要素で描く』の制約「アプリが行を処理する表」）は、並べ替え・絞り込み・ページの操作で本文の行を並べ替えず、`hidden`・`is-page-hidden` を付けない。操作では `aria-sort`・絞り込みの選択・今のページの表示のみを更新して `onStateChange` を 1 回呼ぶ（並べ替えと絞り込みは 1 ページ目に戻す）。件数・範囲・全ページ数は `tablePageRange` に `totalRows` を行の数として指定して決め、表のメニューの件数は `{totalRows} 件` にする。select の絞り込みの候補は、行の値を参照せず `data-filter-options` の値を全てその順で出す。`restoreTableState` と `replaceTableRows` で今のページが全ページ数を超えた場合は、最後のページに合わせて `onStateChange` を 1 回呼ぶ。`app` の表でページを合わせた通知はこの 2 か所のみが行い、呼ぶ側（`<mdmark-table>`）は送信しない。
 
       `rowProcessing` が `app` の表は、行を代入し直す関数を `div.mdmark-table` をキーにした `WeakMap` に記録し、`replaceTableRows` が使用する。
 
-      表ごとに付ける処理は `LayoutSteps` にし、`root` の中の全ての表の処理を `runLayoutSteps` で書き込みと読み取りにまとめて進める。1 つの工程では書き込みと読み取りのどちらか一方のみを実行し、レイアウトの計算の回数を表の数に比例させない。
+      表ごとに付ける処理は `LayoutSteps` にし、`attachTablesSteps` が `root` の中の全ての表の処理を `joinLayoutSteps` で書き込みと読み取りにまとめる。この関数は、まとめた処理を `runLayoutSteps` で最後まで進める。1 つの工程では書き込みと読み取りのどちらか一方のみを実行し、レイアウトの計算の回数を表の数に比例させない。
 
       | 順 | 種類 | 工程の内容 |
       | --- | --- | --- |
@@ -84,7 +84,7 @@ functions:
       | 処理 | 5 で取得するもの | 6 で書き込むもの |
       | --- | --- | --- |
       | `placeTableMenuButton` | ボタンの縦の位置と右端の位置 | 囲む要素の 2 つの CSS 変数 |
-      | ピン止めのボタンの表示 | 表がはみ出しているか | ボタンの `hidden` |
+      | ピン止めのボタンの表示 | 表がはみ出しているか | ボタンの `hidden`（今の値と違う場合のみ） |
       | `pinColumns` | 列ごとの幅・表がはみ出しているか・表を包む要素の `clientWidth` と `scrollLeft` | 留めるセルの `left`・`right` と class、境の線の class、ボタンの属性 |
       | 行の詳細の見える幅 | 表の `clientWidth` | 表の `--mdmark-table-visible-width` |
 
@@ -92,7 +92,10 @@ functions:
       付けた後に、列の表示の切り替えで隠している列を適用した場合と、絞り込みなどで集計の行を再作成した場合は、留める列があれば続けて `pinColumns` を呼び、集計の行のセルにも適用する。
 
       閉じた折りたたみ（`collapse` の表など）と閉じたセクションの中の表は、ブラウザが折りたたみ・セクションごとにレイアウトを計算するため、回数は表の数に比例する。1 つの表の中の回数は、読み取りの工程の数までになる。
-      `ResizeObserver`・利用者の操作・`replaceTableRows` で 1 つの表のみを再計算する場合は、同じ処理を要素が 1 つの配列にして `runLayoutSteps` で最後まで進める。
+      `ResizeObserver` と利用者の操作で 1 つの表のみを再計算する場合は、同じ処理を要素が 1 つの配列にして `runLayoutSteps` で最後まで進める。
+      `restoreTableStateSteps` が状態を戻している表の再計算（留める列・列の幅・つまみの値）は、その場で進めず、囲みをキーにした `WeakMap` の並びにためる。ためた処理は `restoreTableStateSteps` が進める。
+      付ける途中で例外が起きた表は、それまでに付けた受け取りと部品を取り除いてから例外を投げる。
+      片付けで留める列を解除する際は、幅を測らない（留める列が無ければ、どの幅でも結果が同じになる）。
       記録した状態の復元（`sortFilterStates`）は、全ての表の処理を終えた後に、文書の順で行う。
 
       列の幅を自動で決める処理は、囲みごとに `attachAutoColumnWidths` に、囲み・表を包む要素・最下段の見出しのセル・`longColumnMin`・`columnMaxRatio` と、幅を入れた後に留める列があれば `pinColumns` を呼ぶ関数を指定して付ける。列の表示を切り替えた後は、戻り値の `columnsChanged` を呼ぶ。ピン止めのボタンを出すかのはみ出しは、幅を入れた後に測る。
@@ -644,7 +647,7 @@ functions:
     container: src/table/table.interact.ts
     kind: 関数
     scope: internal
-    summary: '`attachTables` を付けた直後の表に、記録した状態のうち今の表にある列の状態を、利用者の操作と同じ処理（列の順 → 列の表示 → 列の幅 → ピン止め → 絞り込み → 並べ替え → 今のページの順）で適用する。今のページはページの操作を持つ表だけに適用し、全ページ数を超える値は最後のページに合わせる。列の表示を適用しても `onColumnsChange` は通知しない'
+    summary: '`attachTables` を付けた直後の表に、記録した状態のうち今の表にある列の状態を、`restoreTableStateSteps` を最後まで進めて、利用者の操作と同じ処理（列の順 → 列の表示 → 列の幅 → ピン止め → 絞り込み → 並べ替え → 今のページの順）で適用する。今のページはページの操作を持つ表だけに適用し、全ページ数を超える値は最後のページに合わせる。列の表示を適用しても `onColumnsChange` は通知しない'
     args:
       - name: params
         type: '{ wrapper: HTMLElement; state: TableState }'
@@ -793,10 +796,11 @@ functions:
     scope: internal
     summary: '`rowProcessing` が `app` の `div.mdmark-table` の本文の行と全体の件数のみを置き換え、開いているドロワー・メニュー・パネル・入力行・フォーカス・横のスクロールの位置を保つ'
     description: |-
-      `attachTables` が `rowProcessing: "app"` で付けた囲みに記録した関数を呼ぶ（記録が無ければ `false` を返却し、呼ぶ側が描き直す）。
+      `attachTables` が `rowProcessing: "app"` で付けた囲みに記録した関数を呼ぶ（記録が無ければ、何もせずに `false` を返却する）。
       本文の `tbody` の行を `rowsHtml` の行に置き換え、件数・範囲・ページの操作・表のメニューの件数を `totalRows` で書き換える。見出し・ドロワー・表のメニュー・テーブル設定のパネル・行の追加の入力行・ページの操作の要素は作り直さない。
       `tbody` の要素は残し、子の行のみを置き換える。置き換えた後、列の表示と並び・狭い幅で隠す列・ピン止めを新規の行のセルにも適用し、`beforeMeasure` を呼んで（セルの中身を差し替える処理）から、`attachAutoColumnWidths` の `remeasure` で `is-resized` でない列の幅を新規の行から決め直す。
-      横のスクロールの位置は置き換える前の `scrollLeft` を入れ直し、表の幅が縮んで届かなければ右端に合わせる。
+      処理は工程に区切る（置き換える前の `scrollLeft` の取得 → 行の置き換え → `remeasure` の工程 → 留める列の計測と書き込み → 今の `scrollLeft` の取得 → フォーカス・`scrollLeft`・通知）。
+      横のスクロールの位置は、置き換える前の `scrollLeft` と違う場合のみ入れ直し、表の幅が縮んで届かなければ右端に合わせる。
       行か行の中の要素がフォーカスを持っていた場合は（編集中のセルは、呼ぶ前の `cancelTableEdit` がその行へフォーカスを移している）、同じ `data-key` の行へ、無ければ先頭の行へ、0 行なら表を包む要素へフォーカスを移す。
       `totalRows` で今のページが全ページ数を超えた場合は、最後のページに合わせて `onStateChange` を 1 回呼ぶ。それ以外では呼ばない
     args:
@@ -805,8 +809,8 @@ functions:
         required: true
         description: 表の囲み、`renderTable` の本文の行と同じ構造の `tr` の HTML、全体の件数、行を入れた後・幅を測る前に呼ぶ関数（`<mdmark-table>` は `applyCellRenderers` を呼ぶ）
     returns:
-      type: boolean
-      description: 置き換えたか（`app` で付けた表でなければ `false`）
+      type: LayoutSteps<boolean>
+      description: 工程に区切った処理。戻り値は置き換えたか（`app` で付けた表でなければ `false`）
     side_effects: 表の本文の行・件数・ページの操作・列の幅を書き換える
     refs:
       - to: IF-793-1
@@ -842,6 +846,12 @@ functions:
         condition: 短い文字の行で付けた `app` の表に、短い文字の行と、そのセルを半角 60 文字のリンクに差し替える `beforeMeasure` で呼ぶ
         mock: なし
         expected: 差し替えた列の `--mdmark-auto-width` が、差し替える前の文字ではなくリンクの幅で決まる
+      - name: test_replace_table_rows_when_many_tables
+        case: 正常
+        summary: 表の数によらず、レイアウトの計算の回数を同じにする
+        condition: ピン止めした列を持つ `app` の表を 2 個配置した場合と 6 個配置した場合に、全ての表の行を置き換える処理を `runLayoutSteps` に指定する。CDP の `Performance.getMetrics` の `LayoutCount` を、進める前後で取得する
+        mock: なし
+        expected: 増えた回数が 2 個と 6 個で同じ。6 個の表の列ごとの `offsetWidth` が、1 個ずつ置き換えた場合と同じ
   - name: columnHeadsOf
     title: 列ごとの見出しのセルを返却する
     container: src/table/table.interact.ts
@@ -873,6 +883,128 @@ functions:
         condition: '`test_attach_tables_when_grouped_head_column_hidden` の表に操作を付け、件数を隠す'
         mock: なし
         expected: 隠す前と同じ 4 つのセルの並び（`支店`・`件数`・`金額`・`備考`）
+  - name: attachTablesSteps
+    title: 表に操作を付ける処理
+    container: src/table/table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`attachTables` の処理を、レイアウトの書き込みと読み取りの工程に区切って返却する'
+    description: 工程の内容は `attachTables` のとおり。`<mdmark-table>` が、要素をまたいで処理をまとめる際に使用する。
+    side_effects: 表の DOM を書き換え、イベントと `ResizeObserver` を付ける
+    args:
+      - name: params
+        type: Parameters<typeof attachTables>[0]
+        required: true
+        description: '`attachTables` の引数と同じ'
+    returns:
+      type: LayoutSteps<() => void>
+      description: 工程に区切った処理。戻り値は `attachTables` の戻り値と同じ関数
+    callees:
+      - MOD-1004-1#functions[joinLayoutSteps]
+      - MOD-472-347#functions[attachAutoColumnWidths]
+      - MOD-472-226#functions[attachColumnResize]
+    unit_tests:
+      - name: test_attach_tables_steps_when_many_roots
+        case: 正常
+        summary: 別々の要素の表でも、レイアウトの計算の回数を同じにする
+        condition: 幅 800px の、3 列・3 行で並べ替え・ピン止め・列の幅の変更を持つ表を 1 つずつ持つ要素を 2 個配置した場合と 6 個配置した場合に、要素ごとの処理を `runLayoutSteps` に指定する。CDP の `Performance.getMetrics` の `LayoutCount` を、進める前後で取得する
+        mock: なし
+        expected: 増えた回数が 2 個と 6 個で同じ。6 個の表の列ごとの `offsetWidth` が、`attachTables` で 1 個ずつ付けた場合と同じ
+      - name: test_attach_tables_steps_when_pins_unchanged
+        case: 正常
+        summary: 表がはみ出すかが変わらなければ、ピン止めのボタンの hidden を書き直さない
+        condition: はみ出さない `pin` の表に付けた後、`MutationObserver` でボタンの `hidden` の変化を記録し、表がはみ出さない範囲で要素の幅を 10px 広げて `ResizeObserver` の通知を待つ。続けて、表がはみ出す幅まで狭める
+        mock: なし
+        expected: 広げた後は記録が無く、狭めた後は全てのボタンの `hidden` が外れる
+      - name: test_attach_tables_steps_when_failed
+        case: 異常
+        summary: 付ける途中で例外が起きたら、付けた受け取りを取り除いて投げる
+        condition: '`rowlink` の機能を持つ表に付ける'
+        mock: '`ResizeObserver` を `observe` で例外を投げるクラスに差し替え、`window` の `addEventListener`・`removeEventListener` を記録する'
+        expected: '`observe` の投げた例外と同じ例外を送出し、`hashchange` に付けた関数が取り除かれている'
+    refs:
+      - to: IF-793-1
+        item: constraints[複数の表をまとめて描く]
+        type: requires
+        when: 関数 `attachTablesSteps` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「複数の表をまとめて描く」を守っているかを確認する。
+  - name: restoreTableStateSteps
+    title: 表の操作の状態を戻す処理
+    container: src/table/table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`restoreTableState` の処理を、レイアウトの書き込みと読み取りの工程に区切って返却する'
+    description: |-
+      戻す順は `restoreTableState` のとおり（列の順 → 列の表示 → 列の幅 → ピン止め → 絞り込み → 並べ替え → 今のページ）。
+
+      列の順・列の表示・ピン止め・絞り込み・並べ替えは、利用者の操作と同じイベントを部品へ送信する。
+      送信の間に起きる再計算（留める列・列の幅・つまみの値）は `attachTables` がためるため、項目ごとの送信の後に、ためた順に全て進めてから次の項目へ進む。
+      留める列は、計測をためる前に変える（続けて送信した 2 列目以降のピン止めを、前の列に加えるため）。
+
+      列の幅は、つまみのイベントを送信せず、`attachColumnResize` の `setWidth` で入れる。入れた後の幅が記録した幅と 8px 以上違う間は、`COLUMN_RESIZE_STEP_PX` ずつ近づける（最大 200 回。幅が変わらなくなったら終える）。`resize` を持たない表は戻さない。
+
+      戻す間は `onStateChange` を呼ばない。テーブル設定のパネルを閉じている間は、目のアイコンとつまみへフォーカスを移さない。終えた後（例外が起きた場合を含む）に、ためる並びと戻している記録を取り除く。
+    side_effects: 表の並べ替え・絞り込み・列の表示と順・列の幅・ピン止め・今のページを変える
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; state: TableState }'
+        required: true
+        description: '`restoreTableState` の引数と同じ'
+    returns:
+      type: LayoutSteps<void>
+      description: 工程に区切った処理
+    callees:
+      - MOD-472-226#functions[attachColumnResize]
+    unit_tests:
+      - name: test_restore_table_state_steps_when_many_tables
+        case: 正常
+        summary: 表の数によらず、レイアウトとスタイルの計算の回数を同じにする
+        condition: 4 列・5 行で `resize`・`columns`・`reorder` を持つ表を 1 つずつ持つ要素を 2 個配置した場合と 6 個配置した場合に、列の順・隠す列・列の幅・ピン止め・絞り込み・並べ替えを全て持つ状態を戻す処理を `runLayoutSteps` に指定する。CDP の `Performance.getMetrics` の `LayoutCount` と `RecalcStyleCount` を、進める前後で取得する
+        mock: なし
+        expected: 増えた回数が 2 個と 6 個で同じ。6 個の表の `captureTableState` の値と列ごとの `offsetWidth` が、`restoreTableState` で 1 個ずつ戻した場合と同じ
+      - name: test_restore_table_state_steps_when_width_restored
+        case: 正常
+        summary: 列の幅を、つまみのドラッグと同じ範囲で戻す
+        condition: '`resize` の表に、1 列目の幅を今の幅より 80px 広い値・列の最小幅より狭い値・上限より広い値にした状態を、それぞれ戻す'
+        mock: なし
+        expected: 見出しの `offsetWidth` が、1 つ目は指定した幅（差が 1px 以内）、2 つ目はつまみの `aria-valuemin`、3 つ目は `aria-valuemax` と同じ（差が 1px 以内）。どれも `onStateChange` が呼ばれない
+      - name: test_restore_table_state_steps_when_operated_after
+        case: 正常
+        summary: 戻し終えた後の操作は、その場で再計算する
+        condition: 状態を戻した後に、表がはみ出す幅でピン止めのボタンを押す
+        mock: '`onStateChange` を記録する関数'
+        expected: 押した直後に列のセルが `is-pinned-col` を持ち、`onStateChange` が 1 回呼ばれる
+      - name: test_restore_table_state_steps_when_columns_pinned
+        case: 正常
+        summary: 2 列以上のピン止めを、全て戻す
+        condition: 描いた時点で留めた列の無い 4 列の表を、横にはみ出す幅 400px で配置し、1 列目と 4 列目のピン止めを持つ状態を戻す
+        mock: なし
+        expected: '`captureTableState` の `pinned` が 2 列で、1 列目と 4 列目のセルのみが `is-pinned-col` を持つ'
+    refs:
+      - to: IF-793-1
+        item: constraints[複数の表をまとめて描く]
+        type: requires
+        when: 関数 `restoreTableStateSteps` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「複数の表をまとめて描く」を守っているかを確認する。
+  - name: currentPageOf
+    title: 今のページを読み取る
+    container: src/table/table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 囲みのページの操作（`div.mdmark-table-pager`）の `data-page` を数にして返却する。ページの操作を持たない表は `1`
+    args:
+      - name: wrapper
+        type: HTMLElement
+        required: true
+        description: '`div.mdmark-table`'
+    returns:
+      type: number
+      description: 今のページ（1 始まり）
+    unit_tests:
+      - name: test_current_page_of
+        case: 正常
+        summary: ページの操作の有無で今のページを返却する
+        condition: '`pageSize` 2 の 5 行の表を 2 ページ目へ移した囲みと、ページの操作を持たない表の囲み'
+        mock: なし
+        expected: '`2` と `1`'
 lead: '表の並べ替え・ピン止め・絞り込み・件数・列の表示・集計・コピーの操作を受け持ち、表の操作を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -883,6 +1015,7 @@ tags:
   - name: topic:部品
   - name: action:コピー
   - name: action:並べ替え
+  - name: topic:レイアウト
 data_models:
   - name: TableState
     title: 表の操作の状態
@@ -933,6 +1066,9 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `attachTablesSteps`・`restoreTableStateSteps` | 付ける・戻す・工程・steps・まとめる | `attachTables`・`restoreTableState`（このファイル）・`attachZoomSteps`（`zoom.interact.ts`） | 既存を分ける。処理の内容は変えず、工程に区切った処理と、最後まで進める関数に分ける。`attachZoom` と `attachZoomSteps` の分け方に合わせる |
+    | `currentPageOf` | ページ・page・今のページ | `captureTableState`（このファイル） | 既存を分ける。`captureTableState` のページの読み取りを関数にし、列の幅を測らずにページのみを参照できるようにする |
+    | 状態を戻す間にためる並び（内部の `WeakMap`） | ためる・queue・restoring・まとめる | `restoringTables`（このファイル） | 別に新規作成する。`restoringTables` は通知を止めるための集まりで、処理の並びを持たない |
     | `data-colspan`（見出しのセルの、元の列の数の属性） | colSpan・colspan・span・見出し・またぐ | `headColumnsOf`・`bottomHeadCells`・`data-group` | 別に新規作成する。`headColumnsOf` は左端の列の位置のみを持ち、`data-group` は最下段のセルにのみ付く。どちらも、`colspan` を減らした後の元の列の数を持たない。`renderTable` が列を隠して描いた見出しにも操作を付けるため、モジュールの記録でなく属性で持つ |
     | 横の結合と見出しの `colSpan` の適用（内部の処理） | 隠す・hidden・結合・merge | `hideColumnCells`・`applyMerges` | 既存の `hideColumnCells` を広げる。列の表示をセルに適用する同じ知識で、`hidden` を付ける箇所を分けると互いの値を上書きする |
     | `readFilterMatches`・`chipTexts`（内部の関数） | match・チップ・cellValue | `cellValue`・`readFilterValues` | 別に新規作成する。`cellValue` はセルを 1 つの文字にし、配列の値の列のチップを値ごとに分けない。絞り込みの方法のボタンの押した状態を参照する処理も無い。判定は `table.part.ts` の `matchesArrayFilter` を使用する |

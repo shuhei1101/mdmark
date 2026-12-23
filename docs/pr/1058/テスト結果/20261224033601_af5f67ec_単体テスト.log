@@ -1,0 +1,50 @@
+# 単体テスト（合格の報告の提案の Red。テストコードの commit: af5f67ec、実装は 4309c1cf の src/）
+$ npx vitest run --project 'unit*' tests/unit/src/shared/layout-steps.logic.test.ts tests/unit/src/table/table-sticky.interact.browser.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-custom-element-batched-layout
+
+ ❯ |unit| tests/unit/src/shared/layout-steps.logic.test.ts (8 tests | 1 failed) 14ms
+   × test_guard_steps 4ms
+stderr | tests/unit/src/table/table-sticky.interact.browser.test.ts > test_attach_sticky_rows_steps_when_notification_failed
+[Error: Uncaught Error: 計測の失敗]
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table-sticky.interact.browser.test.ts (15 tests | 1 failed) 2498ms
+   × test_attach_sticky_rows_steps_when_notification_failed 1164ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/src/shared/layout-steps.logic.test.ts > test_guard_steps
+TypeError: guardSteps is not a function
+ ❯ tests/unit/src/shared/layout-steps.logic.test.ts:173:9
+    171|     [failing(), recordSteps({ name: "b", rest: ["read", "write"], log …
+    172|       (steps) =>
+    173|         guardSteps({ steps, onError: (thrown) => failures.push(thrown)…
+       |         ^
+    174|     ),
+    175|   );
+ ❯ tests/unit/src/shared/layout-steps.logic.test.ts:171:75
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-sticky.interact.browser.test.ts > test_attach_sticky_rows_steps_when_notification_failed
+AssertionError: expected 193.90625 to be greater than 193.90625
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-sticky.interact.browser.test.ts/test_attach_sticky_rows_steps_when_notification_failed.png
+
+ ❯ tests/unit/src/table/table-sticky.interact.browser.test.ts:649:28
+    647|   // 検証
+    648|   await vi.waitFor(() => {
+    649|     expect(rangeOf(other)).toBeGreaterThan(before);
+       |                            ^
+    650|   });
+    651|   expect(errors).toEqual([error]);
+ ❯ checkCallback node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=c08501a1:6076:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 21 passed (23)
+   Start at  03:35:45
+   Duration  4.57s (tests 76%, import 14%, worker 9%, transform 2%)
+

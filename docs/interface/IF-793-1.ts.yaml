@@ -1225,12 +1225,147 @@ flows:
         item: constraints[列の幅]
         type: requires
         when: フロー「正常系（見える幅を戻した後もほかの列の幅を保つ）」を変えるときに、インターフェース定義『文書を描く』の制約「列の幅」に従っているかを確認する。
+  - name: 正常系（多数の表を並べた画面を描く）
+    summary: '`<mdmark-table>` を多数並べても、初回の描画・描き直し・行の置き換えで、スタイルとレイアウトの計算を要素の数だけ繰り返さない'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。画面の幅は 1280px で、見出しと幅 1200px の `<mdmark-table>` を交互に 16 個並べたページと、8 個並べたページ
+        notes: 'Issue #1056 で計測した画面（表 16 個・合計 141 行）と同じ規模'
+      - name: 列の定義と行のデータ
+        description: '要素ごとに 4 列（1 列目は `pinned`、2 列目は `select` の絞り込み、4 列目は 17〜68 文字の説明）と 9 行。`features` は `{ "resize": {}, "columns": {}, "count": {} }`。全ての要素へ同じマイクロタスクで代入する'
+      - name: 操作
+        description: '初回の描画、全ての要素の `rows` の代入し直し（描き直し）、`rowProcessing` を `app` にした表の `rows` の代入し直し（行の置き換え）の 3 つを、それぞれ測る。`app` の表は、`totalRows` に `9`、2 列目の `filter` に `{ type: "select", options: ["数値", "文字列", "真偽値"] }` を指定する。代入し直す 9 行は、行のキーを保って値を変える'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as 全ての mdmark-table
+        A->>T: 16 個の要素へ columns・rows・features を代入する
+        T->>T: 次のマイクロタスクで、全ての表をまとめて書き込む
+        T->>T: 全ての表の幅をまとめて取得する
+        T->>T: 全ての表の列の幅をまとめて書き込む
+        T->>A: 16 個の表
+        A->>T: 全ての要素の rows を代入し直す
+        T->>A: 新しい行の 16 個の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 初回の描画で、代入してから 16 個の全ての表が `data-auto-width` を持つまでの時間が、非機能要件『多数の表のカスタム要素を並べた画面の列の幅を決定するまでの時間』の上限以内
+      - 3 つの操作のそれぞれで、代入する前から描き終えた 2 フレーム後までに増えたレイアウトの計算の回数の差と、スタイルの計算の回数の差が、16 個の画面と 8 個の画面で、どちらも要素の数の差（8）より少ない。回数は、CDP の `Performance.getMetrics` の `LayoutCount` と `RecalcStyleCount` で数える
+      - 描き直しと行の置き換えの後、16 個の全ての表が、代入し直した値の 9 行を持つ。行の置き換えでは、`table` の要素が代入し直す前と同じ要素のまま残る
+      - 16 個の表のそれぞれで、全ての `th` の `offsetWidth`・ピン止めのボタンの表示・見出し行を留める CSS 変数の値が、同じ列の定義と行のデータの要素を 1 つのみ持つページを同じ幅で描いた際と同じ
+      - どの要素からも `mdmark-table-state` が届かない
+    refs:
+      - to: NFR-472-1
+        item: requirements[多数の表のカスタム要素を並べた画面の列の幅を決定するまでの時間]
+        type: requires
+        when: フロー「正常系（多数の表を並べた画面を描く）」を変えるときに、非機能要件『多数の表のカスタム要素を並べた画面の列の幅を決定するまでの時間』の画面の規模と上限に一致するかを確認する。
+    test: test_normal_when_many_elements_rendered
+  - name: 正常系（多数の表の状態をまとめて戻す）
+    summary: 多数の表へ表の状態を代入しても、状態を戻す処理が、スタイルとレイアウトの計算を要素の数だけ繰り返さない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（多数の表を並べた画面を描く）と同じ 16 個のページと 8 個のページ
+      - name: 表の状態
+        description: 全ての要素へ、3 列目の降順の `sort`・2 列目の 1 つの値の `filters`・4 列目の `hidden`・1 列目と 2 列目の `pinned`・1 列目の `widths` を持つ `state` を、`columns`・`rows` と同じマイクロタスクで代入する。続けて `rows` のみを代入し直す
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as 全ての mdmark-table
+        A->>T: 16 個の要素へ columns・rows・state を代入する
+        T->>T: 全ての表を描き、状態をまとめて戻す
+        T->>A: 状態を戻した 16 個の表
+        A->>T: 全ての要素の rows を代入し直す
+        T->>A: 前の状態を保った 16 個の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`state` を代入した描画と、`rows` を代入し直した描き直しのそれぞれで、正常系（多数の表を並べた画面を描く）と同じ方法で数えたレイアウトの計算の回数の差と、スタイルの計算の回数の差が、16 個の画面と 8 個の画面で、どちらも要素の数の差（8）より少ない'
+      - 16 個の表のそれぞれで、読み取った `state` と、全ての `th` の `offsetWidth` が、同じ値を代入した要素を 1 つのみ持つページを同じ幅で描いた際と同じ
+      - どの要素からも `mdmark-table-state` が届かない
+    test: test_normal_when_many_element_states_restored
+  - name: 正常系（描く途中でほかの表を変える）
+    summary: まとめて描く間に、セルの描き方の関数がほかの要素を取り除く・代入し直しても、残りの要素を描き終える
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`<mdmark-table>` を A・B・C・D の順に 4 つ持ち、要素ごとに `mdmark-row-click` を配列に記録する
+      - name: 列の定義と行のデータ
+        description: 4 つとも正常系と同じ。A の `state` の列の `render` は、1 回目の呼び出しで B をページから取り除き、C の `rows` に 1 行のみの配列を代入し直す。C の `owner` の列の `render` は、受け取った `row.key` を配列に記録する
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as アプリの画面
+        participant T as 全ての mdmark-table
+        P->>T: A・B・C・D へ columns・rows を代入する
+        T->>P: A の render を呼ぶ
+        P->>T: B を取り除き、C の rows を代入し直す
+        T->>P: A・D の表
+        T->>P: 次のマイクロタスクで C の表
+        P->>T: B をページへ戻す
+        T->>P: B の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - A と D は 5 行の表を描く
+      - C は代入し直した 1 行の表を描き、`render` が受け取った `row.key` は代入し直した行のキーのみ
+      - 取り除いた B は表を持たない。ページへ戻すと 5 行の表を描き、行を押すと `mdmark-row-click` が 1 回届く
+    test: test_normal_when_other_elements_changed_while_rendering
+  - name: 異常系（一部の表の描画が失敗する）
+    summary: 一部の要素を描く処理が例外を投げても、ほかの要素を描き終え、失敗した要素の中を空にして例外を通知する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`<mdmark-table>` を 4 つ持ち、`window` の `error` イベントの `error` を配列に記録して `preventDefault()` する
+      - name: 列の定義と行のデータ
+        description: 4 つとも正常系と同じ指定で描いた後、全ての要素の `rows` を同じマイクロタスクで代入し直す。1 つ目と 3 つ目は 1 行目の `values.owner` を `田中` に変えた 5 行にする。2 つ目は、1 行目の `values.owner` を、読み取ると常に例外を投げる getter にする。4 つ目は、同じ値を、1 回目の読み取りでは `佐藤` を返却し、2 回目以降の読み取りで例外を投げる getter にする
+        notes: 2 つ目は指定の確認、4 つ目は表を描く処理で失敗する。getter が投げる例外は要素ごとに別のものにする
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as アプリの画面
+        participant T as 全ての mdmark-table
+        P->>T: 4 つの要素へ columns・rows を代入する
+        T->>P: 4 つの表
+        P->>T: 全ての要素の rows を代入し直す
+        T->>P: 1 つ目と 3 つ目の表
+        T->>P: 2 つ目と 4 つ目の中を空にする
+        T-->>P: error イベント（2 つ目と 4 つ目の例外）
+        P->>T: 2 つ目と 4 つ目へ正しい rows を代入し直す
+        T->>P: 2 つ目と 4 つ目の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目と 3 つ目は、1 行目の担当が `田中` の 5 行の表を描き、更新日の見出しを押すと行が並び替わる
+      - 2 つ目と 4 つ目は子の要素を持たず、前の表が残らない
+      - '`window` の `error` イベントが 2 回届き、`error` が 2 つ目と 4 つ目の getter の投げた例外と同じ'
+      - 2 つ目と 4 つ目へ正しい `rows` を代入し直すと、5 行の表を描き、更新日の見出しを押すと行が並び替わる
+    test: test_error_when_some_elements_fail
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
   - SC-793-2#
   - SC-793-1#
-exclusivity: 要素ごとに独立して描く。同じマイクロタスクの中の複数のプロパティの代入は、まとめて 1 回だけ描く。描き直しは前の描画の操作とイベントの受け取りを片付けてから行う
+exclusivity: 複数の要素の書き込みとレイアウトの値の取得は、要素をまたいでまとめて実行する（制約「複数の表をまとめて描く」）。描画の結果・イベント・失敗は要素ごとに独立する。同じマイクロタスクの中の複数のプロパティの代入は、まとめて 1 回だけ描く。描き直しは前の描画の操作とイベントの受け取りを片付けてから行う
 request:
   - name: columns
     type: MdmarkTableColumn[]
@@ -1542,6 +1677,9 @@ exceptions:
   - name: なし（通知ブロック・データの誤り）
     condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
+  - name: 描く処理が投げた例外（`window` の `error` イベント）
+    condition: 指定の確認か表を描く処理が例外を投げる（値を読み取ると例外を投げる getter を持つ行など）
+    notes: プロパティの代入は例外を投げない。失敗した要素は、前の表の操作とイベントの受け取りを解除し、要素の中を空にする。正しい指定を代入し直すと描く。ほかの要素は描き終える。`columns[].render` の例外は含まない（制約「セルの中身の描き方の例外」）
 constraints:
   - item: 要素の登録
     constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-table` がまだ登録されていなければ登録する。登録済み（別のバージョンの配布物を含む）なら登録しない'
@@ -1638,6 +1776,21 @@ constraints:
   - item: 印刷の表の幅
     constraint: '印刷では、Markdown の表と同じく表を紙の幅に収め、セルの続きの文字を折り返して全て出す。列が多くて紙の幅に収まらない表は、行ごとの「列名: 値」の並びにする'
     decided_by: IF-472-35#constraints[印刷の表の幅]
+  - item: 複数の表をまとめて描く
+    constraint: |-
+      描画を予約した全ての要素を、次のマイクロタスクでまとめて描く。初回の描画・描き直し・`rowProcessing` が `app` の表の行の置き換え・`state` と前の状態を戻す処理のどれも、書き込みとレイアウトの値の取得を要素をまたいでそれぞれまとめ、スタイルとレイアウトの計算の回数を要素の数に比例して増やさない。
+
+      まとめて描いた表の列の幅・ピン止め・見出し行を留める位置・横スクロールの有無と、イベントの内容と回数は、1 つのみを描いた場合と同じにする。
+
+      1 つの表を描く処理が例外を投げても、ほかの表は描き終える。失敗した要素は、例外が起きた箇所によらず、前の表の操作とイベントの受け取りを解除し、要素の中を空にする。例外は、全ての表を描き終えた後に 1 件ずつ `window` の `error` イベントで通知する。
+
+      まとめて描く間に、`columns[].render` かイベントの受け取りがほかの要素を変えた場合は、次のとおり扱う。
+
+      - 代入し直した要素は、次のマイクロタスクで新しい値で描く。まだ描き始めていなければ、前の値では描かない
+      - ページから取り除いた要素は、操作とイベントの受け取りを残さない。ページへ戻すと、保持しているプロパティで描く
+  - item: 多数の表を描く時間
+    constraint: 多数の表を並べた画面でも、プロパティを代入してから全ての表の列の幅を決定するまでの時間を、非機能要件『多数の表のカスタム要素を並べた画面の列の幅を決定するまでの時間』の上限に収める
+    decided_by: NFR-472-1#requirements[多数の表のカスタム要素を並べた画面の列の幅を決定するまでの時間]
 refs:
   - to: DATA-793-1
     type: requires
@@ -1662,3 +1815,4 @@ tags:
   - name: topic:ページネーション
   - name: topic:状態
   - name: topic:印刷
+  - name: topic:レイアウト

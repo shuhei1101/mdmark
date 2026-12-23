@@ -1,7 +1,10 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { cdp } from "vitest/browser";
+import { runLayoutSteps } from "../../../../src/shared/layout-steps.logic.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
-import type { TableSortFilterStates } from "../../../../src/table/table.interact.ts";
+import type {
+  TableSortFilterStates,
+  TableState,
+} from "../../../../src/table/table.interact.ts";
 import type { TableOptions } from "../../../../src/table/table.part.ts";
 import { elementOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
@@ -12,6 +15,7 @@ import {
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { countLayouts, runSteps } from "../../helpers/layout-steps.ts";
 
 /** 表の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadTables = () => import("../../../../src/table/table.interact.ts");
@@ -237,6 +241,7 @@ afterEach(() => {
   }
   removeRoots();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
   restoreClipboard();
   history.replaceState(null, "", location.pathname);
@@ -3506,10 +3511,16 @@ test("test_attach_tables_when_resized_refreshes_width", async () => {
   });
 });
 
-/** 列のキーを持つ 4 列・5 行の data の表を描き、表の操作を付けた要素 */
-const keyedTable = async (
-  columns: Array<{ key: string; title: string }>,
-): Promise<{ root: HTMLElement; wrapper: HTMLElement }> => {
+/** 列のキーを持つ 4 列・5 行の data の表を描き、表の操作を付けた要素。`features` は既定の機能に加える機能 */
+const keyedTable = async ({
+  columns,
+  features = [],
+  onStateChange,
+}: {
+  columns: Array<{ key: string; title: string }>;
+  features?: string[];
+  onStateChange?: () => void;
+}): Promise<{ root: HTMLElement; wrapper: HTMLElement }> => {
   const { renderPlainTable, renderTable } = await import(
     "../../../../src/table/table.part.ts"
   );
@@ -3528,7 +3539,7 @@ const keyedTable = async (
   };
   const options = {
     kind: "data" as const,
-    features: ["sort", "pin", "filter", "columns"],
+    features: ["sort", "pin", "filter", "columns", ...features],
     columns: columns.map((column) => column.title),
     columnKeys: columns.map((column) => column.key),
     rows: defined(values["title"]).map((...[, row]) =>
@@ -3544,7 +3555,7 @@ const keyedTable = async (
   const root = createRootFromHtml(
     renderTable({ ...options, body: renderPlainTable(options) }),
   );
-  detachers.push(attachTables({ root }));
+  detachers.push(attachTables({ root, options: { onStateChange } }));
   const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
   if (!wrapper) {
     throw new Error("表の囲みがありません");
@@ -3584,7 +3595,7 @@ const operateKeyedTable = (root: HTMLElement): void => {
 test("test_capture_table_state", async () => {
   // 準備
   const { captureTableState } = await loadTables();
-  const { root, wrapper } = await keyedTable(keyedColumns);
+  const { root, wrapper } = await keyedTable({ columns: keyedColumns });
   operateKeyedTable(root);
   // 実行
   const state = captureTableState(wrapper);
@@ -3599,10 +3610,10 @@ test("test_capture_table_state", async () => {
 test("test_restore_table_state", async () => {
   // 準備
   const { captureTableState, restoreTableState } = await loadTables();
-  const first = await keyedTable(keyedColumns);
+  const first = await keyedTable({ columns: keyedColumns });
   operateKeyedTable(first.root);
   const state = captureTableState(first.wrapper);
-  const second = await keyedTable(keyedColumns);
+  const second = await keyedTable({ columns: keyedColumns });
   // 実行
   restoreTableState({ wrapper: second.wrapper, state });
   // 検証
@@ -3626,7 +3637,9 @@ test("test_restore_table_state", async () => {
 test("test_restore_table_state_when_column_removed", async () => {
   // 準備
   const { restoreTableState } = await loadTables();
-  const { root, wrapper } = await keyedTable(keyedColumns.slice(0, 3));
+  const { root, wrapper } = await keyedTable({
+    columns: keyedColumns.slice(0, 3),
+  });
   const before = bodyRows(root).map((row) => row.children[0]?.textContent);
   // 実行
   const call = () => {
@@ -4899,7 +4912,7 @@ test("test_capture_table_state_when_paged", async () => {
   // 準備
   const { captureTableState } = await loadTables();
   const paged = await pagedTable();
-  const plain = await keyedTable(keyedColumns);
+  const plain = await keyedTable({ columns: keyedColumns });
   pagerButton({ root: paged.root, action: "next" }).click();
   // 実行
   const pagedState = captureTableState(paged.wrapper);
@@ -5201,13 +5214,6 @@ test("test_attach_tables_when_capped_url", async () => {
   ).toBe(true);
 });
 
-/** ページが実行したレイアウトの計算の回数の累計 */
-const layoutCount = async (): Promise<number> => {
-  await cdp().send("Performance.enable");
-  const { metrics } = await cdp().send("Performance.getMetrics");
-  return defined(metrics.find(({ name }) => name === "LayoutCount")).value;
-};
-
 /** 描く先の要素に Markdown を描いて表の操作を付け、描く先の要素と、付ける間に増えたレイアウトの計算の回数を返却する */
 const attachCounted = async ({
   markdown,
@@ -5223,10 +5229,9 @@ const attachCounted = async ({
   const { root } = createRoot(markdown);
   setRootWidth({ root, width });
   prepare?.(root);
-  await nextFrames();
-  const before = await layoutCount();
-  const detach = attachTables({ root });
-  const layouts = (await layoutCount()) - before;
+  const { result: detach, layouts } = await countLayouts(() =>
+    attachTables({ root }),
+  );
   detachers.push(detach);
   return { root, layouts };
 };
@@ -5460,11 +5465,21 @@ test("test_attach_tables_when_widths_states", async () => {
   expect(allHeadWidths(sixth)).toEqual([other, second2]);
 });
 
+/** 表の操作を、行を置き換える処理を最後まで進める関数にして読み込む */
+const loadRowReplacer = async () => {
+  const { replaceTableRows, ...rest } = await loadTables();
+  return {
+    ...rest,
+    replaceTableRows: (params: Parameters<typeof replaceTableRows>[0]) =>
+      runSteps(replaceTableRows(params)),
+  };
+};
+
 // 行と件数のみを置き換え、開いているドロワーと入力欄と横のスクロールの位置を保つ（正常系）
 test("test_replace_table_rows", async () => {
   // 準備
   addStyles();
-  const { replaceTableRows } = await loadTables();
+  const { replaceTableRows } = await loadRowReplacer();
   const long = wide(40);
   const { root, wrapper, onStateChange } = await appTable({
     rows: [
@@ -5524,7 +5539,7 @@ test("test_replace_table_rows", async () => {
 test("test_replace_table_rows_when_focus_and_clamp", async () => {
   // 準備
   const { captureTableState, replaceTableRows, restoreTableState } =
-    await loadTables();
+    await loadRowReplacer();
   const row = (key: string): string[] => [key, "完了", "2026-11-20", "備考"];
   const { root, wrapper, onStateChange } = await appTable({
     rows: [row("R5")],
@@ -5568,7 +5583,7 @@ test("test_replace_table_rows_when_focus_and_clamp", async () => {
 // app で付けていない表は置き換えない（異常系）
 test("test_replace_table_rows_when_not_app", async () => {
   // 準備
-  const { replaceTableRows } = await loadTables();
+  const { replaceTableRows } = await loadRowReplacer();
   const { root, wrapper } = await appTable({ processing: "element" });
   const before = columnTexts({ root, column: 0 });
   // 実行
@@ -5586,7 +5601,7 @@ test("test_replace_table_rows_when_not_app", async () => {
 test("test_replace_table_rows_when_measured_after_render", async () => {
   // 準備
   addStyles();
-  const { replaceTableRows } = await loadTables();
+  const { replaceTableRows } = await loadRowReplacer();
   const { root, wrapper } = await appTable();
   setRootWidth({ root, width: 1200 });
   await nextFrames();
@@ -5942,4 +5957,395 @@ test("test_column_heads_of_when_grouped_column_hidden", async () => {
   const after = columnHeadsOf(table);
   expect(after).toHaveLength(4);
   expect(after.every((...[cell, index]) => cell === heads[index])).toBe(true);
+});
+
+/** 表を 1 つずつ持つ要素を、指定した数だけ配置する */
+const manyRoots = ({
+  count,
+  width,
+}: {
+  count: number;
+  width: number;
+}): HTMLElement[] =>
+  Array.from({ length: count }, () => {
+    const { root } = createRoot(manyTables(1));
+    setRootWidth({ root, width });
+    return root;
+  });
+
+/** 付けた操作を解除し、配置した要素を取り除く */
+const clearRoots = (): void => {
+  for (const detach of detachers.splice(0)) {
+    detach();
+  }
+  removeRoots();
+};
+
+// 別々の要素の表でも、レイアウトの計算の回数を同じにする（正常系）
+test("test_attach_tables_steps_when_many_roots", async () => {
+  // 準備
+  addStyles();
+  const { attachTables, attachTablesSteps } = await loadTables();
+  const attachMany = async (count: number) => {
+    clearRoots();
+    const roots = manyRoots({ count, width: 800 });
+    const { result, layouts } = await countLayouts(() =>
+      runLayoutSteps(roots.map((root) => attachTablesSteps({ root }))),
+    );
+    detachers.push(...result);
+    return { layouts, widths: roots.map(allHeadWidths) };
+  };
+  const singles = manyRoots({ count: 6, width: 800 });
+  for (const root of singles) {
+    detachers.push(attachTables({ root }));
+  }
+  const expected = singles.map(allHeadWidths);
+  // 実行
+  const two = await attachMany(2);
+  const six = await attachMany(6);
+  // 検証
+  expect(six.layouts).toBe(two.layouts);
+  expect(six.widths).toEqual(expected);
+});
+
+// 表がはみ出すかが変わらなければ、ピン止めのボタンの hidden を書き直さない（正常系）
+test("test_attach_tables_steps_when_pins_unchanged", async () => {
+  // 準備
+  addStyles();
+  const { attachTablesSteps } = await loadTables();
+  const { root } = createRoot(
+    [
+      '<!-- table: {"kind": "data"} -->',
+      "",
+      "| 名前 | 状態 |",
+      "| --- | --- |",
+      "| a | レビュー中 |",
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n"),
+  );
+  setRootWidth({ root, width: 600 });
+  detachers.push(runSteps(attachTablesSteps({ root })));
+  await nextFrames();
+  await nextFrames();
+  const pins = [...root.querySelectorAll<HTMLElement>("button.mdmark-pin")];
+  const records: MutationRecord[] = [];
+  const watch = new MutationObserver((list) => records.push(...list));
+  for (const pin of pins) {
+    watch.observe(pin, { attributes: true, attributeFilter: ["hidden"] });
+  }
+  // 実行・検証: はみ出さないまま広げる
+  setRootWidth({ root, width: 610 });
+  await nextFrames();
+  await nextFrames();
+  expect(pins.map((pin) => pin.hidden)).toEqual([true, true]);
+  expect(records).toHaveLength(0);
+  // 実行・検証: はみ出すまで狭める
+  setRootWidth({ root, width: 80 });
+  await vi.waitFor(() => {
+    expect(pins.map((pin) => pin.hidden)).toEqual([false, false]);
+  });
+  watch.disconnect();
+});
+
+// 付ける途中で例外が起きたら、付けた受け取りを取り除いて投げる（異常系）
+test("test_attach_tables_steps_when_failed", async () => {
+  // 準備
+  const { attachTablesSteps } = await loadTables();
+  const { root } = createRoot(
+    [
+      '<!-- table: {"kind": "data", "features": {"rowlink": {}}} -->',
+      "",
+      "| 名前 | 状態 |",
+      "| --- | --- |",
+      "| a | レビュー中 |",
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n"),
+  );
+  const error = new Error("監視の失敗");
+  vi.stubGlobal(
+    "ResizeObserver",
+    vi.fn(function observer() {
+      return {
+        observe: () => {
+          throw error;
+        },
+        disconnect: vi.fn(),
+      };
+    }),
+  );
+  const added = vi.spyOn(window, "addEventListener");
+  const removed = vi.spyOn(window, "removeEventListener");
+  /** `hashchange` に指定した関数 */
+  const hashListeners = (calls: unknown[][]): unknown[] =>
+    calls.filter(([type]) => type === "hashchange").map((call) => call[1]);
+  // 実行・検証
+  expect(() => runSteps(attachTablesSteps({ root }))).toThrow(error);
+  expect(hashListeners(added.mock.calls)).toHaveLength(1);
+  expect(hashListeners(removed.mock.calls)).toEqual(
+    hashListeners(added.mock.calls),
+  );
+});
+
+/** 列の幅の変更・列の並べ替えを持つ 4 列の表に戻す、全ての項目を持つ状態 */
+const fullTableState = async (): Promise<TableState> => {
+  const { captureTableState } = await loadTables();
+  const { root, wrapper } = await keyedTable({ columns: keyedColumns });
+  operateKeyedTable(root);
+  const operated = captureTableState(wrapper);
+  clearRoots();
+  return {
+    ...operated,
+    order: ["state", "title", "updated", "owner"],
+    widths: [{ key: "title", width: 200 }],
+    pinned: ["state"],
+  };
+};
+
+// 表の数によらず、レイアウトとスタイルの計算の回数を同じにする（正常系）
+test("test_restore_table_state_steps_when_many_tables", async () => {
+  // 準備
+  addStyles();
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(
+    () => undefined,
+  );
+  const { captureTableState, restoreTableState, restoreTableStateSteps } =
+    await loadTables();
+  const state = await fullTableState();
+  /** 列の幅の変更と列の並べ替えを持つ表を 1 つずつ持つ要素を並べる */
+  const createMany = async (count: number) => {
+    clearRoots();
+    const tables: Array<Awaited<ReturnType<typeof keyedTable>>> = [];
+    for (let index = 0; index < count; index += 1) {
+      const table = await keyedTable({
+        columns: keyedColumns,
+        features: ["resize", "reorder"],
+      });
+      setRootWidth({ root: table.root, width: 500 });
+      tables.push(table);
+    }
+    await nextFrames();
+    return tables;
+  };
+  const resultOf = (
+    tables: Array<{ root: HTMLElement; wrapper: HTMLElement }>,
+  ) =>
+    tables.map(({ root, wrapper }) => ({
+      state: captureTableState(wrapper),
+      widths: allHeadWidths(root),
+    }));
+  const restoreMany = async (count: number) => {
+    const tables = await createMany(count);
+    const { layouts, styles } = await countLayouts(() =>
+      runLayoutSteps(
+        tables.map(({ wrapper }) => restoreTableStateSteps({ wrapper, state })),
+      ),
+    );
+    return { layouts, styles, results: resultOf(tables) };
+  };
+  const singles = await createMany(6);
+  for (const { wrapper } of singles) {
+    restoreTableState({ wrapper, state });
+  }
+  const expected = resultOf(singles);
+  // 実行
+  const two = await restoreMany(2);
+  const six = await restoreMany(6);
+  // 検証
+  expect([six.layouts, six.styles]).toEqual([two.layouts, two.styles]);
+  expect(six.results).toEqual(expected);
+  expect(six.results[0]?.state).toEqual({
+    ...state,
+    widths: [{ key: "title", width: 200 }],
+  });
+});
+
+// 列の幅を、つまみのドラッグと同じ範囲で戻す（正常系）
+test("test_restore_table_state_steps_when_width_restored", async () => {
+  // 準備
+  addStyles();
+  const { captureTableState, restoreTableStateSteps } = await loadTables();
+  const onStateChange = vi.fn();
+  /** 1 列目の幅を戻し、戻した幅とつまみの範囲を返却する */
+  const restoreWidthOf = async (widthOf: (drawn: number) => number) => {
+    const { root, wrapper } = await keyedTable({
+      columns: keyedColumns,
+      features: ["resize"],
+      onStateChange,
+    });
+    setRootWidth({ root, width: 800 });
+    await nextFrames();
+    const head = defined(root.querySelector<HTMLElement>("thead th"));
+    const width = widthOf(head.offsetWidth);
+    runSteps(
+      restoreTableStateSteps({
+        wrapper,
+        state: {
+          ...captureTableState(wrapper),
+          widths: [{ key: "title", width }],
+        },
+      }),
+    );
+    const handle = defined(head.querySelector(".mdmark-col-resize"));
+    return {
+      wanted: width,
+      restored: head.offsetWidth,
+      min: Number(handle.getAttribute("aria-valuemin")),
+      max: Number(handle.getAttribute("aria-valuemax")),
+    };
+  };
+  // 実行
+  const wider = await restoreWidthOf((drawn) => drawn + 80);
+  const narrow = await restoreWidthOf(() => 10);
+  const over = await restoreWidthOf(() => 5000);
+  // 検証
+  expect(Math.abs(wider.restored - wider.wanted)).toBeLessThanOrEqual(1);
+  expect(Math.abs(narrow.restored - narrow.min)).toBeLessThanOrEqual(1);
+  expect(Math.abs(over.restored - over.max)).toBeLessThanOrEqual(1);
+  expect(narrow.restored).toBeGreaterThan(narrow.wanted);
+  expect(over.restored).toBeLessThan(over.wanted);
+  expect(onStateChange).not.toHaveBeenCalled();
+});
+
+// 戻し終えた後の操作は、その場で再計算する（正常系）
+test("test_restore_table_state_steps_when_operated_after", async () => {
+  // 準備
+  addStyles();
+  const { captureTableState, restoreTableStateSteps } = await loadTables();
+  const onStateChange = vi.fn();
+  const { root, wrapper } = await keyedTable({
+    columns: keyedColumns,
+    onStateChange,
+  });
+  setRootWidth({ root, width: 200 });
+  await nextFrames();
+  await nextFrames();
+  runSteps(
+    restoreTableStateSteps({
+      wrapper,
+      state: {
+        ...captureTableState(wrapper),
+        sort: { key: "updated", direction: "descending" },
+      },
+    }),
+  );
+  const notified = onStateChange.mock.calls.length;
+  // 実行
+  findButton({ root, selector: "button.mdmark-pin" }).click();
+  // 検証
+  expect(notified).toBe(0);
+  expect(
+    columnCells({ root, column: 0 }).every((cell) =>
+      cell.classList.contains("is-pinned-col"),
+    ),
+  ).toBe(true);
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+});
+
+// ページの操作の有無で今のページを返却する（正常系）
+test("test_current_page_of", async () => {
+  // 準備
+  const { currentPageOf } = await loadTables();
+  const paged = await pagedTable();
+  pagerButton({ root: paged.root, action: "next" }).click();
+  const plain = await keyedTable({ columns: keyedColumns });
+  // 実行
+  const pages = [paged, plain].map(({ wrapper }) => currentPageOf(wrapper));
+  // 検証
+  expect(pages).toEqual([2, 1]);
+});
+
+// 表の数によらず、行の置き換えのレイアウトの計算の回数を同じにする（正常系）
+test("test_replace_table_rows_when_many_tables", async () => {
+  // 準備
+  addStyles();
+  const { replaceTableRows } = await loadTables();
+  const long = wide(40);
+  const rowsHtml = await appRowsHtml([
+    ["R8", "完了", "2026-11-01", long],
+    ["R9", "未着手", "2026-11-02", "備考"],
+  ]);
+  /** 先頭の列をピン止めした、横にはみ出す表を並べる */
+  const createMany = async (count: number) => {
+    clearRoots();
+    const tables: Array<Awaited<ReturnType<typeof appTable>>> = [];
+    for (let index = 0; index < count; index += 1) {
+      const table = await appTable({
+        rows: [
+          ["R1", "完了", "2026-11-20", long],
+          ["R2", "完了", "2026-11-22", long],
+        ],
+      });
+      setRootWidth({ root: table.root, width: 400 });
+      tables.push(table);
+    }
+    await nextFrames();
+    await nextFrames();
+    for (const { root } of tables) {
+      findButton({ root, selector: "button.mdmark-pin" }).click();
+    }
+    return tables;
+  };
+  const replaceMany = async (count: number) => {
+    const tables = await createMany(count);
+    const { layouts } = await countLayouts(() =>
+      runLayoutSteps(
+        tables.map(({ wrapper }) =>
+          replaceTableRows({ wrapper, rowsHtml, totalRows: 5 }),
+        ),
+      ),
+    );
+    return { layouts, tables };
+  };
+  const singles = await createMany(6);
+  for (const { wrapper } of singles) {
+    runSteps(replaceTableRows({ wrapper, rowsHtml, totalRows: 5 }));
+  }
+  const expected = singles.map(({ root }) => allHeadWidths(root));
+  // 実行
+  const two = await replaceMany(2);
+  const six = await replaceMany(6);
+  // 検証
+  expect(six.layouts).toBe(two.layouts);
+  expect(six.tables.map(({ root }) => allHeadWidths(root))).toEqual(expected);
+  for (const { root } of six.tables) {
+    expect(columnTexts({ root, column: 0 })).toEqual(["R8", "R9"]);
+    expect(
+      columnCells({ root, column: 0 }).every((cell) =>
+        cell.classList.contains("is-pinned-col"),
+      ),
+    ).toBe(true);
+  }
+});
+
+// 2 列以上のピン止めを、全て戻す（正常系）
+test("test_restore_table_state_steps_when_columns_pinned", async () => {
+  // 準備
+  addStyles();
+  const { captureTableState, restoreTableStateSteps } = await loadTables();
+  const { root, wrapper } = await keyedTable({ columns: keyedColumns });
+  setRootWidth({ root, width: 400 });
+  await nextFrames();
+  await nextFrames();
+  // 実行
+  runSteps(
+    restoreTableStateSteps({
+      wrapper,
+      state: { ...captureTableState(wrapper), pinned: ["title", "updated"] },
+    }),
+  );
+  // 検証
+  const scroller = defined(root.querySelector(".mdmark-table-scroll"));
+  expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+  expect(captureTableState(wrapper).pinned).toEqual(["title", "updated"]);
+  expect(
+    [0, 1, 2, 3].map((column) =>
+      columnCells({ root, column }).every((cell) =>
+        cell.classList.contains("is-pinned-col"),
+      ),
+    ),
+  ).toEqual([true, false, false, true]);
 });
