@@ -77,7 +77,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T11:23:16.571007+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T12:15:41.677287+00:00'
   - process: ドキュメント修正
     status: todo
     note: ガイド『記法』の修正と、`npm run docs:reference` による API.mark.md の再生成（差分がある場合）
