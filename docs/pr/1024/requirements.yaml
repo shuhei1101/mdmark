@@ -2,7 +2,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-58.yaml
     impact: changed
-    detail: 表の機能の印刷の期待値を表のメニューのボタンに合わせ、階層の表を絞り込んで印刷すると一致しない行が出ないことと、印刷の機能がオフの場合に畳んだ行と隠した見本が出ないことを追加する
+    detail: '表の機能の印刷の期待値を表のメニューのボタンに合わせ、機能を付けた表・CSV の表・「列名: 値」の並びの列の多い表・40rem 以下の紙の幅の全てで確認する。階層の表を絞り込んで印刷すると一致しない行が出ないことと、印刷の機能がオフの場合に畳んだ行と隠した見本が出ないことを追加する'
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-73.yaml
