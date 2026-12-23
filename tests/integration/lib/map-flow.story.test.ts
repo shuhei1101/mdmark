@@ -1263,3 +1263,70 @@ test("test_decision_node", async () => {
   );
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
+
+/** ノードの名前の、改行の文字で分けた部分ごとの、最初の文字の上端 */
+const namePartTops = ({
+  page,
+  node,
+}: {
+  page: Page;
+  node: string;
+}): Promise<{ parts: string[]; tops: number[] }> =>
+  page
+    .locator(
+      `.mdmark-diagram-node[data-node="${node}"] .mdmark-diagram-node-name`,
+    )
+    .evaluate((element) => {
+      const text = element.firstChild;
+      const parts = element.textContent.split("\n");
+      let start = 0;
+      const tops = parts.map((part) => {
+        const range = document.createRange();
+        if (text) {
+          range.setStart(text, start);
+          range.setEnd(text, start + 1);
+        }
+        start += part.length + 1;
+        return range.getBoundingClientRect().top;
+      });
+      return { parts, tops };
+    });
+
+// ラベルの `<br>` の位置で名前を改行し、`<br>` を持たない名前は幅で折り返す（NameLineBreaks）
+test("test_name_line_breaks", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "name-line-breaks" });
+  // 検証
+  await expect(nameFitOf({ page, node: "short" })).resolves.toMatchObject({
+    lines: 2,
+    fits: true,
+  });
+  for (const [node, expected] of [
+    ["short", ["短い", "名前"]],
+    [
+      "list",
+      [
+        "配信元の一覧",
+        "再読み込みする(端末の設定) list",
+        "行ごとに読み込む(端末の設定) None",
+      ],
+    ],
+    [
+      "words",
+      [
+        "設定",
+        "loadSettingsValue readSettingsValue saveSettingsValue findSettingsValue copySettingsValue",
+      ],
+    ],
+    ["total", ["注文の明細を月ごとに集計する"]],
+  ] as const) {
+    const { parts, tops } = await namePartTops({ page, node });
+    expect(parts, node).toEqual(expected);
+    tops.slice(1).forEach((...[top, index]) => {
+      expect(top, node).toBeGreaterThan(defined(tops[index]) + 4);
+    });
+  }
+  const total = await nameFitOf({ page, node: "total" });
+  expect(total.lines).toBeGreaterThanOrEqual(2);
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});

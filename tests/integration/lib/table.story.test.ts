@@ -3619,3 +3619,110 @@ test("test_print_unmeasured", async () => {
   expect(table.overflow).toBeLessThanOrEqual(1);
   expect(table.rows[0]?.some(({ overflows }) => overflows)).toBe(false);
 });
+
+// 上期の件数と下期の売上を隠すと、上期・下期の見出しが、表示している 1 列ずつの上にある（MergedHeaderHidden）
+test("test_merged_header_hidden", async () => {
+  // 準備・実行
+  const page = await open({ id: "merged-header-hidden" });
+  // 検証
+  const { rows, bodyColumns } = await page.evaluate(() => {
+    const isShown = (cell: Element): boolean =>
+      cell.getClientRects().length > 0;
+    const table = document.querySelector<HTMLTableElement>(
+      "#storybook-root .mdmark-table table",
+    );
+    return {
+      rows: [...(table?.tHead?.rows ?? [])].map((row) =>
+        [...row.cells].filter(isShown).map((cell) => {
+          const { left, right } = cell.getBoundingClientRect();
+          return {
+            text: cell.textContent.trim(),
+            colSpan: cell.colSpan,
+            left,
+            right,
+          };
+        }),
+      ),
+      bodyColumns: [...(table?.tBodies[0]?.rows[0]?.cells ?? [])].filter(
+        isShown,
+      ).length,
+    };
+  });
+  const [top = [], bottom = []] = rows;
+  expect(top.map(({ text, colSpan }) => [text, colSpan])).toEqual([
+    ["地域", 1],
+    ["支店", 1],
+    ["上期", 1],
+    ["下期", 1],
+  ]);
+  expect(bottom.map(({ text }) => text)).toEqual(["売上（万円）", "件数"]);
+  expect(bodyColumns).toBe(top.length);
+  bottom.forEach((...[head, index]) => {
+    const group = top[index + 2];
+    expect(Math.abs((group?.left ?? 0) - head.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs((group?.right ?? 0) - head.right)).toBeLessThanOrEqual(1);
+  });
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+/** 表示しているか（配置された矩形を持つか）を、要素ごとに返却する */
+const laidOut = ({
+  page,
+  selector,
+}: {
+  page: Page;
+  selector: string;
+}): Promise<boolean[]> =>
+  page
+    .locator(`#storybook-root ${selector}`)
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getClientRects().length > 0),
+    );
+
+// 印刷の媒体では、表のメニュー・絞り込み・ピン止め・つまみを出さず、件数と集計の行を出す（PrintControlsHidden）
+test("test_print_controls_hidden", async () => {
+  // 準備・実行
+  const page = await openPrinted({ id: "print-controls-hidden" });
+  for (const width of [718, 600]) {
+    await page.setViewportSize({ width, height: 800 });
+    // 検証
+    for (const selector of [
+      "button.mdmark-table-menu",
+      ".mdmark-filter",
+      ".mdmark-pin",
+      ".mdmark-col-resize",
+    ]) {
+      const states = await laidOut({ page, selector });
+      expect(states.length, selector).toBeGreaterThan(0);
+      expect(states, `${selector} ${String(width)}px`).not.toContain(true);
+    }
+    await expect(
+      laidOut({ page, selector: ".mdmark-table-count" }),
+    ).resolves.toEqual([true]);
+    await expect(laidOut({ page, selector: "tfoot tr" })).resolves.toEqual([
+      true,
+    ]);
+  }
+});
+
+// 印刷の媒体では、絞り込みに一致した行と祖先の行のみを出し、隠した見本を出さない（PrintTreeFiltered）
+test("test_print_tree_filtered", async () => {
+  // 準備・実行
+  const page = await openPrinted({ id: "print-tree-filtered" });
+  for (const width of [718, 600]) {
+    await page.setViewportSize({ width, height: 800 });
+    // 検証
+    await expect(
+      page
+        .locator("#storybook-root tbody tr")
+        .evaluateAll((rows) =>
+          rows
+            .filter((row) => getComputedStyle(row).display !== "none")
+            .map((row) => (row as HTMLElement).dataset["path"]),
+        ),
+    ).resolves.toEqual(["aliases[]", "aliases[].id"]);
+    await expect(
+      laidOut({ page, selector: ".mdmark-tree-example" }),
+    ).resolves.toEqual([false]);
+  }
+});

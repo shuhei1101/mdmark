@@ -3520,3 +3520,103 @@ test("test_normal_when_many_columns_table_printed", async () => {
     });
   });
 });
+
+// 1 列目を広げた後に画面の幅を変えて戻しても、ほかの列の幅を変えない（正常系（見える幅を戻した後もほかの列の幅を保つ））
+test("test_normal_when_resized_table_width_restored", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const spec = {
+      columns: ["a", "b", "c"].map((key) => ({ key, title: `列 ${key}` })),
+      rows: [1, 2, 3].map((no) => ({
+        key: `R${String(no)}`,
+        values: { a: "短い", b: "値", c: String(no) },
+      })),
+      features: features({ resize: {} }),
+    };
+    /** 画面の幅に合わせて変わる要素に、列の幅を決め終えた表を描く */
+    const placeResizable = async () => {
+      const element: TableElement & { state?: MdmarkTableState } =
+        await placeTable();
+      element.style.width = "";
+      await assign({ element, spec });
+      const table = defined(tablesIn(element)[0]);
+      await vi.waitFor(() => {
+        expect(table.hasAttribute("data-auto-width")).toBe(true);
+      });
+      await nextFrames();
+      return element;
+    };
+    const widthsOf = (element: Element) =>
+      heads(element).map((head) => head.offsetWidth);
+    const gripOf = (element: Element) =>
+      find({
+        type: HTMLElement,
+        root: headOf({ element, key: "a" }),
+        selector: ":scope > .mdmark-col-resize",
+      });
+    const expectWidths = ({
+      element,
+      expected,
+      label,
+    }: {
+      element: Element;
+      expected: number[];
+      label: string;
+    }): void => {
+      widthsOf(element).forEach((...[width, index]) => {
+        expect(
+          Math.abs(width - defined(expected[index])),
+          `${label} ${String(index + 1)} 列目`,
+        ).toBeLessThanOrEqual(1);
+      });
+    };
+    /** 画面の幅を狭めて戻す */
+    const narrowAndRestore = async (by: number): Promise<void> => {
+      await page.viewport(1280 - by, 800);
+      await nextFrames();
+      await page.viewport(1280, 800);
+      await nextFrames();
+    };
+    const first = await placeResizable();
+    const drawn = widthsOf(first);
+    const table = defined(tablesIn(first)[0]);
+    const scroller = defined(table.parentElement ?? undefined);
+    // 実行: ピン止めのボタンを含む幅の合計が、見える幅を 10px 超える量だけ広げる
+    dragResizeHandle({
+      handle: gripOf(first),
+      dx: scroller.clientWidth - table.offsetWidth + 10,
+    });
+    await nextFrames();
+    const dragged = widthsOf(first);
+    expect(dragged[0]).toBeGreaterThan(defined(drawn[0]) + 100);
+    // 実行・検証: 画面の幅を狭めて戻す
+    for (const by of [1, 300]) {
+      await narrowAndRestore(by);
+      expectWidths({
+        element: first,
+        expected: dragged,
+        label: `${String(by)}px 狭めて戻した後`,
+      });
+    }
+    // 実行・検証: 状態を代入した要素
+    const second = await placeResizable();
+    second.state = defined(first.state);
+    await nextFrames();
+    await narrowAndRestore(1);
+    expectWidths({
+      element: second,
+      expected: dragged,
+      label: "状態を代入した要素",
+    });
+    // 実行・検証: つまみをダブルクリックする
+    gripOf(first).dispatchEvent(
+      new MouseEvent("dblclick", { bubbles: true, cancelable: true }),
+    );
+    await nextFrames();
+    expectWidths({
+      element: first,
+      expected: drawn,
+      label: "幅の指定を解除した後",
+    });
+  });
+});

@@ -35031,3 +35031,860 @@ test("test_normal_when_header_detail_merged_table_printed", async () => {
     expect(cellAt({ row: rows[0], index: 1 }).rowSpan).toBe(2);
   });
 });
+
+/** 印刷で出さない操作の部品 */
+const PRINT_HIDDEN_CONTROLS = [
+  ".mdmark-filter",
+  ".mdmark-filter-drawer",
+  ".mdmark-pin",
+  ".mdmark-col-resize",
+  ".mdmark-row-toggle",
+  ".mdmark-row-anchor",
+  ".mdmark-raw-toggle",
+  ".mdmark-table-menu-panel > :not(.mdmark-table-count)",
+];
+
+/** 表のメニュー・絞り込み・行の詳細・行へのリンクを持つ表、2 つの CSV の表、24 列の表 */
+const TABLE_CONTROLS_MARKDOWN = [
+  tableMarkdown({
+    mark: '{"kind": "data", "features": {"count": {}, "copy": {}, "rowlink": {}}, "columns": {"名前": {"filter": {}}, "数量": {"total": [{"calc": "sum"}]}, "説明": {"hidden": true}}}',
+    columns: ["名前", "数量", "説明"],
+    rows: [
+      ["りんご", "3", "赤い"],
+      ["みかん", "5", "丸い"],
+      ["ぶどう", "2", "紫の"],
+    ],
+  }),
+  '<!-- row-detail: {"at": 1} -->',
+  "",
+  "りんごの詳細",
+  "",
+  "<!-- /row-detail -->",
+  "",
+  "```csv\n名前,金額\n北山,800\n南田,950\n```",
+  "",
+  "```csv\n拠点,件数\n東京,14\n大阪,9\n```",
+  "",
+  manyColumnsMarkdown({
+    columns: 24,
+    mark: '{"kind": "data", "features": {"copy": {}}}',
+  }),
+].join("\n");
+
+// 印刷の媒体で、表の種類と印刷の並びによらず、表の操作のボタンとつまみを出さない（正常系（印刷で表の操作を出さない））
+test("test_normal_when_table_controls_hidden_in_print", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    await mountTracked({ el, opts: { markdown: TABLE_CONTROLS_MARKDOWN } });
+    const csvTables = el.querySelectorAll('.mdmark-table[data-source="csv"]');
+    expect(csvTables).toHaveLength(2);
+    chooseTableMenuItem({ table: defined(csvTables[1]), action: "raw" });
+    const buttons = [
+      ...el.querySelectorAll<HTMLElement>("button.mdmark-table-menu"),
+    ];
+    expect(buttons).toHaveLength(4);
+    /** 要素の矩形の位置と大きさ */
+    const rectOf = (element: Element): number[] => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return [left, top, width, height];
+    };
+    /** 表のメニューのボタンの、`display` と矩形 */
+    const buttonStates = () =>
+      buttons.map((button) => ({
+        display: getComputedStyle(button).display,
+        rect: rectOf(button),
+      }));
+    await waitForColumnWidths(el);
+    await nextFrames();
+    const before = buttonStates();
+    expect(before.some(({ display }) => display !== "none")).toBe(true);
+    // 実行
+    sendPrintEvent("beforeprint");
+    for (const width of [718, 600]) {
+      await showPaper(width);
+      // 検証
+      expect(buttonStates().map(({ display }) => display)).toEqual(
+        buttons.map(() => "none"),
+      );
+      for (const selector of PRINT_HIDDEN_CONTROLS) {
+        const controls = [...el.querySelectorAll(selector)];
+        expect(controls.length, selector).toBeGreaterThan(0);
+        expect(
+          controls.filter(
+            (control) => getComputedStyle(control).display !== "none",
+          ),
+          `${selector} ${String(width)}px`,
+        ).toEqual([]);
+      }
+      const count = find({
+        type: HTMLElement,
+        el,
+        selector: ".mdmark-table-count",
+      });
+      expect(count.textContent.trim()).toBe("3 / 3 件を表示");
+      expect(isLaidOut(count)).toBe(true);
+    }
+    // 実行
+    await showScreen(1280);
+    sendPrintEvent("afterprint");
+    // 検証
+    await vi.waitFor(() => {
+      expect(buttonStates()).toEqual(before);
+    });
+  });
+});
+
+/** キーと説明を絞り込める階層の表（説明は `aliases[].id` の行のみが `識別子` を含む）。`extra` の数だけ短い値の列を加える */
+const filterableTreeMarkdown = (extra: number): string => {
+  const [mark = ""] = treeMarkdown({
+    top: ', "columns": {"キー": {"filter": {"type": "text"}}, "説明": {"filter": {"type": "text"}}}',
+  }).split("\n");
+  const numbers = Array.from({ length: extra }, (...[, index]) => index + 1);
+  const rows = TREE_TABLE_ROWS.map((...[row, index]) => {
+    const cells = numbers.map((no) => {
+      if (index === 0) {
+        return `列${String(no)}`;
+      }
+      return index === 1 ? "---" : `v${String(no)}`;
+    });
+    return [
+      row.replace("別名の ID", "別名の識別子"),
+      ...cells.map((cell) => ` ${cell} |`),
+    ].join("");
+  });
+  return [mark, "", ...rows, "", "<!-- /table -->", ""].join("\n");
+};
+
+/** 列の絞り込みの欄に文字を入れる（空の文字で解除する） */
+const filterColumn = ({
+  table,
+  column,
+  text,
+}: {
+  table: Element;
+  column: number;
+  text: string;
+}): void => {
+  const button = find({
+    type: HTMLButtonElement,
+    el: table,
+    selector: `th[data-col="${String(column)}"] button.mdmark-filter`,
+  });
+  const input = find({
+    type: HTMLInputElement,
+    el: table,
+    selector: `#${CSS.escape(String(button.getAttribute("aria-controls")))} input`,
+  });
+  input.value = text;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+};
+
+/** 表の本文の、`display` が `none` でない行のパス（一致なしの行は `empty`） */
+const printedTreePaths = (table: Element): string[] =>
+  [...table.querySelectorAll<HTMLElement>("tbody > tr")]
+    .filter((row) => getComputedStyle(row).display !== "none")
+    .map((row) =>
+      row.matches(".mdmark-table-empty")
+        ? "empty"
+        : (row.dataset["path"] ?? ""),
+    );
+
+// 印刷で、絞り込みに一致する畳んだ行のみを開き、一致しない行を出さない（正常系（階層の表を絞り込んで印刷する））
+test("test_normal_when_filtered_tree_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    await mountTracked({
+      el,
+      opts: {
+        markdown: [0, 20].map(filterableTreeMarkdown).join("\n"),
+      },
+    });
+    const tables = [...el.querySelectorAll<HTMLElement>(".mdmark-table")];
+    expect(tables).toHaveLength(2);
+    /** 全ての本文の行の `hidden` */
+    const hiddenStates = () =>
+      [...el.querySelectorAll<HTMLElement>("tbody > tr")].map(
+        (row) => row.hidden,
+      );
+    /** 今の絞り込みのまま印刷し、2 つの表に出る行が `expected` で、印刷の後に戻ることを確認する */
+    const expectPrinted = async (expected: string[]): Promise<void> => {
+      const before = hiddenStates();
+      await startPrint(el);
+      for (const width of [718, 600]) {
+        await showPaper(width);
+        expect(tables.map(printedTreePaths), `${String(width)}px`).toEqual([
+          expected,
+          expected,
+        ]);
+      }
+      await showScreen(1280);
+      sendPrintEvent("afterprint");
+      expect(hiddenStates()).toEqual(before);
+    };
+    // 実行・検証: キーの列を id で絞り込む
+    for (const table of tables) {
+      filterColumn({ table, column: 0, text: "id" });
+    }
+    await expectPrinted(["aliases[]", "aliases[].id"]);
+    // 実行・検証: 畳んでから、説明の列を絞り込む
+    for (const table of tables) {
+      filterColumn({ table, column: 0, text: "" });
+      treeToggle({ el: table, path: "aliases[]" }).click();
+      filterColumn({ table, column: 4, text: "識別子" });
+      expect(printedTreePaths(table)).toEqual(["empty"]);
+    }
+    await expectPrinted(["aliases[].id"]);
+    // 実行・検証: どの行にも無い単語で絞り込む
+    for (const table of tables) {
+      filterColumn({ table, column: 4, text: "どの行にも無い単語" });
+    }
+    await expectPrinted(["empty"]);
+  });
+});
+
+// print がオフのとき、畳んだ行と隠した見本を画面と同じく隠したまま印刷する（正常系（印刷の機能がオフの文書の階層の表を印刷する））
+test("test_normal_when_tree_printed_without_print_feature", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    await mountTracked({
+      el,
+      opts: {
+        markdown: TREE_EXAMPLE_MARKDOWN,
+        config: { features: { print: false } },
+      },
+    });
+    treeToggle({ el, path: "aliases[]" }).click();
+    find({
+      type: HTMLButtonElement,
+      el,
+      selector: "button.mdmark-tree-example-toggle",
+    }).click();
+    const shown = shownTreePaths(el);
+    expect(shown).toEqual([
+      "features",
+      "features.table",
+      "features.html",
+      "aliases[]",
+    ]);
+    // 実行
+    await startPrint(el);
+    for (const width of [718, 600]) {
+      await showPaper(width);
+      // 検証
+      expect(
+        printedTreePaths(
+          find({ type: HTMLElement, el, selector: ".mdmark-table" }),
+        ),
+        `${String(width)}px`,
+      ).toEqual(shown);
+      expect(
+        getComputedStyle(
+          find({ type: Element, el, selector: ".mdmark-tree-example" }),
+        ).display,
+      ).toBe("none");
+    }
+  });
+});
+
+/** 2 行目の件数を支店と `<<` で、4 行目の件数を上の行と `^^` で結合した表。2 つ目の表は備考を最初から隠す */
+const LEFT_MERGED_MARKDOWN = [
+  '{"kind": "data", "features": {"columns": {}, "reorder": {}}}',
+  '{"kind": "data", "features": {"columns": {}, "reorder": {}}, "columns": {"備考": {"hidden": true}}}',
+]
+  .map((mark) =>
+    tableMarkdown({
+      mark,
+      columns: ["地域", "支店", "件数", "備考"],
+      rows: [
+        ["東日本", "札幌", "14", "あり"],
+        ["^^", "仙台", "<<", "なし"],
+        ["西日本", "福岡", "9", "あり"],
+        ["^^", "大阪", "^^", "なし"],
+      ],
+    }),
+  )
+  .join("\n");
+
+/** 行の、元の列の位置のセル */
+const cellOfSource = ({
+  row,
+  column,
+}: {
+  row: HTMLTableRowElement | undefined;
+  column: number;
+}): HTMLTableCellElement =>
+  find({
+    type: HTMLTableCellElement,
+    el: defined(row),
+    selector: `:scope > [data-col="${String(column)}"]`,
+  });
+
+/** セルの、隠しているかと `colspan`・`rowspan` */
+const mergeState = (cell: HTMLTableCellElement) => ({
+  hidden: cell.hidden,
+  colspan: cell.getAttribute("colspan"),
+  rowspan: cell.getAttribute("rowspan"),
+});
+
+/** 表の見出しと本文の全てのセルの結合の状態 */
+const mergeStates = (table: HTMLTableElement) =>
+  [...table.rows]
+    .filter((row) => !row.matches(".mdmark-table-empty"))
+    .map((row) => [...row.cells].map(mergeState));
+
+/** 表示しているセルが覆う列を行ごとに数え、本文の全ての行の列数を返却する */
+const coveredColumns = (table: HTMLTableElement): number[] => {
+  const rows = dataRows(table);
+  const counts = rows.map(() => 0);
+  rows.forEach((...[row, index]) => {
+    for (const cell of row.cells) {
+      if (!isLaidOut(cell)) {
+        continue;
+      }
+      for (let at = index; at < index + cell.rowSpan; at++) {
+        counts[at] = (counts[at] ?? 0) + cell.colSpan;
+      }
+    }
+  });
+  return counts;
+};
+
+/** 本文の全ての行の列数が、表示している見出しの数と等しいことを確認する */
+const expectColumnsAligned = (table: HTMLTableElement): void => {
+  const heads = headCellsOf(table).filter(isLaidOut);
+  expect(coveredColumns(table)).toEqual(
+    dataRows(table).map(() => heads.length),
+  );
+};
+
+// 列を隠す・並べ替えるたびに、表示している列の並びで横の結合を決め直す（正常系（横に結合したセルの列を隠す・並べ替える））
+test("test_normal_when_merged_columns_hidden_and_reordered", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 準備
+      const el = createElement();
+      await mountTracked({ el, opts: { markdown: LEFT_MERGED_MARKDOWN } });
+      const [table, hiddenNote] = itemsOf({
+        list: await waitForColumnWidths(el),
+        count: 2,
+      });
+      const single = { hidden: false, colspan: null, rowspan: null };
+      const second = (column: number) =>
+        cellOfSource({ row: dataRows(table)[1], column });
+      // 検証: 描いた直後
+      for (const target of [table, hiddenNote]) {
+        const rows = dataRows(target);
+        expect(
+          cellOfSource({ row: rows[1], column: 1 }).getAttribute("colspan"),
+        ).toBe("2");
+        expect(cellOfSource({ row: rows[1], column: 2 }).hidden).toBe(true);
+        expect(
+          cellOfSource({ row: rows[2], column: 2 }).getAttribute("rowspan"),
+        ).toBe("2");
+        expectColumnsAligned(target);
+      }
+      const drawn = mergeStates(table);
+      const { eye, grip } = openTableSettings(
+        defined(table.closest(".mdmark-table") ?? undefined),
+      );
+      /** 列数が見出しと揃い、備考の値の左端が見出しの左端と同じことを確認する */
+      const expectAligned = (): void => {
+        expectColumnsAligned(table);
+        const note = defined(
+          headCellsOf(table).find((head) => head.dataset["col"] === "3"),
+        );
+        if (!isLaidOut(note)) {
+          return;
+        }
+        for (const row of dataRows(table)) {
+          expectNear({
+            actual: cellOfSource({ row, column: 3 }).getBoundingClientRect()
+              .left,
+            expected: note.getBoundingClientRect().left,
+          });
+        }
+      };
+      // 実行・検証: 件数を隠して表示する
+      eye(2).click();
+      expect(second(1).textContent).toBe("仙台");
+      expect(mergeState(second(1))).toEqual(single);
+      expectAligned();
+      eye(2).click();
+      expectAligned();
+      // 実行・検証: 支店を隠して表示する
+      eye(1).click();
+      expect(second(2).textContent).toBe("仙台");
+      expect(mergeState(second(2))).toEqual(single);
+      expectAligned();
+      eye(1).click();
+      expectAligned();
+      // 実行・検証: 件数を備考の後ろへ動かす
+      grip(2).focus();
+      await userEvent.keyboard("{ArrowDown}");
+      for (const column of [1, 2]) {
+        expect(second(column).textContent).toBe("仙台");
+        expect(mergeState(second(column))).toEqual(single);
+      }
+      expectAligned();
+      // 実行・検証: 備考を隠す
+      eye(3).click();
+      expect(second(1).getAttribute("colspan")).toBe("2");
+      expect(second(2).hidden).toBe(true);
+      expectAligned();
+      // 実行・検証: 備考を表示し、件数を元の位置へ戻す
+      eye(3).click();
+      expectAligned();
+      grip(2).focus();
+      await userEvent.keyboard("{ArrowUp}");
+      expectAligned();
+      expect(mergeStates(table)).toEqual(drawn);
+      // 実行・検証: 支店の列で並べ替えて元の並びに戻す
+      const sort = find({
+        type: HTMLButtonElement,
+        el: table,
+        selector: 'th[data-col="1"] button.mdmark-sort',
+      });
+      sort.click();
+      expect(sort.closest("th")?.getAttribute("aria-sort")).toBe("descending");
+      expectColumnsAligned(table);
+      sort.click();
+      sort.click();
+      expect(mergeStates(table)).toEqual(drawn);
+    },
+  });
+});
+
+// 複数の列をまたぐ見出しの colspan を、表示している列の数に合わせる（正常系（結合した見出しの下の列を隠す））
+test("test_normal_when_column_under_merged_header_hidden", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 準備
+      const el = createElement();
+      await mountTracked({
+        el,
+        opts: {
+          markdown: tableMarkdown({
+            mark: '{"kind": "data", "features": {"columns": {}}, "header": {"rows": 2}}',
+            columns: ["支店", "実績", "<<", "備考"],
+            rows: [
+              ["支店", "件数", "金額", "備考"],
+              ["札幌", "14", "120", "あり"],
+              ["仙台", "11", "98", "なし"],
+            ],
+          }),
+        },
+      });
+      const [table] = itemsOf({
+        list: await waitForColumnWidths(el),
+        count: 1,
+      });
+      const [top, bottom] = [...defined(table.tHead ?? undefined).rows];
+      const topCell = (text: string): HTMLTableCellElement =>
+        defined(
+          [...defined(top).cells].find((cell) =>
+            cell.textContent.includes(text),
+          ),
+        );
+      const group = topCell("実績");
+      const { eye } = openTableSettings(
+        defined(table.closest(".mdmark-table") ?? undefined),
+      );
+      /** 見出しの 1 行目の備考の左端が、本文の備考の左端と同じことを確認する */
+      const expectNoteAligned = (): void => {
+        for (const row of dataRows(table)) {
+          expectNear({
+            actual: topCell("備考").getBoundingClientRect().left,
+            expected: cellOfSource({ row, column: 3 }).getBoundingClientRect()
+              .left,
+          });
+        }
+      };
+      /** 実績の見出しが、表示している列の見出しと同じ範囲にあることを確認する */
+      const expectGroupOver = (column: number): void => {
+        expect(group.hidden).toBe(false);
+        const box = group.getBoundingClientRect();
+        const head = cellOfSource({ row: bottom, column });
+        const shown = head.getBoundingClientRect();
+        expectNear({ actual: box.left, expected: shown.left });
+        expectNear({ actual: box.right, expected: shown.right });
+        expectNoteAligned();
+      };
+      // 実行・検証: 件数のみを隠す
+      eye(1).click();
+      expectGroupOver(2);
+      // 実行・検証: 金額のみを隠す
+      eye(1).click();
+      eye(2).click();
+      expectGroupOver(1);
+      // 実行・検証: 両方を隠す
+      eye(1).click();
+      expect(group.hidden).toBe(true);
+      expectNoteAligned();
+      // 実行・検証: 両方を表示する
+      eye(1).click();
+      eye(2).click();
+      expect(group.hidden).toBe(false);
+      expect(group.getAttribute("colspan")).toBe("2");
+      expectNoteAligned();
+    },
+  });
+});
+
+// 列を隠した表の印刷で、結合したセルの値を列ごとに正しく出す（正常系（横に結合したセルの列を隠した表を印刷する））
+test("test_normal_when_merged_columns_hidden_table_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    await mountTracked({ el, opts: { markdown: LEFT_MERGED_MARKDOWN } });
+    const tables = await waitForColumnWidths(el);
+    const [first, second] = itemsOf({ list: tables, count: 2 });
+    openTableSettings(defined(first.closest(".mdmark-table") ?? undefined))
+      .eye(1)
+      .click();
+    const before = tables.map(mergeStates);
+    // 実行
+    await startPrint(el);
+    await showPaper(718);
+    // 検証: 表の組み
+    for (const table of tables) {
+      expect(getComputedStyle(table).display).toBe("table");
+      expectColumnsAligned(table);
+    }
+    // 実行・検証: 狭い紙では、列名と値の組を並べる
+    await showPaper(600);
+    const pairs = (table: HTMLTableElement): string[][] =>
+      [...defined(dataRows(table)[1]).cells]
+        .filter(isLaidOut)
+        .map((cell) => [
+          labelOf(cell).replaceAll('"', ""),
+          cell.textContent.trim(),
+        ]);
+    expect(pairs(first)).toEqual([
+      ["地域", "東日本"],
+      ["件数", "仙台"],
+      ["備考", "なし"],
+    ]);
+    expect(pairs(second)).toEqual([
+      ["地域", "東日本"],
+      ["支店", "仙台"],
+      ["件数", "仙台"],
+    ]);
+    // 実行・検証: 印刷の後
+    await showScreen(1280);
+    sendPrintEvent("afterprint");
+    expect(tables.map(mergeStates)).toEqual(before);
+  });
+});
+
+/** 短い値の 3 列の表と、3 列目が全角 120 文字の表 */
+const RESIZABLE_MARKDOWN = [
+  manyColumnsMarkdown({ columns: 3 }),
+  tableMarkdown({
+    mark: DATA_MARK,
+    columns: ["名前", "区分", "説明"],
+    rows: [["表の幅", "仕様", "あ".repeat(120)]],
+  }),
+].join("\n");
+
+/** 列ごとの幅の差が、どれも 1px 以内であることを確認する */
+const expectWidthsNear = ({
+  actual,
+  expected,
+  label,
+}: {
+  actual: number[];
+  expected: number[];
+  label: string;
+}): void => {
+  expect(actual).toHaveLength(expected.length);
+  expect(
+    Math.max(
+      ...actual.map((...[width, index]) =>
+        Math.abs(width - defined(expected[index])),
+      ),
+    ),
+    `${label}: ${actual.join("・")}（期待 ${expected.join("・")}）`,
+  ).toBeLessThanOrEqual(1);
+};
+
+// つまみで列を広げた表の見える幅を変えて戻した後と印刷の後に、ほかの列の幅を操作の直後と同じにする（正常系（見える幅を戻した後もほかの列の幅を保つ））
+test("test_normal_when_resized_table_width_restored", {
+  timeout: 60_000,
+}, async () => {
+  for (const viewport of [1280, 420]) {
+    await withPrintPage(async () => {
+      // 準備
+      sessionStorage.clear();
+      await page.viewport(viewport, 800);
+      const el = createElement();
+      const opts = { markdown: RESIZABLE_MARKDOWN, documentKey: "widths" };
+      const handle = await mountTracked({ el, opts });
+      let tables = await waitForColumnWidths(el);
+      const widths = () => tables.map(printedHeadWidths);
+      const drawn = widths();
+      const [short, long] = itemsOf({ list: tables, count: 2 });
+      const scroller = defined(short.parentElement ?? undefined);
+      // 実行: 1 列目のつまみを右へドラッグする
+      const spare = scroller.clientWidth - short.offsetWidth;
+      dragResizeHandle({
+        handle: itemAt({ items: resizeParts(short).handles, index: 0 }),
+        // 1280px では、ピン止めのボタンを含む幅の合計が見える幅を 10px 超える量にする
+        dx: viewport === 1280 ? spare + 10 : 150,
+      });
+      dragResizeHandle({
+        handle: itemAt({ items: resizeParts(long).handles, index: 0 }),
+        dx: 100,
+      });
+      await nextFrames();
+      const dragged = widths();
+      expect(defined(dragged[0])[0]).toBeGreaterThan(
+        defined(defined(drawn[0])[0]) + 100,
+      );
+      const expectDragged = (label: string): void => {
+        widths().forEach((...[actual, index]) => {
+          expectWidthsNear({
+            actual,
+            expected: defined(dragged[index]),
+            label: `${String(viewport)}px ${label} ${String(index + 1)} つ目の表`,
+          });
+        });
+      };
+      /** 画面の幅を狭めて戻す */
+      const narrowAndRestore = async (by: number): Promise<void> => {
+        await page.viewport(viewport - by, 800);
+        await nextFrames();
+        await page.viewport(viewport, 800);
+        await nextFrames();
+      };
+      // 実行・検証: 画面の幅を狭めて戻す
+      await narrowAndRestore(1);
+      expectDragged("1px 狭めて戻した後");
+      await narrowAndRestore(300);
+      expectDragged("300px 狭めて戻した後");
+      // 実行・検証: 印刷する
+      sendPrintEvent("beforeprint");
+      await showPaper(viewport);
+      await nextFrames();
+      await showScreen(viewport);
+      sendPrintEvent("afterprint");
+      await nextFrames();
+      expectDragged("印刷の後");
+      // 実行・検証: 同じ documentKey で描き直す
+      handle.destroy();
+      const redrawnHandle = await mountTracked({ el, opts });
+      tables = await waitForColumnWidths(el);
+      await nextFrames();
+      await narrowAndRestore(1);
+      expectDragged("描き直した後");
+      // 実行・検証: 幅の合計が見える幅と等しくなる幅の前後で、列の幅とボタンが揺れない
+      const redrawn = defined(tables[0]);
+      if (viewport === 1280) {
+        const box = defined(redrawn.parentElement ?? undefined);
+        const boundary = viewport + redrawn.offsetWidth - box.clientWidth;
+        const state = () => ({
+          widths: printedHeadWidths(redrawn),
+          pins: [...redrawn.querySelectorAll<HTMLElement>(".mdmark-pin")].map(
+            (pin) => pin.hidden,
+          ),
+        });
+        for (let width = boundary - 30; width <= boundary + 30; width++) {
+          await page.viewport(width, 800);
+          await nextFrames();
+          const settled = state();
+          for (let frame = 0; frame < 2; frame++) {
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            expect(state(), `${String(width)}px`).toEqual(settled);
+          }
+        }
+        await page.viewport(viewport, 800);
+        await nextFrames();
+      }
+      // 実行・検証: つまみをダブルクリックする
+      for (const table of tables) {
+        itemAt({ items: resizeParts(table).handles, index: 0 }).dispatchEvent(
+          new MouseEvent("dblclick", { bubbles: true, cancelable: true }),
+        );
+      }
+      await nextFrames();
+      widths().forEach((...[actual, index]) => {
+        expectWidthsNear({
+          actual,
+          expected: defined(drawn[index]),
+          label: `${String(viewport)}px 幅の指定を解除した後`,
+        });
+      });
+      redrawnHandle.destroy();
+      el.remove();
+    });
+  }
+});
+
+/** 改行を持つラベルと持たないラベルのノードをつないだ構成図 */
+const LINE_BREAK_FLOW = `flowchart LR
+  short["短い<br>名前"] --> list["配信元の一覧<br>再読み込みする(端末の設定) list<br>行ごとに読み込む(端末の設定) None"]
+  list --> words["設定<br>loadSettingsValue readSettingsValue saveSettingsValue findSettingsValue copySettingsValue"]
+  words --> total["注文の明細を月ごとに集計する"]
+`;
+
+/** 要素の中の文字を、描いた行ごとに分ける */
+const drawnLines = (element: Element): string[] => {
+  const lines: Array<{ top: number; text: string }> = [];
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const text = node.textContent ?? "";
+    for (let index = 0; index < text.length; index++) {
+      range.setStart(node, index);
+      range.setEnd(node, index + 1);
+      const rect = range.getBoundingClientRect();
+      if (rect.width === 0) {
+        continue;
+      }
+      const last = lines.at(-1);
+      if (last && Math.abs(last.top - rect.top) < 4) {
+        last.text += text.charAt(index);
+      } else {
+        lines.push({ top: rect.top, text: text.charAt(index) });
+      }
+    }
+  }
+  return lines.map(({ text }) => text.trim());
+};
+
+/** 画像の範囲の画素 */
+const pixelsOf = ({
+  source,
+  size,
+  area,
+}: {
+  source: CanvasImageSource;
+  size: { width: number; height: number };
+  area: { x: number; y: number; width: number; height: number };
+}): Uint8ClampedArray => {
+  const canvas = document.createElement("canvas");
+  canvas.width = size.width;
+  canvas.height = size.height;
+  const context = canvas.getContext("2d");
+  if (!context) {
+    throw new Error("canvas の 2D の描画を使えない");
+  }
+  context.drawImage(source, 0, 0, size.width, size.height);
+  return context.getImageData(area.x, area.y, area.width, area.height).data;
+};
+
+// ラベルの `<br>` の位置で名前を改行し、ノードの高さを表示する行数に合わせ、図の書き出しでも同じにする（正常系（map の構成図のノードの名前を改行する））
+test("test_normal_when_map_node_label_has_line_breaks", async () => {
+  // 準備
+  const saved = captureMapDownloads();
+  const { el, figures } = await mountMap({
+    markdown: mapRange({
+      args: '{"title": "改行の確認"}',
+      mermaid: LINE_BREAK_FLOW,
+    }),
+  });
+  await document.fonts.ready;
+  await nextFrames();
+  const figure = () => defined(figures()[0]);
+  const ids = ["short", "list", "words", "total"];
+  const nameOf = (id: string): HTMLElement =>
+    find({
+      type: HTMLElement,
+      el: mapNode({ figure: figure(), id }),
+      selector: ".mdmark-diagram-node-name",
+    });
+  // 検証: 改行の位置
+  expect(drawnLines(nameOf("short"))).toEqual(["短い", "名前"]);
+  const listLines = drawnLines(nameOf("list"));
+  expect(listLines[0]).toBe("配信元の一覧");
+  for (const text of ["再読み込みする", "行ごとに読み込む"]) {
+    expect(
+      listLines.some((line) => line.startsWith(text)),
+      text,
+    ).toBe(true);
+  }
+  // 検証: 名前がノードに収まり、名前とノードの高さが行数の高さと同じ
+  await vi.waitFor(() => {
+    for (const id of ids) {
+      const node = mapNode({ figure: figure(), id });
+      const name = nameOf(id);
+      const { length } = drawnLines(name);
+      expect(nameFitsAboveBottomPadding(node).fits, id).toBe(true);
+      expectNear({
+        actual: name.offsetHeight,
+        expected: length * Number.parseFloat(getComputedStyle(name).lineHeight),
+      });
+      expectNear({
+        actual: node.offsetHeight,
+        expected: leafHeight(length),
+      });
+    }
+  });
+  const screenLines = ids.map((id) => drawnLines(nameOf(id)));
+  expect(screenLines[2]).toHaveLength(6);
+  // 実行: SVG と PNG を書き出す
+  const button = await openMapExport(figure());
+  await userEvent.click(
+    find({ type: Element, el: figure(), selector: '[data-export="svg"]' }),
+  );
+  await vi.waitFor(() => {
+    expect(saved).toHaveLength(1);
+  });
+  await userEvent.click(button);
+  await userEvent.click(
+    find({ type: Element, el: figure(), selector: '[data-export="png"]' }),
+  );
+  await vi.waitFor(
+    () => {
+      expect(saved).toHaveLength(2);
+    },
+    { timeout: 5000 },
+  );
+  // 検証: SVG の名前の行
+  const svgText = await defined(saved[0]).blob.text();
+  const svg = document.importNode(
+    new DOMParser().parseFromString(svgText, "image/svg+xml").documentElement,
+    true,
+  );
+  el.append(svg);
+  const exportedLines = ids.map((id) => {
+    const text = nameOf(id).textContent;
+    return drawnLines(
+      defined(
+        [...svg.querySelectorAll("*")].find(
+          (element) =>
+            element.childElementCount === 0 && element.textContent === text,
+        ),
+      ),
+    );
+  });
+  expect(exportedLines).toEqual(screenLines);
+  // 検証: PNG の大きさと画素
+  const png = await createImageBitmap(defined(saved[1]).blob);
+  const size = {
+    width: Number(svg.getAttribute("width")) * 2,
+    height: Number(svg.getAttribute("height")) * 2,
+  };
+  expect([png.width, png.height]).toEqual([size.width, size.height]);
+  const image = new Image();
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
+  await image.decode();
+  const node = mapNode({ figure: figure(), id: "short" });
+  const area = {
+    x: node.offsetLeft * 2,
+    y: node.offsetTop * 2,
+    width: node.offsetWidth * 2,
+    height: node.offsetHeight * 2,
+  };
+  const actual = pixelsOf({ source: png, size, area });
+  const expected = pixelsOf({ source: image, size, area });
+  expect(new Set(actual).size).toBeGreaterThan(1);
+  expect(
+    actual.filter((...[value, index]) => value !== expected[index]),
+  ).toHaveLength(0);
+});
