@@ -1,0 +1,25 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-4.yaml
+    impact: none
+    detail: プラグインを入れる操作と起動は変わらず、スキルの説明の文言のみが変わる
+    depends_on: []
+docs:
+  - page: docs/agent-flow/global-setup.yaml
+    new: false
+    change: summary を、使用する場面を全て残した 120 字以内の 1 文にする
+    status: todo
+  - page: docs/agent-flow/setup.yaml
+    new: false
+    change: summary を、使用する場面を全て残した 1 文にする
+    status: todo
+scope_out:
+  - item: docs/pr/files.yml の description の字数と PR 番号
+    reason: 行は AI Monitor のツールが PR の番号とタイトルから定型文で作成し、手で修正しても次の PR から同じ文が追加されるため対応しない
+    plan: none
+  - item: 設計書の lead（project-index の概要文）を 40〜120 字の 1 文にする
+    reason: 設計書の Schema が lead を「対象を 1〜3 行で説明する」と定めており、起点 Issue の要望にも含まれないため対応しない
+    plan: none
+  - item: ガイド『セットアップする』のスキルの説明
+    reason: 表で個別に記載した説明で、スキルの意味が変わらないため対応しない
+    plan: none
