@@ -1,22 +1,66 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
+import type { ColumnResizeOptions } from "../../../../src/table/table-resize.interact.ts";
 import {
   addStyles,
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { runSteps } from "../../helpers/layout-steps.ts";
+
+/** `attachColumnResize` の引数。通知の関数は工程に区切らない関数で指定する */
+type AttachParams = {
+  table: HTMLTableElement;
+  options: Omit<
+    ColumnResizeOptions,
+    "onResize" | "onWidthWritten" | "schedule"
+  > & {
+    onResize: (column: number) => void;
+    onWidthWritten?: () => void;
+  };
+};
 
 /** 列の幅のつまみの操作を、工程に区切った処理を最後まで進める関数にして返却する（実装が無い間は各テストが個別に失敗する） */
 const loadResize = async () => {
-  const [{ runLayoutSteps }, { attachColumnResize, ...rest }] =
-    await Promise.all([
-      import("../../../../src/shared/layout-steps.logic.ts"),
-      import("../../../../src/table/table-resize.interact.ts"),
-    ]);
+  const { attachColumnResize, ...rest } = await import(
+    "../../../../src/table/table-resize.interact.ts"
+  );
   return {
     ...rest,
-    attachColumnResize: (params: Parameters<typeof attachColumnResize>[0]) =>
-      defined(runLayoutSteps([attachColumnResize(params)])[0]),
+    attachColumnResize: ({
+      table,
+      options: { onResize, onWidthWritten, ...options },
+    }: AttachParams) => {
+      const attached = runSteps(
+        attachColumnResize({
+          table,
+          options: {
+            ...options,
+            onResize: function* (column) {
+              yield "write";
+              onResize(column);
+            },
+            ...(onWidthWritten
+              ? {
+                  onWidthWritten: function* () {
+                    yield "write";
+                    onWidthWritten();
+                  },
+                }
+              : {}),
+            schedule: (steps) => {
+              runSteps(steps);
+            },
+          },
+        }),
+      );
+      return {
+        ...attached,
+        refreshValues: () => {
+          runSteps(attached.refreshValues());
+        },
+      };
+    },
   };
 };
 
@@ -556,4 +600,40 @@ test("test_attach_column_resize_when_refreshed_after_max_changed", async () => {
     );
   });
   expect(handles).not.toContain(document.activeElement);
+});
+
+// 付ける途中で例外が起きたら、付けた受け取りと属性を取り除き、描いたときの変数に戻して投げる（異常系）
+test("test_attach_column_resize_when_failed", async () => {
+  // 準備: 最小幅を測るために変数を解除している間に失敗させる
+  addStyles();
+  const { attachColumnResize } = await loadResize();
+  const { table, headCells, handles } = resizableTable();
+  const error = new Error("最小幅の計測の失敗");
+  const original = window.getComputedStyle.bind(window);
+  const minWidthOf = (cell: HTMLElement): string =>
+    cell.style.getPropertyValue("--mdmark-column-min-width");
+  vi.spyOn(window, "getComputedStyle").mockImplementation((element) => {
+    if (element === headCells[1] && minWidthOf(headCells[1]) === "") {
+      throw error;
+    }
+    return original(element);
+  });
+  // 実行・検証
+  expect(() =>
+    attachColumnResize({
+      table,
+      options: { headCells, maxWidth: () => 2000, onResize: () => undefined },
+    }),
+  ).toThrow(error);
+  expect(headCells.map(minWidthOf)).toEqual(
+    headCells.map(() => INITIAL_MIN_WIDTH),
+  );
+  const width = defined(headCells[0]).offsetWidth;
+  press({ handle: defined(handles[0]), key: "ArrowRight" });
+  expect(defined(headCells[0]).offsetWidth).toBe(width);
+  for (const handle of handles) {
+    expect(ARIA_VALUES.map((name) => handle.getAttribute(name))).toEqual(
+      ARIA_VALUES.map(() => null),
+    );
+  }
 });

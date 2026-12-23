@@ -215,7 +215,10 @@ export const attachTableSettings = ({
       item: target.item,
       side: event.key === "ArrowUp" ? "before" : "after",
     });
-    target.grip.focus();
+    // 閉じたパネルの中へはフォーカスが移らず、呼ぶとスタイルの計算だけが起きる
+    if (!panel.hidden) {
+      target.grip.focus();
+    }
   };
   /** 項目の `side` の向きの隣の項目（同じ範囲でなければ `undefined`） */
   const neighborOf = ({

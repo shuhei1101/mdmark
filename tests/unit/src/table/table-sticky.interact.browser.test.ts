@@ -1,11 +1,18 @@
 import { afterEach, expect, test, vi } from "vitest";
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../../../../src/shared/layout-steps.logic.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type * as TableStickyInteractModule from "../../../../src/table/table-sticky.interact.ts";
+import { elementOf, itemsOf } from "../../../checked.ts";
 import {
   addStyles,
   createRoot,
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { countLayouts, runSteps } from "../../helpers/layout-steps.ts";
 
 /** 見出し行と集計の行を留める処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
 const loadSticky = (): Promise<typeof TableStickyInteractModule> =>
@@ -111,6 +118,7 @@ afterEach(() => {
   }
   removeRoots();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   window.scrollTo(0, 0);
 });
 
@@ -398,3 +406,247 @@ test.each([false, true])(
     expectBelowButton({ root, selector: ".mdmark-table-settings", button });
   },
 );
+
+/** 表ごとの留め方の属性と、留める位置の CSS 変数 */
+const stickyStates = (roots: HTMLElement[]) =>
+  roots.map((root) => ({
+    mode: wrapperMode(root),
+    variables: [
+      "--mdmark-sticky-head-max",
+      "--mdmark-sticky-foot-max",
+      "--mdmark-sticky-head-shift",
+      "--mdmark-sticky-foot-shift",
+      "--mdmark-sticky-foot-reach",
+    ].map((name) => stickyVar({ root, name })),
+  }));
+
+/** 処理をまとめて進め、続くフレームのスクロール連動と通知の計算を終えるまでに増えた、レイアウトの計算の回数を返却する */
+const attachCounted = (steps: Array<LayoutSteps<() => void>>) =>
+  countLayouts(async () => {
+    const attached = runLayoutSteps(steps);
+    for (let frame = 0; frame < 3; frame += 1) {
+      await nextFrame();
+    }
+    return attached;
+  });
+
+// 要素の数によらず、レイアウトの計算の回数を同じにする（正常系）
+test.each([true, false])(
+  "test_attach_sticky_rows_steps_when_many_roots (CSS.supports: %s)",
+  async (supports) => {
+    // 準備
+    addStyles();
+    vi.spyOn(CSS, "supports").mockReturnValue(supports);
+    // 付けた後のフレームで届く通知の再計算を、回数に含めない（スクロール連動の計算は含める）
+    vi.stubGlobal(
+      "ResizeObserver",
+      vi.fn(function observer() {
+        return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
+      }),
+    );
+    const { attachStickyRows, attachStickyRowsSteps } = await loadSticky();
+    const { attachTables } = await loadTables();
+    // 要素の数によらず、ページがスクロールする高さにする
+    const spacer = document.createElement("div");
+    spacer.style.height = "4000px";
+    document.body.append(spacer);
+    /** 表を 1 つずつ持つ要素を並べ、1 個ずつ付けた値と、まとめて付けた値と回数を返却する */
+    const attachMany = async (count: number) => {
+      const roots = Array.from(
+        { length: count },
+        () => createRoot(longTable(5)).root,
+      );
+      for (const root of roots) {
+        detachers.push(attachTables({ root }));
+      }
+      const singles = roots.map((root) => attachStickyRows(root));
+      const expected = stickyStates(roots);
+      for (const detach of singles) {
+        detach();
+      }
+      const { result, layouts } = await attachCounted(
+        roots.map((root) => attachStickyRowsSteps(root)),
+      );
+      detachers.push(...result);
+      const states = stickyStates(roots);
+      for (const detach of detachers.splice(0)) {
+        detach();
+      }
+      removeRoots();
+      return { layouts, states, expected };
+    };
+    // 実行
+    const two = await attachMany(2);
+    const six = await attachMany(6);
+    spacer.remove();
+    // 検証
+    expect(six.layouts).toBe(two.layouts);
+    expect(six.states).toEqual(six.expected);
+    expect(six.states.map(({ mode }) => mode)).toEqual(
+      Array.from({ length: 6 }, () => (supports ? "timeline" : "script")),
+    );
+  },
+);
+
+// 工程の途中で例外が起きたら、付けた監視と属性を取り除いて投げる（異常系）
+test("test_attach_sticky_rows_steps_when_failed", async () => {
+  // 準備: 縦にスクロールする区画の中に表を描く
+  addStyles();
+  const { attachStickyRowsSteps } = await loadSticky();
+  const { root } = createRoot(longTable(60));
+  const scroller = document.createElement("div");
+  scroller.style.cssText = "height: 400px; overflow: auto";
+  document.body.append(scroller);
+  scroller.append(root);
+  detachers.push(() => {
+    scroller.remove();
+  });
+  const observed = new Set<Element>();
+  const history: Element[] = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    vi.fn(function observer() {
+      const targets: Element[] = [];
+      return {
+        observe: (target: Element): void => {
+          targets.push(target);
+          observed.add(target);
+          history.push(target);
+        },
+        unobserve: (target: Element): void => {
+          observed.delete(target);
+        },
+        disconnect: (): void => {
+          for (const target of targets.splice(0)) {
+            observed.delete(target);
+          }
+        },
+      };
+    }),
+  );
+  const error = new Error("計測の失敗");
+  const head = elementOf({
+    value: root.querySelector("thead"),
+    type: HTMLElement,
+  });
+  head.getBoundingClientRect = () => {
+    throw error;
+  };
+  // 実行・検証
+  expect(() => runSteps(attachStickyRowsSteps(root))).toThrow(error);
+  expect(history).toContain(root.querySelector("table"));
+  expect(history).toContain(scroller);
+  expect([...observed]).toEqual([]);
+  expect(stickyMode(root)).toBeNull();
+});
+
+// 付けた後のフレームの通知でも、レイアウトの計算の回数を要素の数によらず同じにする（正常系）
+test("test_attach_sticky_rows_steps_when_notified_together", async () => {
+  // 準備
+  addStyles();
+  vi.spyOn(CSS, "supports").mockReturnValue(false);
+  const { attachStickyRowsSteps } = await loadSticky();
+  // 要素の数によらず、ページがスクロールする高さにする
+  const spacer = document.createElement("div");
+  spacer.style.height = "4000px";
+  document.body.append(spacer);
+  /** 要素を並べて付け、続くフレームの通知を終えるまでの回数を返却する */
+  const attachMany = async (count: number): Promise<number> => {
+    const roots = Array.from({ length: count }, () =>
+      createRootFromHtml(bareTable(5)),
+    );
+    const { result, layouts } = await attachCounted(
+      roots.map((root) => attachStickyRowsSteps(root)),
+    );
+    for (const detach of result) {
+      detach();
+    }
+    removeRoots();
+    return layouts;
+  };
+  // 実行
+  const two = await attachMany(2);
+  const six = await attachMany(6);
+  spacer.remove();
+  // 検証
+  expect(six).toBe(two);
+});
+
+// 1 つの要素を解除しても、ほかの要素の大きさの変化に追従する（正常系）
+test("test_attach_sticky_rows_steps_when_one_detached", async () => {
+  // 準備
+  addStyles();
+  vi.spyOn(CSS, "supports").mockReturnValue(true);
+  const { attachStickyRowsSteps } = await loadSticky();
+  const roots = [1, 2].map(() => createRootFromHtml(bareTable(5)));
+  const attached = runLayoutSteps(
+    roots.map((root) => attachStickyRowsSteps(root)),
+  );
+  detachers.push(...attached);
+  const rangeOf = (index: number): string =>
+    defined(roots[index]?.querySelector("table")).style.getPropertyValue(
+      "--mdmark-sticky-head-max",
+    );
+  const before = rangeOf(1);
+  // 実行
+  defined(attached[0])();
+  for (const root of roots) {
+    const row = defined(root.querySelector("tbody tr"));
+    row.after(row.cloneNode(true));
+  }
+  // 検証
+  await vi.waitFor(() => {
+    expect(Number.parseFloat(rangeOf(1))).toBeGreaterThan(
+      Number.parseFloat(before),
+    );
+  });
+  expect(rangeOf(0)).toBe("");
+});
+
+// 1 つの表の再計算が失敗しても、ほかの表の再計算を続け、例外を通知する（異常系）
+test("test_attach_sticky_rows_steps_when_notification_failed", async () => {
+  // 準備
+  addStyles();
+  vi.spyOn(CSS, "supports").mockReturnValue(true);
+  const { attachStickyRowsSteps } = await loadSticky();
+  const roots = [1, 2].map(() => createRootFromHtml(bareTable(5)));
+  detachers.push(
+    ...runLayoutSteps(roots.map((root) => attachStickyRowsSteps(root))),
+  );
+  await nextFrame();
+  await nextFrame();
+  const rangeOf = (root: HTMLElement): number =>
+    Number.parseFloat(
+      defined(root.querySelector("table")).style.getPropertyValue(
+        "--mdmark-sticky-head-max",
+      ),
+    );
+  const [failing, other] = itemsOf({ list: roots, count: 2 });
+  const before = rangeOf(other);
+  const error = new Error("計測の失敗");
+  defined(failing.querySelector("thead")).getBoundingClientRect = () => {
+    throw error;
+  };
+  const errors: unknown[] = [];
+  const onError = (event: ErrorEvent): void => {
+    // ブラウザが送信する ResizeObserver の知らせは、投げた値を持たない
+    if (event.error instanceof Error) {
+      errors.push(event.error);
+    }
+    event.preventDefault();
+  };
+  window.addEventListener("error", onError);
+  detachers.push(() => {
+    window.removeEventListener("error", onError);
+  });
+  // 実行
+  for (const root of roots) {
+    const row = defined(root.querySelector("tbody tr"));
+    row.after(row.cloneNode(true));
+  }
+  // 検証
+  await vi.waitFor(() => {
+    expect(rangeOf(other)).toBeGreaterThan(before);
+  });
+  expect(errors).toEqual([error]);
+});

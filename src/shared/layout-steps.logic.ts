@@ -11,8 +11,10 @@ type RunningSteps<T> = {
   next: LayoutStepKind | undefined;
 };
 
-/** 指定した全ての処理を、書き込みの工程と読み取りの工程にまとめて進め、全ての処理が終わったら、処理ごとの戻り値を並びの順で返却する */
-export const runLayoutSteps = <T>(steps: Array<LayoutSteps<T>>): T[] => {
+/** 指定した全ての処理を、書き込みの工程と読み取りの工程にまとめた 1 つの処理にする。戻り値は処理ごとの戻り値の並び */
+export const joinLayoutSteps = function* <T>(
+  steps: Array<LayoutSteps<T>>,
+): LayoutSteps<T[]> {
   const results: T[] = [];
   const running = steps.map(
     (...[item, index]): RunningSteps<T> => ({
@@ -37,9 +39,41 @@ export const runLayoutSteps = <T>(steps: Array<LayoutSteps<T>>): T[] => {
       targets = targets.filter(({ next }) => next === kind);
     }
   };
-  while (running.some(({ next }) => next !== undefined)) {
-    drain("write");
+  const remains = (kind: LayoutStepKind): boolean =>
+    running.some(({ next }) => next === kind);
+  drain("write");
+  while (remains("read")) {
+    yield "read";
     drain("read");
+    if (remains("write")) {
+      yield "write";
+      drain("write");
+    }
   }
   return results;
+};
+
+/** 指定した全ての処理を、書き込みの工程と読み取りの工程にまとめて進め、全ての処理が終わったら、処理ごとの戻り値を並びの順で返却する */
+export const runLayoutSteps = <T>(steps: Array<LayoutSteps<T>>): T[] => {
+  const joined = joinLayoutSteps(steps);
+  let step = joined.next();
+  while (step.done !== true) {
+    step = joined.next();
+  }
+  return step.value;
+};
+
+/** 処理が投げた例外を `onError` に渡して、その処理だけを終える（ほかの処理とまとめても、ほかの処理を止めない） */
+export const guardSteps = function* ({
+  steps,
+  onError,
+}: {
+  steps: LayoutSteps<unknown>;
+  onError: (error: unknown) => void;
+}): LayoutSteps<void> {
+  try {
+    yield* steps;
+  } catch (error) {
+    onError(error);
+  }
 };

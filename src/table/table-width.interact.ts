@@ -464,7 +464,7 @@ export type AutoColumnWidthsOptions = {
   /** 幅を入れた後に進める、工程に区切った処理を返却する */
   onApply?: () => LayoutSteps<void>;
   /** 列の幅を決めた（決め直した）後だけ、`onApply` の後に呼ぶ */
-  onDecided?: () => void;
+  onDecided?: () => LayoutSteps<void>;
 };
 
 /** 今の見える幅のうち列に分ける幅と、1 列の幅の上限（px） */
@@ -472,12 +472,12 @@ type WidthSplit = { available: number; cap: number };
 
 /** 列の幅を自動で決める処理の操作 */
 export type AutoColumnWidths = {
-  refresh: () => void;
-  columnsChanged: () => void;
+  refresh: () => LayoutSteps<void>;
+  columnsChanged: () => LayoutSteps<void>;
   /** 表示している列の幅を、今の見える幅で決め直す（狭い幅で隠す列が変わった後に呼ぶ） */
-  redistribute: () => void;
+  redistribute: () => LayoutSteps<void>;
   /** 測った値を捨て、今のセルを測り直してから決め直す（本文の行を置き換えた後に呼ぶ） */
-  remeasure: () => void;
+  remeasure: () => LayoutSteps<void>;
   /** 上限まで狭めた列の、狭める前の最小の幅（ほかの列は `undefined`） */
   uncappedWidth: (column: number) => number | undefined;
   /** 列の最も長い行の幅（測っていない列は `undefined`） */
@@ -645,25 +645,31 @@ export const attachAutoColumnWidths = function* ({
     });
   };
 
-  /** 表示している列の幅（つまみで変えた列はその幅）の合計（px） */
-  const shownTotal = (): number =>
+  /** つまみで幅を変えた、表示している列の外側の幅（px） */
+  const measureResized = (): Map<number, number> =>
+    new Map(
+      headCells.flatMap(
+        (...[head, column]): Array<[number, number]> =>
+          isShownHead(head) && head.classList.contains("is-resized")
+            ? [[column, resizedWidth(head)]]
+            : [],
+      ),
+    );
+
+  /** 表示している列の幅（つまみで変えた列は `resized` の幅）の合計（px） */
+  const shownTotal = (resized: Map<number, number>): number =>
     headCells.reduce((...[sum, head, column]) => {
       if (!isShownHead(head)) {
         return sum;
       }
-      return (
-        sum +
-        (head.classList.contains("is-resized")
-          ? resizedWidth(head)
-          : (assigned.get(column) ?? 0))
-      );
+      return sum + (resized.get(column) ?? assigned.get(column) ?? 0);
     }, 0);
 
   /** 表の幅を、表示している列の幅の合計にする */
-  const writeTotal = (): void => {
+  const writeTotal = (resized: Map<number, number>): void => {
     table.style.setProperty(
       AUTO_TABLE_WIDTH_VARIABLE,
-      `${String(shownTotal())}px`,
+      `${String(shownTotal(resized))}px`,
     );
   };
 
@@ -672,10 +678,12 @@ export const attachAutoColumnWidths = function* ({
     columns,
     bounds,
     split,
+    resized,
   }: {
     columns: ColumnMeasure[];
     bounds: DistributedColumn[];
     split: WidthSplit;
+    resized: Map<number, number>;
   }): { widths: number[]; capped: number[] } => {
     const decided = distributeColumnWidths({ columns: bounds, ...split });
     columns.forEach((...[{ column }, index]) => {
@@ -686,7 +694,7 @@ export const attachAutoColumnWidths = function* ({
         `${String(width)}px`,
       );
     });
-    writeTotal();
+    writeTotal(resized);
     return decided;
   };
 
@@ -746,12 +754,13 @@ export const attachAutoColumnWidths = function* ({
       return;
     }
     const space = measureSplit();
+    const resized = measureResized();
     const columns = yield* shownMeasures();
     yield "write";
     const split = splitOf({ space, count: columns.length });
     const bounds = fittingBounds({ columns, split });
     table.setAttribute(AUTO_WIDTH_ATTRIBUTE, "");
-    const first = write({ columns, bounds, split });
+    const first = write({ columns, bounds, split, resized });
     uncapped.clear();
     for (const index of first.capped) {
       const column = columns[index]?.column;
@@ -784,13 +793,15 @@ export const attachAutoColumnWidths = function* ({
     );
     if (widened) {
       yield "write";
-      write({ columns, bounds: adjusted, split });
+      write({ columns, bounds: adjusted, split, resized });
     }
     lastWidth = visible;
     if (onApply) {
       yield* onApply();
     }
-    onDecided?.();
+    if (onDecided) {
+      yield* onDecided();
+    }
   };
 
   /** 列の幅をすぐに決めて入れる */
@@ -799,8 +810,12 @@ export const attachAutoColumnWidths = function* ({
   };
 
   /** 測り直さず、表示している列の幅を変えずに、表の幅を表示している列の幅の合計にする。つまみで変えた列はその幅、戻した列は前に自動で決めた幅、前に幅を決めていない列は測って最小の幅にする */
-  const keepWidths = (): void => {
-    const [measured = []] = runLayoutSteps([shownMeasures()]);
+  const keepWidths = function* (): LayoutSteps<void> {
+    const measured = yield* shownMeasures();
+    yield "read";
+    const space = measureSplit();
+    const resized = measureResized();
+    yield "write";
     const fresh = measured.filter(
       ({ column }) => !assigned.has(column) && !isResized(column),
     );
@@ -808,11 +823,12 @@ export const attachAutoColumnWidths = function* ({
     const minimums = bounds.map((bound) => Math.ceil(bound.min));
     const shown = headCells.filter(isShownHead);
     const { available, cap } = splitOf({
-      space: measureSplit(),
+      space,
       count: shown.length,
     });
     const total =
-      shownTotal() + minimums.reduce((...[sum, width]) => sum + width, 0);
+      shownTotal(resized) +
+      minimums.reduce((...[sum, width]) => sum + width, 0);
     // 後から表示した列も、表が見える幅を超えるなら 1 列の幅の上限まで狭める
     fresh.forEach((...[{ column }, index]) => {
       const bound = bounds[index];
@@ -842,32 +858,32 @@ export const attachAutoColumnWidths = function* ({
         head.style.setProperty(AUTO_WIDTH_VARIABLE, `${String(width)}px`);
       }
     });
-    writeTotal();
+    writeTotal(resized);
     if (onApply) {
-      runLayoutSteps([onApply()]);
+      yield* onApply();
     }
   };
 
   /** 列の幅のつまみで幅を変えた後と戻した後に呼ぶ。まだ幅を決めていない表は決める */
-  const refresh = (): void => {
+  const refresh = function* (): LayoutSteps<void> {
     if (table.hasAttribute(AUTO_WIDTH_ATTRIBUTE)) {
-      keepWidths();
+      yield* keepWidths();
     } else {
-      apply();
+      yield* applySteps();
     }
   };
 
   /** 列の表示を切り替えた後に呼ぶ。まだ幅を決めていない表は何もしない */
-  const columnsChanged = (): void => {
+  const columnsChanged = function* (): LayoutSteps<void> {
     if (table.hasAttribute(AUTO_WIDTH_ATTRIBUTE)) {
-      keepWidths();
+      yield* keepWidths();
     }
   };
 
   /** 測った値を捨て、今のセルを測り直してから決め直す */
-  const remeasure = (): void => {
+  const remeasure = function* (): LayoutSteps<void> {
     measures.clear();
-    apply();
+    yield* applySteps();
   };
 
   const observer = new ResizeObserver(() => {
@@ -877,27 +893,33 @@ export const attachAutoColumnWidths = function* ({
     }
     apply();
   });
-  observer.observe(scroller);
-  yield* applySteps();
+  const detach = (): void => {
+    observer.disconnect();
+    uncapped.clear();
+    markCapped();
+    for (const head of headCells) {
+      head.style.removeProperty(AUTO_WIDTH_VARIABLE);
+      head.style.removeProperty(HEAD_WIDTH_VARIABLE);
+      head.style.removeProperty(CONTENT_WIDTH_VARIABLE);
+    }
+    table.style.removeProperty(AUTO_TABLE_WIDTH_VARIABLE);
+    table.removeAttribute(AUTO_WIDTH_ATTRIBUTE);
+  };
+  try {
+    observer.observe(scroller);
+    yield* applySteps();
+  } catch (error) {
+    detach();
+    throw error;
+  }
 
   return {
     refresh,
     columnsChanged,
-    redistribute: apply,
+    redistribute: applySteps,
     remeasure,
     uncappedWidth: (column) => uncapped.get(column),
     naturalWidth: (column) => measures.get(column)?.longest,
-    detach: () => {
-      observer.disconnect();
-      uncapped.clear();
-      markCapped();
-      for (const head of headCells) {
-        head.style.removeProperty(AUTO_WIDTH_VARIABLE);
-        head.style.removeProperty(HEAD_WIDTH_VARIABLE);
-        head.style.removeProperty(CONTENT_WIDTH_VARIABLE);
-      }
-      table.style.removeProperty(AUTO_TABLE_WIDTH_VARIABLE);
-      table.removeAttribute(AUTO_WIDTH_ATTRIBUTE);
-    },
+    detach,
   };
 };
