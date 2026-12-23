@@ -1159,6 +1159,39 @@ flows:
     test: test_normal_when_many_columns_table_printed
     refs:
       - IF-472-35#constraints[印刷の表の幅]
+  - name: 正常系（見える幅を戻した後もほかの列の幅を保つ）
+    summary: つまみで列を広げた表の見える幅を変えて戻した後も、ほかの列の幅を操作の直後と同じにする
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。画面の幅は 1280px で、要素の幅は画面の幅に合わせて変わる
+      - name: 表の値
+        description: 短い値の 3 列と 3 行
+        notes: 1 列目のつまみを、ピン止めのボタンを含む幅の合計が表の見える幅を超え、除くと収まる量だけ右へドラッグする
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as アプリの画面
+        participant E as mdmark-table
+        P->>E: columns と rows を代入する
+        P->>E: 1 列目のつまみを右へドラッグする
+        P->>P: 画面の幅を 1px 狭めて戻す
+        E->>P: 1 列目のみ指定した幅の表
+        P->>E: 通知された state を代入した新しい要素を描く
+        P->>P: 画面の幅を 1px 狭めて戻す
+        P->>E: 1 列目のつまみをダブルクリックする
+      ```
+
+      <!-- /map -->
+    expected:
+      - 画面の幅を戻した後と、`state` を代入した要素で画面の幅を戻した後の、全ての列の `th` の `offsetWidth` が、ドラッグの直後と同じ（差が 1px 以内）
+      - ダブルクリックの後、全ての列の `th` の `offsetWidth` が、描いた直後と同じ（差が 1px 以内）
+    test: test_normal_when_resized_table_width_restored
+    refs:
+      - IF-472-35#constraints[列の幅]
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:

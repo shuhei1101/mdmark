@@ -13107,6 +13107,302 @@ flows:
     test: test_normal_when_header_detail_merged_table_printed
     refs:
       - SC-472-58#scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+  - name: 正常系（印刷で表の操作を出さない）
+    summary: 印刷の媒体で、表の種類と印刷の並びによらず、表の操作のボタンとつまみを出さない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（文字数の多い表を印刷する）と同じ
+      - name: 表の操作を持つ Markdown
+        description: '`<!-- table: {"kind": "data", "features": {"count": {}, "copy": {}, "rowlink": {}}, "columns": {"名前": {"filter": {}}, "数量": {"total": [{"calc": "sum"}]}, "説明": {"hidden": true}}} -->` で囲んだ 3 列 3 行の表と直後の `<!-- row-detail: {"at": 1} -->` の範囲、2 つの言語 `csv` のコードブロック、`<!-- table: {"kind": "data", "features": {"copy": {}}} -->` で囲んだ 24 列 3 行の表を持つ文書'
+        notes: 印刷の前に、2 つ目の CSV の表を元の CSV の表示に切り替える
+      - name: Mock
+        description: 正常系（列の幅を変えた表を印刷する）と同じ
+        notes: 紙の幅は 718px と 600px
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        M->>P: 表のメニューのボタンを付けた表を描く
+        P->>M: beforeprint
+        P->>P: 印刷の media と紙の幅にする
+        M-->>P: 操作の無い表
+        P->>M: afterprint
+        M-->>P: 操作を持つ画面の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px と 600px のどちらでも、3 列の表・CSV の表・24 列の表の `button.mdmark-table-menu` の `display` の計算値が `none`
+      - どちらの幅でも、文書の全ての `.mdmark-filter`・`.mdmark-filter-drawer`・`.mdmark-pin`・`.mdmark-col-resize`・`.mdmark-row-toggle`・`.mdmark-row-anchor`・`.mdmark-raw-toggle` と、表のメニューの件数以外の項目の `display` の計算値が `none`
+      - どちらの幅でも、3 列の表の件数の文字 `3 / 3 件を表示` が表示されている
+      - '`afterprint` の後、`button.mdmark-table-menu` の `display` の計算値と矩形が `beforeprint` の前と同じ'
+    test: test_normal_when_table_controls_hidden_in_print
+    refs:
+      - SC-472-58#scenarios[正常シナリオ（表の機能を印刷に出す）]
+  - name: 正常系（階層の表を絞り込んで印刷する）
+    summary: 印刷で、絞り込みに一致する畳んだ行のみを開き、一致しない行を出さない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（文字数の多い表を印刷する）と同じ
+      - name: 絞り込める階層の表を持つ Markdown
+        description: '正常系（階層の表のツールチップとコピー）の表のマーカーに `"columns": {"キー": {"filter": {"type": "text"}}, "説明": {"filter": {"type": "text"}}}` を加えた表と、同じ表に短い値の列を 20 列加えた表を持つ文書'
+        notes: '説明の列は、`aliases[].id` の行のみが `識別子` を含む。列を加えた表は、718px で「列名: 値」の並びになる'
+      - name: Mock
+        description: 正常系（列の幅を変えた表を印刷する）と同じ
+        notes: 紙の幅は 718px と 600px。2 つの表に同じ操作をする
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: キーの列を id で絞り込み、beforeprint・afterprint を送信する
+        M-->>P: 一致した行と祖先の行のみの印刷
+        P->>M: キーの絞り込みを解除して aliases[] を畳み、説明の列を識別子で絞り込む
+        P->>M: beforeprint
+        M->>P: 一致する畳んだ行を開き、一致なしの行を隠す
+        P->>M: afterprint
+        M->>P: 印刷の前の表示に戻す
+        P->>M: 説明の列をどの行にも無い単語で絞り込み、beforeprint を送信する
+        M-->>P: 一致なしの行のみの印刷
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px と 600px のどちらでも、2 つの表とも、キーを `id` で絞り込んだ印刷で `display` の計算値が `none` でない本文の行が `aliases[]` と `aliases[].id` のみ
+      - どちらの幅でも、2 つの表とも、`aliases[]` を畳んで説明を `識別子` で絞り込んだ印刷で `display` の計算値が `none` でない本文の行が `aliases[].id` のみで、`tr.mdmark-table-empty` の `display` の計算値が `none`
+      - '`afterprint` の後、各行と `tr.mdmark-table-empty` の `hidden` が `beforeprint` の前と同じ'
+      - どちらの幅でも、2 つの表とも、どの行にも無い単語で絞り込んだ印刷で `display` の計算値が `none` でない本文の行が `tr.mdmark-table-empty` のみ
+    test: test_normal_when_filtered_tree_printed
+    refs:
+      - SC-472-58#scenarios[正常シナリオ（階層の表を絞り込んで印刷する）]
+  - name: 正常系（印刷の機能がオフの文書の階層の表を印刷する）
+    summary: '`print` がオフのとき、畳んだ行と隠した見本を画面と同じく隠したまま印刷する'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（文字数の多い表を印刷する）と同じ
+      - name: 見本を結んだ Markdown
+        description: 正常系（YAML の見本と連動する）と同じ
+        notes: '`config` は `{ features: { print: false } }`'
+      - name: Mock
+        description: 正常系（文字数の多い表を印刷する）と同じ
+        notes: 紙の幅は 718px と 600px
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown, config })
+        P->>M: aliases[] を畳み、見本を隠す
+        P->>M: beforeprint
+        P->>P: 印刷の media と紙の幅にする
+        M-->>P: 画面と同じ行のみの表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px と 600px のどちらでも、`aliases[]` の子孫の行の `display` の計算値が `none` で、`features` と子の行・`aliases[]` の行の計算値が `none` でない
+      - どちらの幅でも、隠した見本（`.mdmark-tree-example`）の `display` の計算値が `none`
+    test: test_normal_when_tree_printed_without_print_feature
+    refs:
+      - SC-472-58#scenarios[正常シナリオ（印刷の機能がオフの文書の畳んだ階層の行と隠した見本）]
+  - name: 正常系（横に結合したセルの列を隠す・並べ替える）
+    summary: 列を隠す・並べ替えるたびに、表示している列の並びで横の結合を決め直す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 横と縦に結合したセルを持つ Markdown
+        description: '`<!-- table: {"kind": "data", "features": {"columns": {}, "reorder": {}}} -->` で囲んだ、地域・支店・件数・備考の 4 列 4 行の表と、同じ表のマーカーに `"columns": {"備考": {"hidden": true}}` を加えた表を持つ文書'
+        notes: 1 行目は `東日本`・`札幌`・`14`・`あり`、2 行目は `^^`・`仙台`・`<<`・`なし`、3 行目は `西日本`・`福岡`・`9`・`あり`、4 行目は `^^`・`大阪`・`^^`・`なし`。件数の列は `<<` と `^^` の両方を持つ
+      - name: Mock
+        description: 正常系（列を並べ替える）と同じ
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        M->>P: 2 行目の支店と件数を結合した表を描く
+        P->>M: 件数を隠して表示し、支店を隠して表示する
+        M->>P: そのたびに結合し直す
+        P->>M: 件数を備考の後ろへ動かす
+        M->>P: 離れた列にそれぞれの値を出す
+        P->>M: 備考を隠す
+        M->>P: 隣り合った支店と件数を結合する
+        P->>M: 備考を表示し、件数を元の位置へ戻す
+        M->>P: 描いた直後の結合に戻す
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後、どちらの表でも、2 行目の支店のセルが `colspan="2"` を持ち、件数のセルが `hidden` を持つ。3 行目の件数のセルが `rowspan="2"` を持つ
+      - 1 つ目の表の全ての操作の後で、`hidden` でないセルが覆う列と行を数えた各行の列数が、表示している見出しの数と等しく、`備考` の値のセルの左端が備考の見出しの左端と同じ（差が 1px 以内）
+      - 件数を隠した後、2 行目の支店のセルが `仙台` で `colspan` を持たない
+      - 支店を隠した後、2 行目の件数のセルが `仙台` で、`hidden` と `colspan` を持たない
+      - 件数を備考の後ろへ動かした後、2 行目の支店と件数のセルがどちらも `仙台` で、`hidden` と `colspan` を持たない
+      - 続けて備考を隠した後、2 行目の支店のセルが `colspan="2"` を持ち、件数のセルが `hidden` を持つ
+      - 全ての列を表示して元の順に戻した後と、続けて支店の列で降順に並べ替えて元の並びに戻した後、全てのセルの `hidden`・`colspan`・`rowspan` が描いた直後と同じ
+    test: test_normal_when_merged_columns_hidden_and_reordered
+    refs:
+      - SC-472-73#scenarios[正常シナリオ（横に結合したセルの列を隠す・並べ替える）]
+  - name: 正常系（結合した見出しの下の列を隠す）
+    summary: 複数の列をまたぐ見出しの `colspan` を、表示している列の数に合わせる
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 結合した見出しと列の表示を持つ Markdown
+        description: '`<!-- table: {"kind": "data", "features": {"columns": {}}, "header": {"rows": 2}} -->` で囲んだ 4 列 2 行の表を持つ文書'
+        notes: 見出しの 1 行目は `支店`・`実績`（`<<` で 2 列）・`備考`、2 行目は `支店`・`件数`・`金額`・`備考`
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: 件数を隠す
+        M->>P: 実績の見出しを金額の 1 列に合わせる
+        P->>M: 件数を表示し、金額を隠す
+        M->>P: 実績の見出しを件数の 1 列に合わせる
+        P->>M: 件数も隠す
+        M->>P: 実績の見出しを隠す
+        P->>M: 件数と金額を表示する
+        M->>P: 実績の見出しを 2 列に戻す
+      ```
+
+      <!-- /map -->
+    expected:
+      - 件数のみを隠した後と金額のみを隠した後のどちらでも、`実績` の `th` が `hidden` を持たず、左端と右端が表示している方の列の見出しと同じ（差が 1px 以内）
+      - 件数と金額の両方を隠した後、`実績` の `th` が `hidden` を持つ
+      - 全ての操作の後で、見出しの 1 行目の `備考` の `th` の左端が、本文の備考のセルの左端と同じ（差が 1px 以内）
+      - 件数と金額を表示した後、`実績` の `th` の `colspan` が `2`
+    test: test_normal_when_column_under_merged_header_hidden
+    refs:
+      - SC-472-73#scenarios[正常シナリオ（結合した見出しの下の列を隠す）]
+  - name: 正常系（横に結合したセルの列を隠した表を印刷する）
+    summary: 列を隠した・並べ替えた表の印刷で、結合したセルの値を列ごとに正しく出す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（文字数の多い表を印刷する）と同じ
+      - name: 横と縦に結合したセルを持つ Markdown
+        description: 正常系（横に結合したセルの列を隠す・並べ替える）と同じ
+        notes: 1 つ目の表は、印刷の前に支店を隠す
+      - name: Mock
+        description: 正常系（列の幅を変えた表を印刷する）と同じ
+        notes: 紙の幅は 718px と 600px
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: 1 つ目の表の支店を隠す
+        P->>M: beforeprint
+        P->>P: 印刷の media と紙の幅にする
+        M-->>P: 隠した列を除いた表
+        P->>M: afterprint
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px では、どちらの表も、表示されているセルが覆う列と行を数えた各行の列数が、表示している見出しの数と等しい
+      - 600px では、1 つ目の表の 2 行目に、列名と値の組が `地域` と `東日本`・`件数` と `仙台`・`備考` と `なし` の順で出ていて、`支店` が出ていない
+      - 600px では、2 つ目の表の 2 行目に、`支店` と `件数` の値がどちらも `仙台` で出ていて、`備考` が出ていない
+      - '`afterprint` の後、全てのセルの `hidden`・`colspan`・`rowspan` が `beforeprint` の前と同じ'
+    test: test_normal_when_merged_columns_hidden_table_printed
+    refs:
+      - SC-472-58#scenarios[正常シナリオ（表の機能を印刷に出す）]
+      - SC-472-73#scenarios[正常シナリオ（横に結合したセルの列を隠す・並べ替える）]
+  - name: 正常系（見える幅を戻した後もほかの列の幅を保つ）
+    summary: つまみで列を広げた表の見える幅を変えて戻した後と印刷の後に、ほかの列の幅を操作の直後と同じにする
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。描く先の `div` は幅を指定せず、画面の幅に合わせて変わる
+        notes: '`documentKey` を指定する。画面の幅は 1280px と 420px'
+      - name: 列の幅を変えられる表を持つ Markdown
+        description: '`<!-- table: {"kind": "data"} -->` で囲んだ、短い値の 3 列の表と、短い値の 2 列と全角 120 文字の `説明` の列を持つ表を持つ文書'
+        notes: 1 列目のつまみを右へドラッグする。1280px の短い値の表は、ピン止めのボタンを含む幅の合計が表の見える幅を超え、除くと収まる量、420px の表は 150px、`説明` を持つ表は 100px
+      - name: Mock
+        description: 印刷は、`beforeprint` を送信して媒体を `print` にし、媒体を `screen` に戻して `afterprint` を送信することで代える（画面の幅は変えない）。`requestAnimationFrame` は差し替えない
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown, documentKey })
+        P->>M: 1 列目のつまみを右へドラッグする
+        M->>P: ほかの列の幅を保って 1 列目を広げる
+        P->>P: 画面の幅を 1px 狭めて戻し、300px 狭めて戻す
+        M->>P: 全ての列の幅を見える幅で決め、1 列目のみ指定した幅にする
+        P->>M: beforeprint・afterprint
+        P->>M: destroy の後に、同じ documentKey で mount する
+        P->>P: 画面の幅を 1px 狭めて戻す
+        P->>M: 1 列目のつまみをダブルクリックする
+        M->>P: 描いた直後の幅に戻す
+      ```
+
+      <!-- /map -->
+    expected:
+      - どちらの画面の幅・どちらの表でも、1px 狭めて戻した後・300px 狭めて戻した後・印刷の後・描き直して 1px 狭めて戻した後の全ての列の `th` の `offsetWidth` が、ドラッグの直後と同じ（差が 1px 以内）
+      - ダブルクリックの後、全ての列の `th` の `offsetWidth` が、描いた直後と同じ（差が 1px 以内）
+      - 短い値の表の幅の合計が表の見える幅と等しくなる画面の幅の前後 30px を 1px ずつ変えたとき、どの幅でも、続く 2 回の `requestAnimationFrame` での列の幅とピン止めのボタンの `hidden` が同じ
+    test: test_normal_when_resized_table_width_restored
+    refs:
+      - SC-472-58#scenarios[正常シナリオ（列の幅を変えた表を紙の幅に収める）]
+      - SC-472-73#scenarios[正常シナリオ（表の見える幅が変わったら列の幅を再計算する）]
+  - name: 正常系（map の構成図のノードの名前を改行する）
+    summary: ラベルの `<br>` の位置で名前を改行し、ノードの高さを表示する行数に合わせる。図の書き出しでも同じにする
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（map の構成図・状態遷移図で折り返すノードの名前をノードに収めて描く）と同じ
+      - name: 改行を持つラベルの構成図の Markdown
+        description: タイトル「改行の確認」の範囲に、`短い<br>名前`・`配信元の一覧<br>再読み込みする(端末の設定) list<br>行ごとに読み込む(端末の設定) None`・`注文の明細を月ごとに集計する` の 3 つのノードをつないだ `flowchart` を持つ文書
+        notes: 2 つ目のラベルは、`<br>` で分けた 2 行目と 3 行目がノードの幅を超えて折り返す
+      - name: Mock
+        description: 差し替える依存は無い。ブラウザのダウンロードを受け取る
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant B as ブラウザ
+        P->>M: mount({ el, markdown })
+        M->>M: 改行と折り返しの行数からノードの大きさを決める
+        M-->>P: 名前を改行した構成図
+        P->>M: 書き出すボタンの SVG と PNG を押す
+        M->>B: SVG と PNG のファイルを保存させる
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`短い<br>名前` のノードの名前が 2 行で、1 行目の文字が `短い`、2 行目の文字が `名前`'
+      - '`配信元の一覧` で始まるノードの名前で、`再読み込みする` と `行ごとに読み込む` がどちらも行の先頭にある'
+      - 3 つのノードのどれも、名前の最後の行の文字の矩形の下端がノードの下の余白より上にあり、名前の要素の高さが、文字の矩形から数えた行数と行の高さの積と同じ（差が 1px 以内）で、ノードの高さが、その行数の `leafHeight` の値と同じ（差が 1px 以内）
+      - 書き出した SVG をページに配置して描くと、3 つのノードの名前の行ごとの文字が、画面の図と同じ
+      - 書き出した PNG の幅・高さが SVG の `width`・`height` の 2 倍で、`短い<br>名前` のノードの範囲を、SVG を同じ大きさの canvas に描いた画像と比べると、異なる画素が無い
+    test: test_normal_when_map_node_label_has_line_breaks
+    refs:
+      - '#constraints[map の図]'
+      - '#constraints[map の図の書き出し]'
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -13760,7 +14056,7 @@ constraints:
 
       map の図のグループ・ブロックの開閉は、この記録ではなく制約「map の状態の保存」のとおりに描く'
   - item: 印刷で記法を開く
-    constraint: '`print` がオンのとき、`beforeprint` で閉じた `details`（閉じた表・閉じた注意書きと入れ子の注意書きを含む）・閉じたセクション・行の詳細・閉じたツリーのフォルダ・畳んだコードの行・閉じた脚注の一覧・閉じた注記の一覧・畳んだ階層の表の行・隠した YAML の見本を開き、タブの全ての中身をタブ名をタイトルにして縦に並べる。`afterprint` で、開いたものだけをもう一度閉じ、印刷の前に選んでいたタブだけを出す'
+    constraint: '`print` がオンのとき、`beforeprint` で閉じた `details`（閉じた表・閉じた注意書きと入れ子の注意書きを含む）・閉じたセクション・行の詳細・閉じたツリーのフォルダ・畳んだコードの行・閉じた脚注の一覧・閉じた注記の一覧・畳んだ階層の表の行・隠した YAML の見本を開き、タブの全ての中身をタブ名をタイトルにして縦に並べる。`afterprint` で、開いたものだけをもう一度閉じ、印刷の前に選んでいたタブだけを出す。階層の表は、絞り込みに一致する畳んだ行のみを開き、一致しない行は出さない。一致する畳んだ行を開いた表では「一致する行がありません」の行を隠し、`afterprint` で印刷の前の表示に戻す。`print` がオフのときは、畳んだ行と隠した見本を画面と同じく隠したまま印刷する'
   - item: 拡張のマーカー
     constraint: 登録した拡張のマーカーの場所は、拡張の `schema` で `{ options, definition }`（`options` はマーカーの引数の JSON のオブジェクト、`definition` は範囲の中の部品の定義）を検査し、合えば `load` で読み込んだモジュールの `draw` に同じ値で描かせる。引数が JSON のオブジェクトでない（今の書き方の）拡張のマーカーは `schema` も `load` も呼ばず、`render` と同じ記載の警告をその場所に描く。合わなければ記載の警告、読み込めなければ通知ブロックに替える
     notes: docs/interface/IF-472-32.ts
@@ -14439,6 +14735,8 @@ constraints:
 
       決めた幅は各列の見出しのセルに入れ、絞り込み・並べ替え・列の表示の切り替えでは変えず、表の見える幅が変わったとき（`ResizeObserver`）だけ、つまみで幅を指定していない列を再計算する。
 
+      再計算では、どの列の幅も指定していないものとして全ての列の幅を決め、幅を指定した列のみ、指定した幅に置き換える。見出しのボタンの幅にピン止めのボタンを含めるかも、指定した幅を除いて決める。列の表示が同じなら、指定していない列の幅は表の見える幅のみで決まり、見える幅を変えた経緯・印刷の有無・つまみで指定した幅によって変わらない。
+
       印刷では、決めた幅とつまみで変えた幅を適用しない（制約「印刷の表の幅」）。
 
       `resize` の表は、最下段の各列の見出しのセルの右端に、列の幅を変えるつまみ（`span.mdmark-col-resize`。`role="separator"`・`aria-orientation="vertical"`・`tabindex="0"`、`aria-label` が `「{列名}」の列の幅`）を配置する。つまみは配置した時点から `aria-valuenow`・`aria-valuetext`・`aria-valuemin`・`aria-valuemax` を持ち、列の幅を決めた後と、表の見える幅が変わったとき（描く先の要素を document に取り付けて 0 から変わったときを含む）に、全ての列のつまみを下の値で更新する。
@@ -14611,7 +14909,7 @@ constraints:
   - item: フロントマター
     constraint: インターフェース定義『文書をHTML文字列にする』の制約「フロントマター」と同じく、文書の先頭のフロントマターを除外して描き、機能 `frontmatter` がオンのときだけ本文の先頭に閉じた折りたたみを描く。右側の目次・目次・セクションの開閉はフロントマターとその表示を対象にしない。折りたたみの開閉は、印刷の前に開く折り畳みに含める。`update` は差し替えた本文のフロントマターでもう一度決め、折りたたみの開閉は制約「再描画で部品の開閉を保つ」のとおりに描く
   - item: map の図
-    constraint: '`div.mdmark-map`（文書をHTML文字列にする.ts の制約『map の範囲』）を、`flowchart` は入れ子のグループを内側から自動配置したフロー図、`sequenceDiagram` は全ての記法を描いたシーケンス図、`erDiagram` はテーブルを列の行を持つノードにした ER 図（制約『map の ER 図』）、`stateDiagram-v2`・`stateDiagram` は状態をノードにした状態遷移図（制約『map の状態遷移図』）、`classDiagram` はクラスをメンバーの行を持つノードにしたクラス図（制約『map のクラス図』）、`architecture-beta` は service をアイコンを持つノードにしたアーキテクチャ図（制約『map のアーキテクチャ図』）、`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` は要素を種類の行と説明を持つノードにした C4 図（制約『map の C4 図』）、`mindmap` は根を中央に配置して枝を左右の外へ広げる木の配置のマインドマップ（制約『map のマインドマップ』）、`gantt` は日付の軸に沿ったガントチャート（制約『map のガントチャート』）、`timeline` は記載順の軸に沿ったタイムライン（制約『map のタイムライン』）、`gitGraph` はブランチの横の線に commit を記載順に並べた Git グラフ（制約『map の Git グラフ』）、`journey` はタスクを記載順に点数の高さへ並べたジャーニー（制約『map のジャーニー』）、`block-beta` は `columns` の格子に記載順に並べたブロック図（制約『map のブロック図』）にして、`figure.mdmark-diagram[data-diagram="map"]` の図の枠に入れる。図の枠は置き場所の幅いっぱい（右側の目次をピン止めしていないときは右端の線の手前、ピン止めしたときはパネルの手前）に広げ、本文の幅との切り替えのボタン、凡例、範囲と更新日を出さない。倍率は 1 より小さくしない。ノードの大きさは描いた中身を測って決め、大きさが変わったら再配置する。種類を持たないノードは種類の行の高さを空けず、名前をノードの上下の中央に描く。シーケンス図の `actor` の参加者は、設定の `map.kinds.actor` があればその種類で、無ければ lucide の人のアイコンを持つ既定の種類で描く。`data-map-plain` を持つ範囲の外の map の図も、この制約と map の制約を範囲と同じく適用する'
+    constraint: '`div.mdmark-map`（文書をHTML文字列にする.ts の制約『map の範囲』）を、`flowchart` は入れ子のグループを内側から自動配置したフロー図、`sequenceDiagram` は全ての記法を描いたシーケンス図、`erDiagram` はテーブルを列の行を持つノードにした ER 図（制約『map の ER 図』）、`stateDiagram-v2`・`stateDiagram` は状態をノードにした状態遷移図（制約『map の状態遷移図』）、`classDiagram` はクラスをメンバーの行を持つノードにしたクラス図（制約『map のクラス図』）、`architecture-beta` は service をアイコンを持つノードにしたアーキテクチャ図（制約『map のアーキテクチャ図』）、`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` は要素を種類の行と説明を持つノードにした C4 図（制約『map の C4 図』）、`mindmap` は根を中央に配置して枝を左右の外へ広げる木の配置のマインドマップ（制約『map のマインドマップ』）、`gantt` は日付の軸に沿ったガントチャート（制約『map のガントチャート』）、`timeline` は記載順の軸に沿ったタイムライン（制約『map のタイムライン』）、`gitGraph` はブランチの横の線に commit を記載順に並べた Git グラフ（制約『map の Git グラフ』）、`journey` はタスクを記載順に点数の高さへ並べたジャーニー（制約『map のジャーニー』）、`block-beta` は `columns` の格子に記載順に並べたブロック図（制約『map のブロック図』）にして、`figure.mdmark-diagram[data-diagram="map"]` の図の枠に入れる。図の枠は置き場所の幅いっぱい（右側の目次をピン止めしていないときは右端の線の手前、ピン止めしたときはパネルの手前）に広げ、本文の幅との切り替えのボタン、凡例、範囲と更新日を出さない。倍率は 1 より小さくしない。ノードの大きさは描いた中身を測って決め、大きさが変わったら再配置する。種類を持たないノードは種類の行の高さを空けず、名前をノードの上下の中央に描く。`flowchart` のノードの名前は、ラベルの `<br>` の位置で改行し、ノードの高さを表示する行数に合わせる（図の書き出しでも同じ）。シーケンス図の `actor` の参加者は、設定の `map.kinds.actor` があればその種類で、無ければ lucide の人のアイコンを持つ既定の種類で描く。`data-map-plain` を持つ範囲の外の map の図も、この制約と map の制約を範囲と同じく適用する'
     notes: 外観はモック `docs/mock/pages/document/445/a-map/` と `docs/mock/components/map-kinds/`（確認ログ）。配置の方式はライブラリ本体.md の `## PoC 結果`。`map.node_fit` の既定と、ノードの種類のプリセットを持たないことは確認ログの決定
   - item: map の強調
     constraint: '線のホバー・シーケンス図の参加者の箱とライフラインのホバー・案内・再生・ノードと参加者の選択では、強調する要素の表示は変えず、ほかのノード・線・ラベル・ライフラインを薄い表示にし、強調する線の上をデータの印が流れ続ける（両向きの線は両方へ）。選択の強調は案内・再生の強調より優先する。シーケンス図の参加者の箱かライフラインのホバーは、その参加者を 1 人選んだときと同じ要素を強調し、選択を変えない。選択を解いた直後は、ポインターをその箱・ライフラインの外へ動かすまでホバーの強調を出さない。読者が始めたデータの印は `prefers-reduced-motion` でも流す。薄い表示は、文字を持つ要素（ノード・グループ・線のラベル・多重度・参加者の見出し・項目）を `opacity` で薄くせず、文字を本文の文字色と背景の色を 68% : 32% で混ぜた色にし、枠と面も背景の色と混ぜる（どのテーマのライトとダークでも、文字の背景に対するコントラストを 4.5:1 以上にする）。文字を持たない線・ライフライン・関係の端の形状は `opacity` 0.25 にする。中へ入ったときに外側に残す要素（`map-faded`）の文字も同じ薄い表示にする'
@@ -15107,6 +15405,24 @@ constraints:
 
       `afterprint` で測定の結果を取り除き、列の幅（つまみで変えた幅を含む）を印刷の前と同じにする。
     notes: 外観はモック `docs/mock/pages/document/1016/c-grid/`。段の並びと、狭い紙の縦 1 列の並びは、ユーザーが確認ログで決定した。短い値の列を折り返さないのは、日本語が 1 文字ごとに折り返せるため、折り返すと列が 1 文字の幅まで細くなるため
+  - item: 印刷で出さない表の操作
+    constraint: '印刷の媒体では、全ての表（CSV の表・階層の表・「列名: 値」の並びの表を含む）で、表のメニューのボタン・表のメニューの件数以外の項目・絞り込みのボタンとドロワー・ピン止めのボタン・列の幅のつまみ・行の詳細の開閉のボタン・行へのリンクのマーカー・「表で表示」のボタンの `display` の計算値を `none` にする。画面の媒体での表示は変えない'
+  - item: 横に結合したセルと列の表示・並び
+    constraint: |-
+      `<<` で横に結合した範囲は、列を隠す・表示する・並べ替えるたびに、表示している列の今の並びで結合し直す。
+
+      | 範囲の列の並び | 表示 |
+      | --- | --- |
+      | 隣り合う | 隣り合う列ごとに 1 つに結合する。最も左のセルに、隣り合う列の数の `colspan` を付け、続くセルを `hidden` にする |
+      | 離れる | 離れた列ごとに、そのセルが持つ値を表示する。1 列のみのセルには `colspan` を付けない |
+      | 範囲の一部の列を隠した | 残りの列のみで、上の 2 行のとおりに結合する。隠した列は並びに数えず、間の列を隠して隣り合った列は結合する |
+      | 範囲の全ての列を隠した | どのセルも表示しない |
+
+      多段の見出しの、複数の列をまたぐ見出しのセルも、範囲のうち表示している列の数を `colspan` にし、範囲の全ての列を隠したときのみ `hidden` にする。
+
+      `data-merge-columns` の縦の再結合は、横に結合する範囲のセルを対象にしない（離れて表示している間も同じ）。行の並べ替え・絞り込み・ページの切り替えでは、横の結合を変えない。
+
+      全ての列を表示して元の順に戻すと、描いた直後の結合に戻る。操作を取り外した後も、描いた直後の結合に戻す
 test_file: tests/integration/lib/mount.browser.test.ts
 tags:
   - name: action:描画
