@@ -8,6 +8,7 @@ import type { MapKind, MapLine, ResolvedMapConfig } from "./map/spec.ts";
 import { isRecord } from "./shared/narrow.logic.ts";
 import { featureDefaults } from "./syntax-definitions.ts";
 import {
+  DEFAULT_COLUMN_MAX_RATIO,
   DEFAULT_LONG_COLUMN_MIN_EM,
   DEFAULT_TABLE_PIN_MODE,
 } from "./table/table.logic.ts";
@@ -30,8 +31,13 @@ export type MdmarkConfig = {
   media?: { width?: string; "max-height"?: string };
   /** コードブロックとファイルツリーの設定。`wrap` はマーカーの無いブロックを描いた直後に折り返すか。読み込めない値も受けて `resolveConfig` が `false` にするため、型は `unknown` */
   code?: { wrap?: unknown };
-  /** 表の設定。`pin` はピン止めの動き（`each` / `through`）。知らない値も受けて `resolveConfig` が `each` にするため、型は `string`。`pin_default` は描いた直後に既定の列を留めるか。読み込めない値も受けて `resolveConfig` が `false` にするため、型は `unknown` */
-  table?: { pin?: string; pin_default?: unknown; long_column_min?: unknown };
+  /** 表の設定。`pin` はピン止めの動き（`each` / `through`）。知らない値も受けて `resolveConfig` が `each` にするため、型は `string`。`pin_default` は描いた直後に既定の列を留めるか。読み込めない値も受けて `resolveConfig` が `false` にするため、型は `unknown`。`long_column_min` は長文の列の最小の幅（em）、`column_max_ratio` は 1 列の幅の上限を決める、表の見える幅に掛ける割合。どちらも読み込めない値も受けて `resolveConfig` が既定にする */
+  table?: {
+    pin?: string;
+    pin_default?: unknown;
+    long_column_min?: unknown;
+    column_max_ratio?: unknown;
+  };
   /** 配色のテーマの名前（`COLOR_THEMES` のどれか）。知らない値も受けて `resolveConfig` が `DEFAULT_COLOR_THEME` にするため、型は `string` */
   colorTheme?: string;
   /** 配色の明暗（`COLOR_SCHEMES` のどれか）。知らない値も受けて `resolveConfig` が `DEFAULT_COLOR_SCHEME` にするため、型は `string` */
@@ -150,8 +156,13 @@ export type ResolvedConfig = {
   media: { width: string | undefined; maxHeight: string | undefined };
   /** `wrap` は設定の `code.wrap` が `true` のときだけ `true`、それ以外は `false` */
   code: { wrap: boolean };
-  /** `pin` は設定の `table.pin` が `through` のときだけ `through`、それ以外は `each`。`pinDefault` は設定の `table.pin_default` が `true` のときだけ `true`、それ以外は `false`。`longColumnMin` は設定の `table.long_column_min` が 0 より大きい有限の数ならその値、それ以外は `DEFAULT_LONG_COLUMN_MIN_EM` */
-  table: { pin: TablePinMode; pinDefault: boolean; longColumnMin: number };
+  /** `pin` は設定の `table.pin` が `through` のときだけ `through`、それ以外は `each`。`pinDefault` は設定の `table.pin_default` が `true` のときだけ `true`、それ以外は `false`。`longColumnMin` は設定の `table.long_column_min` が 0 より大きい有限の数ならその値、それ以外は `DEFAULT_LONG_COLUMN_MIN_EM`。`columnMaxRatio` は設定の `table.column_max_ratio` が 0 より大きく 1 以下の数ならその値、それ以外は `DEFAULT_COLUMN_MAX_RATIO` */
+  table: {
+    pin: TablePinMode;
+    pinDefault: boolean;
+    longColumnMin: number;
+    columnMaxRatio: number;
+  };
   /** 設定の `colorTheme` が `COLOR_THEMES` にあればその値、それ以外は `DEFAULT_COLOR_THEME` */
   colorTheme: ColorTheme;
   /** 設定の `colorScheme` が `COLOR_SCHEMES` にあればその値、それ以外は `DEFAULT_COLOR_SCHEME` */
@@ -308,7 +319,7 @@ const urlOr = ({
   return typeof url === "string" ? url : fallback;
 };
 
-/** 表の設定。ピン止めの動きは through だけを受け、他の値は each にする。既定の列を留めるかは true だけを受け、他の値は false にする。長文の列の最小の幅は、0 より大きい有限の数だけを受け、他の値は既定にする */
+/** 表の設定。ピン止めの動きは through だけを受け、他の値は each にする。既定の列を留めるかは true だけを受け、他の値は false にする。長文の列の最小の幅は、0 より大きい有限の数だけを、1 列の幅の上限の割合は 0 より大きく 1 以下の数だけを受け、他の値は既定にする */
 const resolveTable = (
   table: MdmarkConfig["table"],
 ): ResolvedConfig["table"] => {
@@ -317,10 +328,15 @@ const resolveTable = (
     typeof requestedMin === "number" &&
     Number.isFinite(requestedMin) &&
     requestedMin > 0;
+  const ratio = table?.column_max_ratio;
   return {
     pin: table?.pin === "through" ? "through" : DEFAULT_TABLE_PIN_MODE,
     pinDefault: table?.pin_default === true,
     longColumnMin: valid ? requestedMin : DEFAULT_LONG_COLUMN_MIN_EM,
+    columnMaxRatio:
+      typeof ratio === "number" && ratio > 0 && ratio <= 1
+        ? ratio
+        : DEFAULT_COLUMN_MAX_RATIO,
   };
 };
 

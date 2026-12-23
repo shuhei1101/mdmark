@@ -1566,3 +1566,53 @@ export const TransparentPageBgFilter: Story = {
     openFilter: 4,
   },
 };
+
+export const CappedColumns: Story = {
+  name: "CappedColumns",
+  ...PHONE_VIEWPORT,
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","resize"]',
+    columns: '["名前","説明","状態","参照先","補足"]',
+    rows: '[["表の幅","描画を速くするために、見出しの列ごとの幅を描いた後に一度だけ測り、表の見える幅が変わったときだけ列の幅を再計算する。並べ替え・絞り込み・列の表示の切り替えでは列の幅を変えない","完了","https://example.com/docs/table/column-width/cap-to-visible-width/2026-12-22","狭い画面で文章の列を横に動かさずに読めるよう、見える幅を超える列のみを狭めて折り返す"]]',
+    long: "[1,4]",
+    widthRanges: '[{"column":4,"min":40}]',
+    overflow: true,
+    capped: "[1,3,4]",
+    autoWidths:
+      '[{"column":0,"width":96},{"column":1,"width":280},{"column":2,"width":96},{"column":3,"width":280},{"column":4,"width":280}]',
+  },
+};
+
+export const CappedFits: Story = {
+  name: "CappedFits",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","resize"]',
+    columns: '["名前","説明"]',
+    rows: '[["表の幅","描画を速くするために、見出しの列ごとの幅を描いた後に一度だけ測り、表の見える幅が変わったときだけ列の幅を再計算する。並べ替え・絞り込み・列の表示の切り替えでは列の幅を変えない"]]',
+    long: "[1]",
+    overflow: false,
+    capped: "[1]",
+    autoWidths: '[{"column":0,"width":96},{"column":1,"width":584}]',
+  },
+};
+
+export const CappedWidened: Story = {
+  name: "CappedWidened",
+  ...PHONE_VIEWPORT,
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","resize"]',
+    columns: '["名前","説明","状態","参照先","補足"]',
+    rows: '[["表の幅","描画を速くするために、見出しの列ごとの幅を描いた後に一度だけ測り、表の見える幅が変わったときだけ列の幅を再計算する。並べ替え・絞り込み・列の表示の切り替えでは列の幅を変えない","完了","https://example.com/docs/table/column-width/cap-to-visible-width/2026-12-22","狭い画面で文章の列を横に動かさずに読めるよう、見える幅を超える列のみを狭めて折り返す"]]',
+    long: "[1,4]",
+    widthRanges: '[{"column":4,"min":40}]',
+    overflow: true,
+    capped: "[1,3,4]",
+    widths: '[{"column":1,"width":480}]',
+    autoWidths:
+      '[{"column":0,"width":96},{"column":2,"width":96},{"column":3,"width":280},{"column":4,"width":280}]',
+  },
+};

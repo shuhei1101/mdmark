@@ -48,7 +48,12 @@ export type MdmarkTableColumn = {
   addInput?: boolean;
   /** 編集を始めたときの入力位置（省くと要素の `editCaret`） */
   editCaret?: MdmarkTableEditCaret;
+  /** `true` の列は、行の値によらず値の配列の列にする（値ごとのチップと、どれかを含む・全てを含むの絞り込み） */
+  multiValue?: boolean;
 };
+
+/** 並べ替え・絞り込み・ページ分けの担当（`element` は表の部品が全ての行を処理し、`app` はアプリが処理した 1 ページ分の行を指定する） */
+export type MdmarkTableRowProcessing = "element" | "app";
 
 /** 編集を始めたときの入力位置（`select` は値を全て選ぶ、`pointer` は押した位置の文字の間に置く） */
 export type MdmarkTableEditCaret = "select" | "pointer";
@@ -447,9 +452,16 @@ const columnIssue = ({
           reason: " に関数を指定してください。",
         })
       : undefined;
+  const multiValueIssue = isOptionalBoolean(column["multiValue"])
+    ? undefined
+    : issueOf({
+        path: `${path}.multiValue`,
+        reason: " に真偽値を指定してください。",
+      });
   return (
     identityIssue({ column, path, seen }) ??
     flagsIssue({ column, path, index }) ??
+    multiValueIssue ??
     displayIssue({ column, path, index }) ??
     filterIssue({ filter: column["filter"], path: `${path}.filter` }) ??
     renderIssue ??
@@ -763,6 +775,87 @@ export const checkTableState = (state: unknown): TableSpecIssue | undefined => {
   return bad ? stateIssue(`state.filters.${bad[0]}`) : undefined;
 };
 
+/** アプリが行を処理する表の、絞り込みの候補を持たない列の誤り（候補は行の値から作れない） */
+const appOptionsIssue = (columns: unknown[]): TableSpecIssue | undefined => {
+  const index = columns.findIndex((column) => {
+    const filter = isObject(column) ? column["filter"] : undefined;
+    return (
+      isObject(column) &&
+      isObject(filter) &&
+      (filter["type"] === "select" || column["multiValue"] === true) &&
+      filter["options"] === undefined
+    );
+  });
+  return index < 0
+    ? undefined
+    : issueOf({
+        path: `columns[${String(index)}].filter.options`,
+        reason:
+          " に絞り込みの候補を文字列の配列で指定してください。`rowProcessing` が `app` の表は、行の値から候補を作りません。",
+      });
+};
+
+/** アプリが行を処理する表の、文字列の配列の値を持つのに `multiValue` が `true` でない列の誤り */
+const appMultiValueIssue = ({
+  columns,
+  rows,
+}: {
+  columns: unknown[];
+  rows: unknown[];
+}): TableSpecIssue | undefined => {
+  const index = columns.findIndex(
+    (column) =>
+      isObject(column) &&
+      column["multiValue"] !== true &&
+      rows.some(
+        (row) =>
+          isObject(row) &&
+          isObject(row["values"]) &&
+          Array.isArray(row["values"][String(column["key"])]),
+      ),
+  );
+  return index < 0
+    ? undefined
+    : issueOf({
+        path: `columns[${String(index)}].multiValue`,
+        reason:
+          " に `true` を指定してください。値が文字列の配列の行があります。",
+      });
+};
+
+/** 行の処理の担当と、アプリが行を処理する表だけに要る指定の誤り */
+const rowProcessingIssue = ({
+  columns,
+  rows,
+  rowProcessing,
+  totalRows,
+}: {
+  columns: unknown;
+  rows: unknown;
+  rowProcessing?: unknown;
+  totalRows?: unknown;
+}): TableSpecIssue | undefined => {
+  if (rowProcessing === undefined || rowProcessing === "element") {
+    return undefined;
+  }
+  if (rowProcessing !== "app") {
+    return issueOf({
+      path: "rowProcessing",
+      reason: " に `element` か `app` を指定してください。",
+    });
+  }
+  if (!Number.isInteger(totalRows) || Number(totalRows) < 0) {
+    return issueOf({
+      path: "totalRows",
+      reason:
+        " に、絞り込んだ後の全てのページの行の数を 0 以上の整数で指定してください。",
+    });
+  }
+  return Array.isArray(columns) && Array.isArray(rows)
+    ? (appOptionsIssue(columns) ?? appMultiValueIssue({ columns, rows }))
+    : undefined;
+};
+
 /** `columns`・`rows`・`features` を確認し、最初に見つけた誤りを返却する（誤りが無ければ `undefined`） */
 export const checkTableSpec = (spec: {
   columns: unknown;
@@ -771,6 +864,8 @@ export const checkTableSpec = (spec: {
   state?: unknown;
   editCaret?: unknown;
   pageSize?: unknown;
+  rowProcessing?: unknown;
+  totalRows?: unknown;
 }): TableSpecIssue | undefined =>
   columnsIssue(spec.columns) ??
   rowsIssue(spec.rows) ??
@@ -789,7 +884,8 @@ export const checkTableSpec = (spec: {
     : issueOf({
         path: "pageSize",
         reason: " に 1 以上の整数を指定してください。",
-      }));
+      })) ??
+  rowProcessingIssue(spec);
 
 /** 行の値をセルに出す文字にする（文字列の配列は `, ` でつなぐ） */
 export const cellText = (
@@ -1072,19 +1168,27 @@ export const toTableOptions = ({
   spec,
   pinned,
   pageSize,
+  rowProcessing = "element",
+  totalRows,
 }: {
   spec: TableSpec;
   pinned?: string[] | undefined;
   /** 1 ページの行数（省くと区切らない） */
   pageSize?: number | undefined;
+  /** 並べ替え・絞り込み・ページ分けの担当 */
+  rowProcessing?: MdmarkTableRowProcessing | undefined;
+  /** アプリが行を処理する表の、全てのページの行の数 */
+  totalRows?: number | undefined;
 }): TableOptions => {
+  const isApp = rowProcessing === "app";
   const { columns, rows } = spec;
   const features = featuresOf({ spec, pinned });
   const long = findLongColumns(columnLinesOf(spec));
   const arrayColumns = positionsOf({
     columns,
     match: (column) =>
-      rows.some((row) => Array.isArray(row.values[column.key])),
+      column.multiValue === true ||
+      (!isApp && rows.some((row) => Array.isArray(row.values[column.key]))),
   });
   const filters: TableFilter[] = columns.flatMap((...[column, index]) => {
     if (!column.filter) {
@@ -1101,7 +1205,9 @@ export const toTableOptions = ({
         },
       ];
     }
-    const kind = column.filter.type ?? defaultFilterKind(long.includes(index));
+    const kind =
+      column.filter.type ??
+      defaultFilterKind(isApp ? options === undefined : long.includes(index));
     return [
       {
         column: index,
@@ -1136,7 +1242,10 @@ export const toTableOptions = ({
     columns: columns.map((column) => escapeHtml(column.title)),
     columnKeys: columns.map((column) => column.key),
     rows: rows.map((row) =>
-      columns.map((column) => cellHtml(row.values[column.key])),
+      columns.map((column) => {
+        const value = row.values[column.key];
+        return cellHtml(column.multiValue ? arrayValueOf(value) : value);
+      }),
     ),
     rowKeys: rows.map((row) => row.key),
     filters,
@@ -1145,7 +1254,8 @@ export const toTableOptions = ({
     noSort: features.includes("sort")
       ? [
           ...new Set([
-            ...findNoSortColumns({ long, sorts: [] }),
+            // アプリが並べ替える表は、長文の列にも並べ替えのボタンを出す
+            ...(isApp ? [] : findNoSortColumns({ long, sorts: [] })),
             ...positionsOf({
               columns,
               match: (column) => column.sortable === false,
@@ -1153,7 +1263,7 @@ export const toTableOptions = ({
           ]),
         ].sort((...[a, b]) => a - b)
       : [],
-    ...sortOrderOptionsOf({ columns, features }),
+    ...(isApp ? {} : sortOrderOptionsOf({ columns, features })),
     ...narrowOptionsOf(columns),
     ...(pin.length > 0 ? { pin } : {}),
     hide: positionsOf({ columns, match: (column) => column.hidden === true }),
@@ -1197,6 +1307,12 @@ export const toTableOptions = ({
     ),
     ...(pageSize === undefined
       ? {}
-      : { pager: { page: 1, pageSize, total: rows.length } }),
+      : {
+          pager: {
+            page: 1,
+            pageSize,
+            total: isApp ? (totalRows ?? 0) : rows.length,
+          },
+        }),
   };
 };

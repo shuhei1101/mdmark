@@ -556,6 +556,7 @@ export const columnWidthLimit = ({
   widths,
   pinned,
   column,
+  natural = 0,
 }: {
   /** 表を包む要素の `clientWidth` */
   visibleWidth: number;
@@ -567,9 +568,11 @@ export const columnWidthLimit = ({
   pinned: number[];
   /** 幅を変える列の位置 */
   column: number;
+  /** その列の最も長い行が折り返さずに収まる幅（px） */
+  natural?: number | undefined;
 }): number => {
-  if (!overflowing) {
-    return visibleWidth;
+  if (!overflowing || !pinned.includes(column)) {
+    return Math.max(visibleWidth, natural);
   }
   const others = [...new Set(pinned)]
     .filter((item) => item !== column)
@@ -582,6 +585,9 @@ export const LONG_COLUMN_CHARS = 20;
 
 /** 設定の `table.long_column_min` が無いか読み込めないときの、長文の列の最小の幅（em） */
 export const DEFAULT_LONG_COLUMN_MIN_EM = 45;
+
+/** 設定の `table.column_max_ratio` が無いか読み込めないときの、1 列の幅の上限を決める割合（表の見える幅に掛ける） */
+export const DEFAULT_COLUMN_MAX_RATIO = 0.8;
 
 /** 数値（`,`・`.`・`%` を含む）の文字 */
 const NUMBER_TEXT = /^[-+]?[\d,.]+%?$/;
@@ -642,9 +648,9 @@ export const findNoSortColumns = ({
   return [...columns].sort((...[a, b]) => a - b);
 };
 
-/** `filter.type` を省いた列の絞り込みの種類。長文の列なら `text`、ほかは `select` */
-export const defaultFilterKind = (long: boolean): FilterKind =>
-  long ? "text" : "select";
+/** `filter.type` を省いた列の絞り込みの種類。候補から選べない列（長文の列・候補を持たない列）なら `text`、ほかは `select` */
+export const defaultFilterKind = (unselectable: boolean): FilterKind =>
+  unselectable ? "text" : "select";
 
 /** 列の折り返すかと最小の幅・望む幅（px） */
 export type ColumnBounds = { wraps: boolean; min: number; wanted: number };
@@ -722,22 +728,112 @@ const shareRest = ({
   }
 };
 
-/** 列ごとの最小の幅・望む幅と表の見える幅から、列の幅（px）と横にスクロールさせるかを返却する */
+/** 上限まで狭めた列へ、残りの幅を狭める前の幅の比で分ける。狭める前の幅を超える列はその幅で止めて、止めた列を除いた残りを分け直す */
+const shareCappedRest = ({
+  columns,
+  rest,
+  widths,
+}: {
+  columns: Array<{ index: number; min: number }>;
+  rest: number;
+  /** 上限まで狭めた幅。余りを加えた幅に書き換える */
+  widths: number[];
+}): void => {
+  let open = columns;
+  let left = rest;
+  while (open.length > 0) {
+    const total = open.reduce((...[sum, column]) => sum + column.min, 0);
+    const widened = open.map((column) => ({
+      ...column,
+      width: (widths[column.index] ?? 0) + (left * column.min) / total,
+    }));
+    const stopped = widened.filter((column) => column.width > column.min);
+    if (stopped.length === 0) {
+      for (const column of widened) {
+        widths[column.index] = column.width;
+      }
+      return;
+    }
+    for (const column of stopped) {
+      left -= column.min - (widths[column.index] ?? 0);
+      widths[column.index] = column.min;
+    }
+    const indexes = new Set(stopped.map((column) => column.index));
+    open = open.filter((column) => !indexes.has(column.index));
+  }
+};
+
+/** 幅を分ける列 1 つ */
+export type DistributedColumn = ColumnBounds & {
+  /** 読者がつまみで幅を変えた列か（`wanted` の幅のまま分けない） */
+  fixed?: boolean;
+  /** 上限まで狭めてよい列か */
+  cappable?: boolean;
+  /** 狭める下限（px） */
+  floor?: number;
+  /** 幅を指定していない場合の最小の幅（px。省くと `min`） */
+  natural?: number;
+};
+
+/** 見える幅を超える表の、上限を超える列の位置。`fixed` の列も幅を指定していない場合の幅で数える */
+const cappedColumnsOf = ({
+  columns,
+  available,
+  cap,
+}: {
+  columns: DistributedColumn[];
+  available: number;
+  cap: number;
+}): number[] => {
+  const naturals = columns.map((column) => column.natural ?? column.min);
+  if (naturals.reduce((...[sum, width]) => sum + width, 0) <= available) {
+    return [];
+  }
+  return columns.flatMap((...[column, index]) =>
+    column.cappable && (naturals[index] ?? 0) > cap ? [index] : [],
+  );
+};
+
+/** 列ごとの最小の幅・望む幅と表の見える幅から、列の幅（px）と横にスクロールさせるかと、上限まで狭める列の位置を返却する */
 export const distributeColumnWidths = ({
   columns,
   available,
+  cap,
 }: {
-  columns: Array<ColumnBounds & { fixed?: boolean }>;
+  columns: DistributedColumn[];
   available: number;
-}): { widths: number[]; overflow: boolean } => {
+  /** 1 列の幅の上限（px。省くと狭めない） */
+  cap?: number;
+}): { widths: number[]; overflow: boolean; capped: number[] } => {
+  const capped =
+    cap === undefined ? [] : cappedColumnsOf({ columns, available, cap });
   const minimum = columns.reduce((...[sum, column]) => sum + column.min, 0);
   if (minimum > available) {
-    return { widths: columns.map((column) => column.min), overflow: true };
+    const narrowed = capped.flatMap((index) => {
+      const column = columns[index];
+      return column && !column.fixed ? [{ index, min: column.min }] : [];
+    });
+    const widths = columns.map((column) => column.min);
+    for (const { index, min } of narrowed) {
+      // 下限が狭める前の幅より広い列は、狭める前の幅より広げない
+      widths[index] = Math.min(
+        min,
+        Math.max(cap ?? 0, columns[index]?.floor ?? 0),
+      );
+    }
+    const rest = available - widths.reduce((...[sum, width]) => sum + width, 0);
+    if (rest < 0) {
+      return { widths, overflow: true, capped };
+    }
+    shareCappedRest({ columns: narrowed, rest, widths });
+    return { widths, overflow: false, capped };
   }
+  // 収まる表は狭めない。読者が幅を変えた列は、折り返しを変えないよう上限を超える列のまま残す
+  const kept = capped.filter((index) => columns[index]?.fixed);
   const widths = columns.map((column) => column.wanted);
   const wanted = widths.reduce((...[sum, width]) => sum + width, 0);
   if (wanted <= available) {
-    return { widths, overflow: false };
+    return { widths, overflow: false, capped: kept };
   }
   const wrapping = columns.flatMap((...[column, index]) =>
     column.wraps && !column.fixed
@@ -748,7 +844,7 @@ export const distributeColumnWidths = ({
     .filter((column) => !column.wraps || column.fixed)
     .reduce((...[sum, column]) => sum + column.wanted, 0);
   shareRest({ wrapping, rest: available - fixed, widths });
-  return { widths, overflow: false };
+  return { widths, overflow: false, capped: kept };
 };
 
 /** 列が属する結合した見出しの範囲とピン止めの側 */

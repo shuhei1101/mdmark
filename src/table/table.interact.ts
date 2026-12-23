@@ -13,6 +13,7 @@ import {
   compareCells,
   compareSortCells,
   computeTotal,
+  DEFAULT_COLUMN_MAX_RATIO,
   DEFAULT_LONG_COLUMN_MIN_EM,
   FILTER_KINDS,
   type FilterKind,
@@ -47,6 +48,7 @@ import {
   renderTablePager,
   renderTableTools,
   renderTotalRows,
+  type TableMenuCount,
   type TableTotal,
   updateTableMenuButton,
 } from "./table.part.ts";
@@ -344,7 +346,21 @@ const pageControls = new WeakMap<
   {
     setPage: (page: number) => void;
     revealRow: (row: HTMLTableRowElement) => boolean;
+    /** アプリが行を処理する表で、今のページが `wanted` と違えば（全ページ数を超えて最後のページに合わせた）通知する */
+    notifyClamped: (wanted: number) => void;
   }
+>();
+
+/** アプリが行を処理する表の、本文の行と全体の件数を置き換える関数（`div.mdmark-table` ごと） */
+const rowReplacers = new WeakMap<
+  HTMLElement,
+  (options: Omit<ReplaceRowsOptions, "wrapper">) => void
+>();
+
+/** 列の幅を決めた後に 1 回だけ呼ぶ関数を受け取る関数（`div.mdmark-table` ごと。決めた後の表はその場で呼ぶ） */
+const widthDecisions = new WeakMap<
+  HTMLElement,
+  (callback: () => void) => void
 >();
 
 /** ページで区切る本文の行（絞り込みで隠れた行を除く）を今の並びで返却する */
@@ -416,13 +432,17 @@ const createPaging = ({
   table,
   pager,
   tree,
-  originalRows,
+  rowsOf,
+  totalRows,
 }: {
   table: HTMLTableElement;
   pager: HTMLElement | null;
   /** 階層の表か */
   tree: boolean;
-  originalRows: HTMLTableRowElement[];
+  /** 本文の行を返却する */
+  rowsOf: () => HTMLTableRowElement[];
+  /** アプリが行を処理する表の全体の件数を返却する（ほかの表は `undefined`） */
+  totalRows: () => number | undefined;
 }): Paging => {
   if (!pager || tree) {
     return { pageSize: 1, current: () => 1, apply: () => undefined };
@@ -434,17 +454,17 @@ const createPaging = ({
     current: () => page,
     apply: (next) => {
       const rows = pageableRows(table);
-      const range = tablePageRange({
-        total: rows.length,
-        pageSize,
-        page: next,
-      });
+      const appTotal = totalRows();
+      const total = appTotal ?? rows.length;
+      const range = tablePageRange({ total, pageSize, page: next });
       page = range.page;
-      markPageRows({
-        rows: originalRows,
-        inPage: new Set(rows.slice(range.first - 1, range.last)),
-      });
-      updatePager({ pager, value: { page, pageSize, total: rows.length } });
+      if (appTotal === undefined) {
+        markPageRows({
+          rows: rowsOf(),
+          inPage: new Set(rows.slice(range.first - 1, range.last)),
+        });
+      }
+      updatePager({ pager, value: { page, pageSize, total } });
     },
   };
 };
@@ -1135,6 +1155,9 @@ const attachTable = ({
     pinMode: TablePinMode;
     pinDefault: boolean;
     longColumnMin: number;
+    columnMaxRatio: number;
+    /** アプリが行を処理する表の全体の件数（ほかの表は `undefined`） */
+    appTotal: number | undefined;
     partStates: PartStates | undefined;
     followHash: boolean;
     onStateChange: (() => void) | undefined;
@@ -1288,7 +1311,11 @@ const attachTable = ({
   const columnOf = (cell: HTMLTableCellElement | null | undefined): number =>
     cell ? headCells.indexOf(cell) : -1;
   const tbody = table.tBodies[0];
-  const originalRows = bodyRows(table);
+  let originalRows = bodyRows(table);
+  // アプリが行を処理する表の全体の件数。ほかの表は持たない
+  let totalRows = options.appTotal;
+  /** 並べ替え・絞り込み・ページ分けをアプリが行う表か */
+  const isApp = totalRows !== undefined;
   // URL の `#ID` の指す行へ移るか
   const followRows = followHash && features.includes("rowlink");
   numberCells({ rows: originalRows, headColumns });
@@ -1309,9 +1336,8 @@ const attachTable = ({
   // 階層の表は、キーの列の絞り込み・開閉・行の選択を階層の操作に任せる
   const { treeColumn, tree } = treeOf({ wrapper, partStates });
   /** 件数に数える本文の行（階層の表の補った行を除く） */
-  const countedRows = originalRows.filter(
-    (row) => !row.classList.contains("is-virtual"),
-  );
+  const countedRows = (): HTMLTableRowElement[] =>
+    originalRows.filter((row) => !row.classList.contains("is-virtual"));
   // 見出しのボタンを配置する前の列名（列の表示のメニューとコピーの見出しの行に使用する）
   const labels = headCells.map((cell) => visibleText(cell));
   const shownCalcs = new Set<TotalCalc>(totalSpecs.map((total) => total.calc));
@@ -1381,15 +1407,18 @@ const attachTable = ({
   };
 
   // ─── ページで区切る（階層の表は区切らない） ───
+  const pager = ownElement({
+    type: HTMLElement,
+    wrapper,
+    selector: ".mdmark-table-pager",
+  });
+  const hasPager = pager !== null;
   const paging = createPaging({
     table,
-    pager: ownElement({
-      type: HTMLElement,
-      wrapper,
-      selector: ".mdmark-table-pager",
-    }),
+    pager,
     tree: tree !== undefined,
-    originalRows,
+    rowsOf: () => originalRows,
+    totalRows: () => totalRows,
   });
   /** 今のページを変えて区切り直す（全ページ数の外のページは収める） */
   const setPage = (next: number): void => {
@@ -1416,19 +1445,22 @@ const attachTable = ({
       noSort,
     },
     pinMode,
+    // アプリが行を処理する表は、行の値を参照せず列の定義の候補を全て出す
     valuesOf: (column) =>
-      orderFilterCandidates({
-        values: [
-          ...new Set(
-            originalRows.flatMap((row) =>
-              arrayColumns.has(column)
-                ? arrayCellValues(cellAt({ row, column }))
-                : [cellText({ row, column })],
-            ),
-          ),
-        ],
-        options: filterOptions.get(column),
-      }),
+      isApp
+        ? (filterOptions.get(column) ?? [])
+        : orderFilterCandidates({
+            values: [
+              ...new Set(
+                originalRows.flatMap((row) =>
+                  arrayColumns.has(column)
+                    ? arrayCellValues(cellAt({ row, column }))
+                    : [cellText({ row, column })],
+                ),
+              ),
+            ],
+            options: filterOptions.get(column),
+          }),
   });
   // 絞り込み・並べ替えで列の幅が変わらないよう、描いたときの幅を最小の幅にする（本文の幅に広げる前の幅で測る）
   fixMinWidths({ table, headCells });
@@ -1445,8 +1477,8 @@ const attachTable = ({
     id,
     features,
     labels,
-    shown: countedRows.length,
-    total: countedRows.length,
+    shown: countedRows().length,
+    total: countedRows().length,
     hiddenColumns: [...hiddenColumns],
     totals: totalSpecs.map((total) => total.calc),
     order,
@@ -1547,10 +1579,14 @@ const attachTable = ({
       cell.setAttribute("aria-sort", direction);
     }
   };
-  /** 列の値で行を並べ替える。向きを降順 → 昇順 → 元の並びの順に進める */
-  const sortBy = (cell: HTMLTableCellElement): void => {
-    const column = columnOf(cell);
-    const direction = nextSortDirection(cell);
+  /** 列の値で本文の行を並べ替える（向きが無ければ元の並び） */
+  const sortRows = ({
+    column,
+    direction,
+  }: {
+    column: number;
+    direction: (typeof SORT_CYCLE)[number];
+  }): void => {
     const rows = [...originalRows];
     if (direction !== "none") {
       const sign = direction === "ascending" ? 1 : -1;
@@ -1578,6 +1614,13 @@ const attachTable = ({
     }
     if (drawers.size > 0) {
       tbody?.append(empty);
+    }
+  };
+  /** 列の並べ替えの向きを降順 → 昇順 → 元の並びの順に進め、行を並べ替える（アプリが行を処理する表は向きだけを変える） */
+  const sortBy = (cell: HTMLTableCellElement): void => {
+    const direction = nextSortDirection(cell);
+    if (!isApp) {
+      sortRows({ column: columnOf(cell), direction });
     }
     for (const other of headCells) {
       setSortState({
@@ -1698,13 +1741,21 @@ const attachTable = ({
     }
     return shown;
   };
+  /** アプリが行を処理する表で、絞り込み中に 1 行も無ければ一致なしの行を出す */
+  const markEmpty = (values: ActiveFilter[]): void => {
+    empty.hidden = originalRows.length > 0 || values.length === 0;
+  };
   /** 全ての列の絞り込みを当て、絞り込み中の列のボタンを示し、1 行も無ければ一致なしの行を出す */
   const applyFilters = (): void => {
     const values = collectFilters();
-    const shown = tree
-      ? filterTree({ handle: tree, values })
-      : filterRows(values);
-    empty.hidden = shown > 0;
+    if (isApp) {
+      markEmpty(values);
+    } else {
+      const shown = tree
+        ? filterTree({ handle: tree, values })
+        : filterRows(values);
+      empty.hidden = shown > 0;
+    }
     resetPage();
     applyMerges();
     updateSummary();
@@ -1879,6 +1930,20 @@ const attachTable = ({
       }
     }
   };
+  // 列の幅を自動で決める処理（付ける前は無い）
+  let autoWidths: ReturnType<typeof attachAutoColumnWidths> | undefined;
+  /** 留まるかを決める列の幅。上限まで狭めた列は、つまみで幅を変えていなければ狭める前の幅で数える */
+  const fitWidth = ({
+    column,
+    width,
+  }: {
+    column: number;
+    /** 描いた幅（隠した列は 0） */
+    width: number;
+  }): number =>
+    width === 0 || headCells[column]?.classList.contains("is-resized")
+      ? width
+      : Math.max(width, autoWidths?.uncappedWidth(column) ?? 0);
   /** 留める列を `columns` にし、表がはみ出す間だけ、留める列のセルを `left`（`each` は `right` も）で留める（空で削除する） */
   const pinColumns = (columns: number[]): void => {
     pinned = columns;
@@ -1892,7 +1957,9 @@ const attachTable = ({
     );
     // 選んだ列を左から順に足し、表の見えている幅に収まる列だけを留める
     const fit = fitPinnedColumns({
-      widths,
+      widths: order.map((...[column, position]) =>
+        fitWidth({ column, width: widths[position] ?? 0 }),
+      ),
       pinned: (isOverflowing() ? columns : [])
         .map((column) => positionOf.get(column) ?? -1)
         .filter((position) => position >= 0),
@@ -1981,14 +2048,18 @@ const attachTable = ({
   });
   /** 表の上の件数を、表示している行の数と全ての行の数に書き換える */
   const counting = features.includes("count");
-  /** 表示している行の数と全ての行の数（`count` の機能が無ければ `undefined`） */
-  const countOf = (): { shown: number; total: number } | undefined =>
-    counting
+  /** 表示している行の数と全ての行の数（`count` の機能が無ければ `undefined`）。アプリが行を処理する表は全体の件数だけを持つ */
+  const countOf = (): TableMenuCount | undefined => {
+    if (!counting) {
+      return undefined;
+    }
+    return totalRows === undefined
       ? {
-          shown: countedRows.filter((row) => !row.hidden).length,
-          total: countedRows.length,
+          shown: countedRows().filter((row) => !row.hidden).length,
+          total: countedRows().length,
         }
-      : undefined;
+      : { total: totalRows };
+  };
   /** 表のメニューのボタンの件数・隠した列の数を書き換える */
   const refreshMenuButton = (): void => {
     if (menuButton) {
@@ -2009,7 +2080,11 @@ const attachTable = ({
     if (!count) {
       return;
     }
-    const text = `${String(count.shown)} / ${String(count.total)} 件を表示`;
+    const total = `${String(count.total)} 件`;
+    const text =
+      count.shown === undefined
+        ? total
+        : `${String(count.shown)} / ${total}を表示`;
     const element = ownElement({
       type: Element,
       wrapper,
@@ -2024,7 +2099,10 @@ const attachTable = ({
       selector: ".mdmark-table-count-live",
     });
     if (live && lastCount !== "" && lastCount !== text) {
-      live.textContent = `${String(count.total)} 件中 ${String(count.shown)} 件を表示`;
+      live.textContent =
+        count.shown === undefined
+          ? total
+          : `${total}中 ${String(count.shown)} 件を表示`;
     }
     lastCount = text;
   };
@@ -2070,6 +2148,10 @@ const attachTable = ({
             cell.classList.add(name);
           }
         }
+        cell.classList.toggle(
+          "is-capped",
+          headCells[index]?.classList.contains("is-capped") === true,
+        );
       });
       reorderRowCells({ row: footRow, order });
     }
@@ -2366,7 +2448,7 @@ const attachTable = ({
       hiddenColumns.add(column);
     }
     applyColumns();
-    autoWidths.columnsChanged();
+    widthControls.columnsChanged();
     notifyHidden();
     notifyState();
     eye.focus();
@@ -2419,6 +2501,8 @@ const attachTable = ({
               mode: pinMode,
             }),
           );
+          // 留まっているかで列の幅の上限が変わる
+          refreshResizeValues?.();
           notifyState();
         }
         return cell !== null;
@@ -2578,13 +2662,15 @@ const attachTable = ({
   // 列の幅のつまみの値を書き換える関数（つまみの操作を付ける前は無い）
   let refreshResizeValues: (() => void) | undefined;
   // 列の幅を中身から決め、幅を入れた後に留める位置を、列の幅を決め直した後につまみの値を決め直す
-  const autoWidths = attachAutoColumnWidths({
+  const decidedCallbacks: Array<() => void> = [];
+  const widthControls = attachAutoColumnWidths({
     table,
     options: {
       wrapper,
       scroller,
       headCells,
       longColumnMin,
+      columnMaxRatio: options.columnMaxRatio,
       onApply: () => {
         placeMenuButton();
         updatePinVisibility();
@@ -2592,10 +2678,23 @@ const attachTable = ({
           pinColumns(pinned);
         }
       },
-      onDecided: () => refreshResizeValues?.(),
+      onDecided: () => {
+        refreshResizeValues?.();
+        for (const callback of decidedCallbacks.splice(0)) {
+          callback();
+        }
+      },
     },
   });
-  cleanups.push(autoWidths.detach);
+  autoWidths = widthControls;
+  cleanups.push(widthControls.detach);
+  widthDecisions.set(wrapper, (callback) => {
+    if (table.hasAttribute("data-auto-width")) {
+      callback();
+    } else {
+      decidedCallbacks.push(callback);
+    }
+  });
   cleanups.push(
     attachNarrowHide({
       narrowTarget,
@@ -2603,7 +2702,7 @@ const attachTable = ({
       current: narrowHidden,
       apply: (next) => {
         applyNarrowHidden(next);
-        autoWidths.redistribute();
+        widthControls.redistribute();
         if (pinned.length > 0) {
           pinColumns(pinned);
         }
@@ -2629,13 +2728,14 @@ const attachTable = ({
             ),
             pinned: stuckColumns,
             column,
+            natural: widthControls.naturalWidth(column),
           }),
         onWidthWritten: () => {
-          autoWidths.refresh();
+          widthControls.refresh();
         },
         // 幅を変えた後と戻した後は、列の幅と留める位置と境の線を今の列の幅で決め直す
         onResize: () => {
-          autoWidths.refresh();
+          widthControls.refresh();
           if (pinned.length > 0) {
             pinColumns(pinned);
           }
@@ -2680,7 +2780,68 @@ const attachTable = ({
       notifyState();
       return true;
     },
+    notifyClamped: (wanted) => {
+      if (isApp && hasPager && paging.current() !== wanted) {
+        notifyState();
+      }
+    },
   });
+  /** 新しい本文の行に、列の表示・並び・つまみで変えた幅の印を付ける */
+  const dressRows = (): void => {
+    numberCells({ rows: originalRows, headColumns });
+    for (const row of originalRows) {
+      for (const [column, head] of headCells.entries()) {
+        if (head.classList.contains("is-resized")) {
+          cellAt({ row, column })?.classList.add("is-resized");
+        }
+      }
+      reorderRowCells({ row, order });
+    }
+    markNarrowHiddenCells({ table, narrowHidden });
+    hideColumnCells({
+      table,
+      options: { hiddenColumns, narrowHidden, columnCount: headCells.length },
+    });
+  };
+  if (isApp) {
+    rowReplacers.set(
+      wrapper,
+      ({ rowsHtml, totalRows: total, beforeMeasure }) => {
+        const { scrollLeft } = scroller;
+        const page = paging.current();
+        const active = document.activeElement;
+        const focusedRow = tbody?.contains(active)
+          ? active?.closest("tr")
+          : undefined;
+        const template = document.createElement("template");
+        template.innerHTML = `<table><tbody>${rowsHtml}</tbody></table>`;
+        tbody?.replaceChildren(
+          ...(template.content.querySelector("tbody")?.children ?? []),
+          ...(drawers.size > 0 ? [empty] : []),
+        );
+        originalRows = bodyRows(table);
+        totalRows = total;
+        dressRows();
+        markEmpty(collectFilters());
+        paging.apply(page);
+        updateSummary();
+        beforeMeasure?.();
+        widthControls.remeasure();
+        if (pinned.length > 0) {
+          pinColumns(pinned);
+        }
+        if (focusedRow) {
+          focusReplacedRow({
+            rows: originalRows,
+            key: focusedRow.dataset["key"],
+            scroller,
+          });
+        }
+        scroller.scrollLeft = scrollLeft;
+        pageControls.get(wrapper)?.notifyClamped(page);
+      },
+    );
+  }
   cleanups.push(() => {
     tree?.detach();
     closeDrawer(false);
@@ -2699,6 +2860,8 @@ const attachTable = ({
     }
     empty.remove();
     pageControls.delete(wrapper);
+    rowReplacers.delete(wrapper);
+    widthDecisions.delete(wrapper);
     for (const row of originalRows) {
       row.hidden = false;
       for (const element of [row, ...detailsOf(row)]) {
@@ -2765,6 +2928,12 @@ export const attachTables = ({
     pinDefault?: boolean | undefined;
     /** 長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`） */
     longColumnMin?: number | undefined;
+    /** 1 列の幅の上限を決める、表の見える幅に掛ける割合（既定 `DEFAULT_COLUMN_MAX_RATIO`） */
+    columnMaxRatio?: number | undefined;
+    /** 並べ替え・絞り込み・ページ分けの担当。`app` は操作で行を変えず、表の状態だけを変えて通知する（既定 `element`） */
+    rowProcessing?: "element" | "app" | undefined;
+    /** アプリが行を処理する表の、全てのページの行の数 */
+    totalRows?: number | undefined;
     /** 階層の表に指定する部品の開閉の記録（省くと記録しない） */
     partStates?: PartStates | undefined;
     /** `data-narrow-hide` の表で幅を測る要素（省くと `root`） */
@@ -2773,7 +2942,7 @@ export const attachTables = ({
     followHash?: boolean | undefined;
     /** 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページが変わった後に呼ぶ */
     onStateChange?: (() => void) | undefined;
-    /** 文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない） */
+    /** 文書のキーで保つ並べ替え・絞り込み・列の幅の記録（省くと記録しない） */
     sortFilterStates?: TableSortFilterStates | undefined;
   };
 }): (() => void) => {
@@ -2781,6 +2950,7 @@ export const attachTables = ({
     onColumnsChange,
     pinMode = "each",
     longColumnMin = DEFAULT_LONG_COLUMN_MIN_EM,
+    columnMaxRatio = DEFAULT_COLUMN_MAX_RATIO,
     partStates,
     followHash,
   } = options;
@@ -2816,6 +2986,11 @@ export const attachTables = ({
           pinMode,
           pinDefault: options.pinDefault === true,
           longColumnMin,
+          columnMaxRatio,
+          appTotal:
+            options.rowProcessing === "app"
+              ? (options.totalRows ?? 0)
+              : undefined,
           partStates,
           followHash: followHash !== false,
           onStateChange: () => {
@@ -2871,7 +3046,7 @@ const keyOf = (head: HTMLTableCellElement | undefined): string =>
   head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent.trim() ??
   "";
 
-/** 読者が変えた表の並べ替えと絞り込みを、`partKey`（種類 `table`）の鍵で参照する記録 */
+/** 読者が変えた表の並べ替え・絞り込み・列の幅を、`partKey`（種類 `table`）の鍵で参照する記録 */
 export type TableSortFilterStates = Map<
   string,
   {
@@ -2879,12 +3054,48 @@ export type TableSortFilterStates = Map<
     sort: TableState["sort"];
     /** 適用している絞り込み */
     filters: TableState["filters"];
+    /** つまみで変えた列の、元の列の位置と幅（px） */
+    widths: Array<{ column: number; width: number }>;
     /** 記録したときの元の列の順の列のキーの配列の `JSON.stringify` */
     marker: string;
   }
 >;
 
-/** 表 1 つの並べ替えと絞り込みを記録から戻す関数と記録する関数。記録が無いか、列のキーが重なる表は `undefined` */
+/** つまみで幅を変えた列の、元の列の位置と幅（px） */
+const resizedWidths = (
+  wrapper: HTMLElement,
+): Array<{ column: number; width: number }> =>
+  keyedHeads(wrapper)
+    .filter((head) => head.classList.contains("is-resized"))
+    .map((head) => ({
+      column: Number(head.dataset["col"]),
+      width: head.offsetWidth,
+    }));
+
+/** 元の列の位置の見出しのセルへ、記録した列の幅を通知せずに戻す */
+const restoreWidths = ({
+  wrapper,
+  widths,
+}: {
+  wrapper: HTMLElement;
+  widths: Array<{ column: number; width: number }>;
+}): void => {
+  restoringTables.add(wrapper);
+  try {
+    for (const { column, width } of widths) {
+      restoreWidth({
+        head: keyedHeads(wrapper).find(
+          (head) => head.dataset["col"] === String(column),
+        ),
+        width,
+      });
+    }
+  } finally {
+    restoringTables.delete(wrapper);
+  }
+};
+
+/** 表 1 つの並べ替え・絞り込み・列の幅を記録から戻す関数と記録する関数。記録が無ければ `undefined`。列のキーが重なる表は、列の幅だけを記録して戻す */
 const sortFilterRecord = ({
   root,
   wrapper,
@@ -2899,15 +3110,18 @@ const sortFilterRecord = ({
   }
   const keys = keysByOriginal(wrapper);
   const named = keys.filter(Boolean);
-  if (new Set(named).size !== named.length) {
-    return undefined;
-  }
+  const distinct = new Set(named).size === named.length;
+  // 列の幅を決める前（表が見えていない間）で、まだ戻していない記録の列の幅
+  let waiting: Array<{ column: number; width: number }> | undefined;
   const key = partKey({ root, part: wrapper, kind: "table" });
   const marker = JSON.stringify(keys);
   return {
     restore: () => {
       const recorded = states.get(key);
-      if (recorded?.marker === marker) {
+      if (recorded?.marker !== marker) {
+        return;
+      }
+      if (distinct) {
         restoreTableState({
           wrapper,
           state: {
@@ -2917,10 +3131,25 @@ const sortFilterRecord = ({
           },
         });
       }
+      if (recorded.widths.length === 0) {
+        return;
+      }
+      waiting = recorded.widths;
+      widthDecisions.get(wrapper)?.(() => {
+        waiting = undefined;
+        restoreWidths({ wrapper, widths: recorded.widths });
+      });
     },
     write: () => {
-      const { sort, filters } = captureTableState(wrapper);
-      states.set(key, { sort, filters, marker });
+      const { sort, filters } = distinct
+        ? captureTableState(wrapper)
+        : { sort: undefined, filters: [] };
+      states.set(key, {
+        sort,
+        filters,
+        widths: waiting ?? resizedWidths(wrapper),
+        marker,
+      });
     },
   };
 };
@@ -3232,10 +3461,15 @@ const restoreWidth = ({
     tries > 0 &&
     Math.abs(width - head.offsetWidth) >= 8
   ) {
+    const before = head.offsetWidth;
     pressKey({
       target: handle,
       key: width > head.offsetWidth ? "ArrowRight" : "ArrowLeft",
     });
+    // 上限か最小幅に達した
+    if (head.offsetWidth === before) {
+      break;
+    }
     tries -= 1;
   }
 };
@@ -3344,6 +3578,7 @@ export const restoreTableState = ({
   } finally {
     restoringTables.delete(wrapper);
   }
+  pageControls.get(wrapper)?.notifyClamped(state.page);
 };
 
 /** 記録した状態を、利用者の操作と同じ処理で適用する */
@@ -3381,4 +3616,53 @@ export const revealTableRow = ({
     return true;
   }
   return pageControls.get(wrapper)?.revealRow(row) ?? false;
+};
+
+/** `replaceTableRows` の引数 */
+type ReplaceRowsOptions = {
+  /** `attachTables` を付けた `div.mdmark-table` */
+  wrapper: HTMLElement;
+  /** `renderTable` の本文の行と同じ構造の `tr` の HTML */
+  rowsHtml: string;
+  /** 全てのページの行の数 */
+  totalRows: number;
+  /** 行を入れた後・列の幅を測る前に呼ぶ（セルの中身を差し替える） */
+  beforeMeasure?: (() => void) | undefined;
+};
+
+/** 置き換えた行のうち同じ行のキーの行へ、無ければ先頭の行へ、1 行も無ければ表を包む要素へフォーカスを移す */
+const focusReplacedRow = ({
+  rows,
+  key,
+  scroller,
+}: {
+  rows: HTMLTableRowElement[];
+  key: string | undefined;
+  scroller: HTMLElement;
+}): void => {
+  const target =
+    rows.find((row) => key !== undefined && row.dataset["key"] === key) ??
+    rows[0];
+  if (target) {
+    // 1 つの行だけを Tab の対象にする
+    for (const row of rows) {
+      row.tabIndex = row === target ? 0 : -1;
+    }
+    target.focus({ preventScroll: true });
+    return;
+  }
+  if (!scroller.hasAttribute("tabindex")) {
+    scroller.tabIndex = -1;
+  }
+  scroller.focus({ preventScroll: true });
+};
+
+/** アプリが行を処理する表の本文の行と全体の件数だけを置き換え、開いているドロワー・メニュー・入力欄・横のスクロールの位置を保つ。置き換えたかを返却する（`app` で付けた表でなければ `false`） */
+export const replaceTableRows = ({
+  wrapper,
+  ...options
+}: ReplaceRowsOptions): boolean => {
+  const replace = rowReplacers.get(wrapper);
+  replace?.(options);
+  return replace !== undefined;
 };

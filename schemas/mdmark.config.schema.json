@@ -386,10 +386,18 @@
         },
         "long_column_min": {
           "title": "長文の列の最小の幅",
-          "description": "表の長文の列の最小の幅の em の数。列の最も長い行の幅の方が狭ければ、その幅を最小の幅にする。列ごとの `width.min` があればそちらを優先する。`mount` は他の値を無視して `45` にし、CLI は他の値を設定ファイルの誤りにする。",
+          "description": "表の長文の列の最小の幅の em の数。列の最も長い行の幅の方が狭ければ、その幅を最小の幅にする。列ごとの `width.min` があればそちらを優先する。表が見える幅を超える場合は、どちらよりも 1 列の幅の上限（`table.column_max_ratio`）を優先する。`mount` は他の値を無視して `45` にし、CLI は他の値を設定ファイルの誤りにする。",
           "type": "number",
           "exclusiveMinimum": 0,
           "default": 45
+        },
+        "column_max_ratio": {
+          "title": "1 列の幅の上限の割合",
+          "description": "1 列の幅の上限を決める、表の見える幅に掛ける割合。表が見える幅を超える場合に、上限を超える列を上限まで狭めてセルの中で折り返す。`mount` は他の値を無視して `0.8` にし、CLI は他の値を設定ファイルの誤りにする。",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 0.8
         }
       }
     },

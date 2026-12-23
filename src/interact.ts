@@ -49,6 +49,7 @@ type InteractionContext = {
   pinDefault: boolean;
   codeWrap: boolean;
   longColumnMin: number | undefined;
+  columnMaxRatio: number | undefined;
   onColumnsChange: ((event: MdmarkColumnsChange) => void) | undefined;
   mediaAutoplay: (() => boolean) | undefined;
   sectionStates: SectionStates | undefined;
@@ -94,6 +95,7 @@ const attachLayouts = (context: InteractionContext): Array<() => void> => {
           pinMode: context.pinMode,
           pinDefault: context.pinDefault,
           longColumnMin: context.longColumnMin,
+          columnMaxRatio: context.columnMaxRatio,
           partStates,
           followHash: context.followHash,
           sortFilterStates: context.tableStates,
@@ -242,6 +244,7 @@ export const attachInteractions = ({
   pinDefault,
   codeWrap,
   longColumnMin,
+  columnMaxRatio,
   onColumnsChange,
   mediaAutoplay,
   sectionStates,
@@ -271,6 +274,8 @@ export const attachInteractions = ({
   codeWrap: boolean;
   /** 既定を適用した設定の、長文の列の最小の幅（em） */
   longColumnMin?: number | undefined;
+  /** 1 列の幅の上限を決める割合（省くと `attachTables` の既定） */
+  columnMaxRatio?: number | undefined;
   /** 列の表示を切り替えたときに通知する */
   onColumnsChange?: ((event: MdmarkColumnsChange) => void) | undefined;
   /** 再生のダイアログを開くたびに呼び、再生を始めるかを返却する（省くと開いたら再生を始める） */
@@ -302,6 +307,7 @@ export const attachInteractions = ({
     pinDefault,
     codeWrap,
     longColumnMin,
+    columnMaxRatio,
     onColumnsChange,
     mediaAutoplay,
     sectionStates,
@@ -322,6 +328,7 @@ export const attachInteractions = ({
         pinDefault,
         codeWrap,
         longColumnMin,
+        columnMaxRatio,
         onColumnsChange,
         mediaAutoplay,
         root: element,

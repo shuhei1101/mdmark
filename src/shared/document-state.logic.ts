@@ -29,7 +29,7 @@ export type DocumentState = {
   parts: Record<string, OpenState>;
   /** 組の無いタブの選んだタブ名 */
   tabs: Record<string, { name: string; marker: string }>;
-  /** 表の並べ替えと絞り込み */
+  /** 表の並べ替え・絞り込み・読者が変えた列の幅 */
   tables: Record<string, TableSortFilterState>;
   /** map の図の状態（図の番号ごと） */
   maps: Record<string, Partial<MapState>>;
@@ -112,18 +112,42 @@ const toTabState = (
     ? { name: value["name"], marker: value["marker"] }
     : undefined;
 
-/** 表の並べ替えと絞り込みの記録の値として読み込む */
+/** 列の幅の並びとして読み込む。配列でない値（幅を持たない前の記録を含む）は空にし、列の位置か幅が合わない要素を除く */
+const toColumnWidths = (value: unknown): TableSortFilterState["widths"] =>
+  Array.isArray(value)
+    ? value.flatMap((item: unknown) => {
+        if (!isRecord(item)) {
+          return [];
+        }
+        const { column, width } = item;
+        return typeof column === "number" &&
+          Number.isInteger(column) &&
+          column >= 0 &&
+          typeof width === "number" &&
+          Number.isFinite(width) &&
+          width > 0
+          ? [{ column, width }]
+          : [];
+      })
+    : [];
+
+/** 表の並べ替え・絞り込み・列の幅の記録の値として読み込む */
 const toTableState = (
   value: Record<string, unknown>,
 ): TableSortFilterState | undefined =>
   isTableState(value)
-    ? { sort: value.sort, filters: value.filters, marker: value.marker }
+    ? {
+        sort: value.sort,
+        filters: value.filters,
+        widths: toColumnWidths(value["widths"]),
+        marker: value.marker,
+      }
     : undefined;
 
 /** 表の並べ替えと絞り込みの記録の構造か（`marker` が文字列・`filters` が配列・`sort` が無いかオブジェクト） */
 const isTableState = (
   value: Record<string, unknown>,
-): value is Record<string, unknown> & TableSortFilterState =>
+): value is Record<string, unknown> & Omit<TableSortFilterState, "widths"> =>
   typeof value["marker"] === "string" &&
   Array.isArray(value["filters"]) &&
   (value["sort"] === undefined || isRecord(value["sort"]));

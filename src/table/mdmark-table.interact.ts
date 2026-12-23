@@ -78,6 +78,12 @@ type Editing = {
   input: HTMLInputElement;
 };
 
+/** 編集中のセルを、編集を始める前の中身に戻す */
+const restoreCell = ({ cell, before }: Editing): void => {
+  cell.classList.remove("mdmark-cell-editing");
+  cell.innerHTML = before;
+};
+
 /** 押せる本文の行 */
 const pressableRows = (wrapper: HTMLElement): HTMLTableRowElement[] => [
   ...wrapper.querySelectorAll<HTMLTableRowElement>(
@@ -146,6 +152,16 @@ const headOf = ({
   return { key: head?.dataset["columnKey"] ?? "", label: label.trim() };
 };
 
+/** 編集中のセルを通知せずに取り消し、取り消したかを返却する関数（`div.mdmark-table` ごと） */
+const editCancellers = new WeakMap<HTMLElement, () => boolean>();
+
+/** `attachTableRows` を付けた表の編集中のセルを、編集を通知せずに前の中身へ戻す。取り消したかを返却する */
+export const cancelTableEdit = ({
+  wrapper,
+}: {
+  wrapper: HTMLElement;
+}): boolean => editCancellers.get(wrapper)?.() ?? false;
+
 /** 行とセルの操作を付け、受け取りを解除して編集中のセルを取り消す関数を返却する */
 export const attachTableRows = ({
   wrapper,
@@ -164,9 +180,24 @@ export const attachTableRows = ({
     }
     const current = editing;
     editing = undefined;
-    current.cell.classList.remove("mdmark-cell-editing");
-    current.cell.innerHTML = current.before;
+    restoreCell(current);
   };
+
+  editCancellers.set(wrapper, () => {
+    if (!editing) {
+      return false;
+    }
+    const { input, row } = editing;
+    const hadFocus = document.activeElement === input;
+    const current = editing;
+    // 入力欄を削除して起きる `focusout` で確定しないよう、先に編集の状態を解除する
+    editing = undefined;
+    if (hadFocus) {
+      row.focus({ preventScroll: true });
+    }
+    restoreCell(current);
+    return true;
+  });
 
   /** 編集を確定する。値が変わっていれば通知し、拒まれたら戻す */
   const commit = (focusRow: boolean): void => {
@@ -522,6 +553,7 @@ export const attachTableRows = ({
     wrapper.removeEventListener("keydown", onKeydown);
     wrapper.removeEventListener("focusout", onFocusout);
     wrapper.removeEventListener("focusin", onFocusin);
+    editCancellers.delete(wrapper);
     restore();
   };
 };
