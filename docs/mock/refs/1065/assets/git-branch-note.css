@@ -1,0 +1,39 @@
+/* #1065 のモック: Git グラフのブランチの説明のマーカーの配置場所 */
+
+/* 説明のマーカー: commit の説明のマーカーと同じアイコン。色はブランチの色に合わせる */
+.mock-branch-info.mdmark-diagram-info {
+  inset: auto;
+  z-index: 3;
+  color: var(--map-axis-color, var(--mdmark-color-muted));
+
+  &:is(:hover, [aria-expanded="true"]) {
+    background: color-mix(in srgb, var(--map-axis-color, var(--mdmark-color-muted)) 14%, var(--mdmark-color-bg-opaque));
+  }
+}
+
+/* 案 B: ブランチ名の幅の上限（88px）の中に、マーカーの幅を取る */
+[data-plan="b"] .map-axis-branch.has-mock-info { padding-inline-end: 26px; }
+
+/* 説明のツールチップ: 図のツールチップ（.mdmark-diagram-tip）と同じ見た目 */
+.mock-tip {
+  position: fixed;
+  z-index: 20;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(var(--mdmark-tooltip-max-width, 24rem), calc(100% - 2rem));
+  padding: 0.5em 0.75em;
+  border: 1px solid var(--mdmark-color-muted);
+  border-radius: var(--mdmark-radius);
+  background: var(--mdmark-color-bg-opaque);
+  color: var(--mdmark-color-text);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  &[hidden] { display: none; }
+}
+
+/* ツールチップを配置する要素: 本文の後ろに空の面を出さない */
+#tips {
+  display: contents;
+}
