@@ -1,3 +1,4 @@
+import { type LayoutSteps, runLayoutSteps } from "./layout-steps.logic.ts";
 import { clampColumnWidth } from "./table.logic.ts";
 
 /** 列の幅のつまみにフォーカスして ←・→ キーを 1 回押したときに変える幅（px） */
@@ -64,24 +65,43 @@ const insetOf = (cell: HTMLElement): number => {
   ].reduce((...[sum, value]) => sum + (Number.parseFloat(value) || 0), 0);
 };
 
-/** 見出しのセルのインラインの幅の指定を除いて測った幅（数にならない `max-content` などは 0）と、見出しの中身が収まる幅と、列の中身が収まる幅のうち最も大きい、列の最小幅（外側の幅。px） */
-const minWidthOf = (cell: HTMLElement): number => {
-  const minWidth = cell.style.minWidth;
-  const variable = cell.style.getPropertyValue(MIN_WIDTH_VARIABLE);
-  cell.style.minWidth = "";
-  cell.style.removeProperty(MIN_WIDTH_VARIABLE);
-  const value = Number.parseFloat(getComputedStyle(cell).minWidth) || 0;
-  cell.style.minWidth = minWidth;
-  if (variable) {
-    cell.style.setProperty(MIN_WIDTH_VARIABLE, variable);
+/** 見出しのセルのインラインの幅の指定を除いて測った幅（数にならない `max-content` などは 0）と、見出しの中身が収まる幅と、列の中身が収まる幅のうち最も大きい、列の最小幅（外側の幅。px）を、セルごとに測る */
+const minWidthSteps = function* (cells: HTMLElement[]): LayoutSteps<number[]> {
+  const saved = cells.map((cell) => ({
+    cell,
+    minWidth: cell.style.minWidth,
+    variable: cell.style.getPropertyValue(MIN_WIDTH_VARIABLE),
+  }));
+  yield "write";
+  for (const { cell } of saved) {
+    cell.style.minWidth = "";
+    cell.style.removeProperty(MIN_WIDTH_VARIABLE);
   }
-  const inlineWidth = (name: string): number =>
-    Number.parseFloat(cell.style.getPropertyValue(name)) || 0;
-  return Math.max(
-    value + insetOf(cell),
-    inlineWidth(HEAD_WIDTH_VARIABLE),
-    inlineWidth(CONTENT_WIDTH_VARIABLE),
-  );
+  yield "read";
+  const widths = cells.map((cell) => {
+    const value = Number.parseFloat(getComputedStyle(cell).minWidth) || 0;
+    const inlineWidth = (name: string): number =>
+      Number.parseFloat(cell.style.getPropertyValue(name)) || 0;
+    return Math.max(
+      value + insetOf(cell),
+      inlineWidth(HEAD_WIDTH_VARIABLE),
+      inlineWidth(CONTENT_WIDTH_VARIABLE),
+    );
+  });
+  yield "write";
+  for (const { cell, minWidth, variable } of saved) {
+    cell.style.minWidth = minWidth;
+    if (variable) {
+      cell.style.setProperty(MIN_WIDTH_VARIABLE, variable);
+    }
+  }
+  return widths;
+};
+
+/** 列の最小幅（外側の幅。px） */
+const minWidthOf = (cell: HTMLElement): number => {
+  const [[width = 0] = []] = runLayoutSteps([minWidthSteps([cell])]);
+  return width;
 };
 
 /** 見出しのセルの内側の幅を `width`・`min-width`・`--mdmark-column-min-width` に入れる */
@@ -124,13 +144,13 @@ export type ColumnResize = {
 };
 
 /** 表の最下段の見出しのつまみに、ドラッグ・←→ キーで列の幅を変え、ダブルクリック・ダブルタップ・Enter で戻す操作を付ける */
-export const attachColumnResize = ({
+export const attachColumnResize = function* ({
   table,
   options,
 }: {
   table: HTMLTableElement;
   options: ColumnResizeOptions;
-}): ColumnResize => {
+}): LayoutSteps<ColumnResize> {
   const { headCells, maxWidth, onResize, onWidthWritten } = options;
   const initialVariables = headCells.map((cell) =>
     cell.style.getPropertyValue(MIN_WIDTH_VARIABLE),
@@ -170,22 +190,35 @@ export const attachColumnResize = ({
       cell.style.removeProperty(MIN_WIDTH_VARIABLE);
     }
   };
-  /** つまみの今の幅・最小幅・上限を書き換える */
-  const updateValues = (column: number): void => {
-    const cell = headCells[column];
-    const handle = handles[column];
-    if (!cell || !handle) {
-      return;
-    }
-    const width = cell.offsetWidth;
-    // 最小が今の幅より大きいとき・上限が今の幅より小さいときは今の幅にし、min ≤ now ≤ max を保つ
-    const min = Math.min(Math.ceil(minWidthOf(cell)), width);
-    const max = Math.max(Math.floor(maxWidth(column)), width);
-    handle.setAttribute("aria-valuenow", String(width));
-    handle.setAttribute("aria-valuetext", `${String(width)}px`);
-    handle.setAttribute("aria-valuemin", String(min));
-    handle.setAttribute("aria-valuemax", String(max));
+  /** 指定した列のつまみの今の幅・最小幅・上限を、測ってから書き換える */
+  const valueSteps = function* (columns: number[]): LayoutSteps<void> {
+    const targets = columns.flatMap((column) => {
+      const cell = headCells[column];
+      const handle = handles[column];
+      return cell && handle ? [{ column, cell, handle }] : [];
+    });
+    yield "read";
+    const measured = targets.map(({ column, cell, handle }) => ({
+      handle,
+      width: cell.offsetWidth,
+      limit: maxWidth(column),
+    }));
+    const minimums = yield* minWidthSteps(targets.map(({ cell }) => cell));
+    measured.forEach((...[{ handle, width, limit }, index]) => {
+      // 最小が今の幅より大きいとき・上限が今の幅より小さいときは今の幅にし、min ≤ now ≤ max を保つ
+      const min = Math.min(Math.ceil(minimums[index] ?? 0), width);
+      const max = Math.max(Math.floor(limit), width);
+      handle.setAttribute("aria-valuenow", String(width));
+      handle.setAttribute("aria-valuetext", `${String(width)}px`);
+      handle.setAttribute("aria-valuemin", String(min));
+      handle.setAttribute("aria-valuemax", String(max));
+    });
   };
+  /** 1 列のつまみの今の幅・最小幅・上限を書き換える */
+  const updateValues = (column: number): void => {
+    runLayoutSteps([valueSteps([column])]);
+  };
+  const allColumns = headCells.map((...[, column]) => column);
   /** 最初に幅を指定するとき、表が残りの幅を列に配り直さないよう、ほかの列を今の幅で止める */
   const freezeOthers = (column: number): Array<[HTMLElement, number]> => {
     const others = headCells.flatMap(
@@ -368,7 +401,6 @@ export const attachColumnResize = ({
     handle.addEventListener("dblclick", onDoubleClick);
     handle.addEventListener("keydown", onKeyDown);
     handle.addEventListener("focus", onFocus);
-    updateValues(column);
     return [
       (): void => {
         handle.removeEventListener("pointerdown", onPointerDown);
@@ -386,6 +418,8 @@ export const attachColumnResize = ({
     ];
   });
 
+  yield* valueSteps(allColumns);
+
   const detach = (): void => {
     for (const remove of removers) {
       remove();
@@ -400,9 +434,7 @@ export const attachColumnResize = ({
     unfreeze();
   };
   const refreshValues = (): void => {
-    headCells.forEach((...[, column]) => {
-      updateValues(column);
-    });
+    runLayoutSteps([valueSteps(allColumns)]);
   };
   return { detach, refreshValues };
 };

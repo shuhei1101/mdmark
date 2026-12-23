@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
+import type * as LayoutStepsLogicModule from "../../../../src/table/layout-steps.logic.ts";
 import { renderTableTools } from "../../../../src/table/table.part.ts";
 import type * as TableCodeWrapInteractModule from "../../../../src/table/table-code-wrap.interact.ts";
 import type * as TableWidthInteractModule from "../../../../src/table/table-width.interact.ts";
@@ -9,14 +10,64 @@ import { loadSource } from "../../helpers/lazy.ts";
 /** 1 列の幅の上限が効かない割合（上限を確認しないテストで使用する） */
 const NO_CAP_RATIO = 100;
 
-/** 列の幅を自動で決める処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadTableWidth = (): Promise<typeof TableWidthInteractModule> =>
+/** 処理を書き込みと読み取りにまとめて進める処理を読み込む（実装が無い間は各テストが個別に失敗する） */
+const loadLayoutSteps = () =>
+  loadSource(
+    import.meta.glob<typeof LayoutStepsLogicModule>(
+      "../../../../src/table/layout-steps.logic.ts",
+    ),
+  );
+
+/** `attachAutoColumnWidths` の引数。`onApply` は工程に区切らない関数で指定する */
+type AttachParams = {
+  table: HTMLTableElement;
+  options: Omit<TableWidthInteractModule.AutoColumnWidthsOptions, "onApply"> & {
+    onApply?: () => void;
+  };
+};
+
+/** 列の幅を自動で決める処理のファイルを読み込む（ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
+const importTableWidth = (): Promise<typeof TableWidthInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/table/table-width.interact.ts",
       import.meta.url,
     ).href
   );
+
+/** 列の幅を自動で決める処理を、工程に区切った処理を最後まで進める関数にして返却する（実装が無い間は各テストが個別に失敗する） */
+const loadTableWidth = async () => {
+  const { runLayoutSteps } = await loadLayoutSteps();
+  const { measureColumns, attachAutoColumnWidths, ...rest } =
+    await importTableWidth();
+  return {
+    ...rest,
+    measureColumns: (params: Parameters<typeof measureColumns>[0]) =>
+      defined(runLayoutSteps([measureColumns(params)])[0]),
+    attachAutoColumnWidths: ({
+      table,
+      options: { onApply, ...options },
+    }: AttachParams) =>
+      defined(
+        runLayoutSteps([
+          attachAutoColumnWidths({
+            table,
+            options: {
+              ...options,
+              ...(onApply
+                ? {
+                    onApply: function* () {
+                      yield "write";
+                      onApply();
+                    },
+                  }
+                : {}),
+            },
+          }),
+        ])[0],
+      ),
+  };
+};
 
 /** 表の中の長い行内のコードに折り返す位置を入れる処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadCodeWrap = () =>

@@ -2,6 +2,7 @@ import type { Preview } from "@storybook/react-vite";
 import { setupWorker } from "msw/browser";
 import { mswLoader } from "msw-storybook-addon/csf3";
 import { defined } from "../src/shared/narrow.logic.ts";
+import type { LayoutSteps } from "../src/table/layout-steps.logic.ts";
 import { withServerHtml } from "./server-html.tsx";
 import { withVsCodeTheme } from "./vscode-theme.tsx";
 
@@ -94,6 +95,8 @@ attachStoryMediaResizes();
 // 表のストーリー（`.mdmark-table` を持つもの）は、描いた直後に見出し行と集計の行を画面に留める操作を付け、列の幅を中身から決め、表のメニューのボタンと開いて描いた表のメニュー・パネルの位置を合わせる（`mount` が全ての表に付けるのと同じ）
 /** 長文の列の最小の幅（em。`src/table/table.logic.ts` の `DEFAULT_LONG_COLUMN_MIN_EM` と同じ値） */
 const STORY_LONG_COLUMN_MIN_EM = 45;
+/** 1 列の幅の上限を決める割合（`src/table/table.logic.ts` の `DEFAULT_COLUMN_MAX_RATIO` と同じ値） */
+const STORY_COLUMN_MAX_RATIO = 0.8;
 const stuck = new WeakSet<Element>();
 /** 表に見出し行と集計の行を留める操作を付ける。読み込んだ時点でも 1 度呼ぶ */
 const attachStoryTables = async (): Promise<void> => {
@@ -113,10 +116,18 @@ const attachStoryTables = async (): Promise<void> => {
     const { attachAutoColumnWidths } = await import(
       /* @vite-ignore */ `${window.location.origin}/render/table-width.js`
     );
+    const { runLayoutSteps } = await import(
+      /* @vite-ignore */ `${window.location.origin}/render/layout-steps.js`
+    );
     for (const wrapper of root.querySelectorAll<HTMLElement>(".mdmark-table")) {
       const place = (): void => {
         placeTableMenuButton(wrapper);
         placeOpenTablePanels(wrapper);
+      };
+      /** 列の幅を入れた後に、位置を合わせる処理を 1 つの工程で進める */
+      const placeSteps = function* (): LayoutSteps<void> {
+        yield "read";
+        place();
       };
       place();
       // 見出しが 1 段の表は、`mount` と同じく列の幅を中身から決める（多段の見出しの表は列ごとの見出しのセルを決められないため決めない。ストーリーの引数で列の幅を指定した表は、指定した幅のまま描く）
@@ -129,16 +140,19 @@ const attachStoryTables = async (): Promise<void> => {
         table?.hasAttribute("data-auto-width") === true ||
         table?.querySelector("th.is-resized") !== null;
       if (table && scroller && headRows?.length === 1 && !widthsGiven) {
-        attachAutoColumnWidths({
-          table,
-          options: {
-            wrapper,
-            scroller,
-            headCells: [...defined(headRows[0]).cells],
-            longColumnMin: STORY_LONG_COLUMN_MIN_EM,
-            onApply: place,
-          },
-        });
+        runLayoutSteps([
+          attachAutoColumnWidths({
+            table,
+            options: {
+              wrapper,
+              scroller,
+              headCells: [...defined(headRows[0]).cells],
+              longColumnMin: STORY_LONG_COLUMN_MIN_EM,
+              columnMaxRatio: STORY_COLUMN_MAX_RATIO,
+              onApply: placeSteps,
+            },
+          }),
+        ]);
       }
       // `scrollLeft` を持つストーリーは、ピン止めした列に左の位置（行の中で前にあるピン止めした列の幅の合計）を入れ、表を指定した量だけ横にスクロールした状態にする
       for (const row of wrapper.querySelectorAll("tr")) {
