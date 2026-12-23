@@ -7,6 +7,7 @@ import { ownedElements } from "../shared/own-scope.interact.ts";
 import { type PartStates, partKey } from "../shared/part-states.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
 import { cellValue, visibleText } from "../shared/text.interact.ts";
+import { type LayoutSteps, runLayoutSteps } from "./layout-steps.logic.ts";
 import type { MdmarkTableRowProcessing } from "./mdmark-table.logic.ts";
 import {
   bottomHeadCells,
@@ -63,7 +64,10 @@ import {
   type TableTreeHandle,
   TREE_FOLDED_ATTRIBUTE,
 } from "./table-tree.interact.ts";
-import { attachAutoColumnWidths } from "./table-width.interact.ts";
+import {
+  type AutoColumnWidths,
+  attachAutoColumnWidths,
+} from "./table-width.interact.ts";
 
 export { compareCells, type FilterValue, matchesFilter };
 
@@ -979,19 +983,22 @@ const insertHeadTools = ({
 };
 
 /** 本文の幅に広げる前の見出しのセルの幅を、列の最小の幅にする */
-const fixMinWidths = ({
+const fixMinWidths = function* ({
   table,
   headCells,
 }: {
   table: HTMLTableElement;
   headCells: HTMLTableCellElement[];
-}): void => {
+}): LayoutSteps<void> {
   const width = table.style.width;
   table.style.width = "auto";
-  for (const cell of headCells) {
+  yield "read";
+  const drawn = headCells.map((cell) => ({ cell, width: cell.offsetWidth }));
+  yield "write";
+  for (const { cell, width: cellWidth } of drawn) {
     cell.style.setProperty(
       "--mdmark-column-min-width",
-      `${String(cell.offsetWidth)}px`,
+      `${String(cellWidth)}px`,
     );
   }
   table.style.width = width;
@@ -1110,8 +1117,13 @@ export const placeOpenTablePanels = (wrapper: HTMLElement): void => {
   }
 };
 
-/** 表のメニューのボタンを持つ囲む要素に、ボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を CSS 変数（`--mdmark-table-menu-top`・`--mdmark-table-menu-end`）で入れる。ボタンや表が無ければ何もしない */
-export const placeTableMenuButton = (wrapper: HTMLElement): void => {
+/** 表のメニューのボタンの位置（囲む要素の上端と右端からの px） */
+type MenuButtonPlace = { top: number; end: number };
+
+/** 表のメニューのボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を測る。ボタンや表が無ければ `undefined` */
+const measureMenuButton = (
+  wrapper: HTMLElement,
+): MenuButtonPlace | undefined => {
   const button = ownElement({
     type: HTMLElement,
     wrapper,
@@ -1124,7 +1136,7 @@ export const placeTableMenuButton = (wrapper: HTMLElement): void => {
   });
   const table = scroller?.querySelector<HTMLTableElement>(":scope > table");
   if (!button || !scroller || !table) {
-    return;
+    return undefined;
   }
   const head = table.tHead;
   const top =
@@ -1133,18 +1145,40 @@ export const placeTableMenuButton = (wrapper: HTMLElement): void => {
     ((head?.offsetHeight ?? 0) - button.offsetHeight) / 2;
   const right =
     scroller.offsetLeft + Math.min(table.offsetWidth, scroller.clientWidth);
+  return {
+    top: Math.max(0, top),
+    end: Math.max(0, wrapper.clientWidth - right),
+  };
+};
+
+/** 表のメニューのボタンの位置を CSS 変数（`--mdmark-table-menu-top`・`--mdmark-table-menu-end`）で入れる。位置が無ければ何もしない */
+const writeMenuButton = ({
+  wrapper,
+  place,
+}: {
+  wrapper: HTMLElement;
+  place: MenuButtonPlace | undefined;
+}): void => {
+  if (!place) {
+    return;
+  }
   wrapper.style.setProperty(
     "--mdmark-table-menu-top",
-    `${String(Math.max(0, top))}px`,
+    `${String(place.top)}px`,
   );
   wrapper.style.setProperty(
     "--mdmark-table-menu-end",
-    `${String(Math.max(0, wrapper.clientWidth - right))}px`,
+    `${String(place.end)}px`,
   );
 };
 
+/** 表のメニューのボタンを持つ囲む要素に、ボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を CSS 変数で入れる。ボタンや表が無ければ何もしない */
+export const placeTableMenuButton = (wrapper: HTMLElement): void => {
+  writeMenuButton({ wrapper, place: measureMenuButton(wrapper) });
+};
+
 /** 表 1 つに、並べ替え・ピン止め・絞り込みを付け、削除する関数を返却する */
-const attachTable = ({
+const attachTable = function* ({
   wrapper,
   table,
   options,
@@ -1164,7 +1198,7 @@ const attachTable = ({
     onStateChange: (() => void) | undefined;
     narrowTarget: HTMLElement;
   };
-}): (() => void) => {
+}): LayoutSteps<() => void> {
   /** ドロワーを閉じる。`returnFocus` が真なら、開いたボタンへフォーカスを戻す */
   const closeDrawer = (returnFocus: boolean): void => {
     if (!openState) {
@@ -1464,7 +1498,7 @@ const attachTable = ({
           }),
   });
   // 絞り込み・並べ替えで列の幅が変わらないよう、描いたときの幅を最小の幅にする（本文の幅に広げる前の幅で測る）
-  fixMinWidths({ table, headCells });
+  yield* fixMinWidths({ table, headCells });
   const empty = emptyRow(headCells.length);
   if (drawers.size > 0) {
     tbody?.append(empty);
@@ -1541,11 +1575,6 @@ const attachTable = ({
     }
   };
   placeMenuSpace();
-  /** 表のメニューのボタンの位置を、見出し行と表の見えている右端に合わせ直す */
-  const placeMenuButton = (): void => {
-    placeTableMenuButton(wrapper);
-  };
-  placeMenuButton();
   cleanups.push(() => {
     for (const cell of headCells) {
       cell.classList.remove("mdmark-th-menu-space");
@@ -1760,6 +1789,10 @@ const attachTable = ({
     resetPage();
     applyMerges();
     updateSummary();
+    // 作り直した集計の行にも、留める列を適用する
+    if (totalSpecs.length > 0) {
+      refreshPins();
+    }
   };
   /** 利用者の操作で表の状態が変わったことを通知する */
   const notifyState = (): void => {
@@ -1918,22 +1951,25 @@ const attachTable = ({
     offsets: new Map(),
   };
   /** 左端に留まった最も右の列に `is-pinned-edge`、右端に留まった最も左の列に `is-pinned-edge-end` を付ける */
-  const markPinnedEdges = (): void => {
-    const viewStart = scroller.scrollLeft;
-    const edges = pinnedEdges({
-      layout: pinLayout,
-      view: { start: viewStart, end: viewStart + scroller.clientWidth },
-      mode: pinMode,
-    });
+  const drawPinnedEdges = (view: { start: number; end: number }): void => {
+    const edges = pinnedEdges({ layout: pinLayout, view, mode: pinMode });
     for (const row of [...table.rows]) {
       for (const cell of row.cells) {
         markEdgeCell({ cell, headColumns, edges });
       }
     }
   };
+  /** 表の見えている範囲（スクロールの位置からの左右） */
+  const visibleRange = (): { start: number; end: number } => ({
+    start: scroller.scrollLeft,
+    end: scroller.scrollLeft + scroller.clientWidth,
+  });
+  /** 今のスクロールの位置で、留まった列の境の線を引き直す */
+  const markPinnedEdges = (): void => {
+    drawPinnedEdges(visibleRange());
+  };
   // 列の幅を自動で決める処理（付ける前は無い）
-  const autoWidths: { current?: ReturnType<typeof attachAutoColumnWidths> } =
-    {};
+  const autoWidths: { current?: AutoColumnWidths } = {};
   /** 留まるかを決める列の幅。上限まで狭めた列は、つまみで幅を変えていなければ狭める前の幅で数える */
   const fitWidth = ({
     column,
@@ -1946,14 +1982,24 @@ const attachTable = ({
     width === 0 || headCells[column]?.classList.contains("is-resized")
       ? width
       : Math.max(width, autoWidths.current?.uncappedWidth(column) ?? 0);
-  /** 留める列を `columns` にし、表がはみ出す間だけ、留める列のセルを `left`（`each` は `right` も）で留める（空で削除する） */
-  const pinColumns = (columns: number[]): void => {
-    pinned = columns;
-    // 今の列の並びで幅を測る（列の幅は見出しの列ごとのセル。隠した列は 0）
-    const widths = order.map((column) => {
+  /** 留める位置を決めるための、今の列の並びでの列ごとの幅（見出しの列ごとのセルの幅。隠した列は 0）・表がはみ出しているか・見えている範囲を測る */
+  const measurePins = () => ({
+    widths: order.map((column) => {
       const cell = headCells[column];
       return cell && !cell.hidden ? cell.offsetWidth : 0;
-    });
+    }),
+    overflowing: isOverflowing(),
+    view: visibleRange(),
+  });
+  /** 留める列を `columns` にし、表がはみ出す間だけ、留める列のセルを `left`（`each` は `right` も）で留める（空で削除する） */
+  const applyPins = ({
+    columns,
+    measured: { widths, overflowing, view },
+  }: {
+    columns: number[];
+    measured: ReturnType<typeof measurePins>;
+  }): void => {
+    pinned = columns;
     const positionOf = new Map(
       order.map((...[column, position]) => [column, position]),
     );
@@ -1962,10 +2008,10 @@ const attachTable = ({
       widths: order.map((...[column, position]) =>
         fitWidth({ column, width: widths[position] ?? 0 }),
       ),
-      pinned: (isOverflowing() ? columns : [])
+      pinned: (overflowing ? columns : [])
         .map((column) => positionOf.get(column) ?? -1)
         .filter((position) => position >= 0),
-      visibleWidth: scroller.clientWidth,
+      visibleWidth: view.end - view.start,
     });
     /** 並びの位置を元の列の位置にする */
     const columnsAt = (positions: number[]): number[] =>
@@ -2015,27 +2061,50 @@ const attachTable = ({
         pressed && (each ? unpinned.has(column) : unpinned.size > 0);
       updatePinButton({ pin, state: { pressed, notFit } });
     });
-    markPinnedEdges();
+    drawPinnedEdges(view);
+  };
+  /** 今の幅を測って、留める列を `columns` にする */
+  const pinColumns = (columns: number[]): void => {
+    applyPins({ columns, measured: measurePins() });
+  };
+  /** 留める列があれば、今の幅で決め直す */
+  const refreshPins = (): void => {
+    if (pinned.length > 0) {
+      pinColumns(pinned);
+    }
   };
   /** 表が横にはみ出すときだけピン止めのボタンを出す */
-  const updatePinVisibility = (): void => {
-    const overflow = isOverflowing();
+  const showPins = (overflowing: boolean): void => {
     for (const pin of ownElements({
       type: HTMLElement,
       wrapper,
       selector: ".mdmark-pin",
     })) {
-      pin.hidden = !overflow;
+      pin.hidden = !overflowing;
     }
   };
-  /** 行の詳細を持つ表に、表の見えている幅を変数で指定する（詳細の中身をその幅に収める） */
-  const updateVisibleWidth = (): void => {
-    if (
-      ownElement({ type: Element, wrapper, selector: ".mdmark-row-detail" })
-    ) {
+  /** 表の幅で決まる、表のメニューのボタンの位置・ピン止めのボタンの表示・留める列・行の詳細の中身を収める幅を、測ってから入れる */
+  const layoutSteps = function* (): LayoutSteps<void> {
+    yield "read";
+    const place = measureMenuButton(wrapper);
+    const overflowing = isOverflowing();
+    const measured = pinned.length > 0 ? measurePins() : undefined;
+    const detail = ownElement({
+      type: Element,
+      wrapper,
+      selector: ".mdmark-row-detail",
+    });
+    const visibleWidth = detail ? table.clientWidth : undefined;
+    yield "write";
+    writeMenuButton({ wrapper, place });
+    showPins(overflowing);
+    if (measured) {
+      applyPins({ columns: pinned, measured });
+    }
+    if (visibleWidth !== undefined) {
       table.style.setProperty(
         "--mdmark-table-visible-width",
-        `${String(table.clientWidth)}px`,
+        `${String(visibleWidth)}px`,
       );
     }
   };
@@ -2157,9 +2226,6 @@ const attachTable = ({
       });
       reorderRowCells({ row: footRow, order });
     }
-    if (pinned.length > 0) {
-      pinColumns(pinned);
-    }
   };
   cleanups.push(() => table.tFoot?.remove());
 
@@ -2200,8 +2266,8 @@ const attachTable = ({
   };
 
   // ─── 列の表示の切り替え ───
-  /** 隠している列を見出し・セル・集計のセルに当て、メニューとボタンの状態を合わせる */
-  const applyColumns = (): void => {
+  /** 隠している列を見出し・セル・集計のセルに当て、メニューとボタンの状態を合わせる（留める列は決め直さない） */
+  const showColumns = (): void => {
     hideColumnCells({
       table,
       options: {
@@ -2219,9 +2285,11 @@ const attachTable = ({
     refreshMenuButton();
     placeMenuSpace();
     renderTotals();
-    if (pinned.length > 0) {
-      pinColumns(pinned);
-    }
+  };
+  /** 隠している列を当て、留める列を今の幅で決め直す */
+  const applyColumns = (): void => {
+    showColumns();
+    refreshPins();
   };
   /** 狭い幅で隠す列を `next` にし、セルの class・列にまたがる行・目のアイコン・案内・表のメニューのボタンの余白を合わせる（表の状態は変えず、通知しない） */
   const applyNarrowHidden = (next: Set<number>): void => {
@@ -2250,8 +2318,9 @@ const attachTable = ({
     });
     placeMenuSpace();
   };
+  // 付ける際の隠している列の適用と集計の行の作成では留める列を決め直さず、列の幅を決めた後に `layoutSteps` が決める
   if (features.includes("columns")) {
-    applyColumns();
+    showColumns();
     cleanups.push(() => {
       for (const row of table.rows) {
         const wide =
@@ -2635,9 +2704,7 @@ const attachTable = ({
           order = next;
           placeMenuSpace();
           applyMerges();
-          if (pinned.length > 0) {
-            pinColumns(pinned);
-          }
+          refreshPins();
           notifyState();
         },
       }),
@@ -2650,12 +2717,7 @@ const attachTable = ({
   wrapper.addEventListener("input", onInput);
   wrapper.addEventListener("change", onChange);
   const observer = new ResizeObserver(() => {
-    placeMenuButton();
-    updatePinVisibility();
-    updateVisibleWidth();
-    if (pinned.length > 0) {
-      pinColumns(pinned);
-    }
+    runLayoutSteps([layoutSteps()]);
   });
   observer.observe(table);
   observer.observe(wrapper);
@@ -2665,7 +2727,7 @@ const attachTable = ({
   let refreshResizeValues: (() => void) | undefined;
   // 列の幅を中身から決め、幅を入れた後に留める位置を、列の幅を決め直した後につまみの値を決め直す
   const decidedCallbacks: Array<() => void> = [];
-  const widthControls = attachAutoColumnWidths({
+  const widthControls = yield* attachAutoColumnWidths({
     table,
     options: {
       wrapper,
@@ -2673,13 +2735,7 @@ const attachTable = ({
       headCells,
       longColumnMin,
       columnMaxRatio: options.columnMaxRatio,
-      onApply: () => {
-        placeMenuButton();
-        updatePinVisibility();
-        if (pinned.length > 0) {
-          pinColumns(pinned);
-        }
-      },
+      onApply: layoutSteps,
       onDecided: () => {
         refreshResizeValues?.();
         for (const callback of decidedCallbacks.splice(0)) {
@@ -2705,19 +2761,13 @@ const attachTable = ({
       apply: (next) => {
         applyNarrowHidden(next);
         widthControls.redistribute();
-        if (pinned.length > 0) {
-          pinColumns(pinned);
-        }
+        refreshPins();
       },
     }),
   );
-  updatePinVisibility();
-  if (pinned.length > 0) {
-    pinColumns(pinned);
-  }
-  updateVisibleWidth();
+  yield* layoutSteps();
   if (features.includes("resize")) {
-    const columnResize = attachColumnResize({
+    const columnResize = yield* attachColumnResize({
       table,
       options: {
         headCells,
@@ -2738,9 +2788,7 @@ const attachTable = ({
         // 幅を変えた後と戻した後は、列の幅と留める位置と境の線を今の列の幅で決め直す
         onResize: () => {
           widthControls.refresh();
-          if (pinned.length > 0) {
-            pinColumns(pinned);
-          }
+          refreshPins();
           // ドラッグの間は離したときに 1 回だけ通知し、キーでの変更はすぐに通知する
           if (wrapper.querySelector(".mdmark-col-resize.is-dragging")) {
             resizePending = true;
@@ -2832,9 +2880,7 @@ const attachTable = ({
     updateSummary();
     beforeMeasure?.();
     widthControls.remeasure();
-    if (pinned.length > 0) {
-      pinColumns(pinned);
-    }
+    refreshPins();
     if (focused) {
       focusReplacedRow({
         rows: originalRows,
@@ -2979,7 +3025,12 @@ export const attachTables = ({
     partStates,
     followHash,
   } = options;
-  const detachers: Array<() => void> = [];
+  // 付ける処理と、付けた後に戻す記録（表ごと）
+  const attached: Array<{
+    wrapper: HTMLElement;
+    record: { current?: ReturnType<typeof sortFilterRecord> };
+    steps: LayoutSteps<() => void>;
+  }> = [];
   // 列の表示を付けた表の、削除したブロックの中を除いた文書の順の位置
   let columnsIndex = 0;
   for (const wrapper of ownedElements<HTMLElement>({
@@ -3000,8 +3051,10 @@ export const attachTables = ({
     // 列のキーは見出しのボタンを配置した後に読み込むため、記録は付けた後に作る
     // 見出しのボタンを配置する前に通知されたときは記録しない
     const record: { current?: ReturnType<typeof sortFilterRecord> } = {};
-    detachers.push(
-      attachTable({
+    attached.push({
+      wrapper,
+      record,
+      steps: attachTable({
         wrapper,
         table,
         options: {
@@ -3024,7 +3077,10 @@ export const attachTables = ({
           }),
         },
       }),
-    );
+    });
+  }
+  const detachers = runLayoutSteps(attached.map(({ steps }) => steps));
+  for (const { wrapper, record } of attached) {
     record.current = restoredSortFilterRecord({
       root,
       wrapper,
