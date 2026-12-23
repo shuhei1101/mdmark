@@ -153,4 +153,7 @@ scope_out:
   - item: 管理用の YAML に行の無い TypeScript のファイル 35 件の行の追加
     reason: 規約『ドキュメント管理』の違反だが、要望に含まれないため
     plan: '#1047'
+  - item: コメントの入力欄の外側を押下した場合の動作の変更
+    reason: 規約『表示の安定』の close-behavior-01 の違反だが、要望に含まれないため
+    plan: '#1048'
 use_cases: []
