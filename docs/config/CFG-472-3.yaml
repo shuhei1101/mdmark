@@ -1407,8 +1407,8 @@ settings:
     title: map の線の種類
     type: 'Record<string, { dash?: "solid" | "dashed" | "dotted" | "dash-dot" | "long-dash"; width?: "thin" | "normal" | "thick"; head?: "filled" | "open" | "none"; color?: "blue" | "red" | "green" | "yellow" | "orange" | "purple" | "gray" }>'
     default: なし
-    allowed: キーは Mermaid の矢印（`-->`・`-.->`・`==>`）か、補足の `layout` の `line` の名前。値は記載の値と色の名前のみで、描く際は他の値を無視して既定にする。`mdmark check` は `dash`・`width`・`head`・`color` の他の値を `schema` のずれにする
-    description: 矢印ごと・名前ごとの線の模様・太さ・矢じり・色
+    allowed: キーは Mermaid の線の記号（`-->`・`-.->`・`==>` と、矢じりの無い `---`・`-.-`・`===`）か、補足の `layout` の `line` の名前。値は記載の値と色の名前のみで、描く際は他の値を無視して既定にする。`mdmark check` は `dash`・`width`・`head`・`color` の他の値を `schema` のずれにする
+    description: 線の記号ごと・名前ごとの線の模様・太さ・矢じり・色
     file: mdmark.config.yaml
     required: false
     reload: reload
@@ -1422,6 +1422,7 @@ settings:
       実装: src/config.ts#resolveMapConfig
       補足: |-
         - 既定は、`dash` が `solid`、`width` が `normal`、`head` が `filled`
+        - `---`・`-.-`・`===` のキーが無い場合は、対になる `-->`・`-.->`・`==>` の模様・太さ・色で、矢じりを付けずに描く。`---` などのキーに `head` を指定した場合は、その矢じりを付ける
         - 設定に無い線の名前は、図の前に記載の警告を出し、既定の線で描く。`mdmark check` は `map_unknown_line` で通知する
   - key: features.markdown-buttons
     title: Markdown のコピーとエクスポートのボタンの機能
