@@ -38807,6 +38807,8 @@ const expectFullTextByTab = async ({
   const visited = new Set<Element>();
   for (let count = 0; count < 200 && !visited.has(last); count++) {
     await userEvent.tab();
+    // フォーカスで起きたスクロールのイベントが届くまで待つ
+    await nextFrames();
     const active = defined(document.activeElement ?? undefined);
     visited.add(active);
     if (active.classList.contains("is-truncated"))

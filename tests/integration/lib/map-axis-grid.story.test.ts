@@ -561,6 +561,13 @@ test("test_journey_long_text", async () => {
   await expect(isBelowButtons({ page, key: "請求" })).resolves.toBe(false);
   for (const item of await itemsOf(page))
     expect(item.top, item.id).toBeGreaterThanOrEqual(title.bottom);
+  const scores = await page
+    .locator(".map-axis-score")
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getBoundingClientRect().top),
+    );
+  expect(scores).toHaveLength(5);
+  for (const top of scores) expect(top).toBeGreaterThanOrEqual(title.bottom);
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
 
