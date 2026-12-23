@@ -263,6 +263,9 @@ data_models:
       - name: pair
         type: string | undefined
         description: ブロック図で 2 つ目に選んだブロックか入れ子のブロック。指定すると 2 つと間の線だけを残す（構成図のノードの 2 つの選択と同じ）
+      - name: truncated
+        type: 'ReadonlyArray<{ kind: "branch" | "tag" | "frame" | "collapsed"; key: string }> | undefined'
+        description: 省略した文字。`key` はブランチ名・commit・section の `stateKey`。省くと無し
 constants:
   - name: MAP_DECISION_SUFFIX
     title: 分岐のノードの名前の末尾
@@ -340,6 +343,14 @@ functions:
       選んだノードの `div` には今と同じく `data-selected` を付ける。
 
       `styles` の色は、ノードの `div` の `style` 属性の `--map-node-fill`・`--map-node-stroke`・`--map-node-text` と、線の `path` の `stroke`・ラベルの `color` に入れる（明るい配色と暗い配色で変えない）。
+      線の模様・太さ・色・矢じりは、補足の `layout` の `line` の名前を最優先にし、無ければ線の `arrow` のキーで `lines` から決める。`arrow` が `---`・`-.-`・`===` で `ends` を持たない線は、次の順に決める。
+
+      | `lines` のキー | 使用する値 |
+      | --- | --- |
+      | `arrow` と同じキーがある | その値。`head` が無ければ `none` にする |
+      | `arrow` と同じキーが無く、対になるキー（`-->`・`-.->`・`==>`）がある | 対になるキーの値の `head` を `none` にした値 |
+      | どちらも無い | `head` が `none` のみの値 |
+
       線の `ends` は線の端に線の色の円（`circle`）か×（`cross`）の `marker` を付け、`invisible` の線は線・ラベル・押せる帯を描かない。
       ノードの形状は `data-shape` に持たせ、追加した形状（`lean-right`・`lean-left`・`trapezoid`・`trapezoid-alt`・`double-circle`・`@{ shape }` の形状）は CSS の `clip-path` と外側の枠線で描く（文書・円柱など `clip-path` で表せない形状は角の丸みと擬似要素で描く。円柱は上下の端を楕円にし、上の端の楕円の下の弧を擬似要素で描く）。
 
@@ -358,7 +369,7 @@ functions:
 
       データの印は `resolvePacketMark` で線ごとの見た目を決め（線の番号は `layout.wires` の順、出発点のノードの色は種類の色、無ければ `styles` の枠線の色か塗りの色、色を指定したノードの有無はそのどちらかを持つノードが 1 つでもあるか）、`renderPackets` で描く。データの印の層（`svg.map-packets`）に `data-packet-palette` を `packetStyle.palette` の値で付ける。印の SVG は線の SVG の後、ノードと線のラベルの前に置き、重なりを線 → 印 → ノード → 線のラベルの順にする。
 
-      線のラベルの幅が、ラベルを配置する区間（線の最も長い区間）の長さより長いときは、線に重ねず、横の区間は線の上、縦の区間は線の右に 6px 離して置き、`data-beside` を付ける（線より短いラベルは今のまま）。軸と格子の配置の図の線のラベル（`renderMapAxisGrid`）も同じ置き方にする。ラベルの幅は最も広い行の幅、高さは `wireLabelHeight` にする。
+      線のラベルの幅が、ラベルを配置する区間（線の最も長い区間）の長さより長いときは、線に重ねず、横の区間は線の上、縦の区間は線の右に 6px 離して置き、`data-beside` を付ける（線より短いラベルは今のまま）。軸と格子の配置の図の線のラベル（`renderMapAxisGrid`）も同じ置き方にする。ラベルの幅は最も広い行の幅、高さは `wireLabelHeight` にする。ラベルの矩形が、2 行以上のタイトルの行（`titleHeight` が `MAP_LAYOUT.groupTitle` より大きい開いたグループの上端から `titleHeight` まで）に重なる場合は、線の区間を長い順に参照し、区間の中でタイトルの行を避ける最も近い位置へずらす。避けられる区間が無ければ位置を変えない。
 
       改行の文字を持つ名前とタイトルは、次のとおり出す。
 
@@ -367,7 +378,7 @@ functions:
       | ノードの名前・線のラベル・開いたグループのタイトル | 改行の文字のまま出す |
       | 閉じたグループのタイトル・`aria-label`・`title`・ツールチップの見出しとまとめた線の並び | `toSingleLineLabel` で 1 行にする |
 
-      開いたグループの面に、`layout` の `titleHeight` を `--map-group-title-height` として指定する。改行の文字を持つタイトルに class `is-multiline` を付ける。`nodeParts` の `nameRow` を持つノードには、その高さを `--map-name-row` として指定し、`layout` のノードの `label` が改行の文字を持てば class `map-multiline-name` を付ける
+      開いたグループの面に、`layout` の `titleHeight` を `--map-group-title-height` として指定する。`titleHeight` が `MAP_LAYOUT.groupTitle` より大きいタイトル（描いて 2 行以上のタイトル）に class `is-multiline` を付ける。`nodeParts` の `nameRow` を持つノードには、その高さを `--map-name-row` として指定し、`layout` のノードの `label` が改行の文字を持てば class `map-multiline-name` を付ける
     scope: public
     callees:
       - MOD-747-1#functions[textColorOn]
@@ -547,6 +558,18 @@ functions:
         condition: 横の区間より長い 2 行のラベルと、最も広い行が区間より短い 2 行のラベル
         mock: なし
         expected: 1 つ目の中央が線から 24.25 上、2 つ目は `data-beside` を持たない
+      - name: test_render_map_flow_when_headless_wires
+        case: 正常
+        summary: 矢じりの無い線の外観を、同じキー・対になるキーの順に決める
+        condition: '`---`・`-.-`・`===`・`-->`・`--o` の線を、`lines` が `-->`・`-.->`・`==>` のみの場合、`---` に `{ dash: "dashed" }` を加えた場合、`---` に `{ head: "open" }` を加えた場合、空の場合で描く'
+        mock: なし
+        expected: 対になるキーの模様・太さ・色で、矢じりの無い線に `marker-end` が無い。`dash` を加えた場合は破線で矢じりが無く、`head` を加えた場合のみ矢じりを持つ。`-->` は矢じりを持ち、`--o` は `-->` の値を使用しない
+      - name: test_render_map_flow_when_label_on_title
+        case: 正常
+        summary: 線のラベルを、折り返したタイトルの行から離す
+        condition: 外から中へ入る縦の線の中央が、2 行のタイトルの行に重なる配置と、1 行のタイトルの行に重なる配置
+        mock: なし
+        expected: 2 行の場合はラベルの矩形がタイトルの行に重ならず線の上にある。1 行の場合は今の位置
   - name: renderMapSequence
     title: mapのシーケンス図のHTML
     kind: 関数
@@ -1240,10 +1263,13 @@ functions:
     process: |-
       1. 期間・出来事・ジャーニーのタスク名・commit の下の文字（`gitCaptionOf`）・ブロックの名前と線のラベルは、改行の文字のまま出す。線に重ねるラベルは、下端を今の位置に合わせ、増えた行を上へ伸ばす。線の横に配置する改行を持つラベルは、まっすぐ続く区間を 1 つの区間として、その中央に配置する。ブランチの名前・人の名前・`aria-label`・`title`・ツールチップの見出しは `toSingleLineLabel` で 1 行にし、`data-*` 属性は記載した文字のままにする。項目の押せる要素は `role="button"`・`tabindex="0"` と、名前（ガントチャートの棒はタスク名。選んだ項目は末尾に `（選択中）`）のスクリーンリーダー向けの名前を持つ。選んだ項目は `data-selected` を持つ
       2. Git グラフのブランチ名とジャーニーの凡例（図の枠の凡例の行）は `button` で `aria-pressed` と、ブランチ名は `data-map-branch`、凡例は `data-map-actor` にその名前を持つ
-      3. 開閉のボタンは `aria-expanded` と「{名前}を開く」「{名前}を閉じる」の名前、中へ入るボタンは「{名前}の中へ入る」の名前を持つ。閉じた項目は 1 行目に名前、2 行目に「（{種類} {数} 件）」を出す
+      3. 開閉のボタンは `aria-expanded` と「{名前}を開く」「{名前}を閉じる」の名前、中へ入るボタンは「{名前}の中へ入る」の名前を持つ。閉じた項目は 1 行目に名前、2 行目に「（{種類} {数} 件）」を出す（ガントチャートは 1 行に並べる）。ジャーニーの閉じた項目の名前と件数は、マーカーの中でなくタスク名の場所（幅 `step`）に出す
       4. 軸の目盛り・つながりの線・今日の線（`map-axis-today`）・道筋の区切りの `›` は `aria-hidden`、道筋は `aria-label="全体からの道筋"` を持つ
       5. 選んだものがあれば、項目は種類ごとのつながり（ガントチャートの `after` の前後・タイムラインの期間と出来事・Git グラフの祖先・ジャーニーの人の丸・ブロック図の矢印の相手）、ブランチはそのブランチと入った commit、人はその人のタスクを残す。選んでおらず `focus` があれば、強調する項目だけを残す
       6. `hints` が `false` のときは、説明のマーカーとツールチップを作らず、注記を持つ項目の押せる要素に持ち主の `id` を付ける
+      7. ブランチ名・タグ・見出し・閉じた項目の名前の要素は、測るための `data-axis-text`（`truncated` の `kind`）と `data-axis-key` を持つ。`titleLines` が 1 以上の見出しの行に class `is-below` を付ける
+      8. `truncated` の文字は class `is-truncated` を付け、`hint` のツールチップに全文（`toSingleLineLabel` で 1 行にした文字）を入れ、`aria-describedby`・`data-tip-owner`（`text:{kind}:{key}`）・`data-tip-full` を付ける。ボタンでない文字は `tabindex="0"` を持ち、`aria-hidden` を持たない。`hints` が `false` でも作る
+      9. `head` が `true` の `arrow` と `after` の線にのみ、終点の矢じりを付ける
     unit_tests:
       - name: test_render_map_axis_grid
         case: 正常
@@ -1281,6 +1307,30 @@ functions:
         condition: '`test_parse_axis_grid_when_line_breaks` の 5 つの図'
         mock: なし
         expected: 改行する文字のみが改行の文字を持ち、ブランチと人の名前・全ての `aria-label`・`title` は空白。`data-map-branch` は記載した文字のまま
+      - name: test_render_map_axis_grid_when_truncated
+        case: 正常
+        summary: 省略した文字の持ち主と全文のツールチップ
+        condition: '`truncated` にブランチ名とタグを持つ Git グラフと、見出しを持つタイムラインを、`hints` が `true` と `false` で描く'
+        mock: なし
+        expected: どちらも、省略した文字の `aria-describedby` が全文のツールチップを指す。タグと見出しは `tabindex="0"` を持ち、ブランチ名は `button` のまま。`truncated` に無い文字は `tabindex` とツールチップを持たない
+      - name: test_render_map_axis_grid_when_title_below
+        case: 正常
+        summary: ボタンの下に配置する見出し
+        condition: '`frames` の `titleLines` が 2 と 0 の section を持つタイムライン'
+        mock: なし
+        expected: 2 の見出しの行のみが `is-below` を持つ
+      - name: test_render_map_axis_grid_when_headless_link
+        case: 正常
+        summary: ブロック図の矢じりの無い線
+        condition: '`head` が `false` と `true` の `arrow` の線'
+        mock: なし
+        expected: '`true` の線のみが `marker-end` を持つ'
+      - name: test_render_map_axis_grid_when_journey_collapsed_name
+        case: 正常
+        summary: ジャーニーの閉じた section の名前と件数
+        condition: 部品の JourneyCollapsed の引数
+        mock: なし
+        expected: タスク名の場所に、名前と「（タスク {数} 件）」の 2 行がある
     refs:
       - to: IF-472-35
         item: constraints[map のガントチャート]

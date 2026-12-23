@@ -27,6 +27,14 @@ functions:
       配置する側は `chooseTipSide`（持ち主の上端・下端、ノードのマーカーはノードの上端・下端。`gap` は `TIP_GAP_PX`）で決める。
       横は持ち主の左端に合わせて画面の端から `VIEWPORT_MARGIN_PX` の内に収める。
 
+      `data-tip-full` を持つ持ち主（軸と格子の配置の図の省略した文字）は、次の点のみほかの持ち主と違う。
+
+      | 項目 | 扱い |
+      | --- | --- |
+      | 配置する側 | `placement` によらず `top` を先にする |
+      | タッチの 2 回目の `pointerdown` | 閉じない |
+      | 持ち主が表示する枠か画面の外にある間 | 開いたまま `visibility: hidden` にし、中に戻ると解除する |
+
       埋め込んだ HTML のヒント（`mdmark-hint-mark` と `mdmark-hint-inline`）にも同じ操作を付けるため、引数に `div.mdmark-html` も受ける。
       `div.mdmark-html` を受けたときは、`render` が振った `mdmark-hint-{n}` とそれを指す `aria-describedby` を、モジュールの通し番号でページの中で一意な値にもう一度振る（用語と図の `renumberIds` と同じ作り）
     args:
@@ -116,6 +124,24 @@ functions:
         condition: '`g.map-wire-hit` の中に帯が 2 つあり、2 つ目の帯だけが `data-tip-owner` を持つ図に付け、1 つ目の帯に `pointerType` が `mouse` の `pointerenter`（`g` へ伝わるように `bubbles`）を送信し、次に `g` に `pointerleave` を送信する'
         mock: なし
         expected: 1 つ目の帯への `pointerenter` でツールチップが開き、`g` の `pointerleave` の後に閉じる
+      - name: test_attach_diagram_tips_when_full_text_placed
+        case: 正常
+        summary: 省略した文字の全文は、設定によらず上に配置する
+        condition: '`data-tip-full` を持つ持ち主を画面の中央と上端の近くに配置し、`placement` を `bottom` にしてフォーカスする'
+        mock: なし（Chromium）
+        expected: 中央ではツールチップの下端が持ち主の上端以下、上端の近くではツールチップの上端が持ち主の下端以上
+      - name: test_attach_diagram_tips_when_full_text_touched
+        case: 正常
+        summary: 省略した文字の 2 回目のタップでは閉じない
+        condition: '`data-tip-full` を持つ持ち主をタッチで 2 回タップし、外に `pointerdown` を送信する'
+        mock: タイマーを `vi.useFakeTimers` で進める
+        expected: 2 回目の後も `hidden` を持たず、外の後に `hidden` を持つ
+      - name: test_attach_diagram_tips_when_full_text_scrolled_out
+        case: 正常
+        summary: 持ち主が見えない間は全文を見せない
+        condition: '`data-tip-full` を持つ持ち主にフォーカスし、表示する枠の外まで横にスクロールしてから戻す'
+        mock: なし（Chromium）
+        expected: 外にある間は `visibility` が `hidden`、戻すと見えて持ち主の上にある
 lead: '図のツールチップの操作の付与を受け持ち、図のツールチップの開き方を変えるときに参照する。'
 tags:
   - name: topic:図

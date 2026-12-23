@@ -1,0 +1,92 @@
+id: MOD-1051-2
+visibility: internal
+title: ライブラリ本体 / ビューとコメント / outside-press.ts
+lead: コメントの入力欄と吹き出しの外側の押下の受け取りを受け持ち、外側を押した場合の閉じ方を変えるときに参照する。
+test_files:
+  - tests/unit/src/comments/outside-press.browser.test.ts
+data_models:
+  - name: OutsidePressTarget
+    title: 外側の押下を受け取る対象
+    container: src/comments/outside-press.ts
+    usecase: 選んだ箇所にコメントする
+    role: データモデル
+    summary: 開いている入力欄か吹き出しの、押下した時点の状態
+    properties:
+      - name: contains
+        type: '(node: Node) => boolean'
+        description: 内側として扱う要素か（吹き出しは、開いたマーカーを含む）
+      - name: state
+        type: '"clean" | "dirty" | "busy"'
+        description: '`clean` は確認が不要、`dirty` は記載した内容がある、`busy` は保存・修正・削除を待つ間'
+functions:
+  - name: attachOutsidePress
+    title: 外側の押下を受け取る
+    kind: 関数
+    container: src/comments/outside-press.ts
+    usecase: 選んだ箇所にコメントする
+    role: 処理
+    scope: internal
+    summary: 開いている入力欄か吹き出しの外側の押下を受け取り、状態に応じて閉じる・確認する・何もしないを選ぶ
+    args:
+      - name: options
+        type: '{ current: () => OutsidePressTarget | undefined; close: () => void; confirmLeave: () => boolean }'
+        required: true
+        description: 開いている対象（無ければ `undefined`）・フォーカスを戻さずに閉じる関数・破棄してよいかを確認し、破棄するなら真、破棄しないなら本文の欄へフォーカスを移して偽を返却する関数
+    returns:
+      type: () => void
+      description: 受け取りを解除する関数
+    side_effects: '`document` に `pointerdown` と `click` の受け取りをキャプチャーフェーズで付ける'
+    process: |-
+      1. `pointerdown` で、対象があり押した先が内側でなければ外側の押下として記録し、`state` が `clean` なら `close` を呼ぶ。`dirty` と `busy` では閉じない。内側なら記録を削除する
+      2. `click` で、対象が無ければ何もしない。`busy` なら、押した先がコメントのマーカーか余白のマーカーの場合のみ `preventDefault` と `stopPropagation` を呼ぶ（ほかのリンクとボタンは通常のとおり動く）
+      3. `click` で `state` が `dirty` なら、手順 1 の記録があるか、押した先がコメントのマーカー・余白のマーカーの場合に `confirmLeave` を 1 回呼ぶ。真なら `close` を呼び、押した先の処理を続ける。偽なら `preventDefault` と `stopPropagation` を呼び、押した先を実行しない
+      4. 指の移動によるスクロールは `click` を発火しないため、確認を出さない。本文の欄から外側へ文字を選択した場合の `click` は、手順 1 の記録が無いため確認を出さない
+    unit_tests:
+      - name: test_attach_outside_press_when_clean
+        case: 正常
+        summary: 確認が不要なら `pointerdown` で閉じる
+        condition: '`state` が `clean` の対象の外側のボタンに `pointerdown`・`click` を送信する。内側にも同じく送信する'
+        mock: '`close`・`confirmLeave` は呼ばれたかを記録する'
+        expected: 外側の `pointerdown` の時点で `close` が 1 回呼ばれ、`confirmLeave` は呼ばれない。ボタンの `click` が届く。内側ではどちらも呼ばれない
+      - name: test_attach_outside_press_when_dirty_discarded
+        case: 正常
+        summary: 破棄すると閉じてから押した先を実行する
+        condition: '`state` が `dirty` の対象の外側のボタンを押す'
+        mock: '`confirmLeave` は真を返却する'
+        expected: '`pointerdown` では何も呼ばれず、`click` で `confirmLeave` が 1 回、続けて `close` が 1 回呼ばれ、その後にボタンの `click` が届く'
+      - name: test_attach_outside_press_when_dirty_kept
+        case: 正常
+        summary: 破棄しないと押した先を実行しない
+        condition: '`state` が `dirty` の対象の外側のリンクとボタンを押す'
+        mock: '`confirmLeave` は偽を返却する'
+        expected: '`close` が呼ばれず、リンクの `click` が `defaultPrevented`、ボタンの受け取りが呼ばれない'
+      - name: test_attach_outside_press_when_busy
+        case: 正常
+        summary: 待つ間は閉じず、マーカーのみを無効にする
+        condition: '`state` が `busy` の対象の外側のボタン・コメントのマーカー・余白のマーカーを押す'
+        mock: '`close`・`confirmLeave` は呼ばれたかを記録する'
+        expected: どちらも呼ばれない。ボタンの `click` は届き、2 つのマーカーの `click` は届かない
+      - name: test_attach_outside_press_when_scrolled_or_selected
+        case: 正常
+        summary: スクロールと、本文の欄から外側への文字の選択では確認を出さない
+        condition: '`dirty` の対象の外側に `pointerdown`・`pointercancel` のみを送信する。続けて、内側に `pointerdown`、外側に `click` を送信する'
+        mock: '`confirmLeave` は呼ばれたかを記録する'
+        expected: '`confirmLeave` が呼ばれない'
+    refs:
+      - to: IF-472-35
+        item: constraints[コメントの入力欄と編集欄の閉じ方]
+        type: requires
+        when: 関数 `attachOutsidePress` を変えるときに、インターフェース定義『文書を描く』の制約「コメントの入力欄と編集欄の閉じ方」を守っているかを確認する。
+    status: planned
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `attachOutsidePress` | 外側の押下・pointerdown・outside・閉じる | `src/comments/index.ts` の `onPointerDown`・`diagram-tips.interact.ts` の `onPointerdown`・`term.interact.ts` の外側の押下 | 別に新規作成する。ツールチップの処理は常に閉じるのみで、破棄の確認と、押した先を実行するかの選択を持たない。`onPointerDown` はこの関数に置き換える |
+    | `OutsidePressTarget` | 状態・state・dirty・busy | `CommentFormState`（表示の状態） | 別に新規作成する。`CommentFormState` は通知の表示の種類で、書き換えたかを表さない |
+tags:
+  - name: topic:コメント
+    main: true
+  - name: topic:入力
+  - name: topic:吹き出し
+  - name: action:開閉

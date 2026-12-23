@@ -112,6 +112,8 @@ items:
   summary: ライブラリ本体 / ビューとコメント / anchor.ts
 - page: MOD-472-164.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / bubble.ts
+- page: MOD-1051-2.ts.yaml
+  summary: ライブラリ本体 / ビューとコメント / outside-press.ts
 - page: MOD-472-157.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / index.ts
 - page: MOD-472-162.ts.yaml
@@ -436,6 +438,8 @@ items:
   summary: ライブラリ本体 / 記法の共通 / own.logic.ts
 - page: MOD-1037-1.ts.yaml
   summary: ライブラリ本体 / 記法の共通 / label-lines.logic.ts
+- page: MOD-1051-1.ts.yaml
+  summary: ライブラリ本体 / 記法の共通 / quoted-text.logic.ts
 - page: MOD-472-181.ts.yaml
   summary: ライブラリ本体 / 図 / param.part.ts
 - page: MOD-472-195.ts.yaml
@@ -636,6 +640,8 @@ items:
   summary: ライブラリ本体 / ビューとコメント / spec.ts
 - page: MOD-472-253.ts.yaml
   summary: ライブラリ本体 / 検査 / git-env.ts
+- page: MOD-1051-3.ts.yaml
+  summary: ライブラリ本体 / 検査 / migrations-dir.ts
 - page: MOD-472-250.js.yaml
   summary: ライブラリ本体 / 検査 / eslint.config.js
 - page: MOD-472-249.json.yaml

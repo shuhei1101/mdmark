@@ -71,7 +71,7 @@ data_models:
         description: グループのタイトルの行に置く、アイコンと説明のマーカーの幅の和（px）。無ければ 0
       - name: titleLines
         type: number | undefined
-        description: 描いて測った、改行を持つグループのタイトルの行の数
+        description: 描いて測ったグループのタイトルの行の数（改行の有無によらない）
   - name: MapLayout
     title: 配置の結果
     container: src/map/layout.ts
@@ -182,6 +182,9 @@ constants:
       - key: wireLabelLine
         value: '16.5'
         description: 線のラベルの 2 行目からの 1 行の高さ（文字 11px × 行の高さ 1.5）
+      - key: groupTitleDragInset
+        value: '30'
+        description: 2 行以上のグループのタイトルの右に空ける幅（`src/index.css` の `.map-group-head` の `right` と合わせる。グループを動かす範囲 24px 以上を残す）
   - name: MERMAID_ONLY_SHAPES
     title: 形状で描く Mermaid の形状
     container: src/map/layout.ts
@@ -373,7 +376,7 @@ functions:
         summary: 改行を持つグループのタイトル
         condition: 同じ中身を持ち、タイトルが 1 行・2 行・改行の無い長い文字の 3 つの図
         mock: なし
-        expected: 2 行の図は `titleHeight` が 48 で、中のノードの上端と箱の高さが 1 行の図より 12 大きい。改行の無い長いタイトルの図は 1 行の図と同じ配置
+        expected: 2 行の図は `titleHeight` が 48 で、中のノードの上端と箱の高さが 1 行の図より 12 大きい。改行の無い長いタイトルの図は、`titleHeight` が折り返した行の数の高さで、中のノードがその分下がる
       - name: test_layout_map_when_title_suffix
         case: 正常
         summary: 種類の文字を付けて折り返すタイトル
@@ -714,7 +717,7 @@ functions:
     summary: 改行の文字を持つ文字を、`width` で折り返した行の数を返却する。改行の文字を持たない文字は 1 を返却する
     description: |-
       改行の文字を持たない長い文字は、自動で折り返しても高さを広げず、今の配置を変えない。
-      行の分け方は `splitLines` と同じにする。グループのタイトル・テーブルとクラスの名前の行・シーケンス図の参加者とノート・軸と格子の配置の図の項目が使用する
+      行の分け方は `splitLines` と同じにする。テーブルとクラスの名前の行・シーケンス図の参加者とノート・軸と格子の配置の図の項目が使用する
     args:
       - name: options
         type: '{ text: string; width: number; measure: MeasureText }'
@@ -739,8 +742,8 @@ functions:
     usecase: Mermaidと補足で図を描く
     role: 処理
     scope: public
-    summary: 改行を持つタイトルは `max(groupTitle, groupTitlePad + groupTitleLine × 行の数)`、持たないタイトルは `groupTitle` を返却する
-    description: 行の数は、`lines` があればその数、無ければグループの幅から `groupTitleInset` と `aside` を除いた幅で `brokenLineCount` に指定して求める。求めた数は描く前の見積もりで、単語の切れ目での折り返しと太字の幅により描いた行の数と違う場合は、`attachMapFlow` が測った数で配置し直す。`measure` の幅は、`groupTitleSize` と `LABEL_METRICS.nameSize` の比で換算する
+    summary: 1 行のタイトルは `groupTitle`、2 行以上のタイトルは `max(groupTitle, groupTitlePad + groupTitleLine × 行の数)` を返却する
+    description: 行の数は、`lines` があればその数にする。無ければ、改行の文字を持たないタイトルが、グループの幅から `groupTitleInset` と `aside` を除いた幅に `splitLines` で 1 行に収まれば 1 行にし、ほかは、さらに `groupTitleDragInset` を除いた幅（1 文字分の幅を下限にする）で `splitLines` に指定して求める。1 行に収まるタイトルは右端までの幅を使用し、折り返すタイトルのみ、グループを動かす範囲を右端に残すため。求めた数は描く前の見積もりで、単語の切れ目での折り返しと太字の幅により描いた行の数と違う場合は、`attachMapFlow` が測った数で配置し直す。`measure` の幅は、`groupTitleSize` と `LABEL_METRICS.nameSize` の比で換算する
     args:
       - name: options
         type: '{ title: string; width: number; aside: number; lines: number | undefined; measure: MeasureText }'
@@ -750,7 +753,7 @@ functions:
       type: number
       description: タイトルの行の高さ（px）
     callees:
-      - '#functions[brokenLineCount]'
+      - '#functions[splitLines]'
     refs:
       - to: CMP-472-5
         type: requires
@@ -759,13 +762,13 @@ functions:
       - name: test_group_title_height
         case: 正常
         summary: 行の数ごとの高さ
-        condition: グループの幅 168・`aside` 0 で、1 行・改行の無い長いタイトル・`注文を受け付ける<br>サブシステム` を改行にしたタイトル・3 行の短いタイトル
+        condition: グループの幅 168・`aside` 0 で、全角 10 文字のタイトル・改行の無い全角 20 文字のタイトル・`注文を受け付ける<br>サブシステム` を改行にしたタイトル・3 行の短いタイトル
         mock: なし
-        expected: 36・36・48・66
+        expected: 36・66・48・66
       - name: test_group_title_height_when_aside
         case: 正常
         summary: アイコンと説明のマーカーを持つグループ
-        condition: グループの幅 168・`aside` 42 で、1 行目が 84px を超える 2 行のタイトル
+        condition: グループの幅 168・`aside` 42 で、1 行目が 54px を超えて 108px 以下、2 行目が 54px 以下の、改行を持つタイトル
         mock: なし
         expected: '66'
       - name: test_group_title_height_when_measured

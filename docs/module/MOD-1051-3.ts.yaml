@@ -1,0 +1,57 @@
+id: MOD-1051-3
+visibility: internal
+title: ライブラリ本体 / 検査 / migrations-dir.ts
+lead: テストが参照する移行の手順のフォルダの検索を受け持ち、テストが移行の手順を参照する場所を変えるときに参照する。
+test_files:
+  - tests/unit/migrations-dir.test.ts
+functions:
+  - name: migrationsDirOf
+    title: 移行の手順のスクリプトを持つフォルダを探す
+    kind: 関数
+    container: tests/migrations-dir.ts
+    usecase: 配布物をビルドして検査する
+    scope: public
+    summary: 移行の手順のスクリプトを持つフォルダ（`next/` か `v{バージョン}/`）を探して返却する
+    description: リリースで `next/` が `v{バージョン}/` へ改名されても、テストが同じスクリプトを参照できるようにする
+    args:
+      - name: options
+        type: '{ script: string; root?: string }'
+        required: true
+        description: スクリプトのファイル名と、探すフォルダ（既定はリポジトリの `migrations/`）
+    returns:
+      type: string
+      description: スクリプトを持つフォルダのパス
+    process: |-
+      1. `root` の直下のフォルダのうち、`script` のファイルを持つものを列挙する
+      2. 1 つならそのパスを返却する。1 つでなければ、`root`・`script`・件数を記載した `Error` を投げる
+    unit_tests:
+      - name: test_migrations_dir_of
+        case: 正常
+        summary: 別の手順を持つ next があっても、スクリプトを持つバージョンのフォルダを返却する
+        condition: '`next/other.mjs` と `v0.10.0/target.mjs` を持つ一時のフォルダで `target.mjs` を探す'
+        mock: なし
+        expected: '`v0.10.0` のパス'
+      - name: test_migrations_dir_of_when_next
+        case: 正常
+        summary: next がスクリプトを持てば next を返却する
+        condition: '`next/target.mjs` と `v0.9.0/other.mjs` を持つ一時のフォルダで `target.mjs` を探す'
+        mock: なし
+        expected: '`next` のパス'
+      - name: test_migrations_dir_of_without_script
+        case: 異常
+        summary: スクリプトを持つフォルダが無い
+        condition: '`v0.9.0/other.mjs` のみを持つ一時のフォルダで `target.mjs` を探す'
+        mock: なし
+        expected: '`0 件` を含む `Error` を投げる'
+      - name: test_migrations_dir_of_when_duplicated
+        case: 異常
+        summary: スクリプトを持つフォルダが 2 つある
+        condition: '`next/target.mjs` と `v0.9.0/target.mjs` を持つ一時のフォルダで `target.mjs` を探す'
+        mock: なし
+        expected: '`2 件` を含む `Error` を投げる'
+tags:
+  - name: topic:単体テスト
+    main: true
+  - name: topic:移行
+  - name: topic:バージョン
+  - name: tool:vitest

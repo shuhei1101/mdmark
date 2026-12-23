@@ -132,6 +132,9 @@ data_models:
       - name: label
         type: string | undefined
         description: ブロック図の線のラベル
+      - name: head
+        type: boolean
+        description: 終点に矢じりを描くか。ブロック図の `---` の線のみ `false`
   - name: AxisGridSelection
     title: 選んだ項目
     container: src/map/axis-grid.ts
@@ -241,8 +244,8 @@ functions:
       1. 1 行目・空の行・`%%` で始まる行を飛ばし、`title` の行を `title` にする
       2. `kind` ごとに行を読み取る（ガントチャートは `dateFormat`・`axisFormat`・`excludes`・`todayMarker`・`section`・タスクの行、タイムラインは `section` と `{期間} : {出来事}` の行と `:` で始まる続きの行、Git グラフは `commit`・`branch`・`checkout`・`switch`・`merge`・`cherry-pick`、ジャーニーは `section` と `{タスク名}: {点数}: {人}` の行、ブロック図は `columns`・ブロック・`space`・`block:{ID}` と `end`・線）。mermaid と同じく、ガントチャートは開始を省いたタスク（直前のタスクの終了から始める）・タグ（`crit`・`done`・`active`・`milestone`・`vert`）の組み合わせ・期間の `w`・`d`・`h`・`m`・`s`・`after {ID} {ID}`（最も遅い終了）・`until {ID}`・`dateFormat` の時刻（`HH:mm`）と数（`X`・`x`）・`weekend friday`・`tickInterval`・`topAxis`・`inclusiveEndDates`・`click`、Git グラフは最初のブランチの名前（範囲の外の map の図は範囲の `data-map-main-branch`、範囲の中の map の図は `source` を `mermaidMainBranchOf` で読み取った値。無ければ `main`）と `branch {名前} order: {数}`・`commit` の `type:`・`tag:`、ブロック図は最初の単語 `block`・引用符で囲んだラベルの形状（`([ ])`・`[[ ]]`・`> ]`・`{ }`・`{{ }}`・`[/ /]`・`[\ \]`・`[/ \]`・`[\ /]`・`((( )))`）・ブロックの矢印（`{ID}<["{ラベル}"]>({向き})`。向きの矢印の形状の項目にする）・`space:{数}`・同じ行に並べた複数のブロック・`classDef`・`class`・`style`（`readMermaidStyles` で項目の色にする）も読み取る。読み取れない行は `map_invalid` の項目（行番号・行の文字・修正方法）にして次の行へ進む
       3. ガントチャートは、開始の `after {ID}` をそのタスクの終了日に、終了の `{数}d` を開始日からの日数（`excludes weekends` のときは土日を数えない）にして開始日と終了日を決め、`after` を `links` に入れる。無い ID を指す `after`・読み取れない日付のタスクは `map_invalid` にしてスキップする
-      4. Git グラフは、commit を今のブランチの先頭につなぎ、親を `links`（`parent`）に、merge は取り込むブランチの先頭も `merge`、cherry-pick は元の commit を `cherryPick` に入れる。Mermaid が振る乱数の ID は作らない
-      5. ブロック図は、入れ子の `block:{ID}` を `sections` に入れ、中の項目の `section` をその `stateKey` にする。線は `arrow` とラベルで `links` に入れる。閉じの無い `block` は `map_invalid` にし、最後の行で閉じたものとして扱う
+      4. Git グラフは、commit を今のブランチの先頭につなぎ、親を `links`（`parent`）に、merge は取り込むブランチの先頭も `merge`、cherry-pick は元の commit を `cherryPick` に入れる。Mermaid が振る乱数の ID は作らない。`branch`・`checkout`・`switch`・`merge` のブランチ名は、命令の後ろの文字が引用符で始まれば `readQuotedText` の中の文字、始まらなければ空白までの文字にし、`merge` の属性は名前の後ろの文字から読み取る。`id:`・`msg:`・`tag:`・`parent:`・`commit:` の値は二重引用符と単一引用符のどちらも受け付ける。名前か属性に閉じる引用符の無い行は、読み取れない行にする
+      5. ブロック図は、入れ子の `block:{ID}` を `sections` に入れ、中の項目の `section` をその `stateKey` にする。線は `arrow` とラベルで `links` に入れ、`---` の線は `head` を `false` にする。閉じの無い `block` は `map_invalid` にし、最後の行で閉じたものとして扱う
       6. ID を持たない項目の表示する文字と section の名前を、記載したままの文字で数え、2 つ以上のものを `ambiguous` に入れ、その項目の `stateKey` を `n{order}`、section の `stateKey` を `s{order}` にする。項目と section の `key`・`stateKey` は、記載したままの文字から決める
       7. `key`・`stateKey` を決めた後に、表示する文字を変換する
 
@@ -320,6 +323,24 @@ functions:
         condition: 5 種類の図の表示する文字の全てに `{箇所}の一<br>{箇所}の二` を記載した Mermaid
         mock: なし
         expected: 手順 7 の表のとおりに改行か空白になる。ID を持たない項目と section の `key`・`stateKey`、`branches`・`actors` が記載した文字のままで、`problems` が空
+      - name: test_parse_axis_grid_when_quoted_branch
+        case: 正常
+        summary: 引用符で囲んだブランチ名と属性
+        condition: "`commit id: 'c 1' tag: 'v 1'`・`branch \"機能 A\" order: 2`・`commit`・`checkout main`・`checkout '機能 A'`・`commit msg: \"it's\"`・`checkout main`・`merge \"機能 A\" tag: 'v2'`・`branch \"dev\"`・`checkout dev` を持つ gitGraph"
+        mock: なし
+        expected: "`problems` が空。`branches` が `main`・`機能 A`・`dev`、1 個目の commit の `id` が `c 1`・`tag` が `v 1`、`msg` が `it's`、merge の取り込み元が `機能 A` の先頭の commit で `tag` が `v2`"
+      - name: test_parse_axis_grid_when_unclosed_quote
+        case: 異常
+        summary: 閉じる引用符の無いブランチ名と属性
+        condition: "`commit`・`branch \"機能 A`・`commit tag: 'v1` を持つ gitGraph"
+        mock: なし
+        expected: '`map_invalid` が 2 件で、`branches` が `main` のみ、commit が 1 個'
+      - name: test_parse_axis_grid_when_headless_block_link
+        case: 正常
+        summary: ブロック図の矢じりの無い線
+        condition: '`a --- b`・`b --> c`・`c -- "線" --> d` を持つ block-beta'
+        mock: なし
+        expected: '`links` の `head` が順に `false`・`true`・`true`'
     refs:
       - to: IF-472-35
         item: constraints[map のガントチャート]
@@ -347,6 +368,7 @@ functions:
       - MOD-1037-1#functions[toMultilineLabel]
       - MOD-1037-1#functions[toWireLabel]
       - MOD-1037-1#functions[toSingleLineLabel]
+      - MOD-1051-1#functions[readQuotedText]
   - name: axisGridItemOf
     title: キーが指す項目を探す
     kind: 関数

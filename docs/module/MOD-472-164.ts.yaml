@@ -13,12 +13,12 @@ functions:
     side_effects: 吹き出しの中の `li` を書き換え、`store.update`・`store.remove` を呼ぶ
     args:
       - name: options
-        type: '{ bubble: HTMLElement; store: MdmarkCommentStore; docId: string; isActive: () => boolean; onUpdated: ({ id, body }: { id: string; body: string }) => void; onRemoved: (id: string) => boolean }'
+        type: '{ bubble: HTMLElement; store: MdmarkCommentStore; docId: string; isActive: () => boolean; onUpdated: ({ id, body }: { id: string; body: string }) => void; onRemoved: (id: string) => boolean; confirmDiscard: () => boolean; onEmpty: () => void }'
         required: true
-        description: '`renderCommentBubble` で開いた吹き出し・読み込みと保存の関数・対象の ID・付けたコメントがまだ削除されていないか・修正できたときと削除できたときに `attachComments` へ通知する関数（`onRemoved` は同じマーカーにコメントが残るかを返却する）'
+        description: '`renderCommentBubble` で開いた吹き出し・読み込みと保存の関数・対象の ID・付けたコメントがまだ削除されていないか・修正できたときと削除できたときに `attachComments` へ通知する関数（`onRemoved` は同じマーカーにコメントが残るかを返却する）・書き換えた本文を破棄してよいかを確認する関数・`sync` の後にコメントが 1 件も残らなくなったことを通知する関数'
     returns:
-      type: '{ cancel: () => boolean }'
-      description: 開いている入力欄か削除の確認を閉じる関数。閉じたか、修正・削除を待っているなら真、どちらも開いていなければ偽を返却する
+      type: '{ cancel: () => boolean; canLeave: () => boolean; state: () => "clean" | "dirty" | "busy"; sync: (comments: MdmarkComment[]) => void }'
+      description: 開いている入力欄か削除の確認を閉じる関数。閉じたか、修正・削除を待っているなら真、どちらも開いていなければ偽を返却する。`canLeave` は吹き出しを閉じてよいか、`state` は待つ間が `busy`・本文を書き換えていれば `dirty`・ほかは `clean`、`sync` は再読み込みで残した吹き出しに読み込んだコメントを反映する
     process: |-
       1. 吹き出しの押下を受け、押したボタンの `data-action` と `li` の `data-comment-id` で振り分ける。入力欄と削除の確認は吹き出しの中で同時に 1 つだけ開く（開くときは開いている方を閉じる）
       2. 「編集」は、その `li` を `renderCommentItem` の入力欄（`draft` は今の本文、`state: idle`）に替え、本文の欄へフォーカスを移す
@@ -28,6 +28,16 @@ functions:
       6. 確認の「削除」は、`state: removing` にして `store.remove({ docId, id })` を待つ。待つ間に `isActive()` が偽になれば何もしない。reject したら `remove`・`docId`・`id`・元のエラーを `console.error` に出し、吹き出しが残っていれば `state: failed` にする（確認は開いたまま）。解決したら `onRemoved(id)` を呼び、真が返って吹き出しが残っていれば `li` を除き、次の `li`（無ければ前の `li`）の最初のボタンへフォーカスを移す
       7. 確認の「キャンセル」と `cancel()` は、`li` を本文の表示に戻して「削除」へフォーカスを移す
       8. `cancel()` は、保存か削除を待っている間は何もせずに真を返却する
+
+      9. `canLeave()` は、`busy` なら確認を出さずに偽、`dirty` なら `confirmDiscard()` の結果（偽なら本文の欄へフォーカスを移す）、`clean` なら真を返却する。入力欄を閉じる手順 1 の切り替え・手順 4 の「キャンセル」と `cancel()` は、先に `canLeave()` を呼び、偽なら閉じない（`cancel()` は真を返却する）。書き換えたかは、編集を始めた時の本文と比べる
+
+      10. `sync(comments)` は、編集中・処理中のコメントの `li` を残して、ほかの `li` を `comments` の内容に描き直す。編集中のコメントが `comments` にあれば、破棄した後に出す本文を読み込んだ本文にする。無ければ無いことを記録し、次のとおり扱う
+
+         | 操作 | 扱い |
+         | --- | --- |
+         | 保存を押す | `store.update` を呼ばずに `state: failed` にする |
+         | 破棄して閉じる・待った処理が解決する | `li` を除き、隣のコメントの最初のボタンへフォーカスを移す。残る `li` が無ければ `onEmpty()` を呼ぶ |
+         | 待った処理が reject する | ほかの場合と同じ `state: failed` にする |
     unit_tests:
       - name: test_attach_comment_actions_when_edited
         case: 正常
@@ -77,6 +87,30 @@ functions:
         condition: '`update` を待たせたまま `isActive` を偽にしてから解決する'
         mock: 合図で解決する `update`
         expected: '`onUpdated` が呼ばれず、入力欄が `saving` のまま'
+      - name: test_attach_comment_actions_when_dirty_edit_left
+        case: 正常
+        summary: 書き換えた編集欄を閉じる前に確認する
+        condition: 2 件の吹き出しの 1 件目を書き換え、キャンセル・`cancel()`・2 件目の「編集」・2 件目の「削除」を順に行う
+        mock: '`confirmDiscard` は偽を返却し、呼ばれた回数を記録する'
+        expected: それぞれ 1 回呼ばれ、書き換えた本文が残り、本文の欄にフォーカスがある。2 件目は開かない。`cancel()` は真
+      - name: test_attach_comment_actions_when_clean_edit_left
+        case: 正常
+        summary: 書き換えていない編集欄と削除の確認は確認なしで閉じる
+        condition: 「編集」を押して `canLeave()`、「削除」を押して `canLeave()` を呼ぶ
+        mock: '`confirmDiscard` は呼ばれたかを記録する'
+        expected: どちらも真で、`confirmDiscard` は呼ばれない
+      - name: test_attach_comment_actions_when_synced
+        case: 正常
+        summary: 読み込んだコメントで、編集中のコメントのほかを描き直す
+        condition: 2 件の吹き出しの 1 件目を書き換え、1 件目と 2 件目の本文が変わった配列で `sync` を呼び、キャンセルする
+        mock: '`confirmDiscard` は真を返却する'
+        expected: '`sync` の後も書き換えた本文とフォーカスが残り、2 件目は読み込んだ本文。キャンセルの後は 1 件目も読み込んだ本文'
+      - name: test_attach_comment_actions_when_synced_missing_while_removing
+        case: 正常
+        summary: 削除を待つコメントが読み込んだ結果に無い
+        condition: 1 件の吹き出しで `remove` を待たせ、空の配列で `sync` を呼んでから解決する
+        mock: 合図で解決する `remove`。`onEmpty` は呼ばれたかを記録する
+        expected: 待つ間は削除の確認が残り、解決後に `onEmpty` が 1 回呼ばれる
     refs:
       - to: IF-472-35
         item: constraints[コメントの修正と削除]
@@ -89,6 +123,14 @@ functions:
       - to: CMP-472-17
         type: requires
         when: 関数 `attachCommentActions` を変えるときに、部品設計『コメントの吹き出し』が定める外観と動作を満たすかを確認する。
+      - to: IF-472-35
+        item: constraints[コメントの入力欄と編集欄の閉じ方]
+        type: requires
+        when: 関数 `attachCommentActions` を変えるときに、インターフェース定義『文書を描く』の制約「コメントの入力欄と編集欄の閉じ方」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[編集中と処理中の再読み込み]
+        type: requires
+        when: 関数 `attachCommentActions` を変えるときに、インターフェース定義『文書を描く』の制約「編集中と処理中の再読み込み」を守っているかを確認する。
     status: planned
 lead: '吹き出しのコメントの修正と削除の操作を受け持ち、コメントの修正・削除の操作を変えるときに参照する。'
 tags:

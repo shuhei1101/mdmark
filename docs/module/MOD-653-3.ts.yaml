@@ -63,8 +63,19 @@ functions:
       3. `layoutAxisGrid` で配置し、`renderMapAxisGrid`（`readMapAnnotations` の注記、`hints` は `config.features.hints`）を部品『図の枠』（種類 `map`・タイトルはマーカーの `title`、無ければ `grid.title`、無ければ `mermaidKindName` に `grid.firstWord`（`block-beta` など Mermaid の 1 行目の単語）を指定した名前・ジャーニーは描くたびに `renderMapAxisGridLegend` を凡例の行に入れる・`wide`・`fitMin` 1）に入れる。ツールのボタンは「外へ戻る」（中へ入っているときだけ押せる）・「全て開く」「全て閉じる」（section か入れ子のブロックを持つときだけ）・「配置と選択を元に戻す」（選んだときだけ押せる）。図のツールチップと拡大と縮小・ドラッグでのスクロールは `attachDiagrams` で付け、描くたびに `linkAnnotationOwners` で注記の持ち主を合わせる。項目にはドラッグの操作を付けない
       4. 開閉のボタン（`data-map-section-toggle`）で `collapsed` を切り替え、中へ入るボタン（`data-map-section-enter`）で `entered` をその section にして `collapsed` から除外する。「外へ戻る」と Esc（選んでいないとき）で `entered` を外の入れ子（無ければ無し）にする
       5. 項目・ガントチャートのタスク名・Git グラフのブランチ名のボタン・ジャーニーの凡例のボタンを押すと `selected` をその `{kind}:{key}`（`item:des` など）の 1 件にし、同じものを押すと解除する。Enter・Space でも選ぶ。ブロック図は構成図と同じく、ブロックと入れ子のブロックの名前（`data-map-section-select`）を押すと選んだものに追加し（`selected` に `item:{key}` を 2 つまで保つ。3 つ目は前の 1 つを解除する）、選んだものをもう一度押すと解除する。Esc は選んでいれば選択を解除する
-      6. 再描画した後、押したボタンか項目の押せる要素へフォーカスを戻し、消えたときは表示する枠へ移す
+      6. 再描画した後、押したボタンか項目の押せる要素・省略した文字の要素へフォーカスを戻し、消えたときは表示する枠へ移す。フォーカスを受けた要素が省略した文字の持ち主なら、`attachDiagramTips` の `focus` の受け取りで全文が再び開く
       7. 補足の `walkthroughs` があれば `attachBand`（モード `walkthrough`）の手順にする。無くて種類がガントチャート・タイムライン・Git グラフ・ジャーニーなら、`attachBand`（モード `playback`、`unit` は `task`・`period`・`commit`・`task`）の手順を、ガントチャートは開始日の順（同じ日は記載順）のタスク、ほかは記載順の期間・commit・タスクで作る。手順のタイトルと説明は制約『map の時系列の図の再生』のとおりにし、図の文字は `toSingleLineLabel` で 1 行にする（補足の説明は変えない）。手順を進めるたびに、強調する項目が閉じた section の中にあれば section を `focus` にして再描画する
+
+      8. 描くたびに、文字の要素（`data-axis-text`）の表示する幅と高さを、中身の幅と高さと比べ、結果が前回と違えば配置し直して再描画する（4 回を上限に繰り返す）。結果は図ごとに保ち、選択と案内の再描画では使い回す
+
+         | 測る文字 | 判定 | 結果 |
+         | --- | --- | --- |
+         | タイムライン・ジャーニー・ブロック図の、ボタンの右の見出し | 中身の幅が表示する幅を超える | `titleLines` を 2 にして、ボタンの下に配置する |
+         | ボタンの下の見出し | 描いた行の数が `titleLines` と違う | `titleLines` を描いた行の数（2 を上限）にする |
+         | ボタンの下の見出し | 中身の高さが表示する高さを 1px より大きく超える | `truncated` に入れる |
+         | ブランチ名・タグ・ガントチャートの見出し・閉じた項目の名前 | 中身の幅が表示する幅を超える | `truncated` に入れる |
+
+      9. 開閉・中へ入る・外へ戻る操作と、`document.fonts.ready` の解決で、手順 8 の結果を捨てて測り直す（`destroy` の後は測らない）。図の幅が 0 の間（閉じた折りたたみの中など）は測らず、`ResizeObserver` で幅が 0 でなくなった時に測る
     unit_tests:
       - name: test_attach_map_axis_grid
         case: 正常
@@ -102,6 +113,30 @@ functions:
         condition: 2 行の期間と出来事を持ち、補足の `layout` の `期間の一<br>期間の二` に `color` を指定したタイムラインの再生を始める
         mock: なし
         expected: 帯のタイトルと説明の改行の位置が空白で、期間に色が付く
+      - name: test_attach_map_axis_grid_when_long_titles
+        case: 正常
+        summary: 1 行に収まらない見出しのみをボタンの下に配置し、省略した文字を決める
+        condition: 全角 40 文字・ボタンの下の 1 行に収まる文字・全角 1 文字の見出しの section を持つタイムライン
+        mock: なし
+        expected: 見出しの行の数が順に 2・1・0 で、省略した文字が 40 文字の見出しのみ。期間の上端が見出しの下端より下
+      - name: test_attach_map_axis_grid_when_truncated_branch_pressed
+        case: 正常
+        summary: ブランチ名を押した後も全文を出したままにする
+        condition: 全角 40 文字のブランチ名を持つ Git グラフの、そのブランチ名のボタンを押す。機能 `hints` がオンの場合とオフの場合
+        mock: なし
+        expected: どちらもボタンが `aria-pressed="true"` でフォーカスを持ち、`aria-describedby` が指す全文のツールチップが `hidden` を持たない
+      - name: test_attach_map_axis_grid_when_long_name_collapsed
+        case: 正常
+        summary: 閉じた項目の大きさを変えず、件数を全て出す
+        condition: 全角 40 文字と全角 2 文字の名前の section を閉じたタイムライン
+        mock: なし
+        expected: 2 つの項目の大きさが同じで、長い名前のみが省略され、件数の文字の幅が表示する幅に収まる
+      - name: test_attach_map_axis_grid_when_shown_later
+        case: 正常
+        summary: 幅が 0 の場所で描いた図を、見えた時に測る
+        condition: '`display: none` の要素の中で全角 40 文字のブランチ名の Git グラフを描き、要素を見せる'
+        mock: なし
+        expected: 見せた後に、ブランチ名が全文のツールチップを持つ
     refs:
       - to: IF-472-35
         item: constraints[map の section の開閉と中へ入る]
@@ -111,6 +146,10 @@ functions:
         item: constraints[map の時系列の図の再生]
         type: requires
         when: 関数 `attachMapAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map の時系列の図の再生」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map の軸と格子の配置の図の長い文字]
+        type: requires
+        when: 関数 `attachMapAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map の軸と格子の配置の図の長い文字」を守っているかを確認する。
 refs:
   - to: IF-472-35
     item: constraints[map の軸と格子の配置の図の補足]

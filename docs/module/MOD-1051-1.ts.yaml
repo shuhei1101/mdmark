@@ -1,0 +1,63 @@
+id: MOD-1051-1
+visibility: internal
+title: ライブラリ本体 / 記法の共通 / quoted-text.logic.ts
+lead: 引用符で囲んだ文字の読み取りを受け持ち、図の名前や属性の引用符の扱いを変えるときに参照する。
+test_files:
+  - tests/unit/src/shared/quoted-text.logic.test.ts
+functions:
+  - name: readQuotedText
+    title: 引用符で囲んだ文字を読み取る
+    kind: 関数
+    container: src/shared/quoted-text.logic.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: 先頭が二重引用符か単一引用符の文字から、同じ種類の引用符で閉じるまでの中の文字と、読み取った長さを返却する
+    args:
+      - name: text
+        type: string
+        required: true
+        description: 先頭から読み取る文字
+    returns:
+      type: '{ value: string; length: number } | undefined'
+      description: 中の文字と、両端の引用符を含む長さ。先頭が引用符でないか、閉じる引用符が無ければ `undefined`
+    process: |-
+      1. 先頭の文字が `"` でも `'` でもなければ `undefined` を返却する
+      2. 2 文字目から、先頭と同じ引用符を探す。無ければ `undefined` を返却する
+      3. 間の文字を変換せずに `value` にする（逃がしの記号は扱わない。別の種類の引用符は文字のまま残す）
+    unit_tests:
+      - name: test_read_quoted_text
+        case: 正常
+        summary: 二重引用符と単一引用符
+        condition: "`\"機能 A\" order: 2`・`'it is \"x\"'`・`\"\"`"
+        mock: なし
+        expected: "`{ value: \"機能 A\", length: 6 }`・`{ value: 'it is \"x\"', length: 11 }`・`{ value: \"\", length: 2 }`"
+      - name: test_read_quoted_text_when_not_quoted
+        case: 正常
+        summary: 引用符で始まらない文字と空の文字列
+        condition: '`main`・` "a"`・空の文字列'
+        mock: なし
+        expected: 全て `undefined`
+      - name: test_read_quoted_text_when_unclosed
+        case: 異常
+        summary: 閉じる引用符の無い文字
+        condition: "`\"main`・`\"main'`"
+        mock: なし
+        expected: どちらも `undefined`
+    refs:
+      - to: IF-472-35
+        item: constraints[map の引用符で囲んだ名前]
+        type: requires
+        when: 関数 `readQuotedText` を変えるときに、インターフェース定義『文書を描く』の制約「map の引用符で囲んだ名前」を守っているかを確認する。
+    status: planned
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `readQuotedText` | 引用符・quote・quoted・囲む・unquote | `axis-grid.ts` の `shapeLabel`（二重引用符のみ。閉じの記号までを 1 つの処理で読み取る）・`flowchart.ts` のラベルの読み取り（二重引用符と Markdown の文字）・`structure.ts` の `mainBranchName` の正規表現 | 別に新規作成する。既存は形状の閉じの記号や Markdown の文字と一体で、単一引用符を受け付けない。`architecture-beta` のタイトルと `gitGraph` のブランチ名は同じ知識のため、1 つの関数にまとめる |
+tags:
+  - name: topic:map
+    main: true
+  - name: topic:図
+  - name: topic:文字
+  - name: action:読み取り
