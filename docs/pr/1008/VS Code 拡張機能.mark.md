@@ -49,6 +49,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | 拡張機能の入れ替え | バージョンを `0.4.2` に上げ、反映作業のスクリプトを `反映作業/VS Code 拡張機能の入れ替え/` に追加した |
+| 結合テストで見つけた不具合の修正 | 書き出しの 3 つのコマンドが、`IF-472-15` の定める戻り値（書き出した HTML のファイル）を返却していなかった。`vscode/src/extension.ts` で `exportMarkdown` の戻り値を返却するように修正した。この作業 PR より前からの食い違い |
 
 ## テスト結果
 
@@ -64,4 +65,11 @@
 
 ### 結合
 
-未実施（結合テスト作成で実行する）。
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [vscode/tests/integration/export.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/export.test.ts) | 全実行 | 変更 | ✓ | 保存済みの配布物・更新前の `develop` の削除・`develop` を取得できない場合の 3 件を新規追加 |
+| [vscode/tests/integration/commands.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/commands.test.ts) | 全実行 | 変更 | ✓ | `test_notify_dist_unavailable_visible_when` に、保存済みのバージョンの確認を追加 |
+| `vscode/tests/integration/` のほかのファイル | 全実行 | 実行のみ | ✓ | `release.test.ts` はバージョンの値のみを変更 |
+
+VS Code 1.141.0 と stable のそれぞれで、114 件が全 pass した（`テスト結果/20261223092102_80f3b4a1_結合テスト.log`）。
+1 回目の実行では `test_normal_when_saved_release_offline` が、コマンドの戻り値が `undefined` のため fail した。`## 実装` の修正の後に、範囲の全てを再実行した。
