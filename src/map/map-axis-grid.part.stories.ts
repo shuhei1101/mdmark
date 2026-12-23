@@ -50,13 +50,21 @@ export const GanttCollapsed: Story = {
 export const TimelineCollapsed: Story = {
   name: "TimelineCollapsed",
   parameters: server,
-  args: { kind: "timeline", collapsed: '["記法を作る"]' },
+  args: {
+    kind: "timeline",
+    collapsed: '["記法を作る"]',
+    titleLines: '{"記法を作る": 1}',
+  },
 };
 
 export const JourneyCollapsed: Story = {
   name: "JourneyCollapsed",
   parameters: server,
-  args: { kind: "journey", collapsed: '["点検する"]' },
+  args: {
+    kind: "journey",
+    collapsed: '["点検する"]',
+    titleLines: '{"点検する": 1}',
+  },
 };
 
 export const BlockCollapsed: Story = {

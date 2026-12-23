@@ -14075,7 +14075,7 @@
     row-gap: 0;
     width: 100%;
     height: auto;
-    padding-block-end: 4px;
+    padding-block: 2px 4px;
 
     & .map-axis-frame-title {
       display: -webkit-box;
@@ -14214,6 +14214,11 @@
   }
   .map-axis-closed-task {
     gap: 0;
+  }
+  .mdmark-diagram[data-diagram="map"]
+    .map-axis-closed-task
+    > .mdmark-diagram-node-name {
+    font-size: 12px;
   }
   .map-axis-actors {
     display: flex;

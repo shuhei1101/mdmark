@@ -2052,7 +2052,14 @@ const mapAxisGridStory = (args: PartArgs): string => {
     value: args["selected"],
     is: isAxisGridSelection,
   });
-  const fit = axisGridStoryFit({ kind, sample: args["sample"], collapsed });
+  const fit = {
+    // 長い文字の見本でない図で、ボタンの下に配置する見出し（`mount` が描いて測った行の数）
+    titleLines: jsonObject({
+      value: args["titleLines"],
+      is: recordOf(oneOf([1, 2] as const)),
+    }),
+    ...axisGridStoryFit({ kind, sample: args["sample"], collapsed }),
+  };
   const placed = layoutAxisGrid({
     grid,
     entered,
