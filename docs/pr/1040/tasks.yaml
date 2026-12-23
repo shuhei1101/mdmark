@@ -101,5 +101,7 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T13:20:35.778778+00:00'
   - process: 結合テスト作成
-    status: todo
+    status: done
     note: vscode/tests/integration/00-undecidable.test.ts のコメント、vscode/tests/integration/release.test.ts のバージョンの期待値、tests/integration/vscode/preview-status.story.test.ts の文面の期待値を修正し、判定した実行範囲の結合テストを実行する
+    updated_by: planner
+    updated_at: '2026-12-23T13:37:06.113557+00:00'

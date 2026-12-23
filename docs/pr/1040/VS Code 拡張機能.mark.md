@@ -86,15 +86,16 @@ lint 層の全件実行は、全て成功した（`テスト結果/2026122322203
 
 ### 結合
 
-未実施。
-次のテストを設計書と照合して修正した。レビューの合格の後に、上の範囲を実行する。
-
 <!-- table: {"kind": "data"} -->
 
-| ファイル | テスト関数 | 設計書の行 | 変更 |
-| --- | --- | --- | --- |
-| [tests/integration/vscode/preview-status.story.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/vscode/preview-status.story.test.ts) | `test_version_undecidable` | CMP-472-29 の状態 `VersionUndecidable` | 文面の期待値 |
-| [vscode/tests/integration/release.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/release.test.ts) | `test_normal`・`test_error_when_version_mismatch` | IF-472-23 の正常系・異常系（タグとバージョンの比較） | バージョンの期待値（`0.4.2` → `0.4.3`） |
-| [vscode/tests/integration/00-undecidable.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/00-undecidable.test.ts) | `test_error_when_version_undecidable` | IF-472-22 の異常系（バージョンを決められない） | コメントのみ |
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [tests/integration/vscode/preview-status.story.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/vscode/preview-status.story.test.ts) | 全実行 | 変更 | ✓ | 9 テスト pass。`test_version_undecidable` の文面の期待値を変更（CMP-472-29 の `VersionUndecidable`）<br>`テスト結果/20261223223704_18018cec_結合テスト.log` |
+| [vscode/tests/integration/release.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/release.test.ts) | 全実行 | 変更 | ✓ | バージョンの期待値を `0.4.3` に変更（IF-472-23 の正常系・異常系）<br>`テスト結果/20261223223704_18018cec_結合テスト.log` |
+| [vscode/tests/integration/00-undecidable.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/00-undecidable.test.ts) | 全実行 | 変更 | ✓ | コメントのみの変更（IF-472-22 の異常系）<br>`テスト結果/20261223223704_18018cec_結合テスト.log` |
+| `vscode/tests/integration/` のほかのファイル | 全実行 | 実行のみ | ✓ | `テスト結果/20261223223704_18018cec_結合テスト.log` |
 
 <!-- /table -->
+
+VS Code 拡張機能の結合テストは、VS Code 1.141.0 と stable のそれぞれで 114 件が全て pass した。
+テストコードの変更の後の lint 層の全件実行も、全て成功した（`テスト結果/20261223223704_18018cec_lint.log`）。
