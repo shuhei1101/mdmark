@@ -444,4 +444,5 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `AxisGridLink` の `head` | 矢じり・head・arrow | `kind` の `arrow`（つながりの種類）・設定 `map.lines` の `head`（矢じりの形状） | 別に新規作成する。`kind` に種類を追加すると、選択と線の外観の分岐が全て増える |
     | `gitCaptionOf` | commit の下の文字・caption・label | `map.part.ts` の `axisGridLabel` の中の `caption`（出す文字を決める式） | 既存を広げる。配置の計算も同じ文字を使用するため、式を読み取りの側の関数へ移し、`axisGridLabel` もこの関数を呼ぶ |

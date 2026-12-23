@@ -810,6 +810,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `MAP_LAYOUT.groupTitleDragInset` | グループ・タイトル・右の余白・inset | `groupTitleInset`（タイトルの文字の外の幅） | 別途新規作成する。`groupTitleInset` は全てのタイトルに適用し、2 行以上のタイトルのみに適用する幅と意味が違う |
     | `brokenLineCount` | 行の数・折り返し・lines・splitLines・drawnNameLines | `splitLines`（行に分ける）・`flow-view.ts` の `drawnNameLines`（描いた行を数える） | `splitLines` を使用し、改行を持たない文字を 1 行と数える決まりのみを持つ関数を別途新規作成する。呼ぶ側が複数あるため、決まりを 1 か所にまとめる |
     | `groupTitleHeight` | グループ・タイトル・高さ・groupTitle | `MAP_LAYOUT.groupTitle`（固定の 36px）・`leafHeight`（種類の行を含むノードの高さ） | 別途新規作成する。固定の値は改行を持たないタイトルの高さとして使用する |
     | `wireLabelHeight` | ラベル・高さ・LABEL_BESIDE | `map.part.ts` の `LABEL_BESIDE.height`（1 行の高さ） | 既存を広げる。段の間の計算と、線の横に置くラベルの位置が同じ高さを使用するため、配置の側へ移す |

@@ -148,3 +148,8 @@ tags:
     main: true
   - name: tool:svg
   - name: action:付与
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 属性 `data-tip-full` | 全文・持ち主・tip-owner・placement | `data-tip-owner`・引数 `placement`（図の全体に適用する） | 既存の `attachDiagramTips` を広げ、違いのある持ち主を示す属性のみを新規作成する。`placement` は持ち主ごとに指定できない |

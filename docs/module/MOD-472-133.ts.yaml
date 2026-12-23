@@ -1506,6 +1506,8 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `button.map-mindmap-toggle`（項目の中の開閉のボタン） | 開閉・toggle・disclosure・chevron | 構成図のグループの `button.map-disclosure`・ER 図の `map-er-toggle`・クラス図の `map-class-toggle` | 既存を使用する。アイコンは `map-disclosure` と同じ `iconSvg(expanded ? "chevron-down" : "chevron-right")` を呼ぶ。ボタンの要素は、項目の枠線の内側に配置して枝の色を引き継ぐため、`data-mindmap-toggle` と class を別に持つ |
+    | `MapAxisGridArgs` の `truncated` | 省略・全文・truncat・ellipsis | 無し（省略は CSS のみで、全文の持ち主を受け取る引数が無い） | 別途新規作成する。全文のツールチップは既存の `hint` を使用する |
+    | タイトルの行を避ける線のラベルの位置 | ラベル・避ける・avoid・place | クラス図の `classLabelPlace`（`avoid` の矩形を避ける）・`besideLabelAt` | `classLabelPlace` の矩形の重なりの判定を使用し、線の上をずらす処理のみを新規作成する。クラス図は線の横へ配置するため、位置の決め方が違う |
     | `mapNameRowHeight` | 名前の行・高さ・head・rowHeight | `MAP_ER.head`・`MAP_CLASS.head`（固定の 36px）・`classRowHeight`（メンバーの行の高さ） | 別途新規作成する。`classRowHeight` は文字の大きさと行の高さが違うメンバーの行の知識で、名前の行と意味が違う |
     | `svgTextLines` | SVG の文字・tspan・行に分ける | 無し（`tspan` を使用する処理が `src/` に無い） | 別途新規作成する |
     | `span.map-mindmap-count`（閉じた項目の子孫の数のバッジ） | 数・count・badge・閉じた | 構成図の閉じたグループの `span.map-closed-count` | 別に新規作成する。`map-closed-count` は閉じたグループのノードの中の文で、項目の右上に重ねて枝の色の枠線を持つバッジと配置と外観が違う（部品設計の判定と同じ） |

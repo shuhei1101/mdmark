@@ -328,3 +328,10 @@ tags:
   - name: topic:map
   - name: topic:図
   - name: action:配置
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `titleLines`（引数と `AxisGridFrame` の項目） | 行の数・見出し・タイトル・lines | `layout.ts` の `MapOverride.titleLines` | 別に新規作成する。同じ考え方のため名前をそろえるが、入れ子の自動配置の上書きに属する型で、2 行の上限とボタンの右に配置する 0 を持たない |
+    | `AXIS_GRID_LAYOUT.titleLine` | 行の高さ・line | `MAP_LAYOUT.groupTitleLine`（18）・`NAME_LINE`（17） | 別に新規作成する。値は同じでも、構成図のグループのタイトルと別の CSS の規則に合わせる値で、意味が違う |
+    | `AxisGridWire` の `head` | 矢じり・head | `AxisGridLink` の `head` | 既存の値を引き継ぐ |

@@ -159,3 +159,8 @@ tags:
   - name: topic:map
   - name: topic:図
   - name: action:描画
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 描いた文字の計測（手順 8 の内部の処理） | 計測・行の数・measure・drawnTextLines・scrollWidth | `flow-view.ts` の `drawnTextLines`（描いた行の数） | ボタンの下の見出しの行の数は `drawnTextLines` を公開して使用する。省略したかの判定は、同じ役割の既存が無いため新規作成する |

@@ -138,3 +138,10 @@ tags:
     main: true
   - name: topic:コメント
   - name: action:削除
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `canLeave`・`state` | 閉じる・確認・cancel・busy | `cancel()`（開いている入力欄か確認を閉じる） | 別に新規作成する。`cancel()` は吹き出しを残して入力欄のみを閉じる操作で、吹き出しの全体を閉じてよいかの判定を持たない |
+    | `sync`・`onEmpty` | 再読み込み・描き直す・reload・sync | `redraw`（1 件の `li` の再描画）・`onRemoved`（削除できた場合の通知） | `sync` は `redraw` を使用して新規作成する。`onEmpty` は、削除の操作によらずコメントが残らない場合の通知で、`onRemoved` と契機が違うため別に新規作成する |
+    | `confirmDiscard` | 破棄・確認・discard・confirm | `index.ts` の `DISCARD_MESSAGE` と `window.confirm` | 既存を使用する。`index.ts` の確認を関数で受け取り、文言を 2 か所に持たない |
