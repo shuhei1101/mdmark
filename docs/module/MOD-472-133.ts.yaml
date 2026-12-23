@@ -1044,6 +1044,12 @@ functions:
         condition: モックの `ARCH` を配置して `rewireMapArchitecture` で再計算する
         mock: なし
         expected: '`cloud`・`app` のタイトルにアイコンの `svg` があり、`hub` が `data-shape="junction"` と `aria-label="分岐点"` を持ち `tabindex` を持たない。`r3` の線が矢じりを持たず、`r1` が先の側に矢じりを持つ'
+      - name: test_render_map_architecture_when_tall_title
+        case: 正常
+        summary: 2 行以上のタイトルの group のアイコン
+        condition: モックの `ARCH` を配置し、group の `titleHeight` を 48 にする
+        mock: なし
+        expected: '`cloud`・`app` の `.map-group-head` が `is-multiline` を持ち、タイトルのアイコンが 1 つずつある'
   - name: rewireMapArchitecture
     title: アーキテクチャ図の線の再計算
     kind: 関数

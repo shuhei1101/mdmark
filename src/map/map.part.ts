@@ -4769,7 +4769,7 @@ export const renderMapArchitecture = ({
     if (svg === "") continue;
     html = html.replace(
       new RegExp(
-        `(data-group="${regExpValue(id)}"[^>]*>(?:<div class="map-group-bar"[^>]*></div>)?<div class="map-group-head"[^>]*><button class="map-disclosure"[\\s\\S]*?</button>)`,
+        `(data-group="${regExpValue(id)}"[^>]*>(?:<div class="map-group-bar"[^>]*></div>)?<div class="map-group-head[^"]*"[^>]*><button class="map-disclosure"[\\s\\S]*?</button>)`,
         "g",
       ),
       `$1<span class="map-group-icon">${svg}</span>`,

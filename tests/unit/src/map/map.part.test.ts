@@ -2085,6 +2085,42 @@ test("test_render_map_architecture", async () => {
   );
 });
 
+// 2 行以上のタイトルの group のアイコン（正常系）
+test("test_render_map_architecture_when_tall_title", async () => {
+  // 準備
+  const { renderMapArchitecture } = await loadParts();
+  const { layout } = await archLayout();
+  // 実行
+  const { html } = renderMapArchitecture({
+    layout: {
+      ...layout,
+      groups: layout.groups.map((group) => ({ ...group, titleHeight: 48 })),
+    },
+    kinds: {},
+    lines: {},
+    collapsed: [],
+    entered: undefined,
+    selected: [],
+    focus: undefined,
+    packets: [],
+    dragging: undefined,
+    groupIcons: { cloud: "cloud", app: "server" },
+    junctions: ["hub"],
+    heads: {},
+  });
+  // 検証
+  for (const id of ["cloud", "app"]) {
+    const head = outerHtml({
+      html: outerHtml({ html, needle: `data-group="${id}"` }),
+      needle: 'class="map-group-head',
+    });
+    expect(head).toContain('class="map-group-head is-multiline"');
+    expect(
+      matches({ text: head, pattern: /class="map-group-icon"/g }),
+    ).toHaveLength(1);
+  }
+});
+
 // C4 図の部品（正常系）
 test("test_render_map_c4_diagram", async () => {
   // 準備
