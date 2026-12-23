@@ -127,7 +127,7 @@ scenarios:
       - name: 文書を描いたページ
         description: バージョンを固定した URL で mdmark を読み込み、文書を描いた HTML
       - name: 表の機能を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"count": {}, "copy": {}, "rowlink": {}}, "columns": {"数量": {"total": [{"calc": "sum"}]}, "説明": {"hidden": true}}} -->` 〜 `<!-- /table -->` で、名前・説明・数量の 3 列 3 行の表を囲んだ文書'
+        description: '`<!-- table: {"kind": "data", "features": {"count": {}, "copy": {}, "rowlink": {}}, "columns": {"名前": {"filter": {}}, "数量": {"total": [{"calc": "sum"}]}, "説明": {"hidden": true}}} -->` 〜 `<!-- /table -->` で、名前・説明・数量の 3 列 3 行の表を囲み、その後ろに言語 `csv` のコードブロックを配置した文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -146,7 +146,7 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 表の上の列のボタン（隠した列の数のバッジを含む）・コピー・「集計」のボタンが出ていない
+      - 囲んだ表と CSV の表のどちらにも、表のメニューのボタン（隠した列の数のバッジを含む）・表のメニューの件数以外の項目・見出しの絞り込みとピン止めのボタン・列の幅のつまみが出ていない
       - 行へのリンクのマーカーが出ていない
       - 表の上の件数と、表の末尾の `合計` の集計の行が出ている
       - 見出し行は表の先頭に 1 組だけ出ていて、画面の上端に留めるずれが該当していない
@@ -628,6 +628,77 @@ scenarios:
       - '718px では、24 列の表の 1 行の「列名: 値」が、横に 2 つ以上並んでいる'
       - '600px では、3 つの表の 1 行の「列名: 値」が、縦 1 列に並んでいる'
     test: test_normal_when_many_columns_table_fits_paper
+  - name: 正常シナリオ（階層の表を絞り込んで印刷する）
+    setup:
+      - name: 文書を描いたページ
+        description: 正常シナリオ（文字数の多い表を紙の幅に収める）と同じ
+      - name: 絞り込める階層の表を持つ Markdown
+        description: '『表を操作する』の正常シナリオ（キーの列を階層で描く）の表のマーカーに `"columns": {"キー": {"filter": {"type": "text"}}, "説明": {"filter": {"type": "text"}}}` を加えた文書'
+        notes: 説明の列は、`aliases[].id` の行のみが `識別子` を含む
+      - name: Mock
+        description: 正常シナリオ（列の幅を変えた表を紙の幅に収める）と同じ
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant B as ブラウザ
+        participant M as mdmark
+        U->>B: キーの列の絞り込みに id と入れる
+        U->>B: 印刷を始める
+        B->>M: 印刷の前のイベント
+        B-->>U: 一致した行と親の行のみの印刷の出力
+        B->>M: 印刷の後のイベント
+        U->>B: キーの絞り込みを解除し、aliases[] の行を畳み、説明の列の絞り込みに 識別子 と入れる
+        U->>B: 印刷を始める
+        B->>M: 印刷の前のイベント
+        M->>M: 畳んだ行のうち、絞り込みに一致する行を開く
+        B-->>U: 一致した行の印刷の出力
+        B->>M: 印刷の後のイベント
+        M->>M: 印刷の前の表示に戻す
+        B-->>U: 画面の表示に戻る
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px と 600px のどちらでも、キーを `id` で絞り込んだ印刷には、`aliases[].id` の行と親の `aliases[]` の行が出ていて、`features.table`・`features.html`・`aliases[].metadata.alias_type.type` の行が出ていない
+      - どちらの幅でも、`aliases[]` を畳んで説明を `識別子` で絞り込んだ印刷には、`aliases[].id` の行が出ていて、`features.table`・`features.html`・`aliases[].metadata.alias_type.type` の行が出ていない
+      - 印刷の後のイベントの後、表示されている行が、印刷の前に画面で表示されていた行と等しい
+    test: test_normal_when_filtered_tree_printed
+    refs:
+      - SC-472-73#scenarios[正常シナリオ（キーの列を階層で描く）]
+      - SC-472-73#scenarios[正常シナリオ（階層の表を絞り込む）]
+  - name: 正常シナリオ（印刷の機能がオフの文書の畳んだ階層の行と隠した見本）
+    setup:
+      - name: 文書を描いたページ
+        description: 正常シナリオ（記法を開いて出す）と同じ
+      - name: 印刷の機能をオフにした階層の表と見本を持つ Markdown
+        description: '『表を操作する』の正常シナリオ（YAML の見本と連動する）の文書の先頭に `<!-- features: {"print": false} -->` を加えた文書'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant B as ブラウザ
+        participant M as mdmark
+        U->>B: aliases[] の行を畳み、見本を隠す
+        U->>B: 印刷を始める
+        B->>M: 印刷の前のイベント
+        B->>B: 印刷向けの CSS を適用する
+        B-->>U: 画面と同じ行のみの印刷の出力
+      ```
+
+      <!-- /map -->
+    expected:
+      - 印刷の前のイベントの後、`aliases[]` の子孫の行と、隠した見本が出ていない
+      - 印刷の前のイベントの後、`features` の行と子の行・`aliases[]` の行が出ている
+    test: test_normal_when_tree_printed_without_print_feature
+    refs:
+      - SC-472-73#scenarios[正常シナリオ（YAML の見本と連動する）]
 lead: '読者が mdmark の描いた文書を印刷・PDF にすると、折り畳みを全て開き、図表を改ページで切らず（「列名: 値」の並びにする列の多い表は、行の間で切る）、ダークの配色を解除し、リンクの URL を併記して出す。印刷を終えると画面の表示に戻る。'
 primary_actor: 読者
 stakeholders:
@@ -646,3 +717,4 @@ tags:
   - name: topic:pdf
   - name: topic:テーブル
   - name: topic:幅
+  - name: action:絞り込み
