@@ -67,6 +67,8 @@ export const attachMapEr = ({
     }).length;
   const frameId = `map-${range.dataset["map"] ?? "1"}`;
   let fanouts: MapErFanout[] = [];
+  /** テーブル名ごとの名前の行の高さ（配置するたびに、測った幅で決め直す） */
+  let heads: Record<string, number> = {};
   return attachMapFlow({
     range,
     config,
@@ -76,7 +78,11 @@ export const attachMapEr = ({
       ...(states === undefined ? {} : { states }),
       extension: {
         chart: erToFlowchart({ er, groups: data.groups }),
-        overrides: ({ collapsed }) => erOverrides({ er, collapsed }),
+        overrides: ({ collapsed, measureText }) => {
+          const sized = erOverrides({ er, collapsed, measureText });
+          heads = sized.heads;
+          return sized.overrides;
+        },
         collapsibles: er.tables.map((table) => table.name),
         collapsedTag: (group) => `テーブル ${String(tablesUnder(group))} 件`,
         packetDirection: (id) => {
@@ -89,10 +95,17 @@ export const attachMapEr = ({
             tables,
             relations,
             collapsed: view.collapsed,
+            heads,
             ends,
           }),
         render: (flowArgs) =>
-          renderMapErDiagram({ ...flowArgs, tables, relations, fanouts: [] }),
+          renderMapErDiagram({
+            ...flowArgs,
+            tables,
+            relations,
+            heads,
+            fanouts: [],
+          }),
         selectionOf: (selected) => {
           fanouts = [];
           const picked = [...selected];

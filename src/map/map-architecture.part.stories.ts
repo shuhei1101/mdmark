@@ -43,3 +43,9 @@ export const ExternalIcon: Story = {
   parameters: { server: { id: "map-architecture" } },
   args: { source: "external-icon" },
 };
+
+export const LineBreaks: Story = {
+  name: "LineBreaks",
+  parameters: { server: { id: "map-architecture" } },
+  args: { source: "line-breaks" },
+};

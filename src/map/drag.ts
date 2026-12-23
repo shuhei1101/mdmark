@@ -33,11 +33,13 @@ const parentOf = ({
     .find((group) => group !== undefined);
 
 /** 親の中身の左上（最上位は図の余白の内側） */
-export const originOf = (parent: Rect | undefined): { x: number; y: number } =>
+export const originOf = (
+  parent: (Rect & { titleHeight: number }) | undefined,
+): { x: number; y: number } =>
   parent
     ? {
         x: parent.x + MAP_LAYOUT.groupPad,
-        y: parent.y + MAP_LAYOUT.groupPad + MAP_LAYOUT.groupTitle,
+        y: parent.y + MAP_LAYOUT.groupPad + parent.titleHeight,
       }
     : { x: MAP_LAYOUT.margin, y: MAP_LAYOUT.margin };
 
@@ -158,7 +160,7 @@ const contentSizeOf = ({
   return {
     w: Math.max(pad * 2, ...children.map((c) => c.x + c.w + pad - group.x)),
     h: Math.max(
-      pad * 2 + MAP_LAYOUT.groupTitle,
+      pad * 2 + group.titleHeight,
       ...children.map((c) => c.y + c.h + pad - group.y),
     ),
   };

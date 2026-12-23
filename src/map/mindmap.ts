@@ -1,3 +1,4 @@
+import { toMultilineLabel } from "../shared/label-lines.logic.ts";
 import { joinMarkdownStrings, plainMarkdownLabel } from "./flowchart.ts";
 import type { MapProblem } from "./spec.ts";
 
@@ -17,14 +18,14 @@ export type MindmapItem = {
   order: number;
   /** 形状の記号の前に記載した文字 */
   id: string | undefined;
-  /** 表示する文字 */
+  /** 表示する文字（改行のタグは改行の文字） */
   label: string;
   shape: MindmapShape;
   /** 親の `order`（根は無い） */
   parent: number | undefined;
   /** 子の `order`（記載の順） */
   children: number[];
-  /** 補足とマーカーの引数の `focus` が指すキー */
+  /** 補足とマーカーの引数の `focus` が指すキー（ID、無ければ記載したままの表示する文字） */
   key: string;
   /** 状態の保存と描画が項目を区別するキー */
   stateKey: string;
@@ -53,7 +54,7 @@ const SHAPE_PATTERNS: ReadonlyArray<readonly [MindmapShape, RegExp]> = [
 /** 描かずに読み飛ばす行（`::icon()` と `:::` のクラス） */
 const SKIPPED_LINE_RE = /^(::icon\(|:::)/;
 
-/** 行の文字を形状・ID・表示する文字にする */
+/** 行の文字を形状・ID・記載したままの表示する文字にする */
 const readShape = (
   raw: string,
 ): { shape: MindmapShape; id: string | undefined; label: string } => {
@@ -89,12 +90,12 @@ const secondRoot = ({
   message: `${String(line + 1)} 行目 \`${text}\` は根より浅いか同じ字下げのため、2 つ目の根になります。マインドマップの根は 1 つにし、この行を根より深く字下げしてください。`,
 });
 
-/** ID を持たない項目の表示する文字のうち、2 つ以上の項目が使うもの */
+/** ID を持たない項目のキーのうち、2 つ以上の項目が使うもの */
 const ambiguousLabels = (items: MindmapItem[]): Set<string> => {
   const counts = new Map<string, number>();
   for (const item of items) {
     if (item.id === undefined)
-      counts.set(item.label, (counts.get(item.label) ?? 0) + 1);
+      counts.set(item.key, (counts.get(item.key) ?? 0) + 1);
   }
   return new Set(
     [...counts].flatMap(([label, count]) => (count > 1 ? [label] : [])),
@@ -151,6 +152,7 @@ const readItemLine = ({
   const item: MindmapItem = {
     order: state.items.length,
     ...shape,
+    label: toMultilineLabel(shape.label),
     parent: parent?.order,
     children: [],
     key: shape.id ?? shape.label,
@@ -176,7 +178,7 @@ export const parseMindmap = (source: string): Mindmap => {
   const { items, problems } = state;
   const ambiguous = ambiguousLabels(items);
   for (const item of items) {
-    if (item.id === undefined && ambiguous.has(item.label))
+    if (item.id === undefined && ambiguous.has(item.key))
       item.stateKey = `n${String(item.order)}`;
   }
   return { root: items[0], items, ambiguous, problems };
@@ -197,7 +199,7 @@ export const mindmapItemOf = ({
   if (byId) return { kind: "found", item: byId };
   if (mindmap.ambiguous.has(key)) return { kind: "ambiguous" };
   const byLabel = mindmap.items.find(
-    (item) => item.id === undefined && item.label === key,
+    (item) => item.id === undefined && item.key === key,
   );
   return byLabel ? { kind: "found", item: byLabel } : { kind: "missing" };
 };

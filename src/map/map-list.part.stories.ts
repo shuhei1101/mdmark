@@ -35,3 +35,9 @@ export const Narrow: Story = {
   parameters: { server: { id: "map-list" } },
   args: { list: "changes", narrow: true },
 };
+
+export const LineBreaks: Story = {
+  name: "LineBreaks",
+  parameters: { server: { id: "map-list" } },
+  args: { list: "line-breaks" },
+};

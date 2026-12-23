@@ -21,6 +21,10 @@ import { isColorName } from "../shared/colors.logic.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconNodeSvg } from "../shared/icon-node.logic.ts";
 import { bundledIconNode, iconSvg } from "../shared/icons.part.ts";
+import {
+  toMultilineLabel,
+  toSingleLineLabel,
+} from "../shared/label-lines.logic.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import type {
   AxisGrid,
@@ -28,6 +32,7 @@ import type {
   AxisGridSection,
   AxisGridSelection,
 } from "./axis-grid.ts";
+import { gitCaptionOf } from "./axis-grid.ts";
 import {
   AXIS_GRID_LAYOUT,
   type AxisGridFrame,
@@ -41,6 +46,8 @@ import {
   LABEL_METRICS,
   MAP_LAYOUT,
   type MapLayout,
+  textWidth,
+  wireLabelHeight,
 } from "./layout.ts";
 import {
   type MermaidNodeStyle,
@@ -66,7 +73,11 @@ import {
   type SequenceMessage,
   type SequenceNote,
 } from "./sequence.ts";
-import type { SequenceRow } from "./sequence-rows.ts";
+import {
+  SEQUENCE_TEXT_LINE,
+  type SequenceRow,
+  sequenceRowTops,
+} from "./sequence-rows.ts";
 import type { MapKind, MapLine, MapMindmapArrange } from "./spec.ts";
 
 /** 線の上を流れるデータの印。color は色の名前か line・source・target（省く・知らない値は線の番号の色）、shape・fill を省くと線の番号と設定で決める */
@@ -178,8 +189,24 @@ export type MapStateShape =
   | "junction"
   | "fork";
 
-/** ノードの中へ入れる HTML（`head` は種類の行の末尾、`body` はノードの末尾） */
-export type MapNodePart = { head: string; body: string; tips: string };
+/** ノードの中へ入れる HTML（`head` は種類の行の末尾、`body` はノードの末尾。`nameRow` はテーブルとクラスの名前の行の高さ） */
+export type MapNodePart = {
+  head: string;
+  body: string;
+  tips: string;
+  nameRow?: number;
+};
+
+/** 改行の文字を持つか */
+const isMultiline = (text: string): boolean => text.includes("\n");
+
+/** 改行の文字を持つ文字に付ける class（後ろに足す形） */
+const multilineClass = (text: string): string =>
+  isMultiline(text) ? " is-multiline" : "";
+
+/** 改行で分けた行のうち、最も長い行の文字の数 */
+const longestLine = (text: string): number =>
+  Math.max(...text.split("\n").map((line) => line.length));
 
 /** 形状ごとの読み上げる名前 */
 const STATE_SHAPE_NAMES = {
@@ -235,7 +262,29 @@ const insertNodePart = ({
         'class="mdmark-diagram-node-kind"',
       );
   }
+  if (part.nameRow !== undefined)
+    node = withNameRow({ node, height: part.nameRow });
   return `${html.slice(0, start)}${node}${part.body}${html.slice(end)}`;
+};
+
+/** ノードの開始タグに名前の行の高さの変数を足し、名前が改行を持てば class も付ける */
+const withNameRow = ({
+  node,
+  height,
+}: {
+  node: string;
+  height: number;
+}): string => {
+  const sized = node.replace(
+    /^(<div [^>]*style="[^"]*)"/,
+    `$1;--map-name-row:${String(height)}px"`,
+  );
+  const name = /<span class="mdmark-diagram-node-name">([\s\S]*?)<\/span>/.exec(
+    node,
+  )?.[1];
+  return name !== undefined && isMultiline(name)
+    ? sized.replace(/^<div class="/, '<div class="map-multiline-name ')
+    : sized;
 };
 
 /** 開閉の山形のボタン */
@@ -248,7 +297,7 @@ const disclosure = ({
   title: string;
   expanded: boolean;
 }): string =>
-  `<button class="map-disclosure" type="button" data-group-toggle="${escapeHtml(id)}" aria-expanded="${String(expanded)}" aria-label="${escapeHtml(`${title}を${expanded ? "閉じる" : "開く"}`)}" title="${expanded ? "閉じる" : "開く"}">${iconSvg(expanded ? "chevron-down" : "chevron-right")}</button>`;
+  `<button class="map-disclosure" type="button" data-group-toggle="${escapeHtml(id)}" aria-expanded="${String(expanded)}" aria-label="${escapeHtml(`${toSingleLineLabel(title)}を${expanded ? "閉じる" : "開く"}`)}" title="${expanded ? "閉じる" : "開く"}">${iconSvg(expanded ? "chevron-down" : "chevron-right")}</button>`;
 
 /** グループのタイトル。今入っているグループは押せない文字にする。`ownerId` は `hints` がオフのときの注記の持ち主の `id` */
 const groupTitle = ({
@@ -263,8 +312,8 @@ const groupTitle = ({
   const { id, title } = group;
   const owner = ownerId === undefined ? "" : ` id="${escapeHtml(ownerId)}"`;
   return current
-    ? `<span class="map-group-title is-current"${owner}${ownerId === undefined ? "" : ' tabindex="-1"'}>${escapeHtml(title)}</span>`
-    : `<button class="map-group-title" type="button"${owner} data-group-enter="${escapeHtml(id)}" aria-label="${escapeHtml(`${title}の中へ入る`)}" title="中へ入る">${escapeHtml(title)}</button>`;
+    ? `<span class="map-group-title is-current${multilineClass(title)}"${owner}${ownerId === undefined ? "" : ' tabindex="-1"'}>${escapeHtml(title)}</span>`
+    : `<button class="map-group-title${multilineClass(title)}" type="button"${owner} data-group-enter="${escapeHtml(id)}" aria-label="${escapeHtml(`${toSingleLineLabel(title)}の中へ入る`)}" title="中へ入る">${escapeHtml(title)}</button>`;
 };
 
 /** `hints` がオフのとき、注記を持つ要素の持ち主の `id`（オンか注記を持たなければ `undefined`） */
@@ -575,7 +624,7 @@ type FlowNames = {
   wireName: (wire: MapWire) => string;
 };
 
-/** 構成図の要素の名前を引く関数を返却する */
+/** 構成図の要素の、1 行にした名前を引く関数を返却する */
 const flowNamesOf = (layout: MapLayout): FlowNames => {
   const names = new Map<string, string>([
     ...layout.groups.map((group): [string, string] => [group.id, group.title]),
@@ -584,11 +633,11 @@ const flowNamesOf = (layout: MapLayout): FlowNames => {
       node.label ?? node.lines.join(""),
     ]),
   ]);
-  const nameOf = (id: string): string => names.get(id) ?? id;
+  const nameOf = (id: string): string => toSingleLineLabel(names.get(id) ?? id);
   return {
     nameOf,
     wireName: (wire) =>
-      `${nameOf(wire.from)}から${nameOf(wire.to)}への線${wire.merged === undefined && wire.label !== undefined ? `「${wire.label}」` : ""}`,
+      `${nameOf(wire.from)}から${nameOf(wire.to)}への線${wire.merged === undefined && wire.label !== undefined ? `「${toSingleLineLabel(wire.label)}」` : ""}`,
   };
 };
 
@@ -676,12 +725,14 @@ const flowNodeStyle = ({
   };
 };
 
-/** 線の横に置くラベルと線の間（px）、ラベルの高さ（px）、ラベルの左右の余白と枠線の幅（px） */
-const LABEL_BESIDE = { gap: 6, height: 20, inset: 14 } as const;
+/** 線の横に置くラベルと線の間（px）、ラベルの左右の余白と枠線の幅（px） */
+const LABEL_BESIDE = { gap: 6, inset: 14 } as const;
 
-/** ラベルの文字の幅の見積もり（px。12px の文字） */
+/** ラベルの最も広い行の幅の見積もり（px。12px の文字） */
 const labelWidth = (text: string): number =>
-  (estimateTextWidth(text) * 12) / LABEL_METRICS.nameSize + LABEL_BESIDE.inset;
+  (textWidth({ text, measure: estimateTextWidth }) * 12) /
+    LABEL_METRICS.nameSize +
+  LABEL_BESIDE.inset;
 
 /** 線の最も長い区間より長いラベルを、横の区間は線の上、縦の区間は線の右に置く中心（短いラベルは undefined） */
 const besideLabelAt = ({
@@ -706,7 +757,7 @@ const besideLabelAt = ({
     (best.from[1] + best.to[1]) / 2,
   ];
   return best.from[1] === best.to[1]
-    ? [mid[0], mid[1] - LABEL_BESIDE.gap - LABEL_BESIDE.height / 2]
+    ? [mid[0], mid[1] - LABEL_BESIDE.gap - wireLabelHeight(text) / 2]
     : [mid[0] + LABEL_BESIDE.gap + width / 2, mid[1]];
 };
 
@@ -782,7 +833,9 @@ const flowWireTip = ({
       const note = args.notes?.[`${item.from}->${item.to}`];
       return note === undefined || note === ""
         ? []
-        : [`${item.fromLabel} → ${item.toLabel}：${note}`];
+        : [
+            `${toSingleLineLabel(item.fromLabel)} → ${toSingleLineLabel(item.toLabel)}：${note}`,
+          ];
     }),
     ...(own === undefined ? [] : [own]),
   ].join("\n");
@@ -1095,7 +1148,7 @@ const GROUP_RESIZE_ICON =
 
 /** 動かせるグループの左・右・下の縁の帯と、右下の角の大きさを変えるボタン */
 const groupFrame = (title: string): string =>
-  `${["is-left", "is-right", "is-bottom"].map((side) => `<div class="map-group-bar ${side}" data-drag-owner aria-hidden="true"></div>`).join("")}<button class="map-group-resize" type="button" data-drag-owner aria-label="${escapeHtml(`${title}の大きさを変える`)}" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="ドラッグでグループの大きさを変える">${GROUP_RESIZE_ICON}</button>`;
+  `${["is-left", "is-right", "is-bottom"].map((side) => `<div class="map-group-bar ${side}" data-drag-owner aria-hidden="true"></div>`).join("")}<button class="map-group-resize" type="button" data-drag-owner aria-label="${escapeHtml(`${toSingleLineLabel(title)}の大きさを変える`)}" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="ドラッグでグループの大きさを変える">${GROUP_RESIZE_ICON}</button>`;
 
 /** 開いたグループ 1 つの面とタイトルの行 */
 const renderOpenGroup = ({
@@ -1112,9 +1165,9 @@ const renderOpenGroup = ({
   const movable = !current && !group.faded;
   const classes = `map-group${group.faded ? " map-faded" : ""}${current ? " is-entered" : ""}${movable ? " map-movable" : ""}${args.dragging === group.id ? " is-dragging" : ""}`;
   const bar = movable
-    ? `<div class="map-group-bar" data-drag-owner tabindex="0" role="button" aria-label="${escapeHtml(`${group.title}を動かす`)}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" title="ドラッグでグループを動かす"></div>`
+    ? `<div class="map-group-bar" data-drag-owner tabindex="0" role="button" aria-label="${escapeHtml(`${toSingleLineLabel(group.title)}を動かす`)}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" title="ドラッグでグループを動かす"></div>`
     : "";
-  return `<div class="${classes}" data-group="${escapeHtml(group.id)}" style="left:${String(group.x)}px;top:${String(group.y)}px;width:${String(group.w)}px;height:${String(group.h)}px${groupTint({ args, id: group.id })}">${bar}<div class="map-group-head" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: true })}${groupTitle({ group, current, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark({ id: group.id, title: group.title })}</div>${movable ? groupFrame(group.title) : ""}</div>`;
+  return `<div class="${classes}" data-group="${escapeHtml(group.id)}" style="left:${String(group.x)}px;top:${String(group.y)}px;width:${String(group.w)}px;height:${String(group.h)}px;--map-group-title-height:${String(group.titleHeight)}px${groupTint({ args, id: group.id })}">${bar}<div class="map-group-head" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: true })}${groupTitle({ group, current, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark({ id: group.id, title: group.title })}</div>${movable ? groupFrame(group.title) : ""}</div>`;
 };
 
 /** 閉じたグループの名前の後ろの文字（無ければ「ノード {数} 件」） */
@@ -1145,6 +1198,7 @@ const renderClosedGroups = ({
 }): string =>
   args.layout.groups
     .filter((group) => group.collapsed)
+    .map((group) => ({ ...group, title: toSingleLineLabel(group.title) }))
     .map(
       (group) =>
         `<div class="mdmark-diagram-node map-closed-group${group.faded ? " map-faded" : ""}" data-group="${escapeHtml(group.id)}" style="left:${String(group.x)}px;top:${String(group.y)}px;width:${String(group.w)}px;height:${String(group.h)}px"><div class="map-group-head" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: false })}${groupTitle({ group, current: false, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark({ id: group.id, title: group.title })}</div>${closedCount({ args, group })}</div>`,
@@ -1623,10 +1677,15 @@ export const renderMapBand = ({
   playing,
   total,
   titles,
-  title: titleArg,
+  title: titleOption,
   text: textArg,
   label,
 }: MapBandArgs): string => {
+  const titleArg = toSingleLineLabel(titleOption);
+  const titleAt = (at: number): string | undefined => {
+    const title = titles[at];
+    return title === undefined ? undefined : toSingleLineLabel(title);
+  };
   const unit =
     UNIT_NAMES[mode === "playback" ? (unitArg ?? "message") : "walkthrough"];
   const started = index !== undefined;
@@ -1646,10 +1705,10 @@ export const renderMapBand = ({
   const segments = Array.from(
     { length: total },
     (...[, i]) =>
-      `<span class="${segClass(i)}" data-index="${String(i)}" title="${escapeHtml(`${String(i + 1)}. ${titles[i] ?? ""}`)}">${fill(i)}</span>`,
+      `<span class="${segClass(i)}" data-index="${String(i)}" title="${escapeHtml(`${String(i + 1)}. ${titleAt(i) ?? ""}`)}">${fill(i)}</span>`,
   ).join("");
   const valueText = started
-    ? `${unit} ${String(index + 1)}/${String(total)} ${titles[index] ?? titleArg}`.trimEnd()
+    ? `${unit} ${String(index + 1)}/${String(total)} ${titleAt(index) ?? titleArg}`.trimEnd()
     : "始める前";
   const bar = `<div class="map-band-steps" role="slider" tabindex="0" data-band="steps" aria-label="${escapeHtml(unit)}" aria-valuemin="0" aria-valuemax="${String(total)}" aria-valuenow="${String(started ? index + 1 : 0)}" aria-valuetext="${escapeHtml(valueText)}" aria-keyshortcuts="ArrowLeft ArrowRight Home End Escape">${segments}</div>`;
   const title = `<strong class="map-band-title"${titleArg === "" ? " hidden" : ""}>${escapeHtml(titleArg)}</strong>`;
@@ -1674,6 +1733,8 @@ export type MapSequenceArgs = {
   packetStyle?: PacketStyle | undefined;
   rows: SequenceRow[];
   participants: string[];
+  /** 参加者の名前の、2 行目からの行の数（`sequenceRows` の `headRows`。省くと 0） */
+  headRows?: number | undefined;
   collapsed: number[];
   entered: number | undefined;
   selected: string[];
@@ -1715,6 +1776,10 @@ type SeqContext = {
   selected: Set<string>;
   /** メッセージの番号から行の位置 */
   rowOfMessage: Map<number, number>;
+  /** 行ごとの上下の位置（末尾は、最後の行の次の行の位置） */
+  tops: number[];
+  /** 参加者の行の下端の位置 */
+  headBottom: number;
   marker: TermMarker;
   /** 参加者を選ばずに再生しているか（今のメッセージのほかを薄くする） */
   dimByPlay: boolean;
@@ -1722,9 +1787,14 @@ type SeqContext = {
   focusEnds: SequenceMessage | undefined;
 };
 
-/** 行の位置の上下の位置 */
-const seqRowY = (index: number): number =>
-  MAP_SEQ.firstY + index * MAP_SEQ.rowH;
+/** 行の上下の位置 */
+const seqRowTop = ({
+  context,
+  at,
+}: {
+  context: SeqContext;
+  at: number;
+}): number => context.tops[at] ?? MAP_SEQ.firstY;
 
 /** 選んだ参加者に関わるメッセージか（選んでいなければ `undefined`） */
 const seqRelated = ({
@@ -1744,6 +1814,7 @@ const seqRelated = ({
 export const renderMapSequence = ({
   rows,
   participants,
+  headRows,
   id,
   terms,
   sequence,
@@ -1760,6 +1831,7 @@ export const renderMapSequence = ({
   const context = seqContextOf({
     rows,
     participants,
+    headRows,
     id,
     terms,
     sequence,
@@ -1776,7 +1848,9 @@ export const renderMapSequence = ({
   const noteTips = createTips(`${id ?? DEFAULT_MAP_ID}-seq-note`);
   const width = context.lastX + MAP_SEQ.headW / 2 + MAP_SEQ.pad * 4;
   const height =
-    seqRowY(Math.max(0, rows.length - 1)) + MAP_SEQ.rowH + MAP_SEQ.pad;
+    seqRowTop({ context, at: rows.length }) +
+    (rows.length === 0 ? MAP_SEQ.rowH : 0) +
+    MAP_SEQ.pad;
   const parts = rows.map((...[row, at]) =>
     renderSeqRow({ context, place: { row, at } }),
   );
@@ -1798,14 +1872,14 @@ export const renderMapSequence = ({
   const lifelines = participants
     .map(
       (name) =>
-        `<line class="mdmark-diagram-lifeline${seqParticipantDim({ context, name })}" data-lifeline="${escapeHtml(name)}" x1="${String(context.x.get(name))}" y1="${String(MAP_SEQ.headTop + MAP_SEQ.headH)}" x2="${String(context.x.get(name))}" y2="${String(height - 12)}"></line>`,
+        `<line class="mdmark-diagram-lifeline${seqParticipantDim({ context, name })}" data-lifeline="${escapeHtml(name)}" x1="${String(context.x.get(name))}" y1="${String(context.headBottom)}" x2="${String(context.x.get(name))}" y2="${String(height - 12)}"></line>`,
     )
     .join("");
   // ポインターを合わせる判定の線（ライフラインと同じ座標。メッセージの線の判定より下に描く）
   const lifelineHits = participants
     .map(
       (name) =>
-        `<line class="map-lifeline-hit" data-lifeline="${escapeHtml(name)}" x1="${String(context.x.get(name))}" y1="${String(MAP_SEQ.headTop + MAP_SEQ.headH)}" x2="${String(context.x.get(name))}" y2="${String(height - 12)}"></line>`,
+        `<line class="map-lifeline-hit" data-lifeline="${escapeHtml(name)}" x1="${String(context.x.get(name))}" y1="${String(context.headBottom)}" x2="${String(context.x.get(name))}" y2="${String(height - 12)}"></line>`,
     )
     .join("");
   const heads = participants
@@ -1815,7 +1889,7 @@ export const renderMapSequence = ({
     `<svg class="mdmark-diagram-wires" width="${String(width)}" height="${String(height)}" aria-hidden="true"><defs>${renderSeqMarkers(context.id)}</defs><g class="map-seq-under">${under}</g>${lifelineHits}${lifelines}${wires}<g class="map-seq-above">${above}</g><g class="map-packets" data-packet-palette="${context.packetStyle.palette}" aria-hidden="true">${renderPackets(packetPaths)}</g></svg>`,
     labels,
     overlay,
-    `<div class="mdmark-diagram-seq-heads" style="width:${String(width)}px;height:${String(MAP_SEQ.headTop + MAP_SEQ.headH + 8)}px">${heads}</div>`,
+    `<div class="mdmark-diagram-seq-heads" style="width:${String(width)}px;height:${String(context.headBottom + 8)}px">${heads}</div>`,
   ].join("");
   return {
     html,
@@ -1828,6 +1902,7 @@ const seqContextOf = ({
   sequence,
   rows,
   participants,
+  headRows,
   selected: selectedArg,
   packetStyle,
   id,
@@ -1845,11 +1920,19 @@ const seqContextOf = ({
   rows.forEach((...[row, at]) => {
     if (row.kind === "message") rowOfMessage.set(row.message, at);
   });
+  const x = new Map(
+    participants.map((...[name, index]): [string, number] => [
+      name,
+      MAP_SEQ.firstX + index * MAP_SEQ.colGap,
+    ]),
+  );
+  const headGrowth = (headRows ?? 0) * SEQUENCE_TEXT_LINE;
   return {
     args: {
       sequence,
       rows,
       participants,
+      headRows,
       selected: selectedArg,
       packetStyle,
       id,
@@ -1864,16 +1947,22 @@ const seqContextOf = ({
     },
     packetStyle: packetStyle ?? DEFAULT_PACKET_STYLE,
     id: id ?? `${DEFAULT_MAP_ID}-seq`,
-    x: new Map(
-      participants.map((...[name, index]) => [
-        name,
-        MAP_SEQ.firstX + index * MAP_SEQ.colGap,
-      ]),
-    ),
+    x,
     lastX:
       MAP_SEQ.firstX + Math.max(0, participants.length - 1) * MAP_SEQ.colGap,
     selected,
     rowOfMessage,
+    tops: sequenceRowTops({
+      sequence,
+      rows: [...rows, { kind: "gap" }],
+      firstY: MAP_SEQ.firstY + headGrowth,
+      rowH: MAP_SEQ.rowH,
+      noteWidthOf: (note) => {
+        const span = noteSpan({ note, x });
+        return span === undefined ? 0 : span[1] - span[0] - NOTE_INSET;
+      },
+    }),
+    headBottom: MAP_SEQ.headTop + MAP_SEQ.headH + headGrowth,
     marker: termMarker({
       terms,
       id: `${id ?? DEFAULT_MAP_ID}-seq`,
@@ -1920,13 +2009,17 @@ const renderFragmentTab = ({
     extra?: string;
   };
 }): string => {
-  const { fragment, index, expanded, left, top, extra = "" } = tab;
-  const label = `${fragment.kind}「${fragment.label}」`;
+  const { index, expanded, left, top, extra = "" } = tab;
+  // 閉じたブロックのタイトルは 1 行で出す
+  const fragment = expanded
+    ? tab.fragment
+    : { ...tab.fragment, label: toSingleLineLabel(tab.fragment.label) };
+  const label = `${fragment.kind}「${toSingleLineLabel(fragment.label)}」`;
   const body =
     index === context.args.entered
       ? `<span class="map-seq-fragment-title is-current">${fragmentTitle(fragment)}</span>`
       : `<button class="map-disclosure" type="button" data-fragment-toggle="${String(index)}" aria-expanded="${String(expanded)}" aria-label="${escapeHtml(`${label}を${expanded ? "閉じる" : "開く"}`)}">${iconSvg(expanded ? "chevron-down" : "chevron-right")}</button><button class="map-seq-fragment-title" type="button" data-fragment-enter="${String(index)}" aria-label="${escapeHtml(`${label}の中だけを見る`)}" title="このブロックの中だけを見る">${fragmentTitle(fragment)}</button>`;
-  return `<span class="map-seq-fragment-tab" data-kind="${fragment.kind}" data-fragment="${String(index)}" style="left:${String(left)}px;top:${String(top)}px">${body}${extra}</span>`;
+  return `<span class="map-seq-fragment-tab${multilineClass(fragment.label)}" data-kind="${fragment.kind}" data-fragment="${String(index)}" style="left:${String(left)}px;top:${String(top)}px">${body}${extra}</span>`;
 };
 
 /** 行が線とノードの下（`under`）と、上（`overlay`）に重ねる HTML */
@@ -1974,7 +2067,7 @@ const renderCollapsedRow = ({
   const fragment = context.args.sequence.fragments[row.fragment];
   if (!fragment) return EMPTY_ROW;
   const [left, right] = seqSpanOf({ context, fragment });
-  const top = seqRowY(at) - 30;
+  const top = seqRowTop({ context, at }) - 30;
   return {
     under: `<rect class="map-seq-fragment is-collapsed" x="${String(left)}" y="${String(top)}" width="${String(right - left)}" height="40" rx="4"></rect>`,
     overlay: renderFragmentTab({
@@ -2029,8 +2122,8 @@ const renderFragmentRow = ({
     inFragment({ sequence, fragment, item }) ? [index] : [],
   );
   const lastRow = Math.max(at, ...inside);
-  const top = seqRowY(at) - 30;
-  const bottom = seqRowY(lastRow) + 14;
+  const top = seqRowTop({ context, at }) - 30;
+  const bottom = seqRowTop({ context, at: lastRow }) + 14;
   return {
     under: `<rect class="map-seq-fragment${fragment.kind === "rect" ? " is-rect" : ""}" x="${String(left)}" y="${String(top)}" width="${String(right - left)}" height="${String(bottom - top)}" rx="4"></rect>`,
     overlay: renderFragmentTab({
@@ -2059,22 +2152,29 @@ const renderSectionRow = ({
   const section = fragment?.sections[row.section];
   if (!fragment || !section) return EMPTY_ROW;
   const [left, right] = seqSpanOf({ context, fragment });
-  const y = seqRowY(at) - 14;
+  const y = seqRowTop({ context, at }) - 14;
   return {
     under: `<line class="map-seq-section" x1="${String(left)}" x2="${String(right)}" y1="${String(y)}" y2="${String(y)}"></line>`,
-    overlay: `<span class="map-seq-section-label" style="left:${String(left + 8)}px;top:${String(y + 2)}px">[${escapeHtml(section.label)}]</span>`,
+    overlay: `<span class="map-seq-section-label${multilineClass(section.label)}" style="left:${String(left + 8)}px;top:${String(y + 2)}px">[${escapeHtml(section.label)}]</span>`,
   };
 };
 
-/** ノートの左右（参加者の左・右・上） */
+/** ノートの箱の幅のうち、文字の外の幅（左右の余白 16px と枠線 2px） */
+const NOTE_INSET = 18;
+
+/** ノートの左右（参加者の左・右・上）。参加者が描かれていなければ `undefined` */
 const noteSpan = ({
   note,
-  xs,
+  x,
 }: {
   note: SequenceNote;
-  xs: number[];
-}): [number, number] => {
-  const first: number = defined(xs[0]);
+  x: Map<string, number>;
+}): [number, number] | undefined => {
+  const xs = note.of
+    .map((name) => x.get(name))
+    .filter((value): value is number => value !== undefined);
+  const first = xs[0];
+  if (first === undefined) return undefined;
   if (note.placement === "left") return [first - 170, first - 16];
   if (note.placement === "right") return [first + 16, first + 170];
   return [Math.min(...xs) - 60, Math.max(...xs) + 60];
@@ -2090,14 +2190,12 @@ const renderNoteRow = ({
 }): SeqRowPart => {
   const note = context.args.sequence.notes[place.note];
   if (!note) return EMPTY_ROW;
-  const xs = note.of
-    .map((name) => context.x.get(name))
-    .filter((value): value is number => value !== undefined);
-  if (xs.length === 0) return EMPTY_ROW;
-  const [left, right] = noteSpan({ note, xs });
+  const span = noteSpan({ note, x: context.x });
+  if (span === undefined) return EMPTY_ROW;
+  const [left, right] = span;
   return {
     under: "",
-    overlay: `<div class="map-seq-note" style="left:${String(left)}px;top:${String(seqRowY(place.at) - 32)}px;width:${String(right - left)}px">${context.marker.render(note.text)}</div>`,
+    overlay: `<div class="map-seq-note${multilineClass(note.text)}" style="left:${String(left)}px;top:${String(seqRowTop({ context, at: place.at }) - 32)}px;width:${String(right - left)}px">${context.marker.render(note.text)}</div>`,
   };
 };
 
@@ -2130,8 +2228,10 @@ const renderSeqActivations = (context: SeqContext): string =>
       const end = seqRowOf({ context, message: activation.end });
       if (center === undefined || start < 0 || end < 0) return [];
       const left = center - 5 + activation.depth * 6;
+      const top = seqRowTop({ context, at: start });
+      const bottom = seqRowTop({ context, at: end });
       return [
-        `<rect class="map-seq-activation" x="${String(left)}" y="${String(seqRowY(start))}" width="10" height="${String(Math.max(12, seqRowY(end) - seqRowY(start)))}"></rect>`,
+        `<rect class="map-seq-activation" x="${String(left)}" y="${String(top)}" width="10" height="${String(Math.max(12, bottom - top))}"></rect>`,
       ];
     })
     .join("");
@@ -2197,7 +2297,7 @@ const seqMessageGeometry = ({
   const x1 = context.x.get(item.from);
   const x2 = context.x.get(item.to);
   if (x1 === undefined || x2 === undefined) return undefined;
-  const y = seqRowY(at);
+  const y = seqRowTop({ context, at });
   if (item.from === item.to) {
     return {
       y,
@@ -2367,9 +2467,11 @@ const seqMessageLabel = ({
   const left = geometry.self
     ? geometry.start + SEQ_SELF.width / 2
     : (geometry.start + geometry.end) / 2;
-  const top = geometry.self
+  const center = geometry.self
     ? geometry.y - SEQ_SELF.rise - SEQ_SELF.labelGap - SEQ_SELF.labelHalf
     : geometry.y - 14;
+  // 札の下端を 1 行の札と同じ位置に合わせ、増えた行を上へ伸ばす
+  const top = center - (wireLabelHeight(item.text) - MAP_LAYOUT.wireLabel) / 2;
   return `<span class="mdmark-diagram-label${dim}" data-message="${String(message)}" style="left:${String(left)}px;top:${String(top)}px">${escapeHtml(number)}${context.marker.render(item.text)}</span>`;
 };
 
@@ -2462,7 +2564,7 @@ const renderSeqHead = ({
   const kind = args.kinds?.[name];
   const isSelected = selected.has(name);
   const label = seqLabelOf({ sequence: args.sequence, name });
-  const hit = `<span class="mdmark-diagram-node-hit" role="button" tabindex="0" aria-keyshortcuts="Enter Space Alt+ArrowLeft Alt+ArrowRight" aria-label="${escapeHtml(selectableName({ name: label, selected: isSelected }))}"></span>`;
+  const hit = `<span class="mdmark-diagram-node-hit" role="button" tabindex="0" aria-keyshortcuts="Enter Space Alt+ArrowLeft Alt+ArrowRight" aria-label="${escapeHtml(selectableName({ name: toSingleLineLabel(label), selected: isSelected }))}"></span>`;
   return `<div class="mdmark-diagram-node map-participant map-kinded${seqParticipantDim({ context, name })}${isSelected ? " is-selected" : ""}" data-kind="map"${seqHeadLook(kind)} data-node="${escapeHtml(name)}" data-participant="${escapeHtml(name)}"${isSelected ? " data-selected" : ""} style="left:${String((context.x.get(name) ?? 0) - MAP_SEQ.headW / 2)}px;top:${String(MAP_SEQ.headTop)}px;width:${String(MAP_SEQ.headW)}px">${hit}${seqHeadKind(kind)}<span class="mdmark-diagram-node-name">${marker.render(label)}</span></div>`;
 };
 
@@ -2498,16 +2600,23 @@ export const MAP_ER = {
 export const mapErNodeSize = ({
   collapsed,
   columns,
+  head = MAP_ER.head,
 }: {
   columns: number;
   collapsed: boolean;
+  /** 名前の行の高さ */
+  head?: number;
 }): { w: number; h: number } => ({
   w: MAP_ER.width,
   h:
     collapsed || columns === 0
-      ? MAP_ER.head
-      : MAP_ER.head + columns * MAP_ER.row + MAP_ER.foot,
+      ? head
+      : head + columns * MAP_ER.row + MAP_ER.foot,
 });
+
+/** テーブルとクラスの名前の行の高さ（`lines` は名前の行の数） */
+export const mapNameRowHeight = (lines: number): number =>
+  MAP_ER.head + (lines - 1) * MAP_LAYOUT.groupTitleLine;
 
 /** 部品『mapのER図』のテーブルの引数 */
 export type MapErTableArgs = {
@@ -2516,6 +2625,8 @@ export type MapErTableArgs = {
   /** 列の名前ごとの説明（補足の `{テーブル}.{列}` か列のコメント） */
   notes: Record<string, string>;
   collapsed: boolean;
+  /** 名前の行の高さ（省くと `MAP_ER.head`） */
+  head?: number | undefined;
   /** 列の名前ごとの注記（番号の順） */
   annotations?: Record<string, DiagramAnnotation[]> | undefined;
   /** 注記を持つ列の説明のボタンの `id` の頭 */
@@ -2594,8 +2705,9 @@ export const renderMapEr = ({
   annotations,
   ownerPrefix,
   hints,
+  head = MAP_ER.head,
 }: MapErTableArgs): { toggle: string; columns: string; tips: string } => {
-  const label = `${name}の列を${collapsed ? "開く" : "閉じる"}`;
+  const label = `${toSingleLineLabel(name)}の列を${collapsed ? "開く" : "閉じる"}`;
   const toggle = `<button class="map-er-toggle" type="button" data-node-toggle="${escapeHtml(name)}" aria-expanded="${String(!collapsed)}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${iconSvg("chevron-down")}</button>`;
   if (collapsed) return { toggle, columns: "", tips: "" };
   const tips = createTips(id ?? `map-er-${name}`);
@@ -2618,7 +2730,7 @@ export const renderMapEr = ({
     .join("");
   return {
     toggle,
-    columns: `<div class="map-er-columns" role="list" style="top:${String(MAP_ER.head)}px;grid-auto-rows:${String(MAP_ER.row)}px">${rows}</div>`,
+    columns: `<div class="map-er-columns" role="list" style="top:${String(head)}px;grid-auto-rows:${String(MAP_ER.row)}px">${rows}</div>`,
     tips: tips.html(),
   };
 };
@@ -2710,12 +2822,15 @@ export const rewireMapEr = ({
   tables,
   layout,
   collapsed,
+  heads,
   ends: endsArg,
 }: {
   layout: MapLayout;
   tables: Array<{ name: string; columns: Array<{ name: string }> }>;
   relations: MapErRelation[];
   collapsed: string[];
+  /** テーブル名ごとの名前の行の高さ（無いテーブルは `MAP_ER.head`） */
+  heads?: Record<string, number> | undefined;
   ends?: Record<string, { from?: string | undefined; to?: string | undefined }>;
 }): MapLayout["wires"] => {
   const relations = new Map(relationsArg.map((item) => [item.id, item]));
@@ -2763,7 +2878,10 @@ export const rewireMapEr = ({
           : (columnsOf.get(node.id) ?? []).indexOf(column);
       return index < 0 || collapsed.includes(node.id)
         ? node.y + node.h / 2
-        : node.y + MAP_ER.head + index * MAP_ER.row + MAP_ER.row / 2;
+        : node.y +
+            (heads?.[node.id] ?? MAP_ER.head) +
+            index * MAP_ER.row +
+            MAP_ER.row / 2;
     };
     const fromColumn =
       wire.from === relation.from ? relation.fromColumn : relation.toColumn;
@@ -2883,10 +3001,27 @@ const fanoutMarkOf = ({
   return candidates.find(free) ?? (defined(candidates[0]) satisfies Point);
 };
 
-/** 配置した文字の左端・ベースライン・幅 */
-type PlacedText = { x: number; y: number; w: number };
+/** 配置した文字の左端・最後の行のベースライン・幅・行の数（省くと 1） */
+type PlacedText = { x: number; y: number; w: number; lines?: number };
 
-/** 多重度とラベルの `text` */
+/** SVG の `text` の中身。1 行の文字はそのまま、2 行以上の文字は行ごとの `tspan` にする */
+const svgTextLines = ({ text, x }: { text: string; x: number }): string => {
+  const lines = text.split("\n");
+  return lines.length === 1
+    ? escapeHtml(text)
+    : lines
+        .map(
+          (...[line, index]) =>
+            `<tspan x="${String(x)}" dy="${String(index === 0 ? 0 : MAP_ER.labelLine)}">${escapeHtml(line)}</tspan>`,
+        )
+        .join("");
+};
+
+/** 最後の行の位置から求めた、1 行目の位置 */
+const firstBaseline = ({ text, last }: { text: string; last: number }) =>
+  last - (text.split("\n").length - 1) * MAP_ER.labelLine;
+
+/** 多重度とラベルの `text`（`at` は最後の行の位置） */
 const erMarkText = ({
   dim,
   options,
@@ -2900,7 +3035,7 @@ const erMarkText = ({
     anchor: "start" | "middle" | "end";
   };
 }): string =>
-  `<text class="${options.className}${dim.has(options.wire) ? " map-dim" : ""}" data-wire-mark="${escapeHtml(options.wire)}" x="${String(options.at[0])}" y="${String(options.at[1])}" text-anchor="${options.anchor}">${escapeHtml(options.value)}</text>`;
+  `<text class="${options.className}${dim.has(options.wire) ? " map-dim" : ""}" data-wire-mark="${escapeHtml(options.wire)}" x="${String(options.at[0])}" y="${String(firstBaseline({ text: options.value, last: options.at[1] }))}" text-anchor="${options.anchor}">${svgTextLines({ text: options.value, x: options.at[0] })}</text>`;
 
 /** 関連の両端（端の点・隣の点・その端の多重度） */
 const erEnds = ({
@@ -2959,28 +3094,31 @@ const placeCardinality = ({
   return { at: [at, baseline], right };
 };
 
-/** ラベルの位置。先に配置したラベルと重なるときは、1 行分ずつ下へずらし、配置したラベルに足す */
+/** ラベルの最後の行の位置。縦の区間のラベルは行の並びの中央を元の位置に合わせ、横の区間のラベルは上へ伸ばす。先に配置したラベルと重なるときは、1 行分ずつ下へずらし、配置したラベルに足す */
 const placeLabel = ({
   placed,
   label,
 }: {
   placed: PlacedText[];
-  label: { at: Point; vertical: boolean; width: number };
+  label: { at: Point; vertical: boolean; text: string };
 }): Point => {
-  const { vertical, width } = label;
+  const { vertical, text } = label;
+  const lines = text.split("\n").length;
+  const width = longestLine(text) * MAP_ER.labelChar;
   const [x, start] = label.at;
-  let y = start;
+  let y = start + (vertical ? ((lines - 1) * MAP_ER.labelLine) / 2 : 0);
   const left = vertical ? x : x - width / 2;
   while (
     placed.some(
       (other) =>
         left < other.x + other.w &&
         other.x < left + width &&
-        Math.abs(other.y - y) < MAP_ER.labelLine,
+        y - lines * MAP_ER.labelLine < other.y &&
+        other.y - (other.lines ?? 1) * MAP_ER.labelLine < y,
     )
   )
     y += MAP_ER.labelLine;
-  placed.push({ x: left, y, w: width });
+  placed.push({ x: left, y, w: width, lines });
   return [x, y];
 };
 
@@ -3034,7 +3172,7 @@ const placeErMarks = ({
       label: {
         at: place.label,
         vertical: place.vertical,
-        width: relation.label.length * MAP_ER.labelChar,
+        text: relation.label,
       },
     });
     marks.push({
@@ -3052,8 +3190,11 @@ const placeErMarks = ({
 const erMarkRect = (mark: ErMark): Rect => {
   const label = mark.className === "map-er-label";
   const w =
-    mark.value.length * (label ? MAP_ER.labelChar : MAP_ER.cardinalityChar);
-  const h = label ? MAP_ER.labelLine : MAP_ER.cardinalityLine;
+    longestLine(mark.value) *
+    (label ? MAP_ER.labelChar : MAP_ER.cardinalityChar);
+  const h = label
+    ? mark.value.split("\n").length * MAP_ER.labelLine
+    : MAP_ER.cardinalityLine;
   const [x, y] = mark.at;
   const left =
     mark.anchor === "middle" ? x - w / 2 : mark.anchor === "end" ? x - w : x;
@@ -3125,7 +3266,9 @@ export const renderMapErFanouts = ({
 
 /** 部品『mapのER図』の引数。`layout` の関連の線は rewireMapEr で付け替えた線 */
 export type MapErArgs = MapFlowArgs & {
-  tables: Array<Omit<MapErTableArgs, "collapsed" | "id">>;
+  tables: Array<Omit<MapErTableArgs, "collapsed" | "id" | "head">>;
+  /** テーブル名ごとの名前の行の高さ（`erOverrides` の `heads`。無いテーブルは `MAP_ER.head`） */
+  heads?: Record<string, number> | undefined;
   relations: MapErRelation[];
   fanouts: MapErFanout[];
 };
@@ -3135,6 +3278,7 @@ export const renderMapErDiagram = ({
   id: idArg,
   layout,
   tables,
+  heads,
   annotations,
   collapsed,
   hints,
@@ -3175,8 +3319,10 @@ export const renderMapErDiagram = ({
           : [],
       ),
     );
+    const head = heads?.[table.name] ?? MAP_ER.head;
     const part = renderMapEr({
       ...table,
+      head,
       collapsed: collapsed.includes(table.name),
       id: `${id}-er-${String(index)}`,
       annotations: columnNotes,
@@ -3187,6 +3333,7 @@ export const renderMapErDiagram = ({
       head: part.toggle,
       body: part.columns,
       tips: part.tips,
+      nameRow: head,
     };
   }
   // テーブルを 1 つ選んだときは、その関連と相手のテーブルを残す
@@ -3330,11 +3477,12 @@ export const renderMapState = ({
     )
     .join("");
   const classes = `map-state-loop${active ? " is-active" : ""}${dim ? " map-dim" : ""}`;
-  const name = `${labelArg ?? ""}（同じ状態への遷移）`;
+  const name = `${toSingleLineLabel(labelArg ?? "")}（同じ状態への遷移）`;
+  const labelX = xArg + width / 2 + 8;
   const label =
     labelArg === undefined
       ? ""
-      : `<text class="map-state-loop-label${dim ? " map-dim" : ""}" x="${String(xArg + width / 2 + 8)}" y="${String(yArg - 26)}">${escapeHtml(labelArg)}</text>`;
+      : `<text class="map-state-loop-label${dim ? " map-dim" : ""}" x="${String(labelX)}" y="${String(firstBaseline({ text: labelArg, last: yArg - 26 }))}">${svgTextLines({ text: labelArg, x: labelX })}</text>`;
   return `<g data-loop="${escapeHtml(wire)}"><path class="${classes}" data-wire="${escapeHtml(wire)}" d="${d}"></path><path class="map-wire-hit" data-wire="${escapeHtml(wire)}" tabindex="0" role="button" aria-label="${escapeHtml(name)}" d="${d}"></path>${label}</g>`;
 };
 
@@ -3343,6 +3491,8 @@ export const MAP_STATE = {
   point: 32,
   choice: 40,
   loopSpace: 56,
+  /** 同じ状態への遷移のラベルの、2 行目からの 1 行の高さ */
+  loopLine: MAP_ER.labelLine,
   /** 並行の分岐と合流（`<<fork>>`・`<<join>>`）の細い棒の幅と高さ */
   forkWidth: 72,
   forkHeight: 10,
@@ -3511,23 +3661,40 @@ const isWideChar = (char: string): boolean => {
   return !(code <= 0x7e || (code >= 0xff61 && code <= 0xff9f));
 };
 
-/** メンバーの等幅の文字の幅の見積もり（全角を `charWide`、半角を `charNarrow`） */
+/** メンバーの等幅の文字の、最も広い行の幅の見積もり（全角を `charWide`、半角を `charNarrow`） */
 export const mapClassTextWidth = (text: string): number =>
-  Array.from(text).reduce(
-    (...[sum, char]) =>
-      sum + (isWideChar(char) ? MAP_CLASS.charWide : MAP_CLASS.charNarrow),
-    0,
-  );
+  textWidth({
+    text,
+    measure: (line) =>
+      Array.from(line).reduce(
+        (...[sum, char]) =>
+          sum + (isWideChar(char) ? MAP_CLASS.charWide : MAP_CLASS.charNarrow),
+        0,
+      ),
+  });
 
-/** メンバーの文字を、クラスの幅から文字の列の外の幅を除いた幅で折り返した行の数 */
+/** メンバーの文字を、改行で分けた行ごとに、クラスの幅から文字の列の外の幅を除いた幅で折り返した行の数の和 */
 export const mapClassMemberLines = (member: {
   text: string;
   width: number;
 }): number => {
   const room = Math.max(1, member.width - MAP_CLASS.memberInset);
+  return member.text
+    .split("\n")
+    .reduce((...[sum, line]) => sum + wrappedLines({ line, room }), 0);
+};
+
+/** メンバーの改行を持たない 1 行を、`room` の幅で折り返した行の数 */
+const wrappedLines = ({
+  line,
+  room,
+}: {
+  line: string;
+  room: number;
+}): number => {
   let lines = 1;
   let used = 0;
-  for (const char of member.text) {
+  for (const char of line) {
     const advance = isWideChar(char)
       ? MAP_CLASS.charWide
       : MAP_CLASS.charNarrow;
@@ -3549,16 +3716,19 @@ export const mapClassNodeSize = ({
   width,
   collapsed,
   lines: linesArg,
+  head = MAP_CLASS.head,
 }: {
   width: number;
   lines: number[];
   collapsed: boolean;
+  /** 名前の行の高さ */
+  head?: number;
 }): { w: number; h: number } => ({
   w: width,
   h:
     collapsed || linesArg.length === 0
-      ? MAP_CLASS.head
-      : MAP_CLASS.head +
+      ? head
+      : head +
         linesArg.reduce((...[sum, lines]) => sum + classRowHeight(lines), 0) +
         MAP_CLASS.divider * 2 +
         MAP_CLASS.foot,
@@ -3568,6 +3738,8 @@ export const mapClassNodeSize = ({
 export type MapClassNode = {
   id: string;
   annotation: string | undefined;
+  /** 名前の行の高さ */
+  head: number;
   members: Array<{
     visibility: string;
     name: string;
@@ -3690,7 +3862,7 @@ export const renderMapClassMembers = ({
   hints,
 }: MapClassMembersArgs): { toggle: string; members: string; tips: string } => {
   const count = node.members.length;
-  const label = `${node.id}のメンバーを${collapsed ? "開く" : "閉じる"}`;
+  const label = `${toSingleLineLabel(node.id)}のメンバーを${collapsed ? "開く" : "閉じる"}`;
   const toggle =
     count === 0
       ? ""
@@ -3708,7 +3880,7 @@ export const renderMapClassMembers = ({
   }): string =>
     `<div class="map-class-members" role="list" style="top:${String(top)}px;grid-template-rows:${items.map((member) => `${String(classRowHeight(member.lines))}px`).join(" ")}">${items.map((member) => renderMapClassMember({ args: { node, collapsed, id, notes, annotations, ownerPrefix, hints }, context: { member, tips } })).join("")}</div>`;
   const second =
-    MAP_CLASS.head +
+    node.head +
     attributes.reduce(
       (...[sum, member]) => sum + classRowHeight(member.lines),
       0,
@@ -3716,7 +3888,7 @@ export const renderMapClassMembers = ({
     MAP_CLASS.divider;
   return {
     toggle,
-    members: `${list({ items: attributes, top: MAP_CLASS.head })}${list({ items: methods, top: second })}`,
+    members: `${list({ items: attributes, top: node.head })}${list({ items: methods, top: second })}`,
     tips: tips.html(),
   };
 };
@@ -3816,46 +3988,56 @@ const classEndMarks = ({
   ];
 };
 
-/** 配置した文字の矩形（ベースラインから上へ 1 行の高さ） */
-const textRect = (text: PlacedText): Rect => ({
-  x: text.x,
-  y: text.y - MAP_ER.labelLine + 4,
-  w: text.w,
-  h: MAP_ER.labelLine,
+/** 配置した文字の矩形（最後の行のベースラインから上へ、行の数の高さ） */
+const textRect = ({ x, y, w, lines = 1 }: PlacedText): Rect => ({
+  x,
+  y: y - lines * MAP_ER.labelLine + 4,
+  w,
+  h: lines * MAP_ER.labelLine,
 });
 
 /**
  * 関係のラベルの置き場所。両端を除いた区間を長い順に、区間の中ほど → 4 分の 1 → 4 分の 3 の位置で、
- * 縦の区間なら右 → 左、横の区間なら上 → 下を試し、避ける矩形のどれとも重ならない最初の置き場所にする。全て重なるときは無し
+ * 縦の区間なら右 → 左、横の区間なら上 → 下を試し、避ける矩形のどれとも重ならない最初の置き場所にする。
+ * 全て重なるときは両端の区間も同じく試し、それも重なるときは無し
  */
 const classLabelPlace = ({
   points,
   label,
 }: {
   points: Point[];
-  label: { width: number; avoid: Rect[] };
+  label: { width: number; lines: number; avoid: Rect[] };
 }):
   | { at: Point; left: number; anchor: "start" | "middle" | "end" }
   | undefined => {
   const inner = points.slice(1, -1);
+  const first = defined(points[0]) satisfies Point;
+  const last = defined(points[points.length - 1]) satisfies Point;
+  const byLength = (list: Array<[Point, Point]>): Array<[Point, Point]> =>
+    list.sort(
+      (...[[a, b], [c, d]]) =>
+        Math.hypot(d[0] - c[0], d[1] - c[1]) -
+        Math.hypot(b[0] - a[0], b[1] - a[1]),
+    );
+  const [innerFirst, innerLast] = [inner[0], inner.at(-1)];
   const segments: Array<[Point, Point]> =
-    inner.length >= 2
-      ? inner
-          .slice(0, -1)
-          .map((...[a, at]) => [a, defined(inner[at + 1]) satisfies Point])
-      : [
-          [
-            defined(points[0]) satisfies Point,
-            defined(points[points.length - 1]) satisfies Point,
-          ],
-        ];
-  segments.sort(
-    (...[[a, b], [c, d]]) =>
-      Math.hypot(d[0] - c[0], d[1] - c[1]) -
-      Math.hypot(b[0] - a[0], b[1] - a[1]),
-  );
-  const { width } = label;
+    inner.length >= 2 && innerFirst && innerLast
+      ? [
+          ...byLength(
+            inner
+              .slice(0, -1)
+              .map((...[a, at]) => [a, defined(inner[at + 1]) satisfies Point]),
+          ),
+          ...byLength([
+            [first, innerFirst],
+            [innerLast, last],
+          ]),
+        ]
+      : [[first, last]];
+  const { width, lines } = label;
   const gap = MAP_CLASS.labelGap;
+  // 縦の区間の横に置くラベルは、行の並びの中央を区間の位置に合わせる
+  const middle = 4 + ((lines - 1) * MAP_ER.labelLine) / 2;
   for (const [a, b] of segments) {
     const vertical = a[0] === b[0];
     for (const t of [0.5, 0.25, 0.75]) {
@@ -3864,12 +4046,12 @@ const classLabelPlace = ({
       const options = vertical
         ? [
             {
-              at: [x + gap, y + 4] satisfies Point,
+              at: [x + gap, y + middle] satisfies Point,
               left: x + gap,
               anchor: "start" as const,
             },
             {
-              at: [x - gap, y + 4] satisfies Point,
+              at: [x - gap, y + middle] satisfies Point,
               left: x - gap - width,
               anchor: "end" as const,
             },
@@ -3881,13 +4063,18 @@ const classLabelPlace = ({
               anchor: "middle" as const,
             },
             {
-              at: [x, y + gap + MAP_ER.labelLine - 4] satisfies Point,
+              at: [x, y + gap + lines * MAP_ER.labelLine - 4] satisfies Point,
               left: x - width / 2,
               anchor: "middle" as const,
             },
           ];
       const found = options.find((option) => {
-        const rect = textRect({ x: option.left, y: option.at[1], w: width });
+        const rect = textRect({
+          x: option.left,
+          y: option.at[1],
+          w: width,
+          lines,
+        });
         return label.avoid.every(
           (other) =>
             rect.x + rect.w <= other.x ||
@@ -3924,7 +4111,7 @@ export const renderMapClassEnds = ({
     ...layout.nodes.map(({ x, y, w, h }) => ({ x, y, w, h })),
     ...layout.groups
       .filter((group) => !group.collapsed)
-      .map(({ x, y, w }) => ({ x, y, w, h: MAP_LAYOUT.groupTitle })),
+      .map(({ x, y, w, titleHeight }) => ({ x, y, w, h: titleHeight })),
   ];
   const parts = [
     ...ends.flatMap((end) => {
@@ -3939,16 +4126,18 @@ export const renderMapClassEnds = ({
     ...Object.entries(labelsArg ?? {}).flatMap(([id, label]) => {
       const points = pointsOf(id);
       if (points.length < 2) return [];
-      const width = label.length * MAP_ER.labelChar;
+      const width = longestLine(label) * MAP_ER.labelChar;
+      const lines = label.split("\n").length;
       const free = classLabelPlace({
         points,
         label: {
           width,
+          lines,
           avoid: [...avoid, ...[...cardinalities, ...labels].map(textRect)],
         },
       });
       if (free) {
-        labels.push({ x: free.left, y: free.at[1], w: width });
+        labels.push({ x: free.left, y: free.at[1], w: width, lines });
         return [
           erMarkText({
             dim,
@@ -3968,7 +4157,7 @@ export const renderMapClassEnds = ({
         label: {
           at: place.label,
           vertical: place.vertical,
-          width,
+          text: label,
         },
       });
       return [
@@ -4057,6 +4246,7 @@ export const renderMapClassDiagram = ({
       head: `${annotation}${part.toggle}`,
       body: part.members,
       tips: part.tips,
+      nameRow: node.head,
     };
   }
   const classIds = new Set(classes.map((node) => node.id));
@@ -4739,7 +4929,7 @@ const mindmapHit = ({
     args.hints === false && (args.annotations[item.stateKey]?.length ?? 0) > 0
       ? ` id="${escapeHtml(noteOwnerId({ prefix: ownerPrefix, elementId: item.stateKey }))}"`
       : "";
-  return `<span class="mdmark-diagram-node-hit" role="button" tabindex="0" aria-roledescription="項目"${ownerId} aria-keyshortcuts="Enter Space" aria-label="${escapeHtml(selectableName({ name: item.label, selected }))}"></span>`;
+  return `<span class="mdmark-diagram-node-hit" role="button" tabindex="0" aria-roledescription="項目"${ownerId} aria-keyshortcuts="Enter Space" aria-label="${escapeHtml(selectableName({ name: toSingleLineLabel(item.label), selected }))}"></span>`;
 };
 
 /** 項目の色と位置の style */
@@ -4778,9 +4968,10 @@ const mindmapToggle = ({
 }): string => {
   if (!placed.hasChildren) return "";
   const closed = context.args.collapsed.includes(item.stateKey);
+  const name = toSingleLineLabel(item.label);
   const label = closed
-    ? `${item.label}の子孫 ${String(placed.descendants)} 件を開く`
-    : `${item.label}の子孫を閉じる`;
+    ? `${name}の子孫 ${String(placed.descendants)} 件を開く`
+    : `${name}の子孫を閉じる`;
   return `<button class="map-mindmap-toggle" type="button" data-mindmap-toggle="${escapeHtml(item.stateKey)}" aria-expanded="${closed ? "false" : "true"}" aria-label="${escapeHtml(label)}">${iconSvg(closed ? "chevron-right" : "chevron-down")}</button>`;
 };
 
@@ -5123,7 +5314,7 @@ const axisGridInfo = ({
 /** 項目の名前（commit の名前は `id:` か `msg:`、どちらも無ければ `commit {番号}`） */
 const axisGridName = (item: AxisGridItem): string => {
   if (item.label !== "") return item.label;
-  if (item.id !== undefined) return item.id;
+  if (item.id !== undefined) return toMultilineLabel(item.id);
   return `commit ${String(item.order)}`;
 };
 
@@ -5142,7 +5333,7 @@ const axisGridHit = ({
     args.hints === false && (args.annotations[item.stateKey]?.length ?? 0) > 0
       ? ` id="${escapeHtml(noteOwnerId({ prefix: ownerPrefix, elementId: item.stateKey }))}"`
       : "";
-  return `<span class="mdmark-diagram-node-hit" role="button" tabindex="0" aria-roledescription="項目"${ownerId} aria-keyshortcuts="Enter Space" aria-label="${escapeHtml(selectableName({ name: item.name, selected }))}"></span>`;
+  return `<span class="mdmark-diagram-node-hit" role="button" tabindex="0" aria-roledescription="項目"${ownerId} aria-keyshortcuts="Enter Space" aria-label="${escapeHtml(selectableName({ name: toSingleLineLabel(item.name), selected }))}"></span>`;
 };
 
 /** 項目の位置と色の style */
@@ -5385,10 +5576,7 @@ const axisGridLabel = ({
   if (detail.kind === "gantt")
     return `<span class="map-axis-name${dim}" aria-hidden="true" style="left:${String(layout.ticks.length === 0 ? 0 : 40)}px;top:${String(placed.y + placed.height / 2 - 9)}px">${escapeHtml(item.label)}</span>`;
   if (detail.kind === "gitGraph") {
-    const caption =
-      detail.source !== undefined
-        ? `← ${detail.source}`
-        : (item.id ?? item.label);
+    const caption = gitCaptionOf(item);
     const text =
       caption === ""
         ? ""
@@ -5403,7 +5591,7 @@ const axisGridLabel = ({
     const dots = detail.actors
       .map(
         (name) =>
-          `<span class="map-axis-actor" data-actor="${String(grid.actors.indexOf(name) % 3)}" title="${escapeHtml(name)}"></span>`,
+          `<span class="map-axis-actor" data-actor="${String(grid.actors.indexOf(name) % 3)}" title="${escapeHtml(toSingleLineLabel(name))}"></span>`,
       )
       .join("");
     return `<span class="map-axis-task${dim}" aria-hidden="true" style="left:${String(placed.x + placed.width / 2 - 52)}px;top:${String(layout.baseline)}px"><span>${escapeHtml(item.label)}</span><span class="map-axis-actors">${dots}</span></span>`;
@@ -5422,7 +5610,7 @@ const renderAxisGridBranches = (context: AxisGridContext): string =>
       const dim =
         context.args.selected?.kind === "branch" && !pressed ? " map-dim" : "";
       const color = colorVar({ name: lane.color });
-      return `<button class="map-axis-branch${dim}" type="button" data-map-branch="${escapeHtml(lane.key)}" aria-pressed="${String(pressed)}" style="left:${String(AXIS_GRID_LAYOUT.margin)}px;top:${String(lane.y - 12)}px${color === undefined ? "" : `;--map-axis-color:${color}`}">${escapeHtml(lane.key)}</button>`;
+      return `<button class="map-axis-branch${dim}" type="button" data-map-branch="${escapeHtml(lane.key)}" aria-pressed="${String(pressed)}" style="left:${String(AXIS_GRID_LAYOUT.margin)}px;top:${String(lane.y - 12)}px${color === undefined ? "" : `;--map-axis-color:${color}`}">${escapeHtml(toSingleLineLabel(lane.key))}</button>`;
     })
     .join("");
 
@@ -5468,6 +5656,19 @@ const renderAxisGridWires = (context: AxisGridContext): string => {
   return `<svg class="mdmark-diagram-wires map-axis-wires" width="${String(layout.width)}" height="${String(layout.height)}" aria-hidden="true">${marker}${weekends}${lanes}${wires}${today}</svg>`;
 };
 
+/** 前後の点と同じ直線の上にある点を除いた、折れる点と両端の並び */
+const joinStraight = (points: Point[]): Point[] =>
+  points.reduce<Point[]>((...[joined, point]) => {
+    const [before, last] = [joined.at(-2), joined.at(-1)];
+    if (last && last[0] === point[0] && last[1] === point[1]) return joined;
+    const straight =
+      before !== undefined &&
+      last !== undefined &&
+      ((before[0] === last[0] && last[0] === point[0]) ||
+        (before[1] === last[1] && last[1] === point[1]));
+    return [...(straight ? joined.slice(0, -1) : joined), point];
+  }, []);
+
 /** ブロック図の線のラベル。線より長いラベルは線の横に置き、`data-beside` を付ける */
 const axisWireLabel = ({
   context,
@@ -5479,9 +5680,14 @@ const axisWireLabel = ({
   const label = wire.label;
   if (label === undefined) return "";
   const dim = axisGridDim({ context, keys: [wire.from, wire.to] });
-  const at = besideLabelAt({ points: pathPoints(wire.d), text: label.text });
+  const points = pathPoints(wire.d);
+  // 改行を持つラベルは、まっすぐ続く区間を 1 つの区間として、その中ほどに置く
+  const at = besideLabelAt({
+    points: isMultiline(label.text) ? joinStraight(points) : points,
+    text: label.text,
+  });
   return at === undefined
-    ? `<span class="map-axis-wire-label${dim}" aria-hidden="true" style="left:${String(label.x - 28)}px;top:${String(label.y - 20)}px">${escapeHtml(label.text)}</span>`
+    ? `<span class="map-axis-wire-label${dim}" aria-hidden="true" style="left:${String(label.x - 28)}px;top:${String(label.y - wireLabelHeight(label.text))}px">${escapeHtml(label.text)}</span>`
     : `<span class="map-axis-wire-label${dim}" data-beside aria-hidden="true" style="left:${String(at[0])}px;top:${String(at[1])}px">${escapeHtml(label.text)}</span>`;
 };
 
@@ -5598,6 +5804,6 @@ export const renderMapAxisGridLegend = ({
   grid.actors
     .map((...[name, index]) => {
       const pressed = selected?.kind === "actor" && selected.key === name;
-      return `<li class="mdmark-diagram-legend-item"><button class="map-axis-legend" type="button" data-map-actor="${escapeHtml(name)}" aria-pressed="${String(pressed)}"><span class="map-axis-actor" data-actor="${String(index % 3)}" aria-hidden="true"></span>${escapeHtml(name)}</button></li>`;
+      return `<li class="mdmark-diagram-legend-item"><button class="map-axis-legend" type="button" data-map-actor="${escapeHtml(name)}" aria-pressed="${String(pressed)}"><span class="map-axis-actor" data-actor="${String(index % 3)}" aria-hidden="true"></span>${escapeHtml(toSingleLineLabel(name))}</button></li>`;
     })
     .join("");

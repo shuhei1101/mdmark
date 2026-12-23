@@ -98,3 +98,15 @@ export const DynamicPlayingBiRel: Story = {
     packets: '[{"wire": "r5", "direction": "both"}]',
   },
 };
+
+export const LineBreaks: Story = {
+  name: "LineBreaks",
+  parameters: { server: { id: "map-c4" } },
+  args: { kind: "line-breaks" },
+};
+
+export const DeploymentLineBreaks: Story = {
+  name: "DeploymentLineBreaks",
+  parameters: { server: { id: "map-c4" } },
+  args: { kind: "deployment-line-breaks" },
+};

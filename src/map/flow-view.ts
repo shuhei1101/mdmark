@@ -6,6 +6,7 @@ import {
 } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
+import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
 import { DRAG_THRESHOLD, zoomControlOf } from "../shared/zoom.interact.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
@@ -41,6 +42,7 @@ import {
   LABEL_METRICS,
   layoutMap,
   leafHeight,
+  MAP_LAYOUT,
   type MapLayout,
   type MapOverride,
   type MeasureText,
@@ -217,10 +219,12 @@ const overridesOf = ({
   state: MapState;
   measured: {
     sizes: Record<string, { w: number; h: number }>;
+    /** 描いて測った、開いたグループの改行を持つタイトルの行の数 */
+    titleLines: Record<string, number>;
     base?: Record<string, MapOverride> | undefined;
   };
 }): Record<string, MapOverride> => {
-  const { sizes, base = {} } = measured;
+  const { sizes, titleLines, base = {} } = measured;
   const overrides: Record<string, MapOverride> = { ...base };
   for (const [id, entry] of Object.entries(data.layout)) {
     overrides[id] = {
@@ -243,6 +247,8 @@ const overridesOf = ({
     };
   for (const [id, size] of Object.entries(sizes))
     overrides[id] = { ...overrides[id], size };
+  for (const [id, lines] of Object.entries(titleLines))
+    overrides[id] = { ...overrides[id], titleLines: lines };
   for (const [id, minSize] of Object.entries(state.groupSizes))
     overrides[id] = { ...overrides[id], minSize };
   return overrides;
@@ -278,6 +284,26 @@ const textMeasurerOf = (
       });
     },
   };
+};
+
+/** グループのタイトルの行の、説明のマーカー（24px）とタイトルとの間（2px）の幅 */
+const GROUP_MARK_ASIDE = 26;
+
+/** 説明のマーカーを持つグループの、タイトルの行に置く幅へマーカーの幅を足す */
+const withTitleMarks = ({
+  marked,
+  base,
+}: {
+  marked: string[];
+  base: Record<string, MapOverride> | undefined;
+}): Record<string, MapOverride> => {
+  const merged: Record<string, MapOverride> = { ...base };
+  for (const id of marked)
+    merged[id] = {
+      ...merged[id],
+      titleAside: (merged[id]?.titleAside ?? 0) + GROUP_MARK_ASIDE,
+    };
+  return merged;
 };
 
 /** 拡張の上書きに、種類の形状が pill のノードの左の余白を重ねる */
@@ -415,9 +441,23 @@ const contentOverflow = (element: HTMLElement): number => {
   return bottom - top + frame - element.offsetHeight;
 };
 
-/** 描いた名前の行の数（名前の要素が無ければ 0）。名前の要素はノードに合わせて伸びることがあるため、文字の範囲の高さで数える */
-const drawnNameLines = (element: HTMLElement): number => {
-  const name = element.querySelector<HTMLElement>(".mdmark-diagram-node-name");
+/** 描いた名前の行の数（名前の要素が無ければ 0） */
+const drawnNameLines = (element: HTMLElement): number =>
+  drawnTextLines({ element, selector: ".mdmark-diagram-node-name" });
+
+/** 開いたグループの、改行を持つタイトルの描いた行の数（改行を持たなければ 0） */
+const drawnTitleLines = (element: HTMLElement): number =>
+  drawnTextLines({ element, selector: ".map-group-title.is-multiline" });
+
+/** 要素の中の文字の描いた行の数（文字の要素が無ければ 0）。文字の要素は枠に合わせて伸びることがあるため、文字の範囲の高さで数える */
+const drawnTextLines = ({
+  element,
+  selector,
+}: {
+  element: HTMLElement;
+  selector: string;
+}): number => {
+  const name = element.querySelector<HTMLElement>(selector);
   if (!name || element.offsetHeight === 0) return 0;
   const lineHeight = Number.parseFloat(getComputedStyle(name).lineHeight);
   const scale = element.getBoundingClientRect().height / element.offsetHeight;
@@ -704,7 +744,7 @@ const emphasizeNodes = ({
       const change = element.querySelector(":scope > .mdmark-map-change");
       focusable.setAttribute(
         "aria-label",
-        `${selectableName({ name: `${name}${focusable.hasAttribute("data-decision") ? MAP_DECISION_SUFFIX : ""}`, selected: selected.has(id) })}${change === null ? "" : `、${change.textContent}`}`,
+        `${selectableName({ name: `${toSingleLineLabel(name)}${focusable.hasAttribute("data-decision") ? MAP_DECISION_SUFFIX : ""}`, selected: selected.has(id) })}${change === null ? "" : `、${change.textContent}`}`,
       );
     }
     element.classList.toggle(
@@ -1076,7 +1116,35 @@ export const attachMapFlow = ({
         changed = true;
       }
     }
+    if (measureTitles()) changed = true;
     if (changed) refresh();
+  };
+  /** 開いたグループの改行を持つタイトルの描いた行の数を測り、配置に使用した行の数と違うものを記録する。違うものがあれば `true` を返却する */
+  const measureTitles = (): boolean => {
+    let changed = false;
+    for (const group of layout.groups.filter((item) => !item.collapsed)) {
+      const element = figure.querySelector<HTMLElement>(
+        `.map-group[data-group="${CSS.escape(group.id)}"]`,
+      );
+      const lines = element ? drawnTitleLines(element) : 0;
+      const placed =
+        (group.titleHeight - MAP_LAYOUT.groupTitlePad) /
+        MAP_LAYOUT.groupTitleLine;
+      if (lines === 0 || lines === placed) continue;
+      titleLines[group.id] = lines;
+      changed = true;
+    }
+    return changed;
+  };
+  /** 測った大きさとタイトルの行の数を捨てる */
+  const forgetMeasured = () => {
+    for (const id of Object.keys(sizes)) Reflect.deleteProperty(sizes, id);
+    forgetTitles();
+  };
+  /** 測ったタイトルの行の数を捨てる */
+  const forgetTitles = () => {
+    for (const id of Object.keys(titleLines))
+      Reflect.deleteProperty(titleLines, id);
   };
   /** キーで操作するノードか、線の両端を選び、フォーカスし直す */
   const selectKeyTarget = ({
@@ -1137,6 +1205,17 @@ export const attachMapFlow = ({
   const colors = layoutValues({ data, key: "color" });
   const changes = changesOf({ chart, data });
   const sizes: Record<string, { w: number; h: number }> = {};
+  const titleLines: Record<string, number> = {};
+  // 説明か注記のマーカーを、タイトルの右に置くグループ
+  const markedGroups =
+    config.features["hints"] === true
+      ? chart.groups
+          .map((group) => group.id)
+          .filter(
+            (id) =>
+              (notes[id] ?? "") !== "" || (annotations[id]?.length ?? 0) > 0,
+          )
+      : [];
   const measurer = textMeasurerOf(range);
   const { measureText } = measurer;
   const paddings = pillPaddings({ chart, kinds });
@@ -1154,16 +1233,20 @@ export const attachMapFlow = ({
           state,
           measured: {
             sizes,
+            titleLines,
             base: withPaddings({
               paddings,
-              base: extension?.overrides?.({
-                collapsed: new Set(state.collapsed),
-                widths: Object.fromEntries(
-                  Object.entries(data.layout).flatMap(([id, entry]) =>
-                    entry.width === undefined ? [] : [[id, entry.width]],
+              base: withTitleMarks({
+                marked: markedGroups,
+                base: extension?.overrides?.({
+                  collapsed: new Set(state.collapsed),
+                  widths: Object.fromEntries(
+                    Object.entries(data.layout).flatMap(([id, entry]) =>
+                      entry.width === undefined ? [] : [[id, entry.width]],
+                    ),
                   ),
-                ),
-                measureText,
+                  measureText,
+                }),
               }),
             }),
           },
@@ -1386,7 +1469,7 @@ export const attachMapFlow = ({
   if ("fonts" in document) {
     void document.fonts.ready.then(() => {
       if (destroyed || !measurer.remeasure()) return;
-      for (const id of Object.keys(sizes)) Reflect.deleteProperty(sizes, id);
+      forgetMeasured();
       refresh();
     });
   }
@@ -1413,6 +1496,7 @@ export const attachMapFlow = ({
       if (closing) set.add(target);
       else set.delete(target);
     }
+    forgetTitles();
     change({ ...state, collapsed: [...set] });
   };
   const select = (candidates: string[]) => {
@@ -1427,6 +1511,7 @@ export const attachMapFlow = ({
   /** ノードの中身の開閉（ER 図のテーブルの列）。測った大きさを捨てて配置し直す */
   const toggleNode = (id: string) => {
     Reflect.deleteProperty(sizes, id);
+    forgetTitles();
     const set = new Set(state.collapsed);
     if (set.has(id)) set.delete(id);
     else set.add(id);

@@ -1,4 +1,19 @@
-import type { Sequence, SequenceFragment } from "./sequence.ts";
+import {
+  brokenLineCount,
+  estimateTextWidth,
+  LABEL_METRICS,
+  MAP_LAYOUT,
+} from "./layout.ts";
+import type { Sequence, SequenceFragment, SequenceNote } from "./sequence.ts";
+
+/** 参加者の箱の文字の幅（箱の幅 150px から、左の余白 10px・右の余白 30px・左右の枠線 3px を除いた幅） */
+const HEAD_TEXT_WIDTH = 107;
+
+/** ノートの文字の大きさ */
+const NOTE_TEXT_SIZE = 12;
+
+/** 参加者の名前・ノート・ブロックのタイトル・区切りの、2 行目からの 1 行の高さ */
+export const SEQUENCE_TEXT_LINE = 18;
 
 /** シーケンス図の表示する 1 行 */
 export type SequenceRow =
@@ -119,14 +134,104 @@ export const sequenceRows = ({
     if (note.after >= sequence.messages.length && entered === undefined)
       rows.push({ kind: "gap" }, { kind: "note", note: n });
   }
-  const tallest = Math.max(
-    1,
-    ...participants.map(
-      (id) =>
-        (
-          sequence.participants.find((item) => item.id === id)?.label ?? id
-        ).split("\n").length,
-    ),
+  const headLines = participants.map((id) =>
+    brokenLineCount({
+      text: sequence.participants.find((item) => item.id === id)?.label ?? id,
+      width: HEAD_TEXT_WIDTH,
+      measure: estimateTextWidth,
+    }),
   );
-  return { participants, rows, headRows: Math.max(0, tallest - 1) };
+  return { participants, rows, headRows: Math.max(1, ...headLines) - 1 };
+};
+
+/** ノートの行の数（ノートの文字の幅で自動で折り返した行を含む） */
+const noteLineCount = ({
+  note,
+  width,
+}: {
+  note: SequenceNote;
+  width: number;
+}): number =>
+  brokenLineCount({
+    text: note.text,
+    width,
+    measure: (text) =>
+      (estimateTextWidth(text) * NOTE_TEXT_SIZE) / LABEL_METRICS.nameSize,
+  });
+
+/** 文字の 2 行目からの行の数（自動で折り返さない文字） */
+const extraLines = (text: string | undefined): number =>
+  (text ?? "").split("\n").length - 1;
+
+/** 行の文字の 2 行目からの高さ（メッセージのラベルは行の上へ、ノート・ブロックのタイトル・区切りは行の下へ伸びる） */
+const rowGrowth = ({
+  sequence,
+  row,
+  noteWidthOf,
+}: {
+  sequence: Sequence;
+  row: SequenceRow;
+  noteWidthOf: (note: SequenceNote) => number;
+}): { above: number; below: number } => {
+  switch (row.kind) {
+    case "message":
+      return {
+        above:
+          extraLines(sequence.messages[row.message]?.text) *
+          MAP_LAYOUT.wireLabelLine,
+        below: 0,
+      };
+    case "note": {
+      const note = sequence.notes[row.note];
+      const lines =
+        note === undefined
+          ? 1
+          : noteLineCount({ note, width: noteWidthOf(note) });
+      return { above: 0, below: (lines - 1) * SEQUENCE_TEXT_LINE };
+    }
+    case "fragment":
+      return {
+        above: 0,
+        below:
+          extraLines(sequence.fragments[row.fragment]?.label) *
+          SEQUENCE_TEXT_LINE,
+      };
+    case "section":
+      return {
+        above: 0,
+        below:
+          extraLines(
+            sequence.fragments[row.fragment]?.sections[row.section]?.label,
+          ) * SEQUENCE_TEXT_LINE,
+      };
+    case "collapsed":
+    case "gap":
+      return { above: 0, below: 0 };
+  }
+};
+
+/** 表示する行の上下の位置。文字が全て 1 行の図は、`firstY` から `rowH` ずつの位置になる */
+export const sequenceRowTops = ({
+  sequence,
+  rows,
+  firstY,
+  rowH,
+  noteWidthOf,
+}: {
+  sequence: Sequence;
+  rows: SequenceRow[];
+  /** 最初の行の位置 */
+  firstY: number;
+  /** 1 行の間隔 */
+  rowH: number;
+  /** ノートの文字の幅 */
+  noteWidthOf: (note: SequenceNote) => number;
+}): number[] => {
+  let next = firstY;
+  return rows.map((row) => {
+    const { above, below } = rowGrowth({ sequence, row, noteWidthOf });
+    const top = next + above;
+    next = top + below + rowH;
+    return top;
+  });
 };

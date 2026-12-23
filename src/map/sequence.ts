@@ -1,3 +1,4 @@
+import { toMultilineLabel, toWireLabel } from "../shared/label-lines.logic.ts";
 import { oneOf } from "../shared/narrow.logic.ts";
 import { decodeEntities, splitStatements } from "./flowchart.ts";
 import type { MapProblem } from "./spec.ts";
@@ -190,6 +191,10 @@ type LineAt = { line: number; raw: string; blockName?: string | undefined };
 /** 行を読み、読んだら `true` を返却する */
 type LineReader = (args: { text: string; where: LineAt }) => boolean;
 
+/** 名前・ノート・ブロックの文字の改行のタグを改行にし、文字の参照を戻す */
+const textLabel = (text: string): string =>
+  decodeEntities(toMultilineLabel(text));
+
 /** ノートの置き場所 */
 const notePlacementOf = (where: string): SequenceNote["placement"] => {
   const lower = where.toLowerCase();
@@ -273,7 +278,7 @@ export const parseSequence = (source: string): Sequence => {
     const type = declAttribute({ body: decl[3], key: "type" });
     participants.set(decl[2], {
       id: decl[2],
-      label: decodeEntities(
+      label: textLabel(
         decl[4] ?? declAttribute({ body: decl[3], key: "alias" }) ?? decl[2],
       ),
       actor: decl[1] === "actor",
@@ -289,8 +294,8 @@ export const parseSequence = (source: string): Sequence => {
     if (!fragment || !oneOf(SEQUENCE_FRAGMENT_KINDS)(kind)) return false;
     const label =
       fragment[1] === "rect"
-        ? (where.blockName ?? "")
-        : decodeEntities(fragment[2] ?? "");
+        ? toMultilineLabel(where.blockName ?? "")
+        : textLabel(fragment[2] ?? "");
     const item: SequenceFragment = {
       kind,
       label,
@@ -311,7 +316,7 @@ export const parseSequence = (source: string): Sequence => {
     if (current)
       current.sections.push({
         start: messages.length,
-        label: decodeEntities(section[2] ?? ""),
+        label: textLabel(section[2] ?? ""),
       });
     else fail(where);
     return true;
@@ -348,7 +353,7 @@ export const parseSequence = (source: string): Sequence => {
       after: messages.length,
       placement: notePlacementOf(note[1]),
       of,
-      text: decodeEntities(note[3] ?? ""),
+      text: textLabel(note[3] ?? ""),
     });
     return true;
   };
@@ -364,7 +369,7 @@ export const parseSequence = (source: string): Sequence => {
     messages.push({
       from: message[1],
       to: message[6],
-      text: decodeEntities(message[7] ?? ""),
+      text: decodeEntities(toWireLabel(message[7] ?? "")),
       arrow,
       activation,
       ...(central === undefined ? {} : { central }),

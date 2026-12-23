@@ -959,10 +959,18 @@ test("test_render_flow_when_name_line_breaks", async () => {
       hint: "説明",
       href: "./a.md",
     },
+    { id: "b", name: "先" },
   ]);
   // 実行
   const { html, tips } = renderFlow({
-    definition,
+    definition: {
+      ...definition,
+      wires: definition.wires.map((wire) => ({
+        ...wire,
+        label: "線の一\n線の二",
+        tip: "線の説明",
+      })),
+    },
     id: "flow",
     options: { hints: true },
   });
@@ -973,6 +981,6 @@ test("test_render_flow_when_name_line_breaks", async () => {
   const labels = matches({ text: html, pattern: /aria-label="[^"]*"/g });
   expect(labels).toHaveLength(2);
   for (const label of labels) expect(label).toContain("名前の一 名前の二");
-  expect(tips).toContain("名前の一 名前の二");
+  expect(tips).toContain("線の一 線の二");
   expect(tips).not.toContain("\n");
 });

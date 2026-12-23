@@ -189,3 +189,9 @@ export const WireRouteAfterDrag: Story = {
   parameters: { server: { id: "map-flow" } },
   args: { source: "route", moved: "true" },
 };
+
+export const LabelLineBreaks: Story = {
+  name: "LabelLineBreaks",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "label-line-breaks", collapsed: '["closed"]' },
+};

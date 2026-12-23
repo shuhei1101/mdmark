@@ -1,4 +1,5 @@
 import type { MdmarkMermaidShape } from "../diagram/definition.ts";
+import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
 import { arrayOf, defined, isString, oneOf } from "../shared/narrow.logic.ts";
 import type { MapSide } from "./data.ts";
 import type {
@@ -53,6 +54,16 @@ export const MAP_LAYOUT = {
   imageHeight: 28,
   /** 画像と名前の行の間 */
   imageGap: 4,
+  /** 改行を持つグループのタイトルの 1 行の高さ（CSS の `.map-group-title.is-multiline` の `line-height`）と、行の外の上下の余白の和 */
+  groupTitleLine: 18,
+  groupTitlePad: 12,
+  /** グループのタイトルの文字の大きさ */
+  groupTitleSize: 12,
+  /** グループの幅のうち、タイトルの文字の外の幅（左右の枠線 2・左の余白 6・開閉のボタン 24・間 2・タイトルのボタンの余白 8） */
+  groupTitleInset: 42,
+  /** 1 行の線のラベルの高さと、2 行目からの 1 行の高さ（文字 11px × 行の高さ 1.5） */
+  wireLabel: 20,
+  wireLabelLine: 16.5,
 };
 
 /** 見せ方（中へ入る・閉じる） */
@@ -83,6 +94,12 @@ export type MapOverride = {
   sides?: "horizontal" | undefined;
   /** ノードの左の余白（種類の形状が pill のノードは LABEL_METRICS.padPill。無ければ LABEL_METRICS.padX） */
   padLeft?: number | undefined;
+  /** 描くときにグループのタイトルの後ろへ付ける文字（C4 図の境界の種類） */
+  titleSuffix?: string | undefined;
+  /** グループのタイトルの行に置く、アイコンと説明のマーカーの幅の和 */
+  titleAside?: number | undefined;
+  /** 描いて測った、改行を持つグループのタイトルの行の数 */
+  titleLines?: number | undefined;
 };
 
 /** 辺ごとの、線が辺から出ていく向き（routeEdges の向きの番号） */
@@ -117,6 +134,8 @@ type ViewBox = {
   children: ViewItem[];
   w: number;
   h: number;
+  /** タイトルの行の高さ（大きさを決めるまで 0） */
+  titleHeight: number;
 };
 type ViewItem = ViewLeaf | ViewBox;
 
@@ -182,6 +201,8 @@ export type PlacedGroup = Rect & {
   ancestors: string[];
   collapsed: boolean;
   faded: boolean;
+  /** タイトルの行の高さ */
+  titleHeight: number;
   /** 閉じたグループの中（入れ子のグループの中を含む）のノードの数。開いたグループは持たない */
   count?: number;
 };
@@ -267,6 +288,54 @@ export const textWidth = ({
   text: string;
   measure: MeasureText;
 }): number => Math.max(...text.split("\n").map((line) => measure(line)));
+
+/** 改行を持つ文字を `width` で折り返した行の数。改行を持たない文字は、折り返しても高さを広げないため 1 */
+export const brokenLineCount = ({
+  text,
+  width,
+  measure,
+}: {
+  text: string;
+  width: number;
+  measure: MeasureText;
+}): number =>
+  text.includes("\n") ? splitLines({ text, width, measure }).length : 1;
+
+/** グループのタイトルの行の高さ。`lines` は描いて測った行の数（測る前は、グループの幅から見積もる） */
+export const groupTitleHeight = ({
+  title,
+  width,
+  aside,
+  lines,
+  measure,
+}: {
+  title: string;
+  width: number;
+  /** アイコンと説明のマーカーの幅 */
+  aside: number;
+  lines: number | undefined;
+  measure: MeasureText;
+}): number => {
+  const { groupTitle, groupTitleInset, groupTitleSize } = MAP_LAYOUT;
+  if (!title.includes("\n")) return groupTitle;
+  const count =
+    lines ??
+    brokenLineCount({
+      text: title,
+      width: width - groupTitleInset - aside,
+      measure: (text) =>
+        (measure(text) * groupTitleSize) / LABEL_METRICS.nameSize,
+    });
+  return Math.max(
+    groupTitle,
+    MAP_LAYOUT.groupTitlePad + MAP_LAYOUT.groupTitleLine * count,
+  );
+};
+
+/** 線のラベルの札の高さ（ラベルは改行の文字の位置のみで改行する） */
+export const wireLabelHeight = (text: string): number =>
+  MAP_LAYOUT.wireLabel +
+  (text.split("\n").length - 1) * MAP_LAYOUT.wireLabelLine;
 
 /** 種類の行と名前の行の数から見積もるノードの高さ */
 export const leafHeight = (lines: number): number => {
@@ -560,7 +629,7 @@ const makeBox = ({
           context,
           leaf: {
             id: group.id,
-            label: group.title,
+            label: toSingleLineLabel(group.title),
             faded: false,
             collapsedGroup: true,
           },
@@ -596,6 +665,7 @@ const makeBox = ({
     children,
     w: 0,
     h: 0,
+    titleHeight: 0,
   };
 };
 
@@ -614,7 +684,9 @@ const outsideLeaf = ({
     leaf: {
       id,
       label:
-        box?.title ?? chart.nodes.find((node) => node.id === id)?.label ?? id,
+        box === undefined
+          ? (chart.nodes.find((node) => node.id === id)?.label ?? id)
+          : toSingleLineLabel(box.title),
       faded: true,
       collapsedGroup: box !== undefined,
     },
@@ -651,6 +723,7 @@ const enteredRoot = ({
     children: [inner, ...outside],
     w: 0,
     h: 0,
+    titleHeight: 0,
   };
 };
 
@@ -764,6 +837,9 @@ type BoxContext = {
   placed: Map<string, Local[]>;
   /** 段の中の間と段の間に足す幅 */
   spread: number;
+  /** 線のラベルの高さの最大（ラベルが無ければ 0） */
+  labelHeight: number;
+  measureText: MeasureText;
 };
 
 /** 子孫の線を、箱の直下の子どうしの線に持ち上げる */
@@ -916,11 +992,16 @@ const placeRows = ({
     overrides: Record<string, MapOverride>;
     vertical: boolean;
     spread: number;
+    labelHeight: number;
   };
 }): Local[] => {
   const { rows, overrides, vertical, spread } = context;
   const gapItem = MAP_LAYOUT.gapItem + spread;
-  const gapRank = MAP_LAYOUT.gapRank + spread;
+  // 上から下へ並べる段の間は、線のラベルと、その上下の離れが収まる高さにする
+  const labelRoom = vertical
+    ? context.labelHeight + MAP_LAYOUT.clearance * 2
+    : 0;
+  const gapRank = Math.max(MAP_LAYOUT.gapRank, labelRoom) + spread;
   const byId = new Map(box.children.map((child) => [child.id, child]));
   const main = (item: ViewItem): number => (vertical ? item.h : item.w);
   const cross = (item: ViewItem): number => (vertical ? item.w : item.h);
@@ -1052,10 +1133,12 @@ const storeBox = ({
   context: {
     locals: Local[];
     placed: Map<string, Local[]>;
-    minSize: { w: number; h: number } | undefined;
+    override: MapOverride | undefined;
+    measureText: MeasureText;
   };
 }): void => {
-  const { locals, placed, minSize } = context;
+  const { locals, placed, override, measureText } = context;
+  const minSize = override?.minSize;
   const minX = Math.min(0, ...locals.map((local) => local.x));
   const minY = Math.min(0, ...locals.map((local) => local.y));
   for (const local of locals) {
@@ -1070,9 +1153,20 @@ const storeBox = ({
     0,
     ...locals.map((local) => local.y + local.item.h),
   );
-  const top = box.id === "" ? 0 : MAP_LAYOUT.groupTitle;
   const pad = box.id === "" ? 0 : MAP_LAYOUT.groupPad;
   box.w = Math.max(contentW + pad * 2, minSize?.w ?? 0);
+  // タイトルの行の高さは、決めた幅で折り返した行の数による
+  const top =
+    box.id === ""
+      ? 0
+      : groupTitleHeight({
+          title: `${box.title}${override?.titleSuffix ?? ""}`,
+          width: box.w,
+          aside: override?.titleAside ?? 0,
+          lines: override?.titleLines,
+          measure: measureText,
+        });
+  box.titleHeight = top;
   box.h = Math.max(contentH + pad * 2 + top, minSize?.h ?? 0);
   placed.set(
     box.id,
@@ -1097,7 +1191,8 @@ const layoutBox = ({
       layoutBox({ box: child, context });
     }
   }
-  const { links, overrides, placed, spread } = context;
+  const { links, overrides, placed, spread, labelHeight, measureText } =
+    context;
   const lifted = liftLinks({ box, links });
   const rows = rankRows({
     ids: box.children.map((child) => child.id),
@@ -1107,12 +1202,12 @@ const layoutBox = ({
   const vertical = box.direction === "TB";
   const locals = placeRows({
     box,
-    context: { rows, overrides, vertical, spread },
+    context: { rows, overrides, vertical, spread, labelHeight },
   });
   pinLocals({ locals, context: { overrides, vertical } });
   storeBox({
     box,
-    context: { locals, placed, minSize: overrides[box.id]?.minSize },
+    context: { locals, placed, override: overrides[box.id], measureText },
   });
 };
 
@@ -1870,7 +1965,7 @@ const viaOf = ({
 }: {
   context: {
     leaves: InnerLeaf[];
-    boxes: Array<Rect & { id: string }>;
+    boxes: Array<Rect & { id: string; titleHeight: number }>;
     overrides: Record<string, MapOverride>;
   };
   edge: ViewWire;
@@ -1884,7 +1979,7 @@ const viaOf = ({
   const group = boxes.find((box) => box.id === lca);
   const ox = group ? group.x + MAP_LAYOUT.groupPad : MAP_LAYOUT.margin;
   const oy = group
-    ? group.y + MAP_LAYOUT.groupPad + MAP_LAYOUT.groupTitle
+    ? group.y + MAP_LAYOUT.groupPad + group.titleHeight
     : MAP_LAYOUT.margin;
   return via.map((point): [number, number] => [ox + point.x, oy + point.y]);
 };
@@ -1896,7 +1991,7 @@ const routeEdges = ({
   options,
 }: {
   leaves: InnerLeaf[];
-  boxes: Array<Rect & { id: string }>;
+  boxes: Array<Rect & { id: string; titleHeight: number }>;
   options: {
     edges: ViewWire[];
     overrides: Record<string, MapOverride>;
@@ -1996,7 +2091,16 @@ export const layoutMap = ({
         : [edge.from, edge.to, length];
     });
   const placed = new Map<string, Local[]>();
-  layoutBox({ box: root, context: { links, overrides, placed, spread } });
+  const labelHeight = Math.max(
+    0,
+    ...edges.map(({ label }) =>
+      label === undefined || label === "" ? 0 : wireLabelHeight(label),
+    ),
+  );
+  layoutBox({
+    box: root,
+    context: { links, overrides, placed, spread, labelHeight, measureText },
+  });
   const leaves: InnerLeaf[] = [];
   const boxes: Array<PlacedGroup> = [];
   /** ノードの上に空けた場所 */
@@ -2045,6 +2149,7 @@ export const layoutMap = ({
           ancestors,
           collapsed: false,
           faded: false,
+          titleHeight: item.titleHeight,
         });
         walk({
           box: item,
@@ -2109,6 +2214,7 @@ export const layoutMap = ({
         ancestors: node.ancestors,
         collapsed: true,
         faded: node.faded,
+        titleHeight: MAP_LAYOUT.groupTitle,
         count: countIn(node.id),
       });
     else {

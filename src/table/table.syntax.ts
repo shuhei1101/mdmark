@@ -255,6 +255,12 @@ const readFilterSetting = ({
   );
 };
 
+/** 先頭の列に `hidden` を指定した警告 */
+const firstColumnHidden = (name: string): WarningItem => ({
+  label: `columns.${name}.hidden`,
+  message: `の列 \`${name}\` は先頭の列のため隠せません。先頭の列は行の識別子と行へのリンクの配置場所なので、隠さずに描いています。`,
+});
+
 /** `hidden` の列を既定で隠す（先頭の列は隠さずに警告にする） */
 const readHiddenSetting = ({
   specs,
@@ -268,10 +274,7 @@ const readHiddenSetting = ({
     return;
   }
   if (column === 0) {
-    specs.warnings.push({
-      label: `columns.${name}.hidden`,
-      message: `の列 \`${name}\` は先頭の列のため隠せません。先頭の列は行の識別子と行へのリンクの配置場所なので、隠さずに描いています。`,
-    });
+    specs.warnings.push(firstColumnHidden(name));
   } else {
     specs.hide.push(column);
   }
@@ -528,6 +531,11 @@ export const readTableSpec = ({
     headers,
     warnings,
   });
+  if (tree.treeRequired === 0 && specs.hide.includes(1)) {
+    // 必須の列は出さないため、次の列が先頭の列になる
+    specs.hide = specs.hide.filter((column) => column !== 1);
+    warnings.push(firstColumnHidden(headers[1] ?? ""));
+  }
   if (tree.tree !== undefined) {
     // 階層の表は行の順を Markdown に記載した順のまま保つため、並べ替えを付けない
     const sort = features.indexOf("sort");
@@ -1849,6 +1857,45 @@ const tableOptionsOf = ({
   };
 };
 
+/** 列の位置を持つ囲みの引数を、必須の列を除いた後の位置にする（必須の列の値は除く） */
+const withoutRequiredColumn = ({
+  options,
+  required,
+}: {
+  options: Parameters<typeof renderTable>[0];
+  required: number | undefined;
+}): Parameters<typeof renderTable>[0] => {
+  if (required === undefined) return options;
+  const shift = (column: number): number =>
+    column > required ? column - 1 : column;
+  const columns = (list: number[] | undefined): number[] =>
+    (list ?? []).filter((column) => column !== required).map(shift);
+  const entries = <T extends { column: number }>(list: T[] | undefined): T[] =>
+    (list ?? [])
+      .filter((entry) => entry.column !== required)
+      .map((entry) => ({ ...entry, column: shift(entry.column) }));
+  const pin = columns(options.pin);
+  return {
+    ...options,
+    filters: entries(options.filters),
+    widthRanges: entries(options.widthRanges),
+    totals: entries(options.totals),
+    long: columns(options.long),
+    hide: columns(options.hide),
+    mergeColumns: columns(options.mergeColumns),
+    pin: pin.length === 0 ? undefined : pin,
+    unpin: columns(options.unpin),
+    check: columns(options.check),
+    noSort: columns(options.noSort),
+    tree: options.tree === undefined ? undefined : shift(options.tree),
+    sortOrder: Object.fromEntries(
+      Object.entries(options.sortOrder ?? {}).flatMap(([column, order]) =>
+        Number(column) === required ? [] : [[shift(Number(column)), order]],
+      ),
+    ),
+  };
+};
+
 /** 囲みの頭（折り畳みの外）に差し込む警告（表の指定の警告と、閉じのマーカーが無い警告） */
 const headWarningsOf = ({
   range,
@@ -1945,7 +1992,13 @@ const openTable = ({
     },
   });
   const html = renderTable(
-    tableOptionsOf({ tokens, table: { token, index, spec, mergeColumns } }),
+    withoutRequiredColumn({
+      options: tableOptionsOf({
+        tokens,
+        table: { token, index, spec, mergeColumns },
+      }),
+      required: spec.treeRequired,
+    }),
   );
   if (spec.features.includes("rowlink")) {
     linkRows({

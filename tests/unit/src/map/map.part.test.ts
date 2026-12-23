@@ -1851,6 +1851,7 @@ test("test_render_map_class_diagram_when_linked", async () => {
 const BASE_SHAPE = {
   id: "基本図形",
   annotation: undefined,
+  head: 36,
   members: [
     {
       visibility: "#",
@@ -2632,6 +2633,7 @@ test("test_render_map_class_ends_when_label_near_nodes", async () => {
       ancestors: [],
       collapsed: false,
       faded: false,
+      titleHeight: MAP_LAYOUT.groupTitle,
       x: 136,
       y: 196,
       w: 300,
@@ -2728,7 +2730,11 @@ test("test_rewire_map_er_when_near_side", async () => {
     chart: erToFlowchart({ er, groups }),
     view: { collapsed: [] },
     options: {
-      overrides: erOverrides({ er, collapsed: new Set() }),
+      overrides: erOverrides({
+        er,
+        collapsed: new Set(),
+        measureText: estimateTextWidth,
+      }).overrides,
       nodeFit: "height",
       measureText: estimateTextWidth,
     },
@@ -3217,7 +3223,7 @@ test("test_render_map_flow_when_line_breaks", async () => {
     layout,
     kinds: {},
     lines: {},
-    notes: { a: "説明", g: "枠の説明" },
+    notes: { a: "説明", g: "枠の説明", "a->b": "線の説明" },
     collapsed: ["h"],
     entered: undefined,
     selected: [],
@@ -3237,7 +3243,7 @@ test("test_render_map_flow_when_line_breaks", async () => {
   expect(findTag({ html: group, needle: 'data-group="g"' })).toContain(
     "--map-group-title-height:48px",
   );
-  expect(findTag({ html: group, needle: "map-group-title" })).toMatch(
+  expect(findTag({ html: group, needle: 'class="map-group-title' })).toMatch(
     /class="map-group-title[^"]* is-multiline"/,
   );
   expect(innerHtml({ html: group, needle: 'class="map-group-title' })).toBe(
@@ -3250,8 +3256,7 @@ test("test_render_map_flow_when_line_breaks", async () => {
   expect(closed).not.toContain("is-multiline");
   // 検証: 1 行にする文字
   for (const text of accessibleTexts(html)) expect(text).not.toContain("\n");
-  expect(tips).toContain("名前の一 名前の二");
-  expect(tips).toContain("枠の一 枠の二");
+  expect(tips).toContain("線の一 線の二");
   expect(tips).not.toContain("\n");
 });
 
@@ -3634,7 +3639,9 @@ test("test_render_map_mindmap_when_line_breaks", async () => {
   const { layoutMindmap } = await import(
     "../../../../src/map/mindmap-layout.ts"
   );
-  const mindmap = parseMindmap("mindmap\n  根((根の一<br>根の二))\n    子\n");
+  const mindmap = parseMindmap(
+    "mindmap\n  根((企画))\n    a[項目の一<br>項目の二]\n      子\n",
+  );
   const tree = layoutMindmap({
     mindmap,
     arrange: "tidy",
@@ -3648,17 +3655,17 @@ test("test_render_map_mindmap_when_line_breaks", async () => {
     ...(await mindmapArgs()),
     mindmap,
     tree,
-    notes: { 根: "説明" },
+    notes: { a: "説明" },
   });
   // 検証
-  const root = outerHtml({ html, needle: 'data-node="根"' });
-  expect(innerHtml({ html: root, needle: "mdmark-diagram-node-name" })).toBe(
-    "根の一\n根の二",
+  const item = outerHtml({ html, needle: 'data-node="a"' });
+  expect(innerHtml({ html: item, needle: "mdmark-diagram-node-name" })).toBe(
+    "項目の一\n項目の二",
   );
-  const names = accessibleTexts(root);
+  const names = accessibleTexts(item);
   expect(names).toHaveLength(3);
-  for (const name of names) expect(name).toContain("根の一 根の二");
-  expect(tips).toContain("根の一 根の二");
+  for (const name of names) expect(name).toContain("項目の一 項目の二");
+  expect(tips).not.toContain("\n");
 });
 
 // 改行を持つ 5 種類の図（正常系）

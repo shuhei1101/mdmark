@@ -6,8 +6,10 @@ import {
   type AxisGridSelection,
   type AxisGridShape,
   dateText,
+  gitCaptionOf,
   isWeekend,
 } from "./axis-grid.ts";
+import { brokenLineCount, estimateTextWidth, LABEL_METRICS } from "./layout.ts";
 import { MINDMAP_BRANCH_COLORS } from "./mindmap-layout.ts";
 
 /** 軸と格子の配置の寸法（px）。タスク名の列の幅・記載順の軸の 1 歩・1 日の幅・行の高さ・格子のセルの幅・行の間・外周の余白・項目の間 */
@@ -119,6 +121,51 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Git グラフの commit の丸の大きさ */
 const DOT = (row * 3) / 4;
+
+/** 項目の名前の 1 行の高さと、期間・ブロックと出来事の、行の外の上下の余白と枠線の和 */
+const NAME_LINE = 17;
+const NAME_PAD = 8;
+const EVENT_PAD = 14;
+
+/** 項目の幅のうち、名前の文字の外の幅（左右の余白 8px と枠線 3px） */
+const NAME_INSET = 11;
+
+/** commit の下の文字の、幅・文字の大きさ・1 行の高さ（CSS の `.map-axis-caption`） */
+const CAPTION = { width: 88, size: 11, line: 15 } as const;
+
+/** ジャーニーのタスク名の、幅・文字の大きさ・1 行の高さ（CSS の `.map-axis-task`） */
+const TASK = { width: step, size: 12, line: 16 } as const;
+
+/** ブロック図の線のラベルの 1 行の高さ */
+const WIRE_LABEL_LINE = 16;
+
+/** 改行を持つ文字の行の数（`size` は文字の大きさ） */
+const lineCount = ({
+  text,
+  width,
+  size = LABEL_METRICS.nameSize,
+}: {
+  text: string;
+  width: number;
+  size?: number;
+}): number =>
+  brokenLineCount({
+    text,
+    width,
+    measure: (line) =>
+      (estimateTextWidth(line) * size) / LABEL_METRICS.nameSize,
+  });
+
+/** 名前の行が全て入る高さ */
+const nameHeight = ({
+  text,
+  width,
+  pad,
+}: {
+  text: string;
+  width: number;
+  pad: number;
+}): number => NAME_LINE * lineCount({ text, width: width - NAME_INSET }) + pad;
 
 /** 空の配置 */
 const emptyLayout = (): AxisGridLayout => ({
@@ -419,7 +466,7 @@ const placePeriod = ({
 }: {
   context: { grid: AxisGrid; layout: AxisGridLayout };
   period: AxisGridItem;
-  place: { x: number; color: string };
+  place: { x: number; color: string; height: number };
 }): number => {
   const { grid, layout } = context;
   const top = margin + row;
@@ -430,21 +477,25 @@ const placePeriod = ({
     x: place.x,
     y: top,
     width,
-    height: row,
+    height: place.height,
     color: place.color,
     count: undefined,
   });
-  let y = top + row + gap;
+  let y = top + place.height + gap;
   for (const event of grid.items.filter(
     (item) => item.parent === period.order,
   )) {
+    const height = Math.max(
+      row * 1.5,
+      nameHeight({ text: event.label, width, pad: EVENT_PAD }),
+    );
     layout.items.push({
       stateKey: event.stateKey,
       shape: "event",
       x: place.x,
       y,
       width,
-      height: row * 1.5,
+      height,
       color: place.color,
       count: undefined,
     });
@@ -453,11 +504,11 @@ const placePeriod = ({
       from: period.stateKey,
       to: event.stateKey,
       kind: "stem",
-      d: `M${String(cx)} ${String(top + row)} V${String(y)}`,
+      d: `M${String(cx)} ${String(top + place.height)} V${String(y)}`,
       color: place.color,
       label: undefined,
     });
-    y += row * 1.5 + gap / 2;
+    y += height + gap / 2;
   }
   return y;
 };
@@ -478,8 +529,15 @@ const layoutTimeline = ({
     today,
     selected,
   }).filter((item) => item.shape === "period");
+  // 期間の行の高さは、最も行の多い期間に合わせる
+  const height = Math.max(
+    row,
+    ...periods.map((period) =>
+      nameHeight({ text: period.label, width: step - gap, pad: NAME_PAD }),
+    ),
+  );
   let x = margin;
-  let bottom = margin + row * 2;
+  let bottom = margin + row + height;
   for (const group of groupsOf({ grid, items: periods })) {
     const left = x;
     const color = sectionColor(group.section);
@@ -503,7 +561,7 @@ const layoutTimeline = ({
           placePeriod({
             context: { grid, layout },
             period,
-            place: { x, color },
+            place: { x, color, height },
           }),
         );
         x += step;
@@ -535,9 +593,28 @@ const layoutTimeline = ({
 const branchOf = (item: AxisGridItem): string =>
   item.detail.kind === "gitGraph" ? item.detail.branch : "main";
 
-/** ブランチの線の y 座標 */
+/** ブランチの commit の下の文字の、2 行目からの高さ（最も行の多い commit に合わせる） */
+const captionGrowth = ({
+  grid,
+  branch,
+}: {
+  grid: AxisGrid;
+  branch: string;
+}): number => {
+  const lines = grid.items
+    .filter((item) => branchOf(item) === branch)
+    .map((item) => lineCount({ text: gitCaptionOf(item), ...CAPTION }));
+  return (Math.max(1, ...lines) - 1) * CAPTION.line;
+};
+
+/** ブランチの線の y 座標（上のブランチの commit の下の文字の分だけ下げる） */
 const laneY = ({ grid, branch }: { grid: AxisGrid; branch: string }): number =>
-  margin + row + Math.max(grid.branches.indexOf(branch), 0) * row * 2;
+  grid.branches
+    .slice(0, Math.max(grid.branches.indexOf(branch), 0))
+    .reduce(
+      (...[y, above]) => y + row * 2 + captionGrowth({ grid, branch: above }),
+      margin + row,
+    );
 
 /** commit の中心の x 座標 */
 const commitX = (item: AxisGridItem): number =>
@@ -636,8 +713,10 @@ const layoutGitGraph = ({ grid }: LayoutOptions): AxisGridLayout => {
   layout.links = gitWires({ grid, colors });
   layout.baseline = margin + row;
   layout.width = margin * 2 + step + grid.items.length * step;
+  const last = grid.branches.at(-1) ?? "main";
   layout.height =
-    laneY({ grid, branch: grid.branches.at(-1) ?? "main" }) +
+    laneY({ grid, branch: last }) +
+    captionGrowth({ grid, branch: last }) +
     row * 1.5 +
     margin;
   return layout;
@@ -787,7 +866,14 @@ const layoutJourney = ({
   }
   layout.baseline = scoreY(1) + row / 2 + gap;
   layout.width = x + margin;
-  layout.height = layout.baseline + row * 2.5 + margin;
+  const taskLines = items.map((item) =>
+    lineCount({ text: item.label, ...TASK }),
+  );
+  layout.height =
+    layout.baseline +
+    row * 2.5 +
+    (Math.max(1, ...taskLines) - 1) * TASK.line +
+    margin;
   return layout;
 };
 
@@ -852,7 +938,15 @@ const placeBlockChild = ({
   const { options, layout, boxes } = context;
   if (child.kind === "item") {
     if (child.item.shape === "space") return 0;
-    const placed = { ...box, height: row };
+    const height = Math.max(
+      row,
+      nameHeight({
+        text: child.item.label,
+        width: box.width,
+        pad: NAME_PAD,
+      }),
+    );
+    const placed = { ...box, height };
     layout.items.push({
       stateKey: child.item.stateKey,
       shape: child.item.shape,
@@ -861,7 +955,7 @@ const placeBlockChild = ({
       count: undefined,
     });
     boxes.set(child.item.stateKey, placed);
-    return row;
+    return height;
   }
   const section = child.section;
   if (closedSection({ options, section })) {
@@ -912,6 +1006,11 @@ const placeBlockGrid = ({
   };
 }): number => {
   const { grid } = context.options;
+  // 行の間は、線のラベルの 2 行目からの高さを加える
+  const labelLines = grid.links.map(
+    (link) => (link.label ?? "").split("\n").length,
+  );
+  const gapY = rowGap + (Math.max(1, ...labelLines) - 1) * WIRE_LABEL_LINE;
   const columns = Math.max(
     area.container?.columns ?? grid.options.columns ?? 1,
     1,
@@ -930,7 +1029,7 @@ const placeBlockGrid = ({
     const span = Math.min(Math.max(child.width, 1), columns);
     if (column + span > columns) {
       column = 0;
-      rowTop += rowHeight + rowGap;
+      rowTop += rowHeight + gapY;
       rowHeight = 0;
     }
     const x = area.left + column * (columnWidth + gap);

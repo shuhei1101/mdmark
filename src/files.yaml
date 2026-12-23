@@ -1107,6 +1107,12 @@ files:
     related:
       - to: MOD-472-313
         type: implements
+  - path: shared/label-lines.logic.ts
+    description: モジュール構成『ライブラリ本体 / 記法の共通』のうち「図の文字の改行のタグを改行の文字か空白にする処理」を受け持ち、図の文字の改行の扱いを変える際に参照する。
+    tags: [topic:map, topic:図, topic:改行]
+    related:
+      - to: MOD-1037-1
+        type: implements
   - path: figure/figure.part.stories.ts
     description: 部品設計『図表の番号』の状態ごとの Storybook のストーリーを並べ、部品の状態を追加・変更する際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:部品, topic:図表の番号]

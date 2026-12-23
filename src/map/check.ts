@@ -374,7 +374,7 @@ const axisGridIds = ({
     found.ids.add(item.key);
     if (kind === "gitGraph") found.ids.add(`c${String(item.order)}`);
   }
-  for (const section of grid.sections) found.ids.add(section.label);
+  for (const section of grid.sections) found.ids.add(section.key);
   for (const branch of grid.branches) found.ids.add(branch);
   found.ambiguous = grid.ambiguous;
   found.grid = grid;
@@ -623,7 +623,7 @@ const ambiguousHint = ({
   const grid = found.grid;
   if (grid === undefined)
     return `指す項目に ID（\`{ID}[${key}]\` など）を記載し、ID で指してください。`;
-  if (grid.sections.filter((section) => section.label === key).length > 1)
+  if (grid.sections.filter((section) => section.key === key).length > 1)
     return "同じ名前の section の名前を分けてください。";
   if (grid.kind === "gitGraph")
     return "指す commit に `id:` を記載し、`id:` で指してください。";

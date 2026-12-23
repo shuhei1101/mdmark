@@ -118,3 +118,33 @@ export const Narrow: Story = {
   parameters: server,
   args: { kind: "gantt", frameWidth: "390px" },
 };
+
+export const GanttLineBreaks: Story = {
+  name: "GanttLineBreaks",
+  parameters: server,
+  args: { kind: "gantt", sample: "line-breaks" },
+};
+
+export const TimelineLineBreaks: Story = {
+  name: "TimelineLineBreaks",
+  parameters: server,
+  args: { kind: "timeline", sample: "line-breaks" },
+};
+
+export const GitGraphLineBreaks: Story = {
+  name: "GitGraphLineBreaks",
+  parameters: server,
+  args: { kind: "gitGraph", sample: "line-breaks" },
+};
+
+export const JourneyLineBreaks: Story = {
+  name: "JourneyLineBreaks",
+  parameters: server,
+  args: { kind: "journey", sample: "line-breaks" },
+};
+
+export const BlockLineBreaks: Story = {
+  name: "BlockLineBreaks",
+  parameters: server,
+  args: { kind: "block", sample: "line-breaks" },
+};

@@ -1569,6 +1569,12 @@ files:
     related:
       - to: src/shared/escape.logic.ts
         type: tests
+  - path: unit/src/shared/label-lines.logic.test.ts
+    description: 「図の文字の改行のタグを改行の文字か空白にする処理」を確認する単体テストで、label-lines.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:改行]
+    related:
+      - to: src/shared/label-lines.logic.ts
+        type: tests
   - path: unit/src/figure/figure.part.test.ts
     description: 「図表の番号の renderFigure」を確認する単体テストで、figure.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:図表の番号]
@@ -2358,6 +2364,9 @@ files:
   - path: unit/helpers/map.ts
     description: 単体テストが使用する、map の見本の Mermaid（構成図とシーケンス図）・補足の YAML・設定の map と、範囲の Markdown の組み立てを受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:フィクスチャ]
+  - path: unit/helpers/map-line-breaks.ts
+    description: 単体テスト・結合テスト・ストーリーが使用する、文字に改行を持つ map の図の見本の Mermaid と補足を受け持ち、図の文字の改行を確認するテストの準備を変える際に参照する。
+    tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:図, topic:改行, topic:フィクスチャ]
   - path: unit/src/map/convert.test.ts
     description: 「廃止した flow・sequence の範囲を map の範囲へ書き換える convertRetiredDiagrams」を確認する単体テストで、convert.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:移行]

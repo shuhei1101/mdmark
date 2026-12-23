@@ -8,6 +8,7 @@ import {
   type IconName,
   iconSvg,
 } from "../shared/icons.part.ts";
+import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
 import { pointSvg, renderChart, SCATTER_POINT_SIZE } from "./chart.part.ts";
 import type {
   MdmarkChartDefinition,
@@ -180,9 +181,9 @@ export const infoLabel = ({
   annotated: boolean;
 }): string => {
   if (!annotated) {
-    return `「${name}」の説明`;
+    return `「${toSingleLineLabel(name)}」の説明`;
   }
-  return described ? `「${name}」の説明と注記` : `「${name}」の注記`;
+  return `「${toSingleLineLabel(name)}」の${described ? "説明と注記" : "注記"}`;
 };
 
 /** 注記を持つ要素の持ち主の `id` 属性（注記を持たなければ空） */
@@ -219,9 +220,10 @@ const renderHintTip = ({
   return `<span class="mdmark-diagram-tip mdmark-hint-tip" id="${escapeHtml(tip.id)}" role="tooltip" data-tip-for="${owner}"${hidden}>${described}${notes}</span>`;
 };
 
-/** 図のツールチップを描く。文だけの `hint` は、行内の要素の後ろにも配置できるよう `span` で出す */
-export const renderDiagramTip = (tip: DiagramTip): string => {
-  const owner = escapeHtml(tip.owner ?? tip.label);
+/** 図のツールチップを描く。見出しの改行は空白にする。文だけの `hint` は、行内の要素の後ろにも配置できるよう `span` で出す */
+export const renderDiagramTip = (source: DiagramTip): string => {
+  const tip = { ...source, label: toSingleLineLabel(source.label) };
+  const owner = escapeHtml(source.owner ?? source.label);
   const hidden = tip.open ? "" : ' hidden="hidden"';
   const notes = annotationSections(tip.annotations);
   const parts = { owner, hidden, notes };
@@ -568,7 +570,7 @@ const renderNode = ({
   const link =
     node.href === undefined
       ? ""
-      : `<a class="mdmark-diagram-node-link" href="${escapeHtml(node.href)}" aria-label="${escapeHtml(node.name)}"></a>`;
+      : `<a class="mdmark-diagram-node-link" href="${escapeHtml(node.href)}" aria-label="${escapeHtml(toSingleLineLabel(node.name))}"></a>`;
   const classes = `mdmark-diagram-node${info === "" ? "" : " has-tip"}${node.href === undefined ? "" : " has-link"}`;
   const image =
     node.img !== undefined && NODE_IMAGE_URL.test(node.img.trim())

@@ -2,6 +2,7 @@ import type { ResolvedConfig } from "../config.ts";
 import { attachDiagrams } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
 import { mermaidKindName } from "../mermaid-source.ts";
+import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
 import { oneOf } from "../shared/narrow.logic.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
 import {
@@ -192,18 +193,23 @@ const playbackStep = ({
 }): { title: string; text: string } => {
   const detail = item.detail;
   if (detail.kind === "gitGraph")
-    return { title: `${detail.branch} · ${item.key}`, text: item.label };
+    return {
+      title: `${detail.branch} · ${item.key}`,
+      text: toSingleLineLabel(item.label),
+    };
   if (detail.kind === "journey")
     return {
       title: item.label,
-      text: `点数 ${String(detail.score)}・${detail.actors.join("、")}`,
+      text: toSingleLineLabel(
+        `点数 ${String(detail.score)}・${detail.actors.join("、")}`,
+      ),
     };
   if (detail.kind === "gantt")
     return { title: item.label, text: ganttDates(item) };
   const events = grid.items.filter((entry) => entry.parent === item.order);
   return {
     title: item.label,
-    text: events.map((entry) => entry.label).join("・"),
+    text: toSingleLineLabel(events.map((entry) => entry.label).join("・")),
   };
 };
 
