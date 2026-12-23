@@ -33,7 +33,9 @@ docs:
   - page: docs/guide/API.mark.md
     new: false
     change: 設計書の変更後に `npm run docs:reference` で再生成し、`<mdmark-table>` の排他制御と制約の記載を設計書に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:28:59.598394+00:00'
 scope_out:
   - item: '`<mdmark-view>`・`<mdmark-map>` など、表のほかのカスタム要素で要素をまたいで計測をまとめること'
     reason: 要望の対象は `<mdmark-table>`。ほかのカスタム要素を 1 画面に多数並べて停止する報告と計測の結果が無い
