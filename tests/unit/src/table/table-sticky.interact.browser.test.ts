@@ -1,5 +1,8 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { runLayoutSteps } from "../../../../src/shared/layout-steps.logic.ts";
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../../../../src/shared/layout-steps.logic.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type * as TableStickyInteractModule from "../../../../src/table/table-sticky.interact.ts";
 import { elementOf } from "../../../checked.ts";
@@ -417,6 +420,16 @@ const stickyStates = (roots: HTMLElement[]) =>
     ].map((name) => stickyVar({ root, name })),
   }));
 
+/** 処理をまとめて進め、続くフレームのスクロール連動と通知の計算を終えるまでに増えた、レイアウトの計算の回数を返却する */
+const attachCounted = (steps: Array<LayoutSteps<() => void>>) =>
+  countLayouts(async () => {
+    const attached = runLayoutSteps(steps);
+    for (let frame = 0; frame < 3; frame += 1) {
+      await nextFrame();
+    }
+    return attached;
+  });
+
 // 要素の数によらず、レイアウトの計算の回数を同じにする（正常系）
 test.each([true, false])(
   "test_attach_sticky_rows_steps_when_many_roots (CSS.supports: %s)",
@@ -424,7 +437,7 @@ test.each([true, false])(
     // 準備
     addStyles();
     vi.spyOn(CSS, "supports").mockReturnValue(supports);
-    // 付けた後のフレームで届く通知の再計算を、回数に含めない
+    // 付けた後のフレームで届く通知の再計算を、回数に含めない（スクロール連動の計算は含める）
     vi.stubGlobal(
       "ResizeObserver",
       vi.fn(function observer() {
@@ -451,8 +464,8 @@ test.each([true, false])(
       for (const detach of singles) {
         detach();
       }
-      const { result, layouts } = await countLayouts(() =>
-        runLayoutSteps(roots.map((root) => attachStickyRowsSteps(root))),
+      const { result, layouts } = await attachCounted(
+        roots.map((root) => attachStickyRowsSteps(root)),
       );
       detachers.push(...result);
       const states = stickyStates(roots);
@@ -542,15 +555,9 @@ test("test_attach_sticky_rows_steps_when_notified_together", async () => {
     const roots = Array.from({ length: count }, () =>
       createRootFromHtml(bareTable(5)),
     );
-    const { result, layouts } = await countLayouts(async () => {
-      const attached = runLayoutSteps(
-        roots.map((root) => attachStickyRowsSteps(root)),
-      );
-      for (let frame = 0; frame < 3; frame += 1) {
-        await nextFrame();
-      }
-      return attached;
-    });
+    const { result, layouts } = await attachCounted(
+      roots.map((root) => attachStickyRowsSteps(root)),
+    );
     for (const detach of result) {
       detach();
     }
