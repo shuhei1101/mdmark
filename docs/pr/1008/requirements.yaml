@@ -248,3 +248,6 @@ scope_out:
   - item: 公開ドキュメント（docs/guide/ の HTMLとPDFにする.md・プレビューを開く.md・部品をカスタム要素で使用する.mark.md）の本文が常体で記載されている
     reason: 規約『文章の書き方』の「ユーザー向け文書の文体」（本文の段落は敬体）に合わないが、ページ全体の書き換えになり、今回の要望に含まれない
     plan: to_file
+  - item: '実装済みの行に status: planned が残っている（docs/screen/SCR-472-1.ts.yaml の elements、docs/module/MOD-472-110.ts.yaml の functions、docs/config/CFG-472-3.yaml の settings）'
+    reason: フェーズ『実装』の「実装した行の status を除く」に合わないが、この作業 PR より前からの記載で、今回の要望に含まれない
+    plan: to_file
