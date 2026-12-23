@@ -627,6 +627,37 @@ flows:
       - HTML に `class="mdmark"`・`:root{--mdmark-version:`・`id="mdmark-payload"`・`<!-- lucide` が残る
       - 埋め込みの Markdown が文書の本文と同じ（`<!-- todo -->` を含む）
     test: test_normal_when_traces_kept
+  - name: 正常系（改行を持つ map の図）
+    summary: 図の文字の `<br>` を、書き出した HTML でも改行として出す
+    setup:
+      - name: 改行を持つ構成図の文書
+        description: ノードの名前 `短い<br>名前`・線のラベル `線の一<br>線の二`・グループのタイトル `枠の一<br>枠の二` を持つ `flowchart` の map の範囲を持つ文書 1 つと設定
+      - name: Mock
+        description: 差し替える依存は無い。書き出した HTML は Playwright の Chromium で file:// で開く
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        participant H as 出力の HTML
+        actor R as 読者
+        W->>C: mdmark export guide.md
+        C->>H: guide.html を書き込む
+        C-->>W: 書き出した: guide.html・終了コード 0
+        R->>H: file:// で開く
+        H-->>R: 文字を改行した構成図
+      ```
+
+      <!-- /map -->
+    expected:
+      - 終了コードが 0
+      - file:// で開いた図の表示する文字に `<br>` が無い
+      - ノードの名前・線のラベル・グループのタイトルがどれも 2 行で、1 行目と 2 行目の文字が `<br>` の前と後ろの文字と同じ
+    test: test_normal_when_map_labels_have_line_breaks
+    refs:
+      - SC-472-56#scenarios[正常シナリオ]
 lead: 文書の作成者が Markdown を 1 つ、配布物・利用側の CSS・外部ライブラリのモジュール・拡張・画像を埋めた 1 枚の HTML に書き出す。開いた HTML は `mount` で文書を描き、外へ要求しない。
 idempotent: true
 side_effects: 出力のパスに HTML を書き込む（既にあれば上書きする）。文書が指す動画・音声を、出力の隣の `_files/` のフォルダへコピーする（同じ名前のファイルは上書きする）。文書が使用する外部ライブラリの設定の `libraries` の URL の先と、そのモジュールが import する先を読み込む。色分けの対象のコードブロックがあるとき、`syntax.url` の先の core と、使用する言語のモジュールを読み込む

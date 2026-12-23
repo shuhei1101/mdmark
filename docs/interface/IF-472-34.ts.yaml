@@ -3610,6 +3610,38 @@ flows:
     test: test_normal_when_data_url_images
     refs:
       - SC-472-56#scenarios[正常シナリオ（画像・動画・音声を埋める）]
+  - name: 正常系（必須の列を持つ階層の表に列の設定を付ける）
+    summary: 必須の列の位置によらず、列の位置を持つ属性を、必須の列を除いた後の位置で出す
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 必須の列の位置が違う 3 つの階層の表を持つ Markdown
+        description: キー・型・必須・既定・件数・説明・備考の列を持つ階層の表を 3 つ並べた文書。必須の列を、1 つ目は型の後ろ、2 つ目は先頭、3 つ目は最後に配置する。4 つ目に、1 つ目のマーカーから `tree.required` を除いた表を並べる
+        notes: 'マーカーは `"kind": "data"` と `"tree": {"key": {"column": "キー"}, "type": {"column": "型"}, "required": {"column": "必須"}}` と `"columns": {"必須": {"filter": {}}, "既定": {"filter": {}, "pinned": true}, "件数": {"total": [{"calc": "sum"}]}, "説明": {"width": {"min": 20, "max": 24}}, "備考": {"hidden": true}}` を持つ。行は 3 行で、キーは上から `features.table`・`features.html`・`aliases[].id`、必須は `✓`・空・`✓`、既定は `true`・`false`・`なし`、件数は `10`・`20`・`12`、説明は 60 文字以上'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown })
+        M->>M: 列の設定の位置を、必須の列を除いた後の位置に変換する
+        M->>M: 必須の列を見出しと本文から除く
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目から 3 つ目の表の全てで、見出しが `キー`・`型`・`既定`・`件数`・`説明`・`備考` の順に並ぶ
+      - 1 つ目から 3 つ目の表の全てで、`data-tree` が `0`、`data-filter` が `2:select`、`data-pin` が `2`、`data-total` が `3:sum`、`data-width` が `4:20-24`、`data-long` が `4`、`data-hide` が `5`
+      - 4 つ目の表は `必須` の見出しを持ち、`data-tree` が `0`、`data-filter` が `2:select 3:select`、`data-pin` が `3`、`data-total` が `4:sum`、`data-width` が `5:20-24`、`data-long` が `5`、`data-hide` が `6`
+    test: test_normal_when_table_tree_required_with_column_settings
+    refs:
+      - SC-472-73#scenarios[正常シナリオ（必須の列を持つ階層の表に列の設定を付ける）]
+      - '#constraints[階層の表]'
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
@@ -4091,6 +4123,8 @@ constraints:
       `tree` を持つ表は、種類の機能から `sort` を除く。
       `tree.type.column` の列のセルは、`a \| b` の構造なら値ごとの `<span class="mdmark-type-chip">`、それ以外は `<span class="mdmark-type-badge" data-type="{文字}">` に替える。
       `tree.required.column` の列は見出しとセルを出さず、その列の文字が `✓`・`true` の行のキーの名前の後ろに `<span class="mdmark-tree-required" aria-label="必須">*</span>` を配置する。
+
+      列の位置を持つ属性（`data-tree`・`data-filter`・`data-hide`・`data-total`・`data-pin`・`data-unpin`・`data-check`・`data-merge-columns`・`data-long`・`data-no-sort`・`data-sort-order`・`data-width`）は、必須の列を除いた後の位置で出す。必須の列自体への設定は、どの属性にも出さない。
       `tree.default.column` の列の空でないセルは中身を `<span class="mdmark-tree-default">` で囲む。
       開閉のボタン・コピーのボタン・全体のパスのツールチップは `mount` が付ける
     notes: 表示の決まりはシナリオ『表を操作する』とモック（`docs/mock/components/table/` の `#state-303-tree`）

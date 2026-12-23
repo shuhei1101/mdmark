@@ -13149,7 +13149,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系（文字数の多い表を印刷する）と同じ
       - name: 絞り込める階層の表を持つ Markdown
-        description: '正常系（階層の表のツールチップとコピー）の表のマーカーから `tree.required` を除き、`"columns": {"キー": {"filter": {"type": "text"}}, "説明": {"filter": {"type": "text"}}}` を加えた表と、同じ表に短い値の列を 20 列加えた表を持つ文書'
+        description: '正常系（階層の表のツールチップとコピー）の表のマーカーに `"columns": {"キー": {"filter": {"type": "text"}}, "説明": {"filter": {"type": "text"}}}` を加えた表と、同じ表に短い値の列を 20 列加えた表を持つ文書'
         notes: '説明の列は、`aliases[].id` の行のみが `識別子` を含む。列を加えた表は、718px で「列名: 値」の並びになる'
       - name: Mock
         description: 正常系（列の幅を変えた表を印刷する）と同じ
@@ -13402,6 +13402,204 @@ flows:
     test: test_normal_when_map_node_label_has_line_breaks
     refs:
       - '#constraints[map の図]'
+      - '#constraints[map の図の書き出し]'
+  - name: 正常系（必須の列を持つ階層の表で列の設定を使用する）
+    summary: 必須の列の位置によらず、絞り込み・ピン止め・合計・幅・非表示を、指定した列に適用する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。画面の幅は 1280px
+      - name: 必須の列の位置が違う 3 つの階層の表を持つ Markdown
+        description: インターフェース定義『文書をHTML文字列にする』の正常系（必須の列を持つ階層の表に列の設定を付ける）の 1 つ目から 3 つ目の表を持つ文書
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        M-->>P: 必須の列を出さない階層の表
+        P->>M: 既定の列の絞り込みで false を選ぶ
+        M->>P: 該当した行と祖先を残し、合計を再計算する
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後、3 つの表の全てで、絞り込みのボタンが `既定` の見出しのみにあり、`既定` の見出しのピン止めのボタンが `aria-pressed="true"` で、`備考` の列の見出しとセルが `hidden`
+      - 描いた直後、3 つの表の全てで、合計の行の `件数` のセルの値が `42`、`説明` の列の幅が 20em から 24em の間（列の文字の大きさを基準にし、セルの余白を除く。差が 1px 以内）
+      - '`false` を選んだ後、3 つの表の全てで、出ている本文の行が `features`・`features.html` のみで、合計の行の `件数` のセルの値が `20`'
+    test: test_normal_when_tree_required_with_column_settings
+    refs:
+      - SC-472-73#scenarios[正常シナリオ（必須の列を持つ階層の表に列の設定を付ける）]
+  - name: 正常系（階層の表の型のバッジのコントラスト）
+    summary: 選べるテーマの明るい配色とダークの配色で、行を選んだ後も、型のバッジの文字と背景のコントラストを 4.5:1 以上にする
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+        notes: '`config.colorTheme`（`dev-swiss`・`theme-paper`・`theme-slate`・`theme-contrast`）と `config.colorScheme`（`light`・`dark`）の 8 通りで描く'
+      - name: 4 種類の型を持つ階層の表の Markdown
+        description: 型の列に `bool`・`string`・`array`・`object` を 1 行ずつ持つ階層の表の文書
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown, config: { colorTheme, colorScheme } })
+        M-->>P: 型のバッジを持つ階層の表
+        P->>P: axe の color-contrast で検査する
+        P->>M: 型のバッジを持つ行を順に押す
+        M->>P: 押した行を選ぶ
+        P->>P: 選ぶたびに axe の color-contrast で検査する
+      ```
+
+      <!-- /map -->
+    expected:
+      - 8 通りの全てで、行を選ぶ前と、4 つの行をそれぞれ選んだ後に、`mdmark-type-badge` の `color-contrast` の違反が 0 件で、axe が判定できなかった要素（`incomplete`）にも `mdmark-type-badge` が無い
+      - '`bool`・`string`・`array`・`object` のバッジの文字の色の計算値が、順に `--mdmark-color-accent-green-text`・`--mdmark-color-accent-yellow-text`・`--mdmark-color-accent-purple-text`・`--mdmark-color-accent-blue-text` の値で、背景の色の計算値が同じ色の名前の `-bg` の値'
+    test: test_normal_when_tree_type_badge_contrast
+    refs:
+      - SC-472-73#scenarios[正常シナリオ（階層の表の型のバッジを読み取る）]
+      - '#constraints[色のプリセット]'
+  - name: 正常系（map の構成図の部品で描く図の文字を改行する）
+    summary: '`flowchart`・状態遷移図・クラス図・ER 図・アーキテクチャ図・C4 の 5 種類で、名前・ラベル・タイトルを `<br>` の位置で改行し、大きさと位置を行数に合わせる'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（map の構成図を描く）と同じ
+      - name: 改行を持つ 10 種類の図の Markdown
+        description: 制約『map の文字の改行』の表のうち、`flowchart`・`stateDiagram-v2`・`classDiagram`・`erDiagram`・`architecture-beta`・`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` の改行する文字と空白にする文字の全てに、`{箇所}の一<br>{箇所}の二` の書式で `<br>` を記載した map の範囲を 1 つずつ持つ文書
+        notes: '`flowchart` は、`<br>`・`<br/>`・`<br />`・`<BR>`・`</br>` を 1 つずつ持つ 5 つのノードを持つ。クラス図のクラスと ER 図のテーブルは、改行を持つ名前と、2 つ以上のメンバー・列を持つ'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        M->>M: 改行の記載を行に分け、行数からノード・ラベル・タイトルの大きさを決める
+        M-->>P: 文字を改行した 10 種類の図
+        P->>M: グループを閉じ、一覧の表示に切り替える
+        M-->>P: 改行を空白にした名前
+      ```
+
+      <!-- /map -->
+    expected:
+      - 記載の警告が 0 件で、どの図の表示する文字・`aria-label`・`title` にも、5 通りの改行の記載が無い
+      - 改行する文字は、どれも 2 行で、1 行目が `{箇所}の一`、2 行目が `{箇所}の二`。空白にする文字は `{箇所}の一 {箇所}の二` の 1 行
+      - 改行した文字の矩形が、ノード・ラベル・グループの見出しの矩形の中に収まり、グループの見出しが中のノードに、線のラベルがノードに重ならない
+      - 改行を持つ名前のクラスとテーブルで、名前の文字の矩形がメンバー・列の行に重ならず、最後の行がノードの中に収まる
+      - '`aria-label`・ツールチップの文字・閉じたグループの名前・一覧の項目では、改行の位置が空白 1 つになる'
+    test: test_normal_when_map_flow_labels_have_line_breaks
+    refs:
+      - SC-472-8#scenarios[正常シナリオ（図の文字を改行する）]
+      - '#constraints[map の文字の改行]'
+  - name: 正常系（map のシーケンス図の文字を改行する）
+    summary: 参加者の名前・メッセージ・ノート・ブロックのタイトルを `<br>` の位置で改行し、行の間隔を行数に合わせる
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（map のシーケンス図を描いて再生する）と同じ
+      - name: 改行を持つシーケンス図の Markdown
+        description: 参加者の名前 2 つ・メッセージ 3 つ・自分へのメッセージ 1 つ・`Note over`・`Note right of`・`loop`・`alt` と `else` のラベルに、`{箇所}の一<br>{箇所}の二` の書式で `<br>` を記載した map の範囲を持つ文書
+        notes: 改行を持つメッセージの直前と直後に、改行を持たないメッセージを配置する
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        M->>M: 改行の記載を行に分け、行数からメッセージの間隔を決める
+        M-->>P: 文字を改行したシーケンス図
+        P->>M: 改行を持つメッセージまで再生を進める
+        M-->>P: 改行を空白にした帯の文
+      ```
+
+      <!-- /map -->
+    expected:
+      - 図の表示する文字・`aria-label`・`title` に `<br>` が無く、制約『map の文字の改行』の改行する文字がどれも 2 行
+      - メッセージ・ノート・ブロックのタイトル・`else` のラベルの矩形が、互いにも、ほかのメッセージの線にも重ならない
+      - 参加者の名前とノートの文字の矩形が、箱の矩形の中に収まる
+      - 帯の 1 行目と一覧の項目で、メッセージの改行の位置が空白 1 つになる
+    test: test_normal_when_map_sequence_labels_have_line_breaks
+    refs:
+      - SC-472-8#scenarios[正常シナリオ（図の文字を改行する）]
+      - '#constraints[map の文字の改行]'
+  - name: 正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）
+    summary: '`mindmap`・`gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` で、文字を `<br>` の位置で改行か空白にし、大きさと間隔を行数に合わせる'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（map の構成図を描く）と同じ
+      - name: 改行を持つ 6 種類の図の Markdown
+        description: 制約『map の文字の改行』の表のうち、6 種類の改行する文字と空白にする文字の全てに、`{箇所}の一<br>{箇所}の二` の書式で `<br>` を記載した map の範囲を 1 つずつ持つ文書
+        notes: '`gitGraph` はブランチを 2 つ持ち、上のブランチの commit の `id:` に改行を持つ。`timeline` は改行を持つ出来事の下に、もう 1 つ出来事を持つ。`block-beta` は改行を持つブロックの下の行に、もう 1 つブロックを持つ。`mindmap` は、ID を持たない改行を持つ項目を 1 つ持ち、補足の `layout` で `{箇所}の一<br>{箇所}の二` のキーに `color` を指定する'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        M->>M: 改行の記載を行に分け、行数から項目の大きさと間隔を決める
+        M-->>P: 文字を改行した 6 種類の図
+        P->>M: section を閉じる
+        M-->>P: 改行を空白にした section の名前
+      ```
+
+      <!-- /map -->
+    expected:
+      - 記載の警告が 0 件で、どの図の表示する文字・`aria-label`・`title` にも `<br>` が無い
+      - 改行する文字はどれも 2 行、空白にする文字は `{箇所}の一 {箇所}の二` の 1 行
+      - 改行した文字の矩形が、項目の矩形の中（Git グラフの commit の下の文字とジャーニーのタスク名は、図の表示の範囲の中）に収まる
+      - 改行を持つ項目の下の項目・ブランチの線・人の丸に、改行した文字の矩形が重ならない
+      - 補足の `layout` のキーに、`<br>` を含む記載のままの文字を指定した項目に、指定した色が付く
+    test: test_normal_when_map_axis_labels_have_line_breaks
+    refs:
+      - SC-472-8#scenarios[正常シナリオ（図の文字を改行する）]
+      - '#constraints[map の文字の改行]'
+  - name: 正常系（改行を持つ map の図を書き出す）
+    summary: SVG・PNG でも、図の文字を画面と同じ位置で改行する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（map の図を SVG・PNG に書き出す）と同じ
+      - name: 改行を持つ図の Markdown
+        description: 正常系（map の構成図の部品で描く図の文字を改行する）・正常系（map のシーケンス図の文字を改行する）・正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）の 17 の範囲を持つ文書
+      - name: Mock
+        description: 差し替える依存は無い。ブラウザのダウンロードを受け取る
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant B as ブラウザ
+        P->>M: mount({ el, markdown })
+        P->>M: 図ごとに書き出すボタンの SVG と PNG を押す
+        M->>B: SVG と PNG のファイルを保存させる
+      ```
+
+      <!-- /map -->
+    expected:
+      - 17 の SVG のどれにも、改行の記載が文字として無い
+      - SVG をページに配置して描くと、改行する文字の行ごとの文字が、画面の図と同じ
+      - PNG の幅・高さが SVG の `width`・`height` の 2 倍
+    test: test_normal_when_map_line_breaks_exported
+    refs:
+      - SC-472-8#scenarios[正常シナリオ（図の文字を改行する）]
       - '#constraints[map の図の書き出し]'
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
@@ -14909,7 +15107,7 @@ constraints:
   - item: フロントマター
     constraint: インターフェース定義『文書をHTML文字列にする』の制約「フロントマター」と同じく、文書の先頭のフロントマターを除外して描き、機能 `frontmatter` がオンのときだけ本文の先頭に閉じた折りたたみを描く。右側の目次・目次・セクションの開閉はフロントマターとその表示を対象にしない。折りたたみの開閉は、印刷の前に開く折り畳みに含める。`update` は差し替えた本文のフロントマターでもう一度決め、折りたたみの開閉は制約「再描画で部品の開閉を保つ」のとおりに描く
   - item: map の図
-    constraint: '`div.mdmark-map`（文書をHTML文字列にする.ts の制約『map の範囲』）を、`flowchart` は入れ子のグループを内側から自動配置したフロー図、`sequenceDiagram` は全ての記法を描いたシーケンス図、`erDiagram` はテーブルを列の行を持つノードにした ER 図（制約『map の ER 図』）、`stateDiagram-v2`・`stateDiagram` は状態をノードにした状態遷移図（制約『map の状態遷移図』）、`classDiagram` はクラスをメンバーの行を持つノードにしたクラス図（制約『map のクラス図』）、`architecture-beta` は service をアイコンを持つノードにしたアーキテクチャ図（制約『map のアーキテクチャ図』）、`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` は要素を種類の行と説明を持つノードにした C4 図（制約『map の C4 図』）、`mindmap` は根を中央に配置して枝を左右の外へ広げる木の配置のマインドマップ（制約『map のマインドマップ』）、`gantt` は日付の軸に沿ったガントチャート（制約『map のガントチャート』）、`timeline` は記載順の軸に沿ったタイムライン（制約『map のタイムライン』）、`gitGraph` はブランチの横の線に commit を記載順に並べた Git グラフ（制約『map の Git グラフ』）、`journey` はタスクを記載順に点数の高さへ並べたジャーニー（制約『map のジャーニー』）、`block-beta` は `columns` の格子に記載順に並べたブロック図（制約『map のブロック図』）にして、`figure.mdmark-diagram[data-diagram="map"]` の図の枠に入れる。図の枠は置き場所の幅いっぱい（右側の目次をピン止めしていないときは右端の線の手前、ピン止めしたときはパネルの手前）に広げ、本文の幅との切り替えのボタン、凡例、範囲と更新日を出さない。倍率は 1 より小さくしない。ノードの大きさは描いた中身を測って決め、大きさが変わったら再配置する。種類を持たないノードは種類の行の高さを空けず、名前をノードの上下の中央に描く。`flowchart` のノードの名前は、ラベルの `<br>` の位置で改行し、ノードの高さを表示する行数に合わせる（図の書き出しでも同じ）。シーケンス図の `actor` の参加者は、設定の `map.kinds.actor` があればその種類で、無ければ lucide の人のアイコンを持つ既定の種類で描く。`data-map-plain` を持つ範囲の外の map の図も、この制約と map の制約を範囲と同じく適用する'
+    constraint: '`div.mdmark-map`（文書をHTML文字列にする.ts の制約『map の範囲』）を、`flowchart` は入れ子のグループを内側から自動配置したフロー図、`sequenceDiagram` は全ての記法を描いたシーケンス図、`erDiagram` はテーブルを列の行を持つノードにした ER 図（制約『map の ER 図』）、`stateDiagram-v2`・`stateDiagram` は状態をノードにした状態遷移図（制約『map の状態遷移図』）、`classDiagram` はクラスをメンバーの行を持つノードにしたクラス図（制約『map のクラス図』）、`architecture-beta` は service をアイコンを持つノードにしたアーキテクチャ図（制約『map のアーキテクチャ図』）、`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` は要素を種類の行と説明を持つノードにした C4 図（制約『map の C4 図』）、`mindmap` は根を中央に配置して枝を左右の外へ広げる木の配置のマインドマップ（制約『map のマインドマップ』）、`gantt` は日付の軸に沿ったガントチャート（制約『map のガントチャート』）、`timeline` は記載順の軸に沿ったタイムライン（制約『map のタイムライン』）、`gitGraph` はブランチの横の線に commit を記載順に並べた Git グラフ（制約『map の Git グラフ』）、`journey` はタスクを記載順に点数の高さへ並べたジャーニー（制約『map のジャーニー』）、`block-beta` は `columns` の格子に記載順に並べたブロック図（制約『map のブロック図』）にして、`figure.mdmark-diagram[data-diagram="map"]` の図の枠に入れる。図の枠は置き場所の幅いっぱい（右側の目次をピン止めしていないときは右端の線の手前、ピン止めしたときはパネルの手前）に広げ、本文の幅との切り替えのボタン、凡例、範囲と更新日を出さない。倍率は 1 より小さくしない。ノードの大きさは描いた中身を測って決め、大きさが変わったら再配置する。種類を持たないノードは種類の行の高さを空けず、名前をノードの上下の中央に描く。図の文字の `<br>` は、制約『map の文字の改行』のとおりに改行か空白にする。シーケンス図の `actor` の参加者は、設定の `map.kinds.actor` があればその種類で、無ければ lucide の人のアイコンを持つ既定の種類で描く。`data-map-plain` を持つ範囲の外の map の図も、この制約と map の制約を範囲と同じく適用する'
     notes: 外観はモック `docs/mock/pages/document/445/a-map/` と `docs/mock/components/map-kinds/`（確認ログ）。配置の方式はライブラリ本体.md の `## PoC 結果`。`map.node_fit` の既定と、ノードの種類のプリセットを持たないことは確認ログの決定
   - item: map の強調
     constraint: '線のホバー・シーケンス図の参加者の箱とライフラインのホバー・案内・再生・ノードと参加者の選択では、強調する要素の表示は変えず、ほかのノード・線・ラベル・ライフラインを薄い表示にし、強調する線の上をデータの印が流れ続ける（両向きの線は両方へ）。選択の強調は案内・再生の強調より優先する。シーケンス図の参加者の箱かライフラインのホバーは、その参加者を 1 人選んだときと同じ要素を強調し、選択を変えない。選択を解いた直後は、ポインターをその箱・ライフラインの外へ動かすまでホバーの強調を出さない。読者が始めたデータの印は `prefers-reduced-motion` でも流す。薄い表示は、文字を持つ要素（ノード・グループ・線のラベル・多重度・参加者の見出し・項目）を `opacity` で薄くせず、文字を本文の文字色と背景の色を 68% : 32% で混ぜた色にし、枠と面も背景の色と混ぜる（どのテーマのライトとダークでも、文字の背景に対するコントラストを 4.5:1 以上にする）。文字を持たない線・ライフライン・関係の端の形状は `opacity` 0.25 にする。中へ入ったときに外側に残す要素（`map-faded`）の文字も同じ薄い表示にする'
@@ -15423,6 +15621,39 @@ constraints:
       `data-merge-columns` の縦の再結合は、横に結合する範囲のセルを対象にしない（離れて表示している間も同じ）。行の並べ替え・絞り込み・ページの切り替えでは、横の結合を変えない。
 
       全ての列を表示して元の順に戻すと、描いた直後の結合に戻る。操作を取り外した後も、描いた直後の結合に戻す
+  - item: map の文字の改行
+    constraint: |-
+      Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<BR>`・`</br>`（Mermaid の `lineBreakRegex` と同じ）を、map が描く全ての種類の図で改行か空白にし、文字のまま出さない。
+
+      | 図 | 改行する文字 | 空白にする文字 |
+      | --- | --- | --- |
+      | `flowchart` | ノードの名前・線のラベル・グループのタイトル | - |
+      | `stateDiagram-v2`・`stateDiagram` | 状態の名前と説明・遷移のラベル・ノート・入れ子の状態のタイトル | - |
+      | `classDiagram` | クラスの名前・メンバー・関係のラベル・ノート・`namespace` のタイトル | 多重度 |
+      | `erDiagram` | テーブルの名前・関連のラベル・`subgraph` のタイトル | 列の説明（ツールチップ） |
+      | `architecture-beta` | service の名前・group のタイトル | - |
+      | C4 の 5 種類 | 要素の名前と説明・関係のラベル（技術の名前を含む）・境界と配置先のタイトル（技術の名前を含む） | 要素の種類の行に出る技術の名前・`title` |
+      | `sequenceDiagram` | 参加者の名前・メッセージ・ノート・ブロックのタイトルと区切り（`else` など）のラベル | - |
+      | `mindmap` | 項目の名前 | - |
+      | `gantt` | - | タスク名・section の見出し・`title` |
+      | `timeline` | 期間・出来事 | section の見出し・`title` |
+      | `journey` | タスク名 | section の見出し・人の名前・`title` |
+      | `gitGraph` | commit の丸の下の文字 | `tag:` の札・ブランチの名前 |
+      | `block-beta` | ブロックの名前・線のラベル | - |
+
+      改行する文字は `<br>` の位置で改行し、自動の折り返しの有無は変えない。
+
+      ノード・項目・ノート・ラベル・見出しの大きさと、隣り合う行・列・線の間隔を、改行した後の行数に合わせ、文字を枠の外へはみ出させず、ほかの要素に重ねない。
+
+      全ての図で、スクリーンリーダー向けの名前・ツールチップ・一覧の表示・案内と再生の帯・閉じたグループと閉じた section の名前では、改行を空白 1 つにする。
+
+      項目を指す値（補足と引数のキー・`click` の行・`data-node` などの属性・クエリ文字列）は、`<br>` を変換せずに、記載した文字のまま照合する。
+
+      図の書き出しと、書き出した HTML でも同じにする。
+    notes: |-
+      Mermaid 12.3.0 の表示との違いは次のとおり。クラス図のメンバーは、Mermaid が `<br>` を文字のまま出すが改行する。ガントチャートのタスク名・Git グラフのタグ・`title` は、Mermaid が文字のまま出すが空白にする。section の見出しは、Mermaid が改行するが、高さが固定の 1 行のため空白にする。Git グラフのブランチの名前は、Mermaid が改行するが、ボタンの 1 行のため空白にする。
+      ER 図の列の型と名前・クラス図の注釈・ブロック図の入れ子のブロックの ID は、Mermaid の構文が `<br>` を許可しないため対象にしない
+    decided_by: SC-472-8#scenarios[正常シナリオ（図の文字を改行する）]
 test_file: tests/integration/lib/mount.browser.test.ts
 tags:
   - name: action:描画
