@@ -5016,7 +5016,7 @@ const appTable = async ({
     }),
   );
   const wrapper = elementOf({
-    element: root.querySelector(".mdmark-table"),
+    value: root.querySelector(".mdmark-table"),
     type: HTMLElement,
   });
   return { root, wrapper, onStateChange };
@@ -5106,7 +5106,7 @@ test("test_attach_tables_when_capped_pinned", async () => {
   setRootWidth({ root, width: 390 });
   detachers.push(attachTables({ root }));
   const table = elementOf({
-    element: root.querySelector(".mdmark-table"),
+    value: root.querySelector(".mdmark-table"),
     type: HTMLElement,
   });
   await nextFrames();
@@ -5235,7 +5235,7 @@ test("test_replace_table_rows", async () => {
   await nextFrames();
   const { drawer } = openDrawer(root);
   const input = elementOf({
-    element: drawer.querySelector("input"),
+    value: drawer.querySelector("input"),
     type: HTMLInputElement,
   });
   input.focus();
@@ -5243,7 +5243,7 @@ test("test_replace_table_rows", async () => {
   input.dispatchEvent(new Event("input", { bubbles: true }));
   input.setSelectionRange(0, 0);
   const scroller = elementOf({
-    element: root.querySelector(".mdmark-table-scroll"),
+    value: root.querySelector(".mdmark-table-scroll"),
     type: HTMLElement,
   });
   scroller.scrollLeft = 120;

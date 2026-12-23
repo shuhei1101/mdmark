@@ -982,7 +982,7 @@ test("test_render_now_when_app_rows_replaced_while_editing", async () => {
     const cell = bodyRows(element)[0]?.cells[2];
     cell?.click();
     return elementOf({
-      element: cell?.querySelector("input") ?? null,
+      value: cell?.querySelector("input") ?? null,
       type: HTMLInputElement,
     });
   };
