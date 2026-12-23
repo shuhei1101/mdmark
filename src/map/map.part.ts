@@ -242,10 +242,12 @@ const closingOf = ({
 const insertNodePart = ({
   html,
   id,
+  name,
   part,
 }: {
   html: string;
   id: string;
+  name: string;
   part: MapNodePart;
 }): string => {
   const at = html.indexOf(`data-node="${escapeHtml(id)}"`);
@@ -263,26 +265,25 @@ const insertNodePart = ({
       );
   }
   if (part.nameRow !== undefined)
-    node = withNameRow({ node, height: part.nameRow });
+    node = withNameRow({ node, name, height: part.nameRow });
   return `${html.slice(0, start)}${node}${part.body}${html.slice(end)}`;
 };
 
 /** ノードの開始タグに名前の行の高さの変数を足し、名前が改行を持てば class も付ける */
 const withNameRow = ({
   node,
+  name,
   height,
 }: {
   node: string;
+  name: string;
   height: number;
 }): string => {
   const sized = node.replace(
     /^(<div [^>]*style="[^"]*)"/,
     `$1;--map-name-row:${String(height)}px"`,
   );
-  const name = /<span class="mdmark-diagram-node-name">([\s\S]*?)<\/span>/.exec(
-    node,
-  )?.[1];
-  return name !== undefined && isMultiline(name)
+  return isMultiline(name)
     ? sized.replace(/^<div class="/, '<div class="map-multiline-name ')
     : sized;
 };
@@ -1047,15 +1048,18 @@ const fadeNodes = ({
 /** ノードの中へ HTML を入れ、入れた HTML のツールチップを返却する */
 const insertNodeParts = ({
   html,
+  nodes,
   nodeParts,
 }: {
   html: string;
+  nodes: MapLayout["nodes"];
   nodeParts: Record<string, MapNodePart> | undefined;
 }): { html: string; tips: string } => {
   let out = html;
   let tips = "";
+  const names = new Map(nodes.map((node) => [node.id, node.label ?? ""]));
   for (const [id, part] of Object.entries(nodeParts ?? {})) {
-    out = insertNodePart({ html: out, id, part });
+    out = insertNodePart({ html: out, id, name: names.get(id) ?? "", part });
     tips += part.tips;
   }
   return { html: out, tips };
@@ -1460,7 +1464,11 @@ export const renderMapFlow = ({
     }),
     nodes: layout.nodes,
   });
-  const inserted = insertNodeParts({ html, nodeParts });
+  const inserted = insertNodeParts({
+    html,
+    nodes: layout.nodes,
+    nodeParts,
+  });
   html = markFlowState({
     html: dimUnkept({
       html: inserted.html,
