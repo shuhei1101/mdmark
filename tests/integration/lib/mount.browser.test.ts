@@ -27116,8 +27116,8 @@ test("test_normal_when_many_tables_column_widths", async () => {
 
 /** 表と文字数の多い文書を描いて全ての表の列の幅を決定するまでの時間の上限（ミリ秒） */
 const LARGE_TABLE_HEAVY_DOCUMENT_COLUMN_WIDTH_MS = 6000;
-/** 表と文字数の多い文書のテスト全体の制限時間（ミリ秒）。ハングを検知する値で、手元の実測 4.2 秒の 10 倍を切り上げ、`waitForColumnWidths` の待ちの上限（30 秒）より長くする */
-const LARGE_TEST_TIMEOUT_MS = 45_000;
+/** 表と文字数の多い文書のテスト全体の制限時間（ミリ秒）。ハングを検知する値で、ランナーでの実測 10.4 秒の 10 倍を切り上げ、`waitForColumnWidths` の待ちの上限（30 秒）より長くする */
+const LARGE_TEST_TIMEOUT_MS = 105_000;
 /** 表と文字数の多い文書の表の数 */
 const LARGE_TABLE_COUNT = 74;
 /** 表と文字数の多い文書で、各セクションの表の後に並べる段落の数（文書全体を約 21 万文字にする） */
