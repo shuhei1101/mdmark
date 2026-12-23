@@ -2207,3 +2207,46 @@ test("test_render_table_pager_when_large", async () => {
     'aria-disabled="true"',
   );
 });
+
+/** 部品設計の CappedColumns・CappedWidened の 5 列の表の指定 */
+const cappedOptions = {
+  kind: "data" as const,
+  features: ["sort", "pin", "filter", "resize"],
+  columns: ["名前", "説明", "状態", "参照先", "補足"],
+  rows: [["表の幅", "描画を速くする", "完了", "https://example.com/a", "幅"]],
+  long: [1, 4],
+  widthRanges: [{ column: 4, min: 40 }],
+  overflow: true,
+  capped: [1, 3, 4],
+};
+
+// 上限まで狭めた列の全てのセルに is-capped を付け、幅を変えた列にも残す（正常系）
+test("test_render_table_when_capped", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  /** 見出しと本文のセルごとに、class を持つか */
+  const marks = ({ html, name }: { html: string; name: string }): boolean[][] =>
+    ["<th ", "<td "].map((needle) =>
+      findTags({ html, needle }).map((tag) => tag.includes(name)),
+    );
+  // 実行
+  const capped = renderTable(cappedOptions);
+  const widened = renderTable({
+    ...cappedOptions,
+    widths: [{ column: 1, width: 480 }],
+  });
+  // 検証
+  const expected = [false, true, false, true, true];
+  expect(marks({ html: capped, name: "is-capped" })).toEqual([
+    expected,
+    expected,
+  ]);
+  expect(marks({ html: widened, name: "is-capped" })).toEqual([
+    expected,
+    expected,
+  ]);
+  expect(marks({ html: widened, name: "is-resized" })).toEqual([
+    [false, true, false, false, false],
+    [false, true, false, false, false],
+  ]);
+});

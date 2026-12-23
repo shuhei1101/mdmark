@@ -928,3 +928,33 @@ test("test_focus_row_by_key_when_other_page", async () => {
   expect(target?.getAttribute("tabindex")).toBe("0");
   expect(onStateChange).toHaveBeenCalledTimes(1);
 });
+
+// 編集中のセルを通知せずに戻し、入力欄を削除しても確定しない（正常系）
+test("test_cancel_table_edit", async () => {
+  // 準備
+  const { attachTableRows, cancelTableEdit } = await loadRows();
+  const { root, wrapper } = await createTable();
+  const handlers = createHandlers();
+  detachers.push(attachTableRows({ wrapper, handlers }));
+  const idle = cancelTableEdit({ wrapper });
+  const cell = cellAt({ root, row: 0, column: 2 });
+  const before = cell.innerHTML;
+  cell.click();
+  const input = cell.querySelector("input");
+  if (!input) {
+    throw new Error("入力欄がありません");
+  }
+  input.value = "佐藤さ";
+  // 実行
+  const cancelled = cancelTableEdit({ wrapper });
+  const focused = document.activeElement;
+  const [row] = bodyRows(root);
+  row?.remove();
+  // 検証
+  expect(idle).toBe(false);
+  expect(cancelled).toBe(true);
+  expect(cell.innerHTML).toBe(before);
+  expect(cell.classList.contains("mdmark-cell-editing")).toBe(false);
+  expect(focused).toBe(row);
+  expect(handlers.onCellEdit).not.toHaveBeenCalled();
+});

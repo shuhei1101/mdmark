@@ -853,3 +853,199 @@ test("test_focus_row_when_other_page", async () => {
   );
   expect(details.map((detail) => detail.page)).toEqual([3]);
 });
+
+/** アプリが行を処理する要素 */
+type AppTable = PagedTable & { rowProcessing?: unknown; totalRows?: unknown };
+
+/** アプリが行を処理する表の 4 列の定義 */
+const appColumns = () => [
+  { key: "title", title: "タイトル", filter: { type: "text" as const } },
+  {
+    key: "state",
+    title: "状態",
+    filter: { options: ["未着手", "進行中", "完了"] },
+  },
+  { key: "owner", title: "担当", editable: true },
+  { key: "updated", title: "更新日" },
+];
+
+/** キーを付けた 1 行のデータ */
+const appRow = ({ key, owner = "佐藤" }: { key: string; owner?: string }) => ({
+  key,
+  values: { title: key, state: "進行中", owner, updated: "2026-11-20" },
+});
+
+/** 1 ページ 2 行の、アプリが行を処理する要素を配置して描く */
+const createAppTable = async ({
+  total = 5,
+  features,
+  state,
+}: {
+  total?: number;
+  features?: unknown;
+  state?: unknown;
+} = {}): Promise<AppTable> => {
+  await loadElement();
+  const element: AppTable = createTable();
+  element.rowProcessing = "app";
+  element.pageSize = 2;
+  element.totalRows = total;
+  element.columns = appColumns();
+  element.rows = [appRow({ key: "R1" }), appRow({ key: "R2" })];
+  element.features = features;
+  element.state = state;
+  await flush();
+  return element;
+};
+
+/** 要素の中身を丸ごと置き換えた回数を記録する */
+const countRedraws = (element: HTMLElement): (() => number) => {
+  const watch = new MutationObserver((list) => records.push(...list));
+  const records: MutationRecord[] = [];
+  watch.observe(element, { childList: true });
+  return () => {
+    records.push(...watch.takeRecords());
+    return records.filter((record) => record.addedNodes.length > 0).length;
+  };
+};
+
+/** ページの操作の範囲の文字 */
+const pagerRange = (element: HTMLElement): string =>
+  (
+    element.querySelector(".mdmark-table-pager-range")?.textContent ?? ""
+  ).trim();
+
+// アプリが行を処理する表は、rows と totalRows の代入で表を作り直さず、状態を送信しない（正常系）
+test("test_render_now_when_app_rows_replaced", async () => {
+  // 準備
+  const element = await createAppTable();
+  const details = recordStates(element);
+  element.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
+  const table = element.querySelector("table");
+  const drawer = element.querySelector(".mdmark-filter-drawer:not([hidden])");
+  const redraws = countRedraws(element);
+  // 実行
+  element.rows = [appRow({ key: "R3" }), appRow({ key: "R4" })];
+  element.totalRows = 3;
+  await flush();
+  // 検証
+  expect(drawer).not.toBeNull();
+  expect(redraws()).toBe(0);
+  expect(element.querySelector("table")).toBe(table);
+  expect(element.querySelector(".mdmark-filter-drawer:not([hidden])")).toBe(
+    drawer,
+  );
+  expect(shownKeys(element)).toEqual(["R3", "R4"]);
+  expect(pagerRange(element)).toBe("3 件中 1〜2 件");
+  expect(details).toHaveLength(0);
+  // 実行
+  element.columns = appColumns();
+  await flush();
+  // 検証
+  expect(redraws()).toBe(1);
+});
+
+// アプリが行を処理する表の誤った totalRows は例外を投げずに通知ブロックを描き、正しい値で表を描く（異常系）
+test("test_render_now_when_app_total_invalid", async () => {
+  // 準備
+  const element = await createAppTable();
+  // 実行
+  expect(() => {
+    element.totalRows = -1;
+  }).not.toThrow();
+  await flush();
+  const notice = element.querySelector(".mdmark-notice")?.innerHTML ?? "";
+  element.totalRows = 5;
+  await flush();
+  // 検証
+  expect(notice).toContain("<code>totalRows</code>");
+  expect(element.querySelector(".mdmark-notice")).toBeNull();
+  expect(shownKeys(element)).toEqual(["R1", "R2"]);
+});
+
+// 編集中に行を入れ替えると編集を通知せずに取り消し、入れ替えた行で編集と行の追加を検査する（正常系）
+test("test_render_now_when_app_rows_replaced_while_editing", async () => {
+  // 準備
+  const element = await createAppTable({
+    features: { add: { keyTitle: "行のキー" } },
+  });
+  const edits: unknown[] = [];
+  const added: unknown[] = [];
+  element.addEventListener("mdmark-cell-edit", (event) => {
+    edits.push((event as CustomEvent).detail);
+  });
+  element.addEventListener("mdmark-row-add", (event) => {
+    added.push((event as CustomEvent<{ key: string }>).detail.key);
+  });
+  /** 先頭の行の担当のセルの編集を始め、入力欄を返却する */
+  const startEdit = (): HTMLInputElement => {
+    const cell = bodyRows(element)[0]?.cells[2];
+    cell?.click();
+    return elementOf({
+      element: cell?.querySelector("input") ?? null,
+      type: HTMLInputElement,
+    });
+  };
+  startEdit().value = "佐藤さ";
+  // 実行
+  element.rows = [
+    appRow({ key: "R7", owner: "田中" }),
+    appRow({ key: "R8", owner: "鈴木" }),
+  ];
+  await flush();
+  // 検証
+  expect(edits).toHaveLength(0);
+  expect(document.activeElement).toBe(bodyRows(element)[0]);
+  expect(startEdit().value).toBe("田中");
+  // 実行・検証: 今の行のキーは重なりの誤りになり、前の行のキーは追加できる
+  submitKey({ element, key: "R7" });
+  expect(addError(element)).toContain("R7");
+  expect(added).toEqual([]);
+  submitKey({ element, key: "R1" });
+  expect(added).toEqual(["R1"]);
+});
+
+// 取り外して戻した要素は、部分更新せずに描き直して操作を付ける（正常系）
+test("test_render_now_when_app_reconnected", async () => {
+  // 準備
+  const element = await createAppTable();
+  const details = recordStates(element);
+  element.remove();
+  element.rows = [appRow({ key: "R5" })];
+  await flush();
+  const redraws = countRedraws(element);
+  // 実行
+  document.body.append(element);
+  await flush();
+  sortButton({ element, column: 3 }).click();
+  // 検証
+  expect(redraws()).toBe(1);
+  expect(shownKeys(element)).toEqual(["R5"]);
+  expect(details).toHaveLength(1);
+});
+
+// アプリが行を処理する表でページを最後のページに合わせた通知が 1 回のみ届く（正常系）
+test("test_render_now_when_app_page_clamped_once", async () => {
+  // 準備
+  const element = await createAppTable({ total: 10, state: { page: 5 } });
+  const details = recordStates(element);
+  const drawn = pagerPage(element);
+  // 実行
+  element.columns = appColumns();
+  element.totalRows = 5;
+  await flush();
+  // 検証
+  expect(drawn).toBe("5 / 5");
+  expect(details.splice(0).map((detail) => detail.page)).toEqual([3]);
+  // 実行
+  element.state = { page: 9 };
+  await flush();
+  // 検証
+  expect(details.splice(0).map((detail) => detail.page)).toEqual([3]);
+  // 実行
+  element.state = { page: 2 };
+  await flush();
+  // 検証
+  expect(details).toHaveLength(0);
+  expect(pagerPage(element)).toBe("2 / 3");
+});

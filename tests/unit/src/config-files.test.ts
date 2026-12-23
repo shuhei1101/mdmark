@@ -748,6 +748,33 @@ test("test_validate_config_when_table_long_column_min_invalid", async () => {
   expect(valid.config.table?.long_column_min).toBe(30);
 });
 
+// 0 より大きく 1 以下の数でない table.column_max_ratio を schema のずれにし、設定から落とす（異常系）
+test("test_validate_config_when_table_column_max_ratio_invalid", async () => {
+  // 準備
+  const { validateConfig } = await loadModule();
+  const validate = (value: unknown) =>
+    validateConfig({
+      raw: { table: { column_max_ratio: value } },
+      file: "mdmark.config.yaml",
+    });
+  // 実行
+  const invalid = [0, 1.2, "half"].map(validate);
+  const valid = [0.6, 1].map(validate);
+  // 検証
+  for (const result of invalid) {
+    expect(result.issues).toHaveLength(1);
+    expect(result.issues[0]).toMatchObject({
+      where: "table.column_max_ratio",
+      kind: "schema",
+    });
+    expect(result.config.table).toBeUndefined();
+  }
+  expect(valid.map((result) => result.issues)).toEqual([[], []]);
+  expect(valid.map((result) => result.config.table?.column_max_ratio)).toEqual([
+    0.6, 1,
+  ]);
+});
+
 // オブジェクトでない map を schema のずれにして落とし、知らない値はそのまま残す（正常系）
 test("test_validate_config_when_map_invalid", async () => {
   // 準備

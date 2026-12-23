@@ -1254,3 +1254,279 @@ test("test_measure_columns_when_code_wrapped", async () => {
   expect(columns[0]?.longestWord).toBe(part);
   expect(part).toBeLessThan(whole);
 });
+
+/** 名前・説明（長文）・状態・参照先（半角 80 文字の URL）・備考（折り返さない）の 5 列の表 */
+const CAPPED_TABLE = [
+  '<!-- table: {"kind": "data", "columns": {"備考": {"width": {"mode": "nowrap"}}}} -->',
+  "",
+  "| 名前 | 説明 | 状態 | 参照先 | 備考 |",
+  "| --- | --- | --- | --- | --- |",
+  `| 表の幅 | ${wide(120)} | 完了 | \`https://e.co/${"a".repeat(67)}\` | ${wide(18)} |`,
+  "",
+  "<!-- /table -->",
+  "",
+].join("\n");
+
+/** 名前・説明（長文）の 2 列の表 */
+const FITTING_TABLE = [
+  '<!-- table: {"kind": "data"} -->',
+  "",
+  "| 名前 | 説明 |",
+  "| --- | --- |",
+  `| 表の幅 | ${wide(120)} |`,
+  "",
+  "<!-- /table -->",
+  "",
+].join("\n");
+
+/** 表を包む要素の `clientWidth` が `width` になるように、描く先の要素の幅を決める */
+const setScrollerWidth = ({
+  root,
+  scroller,
+  width,
+}: {
+  root: HTMLElement;
+  scroller: HTMLElement;
+  width: number;
+}): void => {
+  setRootWidth({ root, width });
+  setRootWidth({ root, width: width * 2 - scroller.clientWidth });
+};
+
+/** 表を描き、包む要素の幅を決めて、上限の割合 0.8 で列の幅を決める処理を付ける */
+const attachCapped = async ({
+  markdown,
+  width,
+  onDecided,
+}: {
+  markdown: string;
+  width: number;
+  onDecided?: () => void;
+}) => {
+  addStyles();
+  const { attachAutoColumnWidths } = await loadTableWidth();
+  const { root } = createRoot(markdown);
+  const parts = tableParts(root);
+  setScrollerWidth({ root, scroller: parts.scroller, width });
+  const attached = attachAutoColumnWidths({
+    table: parts.table,
+    options: {
+      wrapper: parts.wrapper,
+      scroller: parts.scroller,
+      headCells: parts.headCells,
+      longColumnMin: 45,
+      columnMaxRatio: 0.8,
+      ...(onDecided ? { onDecided } : {}),
+    },
+  });
+  detachers.push(attached.detach);
+  return { root, ...parts, attached };
+};
+
+/** 列の全てのセルが `is-capped` を持つか、どのセルも持たないか（混ざっていれば `undefined`） */
+const isCappedColumn = ({
+  table,
+  column,
+}: {
+  table: HTMLTableElement;
+  column: number;
+}): boolean | undefined => {
+  const states = [...table.rows].map(
+    (row) => row.cells[column]?.classList.contains("is-capped") === true,
+  );
+  return new Set(states).size === 1 ? states[0] : undefined;
+};
+
+/** 見出しのセルに、つまみで変えた幅を入れる */
+const resizeHead = ({
+  head,
+  width,
+}: {
+  head: HTMLElement;
+  width: number;
+}): void => {
+  head.classList.add("is-resized");
+  head.style.width = `${String(width)}px`;
+  head.style.minWidth = `${String(width)}px`;
+};
+
+// 見える幅を超える表で、上限を超える列のみを上限まで狭めて is-capped を付ける（正常系）
+test("test_attach_auto_column_widths_when_capped", async () => {
+  // 準備: 狭める前の幅として、測った最も長い行の幅を使用する
+  const { measureColumns } = await loadTableWidth();
+  // 実行
+  const { table, headCells, attached } = await attachCapped({
+    markdown: CAPPED_TABLE,
+    width: 360,
+  });
+  // 検証
+  const measured = measureColumns({ table, headCells });
+  for (const column of [1, 3]) {
+    expect(Math.abs(autoWidthOf(headCells[column]) - 288)).toBeLessThanOrEqual(
+      2,
+    );
+    expect(isCappedColumn({ table, column })).toBe(true);
+    expect(
+      headCells[column]?.style.getPropertyValue(
+        "--mdmark-column-content-width",
+      ),
+    ).toBe("");
+  }
+  for (const column of [0, 2, 4]) {
+    const measure = defined(measured[column]);
+    expect(isCappedColumn({ table, column })).toBe(false);
+    expect(autoWidthOf(headCells[column])).toBe(
+      Math.max(measure.longest, measure.head),
+    );
+  }
+  expect(attached.uncappedWidth(1)).toBeCloseTo(
+    45 * defined(measured[1]).em,
+    0,
+  );
+  expect(attached.uncappedWidth(0)).toBeUndefined();
+  expect(attached.naturalWidth(1)).toBe(defined(measured[1]).longest);
+});
+
+// 狭めると収まる表は、余った幅を狭めた列へ戻して本文の幅に合わせる（正常系）
+test("test_attach_auto_column_widths_when_capped_fits", async () => {
+  // 実行
+  const { table, scroller } = await attachCapped({
+    markdown: FITTING_TABLE,
+    width: 680,
+  });
+  // 検証
+  const style = getComputedStyle(table);
+  const available =
+    680 -
+    Number.parseFloat(style.borderLeftWidth) -
+    Number.parseFloat(style.borderRightWidth) -
+    2;
+  const total = Number.parseFloat(
+    table.style.getPropertyValue("--mdmark-auto-table-width"),
+  );
+  expect(Math.abs(total - available)).toBeLessThanOrEqual(2);
+  expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
+  expect(isCappedColumn({ table, column: 1 })).toBe(true);
+});
+
+// つまみで幅を変えた狭める列は、変えた幅のまま is-capped を持ち続ける（正常系）
+test("test_attach_auto_column_widths_when_capped_resized", async () => {
+  // 準備
+  const { root, table, scroller, headCells, attached } = await attachCapped({
+    markdown: CAPPED_TABLE,
+    width: 360,
+  });
+  const head = defined(headCells[1]);
+  resizeHead({ head, width: 480 });
+  attached.refresh();
+  const resized = head.offsetWidth;
+  // 実行
+  setScrollerWidth({ root, scroller, width: 340 });
+  await nextFrames();
+  // 検証
+  expect(resized).toBeGreaterThanOrEqual(480);
+  expect(head.offsetWidth).toBe(resized);
+  expect(isCappedColumn({ table, column: 1 })).toBe(true);
+  expect(Math.abs(autoWidthOf(headCells[3]) - 272)).toBeLessThanOrEqual(2);
+});
+
+// 上限を適用する前と後の境目の幅でも計算を繰り返さない（正常系）
+test("test_attach_auto_column_widths_when_capped_boundary", async () => {
+  // 準備
+  const onDecided = vi.fn();
+  const { root, table, scroller, headCells, attached } = await attachCapped({
+    markdown: FITTING_TABLE,
+    width: 300,
+    onDecided,
+  });
+  const style = getComputedStyle(table);
+  const outside =
+    Number.parseFloat(style.borderLeftWidth) +
+    Number.parseFloat(style.borderRightWidth) +
+    2;
+  const name = autoWidthOf(headCells[0]);
+  // 狭める前の最小の幅の合計が収まる幅と、狭めた後の合計が収まる幅
+  const before = Math.round(
+    name + defined(attached.uncappedWidth(1)) + outside,
+  );
+  const after = Math.round((name + outside) / 0.2);
+  const widths = [after, before].flatMap((width) => [
+    width - 1,
+    width,
+    width + 1,
+  ]);
+  for (const width of widths) {
+    onDecided.mockClear();
+    // 実行
+    setScrollerWidth({ root, scroller, width });
+    await nextFrames();
+    const decided = onDecided.mock.calls.length;
+    await nextFrames();
+    // 検証
+    expect({ width, decided }).toEqual({ width, decided: 1 });
+    expect(onDecided).toHaveBeenCalledTimes(1);
+  }
+});
+
+// つまみで広げた列の幅の指定を、見える幅が変わった後に解除すると、今の見える幅で決めた幅になる（正常系）
+test("test_attach_auto_column_widths_when_reset_after_resize", async () => {
+  // 準備
+  const { root, scroller, headCells, attached } = await attachCapped({
+    markdown: CAPPED_TABLE,
+    width: 390,
+  });
+  const head = defined(headCells[1]);
+  const first = head.offsetWidth;
+  resizeHead({ head, width: 480 });
+  attached.refresh();
+  setScrollerWidth({ root, scroller, width: 360 });
+  await nextFrames();
+  // 実行
+  head.classList.remove("is-resized");
+  head.style.removeProperty("width");
+  head.style.removeProperty("min-width");
+  attached.refresh();
+  // 検証
+  expect(Math.abs(first - 312)).toBeLessThanOrEqual(2);
+  expect(Math.abs(head.offsetWidth - 288)).toBeLessThanOrEqual(2);
+});
+
+// 行を置き換えた後の remeasure で、新規の行の中身から幅を決め直す（正常系）
+test("test_attach_auto_column_widths_when_remeasured", async () => {
+  // 準備
+  const markdown = [
+    '<!-- table: {"kind": "data"} -->',
+    "",
+    "| 名前 | 値 |",
+    "| --- | --- |",
+    "| あ | い |",
+    "",
+    "<!-- /table -->",
+    "",
+  ].join("\n");
+  const replaceRow = (table: HTMLTableElement): void => {
+    defined(table.tBodies[0]).innerHTML =
+      `<tr><td>あ</td><td>${wide(16)}</td></tr>`;
+  };
+  const plain = await attachCapped({ markdown, width: 700 });
+  const before = autoWidthOf(plain.headCells[1]);
+  // 実行
+  replaceRow(plain.table);
+  plain.attached.redistribute();
+  const redistributed = autoWidthOf(plain.headCells[1]);
+  plain.attached.remeasure();
+  // 検証
+  expect(redistributed).toBe(before);
+  expect(autoWidthOf(plain.headCells[1])).toBeGreaterThan(before + 50);
+  // 実行: 1 列目の幅をつまみで変えた表
+  const resized = await attachCapped({ markdown, width: 700 });
+  const head = defined(resized.headCells[0]);
+  resizeHead({ head, width: 200 });
+  resized.attached.refresh();
+  const width = head.offsetWidth;
+  replaceRow(resized.table);
+  resized.attached.remeasure();
+  // 検証
+  expect(head.offsetWidth).toBe(width);
+  expect(head.style.width).toBe("200px");
+});
