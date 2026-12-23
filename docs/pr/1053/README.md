@@ -1,0 +1,1 @@
+# lint の層で design_docs validate を実行し、設計書と実ファイルの不一致の再発を検知する
