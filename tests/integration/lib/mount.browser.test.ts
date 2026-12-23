@@ -35450,9 +35450,10 @@ test("test_normal_when_merged_columns_hidden_and_reordered", async () => {
       });
       sort.click();
       expect(sort.closest("th")?.getAttribute("aria-sort")).toBe("descending");
-      expectColumnsAligned(table);
+      expectAligned();
       sort.click();
       sort.click();
+      expectAligned();
       expect(mergeStates(table)).toEqual(drawn);
     },
   });
