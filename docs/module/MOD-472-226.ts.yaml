@@ -140,3 +140,8 @@ tags:
   - name: topic:イベント
   - name: action:操作
   - name: topic:部品
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `minWidthSteps`・`valueSteps`（内部の関数） | minWidth・values・update・最小の幅・つまみの値 | `minWidthOf`・`updateValues` | 既存を分ける。見つかった関数の処理を取得と書き込みに分け、全ての表でまとめて進められるようにする。新規の処理は持たない |

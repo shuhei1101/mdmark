@@ -19,12 +19,17 @@ constants:
       - key: 動画のリサイズハンドルのストーリー
         value: '読み込んだ時点と DOM が変わるたびに、`data-story-media-resize` のマーカーを持つ描く先の要素（class `mdmark`）ごとに 1 度だけ、`/render/media-resize.js` の `attachMediaResizes({ root, widths: new Map() })` を呼ぶ。マーカーの値が `focus` ならリサイズハンドルへフォーカスする（`idle`・`hover` は何もしない。`hover` はテストが動画にポインターを乗せて確認する）'
       - key: 表のストーリー
-        value: '読み込んだ時点と DOM が変わるたびに、`.mdmark-table` を持つ描く先の要素（class `mdmark`）ごとに 1 度だけ、`/render/sticky.js` の `attachStickyRows(root)` を呼ぶ。表の囲みごとに `/render/tables.js` の `placeTableMenuButton`・`placeOpenTablePanels` で表のメニューの位置を合わせ（表の囲みの大きさが変わるたびにもう一度合わせる）、見出しが 1 段の表は `/render/table-width.js` の `attachAutoColumnWidths`（見出しの行のセル・`longColumnMin: STORY_LONG_COLUMN_MIN_EM`・`onApply` で位置をもう一度合わせる）で `mount` と同じく列の幅を中身から決める。多段の見出しの表は列ごとの見出しのセルを決められないため列の幅を決めず、ストーリーの引数で列の幅を指定した表（`table` が `data-auto-width` を持つか、`th.is-resized` を持つ）は指定した幅のまま描く。ピン止めした列に左の位置を入れ、`data-story-scroll-left` を持つストーリーは表をその量だけ横にスクロールする'
+        value: '読み込んだ時点と DOM が変わるたびに、`.mdmark-table` を持つ描く先の要素（class `mdmark`）ごとに 1 度だけ、`/render/sticky.js` の `attachStickyRows(root)` を呼ぶ。表の囲みごとに `/render/tables.js` の `placeTableMenuButton`・`placeOpenTablePanels` で表のメニューの位置を合わせ（表の囲みの大きさが変わるたびにもう一度合わせる）、見出しが 1 段の表は `/render/table-width.js` の `attachAutoColumnWidths`（見出しの行のセル・`longColumnMin: STORY_LONG_COLUMN_MIN_EM`・`columnMaxRatio: STORY_COLUMN_MAX_RATIO`・`onApply` で位置をもう一度合わせる `LayoutSteps` を返却する）を `/render/layout-steps.js` の `runLayoutSteps` で最後まで進め、`mount` と同じく列の幅を中身から決める。多段の見出しの表は列ごとの見出しのセルを決められないため列の幅を決めず、ストーリーの引数で列の幅を指定した表（`table` が `data-auto-width` を持つか、`th.is-resized` を持つ）は指定した幅のまま描く。ピン止めした列に左の位置を入れ、`data-story-scroll-left` を持つストーリーは表をその量だけ横にスクロールする'
   - name: STORY_LONG_COLUMN_MIN_EM
     title: ストーリーの長文の列の最小の幅
     container: .storybook/preview.tsx
     summary: 表のストーリーの列の幅を決めるときの長文の列の最小の幅（em）。`src/table/table.logic.ts` の `DEFAULT_LONG_COLUMN_MIN_EM` と同じ値
     value: '45'
+  - name: STORY_COLUMN_MAX_RATIO
+    title: ストーリーの 1 列の幅の上限を決める割合
+    container: .storybook/preview.tsx
+    summary: 表のストーリーの列の幅を決める際の、1 列の幅の上限を決める割合（表の見える幅に掛ける）。`src/table/table.logic.ts` の `DEFAULT_COLUMN_MAX_RATIO` と同じ値
+    value: '0.8'
 lead: 'ストーリーの既定の設定を受け持ち、Storybook のストーリーの既定を変えるときに参照する。'
 tags:
   - name: topic:部品
