@@ -5,6 +5,7 @@ import {
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { runSteps } from "../../helpers/layout-steps.ts";
 import { CONFIG, mapRange, SEQUENCE } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
@@ -38,14 +39,16 @@ const setUp = async (mermaid = SEQUENCE) => {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapSequence({
-      range,
-      config: resolveConfig({ config: { map: CONFIG } }),
-      options: {
-        args: parseMapArgs("").args,
-        states,
-      },
-    }),
+    runSteps(
+      attachMapSequence({
+        range,
+        config: resolveConfig({ config: { map: CONFIG } }),
+        options: {
+          args: parseMapArgs("").args,
+          states,
+        },
+      }),
+    ),
   );
   return root;
 };
@@ -188,11 +191,13 @@ test("test_attach_map_sequence_when_actor_default", async () => {
     );
     const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
     handles.push(
-      attachMapSequence({
-        range,
-        config: resolveConfig({ config: { map: { ...CONFIG, kinds } } }),
-        options: { args: parseMapArgs("").args, states },
-      }),
+      runSteps(
+        attachMapSequence({
+          range,
+          config: resolveConfig({ config: { map: { ...CONFIG, kinds } } }),
+          options: { args: parseMapArgs("").args, states },
+        }),
+      ),
     );
     return root;
   };
@@ -411,14 +416,16 @@ test("test_attach_map_sequence_when_list", async () => {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapSequence({
-      range,
-      config: resolveConfig({ config: { map: CONFIG } }),
-      options: {
-        args: parseMapArgs("").args,
-        states,
-      },
-    }),
+    runSteps(
+      attachMapSequence({
+        range,
+        config: resolveConfig({ config: { map: CONFIG } }),
+        options: {
+          args: parseMapArgs("").args,
+          states,
+        },
+      }),
+    ),
   );
   // 実行
   root.querySelector<HTMLButtonElement>('[data-tool="list"]')?.click();
@@ -446,15 +453,17 @@ test("test_attach_map_sequence_when_packet_style", async () => {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapSequence({
-      range,
-      config: resolveConfig({
-        config: {
-          map: { ...CONFIG, packets: { fill: "glow", palette: "vivid" } },
-        },
+    runSteps(
+      attachMapSequence({
+        range,
+        config: resolveConfig({
+          config: {
+            map: { ...CONFIG, packets: { fill: "glow", palette: "vivid" } },
+          },
+        }),
+        options: { args: parseMapArgs("").args, states },
       }),
-      options: { args: parseMapArgs("").args, states },
-    }),
+    ),
   );
   // 実行: mount の参加者の箱にポインターを乗せる
   point({ target: lifelineHitOf({ root, id: "mount" }), type: "pointerover" });

@@ -1,6 +1,7 @@
 import type { ResolvedConfig } from "../config.ts";
 import { DIAGRAM_REDRAW_EVENT } from "../diagram/diagram.interact.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
+import type { LayoutSteps } from "../shared/layout-steps.logic.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import { parseMapData } from "./data.ts";
 import {
@@ -36,7 +37,7 @@ export const attachMapEr = ({
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
   };
-}): MapFlowHandle => {
+}): LayoutSteps<MapFlowHandle> => {
   const { args, resolveIdLink, states } = options;
   const er = parseErDiagram(range.querySelector("code")?.textContent ?? "");
   const { data } = parseMapData(

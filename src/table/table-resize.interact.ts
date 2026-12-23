@@ -1,4 +1,7 @@
-import { type LayoutSteps, runLayoutSteps } from "./layout-steps.logic.ts";
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../shared/layout-steps.logic.ts";
 import { clampColumnWidth } from "./table.logic.ts";
 
 /** 列の幅のつまみにフォーカスして ←・→ キーを 1 回押したときに変える幅（px） */

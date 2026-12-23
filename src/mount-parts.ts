@@ -175,7 +175,7 @@ export type PartsHandle = {
   focusComment: (id: string) => void;
 };
 
-/** map の部品を読み込めないとき、map の範囲ごとにコードブロック（`code` の機能がオフなら `pre`）の前へ通知ブロックを配置する（コードブロックは残す） */
+/** map の部品を読み込めないか、図を描く処理が失敗したとき、コードブロックが残る map の範囲ごとにコードブロック（`code` の機能がオフなら `pre`）の前へ通知ブロックを配置する（コードブロックは残す） */
 const placeMapNotices = (root: HTMLElement): void => {
   for (const range of root.querySelectorAll<HTMLElement>("div.mdmark-map")) {
     const code =
@@ -281,6 +281,10 @@ export const attachParts = ({
                 resolveIdLink,
                 icons,
                 states: mapStates,
+                onError: (error) => {
+                  placeMapNotices(root);
+                  console.error("[mdmark] map の図を描けません", error);
+                },
               },
             }),
           );

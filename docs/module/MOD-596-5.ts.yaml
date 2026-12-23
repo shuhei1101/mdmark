@@ -20,6 +20,7 @@ functions:
       - MOD-472-130#functions[shortestPathKept]
       - MOD-472-133#functions[rewireMapArchitecture]
       - MOD-472-133#functions[renderMapArchitecture]
+      - MOD-1004-1#data_models[LayoutSteps]
     args:
       - name: params
         type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; resolveIdLink?: ResolveIdLink } }'
@@ -38,8 +39,8 @@ functions:
         required: true
         description: '`args` は `parseMapArgs` の結果、`resolveIdLink` は `attachMap` の `hooks.resolveIdLink`'
     returns:
-      type: MapFlowHandle
-      description: 構成図と同じ操作のインターフェース
+      type: LayoutSteps<MapFlowHandle>
+      description: '`attachMapFlow` の工程を進め、付け終えると、構成図と同じ操作のインターフェースを返却する処理'
     process: |-
       1. `parseArchitecture` と `architectureToFlowchart` で `Flowchart` と上書きを作り、`attachMapFlow` に `extension` と `options.resolveIdLink` と一緒に指定する
       2. `extension.kinds` に `MAP_ARCH_KINDS`、`extension.overrides` に `architectureToFlowchart` の上書きを指定する

@@ -5,6 +5,7 @@ import {
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { runSteps } from "../../helpers/layout-steps.ts";
 import { CONFIG, DATA, FLOW, mapRange } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
@@ -42,13 +43,15 @@ const setUp = async ({
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapFlow({
-      range,
-      config: resolveConfig({ config: { map: CONFIG } }),
-      options: {
-        args: parseMapArgs(args).args,
-      },
-    }),
+    runSteps(
+      attachMapFlow({
+        range,
+        config: resolveConfig({ config: { map: CONFIG } }),
+        options: {
+          args: parseMapArgs(args).args,
+        },
+      }),
+    ),
   );
   const stage = range.querySelector<HTMLElement>(
     ".mdmark-diagram-stage",

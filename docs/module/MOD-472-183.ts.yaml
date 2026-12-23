@@ -30,6 +30,8 @@ functions:
       | 全画面に写す枠 | `style.height` と `style.maxHeight` を削除する |
       | 印刷 | CSS（`@media print .mdmark`）がインラインの高さと上限を削除する |
 
+      図ごとの付ける処理は `LayoutSteps` で、全ての図の処理を `runLayoutSteps` でまとめて進める。
+
       表示する枠の大きさを `ResizeObserver` で確認して、開いたときの倍率のままならもう一度求める。
       `fitHeight` は関数で指定し、リサイズハンドルで高さを変えた後と、高さいっぱいの図である間だけ `true` を返却する。
 
@@ -69,6 +71,7 @@ functions:
       - MOD-472-173#functions[fitScale]
       - '#functions[openDiagramDialog]'
       - MOD-472-177#functions[attachZoom]
+      - MOD-1004-1#functions[runLayoutSteps]
     unit_tests:
       - name: test_attach_diagrams
         case: 正常
@@ -196,6 +199,12 @@ functions:
         condition: 幅 800px・高さ 600px で `data-fill` を持つ `mdmark-map` の要素の中の、`data-fit-min="1"` を持つ幅 600・高さ 1200 の mermaid の図
         mock: なし（ブラウザ）
         expected: 中身の倍率が 1 より小さく、表示する枠の `clientHeight` ÷ 1200 で、倍率の表示が 100%
+      - name: test_attach_diagrams_when_many
+        case: 正常
+        summary: 複数の図へまとめて付けても、レイアウトの計算の回数が図の数に比例しない
+        condition: 幅 600px の要素に、同じグラフを 2 件描いた場合と 6 件描いた場合
+        mock: なし（回数は CDP の `Performance.getMetrics` の `LayoutCount` で数える）
+        expected: 2 件の場合と 6 件の場合で、付けるときに増えたレイアウトの計算の回数が同じ。どの図も表示する枠の高さと倍率が、1 件のみを描いた場合と同じ
     refs:
       - to: IF-472-35
         item: constraints[シーケンス図の参加者の行を留める]
@@ -291,6 +300,66 @@ functions:
     description: |-
       `attachView` から呼ぶ。全画面のモーダルの図と、一番近い `mdmark-map` の要素が `data-fill` を持たない図では、`data-fill` を削除して `enabled: false` を返却する。
       確認するときは `data-fill-fallback` と表示する枠の `style.height`・`style.maxHeight` を削除して `clientHeight` を読み込み、0 なら `data-fill-fallback` を付ける。`data-fill-fallback` を付けたときは、削除する前の `style.height`・`style.maxHeight` を戻す（拡大・縮小した後の高さを保つ）。高さいっぱいで描くときに削除した高さは、`observe` に指定した `onChange`（`attachZoom` の `refit`）が同じ処理の中で付け直す
+  - name: attachDiagramSteps
+    title: 図 1 つの操作を付ける処理を工程に区切る
+    container: src/diagram/diagram.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`root` の中の図 1 つに、`attachDiagrams` と同じ操作を付ける処理を `LayoutSteps` で返却する'
+    description: |-
+      map の図の付け方が、文書の全ての図の処理をまとめるために使用する。
+      ツールチップ・`id` の付け替え・全画面のボタンは `attachDiagrams` と同じ処理で付け、表示する枠の操作は次の工程で付ける。
+
+      | 順 | 種類 | 内容 |
+      | --- | --- | --- |
+      | 1 | 読み取り | 参加者の行を持つ図のみ、`findScrollContainer` でスクロールする場所を探す |
+      | 2 | `stickyTopSteps` の工程 | 参加者の行を持つ図のみ、留める位置を求める |
+      | 3 | `attachZoomSteps` の工程 | 倍率を適用する |
+      | 4 | `attachDiagramResize` の工程 | リサイズハンドルを付ける |
+
+      `attachZoomSteps` の `onChange` は、次の工程を返却する。
+
+      | 順 | 種類 | 内容 |
+      | --- | --- | --- |
+      | 1 | 書き込み | `style.maxHeight` を削除する |
+      | 2 | 読み取り | `--mdmark-diagram-max-height` の計算値を取得する |
+      | 3 | 書き込み | 表示する枠の高さと上限を書き換える |
+      | 4 | 読み取り | 参加者の行を留める量を取得する |
+      | 5 | 書き込み | 参加者の行の `transform` と `is-stuck` を書き換える |
+
+      スクロール・画面の大きさの変化・倍率の操作で呼ぶ場合は、同じ工程を `runLayoutSteps` で最後まで進める。
+      全画面のモーダルの図も同じ処理で付ける。
+    args:
+      - name: options
+        type: '{ root: HTMLElement; figure: HTMLElement; placement: TooltipPlacement; attachModal?: AttachModal }'
+        required: true
+        description: 図の範囲の要素・付ける図・図のツールチップを先に出す側・全画面のモーダルに複製した図へ部品の操作を付け直す関数
+    returns:
+      type: LayoutSteps<() => void>
+      description: 付け終えると、付けた操作と監視を解除して開いている全画面を閉じる関数を返却する処理
+    callees:
+      - MOD-1004-1#data_models[LayoutSteps]
+      - MOD-472-234#functions[findScrollContainer]
+      - MOD-472-371#functions[stickyTopSteps]
+      - MOD-472-177#functions[attachZoomSteps]
+      - MOD-472-179#functions[attachDiagramResize]
+      - '#functions[openDiagramDialog]'
+    unit_tests:
+      - name: test_attach_diagram_steps_when_many
+        case: 正常
+        summary: 参加者の行を持つ図へまとめて付けても、計算の回数が図の数に比例せず、行を留める位置が図ごとに決まる
+        condition: 参加者の行を持つ map の図の枠を 2 件と 6 件配置し、`--mdmark-sticky-top` を図ごとに `48px` と `2em` で交互に適用して、それぞれの処理を `runLayoutSteps` でまとめて進める。その後、図ごとに途中までスクロールする
+        mock: なし（回数は CDP の `Performance.getMetrics` の `LayoutCount` で数える）
+        expected: 2 件の場合と 6 件の場合で、付けるときに増えたレイアウトの計算の回数が同じ。スクロールした後の参加者の行の上端が、図ごとの留める位置（±1px）にある
+    refs:
+      - to: IF-472-35
+        item: constraints[map の図をまとめて描く]
+        type: requires
+        when: 関数 `attachDiagramSteps` を変えるときに、インターフェース定義『文書を描く』の制約「map の図をまとめて描く」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[シーケンス図の参加者の行を留める]
+        type: requires
+        when: 関数 `attachDiagramSteps` を変えるときに、インターフェース定義『文書を描く』の制約「シーケンス図の参加者の行を留める」を守っているかを確認する。
 lead: '図の拡大・縮小・移動・全画面の操作の付与を受け持ち、図の表示の操作を変えるときに参照する。'
 tags:
   - name: topic:図
@@ -303,5 +372,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `attachFigureSteps`・`attachBrokenImages`（内部の関数） | 図の操作・付ける・ツールチップ・全画面のボタン・読み込めない画像 | `attachDiagrams` の中の、図 1 つに付ける処理と画像を削除する処理 | `attachDiagrams` の処理を移し、`attachDiagrams` と `attachDiagramSteps` の両方から使用する |
     | `attachWheelZoom`（内部の関数） | wheel・ホイール・拡大 | `attachZoom` の `wheelToScroller`（ホイールを文書かスクロールする祖先へ指定する） | 別に新規作成する。`attachZoom` のホイールは倍率を変えない約束で、`data-wheel-zoom` の図だけ倍率を変える処理は持たない。倍率の変更は `attachZoom` が返却する操作の `ratio`・`setRatio` を使用し、倍率の範囲を拡大・縮小のボタンとそろえる |
+    | `attachDiagramSteps` | 図の操作・付ける・工程・LayoutSteps | `attachDiagrams`（同じファイル） | 図 1 つに付ける処理は `attachDiagrams` と同じ知識のため、内部の 1 つの処理にまとめて両方から使用する。`attachDiagrams` は `root` の中の全ての図を最後まで進めて片付ける関数を返却し、文書の全ての図をまとめる map の図からは途中で止められないため、工程を返却する関数を分ける |
     | `attachRawToggle`（内部の関数） | Raw・mdmark-code-raw・切り替え | コードブロックの Raw のボタン（`code-preview.interact.ts`）・表の元の CSV の切り替え（`table.interact.ts`） | 別に新規作成する。どちらも中身の要素の差し替えが部品ごとに違い、図の枠の表示する枠の `pre` と大きさのノードの `hidden` の切り替えには使用できない。ボタンの外観は `renderCodeRaw` を使用する |

@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as LayoutStepsLogicModule from "../../../../src/shared/layout-steps.logic.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
-import type * as LayoutStepsLogicModule from "../../../../src/table/layout-steps.logic.ts";
 import { renderTableTools } from "../../../../src/table/table.part.ts";
 import type * as TableCodeWrapInteractModule from "../../../../src/table/table-code-wrap.interact.ts";
 import type * as TableWidthInteractModule from "../../../../src/table/table-width.interact.ts";
@@ -14,7 +14,7 @@ const NO_CAP_RATIO = 100;
 const loadLayoutSteps = () =>
   loadSource(
     import.meta.glob<typeof LayoutStepsLogicModule>(
-      "../../../../src/table/layout-steps.logic.ts",
+      "../../../../src/shared/layout-steps.logic.ts",
     ),
   );
 

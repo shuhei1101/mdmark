@@ -1,5 +1,8 @@
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../shared/layout-steps.logic.ts";
 import { removeHiddenText } from "../shared/text.interact.ts";
-import { type LayoutSteps, runLayoutSteps } from "./layout-steps.logic.ts";
 import {
   columnBounds,
   type DistributedColumn,

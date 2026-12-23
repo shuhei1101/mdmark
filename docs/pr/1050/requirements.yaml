@@ -1,0 +1,116 @@
+docs:
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に `npm run docs:reference` で再生成する。モジュール構成設計まで反映した状態で再生成し、差分は無かった
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T15:40:54.209392+00:00'
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描く・本文を差し替える・片付ける流れは変わらない。図の多い文書を描く処理の順を変えるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: run_only
+    detail: 図の配置と外観は変わらない。図を描く処理の順と計測の時点を変えるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: コードブロックの図の外観は変わらない。同じ図の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-43.yaml
+    impact: run_only
+    detail: グラフの描画は変わらない。同じ図の枠の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-18.yaml
+    impact: run_only
+    detail: 構成図の上での再生は変わらない。構成図とシーケンス図を描く順が変わりうるため、連動を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-19.yaml
+    impact: run_only
+    detail: 参加者の強調と並び替えは変わらない。参加者の行を留める位置の計測を変えるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: run_only
+    detail: グループの中へ入る・開閉する操作は変わらない。操作を付ける時点が変わりうるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-40.yaml
+    impact: run_only
+    detail: 図の要素のツールチップは変わらない。操作を付ける時点が変わりうるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-41.yaml
+    impact: run_only
+    detail: 案内の手順の再生は変わらない。手順のバーの幅の計測を変えるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-42.yaml
+    impact: run_only
+    detail: 図の拡大・縮小・移動は変わらない。開いたときの倍率の計測を変えるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-24.yaml
+    impact: run_only
+    detail: 埋め込んだ HTML のチャートは変わらない。同じ図の枠の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-66.yaml
+    impact: run_only
+    detail: 画像の拡大は変わらない。拡大・縮小の処理を共有するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 印刷の外観は変わらない。描いた直後に印刷した場合も全ての図が出ることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: run_only
+    detail: 書き出した HTML を開いて読む流れは変わらない。開いた際に図を描くため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: run_only
+    detail: 見出しへの移動と右側の目次の外観は変わらない。右側の目次の有無の判定を変えるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: アプリの画面で図を描く流れは変わらない。同じ図の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-87.yaml
+    impact: run_only
+    detail: 図を辿って読む流れは変わらない。同じ図の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: アプリの画面で項目を確認する流れは変わらない。同じ図の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-80.yaml
+    impact: run_only
+    detail: コメントの余白の列の配置は変わらない。右側の目次の有無の判定を変えるため、回帰を確認する
+    depends_on: []
+scope_out:
+  - item: 図のタイトルの行数の計測方法と、改行を持たない長い文字の表示の修正
+    reason: 目的が異なる表示の不具合で、#1043 が扱う。今回は計測の時点とまとめ方のみを対象にする
+    plan: '#1043'
+  - item: 図の描画以外（表・色分けなど）の所要時間の短縮
+    reason: 'Issue の要望は図の描画で、表の計測は #1004 で対応済み'
+    plan: none
+  - item: dev-docs の `mdmark-version.ini` の更新
+    reason: 依頼元の dev-docs が、この修正を含むタグが出た後に更新する
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none

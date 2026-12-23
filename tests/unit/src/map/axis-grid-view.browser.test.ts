@@ -2,6 +2,7 @@ import { afterEach, expect, test } from "vitest";
 import type * as AxisGridViewModule from "../../../../src/map/axis-grid-view.ts";
 import type { MapState } from "../../../../src/map/state.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+import { runSteps } from "../../helpers/layout-steps.ts";
 import {
   AXIS_GRID_LINE_BREAKS,
   BLOCK,
@@ -53,15 +54,17 @@ const setUp = async (ranges: Array<{ mermaid: string; data?: string }>) => {
   );
   for (const range of root.querySelectorAll<HTMLElement>(".mdmark-map")) {
     handles.push(
-      attachMapAxisGrid({
-        range,
-        config: resolveConfig({}),
-        options: {
-          args: parseMapArgs("").args,
-          states,
-          today: () => "2026-11-12",
-        },
-      }),
+      runSteps(
+        attachMapAxisGrid({
+          range,
+          config: resolveConfig({}),
+          options: {
+            args: parseMapArgs("").args,
+            states,
+            today: () => "2026-11-12",
+          },
+        }),
+      ),
     );
   }
   return root;

@@ -63,10 +63,12 @@ functions:
 
       `ratio()` は全体が収まる倍率に対する今の倍率の比を返却する。`setRatio(ratio)` は倍率を「全体が収まる倍率 × `ratio`」（下限・上限に収める）にし、表示する枠の中央にあった中身の座標を中央に保つ（図のカスタム要素が描き直す前後で倍率を保つのに使用する）
 
+      付ける処理は `attachZoomSteps` を `runLayoutSteps` で最後まで進める
+
       付けた表示する枠と戻り値を `zoomControlOf` で引けるように登録し、`detach` で登録を削除する
     args:
       - name: options
-        type: '{ viewport: HTMLElement; content: HTMLElement; size: { width: number; height: number }; tools: HTMLElement; onChange?: ({ zoom, fit }: { zoom: number; fit: number }) => void; onPanStart?: () => void; fitHeight?: boolean | (() => boolean); dragIgnore?: string; dragOwner?: string; keyTargets?: HTMLElement[]; percentBase?: "fit" | "content"; fitMin?: number | (() => number); touchPan?: "native" | "pointer"; wheelToScroller?: boolean }'
+        type: '{ viewport: HTMLElement; content: HTMLElement; size: { width: number; height: number }; tools: HTMLElement; onChange?: ({ zoom, fit }: { zoom: number; fit: number }) => LayoutSteps<void> | void; onPanStart?: () => void; fitHeight?: boolean | (() => boolean); dragIgnore?: string; dragOwner?: string; keyTargets?: HTMLElement[]; percentBase?: "fit" | "content"; fitMin?: number | (() => number); touchPan?: "native" | "pointer"; wheelToScroller?: boolean }'
         required: true
         description: 表示する枠・倍率を掛ける中身・中身の大きさ・ボタンを持つ要素（`data-tool` で見分ける）・倍率が変わったときに呼ぶ関数・全体が収まる倍率を高さでも決めるか（既定 `true`。文書の中の図は `false` で幅だけで決める）・ドラッグを始めない要素のセレクタ（押せる要素に加える）・キーを受ける要素（既定は表示する枠とボタンを持つ要素）・倍率の文字の基準（既定 `content`。ライトボックスは画像の大きさを 100% にする）・全体が収まる倍率の下限（既定は下限なし。`attachDiagrams` が図の `data-fit-min` を指定する。関数で指定すると、全体が収まる倍率を求めるたびに呼ぶ）・指の移動の扱い（既定 `pointer`。`attachDiagrams` は `native`）・拡大中のホイールをスクロールする祖先へ指定するか（既定 `false`。`attachDiagrams` は `true`）
     returns:
@@ -74,6 +76,8 @@ functions:
       description: 全体が収まる倍率に戻す関数・今の全体が収まる倍率を返却する関数・倍率を保って下限を再計算する関数・矩形が収まる倍率と位置へ移す関数・倍率を変えずに矩形を中央へ移す関数・倍率の文字を保って中身の大きさを差し替える関数・全体が収まる倍率に対する今の倍率の比を返却する関数・その比の倍率にする関数・付けた操作を削除する関数
     callees:
       - MOD-472-173#functions[fitScale]
+      - '#functions[attachZoomSteps]'
+      - MOD-1004-1#functions[runLayoutSteps]
     unit_tests:
       - name: test_attach_zoom
         case: 正常
@@ -243,7 +247,6 @@ functions:
         condition: 幅 600px の枠に幅 1100 の中身、`percentBase` が `fit`。拡大を 2 回押して `ratio()` を読み、新しい表示する枠に付けた `attachZoom` の `setRatio` に渡す。`setRatio(100)` も呼ぶ
         mock: なし
         expected: '`ratio()` が `1.5625`、新しい枠の倍率の文字が `156%`。`setRatio(100)` の後は上限の `500%`'
-    status: planned
   - name: zoomControlOf
     title: 表示する枠の拡大・縮小の操作を引く
     container: src/shared/zoom.interact.ts
@@ -303,6 +306,61 @@ functions:
         mock: なし
         expected: 中の表示する枠はその要素、外の表示する枠は `document.scrollingElement`
     status: planned
+  - name: attachZoomSteps
+    title: 拡大・縮小の操作を付ける処理を工程に区切る
+    container: src/shared/zoom.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`attachZoom` の付ける処理を `LayoutSteps` で返却する'
+    description: |-
+      倍率を適用する処理は、書き込みと読み取りの工程に区切った 1 つの処理にする。
+      付けるときは次の工程で進め、付けた後のボタン・キー・`ResizeObserver`・`ZoomControl` の関数からは、同じ処理を `runLayoutSteps` で最後まで進める。
+
+      | 順 | 種類 | 内容 |
+      | --- | --- | --- |
+      | 1 | 読み取り | 表示する枠の `clientWidth`・`clientHeight` から、全体が収まる倍率を求める。`ResizeObserver` が前の大きさとして比べる値もここで取得する（倍率を適用した後にスクロールバーが出て枠の幅が変わった場合に、倍率を再計算するため） |
+      | 2 | 書き込み | 中身の `transform`・`--mdmark-zoom`・大きさのノードの幅と高さを書き換える |
+      | 3 | `onChange` の工程 | `onChange` が `LayoutSteps` を返却した場合は、その工程を続けて進める |
+      | 4 | 書き込み | 倍率の文字とボタンの `disabled` を書き換える |
+      | 5 | 読み取り | 表示する枠の `clientHeight` とスクロールの位置を取得する |
+      | 6 | 書き込み | `data-at-fit` を付け外しし、スクロールの位置が左上でない場合のみ左上へ戻す |
+
+      戻り値の `ZoomControl` は、`resize` と同じ処理を `LayoutSteps` で返却する `resizeSteps(size)` も持ち、`resize` はそれを最後まで進める。
+    args:
+      - name: options
+        type: Parameters<typeof attachZoom>[0]
+        required: true
+        description: '`attachZoom` と同じ引数'
+    returns:
+      type: LayoutSteps<ZoomControl>
+      description: 付け終えると、`attachZoom` と同じ `ZoomControl` を返却する処理
+    callees:
+      - MOD-1004-1#data_models[LayoutSteps]
+      - MOD-472-173#functions[fitScale]
+    unit_tests:
+      - name: test_attach_zoom_steps_when_many
+        case: 正常
+        summary: 複数の枠へまとめて付けても、レイアウトの計算の回数が枠の数に比例しない
+        condition: 幅 600px の枠と幅 1100 の中身の組を 2 つと 6 つ配置し、それぞれの処理を `runLayoutSteps` でまとめて進める
+        mock: なし（回数は CDP の `Performance.getMetrics` の `LayoutCount` で数える）
+        expected: 2 つの場合と 6 つの場合で、増えたレイアウトの計算の回数が同じ。どの枠も倍率・`data-at-fit`・ボタンの `disabled` が、`attachZoom` で 1 つのみに付けた場合と同じ
+      - name: test_attach_zoom_steps_when_change_steps
+        case: 正常
+        summary: '`onChange` が返却した工程を進める'
+        condition: 書き込みと読み取りの工程を記録する `LayoutSteps` を返却する `onChange` を指定して付け、拡大のボタンを押す
+        mock: '`onChange`'
+        expected: 付けたときと押したときのそれぞれで、`onChange` の全ての工程が記録される
+      - name: test_attach_zoom_steps_when_resize_steps
+        case: 正常
+        summary: '`resizeSteps` は `resize` と同じ結果にする'
+        condition: 拡大した後の枠で、`resizeSteps` を `runLayoutSteps` で進めた場合と、`resize` を呼んだ場合
+        mock: なし
+        expected: 倍率の文字・中身の大きさ・表示する枠の中央にある中身の座標が、どちらの場合も同じ
+    refs:
+      - to: IF-472-35
+        item: constraints[map の図をまとめて描く]
+        type: requires
+        when: 関数 `attachZoomSteps` を変えるときに、インターフェース定義『文書を描く』の制約「map の図をまとめて描く」を守っているかを確認する。
 lead: '表示ブロックの中身の拡大・縮小・移動（ボタン・キー・ドラッグ・ピンチ・ホイール）を受け持ち、図とライトボックスの拡大・縮小の操作を変えるときに参照する。'
 tags:
   - name: topic:拡大
@@ -310,3 +368,9 @@ tags:
   - name: topic:図
   - name: action:移動
   - name: action:拡大
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `attachZoomSteps` | 拡大・縮小・倍率・工程・LayoutSteps | `attachZoom`（同じファイル） | 付ける処理は `attachZoom` と同じ知識のため、処理を `attachZoomSteps` に移し、`attachZoom` はそれを最後まで進める関数にする。ライトボックスは画像 1 枚ずつ付けるため、`attachZoom` を引き続き使用する |
+    | `ZoomControl` の `resizeSteps` | resize・大きさの差し替え | `ZoomControl` の `resize` | `resize` と同じ処理を工程に区切って返却し、`resize` はそれを最後まで進める。構成図が、測った大きさで再配置する処理を図をまたいでまとめるために使用する |

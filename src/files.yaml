@@ -1113,6 +1113,12 @@ files:
     related:
       - to: MOD-1037-1
         type: implements
+  - path: shared/layout-steps.logic.ts
+    description: 複数の部品（表・図など）の処理を、レイアウトの書き込みの工程と読み取りの工程ごとにまとめて進める処理を受け持ち、部品をまたいで計測をまとめる仕組みを変える際に参照する。
+    tags: [topic:テーブル, topic:レイアウト, topic:図]
+    related:
+      - to: MOD-1004-1
+        type: implements
   - path: figure/figure.part.stories.ts
     description: 部品設計『図表の番号』の状態ごとの Storybook のストーリーを並べ、部品の状態を追加・変更する際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:部品, topic:図表の番号]
@@ -2142,12 +2148,6 @@ files:
     tags: [topic:markdown, topic:構文, tool:markdown-it, topic:テーブル]
     related:
       - to: MOD-472-268
-        type: implements
-  - path: table/layout-steps.logic.ts
-    description: 複数の表の処理を、レイアウトの書き込みの工程と読み取りの工程ごとにまとめて進める処理を受け持ち、表をまたいで計測をまとめる仕組みを変える際に参照する。
-    tags: [topic:テーブル, topic:レイアウト]
-    related:
-      - to: MOD-1004-1
         type: implements
   - path: table/table-print.logic.ts
     description: '印刷の表の「列名: 値」の並びの CSS の規則と、長い半角の単語の判定を受け持ち、印刷の列の多い表の外観を変える際に参照する。'

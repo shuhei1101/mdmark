@@ -182,7 +182,8 @@ functions:
     summary: 描く先の要素に右側の目次を配置して操作を付ける
     description: |-
       描く先の要素の子を本文の列（`div.mdmark-content`）に包み、その後ろに `renderSideToc` の右側の目次を配置する。
-      見出しが無ければ何も配置せず `content` に `el` を返却する。
+      配置したら `el` に属性 `data-mdmark-side-toc`（値は `mode`）を付け、削除する関数で取り除く。
+      見出しが無ければ何も配置せず、属性も付けずに `content` に `el` を返却する。
 
       | 操作 | 動き |
       | --- | --- |
@@ -226,7 +227,7 @@ functions:
       削除する関数は包む前の子の並びへ戻し、位置を決める受け取りを解除する
     kind: 関数
     scope: internal
-    side_effects: '`el` の子を本文の列へ移し、右側の目次の要素を追加し、`state` を書き換える'
+    side_effects: '`el` の子を本文の列へ移し、右側の目次の要素を追加し、`el` に属性を付け、`state` を書き換える'
     args:
       - name: options
         type: '{ el: HTMLElement; mode: SideTocMode; sections: boolean; markdownButtons: boolean; pureMarkdown: () => Promise<PureMarkdownResult>; state: SideTocState }'
@@ -368,6 +369,23 @@ functions:
         condition: 最初の h1 が `返信/の手順` の文書で Markdown でエクスポートを押す
         mock: '`URL.createObjectURL` と `HTMLAnchorElement.prototype.click` を記録する関数に差し替える'
         expected: 押されたリンクの `download` が `返信_の手順.md` で、Blob の種類が `text/markdown`
+      - name: test_attach_side_toc_when_attribute
+        case: 正常
+        summary: 右側の目次がある間のみ、描く先の要素に出し方の属性を付ける
+        condition: 見出しを持つ要素に `mode` が `hover` の場合と `fixed` の場合で付けてから削除する。見出しの無い要素にも付ける
+        mock: なし
+        expected: 付けた後の `data-mdmark-side-toc` が `hover`・`fixed` で、削除した後と見出しの無い要素では属性が無い
+      - name: test_attach_side_toc_when_css_judged_by_attribute
+        case: 正常
+        summary: 右側の目次の有無を `:has()` で判定する規則が CSS に無い
+        condition: '`src/index.css` の全てのセレクタを読み取る'
+        mock: なし
+        expected: 子の要素の右側の目次を調べる `:has(> .mdmark-side-toc)`・`:has(> .mdmark-side-toc[data-mode])` を持つセレクタが 0 件で、`[data-mdmark-side-toc]` を持つセレクタが 1 件以上
+    refs:
+      - to: IF-472-35
+        item: constraints[右側の目次]
+        type: requires
+        when: 関数 `attachSideToc` を変えるときに、インターフェース定義『文書を描く』の制約「右側の目次」を守っているかを確認する。
   - name: markdownFileName
     title: エクスポートのファイルの名前を作る
     container: src/section/side-toc.interact.ts
@@ -404,3 +422,8 @@ tags:
   - name: action:操作
   - name: topic:部品
   - name: action:配置
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `SIDE_TOC_ATTRIBUTE`（内部の定数。描く先の要素に付ける属性の名前） | 属性・data-mdmark・右側の目次・描く先の要素・ATTRIBUTE | `mount.ts` の `COLOR_THEME_ATTRIBUTE`（描く先の要素に付ける、配色の名前の属性） | 別に新規作成する。表す内容が違う。付ける処理と取り除く処理の 2 か所で使用するため、ファイル先頭の定数にする |

@@ -3273,6 +3273,7 @@ flows:
       - '`使用方法` を押した後、`location.hash` が `#使い方` で、`使用方法` の見出しが画面に入っている'
       - ピン止めのボタンを押した後、`aria-pressed` が `true` で、ポインターを本文へ動かしてもパネルが不透明で、本文の列の右端がパネルの左端より左にある
       - ピン止めのボタンをもう一度押した後、`aria-pressed` が `false` で、ポインターを本文へ動かすとパネルが透明になる
+      - 描いた直後、`el` の属性 `data-mdmark-side-toc` の値が `hover`
     test: test_normal_when_side_toc_hovered_and_pinned
   - name: 正常系（右側の目次をキーボードで出す）
     summary: '`hover` の右側の目次を、フォーカスが入っている間だけ出す'
@@ -3315,6 +3316,8 @@ flows:
         description: 正常系（右側の目次をホバーで出してピン止めする）と同じ文書
       - name: Mock
         description: 差し替える依存は無い
+      - name: 出し方を変える Markdown
+        description: '同じ文書の先頭に `<!-- page: {"toc": {"mode": "hover"}} -->` を加えた文書。最後に `update` で差し替える'
     flow: |-
       <!-- map -->
 
@@ -3335,6 +3338,8 @@ flows:
       - 描いた直後、目次を出すボタンが `aria-expanded="false"` とパネルの `id` を指す `aria-controls` を持ち、右端の線が無く、パネルが出ていない
       - 目次を出すボタンを押した後、`aria-expanded` が `true` で、パネルが出て、本文の列の右端がパネルの左端より左にある
       - パネルの項目にフォーカスして Esc を押した後、パネルが出ておらず、`aria-expanded` が `false` で、フォーカスが目次を出すボタンにある
+      - 描いた直後、`el` の属性 `data-mdmark-side-toc` の値が `fixed`
+      - 出し方を変える Markdown へ `update` した後、`el` の属性 `data-mdmark-side-toc` の値が `hover`
     test: test_normal_when_side_toc_fixed
   - name: 正常系（今いるセクションをハイライトする）
     summary: スクロールの位置で今いるセクションを決め、その項目と右端の線だけをハイライトする
@@ -3566,6 +3571,7 @@ flows:
       - '`update` の後、`mdmark-content` の中に前の本文の段落が残っていない'
       - '`destroy` の後、`el` の中が空で、`disconnect` が呼ばれ、`window` をスクロールしても例外が出ない'
       - もう一度 `mount` した後、ピン止めのボタンの `aria-pressed` が `false`
+      - '`update` の後も `el` が属性 `data-mdmark-side-toc` を持ち、`destroy` の後は持たない'
     test: test_normal_when_side_toc_updated_and_destroyed
   - name: 正常系（右側の目次を配置しない）
     summary: 見出しの無い文書と `side-toc` がオフの文書では右側の目次を配置せず、文書のマーカーでオンにした文書では配置する
@@ -3602,6 +3608,8 @@ flows:
       - '`-side-toc` の文書の要素に `mdmark-side-toc` が無く、見出しのアンカーとセクションの開閉のボタンはある'
       - '`+side-toc` の文書の要素に `mdmark-side-toc` があり、項目が `導入`・`使用方法`'
       - どの文書の本文にもマーカーの文字が出ていない
+      - 見出しの無い文書と `-side-toc` の文書の要素に、属性 `data-mdmark-side-toc` が無い
+      - '`+side-toc` の文書の要素を見出しの無い Markdown へ `update` した後、要素に `mdmark-side-toc` も属性 `data-mdmark-side-toc` も無い'
     test: test_normal_when_side_toc_not_placed
   - name: 異常系（知らない出し方・既定の出し方）
     summary: 知らない `side-toc.mode` は例外を投げず `hover` として描く
@@ -14400,6 +14408,101 @@ flows:
         item: constraints[map の図の書き出し]
         type: requires
         when: フロー「正常系（改行を持つ map の図を書き出す）」を変えるときに、制約「map の図の書き出し」に従っているかを確認する。
+  - name: 正常系（図の多い文書を描く）
+    summary: 図の多い文書を描いても、全ての図を非機能要件『図の多い文書の全ての図を描くまでの時間』の上限の中で描く
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。画面と描く先の `div` の幅は 1280px
+      - name: 図を 58 件持つ Markdown
+        description: 見出し・段落・`<!-- map -->` の範囲のシーケンス図（参加者 2 人・メッセージ 5 通）・3 列 12 行の表を 1 つずつ持つセクションを 58 個並べ、末尾に同じ表を 14 個加えた文書（表は 72 個）
+        notes: 'Issue #1041 で計測した文書（シーケンス図 58 件・表 72 件）と同じ規模'
+      - name: 図を 29 件持つ Markdown
+        description: 同じセクションを 29 個並べ、末尾に同じ表を 43 個加えた文書（表は 72 個）
+      - name: 設定
+        description: 指定しない（右側の目次を付ける既定の設定で描く）
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        M->>M: 全ての図の HTML をまとめて入れる
+        M->>M: 全ての図の大きさをまとめて取得する
+        M->>M: 全ての図の倍率と高さをまとめて入れる
+        M->>P: 58 件の図を描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`mount` を呼んでから 58 件の全ての図の範囲が `figure.mdmark-diagram` を持つまでの時間が、非機能要件『図の多い文書の全ての図を描くまでの時間』の上限以内'
+      - '`mount` を呼ぶ前から全ての図を描くまでに増えたレイアウトの計算の回数が、図の数（58）より少ない'
+      - 図 58 件の文書と図 29 件の文書で、増えたレイアウトの計算の回数の差と、スタイルの計算の回数の差が、どちらも図の数の差（29）より少ない。スタイルの計算の回数は、CDP の `Tracing` で記録した `devtools.timeline` の `UpdateLayoutTree` の件数で数える
+      - 58 件の図の表示する枠の幅・高さ・倍率と、手順のバーの `is-dense` の有無が、同じ図を 1 件のみ持つ文書を同じ幅で描いた際と同じ
+    test: test_normal_when_diagram_heavy_document
+  - name: 正常系（全ての種類の図を並べた文書を描く）
+    summary: map のどの種類の図を並べても、レイアウトの計算を図の数だけ繰り返さない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（図の多い文書を描く）と同じ
+      - name: 全ての種類の図を 4 件ずつ持つ Markdown
+        description: '`flowchart`・`sequenceDiagram`・`erDiagram`・`stateDiagram-v2`・`classDiagram`・`architecture-beta`・`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment`・`mindmap`・`gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` の図を、見出しの後に 1 件ずつ、種類ごとに 4 件並べた文書（図は 68 件）。`flowchart` は `<br>` で改行したグループのタイトルとノードの名前を持つ'
+      - name: 全ての種類の図を 2 件ずつ持つ Markdown
+        description: 同じ図を種類ごとに 2 件並べた文書（図は 34 件）
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        M->>M: 種類によらず、全ての図の書き込みと取得をそれぞれまとめる
+        M->>P: 68 件の図を描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 68 件の全ての図の範囲が `figure.mdmark-diagram` を持つ
+      - '`mount` を呼ぶ前から全ての図を描くまでに増えたレイアウトの計算の回数が、図の数（68）より少ない'
+      - 図 68 件の文書と図 34 件の文書で、増えたレイアウトの計算の回数の差と、スタイルの計算の回数の差が、どちらも図の数の差（34）より少ない。スタイルの計算の回数は、正常系（図の多い文書を描く）と同じ方法で数える
+      - 種類ごとに、図の表示する枠の幅・高さ・倍率・スクロールの位置と、ノードの位置と大きさが、同じ図を 1 件のみ持つ文書を同じ幅で描いた際と同じ
+    test: test_normal_when_all_map_kinds_document
+  - name: 正常系（並べたシーケンス図の参加者の行を留める）
+    summary: シーケンス図を並べた文書でも、どの図の参加者の行も、1 件のみを描いた場合と同じ位置に留める
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。画面は 1280x800 で、文書の後ろに高さ 3000px の要素を配置する。ページ全体でスクロールする場合と、`el` を高さ 600px の `overflow-y: auto` の要素の中に配置する場合の 2 通り'
+      - name: 留める位置のずれ
+        description: '描く先の `div` に `--mdmark-sticky-top: calc(2rem + 16px)`（ルートの文字の大きさが 16px で 48px）を適用する場合と、指定しない場合の 2 通り'
+      - name: シーケンス図を 3 件持つ Markdown
+        description: 見出しの後に、参加者 2 人とメッセージ 30 件の `sequenceDiagram` を 1 件ずつ、3 件並べた文書
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        M->>P: 3 件のシーケンス図を描く
+        P->>P: 図の途中までスクロールする
+        M->>P: その図の参加者の行を留める
+      ```
+
+      <!-- /map -->
+    expected:
+      - 図ごとに、図の途中までスクロールした後、その図の参加者の行が `is-stuck` を持ち、上端がスクロールする場所の上端から留める位置のずれ（48px か 0px）の分だけ下（±2px）にある
+      - 3 件のどの図でも、参加者の行の上端とスクロールする場所の上端の間が、同じ図を 1 件のみ持つ文書で同じ量だけ図をスクロールした際と同じ（±1px）
+      - スクロールする前は、どの図の参加者の行も `is-stuck` を持たない
+    test: test_normal_when_multiple_sequence_heads_stuck
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -15413,6 +15516,9 @@ constraints:
     notes: '`src/section/section.interact.ts` の `revealHashTarget` は、タブの中の要素の処理をタブの操作に任せる（受付判断のレビュー）'
   - item: 右側の目次
     constraint: '`side-toc` がオンで、文書に h1〜h3 の見出しが 1 つ以上あるとき、`el` の中を、本文（`render` の HTML）を入れた `div.mdmark-content` と、その右の `aside.mdmark-side-toc` に分ける。
+
+
+      分けている間は `el` に属性 `data-mdmark-side-toc`（値は出し方の `hover`・`fixed`）を付ける。`update` で出し方が変わった場合は値を更新し、`update` で分けなくなった場合と `destroy` では取り除く。CSS は、右側の目次の有無を子の要素ではなくこの属性で判定する。
 
       `aside` には、右端の線（見出しごとの短い線。`aria-hidden`）・目次を出すボタン・パネル（`nav`。タイトル `目次`・ピン止めのボタン・すべて展開とすべて折りたたむのボタン・項目の一覧）を配置する。
 
@@ -16456,6 +16562,21 @@ constraints:
       Mermaid 12.3.0 の表示との違いは次のとおり。クラス図のメンバーは、Mermaid が `<br>` を文字のまま出すが改行する。ガントチャートのタスク名・Git グラフのタグ・`title` は、Mermaid が文字のまま出すが空白にする。section の見出しは、Mermaid が改行するが、高さが固定の 1 行のため空白にする。Git グラフのブランチの名前は、Mermaid が改行するが、ボタンの 1 行のため空白にする。
       ER 図の列の型と名前・クラス図の注釈・ブロック図の入れ子のブロックの ID は、Mermaid の構文が `<br>` を許可しないため対象にしない
     decided_by: SC-472-8#scenarios[正常シナリオ（図の文字を改行する）]
+  - item: map の図をまとめて描く
+    constraint: |-
+      1 回の `mount` で描く全ての map の図は、種類によらず、図の書き込みとレイアウトの値の取得をそれぞれまとめ、スタイルとレイアウトの計算の回数を図の数に比例して増やさない（閉じた折りたたみ・セクションの中の図を除く。ブラウザが折りたたみ・セクションごとに計算する）。
+
+      図の多い文書を描いても、`mount` を呼んでから全ての図を描くまでの時間は、非機能要件『図の多い文書の全ての図を描くまでの時間』の上限に収める。
+
+      全ての図を 1 回の処理で描き、画面に入っていない図の描画を遅らせない。
+
+      まとめて描いた図の配置・大きさ・倍率・スクロールの位置・シーケンス図の参加者の行を留める位置は、1 件のみを描いた場合と同じにする。
+
+      シーケンス図は、`plays_over` で指した構成図を付け終えた後に付ける。
+
+      1 件の図を描く処理が失敗しても、ほかの図は描き終える。失敗した図は、コードブロックを残し、その前に、map の部品のモジュールを読み込めないときと同じ通知ブロックを配置する
+    decided_by: NFR-472-1#requirements[図の多い文書の全ての図を描くまでの時間]
+    notes: 描画を遅らせないため、描いた直後の印刷・ページ内検索・見出しへの移動で、描いていない図は残らない
 test_file: tests/integration/lib/mount.browser.test.ts
 tags:
   - name: action:描画

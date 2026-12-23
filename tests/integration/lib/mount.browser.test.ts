@@ -8875,6 +8875,7 @@ test("test_normal_when_side_toc_hovered_and_pinned", async () => {
       const { aside, content, panel, toggle, pin, rail, linkOf } =
         sideTocOf(el);
       // 検証: 描いた直後
+      expect(el.getAttribute("data-mdmark-side-toc")).toBe("hover");
       expect([...el.children]).toEqual([
         content,
         aside,
@@ -9031,7 +9032,7 @@ test("test_normal_when_side_toc_fixed", async () => {
     run: async () => {
       // 準備
       const el = createElement();
-      await mountTracked({
+      const handle = await mountTracked({
         el,
         opts: {
           markdown: SIDE_TOC_MARKDOWN,
@@ -9040,6 +9041,7 @@ test("test_normal_when_side_toc_fixed", async () => {
       });
       const { content, panel, toggle, rail, linkOf } = sideTocOf(el);
       // 検証: 描いた直後
+      expect(el.getAttribute("data-mdmark-side-toc")).toBe("fixed");
       expect(toggle.getAttribute("aria-expanded")).toBe("false");
       expect(toggle.getAttribute("aria-controls")).toBe(panel.id);
       expect(getComputedStyle(rail).display).toBe("none");
@@ -9057,6 +9059,11 @@ test("test_normal_when_side_toc_fixed", async () => {
       expect(getComputedStyle(panel).display).toBe("none");
       expect(toggle.getAttribute("aria-expanded")).toBe("false");
       expect(document.activeElement).toBe(toggle);
+      // 実行・検証: 出し方を変える Markdown へ update する
+      handle.update({
+        markdown: `<!-- page: {"toc": {"mode": "hover"}} -->\n\n${SIDE_TOC_MARKDOWN}`,
+      });
+      expect(el.getAttribute("data-mdmark-side-toc")).toBe("hover");
     },
   });
 });
@@ -9563,10 +9570,12 @@ test("test_normal_when_side_toc_updated_and_destroyed", async () => {
   expect(after.pin.getAttribute("aria-pressed")).toBe("true");
   expect(el.querySelectorAll("aside.mdmark-side-toc")).toHaveLength(1);
   expect(after.content.textContent).not.toContain("段落 1");
+  expect(el.hasAttribute("data-mdmark-side-toc")).toBe(true);
   // 実行・検証: destroy
   disconnect.mockClear();
   handle.destroy();
   expect(el.innerHTML).toBe("");
+  expect(el.hasAttribute("data-mdmark-side-toc")).toBe(false);
   expect(disconnect).toHaveBeenCalled();
   expect(() => {
     window.scrollTo(0, 100);
@@ -9595,7 +9604,7 @@ test("test_normal_when_side_toc_not_placed", async () => {
         '<!-- features: {"side-toc": false} -->\n\n## 導入\n\n段落\n\n## 使用方法\n\n段落\n',
     },
   });
-  await mountTracked({
+  const handle = await mountTracked({
     el: on,
     opts: {
       markdown:
@@ -9607,6 +9616,9 @@ test("test_normal_when_side_toc_not_placed", async () => {
   expect(plain.querySelector(".mdmark-side-toc, .mdmark-content")).toBeNull();
   expect(plain.querySelector(":scope > p")?.textContent).toBe("段落だけ");
   expect(off.querySelector(".mdmark-side-toc")).toBeNull();
+  for (const target of [plain, off]) {
+    expect(target.hasAttribute("data-mdmark-side-toc")).toBe(false);
+  }
   expect(off.querySelector(".mdmark-anchor")).not.toBeNull();
   expect(off.querySelector(".mdmark-section-toggle")).not.toBeNull();
   expect(
@@ -9621,6 +9633,12 @@ test("test_normal_when_side_toc_not_placed", async () => {
   for (const target of [plain, off, on]) {
     expect(target.textContent).not.toContain("features");
   }
+  // 実行・検証: 見出しの無い Markdown へ update する
+  handle.update({
+    markdown: '<!-- features: {"side-toc": true} -->\n\n段落だけ\n',
+  });
+  expect(on.querySelector(".mdmark-side-toc")).toBeNull();
+  expect(on.hasAttribute("data-mdmark-side-toc")).toBe(false);
 });
 
 // 知らない side-toc.mode は例外を投げず hover として描く（異常系（知らない出し方・既定の出し方））
@@ -27260,6 +27278,531 @@ test("test_normal_when_large_table_heavy_document_column_widths", {
     },
   });
 });
+
+/** シーケンス図 58 件・表 72 個の文書を描き、全ての図を描くまでの時間の上限（ミリ秒） */
+const DIAGRAM_HEAVY_DOCUMENT_DRAW_MS = 7000;
+/** 図の多い文書のシーケンス図の数 */
+const HEAVY_DIAGRAM_COUNT = 58;
+/** 図の多い文書の表の数（図の数によらず同じ数にする） */
+const HEAVY_DIAGRAM_TABLE_COUNT = 72;
+
+/** 図の多い文書に並べる、参加者 2 人・メッセージ 5 通のシーケンス図の map の範囲 */
+const HEAVY_SEQUENCE = mapRange({
+  mermaid: [
+    "sequenceDiagram",
+    "  participant P as 利用側のページ",
+    "  participant M as mdmark",
+    "  P->>M: mount({ el, markdown })",
+    "  M->>M: Markdown を解析する",
+    "  M->>M: 許可していない要素を削除する",
+    "  M->>P: 本文を描く",
+    "  M-->>P: { update, destroy }",
+    "",
+  ].join("\n"),
+});
+
+/** 図の多い文書に並べる、3 列 12 行の表 */
+const HEAVY_DIAGRAM_TABLE = [
+  '<!-- table: {"kind": "data"} -->',
+  "",
+  "| 名前 | 型 | 説明 |",
+  "| --- | --- | --- |",
+  ...Array.from(
+    { length: 12 },
+    (...[, index]) =>
+      `| name${String(index)} | string | 項目 ${String(index)} の説明 |`,
+  ),
+  "",
+  "<!-- /table -->",
+  "",
+].join("\n");
+
+/** 見出し・段落・シーケンス図・表のセクションを `diagrams` 個並べ、表が `tables` 個になるまで末尾に表を加えた Markdown */
+const diagramHeavyMarkdown = ({
+  diagrams,
+  tables,
+}: {
+  diagrams: number;
+  tables: number;
+}): string => {
+  return [
+    ...Array.from({ length: diagrams }, (...[, index]) =>
+      [
+        `## 図 ${String(index + 1)}`,
+        "",
+        "本文の段落。",
+        "",
+        HEAVY_SEQUENCE,
+        HEAVY_DIAGRAM_TABLE,
+      ].join("\n"),
+    ),
+    ...Array.from(
+      { length: tables - diagrams },
+      () => `本文の段落。\n\n${HEAVY_DIAGRAM_TABLE}`,
+    ),
+  ].join("\n");
+};
+
+/** 全ての map の範囲が図の枠を持つまで待ち、範囲ごとの図の枠を返却する */
+const waitForMapFigures = async ({
+  el,
+  count,
+}: {
+  el: HTMLElement;
+  count: number;
+}): Promise<HTMLElement[]> => {
+  await vi.waitFor(
+    () => {
+      expect(
+        el.querySelectorAll(
+          'div.mdmark-map figure.mdmark-diagram[data-diagram="map"]',
+        ),
+      ).toHaveLength(count);
+    },
+    { timeout: 30_000, interval: 5 },
+  );
+  const ranges = [...el.querySelectorAll<HTMLElement>("div.mdmark-map")];
+  expect(ranges).toHaveLength(count);
+  return ranges.map((range) =>
+    find({ type: HTMLElement, el: range, selector: "figure.mdmark-diagram" }),
+  );
+};
+
+/** トレースのイベントの引数 `args.{key}`（オブジェクトでなければ空） */
+const traceArgsOf = ({
+  event,
+  key,
+}: {
+  event: Record<string, unknown>;
+  key: string;
+}): Record<string, unknown> => {
+  const args = event["args"];
+  const data = isRecord(args) ? args[key] : undefined;
+  return isRecord(data) ? data : {};
+};
+
+/** このテストのフレームのイベントを見分ける、`console.timeStamp` の文字 */
+const OWN_FRAME_MARK = "own-frame";
+
+/** `run` の間にこのページのフレームで起きた、スタイルの計算（トレースの `UpdateLayoutTree`）とレイアウトの計算の回数を数える */
+const countCalculations = async (
+  run: () => Promise<void>,
+): Promise<{ styles: number; layouts: number }> => {
+  const events: Record<string, unknown>[] = [];
+  const session = cdp();
+  const collect = ({ value }: { value: Record<string, unknown>[] }): void => {
+    events.push(...value);
+  };
+  let complete = (): void => {};
+  const completed = new Promise<void>((resolve) => {
+    complete = resolve;
+  });
+  const onComplete = (): void => {
+    complete();
+  };
+  // `once` は Vitest が登録を解除しないため、`on` と `off` を使用する
+  session.on("Tracing.dataCollected", collect);
+  session.on("Tracing.tracingComplete", onComplete);
+  const layoutsBefore = await layoutCount();
+  await session.send("Tracing.start", {
+    transferMode: "ReportEvents",
+    traceConfig: { includedCategories: ["devtools.timeline"] },
+  });
+  let layouts = 0;
+  try {
+    // 同時に実行しているほかのファイルのフレームを数えないよう、このフレームの ID を記録する
+    console.timeStamp(OWN_FRAME_MARK);
+    await run();
+    await nextFrames();
+    layouts = (await layoutCount()) - layoutsBefore;
+  } finally {
+    await session.send("Tracing.end");
+    await completed;
+    session.off("Tracing.dataCollected", collect);
+    session.off("Tracing.tracingComplete", onComplete);
+  }
+  const mark = events
+    .filter(({ name }) => name === "TimeStamp")
+    .map((event) => traceArgsOf({ event, key: "data" }))
+    .find(({ message }) => message === OWN_FRAME_MARK);
+  const frame = defined(mark)["frame"];
+  expect(isString(frame)).toBe(true);
+  const styles = events.filter(
+    (event) =>
+      event["name"] === "UpdateLayoutTree" &&
+      traceArgsOf({ event, key: "beginData" })["frame"] === frame,
+  ).length;
+  // 数え方が有効なことの確認: 文書を描くと必ず計算が起きる
+  expect(styles).toBeGreaterThan(0);
+  expect(layouts).toBeGreaterThan(0);
+  return { styles, layouts };
+};
+
+/** 幅 1280px の描く先の要素に文書を描いて `read` を呼び、描く間の計算の回数と所要時間を添えて返却する。終わったら文書を片付ける */
+const drawMapDocument = async <T>({
+  markdown,
+  count,
+  read,
+}: {
+  markdown: string;
+  count: number;
+  read: (figures: HTMLElement[]) => T;
+}): Promise<{
+  result: T;
+  elapsed: number;
+  styles: number;
+  layouts: number;
+}> => {
+  const el = createElement();
+  el.style.width = "1280px";
+  await loadBuilt();
+  let figures: HTMLElement[] = [];
+  let elapsed = 0;
+  const mounted: MountHandle[] = [];
+  const counts = await countCalculations(async () => {
+    const start = performance.now();
+    mounted.push(await mountTracked({ el, opts: { markdown } }));
+    figures = await waitForMapFigures({ el, count });
+    elapsed = performance.now() - start;
+  });
+  const result = read(figures);
+  for (const handle of mounted) {
+    handle.destroy();
+  }
+  el.remove();
+  return { result, elapsed, ...counts };
+};
+
+/** 図の表示する枠の幅と高さ・中身の倍率・スクロールの位置と、手順のバーの `is-dense` の有無（バーが無ければ `undefined`） */
+const mapFrameState = (figure: HTMLElement) => {
+  const viewport = find({
+    type: HTMLElement,
+    el: figure,
+    selector: ".mdmark-diagram-viewport",
+  });
+  const stage = find({
+    type: HTMLElement,
+    el: figure,
+    selector: ".mdmark-diagram-stage",
+  });
+  return {
+    width: viewport.clientWidth,
+    height: viewport.clientHeight,
+    transform: stage.style.transform,
+    left: viewport.scrollLeft,
+    top: viewport.scrollTop,
+    dense: figure.parentElement
+      ?.querySelector(".map-band-steps")
+      ?.classList.contains("is-dense"),
+  };
+};
+
+// 図の多い文書を描いても、全ての図を上限の時間の中で描き、計算の回数を図の数に比例して増やさない（正常系（図の多い文書を描く））
+test("test_normal_when_diagram_heavy_document", {
+  timeout: LARGE_TEST_TIMEOUT_MS,
+}, async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 準備: map の部品のモジュールの読み込みも兼ねて、1 件のみの文書を先に描く
+      const half = HEAVY_DIAGRAM_COUNT / 2;
+      const single = await drawMapDocument({
+        markdown: diagramHeavyMarkdown({ diagrams: 1, tables: 1 }),
+        count: 1,
+        read: (figures) => figures.map(mapFrameState),
+      });
+      // 実行
+      const fewer = await drawMapDocument({
+        markdown: diagramHeavyMarkdown({
+          diagrams: half,
+          tables: HEAVY_DIAGRAM_TABLE_COUNT,
+        }),
+        count: half,
+        read: (figures) => figures.length,
+      });
+      const heavy = await drawMapDocument({
+        markdown: diagramHeavyMarkdown({
+          diagrams: HEAVY_DIAGRAM_COUNT,
+          tables: HEAVY_DIAGRAM_TABLE_COUNT,
+        }),
+        count: HEAVY_DIAGRAM_COUNT,
+        read: (figures) => ({
+          tables: defined(figures[0])
+            .closest(".mdmark")
+            ?.querySelectorAll("table").length,
+          states: figures.map(mapFrameState),
+        }),
+      });
+      // 検証
+      expect(heavy.result.tables).toBe(HEAVY_DIAGRAM_TABLE_COUNT);
+      expect(heavy.elapsed).toBeLessThanOrEqual(DIAGRAM_HEAVY_DOCUMENT_DRAW_MS);
+      expect(heavy.layouts).toBeLessThan(HEAVY_DIAGRAM_COUNT);
+      expect(heavy.layouts - fewer.layouts).toBeLessThan(half);
+      expect(heavy.styles - fewer.styles).toBeLessThan(half);
+      // 検証: どの図も、同じ図を 1 件のみ持つ文書と同じ
+      expect(heavy.result.states).toEqual(
+        Array.from({ length: HEAVY_DIAGRAM_COUNT }, () => single.result[0]),
+      );
+    },
+  });
+});
+
+/** `<br>` で改行したグループのタイトルとノードの名前を持つ構成図 */
+const BREAK_FLOW = [
+  "flowchart LR",
+  '  subgraph g ["受付<br>窓口"]',
+  '    a["問い合わせ<br>の<br>受け取り"]',
+  "  end",
+  '  a --> b["記録"]',
+  "",
+].join("\n");
+
+/** map の全ての種類の図 */
+const ALL_MAP_KINDS: Record<string, string> = {
+  flowchart: BREAK_FLOW,
+  sequenceDiagram: MAP_SEQUENCE,
+  erDiagram: MAP_ER,
+  "stateDiagram-v2": MAP_STATE,
+  classDiagram: MAP_CLASS,
+  "architecture-beta": MAP_ARCH,
+  C4Context: MAP_C4,
+  C4Container: MAP_C4_CONTAINER,
+  C4Component: MAP_C4_COMPONENT,
+  C4Dynamic: MAP_C4_DYNAMIC,
+  C4Deployment: MAP_C4_DEPLOYMENT,
+  mindmap: MAP_MINDMAP,
+  gantt: MAP_GANTT,
+  timeline: MAP_TIMELINE,
+  gitGraph: MAP_GIT_GRAPH,
+  journey: MAP_JOURNEY,
+  "block-beta": MAP_BLOCK,
+};
+
+/** 種類ごとに `copies` 件の図を、見出しの後に 1 件ずつ並べた Markdown */
+const mapKindsMarkdown = ({
+  mermaids,
+  copies,
+}: {
+  mermaids: string[];
+  copies: number;
+}): string => {
+  return mermaids
+    .flatMap((mermaid) => Array.from({ length: copies }, () => mermaid))
+    .map(
+      (...[mermaid, index]) =>
+        `## 図 ${String(index + 1)}\n\n${mapRange({ mermaid })}`,
+    )
+    .join("\n");
+};
+
+/** 図の中のノード・参加者ごとの、図の中身の左上からの位置と大きさ */
+const mapNodeRects = (figure: HTMLElement): number[][] => {
+  const stage = find({
+    type: HTMLElement,
+    el: figure,
+    selector: ".mdmark-diagram-stage",
+  });
+  const base = stage.getBoundingClientRect();
+  return [
+    ...stage.querySelectorAll(
+      "[data-node], .map-participant[data-participant]",
+    ),
+  ].map((node) => {
+    const rect = node.getBoundingClientRect();
+    return [
+      rect.left - base.left,
+      rect.top - base.top,
+      rect.width,
+      rect.height,
+    ];
+  });
+};
+
+/** 2 つの図のノードの位置と大きさの差の最大（px） */
+const maxRectGap = ({
+  actual,
+  expected,
+}: {
+  actual: number[][];
+  expected: number[][];
+}): number => {
+  return Math.max(
+    ...actual.flatMap((...[rect, node]) =>
+      rect.map((...[value, side]) =>
+        Math.abs(value - defined(expected[node]?.[side])),
+      ),
+    ),
+  );
+};
+
+// map のどの種類の図を並べても、計算の回数を図の数に比例して増やさず、1 件のみを描いた場合と同じ配置で描く（正常系（全ての種類の図を並べた文書を描く））
+test("test_normal_when_all_map_kinds_document", {
+  timeout: LARGE_TEST_TIMEOUT_MS,
+}, async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 準備: 種類ごとに 1 件のみの文書を描く
+      const kinds = Object.keys(ALL_MAP_KINDS);
+      const mermaids = Object.values(ALL_MAP_KINDS);
+      const readAll = (figures: HTMLElement[]) =>
+        figures.map((figure) => ({
+          frame: mapFrameState(figure),
+          rects: mapNodeRects(figure),
+        }));
+      const singles: ReturnType<typeof readAll> = [];
+      for (const mermaid of mermaids) {
+        const { result } = await drawMapDocument({
+          markdown: mapKindsMarkdown({ mermaids: [mermaid], copies: 1 }),
+          count: 1,
+          read: readAll,
+        });
+        singles.push(...result);
+      }
+      // 実行
+      const [fewCopies, manyCopies] = [2, 4] as const;
+      const fewer = await drawMapDocument({
+        markdown: mapKindsMarkdown({ mermaids, copies: fewCopies }),
+        count: kinds.length * fewCopies,
+        read: readAll,
+      });
+      const many = await drawMapDocument({
+        markdown: mapKindsMarkdown({ mermaids, copies: manyCopies }),
+        count: kinds.length * manyCopies,
+        read: readAll,
+      });
+      // 検証
+      expect(many.result).toHaveLength(68);
+      expect(many.layouts).toBeLessThan(many.result.length);
+      const added = many.result.length - fewer.result.length;
+      expect(many.layouts - fewer.layouts).toBeLessThan(added);
+      expect(many.styles - fewer.styles).toBeLessThan(added);
+      // 検証: どの図も、同じ図を 1 件のみ持つ文書と同じ
+      for (const [index, actual] of many.result.entries()) {
+        const at = Math.floor(index / manyCopies);
+        const label = `${String(kinds[at])} の ${String(index + 1)} 件目の図`;
+        const single = defined(singles[at]);
+        expect(actual.frame, label).toEqual(single.frame);
+        expect(single.rects.length, label).toBeGreaterThan(0);
+        expect(actual.rects, label).toHaveLength(single.rects.length);
+        expect(
+          maxRectGap({ actual: actual.rects, expected: single.rects }),
+          label,
+        ).toBeLessThanOrEqual(0.5);
+      }
+    },
+  });
+});
+
+/** 見出しの後に、参加者 2 人・メッセージ 30 件のシーケンス図を 1 件ずつ、`count` 件並べた Markdown */
+const longSequencesMarkdown = (count: number): string => {
+  const mermaid = [
+    "sequenceDiagram",
+    "  participant A as 利用側",
+    "  participant B as mdmark",
+    ...Array.from(
+      { length: 30 },
+      (...[, index]) => `  A->>B: 手順 ${String(index + 1)}`,
+    ),
+    "",
+  ].join("\n");
+  return mapKindsMarkdown({ mermaids: [mermaid], copies: count });
+};
+
+/** 参加者の行を留める確認の、スクロールする場所と留める位置のずれ */
+type HeadsPlace = { inScroller: boolean; stickyTop: string | undefined };
+
+/** `count` 件のシーケンス図を描き、図ごとに途中までスクロールしたときの、スクロールする場所の上端から参加者の行の上端までの距離（px）を返却する */
+const measureStuckHeads = async ({
+  count,
+  place: { inScroller, stickyTop },
+}: {
+  count: number;
+  place: HeadsPlace;
+}): Promise<number[]> => {
+  const host = createElement();
+  if (inScroller) {
+    host.style.cssText = "height: 600px; overflow-y: auto";
+  }
+  const el = document.createElement("div");
+  if (stickyTop !== undefined) {
+    el.style.setProperty("--mdmark-sticky-top", stickyTop);
+  }
+  const spacer = document.createElement("div");
+  spacer.style.height = "3000px";
+  host.append(el, spacer);
+  const handle = await mountTracked({
+    el,
+    opts: { markdown: longSequencesMarkdown(count) },
+  });
+  const targets = (await waitForMapFigures({ el, count })).map((figure) => ({
+    viewport: find({
+      type: HTMLElement,
+      el: figure,
+      selector: ".mdmark-diagram-viewport",
+    }),
+    heads: find({
+      type: HTMLElement,
+      el: figure,
+      selector: ".mdmark-diagram-seq-heads",
+    }),
+  }));
+  const areaTop = (): number =>
+    inScroller ? host.getBoundingClientRect().top : 0;
+  await nextFrames();
+  // 検証: スクロールする前は、どの図の参加者の行も留めていない
+  expect(
+    targets.map(({ heads }) => heads.classList.contains("is-stuck")),
+  ).toEqual(targets.map(() => false));
+  const gaps: number[] = [];
+  for (const { viewport, heads } of targets) {
+    // 表示する枠の上端を、スクロールする場所の上端より 100px 上に出す
+    (inScroller ? host : window).scrollBy(
+      0,
+      viewport.getBoundingClientRect().top - areaTop() + 100,
+    );
+    await vi.waitFor(() => {
+      expect(heads.classList.contains("is-stuck")).toBe(true);
+    });
+    await nextFrames();
+    gaps.push(heads.getBoundingClientRect().top - areaTop());
+  }
+  handle.destroy();
+  host.remove();
+  window.scrollTo(0, 0);
+  return gaps;
+};
+
+// シーケンス図を並べた文書でも、どの図の参加者の行も、1 件のみを描いた場合と同じ位置に留める（正常系（並べたシーケンス図の参加者の行を留める））
+test("test_normal_when_multiple_sequence_heads_stuck", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      for (const inScroller of [false, true]) {
+        for (const { stickyTop, offset } of [
+          { stickyTop: "calc(2rem + 16px)", offset: 48 },
+          { stickyTop: undefined, offset: 0 },
+        ]) {
+          const label = `${inScroller ? "overflow-y: auto の要素" : "ページ全体"}・ずれ ${String(offset)}px`;
+          const place = { inScroller, stickyTop };
+          // 準備: 1 件のみの文書
+          const [single] = itemsOf({
+            list: await measureStuckHeads({ count: 1, place }),
+            count: 1,
+          });
+          // 実行
+          const gaps = await measureStuckHeads({ count: 3, place });
+          // 検証
+          expect(gaps, label).toHaveLength(3);
+          for (const gap of gaps) {
+            expect(Math.abs(gap - offset), label).toBeLessThanOrEqual(2);
+            expect(Math.abs(gap - single), label).toBeLessThanOrEqual(1);
+          }
+        }
+      }
+    },
+  });
+}, 60_000);
 
 /** 用語と脚注を含む列の幅の確認の、用語の意味と脚注の定義の文 */
 const HIDDEN_TIP_TEXT = fullWidth(100);
