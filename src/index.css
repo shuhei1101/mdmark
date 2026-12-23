@@ -4715,6 +4715,13 @@
           padding-inline: 0.5em;
           white-space: normal;
         }
+
+        /* 印刷に必要な幅を測っていない表: 長い単語も紙の幅に収めるため、任意の位置で折り返す */
+        &:not([data-print-width]) :is(th, td),
+        &:not([data-print-width]) :is(th, td) :not(pre, pre *) {
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
       }
 
       /* 印刷に必要な幅を測った表を包む要素: 「列名: 値」の並びに切り替える幅の判定の基準にする。中身の幅が親へ伝わらないため、測った幅を中身の幅の代わりにする */
@@ -4895,15 +4902,20 @@
       /* セル: 罫線を削除し、値の統一を列の配置の class より強い指定で左に戻す */
       td,
       td[class],
-      tbody th[scope="row"] {
+      tbody th {
         padding: 0.15em 0;
         border: 0;
         text-align: start;
       }
 
+      /* 列の配置の class を持つ行見出し: 値のセルと同じく左に戻す */
+      tbody th[class] {
+        text-align: start;
+      }
+
       /* セルの前の列名（data-label は描くときに見出し行から写す） */
       td::before,
-      tbody th[scope="row"]::before {
+      tbody th::before {
         display: block;
         color: var(--mdmark-color-muted);
         content: attr(data-label);
