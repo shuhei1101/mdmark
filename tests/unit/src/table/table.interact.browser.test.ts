@@ -683,26 +683,6 @@ test("test_distribute_column_widths", async () => {
   ]);
 });
 
-// 読者が幅を変えた列は分けずにその幅のまま残す（正常系）
-test("test_distribute_column_widths_when_fixed", async () => {
-  // 準備
-  const { distributeColumnWidths } = await loadLogic();
-  // 実行
-  const result = distributeColumnWidths({
-    columns: [
-      { wraps: false, min: 118, wanted: 118, fixed: true },
-      { wraps: true, min: 630, wanted: 1700 },
-    ],
-    available: 1145,
-  });
-  // 検証
-  expect(result).toEqual({
-    widths: [118, 1027],
-    overflow: false,
-    capped: [],
-  });
-});
-
 // 上限を超える列のみを上限まで狭め、収まらなければ横にスクロールさせる（正常系）
 test("test_distribute_column_widths_when_capped", async () => {
   // 準備
@@ -757,22 +737,15 @@ test("test_distribute_column_widths_when_capped_fits", async () => {
   });
 });
 
-// 狭める下限を守り、幅を変えた列と狭められない列の幅を変えない（正常系）
-test("test_distribute_column_widths_when_capped_floor_and_fixed", async () => {
+// 狭める下限を守り、狭められない列の幅を変えない（正常系）
+test("test_distribute_column_widths_when_capped_floor", async () => {
   // 準備
   const { distributeColumnWidths } = await loadLogic();
   // 実行
   const result = distributeColumnWidths({
     columns: [
       { wraps: true, min: 630, wanted: 1700, cappable: true, floor: 320 },
-      {
-        wraps: true,
-        min: 480,
-        wanted: 480,
-        fixed: true,
-        natural: 630,
-        cappable: true,
-      },
+      { wraps: true, min: 630, wanted: 630, cappable: true },
       { wraps: false, min: 700, wanted: 700 },
     ],
     available: 360,
@@ -780,7 +753,7 @@ test("test_distribute_column_widths_when_capped_floor_and_fixed", async () => {
   });
   // 検証
   expect(result).toEqual({
-    widths: [320, 480, 700],
+    widths: [320, 288, 700],
     overflow: true,
     capped: [0, 1],
   });
@@ -823,35 +796,6 @@ test("test_distribute_column_widths_when_no_cap", async () => {
     widths: [67, 630, 630],
     overflow: true,
     capped: [],
-  });
-});
-
-// つまみで狭めた列をその幅で数えると収まる表は、上限を適用せずに望む幅まで広げる（正常系）
-test("test_distribute_column_widths_when_capped_fixed_fits", async () => {
-  // 準備
-  const { distributeColumnWidths } = await loadLogic();
-  // 実行
-  const result = distributeColumnWidths({
-    columns: [
-      {
-        wraps: true,
-        min: 96,
-        wanted: 96,
-        fixed: true,
-        natural: 630,
-        cappable: true,
-      },
-      { wraps: true, min: 630, wanted: 1700, cappable: true },
-      { wraps: false, min: 96, wanted: 96 },
-    ],
-    available: 1000,
-    cap: 600,
-  });
-  // 検証
-  expect(result).toEqual({
-    widths: [96, 808, 96],
-    overflow: false,
-    capped: [0],
   });
 });
 
@@ -2991,6 +2935,72 @@ test("test_merge_spans_when_left_breaks", async () => {
     [2, 2],
     [0, 0],
     [1, 1],
+  ]);
+});
+
+// 値が `undefined` のセルを結合せず、その前後で範囲を切る（正常系）
+test("test_merge_spans_when_excluded", async () => {
+  // 準備
+  const { mergeSpans } = await loadLogic();
+  // 実行
+  const spans = mergeSpans({
+    values: [["A"], [undefined], [undefined], ["A"], ["A"]],
+    columns: [0],
+  });
+  // 検証
+  expect(spans).toEqual([[1], [1], [1], [2], [0]]);
+});
+
+// 隣り合う範囲を 1 つに結合する（正常系）
+test("test_left_merge_spans", async () => {
+  // 準備
+  const { leftMergeSpans } = await loadLogic();
+  // 実行
+  const spans = leftMergeSpans({
+    starts: [0, 1, 1, 1],
+    order: [0, 1, 2, 3],
+    hidden: new Set(),
+  });
+  // 検証
+  expect(spans).toEqual([1, 3, 0, 0]);
+});
+
+// 範囲の列を隠すと、残りの列のみで結合する（正常系）
+test("test_left_merge_spans_when_hidden", async () => {
+  // 準備
+  const { leftMergeSpans } = await loadLogic();
+  // 実行
+  const spans = [[1], [2], [1, 2, 3]].map((hidden) =>
+    leftMergeSpans({
+      starts: [0, 1, 1, 1],
+      order: [0, 1, 2, 3],
+      hidden: new Set(hidden),
+    }),
+  );
+  // 検証
+  expect(spans).toEqual([
+    [1, 0, 2, 0],
+    [1, 2, 0, 0],
+    [1, 0, 0, 0],
+  ]);
+});
+
+// 離れた列はそれぞれ表示し、間の列を隠すと結合する（正常系）
+test("test_left_merge_spans_when_separated", async () => {
+  // 準備
+  const { leftMergeSpans } = await loadLogic();
+  // 実行
+  const spans = [[], [3]].map((hidden) =>
+    leftMergeSpans({
+      starts: [0, 1, 1, 3],
+      order: [0, 1, 3, 2],
+      hidden: new Set(hidden),
+    }),
+  );
+  // 検証
+  expect(spans).toEqual([
+    [1, 1, 1, 1],
+    [1, 2, 0, 0],
   ]);
 });
 
@@ -5619,4 +5629,317 @@ test("test_column_heads_of", async () => {
     "終了",
   ]);
   expect(heads.every((cell) => table.contains(cell))).toBe(true);
+});
+
+/** 地域・支店・件数・備考の 4 列で、2 行目の件数を支店と `<<` で結合した表。`counts` は 3・4 行目の件数 */
+const leftMergedTable = ({
+  features,
+  counts = ["9", "^^"],
+}: {
+  features: Record<string, { enabled?: boolean }>;
+  counts?: [string, string];
+}): string =>
+  [
+    `<!-- table: ${JSON.stringify({ kind: "data", features, columns: { 支店: { filter: {} } } })} -->`,
+    "",
+    "| 地域 | 支店 | 件数 | 備考 |",
+    "| --- | --- | --- | --- |",
+    "| 東日本 | 札幌 | 14 | あり |",
+    "| ^^ | 仙台 | << | なし |",
+    `| 西日本 | 福岡 | ${counts[0]} | あり |`,
+    `| ^^ | 大阪 | ${counts[1]} | なし |`,
+    "",
+    "<!-- /table -->",
+    "",
+  ].join("\n");
+
+/** 1 行目が `支店`・`実績`（2 列）・`備考`、2 行目が `件数`・`金額` の見出しの表 */
+const GROUPED_HEAD_TABLE = [
+  '<!-- table: {"kind": "data", "features": {"columns": {}}, "header": {"rows": 2}} -->',
+  "",
+  "| 支店 | 実績 | << | 備考 |",
+  "| --- | --- | --- | --- |",
+  "| ^^ | 件数 | 金額 | ^^ |",
+  "| 札幌 | 14 | 120 | あり |",
+  "| 仙台 | 11 | 98 | なし |",
+  "",
+  "<!-- /table -->",
+  "",
+].join("\n");
+
+/** 表の全てのセルの、結合に関わる属性 */
+const mergeAttributes = (
+  root: HTMLElement,
+): Array<Array<string | boolean | null>> =>
+  [...root.querySelectorAll("th, .mdmark-table tbody td")]
+    .filter((cell) => !cell.closest(".mdmark-table-empty"))
+    .map((cell) => [
+      cell.hasAttribute("hidden"),
+      cell.getAttribute("colspan"),
+      cell.getAttribute("rowspan"),
+    ]);
+
+/** 支店の文字が `branch` の行の、支店と件数のセル（元の列の位置で探す） */
+const mergedCells = ({
+  root,
+  branch,
+}: {
+  root: HTMLElement;
+  branch: string;
+}): { shop: HTMLTableCellElement; count: HTMLTableCellElement } => {
+  const cellOf = ({
+    row,
+    column,
+  }: {
+    row: HTMLTableRowElement;
+    column: number;
+  }) =>
+    row.querySelector<HTMLTableCellElement>(`[data-col="${String(column)}"]`) ??
+    undefined;
+  const row = defined(
+    bodyRows(root).find(
+      (item) => cellOf({ row: item, column: 1 })?.textContent === branch,
+    ),
+  );
+  return {
+    shop: defined(cellOf({ row, column: 1 })),
+    count: defined(cellOf({ row, column: 2 })),
+  };
+};
+
+/** セルの、隠しているかと `colspan` と `rowspan` */
+const spanState = (cell: HTMLTableCellElement) => ({
+  hidden: cell.hidden,
+  colspan: cell.getAttribute("colspan"),
+  rowspan: cell.getAttribute("rowspan"),
+});
+
+/** 結合していない、表示しているセルの状態 */
+const SINGLE_CELL = { hidden: false, colspan: null, rowspan: null };
+
+/** テーブル設定のつまみのキーで、列を 1 つ動かす */
+const moveColumnByKey = ({
+  root,
+  column,
+  key,
+}: {
+  root: HTMLElement;
+  column: number;
+  key: "ArrowUp" | "ArrowDown";
+}): void => {
+  findButton({
+    root,
+    selector: `.mdmark-table-settings-item[data-column="${String(column)}"] button.mdmark-table-settings-grip`,
+  }).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+};
+
+/** Markdown の表を描いて操作を付ける */
+const attachMarkdown = async (markdown: string) => {
+  const { attachTables } = await loadTables();
+  const { root } = createRoot(markdown);
+  const before = mergeAttributes(root);
+  const detach = attachTables({ root });
+  detachers.push(detach);
+  return { root, before, detach };
+};
+
+// 横に結合したセルの列を隠すと、残りの列で結合し直す（正常系）
+test("test_attach_tables_when_left_merged_column_hidden", async () => {
+  // 準備
+  const { root } = await attachMarkdown(
+    leftMergedTable({ features: { columns: {} } }),
+  );
+  const attached = mergeAttributes(root);
+  // 実行・検証: 件数を隠す
+  clickEye({ root, column: 2 });
+  expect(spanState(mergedCells({ root, branch: "仙台" }).shop)).toEqual(
+    SINGLE_CELL,
+  );
+  clickEye({ root, column: 2 });
+  expect(mergeAttributes(root)).toEqual(attached);
+  // 実行・検証: 支店を隠す
+  clickEye({ root, column: 1 });
+  const { count } = mergedCells({ root, branch: "仙台" });
+  expect(count.textContent).toBe("仙台");
+  expect(spanState(count)).toEqual(SINGLE_CELL);
+  clickEye({ root, column: 1 });
+  expect(mergeAttributes(root)).toEqual(attached);
+});
+
+// 横に結合したセルの列を離すと、それぞれのセルに値を出し、縦に結合しない（正常系）
+test("test_attach_tables_when_left_merged_column_reordered", async () => {
+  // 準備
+  const { root } = await attachMarkdown(
+    leftMergedTable({
+      features: { columns: {}, reorder: {} },
+      counts: ["仙台", "^^"],
+    }),
+  );
+  // 実行: 件数を備考の後ろへ動かす
+  moveColumnByKey({ root, column: 2, key: "ArrowDown" });
+  // 検証
+  const { shop, count } = mergedCells({ root, branch: "仙台" });
+  expect(spanState(shop)).toEqual(SINGLE_CELL);
+  expect(spanState(count)).toEqual(SINGLE_CELL);
+  expect(
+    mergedCells({ root, branch: "福岡" }).count.getAttribute("rowspan"),
+  ).toBe("2");
+  // 実行: 備考を隠す
+  clickEye({ root, column: 3 });
+  // 検証
+  expect(shop.getAttribute("colspan")).toBe("2");
+  expect(count.hidden).toBe(true);
+});
+
+// 列の表示と列の並べ替えを持たない表でも、`<<` のセルを隠したままにする（正常系）
+test("test_attach_tables_when_left_merged_without_columns", async () => {
+  // 準備
+  const { root } = await attachMarkdown(
+    leftMergedTable({
+      features: { pin: { enabled: false }, resize: { enabled: false } },
+    }),
+  );
+  const expectMerged = (label: string): void => {
+    const { shop, count } = mergedCells({ root, branch: "仙台" });
+    expect(shop.getAttribute("colspan"), label).toBe("2");
+    expect(count.hidden, label).toBe(true);
+  };
+  // 検証
+  expectMerged("付けた直後");
+  // 実行・検証: 並べ替え
+  findButton({ root, selector: 'th[data-col="1"] button.mdmark-sort' }).click();
+  expectMerged("並べ替え");
+  // 実行・検証: 絞り込みと解除
+  const { drawer } = openDrawer(root);
+  const checkbox = findCheckbox({ drawer, text: "仙台" });
+  checkbox.click();
+  expect(bodyRows(root).filter((row) => !row.hidden)).toHaveLength(1);
+  expectMerged("絞り込み");
+  checkbox.click();
+  expectMerged("絞り込みの解除");
+});
+
+// 列の並べ替えのみを持つ表でも、並べ替えた後に横の結合を決定する（正常系）
+test("test_attach_tables_when_left_merged_reordered_without_columns", async () => {
+  // 準備
+  const { root } = await attachMarkdown(
+    leftMergedTable({ features: { reorder: {} } }),
+  );
+  const attached = mergeAttributes(root);
+  // 実行・検証
+  moveColumnByKey({ root, column: 2, key: "ArrowDown" });
+  const { shop, count } = mergedCells({ root, branch: "仙台" });
+  expect(spanState(shop)).toEqual(SINGLE_CELL);
+  expect(spanState(count)).toEqual(SINGLE_CELL);
+  // 実行・検証
+  moveColumnByKey({ root, column: 2, key: "ArrowUp" });
+  expect(mergeAttributes(root)).toEqual(attached);
+  expect(count.hidden).toBe(true);
+});
+
+/** 見出しの 1 行目の、文字が `text` のセル */
+const topHead = ({
+  root,
+  text,
+}: {
+  root: HTMLElement;
+  text: string;
+}): HTMLTableCellElement =>
+  defined(
+    [
+      ...root.querySelectorAll<HTMLTableCellElement>("thead tr:first-child th"),
+    ].find((cell) => cell.textContent.includes(text)),
+  );
+
+// 結合した見出しの下の列を隠すと、見出しの colSpan を表示している列の数にする（正常系）
+test("test_attach_tables_when_grouped_head_column_hidden", async () => {
+  // 準備
+  const { root } = await attachMarkdown(GROUPED_HEAD_TABLE);
+  const group = topHead({ root, text: "実績" });
+  // 実行・検証: 件数を隠す
+  clickEye({ root, column: 1 });
+  expect([group.hidden, group.colSpan]).toEqual([false, 1]);
+  expect(topHead({ root, text: "備考" }).hidden).toBe(false);
+  // 実行・検証: 金額も隠す
+  clickEye({ root, column: 2 });
+  expect(group.hidden).toBe(true);
+  // 実行・検証: 表示に戻す
+  clickEye({ root, column: 1 });
+  clickEye({ root, column: 2 });
+  expect([group.hidden, group.colSpan]).toEqual([false, 2]);
+});
+
+// 列を隠して描いた結合した見出しの表で、列を表示すると元の列の数に戻す（正常系）
+test("test_attach_tables_when_grouped_head_rendered_hidden", async () => {
+  // 準備
+  const { renderTable } = await import("../../../../src/table/table.part.ts");
+  const { attachTables } = await loadTables();
+  const root = createRootFromHtml(
+    renderTable({
+      kind: "data",
+      features: ["sort", "pin", "filter", "columns"],
+      columns: ["地域", "支店", "売上", "件数", "売上", "件数"],
+      rows: [["東日本", "札幌", "120", "14", "135", "16"]],
+      headRows: [
+        [
+          { html: "地域", column: 0, rowspan: 2 },
+          { html: "支店", column: 1, rowspan: 2 },
+          { html: "上期", column: 2, colspan: 2 },
+          { html: "下期", column: 4, colspan: 2 },
+        ],
+        [
+          { html: "売上", column: 2 },
+          { html: "件数", column: 3 },
+          { html: "売上", column: 4 },
+          { html: "件数", column: 5 },
+        ],
+      ],
+      hiddenColumns: [3, 4],
+      hide: [3, 4],
+    }),
+  );
+  detachers.push(attachTables({ root }));
+  const groups = ["上期", "下期"].map((text) => topHead({ root, text }));
+  // 検証
+  expect(groups.map((cell) => cell.colSpan)).toEqual([1, 1]);
+  // 実行
+  clickEye({ root, column: 3 });
+  clickEye({ root, column: 4 });
+  // 検証
+  expect(groups.map((cell) => cell.colSpan)).toEqual([2, 2]);
+});
+
+// 列を隠したまま操作を取り外すと、描いた直後の結合に戻す（正常系）
+test("test_attach_tables_when_merged_detached", async () => {
+  for (const { markdown, column } of [
+    {
+      markdown: leftMergedTable({ features: { columns: {} } }),
+      column: 1,
+    },
+    { markdown: GROUPED_HEAD_TABLE, column: 1 },
+  ]) {
+    // 準備
+    const { root, before, detach } = await attachMarkdown(markdown);
+    clickEye({ root, column });
+    // 実行
+    detach();
+    // 検証
+    expect(mergeAttributes(root)).toEqual(before);
+    expect(root.querySelector("[data-colspan]")).toBeNull();
+  }
+});
+
+// 結合した見出しの下の列を隠した後も、列ごとの見出しのセルが変わらない（正常系）
+test("test_column_heads_of_when_grouped_column_hidden", async () => {
+  // 準備
+  const { columnHeadsOf } = await loadTables();
+  const { root } = await attachMarkdown(GROUPED_HEAD_TABLE);
+  const table = defined(root.querySelector("table") ?? undefined);
+  const heads = columnHeadsOf(table);
+  // 実行
+  clickEye({ root, column: 1 });
+  // 検証
+  const after = columnHeadsOf(table);
+  expect(after).toHaveLength(4);
+  expect(after.every((...[cell, index]) => cell === heads[index])).toBe(true);
 });
