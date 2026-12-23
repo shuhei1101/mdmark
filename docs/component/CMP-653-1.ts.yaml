@@ -356,6 +356,9 @@ tags:
   - name: topic:map
   - name: topic:図
   - name: topic:ガントチャート
+  - name: topic:文字
+  - name: topic:折り返し
+  - name: topic:線
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

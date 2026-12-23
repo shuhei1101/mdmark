@@ -121,3 +121,4 @@ tags:
   - name: topic:コメント
     main: true
   - name: topic:入力
+  - name: action:開閉
