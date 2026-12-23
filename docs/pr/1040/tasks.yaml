@@ -96,8 +96,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T12:44:46.764016+00:00'
   - process: 実装
-    status: todo
+    status: done
     note: vscode/files.yaml・tests/files.yaml の description と、vscode/src/extension.ts のコメントを修正する。preview-status.tsx の versionUndecidable の文面を、ユーザーが決めた文面に修正する
+    updated_by: planner
+    updated_at: '2026-12-23T13:20:35.778778+00:00'
   - process: 結合テスト作成
     status: todo
-    note: vscode/tests/integration/00-undecidable.test.ts のコメントと、tests/integration/vscode/preview-status.story.test.ts の文面の期待値を修正し、判定した実行範囲の結合テストを実行する
+    note: vscode/tests/integration/00-undecidable.test.ts のコメント、vscode/tests/integration/release.test.ts のバージョンの期待値、tests/integration/vscode/preview-status.story.test.ts の文面の期待値を修正し、判定した実行範囲の結合テストを実行する

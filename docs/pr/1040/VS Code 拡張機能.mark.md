@@ -46,8 +46,17 @@
 | 工程 | 範囲 | 補足 |
 | --- | --- | --- |
 | ドキュメント修正 | `4515004ca..0cbfa9551` | シナリオ 3 件。`vscode/README.md` は [ライブラリ本体](./ライブラリ本体.mark.md) の範囲に含む |
-| 部品設計 | `8b71ae386..e046f72f1` | CMP-472-29 の `VersionUndecidable` の文面。推奨の案 A で記載し、レビューの後にユーザーへ確認する |
+| 部品設計 | `8b71ae386..e046f72f1` | CMP-472-29 の `VersionUndecidable` の文面。文面の案 A。ユーザーの確認で決定した |
 | 部品設計 | `a4a53700a..b08ac0f16` | レビューの提案の修正（文面の文末） |
+
+## 実装
+
+| 項目 | 内容 |
+| --- | --- |
+| 確認したストーリー | `vscode-previewstatus--version-undecidable`。引数で状態を指定するのみのため、ストーリーは変更していない |
+| 撮った画面の場面 | `vscode-previewstatus--version-undecidable`（`1280x800`・`768x1024`・`390x844`）。文面は枠の中で折り返し、検出された崩れは 0 件 |
+| 基準の画像との比較 | 実施していない。画面設計の `screen` の実装ファイル（`panel-screen.tsx`）を変更しておらず、基準の画像も無い |
+| 書いた開発コマンド | なし（`vscode/package.json` はバージョンの値のみの変更で、コマンドは変わらない） |
 
 ## テスト結果
 
@@ -57,10 +66,25 @@
 
 ### 単体
 
-『ドキュメント修正』では実行していない。
-シナリオの代役と前提の説明のみの変更で、関係する単体テストが無い。
+<!-- table: {"kind": "data"} -->
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [tests/unit/files-yaml.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/unit/files-yaml.test.ts) | 全実行 | 実行のみ | ✓ | `description` の字数・文の数を含む<br>`テスト結果/20261223222034_dc56e173_単体テスト.log` |
+| [tests/unit/vscode/src/webview/shared/components/preview-status.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/develop/tests/unit/vscode/src/webview/shared/components/preview-status.browser.test.tsx) | 全実行 | 実行のみ | ✓ | 状態の表示の部品<br>`テスト結果/20261223222034_dc56e173_単体テスト.log` |
+| `tests/unit/` のほかのファイル | 全実行 | 実行のみ | ✓ | `テスト結果/20261223222034_dc56e173_単体テスト.log` |
+
+<!-- /table -->
+
+ランナーの全件実行で、367 ファイル・3564 テストが全て pass した。
+文面の値を確認する単体テストは無く、文面は結合テスト（`preview-status.story.test.ts`）で確認する。
+lint 層の全件実行は、全て成功した（`テスト結果/20261223222034_dc56e173_lint.log`）。
+
+### 結合テストの実行範囲
+
+[ライブラリ本体](./ライブラリ本体.mark.md)の表に、拡張機能のファイルを含めて記載する。
 
 ### 結合
 
-『ドキュメント修正』では実行していない。
-代役の実装（`vscode/tests/integration/stub-server.ts`）は既に registry の `dist-tags` を返却しており、変更しない。
+未実施。
+『結合テスト作成』で期待値を修正し、上の範囲を実行する。
