@@ -195,7 +195,7 @@ functions:
     process: |-
       1. `beforeprint` を受けたとき、`supportsPrintStack()` が `false` なら何もしない
       2. `root` の中の `.mdmark-table-scroll > table` のうち、配置のあるもの（`getClientRects()` が空でない）で、`data-print-width` を持たないものを対象にする（隠れたビューの表と、`mount` の中のカスタム要素が先に測った表を除く）
-      3. 表ごとに `columnHeadsOf` で列ごとの見出しのセルを引き、`printBreakColumns` の列の、列の数とセルの数が同じ行のセルと見出しのセルに class `is-print-break` を付ける
+      3. 表ごとに `columnHeadsOf` で列ごとの見出しのセルを引き、`printBreakColumns` の列の、列の数とセルの数が同じ行のセルと見出しのセルに class `is-print-break` を付ける。長文の列（`data-long`）のセルには class `is-print-long` も付ける
       4. 全ての表の `measurePrintWidth` を 1 回の `runLayoutSteps` で進める
       5. 表に `data-print-width` を、表を包む要素に class `is-print-container` と `--mdmark-print-width`（px）を付ける。`hidden` の本文のセルのうち、列の見出しのセルが `hidden` でも `is-narrow-hidden` でもないものに class `is-print-merged` を付ける
       6. 表の属するルート（`getRootNode()`）ごとに、`addPrintStackRules` で規則を加える
@@ -220,7 +220,7 @@ functions:
       - name: test_attach_table_print_when_merged
         case: 正常
         summary: 結合で隠したセルにのみ印刷で出す class を付ける
-        condition: 縦と左の結合を持ち、4 列目を隠した表と、狭い幅で 1 列を隠した表で `beforeprint` を送信する
+        condition: 縦と左の結合を持つ表・縦の結合を持ち 4 列目を隠した表・狭い幅で 1 列を隠した表で `beforeprint` を送信する
         mock: なし
         expected: 結合で隠したセルのみが `is-print-merged` を持ち、隠した列のセルは持たない
       - name: test_attach_table_print_when_not_rendered

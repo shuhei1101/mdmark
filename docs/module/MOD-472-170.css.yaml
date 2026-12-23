@@ -529,7 +529,7 @@ styles:
         target: 印刷の表の幅と折り返し
         value: |-
           部品設計『表』の注記「印刷の表の幅」の「表の組み」の外観。
-          全ての表で、つまみが入れたインラインの `width` を `width: auto !important` で適用せず、セルの最小の幅・`mdmark-wide` の折り返しの禁止・つまみのための見出しの右の余白を解除する。
+          全ての表で、つまみが入れたインラインの `width` を `width: auto !important` で適用せず、セルの最小の幅・`mdmark-wide` の折り返しの禁止・つまみのための見出しの右の余白・見出しの列名と操作の間隔を解除する。
           `@media print and (min-width: 40.01rem)` の中で、`table[data-print-width]` のセルを `white-space: nowrap` にし、`is-print-break` のセルを最小の幅 `10em`・任意の位置での折り返しにする（中の行内のコード・リンクを含む）。行の詳細などの `colspan` のセルは折り返す。
           `is-print-container` を `container: mdmark-print-table / inline-size` にし、`contain-intrinsic-inline-size: var(--mdmark-print-width)` と `min-inline-size: 0` を指定する
         notes: '「列名: 値」の段の並びの規則は、必要な幅を条件に埋め込むため `printStackRules` が作り、この CSS は持たない'
@@ -538,7 +538,7 @@ styles:
         value: |-
           `beforeprint` の時点は画面の媒体のため、印刷の表の組みと同じ条件を画面に適用する。`table` を `table-layout: auto`・`width: min-content`、セルを余白 `0.35em 0.5em`・`white-space: nowrap`・最小の幅なしにし、`is-print-break` のセルの幅を `10em` にする。
           印刷で出さない操作・並べ替えの向きのアイコン・行の詳細の行・通知の行を `display: none` にする。
-          インラインの幅と、自動の列の幅の規則に勝つため `!important` で適用する
+          セルの幅と最小の幅は、つまみが入れたインラインの幅に勝つため `!important` で適用する
         notes: 印刷の余白・最小の幅を変えるときは、上の「印刷の表の幅と折り返し」の行と値を合わせる
     refs:
       - SCR-472-4#

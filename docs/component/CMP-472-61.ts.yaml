@@ -2751,7 +2751,7 @@ notes:
 
     必要な幅は、表を印刷と同じ次の条件にして `width: min-content` で描いた幅（px。端数は切り上げる）にする。
 
-    - 印刷で出さない操作（ピン止め・絞り込み・列の幅のつまみ・行へのリンクのマーカー・表のメニュー）と、並べ替えの向きのアイコンを除く
+    - 印刷で出さない操作（ピン止め・絞り込み・列の幅のつまみ・行へのリンクのマーカー・表のメニュー）と、並べ替えの向きのアイコンと、列名と操作の間隔を除く
     - `table-layout` を `auto` に戻し、`autoWidths`・`widths`・列の最小の幅・`wide` の指定を適用しない
     - セルの余白を、印刷と同じ上下 0.35em・左右 0.5em にする
     - `printBreak` の列は幅を 10em にし、ほかの列は折り返さない
@@ -2775,7 +2775,7 @@ notes:
     | 段の並び | 本文の行が無い表 | `thead` の最下段の見出しのみを、間隔 0.25em 1em で折り返して並べる。面の色と枠線を付けない |
     | 縦 1 列の並び | 行見出し・結合で隠したセル | 段の並びと同じく列名と値を出す。ほかは今の外観のまま |
 
-    `printWidth` の表は、`table` に `data-print-width="{printWidth}"`、`printBreak` の列の `th`・`td` に class `is-print-break`、結合で隠したセルに class `is-print-merged` を持ち、表を包む要素に class `is-print-container` と `--mdmark-print-width: {printWidth}px` を持つ。
+    `printWidth` の表は、`table` に `data-print-width="{printWidth}"`、`printBreak` の列の `th`・`td` に class `is-print-break`、`long` の列の `th`・`td` に class `is-print-long`、結合で隠したセルに class `is-print-merged` を持ち、表を包む要素に class `is-print-container` と `--mdmark-print-width: {printWidth}px` を持つ。
     段の並びは、表を包む要素をコンテナ（`mdmark-print-table`）にし、`@media print and (min-width: 40.01rem)` の `@container mdmark-print-table (width < {printWidth}px)` の規則で適用する。条件に CSS 変数を使用できないため、`printWidth` の値ごとに規則を作る。
 
     - 規則は `CSSStyleSheet` に入れ、表の属するルート（document か shadow root）の `adoptedStyleSheets` に加え、印刷の後に取り除く。`<style>` 要素は、ページの CSP が拒否する場合があるため使用しない
