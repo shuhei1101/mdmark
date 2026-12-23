@@ -29,6 +29,9 @@ scope_out:
   - item: ルートの README.md の敬体への修正
     reason: 本文の段落が既に敬体で、修正する箇所が無い
     plan: none
+  - item: 語の一括置き換えで入った誤字 3 種（「有効にしる」「形状状」「もう一度付き」）の修正
+    reason: 規約『文章の書き方』の用語の選び方に合わない、この PR の変更前からある誤字で、今回の要望に含まれない
+    plan: '#1042'
 docs:
   - page: docs/guide/ClaudeCodeで使用する/MCPのツールを使用する.md
     new: false
