@@ -145,6 +145,26 @@ test("test_parse_architecture_when_quoted_title", async () => {
   expect(diagram.services[0]?.parent).toBe("g");
 });
 
+// 名前の一部のみを囲む引用符（正常系）
+test("test_parse_architecture_when_partly_quoted", async () => {
+  // 準備
+  const { parseArchitecture } = await loadArch();
+  // 実行
+  const diagram = parseArchitecture(
+    [
+      "architecture-beta",
+      '  service a(server)["A" (旧)]',
+      "  service b(server)['a' と 'b']",
+    ].join("\n"),
+  );
+  // 検証
+  expect(diagram.problems).toEqual([]);
+  expect(diagram.services.map(({ label }) => label)).toEqual([
+    '"A" (旧)',
+    "'a' と 'b'",
+  ]);
+});
+
 // 閉じる引用符の無い名前（異常系）
 test("test_parse_architecture_when_unclosed_quote", async () => {
   // 準備

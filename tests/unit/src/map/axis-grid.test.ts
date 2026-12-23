@@ -431,9 +431,14 @@ test("test_parse_axis_grid_when_headless_block_link", async () => {
   const grid = parseAxisGrid({
     kind: "block",
     source:
-      'block-beta\n  columns 4\n  a b c d\n  a --- b\n  b --> c\n  c -- "線" --> d\n',
+      'block-beta\n  columns 4\n  a b c d\n  a --- b\n  b --> c\n  c -- "線" --> d\n  d -- "文" --- a\n',
   });
   // 検証
   expect(grid.problems).toEqual([]);
-  expect(grid.links.map(({ head }) => head)).toEqual([false, true, true]);
+  expect(grid.links.map(({ head, label }) => ({ head, label }))).toEqual([
+    { head: false, label: undefined },
+    { head: true, label: undefined },
+    { head: true, label: "線" },
+    { head: false, label: "文" },
+  ]);
 });
