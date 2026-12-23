@@ -27,7 +27,10 @@ constants:
     summary: 情報文字列の最初の単語（小文字）から、highlight.js の言語のモジュール名を参照する表。モジュール名は `{url}languages/{モジュール名}.min.js` と npm の `highlight.js/lib/languages/{モジュール名}` の名前に該当する
     value: '{ typescript: "typescript", ts: "typescript", tsx: "typescript", javascript: "javascript", js: "javascript", jsx: "javascript", mjs: "javascript", cjs: "javascript", json: "json", yaml: "yaml", yml: "yaml", python: "python", py: "python", bash: "bash", sh: "bash", shell: "bash", zsh: "bash", html: "xml", xml: "xml", css: "css", markdown: "markdown", md: "markdown", sql: "sql", dockerfile: "dockerfile", docker: "dockerfile", diff: "diff", patch: "diff" }'
     refs:
-      - IF-472-35#constraints[色分けの対象]
+      - to: IF-472-35
+        item: constraints[色分けの対象]
+        type: requires
+        when: 定数 `SYNTAX_LANGUAGES` を変えるときに、インターフェース定義『文書を描く』の制約「色分けの対象」を守っているかを確認する。
     status: planned
   - name: MARKDOWN_LANGUAGES
     title: 描いた結果を出す言語

@@ -16,7 +16,10 @@ data_models:
         type: string
         description: 押した行の `rows[].key`
     refs:
-      - IF-793-1#response
+      - to: IF-793-1
+        item: response
+        type: requires
+        when: 型 `MdmarkTableRowClickDetail` を変えるときに、インターフェース定義『表をカスタム要素で描く』の出力と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkTableCellEditDetail
     title: セルの編集のイベントの値
     container: src/table/mdmark-table.element.ts
@@ -38,7 +41,10 @@ data_models:
         type: string
         description: 確定した入力欄の文字列
     refs:
-      - IF-793-1#response
+      - to: IF-793-1
+        item: response
+        type: requires
+        when: 型 `MdmarkTableCellEditDetail` を変えるときに、インターフェース定義『表をカスタム要素で描く』の出力と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkTableRowAddDetail
     title: 行の追加のイベントの値
     container: src/table/mdmark-table.element.ts
@@ -53,7 +59,10 @@ data_models:
         type: Record<string, string> | undefined
         description: '`columns[].key` をキーにした入力欄の文字'
     refs:
-      - IF-793-1#response[mdmark-row-add.detail]
+      - to: IF-793-1
+        item: response[mdmark-row-add.detail]
+        type: requires
+        when: 型 `MdmarkTableRowAddDetail` を変えるときに、インターフェース定義『表をカスタム要素で描く』の出力 `mdmark-row-add.detail` と、名前・型・必須の指定が一致するかを確認する。
 classes:
   - name: MdmarkTableElement
     title: 表のカスタム要素
@@ -321,9 +330,18 @@ classes:
           - MOD-472-310#functions[renderNotice]
           - MOD-1016-2#functions[attachTablePrint]
         refs:
-          - IF-793-1#constraints[描くとき]
-          - IF-793-1#constraints[描き直し]
-          - IF-793-1#exceptions
+          - to: IF-793-1
+            item: constraints[描くとき]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「描くとき」を守っているかを確認する。
+          - to: IF-793-1
+            item: constraints[描き直し]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「描き直し」を守っているかを確認する。
+          - to: IF-793-1
+            item: exceptions
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『表をカスタム要素で描く』の例外の条件とメッセージに合うかを確認する。
       - name: focusRow
         title: 行へフォーカスを移す
         kind: メソッド
@@ -352,9 +370,14 @@ classes:
         callees:
           - MOD-793-2#functions[focusRowByKey]
         refs:
-          - IF-793-1#flows[正常系（行へフォーカスを移す）]
+          - to: IF-793-1
+            item: flows[正常系（行へフォーカスを移す）]
+            type: requires
+            when: メソッド `focusRow` を変えるときに、インターフェース定義『表をカスタム要素で描く』のフロー「正常系（行へフォーカスを移す）」の手順と期待値を満たすかを確認する。
     refs:
-      - IF-793-1#
+      - to: IF-793-1
+        type: requires
+        when: クラス `MdmarkTableElement` を変えるときに、インターフェース定義『表をカスタム要素で描く』の入出力と制約を満たすかを確認する。
 functions:
   - name: defineTableElement
     title: 表のカスタム要素を登録する
@@ -378,7 +401,10 @@ functions:
         mock: 登録先を記録する代役にする
         expected: '`define` が `mdmark-table` と `MdmarkTableElement` で 1 回だけ呼ばれる'
     refs:
-      - IF-793-1#constraints[要素の登録]
+      - to: IF-793-1
+        item: constraints[要素の登録]
+        type: requires
+        when: 関数 `defineTableElement` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「要素の登録」を守っているかを確認する。
 tags:
   - name: topic:表
     main: true

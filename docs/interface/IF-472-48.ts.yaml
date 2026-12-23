@@ -285,7 +285,10 @@ flows:
       - 目次の箇条書きが `- [メモ](#memo-a)` と `- [使用方法](#使用方法)`
     test: test_normal_when_heading_named
     refs:
-      - SC-472-101#scenarios[正常シナリオ（名前を付けた見出しを書き出す）]
+      - to: SC-472-101
+        item: scenarios[正常シナリオ（名前を付けた見出しを書き出す）]
+        type: references
+        when: フロー「正常系（見出しの名前）」を変えるときに、シナリオ『文書をMarkdownに書き出す』の「正常シナリオ（名前を付けた見出しを書き出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（2 つの文を比べる範囲）
     summary: compare の範囲のマーカーを取り除き、2 つの名前の見出しと中身を記載した順に残す
     setup:
@@ -311,10 +314,17 @@ flows:
       - '`warnings` が空'
     test: test_normal_when_compare
     refs:
-      - SC-472-101#scenarios[正常シナリオ（2 つの文を比べる範囲を書き出す）]
+      - to: SC-472-101
+        item: scenarios[正常シナリオ（2 つの文を比べる範囲を書き出す）]
+        type: references
+        when: フロー「正常系（2 つの文を比べる範囲）」を変えるときに、シナリオ『文書をMarkdownに書き出す』の「正常シナリオ（2 つの文を比べる範囲を書き出す）」の手順と期待値に一致するかを確認する。
 refs:
-  - IF-472-34#
-  - IF-472-32#
+  - to: IF-472-34
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書をHTML文字列にする』と、共通の入出力と制約が矛盾しないかを確認する。
+  - to: IF-472-32
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『拡張を登録する』と、共通の入出力と制約が矛盾しないかを確認する。
 test_file: tests/integration/lib/to-pure-markdown.test.ts
 tags:
   - name: topic:書き出し

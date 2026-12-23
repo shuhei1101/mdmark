@@ -20,7 +20,10 @@ functions:
       type: string[]
       description: 記載したままの相対パス（クエリとフラグメントを含む）
     refs:
-      - IF-472-22#constraints[動画・音声とアセットのルートの解決]
+      - to: IF-472-22
+        item: constraints[動画・音声とアセットのルートの解決]
+        type: requires
+        when: 関数 `collectAssetPaths` を変えるときに、インターフェース定義『プレビューを開く』の制約「動画・音声とアセットのルートの解決」を守っているかを確認する。
     unit_tests:
       - name: test_collect_asset_paths
         case: 正常
@@ -60,7 +63,10 @@ functions:
       type: void
       description: '-'
     refs:
-      - IF-472-22#constraints[動画・音声とアセットのルートの解決]
+      - to: IF-472-22
+        item: constraints[動画・音声とアセットのルートの解決]
+        type: requires
+        when: 関数 `applyAssetUrls` を変えるときに、インターフェース定義『プレビューを開く』の制約「動画・音声とアセットのルートの解決」を守っているかを確認する。
     unit_tests:
       - name: test_apply_asset_urls
         case: 正常
@@ -98,7 +104,10 @@ functions:
     callees:
       - MOD-472-71#functions[renderMediaError]
     refs:
-      - IF-472-22#constraints[再生できない動画・音声]
+      - to: IF-472-22
+        item: constraints[再生できない動画・音声]
+        type: requires
+        when: 関数 `attachMediaErrors` を変えるときに、インターフェース定義『プレビューを開く』の制約「再生できない動画・音声」を守っているかを確認する。
     unit_tests:
       - name: test_attach_media_errors
         case: 正常

@@ -40,8 +40,14 @@ functions:
         mock: 一時フォルダ
         expected: どちらも `undefined`
     refs:
-      - MOD-472-148#functions[compareVersions]
-      - '#functions[versionTags]'
+      - to: MOD-472-148
+        item: functions[compareVersions]
+        type: references
+        when: 関数 `latestVersionTag` を変えるときに、モジュール構成『versions.ts』の関数 `compareVersions` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-168
+        item: functions[versionTags]
+        type: references
+        when: 関数 `latestVersionTag` を変えるときに、関数 `versionTags` の引数・戻り値と矛盾しないかを確認する。
     status: planned
   - name: checkMigrations
     title: 移行の手順を点検する
@@ -91,9 +97,17 @@ functions:
         mock: 一時フォルダの git のリポジトリ
         expected: 空
     refs:
-      - '#functions[latestVersionTag]'
-      - MOD-472-146#functions[validateSteps]
-      - ER-472-5#
+      - to: MOD-472-168
+        item: functions[latestVersionTag]
+        type: references
+        when: 関数 `checkMigrations` を変えるときに、関数 `latestVersionTag` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-146
+        item: functions[validateSteps]
+        type: references
+        when: 関数 `checkMigrations` を変えるときに、モジュール構成『migrations.ts』の関数 `validateSteps` の引数・戻り値と矛盾しないかを確認する。
+      - to: ER-472-5
+        type: requires
+        when: 関数 `checkMigrations` を変えるときに、ER 図『移行の手順』と、キーの名前・型・制約が一致するかを確認する。
     status: planned
   - name: versionTags
     title: バージョンのタグの一覧を参照する

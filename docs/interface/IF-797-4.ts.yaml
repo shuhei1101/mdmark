@@ -102,8 +102,12 @@ constraints:
   - item: 型の配布
     constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkParamGraphElement`・`MdmarkParamChangeDetail`。`HTMLElementTagNameMap` は `mdmark-param-graph` を、`HTMLElementEventMap` は `mdmark-param-change` を持つ'
 refs:
-  - DATA-797-3#
-  - IF-793-1#
+  - to: DATA-797-3
+    type: requires
+    when: この設計書を変えるときに、データの設計書『グラフ・操作できる部品のカスタム要素の指定』と、入出力のキーの名前・型が一致するかを確認する。
+  - to: IF-793-1
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『表をカスタム要素で描く』と、共通の入出力と制約が矛盾しないかを確認する。
 test_file: tests/integration/lib/mdmark-param-graph.browser.test.ts
 tags:
   - name: topic:グラフ

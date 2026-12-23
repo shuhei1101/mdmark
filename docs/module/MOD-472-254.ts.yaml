@@ -51,7 +51,10 @@ data_models:
         type: string[] | undefined
         description: 関連が該当するファイルの glob の並び
     refs:
-      - ER-472-6#tables[docs].columns[related]
+      - to: ER-472-6
+        item: tables[docs].columns[related]
+        type: requires
+        when: 型 `MdmarkIndexRelated` を変えるときに、ER 図『索引』にあるテーブル「docs」のカラム `related` と、キーの名前・型・制約が一致するかを確認する。
     status: planned
 enums:
   - name: MdmarkRelationType
@@ -76,7 +79,10 @@ enums:
         title: 一緒に修正する
         description: 片方を修正したらもう片方も修正する。両側に記載する
     refs:
-      - ER-472-6#tables[docs].columns[related]
+      - to: ER-472-6
+        item: tables[docs].columns[related]
+        type: requires
+        when: 列挙 `MdmarkRelationType` を変えるときに、ER 図『索引』にあるテーブル「docs」のカラム `related` と、キーの名前・型・制約が一致するかを確認する。
     status: planned
 constants:
   - name: INDEX_SHAPE
@@ -96,7 +102,9 @@ constants:
       `normalizeIndex` がこれで検査する
     value: '{ root: { schema: { type: "integer", required: true }, docs: { type: "array", required: true }, terms: { type: "array", required: false } }, doc: { id: { type: "string", required: true }, path: { type: "string", required: true }, title: { type: "string", required: false }, description: { type: "string", required: false }, aliases: { type: "string[]", required: false }, tags: { type: "doc_tags", required: false }, related: { type: "doc_related", required: false } }, term: { id: { type: "string", required: true }, term: { type: "string", required: true }, meaning: { type: "string", required: true }, aliases: { type: "string[]", required: false }, avoid: { type: "string[]", required: false } } }'
     refs:
-      - ER-472-6#
+      - to: ER-472-6
+        type: requires
+        when: 定数 `INDEX_SHAPE` を変えるときに、ER 図『索引』と、キーの名前・型・制約が一致するかを確認する。
   - name: RELATION_TYPES
     title: 関係の種類の並び
     container: src/knowledge/index-shape.ts
@@ -197,7 +205,9 @@ functions:
         mock: なし
         expected: '`problems` の `where` が `schema`・`tags` の 2 件で、`schema` の `message` に `mdmark upgrade` があり、`index.docs` が `docs[0]` を持ち、`"tags" in index` が `false`'
     refs:
-      - ER-472-6#
+      - to: ER-472-6
+        type: requires
+        when: 関数 `normalizeIndex` を変えるときに、ER 図『索引』と、キーの名前・型・制約が一致するかを確認する。
   - name: readRelated
     title: 文書の関連を読み込む
     kind: 関数
@@ -229,7 +239,10 @@ functions:
         mock: なし
         expected: 入力と等しい
     refs:
-      - ER-472-6#tables[docs].columns[related]
+      - to: ER-472-6
+        item: tables[docs].columns[related]
+        type: requires
+        when: 関数 `readRelated` を変えるときに、ER 図『索引』にあるテーブル「docs」のカラム `related` と、キーの名前・型・制約が一致するかを確認する。
     status: planned
 lead: '索引の型と構造の検査を受け持ち、索引のキーや構造の決まりを変えるときに参照する。'
 tags:

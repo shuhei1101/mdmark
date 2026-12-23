@@ -80,7 +80,10 @@ scenarios:
       - リロードせずに、プレビューの描く先の要素の背景色の計算値が theme-slate の明るい配色の `--mdmark-color-bg` の値になる
     test: test_normal_when_setting_changed
     refs:
-      - SC-472-32#scenarios[正常シナリオ（VS Code の設定でテーマを選ぶ）]
+      - to: SC-472-32
+        item: scenarios[正常シナリオ（VS Code の設定でテーマを選ぶ）]
+        type: references
+        when: シナリオ「正常シナリオ（変えた設定がプレビューに映る）」を変えるときに、シナリオ『プレビューをVSCodeのテーマに合わせる』の「正常シナリオ（VS Code の設定でテーマを選ぶ）」の手順と期待値に矛盾しないかを確認する。
 lead: 文書の作成者が、プレビューの歯車のボタンかコマンドパレットから VS Code の設定画面を mdmark の項目に絞って開き、変えた設定をプレビューで確認する。
 primary_actor: 文書の作成者
 stakeholders:

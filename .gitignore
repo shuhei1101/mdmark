@@ -9,6 +9,7 @@ vscode/out/
 vscode/.vscode-test/
 *.vsix
 plugin/node_modules/
+tmp/
 .venv/
 .ruff_cache/
 __pycache__/

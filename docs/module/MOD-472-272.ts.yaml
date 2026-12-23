@@ -22,7 +22,10 @@ data_models:
         type: AttachmentKind | undefined
         description: '`file` のときの種類'
     refs:
-      - IF-472-34#constraints[リンクと添付のカード]
+      - to: IF-472-34
+        item: constraints[リンクと添付のカード]
+        type: requires
+        when: 型 `CardSpec` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「リンクと添付のカード」を守っているかを確認する。
     status: planned
 constants:
   - name: ATTACHMENT_KINDS
@@ -43,7 +46,10 @@ constants:
       - key: txt
         value: text
     refs:
-      - IF-472-34#constraints[リンクと添付のカード]
+      - to: IF-472-34
+        item: constraints[リンクと添付のカード]
+        type: requires
+        when: 定数 `ATTACHMENT_KINDS` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「リンクと添付のカード」を守っているかを確認する。
     status: planned
 functions:
   - name: cardOf
@@ -105,7 +111,10 @@ functions:
       - '#functions[cardOf]'
       - MOD-472-332#functions[renderCard]
     refs:
-      - IF-472-34#constraints[リンクと添付のカード]
+      - to: IF-472-34
+        item: constraints[リンクと添付のカード]
+        type: requires
+        when: 関数 `buildCards` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「リンクと添付のカード」を守っているかを確認する。
     unit_tests:
       - name: test_build_cards
         case: 正常

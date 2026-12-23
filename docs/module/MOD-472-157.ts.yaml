@@ -66,7 +66,10 @@ constants:
     summary: コメントのボタンと選んだ箇所のボタンの並びの間に空ける幅（同じ行では横、折り返したときは縦）
     value: '4'
     refs:
-      - IF-797-2#constraints[選んだ箇所のボタン]
+      - to: IF-797-2
+        item: constraints[選んだ箇所のボタン]
+        type: requires
+        when: 定数 `SELECTION_ACTIONS_GAP_PX` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の制約「選んだ箇所のボタン」を守っているかを確認する。
 functions:
   - name: attachComments
     title: コメントを付ける
@@ -258,13 +261,32 @@ functions:
         mock: '`store` はメモリーで返却する'
         expected: '`attachComments` の Promise が解決した直後に、ボタンと `div.mdmark-selection-actions` が `hidden` でない'
     refs:
-      - IF-472-35#constraints[コメントの操作]
-      - IF-472-35#constraints[コメントの修正と削除]
-      - IF-472-35#constraints[コメントの再読み込み]
-      - IF-472-35#constraints[コメントの箇所へ移る]
-      - IF-472-27#
-      - SCR-472-4#
-      - IF-797-2#constraints[選んだ箇所のボタン]
+      - to: IF-472-35
+        item: constraints[コメントの操作]
+        type: requires
+        when: 関数 `attachComments` を変えるときに、インターフェース定義『文書を描く』の制約「コメントの操作」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[コメントの修正と削除]
+        type: requires
+        when: 関数 `attachComments` を変えるときに、インターフェース定義『文書を描く』の制約「コメントの修正と削除」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[コメントの再読み込み]
+        type: requires
+        when: 関数 `attachComments` を変えるときに、インターフェース定義『文書を描く』の制約「コメントの再読み込み」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[コメントの箇所へ移る]
+        type: requires
+        when: 関数 `attachComments` を変えるときに、インターフェース定義『文書を描く』の制約「コメントの箇所へ移る」を守っているかを確認する。
+      - to: IF-472-27
+        type: requires
+        when: 関数 `attachComments` を変えるときに、インターフェース定義『コメントを付ける』の入出力と制約を満たすかを確認する。
+      - to: SCR-472-4
+        type: requires
+        when: 関数 `attachComments` を変えるときに、画面設計『文書』が定める外観と動作を満たすかを確認する。
+      - to: IF-797-2
+        item: constraints[選んだ箇所のボタン]
+        type: requires
+        when: 関数 `attachComments` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の制約「選んだ箇所のボタン」を守っているかを確認する。
     callees:
       - MOD-472-163#functions[renderSelectionActions]
   - name: placePopover

@@ -21,7 +21,9 @@ functions:
     callees:
       - 'MOD-472-313#functions[escapeHtml]'
     refs:
-      - CMP-472-9#
+      - to: CMP-472-9
+        type: requires
+        when: 関数 `renderCard` を変えるときに、部品設計『カード』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_render_card
         case: 正常

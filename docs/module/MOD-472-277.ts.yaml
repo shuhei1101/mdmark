@@ -63,7 +63,10 @@ functions:
       - MOD-472-322#functions[renderFigure]
       - 'MOD-472-213#functions[pushWarning]'
     refs:
-      - IF-472-34#constraints[ギャラリー]
+      - to: IF-472-34
+        item: constraints[ギャラリー]
+        type: requires
+        when: 関数 `buildGallery` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「ギャラリー」を守っているかを確認する。
     unit_tests:
       - name: test_build_gallery
         case: 正常

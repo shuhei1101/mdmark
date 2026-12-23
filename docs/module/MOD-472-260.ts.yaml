@@ -60,7 +60,10 @@ data_models:
         type: MdmarkAliasDetail[] | undefined
         description: '`term` の種類の、用語を説明するページ。`href` は設定ファイルのフォルダからの相対パスか URL。残った要素が無ければ持たない'
     refs:
-      - ER-472-3#tables[MdmarkAlias]
+      - to: ER-472-3
+        item: tables[MdmarkAlias]
+        type: requires
+        when: 型 `MdmarkAlias` を変えるときに、ER 図『エイリアス』のテーブル「MdmarkAlias」と、キーの名前・型・制約が一致するかを確認する。
     status: planned
   - name: MdmarkAliasSource
     title: エイリアスの元のファイル
@@ -78,7 +81,10 @@ data_models:
         type: unknown
         description: ファイルを YAML として読み込んだ値
     refs:
-      - IF-472-26#request[input.sources]
+      - to: IF-472-26
+        item: request[input.sources]
+        type: requires
+        when: 型 `MdmarkAliasSource` を変えるときに、インターフェース定義『エイリアスを作る』の入力 `input.sources` と、名前・型・必須の指定が一致するかを確認する。
     status: planned
   - name: MdmarkAliasProblem
     title: エイリアスのずれ
@@ -99,7 +105,10 @@ data_models:
         type: string
         description: ずれの内容と修正方法の日本語の 1 文
     refs:
-      - IF-472-26#response[problems]
+      - to: IF-472-26
+        item: response[problems]
+        type: requires
+        when: 型 `MdmarkAliasProblem` を変えるときに、インターフェース定義『エイリアスを作る』の出力 `problems` と、名前・型・必須の指定が一致するかを確認する。
     status: planned
   - name: MdmarkAliasDetail
     title: 詳細のページ
@@ -144,7 +153,10 @@ enums:
         title: やめた言い方
         description: 名前と別名をやめた言い方にし、置き換え先を代わりの用語に出す
     refs:
-      - ER-472-3#tables[MdmarkAlias].columns[alias_type]
+      - to: ER-472-3
+        item: tables[MdmarkAlias].columns[alias_type]
+        type: requires
+        when: 列挙 `MdmarkAliasType` を変えるときに、ER 図『エイリアス』にあるテーブル「MdmarkAlias」のカラム `alias_type` と、キーの名前・型・制約が一致するかを確認する。
     status: planned
 constants:
   - name: ALIAS_TYPES
@@ -159,7 +171,10 @@ constants:
     summary: '`readAliasRecord` がレコードから取るキー。ER 図『エイリアス』の `MdmarkAlias` の列のうち `alias_type` を除いたものと、`env` の必須の確認にだけ使用する `port`'
     value: '`["id", "name", "aliases", "description", "related", "command", "cwd", "url", "avoid", "skill", "tool", "path", "port", "replacement"]`'
     refs:
-      - ER-472-3#tables[aliases].columns[metadata]
+      - to: ER-472-3
+        item: tables[aliases].columns[metadata]
+        type: requires
+        when: 定数 `ALIAS_KEYS` を変えるときに、ER 図『エイリアス』にあるテーブル「aliases」のカラム `metadata` と、キーの名前・型・制約が一致するかを確認する。
     status: planned
   - name: ALIAS_REQUIRED_KEYS
     title: 種類ごとの必須のキー
@@ -167,7 +182,10 @@ constants:
     summary: '`id`・`name` のほかに、種類ごとに空にできないキー。`env` は `url` と `port` の 1 つ以上で、`checkAliasFields` が別に確認する'
     value: '`{ term: ["description"], doc: ["description"], command: ["command"], url: ["url"], skill: ["skill"], tool: ["tool"], path: ["path"], avoid: ["replacement"], env: [] }`'
     refs:
-      - ER-472-3#tables[MdmarkAlias]
+      - to: ER-472-3
+        item: tables[MdmarkAlias]
+        type: requires
+        when: 定数 `ALIAS_REQUIRED_KEYS` を変えるときに、ER 図『エイリアス』のテーブル「MdmarkAlias」と、キーの名前・型・制約が一致するかを確認する。
     status: planned
   - name: ALIAS_KEY_LABELS
     title: 必須のキーのラベル
@@ -200,7 +218,9 @@ functions:
       - '#functions[checkAliasFields]'
       - '#functions[readAliasDetails]'
     refs:
-      - IF-472-26#
+      - to: IF-472-26
+        type: requires
+        when: 関数 `buildAliases` を変えるときに、インターフェース定義『エイリアスを作る』の入出力と制約を満たすかを確認する。
     unit_tests:
       - name: test_build_aliases
         case: 正常

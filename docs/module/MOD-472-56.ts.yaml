@@ -73,7 +73,10 @@ functions:
         mock: なし
         expected: '`top` が `[0, 200]` の並び'
     refs:
-      - IF-472-17#constraints[倍率と位置]
+      - to: IF-472-17
+        item: constraints[倍率と位置]
+        type: requires
+        when: 関数 `collectAnchors` を変えるときに、インターフェース定義『スクロールを合わせる』の制約「倍率と位置」を守っているかを確認する。
   - name: topForLine
     title: 行を位置にする
     kind: 関数
@@ -188,7 +191,10 @@ functions:
         mock: なし
         expected: '`210`・`700`'
     refs:
-      - IF-472-21#constraints[背面のパネル]
+      - to: IF-472-21
+        item: constraints[背面のパネル]
+        type: requires
+        when: 関数 `fractionalLineForTop` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「背面のパネル」を守っているかを確認する。
     status: planned
   - name: topInset
     title: 上端の帯の高さを測る
@@ -234,7 +240,10 @@ functions:
         mock: なし
         expected: 帯の `getBoundingClientRect().bottom` の 2 倍
     refs:
-      - IF-472-17#constraints[プレビューから合わせる]
+      - to: IF-472-17
+        item: constraints[プレビューから合わせる]
+        type: requires
+        when: 関数 `topInset` を変えるときに、インターフェース定義『スクロールを合わせる』の制約「プレビューから合わせる」を守っているかを確認する。
     status: planned
 lead: '行のマーカーの収集と、行と位置の変換を受け持ち、エディタとプレビューのスクロールの合わせ方を変えるときに参照する。'
 tags:

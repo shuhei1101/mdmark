@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v8.4.0/schemas/prompt.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.4.0/schemas/prompt.schema.yaml
 id: hooks/guide-notice
 name: 記法のルールの参照の案内
 description: .mark.md の記載と mdmark を含む発言で、ガイドの参照と記載後の点検をセッションに 1 回伝える

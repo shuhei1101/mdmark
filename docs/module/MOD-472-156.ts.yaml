@@ -112,8 +112,13 @@ functions:
         mock: なし
         expected: 1 回目の `beforeprint` の後、表が `data-print-width` を持ち、`afterprint` の後は持たない。削除した後は `adoptedStyleSheets` が増えない
     refs:
-      - IF-472-30#constraints[描くビュー]
-      - CMP-472-25#
+      - to: IF-472-30
+        item: constraints[描くビュー]
+        type: requires
+        when: 関数 `drawView` を変えるときに、インターフェース定義『ビューを描く』の制約「描くビュー」を守っているかを確認する。
+      - to: CMP-472-25
+        type: requires
+        when: 関数 `drawView` を変えるときに、部品設計『ビュー』が定める外観と動作を満たすかを確認する。
   - name: attachView
     title: マーカーのビューに付ける
     container: src/views/index.ts
@@ -148,7 +153,10 @@ functions:
         mock: なし
         expected: ボードのボタンが `disabled` で `aria-describedby="w1"`、表が出ている
     refs:
-      - IF-472-35#constraints[ビューの操作]
+      - to: IF-472-35
+        item: constraints[ビューの操作]
+        type: requires
+        when: 関数 `attachView` を変えるときに、インターフェース定義『文書を描く』の制約「ビューの操作」を守っているかを確認する。
   - name: attachSwitch
     title: 切り替えを付ける
     container: src/views/index.ts
@@ -200,8 +208,14 @@ functions:
         mock: '`console.error` を記録する'
         expected: 2 件のカードが `p.mdmark-view-card-title` と `dl` を持ち、`console.error` が 2 回呼ばれる。3 件目は `renderCard` の中身
     refs:
-      - IF-797-1#constraints[カードの中身の差し替え]
-      - CMP-472-25#slots[card]
+      - to: IF-797-1
+        item: constraints[カードの中身の差し替え]
+        type: requires
+        when: 関数 `fillCardSlots` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「カードの中身の差し替え」を守っているかを確認する。
+      - to: CMP-472-25
+        item: slots[card]
+        type: requires
+        when: 関数 `fillCardSlots` を変えるときに、部品設計『ビュー』のスロット `card` が定める外観と動作を満たすかを確認する。
   - name: selectViewItem
     title: 選択中の項目を書き換える
     container: src/views/index.ts
@@ -233,7 +247,10 @@ functions:
         mock: なし（ブラウザ）
         expected: '`T3` のカードだけが `aria-current="true"`、行だけが `aria-selected="true"`。表形式が出たままで、絞り込みとフォーカスが残り、`div.mdmark` の要素が呼ぶ前と同じ'
     refs:
-      - IF-797-1#constraints[選択中の項目]
+      - to: IF-797-1
+        item: constraints[選択中の項目]
+        type: requires
+        when: 関数 `selectViewItem` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「選択中の項目」を守っているかを確認する。
   - name: attachBoardDragScroll
     title: ボードの背景のドラッグで横にスクロールする
     container: src/views/index.ts
@@ -261,7 +278,10 @@ functions:
         mock: なし（ブラウザ）
         expected: 3px は `scrollLeft` が変わらず `wasDragged` が `false`。120px は `scrollLeft` が 120 増え、動かしている間は `data-dragging` を持ち、`wasDragged` が `true`。カードの上では変わらない
     refs:
-      - IF-797-1#constraints[背景のドラッグ]
+      - to: IF-797-1
+        item: constraints[背景のドラッグ]
+        type: requires
+        when: 関数 `attachBoardDragScroll` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「背景のドラッグ」を守っているかを確認する。
     callees:
       - MOD-472-177#constants[DRAG_THRESHOLD]
   - name: setViewStacked
@@ -294,7 +314,10 @@ functions:
         mock: なし（ブラウザ）
         expected: ボードが `is-stacked` を持ち、次に持たない。ボードの要素は同じノードのままで、2 件目がフォーカスを持つ
     refs:
-      - IF-797-1#constraints[縦に並べる]
+      - to: IF-797-1
+        item: constraints[縦に並べる]
+        type: requires
+        when: 関数 `setViewStacked` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「縦に並べる」を守っているかを確認する。
 lead: 'ビューの部品のモジュールのエントリーポイントを受け持ち、ビューの描き方を変えるときに参照する。'
 tags:
   - name: topic:ビュー

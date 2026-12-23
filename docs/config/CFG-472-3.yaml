@@ -54,7 +54,10 @@ settings:
     allowed: キーは英小文字で始まり英小文字・数字・`-` だけを持つマーカーの名前。値は URL（相対 URL はページの `document.baseURI` を基準に解決する）。文字列でない値は無視する
     reload: reload
     refs:
-      - IF-472-35#request[config.libraries]
+      - to: IF-472-35
+        item: request[config.libraries]
+        type: references
+        when: 設定 `libraries` を変えるときに、インターフェース定義『文書を描く』の入力 `config.libraries` と、型・既定・許す値が一致するかを確認する。
     notes:
       実装: src/config.ts#resolveConfig
       補足: |-
@@ -177,7 +180,10 @@ settings:
     reload: reload
     status: planned
     refs:
-      - MOD-472-263#functions[termsRule]
+      - to: MOD-472-263
+        item: functions[termsRule]
+        type: references
+        when: 設定 `features.glossary` を変えるときに、モジュール構成『term.syntax.ts』の関数 `termsRule` での扱いに矛盾しないかを確認する。
   - key: features.backlinks
     title: 被参照の機能
     file: mdmark.config.yaml
@@ -188,7 +194,10 @@ settings:
     reload: reload
     status: planned
     refs:
-      - MOD-472-264#functions[backlinksRule]
+      - to: MOD-472-264
+        item: functions[backlinksRule]
+        type: references
+        when: 設定 `features.backlinks` を変えるときに、モジュール構成『backlinks.syntax.ts』の関数 `backlinksRule` での扱いに矛盾しないかを確認する。
   - key: features.text-color
     title: 本文の文字の色の機能
     file: mdmark.config.yaml
@@ -199,7 +208,10 @@ settings:
     reload: reload
     status: planned
     refs:
-      - IF-472-34#constraints[本文の文字の色]
+      - to: IF-472-34
+        item: constraints[本文の文字の色]
+        type: requires
+        when: 設定 `features.text-color` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「本文の文字の色」に従っているかを確認する。
   - key: features.images
     title: 画像の属性とキャプションの機能
     file: mdmark.config.yaml
@@ -210,7 +222,10 @@ settings:
     reload: reload
     status: planned
     refs:
-      - IF-472-34#constraints[画像の属性]
+      - to: IF-472-34
+        item: constraints[画像の属性]
+        type: requires
+        when: 設定 `features.images` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「画像の属性」に従っているかを確認する。
   - key: features.gallery
     title: ギャラリーの機能
     file: mdmark.config.yaml
@@ -221,7 +236,10 @@ settings:
     reload: reload
     status: planned
     refs:
-      - IF-472-34#constraints[ギャラリー]
+      - to: IF-472-34
+        item: constraints[ギャラリー]
+        type: requires
+        when: 設定 `features.gallery` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「ギャラリー」に従っているかを確認する。
   - key: features.lightbox
     title: ライトボックスの機能
     file: mdmark.config.yaml
@@ -232,7 +250,10 @@ settings:
     reload: reload
     status: planned
     refs:
-      - IF-472-35#constraints[ライトボックス]
+      - to: IF-472-35
+        item: constraints[ライトボックス]
+        type: requires
+        when: 設定 `features.lightbox` を変えるときに、インターフェース定義『文書を描く』の制約「ライトボックス」に従っているかを確認する。
   - key: features.media
     title: 動画と音声の機能
     file: mdmark.config.yaml
@@ -243,7 +264,10 @@ settings:
     reload: reload
     status: planned
     refs:
-      - IF-472-34#constraints[動画と音声]
+      - to: IF-472-34
+        item: constraints[動画と音声]
+        type: requires
+        when: 設定 `features.media` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「動画と音声」に従っているかを確認する。
   - key: features.gif
     title: GIF の止める・再生するボタンの機能
     file: mdmark.config.yaml
@@ -254,7 +278,10 @@ settings:
     reload: reload
     status: planned
     refs:
-      - IF-472-35#constraints[GIF の止める・再生する]
+      - to: IF-472-35
+        item: constraints[GIF の止める・再生する]
+        type: requires
+        when: 設定 `features.gif` を変えるときに、インターフェース定義『文書を描く』の制約「GIF の止める・再生する」に従っているかを確認する。
   - key: features.cards
     title: リンクと添付のカードの機能
     file: mdmark.config.yaml
@@ -265,7 +292,10 @@ settings:
     reload: reload
     status: planned
     refs:
-      - IF-472-34#constraints[リンクと添付のカード]
+      - to: IF-472-34
+        item: constraints[リンクと添付のカード]
+        type: requires
+        when: 設定 `features.cards` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「リンクと添付のカード」に従っているかを確認する。
   - key: index
     title: 索引の場所
     file: mdmark.config.yaml
@@ -276,7 +306,9 @@ settings:
     reload: reload
     status: planned
     refs:
-      - ER-472-6#
+      - to: ER-472-6
+        type: requires
+        when: 設定 `index` を変えるときに、ER 図『索引』と、キーの名前・型・制約が一致するかを確認する。
     notes:
       補足: |-
         - 利用側のサーバーは、読み込んだ索引と描く文書の `id` を、`index`・`docId` に指定する
@@ -295,7 +327,9 @@ settings:
     allowed: ファイルのパス。読み込めないときは書き出しを止めず警告に出す
     status: planned
     refs:
-      - IF-472-33#
+      - to: IF-472-33
+        type: references
+        when: 設定 `theme` を変えるときに、インターフェース定義『文書をHTMLに書き出す』での扱いに矛盾しないかを確認する。
     notes:
       記載例: |-
         ```yaml
@@ -311,7 +345,9 @@ settings:
     reload: reload
     allowed: TypeScript か JavaScript のファイルのパス。読み込めない・まとめられないものは書き出しを止めず警告に出す
     refs:
-      - IF-472-32#
+      - to: IF-472-32
+        type: references
+        when: 設定 `extensions` を変えるときに、インターフェース定義『拡張を登録する』での扱いに矛盾しないかを確認する。
     status: planned
     notes:
       記載例: |-
@@ -328,7 +364,9 @@ settings:
     reload: reload
     status: planned
     refs:
-      - IF-472-38#
+      - to: IF-472-38
+        type: references
+        when: 設定 `build` を変えるときに、インターフェース定義『複数の文書を1枚のHTMLにまとめる』での扱いに矛盾しないかを確認する。
     notes:
       記載例: |-
         ```yaml
@@ -399,7 +437,9 @@ settings:
     reload: reload
     allowed: '`^v\d+\.\d+\.\d+$` か `develop`（develop の最新を参照している）。合わないと `mdmark check` は `schema` のずれにする'
     refs:
-      - IF-472-28#
+      - to: IF-472-28
+        type: references
+        when: 設定 `version` を変えるときに、インターフェース定義『バージョンを上げる』での扱いに矛盾しないかを確認する。
     status: planned
     notes:
       補足: '`develop` の間は、`mdmark upgrade` が移行の手順を適用しない。手順を適用する場合は、`v{MAJOR}.{MINOR}.{PATCH}` に書き換えてから呼ぶ。'
@@ -445,7 +485,9 @@ settings:
     reload: reload
     allowed: マーカーの名前の書式（英小文字で始まり、英小文字・数字・`-` が続く）の文字列。合わないと `mdmark check` は `schema` のずれにする
     refs:
-      - IF-472-39#
+      - to: IF-472-39
+        type: references
+        when: 設定 `check.ignore` を変えるときに、インターフェース定義『設定と索引を点検する』での扱いに矛盾しないかを確認する。
     status: planned
     notes:
       記載例: |-
@@ -466,7 +508,10 @@ settings:
     reload: reload
     allowed: 真偽値。真偽値でないと `mdmark check` は `schema` のずれにする
     refs:
-      - IF-472-39#constraints[拡張子の提案]
+      - to: IF-472-39
+        item: constraints[拡張子の提案]
+        type: requires
+        when: 設定 `check.suggestMarkExtension` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「拡張子の提案」に従っているかを確認する。
     status: planned
     notes:
       記載例: |-
@@ -517,7 +562,10 @@ settings:
     reload: reload
     allowed: '`top` / `bottom`。`mount` は他の値を無視して `top` にし、CLI は他の値を設定ファイルの誤りにする'
     refs:
-      - IF-472-35#request[config.tooltips.placement]
+      - to: IF-472-35
+        item: request[config.tooltips.placement]
+        type: references
+        when: 設定 `tooltips.placement` を変えるときに、インターフェース定義『文書を描く』の入力 `config.tooltips.placement` と、型・既定・許す値が一致するかを確認する。
     notes:
       実装: src/config.ts#resolveConfig
       補足: 図の部品の中の用語もこの値に従う。`render` は読み込まない。
@@ -534,7 +582,10 @@ settings:
     description: 情報文字列の言語が色分けの対応表にあるコードブロックを、描いた後に言語に応じて色分けする。オフのときは色分けのライブラリを読み込まず、コードブロックを色分けせずに描く。タイトル・行番号・行の強調・コードの行のマーカーは変わらない
     reload: reload
     refs:
-      - IF-472-35#constraints[色分けの対象]
+      - to: IF-472-35
+        item: constraints[色分けの対象]
+        type: requires
+        when: 設定 `features.syntax` を変えるときに、インターフェース定義『文書を描く』の制約「色分けの対象」に従っているかを確認する。
     status: planned
   - key: syntax.url
     title: 色分けのライブラリの読み込み先
@@ -546,8 +597,13 @@ settings:
     reload: reload
     allowed: 末尾が `/` の URL かパス。`mount` は文字列でない値を無視して既定を当て、CLI は文字列でない値を設定ファイルの誤りにする
     refs:
-      - IF-472-35#request[config.syntax.url]
-      - LIB-472-14#
+      - to: IF-472-35
+        item: request[config.syntax.url]
+        type: references
+        when: 設定 `syntax.url` を変えるときに、インターフェース定義『文書を描く』の入力 `config.syntax.url` と、型・既定・許す値が一致するかを確認する。
+      - to: LIB-472-14
+        type: references
+        when: 設定 `syntax.url` を変えるときに、外部ライブラリ『highlight.js』の使用方法と、採用しているバージョンの動作を確認する。
     reason: マーカーの名前の対応表 `libraries` と分け、文書に色分けのマーカーを記載させない。本体と言語のモジュールは同じフォルダに並ぶため、URL は 1 つで足りる
     status: planned
     notes:
@@ -569,7 +625,10 @@ settings:
     description: 描いた文書の右側に h1〜h3 の目次を配置する。見出しが無い文書には配置しない。オフのときは右側の目次を配置せず、すべて展開・すべて折りたたむのボタンと、Markdown のコピーとエクスポートのボタンも配置しない。文書の `features` のマーカーでその文書だけオン・オフできる
     reload: reload
     refs:
-      - IF-472-35#constraints[右側の目次]
+      - to: IF-472-35
+        item: constraints[右側の目次]
+        type: requires
+        when: 設定 `features.side-toc` を変えるときに、インターフェース定義『文書を描く』の制約「右側の目次」に従っているかを確認する。
     status: planned
     notes:
       実装: src/config.ts#DEFAULT_FEATURES
@@ -582,7 +641,10 @@ settings:
     description: 描いた文書をスクロールする場所の高さ分スクロールしたら、スクロールする場所の右下に先頭へ戻るボタンを出す。オフのときは配置しない。文書の `features` のマーカーでその文書だけオン・オフできる
     reload: reload
     refs:
-      - IF-472-35#constraints[先頭へ戻るボタン]
+      - to: IF-472-35
+        item: constraints[先頭へ戻るボタン]
+        type: requires
+        when: 設定 `features.back-to-top` を変えるときに、インターフェース定義『文書を描く』の制約「先頭へ戻るボタン」に従っているかを確認する。
     status: planned
     notes:
       実装: src/config.ts#DEFAULT_FEATURES
@@ -596,7 +658,10 @@ settings:
     reload: reload
     allowed: '`hover` / `fixed`。`mount` は他の値を無視して `hover` にし、CLI は他の値を設定ファイルの誤りにする'
     refs:
-      - IF-472-35#constraints[右側の目次の出し方]
+      - to: IF-472-35
+        item: constraints[右側の目次の出し方]
+        type: requires
+        when: 設定 `side-toc.mode` を変えるときに、インターフェース定義『文書を描く』の制約「右側の目次の出し方」に従っているかを確認する。
     status: planned
     notes:
       実装: src/config.ts#resolveConfig
@@ -620,8 +685,13 @@ settings:
     allowed: 読み込めない行・使用できない行は書き出しを止めず警告に出す。`mdmark check` がスキーマのずれとエイリアスのずれを返却する
     status: planned
     refs:
-      - ER-472-3#tables[aliases]
-      - IF-472-26#
+      - to: ER-472-3
+        item: tables[aliases]
+        type: requires
+        when: 設定 `aliases` を変えるときに、ER 図『エイリアス』のテーブル「aliases」と、キーの名前・型・制約が一致するかを確認する。
+      - to: IF-472-26
+        type: references
+        when: 設定 `aliases` を変えるときに、インターフェース定義『エイリアスを作る』での扱いに矛盾しないかを確認する。
     notes:
       補足: |-
         - 行の構造は alias-inject の `schemas/aliases.schema.yaml` が決め、mdmark は取り込んだタグ `v0.3.0` のスキーマで検証する
@@ -648,7 +718,10 @@ settings:
     reload: reload
     allowed: '`dev-swiss`・`theme-paper`・`theme-slate`・`theme-contrast`。Schema の型は文字列で、知らない名前は既定のテーマで描き、`mdmark check` が `unknown_color_theme` のずれにする'
     refs:
-      - IF-472-35#request[config.colorTheme]
+      - to: IF-472-35
+        item: request[config.colorTheme]
+        type: references
+        when: 設定 `colorTheme` を変えるときに、インターフェース定義『文書を描く』の入力 `config.colorTheme` と、型・既定・許す値が一致するかを確認する。
     status: planned
     notes:
       補足: |-
@@ -671,8 +744,14 @@ settings:
     reload: reload
     allowed: '`light`・`dark`・`auto`。Schema の型は文字列で、知らない値は `auto` として描き、`mdmark check` が `unknown_color_scheme` のずれにする'
     refs:
-      - IF-472-35#request[config.colorScheme]
-      - IF-472-35#constraints[ページの設定のマーカー]
+      - to: IF-472-35
+        item: request[config.colorScheme]
+        type: references
+        when: 設定 `colorScheme` を変えるときに、インターフェース定義『文書を描く』の入力 `config.colorScheme` と、型・既定・許す値が一致するかを確認する。
+      - to: IF-472-35
+        item: constraints[ページの設定のマーカー]
+        type: requires
+        when: 設定 `colorScheme` を変えるときに、インターフェース定義『文書を描く』の制約「ページの設定のマーカー」に従っているかを確認する。
     status: planned
     notes:
       補足: |-
@@ -693,7 +772,10 @@ settings:
     reload: reload
     status: planned
     refs:
-      - IF-472-34#constraints[カードの格子]
+      - to: IF-472-34
+        item: constraints[カードの格子]
+        type: requires
+        when: 設定 `features.card-grid` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「カードの格子」に従っているかを確認する。
   - key: labels.paramCopy
     title: 今の値をコピーするボタンの文言
     file: mdmark.config.yaml
@@ -704,7 +786,10 @@ settings:
     reload: reload
     allowed: 空でない文字列。`mount` は空文字と文字列でない値を無視して既定の文言にし、CLI は設定ファイルの誤りにする。CLI は、`labels` がマップでないときも設定ファイルの誤りにする
     refs:
-      - IF-472-35#request[config.labels.paramCopy]
+      - to: IF-472-35
+        item: request[config.labels.paramCopy]
+        type: references
+        when: 設定 `labels.paramCopy` を変えるときに、インターフェース定義『文書を描く』の入力 `config.labels.paramCopy` と、型・既定・許す値が一致するかを確認する。
     status: implemented
     notes:
       実装: src/config.ts#resolveConfig
@@ -736,8 +821,14 @@ settings:
     allowed: フォルダのパス。無いフォルダは `mdmark check` が `schema` のずれにし、書き出しは警告に出して文書のフォルダだけで探す
     reason: 画像・動画を文書ごとのフォルダに配置せず、リポジトリの 1 か所にまとめて配置する使用方法に合わせるため
     refs:
-      - IF-472-33#constraints[アセットのルート]
-      - IF-472-39#constraints[見つからないファイルの点検]
+      - to: IF-472-33
+        item: constraints[アセットのルート]
+        type: requires
+        when: 設定 `assets.root` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「アセットのルート」に従っているかを確認する。
+      - to: IF-472-39
+        item: constraints[見つからないファイルの点検]
+        type: requires
+        when: 設定 `assets.root` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「見つからないファイルの点検」に従っているかを確認する。
     status: planned
     notes:
       Schema の変更: '`schemas/mdmark.config.schema.json` にキーを追加するので、`migrations/no-steps.yaml` に行を配置する（記載していない設定はそのまま読み込める）'
@@ -774,7 +865,10 @@ settings:
     reason: 文書に記載したコードを動かすため、利用側が許可したときだけ動かす。範囲ごとには許可しない（シナリオ『コードブロックのHTMLを描く』）
     reload: reload
     refs:
-      - IF-472-35#constraints[範囲のスクリプト]
+      - to: IF-472-35
+        item: constraints[範囲のスクリプト]
+        type: requires
+        when: 設定 `features.html-scripts` を変えるときに、インターフェース定義『文書を描く』の制約「範囲のスクリプト」に従っているかを確認する。
     status: planned
   - key: features.mermaid
     title: mermaid のコードブロックの機能
@@ -785,7 +879,10 @@ settings:
     description: 言語 `mermaid` のコードブロックを図にする。オフのときはコードブロックのまま描き、mermaid を読み込まない。範囲の外の mermaid のコードブロックを map の図にもしない。文書の `features` のマーカーでその文書だけオン・オフできる
     reload: reload
     refs:
-      - IF-472-35#constraints[mermaid の対象]
+      - to: IF-472-35
+        item: constraints[mermaid の対象]
+        type: requires
+        when: 設定 `features.mermaid` を変えるときに、インターフェース定義『文書を描く』の制約「mermaid の対象」に従っているかを確認する。
     status: planned
   - key: mermaid.url
     title: mermaid の読み込み先
@@ -797,8 +894,13 @@ settings:
     reload: reload
     allowed: URL かパス。`mount` は文字列でない値を無視して既定を当て、CLI は文字列でない値を設定ファイルの誤りにする
     refs:
-      - IF-472-35#request[config.mermaid.url]
-      - LIB-472-17#
+      - to: IF-472-35
+        item: request[config.mermaid.url]
+        type: references
+        when: 設定 `mermaid.url` を変えるときに、インターフェース定義『文書を描く』の入力 `config.mermaid.url` と、型・既定・許す値が一致するかを確認する。
+      - to: LIB-472-17
+        type: references
+        when: 設定 `mermaid.url` を変えるときに、外部ライブラリ『mermaid』の使用方法と、採用しているバージョンの動作を確認する。
     reason: '`syntax.url`・`html-scripts.url` と同じく、マーカーの名前の対応表 `libraries` と分ける'
     status: planned
     notes:
@@ -817,7 +919,10 @@ settings:
     reload: reload
     allowed: '`mdmark`・`default`・`neutral`・`dark`・`forest`・`base`。知らない名前は `mdmark` にする。文字列でない値は、`mount` は無視して既定を適用し、CLI は設定ファイルの誤りにする'
     refs:
-      - IF-472-35#request[config.mermaid.theme]
+      - to: IF-472-35
+        item: request[config.mermaid.theme]
+        type: references
+        when: 設定 `mermaid.theme` を変えるときに、インターフェース定義『文書を描く』の入力 `config.mermaid.theme` と、型・既定・許す値が一致するかを確認する。
     status: planned
     notes:
       補足: |-
@@ -833,7 +938,10 @@ settings:
     reload: reload
     allowed: 変数の名前と文字列の値のオブジェクト。値が文字列でない変数は無視する。オブジェクトでない値は、`mount` は無視し、CLI は設定ファイルの誤りにする
     refs:
-      - IF-472-35#request[config.mermaid.themeVariables]
+      - to: IF-472-35
+        item: request[config.mermaid.themeVariables]
+        type: references
+        when: 設定 `mermaid.themeVariables` を変えるときに、インターフェース定義『文書を描く』の入力 `config.mermaid.themeVariables` と、型・既定・許す値が一致するかを確認する。
     status: planned
     notes:
       記載例: |-
@@ -853,8 +961,13 @@ settings:
     reload: reload
     allowed: URL かパス。`mount` は文字列でない値を無視して既定を当て、CLI は文字列でない値を設定ファイルの誤りにする
     refs:
-      - IF-472-35#request[config.html-scripts.url]
-      - LIB-472-6#
+      - to: IF-472-35
+        item: request[config.html-scripts.url]
+        type: references
+        when: 設定 `html-scripts.url` を変えるときに、インターフェース定義『文書を描く』の入力 `config.html-scripts.url` と、型・既定・許す値が一致するかを確認する。
+      - to: LIB-472-6
+        type: references
+        when: 設定 `html-scripts.url` を変えるときに、外部ライブラリ『@babel/standalone』の使用方法と、採用しているバージョンの動作を確認する。
     reason: '`syntax.url` と同じく、マーカーの名前の対応表 `libraries` と分ける（`libraries` はマーカーの名前から `draw` を持つモジュールを参照する表）'
     status: planned
     notes:
@@ -876,7 +989,10 @@ settings:
     status: planned
     description: 頭に `icon:` を付けた行内のコードを Lucide のアイコンにし、配布物にまとめていない名前は使用する文書でだけ jsDelivr から読み込む。オフのときは行内のコードのまま描き、Lucide のアイコンを読み込まない
     refs:
-      - IF-472-34#constraints[アイコン]
+      - to: IF-472-34
+        item: constraints[アイコン]
+        type: requires
+        when: 設定 `features.icon` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「アイコン」に従っているかを確認する。
   - key: features.columns
     title: 段組みの機能
     type: boolean
@@ -887,7 +1003,10 @@ settings:
     status: planned
     description: '`<!-- columns -->` の範囲を `<!-- column -->` で区切った中身を 2〜3 列に横に並べる。オフのときはマーカーを取り除き、中身を順に描く'
     refs:
-      - IF-472-34#constraints[段組み]
+      - to: IF-472-34
+        item: constraints[段組み]
+        type: requires
+        when: 設定 `features.columns` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「段組み」に従っているかを確認する。
   - key: features.highlight
     title: 蛍光ペンの機能
     type: boolean
@@ -898,7 +1017,10 @@ settings:
     status: planned
     description: '`==文字==` を蛍光ペンのマーカーにし、直後の `{color=色}` でその色にする。オフのときは記載した文字のまま描く'
     refs:
-      - IF-472-34#constraints[蛍光ペン]
+      - to: IF-472-34
+        item: constraints[蛍光ペン]
+        type: requires
+        when: 設定 `features.highlight` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「蛍光ペン」に従っているかを確認する。
   - key: features.kbd
     title: キーの機能
     type: boolean
@@ -909,7 +1031,10 @@ settings:
     status: planned
     description: 頭に `kbd:` を付けた行内のコードを、`+` で区切ったキーの外観にする。オフのときは行内のコードのまま描く
     refs:
-      - IF-472-34#constraints[キー]
+      - to: IF-472-34
+        item: constraints[キー]
+        type: requires
+        when: 設定 `features.kbd` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「キー」に従っているかを確認する。
   - key: features.details
     title: details の範囲の機能
     type: boolean
@@ -920,7 +1045,10 @@ settings:
     status: planned
     description: '`<!-- details: {"title": "タイトル"} -->` の範囲を、タイトルから開閉する折りたたみにする。オフのときはマーカーを取り除き、中身を折りたたまずに描く'
     refs:
-      - IF-472-34#constraints[details の範囲]
+      - to: IF-472-34
+        item: constraints[details の範囲]
+        type: requires
+        when: 設定 `features.details` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「details の範囲」に従っているかを確認する。
   - key: features.pagebreak
     title: 改ページの機能
     type: boolean
@@ -931,7 +1059,10 @@ settings:
     status: planned
     description: '`<!-- pagebreak -->` の場所で、印刷のときに改ページする。オフのときはマーカーを取り除き、改ページしない'
     refs:
-      - IF-472-34#constraints[改ページ]
+      - to: IF-472-34
+        item: constraints[改ページ]
+        type: requires
+        when: 設定 `features.pagebreak` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「改ページ」に従っているかを確認する。
   - key: features.include
     title: 取り込みの機能
     type: boolean
@@ -942,7 +1073,10 @@ settings:
     status: planned
     description: '`<!-- include: {"path": "パス"} -->` の場所に、利用側が指定した取り込む文書の全体・見出しの中・行の範囲を描く。オフのときはマーカーを取り除き、取り込まない'
     refs:
-      - IF-472-34#constraints[取り込み]
+      - to: IF-472-34
+        item: constraints[取り込み]
+        type: requires
+        when: 設定 `features.include` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「取り込み」に従っているかを確認する。
   - key: features.wide
     title: wide の範囲の機能
     type: boolean
@@ -953,7 +1087,10 @@ settings:
     status: planned
     description: '`<!-- wide -->` の範囲を本文の幅を越えて広げ、範囲の上のボタンで本文の幅と切り替える。オフのときはマーカーを取り除き、本文の幅で描く'
     refs:
-      - IF-472-34#constraints[wide の範囲]
+      - to: IF-472-34
+        item: constraints[wide の範囲]
+        type: requires
+        when: 設定 `features.wide` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「wide の範囲」に従っているかを確認する。
   - key: features.csv
     title: CSV の表の機能
     type: boolean
@@ -964,7 +1101,10 @@ settings:
     status: planned
     description: 言語 `csv` のコードブロックを表にし、表の右端のボタンで元の CSV と切り替える。オフのときはコードブロックのまま描く
     refs:
-      - IF-472-34#constraints[CSV の表]
+      - to: IF-472-34
+        item: constraints[CSV の表]
+        type: requires
+        when: 設定 `features.csv` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「CSV の表」に従っているかを確認する。
   - key: features.diagram-resize
     title: 図のリサイズハンドルの機能
     file: mdmark.config.yaml
@@ -974,7 +1114,10 @@ settings:
     description: 図の部品の表示する枠の右下に、高さを変えるリサイズハンドルを配置する。オフのときは配置せず、表示する枠は定義から決定する高さのままにする
     reload: reload
     refs:
-      - IF-472-35#constraints[図の高さのリサイズハンドル]
+      - to: IF-472-35
+        item: constraints[図の高さのリサイズハンドル]
+        type: requires
+        when: 設定 `features.diagram-resize` を変えるときに、インターフェース定義『文書を描く』の制約「図の高さのリサイズハンドル」に従っているかを確認する。
     status: planned
   - key: tooltips.diagramPlacement
     title: 図のツールチップを出す場所
@@ -986,7 +1129,10 @@ settings:
     reload: reload
     allowed: '`top` / `bottom`。`mount` は他の値を無視して `bottom` にし、CLI は他の値を設定ファイルの誤りにする'
     refs:
-      - IF-472-35#request[config.tooltips.diagramPlacement]
+      - to: IF-472-35
+        item: request[config.tooltips.diagramPlacement]
+        type: references
+        when: 設定 `tooltips.diagramPlacement` を変えるときに、インターフェース定義『文書を描く』の入力 `config.tooltips.diagramPlacement` と、型・既定・許す値が一致するかを確認する。
     status: planned
     notes:
       補足: '`render` は読み込まない。'
@@ -1005,7 +1151,9 @@ settings:
     allowed: 絶対パス
     reload: reload
     refs:
-      - IF-472-40#
+      - to: IF-472-40
+        type: references
+        when: 設定 `MDMARK_CONFIG` を変えるときに、インターフェース定義『設定を重ねて読み込む』での扱いに矛盾しないかを確認する。
     notes:
       実装: src/config-files.ts#loadLayeredConfig
     missing: 既定のパスを読み込み、そのファイルも無ければ空の設定として扱う
@@ -1047,7 +1195,9 @@ settings:
     required: false
     status: planned
     refs:
-      - IF-472-7#
+      - to: IF-472-7
+        type: references
+        when: 設定 `serve.tmuxSession` を変えるときに、インターフェース定義『常駐サーバーを起動する』での扱いに矛盾しないかを確認する。
     notes:
       記載例: |-
         ```yaml
@@ -1065,7 +1215,9 @@ settings:
     required: false
     status: planned
     refs:
-      - IF-472-7#
+      - to: IF-472-7
+        type: references
+        when: 設定 `serve.launcher` を変えるときに、インターフェース定義『常駐サーバーを起動する』での扱いに矛盾しないかを確認する。
     notes:
       補足: |-
         - `systemd`・`tmux` にすると、その方法に固定し、もう一方の方法で動いている常駐サーバーを停止してから起動する
@@ -1086,7 +1238,9 @@ settings:
     required: false
     status: planned
     refs:
-      - IF-472-7#
+      - to: IF-472-7
+        type: references
+        when: 設定 `serve.systemdUnit` を変えるときに、インターフェース定義『常駐サーバーを起動する』での扱いに矛盾しないかを確認する。
     notes:
       記載例: |-
         ```yaml
@@ -1103,7 +1257,10 @@ settings:
     reload: reload
     allowed: '`each` / `through`。`mount` は他の値を無視して `each` にし、CLI は他の値を設定ファイルの誤りにする'
     refs:
-      - IF-472-35#constraints[表の操作]
+      - to: IF-472-35
+        item: constraints[表の操作]
+        type: requires
+        when: 設定 `table.pin` を変えるときに、インターフェース定義『文書を描く』の制約「表の操作」に従っているかを確認する。
     status: planned
     notes:
       実装: src/config.ts#resolveConfig
@@ -1123,7 +1280,10 @@ settings:
     reload: reload
     allowed: 0 より大きい数。`mount` は他の値を無視して `45` にし、CLI は他の値を設定ファイルの誤りにする
     refs:
-      - IF-472-35#request[config.table.long_column_min]
+      - to: IF-472-35
+        item: request[config.table.long_column_min]
+        type: references
+        when: 設定 `table.long_column_min` を変えるときに、インターフェース定義『文書を描く』の入力 `config.table.long_column_min` と、型・既定・許す値が一致するかを確認する。
     status: planned
     notes:
       実装: src/config.ts#resolveConfig
@@ -1144,7 +1304,10 @@ settings:
     reload: reload
     status: planned
     refs:
-      - IF-472-34#constraints[フロントマター]
+      - to: IF-472-34
+        item: constraints[フロントマター]
+        type: requires
+        when: 設定 `features.frontmatter` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「フロントマター」に従っているかを確認する。
     notes:
       補足: |-
         比較元の Markdown を指定した差分のブロックでは、フロントマターの変更を次のとおり示す。
@@ -1163,7 +1326,10 @@ settings:
     required: false
     reload: reload
     refs:
-      - IF-472-34#constraints[map の範囲]
+      - to: IF-472-34
+        item: constraints[map の範囲]
+        type: requires
+        when: 設定 `features.map` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「map の範囲」に従っているかを確認する。
     status: planned
   - key: map.node_fit
     title: map の名前の長いノードの広げ方
@@ -1175,7 +1341,10 @@ settings:
     required: false
     reload: reload
     refs:
-      - IF-472-35#request[config.map.node_fit]
+      - to: IF-472-35
+        item: request[config.map.node_fit]
+        type: references
+        when: 設定 `map.node_fit` を変えるときに、インターフェース定義『文書を描く』の入力 `config.map.node_fit` と、型・既定・許す値が一致するかを確認する。
     status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
@@ -1189,7 +1358,10 @@ settings:
     required: false
     reload: reload
     refs:
-      - IF-472-35#request[config.map.url_state]
+      - to: IF-472-35
+        item: request[config.map.url_state]
+        type: references
+        when: 設定 `map.url_state` を変えるときに、インターフェース定義『文書を描く』の入力 `config.map.url_state` と、型・既定・許す値が一致するかを確認する。
     status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
@@ -1205,7 +1377,10 @@ settings:
     required: false
     reload: reload
     refs:
-      - IF-472-35#request[config.map.kinds]
+      - to: IF-472-35
+        item: request[config.map.kinds]
+        type: references
+        when: 設定 `map.kinds` を変えるときに、インターフェース定義『文書を描く』の入力 `config.map.kinds` と、型・既定・許す値が一致するかを確認する。
     status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
@@ -1238,7 +1413,10 @@ settings:
     required: false
     reload: reload
     refs:
-      - IF-472-35#request[config.map.lines]
+      - to: IF-472-35
+        item: request[config.map.lines]
+        type: references
+        when: 設定 `map.lines` を変えるときに、インターフェース定義『文書を描く』の入力 `config.map.lines` と、型・既定・許す値が一致するかを確認する。
     status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
@@ -1254,8 +1432,13 @@ settings:
     description: 右側の目次の頭に、開いている文書を純粋な Markdown にしてクリップボードへコピーするボタンと、`.md` のファイルに保存するボタンを配置する。右側の目次が無い文書（見出しが無い・`side-toc` がオフ）には配置しない。オフのときはボタンを配置せず、CLI・MCP の Markdown への書き出しは変わらない。文書の `features` のマーカーでその文書だけオン・オフできる
     reload: reload
     refs:
-      - IF-472-35#constraints[右側の目次]
-      - SC-472-102#
+      - to: IF-472-35
+        item: constraints[右側の目次]
+        type: requires
+        when: 設定 `features.markdown-buttons` を変えるときに、インターフェース定義『文書を描く』の制約「右側の目次」に従っているかを確認する。
+      - to: SC-472-102
+        type: references
+        when: 設定 `features.markdown-buttons` を変えるときに、シナリオ『ビュワーからMarkdownでコピー・エクスポートする』の手順と期待値に矛盾しないかを確認する。
     status: planned
     notes:
       実装: src/config.ts#DEFAULT_FEATURES
@@ -1270,7 +1453,10 @@ settings:
     reload: reload
     allowed: '`true` / `false`。`mount` は他の値を無視して `false` にし、CLI は他の値を設定ファイルの誤りにする'
     refs:
-      - IF-472-35#constraints[表の操作]
+      - to: IF-472-35
+        item: constraints[表の操作]
+        type: requires
+        when: 設定 `table.pin_default` を変えるときに、インターフェース定義『文書を描く』の制約「表の操作」に従っているかを確認する。
     status: planned
     notes:
       実装: src/config.ts#resolveConfig
@@ -1293,7 +1479,10 @@ settings:
     notes:
       実装: src/config.ts#resolveMapConfig
     refs:
-      - IF-472-35#request[config.map.packets]
+      - to: IF-472-35
+        item: request[config.map.packets]
+        type: references
+        when: 設定 `map.packets` を変えるときに、インターフェース定義『文書を描く』の入力 `config.map.packets` と、型・既定・許す値が一致するかを確認する。
   - key: features.media-resize
     title: 動画のリサイズハンドルの機能
     file: mdmark.config.yaml
@@ -1303,7 +1492,10 @@ settings:
     description: 再生バーを持つ動画の右下の角に、縦横の比を保って大きさを変えるリサイズハンドルを配置する。オフのときは配置せず、動画は記載した幅のままにする
     reload: reload
     refs:
-      - IF-472-35#constraints[動画の大きさのリサイズハンドル]
+      - to: IF-472-35
+        item: constraints[動画の大きさのリサイズハンドル]
+        type: requires
+        when: 設定 `features.media-resize` を変えるときに、インターフェース定義『文書を描く』の制約「動画の大きさのリサイズハンドル」に従っているかを確認する。
     status: planned
   - key: media.width
     title: 動画の既定の幅
@@ -1315,8 +1507,14 @@ settings:
     reload: reload
     allowed: '`1%` 〜 `100%` の整数の %。`mount`・`render` は他の値を無視して `100%` にし、CLI は他の値を設定ファイルの誤りにする'
     refs:
-      - IF-472-34#constraints[動画と音声]
-      - IF-472-35#constraints[ページの設定のマーカー]
+      - to: IF-472-34
+        item: constraints[動画と音声]
+        type: requires
+        when: 設定 `media.width` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「動画と音声」に従っているかを確認する。
+      - to: IF-472-35
+        item: constraints[ページの設定のマーカー]
+        type: requires
+        when: 設定 `media.width` を変えるときに、インターフェース定義『文書を描く』の制約「ページの設定のマーカー」に従っているかを確認する。
     status: planned
     notes:
       記載例: |-
@@ -1335,7 +1533,10 @@ settings:
     reload: reload
     allowed: '`true` / `false`。`mount` は他の値を無視して `false` にし、CLI は他の値を設定ファイルの誤りにする'
     refs:
-      - IF-472-35#constraints[コードブロックとファイルツリーの折り返しの切り替え]
+      - to: IF-472-35
+        item: constraints[コードブロックとファイルツリーの折り返しの切り替え]
+        type: requires
+        when: 設定 `code.wrap` を変えるときに、インターフェース定義『文書を描く』の制約「コードブロックとファイルツリーの折り返しの切り替え」に従っているかを確認する。
     status: planned
     notes:
       実装: src/config.ts#resolveConfig
@@ -1355,8 +1556,14 @@ settings:
     reload: reload
     allowed: '`1%` 〜 `100%` の整数の %。`mount`・`render` は他の値を無視して `80%` にし、CLI は他の値を設定ファイルの誤りにする'
     refs:
-      - IF-472-34#constraints[動画と音声]
-      - IF-472-35#constraints[ページの設定のマーカー]
+      - to: IF-472-34
+        item: constraints[動画と音声]
+        type: requires
+        when: 設定 `media.max-height` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「動画と音声」に従っているかを確認する。
+      - to: IF-472-35
+        item: constraints[ページの設定のマーカー]
+        type: requires
+        when: 設定 `media.max-height` を変えるときに、インターフェース定義『文書を描く』の制約「ページの設定のマーカー」に従っているかを確認する。
     notes:
       記載例: |-
         ```yaml
@@ -1390,7 +1597,9 @@ settings:
           column_max_ratio: 0.9
         ```
 refs:
-  - IF-472-35#
+  - to: IF-472-35
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』での扱いに矛盾しないかを確認する。
 tags:
   - name: topic:設定
     main: true

@@ -65,7 +65,10 @@ constants:
       - key: font-size・font-weight・text-align
         value: 長さ・割合・キーワード・数値
     refs:
-      - IF-472-34#constraints[埋め込んだ HTML]
+      - to: IF-472-34
+        item: constraints[埋め込んだ HTML]
+        type: requires
+        when: 定数 `EMBED_STYLES` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「埋め込んだ HTML」を守っているかを確認する。
     status: planned
   - name: DATA_IMAGE_PATTERN
     title: '画像に許可する data: URL'
@@ -239,8 +242,14 @@ functions:
         mock: なし
         expected: '`true` は `<div class="box" data-mdmark-keep-class>`、省いたときは `class` と `data-mdmark-keep-class` が無い'
     refs:
-      - '#constants[EMBED_STYLES]'
-      - '#constants[SANITIZE_OPTIONS]'
+      - to: MOD-472-214
+        item: constants[EMBED_STYLES]
+        type: references
+        when: 関数 `sanitizeEmbedded` を変えるときに、定数 `EMBED_STYLES` の値と矛盾しないかを確認する。
+      - to: MOD-472-214
+        item: constants[SANITIZE_OPTIONS]
+        type: references
+        when: 関数 `sanitizeEmbedded` を変えるときに、定数 `SANITIZE_OPTIONS` の値と矛盾しないかを確認する。
     status: planned
   - name: filterEmbeddedStyle
     title: 埋め込んだ HTML の style を絞る
@@ -270,7 +279,10 @@ functions:
         mock: なし
         expected: '`padding:4px`'
     refs:
-      - '#constants[EMBED_STYLES]'
+      - to: MOD-472-214
+        item: constants[EMBED_STYLES]
+        type: references
+        when: 関数 `filterEmbeddedStyle` を変えるときに、定数 `EMBED_STYLES` の値と矛盾しないかを確認する。
     status: planned
   - name: isAllowedUrl
     title: 許可する URL かを確認する
@@ -312,7 +324,10 @@ functions:
     callees:
       - '#functions[isAllowedUrl]'
     refs:
-      - IF-472-34#request[resolveIdLink]
+      - to: IF-472-34
+        item: request[resolveIdLink]
+        type: requires
+        when: 関数 `resolveIdHref` を変えるときに、インターフェース定義『文書をHTML文字列にする』の入力 `resolveIdLink` と、名前・型・必須の指定が一致するかを確認する。
     unit_tests:
       - name: test_resolve_id_href
         case: 正常

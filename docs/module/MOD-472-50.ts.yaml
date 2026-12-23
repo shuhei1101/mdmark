@@ -52,7 +52,10 @@ functions:
         mock: なし
         expected: '`systemd --user の unit u（ログは journalctl --user -u u）`・`tmux のセッション s`・`tmux のセッション s`'
     refs:
-      - IF-472-4#constraints[instructions]
+      - to: IF-472-4
+        item: constraints[instructions]
+        type: requires
+        when: 関数 `describeServerLocation` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の制約「instructions」を守っているかを確認する。
     status: planned
   - name: createMcpServer
     title: MCP サーバーを作る
@@ -91,7 +94,10 @@ functions:
     callees:
       - 'MOD-472-48#functions[callTool]'
     refs:
-      - LIB-472-2#catalogs[API].entries[McpServer]
+      - to: LIB-472-2
+        item: catalogs[API].entries[McpServer]
+        type: references
+        when: 関数 `createMcpServer` を変えるときに、外部ライブラリ『MCP-SDK』にある一覧「API」の項目「McpServer」の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
   - name: loadServerPrompts
     title: サーバーの文を描く

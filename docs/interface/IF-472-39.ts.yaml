@@ -197,7 +197,10 @@ flows:
       - 設定・索引・文書が変わっていない
     test: test_normal_when_legacy_mark
     refs:
-      - SC-472-78#scenarios[正常シナリオ（今の書き方のマーカーがある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（今の書き方のマーカーがある）]
+        type: references
+        when: フロー「正常系（今の書き方のマーカーがある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（今の書き方のマーカーがある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（廃止した図の範囲がある）
     summary: 文書の廃止した `flow`・`sequence`・`er` の範囲を、文書と行を指す `retired_diagram` の行にして終了コード 1 で終わる
     setup:
@@ -229,7 +232,10 @@ flows:
       - 設定・索引・文書が変わっていない
     test: test_normal_when_retired_diagram
     refs:
-      - SC-472-78#scenarios[正常シナリオ（座標で記載した図がある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（座標で記載した図がある）]
+        type: references
+        when: フロー「正常系（廃止した図の範囲がある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（座標で記載した図がある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（マーカーの設定にずれがある）
     summary: 文書のマーカーの知らないキー・型の誤り・削除した機能の列の設定・map の印の廃止したキーを、文書と行を指す行にして終了コード 1 で終わる
     setup:
@@ -256,7 +262,10 @@ flows:
       - 最後の行が `ずれ 4 件`
     test: test_normal_when_mark_options_drift
     refs:
-      - SC-472-78#scenarios[正常シナリオ（マーカーの設定にずれがある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（マーカーの設定にずれがある）]
+        type: references
+        when: フロー「正常系（マーカーの設定にずれがある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（マーカーの設定にずれがある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（拡張と check.ignore のマーカー）
     summary: 拡張が登録したマーカーと `check.ignore` に記載した名前のマーカーは、ずれにしない
     setup:
@@ -468,7 +477,10 @@ flows:
       - 記載できる値のフォルダでは、終了コードが 0 で `unknown_color_scheme` の行が無い
     test: test_normal_when_unknown_color_scheme
     refs:
-      - SC-472-78#scenarios[正常シナリオ（知らない明暗の値がある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（知らない明暗の値がある）]
+        type: references
+        when: フロー「正常系（知らない明暗の値がある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（知らない明暗の値がある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（見つからないファイルがある）
     summary: 文書からの相対パスにもアセットのルートにも無い画像・動画・音声・添付のファイルを `missing_file` のずれにする
     setup:
@@ -497,7 +509,10 @@ flows:
       - 設定・文書が変わらず、書き出しのファイルが無い
     test: test_normal_when_files_missing
     refs:
-      - SC-472-78#scenarios[正常シナリオ（見つからないファイルがある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（見つからないファイルがある）]
+        type: references
+        when: フロー「正常系（見つからないファイルがある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（見つからないファイルがある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（図の定義にずれがある）
     summary: 文書の図の部品の定義を読み込み、定義の誤りをずれにする
     setup:
@@ -528,7 +543,10 @@ flows:
       - 設定・索引・文書が変わっていない
     test: test_normal_when_diagram_drift
     refs:
-      - SC-472-78#scenarios[正常シナリオ（図の定義にずれがある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（図の定義にずれがある）]
+        type: references
+        when: フロー「正常系（図の定義にずれがある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（図の定義にずれがある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（取り込み先が無い）
     summary: include のマーカーが指すファイル・見出し・行の範囲が無いものを `include_target_missing` のずれにする
     setup:
@@ -557,7 +575,10 @@ flows:
       - 設定・索引・文書が変わらない
     test: test_normal_when_include_targets_missing
     refs:
-      - SC-472-78#scenarios[正常シナリオ（取り込み先が無い）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（取り込み先が無い）]
+        type: references
+        when: フロー「正常系（取り込み先が無い）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（取り込み先が無い）」の手順と期待値に一致するかを確認する。
   - name: 正常系（取り込みが循環する・フォルダの外を指す）
     summary: 循環する取り込みを `include_circular`、設定ファイルのフォルダの外を指す取り込みを `include_target_missing` のずれにする
     setup:
@@ -586,7 +607,10 @@ flows:
       - 設定・索引・文書が変わらない
     test: test_normal_when_include_circular_or_outside
     refs:
-      - SC-472-78#scenarios[正常シナリオ（取り込み先が無い）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（取り込み先が無い）]
+        type: references
+        when: フロー「正常系（取り込みが循環する・フォルダの外を指す）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（取り込み先が無い）」の手順と期待値に一致するかを確認する。
   - name: 正常系（文字列の記法を点検する）
     summary: 記載の警告を持たない Markdown の文字列で 0 件を返却する
     setup:
@@ -754,7 +778,10 @@ flows:
       - 設定・索引・文書が変わっていない
     test: test_normal_when_diagram_placement_invalid
     refs:
-      - SC-472-78#scenarios[正常シナリオ（図のツールチップの位置に誤った値がある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（図のツールチップの位置に誤った値がある）]
+        type: references
+        when: フロー「正常系（図のツールチップの位置に誤った値がある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（図のツールチップの位置に誤った値がある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（文字列の記法のマーカーに知らない引数がある）
     summary: 描くときに無視する記法のマーカーの知らないキー（知らない機能名を含む）を、行を指す `unknown_mark_arg` のずれにして終了コード 1 で終わる
     setup:
@@ -785,7 +812,10 @@ flows:
       - 最後の行が `ずれ 3 件`
     test: test_normal_when_text_unknown_mark_args
     refs:
-      - SC-472-52#scenarios[正常シナリオ（知らないキー・機能・指定）]
+      - to: SC-472-52
+        item: scenarios[正常シナリオ（知らないキー・機能・指定）]
+        type: references
+        when: フロー「正常系（文字列の記法のマーカーに知らない引数がある）」を変えるときに、シナリオ『文字列とYAMLのキーの記法を点検する』の「正常シナリオ（知らないキー・機能・指定）」の手順と期待値に一致するかを確認する。
   - name: 正常系（文字列に今の書き方のマーカーがある）
     summary: 文字列の今の書き方のマーカーを、行を指す `legacy_mark` のずれにして終了コード 1 で終わる
     setup:
@@ -814,7 +844,10 @@ flows:
       - '`syntax_warning` の行が無い'
     test: test_normal_when_text_legacy_mark
     refs:
-      - SC-472-52#scenarios[正常シナリオ（今の書き方のマーカーがある）]
+      - to: SC-472-52
+        item: scenarios[正常シナリオ（今の書き方のマーカーがある）]
+        type: references
+        when: フロー「正常系（文字列に今の書き方のマーカーがある）」を変えるときに、シナリオ『文字列とYAMLのキーの記法を点検する』の「正常シナリオ（今の書き方のマーカーがある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（文字列に JSON として読み取れない引数がある）
     summary: 文字列の JSON として読み取れない引数と値の `-->` で閉じた引数を、`syntax_warning` のずれにして終了コード 1 で終わる
     setup:
@@ -844,8 +877,14 @@ flows:
       - '`-:7:` で始まる行が無い'
     test: test_normal_when_text_mark_args_not_json
     refs:
-      - SC-472-52#scenarios[正常シナリオ（JSON として読み取れない引数）]
-      - SC-472-52#scenarios[正常シナリオ（値に --> を記載した引数）]
+      - to: SC-472-52
+        item: scenarios[正常シナリオ（JSON として読み取れない引数）]
+        type: references
+        when: フロー「正常系（文字列に JSON として読み取れない引数がある）」を変えるときに、シナリオ『文字列とYAMLのキーの記法を点検する』の「正常シナリオ（JSON として読み取れない引数）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-52
+        item: scenarios[正常シナリオ（値に --> を記載した引数）]
+        type: references
+        when: フロー「正常系（文字列に JSON として読み取れない引数がある）」を変えるときに、シナリオ『文字列とYAMLのキーの記法を点検する』の「正常シナリオ（値に --> を記載した引数）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の補足にずれがある）
     summary: 文書の map の範囲の Mermaid と補足を読み込み、補足が指す無い ID・知らないキー・HTML コメントの中にそのまま記載した `--` を含む値を補足の行を、印の知らないキーを印の行を指すずれにする
     setup:
@@ -876,7 +915,10 @@ flows:
       - 設定・索引・文書が変わっていない
     test: test_normal_when_map_data_drift
     refs:
-      - SC-472-78#scenarios[正常シナリオ（map の補足にずれがある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（map の補足にずれがある）]
+        type: references
+        when: フロー「正常系（map の補足にずれがある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（map の補足にずれがある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（ER 図・状態遷移図の map の補足にずれがある）
     summary: '`erDiagram`・`stateDiagram-v2` の map の補足が指す無いテーブル・列・関連・状態・遷移の ID と、`groups` の誤りと、ID の衝突をずれにする'
     setup:
@@ -934,7 +976,10 @@ flows:
       - 最後の行が `ずれ 2 件`
     test: test_normal_when_text_map_warnings
     refs:
-      - SC-472-52#scenarios[正常シナリオ（map の書き方の警告がある）]
+      - to: SC-472-52
+        item: scenarios[正常シナリオ（map の書き方の警告がある）]
+        type: references
+        when: フロー「正常系（文字列の map の書き方の警告）」を変えるときに、シナリオ『文字列とYAMLのキーの記法を点検する』の「正常シナリオ（map の書き方の警告がある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の設定にずれがある）
     summary: 設定の `map` の Schema に合わない値と Lucide に無いアイコンの名前、文書の map の範囲の `map.kinds` に無いクラスと `map.lines` に無い線の名前をずれにする
     setup:
@@ -1054,7 +1099,10 @@ flows:
       - 設定・索引・文書が変わっていない
     test: test_normal_when_map_class_arch_c4_data_drift
     refs:
-      - SC-472-78#scenarios[正常シナリオ（クラス図・アーキテクチャ図・C4 図の map の補足にずれがある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（クラス図・アーキテクチャ図・C4 図の map の補足にずれがある）]
+        type: references
+        when: フロー「正常系（クラス図・アーキテクチャ図・C4 図の map の補足にずれがある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（クラス図・アーキテクチャ図・C4 図の map の補足にずれがある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（マインドマップの map の補足にずれがある）
     summary: '`mindmap` の map の補足が指す無い項目と、同じ文字を持つ ID の無い項目を指すキーをずれにし、ずれの無い範囲はずれにしない'
     setup:
@@ -1078,7 +1126,10 @@ flows:
       - 設定・索引・文書が変わっていない
     test: test_normal_when_map_mindmap_data_drift
     refs:
-      - SC-472-78#scenarios[正常シナリオ（マインドマップの map の補足にずれがある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（マインドマップの map の補足にずれがある）]
+        type: references
+        when: フロー「正常系（マインドマップの map の補足にずれがある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（マインドマップの map の補足にずれがある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（軸と格子の配置の図の map の補足にずれがある）
     summary: ガントチャート・Git グラフ・ブロック図の補足が指す無い項目と、同じ名前の section・同じ文字の commit を指すキーをずれにし、ずれの無い範囲はずれにしない
     setup:
@@ -1103,7 +1154,10 @@ flows:
       - 設定・索引・文書が変わっていない
     test: test_normal_when_map_axis_grid_data_drift
     refs:
-      - SC-472-78#scenarios[正常シナリオ（軸と格子の配置の図の map の補足にずれがある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（軸と格子の配置の図の map の補足にずれがある）]
+        type: references
+        when: フロー「正常系（軸と格子の配置の図の map の補足にずれがある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（軸と格子の配置の図の map の補足にずれがある）」の手順と期待値に一致するかを確認する。
   - name: '正常系（map の flowchart のノードが id: のリンク先を持つ）'
     summary: map の flowchart の `click` の `id:` のリンク先はずれにせず、許可しないリンク先だけを `map_invalid_value` にする
     setup:
@@ -1125,7 +1179,10 @@ flows:
       - 設定・索引・文書が変わっていない
     test: test_normal_when_map_node_id_link_checked
     refs:
-      - 'SC-472-78#scenarios[正常シナリオ（map の flowchart のノードが id: のリンク先を持つ）]'
+      - to: SC-472-78
+        item: 'scenarios[正常シナリオ（map の flowchart のノードが id: のリンク先を持つ）]'
+        type: references
+        when: 'フロー「正常系（map の flowchart のノードが id: のリンク先を持つ）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（map の flowchart のノードが id: のリンク先を持つ）」の手順と期待値に一致するかを確認する。'
   - name: 正常系（用語集の表が無いエイリアスの行を指す）
     summary: glossary のマーカーの alias_row が設定の term の行に無いとき、glossary_alias_row_missing のずれを返却する
     setup:
@@ -1181,7 +1238,10 @@ flows:
       - 設定・索引・文書が変わっていない
     test: test_normal_when_map_changes_drift
     refs:
-      - SC-472-87#scenarios[正常シナリオ（計画した変更を一覧で辿る）]
+      - to: SC-472-87
+        item: scenarios[正常シナリオ（計画した変更を一覧で辿る）]
+        type: references
+        when: フロー「正常系（map の計画した変更の補足にずれがある）」を変えるときに、シナリオ『Mermaidと補足で書いた図を辿って読む』の「正常シナリオ（計画した変更を一覧で辿る）」の手順と期待値に一致するかを確認する。
   - name: 正常系（2 つの文を比べる範囲に記載の誤りがある）
     summary: 文が 2 つでない compare の範囲を `compare_text_count`、知らない `mode` を `mark_option_invalid` のずれにして終了コード 1 で終わる
     setup:
@@ -1210,7 +1270,10 @@ flows:
       - 設定・索引・文書が変わっていない
     test: test_normal_when_compare_drift
     refs:
-      - SC-472-78#scenarios[正常シナリオ（2 つの文を比べる範囲に記載の誤りがある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（2 つの文を比べる範囲に記載の誤りがある）]
+        type: references
+        when: フロー「正常系（2 つの文を比べる範囲に記載の誤りがある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（2 つの文を比べる範囲に記載の誤りがある）」の手順と期待値に一致するかを確認する。
 lead: 文書の作成者が、設定ファイルの構造・索引と文書のずれ（`checkIndex`）・`build` の対象の有無・文書の本文にある知らないマーカー・文書が指す見つからないファイル・文書の図の部品の定義を点検し、ファイル・場所・種類・内容の一覧を受け取る。`--text` か `--file` と `--key` を指定したときは、設定と索引の点検の代わりに、指定した Markdown を描いたときの記載の警告と図の定義のずれを同じ一覧で受け取る。点検は設定・索引・文書を書き換えない。
 idempotent: true
 side_effects: なし（設定・索引・文書を書き換えない）

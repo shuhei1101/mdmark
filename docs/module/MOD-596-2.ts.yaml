@@ -117,7 +117,10 @@ functions:
     callees:
       - MOD-1037-1#functions[toSingleLineLabel]
 refs:
-  - IF-472-35#constraints[map のアーキテクチャ図]
+  - to: IF-472-35
+    item: constraints[map のアーキテクチャ図]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map のアーキテクチャ図」を守っているかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

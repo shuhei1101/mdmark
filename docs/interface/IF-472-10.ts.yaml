@@ -156,7 +156,10 @@ flows:
       - 設定・索引・文書が変わらない
     test: test_normal_when_include_targets_missing
     refs:
-      - SC-472-3#scenarios[正常シナリオ（取り込み先が無い）]
+      - to: SC-472-3
+        item: scenarios[正常シナリオ（取り込み先が無い）]
+        type: references
+        when: フロー「正常系（取り込み先が無い）」を変えるときに、シナリオ『ClaudeCodeから点検と書き出しを呼ぶ』の「正常シナリオ（取り込み先が無い）」の手順と期待値に一致するかを確認する。
   - name: 正常系（文字列と YAML のキーを指定する）
     summary: '`text` と `file`・`key` を指定すると、`mdmark check --text`・`--file --key` と同じずれを返却する'
     setup:
@@ -324,7 +327,9 @@ constraints:
   - item: readOnlyHint
     constraint: 'ツールの annotations に `readOnlyHint: true` を付ける'
 refs:
-  - IF-472-39#
+  - to: IF-472-39
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『設定と索引を点検する』と、共通の入出力と制約が矛盾しないかを確認する。
 test_file: tests/integration/ClaudeCodeプラグイン/check.test.ts
 tags:
   - name: action:点検

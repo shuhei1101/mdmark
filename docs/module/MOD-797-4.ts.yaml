@@ -16,7 +16,10 @@ data_models:
         type: string
         description: 押したノードの Mermaid の ID
     refs:
-      - IF-797-5#response
+      - to: IF-797-5
+        item: response
+        type: requires
+        when: 型 `MdmarkNodeClickDetail` を変えるときに、インターフェース定義『map の図をカスタム要素で描く』の出力と、名前・型・必須の指定が一致するかを確認する。
 classes:
   - name: MdmarkMapElement
     title: map の図のカスタム要素
@@ -122,11 +125,22 @@ classes:
           - MOD-472-128#functions[attachMap]
           - MOD-472-310#functions[renderNotice]
         refs:
-          - IF-797-5#constraints[描く先]
-          - IF-797-5#constraints[ノードの押下]
-          - IF-797-5#exceptions
+          - to: IF-797-5
+            item: constraints[描く先]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『map の図をカスタム要素で描く』の制約「描く先」を守っているかを確認する。
+          - to: IF-797-5
+            item: constraints[ノードの押下]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『map の図をカスタム要素で描く』の制約「ノードの押下」を守っているかを確認する。
+          - to: IF-797-5
+            item: exceptions
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『map の図をカスタム要素で描く』の例外の条件とメッセージに合うかを確認する。
     refs:
-      - IF-797-5#
+      - to: IF-797-5
+        type: requires
+        when: クラス `MdmarkMapElement` を変えるときに、インターフェース定義『map の図をカスタム要素で描く』の入出力と制約を満たすかを確認する。
 functions:
   - name: defineMapElement
     title: map の図のカスタム要素を登録する
@@ -150,7 +164,10 @@ functions:
         mock: 登録先を記録する代役
         expected: '`define` が `mdmark-map` で 1 回だけ呼ばれる'
     refs:
-      - IF-797-5#constraints[要素の登録]
+      - to: IF-797-5
+        item: constraints[要素の登録]
+        type: requires
+        when: 関数 `defineMapElement` を変えるときに、インターフェース定義『map の図をカスタム要素で描く』の制約「要素の登録」を守っているかを確認する。
 tags:
   - name: topic:map
     main: true

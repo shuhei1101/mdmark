@@ -311,8 +311,12 @@ constraints:
     constraint: '`input.frontmatter` の各文書の値がマッピングのとき、その `title`・`description`・`aliases`・`tags` だけを参照する。`title`・`description` は空でない文字列、`aliases` は空でない文字列の並び、`tags` は索引の `docs[].tags` と同じ要素の並びのときだけ使用し、型の合わないキーと、マッピングでない値と、`input.frontmatter` に無い文書は、無いものとして扱う（例外を投げない）。索引の文書は、索引に無いキーだけをフロントマターの値で補う（両方にあれば索引の値）。索引に無い文書は、使用できる `title` を持つときだけ、`id` と `path` をその文書のパスにした文書として加える。加える文書の `id` が索引の文書の `id` と重なるときは加えない'
     notes: 補った文書はレスポンスの `docs`。`checkIndex`・`collectMatches` も同じ規則で補う
 refs:
-  - SC-472-75#
-  - SC-472-72#
+  - to: SC-472-75
+    type: references
+    when: この設計書を変えるときに、シナリオ『被参照を確認する』の手順と期待値に一致するかを確認する。
+  - to: SC-472-72
+    type: references
+    when: この設計書を変えるときに、シナリオ『表から用語集に用語を入れる』の手順と期待値に一致するかを確認する。
 test_file: tests/integration/lib/collect-references.test.ts
 tags:
   - name: topic:参照

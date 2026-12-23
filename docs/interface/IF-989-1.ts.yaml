@@ -47,7 +47,10 @@ flows:
       - 返却した文字列から元の行番号の属性（`data-source-line`）を取り除いた結果が、Node の `render` を確認するテストと同じ固定値の HTML 文字列と等しい
     test: test_normal_when_index
     refs:
-      - IF-472-34#flows[正常系（索引と参照の表）]
+      - to: IF-472-34
+        item: flows[正常系（索引と参照の表）]
+        type: references
+        when: フロー「正常系（索引と参照の表）」を変えるときに、インターフェース定義『文書をHTML文字列にする』のフロー「正常系（索引と参照の表）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常系（やめた言い方）
     summary: やめた言い方が出る文書を、Node と同じ HTML 文字列にする
     setup:
@@ -73,7 +76,10 @@ flows:
       - 返却した文字列から元の行番号の属性（`data-source-line`）を取り除いた結果が、Node の `render` を確認するテストと同じ固定値の HTML 文字列と等しい
     test: test_normal_when_avoided_term
     refs:
-      - IF-472-34#flows[正常系（やめた言い方）]
+      - to: IF-472-34
+        item: flows[正常系（やめた言い方）]
+        type: references
+        when: フロー「正常系（やめた言い方）」を変えるときに、インターフェース定義『文書をHTML文字列にする』のフロー「正常系（やめた言い方）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常系（エイリアス）
     summary: エイリアスを指定した文書を、Node と同じ HTML 文字列にする
     setup:
@@ -99,7 +105,10 @@ flows:
       - 返却した文字列から元の行番号の属性（`data-source-line`）を取り除いた結果が、Node の `render` を確認するテストと同じ固定値の HTML 文字列と等しい
     test: test_normal_when_aliases
     refs:
-      - IF-472-34#flows[正常系（エイリアス）]
+      - to: IF-472-34
+        item: flows[正常系（エイリアス）]
+        type: references
+        when: フロー「正常系（エイリアス）」を変えるときに、インターフェース定義『文書をHTML文字列にする』のフロー「正常系（エイリアス）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常系（文字数の多い表を印刷する）
     summary: HTML 文字列を配置したページの印刷でも、文字数の多い表を紙の幅に収める
     setup:
@@ -127,9 +136,14 @@ flows:
       - 718px と 600px のどちらでも、4 つの `table` の右端が親の要素の右端以下（差が 1px 以内）で、全ての `td` の `scrollWidth` が `clientWidth` 以下
     test: test_normal_when_long_text_table_printed
     refs:
-      - IF-472-35#flows[正常系（文字数の多い表を印刷する）]
+      - to: IF-472-35
+        item: flows[正常系（文字数の多い表を印刷する）]
+        type: references
+        when: フロー「正常系（文字数の多い表を印刷する）」を変えるときに、インターフェース定義『文書を描く』のフロー「正常系（文字数の多い表を印刷する）」の手順と期待値に矛盾しないかを確認する。
 refs:
-  - IF-472-34#
+  - to: IF-472-34
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書をHTML文字列にする』と、共通の入出力と制約が矛盾しないかを確認する。
 test_file: tests/integration/lib/render.browser.test.ts
 tags:
   - name: topic:api

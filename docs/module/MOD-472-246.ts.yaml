@@ -10,7 +10,10 @@ constants:
     summary: URL の `#` のうち、文書の指定として扱う頭
     value: '"#/"'
     refs:
-      - SCR-472-3#elements[開いている文書]
+      - to: SCR-472-3
+        item: elements[開いている文書]
+        type: requires
+        when: 定数 `DOC_HASH_PREFIX` を変えるときに、画面設計『まとめたHTML』の要素「開いている文書」が定める外観と動作を満たすかを確認する。
 functions:
   - name: resolveRoute
     title: 'URL の # から開く文書を決める'

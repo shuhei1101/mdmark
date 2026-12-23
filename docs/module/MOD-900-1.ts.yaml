@@ -11,15 +11,24 @@ constants:
     summary: 拡大・縮小で移す倍率の段階を小さい順に並べた配列
     value: '[0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3]'
     refs:
-      - IF-900-1#constraints[倍率の段階]
+      - to: IF-900-1
+        item: constraints[倍率の段階]
+        type: requires
+        when: 定数 `ZOOM_LEVELS` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の制約「倍率の段階」を守っているかを確認する。
   - name: DEFAULT_ZOOM
     title: 既定の倍率
     container: vscode/src/preview/zoom.ts
     summary: 倍率を戻すで移す倍率と、保持した倍率が段階に無いときに使用する倍率
     value: '1'
     refs:
-      - IF-900-1#constraints[倍率の段階]
-      - IF-900-1#constraints[倍率の保持]
+      - to: IF-900-1
+        item: constraints[倍率の段階]
+        type: requires
+        when: 定数 `DEFAULT_ZOOM` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の制約「倍率の段階」を守っているかを確認する。
+      - to: IF-900-1
+        item: constraints[倍率の保持]
+        type: requires
+        when: 定数 `DEFAULT_ZOOM` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の制約「倍率の保持」を守っているかを確認する。
 functions:
   - name: nextZoom
     title: 移す先の倍率を決める
@@ -56,8 +65,14 @@ functions:
         mock: なし
         expected: '`1.1`・`1`'
     refs:
-      - IF-900-1#constraints[倍率の段階]
-      - IF-900-1#exceptions[なし（上限・下限）]
+      - to: IF-900-1
+        item: constraints[倍率の段階]
+        type: requires
+        when: 関数 `nextZoom` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の制約「倍率の段階」を守っているかを確認する。
+      - to: IF-900-1
+        item: exceptions[なし（上限・下限）]
+        type: requires
+        when: 関数 `nextZoom` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の例外「なし（上限・下限）」の条件とメッセージに合うかを確認する。
   - name: normalizeZoom
     title: 保持した倍率を読み込む
     kind: 関数
@@ -81,7 +96,10 @@ functions:
         mock: なし
         expected: '`1.25`・`1`・`1`・`1`'
     refs:
-      - IF-900-1#constraints[倍率の保持]
+      - to: IF-900-1
+        item: constraints[倍率の保持]
+        type: requires
+        when: 関数 `normalizeZoom` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の制約「倍率の保持」を守っているかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

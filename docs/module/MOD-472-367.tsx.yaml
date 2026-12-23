@@ -34,8 +34,14 @@ functions:
     callees:
       - MOD-472-359#functions[styleColor]
     refs:
-      - IF-472-45#constraints[ステップ]
-      - SCR-472-5#elements[ステップ]
+      - to: IF-472-45
+        item: constraints[ステップ]
+        type: requires
+        when: 関数 `renderSteps` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「ステップ」を守っているかを確認する。
+      - to: SCR-472-5
+        item: elements[ステップ]
+        type: requires
+        when: 関数 `renderSteps` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「ステップ」が定める外観と動作を満たすかを確認する。
     status: planned
   - name: renderTree
     title: ファイルツリーを描く
@@ -66,8 +72,14 @@ functions:
     callees:
       - MOD-472-354#functions[displayWidth]
     refs:
-      - IF-472-45#constraints[ファイルツリー]
-      - SCR-472-5#elements[ファイルツリー]
+      - to: IF-472-45
+        item: constraints[ファイルツリー]
+        type: requires
+        when: 関数 `renderTree` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「ファイルツリー」を守っているかを確認する。
+      - to: SCR-472-5
+        item: elements[ファイルツリー]
+        type: requires
+        when: 関数 `renderTree` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「ファイルツリー」が定める外観と動作を満たすかを確認する。
     status: planned
   - name: renderStack
     title: 縦に並べる範囲を描く
@@ -110,8 +122,14 @@ functions:
     callees:
       - MOD-472-359#functions[styleColor]
     refs:
-      - IF-472-45#constraints[縦に並べる範囲]
-      - SCR-472-5#elements[タブ名の見出し]
+      - to: IF-472-45
+        item: constraints[縦に並べる範囲]
+        type: requires
+        when: 関数 `renderStack` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「縦に並べる範囲」を守っているかを確認する。
+      - to: SCR-472-5
+        item: elements[タブ名の見出し]
+        type: requires
+        when: 関数 `renderStack` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「タブ名の見出し」が定める外観と動作を満たすかを確認する。
     status: planned
   - name: renderRowDetail
     title: 行の詳細を描く
@@ -143,8 +161,14 @@ functions:
         expected: 1 回目は `[ ▸ ]` で `detail` が無く、2 回目は `[ ▾ ]` で `detail` があり、`$.ui.invalidate` が `ui.render` で 1 回呼ばれる
     callees: []
     refs:
-      - IF-472-45#constraints[行の詳細]
-      - SCR-472-5#elements[行の詳細のボタン]
+      - to: IF-472-45
+        item: constraints[行の詳細]
+        type: requires
+        when: 関数 `renderRowDetail` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「行の詳細」を守っているかを確認する。
+      - to: SCR-472-5
+        item: elements[行の詳細のボタン]
+        type: requires
+        when: 関数 `renderRowDetail` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「行の詳細のボタン」が定める外観と動作を満たすかを確認する。
     status: planned
 tags:
   - name: action:描画

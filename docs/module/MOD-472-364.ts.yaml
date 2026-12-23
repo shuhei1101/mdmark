@@ -39,7 +39,9 @@ functions:
       - '#functions[exportMarkdownFiles]'
       - '#functions[writeMarkdownFiles]'
     refs:
-      - IF-472-49#
+      - to: IF-472-49
+        type: requires
+        when: 関数 `runExportMarkdown` を変えるときに、インターフェース定義『文書をMarkdownに書き出す』の入出力と制約を満たすかを確認する。
     status: planned
     unit_tests:
       - name: test_run_export_markdown

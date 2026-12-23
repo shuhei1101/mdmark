@@ -12,7 +12,10 @@ constants:
     summary: 超えると Claude Code が描かない部品の木の大きさ
     value: '{ nodes: 20000, depth: 32, chars: 100000 }'
     refs:
-      - IF-472-45#constraints[部品の木の上限]
+      - to: IF-472-45
+        item: constraints[部品の木の上限]
+        type: requires
+        when: 定数 `TREE_LIMITS` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「部品の木の上限」を守っているかを確認する。
     status: planned
 functions:
   - name: renderReply
@@ -74,7 +77,9 @@ functions:
       - '#functions[countTree]'
       - MOD-472-357#functions[renderFootnotes]
     refs:
-      - IF-472-45#
+      - to: IF-472-45
+        type: requires
+        when: 関数 `renderReply` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の入出力と制約を満たすかを確認する。
     status: planned
   - name: renderBlock
     title: ブロックを描く
@@ -176,13 +181,34 @@ functions:
       - MOD-472-366#functions[inlinePlainText]
       - MOD-472-357#functions[renderTermText]
     refs:
-      - SCR-472-5#elements[表]
-      - SCR-472-5#elements[見出し]
-      - SCR-472-5#elements[注意書き]
-      - SCR-472-5#elements[コードブロック]
-      - SCR-472-5#elements[コピーボタン]
-      - SCR-472-5#elements[行の詳細のボタン]
-      - SCR-472-5#elements[表の番号]
+      - to: SCR-472-5
+        item: elements[表]
+        type: requires
+        when: 関数 `renderBlock` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「表」が定める外観と動作を満たすかを確認する。
+      - to: SCR-472-5
+        item: elements[見出し]
+        type: requires
+        when: 関数 `renderBlock` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「見出し」が定める外観と動作を満たすかを確認する。
+      - to: SCR-472-5
+        item: elements[注意書き]
+        type: requires
+        when: 関数 `renderBlock` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「注意書き」が定める外観と動作を満たすかを確認する。
+      - to: SCR-472-5
+        item: elements[コードブロック]
+        type: requires
+        when: 関数 `renderBlock` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「コードブロック」が定める外観と動作を満たすかを確認する。
+      - to: SCR-472-5
+        item: elements[コピーボタン]
+        type: requires
+        when: 関数 `renderBlock` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「コピーボタン」が定める外観と動作を満たすかを確認する。
+      - to: SCR-472-5
+        item: elements[行の詳細のボタン]
+        type: requires
+        when: 関数 `renderBlock` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「行の詳細のボタン」が定める外観と動作を満たすかを確認する。
+      - to: SCR-472-5
+        item: elements[表の番号]
+        type: requires
+        when: 関数 `renderBlock` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「表の番号」が定める外観と動作を満たすかを確認する。
     status: planned
   - name: renderFold
     title: 開閉の範囲を描く
@@ -219,8 +245,14 @@ functions:
         mock: '`h`・`$.ui.invalidate`'
         expected: 1 つ目だけが開く
     refs:
-      - IF-472-45#constraints[開閉の範囲]
-      - SCR-472-5#elements[開閉のボタン]
+      - to: IF-472-45
+        item: constraints[開閉の範囲]
+        type: requires
+        when: 関数 `renderFold` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「開閉の範囲」を守っているかを確認する。
+      - to: SCR-472-5
+        item: elements[開閉のボタン]
+        type: requires
+        when: 関数 `renderFold` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「開閉のボタン」が定める外観と動作を満たすかを確認する。
     status: planned
   - name: countTree
     title: 部品の木の大きさを数える
@@ -253,7 +285,10 @@ functions:
         mock: なし
         expected: '`over` が真'
     refs:
-      - IF-472-45#constraints[部品の木の上限]
+      - to: IF-472-45
+        item: constraints[部品の木の上限]
+        type: requires
+        when: 関数 `countTree` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「部品の木の上限」を守っているかを確認する。
     status: planned
 tags:
   - name: action:描画

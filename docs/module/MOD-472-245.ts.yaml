@@ -20,7 +20,10 @@ data_models:
         type: number
         description: '`scrollY`'
     refs:
-      - IF-472-38#constraints[戻る・進む・再読み込みの表示の状態]
+      - to: IF-472-38
+        item: constraints[戻る・進む・再読み込みの表示の状態]
+        type: requires
+        when: 型 `ViewState` を変えるときに、インターフェース定義『複数の文書を1枚のHTMLにまとめる』の制約「戻る・進む・再読み込みの表示の状態」を守っているかを確認する。
 constants:
   - name: VIEW_STATE_KEY_PREFIX
     title: 表示の状態を保存するキーの頭
@@ -28,7 +31,10 @@ constants:
     summary: sessionStorage のキーの頭。キーは `{頭}{履歴の項目の ID}`
     value: '"mdmark-bundle-view:"'
     refs:
-      - IF-472-38#constraints[表示の状態の保存先]
+      - to: IF-472-38
+        item: constraints[表示の状態の保存先]
+        type: requires
+        when: 定数 `VIEW_STATE_KEY_PREFIX` を変えるときに、インターフェース定義『複数の文書を1枚のHTMLにまとめる』の制約「表示の状態の保存先」を守っているかを確認する。
   - name: HISTORY_ENTRY_FIELD
     title: 履歴の項目の ID を持つフィールド
     container: src/viewer/view-state.ts

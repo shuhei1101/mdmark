@@ -12,7 +12,10 @@ constants:
     summary: 引用の 1 行目の `[!種類]` として扱う値
     value: '["NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"]'
     refs:
-      - IF-472-45#constraints[描き換えるブロック]
+      - to: IF-472-45
+        item: constraints[描き換えるブロック]
+        type: requires
+        when: 定数 `CALLOUT_TYPES` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「描き換えるブロック」を守っているかを確認する。
     status: planned
   - name: CODE_LINE_MARKS
     title: コードの行末のマーカー
@@ -21,7 +24,10 @@ constants:
     summary: 行末の `[!code …]` として扱う値
     value: '["++", "--", "highlight", "focus", "error", "warning"]'
     refs:
-      - IF-472-45#constraints[コードブロック]
+      - to: IF-472-45
+        item: constraints[コードブロック]
+        type: requires
+        when: 定数 `CODE_LINE_MARKS` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「コードブロック」を守っているかを確認する。
     status: planned
   - name: STACK_MARKERS
     title: 縦に並べる範囲のマーカー
@@ -30,7 +36,10 @@ constants:
     summary: '`stack` のブロックにする範囲のマーカーの名前'
     value: '["tabs", "columns", "cards", "wide", "view", "compare"]'
     refs:
-      - IF-472-45#constraints[縦に並べる範囲]
+      - to: IF-472-45
+        item: constraints[縦に並べる範囲]
+        type: requires
+        when: 定数 `STACK_MARKERS` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「縦に並べる範囲」を守っているかを確認する。
     status: planned
 data_models:
   - name: ReplyBlock
@@ -231,15 +240,38 @@ functions:
         mock: なし
         expected: '`fold` の `title` が `詳細`'
     refs:
-      - IF-472-45#constraints[描き換えるブロック]
-      - IF-472-45#constraints[マーカー]
-      - IF-472-45#constraints[描かないブロック]
-      - IF-472-45#constraints[行の詳細]
-      - IF-472-45#constraints[ステップ]
-      - IF-472-45#constraints[ファイルツリー]
-      - IF-472-45#constraints[縦に並べる範囲]
-      - IF-472-45#constraints[図と表の番号]
-      - IF-472-45#constraints[部品のオン・オフ]
+      - to: IF-472-45
+        item: constraints[描き換えるブロック]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「描き換えるブロック」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[マーカー]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「マーカー」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[描かないブロック]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「描かないブロック」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[行の詳細]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「行の詳細」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[ステップ]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「ステップ」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[ファイルツリー]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「ファイルツリー」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[図と表の番号]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「図と表の番号」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[部品のオン・オフ]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「部品のオン・オフ」を守っているかを確認する。
     status: planned
     callees:
       - MOD-472-285#functions[parseTree]

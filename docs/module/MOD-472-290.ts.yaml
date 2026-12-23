@@ -73,8 +73,13 @@ functions:
         mock: なし
         expected: 1 つ目のビューの表の囲みが `data-sort-order` に `{"1":{"未着手":1,"完了":4}}` を持ち、記載の警告が無い。2 つ目のビューの表の囲みは `data-sort-order` を持たず、ビューの範囲の前の記載の警告の本文に `columns.状態.sort_order` がある
     refs:
-      - IF-472-34#
-      - MOD-472-154#data_models[ViewSpec]
+      - to: IF-472-34
+        type: requires
+        when: 関数 `buildViews` を変えるときに、インターフェース定義『文書をHTML文字列にする』の入出力と制約を満たすかを確認する。
+      - to: MOD-472-154
+        item: data_models[ViewSpec]
+        type: references
+        when: 関数 `buildViews` を変えるときに、モジュール構成『spec.ts』の型 `ViewSpec` の構造と矛盾しないかを確認する。
 lead: 'ビューのマーカーの囲みを受け持ち、ビューの記法や出力する HTML を変えるときに参照する。'
 tags:
   - name: topic:ビュー

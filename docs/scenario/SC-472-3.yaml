@@ -274,8 +274,14 @@ scenarios:
       - 隠さない書き出しを指定した `export_html`・`build_site` が書き出した HTML が、同じ指定で `mdmark export`・`mdmark build` を実行して書き出した HTML と同じで、class `mdmark` と `--mdmark-version` を持つ
     test: test_normal_when_traces_hidden_by_default_and_kept_on_request
     refs:
-      - SC-472-56#scenarios[正常シナリオ（隠さない書き出しを指定する）]
-      - SC-472-76#scenarios[正常シナリオ（隠さない書き出しを指定する）]
+      - to: SC-472-56
+        item: scenarios[正常シナリオ（隠さない書き出しを指定する）]
+        type: references
+        when: シナリオ「正常シナリオ（隠す既定と隠さない指定）」を変えるときに、シナリオ『文書をHTMLに書き出す』の「正常シナリオ（隠さない書き出しを指定する）」の手順と期待値に矛盾しないかを確認する。
+      - to: SC-472-76
+        item: scenarios[正常シナリオ（隠さない書き出しを指定する）]
+        type: references
+        when: シナリオ「正常シナリオ（隠す既定と隠さない指定）」を変えるときに、シナリオ『複数の文書を1枚のHTMLにまとめる』の「正常シナリオ（隠さない書き出しを指定する）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（Markdown に書き出す）
     setup:
       - name: 記法を持つ文書のある作業のフォルダ
@@ -303,7 +309,10 @@ scenarios:
       - ツールの一覧で得た説明文に、純粋な Markdown に書き出すことが記載されている
     test: test_normal_when_markdown
     refs:
-      - SC-472-101#scenarios[正常シナリオ]
+      - to: SC-472-101
+        item: scenarios[正常シナリオ]
+        type: references
+        when: シナリオ「正常シナリオ（Markdown に書き出す）」を変えるときに、シナリオ『文書をMarkdownに書き出す』の「正常シナリオ」の手順と期待値に矛盾しないかを確認する。
 lead: Claude Code が MCP のツール `check`・`export_html`・`build_site` で、`mdmark check`・`export`・`build` と同じ点検・1 文書の書き出し・1 枚へのまとめを呼び、結果を受け取る。
 primary_actor: Claude Code
 trigger: Claude Code が文書と索引を書き込み終え、点検してから配れる構造にしたくなる
@@ -312,10 +321,18 @@ preconditions:
 success_guarantee: '`check` が `mdmark check` と同じずれの一覧を返却し、`export_html`・`build_site` が CLI と同じ HTML を、Markdown に書き出すツールが CLI と同じ Markdown と SVG を書き込んで、書き出したパスを返却する。隠さない書き出しの指定も CLI と同じ意味で、指定しなければ mdmark を使用していることを隠す。'
 minimal_guarantee: '`check` は設定・索引・文書を書き換えない。設定ファイルが無いときは、何も書き込まずに、無いことと `mdmark init` で配置できることを返却する。'
 refs:
-  - SC-472-78#
-  - SC-472-56#
-  - SC-472-76#
-  - SC-472-101#
+  - to: SC-472-78
+    type: references
+    when: この設計書を変えるときに、シナリオ『設定と索引を点検する』の手順と期待値に矛盾しないかを確認する。
+  - to: SC-472-56
+    type: references
+    when: この設計書を変えるときに、シナリオ『文書をHTMLに書き出す』の手順と期待値に矛盾しないかを確認する。
+  - to: SC-472-76
+    type: references
+    when: この設計書を変えるときに、シナリオ『複数の文書を1枚のHTMLにまとめる』の手順と期待値に矛盾しないかを確認する。
+  - to: SC-472-101
+    type: references
+    when: この設計書を変えるときに、シナリオ『文書をMarkdownに書き出す』の手順と期待値に矛盾しないかを確認する。
 test_file: tests/e2e/単一ユースケース/ClaudeCodeから点検と書き出しを呼ぶ.spec.ts
 tags:
   - name: tool:mcp

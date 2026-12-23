@@ -23,7 +23,9 @@ functions:
       type: '{ html: string; width: number; height: number; tips: string }'
       description: 図の枠の `body`。`tips` は空
     refs:
-      - CMP-472-6#
+      - to: CMP-472-6
+        type: requires
+        when: 関数 `renderMermaidDiagram` を変えるときに、部品設計『mermaid の図』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_render_mermaid_diagram
         case: 正常

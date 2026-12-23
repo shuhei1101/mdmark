@@ -194,8 +194,14 @@ functions:
         mock: なし（ブラウザ）
         expected: 図の枠のパネルに `Raw` のボタンがあり、図の枠が `data-wheel-zoom` を持つ
     refs:
-      - IF-472-35#constraints[範囲の外の map の図の設定の行と見た目を指定する行]
-      - IF-472-35#constraints[範囲の外の map の図に付く操作]
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+        type: requires
+        when: 関数 `attachMap` を変えるときに、インターフェース定義『文書を描く』の制約「範囲の外の map の図の設定の行と見た目を指定する行」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図に付く操作]
+        type: requires
+        when: 関数 `attachMap` を変えるときに、インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を守っているかを確認する。
     notes:
       書き出し: '範囲ごとに `attachMapExport` を文書の中の map の番号（`data-map`）と今の図の枠のタイトル（`figcaption` の題名。プレーンの map の図の種類の名前はタイトルとして扱う）で付け、片付ける関数を返却する片付けで呼ぶ。全ての種類の map の図が `renderDiagramFrame` に `exportable: true` を指定する'
   - name: diffMapSources
@@ -231,7 +237,10 @@ functions:
         mock: なし
         expected: どちらも `kind` が `unavailable` で、`reason` がそれぞれの理由の文
     refs:
-      - IF-797-5#constraints[差分]
+      - to: IF-797-5
+        item: constraints[差分]
+        type: requires
+        when: 関数 `diffMapSources` を変えるときに、インターフェース定義『map の図をカスタム要素で描く』の制約「差分」を守っているかを確認する。
 lead: 'map の部品のモジュールのエントリーポイントを受け持ち、map の図の付け方を変えるときに参照する。'
 tags:
   - name: topic:map

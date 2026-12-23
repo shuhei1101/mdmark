@@ -10,7 +10,10 @@ constants:
     summary: 差分のミニマップか余白の列と横の範囲が重なるとき、その部品の左端からボタンの右端までに空ける幅（px）
     value: '8'
     refs:
-      - IF-472-35#constraints[先頭へ戻るボタン]
+      - to: IF-472-35
+        item: constraints[先頭へ戻るボタン]
+        type: requires
+        when: 定数 `BACK_TO_TOP_AVOID_GAP_PX` を変えるときに、インターフェース定義『文書を描く』の制約「先頭へ戻るボタン」を守っているかを確認する。
     status: planned
 functions:
   - name: attachBackToTop
@@ -39,8 +42,14 @@ functions:
       - 'MOD-472-234#functions[findScrollContainer]'
       - MOD-472-324#functions[renderBackToTop]
     refs:
-      - IF-472-35#constraints[先頭へ戻るボタン]
-      - IF-472-35#constraints[狭い幅の余白の列]
+      - to: IF-472-35
+        item: constraints[先頭へ戻るボタン]
+        type: requires
+        when: 関数 `attachBackToTop` を変えるときに、インターフェース定義『文書を描く』の制約「先頭へ戻るボタン」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[狭い幅の余白の列]
+        type: requires
+        when: 関数 `attachBackToTop` を変えるときに、インターフェース定義『文書を描く』の制約「狭い幅の余白の列」を守っているかを確認する。
     unit_tests:
       - name: test_attach_back_to_top
         case: 正常

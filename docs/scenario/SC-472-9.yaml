@@ -31,7 +31,9 @@ scenarios:
       - 印刷するために書き出した HTML のソースにも、目印の文字列（`原本だけの目印 6`）とマーカーの文字（`<!-- map`）が 0 件
     test: test_normal
     refs:
-      - SC-472-58#
+      - to: SC-472-58
+        type: references
+        when: シナリオ「正常シナリオ」を変えるときに、シナリオ『文書を印刷する』の手順と期待値に矛盾しないかを確認する。
   - name: 異常シナリオ（書き出せない）
     setup:
       - name: 見本のワークスペース
@@ -81,7 +83,10 @@ scenarios:
       - 印刷の間、描く先の要素のリンクの色の計算値が theme-slate の明るい配色の `--mdmark-color-link` の値
     test: test_normal_when_theme_selected
     refs:
-      - SC-472-58#scenarios[正常シナリオ（テーマを選んだ文書）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（テーマを選んだ文書）]
+        type: references
+        when: シナリオ「正常シナリオ（選んだテーマで印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（テーマを選んだ文書）」の手順と期待値に矛盾しないかを確認する。
 lead: 文書の作成者が、開いている Markdown をコマンドパレットから印刷する。拡張機能は HTML を書き出して既定のブラウザで開き、ブラウザの印刷のダイアログを出す。PDF はそのダイアログで作る。
 primary_actor: 文書の作成者
 stakeholders:

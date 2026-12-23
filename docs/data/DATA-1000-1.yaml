@@ -491,12 +491,30 @@ notes:
     - 注意書きの面は種類の色を背景色に 7%、枠の線は 40% 混ぜた色で、混ぜる割合の変数は持たない
     - 色のプリセット（`--mdmark-color-accent-*`）は、どの組も文字と面のコントラストを 4.5:1 以上にする
 refs:
-  - IF-472-35#constraints[テーマ]
-  - IF-472-35#constraints[配色の切り替え]
-  - IF-472-35#constraints[選んだテーマ]
-  - IF-472-35#constraints[不透明な背景]
-  - CFG-472-3#settings[colorTheme]
-  - CFG-472-3#settings[colorScheme]
+  - to: IF-472-35
+    item: constraints[テーマ]
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「テーマ」での扱いに矛盾しないかを確認する。
+  - to: IF-472-35
+    item: constraints[配色の切り替え]
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「配色の切り替え」での扱いに矛盾しないかを確認する。
+  - to: IF-472-35
+    item: constraints[選んだテーマ]
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「選んだテーマ」での扱いに矛盾しないかを確認する。
+  - to: IF-472-35
+    item: constraints[不透明な背景]
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「不透明な背景」での扱いに矛盾しないかを確認する。
+  - to: CFG-472-3
+    item: settings[colorTheme]
+    type: references
+    when: この設計書を変えるときに、設定の設計書『ライブラリ本体』の設定 `colorTheme` と、キー・既定・許す値が一致するかを確認する。
+  - to: CFG-472-3
+    item: settings[colorScheme]
+    type: references
+    when: この設計書を変えるときに、設定の設計書『ライブラリ本体』の設定 `colorScheme` と、キー・既定・許す値が一致するかを確認する。
 tags:
   - name: topic:テーマ
     main: true

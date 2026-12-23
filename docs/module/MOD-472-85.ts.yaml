@@ -39,10 +39,19 @@ functions:
         mock: なし（一時フォルダ）
         expected: '`out/test/index.mjs` と `media/test/axe.js` があり、`media/preview.js` が `axe-core` を含まない'
     refs:
-      - LIB-472-10#
-      - LIB-472-32#
-      - LIB-472-5#
-      - MOD-472-61#constants[viteConfig]
+      - to: LIB-472-10
+        type: references
+        when: 関数 `buildExtension` を変えるときに、外部ライブラリ『esbuild』の使用方法と、採用しているバージョンの動作を確認する。
+      - to: LIB-472-32
+        type: references
+        when: 関数 `buildExtension` を変えるときに、外部ライブラリ『vite』の使用方法と、採用しているバージョンの動作を確認する。
+      - to: LIB-472-5
+        type: references
+        when: 関数 `buildExtension` を変えるときに、外部ライブラリ『axe-core』の使用方法と、採用しているバージョンの動作を確認する。
+      - to: MOD-472-61
+        item: constants[viteConfig]
+        type: references
+        when: 関数 `buildExtension` を変えるときに、モジュール構成『vite.config.ts』の定数 `viteConfig` の値と矛盾しないかを確認する。
     status: planned
 lead: '拡張機能と Webview のビルドとテストの出力を受け持ち、拡張機能のビルドを変えるときに参照する。'
 tags:

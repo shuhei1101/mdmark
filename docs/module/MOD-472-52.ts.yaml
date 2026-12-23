@@ -14,12 +14,30 @@ data_models:
         type: '"render" | "scrollToLine" | "zoom" | "configError" | "configOk" | "theme" | "assetsResolved" | "inspect" | "axe"'
         description: メッセージの種類
     refs:
-      - IF-472-22#constraints[Webview とのメッセージ]
-      - MOD-472-104#data_models[PreviewConfig]
-      - IF-472-22#constraints[動画・音声とアセットのルートの解決]
-      - IF-472-22#constraints[テストのときの差し替え]
-      - IF-900-1#constraints[Webview とのメッセージ]
-      - IF-472-21#constraints[描く Markdown を替えたときの位置]
+      - to: IF-472-22
+        item: constraints[Webview とのメッセージ]
+        type: requires
+        when: 型 `HostMessage` を変えるときに、インターフェース定義『プレビューを開く』の制約「Webview とのメッセージ」を守っているかを確認する。
+      - to: MOD-472-104
+        item: data_models[PreviewConfig]
+        type: references
+        when: 型 `HostMessage` を変えるときに、モジュール構成『config.ts』の型 `PreviewConfig` の構造と矛盾しないかを確認する。
+      - to: IF-472-22
+        item: constraints[動画・音声とアセットのルートの解決]
+        type: requires
+        when: 型 `HostMessage` を変えるときに、インターフェース定義『プレビューを開く』の制約「動画・音声とアセットのルートの解決」を守っているかを確認する。
+      - to: IF-472-22
+        item: constraints[テストのときの差し替え]
+        type: requires
+        when: 型 `HostMessage` を変えるときに、インターフェース定義『プレビューを開く』の制約「テストのときの差し替え」を守っているかを確認する。
+      - to: IF-900-1
+        item: constraints[Webview とのメッセージ]
+        type: requires
+        when: 型 `HostMessage` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の制約「Webview とのメッセージ」を守っているかを確認する。
+      - to: IF-472-21
+        item: constraints[描く Markdown を替えたときの位置]
+        type: requires
+        when: 型 `HostMessage` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「描く Markdown を替えたときの位置」を守っているかを確認する。
   - name: WebviewMessage
     title: Webview から拡張機能へのメッセージ
     container: vscode/src/messages.ts
@@ -32,10 +50,22 @@ data_models:
         type: '"ready" | "rendered" | "loadFailed" | "openLink" | "revealLine" | "reload" | "openConfig" | "resolveAssets" | "openAsset" | "inspected" | "axed"'
         description: メッセージの種類
     refs:
-      - IF-472-22#constraints[Webview とのメッセージ]
-      - IF-472-22#constraints[動画・音声とアセットのルートの解決]
-      - IF-472-22#constraints[再生できない動画・音声]
-      - IF-472-22#constraints[テストのときの差し替え]
+      - to: IF-472-22
+        item: constraints[Webview とのメッセージ]
+        type: requires
+        when: 型 `WebviewMessage` を変えるときに、インターフェース定義『プレビューを開く』の制約「Webview とのメッセージ」を守っているかを確認する。
+      - to: IF-472-22
+        item: constraints[動画・音声とアセットのルートの解決]
+        type: requires
+        when: 型 `WebviewMessage` を変えるときに、インターフェース定義『プレビューを開く』の制約「動画・音声とアセットのルートの解決」を守っているかを確認する。
+      - to: IF-472-22
+        item: constraints[再生できない動画・音声]
+        type: requires
+        when: 型 `WebviewMessage` を変えるときに、インターフェース定義『プレビューを開く』の制約「再生できない動画・音声」を守っているかを確認する。
+      - to: IF-472-22
+        item: constraints[テストのときの差し替え]
+        type: requires
+        when: 型 `WebviewMessage` を変えるときに、インターフェース定義『プレビューを開く』の制約「テストのときの差し替え」を守っているかを確認する。
     status: planned
   - name: InspectedElement
     title: 調べた要素

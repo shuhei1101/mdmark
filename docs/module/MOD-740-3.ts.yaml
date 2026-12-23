@@ -111,8 +111,13 @@ functions:
         mock: なし（Chromium）
         expected: ↓ で 2 つ目の項目へ移り、グループで ← を押すと `aria-expanded="false"` で子が隠れ、→ で開き、End で最後の隠れていない項目へ移る。`tabindex="0"` は常に 1 つ
 refs:
-  - IF-472-35#constraints[map の一覧の表示]
-  - CMP-740-1#
+  - to: IF-472-35
+    item: constraints[map の一覧の表示]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map の一覧の表示」を守っているかを確認する。
+  - to: CMP-740-1
+    type: requires
+    when: この設計書を変えるときに、部品設計『mapの一覧』が定める外観と動作を満たすかを確認する。
 tags:
   - name: topic:map
   - name: topic:一覧

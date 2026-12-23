@@ -102,8 +102,14 @@ functions:
       - MOD-472-350#functions[hideCss]
       - MOD-472-350#functions[hideNames]
     refs:
-      - MOD-472-166#functions[buildDist]
-      - IF-472-33#constraints[mdmark の痕跡]
+      - to: MOD-472-166
+        item: functions[buildDist]
+        type: references
+        when: 関数 `assembleHtml` を変えるときに、モジュール構成『build.ts』の関数 `buildDist` の引数・戻り値と矛盾しないかを確認する。
+      - to: IF-472-33
+        item: constraints[mdmark の痕跡]
+        type: requires
+        when: 関数 `assembleHtml` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「mdmark の痕跡」を守っているかを確認する。
 lead: '書き出す HTML の組み立てを受け持ち、CLI が書き出す HTML の構造を変えるときに参照する。'
 tags:
   - name: topic:cli

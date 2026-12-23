@@ -184,7 +184,9 @@ constraints:
   - item: 書き出す中身
     constraint: プラグインに同梱した配布物を埋める。配布物のバージョンはプラグインのビルドで埋めた mdmark のバージョンと同じ
 refs:
-  - IF-472-38#
+  - to: IF-472-38
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『複数の文書を1枚のHTMLにまとめる』と、共通の入出力と制約が矛盾しないかを確認する。
 test_file: tests/integration/ClaudeCodeプラグイン/build-site.test.ts
 tags:
   - name: tool:html

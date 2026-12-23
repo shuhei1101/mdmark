@@ -110,7 +110,10 @@ functions:
         mock: なし
         expected: 帯の `data-mode` が `playback` でない
 refs:
-  - IF-472-35#constraints[map の C4 図]
+  - to: IF-472-35
+    item: constraints[map の C4 図]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map の C4 図」を守っているかを確認する。
 lead: 'map の C4 図（C4 の 5 種類）の描画と操作を受け持ち、map の C4 図の操作を変えるときに参照する。'
 tags:
   - name: topic:map

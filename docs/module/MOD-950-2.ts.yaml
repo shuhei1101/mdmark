@@ -53,9 +53,18 @@ functions:
         mock: 一時フォルダと 127.0.0.1 の空きポート
         expected: 'GET が `404`。2 回目の PUT が `You cannot publish over the previously published versions: 0.0.2.` を含む `403`。`registry.json` には `0.0.2` がある'
     refs:
-      - IF-950-1#constraints[テスト用の registry の成果物]
-      - API-950-1#endpoints[GET /{package}]
-      - API-950-1#endpoints[PUT /{package}]
+      - to: IF-950-1
+        item: constraints[テスト用の registry の成果物]
+        type: requires
+        when: 関数 `createFakeRegistry` を変えるときに、インターフェース定義『配布物をnpmへ公開する』の制約「テスト用の registry の成果物」を守っているかを確認する。
+      - to: API-950-1
+        item: endpoints[GET /{package}]
+        type: references
+        when: 関数 `createFakeRegistry` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
+      - to: API-950-1
+        item: endpoints[PUT /{package}]
+        type: references
+        when: 関数 `createFakeRegistry` を変えるときに、外部 API『npm registry』のエンドポイント「PUT /{package}」のリクエストとレスポンスの形式を確認する。
   - name: seedVersions
     title: テスト用の registry にバージョンを配置する
     kind: 関数

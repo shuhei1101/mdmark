@@ -193,7 +193,9 @@ flows:
       - 開いた HTML で、描く先の要素が class `mdmark-theme-dark` を持ち、背景色の計算値がダークの `--mdmark-color-bg` の値
     test: test_normal_when_config_color_scheme
     refs:
-      - SC-472-6#
+      - to: SC-472-6
+        type: references
+        when: フロー「正常系（設定ファイルの明暗で書き出す）」を変えるときに、シナリオ『HTMLに書き出す』の手順と期待値に一致するかを確認する。
   - name: 正常系（設定ファイルの部品の文言で書き出す）
     summary: 設定ファイルの `labels` を埋めた HTML を書き出し、開いた HTML で操作できる部品のボタンを設定の文言で描く
     setup:
@@ -222,7 +224,9 @@ flows:
       - 開いた HTML で、`button.mdmark-param-copy` の `textContent` が `コピー`
     test: test_normal_when_param_copy_label
     refs:
-      - SC-472-6#
+      - to: SC-472-6
+        type: references
+        when: フロー「正常系（設定ファイルの部品の文言で書き出す）」を変えるときに、シナリオ『HTMLに書き出す』の手順と期待値に一致するかを確認する。
   - name: 正常系（相対パスの mermaid を読み込む）
     summary: 相対パスの `mermaid.url` を、本体と chunk をまとめた `data:` の URL で埋め、Chromium で file:// で開いて描く
     setup:
@@ -282,7 +286,10 @@ flows:
       - 開いている間に、書き出した HTML 以外の `file:` の URL への要求が出ない
     test: test_normal_when_tooltips_and_relative_syntax
     refs:
-      - SC-472-6#scenarios[正常シナリオ（ツールチップの位置と相対パスの色分けのライブラリ）]
+      - to: SC-472-6
+        item: scenarios[正常シナリオ（ツールチップの位置と相対パスの色分けのライブラリ）]
+        type: references
+        when: フロー「正常系（ツールチップの位置と相対パスの色分けのライブラリ）」を変えるときに、シナリオ『HTMLに書き出す』の「正常シナリオ（ツールチップの位置と相対パスの色分けのライブラリ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（設定の aliases のエイリアス）
     summary: 設定の `aliases` から作ったエイリアスを HTML に埋め、`mount` の `aliases` に指定して下線とツールチップを出す
     setup:
@@ -313,7 +320,10 @@ flows:
       - 設定に `aliases` が無いワークスペースで書き出した HTML は、埋めた JSON に `aliases` を持たず、`mount` に `aliases` を指定しない
     test: test_normal_when_aliases
     refs:
-      - SC-472-6#scenarios[正常シナリオ（設定の aliases のエイリアス）]
+      - to: SC-472-6
+        item: scenarios[正常シナリオ（設定の aliases のエイリアス）]
+        type: references
+        when: フロー「正常系（設定の aliases のエイリアス）」を変えるときに、シナリオ『HTMLに書き出す』の「正常シナリオ（設定の aliases のエイリアス）」の手順と期待値に一致するかを確認する。
   - name: 異常系（aliases の YAML が無い・行を除いて書き出す）
     summary: '`aliases` の行の `paths` に該当するファイルが無いとき、その行を除いたエイリアスを埋めて書き出し、出力チャネルに警告を記録する'
     setup:
@@ -343,7 +353,10 @@ flows:
       - '`showErrorMessage` は呼ばれない'
     test: test_error_when_aliases_missing
     refs:
-      - SC-472-6#scenarios[異常シナリオ（aliases の YAML が無い）]
+      - to: SC-472-6
+        item: scenarios[異常シナリオ（aliases の YAML が無い）]
+        type: references
+        when: フロー「異常系（aliases の YAML が無い・行を除いて書き出す）」を変えるときに、シナリオ『HTMLに書き出す』の「異常シナリオ（aliases の YAML が無い）」の手順と期待値に一致するかを確認する。
   - name: 正常系（コードブロックの既定の折り返しと動画の大きさ）
     summary: 設定の `code` と `media` を書き出した HTML の `config` に埋め、Chromium で file:// で開いて、`wrap` のマーカーの無いコードブロックを折り返し、`{width=…}`・`{max-height=…}` の無い動画を設定の幅と高さの上限で描く
     setup:
@@ -372,7 +385,10 @@ flows:
       - 動画の幅が本文の幅の 50% で、動画の `max-height` の計算値が画面の高さの 40%
     test: test_normal_when_code_wrap_and_media
     refs:
-      - SC-472-6#scenarios[正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）]
+      - to: SC-472-6
+        item: scenarios[正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）]
+        type: references
+        when: フロー「正常系（コードブロックの既定の折り返しと動画の大きさ）」を変えるときに、シナリオ『HTMLに書き出す』の「正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（保存済みの配布物で書き出す）
     summary: 一度書き出したリリースバージョンは、registry と配布物の配信元が応えなくても、保存した配布物で書き出す
     setup:
@@ -407,7 +423,10 @@ flows:
       - 配信元の代役が受けた、拡張機能からの `dist/index.js` の要求が 1 件
     test: test_normal_when_saved_release_offline
     refs:
-      - SC-472-6#scenarios[正常シナリオ（オフラインで保存済みの配布物を使用する）]
+      - to: SC-472-6
+        item: scenarios[正常シナリオ（オフラインで保存済みの配布物を使用する）]
+        type: references
+        when: フロー「正常系（保存済みの配布物で書き出す）」を変えるときに、シナリオ『HTMLに書き出す』の「正常シナリオ（オフラインで保存済みの配布物を使用する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（更新前の develop の配布物を削除する）
     summary: '`develop` の配布物を取得したとき、保存先に残る更新前の配布物を削除し、リリースバージョンを残す'
     setup:
@@ -463,7 +482,10 @@ flows:
       - 保存先のフォルダが変わらない
     test: test_error_when_develop_dist_unavailable
     refs:
-      - SC-472-6#scenarios[異常シナリオ（develop の配布物を取得できない）]
+      - to: SC-472-6
+        item: scenarios[異常シナリオ（develop の配布物を取得できない）]
+        type: references
+        when: フロー「異常系（develop の配布物を取得できない・通知）」を変えるときに、シナリオ『HTMLに書き出す』の「異常シナリオ（develop の配布物を取得できない）」の手順と期待値に一致するかを確認する。
 lead: 開いている Markdown を、jsDelivr の配布物を読み込んで `mount` で描く 1 つの HTML に書き出し、書き出したパスを通知で通知する。
 idempotent: true
 side_effects: 書き出す先に `{Markdown の名前}.html` を書き込む（あれば上書きする）。`mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取る。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。取得した配布物を拡張機能の保存先に書き込み、`develop` の配布物を取得したときは、保存先のほかのフォルダのうちリリースバージョンでないものを削除する。Markdown は書き換えない
@@ -550,4 +572,6 @@ tags:
   - name: tool:vscode
   - name: topic:配布物
 refs:
-  - IF-472-51#
+  - to: IF-472-51
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『書き出す文書を描く』と、共通の入出力と制約が矛盾しないかを確認する。

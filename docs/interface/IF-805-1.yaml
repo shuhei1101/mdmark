@@ -290,10 +290,19 @@ callers:
   - SC-805-2#scenarios[異常シナリオ（npm へ公開できない）]
   - SC-805-2#scenarios[正常シナリオ（公開が失敗した後に手動で起動する）]
 refs:
-  - API-472-2#endpoints[GET /gh/{user}/{repo}@{version}/{file}（キャッシュの削除）]
-  - IF-472-41#
-  - IF-950-1#
-  - API-950-1#
+  - to: API-472-2
+    item: endpoints[GET /gh/{user}/{repo}@{version}/{file}（キャッシュの削除）]
+    type: references
+    when: この設計書を変えるときに、外部 API『jsDelivr』のエンドポイント「GET /gh/{user}/{repo}@{version}/{file}（キャッシュの削除）」のリクエストとレスポンスの形式を確認する。
+  - to: IF-472-41
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『配布物をビルドする』と、共通の入出力と制約が矛盾しないかを確認する。
+  - to: IF-950-1
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『配布物をnpmへ公開する』と、共通の入出力と制約が矛盾しないかを確認する。
+  - to: API-950-1
+    type: references
+    when: この設計書を変えるときに、外部 API『npm registry』のリクエストとレスポンスの形式を確認する。
 tags:
   - name: topic:配布物
     main: true

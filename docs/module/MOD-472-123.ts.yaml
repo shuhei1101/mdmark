@@ -46,8 +46,13 @@ functions:
       type: '{ rows: unknown[]; issues: CheckIssue[] }'
       description: Schema に合わない行を `null` にした行の並びと、`schema` のずれ（並びは行の順、行の中は ajv が返却した順）
     refs:
-      - LIB-472-4#
-      - IF-472-39#constraints[エイリアスの点検]
+      - to: LIB-472-4
+        type: references
+        when: 関数 `validateAliasRows` を変えるときに、外部ライブラリ『ajv』の使用方法と、採用しているバージョンの動作を確認する。
+      - to: IF-472-39
+        item: constraints[エイリアスの点検]
+        type: requires
+        when: 関数 `validateAliasRows` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「エイリアスの点検」を守っているかを確認する。
     unit_tests:
       - name: test_validate_alias_rows
         case: 正常

@@ -140,7 +140,10 @@ flows:
       - 部品の木の Text に `<!--` が 0 件で、行内のマーカーの前後が 1 つの空白でつながる
     test: test_normal
     refs:
-      - SC-472-97#scenarios[正常シナリオ]
+      - to: SC-472-97
+        item: scenarios[正常シナリオ]
+        type: references
+        when: フロー「正常系」を変えるときに、シナリオ『ClaudeCodeの返答を共通スタイルで描く』の「正常シナリオ」の手順と期待値に一致するかを確認する。
   - name: 正常系（部品をオフにしている）
     summary: '`parts.table` が `false` のとき、表だけ Markdown 部品に任せる'
     setup:
@@ -168,7 +171,10 @@ flows:
       - 注意書き・見出し・コードブロックは正常系と同じ部品で描かれる
     test: test_normal_when_part_disabled
     refs:
-      - SC-472-97#scenarios[正常シナリオ（部品をオフにしている）]
+      - to: SC-472-97
+        item: scenarios[正常シナリオ（部品をオフにしている）]
+        type: references
+        when: フロー「正常系（部品をオフにしている）」を変えるときに、シナリオ『ClaudeCodeの返答を共通スタイルで描く』の「正常シナリオ（部品をオフにしている）」の手順と期待値に一致するかを確認する。
   - name: 正常系（返答を描き換えない設定）
     summary: '`targets` に `assistant` が無いとき、`next(e)` を返却する'
     setup:
@@ -195,7 +201,10 @@ flows:
       - 戻り値が `next(e)` の戻り値と同じ
     test: test_normal_when_assistant_not_targeted
     refs:
-      - SC-472-97#scenarios[正常シナリオ（返答を描き換えない設定）]
+      - to: SC-472-97
+        item: scenarios[正常シナリオ（返答を描き換えない設定）]
+        type: references
+        when: フロー「正常系（返答を描き換えない設定）」を変えるときに、シナリオ『ClaudeCodeの返答を共通スタイルで描く』の「正常シナリオ（返答を描き換えない設定）」の手順と期待値に一致するかを確認する。
   - name: 正常系（狭い画面の表）
     summary: 表の幅が描く幅を超えるとき、ターミナル版はセルで折り返し、デスクトップ版は横にスクロールする
     setup:
@@ -303,7 +312,10 @@ flows:
       - 画面に `<!--`・`section` の文字が 0 件
     test: test_normal_when_section_closed
     refs:
-      - SC-472-97#scenarios[正常シナリオ]
+      - to: SC-472-97
+        item: scenarios[正常シナリオ]
+        type: references
+        when: フロー「正常系（閉じたセクション）」を変えるときに、シナリオ『ClaudeCodeの返答を共通スタイルで描く』の「正常シナリオ」の手順と期待値に一致するかを確認する。
   - name: 正常系（今の書き方のマーカー）
     summary: 名前の後ろが `{` で始まらない `code`・`details`・`section` のマーカーの引数を適用せずに描く
     setup:
@@ -331,7 +343,10 @@ flows:
       - 画面に `<!--`・`title=` の文字が 0 件
     test: test_normal_when_legacy_marker
     refs:
-      - SC-472-97#scenarios[正常シナリオ（今の書き方のマーカー）]
+      - to: SC-472-97
+        item: scenarios[正常シナリオ（今の書き方のマーカー）]
+        type: references
+        when: フロー「正常系（今の書き方のマーカー）」を変えるときに、シナリオ『ClaudeCodeの返答を共通スタイルで描く』の「正常シナリオ（今の書き方のマーカー）」の手順と期待値に一致するかを確認する。
   - name: 正常系（部品の木の上限を超える）
     summary: 部品の木が上限を超えるとき、`next(e)` を返却する
     setup:
@@ -383,7 +398,10 @@ flows:
       - '`$.ui.log` が `to: "debug"` で、`mdmark-style` と `missing.yaml` を含む文で 1 回呼ばれる'
     test: test_error_when_glossary_unreadable
     refs:
-      - SC-472-98#scenarios[異常シナリオ（用語集の設定ファイルを読み取れない）]
+      - to: SC-472-98
+        item: scenarios[異常シナリオ（用語集の設定ファイルを読み取れない）]
+        type: references
+        when: フロー「異常系（用語集を読み取れない・なし）」を変えるときに、シナリオ『ClaudeCodeの発言と返答の用語にマーカーを付ける』の「異常シナリオ（用語集の設定ファイルを読み取れない）」の手順と期待値に一致するかを確認する。
   - name: 異常系（設定ファイルを読み取れない・なし）
     summary: 設定ファイルを YAML として読み取れないとき、`next(e)` を返却して Claude Code の元の描画に任せ、デバッグログに理由を出す
     setup:
@@ -412,7 +430,10 @@ flows:
       - '`$.ui.log` が `to: "debug"` で、`mdmark-style` と設定ファイルのパスを含む文で 1 回呼ばれる'
     test: test_error_when_config_unreadable
     refs:
-      - SC-472-97#scenarios[異常シナリオ（設定ファイルを読み取れない）]
+      - to: SC-472-97
+        item: scenarios[異常シナリオ（設定ファイルを読み取れない）]
+        type: references
+        when: フロー「異常系（設定ファイルを読み取れない・なし）」を変えるときに、シナリオ『ClaudeCodeの返答を共通スタイルで描く』の「異常シナリオ（設定ファイルを読み取れない）」の手順と期待値に一致するかを確認する。
   - name: 正常系（本文の部品）
     summary: 行の詳細・ステップ・ファイルツリー・行内の記法・縦に並べる範囲・図と表の番号を共通スタイルで描き、マーカーと記法の文字を削除する
     setup:
@@ -444,7 +465,10 @@ flows:
       - 部品の木の Text に `<!--`・`badge:`・`{color=`・`==`・`kbd:` が 0 件
     test: test_normal_when_document_parts
     refs:
-      - SC-472-97#scenarios[正常シナリオ（本文の部品）]
+      - to: SC-472-97
+        item: scenarios[正常シナリオ（本文の部品）]
+        type: references
+        when: フロー「正常系（本文の部品）」を変えるときに、シナリオ『ClaudeCodeの返答を共通スタイルで描く』の「正常シナリオ（本文の部品）」の手順と期待値に一致するかを確認する。
   - name: 正常系（行の詳細を押す）
     summary: 行の詳細の Button を押すと行の下に詳細が開き、もう一度押すと閉じる
     setup:
@@ -474,7 +498,10 @@ flows:
       - 2 回押すと、描いた直後と同じ部品の木に戻る
     test: test_normal_when_row_detail_pressed
     refs:
-      - SC-472-97#scenarios[正常シナリオ（本文の部品）]
+      - to: SC-472-97
+        item: scenarios[正常シナリオ（本文の部品）]
+        type: references
+        when: フロー「正常系（行の詳細を押す）」を変えるときに、シナリオ『ClaudeCodeの返答を共通スタイルで描く』の「正常シナリオ（本文の部品）」の手順と期待値に一致するかを確認する。
   - name: 正常系（本文の部品をオフにしている）
     summary: '`parts.steps` と `parts.figure` が `false` のとき、ステップの範囲だけ Markdown 部品に任せ、中の行内の記法は描き換える。番号を付けた表は表の部品のまま `表 1` だけを解除する'
     setup:
@@ -526,8 +553,12 @@ flows:
       - コードブロックが背景の面の Box の中の `Code` 部品で、言語のラベル `tree` を持ち、`#` を含む元の行のまま描かれる
     test: test_normal_when_tree_unreadable
 refs:
-  - CFG-472-4#
-  - LIB-472-1#
+  - to: CFG-472-4
+    type: requires
+    when: この設計書を変えるときに、設定の設計書『mdmark-style』と、設定のキー・既定・許す値が一致するかを確認する。
+  - to: LIB-472-1
+    type: references
+    when: この設計書を変えるときに、外部ライブラリ『ClaudeCode』の使用方法と、採用しているバージョンの動作を確認する。
 test_file: tests/integration/ClaudeCodeプラグイン/mdmark-style/render-reply.test.tsx
 tags:
   - name: action:描画

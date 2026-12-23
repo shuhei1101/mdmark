@@ -45,7 +45,11 @@ notes:
     <!-- map: {"title": "企画の論点", "arrange": "radial"} -->
     ```
 refs:
-  - ER-477-1#
-  - ER-472-2#
+  - to: ER-477-1
+    type: requires
+    when: この設計書を変えるときに、ER 図『マーカーの設定の共通の決まり』に従っているかを確認する。
+  - to: ER-472-2
+    type: references
+    when: この設計書を変えるときに、ER 図『map の補足』と、同じ意味のキーの名前・型が一致するかを確認する。
 decisions:
   - D-338

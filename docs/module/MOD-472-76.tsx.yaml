@@ -48,7 +48,9 @@ components:
         mock: なし
         expected: '`code` の文字が `~/.config/mdmark/settings.yaml` と `features.callout`、本文に `が設定の構造に合わないため` があり、`行目` が無い'
     refs:
-      - CMP-472-63#
+      - to: CMP-472-63
+        type: requires
+        when: コンポーネント `ConfigBand` を変えるときに、部品設計『設定ファイルを読み込めない帯』が定める外観と動作を満たすかを確認する。
     status: planned
 lead: '設定ファイルを読み込めないバーのコンポーネントを受け持ち、設定ファイルの読み込みの失敗の表示を変えるときに参照する。'
 tags:

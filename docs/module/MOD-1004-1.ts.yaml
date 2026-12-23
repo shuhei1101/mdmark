@@ -65,7 +65,10 @@ functions:
         mock: なし
         expected: 空の配列
     refs:
-      - IF-472-35#constraints[列の幅]
+      - to: IF-472-35
+        item: constraints[列の幅]
+        type: requires
+        when: 関数 `runLayoutSteps` を変えるときに、インターフェース定義『文書を描く』の制約「列の幅」を守っているかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

@@ -12,7 +12,10 @@ data_models:
     summary: '`"systemd" | "tmux"`'
     properties: []
     refs:
-      - CFG-472-3#settings[serve.launcher]
+      - to: CFG-472-3
+        item: settings[serve.launcher]
+        type: requires
+        when: 型 `Launcher` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.launcher` と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: LauncherSetting
     title: 起動の方法の設定
@@ -21,7 +24,10 @@ data_models:
     summary: '`"auto" | Launcher`'
     properties: []
     refs:
-      - CFG-472-3#settings[serve.launcher]
+      - to: CFG-472-3
+        item: settings[serve.launcher]
+        type: requires
+        when: 型 `LauncherSetting` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.launcher` と、キー・既定・許す値が一致するかを確認する。
     status: planned
 classes:
   - name: SetupError
@@ -40,7 +46,10 @@ constants:
     summary: 端末の設定に `serve.tmuxSession` が無いときのセッション名
     value: mdmark-mcp
     refs:
-      - CFG-472-3#settings[serve.tmuxSession]
+      - to: CFG-472-3
+        item: settings[serve.tmuxSession]
+        type: requires
+        when: 定数 `DEFAULT_SESSION_NAME` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.tmuxSession` と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: DEFAULT_UNIT_NAME
     title: 既定の unit の名前
@@ -49,7 +58,10 @@ constants:
     summary: 端末の設定に `serve.systemdUnit` が無いときの unit の名前
     value: mdmark-mcp
     refs:
-      - CFG-472-3#settings[serve.systemdUnit]
+      - to: CFG-472-3
+        item: settings[serve.systemdUnit]
+        type: requires
+        when: 定数 `DEFAULT_UNIT_NAME` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.systemdUnit` と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: SERVE_LOG_FILE
     title: 常駐サーバーのログのファイル名
@@ -98,8 +110,14 @@ functions:
         mock: なし
         expected: '`settingsPath` が `/h/x.yaml`、`defaultPath` が偽、`logPath` が `/s/serve.log`、`claudeSettingsPath` が `/c/settings.json`'
     refs:
-      - IF-472-11#request
-      - CFG-472-1#settings
+      - to: IF-472-11
+        item: request
+        type: requires
+        when: 関数 `resolveSetupPaths` を変えるときに、インターフェース定義『端末の状態を調べる』の入力と、名前・型・必須の指定が一致するかを確認する。
+      - to: CFG-472-1
+        item: settings
+        type: requires
+        when: 関数 `resolveSetupPaths` を変えるときに、設定の設計書『Claude Code プラグイン』の設定と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: readSessionName
     title: セッション名を読み込む
@@ -133,7 +151,10 @@ functions:
         mock: なし
         expected: '`x`'
     refs:
-      - CFG-472-3#settings[serve.tmuxSession]
+      - to: CFG-472-3
+        item: settings[serve.tmuxSession]
+        type: requires
+        when: 関数 `readSessionName` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.tmuxSession` と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: readUnitName
     title: unit の名前を読み込む
@@ -161,7 +182,10 @@ functions:
         mock: なし
         expected: '`mdmark-mcp` と `x`'
     refs:
-      - CFG-472-3#settings[serve.systemdUnit]
+      - to: CFG-472-3
+        item: settings[serve.systemdUnit]
+        type: requires
+        when: 関数 `readUnitName` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.systemdUnit` と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: readLauncherSetting
     title: 起動の方法の設定を読み込む
@@ -189,7 +213,10 @@ functions:
         mock: なし
         expected: '`auto`・`tmux`・`auto`'
     refs:
-      - CFG-472-3#settings[serve.launcher]
+      - to: CFG-472-3
+        item: settings[serve.launcher]
+        type: requires
+        when: 関数 `readLauncherSetting` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.launcher` と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: resolveUnitPath
     title: unit のファイルのパスを決める
@@ -217,8 +244,14 @@ functions:
         mock: なし
         expected: '`/x/systemd/user/u.service`、`/h/.config/systemd/user/u.service`'
     refs:
-      - IF-472-7#constraints[unit のファイル]
-      - LIB-472-25#limitations
+      - to: IF-472-7
+        item: constraints[unit のファイル]
+        type: requires
+        when: 関数 `resolveUnitPath` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「unit のファイル」を守っているかを確認する。
+      - to: LIB-472-25
+        item: limitations
+        type: requires
+        when: 関数 `resolveUnitPath` を変えるときに、外部ライブラリ『systemd』の制限に抵触しないかを確認する。
     status: planned
   - name: readYamlFile
     title: YAML のファイルを読み込む
@@ -243,7 +276,10 @@ functions:
       3. 空なら `{}`、キーと値の構造でなければ `SetupError`（1）
     unit_tests: []
     refs:
-      - IF-472-11#exceptions
+      - to: IF-472-11
+        item: exceptions
+        type: requires
+        when: 関数 `readYamlFile` を変えるときに、インターフェース定義『端末の状態を調べる』の例外の条件とメッセージに合うかを確認する。
     status: planned
 tags:
   - name: topic:セットアップ

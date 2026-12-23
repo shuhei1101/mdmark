@@ -289,8 +289,8 @@ test("test_mark_defaults_match_data_design", async () => {
     if (!String(data["lead"]).includes("マーカー 1 つの設定")) {
       continue;
     }
-    const table = textAt({ value: data, path: ["refs", 0] }).match(
-      /#tables\[([^\]]+)\]/,
+    const table = textAt({ value: data, path: ["refs", 0, "item"] }).match(
+      /^tables\[([^\]]+)\]/,
     )?.[1];
     const name = (table ?? "").replaceAll("_", "-");
     expect(Object.keys(MARK_DEFINITIONS), name).toContain(name);

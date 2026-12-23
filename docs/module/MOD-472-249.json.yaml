@@ -16,8 +16,12 @@ constants:
       - key: plugin
         value: '`eslint-plugin-react-hooks` 7.1.1・`eslint-plugin-jsx-a11y` 6.10.2・`eslint-plugin-boundaries` 7.4.2・`eslint-plugin-better-tailwindcss` 4.10.0・`eslint-plugin-sonarjs` 4.2.2・`eslint-plugin-import-x` 4.17.1'
     refs:
-      - LIB-472-12#
-      - LIB-472-30#
+      - to: LIB-472-12
+        type: references
+        when: 定数 `eslintPackage` を変えるときに、外部ライブラリ『eslint』の使用方法と、採用しているバージョンの動作を確認する。
+      - to: LIB-472-30
+        type: references
+        when: 定数 `eslintPackage` を変えるときに、外部ライブラリ『typescript』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
 lead: 'ESLint の道具の package の定義を受け持ち、全ての TypeScript に適用する ESLint の依存（型の情報を取る TypeScript を含む）を変えるときに参照する。'
 tags:

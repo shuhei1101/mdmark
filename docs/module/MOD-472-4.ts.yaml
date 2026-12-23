@@ -25,7 +25,10 @@ data_models:
         type: string
         description: 本文のページ。リポジトリの直下からの相対パス（`docs/` の下の `.md`）
     refs:
-      - ER-472-4#tables[guides]
+      - to: ER-472-4
+        item: tables[guides]
+        type: requires
+        when: 型 `GuideEntry` を変えるときに、ER 図『ガイド』のテーブル「guides」と、キーの名前・型・制約が一致するかを確認する。
     status: planned
 functions:
   - name: parseGuideIndex
@@ -82,7 +85,9 @@ functions:
         mock: なし
         expected: '`entries` が空、`problems` の場所が空文字'
     refs:
-      - ER-472-4#
+      - to: ER-472-4
+        type: requires
+        when: 関数 `parseGuideIndex` を変えるときに、ER 図『ガイド』と、キーの名前・型・制約が一致するかを確認する。
     status: planned
 notes:
   ディレクトリ: |-

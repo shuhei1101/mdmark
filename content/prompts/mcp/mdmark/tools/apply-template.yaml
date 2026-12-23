@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v8.4.0/schemas/prompt.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.4.0/schemas/prompt.schema.yaml
 id: mcp/mdmark/tools/apply-template
 name: ツール apply_template の説明
 description: MCP のツール apply_template（CSS のテンプレートの配置）を呼ぶ場面と、引数・戻り値を伝える

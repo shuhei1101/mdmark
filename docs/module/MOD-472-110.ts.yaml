@@ -114,8 +114,13 @@ functions:
       - MOD-472-117#functions[readIndexWithDocuments]
       - MOD-472-256#functions[checkIndex]
     refs:
-      - IF-472-39#
-      - MOD-472-122#functions[changedPathsSince]
+      - to: IF-472-39
+        type: requires
+        when: 関数 `runCheck` を変えるときに、インターフェース定義『設定と索引を点検する』の入出力と制約を満たすかを確認する。
+      - to: MOD-472-122
+        item: functions[changedPathsSince]
+        type: references
+        when: 関数 `runCheck` を変えるときに、モジュール構成『git.ts』の関数 `changedPathsSince` の引数・戻り値と矛盾しないかを確認する。
     status: planned
   - name: collectCheckIssues
     title: 点検のずれを集める
@@ -224,12 +229,30 @@ functions:
         mock: 一時フォルダ
         expected: 1 つ目は `schema` の `where` が `map.kinds.store.color`・`map.lines.async.color`・`map.packets.fill`・`map.packets.palette` の 4 件で、`message` に記載できる値が全て並ぶ。2 つ目は `map` を指すずれが無い
     refs:
-      - MOD-472-116#functions[validateConfig]
-      - MOD-472-256#functions[checkIndex]
-      - '#functions[checkUnknownMarks]'
-      - '#functions[checkMarkOptions]'
-      - '#functions[checkPlainMarkdown]'
-      - MOD-472-122#functions[changedPathsSince]
+      - to: MOD-472-116
+        item: functions[validateConfig]
+        type: references
+        when: 関数 `collectCheckIssues` を変えるときに、モジュール構成『config-files.ts』の関数 `validateConfig` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-256
+        item: functions[checkIndex]
+        type: references
+        when: 関数 `collectCheckIssues` を変えるときに、モジュール構成『check.ts』の関数 `checkIndex` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-110
+        item: functions[checkUnknownMarks]
+        type: references
+        when: 関数 `collectCheckIssues` を変えるときに、関数 `checkUnknownMarks` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-110
+        item: functions[checkMarkOptions]
+        type: references
+        when: 関数 `collectCheckIssues` を変えるときに、関数 `checkMarkOptions` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-110
+        item: functions[checkPlainMarkdown]
+        type: references
+        when: 関数 `collectCheckIssues` を変えるときに、関数 `checkPlainMarkdown` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-122
+        item: functions[changedPathsSince]
+        type: references
+        when: 関数 `collectCheckIssues` を変えるときに、モジュール構成『git.ts』の関数 `changedPathsSince` の引数・戻り値と矛盾しないかを確認する。
     status: planned
     callees:
       - MOD-472-113#functions[checkMissingFiles]
@@ -300,7 +323,10 @@ functions:
         mock: 一時フォルダ、呼ばれたら失敗する `importCode`
         expected: '`directives` も `issues` も空'
     refs:
-      - MOD-472-119#functions[bundleModule]
+      - to: MOD-472-119
+        item: functions[bundleModule]
+        type: references
+        when: 関数 `loadExtensionDirectives` を変えるときに、モジュール構成『bundle-module.ts』の関数 `bundleModule` の引数・戻り値と矛盾しないかを確認する。
     status: planned
   - name: collectCheckDocuments
     title: 知らないマーカーを点検する文書を集める
@@ -333,8 +359,14 @@ functions:
         mock: 一時フォルダ
         expected: 空の配列
     refs:
-      - MOD-472-117#functions[readIndexWithDocuments]
-      - MOD-472-117#functions[collectBuildDocuments]
+      - to: MOD-472-117
+        item: functions[readIndexWithDocuments]
+        type: references
+        when: 関数 `collectCheckDocuments` を変えるときに、モジュール構成『documents.ts』の関数 `readIndexWithDocuments` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-117
+        item: functions[collectBuildDocuments]
+        type: references
+        when: 関数 `collectCheckDocuments` を変えるときに、モジュール構成『documents.ts』の関数 `collectBuildDocuments` の引数・戻り値と矛盾しないかを確認する。
     status: planned
   - name: checkUnknownMarks
     title: 知らないマーカーをずれにする
@@ -378,8 +410,14 @@ functions:
         mock: なし
         expected: 空の配列
     refs:
-      - MOD-472-211#functions[findMarks]
-      - IF-472-39#constraints[知っているマーカー]
+      - to: MOD-472-211
+        item: functions[findMarks]
+        type: references
+        when: 関数 `checkUnknownMarks` を変えるときに、モジュール構成『parser.ts』の関数 `findMarks` の引数・戻り値と矛盾しないかを確認する。
+      - to: IF-472-39
+        item: constraints[知っているマーカー]
+        type: requires
+        when: 関数 `checkUnknownMarks` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「知っているマーカー」を守っているかを確認する。
     status: planned
   - name: checkPlainMarkdown
     title: 記法を含む純粋な .md に拡張子の提案を出す
@@ -416,7 +454,10 @@ functions:
       - MOD-472-211#functions[findMarks]
       - MOD-472-262#functions[isMarkMarkdown]
     refs:
-      - IF-472-39#constraints[拡張子の提案]
+      - to: IF-472-39
+        item: constraints[拡張子の提案]
+        type: requires
+        when: 関数 `checkPlainMarkdown` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「拡張子の提案」を守っているかを確認する。
     status: planned
   - name: knownMarkNames
     title: 知っているマーカーの名前を集める
@@ -514,8 +555,14 @@ functions:
         mock: なし
         expected: 空の配列
     refs:
-      - IF-472-39#constraints[図の定義の点検]
-      - IF-472-39#constraints[廃止した図の範囲の点検]
+      - to: IF-472-39
+        item: constraints[図の定義の点検]
+        type: requires
+        when: 関数 `checkDiagrams` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「図の定義の点検」を守っているかを確認する。
+      - to: IF-472-39
+        item: constraints[廃止した図の範囲の点検]
+        type: requires
+        when: 関数 `checkDiagrams` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「廃止した図の範囲の点検」を守っているかを確認する。
     status: planned
   - name: checkIncludes
     title: 取り込み先を点検する

@@ -19,7 +19,10 @@ settings:
     reload: reload
     allowed: 書き込める絶対パス。書き込めないときはフックが案内せずに終わる
     refs:
-      - IF-472-43#constraints[記録]
+      - to: IF-472-43
+        item: constraints[記録]
+        type: requires
+        when: 設定 `MDMARK_GUIDE_NOTICE_DIR` を変えるときに、インターフェース定義『記法のルールの参照を案内する』の制約「記録」に従っているかを確認する。
     status: planned
     visibility: developer
   - key: MDMARK_PORT
@@ -32,7 +35,10 @@ settings:
     reload: restart
     allowed: 1〜65535 の整数。範囲外・整数でない値は `mdmark serve` が起動せず終了コード 1 で終わる
     refs:
-      - MOD-472-15#constants[DEFAULT_PORT]
+      - to: MOD-472-15
+        item: constants[DEFAULT_PORT]
+        type: references
+        when: 設定 `MDMARK_PORT` を変えるときに、モジュール構成『port.ts』の定数 `DEFAULT_PORT` での扱いに矛盾しないかを確認する。
     status: planned
     visibility: user
     notes:
@@ -68,7 +74,9 @@ settings:
     reload: restart
     allowed: '`http://127.0.0.1:${MDMARK_PORT:-8782}/mcp`'
     refs:
-      - LIB-472-1#
+      - to: LIB-472-1
+        type: references
+        when: 設定 `mcpServers.mdmark.url` を変えるときに、外部ライブラリ『ClaudeCode』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
     visibility: developer
   - key: MDMARK_STATE_DIR
@@ -82,7 +90,9 @@ settings:
     status: planned
     visibility: user
     refs:
-      - IF-472-7#
+      - to: IF-472-7
+        type: references
+        when: 設定 `MDMARK_STATE_DIR` を変えるときに、インターフェース定義『常駐サーバーを起動する』での扱いに矛盾しないかを確認する。
   - key: MDMARK_LAUNCHER
     title: 常駐サーバーを動かしている方法
     file: 環境変数
@@ -94,7 +104,9 @@ settings:
     status: planned
     visibility: developer
     refs:
-      - IF-472-7#
+      - to: IF-472-7
+        type: references
+        when: 設定 `MDMARK_LAUNCHER` を変えるときに、インターフェース定義『常駐サーバーを起動する』での扱いに矛盾しないかを確認する。
   - key: MDMARK_CONFIG
     title: 端末の設定のパス
     file: 環境変数
@@ -106,7 +118,10 @@ settings:
     status: planned
     visibility: user
     refs:
-      - CFG-472-3#files
+      - to: CFG-472-3
+        item: files
+        type: references
+        when: 設定 `MDMARK_CONFIG` を変えるときに、設定の設計書『ライブラリ本体』のファイルの一覧と、キー・既定・許す値が矛盾しないかを確認する。
     missing: 既定のパスを読み込み、そのファイルも無ければ空の設定として扱う
   - key: CLAUDE_CONFIG_DIR
     title: Claude Code の設定のフォルダ
@@ -119,7 +134,9 @@ settings:
     status: planned
     visibility: developer
     refs:
-      - LIB-472-1#
+      - to: LIB-472-1
+        type: references
+        when: 設定 `CLAUDE_CONFIG_DIR` を変えるときに、外部ライブラリ『ClaudeCode』の使用方法と、採用しているバージョンの動作を確認する。
   - key: MDMARK_SERVE_COMMAND
     title: 常駐サーバーを起動するコマンド
     file: 環境変数
@@ -131,7 +148,9 @@ settings:
     status: planned
     visibility: developer
     refs:
-      - IF-472-7#
+      - to: IF-472-7
+        type: references
+        when: 設定 `MDMARK_SERVE_COMMAND` を変えるときに、インターフェース定義『常駐サーバーを起動する』での扱いに矛盾しないかを確認する。
   - key: MDMARK_START_TIMEOUT_SEC
     title: 常駐サーバーの待ち受けを待つ上限
     file: 環境変数
@@ -143,7 +162,10 @@ settings:
     status: planned
     visibility: developer
     refs:
-      - IF-472-7#constraints[待ち]
+      - to: IF-472-7
+        item: constraints[待ち]
+        type: requires
+        when: 設定 `MDMARK_START_TIMEOUT_SEC` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「待ち」に従っているかを確認する。
 tags:
   - name: topic:設定
     main: true

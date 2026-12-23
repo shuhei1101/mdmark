@@ -147,7 +147,10 @@ functions:
         mock: なし
         expected: 2 回目に付けた後、2 行目のボタンが `aria-expanded="true"` で詳細の行が `hidden` を持たない
     refs:
-      - 'MOD-583-17#functions[rowIdFromHash]'
+      - to: MOD-583-17
+        item: functions[rowIdFromHash]
+        type: references
+        when: 関数 `attachSections` を変えるときに、モジュール構成『row-hash.logic.ts』の関数 `rowIdFromHash` の引数・戻り値と矛盾しないかを確認する。
   - name: openEnclosing
     title: 要素を囲む閉じたものを開く
     container: src/section/section.interact.ts
@@ -171,7 +174,10 @@ functions:
         mock: '`Element.prototype.scrollIntoView` を記録する関数に差し替える'
         expected: '`A` の中身と詳細の行が `hidden` を持たず、セクションの見出しのボタンと行の開閉のボタンが `aria-expanded="true"`。`scrollIntoView` は呼ばれない'
     refs:
-      - IF-472-35#constraints[コメントの箇所へ移る]
+      - to: IF-472-35
+        item: constraints[コメントの箇所へ移る]
+        type: requires
+        when: 関数 `openEnclosing` を変えるときに、インターフェース定義『文書を描く』の制約「コメントの箇所へ移る」を守っているかを確認する。
     status: planned
   - name: revealTarget
     title: 要素へ移る

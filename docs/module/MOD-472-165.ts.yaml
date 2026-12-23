@@ -47,7 +47,10 @@ constants:
         value: '{ in: "src/map/index.ts", out: "map" }'
         description: '`dist/map.js`'
     refs:
-      - IF-472-41#constraints[対応ブラウザの下限の確認]
+      - to: IF-472-41
+        item: constraints[対応ブラウザの下限の確認]
+        type: requires
+        when: 定数 `BASELINE_ENTRIES` を変えるときに、インターフェース定義『配布物をビルドする』の制約「対応ブラウザの下限の確認」を守っているかを確認する。
 functions:
   - name: findBaselineViolations
     title: 対応ブラウザの下限に無い API を取得する
@@ -106,9 +109,16 @@ functions:
       - '#functions[isGuardedByTypeof]'
       - '#functions[lintBundle]'
     refs:
-      - IF-472-41#constraints[対応ブラウザの下限の確認]
-      - LIB-472-13#
-      - LIB-472-12#
+      - to: IF-472-41
+        item: constraints[対応ブラウザの下限の確認]
+        type: requires
+        when: 関数 `findBaselineViolations` を変えるときに、インターフェース定義『配布物をビルドする』の制約「対応ブラウザの下限の確認」を守っているかを確認する。
+      - to: LIB-472-13
+        type: references
+        when: 関数 `findBaselineViolations` を変えるときに、外部ライブラリ『eslint-plugin-compat』の使用方法と、採用しているバージョンの動作を確認する。
+      - to: LIB-472-12
+        type: references
+        when: 関数 `findBaselineViolations` を変えるときに、外部ライブラリ『eslint』の使用方法と、採用しているバージョンの動作を確認する。
     notes:
       if の中を全て数える理由: 'eslint-plugin-compat の既定は、祖先に `IfStatement` があれば条件を確認せずに数えない。無関係な `if` の中の使用を見逃すため、`ignoreConditionalChecks: true` で全て数え、削除するのは `isGuardedByTypeof` に任せる'
       minify しない理由: minify した JS では `if` のブロックが式に畳まれ、同じ API の `typeof` の確認の中の使用も報告に出る

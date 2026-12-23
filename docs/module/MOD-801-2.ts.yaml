@@ -37,7 +37,10 @@ functions:
     callees:
       - MOD-801-1#functions[renderMediaModal]
     refs:
-      - IF-472-35#constraints[動画と音声の再生のダイアログ]
+      - to: IF-472-35
+        item: constraints[動画と音声の再生のダイアログ]
+        type: requires
+        when: 関数 `attachMediaModal` を変えるときに、インターフェース定義『文書を描く』の制約「動画と音声の再生のダイアログ」を守っているかを確認する。
     unit_tests:
       - name: test_attach_media_modal
         case: 正常

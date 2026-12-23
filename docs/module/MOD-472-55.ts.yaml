@@ -69,7 +69,10 @@ functions:
         mock: '`fetch` を代役にする'
         expected: どちらも `offline`
     refs:
-      - IF-472-22#constraints[描けない理由の見分け方]
+      - to: IF-472-22
+        item: constraints[描けない理由の見分け方]
+        type: requires
+        when: 関数 `classifyLoadFailure` を変えるときに、インターフェース定義『プレビューを開く』の制約「描けない理由の見分け方」を守っているかを確認する。
     status: planned
   - name: supportsDiffBlocks
     title: 差分の色分けに対応するかを確認する
@@ -100,8 +103,14 @@ functions:
         mock: なし
         expected: どれも false
     refs:
-      - IF-472-22#constraints[差分に対応しないバージョン]
-      - IF-472-35#constraints[対応する差分の出し方]
+      - to: IF-472-22
+        item: constraints[差分に対応しないバージョン]
+        type: requires
+        when: 関数 `supportsDiffBlocks` を変えるときに、インターフェース定義『プレビューを開く』の制約「差分に対応しないバージョン」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[対応する差分の出し方]
+        type: requires
+        when: 関数 `supportsDiffBlocks` を変えるときに、インターフェース定義『文書を描く』の制約「対応する差分の出し方」を守っているかを確認する。
     status: planned
   - name: registerExtensions
     title: 拡張を登録する
@@ -131,7 +140,10 @@ functions:
         mock: '`importModule` と `registerExtension` を記録する代役にする。`console.error` を記録する'
         expected: '`registerExtension` が `a.js`・`c.js` の `default` の順に呼ばれ、`console.error` が 1 回'
     refs:
-      - IF-472-21#constraints[theme と extensions]
+      - to: IF-472-21
+        item: constraints[theme と extensions]
+        type: requires
+        when: 関数 `registerExtensions` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「theme と extensions」を守っているかを確認する。
     status: planned
 lead: '配布物の読み込みと、読み込めない理由の見分けを受け持ち、プレビューの配布物の読み込みを変えるときに参照する。'
 tags:

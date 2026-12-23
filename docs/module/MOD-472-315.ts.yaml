@@ -417,7 +417,10 @@ functions:
         mock: なし
         expected: '項目が `copy`・`raw` の順で、`raw` の項目が `code-xml` のアイコンと文字 `元の CSV を表示` を持つ。`features: []`・`raw: true` でも `button` と `raw` の項目を返却する'
     refs:
-      - MOD-472-313#functions[escapeHtml]
+      - to: MOD-472-313
+        item: functions[escapeHtml]
+        type: references
+        when: 関数 `renderTableMenu` を変えるときに、モジュール構成『escape.logic.ts』の関数 `escapeHtml` の引数・戻り値と矛盾しないかを確認する。
   - name: renderTotalRows
     title: 集計の行を描く
     container: src/table/table.part.ts
@@ -451,7 +454,10 @@ functions:
         mock: なし
         expected: 合計の行が `hidden`、平均の行が `hidden` を持たない
     refs:
-      - MOD-472-218#functions[computeTotal]
+      - to: MOD-472-218
+        item: functions[computeTotal]
+        type: references
+        when: 関数 `renderTotalRows` を変えるときに、モジュール構成『table.logic.ts』の関数 `computeTotal` の引数・戻り値と矛盾しないかを確認する。
   - name: renderCopyPanel
     title: 表のコピーできないときのパネルを描く
     container: src/table/table.part.ts
@@ -661,7 +667,10 @@ functions:
     callees:
       - MOD-472-313#functions[escapeHtml]
     refs:
-      - CMP-472-61#args[editing]
+      - to: CMP-472-61
+        item: args[editing]
+        type: requires
+        when: 関数 `renderCellEditor` を変えるときに、部品設計『表』の引数 `editing` が定める外観と動作を満たすかを確認する。
   - name: renderAddRow
     title: 行追加のボタンを描く
     container: src/table/table.part.ts
@@ -679,7 +688,10 @@ functions:
         mock: なし
         expected: '`button` の文字が `行追加` で、アイコンが `aria-hidden="true"`'
     refs:
-      - CMP-472-61#args[addRow]
+      - to: CMP-472-61
+        item: args[addRow]
+        type: requires
+        when: 関数 `renderAddRow` を変えるときに、部品設計『表』の引数 `addRow` が定める外観と動作を満たすかを確認する。
   - name: renderPlainTable
     title: 操作を付ける前の表を描く
     container: src/table/table.part.ts
@@ -695,7 +707,10 @@ functions:
       type: string
       description: '`<table tabindex="0" aria-label="表">` で始まる HTML'
     refs:
-      - MOD-793-3#classes[MdmarkTableElement]
+      - to: MOD-793-3
+        item: classes[MdmarkTableElement]
+        type: references
+        when: 関数 `renderPlainTable` を変えるときに、モジュール構成『mdmark-table.element.ts』のクラス `MdmarkTableElement` の構造と矛盾しないかを確認する。
     unit_tests:
       - name: test_render_plain_table_when_valign_top
         case: 正常
@@ -753,8 +768,14 @@ functions:
         mock: なし
         expected: 行のキーの入力欄が `aria-invalid="true"`・`aria-describedby="story-add-error"` を持ち、`#story-add-error` の文字が誤りの文言で `b` 要素が無い
     refs:
-      - CMP-472-61#args[addInput]
-      - IF-793-1#constraints[行のキーの入力]
+      - to: CMP-472-61
+        item: args[addInput]
+        type: requires
+        when: 関数 `renderAddInput` を変えるときに、部品設計『表』の引数 `addInput` が定める外観と動作を満たすかを確認する。
+      - to: IF-793-1
+        item: constraints[行のキーの入力]
+        type: requires
+        when: 関数 `renderAddInput` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行のキーの入力」を守っているかを確認する。
   - name: renderFilterMatch
     title: 絞り込みの方法の切り替えを描く
     container: src/table/table.part.ts
@@ -777,7 +798,10 @@ functions:
         mock: なし
         expected: '`aria-label` が `タグの絞り込みの方法`、`data-match="all"` のボタンだけが `aria-pressed="true"`'
     refs:
-      - CMP-472-61#args[filters[].match]
+      - to: CMP-472-61
+        item: args[filters[].match]
+        type: requires
+        when: 関数 `renderFilterMatch` を変えるときに、部品設計『表』の引数 `filters[].match` が定める外観と動作を満たすかを確認する。
   - name: orderFilterCandidates
     title: 絞り込みの候補を並べる
     container: src/table/table.part.ts
@@ -816,7 +840,10 @@ functions:
         mock: なし
         expected: '`["b","a"]`'
     refs:
-      - CMP-472-61#args[filters[].options]
+      - to: CMP-472-61
+        item: args[filters[].options]
+        type: requires
+        when: 関数 `orderFilterCandidates` を変えるときに、部品設計『表』の引数 `filters[].options` が定める外観と動作を満たすかを確認する。
   - name: renderTablePager
     title: ページの操作を描く
     container: src/table/table.part.ts
@@ -869,9 +896,18 @@ functions:
     callees:
       - MOD-472-218#functions[tablePageRange]
     refs:
-      - CMP-472-61#args[pager]
-      - CMP-472-61#notes
-      - IF-793-1#constraints[ページで区切る]
+      - to: CMP-472-61
+        item: args[pager]
+        type: requires
+        when: 関数 `renderTablePager` を変えるときに、部品設計『表』の引数 `pager` が定める外観と動作を満たすかを確認する。
+      - to: CMP-472-61
+        item: notes
+        type: requires
+        when: 関数 `renderTablePager` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
+      - to: IF-793-1
+        item: constraints[ページで区切る]
+        type: requires
+        when: 関数 `renderTablePager` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「ページで区切る」を守っているかを確認する。
 lead: '表・表の上のバー・集計の行・コピーのパネル・畳んだ列の HTML を受け持ち、表の部品の外観を変えるときに参照する。'
 tags:
   - name: topic:テーブル

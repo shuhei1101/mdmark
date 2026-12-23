@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v8.4.0/schemas/prompt.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.4.0/schemas/prompt.schema.yaml
 id: hooks/session-start-port-invalid
 name: MDMARK_PORT が使用できない値のときの文
 description: SessionStart で、MDMARK_PORT の値がポートとして使用できないことと直し方を伝える

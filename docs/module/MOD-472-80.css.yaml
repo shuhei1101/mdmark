@@ -15,9 +15,15 @@ styles:
         target: 状態の表示の外側
         value: Tailwind のクラスで `grid justify-items-center`・上の余白 `25dvh`（`pt-[25dvh]` の任意値は使用せず、`@theme` の `--spacing-panel-state` を割り当てたクラス）
     refs:
-      - CMP-472-29#
-      - CMP-472-63#
-      - LIB-472-26#
+      - to: CMP-472-29
+        type: requires
+        when: スタイル `panel` を変えるときに、部品設計『プレビューの状態の表示』が定める外観と動作を満たすかを確認する。
+      - to: CMP-472-63
+        type: requires
+        when: スタイル `panel` を変えるときに、部品設計『設定ファイルを読み込めない帯』が定める外観と動作を満たすかを確認する。
+      - to: LIB-472-26
+        type: references
+        when: スタイル `panel` を変えるときに、外部ライブラリ『tailwindcss』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
 lead: 'プレビューのパネルの CSS を受け持ち、プレビューのパネルの外観を変えるときに参照する。'
 tags:

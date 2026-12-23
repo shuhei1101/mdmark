@@ -10,7 +10,10 @@ constants:
     summary: 選んだタブ名を残す localStorage のキーの頭。キーは `{頭}{group}`
     value: '"mdmark-tabs:"'
     refs:
-      - IF-472-35#constraints[タブの操作]
+      - to: IF-472-35
+        item: constraints[タブの操作]
+        type: requires
+        when: 定数 `TAB_CHOICE_KEY_PREFIX` を変えるときに、インターフェース定義『文書を描く』の制約「タブの操作」を守っているかを確認する。
   - name: tabSelectors
     title: タブを名前で選ぶ関数の記録
     container: src/tabs/tabs.interact.ts
@@ -261,7 +264,10 @@ functions:
       description: なし
     side_effects: 並びの `scrollLeft` を書き換える。ページと祖先のスクロール位置は動かさない
     refs:
-      - IF-472-35#constraints[タブの操作]
+      - to: IF-472-35
+        item: constraints[タブの操作]
+        type: requires
+        when: 関数 `revealSelectedTab` を変えるときに、インターフェース定義『文書を描く』の制約「タブの操作」を守っているかを確認する。
     unit_tests:
       - name: test_reveal_selected_tab
         case: 正常
@@ -311,8 +317,13 @@ functions:
       - '#functions[revealSelectedTab]'
       - MOD-472-180#functions[iconSvg]
     refs:
-      - IF-472-35#constraints[タブの操作]
-      - CMP-472-22#
+      - to: IF-472-35
+        item: constraints[タブの操作]
+        type: requires
+        when: 関数 `attachTablistScroll` を変えるときに、インターフェース定義『文書を描く』の制約「タブの操作」を守っているかを確認する。
+      - to: CMP-472-22
+        type: requires
+        when: 関数 `attachTablistScroll` を変えるときに、部品設計『タブ』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_attach_tablist_scroll
         case: 正常

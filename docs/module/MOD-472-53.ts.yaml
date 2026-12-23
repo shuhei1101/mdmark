@@ -79,7 +79,10 @@ functions:
         mock: なし
         expected: '`{ line: 20.5, uri: "file:///a.md" }`・`undefined`・`undefined`・`undefined`・`undefined`'
     refs:
-      - IF-472-21#constraints[描く Markdown を替えたときの位置]
+      - to: IF-472-21
+        item: constraints[描く Markdown を替えたときの位置]
+        type: requires
+        when: 関数 `savedStateFrom` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「描く Markdown を替えたときの位置」を守っているかを確認する。
 lead: 'パネルの始め方と保存した行の読み込みを受け持ち、プレビューのパネルの開き方を変えるときに参照する。'
 tags:
   - name: topic:webview

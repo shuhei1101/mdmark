@@ -11,7 +11,10 @@ constants:
     summary: 文書ごとの状態を記載する sessionStorage のキーの頭
     value: '"mdmark-document-state:"'
     refs:
-      - IF-472-35#constraints[文書のキーで状態を保つ]
+      - to: IF-472-35
+        item: constraints[文書のキーで状態を保つ]
+        type: requires
+        when: 定数 `DOCUMENT_STATE_KEY_PREFIX` を変えるときに、インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を守っているかを確認する。
   - name: DOCUMENT_STATE_ORDER_KEY
     title: 書き込んだ順のキー
     container: src/shared/document-state.logic.ts
@@ -23,7 +26,10 @@ constants:
     summary: 状態を保つ文書のキーの数の上限。超えたら最も前に書き込んだキーから削除する
     value: '9'
     refs:
-      - IF-472-35#constraints[文書のキーで状態を保つ]
+      - to: IF-472-35
+        item: constraints[文書のキーで状態を保つ]
+        type: requires
+        when: 定数 `DOCUMENT_STATE_LIMIT` を変えるときに、インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を守っているかを確認する。
     reason: |-
       規約『資源の値の決め方』（`dev-resource-values`）の外部の上限がある量で決める。
 

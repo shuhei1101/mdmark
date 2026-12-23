@@ -105,7 +105,9 @@ notes:
     | `default=board`・`default=table` | `initial` |
     | `filter=列名:種類` | `columns.{列名}.filter.type` |
 refs:
-  - ER-477-1#
+  - to: ER-477-1
+    type: requires
+    when: この設計書を変えるときに、ER 図『マーカーの設定の共通の決まり』に従っているかを確認する。
 decisions:
   - D-312
   - D-334

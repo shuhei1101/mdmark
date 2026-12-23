@@ -10,7 +10,9 @@ constants:
     summary: テストで差し替えないときの jsDelivr の配信元（末尾の `/` を持たない）
     value: '"https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark"'
     refs:
-      - API-472-2#
+      - to: API-472-2
+        type: references
+        when: 定数 `DIST_BASE` を変えるときに、外部 API『jsDelivr』のリクエストとレスポンスの形式を確認する。
     status: planned
 functions:
   - name: distUrl
@@ -36,7 +38,10 @@ functions:
         mock: なし
         expected: '`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.10.0/dist/index.js`'
     refs:
-      - IF-472-22#constraints[配布物の URL]
+      - to: IF-472-22
+        item: constraints[配布物の URL]
+        type: requires
+        when: 関数 `distUrl` を変えるときに、インターフェース定義『プレビューを開く』の制約「配布物の URL」を守っているかを確認する。
     status: planned
   - name: buildCsp
     title: CSP を組む
@@ -64,7 +69,10 @@ functions:
         mock: なし
         expected: "`default-src 'none'; script-src 'nonce-abc' https://cdn.jsdelivr.net https://cdn.example.com https://*.vscode-cdn.net; style-src https://cdn.jsdelivr.net https://*.vscode-cdn.net 'unsafe-inline'; img-src https://*.vscode-cdn.net https: data:; media-src https://*.vscode-cdn.net https: data:; font-src https://cdn.jsdelivr.net https://*.vscode-cdn.net; connect-src https://cdn.jsdelivr.net`"
     refs:
-      - IF-472-22#constraints[CSP]
+      - to: IF-472-22
+        item: constraints[CSP]
+        type: requires
+        when: 関数 `buildCsp` を変えるときに、インターフェース定義『プレビューを開く』の制約「CSP」を守っているかを確認する。
     status: planned
   - name: buildPreviewHtml
     title: Webview の HTML を組む
@@ -111,8 +119,14 @@ functions:
       - '#functions[buildCsp]'
       - '#functions[distUrl]'
     refs:
-      - IF-472-22#constraints[相対パスの基準]
-      - MOD-472-53#data_models[PreviewBoot]
+      - to: IF-472-22
+        item: constraints[相対パスの基準]
+        type: requires
+        when: 関数 `buildPreviewHtml` を変えるときに、インターフェース定義『プレビューを開く』の制約「相対パスの基準」を守っているかを確認する。
+      - to: MOD-472-53
+        item: data_models[PreviewBoot]
+        type: references
+        when: 関数 `buildPreviewHtml` を変えるときに、モジュール構成『boot.ts』の型 `PreviewBoot` の構造と矛盾しないかを確認する。
     status: planned
   - name: createNonce
     title: nonce を作る

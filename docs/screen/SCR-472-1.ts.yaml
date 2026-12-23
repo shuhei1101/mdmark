@@ -44,7 +44,7 @@ elements:
     action_ref: IF-472-25#
     status: planned
     close:
-      outside_click: false
+      outside_click: none
       escape: close
     initial_focus: VS Code の既定（「作成」のボタン）
     return_focus: VS Code の既定（コマンドを実行したときのエディタ）

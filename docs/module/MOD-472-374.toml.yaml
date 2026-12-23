@@ -24,8 +24,12 @@ constants:
       - key: tool.pyright
         value: '`include = ["docs/pr"]`・`typeCheckingMode = "strict"`・`pythonVersion = "3.14"`・`reportExplicitAny`・`reportAny`・`reportIgnoreCommentWithoutRule`・`reportUnnecessaryTypeIgnoreComment`・`reportImplicitOverride`・`reportUnreachable`・`reportMissingTypeStubs` を `"error"`、`enableTypeIgnoreComments = false`'
     refs:
-      - LIB-472-37#
-      - LIB-472-38#
+      - to: LIB-472-37
+        type: references
+        when: 定数 `pythonDevProject` を変えるときに、外部ライブラリ『basedpyright』の使用方法と、採用しているバージョンの動作を確認する。
+      - to: LIB-472-38
+        type: references
+        when: 定数 `pythonDevProject` を変えるときに、外部ライブラリ『ruff』の使用方法と、採用しているバージョンの動作を確認する。
   - name: basedpyrightBaseline
     title: basedpyright のベースライン
     container: pyproject.toml
@@ -36,7 +40,9 @@ constants:
       - key: 照合
         value: '`uv run basedpyright --baselinemode=lock` が、ベースラインに無い違反と、違反が減ったのにベースラインを更新していないことで失敗する'
     refs:
-      - LIB-472-37#
+      - to: LIB-472-37
+        type: references
+        when: 定数 `basedpyrightBaseline` を変えるときに、外部ライブラリ『basedpyright』の使用方法と、採用しているバージョンの動作を確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

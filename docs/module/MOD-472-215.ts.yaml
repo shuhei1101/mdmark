@@ -45,7 +45,10 @@ functions:
         name: test_read_page_settings_when_media_max_height
         summary: 動画と画像の高さの上限を読み込み、後に記載した値を使用する
     refs:
-      - IF-472-35#constraints[ページの設定のマーカー]
+      - to: IF-472-35
+        item: constraints[ページの設定のマーカー]
+        type: requires
+        when: 関数 `readPageSettings` を変えるときに、インターフェース定義『文書を描く』の制約「ページの設定のマーカー」を守っているかを確認する。
     status: planned
 lead: 'ページの設定のマーカーを記載した順に重ねる処理を受け持ち、ページの設定のマーカーの読み取り方を変えるときに参照する。'
 tags:

@@ -40,7 +40,9 @@ functions:
         mock: なし
         expected: '`features.table` の `inherited` が `false`、`config.cascade` と `serve.tmuxSession` が無い'
     refs:
-      - IF-472-14#
+      - to: IF-472-14
+        type: requires
+        when: 関数 `listConfigKeys` を変えるときに、インターフェース定義『設定のキーの一覧を返却する』の入出力と制約を満たすかを確認する。
     status: planned
 tags:
   - name: topic:セットアップ

@@ -11,7 +11,10 @@ constants:
     summary: この文字数より長い半角の単語を持つ列を、印刷で折り返す列にする
     value: '32'
     refs:
-      - CMP-472-61#notes
+      - to: CMP-472-61
+        item: notes
+        type: requires
+        when: 定数 `PRINT_WORD_CHARS` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
 functions:
   - name: hasLongWord
     title: 長い半角の単語を持つか
@@ -47,7 +50,10 @@ functions:
         mock: なし
         expected: '`false`'
     refs:
-      - IF-472-35#constraints[印刷の表の幅]
+      - to: IF-472-35
+        item: constraints[印刷の表の幅]
+        type: requires
+        when: 関数 `hasLongWord` を変えるときに、インターフェース定義『文書を描く』の制約「印刷の表の幅」を守っているかを確認する。
   - name: printStackRules
     title: '「列名: 値」の並びの規則を作る'
     container: src/table/table-print.logic.ts
@@ -90,8 +96,14 @@ functions:
         mock: なし
         expected: 空の文字列
     refs:
-      - CMP-472-61#notes
-      - IF-472-35#constraints[印刷の表の幅]
+      - to: CMP-472-61
+        item: notes
+        type: requires
+        when: 関数 `printStackRules` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
+      - to: IF-472-35
+        item: constraints[印刷の表の幅]
+        type: requires
+        when: 関数 `printStackRules` を変えるときに、インターフェース定義『文書を描く』の制約「印刷の表の幅」を守っているかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

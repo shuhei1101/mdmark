@@ -145,7 +145,10 @@ functions:
     callees:
       - MOD-472-217#functions[splitFrontmatter]
     refs:
-      - IF-472-31#request[input.frontmatter]
+      - to: IF-472-31
+        item: request[input.frontmatter]
+        type: requires
+        when: 関数 `readFrontmatterValues` を変えるときに、インターフェース定義『参照の表を作る』の入力 `input.frontmatter` と、名前・型・必須の指定が一致するかを確認する。
     unit_tests:
       - name: test_read_frontmatter_values
         case: 正常

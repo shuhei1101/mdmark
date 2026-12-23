@@ -11,7 +11,10 @@ constants:
     summary: CSS 変数 `--mdmark-table-code-wrap-max`・`--mdmark-table-code-wrap-start` を整数として取得できないときに使用する値
     value: '{ max: 32, start: 16 }'
     refs:
-      - IF-472-35#constraints[表の中の行内のコードの折り返し]
+      - to: IF-472-35
+        item: constraints[表の中の行内のコードの折り返し]
+        type: requires
+        when: 定数 `CODE_WRAP_DEFAULTS` を変えるときに、インターフェース定義『文書を描く』の制約「表の中の行内のコードの折り返し」を守っているかを確認する。
 functions:
   - name: wrapTableCodes
     title: 表の中の長い行内のコードに折り返す位置を入れる
@@ -54,8 +57,13 @@ functions:
         mock: なし
         expected: どれも部分の文字数が 32・18
     refs:
-      - IF-472-35#constraints[表の中の行内のコードの折り返し]
-      - CMP-472-61#
+      - to: IF-472-35
+        item: constraints[表の中の行内のコードの折り返し]
+        type: requires
+        when: 関数 `wrapTableCodes` を変えるときに、インターフェース定義『文書を描く』の制約「表の中の行内のコードの折り返し」を守っているかを確認する。
+      - to: CMP-472-61
+        type: requires
+        when: 関数 `wrapTableCodes` を変えるときに、部品設計『表』が定める外観と動作を満たすかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

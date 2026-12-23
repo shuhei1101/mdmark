@@ -234,7 +234,10 @@ flows:
       - ページが外部へ要求した URL が無い
     test: test_error_when_url_unresolvable
     refs:
-      - SC-472-28#scenarios[異常シナリオ（埋めていない部品のマーカーがある）]
+      - to: SC-472-28
+        item: scenarios[異常シナリオ（埋めていない部品のマーカーがある）]
+        type: references
+        when: フロー「異常系（指定しない部品の URL を作れない・console.error）」を変えるときに、シナリオ『配布物を読み込む』の「異常シナリオ（埋めていない部品のマーカーがある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（mermaid のモジュールを指定する）
     summary: 指定した関数で mermaid を読み込み、`mermaid.url` へ要求せずに mermaid の図を描く
     setup:
@@ -265,7 +268,10 @@ flows:
       - ページが外部へ要求した URL が無い
     test: test_normal_when_mermaid_set
     refs:
-      - SC-472-28#scenarios[正常シナリオ（埋めた配布物から読み込む）]
+      - to: SC-472-28
+        item: scenarios[正常シナリオ（埋めた配布物から読み込む）]
+        type: references
+        when: フロー「正常系（mermaid のモジュールを指定する）」を変えるときに、シナリオ『配布物を読み込む』の「正常シナリオ（埋めた配布物から読み込む）」の手順と期待値に一致するかを確認する。
   - name: 異常系（mermaid のモジュールを読み込めない・console.error）
     summary: '`mermaid` の `loader` が拒否するか構造が合わないときは、mermaid を読み込めないときと同じく描き、`mermaid.url` へ要求しない'
     setup:
@@ -298,10 +304,20 @@ flows:
     test: test_error_when_mermaid_loader_fails
 test_file: tests/integration/lib/set-part-module-loader.browser.test.ts
 refs:
-  - SC-472-28#
-  - IF-472-35#
-  - IF-472-30#constraints[部品のモジュールの読み込み]
-  - IF-472-27#constraints[部品のモジュールの読み込み]
+  - to: SC-472-28
+    type: references
+    when: この設計書を変えるときに、シナリオ『配布物を読み込む』の手順と期待値に一致するかを確認する。
+  - to: IF-472-35
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』と、共通の入出力と制約が矛盾しないかを確認する。
+  - to: IF-472-30
+    item: constraints[部品のモジュールの読み込み]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『ビューを描く』の制約「部品のモジュールの読み込み」に従っているかを確認する。
+  - to: IF-472-27
+    item: constraints[部品のモジュールの読み込み]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『コメントを付ける』の制約「部品のモジュールの読み込み」に従っているかを確認する。
 tags:
   - name: topic:部品
     main: true

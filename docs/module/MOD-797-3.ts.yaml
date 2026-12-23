@@ -19,7 +19,10 @@ data_models:
         type: number
         description: スライダーの今の値
     refs:
-      - IF-797-4#response
+      - to: IF-797-4
+        item: response
+        type: requires
+        when: 型 `MdmarkParamChangeDetail` を変えるときに、インターフェース定義『操作できる部品をカスタム要素で描く』の出力と、名前・型・必須の指定が一致するかを確認する。
 classes:
   - name: MdmarkGraphElement
     title: グラフのカスタム要素
@@ -78,10 +81,18 @@ classes:
           - MOD-472-310#functions[renderNotice]
           - MOD-472-177#functions[zoomControlOf]
         refs:
-          - IF-797-3#constraints[描く先]
-          - IF-797-3#exceptions
+          - to: IF-797-3
+            item: constraints[描く先]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『グラフをカスタム要素で描く』の制約「描く先」を守っているかを確認する。
+          - to: IF-797-3
+            item: exceptions
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『グラフをカスタム要素で描く』の例外の条件とメッセージに合うかを確認する。
     refs:
-      - IF-797-3#
+      - to: IF-797-3
+        type: requires
+        when: クラス `MdmarkGraphElement` を変えるときに、インターフェース定義『グラフをカスタム要素で描く』の入出力と制約を満たすかを確認する。
   - name: MdmarkParamGraphElement
     title: 操作できる部品のカスタム要素
     container: src/diagram/mdmark-graph.element.ts
@@ -114,9 +125,13 @@ classes:
         callees:
           - MOD-472-185#functions[attachParams]
         refs:
-          - IF-797-4#
+          - to: IF-797-4
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『操作できる部品をカスタム要素で描く』の入出力と制約を満たすかを確認する。
     refs:
-      - IF-797-4#
+      - to: IF-797-4
+        type: requires
+        when: クラス `MdmarkParamGraphElement` を変えるときに、インターフェース定義『操作できる部品をカスタム要素で描く』の入出力と制約を満たすかを確認する。
 functions:
   - name: defineGraphElements
     title: グラフと操作できる部品のカスタム要素を登録する
@@ -140,8 +155,14 @@ functions:
         mock: 登録先を記録する代役
         expected: '`define` が `mdmark-param-graph` で 1 回だけ呼ばれる'
     refs:
-      - IF-797-3#constraints[要素の登録]
-      - IF-797-4#constraints[要素の登録]
+      - to: IF-797-3
+        item: constraints[要素の登録]
+        type: requires
+        when: 関数 `defineGraphElements` を変えるときに、インターフェース定義『グラフをカスタム要素で描く』の制約「要素の登録」を守っているかを確認する。
+      - to: IF-797-4
+        item: constraints[要素の登録]
+        type: requires
+        when: 関数 `defineGraphElements` を変えるときに、インターフェース定義『操作できる部品をカスタム要素で描く』の制約「要素の登録」を守っているかを確認する。
 tags:
   - name: topic:グラフ
     main: true

@@ -55,8 +55,14 @@ functions:
       description: '`doc` を書き換えたか・除外した固定値の通知・種類を決められない行の修正方法（並びは行の順）'
     side_effects: '`doc` を書き換え、`paths` の YAML を読み込む'
     refs:
-      - IF-472-28#constraints[スクリプトの呼び方]
-      - ER-472-3#tables[aliases]
+      - to: IF-472-28
+        item: constraints[スクリプトの呼び方]
+        type: requires
+        when: 関数 `migrateAliasRows` を変えるときに、インターフェース定義『バージョンを上げる』の制約「スクリプトの呼び方」を守っているかを確認する。
+      - to: ER-472-3
+        item: tables[aliases]
+        type: requires
+        when: 関数 `migrateAliasRows` を変えるときに、ER 図『エイリアス』のテーブル「aliases」と、キーの名前・型・制約が一致するかを確認する。
     unit_tests:
       - name: test_migrate_alias_rows
         case: 正常

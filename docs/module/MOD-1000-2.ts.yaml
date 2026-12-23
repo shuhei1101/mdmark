@@ -184,8 +184,13 @@ constants:
         value: 'IF-472-22・20・25・24・15・18・16、IF-900-1、CFG-472-2 の `visibility: user` のキー'
         description: '`style: command`。IF-472-22 は 2 つ、IF-900-1 は 3 つの見出しに分け、それぞれの説明を `intro` に記載し、2 つ目以降の同じ項目は `sameAs` で 1 つ目に任せる。設定ファイルのキーの見出しは、IF-472-21 の制約を `constraints` に持つ。PDF に印刷の見出しは、NFR-472-1 の印刷の待ちの上限を `limits` に持つ'
     refs:
-      - NFR-472-1#
-      - MOD-843-1#constants[DOCUMENT_STATE_LIMIT]
+      - to: NFR-472-1
+        type: requires
+        when: 定数 `REFERENCE_PAGES` を変えるときに、非機能要件が定める値と一致するかを確認する。
+      - to: MOD-843-1
+        item: constants[DOCUMENT_STATE_LIMIT]
+        type: references
+        when: 定数 `REFERENCE_PAGES` を変えるときに、モジュール構成『document-state.logic.ts』の定数 `DOCUMENT_STATE_LIMIT` の値と矛盾しないかを確認する。
   - name: UNPUBLISHED_SOURCES
     title: 公開しない設計書とキーの一覧
     container: scripts/reference-page-definitions.ts

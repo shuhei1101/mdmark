@@ -212,8 +212,14 @@ functions:
       - MOD-472-144#functions[splitMermaidTitle]
       - MOD-1037-1#functions[toSingleLineLabel]
     refs:
-      - IF-472-34#constraints[mermaid のコードブロック]
-      - IF-472-35#constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+      - to: IF-472-34
+        item: constraints[mermaid のコードブロック]
+        type: requires
+        when: 関数 `plainMapSourceOf` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「mermaid のコードブロック」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+        type: requires
+        when: 関数 `plainMapSourceOf` を変えるときに、インターフェース定義『文書を描く』の制約「範囲の外の map の図の設定の行と見た目を指定する行」を守っているかを確認する。
     unit_tests:
       - name: test_plain_map_source_of
         case: 正常
@@ -268,7 +274,10 @@ functions:
       type: string | undefined
       description: 最初のブランチの名前
     refs:
-      - IF-472-35#constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+        type: requires
+        when: 関数 `mermaidMainBranchOf` を変えるときに、インターフェース定義『文書を描く』の制約「範囲の外の map の図の設定の行と見た目を指定する行」を守っているかを確認する。
     unit_tests:
       - name: test_mermaid_main_branch_of
         case: 正常

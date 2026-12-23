@@ -48,8 +48,13 @@ functions:
     callees:
       - 'MOD-472-200#functions[renderDiffBlock]'
     refs:
-      - CMP-472-67#
-      - IF-472-35#constraints[左右に並べる差分]
+      - to: CMP-472-67
+        type: requires
+        when: 関数 `renderDiffSideBySide` を変えるときに、部品設計『左右に並べる差分』が定める外観と動作を満たすかを確認する。
+      - to: IF-472-35
+        item: constraints[左右に並べる差分]
+        type: requires
+        when: 関数 `renderDiffSideBySide` を変えるときに、インターフェース定義『文書を描く』の制約「左右に並べる差分」を守っているかを確認する。
     status: planned
 data_models:
   - name: SideBySideRow

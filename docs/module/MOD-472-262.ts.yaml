@@ -11,8 +11,14 @@ constants:
     summary: mdmark の記法で記載する文書のファイル名の末尾。末尾が `.md` で、これで終わらない文書を純粋な `.md` とする
     value: .mark.md
     refs:
-      - IF-472-39#constraints[拡張子の提案]
-      - IF-472-43#constraints[案内する条件]
+      - to: IF-472-39
+        item: constraints[拡張子の提案]
+        type: requires
+        when: 定数 `MARK_MARKDOWN_SUFFIX` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「拡張子の提案」を守っているかを確認する。
+      - to: IF-472-43
+        item: constraints[案内する条件]
+        type: requires
+        when: 定数 `MARK_MARKDOWN_SUFFIX` を変えるときに、インターフェース定義『記法のルールの参照を案内する』の制約「案内する条件」を守っているかを確認する。
     status: planned
 functions:
   - name: isMarkMarkdown
@@ -143,7 +149,10 @@ functions:
     callees:
       - '#functions[normalizePath]'
     refs:
-      - DATA-472-11#fields[title]
+      - to: DATA-472-11
+        item: fields[title]
+        type: requires
+        when: 関数 `fileTitle` を変えるときに、データの設計書『文書』の項目 `title` と、キーの名前・型・制約が一致するかを確認する。
     unit_tests:
       - name: test_file_title
         case: 正常

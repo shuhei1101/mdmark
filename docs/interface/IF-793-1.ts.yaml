@@ -647,7 +647,10 @@ flows:
       - 状態の列の絞り込みの選択肢の並びと、更新日の列の並べ替えは `sortOrder` を指定しないときと同じ
     test: test_normal_when_sort_order_specified
     refs:
-      - SC-793-2#scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
+        type: references
+        when: フロー「正常系（値ごとの並べ替えの順）」を変えるときに、シナリオ『表をカスタム要素で描く』の「正常シナリオ（値ごとの並べ替えの順を指定する）」の手順と期待値に一致するかを確認する。
   - name: 異常系（読み込めない並べ替えの順）
     summary: 番号が整数でないかオブジェクトでない `sortOrder` は、表を描かずに通知ブロックを出す
     setup:
@@ -675,7 +678,10 @@ flows:
       - プロパティの代入が例外を投げない
     test: test_error_when_sort_order_invalid
     refs:
-      - SC-793-2#scenarios[異常シナリオ（読み込めない並べ替えの順）]
+      - to: SC-793-2
+        item: scenarios[異常シナリオ（読み込めない並べ替えの順）]
+        type: references
+        when: フロー「異常系（読み込めない並べ替えの順）」を変えるときに、シナリオ『表をカスタム要素で描く』の「異常シナリオ（読み込めない並べ替えの順）」の手順と期待値に一致するかを確認する。
   - name: 正常系（表の状態のピン止めを列の定義より優先する）
     summary: '`columns[].pinned` で描いた直後にピン止めし、`state.pinned` を代入するとその値だけでピン止めの列を決める'
     setup:
@@ -711,7 +717,10 @@ flows:
       - どの代入でも `mdmark-table-state` は届かない
     test: test_normal_when_state_pinned_overrides_column
     refs:
-      - SC-793-2#scenarios[正常シナリオ（表の状態のピン止めを列の定義より優先する）]
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（表の状態のピン止めを列の定義より優先する）]
+        type: references
+        when: フロー「正常系（表の状態のピン止めを列の定義より優先する）」を変えるときに、シナリオ『表をカスタム要素で描く』の「正常シナリオ（表の状態のピン止めを列の定義より優先する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（ページで区切る）
     summary: 1 ページの行数で絞り込み・並べ替えの後の行を区切り、表の下の前へ・次へでページを移り、移るたびに表の状態のイベントを送信する
     setup:
@@ -900,7 +909,10 @@ flows:
       - '`totalRows` に `3` を代入すると、`detail.page` が `2` の `mdmark-table-state` が 1 回届く'
       - 2 ページ目の 1 行を代入し直すと、その行と `3 件中 3〜3 件`・`2 / 2` が出て、`mdmark-table-state` はそれ以上届かない
     refs:
-      - SC-793-2#scenarios[正常シナリオ（全体の件数が減って最後のページへ移る）]
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（全体の件数が減って最後のページへ移る）]
+        type: references
+        when: フロー「正常系（全体の件数が減る）」を変えるときに、シナリオ『表をカスタム要素で描く』の「正常シナリオ（全体の件数が減って最後のページへ移る）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_total_decreased
   - name: 正常系（アプリが行を処理する）
     summary: '`rowProcessing` が `app` の表は、代入した行をその順で全て描き、操作では状態の送信のみを行い、代入し直すまで行を変えない'
@@ -946,7 +958,10 @@ flows:
       - '`rows`・`totalRows` の代入では `mdmark-table-state` が届かない'
       - 見出し・絞り込みのドロワー・ページの操作の要素の構造と class が、`rowProcessing` を省いて同じ列を描いた表と同じ
     refs:
-      - SC-793-2#scenarios[正常シナリオ（並べ替え・絞り込み・ページ分けをアプリが行う）]
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（並べ替え・絞り込み・ページ分けをアプリが行う）]
+        type: references
+        when: フロー「正常系（アプリが行を処理する）」を変えるときに、シナリオ『表をカスタム要素で描く』の「正常シナリオ（並べ替え・絞り込み・ページ分けをアプリが行う）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_rows_processed_by_app
   - name: 正常系（行を代入し直しても絞り込みの操作を続ける）
     summary: '`app` の表の `rows`・`totalRows` を代入し直しても、開いているドロワー・入力中の文字・フォーカス・スクロールの位置を保つ'
@@ -995,7 +1010,10 @@ flows:
       - 行の追加の入力行を開いて行のキーを入力した状態で代入し直しても、入力行が開いたまま、入力欄が値とフォーカスを持つ
       - 担当のセルの編集中に同じキーの行を代入し直すと、編集の入力欄が消えてその行がフォーカスを持ち、`mdmark-cell-edit` は届かない
     refs:
-      - SC-793-2#scenarios[正常シナリオ（行を再取得しても絞り込みの操作を続ける）]
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（行を再取得しても絞り込みの操作を続ける）]
+        type: references
+        when: フロー「正常系（行を代入し直しても絞り込みの操作を続ける）」を変えるときに、シナリオ『表をカスタム要素で描く』の「正常シナリオ（行を再取得しても絞り込みの操作を続ける）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_rows_replaced_during_filtering
   - name: 正常系（アプリの絞り込みの結果が 0 件）
     summary: '`app` の表に空の `rows` と `totalRows` の `0` を代入しても、列の定義で決めた絞り込みの操作を行がある場合と同じに出す'
@@ -1030,7 +1048,10 @@ flows:
       - 0 件の場合も、状態の絞り込みの値の候補が 4 つ、タグの絞り込みの値の候補が `設計`・`表`・`図` の 3 つで、タグのドロワーに「どれかを含む」「全てを含む」のボタンがある
       - 状態の絞り込みを解除して代入し直すと、2 行と `5 件中 1〜2 件` に戻り、`R2` のタグのセルが `表` のチップを 1 つ持つ
     refs:
-      - SC-793-2#scenarios[正常シナリオ（アプリが行う絞り込みの結果が 0 件になる）]
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（アプリが行う絞り込みの結果が 0 件になる）]
+        type: references
+        when: フロー「正常系（アプリの絞り込みの結果が 0 件）」を変えるときに、シナリオ『表をカスタム要素で描く』の「正常シナリオ（アプリが行う絞り込みの結果が 0 件になる）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_app_filter_returns_no_rows
   - name: 異常系（読み込めない全体の件数）
     summary: '`app` の表で `totalRows` が無いか 0 以上の整数でない場合、例外を投げずに要素の中へ誤りの通知ブロックを配置する'
@@ -1062,7 +1083,10 @@ flows:
       - '`totalRows` に `5` を代入し直すと、通知ブロックが消えて表が描かれる'
       - '`rowProcessing` を省いた表は、`totalRows` が `-1` でも通知ブロックを出さずに描く'
     refs:
-      - SC-793-2#scenarios[異常シナリオ（読み込めない全体の件数）]
+      - to: SC-793-2
+        item: scenarios[異常シナリオ（読み込めない全体の件数）]
+        type: references
+        when: フロー「異常系（読み込めない全体の件数）」を変えるときに、シナリオ『表をカスタム要素で描く』の「異常シナリオ（読み込めない全体の件数）」の手順と期待値に一致するかを確認する。
     test: test_error_when_total_invalid
   - name: 異常系（アプリが行を処理する表の指定の不足）
     summary: '`app` の表の列の定義に要る指定が無いか、`rowProcessing`・`columns[].multiValue` の値を読み込めない場合、誤りの通知ブロックを配置する'
@@ -1124,7 +1148,10 @@ flows:
       - 2 つ目の表は `R5` の行と `3 / 3` を描き、`mdmark-table-state` が届かない
       - 最初の描画の途中で、`totalRows` が無い誤りの通知ブロックが出ない
     refs:
-      - SC-793-2#scenarios[正常シナリオ（全体の件数が減って最後のページへ移る）]
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（全体の件数が減って最後のページへ移る）]
+        type: references
+        when: フロー「正常系（アプリが行を処理する表で、全ページ数を超えるページを戻す）」を変えるときに、シナリオ『表をカスタム要素で描く』の「正常シナリオ（全体の件数が減って最後のページへ移る）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_app_page_restored_beyond_last
   - name: 正常系（列の多い表を印刷する）
     summary: '印刷の前に表を測定し、紙の幅に収まらない表を行ごとの「列名: 値」の段の並びにする'
@@ -1158,7 +1185,10 @@ flows:
       - '`afterprint` の後、列ごとの `th` の `offsetWidth` が `beforeprint` の前と同じ'
     test: test_normal_when_many_columns_table_printed
     refs:
-      - IF-472-35#constraints[印刷の表の幅]
+      - to: IF-472-35
+        item: constraints[印刷の表の幅]
+        type: requires
+        when: フロー「正常系（列の多い表を印刷する）」を変えるときに、インターフェース定義『文書を描く』の制約「印刷の表の幅」に従っているかを確認する。
   - name: 正常系（見える幅を戻した後もほかの列の幅を保つ）
     summary: つまみで列を広げた表の見える幅を変えて戻した後も、ほかの列の幅を操作の直後と同じにする
     setup:
@@ -1191,7 +1221,10 @@ flows:
       - ダブルクリックの後、全ての列の `th` の `offsetWidth` が、描いた直後と同じ（差が 1px 以内）
     test: test_normal_when_resized_table_width_restored
     refs:
-      - IF-472-35#constraints[列の幅]
+      - to: IF-472-35
+        item: constraints[列の幅]
+        type: requires
+        when: フロー「正常系（見える幅を戻した後もほかの列の幅を保つ）」を変えるときに、インターフェース定義『文書を描く』の制約「列の幅」に従っているかを確認する。
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -1606,9 +1639,16 @@ constraints:
     constraint: '印刷では、Markdown の表と同じく表を紙の幅に収め、セルの続きの文字を折り返して全て出す。列が多くて紙の幅に収まらない表は、行ごとの「列名: 値」の並びにする'
     decided_by: IF-472-35#constraints[印刷の表の幅]
 refs:
-  - DATA-793-1#
-  - IF-472-35#constraints[表の操作]
-  - IF-472-30#
+  - to: DATA-793-1
+    type: requires
+    when: この設計書を変えるときに、データの設計書『表のカスタム要素の指定』と、入出力のキーの名前・型が一致するかを確認する。
+  - to: IF-472-35
+    item: constraints[表の操作]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「表の操作」に従っているかを確認する。
+  - to: IF-472-30
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『ビューを描く』と、共通の入出力と制約が矛盾しないかを確認する。
 decisions:
   - D-869
 test_file: tests/integration/lib/mdmark-table.browser.test.ts

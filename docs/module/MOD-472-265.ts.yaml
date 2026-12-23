@@ -32,7 +32,9 @@ functions:
         mock: なし
         expected: '`""`'
     refs:
-      - CMP-472-66#
+      - to: CMP-472-66
+        type: requires
+        when: 関数 `renderBacklinks` を変えるときに、部品設計『関連文書の一覧』が定める外観と動作を満たすかを確認する。
 lead: '関連文書の一覧の HTML を受け持ち、関連文書の一覧の外観を変えるときに参照する。'
 tags:
   - name: topic:被参照

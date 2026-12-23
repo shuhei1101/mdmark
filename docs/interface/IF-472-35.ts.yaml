@@ -171,7 +171,10 @@ flows:
       - 段落とグラフの図の枠が描かれている
     test: test_normal_when_retired_diagram
     refs:
-      - SC-472-43#scenarios[正常シナリオ（座標で記載した図の範囲）]
+      - to: SC-472-43
+        item: scenarios[正常シナリオ（座標で記載した図の範囲）]
+        type: references
+        when: フロー「正常系（廃止した図の範囲）」を変えるときに、シナリオ『図を描く』の「正常シナリオ（座標で記載した図の範囲）」の手順と期待値に一致するかを確認する。
   - name: 正常系（スクリプトを落とす）
     summary: 文書に記載したスクリプトを落として描き、実行しない
     setup:
@@ -267,7 +270,10 @@ flows:
       - マーカーの前後の段落がある
     test: test_normal_when_legacy_library_args
     refs:
-      - SC-472-46#scenarios[異常シナリオ（今の書き方の外部ライブラリのマーカー）]
+      - to: SC-472-46
+        item: scenarios[異常シナリオ（今の書き方の外部ライブラリのマーカー）]
+        type: references
+        when: フロー「正常系（今の書き方の外部ライブラリのマーカー）」を変えるときに、シナリオ『外部ライブラリを使用するときだけ読み込む』の「異常シナリオ（今の書き方の外部ライブラリのマーカー）」の手順と期待値に一致するかを確認する。
   - name: 正常系（外部ライブラリのマーカーが無い）
     summary: マーカーの無い文書では外部ライブラリを読み込まない
     setup:
@@ -511,7 +517,10 @@ flows:
       - 更新日の列を押した後、更新日の列が新しい順で、`th` の `aria-sort` が `descending`
     test: test_normal_when_long_column_not_sortable
     refs:
-      - SC-472-73#scenarios[正常シナリオ（長文の列に並べ替えを付けない）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（長文の列に並べ替えを付けない）]
+        type: references
+        when: フロー「正常系（長文の列に並べ替えを付けない）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（長文の列に並べ替えを付けない）」の手順と期待値に一致するかを確認する。
   - name: 正常系（表をピン止めする）
     summary: はみ出す表にだけピン止めのボタンを出して既定ではどの列も留めず、押した列だけを留め、留めた列より左を表示している間は右端に留める
     setup:
@@ -678,7 +687,10 @@ flows:
       - '`hashchange` の後、`補足` と `注意` の中身が `hidden` を持たず、2 つのボタンの `aria-expanded` が `true` で、`注意` の段落が表示されている'
     test: test_normal_when_sections_and_row_details_toggled
     refs:
-      - SC-472-21#scenarios[正常シナリオ（閉じたセクションの中へ移る）]
+      - to: SC-472-21
+        item: scenarios[正常シナリオ（閉じたセクションの中へ移る）]
+        type: references
+        when: フロー「正常系（セクションと行の詳細を開閉する）」を変えるときに、シナリオ『セクションと行の詳細を開閉する』の「正常シナリオ（閉じたセクションの中へ移る）」の手順と期待値に一致するかを確認する。
   - name: 正常系（印刷の前に記法を開く）
     summary: 印刷の前にタブの全ての中身と閉じた記法を開き、印刷の後に戻す
     setup:
@@ -2089,7 +2101,10 @@ flows:
       - 印刷のメディアでは余白の列の `display` の計算値が `none`
     test: test_normal_when_jumped_from_margin_marker
     refs:
-      - SC-472-80#scenarios[正常シナリオ（余白のマーカーから移る）]
+      - to: SC-472-80
+        item: scenarios[正常シナリオ（余白のマーカーから移る）]
+        type: references
+        when: フロー「正常系（余白のマーカーから移る）」を変えるときに、シナリオ『選んだ箇所にコメントする』の「正常シナリオ（余白のマーカーから移る）」の手順と期待値に一致するかを確認する。
   - name: 正常系（閉じた中の箇所の余白のマーカー）
     summary: 閉じたセクション・選ばれていないタブ・閉じた行の詳細の中のマーカーは、開くボタンの行に破線のマーカーを配置し、押すと開いてからマーカーへ移る
     setup:
@@ -2128,7 +2143,10 @@ flows:
       - 2 つ目のタブを選ぶと、`タブの箇所` のマーカーが `data-closed` を持たず、縦の中ほどがマーカーの行の縦の中ほどと 1px 以内
     test: test_normal_when_margin_marker_in_closed
     refs:
-      - SC-472-80#scenarios[正常シナリオ（余白のマーカーから移る）]
+      - to: SC-472-80
+        item: scenarios[正常シナリオ（余白のマーカーから移る）]
+        type: references
+        when: フロー「正常系（閉じた中の箇所の余白のマーカー）」を変えるときに、シナリオ『選んだ箇所にコメントする』の「正常シナリオ（余白のマーカーから移る）」の手順と期待値に一致するかを確認する。
   - name: 正常系（コメントの機能を解除する）
     summary: '`comments` が既定のオフのときは、読み込みと保存の関数を指定しても呼ばず、ボタンを出さない'
     setup:
@@ -2302,7 +2320,10 @@ flows:
       - 各要素の位置と色の計算値が、属性を取り除いた同じ HTML と同じ
     test: test_normal_when_source_lines
     refs:
-      - SC-472-59#scenarios[正常シナリオ（元の行番号を出す）]
+      - to: SC-472-59
+        item: scenarios[正常シナリオ（元の行番号を出す）]
+        type: references
+        when: フロー「正常系（元の行番号を出す）」を変えるときに、シナリオ『文書を描く』の「正常シナリオ（元の行番号を出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（親の class でダークにする）
     summary: OS の配色がライトでも、祖先の `vscode-dark` でダークの値を適用し、class を削除すると戻す
     setup:
@@ -2333,7 +2354,10 @@ flows:
       - '`body` を `vscode-high-contrast` に替えるとダーク、`vscode-high-contrast vscode-high-contrast-light` に替えるとライトの値になる'
     test: test_normal_when_parent_class_dark
     refs:
-      - SC-472-25#scenarios[正常シナリオ（親の class でダークにする）]
+      - to: SC-472-25
+        item: scenarios[正常シナリオ（親の class でダークにする）]
+        type: references
+        when: フロー「正常系（親の class でダークにする）」を変えるときに、シナリオ『テーマを上書きする』の「正常シナリオ（親の class でダークにする）」の手順と期待値に一致するかを確認する。
   - name: 正常系（親の class でライトにする）
     summary: OS の配色がダークでも、祖先の `vscode-light` でライトにし、`mdmark-theme-light` は `vscode-dark` に勝つ
     setup:
@@ -2365,7 +2389,10 @@ flows:
       - '`body` が `vscode-dark` でも、包みが `mdmark-theme-light` を持つ間はライトの値'
     test: test_normal_when_parent_class_light
     refs:
-      - SC-472-25#scenarios[正常シナリオ（親の class でライトにする）]
+      - to: SC-472-25
+        item: scenarios[正常シナリオ（親の class でライトにする）]
+        type: references
+        when: フロー「正常系（親の class でライトにする）」を変えるときに、シナリオ『テーマを上書きする』の「正常シナリオ（親の class でライトにする）」の手順と期待値に一致するかを確認する。
   - name: 正常系（親の class でダークにした文書を印刷する）
     summary: 祖先の class でダークにしても、印刷では明るい配色にする
     setup:
@@ -2392,7 +2419,9 @@ flows:
       - 印刷の media の間、`el` の `--mdmark-color-bg` の計算値がライトの値
     test: test_normal_when_parent_class_dark_printed
     refs:
-      - SC-472-58#
+      - to: SC-472-58
+        type: references
+        when: フロー「正常系（親の class でダークにした文書を印刷する）」を変えるときに、シナリオ『文書を印刷する』の手順と期待値に一致するかを確認する。
   - name: 正常系（やめた言い方のマーカー）
     summary: 索引の用語のやめた言い方に波線のマーカーを付け、フォーカスで代わりの用語のツールチップを出す
     setup:
@@ -2918,8 +2947,14 @@ flows:
       - Chromium と Firefox で、見出し行と集計の行のセルの位置が ±1px で一致する
     test: test_normal_when_table_header_stuck_in_scroller
     refs:
-      - SC-472-73#scenarios[正常シナリオ（スクロールする区画の中で見出し行を留める）]
-      - SC-472-25#scenarios[正常シナリオ（スクロールする区画の中で見出し行の位置を変える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（スクロールする区画の中で見出し行を留める）]
+        type: references
+        when: フロー「正常系（スクロールする区画の中で見出し行と集計の行を留める）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（スクロールする区画の中で見出し行を留める）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-25
+        item: scenarios[正常シナリオ（スクロールする区画の中で見出し行の位置を変える）]
+        type: references
+        when: フロー「正常系（スクロールする区画の中で見出し行と集計の行を留める）」を変えるときに、シナリオ『テーマを上書きする』の「正常シナリオ（スクロールする区画の中で見出し行の位置を変える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（どの表も見出し行を留める）
     summary: 表の種類・`+機能`・`-機能`・設定の `features.table` によらず、本文の行を持つ全ての表の見出し行を留める
     setup:
@@ -2956,7 +2991,10 @@ flows:
       - どの表も、文書の中の `thead` は表ごとに 1 つだけ
     test: test_normal_when_every_table_header_stuck
     refs:
-      - SC-472-73#scenarios[正常シナリオ（どの表も見出し行を留める）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（どの表も見出し行を留める）]
+        type: references
+        when: フロー「正常系（どの表も見出し行を留める）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（どの表も見出し行を留める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（狭い幅でも最終列を畳まない）
     summary: 描く先の要素が狭く、最終列が 1 行に収まらないときも最終列を畳まず、全ての列の最小の幅で描いて表の中で横にスクロールさせる
     setup:
@@ -2989,7 +3027,10 @@ flows:
       - 印刷の媒体でも、行に開閉のボタンが無い
     test: test_normal_when_last_column_not_collapsed
     refs:
-      - SC-472-73#scenarios[正常シナリオ（狭い幅でも最終列を畳まない）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（狭い幅でも最終列を畳まない）]
+        type: references
+        when: フロー「正常系（狭い幅でも最終列を畳まない）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（狭い幅でも最終列を畳まない）」の手順と期待値に一致するかを確認する。
   - name: 正常系（狭い幅の行の詳細）
     summary: 狭い幅でも最終列を畳まず、行の詳細を持つ行にだけ開閉のボタンを配置する
     setup:
@@ -3021,7 +3062,10 @@ flows:
       - もう一度押すと、`mdmark-row-detail` の行が `hidden` になる
     test: test_normal_when_row_detail_in_narrow_width
     refs:
-      - SC-472-21#scenarios[正常シナリオ（狭い幅の行の詳細）]
+      - to: SC-472-21
+        item: scenarios[正常シナリオ（狭い幅の行の詳細）]
+        type: references
+        when: フロー「正常系（狭い幅の行の詳細）」を変えるときに、シナリオ『セクションと行の詳細を開閉する』の「正常シナリオ（狭い幅の行の詳細）」の手順と期待値に一致するかを確認する。
   - name: 正常系（コードブロックをコピーする）
     summary: コピーボタンで、削除した行を含めない変更後のコードをクリップボードへ書き込み、ボタンで通知する
     setup:
@@ -3115,8 +3159,14 @@ flows:
       - 印刷の媒体でも、帯の直後の `pre` の `border-top-width` が `0px`
     test: test_normal_when_code_bar_without_divider
     refs:
-      - SC-472-17#scenarios[正常シナリオ（言語のラベルを出す）]
-      - SC-472-17#scenarios[正常シナリオ（空白を含むタイトルと行番号の開始の番号）]
+      - to: SC-472-17
+        item: scenarios[正常シナリオ（言語のラベルを出す）]
+        type: references
+        when: フロー「正常系（コードブロックの帯と本文の間に線を出さない）」を変えるときに、シナリオ『コードブロックを飾る』の「正常シナリオ（言語のラベルを出す）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-17
+        item: scenarios[正常シナリオ（空白を含むタイトルと行番号の開始の番号）]
+        type: references
+        when: フロー「正常系（コードブロックの帯と本文の間に線を出さない）」を変えるときに、シナリオ『コードブロックを飾る』の「正常シナリオ（空白を含むタイトルと行番号の開始の番号）」の手順と期待値に一致するかを確認する。
   - name: 正常系（タブの中の要素へ移る）
     summary: URL の ID が選ばれていないタブの中の見出しを指すとき、描いたときと hashchange で、残したタブ名より優先してそのタブを選び、セクションを開いてから移る
     setup:
@@ -3381,7 +3431,10 @@ flows:
       - '`update` の後、`補足`・`注意`・`付録` の `aria-expanded` が `true`'
     test: test_normal_when_side_toc_opens_own_section
     refs:
-      - SC-472-68#scenarios[正常シナリオ（右側の目次で閉じたセクションの見出しを押す）]
+      - to: SC-472-68
+        item: scenarios[正常シナリオ（右側の目次で閉じたセクションの見出しを押す）]
+        type: references
+        when: フロー「正常系（右側の目次で閉じたセクションの見出しを押す）」を変えるときに、シナリオ『目次と見出しのアンカーでセクションへ移る』の「正常シナリオ（右側の目次で閉じたセクションの見出しを押す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（すべて展開・すべて折りたたむ）
     summary: H1 を含む全てのセクションを開き、H1 のセクションを開いたまま H2 以下の全てのセクションを閉じる
     setup:
@@ -3619,8 +3672,14 @@ flows:
       - 押した後、`document.activeElement` が `div.mdmark-content` で `tabindex="-1"` を持ち、続けて Tab を押すと、本文の列の中で最初にフォーカスできる要素（`## 導入` の段落のリンクか、それより前の `## 導入` の見出しの要素）へ移る
     test: test_normal_when_back_to_top_pressed
     refs:
-      - SC-472-54#scenarios[正常シナリオ]
-      - SC-472-54#scenarios[正常シナリオ（先頭の近くでは出さない）]
+      - to: SC-472-54
+        item: scenarios[正常シナリオ]
+        type: references
+        when: フロー「正常系（先頭へ戻るボタンを出して押す）」を変えるときに、シナリオ『文書の先頭へ戻る』の「正常シナリオ」の手順と期待値に一致するかを確認する。
+      - to: SC-472-54
+        item: scenarios[正常シナリオ（先頭の近くでは出さない）]
+        type: references
+        when: フロー「正常系（先頭へ戻るボタンを出して押す）」を変えるときに、シナリオ『文書の先頭へ戻る』の「正常シナリオ（先頭の近くでは出さない）」の手順と期待値に一致するかを確認する。
   - name: 正常系（スクロールする祖先の要素の中で先頭へ戻る）
     summary: 描く先の要素の祖先の要素がスクロールするとき、その要素の右下にボタンを出し、その要素を先頭へスクロールする
     setup:
@@ -3662,7 +3721,10 @@ flows:
       - 押してスクロールが終わった後、祖先の要素の `scrollTop` が描いた文書の上端の位置で、`window.scrollY` が押す前と同じ
     test: test_normal_when_back_to_top_in_scroll_container
     refs:
-      - SC-472-54#scenarios[正常シナリオ（スクロールする祖先の要素の中に描いた文書）]
+      - to: SC-472-54
+        item: scenarios[正常シナリオ（スクロールする祖先の要素の中に描いた文書）]
+        type: references
+        when: フロー「正常系（スクロールする祖先の要素の中で先頭へ戻る）」を変えるときに、シナリオ『文書の先頭へ戻る』の「正常シナリオ（スクロールする祖先の要素の中に描いた文書）」の手順と期待値に一致するかを確認する。
   - name: 正常系（先頭へ戻るボタンが右側の部品を回避する）
     summary: ボタンをミニマップと余白の列の左へずらし、右側の目次のパネルをボタンの上で終わらせる
     setup:
@@ -3702,9 +3764,18 @@ flows:
       - 右側の目次のページで、パネルの下端がボタンの上端より上にあり、パネルの最後の項目を押せる
     test: test_normal_when_back_to_top_avoids_side_parts
     refs:
-      - SC-472-54#scenarios[正常シナリオ（右側の目次と重ならない）]
-      - SC-472-54#scenarios[正常シナリオ（差分のミニマップと重ならない）]
-      - SC-472-54#scenarios[正常シナリオ（余白のマーカーと重ならない）]
+      - to: SC-472-54
+        item: scenarios[正常シナリオ（右側の目次と重ならない）]
+        type: references
+        when: フロー「正常系（先頭へ戻るボタンが右側の部品を回避する）」を変えるときに、シナリオ『文書の先頭へ戻る』の「正常シナリオ（右側の目次と重ならない）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-54
+        item: scenarios[正常シナリオ（差分のミニマップと重ならない）]
+        type: references
+        when: フロー「正常系（先頭へ戻るボタンが右側の部品を回避する）」を変えるときに、シナリオ『文書の先頭へ戻る』の「正常シナリオ（差分のミニマップと重ならない）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-54
+        item: scenarios[正常シナリオ（余白のマーカーと重ならない）]
+        type: references
+        when: フロー「正常系（先頭へ戻るボタンが右側の部品を回避する）」を変えるときに、シナリオ『文書の先頭へ戻る』の「正常シナリオ（余白のマーカーと重ならない）」の手順と期待値に一致するかを確認する。
   - name: 正常系（動きを減らす設定で先頭へ戻る）
     summary: 利用者の環境が動きを減らす設定のとき、押すと一度に先頭へ移る
     setup:
@@ -3770,7 +3841,9 @@ flows:
       - '`destroy` の後、`el3` の中が空で、`window` をスクロールしても例外が出ない'
     test: test_normal_when_back_to_top_not_placed
     refs:
-      - SC-472-62#
+      - to: SC-472-62
+        type: references
+        when: フロー「正常系（先頭へ戻るボタンを配置しない・片付ける）」を変えるときに、シナリオ『機能のオン・オフを文書で上書きする』の手順と期待値に一致するかを確認する。
   - name: 正常系（エイリアス）
     summary: 指定したエイリアスの名前と別名に下線を付け、種類ごとのツールチップを出す。env は照合しない
     setup:
@@ -3808,7 +3881,10 @@ flows:
       - '`課題の一覧` から Tab でツールチップのリンクへフォーカスが移り、Esc でツールチップが消えてフォーカスが `課題の一覧` に戻る'
     test: test_normal_when_aliases
     refs:
-      - SC-472-65#scenarios[正常シナリオ（エイリアスを指定する）]
+      - to: SC-472-65
+        item: scenarios[正常シナリオ（エイリアスを指定する）]
+        type: references
+        when: フロー「正常系（エイリアス）」を変えるときに、シナリオ『用語の意味をツールチップで確認する』の「正常シナリオ（エイリアスを指定する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（エイリアスのコマンドをコピーする）
     summary: コマンドのツールチップのコピーのボタンで、コマンドをクリップボードへ書き込み、ボタンで通知する
     setup:
@@ -3843,7 +3919,10 @@ flows:
       - 押した後もツールチップが出たまま
     test: test_normal_when_copy_command
     refs:
-      - SC-472-65#scenarios[正常シナリオ（コマンドをコピーする）]
+      - to: SC-472-65
+        item: scenarios[正常シナリオ（コマンドをコピーする）]
+        type: references
+        when: フロー「正常系（エイリアスのコマンドをコピーする）」を変えるときに、シナリオ『用語の意味をツールチップで確認する』の「正常シナリオ（コマンドをコピーする）」の手順と期待値に一致するかを確認する。
   - name: 正常系（エイリアスのコマンドをコピーできない）
     summary: クリップボードへの書き込みが拒まれたら、ボタンで通知して次に押すまで残す
     setup:
@@ -3903,7 +3982,10 @@ flows:
       - '`枝` のツールチップの「代わりの用語」の下に `ブランチ` と `作業を分ける線` がある'
     test: test_normal_when_avoid_alias
     refs:
-      - SC-472-65#scenarios[正常シナリオ（やめた言い方のエイリアス）]
+      - to: SC-472-65
+        item: scenarios[正常シナリオ（やめた言い方のエイリアス）]
+        type: references
+        when: フロー「正常系（やめた言い方のエイリアス）」を変えるときに、シナリオ『用語の意味をツールチップで確認する』の「正常シナリオ（やめた言い方のエイリアス）」の手順と期待値に一致するかを確認する。
   - name: 正常系（索引とエイリアスと表に同じ単語がある）
     summary: 同じ単語が索引・エイリアス・表にあるとき、索引 → エイリアス → 描く文書の表の順で先の意味を出す
     setup:
@@ -3937,7 +4019,10 @@ flows:
       - 段落の `オン・オフのマーカー` のツールチップが `HTML コメントで記載する指定`
     test: test_normal_when_aliases_have_same_term
     refs:
-      - SC-472-72#scenarios[正常シナリオ（索引とエイリアスと表に同じ単語がある）]
+      - to: SC-472-72
+        item: scenarios[正常シナリオ（索引とエイリアスと表に同じ単語がある）]
+        type: references
+        when: フロー「正常系（索引とエイリアスと表に同じ単語がある）」を変えるときに、シナリオ『表から用語集に用語を入れる』の「正常シナリオ（索引とエイリアスと表に同じ単語がある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（文書のマーカーでエイリアスを削除する）
     summary: 文書のマーカーで glossary をオフにした文書では、指定したエイリアスを照合しない
     setup:
@@ -3967,7 +4052,10 @@ flows:
       - '`el` の中に `role="tooltip"` の要素が無く、`npm run test:unit` の文字が段落の外に無い'
     test: test_normal_when_aliases_glossary_disabled
     refs:
-      - SC-472-62#scenarios[正常シナリオ（用語と被参照の機能を解除する）]
+      - to: SC-472-62
+        item: scenarios[正常シナリオ（用語と被参照の機能を解除する）]
+        type: references
+        when: フロー「正常系（文書のマーカーでエイリアスを削除する）」を変えるときに、シナリオ『機能のオン・オフを文書で上書きする』の「正常シナリオ（用語と被参照の機能を解除する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（エイリアスを指定して本文を差し替える）
     summary: update で本文を差し替えても、描いたときのエイリアスでもう一度照合する
     setup:
@@ -3998,7 +4086,10 @@ flows:
       - '`update` の後、差し替え先の段落の `ワークスペース` が class `mdmark-term` の要素で、ツールチップが同じ説明を持つ'
     test: test_normal_when_aliases_updated
     refs:
-      - SC-472-59#scenarios[正常シナリオ（エイリアスを指定する）]
+      - to: SC-472-59
+        item: scenarios[正常シナリオ（エイリアスを指定する）]
+        type: references
+        when: フロー「正常系（エイリアスを指定して本文を差し替える）」を変えるときに、シナリオ『文書を描く』の「正常シナリオ（エイリアスを指定する）」の手順と期待値に一致するかを確認する。
   - name: 異常系（使用できないエイリアス・照合しない）
     summary: 必須のキーが空・知らない種類・重なった ID のエイリアスを除いて描き、http・https でない URL はリンクにしない
     setup:
@@ -4031,7 +4122,10 @@ flows:
       - '`危ないリンク` のツールチップに `javascript:alert(1)` が文字で出て、ツールチップの中に `a` 要素が無い'
     test: test_error_when_invalid_alias
     refs:
-      - SC-472-65#scenarios[異常シナリオ（使用できないエイリアス）]
+      - to: SC-472-65
+        item: scenarios[異常シナリオ（使用できないエイリアス）]
+        type: references
+        when: フロー「異常系（使用できないエイリアス・照合しない）」を変えるときに、シナリオ『用語の意味をツールチップで確認する』の「異常シナリオ（使用できないエイリアス）」の手順と期待値に一致するかを確認する。
   - name: 正常系（テーマを選ぶ）
     summary: '`config.colorTheme` で選んだテーマの明るい配色で描き、`destroy` でテーマを解除する'
     setup:
@@ -4152,7 +4246,10 @@ flows:
       - 本文にマーカーの文字が無く、記載の警告が無い
     test: test_normal_when_page_marker
     refs:
-      - SC-472-33#scenarios[正常シナリオ（文書のマーカーが設定に勝つ）]
+      - to: SC-472-33
+        item: scenarios[正常シナリオ（文書のマーカーが設定に勝つ）]
+        type: references
+        when: フロー「正常系（ページの設定のマーカー）」を変えるときに、シナリオ『ページの設定を文書で指定する』の「正常シナリオ（文書のマーカーが設定に勝つ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（設定の明暗）
     summary: '`config.colorScheme` の明暗を、祖先の class と OS の配色より優先して適用する'
     setup:
@@ -4184,7 +4281,10 @@ flows:
       - '`destroy` の後、el が class `mdmark-theme-dark`・`mdmark-theme-light` を持たない'
     test: test_normal_when_config_color_scheme
     refs:
-      - SC-472-33#scenarios[正常シナリオ（設定で全文書の既定にする）]
+      - to: SC-472-33
+        item: scenarios[正常シナリオ（設定で全文書の既定にする）]
+        type: references
+        when: フロー「正常系（設定の明暗）」を変えるときに、シナリオ『ページの設定を文書で指定する』の「正常シナリオ（設定で全文書の既定にする）」の手順と期待値に一致するかを確認する。
   - name: 正常系（明暗を OS の設定に戻す）
     summary: マーカーの `scheme` の `auto` は設定の明暗だけを解除し、祖先の class → OS の配色の順で決める。`update` でもう一度決める
     setup:
@@ -4218,8 +4318,14 @@ flows:
       - '`update` の後、el が class `mdmark-theme-light` を持ち、背景色の計算値が dev-swiss の明るい配色の `--mdmark-color-bg` の値'
     test: test_normal_when_color_scheme_auto
     refs:
-      - SC-472-33#scenarios[正常シナリオ（OS の設定に合わせる）]
-      - SC-472-33#scenarios[正常シナリオ（本文を差し替える）]
+      - to: SC-472-33
+        item: scenarios[正常シナリオ（OS の設定に合わせる）]
+        type: references
+        when: フロー「正常系（明暗を OS の設定に戻す）」を変えるときに、シナリオ『ページの設定を文書で指定する』の「正常シナリオ（OS の設定に合わせる）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-33
+        item: scenarios[正常シナリオ（本文を差し替える）]
+        type: references
+        when: フロー「正常系（明暗を OS の設定に戻す）」を変えるときに、シナリオ『ページの設定を文書で指定する』の「正常シナリオ（本文を差し替える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（ページの設定のマーカーの記載方法の誤り）
     summary: 記載できるキーの知らない値と、先頭に無い page のマーカーは記載の警告にして使用せず、知らないキーはスキップし、例外を投げない
     setup:
@@ -4255,8 +4361,14 @@ flows:
       - el2 のマーカーの場所に、page のマーカーは文書の先頭に記載することを記載した記載の警告があり、el2 が class `mdmark-theme-dark` を持つ
     test: test_normal_when_page_marker_invalid
     refs:
-      - SC-472-33#scenarios[異常シナリオ（知らないキーと値）]
-      - SC-472-33#scenarios[異常シナリオ（文書の先頭に無いマーカー）]
+      - to: SC-472-33
+        item: scenarios[異常シナリオ（知らないキーと値）]
+        type: references
+        when: フロー「正常系（ページの設定のマーカーの記載方法の誤り）」を変えるときに、シナリオ『ページの設定を文書で指定する』の「異常シナリオ（知らないキーと値）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-33
+        item: scenarios[異常シナリオ（文書の先頭に無いマーカー）]
+        type: references
+        when: フロー「正常系（ページの設定のマーカーの記載方法の誤り）」を変えるときに、シナリオ『ページの設定を文書で指定する』の「異常シナリオ（文書の先頭に無いマーカー）」の手順と期待値に一致するかを確認する。
   - name: 正常系（カードの格子）
     summary: '`<!-- cards -->` で囲んだリストの項目を、最初のリンク・前の `icon:`・残りの説明のカードにして格子に並べる'
     setup:
@@ -4287,8 +4399,14 @@ flows:
       - 本文にマーカーの文字が無く、記載の警告が無い
     test: test_normal_when_card_grid
     refs:
-      - SC-472-35#scenarios[正常シナリオ]
-      - SC-472-35#scenarios[正常シナリオ（リンクを持たない項目）]
+      - to: SC-472-35
+        item: scenarios[正常シナリオ]
+        type: references
+        when: フロー「正常系（カードの格子）」を変えるときに、シナリオ『リンクをカードの格子に並べる』の「正常シナリオ」の手順と期待値に一致するかを確認する。
+      - to: SC-472-35
+        item: scenarios[正常シナリオ（リンクを持たない項目）]
+        type: references
+        when: フロー「正常系（カードの格子）」を変えるときに、シナリオ『リンクをカードの格子に並べる』の「正常シナリオ（リンクを持たない項目）」の手順と期待値に一致するかを確認する。
   - name: 正常系（カードの格子の機能を解除する）
     summary: '`card-grid` がオフの文書は、囲んだリストをリストのまま描き、URL だけの項目はリンクと添付のカードにする'
     setup:
@@ -4316,7 +4434,10 @@ flows:
       - マーカーの文字と記載の警告が無い
     test: test_normal_when_card_grid_disabled
     refs:
-      - SC-472-35#scenarios[正常シナリオ（機能を解除する）]
+      - to: SC-472-35
+        item: scenarios[正常シナリオ（機能を解除する）]
+        type: references
+        when: フロー「正常系（カードの格子の機能を解除する）」を変えるときに、シナリオ『リンクをカードの格子に並べる』の「正常シナリオ（機能を解除する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（カードの格子にリスト以外の中身）
     summary: cards の範囲の中身がリスト 1 つでないときは、記載の警告を配置して中身を記載したとおりに描く
     setup:
@@ -4344,7 +4465,10 @@ flows:
       - '`.mdmark-card-grid` が無く、段落とリストが記載したとおりにある'
     test: test_normal_when_card_grid_not_list
     refs:
-      - SC-472-35#scenarios[異常シナリオ（リスト以外の中身）]
+      - to: SC-472-35
+        item: scenarios[異常シナリオ（リスト以外の中身）]
+        type: references
+        when: フロー「正常系（カードの格子にリスト以外の中身）」を変えるときに、シナリオ『リンクをカードの格子に並べる』の「異常シナリオ（リスト以外の中身）」の手順と期待値に一致するかを確認する。
   - name: 正常系（背景を透明にして不透明な背景を指定する）
     summary: 利用側が `--mdmark-color-bg` を透明にし `--mdmark-color-bg-opaque` に周りの面の色を指定すると、本文の背景は透け、浮く部品と覆いはその色で描く
     setup:
@@ -4381,7 +4505,10 @@ flows:
       - 全画面の dialog（`.mdmark-diagram-dialog`）の背景色の計算値が `rgb(240, 240, 240)`
     test: test_normal_when_bg_transparent_with_opaque
     refs:
-      - SC-472-25#scenarios[正常シナリオ（背景を透明にして周りの面の色を指定する）]
+      - to: SC-472-25
+        item: scenarios[正常シナリオ（背景を透明にして周りの面の色を指定する）]
+        type: references
+        when: フロー「正常系（背景を透明にして不透明な背景を指定する）」を変えるときに、シナリオ『テーマを上書きする』の「正常シナリオ（背景を透明にして周りの面の色を指定する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（背景を不透明な色で上書きする）
     summary: 利用側が `--mdmark-color-bg` だけを不透明な色で上書きすると、`--mdmark-color-bg-opaque` もその色になり、浮く部品と覆いの色が今と変わらない
     setup:
@@ -4414,7 +4541,10 @@ flows:
       - 図のツールチップの背景色の計算値が `rgb(34, 34, 34)`
     test: test_normal_when_bg_overridden
     refs:
-      - SC-472-25#scenarios[正常シナリオ（背景だけを不透明な色で上書きする）]
+      - to: SC-472-25
+        item: scenarios[正常シナリオ（背景だけを不透明な色で上書きする）]
+        type: references
+        when: フロー「正常系（背景を不透明な色で上書きする）」を変えるときに、シナリオ『テーマを上書きする』の「正常シナリオ（背景だけを不透明な色で上書きする）」の手順と期待値に一致するかを確認する。
   - name: 正常系（描く先の外に配置する部品の背景）
     summary: body の直下に配置するコメントの入力欄は、`--mdmark-color-bg-opaque` を `:root` と配色の class から継承し、透けない
     setup:
@@ -4480,7 +4610,10 @@ flows:
       - 「変更表示」を押すと、差分の場所が隠れ、本文と右側の目次が戻る
     test: test_normal_when_diff_opened_on_mount
     refs:
-      - SC-472-47#scenarios[正常シナリオ（開いた状態で描く）]
+      - to: SC-472-47
+        item: scenarios[正常シナリオ（開いた状態で描く）]
+        type: references
+        when: フロー「正常系（開いた状態で描く）」を変えるときに、シナリオ『差分の取り出し元を指定する』の「正常シナリオ（開いた状態で描く）」の手順と期待値に一致するかを確認する。
   - name: 正常系（描いた文書のブロックを色分けする）
     summary: '`diffMode: "blocks"` で、後のリビジョンを描いた文書のブロックを追加と削除の色で塗り分ける'
     setup:
@@ -4521,7 +4654,10 @@ flows:
       - 追加のブロックの背景色の計算値が `--mdmark-color-diff-add-bg`、削除のブロックが `--mdmark-color-diff-del-bg` の値
     test: test_normal_when_diff_blocks
     refs:
-      - SC-472-55#scenarios[正常シナリオ（描いた結果の上で色分けする）]
+      - to: SC-472-55
+        item: scenarios[正常シナリオ（描いた結果の上で色分けする）]
+        type: references
+        when: フロー「正常系（描いた文書のブロックを色分けする）」を変えるときに、シナリオ『文書の差分を確認する』の「正常シナリオ（描いた結果の上で色分けする）」の手順と期待値に一致するかを確認する。
   - name: 正常系（ブロックの色分けでリストの項目と表の行）
     summary: リストと表は項目・行の単位で色を適用し、削除した項目は番号を使用しない
     setup:
@@ -4848,8 +4984,14 @@ flows:
       - ダイアログの前の画像・次の画像・閉じるのボタンがスクリーンリーダー向けの名前を持つ
     test: test_normal_when_lightbox_opened
     refs:
-      - SC-472-66#scenarios[正常シナリオ]
-      - SC-472-66#scenarios[正常シナリオ（キーで開く）]
+      - to: SC-472-66
+        item: scenarios[正常シナリオ]
+        type: references
+        when: フロー「正常系（画像をライトボックスで拡大する）」を変えるときに、シナリオ『画像をライトボックスで拡大する』の「正常シナリオ」の手順と期待値に一致するかを確認する。
+      - to: SC-472-66
+        item: scenarios[正常シナリオ（キーで開く）]
+        type: references
+        when: フロー「正常系（画像をライトボックスで拡大する）」を変えるときに、シナリオ『画像をライトボックスで拡大する』の「正常シナリオ（キーで開く）」の手順と期待値に一致するかを確認する。
   - name: 正常系（ライトボックスで拡大・移動する）
     summary: ライトボックスの画像を図の全画面と同じボタンとキーで拡大・縮小し、拡大中は矢印キーで動かす
     setup:
@@ -4884,7 +5026,10 @@ flows:
       - '`0` の後の右の矢印キーで `b.png` に送信され、倍率が収まる倍率に戻っている'
     test: test_normal_when_lightbox_zoomed
     refs:
-      - SC-472-66#scenarios[正常シナリオ]
+      - to: SC-472-66
+        item: scenarios[正常シナリオ]
+        type: references
+        when: フロー「正常系（ライトボックスで拡大・移動する）」を変えるときに、シナリオ『画像をライトボックスで拡大する』の「正常シナリオ」の手順と期待値に一致するかを確認する。
   - name: 正常系（拡大しない画像）
     summary: '`nolightbox` の画像を拡大のボタンで包まず、切り替えの並びから除外する'
     setup:
@@ -4912,7 +5057,10 @@ flows:
       - 右の矢印キーの後に `c.png` が出て、枚数の表示が `2 / 2`
     test: test_normal_when_nolightbox
     refs:
-      - SC-472-66#scenarios[正常シナリオ（拡大しない画像）]
+      - to: SC-472-66
+        item: scenarios[正常シナリオ（拡大しない画像）]
+        type: references
+        when: フロー「正常系（拡大しない画像）」を変えるときに、シナリオ『画像をライトボックスで拡大する』の「正常シナリオ（拡大しない画像）」の手順と期待値に一致するかを確認する。
   - name: 正常系（GIF を止める・再生する）
     summary: GIF に止める・再生するボタンを付け、押すたびに最初のフレームで止めるか動かす
     setup:
@@ -4946,7 +5094,10 @@ flows:
       - 止める・再生するで外への要求が増えない
     test: test_normal_when_gif_toggled
     refs:
-      - SC-472-67#scenarios[正常シナリオ（GIF を止める・再生する）]
+      - to: SC-472-67
+        item: scenarios[正常シナリオ（GIF を止める・再生する）]
+        type: references
+        when: フロー「正常系（GIF を止める・再生する）」を変えるときに、シナリオ『画像・動画・音声を配置する』の「正常シナリオ（GIF を止める・再生する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（動きを減らす設定の GIF）
     summary: '`prefers-reduced-motion: reduce` のとき、GIF を止めた状態で描く'
     setup:
@@ -4973,7 +5124,10 @@ flows:
       - ボタンが `aria-pressed="true"`・`aria-label="GIF を再生"` を持つ
     test: test_normal_when_gif_reduced_motion
     refs:
-      - SC-472-67#scenarios[正常シナリオ（動きを減らす設定の GIF）]
+      - to: SC-472-67
+        item: scenarios[正常シナリオ（動きを減らす設定の GIF）]
+        type: references
+        when: フロー「正常系（動きを減らす設定の GIF）」を変えるときに、シナリオ『画像・動画・音声を配置する』の「正常シナリオ（動きを減らす設定の GIF）」の手順と期待値に一致するかを確認する。
   - name: 正常系（名前の色とテーマごとの画像の配色）
     summary: 色の名前の要素に今の配色の色のプリセットを適用し、今の配色に合わない画像を隠す
     setup:
@@ -5004,8 +5158,14 @@ flows:
       - 色を付けた文字とその面の色のコントラストが、どちらの配色でも 4.5:1 以上
     test: test_normal_when_color_preset_and_theme_images
     refs:
-      - SC-472-36#scenarios[正常シナリオ（ダークの配色）]
-      - SC-472-67#scenarios[正常シナリオ（テーマごとの画像）]
+      - to: SC-472-36
+        item: scenarios[正常シナリオ（ダークの配色）]
+        type: references
+        when: フロー「正常系（名前の色とテーマごとの画像の配色）」を変えるときに、シナリオ『名前の色で表・バッジ・本文を強調する』の「正常シナリオ（ダークの配色）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-67
+        item: scenarios[正常シナリオ（テーマごとの画像）]
+        type: references
+        when: フロー「正常系（名前の色とテーマごとの画像の配色）」を変えるときに、シナリオ『画像・動画・音声を配置する』の「正常シナリオ（テーマごとの画像）」の手順と期待値に一致するかを確認する。
   - name: 正常系（色・画像・動画・カードを印刷する）
     summary: 印刷では明るい配色の色のプリセットで色を残し、明るい配色の画像・動画の `poster`・カードの URL を出し、操作のボタンを出さない
     setup:
@@ -5037,7 +5197,10 @@ flows:
       - リンクのカードと添付のカードに、リンク先の URL の文字が出ている
     test: test_normal_when_colors_and_media_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（色・画像・動画・カードを印刷に出す）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（色・画像・動画・カードを印刷に出す）]
+        type: references
+        when: フロー「正常系（色・画像・動画・カードを印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（色・画像・動画・カードを印刷に出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（選んだテーマの色のプリセット）
     summary: '`config.colorTheme` で選んだテーマの色のプリセットで色の名前の要素を描く'
     setup:
@@ -5065,7 +5228,10 @@ flows:
       - 色を付けた文字とその面の色のコントラストが 4.5:1 以上
     test: test_normal_when_color_preset_in_theme
     refs:
-      - SC-472-26#scenarios[正常シナリオ（選んだテーマの色のプリセット）]
+      - to: SC-472-26
+        item: scenarios[正常シナリオ（選んだテーマの色のプリセット）]
+        type: references
+        when: フロー「正常系（選んだテーマの色のプリセット）」を変えるときに、シナリオ『テーマを選ぶ』の「正常シナリオ（選んだテーマの色のプリセット）」の手順と期待値に一致するかを確認する。
   - name: 正常系（色のプリセットを上書きする）
     summary: 利用側が層の外で記載した色のプリセットの CSS 変数が、色の名前の要素に該当する
     setup:
@@ -5093,7 +5259,10 @@ flows:
       - バッジの面の色の計算値が `rgb(230, 240, 255)`
     test: test_normal_when_color_preset_overridden
     refs:
-      - SC-472-25#scenarios[正常シナリオ（色のプリセットを上書きする）]
+      - to: SC-472-25
+        item: scenarios[正常シナリオ（色のプリセットを上書きする）]
+        type: references
+        when: フロー「正常系（色のプリセットを上書きする）」を変えるときに、シナリオ『テーマを上書きする』の「正常シナリオ（色のプリセットを上書きする）」の手順と期待値に一致するかを確認する。
   - name: 正常系（結合した表を並べ替えて絞り込む）
     summary: 多段の見出しの最下段にボタンを配置し、並べ替え・絞り込みの後に隣り合う同じ値のセルをもう一度結合する
     setup:
@@ -5128,8 +5297,14 @@ flows:
       - '`navigator.clipboard.writeText` の中身の各行の分類が `A` で、`^^`・`<<` を含まない'
     test: test_normal_when_merged_table_sorted
     refs:
-      - SC-472-73#scenarios[正常シナリオ（多段の見出しと行見出し）]
-      - SC-472-73#scenarios[正常シナリオ（並べ替えの後にもう一度結合する）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（多段の見出しと行見出し）]
+        type: references
+        when: フロー「正常系（結合した表を並べ替えて絞り込む）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（多段の見出しと行見出し）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（並べ替えの後にもう一度結合する）]
+        type: references
+        when: フロー「正常系（結合した表を並べ替えて絞り込む）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（並べ替えの後にもう一度結合する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（行見出しの列までを留める）
     summary: '`table.pin_default` が `true` のとき、`header.columns` を持つはみ出す表を、描いた直後に行見出しの全ての列を留めた状態にする'
     setup:
@@ -5157,7 +5332,10 @@ flows:
       - 表を横に端までスクロールした後も、1・2 列目のセルの左端が表の左端と同じ位置にある
     test: test_normal_when_row_header_pinned
     refs:
-      - SC-472-73#scenarios[正常シナリオ（はみ出す表で行見出しの列までを留める）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（はみ出す表で行見出しの列までを留める）]
+        type: references
+        when: フロー「正常系（行見出しの列までを留める）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（はみ出す表で行見出しの列までを留める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（入れ子のタブを切り替える）
     summary: 内側と外側のタブをそれぞれの並びで切り替え、内側を選んでも外側の選択を変えない
     setup:
@@ -5191,8 +5369,14 @@ flows:
       - '`Windows` を押した後、`Windows` の中身だけが表示され、`macOS` の中身（内側のタブを含む）が `hidden` を持つ'
     test: test_normal_when_nested_tabs_switched
     refs:
-      - SC-472-23#scenarios[正常シナリオ（入れ子のタブ）]
-      - SC-472-23#scenarios[正常シナリオ（太字のタブ名）]
+      - to: SC-472-23
+        item: scenarios[正常シナリオ（入れ子のタブ）]
+        type: references
+        when: フロー「正常系（入れ子のタブを切り替える）」を変えるときに、シナリオ『タブを切り替える』の「正常シナリオ（入れ子のタブ）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-23
+        item: scenarios[正常シナリオ（太字のタブ名）]
+        type: references
+        when: フロー「正常系（入れ子のタブを切り替える）」を変えるときに、シナリオ『タブを切り替える』の「正常シナリオ（太字のタブ名）」の手順と期待値に一致するかを確認する。
   - name: 正常系（focus の行のほかを薄くする）
     summary: focus の行のほかを薄くし、error・warning の行に背景色を付け、コピーにはマーカーの無い全ての行を記載する
     setup:
@@ -5222,7 +5406,10 @@ flows:
       - '`navigator.clipboard.writeText` の中身が 4 行全てを持ち、`[!code` を含まない'
     test: test_normal_when_code_focused
     refs:
-      - SC-472-17#scenarios[正常シナリオ（focus・error・warning の行）]
+      - to: SC-472-17
+        item: scenarios[正常シナリオ（focus・error・warning の行）]
+        type: references
+        when: フロー「正常系（focus の行のほかを薄くする）」を変えるときに、シナリオ『コードブロックを飾る』の「正常シナリオ（focus・error・warning の行）」の手順と期待値に一致するかを確認する。
   - name: 正常系（コードの行を畳む・開く）
     summary: 畳める行のボタンで深い行を畳み、⋯ で開き、Shift を押しながらで入れ子もまとめて開閉する
     setup:
@@ -5260,7 +5447,10 @@ flows:
       - '`tree` のコードブロックにコードの開閉のボタンが無い'
     test: test_normal_when_code_folded
     refs:
-      - SC-472-17#scenarios[正常シナリオ（インデントで畳む・開く）]
+      - to: SC-472-17
+        item: scenarios[正常シナリオ（インデントで畳む・開く）]
+        type: references
+        when: フロー「正常系（コードの行を畳む・開く）」を変えるときに、シナリオ『コードブロックを飾る』の「正常シナリオ（インデントで畳む・開く）」の手順と期待値に一致するかを確認する。
   - name: 正常系（開閉のボタンの列にポインターを乗せる）
     summary: ポインターが乗った行の開閉のボタンを出し、開閉のボタンの列に乗ったときはそのコードブロックの全ての開閉のボタンを出す
     setup:
@@ -5297,7 +5487,10 @@ flows:
       - 'ポインターで乗せられない画面（`(hover: none)`）では、全てのボタンの `opacity` が `1`'
     test: test_normal_when_code_fold_column_hovered
     refs:
-      - SC-472-17#scenarios[正常シナリオ（開閉のボタンの列にポインターを乗せる）]
+      - to: SC-472-17
+        item: scenarios[正常シナリオ（開閉のボタンの列にポインターを乗せる）]
+        type: references
+        when: フロー「正常系（開閉のボタンの列にポインターを乗せる）」を変えるときに、シナリオ『コードブロックを飾る』の「正常シナリオ（開閉のボタンの列にポインターを乗せる）」の手順と期待値に一致するかを確認する。
   - name: 正常系（インデントの縦線を濃くする）
     summary: インデントの縦線を描き、ポインターを乗せた行のブロックの縦線だけを濃くする
     setup:
@@ -5328,7 +5521,10 @@ flows:
       - コードブロックの文字を全て選んだ `getSelection().toString()` に、縦線の文字が入っていない
     test: test_normal_when_code_guide_hovered
     refs:
-      - SC-472-17#scenarios[正常シナリオ（インデントの縦線）]
+      - to: SC-472-17
+        item: scenarios[正常シナリオ（インデントの縦線）]
+        type: references
+        when: フロー「正常系（インデントの縦線を濃くする）」を変えるときに、シナリオ『コードブロックを飾る』の「正常シナリオ（インデントの縦線）」の手順と期待値に一致するかを確認する。
   - name: 正常系（fold で畳んで描く）
     summary: '`fold` の行を畳んだ状態で描き、コピーには畳んだ行も記載し、`update` で再描画すると読者が開いた行を開いたまま描く'
     setup:
@@ -5360,7 +5556,10 @@ flows:
       - '`update` の後、2 行目のボタンの `aria-expanded` が `true` のままで、6 行目のボタンは `false`'
     test: test_normal_when_code_fold_initial
     refs:
-      - SC-472-17#scenarios[正常シナリオ（最初から畳む行を指定する）]
+      - to: SC-472-17
+        item: scenarios[正常シナリオ（最初から畳む行を指定する）]
+        type: references
+        when: フロー「正常系（fold で畳んで描く）」を変えるときに、シナリオ『コードブロックを飾る』の「正常シナリオ（最初から畳む行を指定する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（印刷の前に畳んだコードを開く）
     summary: 印刷の前に畳んだコードの行と入れ子の閉じた注意書きを開き、印刷の後に戻す
     setup:
@@ -5391,7 +5590,10 @@ flows:
       - '`afterprint` の後、2 行目の下の深い行が `hidden` を持ち、入れ子の `details` が `open` を持たず、外側の `details` は `open` のまま'
     test: test_normal_when_code_folds_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（畳んだコードと入れ子の注意書きを開いて出す）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（畳んだコードと入れ子の注意書きを開いて出す）]
+        type: references
+        when: フロー「正常系（印刷の前に畳んだコードを開く）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（畳んだコードと入れ子の注意書きを開いて出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（比較元の Markdown で強調する）
     summary: '`baseMarkdown` を指定すると、取り出し元を使用せずに本文の中のブロックを追加と削除の色で塗り分ける'
     setup:
@@ -5519,8 +5721,14 @@ flows:
       - '`baseMarkdown: null` の `update` の後、`data-changed` を持つ項目のリンクと線が無く、リンクが `aria-label` を持たない'
     test: test_normal_when_side_toc_marked
     refs:
-      - SC-472-63#scenarios[正常シナリオ（右側の目次で変わったセクションを示す）]
-      - SC-472-63#scenarios[正常シナリオ（固定した右側の目次で変わったセクションを示す）]
+      - to: SC-472-63
+        item: scenarios[正常シナリオ（右側の目次で変わったセクションを示す）]
+        type: references
+        when: フロー「正常系（比較元で右側の目次に変更のマーカーを出す）」を変えるときに、シナリオ『比較元のMarkdownを指定して変更を強調する』の「正常シナリオ（右側の目次で変わったセクションを示す）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-63
+        item: scenarios[正常シナリオ（固定した右側の目次で変わったセクションを示す）]
+        type: references
+        when: フロー「正常系（比較元で右側の目次に変更のマーカーを出す）」を変えるときに、シナリオ『比較元のMarkdownを指定して変更を強調する』の「正常シナリオ（固定した右側の目次で変わったセクションを示す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（ブロックの色分けで右側の目次に変更のマーカーを出す）
     summary: '`diffMode` が `blocks` のとき、取り出し元のリビジョンで色分けしたブロックから同じ変更のマーカーを付ける'
     setup:
@@ -5549,7 +5757,10 @@ flows:
       - B の項目のリンクと線が `data-changed` を持ち、A の項目のリンクと線は持たない
     test: test_normal_when_blocks_side_toc_marked
     refs:
-      - SC-472-47#scenarios[正常シナリオ（ブロックの色分けで右側の目次に変わったセクションを示す）]
+      - to: SC-472-47
+        item: scenarios[正常シナリオ（ブロックの色分けで右側の目次に変わったセクションを示す）]
+        type: references
+        when: フロー「正常系（ブロックの色分けで右側の目次に変更のマーカーを出す）」を変えるときに、シナリオ『差分の取り出し元を指定する』の「正常シナリオ（ブロックの色分けで右側の目次に変わったセクションを示す）」の手順と期待値に一致するかを確認する。
   - name: 異常系（比較元が文字列でない・TypeError）
     summary: '`baseMarkdown` か `update` の `baseMarkdown` が文字列でも `null` でもないと、描かずに投げる'
     setup:
@@ -5912,8 +6123,14 @@ flows:
       - 番号・ツールチップ・一覧の項目の `id` がページの中で一意な値にもう一度振られ、`aria-describedby`・`aria-details`・`href` がもう一度振った `id` を指す
     test: test_normal_when_footnote_tooltip
     refs:
-      - SC-472-71#scenarios[正常シナリオ]
-      - SC-472-71#scenarios[正常シナリオ（キーボードで読み込む）]
+      - to: SC-472-71
+        item: scenarios[正常シナリオ]
+        type: references
+        when: フロー「正常系（脚注のツールチップ）」を変えるときに、シナリオ『脚注を確認する』の「正常シナリオ」の手順と期待値に一致するかを確認する。
+      - to: SC-472-71
+        item: scenarios[正常シナリオ（キーボードで読み込む）]
+        type: references
+        when: フロー「正常系（脚注のツールチップ）」を変えるときに、シナリオ『脚注を確認する』の「正常シナリオ（キーボードで読み込む）」の手順と期待値に一致するかを確認する。
   - name: 正常系（脚注の番号と一覧を行き来する）
     summary: 番号を押すと閉じた一覧を開いて項目へ移り、戻るリンクで番号へ戻る
     setup:
@@ -5943,8 +6160,14 @@ flows:
       - どちらの後も `location.hash` が変わっていない
     test: test_normal_when_footnote_jump
     refs:
-      - SC-472-71#scenarios[正常シナリオ（番号から末尾の一覧へ移る）]
-      - SC-472-71#scenarios[正常シナリオ（末尾の一覧から本文へ戻る）]
+      - to: SC-472-71
+        item: scenarios[正常シナリオ（番号から末尾の一覧へ移る）]
+        type: references
+        when: フロー「正常系（脚注の番号と一覧を行き来する）」を変えるときに、シナリオ『脚注を確認する』の「正常シナリオ（番号から末尾の一覧へ移る）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-71
+        item: scenarios[正常シナリオ（末尾の一覧から本文へ戻る）]
+        type: references
+        when: フロー「正常系（脚注の番号と一覧を行き来する）」を変えるときに、シナリオ『脚注を確認する』の「正常シナリオ（末尾の一覧から本文へ戻る）」の手順と期待値に一致するかを確認する。
   - name: 正常系（印刷の前に脚注の一覧を開く）
     summary: 印刷の前に閉じた脚注の一覧を開き、印刷の後にもう一度閉じる
     setup:
@@ -5975,7 +6198,10 @@ flows:
       - '`afterprint` の後、`details.mdmark-footnotes` が `open` を持たない'
     test: test_normal_when_footnotes_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（脚注の一覧を開いて出す）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（脚注の一覧を開いて出す）]
+        type: references
+        when: フロー「正常系（印刷の前に脚注の一覧を開く）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（脚注の一覧を開いて出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（注記のツールチップと一覧）
     summary: 注記のマーカーにポインター・フォーカスでツールチップを出し、マーカーを押すと閉じた注記の一覧を開いて項目へ移り、戻るリンクで参照の場所へ戻る
     setup:
@@ -6006,8 +6232,14 @@ flows:
       - マーカー・ツールチップ・一覧の項目の `id` がページの中で一意な値にもう一度振られ、脚注の `id` と重ならない
     test: test_normal_when_annotation_tooltip_and_list
     refs:
-      - SC-472-96#scenarios[正常シナリオ（キーボードで読み込む）]
-      - SC-472-96#scenarios[正常シナリオ（末尾の一覧と行き来する）]
+      - to: SC-472-96
+        item: scenarios[正常シナリオ（キーボードで読み込む）]
+        type: references
+        when: フロー「正常系（注記のツールチップと一覧）」を変えるときに、シナリオ『注記を確認する』の「正常シナリオ（キーボードで読み込む）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-96
+        item: scenarios[正常シナリオ（末尾の一覧と行き来する）]
+        type: references
+        when: フロー「正常系（注記のツールチップと一覧）」を変えるときに、シナリオ『注記を確認する』の「正常シナリオ（末尾の一覧と行き来する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（印刷の前に注記の一覧を開く）
     summary: 印刷の前に閉じた注記の一覧を開き、印刷の後にもう一度閉じる
     setup:
@@ -6038,7 +6270,10 @@ flows:
       - '`afterprint` の後、`details.mdmark-notes` が `open` を持たない'
     test: test_normal_when_annotations_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（注記の一覧を開いて出す）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（注記の一覧を開いて出す）]
+        type: references
+        when: フロー「正常系（印刷の前に注記の一覧を開く）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（注記の一覧を開いて出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のノードと線の注記）
     summary: 補足の `notes.{ID}.annotations` で注記を参照するノードと線のツールチップに、説明の下へ注記の区分を出す
     setup:
@@ -6067,7 +6302,10 @@ flows:
       - 末尾の注記の一覧の項目 `注記 1` が、ノードと線の 2 つの参照へ戻るリンクを持ち、戻るリンクを押すと持ち主にフォーカスが移ってツールチップが開く
     test: test_normal_when_map_annotations
     refs:
-      - SC-472-40#scenarios[正常シナリオ（ノードと線の注記）]
+      - to: SC-472-40
+        item: scenarios[正常シナリオ（ノードと線の注記）]
+        type: references
+        when: フロー「正常系（map のノードと線の注記）」を変えるときに、シナリオ『図の要素のツールチップを確認する』の「正常シナリオ（ノードと線の注記）」の手順と期待値に一致するかを確認する。
   - name: 正常系（表と重なる位置で右側の目次を出す）
     summary: 表の見出し行を画面の上端に留めた位置で、hover で開いた右側の目次を表より手前に出す
     setup:
@@ -6170,7 +6408,10 @@ flows:
       - スクロールせずに別の要素で差分を開いた後、右端の線とパネルの `getBoundingClientRect().right` が、どちらもミニマップの帯の左端から 8px を減算した値と 1px 以内で等しい。スクロールせずに差分を閉じて帯が削除された後、右端の線の `getBoundingClientRect().right` が `document.documentElement.clientWidth` から 1rem を減算した値と 1px 以内で等しい
     test: test_normal_when_side_toc_at_scroll_edge
     refs:
-      - SC-472-68#scenarios[正常シナリオ（描く先の要素が画面より狭いときも右側の目次を画面の右端に出す）]
+      - to: SC-472-68
+        item: scenarios[正常シナリオ（描く先の要素が画面より狭いときも右側の目次を画面の右端に出す）]
+        type: references
+        when: フロー「正常系（右側の目次をスクロールする場所の右端に配置する）」を変えるときに、シナリオ『目次と見出しのアンカーでセクションへ移る』の「正常シナリオ（描く先の要素が画面より狭いときも右側の目次を画面の右端に出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（列を並べ替える）
     summary: テーブル設定の一覧のつまみで列を動かし、目のアイコンで列を隠す
     setup:
@@ -6214,7 +6455,10 @@ flows:
       - '`update` で同じ Markdown を再描画すると、列が `名前`・`型`・`既定`・`説明` の順に戻る'
     test: test_normal_when_columns_reordered
     refs:
-      - SC-472-73#scenarios[正常シナリオ（列を並べ替える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（列を並べ替える）]
+        type: references
+        when: フロー「正常系（列を並べ替える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（列を並べ替える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（結合した見出しとピン止めの列を並べ替える）
     summary: 結合した見出しの範囲の中だけで列を動かし、ピン止めの境をまたがせない
     setup:
@@ -6248,7 +6492,10 @@ flows:
       - 横にスクロールしても名前の列が左端に留まっている
     test: test_normal_when_reordered_within_groups
     refs:
-      - SC-472-73#scenarios[正常シナリオ（結合した見出しとピン止めの列を並べ替える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（結合した見出しとピン止めの列を並べ替える）]
+        type: references
+        when: フロー「正常系（結合した見出しとピン止めの列を並べ替える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（結合した見出しとピン止めの列を並べ替える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（階層の表のツールチップとコピー）
     summary: 階層の表のキーに全体のパスのツールチップとコピーのボタンを付ける
     setup:
@@ -6280,7 +6527,10 @@ flows:
       - 見出しに行の並べ替えのボタンが無い
     test: test_normal_when_tree
     refs:
-      - SC-472-73#scenarios[正常シナリオ（キーの列を階層で描く）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（キーの列を階層で描く）]
+        type: references
+        when: フロー「正常系（階層の表のツールチップとコピー）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（キーの列を階層で描く）」の手順と期待値に一致するかを確認する。
   - name: 正常系（階層を畳む・開く）
     summary: 開閉のボタンで子孫を畳み、Shift で入れ子をまとめて開閉する
     setup:
@@ -6315,7 +6565,10 @@ flows:
       - 畳んだままコピーした文字に `aliases[].id` の行がある
     test: test_normal_when_tree_folded
     refs:
-      - SC-472-73#scenarios[正常シナリオ（階層を畳む・開く）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（階層を畳む・開く）]
+        type: references
+        when: フロー「正常系（階層を畳む・開く）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（階層を畳む・開く）」の手順と期待値に一致するかを確認する。
   - name: 正常系（階層の表を絞り込む）
     summary: 末尾の名前で照合し、該当した行の祖先を残す
     setup:
@@ -6347,7 +6600,10 @@ flows:
       - 表の上に `mdmark-table-bar` が無く、表のメニューのボタンの矩形が最後の列の見出しのセルの右上に収まり、その列の列の幅のつまみと見出しのボタンに重ならない
     test: test_normal_when_tree_filtered
     refs:
-      - SC-472-73#scenarios[正常シナリオ（階層の表を絞り込む）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（階層の表を絞り込む）]
+        type: references
+        when: フロー「正常系（階層の表を絞り込む）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（階層の表を絞り込む）」の手順と期待値に一致するかを確認する。
   - name: 正常系（階層の行を選ぶ）
     summary: 行を押すと同じ親の範囲の縦線を濃くし、もう一度押すと解く
     setup:
@@ -6378,7 +6634,10 @@ flows:
       - コピー・開閉のボタンを押しても選択が変わらない
     test: test_normal_when_tree_row_selected
     refs:
-      - SC-472-73#scenarios[正常シナリオ（階層の行を選ぶ）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（階層の行を選ぶ）]
+        type: references
+        when: フロー「正常系（階層の行を選ぶ）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（階層の行を選ぶ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（YAML の見本と連動する）
     summary: 表の行と見本の行を互いに強調し、見本の表示を切り替える
     setup:
@@ -6413,7 +6672,10 @@ flows:
       - '`見本を隠す` を押すと見本が隠れ、ボタンが `aria-expanded="false"` で文字が `見本を表示`'
     test: test_normal_when_tree_linked_to_example
     refs:
-      - SC-472-73#scenarios[正常シナリオ（YAML の見本と連動する）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（YAML の見本と連動する）]
+        type: references
+        when: フロー「正常系（YAML の見本と連動する）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（YAML の見本と連動する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（印刷の前に階層の行と見本を開く）
     summary: 印刷の前に畳んだ階層の行と隠した見本を開き、印刷の後に戻す
     setup:
@@ -6444,7 +6706,10 @@ flows:
       - '`afterprint` の後、`aliases[]` の子孫が `hidden` で、見本が隠れている'
     test: test_normal_when_printed_tree
     refs:
-      - SC-472-58#scenarios[正常シナリオ（畳んだ階層の行と隠した見本を開いて出す）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（畳んだ階層の行と隠した見本を開いて出す）]
+        type: references
+        when: フロー「正常系（印刷の前に階層の行と見本を開く）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（畳んだ階層の行と隠した見本を開いて出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（範囲のスクリプトと CSS）
     summary: '`html-scripts` がオンのとき、範囲の `ts` を変換して根の要素で呼び、再描画する前に `destroy` を呼ぶ'
     setup:
@@ -6481,7 +6746,10 @@ flows:
       - '`update` の後、`window.__mdmarkDestroyed` が 1'
     test: test_normal_when_range_scripts
     refs:
-      - SC-472-16#scenarios[正常シナリオ（範囲のスクリプトと CSS）]
+      - to: SC-472-16
+        item: scenarios[正常シナリオ（範囲のスクリプトと CSS）]
+        type: references
+        when: フロー「正常系（範囲のスクリプトと CSS）」を変えるときに、シナリオ『コードブロックのHTMLを描く』の「正常シナリオ（範囲のスクリプトと CSS）」の手順と期待値に一致するかを確認する。
   - name: 正常系（範囲のスクリプトの機能がオフ）
     summary: '`html-scripts` がオフのとき、範囲のスクリプトを動かさず、変換のライブラリを読み込まない'
     setup:
@@ -6509,7 +6777,10 @@ flows:
       - 変換のライブラリへの要求が 0 件
     test: test_normal_when_range_scripts_off
     refs:
-      - SC-472-16#scenarios[正常シナリオ（範囲のスクリプトの機能がオフ）]
+      - to: SC-472-16
+        item: scenarios[正常シナリオ（範囲のスクリプトの機能がオフ）]
+        type: references
+        when: フロー「正常系（範囲のスクリプトの機能がオフ）」を変えるときに、シナリオ『コードブロックのHTMLを描く』の「正常シナリオ（範囲のスクリプトの機能がオフ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（文書のマーカーで範囲のスクリプトをオンにする）
     summary: 設定でオフの `html-scripts` を、文書のマーカーでその文書だけオンにする
     setup:
@@ -6537,7 +6808,10 @@ flows:
       - '`el` の中にマーカーの文字が無い'
     test: test_normal_when_range_scripts_enabled_by_mark
     refs:
-      - SC-472-62#scenarios[正常シナリオ（範囲のスクリプトを文書でオンにする）]
+      - to: SC-472-62
+        item: scenarios[正常シナリオ（範囲のスクリプトを文書でオンにする）]
+        type: references
+        when: フロー「正常系（文書のマーカーで範囲のスクリプトをオンにする）」を変えるときに、シナリオ『機能のオン・オフを文書で上書きする』の「正常シナリオ（範囲のスクリプトを文書でオンにする）」の手順と期待値に一致するかを確認する。
   - name: 異常系（範囲のスクリプトを動かせない・記載の警告）
     summary: 既定のエクスポートが関数でない範囲と例外を投げる範囲の前に記載の警告を配置し、ほかは描く
     setup:
@@ -6567,7 +6841,10 @@ flows:
       - 閉じ括弧の足りない `js` の範囲の前の記載の警告に、スクリプトを読み込めない（構文エラー）ことが記載され、範囲の `html` が描かれている
     test: test_error_when_range_script_invalid
     refs:
-      - SC-472-16#scenarios[異常シナリオ（範囲のスクリプトを動かせない）]
+      - to: SC-472-16
+        item: scenarios[異常シナリオ（範囲のスクリプトを動かせない）]
+        type: references
+        when: フロー「異常系（範囲のスクリプトを動かせない・記載の警告）」を変えるときに、シナリオ『コードブロックのHTMLを描く』の「異常シナリオ（範囲のスクリプトを動かせない）」の手順と期待値に一致するかを確認する。
   - name: 異常系（変換のライブラリを読み込めない・通知ブロック）
     summary: 変換のライブラリを読み込めないとき、`ts`・`js` の範囲に通知ブロックを配置し、範囲の `html`・`css` と本文は描く
     setup:
@@ -6598,7 +6875,10 @@ flows:
       - 段落があり、`console.error` に URL が出る
     test: test_error_when_transpiler_unavailable
     refs:
-      - SC-472-16#scenarios[異常シナリオ（変換のライブラリを読み込めない）]
+      - to: SC-472-16
+        item: scenarios[異常シナリオ（変換のライブラリを読み込めない）]
+        type: references
+        when: フロー「異常系（変換のライブラリを読み込めない・通知ブロック）」を変えるときに、シナリオ『コードブロックのHTMLを描く』の「異常シナリオ（変換のライブラリを読み込めない）」の手順と期待値に一致するかを確認する。
   - name: 正常系（まとめていない名前のアイコンを読み込む）
     summary: まとめていない名前のアイコンだけを、使用する名前の分だけ jsDelivr から読み込んで描く
     setup:
@@ -6632,7 +6912,10 @@ flows:
       - まとめていない名前の `icon:` を持たない文書では、Lucide への要求が 0 件
     test: test_normal_when_unbundled_icons
     refs:
-      - SC-472-46#scenarios[正常シナリオ（まとめていない名前のアイコン）]
+      - to: SC-472-46
+        item: scenarios[正常シナリオ（まとめていない名前のアイコン）]
+        type: references
+        when: フロー「正常系（まとめていない名前のアイコンを読み込む）」を変えるときに、シナリオ『外部ライブラリを使用するときだけ読み込む』の「正常シナリオ（まとめていない名前のアイコン）」の手順と期待値に一致するかを確認する。
   - name: 異常系（Lucide に無いアイコンの名前）
     summary: Lucide に無い名前の場所を行内のコードに戻し、記載の警告を配置する
     setup:
@@ -6665,7 +6948,10 @@ flows:
       - 通知ブロックが無い
     test: test_error_when_icon_not_in_lucide
     refs:
-      - SC-472-46#scenarios[異常シナリオ（Lucide に無いアイコンの名前）]
+      - to: SC-472-46
+        item: scenarios[異常シナリオ（Lucide に無いアイコンの名前）]
+        type: references
+        when: フロー「異常系（Lucide に無いアイコンの名前）」を変えるときに、シナリオ『外部ライブラリを使用するときだけ読み込む』の「異常シナリオ（Lucide に無いアイコンの名前）」の手順と期待値に一致するかを確認する。
   - name: 異常系（Lucide のアイコンを読み込めない・通知ブロック）
     summary: アイコンを読み込めないとき、場所を行内のコードに戻し、通知ブロックを 1 つだけ配置する
     setup:
@@ -6699,7 +6985,10 @@ flows:
       - '`console.error` に URL が出る'
     test: test_error_when_icons_unreachable
     refs:
-      - SC-472-46#scenarios[異常シナリオ（Lucide を読み込めない）]
+      - to: SC-472-46
+        item: scenarios[異常シナリオ（Lucide を読み込めない）]
+        type: references
+        when: フロー「異常系（Lucide のアイコンを読み込めない・通知ブロック）」を変えるときに、シナリオ『外部ライブラリを使用するときだけ読み込む』の「異常シナリオ（Lucide を読み込めない）」の手順と期待値に一致するかを確認する。
   - name: 正常系（wide の範囲の幅を切り替える）
     summary: wide の範囲を広げて描き、範囲の上のボタンで本文の幅と切り替える
     setup:
@@ -6734,9 +7023,18 @@ flows:
       - 画面と描く先の要素の幅を 390px にすると、ボタンが表示されず、範囲の幅が段落の幅と等しく、文書に横のスクロールが無い
     test: test_normal_when_wide_toggled
     refs:
-      - SC-472-38#scenarios[正常シナリオ（広げた幅と本文の幅を切り替える）]
-      - SC-472-38#scenarios[正常シナリオ（本文の幅から始める）]
-      - SC-472-38#scenarios[正常シナリオ（狭い画面）]
+      - to: SC-472-38
+        item: scenarios[正常シナリオ（広げた幅と本文の幅を切り替える）]
+        type: references
+        when: フロー「正常系（wide の範囲の幅を切り替える）」を変えるときに、シナリオ『図と表を本文の幅より広げる』の「正常シナリオ（広げた幅と本文の幅を切り替える）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-38
+        item: scenarios[正常シナリオ（本文の幅から始める）]
+        type: references
+        when: フロー「正常系（wide の範囲の幅を切り替える）」を変えるときに、シナリオ『図と表を本文の幅より広げる』の「正常シナリオ（本文の幅から始める）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-38
+        item: scenarios[正常シナリオ（狭い画面）]
+        type: references
+        when: フロー「正常系（wide の範囲の幅を切り替える）」を変えるときに、シナリオ『図と表を本文の幅より広げる』の「正常シナリオ（狭い画面）」の手順と期待値に一致するかを確認する。
   - name: 正常系（wide の範囲と右側の目次）
     summary: 右側の目次を出し続けるとき、wide の範囲を目次の列の内側に収める
     setup:
@@ -6764,7 +7062,10 @@ flows:
       - '`side-toc.mode` を `hover` にし、描く先の要素を画面いっぱいにしたとき、ピン止めしていない間の wide の範囲の右端が右端の線の左端以下'
     test: test_normal_when_wide_with_side_toc
     refs:
-      - SC-472-38#scenarios[正常シナリオ（右側の目次と並ぶ）]
+      - to: SC-472-38
+        item: scenarios[正常シナリオ（右側の目次と並ぶ）]
+        type: references
+        when: フロー「正常系（wide の範囲と右側の目次）」を変えるときに、シナリオ『図と表を本文の幅より広げる』の「正常シナリオ（右側の目次と並ぶ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（CSV の表と元の CSV を切り替える）
     summary: 表のメニューの「元の CSV を表示」と、元の CSV のコードブロックに重ねた「表で表示」のボタンで、記載したとおりの CSV と表を切り替える
     setup:
@@ -6798,7 +7099,10 @@ flows:
       - 言語 `csv` でない表の表のメニューに「元の CSV を表示」の項目が無い
     test: test_normal_when_csv_raw_toggled
     refs:
-      - SC-472-73#scenarios[正常シナリオ（CSV の表と元の CSV を切り替える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（CSV の表と元の CSV を切り替える）]
+        type: references
+        when: フロー「正常系（CSV の表と元の CSV を切り替える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（CSV の表と元の CSV を切り替える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（改ページと details の範囲を印刷する）
     summary: 印刷の前に details の範囲を開き、改ページの場所で用紙を分ける
     setup:
@@ -6831,8 +7135,14 @@ flows:
       - '`afterprint` の後、`補足` の `details` が `open` を持たない'
     test: test_normal_when_pagebreak_and_details_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（改ページと details の範囲と wide の範囲）]
-      - SC-472-21#scenarios[正常シナリオ（details の範囲）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（改ページと details の範囲と wide の範囲）]
+        type: references
+        when: フロー「正常系（改ページと details の範囲を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（改ページと details の範囲と wide の範囲）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-21
+        item: scenarios[正常シナリオ（details の範囲）]
+        type: references
+        when: フロー「正常系（改ページと details の範囲を印刷する）」を変えるときに、シナリオ『セクションと行の詳細を開閉する』の「正常シナリオ（details の範囲）」の手順と期待値に一致するかを確認する。
   - name: 正常系（取り込む文書を差し替える）
     summary: '`update` の `includes` で取り込む文書の表を差し替えて再描画する'
     setup:
@@ -6862,8 +7172,14 @@ flows:
       - '`includes` を省いた `update` の後も、前の表の中身で描かれる'
     test: test_normal_when_includes_updated
     refs:
-      - SC-472-12#scenarios[正常シナリオ]
-      - SC-472-10#scenarios[正常シナリオ（取り込む文書を描く）]
+      - to: SC-472-12
+        item: scenarios[正常シナリオ]
+        type: references
+        when: フロー「正常系（取り込む文書を差し替える）」を変えるときに、シナリオ『ほかの文書を取り込む』の「正常シナリオ」の手順と期待値に一致するかを確認する。
+      - to: SC-472-10
+        item: scenarios[正常シナリオ（取り込む文書を描く）]
+        type: references
+        when: フロー「正常系（取り込む文書を差し替える）」を変えるときに、シナリオ『VSCodeでプレビューを開く』の「正常シナリオ（取り込む文書を描く）」の手順と期待値に一致するかを確認する。
   - name: 正常系（蛍光ペンとコメント）
     summary: 蛍光ペンの `mark` を、コメントのマーカーと分けて描く
     setup:
@@ -6894,7 +7210,10 @@ flows:
       - 蛍光ペンのマーカーの文字と面の色のコントラストが 4.5:1 以上
     test: test_normal_when_highlight_with_comments
     refs:
-      - SC-472-36#scenarios[正常シナリオ（蛍光ペンのマーカー）]
+      - to: SC-472-36
+        item: scenarios[正常シナリオ（蛍光ペンのマーカー）]
+        type: references
+        when: フロー「正常系（蛍光ペンとコメント）」を変えるときに、シナリオ『名前の色で表・バッジ・本文を強調する』の「正常シナリオ（蛍光ペンのマーカー）」の手順と期待値に一致するかを確認する。
   - name: 正常系（リンク先を持つノードを開く）
     summary: map の構成図の `click` のリンク先を持つノードをクリックと Enter で開き、ノードの上から始めたドラッグではノードを動かすだけにする
     setup:
@@ -6928,7 +7247,10 @@ flows:
       - 動かさずに押した後、開いた URL が `https://example.com/spec` の 1 件。戻って `a.mdmark-diagram-node-link` にフォーカスして Enter を押しても同じ URL へ移る
     test: test_normal_when_node_link_opened
     refs:
-      - SC-472-8#scenarios[正常シナリオ（リンク先を持つノード）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（リンク先を持つノード）]
+        type: references
+        when: フロー「正常系（リンク先を持つノードを開く）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（リンク先を持つノード）」の手順と期待値に一致するかを確認する。
   - name: 異常系（map のノードのリンク先を許可しない）
     summary: map の `click` の許可しないリンク先のノードをリンクにせず、図の前の書き方の警告に並べる
     setup:
@@ -6958,7 +7280,10 @@ flows:
       - 段落が描かれている
     test: test_error_when_map_node_link_not_allowed
     refs:
-      - SC-472-8#scenarios[異常シナリオ（ノードのリンク先を許可しない）]
+      - to: SC-472-8
+        item: scenarios[異常シナリオ（ノードのリンク先を許可しない）]
+        type: references
+        when: フロー「異常系（map のノードのリンク先を許可しない）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「異常シナリオ（ノードのリンク先を許可しない）」の手順と期待値に一致するかを確認する。
   - name: 正常系（折り返す）
     summary: '`wrap` のコードブロックとファイルツリーだけを折り返し、利用側の `pre` への汎用の CSS では既定を変えない'
     setup:
@@ -7227,7 +7552,10 @@ flows:
       - '`document.documentElement.scrollWidth` が `clientWidth` 以下'
     test: test_normal_when_column_widths_fit_content
     refs:
-      - SC-472-73#scenarios[正常シナリオ（列の幅を中身から決める）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（列の幅を中身から決める）]
+        type: references
+        when: フロー「正常系（列の幅を中身から決める）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（列の幅を中身から決める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（長文の列が折り返さずに収まる）
     summary: 長文の列が折り返さずに本文の幅に収まるとき、最も長い行の幅で止め、表を列の幅の合計で描く
     setup:
@@ -7255,7 +7583,10 @@ flows:
       - '`table` の幅が本文の幅より狭く、`table` の左右の枠線を除いた幅が列の `th` の幅の合計と同じ（差が 1px 以内）'
     test: test_normal_when_long_column_fits
     refs:
-      - SC-472-73#scenarios[正常シナリオ（長文の列が折り返さずに収まる）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（長文の列が折り返さずに収まる）]
+        type: references
+        when: フロー「正常系（長文の列が折り返さずに収まる）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（長文の列が折り返さずに収まる）」の手順と期待値に一致するかを確認する。
   - name: 正常系（長文の列が 2 つある）
     summary: 残りの幅を望む幅の比で分けて最小の幅を下回る長文の列は最小の幅で止め、残りの幅をほかの長文の列へ再配分する
     setup:
@@ -7285,7 +7616,10 @@ flows:
       - 表の `scrollWidth` が `clientWidth` 以下
     test: test_normal_when_two_long_columns
     refs:
-      - SC-472-73#scenarios[正常シナリオ（長文の列が 2 つある）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（長文の列が 2 つある）]
+        type: references
+        when: フロー「正常系（長文の列が 2 つある）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（長文の列が 2 つある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（余白の多い表を中身の幅で描く）
     summary: 列の幅の合計が本文の幅に収まる表は、本文の幅まで広げず列の幅の合計で描く
     setup:
@@ -7313,7 +7647,10 @@ flows:
       - 2 つの表とも、表の `scrollWidth` が `clientWidth` 以下
     test: test_normal_when_table_fits_content
     refs:
-      - SC-472-73#scenarios[正常シナリオ（余白の多い表を中身の幅で描く）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（余白の多い表を中身の幅で描く）]
+        type: references
+        when: フロー「正常系（余白の多い表を中身の幅で描く）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（余白の多い表を中身の幅で描く）」の手順と期待値に一致するかを確認する。
   - name: 正常系（狭い幅で横にスクロールする）
     summary: 全ての列の最小の幅の合計が見える幅を超えるとき、各列を最小の幅（上限を超える列は上限の幅）で描き、表の中で横にスクロールさせる
     setup:
@@ -7343,7 +7680,10 @@ flows:
       - '`document.documentElement.scrollWidth` が `clientWidth` 以下'
     test: test_normal_when_table_scrolls_in_narrow_width
     refs:
-      - SC-472-73#scenarios[正常シナリオ（狭い幅で横にスクロールする）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（狭い幅で横にスクロールする）]
+        type: references
+        when: フロー「正常系（狭い幅で横にスクロールする）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（狭い幅で横にスクロールする）」の手順と期待値に一致するかを確認する。
   - name: 正常系（列の幅の範囲を指定する）
     summary: '`width.min`・`width.max` と `width.mode` を、自動の判定より優先する'
     setup:
@@ -7372,7 +7712,10 @@ flows:
       - '`備考` の列の `td` の高さが 1 行分'
     test: test_normal_when_column_width_range_specified
     refs:
-      - SC-472-73#scenarios[正常シナリオ（列の幅の範囲を指定する）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（列の幅の範囲を指定する）]
+        type: references
+        when: フロー「正常系（列の幅の範囲を指定する）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（列の幅の範囲を指定する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（表の見える幅が変わったら列の幅を再計算する）
     summary: 並べ替え・絞り込み・列の表示の切り替えでは列の幅を変えず、表の見える幅が変わったときだけ再計算し、つまみで変えた幅は保つ
     setup:
@@ -7409,7 +7752,10 @@ flows:
       - '`document.documentElement.scrollWidth` が `clientWidth` 以下'
     test: test_normal_when_column_widths_recalculated_on_resize
     refs:
-      - SC-472-73#scenarios[正常シナリオ（表の見える幅が変わったら列の幅を再計算する）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（表の見える幅が変わったら列の幅を再計算する）]
+        type: references
+        when: フロー「正常系（表の見える幅が変わったら列の幅を再計算する）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（表の見える幅が変わったら列の幅を再計算する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（長文の列の最小の幅を設定で変える）
     summary: '`config.table.long_column_min` の em の数を長文の列の最小の幅にし、読み込めない値は既定の 45 にする'
     setup:
@@ -7438,7 +7784,10 @@ flows:
       - '`long_column_min` が `"wide"` のとき、`説明`・`備考` の列の幅が `45em`（差が 1px 以内）'
     test: test_normal_when_long_column_min_configured
     refs:
-      - SC-472-73#scenarios[正常シナリオ（長文の列の最小の幅を設定で変える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（長文の列の最小の幅を設定で変える）]
+        type: references
+        when: フロー「正常系（長文の列の最小の幅を設定で変える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（長文の列の最小の幅を設定で変える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（ブロックの間隔）
     summary: ブロックを 2 つずつ並べて描き、後のブロックがコードブロック・ファイルツリーのときと、見出しのセクションの中・タブの中で表の前後に段落・表を配置したときも、ほかのブロックと同じ間を空ける
     setup:
@@ -7508,7 +7857,10 @@ flows:
       - 開いた番号 1 のタップの後、`sup.mdmark-fn-ref` が `is-open` を持たず、`details.mdmark-footnotes` が `open` を持ち、脚注 1 の項目にフォーカスがあり、`location.hash` が変わっていない
     test: test_normal_when_footnote_touch
     refs:
-      - SC-472-71#scenarios[正常シナリオ（タッチ）]
+      - to: SC-472-71
+        item: scenarios[正常シナリオ（タッチ）]
+        type: references
+        when: フロー「正常系（脚注のツールチップのタッチ）」を変えるときに、シナリオ『脚注を確認する』の「正常シナリオ（タッチ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（mermaid のコードブロックを描く）
     summary: mermaid のコードブロックがあるときだけ mermaid を読み込み、描く先の要素の CSS 変数から作ったテーマで図にして図の枠に入れる
     setup:
@@ -7761,7 +8113,10 @@ flows:
       - 記載の警告が無い
     test: test_normal_when_mermaid_node_link
     refs:
-      - SC-472-11#scenarios[正常シナリオ（click の行の URL でノードをリンクにする）]
+      - to: SC-472-11
+        item: scenarios[正常シナリオ（click の行の URL でノードをリンクにする）]
+        type: references
+        when: フロー「正常系（mermaid のノードのリンクを開く）」を変えるときに、シナリオ『mermaidの図を描く』の「正常シナリオ（click の行の URL でノードをリンクにする）」の手順と期待値に一致するかを確認する。
   - name: 正常系（押した列までを留める設定）
     summary: '`table.pin: through` の表は、押した列までを左端に留め、もう一度押すと全て解除する'
     setup:
@@ -7794,7 +8149,10 @@ flows:
       - もう一度押した後、全てのボタンの `aria-pressed` が `false` で、1〜3 列目のセルが `sticky` でない
     test: test_normal_when_table_pinned_through
     refs:
-      - SC-472-73#scenarios[正常シナリオ（押した列までを留める設定）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（押した列までを留める設定）]
+        type: references
+        when: フロー「正常系（押した列までを留める設定）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（押した列までを留める設定）」の手順と期待値に一致するかを確認する。
   - name: 正常系（留めた列ごと列を並べ替える）
     summary: '`each` の表は、留めているかを列が持ったまま動かし、テーブル設定の一覧を留めた列で分けない'
     setup:
@@ -7826,7 +8184,10 @@ flows:
       - 右端までスクロールした後、`名前` の列のセルの左端が表の見えている範囲の左端と同じ位置にある
     test: test_normal_when_reordered_with_pinned_columns
     refs:
-      - SC-472-73#scenarios[正常シナリオ（留めた列ごと列を並べ替える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（留めた列ごと列を並べ替える）]
+        type: references
+        when: フロー「正常系（留めた列ごと列を並べ替える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（留めた列ごと列を並べ替える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（結合した見出しの下の列を留める）
     summary: '`each` の表で結合した見出しの下の 1 列だけを留めると、結合したセルは留めず、最下段の見出しと本文のセルだけを留める'
     setup:
@@ -7856,7 +8217,10 @@ flows:
       - 名前と既定のボタンの `aria-pressed` が `true` で、型・必須のボタンは `false`
     test: test_normal_when_pinned_under_merged_header
     refs:
-      - SC-472-73#scenarios[正常シナリオ（結合した見出しの下の列を留める）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（結合した見出しの下の列を留める）]
+        type: references
+        when: フロー「正常系（結合した見出しの下の列を留める）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（結合した見出しの下の列を留める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（フロントマターを除外する）
     summary: 文書の先頭の YAML のフロントマターを本文・見出し・右側の目次に出さず、本文の元の行番号は元の Markdown のままにする
     setup:
@@ -7953,7 +8317,10 @@ flows:
       - '`resize` を削除した表と `plain` の表に `span.mdmark-col-resize` が無い'
     test: test_normal_when_column_resized
     refs:
-      - SC-472-73#scenarios[正常シナリオ（列の幅を変える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（列の幅を変える）]
+        type: references
+        when: フロー「正常系（列の幅を変える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（列の幅を変える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（キーボードで列の幅を変える）
     summary: つまみにフォーカスした ←・→ キーで 16px ずつ幅を変え、Enter で描いた直後の幅に戻し、つまみの値を今の幅にする
     setup:
@@ -7986,7 +8353,10 @@ flows:
       - →・← キーで表の `scrollLeft` と `window.scrollX` が変わらない
     test: test_normal_when_column_resized_by_keyboard
     refs:
-      - SC-472-73#scenarios[正常シナリオ（キーボードで列の幅を変える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（キーボードで列の幅を変える）]
+        type: references
+        when: フロー「正常系（キーボードで列の幅を変える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（キーボードで列の幅を変える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（留めた列の幅を変える）
     summary: 留めた列の幅を変えるたびに留める位置を再計算し、留めた列の幅の合計が見えている幅に収まる幅で止める
     setup:
@@ -8021,7 +8391,10 @@ flows:
       - 1 列目・3 列目・9 列目のピン止めのボタンの `aria-pressed` が `true` のまま
     test: test_normal_when_pinned_column_resized
     refs:
-      - SC-472-73#scenarios[正常シナリオ（留めた列の幅を変える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（留めた列の幅を変える）]
+        type: references
+        when: フロー「正常系（留めた列の幅を変える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（留めた列の幅を変える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（留めた列の幅の合計が見えている幅を超える）
     summary: 選んだ列を左から順に追加し、表の見えている幅に収まらない列は留めず、そのボタンを押したまま留まっていない状態にし、幅が広がれば再び留める
     setup:
@@ -8060,7 +8433,10 @@ flows:
       - 3 列目をもう一度押した後、1・9 列目のセルの `position` の計算値が `sticky` で、9 列目のボタンが `is-unpinned` を持たない
     test: test_normal_when_pinned_columns_exceed_visible_width
     refs:
-      - SC-472-73#scenarios[正常シナリオ（留めた列の幅の合計が見える幅を超える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（留めた列の幅の合計が見える幅を超える）]
+        type: references
+        when: フロー「正常系（留めた列の幅の合計が見えている幅を超える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（留めた列の幅の合計が見える幅を超える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（押した列までを留める設定で、見えている幅を超える）
     summary: '`table.pin: through` の表で、押した列までのうち見えている幅に収まる列だけを左端に留め、押した列のボタンを留まっていない状態にする'
     setup:
@@ -8090,7 +8466,10 @@ flows:
       - 右端までスクロールした後、2 列目のセルの左端が 1 列目のセルの右端と同じ位置にあり、3 列目のセルは 1・2 列目のセルに重なって留まらない
     test: test_normal_when_pinned_through_exceed_visible_width
     refs:
-      - SC-472-73#scenarios[正常シナリオ（押した列までを留める設定で、見える幅を超える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（押した列までを留める設定で、見える幅を超える）]
+        type: references
+        when: フロー「正常系（押した列までを留める設定で、見えている幅を超える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（押した列までを留める設定で、見える幅を超える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（タッチで列の幅を変える）
     summary: タッチのドラッグで幅を変え、ダブルタップで描いた直後の幅に戻し、ポインターが粗い画面ではつまみを常に出す
     setup:
@@ -8122,7 +8501,10 @@ flows:
       - 2 回タップした後、名前の列の `th` の `offsetWidth` が描いた直後と同じ
     test: test_normal_when_column_resized_by_touch
     refs:
-      - SC-472-73#scenarios[正常シナリオ（タッチで列の幅を変える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（タッチで列の幅を変える）]
+        type: references
+        when: フロー「正常系（タッチで列の幅を変える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（タッチで列の幅を変える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（狭い幅で列の幅を変える）
     summary: 列の幅を変えても、ほかの列の幅を再計算しず、最終列を畳まない
     setup:
@@ -8153,7 +8535,10 @@ flows:
       - 説明の列を狭めた後、説明の列のセルの中身の高さが `line-height` の 1.5 倍を超えるセルがあり（折り返している）、説明の列の `th` が `hidden` でなく、行に開閉のボタンが無い
     test: test_normal_when_column_resized_in_narrow_width
     refs:
-      - SC-472-73#scenarios[正常シナリオ（狭い幅で列の幅を変える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（狭い幅で列の幅を変える）]
+        type: references
+        when: フロー「正常系（狭い幅で列の幅を変える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（狭い幅で列の幅を変える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の構成図を描く）
     summary: map の場所の `flowchart` を、入れ子のグループを内側から自動配置したフロー図にして、置き場所の幅いっぱいの図の枠に描く
     setup:
@@ -8300,7 +8685,10 @@ flows:
       - 右の矢印のボタンの後は、手順 21 の区切りが 24px になり、手順 20 の区切りはほかと同じ幅に戻る
     test: test_normal_when_map_walkthrough_dense
     refs:
-      - SC-472-41#scenarios[正常シナリオ（手順が多い）]
+      - to: SC-472-41
+        item: scenarios[正常シナリオ（手順が多い）]
+        type: references
+        when: フロー「正常系（map の案内の手順が多い）」を変えるときに、シナリオ『図を巡回する』の「正常シナリオ（手順が多い）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のシーケンス図を描いて再生する）
     summary: map の場所の `sequenceDiagram` を全ての記法で描き、再生の帯でメッセージを選んで繰り返し再生し、`plays_over` で指した構成図の上でも強調する
     setup:
@@ -8997,8 +9385,14 @@ flows:
       - もう一度 `mount` した後、`details.mdmark-frontmatter` が `open` を持たない
     test: test_normal_when_diagram_and_frontmatter_kept_on_update
     refs:
-      - SC-472-39#scenarios[正常シナリオ（再描画しても手で変えたグループとブロックの開閉を保つ）]
-      - SC-472-59#scenarios[正常シナリオ（再描画しても手で開いたフロントマターを保つ）]
+      - to: SC-472-39
+        item: scenarios[正常シナリオ（再描画しても手で変えたグループとブロックの開閉を保つ）]
+        type: references
+        when: フロー「正常系（再描画しても図のグループ・ブロックとフロントマターの開閉を保つ）」を変えるときに、シナリオ『図のグループの中へ入る・開閉する』の「正常シナリオ（再描画しても手で変えたグループとブロックの開閉を保つ）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-59
+        item: scenarios[正常シナリオ（再描画しても手で開いたフロントマターを保つ）]
+        type: references
+        when: フロー「正常系（再描画しても図のグループ・ブロックとフロントマターの開閉を保つ）」を変えるときに、シナリオ『文書を描く』の「正常シナリオ（再描画しても手で開いたフロントマターを保つ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のクラス図を描く）
     summary: map の場所の `classDiagram` を、クラスをメンバーの区画を持つノード、namespace をグループにして自動配置し、関係の端に形と多重度を描く
     setup:
@@ -9159,7 +9553,10 @@ flows:
       - 5 つ目の図の枠の前の書き方の警告に、読み取れない行の行番号と行の文字があり、読み取れた要素と関係で図が描かれる
     test: test_normal_when_map_c4_other_kinds_drawn
     refs:
-      - SC-472-8#scenarios[正常シナリオ（C4 のコンテナ図・コンポーネント図・動的図・配置図）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（C4 のコンテナ図・コンポーネント図・動的図・配置図）]
+        type: references
+        when: フロー「正常系（map の C4 のコンテナ図・コンポーネント図・動的図・配置図を描く）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（C4 のコンテナ図・コンポーネント図・動的図・配置図）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のクラス図・アーキテクチャ図・C4 図を開閉する・中へ入る）
     summary: クラスのメンバーと namespace、group、境界を、構成図のグループと同じ操作で開閉し、中へ入る
     setup:
@@ -9196,7 +9593,10 @@ flows:
       - 配置図の閉じた「東京のリージョン」のノードの名前の行の下に「要素 2 件」の行が出て、「クラウド」は開いたまま。「クラウド」の中へ入ると、中だけが再配置され、「利用者の端末」が薄く描かれる
     test: test_normal_when_map_class_arch_c4_toggled
     refs:
-      - SC-472-39#scenarios[正常シナリオ（アーキテクチャ図・C4 図の入れ子に入る・開閉する）]
+      - to: SC-472-39
+        item: scenarios[正常シナリオ（アーキテクチャ図・C4 図の入れ子に入る・開閉する）]
+        type: references
+        when: フロー「正常系（map のクラス図・アーキテクチャ図・C4 図を開閉する・中へ入る）」を変えるときに、シナリオ『図のグループの中へ入る・開閉する』の「正常シナリオ（アーキテクチャ図・C4 図の入れ子に入る・開閉する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のアーキテクチャ図・C4 図の項目を選ぶ）
     summary: アーキテクチャ図の service と C4 図の要素を、構成図のノードと同じ操作で選んで、つながる線と相手・最短の経路を残す
     setup:
@@ -9227,7 +9627,10 @@ flows:
       - 線を押すと両端の 2 つが選ばれ、「配置と選択を元に戻す」か Esc で選択が解ける（正常系（map のノード・参加者・線を選ぶ）と同じ）
     test: test_normal_when_map_architecture_c4_selected
     refs:
-      - SC-472-8#scenarios[正常シナリオ（アーキテクチャ図・C4 図の項目を選んで強調する）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（アーキテクチャ図・C4 図の項目を選んで強調する）]
+        type: references
+        when: フロー「正常系（map のアーキテクチャ図・C4 図の項目を選ぶ）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（アーキテクチャ図・C4 図の項目を選んで強調する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のクラス図・アーキテクチャ図を案内する）
     summary: 補足の `walkthroughs` を持つクラス図とアーキテクチャ図で、構成図と同じ帯で手順を進め、namespace・group の中へ入る
     setup:
@@ -9261,7 +9664,10 @@ flows:
       - 停止すると強調が解け、案内を始めた全体の図に戻る
     test: test_normal_when_map_class_arch_walked
     refs:
-      - SC-472-41#scenarios[正常シナリオ（追加した種類を案内する）]
+      - to: SC-472-41
+        item: scenarios[正常シナリオ（追加した種類を案内する）]
+        type: references
+        when: フロー「正常系（map のクラス図・アーキテクチャ図を案内する）」を変えるときに、シナリオ『図を巡回する』の「正常シナリオ（追加した種類を案内する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（範囲の外の map の図）
     summary: 範囲の外の純粋な Mermaid のうち map が描く種類は補足の無い map の図、ほかの種類は mermaid の図にする
     setup:
@@ -9386,7 +9792,10 @@ flows:
       - 最初に描いたとき、表示する枠の横のスクロールの位置が 0 で、根が表示する枠の中にある。子を持つ項目は枠線の内側の名前の前に開閉のボタン（24px 四方）を持ち、どの項目にも中へ入るボタンが無い
     test: test_normal_when_map_mindmap_drawn
     refs:
-      - SC-472-8#scenarios[正常シナリオ（マインドマップ）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（マインドマップ）]
+        type: references
+        when: フロー「正常系（map のマインドマップを描く）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（マインドマップ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のマインドマップの枝を開閉する）
     summary: 子を持つ項目を項目の中の開閉のボタンで開閉し、開閉の状態を同じタブで保つ
     setup:
@@ -9421,7 +9830,10 @@ flows:
       - Esc を押しても開閉の状態と配置は変わらない。全て開く・全て閉じるは、構成図の入れ子のグループと同じく、子を持つ全ての項目（根を除く）に適用される
     test: test_normal_when_map_mindmap_toggled
     refs:
-      - SC-472-39#scenarios[正常シナリオ（マインドマップの枝を開閉する）]
+      - to: SC-472-39
+        item: scenarios[正常シナリオ（マインドマップの枝を開閉する）]
+        type: references
+        when: フロー「正常系（map のマインドマップの枝を開閉する）」を変えるときに、シナリオ『図のグループの中へ入る・開閉する』の「正常シナリオ（マインドマップの枝を開閉する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のマインドマップの項目を選ぶ）
     summary: 項目を押して、根からの道筋と子孫を残してほかを薄くし、Esc で解く
     setup:
@@ -9454,7 +9866,10 @@ flows:
       - 構成図のノードと同じく、項目の全体を覆う押せる要素が Tab でフォーカスを受け、Enter で選ばれ、選択中はその要素のスクリーンリーダー向けの名前が「体制（選択中）」になる。項目の中にフォーカスできる要素が入れ子にならない
     test: test_normal_when_map_mindmap_selected
     refs:
-      - SC-472-8#scenarios[正常シナリオ（マインドマップの項目を選んで強調する）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（マインドマップの項目を選んで強調する）]
+        type: references
+        when: フロー「正常系（map のマインドマップの項目を選ぶ）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（マインドマップの項目を選んで強調する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のマインドマップに補足の layout を適用する）
     summary: 補足の `layout` の `color` と `collapsed` だけを適用し、座標と並び順は書き方の警告にして、項目をドラッグしても動かさない
     setup:
@@ -9487,7 +9902,10 @@ flows:
       - ドラッグの後も「体制」の位置は変わらず、「配置と選択を元に戻す」は押せないまま
     test: test_normal_when_map_mindmap_layout
     refs:
-      - SC-472-8#scenarios[正常シナリオ（マインドマップに補足の layout を適用する）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（マインドマップに補足の layout を適用する）]
+        type: references
+        when: フロー「正常系（map のマインドマップに補足の layout を適用する）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（マインドマップに補足の layout を適用する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のマインドマップを案内する）
     summary: 補足の `walkthroughs` を持つマインドマップで、構成図と同じ帯で手順を進め、手順の `enter` は適用せずに全体の図のまま項目を強調する
     setup:
@@ -9519,7 +9937,10 @@ flows:
       - 停止すると強調が解ける
     test: test_normal_when_map_mindmap_walked
     refs:
-      - SC-472-41#scenarios[正常シナリオ（マインドマップを案内する）]
+      - to: SC-472-41
+        item: scenarios[正常シナリオ（マインドマップを案内する）]
+        type: references
+        when: フロー「正常系（map のマインドマップを案内する）」を変えるときに、シナリオ『図を巡回する』の「正常シナリオ（マインドマップを案内する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のガントチャートを描く）
     summary: map の場所の `gantt` を、日付の軸に沿ってタスクを 1 行ずつの棒で描き、今日の線を出す
     setup:
@@ -9553,7 +9974,10 @@ flows:
       - '`imp` と「手順書を書く」の棒にだけ説明のマーカーがあり、フォーカスすると説明と開始日・終了日が図のツールチップに出る'
     test: test_normal_when_map_gantt_drawn
     refs:
-      - SC-472-8#scenarios[正常シナリオ（ガントチャート）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（ガントチャート）]
+        type: references
+        when: フロー「正常系（map のガントチャートを描く）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（ガントチャート）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のタイムラインを描く）
     summary: map の場所の `timeline` を、期間を記載順に横の軸に並べ、出来事を期間の下に並べて描く
     setup:
@@ -9585,7 +10009,10 @@ flows:
       - 「2026-08」と「マインドマップ」に説明のマーカーがある
     test: test_normal_when_map_timeline_drawn
     refs:
-      - SC-472-8#scenarios[正常シナリオ（タイムライン）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（タイムライン）]
+        type: references
+        when: フロー「正常系（map のタイムラインを描く）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（タイムライン）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の Git グラフを描く）
     summary: map の場所の `gitGraph` を、ブランチごとの横の線に commit を記載順に並べて描く
     setup:
@@ -9618,7 +10045,10 @@ flows:
       - '`axis`・`README を書く`・`c6` の commit に説明のマーカーがある'
     test: test_normal_when_map_git_graph_drawn
     refs:
-      - SC-472-8#scenarios[正常シナリオ（Git グラフ）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（Git グラフ）]
+        type: references
+        when: フロー「正常系（map の Git グラフを描く）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（Git グラフ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のジャーニーを描く）
     summary: map の場所の `journey` を、タスクを記載順に点数の高さへ顔の印で並べ、人の凡例を出す
     setup:
@@ -9650,7 +10080,10 @@ flows:
       - 「ずれを直す」に説明のマーカーがあり、ツールチップに説明と「点数 1」が出る
     test: test_normal_when_map_journey_drawn
     refs:
-      - SC-472-8#scenarios[正常シナリオ（ジャーニー）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（ジャーニー）]
+        type: references
+        when: フロー「正常系（map のジャーニーを描く）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（ジャーニー）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のブロック図を描く）
     summary: map の場所の `block-beta` を、`columns` の格子に記載順に並べて描く
     setup:
@@ -9682,7 +10115,10 @@ flows:
       - 「core」に説明のマーカーがある
     test: test_normal_when_map_block_drawn
     refs:
-      - SC-472-8#scenarios[正常シナリオ（ブロック図）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（ブロック図）]
+        type: references
+        when: フロー「正常系（map のブロック図を描く）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（ブロック図）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のガントチャート・タイムライン・ジャーニーの section を開閉する・中へ入る）
     summary: section を持ち手のボタンで種類ごとの 1 つの項目に閉じ、中へ入ってその section の項目だけを再配置し、状態を同じタブで保つ
     setup:
@@ -9719,7 +10155,10 @@ flows:
       - Esc・戻るボタンで全体の図に戻り、入る前と同じ配置になる。開くと閉じる前と同じ配置になる。全て開く・全て閉じるは今の図の全ての section に適用される
     test: test_normal_when_map_section_toggled
     refs:
-      - SC-472-39#scenarios[正常シナリオ（ガントチャート・タイムライン・ジャーニーの section を開閉する）]
+      - to: SC-472-39
+        item: scenarios[正常シナリオ（ガントチャート・タイムライン・ジャーニーの section を開閉する）]
+        type: references
+        when: フロー「正常系（map のガントチャート・タイムライン・ジャーニーの section を開閉する・中へ入る）」を変えるときに、シナリオ『図のグループの中へ入る・開閉する』の「正常シナリオ（ガントチャート・タイムライン・ジャーニーの section を開閉する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のブロック図の入れ子のブロックを開閉する・中へ入る）
     summary: 入れ子のブロックを記載した幅のまま 1 行の高さに閉じ、中へ入ってその中だけを再配置する
     setup:
@@ -9754,7 +10193,10 @@ flows:
       - Esc で全体の図に戻り、開くと閉じる前と同じ配置になる。開閉のボタンは `aria-expanded` を持つ
     test: test_normal_when_map_block_toggled
     refs:
-      - SC-472-39#scenarios[正常シナリオ（ブロック図の入れ子のブロックに入る・開閉する）]
+      - to: SC-472-39
+        item: scenarios[正常シナリオ（ブロック図の入れ子のブロックに入る・開閉する）]
+        type: references
+        when: フロー「正常系（map のブロック図の入れ子のブロックを開閉する・中へ入る）」を変えるときに、シナリオ『図のグループの中へ入る・開閉する』の「正常シナリオ（ブロック図の入れ子のブロックに入る・開閉する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の軸と格子の配置の図に補足の layout を適用する）
     summary: 軸と格子の配置の図で補足の `layout` の `color` と `collapsed` だけを適用し、座標と並び順は書き方の警告にして、項目をドラッグしても動かさない
     setup:
@@ -9787,7 +10229,10 @@ flows:
       - ドラッグの後も「設計する」の位置は変わらず、「配置と選択を元に戻す」は押せないまま
     test: test_normal_when_map_axis_grid_layout
     refs:
-      - SC-472-8#scenarios[正常シナリオ（軸と格子の配置の図に補足の layout を適用する）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（軸と格子の配置の図に補足の layout を適用する）]
+        type: references
+        when: フロー「正常系（map の軸と格子の配置の図に補足の layout を適用する）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（軸と格子の配置の図に補足の layout を適用する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のガントチャート・タイムライン・ジャーニーの項目を選ぶ）
     summary: タスク・期間・出来事・人を押して、種類ごとのつながりを残してほかを薄くし、Esc で解く
     setup:
@@ -9822,9 +10267,18 @@ flows:
       - タスク・期間・出来事・凡例の人は Tab でフォーカスを受け、Enter で選ばれ、選択中は押せる要素のスクリーンリーダー向けの名前が「{名前}（選択中）」になる
     test: test_normal_when_map_axis_items_selected
     refs:
-      - SC-472-8#scenarios[正常シナリオ（ガントチャートのタスクを選んで強調する）]
-      - SC-472-8#scenarios[正常シナリオ（タイムラインの期間を選んで強調する）]
-      - SC-472-8#scenarios[正常シナリオ（ジャーニーの人を選んで強調する）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（ガントチャートのタスクを選んで強調する）]
+        type: references
+        when: フロー「正常系（map のガントチャート・タイムライン・ジャーニーの項目を選ぶ）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（ガントチャートのタスクを選んで強調する）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（タイムラインの期間を選んで強調する）]
+        type: references
+        when: フロー「正常系（map のガントチャート・タイムライン・ジャーニーの項目を選ぶ）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（タイムラインの期間を選んで強調する）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（ジャーニーの人を選んで強調する）]
+        type: references
+        when: フロー「正常系（map のガントチャート・タイムライン・ジャーニーの項目を選ぶ）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（ジャーニーの人を選んで強調する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の Git グラフ・ブロック図の項目を選ぶ）
     summary: ブランチ・commit・ブロックを押して、ブランチと祖先・矢印の相手を残してほかを薄くする
     setup:
@@ -9857,8 +10311,14 @@ flows:
       - Esc・「配置と選択を元に戻す」で選択が解け、ブランチ名・commit・ブロックは Tab でフォーカスを受け、Enter で選ばれ、選択中はスクリーンリーダー向けの名前が「{名前}（選択中）」になる
     test: test_normal_when_map_git_block_selected
     refs:
-      - SC-472-8#scenarios[正常シナリオ（Git グラフのブランチを選んで強調する）]
-      - SC-472-8#scenarios[正常シナリオ（ブロック図のブロックを選んで強調する）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（Git グラフのブランチを選んで強調する）]
+        type: references
+        when: フロー「正常系（map の Git グラフ・ブロック図の項目を選ぶ）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（Git グラフのブランチを選んで強調する）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（ブロック図のブロックを選んで強調する）]
+        type: references
+        when: フロー「正常系（map の Git グラフ・ブロック図の項目を選ぶ）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（ブロック図のブロックを選んで強調する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の時系列の図を再生する）
     summary: 補足の `walkthroughs` を持たないガントチャート・タイムライン・Git グラフ・ジャーニーで、シーケンス図の再生と同じ帯で項目を 1 つずつ選んで繰り返し強調する
     setup:
@@ -9894,7 +10354,10 @@ flows:
       - '`walkthroughs` を持つガントチャートの帯は案内の手順を進め、手順のバーが 1 つの区切りを持ち、再生の手順を出さない'
     test: test_normal_when_map_time_series_played
     refs:
-      - SC-472-41#scenarios[正常シナリオ（時系列の図を再生する）]
+      - to: SC-472-41
+        item: scenarios[正常シナリオ（時系列の図を再生する）]
+        type: references
+        when: フロー「正常系（map の時系列の図を再生する）」を変えるときに、シナリオ『図を巡回する』の「正常シナリオ（時系列の図を再生する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（範囲の外の軸と格子の配置の図）
     summary: 範囲の外の gantt・timeline・gitGraph・journey・block-beta のコードブロックを、mermaid を読み込まずに補足の無い map の図にする
     setup:
@@ -9923,7 +10386,10 @@ flows:
       - 図の `data-map-kind` が `gantt`・`timeline`・`gitGraph`・`journey`・`block` で、書き方の警告が無い
     test: test_normal_when_plain_axis_grid_map
     refs:
-      - SC-472-11#scenarios[正常シナリオ（軸と格子の配置の種類のコードブロックだけを持つ）]
+      - to: SC-472-11
+        item: scenarios[正常シナリオ（軸と格子の配置の種類のコードブロックだけを持つ）]
+        type: references
+        when: フロー「正常系（範囲の外の軸と格子の配置の図）」を変えるときに、シナリオ『mermaidの図を描く』の「正常シナリオ（軸と格子の配置の種類のコードブロックだけを持つ）」の手順と期待値に一致するかを確認する。
   - name: '正常系（map のノードの id: のリンク先を URL に変える）'
     summary: '`resolveIdLink` で、map の flowchart の `click` の `id:` と本文の `[名前](id:...)` を URL に変えてリンクにする'
     setup:
@@ -9961,7 +10427,10 @@ flows:
       - リンクのノードの Tab でのフォーカス・Enter・ドラッグの動きは、正常系（リンク先を持つノードを開く）と同じ
     test: test_normal_when_map_node_id_link_resolved
     refs:
-      - 'SC-472-8#scenarios[正常シナリオ（id: のリンク先を持つノード）]'
+      - to: SC-472-8
+        item: 'scenarios[正常シナリオ（id: のリンク先を持つノード）]'
+        type: references
+        when: 'フロー「正常系（map のノードの id: のリンク先を URL に変える）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（id: のリンク先を持つノード）」の手順と期待値に一致するかを確認する。'
   - name: 正常系（図をピンチで拡大・縮小する）
     summary: 図の上の 2 本の指の間隔の変化を中点を保った倍率の変更にし、図の上だけブラウザのページの拡大を止める
     setup:
@@ -9996,7 +10465,10 @@ flows:
       - 図の上の 1 本の指の `touchmove` の `defaultPrevented` が `false`
     test: test_normal_when_diagram_pinched
     refs:
-      - SC-472-42#scenarios[正常シナリオ（スマホのピンチで拡大・縮小する）]
+      - to: SC-472-42
+        item: scenarios[正常シナリオ（スマホのピンチで拡大・縮小する）]
+        type: references
+        when: フロー「正常系（図をピンチで拡大・縮小する）」を変えるときに、シナリオ『図を拡大・縮小・移動する』の「正常シナリオ（スマホのピンチで拡大・縮小する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（ライトボックスの画像をピンチで拡大・縮小する）
     summary: ライトボックスの画像の上の 2 本の指の間隔の変化を、図と同じ範囲の倍率の変更にし、上のバーのボタンの並びは変えない
     setup:
@@ -10030,7 +10502,10 @@ flows:
       - 上のバーのボタンの並びと高さが開いた直後と同じ（画面の幅 390px でも 1 行のまま）
     test: test_normal_when_lightbox_pinched
     refs:
-      - SC-472-66#scenarios[正常シナリオ（スマホのピンチで拡大・縮小する）]
+      - to: SC-472-66
+        item: scenarios[正常シナリオ（スマホのピンチで拡大・縮小する）]
+        type: references
+        when: フロー「正常系（ライトボックスの画像をピンチで拡大・縮小する）」を変えるときに、シナリオ『画像をライトボックスで拡大する』の「正常シナリオ（スマホのピンチで拡大・縮小する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（マーカーの無い表を並べ替え、ピン止めのボタンをポインターとフォーカスで出す）
     summary: マーカーの無い表に並べ替えを付け、ポインターを乗せられる端末では押していないピン止めのボタンを見出しにポインターかフォーカスがある間だけ見せる。列の最小幅を見出しの中身が収まる幅より狭くしない
     setup:
@@ -10129,7 +10604,10 @@ flows:
       - 2 つ目の帯の手順のバーは 2 つの区切りを持ち、関係の再生（5 の区切り）は出ない
     test: test_normal_when_map_c4_dynamic_played
     refs:
-      - SC-472-41#scenarios[正常シナリオ（C4Dynamic の関係を再生する）]
+      - to: SC-472-41
+        item: scenarios[正常シナリオ（C4Dynamic の関係を再生する）]
+        type: references
+        when: フロー「正常系（map の C4Dynamic の関係を再生する）」を変えるときに、シナリオ『図を巡回する』の「正常シナリオ（C4Dynamic の関係を再生する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（mermaid のコードブロックのクラス図のリンク先を持つクラスを開く）
     summary: 言語 `mermaid` のコードブロックの `classDiagram` を map で描き、`click`・`link` の行のリンク先を持つクラスを押してリンク先を開く
     setup:
@@ -10160,7 +10638,10 @@ flows:
       - '`受付` を押した後、開いた URL が `./doc-2` を解決した URL の 1 件'
     test: test_normal_when_plain_class_node_link_opened
     refs:
-      - SC-472-11#scenarios[正常シナリオ（click の行の URL でノードをリンクにする）]
+      - to: SC-472-11
+        item: scenarios[正常シナリオ（click の行の URL でノードをリンクにする）]
+        type: references
+        when: フロー「正常系（mermaid のコードブロックのクラス図のリンク先を持つクラスを開く）」を変えるときに、シナリオ『mermaidの図を描く』の「正常シナリオ（click の行の URL でノードをリンクにする）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のクラス図で長いメンバーとラベルを重ねずに描く）
     summary: 折り返すメンバー・型の引数・長いラベル・折り返すノートを持つクラス図を、クラス・メンバーの行・ラベルを重ねず、ノートの文を切らずに描く
     setup:
@@ -10193,7 +10674,10 @@ flows:
       - 「検索」のノートの文が 2 行以上に折り返して描かれ、最後の行の文字の矩形の下端がノートのノードの下の余白（`padding-bottom`）より上にある（文がノードの下の余白に食い込まない）
     test: test_normal_when_map_class_long_members_drawn
     refs:
-      - '#constraints[map のクラス図]'
+      - to: IF-472-35
+        item: constraints[map のクラス図]
+        type: requires
+        when: フロー「正常系（map のクラス図で長いメンバーとラベルを重ねずに描く）」を変えるときに、制約「map のクラス図」に従っているかを確認する。
   - name: 正常系（Markdown でコピーする）
     summary: 右側の目次の頭のボタンで、描いた文書を純粋な Markdown にしてクリップボードへ書き込む
     setup:
@@ -10339,7 +10823,10 @@ flows:
       - どの列のつまみも `aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax` で、axe-core の `aria-valid-attr-value` の違反が 0 件
     test: test_normal_when_column_wider_than_visible_width
     refs:
-      - SC-472-73#scenarios[正常シナリオ（見える幅より広い列のつまみにフォーカスする）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（見える幅より広い列のつまみにフォーカスする）]
+        type: references
+        when: フロー「正常系（見える幅より広い列のつまみの値）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（見える幅より広い列のつまみにフォーカスする）」の手順と期待値に一致するかを確認する。
   - name: '正常系（map のクラス図のクラスの id: のリンク先を URL に変える）'
     summary: '`resolveIdLink` で、言語 `mermaid` のコードブロックの `classDiagram` の `click`・`link` の行の `id:` を URL に変えてクラスをリンクにする'
     setup:
@@ -10375,7 +10862,10 @@ flows:
       - '`不明`・`予約` のノードは `a` 要素と `has-link` を持たない。範囲の外の map の図のため、`不明` の `id:unknown` は書き方の警告にしない（制約『範囲の外の map の図の設定の行と見た目を指定する行』）'
     test: test_normal_when_class_node_id_link_resolved
     refs:
-      - SC-472-11#scenarios[正常シナリオ（click の行の URL でノードをリンクにする）]
+      - to: SC-472-11
+        item: scenarios[正常シナリオ（click の行の URL でノードをリンクにする）]
+        type: references
+        when: 'フロー「正常系（map のクラス図のクラスの id: のリンク先を URL に変える）」を変えるときに、シナリオ『mermaidの図を描く』の「正常シナリオ（click の行の URL でノードをリンクにする）」の手順と期待値に一致するかを確認する。'
   - name: 正常系（map の構成図・状態遷移図で折り返すノードの名前をノードに収めて描く）
     summary: 種類の行を持ち、名前がノードの幅で折り返すノードを持つ構成図・状態遷移図を、名前の最後の行をノードの下の余白に食い込ませずに描く
     setup:
@@ -10407,8 +10897,14 @@ flows:
       - '種類を持たない「結果を通知する」のノードは、種類の行を描かず（`display: none`）、高さが名前 1 行の見積もり（`leafHeight(1)` = 62px）から 1px 以内のままで、名前がノードの下の余白より上にある（描いた中身を再計測しても、隠した種類の行で高くならない）'
     test: test_normal_when_map_wrapped_node_names_drawn
     refs:
-      - '#constraints[map の図]'
-      - '#constraints[map の状態遷移図]'
+      - to: IF-472-35
+        item: constraints[map の図]
+        type: requires
+        when: フロー「正常系（map の構成図・状態遷移図で折り返すノードの名前をノードに収めて描く）」を変えるときに、制約「map の図」に従っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map の状態遷移図]
+        type: requires
+        when: フロー「正常系（map の構成図・状態遷移図で折り返すノードの名前をノードに収めて描く）」を変えるときに、制約「map の状態遷移図」に従っているかを確認する。
   - name: 正常系（map の構成図・状態遷移図・クラス図で名前の幅と形状の余白からノードの大きさを決めて描く）
     summary: '半角を含む名前のノードと `pill` の形状のノードを持つ構成図、半角を含む名前の状態を持つ状態遷移図、半角の名前のクラスと半角を含むノートを持つクラス図を、`map.node_fit: width` で、描いたフォントの名前の幅と形状ごとの左の余白で見積もった大きさで、見積もりと同じ行の数で描く'
     setup:
@@ -10442,9 +10938,18 @@ flows:
       - 構成図・状態遷移図の 3 つのノードとノートは、名前（ノートは文）の最後の行の文字の矩形の下端からノードの下の余白（`padding-bottom`）の上端までの空きが、描いた 1 行の高さ（18.9px）より小さい（見積もりが描画より多く折り返して、下に 1 行分の空きを残さない）
     test: test_normal_when_map_node_size_from_measured_name
     refs:
-      - '#constraints[map の図]'
-      - '#constraints[map の状態遷移図]'
-      - '#constraints[map のクラス図]'
+      - to: IF-472-35
+        item: constraints[map の図]
+        type: requires
+        when: フロー「正常系（map の構成図・状態遷移図・クラス図で名前の幅と形状の余白からノードの大きさを決めて描く）」を変えるときに、制約「map の図」に従っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map の状態遷移図]
+        type: requires
+        when: フロー「正常系（map の構成図・状態遷移図・クラス図で名前の幅と形状の余白からノードの大きさを決めて描く）」を変えるときに、制約「map の状態遷移図」に従っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map のクラス図]
+        type: requires
+        when: フロー「正常系（map の構成図・状態遷移図・クラス図で名前の幅と形状の余白からノードの大きさを決めて描く）」を変えるときに、制約「map のクラス図」に従っているかを確認する。
   - name: 正常系（言語 markdown のコードブロックを描いた結果で出す）
     summary: 言語 markdown・md のコードブロックの中身を描いた結果で出し、Raw のボタンで元の Markdown と切り替える
     setup:
@@ -10567,7 +11072,10 @@ flows:
       - '`用語` の列の `td` の高さが 1 行分'
     test: test_normal_when_column_width_ignores_hidden_tips
     refs:
-      - SC-472-73#scenarios[正常シナリオ（列の幅を中身から決める）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（列の幅を中身から決める）]
+        type: references
+        when: フロー「正常系（用語と脚注を含む列の幅）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（列の幅を中身から決める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（脚注を含むセルの並べ替え・絞り込み・コピー）
     summary: 脚注の参照を持つセルの値を、脚注の参照（番号・スクリーンリーダー用の文字・ツールチップ）を除いた文字にして、並べ替え・絞り込み・コピーに使用する
     setup:
@@ -10605,9 +11113,18 @@ flows:
       - 候補の `確認` を選んだ後、表に出ている行が `値` が `2`・`3` の 2 行
     test: test_normal_when_table_values_ignore_footnotes
     refs:
-      - SC-472-73#scenarios[正常シナリオ]
-      - SC-472-73#scenarios[正常シナリオ（列の値を選んで絞り込む）]
-      - SC-472-73#scenarios[正常シナリオ（表を Markdown でコピーする）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ]
+        type: references
+        when: フロー「正常系（脚注を含むセルの並べ替え・絞り込み・コピー）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ」の手順と期待値に一致するかを確認する。
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（列の値を選んで絞り込む）]
+        type: references
+        when: フロー「正常系（脚注を含むセルの並べ替え・絞り込み・コピー）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（列の値を選んで絞り込む）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（表を Markdown でコピーする）]
+        type: references
+        when: フロー「正常系（脚注を含むセルの並べ替え・絞り込み・コピー）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（表を Markdown でコピーする）」の手順と期待値に一致するかを確認する。
   - name: 正常系（はみ出す表を既定で留めない）
     summary: '`config.table.pin_default` を指定しない（既定の `false`）とき、`data-pin` の無いはみ出す表は描いた直後にどの列も留めず、`data-pin` のある表はその列だけを留める'
     setup:
@@ -10635,7 +11152,10 @@ flows:
       - 3 つ目の表の `物理名` の列のボタンだけの `aria-pressed` が `true` で、`物理名` の列のセルの `position` の計算値が `sticky`、`No` の列は `sticky` でない
     test: test_normal_when_table_not_pinned_by_default
     refs:
-      - SC-472-73#scenarios[正常シナリオ（はみ出す表を既定で留めない）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（はみ出す表を既定で留めない）]
+        type: references
+        when: フロー「正常系（はみ出す表を既定で留めない）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（はみ出す表を既定で留めない）」の手順と期待値に一致するかを確認する。
   - name: 正常系（比較元でフロントマターの変更を色分けする）
     summary: 比較元と本文の先頭のフロントマターが違うとき、機能 `frontmatter` がオフなら変更・削除したフロントマターを本文の先頭に差し込み、オンなら既にある表示を差分のブロックで包む
     setup:
@@ -10670,8 +11190,14 @@ flows:
       - 比較元と本文のフロントマターが同じとき、`mdmark-diff-block` が無く、オンのときの `details.mdmark-frontmatter` は差分のブロックに包まれていない
     test: test_normal_when_base_markdown_frontmatter_changed
     refs:
-      - SC-472-55#scenarios[正常シナリオ（描いた結果の上でフロントマターの変更を色分けする）]
-      - SC-472-55#scenarios[正常シナリオ（フロントマターを表示する文書で変更を色分けする）]
+      - to: SC-472-55
+        item: scenarios[正常シナリオ（描いた結果の上でフロントマターの変更を色分けする）]
+        type: references
+        when: フロー「正常系（比較元でフロントマターの変更を色分けする）」を変えるときに、シナリオ『文書の差分を確認する』の「正常シナリオ（描いた結果の上でフロントマターの変更を色分けする）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-55
+        item: scenarios[正常シナリオ（フロントマターを表示する文書で変更を色分けする）]
+        type: references
+        when: フロー「正常系（比較元でフロントマターの変更を色分けする）」を変えるときに、シナリオ『文書の差分を確認する』の「正常シナリオ（フロントマターを表示する文書で変更を色分けする）」の手順と期待値に一致するかを確認する。
   - name: 異常系（範囲の外の map の図が読み取れない行を持つ）
     summary: GitHub の Mermaid でも読み取れない行を持つ純粋な Mermaid は、範囲の中と同じ記載の警告と、読み取れた部分の map の図を描く
     setup:
@@ -10842,7 +11368,10 @@ flows:
       - 2 つ目のシーケンス図の前の記載の警告に、`changes` を使用できない図の種類である旨の `map_invalid_value` が 1 件あり、メッセージに色とバッジが無い
     test: test_normal_when_map_planned_changes
     refs:
-      - SC-472-8#scenarios[正常シナリオ（計画した変更を示す）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（計画した変更を示す）]
+        type: references
+        when: フロー「正常系（map の計画した変更を描く）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（計画した変更を示す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の図を SVG・PNG に書き出す）
     summary: パネルの書き出すボタンのメニューで、今の開閉のまま等倍の図の全体を、外部の資源を持たない SVG と 2 倍の PNG にして保存させる
     setup:
@@ -10880,7 +11409,10 @@ flows:
       - 角で大きさを変えたグループと、縁かタイトルの行で動かしたグループは、書き出した SVG でも変えた大きさと位置で描かれる
     test: test_normal_when_map_exported
     refs:
-      - SC-472-8#scenarios[正常シナリオ（図を SVG・PNG に書き出す）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（図を SVG・PNG に書き出す）]
+        type: references
+        when: フロー「正常系（map の図を SVG・PNG に書き出す）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（図を SVG・PNG に書き出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の一覧の表示に切り替える）
     summary: パネルの一覧の表示のボタンで、構成図とシーケンス図をキーボードと読み上げで辿れる一覧に切り替え、図の表示に戻す
     setup:
@@ -10916,7 +11448,10 @@ flows:
       - もう一度押すと一覧が無くなって図が表示され、図の倍率・位置・開閉が切り替える前と同じ
     test: test_normal_when_map_list_view
     refs:
-      - SC-472-8#scenarios[正常シナリオ（一覧の表示で読む）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（一覧の表示で読む）]
+        type: references
+        when: フロー「正常系（map の一覧の表示に切り替える）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（一覧の表示で読む）」の手順と期待値に一致するかを確認する。
   - name: 異常系（map の図を PNG にできない）
     summary: PNG の canvas を作れないときに保存せず、SVG での書き出しを案内する
     setup:
@@ -10946,7 +11481,10 @@ flows:
       - 例外がページの外へ投げられず、図の倍率・位置・選択が変わらない
     test: test_error_when_map_png_unavailable
     refs:
-      - SC-472-8#scenarios[正常シナリオ（図を SVG・PNG に書き出す）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（図を SVG・PNG に書き出す）]
+        type: references
+        when: フロー「異常系（map の図を PNG にできない）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（図を SVG・PNG に書き出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のグループの大きさを変える）
     summary: グループの右下の角のドラッグと矢印キーでグループの大きさを変え、左・右・下の縁のドラッグでグループを動かし、大きさを文書のキーの状態に保つ
     setup:
@@ -10986,7 +11524,10 @@ flows:
       - 同じ `documentKey` でもう一度 mount しても、変えた大きさと動かした位置のまま描かれ、Markdown は変わらない。大きさを変えただけでも「配置と選択を元に戻す」が押せ、押すと全てのグループが自動配置の大きさに戻る
     test: test_normal_when_map_group_resized
     refs:
-      - SC-472-8#scenarios[正常シナリオ（グループの大きさを変える）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（グループの大きさを変える）]
+        type: references
+        when: フロー「正常系（map のグループの大きさを変える）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（グループの大きさを変える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の図を全画面で操作する）
     summary: 全画面のモーダルに複製した map の図にも、通常の表示と同じ map の操作を付け、全画面で変えた開閉・配置・グループの大きさを元の図と共有する
     setup:
@@ -11021,7 +11562,10 @@ flows:
       - 閉じた後、モーダルのために付けた操作と受け取りが解除され、元の図の操作は開く前と同じに動く
     test: test_normal_when_map_fullscreen
     refs:
-      - SC-472-42#scenarios[正常シナリオ（全画面で map の図を操作する）]
+      - to: SC-472-42
+        item: scenarios[正常シナリオ（全画面で map の図を操作する）]
+        type: references
+        when: フロー「正常系（map の図を全画面で操作する）」を変えるときに、シナリオ『図を拡大・縮小・移動する』の「正常シナリオ（全画面で map の図を操作する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の線の長い文字とデータの印）
     summary: 線より長い線のラベルを線の横に置き、データの印を線ごとの形状・色・速さと設定の塗り方で、ラベルとノードの下に流す
     setup:
@@ -11058,7 +11602,10 @@ flows:
       - '`map.packets` に `{ fill: "glow", palette: "vivid" }` を指定した後、印の塗り方が `glow`、色が色合い `vivid` の CSS 変数の色で、外側の光を含めた大きさが `tinted` のときと同じ'
     test: test_normal_when_map_wire_label_and_packets
     refs:
-      - SC-472-8#scenarios[正常シナリオ（ノードを選んで強調する）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（ノードを選んで強調する）]
+        type: references
+        when: フロー「正常系（map の線の長い文字とデータの印）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（ノードを選んで強調する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（ボタンと欄を出さずに差分を出す）
     summary: '`diffControls: false` で、「変更表示」と選ぶ欄を配置せず、描いた時点で一番新しい 2 つのリビジョンの差分を出す'
     setup:
@@ -11158,8 +11705,14 @@ flows:
       - 素材 2 で開いたダイアログは `p.mdmark-media-modal-caption` を持たず、閉じるボタン（`aria-label="再生を閉じる"`）の後に閉じて、フォーカスが素材 2 のボタン
     test: test_normal_when_media_modal_opened
     refs:
-      - SC-801-1#scenarios[正常シナリオ]
-      - SC-801-1#scenarios[正常シナリオ（キーで開いて閉じるボタンで閉じる）]
+      - to: SC-801-1
+        item: scenarios[正常シナリオ]
+        type: references
+        when: フロー「正常系（動画を再生のダイアログで再生する）」を変えるときに、シナリオ『動画と音声をモーダルで再生する』の「正常シナリオ」の手順と期待値に一致するかを確認する。
+      - to: SC-801-1
+        item: scenarios[正常シナリオ（キーで開いて閉じるボタンで閉じる）]
+        type: references
+        when: フロー「正常系（動画を再生のダイアログで再生する）」を変えるときに、シナリオ『動画と音声をモーダルで再生する』の「正常シナリオ（キーで開いて閉じるボタンで閉じる）」の手順と期待値に一致するかを確認する。
   - name: 正常系（音声を再生のダイアログで再生する）
     summary: 音声の再生のボタンで開いたダイアログを背景で閉じ、画像のライトボックスの切り替えの並びに動画・音声を含めない
     setup:
@@ -11192,8 +11745,14 @@ flows:
       - '`a.png` で開いたライトボックスの枚数が `1 / 2` で、右の矢印キーの後に `b.png`'
     test: test_normal_when_media_modal_audio
     refs:
-      - SC-801-1#scenarios[正常シナリオ（音声）]
-      - SC-801-1#scenarios[正常シナリオ（画像の切り替えの並び）]
+      - to: SC-801-1
+        item: scenarios[正常シナリオ（音声）]
+        type: references
+        when: フロー「正常系（音声を再生のダイアログで再生する）」を変えるときに、シナリオ『動画と音声をモーダルで再生する』の「正常シナリオ（音声）」の手順と期待値に一致するかを確認する。
+      - to: SC-801-1
+        item: scenarios[正常シナリオ（画像の切り替えの並び）]
+        type: references
+        when: フロー「正常系（音声を再生のダイアログで再生する）」を変えるときに、シナリオ『動画と音声をモーダルで再生する』の「正常シナリオ（画像の切り替えの並び）」の手順と期待値に一致するかを確認する。
   - name: 正常系（再生のボタンを印刷する）
     summary: 印刷では再生のボタンのラベルとキャプションを本文の文字で出し、再生のアイコンとダイアログを出さない
     setup:
@@ -11222,7 +11781,10 @@ flows:
       - '表の行に改ページを回避する指定（`break-inside: avoid`）が該当している'
     test: test_normal_when_media_open_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（モーダルにした動画を印刷に出す）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（モーダルにした動画を印刷に出す）]
+        type: references
+        when: フロー「正常系（再生のボタンを印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（モーダルにした動画を印刷に出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（動画の大きさを変える）
     summary: 動画の右下の角のリサイズハンドルのドラッグ・上下キーで、縦横の比を保って動画の幅を変え、変えた幅を文書のキーの状態に保ち、ダブルクリックで開いた直後の大きさに戻す
     setup:
@@ -11329,7 +11891,10 @@ flows:
       - 描く先の要素の幅を 1 つ目の表がはみ出す 320px にし、表を左端と右端まで横にスクロールしたどちらでも、ボタンが表を囲む要素の右上（見出し行の中）に見えていて押せる
     test: test_normal_when_table_menu_opened
     refs:
-      - SC-472-73#scenarios[正常シナリオ（表のメニュー）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（表のメニュー）]
+        type: references
+        when: フロー「正常系（表のメニュー）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（表のメニュー）」の手順と期待値に一致するかを確認する。
   - name: 正常系（細かいポインターの列の幅のつまみ）
     summary: ポインターが細かい画面でも、列の幅のつまみの押せる範囲を幅・高さとも 24px にする
     setup:
@@ -11360,7 +11925,10 @@ flows:
       - axe-core の `target-size` の違反が 0 件
     test: test_normal_when_column_resize_handle_target_size
     refs:
-      - SC-472-73#scenarios[正常シナリオ（列の幅のつまみの押せる範囲）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（列の幅のつまみの押せる範囲）]
+        type: references
+        when: フロー「正常系（細かいポインターの列の幅のつまみ）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（列の幅のつまみの押せる範囲）」の手順と期待値に一致するかを確認する。
   - name: 正常系（読者が折り返しを切り替える）
     summary: コードブロックとファイルツリーの帯の折り返しのボタンで、ブロックごとに折り返す・折り返さないを切り替える
     setup:
@@ -11402,8 +11970,14 @@ flows:
       - 印刷の媒体では、折り返しのボタンが表示されていない
     test: test_normal_when_wrap_toggled
     refs:
-      - SC-472-17#scenarios[正常シナリオ（読者が折り返しを切り替える）]
-      - SC-472-20#scenarios[正常シナリオ（読者がファイルツリーの折り返しを切り替える）]
+      - to: SC-472-17
+        item: scenarios[正常シナリオ（読者が折り返しを切り替える）]
+        type: references
+        when: フロー「正常系（読者が折り返しを切り替える）」を変えるときに、シナリオ『コードブロックを飾る』の「正常シナリオ（読者が折り返しを切り替える）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-20
+        item: scenarios[正常シナリオ（読者がファイルツリーの折り返しを切り替える）]
+        type: references
+        when: フロー「正常系（読者が折り返しを切り替える）」を変えるときに、シナリオ『ステップ・ファイルツリー・バッジで本文を組む』の「正常シナリオ（読者がファイルツリーの折り返しを切り替える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（設定で既定を折り返す）
     summary: '`config.code.wrap` が `true` のとき、マーカーの無いコードブロックとファイルツリーも描いた直後に折り返す'
     setup:
@@ -11435,7 +12009,10 @@ flows:
       - '`config` が `{ code: { wrap: "yes" } }` のときは値を無視し、どちらも折り返さずに描き、例外を投げない'
     test: test_normal_when_wrap_default_from_config
     refs:
-      - SC-472-17#scenarios[正常シナリオ（設定で既定を折り返すにする）]
+      - to: SC-472-17
+        item: scenarios[正常シナリオ（設定で既定を折り返すにする）]
+        type: references
+        when: フロー「正常系（設定で既定を折り返す）」を変えるときに、シナリオ『コードブロックを飾る』の「正常シナリオ（設定で既定を折り返すにする）」の手順と期待値に一致するかを確認する。
   - name: 正常系（音声の再生バーを見切れずに出す）
     summary: 本文の音声の図で、ブラウザの再生バーの高さの全体を図の中に出す
     setup:
@@ -11463,7 +12040,10 @@ flows:
       - 動画の図の大きさとリサイズハンドルの位置が、音声の修正の前と同じ
     test: test_normal_when_audio_bar_fully_shown
     refs:
-      - SC-472-67#scenarios[正常シナリオ（音声の再生バーの全体を出す）]
+      - to: SC-472-67
+        item: scenarios[正常シナリオ（音声の再生バーの全体を出す）]
+        type: references
+        when: フロー「正常系（音声の再生バーを見切れずに出す）」を変えるときに、シナリオ『画像・動画・音声を配置する』の「正常シナリオ（音声の再生バーの全体を出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（列の中身が隣の列に重ならない）
     summary: 折り返さない列を一番長い行の幅以上で描き、折り返す列も一番長い半角の単語の幅より狭くせず、つまみで狭めてもセルの中身を隣の列にはみ出させない
     setup:
@@ -11497,7 +12077,10 @@ flows:
       - 列の幅の合計が描く先の要素の幅を超える表は、表の `scrollWidth` が `clientWidth` より大きく、`document.documentElement.scrollWidth` が `clientWidth` 以下
     test: test_normal_when_cell_content_stays_in_column
     refs:
-      - SC-472-73#scenarios[正常シナリオ（列の中身が隣の列に重ならない）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（列の中身が隣の列に重ならない）]
+        type: references
+        when: フロー「正常系（列の中身が隣の列に重ならない）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（列の中身が隣の列に重ならない）」の手順と期待値に一致するかを確認する。
   - name: 正常系（スマホの幅でテーブル設定を開く）
     summary: 画面の幅が 48rem 未満のとき、テーブル設定のパネルの高さを画面の高さの 25% までにし、列の一覧をパネルの中でスクロールさせる
     setup:
@@ -11530,7 +12113,10 @@ flows:
       - '`document.documentElement.scrollWidth` が `clientWidth` 以下'
     test: test_normal_when_settings_opened_in_phone_width
     refs:
-      - SC-472-73#scenarios[正常シナリオ（スマホの幅でテーブル設定を開く）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（スマホの幅でテーブル設定を開く）]
+        type: references
+        when: フロー「正常系（スマホの幅でテーブル設定を開く）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（スマホの幅でテーブル設定を開く）」の手順と期待値に一致するかを確認する。
   - name: 正常系（document に取り付ける前に描いた表のつまみの値）
     summary: document に取り付ける前の要素へ描いた表でも、取り付けた後と見える幅が変わった後に、全ての列のつまみの値を有限の数で更新する
     setup:
@@ -11566,7 +12152,10 @@ flows:
       - 取り付けた後と 600px へ狭めた後のどちらでも、axe-core の `aria-valid-attr-value` の違反が 0 件
     test: test_normal_when_rendered_before_attached
     refs:
-      - SC-472-73#scenarios[正常シナリオ（document に取り付ける前に描いた表のつまみ）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（document に取り付ける前に描いた表のつまみ）]
+        type: references
+        when: フロー「正常系（document に取り付ける前に描いた表のつまみの値）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（document に取り付ける前に描いた表のつまみ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（タブ名の並びがはみ出す）
     summary: タブ名の並びを折り返さず並びの中で横にスクロールさせ、URL の ID・同じ組の切り替え・キーで選んだタブを並びの見える範囲へ入れ、縦のスクロール位置は動かさない
     setup:
@@ -11607,9 +12196,18 @@ flows:
       - 2 つ目の並びの `data-dir="end"` のボタンを押すと、並びの `scrollLeft` が増え、`data-dir="start"` のボタンが `hidden` を持たなくなり、選んだタブとフォーカスは変わらない
     test: test_normal_when_tablist_overflows
     refs:
-      - SC-472-23#scenarios[正常シナリオ（タブ名の並びが横幅に入りきらない）]
-      - '#constraints[タブの操作]'
-      - '#constraints[URL の ID でタブの中へ移る]'
+      - to: SC-472-23
+        item: scenarios[正常シナリオ（タブ名の並びが横幅に入りきらない）]
+        type: references
+        when: フロー「正常系（タブ名の並びがはみ出す）」を変えるときに、シナリオ『タブを切り替える』の「正常シナリオ（タブ名の並びが横幅に入りきらない）」の手順と期待値に一致するかを確認する。
+      - to: IF-472-35
+        item: constraints[タブの操作]
+        type: requires
+        when: フロー「正常系（タブ名の並びがはみ出す）」を変えるときに、制約「タブの操作」に従っているかを確認する。
+      - to: IF-472-35
+        item: constraints[URL の ID でタブの中へ移る]
+        type: requires
+        when: フロー「正常系（タブ名の並びがはみ出す）」を変えるときに、制約「URL の ID でタブの中へ移る」に従っているかを確認する。
   - name: 正常系（配置の無い時点で描いたタブ名の並び）
     summary: document に取り付ける前の要素と閉じた折りたたみの中で選んだタブを、取り付けた・開いたときに並びの見える範囲へ入れる
     setup:
@@ -11646,9 +12244,18 @@ flows:
       - 取り付けた後と開いた後のどちらも、画面全体の `scrollY` が変わらない
     test: test_normal_when_tablist_rendered_before_laid_out
     refs:
-      - SC-472-23#scenarios[正常シナリオ（タブ名の並びが横幅に入りきらない）]
-      - SC-472-23#scenarios[正常シナリオ（折りたたみに入れたタブ）]
-      - '#constraints[タブの操作]'
+      - to: SC-472-23
+        item: scenarios[正常シナリオ（タブ名の並びが横幅に入りきらない）]
+        type: references
+        when: フロー「正常系（配置の無い時点で描いたタブ名の並び）」を変えるときに、シナリオ『タブを切り替える』の「正常シナリオ（タブ名の並びが横幅に入りきらない）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-23
+        item: scenarios[正常シナリオ（折りたたみに入れたタブ）]
+        type: references
+        when: フロー「正常系（配置の無い時点で描いたタブ名の並び）」を変えるときに、シナリオ『タブを切り替える』の「正常シナリオ（折りたたみに入れたタブ）」の手順と期待値に一致するかを確認する。
+      - to: IF-472-35
+        item: constraints[タブの操作]
+        type: requires
+        when: フロー「正常系（配置の無い時点で描いたタブ名の並び）」を変えるときに、制約「タブの操作」に従っているかを確認する。
   - name: 正常系（タブ名の並びを折り返す指定）
     summary: '`data-wrap` のタブ群だけ並びを折り返して端のボタンを配置せず、指定の無いタブ群は横にスクロールさせる'
     setup:
@@ -11681,8 +12288,14 @@ flows:
       - '`End` を押した後、1 つ目の `第 7 章` の `aria-selected` が `true` で、1 つ目の並びの `scrollLeft` が 0、`el` の `scrollWidth` は `clientWidth` を超えない'
     test: test_normal_when_tablist_wrap_specified
     refs:
-      - SC-472-23#scenarios[正常シナリオ（折り返す指定のタブ）]
-      - '#constraints[タブの操作]'
+      - to: SC-472-23
+        item: scenarios[正常シナリオ（折り返す指定のタブ）]
+        type: references
+        when: フロー「正常系（タブ名の並びを折り返す指定）」を変えるときに、シナリオ『タブを切り替える』の「正常シナリオ（折り返す指定のタブ）」の手順と期待値に一致するかを確認する。
+      - to: IF-472-35
+        item: constraints[タブの操作]
+        type: requires
+        when: フロー「正常系（タブ名の並びを折り返す指定）」を変えるときに、制約「タブの操作」に従っているかを確認する。
   - name: 正常系（動画と画像を画面の高さに収める）
     summary: 再生バーを持つ動画と本文の画像を画面の高さの割合に収め、`{width=…}` の無い動画と画像は元の大きさより引き延ばさない
     setup:
@@ -11715,9 +12328,18 @@ flows:
       - 印刷のメディアでは、動画と画像の計算値の `max-height` が `none`
     test: test_normal_when_media_fit_to_viewport_height
     refs:
-      - SC-472-67#scenarios[正常シナリオ（動画と画像を画面の高さに収める）]
-      - SC-472-67#scenarios[正常シナリオ（元の大きさより引き延ばさない）]
-      - SC-472-67#scenarios[正常シナリオ（幅の指定と高さの上限を組み合わせる）]
+      - to: SC-472-67
+        item: scenarios[正常シナリオ（動画と画像を画面の高さに収める）]
+        type: references
+        when: フロー「正常系（動画と画像を画面の高さに収める）」を変えるときに、シナリオ『画像・動画・音声を配置する』の「正常シナリオ（動画と画像を画面の高さに収める）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-67
+        item: scenarios[正常シナリオ（元の大きさより引き延ばさない）]
+        type: references
+        when: フロー「正常系（動画と画像を画面の高さに収める）」を変えるときに、シナリオ『画像・動画・音声を配置する』の「正常シナリオ（元の大きさより引き延ばさない）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-67
+        item: scenarios[正常シナリオ（幅の指定と高さの上限を組み合わせる）]
+        type: references
+        when: フロー「正常系（動画と画像を画面の高さに収める）」を変えるときに、シナリオ『画像・動画・音声を配置する』の「正常シナリオ（幅の指定と高さの上限を組み合わせる）」の手順と期待値に一致するかを確認する。
   - name: 正常系（文書のキーで別の文書へ移って戻る）
     summary: '`documentKey` を指定して別の文書へ移って戻ると、読者が変えたセクション・details の範囲・組の無いタブ・コードの行の畳み・ファイルツリーのフォルダ・map の図の開閉・図の表示する枠の高さ・動画の大きさと表の並べ替え・絞り込み・列の幅が戻る'
     setup:
@@ -11835,7 +12457,10 @@ flows:
       - 状態の列の絞り込みの選択肢の並びは、`sort_order` を記載しない表と同じ
     test: test_normal_when_table_sort_order
     refs:
-      - SC-472-73#scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
+        type: references
+        when: フロー「正常系（値ごとの並べ替えの順）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（値ごとの並べ替えの順を指定する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（背景だけを透明・半透明にする）
     summary: 利用側が `--mdmark-color-bg` だけを透明・半透明にすると、`--mdmark-color-bg-opaque` はテーマの既定の背景色か、既定の背景色に重ねた色になり、浮く部品が透けない
     setup:
@@ -11869,7 +12494,10 @@ flows:
       - '`rgba(0, 0, 0, 0.2)` のとき、el の `--mdmark-color-bg-opaque` の計算値と図のツールチップの背景色の計算値が `rgb(204, 204, 204)`'
     test: test_normal_when_bg_transparent_only
     refs:
-      - SC-472-25#scenarios[正常シナリオ（背景を透明にして浮く部品と留まる部品を出す）]
+      - to: SC-472-25
+        item: scenarios[正常シナリオ（背景を透明にして浮く部品と留まる部品を出す）]
+        type: references
+        when: フロー「正常系（背景だけを透明・半透明にする）」を変えるときに、シナリオ『テーマを上書きする』の「正常シナリオ（背景を透明にして浮く部品と留まる部品を出す）」の手順と期待値に一致するかを確認する。
   - name: 異常系（map の部品を読み込めない）
     summary: map の部品のモジュールを読み込めないとき、map が描く種類の mermaid のコードブロックの前に通知ブロックを配置し、コードブロックのまま残す
     setup:
@@ -11901,7 +12529,10 @@ flows:
       - '`console.error` の記録が 1 件以上ある'
     test: test_error_when_map_module_not_found
     refs:
-      - SC-472-11#scenarios[異常シナリオ（map の部品を読み込めない）]
+      - to: SC-472-11
+        item: scenarios[異常シナリオ（map の部品を読み込めない）]
+        type: references
+        when: フロー「異常系（map の部品を読み込めない）」を変えるときに、シナリオ『mermaidの図を描く』の「異常シナリオ（map の部品を読み込めない）」の手順と期待値に一致するかを確認する。
   - name: 正常系（ビューの値ごとの並べ替えの順）
     summary: ビューのマーカーの `columns.{列名}.sort_order` の列は、表形式のビューで番号の順に並べ、番号の無い値を向きによらず末尾に並べる
     setup:
@@ -11937,7 +12568,10 @@ flows:
       - ビューの範囲の上に記載の警告が無い
     test: test_normal_when_view_sort_order
     refs:
-      - SC-472-29#scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
+      - to: SC-472-29
+        item: scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
+        type: references
+        when: フロー「正常系（ビューの値ごとの並べ替えの順）」を変えるときに、シナリオ『ビューで項目を確認する』の「正常シナリオ（値ごとの並べ替えの順を指定する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（狭い幅で余白の列を本文に重ねる）
     summary: 描く先の要素の幅がしきい値より狭いとき、余白の列を幅 0 にして余白のマーカーを本文の列の右端の内側に出し、広げると余白の列を戻す
     setup:
@@ -11976,7 +12610,10 @@ flows:
       - ページに横スクロールが出ない
     test: test_normal_when_margin_overlaid_on_narrow
     refs:
-      - SC-472-80#scenarios[正常シナリオ（狭い幅で余白のマーカーから移る）]
+      - to: SC-472-80
+        item: scenarios[正常シナリオ（狭い幅で余白のマーカーから移る）]
+        type: references
+        when: フロー「正常系（狭い幅で余白の列を本文に重ねる）」を変えるときに、シナリオ『選んだ箇所にコメントする』の「正常シナリオ（狭い幅で余白のマーカーから移る）」の手順と期待値に一致するかを確認する。
   - name: 正常系（表のセルの中の長い行内のコードを折り返す）
     summary: 表のセルの中の、折り返す最大の長さより長い行内のコードに、区切りの記号の後ろか最大の長さで折り返す位置を入れ、列を折り返した後の幅で決める
     setup:
@@ -12011,7 +12648,10 @@ flows:
       - 1 行目の値を選んでコピーした文字列が、元の 120 文字のパスと同じ（改行・空白を含まない）
     test: test_normal_when_table_code_wrapped
     refs:
-      - SC-472-73#scenarios[正常シナリオ（セルの中の長い行内のコードを折り返す）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（セルの中の長い行内のコードを折り返す）]
+        type: references
+        when: フロー「正常系（表のセルの中の長い行内のコードを折り返す）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（セルの中の長い行内のコードを折り返す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（再生を始めない指定で再生のダイアログを開く）
     summary: '`mediaAutoplay` の戻り値が `false` の間は再生を始めずにダイアログを開き、戻り値を `true` に切り替えた後は開いたダイアログで再生を始める'
     setup:
@@ -12053,7 +12693,10 @@ flows:
       - '`mediaAutoplay` を呼んだ回数が、ボタンを押した回数と同じ 2'
     test: test_normal_when_media_autoplay_off
     refs:
-      - SC-801-1#scenarios[正常シナリオ（利用側が再生を始めない指定をした）]
+      - to: SC-801-1
+        item: scenarios[正常シナリオ（利用側が再生を始めない指定をした）]
+        type: references
+        when: フロー「正常系（再生を始めない指定で再生のダイアログを開く）」を変えるときに、シナリオ『動画と音声をモーダルで再生する』の「正常シナリオ（利用側が再生を始めない指定をした）」の手順と期待値に一致するかを確認する。
   - name: 異常系（再生の開始の指定が例外を投げる）
     summary: '`mediaAutoplay` が例外を投げたときは、再生を始めずにダイアログを開いて `console.error` に出す'
     setup:
@@ -12137,7 +12780,10 @@ flows:
       - 最初に描いたとき、根が表示する枠の横の中央にあり、記載の警告が無い
     test: test_normal_when_map_mindmap_radial
     refs:
-      - SC-472-8#scenarios[正常シナリオ（マインドマップを根を中央に配置する配置で描く）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（マインドマップを根を中央に配置する配置で描く）]
+        type: references
+        when: フロー「正常系（map のマインドマップを根を中央に配置する配置で描く）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（マインドマップを根を中央に配置する配置で描く）」の手順と期待値に一致するかを確認する。
   - name: 異常系（map の arrange の記載の誤り）
     summary: マインドマップの `arrange` の知らない値と、マインドマップでない図の `arrange` を記載の警告にし、既定で描く
     setup:
@@ -12165,7 +12811,10 @@ flows:
       - flowchart の図の枠の前の記載の警告に、`arrange` はマインドマップだけに適用することとマーカーから削除する修正の方法を持つ項目があり、flowchart のノードの位置が `arrange` を持たないときと同じ
     test: test_error_when_map_arrange_invalid
     refs:
-      - SC-472-8#scenarios[異常シナリオ（マインドマップの配置の指定が知らない値）]
+      - to: SC-472-8
+        item: scenarios[異常シナリオ（マインドマップの配置の指定が知らない値）]
+        type: references
+        when: フロー「異常系（map の arrange の記載の誤り）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「異常シナリオ（マインドマップの配置の指定が知らない値）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map のマインドマップの項目を最初に表示する）
     summary: 印の `focus` で、閉じた祖先を開いてその項目を表示する枠の中へスクロールし、クエリ文字列の `map-{図の番号}` は無視する
     setup:
@@ -12195,7 +12844,10 @@ flows:
       - 描いた後も URL のクエリ文字列に `map-1` 以外の値が書き込まれず、sessionStorage に中へ入った記録が無い
     test: test_normal_when_map_mindmap_focused
     refs:
-      - SC-472-8#scenarios[正常シナリオ（マインドマップの項目を最初に表示する）]
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（マインドマップの項目を最初に表示する）]
+        type: references
+        when: フロー「正常系（map のマインドマップの項目を最初に表示する）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（マインドマップの項目を最初に表示する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（2 つの文を横並びで比べる）
     summary: '`mode` が `side-by-side` の compare の範囲を、2 つの文の名前を列の見出しにして左右に並べ、変えたブロックを差分のブロックの色で示す'
     setup:
@@ -12231,7 +12883,10 @@ flows:
       - 本文に `<!--` の文字が無い
     test: test_normal_when_compare_side_by_side
     refs:
-      - SC-928-1#scenarios[正常シナリオ]
+      - to: SC-928-1
+        item: scenarios[正常シナリオ]
+        type: references
+        when: フロー「正常系（2 つの文を横並びで比べる）」を変えるときに、シナリオ『2つの文を見せ方を切り替えて比べる』の「正常シナリオ」の手順と期待値に一致するかを確認する。
   - name: 正常系（2 つの文の見せ方を切り替える）
     summary: '`mode` を記載しない compare の範囲をタブで描き、タブ・見せ方のボタンを押すかキーボードで操作して、タブ・インライン・横並びを切り替える'
     setup:
@@ -12271,8 +12926,14 @@ flows:
       - Enter の後、インラインの見せ方で出て、フォーカスが `インライン` のボタンにあり、`aria-pressed` が `true`
     test: test_normal_when_compare_mode_switched
     refs:
-      - SC-928-1#scenarios[正常シナリオ（見せ方を切り替える）]
-      - SC-928-1#scenarios[正常シナリオ（キーボードで切り替える）]
+      - to: SC-928-1
+        item: scenarios[正常シナリオ（見せ方を切り替える）]
+        type: references
+        when: フロー「正常系（2 つの文の見せ方を切り替える）」を変えるときに、シナリオ『2つの文を見せ方を切り替えて比べる』の「正常シナリオ（見せ方を切り替える）」の手順と期待値に一致するかを確認する。
+      - to: SC-928-1
+        item: scenarios[正常シナリオ（キーボードで切り替える）]
+        type: references
+        when: フロー「正常系（2 つの文の見せ方を切り替える）」を変えるときに、シナリオ『2つの文を見せ方を切り替えて比べる』の「正常シナリオ（キーボードで切り替える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（2 つの文のコードブロックと表を比べる）
     summary: コードブロックは行、表は行を単位に比べ、変えた行だけを差分の色にし、コードブロックの行は色分けの色を重ねる
     setup:
@@ -12306,7 +12967,10 @@ flows:
       - 差分の色を持つコードブロックの行の中に、キーワード・文字列の色分けの要素がある
     test: test_normal_when_compare_code_and_table
     refs:
-      - SC-928-1#scenarios[正常シナリオ（コードブロックと表を比べる）]
+      - to: SC-928-1
+        item: scenarios[正常シナリオ（コードブロックと表を比べる）]
+        type: references
+        when: フロー「正常系（2 つの文のコードブロックと表を比べる）」を変えるときに、シナリオ『2つの文を見せ方を切り替えて比べる』の「正常シナリオ（コードブロックと表を比べる）」の手順と期待値に一致するかを確認する。
   - name: 正常系（狭い幅で 2 つの文を比べる）
     summary: 描く先が 48rem 未満のときは横並びのボタンを出さず、横並びの範囲をインラインで描き、幅が広がると読者が選んでいる見せ方に戻す
     setup:
@@ -12342,7 +13006,10 @@ flows:
       - 1280px で `タブ` を押してから `横並び` を押し、幅を 390px にして 1280px に戻すと、読者が選んだ `横並び` が選ばれ、左右に並ぶ（マーカーの `mode` の値には戻らない）
     test: test_normal_when_compare_narrow
     refs:
-      - SC-928-1#scenarios[正常シナリオ（狭い画面の横並び）]
+      - to: SC-928-1
+        item: scenarios[正常シナリオ（狭い画面の横並び）]
+        type: references
+        when: フロー「正常系（狭い幅で 2 つの文を比べる）」を変えるときに、シナリオ『2つの文を見せ方を切り替えて比べる』の「正常シナリオ（狭い画面の横並び）」の手順と期待値に一致するかを確認する。
   - name: 正常系（同じ 2 つの文を比べる）
     summary: 変えた所が無い 2 つの文は、色を付けずに 1 つだけ描き、`差分なし` を出す
     setup:
@@ -12371,7 +13038,10 @@ flows:
       - 記載の警告が無い
     test: test_normal_when_compare_identical
     refs:
-      - SC-928-1#scenarios[正常シナリオ（2 つの文が同じ）]
+      - to: SC-928-1
+        item: scenarios[正常シナリオ（2 つの文が同じ）]
+        type: references
+        when: フロー「正常系（同じ 2 つの文を比べる）」を変えるときに、シナリオ『2つの文を見せ方を切り替えて比べる』の「正常シナリオ（2 つの文が同じ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（2 つの文を比べる範囲を印刷する）
     summary: 印刷の前にタブの見せ方の範囲は 2 つの文を名前の見出しつきで縦に並べ、横並び・インラインは選んでいる見せ方のまま、見せ方のボタンを出さずに印刷し、印刷の後に戻す
     setup:
@@ -12405,7 +13075,10 @@ flows:
       - '`afterprint` の後、タブの見せ方の範囲は `現状` だけが出ていて、横並びの範囲はインラインで描かれている'
     test: test_normal_when_compare_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（2 つの文を比べる範囲を印刷する）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（2 つの文を比べる範囲を印刷する）]
+        type: references
+        when: フロー「正常系（2 つの文を比べる範囲を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（2 つの文を比べる範囲を印刷する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（2 つの文を比べる記法を解除する）
     summary: 文書のマーカーか設定で機能 `compare` をオフにすると、範囲を普通の Markdown として描く
     setup:
@@ -12436,7 +13109,10 @@ flows:
       - 2 回目の描画も同じ
     test: test_normal_when_compare_disabled
     refs:
-      - SC-472-62#scenarios[正常シナリオ（2 つの文を比べる記法を解除する）]
+      - to: SC-472-62
+        item: scenarios[正常シナリオ（2 つの文を比べる記法を解除する）]
+        type: references
+        when: フロー「正常系（2 つの文を比べる記法を解除する）」を変えるときに、シナリオ『機能のオン・オフを文書で上書きする』の「正常シナリオ（2 つの文を比べる記法を解除する）」の手順と期待値に一致するかを確認する。
   - name: 異常系（文が 2 つでない・記載の警告）
     summary: 区切った文が 2 つでない範囲は、記載の警告を出し、範囲の中身を区切らずに記載した順に描く
     setup:
@@ -12465,7 +13141,10 @@ flows:
       - 見せ方のボタンが無い
     test: test_error_when_compare_not_two_texts
     refs:
-      - SC-928-1#scenarios[異常シナリオ（文が 2 つでない）]
+      - to: SC-928-1
+        item: scenarios[異常シナリオ（文が 2 つでない）]
+        type: references
+        when: フロー「異常系（文が 2 つでない・記載の警告）」を変えるときに、シナリオ『2つの文を見せ方を切り替えて比べる』の「異常シナリオ（文が 2 つでない）」の手順と期待値に一致するかを確認する。
   - name: 異常系（知らない見せ方・記載の警告）
     summary: '`mode` が 3 つの見せ方のどれでもない範囲は、記載の警告を出し、タブの見せ方で描く'
     setup:
@@ -12493,7 +13172,10 @@ flows:
       - '`タブ` のボタンが選ばれ、`横並び`・`インライン` を押すとその見せ方に切り替わる'
     test: test_error_when_compare_unknown_mode
     refs:
-      - SC-928-1#scenarios[異常シナリオ（知らない見せ方）]
+      - to: SC-928-1
+        item: scenarios[異常シナリオ（知らない見せ方）]
+        type: references
+        when: フロー「異常系（知らない見せ方・記載の警告）」を変えるときに、シナリオ『2つの文を見せ方を切り替えて比べる』の「異常シナリオ（知らない見せ方）」の手順と期待値に一致するかを確認する。
   - name: 正常系（狭い幅で目次を出すボタンが本文の文字に重ならない）
     summary: 描く先の要素が狭い場合、本文の最初のブロックが見出し・段落・表のどれでも、目次を出すボタンを本文の文字に重ねない
     setup:
@@ -12528,7 +13210,10 @@ flows:
       - 右寄せの画像を持つ文書で、画像の直後の注意書きの `clear` の計算値が `none` で、注意書きの上端が画像の下端より上にある（画像の横に回り込む）。2 枚目の画像の `clear` の計算値も `none`
     test: test_normal_when_narrow_toggle_not_over_text
     refs:
-      - SC-472-68#scenarios[正常シナリオ（狭い幅で目次を出すボタンが本文の文字に重ならない）]
+      - to: SC-472-68
+        item: scenarios[正常シナリオ（狭い幅で目次を出すボタンが本文の文字に重ならない）]
+        type: references
+        when: フロー「正常系（狭い幅で目次を出すボタンが本文の文字に重ならない）」を変えるときに、シナリオ『目次と見出しのアンカーでセクションへ移る』の「正常シナリオ（狭い幅で目次を出すボタンが本文の文字に重ならない）」の手順と期待値に一致するかを確認する。
   - name: 正常系（上限を超える列を上限の幅に収める）
     summary: 表が見える幅を超える場合、最小の幅が 1 列の幅の上限を超える列のみを上限の幅にして折り返し、ほかの列の幅を変えない
     setup:
@@ -12561,7 +13246,10 @@ flows:
       - 390px で、表の `scrollWidth` が `clientWidth` より大きく、`document.documentElement.scrollWidth` が `clientWidth` 以下
       - 1280px へ広げた後、`説明` の列の幅が `45em` 以上、`補足` の列の幅が `40em` 以上
     refs:
-      - SC-472-73#scenarios[正常シナリオ（上限を超える列を上限の幅に収める）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（上限を超える列を上限の幅に収める）]
+        type: references
+        when: フロー「正常系（上限を超える列を上限の幅に収める）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（上限を超える列を上限の幅に収める）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_column_capped_to_visible_width
   - name: 正常系（上限の幅に収めた列を広げる）
     summary: 狭めた列をつまみで表の見える幅より広げ、幅の指定を解除すると今の上限の幅に戻し、見出しの中身が収まる幅まで狭める
@@ -12599,7 +13287,10 @@ flows:
       - ← キーを 1 回押すと `参照先` の列が押す前より狭くなり、押し続けると `aria-valuemin` の幅で止まる。止まった幅でも、見出しの列名とボタンが折り返さず、`参照先` のどのセルも `scrollWidth` が `clientWidth` 以下
       - どの時点でも `document.documentElement.scrollWidth` が `clientWidth` 以下
     refs:
-      - SC-472-73#scenarios[正常シナリオ（上限の幅に収めた列を広げる）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（上限の幅に収めた列を広げる）]
+        type: references
+        when: フロー「正常系（上限の幅に収めた列を広げる）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（上限の幅に収めた列を広げる）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_capped_column_widened
   - name: 正常系（文書を開き直しても変えた列の幅を保つ）
     summary: '`documentKey` を指定して同じ文書を描くと、読者がつまみで変えた列のみ、変えた幅で描く'
@@ -12645,7 +13336,10 @@ flows:
       - '`destroy` の後に描いても、2 つ目の表の各列の幅が `destroy` の前と同じ（差が 1px 以内）で、`ビートの概要` の列のつまみをダブルクリックすると最初に描いた直後の幅に戻る'
       - sessionStorage を空にした後に描くと、どの列も最初に描いた直後の幅と同じ（差が 1px 以内）
     refs:
-      - SC-472-73#scenarios[正常シナリオ（文書を開き直しても変えた列の幅を保つ）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（文書を開き直しても変えた列の幅を保つ）]
+        type: references
+        when: フロー「正常系（文書を開き直しても変えた列の幅を保つ）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（文書を開き直しても変えた列の幅を保つ）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_column_width_restored
   - name: 正常系（列が変わった表では列の幅を戻さない）
     summary: 記載した時点と列が変わった表は、同じ `documentKey` でも列の幅を置き換えずに描く
@@ -12676,7 +13370,10 @@ flows:
       - 変えた後の文書の 4 列の幅が、`documentKey` を省いて描いた幅と同じ（差が 1px 以内）
       - '`mount` が例外を投げず、表の上に記載の警告が無い'
     refs:
-      - SC-472-73#scenarios[正常シナリオ（列が変わった表では列の幅を戻さない）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（列が変わった表では列の幅を戻さない）]
+        type: references
+        when: フロー「正常系（列が変わった表では列の幅を戻さない）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（列が変わった表では列の幅を戻さない）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_column_width_not_restored_after_columns_changed
   - name: 正常系（上限の幅に収めた列をピン止めする）
     summary: 狭めた列が留まるかを狭める前の幅で判定し、見える幅を超える間は留めず、収まれば狭めた幅のまま留める
@@ -12709,7 +13406,10 @@ flows:
       - 750px で、`説明` の列の幅が表の `clientWidth` の 0.8 倍（差が 2px 以内）で、2 つの表とも `説明` の列のセルの `position` の計算値が `sticky`、ボタンが `is-unpinned` を持たない
       - 1280px で、`説明` の列の幅が `45em` 以上で、2 つの表とも右端までスクロールすると `説明` の列の左端が表の見えている範囲の左端にある
     refs:
-      - SC-472-73#scenarios[正常シナリオ（上限の幅に収めた列をピン止めする）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（上限の幅に収めた列をピン止めする）]
+        type: references
+        when: フロー「正常系（上限の幅に収めた列をピン止めする）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（上限の幅に収めた列をピン止めする）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_capped_column_pinned
   - name: 正常系（列の幅の上限の割合を設定で変える）
     summary: '`config.table.column_max_ratio` を表の見える幅に掛けた幅を上限にし、読み込めない値は既定の 0.8 にする'
@@ -12738,7 +13438,10 @@ flows:
       - '`column_max_ratio` が `1` の場合、`説明`・`参照先`・`補足` の列の幅がそれぞれ表の `clientWidth` と同じ（差が 2px 以内）'
       - '`column_max_ratio` が `0`・`1.5`・`"wide"` の場合と省いた場合、どれも 3 列の幅が表の `clientWidth` の 0.8 倍（差が 2px 以内）'
     refs:
-      - SC-472-73#scenarios[正常シナリオ（列の幅の上限の割合を設定で変える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（列の幅の上限の割合を設定で変える）]
+        type: references
+        when: フロー「正常系（列の幅の上限の割合を設定で変える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（列の幅の上限の割合を設定で変える）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_column_max_ratio_configured
   - name: 正常系（上限の幅に収めると表が収まる）
     summary: 狭めた結果で表が見える幅に収まる場合、余った幅を狭めた列へ戻して表を見える幅に合わせ、境目の幅でも計算を繰り返さない
@@ -12772,7 +13475,10 @@ flows:
       - 見出しにピン止めのボタンが表示されていない
       - 境目の幅とその ±1px の 6 通りとも、幅を変えてから 1 秒以内にページの別のボタンの押下に反応し、列の幅が 2 回以上入れ替わらない
     refs:
-      - SC-472-73#scenarios[正常シナリオ（上限の幅に収めると表が収まる）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（上限の幅に収めると表が収まる）]
+        type: references
+        when: フロー「正常系（上限の幅に収めると表が収まる）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（上限の幅に収めると表が収まる）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_capped_table_fits
   - name: 正常系（表と文字数の多い文書の列の幅を決める）
     summary: 表と文字数の多い文書を描いても、全ての表の列の幅を非機能要件『表と文字数の多い文書の列の幅を決定するまでの時間』の上限の中で決める
@@ -12838,7 +13544,10 @@ flows:
       - 718px では、6 列の表の `説明` を除く列の `td` の中身が 1 行
     test: test_normal_when_long_text_table_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（文字数の多い表を紙の幅に収める）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（文字数の多い表を紙の幅に収める）]
+        type: references
+        when: フロー「正常系（文字数の多い表を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（文字数の多い表を紙の幅に収める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（列の幅を変えた表を印刷する）
     summary: 印刷では、つまみで変えた列の幅を適用せずに表を紙の幅に収め、印刷の後に変えた幅へ戻す
     setup:
@@ -12871,7 +13580,10 @@ flows:
       - '`afterprint` の後、3 つの列の `th` の `offsetWidth` が、`beforeprint` の前と同じ'
     test: test_normal_when_resized_table_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（列の幅を変えた表を紙の幅に収める）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（列の幅を変えた表を紙の幅に収める）]
+        type: references
+        when: フロー「正常系（列の幅を変えた表を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（列の幅を変えた表を紙の幅に収める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（列の多い表を印刷する）
     summary: '印刷では、短い値の列を折り返さないと紙の幅に収まらない表のみを、行ごとの「列名: 値」の段の並びにする'
     setup:
@@ -12910,7 +13622,10 @@ flows:
       - 718px では、24 列の `table` の `break-inside` の計算値が `auto`、本文の `tr` の `break-inside` の計算値が `avoid`
     test: test_normal_when_many_columns_table_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+        type: references
+        when: フロー「正常系（列の多い表を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（列の多い表を紙の幅に収める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（集計の行・長文の列・行の無い列の多い表を印刷する）
     summary: 段に並べた表で、集計の行は値のある列のみ、長文の列は表の幅いっぱい、行の無い表は列名のみを出す
     setup:
@@ -12942,7 +13657,10 @@ flows:
       - 3 つ目の表の 24 個の `th` が表示され、2 行以上に折り返して並んでいる
     test: test_normal_when_many_columns_table_variants_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+        type: references
+        when: フロー「正常系（集計の行・長文の列・行の無い列の多い表を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（列の多い表を紙の幅に収める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（閉じた範囲の中の列の多い表を印刷する）
     summary: 閉じた折り畳み・選ばれていないタブ・閉じたセクションの中の表も、開いた後に測定して紙の幅に収める
     setup:
@@ -12977,7 +13695,10 @@ flows:
       - '`afterprint` の後、`details`・2 つ目のタブの中身・セクションが閉じている'
     test: test_normal_when_many_columns_table_in_closed_range_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+        type: references
+        when: フロー「正常系（閉じた範囲の中の列の多い表を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（列の多い表を紙の幅に収める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（印刷の機能がオフの文書の列の多い表を印刷する）
     summary: 機能 `print` がオフの文書では、折り畳みを開かず、列の多い表は段に並べて紙の幅に収める
     setup:
@@ -13009,7 +13730,10 @@ flows:
       - '`table` の右端が表を包む要素の右端以下（差が 1px 以内）で、`thead` が表示されず、1 行目の 1 つ目と 2 つ目の `td` の上端が同じ'
     test: test_normal_when_many_columns_table_printed_without_print_feature
     refs:
-      - SC-472-58#scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+        type: references
+        when: フロー「正常系（印刷の機能がオフの文書の列の多い表を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（列の多い表を紙の幅に収める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（表の多い文書を印刷する）
     summary: 表の多い文書でも、印刷の前の表の測定で、レイアウトの計算を表の数だけ繰り返さない
     setup:
@@ -13037,7 +13761,9 @@ flows:
       - '`beforeprint` の後、表の中に計測用の要素が残っていない'
     test: test_normal_when_large_table_heavy_document_printed
     refs:
-      - SC-472-58#
+      - to: SC-472-58
+        type: references
+        when: フロー「正常系（表の多い文書を印刷する）」を変えるときに、シナリオ『文書を印刷する』の手順と期待値に一致するかを確認する。
   - name: 正常系（リンクを持つ表を印刷する）
     summary: 印刷でリンクの後ろに併記する URL を折り返し、短い文字のリンクを持つ表を紙の幅に収める
     setup:
@@ -13069,7 +13795,10 @@ flows:
       - 718px では、`table` の `display` の計算値が `table` で、リンクの列の `td` の幅が 10em 以上
     test: test_normal_when_link_table_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（文字数の多い表を紙の幅に収める）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（文字数の多い表を紙の幅に収める）]
+        type: references
+        when: フロー「正常系（リンクを持つ表を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（文字数の多い表を紙の幅に収める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（行見出し・行の詳細・結合したセルを持つ列の多い表を印刷する）
     summary: '「列名: 値」の並びで、行見出しに列名を付け、行の詳細を表の幅いっぱいにし、結合した全ての行と列に値を出す'
     setup:
@@ -13106,7 +13835,10 @@ flows:
       - '`afterprint` の後、2 行目の `列2` と 3 行目の `列4` のセルが表示されず、1 行目の `列2` のセルの `rowSpan` が 2、行の詳細が閉じている'
     test: test_normal_when_header_detail_merged_table_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+        type: references
+        when: フロー「正常系（行見出し・行の詳細・結合したセルを持つ列の多い表を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（列の多い表を紙の幅に収める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（印刷で表の操作を出さない）
     summary: 印刷の媒体で、表の種類と印刷の並びによらず、表の操作のボタンとつまみを出さない
     setup:
@@ -13142,7 +13874,10 @@ flows:
       - '`afterprint` の後、`button.mdmark-table-menu` の `display` の計算値と矩形が `beforeprint` の前と同じ'
     test: test_normal_when_table_controls_hidden_in_print
     refs:
-      - SC-472-58#scenarios[正常シナリオ（表の機能を印刷に出す）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（表の機能を印刷に出す）]
+        type: references
+        when: フロー「正常系（印刷で表の操作を出さない）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（表の機能を印刷に出す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（階層の表を絞り込んで印刷する）
     summary: 印刷で、絞り込みに一致する畳んだ行のみを開き、一致しない行を出さない
     setup:
@@ -13181,7 +13916,10 @@ flows:
       - どちらの幅でも、2 つの表とも、どの行にも無い単語で絞り込んだ印刷で `display` の計算値が `none` でない本文の行が `tr.mdmark-table-empty` のみ
     test: test_normal_when_filtered_tree_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（階層の表を絞り込んで印刷する）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（階層の表を絞り込んで印刷する）]
+        type: references
+        when: フロー「正常系（階層の表を絞り込んで印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（階層の表を絞り込んで印刷する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（印刷の機能がオフの文書の階層の表を印刷する）
     summary: '`print` がオフのとき、畳んだ行と隠した見本を画面と同じく隠したまま印刷する'
     setup:
@@ -13213,7 +13951,10 @@ flows:
       - どちらの幅でも、隠した見本（`.mdmark-tree-example`）の `display` の計算値が `none`
     test: test_normal_when_tree_printed_without_print_feature
     refs:
-      - SC-472-58#scenarios[正常シナリオ（印刷の機能がオフの文書の畳んだ階層の行と隠した見本）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（印刷の機能がオフの文書の畳んだ階層の行と隠した見本）]
+        type: references
+        when: フロー「正常系（印刷の機能がオフの文書の階層の表を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（印刷の機能がオフの文書の畳んだ階層の行と隠した見本）」の手順と期待値に一致するかを確認する。
   - name: 正常系（横に結合したセルの列を隠す・並べ替える）
     summary: 列を隠す・並べ替えるたびに、表示している列の並びで横の結合を決め直す
     setup:
@@ -13254,7 +13995,10 @@ flows:
       - 全ての列を表示して元の順に戻した後と、続けて支店の列で降順に並べ替えて元の並びに戻した後、全てのセルの `hidden`・`colspan`・`rowspan` が描いた直後と同じ
     test: test_normal_when_merged_columns_hidden_and_reordered
     refs:
-      - SC-472-73#scenarios[正常シナリオ（横に結合したセルの列を隠す・並べ替える）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（横に結合したセルの列を隠す・並べ替える）]
+        type: references
+        when: フロー「正常系（横に結合したセルの列を隠す・並べ替える）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（横に結合したセルの列を隠す・並べ替える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（結合した見出しの下の列を隠す）
     summary: 複数の列をまたぐ見出しの `colspan` を、表示している列の数に合わせる
     setup:
@@ -13291,7 +14035,10 @@ flows:
       - 件数と金額を表示した後、`実績` の `th` の `colspan` が `2`
     test: test_normal_when_column_under_merged_header_hidden
     refs:
-      - SC-472-73#scenarios[正常シナリオ（結合した見出しの下の列を隠す）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（結合した見出しの下の列を隠す）]
+        type: references
+        when: フロー「正常系（結合した見出しの下の列を隠す）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（結合した見出しの下の列を隠す）」の手順と期待値に一致するかを確認する。
   - name: 正常系（横に結合したセルの列を隠した表を印刷する）
     summary: 列を隠した・並べ替えた表の印刷で、結合したセルの値を列ごとに正しく出す
     setup:
@@ -13326,8 +14073,14 @@ flows:
       - '`afterprint` の後、全てのセルの `hidden`・`colspan`・`rowspan` が `beforeprint` の前と同じ'
     test: test_normal_when_merged_columns_hidden_table_printed
     refs:
-      - SC-472-58#scenarios[正常シナリオ（表の機能を印刷に出す）]
-      - SC-472-73#scenarios[正常シナリオ（横に結合したセルの列を隠す・並べ替える）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（表の機能を印刷に出す）]
+        type: references
+        when: フロー「正常系（横に結合したセルの列を隠した表を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（表の機能を印刷に出す）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（横に結合したセルの列を隠す・並べ替える）]
+        type: references
+        when: フロー「正常系（横に結合したセルの列を隠した表を印刷する）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（横に結合したセルの列を隠す・並べ替える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（見える幅を戻した後もほかの列の幅を保つ）
     summary: つまみで列を広げた表の見える幅を変えて戻した後と印刷の後に、ほかの列の幅を操作の直後と同じにする
     setup:
@@ -13365,8 +14118,14 @@ flows:
       - 短い値の表の幅の合計が表の見える幅と等しくなる画面の幅の前後 30px を 1px ずつ変えたとき、どの幅でも、続く 2 回の `requestAnimationFrame` での列の幅とピン止めのボタンの `hidden` が同じ
     test: test_normal_when_resized_table_width_restored
     refs:
-      - SC-472-58#scenarios[正常シナリオ（列の幅を変えた表を紙の幅に収める）]
-      - SC-472-73#scenarios[正常シナリオ（表の見える幅が変わったら列の幅を再計算する）]
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（列の幅を変えた表を紙の幅に収める）]
+        type: references
+        when: フロー「正常系（見える幅を戻した後もほかの列の幅を保つ）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（列の幅を変えた表を紙の幅に収める）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（表の見える幅が変わったら列の幅を再計算する）]
+        type: references
+        when: フロー「正常系（見える幅を戻した後もほかの列の幅を保つ）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（表の見える幅が変わったら列の幅を再計算する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の構成図のノードの名前を改行する）
     summary: ラベルの `<br>` の位置で名前を改行し、ノードの高さを表示する行数に合わせる。図の書き出しでも同じにする
     setup:
@@ -13401,8 +14160,14 @@ flows:
       - 書き出した PNG の幅・高さが SVG の `width`・`height` の 2 倍で、`短い<br>名前` のノードの範囲を、SVG を同じ大きさの canvas に描いた画像と比べると、異なる画素が無い
     test: test_normal_when_map_node_label_has_line_breaks
     refs:
-      - '#constraints[map の図]'
-      - '#constraints[map の図の書き出し]'
+      - to: IF-472-35
+        item: constraints[map の図]
+        type: requires
+        when: フロー「正常系（map の構成図のノードの名前を改行する）」を変えるときに、制約「map の図」に従っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map の図の書き出し]
+        type: requires
+        when: フロー「正常系（map の構成図のノードの名前を改行する）」を変えるときに、制約「map の図の書き出し」に従っているかを確認する。
   - name: 正常系（必須の列を持つ階層の表で列の設定を使用する）
     summary: 必須の列の位置によらず、絞り込み・ピン止め・合計・幅・非表示を、指定した列に適用する
     setup:
@@ -13432,7 +14197,10 @@ flows:
       - '`false` を選んだ後、3 つの表の全てで、出ている本文の行が `features.html` のみ（祖先の行を残すのは、キーの列の絞り込みのみ）で、合計の行の `件数` のセルの値が `20`'
     test: test_normal_when_tree_required_with_column_settings
     refs:
-      - SC-472-73#scenarios[正常シナリオ（必須の列を持つ階層の表に列の設定を付ける）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（必須の列を持つ階層の表に列の設定を付ける）]
+        type: references
+        when: フロー「正常系（必須の列を持つ階層の表で列の設定を使用する）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（必須の列を持つ階層の表に列の設定を付ける）」の手順と期待値に一致するかを確認する。
   - name: 正常系（階層の表の型のバッジのコントラスト）
     summary: 選べるテーマの明るい配色とダークの配色で、行を選んだ後も、型のバッジの文字と背景のコントラストを 4.5:1 以上にする
     setup:
@@ -13464,8 +14232,14 @@ flows:
       - '`bool`・`string`・`array`・`object` のバッジの文字の色の計算値が、順に `--mdmark-color-accent-green-text`・`--mdmark-color-accent-yellow-text`・`--mdmark-color-accent-purple-text`・`--mdmark-color-accent-blue-text` の値で、背景の色の計算値が同じ色の名前の `-bg` の値'
     test: test_normal_when_tree_type_badge_contrast
     refs:
-      - SC-472-73#scenarios[正常シナリオ（階層の表の型のバッジを読み取る）]
-      - '#constraints[色のプリセット]'
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（階層の表の型のバッジを読み取る）]
+        type: references
+        when: フロー「正常系（階層の表の型のバッジのコントラスト）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（階層の表の型のバッジを読み取る）」の手順と期待値に一致するかを確認する。
+      - to: IF-472-35
+        item: constraints[色のプリセット]
+        type: requires
+        when: フロー「正常系（階層の表の型のバッジのコントラスト）」を変えるときに、制約「色のプリセット」に従っているかを確認する。
   - name: 正常系（map の構成図の部品で描く図の文字を改行する）
     summary: '`flowchart`・状態遷移図・クラス図・ER 図・アーキテクチャ図・C4 の 5 種類で、名前・ラベル・タイトルを `<br>` の位置で改行し、大きさと位置を行数に合わせる'
     setup:
@@ -13500,8 +14274,14 @@ flows:
       - 'C4 の関係のラベルは `関係の一`・`関係の二 [技術の一`・`技術の二]` の 3 行で、`C4Dynamic` は 1 行目の先頭に `1: ` が付く。配置先のタイトルは `配置の一`・`配置の二［技術の一`・`技術の二］` の 3 行、`System_Boundary` のタイトルは `境界の一`・`境界の二［Software System］` の 2 行'
     test: test_normal_when_map_flow_labels_have_line_breaks
     refs:
-      - SC-472-8#scenarios[正常シナリオ（図の文字を改行する）]
-      - '#constraints[map の文字の改行]'
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（図の文字を改行する）]
+        type: references
+        when: フロー「正常系（map の構成図の部品で描く図の文字を改行する）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（図の文字を改行する）」の手順と期待値に一致するかを確認する。
+      - to: IF-472-35
+        item: constraints[map の文字の改行]
+        type: requires
+        when: フロー「正常系（map の構成図の部品で描く図の文字を改行する）」を変えるときに、制約「map の文字の改行」に従っているかを確認する。
   - name: 正常系（map のシーケンス図の文字を改行する）
     summary: 参加者の名前・メッセージ・ノート・ブロックのタイトルを `<br>` の位置で改行し、行の間隔を行数に合わせる
     setup:
@@ -13534,8 +14314,14 @@ flows:
       - 帯の 1 行目と一覧の項目で、メッセージの改行の位置が空白 1 つになる
     test: test_normal_when_map_sequence_labels_have_line_breaks
     refs:
-      - SC-472-8#scenarios[正常シナリオ（図の文字を改行する）]
-      - '#constraints[map の文字の改行]'
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（図の文字を改行する）]
+        type: references
+        when: フロー「正常系（map のシーケンス図の文字を改行する）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（図の文字を改行する）」の手順と期待値に一致するかを確認する。
+      - to: IF-472-35
+        item: constraints[map の文字の改行]
+        type: requires
+        when: フロー「正常系（map のシーケンス図の文字を改行する）」を変えるときに、制約「map の文字の改行」に従っているかを確認する。
   - name: 正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）
     summary: '`mindmap`・`gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` で、文字を `<br>` の位置で改行か空白にし、大きさと間隔を行数に合わせる'
     setup:
@@ -13569,8 +14355,14 @@ flows:
       - 補足の `layout` のキーに、`<br>` を含む記載のままの文字を指定した項目に、指定した色が付く
     test: test_normal_when_map_axis_labels_have_line_breaks
     refs:
-      - SC-472-8#scenarios[正常シナリオ（図の文字を改行する）]
-      - '#constraints[map の文字の改行]'
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（図の文字を改行する）]
+        type: references
+        when: フロー「正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（図の文字を改行する）」の手順と期待値に一致するかを確認する。
+      - to: IF-472-35
+        item: constraints[map の文字の改行]
+        type: requires
+        when: フロー「正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）」を変えるときに、制約「map の文字の改行」に従っているかを確認する。
   - name: 正常系（改行を持つ map の図を書き出す）
     summary: SVG・PNG でも、図の文字を画面と同じ位置で改行する
     setup:
@@ -13600,8 +14392,14 @@ flows:
       - PNG の幅・高さが SVG の `width`・`height` の 2 倍
     test: test_normal_when_map_line_breaks_exported
     refs:
-      - SC-472-8#scenarios[正常シナリオ（図の文字を改行する）]
-      - '#constraints[map の図の書き出し]'
+      - to: SC-472-8
+        item: scenarios[正常シナリオ（図の文字を改行する）]
+        type: references
+        when: フロー「正常系（改行を持つ map の図を書き出す）」を変えるときに、シナリオ『Mermaidと補足で図を描く』の「正常シナリオ（図の文字を改行する）」の手順と期待値に一致するかを確認する。
+      - to: IF-472-35
+        item: constraints[map の図の書き出し]
+        type: requires
+        when: フロー「正常系（改行を持つ map の図を書き出す）」を変えるときに、制約「map の図の書き出し」に従っているかを確認する。
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。

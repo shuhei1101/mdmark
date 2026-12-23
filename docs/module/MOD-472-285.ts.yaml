@@ -149,7 +149,10 @@ functions:
         mock: なし
         expected: '`0`'
     refs:
-      - IF-472-34#constraints[罫線のフォルダ構成のファイルツリー]
+      - to: IF-472-34
+        item: constraints[罫線のフォルダ構成のファイルツリー]
+        type: requires
+        when: 関数 `countTreeLines` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
     status: planned
   - name: buildPlainFileTrees
     title: 言語が tree でない罫線のコードブロックをファイルツリーにする
@@ -202,7 +205,10 @@ functions:
         mock: なし
         expected: どれも `fence` のままで、前に警告が無い
     refs:
-      - IF-472-34#constraints[罫線のフォルダ構成のファイルツリー]
+      - to: IF-472-34
+        item: constraints[罫線のフォルダ構成のファイルツリー]
+        type: requires
+        when: 関数 `buildPlainFileTrees` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
     status: planned
 lead: '罫線のツリーの読み取りとファイルツリーのマーカーを受け持ち、ファイルツリーの記法を変えるときに参照する。'
 tags:
@@ -219,7 +225,10 @@ constants:
     summary: 罫線でフォルダ構成を記載した行に該当する正規表現。行頭の空白（タブ・空白・`tree` コマンドが縦線の後ろに出す NBSP の U+00A0）と縦線（`│`・`|`）の後に `├── `・`└── `・`|-- `・`` `-- `` が続く行
     value: /^[\t  │|]*(?:├── |└── |\|-- |`-- )/u
     refs:
-      - IF-472-34#constraints[罫線のフォルダ構成のファイルツリー]
+      - to: IF-472-34
+        item: constraints[罫線のフォルダ構成のファイルツリー]
+        type: requires
+        when: 定数 `TREE_LINE_PATTERN` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
     status: planned
   - name: PLAIN_TREE_MIN_LINES
     title: ファイルツリーにする罫線の行の数
@@ -227,7 +236,10 @@ constants:
     summary: '`TREE_LINE_PATTERN` に該当する行がこの数以上ある言語が `tree` でないコードブロックをファイルツリーにする。1 行だけの罫線は説明の中の例としてコードブロックのまま描く'
     value: '2'
     refs:
-      - IF-472-34#constraints[罫線のフォルダ構成のファイルツリー]
+      - to: IF-472-34
+        item: constraints[罫線のフォルダ構成のファイルツリー]
+        type: requires
+        when: 定数 `PLAIN_TREE_MIN_LINES` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
     status: planned
   - name: PLAIN_TREE_EXCLUDED_LANGUAGES
     title: 罫線をファイルツリーにしない言語
@@ -235,5 +247,8 @@ constants:
     summary: 罫線の行を持ってもファイルツリーにしないコードブロックの言語（情報文字列の最初の単語）。`mermaid`・`csv`。言語 `tree`・図の部品・埋め込んだ HTML・map の範囲のコードブロックは、先のコアルールが `fence` でなくしているか `MAP_SOURCE_META` を付けているため、ここに並べない
     value: '["mermaid", "csv"]'
     refs:
-      - IF-472-34#constraints[罫線のフォルダ構成のファイルツリー]
+      - to: IF-472-34
+        item: constraints[罫線のフォルダ構成のファイルツリー]
+        type: requires
+        when: 定数 `PLAIN_TREE_EXCLUDED_LANGUAGES` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
     status: planned

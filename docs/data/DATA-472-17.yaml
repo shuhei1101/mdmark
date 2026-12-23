@@ -4,11 +4,14 @@ title: 'データ: 図と表の番号'
 lead: 図と表の番号のマーカー 1 つの設定。
 datastore: JSON
 fields:
-- key: id
-  title: 図表の ID
-  type: string
-  description: 図表の ID
-  required: true
-  example: 構成
+  - key: id
+    title: 図表の ID
+    type: string
+    description: 図表の ID
+    required: true
+    example: 構成
 refs:
-- ER-477-11#tables[fig]
+  - to: ER-477-11
+    item: tables[fig]
+    type: references
+    when: この設計書を変えるときに、ER 図『図と表の番号のマーカーの設定』のテーブル「fig」と、同じ意味のキーの名前・型が一致するかを確認する。

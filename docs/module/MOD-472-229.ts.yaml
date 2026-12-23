@@ -95,5 +95,8 @@ constants:
     summary: 用語・脚注・注記のツールチップと画面に出さないスクリーンリーダー用の文字の要素を指すセレクタ。表示の状態（開いているか）でなくクラスで決める
     value: "'.mdmark-term-tip, .mdmark-fn-tip, .mdmark-visually-hidden'"
     refs:
-      - CMP-472-61#notes
+      - to: CMP-472-61
+        item: notes
+        type: requires
+        when: 定数 `HIDDEN_TEXT_SELECTOR` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
     status: planned

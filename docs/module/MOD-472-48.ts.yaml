@@ -96,7 +96,9 @@ constants:
     summary: PreToolUse のフックが作業のフォルダの絶対パスを入れる引数の名前
     value: project_dir
     refs:
-      - IF-472-5#
+      - to: IF-472-5
+        type: requires
+        when: 定数 `PROJECT_DIR_ARG` を変えるときに、インターフェース定義『作業のフォルダを引数に入れる』の入出力と制約を満たすかを確認する。
     status: planned
   - name: PROJECT_DIR_ERROR_MESSAGE
     title: 作業のフォルダが無いときの文
@@ -105,7 +107,10 @@ constants:
     summary: '`project_dir` が無い・絶対パスでない・そのフォルダが無いときのツールのエラーの文'
     value: 引数 project_dir が無いか、ある作業のフォルダの絶対パスではありません。mdmark のプラグインを入れた Claude Code のセッションから呼んでください。
     refs:
-      - IF-472-10#exceptions[ツールのエラー（作業のフォルダが無い）]
+      - to: IF-472-10
+        item: exceptions[ツールのエラー（作業のフォルダが無い）]
+        type: requires
+        when: 定数 `PROJECT_DIR_ERROR_MESSAGE` を変えるときに、インターフェース定義『点検する』の例外「ツールのエラー（作業のフォルダが無い）」の条件とメッセージに合うかを確認する。
     status: planned
 functions:
   - name: callTool
@@ -179,7 +184,10 @@ functions:
     callees:
       - MOD-472-49#functions[checkArguments]
     refs:
-      - IF-472-4#constraints[ツールのログ]
+      - to: IF-472-4
+        item: constraints[ツールのログ]
+        type: requires
+        when: 関数 `callTool` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の制約「ツールのログ」を守っているかを確認する。
     status: planned
   - name: runExportHtml
     title: 文書を HTML に書き出す（export_html）
@@ -232,7 +240,9 @@ functions:
     callees:
       - MOD-472-120#functions[exportDocument]
     refs:
-      - IF-472-9#
+      - to: IF-472-9
+        type: requires
+        when: 関数 `runExportHtml` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の入出力と制約を満たすかを確認する。
     status: planned
   - name: runBuildSite
     title: 複数の文書を 1 枚にまとめる（build_site）
@@ -285,7 +295,9 @@ functions:
     callees:
       - MOD-472-121#functions[buildSite]
     refs:
-      - IF-472-13#
+      - to: IF-472-13
+        type: requires
+        when: 関数 `runBuildSite` を変えるときに、インターフェース定義『複数の文書を1枚のHTMLにまとめる』の入出力と制約を満たすかを確認する。
     status: planned
   - name: runCheckTool
     title: 点検する（check）
@@ -347,7 +359,9 @@ functions:
       - MOD-472-110#functions[collectCheckIssues]
       - MOD-472-127#functions[checkMarkdownSource]
     refs:
-      - IF-472-10#
+      - to: IF-472-10
+        type: requires
+        when: 関数 `runCheckTool` を変えるときに、インターフェース定義『点検する』の入出力と制約を満たすかを確認する。
     status: planned
   - name: runListTemplates
     title: CSS のテンプレートの一覧を返却する（list_templates）
@@ -376,7 +390,9 @@ functions:
       - MOD-472-1#functions[resolveTemplatesDir]
       - MOD-472-1#functions[listTemplates]
     refs:
-      - IF-472-1#
+      - to: IF-472-1
+        type: requires
+        when: 関数 `runListTemplates` を変えるときに、インターフェース定義『CSSのテンプレートの一覧を返却する』の入出力と制約を満たすかを確認する。
     status: planned
   - name: runAddTemplate
     title: CSS のテンプレートを登録する（add_template）
@@ -418,7 +434,9 @@ functions:
       - MOD-472-1#functions[resolveTemplatesDir]
       - MOD-472-1#functions[addTemplate]
     refs:
-      - IF-472-2#
+      - to: IF-472-2
+        type: requires
+        when: 関数 `runAddTemplate` を変えるときに、インターフェース定義『CSSのテンプレートを登録する』の入出力と制約を満たすかを確認する。
     status: planned
   - name: runApplyTemplate
     title: CSS のテンプレートを配置する（apply_template）
@@ -460,7 +478,9 @@ functions:
       - MOD-472-1#functions[resolveTemplatesDir]
       - MOD-472-1#functions[applyTemplate]
     refs:
-      - IF-472-3#
+      - to: IF-472-3
+        type: requires
+        when: 関数 `runApplyTemplate` を変えるときに、インターフェース定義『CSSのテンプレートを配置する』の入出力と制約を満たすかを確認する。
     status: planned
   - name: runExportMarkdown
     title: Markdown に書き出すツールを実行する
@@ -482,7 +502,9 @@ functions:
       - MOD-472-364#functions[exportMarkdownFiles]
       - MOD-472-364#functions[writeMarkdownFiles]
     refs:
-      - IF-472-50#
+      - to: IF-472-50
+        type: requires
+        when: 関数 `runExportMarkdown` を変えるときに、インターフェース定義『文書をMarkdownに書き出す』の入出力と制約を満たすかを確認する。
     status: planned
     unit_tests:
       - name: test_run_export_markdown_tool

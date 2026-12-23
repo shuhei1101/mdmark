@@ -69,7 +69,9 @@ functions:
         mock: '`importModule` は reject する。`console.error` を記録する関数で包む'
         expected: '`el` の中にタイトルが `この箇所を表示できません` の通知ブロックがあり、元のエラーで reject する。`console.error` に `view` と URL'
     refs:
-      - IF-472-30#
+      - to: IF-472-30
+        type: requires
+        when: 関数 `mountView` を変えるときに、インターフェース定義『ビューを描く』の入出力と制約を満たすかを確認する。
   - name: mountComments
     title: コメントを付ける公開関数
     container: src/mount-parts.ts
@@ -119,7 +121,9 @@ functions:
         mock: '`importModule` は、引数を記録して削除する関数で解決する `attachComments` を持つモジュールを返却する'
         expected: '`attachComments` が `{ root: el, store, docId, matchIgnore: "「」" }` で呼ばれる'
     refs:
-      - IF-472-27#
+      - to: IF-472-27
+        type: requires
+        when: 関数 `mountComments` を変えるときに、インターフェース定義『コメントを付ける』の入出力と制約を満たすかを確認する。
   - name: attachParts
     title: 描いた文書に部品を付ける
     container: src/mount-parts.ts
@@ -203,9 +207,18 @@ functions:
         mock: 合図で解決する `attachComments`
         expected: '`reloadComments()` が解決し、`reload` は呼ばれず、得た `detach` が 1 回呼ばれる'
     refs:
-      - IF-472-35#exceptions[なし（ビュー・コメントの部品のモジュールを読み込めない）]
-      - IF-472-35#constraints[コメントの再読み込み]
-      - IF-472-35#exceptions[なし（map の部品を読み込めない）]
+      - to: IF-472-35
+        item: exceptions[なし（ビュー・コメントの部品のモジュールを読み込めない）]
+        type: requires
+        when: 関数 `attachParts` を変えるときに、インターフェース定義『文書を描く』の例外「なし（ビュー・コメントの部品のモジュールを読み込めない）」の条件とメッセージに合うかを確認する。
+      - to: IF-472-35
+        item: constraints[コメントの再読み込み]
+        type: requires
+        when: 関数 `attachParts` を変えるときに、インターフェース定義『文書を描く』の制約「コメントの再読み込み」を守っているかを確認する。
+      - to: IF-472-35
+        item: exceptions[なし（map の部品を読み込めない）]
+        type: requires
+        when: 関数 `attachParts` を変えるときに、インターフェース定義『文書を描く』の例外「なし（map の部品を読み込めない）」の条件とメッセージに合うかを確認する。
 lead: 'ビューとコメントの公開関数と、描いた文書に部品を付ける処理を受け持ち、ビューやコメントの呼び出し方を変えるときに参照する。'
 tags:
   - name: topic:ビュー

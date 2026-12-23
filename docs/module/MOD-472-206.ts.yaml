@@ -22,7 +22,10 @@ constants:
     summary: '言語ごとの `transform` の設定。どちらも `sourceType: "module"`・`babelrc: false`・`configFile: false`'
     value: '{ ts: { filename: "range.ts", presets: ["typescript"], plugins: ["transform-modules-commonjs"] }, js: { filename: "range.js", plugins: ["transform-modules-commonjs"] } }'
     refs:
-      - LIB-472-6#catalogs[API].entries[transform]
+      - to: LIB-472-6
+        item: catalogs[API].entries[transform]
+        type: references
+        when: 定数 `TRANSPILE_OPTIONS` を変えるときに、外部ライブラリ『@babel/standalone』にある一覧「API」の項目「transform」の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
 functions:
   - name: runHtmlScripts

@@ -37,7 +37,10 @@ functions:
         mock: なし
         expected: 終了コード 1 の `SetupError`
     refs:
-      - IF-472-12#request
+      - to: IF-472-12
+        item: request
+        type: requires
+        when: 関数 `parseSetArgs` を変えるときに、インターフェース定義『端末の設定を書き込む』の入力と、名前・型・必須の指定が一致するかを確認する。
     status: planned
   - name: writeSettings
     title: 端末の設定を書き込む
@@ -87,7 +90,9 @@ functions:
         mock: なし
         expected: 'コメントの行と `features.callout: false` が残り、`version` が変わらない'
     refs:
-      - IF-472-12#
+      - to: IF-472-12
+        type: requires
+        when: 関数 `writeSettings` を変えるときに、インターフェース定義『端末の設定を書き込む』の入出力と制約を満たすかを確認する。
     status: planned
   - name: writeClaudeEnv
     title: settings.json の env に書き込む
@@ -124,7 +129,10 @@ functions:
         mock: なし
         expected: 偽を返却し、ファイルの更新時刻が変わらない
     refs:
-      - IF-472-12#constraints[settings.json]
+      - to: IF-472-12
+        item: constraints[settings.json]
+        type: requires
+        when: 関数 `writeClaudeEnv` を変えるときに、インターフェース定義『端末の設定を書き込む』の制約「settings.json」を守っているかを確認する。
     status: planned
   - name: writeConfig
     title: 文書のフォルダの設定を書き込む
@@ -166,7 +174,9 @@ functions:
         mock: なし
         expected: 終了コード 1 の `SetupError`、ファイルが無い
     refs:
-      - IF-472-8#
+      - to: IF-472-8
+        type: requires
+        when: 関数 `writeConfig` を変えるときに、インターフェース定義『文書のフォルダの設定を書き込む』の入出力と制約を満たすかを確認する。
     status: planned
 tags:
   - name: topic:プラグイン

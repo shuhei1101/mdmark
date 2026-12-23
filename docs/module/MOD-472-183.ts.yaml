@@ -197,8 +197,14 @@ functions:
         mock: なし（ブラウザ）
         expected: 中身の倍率が 1 より小さく、表示する枠の `clientHeight` ÷ 1200 で、倍率の表示が 100%
     refs:
-      - IF-472-35#constraints[シーケンス図の参加者の行を留める]
-      - IF-797-5#constraints[要素の高さいっぱいの表示]
+      - to: IF-472-35
+        item: constraints[シーケンス図の参加者の行を留める]
+        type: requires
+        when: 関数 `attachDiagrams` を変えるときに、インターフェース定義『文書を描く』の制約「シーケンス図の参加者の行を留める」を守っているかを確認する。
+      - to: IF-797-5
+        item: constraints[要素の高さいっぱいの表示]
+        type: requires
+        when: 関数 `attachDiagrams` を変えるときに、インターフェース定義『map の図をカスタム要素で描く』の制約「要素の高さいっぱいの表示」を守っているかを確認する。
   - name: openDiagramDialog
     title: 図を全画面で開く
     container: src/diagram/diagram.interact.ts

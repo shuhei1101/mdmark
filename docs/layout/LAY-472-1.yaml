@@ -38,7 +38,7 @@ content_types:
     summary: 作業 PR ごとの計画書・テスト結果・反映作業
   - name: index
     group: role
-    summary: フォルダの目次の原本と、そこから生成した README.md
+    summary: フォルダの目次の原本と、公開する文書を持つフォルダで原本から生成した README.md
   - name: schema
     group: role
     summary: 設定・索引・マーカー・設計書を検査する JSON Schema
@@ -139,6 +139,9 @@ entries:
             name: develop-dist.yml
             contents: develop への push で配布物を再作成して commit し、jsDelivr のキャッシュを削除して、develop のビルドを npm へプレリリースとして公開するワークフロー
           - type: file
+            name: test.yml
+            contents: 単体テストと結合テストをランナーで全件実行し、ログを成果物に添付するワークフロー
+          - type: file
             name: npm-publish.yml
             contents: '`v{X.Y.Z}` のタグの `dist/` を npm パッケージ `@shuhei_nishikawa/mdmark` として公開するワークフロー'
   - type: folder
@@ -200,15 +203,6 @@ entries:
         contents: '`docs/` の目次の原本'
         content_types:
           - index
-      - type: file
-        name: README.md
-        contents: '`index.yaml` から生成した `docs/` の目次'
-        content_types:
-          - index
-        generated_from:
-          path: docs/index.yaml
-          command: CMD-472-1#categories[ビルド・生成]
-          tracked: GitHub でフォルダを開いたときに表示する目次
       - type: file
         name: index.md
         contents: 公開ドキュメントのサイトのトップページ
@@ -297,7 +291,6 @@ entries:
         naming:
           - ARCH-{issue}-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: nonfunctional
         contents: 非機能要件
@@ -307,7 +300,6 @@ entries:
         naming:
           - NFR-{issue}-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: scenario
         contents: 複合・単一ユースケースのシナリオ
@@ -317,7 +309,6 @@ entries:
         naming:
           - SC-{issue}-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: interface
         contents: インターフェース定義
@@ -326,8 +317,8 @@ entries:
           - index
         naming:
           - IF-{issue}-{n}.{lang}.yaml
+          - IF-{issue}-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: module
         contents: モジュール構成と、分類ごとのまとめの設計書
@@ -338,7 +329,6 @@ entries:
           - MOD-{issue}-{n}.yaml
           - MOD-{issue}-{n}.{lang}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: component
         contents: 部品設計
@@ -348,7 +338,6 @@ entries:
         naming:
           - CMP-{issue}-{n}.{lang}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: screen
         contents: 画面設計
@@ -358,7 +347,6 @@ entries:
         naming:
           - SCR-{issue}-{n}.{lang}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: config
         contents: 設定
@@ -368,7 +356,6 @@ entries:
         naming:
           - CFG-{issue}-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: er
         contents: ER 図
@@ -378,7 +365,6 @@ entries:
         naming:
           - ER-{issue}-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: data
         contents: データの設計書（ER 図のテーブルのカラムが保存するキー）
@@ -388,7 +374,6 @@ entries:
         naming:
           - DATA-{issue}-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: external-api
         contents: 外部 API
@@ -398,7 +383,6 @@ entries:
         naming:
           - API-{issue}-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: library
         contents: 外部ライブラリ・外部ツール
@@ -408,7 +392,6 @@ entries:
         naming:
           - LIB-{issue}-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: test-procedure
         contents: テスト実行方法
@@ -418,7 +401,6 @@ entries:
         naming:
           - TP-{issue}-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: dev-command
         contents: 開発コマンド
@@ -428,7 +410,6 @@ entries:
         naming:
           - CMD-{issue}-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: layout
         contents: フォルダ構成
@@ -438,7 +419,6 @@ entries:
         naming:
           - LAY-{issue}-{n}.yaml
           - index.yaml
-          - README.md
       - type: folder
         name: guide
         contents: 利用者が参照する公開ドキュメントと、その目次と管理用の YAML。直下には、変更履歴・用語集・設計書から生成するリファレンス・分類のトップのページを配置し、ほかのページは機能のフォルダに分ける
@@ -463,6 +443,11 @@ entries:
               - '{page}.mark.md'
               - index.yaml
               - README.md
+          - type: file
+            name: 用語集.yaml
+            contents: 用語集の原本。用語集のページと、project-index の用語の検索が参照する
+            content_types:
+              - public_doc
           - type: file
             name: 設定.mark.md
             contents: 設定のキーのリファレンス
@@ -553,12 +538,14 @@ entries:
             children:
               - type: folder
                 name: '{component}'
-                contents: 1 つの部品のモックと、その部品のカタログだけの外観
+                contents: 1 つの部品のモックと、その部品のカタログだけの外観・動き・見本のデータ
                 content_types:
                   - mock
                 naming:
                   - index.html
+                  - '{name}.html'
                   - style.css
+                  - '{name}.js'
           - type: folder
             name: pages
             contents: 画面の種類ごとの、作業 PR の案のモック
@@ -667,6 +654,11 @@ entries:
         content_types:
           - pr_doc
         children:
+          - type: file
+            name: files.yml
+            contents: '`docs/pr/` の Markdown の一覧（project-index の files の行）'
+            content_types:
+              - file_list
           - type: folder
             name: '{pr}'
             contents: 1 つの作業 PR の計画書と記録
@@ -674,12 +666,35 @@ entries:
               - pr_doc
             naming:
               - README.md
+              - README.mark.md
+              - 要件.mark.md
+              - '{subsystem}.mark.md'
+              - requirements.yaml
+              - tasks.yaml
+              - confirmations.yaml
               - 要件.md
               - 要件.yaml
               - タスク一覧.yaml
               - 確認ログ.yaml
               - '{subsystem}.md'
+              - '{name}.log'
             children:
+              - type: folder
+                name: 画面確認
+                contents: 開発ドキュメントの画面を確認したスクリーンショット
+                content_types:
+                  - pr_doc
+                naming:
+                  - '{name}.png'
+              - type: folder
+                name: アイコンの案
+                contents: 配布物のアイコンの案と、案を並べた一覧
+                content_types:
+                  - pr_doc
+                naming:
+                  - '{name}.svg'
+                  - '{name}.png'
+                  - index.html
               - type: folder
                 name: テスト結果
                 contents: テストと検査の実行結果のログ
@@ -689,6 +704,14 @@ entries:
                   - '{timestamp}_{commit}_{test}.log'
                   - '{timestamp}_{commit}_{test}.{ext}'
                   - '{test}.log'
+                children:
+                  - type: folder
+                    name: 画面
+                    contents: 画面を確認したスクリーンショット
+                    content_types:
+                      - pr_doc
+                    naming:
+                      - '{name}.png'
               - type: folder
                 name: 反映作業
                 contents: マージの前後の反映作業の一覧と、作業ごとのスクリプト
@@ -710,6 +733,7 @@ entries:
                       - 切り戻し.{ext}
                       - dry-run.log
                       - '{module}.py'
+                      - '{name}.tsv'
               - type: folder
                 name: 作業
                 contents: 作業 PR の中で使用したスクリプトとログ
@@ -854,6 +878,28 @@ entries:
             naming:
               - SKILL.md
       - type: folder
+        name: content
+        contents: コードではない原本
+        content_types:
+          - prompt
+          - claude_plugin
+        children:
+          - type: folder
+            name: prompts
+            contents: プロンプトファイル。id は `prompts/` からのパスから `.yaml` を除いたもの
+            content_types:
+              - prompt
+              - claude_plugin
+            children:
+              - type: folder
+                name: hooks
+                contents: フックが出す文のプロンプトファイル
+                content_types:
+                  - prompt
+                  - claude_plugin
+                naming:
+                  - '{prompt}.yaml'
+      - type: folder
         name: scripts
         contents: フックの本体
         content_types:
@@ -893,6 +939,15 @@ entries:
           path: src/plugin/
           command: CMD-472-1#categories[ビルド・生成]
           tracked: まとめた依存のライセンスをフックと一緒に配る
+  - type: folder
+    name: config
+    contents: このリポジトリの配布の設定
+    content_types:
+      - tool_config
+    children:
+      - type: file
+        name: distribution.yaml
+        contents: AI Monitor のバージョンアップの配布が読み込む、分類ごとの配布物と配布先の行動の一覧
   - type: folder
     name: schemas
     contents: JSON Schema。利用者が記載する設定・索引・移行の手順・マーカーのスキーマ
@@ -1100,6 +1155,18 @@ entries:
           - '{name}.interact.ts'
           - '{name}.logic.ts'
       - type: folder
+        name: compare
+        contents: 2 つの文を比べる範囲の記法・部品・操作と、2 つの文を向かい合う組にする比べ方
+        content_types:
+          - library
+        naming:
+          - '{module}.ts'
+          - '{name}.syntax.ts'
+          - '{name}.part.ts'
+          - '{name}.part.stories.ts'
+          - '{name}.interact.ts'
+          - '{name}.logic.ts'
+      - type: folder
         name: diagram
         contents: 図の部品の定義と幾何の計算と、図の部品・mermaid の図の枠の記法・部品・操作
         content_types:
@@ -1292,6 +1359,7 @@ entries:
           - story
           - library
         naming:
+          - '{module}.ts'
           - '{name}.syntax.ts'
           - '{name}.part.ts'
           - '{name}.part.stories.ts'
@@ -1318,6 +1386,7 @@ entries:
           - story
           - library
         naming:
+          - '{name}.element.ts'
           - '{name}.syntax.ts'
           - '{name}.part.ts'
           - '{name}.part.stories.ts'
@@ -1455,6 +1524,21 @@ entries:
         name: migrations-dir.ts
         contents: テストが使用する移行の手順のフォルダの場所
       - type: file
+        name: checked.ts
+        contents: テストの値が期待する構造かを確認し、構造が違えば例外を投げる関数
+      - type: file
+        name: definitions.ts
+        contents: 見本のグラフと操作できる部品の定義の JSON を読み込む関数
+      - type: file
+        name: matchers.ts
+        contents: vitest の非対称の照合を unknown で返却する関数
+      - type: file
+        name: unchecked.ts
+        contents: 型に合わない値を、受ける側の型として指定する関数
+      - type: file
+        name: value-at.ts
+        contents: テストで読み込んだ値から、キーと位置で指した先の値を取得する関数
+      - type: file
         name: files.yaml
         contents: '`tests/` のファイルの一覧（project-index の files の行）'
         content_types:
@@ -1477,6 +1561,19 @@ entries:
               path: scripts/mermaid-fixtures.ts
               command: CMD-472-1#categories[ビルド・生成]
               tracked: mermaid の図のストーリーの結合テストが、描いた SVG と比べる
+          - type: folder
+            name: mermaid-syntax
+            contents: mermaid の公式ドキュメントから、図の種類ごとに記法の例を並べた見本
+            content_types:
+              - test_fixture
+              - library
+            naming:
+              - '{diagram}.md'
+      - type: folder
+        name: screenshots
+        contents: 撮影した画面と比べる基準の画像。ブラウザ・画面の種類・画面のパスの順のフォルダに分ける
+        content_types:
+          - test_fixture
       - type: folder
         name: unit
         contents: 単体テスト
@@ -1514,12 +1611,13 @@ entries:
             children:
               - type: folder
                 name: '{folder}'
-                contents: '`src/` の同じ名前のフォルダの単体テスト'
+                contents: '`src/` の同じ名前のフォルダの単体テストと、テストが読み込む補助のコード'
                 content_types:
                   - test
                 naming:
                   - '{module}.test.ts'
                   - '{module}.browser.test.ts'
+                  - '{helper}.ts'
                 children:
                   - type: folder
                     name: '{folder}'
@@ -1568,6 +1666,13 @@ entries:
                   - '{module}.test.ts'
                 children:
                   - type: folder
+                    name: webview
+                    contents: '`vscode/src/webview/` の単体テストと、テストが読み込む見本・補助のコード'
+                    content_types:
+                      - test
+                      - vscode
+                    convention: react-core-folder-structure
+                  - type: folder
                     name: '{folder}'
                     contents: '`vscode/src/` の同じ名前のフォルダの単体テスト'
                     content_types:
@@ -1575,13 +1680,6 @@ entries:
                       - vscode
                     naming:
                       - '{module}.test.ts'
-                  - type: folder
-                    name: webview
-                    contents: '`vscode/src/webview/` の単体テストと、テストが読み込む見本・補助のコード'
-                    content_types:
-                      - test
-                      - vscode
-                    convention: react-core-folder-structure
       - type: folder
         name: integration
         contents: 結合テストと、結合テストが共有する起動・後片付けの補助のコード
@@ -1612,11 +1710,12 @@ entries:
             children:
               - type: folder
                 name: mdmark-style
-                contents: mdmark-style の結合テスト。`claude plugin test` で実行し、vitest は実行しない
+                contents: mdmark-style の結合テストと、テストが共有する補助のコード。`claude plugin test` で実行し、vitest は実行しない
                 content_types:
                   - test
                   - mdmark_style
                 naming:
+                  - '{helper}.ts'
                   - '{interface}.test.ts'
                   - '{interface}.test.tsx'
                   - '{screen}.test.tsx'
@@ -1628,13 +1727,6 @@ entries:
               - vscode
             naming:
               - '{part}.story.test.ts'
-  - type: folder
-    name: tmp
-    contents: 手元の一時ファイル。中身を無視する `.gitignore` だけを git で管理する
-    children:
-      - type: file
-        name: .gitignore
-        contents: '`tmp/` の中身を全て無視するパターン'
   - type: folder
     name: tools
     contents: ルートの依存と分けて入れる開発の道具
@@ -1778,10 +1870,12 @@ entries:
             convention: react-core-folder-structure
       - type: folder
         name: tests
-        contents: VS Code の上で動かすテスト
+        contents: VS Code の上で動かすテストと、`vscode/` のテストが共有する補助のコード
         content_types:
           - test
           - vscode
+        naming:
+          - '{helper}.ts'
         children:
           - type: folder
             name: integration
@@ -2006,6 +2100,8 @@ gitignore:
     reason: VS Code 拡張機能のパッケージ（生成物。Release に添える）
   - pattern: plugin/node_modules/
     reason: プラグインの npm の依存
+  - pattern: tmp/
+    reason: 手元の一時ファイル
   - pattern: .venv/
     reason: uv が作る Python の仮想環境（ロックから再作成できる）
   - pattern: .ruff_cache/
@@ -2013,8 +2109,12 @@ gitignore:
   - pattern: __pycache__/
     reason: Python のバイトコードのキャッシュ
 refs:
-  - ARCH-472-1#
-  - CMD-472-1#
+  - to: ARCH-472-1
+    type: references
+    when: この設計書を変えるときに、アーキテクチャ図と、記載しているフォルダ・ファイルが一致するかを確認する。
+  - to: CMD-472-1
+    type: references
+    when: この設計書を変えるときに、開発コマンドと、記載しているフォルダ・ファイルが一致するかを確認する。
 notes:
   VS Code 拡張機能のテストの置き場所: |-
     VS Code 拡張機能のテストは、テストを実行する道具ごとに 2 つの置き場所に分ける。
@@ -2043,9 +2143,9 @@ notes:
     | --- | --- |
     | `dist/` | `src/` からビルドした配布物。中身は `src/` の行で参照できる |
     | `docs/pr/` | 作業 PR ごとの計画書・テスト結果・反映作業。設計書とコードを探すときの雑音になる |
-    | `tmp/` | 手元の一時ファイル。管理しているのは中身を無視する `.gitignore` だけ |
+    | `tmp/` | 手元の一時ファイル |
     | `package-lock.json` | `package.json` から生成する依存のロック |
-    | `docs/README.md`・`docs/*/README.md` | 目次の `index.yaml` から生成する |
+    | `docs/guide/README.md`・`docs/guide/*/README.md` | 同じフォルダの `index.yaml` から生成する |
     | `docs/index.yaml`・`docs/*/index.yaml` | フォルダの目次。文書は設計書の種類の行で配信し、dev-docs の画面の並びは `nav` が持つ |
     | `docs/_theme/_data/nav.project.yml` | `docs/guide/` の文書の分類から生成する |
     | `docs/_theme/assets/vendor/` | mermaid の配布物のコピー |

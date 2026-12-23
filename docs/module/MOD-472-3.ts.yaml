@@ -12,7 +12,10 @@ constants:
     summary: 'プロンプトファイル `plugin/content/prompts/hooks/session-start-not-listening.yaml`（`kind: hook`、変数 `port`）の ID。文は今の `NOT_LISTENING_CONTEXT` のまま移す'
     value: hooks/session-start-not-listening
     refs:
-      - IF-472-6#constraints[出す文]
+      - to: IF-472-6
+        item: constraints[出す文]
+        type: requires
+        when: 定数 `PROMPT_NOT_LISTENING` を変えるときに、インターフェース定義『常駐サーバーの状態を伝える』の制約「出す文」を守っているかを確認する。
     status: planned
   - name: PROMPT_PORT_INVALID
     title: ポートが使用できない値のときの文のプロンプト
@@ -21,7 +24,10 @@ constants:
     summary: 'プロンプトファイル `plugin/content/prompts/hooks/session-start-port-invalid.yaml`（`kind: hook`、変数 `value`）の ID。文は今の `PORT_INVALID_CONTEXT` のまま移す'
     value: hooks/session-start-port-invalid
     refs:
-      - IF-472-6#constraints[終了コード]
+      - to: IF-472-6
+        item: constraints[終了コード]
+        type: requires
+        when: 定数 `PROMPT_PORT_INVALID` を変えるときに、インターフェース定義『常駐サーバーの状態を伝える』の制約「終了コード」を守っているかを確認する。
     status: planned
 functions:
   - name: runSessionStart
@@ -90,7 +96,9 @@ functions:
         mock: 行を配列に貯める `stdout`
         expected: 0 を返却し、`stdout` が空
     refs:
-      - IF-472-6#
+      - to: IF-472-6
+        type: requires
+        when: 関数 `runSessionStart` を変えるときに、インターフェース定義『常駐サーバーの状態を伝える』の入出力と制約を満たすかを確認する。
     status: planned
 tags:
   - name: topic:フック

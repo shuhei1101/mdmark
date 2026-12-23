@@ -145,7 +145,9 @@ subsystems:
     runtime: TypeScript 7。Webview は React（Vite で書き出し、shadcn/ui と Tailwind の部品）
     runs_on: 文書の作成者の VS Code（拡張機能のホストと Webview）。`vscode/` に独自の `package.json` を配置し、.vsix で配る
     refs:
-      - IF-472-22#
+      - to: IF-472-22
+        type: references
+        when: サブシステム「VS Code 拡張機能」を変えるときに、インターフェース定義『プレビューを開く』の記載と、連携の内容が一致するかを確認する。
     status: planned
   - name: Claude Code プラグイン
     scope: claude-code-plugin
@@ -161,9 +163,15 @@ subsystems:
     runs_on: 文書の作成者の手元の Claude Code が、プラグインのキャッシュの `mdmark-style/hooks/mod/mod.js` を mod として読み込む。ターミナル版・デスクトップ版・VS Code の拡張機能で同じ mod が動く
     reason: フックと MCP の Claude Code プラグインと分け、利用者が画面の描き換えだけを導入・削除できるようにする（規約『Claude プラグインルール』の機能ごとの単独）
     refs:
-      - IF-472-45#
-      - IF-472-46#
-      - IF-472-47#
+      - to: IF-472-45
+        type: references
+        when: サブシステム「mdmark-style」を変えるときに、インターフェース定義『返答を共通スタイルで描く』の記載と、連携の内容が一致するかを確認する。
+      - to: IF-472-46
+        type: references
+        when: サブシステム「mdmark-style」を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の記載と、連携の内容が一致するかを確認する。
+      - to: IF-472-47
+        type: references
+        when: サブシステム「mdmark-style」を変えるときに、インターフェース定義『マーカーの記載方法を注入する』の記載と、連携の内容が一致するかを確認する。
     status: planned
 lead: mdmark の配布物が、開発者のビルドから利用側のページへ届くまでの全体構成。
 external_systems:
@@ -183,7 +191,10 @@ external_systems:
     cost: 無料。マーカーの無い文書では要求が 0 件
     status: planned
     refs:
-      - IF-472-35#constraints[外部ライブラリの読み込み]
+      - to: IF-472-35
+        item: constraints[外部ライブラリの読み込み]
+        type: references
+        when: 外部システム「外部ライブラリのモジュール」を変えるときに、インターフェース定義『文書を描く』の制約「外部ライブラリの読み込み」の記載と、連携の内容が一致するかを確認する。
     notes:
       事前確認: 否。既定の対応表は空で、読み込む先は利用側が設定で指定する。結合テストは手元の開発サーバーが配る代役のモジュールで確認する。
   - name: GitHub Actions と GitHub Releases
@@ -193,9 +204,15 @@ external_systems:
     detail: LIB-472-34#
     cost: 公開リポジトリの GitHub Actions は無料。Release に .vsix を残す
     refs:
-      - IF-472-23#
-      - IF-472-44#
-      - IF-805-1#
+      - to: IF-472-23
+        type: references
+        when: 外部システム「GitHub Actions と GitHub Releases」を変えるときに、インターフェース定義『拡張機能の配布物を作る』の記載と、連携の内容が一致するかを確認する。
+      - to: IF-472-44
+        type: references
+        when: 外部システム「GitHub Actions と GitHub Releases」を変えるときに、インターフェース定義『テストの全件実行』の記載と、連携の内容が一致するかを確認する。
+      - to: IF-805-1
+        type: references
+        when: 外部システム「GitHub Actions と GitHub Releases」を変えるときに、インターフェース定義『developの配布物を再作成する』の記載と、連携の内容が一致するかを確認する。
     status: planned
   - name: Visual Studio Marketplace
     purpose: '`vscode-v*` のタグのワークフローが、Release に添えた .vsix を拡張機能 `ShuheiNishikawa.mdmark-vscode` の新規のバージョンとして公開し、文書の作成者の VS Code へ更新を届ける'
@@ -204,7 +221,9 @@ external_systems:
     detail: LIB-472-34#
     cost: 無料。公開したバージョンは上書きできない
     refs:
-      - IF-472-23#
+      - to: IF-472-23
+        type: references
+        when: 外部システム「Visual Studio Marketplace」を変えるときに、インターフェース定義『拡張機能の配布物を作る』の記載と、連携の内容が一致するかを確認する。
     status: planned
     notes:
       事前確認: '済。[PoC: GitHub Actions の OIDC トークンを Marketplace のトークンに交換する](https://github.com/shuhei1101/mdmark/pull/555) で、ブランチへの push で動かした `vscode-release.yml` が vsce 4.1.1 の `getOIDCCredential` でトークンを交換できることを 2026-11-14 に確認した。公開は最初のタグで確認する'
@@ -215,7 +234,10 @@ external_systems:
     detail: LIB-472-35#
     cost: 無料
     refs:
-      - NFR-472-1#requirements[対応する VS Code のバージョン]
+      - to: NFR-472-1
+        item: requirements[対応する VS Code のバージョン]
+        type: references
+        when: 外部システム「VS Code」を変えるときに、非機能要件の要件「対応する VS Code のバージョン」が定める値と一致するかを確認する。
     status: planned
   - name: Claude Code
     purpose: マーケットプレイスからプラグインを入れ、常駐の MCP サーバーへ HTTP でつないで instructions を受け取り、ツールを呼ぶ。ツールの呼び出しの前に PreToolUse のフックを、利用者の発言の処理の前と会話の圧縮の前に UserPromptSubmit・PreCompact のフックを実行する
@@ -224,7 +246,9 @@ external_systems:
     detail: LIB-472-1#
     cost: mdmark の側には無い（Claude Code の利用料は利用側が持つ）。`export_html`・`build_site` は利用側の作業のフォルダに書き込む
     refs:
-      - IF-472-4#
+      - to: IF-472-4
+        type: references
+        when: 外部システム「Claude Code」を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の記載と、連携の内容が一致するかを確認する。
     status: planned
   - name: dev-docs
     purpose: Claude Code が、mdmark のクローンを登録した配信元 `mdmark` から、ガイドのページを `search_docs` で参照する。mdmark のプラグインと MCP サーバーは dev-docs を呼ばず、端末の設定も書き換えない
@@ -233,7 +257,9 @@ external_systems:
     detail: LIB-472-8#
     cost: 無料。dev-docs は文書の作成者が自分の端末に入れ、mdmark のクローンを配信元に登録する
     refs:
-      - SC-472-15#
+      - to: SC-472-15
+        type: references
+        when: 外部システム「dev-docs」を変えるときに、シナリオ『ガイドを参照する』の記載と、連携の内容が一致するかを確認する。
     status: planned
     notes:
       事前確認: 否。mdmark の処理は dev-docs を呼ばない。E2E は一時フォルダの端末の設定で起動した dev-docs で確認する
@@ -244,9 +270,17 @@ external_systems:
     detail: API-950-1#
     cost: 無料。公開したバージョンは同じ番号で公開し直せない
     refs:
-      - IF-950-1#
-      - IF-805-1#constraints[npm への公開]
-      - IF-472-22#constraints[バージョンの決め方]
+      - to: IF-950-1
+        type: references
+        when: 外部システム「npm の registry」を変えるときに、インターフェース定義『配布物をnpmへ公開する』の記載と、連携の内容が一致するかを確認する。
+      - to: IF-805-1
+        item: constraints[npm への公開]
+        type: references
+        when: 外部システム「npm の registry」を変えるときに、インターフェース定義『developの配布物を再作成する』の制約「npm への公開」の記載と、連携の内容が一致するかを確認する。
+      - to: IF-472-22
+        item: constraints[バージョンの決め方]
+        type: references
+        when: 外部システム「npm の registry」を変えるときに、インターフェース定義『プレビューを開く』の制約「バージョンの決め方」の記載と、連携の内容が一致するかを確認する。
     notes:
       事前確認: 一部済。ブラウザから `GET /{package}` を取得できることを 2026-12-18 に確認した（外部 API『npm registry』の動作確認）。公開は反映作業の既存のタグの公開で確認する
 notes:

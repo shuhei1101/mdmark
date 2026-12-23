@@ -29,7 +29,10 @@ data_models:
         type: 'Array<{ source: string; code: string }> | undefined'
         description: '`compileHtmlScripts` の結果。`source` は範囲のコードの文字（開いたときに `mount` が参照する鍵）、`code` は CommonJS のコード。範囲が無ければ入れない'
     refs:
-      - IF-472-33#constraints[まとめるスクリプト]
+      - to: IF-472-33
+        item: constraints[まとめるスクリプト]
+        type: requires
+        when: 型 `ViewerEmbeds` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「まとめるスクリプト」を守っているかを確認する。
     status: planned
 functions:
   - name: hasDynamicImport
@@ -156,8 +159,14 @@ functions:
     callees:
       - MOD-472-350#functions[hideScript]
     refs:
-      - IF-472-33#constraints[まとめるスクリプト]
-      - IF-472-33#constraints[mdmark の痕跡]
+      - to: IF-472-33
+        item: constraints[まとめるスクリプト]
+        type: requires
+        when: 関数 `bundleViewer` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「まとめるスクリプト」を守っているかを確認する。
+      - to: IF-472-33
+        item: constraints[mdmark の痕跡]
+        type: requires
+        when: 関数 `bundleViewer` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「mdmark の痕跡」を守っているかを確認する。
     status: planned
   - name: inlineImages
     title: 画像を埋める
@@ -289,7 +298,9 @@ functions:
         mock: なし
         expected: 前者は `true`、後者は `false`
     refs:
-      - IF-472-33#
+      - to: IF-472-33
+        type: requires
+        when: 関数 `usedParts` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の入出力と制約を満たすかを確認する。
   - name: compileHtmlScripts
     title: 範囲のスクリプトを変える
     container: src/cli/embed.ts

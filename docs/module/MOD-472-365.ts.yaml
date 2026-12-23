@@ -24,7 +24,10 @@ functions:
     callees:
       - '#functions[pruneCss]'
     refs:
-      - IF-472-49#constraints[SVG の作り方]
+      - to: IF-472-49
+        item: constraints[SVG の作り方]
+        type: requires
+        when: 関数 `figureToSvg` を変えるときに、インターフェース定義『文書をMarkdownに書き出す』の制約「SVG の作り方」を守っているかを確認する。
     status: planned
     unit_tests:
       - name: test_figure_to_svg_chart

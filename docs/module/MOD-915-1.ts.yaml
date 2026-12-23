@@ -13,7 +13,10 @@ constants:
     summary: 'Mermaid に記載したアイコンの名前から Lucide のアイコンの名前を引く表（`Record<string, string>`）。アーキテクチャ図の 5 種類と、外部のアイコン集の名前（`{頭}:{名前}`。頭は `ICON_SET_ALIASES` でまとめた後の値）を持つ'
     value: 補足『対応表の名前』の表を `Record<string, string>` にしたもの
     refs:
-      - IF-472-35#constraints[map のアーキテクチャ図]
+      - to: IF-472-35
+        item: constraints[map のアーキテクチャ図]
+        type: requires
+        when: 定数 `MAP_ICON_NAMES` を変えるときに、インターフェース定義『文書を描く』の制約「map のアーキテクチャ図」を守っているかを確認する。
   - name: ICON_SET_ALIASES
     title: アイコン集の頭の別名
     container: src/map/icon-names.ts
@@ -29,7 +32,9 @@ constants:
     summary: 対応表に無い外部のアイコン集の名前と、Lucide に無い名前の代わりに描く Lucide のアイコンの名前
     value: '"box"'
     refs:
-      - CMP-472-5#
+      - to: CMP-472-5
+        type: requires
+        when: 定数 `MAP_DEFAULT_ICON` を変えるときに、部品設計『mapの構成図』が定める外観と動作を満たすかを確認する。
   - name: MAP_DECISION_ICON
     title: 分岐のアイコン
     container: src/map/icon-names.ts
@@ -38,7 +43,9 @@ constants:
     summary: 分岐のノード（`rhombus`）の種類の行に描く Lucide のアイコンの名前（確認ログ『map の図の分岐のノードの見せ方』）
     value: '"split"'
     refs:
-      - CMP-472-5#
+      - to: CMP-472-5
+        type: requires
+        when: 定数 `MAP_DECISION_ICON` を変えるときに、部品設計『mapの構成図』が定める外観と動作を満たすかを確認する。
 functions:
   - name: lucideIconOf
     title: アイコンの名前を Lucide のアイコンにする

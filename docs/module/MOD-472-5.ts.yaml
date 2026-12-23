@@ -27,7 +27,10 @@ data_models:
         type: boolean
         description: '`UnitFileState` が `enabled`'
     refs:
-      - LIB-472-25#catalogs
+      - to: LIB-472-25
+        item: catalogs
+        type: references
+        when: 型 `UnitState` を変えるときに、外部ライブラリ『systemd』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
 constants:
   - name: UNIT_BASE_PATH
@@ -37,7 +40,10 @@ constants:
     summary: unit の `PATH` で、`node`・`npx` のフォルダの後ろに続けるフォルダ
     value: /usr/local/bin:/usr/bin:/bin
     refs:
-      - IF-472-7#constraints[unit のファイル]
+      - to: IF-472-7
+        item: constraints[unit のファイル]
+        type: requires
+        when: 定数 `UNIT_BASE_PATH` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「unit のファイル」を守っているかを確認する。
     status: planned
   - name: SYSTEMD_USABLE_STATES
     title: systemd --user が使用できる状態
@@ -46,7 +52,10 @@ constants:
     summary: '`is-system-running` の標準出力のうち、user のマネージャーが動いている値'
     value: '["running", "degraded", "starting"]'
     refs:
-      - IF-472-7#constraints[systemd --user が使用できるか]
+      - to: IF-472-7
+        item: constraints[systemd --user が使用できるか]
+        type: requires
+        when: 定数 `SYSTEMD_USABLE_STATES` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「systemd --user が使用できるか」を守っているかを確認する。
     status: planned
 functions:
   - name: hasSystemd
@@ -81,7 +90,10 @@ functions:
         mock: 差し替えた `run`
         expected: どちらも `false`
     refs:
-      - LIB-472-25#catalogs
+      - to: LIB-472-25
+        item: catalogs
+        type: references
+        when: 関数 `hasSystemd` を変えるときに、外部ライブラリ『systemd』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
   - name: escapeUnitValue
     title: unit の値を打ち消す
@@ -109,7 +121,10 @@ functions:
         mock: なし
         expected: '`a \"b\" 50%% \\c`'
     refs:
-      - IF-472-7#constraints[unit の値の書き方]
+      - to: IF-472-7
+        item: constraints[unit の値の書き方]
+        type: requires
+        when: 関数 `escapeUnitValue` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「unit の値の書き方」を守っているかを確認する。
     status: planned
   - name: buildUnitFile
     title: unit のファイルを組み立てる
@@ -143,8 +158,14 @@ functions:
         mock: なし
         expected: '`Environment="MDMARK_PORT=18782"`・`Environment="MDMARK_LAUNCHER=systemd"`・`Environment="PATH=/a b:/c"`・`ExecStart=/bin/sh -c ''npx -y x serve --v 100%% $$HOME''`・`Restart=on-failure`・`WantedBy=default.target` の行がある'
     refs:
-      - IF-472-7#constraints[unit のファイル]
-      - LIB-472-25#limitations
+      - to: IF-472-7
+        item: constraints[unit のファイル]
+        type: requires
+        when: 関数 `buildUnitFile` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「unit のファイル」を守っているかを確認する。
+      - to: LIB-472-25
+        item: limitations
+        type: requires
+        when: 関数 `buildUnitFile` を変えるときに、外部ライブラリ『systemd』の制限に抵触しないかを確認する。
     status: planned
   - name: buildUnitPathEnv
     title: unit の PATH を作る
@@ -181,8 +202,14 @@ functions:
         mock: 差し替えた `isExecutable`
         expected: どちらも同じ値
     refs:
-      - IF-472-7#constraints[unit のファイル]
-      - LIB-472-25#limitations
+      - to: IF-472-7
+        item: constraints[unit のファイル]
+        type: requires
+        when: 関数 `buildUnitPathEnv` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「unit のファイル」を守っているかを確認する。
+      - to: LIB-472-25
+        item: limitations
+        type: requires
+        when: 関数 `buildUnitPathEnv` を変えるときに、外部ライブラリ『systemd』の制限に抵触しないかを確認する。
     status: planned
   - name: readUnitState
     title: unit の状態を読み取る
@@ -210,7 +237,10 @@ functions:
         mock: 差し替えた `run`
         expected: '`{ activeState: "activating", subState: "auto-restart", nRestarts: 2, mainPid: 0, enabled: true }`'
     refs:
-      - LIB-472-25#catalogs
+      - to: LIB-472-25
+        item: catalogs
+        type: references
+        when: 関数 `readUnitState` を変えるときに、外部ライブラリ『systemd』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
   - name: hasUnitExited
     title: unit の常駐サーバーが終わったか
@@ -238,7 +268,10 @@ functions:
         mock: なし
         expected: 前の 3 つが `true`、最後が `false`
     refs:
-      - IF-472-7#constraints[終わったことの判定]
+      - to: IF-472-7
+        item: constraints[終わったことの判定]
+        type: requires
+        when: 関数 `hasUnitExited` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「終わったことの判定」を守っているかを確認する。
     status: planned
 tags:
   - name: topic:セットアップ

@@ -209,8 +209,12 @@ flows:
       - Markdown と SVG のファイルがどこにも書き込まれていない
     test: test_error_when_output_unwritable
 refs:
-  - IF-472-48#
-  - IF-472-33#
+  - to: IF-472-48
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書を純粋なMarkdownにする』と、共通の入出力と制約が矛盾しないかを確認する。
+  - to: IF-472-33
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書をHTMLに書き出す』と、共通の入出力と制約が矛盾しないかを確認する。
 test_file: tests/integration/lib/export-markdown.test.ts
 tags:
   - name: topic:書き出し

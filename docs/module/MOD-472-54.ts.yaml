@@ -18,8 +18,14 @@ data_models:
         type: string
         description: 保存したときに描いていた Markdown の URI の文字列。同じ Markdown を描くときだけ `line` を戻す
     refs:
-      - IF-472-21#constraints[背面のパネル]
-      - IF-472-21#constraints[描く Markdown を替えたときの位置]
+      - to: IF-472-21
+        item: constraints[背面のパネル]
+        type: requires
+        when: 型 `PreviewState` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「背面のパネル」を守っているかを確認する。
+      - to: IF-472-21
+        item: constraints[描く Markdown を替えたときの位置]
+        type: requires
+        when: 型 `PreviewState` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「描く Markdown を替えたときの位置」を守っているかを確認する。
   - name: VsCodeApi
     title: VS Code の Webview の API
     container: vscode/src/webview/shared/adapters/vscode-api.ts

@@ -36,8 +36,13 @@ functions:
       - MOD-472-116#functions[findConfigChain]
       - 'MOD-472-104#constants[CONFIG_TEMPLATE]'
     refs:
-      - IF-472-25#
-      - SCR-472-1#elements[雛形を作るかの確認]
+      - to: IF-472-25
+        type: requires
+        when: 関数 `openConfigFile` を変えるときに、インターフェース定義『設定ファイルを開く』の入出力と制約を満たすかを確認する。
+      - to: SCR-472-1
+        item: elements[雛形を作るかの確認]
+        type: requires
+        when: 関数 `openConfigFile` を変えるときに、画面設計『VSCodeのコマンドと通知』の要素「雛形を作るかの確認」が定める外観と動作を満たすかを確認する。
     status: planned
 lead: '設定ファイルを開くコマンドと雛形の作成の確認を受け持ち、拡張機能の設定ファイルの開き方を変えるときに参照する。'
 tags:

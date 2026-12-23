@@ -145,7 +145,10 @@ functions:
       - '#functions[findUncoveredSources]'
       - MOD-1000-3#data_models[CssValues]
     refs:
-      - MOD-1000-2#data_models[ReferencePage]
+      - to: MOD-1000-2
+        item: data_models[ReferencePage]
+        type: references
+        when: 関数 `renderReferencePages` を変えるときに、モジュール構成『reference-page-definitions.ts』の型 `ReferencePage` の構造と矛盾しないかを確認する。
     exceptions:
       - name: Error
         condition: '`sameAs.heading` の見出しが同じページに無い'
@@ -251,7 +254,10 @@ functions:
       - '#functions[renderTable]'
       - '#functions[readLimit]'
     refs:
-      - MOD-1000-2#data_models[InterfaceSection]
+      - to: MOD-1000-2
+        item: data_models[InterfaceSection]
+        type: references
+        when: 関数 `renderInterfaceSection` を変えるときに、モジュール構成『reference-page-definitions.ts』の型 `InterfaceSection` の構造と矛盾しないかを確認する。
   - name: renderSettingsSection
     title: 設定のセクションを組み立てる
     kind: 関数
@@ -334,7 +340,10 @@ functions:
       - '#functions[renderTable]'
       - '#functions[renderConstraintSection]'
     refs:
-      - MOD-1000-2#data_models[SettingsSection]
+      - to: MOD-1000-2
+        item: data_models[SettingsSection]
+        type: references
+        when: 関数 `renderSettingsSection` を変えるときに、モジュール構成『reference-page-definitions.ts』の型 `SettingsSection` の構造と矛盾しないかを確認する。
   - name: renderCssVariableSection
     title: CSS 変数のセクションを組み立てる
     kind: 関数
@@ -377,8 +386,13 @@ functions:
     callees:
       - '#functions[renderTable]'
     refs:
-      - DATA-1000-1#
-      - MOD-1000-2#data_models[CssVariableSection]
+      - to: DATA-1000-1
+        type: requires
+        when: 関数 `renderCssVariableSection` を変えるときに、データの設計書『テーマの CSS 変数』と、キーの名前・型・制約が一致するかを確認する。
+      - to: MOD-1000-2
+        item: data_models[CssVariableSection]
+        type: references
+        when: 関数 `renderCssVariableSection` を変えるときに、モジュール構成『reference-page-definitions.ts』の型 `CssVariableSection` の構造と矛盾しないかを確認する。
   - name: renderConstraintSection
     title: 制約のセクションを組み立てる
     kind: 関数
@@ -415,7 +429,10 @@ functions:
         expected: '`Error` を投げ、メッセージにその名前を含む'
         exception: 定義が指す制約の項目が設計書に無い
     refs:
-      - MOD-1000-2#data_models[ConstraintSection]
+      - to: MOD-1000-2
+        item: data_models[ConstraintSection]
+        type: references
+        when: 関数 `renderConstraintSection` を変えるときに、モジュール構成『reference-page-definitions.ts』の型 `ConstraintSection` の構造と矛盾しないかを確認する。
   - name: linkDesignReferences
     title: 設計書の参照を変換する
     kind: 関数
@@ -552,7 +569,10 @@ functions:
         condition: 指した要素が設計書に無い
         message: '{ID} の {名前} がありません'
     refs:
-      - MOD-1000-2#data_models[ReferenceLimit]
+      - to: MOD-1000-2
+        item: data_models[ReferenceLimit]
+        type: references
+        when: 関数 `readLimit` を変えるときに、モジュール構成『reference-page-definitions.ts』の型 `ReferenceLimit` の構造と矛盾しないかを確認する。
     unit_tests:
       - name: test_read_limit_when_missing
         case: 異常
@@ -652,7 +672,10 @@ functions:
       - '#functions[renderReferencePages]'
       - MOD-1000-3#functions[readCssValues]
     refs:
-      - MOD-1000-2#constants[REFERENCE_PAGES]
+      - to: MOD-1000-2
+        item: constants[REFERENCE_PAGES]
+        type: references
+        when: 関数 `main` を変えるときに、モジュール構成『reference-page-definitions.ts』の定数 `REFERENCE_PAGES` の値と矛盾しないかを確認する。
 notes:
   ずれの検査: |-
     リファレンスのページと設計書のずれは、単体テスト `test_reference_pages_up_to_date` が検出する。検査専用のコマンドは作らない。

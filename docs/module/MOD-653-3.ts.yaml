@@ -103,10 +103,19 @@ functions:
         mock: なし
         expected: 帯のタイトルと説明の改行の位置が空白で、期間に色が付く
     refs:
-      - IF-472-35#constraints[map の section の開閉と中へ入る]
-      - IF-472-35#constraints[map の時系列の図の再生]
+      - to: IF-472-35
+        item: constraints[map の section の開閉と中へ入る]
+        type: requires
+        when: 関数 `attachMapAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map の section の開閉と中へ入る」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map の時系列の図の再生]
+        type: requires
+        when: 関数 `attachMapAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map の時系列の図の再生」を守っているかを確認する。
 refs:
-  - IF-472-35#constraints[map の軸と格子の配置の図の補足]
+  - to: IF-472-35
+    item: constraints[map の軸と格子の配置の図の補足]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map の軸と格子の配置の図の補足」を守っているかを確認する。
 tags:
   - name: topic:map
   - name: topic:図

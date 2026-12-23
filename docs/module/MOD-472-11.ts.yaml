@@ -58,7 +58,9 @@ functions:
         mock: なし
         expected: 終了コード 1 の `SetupError` で、メッセージに端末の設定のパスと 3 行目を含む
     refs:
-      - IF-472-11#
+      - to: IF-472-11
+        type: requires
+        when: 関数 `readTerminalStatus` を変えるときに、インターフェース定義『端末の状態を調べる』の入出力と制約を満たすかを確認する。
     status: planned
   - name: hasTmux
     title: tmux があるか
@@ -80,7 +82,10 @@ functions:
     process: 1. tmux -V` が成功するかを終了コードで返却する
     unit_tests: []
     refs:
-      - LIB-472-29#catalogs
+      - to: LIB-472-29
+        item: catalogs
+        type: references
+        when: 関数 `hasTmux` を変えるときに、外部ライブラリ『tmux』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
   - name: hasSession
     title: セッションがあるか
@@ -102,7 +107,10 @@ functions:
     process: 1. tmux has-session -t ={セッション名}` が成功するかを終了コードで返却する
     unit_tests: []
     refs:
-      - LIB-472-29#catalogs
+      - to: LIB-472-29
+        item: catalogs
+        type: references
+        when: 関数 `hasSession` を変えるときに、外部ライブラリ『tmux』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
 tags:
   - name: topic:セットアップ

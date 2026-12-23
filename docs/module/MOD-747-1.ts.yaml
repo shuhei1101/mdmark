@@ -55,7 +55,10 @@ functions:
         mock: なし
         expected: '`nodes.A` と `nodes.B` が `{ fill: "#eee" }`、`defaultWire` が `{ stroke: "#999" }`'
     refs:
-      - IF-472-35#constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+        type: requires
+        when: 関数 `readMermaidStyles` を変えるときに、インターフェース定義『文書を描く』の制約「範囲の外の map の図の設定の行と見た目を指定する行」を守っているかを確認する。
     status: planned
   - name: textColorOn
     title: 面に対する文字の色を決める
@@ -80,7 +83,10 @@ functions:
         mock: なし
         expected: 順に `#000000`・`#000000`・`#ffffff`・`#ffffff`・`#000000`・`undefined`
     refs:
-      - IF-472-35#constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+        type: requires
+        when: 関数 `textColorOn` を変えるときに、インターフェース定義『文書を描く』の制約「範囲の外の map の図の設定の行と見た目を指定する行」を守っているかを確認する。
     status: planned
 tags:
   - name: topic:map

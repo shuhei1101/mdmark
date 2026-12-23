@@ -128,8 +128,13 @@ functions:
         mock: なし
         expected: どちらも `legacy_mark` の 1 つで、`tabs` の文に描くときに引数を適用しないことと `mdmark upgrade` が、`greet` の文に描かないことと移行の報告に挙がることがある
 refs:
-  - IF-472-34#constraints[作成者の誤り]
-  - ER-477-1#
+  - to: IF-472-34
+    item: constraints[作成者の誤り]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「作成者の誤り」を守っているかを確認する。
+  - to: ER-477-1
+    type: requires
+    when: この設計書を変えるときに、ER 図『マーカーの設定の共通の決まり』と、キーの名前・型・制約が一致するかを確認する。
 decisions:
   - D-312
 tags:

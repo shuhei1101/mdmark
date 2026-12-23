@@ -16,21 +16,30 @@ constants:
     summary: registry が公開済みのバージョンの `PUT` を 403 で拒否した際に `npm publish` が出す文言
     value: /You cannot publish over the previously published versions/
     refs:
-      - API-950-1#endpoints[PUT /{package}]
+      - to: API-950-1
+        item: endpoints[PUT /{package}]
+        type: references
+        when: 定数 `ALREADY_PUBLISHED_PATTERN` を変えるときに、外部 API『npm registry』のエンドポイント「PUT /{package}」のリクエストとレスポンスの形式を確認する。
   - name: VISIBLE_POLL_INTERVAL_MS
     title: 公開の反映を照会する間隔
     container: scripts/npm-package.ts
     summary: 公開したバージョンが `GET /{package}` に現れるかを照会する間隔（ミリ秒）
     value: '30000'
     refs:
-      - API-950-1#endpoints[GET /{package}]
+      - to: API-950-1
+        item: endpoints[GET /{package}]
+        type: references
+        when: 定数 `VISIBLE_POLL_INTERVAL_MS` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
   - name: VISIBLE_TIMEOUT_MS
     title: 公開の反映を待つ上限
     container: scripts/npm-package.ts
     summary: 公開したバージョンが `GET /{package}` に現れるまで待つ上限（ミリ秒。実測の約 5 分に余裕 50% を加えた 7.5 分を切り上げた 8 分）
     value: '480000'
     refs:
-      - API-950-1#endpoints[GET /{package}]
+      - to: API-950-1
+        item: endpoints[GET /{package}]
+        type: references
+        when: 定数 `VISIBLE_TIMEOUT_MS` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
 functions:
   - name: readDistVersion
     title: 配布物のバージョンを参照する
@@ -95,8 +104,13 @@ functions:
         mock: なし
         expected: どちらも `ok` が `false`
     refs:
-      - IF-950-1#constraints[公開先とタグの検証]
-      - MOD-472-148#
+      - to: IF-950-1
+        item: constraints[公開先とタグの検証]
+        type: requires
+        when: 関数 `checkPublishTarget` を変えるときに、インターフェース定義『配布物をnpmへ公開する』の制約「公開先とタグの検証」を守っているかを確認する。
+      - to: MOD-472-148
+        type: references
+        when: 関数 `checkPublishTarget` を変えるときに、モジュール構成『versions.ts』の記載と矛盾しないかを確認する。
   - name: fetchPublishedVersions
     title: 公開済みのバージョンを取得する
     kind: 関数
@@ -133,8 +147,14 @@ functions:
         mock: '`fetchJson` を代役にする'
         expected: '`500` を含む `Error` を投げる'
     refs:
-      - IF-950-1#constraints[公開済みの判定]
-      - API-950-1#endpoints[GET /{package}]
+      - to: IF-950-1
+        item: constraints[公開済みの判定]
+        type: requires
+        when: 関数 `fetchPublishedVersions` を変えるときに、インターフェース定義『配布物をnpmへ公開する』の制約「公開済みの判定」を守っているかを確認する。
+      - to: API-950-1
+        item: endpoints[GET /{package}]
+        type: references
+        when: 関数 `fetchPublishedVersions` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
   - name: pickReleaseDistTag
     title: タグの公開の dist-tag を決める
     kind: 関数
@@ -164,8 +184,13 @@ functions:
         mock: なし
         expected: '`previous`'
     refs:
-      - IF-950-1#constraints[dist-tag]
-      - MOD-472-148#
+      - to: IF-950-1
+        item: constraints[dist-tag]
+        type: requires
+        when: 関数 `pickReleaseDistTag` を変えるときに、インターフェース定義『配布物をnpmへ公開する』の制約「dist-tag」を守っているかを確認する。
+      - to: MOD-472-148
+        type: references
+        when: 関数 `pickReleaseDistTag` を変えるときに、モジュール構成『versions.ts』の記載と矛盾しないかを確認する。
   - name: writePublishPackage
     title: 公開用のパッケージを作る
     kind: 関数
@@ -189,7 +214,10 @@ functions:
         mock: 一時フォルダ
         expected: '`outDir` のファイルが `dist/` の全てのファイル（相対パスは同じ）と `LICENSE`・`package.json` のみで、`package.json` の `name` が `@shuhei_nishikawa/mdmark`、`publishConfig.access` が `public` で、`dependencies`・`bin`・`scripts` を持たない'
     refs:
-      - IF-950-1#constraints[公開用のパッケージ]
+      - to: IF-950-1
+        item: constraints[公開用のパッケージ]
+        type: requires
+        when: 関数 `writePublishPackage` を変えるときに、インターフェース定義『配布物をnpmへ公開する』の制約「公開用のパッケージ」を守っているかを確認する。
   - name: main
     title: 公開の準備をコマンドで実行する
     kind: 関数
@@ -249,9 +277,18 @@ functions:
         mock: '`runCommand` を代役にする'
         expected: 出力を含む `Error` を投げる
     refs:
-      - IF-950-1#constraints[公開済みの判定]
-      - IF-805-1#constraints[npm への公開]
-      - API-950-1#endpoints[PUT /{package}]
+      - to: IF-950-1
+        item: constraints[公開済みの判定]
+        type: requires
+        when: 関数 `publishPackage` を変えるときに、インターフェース定義『配布物をnpmへ公開する』の制約「公開済みの判定」を守っているかを確認する。
+      - to: IF-805-1
+        item: constraints[npm への公開]
+        type: requires
+        when: 関数 `publishPackage` を変えるときに、インターフェース定義『developの配布物を再作成する』の制約「npm への公開」を守っているかを確認する。
+      - to: API-950-1
+        item: endpoints[PUT /{package}]
+        type: references
+        when: 関数 `publishPackage` を変えるときに、外部 API『npm registry』のエンドポイント「PUT /{package}」のリクエストとレスポンスの形式を確認する。
   - name: waitForPublishedVersion
     title: 公開したバージョンが照会に現れるまで待つ
     kind: 関数
@@ -290,8 +327,14 @@ functions:
     callees:
       - '#functions[fetchPublishedVersions]'
     refs:
-      - IF-805-1#constraints[サイトの読み込み先]
-      - API-950-1#endpoints[GET /{package}]
+      - to: IF-805-1
+        item: constraints[サイトの読み込み先]
+        type: requires
+        when: 関数 `waitForPublishedVersion` を変えるときに、インターフェース定義『developの配布物を再作成する』の制約「サイトの読み込み先」を守っているかを確認する。
+      - to: API-950-1
+        item: endpoints[GET /{package}]
+        type: references
+        when: 関数 `waitForPublishedVersion` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
   - name: writeSiteVersion
     title: 公開ドキュメントのサイトの読み込み先を書き換える
     kind: 関数
@@ -334,7 +377,10 @@ functions:
         mock: 一時フォルダ
         expected: どちらも `Error` を投げ、ファイルが変わらない
     refs:
-      - IF-805-1#constraints[サイトの読み込み先]
+      - to: IF-805-1
+        item: constraints[サイトの読み込み先]
+        type: requires
+        when: 関数 `writeSiteVersion` を変えるときに、インターフェース定義『developの配布物を再作成する』の制約「サイトの読み込み先」を守っているかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

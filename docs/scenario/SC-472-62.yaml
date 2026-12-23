@@ -302,7 +302,10 @@ scenarios:
       - 本文にマーカーの文字が出ていない
     test: test_normal_when_back_to_top_disabled
     refs:
-      - SC-472-54#scenarios[正常シナリオ]
+      - to: SC-472-54
+        item: scenarios[正常シナリオ]
+        type: references
+        when: シナリオ「正常シナリオ（先頭へ戻るボタンの機能を解除する）」を変えるときに、シナリオ『文書の先頭へ戻る』の「正常シナリオ」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（色・画像・カードの機能を解除する）
     setup:
       - name: mdmark を読み込むページ
@@ -365,7 +368,10 @@ scenarios:
       - '`<!-- features: {"footnotes": false} -->` のマーカーは本文に出ていない'
     test: test_normal_when_footnotes_disabled
     refs:
-      - SC-472-71#scenarios[正常シナリオ]
+      - to: SC-472-71
+        item: scenarios[正常シナリオ]
+        type: references
+        when: シナリオ「正常シナリオ（脚注の機能を解除する）」を変えるときに、シナリオ『脚注を確認する』の「正常シナリオ」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（範囲のスクリプトを文書でオンにする）
     setup:
       - name: mdmark を読み込むページ
@@ -577,7 +583,9 @@ scenarios:
       - 本文にマーカーの文字が出ていない
     test: test_normal_when_compare_disabled
     refs:
-      - SC-928-1#
+      - to: SC-928-1
+        type: references
+        when: シナリオ「正常シナリオ（2 つの文を比べる記法を解除する）」を変えるときに、シナリオ『2つの文を見せ方を切り替えて比べる』の手順と期待値に矛盾しないかを確認する。
 lead: '利用側が設定の `features` で機能のオン・オフの既定を決め、文書の作成者が文書の `<!-- features: {"機能": true か false} -->` でその文書だけ上書きする。機能の印刷（`print`）で確認する。'
 primary_actor: 文書の作成者
 stakeholders:

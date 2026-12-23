@@ -105,9 +105,16 @@ functions:
         mock: なし
         expected: '`-->` を記載するとコメントがそこで閉じることと `-->` を含む'
 refs:
-  - IF-472-34#constraints[マーカーの書式]
-  - CMP-472-62#
-  - ER-477-1#
+  - to: IF-472-34
+    item: constraints[マーカーの書式]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「マーカーの書式」を守っているかを確認する。
+  - to: CMP-472-62
+    type: requires
+    when: この設計書を変えるときに、部品設計『記載の警告』が定める外観と動作を満たすかを確認する。
+  - to: ER-477-1
+    type: requires
+    when: この設計書を変えるときに、ER 図『マーカーの設定の共通の決まり』と、キーの名前・型・制約が一致するかを確認する。
 decisions:
   - D-312
   - D-338

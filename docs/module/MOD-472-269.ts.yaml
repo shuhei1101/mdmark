@@ -128,7 +128,10 @@ functions:
         expected: 1 つ目は `mdmark-code-lang-name` が `tree` で `<button class="mdmark-code-copy" type="button" data-state="idle">` と `コピー`、2 つ目はラベルが `text` で `data-state="copied"` と `コピーしました`、3 つ目は `mdmark-code-lang` を持たない。どれも `role="status"` の `mdmark-code-status` を持ち、`mdmark-tree-bar` を持たない
     status: planned
     refs:
-      - IF-472-35#constraints[ファイルツリーの開閉とコピー]
+      - to: IF-472-35
+        item: constraints[ファイルツリーの開閉とコピー]
+        type: requires
+        when: 関数 `renderTreeBar` を変えるときに、インターフェース定義『文書を描く』の制約「ファイルツリーの開閉とコピー」を守っているかを確認する。
     callees:
       - MOD-472-306#functions[renderCodeBar]
   - name: folderOpenByDefault

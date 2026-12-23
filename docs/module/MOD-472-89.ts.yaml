@@ -55,8 +55,14 @@ classes:
           - MOD-472-93#functions[pickDiffTarget]
           - MOD-472-93#functions[panelKey]
         refs:
-          - IF-472-22#constraints[パネル]
-          - IF-472-22#constraints[差分のパネル]
+          - to: IF-472-22
+            item: constraints[パネル]
+            type: requires
+            when: メソッド `open` を変えるときに、インターフェース定義『プレビューを開く』の制約「パネル」を守っているかを確認する。
+          - to: IF-472-22
+            item: constraints[差分のパネル]
+            type: requires
+            when: メソッド `open` を変えるときに、インターフェース定義『プレビューを開く』の制約「差分のパネル」を守っているかを確認する。
       - name: refresh
         title: プレビューをリロードする
         kind: メソッド
@@ -71,7 +77,9 @@ classes:
           type: Promise<void>
           description: HTML をもう一度入れたら解決する
         refs:
-          - IF-472-20#
+          - to: IF-472-20
+            type: requires
+            when: メソッド `refresh` を変えるときに、インターフェース定義『プレビューをリロードする』の入出力と制約を満たすかを確認する。
       - name: targetUri
         title: 対象を決める
         kind: メソッド
@@ -97,7 +105,10 @@ classes:
           type: void
           description: '-'
         refs:
-          - IF-472-21#constraints[再描画するきっかけ]
+          - to: IF-472-21
+            item: constraints[再描画するきっかけ]
+            type: requires
+            when: メソッド `handleDocumentChange` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「再描画するきっかけ」を守っているかを確認する。
       - name: handleConfigChange
         title: 設定の変更を振り分ける
         kind: メソッド
@@ -145,9 +156,18 @@ classes:
           type: Promise<InspectedElement[]>
           description: 該当した要素の様子
         refs:
-          - IF-472-22#constraints[テストのときの差し替え]
-          - MOD-472-52#data_models[InspectedElement]
-          - IF-472-22#flows[正常系（相対パスとアセットのルートの動画・音声）]
+          - to: IF-472-22
+            item: constraints[テストのときの差し替え]
+            type: requires
+            when: メソッド `inspectPreview` を変えるときに、インターフェース定義『プレビューを開く』の制約「テストのときの差し替え」を守っているかを確認する。
+          - to: MOD-472-52
+            item: data_models[InspectedElement]
+            type: references
+            when: メソッド `inspectPreview` を変えるときに、モジュール構成『messages.ts』の型 `InspectedElement` の構造と矛盾しないかを確認する。
+          - to: IF-472-22
+            item: flows[正常系（相対パスとアセットのルートの動画・音声）]
+            type: requires
+            when: メソッド `inspectPreview` を変えるときに、インターフェース定義『プレビューを開く』のフロー「正常系（相対パスとアセットのルートの動画・音声）」の手順と期待値を満たすかを確認する。
       - name: findPanels
         title: パネルを参照する
         kind: メソッド
@@ -161,7 +181,10 @@ classes:
           type: PreviewPanel[]
           description: 該当したパネル
         refs:
-          - IF-472-21#constraints[差分のパネルを再描画するきっかけ]
+          - to: IF-472-21
+            item: constraints[差分のパネルを再描画するきっかけ]
+            type: requires
+            when: メソッド `findPanels` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「差分のパネルを再描画するきっかけ」を守っているかを確認する。
       - name: auditPreview
         title: パネルを axe で検査する
         kind: メソッド
@@ -171,7 +194,10 @@ classes:
           type: Promise<AxeViolation[]>
           description: 違反の並び
         refs:
-          - IF-472-22#constraints[テストのときの差し替え]
+          - to: IF-472-22
+            item: constraints[テストのときの差し替え]
+            type: requires
+            when: メソッド `auditPreview` を変えるときに、インターフェース定義『プレビューを開く』の制約「テストのときの差し替え」を守っているかを確認する。
       - name: handleActiveEditor
         title: アクティブなエディタに追従する
         kind: メソッド
@@ -195,7 +221,10 @@ classes:
           - MOD-900-2#functions[shouldFollowEditor]
           - MOD-472-90#classes[PreviewPanel].methods[switchDocument]
         refs:
-          - IF-472-21#constraints[アクティブなエディタへの追従]
+          - to: IF-472-21
+            item: constraints[アクティブなエディタへの追従]
+            type: requires
+            when: メソッド `handleActiveEditor` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「アクティブなエディタへの追従」を守っているかを確認する。
       - name: changeZoom
         title: 倍率を変える
         kind: メソッド
@@ -217,8 +246,13 @@ classes:
           - MOD-900-1#functions[nextZoom]
           - MOD-472-90#classes[PreviewPanel].methods[applyZoom]
         refs:
-          - IF-900-1#
-          - IF-900-1#constraints[倍率の保持]
+          - to: IF-900-1
+            type: requires
+            when: メソッド `changeZoom` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の入出力と制約を満たすかを確認する。
+          - to: IF-900-1
+            item: constraints[倍率の保持]
+            type: requires
+            when: メソッド `changeZoom` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の制約「倍率の保持」を守っているかを確認する。
       - name: reloadZoom
         title: 倍率をもう一度読み込む
         kind: メソッド

@@ -44,7 +44,10 @@ functions:
         mock: なし
         expected: '`{ kind: "markdown", path: "/ws/docs/使用方法.md" }`'
     refs:
-      - IF-472-19#constraints[リンクの見分け方]
+      - to: IF-472-19
+        item: constraints[リンクの見分け方]
+        type: requires
+        when: 関数 `resolveLink` を変えるときに、インターフェース定義『プレビューのリンクを開く』の制約「リンクの見分け方」を守っているかを確認する。
     status: planned
 lead: '押したリンクの開き先の見分けを受け持ち、プレビューのリンクの開き方を変えるときに参照する。'
 tags:

@@ -85,7 +85,10 @@ functions:
       type: void
       description: '`env.warnings` を書き換える'
     refs:
-      - IF-472-39#constraints[記法の点検の場所]
+      - to: IF-472-39
+        item: constraints[記法の点検の場所]
+        type: requires
+        when: 関数 `collectWarningsRule` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「記法の点検の場所」を守っているかを確認する。
     unit_tests:
       - name: test_collect_warnings_rule
         case: 正常
@@ -136,7 +139,10 @@ functions:
     callees:
       - '#functions[collectWarningsRule]'
     refs:
-      - IF-472-39#constraints[マーカーの設定の点検]
+      - to: IF-472-39
+        item: constraints[マーカーの設定の点検]
+        type: requires
+        when: 関数 `recordMarkNotes` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「マーカーの設定の点検」を守っているかを確認する。
     status: planned
   - name: warningBlock
     title: 記載の警告のトークンを作る

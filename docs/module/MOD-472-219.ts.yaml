@@ -46,7 +46,10 @@ constants:
     summary: hover でピン止めしていない右端の線と目次の枠の右端の、スクロールする場所の右端からの間（rem）。先頭へ戻るボタンの `--mdmark-back-to-top-gap` の既定と同じ
     value: '1'
     refs:
-      - IF-472-35#constraints[右側の目次の重なりと留める位置]
+      - to: IF-472-35
+        item: constraints[右側の目次の重なりと留める位置]
+        type: requires
+        when: 定数 `SIDE_TOC_EDGE_GAP_REM` を変えるときに、インターフェース定義『文書を描く』の制約「右側の目次の重なりと留める位置」を守っているかを確認する。
     status: planned
   - name: SIDE_TOC_AVOID_GAP_PX
     title: 差分のミニマップと右側の目次の間
@@ -54,7 +57,10 @@ constants:
     summary: 差分のミニマップの帯と横の範囲が重なるとき、帯の左端から右端の線と目次の枠の右端までに空ける幅（px）。`BACK_TO_TOP_AVOID_GAP_PX` と同じ値
     value: '8'
     refs:
-      - IF-472-35#constraints[右側の目次の重なりと留める位置]
+      - to: IF-472-35
+        item: constraints[右側の目次の重なりと留める位置]
+        type: requires
+        when: 定数 `SIDE_TOC_AVOID_GAP_PX` を変えるときに、インターフェース定義『文書を描く』の制約「右側の目次の重なりと留める位置」を守っているかを確認する。
     status: planned
 functions:
   - name: collectSideTocHeadings
@@ -377,7 +383,10 @@ functions:
       type: string
       description: ファイルの名前
     refs:
-      - IF-472-35#constraints[Markdown のコピーとエクスポートのボタン]
+      - to: IF-472-35
+        item: constraints[Markdown のコピーとエクスポートのボタン]
+        type: requires
+        when: 関数 `markdownFileName` を変えるときに、インターフェース定義『文書を描く』の制約「Markdown のコピーとエクスポートのボタン」を守っているかを確認する。
     status: planned
     unit_tests:
       - name: test_markdown_file_name

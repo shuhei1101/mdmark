@@ -233,8 +233,14 @@ functions:
         mock: なし
         expected: '`[{ name: "c", line: 2 }]`'
     refs:
-      - 'MOD-472-210#constants[MARK_PATTERN]'
-      - '#functions[createParser]'
+      - to: MOD-472-210
+        item: constants[MARK_PATTERN]
+        type: references
+        when: 関数 `findMarks` を変えるときに、モジュール構成『marks.ts』の定数 `MARK_PATTERN` の値と矛盾しないかを確認する。
+      - to: MOD-472-211
+        item: functions[createParser]
+        type: references
+        when: 関数 `findMarks` を変えるときに、関数 `createParser` の引数・戻り値と矛盾しないかを確認する。
     status: planned
   - name: findMarkTexts
     title: 文書のマーカーを引数の文字と一緒に取得する
@@ -292,7 +298,10 @@ functions:
         mock: なし
         expected: '`div` が `data-source-line` を持たない'
     refs:
-      - IF-472-34#constraints[元の行番号]
+      - to: IF-472-34
+        item: constraints[元の行番号]
+        type: requires
+        when: 関数 `markSourceLines` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「元の行番号」を守っているかを確認する。
     status: planned
   - name: resolveIdLinks
     title: 本文のid:のリンク先をURLに変える
@@ -314,7 +323,10 @@ functions:
     callees:
       - MOD-472-214#functions[resolveIdHref]
     refs:
-      - IF-472-34#constraints[URL のスキーム]
+      - to: IF-472-34
+        item: constraints[URL のスキーム]
+        type: requires
+        when: 関数 `resolveIdLinks` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「URL のスキーム」を守っているかを確認する。
     unit_tests:
       - name: test_resolve_id_links
         case: 正常

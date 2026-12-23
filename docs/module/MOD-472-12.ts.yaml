@@ -39,7 +39,10 @@ data_models:
         type: string
         description: 止める操作
     refs:
-      - IF-472-7#response
+      - to: IF-472-7
+        item: response
+        type: requires
+        when: 型 `StartResult` を変えるときに、インターフェース定義『常駐サーバーを起動する』の出力と、名前・型・必須の指定が一致するかを確認する。
     status: planned
   - name: LauncherChoice
     title: 起動の方法の決定
@@ -54,7 +57,10 @@ data_models:
         type: boolean
         description: 起動しないほうの方法で動いている常駐サーバーを止めるか
     refs:
-      - IF-472-7#constraints[移し替え]
+      - to: IF-472-7
+        item: constraints[移し替え]
+        type: requires
+        when: 型 `LauncherChoice` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」を守っているかを確認する。
     status: planned
 constants:
   - name: START_TIMEOUT_SEC
@@ -64,7 +70,10 @@ constants:
     summary: '`MDMARK_START_TIMEOUT_SEC` が無いときの上限の秒数'
     value: '120'
     refs:
-      - IF-472-7#constraints[待ち]
+      - to: IF-472-7
+        item: constraints[待ち]
+        type: requires
+        when: 定数 `START_TIMEOUT_SEC` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「待ち」を守っているかを確認する。
     status: planned
   - name: POLL_INTERVAL_MS
     title: 待ち受けを確認する間隔
@@ -73,7 +82,10 @@ constants:
     summary: ポートへもう一度つなぐ間隔
     value: '1000'
     refs:
-      - IF-472-7#constraints[待ち]
+      - to: IF-472-7
+        item: constraints[待ち]
+        type: requires
+        when: 定数 `POLL_INTERVAL_MS` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「待ち」を守っているかを確認する。
     status: planned
   - name: PORT_RELEASE_TIMEOUT_SEC
     title: ポートの解放を待つ上限
@@ -82,7 +94,10 @@ constants:
     summary: 移し替えで止めた常駐サーバーのポートが解放されるまで待つ上限の秒数
     value: '10'
     refs:
-      - IF-472-7#constraints[移し替え]
+      - to: IF-472-7
+        item: constraints[移し替え]
+        type: requires
+        when: 定数 `PORT_RELEASE_TIMEOUT_SEC` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」を守っているかを確認する。
     status: planned
 functions:
   - name: resolveLauncher
@@ -120,8 +135,14 @@ functions:
         mock: なし
         expected: どちらも終了コード 2 の `SetupError`、メッセージに `MDMARK_PORT=` とコマンド
     refs:
-      - IF-472-7#constraints[起動の方法の決め方]
-      - IF-472-7#constraints[移し替え]
+      - to: IF-472-7
+        item: constraints[起動の方法の決め方]
+        type: requires
+        when: 関数 `resolveLauncher` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「起動の方法の決め方」を守っているかを確認する。
+      - to: IF-472-7
+        item: constraints[移し替え]
+        type: requires
+        when: 関数 `resolveLauncher` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」を守っているかを確認する。
     status: planned
   - name: buildTmuxArgs
     title: tmux の起動の引数を作る
@@ -149,8 +170,14 @@ functions:
         mock: なし
         expected: "`-e MDMARK_PORT=18782`・`-e MDMARK_LAUNCHER=tmux` を含み、末尾 3 つが `sh`・`-c`・`serve 2>&1 | tee -a '/l/serve.log'`"
     refs:
-      - IF-472-7#constraints[tmux の起動のコマンド]
-      - LIB-472-29#limitations
+      - to: IF-472-7
+        item: constraints[tmux の起動のコマンド]
+        type: requires
+        when: 関数 `buildTmuxArgs` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「tmux の起動のコマンド」を守っているかを確認する。
+      - to: LIB-472-29
+        item: limitations
+        type: requires
+        when: 関数 `buildTmuxArgs` を変えるときに、外部ライブラリ『tmux』の制限に抵触しないかを確認する。
     status: planned
   - name: startServer
     title: 常駐サーバーを起動する
@@ -193,7 +220,9 @@ functions:
         mock: 差し替えた `run`
         expected: 終了コード 2 の `SetupError`、メッセージに `MDMARK_PORT=` と `serve` のコマンド
     refs:
-      - IF-472-7#
+      - to: IF-472-7
+        type: requires
+        when: 関数 `startServer` を変えるときに、インターフェース定義『常駐サーバーを起動する』の入出力と制約を満たすかを確認する。
     status: planned
   - name: startWithSystemd
     title: unit で起動する
@@ -261,9 +290,18 @@ functions:
         mock: 差し替えた `run`・すぐ解決する `sleep`
         expected: 終了コード 3 の `SetupError`、`disable --now` を呼んでいる
     refs:
-      - IF-472-7#constraints[unit の書き換え]
-      - IF-472-7#constraints[移し替え]
-      - IF-472-7#constraints[終わったことの判定]
+      - to: IF-472-7
+        item: constraints[unit の書き換え]
+        type: requires
+        when: 関数 `startWithSystemd` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「unit の書き換え」を守っているかを確認する。
+      - to: IF-472-7
+        item: constraints[移し替え]
+        type: requires
+        when: 関数 `startWithSystemd` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」を守っているかを確認する。
+      - to: IF-472-7
+        item: constraints[終わったことの判定]
+        type: requires
+        when: 関数 `startWithSystemd` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「終わったことの判定」を守っているかを確認する。
     status: planned
   - name: startWithTmux
     title: tmux のセッションで起動する
@@ -332,8 +370,14 @@ functions:
         mock: 差し替えた `run`
         expected: 終了コード 1 の `SetupError`、メッセージにログの行と `MDMARK_PORT` の修正方法
     refs:
-      - IF-472-7#constraints[tmux の起動のコマンド]
-      - IF-472-7#constraints[移し替え]
+      - to: IF-472-7
+        item: constraints[tmux の起動のコマンド]
+        type: requires
+        when: 関数 `startWithTmux` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「tmux の起動のコマンド」を守っているかを確認する。
+      - to: IF-472-7
+        item: constraints[移し替え]
+        type: requires
+        when: 関数 `startWithTmux` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」を守っているかを確認する。
     status: planned
   - name: waitForListening
     title: 待ち受けを待つ
@@ -363,7 +407,10 @@ functions:
         mock: すぐ解決する `sleep`
         expected: '`exited`'
     refs:
-      - IF-472-7#constraints[待ち]
+      - to: IF-472-7
+        item: constraints[待ち]
+        type: requires
+        when: 関数 `waitForListening` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「待ち」を守っているかを確認する。
     status: planned
   - name: listToolNames
     title: ツールの名前を取る
@@ -393,7 +440,10 @@ functions:
         mock: なし
         expected: '`export_html`・`build_site`・`check` を含む'
     refs:
-      - IF-472-7#response
+      - to: IF-472-7
+        item: response
+        type: requires
+        when: 関数 `listToolNames` を変えるときに、インターフェース定義『常駐サーバーを起動する』の出力と、名前・型・必須の指定が一致するかを確認する。
     status: planned
 function_types:
   - name: RunCommand

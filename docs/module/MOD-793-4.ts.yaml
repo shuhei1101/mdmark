@@ -46,7 +46,10 @@ functions:
       - MOD-797-3#functions[defineGraphElements]
       - MOD-797-4#functions[defineMapElement]
     refs:
-      - IF-793-1#constraints[要素の登録]
+      - to: IF-793-1
+        item: constraints[要素の登録]
+        type: requires
+        when: 関数 `defineElements` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「要素の登録」を守っているかを確認する。
 tags:
   - name: topic:api
     main: true

@@ -27,7 +27,9 @@ functions:
       - 'MOD-472-313#functions[escapeHtml]'
       - MOD-472-180#functions[iconSvg]
     refs:
-      - CMP-472-31#
+      - to: CMP-472-31
+        type: requires
+        when: 関数 `renderLightbox` を変えるときに、部品設計『ライトボックス』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_render_lightbox
         case: 正常

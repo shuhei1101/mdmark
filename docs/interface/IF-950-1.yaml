@@ -275,8 +275,12 @@ callers:
   - SC-950-1#scenarios[異常シナリオ（公開が失敗する）]
   - SC-950-1#scenarios[正常シナリオ（公開が registry の照会にまだ反映されていない）]
 refs:
-  - API-950-1#
-  - IF-805-1#
+  - to: API-950-1
+    type: references
+    when: この設計書を変えるときに、外部 API『npm registry』のリクエストとレスポンスの形式を確認する。
+  - to: IF-805-1
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『developの配布物を再作成する』と、共通の入出力と制約が矛盾しないかを確認する。
 tags:
   - name: topic:配布物
     main: true

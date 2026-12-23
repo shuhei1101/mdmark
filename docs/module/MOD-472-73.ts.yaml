@@ -19,8 +19,12 @@ functions:
       type: HttpHandler[]
       description: '`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@*/dist/index.js` の `HEAD` のハンドラ'
     refs:
-      - LIB-472-19#
-      - API-472-2#
+      - to: LIB-472-19
+        type: references
+        when: 関数 `handlers` を変えるときに、外部ライブラリ『msw』の使用方法と、採用しているバージョンの動作を確認する。
+      - to: API-472-2
+        type: references
+        when: 関数 `handlers` を変えるときに、外部 API『jsDelivr』のリクエストとレスポンスの形式を確認する。
     status: planned
 lead: 'MSW のハンドラを受け持ち、Webview のストーリーとテストの応答を変えるときに参照する。'
 tags:

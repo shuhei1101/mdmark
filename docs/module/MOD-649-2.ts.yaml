@@ -143,7 +143,10 @@ functions:
         mock: なし
         expected: '`tidy` は根から「目的」への曲線が根の右の辺の中央から始まり、「目的」から「利用者を増やす」への曲線が「目的」の右の辺の中央から始まって「利用者を増やす」の左の辺の中央で終わる。`radial` は「体制」からその子への曲線が「体制」の左の辺の中央から始まり、子の右の辺の中央で終わる'
     refs:
-      - IF-472-35#constraints[map のマインドマップ]
+      - to: IF-472-35
+        item: constraints[map のマインドマップ]
+        type: requires
+        when: 関数 `layoutMindmap` を変えるときに、インターフェース定義『文書を描く』の制約「map のマインドマップ」を守っているかを確認する。
   - name: mindmapBranchColor
     title: 枝の色を決める
     kind: 関数
@@ -168,7 +171,10 @@ functions:
         mock: なし
         expected: 根が `undefined`、「目的」が `blue`、「人手が足りない」が `green`、7 つ目の子が `blue`
 refs:
-  - IF-472-35#constraints[map のマインドマップ]
+  - to: IF-472-35
+    item: constraints[map のマインドマップ]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map のマインドマップ」を守っているかを確認する。
 tags:
   - name: topic:map
     main: true

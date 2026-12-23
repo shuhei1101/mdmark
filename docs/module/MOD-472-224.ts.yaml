@@ -10,7 +10,10 @@ constants:
     summary: ライトボックスで拡大のボタンで包む `img`。リンクの中の画像と文の中の画像は `figure.mdmark-image` の中に無いため該当しない
     value: '"figure.mdmark-image img:not([data-nolightbox])"'
     refs:
-      - IF-472-35#constraints[ライトボックス]
+      - to: IF-472-35
+        item: constraints[ライトボックス]
+        type: requires
+        when: 定数 `LIGHTBOX_IMAGE_SELECTOR` を変えるときに、インターフェース定義『文書を描く』の制約「ライトボックス」を守っているかを確認する。
     status: planned
 functions:
   - name: collectLightboxImages
@@ -61,8 +64,14 @@ functions:
       - MOD-472-329#functions[renderLightbox]
       - MOD-472-177#functions[attachZoom]
     refs:
-      - IF-472-35#constraints[ライトボックス]
-      - IF-472-35#constraints[ライトボックスの拡大・縮小・移動]
+      - to: IF-472-35
+        item: constraints[ライトボックス]
+        type: requires
+        when: 関数 `attachLightbox` を変えるときに、インターフェース定義『文書を描く』の制約「ライトボックス」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[ライトボックスの拡大・縮小・移動]
+        type: requires
+        when: 関数 `attachLightbox` を変えるときに、インターフェース定義『文書を描く』の制約「ライトボックスの拡大・縮小・移動」を守っているかを確認する。
     unit_tests:
       - name: test_attach_lightbox
         case: 正常

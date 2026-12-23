@@ -38,7 +38,9 @@ functions:
         mock: なし
         expected: 一番外が `tr.mdmark-diff-block[data-kind="del"]` で、包む `div` が無く、1 つ目の `td` の先頭に `削除:` と `−` がある
     refs:
-      - CMP-472-43#
+      - to: CMP-472-43
+        type: requires
+        when: 関数 `renderDiffBlock` を変えるときに、部品設計『差分のブロック』が定める外観と動作を満たすかを確認する。
     status: planned
 lead: '差分のブロックの HTML を受け持ち、差分のブロックの外観を変えるときに参照する。'
 tags:

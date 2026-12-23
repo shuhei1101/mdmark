@@ -260,8 +260,13 @@ constraints:
     constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkAlias`・`MdmarkAliasType`・`MdmarkAliasDetail`・`MdmarkAliasSource`・`MdmarkAliasProblem`'
 test_file: tests/integration/lib/build-aliases.test.ts
 refs:
-  - ER-472-3#
-  - CFG-472-3#settings[aliases]
+  - to: ER-472-3
+    type: requires
+    when: この設計書を変えるときに、ER 図『エイリアス』と、入出力のキーの名前・型が一致するかを確認する。
+  - to: CFG-472-3
+    item: settings[aliases]
+    type: requires
+    when: この設計書を変えるときに、設定の設計書『ライブラリ本体』の設定 `aliases` と、設定のキー・既定・許す値が一致するかを確認する。
 tags:
   - name: topic:エイリアス
     main: true

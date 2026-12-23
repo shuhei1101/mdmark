@@ -161,8 +161,12 @@ flows:
       - 内容の文に `project_dir` と、プラグインを入れたセッションから呼ぶことが出る
     test: test_error_when_project_dir_missing
 refs:
-  - IF-472-49#
-  - IF-472-9#
+  - to: IF-472-49
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書をMarkdownに書き出す』と、共通の入出力と制約が矛盾しないかを確認する。
+  - to: IF-472-9
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書をHTMLに書き出す』と、共通の入出力と制約が矛盾しないかを確認する。
 test_file: tests/integration/ClaudeCodeプラグイン/export-markdown.test.ts
 tags:
   - name: topic:書き出し

@@ -70,7 +70,9 @@ functions:
     callees:
       - '#functions[buildSite]'
     refs:
-      - IF-472-38#
+      - to: IF-472-38
+        type: requires
+        when: 関数 `runBuild` を変えるときに、インターフェース定義『複数の文書を1枚のHTMLにまとめる』の入出力と制約を満たすかを確認する。
     status: planned
   - name: buildSite
     title: 複数の文書を 1 枚にまとめて結果を返却する
@@ -152,8 +154,12 @@ functions:
       - MOD-472-120#functions[writeHtml]
       - MOD-472-120#functions[renderPayloadDoc]
     refs:
-      - IF-472-38#
-      - IF-472-13#
+      - to: IF-472-38
+        type: requires
+        when: 関数 `buildSite` を変えるときに、インターフェース定義『複数の文書を1枚のHTMLにまとめる』の入出力と制約を満たすかを確認する。
+      - to: IF-472-13
+        type: requires
+        when: 関数 `buildSite` を変えるときに、インターフェース定義『複数の文書を1枚のHTMLにまとめる』の入出力と制約を満たすかを確認する。
     status: planned
 lead: '複数の文書を 1 枚の HTML にまとめるコマンドを受け持ち、まとめる流れを変えるときに参照する。'
 tags:

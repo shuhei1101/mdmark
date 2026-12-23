@@ -169,7 +169,10 @@ scenarios:
       - 文書に横のスクロールが出ていない
     test: test_normal_when_narrow
     refs:
-      - SC-472-61#scenarios[正常シナリオ（狭い画面）]
+      - to: SC-472-61
+        item: scenarios[正常シナリオ（狭い画面）]
+        type: references
+        when: シナリオ「正常シナリオ（狭い画面の横並び）」を変えるときに、シナリオ『本文を横に並べる』の「正常シナリオ（狭い画面）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（2 つの文が同じ）
     setup:
       - name: mdmark を読み込むページ
@@ -255,8 +258,12 @@ scenarios:
     test: test_error_when_unknown_mode
 test_file: tests/e2e/単一ユースケース/2つの文を見せ方を切り替えて比べる.spec.ts
 refs:
-  - SC-472-23#
-  - SC-472-55#
+  - to: SC-472-23
+    type: references
+    when: この設計書を変えるときに、シナリオ『タブを切り替える』の手順と期待値に矛盾しないかを確認する。
+  - to: SC-472-55
+    type: references
+    when: この設計書を変えるときに、シナリオ『文書の差分を確認する』の手順と期待値に矛盾しないかを確認する。
 tags:
   - name: topic:差分
     main: true

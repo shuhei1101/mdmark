@@ -8,7 +8,10 @@ constants:
     summary: 非機能要件の下限と、その時点の stable
     value: '["1.141.0", "stable"]'
     refs:
-      - NFR-472-1#requirements[対応する VS Code のバージョン]
+      - to: NFR-472-1
+        item: requirements[対応する VS Code のバージョン]
+        type: requires
+        when: 定数 `TEST_VSCODE_VERSIONS` を変えるときに、非機能要件の要件「対応する VS Code のバージョン」が定める値と一致するかを確認する。
     status: planned
 functions:
   - name: runIntegrationTests
@@ -29,7 +32,9 @@ functions:
       - MOD-472-87#functions[createStubServer]
       - LIB-472-27#catalogs[API].entries[runTests]
     refs:
-      - LIB-472-27#
+      - to: LIB-472-27
+        type: references
+        when: 関数 `runIntegrationTests` を変えるときに、外部ライブラリ『test-electron』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
 lead: '代役の配信を起動して VS Code で結合テストを実行する処理を受け持ち、拡張機能の結合テストの実行を変えるときに参照する。'
 tags:

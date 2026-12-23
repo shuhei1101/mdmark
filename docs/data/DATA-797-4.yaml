@@ -62,5 +62,9 @@ usage:
       - data
       - options
 refs:
-  - DATA-472-2#
-  - DATA-472-24#
+  - to: DATA-472-2
+    type: references
+    when: この設計書を変えるときに、データの設計書『補足』と、同じ意味のキーの名前・型が一致するかを確認する。
+  - to: DATA-472-24
+    type: references
+    when: この設計書を変えるときに、データの設計書『map』と、同じ意味のキーの名前・型が一致するかを確認する。

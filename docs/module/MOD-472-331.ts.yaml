@@ -21,7 +21,9 @@ functions:
     callees:
       - MOD-472-180#functions[iconSvg]
     refs:
-      - CMP-472-2#
+      - to: CMP-472-2
+        type: requires
+        when: 関数 `renderGifToggle` を変えるときに、部品設計『GIF』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_render_gif_toggle
         case: 正常
@@ -53,7 +55,9 @@ functions:
       - 'MOD-472-327#functions[renderImageOpener]'
       - '#functions[renderGifToggle]'
     refs:
-      - CMP-472-2#
+      - to: CMP-472-2
+        type: requires
+        when: 関数 `renderGif` を変えるときに、部品設計『GIF』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_render_gif
         case: 正常

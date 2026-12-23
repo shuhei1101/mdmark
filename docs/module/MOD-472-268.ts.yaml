@@ -87,7 +87,10 @@ data_models:
         type: WarningItem[]
         description: 読み込めなかった指定（表に無い列名・表に無い行の位置・`=` の無い項目・知らない色の名前）
     refs:
-      - IF-472-34#constraints[表の列と行の色]
+      - to: IF-472-34
+        item: constraints[表の列と行の色]
+        type: requires
+        when: 型 `TableColors` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「表の列と行の色」を守っているかを確認する。
     status: planned
 constants:
   - name: TABLE_KINDS
@@ -418,10 +421,22 @@ functions:
         mock: なし
         expected: 表 A の囲みが `data-sort-order` に `{"1":{"未着手":1,"完了":4}}` を持ち、表 B・C・D の囲みが `data-sort-order` を持たない。表 B・C の前にだけ、本文に `columns.状態.sort_order` を持つ記載の警告が 1 つずつある。ビューのマーカーの範囲の表の囲みは `data-sort-order` を持たない
     refs:
-      - '#functions[readTableSpec]'
-      - '#functions[rowIdOf]'
-      - MOD-472-213#functions[pushWarning]
-      - MOD-472-315#functions[renderTable]
+      - to: MOD-472-268
+        item: functions[readTableSpec]
+        type: references
+        when: 関数 `decorateTables` を変えるときに、関数 `readTableSpec` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-268
+        item: functions[rowIdOf]
+        type: references
+        when: 関数 `decorateTables` を変えるときに、関数 `rowIdOf` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-213
+        item: functions[pushWarning]
+        type: references
+        when: 関数 `decorateTables` を変えるときに、モジュール構成『syntax-warning.syntax.ts』の関数 `pushWarning` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-315
+        item: functions[renderTable]
+        type: references
+        when: 関数 `decorateTables` を変えるときに、モジュール構成『table.part.ts』の関数 `renderTable` の引数・戻り値と矛盾しないかを確認する。
   - name: rowIdOf
     title: 行の ID を作る
     container: src/table/table.syntax.ts
@@ -595,7 +610,10 @@ functions:
       type: Parameters<typeof renderTable>[0]
       description: 必須の列を除いた後の位置を持つ引数
     refs:
-      - IF-472-34#constraints[階層の表]
+      - to: IF-472-34
+        item: constraints[階層の表]
+        type: requires
+        when: 関数 `withoutRequiredColumn` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「階層の表」を守っているかを確認する。
     unit_tests:
       - name: test_decorate_tables_when_tree_required_before_columns
         case: 正常

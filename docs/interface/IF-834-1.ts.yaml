@@ -450,9 +450,15 @@ constraints:
   - item: 引用を切る行数
     constraint: '`quoteLines` を持つ要素は、一覧の行の選んだ文字を `quoteLines` 行で切り、末尾に `…` を付ける。選んだ文字の要素の文字は全文のまま残し、読み上げでは全文を伝える。修正の入力欄を開いた行の選んだ文字は切らない。場所は切る行数に含めない'
 refs:
-  - DATA-834-1#
-  - IF-797-2#
-  - IF-793-1#
+  - to: DATA-834-1
+    type: requires
+    when: この設計書を変えるときに、データの設計書『コメントの一覧のカスタム要素の指定』と、入出力のキーの名前・型が一致するかを確認する。
+  - to: IF-797-2
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』と、共通の入出力と制約が矛盾しないかを確認する。
+  - to: IF-793-1
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『表をカスタム要素で描く』と、共通の入出力と制約が矛盾しないかを確認する。
 test_file: tests/integration/lib/mdmark-comment-list.browser.test.ts
 tags:
   - name: topic:コメント

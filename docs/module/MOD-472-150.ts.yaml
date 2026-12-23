@@ -211,7 +211,8 @@ functions:
         condition: '索引の `docs` に設定ファイルのフォルダの外のある文書を指す `path` の行、`v0.5.0` が `call`（`files: [documents]`）'
         mock: test_run_upgrade と同じ
         expected: '`CliError` の文にその文書と `設定ファイルのフォルダの外` が入り、設定・文書が変わらず `.mdmark/` が無い'
-    refs:
+    status: planned
+    callees:
       - MOD-472-146#functions[loadMigrationVersions]
       - MOD-472-146#functions[stepFiles]
       - MOD-472-146#functions[applyStep]
@@ -221,7 +222,6 @@ functions:
       - '#functions[writeConfigVersion]'
       - MOD-472-109#functions[findConfigFile]
       - MOD-472-117#functions[collectBuildDocuments]
-    status: planned
   - name: collectScriptDocuments
     title: スクリプトが書き換える文書を集める
     container: src/cli/upgrade.ts

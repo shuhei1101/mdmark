@@ -282,7 +282,9 @@ functions:
       - '#functions[mergeConfigs]'
       - MOD-472-116#functions[validateConfig]
     refs:
-      - IF-472-40#
+      - to: IF-472-40
+        type: requires
+        when: 関数 `loadLayeredConfig` を変えるときに、インターフェース定義『設定を重ねて読み込む』の入出力と制約を満たすかを確認する。
     unit_tests:
       - name: test_load_layered_config
         case: 正常

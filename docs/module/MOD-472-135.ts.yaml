@@ -234,7 +234,10 @@ functions:
       type: MapProblem[]
       description: Mermaid の書き方の項目（行を文書の行にずらしたもの）
     refs:
-      - IF-472-35#constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+        type: requires
+        when: 関数 `collectPlainMapProblems` を変えるときに、インターフェース定義『文書を描く』の制約「範囲の外の map の図の設定の行と見た目を指定する行」を守っているかを確認する。
     unit_tests:
       - name: test_collect_plain_map_problems_when_mermaid_samples
         case: 正常

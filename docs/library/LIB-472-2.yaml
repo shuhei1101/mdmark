@@ -87,7 +87,10 @@ catalogs:
             default: Node では ajv の検証器
             description: '入力を検査する検証器（`getValidator(schema)` が `(input) => { valid, data, errorMessage }` を返却する）。どの入力も `valid: true` で返却する検証器を指定すると、SDK は検査せずに入力をそのまま処理へ指定する'
         refs:
-          - '#limitations[入力の検査のエラーの文]'
+          - to: LIB-472-2
+            item: limitations[入力の検査のエラーの文]
+            type: requires
+            when: 項目「fromJsonSchema」を変えるときに、制限「入力の検査のエラーの文」に抵触しないかを確認する。
       - name: serveStdio
         kind: 関数
         purpose: 標準入出力でサーバーを動かし、旧方式（`initialize`）と新方式（`server/discover`）のどちらの相手にも回答する

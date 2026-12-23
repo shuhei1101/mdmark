@@ -78,9 +78,17 @@ functions:
         mock: 合図で解決する `update`
         expected: '`onUpdated` が呼ばれず、入力欄が `saving` のまま'
     refs:
-      - IF-472-35#constraints[コメントの修正と削除]
-      - IF-472-35#exceptions[なし（コメントを修正・削除できない）]
-      - CMP-472-17#
+      - to: IF-472-35
+        item: constraints[コメントの修正と削除]
+        type: requires
+        when: 関数 `attachCommentActions` を変えるときに、インターフェース定義『文書を描く』の制約「コメントの修正と削除」を守っているかを確認する。
+      - to: IF-472-35
+        item: exceptions[なし（コメントを修正・削除できない）]
+        type: requires
+        when: 関数 `attachCommentActions` を変えるときに、インターフェース定義『文書を描く』の例外「なし（コメントを修正・削除できない）」の条件とメッセージに合うかを確認する。
+      - to: CMP-472-17
+        type: requires
+        when: 関数 `attachCommentActions` を変えるときに、部品設計『コメントの吹き出し』が定める外観と動作を満たすかを確認する。
     status: planned
 lead: '吹き出しのコメントの修正と削除の操作を受け持ち、コメントの修正・削除の操作を変えるときに参照する。'
 tags:

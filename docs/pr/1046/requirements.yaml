@@ -1,0 +1,159 @@
+docs:
+  - page: project-index.yaml
+    new: false
+    change: knowledge の Schema を指す全ての行を design-schemas/v14.4.0 に統一し、削除する docs/README.md の除外を取り除く
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/layout/LAY-472-1.yaml
+    new: false
+    change: フォルダとファイルの記載を実ファイルに合わせ、目次の README.md を公開ドキュメントのフォルダのみの記載にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/dev-command/CMD-472-1.yaml
+    new: false
+    change: 目次の README.md の再生成の手順を、design_docs validate と publish の実行の手順に置き換える
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/er/ER-477-1.yaml
+    new: false
+    change: マーカーごとの設計書が既に持つ逆向きの関連と重なる refs 18 件を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/module/MOD-472-150.ts.yaml
+    new: false
+    change: runUpgrade の refs 9 件を、呼び出し先（callees）へ移す
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/module/MOD-472-353.ts.yaml
+    new: false
+    change: splitBlocks の refs 9 件のうち、定数 STACK_MARKERS が既に持つ「縦に並べる範囲」への関連を除いて 8 件にし、関連の要素の形式へ移行する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/module/MOD-472-228.ts.yaml
+    new: false
+    change: refs を関連の要素の形式へ移行する（attachTables の参照先は全て実在する）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/screen/SCR-472-1.ts.yaml
+    new: false
+    change: close.outside_click を close・confirm・none の値に変更する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/screen/SCR-472-3.ts.yaml
+    new: false
+    change: close.outside_click を close・confirm・none の値に変更する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/screen/SCR-472-4.ts.yaml
+    new: false
+    change: close.outside_click を close・confirm・none の値に変更する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/architecture
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/config
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/data
+    new: false
+    change: refs を関連の要素の形式へ移行する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/er
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/external-api
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/interface
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/library
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/module
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/scenario
+    new: false
+    change: refs を関連の要素の形式へ移行し、README.md を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/README.md
+    new: false
+    change: 目次の README.md を削除する（docs/component・docs/dev-command・docs/layout・docs/nonfunctional・docs/screen・docs/test-procedure の README.md も同じ）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: files.yaml
+    new: false
+    change: $schema の注釈を design-schemas/v14.4.0 に統一する（ほかの管理用の YAML・プロンプト・用語集も同じ）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/guide/設定.mark.md
+    new: false
+    change: 設計書の変更後に npm run docs:reference で再生成し、差分が無いことを確認する（API・CLI・MCP・VSCode拡張機能も同じ）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:38:33.864465+00:00'
+  - page: docs/module/MOD-472-271.ts.yaml
+    new: false
+    change: buildImageFigures の重複した関連 1 件を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T14:50:40.132417+00:00'
+scope_out:
+  - item: pr_tasks（ai-monitor の Schema）と rule_index（rule-inject の Schema）の参照のバージョンの変更
+    reason: 提供元が異なり、起点 Issue で対象外と定めているため
+    plan: none
+  - item: '実装済みの設計書の行に残っている status: planned の削除'
+    reason: 別の Issue で対応するため
+    plan: '#1013'
+  - item: モジュール構成の test_files に記載の無い単体テストの対応付け
+    reason: 別の Issue で対応するため
+    plan: '#1028'
+  - item: design_docs validate を CI で実行し、設計書と実ファイルの不一致の再発を検知する仕組みの追加
+    reason: 要望に含まれず、違反が 0 件になった後でなければ導入できないため
+    plan: '#1049'
+  - item: 管理用の YAML に行の無い TypeScript のファイル 35 件の行の追加
+    reason: 規約『ドキュメント管理』の違反だが、要望に含まれないため
+    plan: '#1047'
+  - item: コメントの入力欄の外側を押下した場合の動作の変更
+    reason: 規約『表示の安定』の close-behavior-01 の違反だが、要望に含まれないため
+    plan: '#1048'
+use_cases: []

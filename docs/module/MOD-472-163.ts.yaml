@@ -33,7 +33,9 @@ functions:
         mock: なし
         expected: '`type="button"` で文字が `コメント`、アイコンが `aria-hidden`'
     refs:
-      - CMP-472-14#
+      - to: CMP-472-14
+        type: requires
+        when: 関数 `renderCommentButton` を変えるときに、部品設計『コメントのボタン』が定める外観と動作を満たすかを確認する。
   - name: renderCommentForm
     title: コメントの入力欄の HTML
     container: src/comments/comment.part.ts
@@ -69,7 +71,9 @@ functions:
         mock: なし
         expected: 通知が `COMMENT_MESSAGES.failed` で `hidden` を持たず、本文の欄が `aria-invalid="true"` で本文を持つ
     refs:
-      - CMP-472-16#
+      - to: CMP-472-16
+        type: requires
+        when: 関数 `renderCommentForm` を変えるときに、部品設計『コメントの入力欄』が定める外観と動作を満たすかを確認する。
   - name: renderCommentMark
     title: コメントのマーカーの HTML
     container: src/comments/comment.part.ts
@@ -99,7 +103,9 @@ functions:
         mock: なし
         expected: '`data-focused` を持つ'
     refs:
-      - CMP-472-15#
+      - to: CMP-472-15
+        type: requires
+        when: 関数 `renderCommentMark` を変えるときに、部品設計『コメントのマーカー』が定める外観と動作を満たすかを確認する。
   - name: renderCommentBubble
     title: コメントの吹き出しの HTML
     container: src/comments/comment.part.ts
@@ -129,7 +135,9 @@ functions:
         mock: なし
         expected: '`li` が `mdmark-comment-item is-icon-actions` で `data-comment-id="c1"`。`aria-label`・`title` が `編集` の `data-action="edit"` と `削除` の `data-action="remove"` のボタンがこの順'
     refs:
-      - CMP-472-17#
+      - to: CMP-472-17
+        type: requires
+        when: 関数 `renderCommentBubble` を変えるときに、部品設計『コメントの吹き出し』が定める外観と動作を満たすかを確認する。
   - name: renderCommentItem
     title: 吹き出しのコメント 1 件の HTML
     container: src/comments/comment.part.ts
@@ -169,7 +177,9 @@ functions:
         mock: なし
         expected: '`data-action="remove"` のボタンだけがある'
     refs:
-      - CMP-472-17#
+      - to: CMP-472-17
+        type: requires
+        when: 関数 `renderCommentItem` を変えるときに、部品設計『コメントの吹き出し』が定める外観と動作を満たすかを確認する。
     status: planned
   - name: renderCommentOrphans
     title: 箇所が見つからないコメントの一覧の HTML
@@ -196,7 +206,9 @@ functions:
         mock: なし
         expected: 空の文字
     refs:
-      - CMP-472-56#
+      - to: CMP-472-56
+        type: requires
+        when: 関数 `renderCommentOrphans` を変えるときに、部品設計『箇所が見つからないコメントの一覧』が定める外観と動作を満たすかを確認する。
   - name: renderCommentMarker
     title: 余白のマーカーの HTML
     container: src/comments/comment.part.ts
@@ -226,7 +238,9 @@ functions:
         mock: なし
         expected: '`aria-label` が `コメント 2 件、「担当者」（選ばれていないタブの中）`、`span` が `2`、`data-closed="tab"`・`data-current` を持つ'
     refs:
-      - CMP-472-33#
+      - to: CMP-472-33
+        type: requires
+        when: 関数 `renderCommentMarker` を変えるときに、部品設計『余白のマーカー』が定める外観と動作を満たすかを確認する。
   - name: renderSelectionActions
     title: 選んだ箇所のボタンの HTML
     container: src/comments/comment.part.ts
@@ -264,7 +278,9 @@ functions:
         mock: なし
         expected: 並びが `data-wrapped` を持つ
     refs:
-      - CMP-898-1#
+      - to: CMP-898-1
+        type: requires
+        when: 関数 `renderSelectionActions` を変えるときに、部品設計『選んだ箇所のボタン』が定める外観と動作を満たすかを確認する。
 lead: 'コメントのボタン・入力欄・マーカー・吹き出し・箇所が見つからないコメントの一覧の HTML を受け持ち、コメントの部品の HTML を変えるときに参照する。'
 tags:
   - name: topic:ビュー

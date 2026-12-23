@@ -128,9 +128,16 @@ classes:
           - MOD-472-92#functions[buildPreviewHtml]
           - MOD-472-106#functions[bundleExtensions]
         refs:
-          - IF-472-22#
-          - IF-472-20#
-          - IF-472-22#constraints[動画・音声とアセットのルートの解決]
+          - to: IF-472-22
+            type: requires
+            when: メソッド `load` を変えるときに、インターフェース定義『プレビューを開く』の入出力と制約を満たすかを確認する。
+          - to: IF-472-20
+            type: requires
+            when: メソッド `load` を変えるときに、インターフェース定義『プレビューをリロードする』の入出力と制約を満たすかを確認する。
+          - to: IF-472-22
+            item: constraints[動画・音声とアセットのルートの解決]
+            type: requires
+            when: メソッド `load` を変えるときに、インターフェース定義『プレビューを開く』の制約「動画・音声とアセットのルートの解決」を守っているかを確認する。
       - name: reloadConfig
         title: 設定を再読み込みする
         kind: メソッド
@@ -148,8 +155,14 @@ classes:
           - MOD-472-104#functions[resolveMermaid]
           - MOD-472-104#functions[resolveSyntax]
         refs:
-          - IF-472-21#constraints[設定ファイルを読み込めないとき]
-          - IF-472-22#constraints[エイリアス]
+          - to: IF-472-21
+            item: constraints[設定ファイルを読み込めないとき]
+            type: requires
+            when: メソッド `reloadConfig` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「設定ファイルを読み込めないとき」を守っているかを確認する。
+          - to: IF-472-22
+            item: constraints[エイリアス]
+            type: requires
+            when: メソッド `reloadConfig` を変えるときに、インターフェース定義『プレビューを開く』の制約「エイリアス」を守っているかを確認する。
         process: |-
           1. 設定ファイルを読み込む（設定ファイルを読み込む。`purpose: preview`、`cwd` は Markdown のフォルダ、`baseDir` は Markdown を含むワークスペースのフォルダ、`env` は `process.env`、`home` は `os.homedir()`）
              - `readFile` が `ENOENT` 以外で失敗した場合、`config` を残して false を返却する
@@ -169,7 +182,10 @@ classes:
           type: void
           description: '-'
         refs:
-          - IF-472-21#constraints[再描画するまでの待ち]
+          - to: IF-472-21
+            item: constraints[再描画するまでの待ち]
+            type: requires
+            when: メソッド `scheduleRender` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「再描画するまでの待ち」を守っているかを確認する。
       - name: renderNow
         title: 今すぐ送信する
         kind: メソッド
@@ -178,9 +194,18 @@ classes:
           type: void
           description: '-'
         refs:
-          - IF-472-21#constraints[送信する中身]
-          - IF-472-21#constraints[背面のパネル]
-          - IF-472-22#constraints[差分の受け渡し]
+          - to: IF-472-21
+            item: constraints[送信する中身]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「送信する中身」を守っているかを確認する。
+          - to: IF-472-21
+            item: constraints[背面のパネル]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「背面のパネル」を守っているかを確認する。
+          - to: IF-472-22
+            item: constraints[差分の受け渡し]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『プレビューを開く』の制約「差分の受け渡し」を守っているかを確認する。
         process: |-
           1. 再描画の待ちを削除する。パネルが見えていないか `ready` を受けていなければ終わる
           2. 描いている Markdown を記録し、`render` を組んで Webview への送信の完了まで待つ処理を始める（`renderNow` は完了を待たずに終わる）
@@ -221,11 +246,25 @@ classes:
           - MOD-472-105#functions[openConfigFile]
           - MOD-472-94#functions[assetCandidates]
         refs:
-          - IF-472-19#
-          - IF-472-17#constraints[プレビューから合わせる]
-          - IF-472-22#constraints[差分に対応しないバージョン]
-          - IF-472-22#constraints[動画・音声とアセットのルートの解決]
-          - IF-472-22#constraints[再生できない動画・音声]
+          - to: IF-472-19
+            type: requires
+            when: メソッド `handleMessage` を変えるときに、インターフェース定義『プレビューのリンクを開く』の入出力と制約を満たすかを確認する。
+          - to: IF-472-17
+            item: constraints[プレビューから合わせる]
+            type: requires
+            when: メソッド `handleMessage` を変えるときに、インターフェース定義『スクロールを合わせる』の制約「プレビューから合わせる」を守っているかを確認する。
+          - to: IF-472-22
+            item: constraints[差分に対応しないバージョン]
+            type: requires
+            when: メソッド `handleMessage` を変えるときに、インターフェース定義『プレビューを開く』の制約「差分に対応しないバージョン」を守っているかを確認する。
+          - to: IF-472-22
+            item: constraints[動画・音声とアセットのルートの解決]
+            type: requires
+            when: メソッド `handleMessage` を変えるときに、インターフェース定義『プレビューを開く』の制約「動画・音声とアセットのルートの解決」を守っているかを確認する。
+          - to: IF-472-22
+            item: constraints[再生できない動画・音声]
+            type: requires
+            when: メソッド `handleMessage` を変えるときに、インターフェース定義『プレビューを開く』の制約「再生できない動画・音声」を守っているかを確認する。
       - name: syncFromEditor
         title: エディタに合わせる
         kind: メソッド
@@ -241,7 +280,10 @@ classes:
         callees:
           - MOD-472-91#classes[EditorScrollGuard]
         refs:
-          - IF-472-17#constraints[エディタから合わせる]
+          - to: IF-472-17
+            item: constraints[エディタから合わせる]
+            type: requires
+            when: メソッド `syncFromEditor` を変えるときに、インターフェース定義『スクロールを合わせる』の制約「エディタから合わせる」を守っているかを確認する。
       - name: inspect
         title: 要素を調べさせる
         kind: メソッド
@@ -265,7 +307,10 @@ classes:
           type: Promise<InspectedElement[]>
           description: 該当した要素の様子
         refs:
-          - IF-472-22#flows[正常系（相対パスとアセットのルートの動画・音声）]
+          - to: IF-472-22
+            item: flows[正常系（相対パスとアセットのルートの動画・音声）]
+            type: requires
+            when: メソッド `inspect` を変えるときに、インターフェース定義『プレビューを開く』のフロー「正常系（相対パスとアセットのルートの動画・音声）」の手順と期待値を満たすかを確認する。
       - name: applyConfigChange
         title: 設定の変更を適用する
         kind: メソッド
@@ -275,7 +320,10 @@ classes:
           type: Promise<void>
           description: '-'
         refs:
-          - IF-472-21#constraints[libraries の URL]
+          - to: IF-472-21
+            item: constraints[libraries の URL]
+            type: requires
+            when: メソッド `applyConfigChange` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「libraries の URL」を守っているかを確認する。
         args:
           - name: path
             type: string | undefined
@@ -290,8 +338,14 @@ classes:
           type: Promise<AxeViolation[]>
           description: 違反の並び
         refs:
-          - IF-472-22#constraints[テストのときの差し替え]
-          - MOD-472-52#data_models[AxeViolation]
+          - to: IF-472-22
+            item: constraints[テストのときの差し替え]
+            type: requires
+            when: メソッド `audit` を変えるときに、インターフェース定義『プレビューを開く』の制約「テストのときの差し替え」を守っているかを確認する。
+          - to: MOD-472-52
+            item: data_models[AxeViolation]
+            type: references
+            when: メソッド `audit` を変えるときに、モジュール構成『messages.ts』の型 `AxeViolation` の構造と矛盾しないかを確認する。
       - name: show
         title: 表に出す
         kind: メソッド
@@ -306,7 +360,10 @@ classes:
           type: Promise<void>
           description: 表に出したら解決する
         refs:
-          - IF-472-22#constraints[パネル]
+          - to: IF-472-22
+            item: constraints[パネル]
+            type: requires
+            when: メソッド `show` を変えるときに、インターフェース定義『プレビューを開く』の制約「パネル」を守っているかを確認する。
       - name: switchDocument
         title: 描く Markdown を替える
         kind: メソッド
@@ -327,9 +384,18 @@ classes:
           4. それ以外の場合、設定を再読み込みし（設定を再読み込みする）、読み込めない設定ファイルが無ければ今すぐ送信する（今すぐ送信する）
           5. 手順 3・4 が失敗した場合、描いている Markdown が手順 2 で替えたもののままなら `switchFailed` を `true` にし、受けた例外を呼び出し元へ投げ直す
         refs:
-          - IF-472-22#constraints[パネル]
-          - IF-472-21#constraints[アクティブなエディタへの追従]
-          - IF-472-21#constraints[描く Markdown を替えたときの位置]
+          - to: IF-472-22
+            item: constraints[パネル]
+            type: requires
+            when: メソッド `switchDocument` を変えるときに、インターフェース定義『プレビューを開く』の制約「パネル」を守っているかを確認する。
+          - to: IF-472-21
+            item: constraints[アクティブなエディタへの追従]
+            type: requires
+            when: メソッド `switchDocument` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「アクティブなエディタへの追従」を守っているかを確認する。
+          - to: IF-472-21
+            item: constraints[描く Markdown を替えたときの位置]
+            type: requires
+            when: メソッド `switchDocument` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「描く Markdown を替えたときの位置」を守っているかを確認する。
       - name: applyZoom
         title: 倍率を適用する
         kind: メソッド
@@ -343,7 +409,10 @@ classes:
           type: void
           description: '-'
         refs:
-          - IF-900-1#constraints[Webview とのメッセージ]
+          - to: IF-900-1
+            item: constraints[Webview とのメッセージ]
+            type: requires
+            when: メソッド `applyZoom` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の制約「Webview とのメッセージ」を守っているかを確認する。
     description: '`type` で定義し、`createPreviewPanel` が作る。プロパティは関数の中に閉じた状態で、外から読み込まない'
     implementations:
       - target: '#functions[createPreviewPanel]'

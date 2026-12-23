@@ -40,7 +40,10 @@ functions:
         mock: なし
         expected: 順に `true`・`false`・`false`
     refs:
-      - IF-472-21#constraints[アクティブなエディタへの追従]
+      - to: IF-472-21
+        item: constraints[アクティブなエディタへの追従]
+        type: requires
+        when: 関数 `shouldFollowEditor` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「アクティブなエディタへの追従」を守っているかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

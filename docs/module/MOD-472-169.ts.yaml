@@ -22,7 +22,9 @@ functions:
         mock: '`globalThis.__MDMARK_VERSION__` に値を配置してから読み込む'
         expected: '`v9.9.9` を返却する'
     refs:
-      - IF-472-29#
+      - to: IF-472-29
+        type: requires
+        when: 関数 `version` を変えるときに、インターフェース定義『バージョンを返却する』の入出力と制約を満たすかを確認する。
 lead: '公開関数・定数・公開の型のエクスポートを受け持ち、公開関数や配布物のエントリーポイントを変えるときに参照する。'
 tags:
   - name: topic:api
@@ -37,5 +39,11 @@ notes:
     また `MdmarkTableState`・`MdmarkTableAddFeature`・`MdmarkTableValidateKey`・`MdmarkTableRowAddDetail`・`MdmarkViewRenderCard`・`MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail` を型として export し、`HTMLElementTagNameMap` に `mdmark-comment-list`、`HTMLElementEventMap` に `mdmark-table-state`・`mdmark-comments-select`・`mdmark-comments-action`・`mdmark-comment-locate`・`mdmark-comment-delete` を加え、`mdmark-row-add` を `CustomEvent<MdmarkTableRowAddDetail>` にする。
     モジュールの最後で `defineElements()`（`src/elements.ts`）を 1 回呼ぶ。
 refs:
-  - IF-793-1#constraints[型の配布]
-  - MOD-793-4#functions[defineElements]
+  - to: IF-793-1
+    item: constraints[型の配布]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「型の配布」を守っているかを確認する。
+  - to: MOD-793-4
+    item: functions[defineElements]
+    type: references
+    when: この設計書を変えるときに、モジュール構成『elements.ts』の関数 `defineElements` の引数・戻り値と矛盾しないかを確認する。

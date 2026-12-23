@@ -66,7 +66,10 @@ functions:
         mock: なし
         expected: どのノードも `data-selected` を持たず、`map-dim` を持つノードが無い
 refs:
-  - IF-472-35#constraints[map のアーキテクチャ図]
+  - to: IF-472-35
+    item: constraints[map のアーキテクチャ図]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map のアーキテクチャ図」を守っているかを確認する。
 lead: 'map のアーキテクチャ図の描画と操作を受け持ち、map のアーキテクチャ図の操作を変えるときに参照する。'
 tags:
   - name: topic:map

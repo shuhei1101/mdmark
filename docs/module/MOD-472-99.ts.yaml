@@ -68,13 +68,31 @@ functions:
       - MOD-472-117#functions[readFrontmatterValues]
       - MOD-472-369#functions[loadDistRenderer]
     refs:
-      - IF-472-15#
-      - IF-472-15#constraints[エイリアス]
-      - IF-472-18#
-      - IF-472-16#
-      - SCR-472-1#elements[書き出した通知]
-      - SCR-472-1#elements[書き出せない通知]
-      - SCR-472-1#elements[バージョンを決められない通知]
+      - to: IF-472-15
+        type: requires
+        when: 関数 `exportMarkdown` を変えるときに、インターフェース定義『HTMLに書き出す』の入出力と制約を満たすかを確認する。
+      - to: IF-472-15
+        item: constraints[エイリアス]
+        type: requires
+        when: 関数 `exportMarkdown` を変えるときに、インターフェース定義『HTMLに書き出す』の制約「エイリアス」を守っているかを確認する。
+      - to: IF-472-18
+        type: requires
+        when: 関数 `exportMarkdown` を変えるときに、インターフェース定義『ブラウザで開く』の入出力と制約を満たすかを確認する。
+      - to: IF-472-16
+        type: requires
+        when: 関数 `exportMarkdown` を変えるときに、インターフェース定義『PDFに印刷する』の入出力と制約を満たすかを確認する。
+      - to: SCR-472-1
+        item: elements[書き出した通知]
+        type: requires
+        when: 関数 `exportMarkdown` を変えるときに、画面設計『VSCodeのコマンドと通知』の要素「書き出した通知」が定める外観と動作を満たすかを確認する。
+      - to: SCR-472-1
+        item: elements[書き出せない通知]
+        type: requires
+        when: 関数 `exportMarkdown` を変えるときに、画面設計『VSCodeのコマンドと通知』の要素「書き出せない通知」が定める外観と動作を満たすかを確認する。
+      - to: SCR-472-1
+        item: elements[バージョンを決められない通知]
+        type: requires
+        when: 関数 `exportMarkdown` を変えるときに、画面設計『VSCodeのコマンドと通知』の要素「バージョンを決められない通知」が定める外観と動作を満たすかを確認する。
     description: 書き出す HTML の `<title>` は、`readFrontmatterValues` で解析した開いている Markdown のフロントマターの使用できる `title`（空でない文字列）、無ければ Markdown のファイル名。索引は参照しない
 lead: 'HTML への書き出し・ブラウザで開く・PDF への印刷のコマンドの本体を受け持ち、HTML への書き出しや PDF への印刷を変えるときに参照する。'
 tags:

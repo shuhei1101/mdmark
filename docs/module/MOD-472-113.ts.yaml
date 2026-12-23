@@ -86,7 +86,10 @@ functions:
       type: Promise<string | undefined>
       description: 見つかったファイルの絶対パス。どちらにも無ければ `undefined`
     refs:
-      - IF-472-33#constraints[アセットのルート]
+      - to: IF-472-33
+        item: constraints[アセットのルート]
+        type: requires
+        when: 関数 `resolveAssetFile` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「アセットのルート」を守っているかを確認する。
     unit_tests:
       - name: test_resolve_asset_file
         case: 正常
@@ -125,7 +128,10 @@ functions:
       - '#functions[collectAssetRefs]'
       - '#functions[resolveAssetFile]'
     refs:
-      - IF-472-33#constraints[コピーする動画と音声]
+      - to: IF-472-33
+        item: constraints[コピーする動画と音声]
+        type: requires
+        when: 関数 `copyMedia` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「コピーする動画と音声」を守っているかを確認する。
     unit_tests:
       - name: test_copy_media
         case: 正常
@@ -173,7 +179,10 @@ functions:
       - '#functions[collectAssetRefs]'
       - '#functions[resolveAssetFile]'
     refs:
-      - IF-472-39#constraints[見つからないファイルの点検]
+      - to: IF-472-39
+        item: constraints[見つからないファイルの点検]
+        type: requires
+        when: 関数 `checkMissingFiles` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「見つからないファイルの点検」を守っているかを確認する。
     unit_tests:
       - name: test_check_missing_files
         case: 正常

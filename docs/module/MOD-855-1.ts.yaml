@@ -27,7 +27,10 @@ functions:
       description: 受け取りと入れた比を削除する関数
     side_effects: 図の `style` に `--mdmark-media-ratio` を入れる
     refs:
-      - IF-472-35#constraints[動画と画像の高さの上限]
+      - to: IF-472-35
+        item: constraints[動画と画像の高さの上限]
+        type: requires
+        when: 関数 `attachMediaRatios` を変えるときに、インターフェース定義『文書を描く』の制約「動画と画像の高さの上限」を守っているかを確認する。
     unit_tests:
       - name: test_attach_media_ratios
         case: 正常

@@ -74,7 +74,9 @@ notes:
     | `title=`・`lines`・`wrap` | `title`・`"lines": {}`・`wrap` の `true` |
     | `highlight=行,…`・`fold=行,…` | `highlight`・`fold`。`4-6` は `{"from": 4, "to": 6}` |
 refs:
-  - ER-477-1#
+  - to: ER-477-1
+    type: requires
+    when: この設計書を変えるときに、ER 図『マーカーの設定の共通の決まり』に従っているかを確認する。
 decisions:
   - D-312
   - D-334

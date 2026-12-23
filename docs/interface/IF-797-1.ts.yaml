@@ -244,7 +244,10 @@ flows:
       - '`sortOrder` を指定しない名前の列の並べ替えは、指定しないときと同じ'
     test: test_normal_when_sort_order_specified
     refs:
-      - SC-797-2#scenarios[正常シナリオ（ビューの列に並べ替えの順を指定する）]
+      - to: SC-797-2
+        item: scenarios[正常シナリオ（ビューの列に並べ替えの順を指定する）]
+        type: references
+        when: フロー「正常系（ビューの列に並べ替えの順を指定する）」を変えるときに、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（ビューの列に並べ替えの順を指定する）」の手順と期待値に一致するかを確認する。
   - name: 異常系（ビューの並べ替えの順の誤り）
     summary: 番号が整数でないか列名に無い列を持つ `sortOrder` は、例外を投げずに要素の中へ通知ブロックを配置する
     setup:
@@ -273,7 +276,10 @@ flows:
       - 後ろの段落が表示されている
     test: test_error_when_sort_order_invalid
     refs:
-      - SC-797-2#scenarios[異常シナリオ（ビューの並べ替えの順の誤り）]
+      - to: SC-797-2
+        item: scenarios[異常シナリオ（ビューの並べ替えの順の誤り）]
+        type: references
+        when: フロー「異常系（ビューの並べ替えの順の誤り）」を変えるときに、シナリオ『部品をカスタム要素で描く』の「異常シナリオ（ビューの並べ替えの順の誤り）」の手順と期待値に一致するかを確認する。
   - name: 正常系（要素の高さに収める）
     summary: '`fill` が `true` の場合、ボードと表形式の表を要素の高さに収め、中でスクロールさせる'
     setup:
@@ -312,7 +318,10 @@ flows:
       - '`fill` を持たない要素では、ボードが今と同じく中身の高さまで伸びる'
     test: test_normal_when_filled
     refs:
-      - SC-797-2#scenarios[正常シナリオ（ボードを要素の高さに収める）]
+      - to: SC-797-2
+        item: scenarios[正常シナリオ（ボードを要素の高さに収める）]
+        type: references
+        when: フロー「正常系（要素の高さに収める）」を変えるときに、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（ボードを要素の高さに収める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（要素の高さに収めたビューを印刷する）
     summary: 印刷では要素の高さの制限を解除し、全ての項目を後ろの内容と重ねずに出す
     setup:
@@ -342,7 +351,10 @@ flows:
       - 印刷の表示を終えると、要素の高さが 400px に戻る
     test: test_normal_when_filled_view_printed
     refs:
-      - SC-797-2#scenarios[正常シナリオ（ボードを要素の高さに収める）]
+      - to: SC-797-2
+        item: scenarios[正常シナリオ（ボードを要素の高さに収める）]
+        type: references
+        when: フロー「正常系（要素の高さに収めたビューを印刷する）」を変えるときに、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（ボードを要素の高さに収める）」の手順と期待値に一致するかを確認する。
   - name: 正常系（要素の高さに収めた表を境目の幅で描く）
     summary: '`fill` の表形式の表は、1 列の幅の上限を適用する前と後の境目の幅でも、列の幅の計算を繰り返さずに描く'
     setup:
@@ -373,7 +385,10 @@ flows:
       - どの幅でも、表の区画の下端が要素の下端を越えず、区画の `scrollHeight` が `clientHeight` より大きい
     test: test_normal_when_filled_table_at_boundary_widths
     refs:
-      - IF-793-1#constraints[どの幅でも応答する]
+      - to: IF-793-1
+        item: constraints[どの幅でも応答する]
+        type: requires
+        when: フロー「正常系（要素の高さに収めた表を境目の幅で描く）」を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「どの幅でも応答する」に従っているかを確認する。
 idempotent: true
 side_effects: 要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -557,9 +572,15 @@ constraints:
     constraint: 印刷では、`fill` が `true` の要素の高さと高さの上限を、アプリの CSS の指定によらず解除し、ボードと表形式の区画のスクロールをやめて全ての項目を出す。後ろの内容とは重ならない
     notes: mdmark の CSS は `@layer mdmark` に入り、通常の宣言ではアプリの CSS に勝てないため、`!important` で解除する。要素を囲むアプリの要素の高さの制限は対象にせず、アプリが解除する
 refs:
-  - DATA-797-1#
-  - IF-472-30#
-  - IF-793-1#
+  - to: DATA-797-1
+    type: requires
+    when: この設計書を変えるときに、データの設計書『ビューのカスタム要素の指定』と、入出力のキーの名前・型が一致するかを確認する。
+  - to: IF-472-30
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『ビューを描く』と、共通の入出力と制約が矛盾しないかを確認する。
+  - to: IF-793-1
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『表をカスタム要素で描く』と、共通の入出力と制約が矛盾しないかを確認する。
 test_file: tests/integration/lib/mdmark-view.browser.test.ts
 tags:
   - name: topic:ビュー

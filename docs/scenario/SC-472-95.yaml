@@ -181,7 +181,9 @@ preconditions:
 success_guarantee: '`build.out` に 1 枚の HTML ができ、読者が file:// で開くと、外への要求 0 件で `entry` の文書が描かれ、文書の一覧と文書間のリンクで全ての文書へ移れ、用語のツールチップ・被参照・外部ライブラリの図が有効になる。'
 minimal_guarantee: 点検でずれが見つかったときは、ずれの一覧を出して終了コードを 0 以外にする。CLI は文書と索引を書き換えない。
 refs:
-  - SC-472-70#
+  - to: SC-472-70
+    type: references
+    when: この設計書を変えるときに、シナリオ『索引と文書のずれを点検する』の手順と期待値に矛盾しないかを確認する。
 test_file: tests/e2e/複合ユースケース/雛形から1枚のHTMLを配る.spec.ts
 tags:
   - name: topic:雛形

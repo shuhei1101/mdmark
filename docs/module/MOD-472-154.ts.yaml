@@ -87,14 +87,37 @@ data_models:
         type: boolean | undefined
         description: '`true` でボードと表形式の表を要素の高さに収め、中でスクロールさせる'
     refs:
-      - IF-797-1#request[order]
-      - IF-797-1#request[columnEmptyText]
-      - IF-797-1#request[viewSwitch]
-      - IF-797-1#request[filterDrawer]
-      - IF-797-1#request[stackMaxWidth]
-      - IF-797-1#request[dragScroll]
-      - DATA-797-1#
-      - IF-797-1#request[fill]
+      - to: IF-797-1
+        item: request[order]
+        type: requires
+        when: 型 `ViewElementOptions` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の入力 `order` と、名前・型・必須の指定が一致するかを確認する。
+      - to: IF-797-1
+        item: request[columnEmptyText]
+        type: requires
+        when: 型 `ViewElementOptions` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の入力 `columnEmptyText` と、名前・型・必須の指定が一致するかを確認する。
+      - to: IF-797-1
+        item: request[viewSwitch]
+        type: requires
+        when: 型 `ViewElementOptions` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の入力 `viewSwitch` と、名前・型・必須の指定が一致するかを確認する。
+      - to: IF-797-1
+        item: request[filterDrawer]
+        type: requires
+        when: 型 `ViewElementOptions` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の入力 `filterDrawer` と、名前・型・必須の指定が一致するかを確認する。
+      - to: IF-797-1
+        item: request[stackMaxWidth]
+        type: requires
+        when: 型 `ViewElementOptions` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の入力 `stackMaxWidth` と、名前・型・必須の指定が一致するかを確認する。
+      - to: IF-797-1
+        item: request[dragScroll]
+        type: requires
+        when: 型 `ViewElementOptions` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の入力 `dragScroll` と、名前・型・必須の指定が一致するかを確認する。
+      - to: DATA-797-1
+        type: requires
+        when: 型 `ViewElementOptions` を変えるときに、データの設計書『ビューのカスタム要素の指定』と、キーの名前・型・制約が一致するかを確認する。
+      - to: IF-797-1
+        item: request[fill]
+        type: requires
+        when: 型 `ViewElementOptions` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の入力 `fill` と、名前・型・必須の指定が一致するかを確認する。
 constants:
   - name: VIEW_ICON_NAMES
     title: 使用できるアイコン
@@ -144,7 +167,10 @@ functions:
         mock: なし
         expected: それぞれ `TypeError` を投げ、メッセージに `columns`・`items`・`group`・`filter`・`default`・`icons`・`sortOrder` のうちの該当する名前を含む
     refs:
-      - IF-472-30#exceptions[TypeError]
+      - to: IF-472-30
+        item: exceptions[TypeError]
+        type: requires
+        when: 関数 `checkViewOptions` を変えるときに、インターフェース定義『ビューを描く』の例外「TypeError」の条件とメッセージに合うかを確認する。
   - name: checkViewElementOptions
     title: ビューのカスタム要素だけの指定を確認する
     container: src/views/spec.ts
@@ -179,7 +205,10 @@ functions:
         mock: なし
         expected: '`name` が `order[1]`・`columnEmptyText`・`viewSwitch`・`stackMaxWidth`・`stackMaxWidth`・`dragScroll`・`fill`'
     refs:
-      - IF-797-1#exceptions
+      - to: IF-797-1
+        item: exceptions
+        type: requires
+        when: 関数 `checkViewElementOptions` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の例外の条件とメッセージに合うかを確認する。
   - name: isViewSpec
     title: ビューの指定の構造か
     container: src/views/spec.ts

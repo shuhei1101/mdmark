@@ -161,10 +161,22 @@ functions:
       - MOD-472-315#functions[renderCellEditor]
       - MOD-793-1#functions[cellText]
     refs:
-      - IF-793-1#constraints[行の押下]
-      - IF-793-1#constraints[セルの編集]
-      - IF-793-1#constraints[行の追加]
-      - CMP-472-61#events
+      - to: IF-793-1
+        item: constraints[行の押下]
+        type: requires
+        when: 関数 `attachTableRows` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行の押下」を守っているかを確認する。
+      - to: IF-793-1
+        item: constraints[セルの編集]
+        type: requires
+        when: 関数 `attachTableRows` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「セルの編集」を守っているかを確認する。
+      - to: IF-793-1
+        item: constraints[行の追加]
+        type: requires
+        when: 関数 `attachTableRows` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行の追加」を守っているかを確認する。
+      - to: CMP-472-61
+        item: events
+        type: requires
+        when: 関数 `attachTableRows` を変えるときに、部品設計『表』のイベントが定める外観と動作を満たすかを確認する。
   - name: applyCellRenderers
     title: セルの中身を差し替える
     container: src/table/mdmark-table.interact.ts
@@ -209,7 +221,10 @@ functions:
       - MOD-793-1#functions[cellText]
       - MOD-472-347#functions[cellOfColumn]
     refs:
-      - IF-793-1#constraints[セルの中身の描き方の例外]
+      - to: IF-793-1
+        item: constraints[セルの中身の描き方の例外]
+        type: requires
+        when: 関数 `applyCellRenderers` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「セルの中身の描き方の例外」を守っているかを確認する。
   - name: renderCellContent
     title: セル 1 つの中身を差し替える
     container: src/table/mdmark-table.interact.ts
@@ -267,8 +282,14 @@ functions:
         mock: なし（ブラウザ）
         expected: 戻り値が `true`、`3 / 3` に移り `T-5` の行がフォーカスと `tabindex="0"` を持つ。`onStateChange` が 1 回
     refs:
-      - IF-793-1#constraints[行ごとの指定]
-      - IF-793-1#flows[正常系（別のページの行へフォーカスを移す）]
+      - to: IF-793-1
+        item: constraints[行ごとの指定]
+        type: requires
+        when: 関数 `focusRowByKey` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行ごとの指定」を守っているかを確認する。
+      - to: IF-793-1
+        item: flows[正常系（別のページの行へフォーカスを移す）]
+        type: requires
+        when: 関数 `focusRowByKey` を変えるときに、インターフェース定義『表をカスタム要素で描く』のフロー「正常系（別のページの行へフォーカスを移す）」の手順と期待値を満たすかを確認する。
     callees:
       - MOD-472-228#functions[revealTableRow]
   - name: placeCaret
@@ -297,7 +318,10 @@ functions:
         mock: なし（ブラウザ）
         expected: '`selectionStart`・`selectionEnd` が `0`・`4`、`2`・`2`、`4`・`4`、`4`・`4`'
     refs:
-      - IF-793-1#constraints[編集を始めるときの入力位置]
+      - to: IF-793-1
+        item: constraints[編集を始めるときの入力位置]
+        type: requires
+        when: 関数 `placeCaret` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「編集を始めるときの入力位置」を守っているかを確認する。
   - name: caretOffsetAt
     title: 押した位置の文字の番号を求める
     container: src/table/mdmark-table.interact.ts
@@ -324,7 +348,10 @@ functions:
         mock: なし（ブラウザ）
         expected: '`2` と `undefined`'
     refs:
-      - IF-793-1#constraints[編集を始めるときの入力位置]
+      - to: IF-793-1
+        item: constraints[編集を始めるときの入力位置]
+        type: requires
+        when: 関数 `caretOffsetAt` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「編集を始めるときの入力位置」を守っているかを確認する。
   - name: cancelTableEdit
     title: 編集中のセルを取り消す
     container: src/table/mdmark-table.interact.ts
@@ -342,7 +369,10 @@ functions:
       description: 編集中のセルを取り消したか
     side_effects: 編集中のセルの中身と class を戻す
     refs:
-      - IF-793-1#constraints[行を代入し直したときの表示の維持]
+      - to: IF-793-1
+        item: constraints[行を代入し直したときの表示の維持]
+        type: requires
+        when: 関数 `cancelTableEdit` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行を代入し直したときの表示の維持」を守っているかを確認する。
     unit_tests:
       - name: test_cancel_table_edit
         case: 正常

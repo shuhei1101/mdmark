@@ -27,7 +27,9 @@ functions:
       - MOD-472-313#functions[escapeHtml]
       - MOD-472-180#functions[iconSvg]
     refs:
-      - CMP-801-1#
+      - to: CMP-801-1
+        type: requires
+        when: 関数 `renderMediaModal` を変えるときに、部品設計『動画と音声の再生のダイアログ』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_render_media_modal
         case: 正常

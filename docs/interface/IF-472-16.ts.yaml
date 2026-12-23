@@ -34,7 +34,9 @@ flows:
       - 続けて `mdmark.openInBrowser` を呼ぶと、もう一度書き出した HTML を開いても `window.print` が呼ばれない
     test: test_normal
     refs:
-      - SC-472-58#
+      - to: SC-472-58
+        type: references
+        when: フロー「正常系」を変えるときに、シナリオ『文書を印刷する』の手順と期待値に一致するかを確認する。
   - name: 正常系（待ちの上限を超える）
     summary: 外部ライブラリが待ちの上限まで読み込み終わらなければ、そのまま印刷する
     setup:

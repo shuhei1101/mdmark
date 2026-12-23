@@ -12,7 +12,10 @@ constants:
     summary: 案内したセッションを記録するフォルダを指定する環境変数
     value: MDMARK_GUIDE_NOTICE_DIR
     refs:
-      - CFG-472-1#settings[MDMARK_GUIDE_NOTICE_DIR]
+      - to: CFG-472-1
+        item: settings[MDMARK_GUIDE_NOTICE_DIR]
+        type: requires
+        when: 定数 `NOTICE_DIR_ENV` を変えるときに、設定の設計書『Claude Code プラグイン』の設定 `MDMARK_GUIDE_NOTICE_DIR` と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: DEFAULT_NOTICE_DIR_NAME
     title: 既定の記録のフォルダの名前
@@ -28,7 +31,10 @@ constants:
     summary: 記録のファイル名にする `session_id` の書式。合わない値では記録も案内もしない
     value: ^[A-Za-z0-9_-]+$
     refs:
-      - IF-472-43#exceptions
+      - to: IF-472-43
+        item: exceptions
+        type: requires
+        when: 定数 `SESSION_ID_PATTERN` を変えるときに、インターフェース定義『記法のルールの参照を案内する』の例外の条件とメッセージに合うかを確認する。
     status: planned
   - name: PROMPT_KEYWORD
     title: 案内する発言の単語
@@ -37,7 +43,10 @@ constants:
     summary: UserPromptSubmit の `prompt` が大文字・小文字を区別せずに含むと案内する単語
     value: mdmark
     refs:
-      - IF-472-43#constraints[案内する条件]
+      - to: IF-472-43
+        item: constraints[案内する条件]
+        type: requires
+        when: 定数 `PROMPT_KEYWORD` を変えるときに、インターフェース定義『記法のルールの参照を案内する』の制約「案内する条件」を守っているかを確認する。
     status: planned
   - name: PROMPT_GUIDE_NOTICE
     title: 案内の文のプロンプト
@@ -46,7 +55,10 @@ constants:
     summary: 'プロンプトファイル `plugin/content/prompts/hooks/guide-notice.yaml`（`kind: hook`、変数 `trigger`（`file`・`prompt`）と `file_name`）の ID。案内の文の頭（`noticeHead` の文）と本体（今の `NOTICE_BODY`）を、文を変えずに部品として移す'
     value: hooks/guide-notice
     refs:
-      - IF-472-43#constraints[案内の文]
+      - to: IF-472-43
+        item: constraints[案内の文]
+        type: requires
+        when: 定数 `PROMPT_GUIDE_NOTICE` を変えるときに、インターフェース定義『記法のルールの参照を案内する』の制約「案内の文」を守っているかを確認する。
     status: planned
 functions:
   - name: runGuideNotice
@@ -129,7 +141,9 @@ functions:
       - MOD-775-1#functions[loadPrompt]
       - MOD-775-1#functions[renderPrompt]
     refs:
-      - IF-472-43#
+      - to: IF-472-43
+        type: requires
+        when: 関数 `runGuideNotice` を変えるときに、インターフェース定義『記法のルールの参照を案内する』の入出力と制約を満たすかを確認する。
     status: planned
   - name: noticeHead
     title: 案内の文の頭を作る
