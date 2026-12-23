@@ -69,7 +69,6 @@ functions:
         condition: '`history.replaceState({ other: 1 }, "")` の後に 2 回呼ぶ'
         mock: Chromium の `window`（`.browser.test.ts` で実行する）
         expected: '2 回とも同じ空でない文字を返却し、`history.state` が `{ other: 1, mdmarkEntry: その文字 }`'
-    status: planned
   - name: captureViewState
     title: 表示の状態を取り出す
     container: src/viewer/view-state.ts
@@ -151,7 +150,6 @@ functions:
         condition: '`window.sessionStorage` を読み取ると `SecurityError` を投げる'
         mock: '`window` の `sessionStorage` の getter を差し替える'
         expected: '`undefined` を返却し、`console.warn` が 1 回呼ばれる'
-    status: planned
   - name: writeViewState
     title: 表示の状態を保存する
     container: src/viewer/view-state.ts
@@ -181,7 +179,6 @@ functions:
         condition: '`Storage.prototype.setItem` が `QuotaExceededError` を投げる'
         mock: '`Storage.prototype.setItem` を差し替える'
         expected: 例外が出ず、`console.warn` が 1 回呼ばれる
-    status: planned
 lead: 'まとめた HTML の履歴の項目ごとの表示の状態の保存と復元を受け持ち、文書を行き来したときの表示の戻し方を変えるときに参照する。'
 notes:
   状態を保つ部品の追加先: |-

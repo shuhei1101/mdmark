@@ -206,7 +206,7 @@ events:
     description: '`mount`・`mountComments` が `update` を呼ぶ'
   - name: 編集をやめる
     when: 入力欄の「キャンセル」を押すか、本文の欄で Esc を押す
-    description: '`mount`・`mountComments` が書き換える前の本文に戻し、そのコメントの「編集」へフォーカスを移す。吹き出しは閉じない'
+    description: '`mount`・`mountComments` が書き換える前の本文に戻し、そのコメントの「編集」へフォーカスを移す。吹き出しは閉じない。本文を書き換えているときは `window.confirm` の `記載したコメントを捨てて閉じますか？` で確認し、捨てないときは入力欄を残して本文の欄へフォーカスを移す'
   - name: 削除を確認する
     when: 「削除」を押す
     value: コメントの位置
@@ -220,7 +220,7 @@ events:
     description: '`mount`・`mountComments` が確認を閉じ、そのコメントの「削除」へフォーカスを移す。吹き出しは閉じない'
   - name: 閉じる
     when: 閉じるボタンを押す・外側を押す・Esc を押す（入力欄・削除の確認を開いている間の Esc を除く）
-    description: '`mount`・`mountComments` が吹き出しを閉じる。閉じるボタンと Esc ではフォーカスをマーカーへ戻す'
+    description: '`mount`・`mountComments` が吹き出しを閉じる。閉じるボタンと Esc ではフォーカスをマーカーへ戻す。入力欄の本文を書き換えているときは「編集をやめる」と同じ確認を出し、ほかのコメントの「編集」「削除」と、コメントのマーカー・余白のマーカーを押したときも同じ確認を出す。捨てないときは、押した先を実行しない。`saving`・`removing` の間は、どの操作でも閉じず、確認も出さない'
 accessibility:
   rules:
     - 枠は `role="dialog"`・`aria-label="コメント"`・`tabindex="-1"` で、開いたら枠へフォーカスを移す
@@ -238,7 +238,14 @@ refs:
     item: constraints[コメントの修正と削除]
     type: references
     when: インターフェース定義『文書を描く』の制約「コメントの修正と削除」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
+  - to: IF-472-35
+    item: constraints[コメントの入力欄と編集欄の閉じ方]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「コメントの入力欄と編集欄の閉じ方」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[編集中と処理中の再読み込み]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「編集中と処理中の再読み込み」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
   HTML: '`<div class="mdmark-comment-popover mdmark-comment-bubble" role="dialog" aria-label="コメント" tabindex="-1"><div class="mdmark-comment-head"><p class="mdmark-comment-quote">「{quote}」へのコメント</p><button class="mdmark-comment-close" type="button" aria-label="閉じる" title="閉じる">{x のアイコン}</button></div><ul class="mdmark-comment-list"><li><p class="mdmark-comment-body">{本文}</p></li></ul></div>`。`canEdit`・`canRemove` のときの `li` は `<li class="mdmark-comment-item is-icon-actions" data-comment-id="{id}"><p class="mdmark-comment-body">{本文}</p><div class="mdmark-comment-icon-actions"><button class="mdmark-comment-icon-button" type="button" data-action="edit" aria-label="編集" title="編集">{pencil のアイコン}</button><button class="mdmark-comment-icon-button" type="button" data-action="remove" aria-label="削除" title="削除">{trash-2 のアイコン}</button></div></li>`。削除の確認は `div.mdmark-comment-confirm` に `p` と「キャンセル」（`mdmark-comment-button`）・「削除」（`mdmark-comment-button is-danger`）。モックは `docs/mock/components/comment/`（`docs/mock/refs/280/assets/comment-edit.css`）'
   印刷: 出さない
@@ -247,3 +254,5 @@ tags:
   - name: topic:コメント
     main: true
   - name: topic:吹き出し
+  - name: action:開閉
+  - name: action:編集

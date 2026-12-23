@@ -2387,6 +2387,38 @@ files:
     visibility: internal
     description: '狭い幅のコメントのモックの動き: 配布物の <mdmark-comments> のコメントのボタンの直後に selectionActions のボタンを並べ、指定の誤りの通知と送信するイベントを重ね、このモックの動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
+  - path: components/map-long-text/index.html
+    visibility: internal
+    description: '部品『mapの構成図』『mapの軸と格子の配置の図』のモック: 改行を持たない長いタイトル・ブランチ名・タグ・見出しを省略する案と折り返す案を図の種類ごとに並べ、長い文字の収め方を決める際に参照する。'
+    tags: [topic:モック, topic:図, topic:文字]
+  - path: components/comment-close/index.html
+    visibility: internal
+    description: '部品『コメントの入力欄』『コメントの吹き出し』のモック: 外側の押下などで閉じる際の破棄の確認と、閉じた後のフォーカスの案を操作して比べ、入力欄の閉じ方を決める際に参照する。'
+    tags: [topic:モック, topic:コメント]
+  - path: refs/1052/index.md
+    visibility: internal
+    description: 'map の図の長い文字の収め方と、コメントの入力欄・編集欄の閉じ方のモックへのリンクを並べ、2 つの論点の案のモックを開く際に参照する。'
+    tags: [topic:モック, topic:図, topic:コメント]
+  - path: refs/1052/assets/samples.js
+    visibility: internal
+    description: '長い文字・切れ目の無い英数字・短い文字を持つ map の図の Markdown を種類ごとに作り、長い文字のモックの見本を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:文字]
+  - path: refs/1052/assets/long-text.js
+    visibility: internal
+    description: '配布物で描いた map の図に、長い文字の省略とツールチップの案・折り返して図を広げる案を重ね、長い文字のモックの表示を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:文字]
+  - path: refs/1052/assets/long-text.css
+    visibility: internal
+    description: '長い文字の省略・折り返し・全文のツールチップの規則を案ごとに持ち、長い文字のモックの外観を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:文字]
+  - path: refs/1052/assets/comment-close.js
+    visibility: internal
+    description: '配布物で付けたコメントに、外側の押下と破棄の確認・閉じた後のフォーカス・保存を待つ間の動作を案ごとに重ね、閉じ方のモックの動作を変える際に参照する。'
+    tags: [topic:モック, topic:コメント]
+  - path: refs/763/assets/head-row.js
+    visibility: internal
+    description: ER 図とクラス図のテーブル名の行を 1 行の高さに変えた配布物を読み込むモックの処理で、図の開閉と大きさのモックの寸法を変える際に参照する。
+    tags: [topic:モック, topic:図]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

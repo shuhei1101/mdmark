@@ -24,7 +24,6 @@ constants:
       - to: LIB-472-34
         type: references
         when: 定数 `releaseWorkflow` を変えるときに、外部ライブラリ『vsce』の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
 lead: 'vscode-v* のタグで .vsix を作り Release に添えて公開するワークフローを受け持ち、拡張機能の配布を変えるときに参照する。'
 tags:
   - name: action:ビルド

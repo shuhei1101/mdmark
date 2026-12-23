@@ -119,7 +119,6 @@ data_models:
     usecase: 共通
     summary: mermaid の図のテーマの名前（`"mdmark" | "default" | "neutral" | "dark" | "forest" | "base"`）
     description: '`mdmark` は描く先の要素の CSS 変数から作る mdmark の外観のテーマ、ほかは mermaid のテーマの名前'
-    status: planned
   - name: TooltipPlacement
     title: ツールチップを出す場所
     container: src/config.ts
@@ -132,20 +131,17 @@ data_models:
     usecase: 共通
     summary: 右側の目次の出し方（`"hover" | "fixed"`）
     description: '`hover` は右端の線を出し、指すかフォーカスで目次を重ねて出す。`fixed` は目次を出すボタンでサイドバーを開閉する'
-    status: planned
   - name: ColorTheme
     title: 配色のテーマ
     container: src/config.ts
     usecase: 共通
     summary: mdmark に入れた配色のテーマの名前（`"dev-swiss" | "theme-paper" | "theme-slate" | "theme-contrast"`）
-    status: planned
   - name: ColorScheme
     title: 配色の明暗
     container: src/config.ts
     usecase: 共通
     summary: 描いた文書の配色の明暗（`"light" | "dark" | "auto"`）
     description: '`light`・`dark` は描く先の要素の class で祖先の class と OS の設定に勝たせ、`auto` は class を付けずに祖先の class と OS の設定に任せる'
-    status: planned
   - name: PageSettings
     title: ページの設定
     container: src/config.ts
@@ -167,14 +163,12 @@ data_models:
       - description: '`media.max-height` の値（`MEDIA_PERCENT_PATTERN` に合うもの）'
         name: mediaMaxHeight
         type: string | undefined
-    status: planned
   - name: TablePinMode
     title: 表のピン止めの動き
     container: src/config.ts
     usecase: 共通
     summary: 表のピン止めの動き（`"each" | "through"`）
     description: '`each` は押した列だけを留め、留めた列より左を表示している間は右端に、過ぎた後は左端に留める。`through` は押した列までを左端に留める'
-    status: planned
 constants:
   - name: DEFAULT_FEATURES
     title: 機能の既定
@@ -206,7 +200,6 @@ constants:
         item: settings[syntax.url]
         type: requires
         when: 定数 `DEFAULT_SYNTAX_URL` を変えるときに、設定の設計書『ライブラリ本体』の設定 `syntax.url` と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: COLOR_THEMES
     title: 選べるテーマ
     container: src/config.ts
@@ -217,13 +210,11 @@ constants:
         item: settings[colorTheme]
         type: requires
         when: 定数 `COLOR_THEMES` を変えるときに、設定の設計書『ライブラリ本体』の設定 `colorTheme` と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: DEFAULT_COLOR_THEME
     title: 既定のテーマ
     container: src/config.ts
     summary: 設定に `colorTheme` が無いか知らない名前のときのテーマ。配色の値は `src/index.css` の `:root` の既定のまま
     value: '"dev-swiss"'
-    status: planned
   - name: COLOR_SCHEMES
     title: 記載できる明暗
     container: src/config.ts
@@ -234,13 +225,11 @@ constants:
         item: settings[colorScheme]
         type: requires
         when: 定数 `COLOR_SCHEMES` を変えるときに、設定の設計書『ライブラリ本体』の設定 `colorScheme` と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: DEFAULT_COLOR_SCHEME
     title: 既定の明暗
     container: src/config.ts
     summary: 設定に `colorScheme` が無いか知らない値のときの明暗
     value: '"auto"'
-    status: planned
   - name: DEFAULT_LABELS
     title: 既定の部品の文言
     container: src/config.ts
@@ -251,7 +240,6 @@ constants:
         item: settings[labels.paramCopy]
         type: requires
         when: 定数 `DEFAULT_LABELS` を変えるときに、設定の設計書『ライブラリ本体』の設定 `labels.paramCopy` と、キー・既定・許す値が一致するかを確認する。
-    status: implemented
   - name: DEFAULT_MERMAID_URL
     title: mermaid の既定の読み込み先
     container: src/config.ts
@@ -265,7 +253,6 @@ constants:
       - to: LIB-472-17
         type: references
         when: 定数 `DEFAULT_MERMAID_URL` を変えるときに、外部ライブラリ『mermaid』の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
   - name: MERMAID_THEMES
     title: 選べる mermaid のテーマ
     container: src/config.ts
@@ -276,7 +263,6 @@ constants:
         item: settings[mermaid.theme]
         type: requires
         when: 定数 `MERMAID_THEMES` を変えるときに、設定の設計書『ライブラリ本体』の設定 `mermaid.theme` と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: DEFAULT_HTML_SCRIPTS_URL
     title: 範囲のスクリプトの変換のライブラリの既定の読み込み先
     container: src/config.ts
@@ -290,7 +276,6 @@ constants:
       - to: LIB-472-6
         type: references
         when: 定数 `DEFAULT_HTML_SCRIPTS_URL` を変えるときに、外部ライブラリ『@babel/standalone』の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
   - name: MAP_SHAPES
     title: mapのノードの形状
     container: src/config.ts
@@ -539,7 +524,6 @@ functions:
         item: constraints[ページの設定のマーカー]
         type: requires
         when: 関数 `applyPageSettings` を変えるときに、インターフェース定義『文書を描く』の制約「ページの設定のマーカー」を守っているかを確認する。
-    status: planned
   - name: resolveMapConfig
     title: mapの設定に既定を適用する
     kind: 関数

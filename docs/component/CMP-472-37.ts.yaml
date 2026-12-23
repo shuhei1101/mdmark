@@ -273,7 +273,6 @@ refs:
     item: constraints[Markdown のコピーとエクスポートのボタン]
     type: references
     when: インターフェース定義『文書を描く』の制約「Markdown のコピーとエクスポートのボタン」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 aliases:
   - サイドの目次
   - side-toc

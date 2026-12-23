@@ -18,7 +18,6 @@ data_models:
       - name: warnings
         type: WarningItem[]
         description: 結合する相手の無い `^^`・`<<` の項目（ラベルは `^^`・`<<`、本文に行と列の位置）
-    status: planned
 functions:
   - name: planCellMerges
     title: セルの結合を決める
@@ -59,7 +58,6 @@ functions:
         condition: '`headRows` が 1 で、本文の 1 行目 `A`・`<<`、2 行目 `^^`・`x`'
         mock: なし
         expected: 2 行目の 1 列目が `merged` を持たず、`warnings` にその `^^` の項目がある
-    status: planned
   - name: headerGroupsOf
     title: 結合した見出しの範囲を求める
     container: src/table/table-cells.logic.ts
@@ -82,7 +80,6 @@ functions:
         condition: 1 行目 `名前`・`設定`・`<<`・`<<`・`備考`、2 行目 `^^`・`型`・`既定`・`必須`・`^^`
         mock: なし
         expected: '`[undefined, "0:1", "0:1", "0:1", undefined]`'
-    status: planned
 lead: '表のセルの結合の計画を受け持ち、セルの結合の決め方や警告を変えるときに参照する。'
 tags:
   - name: topic:テーブル

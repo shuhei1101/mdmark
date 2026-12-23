@@ -24,7 +24,6 @@ functions:
     returns:
       type: string
       description: 変換した 1 行
-    status: planned
     unit_tests:
       - name: test_convert_pure_inline_comments_and_html
         case: 正常

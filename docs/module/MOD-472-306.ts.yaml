@@ -30,7 +30,6 @@ constants:
     container: src/code-block/code-block.part.ts
     summary: 色分けするコードブロックの `code` に付け、値に言語のモジュール名を持つ属性。mdmark が出した要素だけが sanitize を通って持ち続けるため、文書に記載した生の HTML の `code` は色分けの対象にならない
     value: '"data-mdmark-syntax"'
-    status: planned
   - name: MERMAID_ATTRIBUTE
     title: mermaid の対象の属性
     container: src/code-block/code-block.part.ts
@@ -41,7 +40,6 @@ constants:
         item: constraints[mermaid のコードブロック]
         type: requires
         when: 定数 `MERMAID_ATTRIBUTE` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「mermaid のコードブロック」を守っているかを確認する。
-    status: planned
 functions:
   - name: renderCodeBlock
     title: コードブロックを描く
@@ -227,7 +225,6 @@ functions:
         condition: '`state` が `idle`・`copied`・`failed`'
         expected: ボタンの文字の中身が空で、`aria-label` と `title` が `コピー`・`コピーしました`・`コピーできませんでした`、アイコンが `copy`・`check`・`circle-alert`
         mock: なし
-    status: planned
   - name: renderCodeFoldToggle
     title: 行の開閉のボタンを描く
     container: src/code-block/code-block.part.ts
@@ -251,7 +248,6 @@ functions:
         condition: '`expanded` が `false`、`from` が 4、`to` が 7'
         mock: なし
         expected: '`aria-expanded="false"`・`aria-label` と `title` が `4 行目から 7 行目` と `chevron-right` の svg を持つ'
-    status: planned
   - name: renderCodeFoldMore
     title: 畳んだ行の ⋯ のボタンを描く
     container: src/code-block/code-block.part.ts
@@ -273,7 +269,6 @@ functions:
         condition: '`from` が 4、`to` が 7'
         mock: なし
         expected: '`aria-label="4 行目から 7 行目を展開"` と文字 `⋯` を持つ'
-    status: planned
   - name: renderCodeRaw
     title: Raw のボタンを描く
     container: src/code-block/code-block.part.ts
@@ -296,7 +291,6 @@ functions:
         condition: '`pressed` が `false` と `true`'
         mock: なし
         expected: '`aria-pressed` が `false`・`true` で、どちらも見える文字が `Raw`、スクリーンリーダー向けの名前が `Raw（元の Markdown を表示）`'
-    status: planned
   - name: renderCodeBar
     title: コードブロックの帯を描く
     container: src/code-block/code-block.part.ts
@@ -326,7 +320,6 @@ functions:
         item: constraints[ファイルツリーの開閉とコピー]
         type: requires
         when: 関数 `renderCodeBar` を変えるときに、インターフェース定義『文書を描く』の制約「ファイルツリーの開閉とコピー」を守っているかを確認する。
-    status: planned
   - name: renderCodeWrapToggle
     title: 折り返しのボタンを描く
     kind: 関数
@@ -345,7 +338,6 @@ functions:
     callees:
       - MOD-472-180#functions[iconSvg]
     side_effects: なし
-    status: planned
     unit_tests:
       - name: test_render_code_wrap_toggle
         case: 正常

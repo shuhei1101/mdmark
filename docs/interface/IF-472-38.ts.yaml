@@ -167,7 +167,7 @@ flows:
       - ファイル `dist/docs_files` が変わっておらず、`dist/docs.html` が書き込まれていない
     test: test_error_when_media_copy_unwritable
   - name: 正常系（エイリアスを読み込む）
-    summary: 設定の aliases の YAML から作ったエイリアスを埋め、まとめた全ての文書で有効にしる
+    summary: 設定の aliases の YAML から作ったエイリアスを埋め、まとめた全ての文書で有効にする
     setup:
       - name: エイリアスを持つフォルダ
         description: '正常系のフォルダの設定に `aliases` の 2 行（`alias_type` が `command` で `paths: aliases/commands.yaml`、`env` で `paths: aliases/servers.yaml`）を記載し、`aliases/commands.yaml` にレコード（`id: run-test`・`name: テストを実行する`・`command: npm test`）、`aliases/servers.yaml` にレコード（`id: dev-server`・`name: 開発サーバー`・`url: http://127.0.0.1:8767/`）を配置したフォルダ。まとめる 2 つの文書の本文に `テストを実行する` と `開発サーバー` がある'
@@ -781,7 +781,7 @@ constraints:
     constraint: 設定に `index` があるとき、索引と、索引の `docs` の文書とまとめる文書と、それらの文書の先頭のフロントマターの中身を YAML として解析した値（`frontmatter`。解析できない文書は入れない）を `collectReferences` に指定して作った参照の表を埋め、参照の表の `docs` にある文書（フロントマターで加えた文書を含む）はその `id` を `mount` の `docId` に指定する
     decided_by: IF-472-31#
   - item: 用語集の文書
-    constraint: '`build.glossary` の文書の用語集の表の用語を、まとめた全ての文書で有効にしる（索引が無いときも）。まとめる文書に該当しないパスは飛ばして警告に出す'
+    constraint: '`build.glossary` の文書の用語集の表の用語を、まとめた全ての文書で有効にする（索引が無いときも）。まとめる文書に該当しないパスは飛ばして警告に出す'
     decided_by: CFG-472-3#settings[build.glossary]
   - item: 最初に開く文書
     constraint: '`build.entry`。無いかまとめる文書に該当しないときは、まとめる文書の最初の 1 つ（該当しないときは警告に出す）'

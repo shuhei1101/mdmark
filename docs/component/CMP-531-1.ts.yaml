@@ -55,6 +55,13 @@ states:
     description: テーブル名・関連のラベル・`subgraph` のタイトルに改行を持つ。テーブル名の行が 2 行の高さになり、列の行がその下から始まる。関連の線の端は、下がった列の行の縦の中ほどにつながる。列の説明のツールチップは、改行の位置が空白になる
     notes:
       定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `erDiagram`
+  - name: SubgraphCollapsed
+    description: Mermaid の `subgraph` のグループを閉じた。入れ子のグループの中を含むテーブルの数を「テーブル 3 件」の行で出す。開いたままの分類のグループは変わらない
+    args:
+      - name: collapsed
+        value: '["外の枠"]'
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map の ER 図の subgraph のグループを閉じる）の `erDiagram`。「外の枠」はテーブル 1 つと、テーブル 2 つを持つ「中の枠」を持つ
 lead: map の `erDiagram` を、テーブルを列の行を持つノード、補足の `groups` の分類を入れ子のグループにして、構成図の部品の上に描く。関連の端を列の行の高さへ付け替え、両端の多重度とラベル、列の開閉、2 つのテーブルの経路の強調と行が増える関連のマーカーを持つ。
 args:
   - name: layout
@@ -78,7 +85,7 @@ args:
     type: array
     required: false
     default: '[]'
-    description: 列を閉じたテーブル名と、閉じた分類の ID。閉じたテーブルはテーブル名と右向きの山形の開閉のボタンの 1 行で描き（列の数はボタンのスクリーンリーダー向けの名前に持つ）、閉じた分類は名前の行の下の行に「テーブル {数} 件」を出す
+    description: 列を閉じたテーブル名と、閉じたグループ（補足の `groups` の分類と、Mermaid の `subgraph`）の ID。閉じたテーブルはテーブル名と右向きの山形の開閉のボタンの 1 行で描き（列の数はボタンのスクリーンリーダー向けの名前に持つ）、閉じたグループは名前の行の下の行に「テーブル {数} 件」（入れ子のグループの中を含む）を出す
   - name: entered
     type: string
     required: false
@@ -150,7 +157,6 @@ refs:
     item: constraints[map の ER 図]
     type: references
     when: インターフェース定義『文書を描く』の制約「map の ER 図」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 test_file: tests/integration/lib/map-er.story.test.ts
 tags:
   - name: topic:map

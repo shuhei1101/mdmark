@@ -29,7 +29,6 @@ data_models:
         item: tables[guides]
         type: requires
         when: 型 `GuideEntry` を変えるときに、ER 図『ガイド』のテーブル「guides」と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
 functions:
   - name: parseGuideIndex
     title: ガイドの索引を検査する
@@ -88,7 +87,6 @@ functions:
       - to: ER-472-4
         type: requires
         when: 関数 `parseGuideIndex` を変えるときに、ER 図『ガイド』と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
 notes:
   ディレクトリ: |-
     ```tree

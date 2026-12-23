@@ -22,7 +22,7 @@ data_models:
         description: '`subgraph`（`id`・`title`・`parent`・`direction`）'
       - name: edges
         type: FlowEdge[]
-        description: 線（`id`・`from`・`to`・`arrow`（`-->`・`-.->`・`==>`・`---`）・`both`・`label`）。`id` は `e1@-->` の ID、無ければ `{from}->{to}`（重なれば末尾に `#{番号}`）
+        description: 線（`id`・`from`・`to`・`arrow`（`-->`・`-.->`・`==>`・`---`・`-.-`・`===`）・`both`・`label`）。`id` は `e1@-->` の ID、無ければ `{from}->{to}`（重なれば末尾に `#{番号}`）
       - name: links
         type: Record<string, string>
         description: '`click {ID} "{リンク先}"` の行のノードの ID からリンク先（記載したまま。許可するかは `mapLinkProblems` が確認する）。同じノードの行が 2 つ以上あれば後の行'
@@ -61,7 +61,7 @@ functions:
       3. ノードと線の文は、ノード・矢印・ノードの並び（`&` と連なりを含む）を左から読み取り、ノードは最初に出たときのラベルと形状、`:::クラス` は `classes` に追加する。mermaid と同じく次も読み取る
                - 形状: `(((`　`)))`（`double-circle`）・`[/ /]`（`lean-right`）・`[\ \]`（`lean-left`）・`[/ \]`（`trapezoid`）・`[\ /]`（`trapezoid-alt`）と、`{ID}@{ shape: …, label: … }`（形状の名前と別名は `FLOW_SHAPE_NAMES` で引く。`icon:`・`img:` を持つものは、値をノードの `icon`・`img` に入れ、`shape` を持たなければ `rect` にする。`form`・`pos`・`h`・`constraint` は読み捨てる）
                - ラベル: 引用符で囲んだラベル（閉じの記号を含んでよい）と、`"`　`"` の Markdown の文字（改行を持ち、次の行へ続いてよい。太字と斜体を描き、改行を名前の改行にする）
-               - 線: 端に丸・×を付ける線（`--o`・`--x`・`o--o`・`x--x` とその破線・太線。`ends` に入れる）・見えない線（`~~~`。`invisible`）・長さを指定した線（`---->`・`-...->`・`====>` など。記号の数から `length` を数え、線の種類は長さ 1 の線と同じにする。ラベルを持つ `-- 文 ---->` を含む）・線の ID への属性の行（`{ID}@{ animate: … }`・`animation`・`curve`・`step` は読み捨てる）
+               - 線: 端に丸・×を付ける線（`--o`・`--x`・`o--o`・`x--x` とその破線・太線。`ends` に入れる）・見えない線（`~~~`。`invisible`）・長さを指定した線（`---->`・`-...->`・`====>` など。記号の数から `length` を数え、線の種類は長さ 1 の線と同じにする。矢じりの記号を持たない線は、記号ごとに `---`・`-.-`・`===` を `arrow` に入れ、端に丸・× を付ける線の `arrow` は変えない。ラベルを持つ `-- 文 ---->` を含む）・線の ID への属性の行（`{ID}@{ animate: … }`・`animation`・`curve`・`step` は読み捨てる）
                - `{ID}@{ view: collapsed }`（`subgraph` の ID ならそのグループを閉じて始める。補足の `layout` の `collapsed` と同じ扱い）
                - `classDef`・`class`・`:::`・`style`・`linkStyle` は `readMermaidStyles` で `styles` に入れる
          - 読み取れない文は `map_invalid` の項目（文を含むソースの行・文の文字・`->` なら `-->` にする修正方法）にして次の文へ進む
@@ -170,6 +170,12 @@ functions:
         condition: '`subgraph g["枠の一<br>枠の二"]`・`a["名前の一<BR>名前の二"]`・`b[/名前の一<br />名前の二/]`・`a -->|線の一 <br> 線の二| b`・`a -- 線の一</br>線の二 --> b`'
         mock: なし
         expected: タイトル・ラベルが全て 2 行で、行の前後に空白が無い。`problems` が空
+      - name: test_parse_flowchart_when_headless_edges
+        case: 正常
+        summary: 矢じりの無い線を、線の記号ごとに区別する
+        condition: '`A --- B`・`A -.- C`・`A === D`・`A ---|線| E`・`A -. 線 .- F`・`A == 線 === G`・`A -..- H`・`A --o I`・`A -.-> J`・`A ==> K`'
+        mock: なし
+        expected: '`problems` が空。`arrow` が順に `---`・`-.-`・`===`・`---`・`-.-`・`===`・`-.-`・`---`・`-.->`・`==>` で、`A->H` の `length` が 2、`A->I` の `ends` が `{ to: "circle" }`'
     callees:
       - MOD-747-1#functions[readMermaidStyles]
       - MOD-1037-1#functions[toMultilineLabel]

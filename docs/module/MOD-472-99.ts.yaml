@@ -17,7 +17,6 @@ enums:
       - value: print
         title: PDF に印刷
         description: 印刷を待つ処理を追加して記載し、通知を出さずに開く（`mdmark.printToPdf`）
-    status: planned
 functions:
   - name: exportMarkdown
     title: Markdown を書き出す

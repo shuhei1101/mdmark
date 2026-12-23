@@ -19,7 +19,6 @@ data_models:
       - name: line
         type: number
         description: 記載した行の番号（1 から）
-    status: planned
 functions:
   - name: collectAssetRefs
     title: ファイルの参照を取得する
@@ -97,7 +96,6 @@ functions:
         condition: '`docs/a.png` と `assets/a.png` と `assets/b.png` があり、`docDir` が `docs`、`assetsRoot` が `assets` で `a.png?v=1#x` と `b.png` と `c.png`'
         mock: 一時フォルダ
         expected: '`docs/a.png`・`assets/b.png`・`undefined`'
-    status: planned
   - name: copyMedia
     title: 動画と音声をコピーする
     container: src/cli/assets.ts
@@ -158,7 +156,6 @@ functions:
         mock: 一時フォルダ
         expected: '`CliError` を投げ、メッセージに `guide_files` が入る'
         exception: '`_files/` を作れない・記載できない'
-    status: planned
   - name: checkMissingFiles
     title: 見つからないファイルを点検する
     container: src/cli/assets.ts
@@ -190,7 +187,6 @@ functions:
         condition: 3 行目に `![図](none.png)`、5 行目に `[仕様](none.pdf)`、`a.png` だけがある文書で `![図](a.png)`
         mock: 一時フォルダ
         expected: '`missing_file` が 2 件で、`where` が `3`・`5`、`message` に `none.png` と `画像`、`none.pdf` と `添付` が入る'
-    status: planned
 lead: '文書が指す画像・動画・音声・添付の抽出とコピー・見つからないファイルの点検を受け持ち、書き出しのアセットの扱いを変えるときに参照する。'
 tags:
   - name: topic:ファイル

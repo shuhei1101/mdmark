@@ -60,6 +60,24 @@ args:
     required: false
     default: なし（下線を付けない）
     description: 用語から意味への対応。項目の名前の中の用語を `span.mdmark-term` にする
+  - name: grid.frames[].titleLines
+    type: integer
+    required: false
+    default: 0（開閉と中へ入るボタンの右に 1 行で配置する）
+    choices: 0・1・2
+    enabled_when: '`kind` が `timeline`・`journey`・`block` のとき'
+    description: ボタンの下に配置する見出しの行数。1 以上の見出しは、ボタンの下の行に枠の幅いっぱいで配置し、2 行を超える分を省略記号で省略する。`mount` が、描いた見出しが 1 行に収まるかを測って決める。同じ高さに並ぶ見出しの最も多い行数の分だけ下げた項目と線の位置は、`grid` の配置の結果が持つ
+  - name: grid.links[].arrow
+    type: boolean
+    required: false
+    default: 'true'
+    enabled_when: '`kind` が `block` のとき'
+    description: 線の終点に矢じりを描くか。`---` の線は `false` にする
+  - name: truncated
+    type: array
+    required: false
+    default: '[]（全ての文字が収まる）'
+    description: 省略した文字（`{ kind, key }`。`kind` は `branch`・`tag`・`frame`・`collapsed`、`key` はブランチ名・commit のキー・section か入れ子のブロックのキー）。フォーカスできる 24px 以上の高さの要素にし、全文を部品設計『図のツールチップ』の `hint` で隣に配置する。`mount` が、描いた文字の幅と行数を測って決める（要素はオブジェクト）
 events:
   - name: 開閉する
     when: section か入れ子のブロックの開閉のボタンを押す
@@ -110,7 +128,7 @@ states:
     notes:
       定義: モックの `BLOCK`・`BLOCK_DATA`
   - name: GanttCollapsed
-    description: ガントチャートの section「開発」を閉じた。「開発（タスク 2 件）」の 1 行の 1 本の棒で、日付の軸は変わらない
+    description: ガントチャートの section「開発」を閉じた。見出しの行に「開発（タスク 2 件）」を出し、同じ行に文字を持たない 1 本の棒を描く。日付の軸は変わらない
     args:
       - name: kind
         value: gantt
@@ -124,7 +142,7 @@ states:
       - name: collapsed
         value: '["記法を作る"]'
   - name: JourneyCollapsed
-    description: ジャーニーの section「点検する」を閉じた。点数の平均の高さの破線のマーカー 1 つ
+    description: ジャーニーの section「点検する」を閉じた。点数の平均の高さの破線のマーカー 1 つで、タスク名の場所に名前と件数を出す
     args:
       - name: kind
         value: journey
@@ -213,14 +231,14 @@ states:
     notes:
       定義: インターフェース定義『文書を描く』の正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）の `timeline`
   - name: GitGraphLineBreaks
-    description: commit の `id:`・`tag:` とブランチの名前に改行を持つ Git グラフ。丸の下の文字が 2 行で、下のブランチの線と重ならないように線の間隔が広がる。タグとブランチの名前は、改行の位置を空白にして出す
+    description: commit の `id:`・`tag:` とブランチの名前に改行を持つ Git グラフ。丸の下の文字が 2 行で、下のブランチの線と重ならないように線の間隔が広がる。タグとブランチの名前は、改行の位置を空白にした 1 行で出し、収まらない分を省略する
     args:
       - name: kind
         value: gitGraph
     notes:
       定義: インターフェース定義『文書を描く』の正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）の `gitGraph`
   - name: JourneyLineBreaks
-    description: タスク名・section の見出し・人の名前に改行を持つジャーニー。タスク名が 2 行で、その下の人の丸が重ならず、図の高さが行数の分だけ広がる。見出しと凡例の人の名前は、改行の位置を空白にした 1 行で出す
+    description: タスク名・section の見出し・人の名前に改行を持つジャーニー。タスク名が 2 行で、その下の人の丸が重ならず、図の高さが行数の分だけ広がる。見出しと凡例の人の名前は、改行の位置を空白にする。見出しは枠の幅に収まらないため、ボタンの下で 2 行に折り返す
     args:
       - name: kind
         value: journey
@@ -233,11 +251,66 @@ states:
         value: block
     notes:
       定義: インターフェース定義『文書を描く』の正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）の `block-beta`
+  - name: GitGraphLongText
+    description: 40 文字のブランチ名と、長いタグを持つ Git グラフ。どちらも 1 行で、省略記号で終わり、面からはみ出さない。タグの札は commit の丸に重ならない
+    args:
+      - name: kind
+        value: gitGraph
+    notes:
+      定義: モック `docs/mock/components/map-long-text/` の「Git グラフ」（`?plan=a&data=long`）
+  - name: JourneyLongText
+    description: 40 文字の section の見出しを持つジャーニー。見出しは開閉と中へ入るボタンの下の 2 行で、省略記号で終わる。ほかの見出しはボタンの右の 1 行のままで、点数の目盛りと顔のマーカーは見出しの高さの分だけ下がる
+    args:
+      - name: kind
+        value: journey
+    notes:
+      定義: モック `docs/mock/components/map-long-text/` の「ジャーニー」
+  - name: GanttLongText
+    description: 40 文字の section の見出しを持つガントチャート。見出しは 1 行で、図の幅を超える分を省略し、行の高さは変わらない
+    args:
+      - name: kind
+        value: gantt
+    notes:
+      定義: モック `docs/mock/components/map-long-text/` の「ガントチャート」
+  - name: TimelineLongText
+    description: 40 文字と、`準備中`・`要件定義`・`初回の請求` の section の見出しを持つタイムライン。1 行に収まらない見出しはボタンの下に配置し、40 文字の見出しのみを 2 行で省略する。期間と出来事は、最も高い見出しの分だけ下がる
+    args:
+      - name: kind
+        value: timeline
+    notes:
+      定義: モック `docs/mock/components/map-long-text/` の「タイムライン」
+  - name: BlockLongText
+    description: 英数字 40 文字の入れ子のブロックを持つブロック図。見出しはボタンの下の 2 行で、枠の幅で単語の途中でも折り返して省略する
+    args:
+      - name: kind
+        value: block
+    notes:
+      定義: モック `docs/mock/components/map-long-text/` の「ブロック図」
+  - name: LongTextCollapsed
+    description: 40 文字の名前の section と入れ子のブロックを閉じた 4 種類の図（タイムライン・ブロック図・ジャーニー・ガントチャート）。名前は 1 行で省略され、件数は全て見える。ガントチャートは 1 日の section を閉じ、名前と件数がタスク名の列に収まって、短い棒に重ならない。項目の大きさは名前の長さで変わらず、名前と件数は開閉と中へ入るボタンに重ならない
+    notes:
+      定義: TimelineLongText・BlockLongText・JourneyLongText・GanttLongText の長い名前の section と入れ子のブロックを `collapsed` に指定した 4 つの図を並べる
+  - name: TruncatedTip
+    description: GitGraphLongText の省略したブランチ名を押した。ブランチを選んだ状態で、全文のツールチップが出ている
+    args:
+      - name: kind
+        value: gitGraph
+      - name: selected
+        value: '{"kind": "branch", "key": "利用者の登録から初回の請求が確定するまでの手続きをまとめて受け持つ処理のまとまり"}'
+    notes:
+      定義: モック `docs/mock/components/map-long-text/` の「Git グラフ」のブランチ名を押した状態
+  - name: BlockHeadlessLink
+    description: '`---` の線と `-->` の線を 1 本ずつ持つブロック図。`---` の線に矢じりが無く、`-->` の線は終点に矢じりを持つ'
+    args:
+      - name: kind
+        value: block
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map の矢じりの無い線を描く）の `block-beta`
 uses:
   - component: CMP-472-5#
     how: 項目のノードと押せる要素・説明のマーカー・強調の薄い表示・グループの開閉と中へ入るボタン・戻るボタンと Esc。入れ子の自動配置・ドラッグは使用しない
   - component: CMP-472-38#
-    how: 項目の説明
+    how: 項目の説明と、省略した文字の全文
 accessibility:
   rules:
     - 項目は構成図のノードと同じく、項目の全体を覆う押せる要素（`role="button"`・`tabindex="0"`）が項目の名前のスクリーンリーダー向けの名前を持ってフォーカスを受ける。ガントチャートの棒の名前はタスク名にする
@@ -245,6 +318,9 @@ accessibility:
     - 開閉のボタンは `aria-expanded` と「{名前}を開く」「{名前}を閉じる」の名前を持ち、中へ入るボタンは「{名前}の中へ入る」の名前を持つ。どちらも 24px 以上にする
     - 軸の目盛り・つながりの線・今日の線・パンくずの区切りの `›` は飾りとして `aria-hidden` にし、パンくずは `aria-label="全体からの道筋"` を持つ
     - section・ブランチ・人を色だけで区別させず、見出し・ブランチ名・凡例の名前を出す
+    - 省略した文字（`truncated`）は、押せる範囲を 24px 以上の高さにして Tab でフォーカスを受け、`aria-describedby` で全文のツールチップを指す。ブランチ名と入れ子のブロックの見出しは今のボタンのまま、ほかは `tabindex="0"` を持つ要素にし、読み上げの対象から外さない。全文は文書の中にあるため、`aria-label` は付けない
+    - 閉じた項目の省略した名前は、項目の全体を覆う押せる要素の兄弟にして前面に配置し、入れ子にしない
+    - 省略しない文字は、ブランチ名と入れ子のブロックの見出しのボタンを除き、フォーカスを受けない
 refs:
   - to: IF-472-35
     item: constraints[map のガントチャート]
@@ -270,9 +346,24 @@ refs:
     item: constraints[map の section の開閉と中へ入る]
     type: references
     when: インターフェース定義『文書を描く』の制約「map の section の開閉と中へ入る」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
+  - to: IF-472-35
+    item: constraints[map の軸と格子の配置の図の長い文字]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の軸と格子の配置の図の長い文字」を変えるときに、この部品の外観と挙動を突き合わせる。
 test_file: tests/integration/lib/map-axis-grid.story.test.ts
 tags:
   - name: topic:map
   - name: topic:図
   - name: topic:ガントチャート
+  - name: topic:文字
+  - name: topic:折り返し
+  - name: topic:線
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 引数 `grid.frames[].titleLines`（ボタンの下に配置する見出しの行数） | 行数・見出し・折り返し・line | 部品設計『mapの構成図』のグループのタイトルの行数（補足『名前の改行と行数』） | 役割が似るが、2 行で省略する・ボタンの下へ移す点で収め方が違うため、別に新規作成する |
+    | 引数 `grid.links[].arrow`（線の終点の矢じりの有無） | 矢じり・head・arrow | 部品設計『mapの構成図』の `layout.wires[].line.head` | 役割が似るが、格子の線は設定の `map.lines` の値を受け取らず有無のみを持つため、別に新規作成する |
+    | 引数 `truncated`（省略した文字の並び） | 省略・全文・省略記号・truncat・ellipsis | 部品設計『コメントの一覧』『右側の目次』の省略（全文の持ち主を並びで受け取らない） | 同じ役割の既存が無いため、別に新規作成する |
+    | 省略した文字の全文のツールチップ | 全文・ツールチップ・tooltip | 部品設計『図のツールチップ』の `hint` | 既存を使用する。文だけを出す種類のため、描き方は変えず、持ち主と開閉の決まりを追加する |
+    | 状態 `GitGraphLongText`・`JourneyLongText`・`GanttLongText`・`TimelineLongText`・`BlockLongText`・`LongTextCollapsed`・`TruncatedTip`・`BlockHeadlessLink` | 長い・LongText・閉じた・矢じり | 状態 `GanttLineBreaks` などの改行の状態、`TimelineCollapsed` などの閉じた状態 | 役割が似るが、改行を持たない長い文字と矢じりの無い線を見せる点が違うため、別に新規作成する |

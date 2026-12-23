@@ -80,7 +80,6 @@ functions:
         condition: '`["export-markdown", "guide.md", "--out", "out"]`'
         mock: '`runExportMarkdown` を記録する関数に差し替える'
         expected: '`{ file: "guide.md", out: "out" }` で呼ばれ、0 を返却する'
-    status: planned
 lead: '引数の読み取りとコマンドの振り分けを受け持ち、CLI のコマンドや引数を追加・変更するときに参照する。'
 tags:
   - name: topic:cli

@@ -14,7 +14,6 @@ constants:
         item: constraints[ライトボックス]
         type: requires
         when: 定数 `LIGHTBOX_IMAGE_SELECTOR` を変えるときに、インターフェース定義『文書を描く』の制約「ライトボックス」を守っているかを確認する。
-    status: planned
 functions:
   - name: collectLightboxImages
     title: 切り替えの並びを集める
@@ -37,7 +36,6 @@ functions:
         condition: 暗い配色で描いた要素に、画像 2 つと `#only-light` の画像 1 つ
         mock: なし
         expected: '`#only-light` 以外の 2 つのボタンを文書の順に返却する'
-    status: planned
   - name: attachLightbox
     title: 画像を拡大できるようにする
     container: src/media/lightbox.interact.ts
@@ -115,7 +113,6 @@ functions:
         condition: 幅 1600 の画像を開き、拡大を 3 回押してから → を押し、Esc を押す
         expected: 拡大の前後とも `button.mdmark-lightbox-move` が無く、`scrollLeft` が → の分だけ増え、Esc でライトボックスが閉じる
         mock: なし
-    status: planned
 lead: '画像の拡大のボタンとライトボックスの切り替え・拡大・縮小・移動を受け持ち、画像の拡大の操作を変えるときに参照する。'
 tags:
   - name: topic:ライトボックス

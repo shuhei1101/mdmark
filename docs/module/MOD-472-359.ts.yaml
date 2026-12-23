@@ -44,7 +44,6 @@ constants:
         item: constraints[背景の帯]
         type: requires
         when: 定数 `STYLE_COLORS` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の制約「背景の帯」を守っているかを確認する。
-    status: planned
 functions:
   - name: styleColor
     title: 配色の色を取る
@@ -88,7 +87,6 @@ functions:
         condition: '`accentGreenBg` を `theme` が `light` と `dark` で取る'
         mock: なし
         expected: '`#cbf2d2` と `#1a3821`'
-    status: planned
 tags:
   - name: topic:色
     main: true

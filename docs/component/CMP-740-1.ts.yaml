@@ -4,7 +4,6 @@ title: mapの一覧
 lead: map の構成図の部品の上に描く図とシーケンス図を、図の代わりに表示する枠の中に出す `role="tree"` の一覧。構成図はグループとノードの入れ子、シーケンス図はメッセージの記載順の並びにする。
 implementation: src/map/list.part.ts#renderMapList
 story: Parts/MapList
-status: planned
 test_file: tests/integration/lib/map-list.story.test.ts
 args:
   - name: label

@@ -76,7 +76,6 @@ classes:
       - to: LIB-472-35
         type: references
         when: クラス `EditorScrollGuard` を変えるときに、外部ライブラリ『vscode』の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
     description: '`type` で定義し、`createEditorScrollGuard` が作る。プロパティは関数の中に閉じた状態で、外から読み込まない'
     implementations:
       - target: '#functions[createEditorScrollGuard]'
@@ -92,7 +91,6 @@ constants:
         item: constraints[往復の止め方]
         type: requires
         when: 定数 `REVEAL_MARGIN_LINES` を変えるときに、インターフェース定義『スクロールを合わせる』の制約「往復の止め方」を守っているかを確認する。
-    status: planned
 lead: 'エディタを動かした直後の通知を捨てる判定を受け持ち、エディタとプレビューのスクロールの合わせ方を変えるときに参照する。'
 tags:
   - name: topic:スクロール

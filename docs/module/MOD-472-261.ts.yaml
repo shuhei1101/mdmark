@@ -14,7 +14,6 @@ constants:
         item: args[alias]
         type: requires
         when: 定数 `ALIAS_HEADINGS` を変えるときに、部品設計『用語のツールチップ』の引数 `alias` が定める外観と動作を満たすかを確認する。
-    status: planned
   - name: COMMAND_COPY_STATES
     title: コマンドのコピーのボタンの状態
     container: src/knowledge/term-tip.part.ts
@@ -25,7 +24,6 @@ constants:
         item: args[copy]
         type: requires
         when: 定数 `COMMAND_COPY_STATES` を変えるときに、部品設計『用語のツールチップ』の引数 `copy` が定める外観と動作を満たすかを確認する。
-    status: planned
 functions:
   - name: renderTermTip
     title: 用語のツールチップの HTML を返却する
@@ -138,7 +136,6 @@ functions:
         condition: '`idle`・`copied`・`failed`'
         mock: なし
         expected: 文言が順に `コピー`・`コピーしました`・`コピーできませんでした` で、それぞれ `svg` を持つ
-    status: planned
 lead: '用語のツールチップの HTML を受け持ち、用語のツールチップの外観を変えるときに参照する。'
 tags:
   - name: topic:索引

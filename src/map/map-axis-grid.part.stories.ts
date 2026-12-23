@@ -50,13 +50,21 @@ export const GanttCollapsed: Story = {
 export const TimelineCollapsed: Story = {
   name: "TimelineCollapsed",
   parameters: server,
-  args: { kind: "timeline", collapsed: '["記法を作る"]' },
+  args: {
+    kind: "timeline",
+    collapsed: '["記法を作る"]',
+    titleLines: '{"記法を作る": 1}',
+  },
 };
 
 export const JourneyCollapsed: Story = {
   name: "JourneyCollapsed",
   parameters: server,
-  args: { kind: "journey", collapsed: '["点検する"]' },
+  args: {
+    kind: "journey",
+    collapsed: '["点検する"]',
+    titleLines: '{"点検する": 1}',
+  },
 };
 
 export const BlockCollapsed: Story = {
@@ -140,11 +148,68 @@ export const GitGraphLineBreaks: Story = {
 export const JourneyLineBreaks: Story = {
   name: "JourneyLineBreaks",
   parameters: server,
-  args: { kind: "journey", sample: "line-breaks" },
+  args: {
+    kind: "journey",
+    sample: "line-breaks",
+    titleLines: '{"節名の一<br>節名の二": 2}',
+  },
 };
 
 export const BlockLineBreaks: Story = {
   name: "BlockLineBreaks",
   parameters: server,
   args: { kind: "block", sample: "line-breaks" },
+};
+
+export const GitGraphLongText: Story = {
+  name: "GitGraphLongText",
+  parameters: server,
+  args: { kind: "gitGraph", sample: "long" },
+};
+
+export const JourneyLongText: Story = {
+  name: "JourneyLongText",
+  parameters: server,
+  args: { kind: "journey", sample: "long" },
+};
+
+export const GanttLongText: Story = {
+  name: "GanttLongText",
+  parameters: server,
+  args: { kind: "gantt", sample: "long" },
+};
+
+export const TimelineLongText: Story = {
+  name: "TimelineLongText",
+  parameters: server,
+  args: { kind: "timeline", sample: "long" },
+};
+
+export const BlockLongText: Story = {
+  name: "BlockLongText",
+  parameters: server,
+  args: { kind: "block", sample: "long" },
+};
+
+export const LongTextCollapsed: Story = {
+  name: "LongTextCollapsed",
+  parameters: server,
+  args: { kind: "closed" },
+};
+
+export const TruncatedTip: Story = {
+  name: "TruncatedTip",
+  parameters: server,
+  args: {
+    kind: "gitGraph",
+    sample: "long",
+    selected: `{"kind": "branch", "key": "利用者の登録から初回の請求が確定するまでの手続きをまとめて受け持つ処理のまとまり"}`,
+    focusText: ".map-axis-branch.is-truncated",
+  },
+};
+
+export const BlockHeadlessLink: Story = {
+  name: "BlockHeadlessLink",
+  parameters: server,
+  args: { kind: "block", sample: "headless" },
 };

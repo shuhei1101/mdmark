@@ -83,8 +83,8 @@ events:
     value: 本文の欄の値
     description: '`mount`・`mountComments` が本文を確認し、空でなければ `store.save` を呼ぶ。保存できたら入力欄を閉じて選んだ文字をマーカーで包む'
   - name: 閉じる
-    when: 「キャンセル」を押すか Esc を押す
-    description: '`mount`・`mountComments` が入力欄を閉じ、コメントのボタンへフォーカスを戻す。本文があるときは `window.confirm` の `記載したコメントを捨てて閉じますか？` で確認し、捨てないときは入力欄を残す。外側の押下では閉じない'
+    when: 「キャンセル」を押す・Esc を押す・外側を押す
+    description: '`mount`・`mountComments` が入力欄を閉じる。「キャンセル」と Esc ではコメントのボタンへフォーカスを戻し、外側の押下では戻さない。本文があるときは `window.confirm` の `記載したコメントを捨てて閉じますか？` で確認し、捨てないときは入力欄を残して本文の欄へフォーカスを移し、押した先を実行しない。`saving` の間は、どの操作でも閉じず、確認も出さない'
 css_properties:
   - name: --mdmark-color-error
     syntax: <color>
@@ -108,7 +108,10 @@ refs:
   - to: IF-472-27
     type: references
     when: インターフェース定義『コメントを付ける』の入出力を変えるときに、この部品の引数と挙動を突き合わせる。
-status: planned
+  - to: IF-472-35
+    item: constraints[コメントの入力欄と編集欄の閉じ方]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「コメントの入力欄と編集欄の閉じ方」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
   HTML: '`<div class="mdmark-comment-popover mdmark-comment-form" role="dialog" aria-label="コメント追加"><form novalidate><p class="mdmark-comment-quote">「{quote}」へのコメント</p><label class="mdmark-comment-field">コメント<textarea name="body" rows="3" aria-describedby="{id}-error">{body}</textarea></label><p class="mdmark-comment-error" id="{id}-error" role="alert" hidden>{alert のアイコン}<span>{通知し}</span></p><div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button" data-action="cancel">キャンセル</button><button class="mdmark-comment-button is-primary" type="submit">コメントを保存</button></div></form></div>`。保存のボタンは差し色で塗る。モックは `docs/mock/components/comment/`'
   印刷: 出さない
@@ -117,3 +120,4 @@ tags:
   - name: topic:コメント
     main: true
   - name: topic:入力
+  - name: action:開閉

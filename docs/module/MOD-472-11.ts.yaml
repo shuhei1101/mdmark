@@ -61,7 +61,6 @@ functions:
       - to: IF-472-11
         type: requires
         when: 関数 `readTerminalStatus` を変えるときに、インターフェース定義『端末の状態を調べる』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: hasTmux
     title: tmux があるか
     kind: 関数
@@ -86,7 +85,6 @@ functions:
         item: catalogs
         type: references
         when: 関数 `hasTmux` を変えるときに、外部ライブラリ『tmux』の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
   - name: hasSession
     title: セッションがあるか
     kind: 関数
@@ -111,7 +109,6 @@ functions:
         item: catalogs
         type: references
         when: 関数 `hasSession` を変えるときに、外部ライブラリ『tmux』の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
 tags:
   - name: topic:セットアップ
     main: true

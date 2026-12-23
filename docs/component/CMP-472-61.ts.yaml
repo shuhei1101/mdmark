@@ -2203,7 +2203,6 @@ args:
     required: false
     default: '[]'
     description: 本文の行ごとの色の名前（色を付けない行は `null`）。行の `tr` に `data-color` を付け、セルを `--mdmark-color-accent-{色}-bg` にし、行の上下に `--mdmark-color-accent-{色}-text` の線を付ける。強調した列と重なるセルは行の色にする。`tr` に付くので、並べ替え・絞り込みの後も行に付いたまま動く
-    status: planned
   - name: order
     type: array
     required: false
@@ -2298,41 +2297,35 @@ args:
     required: false
     default: '`[]`（行のキーを持たない）'
     description: 本文の行ごとの行のキー（`<mdmark-table>` の `rows[].key`）。行の `tr` に `data-key` を付ける。並べ替え・絞り込みの後も行に付いたまま動く
-    status: planned
   - name: pressable
     type: boolean
     required: false
     default: 'false'
     enabled_when: '`rowKeys` を指定したとき'
     description: 行を押せる表か。本文の行に `mdmark-row-pressable` を付けて、編集できない列のセルの上でポインターを指の形状にし、ポインターを乗せた行の面を `--mdmark-color-surface` にする。表示している行の 1 つだけを `tabindex="0"`、ほかを `tabindex="-1"` にする
-    status: planned
   - name: focusRow
     type: integer
     required: false
     default: なし（表示している最初の行）
     enabled_when: '`pressable` が `true` のとき'
     description: '`tabindex="0"` にする本文の行の位置。その行にフォーカスがある間は、行に `--mdmark-color-accent` の 2px の内側の枠線を出す'
-    status: planned
   - name: editable
     type: array
     required: false
     default: '`[]`'
     enabled_when: '`pressable` が `true` のとき'
     description: 編集できる列の位置。その列の `td` に `mdmark-cell-editable` を付けて、文字に `--mdmark-color-muted` の破線の下線を引き、ポインターを乗せたセルの面を `--mdmark-color-surface`・ポインターを文字の形状にする（要素は整数）
-    status: planned
   - name: editing
     type: object
     required: false
     default: なし（編集していない）
     enabled_when: '`editable` を指定したとき'
     description: 編集しているセル（`{ row, column, value }`。`row` は本文の行の位置、`column` は `editable` の列の位置、`value` は入力欄の文字）。そのセルに `mdmark-cell-editing` を付けて下線を解除し、中身を `input type="text"`（`--mdmark-color-accent` の 2px の枠線、高さ 32px 以上）と、その下に案内 `Enter で確定・Esc で取り消す`（12px、`--mdmark-color-muted`）に置き換える
-    status: planned
   - name: addRow
     type: boolean
     required: false
     default: 'false'
     description: 表の下の左端に、`plus` のアイコンと文字 `行追加` のボタン（高さ 32px 以上、`--mdmark-color-border` の枠線）を配置するか
-    status: planned
   - name: openMenu
     type: boolean
     required: false

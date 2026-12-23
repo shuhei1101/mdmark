@@ -181,6 +181,27 @@ files:
     visibility: internal
     description: 公開ドキュメントのサイトで、全ページの見出しごとの検索の項目を並べた JSON を組み立てる Jekyll のテンプレートで、サイトの検索の対象を変える際に参照する。
     tags: [topic:検索, tool:jekyll]
+  - path: mdmark-style/.claude-plugin/plugin.json
+    visibility: internal
+    description: Claude Code の返答を描く mod のプラグイン mdmark-style の名前・説明・バージョンを受け持ち、プラグインの定義を変える際に参照する。
+    tags: [topic:プラグイン, tool:claude-code]
+    related:
+      - to: MOD-472-14
+        type: see_also
+  - path: mdmark-style/hooks/hooks.json
+    visibility: internal
+    description: プラグイン mdmark-style が読み込む mod のモジュールの登録を受け持ち、mod のエントリーポイントの場所を変える際に参照する。
+    tags: [topic:プラグイン, topic:フック, tool:claude-code]
+    related:
+      - to: MOD-472-14
+        type: see_also
+  - path: mdmark-style/settings.sample.yaml
+    visibility: internal
+    description: プラグイン mdmark-style の設定の全てのキーと既定値の見本を受け持ち、設定のキーや既定値を追加・変更する際に参照する。
+    tags: [topic:設定, topic:見本, tool:claude-code]
+    related:
+      - to: CFG-472-4
+        type: see_also
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

@@ -440,7 +440,6 @@ constants:
     container: vscode/src/webview/features/preview/panel/document-view.ts
     summary: '`inspect` の `play` で、`play()` を呼んでから調べるまで待つミリ秒'
     value: '1000'
-    status: planned
 functions:
   - name: createDocumentView
     title: 描いた文書を作る

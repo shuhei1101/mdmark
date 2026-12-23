@@ -122,7 +122,7 @@ export const readPathPoints = ({
 /** 図の種類 */
 export type LineBreakKind = keyof typeof MAP_LINE_BREAKS;
 
-/** 図の種類ごとの文字の要素の期待値（`lines` は改行する文字の要素ごとの行、`singles` は改行を空白にする 1 行の文字、`wrapped` は改行を空白にし、幅の上限で自動で折り返す文字） */
+/** 図の種類ごとの文字の要素の期待値（`lines` は改行する文字の要素ごとの行、`singles` は改行を空白にする 1 行の文字、`wrapped` は改行を空白にし、枠の幅で自動で折り返す文字） */
 type TextSpec = {
   selector: string;
   holder?: Holder;
@@ -285,12 +285,16 @@ export const MAP_LINE_TEXTS: Record<LineBreakKind, TextSpec[]> = {
     {
       selector: ".map-axis-tag",
       holder: { closest: ".map-axis-tag" },
-      wrapped: [singleLine("札名")],
+      singles: [singleLine("札名")],
     },
   ],
   journey: [
     FIGURE_TITLE,
-    SECTION_TITLE,
+    {
+      selector: ".map-axis-frame-title",
+      holder: { closest: ".map-axis-frame-head" },
+      wrapped: [singleLine("節名")],
+    },
     {
       selector: ".map-axis-task > span:first-child",
       lines: [twoLines("仕事")],

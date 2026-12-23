@@ -26,7 +26,6 @@ elements:
       - to: CMP-472-61
         type: references
         when: 部品『表』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
     table:
       default_sort: 返答に記載した行の順（並べ替えない）
       sticky_header: false
@@ -47,7 +46,6 @@ elements:
         item: constraints[見出し]
         type: references
         when: インターフェース定義『返答を共通スタイルで描く』の制約「見出し」を変えるときに、この要素の外観と挙動を突き合わせる。
-    status: planned
   - name: 注意書き
     id: reply-callout
     kind: label
@@ -64,7 +62,6 @@ elements:
       - to: CMP-472-52
         type: references
         when: 部品『注意書き』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
   - name: コードブロック
     id: reply-code
     kind: label
@@ -81,7 +78,6 @@ elements:
       - to: CMP-472-18
         type: references
         when: 部品『コードブロック』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
   - name: コピーボタン
     id: reply-code-copy
     kind: button
@@ -92,7 +88,6 @@ elements:
     visible_when: '`parts.code` が `true` のとき'
     action: 押すと `$.ui.copy` でマーカーを除いたコードをコピーする
     action_ref: IF-472-45#constraints[コードブロック]
-    status: planned
     label_display: text_only
     confirm: none
   - name: 開閉のボタン
@@ -113,7 +108,6 @@ elements:
       - to: CMP-472-21
         type: references
         when: 部品『セクション』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
     label_display: text_only
     toggle_state: expanded
     confirm: none
@@ -132,7 +126,6 @@ elements:
       - to: CMP-472-53
         type: references
         when: 部品『用語のツールチップ』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
   - name: 用語のカード
     id: term-card
     kind: tooltip
@@ -149,7 +142,6 @@ elements:
       - to: CMP-472-53
         type: references
         when: 部品『用語のツールチップ』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
   - name: 脚注の番号
     id: term-footnote-ref
     kind: label
@@ -166,7 +158,6 @@ elements:
       - to: CMP-472-58
         type: references
         when: 部品『脚注の番号』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
   - name: 脚注の一覧
     id: term-footnotes
     kind: label
@@ -183,7 +174,6 @@ elements:
       - to: CMP-472-57
         type: references
         when: 部品『脚注の一覧』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
   - name: 発言の背景の帯
     id: user-band
     kind: label
@@ -196,7 +186,6 @@ elements:
         item: constraints[背景の帯]
         type: references
         when: インターフェース定義『発言の用語にマーカーを付ける』の制約「背景の帯」を変えるときに、この要素の外観と挙動を突き合わせる。
-    status: planned
   - name: 行の詳細のボタン
     id: reply-row-detail-toggle
     kind: button
@@ -212,7 +201,6 @@ elements:
       - to: CMP-472-60
         type: references
         when: 部品『行の詳細』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
     label_display: text_only
     toggle_state: expanded
     confirm: none
@@ -231,7 +219,6 @@ elements:
       - to: CMP-472-20
         type: references
         when: 部品『ステップ』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
   - name: ファイルツリー
     id: reply-tree
     kind: label
@@ -250,7 +237,6 @@ elements:
       - to: CMP-472-26
         type: references
         when: 部品『ファイルツリー』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
   - name: バッジ
     id: reply-badge
     kind: label
@@ -266,7 +252,6 @@ elements:
       - to: CMP-472-23
         type: references
         when: 部品『バッジ』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
   - name: 文字の色・蛍光ペン
     id: reply-text-color
     kind: label
@@ -285,7 +270,6 @@ elements:
       - to: CMP-472-59
         type: references
         when: 部品『蛍光ペン』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
   - name: キー
     id: reply-kbd
     kind: label
@@ -302,7 +286,6 @@ elements:
       - to: CMP-472-11
         type: references
         when: 部品『キー』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
   - name: タブ名の見出し
     id: reply-stack-heading
     kind: label
@@ -318,7 +301,6 @@ elements:
       - to: CMP-472-22
         type: references
         when: 部品『タブ』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
   - name: 表の番号
     id: reply-figure-label
     kind: label
@@ -335,7 +317,6 @@ elements:
       - to: CMP-472-40
         type: references
         when: 部品『図表の番号』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
-    status: planned
 refs:
   - to: IF-472-45
     type: references

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>map-long-text（map の図の改行を持たない長い文字） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../dist/index.css">
+  <!-- 利用側のページの外観とモック専用の操作列（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/287/assets/scene.css">
+  <!-- 長い文字の収め方の案（#1052 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/1052/assets/long-text.css">
+  <!-- 配布物の mount で図を描き、案の表示を重ねる -->
+  <script type="module" src="../../refs/1052/assets/long-text.js"></script>
+</head>
+<body class="mdmark-theme-light">
+  <!-- モック専用の操作列: 案・文字の量・配色の切り替え。行き先の URL と今の値の aria-current は long-text.js が付ける -->
+  <div class="mock-bar" data-mock-bar>
+    <div class="mock-bar-group" role="group" aria-label="案">
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="now">今の表示</a>
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="a">案 A 省略する</a>
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="b">案 B 折り返す</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="案 A の見出しの配置">
+      <a class="mock-bar-item" data-scene-key="head" data-scene-value="below">見出しはボタンの下に 2 行</a>
+      <a class="mock-bar-item" data-scene-key="head" data-scene-value="row">見出しは 1 行</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="文字の量">
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="long">長い</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="over">切れ目の無い英数字</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="short">短い</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="配色">
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="light">明るい配色</a>
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="dark">ダーク</a>
+    </div>
+  </div>
+  <header class="host-bar">利用側のアプリ</header>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../index.md">components</a> / map-long-text
+  </nav>
+  <main class="map-catalog mdmark" id="catalog"><h1>map-long-text</h1></main>
+  <!-- 全文のツールチップを配置する要素 -->
+  <div class="mdmark" id="tips"></div>
+</body>
+</html>

@@ -49,7 +49,6 @@ functions:
         condition: '`version` を持たない設定'
         mock: 一時フォルダ
         expected: '最上位の先頭のキーが `version: v0.5.0`'
-    status: planned
   - name: runUpgrade
     title: バージョンを上げる
     container: src/cli/upgrade.ts
@@ -211,7 +210,6 @@ functions:
         condition: '索引の `docs` に設定ファイルのフォルダの外のある文書を指す `path` の行、`v0.5.0` が `call`（`files: [documents]`）'
         mock: test_run_upgrade と同じ
         expected: '`CliError` の文にその文書と `設定ファイルのフォルダの外` が入り、設定・文書が変わらず `.mdmark/` が無い'
-    status: planned
     callees:
       - MOD-472-146#functions[loadMigrationVersions]
       - MOD-472-146#functions[stepFiles]
@@ -285,7 +283,6 @@ functions:
         condition: '`include: ["docs/**"]` の設定、`docs/a.md`・`docs/sub/c.md`'
         mock: 一時フォルダ
         expected: '`docs/a.md`・`docs/sub/c.md` の絶対パスだけで、`docs`・`docs/sub` が無い'
-    status: planned
 lead: 'バージョンを上げるコマンドを受け持ち、バージョンを上げるときの移行の流れを変えるときに参照する。'
 tags:
   - name: topic:バージョン

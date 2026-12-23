@@ -85,7 +85,6 @@ functions:
         condition: '`data-mdmark-markdown` を持つコードブロックを 2 つ。`renderPreview` は描いた結果の要素に `<h2 id="x">` と、中身 `## x` の `data-mdmark-markdown`・`data-mdmark-raw` を持つコードブロックを入れ、その要素に `attachCodePreviews` を呼ぶ。付けた後に、入れ子の Raw のボタンを 2 つとも押す'
         mock: '`renderPreview` を、上の要素を入れて入れ子に `attachCodePreviews` を呼ぶ関数に差し替える'
         expected: '`root` の中の `id` が全て異なり、入れ子の描いた結果の `id` も `mdmark-preview-` で始まる'
-    status: planned
   - name: prefixPreviewIds
     title: 描いた結果の ID に頭を付ける
     container: src/code-block/code-preview.interact.ts
@@ -118,7 +117,6 @@ functions:
         condition: '`<h2 id="x">`・`<a href="#x">`・`<button aria-controls="x y">`（`y` を持つ要素は無い）・`<a href="#outer">` を持つ要素と `n` が 2'
         mock: なし
         expected: '`id` が `mdmark-preview-2-x`、`href` が `#mdmark-preview-2-x`、`aria-controls` が `mdmark-preview-2-x y`、`#outer` はそのまま'
-    status: planned
 tags:
   - name: action:操作
   - name: topic:dom

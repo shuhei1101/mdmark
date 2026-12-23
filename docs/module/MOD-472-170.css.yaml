@@ -554,8 +554,8 @@ styles:
         target: map の図の線のラベルの改行
         value: '`white-space: pre; text-align: center`。改行の文字の位置のみで改行し、自動では折り返さない。文書のほかの図のラベルは `nowrap` のままにする'
       - class_name: .map-group-title.is-multiline
-        target: 改行を持つグループのタイトル
-        value: '`white-space: pre-line; line-height: 18px; text-align: start`。`src/map/layout.ts` の `MAP_LAYOUT.groupTitleLine` と合わせる'
+        target: 2 行以上のグループのタイトル
+        value: '`white-space: pre-line; overflow-wrap: anywhere; line-height: 18px; text-align: start`。背景は、グループの面と同じ色を `--mdmark-color-bg-opaque` に重ねる（C4 図の境界は `--mdmark-color-bg-opaque` のみ）。`src/map/layout.ts` の `MAP_LAYOUT.groupTitleLine` と合わせる'
       - class_name: .map-group-bar
         target: グループのタイトルの行の、動かす範囲
         value: '`height: var(--map-group-title-height, 36px)`'
@@ -571,6 +571,24 @@ styles:
       - class_name: .map-axis-caption・.map-axis-task・.map-axis-wire-label
         target: Git グラフの commit の下の文字・ジャーニーのタスク名・ブロック図の線のラベル
         value: '`white-space: pre-line` を加える。幅は変えない'
+      - class_name: .map-group-head.is-multiline・.map-disclosure
+        target: 折り返したタイトルの行と開閉のボタン
+        value: '開いたグループのタイトルの行は `right: 30px; z-index: 1`（`MAP_LAYOUT.groupTitleDragInset` と合わせ、線より前面に描く）。ボタンと説明のマーカーは `flex-shrink: 0`'
+      - class_name: .map-mindmap-item.map-mindmap-filled
+        target: 補足の `color` を持つマインドマップの項目
+        value: '`background: var(--map-mindmap-fill)`。形状の規則（`bang`・`hexagon`・`plain`）の後ろ、`:hover` と `[data-selected]` の規則の前に配置する（詳細度が同じため、順番で優先が決まる）'
+      - class_name: .map-axis-branch・.map-axis-tag・.map-axis-frame-title
+        target: 軸と格子の配置の図の 1 行の文字
+        value: '`overflow: hidden; text-overflow: ellipsis; white-space: nowrap`。ブランチ名は省略記号を出すため `display: inline-block; line-height: 22px`、タグは `box-sizing: border-box; padding-inline: 4px`、見出しは `min-width: 0`。見出しの行は枠の幅を上限にし、ボタンは縮めない。ガントチャートの閉じた section の見出しの行（`.map-axis-frame[data-frame="row"][data-collapsed] > .map-axis-frame-head`）は、同じ行の棒に重ならないように `box-sizing: border-box; max-width: 200px`（`AXIS_GRID_LAYOUT.nameColumn` と合わせる）にし、ボタン 2 つ・説明のマーカー・2 桁の件数を出しても名前に 24px 以上を残すため `gap: 2px; padding: 0 2px` にする。値は `docs/mock/refs/1052/assets/long-text.css` の案 A'
+      - class_name: .map-axis-frame-head.is-below
+        target: ボタンの下に配置する見出し
+        value: '`flex-wrap: wrap; row-gap: 0; width: 100%; height: auto; padding-block: 2px 4px`。見出しは行の幅いっぱいにし、`display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 18px; overflow-wrap: anywhere; white-space: normal`（`AXIS_GRID_LAYOUT.titleLine` と合わせる）'
+      - class_name: .map-axis-item[data-shape="collapsed"] > .mdmark-diagram-node-name・.map-axis-count
+        target: 閉じた section と入れ子のブロックの名前と件数
+        value: '名前は `min-width: 0; max-width: 100%` で 1 行に省略し、件数は `flex-shrink: 0; white-space: nowrap`。ジャーニーのタスク名の場所と、ガントチャートの見出しの行に出す名前と件数も同じ。ガントチャートの件数は `font-size: 12px; margin-inline-start: -2px`（名前との間を空けない）'
+      - class_name: .is-truncated
+        target: 省略した文字
+        value: '`min-height: 24px; pointer-events: auto`（タップできる大きさ）。閉じた項目の名前は `min-width: 24px` と負の `margin-block` を加え、件数の位置と項目の大きさを変えない。ガントチャートの見出しの行の名前は、件数を優先して `min-width: 0` のままにする。`:focus-visible` に 2px の `--mdmark-color-link` の輪郭を持つ'
     refs:
       - to: SCR-472-4
         type: requires

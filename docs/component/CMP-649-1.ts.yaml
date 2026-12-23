@@ -18,7 +18,7 @@ args:
     type: string
     required: false
     default: なし（根は文字の色）
-    description: 縁と線の色の名前。根からの 1 レイヤー目の枝で決める（`blue`・`green`・`orange`・`purple`・`red`・`yellow` の順）。補足の `layout` の `color` を持つ項目はその色の名前の面も付ける
+    description: 縁と線の色の名前。根からの 1 レイヤー目の枝で決める（`blue`・`green`・`orange`・`purple`・`red`・`yellow` の順）。補足の `layout` の `color` を持つ項目は、形状の指定の有無によらず、その色の名前の面も付ける。`bang`・`hexagon` が持つ面より優先し、ポインターを重ねた項目と選んだ項目の面はこの面より優先する
   - name: arrange
     type: enum
     required: false
@@ -85,9 +85,9 @@ states:
       - name: selected
         value: 利用者を増やす
   - name: Colored
-    description: 補足の `layout` で「目的」に `purple`、「予算」に `collapsed` を持つ。「目的」は purple の面と縁、「予算」は閉じて描かれる
+    description: 補足の `layout` で「目的」（四角）に `purple`、形状の指定の無い「利用者を増やす」に `green`、六角形の「スケジュール」に `red`、「予算」に `collapsed` を持つ。色を指定した 3 つはその色の面で、「目的」と「利用者を増やす」は縁もその色で描かれ、「予算」は閉じて描かれる
     notes:
-      定義: モックの `MINDMAP_LAYOUT_DATA`。座標と並び順の記載の警告は `mount` が図の枠の前に出すため、この部品の状態には含めない
+      定義: モックの `MINDMAP_LAYOUT_DATA` に、「利用者を増やす」の `green` と「スケジュール」の `red` を加えたもの。座標と並び順の記載の警告は `mount` が図の枠の前に出すため、この部品の状態には含めない
   - name: Walked
     description: 案内の手順 2。全体の図のまま「人手が足りない」と根からそこまでの道筋のほかが薄い
     args:
@@ -116,7 +116,7 @@ accessibility:
     - 開閉のボタンは `aria-expanded` と、「{名前}の子孫を閉じる」「{名前}の子孫 {数} 件を開く」の名前を持つ。開閉のボタンと説明のマーカーは押せる範囲を 24px 四方以上にし、項目の枠線の内側の名前の前（開閉のボタン）と右端（説明のマーカー）に配置する
     - 枝の曲線と子孫の数のバッジは飾りとして `aria-hidden` にする（子孫の数は開閉のボタンの名前が伝える）
     - 枝の色だけで枝を区別させず、線で親子を示す
-    - 項目の名前は 13px・標準の太さ（400）、根の名前は 15px・600 にする（構成図のノードの名前と同じ大きさ。確認ログ）。ポインターを重ねた項目は面に枝の色を 10%、選んだ項目は 18% 敷き、名前の文字の上のポインターの形状も `pointer` にする（選んだ項目は今の外側の枠線も保つ）
+    - 項目の名前は 13px・標準の太さ（400）、根の名前は 15px・600 にする（構成図のノードの名前と同じ大きさ。確認ログ）。ポインターを重ねた項目は面に枝の色（補足の `color` を持つ項目はその色）を 10%、選んだ項目は 18% 敷き、名前の文字の上のポインターの形状も `pointer` にする（選んだ項目は今の外側の枠線も保つ）
 refs:
   - to: IF-472-35
     item: constraints[map のマインドマップ]
@@ -128,3 +128,4 @@ tags:
     main: true
   - name: topic:マインドマップ
   - name: topic:図
+  - name: topic:色

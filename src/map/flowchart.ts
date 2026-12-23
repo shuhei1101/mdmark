@@ -32,7 +32,7 @@ export type FlowShape =
 export type FlowEnd = "circle" | "cross";
 
 /** Mermaid の矢印の種類（設定の map.lines のキー） */
-export type FlowArrow = "-->" | "-.->" | "==>" | "---";
+export type FlowArrow = "-->" | "-.->" | "==>" | "---" | "-.-" | "===";
 
 export type FlowNode = {
   id: string;
@@ -575,7 +575,7 @@ const solidLink = ({
 }): { arrow: FlowArrow; length: number } => {
   const headed = head !== undefined;
   const length = Math.max(1, body.length - (headed ? 1 : 2));
-  if (body.startsWith("=")) return { arrow: headed ? "==>" : "---", length };
+  if (body.startsWith("=")) return { arrow: headed ? "==>" : "===", length };
   return { arrow: head === ">" ? "-->" : "---", length };
 };
 
@@ -605,7 +605,7 @@ const linkOf = ({
   if (body.includes("."))
     return {
       ...common,
-      arrow: "-.->",
+      arrow: head === undefined ? "-.-" : "-.->",
       length: Math.max(1, body.split(".").length - 1),
     };
   return { ...common, ...solidLink({ body, head }) };

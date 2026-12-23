@@ -54,7 +54,6 @@ functions:
         mock: なし
         name: test_render_media_when_max_height
         summary: 動画に高さの上限を付け、音声には付けない
-    status: planned
   - name: renderMediaOpener
     title: 再生のボタンを描く
     container: src/media/media.part.ts
@@ -109,7 +108,6 @@ functions:
         condition: '`alt` が空、`src` が `media/demo.mp4`、`autoplay` と `loop` が `true`'
         mock: なし
         expected: '`data-media-autoplay`・`data-media-muted`・`data-media-loop` を持ち、ラベルが `demo.mp4`'
-    status: planned
 lead: '動画と音声の部品が返却する HTML を受け持ち、動画と音声の外観を変えるときに参照する。'
 tags:
   - name: topic:音声

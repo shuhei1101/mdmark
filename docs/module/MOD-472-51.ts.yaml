@@ -15,7 +15,6 @@ constants:
         item: constraints[待ち受けるアドレス]
         type: requires
         when: 定数 `LISTEN_HOST` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の制約「待ち受けるアドレス」を守っているかを確認する。
-    status: planned
   - name: MCP_PATH
     title: MCP のパス
     container: src/plugin/http.ts
@@ -27,7 +26,6 @@ constants:
         item: constraints[パス]
         type: requires
         when: 定数 `MCP_PATH` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の制約「パス」を守っているかを確認する。
-    status: planned
   - name: PORT_IN_USE_MESSAGE
     title: ポートが使用されているときの文
     container: src/plugin/http.ts
@@ -39,7 +37,6 @@ constants:
         item: exceptions[なし（ポートが使用されている・終了コード 1）]
         type: requires
         when: 定数 `PORT_IN_USE_MESSAGE` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の例外「なし（ポートが使用されている・終了コード 1）」の条件とメッセージに合うかを確認する。
-    status: planned
 functions:
   - name: routeRequest
     title: 要求を振り分ける
@@ -94,7 +91,6 @@ functions:
         item: constraints[パス]
         type: requires
         when: 関数 `routeRequest` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の制約「パス」を守っているかを確認する。
-    status: planned
   - name: toRequest
     title: 要求を変換する
     kind: 関数
@@ -121,7 +117,6 @@ functions:
         condition: '`POST /mcp`、`content-type: application/json`、本文 `{"a":1}` の要求を一時サーバーで受ける'
         mock: なし（`node:http` の一時サーバー）
         expected: 'URL が `http://127.0.0.1:{port}/mcp`、`content-type` が移り、`await request.json()` が `{ a: 1 }`'
-    status: planned
   - name: writeResponse
     title: 応答を記載する
     kind: 関数
@@ -149,7 +144,6 @@ functions:
         condition: '`new Response("ok", { status: 202, headers: { "x-a": "1" } })` を一時サーバーで返却する'
         mock: なし（`node:http` の一時サーバー）
         expected: クライアントが受けたステータスが 202、`x-a` が `1`、本文が `ok`
-    status: planned
   - name: runServe
     title: 常駐サーバーを動かす
     kind: 関数
@@ -202,7 +196,6 @@ functions:
       - to: IF-472-4
         type: requires
         when: 関数 `runServe` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の入出力と制約を満たすかを確認する。
-    status: planned
 lead: '常駐サーバーの HTTP の待ち受け・ポートの読み取り・要求と応答の変換を受け持ち、常駐サーバーの待ち受けを変えるときに参照する。'
 tags:
   - name: topic:http

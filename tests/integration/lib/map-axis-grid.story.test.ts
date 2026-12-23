@@ -1,12 +1,18 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { LONG_BLOCK_NAME, LONG_NAME } from "../../unit/helpers/map.ts";
 import {
   expectAxisApart,
   expectLineTexts,
   expectNoBreakTags,
   figureReaderOf,
 } from "../map-lines.ts";
-import { createBrowserHolder, overlaps, pageOverflows } from "../story.ts";
+import {
+  createBrowserHolder,
+  overlaps,
+  pageOverflows,
+  targetSizeViolations,
+} from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -67,6 +73,116 @@ const expectNoOverlap = async (page: Page) => {
   for (const [i, a] of items.entries())
     for (const b of items.slice(i + 1))
       expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
+};
+
+/** 見出し・ブランチ名・タグ・閉じた項目の名前の、矩形・省略したか・行の高さと、文字の全体を収めるのに要る大きさ */
+const axisTexts = (page: Page) => {
+  return page.locator("[data-axis-text]").evaluateAll((elements) =>
+    elements.map((element) => {
+      const box = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        kind: element.getAttribute("data-axis-text") ?? "",
+        key: element.getAttribute("data-axis-key") ?? "",
+        truncated: element.classList.contains("is-truncated"),
+        ellipsis: style.textOverflow === "ellipsis",
+        clamp: style.webkitLineClamp,
+        hidden:
+          element.scrollWidth > element.clientWidth + 1 ||
+          element.scrollHeight > element.clientHeight + 1,
+        focusable: element.matches('button, [tabindex="0"]'),
+        left: box.left,
+        top: box.top,
+        right: box.right,
+        bottom: box.bottom,
+      };
+    }),
+  );
+};
+
+/** 種類とキーの文字 */
+const axisTextOf = async ({
+  page,
+  kind,
+  key,
+}: {
+  page: Page;
+  kind: string;
+  key: string;
+}) => {
+  const found = (await axisTexts(page)).find(
+    (text) => text.kind === kind && text.key === key,
+  );
+  if (!found) throw new Error(`文字 ${kind}:${key} が無い`);
+  return found;
+};
+
+/** 開閉と中へ入るボタンの矩形 */
+const sectionButtons = (page: Page) => {
+  return page
+    .locator("[data-map-section-toggle], [data-map-section-enter]")
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const { left, top, right, bottom } = element.getBoundingClientRect();
+        return { left, top, right, bottom };
+      }),
+    );
+};
+
+/** 省略記号で省略した文字が、フォーカスできる 24px 以上の高さの要素で、項目に重ならないことを確かめる */
+const expectTruncated = async ({
+  page,
+  kind,
+  key,
+  lines = 1,
+}: {
+  page: Page;
+  kind: string;
+  key: string;
+  lines?: 1 | 2;
+}) => {
+  const text = await axisTextOf({ page, kind, key });
+  expect(text).toMatchObject({
+    truncated: true,
+    ellipsis: true,
+    hidden: true,
+    focusable: true,
+    clamp: lines === 2 ? "2" : "none",
+  });
+  expect(text.bottom - text.top).toBeGreaterThanOrEqual(24);
+  for (const item of await itemsOf(page))
+    expect(overlaps({ a: text, b: item }), item.id).toBe(false);
+  return text;
+};
+
+/** 収まる文字を省略していないことを確かめる */
+const expectWhole = async ({
+  page,
+  kind,
+  key,
+}: {
+  page: Page;
+  kind: string;
+  key: string;
+}) => {
+  const text = await axisTextOf({ page, kind, key });
+  expect(text, key).toMatchObject({ truncated: false, hidden: false });
+  return text;
+};
+
+/** 見出しが、開閉と中へ入るボタンの下にあるか */
+const isBelowButtons = async ({
+  page,
+  key,
+}: {
+  page: Page;
+  key: string;
+}): Promise<boolean> => {
+  const text = await axisTextOf({ page, kind: "frame", key });
+  const toggle = await page
+    .locator(`[data-map-section-toggle="${key}"]`)
+    .evaluate((element) => element.getBoundingClientRect().bottom);
+  return text.top >= toggle - 0.5;
 };
 
 // section 4 つ・タスク 8 つのガントチャートで、今日の線と説明のマーカーを描く（Gantt）
@@ -150,7 +266,7 @@ test("test_block", async () => {
   await expectNoOverlap(page);
 });
 
-// 開発を閉じると 1 本の棒になり、日付の軸は変わらない（GanttCollapsed）
+// 開発を閉じると、見出しの行に名前と件数を出し、文字を持たない 1 本の棒になり、日付の軸は変わらない（GanttCollapsed）
 test("test_gantt_collapsed", async () => {
   // 準備・実行
   const open = await openStory({ id: "gantt" });
@@ -159,7 +275,10 @@ test("test_gantt_collapsed", async () => {
   // 検証
   const dev = await itemOf({ page, id: "開発" });
   expect(dev.shape).toBe("collapsed");
-  expect(dev.text.replace(/\s+/g, "")).toContain("開発（タスク2件）");
+  expect(dev.text.trim()).toBe("");
+  await expect(
+    page.locator('.map-axis-frame[data-section="開発"]').textContent(),
+  ).resolves.toBe("開発（タスク 2 件）");
   await expect(page.locator(".map-axis-tick").count()).resolves.toBe(ticks);
   await expect(
     page
@@ -181,7 +300,7 @@ test("test_timeline_collapsed", async () => {
   await expectNoOverlap(page);
 });
 
-// 点検するを閉じると、点数の平均の高さの破線のマーカー 1 つになる（JourneyCollapsed）
+// 点検するを閉じると、点数の平均の高さの破線のマーカー 1 つになり、タスク名の場所に名前と件数を出す（JourneyCollapsed）
 test("test_journey_collapsed", async () => {
   // 準備・実行
   const page = await openStory({ id: "journey-collapsed" });
@@ -194,6 +313,9 @@ test("test_journey_collapsed", async () => {
     .locator('.map-axis-item[data-node="点検する"]')
     .evaluate((element) => getComputedStyle(element).borderTopStyle);
   expect(style).toBe("dashed");
+  await expect(
+    page.locator(".map-axis-closed-task").textContent(),
+  ).resolves.toBe("点検する（タスク 2 件）");
 });
 
 // core を閉じると、記載した幅のまま 1 行の高さになり、ほかのブロックの列は変わらない（BlockCollapsed）
@@ -404,4 +526,246 @@ test("test_block_line_breaks", async () => {
     );
   expect(heights).toHaveLength(4);
   expect(heights[0]).toBe(heights[1]);
+});
+
+// 長いブランチ名とタグを 1 行で省略し、タグの札が commit の丸に重ならない（GitGraphLongText）
+test("test_git_graph_long_text", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "git-graph-long-text" });
+  // 検証
+  const branch = await expectTruncated({
+    page,
+    kind: "branch",
+    key: LONG_NAME,
+  });
+  const tag = await expectTruncated({ page, kind: "tag", key: "c2" });
+  expect(overlaps({ a: branch, b: tag })).toBe(false);
+  await expectWhole({ page, kind: "branch", key: "main" });
+  await expectWhole({ page, kind: "tag", key: "c4" });
+  await expect(targetSizeViolations(page)).resolves.toEqual([]);
+});
+
+// 長い見出しをボタンの下の 2 行で省略し、ほかの見出しはボタンの右の 1 行のまま、目盛りと顔のマーカーが下がる（JourneyLongText）
+test("test_journey_long_text", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "journey-long-text" });
+  // 検証
+  const title = await expectTruncated({
+    page,
+    kind: "frame",
+    key: LONG_NAME,
+    lines: 2,
+  });
+  await expect(isBelowButtons({ page, key: LONG_NAME })).resolves.toBe(true);
+  await expectWhole({ page, kind: "frame", key: "請求" });
+  await expect(isBelowButtons({ page, key: "請求" })).resolves.toBe(false);
+  for (const item of await itemsOf(page))
+    expect(item.top, item.id).toBeGreaterThanOrEqual(title.bottom);
+  const scores = await page
+    .locator(".map-axis-score")
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getBoundingClientRect().top),
+    );
+  expect(scores).toHaveLength(5);
+  for (const top of scores) expect(top).toBeGreaterThanOrEqual(title.bottom);
+  await expect(targetSizeViolations(page)).resolves.toEqual([]);
+});
+
+// 長い見出しを図の幅の 1 行で省略し、行の高さは変わらない（GanttLongText）
+test("test_gantt_long_text", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "gantt-long-text" });
+  // 検証
+  const title = await expectTruncated({ page, kind: "frame", key: LONG_NAME });
+  await expect(isBelowButtons({ page, key: LONG_NAME })).resolves.toBe(false);
+  await expectWhole({ page, kind: "frame", key: "請求" });
+  const rows = await page.locator(".map-axis-frame").evaluateAll((frames) =>
+    frames.map((frame) => {
+      const { height, right } = frame.getBoundingClientRect();
+      return { height, right };
+    }),
+  );
+  expect(rows).toHaveLength(2);
+  expect(rows[0]?.height).toBe(rows[1]?.height);
+  expect(title.right).toBeLessThanOrEqual(rows[0]?.right ?? 0);
+  await expect(targetSizeViolations(page)).resolves.toEqual([]);
+});
+
+// 1 行に収まらない見出しをボタンの下に配置し、40 文字の見出しのみを 2 行で省略し、期間と出来事が下がる（TimelineLongText）
+test("test_timeline_long_text", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "timeline-long-text" });
+  // 検証
+  const title = await expectTruncated({
+    page,
+    kind: "frame",
+    key: LONG_NAME,
+    lines: 2,
+  });
+  await expect(isBelowButtons({ page, key: LONG_NAME })).resolves.toBe(true);
+  for (const key of ["準備中", "要件定義", "初回の請求"]) {
+    await expectWhole({ page, kind: "frame", key });
+    await expect(isBelowButtons({ page, key }), key).resolves.toBe(true);
+  }
+  await expectWhole({ page, kind: "frame", key: "請求" });
+  await expect(isBelowButtons({ page, key: "請求" })).resolves.toBe(false);
+  const items = await itemsOf(page);
+  for (const item of items)
+    expect(item.top, item.id).toBeGreaterThanOrEqual(title.bottom);
+  const periods = items.filter((item) => item.shape === "period");
+  expect(new Set(periods.map((item) => item.top)).size).toBe(1);
+  await expectNoOverlap(page);
+  await expect(targetSizeViolations(page)).resolves.toEqual([]);
+});
+
+// 入れ子のブロックの長い見出しを、枠の幅の 2 行で単語の途中でも折り返して省略する（BlockLongText）
+test("test_block_long_text", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "block-long-text" });
+  // 検証
+  const title = await expectTruncated({
+    page,
+    kind: "frame",
+    key: LONG_BLOCK_NAME,
+    lines: 2,
+  });
+  await expect(isBelowButtons({ page, key: LONG_BLOCK_NAME })).resolves.toBe(
+    true,
+  );
+  const frame = await page
+    .locator(`.map-axis-frame[data-section="${LONG_BLOCK_NAME}"]`)
+    .evaluate((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return { left, right };
+    });
+  expect(title.left).toBeGreaterThanOrEqual(frame.left);
+  expect(title.right).toBeLessThanOrEqual(frame.right);
+  await expect(
+    page
+      .locator('[data-axis-text="frame"]')
+      .evaluate((element) => getComputedStyle(element).overflowWrap),
+  ).resolves.toBe("anywhere");
+  await expect(targetSizeViolations(page)).resolves.toEqual([]);
+});
+
+// 長い名前の section と入れ子のブロックを閉じた 4 つの図で、名前を 1 行で省略し、件数を全て出し、ボタンと棒に重ならない（LongTextCollapsed）
+test("test_long_text_collapsed", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "long-text-collapsed" });
+  // 検証: タイムライン・ブロック図・ジャーニーは項目の名前、ガントチャートは見出しの行の名前
+  const texts = await axisTexts(page);
+  const buttons = await sectionButtons(page);
+  const names = [
+    ...texts.filter((text) => text.kind === "collapsed"),
+    ...texts
+      .filter((text) => text.kind === "frame" && text.key === LONG_NAME)
+      .slice(-1),
+  ];
+  expect(names).toHaveLength(4);
+  for (const name of names) {
+    expect(name, name.key).toMatchObject({
+      truncated: true,
+      ellipsis: true,
+      hidden: true,
+      focusable: true,
+      clamp: "none",
+    });
+    expect(buttons.some((button) => overlaps({ a: name, b: button }))).toBe(
+      false,
+    );
+  }
+  // 検証: 件数
+  const counts = await page.locator(".map-axis-count").evaluateAll((elements) =>
+    elements.map((element) => {
+      const { left, top, right, bottom } = element.getBoundingClientRect();
+      return {
+        text: element.textContent,
+        whole: element.scrollWidth <= element.clientWidth + 1,
+        left,
+        top,
+        right,
+        bottom,
+      };
+    }),
+  );
+  expect(counts.map((count) => count.text)).toEqual([
+    "（期間 1 件）",
+    "（ブロック 2 件）",
+    "（タスク 2 件）",
+    "（タスク 1 件）",
+  ]);
+  for (const count of counts) {
+    expect(count.whole, count.text).toBe(true);
+    expect(buttons.some((button) => overlaps({ a: count, b: button }))).toBe(
+      false,
+    );
+  }
+  // 検証: ガントチャートの名前と件数が、1 日の棒に重ならない
+  const bar = (await itemsOf(page))
+    .filter((item) => item.shape === "collapsed")
+    .at(-1);
+  expect(bar?.text.trim()).toBe("");
+  expect(counts.at(-1)?.right).toBeLessThanOrEqual(bar?.left ?? 0);
+  // 検証: 項目の大きさが、短い名前を閉じた図と同じ
+  const sizeOf = (item: {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+  }) => [
+    Math.round(item.right - item.left),
+    Math.round(item.bottom - item.top),
+  ];
+  const [timeline, , journey] = (await itemsOf(page)).filter(
+    (item) => item.shape === "collapsed",
+  );
+  const shortTimeline = await openStory({ id: "timeline-collapsed" });
+  expect(timeline && sizeOf(timeline)).toEqual(
+    sizeOf(await itemOf({ page: shortTimeline, id: "記法を作る" })),
+  );
+  const shortJourney = await openStory({ id: "journey-collapsed" });
+  expect(journey && sizeOf(journey)).toEqual(
+    sizeOf(await itemOf({ page: shortJourney, id: "点検する" })),
+  );
+});
+
+// 省略したブランチ名を押した状態で、ブランチを選んだまま全文のツールチップが文字の上に出る（TruncatedTip）
+test("test_truncated_tip", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "truncated-tip" });
+  // 検証
+  const branch = page.locator(".map-axis-branch.is-truncated");
+  await expect(branch.getAttribute("aria-pressed")).resolves.toBe("true");
+  const tip = page.locator('[role="tooltip"]:not([hidden])');
+  await tip.waitFor();
+  await expect(tip.count()).resolves.toBe(1);
+  await expect(tip.textContent()).resolves.toBe(LONG_NAME);
+  await expect(tip.getAttribute("id")).resolves.toBe(
+    await branch.getAttribute("aria-describedby"),
+  );
+  const [tipBox, branchBox] = await Promise.all([
+    tip.boundingBox(),
+    branch.boundingBox(),
+  ]);
+  if (!tipBox || !branchBox) throw new Error("ツールチップか文字が見えない");
+  expect(tipBox.y + tipBox.height).toBeLessThanOrEqual(branchBox.y);
+});
+
+// `---` の線は矢じりを持たず、`-->` の線は終点に矢じりを持つ（BlockHeadlessLink）
+test("test_block_headless_link", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "block-headless-link" });
+  // 検証
+  const ends = await page
+    .locator('path[data-wire="arrow"]')
+    .evaluateAll((paths) =>
+      paths.map((path) => [
+        path.hasAttribute("marker-start"),
+        path.hasAttribute("marker-end"),
+      ]),
+    );
+  expect(ends).toEqual([
+    [false, false],
+    [false, true],
+  ]);
 });

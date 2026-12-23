@@ -26,7 +26,6 @@ data_models:
       - name: issues
         type: CheckIssue[]
         description: 重ねた設定ファイルごとの `schema` のずれ（`file` は絶対パス）
-    status: planned
   - name: ConfigFile
     title: 重ねた設定ファイル
     container: src/config-files.ts
@@ -40,7 +39,6 @@ data_models:
       - name: layer
         type: '"settings" | "folder"'
         description: 端末の設定か、フォルダの `mdmark.config.yaml` か
-    status: planned
 constants:
   - name: SETTINGS_FILE
     title: 端末の設定のファイル名
@@ -48,7 +46,6 @@ constants:
     usecase: 共通
     summary: '`${XDG_CONFIG_HOME:-~/.config}/mdmark/` の下の端末の設定のファイル名'
     value: '"settings.yaml"'
-    status: planned
 functions:
   - name: validateConfig
     title: 設定の構造を検める
@@ -236,7 +233,6 @@ functions:
         condition: '`table.column_max_ratio` が `0`・`1.2`・`"half"` の値と、`0.6`・`1` の値'
         mock: なし
         expected: '`0`・`1.2`・`"half"` はどれも `where` が `table.column_max_ratio` の `schema` のずれが 1 件で `config.table` が無い。`0.6`・`1` は `issues` が空で `config.table.column_max_ratio` がその値'
-    status: planned
     notes:
       配置場所: 設定を重ねて読み込む処理と VS Code 拡張機能からも呼ぶため、`src/config-files.ts` に配置し、`src/cli/config.ts` は import して使用する。使用する `schemaIssue`・`validateBuild`・`validateCheck`・`isValid*` も同じファイルへ移す。`CliError` には依存しない
   - name: loadLayeredConfig
@@ -335,7 +331,6 @@ functions:
         mock: '`readFile` をメモリのファイルの表に差し替える'
         expected: '`ConfigNotFoundError` を投げ、メッセージにそのパス'
         exception: '`explicit` のファイルが無い'
-    status: planned
   - name: resolveSettingsPath
     title: 端末の設定のパスを決める
     kind: 関数
@@ -373,7 +368,6 @@ functions:
         condition: どちらの環境変数も無い
         mock: なし
         expected: '`{home}/.config/mdmark/settings.yaml`'
-    status: planned
   - name: findConfigChain
     title: 上のフォルダの設定ファイルを探す
     kind: 関数
@@ -413,7 +407,6 @@ functions:
         condition: どのフォルダにも無い
         mock: '`isFile` を表に差し替える'
         expected: 空の配列
-    status: planned
     description: 'VS Code 拡張機能の「設定ファイルを開く」も、最も近い設定ファイルを参照するために `cascade: false` で呼ぶ'
   - name: absolutizeConfigPaths
     title: 相対パスを絶対パスにする
@@ -440,7 +433,6 @@ functions:
         condition: '`theme: ./theme.css`・`libraries: { a: ./a.js, b: https://x/b.js }`・`build.include: ["*.md"]`'
         mock: なし
         expected: '`theme`・`libraries.a`・`build.include[0]` が `dir` の下の絶対パスで、`libraries.b` はそのまま'
-    status: planned
   - name: mergeConfigs
     title: 設定を重ねる
     kind: 関数
@@ -467,7 +459,6 @@ functions:
         condition: '前 `{ features: { a: true }, extensions: [x], theme: t1 }`、後 `{ features: { b: false }, extensions: [y], theme: t2 }`'
         mock: なし
         expected: '`{ features: { a: true, b: false }, extensions: [y], theme: t2 }`'
-    status: planned
   - name: displayConfigPath
     title: 設定ファイルのパスを表示の構造にする
     kind: 関数
@@ -506,7 +497,6 @@ functions:
         condition: '`path` が `/etc/mdmark/settings.yaml`'
         mock: なし
         expected: '`/etc/mdmark/settings.yaml`'
-    status: planned
   - name: validateSettingsKeys
     title: 端末の設定だけのキーを検める
     kind: 関数
@@ -553,7 +543,6 @@ functions:
         condition: '`config: true`'
         mock: なし
         expected: '`where` が `config` の `schema` のずれ 1 件'
-    status: planned
   - name: relativizeConfigPaths
     title: パスを相対パスに戻す
     kind: 関数
@@ -577,7 +566,6 @@ functions:
         condition: '`dir` が `/w/docs`、`theme: /w/docs/theme.css`・`index: /w/index.yaml`・`libraries: { b: https://x/b.js }`・`build: { include: [/w/docs/*.md], out: /w/docs/site.html }`'
         mock: なし
         expected: '`theme` が `theme.css`、`index` が `/w/index.yaml`、`libraries.b` がそのまま、`build.include[0]` が `*.md`、`build.out` が `site.html`'
-    status: planned
 lead: '端末の設定と上のフォルダの設定ファイルの探索・重ね合わせ・構造の検査を受け持ち、設定の読み込み方を変えるときに参照する。'
 tags:
   - name: topic:cli

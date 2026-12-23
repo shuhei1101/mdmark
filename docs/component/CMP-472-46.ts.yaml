@@ -59,7 +59,6 @@ refs:
     item: constraints[差分を開く UI]
     type: references
     when: インターフェース定義『文書を描く』の制約「差分を開く UI」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   モック: '`docs/mock/components/revision-picker/` の「変更表示」（閉じている・開いている）'
 test_file: tests/integration/lib/diff-toggle.story.test.ts

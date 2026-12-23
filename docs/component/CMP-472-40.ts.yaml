@@ -88,7 +88,6 @@ refs:
     item: constraints[ギャラリー]
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「ギャラリー」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: '`<figure class="mdmark-figure" id="fig-{id}">{画像}<figcaption class="mdmark-figure-caption"><b>図 {number}</b>{caption}</figcaption></figure>`。表は `figcaption`（`<b>表 {number}</b>`）を表の前に配置する。タイトルの構造は確認ログの決定（図表の番号のタイトル）。モックは `docs/mock/components/figure/`'
 tags:

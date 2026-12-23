@@ -479,12 +479,15 @@ const contentOverflow = (element: HTMLElement): number => {
 const drawnNameLines = (element: HTMLElement): number =>
   drawnTextLines({ element, selector: ".mdmark-diagram-node-name" });
 
-/** 開いたグループの、改行を持つタイトルの描いた行の数（改行を持たなければ 0） */
+/** 開いたグループの、タイトルの描いた行の数 */
 const drawnTitleLines = (element: HTMLElement): number =>
-  drawnTextLines({ element, selector: ".map-group-title.is-multiline" });
+  drawnTextLines({ element, selector: ".map-group-title" });
+
+/** タイトルの行の数を配置に合わせるための、計測と再配置の回数の上限（見積もりとの違いと、折り返して幅が狭くなった後の行の数の増加の 2 回に、1 回の余裕を加えた値） */
+const TITLE_MEASURE_LIMIT = 3;
 
 /** 要素の中の文字の描いた行の数（文字の要素が無ければ 0）。文字の要素は枠に合わせて伸びることがあるため、文字の範囲の高さで数える */
-const drawnTextLines = ({
+export const drawnTextLines = ({
   element,
   selector,
 }: {
@@ -517,13 +520,15 @@ const measuredHeight = ({
 };
 
 /** 要素の大きさの変化を見る ResizeObserver（使えない環境では `undefined`） */
-const resizeObserverOf = (callback: () => void): ResizeObserver | undefined =>
+export const resizeObserverOf = (
+  callback: () => void,
+): ResizeObserver | undefined =>
   typeof ResizeObserver === "undefined"
     ? undefined
     : new ResizeObserver(callback);
 
 /** 書体を読み込み終えると解決する Promise（`document.fonts` を持たない jsdom では `undefined`）。取得した時点でレイアウトの計算が起きるため、読み取りの工程で呼ぶ */
-const documentFontsReady = (): Promise<unknown> | undefined =>
+export const documentFontsReady = (): Promise<unknown> | undefined =>
   "fonts" in document ? document.fonts.ready : undefined;
 
 /** 動きを減らす設定か */
@@ -1129,9 +1134,20 @@ export const attachMapFlow = function* ({
       },
     });
   };
-  /** 描いたノードと閉じたグループの中身を測り、見積もりより大きいものを測った大きさにして配置し直す処理 */
+  /** 描いたノードと閉じたグループの中身とグループのタイトルを測り、見積もりと違うものを測った大きさにして配置し直す処理。タイトルの行の数が配置と一致するまで、上限の回数まで繰り返す */
   const measureSteps = function* (): LayoutSteps<void> {
-    yield "read";
+    for (let count = 0; count < TITLE_MEASURE_LIMIT; count += 1) {
+      yield "read";
+      const nodesChanged = measureNodes();
+      const titlesChanged = measureTitles();
+      if (!nodesChanged && !titlesChanged) return;
+      yield "write";
+      yield* refreshSteps();
+      if (!titlesChanged) return;
+    }
+  };
+  /** 描いたノードと閉じたグループの中身を測り、見積もりより大きいものを記録する。大きいものがあれば `true` を返却する */
+  const measureNodes = (): boolean => {
     let changed = false;
     const measured = [
       ...layout.nodes.map((node) => ({ item: node, attribute: "data-node" })),
@@ -1150,15 +1166,12 @@ export const attachMapFlow = function* ({
         changed = true;
       }
     }
-    if (measureTitles()) changed = true;
-    if (!changed) return;
-    yield "write";
-    yield* refreshSteps();
+    return changed;
   };
   const measure = () => {
     runLayoutSteps([measureSteps()]);
   };
-  /** 開いたグループの改行を持つタイトルの描いた行の数を測り、配置に使用した行の数と違うものを記録する。違うものがあれば `true` を返却する */
+  /** 開いたグループのタイトルの描いた行の数を測り、配置に使用した行の数と違うものを記録する。違うものがあれば `true` を返却する */
   const measureTitles = (): boolean => {
     let changed = false;
     for (const group of layout.groups.filter((item) => !item.collapsed)) {
@@ -1167,8 +1180,10 @@ export const attachMapFlow = function* ({
       );
       const lines = element ? drawnTitleLines(element) : 0;
       const placed =
-        (group.titleHeight - MAP_LAYOUT.groupTitlePad) /
-        MAP_LAYOUT.groupTitleLine;
+        group.titleHeight === MAP_LAYOUT.groupTitle
+          ? 1
+          : (group.titleHeight - MAP_LAYOUT.groupTitlePad) /
+            MAP_LAYOUT.groupTitleLine;
       if (lines === 0 || lines === placed) continue;
       titleLines[group.id] = lines;
       changed = true;

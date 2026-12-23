@@ -13,7 +13,6 @@ constants:
         item: constraints[動画の大きさのリサイズハンドル]
         type: requires
         when: 定数 `MEDIA_RESIZE` を変えるときに、インターフェース定義『文書を描く』の制約「動画の大きさのリサイズハンドル」を守っているかを確認する。
-    status: planned
 functions:
   - name: attachMediaResizes
     title: 動画にリサイズハンドルを付ける
@@ -139,7 +138,6 @@ functions:
         condition: '`{ width: 100, maxWidth: 800 }`・`{ width: 900.4, maxWidth: 800 }`・`{ width: 412.6, maxWidth: 800 }`・`{ width: 200, maxWidth: 120 }`'
         mock: なし
         expected: '`160`・`800`・`413`・`120`'
-    status: planned
   - name: mediaWidthKey
     title: 動画の幅のキー
     container: src/media/media-resize.interact.ts

@@ -59,7 +59,6 @@ constants:
         item: notes
         type: requires
         when: 定数 `LONG_COLUMN_CHARS` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
-    status: planned
   - name: DEFAULT_LONG_COLUMN_MIN_EM
     title: 長文の列の最小の幅の既定
     container: src/table/table.logic.ts
@@ -70,7 +69,6 @@ constants:
         item: request[config.table.long_column_min]
         type: requires
         when: 定数 `DEFAULT_LONG_COLUMN_MIN_EM` を変えるときに、インターフェース定義『文書を描く』の入力 `config.table.long_column_min` と、名前・型・必須の指定が一致するかを確認する。
-    status: planned
   - name: DEFAULT_TABLE_PIN_MODE
     title: 表のピン止めの動きの既定
     container: src/table/table.logic.ts
@@ -265,7 +263,6 @@ functions:
         condition: '`1,000`・` 2.5 `・`-3`・空・`-`・`約 3`'
         mock: なし
         expected: '`1000`・`2.5`・`-3`・`undefined`・`undefined`・`undefined`'
-    status: planned
   - name: findUnreadableTotals
     title: 集計できない列を探す
     container: src/table/table.logic.ts
@@ -293,7 +290,6 @@ functions:
         condition: '`rows` が `[["1,000"], [""]]`、`totals` が `[{0, sum}]`'
         mock: なし
         expected: '`[]`'
-    status: planned
   - name: tableToMarkdown
     title: 表を Markdown の表にする
     container: src/table/table.logic.ts
@@ -315,7 +311,6 @@ functions:
         condition: '`[["名前", "式"], ["a", "x | y"], ["b", "1\n2"]]`'
         mock: なし
         expected: '`| 名前 | 式 |\n| --- | --- |\n| a | x \| y |\n| b | 1 2 |`'
-    status: planned
   - name: stickyShift
     title: 行をずらす量を求める
     container: src/table/table.logic.ts
@@ -352,7 +347,6 @@ functions:
         condition: '`footTop`・`footBottom` を省き、ほかは `test_sticky_shift` の流れたときと同じ'
         mock: なし
         expected: '`{ head: 300, foot: 0 }`'
-    status: planned
   - name: stickyRange
     title: 行をずらせる範囲を求める
     container: src/table/table.logic.ts
@@ -377,7 +371,6 @@ functions:
         condition: '`tableTop: 0, tableBottom: 1242, headTop: 1, headBottom: 41, bodyTop: 41, bodyBottom: 1201, footTop: 1201, footBottom: 1241`。もう 1 つは `footTop`・`footBottom` を省く'
         mock: なし
         expected: '`{ headStart: 1, headMax: 1160, footMax: 1160, footEnd: 1 }` と `{ headStart: 1, headMax: 1160, footMax: 0, footEnd: 0 }`'
-    status: planned
   - name: bottomHeadCells
     title: 列ごとの最下段の見出しのセルを決める
     container: src/table/table.logic.ts
@@ -405,7 +398,6 @@ functions:
         condition: 見出しが 1 行だけで、`名前`・`期間`（colSpan 2）
         mock: なし
         expected: '`[{0, 0}, undefined, undefined]`'
-    status: planned
   - name: mergeSpans
     title: 隣り合う同じ値の結合を決める
     container: src/table/table.logic.ts
@@ -439,7 +431,6 @@ functions:
         condition: 1 列の値 `A`・`undefined`・`undefined`・`A`・`A`
         mock: なし
         expected: '`[[1], [1], [1], [2], [0]]`'
-    status: planned
   - name: canMoveColumn
     title: 列を動かせるかを決める
     container: src/table/table.logic.ts
@@ -461,7 +452,6 @@ functions:
         condition: '`{ group: "0:1", pinned: false }` 同士、`"0:1"` と `undefined`、`pinned` が `true` と `false`'
         mock: なし
         expected: '`true`・`false`・`false`'
-    status: planned
   - name: moveColumn
     title: 列の順を入れ替える
     container: src/table/table.logic.ts
@@ -483,7 +473,6 @@ functions:
         condition: '`order` が `[0,1,2,3]`。`column: 3, target: 0, side: "before"` と `column: 1, target: 2, side: "after"`'
         mock: なし
         expected: '`[3,0,1,2]` と `[0,2,1,3]`'
-    status: planned
   - name: initialPinnedColumns
     title: 描いた直後に留める列を決める
     container: src/table/table.logic.ts
@@ -512,7 +501,6 @@ functions:
         condition: '`{ pin: [], rowHeadCount: 2, mode: each, pinDefault: false }`・`{ pin: [], rowHeadCount: 0, mode: through, pinDefault: false }`・`{ pin: [1], rowHeadCount: 0, mode: each, pinDefault: false }`・`{ pin: [1], rowHeadCount: 0, mode: through, pinDefault: false }`'
         mock: なし
         expected: '`[]`・`[]`・`[1]`・`[0, 1]`'
-    status: planned
   - name: togglePinnedColumn
     title: 押した列で留める列を切り替える
     container: src/table/table.logic.ts
@@ -535,7 +523,6 @@ functions:
         condition: '`{ pinned: [0], column: 2, mode: each }`・`{ pinned: [0, 2], column: 2, mode: each }`・`{ pinned: [0], column: 2, mode: through }`・`{ pinned: [0, 1, 2], column: 2, mode: through }`'
         mock: なし
         expected: '`[0, 2]`・`[0]`・`[0, 1, 2]`・`[]`'
-    status: planned
   - name: pinOffsets
     title: 留める列の左右の位置を求める
     container: src/table/table.logic.ts
@@ -558,7 +545,6 @@ functions:
         condition: '`widths` が `[100, 80, 60, 40, 30]`、`pinned` が `[0, 2, 4]`'
         mock: なし
         expected: '0 が `{ start: 0, end: 90 }`、2 が `{ start: 100, end: 30 }`、4 が `{ start: 160, end: 0 }`、1・3 は値を持たない'
-    status: planned
   - name: fitPinnedColumns
     title: 見えている幅に収まる留める列を選ぶ
     container: src/table/table.logic.ts
@@ -587,7 +573,6 @@ functions:
         condition: '`widths` が `[100, 200, 10]`、`pinned` が `[0, 1, 2]`、`visibleWidth` が `250`'
         mock: なし
         expected: '`fitted` が `[0]`、`unpinned` が `[1, 2]`'
-    status: planned
   - name: clampColumnWidth
     title: 列の幅を範囲に収める
     container: src/table/table.logic.ts
@@ -610,7 +595,6 @@ functions:
         condition: '`{ width: 50, min: 100, max: 300 }`・`{ width: 200, min: 100, max: 300 }`・`{ width: 400, min: 100, max: 300 }`・`{ width: 200, min: 100, max: 80 }`'
         mock: なし
         expected: '`100`・`200`・`300`・`100`'
-    status: planned
   - name: columnWidthLimit
     title: 列の幅の上限を求める
     container: src/table/table.logic.ts
@@ -639,7 +623,6 @@ functions:
         condition: '`visibleWidth: 360`・`widths: [96, 288, 288]`・`pinned: [0]`・はみ出しているで、`column: 1` の `natural` が `1900` と `200`、`column: 0` の `natural` が `1900`'
         mock: なし
         expected: '`column: 1` は `1900` と `360`。留まっている `column: 0` は `natural` によらず `360`（ほかに留めた列が無い）'
-    status: planned
   - name: isCompactCellText
     title: 短い値だけのセルか
     container: src/table/table.logic.ts
@@ -661,7 +644,6 @@ functions:
         condition: '`""`・`"1,234"`・`"12.5%"`・`"2026-11-01"`・`"2026/1/2"`・`"✓"`・`"りんご"`・`"v1.0 を出す"`'
         mock: なし
         expected: '`true`・`true`・`true`・`true`・`true`・`true`・`false`・`false`'
-    status: planned
   - name: findLongColumns
     title: 長文の列を決める
     container: src/table/table.logic.ts
@@ -690,7 +672,6 @@ functions:
         condition: 見出しが全角 20 文字で、本文のセルが全角 2 文字の列
         mock: なし
         expected: '`[0]`'
-    status: planned
   - name: findNoSortColumns
     title: 並べ替えを付けない列を決める
     container: src/table/table.logic.ts
@@ -718,7 +699,6 @@ functions:
         condition: '`long: []`・`sorts: []`'
         mock: なし
         expected: '`[]`'
-    status: planned
   - name: defaultFilterKind
     title: 省いた絞り込みの種類を決める
     container: src/table/table.logic.ts
@@ -740,7 +720,6 @@ functions:
         condition: '`true`・`false`'
         mock: なし
         expected: '`text`・`select`'
-    status: planned
   - name: columnBounds
     title: 列の最小の幅と望む幅を決める
     container: src/table/table.logic.ts
@@ -775,7 +754,6 @@ functions:
         condition: '`em: 14` で、(a) `range: {max: 10}`・`longest: 2800`・`longestWord: 300`、(b) `range: {min: 10}`・`longest: 2800`・`longestWord: 300`、(c) `long: true`・`longColumnMin: 10`・`longest: 2800`・`longestWord: 300`'
         mock: なし
         expected: (a) `{true, 300, 300}`、(b) `{true, 300, 2800}`、(c) `{true, 300, 2800}`
-    status: planned
   - name: distributeColumnWidths
     title: 表の列の幅を決める
     container: src/table/table.logic.ts
@@ -836,7 +814,6 @@ functions:
         condition: '`[{true, 119, 119, cappable, floor: 125}, {true, 119, 119, cappable}]`・`available: 116`・`cap: 96`'
         mock: なし
         expected: '`{[119, 96], true, [0, 1]}`'
-    status: planned
   - name: isSortOrder
     title: 値ごとの並べ替えの順か判定する
     container: src/table/table.logic.ts

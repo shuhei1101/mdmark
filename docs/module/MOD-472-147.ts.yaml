@@ -50,7 +50,6 @@ functions:
         condition: 'v0.5.0・v0.4.0・v0.4.0・v0.3.0 の 4 行、`from: v0.3.0`・`to: v0.5.0`'
         mock: なし
         expected: 先頭から 3 行で、`pr` が `#45` のようなリンクの文字
-    status: planned
 lead: '変更履歴の表から範囲の行を抜き出す処理を受け持ち、バージョンを上げるときに表示する変更を変えるときに参照する。'
 tags:
   - name: topic:バージョン

@@ -120,7 +120,6 @@ functions:
         condition: '`<!-- tree -->`'
         mock: なし
         expected: '`open` が無く、`wrap` が `false`'
-    status: planned
   - name: countTreeLines
     title: 罫線のフォルダ構成の行を数える
     container: src/tree/tree.syntax.ts
@@ -153,7 +152,6 @@ functions:
         item: constraints[罫線のフォルダ構成のファイルツリー]
         type: requires
         when: 関数 `countTreeLines` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
-    status: planned
   - name: buildPlainFileTrees
     title: 言語が tree でない罫線のコードブロックをファイルツリーにする
     container: src/tree/tree.syntax.ts
@@ -209,7 +207,6 @@ functions:
         item: constraints[罫線のフォルダ構成のファイルツリー]
         type: requires
         when: 関数 `buildPlainFileTrees` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
-    status: planned
 lead: '罫線のツリーの読み取りとファイルツリーのマーカーを受け持ち、ファイルツリーの記法を変えるときに参照する。'
 tags:
   - name: topic:ツリー
@@ -229,7 +226,6 @@ constants:
         item: constraints[罫線のフォルダ構成のファイルツリー]
         type: requires
         when: 定数 `TREE_LINE_PATTERN` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
-    status: planned
   - name: PLAIN_TREE_MIN_LINES
     title: ファイルツリーにする罫線の行の数
     container: src/tree/tree.syntax.ts
@@ -240,7 +236,6 @@ constants:
         item: constraints[罫線のフォルダ構成のファイルツリー]
         type: requires
         when: 定数 `PLAIN_TREE_MIN_LINES` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
-    status: planned
   - name: PLAIN_TREE_EXCLUDED_LANGUAGES
     title: 罫線をファイルツリーにしない言語
     container: src/tree/tree.syntax.ts
@@ -251,4 +246,3 @@ constants:
         item: constraints[罫線のフォルダ構成のファイルツリー]
         type: requires
         when: 定数 `PLAIN_TREE_EXCLUDED_LANGUAGES` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
-    status: planned

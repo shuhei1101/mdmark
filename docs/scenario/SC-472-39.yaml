@@ -466,8 +466,37 @@ scenarios:
       - 再読み込みした後、閉じたグループが開いた状態で描かれる
       - グループの中へ入ってから再読み込みすると、クエリ文字列の `map-1` が指すグループの中から描かれる
     test: test_normal_when_document_key_omitted
+  - name: 正常シナリオ（ER 図の subgraph のグループを閉じる）
+    setup:
+      - name: 図を描いたページ
+        description: erDiagram の map の範囲を持つ文書を描いたページ
+        notes: '`subgraph` の「外の枠」の中に、テーブル 1 つと、テーブル 2 つを持つ `subgraph` の「中の枠」を入れ子にする。枠の外に、補足の `groups` でテーブル 2 つをまとめた分類「記録」と、どこにも属さないテーブル 1 つを持つ'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant D as ER 図
+        U->>D: 「中の枠」の開閉のボタンを押す
+        D-->>U: 「中の枠」を、テーブルの数を持つ 1 つのノードに閉じる
+        U->>D: 「外の枠」の開閉のボタンを押す
+        D-->>U: 「外の枠」を、入れ子の中を含むテーブルの数を持つ 1 つのノードに閉じる
+        U->>D: 分類「記録」の開閉のボタンを押す
+        D-->>U: 分類「記録」を、テーブルの数を持つ 1 つのノードに閉じる
+      ```
+
+      <!-- /map -->
+    expected:
+      - 閉じた「中の枠」に「テーブル 2 件」と出る
+      - 閉じた「外の枠」に、「中の枠」のテーブルを含む「テーブル 3 件」と出る
+      - 閉じた分類「記録」に「テーブル 2 件」と出る
+    test: test_normal_when_er_subgraph_collapsed
 tags:
   - name: topic:map
     main: true
   - name: topic:グループ
   - name: action:開閉
+  - name: topic:er図

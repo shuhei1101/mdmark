@@ -2228,7 +2228,7 @@ files:
       - to: MOD-472-300
         type: implements
   - path: standard-schema.ts
-    description: モジュール構成『ライブラリ本体 / 拡張』のうち「Standard Schema の型（仕様の型を記載しコピーたもの）」を受け持ち、registerExtension の登録や引数の検査を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / 拡張』のうち「Standard Schema の型（仕様の型をコピーしたもの）」を受け持ち、registerExtension の登録や引数の検査を変える際に参照する。
     tags: [topic:拡張, topic:スキーマ]
     related:
       - to: MOD-472-202
@@ -2420,6 +2420,80 @@ files:
     tags: [topic:dom, topic:イベント, topic:差分]
     related:
       - to: MOD-928-5
+        type: implements
+  - path: code-block/code-preview.interact.ts
+    description: 言語 markdown のコードブロックを描いた結果と、元の Markdown を切り替える Raw のボタンの操作を受け持ち、描いた結果の表示を変える際に参照する。
+    tags: [topic:dom, topic:イベント, topic:markdown]
+    related:
+      - to: MOD-472-368
+        type: implements
+  - path: comments/selection-actions.part.stories.ts
+    description: 部品設計『選んだ箇所のボタン』の状態ごとの Storybook のストーリーを並べ、部品の状態を追加・変更する際に参照する。
+    tags: [topic:ストーリー, tool:storybook, topic:部品]
+    related:
+      - to: CMP-898-1
+        type: implements
+  - path: diff/diff-side-by-side.part.stories.ts
+    description: 部品設計『左右に並べる差分』の状態ごとの Storybook のストーリーを並べ、部品の状態を追加・変更する際に参照する。
+    tags: [topic:ストーリー, tool:storybook, topic:部品]
+    related:
+      - to: CMP-472-67
+        type: implements
+  - path: diff/diff-side-by-side.part.ts
+    description: 前と後のリビジョンを左右に並べる差分の HTML を受け持ち、左右に並べる差分の外観を変える際に参照する。
+    tags: [topic:差分, topic:部品]
+    related:
+      - to: MOD-472-372
+        type: implements
+      - to: CMP-472-67
+        type: implements
+  - path: mdmark-style/document-parts.tsx
+    description: 返答のステップ・ファイルツリー・縦に並べる範囲・行の詳細を部品の木で描く処理を受け持ち、これらの部品の描き方を変える際に参照する。
+    tags: [action:描画, tool:claude-code]
+    related:
+      - to: MOD-472-367
+        type: implements
+  - path: mdmark-style/inline-marks.ts
+    description: 返答の 1 行からバッジ・文字の色・蛍光ペン・キーの記法を読み取り、描き方ごとに区切る処理を受け持ち、行内の記法の読み取り方を変える際に参照する。
+    tags: [topic:構文, tool:claude-code]
+    related:
+      - to: MOD-472-366
+        type: implements
+  - path: shared/narrow.logic.ts
+    description: 外部から来た値と型が広い値を、型の断定を使用せずに絞る処理を受け持ち、値の確認方法を変える際に参照する。
+    tags: [tool:typescript, topic:検査]
+    related:
+      - to: MOD-938-1
+        type: implements
+  - path: shared/sticky-top.ts
+    description: 見出し行などを留める位置の CSS 変数を、長さの書き方によらず px に換算する処理を受け持ち、留める位置を使用する処理を変える際に参照する。
+    tags: [topic:css, topic:dom]
+    related:
+      - to: MOD-472-371
+        type: implements
+  - path: table/table-code-wrap.interact.ts
+    description: 描いた表のセルの長い行内のコードに折り返す位置を入れる処理を受け持ち、表の中の行内のコードの折り返しの付け方を変える際に参照する。
+    tags: [topic:dom, topic:テーブル]
+    related:
+      - to: MOD-898-2
+        type: implements
+  - path: table/table-code-wrap.logic.ts
+    description: 表のセルの行内のコードを折り返す位置で区切る処理を受け持ち、表の中の行内のコードの折り返し方を変える際に参照する。
+    tags: [topic:テーブル, topic:構文]
+    related:
+      - to: MOD-898-1
+        type: implements
+  - path: comments/outside-press.ts
+    description: コメントの入力欄と吹き出しの外側の押下を受け取り、閉じるか確認するかを状態から選ぶ処理を受け持ち、外側を押したときの閉じ方を変える際に参照する。
+    tags: [topic:コメント, topic:イベント]
+    related:
+      - to: MOD-1051-2
+        type: implements
+  - path: shared/quoted-text.logic.ts
+    description: 引用符で囲んだ文字を、同じ種類の引用符で閉じるまで読み取る処理を受け持ち、図の名前や属性の引用符の扱いを変える際に参照する。
+    tags: [topic:構文]
+    related:
+      - to: MOD-1051-1
         type: implements
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166

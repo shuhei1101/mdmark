@@ -55,7 +55,6 @@ functions:
         item: constraints[設定と相対パス]
         type: requires
         when: 関数 `embedLocalLibraries` を変えるときに、インターフェース定義『HTMLに書き出す』の制約「設定と相対パス」を守っているかを確認する。
-    status: planned
   - name: embedLocalSyntax
     title: 相対パスの色分けのライブラリを埋める
     kind: 関数
@@ -114,7 +113,6 @@ functions:
         item: constraints[埋める色分けのライブラリ]
         type: requires
         when: 関数 `embedLocalSyntax` を変えるときに、インターフェース定義『HTMLに書き出す』の制約「埋める色分けのライブラリ」を守っているかを確認する。
-    status: planned
 lead: '相対パスのライブラリと範囲のスクリプトを HTML に埋める処理を受け持ち、相対パスのライブラリの埋め方を変えるときに参照する。'
 tags:
   - name: topic:書き出し

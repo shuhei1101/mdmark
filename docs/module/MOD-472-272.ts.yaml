@@ -26,7 +26,6 @@ data_models:
         item: constraints[リンクと添付のカード]
         type: requires
         when: 型 `CardSpec` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「リンクと添付のカード」を守っているかを確認する。
-    status: planned
 constants:
   - name: ATTACHMENT_KINDS
     title: 添付の拡張子と種類
@@ -50,7 +49,6 @@ constants:
         item: constraints[リンクと添付のカード]
         type: requires
         when: 定数 `ATTACHMENT_KINDS` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「リンクと添付のカード」を守っているかを確認する。
-    status: planned
 functions:
   - name: cardOf
     title: リンクからカードの指定を作る
@@ -91,7 +89,6 @@ functions:
         condition: '`#導入`・`mailto:a@example.com`・`guide.md`・`ftp://example.com/a`'
         mock: なし
         expected: どれも `undefined`
-    status: planned
   - name: buildCards
     title: リンクと添付のカードにする
     container: src/card/card.syntax.ts
@@ -134,7 +131,6 @@ functions:
         condition: '`env.features.cards` が `false` で URL だけの段落'
         mock: なし
         expected: '`mdmark-card` が無く、`a` がある'
-    status: planned
 lead: 'リンクと添付のカードを受け持ち、カードの記法や出力する HTML を変えるときに参照する。'
 tags:
   - name: topic:カード

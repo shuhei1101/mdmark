@@ -15,14 +15,12 @@ constants:
         item: constraints[mdmark の痕跡]
         type: requires
         when: 定数 `TRACE_ALIAS` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「mdmark の痕跡」を守っているかを確認する。
-    status: planned
   - name: HTML_SCRIPT_KEY_PREFIX
     title: 範囲のスクリプトの表の鍵の仮の文字列の頭
     container: src/cli/traces.ts
     usecase: 共通
     summary: '`createViewerEntry` が範囲のスクリプトの表の鍵の代わりに記載する文字列リテラルの頭。後ろに鍵の番号と `@@` を付ける'
     value: '@@html-script-key-'
-    status: planned
 functions:
   - name: hideNames
     title: mdmark の名前を別名へ置き換える
@@ -47,7 +45,6 @@ functions:
         condition: '`.mdmark-table{} __mdmarkHtmlScript MDMARK Mdmark @layer mdmark`'
         mock: なし
         expected: '`.zq-table{} __zqHtmlScript ZQ Zq @layer zq`'
-    status: planned
   - name: hidePayload
     title: 書き出しの中身の名前を隠す
     container: src/cli/traces.ts
@@ -77,7 +74,6 @@ functions:
         condition: '`rendered.html` と `pureMarkdown` に `mdmark` を持つ中身'
         mock: なし
         expected: '`rendered.html` のタグの mdmark が別名、`pureMarkdown` は元のまま'
-    status: planned
     callees:
       - '#functions[hideNames]'
       - '#functions[hideRenderedHtml]'
@@ -103,7 +99,6 @@ functions:
         condition: '`:root{--mdmark-version:"v0.12.0"}` の行と `@layer mdmark{.mdmark{--mdmark-radius:3px}}`'
         mock: なし
         expected: '`v0.12.0` と `mdmark` が無く、`@layer zq{.zq{--zq-radius:3px}}` がある'
-    status: planned
   - name: hideScript
     title: まとめたスクリプトの痕跡を隠す
     container: src/cli/traces.ts
@@ -133,7 +128,6 @@ functions:
         condition: '計画書の実測と同じ形の、`/*! greet-ext (c) user - MIT */` と、`is-plain-object/dist/is-plain-object.js:` のエントリーポイントの下に `(*! … *)` の注釈を持つ `/*! Bundled license information: … */` を含むコード'
         mock: なし
         expected: 2 つの `/*!` の注釈が元の文字のまま残る
-    status: planned
   - name: hideRenderedHtml
     title: 埋める本文の HTML の痕跡を隠す
     container: src/cli/traces.ts

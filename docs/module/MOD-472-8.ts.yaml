@@ -23,7 +23,6 @@ constants:
       - key: timedOut
         value: '3'
         description: 待ち受けを待つ上限を超えた
-    status: planned
 functions:
   - name: runSetup
     title: setup.js を動かす
@@ -73,7 +72,6 @@ functions:
       - to: IF-472-7
         type: requires
         when: 関数 `runSetup` を変えるときに、インターフェース定義『常駐サーバーを起動する』の入出力と制約を満たすかを確認する。
-    status: planned
 tags:
   - name: topic:セットアップ
     main: true

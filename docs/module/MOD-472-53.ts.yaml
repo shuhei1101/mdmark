@@ -31,7 +31,6 @@ data_models:
       - name: extensions
         type: string[]
         description: '`data-extensions`（JSON の配列）。重ねた設定の `extensions` の Webview で読み込める URL。無い・文字列の配列でないときは空'
-    status: planned
 functions:
   - name: readBoot
     title: 始め方を読み込む
@@ -55,7 +54,6 @@ functions:
         condition: '`data-dist-js`・`data-version`・`data-config-path`・`data-extensions`（`["web:/w/e.js"]`）・`data-test` を持つ要素と、`data-status="other"` と `data-extensions="x"` だけを持つ要素'
         mock: なし
         expected: '1 つ目は全ての値と `extensions: ["web:/w/e.js"]`・`test: true`、2 つ目は `status` が `undefined`・`configPath` が空・`extensions` が空・`test` が `false`'
-    status: planned
   - name: savedStateFrom
     title: 保存した状態を読み込む
     kind: 関数

@@ -134,27 +134,21 @@ catalogs:
       - name: maximize-2
         kind: アイコン
         purpose: 画像の拡大のボタンの右上のアイコン
-        status: planned
       - name: pause
         kind: アイコン
         purpose: GIF を止めるボタン
-        status: planned
       - name: play
         kind: アイコン
         purpose: GIF を再生するボタンと、図のノードの種類（判定フローチャートの開始）
-        status: planned
       - name: file-text
         kind: アイコン
         purpose: PDF・文書・テキストの添付のカード（CSS）
-        status: planned
       - name: file-spreadsheet
         kind: アイコン
         purpose: 表の添付のカード（CSS）
-        status: planned
       - name: file-archive
         kind: アイコン
         purpose: アーカイブの添付のカード（CSS）
-        status: planned
       - name: panel-right-dashed
         kind: アイコン
         purpose: 右側の目次のピン止め（押す前）

@@ -33,7 +33,6 @@ functions:
         condition: '`file` が `aliases/a.yaml`・`where` が空・`kind` が `alias_unreadable`・`message` が `m`'
         mock: なし
         expected: '`aliases/a.yaml: alias_unreadable: m`'
-    status: planned
 lead: '点検のずれを 1 行の文字列にする処理を受け持ち、点検のずれの出力の書式を変えるときに参照する。'
 tags:
   - name: topic:検査

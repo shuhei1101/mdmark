@@ -37,7 +37,6 @@ functions:
         item: constraints[差分ビューの判定]
         type: requires
         when: 関数 `pickDiffTarget` を変えるときに、インターフェース定義『プレビューを開く』の制約「差分ビューの判定」を守っているかを確認する。
-    status: planned
   - name: panelKey
     title: パネルのキーを組む
     kind: 関数

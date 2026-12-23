@@ -51,7 +51,6 @@ components:
       - to: CMP-472-63
         type: requires
         when: コンポーネント `ConfigBand` を変えるときに、部品設計『設定ファイルを読み込めない帯』が定める外観と動作を満たすかを確認する。
-    status: planned
 lead: '設定ファイルを読み込めないバーのコンポーネントを受け持ち、設定ファイルの読み込みの失敗の表示を変えるときに参照する。'
 tags:
   - name: tool:react

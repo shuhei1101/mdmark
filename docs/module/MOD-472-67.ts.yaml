@@ -48,7 +48,6 @@ functions:
         item: constraints[リンクの見分け方]
         type: requires
         when: 関数 `useLinkClicks` を変えるときに、インターフェース定義『プレビューのリンクを開く』の制約「リンクの見分け方」を守っているかを確認する。
-    status: planned
 lead: 'プレビューのリンクの押下の受け取りを受け持ち、プレビューのリンクの開き方を変えるときに参照する。'
 tags:
   - name: tool:react

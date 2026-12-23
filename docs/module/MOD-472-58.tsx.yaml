@@ -19,7 +19,6 @@ data_models:
       - name: onReload
         type: () => void
         description: 「リロード」を押したとき
-    status: planned
 enums:
   - name: PreviewStatusState
     title: プレビューの状態
@@ -49,7 +48,6 @@ enums:
       - to: CMP-472-29
         type: requires
         when: 列挙 `PreviewStatusState` を変えるときに、部品設計『プレビューの状態の表示』が定める外観と動作を満たすかを確認する。
-    status: planned
 components:
   - name: PreviewStatus
     title: プレビューの状態の表示
@@ -106,7 +104,6 @@ components:
       - to: CMP-472-29
         type: requires
         when: コンポーネント `PreviewStatus` を変えるときに、部品設計『プレビューの状態の表示』が定める外観と動作を満たすかを確認する。
-    status: planned
 lead: 'プレビューの状態の表示のコンポーネントを受け持ち、プレビューの状態の表示を変えるときに参照する。'
 tags:
   - name: tool:react

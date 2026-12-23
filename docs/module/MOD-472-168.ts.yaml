@@ -48,7 +48,6 @@ functions:
         item: functions[versionTags]
         type: references
         when: 関数 `latestVersionTag` を変えるときに、関数 `versionTags` の引数・戻り値と矛盾しないかを確認する。
-    status: planned
   - name: checkMigrations
     title: 移行の手順を点検する
     container: scripts/migrations.ts
@@ -108,7 +107,6 @@ functions:
       - to: ER-472-5
         type: requires
         when: 関数 `checkMigrations` を変えるときに、ER 図『移行の手順』と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
   - name: versionTags
     title: バージョンのタグの一覧を参照する
     container: scripts/migrations.ts
@@ -138,7 +136,6 @@ functions:
         condition: git のリポジトリでないフォルダ
         mock: 一時フォルダ
         expected: 空の配列
-    status: planned
 lead: 'スキーマを変えたバージョンに移行の手順があるかの点検を受け持ち、移行の手順の点検を変えるときに参照する。'
 tags:
   - name: topic:バンドル

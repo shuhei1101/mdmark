@@ -61,7 +61,6 @@ functions:
         condition: 画像 1 枚で描く
         expected: '`button.mdmark-lightbox-move` と `move` のアイコンが無い'
         mock: なし
-    status: planned
 lead: 'ライトボックスの HTML を受け持ち、ライトボックスの外観を変えるときに参照する。'
 tags:
   - name: topic:ライトボックス

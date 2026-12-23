@@ -14,7 +14,6 @@ constants:
         item: constraints[先頭へ戻るボタン]
         type: requires
         when: 定数 `BACK_TO_TOP_AVOID_GAP_PX` を変えるときに、インターフェース定義『文書を描く』の制約「先頭へ戻るボタン」を守っているかを確認する。
-    status: planned
 functions:
   - name: attachBackToTop
     title: 先頭へ戻るボタンを付ける
@@ -87,7 +86,6 @@ functions:
         condition: '`el` の右端に幅 40px の `div.mdmark-comment-margin` を配置し、`el` に `data-comment-margin="overlay"` を付けて付け、800px スクロールする。続けて `data-comment-margin` を削除して次のフレームを待つ'
         mock: なし
         expected: 削除する前は `--mdmark-back-to-top-right` が `calc(0px + var(--mdmark-back-to-top-gap))`、削除した後は `{画面の右端から余白の列の左端までの px + 8}px`
-    status: planned
 lead: '先頭へ戻るボタンの配置・出し分け・押したときの移動を受け持ち、先頭へ戻るボタンの操作を変えるときに参照する。'
 tags:
   - name: action:操作

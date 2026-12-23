@@ -128,7 +128,6 @@ refs:
     item: constraints[注意書き]
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「注意書き」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: '`<div class="markdown-alert markdown-alert-{kind}"><p class="markdown-alert-title">{タイトル}</p>{本文}</div>`。`title` を指定するとタイトルを `<span class="mdmark-visually-hidden">{種類の名前}: </span>{title}` にする。`collapsed` のときは `<details class="markdown-alert markdown-alert-{kind}"><summary class="markdown-alert-title">{タイトル}</summary>{本文}</details>`（`open` のときは `details` に `open` を付ける）。タイトルの文言は確認ログの決定（注意書きのタイトルの文言）。モックは `docs/mock/components/callout/`'
 tags:

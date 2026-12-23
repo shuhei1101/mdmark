@@ -55,7 +55,6 @@ functions:
         item: constraints[左右に並べる差分]
         type: requires
         when: 関数 `renderDiffSideBySide` を変えるときに、インターフェース定義『文書を描く』の制約「左右に並べる差分」を守っているかを確認する。
-    status: planned
 data_models:
   - name: SideBySideRow
     title: 向かい合う 1 組のブロック
@@ -63,7 +62,6 @@ data_models:
     role: DTO
     summary: 左右に並べる差分の 1 行
     description: '`{ kind: "same" | "change" | "add" | "del"; before?: string; after?: string }`。`before`・`after` はブロックを描いた HTML'
-    status: planned
 lead: '前と後のリビジョンを左右に並べる差分の HTML を受け持ち、左右に並べる差分の見た目を変えるときに参照する。'
 tags:
   - name: topic:差分

@@ -1361,3 +1361,81 @@ test("test_attach_map_flow_when_group_title_lines_measured", async () => {
     );
   }
 });
+
+/** グループのタイトルの行の高さ・描いたタイトルの行の数・`is-multiline` を持つか */
+const titleOf = ({ root, id }: { root: HTMLElement; id: string }) => {
+  const group = root.querySelector(`[data-group="${id}"]`) as HTMLElement;
+  const range = document.createRange();
+  range.selectNodeContents(
+    group.querySelector(".map-group-title") as HTMLElement,
+  );
+  const text = range.getBoundingClientRect();
+  return {
+    height: Number.parseFloat(
+      getComputedStyle(group).getPropertyValue("--map-group-title-height"),
+    ),
+    lines: Math.round(text.height / 18),
+    bottom: text.bottom,
+    multiline:
+      group
+        .querySelector(".map-group-head")
+        ?.classList.contains("is-multiline") ?? false,
+  };
+};
+
+// 改行を持たない長いタイトル（正常系）
+test("test_attach_map_flow_when_long_title_measured", async () => {
+  // 準備・実行
+  const { root } = await setUpMeasured(
+    [
+      "flowchart LR",
+      `  subgraph g["${"長".repeat(40)}"]`,
+      "    a[A]",
+      "  end",
+      '  subgraph h["短い"]',
+      "    b[B]",
+      "  end",
+    ].join("\n"),
+  );
+  // 検証
+  const long = titleOf({ root, id: "g" });
+  expect(long.lines).toBeGreaterThanOrEqual(2);
+  expect(long.height).toBe(12 + 18 * long.lines);
+  expect(long.multiline).toBe(true);
+  expect(
+    root.querySelector('[data-node="a"]')?.getBoundingClientRect().top,
+  ).toBeGreaterThan(long.bottom);
+  const short = titleOf({ root, id: "h" });
+  expect(short.height).toBe(36);
+  expect(short.multiline).toBe(false);
+});
+
+// 見積もりと描いた行の数が違うタイトルを、上限の回数までに合わせる（正常系）
+test("test_attach_map_flow_when_title_estimate_differs", async () => {
+  const TITLES = [
+    { title: "長".repeat(12), width: 1, lines: 2 },
+    { title: "短い枠", width: 40, lines: 1 },
+  ];
+  for (const { title, width, lines } of TITLES) {
+    // 準備: 1 文字の幅を、描く幅と違う値で測る
+    const measure = vi
+      .spyOn(CanvasRenderingContext2D.prototype, "measureText")
+      .mockImplementation((text: string) =>
+        unchecked<TextMetrics>({
+          width: text === "A" ? 10 : Array.from(text).length * width,
+        }),
+      );
+    await clearLayoutCalls();
+    // 実行
+    const { root } = await setUpMeasured(
+      `flowchart LR\n  subgraph g["${title}"]\n    a[A]\n  end\n`,
+    );
+    // 検証
+    const drawn = titleOf({ root, id: "g" });
+    expect(drawn.lines).toBe(lines);
+    expect(drawn.height).toBe(Math.max(36, 12 + 18 * lines));
+    const { layoutMap } = await loadLayout();
+    expect(vi.mocked(layoutMap).mock.calls.length).toBeLessThanOrEqual(4);
+    measure.mockRestore();
+  }
+});

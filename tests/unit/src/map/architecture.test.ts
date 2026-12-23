@@ -124,3 +124,63 @@ test("test_parse_architecture_when_line_breaks", async () => {
   expect(diagram.groups[0]?.title).toBe("枠の一\n枠の二");
   expect(diagram.services[0]?.label).toBe("名前の一\n名前の二");
 });
+
+// 引用符で囲んだ名前（正常系）
+test("test_parse_architecture_when_quoted_title", async () => {
+  // 準備
+  const { parseArchitecture } = await loadArch();
+  // 実行
+  const diagram = parseArchitecture(
+    [
+      "architecture-beta",
+      '  group g(cloud)["公開 [外部]"]',
+      "  service a(server)['受付 係'] in g",
+      '  service b(server)[""]',
+    ].join("\n"),
+  );
+  // 検証
+  expect(diagram.problems).toEqual([]);
+  expect(diagram.groups[0]?.title).toBe("公開 [外部]");
+  expect(diagram.services.map(({ label }) => label)).toEqual(["受付 係", ""]);
+  expect(diagram.services[0]?.parent).toBe("g");
+});
+
+// 名前の一部のみを囲む引用符（正常系）
+test("test_parse_architecture_when_partly_quoted", async () => {
+  // 準備
+  const { parseArchitecture } = await loadArch();
+  // 実行
+  const diagram = parseArchitecture(
+    [
+      "architecture-beta",
+      '  service a(server)["A" (旧)]',
+      "  service b(server)['a' と 'b']",
+    ].join("\n"),
+  );
+  // 検証
+  expect(diagram.problems).toEqual([]);
+  expect(diagram.services.map(({ label }) => label)).toEqual([
+    '"A" (旧)',
+    "'a' と 'b'",
+  ]);
+});
+
+// 閉じる引用符の無い名前（異常系）
+test("test_parse_architecture_when_unclosed_quote", async () => {
+  // 準備
+  const { parseArchitecture } = await loadArch();
+  // 実行
+  const diagram = parseArchitecture(
+    [
+      "architecture-beta",
+      '  service a(server)["受付]',
+      "  service b(server)['受付\"]",
+    ].join("\n"),
+  );
+  // 検証
+  expect(diagram.problems.map(({ kind }) => kind)).toEqual([
+    "map_invalid",
+    "map_invalid",
+  ]);
+  expect(diagram.services).toEqual([]);
+});

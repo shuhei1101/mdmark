@@ -108,7 +108,6 @@ functions:
         condition: '5 行目の `<!-- tabs: {"grop": "os"} -->` と `### macOS`・`### Windows` の範囲、17 行目の今の書き方の `<!-- section: closed -->`'
         mock: なし
         expected: '`env.warnings` が `{ line: 5, kind: "unknown_mark_arg" }`（`message` に `grop` と `group`・`collapse` を含む）と、`{ line: 17, kind: "syntax_warning", legacySyntax: true }`・`{ line: 17, kind: "legacy_mark" }` の 3 件'
-    status: planned
   - name: recordMarkNotes
     title: マーカーの注記を記録する
     container: src/shared/syntax-warning.syntax.ts
@@ -143,7 +142,6 @@ functions:
         item: constraints[マーカーの設定の点検]
         type: requires
         when: 関数 `recordMarkNotes` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「マーカーの設定の点検」を守っているかを確認する。
-    status: planned
   - name: warningBlock
     title: 記載の警告のトークンを作る
     container: src/shared/syntax-warning.syntax.ts

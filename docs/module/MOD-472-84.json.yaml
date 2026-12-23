@@ -22,11 +22,10 @@ constants:
       - key: test:integration
         value: '`node scripts/build.ts --tests && node tests/integration/run.ts`'
         description: ヘッドレスの Linux では `xvfb-run -a` で包む
-    status: planned
   - name: contributes
     title: 拡張機能が追加するもの
     container: vscode/package.json
-    summary: '`package.json` の `contributes` と、それを有効にしるキー'
+    summary: '`package.json` の `contributes` と、それを有効にするキー'
     entries:
       - key: engines.vscode
         value: '`^1.141.0`'
@@ -80,7 +79,6 @@ constants:
       - key: icon
         value: '`icon.png`'
         description: '`icon.svg` から書き出した 256×256px の PNG。`icon` に SVG は指定できない'
-    status: planned
 lead: '拡張機能の定義（エントリーポイント・対応する VS Code・コマンド・依存）を受け持ち、拡張機能の起動やコマンドの登録を変えるときに参照する。'
 tags:
   - name: topic:エントリポイント

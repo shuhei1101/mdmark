@@ -135,3 +135,7 @@ entries:
     schema: mdmark.config.schema.json
     sha256: 8abf7d9e782a40a98e3a723e51e087083260d500583f9c47295fc470b2bcefb0
     reason: table に省いてよい column_max_ratio を足し、long_column_min の説明に 1 列の幅の上限を優先することを加えただけで、古い設定もそのまま新しい Schema に合う
+  - version: next
+    schema: mdmark.config.schema.json
+    sha256: 9588820bb4a479d52a97a5ef884cc6189891264c08b458a341edf140fc5ae069
+    reason: map.lines の説明に矢じりの無い線の記号を加え、build.glossary の説明の誤字を修正しただけで、キーと値の構造は変わらず、古い設定もそのまま新しい Schema に合う

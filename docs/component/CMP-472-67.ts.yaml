@@ -5,7 +5,6 @@ lead: 差分の場所に、前のリビジョンを左、後のリビジョン�
 implementation: src/diff/diff-side-by-side.part.ts#renderDiffSideBySide
 story: Parts/DiffSideBySide
 test_file: tests/integration/lib/diff-side-by-side.story.test.ts
-status: planned
 args:
   - name: before.label
     type: string

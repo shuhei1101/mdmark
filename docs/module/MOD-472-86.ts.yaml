@@ -21,7 +21,6 @@ functions:
       - to: LIB-472-18
         type: references
         when: 関数 `run` を変えるときに、外部ライブラリ『mocha』の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
 lead: '拡張機能ホストの中のテストの実行を受け持ち、拡張機能のテストの実行を変えるときに参照する。'
 tags:
   - name: topic:ci

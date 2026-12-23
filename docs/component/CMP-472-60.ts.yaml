@@ -73,7 +73,6 @@ refs:
     item: constraints[セクションと行の詳細の開閉]
     type: references
     when: インターフェース定義『文書を描く』の制約「セクションと行の詳細の開閉」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: 詳細の行は `<tr class="mdmark-row-detail" data-row="{row}"><td colspan="{columns}">{中身}</td></tr>`。`toggle` のときは行の先頭のセルを `<span class="mdmark-row-head"><button class="mdmark-row-toggle" type="button" aria-expanded="{open}" aria-controls="…" aria-label="「{label}」の詳細"></button>{セルの中身}</span>` にし、閉じた詳細の行に `hidden` を付ける。モックは `docs/mock/components/row-detail/`
 tags:

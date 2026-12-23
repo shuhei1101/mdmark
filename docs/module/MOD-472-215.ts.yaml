@@ -49,7 +49,6 @@ functions:
         item: constraints[ページの設定のマーカー]
         type: requires
         when: 関数 `readPageSettings` を変えるときに、インターフェース定義『文書を描く』の制約「ページの設定のマーカー」を守っているかを確認する。
-    status: planned
 lead: 'ページの設定のマーカーを記載した順に重ねる処理を受け持ち、ページの設定のマーカーの読み取り方を変えるときに参照する。'
 tags:
   - name: topic:マーカー

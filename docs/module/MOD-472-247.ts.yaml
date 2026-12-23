@@ -168,7 +168,6 @@ functions:
         condition: '`![図](mdmark-asset:zz)` と `{}`'
         mock: なし
         expected: 元のまま
-    status: planned
 lead: 'まとめた HTML の文書の行き来と一覧のパネルを受け持ち、まとめた HTML の文書の切り替えを変えるときに参照する。'
 tags:
   - name: topic:ナビゲーション

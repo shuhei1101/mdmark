@@ -46,7 +46,6 @@ functions:
     callees:
       - MOD-472-211#functions[findMarkTexts]
       - MOD-472-201#functions[extensionFor]
-    status: planned
     unit_tests:
       - name: test_split_pure_blocks
         case: 正常

@@ -20,7 +20,6 @@ constants:
         item: constraints[待ち]
         type: requires
         when: 定数 `CONNECT_TIMEOUT_MS` を変えるときに、インターフェース定義『常駐サーバーの状態を伝える』の制約「待ち」を守っているかを確認する。
-    status: planned
   - name: PORT_ENV
     title: ポートの環境変数
     container: src/plugin/port.ts
@@ -32,7 +31,6 @@ constants:
         item: request[MDMARK_PORT]
         type: requires
         when: 定数 `PORT_ENV` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の入力 `MDMARK_PORT` と、名前・型・必須の指定が一致するかを確認する。
-    status: planned
   - name: DEFAULT_PORT
     title: 既定のポート
     container: src/plugin/port.ts
@@ -44,7 +42,6 @@ constants:
         item: request[MDMARK_PORT]
         type: requires
         when: 定数 `DEFAULT_PORT` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の入力 `MDMARK_PORT` と、名前・型・必須の指定が一致するかを確認する。
-    status: planned
   - name: INVALID_PORT_MESSAGE
     title: ポートに使用できない値の文
     container: src/plugin/port.ts
@@ -56,7 +53,6 @@ constants:
         item: exceptions[なし（MDMARK_PORT が使用できない値・終了コード 1）]
         type: requires
         when: 定数 `INVALID_PORT_MESSAGE` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の例外「なし（MDMARK_PORT が使用できない値・終了コード 1）」の条件とメッセージに合うかを確認する。
-    status: planned
 functions:
   - name: isPortListening
     title: ポートが待ち受けているかを確認する
@@ -94,7 +90,6 @@ functions:
         item: constraints[待ち]
         type: requires
         when: 関数 `isPortListening` を変えるときに、インターフェース定義『常駐サーバーの状態を伝える』の制約「待ち」を守っているかを確認する。
-    status: planned
   - name: readPort
     title: ポートを読み込む
     kind: 関数
@@ -139,7 +134,6 @@ functions:
         item: request[MDMARK_PORT]
         type: requires
         when: 関数 `readPort` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の入力 `MDMARK_PORT` と、名前・型・必須の指定が一致するかを確認する。
-    status: planned
 tags:
   - name: topic:ポート
     main: true

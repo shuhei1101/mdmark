@@ -22,7 +22,6 @@ constants:
       - to: LIB-472-30
         type: references
         when: 定数 `eslintPackage` を変えるときに、外部ライブラリ『typescript』の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
 lead: 'ESLint の道具の package の定義を受け持ち、全ての TypeScript に適用する ESLint の依存（型の情報を取る TypeScript を含む）を変えるときに参照する。'
 tags:
   - name: topic:検査

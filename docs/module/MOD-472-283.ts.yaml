@@ -77,7 +77,6 @@ functions:
         condition: '`<!-- steps -->`'
         mock: なし
         expected: '`collapse` が `none` で、`title` が無い'
-    status: planned
     callees:
       - 'MOD-472-270#functions[readCollapse]'
 lead: 'ステップのマーカーの読み取りを受け持ち、ステップの記法や出力する HTML を変えるときに参照する。'

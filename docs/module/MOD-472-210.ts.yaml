@@ -50,7 +50,6 @@ constants:
     container: src/render/marks.ts
     summary: 明暗・テーマ・右側の目次の出し方を記載するマーカーの名前
     value: '"page"'
-    status: planned
   - name: SYNTAX_MARKS
     title: 記法のマーカーと機能
     container: src/render/marks.ts
@@ -204,7 +203,6 @@ functions:
         item: constraints[ページの設定のマーカー]
         type: requires
         when: 関数 `resolvePageSettings` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「ページの設定のマーカー」を守っているかを確認する。
-    status: planned
   - name: dropMarks
     title: 残ったマーカーを取り除く
     container: src/render/marks.ts

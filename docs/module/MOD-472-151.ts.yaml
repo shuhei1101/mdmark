@@ -34,7 +34,6 @@ functions:
         condition: 空の入力で問う
         mock: '`Readable.from([])`'
         expected: '`undefined`'
-    status: planned
 function_types:
   - name: Prompter
     title: 質問

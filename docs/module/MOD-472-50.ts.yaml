@@ -10,21 +10,18 @@ constants:
     usecase: 共通
     summary: MCP サーバーの名前（`serverInfo.name`）
     value: mdmark
-    status: planned
   - name: INSTRUCTIONS_PROMPT_ID
     title: instructions のプロンプトの id
     container: src/plugin/mcp.ts
     usecase: 共通
     summary: MCP の `instructions` の本文を持つプロンプトファイルの id。変数 `location` に常駐サーバーが動いている場所（`describeServerLocation`）を指定する
     value: mcp/mdmark/instructions
-    status: planned
   - name: TOOL_PROMPT_DIR
     title: ツールの説明のプロンプトのフォルダ
     container: src/plugin/mcp.ts
     usecase: 共通
     summary: ツールの description のプロンプトファイルの id の頭。id は `{TOOL_PROMPT_DIR}/{ツールの名前の _ を - にしたもの}`
     value: mcp/mdmark/tools
-    status: planned
 functions:
   - name: describeServerLocation
     title: 常駐サーバーが動いている場所の文を作る
@@ -56,7 +53,6 @@ functions:
         item: constraints[instructions]
         type: requires
         when: 関数 `describeServerLocation` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の制約「instructions」を守っているかを確認する。
-    status: planned
   - name: createMcpServer
     title: MCP サーバーを作る
     kind: 関数
@@ -98,7 +94,6 @@ functions:
         item: catalogs[API].entries[McpServer]
         type: references
         when: 関数 `createMcpServer` を変えるときに、外部ライブラリ『MCP-SDK』にある一覧「API」の項目「McpServer」の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
   - name: loadServerPrompts
     title: サーバーの文を描く
     kind: 関数
@@ -137,7 +132,6 @@ functions:
     callees:
       - MOD-775-1#functions[loadPrompt]
       - MOD-775-1#functions[renderPrompt]
-    status: planned
 lead: 'MCP サーバーの組み立て・ツールの登録・instructions を受け持ち、MCP サーバーが示す使用方法を変えるときに参照する。'
 tags:
   - name: tool:mcp

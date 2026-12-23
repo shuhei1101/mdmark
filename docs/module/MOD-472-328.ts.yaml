@@ -29,7 +29,6 @@ functions:
         condition: '`cols: 3`、`body: SLOT_MARKER`'
         mock: なし
         expected: '`<div class="mdmark-gallery" style="--mdmark-gallery-cols: 3"><div class="mdmark-gallery-grid">` の中に `SLOT_MARKER`'
-    status: planned
 lead: 'ギャラリーの部品が返却する HTML を受け持ち、ギャラリーの外観を変えるときに参照する。'
 tags:
   - name: topic:ギャラリー

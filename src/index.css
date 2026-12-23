@@ -12053,13 +12053,28 @@
     font: inherit;
     font-size: 12px;
     font-weight: 700;
+    line-height: 18px;
+    overflow-wrap: anywhere;
     cursor: pointer;
   }
-  /* 改行を持つタイトル（行の高さは src/map/layout.ts の MAP_LAYOUT.groupTitleLine と合わせる） */
+  /* 2 行以上のタイトル（行の高さは src/map/layout.ts の MAP_LAYOUT.groupTitleLine と合わせる）: 重なる線を隠すため、グループの面と同じ色を敷く */
   .map-group-title.is-multiline {
-    line-height: 18px;
+    --map-title-face: var(
+      --map-fill,
+      color-mix(in srgb, var(--mdmark-color-surface) 50%, transparent)
+    );
+    background: linear-gradient(var(--map-title-face) 0 0)
+      var(--mdmark-color-bg-opaque);
     text-align: start;
     white-space: pre-line;
+  }
+  /* 2 行以上のタイトルの行: 右にグループを動かす範囲を残し（src/map/layout.ts の MAP_LAYOUT.groupTitleDragInset と合わせる）、線より前面に描く */
+  .map-group-head.is-multiline {
+    right: 30px;
+    z-index: 1;
+  }
+  .map-group-head > :is(.map-disclosure, .mdmark-diagram-info) {
+    flex-shrink: 0;
   }
   /* 開閉の山形: 枠と面を持たず、グループの文字の色のアイコンだけを出す。押せる範囲は 24px */
   .map-disclosure {
@@ -13065,6 +13080,12 @@
     background: transparent;
   }
 
+  /* C4 図の境界は面を持たないため、2 行以上のタイトルに図の地の色だけを敷く */
+  .map-group:is(.map-c4-boundary, .map-c4-deployment)
+  .map-group-title.is-multiline {
+    --map-title-face: transparent;
+  }
+
   /* 書き方の警告: 今の記載の警告と同じ破線の枠 */
   .map-warning {
     margin: 1em 0 0;
@@ -13462,10 +13483,6 @@
       outline-offset: 2px;
     }
   }
-  /* 色を指定した項目（補足の layout）は、その色の面にする */
-  .mdmark-diagram[data-diagram="map"] .map-mindmap-item.map-mindmap-filled {
-    background: var(--map-mindmap-fill);
-  }
   /* 根: 文字を 15px の 600 にする（項目の名前は 13px の 400） */
   .mdmark-diagram[data-diagram="map"] .map-mindmap-root {
     border-width: 2px;
@@ -13531,6 +13548,10 @@
       border: 1px solid var(--node-color);
       border-radius: 6px;
       background: var(--mdmark-color-bg-opaque);
+    }
+    /* 色を指定した項目（補足の layout）は、形状によらずその色の面にする */
+    &.map-mindmap-filled {
+      background: var(--map-mindmap-fill);
     }
     /* 押せる範囲を示す: ポインターを重ねた項目の面に枝の色をうっすら敷き、選んだ項目は外側の枠線に加えて面に枝の色を敷く（形状の面より後に置く） */
     &:hover {
@@ -13754,7 +13775,7 @@
       rotate: 45deg;
     }
   }
-  /* 閉じた section・入れ子のブロック: 破線の縁で、1 行目に名前、2 行目に「（{種類} {数} 件）」 */
+  /* 閉じた section・入れ子のブロック: 破線の縁で、1 行目に名前、2 行目に「（{種類} {数} 件）」。名前は 1 行で省略し、件数は全て出す */
   .mdmark-diagram[data-diagram="map"] .map-axis-item[data-shape="collapsed"] {
     flex-direction: column;
     gap: 0;
@@ -13766,12 +13787,8 @@
     & .map-axis-count {
       position: relative;
       z-index: 1;
-      font-size: 11px;
-      font-weight: 400;
     }
     &[data-kind="gantt"] {
-      flex-direction: row;
-      gap: 4px;
       border-style: solid;
       background: repeating-linear-gradient(
         135deg,
@@ -13784,15 +13801,29 @@
     &[data-kind="journey"] {
       border-radius: 50%;
       overflow: visible;
-
-      & :is(.mdmark-diagram-node-name, .map-axis-count) {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-      }
     }
+  }
+  :is(.map-axis-item[data-shape="collapsed"], .map-axis-closed-task)
+    > .mdmark-diagram-node-name {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    /* 件数の位置と項目の大きさを変えずに、押せる高さを広げる */
+    &.is-truncated {
+      box-sizing: border-box;
+      min-width: 24px;
+      padding-block: 4px;
+      margin-block: -4px;
+    }
+  }
+  .map-axis-count {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 400;
+    white-space: nowrap;
   }
   /* タイムラインの期間と出来事 */
   .mdmark-diagram[data-diagram="map"] .map-axis-item[data-shape="period"] {
@@ -14031,6 +14062,42 @@
   }
   .map-axis-frame-head {
     inset: 2px auto auto 0;
+    box-sizing: border-box;
+    max-width: 100%;
+
+    & > :is(.map-axis-toggle, .map-axis-enter, .mdmark-diagram-info) {
+      flex-shrink: 0;
+    }
+  }
+  /* 1 行に収まらない見出し: 開閉と中へ入るボタンの下の行に、枠の幅いっぱいで配置し、2 行を超える分を省略する（行の高さは src/map/axis-grid-layout.ts の AXIS_GRID_LAYOUT.titleLine と合わせる） */
+  .map-axis-frame-head.is-below {
+    flex-wrap: wrap;
+    row-gap: 0;
+    width: 100%;
+    height: auto;
+    padding-block: 2px 4px;
+
+    & .map-axis-frame-title {
+      display: -webkit-box;
+      flex: 1 0 100%;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-height: 18px;
+      overflow-wrap: anywhere;
+      text-align: start;
+      white-space: normal;
+    }
+  }
+  /* ガントチャートの閉じた section: 名前と件数を、同じ行の棒に重ならないようにタスク名の列（src/map/axis-grid-layout.ts の AXIS_GRID_LAYOUT.nameColumn）に収める */
+  .map-axis-frame[data-frame="row"][data-collapsed] > .map-axis-frame-head {
+    gap: 2px;
+    max-width: 200px;
+    padding: 0 2px;
+
+    & .map-axis-count {
+      margin-inline-start: -2px;
+      font-size: 12px;
+    }
   }
   .map-axis-frame-head .mdmark-diagram-info {
     position: static;
@@ -14056,8 +14123,11 @@
   }
   .map-axis-frame-title {
     color: var(--map-axis-color, var(--mdmark-color-text));
+    min-width: 0;
+    overflow: hidden;
     font-size: 13px;
     font-weight: 700;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
   :is(.map-axis-toggle, .map-axis-enter) {
@@ -14125,7 +14195,12 @@
     border: 1px solid var(--mdmark-color-border);
     border-radius: 4px;
     background: var(--mdmark-color-surface);
+    box-sizing: border-box;
+    padding-inline: 4px;
+    overflow: hidden;
     text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .map-axis-task {
     display: flex;
@@ -14136,6 +14211,14 @@
     font-size: 12px;
     text-align: center;
     white-space: pre-line;
+  }
+  .map-axis-closed-task {
+    gap: 0;
+  }
+  .mdmark-diagram[data-diagram="map"]
+    .map-axis-closed-task
+    > .mdmark-diagram-node-name {
+    font-size: 12px;
   }
   .map-axis-actors {
     display: flex;
@@ -14209,10 +14292,28 @@
   .map-axis-branch {
     position: absolute;
     z-index: 2;
+    display: inline-block;
     max-width: 88px;
     overflow: hidden;
+    line-height: 22px;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* 省略した文字: フォーカスとタップで全文を出すため、押せる高さの 24px にする */
+  .is-truncated[data-axis-text] {
+    min-height: 24px;
+    pointer-events: auto;
+
+    &:focus-visible {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: -2px;
+    }
+  }
+  .map-axis-tag.is-truncated {
+    line-height: 22px;
+  }
+  .map-axis-frame-head:not(.is-below) > .map-axis-frame-title.is-truncated {
+    line-height: 24px;
   }
   /* 線: ブランチと人の線・つながりの線・期間から出来事への線・今日の破線・土日の面 */
   .map-axis-wires {

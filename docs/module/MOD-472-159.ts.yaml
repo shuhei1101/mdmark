@@ -18,7 +18,6 @@ constants:
       無い部品の名前は `PART_MODULE_FILES` を `import.meta.url` から解決して読み込む。
       無い `mermaid` は mermaid.ts がまとめた mermaid か `mermaid.url` から読み込む
     value: 'new Map<PartLoaderName, () => Promise<Record<string, unknown>>>()'
-    status: implemented
   - name: partModules
     title: 読み込んだ部品のモジュール
     container: src/part-modules.ts

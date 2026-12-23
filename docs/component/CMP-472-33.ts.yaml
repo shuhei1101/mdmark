@@ -101,7 +101,6 @@ refs:
     item: constraints[狭い幅の余白の列]
     type: references
     when: インターフェース定義『文書を描く』の制約「狭い幅の余白の列」を変えるときに、狭い幅のマーカーの外観としきい値の既定を突き合わせる。
-status: planned
 notes:
   HTML: '`<button class="mdmark-comment-marker" type="button" aria-label="…" title="…" data-closed="…" data-current>{アイコン}<span>{count}</span></button>`。縦の位置（`style` の `top`）は `mount` が入れる。モックは `docs/mock/components/comment-margin-marker/`'
   色: 線・背景・文字は `--mdmark-color-comment-line`・`--mdmark-color-comment-bg` を使用し、新規の色の変数を持たない

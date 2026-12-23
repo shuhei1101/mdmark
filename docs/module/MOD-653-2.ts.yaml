@@ -114,6 +114,9 @@ data_models:
       - name: collapsed
         type: boolean
         description: 閉じているか
+      - name: titleLines
+        type: 0 | 1 | 2
+        description: ボタンの下に配置する見出しの行の数。0 はボタンの右に 1 行で配置する
   - name: AxisGridLane
     title: ブランチと人の線
     container: src/map/axis-grid-layout.ts
@@ -161,14 +164,17 @@ data_models:
       - name: label
         type: '{ text: string; x: number; y: number } | undefined'
         description: ブロック図の線のラベルと位置
+      - name: head
+        type: boolean
+        description: 終点に矢じりを描くか（`AxisGridLink` の `head`。`stem`・`step` は `false`）
 constants:
   - name: AXIS_GRID_LAYOUT
     title: 軸と格子の配置の寸法
     container: src/map/axis-grid-layout.ts
     usecase: Mermaidと補足で図を描く
     role: 定数
-    summary: モック map-axis-grid の寸法（px）。タスク名の列の幅 `nameColumn`・記載順の軸の 1 歩 `step`・1 日の幅 `day`・行の高さ `row`・格子のセルの幅 `cellWidth`・行の間 `rowGap`・外周の余白 `margin`・項目と格子の列の間 `gap`
-    value: '{ nameColumn: 200, step: 104, day: 28, row: 32, cellWidth: 156, rowGap: 36, margin: 24, gap: 16 }'
+    summary: モック map-axis-grid の寸法（px）。タスク名の列の幅 `nameColumn`・記載順の軸の 1 歩 `step`・1 日の幅 `day`・行の高さ `row`・格子のセルの幅 `cellWidth`・行の間 `rowGap`・外周の余白 `margin`・項目と格子の列の間 `gap`・ボタンの下に配置する見出しの 1 行の高さ `titleLine`（`src/index.css` の `line-height` と合わせる）
+    value: '{ nameColumn: 200, step: 104, day: 28, row: 32, cellWidth: 156, rowGap: 36, margin: 24, gap: 16, titleLine: 18 }'
 functions:
   - name: layoutAxisGrid
     title: 軸と格子の配置の図を配置する
@@ -180,9 +186,9 @@ functions:
     scope: public
     args:
       - name: options
-        type: '{ grid: AxisGrid; entered: string | undefined; collapsed: ReadonlySet<string>; today: string; selected: AxisGridSelection | undefined }'
+        type: '{ grid: AxisGrid; entered: string | undefined; collapsed: ReadonlySet<string>; today: string; selected: AxisGridSelection | undefined; titleLines?: Readonly<Record<string, 1 | 2>> }'
         required: true
-        description: 読み取り結果・中へ入った section の `stateKey`・閉じた section の `stateKey`・今日の日付（`YYYY-MM-DD`。時刻を差し替えられるように引数で受ける）・選んだ項目（ジャーニーの人の線とガントチャートの `after` の線を引くため）
+        description: 読み取り結果・中へ入った section の `stateKey`・閉じた section の `stateKey`・今日の日付（`YYYY-MM-DD`。時刻を差し替えられるように引数で受ける）・選んだ項目（ジャーニーの人の線とガントチャートの `after` の線を引くため）・ボタンの下に配置する見出しの section の `stateKey` ごとの行の数（描いて測った数。無い section はボタンの右に 1 行で配置する）
     returns:
       type: AxisGridLayout
       description: 配置
@@ -201,7 +207,15 @@ functions:
          | Git グラフ | ブランチごとに、その commit の `gitCaptionOf` の文字の最も多い行の数から（行の数 − 1）× 15 を、そのブランチの線の下の間隔に加える。最後のブランチの分は図の高さに加える |
          | ジャーニー | 図の高さに、タスク名の最も多い行の数から（行の数 − 1）× 16 を加える |
          | ブロック図 | ブロックの高さを `max(row, 17 × 行の数 + 8)` にし、同じ行のブロック（入れ子を除く）の高さを、その行の最も高いブロックにそろえる。行の間 `rowGap` に、線のラベルの最も多い行の数から（行の数 − 1）× 16 を加える |
-      8. section ごとに色の名前を記載順に割り当て、全体を外周の余白 `margin` から始まる座標にずらす
+      8. `titleLines` を持つ見出しは、`frames` の `titleLines` に行の数を入れ、同じ高さに並ぶ見出しの最も多い行の数 × `titleLine` を見出しの高さに加える。`titleLines` が無ければ何も変えない
+
+         | 図 | 同じ高さに並ぶ見出し | 下げるもの |
+         | --- | --- | --- |
+         | ガントチャート | - | 変えない（見出しは 1 行のまま） |
+         | タイムライン | 全ての section | 期間・出来事・閉じた項目と、その間の線 |
+         | ジャーニー | 全ての section | 点数の目盛り・タスク・線・タスク名の行。帯の高さも同じ分だけ広げる |
+         | ブロック図 | 格子の同じ行の入れ子のブロック | その行の入れ子のブロックの中身と、それより下の行 |
+      9. section ごとに色の名前を記載順に割り当て、全体を外周の余白 `margin` から始まる座標にずらす
     callees:
       - MOD-649-2#constants[MINDMAP_BRANCH_COLORS]
       - MOD-472-141#functions[brokenLineCount]
@@ -274,6 +288,24 @@ functions:
         condition: 2 列の格子に、2 行の名前のブロックと 1 行の名前のブロックを並べ、下の行に 1 行の名前のブロックを 2 つ持つブロック図
         mock: なし
         expected: 上の行の 2 つの高さが 42、下の行の 2 つの高さが 32
+      - name: test_layout_axis_grid_when_title_lines
+        case: 正常
+        summary: ボタンの下に配置する見出しの分だけ下げる
+        condition: section を 2 つ持つタイムラインとジャーニーで、`titleLines` が無い場合と、1 つ目に 2・2 つ目に 1 を指定した場合
+        mock: なし
+        expected: 全ての項目・目盛り・線の y 座標と図の高さが 36 大きく、x 座標と項目の大きさが同じ。`frames` の `titleLines` が 2・1
+      - name: test_layout_axis_grid_when_block_title_lines
+        case: 正常
+        summary: ブロック図の同じ行の入れ子をそろえる
+        condition: 1 行目に入れ子のブロックを 2 つ、2 行目に入れ子のブロックを 1 つ持つブロック図で、1 行目の 1 つ目のみに `titleLines` の 2 を指定する
+        mock: なし
+        expected: 1 行目の 2 つの中の項目がどちらも 36 下がり、2 行目の入れ子の上端が 36 下がる。2 行目の入れ子の上端から中の項目までの間は変わらない
+      - name: test_layout_axis_grid_when_headless_link
+        case: 正常
+        summary: 矢じりの無い線を引き継ぐ
+        condition: '`---` と `-->` の線を持つブロック図'
+        mock: なし
+        expected: '`links` の `head` が `false`・`true`'
     refs:
       - to: IF-472-35
         item: constraints[map の軸と格子の配置の図の補足]
@@ -296,3 +328,10 @@ tags:
   - name: topic:map
   - name: topic:図
   - name: action:配置
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `titleLines`（引数と `AxisGridFrame` の項目） | 行の数・見出し・タイトル・lines | `layout.ts` の `MapOverride.titleLines` | 別に新規作成する。同じ考え方のため名前をそろえるが、入れ子の自動配置の上書きに属する型で、2 行の上限とボタンの右に配置する 0 を持たない |
+    | `AXIS_GRID_LAYOUT.titleLine` | 行の高さ・line | `MAP_LAYOUT.groupTitleLine`（18）・`NAME_LINE`（17） | 別に新規作成する。値は同じでも、構成図のグループのタイトルと別の CSS の規則に合わせる値で、意味が違う |
+    | `AxisGridWire` の `head` | 矢じり・head | `AxisGridLink` の `head` | 既存の値を引き継ぐ |

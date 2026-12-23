@@ -50,7 +50,6 @@ functions:
         condition: '`src` が GIF として読み込めないファイルの `img[data-gif]`'
         mock: なし
         expected: '`span.mdmark-gif` と `button.mdmark-gif-toggle` が無い'
-    status: planned
 lead: 'GIF を止める・再生するボタンの操作を受け持ち、GIF の再生の操作を変えるときに参照する。'
 tags:
   - name: topic:gif

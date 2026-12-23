@@ -132,7 +132,6 @@ functions:
         item: functions[pushWarning]
         type: references
         when: 関数 `buildEmbeddedHtml` を変えるときに、モジュール構成『syntax-warning.syntax.ts』の関数 `pushWarning` の引数・戻り値と矛盾しないかを確認する。
-    status: planned
   - name: readRangeScripts
     title: 範囲の css・ts・js を読み込む
     container: src/embedded-html/embedded-html.syntax.ts
@@ -167,7 +166,6 @@ functions:
         condition: '`html`・`css`・`css` の `fence` を持つ範囲'
         mock: なし
         expected: '`warnings` に 1 件'
-    status: planned
 lead: '埋め込んだ HTML の描画と範囲の CSS・スクリプトの読み取りを受け持ち、埋め込んだ HTML の記法を変えるときに参照する。'
 tags:
   - name: topic:構文

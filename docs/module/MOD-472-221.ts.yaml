@@ -9,7 +9,6 @@ constants:
     container: src/table/table-sticky.interact.ts
     summary: '`attachStickyRows` が表ごとの留める要素（表を包む横のスクロールの要素 `.mdmark-table-scroll`。包む要素が無い表は `table`）に付ける属性。値は `timeline`（`animation-timeline` でずらす）か `script`（JS でずらす量を入れる）で、CSS はこの属性で適用する規則を分ける'
     value: '"data-mdmark-sticky"'
-    status: planned
 functions:
   - name: attachStickyRows
     title: 表の見出し行と集計の行を留める
@@ -102,7 +101,6 @@ functions:
       - 'MOD-472-371#functions[readStickyTop]'
       - 'MOD-472-218#functions[stickyShift]'
       - 'MOD-472-218#functions[stickyRange]'
-    status: planned
   - name: attachStickyRowsSteps
     title: 表の見出し行と集計の行を留める処理
     container: src/table/table-sticky.interact.ts

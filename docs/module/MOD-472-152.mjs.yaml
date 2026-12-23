@@ -100,7 +100,6 @@ functions:
         condition: '`alias_type` を `{type: ref, field: alias_type}` で取り、`paths` に該当するファイルが字下げの崩れた YAML の行 `broken`'
         mock: 一時フォルダ
         expected: 例外を投げず、`problems` が 1 件で `broken` とファイルのパスを含み、`changed` が `false`
-    status: planned
 lead: 'エイリアスの元の行を今の構造へ書き換える移行のスクリプトを受け持ち、エイリアスの行の移行を変えるときに参照する。'
 tags:
   - name: topic:バージョン

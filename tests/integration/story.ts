@@ -407,13 +407,16 @@ export const mapWireOverlaps = (page: Page): Promise<string[]> => {
     });
 };
 
+/** axe-core の検査の結果のうち、使用する項目の型 */
+type AxeResult = {
+  violations: Array<{
+    nodes: Array<{ target: string[]; failureSummary?: string }>;
+  }>;
+};
+
 /** ページに読み込んだ axe-core の、使用する関数だけの型 */
 type Axe = {
-  run: (...args: [context: Element, options: object]) => Promise<{
-    violations: Array<{
-      nodes: Array<{ target: string[]; failureSummary?: string }>;
-    }>;
-  }>;
+  run: (...args: [context: Element, options: object]) => Promise<AxeResult>;
 };
 
 /** ページに axe-core を読み込み、図の中身（`.mdmark-diagram-stage`）の target-size の違反の要素（`target` のセレクタ）を返却する */
@@ -429,9 +432,20 @@ export const targetSizeViolations = async (page: Page): Promise<string[]> => {
     if (!isAxe(axe)) throw new Error("axe-core が読み込まれていない");
     const stage = document.querySelector(".mdmark-diagram-stage");
     if (!stage) throw new Error("図の中身が無い");
-    const result = await axe.run(stage, {
-      runOnly: { type: "rule", values: ["target-size"] },
-    });
+    /** 検査する。Storybook の a11y の検査が同じ axe を実行中なら、終わるまで最大 10 秒待つ */
+    const check = async (left: number): Promise<AxeResult> => {
+      try {
+        return await axe.run(stage, {
+          runOnly: { type: "rule", values: ["target-size"] },
+        });
+      } catch (error) {
+        if (left === 0 || !String(error).includes("already running"))
+          throw error;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        return check(left - 1);
+      }
+    };
+    const result = await check(100);
     return result.violations.flatMap((violation) =>
       violation.nodes.map(
         (node) => `${node.target.join(" ")} ${node.failureSummary ?? ""}`,

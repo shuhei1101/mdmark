@@ -78,7 +78,6 @@ functions:
         condition: '`alias_type: term` で、`metadata.name` が `{type: ref, field: term}` の行'
         mock: なし
         expected: ずれが 1 件で `where` が `aliases[0].metadata.name`、`message` が文字列にするよう求める
-    status: planned
 lead: '設定のエイリアスの行の JSON Schema での検査を受け持ち、エイリアスの行の検査を変えるときに参照する。'
 tags:
   - name: tool:ajv

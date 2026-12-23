@@ -37,7 +37,6 @@ functions:
         condition: '`button.mdmark-media-open` の `data-media-src="m/demo.mp4"`・`data-media-poster="m/p.png"`'
         mock: なし
         expected: '`["m/demo.mp4", "m/p.png"]`'
-    status: planned
   - name: applyAssetUrls
     title: Webview の URL に替える
     kind: 関数
@@ -80,7 +79,6 @@ functions:
         condition: '`button.mdmark-media-open` の `data-media-src="m/demo.mp4"`・`data-media-poster="m/p.png"`、`urls` が `{ "m/demo.mp4": "https://w/demo.mp4", "m/p.png": "https://w/p.png" }`'
         mock: なし
         expected: '`data-media-src` が `https://w/demo.mp4`、`data-media-poster` が `https://w/p.png`'
-    status: planned
   - name: attachMediaErrors
     title: 再生できない動画・音声を通知に替える
     kind: 関数
@@ -121,7 +119,6 @@ functions:
         condition: 付けた後に `root` の中へ `dialog.mdmark-media-modal` と `data-mdmark-src="media/clip.webm"` の `video` を追加し、`video` に `error` を送信する
         mock: なし
         expected: ダイアログの再生の場所に `mdmark-notice` の枠があり、本文に `webm` と `media/clip.webm`
-    status: planned
 lead: '相対パスの画像・動画・音声の Webview の URL への置き換えを受け持ち、プレビューのアセットの扱いを変えるときに参照する。'
 tags:
   - name: topic:webview

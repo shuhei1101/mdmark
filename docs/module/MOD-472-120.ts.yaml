@@ -178,7 +178,6 @@ functions:
       - MOD-472-112#functions[inlineImages]
       - MOD-472-117#functions[readFrontmatterValues]
       - '#functions[renderPayloadDoc]'
-    status: planned
   - name: runExport
     title: 文書を HTML に書き出す
     container: src/cli/export.ts
@@ -235,7 +234,6 @@ functions:
       - to: IF-472-33
         type: requires
         when: 関数 `runExport` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: readDistAssets
     title: 配布物を読み込む
     container: src/cli/export.ts
@@ -257,7 +255,6 @@ functions:
       - name: CliError
         condition: '`index.css` を読み込めないか、`viewer.js`・`view.js` が無い'
         message: 配布物を読み込めません（{理由}）。mdmark をもう一度入れてください。
-    status: planned
   - name: writeHtml
     title: HTML を書き込む
     container: src/cli/export.ts
@@ -279,7 +276,6 @@ functions:
       - name: CliError
         condition: 記載する先に記載できない
         message: '書き込めない: {出力} に書き込めません（{理由}）。出力先のフォルダを確認してください。'
-    status: planned
   - name: exportDocument
     title: 文書を HTML に書き出して結果を返却する
     kind: 関数
@@ -351,7 +347,6 @@ functions:
       - to: IF-472-9
         type: requires
         when: 関数 `exportDocument` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: renderPayloadDoc
     title: 書き出す文書を描く
     container: src/cli/export.ts

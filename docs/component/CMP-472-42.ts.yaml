@@ -70,7 +70,6 @@ refs:
     item: constraints[埋め込んだ HTML の差分]
     type: references
     when: インターフェース定義『文書を描く』の制約「埋め込んだ HTML の差分」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   モック: '`docs/mock/components/diff-html-switch/`'
 test_file: tests/integration/lib/diff-html.story.test.ts

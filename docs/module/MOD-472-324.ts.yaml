@@ -35,7 +35,6 @@ functions:
       - to: CMP-472-34
         type: requires
         when: 関数 `renderBackToTop` を変えるときに、部品設計『先頭へ戻るボタン』が定める外観と動作を満たすかを確認する。
-    status: planned
 lead: '先頭へ戻るボタンの HTML を受け持ち、先頭へ戻るボタンの外観を変えるときに参照する。'
 tags:
   - name: topic:部品

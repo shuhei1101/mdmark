@@ -307,7 +307,6 @@ args:
     default: '1'
     enabled_when: '`lineNumbers` が `true` のとき'
     description: 最初の行の番号（マーカーの `lines.start`）。`data-line` と、行番号の桁の数（`--mdmark-code-digits`。最後の行の番号の桁の数）に使用する
-    status: planned
   - name: lines
     type: array
     required: true
@@ -320,13 +319,11 @@ args:
     type: boolean
     default: 'false'
     description: ストーリーで色分けした後の外観を出すか。部品の HTML は色分けを持たず、`mount` が描いた後に行の中身 `mdmark-code-text`（行に分けないときは `code`）を色分けした HTML に置き換える。部品の描画のインターフェースはこの引数が `true` のとき、`language` の言語で同じ置き換えを適用してから返却する
-    status: planned
   - name: syntax
     type: string
     required: false
     default: 空
     description: 色分けする言語のモジュール名（`typescript`・`yaml` など）。指定すると `code` に `data-mdmark-syntax="{モジュール名}"` を付け、`mount` が色分けする対象をこの属性で探す。外観は変えない
-    status: planned
   - name: fileName
     type: string
     default: 空（ファイル名を出さない）
@@ -433,7 +430,6 @@ refs:
     item: constraints[文書のキーで状態を保つ]
     type: references
     when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   出す HTML: '構造はインターフェース定義『文書をHTML文字列にする』の制約「コードブロック」。
 

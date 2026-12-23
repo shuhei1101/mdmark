@@ -23,14 +23,12 @@ constants:
       - key: src/plugin/setup/main.ts
         value: plugin/bin/setup.js
         description: '`global-setup`・`setup` のスキルが呼ぶスクリプト'
-    status: planned
   - name: PLUGIN_OUTPUTS
     title: ビルドが記載するプラグインの生成物
     container: scripts/build-plugin.ts
     usecase: 配布物をビルドして検査する
     summary: ビルドの最初と失敗したときに削除する、`plugin/` の中の生成物
     value: '["plugin/scripts", "plugin/bin", "plugin/templates", "plugin/THIRD_PARTY_LICENSES.txt", "mdmark-style/hooks/mod", "mdmark-style/THIRD_PARTY_LICENSES.txt"]'
-    status: planned
   - name: GUIDE_SOURCE
     title: ガイドの索引の原本
     container: scripts/build-plugin.ts
@@ -41,7 +39,6 @@ constants:
       - to: ER-472-4
         type: requires
         when: 定数 `GUIDE_SOURCE` を変えるときに、ER 図『ガイド』と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
   - name: PLUGIN_MANIFEST
     title: プラグインの定義
     container: scripts/build-plugin.ts
@@ -61,14 +58,12 @@ constants:
         item: limitations[まとめたときのライセンスの表示]
         type: requires
         when: 定数 `EMBEDDED_LICENSES_DIR` を変えるときに、外部ライブラリ『MCP-SDK』の制限「まとめたときのライセンスの表示」に抵触しないかを確認する。
-    status: planned
   - name: CONFIG_TEMPLATE
     title: プラグインに写す mdmark.config.yaml の雛形
     container: scripts/build-plugin.ts
     usecase: 配布物をビルドして検査する
     summary: '`setup` のスキルが使用する `templates/mdmark.config.yaml` を `plugin/templates/mdmark.config.yaml` へ写す'
     value: '{ from: "templates/mdmark.config.yaml", to: "plugin/templates/mdmark.config.yaml" }'
-    status: planned
   - name: MDMARK_STYLE_ENTRY
     title: mdmark-style にまとめるエントリーポイント
     container: scripts/build-plugin.ts
@@ -80,7 +75,6 @@ constants:
         item: notes[ビルド]
         type: references
         when: 定数 `MDMARK_STYLE_ENTRY` を変えるときに、モジュール構成『mod.tsx』の補足「ビルド」の記載と矛盾しないかを確認する。
-    status: planned
 functions:
   - name: checkGuideSource
     title: ガイドの索引を検査する
@@ -129,7 +123,6 @@ functions:
         expected: '`problems` に `plugin/guide-index.yaml` を含む行'
     callees:
       - MOD-472-4#functions[parseGuideIndex]
-    status: planned
   - name: listEmbeddedPackages
     title: 取り込まれたパッケージを参照する
     kind: 関数
@@ -163,7 +156,6 @@ functions:
         condition: '`.map` の無い入力だけ'
         mock: なし（一時フォルダ）
         expected: 空
-    status: planned
   - name: writePluginLicenses
     title: プラグインの依存のライセンスを記載する
     kind: 関数
@@ -213,7 +205,6 @@ functions:
         item: functions[writeThirdPartyLicenses]
         type: references
         when: 関数 `writePluginLicenses` を変えるときに、モジュール構成『build.ts』の関数 `writeThirdPartyLicenses` の引数・戻り値と矛盾しないかを確認する。
-    status: planned
   - name: writePluginManifest
     title: プラグインのバージョンを記載する
     kind: 関数
@@ -261,7 +252,6 @@ functions:
         condition: '`plugin/scripts/pre-tool-use.js` と `plugin/.mcp.json` がある'
         mock: なし（一時フォルダ）
         expected: '`plugin/scripts` が無く、`plugin/.mcp.json` が残る'
-    status: planned
   - name: buildPlugin
     title: プラグインをビルドする
     kind: 関数
@@ -307,7 +297,6 @@ functions:
       - to: IF-472-41
         type: requires
         when: 関数 `buildPlugin` を変えるときに、インターフェース定義『配布物をビルドする』の入出力と制約を満たすかを確認する。
-    status: planned
 notes:
   ディレクトリ: |-
     ```tree

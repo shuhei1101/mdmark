@@ -46,7 +46,6 @@ functions:
       - to: LIB-472-11
         type: references
         when: 関数 `bundleExtensions` を変えるときに、外部ライブラリ『esbuild-wasm』の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
 lead: '設定の拡張を ES モジュールにまとめる処理を受け持ち、プレビューと書き出しへの拡張の適用方法を変えるときに参照する。'
 tags:
   - name: tool:esbuild

@@ -1389,21 +1389,26 @@ const titled = (title: string): string =>
 // 改行を持つグループのタイトル（正常系）
 test("test_layout_map_when_group_title_lines", async () => {
   // 準備・実行
-  const [one, two, long] = await Promise.all(
-    ["受付", "受付<br>窓口", "受付の窓口を担当する部署の長い名前"].map(
-      (title) => laid({ setup: { source: titled(title) } }),
-    ),
-  );
+  const measured = async (title: string) => {
+    const { groups, nodes } = await laid({ setup: { source: titled(title) } });
+    const group = defined(groups[0]);
+    return {
+      title: group.titleHeight,
+      group: group.h,
+      node: defined(nodes[0]).y,
+    };
+  };
+  const one = await measured("受付");
+  const two = await measured("受付<br>窓口");
+  const long = await measured("受付の窓口を担当する部署の長い名前");
   // 検証
-  expect(one?.groups[0]?.titleHeight).toBe(36);
-  expect(two?.groups[0]?.titleHeight).toBe(48);
-  expect(defined(two?.nodes[0]).y - defined(one?.nodes[0]).y).toBe(12);
-  expect(defined(two?.groups[0]).h - defined(one?.groups[0]).h).toBe(12);
-  const rectsOf = (layout: typeof one) =>
-    [...defined(layout).nodes, ...defined(layout).groups].map(
-      ({ x, y, w, h }) => ({ x, y, w, h }),
-    );
-  expect(rectsOf(long)).toEqual(rectsOf(one));
+  expect(one.title).toBe(36);
+  expect(two.title).toBe(48);
+  expect(two.node - one.node).toBe(12);
+  expect(two.group - one.group).toBe(12);
+  expect(long.title).toBeGreaterThan(36);
+  expect((long.title - 12) % 18).toBe(0);
+  expect(long.node - one.node).toBe(long.title - 36);
 });
 
 // 種類の文字を付けて折り返すタイトル（正常系）
@@ -1411,7 +1416,7 @@ test("test_layout_map_when_title_suffix", async () => {
   // 準備・実行
   const layout = await laid({
     setup: { source: titled("受付<br>注文の窓口") },
-    overrides: { g: { titleSuffix: "［Software System］" } },
+    overrides: { g: { titleSuffix: "［System］" } },
   });
   // 検証
   expect(layout.groups[0]?.titleHeight).toBe(66);
@@ -1517,8 +1522,8 @@ const titleHeightOf = async ({
 test("test_group_title_height", async () => {
   // 準備
   const titles = [
-    "受付",
-    "受付の窓口を担当する部署の長い名前",
+    "受付の窓口を担当する",
+    "受付の窓口を担当する部署の長い名前の一覧",
     "注文を受け付ける\nサブシステム",
     "一\n二\n三",
   ];
@@ -1527,7 +1532,7 @@ test("test_group_title_height", async () => {
     titles.map((title) => titleHeightOf({ title })),
   );
   // 検証
-  expect(heights).toEqual([36, 36, 48, 66]);
+  expect(heights).toEqual([36, 66, 48, 66]);
 });
 
 // アイコンと説明のマーカーを持つグループ（正常系）

@@ -63,7 +63,6 @@ functions:
     callees:
       - 'MOD-472-232#functions[copyText]'
       - MOD-472-306#functions[renderCodeCopy]
-    status: planned
   - name: attachCodeWraps
     title: コードブロックとファイルツリーに折り返しの切り替えを付ける
     kind: 関数
@@ -100,7 +99,6 @@ functions:
       - MOD-472-306#functions[renderCodeWrapToggle]
       - MOD-472-235#functions[alignFileTreeNotes]
     side_effects: 帯にボタンを配置し、ブロックの class と `partStates` を書き換える
-    status: planned
     unit_tests:
       - name: test_attach_code_wraps
         case: 正常

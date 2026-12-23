@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { LONG_NAME } from "../../unit/helpers/map.ts";
 import { createBrowserHolder, pageOverflows } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -160,4 +161,27 @@ test("test_annotation_only_wire", async () => {
   await expect(sections.first().innerText()).resolves.toContain(
     "条件を満たさないときは次の工程へ進む。",
   );
+});
+
+// 省略した文字の全文を開いた状態は、文字の上に全文だけを出し、横にはみ出さない（FullText）
+test("test_full_text", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-diagramtooltip--full-text",
+  });
+  // 検証
+  const tip = page.locator('[role="tooltip"]');
+  await expect(tip.isVisible()).resolves.toBe(true);
+  await expect(tip.textContent()).resolves.toBe(LONG_NAME);
+  const owner = page.locator(".map-axis-branch.is-truncated");
+  await expect(owner.getAttribute("aria-describedby")).resolves.toBe(
+    await tip.getAttribute("id"),
+  );
+  const [tipBox, ownerBox] = await Promise.all([
+    tip.boundingBox(),
+    owner.boundingBox(),
+  ]);
+  if (!tipBox || !ownerBox) throw new Error("ツールチップか文字が見えない");
+  expect(tipBox.y + tipBox.height).toBeLessThanOrEqual(ownerBox.y);
+  await expect(pageOverflows(page)).resolves.toBe(false);
 });

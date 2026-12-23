@@ -42,7 +42,6 @@ functions:
         item: elements[ステップ]
         type: requires
         when: 関数 `renderSteps` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「ステップ」が定める外観と動作を満たすかを確認する。
-    status: planned
   - name: renderTree
     title: ファイルツリーを描く
     kind: 関数
@@ -80,7 +79,6 @@ functions:
         item: elements[ファイルツリー]
         type: requires
         when: 関数 `renderTree` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「ファイルツリー」が定める外観と動作を満たすかを確認する。
-    status: planned
   - name: renderStack
     title: 縦に並べる範囲を描く
     kind: 関数
@@ -130,7 +128,6 @@ functions:
         item: elements[タブ名の見出し]
         type: requires
         when: 関数 `renderStack` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「タブ名の見出し」が定める外観と動作を満たすかを確認する。
-    status: planned
   - name: renderRowDetail
     title: 行の詳細を描く
     kind: 関数
@@ -169,7 +166,6 @@ functions:
         item: elements[行の詳細のボタン]
         type: requires
         when: 関数 `renderRowDetail` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「行の詳細のボタン」が定める外観と動作を満たすかを確認する。
-    status: planned
 tags:
   - name: action:描画
   - name: topic:ステップ

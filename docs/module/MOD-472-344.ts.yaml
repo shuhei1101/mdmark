@@ -25,7 +25,6 @@ functions:
       - to: CMP-472-6
         type: requires
         when: 関数 `writeMermaidFixtures` を変えるときに、部品設計『mermaid の図』が定める外観と動作を満たすかを確認する。
-    status: planned
 lead: 'mermaid の見本の SVG の書き出しを受け持ち、mermaid のバージョンや mermaid の図のストーリーの見本を変えるときに参照する。'
 tags:
   - name: tool:storybook

@@ -15,26 +15,22 @@ data_models:
       - name: pinned
         type: boolean
         description: ピン止めしているか
-    status: planned
 constants:
   - name: CURRENT_LINE_RATIO
     title: 今いるセクションを決める線の位置
     container: src/section/side-toc.interact.ts
     summary: 画面の上端から、今いるセクションを決める線までの高さの、画面の高さに対する割合
     value: '0.25'
-    status: planned
   - name: NARROW_WIDTH_REM
     title: 狭い幅の境目
     container: src/section/side-toc.interact.ts
     summary: 描く先の要素の幅がこの値（rem）未満のとき、右側の目次を狭い幅の見せ方（右上の端に留めた目次を出すボタンだけ）で出す。CSS のコンテナクエリと同じ値で、項目を押した後にパネルを隠すかを決めるのに使用する
     value: '48'
-    status: planned
   - name: SIDE_TOC_HEADING_SELECTOR
     title: 右側の目次に並べる見出し
     container: src/section/side-toc.interact.ts
     summary: 右側の目次に並べる見出しのセレクタ。埋め込んだ HTML（`.mdmark-html`）と、言語 markdown のコードブロックの描いた結果（`.mdmark-code-preview`）の中の見出しは除く
     value: '"h1[id], h2[id], h3[id]"'
-    status: planned
   - name: SIDE_TOC_RAIL_COVER_REM
     title: 右端の線を枠で覆う高さ
     container: src/section/side-toc.interact.ts
@@ -50,7 +46,6 @@ constants:
         item: constraints[右側の目次の重なりと留める位置]
         type: requires
         when: 定数 `SIDE_TOC_EDGE_GAP_REM` を変えるときに、インターフェース定義『文書を描く』の制約「右側の目次の重なりと留める位置」を守っているかを確認する。
-    status: planned
   - name: SIDE_TOC_AVOID_GAP_PX
     title: 差分のミニマップと右側の目次の間
     container: src/section/side-toc.interact.ts
@@ -61,7 +56,6 @@ constants:
         item: constraints[右側の目次の重なりと留める位置]
         type: requires
         when: 定数 `SIDE_TOC_AVOID_GAP_PX` を変えるときに、インターフェース定義『文書を描く』の制約「右側の目次の重なりと留める位置」を守っているかを確認する。
-    status: planned
 functions:
   - name: collectSideTocHeadings
     title: 右側の目次の見出しを集める
@@ -92,7 +86,6 @@ functions:
         condition: '`# 手引き`・`## 導入`（段落）・`## 使用方法`（`renderDiffBlock` で `data-kind="add"` の `.mdmark-diff-block` に包んだ段落）の本文'
         mock: なし
         expected: '`手引き`・`使用方法` が `changed: true` を持ち、`導入` は `changed` を持たない'
-    status: planned
   - name: findChangedHeadings
     title: 変わったセクションの見出しを集める
     container: src/section/side-toc.interact.ts
@@ -141,7 +134,6 @@ functions:
         condition: '`.mdmark-diff-block` を持たない本文'
         mock: なし
         expected: 空の集まり
-    status: planned
   - name: pickCurrentHeading
     title: 今いるセクションの見出しを決める
     container: src/section/side-toc.interact.ts
@@ -175,7 +167,6 @@ functions:
         condition: '`[{id: "a", top: 900}]`、`line: 200`、`viewportHeight: 800`'
         mock: なし
         expected: '`undefined`'
-    status: planned
   - name: attachSideToc
     title: 右側の目次を付ける
     container: src/section/side-toc.interact.ts
@@ -405,7 +396,6 @@ functions:
         item: constraints[Markdown のコピーとエクスポートのボタン]
         type: requires
         when: 関数 `markdownFileName` を変えるときに、インターフェース定義『文書を描く』の制約「Markdown のコピーとエクスポートのボタン」を守っているかを確認する。
-    status: planned
     unit_tests:
       - name: test_markdown_file_name
         case: 正常

@@ -25,7 +25,6 @@ functions:
         condition: '`aliases[].metadata.alias_type.type`'
         mock: なし
         expected: '`names` が `["aliases[]","metadata","alias_type","type"]`、`parents` が `["aliases[]","aliases[].metadata","aliases[].metadata.alias_type"]`'
-    status: planned
   - name: planTreeRows
     title: 階層の行を計画する
     container: src/table/table-tree.logic.ts
@@ -54,7 +53,6 @@ functions:
         condition: '`["a.b","a"]`'
         mock: なし
         expected: パスが `a`（`source` 1、virtual でない）・`a.b`（`source` 0）の順
-    status: planned
   - name: yamlLinePaths
     title: YAML の行のパスを求める
     container: src/table/table-tree.logic.ts
@@ -83,7 +81,6 @@ functions:
         condition: '`# 説明`・``・`note: |`・`  a: b`・`next: 1`'
         mock: なし
         expected: '`undefined`・`undefined`・`note`・`undefined`・`next`'
-    status: planned
   - name: filterTreeRows
     title: 階層の行を絞り込む
     container: src/table/table-tree.logic.ts
@@ -106,7 +103,6 @@ functions:
         condition: test_plan_tree_rows の行で `id` と `metadata`
         mock: なし
         expected: '`id` は `keep` が `aliases[]`・`aliases[].id`、`count` が 1。`metadata` は `keep` が `aliases[]`・`aliases[].metadata`、`count` が 0'
-    status: planned
 lead: 'キーのパスの分け方・階層の行の計画・YAML の見本の行のパス・階層の絞り込みを受け持ち、キーの階層の表の操作を変えるときに参照する。'
 tags:
   - name: topic:テーブル

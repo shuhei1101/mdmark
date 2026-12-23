@@ -136,7 +136,6 @@ refs:
     item: constraints[印刷の画像と動画]
     type: references
     when: インターフェース定義『文書を描く』の制約「印刷の画像と動画」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: '`<a class="mdmark-card" data-card="{kind}" data-file-kind="{fileKind}" href="{href}"><span class="mdmark-card-icon" aria-hidden="true">{アイコン}</span><span class="mdmark-card-title">{title}</span><span class="mdmark-card-meta"><span class="mdmark-card-domain">{ドメイン}</span><span class="mdmark-card-url">{URL}</span></span></a>`。`iframe` の埋め込みとタイトルの取得はしない（D-39）。モックは `docs/mock/components/link-card/`'
 tags:

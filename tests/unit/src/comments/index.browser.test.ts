@@ -995,3 +995,242 @@ test("test_attach_comments_when_selected_before_attach", async () => {
   expect(visibleButton()).toBeDefined();
   expect(visibleActions()).toBeDefined();
 });
+
+/** 外側のボタンをページに配置する */
+const createOutside = (): HTMLButtonElement => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "外側";
+  document.body.append(button);
+  roots.push(button);
+  return button;
+};
+
+/** ポインターで押す（`pointerdown` と `click` を送信する） */
+const press = (element: HTMLElement | null | undefined): void => {
+  if (!element) throw new Error("押す要素が無い");
+  element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  element.click();
+};
+
+/** フォーカスのある要素でキーを押す */
+const pressKey = ({
+  key,
+  element = document.activeElement,
+}: {
+  key: string;
+  element?: Element | null;
+}): void => {
+  element?.dispatchEvent(
+    new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+  );
+};
+
+/** `LOADED` と同じ箇所の 2 件目のコメント */
+const SAME_PLACE: StoredComment = { ...LOADED, id: "c3", body: "二つ目" };
+
+/** 最初の吹き出しを開き、1 件目の本文を書き換えて、吹き出しと本文の欄を返却する */
+const editFirst = (
+  root: HTMLElement,
+): { bubble: HTMLElement; field: () => HTMLTextAreaElement | null } => {
+  const bubble = openBubble(root);
+  bubble.querySelector<HTMLElement>('[data-action="edit"]')?.click();
+  const field = () => bubble.querySelector("textarea");
+  type({ form: bubble, body: "書き込みかけ" });
+  return { bubble, field };
+};
+
+// 入力欄を外側の押下で閉じ、記載した本文があれば確認する（正常系）
+test("test_attach_comments_when_form_pressed_outside", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const confirm = vi
+    .spyOn(window, "confirm")
+    .mockReturnValueOnce(false)
+    .mockReturnValueOnce(true);
+  const root = createRoot();
+  const outside = createOutside();
+  detachers.push(
+    (await attachComments({ root, store: createStore(), docId: DOC_ID }))
+      .detach,
+  );
+  // 実行・検証: 未入力
+  await openForm(root);
+  press(outside);
+  expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+  expect(confirm).not.toHaveBeenCalled();
+  expect(document.activeElement?.classList.contains("mdmark-comment-add")).toBe(
+    false,
+  );
+  // 実行・検証: 記載した本文を破棄しない
+  window.getSelection()?.removeAllRanges();
+  await settle();
+  const form = await openForm(root);
+  type({ form, body: BODY });
+  press(outside);
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(document.querySelector(".mdmark-comment-form")).toBe(form);
+  expect(form.querySelector("textarea")?.value).toBe(BODY);
+  expect(document.activeElement).toBe(form.querySelector("textarea"));
+  // 実行・検証: 破棄する
+  press(outside);
+  expect(confirm).toHaveBeenCalledTimes(2);
+  expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+});
+
+// 保存を待つ間は、どの操作でも入力欄を閉じない（正常系）
+test("test_attach_comments_when_saving", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  const root = createRoot();
+  const outside = createOutside();
+  const pending = deferred<StoredComment>();
+  const store = createStore();
+  store.save.mockReturnValue(pending.promise);
+  detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
+  const form = await openForm(root);
+  type({ form, body: BODY });
+  submit(form);
+  // 実行
+  form.querySelector<HTMLElement>('[data-action="cancel"]')?.click();
+  pressKey({ key: "Escape", element: form.querySelector("textarea") });
+  press(outside);
+  // 検証
+  expect(document.querySelector(".mdmark-comment-form")).toBe(form);
+  expect(confirm).not.toHaveBeenCalled();
+  pending.resolve({ ...LOADED, body: BODY });
+  await vi.waitFor(() => {
+    expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+  });
+});
+
+// 書き換えた編集欄を、ほかのマーカーと閉じるボタンで離れるときに確認する（正常系）
+test("test_attach_comments_when_edit_left_by_marker", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  const root = createRoot(TWO_PARAGRAPHS);
+  const store = {
+    ...createStore([LOADED, SECOND]),
+    update: vi.fn(() => Promise.resolve()),
+  };
+  detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
+  const { bubble, field } = editFirst(root);
+  const other = root.querySelectorAll<HTMLElement>(
+    "mark.mdmark-comment-mark",
+  )[1];
+  const leaves = [
+    () => {
+      pressKey({ key: "Enter", element: other ?? null });
+    },
+    () => {
+      press(bubble.querySelector<HTMLElement>(".mdmark-comment-close"));
+    },
+  ];
+  for (const [index, leave] of leaves.entries()) {
+    // 実行
+    leave();
+    // 検証
+    expect(confirm).toHaveBeenCalledTimes(index + 1);
+    expect(document.querySelector(".mdmark-comment-bubble")).toBe(bubble);
+    expect(field()?.value).toBe("書き込みかけ");
+  }
+});
+
+// 再読み込みしても、書き換えた編集欄を確認なしに残す（正常系）
+test("test_attach_comments_when_reloaded_with_edit", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  const root = createRoot();
+  const store = {
+    ...createStore([LOADED, SAME_PLACE]),
+    update: vi.fn(() => Promise.resolve()),
+  };
+  const controller = await attachComments({ root, store, docId: DOC_ID });
+  detachers.push(controller.detach);
+  const { bubble, field } = editFirst(root);
+  store.load.mockResolvedValueOnce([
+    LOADED,
+    { ...SAME_PLACE, body: "読み込んだ二つ目" },
+  ]);
+  // 実行
+  await controller.reload();
+  // 検証
+  expect(confirm).not.toHaveBeenCalled();
+  expect(document.querySelector(".mdmark-comment-bubble")).toBe(bubble);
+  expect(field()?.value).toBe("書き込みかけ");
+  expect(document.activeElement).toBe(field());
+  expect(bubble.textContent).toContain("読み込んだ二つ目");
+  const mark = root.querySelector("mark.mdmark-comment-mark");
+  expect(mark?.getAttribute("aria-expanded")).toBe("true");
+  // 実行・検証: 編集欄、吹き出しの順に閉じる
+  pressKey({ key: "Escape" });
+  pressKey({ key: "Escape" });
+  expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
+  expect(mark?.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(mark);
+});
+
+// 編集中のコメントが再読み込みの結果に無い（異常系）
+test("test_attach_comments_when_reloaded_without_edited", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const root = createRoot();
+  const update = vi.fn(() => Promise.resolve());
+  const store = { ...createStore([LOADED]), update };
+  const controller = await attachComments({ root, store, docId: DOC_ID });
+  detachers.push(controller.detach);
+  const { bubble, field } = editFirst(root);
+  store.load.mockResolvedValueOnce([]);
+  await controller.reload();
+  // 実行・検証: 保存を押す
+  submit(bubble);
+  await vi.waitFor(() => {
+    expect(
+      bubble.querySelector('[role="alert"]:not([hidden])')?.textContent,
+    ).toContain("コメントを保存できませんでした。");
+  });
+  expect(update).not.toHaveBeenCalled();
+  expect(field()?.value).toBe("書き込みかけ");
+  // 実行・検証: キャンセルを押す
+  bubble.querySelector<HTMLElement>('[data-action="cancel-edit"]')?.click();
+  expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
+  const paragraph = root.querySelector("p");
+  expect(paragraph?.getAttribute("tabindex")).toBe("-1");
+  expect(document.activeElement).toBe(paragraph);
+});
+
+// 修正を待つ間に再読み込みする（正常系）
+test("test_attach_comments_when_reloaded_while_updating", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot();
+  const pending = deferred<undefined>();
+  const store = {
+    ...createStore([LOADED]),
+    update: vi.fn(() => pending.promise),
+  };
+  const controller = await attachComments({ root, store, docId: DOC_ID });
+  detachers.push(controller.detach);
+  const { bubble } = editFirst(root);
+  submit(bubble);
+  // 実行
+  await controller.reload();
+  // 検証
+  expect(document.querySelector(".mdmark-comment-bubble")).toBe(bubble);
+  // 実行・検証: 解決した後と、開き直した後
+  pending.resolve(undefined);
+  await vi.waitFor(() => {
+    expect(bubble.querySelector(".mdmark-comment-body")?.textContent).toBe(
+      "書き込みかけ",
+    );
+  });
+  bubble.querySelector<HTMLElement>(".mdmark-comment-close")?.click();
+  expect(
+    openBubble(root).querySelector(".mdmark-comment-body")?.textContent,
+  ).toBe("書き込みかけ");
+});

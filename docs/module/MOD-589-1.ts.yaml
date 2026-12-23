@@ -262,7 +262,6 @@ functions:
     kind: 関数
     container: src/map/structure.ts
     scope: public
-    status: planned
     summary: 'Mermaid のソースの front matter の `config.gitGraph.mainBranchName` と `%%{init: …}%%` の `gitGraph.mainBranchName` から、Git グラフの最初のブランチの名前を返却する'
     description: 両方にあるときは `%%{init}` を優先する（mermaid と同じ）。front matter を YAML として、`%%{init}` の中を JSON として読み取れないときと、キーが無いときは `undefined`。`plainMapSourceOf` と、範囲の中の map の Git グラフの読み取り（`parseAxisGrid`）が使用する
     args:

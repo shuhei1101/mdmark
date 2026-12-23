@@ -20,12 +20,12 @@ afterEach(() => {
 });
 
 /** ER 図を描いて付ける */
-const setUp = async () => {
+const setUp = async ({ mermaid = ER, data = ER_DATA } = {}) => {
   const { attachMapEr } = await loadErView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc({ markdown: mapRange({ mermaid: ER, data: ER_DATA }) }).html,
+    renderDoc({ markdown: mapRange({ mermaid, data }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
@@ -150,4 +150,53 @@ test("test_attach_map_er_when_relayout_column_tip", async () => {
   );
   expect(tip?.getAttribute("role")).toBe("tooltip");
   expect(tip?.hidden).toBe(false);
+});
+
+// 入れ子の subgraph と補足の分類を閉じたときの件数（正常系）
+test("test_attach_map_er_when_subgraph_collapsed", async () => {
+  // 準備
+  const root = await setUp({
+    mermaid: [
+      "erDiagram",
+      "  subgraph 外の枠",
+      "    顧客 {",
+      "      int id PK",
+      "    }",
+      "    subgraph 中の枠",
+      "      注文 {",
+      "        int id PK",
+      "      }",
+      "      明細 {",
+      "        int id PK",
+      "      }",
+      "    end",
+      "  end",
+      "  商品 {",
+      "    int id PK",
+      "  }",
+      "  顧客 ||--o{ 注文 : 行う",
+      "  注文 ||--|{ 明細 : 含む",
+      "  商品 ||--o{ 明細 : 指す",
+      "",
+    ].join("\n"),
+    data: JSON.stringify({
+      version: 1,
+      groups: { catalog: { title: "分類", tables: ["商品"] } },
+    }),
+  });
+  for (const [title, count] of [
+    ["中の枠", 2],
+    ["外の枠", 3],
+    ["分類", 1],
+  ] as const) {
+    // 実行
+    root
+      .querySelector<HTMLButtonElement>(`button[aria-label="${title}を閉じる"]`)
+      ?.click();
+    // 検証
+    const closed = [
+      ...root.querySelectorAll<HTMLElement>(".map-closed-group"),
+    ].find((group) => group.textContent.includes(title));
+    expect(closed?.textContent).toContain(`テーブル ${String(count)} 件`);
+  }
 });

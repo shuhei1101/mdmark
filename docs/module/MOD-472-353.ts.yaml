@@ -16,7 +16,6 @@ constants:
         item: constraints[描き換えるブロック]
         type: requires
         when: 定数 `CALLOUT_TYPES` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「描き換えるブロック」を守っているかを確認する。
-    status: planned
   - name: CODE_LINE_MARKS
     title: コードの行末のマーカー
     container: src/mdmark-style/blocks.ts
@@ -28,7 +27,6 @@ constants:
         item: constraints[コードブロック]
         type: requires
         when: 定数 `CODE_LINE_MARKS` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「コードブロック」を守っているかを確認する。
-    status: planned
   - name: STACK_MARKERS
     title: 縦に並べる範囲のマーカー
     container: src/mdmark-style/blocks.ts
@@ -40,7 +38,6 @@ constants:
         item: constraints[縦に並べる範囲]
         type: requires
         when: 定数 `STACK_MARKERS` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「縦に並べる範囲」を守っているかを確認する。
-    status: planned
 data_models:
   - name: ReplyBlock
     title: 返答のブロック
@@ -84,7 +81,6 @@ data_models:
       - name: stack
         type: '{ kind: "tabs" | "columns" | "cards" | "wide" | "view" | "compare"; sections: { title?: string; body: ReplyBlock[] }[] }'
         description: '`kind` が `stack` のとき。`title` はタブ名・2 つの文の名前（タブと 2 つの文を比べる範囲だけ）'
-    status: planned
 functions:
   - name: splitBlocks
     title: ブロックに分ける
@@ -272,7 +268,6 @@ functions:
         item: constraints[部品のオン・オフ]
         type: requires
         when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「部品のオン・オフ」を守っているかを確認する。
-    status: planned
     callees:
       - MOD-472-285#functions[parseTree]
       - MOD-472-301#functions[parseCsv]

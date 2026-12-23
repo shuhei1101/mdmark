@@ -26,7 +26,6 @@ functions:
         condition: '幅 600px の要素に、幅 900px の中身と幅 300px の中身の `div.mdmark-html`。その後、要素に `max-width: none` を付けて幅を 1000px にする（`.mdmark` の `max-width` が `--mdmark-content-width` で止めるため）'
         mock: なし（Chromium）
         expected: 付けた直後は前者だけが `is-wide` と `tabindex="0"` を持ち、幅を広げた後はどちらも持たない。削除する関数の後はどちらも持たない
-    status: planned
 lead: '埋め込んだ HTML が列より広い間だけ横にスクロールさせる処理を受け持ち、埋め込んだ HTML の幅の扱いを変えるときに参照する。'
 tags:
   - name: topic:横スクロール

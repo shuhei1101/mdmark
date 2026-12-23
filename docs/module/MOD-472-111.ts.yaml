@@ -96,7 +96,6 @@ functions:
         condition: '`docs` が `rendered`（`html` に `<h1>タイトル</h1>`）と `pureMarkdown`（`# タイトル`）を持つ中身'
         mock: なし
         expected: 埋めた JSON の `docs[0]` が `markdown` を持たず `rendered.html`・`pureMarkdown` を持ち、最上位に `includes` が無い
-    status: planned
     callees:
       - MOD-472-350#functions[hidePayload]
       - MOD-472-350#functions[hideCss]

@@ -214,7 +214,6 @@ functions:
         condition: '`type` が `bubble` で、点が `[x, y]` の定義'
         mock: なし
         expected: '`ok` が `false` で、`problems[0]` が点の形状 `[x, y, size]` を含む'
-    status: planned
 lead: '図の部品の定義の型と JSON の読み取り・構造の確認を受け持ち、図の部品の定義のキーを変えるときに参照する。'
 tags:
   - name: topic:図

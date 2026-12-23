@@ -61,7 +61,6 @@ functions:
         condition: '`env.features["text-color"]` が `false` で `[決め手]{color=blue}`'
         mock: なし
         expected: 段落の文字が `[決め手]{color=blue}`
-    status: planned
 lead: '本文の文字の色の記法を受け持ち、文字の色の記法や出力する HTML を変えるときに参照する。'
 tags:
   - name: topic:色

@@ -51,7 +51,7 @@ functions:
       type: ArchitectureDiagram
       description: 読み取り結果
     process: |-
-      1. 行ごとに、`group {ID}[({アイコン})][{名前}] [in {ID}]`・`service {ID}[({アイコン})][{名前}] [in {ID}]`・`junction {ID} [in {ID}]`・線の行（`{ID}[{group}]:{辺} [<]--[>] {辺}:{ID}[{group}]`）・`%%`・空の行に分けて読み取る。mermaid と同じく、`align row {ID} …`・`align column {ID} …`（並べた ID を配置で同じ行・列にそろえる）と、接頭辞を持つアイコンの名前（`logos:aws-lambda` など。`icon` に記載したまま持つ）も読み取る
+      1. 行ごとに、`group {ID}[({アイコン})][{名前}] [in {ID}]`・`service {ID}[({アイコン})][{名前}] [in {ID}]`・`junction {ID} [in {ID}]`・線の行（`{ID}[{group}]:{辺} [<]--[>] {辺}:{ID}[{group}]`）・`%%`・空の行に分けて読み取る。`[` の直後が引用符の `{名前}` は、`readQuotedText` で中の文字のみを名前にし（中の `[`・`]` は文字として扱う）、閉じる引用符が無い行は読み取れない行にする。閉じる引用符の直後が `]` でない（名前の一部のみを囲む）場合は、引用符を含めて記載したままの文字を名前にする。mermaid と同じく、`align row {ID} …`・`align column {ID} …`（並べた ID を配置で同じ行・列にそろえる）と、接頭辞を持つアイコンの名前（`logos:aws-lambda` など。`icon` に記載したまま持つ）も読み取る
          - 読み取れない行と、`:` を含まない 5 つのほかのアイコン・無い group を指す `in` は `map_invalid` の項目にする
          - `:` を含むアイコンの名前のうち、`lucideIconOf` の `known` が `false` のものは `map_unknown_icon` の項目にする（同じ名前は 1 件。描くときは既定のアイコン。項目の文は、flowchart の項目（モジュール構成『check.ts』の手順 8）と同じく、描けないため既定のアイコンで描いた旨と対応表にある名前の例を記載する）
     unit_tests:
@@ -85,9 +85,28 @@ functions:
         condition: '`group g(cloud)[枠の一<br>枠の二]`・`service s(server)[名前の一<br/>名前の二] in g`'
         mock: なし
         expected: '`title` と `label` が 2 行で、`problems` が空'
+      - name: test_parse_architecture_when_quoted_title
+        case: 正常
+        summary: 引用符で囲んだ名前
+        condition: "`group g(cloud)[\"公開 [外部]\"]`・`service a(server)['受付 係'] in g`・`service b(server)[\"\"]`"
+        mock: なし
+        expected: '`title` が `公開 [外部]`、`label` が `受付 係` と空の文字列で、`problems` が空'
+      - name: test_parse_architecture_when_unclosed_quote
+        case: 異常
+        summary: 閉じる引用符の無い名前
+        condition: "`service a(server)[\"受付]`・`service b(server)['受付\"]`"
+        mock: なし
+        expected: '`map_invalid` が 2 件で、service が無い'
+      - name: test_parse_architecture_when_partly_quoted
+        case: 正常
+        summary: 名前の一部のみを囲む引用符
+        condition: "`service a(server)[\"A\" (旧)]`・`service b(server)['a' と 'b']`"
+        mock: なし
+        expected: "`problems` が空で、`label` が `\"A\" (旧)` と `'a' と 'b'`"
     description: service の名前と group のタイトルは `toMultilineLabel` で改行にする
     callees:
       - MOD-1037-1#functions[toMultilineLabel]
+      - MOD-1051-1#functions[readQuotedText]
   - name: architectureToFlowchart
     title: アーキテクチャ図を構成図の入力にする
     kind: 関数

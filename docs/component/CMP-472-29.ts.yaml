@@ -110,7 +110,6 @@ refs:
     item: constraints[描けない理由の見分け方]
     type: references
     when: インターフェース定義『プレビューを開く』の制約「描けない理由の見分け方」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   出典: '文言は確認ログの決定（描けないとき・読み込み中の文言、ボタンは「リロード」）。外観と配色は [VS Code の webview の画面を React（Vite + shadcn/ui）へ移す](https://github.com/shuhei1101/mdmark/pull/342) の確認ログ（モックへの合意・描けない理由と帯の配色を VS Code のテーマの色にする）。モックは `docs/mock/pages/vscode-preview/342/shadcn/` と `docs/mock/components/panel-alert/`'
   使用する部品: shadcn/ui の `Alert`（`warning` の variant を追加する）・`Button`（`default`）・`Spinner`（`shared/components/ui/`）

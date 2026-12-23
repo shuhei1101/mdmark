@@ -9,7 +9,6 @@ constants:
     container: src/section/section.interact.ts
     summary: '`attachSections` が操作を付けたセクションの中身（`mdmark-section-body`）から、そのセクションを開くか閉じる関数を参照する。`revealTarget`・`foldAllSections` と Shift での入れ子の開閉が使用し、削除する関数が取り除く'
     value: 'new WeakMap<HTMLElement, (open: boolean) => void>()'
-    status: planned
 functions:
   - name: attachSections
     title: セクションと行の詳細に開閉を付ける
@@ -178,7 +177,6 @@ functions:
         item: constraints[コメントの箇所へ移る]
         type: requires
         when: 関数 `openEnclosing` を変えるときに、インターフェース定義『文書を描く』の制約「コメントの箇所へ移る」を守っているかを確認する。
-    status: planned
   - name: revealTarget
     title: 要素へ移る
     container: src/section/section.interact.ts
@@ -217,7 +215,6 @@ functions:
         condition: 閉じた `## A` の中の閉じた `### B` の見出しを指定し、続けて閉じたセクションの中の段落を指定する
         mock: '`Element.prototype.scrollIntoView` を記録する関数に差し替える'
         expected: 見出しを指定した後、`A`・`B` の中身が `hidden` を持たず、2 つのボタンが `aria-expanded="true"`。段落を指定したときは、段落を囲むセクションだけが開き、段落の後ろの見出しのセクションは開かない
-    status: planned
   - name: foldAllSections
     title: すべてのセクションを開閉する
     container: src/section/section.interact.ts
@@ -240,7 +237,6 @@ functions:
         condition: '`# 手引き` の中に `## 導入`（中に閉じた `### 注意`）と `## 付録`。`open: true` で呼び、次に `open: false` で呼ぶ'
         mock: なし
         expected: 1 回目の後は全てのボタンが `aria-expanded="true"`。2 回目の後は `手引き` だけが `true` で、`導入`・`注意`・`付録` は `false`
-    status: planned
 data_models:
   - name: SectionStates
     title: セクションの開閉の記録
@@ -254,7 +250,6 @@ data_models:
       - name: marker
         type: string
         description: 記録したときの中身の `data-section` の値（`open`・`closed`）
-    status: planned
 lead: 'セクションと行の詳細の開閉・入れ子のまとめた開閉・URL のアンカーでの展開を受け持ち、セクションの開閉の操作を変えるときに参照する。'
 tags:
   - name: topic:セクション

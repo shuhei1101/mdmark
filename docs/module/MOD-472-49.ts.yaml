@@ -24,7 +24,6 @@ data_models:
       - name: additionalProperties
         type: 'false'
         description: 知らない引数を拒む
-    status: planned
 constants:
   - name: ACCEPT_ALL_VALIDATOR
     title: 素通しの検証器
@@ -37,7 +36,6 @@ constants:
         item: limitations[入力の検査のエラーの文]
         type: requires
         when: 定数 `ACCEPT_ALL_VALIDATOR` を変えるときに、外部ライブラリ『MCP-SDK』の制限「入力の検査のエラーの文」に抵触しないかを確認する。
-    status: planned
 functions:
   - name: checkArguments
     title: 引数を検査する
@@ -133,7 +131,6 @@ functions:
         item: limitations[入力の検査のエラーの文]
         type: requires
         when: 関数 `checkArguments` を変えるときに、外部ライブラリ『MCP-SDK』の制限「入力の検査のエラーの文」に抵触しないかを確認する。
-    status: planned
 lead: 'MCP のツールの引数の検査を受け持ち、MCP のツールの引数を変えるときに参照する。'
 tags:
   - name: tool:mcp

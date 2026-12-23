@@ -33,7 +33,6 @@ data_models:
         item: constraints[まとめるスクリプト]
         type: requires
         when: 型 `EmbeddedModules` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「まとめるスクリプト」を守っているかを確認する。
-    status: planned
 functions:
   - name: prepareModules
     title: 埋めたモジュールを用意する
@@ -99,7 +98,6 @@ functions:
       - MOD-472-204#functions[setEmbeddedLibraries]
       - MOD-472-143#functions[setEmbeddedMermaid]
       - MOD-472-159#functions[setPartModuleLoader]
-    status: planned
 lead: '書き出した HTML に埋めたモジュールの URL と拡張の登録を受け持ち、書き出した HTML を開いたときの振る舞いを変えるときに参照する。'
 tags:
   - name: topic:ナビゲーション

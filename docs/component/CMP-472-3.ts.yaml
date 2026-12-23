@@ -48,7 +48,6 @@ refs:
     item: constraints[文書のキーで状態を保つ]
     type: references
     when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: '`<details class="mdmark-collapsible"><summary>{title}</summary>{html}</details>`。タブ・ステップの `collapse` と同じ部品を使用する。モックは `docs/mock/components/details-range/`'
 tags:

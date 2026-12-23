@@ -31,7 +31,6 @@ functions:
         condition: '`{`・`    a`・`        b`・`}`'
         mock: なし
         expected: '`[0, 1, 2, 0]`'
-    status: planned
   - name: foldLinesOf
     title: 畳む行の数を決める
     container: src/code-block/code-fold.logic.ts
@@ -59,7 +58,6 @@ functions:
         condition: '`[0, 1, undefined, 0]`'
         mock: なし
         expected: '`[1, undefined, undefined, undefined]`'
-    status: planned
   - name: hiddenLinesOf
     title: 隠す行を決める
     container: src/code-block/code-fold.logic.ts
@@ -87,7 +85,6 @@ functions:
         condition: 同じ `foldLines` と `folded` が `[true, true, false, false]`
         mock: なし
         expected: '`{1, 2, 3}`'
-    status: planned
   - name: guideRangeOf
     title: 縦線を濃くする範囲を決める
     container: src/code-block/code-fold.logic.ts
@@ -121,7 +118,6 @@ functions:
         condition: 同じ `indents`・`foldLines` で `index` が 0
         mock: なし
         expected: '`undefined`'
-    status: planned
 lead: 'コードの行のインデントのレベル・畳む行の数・隠す行・縦線の範囲の計算を受け持ち、コードの行の畳み方を変えるときに参照する。'
 tags:
   - name: action:操作

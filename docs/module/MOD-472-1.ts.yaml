@@ -55,7 +55,6 @@ data_models:
         item: tables[templates]
         type: requires
         when: 型 `TemplateEntry` を変えるときに、ER 図『CSSのテンプレート』のテーブル「templates」と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
   - name: TemplatesIndex
     title: テンプレートの索引
     container: src/plugin/templates.ts
@@ -73,7 +72,6 @@ data_models:
       - to: ER-472-1
         type: requires
         when: 型 `TemplatesIndex` を変えるときに、ER 図『CSSのテンプレート』と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
   - name: ListedTemplate
     title: 一覧の行
     container: src/plugin/templates.ts
@@ -93,7 +91,6 @@ data_models:
       - name: path
         type: string
         description: CSS の絶対パス
-    status: planned
 constants:
   - name: TEMPLATES_SUBDIR
     title: テンプレートのフォルダ
@@ -106,21 +103,18 @@ constants:
         item: constraints[テンプレートのフォルダ]
         type: requires
         when: 定数 `TEMPLATES_SUBDIR` を変えるときに、インターフェース定義『CSSのテンプレートの一覧を返却する』の制約「テンプレートのフォルダ」を守っているかを確認する。
-    status: planned
   - name: TEMPLATES_INDEX_FILE
     title: 索引のファイル名
     container: src/plugin/templates.ts
     usecase: 共通
     summary: テンプレートのフォルダの索引のファイル名
     value: templates.yaml
-    status: planned
   - name: TEMPLATES_SCHEMA_VERSION
     title: 索引のバージョン
     container: src/plugin/templates.ts
     usecase: 共通
     summary: 記載する索引の `schema` の値
     value: '1'
-    status: planned
   - name: TEMPLATE_NAME_PATTERN
     title: 名前に使用できる文字
     container: src/plugin/templates.ts
@@ -132,7 +126,6 @@ constants:
         item: tables[templates].columns[name]
         type: requires
         when: 定数 `TEMPLATE_NAME_PATTERN` を変えるときに、ER 図『CSSのテンプレート』にあるテーブル「templates」のカラム `name` と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
 functions:
   - name: resolveTemplatesDir
     title: テンプレートのフォルダを決める
@@ -169,7 +162,6 @@ functions:
         expected: '`/x/mdmark/templates/css`'
     callees:
       - MOD-472-116#functions[resolveSettingsPath]
-    status: planned
   - name: validateTemplatesIndex
     title: 索引を検査する
     kind: 関数
@@ -218,7 +210,6 @@ functions:
         expected: 文に `templates[1].name` が入る
     callees:
       - LIB-472-4#
-    status: planned
   - name: readTemplatesIndex
     title: 索引を読み込む
     kind: 関数
@@ -262,7 +253,6 @@ functions:
     callees:
       - '#functions[validateTemplatesIndex]'
       - LIB-472-36#
-    status: planned
   - name: listTemplates
     title: テンプレートを一覧する
     kind: 関数
@@ -296,7 +286,6 @@ functions:
       - to: IF-472-1
         type: requires
         when: 関数 `listTemplates` を変えるときに、インターフェース定義『CSSのテンプレートの一覧を返却する』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: writeTemplatesIndex
     title: 索引を書き込む
     kind: 関数
@@ -326,7 +315,6 @@ functions:
         condition: 行 1 つの索引
         mock: なし（一時フォルダ）
         expected: '`readTemplatesIndex` が同じ索引を返却し、フォルダに `.tmp` が無い'
-    status: planned
   - name: addTemplate
     title: テンプレートを登録する
     kind: 関数
@@ -411,7 +399,6 @@ functions:
       - to: IF-472-2
         type: requires
         when: 関数 `addTemplate` を変えるときに、インターフェース定義『CSSのテンプレートを登録する』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: applyTemplate
     title: テンプレートを配置する
     kind: 関数
@@ -510,7 +497,6 @@ functions:
       - to: IF-472-3
         type: requires
         when: 関数 `applyTemplate` を変えるときに、インターフェース定義『CSSのテンプレートを配置する』の入出力と制約を満たすかを確認する。
-    status: planned
 notes:
   ディレクトリ: |-
     ```tree

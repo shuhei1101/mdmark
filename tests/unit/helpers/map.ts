@@ -750,3 +750,162 @@ export const AXIS_GRID_LINE_BREAKS = {
     '  a -- "線の一<br>線の二" --> b',
   ].join("\n"),
 } as const;
+
+/** 改行を持たない日本語 40 文字の名前（モック `docs/mock/refs/1052/assets/samples.js` の `LONG` と同じ） */
+export const LONG_NAME =
+  "利用者の登録から初回の請求が確定するまでの手続きをまとめて受け持つ処理のまとまり";
+
+/** 入れ子のブロックの ID に使用する、英数字の長い名前 */
+export const LONG_BLOCK_NAME =
+  "feature-customer-onboarding-and-billing-confirmation";
+
+/** 長いタグ */
+export const LONG_TAG = "2026 年度の第 1 回目の公開で利用者へ案内した版";
+
+/** 長い文字を持つ map の図（モック `docs/mock/components/map-long-text/` の見本。`name` は長い文字を入れる要素の文字） */
+export const LONG_TEXT_MAPS = {
+  flowchart: (name: string): string => `flowchart LR
+  subgraph g1["${name}"]
+    direction TB
+    a[受付] --> b[審査]
+  end
+  subgraph g2[請求]
+    c[請求書の作成]
+  end
+  b --> c
+  c -->|差し戻す| a
+`,
+  state: (name: string): string => `stateDiagram-v2
+  [*] --> 受付
+  state "${name}" as work {
+    審査 --> 承認
+  }
+  受付 --> 審査
+`,
+  class: (name: string): string => `classDiagram
+  namespace ${name} {
+    class 契約
+    class 請求
+  }
+  契約 --> 請求
+`,
+  architecture: (name: string): string => `architecture-beta
+  group app(cloud)[${name}]
+  service api(server)[API] in app
+  service db(database)[DB] in app
+  api:R -- L:db
+`,
+  c4: (name: string): string => `C4Context
+  System_Boundary(b1, "${name}") {
+    System(api, "API", "請求を受け付ける")
+  }
+  Person(user, "利用者", "登録する")
+  Rel(user, api, "登録する")
+`,
+  gitGraph: (name: string): string => `gitGraph
+  commit id: "c1"
+  commit id: "c2" tag: "${name === LONG_NAME ? LONG_TAG : "v1.0"}"
+  branch ${name}
+  commit id: "c3"
+  commit id: "c4" tag: "v1.1"
+  checkout main
+  commit id: "c5"
+  merge ${name}
+`,
+  journey: (name: string): string => `journey
+  section ${name}
+    登録する: 4: 利用者
+    確認する: 3: 利用者
+  section 請求
+    請求書を受け取る: 5: 利用者
+`,
+  gantt: (name: string): string => `gantt
+  dateFormat YYYY-MM-DD
+  section ${name}
+    審査 :a1, 2026-05-01, 1d
+  section 請求
+    請求書の作成 :a2, after a1, 6d
+`,
+  timeline: (name: string): string => `timeline
+  section ${name}
+    4月 : 登録
+  section 請求
+    5月 : 請求書
+  section 準備中
+    6月 : 確認
+  section 要件定義
+    7月 : 確認
+  section 初回の請求
+    8月 : 確認
+`,
+  block: (name: string): string => `block-beta
+  columns 3
+  block:${name}
+    columns 2
+    a["受付"] b["審査"]
+  end
+  c["請求"]
+`,
+} as const;
+
+/** 矢じりの無い線と、対になる矢印と、端に丸・× を付ける線を持つ構成図 */
+export const HEADLESS_FLOW = `flowchart LR
+  A[受付] --- B[確認]
+  A -.- C[保管]
+  A === D[記録]
+  B ---|線| E[通知]
+  B -- 文 --- F[集計]
+  C -. 点線 .- G[控え]
+  D == 太線 === H[台帳]
+  E --> I[送信]
+  F -.-> J[予定]
+  G ==> K[正本]
+  H <--> L[照合]
+  I --o M[完了]
+  J --x N[中止]
+`;
+
+/** 矢じりの無い線と矢印を 1 本ずつ持つブロック図 */
+export const HEADLESS_BLOCK = `block-beta
+  columns 3
+  a["受付"] b["確認"] c["記録"]
+  a --- b
+  b --> c
+`;
+
+/** 入れ子の `subgraph` を持つ ER 図 */
+export const ER_SUBGRAPH = `erDiagram
+  subgraph 外の枠
+    顧客 {
+      int id PK
+    }
+    subgraph 中の枠
+      注文 {
+        int id PK
+      }
+      明細 {
+        int id PK
+      }
+    end
+  end
+  支払い {
+    int id PK
+  }
+  入金 {
+    int id PK
+  }
+  設定 {
+    int id PK
+  }
+  顧客 ||--o{ 注文 : 行う
+  注文 ||--|{ 明細 : 含む
+  注文 ||--o{ 支払い : 受ける
+  支払い ||--o{ 入金 : 持つ
+`;
+
+/** `ER_SUBGRAPH` の補足（枠の外の 2 つのテーブルの分類「記録」） */
+export const ER_SUBGRAPH_DATA = `{
+  "version": 1,
+  "groups": {"記録": {"title": "記録", "tables": ["支払い", "入金"]}}
+}
+`;

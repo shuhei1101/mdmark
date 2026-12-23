@@ -16,7 +16,6 @@ data_models:
         item: settings[serve.launcher]
         type: requires
         when: 型 `Launcher` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.launcher` と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: LauncherSetting
     title: 起動の方法の設定
     container: src/plugin/setup/paths.ts
@@ -28,7 +27,6 @@ data_models:
         item: settings[serve.launcher]
         type: requires
         when: 型 `LauncherSetting` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.launcher` と、キー・既定・許す値が一致するかを確認する。
-    status: planned
 classes:
   - name: SetupError
     title: setup.js の誤り
@@ -37,7 +35,6 @@ classes:
     container: src/plugin/setup/paths.ts
     usecase: 端末の状態を調べる
     summary: '`setup.js` のサブコマンドの誤り。`exitCode`（1・2・3）を `setup.js` の終了コードにする'
-    status: planned
 constants:
   - name: DEFAULT_SESSION_NAME
     title: 既定の tmux のセッション名
@@ -50,7 +47,6 @@ constants:
         item: settings[serve.tmuxSession]
         type: requires
         when: 定数 `DEFAULT_SESSION_NAME` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.tmuxSession` と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: DEFAULT_UNIT_NAME
     title: 既定の unit の名前
     container: src/plugin/setup/paths.ts
@@ -62,14 +58,12 @@ constants:
         item: settings[serve.systemdUnit]
         type: requires
         when: 定数 `DEFAULT_UNIT_NAME` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.systemdUnit` と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: SERVE_LOG_FILE
     title: 常駐サーバーのログのファイル名
     container: src/plugin/setup/paths.ts
     usecase: 常駐サーバーを起動する
     summary: 状態の配置場所の下のログのファイル名
     value: serve.log
-    status: planned
 functions:
   - name: resolveSetupPaths
     title: 端末のパスを決める
@@ -118,7 +112,6 @@ functions:
         item: settings
         type: requires
         when: 関数 `resolveSetupPaths` を変えるときに、設定の設計書『Claude Code プラグイン』の設定と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: readSessionName
     title: セッション名を読み込む
     kind: 関数
@@ -155,7 +148,6 @@ functions:
         item: settings[serve.tmuxSession]
         type: requires
         when: 関数 `readSessionName` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.tmuxSession` と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: readUnitName
     title: unit の名前を読み込む
     kind: 関数
@@ -186,7 +178,6 @@ functions:
         item: settings[serve.systemdUnit]
         type: requires
         when: 関数 `readUnitName` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.systemdUnit` と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: readLauncherSetting
     title: 起動の方法の設定を読み込む
     kind: 関数
@@ -217,7 +208,6 @@ functions:
         item: settings[serve.launcher]
         type: requires
         when: 関数 `readLauncherSetting` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.launcher` と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: resolveUnitPath
     title: unit のファイルのパスを決める
     kind: 関数
@@ -252,7 +242,6 @@ functions:
         item: limitations
         type: requires
         when: 関数 `resolveUnitPath` を変えるときに、外部ライブラリ『systemd』の制限に抵触しないかを確認する。
-    status: planned
   - name: readYamlFile
     title: YAML のファイルを読み込む
     kind: 関数
@@ -280,7 +269,6 @@ functions:
         item: exceptions
         type: requires
         when: 関数 `readYamlFile` を変えるときに、インターフェース定義『端末の状態を調べる』の例外の条件とメッセージに合うかを確認する。
-    status: planned
 tags:
   - name: topic:セットアップ
     main: true

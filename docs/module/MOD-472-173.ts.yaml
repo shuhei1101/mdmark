@@ -38,7 +38,6 @@ constants:
         value: '120'
       - key: dragThreshold
         value: '4'
-    status: planned
 functions:
   - name: fitScale
     title: 全体が収まる倍率
@@ -129,7 +128,6 @@ functions:
         condition: '`[0, 0]`'
         mock: なし
         expected: '`max` が `min` より大きく、`step` が 0 より大きい'
-    status: planned
   - name: stackSeries
     title: 系列を積み上げる
     container: src/diagram/geometry.ts
@@ -151,7 +149,6 @@ functions:
         condition: '`[[3, 1], [4, -2], [-1, 2]]`'
         mock: なし
         expected: '`[[{0, 3}, {0, 1}], [{3, 7}, {0, -2}], [{0, -1}, {1, 3}]]`'
-    status: planned
   - name: clampDiagramHeight
     title: 表示する枠の高さを範囲に収める
     container: src/diagram/geometry.ts
@@ -173,7 +170,6 @@ functions:
         condition: '`height` が `50`・`400.6`・`3000`'
         mock: なし
         expected: '`120`・`401`・`3000`'
-    status: planned
 lead: '収まる倍率・線の飛び越えの弧・重なる線のずらし・軸の刻みの計算を受け持ち、図の配置の計算を変えるときに参照する。'
 tags:
   - name: topic:図

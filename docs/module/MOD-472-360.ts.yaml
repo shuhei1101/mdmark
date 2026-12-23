@@ -11,14 +11,12 @@ constants:
     usecase: 共通
     summary: リポジトリの直下からの mdmark-style の結合テストのフォルダ
     value: tests/integration/ClaudeCodeプラグイン/mdmark-style
-    status: planned
   - name: PLUGIN_DIR
     title: ビルドしたプラグイン
     container: scripts/test-mdmark-style.ts
     usecase: 共通
     summary: リポジトリの直下からの配るプラグインのフォルダ
     value: mdmark-style
-    status: planned
 functions:
   - name: stagePluginTests
     title: テストをプラグインの横に並べる
@@ -86,7 +84,6 @@ functions:
       4. 一時フォルダを削除して終了コードを返却する
     callees:
       - '#functions[stagePluginTests]'
-    status: planned
 notes:
   実行する場所: 結合テストは `npm run build` の後に `npm run test:mdmark-style` で実行する。`claude plugin test` は Claude Code のエンジンを使用するため vitest の結合テストとは分け、`vitest.config.ts` の対象から `tests/integration/ClaudeCodeプラグイン/mdmark-style/` を除く
 tags:

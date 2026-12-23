@@ -51,7 +51,6 @@ args:
     type: string
     default: 今の値を写す
     description: 今の値を写すボタンの、アイコンの後ろに描く文言。ボタンのスクリーンリーダー向けの名前もこの文言になる。HTML の特殊文字はエスケープして描く
-    status: implemented
 events:
   - name: 値を変える
     when: スライダーを動かすか、フォーカスして矢印キーを押す
@@ -73,7 +72,6 @@ accessibility:
     - コピーした結果は `role="status"` に出し、色とアイコンと文言で伝える
     - 写せなかった JSON の `pre` は `tabindex="0"` と `aria-label="写す JSON"` を持つ
     - 写すボタンは `aria-label` を付けず、ボタンの文字（`copyLabel`）をスクリーンリーダー向けの名前にする
-status: planned
 test_file: tests/integration/lib/param.story.test.ts
 tags:
   - name: topic:部品

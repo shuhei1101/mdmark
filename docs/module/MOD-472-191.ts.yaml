@@ -11,7 +11,6 @@ data_models:
     role: DTO
     summary: ブロックの色分けのために取り出した結果
     description: '`{ kind: "pair"; before: string; after: string } | { kind: "single" } | { kind: "failed" }`。`pair` は 2 番目（前）と 1 番目（後）のリビジョンの Markdown、`single` はリビジョンが 1 つ以下、`failed` は一覧か本文を取り出せなかった'
-    status: planned
   - name: BlockRange
     title: ブロックの行の範囲
     container: src/diff/blocks.ts
@@ -31,7 +30,6 @@ data_models:
       - name: end
         type: number
         description: 次のブロックの `data-source-line` の 1 つ前。最後のブロックは文書の最後の行
-    status: planned
 functions:
   - name: loadDiffPair
     title: 比べる 2 つの本文を取り出す
@@ -92,7 +90,6 @@ functions:
         item: constraints[差分の取り出し元]
         type: requires
         when: 関数 `loadDiffPair` を変えるときに、インターフェース定義『文書を描く』の制約「差分の取り出し元」を守っているかを確認する。
-    status: planned
   - name: collectBlockRanges
     title: ブロックに分ける
     container: src/diff/blocks.ts
@@ -123,7 +120,6 @@ functions:
         item: constraints[描いた文書のブロックの色分け]
         type: requires
         when: 関数 `collectBlockRanges` を変えるときに、インターフェース定義『文書を描く』の制約「描いた文書のブロックの色分け」を守っているかを確認する。
-    status: planned
   - name: colorDiffBlocks
     title: ブロックを色分けする
     container: src/diff/blocks.ts
@@ -244,7 +240,6 @@ functions:
         item: constraints[フロントマターの色分け]
         type: requires
         when: 関数 `colorDiffBlocks` を変えるときに、インターフェース定義『文書を描く』の制約「フロントマターの色分け」を守っているかを確認する。
-    status: planned
   - name: pairSideBySide
     title: 左右に並べる行にする
     container: src/diff/blocks.ts
@@ -280,7 +275,6 @@ functions:
         item: constraints[左右に並べる差分]
         type: requires
         when: 関数 `pairSideBySide` を変えるときに、インターフェース定義『文書を描く』の制約「左右に並べる差分」を守っているかを確認する。
-    status: planned
   - name: isRewrite
     title: 書き換えかを見分ける
     container: src/diff/blocks.ts
@@ -319,7 +313,6 @@ functions:
         item: constraints[書き換えと入れ替えの見分け]
         type: requires
         when: 関数 `isRewrite` を変えるときに、インターフェース定義『文書を描く』の制約「書き換えと入れ替えの見分け」を守っているかを確認する。
-    status: planned
 lead: '比べる 2 つの本文の取り出しと、描いた文書のブロックの色分けを受け持ち、差分のブロックの色分けを変えるときに参照する。'
 tags:
   - name: topic:差分

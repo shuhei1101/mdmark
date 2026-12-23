@@ -236,7 +236,7 @@ test("test_error_when_output_unwritable", async () => {
   expect(await readFile(join(dir, "dist"), "utf8")).toBe("ファイル\n");
 });
 
-// 設定の aliases の YAML から作ったエイリアスを埋め、まとめた全ての文書で有効にしる（正常系（エイリアスを読み込む））
+// 設定の aliases の YAML から作ったエイリアスを埋め、まとめた全ての文書で有効にする（正常系（エイリアスを読み込む））
 test("test_normal_when_aliases", async () => {
   // 準備
   const dir = await createTempDir();

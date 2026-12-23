@@ -55,7 +55,6 @@ functions:
         item: constraints[カードの格子]
         type: requires
         when: 関数 `buildCardGrid` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「カードの格子」を守っているかを確認する。
-    status: planned
 lead: 'カードの格子のマーカーの中のリストを部品にするコアルールを受け持ち、カードの格子の記法を変えるときに参照する。'
 tags:
   - name: topic:カード

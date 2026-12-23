@@ -16,7 +16,6 @@ data_models:
       - name: projectDir
         type: string
         description: 引数の `project_dir`。相対パスの引数と設定ファイルの探索の基準
-    status: planned
   - name: ToolDefinition
     title: ツールの定義
     container: src/plugin/tools.ts
@@ -36,7 +35,6 @@ data_models:
       - name: annotations
         type: '{ readOnlyHint: true } | { readOnlyHint: false; destructiveHint: boolean }'
         description: '`tools/list` に出すツールの annotations。全てのツールが持ち、インターフェース定義の `read_only`・`destructive` から導く。`check` と `list_templates` は `{ readOnlyHint: true }`、ほかは `{ readOnlyHint: false, destructiveHint: true }`。説明はプロンプトファイルが持ち、ツールの定義は持たない'
-    status: planned
   - name: ToolOutput
     title: ツールの処理の結果
     container: src/plugin/tools.ts
@@ -47,7 +45,6 @@ data_models:
       - name: json
         type: Record<string, unknown>
         description: JSON の文字列にして 1 つのテキストで返却する値（`export_html`・`build_site`・`check`）
-    status: planned
   - name: ServerRoots
     title: サーバーの読み込む場所
     container: src/plugin/tools.ts
@@ -58,7 +55,6 @@ data_models:
       - name: distDir
         type: string
         description: 書き出しに埋める配布物のフォルダ（`{パッケージの直下}/dist`）
-    status: planned
 constants:
   - name: TOOLS
     title: ツールの一覧
@@ -87,7 +83,6 @@ constants:
       - key: export_markdown
         value: file（必須）・out・config（文字列）
         description: '`mdmark export-markdown` と同じ処理で文書を純粋な Markdown と SVG に書き出し、`out`・`images`・`warnings` を返却する'
-    status: planned
     description: どのツールも引数の `project_dir` を必須にし、`project_dir` は `inputSchema` に含めない
   - name: PROJECT_DIR_ARG
     title: 作業のフォルダの引数
@@ -99,7 +94,6 @@ constants:
       - to: IF-472-5
         type: requires
         when: 定数 `PROJECT_DIR_ARG` を変えるときに、インターフェース定義『作業のフォルダを引数に入れる』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: PROJECT_DIR_ERROR_MESSAGE
     title: 作業のフォルダが無いときの文
     container: src/plugin/tools.ts
@@ -111,7 +105,6 @@ constants:
         item: exceptions[ツールのエラー（作業のフォルダが無い）]
         type: requires
         when: 定数 `PROJECT_DIR_ERROR_MESSAGE` を変えるときに、インターフェース定義『点検する』の例外「ツールのエラー（作業のフォルダが無い）」の条件とメッセージに合うかを確認する。
-    status: planned
 functions:
   - name: callTool
     title: ツールを呼ぶ
@@ -188,7 +181,6 @@ functions:
         item: constraints[ツールのログ]
         type: requires
         when: 関数 `callTool` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の制約「ツールのログ」を守っているかを確認する。
-    status: planned
   - name: runExportHtml
     title: 文書を HTML に書き出す（export_html）
     kind: 関数
@@ -243,7 +235,6 @@ functions:
       - to: IF-472-9
         type: requires
         when: 関数 `runExportHtml` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: runBuildSite
     title: 複数の文書を 1 枚にまとめる（build_site）
     kind: 関数
@@ -298,7 +289,6 @@ functions:
       - to: IF-472-13
         type: requires
         when: 関数 `runBuildSite` を変えるときに、インターフェース定義『複数の文書を1枚のHTMLにまとめる』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: runCheckTool
     title: 点検する（check）
     kind: 関数
@@ -362,7 +352,6 @@ functions:
       - to: IF-472-10
         type: requires
         when: 関数 `runCheckTool` を変えるときに、インターフェース定義『点検する』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: runListTemplates
     title: CSS のテンプレートの一覧を返却する（list_templates）
     kind: 関数
@@ -393,7 +382,6 @@ functions:
       - to: IF-472-1
         type: requires
         when: 関数 `runListTemplates` を変えるときに、インターフェース定義『CSSのテンプレートの一覧を返却する』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: runAddTemplate
     title: CSS のテンプレートを登録する（add_template）
     kind: 関数
@@ -437,7 +425,6 @@ functions:
       - to: IF-472-2
         type: requires
         when: 関数 `runAddTemplate` を変えるときに、インターフェース定義『CSSのテンプレートを登録する』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: runApplyTemplate
     title: CSS のテンプレートを配置する（apply_template）
     kind: 関数
@@ -481,7 +468,6 @@ functions:
       - to: IF-472-3
         type: requires
         when: 関数 `runApplyTemplate` を変えるときに、インターフェース定義『CSSのテンプレートを配置する』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: runExportMarkdown
     title: Markdown に書き出すツールを実行する
     container: src/plugin/tools.ts
@@ -505,7 +491,6 @@ functions:
       - to: IF-472-50
         type: requires
         when: 関数 `runExportMarkdown` を変えるときに、インターフェース定義『文書をMarkdownに書き出す』の入出力と制約を満たすかを確認する。
-    status: planned
     unit_tests:
       - name: test_run_export_markdown_tool
         case: 正常

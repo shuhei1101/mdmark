@@ -138,7 +138,6 @@ subsystems:
     role: Markdown の表示に使用する JavaScript と CSS をビルドして配り、同じバージョンの CLI で文書を 1 枚の HTML に書き出す
     runtime: TypeScript 7
     runs_on: 利用側のページを開いたブラウザ（`mount`・`render`）と、利用側の Node の処理（`render`）と、文書の作成者の手元の Node 24（CLI の `dist/cli.js`。`npx github:shuhei1101/mdmark#v{バージョン}` で入れ、実行時の依存の yaml と esbuild を `dependencies` から読み込む。`mdmark serve` は 127.0.0.1 で Claude Code プラグインの MCP サーバーとして常駐する）
-    status: planned
   - name: VS Code 拡張機能
     scope: vscode
     role: VS Code で開いている Markdown を、jsDelivr から読み込んだ配布物の `mount` で Webview に描き、HTML に書き出す。mdmark の配布物は同梱しない
@@ -148,14 +147,12 @@ subsystems:
       - to: IF-472-22
         type: references
         when: サブシステム「VS Code 拡張機能」を変えるときに、インターフェース定義『プレビューを開く』の記載と、連携の内容が一致するかを確認する。
-    status: planned
   - name: Claude Code プラグイン
     scope: claude-code-plugin
     role: Claude Code に、記載する前に dev-docs でガイドを参照し記載した後に点検する順序を MCP の instructions で示し、書き出し・まとめ・点検を MCP のツールで呼ばせる。`.mark.md` の記載と mdmark で記載する指示では、フックが記法のルールの参照をセッションに 1 回案内する。MCP のツールは、ライブラリ本体の CLI の `mdmark serve` が常駐の HTTP サーバーとして返却する
     runtime: TypeScript 7（Node 24）
     runs_on: 文書の作成者の手元の Claude Code が、プラグインのキャッシュの `plugin/` から `node` で起動するフックと、`.mcp.json` の URL へ HTTP でつなぐ `mdmark serve` の MCP サーバー（文書の作成者が `npx github:shuhei1101/mdmark#v{バージョン} serve` で起動しておく）
     reason: Claude Code のバージョンと仕様に依る部分を、ブラウザと Node で動くライブラリ本体と分けて確認する
-    status: planned
   - name: mdmark-style
     scope: mdmark-style
     role: Claude Code の返答と利用者の発言を、描く前に mdmark の共通スタイルの部品の木（表・注意書き・見出し・コードブロック・開閉の範囲・用語のマーカー）に描き換え、SessionStart でマーカーの記載方法をモデルへ送信する。記法の解釈と用語の照合はライブラリ本体の関数をまとめて使用し、MCP は持たない
@@ -172,7 +169,6 @@ subsystems:
       - to: IF-472-47
         type: references
         when: サブシステム「mdmark-style」を変えるときに、インターフェース定義『マーカーの記載方法を注入する』の記載と、連携の内容が一致するかを確認する。
-    status: planned
 lead: mdmark の配布物が、開発者のビルドから利用側のページへ届くまでの全体構成。
 external_systems:
   - name: jsDelivr
@@ -181,7 +177,6 @@ external_systems:
     protocol: HTTPS
     detail: API-472-2#
     cost: 無料。1 ファイル 20MB まで
-    status: planned
     notes:
       事前確認: 否。ライブラリ本体は実行時に jsDelivr を呼ばない。
   - name: 外部ライブラリのモジュール
@@ -189,7 +184,6 @@ external_systems:
     direction: 受信のみ
     protocol: ブラウザの動的 `import()`（HTTPS。URL はページの `document.baseURI` を基準に解決する）
     cost: 無料。マーカーの無い文書では要求が 0 件
-    status: planned
     refs:
       - to: IF-472-35
         item: constraints[外部ライブラリの読み込み]
@@ -213,7 +207,6 @@ external_systems:
       - to: IF-805-1
         type: references
         when: 外部システム「GitHub Actions と GitHub Releases」を変えるときに、インターフェース定義『developの配布物を再作成する』の記載と、連携の内容が一致するかを確認する。
-    status: planned
   - name: Visual Studio Marketplace
     purpose: '`vscode-v*` のタグのワークフローが、Release に添えた .vsix を拡張機能 `ShuheiNishikawa.mdmark-vscode` の新規のバージョンとして公開し、文書の作成者の VS Code へ更新を届ける'
     direction: 送信のみ
@@ -224,7 +217,6 @@ external_systems:
       - to: IF-472-23
         type: references
         when: 外部システム「Visual Studio Marketplace」を変えるときに、インターフェース定義『拡張機能の配布物を作る』の記載と、連携の内容が一致するかを確認する。
-    status: planned
     notes:
       事前確認: '済。[PoC: GitHub Actions の OIDC トークンを Marketplace のトークンに交換する](https://github.com/shuhei1101/mdmark/pull/555) で、ブランチへの push で動かした `vscode-release.yml` が vsce 4.1.1 の `getOIDCCredential` でトークンを交換できることを 2026-11-14 に確認した。公開は最初のタグで確認する'
   - name: VS Code
@@ -238,7 +230,6 @@ external_systems:
         item: requirements[対応する VS Code のバージョン]
         type: references
         when: 外部システム「VS Code」を変えるときに、非機能要件の要件「対応する VS Code のバージョン」が定める値と一致するかを確認する。
-    status: planned
   - name: Claude Code
     purpose: マーケットプレイスからプラグインを入れ、常駐の MCP サーバーへ HTTP でつないで instructions を受け取り、ツールを呼ぶ。ツールの呼び出しの前に PreToolUse のフックを、利用者の発言の処理の前と会話の圧縮の前に UserPromptSubmit・PreCompact のフックを実行する
     direction: 双方向
@@ -249,7 +240,6 @@ external_systems:
       - to: IF-472-4
         type: references
         when: 外部システム「Claude Code」を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の記載と、連携の内容が一致するかを確認する。
-    status: planned
   - name: dev-docs
     purpose: Claude Code が、mdmark のクローンを登録した配信元 `mdmark` から、ガイドのページを `search_docs` で参照する。mdmark のプラグインと MCP サーバーは dev-docs を呼ばず、端末の設定も書き換えない
     direction: 受信のみ
@@ -260,7 +250,6 @@ external_systems:
       - to: SC-472-15
         type: references
         when: 外部システム「dev-docs」を変えるときに、シナリオ『ガイドを参照する』の記載と、連携の内容が一致するかを確認する。
-    status: planned
     notes:
       事前確認: 否。mdmark の処理は dev-docs を呼ばない。E2E は一時フォルダの端末の設定で起動した dev-docs で確認する
   - name: npm の registry

@@ -33,7 +33,6 @@ functions:
         item: functions[renderDiagramTip]
         type: references
         when: 関数 `renderHintMarkup` を変えるときに、モジュール構成『diagram.part.ts』の関数 `renderDiagramTip` の引数・戻り値と矛盾しないかを確認する。
-    status: planned
 lead: '埋め込んだ HTML のヒントのマーカーと中身の付与を受け持ち、ヒントの出し方を変えるときに参照する。'
 tags:
   - name: topic:図

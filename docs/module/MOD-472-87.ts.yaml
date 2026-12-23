@@ -27,7 +27,6 @@ functions:
     returns:
       type: Server
       description: 待ち受けを始めていない `node:http` のサーバー
-    status: planned
 lead: '配布物と registry の代役の配信を受け持ち、拡張機能の結合テストの代役を変えるときに参照する。'
 tags:
   - name: topic:ci

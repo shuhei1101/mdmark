@@ -9,13 +9,11 @@ constants:
     container: src/html-scripts.ts
     summary: 書き出した HTML の起動の処理が入れる、範囲のコードの文字から既定のエクスポートを返却する関数を参照する表。既定は `undefined`
     value: undefined
-    status: planned
   - name: HTML_SCRIPTS_REGISTRY
     title: 範囲の関数の受け取りの鍵
     container: src/html-scripts.ts
     summary: '`script` 要素が包んだ関数を指定する、`window` の鍵の名前。動かす間だけ配置し、終えたら削除する'
     value: '"__mdmarkHtmlScript"'
-    status: planned
   - name: TRANSPILE_OPTIONS
     title: 範囲のコードの変換の設定
     container: src/html-scripts.ts
@@ -26,7 +24,6 @@ constants:
         item: catalogs[API].entries[transform]
         type: references
         when: 定数 `TRANSPILE_OPTIONS` を変えるときに、外部ライブラリ『@babel/standalone』にある一覧「API」の項目「transform」の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
 functions:
   - name: runHtmlScripts
     title: 範囲のスクリプトを動かす
@@ -113,7 +110,6 @@ functions:
         condition: '`isCurrent` が `false` を返却する'
         mock: 同上
         expected: 関数が呼ばれない
-    status: planned
   - name: loadTranspiler
     title: 変換のライブラリを読み込む
     container: src/html-scripts.ts
@@ -142,7 +138,6 @@ functions:
         condition: 空のモジュール
         mock: '`importModule` が `{}` を返却する'
         expected: '`Error` で拒否する'
-    status: planned
   - name: wrapRangeScript
     title: 範囲のコードを包む
     container: src/html-scripts.ts
@@ -165,7 +160,6 @@ functions:
         condition: '`exports.default = () => "</script>" // 末尾`、`index` が 2'
         mock: なし
         expected: 戻りを `new Function` なしに評価できる構造で、`HTML_SCRIPTS_REGISTRY` の鍵と `2` を含み、`</script` を含まない
-    status: planned
   - name: setEmbeddedHtmlScripts
     title: 埋めた範囲の関数を入れる
     container: src/html-scripts.ts
@@ -181,7 +175,6 @@ functions:
     returns:
       type: void
       description: なし
-    status: planned
 lead: '埋め込んだ HTML の範囲のスクリプトの変換と実行を受け持ち、範囲のスクリプトの動かし方を変えるときに参照する。'
 tags:
   - name: action:描画

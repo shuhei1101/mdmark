@@ -37,7 +37,6 @@ functions:
         condition: '`tree` の `key`・`type`・`required`・`default` が `キー`・`型`・`必須`・`既定` の列の表。`features.table` は `bool`・`✓`・`true`、`aliases[].type` は `ref \| custom`'
         mock: なし
         expected: '`mdmark-type-badge` の `data-type="bool"`、`ref`・`custom` の `mdmark-type-chip` があり、`必須` の `th` が無く、`features.table` の行だけに `mdmark-tree-required`、`<span class="mdmark-tree-default">true</span>` がある'
-    status: planned
   - name: linkTreeExamples
     title: 見本を表の下へ移す
     container: src/table/table-tree.syntax.ts
@@ -70,7 +69,6 @@ functions:
         condition: '`tree` の `key` が `キー`、`example.heading` が `見本` の表だけの文書'
         mock: なし
         expected: 表の前に `mdmark-syntax-warning` があり、`mdmark-tree-example` が無い
-    status: planned
 lead: 'キーの階層の表の行・型・必須・既定のセルと、見本を表の下へ移す処理を受け持ち、キーの階層の表の記法を変えるときに参照する。'
 tags:
   - name: topic:テーブル

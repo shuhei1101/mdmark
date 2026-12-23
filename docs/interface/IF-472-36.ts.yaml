@@ -366,7 +366,6 @@ request:
     location: argument
     description: '`mount` の `aliases` と同じ。構造は ER 図『エイリアス』'
     notes: 使用できないエイリアス（`env` を含む）は `mount` と同じく除いて照合する
-    status: planned
   - name: input.frontmatter
     type: Record<string, unknown>
     required: false

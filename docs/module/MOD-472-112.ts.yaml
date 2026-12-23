@@ -33,7 +33,6 @@ data_models:
         item: constraints[まとめるスクリプト]
         type: requires
         when: 型 `ViewerEmbeds` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「まとめるスクリプト」を守っているかを確認する。
-    status: planned
 functions:
   - name: hasDynamicImport
     title: 動的 import が残るかを確認する
@@ -58,7 +57,6 @@ functions:
         condition: '`a.load=()=>import(n)`・`import (n)`・`const x=1`'
         mock: なし
         expected: 順に `true`・`true`・`false`
-    status: planned
   - name: createViewerEntry
     title: 起動の処理のエントリーポイントを作る
     container: src/cli/embed.ts
@@ -106,7 +104,6 @@ functions:
         condition: '`hideTraces: true`、`embeds.htmlScripts` が `[{ source: "window.__mdmarkOpened = true", code: "…" }]`'
         mock: なし
         expected: ソースに `"@@html-script-key-0@@"` があり、`window.__mdmarkOpened` が無い
-    status: planned
   - name: bundleViewer
     title: 起動の処理と埋めるモジュールをまとめる
     container: src/cli/embed.ts
@@ -167,7 +164,6 @@ functions:
         item: constraints[mdmark の痕跡]
         type: requires
         when: 関数 `bundleViewer` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「mdmark の痕跡」を守っているかを確認する。
-    status: planned
   - name: inlineImages
     title: 画像を埋める
     container: src/cli/embed.ts
@@ -235,7 +231,6 @@ functions:
         condition: 2 つの文書が同じ `img/a.png` を指し、同じ `assets` を指定する
         mock: 一時フォルダ
         expected: どちらの `markdown` も同じ `mdmark-asset:{キー}` を持ち、`assets` が 1 件
-    status: planned
     callees:
       - MOD-472-113#functions[resolveAssetFile]
       - MOD-472-113#functions[collectAssetRefs]
@@ -274,7 +269,6 @@ functions:
         condition: '`README.md` が `[a](使い方/guide.md)`・`[b](下書き/メモ.md)`・`[c](#見出し)`・`[d](https://example.com/x.md)` を持ち、まとめるのは `README.md`・`使い方/guide.md`'
         mock: なし
         expected: '`["下書き/メモ.md"]`'
-    status: planned
   - name: usedParts
     title: 埋める部品を選ぶ
     container: src/cli/embed.ts
@@ -336,7 +330,6 @@ functions:
         condition: 閉じ括弧の足りない `js` の範囲
         mock: なし
         expected: '`scripts` が空で、`warnings` に文書のパスを含む 1 行'
-    status: planned
     callees:
       - MOD-472-118#functions[collectRangeScripts]
   - name: usesMap

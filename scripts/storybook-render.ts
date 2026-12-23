@@ -216,6 +216,9 @@ import { renderTree, type TreeNode } from "../src/tree/tree.part.ts";
 import { renderDocList } from "../src/viewer/doc-list.part.ts";
 import { renderView } from "../src/views/view.part.ts";
 import {
+  LONG_BLOCK_NAME,
+  LONG_NAME,
+  LONG_TEXT_MAPS,
   ARCH as MAP_ARCH,
   ARCH_DATA as MAP_ARCH_DATA,
   BLOCK as MAP_BLOCK,
@@ -236,12 +239,16 @@ import {
   DATA as MAP_DATA,
   ER as MAP_ER,
   ER_DATA as MAP_ER_DATA,
+  ER_SUBGRAPH as MAP_ER_SUBGRAPH,
+  ER_SUBGRAPH_DATA as MAP_ER_SUBGRAPH_DATA,
   FLOW as MAP_FLOW,
   GANTT as MAP_GANTT,
   GANTT_DATA as MAP_GANTT_DATA,
   GANTT_LAYOUT_DATA as MAP_GANTT_LAYOUT_DATA,
   GIT_GRAPH as MAP_GIT_GRAPH,
   GIT_GRAPH_DATA as MAP_GIT_GRAPH_DATA,
+  HEADLESS_BLOCK as MAP_HEADLESS_BLOCK,
+  HEADLESS_FLOW as MAP_HEADLESS_FLOW,
   JOURNEY as MAP_JOURNEY,
   JOURNEY_DATA as MAP_JOURNEY_DATA,
   LONG_CLASS as MAP_LONG_CLASS,
@@ -1619,6 +1626,13 @@ const MAP_FLOW_ROUTE_OVERRIDES = {
   "a->c": { ends: { from: "right" as const, to: "bottom" as const } },
 };
 
+/** 矢じりの無い線の見本の、設定の `map.lines`（矢じりの無い線は、対になる矢印の外観で描く） */
+const MAP_FLOW_HEADLESS_LINES = {
+  "-->": { color: "blue" },
+  "-.->": { dash: "dotted", head: "open" },
+  "==>": { width: "thick" },
+} satisfies Parameters<typeof renderMapFlow>[0]["lines"];
+
 const MAP_FLOW_WIRE_ENDS = `flowchart LR
   A[受付] --o B[確認]
   A --x C[却下]
@@ -1759,6 +1773,12 @@ const MAP_STATE_WRAPPED = `stateDiagram-v2
   支払い待ち --> [*]
 `;
 
+/** マインドマップの、形状の指定の無い項目と六角形の項目にも色を指定した補足 */
+const MINDMAP_COLORED_DATA = MAP_MINDMAP_LAYOUT_DATA.replace(
+  '"layout": {',
+  '"layout": {\n    "利用者を増やす": {"color": "green"},\n    "スケジュール": {"color": "red"},',
+);
+
 /** マインドマップの項目の大きさの見積もり（全角 14px・半角 8px の文字幅で、改行の文字と幅 200px で折り返す） */
 const mindmapStorySize = ({
   label,
@@ -1827,6 +1847,100 @@ const AXIS_GRID_SAMPLES: Record<
   },
   block: { source: MAP_BLOCK, data: MAP_BLOCK_DATA, title: "ブロック図" },
 };
+
+/** 描いて測った、長い文字の収め方 */
+type AxisGridStoryFit = Pick<
+  Parameters<typeof layoutAxisGrid>[0],
+  "titleLines"
+> &
+  Pick<Parameters<typeof renderMapAxisGrid>[0], "truncated">;
+
+/** 長い文字の見本（`mount` が描いて測った収め方を持つ） */
+const AXIS_GRID_LONG: Record<
+  AxisGridKind,
+  { source: string; name: string } & AxisGridStoryFit
+> = {
+  gantt: {
+    source: LONG_TEXT_MAPS.gantt(LONG_NAME),
+    name: LONG_NAME,
+    truncated: [{ kind: "frame", key: LONG_NAME }],
+  },
+  timeline: {
+    source: LONG_TEXT_MAPS.timeline(LONG_NAME),
+    name: LONG_NAME,
+    titleLines: { [LONG_NAME]: 2, 準備中: 1, 要件定義: 1, 初回の請求: 1 },
+    truncated: [{ kind: "frame", key: LONG_NAME }],
+  },
+  gitGraph: {
+    source: LONG_TEXT_MAPS.gitGraph(LONG_NAME),
+    name: LONG_NAME,
+    truncated: [
+      { kind: "branch", key: LONG_NAME },
+      { kind: "tag", key: "c2" },
+    ],
+  },
+  journey: {
+    source: LONG_TEXT_MAPS.journey(LONG_NAME),
+    name: LONG_NAME,
+    titleLines: { [LONG_NAME]: 2 },
+    truncated: [{ kind: "frame", key: LONG_NAME }],
+  },
+  block: {
+    source: LONG_TEXT_MAPS.block(LONG_BLOCK_NAME),
+    name: LONG_BLOCK_NAME,
+    titleLines: { [LONG_BLOCK_NAME]: 2 },
+    truncated: [{ kind: "frame", key: LONG_BLOCK_NAME }],
+  },
+};
+
+/** 長い文字の見本の収め方。長い名前の section か入れ子のブロックを閉じた図は、閉じた項目の名前も省略する（ほかの見本は、全ての文字が収まる） */
+const axisGridStoryFit = ({
+  kind,
+  sample,
+  collapsed,
+}: {
+  kind: AxisGridKind;
+  sample: unknown;
+  collapsed: string[];
+}): AxisGridStoryFit => {
+  if (sample !== "long") return {};
+  const { name, titleLines, truncated = [] } = AXIS_GRID_LONG[kind];
+  const closed = collapsed.includes(name) && kind !== "gantt";
+  return {
+    titleLines,
+    truncated: closed
+      ? [...truncated, { kind: "collapsed", key: name }]
+      : truncated,
+  };
+};
+
+/** 軸と格子の配置の図のストーリーの Mermaid（引数 `sample` で選ぶ） */
+const axisGridStorySource = ({
+  kind,
+  sample,
+}: {
+  kind: AxisGridKind;
+  sample: unknown;
+}): string => {
+  if (sample === "line-breaks") return MAP_LINE_BREAKS[kind];
+  if (sample === "long") return AXIS_GRID_LONG[kind].source;
+  return sample === "headless"
+    ? MAP_HEADLESS_BLOCK
+    : AXIS_GRID_SAMPLES[kind].source;
+};
+
+/** 長い名前の section と入れ子のブロックを閉じた 4 種類の図を並べる */
+const axisGridClosedStories = (args: PartArgs): string =>
+  (["timeline", "block", "journey", "gantt"] as const)
+    .map((kind) =>
+      mapAxisGridStory({
+        ...args,
+        kind,
+        sample: "long",
+        collapsed: [AXIS_GRID_LONG[kind].name],
+      }),
+    )
+    .join("");
 
 /** 補足のキーを、軸と格子の配置の図の項目か section の `stateKey` にする（同じ文字の項目と無い項目は捨てる） */
 const axisGridKeyed = <T>({
@@ -1906,15 +2020,15 @@ const mapAxisGridStory = (args: PartArgs): string => {
     ? args["kind"]
     : "gantt";
   const sample = AXIS_GRID_SAMPLES[kind];
-  const broken = args["sample"] === "line-breaks";
+  const plain = args["sample"] !== undefined;
   const grid = parseAxisGrid({
     kind,
-    source: broken ? MAP_LINE_BREAKS[kind] : sample.source,
+    source: axisGridStorySource({ kind, sample: args["sample"] }),
   });
   const { data } = parseMapData(
     kind === "gantt" && args["layout"] === "colored"
       ? MAP_GANTT_LAYOUT_DATA
-      : broken
+      : plain
         ? "{}"
         : sample.data,
   );
@@ -1938,12 +2052,21 @@ const mapAxisGridStory = (args: PartArgs): string => {
     value: args["selected"],
     is: isAxisGridSelection,
   });
+  const fit = {
+    // 長い文字の見本でない図で、ボタンの下に配置する見出し（`mount` が描いて測った行の数）
+    titleLines: jsonObject({
+      value: args["titleLines"],
+      is: recordOf(oneOf([1, 2] as const)),
+    }),
+    ...axisGridStoryFit({ kind, sample: args["sample"], collapsed }),
+  };
   const placed = layoutAxisGrid({
     grid,
     entered,
     collapsed: new Set(collapsed),
     today: "2026-11-12",
     selected,
+    titleLines: fit.titleLines,
   });
   const part = renderMapAxisGrid({
     grid,
@@ -1960,8 +2083,9 @@ const mapAxisGridStory = (args: PartArgs): string => {
     notes: noteTexts(axisGridKeyed({ grid, values: data.notes })),
     annotations: {},
     hints: hintsOf(args["hints"]),
-    id: "story-map-axis-grid",
+    id: `story-map-axis-grid-${kind}`,
     terms: undefined,
+    truncated: fit.truncated,
   });
   const html = mapFrame({
     title: sample.title,
@@ -1972,6 +2096,9 @@ const mapAxisGridStory = (args: PartArgs): string => {
       ...mapStoryPanel({ args, entered: false }),
     },
   });
+  // 省略した文字の全文を出したストーリーは、図の操作を付けてから文字にフォーカスする
+  if (typeof args["focusText"] === "string")
+    return html + storyMarker({ args, focus: args["focusText"] });
   return kind === "journey"
     ? html.replace(
         /<ul class="mdmark-diagram-legend" aria-label="凡例" hidden="hidden"><\/ul>/,
@@ -2055,6 +2182,8 @@ const mapFlowStorySource = ({
     "packet-source": MAP_FLOW_PACKET_SOURCE,
     "long-label": MAP_FLOW_LONG_LABEL,
     route: MAP_FLOW_ROUTE,
+    headless: MAP_HEADLESS_FLOW,
+    "long-title": LONG_TEXT_MAPS.flowchart(LONG_NAME),
   };
   return sources[String(source)] ?? MAP_FLOW;
 };
@@ -2462,6 +2591,12 @@ const itemOrGroupTipStory = ({
   return `<div style="padding-block-end:${open ? "8rem" : "0"}"><div class="mdmark-diagram-box" style="min-height:11rem;padding:1rem">${owner}${tip}</div></div>`;
 };
 
+/** 構成図のストーリーの設定の `map.lines` */
+const mapFlowStoryLines = (
+  args: PartArgs,
+): Parameters<typeof renderMapFlow>[0]["lines"] =>
+  args["source"] === "headless" ? MAP_FLOW_HEADLESS_LINES : MAP_CONFIG.lines;
+
 /** 部品『mapの構成図』の 1 つの図の枠 */
 const mapFlowStory = (args: PartArgs): string => {
   const entered =
@@ -2505,7 +2640,7 @@ const mapFlowStory = (args: PartArgs): string => {
     part: renderMapFlow({
       layout,
       kinds: MAP_CONFIG.kinds,
-      lines: MAP_CONFIG.lines,
+      lines: mapFlowStoryLines(args),
       // 範囲の外の純粋な Mermaid は補足を持たない
       notes: [
         "plain",
@@ -2513,6 +2648,8 @@ const mapFlowStory = (args: PartArgs): string => {
         "wire-ends",
         "icons-shapes",
         "decision",
+        "headless",
+        "long-title",
       ].includes(textArg(args["source"]))
         ? {}
         : {
@@ -2608,6 +2745,21 @@ const mapIconWarning = (mermaid: string): string => {
       });
 };
 
+/** ER 図のグループの中のテーブルの数（入れ子のグループの中を含む。mount の attachMapEr と同じ） */
+const tablesUnder = ({
+  chart,
+  group,
+}: {
+  chart: Flowchart;
+  group: string;
+}): number =>
+  chart.nodes.filter((node) => {
+    let at = node.parent;
+    while (at !== undefined && at !== group)
+      at = chart.groups.find(({ id }) => id === at)?.parent;
+    return at === group;
+  }).length;
+
 /** ストーリーの引数 `packet_fills`・`packet_palettes` が `all` なら塗り方・色合いごとの図を並べ、それ以外は 1 つの図 */
 const mapFlowStories = (args: PartArgs): string => {
   if (args["packet_fills"] === "all")
@@ -2693,19 +2845,45 @@ const plainTipStory = ({
           ...(kind === "hint" ? { hint: NODE_HINT_TEXT } : {}),
           open,
         });
-  // 開いた状態は、ノードの上端の上に出す（画面に対する位置は操作が決める）。ノードの上に余白を取る
-  const placedTip = open
-    ? tip.replace(
-        'role="tooltip"',
-        'role="tooltip" style="position:absolute;inset-block:auto 100%;inset-inline-start:0.5rem"',
-      )
-    : tip;
   const owner =
     args["term"] === true
       ? '<span class="mdmark-term" tabindex="0" aria-describedby="story-tip">意思決定モデル</span>'
       : kind === "hint"
         ? '<button class="mdmark-diagram-info" type="button" aria-label="「窓口の MCP」の説明" aria-describedby="story-tip">i</button>'
         : '<span class="mdmark-diagram-label has-tip" tabindex="0" aria-describedby="story-tip">本文</span>';
+  return tipStoryBox({ owner, tip, open });
+};
+
+/** 省略した文字の全文のストーリー */
+const fullTextTipStory = (open: boolean): string =>
+  tipStoryBox({
+    owner: `<button class="map-axis-branch is-truncated" type="button" data-axis-text="branch" style="position:static" aria-describedby="story-tip">${LONG_NAME}</button>`,
+    tip: renderDiagramTip({
+      id: "story-tip",
+      kind: "hint",
+      label: LONG_NAME,
+      hint: LONG_NAME,
+      open,
+    }),
+    open,
+  });
+
+/** ツールチップと持ち主を図の枠に並べる。開いた状態は、持ち主を含む枠の上端の上に出す（画面に対する位置は操作が決める）ため、上に余白を取る */
+const tipStoryBox = ({
+  owner,
+  tip,
+  open,
+}: {
+  owner: string;
+  tip: string;
+  open: boolean;
+}): string => {
+  const placedTip = open
+    ? tip.replace(
+        'role="tooltip"',
+        'role="tooltip" style="position:absolute;inset-block:auto 100%;inset-inline-start:0.5rem"',
+      )
+    : tip;
   return `<div style="padding-block-start:${open ? "11rem" : "0"}"><div class="mdmark-diagram-box" style="min-height:11rem;padding:1rem">${owner}${placedTip}</div></div>`;
 };
 
@@ -2827,9 +3005,16 @@ const fillStoryCommentRows = ({
 const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "map-flow": mapFlowStories,
   "map-er": (args) => {
-    const broken = args["sample"] === "line-breaks";
-    const er = parseErDiagram(broken ? MAP_LINE_BREAKS.er : MAP_ER);
-    const { data } = parseMapData(broken ? "{}" : MAP_ER_DATA);
+    const samples: Record<string, { mermaid: string; data: string }> = {
+      "line-breaks": { mermaid: MAP_LINE_BREAKS.er, data: "{}" },
+      subgraph: { mermaid: MAP_ER_SUBGRAPH, data: MAP_ER_SUBGRAPH_DATA },
+    };
+    const sample = samples[textArg(args["sample"])] ?? {
+      mermaid: MAP_ER,
+      data: MAP_ER_DATA,
+    };
+    const er = parseErDiagram(sample.mermaid);
+    const { data } = parseMapData(sample.data);
     const collapsed = jsonList(args["collapsed"]);
     const entered =
       typeof args["entered"] === "string" ? args["entered"] : undefined;
@@ -2847,8 +3032,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       collapsed: new Set(collapsed),
       measureText: estimateTextWidth,
     });
+    const chart = erToFlowchart({ er, groups: data.groups });
     const placed = layoutMap({
-      chart: erToFlowchart({ er, groups: data.groups }),
+      chart,
       view: { collapsed, entered },
       options: {
         overrides,
@@ -2895,7 +3081,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       dragging: undefined,
       id: "story-map-er",
       collapsedTag: (group) =>
-        `テーブル ${String(data.groups[group]?.tables.length ?? 0)} 件`,
+        `テーブル ${String(tablesUnder({ chart, group }))} 件`,
       tables,
       relations,
       fanouts,
@@ -3212,7 +3398,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       args["sample"] === "line-breaks" ? MAP_LINE_BREAKS.mindmap : MAP_MINDMAP,
     );
     const { data } = parseMapData(
-      args["layout"] === "colored" ? MAP_MINDMAP_LAYOUT_DATA : MAP_MINDMAP_DATA,
+      args["layout"] === "colored" ? MINDMAP_COLORED_DATA : MAP_MINDMAP_DATA,
     );
     const layout = mindmapKeyed({ mindmap, values: data.layout });
     const colors = Object.fromEntries(
@@ -3260,7 +3446,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     });
     return mapFrame({ title: "企画の論点", part, frame: tree });
   },
-  "map-axis-grid": mapAxisGridStory,
+  "map-axis-grid": (args) =>
+    args["kind"] === "closed"
+      ? axisGridClosedStories(args)
+      : mapAxisGridStory(args),
   "map-band": (args) =>
     renderMapBand({
       mode: args["mode"] === "playback" ? "playback" : "walkthrough",
@@ -4012,7 +4201,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     if (args["kind"] === "item" || args["group"] === true) {
       return itemOrGroupTipStory({ args, open });
     }
-    return plainTipStory({ args, open });
+    return args["full"] === true
+      ? fullTextTipStory(open)
+      : plainTipStory({ args, open });
   },
   hint: (args) =>
     renderHint({

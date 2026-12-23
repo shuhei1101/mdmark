@@ -2365,11 +2365,14 @@ files:
       - to: tests/git-env.ts
         type: tests
   - path: unit/files-yaml.test.ts
-    description: Git が追跡する管理用 YAML の構文と、description の文の数・字数・記載しない番号とパスの検査を受け持ち、検査方法や検査対象を変える際に参照する。
+    description: Git が追跡する管理用 YAML の構文と、description の記載方法の検査と、行の追加漏れ・実体の無い行の検査を受け持ち、検査方法や検査対象を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:yaml, tool:git, topic:構文, topic:検査, topic:メタデータ]
   - path: migrations-dir.ts
     description: テストが参照する、移行の手順のスクリプトを持つリポジトリの移行の手順のフォルダ（`migrations/next/` か `migrations/v{バージョン}/`）を探す処理を受け持ち、テストが移行の手順を参照する場所を変える際に読む。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行]
+    related:
+      - to: MOD-1051-3
+        type: implements
   - path: unit/migrations-dir.test.ts
     description: 「移行の手順のスクリプトを持つフォルダを探す」を確認する単体テストで、migrations-dir.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行]
@@ -3284,6 +3287,135 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:差分, topic:dom, topic:イベント]
     related:
       - to: src/compare/compare.interact.ts
+        type: tests
+  - path: checked.ts
+    description: テストで受けた例外・サーバーのポート・配列の要素の数を、期待した型かを確認して返却する処理を受け持ち、テストの値の確認方法を変える際に参照する。
+    tags: [tool:vitest, tool:typescript, topic:検査]
+  - path: unchecked.ts
+    description: テストで型に合わない値や一部のみの偽物を、受ける側の型として渡す処理を受け持ち、テストで不正な値を渡す方法を変える際に参照する。
+    tags: [tool:vitest, tool:typescript, topic:モック]
+  - path: value-at.ts
+    description: テストで読み込んだ JSON や YAML の値から、キーと位置の並びの先の値を取り出す処理を受け持ち、テストの値の取り出し方を変える際に参照する。
+    tags: [tool:vitest, tool:typescript, action:読み取り]
+  - path: definitions.ts
+    description: 見本のグラフと操作できる部品の定義の JSON を読み込み、構造を確認して返却する処理を受け持ち、テストが使用する見本の定義を変える際に参照する。
+    tags: [tool:vitest, topic:図, topic:見本]
+  - path: matchers.ts
+    description: 文字列やオブジェクトの一部を照合する期待値を、型を保って作る処理を受け持ち、テストの期待値の記載方法を変える際に参照する。
+    tags: [tool:vitest, tool:typescript]
+  - path: integration/colors.ts
+    description: 結合テストが比べる色の計算値を同じ形式に統一する処理を受け持ち、色を確認する結合テストの比べ方を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:色]
+  - path: integration/lib/build-aliases.test.ts
+    description: インターフェース定義『エイリアスを作る』の正常系と異常系のフローを確認する結合テストで、エイリアスを作る処理の入出力を変えた際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:エイリアス, topic:api]
+    related:
+      - to: src/knowledge/aliases.ts
+        type: tests
+      - to: IF-472-26
+        type: see_also
+  - path: integration/lib/diff-side-by-side.story.test.ts
+    description: 部品設計『左右に並べる差分』のストーリーを実際のブラウザで開き、状態ごとの描画を確認する結合テストで、部品の引数や状態を変えた際に参照する。
+    tags: [topic:結合テスト, topic:ストーリー, tool:playwright, tool:vitest, topic:差分]
+    related:
+      - to: src/diff/diff-side-by-side.part.ts
+        type: tests
+      - to: CMP-472-67
+        type: see_also
+  - path: integration/lib/selection-actions.story.test.ts
+    description: 部品設計『選んだ箇所のボタン』のストーリーを実際のブラウザで開き、状態ごとの描画を確認する結合テストで、部品の引数や状態を変えた際に参照する。
+    tags: [topic:結合テスト, topic:ストーリー, tool:playwright, tool:vitest, topic:コメント]
+    related:
+      - to: src/comments/comment.part.ts
+        type: tests
+      - to: CMP-898-1
+        type: see_also
+  - path: unit/helpers/rendered.ts
+    description: 単体テストが使用する、描いた結果と純粋な Markdown を持つ書き出しの文書を作る処理を受け持ち、書き出しの単体テストの準備を変える際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:書き出し, topic:フィクスチャ]
+  - path: unit/src/code-block/code-preview.interact.browser.test.ts
+    description: 「markdown のコードブロックを描いた結果と元の Markdown の切り替え」を確認するブラウザで実行する単体テストで、code-preview.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:イベント]
+    related:
+      - to: src/code-block/code-preview.interact.ts
+        type: tests
+  - path: unit/src/diff/diff-side-by-side.part.test.ts
+    description: 「左右に並べる差分の HTML」を確認する単体テストで、diff-side-by-side.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:差分]
+    related:
+      - to: src/diff/diff-side-by-side.part.ts
+        type: tests
+  - path: unit/src/map/export.browser.test.ts
+    description: 「map の図の SVG・PNG への書き出し」を確認するブラウザで実行する単体テストで、export.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:map, topic:書き出し]
+    related:
+      - to: src/map/export.ts
+        type: tests
+  - path: unit/src/map/list.browser.test.ts
+    description: 「map の図の一覧の項目の作成と、一覧の表示の切り替え」を確認するブラウザで実行する単体テストで、list.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:map, topic:イベント]
+    related:
+      - to: src/map/list.ts
+        type: tests
+  - path: unit/src/map/list.part.test.ts
+    description: 「map の図の一覧の HTML」を確認する単体テストで、list.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:map]
+    related:
+      - to: src/map/list.part.ts
+        type: tests
+  - path: unit/src/mdmark-style/document-parts.test.ts
+    description: 「返答のステップ・ファイルツリー・行の詳細の描画」を確認する単体テストで、document-parts.tsx を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:claude-code]
+    related:
+      - to: src/mdmark-style/document-parts.tsx
+        type: tests
+  - path: unit/src/mdmark-style/inline-marks.test.ts
+    description: 「返答の行内の記法の読み取り」を確認する単体テストで、inline-marks.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:claude-code, topic:構文]
+    related:
+      - to: src/mdmark-style/inline-marks.ts
+        type: tests
+  - path: unit/src/shared/narrow.logic.test.ts
+    description: 「型の断定を使用せずに値を絞る処理」を確認する単体テストで、narrow.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:typescript]
+    related:
+      - to: src/shared/narrow.logic.ts
+        type: tests
+  - path: unit/src/shared/sticky-top.browser.test.ts
+    description: 「留める位置の CSS 変数の px への換算」を確認するブラウザで実行する単体テストで、sticky-top.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom]
+    related:
+      - to: src/shared/sticky-top.ts
+        type: tests
+  - path: unit/src/table/table-code-wrap.interact.browser.test.ts
+    description: 「表の長い行内のコードに折り返す位置を入れる処理」を確認するブラウザで実行する単体テストで、table-code-wrap.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:dom]
+    related:
+      - to: src/table/table-code-wrap.interact.ts
+        type: tests
+  - path: unit/src/table/table-code-wrap.logic.test.ts
+    description: 「表の行内のコードを折り返す位置で区切る処理」を確認する単体テストで、table-code-wrap.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:テーブル]
+    related:
+      - to: src/table/table-code-wrap.logic.ts
+        type: tests
+  - path: unit/src/viewer/options.test.ts
+    description: 「書き出しの中身から mount の引数を作る処理」を確認する単体テストで、options.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:書き出し]
+    related:
+      - to: src/viewer/options.ts
+        type: tests
+  - path: unit/src/comments/outside-press.browser.test.ts
+    description: 「入力欄と吹き出しの外側の押下で閉じる処理」を確認するブラウザで実行する単体テストで、outside-press.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:コメント, topic:イベント]
+    related:
+      - to: src/comments/outside-press.ts
+        type: tests
+  - path: unit/src/shared/quoted-text.logic.test.ts
+    description: 「引用符で囲んだ文字の読み取り」を確認する単体テストで、quoted-text.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:構文]
+    related:
+      - to: src/shared/quoted-text.logic.ts
         type: tests
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166

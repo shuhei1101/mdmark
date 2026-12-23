@@ -96,7 +96,6 @@ data_models:
       - name: hidden
         type: string[]
         description: 隠している列の見出しの文字（`textContent` の前後の空白を除いたもの）を表の列の順に並べた変更後の配列
-    status: planned
   - name: MdmarkRendered
     title: 描いた結果
     container: src/mount.ts
@@ -139,7 +138,6 @@ constants:
         item: constraints[選んだテーマ]
         type: requires
         when: 定数 `COLOR_THEME_ATTRIBUTE` を変えるときに、インターフェース定義『文書を描く』の制約「選んだテーマ」を守っているかを確認する。
-    status: planned
   - name: COLOR_SCHEME_CLASSES
     title: 明暗の class
     container: src/mount.ts
@@ -150,7 +148,6 @@ constants:
         item: constraints[明暗の当て方]
         type: requires
         when: 定数 `COLOR_SCHEME_CLASSES` を変えるときに、インターフェース定義『文書を描く』の制約「明暗の当て方」を守っているかを確認する。
-    status: planned
 functions:
   - name: mount
     title: 文書を要素に描く
@@ -635,7 +632,6 @@ functions:
         item: exceptions[TypeError（比較元）]
         type: requires
         when: 関数 `checkBaseMarkdown` を変えるときに、インターフェース定義『文書を描く』の例外「TypeError（比較元）」の条件とメッセージに合うかを確認する。
-    status: planned
   - name: renderForMount
     title: 書き出す文書を描く
     container: src/mount.ts
@@ -676,7 +672,6 @@ functions:
         condition: '`markdown` に `null`'
         mock: なし
         expected: 返却した Promise が `TypeError` で reject される
-    status: planned
   - name: checkCallbacks
     title: 利用側の関数の指定を検める
     container: src/mount.ts

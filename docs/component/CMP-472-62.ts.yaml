@@ -199,7 +199,6 @@ refs:
     item: constraints[引数の検査]
     type: references
     when: インターフェース定義『拡張を登録する』の制約「引数の検査」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: '`<div class="mdmark-syntax-warning" role="note"><p class="mdmark-syntax-warning-title">記載の警告</p><p><code>{mark}</code>{message}</p><ul><li><code>{label}</code>: {message}</li></ul></div>`。呼び名は確認ログの決定（記載方法を誤った箇所に出す枠の呼び名）。モックは `docs/mock/components/syntax-warning/`'
 tags:

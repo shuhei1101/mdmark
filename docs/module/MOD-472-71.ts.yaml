@@ -30,7 +30,6 @@ functions:
         condition: '`kind: audio`、`format: m4a`、`path: "media/<voice>.m4a"`'
         mock: なし
         expected: 本文に `<code>m4a</code>` と `<code>media/&lt;voice&gt;.m4a</code>`、`data-action="openAsset"`・`data-path="media/&lt;voice&gt;.m4a"` の `a`
-    status: planned
 lead: '再生できない動画・音声の通知の描画を受け持ち、プレビューの再生できない通知を変えるときに参照する。'
 tags:
   - name: topic:webview

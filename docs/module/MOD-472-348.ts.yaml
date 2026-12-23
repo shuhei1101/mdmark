@@ -16,7 +16,6 @@ constants:
       | `tabs` | `data-group` を持たないタブ（選んだタブ名を文書のキーで保つ） |
       | `table` | 表を囲む要素（並べ替えと絞り込みを文書のキーで保つ） |
     value: '`{ "row-detail": "table:has(tr.mdmark-row-detail)", details: "details[class=\"mdmark-collapsible\"], details.mdmark-table-details", callout: "details.markdown-alert", frontmatter: "details.mdmark-frontmatter", tree: "div.mdmark-tree", code: "pre:has([data-fold-lines])", "code-wrap": ".mdmark-code", "table-tree": "div.mdmark-table[data-tree]", tabs: ".mdmark-tabs:not([data-group])", table: "div.mdmark-table" }`'
-    status: planned
 functions:
   - name: partKey
     title: 部品の記録の鍵を作る
@@ -45,7 +44,6 @@ functions:
         condition: '`section-a` の中に `div.mdmark-tree`、`section-a` の中の `section-a-1` の中に `div.mdmark-tree`、その後ろの `section-a` の直下に `div.mdmark-tree` を配置し、3 つ目を種類 `tree` で引く'
         mock: なし
         expected: '`tree|section-a|1`'
-    status: planned
   - name: startOpen
     title: 部品の要素を始める開閉を決める
     container: src/shared/part-states.interact.ts
@@ -73,7 +71,6 @@ functions:
         condition: '`states` の `k` が `{ open: false, marker: "closed" }` で `marker` が `open`・`markerOpen` が `true`。続けて記録の無い `j` を `markerOpen` `false` で引く'
         mock: なし
         expected: '`true`、`false`'
-    status: planned
   - name: recordOpen
     title: 読者が変えた開閉を記録する
     container: src/shared/part-states.interact.ts
@@ -95,7 +92,6 @@ functions:
         condition: 空の `states` に `k` を `open` `true`、続けて `false` で書き込む
         mock: なし
         expected: '`states` の `k` が `{ open: false, marker: ... }`'
-    status: planned
   - name: attachDetailsStates
     title: details の範囲・折りたたみの注意書き・フロントマターの開閉を記録する
     container: src/shared/part-states.interact.ts
@@ -150,7 +146,6 @@ functions:
         condition: '見出しより前に閉じた `details.mdmark-collapsible.mdmark-frontmatter`、その後ろに閉じた `details.mdmark-collapsible` を配置して空の `states` で付け、フロントマターの `summary` を押してから削除し、同じ HTML を再描画した要素に同じ `states` でもう一度付ける'
         mock: なし
         expected: '2 回目に付けた後、フロントマターが `open` を持ち、`details.mdmark-collapsible` が `open` を持たない。`states` の鍵が `frontmatter||0` だけ'
-    status: planned
 data_models:
   - name: PartStates
     title: 部品の開閉の記録
@@ -164,7 +159,6 @@ data_models:
       - name: marker
         type: string
         description: 記録したときのマーカーの値（details・注意書き・フロントマターは `open`・`closed`、ファイルツリーは `data-open`、コードの折りたたみは `data-folded` の有無。マーカーを持たない部品は空の文字列）
-    status: planned
 lead: '部品の開閉の記録と、読者が変えた開閉の復元を受け持ち、再描画したときの部品の開閉の保ち方を変えるときに参照する。'
 tags:
   - name: action:操作
