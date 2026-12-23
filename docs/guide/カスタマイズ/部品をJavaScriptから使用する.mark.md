@@ -2,12 +2,12 @@
 
 利用側のページと拡張のモジュールから部品を描く関数を呼ぶ手順と、コメントの読み込みと保存の関数の指定方法
 
-文書のマーカーを使用せずに、自分のページのデータからビューを描くとき、利用側が記載した要素にコメントを付けられるようにするとき、拡張のマーカーの場所に mdmark のビューを描くときに実行する。
-文書に記載した任意のスクリプトは動かない。
-動くのは mdmark の部品と、利用側が登録した拡張だけ。
+文書のマーカーを使用せずに、自分のページのデータからビューを描くとき、利用側が記載した要素にコメントを付けられるようにするとき、拡張のマーカーの場所に mdmark のビューを描くときに実行します。
+文書に記載した任意のスクリプトは動きません。
+動くのは mdmark の部品と、利用側が登録した拡張だけです。
 
-アプリの画面の一覧を表で描くときは、[表をカスタム要素で使用する](./表をカスタム要素で使用する.mark.md) の `<mdmark-table>` を使用する。
-アプリの画面のデータからビュー・コメント・グラフ・操作できる部品・map の図を描き、操作をイベントで受け取るときは、[部品をカスタム要素で使用する](./部品をカスタム要素で使用する.mark.md) の要素を使用する。
+アプリの画面の一覧を表で描くときは、[表をカスタム要素で使用する](./表をカスタム要素で使用する.mark.md) の `<mdmark-table>` を使用してください。
+アプリの画面のデータからビュー・コメント・グラフ・操作できる部品・map の図を描き、操作をイベントで受け取るときは、[部品をカスタム要素で使用する](./部品をカスタム要素で使用する.mark.md) の要素を使用してください。
 
 ## 前提
 
@@ -36,9 +36,9 @@ const handle = await mountView({
 });
 ```
 
-要素の中に、文書のビューのマーカーで描いたものと同じ外観と操作のビューを描く。
-要素の中身は空にして、class `mdmark` の要素を 1 つ配置し、その中に描く。
-列名と項目の値は文字として出し、HTML として解釈しない。
+要素の中に、文書のビューのマーカーで描いたものと同じ外観と操作のビューを描きます。
+要素の中身は空にして、class `mdmark` の要素を 1 つ配置し、その中に描きます。
+列名と項目の値は文字として出し、HTML として解釈しません。
 
 <!-- table: {"kind": "data"} -->
 
@@ -54,10 +54,10 @@ const handle = await mountView({
 
 <!-- /table -->
 
-ビューの操作は、文書のビューのマーカーと同じ（[ビューとコメントを使用する](../記載する/ビューとコメントを使用する.mark.md)）。
-アイコンの名前は、[ボードの列の見出しのアイコン](../記載する/ビューとコメントを使用する.mark.md#ボードの列の見出しのアイコンを変える) の使用できるアイコンから選ぶ。
-戻り値は `Promise<{ destroy }>` で、部品のモジュールを読み込み、ビューを描いてから解決する。
-型 `MdmarkViewOptions` と `MdmarkViewHandle` は、型定義 `dist/index.d.ts` に書き出して配布物と一緒に配る。
+ビューの操作は、文書のビューのマーカーと同じです（[ビューとコメントを使用する](../記載する/ビューとコメントを使用する.mark.md)）。
+アイコンの名前は、[ボードの列の見出しのアイコン](../記載する/ビューとコメントを使用する.mark.md#ボードの列の見出しのアイコンを変える) の使用できるアイコンから選んでください。
+戻り値は `Promise<{ destroy }>` で、部品のモジュールを読み込み、ビューを描いてから解決します。
+型 `MdmarkViewOptions` と `MdmarkViewHandle` は、型定義 `dist/index.d.ts` に書き出して配布物と一緒に配ります。
 
 #### 片付ける
 
@@ -65,15 +65,15 @@ const handle = await mountView({
 handle.destroy();
 ```
 
-`destroy` は要素の中を空にして、ビューの操作と、絞り込みのドロワーを開いている間だけ受け取る `document` のイベントを削除する。
-2 回目以降は何もしない。
-同じ要素へもう一度 `mountView` を呼ぶと、前のビューを片付けてから描く。
+`destroy` は要素の中を空にして、ビューの操作と、絞り込みのドロワーを開いている間だけ受け取る `document` のイベントを削除します。
+2 回目以降は何もしません。
+同じ要素へもう一度 `mountView` を呼ぶと、前のビューを片付けてから描きます。
 
 #### 引数の誤りと読み込みの失敗を知る
 
-`el` が要素でない、`columns` が空か重なりを持つ、`items` が配列でない、`group`・`filter` の列名が `columns` に無い、`icons` に使用できない名前がある、などの誤りは、`mountView` が `TypeError` を同期で投げる。
-メッセージに誤った引数の名前が入り、要素は書き換えない。
-ビューの部品のモジュールを読み込めないときは、要素の中にタイトル `この箇所を表示できません` の通知ブロックを配置し、`Promise` を元のエラーで拒否する。
+`el` が要素でない、`columns` が空か重なりを持つ、`items` が配列でない、`group`・`filter` の列名が `columns` に無い、`icons` に使用できない名前がある、などの誤りは、`mountView` が `TypeError` を同期で投げます。
+メッセージに誤った引数の名前が入り、要素は書き換えません。
+ビューの部品のモジュールを読み込めないときは、要素の中にタイトル `この箇所を表示できません` の通知ブロックを配置し、`Promise` を元のエラーで拒否します。
 
 ### 拡張のモジュールから描く
 
@@ -88,20 +88,20 @@ export async function draw({ slot, value }) {
 }
 ```
 
-拡張のマーカーの範囲に配置した `json` のコードブロックを `value.definition` で受け取り、その値をビューに指定する。
-`slot` はマーカーの場所の要素。
-`import` の URL は、文書を描くページが配布物を読み込んだタグと同じにする。
-`draw` が `mountView` の `Promise` を待つと、`mount` はマーカーの場所を描き終えたものとして扱う。
-`mount` の `update` と `destroy` でマーカーの場所を片付けるときは、その中のビューの `destroy` も行う。
+拡張のマーカーの範囲に配置した `json` のコードブロックを `value.definition` で受け取り、その値をビューに指定します。
+`slot` はマーカーの場所の要素です。
+`import` の URL は、文書を描くページが配布物を読み込んだタグと同じにしてください。
+`draw` が `mountView` の `Promise` を待つと、`mount` はマーカーの場所を描き終えたものとして扱います。
+`mount` の `update` と `destroy` でマーカーの場所を片付けるときは、その中のビューの `destroy` も行います。
 
-マーカーの定義と登録は [拡張を登録する](./拡張を登録する.md)、固有の部品と CSS を適用する手順は [固有の部品とCSSを適用する](../図を描く/固有の部品とCSSを適用する.md)。
-`mountComments` も、同じように `slot` に対して呼べる。
+マーカーの定義と登録は [拡張を登録する](./拡張を登録する.md)、固有の部品と CSS を適用する手順は [固有の部品とCSSを適用する](../図を描く/固有の部品とCSSを適用する.md)です。
+`mountComments` も、同じように `slot` に対して呼べます。
 
 ### コメントを付ける
 
 #### `mount` の文書のコメントを再読み込みする・箇所へ移る
 
-`mount` で描いた文書のコメントは、戻り値の `reloadComments` と `focusComment` で操作する。
+`mount` で描いた文書のコメントは、戻り値の `reloadComments` と `focusComment` で操作します。
 
 ```js
 const handle = mount({ el, markdown, docId: "guide", commentStore, config: { features: { comments: true } } });
@@ -113,11 +113,11 @@ await handle.reloadComments();
 handle.focusComment(comment.id);
 ```
 
-`reloadComments` は `commentStore.load` をもう一度呼んでマーカーをもう一度付け、表の並べ替え・絞り込みやセクションの開閉はそのまま残す。
-`load` が失敗したときは今のマーカーを残し、`Promise` を元のエラーで拒否する。
-`focusComment` は、閉じたセクション・行の詳細の中のマーカーなら開いてから画面に入れ、フォーカスを移して強調する。
-マーカーが無い `id` では何もしない。
-構造は [API](../API.mark.md#文書を描く) のレスポンス。
+`reloadComments` は `commentStore.load` をもう一度呼んでマーカーをもう一度付け、表の並べ替え・絞り込みやセクションの開閉はそのまま残します。
+`load` が失敗したときは今のマーカーを残し、`Promise` を元のエラーで拒否します。
+`focusComment` は、閉じたセクション・行の詳細の中のマーカーなら開いてから画面に入れ、フォーカスを移して強調します。
+マーカーが無い `id` では何もしません。
+構造は [API](../API.mark.md#文書を描く) のレスポンスです。
 
 #### `mountComments` を呼ぶ
 
@@ -147,9 +147,9 @@ const handle = await mountComments({
 });
 ```
 
-利用側が自分で記載した要素の中の文字を選んで、コメントを付けられるようにする。
-`mount` で描いた文書でなくてもよい。
-要素の外の文字を選んでも、コメントのボタンは出ない。
+利用側が自分で記載した要素の中の文字を選んで、コメントを付けられるようにします。
+`mount` で描いた文書でなくてもよいです。
+要素の外の文字を選んでも、コメントのボタンは出ません。
 
 | 引数 | 必須 / 任意 | 説明 |
 | --- | --- | --- |
@@ -158,12 +158,12 @@ const handle = await mountComments({
 | `docId` | 必須 | 読み込みと保存の関数に指定する、コメントを付ける対象の ID。空でない文字列 |
 | `matchIgnore` | 任意 | 箇所を探す前に、空白とこの文字を本文の文字とコメントの両方から除外する（例: `` *_~`#> ``）。比べ方は [API](../API.mark.md#コメントを付ける) の `matchIgnore`。省くと除外しない |
 
-読み込みと保存の関数の構造と、読者の操作は [ビューとコメントを使用する](../記載する/ビューとコメントを使用する.mark.md#コメントを付けられるようにする) と同じ。
-呼んだ時点で `load` を 1 回呼び、返ったコメントの箇所をマーカーで包んでから解決する。
-マーカーは要素の文字を変えない。
-コメントのボタン・入力欄・吹き出しは `document.body` に配置する。
-戻り値は `Promise<{ destroy }>`。
-型 `MdmarkCommentStore`・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkCommentsHandle` は、型定義 `dist/index.d.ts` に書き出して配布物と一緒に配る。
+読み込みと保存の関数の構造と、読者の操作は [ビューとコメントを使用する](../記載する/ビューとコメントを使用する.mark.md#コメントを付けられるようにする) と同じです。
+呼んだ時点で `load` を 1 回呼び、返ったコメントの箇所をマーカーで包んでから解決します。
+マーカーは要素の文字を変えません。
+コメントのボタン・入力欄・吹き出しは `document.body` に配置します。
+戻り値は `Promise<{ destroy }>`です。
+型 `MdmarkCommentStore`・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkCommentsHandle` は、型定義 `dist/index.d.ts` に書き出して配布物と一緒に配ります。
 
 #### 片付ける
 
@@ -171,9 +171,9 @@ const handle = await mountComments({
 handle.destroy();
 ```
 
-マーカーを削除して要素の文字を呼ぶ前の並びに戻し、コメントのボタン・入力欄・吹き出しと `document` の受け取りを解除する。
-2 回目以降は何もしない。
-同じ要素へもう一度 `mountComments` を呼ぶと、前のコメントを片付けてから付ける。
+マーカーを削除して要素の文字を呼ぶ前の並びに戻し、コメントのボタン・入力欄・吹き出しと `document` の受け取りを解除します。
+2 回目以降は何もしません。
+同じ要素へもう一度 `mountComments` を呼ぶと、前のコメントを片付けてから付けます。
 
 #### 失敗したときの動きを知る
 
@@ -190,8 +190,8 @@ handle.destroy();
 
 #### 部品のモジュールを指定してから描く
 
-配布物を 1 枚の HTML に埋めて Blob の URL から読み込むと、部品のモジュールを `dist/index.js` の隣から読み込めない。
-使用する部品の配布ファイルも埋め、`setPartModuleLoader` で部品の名前とモジュールを返却する関数を指定してから描く。
+配布物を 1 枚の HTML に埋めて Blob の URL から読み込むと、部品のモジュールを `dist/index.js` の隣から読み込めません。
+使用する部品の配布ファイルも埋め、`setPartModuleLoader` で部品の名前とモジュールを返却する関数を指定してから描いてください。
 
 ```js
 const load = (id) =>
@@ -204,87 +204,87 @@ mdmark.setPartModuleLoader({ name: "comments", loader: () => Promise.resolve(com
 mdmark.mount({ el: document.querySelector("#doc"), markdown, commentStore, docId, config: { features: { comments: true } } });
 ```
 
-`dist/index.js`・`dist/map.js`・`dist/view.js`・`dist/comments.js` は、`type="text/plain"` の `<script>` に同じタグの中身を入れる。
-`dist/index.css` は `<style>` に入れる。
-文書に出ない部品は、埋めずに指定しなくてよい。
-指定しない部品を使用する文書を描くと、その部品は読み込めず、`console.error` に出てほかを描く。
+`dist/index.js`・`dist/map.js`・`dist/view.js`・`dist/comments.js` は、`type="text/plain"` の `<script>` に同じタグの中身を入れてください。
+`dist/index.css` は `<style>` に入れてください。
+文書に出ない部品は、埋めずに指定しなくてよいです。
+指定しない部品を使用する文書を描くと、その部品は読み込めず、`console.error` に出てほかを描きます。
 
 #### mermaid のモジュールも指定する
 
-mermaid のコードブロックを図にする文書を描くときは、mermaid のモジュールも埋め、`setPartModuleLoader` で `"mermaid"` とモジュールを返却する関数を指定する。
-指定しないと、設定の `mermaid.url`（既定は jsDelivr）へ要求する。
+mermaid のコードブロックを図にする文書を描くときは、mermaid のモジュールも埋め、`setPartModuleLoader` で `"mermaid"` とモジュールを返却する関数を指定してください。
+指定しないと、設定の `mermaid.url`（既定は jsDelivr）へ要求します。
 
 ```js
 const mermaid = await load("mermaid");
 mdmark.setPartModuleLoader({ name: "mermaid", loader: () => Promise.resolve(mermaid) });
 ```
 
-埋める mermaid は、利用側のビルド（esbuild・Vite など）で npm の `mermaid` を 1 つの ES モジュールにまとめたものにする。
-jsDelivr の `mermaid.esm.min.mjs` は分割したファイルを読み込むため、そのまま埋めても読み込めない。
+埋める mermaid は、利用側のビルド（esbuild・Vite など）で npm の `mermaid` を 1 つの ES モジュールにまとめたものにしてください。
+jsDelivr の `mermaid.esm.min.mjs` は分割したファイルを読み込むため、そのまま埋めても読み込めません。
 
 ## 反映
 
-即時。
-呼んだ時点で有効になる。
-部品のモジュール（`dist/view.js`・`dist/comments.js`）は、初めて呼んだときに 1 回だけ読み込む。
-配布物を読み込んだ URL の隣から読み込むため、同じタグの `dist/` を配信しておく。
-`setPartModuleLoader` で指定した部品は、指定した関数で読み込む。
-`setPartModuleLoader` で指定した mermaid は、mermaid のコードブロックがある文書を初めて描くときに 1 回だけ、指定した関数で読み込む。
+即時です。
+呼んだ時点で有効になります。
+部品のモジュール（`dist/view.js`・`dist/comments.js`）は、初めて呼んだときに 1 回だけ読み込みます。
+配布物を読み込んだ URL の隣から読み込むため、同じタグの `dist/` を配信しておいてください。
+`setPartModuleLoader` で指定した部品は、指定した関数で読み込みます。
+`setPartModuleLoader` で指定した mermaid は、mermaid のコードブロックがある文書を初めて描くときに 1 回だけ、指定した関数で読み込みます。
 
 ## 確認
 
 #### ビューが描かれている
 
-`mountView` を呼んだ要素の中に、class `mdmark` の要素と、ボード表示（`group` を指定したとき）か表形式のビューがある。
-「表」を押すと、`items` の数の行が `columns` の順で並ぶ。
+`mountView` を呼んだ要素の中に、class `mdmark` の要素と、ボード表示（`group` を指定したとき）か表形式のビューがあります。
+「表」を押すと、`items` の数の行が `columns` の順で並びます。
 
 ```js
 document.querySelectorAll("#tasks .mdmark-view-table tbody tr").length
 ```
 
-`items` の数が出る。
+`items` の数が出ます。
 
 #### 片付けられている
 
-`handle.destroy()` を呼んだ後、要素の中が空になっている。
+`handle.destroy()` を呼んだ後、要素の中が空になっています。
 
 ```js
 document.querySelector("#tasks").childElementCount
 ```
 
-`0` が出る。
+`0` が出ます。
 
 #### 拡張から描かれている
 
-拡張のマーカーを記載した文書を描く。
-マーカーの場所に、定義の項目を並べたビューが出る。
-`mount` の `destroy` を呼ぶと、マーカーの場所のビューも片付く。
+拡張のマーカーを記載した文書を描いてください。
+マーカーの場所に、定義の項目を並べたビューが出ます。
+`mount` の `destroy` を呼ぶと、マーカーの場所のビューも片付きます。
 
 #### コメントが付く
 
-`mountComments` を呼んだ要素の中の文字を選ぶと、「コメント」のボタンが出る。
-本文を記載して保存すると、`save` が `{ docId, comment }` で 1 回呼ばれ、選んだ文字が class `mdmark-comment-mark` のマーカーで包まれる。
-マーカーから開いた吹き出しの本文は、HTML として解釈されず文字のまま出る。
+`mountComments` を呼んだ要素の中の文字を選ぶと、「コメント」のボタンが出ます。
+本文を記載して保存すると、`save` が `{ docId, comment }` で 1 回呼ばれ、選んだ文字が class `mdmark-comment-mark` のマーカーで包まれます。
+マーカーから開いた吹き出しの本文は、HTML として解釈されず文字のまま出ます。
 
 #### 埋めた配布物から部品を読み込んでいる
 
-ブラウザの開発者ツールのネットワークのタブを開いてページを再読み込みする。
-`map.js`・`view.js`・`comments.js` への要求が無く、map・ビュー・コメントのボタンが出る。
-mermaid のモジュールも指定したときは、`mermaid.url` への要求が無く、mermaid のコードブロックが図になる。
+ブラウザの開発者ツールのネットワークのタブを開いてページを再読み込みしてください。
+`map.js`・`view.js`・`comments.js` への要求が無く、map・ビュー・コメントのボタンが出ます。
+mermaid のモジュールも指定したときは、`mermaid.url` への要求が無く、mermaid のコードブロックが図になります。
 
 #### 型検査が通る
 
-TypeScript か、`// @ts-check` を付けた JavaScript で記載したとき、型検査を実行する。
+TypeScript か、`// @ts-check` を付けた JavaScript で記載したとき、型検査を実行してください。
 
 ```bash
 npx tsc --noEmit
 ```
 
-型エラーが 0 件になる。
+型エラーが 0 件になります。
 
 ## 元に戻す
 
-呼び出しを削除するか、`destroy` を呼ぶ。
-`mountView` が描いたものは要素ごと空になる。
-`mountComments` が付けたマーカーは削除される。
-保存したコメントは利用側の保存先に残るため、削除するときは保存先で削除する。
+呼び出しを削除するか、`destroy` を呼んでください。
+`mountView` が描いたものは要素ごと空になります。
+`mountComments` が付けたマーカーは削除されます。
+保存したコメントは利用側の保存先に残るため、削除するときは保存先で削除してください。
