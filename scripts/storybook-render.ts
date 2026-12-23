@@ -1759,7 +1759,7 @@ const MAP_STATE_WRAPPED = `stateDiagram-v2
   支払い待ち --> [*]
 `;
 
-/** マインドマップの項目の大きさの見積もり（全角 14px・半角 8px の文字幅で、幅 200px までで折り返す） */
+/** マインドマップの項目の大きさの見積もり（全角 14px・半角 8px の文字幅で、改行の文字と幅 200px で折り返す） */
 const mindmapStorySize = ({
   label,
   shape,
@@ -1767,13 +1767,21 @@ const mindmapStorySize = ({
   label: string;
   shape: string;
 }) => {
-  const text = Array.from(label).reduce(
-    (...[sum, char]) => sum + (/[\x20-\x7e]/.test(char) ? 8 : 14),
+  const texts = label
+    .split("\n")
+    .map((line) =>
+      Array.from(line).reduce(
+        (...[sum, char]) => sum + (/[\x20-\x7e]/.test(char) ? 8 : 14),
+        0,
+      ),
+    );
+  const pad = { bang: 48, hexagon: 40, cloud: 32 }[shape] ?? 0;
+  const limit = 200 - 48 - pad;
+  const inner = Math.min(Math.max(...texts), limit);
+  const rows = texts.reduce(
+    (...[sum, text]) => sum + Math.max(1, Math.ceil(text / limit)),
     0,
   );
-  const pad = { bang: 48, hexagon: 40, cloud: 32 }[shape] ?? 0;
-  const inner = Math.min(text, 200 - 48 - pad);
-  const rows = Math.max(1, Math.ceil(text / (200 - 48 - pad)));
   const width = Math.max(72, inner + 60 + pad);
   const height = rows * 20 + 16 + (shape === "bang" ? 24 : 0);
   return shape === "circle"
