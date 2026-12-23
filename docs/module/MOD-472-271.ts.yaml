@@ -282,10 +282,6 @@ functions:
         item: constraints[動画と音声の再生のボタン]
         type: requires
         when: 関数 `buildImageFigures` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「動画と音声の再生のボタン」を守っているかを確認する。
-      - to: IF-472-34
-        item: constraints[動画と音声]
-        type: requires
-        when: 関数 `buildImageFigures` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「動画と音声」を守っているかを確認する。
     unit_tests:
       - name: test_build_image_figures
         case: 正常

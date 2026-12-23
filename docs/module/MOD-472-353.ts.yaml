@@ -241,9 +241,37 @@ functions:
         expected: '`fold` の `title` が `詳細`'
     refs:
       - to: IF-472-45
-        item: constraints
+        item: constraints[描き換えるブロック]
         type: requires
-        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約を守っているかを確認する。
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「描き換えるブロック」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[マーカー]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「マーカー」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[描かないブロック]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「描かないブロック」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[行の詳細]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「行の詳細」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[ステップ]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「ステップ」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[ファイルツリー]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「ファイルツリー」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[図と表の番号]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「図と表の番号」を守っているかを確認する。
+      - to: IF-472-45
+        item: constraints[部品のオン・オフ]
+        type: requires
+        when: 関数 `splitBlocks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「部品のオン・オフ」を守っているかを確認する。
     status: planned
     callees:
       - MOD-472-285#functions[parseTree]

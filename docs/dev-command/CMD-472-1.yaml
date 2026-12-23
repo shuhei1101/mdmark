@@ -199,7 +199,7 @@ categories:
       cd {AI Monitor のクローン} && PYTHONPATH=src uv run python -m ai_monitor.design_docs validate --root {mdmark の作業ツリー}
       ```
 
-      公開ドキュメントのページか分類を変えたら、公開サイトの上タブ・サイドバーと Pages の除外の一覧を AI Monitor の生成で再生成し、差分を一緒に commit する（目次の `README.md` は `docs/guide/` のフォルダにのみ配置し、`index.yaml` と合わせて修正する）。
+      公開ドキュメントのページ・分類か、`docs/guide/` のフォルダの `index.yaml` を変えたら、公開サイトの上タブ・サイドバー・Pages の除外の一覧・目次の `README.md` を AI Monitor の生成で再生成し、差分を一緒に commit する（`docs/guide/` の `README.md` は `index.yaml` から再生成されるため、直接は編集しない）。
 
       ```bash
       cd {AI Monitor のクローン} && PYTHONPATH=src uv run python -m ai_monitor.design_docs publish --root {mdmark の作業ツリー}
@@ -234,7 +234,7 @@ categories:
 
       アイコンの書き出しのコマンドは `vscode/icon.png` を上書きする。
 
-      `design_docs validate` はファイルを書き換えない。`design_docs publish` は `docs/_config.yml`・`docs/_theme/_data/nav.project.yml`・公開ドキュメントの分類のトップのページを上書きし、公開する文書を持たないフォルダの `README.md` を削除する。
+      `design_docs validate` はファイルを書き換えない。`design_docs publish` は `docs/_config.yml`・`docs/_theme/_data/nav.project.yml`・公開ドキュメントの分類のトップのページ・公開する文書を持つフォルダの `README.md` を上書きし、公開する文書を持たないフォルダの `README.md` を削除する。
 
       `dist/` を前回の分を削除してからもう一度書き込む。
 

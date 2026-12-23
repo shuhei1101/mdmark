@@ -38,7 +38,7 @@ content_types:
     summary: 作業 PR ごとの計画書・テスト結果・反映作業
   - name: index
     group: role
-    summary: フォルダの目次の原本
+    summary: フォルダの目次の原本と、公開する文書を持つフォルダで原本から生成した README.md
   - name: schema
     group: role
     summary: 設定・索引・マーカー・設計書を検査する JSON Schema
@@ -2145,7 +2145,7 @@ notes:
     | `docs/pr/` | 作業 PR ごとの計画書・テスト結果・反映作業。設計書とコードを探すときの雑音になる |
     | `tmp/` | 手元の一時ファイル |
     | `package-lock.json` | `package.json` から生成する依存のロック |
-    | `docs/guide/README.md`・`docs/guide/*/README.md` | フォルダの目次。中身は同じフォルダの `index.yaml` と同じ |
+    | `docs/guide/README.md`・`docs/guide/*/README.md` | 同じフォルダの `index.yaml` から生成する |
     | `docs/index.yaml`・`docs/*/index.yaml` | フォルダの目次。文書は設計書の種類の行で配信し、dev-docs の画面の並びは `nav` が持つ |
     | `docs/_theme/_data/nav.project.yml` | `docs/guide/` の文書の分類から生成する |
     | `docs/_theme/assets/vendor/` | mermaid の配布物のコピー |
