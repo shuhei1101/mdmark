@@ -45,7 +45,6 @@ functions:
         item: constraints[本文の幅と見出し行を留める位置]
         type: requires
         when: 関数 `readStickyTop` を変えるときに、インターフェース定義『文書を描く』の制約「本文の幅と見出し行を留める位置」を守っているかを確認する。
-    status: planned
     callees:
       - '#functions[stickyTopSteps]'
       - MOD-1004-1#functions[runLayoutSteps]

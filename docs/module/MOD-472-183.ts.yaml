@@ -372,6 +372,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `attachFigureSteps`・`attachBrokenImages`（内部の関数） | 図の操作・付ける・ツールチップ・全画面のボタン・読み込めない画像 | `attachDiagrams` の中の、図 1 つに付ける処理と画像を削除する処理 | `attachDiagrams` の処理を移し、`attachDiagrams` と `attachDiagramSteps` の両方から使用する |
     | `attachWheelZoom`（内部の関数） | wheel・ホイール・拡大 | `attachZoom` の `wheelToScroller`（ホイールを文書かスクロールする祖先へ指定する） | 別に新規作成する。`attachZoom` のホイールは倍率を変えない約束で、`data-wheel-zoom` の図だけ倍率を変える処理は持たない。倍率の変更は `attachZoom` が返却する操作の `ratio`・`setRatio` を使用し、倍率の範囲を拡大・縮小のボタンとそろえる |
     | `attachDiagramSteps` | 図の操作・付ける・工程・LayoutSteps | `attachDiagrams`（同じファイル） | 図 1 つに付ける処理は `attachDiagrams` と同じ知識のため、内部の 1 つの処理にまとめて両方から使用する。`attachDiagrams` は `root` の中の全ての図を最後まで進めて片付ける関数を返却し、文書の全ての図をまとめる map の図からは途中で止められないため、工程を返却する関数を分ける |
     | `attachRawToggle`（内部の関数） | Raw・mdmark-code-raw・切り替え | コードブロックの Raw のボタン（`code-preview.interact.ts`）・表の元の CSV の切り替え（`table.interact.ts`） | 別に新規作成する。どちらも中身の要素の差し替えが部品ごとに違い、図の枠の表示する枠の `pre` と大きさのノードの `hidden` の切り替えには使用できない。ボタンの外観は `renderCodeRaw` を使用する |

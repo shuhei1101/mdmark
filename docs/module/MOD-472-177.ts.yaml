@@ -247,7 +247,6 @@ functions:
         condition: 幅 600px の枠に幅 1100 の中身、`percentBase` が `fit`。拡大を 2 回押して `ratio()` を読み、新しい表示する枠に付けた `attachZoom` の `setRatio` に渡す。`setRatio(100)` も呼ぶ
         mock: なし
         expected: '`ratio()` が `1.5625`、新しい枠の倍率の文字が `156%`。`setRatio(100)` の後は上限の `500%`'
-    status: planned
   - name: zoomControlOf
     title: 表示する枠の拡大・縮小の操作を引く
     container: src/shared/zoom.interact.ts
@@ -319,13 +318,12 @@ functions:
 
       | 順 | 種類 | 内容 |
       | --- | --- | --- |
-      | 1 | 読み取り | 表示する枠の `clientWidth`・`clientHeight` から、全体が収まる倍率を求める |
+      | 1 | 読み取り | 表示する枠の `clientWidth`・`clientHeight` から、全体が収まる倍率を求める。`ResizeObserver` が前の大きさとして比べる値もここで取得する（倍率を適用した後にスクロールバーが出て枠の幅が変わった場合に、倍率を再計算するため） |
       | 2 | 書き込み | 中身の `transform`・`--mdmark-zoom`・大きさのノードの幅と高さを書き換える |
       | 3 | `onChange` の工程 | `onChange` が `LayoutSteps` を返却した場合は、その工程を続けて進める |
       | 4 | 書き込み | 倍率の文字とボタンの `disabled` を書き換える |
       | 5 | 読み取り | 表示する枠の `clientHeight` とスクロールの位置を取得する |
       | 6 | 書き込み | `data-at-fit` を付け外しし、スクロールの位置が左上でない場合のみ左上へ戻す |
-      | 7 | 読み取り | `ResizeObserver` が前の大きさとして比べる、表示する枠の大きさを取得する |
 
       戻り値の `ZoomControl` は、`resize` と同じ処理を `LayoutSteps` で返却する `resizeSteps(size)` も持ち、`resize` はそれを最後まで進める。
     args:
