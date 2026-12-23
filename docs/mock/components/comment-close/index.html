@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>comment-close（コメントの入力欄と編集欄の閉じ方） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../dist/index.css">
+  <!-- 利用側のページの外観とモック専用の操作列（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/287/assets/scene.css">
+  <!-- 配布物の mount でコメントを付け、案の閉じ方を重ねる（#1052 で共有するアセット） -->
+  <script type="module" src="../../refs/1052/assets/comment-close.js"></script>
+</head>
+<body class="mdmark-theme-light">
+  <!-- モック専用の操作列: 案・保存の速さ・配色の切り替えと、今のフォーカスの表示。行き先の URL と今の値の aria-current は comment-close.js が付ける -->
+  <div class="mock-bar" data-mock-bar>
+    <div class="mock-bar-group" role="group" aria-label="案">
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="now">今の動作</a>
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="a">案 A</a>
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="b">案 B</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="保存の速さ">
+      <a class="mock-bar-item" data-scene-key="store" data-scene-value="fast">すぐ保存</a>
+      <a class="mock-bar-item" data-scene-key="store" data-scene-value="slow">保存に 5 秒</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="配色">
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="light">明るい配色</a>
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="dark">ダーク</a>
+    </div>
+    <div class="mock-bar-group"><span class="mock-bar-label">今のフォーカス</span><span id="focus-readout">なし</span></div>
+  </div>
+  <header class="host-bar">利用側のアプリ</header>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../index.md">components</a> / comment-close
+  </nav>
+  <main class="host"><div id="doc"></div></main>
+</body>
+</html>

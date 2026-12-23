@@ -1,0 +1,111 @@
+/* #1052 のモック: map の図の、改行を持たない長い文字の収め方。配布物の CSS の後に読み込む */
+
+/* カタログの並び: まとまりの見出しの下に、図の種類ごとの見出しと図を縦に並べる */
+.map-catalog {
+  box-sizing: border-box;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+  background: var(--mdmark-color-bg);
+
+  & h1 { margin: 0 0 16px; font-size: 28px; }
+  & > h2 { margin: 40px 0 8px; font-size: 22px; }
+  & h3 { margin: 24px 0 4px; font-size: 16px; }
+  & .state-note { margin: 0 0 4px; color: var(--mdmark-color-muted); font-size: 13px; }
+}
+
+/* 案 A・B 共通: 折り返したタイトルでも、開閉のボタンを 24px のまま縮めず、右端に動かす範囲を掴める幅を残す */
+:is([data-plan="a"], [data-plan="b"]) .mdmark-diagram[data-diagram="map"] {
+  & .map-group-head:has(.is-multiline) { right: 30px; }
+  & .map-group-head .map-disclosure { flex-shrink: 0; }
+}
+
+/* 案 A: ブランチ名・タグ・見出しを 1 行で省略する */
+[data-plan="a"] {
+  /* inline-flex では省略記号が出ないため、行の中のブロックにする */
+  & .map-axis-branch {
+    display: inline-block;
+    line-height: 22px;
+  }
+  & .map-axis-tag {
+    overflow: hidden;
+    box-sizing: border-box;
+    padding-inline: 4px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .map-axis-frame-head {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  & .map-axis-frame-head > :is(.map-axis-toggle, .map-axis-enter) { flex-shrink: 0; }
+  & .map-axis-frame-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* 省略した文字: フォーカスとタップを受けるため、押せる大きさの 24px にする */
+  & .is-truncated:not(.map-axis-branch) {
+    min-height: 24px;
+    line-height: 24px;
+    pointer-events: auto;
+  }
+  & .map-axis-tag.is-truncated { line-height: 22px; }
+  & .is-truncated:focus-visible {
+    outline: 2px solid var(--mdmark-color-link);
+    outline-offset: -2px;
+  }
+}
+
+/* 案 B: ブランチ名・タグ・見出しを折り返し、行数に合わせて図を広げる（広げる処理は long-text.js） */
+[data-plan="b"] {
+  & .map-axis-branch {
+    display: inline-block;
+    padding-block: 4px;
+    border-radius: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    text-align: start;
+    white-space: normal;
+  }
+  & .map-axis-tag {
+    box-sizing: border-box;
+    padding-inline: 4px;
+    overflow-wrap: anywhere;
+  }
+  & .map-axis-frame-head {
+    box-sizing: border-box;
+    align-items: flex-start;
+    width: 100%;
+    height: auto;
+  }
+  & .map-axis-frame-head > :is(.map-axis-toggle, .map-axis-enter) { flex-shrink: 0; }
+  & .map-axis-frame-title {
+    min-width: 0;
+    padding-block: 2px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+    text-align: start;
+    white-space: normal;
+  }
+}
+
+/* 全文のツールチップ: 図のツールチップ（.mdmark-diagram-tip）と同じ見た目 */
+.mock-tip {
+  position: fixed;
+  z-index: 20;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(var(--mdmark-tooltip-max-width, 24rem), calc(100% - 2rem));
+  padding: 0.5em 0.75em;
+  border: 1px solid var(--mdmark-color-muted);
+  border-radius: var(--mdmark-radius);
+  background: var(--mdmark-color-bg-opaque);
+  color: var(--mdmark-color-text);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  &[hidden] { display: none; }
+}
