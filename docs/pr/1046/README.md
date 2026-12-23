@@ -1,0 +1,1 @@
+# project-index.yaml が指す設計書の Schema のバージョンを統一し、design_docs の publish・validate をそのまま実行できる状態にする
