@@ -2415,6 +2415,10 @@ files:
     visibility: internal
     description: '配布物で付けたコメントに、外側の押下と破棄の確認・閉じた後のフォーカス・保存を待つ間の動作を案ごとに重ね、閉じ方のモックの動作を変える際に参照する。'
     tags: [topic:モック, topic:コメント]
+  - path: refs/763/assets/head-row.js
+    visibility: internal
+    description: ER 図とクラス図のテーブル名の行を 1 行の高さに変えた配布物を読み込むモックの処理で、図の開閉と大きさのモックの寸法を変える際に参照する。
+    tags: [topic:モック, topic:図]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

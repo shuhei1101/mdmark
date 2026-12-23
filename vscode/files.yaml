@@ -500,6 +500,15 @@ files:
     related:
       - to: MOD-472-16
         type: implements
+  - path: tests/checked.ts
+    description: 拡張機能のテストで受けた例外・サーバーのポート・配列の要素の数を、期待した型かを確認して返却する処理を受け持ち、テストの値の確認方法を変える際に参照する。
+    tags: [tool:vscode, topic:結合テスト, tool:typescript, topic:検査]
+  - path: tests/unchecked.ts
+    description: 拡張機能のテストで型に合わない値や一部のみの偽物を、受ける側の型として渡す処理を受け持ち、テストで不正な値を渡す方法を変える際に参照する。
+    tags: [tool:vscode, topic:結合テスト, tool:typescript]
+  - path: tests/value-at.ts
+    description: 拡張機能のテストで読み込んだ JSON や YAML の値から、キーと位置の並びの先の値を取り出す処理を受け持ち、テストの値の取り出し方を変える際に参照する。
+    tags: [tool:vscode, topic:結合テスト, tool:typescript, action:読み取り]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []
