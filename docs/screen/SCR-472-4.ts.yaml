@@ -112,7 +112,7 @@ elements:
       - name: pinned
         value: '`pin` の表で幅からはみ出す間は、マーカーの `columns.{列名}.pinned` の `true` の列の位置（無ければ、設定の `table.pin_default` が `true` のときだけ行見出しの列、行見出しも無ければ先頭の列。`false`（既定）は空。`pinned` の `false` の列は除く。`pinMode` が `through` ならその最も右の列までの全ての列）。押したピン止めのボタンで変わる'
       - name: unpinned
-        value: '`pinned` のうち、左から順に幅を加算して表の見えている幅を超える列の位置（`mount` が表の幅・列の幅・ピン止め・列の表示と並びが変わるたびに再計算する）'
+        value: '`pinned` のうち、左から順に幅を加算して表の見えている幅を超える列の位置。加算する幅は、読者がつまみで幅を変えた列は変えた幅、1 列の幅の上限まで狭めた列は狭める前の幅、ほかの列は描いた幅（`mount` が表の幅・列の幅・ピン止め・列の表示と並びが変わるたびに再計算する）'
       - name: noSort
         value: '`render` がコピーした長文の列（`data-long`）のうちマーカーの `columns.{列名}.sort` が `true` でない列と、`columns.{列名}.sort` が `false` の列（列名を列の位置として解釈する）'
       - name: wide
@@ -134,7 +134,7 @@ elements:
       - name: pinMode
         value: 設定の `table.pin`（`each`・`through`。他の値と省いたときは `each`）
       - name: widths
-        value: 読者がつまみで指定した列の幅（`resize` の表だけ。描くたびに空に戻る）
+        value: 読者がつまみで指定した列の幅（`resize` の表だけ。`documentKey` を指定した場合は文書のキーの状態に記載した幅を戻し、省いた場合は描くたびに空に戻る）
       - name: resizing
         value: 読者がつまみをドラッグしている列の位置
       - name: capped
