@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { cdp, page } from "vitest/browser";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { runLayoutSteps } from "../../../../src/table/layout-steps.logic.ts";
 import { attachTables } from "../../../../src/table/table.interact.ts";
@@ -200,6 +201,20 @@ test("test_print_break_columns_when_row_detail", async () => {
   const columns = printBreakColumns({ ...firstTable(root), columnCount: 2 });
   // 検証
   expect([...columns]).toEqual([]);
+});
+
+// 改行とチップで区切った短い単語を、1 つの長い単語として数えない（正常系）
+test("test_print_break_columns_when_line_break", async () => {
+  // 準備
+  const { printBreakColumns } = await loadPrint();
+  const chips = ["alpha_one", "beta_two_x", "gamma_three", "delta_four"];
+  const root = createRootFromHtml(
+    `<div class="mdmark-table"><div class="mdmark-table-scroll"><table><thead><tr><th>改行</th><th>チップ</th><th>長い単語</th></tr></thead><tbody><tr><td>${chips.join("<br>")}</td><td>${chips.map((chip) => `<span class="mdmark-cell-chip">${chip}</span>`).join("")}</td><td>a<br>${"b".repeat(33)}</td></tr></tbody></table></div></div>`,
+  );
+  // 実行
+  const columns = printBreakColumns({ ...firstTable(root), columnCount: 3 });
+  // 検証
+  expect([...columns]).toEqual([2]);
 });
 
 /** 3 列の短い表の列名と行 */
@@ -502,4 +517,48 @@ test("test_attach_table_print_when_shadow_root", async () => {
   // 検証
   expect(shadow.adoptedStyleSheets).toHaveLength(1);
   expect(document.adoptedStyleSheets).toHaveLength(count);
+});
+
+// 絞り込みで隠した階層の表の行を、「列名: 値」の並びに出さない（正常系）
+test("test_attach_table_print_when_tree_filtered", async () => {
+  // 準備
+  const names = Array.from(
+    { length: 23 },
+    (...[, index]) => `列${String(index + 1)}`,
+  );
+  const root = createOperated(
+    tableOf({
+      columns: ["キー", ...names],
+      rows: ["a", "a.b", "c", "d"].map((key) => [
+        key,
+        ...names.map(() => `v_${key}`),
+      ]),
+      mark: '{"kind": "data", "tree": {"key": {"column": "キー"}}, "columns": {"列1": {"filter": {"type": "text"}}}}',
+    }),
+  );
+  const size = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(718, 800);
+  root.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
+  const input = defined(
+    root.querySelector<HTMLInputElement>(".mdmark-filter-drawer input") ??
+      undefined,
+  );
+  input.value = "v_c";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await attachPrintTo(root);
+  // 実行
+  sendBeforePrint();
+  await cdp().send("Emulation.setEmulatedMedia", { media: "print" });
+  const displays = [
+    ...root.querySelectorAll<HTMLTableRowElement>("tr.mdmark-tree-row"),
+  ].map((row) => [row.hidden, getComputedStyle(row).display]);
+  await cdp().send("Emulation.setEmulatedMedia", { media: "" });
+  await page.viewport(size.width, size.height);
+  // 検証
+  expect(displays).toEqual([
+    [true, "none"],
+    [true, "none"],
+    [false, "grid"],
+    [true, "none"],
+  ]);
 });
