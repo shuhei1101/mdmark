@@ -132,7 +132,7 @@ files:
     tags: [topic:プラグイン, tool:claude-code]
   - path: config/distribution.yaml
     visibility: internal
-    description: AI Monitor のバージョンアップの配布が読み込む mdmark の配布物リスト（分類ごとのパス glob と配布先の行動・対象外のパス glob）を受け持ち、書式は AI Monitor のインターフェース定義『バージョンアップの配布』（IF-3038-52）の配布物リストに従い、使用するリポジトリへ届ける分類や行動を変える際に参照する。
+    description: AI Monitor のバージョンアップの配布が読み込む mdmark の配布物リスト（分類ごとのパス glob と配布先の行動・対象外のパス glob）を受け持ち、使用するリポジトリへ届ける分類や行動を変える際に参照する。
     tags: [topic:配布, topic:バージョン, tool:ai-monitor]
     related:
       - to: ARCH-472-1

@@ -1,6 +1,6 @@
 ---
 name: global-setup
-description: 端末ごとに 1 回、mdmark の端末の設定を作る・移行し、systemd --user の unit か tmux のセッションで MCP の常駐サーバーを起動して、つながることを確認する。再インストール・端末の移行・プラグインの更新の後と、常駐サーバーが待ち受けていないと伝わったときにも使用する
+description: 端末ごとに 1 回、再インストール・端末移行・プラグイン更新の後、または常駐サーバーが待ち受けていない場合に、mdmark が使用する端末の設定を作成・移行し、MCP の常駐サーバーを起動して接続を確認する
 allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js *), Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/session-start.js), Bash(npx -y github:shuhei1101/mdmark*)
 ---
 

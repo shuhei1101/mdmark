@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v8.4.0/schemas/knowledge-files.schema.yaml
 files:
   - path: bundle-module.ts
-    description: モジュール構成『ライブラリ本体 / CLI』のうち「指定した esbuild の build でモジュールを 1 つにまとめる処理と URL を読み込む関数の記録」を受け持ち、CLI と VS Code 拡張機能が同じ指定でまとめ、まとめ方を変える際に参照する。
+    description: 「指定した esbuild の build でモジュールを 1 つにまとめる処理と URL を読み込む関数の記録」を受け持ち、CLI と VS Code 拡張機能が同じ指定でまとめ、まとめ方を変える際に参照する。
     tags: [topic:cli, tool:esbuild]
     related:
       - to: MOD-472-119
@@ -181,25 +181,25 @@ files:
       - to: MOD-472-237
         type: implements
   - path: comments/anchor.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「選んだ範囲から下書きを作る・本文の文字から箇所を探す（dist/comments.js）」を受け持ち、ビューやコメントの部品を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「選んだ範囲から下書きを作る・本文の文字から箇所を探す（コメントの配布物）」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
     related:
       - to: MOD-472-161
         type: implements
   - path: comments/bubble.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「吹き出しのコメントの修正と削除の操作（dist/comments.js）」を受け持ち、ビューやコメントの部品を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「吹き出しのコメントの修正と削除の操作（コメントの配布物）」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
     related:
       - to: MOD-472-164
         type: implements
   - path: comments/index.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「dist/comments.js の入口。attachComments」を受け持ち、ビューやコメントの部品を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「コメントの配布物の入口。attachComments」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
     related:
       - to: MOD-472-157
         type: implements
   - path: comments/margin.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「本文の列の右の余白の列に、箇所の行の高さで余白のマーカーを配置する（dist/comments.js）」を受け持ち、ビューやコメントの部品を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「本文の列の右の余白の列に、箇所の行の高さで余白のマーカーを配置する（コメントの配布物）」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
     related:
       - to: MOD-472-162
@@ -207,7 +207,7 @@ files:
       - to: CMP-472-33
         type: implements
   - path: comments/spec.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「公開の型 MdmarkComment・MdmarkCommentDraft・MdmarkCommentStore・MdmarkCommentsHandle、引数とコメントの構造の検査（dist/index.js）」を受け持ち、ビューやコメントの部品を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「コメントの公開の型と、引数とコメントの構造の検査（本体の配布物）」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
     related:
       - to: MOD-472-155
@@ -219,7 +219,7 @@ files:
       - to: MOD-472-304
         type: implements
   - path: syntax-definitions.ts
-    description: モジュール構成『ライブラリ本体 / 設定と機能 / syntax-definitions.ts』を受け持ち、機能の名前・既定・説明と、マーカーの名前・機能・引数のスキーマ・今の書き方の例・拡張で上書きできるか・引数の既定を 1 か所に持ち、記法・機能を追加する際に参照する。
+    description: 機能の名前・既定・説明と、マーカーの名前・機能・引数のスキーマ・今の書き方の例・拡張で上書きできるか・引数の既定を 1 か所に持ち、記法・機能を追加する際に参照する。
     tags: [topic:記法, topic:マーカー, topic:機能フラグ, topic:設定]
     related:
       - to: MOD-472-373
@@ -261,7 +261,7 @@ files:
       - to: MOD-472-192
         type: implements
   - path: diff/source.ts
-    description: モジュール構成『ライブラリ本体 / 差分』のうち「公開の型 DiffSource・DiffRevision・DiffMode と対応する差分の出し方 diffModes、取り出し元が返却した値の検査」を受け持ち、差分の計算や表示を変える際に参照する。
+    description: 「公開の型 DiffSource・DiffRevision・DiffMode と対応する差分の出し方 diffModes、取り出し元が返却した値の検査」を受け持ち、差分の計算や表示を変える際に参照する。
     tags: [topic:差分]
     related:
       - to: MOD-472-189
@@ -279,19 +279,19 @@ files:
       - to: MOD-472-305
         type: implements
   - path: highlight-lines.ts
-    description: モジュール構成『ライブラリ本体 / 描く』のうち「色分けした HTML を行に分ける splitHighlightedLines・highlightLines（DOM を使用しない）」を受け持ち、mount の描く流れや外部ライブラリの読み込みを変える際に参照する。
+    description: 「色分けした HTML を行に分ける splitHighlightedLines・highlightLines（DOM を使用しない）」を受け持ち、mount の描く流れや外部ライブラリの読み込みを変える際に参照する。
     tags: [topic:dom, topic:markdown, tool:highlight.js]
     related:
       - to: MOD-472-209
         type: implements
   - path: highlight.ts
-    description: モジュール構成『ライブラリ本体 / 描く』のうち「色分けのライブラリを読み込んでコードブロックを色分けする highlightCodeBlocks と、埋めたモジュールの URL の記録」を受け持ち、mount の描く流れや外部ライブラリの読み込みを変える際に参照する。
+    description: 「色分けのライブラリを読み込んでコードブロックを色分けする highlightCodeBlocks と、埋めたモジュールの URL の記録」を受け持ち、mount の描く流れや外部ライブラリの読み込みを変える際に参照する。
     tags: [topic:dom, topic:markdown, tool:highlight.js]
     related:
       - to: MOD-472-205
         type: implements
   - path: html-scripts.ts
-    description: モジュール構成『ライブラリ本体 / 描く』のうち「埋め込んだ HTML の範囲の ts・js を変換して動かす runHtmlScripts と、変換のライブラリの読み込み・埋めた関数の記録」を受け持ち、mount の描く流れや外部ライブラリの読み込みを変える際に参照する。
+    description: 「埋め込んだ HTML の範囲の ts・js を変換して動かす runHtmlScripts と、変換のライブラリの読み込み・埋めた関数の記録」を受け持ち、mount の描く流れや外部ライブラリの読み込みを変える際に参照する。
     tags: [topic:dom, topic:markdown]
     related:
       - to: MOD-472-206
@@ -304,7 +304,7 @@ files:
       - to: MOD-472-170
         type: implements
   - path: index.ts
-    description: モジュール構成『ライブラリ本体 / 公開の入口』のうち「公開関数 version()・mount()・render()・registerExtension()・collectReferences()・collectMatches()・checkIndex()・buildAliases()・定数 diffModes と公開の型の export」を受け持ち、公開関数や配布物の入口を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / 公開の入口』のうち「mount()・render()・registerExtension() などの公開関数と公開の型の export」を受け持ち、公開関数や配布物の入口を変える際に参照する。
     tags: [topic:api, topic:エントリポイント]
     related:
       - to: MOD-472-169
@@ -378,13 +378,13 @@ files:
       - to: MOD-797-1
         type: implements
   - path: comments/mdmark-comments.element.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「カスタム要素 `<mdmark-comments>` のプロパティ・コメントの操作の付け直し・イベントの送信・登録」を受け持ち、`<mdmark-comments>` の振る舞いを変える際に参照する。
+    description: 「カスタム要素 `<mdmark-comments>` のプロパティ・コメントの操作の付け直し・イベントの送信・登録」を受け持ち、`<mdmark-comments>` の振る舞いを変える際に参照する。
     tags: [topic:dom, topic:イベント, topic:コメント, topic:api]
     related:
       - to: MOD-797-2
         type: implements
   - path: comments/mdmark-comment-list.element.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「カスタム要素 `<mdmark-comment-list>` のプロパティ・描画・操作・イベントの送信と登録」を受け持ち、`<mdmark-comment-list>` の振る舞いを変える際に参照する。
+    description: 「カスタム要素 `<mdmark-comment-list>` のプロパティ・描画・操作・イベントの送信と登録」を受け持ち、`<mdmark-comment-list>` の振る舞いを変える際に参照する。
     tags: [topic:dom, topic:イベント, topic:コメント, topic:一覧, topic:api]
     related:
       - to: MOD-834-2
@@ -398,7 +398,7 @@ files:
       - to: CMP-834-1
         type: implements
   - path: diagram/mdmark-graph.element.ts
-    description: モジュール構成『ライブラリ本体 / 図』のうち「カスタム要素 `<mdmark-graph>`・`<mdmark-param-graph>` のプロパティ・描画・描き直し・イベントの送信・登録」を受け持ち、グラフと操作できる部品のカスタム要素の振る舞いを変える際に参照する。
+    description: 「カスタム要素 `<mdmark-graph>`・`<mdmark-param-graph>` のプロパティ・描画・描き直し・イベントの送信・登録」を受け持ち、グラフと操作できる部品のカスタム要素の振る舞いを変える際に参照する。
     tags: [topic:dom, topic:イベント, topic:グラフ, topic:図, topic:api]
     related:
       - to: MOD-797-3
@@ -470,7 +470,7 @@ files:
       - to: MOD-472-231
         type: implements
   - path: shared/document-state.logic.ts
-    description: モジュール構成『ライブラリ本体 / 記法の共通 / document-state.logic.ts』の「読者が変えた部品の状態の、文書のキーでの sessionStorage への記載と読み込み」を受け持ち、描き直しで戻す状態の範囲や保つ文書の数を変える際に参照する。
+    description: 「読者が変えた部品の状態の、文書のキーでの sessionStorage への記載と読み込み」を受け持ち、描き直しで戻す状態の範囲や保つ文書の数を変える際に参照する。
     tags: [topic:保存, action:復元]
     related:
       - to: MOD-843-1
@@ -650,13 +650,13 @@ files:
       - to: MOD-915-1
         type: implements
   - path: map/convert.ts
-    description: モジュール構成『ライブラリ本体 / map / convert.ts』のうち「廃止した flow・sequence の範囲を map の範囲へ書き換える convertRetiredDiagrams」を受け持ち、廃止した図の変換を変える際に参照する。
+    description: 「廃止した flow・sequence の範囲を map の範囲へ書き換える convertRetiredDiagrams」を受け持ち、廃止した図の変換を変える際に参照する。
     tags: [topic:図, topic:map, topic:移行]
     related:
       - to: MOD-477-5
         type: implements
   - path: map/annotations.ts
-    description: モジュール構成『ライブラリ本体 / map / 描画と操作』のうち「図の要素ごとの注記の readMapAnnotations と、持ち主の id を一覧の戻るリンクに合わせる linkAnnotationOwners」を受け持ち、map の図のツールチップに出す注記の取得を変える際に参照する。
+    description: 「図の要素ごとの注記の readMapAnnotations と、持ち主の id を一覧の戻るリンクに合わせる linkAnnotationOwners」を受け持ち、map の図のツールチップに出す注記の取得を変える際に参照する。
     tags: [topic:図, topic:map, topic:注記]
     related:
       - to: MOD-562-2
@@ -686,13 +686,13 @@ files:
       - to: MOD-472-130
         type: implements
   - path: map/flowchart.ts
-    description: モジュール構成『ライブラリ本体 / map / 読み取り』のうち「Mermaid の flowchart の parseFlowchart・文字の参照の decodeEntities・ノードのリンク先の mapLinkProblems」を受け持ち、構成図の記法の読み取りを変える際に参照する。
+    description: 「Mermaid の flowchart の parseFlowchart・文字の参照の decodeEntities・ノードのリンク先の mapLinkProblems」を受け持ち、構成図の記法の読み取りを変える際に参照する。
     tags: [topic:図, topic:map]
     related:
       - to: MOD-472-137
         type: implements
   - path: map/index.ts
-    description: モジュール構成『ライブラリ本体 / map / 描画と操作』のうち「dist/map.js の入口の attachMap」を受け持ち、map の図の付け方を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / map / 描画と操作』のうち「map の配布物の入口の attachMap」を受け持ち、map の図の付け方を変える際に参照する。
     tags: [topic:図, topic:map]
     related:
       - to: MOD-472-128
@@ -752,13 +752,13 @@ files:
       - to: MOD-472-144
         type: implements
   - path: mermaid.ts
-    description: モジュール構成『ライブラリ本体 / mermaid』のうち「mermaid を読み込んで図にする attachMermaid と、埋めたモジュールの記録・テーマの変数の解決・actor のアイコンの置き換え」を受け持ち、mount の描く流れや mermaid の描き方を変える際に参照する。
+    description: 「mermaid を読み込んで図にする attachMermaid と、埋めたモジュールの記録・テーマの変数の解決・actor のアイコンの置き換え」を受け持ち、mount の描く流れや mermaid の描き方を変える際に参照する。
     tags: [topic:dom, topic:図, topic:テーマ]
     related:
       - to: MOD-472-143
         type: implements
   - path: mount-parts.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「公開関数 mountView・mountComments と、mount が呼ぶ attachParts（dist/index.js）」を受け持ち、ビューやコメントの部品を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「公開関数 mountView・mountComments と、mount が呼ぶ attachParts（本体の配布物）」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
     related:
       - to: MOD-472-158
@@ -770,7 +770,7 @@ files:
       - to: MOD-472-203
         type: implements
   - path: part-modules.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「部品のモジュールのファイル名・URL の差し替え・1 回だけ読み込む loadPartModule（dist/index.js）」を受け持ち、ビューやコメントの部品を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「部品のモジュールのファイル名・URL の差し替え・1 回だけ読み込む loadPartModule（本体の配布物）」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
     related:
       - to: MOD-472-159
@@ -930,7 +930,7 @@ files:
       - to: CMP-472-56
         type: implements
   - path: comments/comment.part.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「コメントのボタン・入力欄・マーカー・吹き出し・箇所が見つからないコメントの一覧の HTML（dist/comments.js）」を受け持ち、ビューやコメントの部品を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「コメントのボタン・入力欄・マーカー・吹き出し・箇所が見つからないコメントの一覧の HTML（コメントの配布物）」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
     related:
       - to: MOD-472-163
@@ -1370,13 +1370,13 @@ files:
       - to: MOD-801-2
         type: implements
   - path: media/media-ratio.interact.ts
-    description: モジュール構成『ライブラリ本体 / 画像と動画 / media-ratio.interact.ts』の「幅を記載した画像と動画の縦横の比を図に入れ、幅の指定と高さの上限の両方に収める処理」を受け持ち、描いた文書での画像と動画の大きさを変える際に参照する。
+    description: 「幅を記載した画像と動画の縦横の比を図に入れ、幅の指定と高さの上限の両方に収める処理」を受け持ち、描いた文書での画像と動画の大きさを変える際に参照する。
     tags: [topic:dom, topic:動画, topic:画像]
     related:
       - to: MOD-855-1
         type: implements
   - path: media/media-resize.interact.ts
-    description: モジュール構成『ライブラリ本体 / 画像と動画 / media-resize.interact.ts』の「再生バーを持つ動画の大きさを縦横の比を保って変えるリサイズハンドルと、変えた幅の保持」を受け持ち、描いた文書での読者の操作を変える際に参照する。
+    description: 「再生バーを持つ動画の大きさを縦横の比を保って変えるリサイズハンドルと、変えた幅の保持」を受け持ち、描いた文書での読者の操作を変える際に参照する。
     tags: [topic:dom, topic:イベント, topic:動画]
     related:
       - to: MOD-805-2
@@ -1528,7 +1528,7 @@ files:
       - to: CMP-472-61
         type: implements
   - path: table/table.part.ts
-    description: モジュール構成『ライブラリ本体 / 表』のうち「表の renderTable・renderTableTools・renderTableMenu・renderTableSettings・renderRawToggle・renderTotalRows・renderCopyPanel・renderFoldedColumn」を受け持ち、部品が返却する HTML を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / 表』のうち「表の renderTable・renderTableTools・renderTableMenu などの表の部品」を受け持ち、部品が返却する HTML を変える際に参照する。
     tags: [topic:部品, tool:html, topic:テーブル]
     related:
       - to: MOD-472-315
@@ -1598,7 +1598,7 @@ files:
       - to: CMP-472-26
         type: implements
   - path: tree/tree.part.ts
-    description: モジュール構成『ライブラリ本体 / ファイルツリー』のうち「ファイルツリーの renderTree・renderTreeBar・fileIconOf・folderOpenByDefault」を受け持ち、部品が返却する HTML を変える際に参照する。
+    description: 「ファイルツリーの renderTree・renderTreeBar・fileIconOf・folderOpenByDefault」を受け持ち、部品が返却する HTML を変える際に参照する。
     tags: [topic:部品, tool:html, topic:ツリー]
     related:
       - to: MOD-472-269
@@ -1612,7 +1612,7 @@ files:
       - to: CMP-472-25
         type: implements
   - path: views/view.part.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「ビューの HTML とアイコンの形状（dist/view.js）」を受け持ち、ビューやコメントの部品を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「ビューの HTML とアイコンの形状（ビューの配布物）」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
     related:
       - to: MOD-472-160
@@ -1658,13 +1658,13 @@ files:
       - to: MOD-472-50
         type: implements
   - path: plugin/prompt.ts
-    description: モジュール構成『ClaudeCodeプラグイン / MCPサーバー / prompt.ts』の「プロンプトファイルの読み込み・検査・描画」を受け持ち、MCP サーバーの instructions とツールの description の描き方を変える際に参照する。
+    description: 「プロンプトファイルの読み込み・検査・描画」を受け持ち、MCP サーバーの instructions とツールの description の描き方を変える際に参照する。
     tags: [tool:mcp, topic:プロンプト]
     related:
       - to: MOD-775-1
         type: implements
   - path: plugin/port.ts
-    description: モジュール構成『ClaudeCodeプラグイン / ポート』の「`127.0.0.1` のポートが待ち受けているかの確認と、待ち受けるポートの読み取り」を受け持ち、`mdmark serve`・SessionStart のフック・`setup.js` のポートの扱いを変える際に参照する。
+    description: 「`127.0.0.1` のポートが待ち受けているかの確認と、待ち受けるポートの読み取り」を受け持ち、`mdmark serve`・SessionStart のフック・`setup.js` のポートの扱いを変える際に参照する。
     tags: [tool:claude-code, topic:設定]
     related:
       - to: MOD-472-15
@@ -1682,7 +1682,7 @@ files:
       - to: MOD-472-13
         type: implements
   - path: plugin/session-start.ts
-    description: モジュール構成『ClaudeCodeプラグイン / SessionStartのフック』の「常駐サーバーが待ち受けていないときだけ、そのことを 1 行で指定する SessionStart のフックの入口」を受け持ち、Claude Code のフックの振る舞いを変える際に参照する。
+    description: 「常駐サーバーが待ち受けていないときだけ、そのことを 1 行で指定する SessionStart のフックの入口」を受け持ち、Claude Code のフックの振る舞いを変える際に参照する。
     tags: [topic:フック, tool:claude-code]
     related:
       - to: MOD-472-3
@@ -1700,13 +1700,13 @@ files:
       - to: MOD-472-8
         type: implements
   - path: plugin/setup/paths.ts
-    description: モジュール構成『ClaudeCodeプラグイン / セットアップ / パス』の「端末の設定・状態の配置場所・`settings.json`・unit のファイルのパスと、起動の方法・unit の名前・tmux のセッション名の読み取り」を受け持ち、`setup.js` が扱うパスや起動の方法の読み取りを変える際に参照する。
+    description: 「端末の設定・状態の配置場所・unit のファイルのパスと、起動の方法・tmux のセッション名の読み取り」を受け持ち、`setup.js` が扱うパスや起動の方法の読み取りを変える際に参照する。
     tags: [tool:claude-code, topic:設定]
     related:
       - to: MOD-472-7
         type: implements
   - path: plugin/setup/server.ts
-    description: モジュール構成『ClaudeCodeプラグイン / セットアップ / 起動』の「`start-server` の起動の方法の決定・systemd --user の unit と tmux のセッションでの起動・待ち受けの確認」を受け持ち、常駐サーバーの起動の流れを変える際に参照する。
+    description: 「`start-server` の起動の方法の決定・systemd --user の unit と tmux のセッションでの起動・待ち受けの確認」を受け持ち、常駐サーバーの起動の流れを変える際に参照する。
     tags: [tool:claude-code, topic:設定]
     related:
       - to: MOD-472-12
@@ -1718,13 +1718,13 @@ files:
       - to: MOD-472-11
         type: implements
   - path: plugin/setup/systemd.ts
-    description: モジュール構成『ClaudeCodeプラグイン / セットアップ / systemd』の「systemd --user の確認・unit のファイルの組み立て・unit の状態の読み取り」を受け持ち、systemd --user での常駐サーバーの起動を変える際に参照する。
+    description: 「systemd --user の確認・unit のファイルの組み立て・unit の状態の読み取り」を受け持ち、systemd --user での常駐サーバーの起動を変える際に参照する。
     tags: [tool:claude-code, topic:設定]
     related:
       - to: MOD-472-5
         type: implements
   - path: plugin/setup/write.ts
-    description: モジュール構成『ClaudeCodeプラグイン / セットアップ / 書き込み』の「`write-settings`・`write-config` と `settings.json` の `env` の書き換え」を受け持ち、`setup.js` の設定の書き込みを変える際に参照する。
+    description: 「`write-settings`・`write-config` と `settings.json` の `env` の書き換え」を受け持ち、`setup.js` の設定の書き込みを変える際に参照する。
     tags: [tool:claude-code, topic:設定]
     related:
       - to: MOD-472-10
@@ -1784,7 +1784,7 @@ files:
       - to: MOD-472-302
         type: implements
   - path: render/used.ts
-    description: モジュール構成『ライブラリ本体 / CLI』のうち、書き出しで埋める外部ライブラリと範囲のスクリプトを文書から取得する処理（esbuild を import しない）を受け持ち、CLI と VS Code 拡張機能の書き出しで埋めるものの判定を変える際に参照する。
+    description: 書き出しで埋める外部ライブラリと範囲のスクリプトを文書から取得する処理（esbuild を import しない）を受け持ち、CLI と VS Code 拡張機能の書き出しで埋めるものの判定を変える際に参照する。
     tags: [topic:markdown, topic:書き出し]
     related:
       - to: MOD-472-118
@@ -1808,7 +1808,7 @@ files:
       - to: MOD-472-214
         type: implements
   - path: embedded-html/scope-css.logic.ts
-    description: モジュール構成『ライブラリ本体 / 埋め込んだHTML』のうち「埋め込んだ HTML の範囲の css を範囲の根の要素の中だけに適用する scopeCss（DOM を使用しない）」を受け持ち、Markdown から HTML 文字列にする流れを変える際に参照する。
+    description: 「埋め込んだ HTML の範囲の css を範囲の根の要素の中だけに適用する scopeCss（DOM を使用しない）」を受け持ち、Markdown から HTML 文字列にする流れを変える際に参照する。
     tags: [topic:markdown, topic:css]
     related:
       - to: MOD-472-216
@@ -2042,7 +2042,7 @@ files:
       - to: MOD-649-3
         type: implements
   - path: map/mermaid-style.ts
-    description: 'Mermaid の外観を指定する行（style・classDef・class・:::・cssClass・linkStyle）からノードと線の色を読み取り、面に対する文字の色を決める処理を受け持ち、map の図に適用する色の読み取りを変えるときに参照する。'
+    description: Mermaid の外観を指定する行（style・classDef・linkStyle など）からノードと線の色を読み取り、面に対する文字の色を決める処理を受け持ち、map の図に適用する色の読み取りを変えるときに参照する。
     tags: [topic:図, topic:map]
     related:
       - to: MOD-747-1
@@ -2192,7 +2192,7 @@ files:
       - to: MOD-472-288
         type: implements
   - path: shared/tokens.syntax.ts
-    description: モジュール構成『ライブラリ本体 / 記法の共通』の、記法のコアルールが共有するトークンの処理（マーカーの読み取り・閉じのマーカーの探索・機能の判定・mdmark が出した HTML のトークン）を受け持ち、マーカーの読み取りや閉じの探し方を変える際に参照する。
+    description: 記法のコアルールが共有するトークンの処理（マーカーの読み取り・閉じのマーカーの探索・機能の判定・mdmark が出した HTML のトークン）を受け持ち、マーカーの読み取りや閉じの探し方を変える際に参照する。
     tags: [topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: MOD-647-2
@@ -2228,13 +2228,13 @@ files:
       - to: MOD-472-202
         type: implements
   - path: table/table.logic.ts
-    description: 'モジュール構成『ライブラリ本体 / 表』のうち「表の並べ替えの比べ方・絞り込みの当てはめ・数の読み込み方・集計と読み込めないセル・TSV と Markdown の表・最終列を畳むか・行を留める量（部品の表と操作が使用する）」を受け持ち、描いた文書での読者の操作を変える際に参照する。'
+    description: 「表の並べ替えの比べ方・絞り込みの当てはめ・数の読み込み方・集計と読み込めないセル・TSV と Markdown の表・最終列を畳むか・行を留める量（部品の表と操作が使用する）」を受け持ち、描いた文書での読者の操作を変える際に参照する。
     tags: [topic:dom, topic:イベント, topic:テーブル]
     related:
       - to: MOD-472-218
         type: implements
   - path: table/table-tree.logic.ts
-    description: モジュール構成『ライブラリ本体 / 表』のうち「キーのパスの分け方・階層の行の計画・YAML の見本の行のパス・階層の絞り込み（render と操作が使用する。DOM もトークンも使用しない）」を受け持ち、描いた文書での読者の操作を変える際に参照する。
+    description: 「キーのパスの分け方・階層の行の計画・YAML の見本の行のパス・階層の絞り込み（render と操作が使用する。DOM もトークンも使用しない）」を受け持ち、描いた文書での読者の操作を変える際に参照する。
     tags: [topic:dom, topic:イベント, topic:テーブル]
     related:
       - to: MOD-472-239
@@ -2252,7 +2252,7 @@ files:
       - to: MOD-472-247
         type: implements
   - path: viewer/options.ts
-    description: モジュール構成『ライブラリ本体 / 書き出したHTMLの起動 / options.ts』の、書き出しの中身から mount の索引・参照の引数と描いた結果の引数を組み立てることを受け持ち、まとめた HTML で文書を開くときに指定する値を変える際に参照する。
+    description: 書き出しの中身から mount の索引・参照の引数と描いた結果の引数を組み立てることを受け持ち、まとめた HTML で文書を開くときに指定する値を変える際に参照する。
     tags: [tool:html]
     related:
       - to: MOD-647-3
@@ -2276,25 +2276,25 @@ files:
       - to: MOD-472-246
         type: implements
   - path: viewer/view-state.ts
-    description: 'モジュール構成『ライブラリ本体 / 書き出したHTML の起動』のうち「まとめた HTML の履歴の項目ごとの表示の状態（位置・開閉・タブ）の取り出し・保存・復元」を受け持ち、書き出した HTML を開いたときの振る舞いを変える際に参照する。'
+    description: 「まとめた HTML の履歴の項目ごとの表示の状態（位置・開閉・タブ）の取り出し・保存・復元」を受け持ち、書き出した HTML を開いたときの振る舞いを変える際に参照する。
     tags: [topic:ナビゲーション, tool:html]
     related:
       - to: MOD-472-245
         type: implements
   - path: viewer/viewer.css
-    description: 'モジュール構成『ライブラリ本体 / 書き出したHTMLの起動 / viewer.css』の、まとめた HTML の画面と印刷の規則（層 mdmark。60rem 未満では開いている文書に --mdmark-sticky-top: calc(3.25rem + 1px) を指定する）を受け持ち、まとめた HTML の文書の一覧・狭い幅のバー・パネル・印刷の外観を変える際に参照する。'
+    description: まとめた HTML の画面と印刷の規則（狭い幅で留める位置の指定を含む）を受け持ち、まとめた HTML の文書の一覧・狭い幅のバー・パネル・印刷の外観を変える際に参照する。
     tags: [topic:ナビゲーション, tool:html]
     related:
       - to: MOD-647-4
         type: implements
   - path: views/index.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「dist/view.js の入口。drawView・attachView」を受け持ち、ビューやコメントの部品を変える際に参照する。
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「ビューの配布物の入口。drawView・attachView」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
     related:
       - to: MOD-472-156
         type: implements
   - path: views/spec.ts
-    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「公開の型 MdmarkViewOptions・MdmarkViewHandle、使用できるアイコンと既定の対応、引数の検査（dist/index.js）」を受け持ち、ビューやコメントの部品を変える際に参照する。
+    description: 「公開の型 MdmarkViewOptions・MdmarkViewHandle、使用できるアイコンと既定の対応、引数の検査（本体の配布物）」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
     related:
       - to: MOD-472-154

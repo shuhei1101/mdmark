@@ -7,7 +7,7 @@ files:
       - to: MOD-472-14
         type: implements
   - path: .mcp.json
-    description: 'モジュール構成『ClaudeCodeプラグイン / プラグインのビルド』のうち「type: http で http://127.0.0.1:${MDMARK_PORT:-8782}/mcp につなぐ」を受け持ち、プラグインの配布物の作り方を変える際に参照する。'
+    description: '「type: http で http://127.0.0.1:${MDMARK_PORT:-8782}/mcp につなぐ」を受け持ち、プラグインの配布物の作り方を変える際に参照する。'
     tags: [topic:プラグイン, tool:claude-code, tool:esbuild, tool:mcp]
     related:
       - to: MOD-472-14
@@ -37,7 +37,7 @@ files:
       - to: MOD-472-14
         type: implements
   - path: hooks/hooks.json
-    description: モジュール構成『ClaudeCodeプラグイン / プラグインのビルド』のうち「`project_dir` を使用するツールの PreToolUse で scripts/pre-tool-use.js、`Write|Edit` の PreToolUse・UserPromptSubmit・PreCompact で scripts/guide-notice.js を実行する」を受け持ち、プラグインの配布物の作り方を変える際に参照する。
+    description: 「PreToolUse で作業のフォルダを引数に入れる処理と、PreToolUse・UserPromptSubmit・PreCompact でガイドを案内する処理の登録」を受け持ち、プラグインの配布物の作り方を変える際に参照する。
     tags: [topic:プラグイン, tool:claude-code, tool:esbuild]
     related:
       - to: MOD-472-14

@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v8.4.0/schemas/knowledge-files.schema.yaml
 files:
   - path: .vscodeignore
-    description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「.vsix に入れないもの（src/・tests/・scripts/・out/・node_modules/）」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
+    description: 「.vsix に入れないもの（src/・tests/・scripts/・out/・node_modules/）」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
     tags: [tool:vscode, topic:ci]
     related:
       - to: MOD-472-17
@@ -24,7 +24,7 @@ files:
       - to: SCR-472-1
         type: implements
   - path: scripts/build.ts
-    description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「dist/extension.cjs・media/preview.js・media/preview.css と、--tests のとき out/test/ を書き込む」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
+    description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「拡張機能の本体とプレビューの配布物、テスト用のファイルの書き込み」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
     tags: [tool:vscode, topic:ci, topic:バンドル]
     related:
       - to: MOD-472-85
@@ -48,7 +48,7 @@ files:
       - to: MOD-472-106
         type: implements
   - path: src/config.ts
-    description: モジュール構成『VS Code 拡張機能 / 設定』のうち「設定ファイルの場所・端末の設定と重ねた設定の読み取り・mount に指定するキーの取り出し・雛形（vscode を import しない）」を受け持ち、拡張機能の設定の読み込み方を変える際に参照する。
+    description: 「設定ファイルの場所・端末の設定と重ねた設定の読み取り・mount に指定するキーの取り出し・雛形（vscode を import しない）」を受け持ち、拡張機能の設定の読み込み方を変える際に参照する。
     tags: [tool:vscode, topic:設定]
     related:
       - to: MOD-472-104
@@ -60,19 +60,19 @@ files:
       - to: MOD-472-98
         type: implements
   - path: src/escape.ts
-    description: モジュール構成『VS Code 拡張機能 / 拡張機能の入口 / escape.ts』の、HTML として特別な文字のエスケープ（vscode を import しない）を受け持ち、拡張機能が組み立てる HTML のエスケープを変える際に参照する。
+    description: HTML として特別な文字のエスケープ（vscode を import しない）を受け持ち、拡張機能が組み立てる HTML のエスケープを変える際に参照する。
     tags: [tool:vscode, topic:エントリポイント]
     related:
       - to: MOD-647-5
         type: implements
   - path: src/export/export.ts
-    description: モジュール構成『VS Code 拡張機能 / 書き出し』のうち「mdmark.exportHtml・mdmark.openInBrowser・mdmark.printToPdf の本体」を受け持ち、HTML への書き出しや PDF への印刷を変える際に参照する。
+    description: 「mdmark.exportHtml・mdmark.openInBrowser・mdmark.printToPdf の本体」を受け持ち、HTML への書き出しや PDF への印刷を変える際に参照する。
     tags: [tool:vscode, tool:html, topic:書き出し]
     related:
       - to: MOD-472-99
         type: implements
   - path: src/export/embed.ts
-    description: モジュール構成『VS Code 拡張機能 / 書き出し』のうち「相対パスの libraries と html-scripts.url を埋める処理（vscode を import しない）」を受け持ち、HTML への書き出しで相対パスのライブラリの埋め方を変える際に参照する。
+    description: 「相対パスの libraries と html-scripts.url を埋める処理（vscode を import しない）」を受け持ち、HTML への書き出しで相対パスのライブラリの埋め方を変える際に参照する。
     tags: [tool:vscode, tool:html, topic:書き出し]
     related:
       - to: MOD-472-102
@@ -174,7 +174,7 @@ files:
       - to: MOD-900-1
         type: implements
   - path: src/settings.ts
-    description: モジュール構成『VS Code 拡張機能 / 設定』のうち「settings.json の mdmark.* を読み込み、範囲の外の値を既定に戻す（vscode を import しない）」を受け持ち、拡張機能の設定の読み込み方を変える際に参照する。
+    description: 「settings.json の mdmark.* を読み込み、範囲の外の値を既定に戻す（vscode を import しない）」を受け持ち、拡張機能の設定の読み込み方を変える際に参照する。
     tags: [tool:vscode, topic:設定]
     related:
       - to: MOD-472-103
@@ -273,7 +273,7 @@ files:
       - to: IF-472-23
         type: see_also
   - path: tests/integration/run.ts
-    description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「代役の配信を起動し、runTests を 1.141.0 と stable で呼ぶ」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
+    description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「代役の配信を起動し、runTests を対応する最小のバージョンと stable で呼ぶ」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
     tags: [tool:vscode, topic:ci]
     related:
       - to: MOD-472-81
@@ -309,7 +309,7 @@ files:
       - to: MOD-472-74
         type: implements
   - path: src/webview/features/preview/panel/assets.ts
-    description: モジュール構成『VS Code 拡張機能 / Webview』のうち「相対パスの画像・動画・音声を集める・Webview の URL に替える・再生できない動画・音声を通知に替える」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
+    description: 「相対パスの画像・動画・音声を集める・Webview の URL に替える・再生できない動画・音声を通知に替える」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
       - to: MOD-472-70
@@ -383,7 +383,7 @@ files:
       - to: SCR-472-2
         type: implements
   - path: src/webview/features/preview/panel/scroll.ts
-    description: モジュール構成『VS Code 拡張機能 / Webview』のうち「行のマーカー・行のマーカーを集める・行を位置にする・位置を行にする・位置を切り捨てない行にする・上端の帯の高さを測る」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
+    description: 「行のマーカー・行のマーカーを集める・行を位置にする・位置を行にする・位置を切り捨てない行にする・上端の帯の高さを測る」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
       - to: MOD-472-56
@@ -395,7 +395,7 @@ files:
       - to: MOD-472-63
         type: implements
   - path: src/webview/shared/adapters/vscode-api.ts
-    description: モジュール構成『VS Code 拡張機能 / Webview』のうち「Webview の状態・VS Code の Webview の API・VS Code の API を取る」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
+    description: 「Webview の状態・VS Code の Webview の API・VS Code の API を取る」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
       - to: MOD-472-54
@@ -465,7 +465,7 @@ files:
       - to: MOD-472-73
         type: implements
   - path: src/webview/vite-env.d.ts
-    description: モジュール構成『VS Code 拡張機能 / Webview / vite-env.d.ts』の、Webview の TypeScript に vite/client の型を読み込ませる型の参照を受け持ち、Webview の型の参照を変える際に参照する。
+    description: Webview の TypeScript に vite/client の型を読み込ませる型の参照を受け持ち、Webview の型の参照を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:vite]
     related:
       - to: MOD-589-4
