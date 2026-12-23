@@ -18,6 +18,9 @@ constraints:
   - item: 実行環境による違い
     constraint: ブラウザと Node のどちらでも同じ文字列を返却する。DOM に頼らない
     decided_by: IF-472-34#response_notes
+  - item: HTML 文字列を配置したページの印刷
+    constraint: 'HTML 文字列と配布物の CSS のみを配置したページ（`mount` を呼ばないページ）の印刷では、表を表を包む要素の幅に合わせ、全てのセルを折り返す。印刷の前の測定が動かないため、列の多い表を段の並びにしない。紙の幅が 40rem 以下の場合は、行ごとの「列名: 値」の縦 1 列の並びにする'
+    decided_by: IF-472-35#constraints[印刷の表の幅]
 flows:
   - name: 正常系（索引と参照の表）
     summary: 索引と参照の表を指定した文書を、Node と同じ HTML 文字列にする
@@ -97,6 +100,34 @@ flows:
     test: test_normal_when_aliases
     refs:
       - IF-472-34#flows[正常系（エイリアス）]
+  - name: 正常系（文字数の多い表を印刷する）
+    summary: HTML 文字列を配置したページの印刷でも、文字数の多い表を紙の幅に収める
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（索引と参照の表）と同じ。配布物の `dist/index.css` も読み込み、返却した文字列を class `mdmark` の `div` に配置する
+      - name: 引数
+        description: 『文書を描く』の「正常系（文字数の多い表を印刷する）」と同じ `markdown`
+      - name: Mock
+        description: 印刷は、媒体を `print`、画面の幅を紙の幅にすることで代える
+        notes: 紙の幅は 718px と 600px
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: render({ markdown })
+        M-->>P: HTML 文字列
+        P->>P: 文字列を配置し、印刷の media と紙の幅にする
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px と 600px のどちらでも、4 つの `table` の右端が親の要素の右端以下（差が 1px 以内）で、全ての `td` の `scrollWidth` が `clientWidth` 以下
+    test: test_normal_when_long_text_table_printed
+    refs:
+      - IF-472-35#flows[正常系（文字数の多い表を印刷する）]
 refs:
   - IF-472-34#
 test_file: tests/integration/lib/render.browser.test.ts
@@ -106,3 +137,5 @@ tags:
   - name: tool:html
   - name: action:描画
   - name: topic:ブラウザ
+  - name: topic:印刷
+  - name: topic:テーブル

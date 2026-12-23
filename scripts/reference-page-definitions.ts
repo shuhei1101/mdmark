@@ -274,6 +274,7 @@ const MOUNT_OMITTED = [
   "手順のバーの今の区切り",
   "列の幅",
   "1 列の幅の上限",
+  "印刷の表の幅",
 ];
 
 const CONFIG_PAGE: ReferencePage = {

@@ -12806,6 +12806,237 @@ flows:
       - 描いた後に、表の中に計測用の要素が残っていない
       - '`mount` を呼ぶ前から 74 個の全ての表が `data-auto-width` を持つまでに増えたレイアウトの計算の回数が、表の数（74）より少ない'
     test: test_normal_when_large_table_heavy_document_column_widths
+  - name: 正常系（文字数の多い表を印刷する）
+    summary: 印刷では、文字数の多い列・折り返さない列・長い半角の単語・行内のコードを折り返し、表を紙の幅に収める
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。画面と描く先の `div` の幅は 1280px
+      - name: 文字数の多い表を持つ Markdown
+        description: '最後の列が全角 120 文字の 6 列の表、最後の列が半角 160 文字の単語の 3 列の表、最後の列が半角 160 文字の行内のコードの 3 列の表、`<!-- table: {"kind": "data", "columns": {"説明": {"width": {"mode": "nowrap"}}}} -->` で囲んだ、`説明` の列が全角 120 文字の 6 列の表を持つ文書'
+      - name: Mock
+        description: 印刷は、`window` へ `beforeprint` を送信した後に、媒体を `print`、画面の幅を紙の幅にすることで代える
+        notes: 紙の幅は 718px と 600px
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: beforeprint
+        M->>M: 表ごとの必要な幅を測定する
+        P->>P: 印刷の media と紙の幅にする
+        M-->>P: 紙の幅に収まり、続きの文字を折り返した表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px と 600px のどちらでも、4 つの `table` の右端が、表を包む要素の右端以下（差が 1px 以内）で、表を包む要素の `scrollWidth` が `clientWidth` 以下
+      - どちらの幅でも、全ての `td` の `scrollWidth` が `clientWidth` 以下で、`td` の文字が Markdown のセルの文字と同じ
+      - 718px では、4 つの `table` の `display` の計算値が `table` で、`nowrap` の `説明` の列の `td` の高さが 1 行分を超える
+      - 718px では、6 列の表の `説明` を除く列の `td` の中身が 1 行
+    test: test_normal_when_long_text_table_printed
+    refs:
+      - SC-472-58#scenarios[正常シナリオ（文字数の多い表を紙の幅に収める）]
+  - name: 正常系（列の幅を変えた表を印刷する）
+    summary: 印刷では、つまみで変えた列の幅を適用せずに表を紙の幅に収め、印刷の後に変えた幅へ戻す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（文字数の多い表を印刷する）と同じ
+      - name: 列の幅を変えられる表を持つ Markdown
+        description: '`<!-- table: {"kind": "data"} -->` で囲んだ 3 列の表を持つ文書'
+        notes: 印刷の前に、1 列目のつまみを右へドラッグして、1 列目の幅を 718px より広くする
+      - name: Mock
+        description: 正常系（文字数の多い表を印刷する）と同じ。印刷の終わりは、媒体を `screen`、画面の幅を 1280px に戻して `afterprint` を送信することで代える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: 1 列目のつまみを右へドラッグする
+        P->>M: beforeprint
+        P->>P: 印刷の media と紙の幅にする
+        M-->>P: 変えた幅を適用せず、紙の幅に収めた表
+        P->>M: afterprint
+        M-->>P: 変えた幅の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px と 600px のどちらでも、`table` の右端が表を包む要素の右端以下（差が 1px 以内）で、全ての `td` の `scrollWidth` が `clientWidth` 以下
+      - '`afterprint` の後、3 つの列の `th` の `offsetWidth` が、`beforeprint` の前と同じ'
+    test: test_normal_when_resized_table_printed
+    refs:
+      - SC-472-58#scenarios[正常シナリオ（列の幅を変えた表を紙の幅に収める）]
+  - name: 正常系（列の多い表を印刷する）
+    summary: '印刷では、短い値の列を折り返さないと紙の幅に収まらない表のみを、行ごとの「列名: 値」の段の並びにする'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（文字数の多い表を印刷する）と同じ
+      - name: 列の多い表を持つ Markdown
+        description: '`<!-- table: {"kind": "data"} -->` で囲んだ、24 列・12 列・3 列の 3 つの表を持つ文書。どの表も 3 行で、列名は `列1` からの連番、値は `v1` からの連番'
+        notes: 必要な幅は、24 列の表が約 1,190px、12 列の表が約 550px
+      - name: Mock
+        description: 正常系（列の幅を変えた表を印刷する）と同じ
+        notes: 紙の幅は 718px・1400px・600px
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: beforeprint
+        M->>M: 表ごとの必要な幅を測定する
+        P->>P: 印刷の media と紙の幅にする
+        M-->>P: 24 列の表のみを、行ごとの「列名: 値」の段に並べる
+        P->>M: afterprint
+        M-->>P: 印刷の前と同じ列の幅の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px・1400px・600px のどの幅でも、3 つの `table` の右端が表を包む要素の右端以下（差が 1px 以内）
+      - 718px では、24 列の表の `thead` が表示されず、各 `td` の `::before` の `content` がその列の見出しの文字で、1 行目の 1 つ目と 2 つ目の `td` の上端が同じで左端が異なる
+      - 718px では、12 列と 3 列の `table` の `display` の計算値が `table` で、`thead` が表示され、全ての `th` と `td` の中身が 1 行
+      - '`beforeprint` を送信し直さずに幅を 1400px にすると、24 列の `table` の `display` の計算値が `table` になる'
+      - 600px では、3 つの表の `thead` が表示されず、1 行目の 2 つ目の `td` の上端が 1 つ目の `td` の下端以上
+      - '`afterprint` の後、3 つの表の列ごとの `th` の `offsetWidth` が `beforeprint` の前と同じで、表の要素の属性が `beforeprint` の前と同じ'
+    test: test_normal_when_many_columns_table_printed
+    refs:
+      - SC-472-58#scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+  - name: 正常系（集計の行・長文の列・行の無い列の多い表を印刷する）
+    summary: 段に並べた表で、集計の行は値のある列のみ、長文の列は表の幅いっぱい、行の無い表は列名のみを出す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（文字数の多い表を印刷する）と同じ
+      - name: 列の多い 3 種類の表を持つ Markdown
+        description: '`<!-- table: {"kind": "data", "columns": {"列2": {"total": [{"calc": "sum"}]}}} -->` で囲んだ、`列2` が数値の 24 列 3 行の表と、`列3` が全角 120 文字の文の 24 列 2 行の表と、見出し行のみを持つ 24 列の表を持つ文書'
+      - name: Mock
+        description: 正常系（文字数の多い表を印刷する）と同じ
+        notes: 紙の幅は 718px
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: beforeprint
+        P->>P: 印刷の media と紙の幅にする
+        M-->>P: 3 つの表を段に並べる
+      ```
+
+      <!-- /map -->
+    expected:
+      - 3 つの `table` の右端が、表を包む要素の右端以下（差が 1px 以内）
+      - 1 つ目の表の集計の行に `合計` と `列2` の合計の値が横に並んで出ていて、値の無い列のセルの `display` の計算値が `none`
+      - 2 つ目の表の `列3` の `td` の幅が、行の内側の幅と同じ（差が 1px 以内）で、`列4` の `td` の上端が `列3` の `td` の下端以上
+      - 3 つ目の表の 24 個の `th` が表示され、2 行以上に折り返して並んでいる
+    test: test_normal_when_many_columns_table_variants_printed
+    refs:
+      - SC-472-58#scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+  - name: 正常系（閉じた範囲の中の列の多い表を印刷する）
+    summary: 閉じた折り畳み・選ばれていないタブ・閉じたセクションの中の表も、開いた後に測定して紙の幅に収める
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（文字数の多い表を印刷する）と同じ
+      - name: 閉じた範囲に表を持つ Markdown
+        description: '閉じた `details`、2 つ目のタブ、`<!-- section: {"open": false} -->` のセクションの中に、正常系（列の多い表を印刷する）と同じ 24 列の表を 1 つずつ持つ文書'
+        notes: '`config` は指定しない（`features.print` の既定は `true`）。1 つ目のタブを選んだまま印刷する'
+      - name: Mock
+        description: 正常系（列の幅を変えた表を印刷する）と同じ
+        notes: 紙の幅は 718px
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: beforeprint
+        M->>P: 閉じた範囲を開く
+        M->>M: 開いた範囲の表の必要な幅を測定する
+        P->>P: 印刷の media と紙の幅にする
+        M-->>P: 3 つの表を段に並べる
+        P->>M: afterprint
+        M->>P: 開いた範囲を閉じる
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px で、3 つの `table` が表示され、右端が表を包む要素の右端以下（差が 1px 以内）で、`thead` が表示されず、1 行目の 1 つ目と 2 つ目の `td` の上端が同じ
+      - '`afterprint` の後、`details`・2 つ目のタブの中身・セクションが閉じている'
+    test: test_normal_when_many_columns_table_in_closed_range_printed
+    refs:
+      - SC-472-58#scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+  - name: 正常系（印刷の機能がオフの文書の列の多い表を印刷する）
+    summary: 機能 `print` がオフの文書では、折り畳みを開かず、列の多い表は段に並べて紙の幅に収める
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（文字数の多い表を印刷する）と同じ
+      - name: 折り畳みと列の多い表を持つ Markdown
+        description: 閉じた `details` と、正常系（列の多い表を印刷する）と同じ 24 列の表を持つ文書
+        notes: '`config` は `{ features: { print: false } }`'
+      - name: Mock
+        description: 正常系（文字数の多い表を印刷する）と同じ
+        notes: 紙の幅は 718px
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown, config })
+        P->>M: beforeprint
+        M->>M: 表の必要な幅を測定する
+        P->>P: 印刷の media と紙の幅にする
+        M-->>P: 24 列の表を段に並べる
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`details` が `open` を持たない'
+      - '`table` の右端が表を包む要素の右端以下（差が 1px 以内）で、`thead` が表示されず、1 行目の 1 つ目と 2 つ目の `td` の上端が同じ'
+    test: test_normal_when_many_columns_table_printed_without_print_feature
+    refs:
+      - SC-472-58#scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
+  - name: 正常系（表の多い文書を印刷する）
+    summary: 表の多い文書でも、印刷の前の表の測定で、レイアウトの計算を表の数だけ繰り返さない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（文字数の多い表を印刷する）と同じ
+      - name: 表を 74 個持つ Markdown
+        description: 正常系（表と文字数の多い文書の列の幅を決める）と同じ文書
+      - name: Mock
+        description: 印刷は `window` へ `beforeprint` を送信することで代える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: beforeprint
+        M->>M: 全ての表の必要な幅をまとめて測定する
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`beforeprint` の送信の前後で増えたレイアウトの計算の回数が、表の数（74）より少ない'
+      - '`beforeprint` の後、表の中に計測用の要素が残っていない'
+    test: test_normal_when_large_table_heavy_document_printed
+    refs:
+      - SC-472-58#
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -14138,7 +14369,7 @@ constraints:
 
       決めた幅は各列の見出しのセルに入れ、絞り込み・並べ替え・列の表示の切り替えでは変えず、表の見える幅が変わったとき（`ResizeObserver`）だけ、つまみで幅を指定していない列を再計算する。
 
-      印刷では決めた幅を適用しない。
+      印刷では、決めた幅とつまみで変えた幅を適用しない（制約「印刷の表の幅」）。
 
       `resize` の表は、最下段の各列の見出しのセルの右端に、列の幅を変えるつまみ（`span.mdmark-col-resize`。`role="separator"`・`aria-orientation="vertical"`・`tabindex="0"`、`aria-label` が `「{列名}」の列の幅`）を配置する。つまみは配置した時点から `aria-valuenow`・`aria-valuetext`・`aria-valuemin`・`aria-valuemax` を持ち、列の幅を決めた後と、表の見える幅が変わったとき（描く先の要素を document に取り付けて 0 から変わったときを含む）に、全ての列のつまみを下の値で更新する。
 
@@ -14766,6 +14997,34 @@ constraints:
 
       表の見える幅が変わった場合は、上限を再計算して狭める列を選び直す。全ての列の最小の幅の合計が見える幅と等しい幅と、上限を適用した幅の合計が見える幅と等しい幅のどちらでも、列の幅の計算を 1 回で終える（ピン止めのボタンの表示の変化で再計算しない）
     notes: 狭めた列のつまみの範囲は制約「列の幅」、ピン止めで数える幅は制約「表の操作」に従う
+  - item: 印刷の表の幅
+    constraint: |-
+      印刷の媒体では、描いた全ての表（ビューの表形式を含む）を、表を包む要素の幅に収め、セルの続きの文字を折り返して全て出す。画面で決めた列の幅・つまみで変えた列の幅・`width.min` と `width.max`・`width.mode` の `nowrap`・つまみのために広げた見出しのセルの右の余白を適用しない。
+
+      `beforeprint` で、制約「印刷で記法を開く」の開く処理の後に、表ごとの最小の幅（以下、必要な幅）を測定する。必要な幅は、印刷で隠す操作と隠した列を除き、短い値の列（長文でない列）を折り返さず、長文の列を 10em まで狭めた場合の表の幅にする。長文の列は制約「列の幅」と同じ判定にし、`nowrap` の列も同じ判定で分ける。32 文字より長い半角の単語と行内のコードを持つセルは、任意の位置で折り返して数える。
+
+      測定した表の表示は、印刷のレイアウトの幅で次のとおりに決める。`beforeprint` の時点では紙の大きさと向きを取得できないため、必要な幅との比較は CSS で行う。
+
+      | 幅 | 表示 |
+      | --- | --- |
+      | 紙の幅が 40rem 以下 | 全ての表を、行ごとの「列名: 値」の縦 1 列の並びにする |
+      | 紙の幅が 40rem を超え、必要な幅が表を包む要素の幅以下 | 行と列の表の組みのまま出す。短い値の列は折り返さない |
+      | 紙の幅が 40rem を超え、必要な幅が表を包む要素の幅を超える | 行ごとの「列名: 値」を、1 段が 10em 以上で入る数の段に並べる |
+
+      段に並べる表は、次のとおりにする。
+
+      - 値の前に、`data-label` の列名を出す
+      - 長文の列は、表の幅いっぱいの 1 段にする
+      - 集計の行は、計算の名前と、値のある列のみを横に並べる
+      - 行の無い表は、列名のみを折り返して並べる
+      - 行の途中で改ページせず、行の間で改ページする
+
+      測定と並びの切り替えは、機能 `print` がオフの文書でも動く。`beforeprint` が届かずに印刷の媒体になった表は測定が無いため、表の組みのまま全てのセルを折り返す（紙の幅が 40rem 以下の場合は縦 1 列の並びにする）。
+
+      1 回の `beforeprint` で測定する全ての表の幅の書き込みと取得をそれぞれまとめ、レイアウトの計算の回数を表の数に比例して増やさない。
+
+      `afterprint` で測定の結果を取り除き、列の幅（つまみで変えた幅を含む）を印刷の前と同じにする。
+    notes: 外観はモック `docs/mock/pages/document/1016/c-grid/`。段の並びと、狭い紙の縦 1 列の並びは、ユーザーが確認ログで決定した。短い値の列を折り返さないのは、日本語が 1 文字ごとに折り返せるため、折り返すと列が 1 文字の幅まで細くなるため
 test_file: tests/integration/lib/mount.browser.test.ts
 tags:
   - name: action:描画
@@ -14778,3 +15037,4 @@ tags:
   - name: topic:コメント
   - name: topic:テーブル
   - name: topic:状態
+  - name: topic:印刷

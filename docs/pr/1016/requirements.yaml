@@ -18,11 +18,15 @@ docs:
   - page: docs/guide/API.mark.md
     new: false
     change: IF-472-35 の変更後に `npm run docs:reference` で再生成し、差分があれば含める
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T07:25:50.892148+00:00'
   - page: docs/guide/カスタマイズ/印刷する.mark.md
     new: false
     change: 紙の幅に収まらない列の多い表の並びを表に追加し、「折り畳みを開かない」のセクションに、`features.print` がオフでも表は収まることと、`render` の HTML 文字列では列の多い表が並びにならないことを記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T07:25:50.892148+00:00'
 scope_out:
   - item: 画面での表の列の幅と横スクロールの変更
     reason: 事象は印刷・PDF のみで発生し、画面では全ての文字を読めるため対応しない
