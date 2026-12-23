@@ -135,7 +135,10 @@ constants:
     value: '"data-mdmark-color-theme"'
     reason: '`:root` に適用し、利用側が `:root` に記載した上書きと `document.body` の直下の部品にも同じ配色を届ける。明暗の class（`mdmark-theme-*`）と名前を分けるため class でなく属性にする'
     refs:
-      - IF-472-35#constraints[選んだテーマ]
+      - to: IF-472-35
+        item: constraints[選んだテーマ]
+        type: requires
+        when: 定数 `COLOR_THEME_ATTRIBUTE` を変えるときに、インターフェース定義『文書を描く』の制約「選んだテーマ」を守っているかを確認する。
     status: planned
   - name: COLOR_SCHEME_CLASSES
     title: 明暗の class
@@ -143,7 +146,10 @@ constants:
     summary: 描く先の要素に付ける明暗の class。`src/index.css` の `mdmark-theme-light`・`mdmark-theme-dark` と同じ名前
     value: '{ light: "mdmark-theme-light", dark: "mdmark-theme-dark" } as const'
     refs:
-      - IF-472-35#constraints[明暗の当て方]
+      - to: IF-472-35
+        item: constraints[明暗の当て方]
+        type: requires
+        when: 定数 `COLOR_SCHEME_CLASSES` を変えるときに、インターフェース定義『文書を描く』の制約「明暗の当て方」を守っているかを確認する。
     status: planned
 functions:
   - name: mount
@@ -221,7 +227,9 @@ functions:
       - MOD-843-1#functions[documentStateOf]
       - MOD-1016-2#functions[attachTablePrint]
     refs:
-      - IF-472-35#
+      - to: IF-472-35
+        type: requires
+        when: 関数 `mount` を変えるときに、インターフェース定義『文書を描く』の入出力と制約を満たすかを確認する。
     unit_tests:
       - name: test_mount
         case: 正常
@@ -623,7 +631,10 @@ functions:
         mock: なし
         expected: どちらも `baseMarkdown` を含む `TypeError`
     refs:
-      - IF-472-35#exceptions[TypeError（比較元）]
+      - to: IF-472-35
+        item: exceptions[TypeError（比較元）]
+        type: requires
+        when: 関数 `checkBaseMarkdown` を変えるときに、インターフェース定義『文書を描く』の例外「TypeError（比較元）」の条件とメッセージに合うかを確認する。
     status: planned
   - name: renderForMount
     title: 書き出す文書を描く
@@ -649,7 +660,9 @@ functions:
       - MOD-472-212#functions[renderDocument]
       - MOD-472-361#functions[toPureMarkdown]
     refs:
-      - IF-472-51#
+      - to: IF-472-51
+        type: requires
+        when: 関数 `renderForMount` を変えるときに、インターフェース定義『書き出す文書を描く』の入出力と制約を満たすかを確認する。
     unit_tests:
       - name: test_render_for_mount
         case: 正常

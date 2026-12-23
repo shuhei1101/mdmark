@@ -10,7 +10,10 @@ constants:
     summary: 列の幅のつまみにフォーカスして ←・→ キーを 1 回押したときに変える幅（px）
     value: '16'
     refs:
-      - IF-472-35#constraints[列の幅]
+      - to: IF-472-35
+        item: constraints[列の幅]
+        type: requires
+        when: 定数 `COLUMN_RESIZE_STEP_PX` を変えるときに、インターフェース定義『文書を描く』の制約「列の幅」を守っているかを確認する。
     status: planned
   - name: DOUBLE_TAP_MS
     title: ダブルタップの間隔
@@ -18,7 +21,10 @@ constants:
     summary: タッチの 2 回のタップをダブルタップとみなす、前のタップを離してから次のタップを離すまでの上限（ms）
     value: '300'
     refs:
-      - IF-472-35#constraints[列の幅]
+      - to: IF-472-35
+        item: constraints[列の幅]
+        type: requires
+        when: 定数 `DOUBLE_TAP_MS` を変えるときに、インターフェース定義『文書を描く』の制約「列の幅」を守っているかを確認する。
     status: planned
   - name: TAP_MOVE_TOLERANCE_PX
     title: タップとみなす移動の上限
@@ -26,7 +32,10 @@ constants:
     summary: タッチの `pointerdown` から `pointerup` までの移動がこの幅（px）以内なら、ドラッグでなくタップとして数える
     value: '8'
     refs:
-      - IF-472-35#constraints[列の幅]
+      - to: IF-472-35
+        item: constraints[列の幅]
+        type: requires
+        when: 定数 `TAP_MOVE_TOLERANCE_PX` を変えるときに、インターフェース定義『文書を描く』の制約「列の幅」を守っているかを確認する。
     status: planned
 functions:
   - name: attachColumnResize

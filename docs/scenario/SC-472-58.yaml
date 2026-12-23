@@ -246,7 +246,10 @@ scenarios:
       - 印刷の後のイベントの後、先頭へ戻るボタンが画面の右下に表示されている
     test: test_normal_when_back_to_top_hidden_in_print
     refs:
-      - SC-472-54#scenarios[正常シナリオ]
+      - to: SC-472-54
+        item: scenarios[正常シナリオ]
+        type: references
+        when: シナリオ「正常シナリオ（先頭へ戻るボタンを印刷に出さない）」を変えるときに、シナリオ『文書の先頭へ戻る』の「正常シナリオ」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（テーマを選んだ文書）
     setup:
       - name: テーマを選んで描いたページ
@@ -274,7 +277,10 @@ scenarios:
       - 背景色は正常シナリオと同じく削除される
     test: test_normal_when_theme_selected
     refs:
-      - SC-472-26#scenarios[正常シナリオ（ダークの配色）]
+      - to: SC-472-26
+        item: scenarios[正常シナリオ（ダークの配色）]
+        type: references
+        when: シナリオ「正常シナリオ（テーマを選んだ文書）」を変えるときに、シナリオ『テーマを選ぶ』の「正常シナリオ（ダークの配色）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（色・画像・動画・カードを印刷に出す）
     setup:
       - name: 文書を描いたページ
@@ -368,7 +374,10 @@ scenarios:
       - 印刷の後のイベントの後、脚注の一覧が閉じている
     test: test_normal_when_footnotes_printed
     refs:
-      - SC-472-71#scenarios[正常シナリオ]
+      - to: SC-472-71
+        item: scenarios[正常シナリオ]
+        type: references
+        when: シナリオ「正常シナリオ（脚注の一覧を開いて出す）」を変えるときに、シナリオ『脚注を確認する』の「正常シナリオ」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（注記の一覧を開いて出す）
     setup:
       - name: 文書を描いたページ
@@ -401,7 +410,10 @@ scenarios:
       - 印刷の後のイベントの後、注記の一覧が閉じている
     test: test_normal_when_annotations_printed
     refs:
-      - SC-472-96#scenarios[正常シナリオ]
+      - to: SC-472-96
+        item: scenarios[正常シナリオ]
+        type: references
+        when: シナリオ「正常シナリオ（注記の一覧を開いて出す）」を変えるときに、シナリオ『注記を確認する』の「正常シナリオ」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（畳んだ階層の行と隠した見本を開いて出す）
     setup:
       - name: 文書を描いたページ
@@ -530,7 +542,9 @@ scenarios:
       - 印刷の後のイベントの後、タブの見せ方の範囲は印刷の前に選んでいた `現状` だけが表示されている
     test: test_normal_when_compare_printed
     refs:
-      - SC-928-1#
+      - to: SC-928-1
+        type: references
+        when: シナリオ「正常シナリオ（2 つの文を比べる範囲を印刷する）」を変えるときに、シナリオ『2つの文を見せ方を切り替えて比べる』の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（文字数の多い表を紙の幅に収める）
     setup:
       - name: 文書を描いたページ
@@ -592,7 +606,9 @@ scenarios:
       - 印刷の後のイベントの後、1 列目の幅が、印刷の前につまみで変えた幅と等しく、ほかの列の幅が、つまみで変えた直後の幅と等しい
     test: test_normal_when_resized_table_fits_paper
     refs:
-      - SC-472-73#
+      - to: SC-472-73
+        type: references
+        when: シナリオ「正常シナリオ（列の幅を変えた表を紙の幅に収める）」を変えるときに、シナリオ『表を操作する』の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（列の多い表を紙の幅に収める）
     setup:
       - name: 文書を描いたページ
@@ -672,8 +688,14 @@ scenarios:
       - どちらの幅でも、どの行にも一致しない絞り込みの印刷には、本文に「一致する行がありません」の行のみが出ている
     test: test_normal_when_filtered_tree_printed
     refs:
-      - SC-472-73#scenarios[正常シナリオ（キーの列を階層で描く）]
-      - SC-472-73#scenarios[正常シナリオ（階層の表を絞り込む）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（キーの列を階層で描く）]
+        type: references
+        when: シナリオ「正常シナリオ（階層の表を絞り込んで印刷する）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（キーの列を階層で描く）」の手順と期待値に矛盾しないかを確認する。
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（階層の表を絞り込む）]
+        type: references
+        when: シナリオ「正常シナリオ（階層の表を絞り込んで印刷する）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（階層の表を絞り込む）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（印刷の機能がオフの文書の畳んだ階層の行と隠した見本）
     setup:
       - name: 文書を描いたページ
@@ -703,7 +725,10 @@ scenarios:
       - 印刷の前のイベントの後、`features` の行と子の行・`aliases[]` の行が出ている
     test: test_normal_when_tree_printed_without_print_feature
     refs:
-      - SC-472-73#scenarios[正常シナリオ（YAML の見本と連動する）]
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（YAML の見本と連動する）]
+        type: references
+        when: シナリオ「正常シナリオ（印刷の機能がオフの文書の畳んだ階層の行と隠した見本）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（YAML の見本と連動する）」の手順と期待値に矛盾しないかを確認する。
 lead: '読者が mdmark の描いた文書を印刷・PDF にすると、折り畳みを全て開き、図表を改ページで切らず（「列名: 値」の並びにする列の多い表は、行の間で切る）、ダークの配色を解除し、リンクの URL を併記して出す。印刷を終えると画面の表示に戻る。'
 primary_actor: 読者
 stakeholders:

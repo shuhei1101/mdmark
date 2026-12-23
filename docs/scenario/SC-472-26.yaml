@@ -89,7 +89,10 @@ scenarios:
       - OS の配色がダークでも、mermaid の図の扇形の塗りと凡例の文字の色が theme-slate の明るい配色の CSS 変数の値と一致する
     test: test_normal_when_parent_class_light
     refs:
-      - SC-472-25#scenarios[正常シナリオ（親の class でライトにする）]
+      - to: SC-472-25
+        item: scenarios[正常シナリオ（親の class でライトにする）]
+        type: references
+        when: シナリオ「正常シナリオ（親の class で明るい配色にする）」を変えるときに、シナリオ『テーマを上書きする』の「正常シナリオ（親の class でライトにする）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（テーマを選ばない）
     setup:
       - name: テーマを選ばない設定
@@ -144,7 +147,10 @@ scenarios:
       - 本文の段落とリンクが描かれ、例外が出ない
     test: test_normal_when_unknown_theme
     refs:
-      - SC-472-78#scenarios[正常シナリオ（知らないテーマの名前がある）]
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（知らないテーマの名前がある）]
+        type: references
+        when: シナリオ「正常シナリオ（知らないテーマの名前）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（知らないテーマの名前がある）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（選んだテーマの色のプリセット）
     setup:
       - name: テーマを選ぶ設定
@@ -186,7 +192,10 @@ success_guarantee: 選んだテーマの配色の値が描いた文書に該当�
 minimal_guarantee: テーマを選ばないときと、知らないテーマの名前を記載したときは、既定のテーマ（dev-swiss）の配色で文書が描かれる。
 test_file: tests/e2e/単一ユースケース/テーマを選ぶ.spec.ts
 refs:
-  - SC-472-33#scenarios[正常シナリオ（文書のマーカーが設定に勝つ）]
+  - to: SC-472-33
+    item: scenarios[正常シナリオ（文書のマーカーが設定に勝つ）]
+    type: references
+    when: この設計書を変えるときに、シナリオ『ページの設定を文書で指定する』の「正常シナリオ（文書のマーカーが設定に勝つ）」の手順と期待値に矛盾しないかを確認する。
 tags:
   - name: topic:テーマ
     main: true

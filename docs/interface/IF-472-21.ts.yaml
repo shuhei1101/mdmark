@@ -336,7 +336,10 @@ flows:
       - 差分のパネルが 1 つのままで、もう一度開いていない
     test: test_normal_when_diff_modified_side_edited
     refs:
-      - SC-472-48#scenarios[正常シナリオ（変更後の側を書き換える）]
+      - to: SC-472-48
+        item: scenarios[正常シナリオ（変更後の側を書き換える）]
+        type: references
+        when: フロー「正常系（差分の変更後の側を書き換える）」を変えるときに、シナリオ『差分ビューの変更をプレビューで確認する』の「正常シナリオ（変更後の側を書き換える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（差分のパネルが背面から戻る）
     summary: 差分のパネルも、再作成した Webview を背面に回す前の位置へ戻す
     setup:
@@ -391,7 +394,10 @@ flows:
       - 取り込んでいないワークスペースのファイルを保存しても `render` を送信しない
     test: test_normal_when_include_target_saved
     refs:
-      - SC-472-10#scenarios[正常シナリオ（取り込む文書を描く）]
+      - to: SC-472-10
+        item: scenarios[正常シナリオ（取り込む文書を描く）]
+        type: references
+        when: フロー「正常系（取り込み先を保存する）」を変えるときに、シナリオ『VSCodeでプレビューを開く』の「正常シナリオ（取り込む文書を描く）」の手順と期待値に一致するかを確認する。
   - name: 正常系（aliases の YAML を保存する）
     summary: '`aliases` の行が指す YAML を保存すると、再作成したエイリアスで再描画する'
     setup:
@@ -421,7 +427,10 @@ flows:
       - Webview のスクロールの位置が保存する前と同じ
     test: test_normal_when_aliases_yaml_saved
     refs:
-      - SC-472-77#scenarios[正常シナリオ（aliases の YAML を書き換える）]
+      - to: SC-472-77
+        item: scenarios[正常シナリオ（aliases の YAML を書き換える）]
+        type: references
+        when: フロー「正常系（aliases の YAML を保存する）」を変えるときに、シナリオ『記載した内容をプレビューに映す』の「正常シナリオ（aliases の YAML を書き換える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（設定ファイルの map で描く）
     summary: 設定ファイルの `map` を `config` に入れ、map の図を設定の種類と線で再描画する
     setup:
@@ -488,7 +497,10 @@ flows:
       - Webview の読み込みを許可するフォルダの設定と HTML の入れ替えが 1 回ずつで、間に待ちが無い
     test: test_normal_when_editor_switched
     refs:
-      - SC-472-77#scenarios[正常シナリオ（エディタを切り替える）]
+      - to: SC-472-77
+        item: scenarios[正常シナリオ（エディタを切り替える）]
+        type: references
+        when: フロー「正常系（アクティブなエディタを切り替える）」を変えるときに、シナリオ『記載した内容をプレビューに映す』の「正常シナリオ（エディタを切り替える）」の手順と期待値に一致するかを確認する。
   - name: 正常系（Markdown でないエディタへ移る）
     summary: Markdown でないエディタがアクティブになっても、最後に描いた Markdown を出し続ける
     setup:
@@ -514,7 +526,10 @@ flows:
       - パネルのタイトルが `プレビュー a.md` のままで、Webview の見出しが `a.md` の見出しのまま
     test: test_normal_when_non_markdown_editor
     refs:
-      - SC-472-77#scenarios[正常シナリオ（Markdown でないエディタへ移る）]
+      - to: SC-472-77
+        item: scenarios[正常シナリオ（Markdown でないエディタへ移る）]
+        type: references
+        when: フロー「正常系（Markdown でないエディタへ移る）」を変えるときに、シナリオ『記載した内容をプレビューに映す』の「正常シナリオ（Markdown でないエディタへ移る）」の手順と期待値に一致するかを確認する。
   - name: 正常系（差分ビューの変更後の側へ移る）
     summary: 差分ビューの変更後の側がアクティブになると、差分でないパネルに色分けせずに描き、変更前の側では替えない
     setup:
@@ -545,7 +560,10 @@ flows:
       - 変更前の側へフォーカスを移した後に送信した `render` が 0 回
     test: test_normal_when_diff_modified_side
     refs:
-      - SC-472-48#scenarios[正常シナリオ（プレビューを開いたまま差分を開く）]
+      - to: SC-472-48
+        item: scenarios[正常シナリオ（プレビューを開いたまま差分を開く）]
+        type: references
+        when: フロー「正常系（差分ビューの変更後の側へ移る）」を変えるときに、シナリオ『差分ビューの変更をプレビューで確認する』の「正常シナリオ（プレビューを開いたまま差分を開く）」の手順と期待値に一致するかを確認する。
   - name: 正常系（背面の間に切り替える）
     summary: パネルが背面の間にアクティブなエディタを替えると、表に戻したときに替えた文書を描き、替えた先のエディタの行へ合わせる
     setup:
@@ -638,7 +656,10 @@ flows:
       - '`a.md` に戻した後、導入のセクションのボタンの `aria-expanded` が `true` で、`lib` のグループが閉じている'
     test: test_normal_when_switched_back
     refs:
-      - SC-472-10#scenarios[正常シナリオ（別の Markdown へ切り替えて戻る）]
+      - to: SC-472-10
+        item: scenarios[正常シナリオ（別の Markdown へ切り替えて戻る）]
+        type: references
+        when: フロー「正常系（別の Markdown へ切り替えて戻る）」を変えるときに、シナリオ『VSCodeでプレビューを開く』の「正常シナリオ（別の Markdown へ切り替えて戻る）」の手順と期待値に一致するかを確認する。
   - name: 異常系（描く Markdown を替えられない）
     summary: アクティブなエディタの Markdown へ替える処理が失敗すると、拡張機能のログに文書のパスと理由を出力し、同じ Markdown へ戻ったときも替える処理をやり直す
     setup:

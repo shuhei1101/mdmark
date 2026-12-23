@@ -76,7 +76,10 @@ endpoints:
       - code: '404'
         condition: パッケージ・バージョン・ファイルのどれかが無い
     refs:
-      - API-950-1#endpoints[GET /{package}]
+      - to: API-950-1
+        item: endpoints[GET /{package}]
+        type: references
+        when: エンドポイント「GET /npm/{package}@{version}/{file}」を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」と、取得する対象と形式が矛盾しないかを確認する。
   - name: GET /gh/{user}/{repo}@{version}/{file}（キャッシュの削除）
     method: GET
     path: /gh/{user}/{repo}@{version}/{file}

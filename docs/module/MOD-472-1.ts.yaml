@@ -51,7 +51,10 @@ data_models:
         type: string[]
         description: タグ。索引で省いた行は空の並び
     refs:
-      - ER-472-1#tables[templates]
+      - to: ER-472-1
+        item: tables[templates]
+        type: requires
+        when: 型 `TemplateEntry` を変えるときに、ER 図『CSSのテンプレート』のテーブル「templates」と、キーの名前・型・制約が一致するかを確認する。
     status: planned
   - name: TemplatesIndex
     title: テンプレートの索引
@@ -67,7 +70,9 @@ data_models:
         type: TemplateEntry[]
         description: 行の並び
     refs:
-      - ER-472-1#
+      - to: ER-472-1
+        type: requires
+        when: 型 `TemplatesIndex` を変えるときに、ER 図『CSSのテンプレート』と、キーの名前・型・制約が一致するかを確認する。
     status: planned
   - name: ListedTemplate
     title: 一覧の行
@@ -97,7 +102,10 @@ constants:
     summary: 端末の設定のファイルのフォルダを基準にしたテンプレートのフォルダ
     value: templates/css
     refs:
-      - IF-472-1#constraints[テンプレートのフォルダ]
+      - to: IF-472-1
+        item: constraints[テンプレートのフォルダ]
+        type: requires
+        when: 定数 `TEMPLATES_SUBDIR` を変えるときに、インターフェース定義『CSSのテンプレートの一覧を返却する』の制約「テンプレートのフォルダ」を守っているかを確認する。
     status: planned
   - name: TEMPLATES_INDEX_FILE
     title: 索引のファイル名
@@ -120,7 +128,10 @@ constants:
     summary: '`add_template` の `name` の正規表現。JSON Schema の `pattern` と同じ'
     value: ^[a-z0-9][a-z0-9-]{0,63}$
     refs:
-      - ER-472-1#tables[templates].columns[name]
+      - to: ER-472-1
+        item: tables[templates].columns[name]
+        type: requires
+        when: 定数 `TEMPLATE_NAME_PATTERN` を変えるときに、ER 図『CSSのテンプレート』にあるテーブル「templates」のカラム `name` と、キーの名前・型・制約が一致するかを確認する。
     status: planned
 functions:
   - name: resolveTemplatesDir
@@ -282,7 +293,9 @@ functions:
     callees:
       - '#functions[readTemplatesIndex]'
     refs:
-      - IF-472-1#
+      - to: IF-472-1
+        type: requires
+        when: 関数 `listTemplates` を変えるときに、インターフェース定義『CSSのテンプレートの一覧を返却する』の入出力と制約を満たすかを確認する。
     status: planned
   - name: writeTemplatesIndex
     title: 索引を書き込む
@@ -395,7 +408,9 @@ functions:
       - '#functions[validateTemplatesIndex]'
       - '#functions[writeTemplatesIndex]'
     refs:
-      - IF-472-2#
+      - to: IF-472-2
+        type: requires
+        when: 関数 `addTemplate` を変えるときに、インターフェース定義『CSSのテンプレートを登録する』の入出力と制約を満たすかを確認する。
     status: planned
   - name: applyTemplate
     title: テンプレートを配置する
@@ -492,7 +507,9 @@ functions:
       - '#functions[readTemplatesIndex]'
       - MOD-472-116#functions[findConfigChain]
     refs:
-      - IF-472-3#
+      - to: IF-472-3
+        type: requires
+        when: 関数 `applyTemplate` を変えるときに、インターフェース定義『CSSのテンプレートを配置する』の入出力と制約を満たすかを確認する。
     status: planned
 notes:
   ディレクトリ: |-

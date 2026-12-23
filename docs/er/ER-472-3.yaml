@@ -79,7 +79,10 @@ tables:
         example: '{name: term, description: meta.meaning}'
         notes: キーは `id`・`name`・`aliases`・`description`・`related`・`command`・`cwd`・`url`・`avoid`・`skill`・`tool`・`path`・`port`・`replacement`。行と `metadata` のほかのキーは拒まず使用しない
     refs:
-      - CFG-472-3#settings[aliases]
+      - to: CFG-472-3
+        item: settings[aliases]
+        type: references
+        when: テーブル「aliases」を変えるときに、設定の設計書『ライブラリ本体』の設定 `aliases` と、キー・既定・許す値が一致するかを確認する。
     reason: 構造の正は alias-inject が持つ（D-120）。mdmark は取り込んだタグのスキーマで検証し、この表は読み込む側の使用方法を記載する
   - name: MdmarkAlias
     title: エイリアス
@@ -198,6 +201,9 @@ tables:
         description: '`term` の種類の、用語を説明するページの `{ title, href }` の並び。`href` は設定ファイルのフォルダからの相対パスか URL。無ければ持たない'
         example: '[{"title": "文書を描く仕組み", "href": "docs/guide/コアコンセプト/文書を描く仕組み.md"}]'
     refs:
-      - IF-472-26#response[aliases]
+      - to: IF-472-26
+        item: response[aliases]
+        type: references
+        when: テーブル「MdmarkAlias」を変えるときに、インターフェース定義『エイリアスを作る』の出力 `aliases` での扱いに矛盾しないかを確認する。
     notes:
       種類ごとの必須のキー: '`term`・`doc`: `id`・`name`・`description`。`command`: `id`・`name`・`command`。`url`: `id`・`name`・`url`。`skill`: `id`・`name`・`skill`。`tool`: `id`・`name`・`tool`。`path`: `id`・`name`・`path`。`avoid`: `id`・`name`・`replacement`（alias-inject の定義のとおり）。必須のキーが空のエイリアスは照合しない'

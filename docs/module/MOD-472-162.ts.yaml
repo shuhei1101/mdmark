@@ -90,10 +90,22 @@ functions:
         mock: なし
         expected: 次のフレームで親が `data-comment-margin` を持たない
     refs:
-      - IF-472-35#constraints[余白のマーカー]
-      - IF-472-35#constraints[余白のマーカーから移る]
-      - IF-472-35#constraints[余白のマーカーの再配置]
-      - IF-472-35#constraints[狭い幅の余白の列]
+      - to: IF-472-35
+        item: constraints[余白のマーカー]
+        type: requires
+        when: 関数 `attachMarginMarkers` を変えるときに、インターフェース定義『文書を描く』の制約「余白のマーカー」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[余白のマーカーから移る]
+        type: requires
+        when: 関数 `attachMarginMarkers` を変えるときに、インターフェース定義『文書を描く』の制約「余白のマーカーから移る」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[余白のマーカーの再配置]
+        type: requires
+        when: 関数 `attachMarginMarkers` を変えるときに、インターフェース定義『文書を描く』の制約「余白のマーカーの再配置」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[狭い幅の余白の列]
+        type: requires
+        when: 関数 `attachMarginMarkers` を変えるときに、インターフェース定義『文書を描く』の制約「狭い幅の余白の列」を守っているかを確認する。
   - name: layoutMarkers
     title: マーカーの縦の位置を決める
     container: src/comments/margin.ts
@@ -131,7 +143,10 @@ functions:
         mock: なし
         expected: 2 つ目の `center` が `38`（10 + 24 + 4）
     refs:
-      - IF-472-35#constraints[余白のマーカー]
+      - to: IF-472-35
+        item: constraints[余白のマーカー]
+        type: requires
+        when: 関数 `layoutMarkers` を変えるときに、インターフェース定義『文書を描く』の制約「余白のマーカー」を守っているかを確認する。
 notes:
   ブラウザのテストファイル: |-
     - `tests/unit/src/comments/margin.browser.test.ts`

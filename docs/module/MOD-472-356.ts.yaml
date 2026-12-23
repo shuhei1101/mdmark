@@ -110,7 +110,10 @@ functions:
     callees:
       - IF-472-26#
     refs:
-      - IF-472-46#constraints[用語の集め方]
+      - to: IF-472-46
+        item: constraints[用語の集め方]
+        type: requires
+        when: 関数 `loadGlossary` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の制約「用語の集め方」を守っているかを確認する。
   - name: matchTerms
     title: 用語を照合する
     kind: 関数
@@ -154,8 +157,14 @@ functions:
     callees:
       - IF-472-36#
     refs:
-      - IF-472-46#constraints[用語の照合]
-      - IF-472-46#constraints[下線]
+      - to: IF-472-46
+        item: constraints[用語の照合]
+        type: requires
+        when: 関数 `matchTerms` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の制約「用語の照合」を守っているかを確認する。
+      - to: IF-472-46
+        item: constraints[下線]
+        type: requires
+        when: 関数 `matchTerms` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の制約「下線」を守っているかを確認する。
     status: planned
 tags:
   - name: topic:用語

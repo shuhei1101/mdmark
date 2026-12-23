@@ -67,8 +67,12 @@ functions:
         mock: 行を配列に貯める `stderr`
         expected: 1 を返却し、`stderr` に `status` を含む使用方法が出る
     refs:
-      - IF-472-11#
-      - IF-472-7#
+      - to: IF-472-11
+        type: requires
+        when: 関数 `runSetup` を変えるときに、インターフェース定義『端末の状態を調べる』の入出力と制約を満たすかを確認する。
+      - to: IF-472-7
+        type: requires
+        when: 関数 `runSetup` を変えるときに、インターフェース定義『常駐サーバーを起動する』の入出力と制約を満たすかを確認する。
     status: planned
 tags:
   - name: topic:セットアップ

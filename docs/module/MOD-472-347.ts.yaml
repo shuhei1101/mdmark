@@ -11,7 +11,10 @@ constants:
     summary: 列の幅を決めるときに測る本文の行の数の上限。表の先頭から数える
     value: '200'
     refs:
-      - CMP-472-61#notes
+      - to: CMP-472-61
+        item: notes
+        type: requires
+        when: 定数 `MEASURE_ROWS` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
     status: planned
 functions:
   - name: measureColumns
@@ -307,8 +310,14 @@ functions:
         mock: なし
         expected: どちらの行も、列 1 で 2 列目のセルを返却する。無い列は `undefined`
 refs:
-  - IF-472-35#constraints[列の幅]
-  - CMP-472-61#notes
+  - to: IF-472-35
+    item: constraints[列の幅]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「列の幅」を守っているかを確認する。
+  - to: CMP-472-61
+    item: notes
+    type: requires
+    when: この設計書を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
 tags:
   - name: action:操作
     main: true

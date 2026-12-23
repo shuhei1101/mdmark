@@ -25,8 +25,14 @@ constants:
     summary: 配布物を公開する npm のパッケージ名。公開のスクリプトと VS Code 拡張機能の registry の取得先が使用する
     value: '"@shuhei_nishikawa/mdmark"'
     refs:
-      - IF-950-1#constraints[公開用のパッケージ]
-      - IF-472-22#constraints[配布物の URL]
+      - to: IF-950-1
+        item: constraints[公開用のパッケージ]
+        type: requires
+        when: 定数 `NPM_PACKAGE_NAME` を変えるときに、インターフェース定義『配布物をnpmへ公開する』の制約「公開用のパッケージ」を守っているかを確認する。
+      - to: IF-472-22
+        item: constraints[配布物の URL]
+        type: requires
+        when: 定数 `NPM_PACKAGE_NAME` を変えるときに、インターフェース定義『プレビューを開く』の制約「配布物の URL」を守っているかを確認する。
 functions:
   - name: parseVersion
     title: バージョンを読み込む
@@ -245,9 +251,18 @@ functions:
         mock: なし
         expected: どれも値を含む `Error` を投げる
     refs:
-      - IF-805-1#constraints[npm への公開]
-      - IF-950-1#constraints[バージョンの照合]
-      - IF-472-22#constraints[配布物の URL]
+      - to: IF-805-1
+        item: constraints[npm への公開]
+        type: requires
+        when: 関数 `toNpmVersion` を変えるときに、インターフェース定義『developの配布物を再作成する』の制約「npm への公開」を守っているかを確認する。
+      - to: IF-950-1
+        item: constraints[バージョンの照合]
+        type: requires
+        when: 関数 `toNpmVersion` を変えるときに、インターフェース定義『配布物をnpmへ公開する』の制約「バージョンの照合」を守っているかを確認する。
+      - to: IF-472-22
+        item: constraints[配布物の URL]
+        type: requires
+        when: 関数 `toNpmVersion` を変えるときに、インターフェース定義『プレビューを開く』の制約「配布物の URL」を守っているかを確認する。
 lead: 'バージョンの書式と比較を受け持ち、バージョンを上げるときのバージョンの扱いを変えるときに参照する。'
 tags:
   - name: topic:バージョン

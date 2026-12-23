@@ -48,7 +48,10 @@ data_models:
         type: ("config" | "index" | "documents")[]
         description: '`call` が書き換えうるもの'
     refs:
-      - ER-472-5#tables[migrations/{バージョン}/steps.yaml]
+      - to: ER-472-5
+        item: tables[migrations/{バージョン}/steps.yaml]
+        type: requires
+        when: 型 `MigrationStep` を変えるときに、ER 図『移行の手順』のテーブル「migrations/{バージョン}/steps.yaml」と、キーの名前・型・制約が一致するかを確認する。
   - name: MigrationVersion
     title: 適用するバージョン
     container: src/cli/migrations.ts
@@ -194,8 +197,14 @@ functions:
         mock: 一時フォルダのパッケージ
         expected: '`CliError` を投げる'
     refs:
-      - '#functions[validateSteps]'
-      - MOD-472-148#functions[compareVersions]
+      - to: MOD-472-146
+        item: functions[validateSteps]
+        type: references
+        when: 関数 `loadMigrationVersions` を変えるときに、関数 `validateSteps` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-148
+        item: functions[compareVersions]
+        type: references
+        when: 関数 `loadMigrationVersions` を変えるときに、モジュール構成『versions.ts』の関数 `compareVersions` の引数・戻り値と矛盾しないかを確認する。
     status: planned
   - name: renameKey
     title: キーの名前を変える
@@ -477,10 +486,22 @@ functions:
         mock: 一時フォルダのスクリプト
         expected: '`CliError` を投げ、メッセージの 2 行目が `行を分けてください`'
     refs:
-      - '#functions[renameKey]'
-      - '#functions[setDefault]'
-      - '#functions[mapValues]'
-      - '#functions[replaceMark]'
+      - to: MOD-472-146
+        item: functions[renameKey]
+        type: references
+        when: 関数 `applyStep` を変えるときに、関数 `renameKey` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-146
+        item: functions[setDefault]
+        type: references
+        when: 関数 `applyStep` を変えるときに、関数 `setDefault` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-146
+        item: functions[mapValues]
+        type: references
+        when: 関数 `applyStep` を変えるときに、関数 `mapValues` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-146
+        item: functions[replaceMark]
+        type: references
+        when: 関数 `applyStep` を変えるときに、関数 `replaceMark` の引数・戻り値と矛盾しないかを確認する。
     status: planned
 lead: '移行の手順の読み取り・構造の検査・適用を受け持ち、バージョンを上げるときの移行の流れを変えるときに参照する。'
 tags:

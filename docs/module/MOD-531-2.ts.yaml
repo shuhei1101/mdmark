@@ -140,7 +140,10 @@ functions:
         mock: なし
         expected: '`above` が 56 と 72'
 refs:
-  - IF-472-35#constraints[map の状態遷移図]
+  - to: IF-472-35
+    item: constraints[map の状態遷移図]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map の状態遷移図」を守っているかを確認する。
 lead: 'Mermaid の stateDiagram の読み取りと構成図の入力への変換を受け持ち、map の状態遷移図の読み取りを変えるときに参照する。'
 tags:
   - name: topic:map

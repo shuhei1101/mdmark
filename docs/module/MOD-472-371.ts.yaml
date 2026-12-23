@@ -43,7 +43,10 @@ functions:
         mock: なし
         expected: '`0`'
     refs:
-      - IF-472-35#constraints[本文の幅と見出し行を留める位置]
+      - to: IF-472-35
+        item: constraints[本文の幅と見出し行を留める位置]
+        type: requires
+        when: 関数 `readStickyTop` を変えるときに、インターフェース定義『文書を描く』の制約「本文の幅と見出し行を留める位置」を守っているかを確認する。
     status: planned
 lead: '利用側が指定した `--mdmark-sticky-top` を長さの書き方によらず px で読み込む処理を受け持ち、留める位置を JS で使用する処理を変えるときに参照する。'
 tags:

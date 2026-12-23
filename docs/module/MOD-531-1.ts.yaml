@@ -332,7 +332,10 @@ functions:
         mock: なし
         expected: '`heads` が 54 と 36 で、大きさの高さの差が 18'
 refs:
-  - IF-472-35#constraints[map の ER 図]
+  - to: IF-472-35
+    item: constraints[map の ER 図]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map の ER 図」を守っているかを確認する。
 lead: 'Mermaid の erDiagram の読み取りと構成図の入力への変換を受け持ち、map の ER 図の読み取りを変えるときに参照する。'
 tags:
   - name: topic:map

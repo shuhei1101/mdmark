@@ -110,7 +110,10 @@ scenarios:
       - 書き出した HTML をブラウザで開くと、描く先の要素の背景色の計算値が theme-slate の明るい配色の `--mdmark-color-bg` の値（プレビューと同じテーマ）
     test: test_normal_when_theme_selected
     refs:
-      - SC-472-32#scenarios[正常シナリオ（VS Code の設定でテーマを選ぶ）]
+      - to: SC-472-32
+        item: scenarios[正常シナリオ（VS Code の設定でテーマを選ぶ）]
+        type: references
+        when: シナリオ「正常シナリオ（選んだテーマで書き出す）」を変えるときに、シナリオ『プレビューをVSCodeのテーマに合わせる』の「正常シナリオ（VS Code の設定でテーマを選ぶ）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（theme と extensions を適用する）
     setup:
       - name: 固有の部品と CSS を指すワークスペース
@@ -251,7 +254,10 @@ scenarios:
       - 設定に `aliases` が無い文書を書き出した HTML は、下線もツールチップも出さず、今と同じに描かれる
     test: test_normal_when_aliases
     refs:
-      - SC-472-10#scenarios[正常シナリオ（設定の aliases のエイリアス）]
+      - to: SC-472-10
+        item: scenarios[正常シナリオ（設定の aliases のエイリアス）]
+        type: references
+        when: シナリオ「正常シナリオ（設定の aliases のエイリアス）」を変えるときに、シナリオ『VSCodeでプレビューを開く』の「正常シナリオ（設定の aliases のエイリアス）」の手順と期待値に矛盾しないかを確認する。
   - name: 異常シナリオ（aliases の YAML が無い）
     setup:
       - name: エイリアスを持つワークスペース
@@ -284,7 +290,10 @@ scenarios:
       - 出力チャネルに、読み込めない `aliases` の行の位置とずれの種類が記録される
     test: test_error_when_aliases_missing
     refs:
-      - SC-472-10#scenarios[異常シナリオ（aliases の YAML が無い）]
+      - to: SC-472-10
+        item: scenarios[異常シナリオ（aliases の YAML が無い）]
+        type: references
+        when: シナリオ「異常シナリオ（aliases の YAML が無い）」を変えるときに、シナリオ『VSCodeでプレビューを開く』の「異常シナリオ（aliases の YAML が無い）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（フロントマターのタイトル）
     setup:
       - name: 見本のワークスペース
@@ -337,7 +346,10 @@ scenarios:
       - 動画の幅が本文の幅の 50% で、高さの上限が画面の高さの 40%
     test: test_normal_when_code_wrap_and_media
     refs:
-      - SC-472-10#scenarios[正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）]
+      - to: SC-472-10
+        item: scenarios[正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）]
+        type: references
+        when: シナリオ「正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）」を変えるときに、シナリオ『VSCodeでプレビューを開く』の「正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（オフラインで保存済みの配布物を使用する）
     setup:
       - name: 見本のワークスペース

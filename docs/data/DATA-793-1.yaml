@@ -261,7 +261,9 @@ notes:
 decisions:
   - D-869
 refs:
-  - DATA-472-25#
+  - to: DATA-472-25
+    type: references
+    when: この設計書を変えるときに、データの設計書『表』と、同じ意味のキーの名前・型が一致するかを確認する。
 tags:
   - name: topic:表
     main: true

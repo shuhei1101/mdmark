@@ -190,7 +190,9 @@ constants:
     summary: 設定の `map.kinds` の形状に無く、ノードの `shape` に持たせて形状で描く Mermaid の形状。ほかの形状は種類の形状（無ければ角の丸い四角）で描く
     value: '["lean-right", "lean-left", "trapezoid", "trapezoid-alt", "double-circle", "doc", "cylinder"]'
     refs:
-      - CMP-472-5#
+      - to: CMP-472-5
+        type: requires
+        when: 定数 `MERMAID_ONLY_SHAPES` を変えるときに、部品設計『mapの構成図』が定める外観と動作を満たすかを確認する。
 functions:
   - name: layoutMap
     title: 入れ子を配置する
@@ -750,7 +752,9 @@ functions:
     callees:
       - '#functions[brokenLineCount]'
     refs:
-      - CMP-472-5#
+      - to: CMP-472-5
+        type: requires
+        when: 関数 `groupTitleHeight` を変えるときに、部品設計『mapの構成図』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_group_title_height
         case: 正常

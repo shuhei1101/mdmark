@@ -99,7 +99,10 @@ functions:
         mock: なし
         expected: 多重度が `多の一 多の二`、ほかの文字が 2 行。メンバーの `name` が `属性の一<br />属性の二`。`problems` が空
     refs:
-      - IF-472-35#constraints[map のクラス図]
+      - to: IF-472-35
+        item: constraints[map のクラス図]
+        type: requires
+        when: 関数 `parseClassDiagram` を変えるときに、インターフェース定義『文書を描く』の制約「map のクラス図」を守っているかを確認する。
     description: '`class {ID}["{名前}"]` の名前・`namespace` のタイトル・ノートの文は `toMultilineLabel`、関係のラベルは `toWireLabel` で改行にし、多重度は `toSingleLineLabel` で空白にする。クラスと `namespace` の `id` は記載した文字のままにする'
     callees:
       - MOD-1037-1#functions[toMultilineLabel]
@@ -231,7 +234,10 @@ functions:
       - MOD-472-133#functions[mapClassNodeSize]
       - MOD-1037-1#functions[toSingleLineLabel]
 refs:
-  - IF-472-35#constraints[map のクラス図]
+  - to: IF-472-35
+    item: constraints[map のクラス図]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map のクラス図」を守っているかを確認する。
 lead: 'Mermaid の classDiagram の読み取りと構成図の入力への変換を受け持ち、map のクラス図の読み取りを変えるときに参照する。'
 tags:
   - name: topic:map

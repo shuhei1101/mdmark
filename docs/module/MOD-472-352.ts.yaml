@@ -12,7 +12,9 @@ constants:
     summary: 設定ファイルを既定と違う場所に配置するときにパスを記載する環境変数の名前。名前を 1 か所で示すだけで `$.env.get` の引数には指定せず、`$.env.get` には文字列リテラルで記載する（`claude plugin validate` はソースに記載した名前だけを許可する）
     value: MDMARK_STYLE_CONFIG
     refs:
-      - CFG-472-4#
+      - to: CFG-472-4
+        type: requires
+        when: 定数 `CONFIG_ENV` を変えるときに、設定の設計書『mdmark-style』と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: DEFAULT_CONFIG_PATH
     title: 既定の設定ファイルのパス
@@ -21,7 +23,9 @@ constants:
     summary: '`XDG_CONFIG_HOME` があればその下、無ければ `~/.config` の下の設定ファイル'
     value: ${XDG_CONFIG_HOME:-~/.config}/mdmark-style/settings.yaml
     refs:
-      - CFG-472-4#
+      - to: CFG-472-4
+        type: requires
+        when: 定数 `DEFAULT_CONFIG_PATH` を変えるときに、設定の設計書『mdmark-style』と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: DEFAULT_SETTINGS
     title: 設定の既定値
@@ -30,7 +34,9 @@ constants:
     summary: 設定ファイルが無いときと、記載の無いキーに使用する値
     value: '{ enabled: true, targets: ["assistant", "user"], parts: { table: true, heading: true, callout: true, code: true, fold: true, terms: true, hover_card: true, footnote: true, row_detail: true, steps: true, tree: true, inline: true, stack: true, figure: true }, glossary: undefined, inject_marker_guide: true }'
     refs:
-      - CFG-472-4#
+      - to: CFG-472-4
+        type: requires
+        when: 定数 `DEFAULT_SETTINGS` を変えるときに、設定の設計書『mdmark-style』と、キー・既定・許す値が一致するかを確認する。
     status: planned
 data_models:
   - name: StyleSettings
@@ -55,7 +61,9 @@ data_models:
         type: boolean
         description: SessionStart でマーカーの記載方法を注入するか
     refs:
-      - CFG-472-4#
+      - to: CFG-472-4
+        type: requires
+        when: 型 `StyleSettings` を変えるときに、設定の設計書『mdmark-style』と、キー・既定・許す値が一致するかを確認する。
     status: planned
 functions:
   - name: settingsPath
@@ -151,7 +159,9 @@ functions:
         expected: '`SettingsError` を投げ、メッセージに `global.parts.table` が入る'
         exception: キーの型が合わない（`parts.table` が真偽値でない など）
     refs:
-      - CFG-472-4#
+      - to: CFG-472-4
+        type: requires
+        when: 関数 `mergeSettings` を変えるときに、設定の設計書『mdmark-style』と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: readSettings
     title: 設定を読み込む
@@ -196,8 +206,14 @@ functions:
       - '#functions[settingsPath]'
       - '#functions[mergeSettings]'
     refs:
-      - IF-472-45#constraints[再読み込み]
-      - IF-472-46#constraints[再読み込み]
+      - to: IF-472-45
+        item: constraints[再読み込み]
+        type: requires
+        when: 関数 `readSettings` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「再読み込み」を守っているかを確認する。
+      - to: IF-472-46
+        item: constraints[再読み込み]
+        type: requires
+        when: 関数 `readSettings` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の制約「再読み込み」を守っているかを確認する。
     status: planned
 tags:
   - name: topic:設定

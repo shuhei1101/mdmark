@@ -29,7 +29,10 @@ data_models:
         type: Map<string, () => unknown> | undefined
         description: 範囲のコードの文字から、既定のエクスポートを返却する関数を参照する表（CLI が esbuild で変えてまとめたもの）
     refs:
-      - IF-472-33#constraints[まとめるスクリプト]
+      - to: IF-472-33
+        item: constraints[まとめるスクリプト]
+        type: requires
+        when: 型 `EmbeddedModules` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「まとめるスクリプト」を守っているかを確認する。
     status: planned
 functions:
   - name: prepareModules

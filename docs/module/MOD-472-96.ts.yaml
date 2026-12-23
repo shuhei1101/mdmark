@@ -24,7 +24,10 @@ data_models:
         type: () => boolean
         description: コンテキストキー `mdmark.previewOpen` に最後に入れた値（まだ入れていなければ `false`）
     refs:
-      - MOD-472-89#classes[PreviewManager]
+      - to: MOD-472-89
+        item: classes[PreviewManager]
+        type: references
+        when: 型 `TestApi` を変えるときに、モジュール構成『manager.ts』のクラス `PreviewManager` の構造と矛盾しないかを確認する。
     status: planned
 functions:
   - name: activate
@@ -61,9 +64,17 @@ functions:
       - MOD-472-99#functions[exportMarkdown]
       - MOD-472-89#classes[PreviewManager].methods[reloadZoom]
     refs:
-      - IF-472-22#constraints[テストのときの差し替え]
-      - IF-472-21#
-      - IF-900-1#constraints[コマンドの表示]
+      - to: IF-472-22
+        item: constraints[テストのときの差し替え]
+        type: requires
+        when: 関数 `activate` を変えるときに、インターフェース定義『プレビューを開く』の制約「テストのときの差し替え」を守っているかを確認する。
+      - to: IF-472-21
+        type: requires
+        when: 関数 `activate` を変えるときに、インターフェース定義『プレビューを再描画する』の入出力と制約を満たすかを確認する。
+      - to: IF-900-1
+        item: constraints[コマンドの表示]
+        type: requires
+        when: 関数 `activate` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の制約「コマンドの表示」を守っているかを確認する。
 lead: '拡張機能の起動とコマンドと通知の登録を受け持ち、拡張機能の起動やコマンドの登録を変えるときに参照する。'
 tags:
   - name: topic:エントリポイント

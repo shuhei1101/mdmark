@@ -22,8 +22,12 @@ constants:
       - key: resolve.alias
         value: '`@` → `src/webview`'
     refs:
-      - LIB-472-32#
-      - LIB-472-21#
+      - to: LIB-472-32
+        type: references
+        when: 定数 `viteConfig` を変えるときに、外部ライブラリ『vite』の使用方法と、採用しているバージョンの動作を確認する。
+      - to: LIB-472-21
+        type: references
+        when: 定数 `viteConfig` を変えるときに、外部ライブラリ『react』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
 lead: 'Webview の Vite の設定を受け持ち、Webview のビルドを変えるときに参照する。'
 tags:

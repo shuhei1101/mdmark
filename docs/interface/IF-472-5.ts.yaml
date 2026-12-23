@@ -109,7 +109,9 @@ constraints:
   - item: 公開の Schema
     constraint: Claude Code は `updatedInput` を `tools/list` の `inputSchema` でもう一度検査しない。`project_dir` は `inputSchema` に出さない
 refs:
-  - SC-472-3#
+  - to: SC-472-3
+    type: references
+    when: この設計書を変えるときに、シナリオ『ClaudeCodeから点検と書き出しを呼ぶ』の手順と期待値に一致するかを確認する。
 test_file: tests/integration/ClaudeCodeプラグイン/pre-tool-use.test.ts
 tags:
   - name: topic:フォルダ

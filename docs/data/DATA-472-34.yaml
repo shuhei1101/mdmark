@@ -11,4 +11,7 @@ fields:
     required: true
     example: added
 refs:
-  - ER-472-2#tables[changes]
+  - to: ER-472-2
+    item: tables[changes]
+    type: references
+    when: この設計書を変えるときに、ER 図『map の補足』のテーブル「changes」と、同じ意味のキーの名前・型が一致するかを確認する。

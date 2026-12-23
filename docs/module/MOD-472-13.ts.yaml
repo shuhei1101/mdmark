@@ -12,7 +12,9 @@ constants:
     summary: Claude Code がフックに指定する、セッションの作業のフォルダの絶対パスの環境変数
     value: CLAUDE_PROJECT_DIR
     refs:
-      - IF-472-5#
+      - to: IF-472-5
+        type: requires
+        when: 定数 `PROJECT_DIR_ENV` を変えるときに、インターフェース定義『作業のフォルダを引数に入れる』の入出力と制約を満たすかを確認する。
     status: planned
   - name: TOOL_NAME_PREFIX
     title: ツールの完全名の頭
@@ -28,7 +30,10 @@ constants:
     summary: '`project_dir` を入れるツールの名前。`TOOLS` のツールの名前と一致させ、`plugin/hooks/hooks.json` の PreToolUse の `matcher` はこの名前に `TOOL_NAME_PREFIX` を付けて `|` でつないだもの'
     value: check・export_html・build_site・list_templates・add_template・apply_template
     refs:
-      - IF-472-5#constraints
+      - to: IF-472-5
+        item: constraints
+        type: requires
+        when: 定数 `PROJECT_DIR_TOOLS` を変えるときに、インターフェース定義『作業のフォルダを引数に入れる』の制約を守っているかを確認する。
     status: planned
   - name: PERMISSION_DECISION_REASON
     title: 許可した理由
@@ -37,7 +42,10 @@ constants:
     summary: '`permissionDecision` の `allow` と一緒に返却する `permissionDecisionReason`。Claude Code はデバッグのログにだけ記載する'
     value: mdmark のプラグインが作業のフォルダを project_dir に入れた
     refs:
-      - IF-472-5#response
+      - to: IF-472-5
+        item: response
+        type: requires
+        when: 定数 `PERMISSION_DECISION_REASON` を変えるときに、インターフェース定義『作業のフォルダを引数に入れる』の出力と、名前・型・必須の指定が一致するかを確認する。
     status: planned
 functions:
   - name: runPreToolUse
@@ -88,7 +96,9 @@ functions:
         mock: なし
         expected: '`PROJECT_DIR_TOOLS` に `TOOL_NAME_PREFIX` を付けて `|` でつないだ文字列と等しく、`PROJECT_DIR_TOOLS` が `TOOLS` の名前と一致し、並べ替えると `add_template`・`apply_template`・`build_site`・`check`・`export_html`・`list_templates` になる'
     refs:
-      - IF-472-5#
+      - to: IF-472-5
+        type: requires
+        when: 関数 `runPreToolUse` を変えるときに、インターフェース定義『作業のフォルダを引数に入れる』の入出力と制約を満たすかを確認する。
     status: planned
 notes:
   ディレクトリ: |-

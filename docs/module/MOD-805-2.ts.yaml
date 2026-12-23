@@ -9,7 +9,10 @@ constants:
     summary: 1 回の `↑`・`↓` で変える高さ・幅の下限・ドラッグにする動きの下限（px）
     value: '{ step: 32, minWidth: 160, dragThreshold: 4 }'
     refs:
-      - IF-472-35#constraints[動画の大きさのリサイズハンドル]
+      - to: IF-472-35
+        item: constraints[動画の大きさのリサイズハンドル]
+        type: requires
+        when: 定数 `MEDIA_RESIZE` を変えるときに、インターフェース定義『文書を描く』の制約「動画の大きさのリサイズハンドル」を守っているかを確認する。
     status: planned
 functions:
   - name: attachMediaResizes
@@ -42,8 +45,13 @@ functions:
         mock: '`widths` は空の `Map`'
         expected: 動画の図だけが `div.mdmark-media-frame` と `button.mdmark-media-resize` を持ち、ハンドルは `aria-haspopup`・`popovertarget` を持たず、文書に `popover` の要素が無い。2 つ目のハンドルの名前が `「demo.mp4」の大きさを変える`。呼んだ後は入れ物・ハンドルが無く、`video` が `figure` の直下にある
     refs:
-      - IF-472-35#constraints[動画の大きさのリサイズハンドル]
-      - CMP-472-36#
+      - to: IF-472-35
+        item: constraints[動画の大きさのリサイズハンドル]
+        type: requires
+        when: 関数 `attachMediaResizes` を変えるときに、インターフェース定義『文書を描く』の制約「動画の大きさのリサイズハンドル」を守っているかを確認する。
+      - to: CMP-472-36
+        type: requires
+        when: 関数 `attachMediaResizes` を変えるときに、部品設計『動画と音声』が定める外観と動作を満たすかを確認する。
   - name: attachMediaResize
     title: 動画 1 つにリサイズの操作を付ける
     container: src/media/media-resize.interact.ts
@@ -106,7 +114,10 @@ functions:
         mock: '`widths` に `Map` を指定する'
         expected: 付けた直後は `--mdmark-image-width` が `0px` にならず、図が `data-media-resized` を持たない。親の幅が付いた後は `--mdmark-image-width` が `420px` で、図が `data-media-resized` を持つ。`detach` を呼んだものは、親の幅が付いた後も `--mdmark-image-width` を変えず、図が `data-media-resized` を持たない
     refs:
-      - IF-472-35#constraints[動画の大きさのリサイズハンドル]
+      - to: IF-472-35
+        item: constraints[動画の大きさのリサイズハンドル]
+        type: requires
+        when: 関数 `attachMediaResize` を変えるときに、インターフェース定義『文書を描く』の制約「動画の大きさのリサイズハンドル」を守っているかを確認する。
   - name: clampMediaWidth
     title: 動画の幅を収める
     container: src/media/media-resize.interact.ts

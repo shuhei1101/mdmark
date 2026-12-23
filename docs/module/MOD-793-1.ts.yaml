@@ -58,8 +58,12 @@ data_models:
         type: boolean | undefined
         description: 値が文字列の配列の列か。`true` の列は、行のデータによらず文字列の配列の列として扱う。省いた場合、`element` の表は行の値から決め、`app` の表は配列の列としない
     refs:
-      - DATA-793-1#
-      - IF-793-1#
+      - to: DATA-793-1
+        type: requires
+        when: 型 `MdmarkTableColumn` を変えるときに、データの設計書『表のカスタム要素の指定』と、キーの名前・型・制約が一致するかを確認する。
+      - to: IF-793-1
+        type: requires
+        when: 型 `MdmarkTableColumn` を変えるときに、インターフェース定義『表をカスタム要素で描く』の入出力と制約を満たすかを確認する。
   - name: MdmarkTableRow
     title: 行のデータ
     container: src/table/mdmark-table.logic.ts
@@ -125,10 +129,22 @@ data_models:
         type: string | undefined
         description: 行のキーが `rows` にあるときに部品の文言の代わりに出す文言。`{key}` を入力したキーに置き換える
     refs:
-      - IF-793-1#request[features.add.keyTitle]
-      - IF-793-1#request[features.add.validateKey]
-      - IF-793-1#request[features.add.emptyKeyMessage]
-      - IF-793-1#request[features.add.duplicateKeyMessage]
+      - to: IF-793-1
+        item: request[features.add.keyTitle]
+        type: requires
+        when: 型 `MdmarkTableAddFeature` を変えるときに、インターフェース定義『表をカスタム要素で描く』の入力 `features.add.keyTitle` と、名前・型・必須の指定が一致するかを確認する。
+      - to: IF-793-1
+        item: request[features.add.validateKey]
+        type: requires
+        when: 型 `MdmarkTableAddFeature` を変えるときに、インターフェース定義『表をカスタム要素で描く』の入力 `features.add.validateKey` と、名前・型・必須の指定が一致するかを確認する。
+      - to: IF-793-1
+        item: request[features.add.emptyKeyMessage]
+        type: requires
+        when: 型 `MdmarkTableAddFeature` を変えるときに、インターフェース定義『表をカスタム要素で描く』の入力 `features.add.emptyKeyMessage` と、名前・型・必須の指定が一致するかを確認する。
+      - to: IF-793-1
+        item: request[features.add.duplicateKeyMessage]
+        type: requires
+        when: 型 `MdmarkTableAddFeature` を変えるときに、インターフェース定義『表をカスタム要素で描く』の入力 `features.add.duplicateKeyMessage` と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkTableState
     title: 表の状態
     container: src/table/mdmark-table.logic.ts
@@ -158,10 +174,22 @@ data_models:
         type: number | undefined
         description: 今のページ（1 始まり）。`pageSize` を持たない表では描くページに使用せず、読み取ると `1`
     refs:
-      - DATA-793-1#fields[state]
-      - IF-793-1#request[state]
-      - IF-793-1#response[mdmark-table-state.detail]
-      - IF-793-1#request[state.page]
+      - to: DATA-793-1
+        item: fields[state]
+        type: requires
+        when: 型 `MdmarkTableState` を変えるときに、データの設計書『表のカスタム要素の指定』の項目 `state` と、キーの名前・型・制約が一致するかを確認する。
+      - to: IF-793-1
+        item: request[state]
+        type: requires
+        when: 型 `MdmarkTableState` を変えるときに、インターフェース定義『表をカスタム要素で描く』の入力 `state` と、名前・型・必須の指定が一致するかを確認する。
+      - to: IF-793-1
+        item: response[mdmark-table-state.detail]
+        type: requires
+        when: 型 `MdmarkTableState` を変えるときに、インターフェース定義『表をカスタム要素で描く』の出力 `mdmark-table-state.detail` と、名前・型・必須の指定が一致するかを確認する。
+      - to: IF-793-1
+        item: request[state.page]
+        type: requires
+        when: 型 `MdmarkTableState` を変えるときに、インターフェース定義『表をカスタム要素で描く』の入力 `state.page` と、名前・型・必須の指定が一致するかを確認する。
 constants:
   - name: TABLE_ELEMENT_FEATURES
     title: 受け付ける機能
@@ -173,7 +201,10 @@ constants:
     container: src/table/mdmark-table.logic.ts
     summary: 行のキーが空のときに入力欄の下に出す誤りの文言（`行のキーが空のため追加できませんでした。行のキーを入力してください。`）
     refs:
-      - IF-793-1#constraints[行のキーの入力]
+      - to: IF-793-1
+        item: constraints[行のキーの入力]
+        type: requires
+        when: 定数 `EMPTY_ROW_KEY_MESSAGE` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行のキーの入力」を守っているかを確認する。
 functions:
   - name: checkTableSpec
     title: 指定を確認する
@@ -315,7 +346,10 @@ functions:
         mock: なし
         expected: '`"true"` は `path` が `columns[1].multiValue`、`true` は `undefined`'
     refs:
-      - IF-793-1#exceptions
+      - to: IF-793-1
+        item: exceptions
+        type: requires
+        when: 関数 `checkTableSpec` を変えるときに、インターフェース定義『表をカスタム要素で描く』の例外の条件とメッセージに合うかを確認する。
     callees:
       - MOD-472-218#functions[isSortOrder]
   - name: toTableOptions
@@ -410,8 +444,14 @@ functions:
     callees:
       - MOD-472-313#functions[escapeHtml]
     refs:
-      - IF-793-1#constraints[描く表]
-      - IF-793-1#constraints[表の状態]
+      - to: IF-793-1
+        item: constraints[描く表]
+        type: requires
+        when: 関数 `toTableOptions` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「描く表」を守っているかを確認する。
+      - to: IF-793-1
+        item: constraints[表の状態]
+        type: requires
+        when: 関数 `toTableOptions` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「表の状態」を守っているかを確認する。
   - name: cellText
     title: 値を文字にする
     container: src/table/mdmark-table.logic.ts
@@ -434,7 +474,10 @@ functions:
         mock: なし
         expected: '`佐藤`・`12.5`・空・空'
     refs:
-      - IF-793-1#constraints[値の出し方]
+      - to: IF-793-1
+        item: constraints[値の出し方]
+        type: requires
+        when: 関数 `cellText` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「値の出し方」を守っているかを確認する。
   - name: checkTableState
     title: 表の状態を確認する
     container: src/table/mdmark-table.logic.ts
@@ -476,8 +519,14 @@ functions:
         mock: なし
         expected: '`0`・`2.5` は `path` が `state.page`、`3` は `undefined`'
     refs:
-      - DATA-793-1#fields[state]
-      - IF-793-1#exceptions
+      - to: DATA-793-1
+        item: fields[state]
+        type: requires
+        when: 関数 `checkTableState` を変えるときに、データの設計書『表のカスタム要素の指定』の項目 `state` と、キーの名前・型・制約が一致するかを確認する。
+      - to: IF-793-1
+        item: exceptions
+        type: requires
+        when: 関数 `checkTableState` を変えるときに、インターフェース定義『表をカスタム要素で描く』の例外の条件とメッセージに合うかを確認する。
   - name: toInternalState
     title: 表の状態を操作の状態にする
     container: src/table/mdmark-table.logic.ts
@@ -506,9 +555,18 @@ functions:
         mock: なし
         expected: '`sort` が `{ key: "updated", direction: "descending" }`、`widths` が `[{ key: "owner", width: 160 }]`、`pinned` に `gone` が無い'
     refs:
-      - IF-793-1#constraints[表の状態]
-      - MOD-472-228#data_models[TableState]
-      - IF-793-1#request[state.page]
+      - to: IF-793-1
+        item: constraints[表の状態]
+        type: requires
+        when: 関数 `toInternalState` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「表の状態」を守っているかを確認する。
+      - to: MOD-472-228
+        item: data_models[TableState]
+        type: references
+        when: 関数 `toInternalState` を変えるときに、モジュール構成『table.interact.ts』の型 `TableState` の構造と矛盾しないかを確認する。
+      - to: IF-793-1
+        item: request[state.page]
+        type: requires
+        when: 関数 `toInternalState` を変えるときに、インターフェース定義『表をカスタム要素で描く』の入力 `state.page` と、名前・型・必須の指定が一致するかを確認する。
   - name: toPublicState
     title: 操作の状態を表の状態にする
     container: src/table/mdmark-table.logic.ts
@@ -531,7 +589,10 @@ functions:
         mock: なし
         expected: 無い列のキーを除いた元の状態と同じキーと値で、`order` に全ての列がある
     refs:
-      - IF-793-1#response[mdmark-table-state.detail]
+      - to: IF-793-1
+        item: response[mdmark-table-state.detail]
+        type: requires
+        when: 関数 `toPublicState` を変えるときに、インターフェース定義『表をカスタム要素で描く』の出力 `mdmark-table-state.detail` と、名前・型・必須の指定が一致するかを確認する。
   - name: checkNewRowKey
     title: 追加する行のキーを検査する
     container: src/table/mdmark-table.logic.ts
@@ -570,7 +631,10 @@ functions:
         mock: なし
         expected: '`ID を入力してください`・`T-3 はすでにあります（T-3）`・`$& はすでにあります（$&）`'
     refs:
-      - IF-793-1#constraints[行のキーの入力]
+      - to: IF-793-1
+        item: constraints[行のキーの入力]
+        type: requires
+        when: 関数 `checkNewRowKey` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行のキーの入力」を守っているかを確認する。
   - name: cellHtml
     title: セルの HTML にする
     container: src/table/mdmark-table.logic.ts
@@ -593,8 +657,14 @@ functions:
         mock: なし
         expected: '`<span class="mdmark-cell-chip">設計</span><span class="mdmark-cell-chip">&lt;b&gt;</span>`・`""`・`&lt;i&gt;`・`3`'
     refs:
-      - IF-793-1#constraints[配列の値の列]
-      - CMP-472-61#notes[配列の値のチップ]
+      - to: IF-793-1
+        item: constraints[配列の値の列]
+        type: requires
+        when: 関数 `cellHtml` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「配列の値の列」を守っているかを確認する。
+      - to: CMP-472-61
+        item: notes[配列の値のチップ]
+        type: requires
+        when: 関数 `cellHtml` を変えるときに、部品設計『表』の補足「配列の値のチップ」が定める外観と動作を満たすかを確認する。
 tags:
   - name: topic:表
     main: true
@@ -623,7 +693,10 @@ function_types:
       type: string | null
       description: 誤りの文言。`null` で確定する
     refs:
-      - IF-793-1#request[features.add.validateKey]
+      - to: IF-793-1
+        item: request[features.add.validateKey]
+        type: requires
+        when: 関数型 `MdmarkTableValidateKey` を変えるときに、インターフェース定義『表をカスタム要素で描く』の入力 `features.add.validateKey` と、名前・型・必須の指定が一致するかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

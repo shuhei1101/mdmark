@@ -43,4 +43,7 @@ constants:
     summary: プレビューの倍率を保持する `globalState` のキー
     value: '"mdmark.previewZoom"'
     refs:
-      - IF-900-1#constraints[倍率の保持]
+      - to: IF-900-1
+        item: constraints[倍率の保持]
+        type: requires
+        when: 定数 `PREVIEW_ZOOM_KEY` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の制約「倍率の保持」を守っているかを確認する。

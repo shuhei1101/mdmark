@@ -352,7 +352,10 @@ flows:
       - 設定・索引・文書が適用する前と同じ中身で、設定の `version` が `v0.3.0` のまま
     test: test_error_when_diagram_drift
     refs:
-      - SC-472-27#scenarios[異常シナリオ（適用した後の点検で図の定義にずれがある）]
+      - to: SC-472-27
+        item: scenarios[異常シナリオ（適用した後の点検で図の定義にずれがある）]
+        type: references
+        when: フロー「異常系（図の定義のずれ・終了コード 1）」を変えるときに、シナリオ『バージョンを上げる』の「異常シナリオ（適用した後の点検で図の定義にずれがある）」の手順と期待値に一致するかを確認する。
   - name: 異常系（手元のバージョンが新しい・終了コード 1）
     summary: 手元のバージョンが呼んだ CLI のバージョンより新しいと、もう一度呼ぶ方法を示して終わる
     setup:
@@ -550,8 +553,14 @@ flows:
       - 設定の `version` が目標のバージョン
     test: test_normal_when_document_marks_migrated
     refs:
-      - SC-472-27#scenarios[正常シナリオ（文書のマーカーを JSON の記載へ書き換える）]
-      - SC-472-27#scenarios[正常シナリオ（書き換えない記載を移行の報告に挙げる）]
+      - to: SC-472-27
+        item: scenarios[正常シナリオ（文書のマーカーを JSON の記載へ書き換える）]
+        type: references
+        when: フロー「正常系（文書のマーカーを JSON の記載へ書き換える）」を変えるときに、シナリオ『バージョンを上げる』の「正常シナリオ（文書のマーカーを JSON の記載へ書き換える）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-27
+        item: scenarios[正常シナリオ（書き換えない記載を移行の報告に挙げる）]
+        type: references
+        when: フロー「正常系（文書のマーカーを JSON の記載へ書き換える）」を変えるときに、シナリオ『バージョンを上げる』の「正常シナリオ（書き換えない記載を移行の報告に挙げる）」の手順と期待値に一致するかを確認する。
   - name: 正常系（廃止した図の範囲を map へ書き換える）
     summary: 文書の `flow`・`sequence` の範囲を map の範囲へ書き換える `call` の手順を適用し、使用していた種類を設定の `map.kinds`・`map.lines` へ追記し、写せない値と書き換えない範囲を移行の報告に出す
     setup:
@@ -591,8 +600,14 @@ flows:
       - 設定の `version` が目標のバージョン
     test: test_normal_when_retired_diagrams_migrated
     refs:
-      - SC-472-27#scenarios[正常シナリオ（座標で記載した図を map へ書き換える）]
-      - SC-472-27#scenarios[正常シナリオ（書き換えない記載を移行の報告に挙げる）]
+      - to: SC-472-27
+        item: scenarios[正常シナリオ（座標で記載した図を map へ書き換える）]
+        type: references
+        when: フロー「正常系（廃止した図の範囲を map へ書き換える）」を変えるときに、シナリオ『バージョンを上げる』の「正常シナリオ（座標で記載した図を map へ書き換える）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-27
+        item: scenarios[正常シナリオ（書き換えない記載を移行の報告に挙げる）]
+        type: references
+        when: フロー「正常系（廃止した図の範囲を map へ書き換える）」を変えるときに、シナリオ『バージョンを上げる』の「正常シナリオ（書き換えない記載を移行の報告に挙げる）」の手順と期待値に一致するかを確認する。
   - name: 正常系（ER 図の部品の範囲を map へ書き換える）
     summary: 文書の `er` の範囲を `erDiagram` の map の範囲へ書き換える `call` の手順を適用し、写せない値と書き換えない範囲を移行の報告に出す
     setup:
@@ -631,8 +646,14 @@ flows:
       - 設定の `version` が目標のバージョン
     test: test_normal_when_retired_er_migrated
     refs:
-      - SC-472-27#scenarios[正常シナリオ（部品の定義で記載した ER 図を map へ書き換える）]
-      - SC-472-27#scenarios[正常シナリオ（書き換えない記載を移行の報告に挙げる）]
+      - to: SC-472-27
+        item: scenarios[正常シナリオ（部品の定義で記載した ER 図を map へ書き換える）]
+        type: references
+        when: フロー「正常系（ER 図の部品の範囲を map へ書き換える）」を変えるときに、シナリオ『バージョンを上げる』の「正常シナリオ（部品の定義で記載した ER 図を map へ書き換える）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-27
+        item: scenarios[正常シナリオ（書き換えない記載を移行の報告に挙げる）]
+        type: references
+        when: フロー「正常系（ER 図の部品の範囲を map へ書き換える）」を変えるときに、シナリオ『バージョンを上げる』の「正常シナリオ（書き換えない記載を移行の報告に挙げる）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の印の廃止した引数を削除する）
     summary: map の印から廃止した `play`・`interval` を削除する `call` の手順を適用し、ほかの引数とコードブロックの中の印を変えない
     setup:
@@ -668,7 +689,10 @@ flows:
       - 設定の `version` が目標のバージョン
     test: test_normal_when_retired_map_options_migrated
     refs:
-      - SC-472-27#scenarios[正常シナリオ（map の印の廃止した引数を削除する）]
+      - to: SC-472-27
+        item: scenarios[正常シナリオ（map の印の廃止した引数を削除する）]
+        type: references
+        when: フロー「正常系（map の印の廃止した引数を削除する）」を変えるときに、シナリオ『バージョンを上げる』の「正常シナリオ（map の印の廃止した引数を削除する）」の手順と期待値に一致するかを確認する。
   - name: 異常系（手元のバージョンが develop・終了コード 1）
     summary: 手元が `develop` のときは手順を選ばずに止める
     setup:
@@ -843,9 +867,15 @@ idempotent: true
 side_effects: 設定・索引・文書を書き換え、設定ファイルのあるフォルダの `.mdmark/backup/{日時}/` にコピーを配置する。`--plan` は何も書き換えない
 exclusivity: 排他しない。同じフォルダで同時に実行しないことを前提にする
 refs:
-  - SC-472-27#
-  - ER-472-5#
-  - IF-472-39#
+  - to: SC-472-27
+    type: references
+    when: この設計書を変えるときに、シナリオ『バージョンを上げる』の手順と期待値に一致するかを確認する。
+  - to: ER-472-5
+    type: requires
+    when: この設計書を変えるときに、ER 図『移行の手順』と、入出力のキーの名前・型が一致するかを確認する。
+  - to: IF-472-39
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『設定と索引を点検する』と、共通の入出力と制約が矛盾しないかを確認する。
 request:
   - name: --plan
     type: boolean

@@ -145,8 +145,12 @@ functions:
     callees:
       - '#functions[readDeclarations]'
     refs:
-      - DATA-1000-1#
-      - MOD-472-170#
+      - to: DATA-1000-1
+        type: requires
+        when: 関数 `readCssValues` を変えるときに、データの設計書『テーマの CSS 変数』と、キーの名前・型・制約が一致するかを確認する。
+      - to: MOD-472-170
+        type: references
+        when: 関数 `readCssValues` を変えるときに、モジュール構成『index.css』の記載と矛盾しないかを確認する。
 notes:
   再利用と新規作成の判定: |-
     <!-- table: {"kind": "data"} -->

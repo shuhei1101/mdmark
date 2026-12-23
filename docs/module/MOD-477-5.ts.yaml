@@ -179,7 +179,10 @@ functions:
       - '#functions[sequenceToMap]'
       - MOD-472-182#functions[findDiagramBlocks]
     refs:
-      - IF-472-28#constraints[廃止した図の範囲の移行]
+      - to: IF-472-28
+        item: constraints[廃止した図の範囲の移行]
+        type: requires
+        when: 関数 `convertRetiredDiagrams` を変えるときに、インターフェース定義『バージョンを上げる』の制約「廃止した図の範囲の移行」を守っているかを確認する。
     unit_tests:
       - name: test_convert_retired_diagrams
         case: 正常
@@ -361,7 +364,10 @@ functions:
       - '#functions[erToMap]'
       - MOD-472-182#functions[findDiagramBlocks]
     refs:
-      - IF-472-28#constraints[ER 図の部品の範囲の移行]
+      - to: IF-472-28
+        item: constraints[ER 図の部品の範囲の移行]
+        type: requires
+        when: 関数 `convertRetiredEr` を変えるときに、インターフェース定義『バージョンを上げる』の制約「ER 図の部品の範囲の移行」を守っているかを確認する。
     unit_tests:
       - name: test_convert_retired_er
         case: 正常
@@ -447,7 +453,10 @@ functions:
       type: '{ ok: true; lines: string[]; report: ConvertReportLine[] } | { ok: false; reason: string }'
       description: map の範囲の行と報告か、書き換えない理由
     refs:
-      - IF-472-28#constraints[ER 図の部品の範囲の移行]
+      - to: IF-472-28
+        item: constraints[ER 図の部品の範囲の移行]
+        type: requires
+        when: 関数 `erToMap` を変えるときに、インターフェース定義『バージョンを上げる』の制約「ER 図の部品の範囲の移行」を守っているかを確認する。
     unit_tests:
       - name: test_er_to_map
         case: 正常

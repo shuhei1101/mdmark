@@ -32,7 +32,10 @@ functions:
       type: '{ markdown: string; changed: boolean }'
       description: 書き換えた本文と、書き換えたか
     refs:
-      - IF-472-28#constraints[map の印の廃止した引数の移行]
+      - to: IF-472-28
+        item: constraints[map の印の廃止した引数の移行]
+        type: requires
+        when: 関数 `removeRetiredMapOptions` を変えるときに、インターフェース定義『バージョンを上げる』の制約「map の印の廃止した引数の移行」を守っているかを確認する。
     unit_tests:
       - name: test_remove_retired_map_options
         case: 正常
@@ -76,8 +79,14 @@ functions:
     callees:
       - MOD-660-1#functions[removeRetiredMapOptions]
     refs:
-      - IF-472-28#constraints[スクリプトの呼び方]
-      - IF-472-28#constraints[map の印の廃止した引数の移行]
+      - to: IF-472-28
+        item: constraints[スクリプトの呼び方]
+        type: requires
+        when: 関数 `migrateRetiredMapOptions` を変えるときに、インターフェース定義『バージョンを上げる』の制約「スクリプトの呼び方」を守っているかを確認する。
+      - to: IF-472-28
+        item: constraints[map の印の廃止した引数の移行]
+        type: requires
+        when: 関数 `migrateRetiredMapOptions` を変えるときに、インターフェース定義『バージョンを上げる』の制約「map の印の廃止した引数の移行」を守っているかを確認する。
     unit_tests:
       - name: test_migrate_retired_map_options
         case: 正常

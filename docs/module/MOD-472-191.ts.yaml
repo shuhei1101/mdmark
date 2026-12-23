@@ -84,8 +84,14 @@ functions:
     callees:
       - 'MOD-472-189#functions[checkRevisions]'
     refs:
-      - IF-472-35#constraints[差分の出し方]
-      - IF-472-35#constraints[差分の取り出し元]
+      - to: IF-472-35
+        item: constraints[差分の出し方]
+        type: requires
+        when: 関数 `loadDiffPair` を変えるときに、インターフェース定義『文書を描く』の制約「差分の出し方」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[差分の取り出し元]
+        type: requires
+        when: 関数 `loadDiffPair` を変えるときに、インターフェース定義『文書を描く』の制約「差分の取り出し元」を守っているかを確認する。
     status: planned
   - name: collectBlockRanges
     title: ブロックに分ける
@@ -113,7 +119,10 @@ functions:
         mock: なし
         expected: '`h1`・`h2`・段落・`li` 3 つ・表・`tr` 2 つの順で、`unit` が `block`・`item`・`row`。`mdmark-section-body` は含まない。各 `start`・`end` が Markdown の行と合う'
     refs:
-      - IF-472-35#constraints[描いた文書のブロックの色分け]
+      - to: IF-472-35
+        item: constraints[描いた文書のブロックの色分け]
+        type: requires
+        when: 関数 `collectBlockRanges` を変えるときに、インターフェース定義『文書を描く』の制約「描いた文書のブロックの色分け」を守っているかを確認する。
     status: planned
   - name: colorDiffBlocks
     title: ブロックを色分けする
@@ -223,9 +232,18 @@ functions:
       - 'MOD-472-200#functions[renderDiffBlock]'
       - MOD-472-217#functions[splitFrontmatter]
     refs:
-      - IF-472-35#constraints[描いた文書のブロックの色分け]
-      - IF-472-35#constraints[色を適用したブロックの要素]
-      - IF-472-35#constraints[フロントマターの色分け]
+      - to: IF-472-35
+        item: constraints[描いた文書のブロックの色分け]
+        type: requires
+        when: 関数 `colorDiffBlocks` を変えるときに、インターフェース定義『文書を描く』の制約「描いた文書のブロックの色分け」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[色を適用したブロックの要素]
+        type: requires
+        when: 関数 `colorDiffBlocks` を変えるときに、インターフェース定義『文書を描く』の制約「色を適用したブロックの要素」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[フロントマターの色分け]
+        type: requires
+        when: 関数 `colorDiffBlocks` を変えるときに、インターフェース定義『文書を描く』の制約「フロントマターの色分け」を守っているかを確認する。
     status: planned
   - name: pairSideBySide
     title: 左右に並べる行にする
@@ -258,7 +276,10 @@ functions:
       - '#functions[isRewrite]'
       - 'MOD-472-190#functions[computeDiff]'
     refs:
-      - IF-472-35#constraints[左右に並べる差分]
+      - to: IF-472-35
+        item: constraints[左右に並べる差分]
+        type: requires
+        when: 関数 `pairSideBySide` を変えるときに、インターフェース定義『文書を描く』の制約「左右に並べる差分」を守っているかを確認する。
     status: planned
   - name: isRewrite
     title: 書き換えかを見分ける
@@ -294,7 +315,10 @@ functions:
         mock: なし
         expected: 'true'
     refs:
-      - IF-472-35#constraints[書き換えと入れ替えの見分け]
+      - to: IF-472-35
+        item: constraints[書き換えと入れ替えの見分け]
+        type: requires
+        when: 関数 `isRewrite` を変えるときに、インターフェース定義『文書を描く』の制約「書き換えと入れ替えの見分け」を守っているかを確認する。
     status: planned
 lead: '比べる 2 つの本文の取り出しと、描いた文書のブロックの色分けを受け持ち、差分のブロックの色分けを変えるときに参照する。'
 tags:

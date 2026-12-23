@@ -668,7 +668,7 @@ elements:
         when: インターフェース定義『文書を描く』の制約「図の全画面」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
     close:
-      outside_click: false
+      outside_click: none
       escape: close
     initial_focus: '`showModal` の既定（ダイアログの中で最初にフォーカスできる閉じるボタン）'
     return_focus: 図の全画面のボタン
@@ -1479,7 +1479,7 @@ elements:
     notes:
       エラーメッセージ: '本文が空: `コメントを記載してから保存してください。` / 保存できない: `コメントを保存できませんでした。記載したコメントは残っています。もう一度「コメントを保存」を押してください。`（理由は `console.error` に出す）'
     close:
-      outside_click: false
+      outside_click: none
       escape: confirm
     initial_focus: 本文の欄
     return_focus: 保存したときはコメントのマーカー
@@ -1555,7 +1555,7 @@ elements:
     notes:
       エラーメッセージ: '修正できない: `コメントを保存できませんでした。記載したコメントは残っています。もう一度「保存」を押してください。` / 削除できない: `コメントを削除できませんでした。もう一度「削除」を押してください。`（理由は `console.error` に出す）'
     close:
-      outside_click: true
+      outside_click: close
       escape: close
     initial_focus: 吹き出しそのもの（`tabindex="-1"`）
     return_focus: コメントのマーカー
@@ -1658,7 +1658,7 @@ elements:
         when: インターフェース定義『文書を描く』の制約「表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
     close:
-      outside_click: true
+      outside_click: close
       escape: close
     initial_focus: 最初のチェックボックス
     return_focus: 表のメニューのボタン
@@ -1681,7 +1681,7 @@ elements:
         when: インターフェース定義『文書を描く』の制約「表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
     close:
-      outside_click: true
+      outside_click: close
       escape: close
     initial_focus: 最初の形式のボタン
     return_focus: 表のメニューのボタン
@@ -2167,7 +2167,7 @@ elements:
         when: インターフェース定義『文書を描く』の制約「ライトボックスの拡大・縮小・移動」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
     close:
-      outside_click: true
+      outside_click: close
       escape: close
     initial_focus: '`showModal` の既定（ダイアログの中で最初にフォーカスできる閉じるボタン）'
     return_focus: 押した画像の拡大のボタン
@@ -2460,7 +2460,7 @@ elements:
     notes:
       エラーメッセージ: '案内の文言: `つまみをドラッグするか、↑・↓ キーで並べ替えます。先頭の列は隠せません`（`reorder` の機能だけの表は後ろの文を出さない。`columns` の機能だけの表は `先頭の列は隠せません` だけ）'
     close:
-      outside_click: true
+      outside_click: close
       escape: close
     initial_focus: 最初のつまみか目のアイコン
     return_focus: 表のメニューのボタン
@@ -3031,7 +3031,7 @@ elements:
         when: インターフェース定義『文書を描く』の制約「動画と音声の再生のダイアログ」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
     close:
-      outside_click: true
+      outside_click: close
       escape: close
     initial_focus: '`showModal` の既定（ダイアログの中で最初にフォーカスできる閉じるボタン）'
     return_focus: 押した再生のボタン
@@ -3078,7 +3078,7 @@ elements:
         when: インターフェース定義『文書を描く』の制約「CSV の表と元の CSV の切り替え」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
     close:
-      outside_click: true
+      outside_click: close
       escape: close
     initial_focus: 最初の項目（項目が無い表は `tabindex="-1"` のメニューそのもの）
     return_focus: 表のメニューのボタン

@@ -60,7 +60,10 @@ functions:
         expected: '`CliError` を投げ、リポジトリに `x` のファイルができていない'
         exception: '`base` が `-` で始まる'
     refs:
-      - IF-472-39#constraints[変わった文書]
+      - to: IF-472-39
+        item: constraints[変わった文書]
+        type: requires
+        when: 関数 `changedPathsSince` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「変わった文書」を守っているかを確認する。
     status: planned
 lead: '比べる基準から変わったファイルの取得を受け持ち、点検で修正漏れを探す範囲を変えるときに参照する。'
 tags:

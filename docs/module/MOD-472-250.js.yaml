@@ -34,8 +34,12 @@ constants:
       - key: mdmark-style の例外
         value: '`src/mdmark-style/**/*.ts` のみ（複雑さと記載方法のまとまりの `files` と同じく `.tsx` を含めない）、複雑さと記載方法のまとまりの後ろのまとまりで `func-style` を off、`max-params` を `["error", 3]` にする。mod の `$` を受け取る関数を最上位の `function` 宣言にし、`$` を先頭の引数で受けるため（[mod.tsx](id:MOD-472-351) の `notes` のビルド・外部ライブラリ [Claude Code](id:LIB-472-1) の制限「mod の `$` の渡り先」）'
     refs:
-      - LIB-472-12#
-      - LIB-472-7#
+      - to: LIB-472-12
+        type: references
+        when: 定数 `eslintConfig` を変えるときに、外部ライブラリ『eslint』の使用方法と、採用しているバージョンの動作を確認する。
+      - to: LIB-472-7
+        type: references
+        when: 定数 `eslintConfig` を変えるときに、外部ライブラリ『biome』の使用方法と、採用しているバージョンの動作を確認する。
 lead: 'ESLint の設定を受け持ち、ESLint で検査する規則を変えるときに参照する。'
 tags:
   - name: topic:検査

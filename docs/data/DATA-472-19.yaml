@@ -4,21 +4,24 @@ title: 'データ: 取り込み'
 lead: 取り込みのマーカー 1 つの設定。
 datastore: JSON
 fields:
-- key: path
-  title: 取り込むファイルのパス
-  type: string
-  description: 取り込むファイルのパス
-  required: true
-  example: 共通/手順.md
-- key: heading
-  title: 取り込む見出しの名前か ID
-  type: string
-  description: 取り込む見出し。見出しの末尾の `{#名前}` で付けた名前か、見出しの文字から作る ID を記載する。両方に一致する見出しがあるときは、名前が一致する見出しを取り込む。`lines` と同時に記載できない
-  example: 実行
-- key: lines
-  title: 取り込む行
-  type: object
-  description: 取り込む行。共通のオブジェクトの行の範囲。Markdown 以外のファイルにだけ記載できる。Markdown のファイルに記載したとき・`heading` と両方を記載したときは、取り込まずに記載の警告を出す
-  example: '{"from": 3, "to": 10}'
+  - key: path
+    title: 取り込むファイルのパス
+    type: string
+    description: 取り込むファイルのパス
+    required: true
+    example: 共通/手順.md
+  - key: heading
+    title: 取り込む見出しの名前か ID
+    type: string
+    description: 取り込む見出し。見出しの末尾の `{#名前}` で付けた名前か、見出しの文字から作る ID を記載する。両方に一致する見出しがあるときは、名前が一致する見出しを取り込む。`lines` と同時に記載できない
+    example: 実行
+  - key: lines
+    title: 取り込む行
+    type: object
+    description: 取り込む行。共通のオブジェクトの行の範囲。Markdown 以外のファイルにだけ記載できる。Markdown のファイルに記載したとき・`heading` と両方を記載したときは、取り込まずに記載の警告を出す
+    example: '{"from": 3, "to": 10}'
 refs:
-- ER-477-13#tables[include]
+  - to: ER-477-13
+    item: tables[include]
+    type: references
+    when: この設計書を変えるときに、ER 図『取り込みのマーカーの設定』のテーブル「include」と、同じ意味のキーの名前・型が一致するかを確認する。

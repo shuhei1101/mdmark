@@ -34,9 +34,17 @@ data_models:
         type: string | undefined
         description: コメントを付けた箇所の場所。省くと場所を出さない
     refs:
-      - IF-834-1#request[comments]
-      - DATA-834-1#
-      - IF-834-1#request[comments[].location]
+      - to: IF-834-1
+        item: request[comments]
+        type: requires
+        when: 型 `MdmarkCommentListItem` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の入力 `comments` と、名前・型・必須の指定が一致するかを確認する。
+      - to: DATA-834-1
+        type: requires
+        when: 型 `MdmarkCommentListItem` を変えるときに、データの設計書『コメントの一覧のカスタム要素の指定』と、キーの名前・型・制約が一致するかを確認する。
+      - to: IF-834-1
+        item: request[comments[].location]
+        type: requires
+        when: 型 `MdmarkCommentListItem` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の入力 `comments[].location` と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkCommentListAction
     title: 選んだコメントへの操作
     container: src/comments/mdmark-comment-list.element.ts
@@ -51,7 +59,10 @@ data_models:
         type: string
         description: ボタンの文言
     refs:
-      - IF-834-1#request[actions]
+      - to: IF-834-1
+        item: request[actions]
+        type: requires
+        when: 型 `MdmarkCommentListAction` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の入力 `actions` と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkCommentsSelectDetail
     title: 選択のイベントの値
     container: src/comments/mdmark-comment-list.element.ts
@@ -63,7 +74,10 @@ data_models:
         type: string[]
         description: 選択中のコメントの `id`（`comments` の順）
     refs:
-      - IF-834-1#response[mdmark-comments-select.detail.ids]
+      - to: IF-834-1
+        item: response[mdmark-comments-select.detail.ids]
+        type: requires
+        when: 型 `MdmarkCommentsSelectDetail` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の出力 `mdmark-comments-select.detail.ids` と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkCommentsActionDetail
     title: 操作のイベントの値
     container: src/comments/mdmark-comment-list.element.ts
@@ -78,7 +92,10 @@ data_models:
         type: string[]
         description: 押したときの選択中のコメントの `id`（`comments` の順）
     refs:
-      - IF-834-1#response[mdmark-comments-action.detail.action]
+      - to: IF-834-1
+        item: response[mdmark-comments-action.detail.action]
+        type: requires
+        when: 型 `MdmarkCommentsActionDetail` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の出力 `mdmark-comments-action.detail.action` と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkCommentLocateDetail
     title: 箇所への移動のイベントの値
     container: src/comments/mdmark-comment-list.element.ts
@@ -90,7 +107,10 @@ data_models:
         type: string
         description: 押したコメントの `id`
     refs:
-      - IF-834-1#response[mdmark-comment-locate.detail.id]
+      - to: IF-834-1
+        item: response[mdmark-comment-locate.detail.id]
+        type: requires
+        when: 型 `MdmarkCommentLocateDetail` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の出力 `mdmark-comment-locate.detail.id` と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkCommentDeleteDetail
     title: 削除のイベントの値
     container: src/comments/mdmark-comment-list.element.ts
@@ -102,7 +122,10 @@ data_models:
         type: string
         description: 削除を押したコメントの `id`
     refs:
-      - IF-834-1#response[mdmark-comment-delete.detail.id]
+      - to: IF-834-1
+        item: response[mdmark-comment-delete.detail.id]
+        type: requires
+        when: 型 `MdmarkCommentDeleteDetail` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の出力 `mdmark-comment-delete.detail.id` と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkCommentListRenderRow
     title: 行の頭・本文の下に差し込む中身を返却する関数
     container: src/comments/mdmark-comment-list.element.ts
@@ -111,8 +134,14 @@ data_models:
     summary: '`renderRowLead`・`renderRowFooter` の型'
     description: '`(comment: MdmarkCommentListItem) => Node | string | null`。`null` を返却すると、その場所を配置しない'
     refs:
-      - IF-834-1#request[renderRowLead]
-      - IF-834-1#request[renderRowFooter]
+      - to: IF-834-1
+        item: request[renderRowLead]
+        type: requires
+        when: 型 `MdmarkCommentListRenderRow` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の入力 `renderRowLead` と、名前・型・必須の指定が一致するかを確認する。
+      - to: IF-834-1
+        item: request[renderRowFooter]
+        type: requires
+        when: 型 `MdmarkCommentListRenderRow` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の入力 `renderRowFooter` と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkCommentEditRequestDetail
     title: 修正の要求のイベントの値
     container: src/comments/mdmark-comment-list.element.ts
@@ -124,7 +153,10 @@ data_models:
         type: string
         description: 修正を押したコメントの `id`
     refs:
-      - IF-834-1#response[mdmark-comment-edit-request.detail.id]
+      - to: IF-834-1
+        item: response[mdmark-comment-edit-request.detail.id]
+        type: requires
+        when: 型 `MdmarkCommentEditRequestDetail` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の出力 `mdmark-comment-edit-request.detail.id` と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkCommentRestoreDetail
     title: 元に戻すイベントの値
     container: src/comments/mdmark-comment-list.element.ts
@@ -136,7 +168,10 @@ data_models:
         type: string
         description: 「元に戻す」を押したコメントの `id`
     refs:
-      - IF-834-1#response[mdmark-comment-restore.detail.id]
+      - to: IF-834-1
+        item: response[mdmark-comment-restore.detail.id]
+        type: requires
+        when: 型 `MdmarkCommentRestoreDetail` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の出力 `mdmark-comment-restore.detail.id` と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkCommentListRenderBody
     title: 本文の代わりに描く中身を返却する関数
     container: src/comments/mdmark-comment-list.element.ts
@@ -145,7 +180,10 @@ data_models:
     summary: '`renderBody` の型'
     description: '`(comment: MdmarkCommentListItem) => Node | string`'
     refs:
-      - IF-834-1#request[renderBody]
+      - to: IF-834-1
+        item: request[renderBody]
+        type: requires
+        when: 型 `MdmarkCommentListRenderBody` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の入力 `renderBody` と、名前・型・必須の指定が一致するかを確認する。
 classes:
   - name: MdmarkCommentListElement
     title: コメントの一覧のカスタム要素
@@ -325,9 +363,18 @@ classes:
           - MOD-834-1#functions[renderCommentList]
           - MOD-472-310#functions[renderNotice]
         refs:
-          - IF-834-1#constraints[描くとき]
-          - IF-834-1#constraints[描き直し]
-          - IF-834-1#exceptions
+          - to: IF-834-1
+            item: constraints[描くとき]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の制約「描くとき」を守っているかを確認する。
+          - to: IF-834-1
+            item: constraints[描き直し]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の制約「描き直し」を守っているかを確認する。
+          - to: IF-834-1
+            item: exceptions
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の例外の条件とメッセージに合うかを確認する。
       - name: handleClick
         title: 押下を処理する
         kind: メソッド
@@ -394,10 +441,22 @@ classes:
             mock: なし（ブラウザ）
             expected: '`mdmark-comment-locate` と `mdmark-comments-select` が届かない'
         refs:
-          - IF-834-1#constraints[選んだコメントへの操作]
-          - IF-834-1#constraints[箇所への移動]
-          - IF-834-1#constraints[本文の修正]
-          - IF-834-1#constraints[削除]
+          - to: IF-834-1
+            item: constraints[選んだコメントへの操作]
+            type: requires
+            when: メソッド `handleClick` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の制約「選んだコメントへの操作」を守っているかを確認する。
+          - to: IF-834-1
+            item: constraints[箇所への移動]
+            type: requires
+            when: メソッド `handleClick` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の制約「箇所への移動」を守っているかを確認する。
+          - to: IF-834-1
+            item: constraints[本文の修正]
+            type: requires
+            when: メソッド `handleClick` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の制約「本文の修正」を守っているかを確認する。
+          - to: IF-834-1
+            item: constraints[削除]
+            type: requires
+            when: メソッド `handleClick` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の制約「削除」を守っているかを確認する。
       - name: handleChange
         title: 選択の切り替えを処理する
         kind: メソッド
@@ -424,7 +483,10 @@ classes:
             mock: なし（ブラウザ）
             expected: '修正を始めた直後は修正中の行の入力欄がフォーカスを持ち、`mdmark-comments-select` が届かず `selected` が `[]` のまま、Esc の後も修正中のまま、`mdmark-comment-edit` が修正中の入力欄の値（`{ id: "c-2", body: "修正した本文" }`）で 1 回届く'
         refs:
-          - IF-834-1#constraints[選択]
+          - to: IF-834-1
+            item: constraints[選択]
+            type: requires
+            when: メソッド `handleChange` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の制約「選択」を守っているかを確認する。
       - name: handleKeydown
         title: キー操作を処理する
         kind: メソッド
@@ -445,7 +507,10 @@ classes:
             mock: なし（ブラウザ）
             expected: '`mdmark-comment-edit` が届かず、本文が修正前に戻り、`c-2` の修正のボタンがフォーカスを持つ'
         refs:
-          - IF-834-1#constraints[本文の修正]
+          - to: IF-834-1
+            item: constraints[本文の修正]
+            type: requires
+            when: メソッド `handleKeydown` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の制約「本文の修正」を守っているかを確認する。
       - name: fillSlots
         title: スロットを埋める
         kind: メソッド
@@ -472,10 +537,18 @@ classes:
             mock: '`console.error` を記録する代役'
             expected: 本文が文字で出て、頭の `div` が無く、`console.error` が元のエラーと `TypeError` で行の数だけ呼ばれる。代入は例外を投げない
         refs:
-          - IF-834-1#constraints[行の差し込み]
-          - IF-834-1#constraints[本文の差し替え]
+          - to: IF-834-1
+            item: constraints[行の差し込み]
+            type: requires
+            when: メソッド `fillSlots` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の制約「行の差し込み」を守っているかを確認する。
+          - to: IF-834-1
+            item: constraints[本文の差し替え]
+            type: requires
+            when: メソッド `fillSlots` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の制約「本文の差し替え」を守っているかを確認する。
     refs:
-      - IF-834-1#
+      - to: IF-834-1
+        type: requires
+        when: クラス `MdmarkCommentListElement` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の入出力と制約を満たすかを確認する。
 functions:
   - name: checkCommentList
     title: コメントの一覧の指定を確認する
@@ -518,7 +591,10 @@ functions:
         mock: なし
         expected: '`name` が `comments[0].location`・`quoteLines`・`quoteLines`・`quoteLines`'
     refs:
-      - IF-834-1#exceptions
+      - to: IF-834-1
+        item: exceptions
+        type: requires
+        when: 関数 `checkCommentList` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の例外の条件とメッセージに合うかを確認する。
   - name: defineCommentListElement
     title: コメントの一覧のカスタム要素を登録する
     container: src/comments/mdmark-comment-list.element.ts
@@ -541,7 +617,10 @@ functions:
         mock: 登録先を記録する代役
         expected: '`define` が `mdmark-comment-list` と `MdmarkCommentListElement` で 1 回だけ呼ばれる'
     refs:
-      - IF-834-1#constraints[要素の登録]
+      - to: IF-834-1
+        item: constraints[要素の登録]
+        type: requires
+        when: 関数 `defineCommentListElement` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の制約「要素の登録」を守っているかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

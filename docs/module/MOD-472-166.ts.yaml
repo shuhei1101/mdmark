@@ -15,8 +15,14 @@ constants:
     summary: 非機能要件の配布ファイル 1 つの上限（1024KB）。export し、結合テストが一時フォルダに作るビルド（`tests/integration/built-root.ts`）もこの上限を `main` の `maxBytes` に指定する
     value: 1024 * 1024
     refs:
-      - NFR-472-1#requirements[配布ファイル 1 つのサイズ]
-      - IF-472-41#constraints[結合テストのビルドの上限]
+      - to: NFR-472-1
+        item: requirements[配布ファイル 1 つのサイズ]
+        type: requires
+        when: 定数 `MAX_DIST_FILE_BYTES` を変えるときに、非機能要件の要件「配布ファイル 1 つのサイズ」が定める値と一致するかを確認する。
+      - to: IF-472-41
+        item: constraints[結合テストのビルドの上限]
+        type: requires
+        when: 定数 `MAX_DIST_FILE_BYTES` を変えるときに、インターフェース定義『配布物をビルドする』の制約「結合テストのビルドの上限」を守っているかを確認する。
   - name: LICENSES_FILE
     title: ライセンスの書き出し先
     container: scripts/build.ts
@@ -28,7 +34,10 @@ constants:
     summary: 利用側のページが jsDelivr から読み込まないため、配布ファイル 1 つの上限を適用しない出力
     value: '["dist/cli.js", "dist/viewer.js", "dist/viewer.css"]'
     refs:
-      - IF-472-41#constraints[配布ファイル 1 つのサイズ]
+      - to: IF-472-41
+        item: constraints[配布ファイル 1 つのサイズ]
+        type: requires
+        when: 定数 `UNSIZED_OUTPUTS` を変えるときに、インターフェース定義『配布物をビルドする』の制約「配布ファイル 1 つのサイズ」を守っているかを確認する。
     status: planned
 functions:
   - name: main
@@ -119,7 +128,9 @@ functions:
       - MOD-472-14#functions[buildPlugin]
       - '#functions[writeConfigFeatures]'
     refs:
-      - IF-472-41#
+      - to: IF-472-41
+        type: requires
+        when: 関数 `main` を変えるときに、インターフェース定義『配布物をビルドする』の入出力と制約を満たすかを確認する。
     description: ファイルの末尾で、`import.meta.main` が `true`（`node scripts/build.ts` でエントリーポイントとして実行された）ときだけ `main(process.argv.slice(2))` を呼び、戻り値を `process.exitCode` に入れる。単体テストが import したときは呼ばない。
     process: |-
       1. `dist/` とプラグインの生成物を削除する（プラグインの生成物を削除する）
@@ -260,7 +271,10 @@ functions:
       type: Promise<string[]>
       description: 書き込んだファイルの作業ツリーの直下からのパス（フォルダの名前の順）
     refs:
-      - ER-472-5#tables[migrations/{バージョン}/steps.yaml]
+      - to: ER-472-5
+        item: tables[migrations/{バージョン}/steps.yaml]
+        type: requires
+        when: 関数 `buildLegacyMarks` を変えるときに、ER 図『移行の手順』のテーブル「migrations/{バージョン}/steps.yaml」と、キーの名前・型・制約が一致するかを確認する。
     callees:
       - '#functions[writeThirdPartyLicenses]'
       - '#functions[unreleasedMigrationFolders]'
@@ -313,8 +327,14 @@ functions:
       type: Promise<string[]>
       description: 書き込んだファイルの作業ツリーの直下からのパス（フォルダの名前の順）
     refs:
-      - ER-472-5#tables[migrations/{バージョン}/steps.yaml]
-      - IF-472-28#constraints[廃止した図の範囲の移行]
+      - to: ER-472-5
+        item: tables[migrations/{バージョン}/steps.yaml]
+        type: requires
+        when: 関数 `buildRetiredDiagrams` を変えるときに、ER 図『移行の手順』のテーブル「migrations/{バージョン}/steps.yaml」と、キーの名前・型・制約が一致するかを確認する。
+      - to: IF-472-28
+        item: constraints[廃止した図の範囲の移行]
+        type: requires
+        when: 関数 `buildRetiredDiagrams` を変えるときに、インターフェース定義『バージョンを上げる』の制約「廃止した図の範囲の移行」を守っているかを確認する。
     callees:
       - '#functions[writeThirdPartyLicenses]'
       - '#functions[unreleasedMigrationFolders]'
@@ -470,7 +490,10 @@ functions:
     callees:
       - MOD-472-168#functions[versionTags]
     refs:
-      - IF-472-41#constraints[移行の手順の配布物の書き込み先]
+      - to: IF-472-41
+        item: constraints[移行の手順の配布物の書き込み先]
+        type: requires
+        when: 関数 `unreleasedMigrationFolders` を変えるときに、インターフェース定義『配布物をビルドする』の制約「移行の手順の配布物の書き込み先」を守っているかを確認する。
     unit_tests:
       - name: test_unreleased_migration_folders
         case: 正常

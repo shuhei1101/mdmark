@@ -136,10 +136,15 @@ categories:
     effects: プラグインの確認は、手元の Claude Code の設定にマーケットプレイスとプラグインを記載し、常駐サーバーは `127.0.0.1` の `MDMARK_PORT`（既定 8782）を待ち受ける。削除するコマンドで戻す。設定を書き換えたくないときは、`CLAUDE_CONFIG_DIR` に空のフォルダを指して実行する
   - name: テスト
     refs:
-      - TP-472-1#
+      - to: TP-472-1
+        type: requires
+        when: 分類「テスト」を変えるときに、テスト実行方法の前提とコマンドを確認する。
   - name: 静的検査
     refs:
-      - TP-472-1#layers[lint]
+      - to: TP-472-1
+        item: layers[lint]
+        type: requires
+        when: 分類「静的検査」を変えるときに、テスト実行方法のレイヤー「lint」の前提とコマンドを確認する。
   - name: ビルド・生成
     prerequisites:
       - '`npm ci` で依存を入れてある'

@@ -279,9 +279,15 @@ constraints:
   - item: 要素の高さいっぱいの表示
     constraint: '`options.fill` が `true` のときだけ、要素をブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にし、図の枠を要素の高さいっぱいに広げて、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。`--mdmark-diagram-max-height` は適用しない。全体が収まる倍率は全画面のモーダルと同じく幅と高さの両方で決め、リサイズハンドルは出さない。表示する枠の大きさが変わると、全体が収まる倍率で表示しているときは変わった後の大きさで収まる倍率に合わせ直し、拡大・縮小した後は倍率を保つ。表示する枠に割り当てる高さが 0 のときは、`fill` を省いたときの高さと倍率で描く。`options.unsupported` が `mermaid` で mermaid の図を描くときも同じ'
 refs:
-  - DATA-797-4#
-  - IF-655-1#
-  - IF-793-1#
+  - to: DATA-797-4
+    type: requires
+    when: この設計書を変えるときに、データの設計書『map の図のカスタム要素の指定』と、入出力のキーの名前・型が一致するかを確認する。
+  - to: IF-655-1
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『部品のモジュールを指定する』と、共通の入出力と制約が矛盾しないかを確認する。
+  - to: IF-793-1
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『表をカスタム要素で描く』と、共通の入出力と制約が矛盾しないかを確認する。
 test_file: tests/integration/lib/mdmark-map.browser.test.ts
 tags:
   - name: topic:map

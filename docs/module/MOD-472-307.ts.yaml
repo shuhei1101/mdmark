@@ -123,7 +123,9 @@ functions:
         mock: なし
         expected: '`mdmark-side-toc-markdown` が無い'
     refs:
-      - CMP-472-37#
+      - to: CMP-472-37
+        type: requires
+        when: 関数 `renderSideToc` を変えるときに、部品設計『右側の目次』が定める外観と動作を満たすかを確認する。
     status: planned
 lead: '右側の目次の部品が返却する HTML を受け持ち、右側の目次の外観を変えるときに参照する。'
 tags:

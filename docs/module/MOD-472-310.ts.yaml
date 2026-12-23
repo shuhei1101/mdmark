@@ -27,7 +27,9 @@ functions:
     callees:
       - 'MOD-472-313#functions[escapeHtml]'
     refs:
-      - CMP-472-65#
+      - to: CMP-472-65
+        type: requires
+        when: 関数 `renderNotice` を変えるときに、部品設計『通知ブロック』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_render_notice
         case: 正常

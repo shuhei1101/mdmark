@@ -137,9 +137,15 @@ functions:
         mock: Chromium の `document`
         expected: 項目の配置の幅が、配置の幅を解除した中身の `offsetWidth` 以上で、名前の高さが 1 行分
     refs:
-      - IF-472-35#constraints[map のマインドマップ]
+      - to: IF-472-35
+        item: constraints[map のマインドマップ]
+        type: requires
+        when: 関数 `attachMapMindmap` を変えるときに、インターフェース定義『文書を描く』の制約「map のマインドマップ」を守っているかを確認する。
 refs:
-  - IF-472-35#constraints[map のマインドマップ]
+  - to: IF-472-35
+    item: constraints[map のマインドマップ]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map のマインドマップ」を守っているかを確認する。
 tags:
   - name: topic:map
     main: true

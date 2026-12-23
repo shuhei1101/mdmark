@@ -38,8 +38,14 @@ functions:
     side_effects: 文書を書き換える
     callees: []
     refs:
-      - IF-472-28#constraints[スクリプトの呼び方]
-      - IF-472-28#constraints[文書のマーカーの移行]
+      - to: IF-472-28
+        item: constraints[スクリプトの呼び方]
+        type: requires
+        when: 関数 `migrateDocumentMarks` を変えるときに、インターフェース定義『バージョンを上げる』の制約「スクリプトの呼び方」を守っているかを確認する。
+      - to: IF-472-28
+        item: constraints[文書のマーカーの移行]
+        type: requires
+        when: 関数 `migrateDocumentMarks` を変えるときに、インターフェース定義『バージョンを上げる』の制約「文書のマーカーの移行」を守っているかを確認する。
     unit_tests:
       - name: test_migrate_document_marks
         case: 正常

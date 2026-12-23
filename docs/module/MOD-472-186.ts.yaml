@@ -29,7 +29,10 @@ functions:
         mock: なし
         expected: '`div` は `placement` が `block` で `inside` が `aria-label="説明"` のボタン、`span` は `inline` で `attributes.tabindex` が `0`。どちらも `after` が `role="tooltip"` で `hidden`'
     refs:
-      - 'MOD-472-172#functions[renderDiagramTip]'
+      - to: MOD-472-172
+        item: functions[renderDiagramTip]
+        type: references
+        when: 関数 `renderHintMarkup` を変えるときに、モジュール構成『diagram.part.ts』の関数 `renderDiagramTip` の引数・戻り値と矛盾しないかを確認する。
     status: planned
 lead: '埋め込んだ HTML のヒントのマーカーと中身の付与を受け持ち、ヒントの出し方を変えるときに参照する。'
 tags:

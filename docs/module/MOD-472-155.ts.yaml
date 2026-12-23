@@ -75,7 +75,10 @@ data_models:
         type: string
         description: アイコンの名前。配布物にまとめたアイコン → Lucide のモジュールの順に探す
     refs:
-      - IF-797-2#constraints[選んだ箇所のボタン]
+      - to: IF-797-2
+        item: constraints[選んだ箇所のボタン]
+        type: requires
+        when: 型 `MdmarkSelectionAction` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の制約「選んだ箇所のボタン」を守っているかを確認する。
 functions:
   - name: checkCommentOptions
     title: コメントの引数を検める
@@ -116,7 +119,10 @@ functions:
         mock: なし
         expected: '`matchIgnore` を含む `TypeError`'
     refs:
-      - IF-472-27#exceptions[TypeError]
+      - to: IF-472-27
+        item: exceptions[TypeError]
+        type: requires
+        when: 関数 `checkCommentOptions` を変えるときに、インターフェース定義『コメントを付ける』の例外「TypeError」の条件とメッセージに合うかを確認する。
   - name: checkCommentStore
     title: コメントの読み込みと保存の関数を検める
     container: src/comments/spec.ts
@@ -156,8 +162,14 @@ functions:
         mock: なし
         expected: どれも `commentStore` を含む `TypeError`
     refs:
-      - IF-472-35#exceptions[TypeError（コメント）]
-      - IF-472-27#exceptions[TypeError]
+      - to: IF-472-35
+        item: exceptions[TypeError（コメント）]
+        type: requires
+        when: 関数 `checkCommentStore` を変えるときに、インターフェース定義『文書を描く』の例外「TypeError（コメント）」の条件とメッセージに合うかを確認する。
+      - to: IF-472-27
+        item: exceptions[TypeError]
+        type: requires
+        when: 関数 `checkCommentStore` を変えるときに、インターフェース定義『コメントを付ける』の例外「TypeError」の条件とメッセージに合うかを確認する。
     status: planned
   - name: isComment
     title: コメントの構造か
@@ -226,7 +238,10 @@ functions:
         mock: なし
         expected: '`actions` が 1 件目だけで、`error` が `selectionActions[1].id`'
     refs:
-      - IF-797-2#exceptions[なし（通知ブロック・選んだ箇所のボタンの指定の誤り）]
+      - to: IF-797-2
+        item: exceptions[なし（通知ブロック・選んだ箇所のボタンの指定の誤り）]
+        type: requires
+        when: 関数 `checkSelectionActions` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の例外「なし（通知ブロック・選んだ箇所のボタンの指定の誤り）」の条件とメッセージに合うかを確認する。
 lead: 'コメントの公開の型と、引数とコメントの構造の検査を受け持ち、コメントの部品の引数や保存の形式を変えるときに参照する。'
 tags:
   - name: topic:ビュー

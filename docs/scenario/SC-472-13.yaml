@@ -197,7 +197,10 @@ scenarios:
       - 戻るで A に戻ると、背景色の計算値がダークの `--mdmark-color-bg` の値に戻る
     test: test_normal_when_page_settings_per_document
     refs:
-      - SC-472-33#scenarios[正常シナリオ]
+      - to: SC-472-33
+        item: scenarios[正常シナリオ]
+        type: references
+        when: シナリオ「正常シナリオ（文書ごとのページの設定）」を変えるときに、シナリオ『ページの設定を文書で指定する』の「正常シナリオ」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（戻る・進むで離れたときの位置に戻る）
     setup:
       - name: まとめた HTML

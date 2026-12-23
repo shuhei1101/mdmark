@@ -321,11 +321,26 @@ functions:
         mock: なし
         expected: 手順 7 の表のとおりに改行か空白になる。ID を持たない項目と section の `key`・`stateKey`、`branches`・`actors` が記載した文字のままで、`problems` が空
     refs:
-      - IF-472-35#constraints[map のガントチャート]
-      - IF-472-35#constraints[map のタイムライン]
-      - IF-472-35#constraints[map の Git グラフ]
-      - IF-472-35#constraints[map のジャーニー]
-      - IF-472-35#constraints[map のブロック図]
+      - to: IF-472-35
+        item: constraints[map のガントチャート]
+        type: requires
+        when: 関数 `parseAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map のガントチャート」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map のタイムライン]
+        type: requires
+        when: 関数 `parseAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map のタイムライン」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map の Git グラフ]
+        type: requires
+        when: 関数 `parseAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map の Git グラフ」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map のジャーニー]
+        type: requires
+        when: 関数 `parseAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map のジャーニー」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map のブロック図]
+        type: requires
+        when: 関数 `parseAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map のブロック図」を守っているかを確認する。
     callees:
       - MOD-589-1#functions[mermaidMainBranchOf]
       - MOD-747-1#functions[readMermaidStyles]
@@ -389,7 +404,10 @@ functions:
         mock: なし
         expected: 2 行の ID・メッセージ・`← ` と元の ID・空
 refs:
-  - IF-472-35#constraints[map の軸と格子の配置の図の補足]
+  - to: IF-472-35
+    item: constraints[map の軸と格子の配置の図の補足]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map の軸と格子の配置の図の補足」を守っているかを確認する。
 tags:
   - name: topic:map
   - name: topic:図

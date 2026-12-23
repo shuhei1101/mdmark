@@ -44,4 +44,6 @@ constants:
     summary: 配布物にまとめる lucide のアイコンの名前と形状の対応。外部ライブラリ『lucide』の一覧のアイコン（`<mdmark-comments>` の選んだ箇所のボタンの例の `message-circle-question` を含む）と、Lucide に無い構造の `wide-expand`・`wide-shrink`
     value: lucide のパッケージから名前付きで import した形状を `satisfies Record<string, IconNode>` で並べる
     refs:
-      - LIB-472-15#
+      - to: LIB-472-15
+        type: references
+        when: 定数 `ICONS` を変えるときに、外部ライブラリ『lucide』の使用方法と、採用しているバージョンの動作を確認する。

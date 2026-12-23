@@ -75,7 +75,10 @@ constants:
     summary: '`mdmark.openConfig` が「作成」で記載する YAML。キーを記載せず、記載方法をコメントで示す'
     description: 値は画面設計の「雛形の中身」の YAML をそのまま持つ
     refs:
-      - SCR-472-1#elements[雛形の中身]
+      - to: SCR-472-1
+        item: elements[雛形の中身]
+        type: requires
+        when: 定数 `CONFIG_TEMPLATE` を変えるときに、画面設計『VSCodeのコマンドと通知』の要素「雛形の中身」が定める外観と動作を満たすかを確認する。
     status: planned
   - name: PREVIEW_EXCLUDED_KEYS
     title: mount に指定しないキー
@@ -87,7 +90,10 @@ constants:
         value: '"assets"'
         description: 拡張機能が `ConfigLoad.assetsRoot` にして動画・音声のパスを解決するのに使用し、`mount` は読み込まない
     refs:
-      - IF-472-21#constraints[設定の取り出し方]
+      - to: IF-472-21
+        item: constraints[設定の取り出し方]
+        type: requires
+        when: 定数 `PREVIEW_EXCLUDED_KEYS` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「設定の取り出し方」を守っているかを確認する。
   - name: PREVIEW_KEYS
     title: mount に指定するキー
     container: vscode/src/config.ts
@@ -95,8 +101,14 @@ constants:
     summary: ライブラリ本体の `MDMARK_CONFIG_KEYS` から `PREVIEW_EXCLUDED_KEYS` を除いた配列（`ReadonlyArray<keyof PreviewConfig>`）
     value: MDMARK_CONFIG_KEYS.filter((key) => !PREVIEW_EXCLUDED_KEYS.includes(key))
     refs:
-      - MOD-472-304#constants[MDMARK_CONFIG_KEYS]
-      - IF-472-21#constraints[設定の取り出し方]
+      - to: MOD-472-304
+        item: constants[MDMARK_CONFIG_KEYS]
+        type: references
+        when: 定数 `PREVIEW_KEYS` を変えるときに、モジュール構成『config.ts』の定数 `MDMARK_CONFIG_KEYS` の値と矛盾しないかを確認する。
+      - to: IF-472-21
+        item: constraints[設定の取り出し方]
+        type: requires
+        when: 定数 `PREVIEW_KEYS` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「設定の取り出し方」を守っているかを確認する。
   - name: PREVIEW_STRING_KEYS
     title: 値が文字列のキー
     container: vscode/src/config.ts
@@ -109,7 +121,10 @@ constants:
       - key: '1'
         value: '"colorScheme"'
     refs:
-      - IF-472-21#constraints[設定の取り出し方]
+      - to: IF-472-21
+        item: constraints[設定の取り出し方]
+        type: requires
+        when: 定数 `PREVIEW_STRING_KEYS` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「設定の取り出し方」を守っているかを確認する。
 functions:
   - name: resolveConfigPath
     title: 設定ファイルの場所を決める
@@ -134,7 +149,10 @@ functions:
         mock: なし
         expected: '`/ws/docs/mdmark.config.yaml` と `/etc/mdmark.yaml`'
     refs:
-      - IF-472-21#constraints[設定ファイルの場所]
+      - to: IF-472-21
+        item: constraints[設定ファイルの場所]
+        type: requires
+        when: 関数 `resolveConfigPath` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「設定ファイルの場所」を守っているかを確認する。
     status: planned
   - name: parseConfig
     title: 設定を取り出す
@@ -157,9 +175,17 @@ functions:
       2. 最上位がマップでなければ（空のファイルを含む）`{ kind: "ok", config: {} }` を返却する
       3. `features`・`libraries`・`html-scripts`・`side-toc`・`table` のうち値がマップのキーと、値が文字列の `colorTheme`・`colorScheme` だけを `config` に入れ、`assets.root` が文字列なら `assetsRoot` に入れて返却する。他のキーは読み込まない
     refs:
-      - IF-472-21#constraints[設定の取り出し方]
-      - IF-472-21#constraints[設定ファイルを読み込めないとき]
-      - LIB-472-36#
+      - to: IF-472-21
+        item: constraints[設定の取り出し方]
+        type: requires
+        when: 関数 `parseConfig` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「設定の取り出し方」を守っているかを確認する。
+      - to: IF-472-21
+        item: constraints[設定ファイルを読み込めないとき]
+        type: requires
+        when: 関数 `parseConfig` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「設定ファイルを読み込めないとき」を守っているかを確認する。
+      - to: LIB-472-36
+        type: references
+        when: 関数 `parseConfig` を変えるときに、外部ライブラリ『yaml』の使用方法と、採用しているバージョンの動作を確認する。
     status: removed
   - name: loadConfig
     title: 設定ファイルを読み込む
@@ -275,8 +301,14 @@ functions:
       - MOD-472-116#functions[loadLayeredConfig]
       - MOD-472-124#functions[loadAliases]
     refs:
-      - IF-472-22#constraints[エイリアス]
-      - IF-472-15#constraints[エイリアス]
+      - to: IF-472-22
+        item: constraints[エイリアス]
+        type: requires
+        when: 関数 `loadConfig` を変えるときに、インターフェース定義『プレビューを開く』の制約「エイリアス」を守っているかを確認する。
+      - to: IF-472-15
+        item: constraints[エイリアス]
+        type: requires
+        when: 関数 `loadConfig` を変えるときに、インターフェース定義『HTMLに書き出す』の制約「エイリアス」を守っているかを確認する。
     status: planned
   - name: resolveLibraries
     title: libraries の URL を修正する
@@ -302,8 +334,14 @@ functions:
         mock: なし
         expected: '`{ a: "web:/ws/docs/libs/a.js", b: "https://cdn.example.com/b.js", c: "web:/ws/c.js" }`'
     refs:
-      - IF-472-21#constraints[libraries の URL]
-      - IF-472-15#constraints[設定と相対パス]
+      - to: IF-472-21
+        item: constraints[libraries の URL]
+        type: requires
+        when: 関数 `resolveLibraries` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「libraries の URL」を守っているかを確認する。
+      - to: IF-472-15
+        item: constraints[設定と相対パス]
+        type: requires
+        when: 関数 `resolveLibraries` を変えるときに、インターフェース定義『HTMLに書き出す』の制約「設定と相対パス」を守っているかを確認する。
     status: planned
   - name: resolveHtmlScripts
     title: html-scripts の URL を修正する
@@ -328,8 +366,14 @@ functions:
         mock: なし
         expected: '`{ url: "web:/ws/docs/libs/babel.mjs" }`・`{ url: "https://cdn.example.com/babel.mjs" }`・`{ url: 1 }`'
     refs:
-      - IF-472-21#constraints[libraries の URL]
-      - IF-472-15#constraints[設定と相対パス]
+      - to: IF-472-21
+        item: constraints[libraries の URL]
+        type: requires
+        when: 関数 `resolveHtmlScripts` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「libraries の URL」を守っているかを確認する。
+      - to: IF-472-15
+        item: constraints[設定と相対パス]
+        type: requires
+        when: 関数 `resolveHtmlScripts` を変えるときに、インターフェース定義『HTMLに書き出す』の制約「設定と相対パス」を守っているかを確認する。
     status: planned
   - name: resolveMermaid
     title: mermaid の URL を修正する
@@ -354,8 +398,14 @@ functions:
         mock: なし
         expected: '`{ url: "web:/ws/docs/libs/mermaid.mjs", theme: "neutral" }`・`{ url: "https://cdn.example.com/mermaid.mjs" }`・`{ theme: "dark" }`'
     refs:
-      - IF-472-21#constraints[libraries の URL]
-      - IF-472-15#constraints[設定と相対パス]
+      - to: IF-472-21
+        item: constraints[libraries の URL]
+        type: requires
+        when: 関数 `resolveMermaid` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「libraries の URL」を守っているかを確認する。
+      - to: IF-472-15
+        item: constraints[設定と相対パス]
+        type: requires
+        when: 関数 `resolveMermaid` を変えるときに、インターフェース定義『HTMLに書き出す』の制約「設定と相対パス」を守っているかを確認する。
     status: planned
   - name: libraryOrigins
     title: libraries の配信元を取得する
@@ -414,7 +464,10 @@ functions:
         mock: なし
         expected: 前者は `["https://hljs.example.com"]`、後者は `[]`
     refs:
-      - IF-472-22#constraints[CSP]
+      - to: IF-472-22
+        item: constraints[CSP]
+        type: requires
+        when: 関数 `libraryOrigins` を変えるときに、インターフェース定義『プレビューを開く』の制約「CSP」を守っているかを確認する。
     status: planned
   - name: applyColorTheme
     title: テーマの設定で上書きする
@@ -440,8 +493,14 @@ functions:
         mock: なし
         expected: '1 つ目は `{ colorTheme: "theme-slate", features: { callout: false } }`、2 つ目は `{ colorTheme: "theme-paper", features: { callout: false } }`、3 つ目は `{}`。指定した `config` は変わらない'
     refs:
-      - IF-472-21#constraints[送信する中身]
-      - IF-472-15#constraints[設定と相対パス]
+      - to: IF-472-21
+        item: constraints[送信する中身]
+        type: requires
+        when: 関数 `applyColorTheme` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「送信する中身」を守っているかを確認する。
+      - to: IF-472-15
+        item: constraints[設定と相対パス]
+        type: requires
+        when: 関数 `applyColorTheme` を変えるときに、インターフェース定義『HTMLに書き出す』の制約「設定と相対パス」を守っているかを確認する。
     status: planned
   - name: applyPreviewTheme
     title: プレビューの配色の固定で明暗を解除する
@@ -467,8 +526,14 @@ functions:
         mock: なし
         expected: '`dark` は `{ colorTheme: "theme-paper" }`、`auto` は `{ colorScheme: "light", colorTheme: "theme-paper" }`。指定した `config` は変わらない'
     refs:
-      - IF-472-22#constraints[配色]
-      - IF-472-21#constraints[設定の取り出し方]
+      - to: IF-472-22
+        item: constraints[配色]
+        type: requires
+        when: 関数 `applyPreviewTheme` を変えるときに、インターフェース定義『プレビューを開く』の制約「配色」を守っているかを確認する。
+      - to: IF-472-21
+        item: constraints[設定の取り出し方]
+        type: requires
+        when: 関数 `applyPreviewTheme` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「設定の取り出し方」を守っているかを確認する。
     status: planned
   - name: resolveSyntax
     title: 色分けのライブラリの URL を修正する
@@ -494,7 +559,10 @@ functions:
         mock: なし
         expected: '`{ url: "web:/ws/docs/hljs/" }`・`{ url: "https://cdn.example.com/es/" }`・`{ url: 1 }`'
     refs:
-      - IF-472-21#constraints[libraries の URL]
+      - to: IF-472-21
+        item: constraints[libraries の URL]
+        type: requires
+        when: 関数 `resolveSyntax` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「libraries の URL」を守っているかを確認する。
     status: planned
   - name: pickPreviewConfig
     title: mount に指定するキーを取り出す
@@ -527,7 +595,10 @@ functions:
     callees:
       - MOD-472-304#constants[MDMARK_CONFIG_KEYS]
     refs:
-      - IF-472-21#constraints[設定の取り出し方]
+      - to: IF-472-21
+        item: constraints[設定の取り出し方]
+        type: requires
+        when: 関数 `pickPreviewConfig` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「設定の取り出し方」を守っているかを確認する。
 function_types:
   - name: ReadTextFile
     title: テキストのファイルを読み込む関数

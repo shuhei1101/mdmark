@@ -163,8 +163,12 @@ success_guarantee: '`.mark.md` の文書を Write・Edit するときと、利�
 minimal_guarantee: dev-docs が無いときも、mdmark の MCP の instructions から「dev-docs が無いので見つかりません」と分かる。mdmark は dev-docs の端末の設定を作らない。
 test_file: tests/e2e/単一ユースケース/ガイドを参照する.spec.ts
 refs:
-  - SC-472-36#
-  - SC-472-67#
+  - to: SC-472-36
+    type: references
+    when: この設計書を変えるときに、シナリオ『名前の色で表・バッジ・本文を強調する』の手順と期待値に矛盾しないかを確認する。
+  - to: SC-472-67
+    type: references
+    when: この設計書を変えるときに、シナリオ『画像・動画・音声を配置する』の手順と期待値に矛盾しないかを確認する。
 tags:
   - name: topic:ガイド
     main: true

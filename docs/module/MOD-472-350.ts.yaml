@@ -11,7 +11,10 @@ constants:
     summary: 隠す書き出しで、単単語の一部として出る `mdmark` を置き換える別名
     value: zq
     refs:
-      - IF-472-33#constraints[mdmark の痕跡]
+      - to: IF-472-33
+        item: constraints[mdmark の痕跡]
+        type: requires
+        when: 定数 `TRACE_ALIAS` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「mdmark の痕跡」を守っているかを確認する。
     status: planned
   - name: HTML_SCRIPT_KEY_PREFIX
     title: 範囲のスクリプトの表の鍵の仮の文字列の頭
@@ -162,7 +165,10 @@ functions:
         mock: なし
         expected: コードの例が `&lt;zq-chart&gt;{}&lt;/zq-chart&gt; mdmark` になり、`template` の中の `&lt;mdmark-x&gt;` は残る
 refs:
-  - IF-472-33#constraints[mdmark の痕跡]
+  - to: IF-472-33
+    item: constraints[mdmark の痕跡]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「mdmark の痕跡」を守っているかを確認する。
 lead: '書き出した HTML の mdmark の痕跡を隠す処理を受け持ち、書き出しで隠す範囲を変えるときに参照する。'
 tags:
   - name: topic:cli

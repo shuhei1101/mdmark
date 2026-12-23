@@ -37,7 +37,10 @@ scenarios:
       - '`example.com` への要求が 0 件'
     test: test_normal
     refs:
-      - SC-472-34#scenarios[正常シナリオ]
+      - to: SC-472-34
+        item: scenarios[正常シナリオ]
+        type: references
+        when: シナリオ「正常シナリオ」を変えるときに、シナリオ『リンクと添付のカードを配置する』の「正常シナリオ」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（狭い画面）
     setup:
       - name: mdmark を読み込むページ
@@ -121,7 +124,9 @@ scenarios:
       - マーカーの文字と記載の警告が出ていない
     test: test_normal_when_disabled
     refs:
-      - SC-472-62#
+      - to: SC-472-62
+        type: references
+        when: シナリオ「正常シナリオ（機能を解除する）」を変えるときに、シナリオ『機能のオン・オフを文書で上書きする』の手順と期待値に矛盾しないかを確認する。
   - name: 異常シナリオ（リスト以外の中身）
     setup:
       - name: mdmark を読み込むページ

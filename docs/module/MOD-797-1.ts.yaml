@@ -19,7 +19,10 @@ data_models:
         type: Record<string, string>
         description: 列名をキーにした値の組
     refs:
-      - IF-797-1#request
+      - to: IF-797-1
+        item: request
+        type: requires
+        when: 型 `MdmarkViewItem` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の入力と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkViewItemClickDetail
     title: 項目の押下のイベントの値
     container: src/views/mdmark-view.element.ts
@@ -31,7 +34,10 @@ data_models:
         type: string
         description: 押した項目の `items[].key`
     refs:
-      - IF-797-1#response
+      - to: IF-797-1
+        item: response
+        type: requires
+        when: 型 `MdmarkViewItemClickDetail` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の出力と、名前・型・必須の指定が一致するかを確認する。
 classes:
   - name: MdmarkViewElement
     title: ビューのカスタム要素
@@ -268,10 +274,22 @@ classes:
           - MOD-472-154#functions[checkViewElementOptions]
           - MOD-472-221#functions[attachStickyRows]
         refs:
-          - IF-797-1#constraints[描くとき]
-          - IF-797-1#constraints[描き直し]
-          - IF-797-1#exceptions
-          - IF-797-1#constraints[要素の高さに収める]
+          - to: IF-797-1
+            item: constraints[描くとき]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「描くとき」を守っているかを確認する。
+          - to: IF-797-1
+            item: constraints[描き直し]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「描き直し」を守っているかを確認する。
+          - to: IF-797-1
+            item: exceptions
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の例外の条件とメッセージに合うかを確認する。
+          - to: IF-797-1
+            item: constraints[要素の高さに収める]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「要素の高さに収める」を守っているかを確認する。
       - name: applyStacked
         title: 縦に並べるかを再判定する
         kind: メソッド
@@ -289,9 +307,14 @@ classes:
         callees:
           - MOD-472-156#functions[setViewStacked]
         refs:
-          - IF-797-1#constraints[縦に並べる]
+          - to: IF-797-1
+            item: constraints[縦に並べる]
+            type: requires
+            when: メソッド `applyStacked` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「縦に並べる」を守っているかを確認する。
     refs:
-      - IF-797-1#
+      - to: IF-797-1
+        type: requires
+        when: クラス `MdmarkViewElement` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の入出力と制約を満たすかを確認する。
 functions:
   - name: defineViewElement
     title: ビューのカスタム要素を登録する
@@ -315,7 +338,10 @@ functions:
         mock: 登録先を記録する代役
         expected: '`define` が `mdmark-view` と `MdmarkViewElement` で 1 回だけ呼ばれる'
     refs:
-      - IF-797-1#constraints[要素の登録]
+      - to: IF-797-1
+        item: constraints[要素の登録]
+        type: requires
+        when: 関数 `defineViewElement` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「要素の登録」を守っているかを確認する。
 tags:
   - name: topic:ビュー
     main: true
@@ -338,7 +364,10 @@ function_types:
       type: Node | string
       description: カードの中身。文字は文字のまま出す
     refs:
-      - IF-797-1#request[renderCard]
+      - to: IF-797-1
+        item: request[renderCard]
+        type: requires
+        when: 関数型 `MdmarkViewRenderCard` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の入力 `renderCard` と、名前・型・必須の指定が一致するかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

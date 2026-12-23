@@ -90,7 +90,10 @@ functions:
         mock: なし
         expected: '`受付` のノードが `has-link` と、`href` が `resolveIdLink` が返却した URL の `a.mdmark-diagram-node-link` を持つ。`台帳` のノードは `a` 要素と `has-link` を持たない'
 refs:
-  - IF-472-35#constraints[map のクラス図]
+  - to: IF-472-35
+    item: constraints[map のクラス図]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map のクラス図」を守っているかを確認する。
 lead: 'map のクラス図の描画と操作を受け持ち、map のクラス図の操作を変えるときに参照する。'
 tags:
   - name: topic:map

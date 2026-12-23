@@ -54,7 +54,10 @@ constants:
       - key: block-beta
         value: ブロック図
     refs:
-      - IF-472-35#constraints[mermaid の描き方]
+      - to: IF-472-35
+        item: constraints[mermaid の描き方]
+        type: requires
+        when: 定数 `MERMAID_KIND_NAMES` を変えるときに、インターフェース定義『文書を描く』の制約「mermaid の描き方」を守っているかを確認する。
   - name: MERMAID_THEME_COLORS
     title: テーマの変数と CSS 変数の対応表
     container: src/mermaid-source.ts
@@ -181,7 +184,10 @@ constants:
       - key: critBorderColor
         value: --mdmark-color-callout-caution
     refs:
-      - IF-472-35#constraints[mermaid のテーマ]
+      - to: IF-472-35
+        item: constraints[mermaid のテーマ]
+        type: requires
+        when: 定数 `MERMAID_THEME_COLORS` を変えるときに、インターフェース定義『文書を描く』の制約「mermaid のテーマ」を守っているかを確認する。
   - name: MERMAID_FIXED_THEME_VARIABLES
     title: どのテーマでも固定する変数
     container: src/mermaid-source.ts

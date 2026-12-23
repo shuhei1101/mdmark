@@ -59,7 +59,10 @@ scenarios:
       - OS の配色と祖先の class がライトでも、描く先の要素の背景色の計算値が dev-swiss の暗い配色の `--mdmark-color-bg` の値
     test: test_normal_when_config_default
     refs:
-      - SC-472-25#scenarios[正常シナリオ（親の class でライトにする）]
+      - to: SC-472-25
+        item: scenarios[正常シナリオ（親の class でライトにする）]
+        type: references
+        when: シナリオ「正常シナリオ（設定で全文書の既定にする）」を変えるときに、シナリオ『テーマを上書きする』の「正常シナリオ（親の class でライトにする）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（文書のマーカーが設定に勝つ）
     setup:
       - name: mdmark を読み込むページ
@@ -89,8 +92,14 @@ scenarios:
       - 目次を出すボタンがあり `aria-expanded` が `false` で、右端にポインターを配置しても右側の目次が表示されていない（`side-toc.mode` の `fixed` と同じ）
     test: test_normal_when_marker_overrides_config
     refs:
-      - SC-472-68#scenarios[正常シナリオ（右側の目次をサイドバーで出す）]
-      - SC-472-26#scenarios[正常シナリオ]
+      - to: SC-472-68
+        item: scenarios[正常シナリオ（右側の目次をサイドバーで出す）]
+        type: references
+        when: シナリオ「正常シナリオ（文書のマーカーが設定に勝つ）」を変えるときに、シナリオ『目次と見出しのアンカーでセクションへ移る』の「正常シナリオ（右側の目次をサイドバーで出す）」の手順と期待値に矛盾しないかを確認する。
+      - to: SC-472-26
+        item: scenarios[正常シナリオ]
+        type: references
+        when: シナリオ「正常シナリオ（文書のマーカーが設定に勝つ）」を変えるときに、シナリオ『テーマを選ぶ』の「正常シナリオ」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（OS の設定に合わせる）
     setup:
       - name: mdmark を読み込むページ
@@ -168,7 +177,9 @@ scenarios:
       - 印刷のメディアで、描く先の要素の背景色の計算値が dev-swiss の明るい配色の `--mdmark-color-bg` の値
     test: test_normal_when_printed
     refs:
-      - SC-472-58#
+      - to: SC-472-58
+        type: references
+        when: シナリオ「正常シナリオ（印刷する）」を変えるときに、シナリオ『文書を印刷する』の手順と期待値に矛盾しないかを確認する。
   - name: 異常シナリオ（知らないキーと値）
     setup:
       - name: mdmark を読み込むページ

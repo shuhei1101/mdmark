@@ -112,11 +112,26 @@ functions:
         mock: なし
         expected: '`div.mdmark-html` に `style`・`template` が無く、範囲の後ろに `<pre><code class="language-css">` と `<pre><code class="language-ts">`'
     refs:
-      - MOD-472-214#functions[sanitizeEmbedded]
-      - MOD-472-171#functions[readDefinition]
-      - MOD-472-186#functions[renderHintMarkup]
-      - MOD-472-257#functions[findWords]
-      - 'MOD-472-213#functions[pushWarning]'
+      - to: MOD-472-214
+        item: functions[sanitizeEmbedded]
+        type: references
+        when: 関数 `buildEmbeddedHtml` を変えるときに、モジュール構成『sanitize.ts』の関数 `sanitizeEmbedded` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-171
+        item: functions[readDefinition]
+        type: references
+        when: 関数 `buildEmbeddedHtml` を変えるときに、モジュール構成『definition.ts』の関数 `readDefinition` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-186
+        item: functions[renderHintMarkup]
+        type: references
+        when: 関数 `buildEmbeddedHtml` を変えるときに、モジュール構成『hint.part.ts』の関数 `renderHintMarkup` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-257
+        item: functions[findWords]
+        type: references
+        when: 関数 `buildEmbeddedHtml` を変えるときに、モジュール構成『dictionary.ts』の関数 `findWords` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-213
+        item: functions[pushWarning]
+        type: references
+        when: 関数 `buildEmbeddedHtml` を変えるときに、モジュール構成『syntax-warning.syntax.ts』の関数 `pushWarning` の引数・戻り値と矛盾しないかを確認する。
     status: planned
   - name: readRangeScripts
     title: 範囲の css・ts・js を読み込む

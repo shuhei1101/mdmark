@@ -2013,8 +2013,12 @@ gitignore:
   - pattern: __pycache__/
     reason: Python のバイトコードのキャッシュ
 refs:
-  - ARCH-472-1#
-  - CMD-472-1#
+  - to: ARCH-472-1
+    type: references
+    when: この設計書を変えるときに、アーキテクチャ図と、記載しているフォルダ・ファイルが一致するかを確認する。
+  - to: CMD-472-1
+    type: references
+    when: この設計書を変えるときに、開発コマンドと、記載しているフォルダ・ファイルが一致するかを確認する。
 notes:
   VS Code 拡張機能のテストの置き場所: |-
     VS Code 拡張機能のテストは、テストを実行する道具ごとに 2 つの置き場所に分ける。

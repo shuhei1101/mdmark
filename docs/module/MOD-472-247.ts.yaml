@@ -129,7 +129,9 @@ functions:
       - '#functions[restoreAssets]'
       - MOD-647-3#functions[renderedOptions]
     refs:
-      - SCR-472-3#
+      - to: SCR-472-3
+        type: requires
+        when: 関数 `startBundle` を変えるときに、画面設計『まとめたHTML』が定める外観と動作を満たすかを確認する。
   - name: restoreAssets
     title: 埋めた画像を戻す
     container: src/viewer/bundle.ts

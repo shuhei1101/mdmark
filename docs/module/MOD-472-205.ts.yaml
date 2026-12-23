@@ -109,8 +109,13 @@ functions:
         mock: '`importModule` が `test_highlight_code_blocks` と同じく npm の `highlight.js` の本体と言語を返却する'
         expected: '`importModule` が `/hl/languages/dockerfile.min.js` と `/hl/languages/diff.min.js` を読み込む。`dockerfile` の `code` に `hljs-keyword` の `span`、`diff` の行に `hljs-deletion` と `hljs-addition` の `span` があり、`+new` の行は `data-kind="add"` のまま'
     refs:
-      - IF-472-35#constraints[色分けの読み込み]
-      - LIB-472-14#
+      - to: IF-472-35
+        item: constraints[色分けの読み込み]
+        type: requires
+        when: 関数 `highlightCodeBlocks` を変えるときに、インターフェース定義『文書を描く』の制約「色分けの読み込み」を守っているかを確認する。
+      - to: LIB-472-14
+        type: references
+        when: 関数 `highlightCodeBlocks` を変えるときに、外部ライブラリ『highlight.js』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
   - name: setEmbeddedSyntax
     title: 埋めた色分けのモジュールを入れる

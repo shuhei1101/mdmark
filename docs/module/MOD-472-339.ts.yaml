@@ -21,7 +21,9 @@ functions:
     callees:
       - 'MOD-472-325#functions[renderCollapsible]'
     refs:
-      - CMP-472-27#
+      - to: CMP-472-27
+        type: requires
+        when: 関数 `renderFrontmatter` を変えるときに、部品設計『フロントマター』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_render_frontmatter
         case: 正常

@@ -4,10 +4,13 @@ title: 'データ: ギャラリー'
 lead: ギャラリーのマーカー 1 つの設定。
 datastore: JSON
 fields:
-- key: columns
-  title: 列の数
-  type: int
-  description: 列の数（1〜6）。省くと 2
-  example: '3'
+  - key: columns
+    title: 列の数
+    type: int
+    description: 列の数（1〜6）。省くと 2
+    example: '3'
 refs:
-- ER-477-12#tables[gallery]
+  - to: ER-477-12
+    item: tables[gallery]
+    type: references
+    when: この設計書を変えるときに、ER 図『ギャラリーのマーカーの設定』のテーブル「gallery」と、同じ意味のキーの名前・型が一致するかを確認する。

@@ -121,8 +121,13 @@ functions:
     callees:
       - '#function_types[DiffEngine]'
     refs:
-      - IF-472-35#constraints[差分の計算]
-      - LIB-472-9#
+      - to: IF-472-35
+        item: constraints[差分の計算]
+        type: requires
+        when: 関数 `computeDiff` を変えるときに、インターフェース定義『文書を描く』の制約「差分の計算」を守っているかを確認する。
+      - to: LIB-472-9
+        type: references
+        when: 関数 `computeDiff` を変えるときに、外部ライブラリ『diff』の使用方法と、採用しているバージョンの動作を確認する。
 function_types:
   - name: DiffEngine
     title: 差分の計算の関数型

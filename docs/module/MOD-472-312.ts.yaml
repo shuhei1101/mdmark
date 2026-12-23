@@ -10,7 +10,10 @@ constants:
     summary: 表の列と行・バッジ・本文の文字に記載できる色の名前。型 `ColorName` はこの要素の和。記載の警告の本文に並べる
     value: '["blue", "red", "green", "yellow", "orange", "purple", "gray"]'
     refs:
-      - IF-472-34#constraints[色の名前]
+      - to: IF-472-34
+        item: constraints[色の名前]
+        type: requires
+        when: 定数 `COLOR_NAMES` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「色の名前」を守っているかを確認する。
     status: planned
 functions:
   - name: isColorName

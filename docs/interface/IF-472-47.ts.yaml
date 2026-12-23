@@ -76,7 +76,10 @@ flows:
       - 説明が 700 文字以内
     test: test_normal
     refs:
-      - SC-472-99#scenarios[正常シナリオ]
+      - to: SC-472-99
+        item: scenarios[正常シナリオ]
+        type: references
+        when: フロー「正常系」を変えるときに、シナリオ『ClaudeCodeのセッションの開始でマーカーの記載方法を受け取る』の「正常シナリオ」の手順と期待値に一致するかを確認する。
   - name: 正常系（/clear の後）
     summary: '`source: clear` の SessionStart でも説明を 1 つ追加する'
     setup:
@@ -100,7 +103,10 @@ flows:
       - 2 回目の結果の `additionalContext` にも説明が 1 つだけある
     test: test_normal_when_cleared
     refs:
-      - SC-472-99#scenarios[正常シナリオ（/clear の後）]
+      - to: SC-472-99
+        item: scenarios[正常シナリオ（/clear の後）]
+        type: references
+        when: フロー「正常系（/clear の後）」を変えるときに、シナリオ『ClaudeCodeのセッションの開始でマーカーの記載方法を受け取る』の「正常シナリオ（/clear の後）」の手順と期待値に一致するかを確認する。
   - name: 正常系（注入をオフにしている）
     summary: '`inject_marker_guide` が `false` のとき、`next(e)` の結果をそのまま返却する'
     setup:
@@ -124,7 +130,10 @@ flows:
       - '`additionalContext` が `other` だけ'
     test: test_normal_when_injection_disabled
     refs:
-      - SC-472-99#scenarios[正常シナリオ（注入をオフにしている）]
+      - to: SC-472-99
+        item: scenarios[正常シナリオ（注入をオフにしている）]
+        type: references
+        when: フロー「正常系（注入をオフにしている）」を変えるときに、シナリオ『ClaudeCodeのセッションの開始でマーカーの記載方法を受け取る』の「正常シナリオ（注入をオフにしている）」の手順と期待値に一致するかを確認する。
   - name: 異常系（設定ファイルを読み取れない・なし）
     summary: 設定ファイルを読み取れないとき、説明を追加せずに結果を返却し、デバッグログに理由を出す
     setup:
@@ -150,8 +159,12 @@ flows:
       - '`$.ui.log` が `to: "debug"` で、`mdmark-style` と設定ファイルのパスを含む文で 1 回呼ばれる'
     test: test_error_when_config_unreadable
 refs:
-  - CFG-472-4#
-  - LIB-472-1#
+  - to: CFG-472-4
+    type: requires
+    when: この設計書を変えるときに、設定の設計書『mdmark-style』と、設定のキー・既定・許す値が一致するかを確認する。
+  - to: LIB-472-1
+    type: references
+    when: この設計書を変えるときに、外部ライブラリ『ClaudeCode』の使用方法と、採用しているバージョンの動作を確認する。
 test_file: tests/integration/ClaudeCodeプラグイン/mdmark-style/inject-marker-guide.test.ts
 tags:
   - name: topic:マーカー

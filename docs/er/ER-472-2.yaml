@@ -294,5 +294,11 @@ tables:
         description: 補足の `changes` のキー。変更を示すノード・グループ・線の ID
         example: mount
 refs:
-  - IF-472-34#constraints[map の範囲]
-  - MOD-472-139#data_models[MapData]
+  - to: IF-472-34
+    item: constraints[map の範囲]
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「map の範囲」での扱いに矛盾しないかを確認する。
+  - to: MOD-472-139
+    item: data_models[MapData]
+    type: references
+    when: この設計書を変えるときに、モジュール構成『data.ts』の型 `MapData` の構造と一致するかを確認する。

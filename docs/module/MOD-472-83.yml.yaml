@@ -18,8 +18,12 @@ constants:
       - key: 公開の工程
         value: '`npm --prefix vscode exec -- vsce publish --oidc --packagePath vscode/mdmark-{バージョン}.vsix`。`--skip-duplicate` と `--pat`・`secrets.*` は使用しない'
     refs:
-      - IF-472-23#
-      - LIB-472-34#
+      - to: IF-472-23
+        type: requires
+        when: 定数 `releaseWorkflow` を変えるときに、インターフェース定義『拡張機能の配布物を作る』の入出力と制約を満たすかを確認する。
+      - to: LIB-472-34
+        type: references
+        when: 定数 `releaseWorkflow` を変えるときに、外部ライブラリ『vsce』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
 lead: 'vscode-v* のタグで .vsix を作り Release に添えて公開するワークフローを受け持ち、拡張機能の配布を変えるときに参照する。'
 tags:

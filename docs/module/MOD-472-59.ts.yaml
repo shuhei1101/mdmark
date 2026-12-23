@@ -183,10 +183,22 @@ classes:
             mock: mdmark の `mount` を、呼ばれた引数を記録する代役にする
             expected: '`mount` が 3 回呼ばれ、`documentKey` が順に `file:///a.md`・`file:///b.md`・`file:///a.md`。2 回目と 3 回目の前に `destroy` が呼ばれる'
         refs:
-          - IF-472-21#constraints[設定が変わったときの描き方]
-          - IF-472-21#constraints[背面のパネル]
-          - IF-472-22#constraints[配色]
-          - IF-472-21#constraints[描く Markdown を替えたときの位置]
+          - to: IF-472-21
+            item: constraints[設定が変わったときの描き方]
+            type: requires
+            when: メソッド `render` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「設定が変わったときの描き方」を守っているかを確認する。
+          - to: IF-472-21
+            item: constraints[背面のパネル]
+            type: requires
+            when: メソッド `render` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「背面のパネル」を守っているかを確認する。
+          - to: IF-472-22
+            item: constraints[配色]
+            type: requires
+            when: メソッド `render` を変えるときに、インターフェース定義『プレビューを開く』の制約「配色」を守っているかを確認する。
+          - to: IF-472-21
+            item: constraints[描く Markdown を替えたときの位置]
+            type: requires
+            when: メソッド `render` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「描く Markdown を替えたときの位置」を守っているかを確認する。
         callees:
           - MOD-472-57#functions[createDiffSource]
       - name: scrollToLine
@@ -210,8 +222,14 @@ classes:
           - MOD-472-56#functions[topForLine]
           - MOD-472-56#functions[topInset]
         refs:
-          - IF-472-17#constraints[往復の止め方]
-          - IF-472-17#constraints[倍率と位置]
+          - to: IF-472-17
+            item: constraints[往復の止め方]
+            type: requires
+            when: メソッド `scrollToLine` を変えるときに、インターフェース定義『スクロールを合わせる』の制約「往復の止め方」を守っているかを確認する。
+          - to: IF-472-17
+            item: constraints[倍率と位置]
+            type: requires
+            when: メソッド `scrollToLine` を変えるときに、インターフェース定義『スクロールを合わせる』の制約「倍率と位置」を守っているかを確認する。
       - name: takeScroll
         title: スクロールを行にする
         kind: メソッド
@@ -276,7 +294,10 @@ classes:
           - MOD-472-56#functions[fractionalLineForTop]
           - MOD-472-56#functions[topInset]
         refs:
-          - IF-472-21#constraints[背面のパネル]
+          - to: IF-472-21
+            item: constraints[背面のパネル]
+            type: requires
+            when: メソッド `currentPosition` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「背面のパネル」を守っているかを確認する。
       - name: inspect
         title: 要素を調べる
         kind: メソッド
@@ -313,8 +334,14 @@ classes:
             mock: なし
             expected: '`currentTime` が 0.5 以上'
         refs:
-          - IF-472-22#constraints[テストのときの差し替え]
-          - IF-472-22#flows[正常系（相対パスとアセットのルートの動画・音声）]
+          - to: IF-472-22
+            item: constraints[テストのときの差し替え]
+            type: requires
+            when: メソッド `inspect` を変えるときに、インターフェース定義『プレビューを開く』の制約「テストのときの差し替え」を守っているかを確認する。
+          - to: IF-472-22
+            item: flows[正常系（相対パスとアセットのルートの動画・音声）]
+            type: requires
+            when: メソッド `inspect` を変えるときに、インターフェース定義『プレビューを開く』のフロー「正常系（相対パスとアセットのルートの動画・音声）」の手順と期待値を満たすかを確認する。
       - name: audit
         title: axe で検査する
         kind: メソッド
@@ -338,8 +365,13 @@ classes:
             mock: '`axe.js` を代役のモジュールにする'
             expected: '`[{ id: "color-contrast", impact: "serious", targets: ["#a"] }]`。`run` に `include: [root]`・`exclude: [描く先の要素]` が渡る'
         refs:
-          - IF-472-22#constraints[テストのときの差し替え]
-          - LIB-472-5#
+          - to: IF-472-22
+            item: constraints[テストのときの差し替え]
+            type: requires
+            when: メソッド `audit` を変えるときに、インターフェース定義『プレビューを開く』の制約「テストのときの差し替え」を守っているかを確認する。
+          - to: LIB-472-5
+            type: references
+            when: メソッド `audit` を変えるときに、外部ライブラリ『axe-core』の使用方法と、採用しているバージョンの動作を確認する。
       - name: snapshot
         title: 保存する状態を返却する
         kind: メソッド
@@ -355,7 +387,10 @@ classes:
             mock: mdmark を `data-source-line` つきの見出しを描く代役にする
             expected: 1 回目は `undefined`、2 回目は `uri` が `file:///a.md` で `line` が 20.5 との差が 0.05 未満
         refs:
-          - IF-472-21#constraints[描く Markdown を替えたときの位置]
+          - to: IF-472-21
+            item: constraints[描く Markdown を替えたときの位置]
+            type: requires
+            when: メソッド `snapshot` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「描く Markdown を替えたときの位置」を守っているかを確認する。
       - name: setZoom
         title: 倍率を替える
         kind: メソッド
@@ -389,8 +424,13 @@ classes:
           - '#classes[DocumentView].methods[currentPosition]'
           - '#classes[DocumentView].methods[scrollToLine]'
         refs:
-          - IF-900-1#
-          - IF-472-17#constraints[倍率と位置]
+          - to: IF-900-1
+            type: requires
+            when: メソッド `setZoom` を変えるときに、インターフェース定義『プレビューを拡大・縮小する』の入出力と制約を満たすかを確認する。
+          - to: IF-472-17
+            item: constraints[倍率と位置]
+            type: requires
+            when: メソッド `setZoom` を変えるときに、インターフェース定義『スクロールを合わせる』の制約「倍率と位置」を守っているかを確認する。
     implementations:
       - target: '#functions[createDocumentView]'
         notes: クロージャに状態を持つオブジェクトを返却する（knowledge の規約『TypeScript のスタイル』の関数ベースで記載する決まりに合わせ、クラスにしない）

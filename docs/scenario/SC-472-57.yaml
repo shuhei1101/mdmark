@@ -161,7 +161,10 @@ scenarios:
       - 文字列に `[^src]` と定義の行の文字が無い
     test: test_normal_when_footnotes
     refs:
-      - SC-472-71#scenarios[正常シナリオ]
+      - to: SC-472-71
+        item: scenarios[正常シナリオ]
+        type: references
+        when: シナリオ「正常シナリオ（脚注を持つ文書）」を変えるときに、シナリオ『脚注を確認する』の「正常シナリオ」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（取り込む文書を指定する）
     setup:
       - name: 取り込む文書の表

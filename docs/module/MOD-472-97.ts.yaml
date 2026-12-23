@@ -19,7 +19,9 @@ data_models:
         type: '(error: string | Error, ...args: unknown[]) => void'
         description: 利用者の操作が果たせなかった失敗
     refs:
-      - LIB-472-35#
+      - to: LIB-472-35
+        type: references
+        when: 型 `Logger` を変えるときに、外部ライブラリ『vscode』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
 lead: '拡張機能のログの出力先の型を受け持ち、拡張機能のログの出し方や出力先を変えるときに参照する。'
 tags:

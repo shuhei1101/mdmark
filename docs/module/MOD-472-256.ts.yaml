@@ -136,7 +136,9 @@ functions:
         mock: なし
         expected: 戻り値が `draft.md` の `orphan_doc` だけ
     refs:
-      - IF-472-37#
+      - to: IF-472-37
+        type: requires
+        when: 関数 `checkIndex` を変えるときに、インターフェース定義『索引を点検する』の入出力と制約を満たすかを確認する。
   - name: findAvoidedTerms
     title: やめた言い方を探す
     container: src/knowledge/check.ts
@@ -236,7 +238,10 @@ functions:
     callees:
       - 'MOD-472-254#functions[readRelated]'
     refs:
-      - IF-472-37#constraints[関連の点検]
+      - to: IF-472-37
+        item: constraints[関連の点検]
+        type: requires
+        when: 関数 `findRelatedIssues` を変えるときに、インターフェース定義『索引を点検する』の制約「関連の点検」を守っているかを確認する。
     status: planned
   - name: findMissedChangeTogether
     title: change_together の修正漏れを取得する
@@ -282,7 +287,10 @@ functions:
     callees:
       - 'MOD-472-254#functions[readRelated]'
     refs:
-      - IF-472-37#constraints[修正漏れ]
+      - to: IF-472-37
+        item: constraints[修正漏れ]
+        type: requires
+        when: 関数 `findMissedChangeTogether` を変えるときに、インターフェース定義『索引を点検する』の制約「修正漏れ」を守っているかを確認する。
     status: planned
   - name: findFrontmatterMismatches
     title: 索引とフロントマターの値の違いを探す
@@ -300,7 +308,10 @@ functions:
       type: MdmarkIndexIssue[]
       description: '`frontmatter_mismatch` のずれ'
     refs:
-      - IF-472-37#constraints[索引とフロントマターの値の違い]
+      - to: IF-472-37
+        item: constraints[索引とフロントマターの値の違い]
+        type: requires
+        when: 関数 `findFrontmatterMismatches` を変えるときに、インターフェース定義『索引を点検する』の制約「索引とフロントマターの値の違い」を守っているかを確認する。
     unit_tests:
       - name: test_find_frontmatter_mismatches
         case: 正常

@@ -22,7 +22,10 @@ functions:
       type: string
       description: 改行の文字にした文字
     refs:
-      - IF-472-35#constraints[map の文字の改行]
+      - to: IF-472-35
+        item: constraints[map の文字の改行]
+        type: requires
+        when: 関数 `toMultilineLabel` を変えるときに、インターフェース定義『文書を描く』の制約「map の文字の改行」を守っているかを確認する。
     unit_tests:
       - name: test_to_multiline_label
         case: 正常
@@ -55,7 +58,10 @@ functions:
     callees:
       - '#functions[toMultilineLabel]'
     refs:
-      - IF-472-35#constraints[map の文字の改行]
+      - to: IF-472-35
+        item: constraints[map の文字の改行]
+        type: requires
+        when: 関数 `toSingleLineLabel` を変えるときに、インターフェース定義『文書を描く』の制約「map の文字の改行」を守っているかを確認する。
     unit_tests:
       - name: test_to_single_line_label
         case: 正常
@@ -82,7 +88,9 @@ functions:
     callees:
       - '#functions[toMultilineLabel]'
     refs:
-      - CMP-472-5#
+      - to: CMP-472-5
+        type: requires
+        when: 関数 `toWireLabel` を変えるときに、部品設計『mapの構成図』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_to_wire_label
         case: 正常

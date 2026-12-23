@@ -27,7 +27,10 @@ functions:
     callees:
       - MOD-472-331#functions[renderGifToggle]
     refs:
-      - IF-472-35#constraints[GIF の止める・再生する]
+      - to: IF-472-35
+        item: constraints[GIF の止める・再生する]
+        type: requires
+        when: 関数 `attachGifs` を変えるときに、インターフェース定義『文書を描く』の制約「GIF の止める・再生する」を守っているかを確認する。
     unit_tests:
       - name: test_attach_gifs
         case: 正常

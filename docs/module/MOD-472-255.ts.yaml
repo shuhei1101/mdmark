@@ -124,7 +124,9 @@ functions:
         mock: なし
         expected: '`backlinks` に `note.md` のキーが無く、`docs` が索引の文書だけ'
     refs:
-      - IF-472-31#
+      - to: IF-472-31
+        type: requires
+        when: 関数 `collectReferences` を変えるときに、インターフェース定義『参照の表を作る』の入出力と制約を満たすかを確認する。
   - name: parseDocument
     title: 文書の本文を読み取る
     container: src/knowledge/references.ts
@@ -143,9 +145,18 @@ functions:
     callees:
       - MOD-472-217#functions[splitFrontmatter]
     refs:
-      - IF-472-31#constraints[フロントマター]
-      - IF-472-36#constraints[フロントマター]
-      - IF-472-37#constraints[フロントマター]
+      - to: IF-472-31
+        item: constraints[フロントマター]
+        type: requires
+        when: 関数 `parseDocument` を変えるときに、インターフェース定義『参照の表を作る』の制約「フロントマター」を守っているかを確認する。
+      - to: IF-472-36
+        item: constraints[フロントマター]
+        type: requires
+        when: 関数 `parseDocument` を変えるときに、インターフェース定義『本文の参照を取り出す』の制約「フロントマター」を守っているかを確認する。
+      - to: IF-472-37
+        item: constraints[フロントマター]
+        type: requires
+        when: 関数 `parseDocument` を変えるときに、インターフェース定義『索引を点検する』の制約「フロントマター」を守っているかを確認する。
     unit_tests:
       - name: test_parse_document_when_frontmatter
         case: 正常
@@ -172,7 +183,10 @@ functions:
     callees:
       - MOD-472-254#functions[normalizeIndex]
     refs:
-      - IF-472-31#constraints[フロントマターのメタデータ]
+      - to: IF-472-31
+        item: constraints[フロントマターのメタデータ]
+        type: requires
+        when: 関数 `readFrontmatterMetadata` を変えるときに、インターフェース定義『参照の表を作る』の制約「フロントマターのメタデータ」を守っているかを確認する。
     unit_tests:
       - name: test_read_frontmatter_metadata
         case: 正常
@@ -206,8 +220,13 @@ functions:
       - '#functions[resolveDocTitle]'
       - MOD-472-262#functions[normalizePath]
     refs:
-      - IF-472-31#constraints[フロントマターのメタデータ]
-      - DATA-472-11#
+      - to: IF-472-31
+        item: constraints[フロントマターのメタデータ]
+        type: requires
+        when: 関数 `supplementIndexDocs` を変えるときに、インターフェース定義『参照の表を作る』の制約「フロントマターのメタデータ」を守っているかを確認する。
+      - to: DATA-472-11
+        type: requires
+        when: 関数 `supplementIndexDocs` を変えるときに、データの設計書『文書』と、キーの名前・型・制約が一致するかを確認する。
     unit_tests:
       - name: test_supplement_index_docs
         case: 正常
@@ -251,7 +270,10 @@ functions:
     callees:
       - MOD-472-217#functions[splitFrontmatter]
     refs:
-      - DATA-472-11#fields[title]
+      - to: DATA-472-11
+        item: fields[title]
+        type: requires
+        when: 関数 `resolveDocTitle` を変えるときに、データの設計書『文書』の項目 `title` と、キーの名前・型・制約が一致するかを確認する。
     unit_tests:
       - name: test_resolve_doc_title
         case: 正常

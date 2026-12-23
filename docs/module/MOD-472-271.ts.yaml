@@ -49,7 +49,10 @@ data_models:
         name: maxHeight
         type: string | undefined
     refs:
-      - IF-472-34#constraints[画像の属性]
+      - to: IF-472-34
+        item: constraints[画像の属性]
+        type: requires
+        when: 型 `ImageAttributes` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「画像の属性」を守っているかを確認する。
     status: planned
 constants:
   - name: MEDIA_EXTENSIONS
@@ -62,7 +65,10 @@ constants:
       - key: audio
         value: '["mp3", "m4a", "aac", "ogg", "oga", "opus", "wav", "flac"]'
     refs:
-      - IF-472-34#constraints[動画と音声]
+      - to: IF-472-34
+        item: constraints[動画と音声]
+        type: requires
+        when: 定数 `MEDIA_EXTENSIONS` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「動画と音声」を守っているかを確認する。
     status: planned
   - name: IMAGE_ATTRIBUTE_NAMES
     title: 画像の属性の名前
@@ -187,8 +193,14 @@ functions:
       - '#functions[readImageAttributes]'
       - MOD-472-213#functions[pushWarning]
     refs:
-      - IF-472-34#constraints[画像の属性]
-      - IF-472-34#constraints[GIF]
+      - to: IF-472-34
+        item: constraints[画像の属性]
+        type: requires
+        when: 関数 `readImages` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「画像の属性」を守っているかを確認する。
+      - to: IF-472-34
+        item: constraints[GIF]
+        type: requires
+        when: 関数 `readImages` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「GIF」を守っているかを確認する。
     unit_tests:
       - name: test_read_images
         case: 正常
@@ -254,11 +266,26 @@ functions:
       - MOD-472-330#functions[renderMedia]
       - MOD-472-330#functions[renderMediaOpener]
     refs:
-      - IF-472-34#constraints[画像の図とキャプション]
-      - IF-472-34#constraints[テーマごとの画像]
-      - IF-472-34#constraints[動画と音声]
-      - IF-472-34#constraints[動画と音声の再生のボタン]
-      - IF-472-34#constraints[動画と音声]
+      - to: IF-472-34
+        item: constraints[画像の図とキャプション]
+        type: requires
+        when: 関数 `buildImageFigures` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「画像の図とキャプション」を守っているかを確認する。
+      - to: IF-472-34
+        item: constraints[テーマごとの画像]
+        type: requires
+        when: 関数 `buildImageFigures` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「テーマごとの画像」を守っているかを確認する。
+      - to: IF-472-34
+        item: constraints[動画と音声]
+        type: requires
+        when: 関数 `buildImageFigures` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「動画と音声」を守っているかを確認する。
+      - to: IF-472-34
+        item: constraints[動画と音声の再生のボタン]
+        type: requires
+        when: 関数 `buildImageFigures` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「動画と音声の再生のボタン」を守っているかを確認する。
+      - to: IF-472-34
+        item: constraints[動画と音声]
+        type: requires
+        when: 関数 `buildImageFigures` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「動画と音声」を守っているかを確認する。
     unit_tests:
       - name: test_build_image_figures
         case: 正常

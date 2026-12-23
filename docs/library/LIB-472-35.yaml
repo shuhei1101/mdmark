@@ -102,7 +102,10 @@ catalogs:
             type: LogOutputChannel
             description: ログの出力先
         refs:
-          - MOD-472-97#data_models[Logger]
+          - to: MOD-472-97
+            item: data_models[Logger]
+            type: references
+            when: 項目「window.createOutputChannel」を変えるときに、モジュール構成『log.ts』の型 `Logger` の構造と矛盾しないかを確認する。
 lead: VS Code が拡張機能に指定する API。コマンド・設定・エディタ・Webview のパネル・ファイルの監視を扱う。型は `@types/vscode` で配られ、実体は拡張機能を動かす VS Code が指定する。
 purl: pkg:npm/%40types/vscode@1.140.0
 supplier: Microsoft

@@ -54,7 +54,10 @@ functions:
     callees:
       - MOD-472-212#functions[render]
     refs:
-      - IF-472-33#constraints[埋める mermaid]
+      - to: IF-472-33
+        item: constraints[埋める mermaid]
+        type: requires
+        when: 関数 `usesMermaid` を変えるときに、インターフェース定義『文書をHTMLに書き出す』の制約「埋める mermaid」を守っているかを確認する。
     unit_tests:
       - name: test_uses_mermaid
         case: 正常

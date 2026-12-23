@@ -21,7 +21,9 @@ constants:
       - key: サイトの読み込み先を書き換える
         value: "`if: success() && steps.publish.outcome == 'success'`。`wait-visible` が終了コード 1 なら失敗にする。`site-version` が `changed=true` を出した場合のみ `github-actions[bot]` で `公開ドキュメントのサイトの読み込み先を {バージョン} にする` を commit し、`HEAD:{ref}` へ push する"
     refs:
-      - IF-805-1#
+      - to: IF-805-1
+        type: requires
+        when: 定数 `developDistWorkflow` を変えるときに、インターフェース定義『developの配布物を再作成する』の入出力と制約を満たすかを確認する。
 tags:
   - name: action:配布
   - name: tool:npm

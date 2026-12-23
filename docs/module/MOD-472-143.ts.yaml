@@ -17,7 +17,9 @@ data_models:
         type: '(id: string, source: string) => Promise<{ svg: string }>'
         description: ソースを SVG の文字列にする。解釈できないソースは例外で拒否し、文書の `#d{id}` にエラーの図を残す
     refs:
-      - LIB-472-17#
+      - to: LIB-472-17
+        type: references
+        when: 型 `MermaidModule` を変えるときに、外部ライブラリ『mermaid』の使用方法と、採用しているバージョンの動作を確認する。
 constants:
   - name: embeddedMermaid
     title: 埋めた mermaid のモジュールの記録
@@ -77,10 +79,22 @@ functions:
       - MOD-472-183#functions[attachDiagrams]
       - MOD-472-159#functions[loadMermaidByLoader]
     refs:
-      - IF-472-35#constraints[mermaid の対象]
-      - IF-472-35#constraints[mermaid の読み込み]
-      - IF-472-35#constraints[mermaid を読み込めないとき]
-      - IF-655-1#constraints[mermaid の読み込み先の優先]
+      - to: IF-472-35
+        item: constraints[mermaid の対象]
+        type: requires
+        when: 関数 `attachMermaid` を変えるときに、インターフェース定義『文書を描く』の制約「mermaid の対象」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[mermaid の読み込み]
+        type: requires
+        when: 関数 `attachMermaid` を変えるときに、インターフェース定義『文書を描く』の制約「mermaid の読み込み」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[mermaid を読み込めないとき]
+        type: requires
+        when: 関数 `attachMermaid` を変えるときに、インターフェース定義『文書を描く』の制約「mermaid を読み込めないとき」を守っているかを確認する。
+      - to: IF-655-1
+        item: constraints[mermaid の読み込み先の優先]
+        type: requires
+        when: 関数 `attachMermaid` を変えるときに、インターフェース定義『部品のモジュールを指定する』の制約「mermaid の読み込み先の優先」を守っているかを確認する。
     test_setup:
       - name: mermaid のコードブロック
         description: '`render` で、front matter の `title` を持つ flowchart と `actor` を持つ sequenceDiagram の 2 つの mermaid のコードブロックを描いた要素（`src/index.css` を適用した Chromium のページ）'
@@ -193,9 +207,18 @@ functions:
       - MOD-472-145#functions[renderMermaidDiagram]
       - MOD-472-172#functions[renderDiagramFrame]
     refs:
-      - IF-472-35#constraints[mermaid の描き方]
-      - IF-472-35#constraints[mermaid のテーマ]
-      - IF-472-35#constraints[mermaid のノードのリンク]
+      - to: IF-472-35
+        item: constraints[mermaid の描き方]
+        type: requires
+        when: 関数 `drawMermaidDiagram` を変えるときに、インターフェース定義『文書を描く』の制約「mermaid の描き方」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[mermaid のテーマ]
+        type: requires
+        when: 関数 `drawMermaidDiagram` を変えるときに、インターフェース定義『文書を描く』の制約「mermaid のテーマ」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[mermaid のノードのリンク]
+        type: requires
+        when: 関数 `drawMermaidDiagram` を変えるときに、インターフェース定義『文書を描く』の制約「mermaid のノードのリンク」を守っているかを確認する。
     unit_tests:
       - name: test_draw_mermaid_diagram
         case: 正常
@@ -342,7 +365,10 @@ functions:
     callees:
       - MOD-472-214#functions[isAllowedUrl]
     refs:
-      - IF-472-35#constraints[mermaid のノードのリンク]
+      - to: IF-472-35
+        item: constraints[mermaid のノードのリンク]
+        type: requires
+        when: 関数 `finishMermaidNodeLinks` を変えるときに、インターフェース定義『文書を描く』の制約「mermaid のノードのリンク」を守っているかを確認する。
     unit_tests:
       - name: test_finish_mermaid_node_links
         case: 正常

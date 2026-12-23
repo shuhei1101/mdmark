@@ -170,7 +170,10 @@ functions:
     callees:
       - MOD-1037-1#functions[toSingleLineLabel]
 refs:
-  - IF-472-35#constraints[map の C4 図]
+  - to: IF-472-35
+    item: constraints[map の C4 図]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map の C4 図」を守っているかを確認する。
 lead: 'Mermaid の C4 の 5 種類の図の読み取りと構成図の入力への変換を受け持ち、map の C4 図の読み取りを変えるときに参照する。'
 tags:
   - name: topic:map

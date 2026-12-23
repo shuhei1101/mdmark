@@ -200,7 +200,10 @@ functions:
         mock: なし
         expected: '`page` が `{ toc: "fixed" }`、文書の先頭に `scheme` の `sepia` を挙げ `size` を挙げない記載の警告が 1 つ、`warnings` に `size` の `unknown_mark_arg` が 1 件'
     refs:
-      - IF-472-34#constraints[ページの設定のマーカー]
+      - to: IF-472-34
+        item: constraints[ページの設定のマーカー]
+        type: requires
+        when: 関数 `resolvePageSettings` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「ページの設定のマーカー」を守っているかを確認する。
     status: planned
   - name: dropMarks
     title: 残ったマーカーを取り除く

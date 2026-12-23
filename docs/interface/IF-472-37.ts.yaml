@@ -463,8 +463,12 @@ constraints:
   - item: 型の配布
     constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkIndex`・`MdmarkIndexRelated`・`MdmarkRelationType`・`MdmarkIndexIssue`'
 refs:
-  - SC-472-70#
-  - IF-472-31#
+  - to: SC-472-70
+    type: references
+    when: この設計書を変えるときに、シナリオ『索引と文書のずれを点検する』の手順と期待値に一致するかを確認する。
+  - to: IF-472-31
+    type: references
+    when: この設計書を変えるときに、インターフェース定義『参照の表を作る』と、共通の入出力と制約が矛盾しないかを確認する。
 test_file: tests/integration/lib/check-index.test.ts
 tags:
   - name: topic:索引

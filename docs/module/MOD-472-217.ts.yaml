@@ -20,7 +20,10 @@ functions:
       type: '{ body: string; content: string | undefined; endLine: number | undefined }'
       description: '`body` はフロントマターを空白にした Markdown、`content` はフロントマターの中身（行の間は `\n`）、`endLine` は閉じる行の 0 始まりの行番号（フロントマターが無ければ `content` と `endLine` は `undefined`）'
     refs:
-      - IF-472-34#constraints[フロントマター]
+      - to: IF-472-34
+        item: constraints[フロントマター]
+        type: requires
+        when: 関数 `splitFrontmatter` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「フロントマター」を守っているかを確認する。
     unit_tests:
       - name: test_split_frontmatter
         case: 正常

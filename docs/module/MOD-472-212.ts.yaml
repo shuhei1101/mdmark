@@ -40,7 +40,9 @@ functions:
       - MOD-472-304#functions[resolveConfig]
       - '#functions[renderDocument]'
     refs:
-      - IF-472-34#
+      - to: IF-472-34
+        type: requires
+        when: 関数 `render` を変えるときに、インターフェース定義『文書をHTML文字列にする』の入出力と制約を満たすかを確認する。
     unit_tests:
       - name: test_render
         case: 正常
@@ -148,7 +150,10 @@ functions:
       - MOD-472-304#functions[resolveConfig]
       - '#functions[renderDocument]'
     refs:
-      - IF-472-39#constraints[記法の点検]
+      - to: IF-472-39
+        item: constraints[記法の点検]
+        type: requires
+        when: 関数 `collectWarnings` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「記法の点検」を守っているかを確認する。
     unit_tests:
       - name: test_collect_warnings
         case: 正常

@@ -31,7 +31,10 @@ functions:
         mock: '`CSS.supports` を、`contain-intrinsic-inline-size` のみ `false` を返却する関数に差し替える'
         expected: '`false`'
     refs:
-      - CMP-472-61#notes
+      - to: CMP-472-61
+        item: notes
+        type: requires
+        when: 関数 `supportsPrintStack` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
   - name: printBreakColumns
     title: 印刷で折り返す列を決める
     container: src/table/table-print.interact.ts
@@ -91,7 +94,10 @@ functions:
         mock: なし
         expected: 位置が 2 のみ
     refs:
-      - CMP-472-61#notes
+      - to: CMP-472-61
+        item: notes
+        type: requires
+        when: 関数 `printBreakColumns` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
   - name: measurePrintWidth
     title: 印刷に必要な幅を測る
     container: src/table/table-print.interact.ts
@@ -143,8 +149,14 @@ functions:
         mock: なし
         expected: 測る前と後で、表を包む要素の class と、列ごとの `th` の `offsetWidth` が同じ
     refs:
-      - CMP-472-61#notes
-      - IF-472-35#constraints[印刷の表の幅]
+      - to: CMP-472-61
+        item: notes
+        type: requires
+        when: 関数 `measurePrintWidth` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
+      - to: IF-472-35
+        item: constraints[印刷の表の幅]
+        type: requires
+        when: 関数 `measurePrintWidth` を変えるときに、インターフェース定義『文書を描く』の制約「印刷の表の幅」を守っているかを確認する。
   - name: addPrintStackRules
     title: 並びの規則をルートに加える
     container: src/table/table-print.interact.ts
@@ -182,7 +194,10 @@ functions:
         mock: なし
         expected: 加えた後は 2 つ目が `(width < 923px)` の規則を持つ。取り除いた後は、ほかの 2 つが元の順で残る
     refs:
-      - CMP-472-61#notes
+      - to: CMP-472-61
+        item: notes
+        type: requires
+        when: 関数 `addPrintStackRules` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
   - name: attachTablePrint
     title: 印刷の前後で表の幅を決めて戻す
     container: src/table/table-print.interact.ts
@@ -272,8 +287,14 @@ functions:
         mock: なし
         expected: 一致した行の `display` が `grid`、ほかの 3 行が `none`
     refs:
-      - IF-472-35#constraints[印刷の表の幅]
-      - IF-793-1#constraints[印刷の表の幅]
+      - to: IF-472-35
+        item: constraints[印刷の表の幅]
+        type: requires
+        when: 関数 `attachTablePrint` を変えるときに、インターフェース定義『文書を描く』の制約「印刷の表の幅」を守っているかを確認する。
+      - to: IF-793-1
+        item: constraints[印刷の表の幅]
+        type: requires
+        when: 関数 `attachTablePrint` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「印刷の表の幅」を守っているかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

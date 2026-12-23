@@ -275,11 +275,23 @@ functions:
         mock: なし
         expected: 上の行の 2 つの高さが 42、下の行の 2 つの高さが 32
     refs:
-      - IF-472-35#constraints[map の軸と格子の配置の図の補足]
-      - IF-472-35#constraints[map の section の開閉と中へ入る]
+      - to: IF-472-35
+        item: constraints[map の軸と格子の配置の図の補足]
+        type: requires
+        when: 関数 `layoutAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map の軸と格子の配置の図の補足」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map の section の開閉と中へ入る]
+        type: requires
+        when: 関数 `layoutAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map の section の開閉と中へ入る」を守っているかを確認する。
 refs:
-  - IF-472-35#constraints[map のガントチャート]
-  - IF-472-35#constraints[map のブロック図]
+  - to: IF-472-35
+    item: constraints[map のガントチャート]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map のガントチャート」を守っているかを確認する。
+  - to: IF-472-35
+    item: constraints[map のブロック図]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map のブロック図」を守っているかを確認する。
 tags:
   - name: topic:map
   - name: topic:図

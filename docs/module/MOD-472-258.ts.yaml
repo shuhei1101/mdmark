@@ -232,7 +232,9 @@ functions:
         mock: '`buildDictionary` を呼んだ回数を数える（`vi.mock` で元の関数を包む）'
         expected: '`byDocument`・`targets` が文書を 1 つずつ照合した結果と等しく、`buildDictionary` が 3 回（共有の 2 組と `api`）'
     refs:
-      - IF-472-36#
+      - to: IF-472-36
+        type: requires
+        when: 関数 `collectMatches` を変えるときに、インターフェース定義『本文の参照を取り出す』の入出力と制約を満たすかを確認する。
   - name: embeddedHtmlMatches
     title: 埋め込んだ HTML の文字を照合する
     container: src/knowledge/matches.ts
@@ -310,7 +312,10 @@ functions:
     callees:
       - MOD-472-257#functions[findWords]
     refs:
-      - IF-472-36#constraints[照合する範囲]
+      - to: IF-472-36
+        item: constraints[照合する範囲]
+        type: requires
+        when: 関数 `mapTermMatches` を変えるときに、インターフェース定義『本文の参照を取り出す』の制約「照合する範囲」を守っているかを確認する。
     unit_tests:
       - name: test_map_term_matches
         case: 正常

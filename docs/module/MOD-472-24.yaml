@@ -98,9 +98,15 @@ notes:
         └── {部品}.part.stories.ts # 部品設計の states ごとのストーリー
     ```
 refs:
-  - IF-472-35#
-  - IF-472-34#
-  - IF-472-39#
+  - to: IF-472-35
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の入出力と制約を満たすかを確認する。
+  - to: IF-472-34
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書をHTML文字列にする』の入出力と制約を満たすかを確認する。
+  - to: IF-472-39
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『設定と索引を点検する』の入出力と制約を満たすかを確認する。
 tags:
   - name: topic:map
     main: true

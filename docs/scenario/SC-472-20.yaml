@@ -662,7 +662,9 @@ success_guarantee: 番号付きリストが番号と線でつないだ手順に�
 minimal_guarantee: 読み込めない記載方法の部品は、記載したとおりのリスト・コードブロックで描かれ、上に記載の警告が出る。
 test_file: tests/e2e/単一ユースケース/ステップ・ファイルツリー・バッジで本文を組む.spec.ts
 refs:
-  - SC-472-36#
+  - to: SC-472-36
+    type: references
+    when: この設計書を変えるときに、シナリオ『名前の色で表・バッジ・本文を強調する』の手順と期待値に矛盾しないかを確認する。
 tags:
   - name: topic:部品
     main: true

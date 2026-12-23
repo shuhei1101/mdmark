@@ -97,7 +97,10 @@ functions:
       - MOD-472-293#functions[splitKeys]
       - MOD-472-312#functions[isColorName]
     refs:
-      - IF-472-45#constraints[行内の記法]
+      - to: IF-472-45
+        item: constraints[行内の記法]
+        type: requires
+        when: 関数 `splitInlineMarks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「行内の記法」を守っているかを確認する。
     status: planned
   - name: inlinePlainText
     title: 行内の記法を描いた文字にする
@@ -124,7 +127,10 @@ functions:
         mock: なし
         expected: '` 完了  と [Ctrl]+[C]`'
     refs:
-      - IF-472-45#constraints[行内の記法]
+      - to: IF-472-45
+        item: constraints[行内の記法]
+        type: requires
+        when: 関数 `inlinePlainText` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「行内の記法」を守っているかを確認する。
     status: planned
 tags:
   - name: topic:バッジ

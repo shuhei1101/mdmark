@@ -24,7 +24,10 @@ functions:
     callees:
       - MOD-472-339#functions[renderFrontmatter]
     refs:
-      - IF-472-34#constraints[フロントマター]
+      - to: IF-472-34
+        item: constraints[フロントマター]
+        type: requires
+        when: 関数 `insertFrontmatter` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「フロントマター」を守っているかを確認する。
     unit_tests:
       - name: test_insert_frontmatter
         case: 正常

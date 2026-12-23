@@ -224,7 +224,10 @@ flows:
       - '`test.log` の Vitest の結合テストに `vscode/` のファイルと、`paths` に含まれないテストのファイルが無い'
       - '`paths` を `vscode/tests/integration` だけにした起動では、step「結合テストを回す」の結論が `skipped` で、step「VS Code 拡張機能の結合テストを回す」の結論が `success`'
     refs:
-      - SC-472-82#scenarios[正常シナリオ（結合テストの部分実行に VS Code 拡張機能の結合テストを含める）]
+      - to: SC-472-82
+        item: scenarios[正常シナリオ（結合テストの部分実行に VS Code 拡張機能の結合テストを含める）]
+        type: references
+        when: フロー「正常系（部分実行に VS Code 拡張機能の結合テストを含める）」を変えるときに、シナリオ『配布物をビルドして検査する』の「正常シナリオ（結合テストの部分実行に VS Code 拡張機能の結合テストを含める）」の手順と期待値に一致するかを確認する。
   - name: 異常系（テストの失敗・failure）
     summary: 層のテストが fail し、ログを成果物に上げてから失敗で終わる
     setup:
@@ -351,8 +354,14 @@ notes:
   確認の方法: フローは、テストのファイルを持たず、規約『Git フックと CI で動かすもの』の手順で作業ブランチのランナーを動かして確認する。
   止めた実行の結論: '排他（`cancel-in-progress: true`）で止めた実行の結論は `cancelled` になる。テスト実行方法の `run_runner` は、実行の結論（`conclusion`）が `success` の場合のみ成功とし、`cancelled` も失敗として終える。'
 refs:
-  - TP-472-1#layers[単体テスト（フロント）]
-  - TP-472-1#layers[結合テスト（フロント）]
+  - to: TP-472-1
+    item: layers[単体テスト（フロント）]
+    type: requires
+    when: この設計書を変えるときに、テスト実行方法のレイヤー「単体テスト（フロント）」の前提とコマンドに一致するかを確認する。
+  - to: TP-472-1
+    item: layers[結合テスト（フロント）]
+    type: requires
+    when: この設計書を変えるときに、テスト実行方法のレイヤー「結合テスト（フロント）」の前提とコマンドに一致するかを確認する。
 tags:
   - name: topic:テスト
     main: true

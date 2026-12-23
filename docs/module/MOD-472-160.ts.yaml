@@ -73,7 +73,9 @@ functions:
         mock: なし
         expected: 表の囲みの `data-sort-order` が `{"1":{"未着手":1,"進行中":2,"完了":3}}`
     refs:
-      - CMP-472-25#
+      - to: CMP-472-25
+        type: requires
+        when: 関数 `renderView` を変えるときに、部品設計『ビュー』が定める外観と動作を満たすかを確認する。
   - name: renderViewSwitch
     title: 切り替えの HTML
     container: src/views/view.part.ts

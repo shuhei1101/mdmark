@@ -20,7 +20,9 @@ functions:
       type: string
       description: 通知ブロックの HTML
     refs:
-      - CMP-472-35#
+      - to: CMP-472-35
+        type: requires
+        when: 関数 `renderMediaError` を変えるときに、部品設計『再生できない動画・音声の通知』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_render_media_error
         case: 正常

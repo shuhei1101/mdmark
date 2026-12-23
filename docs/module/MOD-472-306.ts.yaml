@@ -37,7 +37,10 @@ constants:
     summary: mermaid のコードブロックの一番外の要素に付ける属性。`mount` が図にする対象を見つけるのに使用する。`SYNTAX_ATTRIBUTE` と同じく mdmark が出した要素だけが持ち続ける
     value: '"data-mdmark-mermaid"'
     refs:
-      - IF-472-34#constraints[mermaid のコードブロック]
+      - to: IF-472-34
+        item: constraints[mermaid のコードブロック]
+        type: requires
+        when: 定数 `MERMAID_ATTRIBUTE` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「mermaid のコードブロック」を守っているかを確認する。
     status: planned
 functions:
   - name: renderCodeBlock
@@ -319,7 +322,10 @@ functions:
         mock: なし
         expected: 1 つ目は `mdmark-code-lang-name` が `text` で `mdmark-code-copy` を持つ。2 つ目は `mdmark-code-lang` を持たず `mdmark-code-copy` だけを持つ
     refs:
-      - IF-472-35#constraints[ファイルツリーの開閉とコピー]
+      - to: IF-472-35
+        item: constraints[ファイルツリーの開閉とコピー]
+        type: requires
+        when: 関数 `renderCodeBar` を変えるときに、インターフェース定義『文書を描く』の制約「ファイルツリーの開閉とコピー」を守っているかを確認する。
     status: planned
   - name: renderCodeWrapToggle
     title: 折り返しのボタンを描く

@@ -182,7 +182,10 @@ constants:
     summary: このバージョンが知っている機能とその既定。機能を作る Issue は `FEATURE_DEFINITIONS` に行を追加する
     value: '`featureDefaults()`（[syntax-definitions.ts](id:MOD-472-373#functions[featureDefaults])）の値'
     refs:
-      - CFG-472-3#settings[features.print]
+      - to: CFG-472-3
+        item: settings[features.print]
+        type: requires
+        when: 定数 `DEFAULT_FEATURES` を変えるときに、設定の設計書『ライブラリ本体』の設定 `features.print` と、キー・既定・許す値が一致するかを確認する。
   - name: DEFAULT_LIBRARIES
     title: 既定の対応表
     container: src/config.ts
@@ -199,7 +202,10 @@ constants:
     summary: 設定の `syntax.url` が無いときに読み込む highlight.js の `es/` フォルダの URL。バージョンを固定する
     value: '"https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/es/"'
     refs:
-      - CFG-472-3#settings[syntax.url]
+      - to: CFG-472-3
+        item: settings[syntax.url]
+        type: requires
+        when: 定数 `DEFAULT_SYNTAX_URL` を変えるときに、設定の設計書『ライブラリ本体』の設定 `syntax.url` と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: COLOR_THEMES
     title: 選べるテーマ
@@ -207,7 +213,10 @@ constants:
     summary: mdmark に入れた配色のテーマの名前の並び。`resolveConfig`・CLI の点検と書き出しの警告が照らす
     value: '["dev-swiss", "theme-paper", "theme-slate", "theme-contrast"] as const'
     refs:
-      - CFG-472-3#settings[colorTheme]
+      - to: CFG-472-3
+        item: settings[colorTheme]
+        type: requires
+        when: 定数 `COLOR_THEMES` を変えるときに、設定の設計書『ライブラリ本体』の設定 `colorTheme` と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: DEFAULT_COLOR_THEME
     title: 既定のテーマ
@@ -221,7 +230,10 @@ constants:
     summary: 配色の明暗の値の並び。`resolveConfig`・page のマーカーの読み取り・CLI の点検が照らす
     value: '["light", "dark", "auto"] as const'
     refs:
-      - CFG-472-3#settings[colorScheme]
+      - to: CFG-472-3
+        item: settings[colorScheme]
+        type: requires
+        when: 定数 `COLOR_SCHEMES` を変えるときに、設定の設計書『ライブラリ本体』の設定 `colorScheme` と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: DEFAULT_COLOR_SCHEME
     title: 既定の明暗
@@ -235,7 +247,10 @@ constants:
     summary: 設定の `labels.paramCopy` が空でない文字列でないときの部品の文言
     value: '{ paramCopy: "今の値を写す" }'
     refs:
-      - CFG-472-3#settings[labels.paramCopy]
+      - to: CFG-472-3
+        item: settings[labels.paramCopy]
+        type: requires
+        when: 定数 `DEFAULT_LABELS` を変えるときに、設定の設計書『ライブラリ本体』の設定 `labels.paramCopy` と、キー・既定・許す値が一致するかを確認する。
     status: implemented
   - name: DEFAULT_MERMAID_URL
     title: mermaid の既定の読み込み先
@@ -243,8 +258,13 @@ constants:
     summary: 設定の `mermaid.url` が無いときに読み込む mermaid の ES モジュールの URL。バージョンを固定する
     value: '"https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs"'
     refs:
-      - CFG-472-3#settings[mermaid.url]
-      - LIB-472-17#
+      - to: CFG-472-3
+        item: settings[mermaid.url]
+        type: requires
+        when: 定数 `DEFAULT_MERMAID_URL` を変えるときに、設定の設計書『ライブラリ本体』の設定 `mermaid.url` と、キー・既定・許す値が一致するかを確認する。
+      - to: LIB-472-17
+        type: references
+        when: 定数 `DEFAULT_MERMAID_URL` を変えるときに、外部ライブラリ『mermaid』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
   - name: MERMAID_THEMES
     title: 選べる mermaid のテーマ
@@ -252,7 +272,10 @@ constants:
     summary: '`MermaidTheme` の値の並び。`resolveConfig` が照らす'
     value: '["mdmark", "default", "neutral", "dark", "forest", "base"] as const'
     refs:
-      - CFG-472-3#settings[mermaid.theme]
+      - to: CFG-472-3
+        item: settings[mermaid.theme]
+        type: requires
+        when: 定数 `MERMAID_THEMES` を変えるときに、設定の設計書『ライブラリ本体』の設定 `mermaid.theme` と、キー・既定・許す値が一致するかを確認する。
     status: planned
   - name: DEFAULT_HTML_SCRIPTS_URL
     title: 範囲のスクリプトの変換のライブラリの既定の読み込み先
@@ -260,8 +283,13 @@ constants:
     summary: 設定の `html-scripts.url` が無いときに読み込む @babel/standalone の ES モジュールの URL。バージョンを固定する
     value: '"https://cdn.jsdelivr.net/npm/@babel/standalone@8.1.1/+esm"'
     refs:
-      - CFG-472-3#settings[html-scripts.url]
-      - LIB-472-6#
+      - to: CFG-472-3
+        item: settings[html-scripts.url]
+        type: requires
+        when: 定数 `DEFAULT_HTML_SCRIPTS_URL` を変えるときに、設定の設計書『ライブラリ本体』の設定 `html-scripts.url` と、キー・既定・許す値が一致するかを確認する。
+      - to: LIB-472-6
+        type: references
+        when: 定数 `DEFAULT_HTML_SCRIPTS_URL` を変えるときに、外部ライブラリ『@babel/standalone』の使用方法と、採用しているバージョンの動作を確認する。
     status: planned
   - name: MAP_SHAPES
     title: mapのノードの形状
@@ -293,12 +321,21 @@ constants:
     summary: 設定とページの設定の `media.width`・`media.max-height` が合うべき書式（`1%` 〜 `100%` の整数の %）
     value: /^(?:100|[1-9][0-9]?)%$/
     refs:
-      - CFG-472-3#settings[media.width]
-      - CFG-472-3#settings[media.max-height]
+      - to: CFG-472-3
+        item: settings[media.width]
+        type: requires
+        when: 定数 `MEDIA_PERCENT_PATTERN` を変えるときに、設定の設計書『ライブラリ本体』の設定 `media.width` と、キー・既定・許す値が一致するかを確認する。
+      - to: CFG-472-3
+        item: settings[media.max-height]
+        type: requires
+        when: 定数 `MEDIA_PERCENT_PATTERN` を変えるときに、設定の設計書『ライブラリ本体』の設定 `media.max-height` と、キー・既定・許す値が一致するかを確認する。
   - container: src/config.ts
     name: DEFAULT_MEDIA_MAX_HEIGHT
     refs:
-      - CFG-472-3#settings[media.max-height]
+      - to: CFG-472-3
+        item: settings[media.max-height]
+        type: requires
+        when: 定数 `DEFAULT_MEDIA_MAX_HEIGHT` を変えるときに、設定の設計書『ライブラリ本体』の設定 `media.max-height` と、キー・既定・許す値が一致するかを確認する。
     summary: 設定の `media.max-height` の既定。この値のときは描いた HTML に配置せず、CSS の既定 `80dvh` に任せる
     title: 動画と画像の高さの上限の既定
     value: '"80%"'
@@ -310,7 +347,10 @@ constants:
     description: 全てのキーを `true` にしたオブジェクトに `satisfies Record<keyof MdmarkConfig, true>` を付け、その `Object.keys` を値にする。`MdmarkConfig` にキーを追加してこの一覧に追加しないときと、`MdmarkConfig` に無いキーを並べたときは、型の検査が失敗する。VS Code 拡張機能が `mount` に指定するキーを導く元にする
     value: '["features", "libraries", "tooltips", "syntax", "assets", "side-toc", "media", "code", "table", "colorTheme", "colorScheme", "labels", "html-scripts", "mermaid", "map"]'
     refs:
-      - IF-472-21#constraints[設定の取り出し方]
+      - to: IF-472-21
+        item: constraints[設定の取り出し方]
+        type: requires
+        when: 定数 `MDMARK_CONFIG_KEYS` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「設定の取り出し方」を守っているかを確認する。
 functions:
   - name: resolveConfig
     title: 設定に既定を適用する
@@ -495,7 +535,10 @@ functions:
         mock: なし
         expected: 1 つ目は `colorScheme` が `light`・`colorTheme` が `theme-paper`・`sideToc.mode` が `fixed`。2 つ目は設定と同じ値。指定した設定は変わらない
     refs:
-      - IF-472-35#constraints[ページの設定のマーカー]
+      - to: IF-472-35
+        item: constraints[ページの設定のマーカー]
+        type: requires
+        when: 関数 `applyPageSettings` を変えるときに、インターフェース定義『文書を描く』の制約「ページの設定のマーカー」を守っているかを確認する。
     status: planned
   - name: resolveMapConfig
     title: mapの設定に既定を適用する

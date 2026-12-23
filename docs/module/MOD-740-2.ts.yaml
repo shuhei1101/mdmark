@@ -69,7 +69,9 @@ functions:
         mock: なし
         expected: '`data-id="read"` の項目が `aria-expanded="false"` と `tabindex="0"` を持ち、子の `role="group"` が `hidden`'
 refs:
-  - CMP-740-1#
+  - to: CMP-740-1
+    type: requires
+    when: この設計書を変えるときに、部品設計『mapの一覧』が定める外観と動作を満たすかを確認する。
 tags:
   - name: topic:map
   - name: topic:一覧

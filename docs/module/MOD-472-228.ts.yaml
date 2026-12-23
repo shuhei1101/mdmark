@@ -571,12 +571,30 @@ functions:
         mock: なし
         expected: 付けた直後は `上期`・`下期` の `colSpan` が 1、表示した後は 2
     refs:
-      - IF-472-35#flows[正常系（列の表示を通知する）]
-      - MOD-472-218#functions[computeTotal]
-      - MOD-472-218#functions[tableToTsv]
-      - MOD-583-17#functions[rowIdFromHash]
-      - MOD-472-315#functions[renderTotalRows]
-      - MOD-472-315#functions[renderTableMenu]
+      - to: IF-472-35
+        item: constraints[列の表示の通知]
+        type: requires
+        when: 関数 `attachTables` を変えるときに、インターフェース定義『文書を描く』の制約「列の表示の通知」を守っているかを確認する。
+      - to: MOD-472-218
+        item: functions[computeTotal]
+        type: references
+        when: 関数 `attachTables` を変えるときに、モジュール構成『table.logic.ts』の関数 `computeTotal` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-218
+        item: functions[tableToTsv]
+        type: references
+        when: 関数 `attachTables` を変えるときに、モジュール構成『table.logic.ts』の関数 `tableToTsv` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-583-17
+        item: functions[rowIdFromHash]
+        type: references
+        when: 関数 `attachTables` を変えるときに、モジュール構成『row-hash.logic.ts』の関数 `rowIdFromHash` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-315
+        item: functions[renderTotalRows]
+        type: references
+        when: 関数 `attachTables` を変えるときに、モジュール構成『table.part.ts』の関数 `renderTotalRows` の引数・戻り値と矛盾しないかを確認する。
+      - to: MOD-472-315
+        item: functions[renderTableMenu]
+        type: references
+        when: 関数 `attachTables` を変えるときに、モジュール構成『table.part.ts』の関数 `renderTableMenu` の引数・戻り値と矛盾しないかを確認する。
   - name: captureTableState
     title: 表の操作の状態を記録する
     container: src/table/table.interact.ts
@@ -617,7 +635,10 @@ functions:
         mock: なし（ブラウザ）
         expected: '`page` が `2`。ページの操作を持たない表は `1`'
     refs:
-      - IF-793-1#constraints[描き直し]
+      - to: IF-793-1
+        item: constraints[描き直し]
+        type: requires
+        when: 関数 `captureTableState` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「描き直し」を守っているかを確認する。
   - name: restoreTableState
     title: 表の操作の状態を戻す
     container: src/table/table.interact.ts
@@ -666,7 +687,10 @@ functions:
         mock: なし（ブラウザ）
         expected: 1 つ目は並べ替えた順の 3・4 行目だけが `is-page-hidden` を持たず `2 / 3`、2 つ目は 5 行目だけで `3 / 3`。`onStateChange` は呼ばれない
     refs:
-      - IF-793-1#constraints[描き直し]
+      - to: IF-793-1
+        item: constraints[描き直し]
+        type: requires
+        when: 関数 `restoreTableState` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「描き直し」を守っているかを確認する。
   - name: placeTableMenuButton
     title: 表のメニューのボタンの位置を合わせる
     container: src/table/table.interact.ts
@@ -754,8 +778,14 @@ functions:
         mock: なし（ブラウザ）
         expected: '`false` で、ページも `onStateChange` の回数も変わらない'
     refs:
-      - IF-793-1#constraints[ページで区切る]
-      - IF-793-1#flows[正常系（別のページの行へフォーカスを移す）]
+      - to: IF-793-1
+        item: constraints[ページで区切る]
+        type: requires
+        when: 関数 `revealTableRow` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「ページで区切る」を守っているかを確認する。
+      - to: IF-793-1
+        item: flows[正常系（別のページの行へフォーカスを移す）]
+        type: requires
+        when: 関数 `revealTableRow` を変えるときに、インターフェース定義『表をカスタム要素で描く』のフロー「正常系（別のページの行へフォーカスを移す）」の手順と期待値を満たすかを確認する。
   - name: replaceTableRows
     title: アプリが行を処理する表の行を代入し直す
     container: src/table/table.interact.ts
@@ -779,8 +809,14 @@ functions:
       description: 置き換えたか（`app` で付けた表でなければ `false`）
     side_effects: 表の本文の行・件数・ページの操作・列の幅を書き換える
     refs:
-      - IF-793-1#constraints[行を代入し直したときの表示の維持]
-      - IF-793-1#constraints[アプリが行を処理する表]
+      - to: IF-793-1
+        item: constraints[行を代入し直したときの表示の維持]
+        type: requires
+        when: 関数 `replaceTableRows` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行を代入し直したときの表示の維持」を守っているかを確認する。
+      - to: IF-793-1
+        item: constraints[アプリが行を処理する表]
+        type: requires
+        when: 関数 `replaceTableRows` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「アプリが行を処理する表」を守っているかを確認する。
     unit_tests:
       - name: test_replace_table_rows
         case: 正常

@@ -26,7 +26,9 @@ functions:
     callees:
       - 'MOD-472-313#functions[escapeHtml]'
     refs:
-      - CMP-472-36#
+      - to: CMP-472-36
+        type: requires
+        when: 関数 `renderMedia` を変えるときに、部品設計『動画と音声』が定める外観と動作を満たすかを確認する。
     unit_tests:
       - name: test_render_media
         case: 正常
@@ -75,8 +77,13 @@ functions:
       - MOD-472-313#functions[escapeHtml]
       - MOD-472-180#functions[iconSvg]
     refs:
-      - CMP-472-36#
-      - IF-472-34#constraints[動画と音声の再生のボタン]
+      - to: CMP-472-36
+        type: requires
+        when: 関数 `renderMediaOpener` を変えるときに、部品設計『動画と音声』が定める外観と動作を満たすかを確認する。
+      - to: IF-472-34
+        item: constraints[動画と音声の再生のボタン]
+        type: requires
+        when: 関数 `renderMediaOpener` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「動画と音声の再生のボタン」を守っているかを確認する。
     unit_tests:
       - name: test_render_media_opener
         case: 正常

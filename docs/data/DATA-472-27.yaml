@@ -4,10 +4,13 @@ title: 'データ: ステップ'
 lead: ステップのマーカー 1 つの設定。
 datastore: JSON
 fields:
-- key: collapse
-  title: 共通のオブジェクトの折り畳み
-  type: object
-  description: 共通のオブジェクトの折り畳み
-  example: '{"open": false}'
+  - key: collapse
+    title: 共通のオブジェクトの折り畳み
+    type: object
+    description: 共通のオブジェクトの折り畳み
+    example: '{"open": false}'
 refs:
-- ER-477-4#tables[steps]
+  - to: ER-477-4
+    item: tables[steps]
+    type: references
+    when: この設計書を変えるときに、ER 図『ステップのマーカーの設定』のテーブル「steps」と、同じ意味のキーの名前・型が一致するかを確認する。

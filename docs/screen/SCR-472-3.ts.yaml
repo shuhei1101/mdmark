@@ -89,7 +89,7 @@ elements:
     reason: 確認ログの決定（狭い幅は帯のボタンで一覧のパネルを重ねて開く、`<dialog>` のため Firefox の下限を 98 に上げる）
     status: planned
     close:
-      outside_click: true
+      outside_click: close
       escape: close
     initial_focus: 開いている文書の行
     return_focus: 文書の一覧を開くボタン

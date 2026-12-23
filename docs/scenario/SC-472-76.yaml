@@ -180,7 +180,10 @@ scenarios:
       - 外への要求が 0 件
     test: test_normal_when_theme_selected
     refs:
-      - SC-472-26#scenarios[正常シナリオ（ダークの配色）]
+      - to: SC-472-26
+        item: scenarios[正常シナリオ（ダークの配色）]
+        type: references
+        when: シナリオ「正常シナリオ（テーマを選ぶ）」を変えるときに、シナリオ『テーマを選ぶ』の「正常シナリオ（ダークの配色）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（画像・動画・音声を埋める）
     setup:
       - name: まとめる文書と画像・動画・音声のファイル
@@ -275,7 +278,10 @@ scenarios:
       - 外への要求が 0 件
     test: test_normal_when_footnotes
     refs:
-      - SC-472-71#scenarios[正常シナリオ（末尾の一覧から本文へ戻る）]
+      - to: SC-472-71
+        item: scenarios[正常シナリオ（末尾の一覧から本文へ戻る）]
+        type: references
+        when: シナリオ「正常シナリオ（脚注を持つ文書）」を変えるときに、シナリオ『脚注を確認する』の「正常シナリオ（末尾の一覧から本文へ戻る）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（注記を持つ文書）
     setup:
       - name: 注記を持つ文書群
@@ -308,7 +314,10 @@ scenarios:
       - 外への要求が 0 件
     test: test_normal_when_annotations
     refs:
-      - SC-472-96#scenarios[正常シナリオ（末尾の一覧と行き来する）]
+      - to: SC-472-96
+        item: scenarios[正常シナリオ（末尾の一覧と行き来する）]
+        type: references
+        when: シナリオ「正常シナリオ（注記を持つ文書）」を変えるときに、シナリオ『注記を確認する』の「正常シナリオ（末尾の一覧と行き来する）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（範囲のスクリプトと CSS）
     setup:
       - name: 範囲のスクリプトを持つ文書
@@ -438,7 +447,10 @@ scenarios:
       - 本文のリンクで `guide.md` へ移り、戻るリンクとブラウザの戻るで `mdmark-intro.md` へ戻れる
     test: test_normal_when_traces_hidden
     refs:
-      - SC-472-56#scenarios[正常シナリオ（mdmark を使用していることを隠す）]
+      - to: SC-472-56
+        item: scenarios[正常シナリオ（mdmark を使用していることを隠す）]
+        type: references
+        when: シナリオ「正常シナリオ（mdmark を使用していることを隠す）」を変えるときに、シナリオ『文書をHTMLに書き出す』の「正常シナリオ（mdmark を使用していることを隠す）」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（隠さない書き出しを指定する）
     setup:
       - name: mdmark の名前を持つ文書群

@@ -162,8 +162,13 @@ functions:
         mock: '`HTMLCanvasElement.prototype.toBlob` を `null` を渡す関数に差し替える'
         expected: 保存の `a` が押されず、要素が開いたまま `role="status"` に PNG にできない旨の文がある
 refs:
-  - IF-472-35#constraints[map の図の書き出し]
-  - CMP-472-39#
+  - to: IF-472-35
+    item: constraints[map の図の書き出し]
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『文書を描く』の制約「map の図の書き出し」を守っているかを確認する。
+  - to: CMP-472-39
+    type: requires
+    when: この設計書を変えるときに、部品設計『図の枠』が定める外観と動作を満たすかを確認する。
 tags:
   - name: topic:map
   - name: topic:書き出し

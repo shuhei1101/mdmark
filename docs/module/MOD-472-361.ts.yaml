@@ -94,7 +94,9 @@ functions:
       - MOD-472-201#functions[extensionFor]
       - MOD-472-279#functions[splitHeadingName]
     refs:
-      - IF-472-48#
+      - to: IF-472-48
+        type: requires
+        when: 関数 `toPureMarkdown` を変えるときに、インターフェース定義『文書を純粋なMarkdownにする』の入出力と制約を満たすかを確認する。
     unit_tests:
       - name: test_to_pure_markdown
         case: 正常

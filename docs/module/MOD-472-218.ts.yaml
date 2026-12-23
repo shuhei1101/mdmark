@@ -55,7 +55,10 @@ constants:
     summary: 改行で分けた 1 行がこの文字数（コードポイントの数）以上のセルを持つ列を長文の列にする
     value: '20'
     refs:
-      - CMP-472-61#notes
+      - to: CMP-472-61
+        item: notes
+        type: requires
+        when: 定数 `LONG_COLUMN_CHARS` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
     status: planned
   - name: DEFAULT_LONG_COLUMN_MIN_EM
     title: 長文の列の最小の幅の既定
@@ -63,7 +66,10 @@ constants:
     summary: 設定の `table.long_column_min` が無いか読み込めないときの、長文の列の最小の幅（em）
     value: '45'
     refs:
-      - IF-472-35#request[config.table.long_column_min]
+      - to: IF-472-35
+        item: request[config.table.long_column_min]
+        type: requires
+        when: 定数 `DEFAULT_LONG_COLUMN_MIN_EM` を変えるときに、インターフェース定義『文書を描く』の入力 `config.table.long_column_min` と、名前・型・必須の指定が一致するかを確認する。
     status: planned
   - name: DEFAULT_TABLE_PIN_MODE
     title: 表のピン止めの動きの既定
@@ -71,14 +77,20 @@ constants:
     summary: 設定の `table.pin` が `through` でないときと、表の部品に `pinMode` を省いたときのピン止めの動き（`TablePinMode`）。`resolveConfig`・`table.part.ts`・`mdmark-table.element.ts` がこの値を参照する
     value: '"each"'
     refs:
-      - CFG-472-3#settings[table.pin]
+      - to: CFG-472-3
+        item: settings[table.pin]
+        type: requires
+        when: 定数 `DEFAULT_TABLE_PIN_MODE` を変えるときに、設定の設計書『ライブラリ本体』の設定 `table.pin` と、キー・既定・許す値が一致するかを確認する。
   - name: DEFAULT_COLUMN_MAX_RATIO
     title: 1 列の幅の上限の割合の既定
     container: src/table/table.logic.ts
     summary: 設定の `table.column_max_ratio` が無いか読み込めないときの、1 列の幅の上限を決める割合
     value: '0.8'
     refs:
-      - IF-472-35#request[config.table.column_max_ratio]
+      - to: IF-472-35
+        item: request[config.table.column_max_ratio]
+        type: requires
+        when: 定数 `DEFAULT_COLUMN_MAX_RATIO` を変えるときに、インターフェース定義『文書を描く』の入力 `config.table.column_max_ratio` と、名前・型・必須の指定が一致するかを確認する。
 functions:
   - name: compareCells
     title: セルを比べる
@@ -932,8 +944,14 @@ functions:
         mock: なし
         expected: '`page` 9 は `{ page: 3, pages: 3, first: 5, last: 5 }`、`0` は `page` が `1`。`total` 0 は `{ page: 1, pages: 1, first: 0, last: 0 }`'
     refs:
-      - IF-793-1#constraints[ページで区切る]
-      - CMP-472-61#args[pager]
+      - to: IF-793-1
+        item: constraints[ページで区切る]
+        type: requires
+        when: 関数 `tablePageRange` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「ページで区切る」を守っているかを確認する。
+      - to: CMP-472-61
+        item: args[pager]
+        type: requires
+        when: 関数 `tablePageRange` を変えるときに、部品設計『表』の引数 `pager` が定める外観と動作を満たすかを確認する。
   - name: leftMergeSpans
     title: 横に結合した範囲を表示している列の並びで分ける
     container: src/table/table.logic.ts

@@ -15,7 +15,10 @@ fields:
     description: 共通のオブジェクトの折り畳み。`collapse.title` を省いたときの既定の見出しは `比較（{2 つの文の名前を・で並べたもの}）`
     example: '{"open": true}'
 refs:
-  - ER-928-1#tables[compare]
+  - to: ER-928-1
+    item: tables[compare]
+    type: references
+    when: この設計書を変えるときに、ER 図『2 つの文を比べるマーカーの設定』のテーブル「compare」と、同じ意味のキーの名前・型が一致するかを確認する。
 tags:
   - name: topic:差分
     main: true

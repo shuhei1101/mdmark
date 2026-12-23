@@ -4,11 +4,14 @@ title: 'データ: 行の詳細'
 lead: 行の詳細のマーカー 1 つの設定。
 datastore: JSON
 fields:
-- key: at
-  title: 詳細を付ける行の位置
-  type: int
-  description: 詳細を付ける行の位置。見出し行を除いて 1 から数える
-  required: true
-  example: '3'
+  - key: at
+    title: 詳細を付ける行の位置
+    type: int
+    description: 詳細を付ける行の位置。見出し行を除いて 1 から数える
+    required: true
+    example: '3'
 refs:
-- ER-477-10#tables[row_detail]
+  - to: ER-477-10
+    item: tables[row_detail]
+    type: references
+    when: この設計書を変えるときに、ER 図『行の詳細のマーカーの設定』のテーブル「row_detail」と、同じ意味のキーの名前・型が一致するかを確認する。

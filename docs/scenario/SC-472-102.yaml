@@ -167,8 +167,12 @@ scenarios:
       - ボタンを押してからコピーしたことが出るまでの外への要求が 0 件
     test: test_normal_when_exported_html
 refs:
-  - SC-472-101#
-  - SC-472-13#
+  - to: SC-472-101
+    type: references
+    when: この設計書を変えるときに、シナリオ『文書をMarkdownに書き出す』の手順と期待値に矛盾しないかを確認する。
+  - to: SC-472-13
+    type: references
+    when: この設計書を変えるときに、シナリオ『まとめたHTMLで文書を行き来する』の手順と期待値に矛盾しないかを確認する。
 test_file: tests/e2e/単一ユースケース/ビュワーからMarkdownでコピー・エクスポートする.spec.ts
 tags:
   - name: topic:書き出し

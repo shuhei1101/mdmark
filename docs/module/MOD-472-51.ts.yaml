@@ -11,7 +11,10 @@ constants:
     summary: 待ち受けるアドレス
     value: 127.0.0.1
     refs:
-      - IF-472-4#constraints[待ち受けるアドレス]
+      - to: IF-472-4
+        item: constraints[待ち受けるアドレス]
+        type: requires
+        when: 定数 `LISTEN_HOST` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の制約「待ち受けるアドレス」を守っているかを確認する。
     status: planned
   - name: MCP_PATH
     title: MCP のパス
@@ -20,7 +23,10 @@ constants:
     summary: MCP の要求を受けるパス
     value: /mcp
     refs:
-      - IF-472-4#constraints[パス]
+      - to: IF-472-4
+        item: constraints[パス]
+        type: requires
+        when: 定数 `MCP_PATH` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の制約「パス」を守っているかを確認する。
     status: planned
   - name: PORT_IN_USE_MESSAGE
     title: ポートが使用されているときの文
@@ -29,7 +35,10 @@ constants:
     summary: 待ち受けるポートを別のプロセスが使用しているときに標準エラーに書き込む文。`{port}` をポートに置き換える
     value: ポート {port} は別のプロセスが使用しています。mdmark serve が既に起動しているなら、そのまま使用できます。別のポートで動かすときは、~/.claude/settings.json の env と mdmark serve を起動する環境の両方に同じ MDMARK_PORT を設定してください。
     refs:
-      - IF-472-4#exceptions[なし（ポートが使用されている・終了コード 1）]
+      - to: IF-472-4
+        item: exceptions[なし（ポートが使用されている・終了コード 1）]
+        type: requires
+        when: 定数 `PORT_IN_USE_MESSAGE` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の例外「なし（ポートが使用されている・終了コード 1）」の条件とメッセージに合うかを確認する。
     status: planned
 functions:
   - name: routeRequest
@@ -81,7 +90,10 @@ functions:
       - LIB-472-2#catalogs[API].entries[hostHeaderValidationResponse]
       - LIB-472-2#catalogs[API].entries[originValidationResponse]
     refs:
-      - IF-472-4#constraints[パス]
+      - to: IF-472-4
+        item: constraints[パス]
+        type: requires
+        when: 関数 `routeRequest` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の制約「パス」を守っているかを確認する。
     status: planned
   - name: toRequest
     title: 要求を変換する
@@ -187,7 +199,9 @@ functions:
       - LIB-472-2#catalogs[API].entries[createMcpHandler]
       - MOD-472-7#functions[readSessionName]
     refs:
-      - IF-472-4#
+      - to: IF-472-4
+        type: requires
+        when: 関数 `runServe` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の入出力と制約を満たすかを確認する。
     status: planned
 lead: '常駐サーバーの HTTP の待ち受け・ポートの読み取り・要求と応答の変換を受け持ち、常駐サーバーの待ち受けを変えるときに参照する。'
 tags:

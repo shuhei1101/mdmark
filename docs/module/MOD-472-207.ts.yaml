@@ -121,7 +121,10 @@ functions:
         mock: '`importModule` と `fetchHead` は reject する'
         expected: '`{ node: undefined, notFound: false }`'
     refs:
-      - IF-797-2#exceptions[なし（記載の警告・Lucide に無いアイコンの名前）]
+      - to: IF-797-2
+        item: exceptions[なし（記載の警告・Lucide に無いアイコンの名前）]
+        type: requires
+        when: 関数 `findIconNode` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の例外「なし（記載の警告・Lucide に無いアイコンの名前）」の条件とメッセージに合うかを確認する。
   - name: missingIconMessage
     title: Lucide に無いアイコンの名前の警告の文
     container: src/inline-icons.ts
@@ -144,7 +147,10 @@ functions:
         mock: なし
         expected: '`の `no-such-icon` は Lucide に無いアイコンの名前です。` で始まる'
     refs:
-      - IF-797-2#exceptions[なし（記載の警告・Lucide に無いアイコンの名前）]
+      - to: IF-797-2
+        item: exceptions[なし（記載の警告・Lucide に無いアイコンの名前）]
+        type: requires
+        when: 関数 `missingIconMessage` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の例外「なし（記載の警告・Lucide に無いアイコンの名前）」の条件とメッセージに合うかを確認する。
 lead: 'まとめていない名前のアイコンの jsDelivr からの読み込みを受け持ち、アイコンの読み込みを変えるときに参照する。'
 tags:
   - name: topic:アイコン

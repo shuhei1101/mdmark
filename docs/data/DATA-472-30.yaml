@@ -4,10 +4,13 @@ title: 'データ: セクションの開閉'
 lead: セクションの開閉のマーカー 1 つの設定。
 datastore: JSON
 fields:
-- key: open
-  title: セクションを開いた状態で始めるか
-  type: bool
-  description: セクションを開いた状態で始めるか。省くと `true`
-  example: 'false'
+  - key: open
+    title: セクションを開いた状態で始めるか
+    type: bool
+    description: セクションを開いた状態で始めるか。省くと `true`
+    example: 'false'
 refs:
-- ER-477-7#tables[section]
+  - to: ER-477-7
+    item: tables[section]
+    type: references
+    when: この設計書を変えるときに、ER 図『セクションの開閉のマーカーの設定』のテーブル「section」と、同じ意味のキーの名前・型が一致するかを確認する。

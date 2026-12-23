@@ -33,7 +33,10 @@ functions:
         mock: なし
         expected: どちらも `undefined`
     refs:
-      - IF-472-22#constraints[差分ビューの判定]
+      - to: IF-472-22
+        item: constraints[差分ビューの判定]
+        type: requires
+        when: 関数 `pickDiffTarget` を変えるときに、インターフェース定義『プレビューを開く』の制約「差分ビューの判定」を守っているかを確認する。
     status: planned
   - name: panelKey
     title: パネルのキーを組む
@@ -58,7 +61,10 @@ functions:
         mock: なし
         expected: '`diff:git:/a.md|file:///a.md`'
     refs:
-      - IF-472-22#constraints[差分のパネル]
+      - to: IF-472-22
+        item: constraints[差分のパネル]
+        type: requires
+        when: 関数 `panelKey` を変えるときに、インターフェース定義『プレビューを開く』の制約「差分のパネル」を守っているかを確認する。
 lead: '差分ビューの対象とパネルのキーの決定を受け持ち、差分ビューのプレビューを変えるときに参照する。'
 tags:
   - name: topic:差分

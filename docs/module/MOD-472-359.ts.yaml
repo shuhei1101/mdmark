@@ -36,8 +36,14 @@ constants:
         value: '`src/index.css` の既定のテーマの値'
         description: 色の無いバッジの面と文字の色。`css` は `--mdmark-color-surface`・`--mdmark-color-text`
     refs:
-      - IF-472-45#constraints[色]
-      - IF-472-46#constraints[背景の帯]
+      - to: IF-472-45
+        item: constraints[色]
+        type: requires
+        when: 定数 `STYLE_COLORS` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「色」を守っているかを確認する。
+      - to: IF-472-46
+        item: constraints[背景の帯]
+        type: requires
+        when: 定数 `STYLE_COLORS` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の制約「背景の帯」を守っているかを確認する。
     status: planned
 functions:
   - name: styleColor

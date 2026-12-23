@@ -12,8 +12,14 @@ constants:
     summary: 1 回の TCP の接続を待つ上限
     value: '1000'
     refs:
-      - IF-472-11#constraints[ポートの確認]
-      - IF-472-6#constraints[待ち]
+      - to: IF-472-11
+        item: constraints[ポートの確認]
+        type: requires
+        when: 定数 `CONNECT_TIMEOUT_MS` を変えるときに、インターフェース定義『端末の状態を調べる』の制約「ポートの確認」を守っているかを確認する。
+      - to: IF-472-6
+        item: constraints[待ち]
+        type: requires
+        when: 定数 `CONNECT_TIMEOUT_MS` を変えるときに、インターフェース定義『常駐サーバーの状態を伝える』の制約「待ち」を守っているかを確認する。
     status: planned
   - name: PORT_ENV
     title: ポートの環境変数
@@ -22,7 +28,10 @@ constants:
     summary: 待ち受けるポートを上書きする環境変数の名前。`plugin/.mcp.json` の `url` も同じ名前で展開する
     value: MDMARK_PORT
     refs:
-      - IF-472-4#request[MDMARK_PORT]
+      - to: IF-472-4
+        item: request[MDMARK_PORT]
+        type: requires
+        when: 定数 `PORT_ENV` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の入力 `MDMARK_PORT` と、名前・型・必須の指定が一致するかを確認する。
     status: planned
   - name: DEFAULT_PORT
     title: 既定のポート
@@ -31,7 +40,10 @@ constants:
     summary: '`PORT_ENV` が無いときに待ち受けるポート'
     value: '8782'
     refs:
-      - IF-472-4#request[MDMARK_PORT]
+      - to: IF-472-4
+        item: request[MDMARK_PORT]
+        type: requires
+        when: 定数 `DEFAULT_PORT` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の入力 `MDMARK_PORT` と、名前・型・必須の指定が一致するかを確認する。
     status: planned
   - name: INVALID_PORT_MESSAGE
     title: ポートに使用できない値の文
@@ -40,7 +52,10 @@ constants:
     summary: '`PORT_ENV` が 1〜65535 の整数でないときの `CliError` の文。`{value}` を受け取った値に置き換える'
     value: MDMARK_PORT の値 {value} はポートに使用できません。1〜65535 の整数を設定してください。
     refs:
-      - IF-472-4#exceptions[なし（MDMARK_PORT が使用できない値・終了コード 1）]
+      - to: IF-472-4
+        item: exceptions[なし（MDMARK_PORT が使用できない値・終了コード 1）]
+        type: requires
+        when: 定数 `INVALID_PORT_MESSAGE` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の例外「なし（MDMARK_PORT が使用できない値・終了コード 1）」の条件とメッセージに合うかを確認する。
     status: planned
 functions:
   - name: isPortListening
@@ -75,7 +90,10 @@ functions:
         mock: なし
         expected: 偽
     refs:
-      - IF-472-6#constraints[待ち]
+      - to: IF-472-6
+        item: constraints[待ち]
+        type: requires
+        when: 関数 `isPortListening` を変えるときに、インターフェース定義『常駐サーバーの状態を伝える』の制約「待ち」を守っているかを確認する。
     status: planned
   - name: readPort
     title: ポートを読み込む
@@ -117,7 +135,10 @@ functions:
         mock: なし
         expected: どれも `CliError` で、メッセージに受け取った値を含む
     refs:
-      - IF-472-4#request[MDMARK_PORT]
+      - to: IF-472-4
+        item: request[MDMARK_PORT]
+        type: requires
+        when: 関数 `readPort` を変えるときに、インターフェース定義『MCPサーバーを起動・停止する』の入力 `MDMARK_PORT` と、名前・型・必須の指定が一致するかを確認する。
     status: planned
 tags:
   - name: topic:ポート

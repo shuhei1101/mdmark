@@ -185,10 +185,16 @@ scenarios:
       - '`現状`・`今後` の見出しとそれぞれの箇条書きが、記載した順に残っている'
     test: test_normal_when_compare_exported
     refs:
-      - SC-928-1#
+      - to: SC-928-1
+        type: references
+        when: シナリオ「正常シナリオ（2 つの文を比べる範囲を書き出す）」を変えるときに、シナリオ『2つの文を見せ方を切り替えて比べる』の手順と期待値に矛盾しないかを確認する。
 refs:
-  - SC-472-56#
-  - SC-472-49#
+  - to: SC-472-56
+    type: references
+    when: この設計書を変えるときに、シナリオ『文書をHTMLに書き出す』の手順と期待値に矛盾しないかを確認する。
+  - to: SC-472-49
+    type: references
+    when: この設計書を変えるときに、シナリオ『拡張を登録してマーカーを追加する』の手順と期待値に矛盾しないかを確認する。
 test_file: tests/e2e/単一ユースケース/文書をMarkdownに書き出す.spec.ts
 tags:
   - name: topic:書き出し

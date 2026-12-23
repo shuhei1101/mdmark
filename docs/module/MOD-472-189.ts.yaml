@@ -97,7 +97,10 @@ functions:
         mock: なし
         expected: '`TypeError` を投げる'
     refs:
-      - IF-472-35#constraints[差分の取り出し元]
+      - to: IF-472-35
+        item: constraints[差分の取り出し元]
+        type: requires
+        when: 関数 `checkRevisions` を変えるときに、インターフェース定義『文書を描く』の制約「差分の取り出し元」を守っているかを確認する。
   - name: normalizeDiffMode
     title: 差分の出し方を決める
     container: src/diff/source.ts
@@ -126,7 +129,10 @@ functions:
         mock: なし
         expected: どれも `button` を返却し、例外を投げない
     refs:
-      - IF-472-35#constraints[差分の出し方]
+      - to: IF-472-35
+        item: constraints[差分の出し方]
+        type: requires
+        when: 関数 `normalizeDiffMode` を変えるときに、インターフェース定義『文書を描く』の制約「差分の出し方」を守っているかを確認する。
     status: planned
 lead: '差分の取り出し元の公開の型と、取り出し元が返却した値の検査を受け持ち、差分の取り出し元の扱いを変えるときに参照する。'
 tags:

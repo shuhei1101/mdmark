@@ -39,9 +39,15 @@ functions:
       - MOD-472-357#functions[renderUserMessage]
       - MOD-472-358#functions[injectMarkerGuide]
     refs:
-      - IF-472-45#
-      - IF-472-46#
-      - IF-472-47#
+      - to: IF-472-45
+        type: requires
+        when: 関数 `register` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の入出力と制約を満たすかを確認する。
+      - to: IF-472-46
+        type: requires
+        when: 関数 `register` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の入出力と制約を満たすかを確認する。
+      - to: IF-472-47
+        type: requires
+        when: 関数 `register` を変えるときに、インターフェース定義『マーカーの記載方法を注入する』の入出力と制約を満たすかを確認する。
 notes:
   ディレクトリ: |-
     ```tree

@@ -348,7 +348,10 @@ scenarios:
       - 片付けた後、描く先の要素とページにテーマを示す class か属性が残っていない
     test: test_normal_when_theme_selected
     refs:
-      - SC-472-26#scenarios[正常シナリオ]
+      - to: SC-472-26
+        item: scenarios[正常シナリオ]
+        type: references
+        when: シナリオ「正常シナリオ（テーマを選ぶ）」を変えるときに、シナリオ『テーマを選ぶ』の「正常シナリオ」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（フロントマターを持つ文書）
     setup:
       - name: 配布物を読み込んだページ

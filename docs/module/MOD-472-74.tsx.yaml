@@ -32,7 +32,9 @@ components:
         mock: '`PanelScreen` を代役にする。`api` を `postMessage` を記録する代役にする'
         expected: タイトル「プレビューを表示できません」と描画の失敗の文言があり、`reload` が 1 回送られる
     refs:
-      - CMP-472-29#
+      - to: CMP-472-29
+        type: requires
+        when: コンポーネント `App` を変えるときに、部品設計『プレビューの状態の表示』が定める外観と動作を満たすかを確認する。
 lead: 'Webview のアプリのコンポーネントを受け持ち、プレビューのパネルの組み立てを変えるときに参照する。'
 tags:
   - name: tool:react

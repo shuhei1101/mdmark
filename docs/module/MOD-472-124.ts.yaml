@@ -38,7 +38,10 @@ functions:
     callees:
       - MOD-472-260#functions[buildAliases]
     refs:
-      - IF-472-39#constraints[エイリアスの点検]
+      - to: IF-472-39
+        item: constraints[エイリアスの点検]
+        type: requires
+        when: 関数 `loadAliases` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「エイリアスの点検」を守っているかを確認する。
     unit_tests:
       - name: test_load_aliases
         case: 正常

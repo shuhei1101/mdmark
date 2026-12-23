@@ -486,7 +486,10 @@ scenarios:
       - ページに横スクロールが出ない
     test: test_normal_when_narrow_margin_jumped
     refs:
-      - '#scenarios[正常シナリオ（余白のマーカーから移る）]'
+      - to: SC-472-80
+        item: scenarios[正常シナリオ（余白のマーカーから移る）]
+        type: references
+        when: シナリオ「正常シナリオ（狭い幅で余白のマーカーから移る）」を変えるときに、シナリオ「正常シナリオ（余白のマーカーから移る）」の手順と期待値に矛盾しないかを確認する。
 lead: 読者が、描いた文書の本文の文字を選んでコメントを付け、付いた箇所のマーカーからコメントを開く。コメントは利用側が `mount` に指定した読み込みと保存の関数で残る。
 primary_actor: 読者
 stakeholders:

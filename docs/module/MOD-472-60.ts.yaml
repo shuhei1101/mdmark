@@ -10,7 +10,10 @@ constants:
     summary: 配布物を読み込み始めてからこのミリ秒が経っても描けていなければ読み込み中を出す
     value: '1000'
     refs:
-      - SCR-472-2#elements[読み込み中の表示]
+      - to: SCR-472-2
+        item: elements[読み込み中の表示]
+        type: requires
+        when: 定数 `LOADING_DELAY_MS` を変えるときに、画面設計『VSCodeのプレビュー』の要素「読み込み中の表示」が定める外観と動作を満たすかを確認する。
     status: planned
 functions:
   - name: useLoadMdmark
@@ -58,7 +61,10 @@ functions:
         mock: '`load` を代役にする。タイマーをフェイクにする'
         expected: '`onLoaded`・`onSlow` が呼ばれない'
     refs:
-      - SCR-472-2#elements[読み込み中の表示]
+      - to: SCR-472-2
+        item: elements[読み込み中の表示]
+        type: requires
+        when: 関数 `useLoadMdmark` を変えるときに、画面設計『VSCodeのプレビュー』の要素「読み込み中の表示」が定める外観と動作を満たすかを確認する。
     status: planned
 lead: '配布物の読み込みと読み込み中の表示の待ちを受け持ち、プレビューの配布物の読み込みを変えるときに参照する。'
 tags:

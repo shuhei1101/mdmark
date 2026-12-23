@@ -11,7 +11,10 @@ constants:
     summary: この記号の後ろで折り返す
     value: '"/._-:?&=,"'
     refs:
-      - IF-472-35#constraints[表の中の行内のコードの折り返し]
+      - to: IF-472-35
+        item: constraints[表の中の行内のコードの折り返し]
+        type: requires
+        when: 定数 `CODE_WRAP_SEPARATORS` を変えるときに、インターフェース定義『文書を描く』の制約「表の中の行内のコードの折り返し」を守っているかを確認する。
 functions:
   - name: codeWrapParts
     title: 行内のコードを折り返す位置で区切る
@@ -63,7 +66,10 @@ functions:
         mock: なし
         expected: 部分のコードポイントの数が 32・8 で、絵文字を分けない
     refs:
-      - IF-472-35#constraints[表の中の行内のコードの折り返し]
+      - to: IF-472-35
+        item: constraints[表の中の行内のコードの折り返し]
+        type: requires
+        when: 関数 `codeWrapParts` を変えるときに、インターフェース定義『文書を描く』の制約「表の中の行内のコードの折り返し」を守っているかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

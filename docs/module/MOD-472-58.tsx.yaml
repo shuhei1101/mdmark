@@ -46,7 +46,9 @@ enums:
         title: 描画の失敗
         description: Webview の描画中に例外が出た（Error Boundary が受けた）
     refs:
-      - CMP-472-29#
+      - to: CMP-472-29
+        type: requires
+        when: 列挙 `PreviewStatusState` を変えるときに、部品設計『プレビューの状態の表示』が定める外観と動作を満たすかを確認する。
     status: planned
 components:
   - name: PreviewStatus
@@ -101,7 +103,9 @@ components:
         mock: '`onReload` を記録する関数にする'
         expected: '`onReload` が 1 回呼ばれる'
     refs:
-      - CMP-472-29#
+      - to: CMP-472-29
+        type: requires
+        when: コンポーネント `PreviewStatus` を変えるときに、部品設計『プレビューの状態の表示』が定める外観と動作を満たすかを確認する。
     status: planned
 lead: 'プレビューの状態の表示のコンポーネントを受け持ち、プレビューの状態の表示を変えるときに参照する。'
 tags:

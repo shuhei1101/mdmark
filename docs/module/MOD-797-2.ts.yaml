@@ -19,7 +19,10 @@ data_models:
         type: string
         description: 確定した本文
     refs:
-      - IF-797-2#response
+      - to: IF-797-2
+        item: response
+        type: requires
+        when: 型 `MdmarkCommentEditDetail` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の出力と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkCommentRemoveDetail
     title: コメントの削除のイベントの値
     container: src/comments/mdmark-comments.element.ts
@@ -31,7 +34,10 @@ data_models:
         type: string
         description: 削除するコメントの `id`
     refs:
-      - IF-797-2#response
+      - to: IF-797-2
+        item: response
+        type: requires
+        when: 型 `MdmarkCommentRemoveDetail` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の出力と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkCommentQuoteDetail
     title: 選んだ箇所のイベントの値
     container: src/comments/mdmark-comments.element.ts
@@ -49,7 +55,10 @@ data_models:
         type: string
         description: 選んだ文字の直後の文字
     refs:
-      - IF-797-2#response
+      - to: IF-797-2
+        item: response
+        type: requires
+        when: 型 `MdmarkCommentQuoteDetail` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の出力と、名前・型・必須の指定が一致するかを確認する。
   - name: MdmarkSelectionActionDetail
     title: 選んだ箇所のボタンのイベントの値
     container: src/comments/mdmark-comments.element.ts
@@ -70,7 +79,10 @@ data_models:
         type: string
         description: 選んだ文字の直後の文字
     refs:
-      - IF-797-2#response
+      - to: IF-797-2
+        item: response
+        type: requires
+        when: 型 `MdmarkSelectionActionDetail` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の出力と、名前・型・必須の指定が一致するかを確認する。
 classes:
   - name: MdmarkCommentsElement
     title: コメントのカスタム要素
@@ -211,10 +223,22 @@ classes:
           - MOD-472-314#functions[renderSyntaxWarning]
           - MOD-472-207#functions[missingIconMessage]
         refs:
-          - IF-797-2#constraints[付ける先]
-          - IF-797-2#constraints[イベントを送信した後の表示]
-          - IF-797-2#exceptions
-          - IF-797-2#constraints[選んだ箇所のボタン]
+          - to: IF-797-2
+            item: constraints[付ける先]
+            type: requires
+            when: メソッド `attachNow` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の制約「付ける先」を守っているかを確認する。
+          - to: IF-797-2
+            item: constraints[イベントを送信した後の表示]
+            type: requires
+            when: メソッド `attachNow` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の制約「イベントを送信した後の表示」を守っているかを確認する。
+          - to: IF-797-2
+            item: exceptions
+            type: requires
+            when: メソッド `attachNow` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の例外の条件とメッセージに合うかを確認する。
+          - to: IF-797-2
+            item: constraints[選んだ箇所のボタン]
+            type: requires
+            when: メソッド `attachNow` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の制約「選んだ箇所のボタン」を守っているかを確認する。
       - name: disconnectedCallback
         title: ページから取り除かれた
         kind: メソッド
@@ -230,7 +254,9 @@ classes:
             mock: なし
             expected: コメントのマーカーが無く、`p` の文字が元のまま
     refs:
-      - IF-797-2#
+      - to: IF-797-2
+        type: requires
+        when: クラス `MdmarkCommentsElement` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の入出力と制約を満たすかを確認する。
 functions:
   - name: defineCommentsElement
     title: コメントのカスタム要素を登録する
@@ -254,7 +280,10 @@ functions:
         mock: 登録先を記録する代役
         expected: '`define` が `mdmark-comments` で 1 回だけ呼ばれる'
     refs:
-      - IF-797-2#constraints[要素の登録]
+      - to: IF-797-2
+        item: constraints[要素の登録]
+        type: requires
+        when: 関数 `defineCommentsElement` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の制約「要素の登録」を守っているかを確認する。
   - name: resolveActionIcons
     title: 選んだ箇所のボタンのアイコンを探す
     container: src/comments/mdmark-comments.element.ts
@@ -298,8 +327,13 @@ functions:
         mock: '`importModule` と `fetchHead` は reject する。`console.error` を記録する'
         expected: ボタンが `svg` を持たず、`missing` が空で、`console.error` に `sailboat.mjs` の URL
     refs:
-      - IF-797-2#exceptions[なし（記載の警告・Lucide に無いアイコンの名前）]
-      - CMP-898-1#
+      - to: IF-797-2
+        item: exceptions[なし（記載の警告・Lucide に無いアイコンの名前）]
+        type: requires
+        when: 関数 `resolveActionIcons` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の例外「なし（記載の警告・Lucide に無いアイコンの名前）」の条件とメッセージに合うかを確認する。
+      - to: CMP-898-1
+        type: requires
+        when: 関数 `resolveActionIcons` を変えるときに、部品設計『選んだ箇所のボタン』が定める外観と動作を満たすかを確認する。
 tags:
   - name: topic:コメント
     main: true

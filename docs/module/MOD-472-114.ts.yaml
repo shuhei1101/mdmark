@@ -10,7 +10,10 @@ constants:
     summary: '`init` が配置する雛形の、配置先のパスと `templates/` の中の原本のパスを、配置する順に並べたもの。`--js` のときに配置するかを各行が持つ'
     value: '`mdmark.config.yaml`・`theme.css`・`index.yaml`・`extensions/example.ts`（TypeScript だけ）・`extensions/example.js`（JavaScript だけ）・`tsconfig.json`（TypeScript だけ）・`package.json`（TypeScript だけ）'
     refs:
-      - IF-472-42#constraints[配置する雛形]
+      - to: IF-472-42
+        item: constraints[配置する雛形]
+        type: requires
+        when: 定数 `TEMPLATE_FILES` を変えるときに、インターフェース定義『雛形を配置する』の制約「配置する雛形」を守っているかを確認する。
 functions:
   - name: runInit
     title: 雛形を配置する

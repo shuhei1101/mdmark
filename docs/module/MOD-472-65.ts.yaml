@@ -33,7 +33,10 @@ functions:
         mock: なし
         expected: 処理が呼ばれない
     refs:
-      - IF-472-22#constraints[Webview とのメッセージ]
+      - to: IF-472-22
+        item: constraints[Webview とのメッセージ]
+        type: requires
+        when: 関数 `useHostMessages` を変えるときに、インターフェース定義『プレビューを開く』の制約「Webview とのメッセージ」を守っているかを確認する。
     status: planned
 lead: '拡張機能からのメッセージの受け取りを受け持ち、Webview が受けるメッセージを変えるときに参照する。'
 tags:

@@ -35,7 +35,10 @@ constants:
     summary: テストで差し替えないときの `GET /{package}` の URL（`src/cli/versions.ts` の `NPM_PACKAGE_NAME` から組む）
     value: '`https://registry.npmjs.org/${NPM_PACKAGE_NAME}`'
     refs:
-      - API-950-1#endpoints[GET /{package}]
+      - to: API-950-1
+        item: endpoints[GET /{package}]
+        type: references
+        when: 定数 `REGISTRY_URL` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
     status: planned
   - name: REGISTRY_TIMEOUT_MS
     title: registry の dist-tags を取る待ちの上限
@@ -43,7 +46,10 @@ constants:
     summary: 応答の本文を読み終えるまでの待ちの上限（ミリ秒）
     value: '3000'
     refs:
-      - NFR-472-1#requirements[registry の dist-tags を取る待ちの上限]
+      - to: NFR-472-1
+        item: requirements[registry の dist-tags を取る待ちの上限]
+        type: requires
+        when: 定数 `REGISTRY_TIMEOUT_MS` を変えるときに、非機能要件の要件「registry の dist-tags を取る待ちの上限」が定める値と一致するかを確認する。
     status: planned
   - name: NPM_VERSION_PATTERN
     title: npm の完全なバージョンの構造
@@ -103,9 +109,18 @@ functions:
         mock: '`fetch` を代役にする'
         expected: '`{ latest: "0.10.0" }`。`log.warn` が `develop` を含む'
     refs:
-      - IF-472-22#constraints[バージョンの決め方]
-      - IF-472-22#constraints[registry の待ち]
-      - API-950-1#endpoints[GET /{package}]
+      - to: IF-472-22
+        item: constraints[バージョンの決め方]
+        type: requires
+        when: 関数 `fetchDistTags` を変えるときに、インターフェース定義『プレビューを開く』の制約「バージョンの決め方」を守っているかを確認する。
+      - to: IF-472-22
+        item: constraints[registry の待ち]
+        type: requires
+        when: 関数 `fetchDistTags` を変えるときに、インターフェース定義『プレビューを開く』の制約「registry の待ち」を守っているかを確認する。
+      - to: API-950-1
+        item: endpoints[GET /{package}]
+        type: references
+        when: 関数 `fetchDistTags` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
     status: planned
   - name: decideVersion
     title: 読み込むバージョンを決める
@@ -176,8 +191,14 @@ functions:
     callees:
       - MOD-472-148#functions[toNpmVersion]
     refs:
-      - IF-472-22#constraints[バージョンの決め方]
-      - IF-472-22#constraints[前回のバージョン]
+      - to: IF-472-22
+        item: constraints[バージョンの決め方]
+        type: requires
+        when: 関数 `decideVersion` を変えるときに、インターフェース定義『プレビューを開く』の制約「バージョンの決め方」を守っているかを確認する。
+      - to: IF-472-22
+        item: constraints[前回のバージョン]
+        type: requires
+        when: 関数 `decideVersion` を変えるときに、インターフェース定義『プレビューを開く』の制約「前回のバージョン」を守っているかを確認する。
     status: planned
 function_types:
   - name: FetchDistTags

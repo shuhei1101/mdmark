@@ -292,7 +292,10 @@ scenarios:
       - 描く先の要素の背景色の計算値が、theme-slate の明るい配色の `--mdmark-color-bg` の値
     test: test_normal_when_theme_selected
     refs:
-      - SC-472-26#scenarios[正常シナリオ]
+      - to: SC-472-26
+        item: scenarios[正常シナリオ]
+        type: references
+        when: シナリオ「正常シナリオ（選んだテーマの上から上書きする）」を変えるときに、シナリオ『テーマを選ぶ』の「正常シナリオ」の手順と期待値に矛盾しないかを確認する。
   - name: 正常シナリオ（色のプリセットを上書きする）
     setup:
       - name: 上書きの CSS を読み込むページ

@@ -1209,7 +1209,10 @@ functions:
         mock: なし
         expected: 名前が改行の文字を持ち、全ての `aria-label` は空白
     refs:
-      - IF-472-35#constraints[map のマインドマップ]
+      - to: IF-472-35
+        item: constraints[map のマインドマップ]
+        type: requires
+        when: 関数 `renderMapMindmap` を変えるときに、インターフェース定義『文書を描く』の制約「map のマインドマップ」を守っているかを確認する。
     callees:
       - MOD-1037-1#functions[toSingleLineLabel]
   - name: renderMapAxisGrid
@@ -1279,8 +1282,14 @@ functions:
         mock: なし
         expected: 改行する文字のみが改行の文字を持ち、ブランチと人の名前・全ての `aria-label`・`title` は空白。`data-map-branch` は記載した文字のまま
     refs:
-      - IF-472-35#constraints[map のガントチャート]
-      - IF-472-35#constraints[map の section の開閉と中へ入る]
+      - to: IF-472-35
+        item: constraints[map のガントチャート]
+        type: requires
+        when: 関数 `renderMapAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map のガントチャート」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map の section の開閉と中へ入る]
+        type: requires
+        when: 関数 `renderMapAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map の section の開閉と中へ入る」を守っているかを確認する。
     callees:
       - MOD-653-1#functions[gitCaptionOf]
       - MOD-472-141#functions[wireLabelHeight]
@@ -1302,7 +1311,10 @@ functions:
       type: string
       description: 凡例の `li` の HTML
     refs:
-      - IF-472-35#constraints[map のジャーニー]
+      - to: IF-472-35
+        item: constraints[map のジャーニー]
+        type: requires
+        when: 関数 `renderMapAxisGridLegend` を変えるときに、インターフェース定義『文書を描く』の制約「map のジャーニー」を守っているかを確認する。
     description: 人の名前は `toSingleLineLabel` で 1 行にし、`data-map-actor` は記載した文字のままにする
   - name: mapClassTextWidth
     title: クラス図の文字の幅

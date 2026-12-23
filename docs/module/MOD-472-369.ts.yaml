@@ -81,8 +81,14 @@ functions:
         mock: '`fetchText`・一時フォルダの `storageDir`・`node:fs/promises` の `rm`（前者のフォルダのみ誤りを投げ、ほかは元の関数を呼ぶ）・`log`（記録する代役）'
         expected: '`ok` で、`log.warn` が 1 回呼ばれ、引数に `9.9.8-develop.gaaaaaaa` と誤りの文を持つ。`9.9.9-develop.gaaaaaaa` のフォルダは削除される'
     refs:
-      - IF-472-51#constraints[対応の判定]
-      - IF-472-15#constraints[バージョンと描く処理]
+      - to: IF-472-51
+        item: constraints[対応の判定]
+        type: requires
+        when: 関数 `loadDistRenderer` を変えるときに、インターフェース定義『書き出す文書を描く』の制約「対応の判定」を守っているかを確認する。
+      - to: IF-472-15
+        item: constraints[バージョンと描く処理]
+        type: requires
+        when: 関数 `loadDistRenderer` を変えるときに、インターフェース定義『HTMLに書き出す』の制約「バージョンと描く処理」を守っているかを確認する。
     callees:
       - MOD-472-92#functions[distUrl]
 lead: 書き出しで使用する配布物の取得・保存・読み込みを受け持ち、書き出しで描く配布物の読み込み方を変えるときに参照する。

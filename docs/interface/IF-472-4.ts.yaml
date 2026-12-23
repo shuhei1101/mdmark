@@ -210,8 +210,12 @@ constraints:
   - item: ログ
     constraint: 起動したときに待ち受ける URL を標準出力に 1 行出す
 refs:
-  - SC-472-7#
-  - SC-472-15#
+  - to: SC-472-7
+    type: references
+    when: この設計書を変えるときに、シナリオ『MCPサーバーを起動・停止する』の手順と期待値に一致するかを確認する。
+  - to: SC-472-15
+    type: references
+    when: この設計書を変えるときに、シナリオ『ガイドを参照する』の手順と期待値に一致するかを確認する。
 test_file: tests/integration/ClaudeCodeプラグイン/serve.test.ts
 tags:
   - name: topic:サーバー

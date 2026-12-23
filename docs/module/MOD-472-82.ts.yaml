@@ -47,7 +47,10 @@ functions:
         mock: なし
         expected: どちらも `ok` が `false` で、`message` がタグを含む
     refs:
-      - IF-472-23#constraints[タグの構造]
+      - to: IF-472-23
+        item: constraints[タグの構造]
+        type: requires
+        when: 関数 `checkReleaseTag` を変えるときに、インターフェース定義『拡張機能の配布物を作る』の制約「タグの構造」を守っているかを確認する。
     status: planned
 lead: 'タグと package.json のバージョンの照合を受け持ち、拡張機能のリリースの点検を変えるときに参照する。'
 tags:

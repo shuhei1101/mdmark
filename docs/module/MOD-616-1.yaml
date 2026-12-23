@@ -36,8 +36,14 @@ functions:
       - MOD-477-5#functions[convertRetiredEr]
       - MOD-472-110#functions[loadExtensionDirectives]
     refs:
-      - IF-472-28#constraints[スクリプトの呼び方]
-      - IF-472-28#constraints[ER 図の部品の範囲の移行]
+      - to: IF-472-28
+        item: constraints[スクリプトの呼び方]
+        type: requires
+        when: 関数 `migrateRetiredEr` を変えるときに、インターフェース定義『バージョンを上げる』の制約「スクリプトの呼び方」を守っているかを確認する。
+      - to: IF-472-28
+        item: constraints[ER 図の部品の範囲の移行]
+        type: requires
+        when: 関数 `migrateRetiredEr` を変えるときに、インターフェース定義『バージョンを上げる』の制約「ER 図の部品の範囲の移行」を守っているかを確認する。
     unit_tests:
       - name: test_migrate_retired_er
         case: 正常

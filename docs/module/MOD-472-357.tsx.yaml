@@ -12,7 +12,10 @@ constants:
     summary: 用語のカードを折り返す桁数の上限（行の幅が狭いときは行の幅）
     value: '48'
     refs:
-      - IF-472-46#constraints[カード]
+      - to: IF-472-46
+        item: constraints[カード]
+        type: requires
+        when: 定数 `CARD_MAX_WIDTH` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の制約「カード」を守っているかを確認する。
     status: planned
 functions:
   - name: renderUserMessage
@@ -85,7 +88,9 @@ functions:
       - '#functions[renderTermText]'
       - MOD-472-359#functions[styleColor]
     refs:
-      - IF-472-46#
+      - to: IF-472-46
+        type: requires
+        when: 関数 `renderUserMessage` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の入出力と制約を満たすかを確認する。
     status: planned
   - name: renderTermText
     title: 用語付きの行を描く
@@ -131,9 +136,18 @@ functions:
       - MOD-472-359#functions[styleColor]
       - MOD-472-366#functions[splitInlineMarks]
     refs:
-      - IF-472-46#constraints[カード]
-      - IF-472-46#constraints[脚注]
-      - SCR-472-5#elements[用語のカード]
+      - to: IF-472-46
+        item: constraints[カード]
+        type: requires
+        when: 関数 `renderTermText` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の制約「カード」を守っているかを確認する。
+      - to: IF-472-46
+        item: constraints[脚注]
+        type: requires
+        when: 関数 `renderTermText` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の制約「脚注」を守っているかを確認する。
+      - to: SCR-472-5
+        item: elements[用語のカード]
+        type: requires
+        when: 関数 `renderTermText` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「用語のカード」が定める外観と動作を満たすかを確認する。
     status: planned
   - name: termMarksOf
     title: 本文の用語を照合する
@@ -164,8 +178,14 @@ functions:
       - MOD-472-356#functions[loadGlossary]
       - MOD-472-356#functions[matchTerms]
     refs:
-      - IF-472-45#exceptions
-      - IF-472-46#exceptions
+      - to: IF-472-45
+        item: exceptions
+        type: requires
+        when: 関数 `termMarksOf` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の例外の条件とメッセージに合うかを確認する。
+      - to: IF-472-46
+        item: exceptions
+        type: requires
+        when: 関数 `termMarksOf` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の例外の条件とメッセージに合うかを確認する。
   - name: renderFootnotes
     title: 脚注の一覧を描く
     kind: 関数
@@ -185,8 +205,14 @@ functions:
       description: 脚注の一覧の行
     process: 1. マーカーごとに `dimColor` の Text を作る
     refs:
-      - IF-472-46#constraints[脚注]
-      - SCR-472-5#elements[脚注の一覧]
+      - to: IF-472-46
+        item: constraints[脚注]
+        type: requires
+        when: 関数 `renderFootnotes` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の制約「脚注」を守っているかを確認する。
+      - to: SCR-472-5
+        item: elements[脚注の一覧]
+        type: requires
+        when: 関数 `renderFootnotes` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「脚注の一覧」が定める外観と動作を満たすかを確認する。
     status: planned
 tags:
   - name: topic:用語

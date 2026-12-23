@@ -38,7 +38,10 @@ functions:
       - 'MOD-472-110#functions[checkMaps]'
       - MOD-472-212#functions[collectWarnings]
     refs:
-      - IF-472-39#constraints[記法の点検]
+      - to: IF-472-39
+        item: constraints[記法の点検]
+        type: requires
+        when: 関数 `checkMarkdownSource` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「記法の点検」を守っているかを確認する。
     unit_tests:
       - name: test_check_markdown_source
         case: 正常
@@ -105,7 +108,10 @@ functions:
         condition: ファイルが無い・YAML として読み込めない・キーのパスを読み込めない・キーが無い・値が文字列でない
         message: ファイルと、無いことか読み込めない行か、指定したキーとたどれたところまでのキー（配列なら要素の数）か値の型と、修正方法の 1 文
     refs:
-      - IF-472-39#constraints[記法の点検の場所]
+      - to: IF-472-39
+        item: constraints[記法の点検の場所]
+        type: requires
+        when: 関数 `readYamlKey` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「記法の点検の場所」を守っているかを確認する。
     unit_tests:
       - name: test_read_yaml_key
         case: 正常

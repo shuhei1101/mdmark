@@ -139,11 +139,25 @@ functions:
       - MOD-472-310#functions[renderNotice]
       - '#functions[scopeIds]'
     refs:
-      - IF-472-35#constraints[差分を開く UI]
-      - IF-472-35#constraints[差分の待ち]
-      - IF-472-35#constraints[変更表示のボタンと欄を出さない]
-      - IF-472-35#constraints[左右に並べる差分]
-      - SCR-472-4#
+      - to: IF-472-35
+        item: constraints[差分を開く UI]
+        type: requires
+        when: 関数 `attachDiff` を変えるときに、インターフェース定義『文書を描く』の制約「差分を開く UI」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[差分の待ち]
+        type: requires
+        when: 関数 `attachDiff` を変えるときに、インターフェース定義『文書を描く』の制約「差分の待ち」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[変更表示のボタンと欄を出さない]
+        type: requires
+        when: 関数 `attachDiff` を変えるときに、インターフェース定義『文書を描く』の制約「変更表示のボタンと欄を出さない」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[左右に並べる差分]
+        type: requires
+        when: 関数 `attachDiff` を変えるときに、インターフェース定義『文書を描く』の制約「左右に並べる差分」を守っているかを確認する。
+      - to: SCR-472-4
+        type: requires
+        when: 関数 `attachDiff` を変えるときに、画面設計『文書』が定める外観と動作を満たすかを確認する。
   - name: scopeIds
     title: id に頭を付ける
     container: src/diff/panel.ts

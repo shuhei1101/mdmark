@@ -68,4 +68,6 @@ constants:
     summary: '`details` のマーカーの `title` が空の文字か無いときのタイトル。export し、mdmark-style の `blocks.ts` も同じ定数を参照する'
     value: '"詳細"'
     refs:
-      - IF-472-35#
+      - to: IF-472-35
+        type: requires
+        when: 定数 `DEFAULT_DETAILS_TITLE` を変えるときに、インターフェース定義『文書を描く』の入出力と制約を満たすかを確認する。
