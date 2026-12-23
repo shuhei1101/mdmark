@@ -842,6 +842,132 @@ test("test_normal_when_filled", async () => {
   expect(freeBoard.offsetHeight).toBe(plainBoard.offsetHeight);
 });
 
+/** 要素の幅を変えて、描画の更新を 2 回待つ */
+const resizeElement = async ({
+  element,
+  width,
+}: {
+  element: HTMLElement;
+  width: number;
+}): Promise<void> => {
+  element.style.width = `${String(width)}px`;
+  for (let i = 0; i < 2; i += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+};
+
+/** `low`（条件を満たさない幅）と `high`（満たす幅）の間を二分し、条件を満たす最小の要素の幅を探す */
+const smallestWidth = async ({
+  element,
+  low,
+  high,
+  holds,
+}: {
+  element: HTMLElement;
+  low: number;
+  high: number;
+  holds: () => boolean;
+}): Promise<number> => {
+  let [no, yes] = [low, high];
+  while (yes - no > 1) {
+    const middle = Math.floor((no + yes) / 2);
+    await resizeElement({ element, width: middle });
+    if (holds()) {
+      yes = middle;
+    } else {
+      no = middle;
+    }
+  }
+  return yes;
+};
+
+// 要素の高さに収めた表形式の表を、1 列の幅の上限を適用する前と後の境目の幅でも、列の幅の計算を繰り返さずに描く（正常系（要素の高さに収めた表を境目の幅で描く））
+test("test_normal_when_filled_table_at_boundary_widths", async () => {
+  // 準備
+  const element = await drawSized({
+    className: "app-boundary",
+    css: "height: 400px;",
+    fill: true,
+  });
+  Object.assign(element, {
+    columns: ["タイトル", "状態"],
+    items: fillItems().map((item) => ({
+      ...item,
+      values: { タイトル: "あ".repeat(120), 状態: item.values["状態"] ?? "" },
+    })),
+  });
+  await vi.waitFor(() => {
+    expect(element.textContent).toContain("あ".repeat(120));
+  });
+  showTable(element);
+  await vi.waitFor(() => {
+    expect(element.querySelector("table[data-auto-width]")).not.toBeNull();
+    expect(element.querySelectorAll("thead th")).toHaveLength(2);
+  });
+  const area = partOf({ element, selector: ".mdmark-view-table" });
+  const scroller = partOf({ element, selector: ".mdmark-table-scroll" });
+  const heads = [...element.querySelectorAll<HTMLElement>("thead th")];
+  const title = partOf({ element, selector: "thead th" });
+  const fits = (): boolean => scroller.scrollWidth <= scroller.clientWidth;
+  const capped = (): boolean => title.classList.contains("is-capped");
+  // 前提: 狭い幅でははみ出し、広い幅では上限を適用せずに収まる
+  await resizeElement({ element, width: 300 });
+  expect([fits(), capped()]).toEqual([false, true]);
+  await resizeElement({ element, width: 1100 });
+  expect([fits(), capped()]).toEqual([true, false]);
+  const range = { element, low: 300, high: 1100 };
+  const boundaries = [
+    await smallestWidth({ ...range, holds: () => !capped() }),
+    await smallestWidth({ ...range, holds: fits }),
+  ];
+  const outside = document.createElement("button");
+  const pressed = vi.fn();
+  outside.addEventListener("click", pressed);
+  element.before(outside);
+  const autoWidths = (): string[] =>
+    heads.map((head) => head.style.getPropertyValue("--mdmark-auto-width"));
+  for (const width of boundaries.flatMap((boundary) => [
+    boundary - 1,
+    boundary,
+    boundary + 1,
+  ])) {
+    // 実行: 境目から離れた幅から、境目の幅へ変える
+    await resizeElement({ element, width: width + 40 });
+    let last = autoWidths();
+    const changes = heads.map(() => 0);
+    const observer = new MutationObserver(() => {
+      const next = autoWidths();
+      next.forEach((...[value, column]) => {
+        if (value !== last[column]) {
+          changes[column] = (changes[column] ?? 0) + 1;
+        }
+      });
+      last = next;
+    });
+    observer.observe(element, {
+      attributes: true,
+      attributeFilter: ["style"],
+      subtree: true,
+    });
+    const started = performance.now();
+    await resizeElement({ element, width });
+    pressed.mockClear();
+    outside.click();
+    const elapsed = performance.now() - started;
+    await resizeElement({ element, width });
+    observer.disconnect();
+    // 検証
+    const label = `${String(width)}px（境目 ${boundaries.join("・")}px）`;
+    expect(pressed, label).toHaveBeenCalledTimes(1);
+    expect(elapsed, label).toBeLessThan(1000);
+    expect(Math.max(...changes), label).toBeLessThanOrEqual(1);
+    expect(edges(area).bottom, label).toBeLessThanOrEqual(
+      edges(element).bottom + 1,
+    );
+    expect(area.scrollHeight, label).toBeGreaterThan(area.clientHeight);
+  }
+});
+
 /** 印刷の表示（`print` のメディア）に切り替え、元に戻す関数を返却する */
 const emulatePrint = async (): Promise<() => Promise<void>> => {
   const session = cdp();

@@ -167,6 +167,8 @@ const assign = async ({
     features?: unknown;
     pageSize?: unknown;
     state?: unknown;
+    rowProcessing?: unknown;
+    totalRows?: unknown;
   };
 }): Promise<void> => {
   Object.assign(element, spec);
@@ -2787,4 +2789,679 @@ test("test_error_when_page_size_invalid", async () => {
   });
   expect(pagedKeys(plain)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
   expect(plain.querySelector(".mdmark-table-pager")).toBeNull();
+});
+
+/** 状態の絞り込みの候補 */
+const APP_STATES = ["未着手", "レビュー中", "完了", "保留"];
+
+/** アプリが行を処理する表の 4 列の定義（状態は候補を持つ） */
+const appColumns = (
+  overrides: Parameters<typeof columns>[0] = {},
+): MdmarkTableColumn[] =>
+  columns({
+    state: { filter: { type: "select", options: APP_STATES } },
+    ...overrides,
+  });
+
+/** 用意した 5 行のうち、キーの順に並べた行 */
+const appRows = (...keys: string[]): MdmarkTableRow[] =>
+  keys.map((key) => {
+    const row = pagedRows().find((each) => each.key === key);
+    if (!row) {
+      throw new Error(`行が無い: ${key}`);
+    }
+    return row;
+  });
+
+/** アプリが行を処理する表の指定（1 ページ 2 行・全体 5 件の 1 ページ目） */
+const appSpec = () => ({
+  rowProcessing: "app",
+  pageSize: 2,
+  totalRows: 5,
+  columns: appColumns(),
+  rows: appRows("R1", "R2"),
+  features: features({ sort: {} }),
+});
+
+/** ページで区切れる表の要素を配置する */
+const placePagedTable = async (): Promise<PagedElement> =>
+  checked({ value: await placeTable(), is: isPagedElement });
+
+/** 表のメニューのボタンの読み上げの名前 */
+const menuLabel = (element: Element): string =>
+  find({
+    type: Element,
+    root: element,
+    selector: "button.mdmark-table-menu",
+  }).getAttribute("aria-label") ?? "";
+
+/** 開いている絞り込みのドロワー */
+const openedDrawer = (element: Element): HTMLElement =>
+  find({
+    type: HTMLElement,
+    root: element,
+    selector: ".mdmark-filter-drawer:not([hidden])",
+  });
+
+/** 列の絞り込みを開き、ドロワーを返却する */
+const openFilter = ({
+  element,
+  key,
+}: {
+  element: Element;
+  key: string;
+}): HTMLElement => {
+  find({
+    type: HTMLButtonElement,
+    root: headOf({ element, key }),
+    selector: ".mdmark-filter",
+  }).click();
+  return openedDrawer(element);
+};
+
+/** 開いているドロワー・メニュー・パネルを Esc で閉じる */
+const closePanels = (): void => {
+  press({ target: document.activeElement ?? document.body, key: "Escape" });
+};
+
+/** 要素とその子孫の、タグと class（状態の `is-` を除く）の道筋の集まり。同じ道筋の要素の数は数えない */
+const structureOf = (roots: Iterable<Element>): string[] => {
+  const paths = new Set<string>();
+  const walk = ({ node, parent }: { node: Element; parent: string }): void => {
+    const names = [...node.classList]
+      .filter((name) => !name.startsWith("is-"))
+      .sort();
+    const path = `${parent}>${[node.tagName.toLowerCase(), ...names].join(".")}`;
+    paths.add(path);
+    for (const child of node.children) {
+      walk({ node: child, parent: path });
+    }
+  };
+  for (const root of roots) {
+    walk({ node: root, parent: "" });
+  }
+  return [...paths].sort();
+};
+
+// アプリが行を処理する表は、代入した行をその順で全て描き、操作では状態だけを送信し、代入し直すまで行を変えない（正常系（アプリが行を処理する））
+test("test_normal_when_rows_processed_by_app", async () => {
+  // 準備
+  const element = await placePagedTable();
+  const states = recordStates(element);
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+  // 実行
+  await assign({ element, spec: appSpec() });
+  // 検証: 描いた直後
+  expect(pagedKeys(element)).toEqual(["R1", "R2"]);
+  expect(pagerText(element)).toEqual({
+    range: "5 件中 1〜2 件",
+    page: "1 / 3",
+  });
+  expect(menuLabel(element)).toBe("表のメニュー（5 件）");
+  expect(
+    headOf({ element, key: "title" }).querySelector("button.mdmark-sort"),
+  ).not.toBeNull();
+  expect(states).toEqual([]);
+  // 実行・検証: 次へを押すと状態だけが届き、代入し直すと 2 ページ目の行になる
+  pagerButton({ element, action: "next" }).click();
+  await flush();
+  expect(states.map((state) => state.page)).toEqual([2]);
+  expect(pagerText(element).page).toBe("2 / 3");
+  expect(pagedKeys(element)).toEqual(["R1", "R2"]);
+  await assign({ element, spec: { rows: appRows("R3", "R4"), totalRows: 5 } });
+  expect(pagedKeys(element)).toEqual(["R3", "R4"]);
+  expect(pagerText(element)).toEqual({
+    range: "5 件中 3〜4 件",
+    page: "2 / 3",
+  });
+  expect(states).toHaveLength(1);
+  // 実行・検証: 更新日の見出しを押すと 1 ページ目に戻し、代入し直した順のまま並べる
+  find({
+    type: HTMLButtonElement,
+    root: headOf({ element, key: "updated" }),
+    selector: ".mdmark-sort",
+  }).click();
+  await flush();
+  expect(states).toHaveLength(2);
+  expect(states.at(-1)?.sort).toEqual({ key: "updated", direction: "desc" });
+  expect(states.at(-1)?.page).toBe(1);
+  expect(headOf({ element, key: "updated" }).getAttribute("aria-sort")).toBe(
+    "descending",
+  );
+  expect(pagerText(element).page).toBe("1 / 3");
+  expect(pagedKeys(element)).toEqual(["R3", "R4"]);
+  await assign({ element, spec: { rows: appRows("R4", "R3"), totalRows: 5 } });
+  expect(pagedKeys(element)).toEqual(["R4", "R3"]);
+  expect(states).toHaveLength(2);
+  // 検証: 状態の候補は、行に無い値も含めて定義の順に出る
+  expect(stateOptions(element)).toEqual(APP_STATES);
+  closePanels();
+  // 実行・検証: レビュー中 で絞り込んでも、代入し直すまで行を隠さない
+  filterState({ element, value: "レビュー中" });
+  await flush();
+  expect(states).toHaveLength(3);
+  expect(states.at(-1)?.filters).toEqual({ state: ["レビュー中"] });
+  expect(states.at(-1)?.page).toBe(1);
+  expect(pagedKeys(element)).toEqual(["R4", "R3"]);
+  await assign({ element, spec: { rows: appRows("R3", "R1"), totalRows: 3 } });
+  expect(pagedKeys(element)).toEqual(["R3", "R1"]);
+  expect(pagerText(element)).toEqual({
+    range: "3 件中 1〜2 件",
+    page: "1 / 2",
+  });
+  expect(menuLabel(element)).toBe("表のメニュー（3 件）");
+  expect(states).toHaveLength(3);
+  // 検証: 見出し・ドロワー・ページの操作の構造と class が、rowProcessing を省いた表と同じ
+  const short = { ...appSpec(), rows: shortRows().slice(0, 2) };
+  const app = await placePagedTable();
+  await assign({ element: app, spec: short });
+  const plain = await placePagedTable();
+  await assign({
+    element: plain,
+    spec: { ...short, rowProcessing: undefined },
+  });
+  const parts = (table: Element): Element[] => [
+    ...table.querySelectorAll(
+      "thead, .mdmark-filter-drawer, .mdmark-table-pager",
+    ),
+  ];
+  expect(parts(app)).toHaveLength(3);
+  expect(structureOf(parts(app))).toEqual(structureOf(parts(plain)));
+});
+
+// 全体の件数が減って今のページが全ページ数を超えたら、最後のページに合わせて状態を 1 回送信する（正常系（全体の件数が減る））
+test("test_normal_when_total_decreased", async () => {
+  // 準備
+  const element = await placePagedTable();
+  await assign({
+    element,
+    spec: { ...appSpec(), rows: appRows("R5"), state: { page: 3 } },
+  });
+  expect(pagerText(element).page).toBe("3 / 3");
+  const states = recordStates(element);
+  // 実行・検証
+  await assign({ element, spec: { rows: [], totalRows: 3 } });
+  expect(states.map((state) => state.page)).toEqual([2]);
+  // 実行・検証: 2 ページ目の行を代入し直す
+  await assign({ element, spec: { rows: appRows("R5"), totalRows: 3 } });
+  expect(pagedKeys(element)).toEqual(["R5"]);
+  expect(pagerText(element)).toEqual({
+    range: "3 件中 3〜3 件",
+    page: "2 / 2",
+  });
+  expect(states).toHaveLength(1);
+});
+
+/** 絞り込みの操作を続ける確認の行。`long` が真なら、1 行目を 200 文字のタイトルにして表の幅を保つ */
+const filteringRows = ({
+  keys,
+  long = true,
+}: {
+  keys: string[];
+  long?: boolean;
+}): MdmarkTableRow[] =>
+  keys.map((...[key, index]) => ({
+    key,
+    values: {
+      title: long && index === 0 ? "長".repeat(LONG_TITLE_LENGTH) : "短い題名",
+      state: "選択肢1",
+      owner: `担当${key}`,
+      updated: "2026-11-20",
+    },
+  }));
+
+/** 絞り込みの操作を続ける確認の表（幅 800px ではみ出し、担当の列を広げてピン止めし、右へスクロールしてある） */
+const drawFilteringTable = async () => {
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  const element = await placePagedTable();
+  await assign({
+    element,
+    spec: {
+      ...appSpec(),
+      totalRows: 40,
+      columns: appColumns({
+        title: { filter: { type: "text" } },
+        state: {
+          filter: {
+            type: "select",
+            options: Array.from(
+              { length: 30 },
+              (...[, index]) => `選択肢${String(index + 1)}`,
+            ),
+          },
+        },
+        owner: { editable: true },
+      }),
+      rows: filteringRows({ keys: ["K1", "K2"] }),
+      features: features({ sort: {}, add: { keyTitle: "行のキー" } }),
+    },
+  });
+  await nextFrames();
+  const scroller = find({
+    type: HTMLElement,
+    root: element,
+    selector: ".mdmark-table-scroll",
+  });
+  const owner = headOf({ element, key: "owner" });
+  dragResizeHandle({
+    handle: find({
+      type: HTMLElement,
+      root: owner,
+      selector: ":scope > .mdmark-col-resize",
+    }),
+    dx: RESIZE_DX,
+  });
+  find({
+    type: HTMLButtonElement,
+    root: owner,
+    selector: ".mdmark-pin",
+  }).click();
+  await nextFrames();
+  const ownerWidth = owner.offsetWidth;
+  expect(scroller.scrollWidth - scroller.clientWidth).toBeGreaterThan(60);
+  scroller.scrollLeft = 60;
+  await nextFrames();
+  /** 行と全体の件数を代入し直し、表の横の位置・担当の列の幅・ピン止めが変わらず、セルの中身がはみ出さないことを確認する */
+  const replace = async (keys: string[]): Promise<void> => {
+    const { scrollLeft } = scroller;
+    await assign({
+      element,
+      spec: { rows: filteringRows({ keys }), totalRows: 40 },
+    });
+    expect(shownKeys(element)).toEqual(keys);
+    expect(scroller.scrollLeft).toBe(scrollLeft);
+    expect(
+      Math.abs(headOf({ element, key: "owner" }).offsetWidth - ownerWidth),
+    ).toBeLessThanOrEqual(1);
+    for (const key of ["title", "owner"]) {
+      expect(
+        find({
+          type: Element,
+          root: headOf({ element, key }),
+          selector: ".mdmark-pin",
+        }).getAttribute("aria-pressed"),
+      ).toBe("true");
+    }
+    for (const cell of bodyRows(element).flatMap((row) => [...row.cells])) {
+      expect(cell.scrollWidth).toBeLessThanOrEqual(cell.clientWidth);
+    }
+  };
+  return { element, scroller, replace };
+};
+
+// 行を代入し直しても、開いているドロワー・入力中の文字・フォーカス・スクロールの位置を保つ（正常系（行を代入し直しても絞り込みの操作を続ける））
+test("test_normal_when_rows_replaced_during_filtering", async () => {
+  // 準備
+  const { element, scroller, replace } = await drawFilteringTable();
+  // 実行・検証: タイトルの絞り込みに 1 文字を入力して代入し直す
+  const titleDrawer = openFilter({ element, key: "title" });
+  const keyword = find({
+    type: HTMLInputElement,
+    root: titleDrawer,
+    selector: "input[type=text]",
+  });
+  expect(document.activeElement).toBe(keyword);
+  await userEvent.keyboard("a");
+  await replace(["K3", "K4"]);
+  expect(titleDrawer.hidden).toBe(false);
+  expect(
+    find({ type: Element, root: titleDrawer, selector: "input[type=text]" }),
+  ).toBe(keyword);
+  expect(document.activeElement).toBe(keyword);
+  expect(keyword.value).toBe("a");
+  expect(keyword.selectionStart).toBe(1);
+  await userEvent.keyboard("b");
+  expect(keyword.value).toBe("ab");
+  // 実行・検証: 状態の選択肢を末尾までスクロールして選び、代入し直す
+  const stateDrawer = openFilter({ element, key: "state" });
+  const list = find({
+    type: HTMLElement,
+    root: stateDrawer,
+    selector: ".mdmark-filter-options",
+  });
+  expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+  list.scrollTop = list.scrollHeight;
+  const checkbox = [
+    ...list.querySelectorAll<HTMLInputElement>("input[type=checkbox]"),
+  ].at(-1);
+  if (!checkbox) {
+    throw new Error("選択肢が無い");
+  }
+  checkbox.focus({ preventScroll: true });
+  checkbox.click();
+  const listTop = list.scrollTop;
+  expect(listTop).toBeGreaterThan(0);
+  await replace(["K5", "K6"]);
+  expect(stateDrawer.hidden).toBe(false);
+  expect(checkbox.checked).toBe(true);
+  expect(document.activeElement).toBe(checkbox);
+  expect(list.scrollTop).toBe(listTop);
+  closePanels();
+  // 実行・検証: 次へを押して代入し直す
+  const next = pagerButton({ element, action: "next" });
+  next.focus();
+  next.click();
+  await replace(["K7", "K8"]);
+  expect(document.activeElement).toBe(next);
+  // 実行・検証: 表のメニューとテーブル設定のパネルを開いて代入し直す
+  find({
+    type: HTMLButtonElement,
+    root: element,
+    selector: "button.mdmark-table-menu",
+  }).click();
+  const menu = find({
+    type: HTMLElement,
+    root: element,
+    selector: ".mdmark-table-menu-panel",
+  });
+  expect(menu.hidden).toBe(false);
+  await replace(["K9", "K10"]);
+  expect(menu.isConnected).toBe(true);
+  expect(menu.hidden).toBe(false);
+  closePanels();
+  openSettings(element);
+  const settings = find({
+    type: HTMLElement,
+    root: element,
+    selector: ".mdmark-table-settings",
+  });
+  expect(settings.hidden).toBe(false);
+  await replace(["K1", "K2"]);
+  expect(settings.isConnected).toBe(true);
+  expect(settings.hidden).toBe(false);
+  closePanels();
+  // 実行・検証: 行の追加の入力行に行のキーを入力して代入し直す
+  find({
+    type: HTMLButtonElement,
+    root: element,
+    selector: ".mdmark-table-add-button",
+  }).click();
+  const keyInput = find({
+    type: HTMLInputElement,
+    root: element,
+    selector: ".mdmark-table-add-key",
+  });
+  await userEvent.fill(keyInput, "T-1");
+  await replace(["K3", "K4"]);
+  expect(
+    find({ type: Element, root: element, selector: ".mdmark-table-add-key" }),
+  ).toBe(keyInput);
+  expect(keyInput.value).toBe("T-1");
+  expect(document.activeElement).toBe(keyInput);
+  press({ target: keyInput, key: "Escape" });
+  // 実行・検証: 担当のセルの編集中に、同じキーの行を代入し直す
+  const edits = vi.fn();
+  element.addEventListener("mdmark-cell-edit", edits);
+  cellOf({ element, rowKey: "K4", columnKey: "owner" }).click();
+  await userEvent.fill(
+    find({
+      type: HTMLInputElement,
+      root: element,
+      selector: ".mdmark-cell-editing input",
+    }),
+    "編集中",
+  );
+  await replace(["K3", "K4"]);
+  const rowOf = (key: string): Element =>
+    find({ type: Element, root: element, selector: `tr[data-key="${key}"]` });
+  expect(element.querySelector(".mdmark-cell-editing")).toBeNull();
+  expect(document.activeElement).toBe(rowOf("K4"));
+  expect(edits).not.toHaveBeenCalled();
+  // 実行・検証: 行のフォーカスは、同じキーの行、先頭の行の順に移す
+  await replace(["K5", "K4"]);
+  expect(document.activeElement).toBe(rowOf("K4"));
+  await replace(["K6", "K7"]);
+  expect(document.activeElement).toBe(rowOf("K6"));
+  // 実行・検証: 表の幅が縮んで前の位置に届かなければ、右端に合わせる
+  scroller.scrollLeft = scroller.scrollWidth;
+  await nextFrames();
+  const end = scroller.scrollLeft;
+  const titleWidth = headOf({ element, key: "title" }).offsetWidth;
+  await assign({
+    element,
+    spec: { rows: filteringRows({ keys: ["K6", "K7"], long: false }) },
+  });
+  expect(headOf({ element, key: "title" }).offsetWidth).toBeLessThan(
+    titleWidth,
+  );
+  const reachable = scroller.scrollWidth - scroller.clientWidth;
+  expect(reachable).toBeLessThan(end);
+  expect(Math.abs(scroller.scrollLeft - reachable)).toBeLessThanOrEqual(1);
+  // 実行・検証: 空の行を代入すると、表のスクロールする要素がフォーカスを持つ
+  expect(document.activeElement).toBe(rowOf("K6"));
+  await assign({ element, spec: { rows: [], totalRows: 40 } });
+  expect(document.activeElement).toBe(scroller);
+});
+
+// 空の行と 0 件を代入しても、列の定義で決めた絞り込みの操作を行がある場合と同じに出す（正常系（アプリの絞り込みの結果が 0 件））
+test("test_normal_when_app_filter_returns_no_rows", async () => {
+  // 準備
+  const element = await placePagedTable();
+  const tags = ["設計", "表", "図"];
+  const [first, second] = appRows("R1", "R2");
+  const tagged = [
+    { ...defined(first), values: { ...first?.values, tags: ["設計", "表"] } },
+    { ...defined(second), values: { ...second?.values, tags: "表" } },
+  ];
+  await assign({
+    element,
+    spec: {
+      ...appSpec(),
+      columns: [
+        ...appColumns(),
+        {
+          key: "tags",
+          title: "タグ",
+          multiValue: true,
+          filter: { options: tags },
+        },
+      ],
+      rows: tagged,
+    },
+  });
+  // 実行: 保留 で絞り込み、空の行と 0 件を代入し直す
+  filterState({ element, value: "保留" });
+  await assign({ element, spec: { rows: [], totalRows: 0 } });
+  // 検証
+  expect(shownColumnKeys(element)).toEqual([
+    "title",
+    "state",
+    "owner",
+    "updated",
+    "tags",
+  ]);
+  expect(bodyRows(element)).toHaveLength(0);
+  expect(pagerText(element)).toEqual({ range: "0 件", page: "1 / 1" });
+  for (const action of ["prev", "next"] as const) {
+    expect(pagerButton({ element, action }).getAttribute("aria-disabled")).toBe(
+      "true",
+    );
+  }
+  closePanels();
+  expect(stateOptions(element)).toEqual(APP_STATES);
+  closePanels();
+  const drawer = openFilter({ element, key: "tags" });
+  expect(
+    [...drawer.querySelectorAll<HTMLInputElement>("input[type=checkbox]")].map(
+      (input) => input.value,
+    ),
+  ).toEqual(tags);
+  expect(
+    [...drawer.querySelectorAll(".mdmark-filter-match-button")].map((button) =>
+      button.textContent.trim(),
+    ),
+  ).toEqual(["どれかを含む", "全てを含む"]);
+  closePanels();
+  // 実行・検証: 状態の絞り込みを解除し、1 ページ目の行を代入し直す
+  filterState({ element, value: "保留" });
+  await assign({ element, spec: { rows: tagged, totalRows: 5 } });
+  expect(pagedKeys(element)).toEqual(["R1", "R2"]);
+  expect(pagerText(element)).toEqual({
+    range: "5 件中 1〜2 件",
+    page: "1 / 3",
+  });
+  expect(
+    [
+      ...cellOf({
+        element,
+        rowKey: "R2",
+        columnKey: "tags",
+      }).querySelectorAll(".mdmark-cell-chip"),
+    ].map((chip) => chip.textContent),
+  ).toEqual(["表"]);
+});
+
+/** 誤った指定の代入が例外を投げず、要素の中に表が無く、誤りの指定の名前を持つ通知ブロックがあり、後ろの段落が表示されていることを確認する */
+const expectInvalidSpec = async ({
+  element,
+  spec,
+  name,
+}: {
+  element: HTMLElement;
+  spec: Record<string, unknown>;
+  name: string;
+}): Promise<void> => {
+  expect(() => {
+    Object.assign(element, spec);
+  }).not.toThrow();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const notice = find({
+    type: HTMLElement,
+    root: element,
+    selector: ".mdmark-notice",
+  });
+  expect(notice.textContent).toContain("この表を表示できません");
+  expect(
+    [...notice.querySelectorAll("code")].map((code) => code.textContent),
+  ).toContain(name);
+  expect(element.querySelector("table")).toBeNull();
+  expect(element.querySelector(".mdmark-table-pager")).toBeNull();
+  const after = element.nextElementSibling as HTMLElement;
+  expect(after.textContent).toBe("後ろの段落");
+  expect(after.getBoundingClientRect().height).toBeGreaterThan(0);
+};
+
+// アプリが行を処理する表の totalRows が無いか 0 以上の整数でなければ、例外を投げずに誤りの通知ブロックを配置する（異常系（読み込めない全体の件数））
+test("test_error_when_total_invalid", async () => {
+  for (const totalRows of [-1, 1.5, "5", undefined]) {
+    // 準備
+    const element = await placeTable();
+    const { totalRows: _total, ...spec } = appSpec();
+    // 実行・検証
+    await expectInvalidSpec({
+      element,
+      spec: totalRows === undefined ? spec : { ...spec, totalRows },
+      name: "totalRows",
+    });
+    // 実行・検証: 5 を代入し直すと表を描く
+    await assign({ element, spec: { totalRows: 5 } });
+    expect(element.querySelector(".mdmark-notice")).toBeNull();
+    expect(pagedKeys(element)).toEqual(["R1", "R2"]);
+  }
+  // 実行・検証: rowProcessing を省いた表は totalRows を参照しない
+  const plain = await placeTable();
+  await assign({
+    element: plain,
+    spec: { ...appSpec(), rowProcessing: undefined, totalRows: -1 },
+  });
+  expect(plain.querySelector(".mdmark-notice")).toBeNull();
+  expect(pagedKeys(plain)).toEqual(["R1", "R2"]);
+});
+
+// アプリが行を処理する表の列の定義に要る指定が無いか、値を読み込めなければ、誤りの通知ブロックを配置する（異常系（アプリが行を処理する表の指定の不足））
+test("test_error_when_app_spec_incomplete", async () => {
+  // 準備
+  const withState = (
+    state: Record<string, unknown>,
+  ): Array<Record<string, unknown>> => {
+    const [title, , ...rest] = appColumns();
+    return [
+      { ...defined(title) },
+      { key: "state", title: "状態", ...state },
+      ...rest.map((column) => ({ ...column })),
+    ];
+  };
+  const [first] = appRows("R1");
+  const arrayOwner = [
+    {
+      ...defined(first),
+      values: { ...first?.values, owner: ["佐藤", "鈴木"] },
+    },
+  ];
+  const selectWithoutOptions = {
+    columns: withState({ filter: { type: "select" } }),
+  };
+  const invalid: Array<{ extra: Record<string, unknown>; name: string }> = [
+    { extra: selectWithoutOptions, name: "columns[1].filter.options" },
+    {
+      extra: { columns: withState({ multiValue: true, filter: {} }) },
+      name: "columns[1].filter.options",
+    },
+    { extra: { rows: arrayOwner }, name: "columns[2].multiValue" },
+    { extra: { rowProcessing: "server" }, name: "rowProcessing" },
+    {
+      extra: { columns: withState({ multiValue: "true" }) },
+      name: "columns[1].multiValue",
+    },
+  ];
+  for (const { extra, name } of invalid) {
+    // 実行・検証
+    await expectInvalidSpec({
+      element: await placeTable(),
+      spec: { ...appSpec(), ...extra },
+      name,
+    });
+  }
+  // 実行・検証: rowProcessing を省いた表は、同じ指定でも描く
+  for (const extra of [selectWithoutOptions, { rows: arrayOwner }]) {
+    const plain = await placeTable();
+    await assign({
+      element: plain,
+      spec: { ...appSpec(), ...extra, rowProcessing: undefined },
+    });
+    expect(plain.querySelector(".mdmark-notice")).toBeNull();
+    expect(plain.querySelector("table")).not.toBeNull();
+  }
+});
+
+// アプリが行を処理する表へ代入した state.page が全ページ数を超えたら、最後のページに合わせて状態を 1 回送信する（正常系（アプリが行を処理する表で、全ページ数を超えるページを戻す））
+test("test_normal_when_app_page_restored_beyond_last", async () => {
+  // 準備
+  const first = await placePagedTable();
+  const second = await placePagedTable();
+  const firstStates = recordStates(first);
+  const secondStates = recordStates(second);
+  const notices: Element[] = [];
+  const observer = new MutationObserver((records) => {
+    for (const node of records.flatMap((record) => [...record.addedNodes])) {
+      if (node instanceof Element) {
+        notices.push(...node.querySelectorAll(".mdmark-notice"));
+      }
+    }
+  });
+  for (const element of [first, second]) {
+    observer.observe(element, { childList: true, subtree: true });
+  }
+  // 実行
+  await assign({
+    element: first,
+    spec: { ...appSpec(), state: { page: 9 }, rows: [] },
+  });
+  await assign({
+    element: second,
+    spec: { ...appSpec(), state: { page: 3 }, rows: appRows("R5") },
+  });
+  // 検証
+  expect(pagerText(first).page).toBe("3 / 3");
+  expect(firstStates.map((state) => state.page)).toEqual([3]);
+  expect(pagedKeys(second)).toEqual(["R5"]);
+  expect(pagerText(second).page).toBe("3 / 3");
+  expect(secondStates).toEqual([]);
+  expect(notices).toEqual([]);
+  // 実行・検証: 1 つ目の表へ 3 ページ目の行を代入し直す
+  await assign({ element: first, spec: { rows: appRows("R5") } });
+  expect(pagedKeys(first)).toEqual(["R5"]);
+  expect(pagerText(first)).toEqual({ range: "5 件中 5〜5 件", page: "3 / 3" });
+  expect(firstStates).toHaveLength(1);
+  observer.disconnect();
 });
