@@ -81,8 +81,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T12:15:41.677287+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: ガイド『記法』の修正と、`npm run docs:reference` による API.mark.md の再生成（差分がある場合）
+    updated_by: planner
+    updated_at: '2026-12-23T12:25:51.438370+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装
