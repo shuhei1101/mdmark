@@ -56,7 +56,7 @@ data_models:
         description: 値ごとの並べ替えの順。セルの値をキー、順の番号（整数）を値にする。並べ方は `compareSortCells`
       - name: multiValue
         type: boolean | undefined
-        description: 値が文字列の配列の列か。`rowProcessing` が `app` の表のみ参照する（アプリが 1 ページ分の行を指定するため、行の値から決められない）
+        description: 値が文字列の配列の列か。`true` の列は、行のデータによらず文字列の配列の列として扱う。省いた場合、`element` の表は行の値から決め、`app` の表は配列の列としない
     refs:
       - DATA-793-1#
       - IF-793-1#
@@ -196,8 +196,8 @@ functions:
       3-2. `state` は `checkTableState` で確認する
       3-3. `editCaret` は省くか `select`・`pointer`
       3-4. `pageSize` は `undefined`・`null` か 1 以上の整数（`Number.isInteger`。文字列の数は誤り）
-      3-5. `rowProcessing` は `undefined`・`element`・`app` のどれか
-      3-6. `rowProcessing` が `app` の場合のみ、`totalRows` が 0 以上の整数（`Number.isInteger`。無い場合も誤り）であること、列の定義ごとに `multiValue` が省くか真偽値であること、`filter.type` が `select` の列と `multiValue` が `true` で `filter` を持つ列が `filter.options` を持つこと、値が文字列の配列の行を持つ列の `multiValue` が `true` であることを確認する。`path` は順に `totalRows`・`columns[{位置}].multiValue`・`columns[{位置}].filter.options`・`columns[{位置}].multiValue` にする。`element` の表は `totalRows`・`multiValue` を参照も検査もしない
+      3-5. `rowProcessing` は `undefined`・`element`・`app` のどれか。列の定義ごとの `multiValue` は省くか真偽値（`rowProcessing` によらず確認する。`path` は `columns[{位置}].multiValue`）
+      3-6. `rowProcessing` が `app` の場合のみ、`totalRows` が 0 以上の整数（`Number.isInteger`。無い場合も誤り）であること、`filter.type` が `select` の列と `multiValue` が `true` で `filter` を持つ列が `filter.options` を持つこと、値が文字列の配列の行を持つ列の `multiValue` が `true` であることを確認する。`path` は順に `totalRows`・`columns[{位置}].filter.options`・`columns[{位置}].multiValue` にする。`element` の表は `totalRows` を参照も検査もしない
       4. 合わない最初の指定の名前を `columns[1].title` の形式で `path` に入れ、内容と修正方法を `reason` に入れる
     unit_tests:
       - name: test_check_table_spec
@@ -308,6 +308,12 @@ functions:
         condition: '`rowProcessing: "app"` の指定を、`totalRows` が `-1`・`1.5`・`"5"`・無しの 4 通りと、`state` の列を `filter: { type: "select" }`・`multiValue: true` と `filter: {}` にする 2 通り、`multiValue` の無い `owner` の列に配列の値の行を持つ 1 通り、`multiValue` が `"true"` の 1 通り、`rowProcessing` が `server` の 1 通りに変える。比べるために `rowProcessing` を省いて `totalRows: -1` と配列の値の行を持つ指定も確認する'
         mock: なし
         expected: '`path` が順に `totalRows`（4 通り）・`columns[1].filter.options`（2 通り）・`columns[2].multiValue`・`columns[1].multiValue`・`rowProcessing`。`rowProcessing` を省いた指定は `undefined`'
+      - name: test_check_table_spec_when_multi_value_invalid
+        case: 異常
+        summary: 行の処理の担当によらず、真偽値でない multiValue を誤りにする
+        condition: '`rowProcessing` を省いた指定で、`state` の列の `multiValue` が `"true"` と `true`'
+        mock: なし
+        expected: '`"true"` は `path` が `columns[1].multiValue`、`true` は `undefined`'
     refs:
       - IF-793-1#exceptions
     callees:
@@ -332,7 +338,7 @@ functions:
       2-2. `rowClasses` を `rows[].className`（無ければ空の文字）、`cellClasses` を `rows[].cellClassNames` の列のキーを列の位置にした `{ row, column, className }`（無い列のキーは除く）、`lockedRows` を `rows[].editable` が `false` の行の位置にする
       3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` を指定したときはそのキーの列だけ、指定しないときは列の定義の `pinned` の列。空の配列ならどの列も留めない）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`kind` が `select` の列は `filter.options` があれば `filters` の `options` に入れ、`text`・`date` の列は入れない。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める。`features` に `sort` があるときは、`sortable` が `false` の列を `noSort` に加える（重なりを除き、列の位置の順）。`features` に `sort` があるときは、`sortOrder` を持つ列の組を列の位置をキーにして `sortOrder` に入れる（`noSort` の列は `renderTable` が除く。空ならキーを持たない）。`narrowHide` を `hideMaxWidth` の列の `{ column, maxWidth }`、`valignTop` を `verticalAlign` が `top` の列の位置にする（どちらも空ならキーを持たない）。`state.sort` が `sortable` が `false` の列を指すときは、その列に並べ替えのボタンが無いため `restoreTableState` が並べ替えず、読み取る `state` の `sort` は `null` になる
       4. `pressable` を `true`、`addRow` を `spec.features.add` がオブジェクトかで入れる
-      4-2. `rowProcessing` が `app` の表は、`filters` の `type` を省いた列を `filter.options` があれば `select`、無ければ `text` にし、`arrayColumns` を `multiValue` が `true` の列の位置にし、`sortOrder` を写さない
+      4-2. `rowProcessing` が `app` の表は、`filters` の `type` を省いた列を `filter.options` があれば `select`、無ければ `text` にし、`arrayColumns` を `multiValue` が `true` の列の位置のみにし、`sortOrder` を写さない。`element` の表の `arrayColumns` は、2 の配列の値の行を持つ列に `multiValue` が `true` の列を加える
       5. `pageSize` があれば `pager` を `{ page: 1, pageSize, total: rows.length }`（`app` の表は `total` を `totalRows`）にする（描いた直後は絞り込みが無いため、`rows.length` が絞り込みを適用した後の行の数になる。絞り込み・今のページは `attachTables` と `restoreTableState` が適用し、`total` を書き換える）。`rows` には区切る前の全ての行を入れる
     unit_tests:
       - name: test_to_table_options
@@ -395,6 +401,12 @@ functions:
         condition: '`rowProcessing: "app"`・`pageSize: 2`・`totalRows: 40` で、`state` が `filter: { options: [...] }`、`owner` が `filter: {}`、`tags` が `multiValue: true` と `filter: { options: [...] }`、`updated` が `sortOrder` を持つ 2 行の指定'
         mock: なし
         expected: '`pager` が `{ page: 1, pageSize: 2, total: 40 }`、`filters` の `state` と `tags` が `select`・`owner` が `text`、`arrayColumns` が `tags` の位置のみ、`sortOrder` を持たない'
+      - name: test_to_table_options_when_multi_value_element
+        case: 正常
+        summary: element の表でも multiValue の列を、配列の値の行が無くても配列の列にする
+        condition: '`rowProcessing` を省き、`tags` を `multiValue: true` と `filter: { options: [...] }` にして、どの行も `tags` に文字列を持つ指定'
+        mock: なし
+        expected: '`arrayColumns` に `tags` の位置がある（絞り込みのドロワーに「どれかを含む」「全てを含む」が出る）'
     callees:
       - MOD-472-313#functions[escapeHtml]
     refs:

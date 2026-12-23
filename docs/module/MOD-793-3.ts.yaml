@@ -111,18 +111,18 @@ classes:
         access: private
         description: 前の描画で使用した `pageSize`。`pageSize` を指定し直したかを判定する
       - name: rowProcessing
-        type: unknown
+        type: '"element" | "app" | undefined'
         access: public
-        description: 並べ替え・絞り込み・ページ分けの担当（`element` か `app`。省くと `element`）。読み込めない値も受けて `checkTableSpec` が誤りにするため、型は `unknown`。代入すると `structureChanged` を `true` にして `scheduleRender` を呼ぶ
+        description: 並べ替え・絞り込み・ページ分けの担当（`element` か `app`。省くと `element`）。型に合わない値は実行時に `checkTableSpec` が誤りにする。代入すると `structureChanged` を `true` にして `scheduleRender` を呼ぶ
       - name: totalRows
-        type: unknown
+        type: number | undefined
         access: public
         description: 絞り込みを適用した後の全てのページの行の数。`app` の表のみ参照する。代入すると `scheduleRender` を呼ぶ（`structureChanged` は変えない）
       - name: structureChanged
         type: boolean
         access: private
         default: 'true'
-        description: 前の描画の後に `columns`・`features`・`editCaret`・`pageSize`・`rowProcessing`・`state` のどれかを代入したか。`rows`・`totalRows` の代入では変えない。`app` の表で行のみを置き換えるかの判定に使用する
+        description: 前の描画の後に `columns`・`features`・`editCaret`・`pageSize`・`rowProcessing`・`state` のどれかを代入したか。`rows`・`totalRows` の代入では変えない。`disconnectedCallback` でも `true` にする。`app` の表で行のみを置き換えるかの判定に使用する
     methods:
       - name: connectedCallback
         title: ページに入った
@@ -141,7 +141,7 @@ classes:
       - name: disconnectedCallback
         title: ページから取り除かれた
         kind: メソッド
-        summary: '`detach` を呼んで `document` の受け取りと `ResizeObserver` を解除する。要素の中身とプロパティは残す'
+        summary: '`structureChanged` を `true` にし、`detach` を呼んで `document` の受け取りと `ResizeObserver` を解除する。要素の中身とプロパティは残す'
         returns:
           type: void
           description: '-'
@@ -177,11 +177,11 @@ classes:
         process: |-
           1. `pending` を `false` にし、要素がページに無いか `columns`・`rows` のどちらかが `undefined` なら何もしない
           2. `assignedState` があれば `toInternalState({ state: assignedState, columns, emPx })` を、無ければ前の表の `captureTableState(wrapper)` を戻す状態にし、`detach` を呼ぶ。`emPx` は要素の `font-size` の px。前の表から戻すときはその `page` を前のページとして記録し、`pageSize` が `renderedPageSize` と違えば戻す状態の `page` を `1` にする
-          2-2. `rowProcessing` が `app` で、`structureChanged` が `false` で、`assignedState` が無く、前の描画が表であれば（`rows`・`totalRows` のみを代入し直した）、`checkTableSpec` が誤りを返却しない場合に限り、`detach` を呼ばずに部分更新する。`toTableOptions` の結果で `renderPlainTable` を呼び、その `tbody` の中身の HTML と `totalRows` で `replaceTableRows` を呼ぶ。`true` なら新規の行に `applyCellRenderers` を呼んで終える。`false` なら 2 から描き直す
+          2-2. `rowProcessing` が `app` で、`structureChanged` が `false` で、`assignedState` が無く、`detach` があり（操作を付けたままの表）、`checkTableSpec` が誤りを返却しない場合に限り（`rows`・`totalRows` のみを代入し直した）、`detach` を呼ばずに部分更新する。`cancelTableEdit` で編集中のセルを通知せずに取り消し、`toTableOptions` の結果で `renderPlainTable` を呼び、その `tbody` の中身の HTML と `totalRows` と、`applyCellRenderers` を呼ぶ `beforeMeasure` で `replaceTableRows` を呼ぶ。`true` なら終える。`false` なら 2 から描き直す
           3. `checkTableSpec`（`editCaret`・`pageSize`・`rowProcessing`・`totalRows` も指定する）が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice({ name: issue.path, source: "table-data", reason: issue.reason })` にして終える
           4. `edits` を重ねた行のデータと戻す状態の `pinned`（戻す状態が無ければ指定しない）と `pageSize`（`null` は指定しない）と `rowProcessing`・`totalRows` で `toTableOptions` を呼び、要素の中を `div.mdmark` の中の `renderTable({ ...options, body: renderPlainTable(options) })` にする（記法の表と同じく、操作を付ける前の表を囲みの中に配置する）
-          5. `applyCellRenderers` を呼び、`attachTables`（`pinMode` は `each`、`narrowTarget` は要素自身、`rowProcessing`・`totalRows` は要素の値。列の幅の自動の計算とつまみも付く）・`attachStickyRows`・`attachTableRows` を付け、戻す状態を `restoreTableState({ wrapper, state })` で戻して `assignedState` を `undefined` にし、`renderedPageSize` を今の `pageSize` にし、`structureChanged` を `false` にする。前の表から戻したとき、`captureTableState(wrapper).page` が前のページと違えば `mdmark-table-state` を 1 回送信する（`assignedState` で描いたときは送信しない）。`attachTables` の `onStateChange` は、`toPublicState({ state: captureTableState(wrapper), emPx })` を `detail` にした `mdmark-table-state` を `bubbles`・`composed` で送信する
-          6. `features.add.keyTitle` があれば `attachTableRows` に `addInput` を指定する。`addInput.fields` は、`hidden` が `true` でなく `addInput` が `false` でない列のキーと列名を `columns` の順に並べる。`onSubmit` は `checkNewRowKey`（`emptyKeyMessage`・`duplicateKeyMessage` は `features.add` の値）が誤りの文言を返却したら `error`、`validateKey` が例外を投げたら `console.error` に出して `kept`、誤りが無ければ `cancelable` の `mdmark-row-add`（`detail` は `{ key, values }`）を送信して取り消されたら `kept`、取り消されなければ `added` を返却する。`attachTableRows` の通知先は、`mdmark-row-click`・`mdmark-row-add`（`keyTitle` を持たないときは `detail` が空のオブジェクト）を `bubbles`・`composed` の `CustomEvent` で送信し、`mdmark-cell-edit` を `cancelable` も付けて送信して `dispatchEvent` の戻り値を返却する。`true` のときは `edits` に入れる。`editCaretOf` は表示している列の番号の `columns[].editCaret`、無ければ `editCaret`、無ければ `select` を返却する
+          5. `applyCellRenderers` を呼び、`attachTables`（`pinMode` は `each`、`narrowTarget` は要素自身、`rowProcessing`・`totalRows` は要素の値。列の幅の自動の計算とつまみも付く）・`attachStickyRows`・`attachTableRows` を付け、戻す状態を `restoreTableState({ wrapper, state })` で戻して `assignedState` を `undefined` にし、`renderedPageSize` を今の `pageSize` にし、`structureChanged` を `false` にする。`rowProcessing` が `app` でない表は、前の表から戻したとき、`captureTableState(wrapper).page` が前のページと違えば `mdmark-table-state` を 1 回送信する（`assignedState` で描いたときは送信しない）。`app` の表はこの送信をせず、ページを合わせた通知は `attachTables` の `onStateChange` のみが行う（`assignedState` で描いた場合も含む）。`attachTables` の `onStateChange` は、`toPublicState({ state: captureTableState(wrapper), emPx })` を `detail` にした `mdmark-table-state` を `bubbles`・`composed` で送信する
+          6. `attachTableRows` に指定する通知先は、描いた時点の `spec` を閉じ込めず、呼ぶたびに要素の今の `columns`・`rows`（`edits` を重ねた行）と `features` から行・値・`checkNewRowKey` の `rows` を参照する。`features.add.keyTitle` があれば `attachTableRows` に `addInput` を指定する。`addInput.fields` は、`hidden` が `true` でなく `addInput` が `false` でない列のキーと列名を `columns` の順に並べる。`onSubmit` は `checkNewRowKey`（`emptyKeyMessage`・`duplicateKeyMessage` は `features.add` の値）が誤りの文言を返却したら `error`、`validateKey` が例外を投げたら `console.error` に出して `kept`、誤りが無ければ `cancelable` の `mdmark-row-add`（`detail` は `{ key, values }`）を送信して取り消されたら `kept`、取り消されなければ `added` を返却する。`attachTableRows` の通知先は、`mdmark-row-click`・`mdmark-row-add`（`keyTitle` を持たないときは `detail` が空のオブジェクト）を `bubbles`・`composed` の `CustomEvent` で送信し、`mdmark-cell-edit` を `cancelable` も付けて送信して `dispatchEvent` の戻り値を返却する。`true` のときは `edits` に入れる。`editCaretOf` は表示している列の番号の `columns[].editCaret`、無ければ `editCaret`、無ければ `select` を返却する
         unit_tests:
           - name: test_render_now
             case: 正常
@@ -279,6 +279,24 @@ classes:
             condition: '`rowProcessing: "app"` で `totalRows` に `-1` を代入し、続けて `5` を代入する'
             mock: なし
             expected: 代入が例外を投げず、1 回目の後は本文に `<code>totalRows</code>` の通知ブロック、2 回目の後は `table` を描き通知ブロックが無い
+          - name: test_render_now_when_app_rows_replaced_while_editing
+            case: 正常
+            summary: 編集中に行を入れ替えると編集を通知せずに取り消し、入れ替えた行で編集と行の追加を検査する
+            condition: '`app` の表で `R1` の `owner` のセルを編集し始め、`R1` を含まない行（`R7`）を代入し直す。続けて `R7` の `owner` のセルを編集し始め、行の追加の入力行に `R7` と `R1` を入れて確定する'
+            mock: '`mdmark-cell-edit`・`mdmark-row-add` を記録する関数'
+            expected: 代入し直した後に `mdmark-cell-edit` が届かず、先頭の行がフォーカスを持つ。`R7` の入力欄の初めの値が `R7` の値。`R7` は重なるキーの誤りになり、`R1` は `mdmark-row-add` が届く
+          - name: test_render_now_when_app_reconnected
+            case: 正常
+            summary: 取り外して戻した要素は、部分更新せずに描き直して操作を付ける
+            condition: '`app` の表を取り外し、`rows` を代入し直してからページに戻して、並べ替えのボタンを押す'
+            mock: '`renderTable` を呼ばれた回数を記録する関数で包む'
+            expected: 戻した後に `renderTable` が 1 回呼ばれ、並べ替えのボタンで `mdmark-table-state` が届く
+          - name: test_render_now_when_app_page_clamped_once
+            case: 正常
+            summary: アプリが行を処理する表でページを最後のページに合わせた通知が 1 回だけ届く
+            condition: '`pageSize: 2`・`totalRows: 10` で 5 ページ目を開いた `app` の表に、(a) `columns` と `totalRows: 5` を同じマイクロタスクで代入する、(b) `state` に `{ page: 9 }` を代入する、(c) `state` に `{ page: 2 }` を代入する'
+            mock: '`mdmark-table-state` を記録する関数'
+            expected: (a) と (b) はどちらも `detail.page` が `3` のイベントが 1 回だけ届く。(c) は届かない
         callees:
           - MOD-793-1#functions[checkTableSpec]
           - MOD-793-1#functions[toTableOptions]
