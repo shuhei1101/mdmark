@@ -286,9 +286,9 @@ test("test_layout_axis_grid_when_title_lines", async () => {
   /** 線の `d` の y 座標だけを `shift` 下げた文字にする */
   const lowered = ({ d, shift }: { d: string; shift: number }): string =>
     d.replace(
-      /(-?[\d.]+)([ ,])(-?[\d.]+)/gu,
-      (...[, x, separator, y]: string[]) =>
-        `${x ?? ""}${separator ?? ""}${String(Number(y) + shift)}`,
+      /([ ,V])(-?[\d.]+)/gu,
+      (...[, before, y]: string[]) =>
+        `${before ?? ""}${String(Number(y) + shift)}`,
     );
   for (const kind of ["timeline", "journey"] as const) {
     // 実行

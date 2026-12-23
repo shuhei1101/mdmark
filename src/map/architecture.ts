@@ -3,6 +3,7 @@ import {
   toSingleLineLabel,
 } from "../shared/label-lines.logic.ts";
 import { entryOf, oneOf } from "../shared/narrow.logic.ts";
+import { readQuotedText } from "../shared/quoted-text.logic.ts";
 import type { Flowchart, FlowEdge, FlowGroup, FlowNode } from "./flowchart.ts";
 import { lucideIconOf, MAP_ICON_NAMES } from "./icon-names.ts";
 import type { MapOverride } from "./layout.ts";
@@ -64,9 +65,12 @@ const GROUP_ICON_ASIDE = 16;
 
 const ID = "[A-Za-z0-9_\\u0080-\\uffff-]+";
 const SIDES = { L: "left", R: "right", T: "top", B: "bottom" } as const;
-const ITEM_RE = new RegExp(
-  `^(group|service)\\s+(${ID})(?:\\(([\\w:-]+)\\))?\\[([^\\]]*)\\](?:\\s+in\\s+(${ID}))?$`,
+/** group・service の行の、名前の開きの括弧まで */
+const ITEM_HEAD_RE = new RegExp(
+  `^(group|service)\\s+(${ID})(?:\\(([\\w:-]+)\\))?\\[`,
 );
+/** group・service の行の、名前の閉じの括弧から後ろ */
+const ITEM_TAIL_RE = new RegExp(`^\\](?:\\s+in\\s+(${ID}))?$`);
 const ALIGN_RE = new RegExp(`^align\\s+(row|column)((?:\\s+${ID})+)$`);
 const JUNCTION_RE = new RegExp(`^junction\\s+(${ID})(?:\\s+in\\s+(${ID}))?$`);
 const EDGE_RE = new RegExp(
@@ -157,6 +161,18 @@ const checkIcon = ({
     });
 };
 
+/** 名前（引用符で囲んだ名前は中の文字）と、その後ろの文字。閉じる引用符が無ければ `undefined` */
+const readItemName = (
+  text: string,
+): { name: string; rest: string } | undefined => {
+  if (!/^["']/.test(text)) {
+    const name = /^[^\]]*/.exec(text)?.[0] ?? "";
+    return { name, rest: text.slice(name.length) };
+  }
+  const quoted = readQuotedText(text);
+  return quoted && { name: quoted.value, rest: text.slice(quoted.length) };
+};
+
 /** group・service の行を読む。読めた行なら `true` */
 const readItem = ({
   diagram,
@@ -165,23 +181,26 @@ const readItem = ({
   diagram: ArchitectureDiagram;
   context: { text: string; line: number };
 }): boolean => {
-  const match = ITEM_RE.exec(context.text);
+  const match = ITEM_HEAD_RE.exec(context.text);
   if (!match?.[1] || !match[2]) return false;
+  const named = readItemName(context.text.slice(match[0].length));
+  const tail = ITEM_TAIL_RE.exec(named?.rest ?? "");
+  if (!named || !tail) return false;
   const icon = iconOf(match[3]);
   checkIcon({ diagram, item: { written: match[3], icon, line: context.line } });
   if (match[1] === "group")
     diagram.groups.push({
       id: match[2],
       icon,
-      title: toMultilineLabel(match[4] ?? match[2]),
-      parent: match[5],
+      title: toMultilineLabel(named.name),
+      parent: tail[1],
     });
   else
     diagram.services.push({
       id: match[2],
       icon,
-      label: toMultilineLabel(match[4] ?? match[2]),
-      parent: match[5],
+      label: toMultilineLabel(named.name),
+      parent: tail[1],
       junction: false,
     });
   return true;

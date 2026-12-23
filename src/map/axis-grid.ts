@@ -3,6 +3,7 @@ import {
   toSingleLineLabel,
   toWireLabel,
 } from "../shared/label-lines.logic.ts";
+import { readQuotedText } from "../shared/quoted-text.logic.ts";
 import { type MermaidStyles, readMermaidStyles } from "./mermaid-style.ts";
 import type { MapProblem } from "./spec.ts";
 import { mermaidMainBranchOf } from "./structure.ts";
@@ -114,6 +115,8 @@ export type AxisGridLink = {
   to: string;
   kind: "after" | "parent" | "merge" | "cherryPick" | "arrow";
   label: string | undefined;
+  /** 終点に矢じりを描くか（ブロック図の `---` の線だけ `false`） */
+  head: boolean;
 };
 
 /** 選んだ項目・ブランチ・人 */
@@ -173,6 +176,7 @@ type DraftLink = {
   to: number | string;
   kind: AxisGridLink["kind"];
   label: string | undefined;
+  head: boolean;
 };
 
 /** 種類ごとの読み取りが書き込む値 */
@@ -236,15 +240,26 @@ const addDays = ({
   return date;
 };
 
-/** `key: "値"` の形の属性の値（無ければ undefined） */
-const attributeOf = ({
-  text,
-  name,
-}: {
-  text: string;
-  name: string;
-}): string | undefined =>
-  new RegExp(`\\b${name}:\\s*"([^"]*)"`).exec(text)?.[1];
+/** Git グラフの行の属性のうち、引用符で囲んだ値を持つもの */
+const GIT_ATTRIBUTE_RE = /\b(id|msg|tag|parent|commit):\s*(?=["'])/;
+
+/** 行の `名前: "値"` か `名前: '値'` の属性を、左から順に値の中を飛ばして読む。閉じる引用符が無ければ undefined */
+const readAttributes = (
+  text: string,
+): Partial<Record<string, string>> | undefined => {
+  const attributes: Partial<Record<string, string>> = {};
+  let rest = text;
+  let match = GIT_ATTRIBUTE_RE.exec(rest);
+  while (match) {
+    const after = rest.slice(match.index + match[0].length);
+    const quoted = readQuotedText(after);
+    if (!quoted) return undefined;
+    attributes[match[1] ?? ""] ??= quoted.value;
+    rest = after.slice(quoted.length);
+    match = GIT_ATTRIBUTE_RE.exec(rest);
+  }
+  return attributes;
+};
 
 /** 空の読み取りの状態 */
 const emptyState = (): ParseState => ({
@@ -616,6 +631,7 @@ const addGanttTasks = (context: GanttContext): void => {
             to: item.order,
             kind: "after",
             label: undefined,
+            head: true,
           });
       }
     }
@@ -796,28 +812,28 @@ const addCommit = ({
   commit: {
     command: string;
     text: string;
+    attributes: Partial<Record<string, string>>;
     from?: number | undefined;
     source?: string;
   };
 }): void => {
-  const { state, current, text } = { ...context, text: commit.text };
+  const { state, current } = context;
+  const { attributes } = commit;
   const id =
-    commit.command === "cherry-pick"
-      ? attributeOf({ text, name: "commit" })
-      : attributeOf({ text, name: "id" });
-  const type = /\btype:\s*(\w+)/.exec(text)?.[1];
+    commit.command === "cherry-pick" ? attributes["commit"] : attributes["id"];
+  const type = /\btype:\s*(\w+)/.exec(commit.text)?.[1];
   const item = addItem({
     state,
     item: {
       id,
-      label: attributeOf({ text, name: "msg" }) ?? "",
+      label: attributes["msg"] ?? "",
       shape: commitShape({ command: commit.command, type }),
       sectionOrder: undefined,
       parent: undefined,
       detail: {
         kind: "gitGraph",
         branch: current,
-        tag: attributeOf({ text, name: "tag" }),
+        tag: attributes["tag"],
         source: commit.source,
       },
     },
@@ -829,6 +845,7 @@ const addCommit = ({
       to: item.order,
       kind: "parent",
       label: undefined,
+      head: true,
     });
   if (commit.from !== undefined)
     state.links.push({
@@ -836,6 +853,7 @@ const addCommit = ({
       to: item.order,
       kind: commit.command === "merge" ? "merge" : "cherryPick",
       label: undefined,
+      head: true,
     });
   context.heads.set(current, item.order);
   if (id !== undefined) context.ids.set(id, item.order);
@@ -891,27 +909,62 @@ const readGitCommitLine = ({
   words,
 }: {
   context: GitContext;
+  /** `text` は、`merge` のブランチ名を除いた命令の後ろの文字 */
   words: { command: string; name: string; text: string };
 }): boolean => {
   const { command, name, text } = words;
+  const attributes = readAttributes(text);
+  if (!attributes) return false;
   if (command === "commit") {
-    addCommit({ context, commit: { command, text } });
+    addCommit({ context, commit: { command, text, attributes } });
     return true;
   }
   if (command === "merge" && context.heads.has(name)) {
     addCommit({
       context,
-      commit: { command, text, from: context.heads.get(name) },
+      commit: { command, text, attributes, from: context.heads.get(name) },
     });
     return true;
   }
-  const source = attributeOf({ text, name: "id" }) ?? "";
+  const source = attributes["id"] ?? "";
   if (command !== "cherry-pick" || !context.ids.has(source)) return false;
   addCommit({
     context,
-    commit: { command, text, from: context.ids.get(source), source },
+    commit: {
+      command,
+      text,
+      attributes,
+      from: context.ids.get(source),
+      source,
+    },
   });
   return true;
+};
+
+/** ブランチ名を取る命令 */
+const GIT_NAME_COMMANDS: readonly string[] = [
+  "branch",
+  "checkout",
+  "switch",
+  "merge",
+];
+
+/** 命令と、ブランチ名（引用符で囲んだ名前は中の文字）と、その後ろの文字。名前に閉じる引用符が無ければ undefined */
+const gitWords = (
+  text: string,
+): { command: string; name: string; text: string } | undefined => {
+  const command = /^\S*/.exec(text)?.[0] ?? "";
+  const body = text.slice(command.length).trimStart();
+  if (!GIT_NAME_COMMANDS.includes(command))
+    return { command, name: "", text: body };
+  if (!/^["']/.test(body)) {
+    const name = /^\S*/.exec(body)?.[0] ?? "";
+    return { command, name, text: body.slice(name.length) };
+  }
+  const quoted = readQuotedText(body);
+  return (
+    quoted && { command, name: quoted.value, text: body.slice(quoted.length) }
+  );
 };
 
 /** Git グラフの 1 行 */
@@ -923,10 +976,11 @@ const readGitLine = ({
   line: { text: string; index: number };
 }): void => {
   const { text } = line;
-  const [command = "", name = ""] = text.split(/\s+/);
+  const words = gitWords(text);
   if (
-    readGitBranchLine({ context, words: { command, name } }) ||
-    readGitCommitLine({ context, words: { command, name, text } })
+    words &&
+    (readGitBranchLine({ context, words }) ||
+      readGitCommitLine({ context, words }))
   )
     return;
   context.state.grid.problems.push(
@@ -1140,7 +1194,7 @@ const scanBlockLine = (
   const tokens: BlockToken[] = [];
   const links: DraftLink[] = [];
   let rest = text.trim();
-  let pending: { label: string | undefined } | undefined;
+  let pending: { label: string | undefined; head: boolean } | undefined;
   while (rest !== "") {
     const token = readBlockAt(rest);
     if (!token) return undefined;
@@ -1151,11 +1205,12 @@ const scanBlockLine = (
         to: token.id,
         kind: "arrow",
         label: pending.label,
+        head: pending.head,
       });
     tokens.push(token);
     rest = rest.slice(token.consumed).trimStart();
     const arrow = BLOCK_ARROW_RE.exec(rest);
-    pending = arrow ? { label: arrow[1] } : undefined;
+    pending = arrow ? { label: arrow[1], head: arrow[0] !== "---" } : undefined;
     if (arrow) rest = rest.slice(arrow[0].length).trimStart();
   }
   return pending ? undefined : { tokens, links };

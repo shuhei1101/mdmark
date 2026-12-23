@@ -1416,7 +1416,7 @@ test("test_layout_map_when_title_suffix", async () => {
   // 準備・実行
   const layout = await laid({
     setup: { source: titled("受付<br>注文の窓口") },
-    overrides: { g: { titleSuffix: "［Software System］" } },
+    overrides: { g: { titleSuffix: "［System］" } },
   });
   // 検証
   expect(layout.groups[0]?.titleHeight).toBe(66);
