@@ -1,0 +1,289 @@
+id: MOD-1016-2
+visibility: internal
+title: ライブラリ本体 / 表 / table-print.interact.ts
+lead: '印刷の前に表の必要な幅を測って「列名: 値」の並びの規則を付け、印刷の後に戻す処理を受け持ち、印刷での表の幅の決め方を変える際に参照する。'
+test_files:
+  - tests/unit/src/table/table-print.interact.browser.test.ts
+functions:
+  - name: supportsPrintStack
+    title: 並びの切り替えに対応するブラウザか
+    container: src/table/table-print.interact.ts
+    kind: 関数
+    scope: internal
+    summary: コンテナクエリ・`contain-intrinsic-inline-size`・`adoptedStyleSheets` の全てに対応するブラウザかを返却する
+    description: |-
+      `CSS.supports` に `container-type: inline-size` と `contain-intrinsic-inline-size: 1px` を指定し、`typeof CSSStyleSheet` と `document` の `adoptedStyleSheets` の有無を確認する。
+      `contain-intrinsic-inline-size` に対応しないブラウザは、中身で幅が決まる親の中で表の幅が 0 になるため、対応しないものとして扱う。
+    returns:
+      type: boolean
+      description: 全てに対応するなら `true`
+    unit_tests:
+      - name: test_supports_print_stack
+        case: 正常
+        summary: 全てに対応するブラウザで真を返却する
+        condition: テストを実行する Chromium
+        mock: なし
+        expected: '`true`'
+      - name: test_supports_print_stack_when_unsupported
+        case: 正常
+        summary: 1 つでも対応しなければ偽を返却する
+        condition: '`contain-intrinsic-inline-size` のみ対応しないブラウザ'
+        mock: '`CSS.supports` を、`contain-intrinsic-inline-size` のみ `false` を返却する関数に差し替える'
+        expected: '`false`'
+    refs:
+      - CMP-472-61#notes
+  - name: printBreakColumns
+    title: 印刷で折り返す列を決める
+    container: src/table/table-print.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 部品設計『表』の注記「印刷の表の幅」の判定で、印刷で折り返す列の今の並びの位置を返却する
+    description: |-
+      長文の列は、表の囲みの `data-long`（元の列の位置）をセルの `data-col`（無ければ今の並びの位置）と照合する。
+      長い単語は `hasLongWord`、リンクは `a[href^="http"]` で判定する。用語・脚注・注記のツールチップと画面に出さない文字は、`removeHiddenText` で除いてから判定する。改行（`br`・`li`・`p`）と値の配列のチップは単語の区切りとして扱う。
+      列の数とセルの数が違う行・行の詳細の行・通知の行は判定に使用しない。
+    args:
+      - name: params
+        type: '{ table: HTMLTableElement; wrapper: HTMLElement; columnCount: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.table
+        type: HTMLTableElement
+        required: true
+        description: 表
+      - name: params.wrapper
+        type: HTMLElement
+        required: true
+        description: 表の囲み（`div.mdmark-table`）
+      - name: params.columnCount
+        type: number
+        required: true
+        description: 列の数
+    returns:
+      type: Set<number>
+      description: 折り返す列の今の並びの位置
+    callees:
+      - MOD-1016-1#functions[hasLongWord]
+      - MOD-472-229#functions[removeHiddenText]
+    unit_tests:
+      - name: test_print_break_columns
+        case: 正常
+        summary: 長文・長い単語・行内のコード・リンクの列を返却する
+        condition: 短い値・`data-long` の列・半角 40 文字の単語・40 文字の行内のコード・`https://` のリンク「資料」・`#a` へのリンクの 6 列の表
+        mock: なし
+        expected: 位置が 1・2・3・4
+      - name: test_print_break_columns_when_reordered
+        case: 正常
+        summary: 列を並べ替えた表では、今の並びの位置を返却する
+        condition: '`data-long` が `0` で、`data-col` が `1`・`0` の順に並ぶ 2 列の表'
+        mock: なし
+        expected: 位置が 1 のみ
+      - name: test_print_break_columns_when_row_detail
+        case: 正常
+        summary: 行の詳細と通知の行は判定に使用しない
+        condition: 短い値の 2 列の表で、行の詳細の行と通知の行が半角 40 文字の単語を持つ
+        mock: なし
+        expected: 空の集合
+      - name: test_print_break_columns_when_line_break
+        case: 正常
+        summary: 改行とチップで区切った短い単語を、1 つの長い単語として数えない
+        condition: 短い単語 4 つを `<br>` で区切った列・チップで並べた列・`<br>` の後ろに半角 33 文字の単語を持つ列の表
+        mock: なし
+        expected: 位置が 2 のみ
+    refs:
+      - CMP-472-61#notes
+  - name: measurePrintWidth
+    title: 印刷に必要な幅を測る
+    container: src/table/table-print.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 表を印刷と同じ条件にして、表の組みに必要な幅（px）を測る
+    description: |-
+      書き込み・読み取り・書き込みの 3 工程に区切る。
+
+      1. 書き込み: 表を包む要素に class `is-print-measuring` を付ける。印刷と同じ条件の CSS は `src/index.css` が持つ
+      2. 読み取り: `table` の `getBoundingClientRect().width` を切り上げる
+      3. 書き込み: class `is-print-measuring` を取り除く
+
+      折り返す列の class `is-print-break` は、呼び出し側が先に付ける。
+    args:
+      - name: table
+        type: HTMLTableElement
+        required: true
+        description: 測る表
+    returns:
+      type: LayoutSteps<number>
+      description: 工程に区切った処理。戻り値は必要な幅（px の整数）
+    side_effects: 測る間だけ、表を包む要素の class を書き換える
+    callees:
+      - MOD-1004-1#data_models[LayoutSteps]
+    unit_tests:
+      - name: test_measure_print_width
+        case: 正常
+        summary: 印刷で出さない操作の幅と、つまみで変えた幅を含めずに測る
+        condition: 並べ替え・ピン止め・絞り込み・つまみを付けた 3 列の表と、1 列目の幅を 900px にした同じ表
+        mock: なし
+        expected: '2 つの幅が等しく、操作の無い同じ中身の表をセルの左右の余白 0.5em・`white-space: nowrap`・`width: min-content` で描いた幅との差が 2px 以内'
+      - name: test_measure_print_width_when_break_column
+        case: 正常
+        summary: 折り返す列を 10em として測る
+        condition: 2 列目が全角 120 文字で `is-print-break` を持つ 2 列の表と、2 列目を短い値に替えて `is-print-break` を付けた表
+        mock: なし
+        expected: 2 つの幅が等しい
+      - name: test_measure_print_width_when_row_detail
+        case: 正常
+        summary: 行の詳細の中身を数えない
+        condition: 全角 120 文字の行の詳細を開いた 3 列の表と、行の詳細の無い同じ表
+        mock: なし
+        expected: 2 つの幅が等しい
+      - name: test_measure_print_width_when_finished
+        case: 正常
+        summary: 測った後の表の外観と幅を変えない
+        condition: 列の幅を自動で決めた 3 列の表
+        mock: なし
+        expected: 測る前と後で、表を包む要素の class と、列ごとの `th` の `offsetWidth` が同じ
+    refs:
+      - CMP-472-61#notes
+      - IF-472-35#constraints[印刷の表の幅]
+  - name: addPrintStackRules
+    title: 並びの規則をルートに加える
+    container: src/table/table-print.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`printStackRules` の CSS を持つ `CSSStyleSheet` を作り、ルートの `adoptedStyleSheets` の末尾に加え、取り除く関数を返却する'
+    description: |-
+      ほかの処理が加えた `adoptedStyleSheets` を保つため、代入は今の並びに加えるか、自分のものだけを除いた並びにする。
+      ルートの document の `defaultView` の `CSSStyleSheet` で作る（別の document で作ったものは加えられないため）。
+      `typeof CSSStyleSheet` の確認の中で使用する（動作環境の下限のバージョンを照らす検査が、確認の無い使用を違反にするため）。
+    args:
+      - name: params
+        type: '{ root: Document | ShadowRoot; widths: number[] }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
+        type: Document | ShadowRoot
+        required: true
+        description: 表の属するルート
+      - name: params.widths
+        type: number[]
+        required: true
+        description: 表ごとの必要な幅（px）
+    returns:
+      type: () => void
+      description: 加えた規則を取り除く関数
+    side_effects: ルートの `adoptedStyleSheets` を書き換える
+    callees:
+      - MOD-1016-1#functions[printStackRules]
+    unit_tests:
+      - name: test_add_print_stack_rules
+        case: 正常
+        summary: 規則を加え、取り除く関数で自分のものだけを除く
+        condition: '`adoptedStyleSheets` に 1 つ入っている document に `[923]` を指定し、別の 1 つを加えた後に取り除く関数を呼ぶ'
+        mock: なし
+        expected: 加えた後は 2 つ目が `(width < 923px)` の規則を持つ。取り除いた後は、ほかの 2 つが元の順で残る
+    refs:
+      - CMP-472-61#notes
+  - name: attachTablePrint
+    title: 印刷の前後で表の幅を決めて戻す
+    container: src/table/table-print.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`beforeprint` で要素の中の表を測って印刷の属性と規則を付け、`afterprint` で取り除く受け取りを `window` に付け、削除する関数を返却する'
+    side_effects: '`window` に受け取りを付ける。印刷の間、表・セル・表を包む要素の属性と class、ルートの `adoptedStyleSheets` を書き換える'
+    args:
+      - name: root
+        type: HTMLElement
+        required: true
+        description: 描いた要素。表は印刷のたびに探す
+    returns:
+      type: () => void
+      description: 受け取りを解除する関数。印刷の途中なら、付けたものも取り除く
+    process: |-
+      1. `beforeprint` を受けたとき、`supportsPrintStack()` が `false` なら何もしない
+      2. `root` の中の `.mdmark-table-scroll > table` のうち、配置のあるもの（`getClientRects()` が空でない）で、`data-print-width` を持たないものを対象にする（隠れたビューの表と、`mount` の中のカスタム要素が先に測った表を除く）
+      3. 表ごとに `columnHeadsOf` で列ごとの見出しのセルを引き、`printBreakColumns` の列の、列の数とセルの数が同じ行のセルと見出しのセルに class `is-print-break` を付ける。長文の列（`data-long`）のセルには class `is-print-long` も付ける
+      4. 全ての表の `measurePrintWidth` を 1 回の `runLayoutSteps` で進める
+      5. 表に `data-print-width` を、表を包む要素に class `is-print-container` と `--mdmark-print-width`（px）を付ける。`hidden` の本文のセルのうち、列の見出しのセルが `hidden` でも `is-narrow-hidden` でもないものに class `is-print-merged` を付ける
+      6. 表の属するルート（`getRootNode()`）ごとに、`addPrintStackRules` で規則を加える
+      7. `afterprint` を受けたとき、3・5・6 で付けたものを取り除き、記録を空にする
+    description: |-
+      `beforeprint` の受け取りは登録した順に呼ばれるため、呼び出し側は、閉じた範囲を開く受け取り（`attachPrint`）と表を描き直す受け取り（2 つの文を比べる範囲）より後に付ける。記法の操作を付け直す再描画では、この受け取りも解除して付け直す。
+      `afterprint` が届かないまま次の `beforeprint` を受けた場合は、先に付けたものを取り除いてから測る。
+    callees:
+      - '#functions[supportsPrintStack]'
+      - '#functions[printBreakColumns]'
+      - '#functions[measurePrintWidth]'
+      - '#functions[addPrintStackRules]'
+      - MOD-1004-1#functions[runLayoutSteps]
+      - MOD-472-228#functions[columnHeadsOf]
+    unit_tests:
+      - name: test_attach_table_print
+        case: 正常
+        summary: 印刷の前に属性・class・規則を付け、印刷の後に全て取り除く
+        condition: 操作を付けた 24 列の表と 3 列の表で、`beforeprint`・`afterprint` を送信する
+        mock: なし
+        expected: '`beforeprint` の後、2 つの表が `data-print-width` を、表を包む要素が `is-print-container` と `--mdmark-print-width` を持ち、`adoptedStyleSheets` が 1 つ増える。`afterprint` の後、`root` の HTML と `adoptedStyleSheets` が `beforeprint` の前と同じ'
+      - name: test_attach_table_print_when_merged
+        case: 正常
+        summary: 結合で隠したセルにのみ印刷で出す class を付ける
+        condition: 縦と左の結合を持つ表・縦の結合を持ち 4 列目を隠した表・狭い幅で 1 列を隠した表で `beforeprint` を送信する
+        mock: なし
+        expected: 結合で隠したセルのみが `is-print-merged` を持ち、隠した列のセルは持たない
+      - name: test_attach_table_print_when_not_rendered
+        case: 正常
+        summary: 配置の無い表は測らない
+        condition: '`display: none` の区画の中の表で `beforeprint` を送信する'
+        mock: なし
+        expected: 表が `data-print-width` を持たず、`adoptedStyleSheets` が増えない
+      - name: test_attach_table_print_when_nested
+        case: 正常
+        summary: 内側の要素が先に測った表を、外側が測り直さず取り除かない
+        condition: 入れ子の 2 つの要素に付け、内側・外側の順に登録して `beforeprint` を送信した後、外側の削除する関数を呼ぶ
+        mock: なし
+        expected: 表が `data-print-width` を持ったまま、`adoptedStyleSheets` の規則が 1 つ
+      - name: test_attach_table_print_when_unsupported
+        case: 正常
+        summary: 対応しないブラウザでは何も付けない
+        condition: 24 列の表で `beforeprint` を送信する
+        mock: '`CSS.supports` を `false` を返却する関数に差し替える'
+        expected: '`root` の HTML と `adoptedStyleSheets` が変わらない'
+      - name: test_attach_table_print_when_detached
+        case: 正常
+        summary: 印刷の途中で削除すると、付けたものも取り除く
+        condition: '`beforeprint` を送信した後に削除する関数を呼び、もう一度 `beforeprint` を送信する'
+        mock: なし
+        expected: 表が `data-print-width` を持たず、`adoptedStyleSheets` が元と同じ
+      - name: test_attach_table_print_when_printed_twice
+        case: 正常
+        summary: '`afterprint` が届かずに 2 回目の印刷を始めても、規則を重ねない'
+        condition: '`beforeprint` を 2 回続けて送信した後に `afterprint` を送信する'
+        mock: なし
+        expected: 2 回目の後の `adoptedStyleSheets` の規則が 1 つで、`afterprint` の後は元と同じ
+      - name: test_attach_table_print_when_shadow_root
+        case: 正常
+        summary: shadow root の中の表の規則を、その shadow root に加える
+        condition: shadow root の中に描いた 24 列の表で `beforeprint` を送信する
+        mock: なし
+        expected: shadow root の `adoptedStyleSheets` が 1 つ増え、document のものは変わらない
+      - name: test_attach_table_print_when_tree_filtered
+        case: 正常
+        summary: '絞り込みで隠した階層の表の行を、「列名: 値」の並びに出さない'
+        condition: 24 列・4 行の階層の表を 1 行のみ一致する単語で絞り込み、`beforeprint` の後に印刷の媒体・幅 718px にする
+        mock: なし
+        expected: 一致した行の `display` が `grid`、ほかの 3 行が `none`
+    refs:
+      - IF-472-35#constraints[印刷の表の幅]
+      - IF-793-1#constraints[印刷の表の幅]
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `attachTablePrint` | 印刷・print・beforeprint・afterprint | `attachPrint`（`src/print.ts`） | 別に新規作成する。`attachPrint` は機能 `print` のオン・オフに従って閉じた範囲を開く処理で、表の幅は機能によらず決める。`<mdmark-table>` と `mountView` は `attachPrint` を使用しない |
+    | `measurePrintWidth` | 幅・測る・measure・width | `measureColumns`・`attachAutoColumnWidths`（`table-width.interact.ts`） | 別に新規作成する。`measureColumns` は画面の列ごとの幅を測り、見出しの操作のボタンを含む。印刷の幅は表の組みの全体で、ブラウザの配置に任せて測る |
+    | `printBreakColumns` | 折り返し・長文・列・wrap | `capped`・`data-long` の判定（`table-width.interact.ts`・`table.logic.ts`） | 別に新規作成する。`data-long` は使用する。`capped` は表の見える幅で変わる画面の列で、リンクの URL を数えない |
+    | `addPrintStackRules`・`supportsPrintStack` | adoptedStyleSheets・CSSStyleSheet・CSS.supports・style | 無し | 別に新規作成する |
+tags:
+  - name: topic:テーブル
+  - name: topic:印刷
+    main: true
+  - name: topic:幅

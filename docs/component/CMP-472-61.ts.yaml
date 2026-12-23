@@ -1827,6 +1827,109 @@ states:
         value: '[{"column":1,"width":480}]'
       - name: autoWidths
         value: '[{"column":0,"width":96},{"column":2,"width":96},{"column":3,"width":280},{"column":4,"width":280}]'
+  - name: PrintStacked
+    description: '印刷の媒体で、必要な幅 900px の 8 列の表。画面の幅 718px では行ごとの「列名: 値」を段に並べ、960px では行と列の表の組みのまま出す。画面の媒体では、表の外観が `printWidth` の無い表と同じ'
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter","resize"]'
+      - name: columns
+        value: '["拠点","1月","2月","3月","4月","5月","6月","7月"]'
+      - name: rows
+        value: '[["東京","190","243","296","349","402","455","508"],["大阪","227","280","333","386","439","492","545"]]'
+      - name: printWidth
+        value: '900'
+  - name: PrintFits
+    description: 印刷の媒体・画面の幅 718px で、必要な幅 420px の 4 列の表。行と列の表の組みのまま出し、折り返す列（識別子・資料）のみを最小の幅 10em で折り返す。つまみで 1 列目に指定した 900px は適用しない
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter","resize"]'
+      - name: columns
+        value: '["名前","状態","識別子","資料"]'
+      - name: rows
+        value: '[["表の幅","確認中","example_identifier_example_identifier_example_identifier_example_identifier","https://example.com/docs/table/column-width/print/fit-paper-width/2026-12-23"]]'
+      - name: widths
+        value: '[{"column":0,"width":900}]'
+      - name: printWidth
+        value: '420'
+      - name: printBreak
+        value: '[2,3]'
+  - name: PrintStackedMixed
+    description: 印刷の媒体・画面の幅 718px で、行見出し・縦の結合・長文の列・隠した列・集計の行を持ち、支店を札幌と仙台で絞り込んだ表を段に並べる。絞り込みで隠した東京の行と、一致する行が無いときの通知の行は出さない。行見出しに列名が出て、結合した 2 行目にも地域が出て、説明は行の幅いっぱいに広がる。隠した備考の列は出さず、集計の行は計算の名前と件数のみを並べる
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","filter","columns","total"]'
+      - name: columns
+        value: '["地域","支店","件数","説明","備考"]'
+      - name: rows
+        value: '[["東日本","札幌","14","受付で本人の確認を済ませた後に、申し込みの内容と受け取りの方法を順に確かめ、変更がある場合は窓口の担当へ伝えて控えを受け取る","控えあり"],["東日本","仙台","11","受け取りの日時と場所を決めて、当日に必要な書類と控えをそろえて持参する","控えなし"],["東日本","東京","40","窓口で控えを受け取る","控えあり"]]'
+      - name: rowHeader
+        value: '1'
+      - name: mergeColumns
+        value: '[0]'
+      - name: long
+        value: '[3]'
+      - name: hiddenColumns
+        value: '[4]'
+      - name: totals
+        value: '[{"column":2,"calc":"sum"}]'
+      - name: printWidth
+        value: '900'
+      - name: printBreak
+        value: '[3]'
+      - name: filters
+        value: '[{"column":1,"kind":"select"}]'
+      - name: filterValues
+        value: '[{"column":1,"values":["札幌","仙台"]}]'
+  - name: PrintStackedEmpty
+    description: 印刷の媒体・画面の幅 718px で、本文の行が無い表。列名のみを折り返して並べる
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort"]'
+      - name: columns
+        value: '["拠点","1月","2月","3月","4月","5月","6月","7月"]'
+      - name: rows
+        value: '[]'
+      - name: printWidth
+        value: '900'
+  - name: PrintNarrow
+    viewport: mobile
+    description: '印刷の媒体で、紙の幅が 40rem 以下の表。必要な幅によらず行ごとの「列名: 値」を縦 1 列に並べ、行見出しに列名が出て、結合した 2 行目にも地域が出る'
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort"]'
+      - name: columns
+        value: '["地域","支店","件数"]'
+      - name: rows
+        value: '[["東日本","札幌","14"],["東日本","仙台","11"]]'
+      - name: rowHeader
+        value: '1'
+      - name: mergeColumns
+        value: '[0]'
+      - name: printWidth
+        value: '200'
+  - name: PrintUnmeasured
+    description: 印刷の媒体・画面の幅 718px で、`printWidth` の無い表。行と列の表の組みのまま、全てのセルを折り返して紙の幅に収める
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort"]'
+      - name: columns
+        value: '["名前","説明","状態"]'
+      - name: rows
+        value: '[["表の幅","受付で本人の確認を済ませた後に、申し込みの内容と受け取りの方法を順に確かめ、変更がある場合は窓口の担当へ伝えて控えを受け取り、翌日までに届く連絡の内容と照らし合わせる","確認中"]]'
+      - name: wide
+        value: '[1]'
 lead: Markdown の表を囲み、多段の見出し・行見出し・縦に結合したセルを描き、種類と `+機能`・`-機能` で決定した並べ替え・ピン止め・絞り込みのボタンと、絞り込みのドロワーを付ける。見出し行は面の色で分け、どの種類の表も、表がスクロールする場所（ページか、表を囲む縦にスクロールする区画）に残っている間はスクロールしてもその上端に留め、集計の行をその下端に留める。列ごとに中身の量から折り返すかと列の幅を決め、全ての列の最小の幅が収まらない表は表の中で横にスクロールさせる。
 args:
   - name: kind
@@ -2267,6 +2370,18 @@ args:
     required: false
     default: '`[]`'
     description: '1 列の幅の上限まで狭めた列の位置（`mount` が注記の「列の幅」の ※6 で決める）。列の `th`・`td` に class `is-capped` を付け、長文でない列もセルの中で折り返し、列の幅に収まらない半角の単語と行内のコード（`mdmark-code-wrap` を含む）を列の右端で途中から折り返す（`overflow-wrap: anywhere`）。`widths` を指定した列も、幅の指定が無ければ上限まで狭める列なら入れ、折り返しと列の最小幅を狭めた列と同じにする（幅の値は `widths` を優先する）。`mount` が描くたびと表の見える幅が変わるたびに再設定する（要素は整数）'
+  - name: printWidth
+    type: integer
+    required: false
+    default: なし（印刷で全てのセルを折り返す）
+    choices: 1 以上
+    description: 印刷の表の組みに必要な幅（px）。`mount` が印刷の前に測って入れ、印刷の後に取り除く。測り方と、幅ごとの表示は注記の「印刷の表の幅」
+  - name: printBreak
+    type: array
+    required: false
+    default: '`[]`'
+    enabled_when: '`printWidth` を指定したとき'
+    description: 印刷の表の組みで折り返す列の位置。列の `th`・`td` に class `is-print-break` を付け、最小の幅を 10em にする。`mount` が注記の「印刷の表の幅」の判定で決める（要素は整数）
 events:
   - name: 並べ替える
     when: 列の見出しのボタンを押す
@@ -2463,9 +2578,13 @@ refs:
     item: constraints[1 列の幅の上限]
     type: references
     when: インターフェース定義『文書を描く』の制約「1 列の幅の上限」を変えるときに、狭める列の決め方と `is-capped` の外観を突き合わせる。
+  - to: IF-472-35
+    item: constraints[印刷の表の幅]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「印刷の表の幅」を変えるときに、必要な幅の測り方と段の並びの外観を突き合わせる。
 notes:
   HTML: "`<div class=\"mdmark-table\" data-kind=\"{kind}\" data-features=\"{features}\"><table tabindex=\"0\" aria-label=\"…\"><thead><tr><th><span class=\"mdmark-th\"><button class=\"mdmark-sort\" type=\"button\">{列名}</button><span class=\"mdmark-th-tools\"><button class=\"mdmark-filter\" type=\"button\" aria-expanded=\"false\" aria-controls=\"…\"></button><button class=\"mdmark-pin\" type=\"button\" aria-pressed=\"false\"></button></span></span></th></tr></thead><tbody>…<tr class=\"mdmark-table-empty\" hidden><td colspan=\"…\">一致する行がありません</td></tr></tbody></table><div class=\"mdmark-filter-drawer\" role=\"dialog\" hidden>…</div></div>`。\n`collapse` が `closed`・`open` のときは表を `<details class=\"mdmark-table-details\"><summary>{title}</summary>` に入れる（`open` のときは `details` に `open` を付ける）。\nドロワーは `select` が「候補を検索」の欄・チェックボックス・`一致する候補がありません`、`text` が「キーワード」の欄、`date` が「開始日」「終了日」の欄で、どれもタイトル `「{列名}」で絞り込む` と「絞り込みを解除」を持つ。\n表の外観は確認ログの決定（拡張記法のモック・修正した表のモック）。\nモックは `docs/mock/components/table/`。\n`count`・`columns`・`reorder`・`total`・`copy` の表と `rawCsv` の表は、表の上にバーを配置せず、表を囲む要素の直下（横にスクロールする要素の外）に `<button class=\"mdmark-table-menu\" type=\"button\" data-state=\"idle\" aria-expanded=\"false\" aria-controls title=\"表のメニュー\" aria-label=\"表のメニュー・{隠した列の数} 列を非表示（{表示している行の数} / {全ての行の数} 件）\">{アイコン}<span class=\"mdmark-table-tool-badge\" aria-hidden=\"true\">{隠した列の数}</span></button>`（件数と隠した列が無い表の `aria-label` は `表のメニュー`）と、`<div class=\"mdmark-table-menu-panel\" role=\"group\" aria-label=\"表のメニュー\" hidden>`（`count` のとき先頭に `<p class=\"mdmark-table-count\">{表示している行の数} / {全ての行の数} 件を表示</p>`、続けて機能を持つ表だけに `<button class=\"mdmark-table-menu-item\" type=\"button\" data-action=\"{settings|totals|copy|raw}\">{アイコン}<span>{テーブル設定|集計|表をコピー|元の CSV を表示}</span></button>` をこの順に並べ、`totals`・`copy` の項目は `aria-expanded`・`aria-controls` を持つ。項目が無いときはパネルに `tabindex=\"-1\"` を付ける）を配置する。ボタンは見出し行の右上（最も右の見えている列の列の幅のつまみの左）に重ね、横にスクロールしても表の右端に残し、縦は見出し行と一緒に留める。最も右の見えている列の最下段の `th` は class `mdmark-th-menu-space` を持ち、ボタンの幅の分の右の余白を取る。表を囲む要素は、画面に出さない `<span class=\"mdmark-visually-hidden mdmark-table-count-live\" aria-live=\"polite\"></span>`（`count` のとき）と `<span class=\"mdmark-visually-hidden mdmark-table-status\" role=\"status\"></span>` を持ち、`<table>` の後ろに `<div class=\"mdmark-table-settings\" role=\"dialog\" aria-label=\"テーブル設定\" hidden>`（`mdmark-table-settings-title`・`<ul class=\"mdmark-table-settings-list\">` の列ごとの `<li class=\"mdmark-table-settings-item\" data-column=\"{元の列の位置}\" data-name=\"{列名}\">`（`reorder` のとき `<button class=\"mdmark-table-settings-grip\" aria-label=\"「{列名}」の列を並べ替える\" aria-describedby>`、`mdmark-table-settings-name`、`columns` のとき `<button class=\"mdmark-table-settings-eye\" aria-pressed aria-label>`）・ピン止めと結合した見出しの範囲ごとの `<li class=\"mdmark-table-settings-group\">` の見出し・`mdmark-table-settings-note`）、表のメニューの中の `<div class=\"mdmark-totals-menu mdmark-table-submenu\" role=\"dialog\" aria-label=\"表示する集計\" hidden>`（タイトルと、`value` が計算のチェックボックス）、表のメニューの中の `<div class=\"mdmark-copy-menu mdmark-table-submenu\" role=\"dialog\" aria-label=\"コピーの形式\" hidden>`（`<button class=\"mdmark-copy-format\" data-format=\"{markdown|tsv}\">` が `mdmark-copy-format-name` と `mdmark-copy-format-note` を持つ）を配置する。\n`rawCsv` の表は `<pre class=\"mdmark-raw\" hidden>` の右上に `<button class=\"mdmark-raw-toggle\" type=\"button\" aria-label=\"表で表示\" title=\"表で表示\" hidden>` を重ね、元の CSV を出している間だけ出す。\nコピーできないときのパネルは表を囲む要素の中の表の前の `<div class=\"mdmark-copy-panel\" role=\"group\" aria-labelledby>`（`mdmark-copy-panel-title`・`mdmark-copy-panel-close`・`mdmark-copy-panel-note`・`<textarea class=\"mdmark-copy-panel-text\" readonly rows=\"6\">`）。\n集計の行は計算ごとの `<tfoot><tr class=\"mdmark-table-total\" data-total-kind=\"{計算}\">` で、先頭のセルに `mdmark-total-name`、集計する列のセルが `data-total=\"{計算}\"` と `mdmark-total-value` を持つ。\n行へのリンクは `<tr id>` の先頭のセルの `<span class=\"mdmark-row-link-cell\">{中身}<a class=\"mdmark-row-anchor\" href=\"#{ID}\"><span class=\"mdmark-row-link-notice\" role=\"status\"></span>` で、強調する行は `data-target` を持ち、通知の要素はコピーの結果で `data-state` を持つ。\n真偽値のセルは `<td class=\"mdmark-align-center\" data-value=\"true\"><span class=\"\
-    mdmark-check\" role=\"img\" aria-label=\"はい\"><svg class=\"mdmark-icon\">…</svg></span></td>` と `<td class=\"mdmark-align-center\" data-value=\"false\"><span class=\"mdmark-visually-hidden\">いいえ</span></td>`。\nアイコンは全て lucide（表のメニューの `ellipsis`・元の CSV を表示の `code-xml`・表で表示の `table`・テーブル設定の `settings-2`・つまみの `grip-vertical`・目の `eye`・`eye-off`・開閉の `chevron-down`・`columns-3`・`sigma`・`copy`・`check`・`circle-alert`・`chevron-down`・`x`・`link`）。\n印刷では表のメニューのボタン・メニュー・パネル・行へのリンクのマーカーを出さず、件数（メニューの先頭の `{表示している行の数} / {全ての行の数} 件を表示`）を表の上に出し、`autoWidths` の幅を適用しない。\n画面の幅が 768px 以下のときは、集計の行のセルの上下の余白を 0.2em に詰め、下端に留めた集計の行が本文の行を覆う高さを減らす。\n`resize` の表の最下段の各 `th` は、末尾に `<span class=\"mdmark-col-resize\" role=\"separator\" aria-orientation=\"vertical\" tabindex=\"0\" aria-label=\"「{列名}」の列の幅\" aria-valuenow aria-valuetext aria-valuemin aria-valuemax>` を持つ。部品が描く時点の値は、`widths`・`autoWidths` にその列の幅があればその幅（px の整数）を `aria-valuenow`・`aria-valuemin`・`aria-valuemax` に、`{幅}px` を `aria-valuetext` に入れ、無ければ 3 つとも `0`、`aria-valuetext` を `自動` にする。操作を付けた後と、描く先の要素を document に取り付けた後・表の見える幅が変わった後は、全ての列を今の幅・列の最小幅・上限で更新する。\n`width.mode` が `nowrap` の列（`mdmark-wide`）の `th`・`td` は `min-inline-size: max-content` を持ち、`widths` に一番長い行の幅より狭い幅を指定しても、一番長い行の幅より狭く描かない。\n画面の幅が 48rem 未満のときは、`.mdmark-table-settings` を `max-block-size: 25dvh` の縦の flex にし、`.mdmark-table-settings-list` を `overflow-y: auto`・`overscroll-behavior: contain` でパネルの中でスクロールさせる（タイトルと案内はスクロールしない）。フォーカスを移した項目は、ブラウザの既定のフォーカスのスクロール（`focus()` に `preventScroll` を付けない）で一覧の見えている範囲に入れる"
+    mdmark-check\" role=\"img\" aria-label=\"はい\"><svg class=\"mdmark-icon\">…</svg></span></td>` と `<td class=\"mdmark-align-center\" data-value=\"false\"><span class=\"mdmark-visually-hidden\">いいえ</span></td>`。\nアイコンは全て lucide（表のメニューの `ellipsis`・元の CSV を表示の `code-xml`・表で表示の `table`・テーブル設定の `settings-2`・つまみの `grip-vertical`・目の `eye`・`eye-off`・開閉の `chevron-down`・`columns-3`・`sigma`・`copy`・`check`・`circle-alert`・`chevron-down`・`x`・`link`）。\n印刷では表のメニューのボタン・メニュー・パネル・行へのリンクのマーカーを出さず、件数（メニューの先頭の `{表示している行の数} / {全ての行の数} 件を表示`）を表の上に出し、`autoWidths`・`widths` の幅を適用しない（印刷での列の幅と並びは注記の「印刷の表の幅」）。\n画面の幅が 768px 以下のときは、集計の行のセルの上下の余白を 0.2em に詰め、下端に留めた集計の行が本文の行を覆う高さを減らす。\n`resize` の表の最下段の各 `th` は、末尾に `<span class=\"mdmark-col-resize\" role=\"separator\" aria-orientation=\"vertical\" tabindex=\"0\" aria-label=\"「{列名}」の列の幅\" aria-valuenow aria-valuetext aria-valuemin aria-valuemax>` を持つ。部品が描く時点の値は、`widths`・`autoWidths` にその列の幅があればその幅（px の整数）を `aria-valuenow`・`aria-valuemin`・`aria-valuemax` に、`{幅}px` を `aria-valuetext` に入れ、無ければ 3 つとも `0`、`aria-valuetext` を `自動` にする。操作を付けた後と、描く先の要素を document に取り付けた後・表の見える幅が変わった後は、全ての列を今の幅・列の最小幅・上限で更新する。\n`width.mode` が `nowrap` の列（`mdmark-wide`）の `th`・`td` は `min-inline-size: max-content` を持ち、`widths` に一番長い行の幅より狭い幅を指定しても、一番長い行の幅より狭く描かない。\n画面の幅が 48rem 未満のときは、`.mdmark-table-settings` を `max-block-size: 25dvh` の縦の flex にし、`.mdmark-table-settings-list` を `overflow-y: auto`・`overscroll-behavior: contain` でパネルの中でスクロールさせる（タイトルと案内はスクロールしない）。フォーカスを移した項目は、ブラウザの既定のフォーカスのスクロール（`focus()` に `preventScroll` を付けない）で一覧の見えている範囲に入れる"
   列の幅: |-
     どの列も、見出しのセルの中身（列名・並べ替えのアイコン・ピン止めと絞り込みのボタン）を折り返さずに並べた幅を、最小の幅の下限にする（自動で決める幅も、読者がつまみで狭める幅も、この幅より狭くしない）。
     読者がつまみで狭める幅は、さらに 1 つ目の図の最小の幅（折り返さない列は最も長い行の幅、折り返す列は最も長い半角の単語の幅を含む幅）より狭くしない。ただし、上限まで狭めた列（`capped`）は、見出しの中身の幅とセルの `min-width` まで狭められる（※6）。
@@ -2581,6 +2700,9 @@ notes:
     | 配列の値（`arrayValues`・`td[data-values]`） | 値・value・data-value・配列 | セルの値（`td[data-value]`）・チップ（`span.mdmark-cell-chip`） | 別に新規作成する。`data-value` は並べ替えと編集の 1 つの文字で、値を `, ` でつないだ文字を持つため要素を区切れない。チップはセルの中身で、`render` で差し替わる |
     | ページの操作（`pager`・`div.mdmark-table-pager`） | ページ・page・pager・前へ・次へ・件数 | 行追加のボタン（`addRow`）・件数（`count`） | 別に新規作成する。前へ・次への外観は行追加のボタンと同じ値にする。`count` は表のメニューに出す絞り込みの件数で、今のページの範囲とは意味が違う |
     | 上限まで狭めた列（`capped`・`is-capped`） | 上限・狭める・cap・折り返し・wrap・幅 | 長文の列（`long`）・広く取る列（`wide`・`mdmark-wide`）・列の幅の範囲（`widthRanges`）・自動の幅（`autoWidths`）・行内のコードの折り返し（`mdmark-code-wrap`） | 別に新規作成する。`long`・`widthRanges` は Markdown から決まる列の性質で、`capped` は表の見える幅で決め直す。`autoWidths` は幅の値で、途中から折り返す指定を持たない。`mdmark-code-wrap` は区切りの位置のみで折り返す指定で、列の右端で折り返す `is-capped` と併用する |
+    | 印刷の必要な幅（`printWidth`・`data-print-width`） | 印刷・print・幅・width・必要・測る | 自動の幅（`autoWidths`）・最小の幅の合計（注記の「列の幅」）・差分の印刷の対（`data-print-pair`） | 別に新規作成する。`autoWidths` と最小の幅の合計は、画面の操作のボタンと 45em の最小の幅を含む画面の列の幅で、印刷の表の組みの幅とは意味が違う。`data-print-pair` は差分の横並びのマーカーで、幅を持たない |
+    | 印刷で折り返す列（`printBreak`・`is-print-break`） | 折り返し・wrap・break・長い単語・リンク | 長文の列（`long`）・上限まで狭めた列（`capped`・`is-capped`） | 別に新規作成する。`long` は `printBreak` の判定に使用する。`is-capped` は表の見える幅で変わる画面の列で、印刷で URL を併記する列を含まない |
+    | 行ごとの「列名: 値」の段の並び | 列名・値・縦・並び・段・grid | 40rem 以下の紙の並び（印刷の CSS の `td::before` と `data-label`） | 既存を広げる。列名を前に出す・集計の行を値のある列のみにする知識は同じで、段の数と適用の条件のみが違う |
   配列の値のチップ: '`span.mdmark-cell-chip` は `--mdmark-color-border` の 1px の枠線・角丸 999px・左右の余白 8px・文字の大きさ 12px・行の高さ 22px で、面はセルと同じ色にする。セルの中で `display: flex`・`flex-wrap: wrap`・間隔 4px で並べ、セルの幅に収まらないチップは次の行へ折り返す。チップの中の文字は折り返さず、列の幅の見積もりは最も長いチップ 1 つの幅を最小の幅にする。並べ替えは値を `, ` でつないだ文字で比べる。モックは `docs/mock/components/mdmark-table/` の「複数の値を持つ列」'
   留まる部品の重なり: |-
     本文の行のピン止めした列のセル（`tbody :is(th, td).is-pinned-col`）は `z-index: 1` を持ち、横にスクロールして後ろへ回った列のセルと、その中の位置を持つ要素（用語の下線 `.mdmark-term-wrap` など）より手前に描く。
@@ -2601,6 +2723,68 @@ notes:
     | 表の幅が 30rem 未満（`@container (width < 30rem)`） | 前へ・次へは左右の余白を 4px にしてアイコンだけにし、`.mdmark-table-pager-label` を画面に出さない文字にする。ポインターを乗せるかフォーカスしたときだけ、ボタンの上に `.mdmark-table-pager-tip`（面 `--mdmark-color-text`・文字 `--mdmark-color-bg`・0.75rem・角丸 4px）を出す |
 
     幅は描く先の要素（`<mdmark-table>`）の幅に従い、表が横にスクロールしてもページの操作は動かない。どの項目も文字を折り返さず、収まらない幅ではページの移動を件数と範囲の下の行に配置する。印刷ではページの操作を出さない
+  印刷の表の幅: |-
+    `mount` は、印刷の前のイベントで表ごとの必要な幅（`printWidth`）と折り返す列（`printBreak`）を決め、印刷の後に取り除く。`printWidth` の無い表は、印刷で全てのセルを任意の位置で折り返す（長い半角の単語を持つ表も紙の幅に収めるため）。
+
+    <!-- map: {"title": "印刷の表の表示"} -->
+
+    ```mermaid
+    flowchart TB
+      start(("表を印刷する"))
+      q1{"紙の幅が 40rem 以下か"}
+      r1(["行ごとの「列名: 値」を縦 1 列に並べる"])
+      q2{"printWidth があるか"}
+      r2(["表の組みのまま、全てのセルを折り返す"])
+      q3{"printWidth が、表を包む要素の幅を超えるか"}
+      r3(["行ごとの「列名: 値」を段に並べる"])
+      r4(["表の組みのまま、printBreak の列のみを折り返す"])
+      start --> q1
+      q1 -->|YES| r1
+      q1 -->|NO| q2
+      q2 -->|NO| r2
+      q2 -->|YES| q3
+      q3 -->|YES| r3
+      q3 -->|NO| r4
+    ```
+
+    <!-- /map -->
+
+    必要な幅は、表を印刷と同じ次の条件にして `width: min-content` で描いた幅（px。端数は切り上げる）にする。
+
+    - 印刷で出さない操作（ピン止め・絞り込み・列の幅のつまみ・行へのリンクのマーカー・表のメニュー）と、並べ替えの向きのアイコンと、列名と操作の間隔を除く
+    - `table-layout` を `auto` に戻し、`autoWidths`・`widths`・列の最小の幅・`wide` の指定を適用しない
+    - セルの余白を、印刷と同じ上下 0.35em・左右 0.5em にする
+    - `printBreak` の列は幅を 10em にし、ほかの列は折り返さない
+    - 列と 1 対 1 でない行（行の詳細・一致する行が無いときの通知）は除く。折り返さない指定が詳細の本文に及ぶと、列の少ない表まで収まらない判定になるため
+
+    `printBreak` に入れる列は、`long` の列と、本文のどれかのセルが、空白で区切った 32 文字より長い半角の英数字・記号の連なり（行内のコードの中を含む）か `http` で始まるリンクを持つ列。1 対 1 でない行のセルは判定に使用しない。
+
+    | 表示 | 箇所 | 外観 |
+    | --- | --- | --- |
+    | 表の組み | 表 | 表を包む要素の幅いっぱい（`width: 100%`）。残りの幅は `table-layout: auto` の配分に従う |
+    | 表の組み | `printBreak` の列 | 最小の幅 10em。`overflow-wrap: anywhere` で、行内のコードとリンクの後ろの URL も任意の位置で折り返す |
+    | 表の組み | ほかの列 | `white-space: nowrap` |
+    | 段の並び | 表と見出し行 | `table`・`tbody`・`tfoot` をブロックにし、`thead` を出さない。表の中の行の間で改ページできる（`break-inside: auto`） |
+    | 段の並び | 行 | `display: grid`・`repeat(auto-fill, minmax(10em, 1fr))`・間隔 0.4em 1em・余白 0.6em 0.75em、下に `--mdmark-color-border` の 1px の線。行の途中で改ページしない |
+    | 段の並び | 画面で隠している行（絞り込みで一致しない行・ほかのページの行・出していない通知と集計の行） | 出さない。`grid`・`flex` の指定が `hidden` 属性の既定の `display: none` より優先されるため、隠している行を指定の対象から除く |
+    | 段の並び | セル（行見出しの `th` を含む） | 上下の余白 0.15em、枠線なし、左寄せ。中身は任意の位置で折り返す |
+    | 段の並び | 列名 | 値の上に `data-label` を `--mdmark-color-muted`・0.85em・太さ 600 で出す |
+    | 段の並び | `long` の列・列と 1 対 1 でない行のセル | 行の幅いっぱいの 1 段 |
+    | 段の並び | 結合で隠したセル | 値と列名を出す。隠した列（`hiddenColumns`・`narrowHidden`）のセルは出さない |
+    | 段の並び | 集計の行 | `flex` で折り返し、計算の名前と値のある列のみを間隔 1.5em で並べる。計算の名前のセルに列名を出さない |
+    | 段の並び | 本文の行が無い表 | `thead` の最下段の見出しのみを、間隔 0.25em 1em・余白 0.6em 0.75em で折り返して並べる。面の色と枠線を付けない |
+    | 縦 1 列の並び | 行見出し・結合で隠したセル | 段の並びと同じく列名と値を出す。ほかは今の外観のまま |
+
+    `printWidth` の表は、`table` に `data-print-width="{printWidth}"`、`printBreak` の列の `th`・`td` に class `is-print-break`、`long` の列の `th`・`td` に class `is-print-long`、結合で隠したセルに class `is-print-merged` を持ち、表を包む要素に class `is-print-container` と `--mdmark-print-width: {printWidth}px` を持つ。
+    段の並びは、表を包む要素をコンテナ（`mdmark-print-table`）にし、`@media print and (min-width: 40.01rem)` の `@container mdmark-print-table (width < {printWidth}px)` の規則で適用する。条件に CSS 変数を使用できないため、`printWidth` の値ごとに規則を作る。
+
+    - 規則は `CSSStyleSheet` に入れ、表の属するルート（document か shadow root）の `adoptedStyleSheets` に加え、印刷の後に取り除く。`<style>` 要素は、ページの CSP が拒否する場合があるため使用しない
+    - 規則は `@layer mdmark` の中に入れ、利用側がレイヤーの外に記載した印刷の CSS を優先させる
+    - `container-type: inline-size` は、印刷の媒体で `printWidth` を持つ表を包む要素のみに指定する。中身の幅が親へ伝わらず、中身で幅が決まる親（flex の項目など）の中で幅が 0 になるため、同じ要素に `contain-intrinsic-inline-size: {printWidth}px` と `min-inline-size: 0` を指定する
+
+    コンテナクエリ・`contain-intrinsic-inline-size`・`adoptedStyleSheets` のどれかに対応しないブラウザ（非機能要件の動作環境に含まれる Chrome 99〜104・Firefox 98〜109・Safari 16.4〜16.6）では、`printWidth` を付けず、全てのセルを折り返す表の組みにする。
+
+    モックは `docs/mock/pages/document/1016/c-grid/` と `docs/mock/refs/1016/assets/print-table.css`。
 tags:
   - name: topic:テーブル
     main: true
@@ -2608,3 +2792,4 @@ tags:
   - name: topic:折り返し
   - name: topic:幅
   - name: topic:状態
+  - name: topic:印刷

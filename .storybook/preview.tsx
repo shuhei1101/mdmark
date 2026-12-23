@@ -119,6 +119,16 @@ const attachStoryTables = async (): Promise<void> => {
     const { runLayoutSteps } = await import(
       /* @vite-ignore */ `${window.location.origin}/render/layout-steps.js`
     );
+    // 印刷のストーリーは、印刷のイベントを送信しないため、引数の必要な幅で「列名: 値」の並びの規則を加える
+    const printWidths = [
+      ...root.querySelectorAll<HTMLElement>("table[data-print-width]"),
+    ].map((printed) => Number(printed.dataset["printWidth"]));
+    if (printWidths.length > 0) {
+      const { addPrintStackRules } = await import(
+        /* @vite-ignore */ `${window.location.origin}/render/table-print.js`
+      );
+      addPrintStackRules({ root: document, widths: printWidths });
+    }
     for (const wrapper of root.querySelectorAll<HTMLElement>(".mdmark-table")) {
       const place = (): void => {
         placeTableMenuButton(wrapper);

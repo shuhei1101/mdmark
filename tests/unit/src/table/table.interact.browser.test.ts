@@ -5601,3 +5601,22 @@ test("test_replace_table_rows_when_measured_after_render", async () => {
     Number.parseFloat(head.style.getPropertyValue("--mdmark-auto-width")),
   ).toBeGreaterThan(linkWidth);
 });
+
+// 多段の見出しから、列ごとの最下段のセルを返却する（正常系）
+test("test_column_heads_of", async () => {
+  // 準備
+  const { columnHeadsOf } = await loadTables();
+  const root = createRootFromHtml(
+    '<table><thead><tr><th rowspan="2">名前</th><th colspan="2">期間</th></tr><tr><th>開始</th><th>終了</th></tr></thead></table>',
+  );
+  const table = defined(root.querySelector("table") ?? undefined);
+  // 実行
+  const heads = columnHeadsOf(table);
+  // 検証
+  expect(heads.map((cell) => cell.textContent)).toEqual([
+    "名前",
+    "開始",
+    "終了",
+  ]);
+  expect(heads.every((cell) => table.contains(cell))).toBe(true);
+});

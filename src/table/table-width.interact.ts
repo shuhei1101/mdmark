@@ -63,7 +63,7 @@ type ProbeGroup = {
 };
 
 /** 行を分ける要素（この要素の後ろで行を変える） */
-const LINE_BREAK_SELECTOR = "br, li, p";
+export const LINE_BREAK_SELECTOR = "br, li, p";
 
 /** セルの 1 行に入る子のノード（行内のコード・バッジ・リンクなどの要素をそのまま持つ） */
 type CellLine = Node[];

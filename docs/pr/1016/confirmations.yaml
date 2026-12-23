@@ -1,0 +1,11 @@
+confirmations:
+  - topic: 印刷・PDF で、列が多くて紙の幅に収まらない表をどの表示にするか
+    decision: '案 C: 1 行ごとに「列名: 値」を紙の幅に入る数だけ横に並べ、長い文の列は紙の幅いっぱいに広げる（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1016#discussion_r5027215510
+  - topic: '幅が 40rem 以下の狭い紙での「列名: 値」の縦 1 列の並べ方を変えるか'
+    decision: '案 A: 今の縦 1 列のまま変えない（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1016#discussion_r5027216090

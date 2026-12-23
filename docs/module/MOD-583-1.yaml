@@ -19,6 +19,8 @@ notes:
     ├── table-sticky.interact.ts   # 表の見出し行と集計の行を画面の端に留める
     ├── table-tree.interact.ts     # 階層の表の開閉・パスのツールチップとコピー・行の選択・絞り込み・見本との連動
     ├── table-width.interact.ts    # 列の中身の幅を測り、列の幅を自動で決める
+    ├── table-print.interact.ts    # 印刷の前に表の必要な幅を測って「列名: 値」の並びの規則を付け、印刷の後に戻す
+    ├── table-print.logic.ts       # 印刷の「列名: 値」の並びの CSS の規則と、長い半角の単語の判定（DOM を使用しない）
     ├── table.interact.ts          # 表の並べ替え・ピン止め・絞り込み・件数・集計・コピー・行へ移る・行の URL のコピー
     ├── mdmark-table.element.ts    # カスタム要素 `<mdmark-table>`（プロパティ・描画・描き直し・イベントの送信・登録）
     ├── mdmark-table.interact.ts   # `<mdmark-table>` の行の押下・行のフォーカス・セルの編集・行の追加・セルの中身の差し替え

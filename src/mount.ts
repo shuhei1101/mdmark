@@ -56,6 +56,7 @@ import type { MdmarkIconNode } from "./shared/icon-node.logic.ts";
 import { defined } from "./shared/narrow.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import type { PartStates } from "./shared/part-states.interact.ts";
+import { attachTablePrint } from "./table/table-print.interact.ts";
 
 /** `mount` の `rendered` に指定する、`renderDocument` の戻り値のうち `mount` が使用する項目 */
 export type MdmarkRendered = Pick<
@@ -211,6 +212,8 @@ const DETACH_ORDER = [
   "content",
   "diff",
   "parts",
+  "tablePrint",
+  "print",
 ] as const;
 
 /** 今の文書に付けたものを片付ける関数 */
@@ -546,6 +549,12 @@ export const mount = ({
     if (features["back-to-top"] === true) {
       detachers.backToTop = attachBackToTop({ el, content: body });
     }
+    // `beforeprint` の受け取りは登録した順に呼ばれるため、中身を描き直す記法の操作・閉じた範囲を開く処理・表を測る処理の順に、描くたびに付け直す
+    detachers.print = attachPrint({
+      root: el,
+      isEnabled: () => features[PRINT_FEATURE] === true,
+    });
+    detachers.tablePrint = attachTablePrint(el);
   };
   const { diffSource, commentStore, docId, onColumnsChange, mediaAutoplay } =
     opts;
@@ -852,10 +861,6 @@ export const mount = ({
   };
 
   draw({ markdown: opts.rendered === undefined ? opts.markdown : undefined });
-  const detachPrint = attachPrint({
-    root: el,
-    isEnabled: () => features[PRINT_FEATURE] === true,
-  });
   const handle: MountHandle = {
     update: ({ markdown, ...options }) => {
       if (destroyed) {
@@ -879,7 +884,6 @@ export const mount = ({
       sectionStates.clear();
       partStates.clear();
       detachAll(detachers);
-      detachPrint();
       el.innerHTML = "";
       el.classList.remove(
         ROOT_CLASS,

@@ -3398,3 +3398,224 @@ test("test_capped_widened", async () => {
   ]);
   expect(table.columns.some((column) => column.overflows)).toBe(false);
 });
+
+/** 紙の幅（A4 の余白を除いた幅の目安） */
+const PAPER = { width: 718, height: 800 };
+
+/** 印刷の媒体にした表のストーリーを開く */
+const openPrinted = async ({
+  id,
+  viewport = PAPER,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
+  const page = await open({ id, viewport });
+  await page.emulateMedia({ media: "print" });
+  return page;
+};
+
+/** 印刷の表の表示。`cells` は表示しているセルの列名（`::before`）・文字・位置 */
+const printedTable = (page: Page) =>
+  page.evaluate(() => {
+    const table = document.querySelector<HTMLElement>("#storybook-root table");
+    const parent = table?.parentElement;
+    if (!table || !parent) {
+      throw new Error("表が無い");
+    }
+    const isShown = (element: Element): boolean =>
+      element.getClientRects().length > 0;
+    return {
+      display: getComputedStyle(table).display,
+      headShown: isShown(table.querySelector("thead") ?? table),
+      heads: [...table.querySelectorAll("thead th")]
+        .filter(isShown)
+        .map((head) => head.textContent.trim()),
+      overflow:
+        table.getBoundingClientRect().right -
+        parent.getBoundingClientRect().right,
+      rows: [...table.querySelectorAll(":is(tbody, tfoot) tr")]
+        .filter(isShown)
+        .map((row) =>
+          [...row.querySelectorAll("th, td")].filter(isShown).map((cell) => {
+            const rect = cell.getBoundingClientRect();
+            const label = getComputedStyle(cell, "::before").content;
+            return {
+              label: label === "none" ? "" : label.replaceAll('"', ""),
+              text: cell.textContent.trim(),
+              top: rect.top,
+              left: rect.left,
+              bottom: rect.bottom,
+              width: rect.width,
+              overflows: cell.scrollWidth > cell.clientWidth,
+            };
+          }),
+        ),
+    };
+  });
+
+/** 行ごとの、列名と文字の組 */
+const labeledTexts = (
+  table: Awaited<ReturnType<typeof printedTable>>,
+): string[][][] =>
+  table.rows.map((row) => row.map(({ label, text }) => [label, text]));
+
+// 必要な幅より狭い紙では「列名: 値」を段に並べ、広い紙と画面では表の組みのまま出す（PrintStacked）
+test("test_print_stacked", async () => {
+  // 準備・実行
+  const page = await openPrinted({ id: "print-stacked" });
+  // 検証
+  await expect
+    .poll(async () => (await printedTable(page)).display)
+    .toBe("block");
+  const stacked = await printedTable(page);
+  const [first, second] = stacked.rows[0] ?? [];
+  expect(stacked.headShown).toBe(false);
+  expect(stacked.overflow).toBeLessThanOrEqual(1);
+  expect(labeledTexts(stacked)[0]?.slice(0, 2)).toEqual([
+    ["拠点", "東京"],
+    ["1月", "190"],
+  ]);
+  expect(second?.top).toBe(first?.top);
+  expect(second?.left).toBeGreaterThan(first?.left ?? 0);
+  // 実行・検証: 広い紙
+  await page.setViewportSize({ width: 960, height: 800 });
+  await expect
+    .poll(async () => (await printedTable(page)).display)
+    .toBe("table");
+  expect((await printedTable(page)).headShown).toBe(true);
+  // 実行・検証: 画面の媒体
+  await page.setViewportSize(PAPER);
+  await page.emulateMedia({ media: "screen" });
+  const screen = await printedTable(page);
+  expect(screen.display).toBe("table");
+  expect(screen.headShown).toBe(true);
+});
+
+// 収まる表は表の組みのまま、折り返す列のみを 10em 以上の幅で折り返し、つまみの幅を適用しない（PrintFits）
+test("test_print_fits", async () => {
+  // 準備・実行
+  const page = await openPrinted({ id: "print-fits" });
+  // 検証
+  const table = await printedTable(page);
+  const cells = table.rows[0] ?? [];
+  expect(table.display).toBe("table");
+  expect(table.headShown).toBe(true);
+  expect(table.overflow).toBeLessThanOrEqual(1);
+  expect(cells.map(({ overflows }) => overflows)).toEqual([
+    false,
+    false,
+    false,
+    false,
+  ]);
+  expect(cells[0]?.width).toBeLessThan(200);
+  const lines = await page.evaluate(() =>
+    [...document.querySelectorAll("#storybook-root tbody td")].map((cell) => {
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      const tops = [...range.getClientRects()].map(({ top }) =>
+        Math.round(top),
+      );
+      return {
+        count: new Set(tops).size,
+        em: Number.parseFloat(getComputedStyle(cell).fontSize),
+      };
+    }),
+  );
+  expect(lines.slice(0, 2).map(({ count }) => count)).toEqual([1, 1]);
+  for (const column of [2, 3]) {
+    expect(lines[column]?.count).toBeGreaterThan(1);
+    expect(cells[column]?.width).toBeGreaterThanOrEqual(
+      (lines[column]?.em ?? 0) * 10,
+    );
+  }
+});
+
+// 行見出し・結合・長文・隠した列・集計・絞り込みを持つ表を段に並べる（PrintStackedMixed）
+test("test_print_stacked_mixed", async () => {
+  // 準備・実行
+  const page = await openPrinted({ id: "print-stacked-mixed" });
+  await expect
+    .poll(async () => (await printedTable(page)).display)
+    .toBe("block");
+  // 検証
+  const table = await printedTable(page);
+  expect(table.overflow).toBeLessThanOrEqual(1);
+  expect(labeledTexts(table).map((row) => row.map((item) => item[0]))).toEqual([
+    ["地域", "支店", "件数", "説明"],
+    ["地域", "支店", "件数", "説明"],
+    ["", "件数"],
+  ]);
+  expect(
+    labeledTexts(table)
+      .slice(0, 2)
+      .map((row) => row.slice(0, 3).map((item) => item[1])),
+  ).toEqual([
+    ["東日本", "札幌", "14"],
+    ["東日本", "仙台", "11"],
+  ]);
+  expect(table.rows[2]?.map(({ text }) => text)).toEqual(["合計", "25"]);
+  const [region, , , note] = table.rows[0] ?? [];
+  expect(note?.top).toBeGreaterThanOrEqual(region?.bottom ?? 0);
+  expect(note?.width).toBeGreaterThan((region?.width ?? 0) * 3);
+});
+
+// 本文の行が無い表は、列名のみを折り返して並べる（PrintStackedEmpty）
+test("test_print_stacked_empty", async () => {
+  // 準備・実行
+  const page = await openPrinted({ id: "print-stacked-empty" });
+  await expect
+    .poll(async () => (await printedTable(page)).display)
+    .toBe("block");
+  // 検証
+  const table = await printedTable(page);
+  expect(table.heads).toEqual([
+    "拠点",
+    "1月",
+    "2月",
+    "3月",
+    "4月",
+    "5月",
+    "6月",
+    "7月",
+  ]);
+  expect(table.rows).toEqual([]);
+  expect(table.overflow).toBeLessThanOrEqual(1);
+});
+
+// 狭い紙では必要な幅によらず縦 1 列に並べ、行見出しの列名と結合したセルの値を出す（PrintNarrow）
+test("test_print_narrow", async () => {
+  // 準備・実行
+  const page = await openPrinted({ id: "print-narrow", viewport: PHONE });
+  // 検証
+  const table = await printedTable(page);
+  expect(table.headShown).toBe(false);
+  expect(table.overflow).toBeLessThanOrEqual(1);
+  expect(labeledTexts(table)).toEqual([
+    [
+      ["地域", "東日本"],
+      ["支店", "札幌"],
+      ["件数", "14"],
+    ],
+    [
+      ["地域", "東日本"],
+      ["支店", "仙台"],
+      ["件数", "11"],
+    ],
+  ]);
+  for (const [first, second] of table.rows) {
+    expect(second?.top).toBeGreaterThanOrEqual(first?.bottom ?? 0);
+  }
+});
+
+// 必要な幅を測っていない表は、表の組みのまま全てのセルを折り返して紙の幅に収める（PrintUnmeasured）
+test("test_print_unmeasured", async () => {
+  // 準備・実行
+  const page = await openPrinted({ id: "print-unmeasured" });
+  // 検証
+  const table = await printedTable(page);
+  expect(table.display).toBe("table");
+  expect(table.headShown).toBe(true);
+  expect(table.overflow).toBeLessThanOrEqual(1);
+  expect(table.rows[0]?.some(({ overflows }) => overflows)).toBe(false);
+});

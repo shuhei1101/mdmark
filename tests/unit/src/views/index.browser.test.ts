@@ -748,3 +748,33 @@ test("test_set_view_stacked", async () => {
   expect(el.querySelector(".mdmark-view-board")).toBe(board);
   expect(document.activeElement).toBe(second);
 });
+
+// 表形式のビューの表を印刷の前に測り、削除した後は測らない（正常系）
+test("test_draw_view_when_printed", async () => {
+  // 準備
+  const { drawView } = await loadViews();
+  const el = createHost();
+  const detach = drawView({
+    el,
+    opts: {
+      columns: COLUMNS,
+      items: ITEMS,
+      group: "状態",
+      default: "table",
+    },
+  });
+  detachers.push(detach);
+  const table = el.querySelector(".mdmark-table-scroll > table");
+  const count = document.adoptedStyleSheets.length;
+  // 実行
+  window.dispatchEvent(new Event("beforeprint"));
+  const printing = table?.hasAttribute("data-print-width");
+  window.dispatchEvent(new Event("afterprint"));
+  const printed = table?.hasAttribute("data-print-width");
+  detach();
+  window.dispatchEvent(new Event("beforeprint"));
+  // 検証
+  expect(printing).toBe(true);
+  expect(printed).toBe(false);
+  expect(document.adoptedStyleSheets).toHaveLength(count);
+});

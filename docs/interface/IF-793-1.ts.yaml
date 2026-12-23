@@ -1126,8 +1126,41 @@ flows:
     refs:
       - SC-793-2#scenarios[正常シナリオ（全体の件数が減って最後のページへ移る）]
     test: test_normal_when_app_page_restored_beyond_last
+  - name: 正常系（列の多い表を印刷する）
+    summary: '印刷の前に表を測定し、紙の幅に収まらない表を行ごとの「列名: 値」の段の並びにする'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、幅の指定の無い `<mdmark-table>` を 1 つ持つページ。画面の幅は 1280px
+      - name: 列の定義と行のデータ
+        description: 24 列と 3 行。列名は `列1` からの連番、値は `v1` からの連番
+      - name: Mock
+        description: 印刷は、`window` へ `beforeprint` を送信した後に、媒体を `print`、画面の幅を 718px にすることで代える。印刷の終わりは、媒体と画面の幅を戻して `afterprint` を送信することで代える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: columns・rows を指定する
+        A->>T: beforeprint
+        T->>T: 表の必要な幅を測定する
+        A->>A: 印刷の media と紙の幅にする
+        T-->>A: 行ごとの「列名: 値」の段の並び
+        A->>T: afterprint
+        T-->>A: 印刷の前と同じ列の幅の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px で、`table` の右端が表を包む要素の右端以下（差が 1px 以内）で、各 `td` の `::before` の `content` がその列の列名
+      - 718px で、1 行目の 1 つ目と 2 つ目の `td` の上端が同じ
+      - '`afterprint` の後、列ごとの `th` の `offsetWidth` が `beforeprint` の前と同じ'
+    test: test_normal_when_many_columns_table_printed
+    refs:
+      - IF-472-35#constraints[印刷の表の幅]
 idempotent: true
-side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
+side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
   - SC-793-2#
   - SC-793-1#
@@ -1536,6 +1569,9 @@ constraints:
 
       行がフォーカスを持つ場合は、同じ行のキーの行へ、無ければ先頭の行へ、0 行なら表のスクロールする要素へフォーカスを移す。編集中のセルは取り消し、そのセルの行がフォーカスを持つ場合と同じ先へフォーカスを移す
     notes: '`columns`・`features`・`state`・`pageSize`・`rowProcessing` を代入し直したときと、`rowProcessing` を省いた表は、制約「描き直し」のとおりに描き直す'
+  - item: 印刷の表の幅
+    constraint: '印刷では、Markdown の表と同じく表を紙の幅に収め、セルの続きの文字を折り返して全て出す。列が多くて紙の幅に収まらない表は、行ごとの「列名: 値」の並びにする'
+    decided_by: IF-472-35#constraints[印刷の表の幅]
 refs:
   - DATA-793-1#
   - IF-472-35#constraints[表の操作]
@@ -1552,3 +1588,4 @@ tags:
   - name: topic:テーブル
   - name: topic:ページネーション
   - name: topic:状態
+  - name: topic:印刷

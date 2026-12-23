@@ -2505,3 +2505,114 @@ test("test_mount_when_document_key_storage_unavailable", async () => {
   expect(el.querySelector("h2")?.textContent).toContain("概要");
   expect(warn).toHaveBeenCalled();
 });
+
+/** 印刷の後のイベントを送信する */
+const sendAfterPrint = (): void => {
+  window.dispatchEvent(new Event("afterprint"));
+};
+
+/** 値の短い 24 列の表の Markdown */
+const WIDE_TABLE_MARKDOWN = [
+  `|${Array.from({ length: 24 }, (...[, index]) => ` 列${String(index + 1)} |`).join("")}`,
+  `|${" --- |".repeat(24)}`,
+  `|${Array.from({ length: 24 }, (...[, index]) => ` v${String(index + 1)} |`).join("")}`,
+  "",
+].join("\n");
+
+/** 閉じた `details` の中に 24 列の表を持つ Markdown */
+const CLOSED_TABLE_MARKDOWN = [
+  "<details>",
+  "<summary>s</summary>",
+  "",
+  WIDE_TABLE_MARKDOWN,
+  "</details>",
+  "",
+].join("\n");
+
+/** 要素の中の表ごとの、印刷に必要な幅（付いていなければ `undefined`） */
+const printWidths = (el: HTMLElement): Array<string | undefined> =>
+  [
+    ...el.querySelectorAll<HTMLTableElement>(".mdmark-table-scroll > table"),
+  ].map((table) => table.dataset["printWidth"]);
+
+// 閉じた範囲を開いた後に表を測り、destroy の後は測らない（正常系）
+test("test_mount_when_table_printed", async () => {
+  // 準備
+  addStyles();
+  const el = createElement();
+  const handle = await mountTracked({
+    el,
+    opts: { markdown: `${CLOSED_TABLE_MARKDOWN}\n${WIDE_TABLE_MARKDOWN}` },
+  });
+  const count = document.adoptedStyleSheets.length;
+  // 実行
+  sendBeforePrint();
+  const printing = printWidths(el);
+  sendAfterPrint();
+  const printed = printWidths(el);
+  handle.destroy();
+  sendBeforePrint();
+  // 検証
+  expect(printing).toHaveLength(2);
+  expect(Number(printing[0])).toBeGreaterThan(600);
+  expect(printing[0]).toBe(printing[1]);
+  expect(printed).toEqual([undefined, undefined]);
+  expect(document.adoptedStyleSheets).toHaveLength(count);
+});
+
+// 機能 print がオフでも表を測る（正常系）
+test("test_mount_when_table_printed_without_print_feature", async () => {
+  // 準備
+  addStyles();
+  const el = createElement();
+  await mountTracked({
+    el,
+    opts: {
+      markdown: `${DETAILS_MARKDOWN}\n${WIDE_TABLE_MARKDOWN}`,
+      config: { features: { print: false } },
+    },
+  });
+  // 実行
+  sendBeforePrint();
+  // 検証
+  expect(Number(printWidths(el)[0])).toBeGreaterThan(600);
+  expect(findDetails(el).open).toBe(false);
+  // 実行
+  sendAfterPrint();
+});
+
+// update の後も、2 つの文を比べる範囲の中の閉じた範囲を開いてから表を測る（正常系）
+test("test_mount_when_updated_compare_printed", async () => {
+  // 準備
+  addStyles();
+  const el = createElement();
+  const markdown = [
+    "<!-- compare -->",
+    "",
+    "### 前",
+    "",
+    WIDE_TABLE_MARKDOWN,
+    CLOSED_TABLE_MARKDOWN,
+    "### 後",
+    "",
+    WIDE_TABLE_MARKDOWN,
+    CLOSED_TABLE_MARKDOWN,
+    "<!-- /compare -->",
+    "",
+  ].join("\n");
+  const handle = await mountTracked({ el, opts: { markdown } });
+  handle.update({ markdown });
+  const opened = () =>
+    [...el.querySelectorAll("details")].map((details) => details.open);
+  // 実行
+  sendBeforePrint();
+  // 検証
+  expect(opened()).toEqual([true, true]);
+  expect(printWidths(el)).toHaveLength(4);
+  expect(printWidths(el)).not.toContain(undefined);
+  // 実行
+  sendAfterPrint();
+  // 検証
+  expect(opened()).not.toContain(true);
+  expect(printWidths(el).filter((width) => width !== undefined)).toEqual([]);
+});

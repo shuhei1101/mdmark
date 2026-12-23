@@ -2,6 +2,7 @@ import { visibleText } from "../shared/text.interact.ts";
 import { DRAG_THRESHOLD } from "../shared/zoom.interact.ts";
 import { attachTableRows } from "../table/mdmark-table.interact.ts";
 import { attachTables } from "../table/table.interact.ts";
+import { attachTablePrint } from "../table/table-print.interact.ts";
 import type { MdmarkViewRenderCard } from "./mdmark-view.element.ts";
 import { isViewSpec, type MdmarkViewOptions, type ViewSpec } from "./spec.ts";
 import { renderView, renderViewBoard, renderViewSwitch } from "./view.part.ts";
@@ -424,11 +425,13 @@ export const drawView = ({
     });
   }
   const detachTables = attachTables({ root });
+  const detachTablePrint = attachTablePrint(root);
   const detachSwitch = view ? attachSwitch({ view, mode }) : noop;
   const detachBoard = view ? attachBoard({ view, hooks }) : noop;
   return () => {
     detachBoard();
     detachSwitch();
+    detachTablePrint();
     detachTables();
     el.replaceChildren();
   };

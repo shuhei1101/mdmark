@@ -758,6 +758,30 @@ functions:
         condition: 短い文字の行で付けた `app` の表に、短い文字の行と、そのセルを半角 60 文字のリンクに差し替える `beforeMeasure` で呼ぶ
         mock: なし
         expected: 差し替えた列の `--mdmark-auto-width` が、差し替える前の文字ではなくリンクの幅で決まる
+  - name: columnHeadsOf
+    title: 列ごとの見出しのセルを返却する
+    container: src/table/table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 列ごとの、ボタンを配置する見出しのセルを返却する。見出しが多段なら `bottomHeadCells` で決めた最下段のセルにする
+    description: |-
+      複数の列をまたぐセルしか無い列は、DOM に配置しない空のセルにする。
+      印刷の表の処理（`attachTablePrint`）も、列を隠しているかの判定に使用する。
+    args:
+      - name: table
+        type: HTMLTableElement
+        required: true
+        description: 表
+    returns:
+      type: HTMLTableCellElement[]
+      description: 今の並びの列ごとの見出しのセル
+    unit_tests:
+      - name: test_column_heads_of
+        case: 正常
+        summary: 多段の見出しから、列ごとの最下段のセルを返却する
+        condition: 1 段目が縦に 2 段つないだセルと 2 列をつないだセル、2 段目が 2 つのセルの表
+        mock: なし
+        expected: 1 段目の先頭のセル・2 段目の 2 つのセルの並び
 lead: '表の並べ替え・ピン止め・絞り込み・件数・列の表示・集計・コピーの操作を受け持ち、表の操作を変えるときに参照する。'
 tags:
   - name: topic:テーブル

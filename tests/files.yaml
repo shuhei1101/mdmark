@@ -464,6 +464,9 @@ files:
   - path: integration/lib/index-render.ts
     description: 索引つきの render の結合テストが使用する索引と参照の表を受け持つ。結合テストの準備や確認方法を変えるときに参照する。
     tags: [topic:結合テスト, tool:vitest, topic:索引, topic:フィクスチャ]
+  - path: integration/lib/print-tables.ts
+    description: 印刷の表の結合テストが使用する文書・紙の幅への切り替え・表が紙の幅に収まるかの確認を受け持つ。結合テストの準備や確認方法を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:印刷, topic:テーブル, topic:フィクスチャ]
   - path: integration/lib/init.test.ts
     description: インターフェース定義『雛形を配置する』の正常系と異常系のフローを確認する結合テスト。この操作の入出力を変えたときに参照する。
     tags: [topic:結合テスト, tool:vitest, topic:api]
@@ -3083,6 +3086,18 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:レイアウト]
     related:
       - to: src/table/layout-steps.logic.ts
+        type: tests
+  - path: unit/src/table/table-print.logic.test.ts
+    description: 'src/table/table-print.logic.ts（「印刷の「列名: 値」の並びの規則と、長い半角の単語の判定」）を確認する単体テスト。table-print.logic.ts を変える際に、合わせて再確認するケースを探すために参照する。'
+    tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:印刷, topic:幅]
+    related:
+      - to: src/table/table-print.logic.ts
+        type: tests
+  - path: unit/src/table/table-print.interact.browser.test.ts
+    description: 'src/table/table-print.interact.ts（「印刷の前に表の必要な幅を測り、印刷の後に戻す attachTablePrint」）を確認するブラウザで実行する単体テスト。table-print.interact.ts を変える際に、合わせて再確認するケースを探すために参照する。'
+    tags: [topic:単体テスト, tool:vitest, topic:ブラウザ, topic:テーブル, topic:印刷, topic:幅]
+    related:
+      - to: src/table/table-print.interact.ts
         type: tests
   - path: unit/src/table/table-cells.logic.test.ts
     description: 'src/table/table-cells.logic.ts（「表のセルの `^^`・`<<` の結合の計画」）を確認する単体テスト。table-cells.logic.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'

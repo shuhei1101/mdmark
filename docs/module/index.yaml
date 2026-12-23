@@ -610,6 +610,10 @@ items:
   summary: ライブラリ本体 / 表 / table-code-wrap.logic.ts
 - page: MOD-1004-1.ts.yaml
   summary: ライブラリ本体 / 表 / layout-steps.logic.ts
+- page: MOD-1016-1.ts.yaml
+  summary: ライブラリ本体 / 表 / table-print.logic.ts
+- page: MOD-1016-2.ts.yaml
+  summary: ライブラリ本体 / 表 / table-print.interact.ts
 - page: MOD-472-247.ts.yaml
   summary: ライブラリ本体 / 書き出したHTMLの起動 / bundle.ts
 - page: MOD-472-248.ts.yaml

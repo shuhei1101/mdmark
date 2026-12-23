@@ -2143,6 +2143,18 @@ files:
     related:
       - to: MOD-1004-1
         type: implements
+  - path: table/table-print.logic.ts
+    description: 印刷の表の「列名: 値」の並びの CSS の規則と、長い半角の単語の判定を受け持ち、印刷の列の多い表の外観を変える際に参照する。
+    tags: [topic:テーブル, topic:印刷, topic:幅]
+    related:
+      - to: MOD-1016-1
+        type: implements
+  - path: table/table-print.interact.ts
+    description: 印刷の前に表の必要な幅を測って「列名: 値」の並びの規則を付け、印刷の後に戻す処理を受け持ち、印刷での表の幅の決め方を変える際に参照する。
+    tags: [topic:テーブル, topic:印刷, topic:幅]
+    related:
+      - to: MOD-1016-2
+        type: implements
   - path: table/table-cells.logic.ts
     description: モジュール構成『ライブラリ本体 / 表』のうち「表のセルの `^^`・`<<` の結合の計画」を受け持つ。セルの結合の決め方や警告を変えるときに参照する。
     tags: [topic:markdown, topic:構文, topic:テーブル]

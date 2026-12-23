@@ -11,6 +11,16 @@ import type {
 import { defined, isRecord } from "../../../src/shared/narrow.logic.ts";
 import { checked } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
+import {
+  dataRows,
+  expectFits,
+  expectStacked,
+  labelOf,
+  showPaper,
+  showScreen,
+  tablesIn,
+  withPrintPage,
+} from "./print-tables.ts";
 
 /** 表のカスタム要素のプロパティ */
 type TableElement = HTMLElement & {
@@ -3459,4 +3469,54 @@ test("test_normal_when_app_page_restored_beyond_last", async () => {
   expect(pagerText(first)).toEqual({ range: "5 件中 5〜5 件", page: "3 / 3" });
   expect(firstStates).toHaveLength(1);
   observer.disconnect();
+});
+
+// 印刷の前に表を測り、紙の幅に収まらない表を「列名: 値」の段の並びにする（正常系（列の多い表を印刷する））
+test("test_normal_when_many_columns_table_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const element = await placeTable();
+    element.style.width = "";
+    const numbers = Array.from({ length: 24 }, (...[, index]) => index + 1);
+    await assign({
+      element,
+      spec: {
+        columns: numbers.map((no) => ({
+          key: `c${String(no)}`,
+          title: `列${String(no)}`,
+        })),
+        rows: [1, 2, 3].map((row) => ({
+          key: `R${String(row)}`,
+          values: Object.fromEntries(
+            numbers.map((no) => [`c${String(no)}`, `v${String(no)}`]),
+          ),
+        })),
+      },
+    });
+    const table = defined(tablesIn(element)[0]);
+    const widths = () =>
+      [...table.querySelectorAll("th")].map((head) => head.offsetWidth);
+    await vi.waitFor(() => {
+      expect(table.hasAttribute("data-auto-width")).toBe(true);
+    });
+    const before = widths();
+    // 実行
+    window.dispatchEvent(new Event("beforeprint"));
+    await showPaper(718);
+    // 検証
+    await expectFits([table]);
+    expectStacked(table);
+    for (const row of dataRows(table)) {
+      expect([...row.cells].map(labelOf)).toEqual(
+        numbers.map((no) => `"列${String(no)}"`),
+      );
+    }
+    // 実行
+    await showScreen(1280);
+    window.dispatchEvent(new Event("afterprint"));
+    // 検証
+    await vi.waitFor(() => {
+      expect(widths()).toEqual(before);
+    });
+  });
 });

@@ -1,0 +1,48 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: changed
+    detail: 表が紙の幅を超えず、続きの文字を折り返して全て出す期待値を追加する（文字数の多い列・折り返さない列・読者が幅を変えた列・列の多い表、A4 と 40rem 以下の紙の幅）。印刷を終えると列の幅が画面の表示に戻ることも確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: 折り返さない列と、読者が変えた列の幅の画面での表示が変わらないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-9.yaml
+    impact: run_only
+    detail: VS Code から PDF に印刷する文書の表にも、同じ印刷の表示が該当する
+    depends_on: []
+docs:
+  - page: docs/guide/API.mark.md
+    new: false
+    change: IF-472-35 の変更後に `npm run docs:reference` で再生成し、差分があれば含める
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T07:25:50.892148+00:00'
+  - page: docs/guide/カスタマイズ/印刷する.mark.md
+    new: false
+    change: 紙の幅に収まらない列の多い表の並びを表に追加し、「折り畳みを開かない」のセクションに、`features.print` がオフでも表は収まることと、`render` の HTML 文字列では列の多い表が並びにならないことを記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T07:25:50.892148+00:00'
+scope_out:
+  - item: 画面での表の列の幅と横スクロールの変更
+    reason: 事象は印刷・PDF のみで発生し、画面では全ての文字を読めるため対応しない
+    plan: none
+  - item: 表の多い文書での列の幅の計測時間の短縮
+    reason: '目的が異なり、作業 PR #1014 で対応中のため'
+    plan: '#1004'
+  - item: 表のメニューのボタンが印刷で紙に残る不具合の修正
+    reason: ガイド『印刷する』の記載に反するが、原因は CSS の詳細度で、表を紙の幅に収める要望に含まれないため
+    plan: '#1017'
+  - item: 列を隠した表で、`<<` で左と結合したセルが再び表示される不具合の修正
+    reason: セルの結合の仕様に反するが、画面でも発生する列の表示の処理の不具合で、表を紙の幅に収める要望に含まれないため
+    plan: '#1019'
+  - item: 階層の表を絞り込んで印刷すると、表の組みと 40rem 以下の並びで、一致せずに隠した行が紙に出る不具合の修正
+    reason: '画面で隠している行が紙に出る以前からの不具合で、表を紙の幅に収める要望に含まれないため。今回新規に作る「列名: 値」の段の並びでは出さない'
+    plan: '#1020'
+  - item: つまみで列を広げた表で、画面の幅を狭めて戻すと、ほかの列の幅が狭いまま戻らない不具合の修正
+    reason: IF-472-35 の制約「列の幅」に反するが、画面の列の幅の再計算の不具合で、印刷で表を紙の幅に収める要望に含まれないため
+    plan: '#1021'

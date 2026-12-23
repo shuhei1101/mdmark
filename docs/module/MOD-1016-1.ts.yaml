@@ -1,0 +1,106 @@
+id: MOD-1016-1
+visibility: internal
+title: ライブラリ本体 / 表 / table-print.logic.ts
+lead: '印刷の表の「列名: 値」の並びの CSS の規則と、長い半角の単語の判定を受け持ち、印刷の列の多い表の外観を変える際に参照する。'
+test_files:
+  - tests/unit/src/table/table-print.logic.test.ts
+constants:
+  - name: PRINT_WORD_CHARS
+    title: 印刷で折り返す単語の文字数
+    container: src/table/table-print.logic.ts
+    summary: この文字数より長い半角の単語を持つ列を、印刷で折り返す列にする
+    value: '32'
+    refs:
+      - CMP-472-61#notes
+functions:
+  - name: hasLongWord
+    title: 長い半角の単語を持つか
+    container: src/table/table-print.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 文字列が、空白で区切った `PRINT_WORD_CHARS` 文字より長い半角の英数字・記号の連なりを持つかを返却する
+    args:
+      - name: text
+        type: string
+        required: true
+        description: セルの文字
+    returns:
+      type: boolean
+      description: 長い単語を持つなら `true`
+    unit_tests:
+      - name: test_has_long_word
+        case: 正常
+        summary: 33 文字の連なりを持つ文字列を長いと判定する
+        condition: 半角 33 文字の英数字と記号の連なりの前後に、空白と全角の文字を並べた文字列
+        mock: なし
+        expected: '`true`'
+      - name: test_has_long_word_when_at_limit
+        case: 正常
+        summary: ちょうど 32 文字の連なりは長いと判定しない
+        condition: 空白で区切った半角 32 文字の連なり 2 つ
+        mock: なし
+        expected: '`false`'
+      - name: test_has_long_word_when_full_width
+        case: 正常
+        summary: 全角の文字は数えない
+        condition: 全角 120 文字の文
+        mock: なし
+        expected: '`false`'
+    refs:
+      - IF-472-35#constraints[印刷の表の幅]
+  - name: printStackRules
+    title: '「列名: 値」の並びの規則を作る'
+    container: src/table/table-print.logic.ts
+    kind: 関数
+    scope: internal
+    summary: '必要な幅ごとに、表を包む要素がその幅より狭いときのみ「列名: 値」の並びにする CSS の文字列を返却する'
+    description: |-
+      `@layer mdmark` の `@media print and (min-width: 40.01rem)` の中に、必要な幅ごとの `@container mdmark-print-table (width < {幅}px)` を並べる。
+      各規則は `.mdmark table[data-print-width="{幅}"]` を起点にし、部品設計『表』の注記「印刷の表の幅」の「段の並び」の外観を適用する。
+
+      - 実行時に作る CSS はビルドの展開を通らないため、入れ子で記載せず、平らなセレクタで記載する（入れ子に対応しないブラウザがコンテナクエリに対応するため）
+      - 行には `:not([hidden], .is-page-hidden)`、セルには `:not([hidden], .is-narrow-hidden)` を付け、隠した行と列に `display` を適用しない。階層の表の `hidden` の行を印刷で出す `src/index.css` の規則があるため、本文の `tr[hidden]` には `display: none` を適用する。`.is-print-merged` のセルは別のセレクタで出す
+      - 値の無い集計のセルを隠す `:has()` の規則は、対応しないブラウザがほかの規則まで無効にしないよう、独立した規則にする
+      - 詳細度は、`src/index.css` の印刷の規則と、`is-pinned-col`・`is-merged`・列の配置の class の規則より高くする
+    args:
+      - name: widths
+        type: number[]
+        required: true
+        description: 表ごとの必要な幅（px の整数）。同じ値は 1 つにまとめる
+    returns:
+      type: string
+      description: CSS の文字列。`widths` が空なら空の文字列
+    unit_tests:
+      - name: test_print_stack_rules
+        case: 正常
+        summary: 必要な幅ごとの規則を、レイヤーと印刷の媒体の中に作る
+        condition: '`[923, 1194]`'
+        mock: なし
+        expected: '`@layer mdmark` と `@media print and (min-width: 40.01rem)` が 1 つずつで、その中に `(width < 923px)` と `(width < 1194px)` の `@container` が 1 つずつある'
+      - name: test_print_stack_rules_when_same_width
+        case: 正常
+        summary: 同じ幅の表の規則は 1 つにまとめる
+        condition: '`[923, 923]`'
+        mock: なし
+        expected: '`(width < 923px)` の `@container` が 1 つ'
+      - name: test_print_stack_rules_when_empty
+        case: 正常
+        summary: 表が無ければ空の文字列を返却する
+        condition: 空の配列
+        mock: なし
+        expected: 空の文字列
+    refs:
+      - CMP-472-61#notes
+      - IF-472-35#constraints[印刷の表の幅]
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `PRINT_WORD_CHARS` | 32・折り返し・単語・wrap・word | `CODE_WRAP_DEFAULTS.max`（`table-code-wrap.interact.ts`） | 別に新規作成する。`CODE_WRAP_DEFAULTS.max` は行内のコードの 1 行の文字数の既定で、CSS 変数で変えられる。印刷で折り返す列の判定は、コード以外の単語も対象で、CSS 変数で変えない |
+    | `hasLongWord` | 単語・word・半角・long | `wordsOf`（`table-width.interact.ts`）・`LONG_CHARS`（`table.logic.ts`） | 別に新規作成する。`wordsOf` は測る要素を作り、文字数で判定しない。`LONG_CHARS` は全角を含む 1 行の文字数で、途中で折り返せない単語の長さと意味が違う |
+    | `printStackRules` | 印刷・規則・CSS・style・sheet | 無し（実行時に CSS の規則を作る処理は無い） | 別に新規作成する |
+tags:
+  - name: topic:テーブル
+  - name: topic:印刷
+    main: true
+  - name: topic:幅
