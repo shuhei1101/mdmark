@@ -10,7 +10,7 @@ functions:
     kind: 関数
     scope: internal
     summary: 表のメニューの「テーブル設定」の項目でパネルを開き（表のメニューを閉じてから開き、Esc で閉じると表のメニューのボタンへフォーカスを戻す）、目のアイコンで列を隠し、つまみのドラッグ＆ドロップと ↑・↓ キーで列を動かす。列を動かしたら見出し・本文の行・集計の行のセルと一覧をもう一度並べ、隠したら表のメニューのボタンのバッジと `aria-label` を書き換えて `onColumnsChange` を呼ぶ
-    description: 並べ替えはセルの並びを DOM の上で入れ替え、列の位置は各セルに描いたときの `data-col` を持たせて数える（並べ替え・絞り込み・コピー・集計は `data-col` で列を参照する）。動かせるかは `canMoveColumn`（`pinned` は `through` の表の `pin=` で留めた列だけを `true` にする）、新しい順は `moveColumn` で決める。`dragover` で動かせない行には `preventDefault` せず線も出さない。列の順は覚えない。つまみの `click` と、つまみにフォーカスした Enter・Space では何もしない。受け取りはその表の囲みの中だけで処理する
+    description: 並べ替えはセルの並びを DOM の上で入れ替え、列の位置は各セルに描いたときの `data-col` を持たせて数える（並べ替え・絞り込み・コピー・集計は `data-col` で列を参照する）。動かせるかは `canMoveColumn`（`pinned` は `through` の表の `pin=` で留めた列だけを `true` にする）、新しい順は `moveColumn` で決める。`dragover` で動かせない行には `preventDefault` せず線も出さない。列の順は覚えない。↑・↓ キーで動かした後は、パネルを開いている場合のみつまみへフォーカスを戻す（閉じたパネルの中へはフォーカスが移らず、`focus()` を呼ぶとスタイルの計算のみが起きるため）。つまみの `click` と、つまみにフォーカスした Enter・Space では何もしない。受け取りはその表の囲みの中だけで処理する
     side_effects: 表のセルと一覧の並び・`hidden`・ボタンの属性を書き換える。パネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る
     args:
       - name: options
