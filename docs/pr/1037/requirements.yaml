@@ -73,11 +73,15 @@ docs:
   - page: docs/guide/書き方/記法.mark.md
     new: false
     change: 「map」のセクションに、図の文字の `<br>` が改行になる箇所と空白になる箇所を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T11:42:31.835756+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: インターフェース定義の変更後に `npm run docs:reference` で再生成し、差分があれば含める
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T11:42:31.835756+00:00'
 scope_out:
   - item: グラフの系列の色（`--mdmark-color-series-*`）の値の変更
     reason: デザイン方針でグラフの線・点・塗りに使用する色と定めており、文字の色として使用する箇所は型のバッジのみのため
@@ -88,3 +92,6 @@ scope_out:
   - item: map が描かない種類（`pie` など）の図の `<br>`
     reason: mermaid のライブラリが描くため、map の読み取り処理の対象に含まれない
     plan: none
+  - item: '`architecture-beta` のタイトルと `gitGraph` のブランチ名を囲む引用符が、文字のまま表示される不具合の修正'
+    reason: 改修前からある引用符の読み取りの不具合で、`<br>` の改行の要望に含まれないため
+    plan: '#1038'
