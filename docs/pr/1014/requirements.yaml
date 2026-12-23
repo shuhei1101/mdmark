@@ -1,0 +1,61 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描く・本文を差し替える流れは変わらない。表の多い文書を描く処理の順を変えるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: 表の列の幅・並べ替え・ピン止め・列の幅の変更は変わらない。描いた直後の幅の測り方を変えるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: run_only
+    detail: アプリの画面で表を描く流れは変わらない。同じ表の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-74.yaml
+    impact: run_only
+    detail: 表形式のビューの絞り込みは変わらない。同じ表の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-38.yaml
+    impact: run_only
+    detail: 表を本文の幅より広げる流れは変わらない。広げた幅で列の幅を決めるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 印刷の外観は変わらない。印刷の前に決めた列の幅の扱いを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: run_only
+    detail: 書き出した HTML を開いて読む流れは変わらない。開いた際に表を描くため、回帰を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 一覧を探して編集する流れは変わらない。同じ表の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-90.yaml
+    impact: run_only
+    detail: ビューで探してコメントを付ける流れは変わらない。表形式のビューが同じ表の処理を使用するため、回帰を確認する
+    depends_on: []
+docs:
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に `npm run docs:reference` で再生成し、差分がある場合に反映する
+    status: todo
+scope_out:
+  - item: 表の幅の計測以外の描画処理（色分け・図・見出し行を留める位置など）の所要時間の短縮
+    reason: Issue の測定で所要時間の上位に挙がったのは表の幅の取得のみで、要望に含まれない
+    plan: none
+  - item: 1 ページに複数配置した `<mdmark-table>` の要素をまたいで計測をまとめること
+    reason: 要素ごとに別々の時点で描くため、`mount` の 1 回の処理でまとめる方法を適用できない。要望の対象は `mount` で描く文書
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none
