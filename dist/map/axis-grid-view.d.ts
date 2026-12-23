@@ -1,5 +1,5 @@
 import type { ResolvedConfig } from "../config.ts";
-import type { LayoutSteps } from "../shared/layout-steps.logic.ts";
+import { type LayoutSteps } from "../shared/layout-steps.logic.ts";
 import type { MapArgs } from "./spec.ts";
 import { type MapState } from "./state.ts";
 /** `attachMapAxisGrid` の戻り値 */

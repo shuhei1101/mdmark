@@ -44,13 +44,15 @@ export declare const MAP_LAYOUT: {
     imageHeight: number;
     /** 画像と名前の行の間 */
     imageGap: number;
-    /** 改行を持つグループのタイトルの 1 行の高さ（CSS の `.map-group-title.is-multiline` の `line-height`）と、行の外の上下の余白の和 */
+    /** 2 行以上のグループのタイトルの 1 行の高さ（CSS の `.map-group-title.is-multiline` の `line-height`）と、行の外の上下の余白の和 */
     groupTitleLine: number;
     groupTitlePad: number;
     /** グループのタイトルの文字の大きさ */
     groupTitleSize: number;
     /** グループの幅のうち、タイトルの文字の外の幅（左右の枠線 2・左の余白 6・開閉のボタン 24・間 2・タイトルのボタンの余白 8） */
     groupTitleInset: number;
+    /** 折り返すタイトルの右に残す、グループを動かす範囲の幅（CSS の `.map-group-head.is-multiline` の `right`） */
+    groupTitleDragInset: number;
     /** 1 行の線のラベルの高さと、2 行目からの 1 行の高さ（文字 11px × 行の高さ 1.5） */
     wireLabel: number;
     wireLabelLine: number;
@@ -104,7 +106,7 @@ export type MapOverride = {
     titleSuffix?: string | undefined;
     /** グループのタイトルの行に置く、アイコンと説明のマーカーの幅の和 */
     titleAside?: number | undefined;
-    /** 描いて測った、改行を持つグループのタイトルの行の数 */
+    /** 描いて測った、グループのタイトルの行の数 */
     titleLines?: number | undefined;
 };
 export type Rect = {

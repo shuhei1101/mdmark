@@ -15372,7 +15372,7 @@ var mdmark_config_schema_default = {
         },
         lines: {
           title: "\u7DDA\u306E\u7A2E\u985E",
-          description: "Mermaid \u306E\u77E2\u5370\uFF08`-->`\u30FB`-.->`\u30FB`==>`\uFF09\u3054\u3068\u3068\u3001\u88DC\u8DB3\u306E `layout` \u306E `line` \u3067\u6307\u3059\u540D\u524D\u3054\u3068\u306E\u7DDA\u306E\u7A2E\u985E\u3002",
+          description: "Mermaid \u306E\u7DDA\u306E\u8A18\u53F7\uFF08`-->`\u30FB`-.->`\u30FB`==>` \u3068\u3001\u77E2\u3058\u308A\u306E\u7121\u3044 `---`\u30FB`-.-`\u30FB`===`\uFF09\u3054\u3068\u3068\u3001\u88DC\u8DB3\u306E `layout` \u306E `line` \u3067\u6307\u3059\u540D\u524D\u3054\u3068\u306E\u7DDA\u306E\u7A2E\u985E\u3002",
           type: "object",
           additionalProperties: {
             type: "object",
@@ -15459,7 +15459,7 @@ var mdmark_config_schema_default = {
         },
         glossary: {
           title: "\u7528\u8A9E\u96C6\u306E\u6587\u66F8",
-          description: "\u7528\u8A9E\u96C6\u306E\u8868\uFF08`<!-- glossary -->`\uFF09\u306E\u7528\u8A9E\u3092\u3001\u307E\u3068\u3081\u305F\u5168\u3066\u306E\u6587\u66F8\u3067\u6709\u52B9\u306B\u3057\u308B\u6587\u66F8\u306E\u30D1\u30B9\u306E\u4E26\u3073\u3002",
+          description: "\u7528\u8A9E\u96C6\u306E\u8868\uFF08`<!-- glossary -->`\uFF09\u306E\u7528\u8A9E\u3092\u3001\u307E\u3068\u3081\u305F\u5168\u3066\u306E\u6587\u66F8\u3067\u6709\u52B9\u306B\u3059\u308B\u6587\u66F8\u306E\u30D1\u30B9\u306E\u4E26\u3073\u3002",
           type: "array",
           items: {
             type: "string"
@@ -41817,7 +41817,7 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.17.0+develop.38fc6f5"),
+    version: localVersionOf("v0.17.0+develop.456eae6"),
     run: runExternal,
     stdout: (line) => {
       console.log(line);

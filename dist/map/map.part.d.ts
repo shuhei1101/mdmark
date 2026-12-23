@@ -568,9 +568,16 @@ export type MapAxisGridArgs = {
     hints?: boolean | undefined;
     id: string;
     terms?: Record<string, string> | undefined;
+    /** 省略した文字（描いて測った結果）。全文のツールチップを付ける */
+    truncated?: readonly AxisGridText[] | undefined;
+};
+/** 軸と格子の配置の図の、収まらなければ省略する文字。`key` はブランチ名・commit・section か入れ子のブロックの `stateKey` */
+export type AxisGridText = {
+    kind: "branch" | "tag" | "frame" | "collapsed";
+    key: string;
 };
 /** 部品『mapの軸と格子の配置の図』の HTML。項目・枠・軸・線・中へ入ったときの道筋を描く */
-export declare const renderMapAxisGrid: ({ grid, terms, id, layout, filled, colors, collapsed, entered, selected, pair, focus, notes, annotations, hints, }: MapAxisGridArgs) => MapPart;
+export declare const renderMapAxisGrid: ({ grid, terms, id, layout, filled, colors, collapsed, entered, selected, pair, focus, notes, annotations, hints, truncated, }: MapAxisGridArgs) => MapPart;
 /** ジャーニーの人の凡例のボタン（図の枠の凡例の行に入れる `li`） */
 export declare const renderMapAxisGridLegend: ({ grid, selected, }: {
     grid: AxisGrid;

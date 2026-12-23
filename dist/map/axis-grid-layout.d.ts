@@ -1,5 +1,5 @@
 import { type AxisGrid, type AxisGridLink, type AxisGridSelection, type AxisGridShape } from "./axis-grid.ts";
-/** 軸と格子の配置の寸法（px）。タスク名の列の幅・記載順の軸の 1 歩・1 日の幅・行の高さ・格子のセルの幅・行の間・外周の余白・項目の間 */
+/** 軸と格子の配置の寸法（px）。タスク名の列の幅・記載順の軸の 1 歩・1 日の幅・行の高さ・格子のセルの幅・行の間・外周の余白・項目の間・ボタンの下に配置する見出しの 1 行の高さ（CSS の `.map-axis-frame-head.is-below` の `line-height`） */
 export declare const AXIS_GRID_LAYOUT: {
     readonly nameColumn: 200;
     readonly step: 104;
@@ -9,6 +9,7 @@ export declare const AXIS_GRID_LAYOUT: {
     readonly rowGap: 36;
     readonly margin: 24;
     readonly gap: 16;
+    readonly titleLine: 18;
 };
 /** 項目 1 つの位置と描き方 */
 export type AxisGridPlacement = {
@@ -46,6 +47,8 @@ export type AxisGridFrame = {
     height: number;
     color: string | undefined;
     collapsed: boolean;
+    /** ボタンの下に配置する見出しの行の数（0 はボタンの右に 1 行で配置する） */
+    titleLines: 0 | 1 | 2;
 };
 /** Git グラフのブランチの線と、ジャーニーの人のタスクをつなぐ線 */
 export type AxisGridLane = {
@@ -73,6 +76,8 @@ export type AxisGridWire = {
         x: number;
         y: number;
     } | undefined;
+    /** 終点に矢じりを描くか */
+    head: boolean;
 };
 /** `layoutAxisGrid` の戻り値 */
 export type AxisGridLayout = {
@@ -95,9 +100,11 @@ type LayoutOptions = {
     collapsed: ReadonlySet<string>;
     today: string;
     selected: AxisGridSelection | undefined;
+    /** 描いて測った、ボタンの下に配置する見出しの、section の `stateKey` ごとの行の数 */
+    titleLines?: Readonly<Record<string, 1 | 2>> | undefined;
 };
 /** ジャーニーの人の記載順の色の名前 */
 export declare const JOURNEY_ACTOR_COLORS: readonly ["blue", "orange", "green"];
 /** 種類ごとに、日付の軸・記載順の軸・`columns` の格子に項目を配置する */
-export declare const layoutAxisGrid: ({ grid, entered, collapsed, today, selected, }: LayoutOptions) => AxisGridLayout;
+export declare const layoutAxisGrid: ({ grid, entered, collapsed, today, selected, titleLines, }: LayoutOptions) => AxisGridLayout;
 export {};

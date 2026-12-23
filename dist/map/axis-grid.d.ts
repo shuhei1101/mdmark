@@ -70,6 +70,8 @@ export type AxisGridLink = {
     to: string;
     kind: "after" | "parent" | "merge" | "cherryPick" | "arrow";
     label: string | undefined;
+    /** 終点に矢じりを描くか（ブロック図の `---` の線だけ `false`） */
+    head: boolean;
 };
 /** 選んだ項目・ブランチ・人 */
 /** 軸と格子の配置の図の種類 */

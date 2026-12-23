@@ -1,6 +1,17 @@
-import type { MdmarkCommentStore } from "./spec.ts";
-/** 開いた吹き出しのコメントごとの「編集」「削除」に、入力欄・削除の確認と `store.update`・`store.remove` の呼び出しを付け、開いている入力欄か削除の確認を閉じる関数を返却する */
-export declare const attachCommentActions: ({ bubble, store, docId, isActive, onUpdated, onRemoved, closeOnEvent, }: {
+import type { MdmarkComment, MdmarkCommentStore } from "./spec.ts";
+/** `attachCommentActions` の戻り値 */
+export type CommentActions = {
+    /** 開いている入力欄か削除の確認を閉じる。閉じたか、確認で残したか、修正・削除を待っているなら真、どちらも開いていなければ偽を返却する */
+    cancel: () => boolean;
+    /** 吹き出しを閉じてよいか。書き換えた本文があれば破棄の確認を出す */
+    canLeave: () => boolean;
+    /** 修正・削除を待つ間は `busy`、本文を書き換えていれば `dirty`、ほかは `clean` */
+    state: () => "clean" | "dirty" | "busy";
+    /** 再読み込みで残した吹き出しに、読み込んだコメントを反映する */
+    sync: (comments: MdmarkComment[]) => void;
+};
+/** 開いた吹き出しのコメントごとの「編集」「削除」に、入力欄・削除の確認と `store.update`・`store.remove` の呼び出しを付け、開いている入力欄か削除の確認を扱う関数を返却する */
+export declare const attachCommentActions: ({ bubble, store, docId, isActive, onUpdated, onRemoved, confirmDiscard, onEmpty, closeOnEvent, }: {
     /** `renderCommentBubble` で開いた吹き出し */
     bubble: HTMLElement;
     /** 読み込みと保存の関数 */
@@ -16,8 +27,10 @@ export declare const attachCommentActions: ({ bubble, store, docId, isActive, on
     }) => void;
     /** 削除できたときに通知し、同じマーカーにコメントが残るかを受け取る */
     onRemoved: (id: string) => boolean;
+    /** 書き換えた本文を破棄してよいかを確認する */
+    confirmDiscard: () => boolean;
+    /** 再読み込みで無くなったコメントを除き、1 件も残らなくなったときに通知する */
+    onEmpty: () => void;
     /** 修正・削除の関数の戻り値を待たずに編集欄・削除の確認を閉じ、本文の表示を変えないか（既定 `false`） */
     closeOnEvent?: boolean;
-}) => {
-    cancel: () => boolean;
-};
+}) => CommentActions;

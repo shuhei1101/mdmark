@@ -8,7 +8,7 @@ export type FlowShape = "rect" | "round" | "stadium" | "circle" | "cylinder" | "
 /** 線の端に付ける印 */
 export type FlowEnd = "circle" | "cross";
 /** Mermaid の矢印の種類（設定の map.lines のキー） */
-export type FlowArrow = "-->" | "-.->" | "==>" | "---";
+export type FlowArrow = "-->" | "-.->" | "==>" | "---" | "-.-" | "===";
 export type FlowNode = {
     id: string;
     label: string;

@@ -119,6 +119,15 @@ export declare const replaceTips: ({ figure, tips, }: {
     figure: HTMLElement;
     tips: string;
 }) => void;
+/** 要素の中の文字の描いた行の数（文字の要素が無ければ 0）。文字の要素は枠に合わせて伸びることがあるため、文字の範囲の高さで数える */
+export declare const drawnTextLines: ({ element, selector, }: {
+    element: HTMLElement;
+    selector: string;
+}) => number;
+/** 要素の大きさの変化を見る ResizeObserver（使えない環境では `undefined`） */
+export declare const resizeObserverOf: (callback: () => void) => ResizeObserver | undefined;
+/** 書体を読み込み終えると解決する Promise（`document.fonts` を持たない jsdom では `undefined`）。取得した時点でレイアウトの計算が起きるため、読み取りの工程で呼ぶ */
+export declare const documentFontsReady: () => Promise<unknown> | undefined;
 /** 動きを減らす設定か */
 export declare const prefersReducedMotion: () => boolean;
 /** 構成図を読み取り、状態を読んで配置し、描いて測った大きさで配置し直し、操作を付ける処理を、書き込みと読み取りの工程に区切って返却する */

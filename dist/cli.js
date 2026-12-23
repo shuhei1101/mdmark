@@ -66864,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.0+develop.38fc6f5";
+  return "v0.17.0+develop.456eae6";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -97007,6 +97007,14 @@ var checkIndex = ({
   ];
 };
 
+// src/shared/quoted-text.logic.ts
+var readQuotedText = (text2) => {
+  const quote = text2[0];
+  if (quote !== '"' && quote !== "'") return void 0;
+  const end = text2.indexOf(quote, 1);
+  return end < 0 ? void 0 : { value: text2.slice(1, end), length: end + 1 };
+};
+
 // src/map/icon-names.ts
 var MAP_ICON_NAMES = {
   cloud: "cloud",
@@ -97316,10 +97324,21 @@ var addDays = ({
   }
   return date4;
 };
-var attributeOf = ({
-  text: text2,
-  name
-}) => new RegExp(`\\b${name}:\\s*"([^"]*)"`).exec(text2)?.[1];
+var GIT_ATTRIBUTE_RE = /\b(id|msg|tag|parent|commit):\s*(?=["'])/;
+var readAttributes = (text2) => {
+  const attributes = {};
+  let rest2 = text2;
+  let match = GIT_ATTRIBUTE_RE.exec(rest2);
+  while (match) {
+    const after = rest2.slice(match.index + match[0].length);
+    const quoted = readQuotedText(after);
+    if (!quoted) return void 0;
+    attributes[match[1] ?? ""] ??= quoted.value;
+    rest2 = after.slice(quoted.length);
+    match = GIT_ATTRIBUTE_RE.exec(rest2);
+  }
+  return attributes;
+};
 var emptyState = () => ({
   grid: {
     title: void 0,
@@ -97583,7 +97602,8 @@ var addGanttTasks = (context) => {
             from: target,
             to: item.order,
             kind: "after",
-            label: void 0
+            label: void 0,
+            head: true
           });
       }
     }
@@ -97709,21 +97729,22 @@ var addCommit = ({
   context,
   commit
 }) => {
-  const { state, current, text: text2 } = { ...context, text: commit.text };
-  const id = commit.command === "cherry-pick" ? attributeOf({ text: text2, name: "commit" }) : attributeOf({ text: text2, name: "id" });
-  const type = /\btype:\s*(\w+)/.exec(text2)?.[1];
+  const { state, current } = context;
+  const { attributes } = commit;
+  const id = commit.command === "cherry-pick" ? attributes["commit"] : attributes["id"];
+  const type = /\btype:\s*(\w+)/.exec(commit.text)?.[1];
   const item = addItem({
     state,
     item: {
       id,
-      label: attributeOf({ text: text2, name: "msg" }) ?? "",
+      label: attributes["msg"] ?? "",
       shape: commitShape({ command: commit.command, type }),
       sectionOrder: void 0,
       parent: void 0,
       detail: {
         kind: "gitGraph",
         branch: current,
-        tag: attributeOf({ text: text2, name: "tag" }),
+        tag: attributes["tag"],
         source: commit.source
       }
     }
@@ -97734,14 +97755,16 @@ var addCommit = ({
       from: parent,
       to: item.order,
       kind: "parent",
-      label: void 0
+      label: void 0,
+      head: true
     });
   if (commit.from !== void 0)
     state.links.push({
       from: commit.from,
       to: item.order,
       kind: commit.command === "merge" ? "merge" : "cherryPick",
-      label: void 0
+      label: void 0,
+      head: true
     });
   context.heads.set(current, item.order);
   if (id !== void 0) context.ids.set(id, item.order);
@@ -97785,32 +97808,58 @@ var readGitCommitLine = ({
   words
 }) => {
   const { command, name, text: text2 } = words;
+  const attributes = readAttributes(text2);
+  if (!attributes) return false;
   if (command === "commit") {
-    addCommit({ context, commit: { command, text: text2 } });
+    addCommit({ context, commit: { command, text: text2, attributes } });
     return true;
   }
   if (command === "merge" && context.heads.has(name)) {
     addCommit({
       context,
-      commit: { command, text: text2, from: context.heads.get(name) }
+      commit: { command, text: text2, attributes, from: context.heads.get(name) }
     });
     return true;
   }
-  const source = attributeOf({ text: text2, name: "id" }) ?? "";
+  const source = attributes["id"] ?? "";
   if (command !== "cherry-pick" || !context.ids.has(source)) return false;
   addCommit({
     context,
-    commit: { command, text: text2, from: context.ids.get(source), source }
+    commit: {
+      command,
+      text: text2,
+      attributes,
+      from: context.ids.get(source),
+      source
+    }
   });
   return true;
+};
+var GIT_NAME_COMMANDS = [
+  "branch",
+  "checkout",
+  "switch",
+  "merge"
+];
+var gitWords = (text2) => {
+  const command = /^\S*/.exec(text2)?.[0] ?? "";
+  const body = text2.slice(command.length).trimStart();
+  if (!GIT_NAME_COMMANDS.includes(command))
+    return { command, name: "", text: body };
+  if (!/^["']/.test(body)) {
+    const name = /^\S*/.exec(body)?.[0] ?? "";
+    return { command, name, text: body.slice(name.length) };
+  }
+  const quoted = readQuotedText(body);
+  return quoted && { command, name: quoted.value, text: body.slice(quoted.length) };
 };
 var readGitLine = ({
   context,
   line
 }) => {
   const { text: text2 } = line;
-  const [command = "", name = ""] = text2.split(/\s+/);
-  if (readGitBranchLine({ context, words: { command, name } }) || readGitCommitLine({ context, words: { command, name, text: text2 } }))
+  const words = gitWords(text2);
+  if (words && (readGitBranchLine({ context, words }) || readGitCommitLine({ context, words })))
     return;
   context.state.grid.problems.push(
     unreadable({
@@ -97884,7 +97933,7 @@ var ARROW_SHAPES = {
   y: "arrow-y"
 };
 var BLOCK_ID_RE = /^[\w\u0080-\uffff]+(?:-(?!-)[\w\u0080-\uffff]+)*/u;
-var BLOCK_ARROW_RE = /^(?:--\s*"([^"]*)"\s*-->|-->|---)/;
+var BLOCK_ARROW_RE = /^(?:--\s*"([^"]*)"\s*)?(-->|---)/;
 var shapeLabel = ({
   body,
   close
@@ -97969,12 +98018,13 @@ var scanBlockLine = (text2) => {
         from: from.id,
         to: token.id,
         kind: "arrow",
-        label: pending.label
+        label: pending.label,
+        head: pending.head
       });
     tokens.push(token);
     rest2 = rest2.slice(token.consumed).trimStart();
     const arrow = BLOCK_ARROW_RE.exec(rest2);
-    pending = arrow ? { label: arrow[1] } : void 0;
+    pending = arrow ? { label: arrow[1], head: arrow[2] === "-->" } : void 0;
     if (arrow) rest2 = rest2.slice(arrow[0].length).trimStart();
   }
   return pending ? void 0 : { tokens, links };
@@ -98277,13 +98327,15 @@ var MAP_LAYOUT = {
   imageHeight: 28,
   /** 画像と名前の行の間 */
   imageGap: 4,
-  /** 改行を持つグループのタイトルの 1 行の高さ（CSS の `.map-group-title.is-multiline` の `line-height`）と、行の外の上下の余白の和 */
+  /** 2 行以上のグループのタイトルの 1 行の高さ（CSS の `.map-group-title.is-multiline` の `line-height`）と、行の外の上下の余白の和 */
   groupTitleLine: 18,
   groupTitlePad: 12,
   /** グループのタイトルの文字の大きさ */
   groupTitleSize: 12,
   /** グループの幅のうち、タイトルの文字の外の幅（左右の枠線 2・左の余白 6・開閉のボタン 24・間 2・タイトルのボタンの余白 8） */
   groupTitleInset: 42,
+  /** 折り返すタイトルの右に残す、グループを動かす範囲の幅（CSS の `.map-group-head.is-multiline` の `right`） */
+  groupTitleDragInset: 30,
   /** 1 行の線のラベルの高さと、2 行目からの 1 行の高さ（文字 11px × 行の高さ 1.5） */
   wireLabel: 20,
   wireLabelLine: 16.5
@@ -98298,9 +98350,20 @@ var AXIS_GRID_LAYOUT = {
   cellWidth: 156,
   rowGap: 36,
   margin: 24,
-  gap: 16
+  gap: 16,
+  titleLine: 18
 };
-var { nameColumn, step, day, row, cellWidth, rowGap, margin, gap } = AXIS_GRID_LAYOUT;
+var {
+  nameColumn,
+  step,
+  day,
+  row,
+  cellWidth,
+  rowGap,
+  margin,
+  gap,
+  titleLine
+} = AXIS_GRID_LAYOUT;
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var DOT = row * 3 / 4;
 var SCALE_COLUMN = row * 1.5;
@@ -98491,7 +98554,7 @@ var FLOW_SHAPE_NAMES = {
   document: "doc"
 };
 var EDGE_ATTRIBUTE_KEYS = ["animate", "animation", "curve"];
-var readAttributes = (body) => {
+var readAttributes2 = (body) => {
   const out = {};
   for (const part of body.match(/(?:[^,"]|"[^"]*")+/g) ?? []) {
     const at = part.indexOf(":");
@@ -98539,7 +98602,7 @@ var skipSpace = (cursor) => {
 var rest = (cursor) => cursor.text.slice(cursor.pos);
 var nodeLabel = (label) => decodeEntities(toMultilineLabel(plainMarkdownLabel(label)));
 var readAttributeShape = (body) => {
-  const values = readAttributes(body);
+  const values = readAttributes2(body);
   return {
     label: nodeLabel(values["label"] ?? ""),
     shape: FLOW_SHAPE_NAMES[values["shape"] ?? ""] ?? "rect",
@@ -98643,7 +98706,7 @@ var solidLink = ({
 }) => {
   const headed = head !== void 0;
   const length = Math.max(1, body.length - (headed ? 1 : 2));
-  if (body.startsWith("=")) return { arrow: headed ? "==>" : "---", length };
+  if (body.startsWith("=")) return { arrow: headed ? "==>" : "===", length };
   return { arrow: head === ">" ? "-->" : "---", length };
 };
 var linkOf = ({
@@ -98667,7 +98730,7 @@ var linkOf = ({
   if (body.includes("."))
     return {
       ...common,
-      arrow: "-.->",
+      arrow: head === void 0 ? "-.-" : "-.->",
       length: Math.max(1, body.split(".").length - 1)
     };
   return { ...common, ...solidLink({ body, head }) };
@@ -98877,7 +98940,7 @@ var parseFlowchart = (source) => {
   const readAttributeLine = (text2) => {
     const match = /^([A-Za-z0-9_\u0080-￿]+)@\{([^}]*)\}$/.exec(text2);
     if (!match?.[1]) return false;
-    const values = readAttributes(match[2] ?? "");
+    const values = readAttributes2(match[2] ?? "");
     const keys = Object.keys(values);
     if (values["view"] === "collapsed" && groupIds.has(match[1])) {
       collapsed.push(match[1]);
@@ -99247,9 +99310,10 @@ var MAP_ARCH_KINDS = {
 };
 var ID = "[A-Za-z0-9_\\u0080-\\uffff-]+";
 var SIDES = { L: "left", R: "right", T: "top", B: "bottom" };
-var ITEM_RE = new RegExp(
-  `^(group|service)\\s+(${ID})(?:\\(([\\w:-]+)\\))?\\[([^\\]]*)\\](?:\\s+in\\s+(${ID}))?$`
+var ITEM_HEAD_RE = new RegExp(
+  `^(group|service)\\s+(${ID})(?:\\(([\\w:-]+)\\))?\\[`
 );
+var ITEM_TAIL_RE = new RegExp(`^\\](?:\\s+in\\s+(${ID}))?$`);
 var ALIGN_RE = new RegExp(`^align\\s+(row|column)((?:\\s+${ID})+)$`);
 var JUNCTION_RE = new RegExp(`^junction\\s+(${ID})(?:\\s+in\\s+(${ID}))?$`);
 var EDGE_RE = new RegExp(
@@ -99299,27 +99363,38 @@ var checkIcon = ({
       message: unknownIconText(icon)
     });
 };
+var readItemName = (text2) => {
+  const quoted = readQuotedText(text2);
+  if (/^["']/.test(text2) && !quoted) return void 0;
+  if (quoted && text2[quoted.length] === "]")
+    return { name: quoted.value, rest: text2.slice(quoted.length) };
+  const name = /^[^\]]*/.exec(text2)?.[0] ?? "";
+  return { name, rest: text2.slice(name.length) };
+};
 var readItem2 = ({
   diagram,
   context
 }) => {
-  const match = ITEM_RE.exec(context.text);
+  const match = ITEM_HEAD_RE.exec(context.text);
   if (!match?.[1] || !match[2]) return false;
+  const named = readItemName(context.text.slice(match[0].length));
+  const tail = ITEM_TAIL_RE.exec(named?.rest ?? "");
+  if (!named || !tail) return false;
   const icon = iconOf(match[3]);
   checkIcon({ diagram, item: { written: match[3], icon, line: context.line } });
   if (match[1] === "group")
     diagram.groups.push({
       id: match[2],
       icon,
-      title: toMultilineLabel(match[4] ?? match[2]),
-      parent: match[5]
+      title: toMultilineLabel(named.name),
+      parent: tail[1]
     });
   else
     diagram.services.push({
       id: match[2],
       icon,
-      label: toMultilineLabel(match[4] ?? match[2]),
-      parent: match[5],
+      label: toMultilineLabel(named.name),
+      parent: tail[1],
       junction: false
     });
   return true;
