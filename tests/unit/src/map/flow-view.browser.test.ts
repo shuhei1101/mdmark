@@ -1292,3 +1292,59 @@ test("test_attach_map_flow_when_fullscreen_redrawn", async () => {
   for (const tip of modalTips)
     expect(tip.id.startsWith("map-1-modal")).toBe(true);
 });
+
+// 改行を持つ名前のノードの選択（正常系）
+test("test_attach_map_flow_when_selected_name_has_line_break", async () => {
+  // 準備
+  const root = await setUp({
+    mermaid: 'flowchart LR\n  a["名前の一<br>名前の二"] --> b[B]\n',
+  });
+  const hit = () =>
+    root.querySelector<HTMLElement>(
+      '[data-node="a"] > .mdmark-diagram-node-hit',
+    ) as HTMLElement;
+  // 実行
+  hit().focus();
+  hit().dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+  );
+  // 検証
+  expect(hit().getAttribute("aria-label")).toBe("名前の一 名前の二（選択中）");
+});
+
+// 見積もりと描いた行の数が違うタイトル（正常系）
+test("test_attach_map_flow_when_group_title_lines_measured", async () => {
+  // 準備・実行: 2 つ目の行が、単語の切れ目で折り返す長い英単語 2 つのグループと、2 行のグループ
+  const { root } = await setUpMeasured(
+    [
+      "flowchart LR",
+      '  subgraph g["受付<br>Subscription Notifications"]',
+      "    a[A]",
+      "  end",
+      '  subgraph h["注文を受け付ける<br>サブシステム"]',
+      "    b[B]",
+      "  end",
+    ].join("\n"),
+  );
+  // 検証
+  for (const [id, inner] of [
+    ["g", "a"],
+    ["h", "b"],
+  ] as const) {
+    const group = root.querySelector(`[data-group="${id}"]`) as HTMLElement;
+    const title = group.querySelector(".map-group-title") as HTMLElement;
+    const bar = group.querySelector(".map-group-bar") as HTMLElement;
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const text = range.getBoundingClientRect();
+    const lines = Math.round(text.height / 18);
+    expect(lines).toBeGreaterThanOrEqual(2);
+    expect(bar.getBoundingClientRect().height).toBe(
+      Math.max(36, 12 + 18 * lines),
+    );
+    const node = root.querySelector(`[data-node="${inner}"]`) as HTMLElement;
+    expect(node.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      text.bottom,
+    );
+  }
+});

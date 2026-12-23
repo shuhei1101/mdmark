@@ -85,6 +85,12 @@ functions:
         condition: ノードに `pointerType` が `mouse` の `pointerdown`
         mock: '`setPointerCapture`'
         expected: '`setPointerCapture` を押したポインターの ID で 1 回呼び、イベントの `defaultPrevented` が `true`。`touch` ではどちらもしない'
+      - name: test_start_drag_when_multiline_group_title
+        case: 正常
+        summary: 改行を持つタイトルのグループの中のノード
+        condition: '`titleHeight` が 48 のグループの中のノードを 20px 下へドラッグする'
+        mock: なし
+        expected: '`positions` の y が、中身の上端（グループの上端 + 24 + 48）からの位置に 20 を加えた値'
   - name: moveByKey
     title: キーで動かす
     kind: 関数
@@ -162,6 +168,12 @@ functions:
         condition: '右のノードとの間が 20px のグループ `page` を `dw: 32`'
         mock: なし
         expected: '`groupSizes.page` の幅が今の幅に 4 を加えた値'
+      - name: test_resize_by_key_when_multiline_group_title
+        case: 正常
+        summary: 改行を持つタイトルのグループの下限
+        condition: 中身を囲む大きさの、`titleHeight` が 48 のグループを縮める
+        mock: なし
+        expected: '`undefined`'
   - name: applyWireShifts
     title: 線の区間のずらしを当てる
     kind: 関数
@@ -224,3 +236,5 @@ tags:
     main: true
   - name: topic:図
   - name: action:移動
+notes:
+  グループの中身の位置: グループの中身の左上の位置と、グループの大きさの下限は、固定の `MAP_LAYOUT.groupTitle` ではなく、配置の結果の `titleHeight`（グループごとのタイトルの行の高さ）から求める

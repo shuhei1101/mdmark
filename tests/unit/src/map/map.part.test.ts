@@ -1234,7 +1234,11 @@ const erArgs = async (collapsed: string[]) => {
     chart: erToFlowchart({ er, groups: {} }),
     view: { collapsed },
     options: {
-      overrides: erOverrides({ er, collapsed: new Set(collapsed) }),
+      overrides: erOverrides({
+        er,
+        collapsed: new Set(collapsed),
+        measureText: estimateTextWidth,
+      }).overrides,
       nodeFit: "height",
       measureText: estimateTextWidth,
     },
@@ -1847,6 +1851,7 @@ test("test_render_map_class_diagram_when_linked", async () => {
 const BASE_SHAPE = {
   id: "基本図形",
   annotation: undefined,
+  head: 36,
   members: [
     {
       visibility: "#",
@@ -2628,6 +2633,7 @@ test("test_render_map_class_ends_when_label_near_nodes", async () => {
       ancestors: [],
       collapsed: false,
       faded: false,
+      titleHeight: MAP_LAYOUT.groupTitle,
       x: 136,
       y: 196,
       w: 300,
@@ -2724,7 +2730,11 @@ test("test_rewire_map_er_when_near_side", async () => {
     chart: erToFlowchart({ er, groups }),
     view: { collapsed: [] },
     options: {
-      overrides: erOverrides({ er, collapsed: new Set() }),
+      overrides: erOverrides({
+        er,
+        collapsed: new Set(),
+        measureText: estimateTextWidth,
+      }).overrides,
       nodeFit: "height",
       measureText: estimateTextWidth,
     },
@@ -3124,4 +3134,687 @@ test("test_render_map_sequence_when_packet_style", async () => {
   expect(shapes).toEqual(["circle", "square", "diamond"]);
   for (const group of groups) expect(group).toContain('data-fill="ring"');
   expect(html).toContain('data-packet-palette="cool"');
+});
+
+/** スクリーンリーダー向けの名前と title 属性の値 */
+const accessibleTexts = (html: string): string[] =>
+  matches({ text: html, pattern: / (?:aria-label|title)="[^"]*"/g });
+
+/** SVG の文字の行ごとの文字と、縦の位置（`tspan` を持たない文字は 1 行） */
+const textLines = ({
+  html,
+  className,
+}: {
+  html: string;
+  className: string;
+}): Array<{ lines: string[]; bottom: number; x: number; anchor: string }> =>
+  [
+    ...html.matchAll(
+      new RegExp(
+        `<text class="${className}[^"]*"([^>]*)>([\\s\\S]*?)</text>`,
+        "g",
+      ),
+    ),
+  ].map(([, attributes = "", body = ""]) => {
+    const value = (name: string) =>
+      new RegExp(` ${name}="([^"]*)"`).exec(attributes)?.[1] ?? "";
+    const spans = [
+      ...body.matchAll(/<tspan[^>]* dy="([^"]*)"[^>]*>([^<]*)<\/tspan>/g),
+    ];
+    return {
+      lines: spans.length === 0 ? [body] : spans.map((span) => span[2] ?? ""),
+      bottom:
+        Number(value("y")) +
+        spans.reduce((...[sum, span]) => sum + Number(span[1]), 0),
+      x: Number(value("x")),
+      anchor: value("text-anchor"),
+    };
+  });
+
+/** 行に分けた文字の矩形（最も長い行の幅と、行の数の高さ） */
+const linesBox = ({
+  text,
+  lineTop,
+}: {
+  text: ReturnType<typeof textLines>[number];
+  /** 最後の行の位置から、その行の下端までの距離 */
+  lineTop: number;
+}): Box => {
+  const width = Math.max(...text.lines.map((line) => line.length)) * 12;
+  const shift = { middle: width / 2, end: width }[text.anchor] ?? 0;
+  const bottom = text.bottom + lineTop;
+  return {
+    left: text.x - shift,
+    right: text.x - shift + width,
+    top: bottom - text.lines.length * 16,
+    bottom,
+  };
+};
+
+// 改行を持つ名前・線のラベル・グループのタイトル（正常系）
+test("test_render_map_flow_when_line_breaks", async () => {
+  // 準備
+  const { renderMapFlow } = await loadParts();
+  const { parseFlowchart } = await loadFlowchart();
+  const { layoutMap, estimateTextWidth } = await loadLayout();
+  const chart = parseFlowchart(
+    [
+      "flowchart LR",
+      '  subgraph g["枠の一<br>枠の二"]',
+      '    a["名前の一<br>名前の二"] -->|線の一<br>線の二| b[B]',
+      "  end",
+      '  subgraph h["閉の一<br>閉の二"]',
+      "    c[C]",
+      "  end",
+      "  b --> c",
+    ].join("\n"),
+  );
+  const layout = layoutMap({
+    chart,
+    view: { collapsed: ["h"] },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
+  // 実行
+  const { html, tips } = renderMapFlow({
+    layout,
+    kinds: {},
+    lines: {},
+    notes: { a: "説明", g: "枠の説明", "a->b": "線の説明" },
+    collapsed: ["h"],
+    entered: undefined,
+    selected: [],
+    focus: undefined,
+    packets: [],
+    dragging: undefined,
+  });
+  // 検証: 表示する文字
+  const node = outerHtml({ html, needle: 'data-node="a"' });
+  expect(innerHtml({ html: node, needle: "mdmark-diagram-node-name" })).toBe(
+    "名前の一\n名前の二",
+  );
+  expect(innerHtml({ html, needle: "mdmark-diagram-label" })).toBe(
+    "線の一\n線の二",
+  );
+  const group = outerHtml({ html, needle: 'data-group="g"' });
+  expect(findTag({ html: group, needle: 'data-group="g"' })).toContain(
+    "--map-group-title-height:48px",
+  );
+  expect(findTag({ html: group, needle: 'class="map-group-title' })).toMatch(
+    /class="map-group-title[^"]* is-multiline"/,
+  );
+  expect(innerHtml({ html: group, needle: 'class="map-group-title' })).toBe(
+    "枠の一\n枠の二",
+  );
+  const closed = outerHtml({ html, needle: 'data-group="h"' });
+  expect(innerHtml({ html: closed, needle: 'class="map-group-title' })).toBe(
+    "閉の一 閉の二",
+  );
+  expect(closed).not.toContain("is-multiline");
+  // 検証: 1 行にする文字
+  for (const text of accessibleTexts(html)) expect(text).not.toContain("\n");
+  expect(tips).toContain("線の一 線の二");
+  expect(tips).not.toContain("\n");
+});
+
+// 線の横に置く、改行を持つラベル（正常系）
+test("test_render_map_flow_when_beside_label_lines", async () => {
+  // 準備: 60px の横の線のラベルと、100px の横の線のラベル
+  const { renderMapFlow } = await loadParts();
+  const wire = ({
+    id,
+    label,
+    right,
+  }: {
+    id: string;
+    label: string;
+    right: number;
+  }) => ({
+    id,
+    from: "A",
+    to: "B",
+    label,
+    merged: undefined,
+    points: [
+      [100, 100],
+      [right, 100],
+    ] satisfies Array<[number, number]>,
+  });
+  // 実行
+  const { html } = renderMapFlow({
+    layout: {
+      width: 600,
+      height: 240,
+      nodes: [],
+      groups: [],
+      wires: [
+        wire({ id: "long", label: "線より長い行\n短い行", right: 160 }),
+        wire({ id: "short", label: "短い一行\n短い二行", right: 200 }),
+      ],
+    },
+    kinds: {},
+    lines: {},
+    collapsed: [],
+    entered: undefined,
+    selected: [],
+    focus: undefined,
+    packets: [],
+    dragging: undefined,
+  });
+  // 検証
+  const labels = findTags({ html, needle: "mdmark-diagram-label" });
+  const long = labels.find((tag) => tag.includes('data-wire="long"')) ?? "";
+  const short = labels.find((tag) => tag.includes('data-wire="short"')) ?? "";
+  expect(long).toContain("data-beside");
+  expect(long).toMatch(/top:\s*75\.75px/);
+  expect(short).not.toBe("");
+  expect(short).not.toContain("data-beside");
+});
+
+// 改行を持つ参加者・メッセージ・ノート・ブロック・区切り（正常系）
+test("test_render_map_sequence_when_line_breaks", async () => {
+  // 準備
+  const { renderMapSequence, MAP_SEQ } = await loadParts();
+  const { parseSequence } = await loadSequence();
+  const { sequenceRows, sequenceRowTops } = await loadRows();
+  const sequence = parseSequence(
+    [
+      "sequenceDiagram",
+      "  participant a as 名前の一<br>名前の二",
+      "  participant b as API",
+      "  a->>+b: 送る",
+      "  a->>b: 文の一<br>文の二",
+      "  Note over a,b: 注の一<br>注の二",
+      "  alt 条件の一<br>条件の二",
+      "    b-->>-a: 返却する",
+      "  else 別の一<br>別の二",
+      "    b->>a: 断る",
+      "  end",
+    ].join("\n"),
+  );
+  const { rows, participants, headRows } = sequenceRows({
+    sequence,
+    view: { order: ["a", "b"], collapsed: [], entered: undefined },
+  });
+  // 実行
+  const { html } = renderMapSequence({
+    sequence,
+    rows,
+    participants,
+    headRows,
+    collapsed: [],
+    entered: undefined,
+    selected: [],
+    focus: undefined,
+  });
+  // 検証: 表示する文字
+  expect(headRows).toBe(1);
+  const textOf = (needle: string) => plainText(innerHtml({ html, needle }));
+  expect(textOf("mdmark-diagram-node-name")).toBe("名前の一\n名前の二");
+  expect(html).toContain("文の一\n文の二");
+  expect(textOf('class="map-seq-note')).toBe("注の一\n注の二");
+  expect(textOf('class="map-seq-fragment-title')).toContain(
+    "条件の一\n条件の二",
+  );
+  expect(textOf('class="map-seq-section-label')).toBe("[別の一\n別の二]");
+  for (const name of [
+    "map-seq-note",
+    "map-seq-fragment-tab",
+    "map-seq-section-label",
+  ])
+    expect(findTag({ html, needle: `class="${name}` })).toContain(
+      "is-multiline",
+    );
+  for (const text of accessibleTexts(html)) expect(text).not.toContain("\n");
+  // 検証: 行の位置
+  const tops = sequenceRowTops({
+    sequence,
+    rows,
+    firstY: MAP_SEQ.firstY + 18,
+    rowH: MAP_SEQ.rowH,
+    noteWidthOf: () => 282,
+  });
+  const topOf = (kind: string) =>
+    tops.filter((...[, index]) => rows[index]?.kind === kind);
+  const wires = findTags({ html, needle: "mdmark-diagram-wire" }).flatMap(
+    (tag) => {
+      const y = / d="M[-\d.]+ ([-\d.]+)H/.exec(tag)?.[1];
+      return y === undefined ? [] : [Number(y)];
+    },
+  );
+  expect(topOf("message")[0]).toBe(134);
+  expect(wires).toEqual(topOf("message"));
+  const numberOf = ({ tag, name }: { tag: string; name: string }) =>
+    Number(new RegExp(` ${name}="([-\\d.]+)"`).exec(tag)?.[1]);
+  const frame = findTag({ html, needle: 'class="map-seq-fragment' });
+  expect(numberOf({ tag: frame, name: "y" })).toBe(
+    (topOf("fragment")[0] ?? Number.NaN) - 30,
+  );
+  const activation = findTag({ html, needle: "map-seq-activation" });
+  expect(numberOf({ tag: activation, name: "y" })).toBe(topOf("message")[0]);
+  expect(numberOf({ tag: activation, name: "height" })).toBe(
+    (topOf("message")[2] ?? Number.NaN) - (topOf("message")[0] ?? Number.NaN),
+  );
+});
+
+// 名前の行が 2 行のテーブル（正常系）
+test("test_rewire_map_er_when_heads", async () => {
+  // 準備
+  const { rewireMapEr } = await loadParts();
+  const table = (id: string) => ({ name: id, columns: [{ name: "id" }] });
+  // 実行
+  const wires = rewireMapEr({
+    layout: {
+      width: 600,
+      height: 240,
+      nodes: [
+        { ...erNode({ id: "A", x: 0, y: 40 }), h: 88 },
+        { ...erNode({ id: "B", x: 400, y: 40 }), h: 88 },
+      ],
+      groups: [],
+      wires: [
+        erWire({
+          id: "r1",
+          from: "A",
+          to: "B",
+          points: [
+            [100, 84],
+            [400, 84],
+          ],
+        }),
+      ],
+    },
+    tables: [table("A"), table("B")],
+    relations: [
+      {
+        ...erRelation({ id: "r1", from: "A", to: "B" }),
+        fromColumn: "id",
+        toColumn: "id",
+      },
+    ],
+    collapsed: [],
+    heads: { A: 54 },
+  });
+  // 検証: heads を持たない B は 1 行の名前の高さ
+  expect(wires[0]?.points[0]?.[1]).toBe(40 + 54 + 14);
+  expect(wires[0]?.points.at(-1)?.[1]).toBe(40 + 36 + 14);
+});
+
+// 改行を持つ関連のラベル（正常系）
+test("test_render_map_er_marks_when_label_lines", async () => {
+  // 準備: 同じ横の区間に重なる 2 本の関連
+  const { renderMapErMarks } = await loadParts();
+  const wire = (id: string) =>
+    erWire({
+      id,
+      from: "A",
+      to: "B",
+      points: [
+        [100, 20],
+        [120, 20],
+        [120, 120],
+        [480, 120],
+        [480, 20],
+        [500, 20],
+      ],
+    });
+  const relation = (id: string) => ({
+    ...erRelation({ id, from: "A", to: "B" }),
+    label: "関連の一\n関連の二",
+  });
+  // 実行
+  const svg = renderMapErMarks({
+    layout: {
+      width: 600,
+      height: 240,
+      nodes: [],
+      groups: [],
+      wires: [wire("r1"), wire("r2")],
+    },
+    relations: [relation("r1"), relation("r2")],
+    dim: new Set(),
+  });
+  // 検証
+  const texts = textLines({ html: svg, className: "map-er-label" });
+  expect(texts.map((text) => text.lines)).toEqual([
+    ["関連の一", "関連の二"],
+    ["関連の一", "関連の二"],
+  ]);
+  const boxes = texts.map((text) => linesBox({ text, lineTop: 0 }));
+  expect(
+    apart({
+      a: defined(boxes[0]) satisfies Box,
+      b: defined(boxes[1]) satisfies Box,
+    }),
+  ).toBe(true);
+});
+
+// 名前に改行を持つテーブル（正常系）
+test("test_render_map_er_when_name_line_breaks", async () => {
+  // 準備
+  const { renderMapEr } = await loadParts();
+  // 実行
+  const part = renderMapEr({
+    ...(await orderTable(false)),
+    name: "表の一<br>表の二",
+    head: 54,
+  });
+  // 検証
+  expect(findTag({ html: part.columns, needle: "map-er-columns" })).toContain(
+    "top:54px",
+  );
+  expect(part.toggle).toContain('aria-label="表の一 表の二の列を閉じる"');
+  expect(part.toggle).toContain('data-node-toggle="表の一&lt;br&gt;表の二"');
+});
+
+// 用語と改行を持つテーブルの名前（正常系）
+test("test_render_map_er_diagram_when_name_has_term_and_line_break", async () => {
+  // 準備: 用語の後ろで改行する名前と、改行を持たない名前
+  const { renderMapErDiagram } = await loadParts();
+  const { relations, tables, layout } = await erArgs([]);
+  const nodes = layout.nodes.map((node) =>
+    node.id === "注文" ? { ...node, label: "注文の一\n注文の二" } : node,
+  );
+  // 実行
+  const part = renderMapErDiagram({
+    layout: { ...layout, nodes },
+    kinds: {},
+    lines: {},
+    terms: { 注文: "意味" },
+    collapsed: [],
+    entered: undefined,
+    selected: [],
+    focus: undefined,
+    packets: [],
+    dragging: undefined,
+    id: "er",
+    tables,
+    heads: { 注文: 54 },
+    relations,
+    fanouts: [],
+  });
+  // 検証
+  const order = findTag({ html: part.html, needle: 'data-node="注文"' });
+  expect(order).toContain("map-multiline-name");
+  expect(order).toContain("--map-name-row:54px");
+  expect(part.html).toContain('class="mdmark-term"');
+  expect(
+    findTag({ html: part.html, needle: 'data-node="顧客"' }),
+  ).not.toContain("map-multiline-name");
+});
+
+// 改行を持つ名前とメンバー（正常系）
+test("test_render_map_class_members_when_line_breaks", async () => {
+  // 準備
+  const { renderMapClassMembers } = await loadParts();
+  const name = "属性の一<br>属性の二";
+  // 実行
+  const part = renderMapClassMembers({
+    node: {
+      id: "名前の一<br>名前の二",
+      annotation: undefined,
+      head: 54,
+      members: [
+        {
+          visibility: "+",
+          name,
+          text: "属性の一\n属性の二",
+          method: false,
+          isStatic: false,
+          isAbstract: false,
+          lines: 2,
+        },
+      ],
+    },
+    notes: { [name]: "説明" },
+    collapsed: false,
+  });
+  // 検証
+  expect(
+    findTag({ html: part.members, needle: "map-class-members" }),
+  ).toContain("top:54px");
+  expect(innerHtml({ html: part.members, needle: "map-class-text" })).toBe(
+    "属性の一\n属性の二",
+  );
+  expect(part.members).toContain('data-member="属性の一&lt;br&gt;属性の二"');
+  const names = accessibleTexts(`${part.toggle}${part.members}`);
+  expect(names).toEqual(
+    expect.arrayContaining([
+      ' aria-label="名前の一 名前の二のメンバーを閉じる"',
+      ' aria-label="属性の一 属性の二の説明"',
+    ]),
+  );
+});
+
+// 改行を持つ関係のラベル（正常系）
+test("test_render_map_class_ends_when_label_lines", async () => {
+  // 準備: 横の区間の上のノードとの間が、1 行のラベルは入り 2 行のラベルは入らない高さ
+  const { renderMapClassEnds } = await loadParts();
+  const nodes = [
+    { ...erNode({ id: "A", x: 0, y: 100 }) },
+    { ...erNode({ id: "B", x: 500, y: 100 }) },
+    { ...erNode({ id: "C", x: 120, y: 60 }), w: 360, h: 38 },
+  ];
+  // 実行
+  const svg = renderMapClassEnds({
+    layout: {
+      width: 600,
+      height: 240,
+      nodes,
+      groups: [],
+      wires: [
+        erWire({
+          id: "r1",
+          from: "A",
+          to: "B",
+          points: [
+            [100, 120],
+            [500, 120],
+          ],
+        }),
+      ],
+    },
+    ends: [],
+    labels: { r1: "関係の一\n関係の二" },
+    dim: new Set(),
+  });
+  // 検証
+  const texts = textLines({ html: svg, className: "map-class-label" });
+  expect(texts.map((text) => text.lines)).toEqual([["関係の一", "関係の二"]]);
+  const label = linesBox({
+    text: defined(texts[0]) satisfies (typeof texts)[number],
+    lineTop: 4,
+  });
+  for (const { x, y, w, h } of nodes)
+    expect(
+      apart({
+        a: label,
+        b: { left: x, right: x + w, top: y, bottom: y + h },
+      }),
+    ).toBe(true);
+});
+
+// 改行を持つ手順のタイトル（正常系）
+test("test_render_map_band_when_title_line_breaks", async () => {
+  // 準備
+  const { renderMapBand } = await loadParts();
+  // 実行
+  const html = renderMapBand({
+    mode: "walkthrough",
+    total: 1,
+    index: 0,
+    titles: ["手順の一\n手順の二"],
+    title: "手順の一\n手順の二",
+    text: "説明の一\n説明の二",
+    playing: false,
+    label: "案内",
+  });
+  // 検証
+  expect(innerHtml({ html, needle: "map-band-title" })).toBe(
+    "手順の一 手順の二",
+  );
+  expect(findTag({ html, needle: "map-band-seg" })).toContain(
+    'title="1. 手順の一 手順の二"',
+  );
+  expect(findTag({ html, needle: "aria-valuetext" })).toContain(
+    'aria-valuetext="手順 1/1 手順の一 手順の二"',
+  );
+  expect(innerHtml({ html, needle: "map-band-text" })).toBe(
+    "説明の一\n説明の二",
+  );
+});
+
+// 改行を持つ項目（正常系）
+test("test_render_map_mindmap_when_line_breaks", async () => {
+  // 準備
+  const { renderMapMindmap } = await loadParts();
+  const { parseMindmap } = await import("../../../../src/map/mindmap.ts");
+  const { layoutMindmap } = await import(
+    "../../../../src/map/mindmap-layout.ts"
+  );
+  const mindmap = parseMindmap(
+    "mindmap\n  根((企画))\n    a[項目の一<br>項目の二]\n      子\n",
+  );
+  const tree = layoutMindmap({
+    mindmap,
+    arrange: "tidy",
+    collapsed: new Set(),
+    sizes: new Map(
+      mindmap.items.map((item) => [item.stateKey, { width: 100, height: 40 }]),
+    ),
+  });
+  // 実行
+  const { html, tips } = renderMapMindmap({
+    ...(await mindmapArgs()),
+    mindmap,
+    tree,
+    notes: { a: "説明" },
+  });
+  // 検証
+  const item = outerHtml({ html, needle: 'data-node="a"' });
+  expect(innerHtml({ html: item, needle: "mdmark-diagram-node-name" })).toBe(
+    "項目の一\n項目の二",
+  );
+  const names = accessibleTexts(item);
+  expect(names).toHaveLength(3);
+  for (const name of names) expect(name).toContain("項目の一 項目の二");
+  expect(tips).not.toContain("\n");
+});
+
+// 改行を持つ 5 種類の図（正常系）
+test("test_render_map_axis_grid_when_line_breaks", async () => {
+  // 準備
+  const { renderMapAxisGrid, renderMapAxisGridLegend } = await loadParts();
+  const { parseAxisGrid } = await import("../../../../src/map/axis-grid.ts");
+  const { layoutAxisGrid } = await import(
+    "../../../../src/map/axis-grid-layout.ts"
+  );
+  const { AXIS_GRID_LINE_BREAKS } = await import("../../helpers/map.ts");
+  const base = await axisGridArgs();
+  const render = (kind: keyof typeof AXIS_GRID_LINE_BREAKS) => {
+    const grid = parseAxisGrid({ kind, source: AXIS_GRID_LINE_BREAKS[kind] });
+    const layout = layoutAxisGrid({
+      grid,
+      entered: undefined,
+      collapsed: new Set(),
+      today: "2026-11-12",
+      selected: undefined,
+    });
+    return {
+      grid,
+      html: renderMapAxisGrid({ ...base, grid, layout }).html,
+    };
+  };
+  // 実行
+  const gantt = render("gantt");
+  const timeline = render("timeline");
+  const git = render("gitGraph");
+  const journey = render("journey");
+  const block = render("block");
+  const legend = renderMapAxisGridLegend({
+    grid: journey.grid,
+    selected: undefined,
+  });
+  // 検証: 改行する文字
+  expect(
+    matches({
+      text: timeline.html,
+      pattern: /(?<=mdmark-diagram-node-name">)[^<]*/g,
+    }),
+  ).toEqual(["期間の一\n期間の二", "出来事の一\n出来事の二"]);
+  expect(innerHtml({ html: git.html, needle: "map-axis-caption" })).toBe(
+    "印の一\n印の二",
+  );
+  expect(journey.html).toContain("<span>仕事の一\n仕事の二</span>");
+  expect(
+    innerHtml({ html: block.html, needle: "mdmark-diagram-node-name" }),
+  ).toBe("箱の一\n箱の二");
+  expect(innerHtml({ html: block.html, needle: "map-axis-wire-label" })).toBe(
+    "線の一\n線の二",
+  );
+  // 検証: 空白にする文字と、記載した文字のまま残す属性
+  expect(gantt.html).toContain("作業の一 作業の二");
+  expect(gantt.html).not.toContain("\n");
+  const branch = outerHtml({
+    html: git.html,
+    needle: 'data-map-branch="枝の一&lt;br&gt;枝の二"',
+  });
+  expect(plainText(branch)).toBe("枝の一 枝の二");
+  expect(legend).toContain('data-map-actor="人の一&lt;br&gt;人の二"');
+  expect(plainText(legend)).toBe("人の一 人の二");
+  for (const { html } of [gantt, timeline, git, journey, block])
+    for (const text of accessibleTexts(html)) {
+      expect(text).not.toContain("\n");
+      expect(text).not.toContain("&lt;br");
+    }
+});
+
+// 改行を持つメンバーの行の数（正常系）
+test("test_map_class_member_lines_when_line_breaks", async () => {
+  // 準備
+  const { mapClassMemberLines } = await loadParts();
+  // 実行
+  const lines = ["短い\n短い", `短い\n${"長".repeat(14)}`].map((text) =>
+    mapClassMemberLines({ text, width: 220 }),
+  );
+  // 検証
+  expect(lines).toEqual([2, 3]);
+});
+
+// 1 行と 3 行の名前の行の高さ（正常系）
+test("test_map_name_row_height", async () => {
+  // 準備
+  const { mapNameRowHeight } = await loadParts();
+  // 実行・検証
+  expect([1, 3].map(mapNameRowHeight)).toEqual([36, 72]);
+});
+
+// 改行を持つ同じ状態への遷移のラベル（正常系）
+test("test_render_map_state_when_label_lines", async () => {
+  // 準備
+  const { renderMapState } = await loadParts();
+  const render = (label: string) =>
+    renderMapState({
+      wire: "t1",
+      x: 100,
+      y: 80,
+      width: 120,
+      label,
+      active: false,
+      dim: false,
+    });
+  const className = "map-state-loop-label";
+  // 実行
+  const one = render("保存する");
+  const two = render("遷移の一\n遷移の二");
+  // 検証
+  expect(one).not.toContain("<tspan");
+  const [single] = textLines({ html: one, className });
+  const [double] = textLines({ html: two, className });
+  expect(double?.lines).toEqual(["遷移の一", "遷移の二"]);
+  expect(double?.bottom).toBe(single?.bottom);
+  expect(two).toContain('aria-label="遷移の一 遷移の二（同じ状態への遷移）"');
 });

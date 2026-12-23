@@ -1381,3 +1381,179 @@ test("test_layout_map_when_wire_to_group", async () => {
   expect(y).toBeGreaterThanOrEqual(group.y);
   expect(y).toBeLessThanOrEqual(group.y + group.h);
 });
+
+/** タイトルを指定したグループの中に、上下に並ぶ 2 つのノードを持つ図 */
+const titled = (title: string): string =>
+  `flowchart TB\n  subgraph g["${title}"]\n    a[A] --> b[B]\n  end\n`;
+
+// 改行を持つグループのタイトル（正常系）
+test("test_layout_map_when_group_title_lines", async () => {
+  // 準備・実行
+  const [one, two, long] = await Promise.all(
+    ["受付", "受付<br>窓口", "受付の窓口を担当する部署の長い名前"].map(
+      (title) => laid({ setup: { source: titled(title) } }),
+    ),
+  );
+  // 検証
+  expect(one?.groups[0]?.titleHeight).toBe(36);
+  expect(two?.groups[0]?.titleHeight).toBe(48);
+  expect(defined(two?.nodes[0]).y - defined(one?.nodes[0]).y).toBe(12);
+  expect(defined(two?.groups[0]).h - defined(one?.groups[0]).h).toBe(12);
+  const rectsOf = (layout: typeof one) =>
+    [...defined(layout).nodes, ...defined(layout).groups].map(
+      ({ x, y, w, h }) => ({ x, y, w, h }),
+    );
+  expect(rectsOf(long)).toEqual(rectsOf(one));
+});
+
+// 種類の文字を付けて折り返すタイトル（正常系）
+test("test_layout_map_when_title_suffix", async () => {
+  // 準備・実行
+  const layout = await laid({
+    setup: { source: titled("受付<br>注文の窓口") },
+    overrides: { g: { titleSuffix: "［Software System］" } },
+  });
+  // 検証
+  expect(layout.groups[0]?.titleHeight).toBe(66);
+});
+
+// 3 行の線のラベル（正常系）
+test("test_layout_map_when_wire_label_lines", async () => {
+  // 準備・実行
+  const layouts = await Promise.all(
+    ["一", "一<br>二", "一<br>二<br>三"].map((label) =>
+      laid({ setup: { source: `flowchart TB\n  a[A] -->|${label}| b[B]\n` } }),
+    ),
+  );
+  // 検証
+  const gaps = layouts.map(({ nodes }) => {
+    const [a, b] = [defined(nodes[0]), defined(nodes[1])];
+    return b.y - (a.y + a.h);
+  });
+  expect(gaps).toEqual([64, 64, 77]);
+});
+
+// 改行を持つタイトルのグループの中の線の経由点（正常系）
+test("test_layout_map_when_via_in_multiline_group", async () => {
+  // 準備・実行: 経由点は 2 つのノードの間の、左の端の近く
+  const layout = await laid({
+    setup: { source: titled("受付<br>窓口") },
+    overrides: { "a->b": { via: [{ x: 20, y: 94 }] } },
+  });
+  // 検証
+  const group = defined(layout.groups[0]);
+  expect(layout.wires[0]?.points).toContainEqual([
+    group.x + 24 + 20,
+    group.y + 24 + 48 + 94,
+  ]);
+});
+
+// 改行を持つタイトルの閉じたグループと、外に薄く残すグループ（正常系）
+test("test_layout_map_when_collapsed_title_line_breaks", async () => {
+  // 準備
+  const { estimateTextWidth, LABEL_METRICS } = await loadLayout();
+  const source =
+    'flowchart LR\n  subgraph g["注文を受け付ける<br>サブシステム"]\n    a[A]\n  end\n  subgraph h[窓口]\n    b[B]\n  end\n  a --> b\n';
+  // 実行
+  const setup = { source, nodeFit: "width" as const };
+  const closed = await laid({ setup, view: { collapsed: ["g"] } });
+  const outside = await laid({ setup, view: { entered: "h" } });
+  // 検証
+  const { padX, padRight, border } = LABEL_METRICS;
+  const width = Math.ceil(
+    estimateTextWidth("注文を受け付ける サブシステム") +
+      padX +
+      padRight +
+      border * 2,
+  );
+  for (const layout of [closed, outside])
+    expect(layout.groups.find((group) => group.id === "g")?.w).toBe(width);
+});
+
+// 描いて測った行の数の上書き（正常系）
+test("test_layout_map_when_title_lines_measured", async () => {
+  // 準備・実行
+  const setup = { source: titled("受付<br>窓口") };
+  const estimated = await laid({ setup });
+  const measured = await laid({ setup, overrides: { g: { titleLines: 3 } } });
+  // 検証
+  expect(measured.groups[0]?.titleHeight).toBe(66);
+  expect(defined(measured.nodes[0]).y - defined(estimated.nodes[0]).y).toBe(18);
+});
+
+// 改行の有無と折り返し（正常系）
+test("test_broken_line_count", async () => {
+  // 準備
+  const { brokenLineCount } = await loadLayout();
+  const count = (text: string) =>
+    brokenLineCount({ text, width: 50, measure: perChar(10) });
+  // 実行・検証
+  expect(count("改行を持たない長い文字")).toBe(1);
+  expect(count("一つ\n二つ")).toBe(2);
+  expect(count("一つ\n幅を超える行")).toBe(3);
+});
+
+/** 幅 168px のグループのタイトルの行の高さ */
+const titleHeightOf = async ({
+  title,
+  aside = 0,
+  lines,
+}: {
+  title: string;
+  aside?: number;
+  lines?: number;
+}): Promise<number> => {
+  const { groupTitleHeight, estimateTextWidth } = await loadLayout();
+  return groupTitleHeight({
+    title,
+    width: 168,
+    aside,
+    lines,
+    measure: estimateTextWidth,
+  });
+};
+
+// 行の数ごとの高さ（正常系）
+test("test_group_title_height", async () => {
+  // 準備
+  const titles = [
+    "受付",
+    "受付の窓口を担当する部署の長い名前",
+    "注文を受け付ける\nサブシステム",
+    "一\n二\n三",
+  ];
+  // 実行
+  const heights = await Promise.all(
+    titles.map((title) => titleHeightOf({ title })),
+  );
+  // 検証
+  expect(heights).toEqual([36, 36, 48, 66]);
+});
+
+// アイコンと説明のマーカーを持つグループ（正常系）
+test("test_group_title_height_when_aside", async () => {
+  // 準備・実行
+  const height = await titleHeightOf({
+    title: "注文を受け付ける\n窓口",
+    aside: 42,
+  });
+  // 検証
+  expect(height).toBe(66);
+});
+
+// 描いて測った行の数（正常系）
+test("test_group_title_height_when_measured", async () => {
+  // 準備・実行
+  const height = await titleHeightOf({ title: "受付\n窓口", lines: 3 });
+  // 検証
+  expect(height).toBe(66);
+});
+
+// 1 行と 3 行の線のラベルの高さ（正常系）
+test("test_wire_label_height", async () => {
+  // 準備
+  const { wireLabelHeight } = await loadLayout();
+  // 実行・検証
+  expect(wireLabelHeight("一")).toBe(20);
+  expect(wireLabelHeight("一\n二\n三")).toBe(53);
+});

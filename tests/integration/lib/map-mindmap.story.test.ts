@@ -1,6 +1,12 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import {
+  expectAxisApart,
+  expectLineTexts,
+  expectNoBreakTags,
+  figureReaderOf,
+} from "../map-lines.ts";
 import { createBrowserHolder, overlaps, pageOverflows } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -290,4 +296,32 @@ test("test_item_appearance", async () => {
     .locator('.map-mindmap-item[data-node="人手が足りない"]')
     .evaluate((element) => getComputedStyle(element).backgroundColor);
   expect(chosen).not.toBe(unselected);
+});
+
+// 根・子を持つ項目・末端の項目の名前が 2 行になり、兄弟に重ならず、開閉のボタンが名前の縦の中央にある（LineBreaks）
+test("test_line_breaks", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "mindmap", reader });
+  await expectNoBreakTags({ label: "mindmap", reader });
+  await expectAxisApart({ kind: "mindmap", reader });
+  const items = await itemsOf(page);
+  expect(items).toHaveLength(5);
+  for (const [i, a] of items.entries())
+    for (const b of items.slice(i + 1))
+      expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
+  const [name] = await reader.texts({
+    selector: '[data-node="a"] .mdmark-diagram-node-name',
+  });
+  const [toggle] = await reader.texts({
+    selector: '[data-node="a"] .map-mindmap-toggle',
+    holder: { closest: ".map-mindmap-toggle" },
+  });
+  const middle = ({ top, bottom }: { top: number; bottom: number }) =>
+    (top + bottom) / 2;
+  expect(
+    Math.abs(middle(defined(name).text) - middle(defined(toggle).holder)),
+  ).toBeLessThan(3);
 });

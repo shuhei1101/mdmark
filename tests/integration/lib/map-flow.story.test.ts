@@ -4,6 +4,12 @@ import { defined } from "../../../src/shared/narrow.logic.ts";
 import { itemsOf } from "../../checked.ts";
 import { valueAt } from "../../value-at.ts";
 import {
+  expectFlowApart,
+  expectLineTexts,
+  expectNoBreakTags,
+  figureReaderOf,
+} from "../map-lines.ts";
+import {
   contrastRatio,
   createBrowserHolder,
   expectCountBelowTitle,
@@ -1329,4 +1335,48 @@ test("test_name_line_breaks", async () => {
   const total = await nameFitOf({ page, node: "total" });
   expect(total.lines).toBeGreaterThanOrEqual(2);
   await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 線のラベルとグループのタイトルが 2 行になり、閉じたグループは空白にした 1 行で出し、改行を持たない長いタイトルはグループの幅で折り返す（LabelLineBreaks）
+test("test_label_line_breaks", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "label-line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "flowchart", reader });
+  await expectNoBreakTags({ label: "flowchart", reader });
+  await expectFlowApart({ kind: "flowchart", reader });
+  // 検証: ラベルの札の中央を線が通る
+  const [label] = await reader.texts({
+    selector: ".mdmark-diagram-label",
+    holder: { closest: ".mdmark-diagram-label" },
+  });
+  const box = defined(label).holder;
+  const center = {
+    x: (box.left + box.right) / 2,
+    y: (box.top + box.bottom) / 2,
+  };
+  const points = (await reader.points("path.mdmark-diagram-wire")).flat();
+  expect(
+    Math.min(
+      ...points.map(({ x, y }) => Math.hypot(x - center.x, y - center.y)),
+    ),
+  ).toBeLessThan(4);
+  // 検証: 閉じたグループのタイトル
+  await expect(
+    page.locator(".map-closed-group .map-group-title").allTextContents(),
+  ).resolves.toEqual(["閉名の一 閉名の二"]);
+  // 検証: 改行を持たない長いタイトルは、グループの中で折り返す
+  const titles = await reader.texts({
+    selector: ".map-group .map-group-title",
+    holder: { closest: ".map-group" },
+  });
+  const long = defined(
+    titles.find(
+      ({ content }) => content === "改行を持たない長い名前のグループの見出し",
+    ),
+  );
+  expect(long.lines.length).toBeGreaterThan(1);
+  expect(long.text.right).toBeLessThanOrEqual(long.holder.right);
+  expect(long.text.left).toBeGreaterThanOrEqual(long.holder.left);
 });

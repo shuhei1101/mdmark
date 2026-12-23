@@ -3,6 +3,7 @@ import {
   type ResolveIdLink,
   resolveIdHref,
 } from "../render/sanitize.ts";
+import { toMultilineLabel, toWireLabel } from "../shared/label-lines.logic.ts";
 import { type MermaidStyles, readMermaidStyles } from "./mermaid-style.ts";
 import type { MapProblem } from "./spec.ts";
 
@@ -397,9 +398,9 @@ const skipSpace = (cursor: Cursor): void => {
 
 const rest = (cursor: Cursor): string => cursor.text.slice(cursor.pos);
 
-/** 名前の `<br>` を改行にし、Markdown の記号と文字の参照を戻す */
+/** 名前の改行のタグを改行にし、Markdown の記号と文字の参照を戻す */
 const nodeLabel = (label: string): string =>
-  decodeEntities(plainMarkdownLabel(label).replace(/<br\s*\/?>/g, "\n"));
+  decodeEntities(toMultilineLabel(plainMarkdownLabel(label)));
 
 /** 形状と名前と、`@{ … }` に記載したアイコン・画像 */
 type ShapeRead = {
@@ -479,7 +480,7 @@ const readSlanted = (
           : "trapezoid-alt";
   const label = (match[2] ?? "").replace(/^"(.*)"$/s, "$1");
   return {
-    label: decodeEntities(label.replace(/<br\s*\/?>/g, "\n")),
+    label: decodeEntities(toMultilineLabel(label)),
     shape,
     consumed: match[0].length,
   };
@@ -653,7 +654,9 @@ const readArrow = (cursor: Cursor): Arrow | undefined => {
     label:
       label === undefined
         ? undefined
-        : decodeEntities(plainMarkdownLabel(label.replace(/^"|"$/g, ""))),
+        : decodeEntities(
+            toWireLabel(plainMarkdownLabel(label.replace(/^"|"$/g, ""))),
+          ),
   };
 };
 
@@ -781,7 +784,7 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
     if (!subgraph?.[1]) return false;
     const group: FlowGroup = {
       id: subgraph[1],
-      title: decodeEntities(subgraph[2] ?? subgraph[1]),
+      title: decodeEntities(toMultilineLabel(subgraph[2] ?? subgraph[1])),
       parent: stack.at(-1)?.id,
       direction: undefined,
     };

@@ -29,12 +29,12 @@ const states = new Map<string, Partial<MapState>>();
 const saved = () => states.get("1") ?? {};
 
 /** シーケンス図を描いて付ける */
-const setUp = async () => {
+const setUp = async (mermaid = SEQUENCE) => {
   const { attachMapSequence } = await loadSequenceView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc({ markdown: mapRange({ mermaid: SEQUENCE }) }).html,
+    renderDoc({ markdown: mapRange({ mermaid }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
@@ -503,4 +503,22 @@ test("test_attach_map_sequence_when_click_without_drag", async () => {
     "mount",
     "marker",
   ]);
+});
+
+// 改行を持つメッセージの再生（正常系）
+test("test_attach_map_sequence_when_line_breaks", async () => {
+  // 準備
+  const root = await setUp(
+    "sequenceDiagram\n  participant a as 元の一<br>元の二\n  participant b as 先の一<br>先の二\n  a->>b: 文の一<br>文の二\n",
+  );
+  // 実行
+  root.querySelector<HTMLElement>(".map-band-seg")?.click();
+  // 検証
+  const band = ["title", "text"].map(
+    (name) => root.querySelector(`.map-band-${name}`)?.textContent ?? "",
+  );
+  expect(band.join(" ")).toContain("文の一 文の二");
+  expect(band.join(" ")).toContain("元の一 元の二");
+  expect(band.join(" ")).toContain("先の一 先の二");
+  for (const text of band) expect(text.split("\n")[0]).not.toContain("<br>");
 });

@@ -1,6 +1,13 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { defined } from "../../../src/shared/narrow.logic.ts";
 import { recordAt } from "../../value-at.ts";
+import {
+  expectLineTexts,
+  expectNoBreakTags,
+  expectSequenceApart,
+  figureReaderOf,
+} from "../map-lines.ts";
 import {
   contrastRatio,
   createBrowserHolder,
@@ -577,4 +584,32 @@ test("test_plain", async () => {
     "シーケンス図",
   );
   await expect(page.locator("[aria-describedby]").count()).resolves.toBe(0);
+});
+
+// 参加者の名前・メッセージ・ノート・ブロックのタイトル・else のラベルが 2 行になり、行の間隔が行数の分だけ広がる（LineBreaks）
+test("test_line_breaks", async () => {
+  // 準備・実行
+  const page = await openSequence("line-breaks");
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "sequence", reader });
+  await expectNoBreakTags({ label: "sequence", reader });
+  await expectSequenceApart(reader);
+  // 検証: メッセージの札は線の上にあり、改行を持たないメッセージまでの間隔は 1 行の図と同じ
+  const lineTops = async (target: Page) =>
+    (await figureReaderOf(target).points("path[data-message]")).map(
+      (points) => defined(points[0]).y,
+    );
+  const tops = await lineTops(page);
+  const labels = await reader.texts({
+    selector: ".mdmark-diagram-label",
+    holder: { closest: ".mdmark-diagram-label" },
+  });
+  expect(labels[1]?.holder.bottom).toBeLessThanOrEqual(defined(tops[1]));
+  const plainTops = await lineTops(await openSequence("default"));
+  const plainGap = Math.min(
+    ...plainTops.slice(1).map((...[top, at]) => top - defined(plainTops[at])),
+  );
+  expect(defined(tops[2]) - defined(tops[1])).toBeCloseTo(plainGap, 0);
+  expect(defined(tops[1]) - defined(tops[0])).toBeGreaterThan(plainGap + 10);
 });

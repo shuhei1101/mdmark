@@ -269,8 +269,14 @@ test("test_start_drag_when_cancelled", async () => {
   expect(clicks).toHaveLength(0);
 });
 
-/** グループ page の中のノード A の配置（右のノード B を置くかは引数で決める） */
-const groupLayout = (right: number | undefined) => {
+/** グループ page の中のノード A の配置（右のノード B を置くかと、タイトルの行の高さは引数で決める） */
+const groupLayout = ({
+  right,
+  titleHeight = 36,
+}: {
+  right?: number;
+  titleHeight?: number;
+} = {}) => {
   const node = ({
     id,
     x,
@@ -295,7 +301,7 @@ const groupLayout = (right: number | undefined) => {
     width: 600,
     height: 400,
     nodes: [
-      node({ id: "A", x: 48, y: 84, ancestors: ["page"] }),
+      node({ id: "A", x: 48, y: 48 + titleHeight, ancestors: ["page"] }),
       ...(right === undefined
         ? []
         : [node({ id: "B", x: 192 + right, y: 24, ancestors: [] })]),
@@ -307,10 +313,11 @@ const groupLayout = (right: number | undefined) => {
         x: 24,
         y: 24,
         w: 168,
-        h: 144,
+        h: 108 + titleHeight,
         ancestors: [],
         collapsed: false,
         faded: false,
+        titleHeight,
       },
     ],
     wires: [],
@@ -328,7 +335,7 @@ const setUpGroup = async (selector: string) => {
   target.addEventListener("pointerdown", (event) => {
     startDrag({
       event: event as PointerEvent,
-      layout: groupLayout(undefined),
+      layout: groupLayout(),
       state: STATE,
       onMove: (state) => moves.push(state),
       onClick: () => undefined,
@@ -367,7 +374,7 @@ test("test_resize_by_key", async () => {
   const { resizeByKey } = await loadDrag();
   // 実行
   const next = resizeByKey({
-    layout: groupLayout(undefined),
+    layout: groupLayout(),
     state: STATE,
     group: "page",
     dw: 8,
@@ -384,7 +391,7 @@ test("test_resize_by_key_when_min", async () => {
   // 実行・検証: 今の大きさが中のノードを囲む大きさ
   expect(
     resizeByKey({
-      layout: groupLayout(undefined),
+      layout: groupLayout(),
       state: STATE,
       group: "page",
       dw: -32,
@@ -399,7 +406,7 @@ test("test_resize_by_key_when_blocked", async () => {
   const { resizeByKey } = await loadDrag();
   // 実行: 右のノードとの間が 20px
   const next = resizeByKey({
-    layout: groupLayout(20),
+    layout: groupLayout({ right: 20 }),
     state: STATE,
     group: "page",
     dw: 32,
@@ -638,4 +645,44 @@ test("test_apply_wire_shifts_when_points_changed", async () => {
   // 検証
   expect(wires[0]?.points).toEqual(layout.wires[0]?.points);
   expect(wireShifts["A->C"]).toBeUndefined();
+});
+
+// 改行を持つタイトルのグループの中のノード（正常系）
+test("test_start_drag_when_multiline_group_title", async () => {
+  // 準備
+  const { startDrag } = await loadDrag();
+  const root = createRootFromHtml(
+    '<div data-group="page"><div data-node="A"></div></div>',
+  );
+  const target = root.querySelector('[data-node="A"]') as Element;
+  const moves: MapState[] = [];
+  target.addEventListener("pointerdown", (event) => {
+    startDrag({
+      event: event as PointerEvent,
+      layout: groupLayout({ titleHeight: 48 }),
+      state: STATE,
+      onMove: (state) => moves.push(state),
+      onClick: () => undefined,
+    });
+  });
+  // 実行
+  drag({ target, delta: { dx: 0, dy: 20 } });
+  // 検証
+  expect(defined(moves.at(-1)).positions["A"]).toEqual({ x: 0, y: 20 });
+});
+
+// 改行を持つタイトルのグループの下限（正常系）
+test("test_resize_by_key_when_multiline_group_title", async () => {
+  // 準備
+  const { resizeByKey } = await loadDrag();
+  // 実行・検証
+  expect(
+    resizeByKey({
+      layout: groupLayout({ titleHeight: 48 }),
+      state: STATE,
+      group: "page",
+      dw: 0,
+      dh: -32,
+    }),
+  ).toBeUndefined();
 });

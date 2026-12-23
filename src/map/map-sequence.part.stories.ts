@@ -94,3 +94,9 @@ export const Plain: Story = {
   parameters: { server: { id: "map-sequence" } },
   args: { title: "シーケンス図" },
 };
+
+export const LineBreaks: Story = {
+  name: "LineBreaks",
+  parameters: { server: { id: "map-sequence" } },
+  args: { source: "line-breaks" },
+};

@@ -434,6 +434,8 @@ items:
   summary: ライブラリ本体 / 記法の共通 / notice.part.ts
 - page: MOD-472-311.ts.yaml
   summary: ライブラリ本体 / 記法の共通 / own.logic.ts
+- page: MOD-1037-1.ts.yaml
+  summary: ライブラリ本体 / 記法の共通 / label-lines.logic.ts
 - page: MOD-472-181.ts.yaml
   summary: ライブラリ本体 / 図 / param.part.ts
 - page: MOD-472-195.ts.yaml

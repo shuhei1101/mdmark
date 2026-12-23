@@ -1,3 +1,8 @@
+import {
+  toMultilineLabel,
+  toSingleLineLabel,
+  toWireLabel,
+} from "../shared/label-lines.logic.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import type { MapGroup } from "./data.ts";
 import type {
@@ -7,8 +12,18 @@ import type {
   FlowGroup,
   FlowNode,
 } from "./flowchart.ts";
-import type { MapOverride } from "./layout.ts";
-import { MAP_ER, type MapErRelation, mapErNodeSize } from "./map.part.ts";
+import {
+  brokenLineCount,
+  LABEL_METRICS,
+  type MapOverride,
+  type MeasureText,
+} from "./layout.ts";
+import {
+  MAP_ER,
+  type MapErRelation,
+  mapErNodeSize,
+  mapNameRowHeight,
+} from "./map.part.ts";
 import { type MermaidStyles, readMermaidStyles } from "./mermaid-style.ts";
 import type { MapProblem } from "./spec.ts";
 
@@ -169,7 +184,7 @@ const readRelation = (text: string): Omit<ErRelation, "id"> | undefined => {
   const label = (split[2] ?? split[3] ?? "").trim();
   const ends = relationEnds(split[1].trim());
   if (!ends) return undefined;
-  return { ...ends, label: label === "" ? undefined : label };
+  return { ...ends, label: label === "" ? undefined : toWireLabel(label) };
 };
 
 /** 両端のテーブルと多重度がそろっていれば関連の端にする */
@@ -269,7 +284,7 @@ const readSubgraph = ({
   const id = subgraph[1] ?? subgraph[2] ?? "";
   const group: ErGroup = {
     id,
-    title: subgraph[3]?.trim() ?? id,
+    title: toMultilineLabel(subgraph[3]?.trim() ?? id),
     parent: reading.stack.at(-1)?.id,
     direction: undefined,
     tables: [],
@@ -312,7 +327,7 @@ const readTableLine = ({
   if (!table) return false;
   const found = tableOf({ reading, name: table[1] ?? table[2] ?? "" });
   const label = table[3] ?? table[4];
-  if (label !== undefined) found.label = label.trim();
+  if (label !== undefined) found.label = toMultilineLabel(label.trim());
   if (table[5] !== undefined) reading.current = { table: found, line: at.line };
   return true;
 };
@@ -498,6 +513,10 @@ export const erFanouts = ({
   };
 };
 
+/** テーブルのノードに出す名前（別名が無ければ、テーブル名の改行のタグを改行にした文字） */
+const tableLabelOf = (table: ErTable): string =>
+  table.label ?? toMultilineLabel(table.name);
+
 /** テーブルをノード、補足の分類をグループ、関連を線にした構成図の入力（向きは LR、分類の中は TB） */
 export const erToFlowchart = ({
   er,
@@ -533,7 +552,7 @@ export const erToFlowchart = ({
   ];
   const nodes: FlowNode[] = er.tables.map((table) => ({
     id: table.name,
-    label: table.label ?? table.name,
+    label: tableLabelOf(table),
     shape: "rect",
     classes: [],
     parent: owner.get(table.name),
@@ -591,30 +610,52 @@ export const erColumnNotes = ({
   Object.fromEntries(
     table.columns.flatMap((column) => {
       const text =
-        notes[`${table.name}.${column.name}`]?.text ?? column.comment;
+        notes[`${table.name}.${column.name}`]?.text ??
+        (column.comment === undefined
+          ? undefined
+          : toSingleLineLabel(column.comment));
       return text === undefined ? [] : [[column.name, text]];
     }),
   );
 
-/** テーブルのノードの幅と大きさ（列を閉じたテーブルはテーブル名の行だけ） */
+/** テーブル名の行のうち、左の余白と開閉のボタンの幅 */
+const TABLE_NAME_ASIDE = 44;
+
+/** テーブルのノードの幅・大きさ（列を閉じたテーブルはテーブル名の行だけ）の上書きと、テーブル名ごとの名前の行の高さ */
 export const erOverrides = ({
   er,
   collapsed,
+  measureText,
 }: {
   er: ErDiagram;
   collapsed: ReadonlySet<string>;
-}): Record<string, MapOverride> =>
-  Object.fromEntries(
-    er.tables.map((table) => [
-      table.name,
-      {
-        width: MAP_ER.width,
-        aside: MAP_ER.aside,
-        sides: "horizontal",
-        size: mapErNodeSize({
-          columns: table.columns.length,
-          collapsed: collapsed.has(table.name),
-        }),
-      },
-    ]),
-  );
+  /** 名前の 1 行の幅を測る関数（layoutMap の measureText と同じ） */
+  measureText: MeasureText;
+}): {
+  overrides: Record<string, MapOverride>;
+  heads: Record<string, number>;
+} => {
+  const heads: Record<string, number> = {};
+  const overrides: Record<string, MapOverride> = {};
+  for (const table of er.tables) {
+    const head = mapNameRowHeight(
+      brokenLineCount({
+        text: tableLabelOf(table),
+        width: MAP_ER.width - TABLE_NAME_ASIDE - LABEL_METRICS.border * 2,
+        measure: measureText,
+      }),
+    );
+    heads[table.name] = head;
+    overrides[table.name] = {
+      width: MAP_ER.width,
+      aside: MAP_ER.aside,
+      sides: "horizontal",
+      size: mapErNodeSize({
+        columns: table.columns.length,
+        collapsed: collapsed.has(table.name),
+        head,
+      }),
+    };
+  }
+  return { overrides, heads };
+};

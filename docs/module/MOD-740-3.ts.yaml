@@ -26,6 +26,15 @@ functions:
         condition: モックの `FLOW`（入れ子の `subgraph` 2 つ）と `notes`・`changes`
         mock: なし
         expected: 「mdmark」の子に「記法の読み取り」があり、「利用側のページ」の `out` が `["→ mount（設定と Markdown）"]`、`changes` のノードが `change` を持つ
+      - name: test_flow_list_items_when_line_breaks
+        case: 正常
+        summary: 改行を持つノード・グループ・線
+        condition: 全て 2 行のグループ・ノード・線のラベルを持つ構成図
+        mock: なし
+        expected: 名前と出る線の改行の位置が空白
+    description: 名前と出る線の文字は `toSingleLineLabel` で 1 行にする。`id` は変えない
+    callees:
+      - MOD-1037-1#functions[toSingleLineLabel]
   - name: sequenceListItems
     title: シーケンス図の一覧の項目を作る
     kind: 関数
@@ -49,6 +58,15 @@ functions:
         condition: 参加者 3 つ・メッセージ 4 つ（同じ文のメッセージ 2 つを含む）
         mock: なし
         expected: 4 項目で、`id` が `1`〜`4`、同じ文の 2 つの `id` が異なる
+      - name: test_sequence_list_items_when_line_breaks
+        case: 正常
+        summary: 改行を持つ参加者とメッセージ
+        condition: 2 行の名前の参加者の間の 2 行のメッセージ
+        mock: なし
+        expected: 名前が 1 行で、改行の位置が空白
+    description: 名前の文字は `toSingleLineLabel` で 1 行にする
+    callees:
+      - MOD-1037-1#functions[toSingleLineLabel]
   - name: attachMapList
     title: 一覧の表示の操作を付ける
     kind: 関数

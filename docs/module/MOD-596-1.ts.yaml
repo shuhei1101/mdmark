@@ -52,7 +52,7 @@ functions:
       description: 読み取り結果
     process: |-
       1. 行ごとに、`namespace {ID} {`・`class {ID}[~T~] {`（`}` までをメンバーの区間）・`class {ID}`・`<<{注釈}>> {ID}`・区間の中の `<<{注釈}>>`・`{ID} : {メンバー}`・`note for {ID} "{文}"`・関係の行（`{元} ["{多重度}"] {記号} ["{多重度}"] {先} [: {ラベル}]`）・`}`・`%%`・空の行に分けて読み取る。mermaid と同じく、クラスを指さない `note "{文}"`（図のノート）・`note` の引用符で囲んだ複数行の文・`class {ID}["{名前}"]`・バッククォートで囲んだクラス名（空白と記号を含む）・`class {ID} <<{注釈}>>`・`class {ID}:::{クラス}`（後ろに `{` を続けた区間を含む）・`namespace {ID}["{名前}"] {` と `.` を含む名前・入れ子の `namespace`・両向きの関係（`<|--|>`・`<|..|>`・`*--*` など両端に記号を持つもの）・ロリポップのインターフェース（`()--`・`--()`。名前だけのインターフェースの円のノードにする）・`classDef`・`cssClass`・`style`（`readMermaidStyles` で `styles` に入れる）・`click`・`link`・`callback`・`direction`
-      2. メンバーは、先頭の `+`・`-`・`#`・`~` を可視性、末尾の `$` を静的、`*` を抽象、`(` を持てばメソッドにする。属性の名前（`name`）は、最初の空白か `:` の前まで（`+対応: dict` は `対応`）。可視性を解除した残りの `~` は左から順に、直後が `~`・`,`・空白・`)`・文字列の終わりで閉じを待つ開きがある `~` を `>`、それ以外を開きにして、組になった開きを `<` にした文字を `text` にする（組にならない開きは `~` のまま。`name` は置き換えない）
+      2. メンバーは、先頭の `+`・`-`・`#`・`~` を可視性、末尾の `$` を静的、`*` を抽象、`(` を持てばメソッドにする。属性の名前（`name`）は、最初の空白か `:` の前まで（`+対応: dict` は `対応`）。可視性を解除した残りの `~` は左から順に、直後が `~`・`,`・空白・`)`・文字列の終わりで閉じを待つ開きがある `~` を `>`、それ以外を開きにして、組になった開きを `<` にした文字を `text` にする（組にならない開きは `~` のまま。`name` は置き換えない）。`text` は `toMultilineLabel` で改行にする。`name` は記載した文字のままにし、`<br />` の中の空白は名前の区切りにしない
       3. 関係の記号（`<|--`・`--|>`・`*--`・`--*`・`o--`・`--o`・`-->`・`<--`・`..>`・`<..`・`..|>`・`<|..`・`--`・`..`）を、記号の側の端の形と `..` の破線にする
          - 読み取れない行・閉じの無いクラスと `namespace` は `map_invalid` の項目（行番号・行の文字・修正方法）にする
     unit_tests:
@@ -92,8 +92,19 @@ functions:
         condition: '`note "From Duck till Zebra"`・`class Animal["Animal with a label"]`・`` class `Car Class` ``・`Animal <|--|> Zebra`・`bar ()-- foo`・`namespace Company.Engineering { namespace Backend { class A } }`・`class Shape <<interface>>`・`class Animal:::pink {`・`classDef pink fill:#f9f`・`cssClass "Car" pink` を持つクラス図'
         mock: なし
         expected: '`problems` が空。`Animal` の名前が `Animal with a label`、`Car Class` のクラスがあり、`Animal`–`Zebra` の線が両端に三角を持ち、`bar` がインターフェースのノード、`A` の親が `Backend`、`Shape` の注釈が `interface`、`styles.nodes.Animal` と `styles.nodes.Car` の `fill` が `#f9f`'
+      - name: test_parse_class_diagram_when_line_breaks
+        case: 正常
+        summary: 名前・メンバー・関係・多重度・ノート・namespace の改行
+        condition: '`class A["名前の一<br>名前の二"]`・`A : +属性の一<br />属性の二`・`A "多の一<br>多の二" --> B : 関係の一<br>関係の二`・`note for A "注の一<br>注の二"`・`namespace n["枠の一<br>枠の二"] {`'
+        mock: なし
+        expected: 多重度が `多の一 多の二`、ほかの文字が 2 行。メンバーの `name` が `属性の一<br />属性の二`。`problems` が空
     refs:
       - IF-472-35#constraints[map のクラス図]
+    description: '`class {ID}["{名前}"]` の名前・`namespace` のタイトル・ノートの文は `toMultilineLabel`、関係のラベルは `toWireLabel` で改行にし、多重度は `toSingleLineLabel` で空白にする。クラスと `namespace` の `id` は記載した文字のままにする'
+    callees:
+      - MOD-1037-1#functions[toMultilineLabel]
+      - MOD-1037-1#functions[toWireLabel]
+      - MOD-1037-1#functions[toSingleLineLabel]
   - name: classToFlowchart
     title: クラス図を構成図の入力にする
     kind: 関数
@@ -123,6 +134,15 @@ functions:
         condition: '`links` に `図面` のリンク先を持つクラス図'
         mock: なし
         expected: '`Flowchart` の `links` が同じ対応'
+      - name: test_class_to_flowchart_when_id_has_line_break
+        case: 正常
+        summary: ID に改行を持つクラス
+        condition: バッククォートで囲んだ `名前の一<br>名前の二` のクラス
+        mock: なし
+        expected: ノードの `id` が記載した文字のままで、`label` が 2 行
+    description: 名前を持たないクラス（バッククォートで囲んだ `id` を含む）の `label` は、`id` を `toMultilineLabel` で改行にした文字にする。`id` は変えない
+    callees:
+      - MOD-1037-1#functions[toMultilineLabel]
   - name: classPartInputs
     title: クラス図の部品の入力
     kind: 関数
@@ -132,10 +152,12 @@ functions:
     summary: 部品に指定するクラスのメンバー・注釈・関係の端と、クラス・ノート・閉じた namespace の配置の上書きを作る
     description: |-
       部品に指定するクラスのメンバー・注釈・関係の端と、クラスの大きさと左右に空ける幅を指定する配置の上書きを作る。
+      名前・関係のラベル・メンバーの文字が改行を持つ場合の幅は、最も広い行の幅にする。
+      名前の行の高さは、`classToFlowchart` のラベル（表示する名前）を、クラスの幅から左の余白 `LABEL_METRICS.padX` と開閉のボタンの分（34px）と左右の枠線を除いた幅で `brokenLineCount` に指定した行の数から `mapNameRowHeight` で決め、`MapClassNode` の `head` と `mapClassNodeSize` に指定する。
       クラスの幅は `widths` の幅、無ければ `measureText` で測った名前の幅に左の余白 `LABEL_METRICS.padX`・右の余白 `LABEL_METRICS.padRight`・左右の枠線（`LABEL_METRICS.border` × 2）を加えた幅と、メンバーの文字の幅（`mapClassTextWidth`）に可視性・説明のボタンの列と `MAP_CLASS.memberInset` を加えた幅が収まる幅を `MAP_CLASS.width` から `maxWidth` までの間で決め、メンバーごとにその幅で折り返す行の数（`mapClassMemberLines`）を求めて、高さを `mapClassNodeSize` で決める。
       ラベルを持つ関係がつながるクラスは、`aside` を、つながる関係の最も長いラベルの幅（文字数 × `MAP_ER.labelChar`）と前後の `MAP_CLASS.labelGap` が、要素の間（図の全体の LR の段の間 `MAP_LAYOUT.gapRank` と、namespace の TB の中で横に並ぶ要素の間 `MAP_LAYOUT.gapItem` の小さい方）と両側の `aside` に収まる幅（`ceil(max(0, ラベルの幅 + labelGap × 2 - min(gapRank, gapItem)) / 2)`）にする。
       `aside` はラベルをずらす量を小さくするためのもので、重なりの回避は `renderMapClassEnds` が行う。
-      閉じた `namespace` のノードは、タイトルが収まる `mapClosedGroupSize` の大きさにする。
+      閉じた `namespace` のノードは、`toSingleLineLabel` で 1 行にしたタイトルが収まる `mapClosedGroupSize` の大きさにする。
       ノートのノードは、`measureText` で測った文の幅（`layout.ts` の `textWidth`）に左の余白 `LABEL_METRICS.padX`・右の余白 `LABEL_METRICS.padRight`・左右の枠線（`LABEL_METRICS.border` × 2）を加えた幅を、`MAP_LAYOUT.minWidth` から `maxWidth` までの間で幅にする。その幅から左右の余白と枠線を引いた幅で、文を `measureText` で測って行に分け（`layout.ts` の `splitLines`）、行の数から構成図の既定の見積もりと同じ `layout.ts` の `leafHeight` で高さを決める
     scope: public
     args:
@@ -197,6 +219,17 @@ functions:
         condition: メンバーを持たないクラス `MarkdownDocumentRenderer`（半角 24 文字）とノート「Markdown を描く」、`maxWidth` が 360、1 文字を 10px と測る `measureText`
         mock: '`measureText`'
         expected: クラスの上書きの幅が 281（240 + 10 + 28 + 1.5 × 2）、ノートの上書きの幅が 161（12 文字 × 10 + 41）で高さが `leafHeight(1)`
+      - name: test_class_part_inputs_when_name_line_breaks
+        case: 正常
+        summary: 改行を持つ名前とメンバー
+        condition: 2 行の名前と、2 行のメンバー 1 つと 1 行のメンバー 1 つを持つクラスと、同じ文字数の 1 行の名前のクラス
+        mock: なし
+        expected: 2 行の名前のクラスの `head` が 54、大きさの高さが 1 行の名前のクラスより 18 大きい。2 行のメンバーの `lines` が 2
+    callees:
+      - MOD-472-141#functions[brokenLineCount]
+      - MOD-472-133#functions[mapNameRowHeight]
+      - MOD-472-133#functions[mapClassNodeSize]
+      - MOD-1037-1#functions[toSingleLineLabel]
 refs:
   - IF-472-35#constraints[map のクラス図]
 lead: 'Mermaid の classDiagram の読み取りと構成図の入力への変換を受け持ち、map のクラス図の読み取りを変えるときに参照する。'

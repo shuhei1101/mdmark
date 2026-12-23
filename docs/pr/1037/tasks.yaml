@@ -1,0 +1,100 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 対象のシナリオ・インターフェース定義・部品設計・モジュール構成が既にある
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めの依頼ではない
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 配色と列の位置は既定の案の効果を子 Issue の受付のレビューで測定済みで、図の改行は既存の行数の計算と CSS で実現でき、未検証の技術機構に依存しない
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 表示の不具合の修正で、ユースケースの連鎖は変わらない
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: デザイン方針（docs/design-policy.md）があり、外観の方向を変えない
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の追加・削除と画面遷移の変更が無い
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: 単一ユースケース設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T11:25:48.610705+00:00'
+  - process: モック作成
+    status: skipped
+    reason: バッジの色・列の設定の適用先・改行の位置が依頼で決定しており、作る人が決める余地が無い
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: データ設計
+    status: skipped
+    reason: データの構造は変えない
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: インターフェース定義設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T11:42:11.030905+00:00'
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP サーバーを変えない
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM を呼び出さない
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM を呼び出さない
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: 部品設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T11:50:09.187230+00:00'
+  - process: 画面設計
+    status: skipped
+    reason: UI 項目と操作の追加・変更・削除が無く、画面設計『文書』（SCR-472-4）の記載は変わらない。型のバッジの色と図の文字の改行は部品設計で定める
+    updated_by: planner
+    updated_at: '2026-12-23T11:23:16.571007+00:00'
+  - process: モジュール構成設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T12:15:41.677287+00:00'
+  - process: ドキュメント修正
+    status: done
+    note: ガイド『記法』の修正と、`npm run docs:reference` による API.mark.md の再生成（差分がある場合）
+    updated_by: planner
+    updated_at: '2026-12-23T12:25:51.438370+00:00'
+  - process: 単体テスト作成
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T12:38:51.482684+00:00'
+  - process: 実装
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T12:54:12.812153+00:00'
+  - process: 結合テスト作成
+    status: done
+    note: ''
+    updated_by: planner
+    updated_at: '2026-12-23T14:14:11.498952+00:00'

@@ -54,7 +54,7 @@ functions:
       2. メッセージは長い矢印から順に照らし、受け手の前の `+`・送り手の `-` で活性化の区間を開閉する
       3. ブロックは開いた順に番号を振り、区切りの行で `sections` を追加し、`end` で `end` を記録する
          - 読み取れない文（文を含むソースの行と文の文字）・閉じの無いブロック・対の無い `deactivate` は `map_invalid` の項目にする
-      4. 参加者の名前・メッセージ・ノート・ブロックのラベルを、`decodeEntities` で文字の参照から戻す
+      4. 参加者の名前・ノート・ブロックのタイトル（`rect` の `%% block:` の名前を含む）・区切りのラベルを `toMultilineLabel`、メッセージを `toWireLabel` で改行にした後、`decodeEntities` で文字の参照から戻す
     unit_tests:
       - name: test_parse_sequence
         case: 正常
@@ -110,6 +110,15 @@ functions:
         condition: '2 行目が `A->>B: hi; A -> B`'
         mock: なし
         expected: '`problems` に `map_invalid` が 1 件（`line` 1・文の文字 `A -> B`）で、メッセージ `hi` を読み取る'
+      - name: test_parse_sequence_when_line_breaks
+        case: 正常
+        summary: 参加者・メッセージ・ノート・ブロック・区切りの改行
+        condition: '`participant A as 名前の一<br>名前の二`・`A->>B: 文の一 <br> 文の二`・`Note over A: 注の一<br/>注の二`・`alt 条件の一<br>条件の二`・`else 別の一<br>別の二`'
+        mock: なし
+        expected: 5 つの文字が全て 2 行で、行の前後に空白が無い。`problems` が空
+    callees:
+      - MOD-1037-1#functions[toMultilineLabel]
+      - MOD-1037-1#functions[toWireLabel]
 lead: 'Mermaid の sequenceDiagram の読み取りを受け持ち、シーケンス図の記法の読み取りを変えるときに参照する。'
 tags:
   - name: topic:map

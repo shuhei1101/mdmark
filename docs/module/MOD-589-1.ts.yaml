@@ -198,7 +198,7 @@ functions:
     kind: 関数
     scope: internal
     summary: mermaid のコードブロックのソースから、front matter（先頭の `---` で囲んだ行）と `%%` で始まる行（`%%{` の設定の行を含む）を飛ばした最初の単語を `mapKindOf` で図の種類にし、範囲の外の map の図にする中身を返却する。図の種類が map で描けないときだけ `undefined`
-    description: タイトルは `splitMermaidTitle` の `title`（front matter の `title`、無ければ `accTitle` の値）。`body` は front matter と `%%{` で始まる設定の行を除いたソース、`frontMatter` は除いた front matter の行（`---` を含む。無ければ `undefined`）。front matter の `config` と `%%{` の行は図に当てない。ただし Git グラフの最初のブランチの名前はブランチの行の意味を変えるため、`mermaidMainBranchOf` の値を `mainBranchName` に返却する（外観を変えない）。`dist/index.js` の `render` と CLI が使用する
+    description: タイトルは `splitMermaidTitle` の `title`（front matter の `title`、無ければ `accTitle` の値）の改行を、`toSingleLineLabel` で空白にした文字。`body` は front matter と `%%{` で始まる設定の行を除いたソース、`frontMatter` は除いた front matter の行（`---` を含む。無ければ `undefined`）。front matter の `config` と `%%{` の行は図に当てない。ただし Git グラフの最初のブランチの名前はブランチの行の意味を変えるため、`mermaidMainBranchOf` の値を `mainBranchName` に返却する（外観を変えない）。`dist/index.js` の `render` と CLI が使用する
     args:
       - name: source
         type: string
@@ -210,6 +210,7 @@ functions:
     callees:
       - '#functions[mapKindOf]'
       - MOD-472-144#functions[splitMermaidTitle]
+      - MOD-1037-1#functions[toSingleLineLabel]
     refs:
       - IF-472-34#constraints[mermaid のコードブロック]
       - IF-472-35#constraints[範囲の外の map の図の設定の行と見た目を指定する行]
@@ -244,6 +245,12 @@ functions:
         condition: '`block\n  columns 3\n  a b c` と `block-beta\n  a b`'
         mock: なし
         expected: どちらも `kind` が `block`
+      - name: test_plain_map_source_of_when_title_line_breaks
+        case: 正常
+        summary: タイトルの改行
+        condition: 'front matter の `title: 図の一<br>図の二` を持つソースと、`accTitle: 図の一<BR/>図の二` を持つソース'
+        mock: なし
+        expected: どちらも `title` が `図の一 図の二` で、`frontMatter` と `body` は記載したまま
   - name: mermaidMainBranchOf
     title: Gitグラフの最初のブランチの名前を読み取る
     kind: 関数

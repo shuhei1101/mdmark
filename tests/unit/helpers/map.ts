@@ -714,3 +714,39 @@ export const GANTT_UNREADABLE = `gantt
     要件を決める :req, 2026-11-02, 3d
     設計する :des, after req, 四日
 `;
+
+/** 表示する文字の全てに改行を持つ、軸と格子の配置の 5 種類の図 */
+export const AXIS_GRID_LINE_BREAKS = {
+  gantt: [
+    "gantt",
+    "  title 図の一<br>図の二",
+    "  dateFormat YYYY-MM-DD",
+    "  section 節の一<br>節の二",
+    "    作業の一<br>作業の二 :2026-11-02, 3d",
+  ].join("\n"),
+  timeline: [
+    "timeline",
+    "  title 図の一<br>図の二",
+    "  section 節の一<br>節の二",
+    "    期間の一<br>期間の二 : 出来事の一<br>出来事の二",
+  ].join("\n"),
+  gitGraph: [
+    "gitGraph",
+    '  commit id: "印の一<br>印の二" tag: "札の一<br>札の二"',
+    "  branch 枝の一<br>枝の二",
+    '  commit msg: "文の一<br>文の二"',
+  ].join("\n"),
+  journey: [
+    "journey",
+    "  title 図の一<br>図の二",
+    "  section 節の一<br>節の二",
+    "    仕事の一<br>仕事の二: 3: 人の一<br>人の二",
+  ].join("\n"),
+  block: [
+    "block-beta",
+    "  columns 1",
+    '  a["箱の一<br>箱の二"]',
+    '  b["保存先"]',
+    '  a -- "線の一<br>線の二" --> b',
+  ].join("\n"),
+} as const;

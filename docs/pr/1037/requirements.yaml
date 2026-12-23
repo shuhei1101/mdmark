@@ -1,0 +1,106 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: changed
+    detail: 階層の表で、必須の列の位置によらず、絞り込み・非表示・ピン止め・合計・幅が指定した列に適用されることと、型のバッジの文字が全てのテーマ・配色と選択中の行で読み取れることを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: changed
+    detail: 全ての種類の図で、文字に記載した改行が画面と SVG・PNG の書き出しで改行として表示され、ノードの大きさとラベルの位置が行数に合うことを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: map の範囲の外に記載した mermaid のコードブロックの図も、同じ描き方になることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-18.yaml
+    impact: run_only
+    detail: シーケンス図の再生と手順の帯の文が、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-19.yaml
+    impact: run_only
+    detail: シーケンス図の参加者の選択と並べ替えが、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: run_only
+    detail: グループのタイトルの表示を変えるため、中へ入る操作と開閉を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-40.yaml
+    impact: run_only
+    detail: 図の線・ノード・グループのツールチップを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-41.yaml
+    impact: run_only
+    detail: 図の案内と再生の手順の表示を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-25.yaml
+    impact: run_only
+    detail: テーマの色を上書きした文書と、階層の表の行を選んだ表示を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-26.yaml
+    impact: run_only
+    detail: 選んだテーマの配色で文書が描かれることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: changed
+    detail: 書き出した HTML で、図の文字に記載した改行が改行として表示されることを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: changed
+    detail: 階層の表を絞り込んで印刷するシナリオの前提に、必須の列の指定を戻す
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-477-2.yaml
+    impact: changed
+    detail: 改行を含む枠の名前と線のラベルを持つ図を移行した後に、改行として表示されることを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: アプリの画面に描く map の図が、今の期待値のまま動くことを確認する
+    depends_on: []
+docs:
+  - page: docs/guide/書き方/記法.mark.md
+    new: false
+    change: 「map」のセクションに、図の文字の `<br>` が改行になる箇所と空白になる箇所を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T11:42:31.835756+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: インターフェース定義の変更後に `npm run docs:reference` で再生成し、差分があれば含める
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T11:42:31.835756+00:00'
+scope_out:
+  - item: グラフの系列の色（`--mdmark-color-series-*`）の値の変更
+    reason: デザイン方針でグラフの線・点・塗りに使用する色と定めており、文字の色として使用する箇所は型のバッジのみのため
+    plan: none
+  - item: map の補足（`notes`・`walkthroughs` など）の文字に記載した `<br>` の変換
+    reason: 要望は Mermaid のブロックに記載した文字が対象で、補足は mdmark が定める JSON のため、Mermaid の改行の記載を適用しない
+    plan: none
+  - item: map が描かない種類（`pie` など）の図の `<br>`
+    reason: mermaid のライブラリが描くため、map の読み取り処理の対象に含まれない
+    plan: none
+  - item: '`architecture-beta` のタイトルと `gitGraph` のブランチ名を囲む引用符が、文字のまま表示される不具合の修正'
+    reason: 改修前からある引用符の読み取りの不具合で、`<br>` の改行の要望に含まれないため
+    plan: '#1038'
+  - item: 改行を持たない長い文字（グループのタイトル・Git グラフのブランチ名とタグ・ジャーニーの section の見出し）の表示の崩れの修正
+    reason: 改修前からある不具合で、`<br>` の改行の要望に含まれないため
+    plan: '#1043'
+  - item: ER 図の `subgraph` のグループを閉じると「テーブル 0 件」と表示される不具合の修正
+    reason: 改修前からある件数の不具合で、`<br>` の改行の要望に含まれないため
+    plan: '#1044'
+  - item: マインドマップで、補足の `color` を指定した形状の指定が無い項目の面に色が付かない不具合の修正
+    reason: 改修前からある CSS の順番の不具合で、`<br>` の改行の要望に含まれないため
+    plan: '#1045'

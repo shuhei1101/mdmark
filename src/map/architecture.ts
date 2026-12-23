@@ -1,3 +1,7 @@
+import {
+  toMultilineLabel,
+  toSingleLineLabel,
+} from "../shared/label-lines.logic.ts";
 import { entryOf, oneOf } from "../shared/narrow.logic.ts";
 import type { Flowchart, FlowEdge, FlowGroup, FlowNode } from "./flowchart.ts";
 import { lucideIconOf, MAP_ICON_NAMES } from "./icon-names.ts";
@@ -54,6 +58,9 @@ export const MAP_ARCH_KINDS: Record<string, MapKind> = {
     ]),
   ),
 };
+
+/** group のタイトルの行の、アイコン（14px）とタイトルとの間（2px）の幅 */
+const GROUP_ICON_ASIDE = 16;
 
 const ID = "[A-Za-z0-9_\\u0080-\\uffff-]+";
 const SIDES = { L: "left", R: "right", T: "top", B: "bottom" } as const;
@@ -166,14 +173,14 @@ const readItem = ({
     diagram.groups.push({
       id: match[2],
       icon,
-      title: match[4] ?? match[2],
+      title: toMultilineLabel(match[4] ?? match[2]),
       parent: match[5],
     });
   else
     diagram.services.push({
       id: match[2],
       icon,
-      label: match[4] ?? match[2],
+      label: toMultilineLabel(match[4] ?? match[2]),
       parent: match[5],
       junction: false,
     });
@@ -335,11 +342,14 @@ export const architectureToFlowchart = (
     parent: group.parent,
     direction: undefined,
   }));
-  // 閉じた group のノードは、アイコン・タイトル・「service {数} 件」が収まる大きさにする
+  // 閉じた group のノードは、アイコン・タイトル・「service {数} 件」が収まる大きさにし、開いた group はタイトルの行のアイコンの幅を空ける
   const overrides: Record<string, MapOverride> = Object.fromEntries(
     diagram.groups.map((group) => [
       group.id,
-      { size: mapClosedGroupSize(`${group.title}　`) },
+      {
+        size: mapClosedGroupSize(`${toSingleLineLabel(group.title)}　`),
+        ...(group.icon === undefined ? {} : { titleAside: GROUP_ICON_ASIDE }),
+      },
     ]),
   );
   for (const service of diagram.services)

@@ -444,3 +444,76 @@ test("test_parse_class_diagram_when_mermaid_syntax", async () => {
   expect(diagram.styles.nodes["Animal"]?.fill).toBe("#f9f");
   expect(diagram.styles.nodes["Car"]?.fill).toBe("#f9f");
 });
+
+// 名前・メンバー・関係・多重度・ノート・namespace の改行（正常系）
+test("test_parse_class_diagram_when_line_breaks", async () => {
+  // 準備
+  const { parseClassDiagram } = await loadClass();
+  const source = [
+    "classDiagram",
+    '  class A["名前の一<br>名前の二"]',
+    "  A : +属性の一<br />属性の二",
+    '  A "多の一<br>多の二" --> B : 関係の一<br>関係の二',
+    '  note for A "注の一<br>注の二"',
+    '  namespace n["枠の一<br>枠の二"] {',
+    "    class C",
+    "  }",
+  ].join("\n");
+  // 実行
+  const diagram = parseClassDiagram(source);
+  // 検証
+  expect(diagram.problems).toEqual([]);
+  expect(diagram.classes[0]?.label).toBe("名前の一\n名前の二");
+  expect(diagram.classes[0]?.members[0]).toMatchObject({
+    name: "属性の一<br />属性の二",
+    text: "属性の一\n属性の二",
+  });
+  expect(diagram.relations[0]).toMatchObject({
+    fromCardinality: "多の一 多の二",
+    label: "関係の一\n関係の二",
+  });
+  expect(diagram.notes[0]?.text).toBe("注の一\n注の二");
+  expect(diagram.namespaceInfo?.["n"]?.title).toBe("枠の一\n枠の二");
+});
+
+// ID に改行を持つクラス（正常系）
+test("test_class_to_flowchart_when_id_has_line_break", async () => {
+  // 準備
+  const { parseClassDiagram, classToFlowchart } = await loadClass();
+  // 実行
+  const chart = classToFlowchart(
+    parseClassDiagram("classDiagram\n  class `名前の一<br>名前の二`\n"),
+  );
+  // 検証
+  expect(chart.nodes[0]).toMatchObject({
+    id: "名前の一<br>名前の二",
+    label: "名前の一\n名前の二",
+  });
+});
+
+// 改行を持つ名前とメンバー（正常系）
+test("test_class_part_inputs_when_name_line_breaks", async () => {
+  // 準備
+  const { parseClassDiagram, classPartInputs } = await loadClass();
+  const members = "{\n    +一つ目<br>二つ目\n    +三つ目\n  }";
+  const diagram = parseClassDiagram(
+    `classDiagram\n  class A["名前の一<br>名前の二"] ${members}\n  class B["名前の一名前の二"] ${members}\n`,
+  );
+  // 実行
+  const { classes, overrides } = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 220,
+      measureText: await estimate(),
+    },
+  });
+  // 検証
+  expect(classes.map((item) => item.head)).toEqual([54, 36]);
+  expect(classes[0]?.members.map((member) => member.lines)).toEqual([2, 1]);
+  expect(
+    (overrides["A"]?.size?.h ?? Number.NaN) -
+      (overrides["B"]?.size?.h ?? Number.NaN),
+  ).toBe(18);
+});

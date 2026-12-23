@@ -61,3 +61,9 @@ export const MeasuredName: Story = {
   parameters: { server: { id: "map-state" } },
   args: { sample: "measured" },
 };
+
+export const LineBreaks: Story = {
+  name: "LineBreaks",
+  parameters: { server: { id: "map-state" } },
+  args: { sample: "line-breaks" },
+};

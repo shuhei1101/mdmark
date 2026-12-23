@@ -1,4 +1,5 @@
 import { splitMermaidTitle } from "../mermaid-source.ts";
+import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
 import { type MapProblem, parseMapArgs } from "./spec.ts";
 
@@ -121,11 +122,12 @@ export const plainMapSourceOf = (
     .join("\n");
   const kind = mapKindOf(body);
   if (kind === undefined) return undefined;
+  const { title } = splitMermaidTitle(source);
   return {
     kind,
     body: body.replace(/^(?:[ \t]*\r?\n)+/, ""),
     frontMatter: front ? front[0].replace(/\r?\n$/, "") : undefined,
-    title: splitMermaidTitle(source).title,
+    title: title === undefined ? undefined : toSingleLineLabel(title),
     mainBranchName: mermaidMainBranchOf(source),
   };
 };

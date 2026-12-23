@@ -1,6 +1,12 @@
+import {
+  toMultilineLabel,
+  toSingleLineLabel,
+  toWireLabel,
+} from "../shared/label-lines.logic.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import type { Flowchart, FlowEdge, FlowGroup, FlowNode } from "./flowchart.ts";
 import {
+  brokenLineCount,
   LABEL_METRICS,
   leafHeight,
   MAP_LAYOUT,
@@ -18,6 +24,7 @@ import {
   mapClassNodeSize,
   mapClassTextWidth,
   mapClosedGroupSize,
+  mapNameRowHeight,
 } from "./map.part.ts";
 import { type MermaidStyles, readMermaidStyles } from "./mermaid-style.ts";
 import type { MapKind, MapProblem } from "./spec.ts";
@@ -179,6 +186,10 @@ const genericText = (text: string): string => {
   return chars.join("");
 };
 
+/** 属性の名前（最初の空白か `:` の前まで。改行のタグの中の空白では区切らない） */
+const attributeNameOf = (body: string): string =>
+  /^(?:<br\s*\/?>|[^\s:])*/i.exec(body)?.[0] ?? body;
+
 /** メンバーの 1 行を、可視性・名前・型・静的・抽象・メソッドに読む */
 const parseMember = (text: string): ClassMember => {
   const trimmed = text.trim();
@@ -193,8 +204,10 @@ const parseMember = (text: string): ClassMember => {
     return {
       visibility,
       name,
-      text: genericText(
-        `${name}(${method[2] ?? ""})${type === "" ? "" : ` ${type}`}`,
+      text: toMultilineLabel(
+        genericText(
+          `${name}(${method[2] ?? ""})${type === "" ? "" : ` ${type}`}`,
+        ),
       ),
       method: true,
       isStatic,
@@ -203,8 +216,8 @@ const parseMember = (text: string): ClassMember => {
   }
   return {
     visibility,
-    name: body.split(/\s+|:/, 1)[0] ?? body,
-    text: genericText(body),
+    name: attributeNameOf(body),
+    text: toMultilineLabel(genericText(body)),
     method: false,
     isStatic,
     isAbstract,
@@ -282,6 +295,10 @@ const readInside = ({
   else current.members.push(parseMember(text));
 };
 
+/** 多重度の文字（改行のタグは空白にする） */
+const cardinalityLabel = (text: string | undefined): string | undefined =>
+  text === undefined ? undefined : toSingleLineLabel(text);
+
 /** 関係の行なら、関係を足す */
 const readRelation = ({
   reading,
@@ -315,12 +332,13 @@ const readRelation = ({
     id: `r${String(reading.relations.length + 1)}`,
     from: from.id,
     to: to.id,
-    fromCardinality: match[3],
-    toCardinality: match[7],
+    fromCardinality: cardinalityLabel(match[3]),
+    toCardinality: cardinalityLabel(match[7]),
     fromEnd: endShape(left),
     toEnd: endShape(right),
     dashed: match[5] === "..",
-    label: label === "" ? undefined : restore({ reading, text: label }),
+    label:
+      label === "" ? undefined : toWireLabel(restore({ reading, text: label })),
   });
   return true;
 };
@@ -355,7 +373,7 @@ const applyClassTail = ({
   item: ClassItem;
   tail: { label: string | undefined; annotation: string | undefined };
 }): void => {
-  if (tail.label !== undefined) item.label = tail.label;
+  if (tail.label !== undefined) item.label = toMultilineLabel(tail.label);
   if (tail.annotation !== undefined) item.annotation = tail.annotation;
 };
 
@@ -370,7 +388,7 @@ const READERS: Array<
       reading.namespaces.push(match[1]);
     reading.namespaceInfo[match[1]] = {
       parent: reading.spaces.at(-1)?.id,
-      title: match[2] ?? match[1],
+      title: toMultilineLabel(match[2] ?? match[1]),
     };
     reading.spaces.push({ id: match[1], line });
     return true;
@@ -410,7 +428,7 @@ const READERS: Array<
         match[1] === undefined
           ? undefined
           : restore({ reading, text: match[1] }),
-      text: match[2].replaceAll("\\n", "\n"),
+      text: toMultilineLabel(match[2].replaceAll("\\n", "\n")),
     });
     return true;
   },
@@ -521,6 +539,12 @@ const joinQuotedNotes = (lines: string[]): string[] => {
   return out;
 };
 
+/** クラスのノードに出す名前（名前が無ければ ID の改行のタグを改行にした文字）と型 */
+const classLabelOf = (item: ClassItem): string => {
+  const name = item.label ?? toMultilineLabel(item.id);
+  return item.generic === undefined ? name : `${name}<${item.generic}>`;
+};
+
 /** クラスをノード、`namespace` をグループ、関係を線、ノートを破線でつないだノードにした、左から右の構成図の入力 */
 export const classToFlowchart = (diagram: ClassDiagram): Flowchart => {
   const namespaceOf = new Map(
@@ -528,10 +552,7 @@ export const classToFlowchart = (diagram: ClassDiagram): Flowchart => {
   );
   const nodes: FlowNode[] = diagram.classes.map((item) => ({
     id: item.id,
-    label:
-      item.generic === undefined
-        ? (item.label ?? item.id)
-        : `${item.label ?? item.id}<${item.generic}>`,
+    label: classLabelOf(item),
     shape: "rect",
     classes: [
       item.interface === true
@@ -595,7 +616,12 @@ const nameWidth = ({
   measureText: MeasureText;
 }): number => {
   const { padX, padRight, border } = LABEL_METRICS;
-  return measureText(name) + padX + padRight + border * 2;
+  return (
+    textWidth({ text: name, measure: measureText }) +
+    padX +
+    padRight +
+    border * 2
+  );
 };
 
 /** クラスの幅（補足の幅、無ければ名前とメンバーの行が 1 行に収まる幅を `MAP_CLASS.width` から `maxWidth` の間で） */
@@ -612,10 +638,8 @@ const classWidth = ({
 }): number => {
   const given = view.widths[item.id];
   if (given !== undefined) return given;
-  const label =
-    item.generic === undefined ? item.id : `${item.id}<${item.generic}>`;
   const needed = Math.max(
-    nameWidth({ name: label, measureText: view.measureText }),
+    nameWidth({ name: classLabelOf(item), measureText: view.measureText }),
     ...item.members.map(
       (member) => mapClassTextWidth(member.text) + MAP_CLASS.memberInset,
     ),
@@ -626,6 +650,31 @@ const classWidth = ({
   );
 };
 
+/** 改行で分けた行のうち、最も長い行の文字の数 */
+const longestLine = (text: string): number =>
+  Math.max(...text.split("\n").map((line) => line.length));
+
+/** 名前の行のうち、開閉のボタンとノードの右の余白の幅 */
+const CLASS_NAME_ASIDE = 34;
+
+/** クラスの名前の行の高さ（名前をクラスの幅で折り返した行の数で決める） */
+const classHeadHeight = ({
+  item,
+  name,
+}: {
+  item: ClassItem;
+  name: { width: number; measureText: MeasureText };
+}): number => {
+  const { padX, border } = LABEL_METRICS;
+  return mapNameRowHeight(
+    brokenLineCount({
+      text: classLabelOf(item),
+      width: name.width - padX - CLASS_NAME_ASIDE - border * 2,
+      measure: name.measureText,
+    }),
+  );
+};
+
 /** ラベルを持つ関係がつながるクラスの左右に空ける幅（ラベルと前後の空きが、要素の間と両側の空きに収まる幅） */
 const labelAsides = (diagram: ClassDiagram): Map<string, number> => {
   const gap = Math.min(MAP_LAYOUT.gapRank, MAP_LAYOUT.gapItem);
@@ -633,7 +682,7 @@ const labelAsides = (diagram: ClassDiagram): Map<string, number> => {
   for (const relation of diagram.relations) {
     if (relation.label === undefined || relation.label === "") continue;
     const need =
-      relation.label.length * MAP_ER.labelChar + MAP_CLASS.labelGap * 2;
+      longestLine(relation.label) * MAP_ER.labelChar + MAP_CLASS.labelGap * 2;
     const aside = Math.ceil(Math.max(0, need - gap) / 2);
     for (const id of [relation.from, relation.to])
       asides.set(id, Math.max(asides.get(id) ?? 0, aside));
@@ -695,19 +744,28 @@ export const classPartInputs = ({
       lines: mapClassMemberLines({ text: member.text, width }),
     }));
     const aside = asides.get(item.id) ?? 0;
+    const head = classHeadHeight({
+      item,
+      name: { width, measureText: view.measureText },
+    });
     overrides[item.id] = {
       size: mapClassNodeSize({
         width,
         lines: members.map((member) => member.lines),
         collapsed: view.collapsed.has(item.id),
+        head,
       }),
       ...(aside > 0 ? { aside } : {}),
     };
-    return { id: item.id, annotation: item.annotation, members };
+    return { id: item.id, annotation: item.annotation, head, members };
   });
   // 閉じた namespace のノードは、タイトルと「クラス {数} 件」が収まる大きさにする
   for (const space of diagram.namespaces)
-    overrides[space] = { size: mapClosedGroupSize(space) };
+    overrides[space] = {
+      size: mapClosedGroupSize(
+        toSingleLineLabel(diagram.namespaceInfo?.[space]?.title ?? space),
+      ),
+    };
   // ノートのノードは、右の余白を除いた幅で折り返した文の行が全て入る大きさにする
   for (const note of diagram.notes)
     overrides[note.id] = { size: noteSize({ text: note.text, fit: view }) };

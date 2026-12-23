@@ -1,5 +1,11 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import {
+  expectAxisApart,
+  expectLineTexts,
+  expectNoBreakTags,
+  figureReaderOf,
+} from "../map-lines.ts";
 import { createBrowserHolder, overlaps, pageOverflows } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -319,4 +325,83 @@ test("test_narrow", async () => {
     .evaluate((element) => element.scrollWidth > element.clientWidth);
   expect(scroll).toBe(true);
   await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// タスク名と section の見出しを、改行の位置を空白にした 1 行で出す（GanttLineBreaks）
+test("test_gantt_line_breaks", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "gantt-line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "gantt", reader, titled: false });
+  await expectNoBreakTags({ label: "gantt", reader });
+  // 検証: 行の高さが、改行を持たない図と同じ
+  const plain = await openStory({ id: "gantt" });
+  const heightOf = (target: Page) =>
+    target
+      .locator(".map-axis-name")
+      .first()
+      .evaluate((name) => name.getBoundingClientRect().height);
+  expect(await heightOf(page)).toBe(await heightOf(plain));
+});
+
+// 期間と出来事が 2 行になり、下の出来事に重ならず、section の見出しは空白にした 1 行で出す（TimelineLineBreaks）
+test("test_timeline_line_breaks", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "timeline-line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "timeline", reader, titled: false });
+  await expectNoBreakTags({ label: "timeline", reader });
+  await expectAxisApart({ kind: "timeline", reader });
+  // 検証: 期間の行は、最も行数の多い期間の高さにそろう
+  const periods = await page
+    .locator(".mdmark-diagram-node")
+    .evaluateAll((nodes) => {
+      const boxes = nodes.map((node) => node.getBoundingClientRect());
+      const top = Math.min(...boxes.map((box) => box.top));
+      return boxes.filter((box) => box.top === top).map((box) => box.height);
+    });
+  expect(periods).toHaveLength(2);
+  expect(periods[0]).toBe(periods[1]);
+});
+
+// commit の下の文字が 2 行になり、ブランチの線に重ならず、タグとブランチの名前は空白にして出す（GitGraphLineBreaks）
+test("test_git_graph_line_breaks", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "git-graph-line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "gitGraph", reader, titled: false });
+  await expectNoBreakTags({ label: "gitGraph", reader });
+  await expectAxisApart({ kind: "gitGraph", reader });
+});
+
+// タスク名が 2 行になり、人の丸に重ならず、見出しと人の名前は空白にした 1 行で出す（JourneyLineBreaks）
+test("test_journey_line_breaks", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "journey-line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "journey", reader, titled: false });
+  await expectNoBreakTags({ label: "journey", reader });
+  await expectAxisApart({ kind: "journey", reader });
+});
+
+// ブロックの名前と線のラベルが 2 行になり、同じ行のブロックの高さがそろい、下の行に重ならない（BlockLineBreaks）
+test("test_block_line_breaks", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "block-line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "block", reader, titled: false });
+  await expectNoBreakTags({ label: "block", reader });
+  await expectAxisApart({ kind: "block", reader });
+  const heights = await page
+    .locator(".mdmark-diagram-node")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().height),
+    );
+  expect(heights).toHaveLength(4);
+  expect(heights[0]).toBe(heights[1]);
 });

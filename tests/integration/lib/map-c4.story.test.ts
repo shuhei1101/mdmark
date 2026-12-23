@@ -2,6 +2,12 @@ import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { valueAt } from "../../value-at.ts";
 import {
+  expectFlowApart,
+  expectLineTexts,
+  expectNoBreakTags,
+  figureReaderOf,
+} from "../map-lines.ts";
+import {
   createBrowserHolder,
   expectCountBelowTitle,
   overlaps,
@@ -337,4 +343,26 @@ test("test_dynamic_playing_bi_rel", async () => {
   expect(packets.every((packet) => packet.wire === "r5")).toBe(true);
   expect(packets.some((packet) => packet.backward)).toBe(true);
   expect(packets.some((packet) => !packet.backward)).toBe(true);
+});
+
+// 要素の名前と説明・関係のラベル・境界のタイトルを改行し、種類の行では技術の名前の改行を空白にする（LineBreaks）
+test("test_line_breaks", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "c4-container", reader });
+  await expectNoBreakTags({ label: "c4-container", reader });
+  await expectFlowApart({ kind: "c4-container", reader });
+});
+
+// 配置先のタイトルを、技術の名前を囲む括弧を含めて 3 行にし、その下に要素が重ならずに並ぶ（DeploymentLineBreaks）
+test("test_deployment_line_breaks", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "deployment-line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "c4-deployment", reader });
+  await expectNoBreakTags({ label: "c4-deployment", reader });
+  await expectFlowApart({ kind: "c4-deployment", reader });
 });

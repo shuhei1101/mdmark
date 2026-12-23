@@ -3726,3 +3726,73 @@ test("test_print_tree_filtered", async () => {
     ).resolves.toEqual([false]);
   }
 });
+
+/** 選べるテーマの名前 */
+const COLOR_THEMES = [
+  "dev-swiss",
+  "theme-paper",
+  "theme-slate",
+  "theme-contrast",
+];
+
+// 4 つの型のバッジの色が互いに違い、選んだ行でも、どのテーマと配色でも文字と面のコントラストが足りる（TreeTypes）
+test("test_tree_types", async () => {
+  // 準備・実行
+  const page = await open({ id: "tree-types" });
+  // 検証
+  await expect(
+    page.locator('tr[data-path="features.html"]').getAttribute("aria-selected"),
+  ).resolves.toBe("true");
+  const badges = () =>
+    page.locator(".mdmark-type-badge").evaluateAll((elements) =>
+      elements.map((element) => {
+        const { color, backgroundColor } = getComputedStyle(element);
+        return {
+          type: element.getAttribute("data-type"),
+          text: color,
+          surface: backgroundColor,
+        };
+      }),
+    );
+  for (const theme of COLOR_THEMES)
+    for (const colorScheme of ["light", "dark"] as const) {
+      const label = `${theme} ${colorScheme}`;
+      await page.emulateMedia({ colorScheme });
+      await page
+        .locator("#storybook-root .mdmark")
+        .evaluate((...[root, name]) => {
+          root.setAttribute("data-mdmark-color-theme", name);
+        }, theme);
+      const drawn = await badges();
+      expect(
+        drawn.map((badge) => badge.type),
+        label,
+      ).toEqual(["bool", "string", "array", "object"]);
+      expect(new Set(drawn.map((badge) => badge.text)).size, label).toBe(4);
+      expect(new Set(drawn.map((badge) => badge.surface)).size, label).toBe(4);
+      for (const { type, text, surface } of drawn)
+        expect(
+          contrastRatio({ first: text, second: surface }),
+          `${label} ${String(type)}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      await expect(
+        tableAxeViolations({ page, rule: "color-contrast" }),
+      ).resolves.toEqual([]);
+    }
+});
+
+// 型のバッジを持つほかの状態でも、axe-core の color-contrast の違反が無い（Tree・TreeFiltered・PrintTreeFiltered）
+test.each(["tree", "tree-filtered", "print-tree-filtered"])(
+  "test_tree_type_badge_contrast_%s",
+  async (id) => {
+    // 準備・実行
+    const page = id.startsWith("print")
+      ? await openPrinted({ id })
+      : await open({ id });
+    // 検証
+    expect(await page.locator(".mdmark-type-badge").count()).toBeGreaterThan(0);
+    await expect(
+      tableAxeViolations({ page, rule: "color-contrast" }),
+    ).resolves.toEqual([]);
+  },
+);

@@ -75,7 +75,7 @@ data_models:
         description: 種類に固有の値（ガントチャートの開始日・終了日・タグ、Git グラフのブランチ・`tag:`・元の ID、ジャーニーの点数と人、ブロック図の幅）。`kind` で判別できる union
       - name: key
         type: string
-        description: 補足とマーカーの引数の `focus` が指すキー（`id`、無ければ `label`、どちらも空の commit は `c{order}`）
+        description: 補足とマーカーの引数の `focus` が指すキー（`id`、無ければ改行を変換する前の記載したままの表示する文字、どちらも空の commit は `c{order}`）
       - name: stateKey
         type: string
         description: 状態の保存と描画が項目を区別するキー。`key` と同じ。ID を持たない同じ文字の項目が 2 つ以上あるときは、その項目だけ `n{order}`
@@ -94,7 +94,7 @@ data_models:
         description: section の名前か、入れ子のブロックの ID
       - name: stateKey
         type: string
-        description: 状態のキー。`label`、同じ名前の section が 2 つ以上あるときはその section だけ `s{order}`
+        description: 状態のキー。`key` と同じ。同じ名前の section が 2 つ以上あるときはその section だけ `s{order}`
       - name: members
         type: number[]
         description: 中の項目の `order`（タイムラインは期間だけ。出来事は期間に属する）
@@ -110,6 +110,9 @@ data_models:
       - name: after
         type: number
         description: ブロック図の入れ子のブロックの前に記載した項目の `order`（無ければ 0）。外側の格子の並びの位置になる
+      - name: key
+        type: string
+        description: 補足とマーカーの引数のキーが指す、記載したままの section の名前か入れ子のブロックの ID
   - name: AxisGridLink
     title: つながり
     container: src/map/axis-grid.ts
@@ -240,7 +243,16 @@ functions:
       3. ガントチャートは、開始の `after {ID}` をそのタスクの終了日に、終了の `{数}d` を開始日からの日数（`excludes weekends` のときは土日を数えない）にして開始日と終了日を決め、`after` を `links` に入れる。無い ID を指す `after`・読み取れない日付のタスクは `map_invalid` にしてスキップする
       4. Git グラフは、commit を今のブランチの先頭につなぎ、親を `links`（`parent`）に、merge は取り込むブランチの先頭も `merge`、cherry-pick は元の commit を `cherryPick` に入れる。Mermaid が振る乱数の ID は作らない
       5. ブロック図は、入れ子の `block:{ID}` を `sections` に入れ、中の項目の `section` をその `stateKey` にする。線は `arrow` とラベルで `links` に入れる。閉じの無い `block` は `map_invalid` にし、最後の行で閉じたものとして扱う
-      6. ID を持たない項目の `label` と section の名前を数え、2 つ以上のものを `ambiguous` に入れ、その項目の `stateKey` を `n{order}`、section の `stateKey` を `s{order}` にする
+      6. ID を持たない項目の表示する文字と section の名前を、記載したままの文字で数え、2 つ以上のものを `ambiguous` に入れ、その項目の `stateKey` を `n{order}`、section の `stateKey` を `s{order}` にする。項目と section の `key`・`stateKey` は、記載したままの文字から決める
+      7. `key`・`stateKey` を決めた後に、表示する文字を変換する
+
+         | 文字 | 変換 |
+         | --- | --- |
+         | タイムラインの期間と出来事・ジャーニーのタスク名・commit の `msg:`・ブロックの名前 | `toMultilineLabel` |
+         | ブロック図の線のラベル | `toWireLabel` |
+         | `title`・ガントチャートのタスク名・section の名前・commit の `tag:` | `toSingleLineLabel` |
+
+         `id`・`branches`・`actors`・`detail` の `branch`・`source`・`actors` は記載した文字のままにし、描く際に変換する
     unit_tests:
       - name: test_parse_axis_grid_when_main_branch_in_range
         case: 正常
@@ -302,6 +314,12 @@ functions:
         condition: '`mainBranchName` が `MetroLine1` の gitGraph（`commit`・`branch MetroLine2`・`commit`・`checkout MetroLine1`・`merge MetroLine2`）と、最初の単語が `block` で `id1(["text"])`・`blockArrowId<["Label"]>(right)`・`space:2`・`A B C`・`classDef blue fill:#6e6ce6`・`class A blue` を持つブロック図'
         mock: なし
         expected: どちらも `problems` が空。gitGraph の `branches` が `MetroLine1`・`MetroLine2` で merge が 1 つ。ブロック図の `id1` の形状が `stadium`、`blockArrowId` が右向きの矢印の項目、`A` の面が `#6e6ce6`
+      - name: test_parse_axis_grid_when_line_breaks
+        case: 正常
+        summary: 5 種類の改行と空白の分け方
+        condition: 5 種類の図の表示する文字の全てに `{箇所}の一<br>{箇所}の二` を記載した Mermaid
+        mock: なし
+        expected: 手順 7 の表のとおりに改行か空白になる。ID を持たない項目と section の `key`・`stateKey`、`branches`・`actors` が記載した文字のままで、`problems` が空
     refs:
       - IF-472-35#constraints[map のガントチャート]
       - IF-472-35#constraints[map のタイムライン]
@@ -311,6 +329,9 @@ functions:
     callees:
       - MOD-589-1#functions[mermaidMainBranchOf]
       - MOD-747-1#functions[readMermaidStyles]
+      - MOD-1037-1#functions[toMultilineLabel]
+      - MOD-1037-1#functions[toWireLabel]
+      - MOD-1037-1#functions[toSingleLineLabel]
   - name: axisGridItemOf
     title: キーが指す項目を探す
     kind: 関数
@@ -334,6 +355,39 @@ functions:
         condition: モックの `GANTT` でキー `imp`・`手順書を書く`・`公開`・`準備`・`幽霊`、`GIT_GRAPH` で `c6`・`feat`・`README を書く`
         mock: なし
         expected: '`imp` と `手順書を書く` と `c6`・`README を書く` が `item`、`公開` が `section`、`feat` が `branch`、`準備` が `ambiguous`、`幽霊` が `missing`'
+      - name: test_axis_grid_item_of_when_line_breaks
+        case: 正常
+        summary: 改行を含むキー
+        condition: 期間 `期間の一<br>期間の二` と section `節の一<br>節の二` を持つタイムラインに、同じ文字のキーを指定する
+        mock: なし
+        expected: 項目と section が見つかる
+    description: ID を持たない項目と section は、`label` ではなく `key` と照合する（`<br>` を含むキーは、記載したままの文字で一致する）
+  - name: gitCaptionOf
+    title: commit の下の文字を決める
+    kind: 関数
+    container: src/map/axis-grid.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: Git グラフの commit の丸の下に出す文字を返却する。cherry-pick は `← {元の ID}`、ほかは `id:`、無ければ `msg:` で、`toMultilineLabel` で改行にする。どれも無ければ空
+    description: 配置（行の数）と描画（文字）が同じ文字を使用するため、1 つの関数にする
+    args:
+      - name: item
+        type: AxisGridItem
+        required: true
+        description: commit の項目
+    returns:
+      type: string
+      description: 丸の下に出す文字
+    callees:
+      - MOD-1037-1#functions[toMultilineLabel]
+    unit_tests:
+      - name: test_git_caption_of
+        case: 正常
+        summary: ID・メッセージ・cherry-pick・無し
+        condition: '`id:` が `印の一<br>印の二` の commit・`msg:` のみの commit・cherry-pick・どちらも無い commit'
+        mock: なし
+        expected: 2 行の ID・メッセージ・`← ` と元の ID・空
 refs:
   - IF-472-35#constraints[map の軸と格子の配置の図の補足]
 tags:
@@ -346,3 +400,8 @@ constants:
     container: src/map/axis-grid.ts
     summary: '`AxisGridKind` の値の並び（`readonly AxisGridKind[]`）。属性やストーリーの引数から来た文字を `oneOf` で種類へ絞るときに使用する'
     value: '`["gantt", "timeline", "gitGraph", "journey", "block"]`'
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `gitCaptionOf` | commit の下の文字・caption・label | `map.part.ts` の `axisGridLabel` の中の `caption`（出す文字を決める式） | 既存を広げる。配置の計算も同じ文字を使用するため、式を読み取りの側の関数へ移し、`axisGridLabel` もこの関数を呼ぶ |

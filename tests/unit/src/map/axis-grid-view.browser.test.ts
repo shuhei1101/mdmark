@@ -3,6 +3,7 @@ import type * as AxisGridViewModule from "../../../../src/map/axis-grid-view.ts"
 import type { MapState } from "../../../../src/map/state.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 import {
+  AXIS_GRID_LINE_BREAKS,
   BLOCK,
   BLOCK_DATA,
   BLOCK_LAYOUT_DATA,
@@ -285,4 +286,30 @@ test("test_attach_map_axis_grid_when_played", async () => {
       item.dataset["node"] !== "公開",
     );
   }
+});
+
+// 改行を持つ図の再生と、補足のキー（正常系）
+test("test_attach_map_axis_grid_when_line_breaks", async () => {
+  // 準備
+  const key = "期間の一<br>期間の二";
+  const root = await setUp([
+    {
+      mermaid: `${AXIS_GRID_LINE_BREAKS.timeline}\n`,
+      data: JSON.stringify({
+        version: 1,
+        layout: { [key]: { color: "purple" } },
+      }),
+    },
+  ]);
+  // 実行
+  pressSegment({ figure: figureOf({ root }), ordinal: 1 });
+  // 検証
+  const band = ["title", "text"]
+    .map((name) => root.querySelector(`.map-band-${name}`)?.textContent ?? "")
+    .join(" ");
+  expect(band).toContain("期間の一 期間の二");
+  expect(band).toContain("出来事の一 出来事の二");
+  expect(itemOf({ scope: figureOf({ root }), key })?.style.cssText).toContain(
+    "purple",
+  );
 });

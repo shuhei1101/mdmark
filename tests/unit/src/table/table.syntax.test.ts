@@ -1130,3 +1130,161 @@ test("test_decorate_tables_when_sort_order", () => {
     matches({ text: plainText(html), pattern: /columns\.状態\.sort_order/g }),
   ).toHaveLength(2);
 });
+
+// 必須の列を除いた後に先頭になる列の hidden を警告にして適用しない（異常系）
+test("test_read_table_spec_when_first_column_after_required_hidden", async () => {
+  // 準備
+  const { readTableSpec } = await loadTables();
+  const options = {
+    kind: "data",
+    tree: { key: { column: "キー" }, required: { column: "必須" } },
+    columns: { キー: { hidden: true }, 説明: { hidden: true } },
+  };
+  // 実行
+  const spec = readTableSpec({
+    options,
+    headers: ["必須", "キー", "説明"],
+    rowCount: 10,
+  });
+  // 検証
+  expect(spec.hide).toEqual([2]);
+  expect(spec.warnings).toHaveLength(1);
+  const text = JSON.stringify(spec.warnings);
+  expect(text).toContain("キー");
+  expect(text).toContain("先頭の列");
+});
+
+/** 階層の表の列ごとのセルの文字（説明は、文字の多い列になる長さ） */
+const TREE_CELLS = {
+  キー: "features.table",
+  必須: "✓",
+  型: "bool",
+  既定: "true",
+  説明: "あ".repeat(60),
+};
+
+/** 列の順と必須の列の指定を変えた階層の表を描き、囲みの列の位置を持つ属性を返却する */
+const treeColumnAttributes = ({
+  order,
+  required,
+  columns,
+}: {
+  order: Array<keyof typeof TREE_CELLS>;
+  required: boolean;
+  columns?: Record<string, unknown>;
+}): Record<string, string> => {
+  const mark = {
+    kind: "data",
+    features: { total: {}, columns: {} },
+    tree: {
+      key: { column: "キー" },
+      type: { column: "型" },
+      ...(required ? { required: { column: "必須" } } : {}),
+    },
+    columns: columns ?? {
+      既定: { filter: {}, pinned: true, format: { type: "check" } },
+      説明: {
+        hidden: true,
+        total: [{ calc: "count" }],
+        width: { min: 10, max: 30 },
+        pinned: false,
+      },
+    },
+  };
+  const row = (cells: string[]) => `| ${cells.join(" | ")} |`;
+  const { html } = renderDoc({
+    markdown: [
+      `<!-- table: ${JSON.stringify(mark)} -->`,
+      "",
+      row(order),
+      row(order.map(() => "---")),
+      row(order.map((name) => TREE_CELLS[name])),
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n"),
+  });
+  const wrapper = findTags({ html, needle: 'class="mdmark-table"' })[0] ?? "";
+  return Object.fromEntries(
+    [...wrapper.matchAll(/ data-([a-z-]+)="([^"]*)"/g)].flatMap(
+      ([, name = "", value = ""]) =>
+        ["kind", "features", "source-line"].includes(name)
+          ? []
+          : [[name, value]],
+    ),
+  );
+};
+
+/** 既定の列が `middle`、説明の列が `last` の位置にあるときの属性 */
+const attributesAt = ({ middle, last }: { middle: string; last: string }) => ({
+  tree: "0",
+  filter: `${middle}:select`,
+  pin: middle,
+  check: middle,
+  unpin: last,
+  hide: last,
+  total: `${last}:count`,
+  long: last,
+  width: `${last}:10-30`,
+});
+
+// 必須の列より後ろの列の全ての設定（正常系）
+test("test_decorate_tables_when_tree_required_before_columns", () => {
+  // 準備・実行
+  const attributes = treeColumnAttributes({
+    order: ["キー", "必須", "型", "既定", "説明"],
+    required: true,
+  });
+  // 検証
+  expect(attributes).toEqual(attributesAt({ middle: "2", last: "3" }));
+});
+
+// 必須の列が先頭・最後にある表（正常系）
+test("test_decorate_tables_when_tree_required_first_or_last", () => {
+  // 準備・実行
+  const first = treeColumnAttributes({
+    order: ["必須", "キー", "型", "既定", "説明"],
+    required: true,
+  });
+  const last = treeColumnAttributes({
+    order: ["キー", "型", "既定", "説明", "必須"],
+    required: true,
+  });
+  // 検証
+  expect(first["tree"]).toBe("0");
+  expect(first).toEqual(last);
+});
+
+// 必須の列自体への設定（正常系）
+test("test_decorate_tables_when_required_column_has_settings", () => {
+  // 準備・実行
+  const attributes = treeColumnAttributes({
+    order: ["キー", "必須", "型", "既定", "説明"],
+    required: true,
+    columns: {
+      必須: {
+        filter: {},
+        pinned: true,
+        hidden: true,
+        total: [{ calc: "count" }],
+      },
+    },
+  });
+  // 検証: 残るのは、キーの列の位置と文字の多い列の位置のみ
+  expect(
+    Object.fromEntries(
+      Object.entries(attributes).filter(([, value]) => value !== ""),
+    ),
+  ).toEqual({ tree: "0", long: "3" });
+});
+
+// tree.required の無い表（正常系）
+test("test_decorate_tables_when_tree_without_required", () => {
+  // 準備・実行
+  const attributes = treeColumnAttributes({
+    order: ["キー", "必須", "型", "既定", "説明"],
+    required: false,
+  });
+  // 検証
+  expect(attributes).toEqual(attributesAt({ middle: "3", last: "4" }));
+});

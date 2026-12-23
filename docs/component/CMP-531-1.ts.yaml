@@ -51,6 +51,10 @@ states:
         value: '[{"wire": "r1", "direction": "backward"}, {"wire": "r2", "direction": "backward"}]'
   - name: Narrow
     description: 幅 390px の置き場所。図は倍率 1 のまま表示する枠の中で横にスクロールする
+  - name: LineBreaks
+    description: テーブル名・関連のラベル・`subgraph` のタイトルに改行を持つ。テーブル名の行が 2 行の高さになり、列の行がその下から始まる。関連の線の端は、下がった列の行の縦の中ほどにつながる。列の説明のツールチップは、改行の位置が空白になる
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `erDiagram`
 lead: map の `erDiagram` を、テーブルを列の行を持つノード、補足の `groups` の分類を入れ子のグループにして、構成図の部品の上に描く。関連の端を列の行の高さへ付け替え、両端の多重度とラベル、列の開閉、2 つのテーブルの経路の強調と行が増える関連のマーカーを持つ。
 args:
   - name: layout

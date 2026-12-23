@@ -38,6 +38,7 @@ functions:
       - MOD-562-2#functions[linkAnnotationOwners]
       - MOD-472-370#functions[resolvePacketMark]
       - MOD-472-370#functions[renderPackets]
+      - MOD-1037-1#functions[toSingleLineLabel]
     args:
       - name: params
         type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; onStep?: (message: number | undefined) => void; follow?: (message: number) => void } }'
@@ -71,8 +72,8 @@ functions:
       type: MapSequenceHandle
       description: 再生の強調を外から受け取る関数と片付ける関数
     process: |-
-      1. `parseSequence`・`parseMapData` で読み取り、`readMapState` で状態を読み取って `sequenceRows` で表示する行を決め、`renderMapSequence`（`readMapAnnotations` で読み込んだメッセージの番号ごとの注記の `annotations`、`hints` は `config.features.hints`）で描き、描くたびに `linkAnnotationOwners` で持ち主の `id` を一覧の戻るリンクに合わせる。図のツールチップの操作は `attachDiagrams`（`placement` は `config.tooltips.diagramPlacement`）で付ける
-      2. 表示する行のメッセージを `attachBand`（モード `playback`）の手順にする。開閉・中だけを描くで表示するメッセージが変わったら `update` で手順を差し替え、再生していれば `onStep(undefined)` を呼ぶ。`attachBand` の `onStep` で、シーケンス図の図を今のメッセージの線へ `createFollow` の `reveal` で移し、`follow` に手順のメッセージの番号を指定する
+      1. `parseSequence`・`parseMapData` で読み取り、`readMapState` で状態を読み取って `sequenceRows` で表示する行を決め、`renderMapSequence`（`sequenceRows` の `headRows`、`readMapAnnotations` で読み込んだメッセージの番号ごとの注記の `annotations`、`hints` は `config.features.hints`）で描き、描くたびに `linkAnnotationOwners` で持ち主の `id` を一覧の戻るリンクに合わせる。図のツールチップの操作は `attachDiagrams`（`placement` は `config.tooltips.diagramPlacement`）で付ける
+      2. 表示する行のメッセージを `attachBand`（モード `playback`）の手順にする。手順の説明の参加者の名前は `toSingleLineLabel` で 1 行にする。開閉・中だけを描くで表示するメッセージが変わったら `update` で手順を差し替え、再生していれば `onStep(undefined)` を呼ぶ。`attachBand` の `onStep` で、シーケンス図の図を今のメッセージの線へ `createFollow` の `reveal` で移し、`follow` に手順のメッセージの番号を指定する
       3. 参加者の箱の名前の文字の外を押すと選び、4px 動かすと並べ替えのドラッグにして、移す先の列に縦の線（`.map-insert-line`）を出し、離した位置に最も近い列へ移す。ドラッグの直後の押した扱いは選ばない。`pointercancel` では並び順を変えず、縦の線と箱の移動を戻して、`window` の `pointermove`・`pointerup`・`pointercancel` の受け取りを削除する
       4. 参加者の箱の押せる要素（`span.mdmark-diagram-node-hit`）にフォーカスして Enter か Space を押すとその参加者を選び、Alt + 左右の矢印キーで 1 列ずつ移して、再描画した後に移した参加者の押せる要素へフォーカスを戻す（中だけを描いているときは移さない）
       5. 参加者の箱（`div.map-participant`。名前の文字と種類の行の上を含む）かライフラインの判定の線（`.map-lifeline-hit`）の `pointerover` で、参加者を選んでおらず再生していないときだけ、その参加者が送信する・受けるメッセージの線とラベル・その参加者の箱とライフラインのほかに `map-dim`（と指している間だけの class）を付け、そのメッセージの線に指している間のデータの印の層（`.map-packets-hover`。`packet.ts` の `resolvePacketMark` と `renderPackets` で、`renderMapSequence` と同じ見た目にする）を追加する。`pointerout` でポインターが同じ参加者の箱と判定の線の外へ出たら解く。`writeMapState` は呼ばない。`pointerType` が `touch` のときと、並べ替えのドラッグの間は付けない。選択中・再生中もポインターがいる参加者を記録し、箱を押すか Esc で選択を解いたときにポインターがいた参加者は、ポインターがその参加者の箱と判定の線の外へ出るまで、その参加者の強調を付けない
@@ -167,6 +168,12 @@ functions:
         mock: なし
         name: test_attach_map_sequence_when_click_without_drag
         summary: 参加者を動かさずに押しても移動のボタンを出さない
+      - name: test_attach_map_sequence_when_line_breaks
+        case: 正常
+        summary: 改行を持つメッセージの再生
+        condition: 2 行の名前の参加者の間の 2 行のメッセージまで再生を進める
+        mock: なし
+        expected: 帯のタイトルと説明の 1 行目の改行の位置が空白
     notes:
       書き出し・一覧の表示: '`renderDiagramFrame` に `exportable: true`・`listable: true` を指定し、`attachMapList` を `sequenceListItems`（今のシーケンス図）で付け、片付ける関数を片付けのときに呼ぶ'
 lead: 'map のシーケンス図の描画と操作を受け持ち、シーケンス図の描画と操作を変えるときに参照する。'

@@ -1,0 +1,105 @@
+id: MOD-1037-1
+visibility: internal
+title: ライブラリ本体 / 記法の共通 / label-lines.logic.ts
+lead: 図の文字に記載した改行のタグを、改行の文字か空白にする処理を受け持ち、図の文字の改行の扱いを変える際に参照する。
+test_files:
+  - tests/unit/src/shared/label-lines.logic.test.ts
+functions:
+  - name: toMultilineLabel
+    title: 改行のタグを改行の文字にする
+    kind: 関数
+    container: src/shared/label-lines.logic.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: '`<br>`・`<br/>`・`<br />`・`<BR>`・`</br>` を改行の文字にし、その前後の半角空白とタブを除く。ほかの文字と、既にある改行の文字は変えない'
+    args:
+      - name: text
+        type: string
+        required: true
+        description: Mermaid のブロックに記載した文字。文字の参照（`#lt;` など）を戻す前の文字を指定する
+    returns:
+      type: string
+      description: 改行の文字にした文字
+    refs:
+      - IF-472-35#constraints[map の文字の改行]
+    unit_tests:
+      - name: test_to_multiline_label
+        case: 正常
+        summary: 5 通りの改行のタグと前後の空白
+        condition: '`a<br>b`・`a<br/>b`・`a<br />b`・`a<BR>b`・`a</br>b`・`a <br> b`'
+        mock: なし
+        expected: 全て `a`・改行・`b`
+      - name: test_to_multiline_label_when_other_text
+        case: 正常
+        summary: 改行のタグでない文字
+        condition: '`a  b`・`<b>a</b>`・`#lt;br#gt;`・改行の文字を挟んだ `a` と `b`'
+        mock: なし
+        expected: 全て変わらない
+  - name: toSingleLineLabel
+    title: 改行を空白にする
+    kind: 関数
+    container: src/shared/label-lines.logic.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: '`toMultilineLabel` の結果の改行の文字と、その前後の半角空白とタブを、空白 1 つにする。1 行で出す文字・スクリーンリーダー向けの名前・ツールチップ・一覧・案内と再生の帯が使用する'
+    args:
+      - name: text
+        type: string
+        required: true
+        description: 改行のタグか改行の文字を持つ文字
+    returns:
+      type: string
+      description: 1 行にした文字
+    callees:
+      - '#functions[toMultilineLabel]'
+    refs:
+      - IF-472-35#constraints[map の文字の改行]
+    unit_tests:
+      - name: test_to_single_line_label
+        case: 正常
+        summary: タグと改行の文字を空白にする
+        condition: '`a<br>b`・`a <br/> b`・改行の文字を挟んだ `a` と `b`・`a b`'
+        mock: なし
+        expected: 全て `a b`
+  - name: toWireLabel
+    title: 線のラベルの文字にする
+    kind: 関数
+    container: src/shared/label-lines.logic.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: '`toMultilineLabel` の結果の、連続する半角空白を 1 つにまとめる。線のラベルは `white-space: pre` で空白をまとめないため、読み取る際にまとめる'
+    args:
+      - name: text
+        type: string
+        required: true
+        description: 線のラベルの文字
+    returns:
+      type: string
+      description: 線のラベルに出す文字
+    callees:
+      - '#functions[toMultilineLabel]'
+    refs:
+      - CMP-472-5#
+    unit_tests:
+      - name: test_to_wire_label
+        case: 正常
+        summary: 改行と連続する空白
+        condition: '`a  b <br> c`'
+        mock: なし
+        expected: '`a b`・改行・`c`'
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `toMultilineLabel` | 改行・br・lineBreak・nodeLabel | `flowchart.ts` の `nodeLabel`・`readSlanted` の中の置き換え（小文字の `<br>`・`<br/>` のみ） | 既存を広げる。意味が同じ知識のため、共通の配置先へ移し、2 か所の置き換えもこの関数にする |
+    | `toSingleLineLabel` | 1 行・空白・singleLine・plainText | `compare/rows.ts`・`map/convert.ts` の `replaceAll`（改行の文字のみ） | 別途新規作成する。既存は改行のタグを扱わず、意味も表の比較と Mermaid への変換で違う |
+    | `toWireLabel` | 空白・ラベル・label | 無し | 別途新規作成する |
+tags:
+  - name: topic:map
+    main: true
+  - name: topic:図
+  - name: topic:改行
+  - name: action:変換

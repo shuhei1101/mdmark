@@ -11799,36 +11799,20 @@
     white-space: nowrap;
   }
   .mdmark-type-badge[data-type="bool"] {
-    background: color-mix(
-      in srgb,
-      var(--mdmark-color-series-1) 16%,
-      transparent
-    );
-    color: var(--mdmark-color-series-1);
+    background: var(--mdmark-color-accent-green-bg);
+    color: var(--mdmark-color-accent-green-text);
   }
   .mdmark-type-badge[data-type="string"] {
-    background: color-mix(
-      in srgb,
-      var(--mdmark-color-series-2) 16%,
-      transparent
-    );
-    color: var(--mdmark-color-series-2);
+    background: var(--mdmark-color-accent-yellow-bg);
+    color: var(--mdmark-color-accent-yellow-text);
   }
   .mdmark-type-badge[data-type="array"] {
-    background: color-mix(
-      in srgb,
-      var(--mdmark-color-series-3) 16%,
-      transparent
-    );
-    color: var(--mdmark-color-series-3);
+    background: var(--mdmark-color-accent-purple-bg);
+    color: var(--mdmark-color-accent-purple-text);
   }
   .mdmark-type-badge[data-type="object"] {
-    background: color-mix(
-      in srgb,
-      var(--mdmark-color-series-4) 16%,
-      transparent
-    );
-    color: var(--mdmark-color-series-4);
+    background: var(--mdmark-color-accent-blue-bg);
+    color: var(--mdmark-color-accent-blue-text);
   }
   .mdmark-type-chip {
     border: 1px solid var(--mdmark-color-border);
@@ -12070,6 +12054,12 @@
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+  }
+  /* 改行を持つタイトル（行の高さは src/map/layout.ts の MAP_LAYOUT.groupTitleLine と合わせる） */
+  .map-group-title.is-multiline {
+    line-height: 18px;
+    text-align: start;
+    white-space: pre-line;
   }
   /* 開閉の山形: 枠と面を持たず、グループの文字の色のアイコンだけを出す。押せる範囲は 24px */
   .map-disclosure {
@@ -12512,6 +12502,11 @@
       font-size: 11px;
       font-weight: 400;
     }
+    /* 線のラベル: 改行の文字の位置のみで改行する */
+    & .mdmark-diagram-label {
+      text-align: center;
+      white-space: pre;
+    }
   }
 
   /* 案内と再生の帯: 図の枠の下。1 行目は左右の矢印のボタンと手順のバー、2 行目に手順のタイトル、3 行目から説明の文。始める前はバーと矢印だけで枠線と面を出さない */
@@ -12797,7 +12792,7 @@
   :is(.map-er-toggle, .map-class-toggle)[aria-expanded="false"] svg {
     transform: rotate(-90deg);
   }
-  /* テーブル名・クラス名の行を 1 行（36px）にする: 種類の行を名前の行の右端へ重ねる */
+  /* テーブル名・クラス名の行（1 行の名前は 36px。部品が高さを指定する）: 種類の行を名前の行の右端へ重ねる */
   .mdmark-diagram-node-kind:has(:is(.map-er-toggle, .map-class-toggle)) {
     position: absolute;
     top: 6px;
@@ -12814,10 +12809,13 @@
     top: 0;
     left: 10px;
     max-width: calc(100% - 44px);
-    height: 36px;
+    height: var(--map-name-row, 36px);
     display: flex;
     align-items: center;
     margin: 0;
+  }
+  .map-multiline-name > .mdmark-diagram-node-name {
+    line-height: 18px;
   }
   /* map の ER 図の多重度とラベル・状態遷移図の同じ状態への遷移の層 */
   :is(.map-er-marks, .map-state-loops) {
@@ -12935,6 +12933,7 @@
     overflow-wrap: anywhere;
     /* 行の数の見積もり（1 文字ずつ詰める）と同じく、単語の途中でも折り返す */
     word-break: break-all;
+    white-space: pre-line;
     line-height: 16px;
     user-select: text;
     font-family: var(--mdmark-font-mono, monospace);
@@ -13051,6 +13050,7 @@
     color: var(--mdmark-color-muted);
     font-size: 12px;
     overflow-wrap: anywhere;
+    white-space: pre-line;
   }
   .mdmark-diagram[data-diagram="map"] .mdmark-diagram-node.map-c4-external {
     background: var(--mdmark-color-accent-gray-bg);
@@ -13132,6 +13132,18 @@
     );
     font-size: 12px;
     text-align: center;
+  }
+  /* 改行を持つノート・ブロックのタブ・区切りのラベル */
+  :is(
+    .map-seq-note,
+    .map-seq-fragment-tab,
+    .map-seq-section-label
+  ).is-multiline {
+    line-height: 18px;
+    white-space: pre;
+  }
+  .map-seq-note.is-multiline {
+    white-space: pre-line;
   }
   /* 活性化の帯: 参加者の縦線の上の細い帯 */
   .map-seq-activation {
@@ -13310,11 +13322,11 @@
       color-mix(in srgb, var(--mdmark-color-muted) 70%, transparent)
     );
   }
-  /* 動かせるグループ: タイトルの行（上端から 36px）を押したままドラッグする。面は図を動かす */
+  /* 動かせるグループ: タイトルの行（1 行のタイトルは上端から 36px）を押したままドラッグする。面は図を動かす */
   .mdmark-diagram[data-diagram="map"] .map-group-bar {
     position: absolute;
     inset: 0 0 auto 0;
-    height: 36px;
+    height: var(--map-group-title-height, 36px);
     cursor: grab;
   }
   .mdmark-diagram[data-diagram="map"] .map-group.map-movable .map-group-head {
@@ -13326,11 +13338,11 @@
     height: auto;
   }
   .mdmark-diagram[data-diagram="map"] .map-group-bar.is-left {
-    inset: 36px auto 24px 0;
+    inset: var(--map-group-title-height, 36px) auto 24px 0;
     width: 8px;
   }
   .mdmark-diagram[data-diagram="map"] .map-group-bar.is-right {
-    inset: 36px 0 24px auto;
+    inset: var(--map-group-title-height, 36px) 0 24px auto;
     width: 8px;
   }
   .mdmark-diagram[data-diagram="map"] .map-group-bar.is-bottom {
@@ -14106,6 +14118,7 @@
     width: 88px;
     color: var(--mdmark-color-muted);
     text-align: center;
+    white-space: pre-line;
   }
   .map-axis-tag {
     width: 72px;
@@ -14122,6 +14135,7 @@
     width: 104px;
     font-size: 12px;
     text-align: center;
+    white-space: pre-line;
   }
   .map-axis-actors {
     display: flex;
@@ -14147,13 +14161,14 @@
     background: var(--mdmark-color-bg-opaque);
     font-size: 12px;
     text-align: center;
+    white-space: pre-line;
   }
   /* 線より長いラベル: 線の横に置き、幅を文字に合わせる（位置はラベルの中心） */
   .map-axis-wire-label[data-beside] {
     width: auto;
     padding: 0 6px;
     transform: translate(-50%, -50%);
-    white-space: nowrap;
+    white-space: pre;
   }
 
   .map-axis-today-label {

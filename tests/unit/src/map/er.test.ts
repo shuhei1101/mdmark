@@ -232,3 +232,89 @@ test("test_parse_er_diagram_when_subgraph_relation", async () => {
     diagram.relations.find((relation) => relation.label === "r3")?.to,
   ).toBe("h");
 });
+
+// 別名・関連・subgraph の改行と、名前のまま残す文字（正常系）
+test("test_parse_er_diagram_when_line_breaks", async () => {
+  // 準備
+  const { parseErDiagram } = await loadEr();
+  const source = [
+    "erDiagram",
+    "  subgraph g [枠の一<br>枠の二]",
+    '    t["名前の一<br>名前の二"] {',
+    '      string 列 "説明の一<br>説明の二"',
+    "    }",
+    "  end",
+    '  "表の一<br>表の二" ||--o{ t : "関連の一<br>関連の二"',
+  ].join("\n");
+  // 実行
+  const er = parseErDiagram(source);
+  // 検証
+  expect(er.problems).toEqual([]);
+  expect(er.tables.map((table) => table.name)).toEqual([
+    "t",
+    "表の一<br>表の二",
+  ]);
+  expect(er.tables[0]?.label).toBe("名前の一\n名前の二");
+  expect(er.tables[0]?.columns[0]?.comment).toBe("説明の一<br>説明の二");
+  expect(er.relations[0]?.label).toBe("関連の一\n関連の二");
+  expect(er.groups[0]?.title).toBe("枠の一\n枠の二");
+});
+
+// 名前に改行を持つテーブル（正常系）
+test("test_er_to_flowchart_when_name_line_breaks", async () => {
+  // 準備
+  const { parseErDiagram, erToFlowchart } = await loadEr();
+  const er = parseErDiagram('erDiagram\n  "表の一<br>表の二"\n');
+  // 実行
+  const chart = erToFlowchart({ er, groups: {} });
+  // 検証
+  expect(chart.nodes[0]).toMatchObject({
+    id: "表の一<br>表の二",
+    label: "表の一\n表の二",
+  });
+});
+
+// 改行を持つ列のコメント（正常系）
+test("test_er_column_notes_when_line_breaks", async () => {
+  // 準備
+  const { erColumnNotes } = await loadEr();
+  const column = (name: string) => ({
+    type: "string",
+    name,
+    keys: [],
+    comment: "説明の一<br>説明の二",
+  });
+  // 実行
+  const notes = erColumnNotes({
+    table: { name: "t", columns: [column("a"), column("b")] },
+    notes: { "t.b": { text: "補足の一\n補足の二" } },
+  });
+  // 検証
+  expect(notes).toEqual({
+    a: "説明の一 説明の二",
+    b: "補足の一\n補足の二",
+  });
+});
+
+// 改行を持つテーブルの名前（正常系）
+test("test_er_overrides_when_name_line_breaks", async () => {
+  // 準備
+  const { parseErDiagram, erOverrides } = await loadEr();
+  const { estimateTextWidth } = await import("../../../../src/map/layout.ts");
+  const columns = "{\n    int id PK\n    string 名前\n  }";
+  const er = parseErDiagram(
+    `erDiagram\n  a["名前の一<br>名前の二"] ${columns}\n  b["名前"] ${columns}\n`,
+  );
+  // 実行
+  const { overrides, heads } = erOverrides({
+    er,
+    collapsed: new Set(),
+    measureText: estimateTextWidth,
+  });
+  // 検証
+  expect(heads).toEqual({ a: 54, b: 36 });
+  expect(
+    (overrides["a"]?.size?.h ?? Number.NaN) -
+      (overrides["b"]?.size?.h ?? Number.NaN),
+  ).toBe(18);
+});

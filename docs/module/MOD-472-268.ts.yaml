@@ -124,7 +124,7 @@ functions:
       | --- | --- |
       | `tree` | `tree` を持つ表は `features` から `sort` を除き、`tree` の無い表の `tree.*` は無い |
       | `header.rows`・`header.columns` | `header.rows` が表の行の数以上・`header.columns` が表の列の数以上なら既定にして警告にする |
-      | 先頭の列の `hidden` | 適用せずに警告にする |
+      | 先頭の列の `hidden` | 適用せずに警告にする。必須の列が先頭にある表は、必須の列を除いた後に先頭になる列（2 列目）も同じ警告にする |
       | `features.{機能}.enabled` が `false` の機能の列の設定 | 適用しない（注記は `takeMarks` が記録する） |
       | `columns.{列名}.sort` | `true` は `features` に `sort` を加え、`sort` の機能を持つ表の `columns.{列名}.sort` を `sorts` に入れる |
       | `columns.{列名}.sort_order` | `sort` の機能を持つ表の組を `sortOrders` に入れる（`features` に `sort` を加えない） |
@@ -216,6 +216,12 @@ functions:
         condition: '`{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}` と、`{"kind": "plain", "columns": {"状態": {"sort_order": {"未着手": 1}}}}`（見出し `名前`・`状態`）'
         mock: なし
         expected: '1 つ目の `sortOrders` が `[{column: 1, order: {"未着手": 1, "完了": 4}}]`、2 つ目の `features` が `sort` を持たず、`sortOrders` が `[]`'
+      - name: test_read_table_spec_when_first_column_after_required_hidden
+        case: 異常
+        summary: 必須の列を除いた後に先頭になる列の hidden を警告にして適用しない
+        condition: 見出しが `必須`・`キー`・`説明` で、`tree.required` が `必須`、`キー` と `説明` に `hidden` を指定する
+        mock: なし
+        expected: '`hide` が `[2]`、`warnings` に `キー`（先頭の列）の項目が 1 件'
     callees:
       - MOD-472-270#functions[readCollapse]
   - name: decorateTables
@@ -244,6 +250,8 @@ functions:
       | `data-merge-columns` | `mergeColumns` |
 
       `filters` の `kind` を持たない列は `defaultFilterKind`（長文の列か）で決めてから `renderTable` の `filters` に指定する。
+
+      `renderTable` に指定する列の位置は、最後に `withoutRequiredColumn` で必須の列を除いた後の位置に変換する。`decorateTreeTable` に指定する表の指定（`TableSpec`）は、必須の列を除く前の位置のままにする。
 
       `rowlink` の表は本文の各行に `rowIdOf` の `id`（`taken` は `env.headings` の ID と前の行の ID）を付けて先頭のセルに行へのリンクを配置し、警告を囲みの頭に差し込む。
       `total` の機能の表は `findUnreadableTotals` で `sum`・`avg` の列の数として読み込めないセルを探し、列と計算ごとに 1 つずつの警告を表の上に差し込む。
@@ -553,6 +561,66 @@ functions:
         mock: なし
         expected: '`手順` の `cells[0].lines` が `["測る", "分ける"]`・`compact` が `false`、`状態` が `["対応中"]`・`true`、`コード` が `["npm run build"]`・`true`、`説明` が `["描画を速くする"]`・`false`'
     status: planned
+  - name: withoutRequiredColumn
+    title: 列の位置を必須の列を除いた後の位置にする
+    kind: 関数
+    container: src/table/table.syntax.ts
+    scope: internal
+    summary: 部品『表』の囲みの引数のうち、列の位置を持つ全ての値を、必須の列を除いた後の位置に変換する。必須の列の値は除く
+    description: |-
+      必須の列より後ろの位置から 1 を引く。必須の列が無い表は、引数をそのまま返却する。
+
+      | 変換する値 | 持ち方 |
+      | --- | --- |
+      | `filters`・`widthRanges`・`totals` | 要素の `column` |
+      | `long`・`hide`・`mergeColumns`・`pin`・`unpin`・`check`・`noSort` | 位置の並び |
+      | `tree` | 位置 1 つ |
+      | `sortOrder` | 位置をキーにした対応 |
+
+      変換した後に先頭になる列の `hidden` は、`readTableSpec` が警告にして `hide` に入れないため、この関数では扱わない。
+    args:
+      - name: params
+        type: '{ options: Parameters<typeof renderTable>[0]; required: number | undefined }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.options
+        type: Parameters<typeof renderTable>[0]
+        required: true
+        description: 必須の列を除く前の位置を持つ、部品『表』の囲みの引数
+      - name: params.required
+        type: number | undefined
+        required: true
+        description: '`TableSpec` の `treeRequired`'
+    returns:
+      type: Parameters<typeof renderTable>[0]
+      description: 必須の列を除いた後の位置を持つ引数
+    refs:
+      - IF-472-34#constraints[階層の表]
+    unit_tests:
+      - name: test_decorate_tables_when_tree_required_before_columns
+        case: 正常
+        summary: 必須の列より後ろの列の全ての設定
+        condition: キー・必須・型・既定・説明の列を持つ `tree.required` の表で、既定に絞り込み・ピン止め、説明に非表示・幅・集計・真偽値の指定を持つ
+        mock: なし
+        expected: 囲みの列の位置を持つ属性が、全て必須の列を除いた後の位置（既定が 2、説明が 3）
+      - name: test_decorate_tables_when_tree_required_first_or_last
+        case: 正常
+        summary: 必須の列が先頭・最後にある表
+        condition: 同じ指定の表で、必須の列を先頭と最後に配置した 2 つ
+        mock: なし
+        expected: 列の位置を持つ属性が 2 つの表で同じ。`data-tree` が `0`
+      - name: test_decorate_tables_when_required_column_has_settings
+        case: 正常
+        summary: 必須の列自体への設定
+        condition: 必須の列に絞り込み・ピン止め・非表示・集計を指定した表
+        mock: なし
+        expected: 必須の列の設定がどの属性にも出ない
+      - name: test_decorate_tables_when_tree_without_required
+        case: 正常
+        summary: '`tree.required` の無い表'
+        condition: 同じ指定で `tree.required` を持たない表
+        mock: なし
+        expected: 列の位置が表の列の位置のまま
 lead: '表のマーカーの種類・機能・絞り込みと表の属性を受け持ち、表の記法や出力する HTML を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -566,3 +634,4 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `TableSpec.sortOrders` | sort・並べ替え・順・order・columns | `TableSpec.sorts` | 別に新規作成する。`sorts` は列に並べ替えのボタンを付けるかの真偽値で、値ごとの番号の組と意味も型も違う |
+    | `withoutRequiredColumn` | 列の位置・必須・required・shift・column | `table-tree.syntax.ts` の `droppedHeadCells`（除く見出しのトークンの位置） | 別途新規作成する。既存はトークンの位置を集める処理で、列の設定の位置を変換する処理は無い |

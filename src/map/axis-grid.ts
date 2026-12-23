@@ -1,3 +1,8 @@
+import {
+  toMultilineLabel,
+  toSingleLineLabel,
+  toWireLabel,
+} from "../shared/label-lines.logic.ts";
 import { type MermaidStyles, readMermaidStyles } from "./mermaid-style.ts";
 import type { MapProblem } from "./spec.ts";
 import { mermaidMainBranchOf } from "./structure.ts";
@@ -77,7 +82,7 @@ export type AxisGridItem = {
   /** タイムラインの出来事の期間の `order` */
   parent: number | undefined;
   detail: AxisGridDetail;
-  /** 補足とマーカーの引数の `focus` が指すキー */
+  /** 補足とマーカーの引数の `focus` が指すキー（ID、無ければ記載したままの表示する文字） */
   key: string;
   /** 状態の保存と描画が項目を区別するキー */
   stateKey: string;
@@ -88,6 +93,8 @@ export type AxisGridSection = {
   /** 記載の順の番号（1 から） */
   order: number;
   label: string;
+  /** 補足とマーカーの引数が指すキー（記載したままの名前） */
+  key: string;
   stateKey: string;
   /** 中の項目の `order`（タイムラインは期間だけ） */
   members: number[];
@@ -156,7 +163,7 @@ type DraftItem = Omit<AxisGridItem, "key" | "stateKey" | "section"> & {
 };
 
 /** 読み取りの途中の section */
-type DraftSection = Omit<AxisGridSection, "stateKey" | "parent"> & {
+type DraftSection = Omit<AxisGridSection, "key" | "stateKey" | "parent"> & {
   parentOrder: number | undefined;
 };
 
@@ -1395,6 +1402,22 @@ const duplicatesOf = (values: string[]): Set<string> => {
 const keyOf = (item: DraftItem): string =>
   item.id ?? (item.label === "" ? `c${String(item.order)}` : item.label);
 
+/** 種類ごとの、項目に出す文字（ガントチャートのタスク名は 1 行で出す） */
+const itemLabelOf = ({
+  kind,
+  label,
+}: {
+  kind: AxisGridKind;
+  label: string;
+}): string =>
+  kind === "gantt" ? toSingleLineLabel(label) : toMultilineLabel(label);
+
+/** commit の札の改行を空白にした、種類に固有の値 */
+const detailOf = (detail: AxisGridDetail): AxisGridDetail =>
+  detail.kind === "gitGraph" && detail.tag !== undefined
+    ? { ...detail, tag: toSingleLineLabel(detail.tag) }
+    : detail;
+
 /** 読み取りの途中の値から、`key`・`stateKey` を決めた読み取り結果を作る */
 const finish = ({
   kind,
@@ -1424,6 +1447,8 @@ const finish = ({
     const shared = item.id === undefined && sameLabels.has(item.label);
     return {
       ...item,
+      label: itemLabelOf({ kind, label: item.label }),
+      detail: detailOf(item.detail),
       section: sectionKey(sectionOrder),
       key,
       stateKey: shared ? `n${String(item.order)}` : key,
@@ -1432,6 +1457,8 @@ const finish = ({
   const sections: AxisGridSection[] = state.sections.map(
     ({ parentOrder, ...section }) => ({
       ...section,
+      label: toSingleLineLabel(section.label),
+      key: section.label,
       stateKey: sectionKey(section.order) ?? section.label,
       parent: sectionKey(parentOrder),
     }),
@@ -1440,16 +1467,21 @@ const finish = ({
     typeof end === "number"
       ? (items[end - 1]?.stateKey ?? "")
       : (items.find((item) => item.id === end)?.stateKey ??
-        sections.find((section) => section.label === end)?.stateKey ??
+        sections.find((section) => section.key === end)?.stateKey ??
         end);
   return {
     ...state.grid,
+    title:
+      state.grid.title === undefined
+        ? undefined
+        : toSingleLineLabel(state.grid.title),
     kind,
     firstWord,
     items,
     sections,
     links: state.links.map((link) => ({
       ...link,
+      label: link.label === undefined ? undefined : toWireLabel(link.label),
       from: stateKeyOf(link.from),
       to: stateKeyOf(link.to),
     })),
@@ -1504,7 +1536,7 @@ export const axisGridItemOf = ({
   if (byId) return { kind: "item", item: byId };
   if (grid.ambiguous.has(key)) return { kind: "ambiguous" };
   const byLabel = grid.items.find(
-    (item) => item.id === undefined && item.label === key && item.label !== "",
+    (item) => item.id === undefined && item.key === key && item.label !== "",
   );
   if (byLabel) return { kind: "item", item: byLabel };
   const byOrder =
@@ -1512,8 +1544,17 @@ export const axisGridItemOf = ({
       ? grid.items.find((item) => `c${String(item.order)}` === key)
       : undefined;
   if (byOrder) return { kind: "item", item: byOrder };
-  const section = grid.sections.find((entry) => entry.label === key);
+  const section = grid.sections.find((entry) => entry.key === key);
   if (section) return { kind: "section", section };
   if (grid.branches.includes(key)) return { kind: "branch", branch: key };
   return { kind: "missing" };
+};
+
+/** Git グラフの commit の丸の下に出す文字（cherry-pick は元の ID、ほかは `id:`、無ければ `msg:`。どれも無ければ空） */
+export const gitCaptionOf = (item: AxisGridItem): string => {
+  const source =
+    item.detail.kind === "gitGraph" ? item.detail.source : undefined;
+  return toMultilineLabel(
+    source === undefined ? (item.id ?? item.label) : `← ${source}`,
+  );
 };

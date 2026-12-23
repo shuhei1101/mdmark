@@ -80,8 +80,24 @@ import {
   TIMELINE_DATA as MAP_TIMELINE_DATA,
   mapRange,
 } from "../../unit/helpers/map.ts";
+import {
+  MAP_LINE_BREAKS,
+  MINDMAP_LINE_BREAKS_DATA,
+} from "../../unit/helpers/map-line-breaks.ts";
 import { recordAt } from "../../value-at.ts";
 import { toRgb } from "../colors.ts";
+import {
+  expectAxisApart,
+  expectFlowApart,
+  expectLineTexts,
+  expectNoBreakTags,
+  expectSequenceApart,
+  type FigureReader,
+  type LineBreakKind,
+  readDrawnTexts,
+  readFigureTexts,
+  readPathPoints,
+} from "../map-lines.ts";
 import { preloadParts } from "../part-modules.ts";
 import { ALIASES, AVOID_DOC_ID, AVOID_INDEX } from "./index-render.ts";
 import {
@@ -105,6 +121,7 @@ import {
   tablesIn,
   withPrintPage,
 } from "./print-tables.ts";
+import { REQUIRED_TREE_HEADS, REQUIRED_TREES } from "./required-trees.ts";
 
 type Built = typeof IndexModule;
 
@@ -35137,13 +35154,11 @@ test("test_normal_when_table_controls_hidden_in_print", async () => {
   });
 });
 
-/** キーと説明を絞り込める、必須の列を指定しない階層の表（説明は `aliases[].id` の行のみが `識別子` を含む）。`extra` の数だけ短い値の列を加える */
+/** キーと説明を絞り込める階層の表（説明は `aliases[].id` の行のみが `識別子` を含む）。`extra` の数だけ短い値の列を加える */
 const filterableTreeMarkdown = (extra: number): string => {
   const [mark = ""] = treeMarkdown({
     top: ', "columns": {"キー": {"filter": {"type": "text"}}, "説明": {"filter": {"type": "text"}}}',
-  })
-    .replace(', "required": {"column": "必須"}', "")
-    .split("\n");
+  }).split("\n");
   const numbers = Array.from({ length: extra }, (...[, index]) => index + 1);
   const rows = TREE_TABLE_ROWS.map((...[row, index]) => {
     const cells = numbers.map((no) => {
@@ -35236,13 +35251,13 @@ test("test_normal_when_filtered_tree_printed", async () => {
     for (const table of tables) {
       filterColumn({ table, column: 0, text: "" });
       treeToggle({ el: table, path: "aliases[]" }).click();
-      filterColumn({ table, column: 4, text: "識別子" });
+      filterColumn({ table, column: 3, text: "識別子" });
       expect(printedTreePaths(table)).toEqual(["empty"]);
     }
     await expectPrinted(["aliases[].id"]);
     // 実行・検証: どの行にも無い単語で絞り込む
     for (const table of tables) {
-      filterColumn({ table, column: 4, text: "どの行にも無い単語" });
+      filterColumn({ table, column: 3, text: "どの行にも無い単語" });
     }
     await expectPrinted(["empty"]);
   });
@@ -35893,3 +35908,466 @@ test("test_normal_when_map_node_label_has_line_breaks", async () => {
     actual.filter((...[value, index]) => value !== expected[index]),
   ).toHaveLength(0);
 });
+
+// 必須の列の位置によらず、列の設定を指定した列に適用し、絞り込みと合計の再計算も正しい列で行う（正常系（必須の列を持つ階層の表で列の設定を使用する））
+test("test_normal_when_tree_required_with_column_settings", async () => {
+  // 準備
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  await page.viewport(1280, 800);
+  try {
+    const el = createElement();
+    // 実行
+    await mountTracked({ el, opts: { markdown: REQUIRED_TREES.join("\n") } });
+    await waitForColumnWidths(el);
+    const tables = [...el.querySelectorAll<HTMLElement>(".mdmark-table")];
+    expect(tables).toHaveLength(3);
+    for (const [index, table] of tables.entries()) {
+      const label = `${String(index + 1)} つ目の表`;
+      const heads = [...table.querySelectorAll<HTMLElement>("thead th")];
+      const names = heads.map(
+        (head) => head.querySelector(".mdmark-th-label")?.textContent,
+      );
+      // 検証: 描いた直後の絞り込み・ピン止め・非表示の列
+      expect(names, label).toEqual(REQUIRED_TREE_HEADS);
+      const namesOf = (selector: string) =>
+        names.filter((...[, at]) => heads[at]?.querySelector(selector));
+      expect(namesOf("button.mdmark-filter"), label).toEqual(["既定"]);
+      expect(namesOf('button.mdmark-pin[aria-pressed="true"]'), label).toEqual([
+        "既定",
+      ]);
+      expect(
+        names.filter((...[, at]) => heads[at]?.hidden),
+        label,
+      ).toEqual(["備考"]);
+      const remarks = columnCells({ el: table, column: 5 });
+      expect(remarks.length, label).toBeGreaterThan(3);
+      expect(
+        remarks.filter((cell) => !cell.hidden),
+        label,
+      ).toEqual([]);
+      // 検証: 合計と幅
+      const total = () =>
+        totalCell({ el: table, kind: "sum", column: 3 }).querySelector(
+          ".mdmark-total-value",
+        )?.textContent;
+      expect(total(), label).toBe("42");
+      const cell = defined(columnCells({ el: table, column: 4 })[2]);
+      const style = getComputedStyle(cell);
+      const size = Number.parseFloat(style.fontSize);
+      const inner =
+        cell.clientWidth -
+        Number.parseFloat(style.paddingLeft) -
+        Number.parseFloat(style.paddingRight);
+      expect(inner, label).toBeGreaterThanOrEqual(size * 20 - 1);
+      expect(inner, label).toBeLessThanOrEqual(size * 24 + 1);
+      // 実行: 既定を false で絞り込む
+      find({
+        type: HTMLButtonElement,
+        el: table,
+        selector: "button.mdmark-filter",
+      }).click();
+      const option = find({
+        type: HTMLInputElement,
+        el: table,
+        selector: '.mdmark-filter-options input[value="false"]',
+      });
+      option.click();
+      // 検証
+      await vi.waitFor(() => {
+        expect(shownTreePaths(table), label).toEqual(["features.html"]);
+        expect(total(), label).toBe("20");
+      });
+    }
+  } finally {
+    await page.viewport(width, height);
+  }
+});
+
+/** 4 種類の型を 1 行ずつ持つ階層の表 */
+const TREE_TYPES_MARKDOWN = [
+  '<!-- table: {"kind": "data", "tree": {"key": {"column": "キー"}, "type": {"column": "型"}}} -->',
+  "",
+  "| キー | 型 | 説明 |",
+  "| --- | --- | --- |",
+  "| table | bool | 表の機能 |",
+  "| html | string | 埋め込んだ HTML |",
+  "| aliases | array | 別名 |",
+  "| theme | object | テーマ |",
+  "",
+  "<!-- /table -->",
+  "",
+].join("\n");
+
+/** 型ごとのキーと色の名前 */
+const TYPE_COLORS = [
+  { type: "bool", path: "table", color: "green" },
+  { type: "string", path: "html", color: "yellow" },
+  { type: "array", path: "aliases", color: "purple" },
+  { type: "object", path: "theme", color: "blue" },
+];
+
+/** 型のバッジのうち、axe-core の `color-contrast` が違反か判定できないとした要素の HTML */
+const badgeContrastIssues = async (el: HTMLElement): Promise<string[]> => {
+  const { default: axe } = await import("axe-core");
+  const result = await axe.run(el, {
+    runOnly: { type: "rule", values: ["color-contrast"] },
+  });
+  expect(
+    result.passes
+      .flatMap((rule) => rule.nodes)
+      .filter((node) => node.html.includes("mdmark-type-badge")),
+  ).toHaveLength(TYPE_COLORS.length);
+  return [...result.violations, ...result.incomplete]
+    .flatMap((rule) => rule.nodes.map((node) => node.html))
+    .filter((html) => html.includes("mdmark-type-badge"));
+};
+
+// 選べるテーマの明るい配色とダークの配色で、行を選んだ後も、型のバッジの文字と背景のコントラストが足りる（正常系（階層の表の型のバッジのコントラスト））
+test("test_normal_when_tree_type_badge_contrast", async () => {
+  for (const colorTheme of [
+    "dev-swiss",
+    "theme-paper",
+    "theme-slate",
+    "theme-contrast",
+  ])
+    for (const colorScheme of ["light", "dark"] as const) {
+      const label = `${colorTheme} ${colorScheme}`;
+      // 準備・実行
+      const el = createElement();
+      const handle = await mountTracked({
+        el,
+        opts: {
+          markdown: TREE_TYPES_MARKDOWN,
+          config: { colorTheme, colorScheme },
+        },
+      });
+      // 検証: 行を選ぶ前
+      expect(await badgeContrastIssues(el), label).toEqual([]);
+      for (const { type, path, color } of TYPE_COLORS) {
+        const badge = find({
+          type: HTMLElement,
+          el,
+          selector: `.mdmark-type-badge[data-type="${type}"]`,
+        });
+        const style = getComputedStyle(badge);
+        const accent = (tone: "text" | "bg") =>
+          resolveColorIn({
+            el,
+            expression: `var(--mdmark-color-accent-${color}-${tone})`,
+          });
+        expect(style.color, `${label} ${type}`).toBe(accent("text"));
+        expect(style.backgroundColor, `${label} ${type}`).toBe(accent("bg"));
+        // 実行・検証: 行を選ぶ
+        const row = treeRow({ el, path });
+        row.click();
+        await vi.waitFor(() => {
+          expect(row.getAttribute("aria-selected")).toBe("true");
+        });
+        expect(await badgeContrastIssues(el), `${label} ${type}`).toEqual([]);
+      }
+      handle.destroy();
+      el.remove();
+    }
+}, 60_000);
+
+/** 構成図の部品で描く、改行を持つ図の種類 */
+const FLOW_LINE_KINDS = [
+  "flowchart",
+  "state",
+  "class",
+  "er",
+  "architecture",
+  "c4-context",
+  "c4-container",
+  "c4-component",
+  "c4-dynamic",
+  "c4-deployment",
+] as const satisfies readonly LineBreakKind[];
+
+/** マインドマップと軸と格子の配置の、改行を持つ図の種類 */
+const AXIS_LINE_KINDS = [
+  "mindmap",
+  "gantt",
+  "timeline",
+  "gitGraph",
+  "journey",
+  "block",
+] as const satisfies readonly LineBreakKind[];
+
+/** 改行を持つ図を種類の順に描き、文字の大きさから配置し直すまで待つ */
+const mountLineBreaks = async (
+  kinds: readonly LineBreakKind[],
+): Promise<{ el: HTMLElement; figures: () => HTMLElement[] }> => {
+  const mounted = await mountMap({
+    markdown: kinds
+      .map((kind) =>
+        mapRange({
+          mermaid: MAP_LINE_BREAKS[kind],
+          ...(kind === "mindmap" ? { data: MINDMAP_LINE_BREAKS_DATA } : {}),
+        }),
+      )
+      .join("\n"),
+  });
+  await vi.waitFor(
+    () => {
+      expect(mounted.figures()).toHaveLength(kinds.length);
+    },
+    { timeout: MAP_WAIT_MS },
+  );
+  await document.fonts.ready;
+  await nextFrames();
+  return mounted;
+};
+
+/** ページの `index` 番目の図を読む関数 */
+const figureReader = (index: number): FigureReader => ({
+  texts: (args) => readDrawnTexts({ index, ...args }),
+  figure: () => readFigureTexts(index),
+  points: (selector) => readPathPoints({ index, selector }),
+});
+
+// 構成図の部品で描く 10 種類の図で、文字を `<br>` の位置で改行し、大きさと位置を行数に合わせ、閉じたグループと一覧では空白にする（正常系（map の構成図の部品で描く図の文字を改行する））
+test("test_normal_when_map_flow_labels_have_line_breaks", async () => {
+  // 準備・実行
+  const { el, figures } = await mountLineBreaks(FLOW_LINE_KINDS);
+  // 検証
+  expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
+  for (const [index, kind] of FLOW_LINE_KINDS.entries()) {
+    const reader = figureReader(index);
+    await vi.waitFor(() => expectLineTexts({ kind, reader }));
+    await expectNoBreakTags({ label: kind, reader });
+    await expectFlowApart({ kind, reader });
+  }
+  const er = itemAt({
+    items: figures(),
+    index: FLOW_LINE_KINDS.indexOf("er"),
+  });
+  expect(
+    [...er.querySelectorAll(".mdmark-hint-tip .mdmark-term-tip-meaning")].map(
+      (meaning) => meaning.textContent,
+    ),
+  ).toEqual(["説明の一 説明の二"]);
+  for (const [index, kind] of FLOW_LINE_KINDS.entries()) {
+    const figure = () => itemAt({ items: figures(), index });
+    const title = find({
+      type: HTMLElement,
+      el: figure(),
+      selector: ".map-group .map-group-title",
+    }).textContent.replaceAll("\n", " ");
+    // 実行: グループを閉じる
+    find({
+      type: HTMLButtonElement,
+      el: figure(),
+      selector: "[data-group-toggle]",
+    }).click();
+    // 検証: 閉じたグループの名前
+    await vi.waitFor(() => {
+      expect(
+        find({
+          type: HTMLElement,
+          el: figure(),
+          selector: ".map-closed-group .map-group-title",
+        }).textContent,
+        kind,
+      ).toBe(title);
+    });
+    const reader = figureReader(index);
+    await expectNoBreakTags({ label: `${kind} 閉じたグループ`, reader });
+    // 実行: 一覧の表示に切り替える
+    find({
+      type: HTMLButtonElement,
+      el: figure(),
+      selector: '[data-tool="list"]',
+    }).click();
+    // 検証: 一覧の項目
+    await vi.waitFor(() => {
+      const names = [
+        ...figure().querySelectorAll('[role="treeitem"] .mdmark-map-list-name'),
+      ].map((name) => name.textContent);
+      const broken = names.filter((name) => /の[一二]/.test(name));
+      expect(broken.length, kind).toBeGreaterThan(1);
+      for (const name of broken)
+        expect(name, kind).toMatch(/^(\S\S)の一 \1の二/);
+    });
+    await expectNoBreakTags({ label: `${kind} 一覧`, reader });
+    const list = find({
+      type: HTMLElement,
+      el: figure(),
+      selector: '[role="tree"]',
+    });
+    expect(list.textContent, kind).not.toContain("\n");
+  }
+}, 60_000);
+
+// シーケンス図の文字を `<br>` の位置で改行し、行の間隔を行数に合わせ、再生の帯と一覧では空白にする（正常系（map のシーケンス図の文字を改行する））
+test("test_normal_when_map_sequence_labels_have_line_breaks", async () => {
+  // 準備・実行
+  const { el, figures } = await mountLineBreaks(["sequence"]);
+  const figure = () => defined(figures()[0]);
+  const reader = figureReader(0);
+  // 検証
+  expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
+  await vi.waitFor(() => expectLineTexts({ kind: "sequence", reader }));
+  await expectNoBreakTags({ label: "sequence", reader });
+  await expectSequenceApart(reader);
+  // 実行: 改行を持つ 2 通目まで再生する
+  pressSegment({ figure: figure(), step: 1 });
+  pressArrow({ figure: figure(), dir: 1 });
+  // 検証: 帯の 1 行目
+  await vi.waitFor(() => {
+    expect(bandStep(figure())).toBe(2);
+    expect(
+      find({ type: Element, el: figure(), selector: ".map-band-title" })
+        .textContent,
+    ).toBe("文字の一 文字の二");
+  });
+  // 実行: 一覧の表示に切り替える
+  find({
+    type: HTMLButtonElement,
+    el: figure(),
+    selector: '[data-tool="list"]',
+  }).click();
+  // 検証: 一覧の項目
+  await vi.waitFor(() => {
+    const names = [
+      ...figure().querySelectorAll('[role="treeitem"] .mdmark-map-list-name'),
+    ].map((name) => name.textContent);
+    expect(names[1]).toBe(
+      "元名の一 元名の二 → 先名の一 先名の二: 文字の一 文字の二",
+    );
+    expect(names[3]).toBe(
+      "元名の一 元名の二 → 元名の一 元名の二: 自分の一 自分の二",
+    );
+  });
+  await expectNoBreakTags({ label: "sequence 一覧", reader });
+});
+
+// マインドマップと軸と格子の配置の 6 種類の図で、文字を `<br>` の位置で改行か空白にし、大きさと間隔を行数に合わせる（正常系（map のマインドマップと軸と格子の配置の図の文字を改行する））
+test("test_normal_when_map_axis_labels_have_line_breaks", async () => {
+  // 準備・実行
+  const { el, figures } = await mountLineBreaks(AXIS_LINE_KINDS);
+  // 検証
+  expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
+  for (const [index, kind] of AXIS_LINE_KINDS.entries()) {
+    const reader = figureReader(index);
+    await vi.waitFor(() => expectLineTexts({ kind, reader }));
+    await expectNoBreakTags({ label: kind, reader });
+    await expectAxisApart({ kind, reader });
+  }
+  // 検証: 記載したままのキーで指定した色
+  const colored = [
+    ...defined(figures()[0]).querySelectorAll<HTMLElement>(
+      ".map-mindmap-filled",
+    ),
+  ];
+  expect(colored.map((item) => item.textContent.trim())).toEqual([
+    "末端の一\n末端の二",
+  ]);
+  expect(getComputedStyle(defined(colored[0])).borderTopColor).toBe(
+    resolveColorIn({
+      el: defined(colored[0]),
+      expression: "var(--mdmark-color-accent-purple-text)",
+    }),
+  );
+  // 実行・検証: section を閉じる
+  for (const kind of ["gantt", "timeline", "journey"] as const) {
+    const index = AXIS_LINE_KINDS.indexOf(kind);
+    const figure = () => itemAt({ items: figures(), index });
+    find({
+      type: HTMLButtonElement,
+      el: figure(),
+      selector: ".map-axis-toggle",
+    }).click();
+    await vi.waitFor(() => {
+      expect(
+        find({
+          type: HTMLButtonElement,
+          el: figure(),
+          selector: ".map-axis-toggle",
+        }).getAttribute("aria-label"),
+        kind,
+      ).toBe("節名の一 節名の二を開く");
+    });
+    expect(
+      find({
+        type: HTMLElement,
+        el: figure(),
+        selector: ".map-axis-frame-title",
+      }).textContent,
+      kind,
+    ).toBe("節名の一 節名の二");
+    await expectNoBreakTags({
+      label: `${kind} 閉じた section`,
+      reader: figureReader(index),
+    });
+  }
+});
+
+/** 要素の中の、改行の記載を持つ箇所から出た文字の、描いた行ごとの文字 */
+const brokenLinesOf = (root: Element): string[][] => {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const parents = new Set<Element>();
+  while (walker.nextNode()) {
+    const { parentElement, textContent } = walker.currentNode;
+    if (parentElement && /の[一二]/.test(textContent ?? ""))
+      parents.add(parentElement);
+  }
+  return [...parents].map(drawnLines);
+};
+
+// 改行を持つ 17 種類の図を SVG と PNG に書き出し、画面と同じ位置で改行する（正常系（改行を持つ map の図を書き出す））
+test("test_normal_when_map_line_breaks_exported", async () => {
+  // 準備
+  const kinds = [...FLOW_LINE_KINDS, "sequence", ...AXIS_LINE_KINDS] as const;
+  const saved = captureMapDownloads();
+  const { el, figures } = await mountLineBreaks(kinds);
+  for (const [index, kind] of kinds.entries()) {
+    const figure = itemAt({ items: figures(), index });
+    // 実行: SVG と PNG を書き出す
+    for (const format of ["svg", "png"]) {
+      await openMapExport(figure);
+      const count = saved.length;
+      await userEvent.click(
+        find({
+          type: Element,
+          el: figure,
+          selector: `[data-export="${format}"]`,
+        }),
+      );
+      await vi.waitFor(
+        () => {
+          expect(saved, `${kind} ${format}`).toHaveLength(count + 1);
+        },
+        { timeout: 5000 },
+      );
+    }
+    // 検証: SVG の文字
+    const [svgFile, pngFile] = saved.slice(-2);
+    const svg = document.importNode(
+      new DOMParser().parseFromString(
+        await defined(svgFile).blob.text(),
+        "image/svg+xml",
+      ).documentElement,
+      true,
+    );
+    expect(svg.textContent, kind).not.toMatch(/<\/?br\s*\/?>/i);
+    el.append(svg);
+    const screen = brokenLinesOf(
+      find({
+        type: HTMLElement,
+        el: figure,
+        selector: ".mdmark-diagram-stage",
+      }),
+    );
+    expect(screen.length, kind).toBeGreaterThan(0);
+    expect(brokenLinesOf(svg), kind).toEqual(screen);
+    svg.remove();
+    // 検証: PNG の大きさ
+    const png = await createImageBitmap(defined(pngFile).blob);
+    expect([png.width, png.height], kind).toEqual([
+      Number(svg.getAttribute("width")) * 2,
+      Number(svg.getAttribute("height")) * 2,
+    ]);
+  }
+}, 120_000);

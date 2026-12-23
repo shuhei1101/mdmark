@@ -289,3 +289,19 @@ test("test_collect_map_structure_when_arrange_not_mindmap", async () => {
   expect(mindmap.problems).toEqual([]);
   expect(mindmap.args.args.arrange).toBe("radial");
 });
+
+// タイトルの改行（正常系）
+test("test_plain_map_source_of_when_title_line_breaks", async () => {
+  // 準備
+  const { plainMapSourceOf } = await loadStructure();
+  const front = "---\ntitle: 図の一<br>図の二\n---";
+  const body = "flowchart LR\n  accTitle: 図の一<BR/>図の二\n  A --> B";
+  // 実行
+  const titled = plainMapSourceOf(`${front}\nflowchart LR\n  A --> B`);
+  const described = plainMapSourceOf(body);
+  // 検証
+  expect(titled?.title).toBe("図の一 図の二");
+  expect(titled?.frontMatter).toBe(front);
+  expect(described?.title).toBe("図の一 図の二");
+  expect(described?.body).toBe(body);
+});

@@ -61,6 +61,7 @@ functions:
       1. 1 行目の図の種類を `kind` にし、行ごとに、`title {文}`・境界の関数（`Enterprise_Boundary`・`System_Boundary`・`Container_Boundary`・`Boundary`）と配置先のノードの関数（`Deployment_Node`・`Node`・`Node_L`・`Node_R`）と `{`・要素の関数（`Person`・`System`・`SystemDb`・`SystemQueue`・`Container`・`ContainerDb`・`ContainerQueue`・`Component`・`ComponentDb`・`ComponentQueue` とその `_Ext`）・関係の関数（`Rel`・`BiRel`・`RelIndex`・`Rel_U`・`Rel_D`・`Rel_L`・`Rel_R` と長い名前）・`}`・`%%`・空の行に分けて読み取る
       2. 関数の引数は `"…"` と識別子をカンマで分けて読み取り、要素は別名・名前・（コンテナ・コンポーネントは技術・）説明、配置先のノードは別名・名前・種類、関係は元・先・ラベル・技術の順にする。`RelIndex` は第 1 引数を捨てて残りを関係と同じに読み取る。`C4Dynamic` の関係に記載順の `index` を振る
          - 読み取れない行・閉じの無い境界と配置先のノード・その図の種類で使用しない関数は `map_invalid` の項目にしてスキップする
+      3. 要素の名前・説明、境界と配置先のノードの名前・種類、要素の技術は `toMultilineLabel`、関係のラベルと技術は `toWireLabel` で改行にし、`title` は `toSingleLineLabel` で空白にする
     unit_tests:
       - name: test_parse_c4_context
         case: 正常
@@ -98,6 +99,16 @@ functions:
         condition: モックの `UNREADABLE`
         mock: なし
         expected: '`map_invalid` が 1 件で、要素 `customer`・`web` と関係 `r1` が読み取れる'
+      - name: test_parse_c4_when_line_breaks
+        case: 正常
+        summary: 名前・説明・技術・関係・境界・タイトルの改行
+        condition: '`title 図の一<br>図の二`・`System_Boundary(b, "境界の一<br>境界の二") {`・`Container(a, "名前の一<br>名前の二", "技術の一<br>技術の二", "説明の一<br>説明の二")`・`Rel(a, c, "関係の一<br>関係の二", "技術の一<br>技術の二")` を持つ `C4Container`'
+        mock: なし
+        expected: '`title` が `図の一 図の二`、ほかの文字が 2 行で、`problems` が空'
+    callees:
+      - MOD-1037-1#functions[toMultilineLabel]
+      - MOD-1037-1#functions[toWireLabel]
+      - MOD-1037-1#functions[toSingleLineLabel]
   - name: c4ToFlowchart
     title: C4図を構成図の入力にする
     kind: 関数
@@ -145,6 +156,19 @@ functions:
         condition: モックの `UNREADABLE`
         mock: なし
         expected: 線が `r1` だけで、読み取れない行の `api` を指す `r2` が無い
+      - name: test_c4_to_flowchart_when_line_breaks
+        case: 正常
+        summary: 改行を持つ関係・配置先・種類の行
+        condition: '`test_parse_c4_when_line_breaks` の図と、同じ書式の文字の `Deployment_Node`・`C4Dynamic` の関係'
+        mock: なし
+        expected: '関係のラベルが `関係の一`・`関係の二 [技術の一`・`技術の二]` の 3 行（`C4Dynamic` は先頭に `1: `）、配置先のタイトルが `配置の一`・`配置の二［技術の一`・`技術の二］` の 3 行、種類の行が `[Container: 技術の一 技術の二]`、`System_Boundary` の `titleSuffix` が `［Software System］`'
+    description: |-
+      要素の種類の行（`[Container: {技術}]`）の技術は `toSingleLineLabel` で 1 行にする。
+      要素の高さの見積もりは、説明を改行の文字で分けた行ごとに `MAP_C4.descriptionChars` 文字で折り返した行の数の和から決める。
+      開いた境界の上書きに、タイトルの後ろの種類の文字（`［Software System］` など）を `titleSuffix` として指定する（タイトルの行の数の計算に使用する）。
+      閉じた境界のノードの大きさは、タイトルを `toSingleLineLabel` で 1 行にした文字から決める
+    callees:
+      - MOD-1037-1#functions[toSingleLineLabel]
 refs:
   - IF-472-35#constraints[map の C4 図]
 lead: 'Mermaid の C4 の 5 種類の図の読み取りと構成図の入力への変換を受け持ち、map の C4 図の読み取りを変えるときに参照する。'

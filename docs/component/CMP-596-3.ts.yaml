@@ -81,6 +81,14 @@ states:
         value: '[{"wire": "r5", "direction": "both"}]'
     notes:
       定義: モックの `DYNAMIC`・`DYNAMIC_DATA`
+  - name: LineBreaks
+    description: '`C4Container` の要素の名前・説明・技術、関係のラベルと技術、境界のタイトルに改行を持つ。名前と説明はどちらも 2 行、関係のラベルは 3 行で、要素は全ての行が入る高さになる。種類の行は、技術の改行の位置を空白にした 1 行で出す'
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `C4Container`
+  - name: DeploymentLineBreaks
+    description: '`C4Deployment` の配置先の名前と技術に改行を持つ。タイトルが 3 行（技術の名前を囲む括弧を含む）で、その下に中の要素が重ならずに並ぶ'
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `C4Deployment`
 lead: map の `C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` を、要素を種類の行・名前・説明を持つノード、境界を破線のグループ、配置先のノードを実線のグループにして構成図の部品の上に描き、外部の要素を灰色の面と種類の行で描き分ける。
 args:
   - name: layout

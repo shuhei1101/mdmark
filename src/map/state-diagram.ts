@@ -1,3 +1,4 @@
+import { toMultilineLabel, toWireLabel } from "../shared/label-lines.logic.ts";
 import type {
   Direction,
   Flowchart,
@@ -109,7 +110,7 @@ const continueNote = ({
   note: StateNote;
   raw: string;
 }): StateNote | undefined => {
-  const text = raw.trim();
+  const text = toMultilineLabel(raw.trim());
   if (text === "end note") return undefined;
   note.text = note.text === "" ? text : `${note.text}\n${text}`;
   return note;
@@ -201,7 +202,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
   const readAlias = ({ text }: { text: string }): boolean => {
     const alias = ALIAS_RE.exec(text);
     if (!alias?.[1] || !alias[2]) return false;
-    ensure(alias[2]).label = alias[1];
+    ensure(alias[2]).label = toMultilineLabel(alias[1]);
     return true;
   };
   /** 分岐の行なら、状態を分岐にする */
@@ -223,7 +224,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     if (!open?.[2]) return false;
     const composite: StateComposite = {
       id: open[2],
-      title: open[1] ?? open[2],
+      title: toMultilineLabel(open[1] ?? open[2]),
       parent: scope(),
       direction: undefined,
     };
@@ -265,7 +266,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     if (!found?.[1] || !found[2]) return false;
     ensure(found[1]);
     const before = descriptions.get(found[1]);
-    const description = found[2].trim();
+    const description = toMultilineLabel(found[2].trim());
     descriptions.set(
       found[1],
       before === undefined ? description : `${before}\n${description}`,
@@ -293,7 +294,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
       id: `n${String(notes.length + 1)}`,
       of: note[2],
       side: note[1] === "left" ? "left" : "right",
-      text: note[3].trim(),
+      text: toMultilineLabel(note[3].trim()),
     });
     return true;
   };
@@ -301,7 +302,7 @@ export const parseStateDiagram = (source: string): StateDiagram => {
   const readMove = ({ text }: { text: string }): boolean => {
     const move = MOVE_RE.exec(text);
     if (!move?.[1] || !move[2]) return false;
-    const label = move[3]?.trim();
+    const label = toWireLabel(move[3]?.trim() ?? "");
     transitions.push({
       id: `t${String(transitions.length + 1)}`,
       from: endpoint({ token: move[1], side: "start" }),
@@ -454,6 +455,10 @@ export const stateToFlowchart = (
   };
 };
 
+/** 同じ状態への遷移のために、状態の上に空ける高さ（ラベルの 2 行目からの高さを含む） */
+const loopSpaceOf = ({ label = "" }: StateTransition): number =>
+  MAP_STATE.loopSpace + (label.split("\n").length - 1) * MAP_STATE.loopLine;
+
 /** 部品『mapの状態遷移図』に指定する形状・同じ状態への遷移と、ノードの大きさ・上に空ける高さの上書き */
 export const statePartInputs = ({
   chart,
@@ -487,11 +492,12 @@ export const statePartInputs = ({
       };
     } else if (kind === STATE_NOTE_CLASS) shapes[node.id] = "note";
   }
-  for (const loop of loops)
-    overrides[loop.from] = {
-      ...overrides[loop.from],
-      above: MAP_STATE.loopSpace,
-    };
+  for (const loop of loops) {
+    // 同じ状態の遷移は、最も行の多いラベルに合わせる
+    const before = overrides[loop.from];
+    const above = Math.max(before?.above ?? 0, loopSpaceOf(loop));
+    overrides[loop.from] = { ...before, above };
+  }
   return {
     shapes,
     loops: loops.map((loop) => ({

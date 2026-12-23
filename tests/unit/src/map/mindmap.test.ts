@@ -134,3 +134,24 @@ test("test_parse_mindmap_when_markdown_string", async () => {
   );
   expect(mindmap.items).toHaveLength(2);
 });
+
+// 改行を持つ項目の名前とキー（正常系）
+test("test_parse_mindmap_when_line_breaks", async () => {
+  // 準備
+  const { parseMindmap, mindmapItemOf } = await loadMindmap();
+  const key = "項目の一<br>項目の二";
+  // 実行
+  const mindmap = parseMindmap(
+    `mindmap\n  根((根の一<br>根の二))\n    ${key}\n`,
+  );
+  // 検証
+  expect(mindmap.items.map((item) => item.label)).toEqual([
+    "根の一\n根の二",
+    "項目の一\n項目の二",
+  ]);
+  expect(mindmap.items[1]).toMatchObject({ key, stateKey: key });
+  expect(mindmapItemOf({ mindmap, key })).toEqual({
+    kind: "found",
+    item: mindmap.items[1],
+  });
+});

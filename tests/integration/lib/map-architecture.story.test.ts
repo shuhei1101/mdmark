@@ -1,6 +1,12 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import {
+  expectFlowApart,
+  expectLineTexts,
+  expectNoBreakTags,
+  figureReaderOf,
+} from "../map-lines.ts";
+import {
   type Box,
   createBrowserHolder,
   expectCountBelowTitle,
@@ -216,4 +222,15 @@ test("test_external_icon", async () => {
   await expect(warning.textContent()).resolves.not.toContain(
     "logos:aws-lambda`",
   );
+});
+
+// service の名前と group のタイトルが 2 行になり、2 行のタイトルの下に service が重ならずに並ぶ（LineBreaks）
+test("test_line_breaks", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "architecture", reader });
+  await expectNoBreakTags({ label: "architecture", reader });
+  await expectFlowApart({ kind: "architecture", reader });
 });

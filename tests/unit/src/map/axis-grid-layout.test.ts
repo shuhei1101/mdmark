@@ -198,3 +198,75 @@ test("test_layout_axis_grid_when_block", async () => {
   ).toMatchObject({ width: openCore.width, height: AXIS_GRID_LAYOUT.row });
   expect(closed.placed("doc")?.x).toBe(open.placed("doc")?.x);
 });
+
+// 改行を持つ期間と出来事（正常系）
+test("test_layout_axis_grid_when_timeline_line_breaks", async () => {
+  // 準備・実行
+  const { placed } = await layOut({
+    kind: "timeline",
+    source: "timeline\n  期間の一<br>期間の二 : 一<br>二<br>三 : 出来事\n",
+  });
+  // 検証
+  expect(present(placed("期間の一\n期間の二")).height).toBe(42);
+  const first = present(placed("一\n二\n三"));
+  expect(first.height).toBe(65);
+  expect(present(placed("出来事")).y).toBeGreaterThan(first.y + first.height);
+});
+
+// 改行を持つ commit の ID（正常系）
+test("test_layout_axis_grid_when_git_graph_line_breaks", async () => {
+  // 準備・実行
+  const { layout } = await layOut({
+    kind: "gitGraph",
+    source:
+      'gitGraph\n  commit id: "印の一<br>印の二"\n  branch dev\n  commit id: "map"\n',
+  });
+  // 検証
+  const [main, dev] = layout.lanes;
+  expect(present(dev).y - present(main).y).toBe(79);
+});
+
+// 改行を持つタスク名（正常系）
+test("test_layout_axis_grid_when_journey_line_breaks", async () => {
+  // 準備・実行
+  const source = (name: string) =>
+    `journey\n  ${name}: 3: 作成者\n  図を書く: 4: 作成者\n`;
+  const two = await layOut({
+    kind: "journey",
+    source: source("記法を<br>調べる"),
+  });
+  const one = await layOut({ kind: "journey", source: source("記法を調べる") });
+  // 検証
+  expect(two.layout.height - one.layout.height).toBe(16);
+  const positions = ({ layout }: typeof one) =>
+    layout.items.map(({ x, y, width, height }) => ({ x, y, width, height }));
+  expect(positions(two)).toEqual(positions(one));
+});
+
+// 改行を持つブロックと線のラベル（正常系）
+test("test_layout_axis_grid_when_block_line_breaks", async () => {
+  // 準備・実行
+  const { placed } = await layOut({
+    kind: "block",
+    source:
+      'block-beta\n  columns 1\n  a["箱の一<br>箱の二"]\n  b["保存先"]\n  a -- "線の一<br>線の二" --> b\n',
+  });
+  // 検証
+  const a = present(placed("a"));
+  expect(a.height).toBe(42);
+  expect(present(placed("b")).y - (a.y + a.height)).toBe(52);
+});
+
+// 改行を持つブロックと同じ行のブロック（正常系）
+test("test_layout_axis_grid_when_block_row_line_breaks", async () => {
+  // 準備・実行
+  const { placed } = await layOut({
+    kind: "block",
+    source:
+      'block-beta\n  columns 2\n  a["箱の一<br>箱の二"] b["隣の箱"]\n  c["下の箱"] d["下の隣"]\n  b --> c\n',
+  });
+  // 検証
+  const [a, b, c, d] = ["a", "b", "c", "d"].map((key) => present(placed(key)));
+  expect([a?.height, b?.height]).toEqual([42, 42]);
+  expect([c?.height, d?.height]).toEqual([32, 32]);
+});

@@ -54,8 +54,8 @@ data_models:
         type: '{ nodes: string[]; wires: string[] } | undefined'
         description: 選択と強調の代わりに残すノードと線（ほかを薄くする）
       - name: nodeParts
-        type: 'Record<string, { head: string; body: string; tips: string }> | undefined'
-        description: ノードの ID ごとに、種類の行の末尾（`head`）とノードの末尾（`body`）へ入れる HTML と、そのツールチップ（ER 図の列の開閉のボタンと列の行）
+        type: 'Record<string, { head: string; body: string; tips: string; nameRow?: number }> | undefined'
+        description: ノードの ID ごとに、種類の行の末尾（`head`）とノードの末尾（`body`）へ入れる HTML と、そのツールチップ（ER 図の列の開閉のボタンと列の行）。`nameRow` はテーブルとクラスの名前の行の高さ（px。ほかのノードは持たない）
       - name: changes
         type: Record<string, "added" | "changed" | "removed"> | undefined
         description: 部品設計『mapの構成図』の `changes`。ノード・グループに class `map-change-{値}` と右上のバッジ `span.mdmark-map-change`（`data-change`、`aria-hidden`）を付け、押せる要素のスクリーンリーダー向けの名前の末尾に「、{変更の名前}」を追加する。線は線の `path` に class `map-change-{値}` を付ける。色・破線・取り消し線は CSS が持ち、`layout` の `color` と種類の色のインラインの値より優先する
@@ -96,6 +96,9 @@ data_models:
       - name: packetStyle
         type: PacketStyle | undefined
         description: '設定の `map.packets`（`{ fill, palette }`。無いときは `{ fill: "tinted", palette: "accent" }`）'
+      - name: headRows
+        type: number | undefined
+        description: '`sequenceRows` の `headRows`（参加者の名前の、2 行目からの行の数）。省くと 0'
   - name: MapBandArgs
     title: 案内の帯の引数
     container: src/map/map.part.ts
@@ -146,6 +149,9 @@ data_models:
       - name: members
         type: 'Array<{ visibility: string; name: string; text: string; method: boolean; isStatic: boolean; isAbstract: boolean; lines: number }>'
         description: メンバー（記載の順）。`lines` はクラスの幅で折り返した行の数（1 以上）
+      - name: head
+        type: number
+        description: 名前の行の高さ（px）
   - name: MapClassEnd
     title: クラス図の関係の端
     container: src/map/map.part.ts
@@ -272,6 +278,31 @@ constants:
     role: 定数
     summary: 引数の `id` を省いた図の番号（ツールチップと矢じりの id の頭）。描く関数は `id` を省いたときにこの値を使用し、シーケンス図は後ろに `-seq` を付ける
     value: '"map"'
+  - name: MAP_STATE
+    title: 状態遷移図のノードの寸法
+    container: src/map/map.part.ts
+    usecase: Mermaidと補足で図を描く
+    role: 定数
+    summary: 部品『mapの状態遷移図』のノードと、同じ状態への遷移の寸法（px）
+    entries:
+      - key: point
+        value: '32'
+        description: 開始・終了の幅と高さ
+      - key: choice
+        value: '40'
+        description: 分岐の幅と高さ
+      - key: loopSpace
+        value: '56'
+        description: 同じ状態への遷移を持つ状態の上に空ける高さ（ラベルが 1 行の場合）
+      - key: loopLine
+        value: '16'
+        description: 同じ状態への遷移のラベルの、2 行目からの 1 行の高さ（`MAP_ER.labelLine` と同じ）
+      - key: forkWidth
+        value: '72'
+        description: 並行の分岐と合流の棒の幅
+      - key: forkHeight
+        value: '10'
+        description: 並行の分岐と合流の棒の高さ
 functions:
   - name: renderMapFlow
     title: mapの構成図のHTML
@@ -327,13 +358,24 @@ functions:
 
       データの印は `resolvePacketMark` で線ごとの見た目を決め（線の番号は `layout.wires` の順、出発点のノードの色は種類の色、無ければ `styles` の枠線の色か塗りの色、色を指定したノードの有無はそのどちらかを持つノードが 1 つでもあるか）、`renderPackets` で描く。データの印の層（`svg.map-packets`）に `data-packet-palette` を `packetStyle.palette` の値で付ける。印の SVG は線の SVG の後、ノードと線のラベルの前に置き、重なりを線 → 印 → ノード → 線のラベルの順にする。
 
-      線のラベルの幅が、ラベルを配置する区間（線の最も長い区間）の長さより長いときは、線に重ねず、横の区間は線の上、縦の区間は線の右に 6px 離して置き、`data-beside` を付ける（線より短いラベルは今のまま）。軸と格子の配置の図の線のラベル（`renderMapAxisGrid`）も同じ置き方にする
+      線のラベルの幅が、ラベルを配置する区間（線の最も長い区間）の長さより長いときは、線に重ねず、横の区間は線の上、縦の区間は線の右に 6px 離して置き、`data-beside` を付ける（線より短いラベルは今のまま）。軸と格子の配置の図の線のラベル（`renderMapAxisGrid`）も同じ置き方にする。ラベルの幅は最も広い行の幅、高さは `wireLabelHeight` にする。
+
+      改行の文字を持つ名前とタイトルは、次のとおり出す。
+
+      | 箇所 | 出し方 |
+      | --- | --- |
+      | ノードの名前・線のラベル・開いたグループのタイトル | 改行の文字のまま出す |
+      | 閉じたグループのタイトル・`aria-label`・`title`・ツールチップの見出しとまとめた線の並び | `toSingleLineLabel` で 1 行にする |
+
+      開いたグループの面に、`layout` の `titleHeight` を `--map-group-title-height` として指定する。改行の文字を持つタイトルに class `is-multiline` を付ける。`nodeParts` の `nameRow` を持つノードには、その高さを `--map-name-row` として指定し、`layout` のノードの `label` が改行の文字を持てば class `map-multiline-name` を付ける
     scope: public
     callees:
       - MOD-747-1#functions[textColorOn]
       - MOD-472-172#functions[renderFlow]
       - MOD-472-370#functions[resolvePacketMark]
       - MOD-472-370#functions[renderPackets]
+      - MOD-472-141#functions[wireLabelHeight]
+      - MOD-1037-1#functions[toSingleLineLabel]
     args:
       - name: args
         type: MapFlowArgs
@@ -493,6 +535,18 @@ functions:
         condition: 部品設計『mapの構成図』の Default と LinkedNode の引数
         mock: なし
         expected: ノードの押せる要素・ノードのリンク・グループのタイトルの行と縁・角・線の押せる帯が `data-drag-owner` を持ち、グループの面は持たない
+      - name: test_render_map_flow_when_line_breaks
+        case: 正常
+        summary: 改行を持つ名前・線のラベル・グループのタイトル
+        condition: 全て 2 行の、説明を持つノード・線のラベル・開いたグループ・閉じたグループ
+        mock: なし
+        expected: 名前・ラベル・開いたグループのタイトルが改行の文字を持ち、グループの面の `--map-group-title-height` が 48px で、タイトルが `is-multiline` を持つ。全ての `aria-label`・ツールチップの見出し・閉じたグループのタイトルは空白
+      - name: test_render_map_flow_when_beside_label_lines
+        case: 正常
+        summary: 線の横に置く、改行を持つラベル
+        condition: 横の区間より長い 2 行のラベルと、最も広い行が区間より短い 2 行のラベル
+        mock: なし
+        expected: 1 つ目の中央が線から 24.25 上、2 つ目は `data-beside` を持たない
   - name: renderMapSequence
     title: mapのシーケンス図のHTML
     kind: 関数
@@ -502,7 +556,7 @@ functions:
     summary: 部品設計『mapのシーケンス図』の HTML。参加者の箱・ライフライン・メッセージの線とラベルを `mdmark-diagram-seq-*` の class で描き、ブロックの枠とタブの開閉と名前のボタン・区間・ノート・活性化の帯・参加者の選択を重ねる
     description: |-
       メッセージの線のデータの印は、`packet.ts` の `resolvePacketMark` で見た目を決めて `renderPackets` で描く。線の番号はメッセージの記載の順（0 から）、線の ID はメッセージの ID（`data-message`）、`colored` は偽（参加者は色を持たない）にし、`packetStyle` の塗り方と色合いを構成図と同じく当てる。データの印の層（`g.map-packets`）に `data-packet-palette` を付ける。
-      寸法は `MAP_SEQ` で決める。参加者の行の背景は、CSS（`src/index.css`）で表示する枠の枠線とツールの行の線の内側に収める。ライフラインごとに、同じ座標の透明な判定の線（`line.map-lifeline-hit[data-lifeline]`。幅と `pointer-events` は CSS で `.map-wire-hit` と同じ）を、メッセージの線より前（下）に描く
+      寸法は `MAP_SEQ` で決める。行の上下の位置は `sequenceRowTops` が返却する位置を使用し、線・ブロックの枠・区切り・ノート・活性化の帯・図の高さを全て同じ位置から求める。参加者の行の高さと最初の行の位置に、`headRows` × 18 を加える。メッセージのラベルは、下端を今の位置に合わせ、増えた行を上へ伸ばす。改行の文字を持つノート・ブロックのタブ・区切りのラベルに class `is-multiline` を付ける。閉じたブロックのタイトルと、`aria-label`・ツールチップの見出しは `toSingleLineLabel` で 1 行にする。参加者の行の背景は、CSS（`src/index.css`）で表示する枠の枠線とツールの行の線の内側に収める。ライフラインごとに、同じ座標の透明な判定の線（`line.map-lifeline-hit[data-lifeline]`。幅と `pointer-events` は CSS で `.map-wire-hit` と同じ）を、メッセージの線より前（下）に描く
     scope: public
     args:
       - name: args
@@ -561,6 +615,15 @@ functions:
         condition: 'メッセージ 3 通を `packets` に指定し、`packetStyle` を `{ fill: "ring", palette: "cool" }` にする'
         mock: なし
         expected: 3 つの `g.map-packet` の `data-shape` が `circle`・`square`・`diamond`、`data-fill` が `ring`、図の要素の `data-packet-palette` が `cool`
+      - name: test_render_map_sequence_when_line_breaks
+        case: 正常
+        summary: 改行を持つ参加者・メッセージ・ノート・ブロック・区切り
+        condition: 全て 2 行の図と、`headRows` 1
+        mock: なし
+        expected: 表示する文字が改行の文字を持ち、`aria-label` は空白。最初の行の位置が 1 行の図より 18 下で、線・枠・活性化の帯が `sequenceRowTops` の位置にある
+    callees:
+      - MOD-472-142#functions[sequenceRowTops]
+      - MOD-1037-1#functions[toSingleLineLabel]
   - name: renderMapErDiagram
     title: mapのER図のHTML
     kind: 関数
@@ -569,14 +632,14 @@ functions:
     role: 処理
     summary: 部品設計『mapのER図』。テーブルのノードに列の行と関連の多重度・ラベルを重ねて描く
     description: |-
-      `renderMapFlow` のテーブルのノードに `renderMapEr` の列の行と開閉のボタンを入れ、`renderMapErMarks` の多重度とラベル、`renderMapErFanouts` の行が増える関連のマーカーを重ねる。
+      `renderMapFlow` のテーブルのノードに `renderMapEr` の列の行と開閉のボタンを入れ、`renderMapErMarks` の多重度とラベル、`renderMapErFanouts` の行が増える関連のマーカーを重ねる。`heads` の値を、`nodeParts` の `nameRow` と `renderMapEr` の `head` に指定する。
       関連の線は設定の線の種類によらず矢じりを持たず（`..` は破線）、テーブルを 1 つ選んだときはその関連と相手のテーブルを `keep` で残す
     scope: public
     args:
       - name: args
-        type: 'MapFlowArgs & { tables: Array<{ name: string; columns: ErColumn[]; notes: Record<string, string> }>; relations: MapErRelation[]; fanouts: MapErFanout[] }'
+        type: 'MapFlowArgs & { tables: Array<{ name: string; columns: ErColumn[]; notes: Record<string, string> }>; relations: MapErRelation[]; heads?: Record<string, number>; fanouts: MapErFanout[] }'
         required: true
-        description: 構成図の部品の引数（`layout` の関連の線は `rewireMapEr` で付け替えた線）と、テーブル・関連・行が増える関連（`{ wire, from, to }`）。`annotations` の `{テーブル}.{列}` のキーの注記は、そのテーブルの `renderMapEr` に列の名前ごとの注記として指定する（`ownerPrefix` は `mdmark-note-owner-{図の通し番号}-`）。`hints` はそのまま各テーブルの `renderMapEr` に指定する
+        description: 構成図の部品の引数（`layout` の関連の線は `rewireMapEr` で付け替えた線）と、テーブル・関連・テーブル名ごとの名前の行の高さ（`erOverrides` の `heads`。無いテーブルは `MAP_ER.head`）・行が増える関連（`{ wire, from, to }`）。`annotations` の `{テーブル}.{列}` のキーの注記は、そのテーブルの `renderMapEr` に列の名前ごとの注記として指定する（`ownerPrefix` は `mdmark-note-owner-{図の通し番号}-`）。`hints` はそのまま各テーブルの `renderMapEr` に指定する
     returns:
       type: MapPart
       description: 図の中身とツールチップの HTML
@@ -599,6 +662,12 @@ functions:
         condition: モックの `ER` を配置して `rewireMapEr` で付け替え、「注文」の列 `状態` に説明を指定し、`hints` を `false` にする
         mock: なし
         expected: 「注文」のノードに `button.map-er-note` が無く、ツールチップに列 `状態` の説明が無い。列の行（`div.map-er-column`）は描かれる
+      - name: test_render_map_er_diagram_when_name_has_term_and_line_break
+        case: 正常
+        summary: 用語と改行を持つテーブルの名前
+        condition: 「注文」のノードの `label` が `注文の一\n注文の二`（`\n` は改行の文字）・`heads` が 54・`terms` に `注文`。「顧客」は改行を持たない
+        mock: なし
+        expected: 「注文」のノードが class `map-multiline-name` と `--map-name-row:54px` を持ち、「顧客」のノードは class を持たない
   - name: rewireMapEr
     title: ER図の関連の端の付け替え
     kind: 関数
@@ -609,9 +678,9 @@ functions:
     scope: public
     args:
       - name: args
-        type: '{ layout: MapLayout; tables: Array<{ name: string; columns: Array<{ name: string }> }>; relations: MapErRelation[]; collapsed: string[]; ends?: Record<string, { from?: string; to?: string }> }'
+        type: '{ layout: MapLayout; tables: Array<{ name: string; columns: Array<{ name: string }> }>; relations: MapErRelation[]; collapsed: string[]; heads?: Record<string, number>; ends?: Record<string, { from?: string; to?: string }> }'
         required: true
-        description: 配置の結果・テーブルの列・関連・列を閉じたテーブル・補足の `layout` の `{関連}.ends`
+        description: 配置の結果・テーブルの列・関連・列を閉じたテーブル・テーブル名ごとの名前の行の高さ（`erOverrides` の `heads`。無いテーブルは `MAP_ER.head`）・補足の `layout` の `{関連}.ends`
     returns:
       type: MapLayout["wires"]
       description: 付け替えた線
@@ -631,6 +700,13 @@ functions:
         condition: モックの `ER` と `ER_DATA` の分類を、`erOverrides` の上書きで配置する
         mock: なし
         expected: 「注文」→「明細」の線の「注文」の側の端が「注文」の左の辺、「明細」の側の端が「明細」の右の辺にあり、どの線の区間も両端以外のテーブルの矩形に入らない
+      - name: test_rewire_map_er_when_heads
+        case: 正常
+        summary: 名前の行が 2 行のテーブル
+        condition: '`heads` が 54 のテーブルの 1 つ目の列につなぐ関連'
+        mock: なし
+        expected: 線の端が、テーブルの上端から 54 + 14 の位置
+    description: 列の行の上下の位置は、`heads` の高さの下から求める
   - name: renderMapErMarks
     title: ER図の多重度とラベルのHTML
     kind: 関数
@@ -647,6 +723,16 @@ functions:
     returns:
       type: string
       description: SVG の HTML
+    description: ラベルは `svgTextLines` で 1 行ずつ並べる。重なりの判定の矩形は、幅を最も長い行の文字数 × `MAP_ER.labelChar`、高さを行の数 × `MAP_ER.labelLine` にする。横の区間のラベルは最後の行を今の位置に合わせて上へ伸ばし、縦の区間のラベルは行の並びの中央を今の位置に合わせる
+    callees:
+      - '#functions[svgTextLines]'
+    unit_tests:
+      - name: test_render_map_er_marks_when_label_lines
+        case: 正常
+        summary: 改行を持つ関連のラベル
+        condition: 同じ区間に重なる、2 行のラベルの関連 2 本
+        mock: なし
+        expected: ラベルごとに `tspan` が 2 つで、2 つのラベルの矩形が重ならない
   - name: renderMapErFanouts
     title: 行が増える関連のマーカーのHTML
     kind: 関数
@@ -718,13 +804,13 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: 部品設計『mapのER図』のテーブルのノードの中身。列ごとにキー・名前・型・説明のボタンの行（テーブル名の行の下 `MAP_ER.head`（36px。テーブル名の行を 1 行にする）から `MAP_ER.row` の高さで並べる）と、テーブル名の行の右端の列の開閉のボタン（`data-node-toggle`。枠線の無い下向きの山形のアイコンだけを持ち、列の数を出さない）を描く。説明のボタンは丸を持たない 14px の i のアイコンで、行の高さの中央に置く
+    summary: 部品設計『mapのER図』のテーブルのノードの中身。列ごとにキー・名前・型・説明のボタンの行（テーブル名の行の下（`head` の高さ。1 行の名前は 36px）から `MAP_ER.row` の高さで並べる）と、テーブル名の行の右端の列の開閉のボタン（`data-node-toggle`。枠線の無い下向きの山形のアイコンだけを持ち、列の数を出さない）を描く。説明のボタンは丸を持たない 14px の i のアイコンで、行の高さの中央に置く
     scope: public
     args:
       - name: table
-        type: '{ name: string; columns: ErColumn[]; notes: Record<string, string>; collapsed: boolean; annotations?: Record<string, Array<{ number: number; html: string }>>; ownerPrefix?: string; hints?: boolean }'
+        type: '{ name: string; columns: ErColumn[]; notes: Record<string, string>; collapsed: boolean; head?: number; annotations?: Record<string, Array<{ number: number; html: string }>>; ownerPrefix?: string; hints?: boolean }'
         required: true
-        description: テーブルと、列ごとの説明（補足の `{テーブル}.{列}` かコメント）と、列を閉じているかと、列の名前ごとの注記（番号の順）と持ち主の `id` の頭。注記を持つ列は、説明を持たなくても説明のボタンを持ち、ボタンに `id="{ownerPrefix}{テーブル}.{列}"`（空白は `_`）を付け、ツールチップの末尾に注記ごとの `注記 {番号}` の区分を出す。ボタンの `aria-label` は、注記だけなら `{列}の注記`、説明と注記なら `{列}の説明と注記`
+        description: テーブルと、列ごとの説明（補足の `{テーブル}.{列}` かコメント）と、列を閉じているかと、名前の行の高さ（`head`。px。省くと `MAP_ER.head`）と、列の名前ごとの注記（番号の順）と持ち主の `id` の頭。注記を持つ列は、説明を持たなくても説明のボタンを持ち、ボタンに `id="{ownerPrefix}{テーブル}.{列}"`（空白は `_`）を付け、ツールチップの末尾に注記ごとの `注記 {番号}` の区分を出す。ボタンの `aria-label` は、注記だけなら `{列}の注記`、説明と注記なら `{列}の説明と注記`
     returns:
       type: '{ toggle: string; columns: string; tips: string }'
       description: 開閉のボタン・列の行・説明のツールチップの HTML
@@ -753,6 +839,15 @@ functions:
         condition: test_render_map_er_when_annotations と同じ引数で、`hints` が `false`
         mock: なし
         expected: 説明のボタン（`button.map-er-note`）が無く、`tips` が空。`注文日` の `div.map-er-column` が `id="mdmark-note-owner-1-注文.注文日"` と `tabindex="-1"` を持つ
+      - name: test_render_map_er_when_name_line_breaks
+        case: 正常
+        summary: 名前に改行を持つテーブル
+        condition: '`name` が `表の一<br>表の二`・`head` が 54 のテーブル'
+        mock: なし
+        expected: 列の行の上端が 54px、開閉のボタンの名前が `表の一 表の二の列を閉じる`、`data-node-toggle` が記載した文字のまま
+    description: 開閉のボタンの名前は、テーブルの名前を `toSingleLineLabel` で 1 行にする
+    callees:
+      - MOD-1037-1#functions[toSingleLineLabel]
   - name: renderMapState
     title: mapの状態遷移図の同じ状態への遷移のHTML
     kind: 関数
@@ -776,6 +871,10 @@ functions:
         condition: '`x: 100`・`y: 50`・`width: 120`・ラベル `保存する`'
         mock: なし
         expected: '`path` の始点が `(220, 64)`、終点が `(160, 50)` で、ラベル `保存する` と `aria-label` を持つ押せる帯がある'
+    description: ラベルは `svgTextLines` で 1 行ずつ並べ、最後の行を今の位置に合わせて上へ伸ばす。`aria-label` のラベルは `toSingleLineLabel` で 1 行にする
+    callees:
+      - '#functions[svgTextLines]'
+      - MOD-1037-1#functions[toSingleLineLabel]
   - name: renderMapClassDiagram
     title: mapのクラス図のHTML
     kind: 関数
@@ -825,7 +924,7 @@ functions:
     usecase: Mermaidと補足で図を描く
     role: 処理
     summary: 部品設計『mapのクラス図』のクラスのノードの中身。属性とメソッドの区画とメンバーの行を描く
-    description: 属性とメソッドの区画（`role="list"`。区切り線で分ける）に、可視性・名前と型・説明のボタンの行（`role="listitem"`。静的は下線、抽象は斜体）を、行ごとに `MAP_CLASS.row` と折り返す行の数（`lines`）の残り × `MAP_CLASS.line` の高さで並べ（メソッドの区画の上端は、属性の行の高さの和で決める）、名前の行（`MAP_CLASS.head` の 36px の 1 行。種類の文字を同じ行の右端に置く）にメンバーの開閉のボタン（`data-node-toggle`。枠線の無い下向きの山形のアイコンだけを持ち、メンバーの数を出さない）を描く
+    description: 属性とメソッドの区画（`role="list"`。区切り線で分ける）に、可視性・名前と型・説明のボタンの行（`role="listitem"`。静的は下線、抽象は斜体）を、行ごとに `MAP_CLASS.row` と折り返す行の数（`lines`）の残り × `MAP_CLASS.line` の高さで並べ（メソッドの区画の上端は、属性の行の高さの和で決める）、名前の行（`node.head` の高さ。1 行の名前は 36px。種類の文字を同じ行の右端に置く）にメンバーの開閉のボタン（`data-node-toggle`。枠線の無い下向きの山形のアイコンだけを持ち、メンバーの数を出さない）を描く
     scope: public
     args:
       - name: item
@@ -848,6 +947,14 @@ functions:
         condition: '`collapsed: true`'
         mock: なし
         expected: 区画が無く、開閉のボタンが文字を持たず、山形のアイコンだけを持って `aria-expanded="false"`
+      - name: test_render_map_class_members_when_line_breaks
+        case: 正常
+        summary: 改行を持つ名前とメンバー
+        condition: '`head` が 54 で、説明を持つ 2 行の属性を 1 つ持つクラス'
+        mock: なし
+        expected: 属性の区画の上端が 54px、メンバーの文字が改行の文字を持ち、ボタンの名前は空白。`data-member` が記載した文字のまま
+    callees:
+      - MOD-1037-1#functions[toSingleLineLabel]
   - name: renderMapClassEnds
     title: クラス図の端の形と多重度のHTML
     kind: 関数
@@ -859,7 +966,8 @@ functions:
       関係の端の形（白抜きの三角・黒と白のひし形・開いた矢じり）と、端の近くの多重度と、両端を除いた最も長い区間の中ほどのラベルの `svg.map-class-ends`。
       形と文字は `aria-hidden` で、`data-wire-mark` に関係の ID を持つ。
       多重度とラベルの重なりは `renderMapErMarks` と同じくずらす。
-      ラベルは、両端を除いた区間を長い順に、区間の中ほど → 4 分の 1 → 4 分の 3 の位置で、縦の区間なら右 → 左、横の区間なら上 → 下を試し、回避する矩形（`layout` のクラス・ノートのノードの矩形と、グループのタイトルの行の矩形（グループの上端から `MAP_LAYOUT.groupTitle` の高さ）、先に配置した多重度・ラベルの文字の矩形）のどれとも重ならない最初の置き場所にする。
+      ラベルは、両端を除いた区間を長い順に、区間の中ほど → 4 分の 1 → 4 分の 3 の位置で、縦の区間なら右 → 左、横の区間なら上 → 下を試し、回避する矩形（`layout` のクラス・ノートのノードの矩形と、グループのタイトルの行の矩形（グループの上端から `titleHeight` の高さ）、先に配置した多重度・ラベルの文字の矩形）のどれとも重ならない最初の置き場所にする。
+      改行を持つラベルは、全て重なる場合に両端の区間も同じ順で試す。
       全て重なるときは、最も長い区間の中ほどから他のラベルと重ならないまで 1 行ずつ下へずらす（今の `placeLabel`）
     scope: public
     args:
@@ -877,6 +985,14 @@ functions:
         condition: 縦の区間の右にノートのノード、左にクラスのノードが接し、中ほどの高さにグループのタイトルの行がある、ラベル「応答の変換」を持つ関係の `layout`
         mock: なし
         expected: ラベルの文字の矩形（文字数 × `MAP_ER.labelChar` の幅）が、どのノードの矩形とタイトルの行の矩形とも重ならず、線のいずれかの区間の周りにある
+      - name: test_render_map_class_ends_when_label_lines
+        case: 正常
+        summary: 改行を持つ関係のラベル
+        condition: 2 行のラベルで、1 行なら収まり 2 行ではノードに重なる置き場所を持つ配置
+        mock: なし
+        expected: '`tspan` が 2 つで、ラベルの矩形がどのノードにも重ならない'
+    callees:
+      - '#functions[svgTextLines]'
   - name: renderMapArchitecture
     title: mapのアーキテクチャ図のHTML
     kind: 関数
@@ -940,6 +1056,7 @@ functions:
     summary: 部品設計『mapのC4図』。要素の説明・外部の要素・境界の枠を加えて描く
     description: |-
       `renderMapFlow` の要素のノードの名前の下に説明（`p.map-c4-description`。中の用語は名前と同じ下線とツールチップ）を入れ、外部の要素のノードに `map-c4-external`（灰色の面）を付け、境界のグループを破線の枠（`.map-c4-boundary`）にしてタイトルの後ろに種類（`［Enterprise］`・`［Software System］`）を付ける。
+      説明の改行の文字はそのまま出し、CSS で改行する。
       `reversed` の線は点の並びを逆にして、矢じりを線の元の側に描く
     scope: public
     callees:
@@ -1006,6 +1123,15 @@ functions:
         condition: '`mode: playback`・`unit: relation`'
         mock: なし
         expected: バーの `aria-label` が `関係` で、矢印のボタンの名前が `前の関係`・`次の関係`
+      - name: test_render_map_band_when_title_line_breaks
+        case: 正常
+        summary: 改行を持つ手順のタイトル
+        condition: 2 行のタイトルと 2 行の説明
+        mock: なし
+        expected: タイトル・区切りの `title`・`aria-valuetext` が 1 行で、説明の改行は残る
+    description: 手順のタイトル（`title`・`titles`）は `toSingleLineLabel` で 1 行にする。説明の文（`text`）の改行は変えない
+    callees:
+      - MOD-1037-1#functions[toSingleLineLabel]
   - name: renderMapMindmap
     title: mapのマインドマップのHTML
     kind: 関数
@@ -1040,7 +1166,7 @@ functions:
       type: MapPart
       description: 図の中身とツールチップの HTML
     process: |-
-      1. 項目の押せる要素は `role="button"`・`tabindex="0"`・`aria-roledescription="項目"` と、名前のスクリーンリーダー向けの名前（選んだ項目は末尾に `（選択中）`）を持つ。選んだ項目は `data-selected` を持つ
+      1. 名前は改行の文字のまま出し、`aria-label`・ツールチップの見出しの名前は `toSingleLineLabel` で 1 行にする。項目の押せる要素は `role="button"`・`tabindex="0"`・`aria-roledescription="項目"` と、名前のスクリーンリーダー向けの名前（選んだ項目は末尾に `（選択中）`）を持つ。選んだ項目は `data-selected` を持つ
       2. 開閉のボタンは `aria-expanded` と、「{名前}の子孫を閉じる」・「{名前}の子孫 {数} 件を開く」の名前を持ち、閉じた項目では子孫の数をバッジに出す
       3. 開閉のボタンと説明のマーカーは押せる要素の兄弟にし、押せる要素の中に入れない
       4. 選んだ項目があれば、根からその項目までの項目と曲線、その項目の子孫を残す。選んでおらず `focus` があれば、強調する項目と根からその項目までの項目と曲線を残す
@@ -1076,8 +1202,16 @@ functions:
         condition: 'Default の引数に、`terms` が `{"体制": "意味"}`'
         mock: なし
         expected: 「体制」の名前の中に `span.mdmark-term` があり、`span.mdmark-diagram-node-hit` の中に無い
+      - name: test_render_map_mindmap_when_line_breaks
+        case: 正常
+        summary: 改行を持つ項目
+        condition: 説明と子を持つ 2 行の項目
+        mock: なし
+        expected: 名前が改行の文字を持ち、全ての `aria-label` は空白
     refs:
       - IF-472-35#constraints[map のマインドマップ]
+    callees:
+      - MOD-1037-1#functions[toSingleLineLabel]
   - name: renderMapAxisGrid
     title: mapの軸と格子の配置の図のHTML
     kind: 関数
@@ -1101,7 +1235,7 @@ functions:
       type: MapPart
       description: 図の中身とツールチップの HTML
     process: |-
-      1. 項目の押せる要素は `role="button"`・`tabindex="0"` と、名前（ガントチャートの棒はタスク名。選んだ項目は末尾に `（選択中）`）のスクリーンリーダー向けの名前を持つ。選んだ項目は `data-selected` を持つ
+      1. 期間・出来事・ジャーニーのタスク名・commit の下の文字（`gitCaptionOf`）・ブロックの名前と線のラベルは、改行の文字のまま出す。線に重ねるラベルは、下端を今の位置に合わせ、増えた行を上へ伸ばす。線の横に配置する改行を持つラベルは、まっすぐ続く区間を 1 つの区間として、その中央に配置する。ブランチの名前・人の名前・`aria-label`・`title`・ツールチップの見出しは `toSingleLineLabel` で 1 行にし、`data-*` 属性は記載した文字のままにする。項目の押せる要素は `role="button"`・`tabindex="0"` と、名前（ガントチャートの棒はタスク名。選んだ項目は末尾に `（選択中）`）のスクリーンリーダー向けの名前を持つ。選んだ項目は `data-selected` を持つ
       2. Git グラフのブランチ名とジャーニーの凡例（図の枠の凡例の行）は `button` で `aria-pressed` と、ブランチ名は `data-map-branch`、凡例は `data-map-actor` にその名前を持つ
       3. 開閉のボタンは `aria-expanded` と「{名前}を開く」「{名前}を閉じる」の名前、中へ入るボタンは「{名前}の中へ入る」の名前を持つ。閉じた項目は 1 行目に名前、2 行目に「（{種類} {数} 件）」を出す
       4. 軸の目盛り・つながりの線・今日の線（`map-axis-today`）・道筋の区切りの `›` は `aria-hidden`、道筋は `aria-label="全体からの道筋"` を持つ
@@ -1138,9 +1272,19 @@ functions:
         condition: 線より長いラベルを持つ `block-beta` の線
         mock: なし
         expected: ラベルが線と矢じりに重ならず、`data-beside` を持つ
+      - name: test_render_map_axis_grid_when_line_breaks
+        case: 正常
+        summary: 改行を持つ 5 種類の図
+        condition: '`test_parse_axis_grid_when_line_breaks` の 5 つの図'
+        mock: なし
+        expected: 改行する文字のみが改行の文字を持ち、ブランチと人の名前・全ての `aria-label`・`title` は空白。`data-map-branch` は記載した文字のまま
     refs:
       - IF-472-35#constraints[map のガントチャート]
       - IF-472-35#constraints[map の section の開閉と中へ入る]
+    callees:
+      - MOD-653-1#functions[gitCaptionOf]
+      - MOD-472-141#functions[wireLabelHeight]
+      - MOD-1037-1#functions[toSingleLineLabel]
   - name: renderMapAxisGridLegend
     title: ジャーニーの人の凡例のHTML
     kind: 関数
@@ -1159,6 +1303,7 @@ functions:
       description: 凡例の `li` の HTML
     refs:
       - IF-472-35#constraints[map のジャーニー]
+    description: 人の名前は `toSingleLineLabel` で 1 行にし、`data-map-actor` は記載した文字のままにする
   - name: mapClassTextWidth
     title: クラス図の文字の幅
     kind: 関数
@@ -1182,6 +1327,7 @@ functions:
         condition: '`検索(a)`'
         mock: なし
         expected: '`charWide × 2 + charNarrow × 3`'
+    description: 改行の文字を持つ文字は、最も広い行の幅を返却する
   - name: mapClassMemberLines
     title: クラス図のメンバーの行の数
     kind: 関数
@@ -1205,19 +1351,26 @@ functions:
         condition: '幅 220 で `数: int` と `検索(絞り込み条件, 期間, 件数, 詳細度, 件数のみ) dict`'
         mock: なし
         expected: 1 と、2 以上
+      - name: test_map_class_member_lines_when_line_breaks
+        case: 正常
+        summary: 改行を持つメンバー
+        condition: 幅 220 で、2 行の短いメンバーと、2 行目が幅を超えるメンバー
+        mock: なし
+        expected: 2 と 3
+    description: 改行の文字で分けた行ごとに折り返した行の数を求め、その和を返却する
   - name: mapClassNodeSize
     title: クラス図のクラスの大きさ
     kind: 関数
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: クラスのノードの幅と高さ。高さは、メンバーを閉じたクラスとメンバーを持たないクラスは `MAP_CLASS.head`、それ以外は `head` と、メンバーごとの `row + (lines - 1) × line` の和と、区切り線 2 本と `foot`
+    summary: クラスのノードの幅と高さ。高さは、メンバーを閉じたクラスとメンバーを持たないクラスは `head`、それ以外は `head` と、メンバーごとの `row + (lines - 1) × line` の和と、区切り線 2 本と `foot`
     scope: public
     args:
       - name: args
-        type: '{ width: number; lines: number[]; collapsed: boolean }'
+        type: '{ width: number; lines: number[]; collapsed: boolean; head?: number }'
         required: true
-        description: クラスの幅、メンバーごとの行の数（属性とメソッドの並び）、メンバーを閉じているか
+        description: クラスの幅、メンバーごとの行の数（属性とメソッドの並び）、メンバーを閉じているか、名前の行の高さ（px。省くと `MAP_CLASS.head`）
     returns:
       type: '{ w: number; h: number }'
       description: ノードの大きさ
@@ -1228,6 +1381,54 @@ functions:
         condition: '`lines` が `[1, 3]` と `[1, 1]`、幅 220'
         mock: なし
         expected: '`[1, 3]` の高さが `[1, 1]` より `MAP_CLASS.line × 2` 大きく、幅がどちらも 220。`collapsed` が `true` なら高さが `MAP_CLASS.head`'
+    description: ER 図の `mapErNodeSize` も同じ `head` を受ける
+  - name: mapNameRowHeight
+    title: 名前の行の高さを決める
+    kind: 関数
+    container: src/map/map.part.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: テーブルとクラスの名前の行の高さを、36 +（行の数 − 1）× 18 で返却する
+    args:
+      - name: lines
+        type: number
+        required: true
+        description: 名前の行の数（`brokenLineCount` の値）
+    returns:
+      type: number
+      description: 名前の行の高さ（px）
+    unit_tests:
+      - name: test_map_name_row_height
+        case: 正常
+        summary: 1 行と 3 行
+        condition: '`1` と `3`'
+        mock: なし
+        expected: 36 と 72
+  - name: svgTextLines
+    title: SVG の文字を行に分ける
+    kind: 関数
+    container: src/map/map.part.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: internal
+    summary: '`text` 要素の中身を返却する。1 行の文字はエスケープした文字のまま、2 行以上の文字は行ごとの `tspan` にする'
+    description: SVG の `text` は改行の文字で改行しないため、行ごとに `x` と `dy`（1 行目は 0、2 行目からは `MAP_ER.labelLine`）を持つ `tspan` にする。ER 図とクラス図の関係のラベルと、同じ状態への遷移のラベルが使用する
+    args:
+      - name: options
+        type: '{ text: string; x: number }'
+        required: true
+        description: 文字と、行の横の位置
+    returns:
+      type: string
+      description: '`text` 要素の中身の HTML'
+    unit_tests:
+      - name: test_render_map_state_when_label_lines
+        case: 正常
+        summary: 改行を持つ同じ状態への遷移のラベル
+        condition: 1 行と 2 行のラベルの同じ状態への遷移
+        mock: なし
+        expected: 1 行は `tspan` を持たず、2 行は `tspan` が 2 つで最後の行の位置が 1 行のラベルと同じ。`aria-label` の改行の位置が空白
 lead: 'map の構成図・シーケンス図・案内のバーの HTML を受け持ち、map の部品が返却する HTML を変えるときに参照する。'
 tags:
   - name: topic:map
@@ -1243,4 +1444,6 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `button.map-mindmap-toggle`（項目の中の開閉のボタン） | 開閉・toggle・disclosure・chevron | 構成図のグループの `button.map-disclosure`・ER 図の `map-er-toggle`・クラス図の `map-class-toggle` | 既存を使用する。アイコンは `map-disclosure` と同じ `iconSvg(expanded ? "chevron-down" : "chevron-right")` を呼ぶ。ボタンの要素は、項目の枠線の内側に配置して枝の色を引き継ぐため、`data-mindmap-toggle` と class を別に持つ |
+    | `mapNameRowHeight` | 名前の行・高さ・head・rowHeight | `MAP_ER.head`・`MAP_CLASS.head`（固定の 36px）・`classRowHeight`（メンバーの行の高さ） | 別途新規作成する。`classRowHeight` は文字の大きさと行の高さが違うメンバーの行の知識で、名前の行と意味が違う |
+    | `svgTextLines` | SVG の文字・tspan・行に分ける | 無し（`tspan` を使用する処理が `src/` に無い） | 別途新規作成する |
     | `span.map-mindmap-count`（閉じた項目の子孫の数のバッジ） | 数・count・badge・閉じた | 構成図の閉じたグループの `span.map-closed-count` | 別に新規作成する。`map-closed-count` は閉じたグループのノードの中の文で、項目の右上に重ねて枝の色の枠線を持つバッジと配置と外観が違う（部品設計の判定と同じ） |

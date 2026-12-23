@@ -1749,3 +1749,19 @@ export const PrintTreeFiltered: Story = {
       '{"heading":"設定の見本","tabs":[{"name":"最小","lines":[{"text":"features:","path":"features"},{"text":"  table: true","path":"features.table"}]},{"name":"エイリアス","lines":[{"text":"aliases:","path":"aliases[]"},{"text":"  - id: terms","path":"aliases[].id"},{"text":"    metadata:","path":"aliases[].metadata"},{"text":"      alias_type:","path":"aliases[].metadata.alias_type"},{"text":"        type: custom","path":"aliases[].metadata.alias_type.type"}]}],"active":0,"hidden":true}',
   },
 };
+
+export const TreeTypes: Story = {
+  name: "TreeTypes",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: "[]",
+    columns: '["キー","型","必須","既定","説明"]',
+    rows: '[["features.table","bool","✓","true","表の機能のオン・オフ"],["features.html","string","","","埋め込んだ HTML の名前"],["aliases","array","","","エイリアスの元の行"],["theme","object","","","テーマの設定"]]',
+    tree: 0,
+    treeType: 1,
+    treeRequired: 2,
+    treeDefault: 3,
+    selectedPath: "features.html",
+  },
+};

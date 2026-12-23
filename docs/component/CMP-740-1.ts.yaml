@@ -83,6 +83,10 @@ states:
     description: 幅 390px。項目の名前・バッジ・種類が折り返し、横にはみ出さない
     notes:
       定義: WithChanges と同じ
+  - name: LineBreaks
+    description: ノードの名前・グループのタイトル・線のラベルに改行を持つ構成図の一覧。項目の名前と出る線の文字は、改行の位置を空白 1 つにして出す
+    notes:
+      定義: 部品設計『mapの構成図』の状態 LabelLineBreaks の構成図
 events:
   - name: 項目を移る
     when: 項目にフォーカスして ↑・↓・Home・End を押す

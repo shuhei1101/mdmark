@@ -464,6 +464,9 @@ files:
   - path: integration/lib/index-render.ts
     description: 索引つきの render の結合テストが使用する索引と参照の表を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:索引, topic:フィクスチャ]
+  - path: integration/lib/required-trees.ts
+    description: 必須の列の位置が違う階層の表の見本を受け持ち、必須の列と列の設定を組み合わせる結合テストの準備を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:テーブル, topic:フィクスチャ]
   - path: integration/lib/print-tables.ts
     description: 印刷の表の結合テストが使用する文書・紙の幅への切り替え・表が紙の幅に収まるかの確認を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:印刷, topic:テーブル, topic:フィクスチャ]
@@ -715,6 +718,9 @@ files:
   - path: integration/plugin.ts
     description: 結合テストで MCP サーバーのツールを呼んで結果を受け取る処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, tool:mcp, tool:claude-code]
+  - path: integration/map-lines.ts
+    description: 改行を持つ map の図の文字を描いた行ごとに読む処理と、図の種類ごとの期待値・重なりとはみ出しの確認を受け持ち、図の文字の改行を確認する結合テストを変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:図, topic:改行]
   - path: integration/story.ts
     description: 結合テストでストーリーを開いて描画を確認する処理と画面の大きさを受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ストーリー, tool:storybook]
@@ -1569,6 +1575,12 @@ files:
     related:
       - to: src/shared/escape.logic.ts
         type: tests
+  - path: unit/src/shared/label-lines.logic.test.ts
+    description: 「図の文字の改行のタグを改行の文字か空白にする処理」を確認する単体テストで、label-lines.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:改行]
+    related:
+      - to: src/shared/label-lines.logic.ts
+        type: tests
   - path: unit/src/figure/figure.part.test.ts
     description: 「図表の番号の renderFigure」を確認する単体テストで、figure.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:図表の番号]
@@ -2358,6 +2370,9 @@ files:
   - path: unit/helpers/map.ts
     description: 単体テストが使用する、map の見本の Mermaid（構成図とシーケンス図）・補足の YAML・設定の map と、範囲の Markdown の組み立てを受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:フィクスチャ]
+  - path: unit/helpers/map-line-breaks.ts
+    description: 単体テスト・結合テスト・ストーリーが使用する、文字に改行を持つ map の図の見本の Mermaid と補足を受け持ち、図の文字の改行を確認するテストの準備を変える際に参照する。
+    tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:図, topic:改行, topic:フィクスチャ]
   - path: unit/src/map/convert.test.ts
     description: 「廃止した flow・sequence の範囲を map の範囲へ書き換える convertRetiredDiagrams」を確認する単体テストで、convert.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:移行]

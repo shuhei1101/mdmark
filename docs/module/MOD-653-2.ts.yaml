@@ -193,9 +193,20 @@ functions:
       4. Git グラフは、ブランチを作った順に上から並べ、commit を記載順に `step` ごとに右へそのブランチの線の上に並べる。分かれる線は元の commit の右から出し、次の commit との中間で曲げる。merge は取り込むブランチの先頭から曲線で合流させる
       5. ジャーニーは、タスクを記載順に `step` ごとに右へ並べ、点数 1〜5 の高さに配置し、隣のタスクを線でつなぐ。閉じた section は点数の平均の高さの項目 1 つにする。人を選んだときはその人のタスクだけをつなぐ線を `lanes` に加える
       6. ブロック図は、`columns` の列の数の格子に記載順に左から右へ並べ、幅の列数分を占め、`space` は空け、列の数を超えると次の行へ移る。入れ子は中の `columns` で格子を再作成する。閉じた入れ子は記載した幅のまま 1 行の高さにし、ほかのブロックの列の位置を変えない。線は両端のブロック（閉じた入れ子の中は入れ子）の辺から辺へ、横か縦に折れる線にする
-      7. section ごとに色の名前を記載順に割り当て、全体を外周の余白 `margin` から始まる座標にずらす
+      7. 改行を持つ文字の行の数（`brokenLineCount`。1 行の幅は `estimateTextWidth`）に合わせて、大きさと間隔を広げる。改行を持たない図の配置は変えない
+
+         | 図 | 広げるもの |
+         | --- | --- |
+         | タイムライン | 期間の高さを、表示する期間の最も多い行の数で `max(row, 17 × 行の数 + 8)` にし、出来事の高さを `max(row × 1.5, 17 × 行の数 + 14)` にして、下の出来事をその分下げる |
+         | Git グラフ | ブランチごとに、その commit の `gitCaptionOf` の文字の最も多い行の数から（行の数 − 1）× 15 を、そのブランチの線の下の間隔に加える。最後のブランチの分は図の高さに加える |
+         | ジャーニー | 図の高さに、タスク名の最も多い行の数から（行の数 − 1）× 16 を加える |
+         | ブロック図 | ブロックの高さを `max(row, 17 × 行の数 + 8)` にし、同じ行のブロック（入れ子を除く）の高さを、その行の最も高いブロックにそろえる。行の間 `rowGap` に、線のラベルの最も多い行の数から（行の数 − 1）× 16 を加える |
+      8. section ごとに色の名前を記載順に割り当て、全体を外周の余白 `margin` から始まる座標にずらす
     callees:
       - MOD-649-2#constants[MINDMAP_BRANCH_COLORS]
+      - MOD-472-141#functions[brokenLineCount]
+      - MOD-472-141#functions[estimateTextWidth]
+      - MOD-653-1#functions[gitCaptionOf]
     unit_tests:
       - name: test_layout_axis_grid_when_gantt
         case: 正常
@@ -233,6 +244,36 @@ functions:
         condition: モックの `BLOCK`、次に `collapsed` に `core`
         mock: なし
         expected: 「利用側のページ」の幅が `cellWidth` の 2 つ分と間、「mdmark」が 2 行目の 1 列目、`core` が 3 列目。閉じたときは `core` の幅が同じで高さが `row`、「文書」の x 座標が閉じる前と同じ
+      - name: test_layout_axis_grid_when_timeline_line_breaks
+        case: 正常
+        summary: 改行を持つ期間と出来事
+        condition: 2 行の期間と、その下に 3 行の出来事と 1 行の出来事を持つタイムライン
+        mock: なし
+        expected: 期間の高さが 42、1 つ目の出来事の高さが 65 で、2 つ目の出来事が 1 つ目の下端より下
+      - name: test_layout_axis_grid_when_git_graph_line_breaks
+        case: 正常
+        summary: 改行を持つ commit の ID
+        condition: 上のブランチに 2 行の `id:` の commit を持つ、2 つのブランチの Git グラフ
+        mock: なし
+        expected: 2 つのブランチの線の間が 79
+      - name: test_layout_axis_grid_when_journey_line_breaks
+        case: 正常
+        summary: 改行を持つタスク名
+        condition: 2 行のタスク名を 1 つ持つジャーニーと、全て 1 行のジャーニー
+        mock: なし
+        expected: 図の高さの差が 16 で、項目の位置が同じ
+      - name: test_layout_axis_grid_when_block_line_breaks
+        case: 正常
+        summary: 改行を持つブロックと線のラベル
+        condition: 2 行のブロックの下の行にブロックを 1 つ持ち、2 つを 2 行のラベルの線でつないだブロック図
+        mock: なし
+        expected: 2 行のブロックの高さが 42、下のブロックとの間が 52
+      - name: test_layout_axis_grid_when_block_row_line_breaks
+        case: 正常
+        summary: 改行を持つブロックと同じ行のブロック
+        condition: 2 列の格子に、2 行の名前のブロックと 1 行の名前のブロックを並べ、下の行に 1 行の名前のブロックを 2 つ持つブロック図
+        mock: なし
+        expected: 上の行の 2 つの高さが 42、下の行の 2 つの高さが 32
     refs:
       - IF-472-35#constraints[map の軸と格子の配置の図の補足]
       - IF-472-35#constraints[map の section の開閉と中へ入る]

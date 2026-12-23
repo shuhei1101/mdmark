@@ -57,3 +57,9 @@ export const Narrow: Story = {
   parameters: { server: { id: "map-er" } },
   args: { frameWidth: "390px" },
 };
+
+export const LineBreaks: Story = {
+  name: "LineBreaks",
+  parameters: { server: { id: "map-er" } },
+  args: { sample: "line-breaks" },
+};

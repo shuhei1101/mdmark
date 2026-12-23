@@ -59,6 +59,11 @@ import {
   MARKDOWN,
   REFERENCES,
 } from "./index-render.ts";
+import {
+  REQUIRED_TREE_HEADS,
+  REQUIRED_TREES,
+  TREE_WITHOUT_REQUIRED,
+} from "./required-trees.ts";
 
 type Built = Pick<typeof IndexModule, "render" | "registerExtension">;
 
@@ -6094,4 +6099,97 @@ test("test_normal_when_data_url_images", async () => {
     expect(tag, text).toBeDefined();
     expect(tag, text).not.toContain("href");
   }
+});
+
+// 必須の列の位置によらず、列の位置を持つ属性を、必須の列を除いた後の位置で出す（正常系（必須の列を持つ階層の表に列の設定を付ける））
+test("test_normal_when_table_tree_required_with_column_settings", async () => {
+  // 準備
+  const render = await loadRender();
+  // 実行
+  const html = render({
+    markdown: [...REQUIRED_TREES, TREE_WITHOUT_REQUIRED].join("\n"),
+  });
+  // 検証
+  const wrappers = startTags({ html, tagName: "div" }).filter((tag) =>
+    tag.includes('class="mdmark-table"'),
+  );
+  const heads = html
+    .split("<thead>")
+    .slice(1)
+    .map((part) =>
+      matches({
+        text: part.slice(0, part.indexOf("</thead>")),
+        pattern: /<th[\s>][\s\S]*?<\/th>/g,
+      }).map(plainText),
+    );
+  expect(wrappers).toHaveLength(4);
+  expect(heads).toHaveLength(4);
+  /** 列の位置を持つ属性の値 */
+  const positionsOf = (tag: string | undefined) =>
+    Object.fromEntries(
+      ["tree", "filter", "pin", "total", "width", "long", "hide"].map(
+        (name) => [
+          name,
+          new RegExp(` data-${name}="([^"]*)"`).exec(tag ?? "")?.[1],
+        ],
+      ),
+    );
+  for (const index of [0, 1, 2]) {
+    const label = `${String(index + 1)} つ目の表`;
+    expect(heads[index], label).toEqual(REQUIRED_TREE_HEADS);
+    expect(positionsOf(wrappers[index]), label).toEqual({
+      tree: "0",
+      filter: "2:select",
+      pin: "2",
+      total: "3:sum",
+      width: "4:20-24",
+      long: "4",
+      hide: "5",
+    });
+  }
+  expect(heads[3]).toContain("必須");
+  expect(positionsOf(wrappers[3])).toEqual({
+    tree: "0",
+    filter: "2:select 3:select",
+    pin: "3",
+    total: "4:sum",
+    width: "5:20-24",
+    long: "5",
+    hide: "6",
+  });
+});
+
+// front matter の title と accTitle の改行の記載を、図の枠のタイトルで空白にする（正常系（範囲の外の map の図のタイトルの改行））
+test("test_normal_when_plain_map_title_has_line_breaks", async () => {
+  // 準備
+  const render = await loadRender();
+  // 実行
+  const html = render({
+    markdown: [
+      "```mermaid",
+      "---",
+      "title: 図の一<br>図の二",
+      "---",
+      "flowchart LR",
+      "  a[送る] --> b[受け取る]",
+      "```",
+      "",
+      "```mermaid",
+      "sequenceDiagram",
+      "  accTitle: 図の一<BR/>図の二",
+      "  a->>b: 送る",
+      "```",
+      "",
+    ].join("\n"),
+  });
+  // 検証
+  const titles = startTags({ html, tagName: "div" })
+    .filter((tag) => tag.includes("data-map-plain"))
+    .map((tag) =>
+      /\sdata-map-args="([^"]*)"/.exec(tag)?.[1]?.replaceAll("&quot;", '"'),
+    );
+  expect(titles).toEqual([
+    '{"title":"図の一 図の二"}',
+    '{"title":"図の一 図の二"}',
+  ]);
 });

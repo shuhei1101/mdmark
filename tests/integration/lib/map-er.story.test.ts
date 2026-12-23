@@ -1,5 +1,12 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { defined } from "../../../src/shared/narrow.logic.ts";
+import {
+  expectFlowApart,
+  expectLineTexts,
+  expectNoBreakTags,
+  figureReaderOf,
+} from "../map-lines.ts";
 import {
   type Box,
   createBrowserHolder,
@@ -517,4 +524,32 @@ test("test_wire_hit_target_size", async () => {
     .locator('.map-wire-hit[data-wire="r2"] .map-wire-hit-segment')
     .count();
   expect(bands).toBeGreaterThan(1);
+});
+
+// テーブル名の行が 2 行の高さになり、列の行がその下から始まり、関連の線の端が列の行の中ほどにつながる（LineBreaks）
+test("test_line_breaks", async () => {
+  // 準備・実行
+  const page = await openEr({ id: "line-breaks" });
+  const reader = figureReaderOf(page);
+  // 検証
+  await expectLineTexts({ kind: "er", reader });
+  await expectNoBreakTags({ label: "er", reader });
+  await expectFlowApart({ kind: "er", reader });
+  await expect(
+    page.locator(".mdmark-hint-tip .mdmark-term-tip-meaning").allTextContents(),
+  ).resolves.toEqual(["説明の一 説明の二"]);
+  // 検証: 改行を持つテーブルの端の高さが、列 id の行の縦の中ほど
+  const row = defined(
+    (
+      await reader.texts({
+        selector: '[data-node="orders"] .map-er-column .map-er-name',
+        holder: { closest: ".map-er-column" },
+      })
+    )[0],
+  ).holder;
+  const wire = defined(
+    (await reader.points("path.mdmark-diagram-wire[data-wire]"))[0],
+  );
+  const end = defined(wire.at(-1));
+  expect(Math.abs(end.y - (row.top + row.bottom) / 2)).toBeLessThan(2);
 });

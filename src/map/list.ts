@@ -1,3 +1,4 @@
+import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
 import type { MapChange } from "./data.ts";
 import type { Flowchart } from "./flowchart.ts";
 import { type MapListItem, renderMapList } from "./list.part.ts";
@@ -31,8 +32,12 @@ export const flowListItems = ({
       .sort((...[a, b]) => firstOf(a) - firstOf(b))
       .map(itemOf);
   const nameOf = new Map<string, string>([
-    ...chart.groups.map((group) => [group.id, group.title] as const),
-    ...chart.nodes.map((node) => [node.id, node.label] as const),
+    ...chart.groups.map(
+      (group) => [group.id, toSingleLineLabel(group.title)] as const,
+    ),
+    ...chart.nodes.map(
+      (node) => [node.id, toSingleLineLabel(node.label)] as const,
+    ),
   ]);
   const order = new Map(
     chart.nodes.map((...[node, index]) => [node.id, index]),
@@ -55,7 +60,7 @@ export const flowListItems = ({
       .filter((edge) => edge.from === id)
       .map(
         (edge) =>
-          `→ ${nameOf.get(edge.to) ?? edge.to}${edge.label === undefined ? "" : `（${edge.label}）`}`,
+          `→ ${nameOf.get(edge.to) ?? edge.to}${edge.label === undefined ? "" : `（${toSingleLineLabel(edge.label)}）`}`,
       );
   const itemOf = (id: string): MapListItem => {
     const isGroup = chart.groups.some((group) => group.id === id);
@@ -80,7 +85,9 @@ export const sequenceListItems = (sequence: Sequence): MapListItem[] => {
   );
   return sequence.messages.map((...[message, index]) => ({
     id: String(index + 1),
-    name: `${labelOf.get(message.from) ?? message.from} → ${labelOf.get(message.to) ?? message.to}: ${message.text}`,
+    name: toSingleLineLabel(
+      `${labelOf.get(message.from) ?? message.from} → ${labelOf.get(message.to) ?? message.to}: ${message.text}`,
+    ),
     out: [],
   }));
 };

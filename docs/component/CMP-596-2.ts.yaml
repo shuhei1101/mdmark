@@ -27,6 +27,10 @@ states:
     description: 幅 390px の置き場所
   - name: ExternalIcon
     description: '`service fn(logos:aws-lambda)[関数]` と `service x(logos:no-such-icon)[外部]` を持つ。`fn` は対応表で対応付けた Lucide のアイコン、`x` は既定のアイコンで描き、図の前に `logos:no-such-icon` を挙げた記載の警告がある'
+  - name: LineBreaks
+    description: service の名前と group のタイトルに改行を持つ。どちらも 2 行で、service は行数の高さになり、2 行のタイトルの下に中の service が重ならずに並ぶ
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `architecture-beta`
 lead: map の `architecture-beta` を、service をアイコンを持つノード、group をアイコンつきのタイトルを持つグループ、junction を小さい点にして構成図の部品の上に描き、線を指定の辺から引く。
 args:
   - name: layout

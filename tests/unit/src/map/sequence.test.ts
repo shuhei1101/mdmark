@@ -177,3 +177,29 @@ test("test_parse_sequence_when_unreadable_statement", async () => {
   expect(sequence.problems[0]?.message).toContain("A -> B");
   expect(sequence.messages.map((item) => item.text)).toEqual(["hi"]);
 });
+
+// 参加者・メッセージ・ノート・ブロック・区切りの改行（正常系）
+test("test_parse_sequence_when_line_breaks", async () => {
+  // 準備
+  const { parseSequence } = await loadSequence();
+  const source = [
+    "sequenceDiagram",
+    "  participant A as 名前の一<br>名前の二",
+    "  A->>B: 文の一 <br> 文の二",
+    "  Note over A: 注の一<br/>注の二",
+    "  alt 条件の一<br>条件の二",
+    "    A->>B: 送る",
+    "  else 別の一<br>別の二",
+    "    B->>A: 返却する",
+    "  end",
+  ].join("\n");
+  // 実行
+  const sequence = parseSequence(source);
+  // 検証
+  expect(sequence.problems).toEqual([]);
+  expect(sequence.participants[0]?.label).toBe("名前の一\n名前の二");
+  expect(sequence.messages[0]?.text).toBe("文の一\n文の二");
+  expect(sequence.notes[0]?.text).toBe("注の一\n注の二");
+  expect(sequence.fragments[0]?.label).toBe("条件の一\n条件の二");
+  expect(sequence.fragments[0]?.sections[1]?.label).toBe("別の一\n別の二");
+});

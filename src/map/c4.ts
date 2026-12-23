@@ -1,3 +1,8 @@
+import {
+  toMultilineLabel,
+  toSingleLineLabel,
+  toWireLabel,
+} from "../shared/label-lines.logic.ts";
 import { entryOf, oneOf } from "../shared/narrow.logic.ts";
 import type { Flowchart, FlowEdge, FlowGroup, FlowNode } from "./flowchart.ts";
 import type { MapOverride } from "./layout.ts";
@@ -95,9 +100,13 @@ export const MAP_C4 = {
 
 /** 要素の大きさの見積もり */
 const elementSize = (element: C4Element): { w: number; h: number } => {
-  const lines = Math.ceil(
-    (element.description?.length ?? 0) / MAP_C4.descriptionChars,
-  );
+  const lines = (element.description ?? "")
+    .split("\n")
+    .reduce(
+      (...[sum, line]) =>
+        sum + Math.ceil(line.length / MAP_C4.descriptionChars),
+      0,
+    );
   return {
     w: MAP_C4.width,
     h: MAP_C4.head + lines * MAP_C4.descriptionLine + MAP_C4.foot,
@@ -183,7 +192,7 @@ const kindLabelOf = (element: C4Element): string | undefined => {
   )
     return undefined;
   const label = C4_LABELS[base].slice(1, -1);
-  return `[${element.external ? "External " : ""}${label}: ${element.technology}]`;
+  return `[${element.external ? "External " : ""}${label}: ${toSingleLineLabel(element.technology)}]`;
 };
 
 /** 境界の関数ごとの種類 */
@@ -271,6 +280,10 @@ type C4Reading = {
 /** 関数の行 1 つ */
 type C4Call = { name: string; values: string[]; open: boolean; line: number };
 
+/** 改行のタグを改行にした引数（省いた引数は `undefined`） */
+const multilineOf = (text: string | undefined): string | undefined =>
+  text === undefined ? undefined : toMultilineLabel(text);
+
 /** 境界の関数なら境界を足し、`{` で開いていれば境界の中に入る。読めた行なら `true` */
 const readBoundary = ({
   reading,
@@ -285,12 +298,12 @@ const readBoundary = ({
     return false;
   const boundary: C4Boundary = {
     id,
-    label: label ?? id,
+    label: toMultilineLabel(label ?? id),
     kind,
     parent: reading.stack.at(-1)?.boundary.id,
   };
   if (kind === "deployment") {
-    boundary.technology = technology;
+    boundary.technology = multilineOf(technology);
     if (call.name === "Node_L") boundary.side = "left";
     if (call.name === "Node_R") boundary.side = "right";
   }
@@ -314,7 +327,7 @@ const readElement = ({
     return false;
   reading.diagram.elements.push({
     id,
-    label: label ?? id,
+    label: toMultilineLabel(label ?? id),
     ...detailsOf({ kind, values: call.values }),
     kind,
     external,
@@ -331,13 +344,17 @@ const detailsOf = ({
   kind: C4ElementKind;
   values: string[];
 }): { description: string | undefined; technology?: string } => {
-  const [, , third, fourth] = values;
+  const [third, fourth] = values.slice(2).map(toMultilineLabel);
   if (!kind.startsWith("container") && !kind.startsWith("component"))
     return { description: third };
   return third === undefined || third === ""
     ? { description: fourth }
     : { description: fourth, technology: third };
 };
+
+/** 線のラベルに出す文字にした引数（省いた引数は `undefined`） */
+const wireTextOf = (text: string | undefined): string | undefined =>
+  text === undefined ? undefined : toWireLabel(text);
 
 /** 関係の関数なら関係を足す。読めた行なら `true` */
 const readRelation = ({
@@ -365,8 +382,8 @@ const readRelation = ({
     id: `r${String(relations.length + 1)}`,
     from,
     to,
-    label,
-    technology,
+    label: wireTextOf(label),
+    technology: wireTextOf(technology),
     both: relation[1] !== undefined,
     direction: relation[2] === undefined ? undefined : DIRECTIONS[relation[2]],
     ...(reading.diagram.kind === "C4Dynamic"
@@ -401,7 +418,7 @@ const readLine = ({
   if (text === "}") return reading.stack.pop() !== undefined;
   const heading = /^title\s+(.+)$/.exec(text);
   if (heading?.[1]) {
-    reading.diagram.title = heading[1].trim();
+    reading.diagram.title = toSingleLineLabel(heading[1].trim());
     return true;
   }
   const call = CALL_RE.exec(text);
@@ -501,12 +518,15 @@ export const c4ToFlowchart = (
       { size: elementSize(element) },
     ]),
   );
-  // 閉じた境界のノードは、種類を含むタイトルと「{数} 件」が収まる大きさにする
+  // 閉じた境界のノードは、種類を含むタイトルと「{数} 件」が収まる大きさにし、開いた境界は、描くときにタイトルの後ろへ付ける種類の文字を行の数の計算に含める
   for (const boundary of diagram.boundaries)
     overrides[boundary.id] = {
       size: mapClosedGroupSize(
-        mapC4BoundaryTitle({ title: boundary.label, kind: boundary.kind }),
+        toSingleLineLabel(
+          mapC4BoundaryTitle({ title: boundary.label, kind: boundary.kind }),
+        ),
       ),
+      titleSuffix: mapC4BoundaryTitle({ title: "", kind: boundary.kind }),
     };
   // 両端が読めた要素か境界の関係だけを線にする（読めない行の要素を指す関係は描かない）
   const ids = new Set([

@@ -255,6 +255,10 @@ import {
   TIMELINE as MAP_TIMELINE,
   TIMELINE_DATA as MAP_TIMELINE_DATA,
 } from "../tests/unit/helpers/map.ts";
+import {
+  FLOW_LABEL_LINE_BREAKS,
+  MAP_LINE_BREAKS,
+} from "../tests/unit/helpers/map-line-breaks.ts";
 import { renderMediaError } from "../vscode/src/webview/shared/lib/media-error.ts";
 
 // 描画のインターフェースを外へ出さないための待受アドレス
@@ -1755,7 +1759,7 @@ const MAP_STATE_WRAPPED = `stateDiagram-v2
   支払い待ち --> [*]
 `;
 
-/** マインドマップの項目の大きさの見積もり（全角 14px・半角 8px の文字幅で、幅 200px までで折り返す） */
+/** マインドマップの項目の大きさの見積もり（全角 14px・半角 8px の文字幅で、改行の文字と幅 200px で折り返す） */
 const mindmapStorySize = ({
   label,
   shape,
@@ -1763,13 +1767,21 @@ const mindmapStorySize = ({
   label: string;
   shape: string;
 }) => {
-  const text = Array.from(label).reduce(
-    (...[sum, char]) => sum + (/[\x20-\x7e]/.test(char) ? 8 : 14),
+  const texts = label
+    .split("\n")
+    .map((line) =>
+      Array.from(line).reduce(
+        (...[sum, char]) => sum + (/[\x20-\x7e]/.test(char) ? 8 : 14),
+        0,
+      ),
+    );
+  const pad = { bang: 48, hexagon: 40, cloud: 32 }[shape] ?? 0;
+  const limit = 200 - 48 - pad;
+  const inner = Math.min(Math.max(...texts), limit);
+  const rows = texts.reduce(
+    (...[sum, text]) => sum + Math.max(1, Math.ceil(text / limit)),
     0,
   );
-  const pad = { bang: 48, hexagon: 40, cloud: 32 }[shape] ?? 0;
-  const inner = Math.min(text, 200 - 48 - pad);
-  const rows = Math.max(1, Math.ceil(text / (200 - 48 - pad)));
   const width = Math.max(72, inner + 60 + pad);
   const height = rows * 20 + 16 + (shape === "bang" ? 24 : 0);
   return shape === "circle"
@@ -1863,6 +1875,11 @@ const C4_SAMPLES: Record<string, { mermaid: string; data: string }> = {
     data: MAP_C4_DYNAMIC_PLAY_DATA,
   },
   deployment: { mermaid: MAP_C4_DEPLOYMENT, data: MAP_C4_DEPLOYMENT_DATA },
+  "line-breaks": { mermaid: MAP_LINE_BREAKS["c4-container"], data: "{}" },
+  "deployment-line-breaks": {
+    mermaid: MAP_LINE_BREAKS["c4-deployment"],
+    data: "{}",
+  },
 };
 
 /** 案内の帯のストーリーの再生の単位（引数に無いか知らない値なら message） */
@@ -1889,11 +1906,17 @@ const mapAxisGridStory = (args: PartArgs): string => {
     ? args["kind"]
     : "gantt";
   const sample = AXIS_GRID_SAMPLES[kind];
-  const grid = parseAxisGrid({ kind, source: sample.source });
+  const broken = args["sample"] === "line-breaks";
+  const grid = parseAxisGrid({
+    kind,
+    source: broken ? MAP_LINE_BREAKS[kind] : sample.source,
+  });
   const { data } = parseMapData(
     kind === "gantt" && args["layout"] === "colored"
       ? MAP_GANTT_LAYOUT_DATA
-      : sample.data,
+      : broken
+        ? "{}"
+        : sample.data,
   );
   const layout = axisGridKeyed({ grid, values: data.layout });
   const colors = Object.fromEntries(
@@ -1991,7 +2014,13 @@ const mapStoryListItems = (list: unknown): MapListItem[] => {
   if (list === "sequence")
     return sequenceListItems(parseSequence(MAP_SEQUENCE));
   const withChanges = list === "changes";
-  const chart = parseFlowchart(withChanges ? MAP_FLOW_CHANGES : MAP_FLOW);
+  const samples: Record<string, string> = {
+    changes: MAP_FLOW_CHANGES,
+    "line-breaks": FLOW_LABEL_LINE_BREAKS,
+  };
+  const chart = parseFlowchart(
+    (typeof list === "string" ? samples[list] : undefined) ?? MAP_FLOW,
+  );
   return flowListItems({
     chart,
     notes: noteTexts(parseMapData(MAP_DATA).data.notes),
@@ -2015,6 +2044,7 @@ const mapFlowStorySource = ({
     wrapped: MAP_FLOW_WRAPPED,
     measured: MAP_FLOW_MEASURED,
     "line-breaks": MAP_FLOW_LINE_BREAKS,
+    "label-line-breaks": FLOW_LABEL_LINE_BREAKS,
     parallel: MAP_FLOW_PARALLEL,
     "shared-side": MAP_FLOW_SHARED_SIDE,
     styled: MAP_FLOW_STYLED,
@@ -2255,6 +2285,7 @@ const SEQUENCE_SOURCES: Record<string, string> = {
   tall: MAP_SEQUENCE_TALL,
   actor: MAP_SEQUENCE_ACTOR,
   self: MAP_SEQUENCE_SELF,
+  "line-breaks": MAP_LINE_BREAKS.sequence,
 };
 
 /** ストーリーの引数 `source` からシーケンス図の見本を選ぶ（知らない値と無いときは既定の見本） */
@@ -2286,6 +2317,7 @@ const mapSequenceStory = (args: PartArgs): string => {
     sequence,
     rows: rows.rows,
     participants: rows.participants,
+    headRows: rows.headRows,
     collapsed,
     entered,
     selected: jsonList(args["selected"]),
@@ -2795,8 +2827,9 @@ const fillStoryCommentRows = ({
 const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "map-flow": mapFlowStories,
   "map-er": (args) => {
-    const er = parseErDiagram(MAP_ER);
-    const { data } = parseMapData(MAP_ER_DATA);
+    const broken = args["sample"] === "line-breaks";
+    const er = parseErDiagram(broken ? MAP_LINE_BREAKS.er : MAP_ER);
+    const { data } = parseMapData(broken ? "{}" : MAP_ER_DATA);
     const collapsed = jsonList(args["collapsed"]);
     const entered =
       typeof args["entered"] === "string" ? args["entered"] : undefined;
@@ -2809,18 +2842,29 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       columns: table.columns,
       notes: erColumnNotes({ table, notes: data.notes }),
     }));
+    const { overrides, heads } = erOverrides({
+      er,
+      collapsed: new Set(collapsed),
+      measureText: estimateTextWidth,
+    });
     const placed = layoutMap({
       chart: erToFlowchart({ er, groups: data.groups }),
       view: { collapsed, entered },
       options: {
-        overrides: erOverrides({ er, collapsed: new Set(collapsed) }),
+        overrides,
         nodeFit: "height",
         measureText: estimateTextWidth,
       },
     });
     const layout = {
       ...placed,
-      wires: rewireMapEr({ layout: placed, tables, relations, collapsed }),
+      wires: rewireMapEr({
+        layout: placed,
+        tables,
+        relations,
+        collapsed,
+        heads,
+      }),
     };
     // 2 つのテーブルを選んだときは、経路のテーブルと関連を強調する（mount の attachMapEr の選び方）
     const path =
@@ -2833,6 +2877,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         : undefined;
     const part = renderMapErDiagram({
       layout,
+      heads,
       kinds: {},
       lines: {
         "-.->": { dash: "dashed", head: "none" },
@@ -2866,6 +2911,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const samples: Record<string, string> = {
       wrapped: MAP_STATE_WRAPPED,
       measured: MAP_STATE_MEASURED,
+      "line-breaks": MAP_LINE_BREAKS.state,
     };
     const sample = samples[textArg(args["sample"])];
     const wrapped = sample !== undefined;
@@ -2909,15 +2955,19 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     return mapFrame({ title: "作業の状態", part, frame: layout });
   },
   "map-class": (args) => {
-    // `sample` が `long` なら長いメンバーとラベルのクラス図、`measured` なら `map.node_fit` が `width` の半角の名前のクラスとノート
-    const long = args["sample"] === "long";
+    // `sample` が `long` なら長いメンバーとラベルのクラス図、`measured` なら `map.node_fit` が `width` の半角の名前のクラスとノート、`line-breaks` なら改行を持つクラス図
     const measured = args["sample"] === "measured";
-    const diagram = parseClassDiagram(
-      measured ? MAP_CLASS_MEASURED : long ? MAP_LONG_CLASS : MAP_CLASS,
-    );
-    const { data } = parseMapData(
-      measured ? "{}" : long ? MAP_LONG_CLASS_DATA : MAP_CLASS_DATA,
-    );
+    const samples: Record<string, { mermaid: string; data: string }> = {
+      long: { mermaid: MAP_LONG_CLASS, data: MAP_LONG_CLASS_DATA },
+      measured: { mermaid: MAP_CLASS_MEASURED, data: "{}" },
+      "line-breaks": { mermaid: MAP_LINE_BREAKS.class, data: "{}" },
+    };
+    const sample = samples[textArg(args["sample"])] ?? {
+      mermaid: MAP_CLASS,
+      data: MAP_CLASS_DATA,
+    };
+    const diagram = parseClassDiagram(sample.mermaid);
+    const { data } = parseMapData(sample.data);
     const nodeFit = measured ? "width" : "height";
     const collapsed = jsonList(args["collapsed"]);
     const entered =
@@ -2983,8 +3033,15 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   "map-architecture": (args) => {
     const external = args["source"] === "external-icon";
-    const diagram = parseArchitecture(external ? MAP_ARCH_EXTERNAL : MAP_ARCH);
-    const { data } = parseMapData(MAP_ARCH_DATA);
+    const broken = args["source"] === "line-breaks";
+    const diagram = parseArchitecture(
+      broken
+        ? MAP_LINE_BREAKS.architecture
+        : external
+          ? MAP_ARCH_EXTERNAL
+          : MAP_ARCH,
+    );
+    const { data } = parseMapData(broken ? "{}" : MAP_ARCH_DATA);
     const collapsed = jsonList(args["collapsed"]);
     const entered =
       typeof args["entered"] === "string" ? args["entered"] : undefined;
@@ -3151,7 +3208,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       args,
     }),
   "map-mindmap": (args) => {
-    const mindmap = parseMindmap(MAP_MINDMAP);
+    const mindmap = parseMindmap(
+      args["sample"] === "line-breaks" ? MAP_LINE_BREAKS.mindmap : MAP_MINDMAP,
+    );
     const { data } = parseMapData(
       args["layout"] === "colored" ? MAP_MINDMAP_LAYOUT_DATA : MAP_MINDMAP_DATA,
     );

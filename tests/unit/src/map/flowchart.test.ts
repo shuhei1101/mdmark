@@ -450,3 +450,31 @@ test("test_split_statements", async () => {
   expect(labeled).toEqual(["A -- x --- B", "C-->D"]);
   expect(sequence).toEqual(["A->>B: x#59; y", "B->>A: ok"]);
 });
+
+// ノード・斜めの辺の形状・線・グループの改行（正常系）
+test("test_parse_flowchart_when_line_breaks", async () => {
+  // 準備
+  const { parseFlowchart } = await loadFlowchart();
+  const source = [
+    "flowchart LR",
+    '  subgraph g["枠の一<br>枠の二"]',
+    '    a["名前の一<BR>名前の二"]',
+    "    b[/名前の一<br />名前の二/]",
+    "  end",
+    "  a -->|線の一 <br> 線の二| b",
+    "  a -- 線の一</br>線の二 --> b",
+  ].join("\n");
+  // 実行
+  const chart = parseFlowchart(source);
+  // 検証
+  expect(chart.problems).toEqual([]);
+  expect(chart.groups.map((group) => group.title)).toEqual(["枠の一\n枠の二"]);
+  expect(chart.nodes.map((node) => node.label)).toEqual([
+    "名前の一\n名前の二",
+    "名前の一\n名前の二",
+  ]);
+  expect(chart.edges.map((edge) => edge.label)).toEqual([
+    "線の一\n線の二",
+    "線の一\n線の二",
+  ]);
+});

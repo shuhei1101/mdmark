@@ -79,6 +79,15 @@ functions:
         condition: '`service fn(logos:aws-lambda)[関数]`・`service x(logos:no-such-icon)[外部]`・`service y(logos:no-such-icon)[外部 2]`'
         mock: なし
         expected: '`map_unknown_icon` が 1 件で `logos:no-such-icon` を含み、`logos:aws-lambda` の項目は無い'
+      - name: test_parse_architecture_when_line_breaks
+        case: 正常
+        summary: group と service の改行
+        condition: '`group g(cloud)[枠の一<br>枠の二]`・`service s(server)[名前の一<br/>名前の二] in g`'
+        mock: なし
+        expected: '`title` と `label` が 2 行で、`problems` が空'
+    description: service の名前と group のタイトルは `toMultilineLabel` で改行にする
+    callees:
+      - MOD-1037-1#functions[toMultilineLabel]
   - name: architectureToFlowchart
     title: アーキテクチャ図を構成図の入力にする
     kind: 関数
@@ -102,6 +111,11 @@ functions:
         condition: モックの `ARCH`
         mock: なし
         expected: '`r3` が `rankless` で、`worker` の上書きが `align: api` と `api` より大きい `order`、`r1` の元が `web`、`hub` の幅と高さが 16'
+    description: |-
+      アイコンを持つ group の上書きに、`titleAside` として 16（アイコン 14px と間 2px）を指定する。
+      閉じた group のノードの大きさは、タイトルを `toSingleLineLabel` で 1 行にした文字から決める
+    callees:
+      - MOD-1037-1#functions[toSingleLineLabel]
 refs:
   - IF-472-35#constraints[map のアーキテクチャ図]
 notes:

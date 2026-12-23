@@ -1,6 +1,7 @@
 import type { ResolvedConfig } from "../config.ts";
 import { attachDiagrams } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
+import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
 import { attachBand, type BandHandle, createFollow } from "./band.ts";
@@ -369,7 +370,9 @@ export const attachMapSequence = ({
         {
           title: message.text,
           text: [
-            `${sequence.participants.find((item) => item.id === message.from)?.label ?? message.from} → ${sequence.participants.find((item) => item.id === message.to)?.label ?? message.to}`,
+            toSingleLineLabel(
+              `${sequence.participants.find((item) => item.id === message.from)?.label ?? message.from} → ${sequence.participants.find((item) => item.id === message.to)?.label ?? message.to}`,
+            ),
             data.notes[String(at + 1)]?.text ?? "",
           ]
             .filter((line) => line !== "")
@@ -435,6 +438,7 @@ export const attachMapSequence = ({
       sequence,
       rows: rows.rows,
       participants: rows.participants,
+      headRows: rows.headRows,
       collapsed: state.collapsed.map(Number),
       entered: state.entered === undefined ? undefined : Number(state.entered),
       selected: state.selected,

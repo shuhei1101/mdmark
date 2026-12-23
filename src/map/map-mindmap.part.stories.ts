@@ -61,3 +61,9 @@ export const Narrow: Story = {
   parameters: { server: { id: "map-mindmap" } },
   args: { frameWidth: "390px" },
 };
+
+export const LineBreaks: Story = {
+  name: "LineBreaks",
+  parameters: { server: { id: "map-mindmap" } },
+  args: { sample: "line-breaks" },
+};
