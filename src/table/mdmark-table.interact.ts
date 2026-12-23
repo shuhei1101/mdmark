@@ -12,6 +12,7 @@ import {
   renderAddRow,
   renderCellEditor,
 } from "./table.part.ts";
+import { cellOfColumn } from "./table-width.interact.ts";
 
 /** セルの編集のイベントの値 */
 export type MdmarkTableCellEditDetail = {
@@ -634,8 +635,9 @@ export const applyCellRenderers = ({
       continue;
     }
     for (const [index, column] of spec.columns.entries()) {
-      const cell = tr.children[index];
-      if (column.render && cell instanceof HTMLTableCellElement) {
+      // 行だけを置き換える表は、読者が並べ替えた順にセルが並ぶ
+      const cell = cellOfColumn({ row: tr, column: index });
+      if (column.render && cell) {
         renderCellContent({
           cell,
           column,

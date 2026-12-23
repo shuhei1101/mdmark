@@ -7,6 +7,7 @@ import { ownedElements } from "../shared/own-scope.interact.ts";
 import { type PartStates, partKey } from "../shared/part-states.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
 import { cellValue, visibleText } from "../shared/text.interact.ts";
+import type { MdmarkTableRowProcessing } from "./mdmark-table.logic.ts";
 import {
   bottomHeadCells,
   columnWidthLimit,
@@ -2933,7 +2934,7 @@ const appTotalOf = ({
   rowProcessing,
   totalRows = 0,
 }: {
-  rowProcessing: "element" | "app" | undefined;
+  rowProcessing: MdmarkTableRowProcessing | undefined;
   totalRows: number | undefined;
 }): number | undefined => (rowProcessing === "app" ? totalRows : undefined);
 
@@ -2955,7 +2956,7 @@ export const attachTables = ({
     /** 1 列の幅の上限を決める、表の見える幅に掛ける割合（既定 `DEFAULT_COLUMN_MAX_RATIO`） */
     columnMaxRatio?: number | undefined;
     /** 並べ替え・絞り込み・ページ分けの担当。`app` は操作で行を変えず、表の状態だけを変えて通知する（既定 `element`） */
-    rowProcessing?: "element" | "app" | undefined;
+    rowProcessing?: MdmarkTableRowProcessing | undefined;
     /** アプリが行を処理する表の、全てのページの行の数 */
     totalRows?: number | undefined;
     /** 階層の表に指定する部品の開閉の記録（省くと記録しない） */

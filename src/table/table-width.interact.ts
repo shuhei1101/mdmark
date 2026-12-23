@@ -310,7 +310,7 @@ const isShownHead = (head: HTMLTableCellElement): boolean =>
   !head.hidden && !head.classList.contains("is-narrow-hidden");
 
 /** 行の元の列の位置のセル（列を並べ替えた後もセルの `data-col` で参照する。無ければ今の並びの位置） */
-const cellOfColumn = ({
+export const cellOfColumn = ({
   row,
   column,
 }: {
