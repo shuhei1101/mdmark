@@ -5932,3 +5932,9 @@ files:
   tags:
   - topic:pr
   - pr:1011
+- path: 1016/README.md
+  name: 'PR #1016 目次と概要'
+  description: 'PR #1016「印刷・PDF で、表を紙の幅に収め、続きの文字を折り返して全て出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1016
