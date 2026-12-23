@@ -6,8 +6,8 @@ use_cases:
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-73.yaml
-    impact: run_only
-    detail: 結合した表の並べ替え・列の表示の切り替え・列の幅の変更と再計算が、今の期待値のまま動くことを確認する
+    impact: changed
+    detail: 横に結合したセルを持つ表で、列を隠す・並べ替える・両方を併用しても、値がその列の位置に表示され、元に戻すと元の結合に戻ることを追加する。列の幅の変更と再計算は、今の期待値のまま動くことを確認する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-8.yaml
@@ -45,3 +45,6 @@ scope_out:
   - item: '`src/files.yaml` の `table-print.logic.ts` の行を YAML として読み取れない不具合の修正'
     reason: '`src/` の文書が project-index で配信されない不具合で、表と図の表示の要望に含まれないため'
     plan: '#1023'
+  - item: 狭い幅で隠す列（`hideMaxWidth`）と、`<<` で結合したセルの組み合わせ
+    reason: '`hideMaxWidth` は表のカスタム要素のみの指定で、`<<` の結合は Markdown の表のみで付くため、併用されない'
+    plan: none
