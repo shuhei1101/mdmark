@@ -99,6 +99,7 @@ notes:
     | `toWireLabel` | 空白・ラベル・label | 無し | 別途新規作成する |
 tags:
   - name: topic:map
+    main: true
   - name: topic:図
   - name: topic:改行
   - name: action:変換
