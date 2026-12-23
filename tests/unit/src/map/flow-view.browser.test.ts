@@ -828,6 +828,25 @@ test("test_attach_map_flow_when_name_wraps_more_lines", async () => {
   expect(boxOf("b").lines).toBe(2);
 });
 
+// 名前の要素が 1 行より高く伸びても、名前が 1 行のノードを高くしない（正常系）
+test("test_attach_map_flow_when_name_element_stretched", async () => {
+  // 準備
+  const style = document.createElement("style");
+  style.textContent = ".mdmark-diagram-node-name { min-height: 36px; }";
+  document.head.append(style);
+  onTestFinished(() => {
+    style.remove();
+  });
+  // 実行
+  const { root } = await setUpMeasured('flowchart LR\n  a["短い名前"]\n');
+  // 検証
+  const { leafHeight } = await loadLayout();
+  expect(
+    root.querySelector<HTMLElement>('.mdmark-diagram-node[data-node="a"]')
+      ?.offsetHeight,
+  ).toBe(leafHeight(1));
+});
+
 // 最初の種類が pill でないノードは pill の左の余白で見積もらない（正常系）
 test("test_attach_map_flow_when_first_kind_not_pill", async () => {
   // 準備・実行（both は種類 step・outside の順に持ち、step の形状で描く）
