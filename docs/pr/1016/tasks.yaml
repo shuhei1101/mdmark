@@ -1,0 +1,82 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-23T02:42:58.914208+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 対象のシナリオ（SC-472-58）・インターフェース定義（IF-472-35）・モジュール構成（MOD-472-170）が既にある
+    updated_by: planner
+    updated_at: '2026-12-23T02:42:58.914208+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めの依頼ではない
+    updated_by: planner
+    updated_at: '2026-12-23T02:42:58.914208+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 印刷の CSS の上書きで紙の幅に収まることを、起点 Issue の受付判断で測定済み
+    updated_by: planner
+    updated_at: '2026-12-23T02:42:58.914208+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 印刷の表示の修正で、ユースケースの連鎖は変わらない
+    updated_by: planner
+    updated_at: '2026-12-23T02:42:58.914208+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: デザイン方針（docs/design-policy.md）があり、外観の方向を変えない
+    updated_by: planner
+    updated_at: '2026-12-23T02:42:58.914208+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の追加・削除と画面遷移の変更が無い
+    updated_by: planner
+    updated_at: '2026-12-23T02:42:58.914208+00:00'
+  - process: 単一ユースケース設計
+    status: todo
+  - process: モック作成
+    status: todo
+    note: 列の多い表の収め方のみに決める余地があるため、印刷の表示のモックを作る
+  - process: データ設計
+    status: skipped
+    reason: データの構造は変えない
+    updated_by: planner
+    updated_at: '2026-12-23T02:42:58.914208+00:00'
+  - process: インターフェース定義設計
+    status: todo
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP サーバーを変えない
+    updated_by: planner
+    updated_at: '2026-12-23T02:42:58.914208+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM を呼び出さない
+    updated_by: planner
+    updated_at: '2026-12-23T02:42:58.914208+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM を呼び出さない
+    updated_by: planner
+    updated_at: '2026-12-23T02:42:58.914208+00:00'
+  - process: 部品設計
+    status: todo
+    note: 部品設計『表』（CMP-472-61）に、印刷での列の幅と列の多い表の収め方を追加する
+  - process: 画面設計
+    status: skipped
+    reason: Markdown 本文の表の印刷の表示のみが変わり、UI 項目と操作は変わらない
+    updated_by: planner
+    updated_at: '2026-12-23T02:42:58.914208+00:00'
+  - process: モジュール構成設計
+    status: todo
+  - process: ドキュメント修正
+    status: todo
+    note: API.mark.md の再生成と、ガイド『印刷する』の修正（列の多い表の収め方が記載と変わる場合のみ）
+  - process: 単体テスト作成
+    status: todo
+  - process: 実装
+    status: todo
+  - process: 結合テスト作成
+    status: todo
