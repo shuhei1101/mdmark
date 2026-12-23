@@ -63,3 +63,9 @@ export const LineBreaks: Story = {
   parameters: { server: { id: "map-er" } },
   args: { sample: "line-breaks" },
 };
+
+export const SubgraphCollapsed: Story = {
+  name: "SubgraphCollapsed",
+  parameters: { server: { id: "map-er" } },
+  args: { sample: "subgraph", collapsed: '["外の枠"]' },
+};

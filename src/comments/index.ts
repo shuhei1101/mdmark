@@ -4,7 +4,7 @@ import {
   draftFromRange,
   locateComments,
 } from "./anchor.ts";
-import { attachCommentActions } from "./bubble.ts";
+import { attachCommentActions, type CommentActions } from "./bubble.ts";
 import {
   COMMENT_HINT_ID,
   COMMENT_MESSAGES,
@@ -16,6 +16,7 @@ import {
   renderSelectionActions,
 } from "./comment.part.ts";
 import { attachMarginMarkers } from "./margin.ts";
+import { attachOutsidePress } from "./outside-press.ts";
 import {
   isComment,
   type MdmarkComment,
@@ -74,7 +75,7 @@ const COMMENT_BLOCKS = "p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote";
 /** 入力欄を開いている間の選んだ文字に適用する Custom Highlight の名前（CSS の `::highlight()` と統一する） */
 const PENDING_HIGHLIGHT = "mdmark-comment-pending";
 
-/** 本文がある入力欄を閉じるときの `window.confirm` の文 */
+/** 記載した本文がある入力欄か、書き換えた編集欄を閉じるときの `window.confirm` の文 */
 const DISCARD_MESSAGE = "記載したコメントを捨てて閉じますか？";
 
 /** ボタン・入力欄・吹き出しを箇所から離す幅（px） */
@@ -136,8 +137,18 @@ type OpenPopover = {
   kind: "form" | "bubble";
   /** 元の箇所の矩形を返却する（スクロールや幅の変化で付いていくのに使用する） */
   anchor: () => DOMRect;
-  /** 閉じたらフォーカスを戻す先 */
+  /** 開いた元の要素（入力欄はボタン、吹き出しはマーカー） */
   returnTo: HTMLElement;
+  /** 閉じた後に、開いた元へフォーカスを戻す */
+  returnFocus: () => void;
+  /** 入力欄の保存を待っているか */
+  saving: boolean;
+};
+
+/** 要素をフォーカスできるようにして、スクロールせずにフォーカスを移す */
+const focusBlock = (block: HTMLElement | null | undefined): void => {
+  block?.setAttribute("tabindex", "-1");
+  block?.focus({ preventScroll: true });
 };
 
 /** 今の選びの範囲と、その範囲にコメントを付けられるブロック。選びが無い・空・付けられないときは無い */
@@ -449,10 +460,7 @@ export const attachComments = async ({
       const block = mark.parentElement?.closest<HTMLElement>(COMMENT_BLOCKS);
       marked.delete(mark);
       mark.replaceWith(...mark.childNodes);
-      if (wasOpen && block) {
-        block.setAttribute("tabindex", "-1");
-        block.focus({ preventScroll: true });
-      }
+      if (wasOpen) focusBlock(block);
     }
     root.normalize();
     return remains;
@@ -477,7 +485,7 @@ export const attachComments = async ({
   const marked = new Map<HTMLElement, MdmarkComment[]>();
   let open: OpenPopover | undefined;
   // 開いている吹き出しの修正と削除の操作
-  let actions: { cancel: () => boolean } | undefined;
+  let actions: CommentActions | undefined;
   let pending: Range | undefined;
   // onQuote に渡した範囲。同じ範囲を選んでいる間はボタンを出し直さない
   let quoted: Range | undefined;
@@ -641,13 +649,30 @@ export const attachComments = async ({
   };
 
   // ─── 入力欄と吹き出しの閉じ方 ───
-  /** 入力欄を閉じる。本文があるときは捨ててよいかを確認し、閉じたら真を返却する */
+  /** 記載した本文を破棄してよいかを確認する */
+  const confirmDiscard = (): boolean => window.confirm(DISCARD_MESSAGE);
+  /** 開いている入力欄か吹き出しの状態（保存・修正・削除を待つ間・記載した本文がある・どちらでもない） */
+  const openState = (): ReturnType<CommentActions["state"]> => {
+    if (open?.kind !== "form") return actions?.state() ?? "clean";
+    if (open.saving) return "busy";
+    const body = open.element.querySelector("textarea")?.value.trim() ?? "";
+    return body === "" ? "clean" : "dirty";
+  };
+  /** 入力欄か吹き出しを閉じてよいか。記載した本文を破棄しないなら、本文の欄へフォーカスを移す */
+  const canLeave = (): boolean => {
+    if (open?.kind !== "form") return actions?.canLeave() ?? true;
+    const state = openState();
+    if (state !== "dirty") return state === "clean";
+    if (confirmDiscard()) return true;
+    open.element.querySelector("textarea")?.focus();
+    return false;
+  };
+  /** 入力欄を閉じる。`force` が偽なら、閉じてよいかを確認してから閉じる。閉じたら真を返却する */
   const closeForm = (force: boolean): boolean => {
     if (open?.kind !== "form") {
       return true;
     }
-    const field = open.element.querySelector("textarea");
-    if (!force && field?.value.trim() && !window.confirm(DISCARD_MESSAGE)) {
+    if (!force && !canLeave()) {
       return false;
     }
     open.element.remove();
@@ -657,18 +682,18 @@ export const attachComments = async ({
     }
     return true;
   };
-  /** 吹き出しを閉じる。`returnFocus` が真ならマーカーへフォーカスを戻す */
+  /** 吹き出しを閉じる。`returnFocus` が真なら開いた元へフォーカスを戻す */
   const closeBubble = (returnFocus: boolean): void => {
     if (open?.kind !== "bubble") {
       return;
     }
-    const { element, returnTo } = open;
+    const { element, returnTo, returnFocus: focusOrigin } = open;
     element.remove();
     returnTo.setAttribute("aria-expanded", "false");
     open = undefined;
     actions = undefined;
     if (returnFocus) {
-      returnTo.focus();
+      focusOrigin();
     }
   };
 
@@ -725,10 +750,12 @@ export const attachComments = async ({
       return;
     }
     setFormState({ form, state: "saving" });
+    if (open) open.saving = true;
     const saved = await saveComment({ range, body });
     if (destroyed) {
       return;
     }
+    if (open) open.saving = false;
     if (saved === undefined) {
       setFormState({ form, state: "failed" });
       placePopover({ element: form, rect: range.getBoundingClientRect() });
@@ -740,16 +767,10 @@ export const attachComments = async ({
     setButtonsHidden(true);
     comments = [...comments, saved];
     applyMarks();
-    const mark = [...marked].find(([, list]) =>
-      list.some((comment) => comment.id === saved.id),
-    );
-    mark?.[0].focus();
+    markWith(saved.id)?.focus();
   };
   /** 選んだ範囲の下に入力欄を開く */
   const openForm = (range: Range): void => {
-    if (open?.kind === "bubble") {
-      closeBubble(false);
-    }
     if (open) {
       return;
     }
@@ -767,6 +788,10 @@ export const attachComments = async ({
       kind: "form",
       anchor: () => range.getBoundingClientRect(),
       returnTo: addButton,
+      returnFocus: () => {
+        addButton.focus();
+      },
+      saving: false,
     };
     placePopover({ element: form, rect: range.getBoundingClientRect() });
     setButtonsHidden(true);
@@ -807,9 +832,10 @@ export const attachComments = async ({
   };
   /** マーカーの下に、付いたコメントの吹き出しを開く */
   const openBubble = (mark: HTMLElement): void => {
-    if (open?.kind === "form" && !closeForm(false)) {
+    if (!canLeave()) {
       return;
     }
+    closeForm(true);
     closeBubble(false);
     const canEdit = typeof store.update === "function";
     const canRemove = typeof store.remove === "function";
@@ -820,13 +846,17 @@ export const attachComments = async ({
       kind: "bubble",
       anchor: () => mark.getBoundingClientRect(),
       returnTo: mark,
+      returnFocus: () => {
+        mark.focus();
+      },
+      saving: false,
     };
     mark.setAttribute("aria-expanded", "true");
     placePopover({ element: bubble, rect: mark.getBoundingClientRect() });
     bubble
       .querySelector(".mdmark-comment-close")
       ?.addEventListener("click", () => {
-        closeBubble(true);
+        if (canLeave()) closeBubble(true);
       });
     if (canEdit || canRemove) {
       actions = attachCommentActions({
@@ -836,6 +866,10 @@ export const attachComments = async ({
         isActive: () => !destroyed,
         onUpdated,
         onRemoved,
+        confirmDiscard,
+        onEmpty: () => {
+          closeBubble(true);
+        },
         closeOnEvent,
       });
     }
@@ -875,16 +909,6 @@ export const attachComments = async ({
       closeBubble(true);
     }
   };
-  /** 外側を押す: 吹き出しだけを閉じる（入力欄は記載した文字を失わないよう、キャンセルか Esc で閉じる） */
-  const onPointerDown = (event: Event): void => {
-    if (open?.kind !== "bubble") {
-      return;
-    }
-    const target = event.target as Node;
-    if (!open.element.contains(target) && !open.returnTo.contains(target)) {
-      closeBubble(false);
-    }
-  };
   /** スクロールと幅の変化: 開いている枠を元の箇所に付いていかせる */
   const onFollow = (): void => {
     if (open) {
@@ -920,7 +944,24 @@ export const attachComments = async ({
   root.addEventListener("keydown", onKeyDownMark);
   document.addEventListener("selectionchange", scheduleSync);
   document.addEventListener("keydown", onKeyDown);
-  document.addEventListener("pointerdown", onPointerDown);
+  const detachOutsidePress = attachOutsidePress({
+    current: () => {
+      if (!open) return undefined;
+      const { element, kind, returnTo } = open;
+      return {
+        element,
+        state: openState(),
+        contains: (node) =>
+          element.contains(node) ||
+          (kind === "bubble" && returnTo.contains(node)),
+      };
+    },
+    close: () => {
+      closeForm(true);
+      closeBubble(false);
+    },
+    confirmLeave: canLeave,
+  });
   document.addEventListener("scroll", onFollow, true);
   window.addEventListener("resize", onFollow);
   const detachMargin =
@@ -953,9 +994,73 @@ export const attachComments = async ({
       );
     }
     comments = loaded;
-    closeBubble(false);
+    if (openState() === "clean") closeBubble(false);
+    // マーカーを付け直す前に、残す吹き出しのコメントとブロックを記録する
+    const kept = keptBubble();
     applyMarks();
+    if (kept) rebindBubble(kept);
   };
+  /** 再読み込みで残す吹き出しの、コメントの `id`（開いているコメントが先）・マーカーを含むブロック・今の位置 */
+  const keptBubble = ():
+    | {
+        bubble: OpenPopover;
+        ids: string[];
+        block: HTMLElement | null;
+        rect: DOMRect;
+      }
+    | undefined => {
+    if (open?.kind !== "bubble") return undefined;
+    const { element, returnTo, anchor } = open;
+    const items = [
+      ...element.querySelectorAll<HTMLElement>("li[data-comment-id]"),
+    ];
+    const editing = items.filter(
+      (item) =>
+        item.querySelector("textarea, .mdmark-comment-confirm") !== null,
+    );
+    return {
+      bubble: open,
+      ids: [...editing, ...items].map(
+        (item) => item.dataset["commentId"] ?? "",
+      ),
+      block:
+        returnTo.parentElement?.closest<HTMLElement>(COMMENT_BLOCKS) ?? null,
+      rect: anchor(),
+    };
+  };
+  /** 残した吹き出しを、付け直したマーカーに対応付ける。マーカーが無ければ今の位置に留め、閉じた後はマーカーを含んでいたブロックへフォーカスを移す */
+  const rebindBubble = ({
+    bubble,
+    ids,
+    block,
+    rect,
+  }: NonNullable<ReturnType<typeof keptBubble>>): void => {
+    const mark = ids
+      .map((id) => markWith(id))
+      .find((found) => found !== undefined);
+    if (!mark) {
+      bubble.anchor = () => rect;
+      bubble.returnFocus = () => {
+        focusBlock(block);
+      };
+      // 箇所が見つからないだけのコメントは、編集を続けて保存できるように残す
+      actions?.sync(comments.filter(({ id }) => ids.includes(id)));
+      return;
+    }
+    mark.setAttribute("aria-expanded", "true");
+    bubble.anchor = () => mark.getBoundingClientRect();
+    bubble.returnTo = mark;
+    bubble.returnFocus = () => {
+      mark.focus();
+    };
+    actions?.sync(marked.get(mark) ?? []);
+    placePopover({ element: bubble.element, rect: bubble.anchor() });
+  };
+  /** その `id` のコメントを持つ最初のマーカー */
+  const markWith = (id: string): HTMLElement | undefined =>
+    [...marked].find(([, list]) =>
+      list.some((comment) => comment.id === id),
+    )?.[0];
   /** その `id` のコメントのマーカーを開いて見せ、フォーカスを移して強調する */
   const focus = (id: string): void => {
     if (destroyed) {
@@ -990,7 +1095,7 @@ export const attachComments = async ({
     root.removeEventListener("keydown", onKeyDownMark);
     document.removeEventListener("selectionchange", scheduleSync);
     document.removeEventListener("keydown", onKeyDown);
-    document.removeEventListener("pointerdown", onPointerDown);
+    detachOutsidePress();
     document.removeEventListener("scroll", onFollow, true);
     window.removeEventListener("resize", onFollow);
     detachMargin?.();

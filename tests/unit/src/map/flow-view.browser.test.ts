@@ -1413,7 +1413,7 @@ test("test_attach_map_flow_when_long_title_measured", async () => {
 // 見積もりと描いた行の数が違うタイトルを、上限の回数までに合わせる（正常系）
 test("test_attach_map_flow_when_title_estimate_differs", async () => {
   const TITLES = [
-    { title: "長".repeat(20), width: 1, lines: 2 },
+    { title: "長".repeat(12), width: 1, lines: 2 },
     { title: "短い枠", width: 40, lines: 1 },
   ];
   for (const { title, width, lines } of TITLES) {

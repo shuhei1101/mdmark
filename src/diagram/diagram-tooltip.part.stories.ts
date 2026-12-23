@@ -65,3 +65,9 @@ export const AnnotationOnlyWire: Story = {
     open: true,
   },
 };
+
+export const FullText: Story = {
+  name: "FullText",
+  parameters: { server: { id: "diagram-tooltip" } },
+  args: { kind: "hint", full: true, open: true },
+};

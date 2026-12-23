@@ -164,10 +164,10 @@ test("test_attach_map_axis_grid_when_section_toggled", async () => {
   toggle()?.click();
   // 検証
   expect(saved().collapsed).toEqual(["開発"]);
-  expect(itemOf({ scope: root, key: "開発" })?.textContent).toContain("開発");
-  expect(itemOf({ scope: root, key: "開発" })?.textContent).toContain(
-    "（タスク 2 件）",
-  );
+  expect(
+    root.querySelector('.map-axis-frame[data-section="開発"]')?.textContent,
+  ).toContain("開発（タスク 2 件）");
+  expect(itemOf({ scope: root, key: "開発" })?.textContent).toBe("");
   expect(document.activeElement).toBe(toggle());
   // 実行・検証: 2 つ目の「準備」の中へ入る
   root
@@ -409,7 +409,7 @@ const settle = async (): Promise<void> => {
 // 長さの違う見出し（正常系）
 test("test_attach_map_axis_grid_when_long_titles", async () => {
   // 準備・実行
-  const names = [LONG_NAME, "二つ目の節の名前", "節"];
+  const names = [LONG_NAME, "二つ目の節名", "節"];
   const { root } = await setUpStyled({
     mermaid: [
       "timeline",

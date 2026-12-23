@@ -564,7 +564,7 @@ const attachFullText = async () => {
   const figure = createFigure();
   figure
     .closest<HTMLElement>(".mdmark")
-    ?.style.setProperty("margin", "100vh 0");
+    ?.style.setProperty("padding", "100vh 0");
   const owner = tipOwner(figure);
   owner.setAttribute("data-tip-full", "");
   const { detach } = attachDiagramTips({ figure, placement: "bottom" });

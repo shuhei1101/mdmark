@@ -181,7 +181,7 @@ test("test_attach_map_er_when_subgraph_collapsed", async () => {
     ].join("\n"),
     data: JSON.stringify({
       version: 1,
-      groups: { catalog: { label: "分類", tables: ["商品"] } },
+      groups: { catalog: { title: "分類", tables: ["商品"] } },
     }),
   });
   for (const [title, count] of [

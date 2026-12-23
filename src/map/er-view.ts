@@ -54,17 +54,14 @@ export const attachMapEr = ({
       entry.ends === undefined ? [] : [[id, entry.ends]],
     ),
   );
-  /** 分類の中のテーブルの数（入れ子の分類の中を含む） */
+  const chart = erToFlowchart({ er, groups: data.groups });
+  const parents = new Map(chart.groups.map(({ id, parent }) => [id, parent]));
+  /** グループ（補足の分類と `subgraph`）の中のテーブルの数（入れ子のグループの中を含む） */
   const tablesUnder = (group: string): number =>
-    er.tables.filter((table) => {
-      let at = Object.entries(data.groups).find(([, item]) =>
-        item.tables.includes(table.name),
-      )?.[0];
-      while (at !== undefined) {
-        if (at === group) return true;
-        at = data.groups[at]?.parent;
-      }
-      return false;
+    chart.nodes.filter((node) => {
+      let at = node.parent;
+      while (at !== undefined && at !== group) at = parents.get(at);
+      return at === group;
     }).length;
   const frameId = `map-${range.dataset["map"] ?? "1"}`;
   let fanouts: MapErFanout[] = [];
@@ -78,7 +75,7 @@ export const attachMapEr = ({
       resolveIdLink,
       ...(states === undefined ? {} : { states }),
       extension: {
-        chart: erToFlowchart({ er, groups: data.groups }),
+        chart,
         overrides: ({ collapsed, measureText }) => {
           const sized = erOverrides({ er, collapsed, measureText });
           heads = sized.heads;

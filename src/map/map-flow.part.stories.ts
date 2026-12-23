@@ -195,3 +195,15 @@ export const LabelLineBreaks: Story = {
   parameters: { server: { id: "map-flow" } },
   args: { source: "label-line-breaks", collapsed: '["closed"]' },
 };
+
+export const HeadlessWires: Story = {
+  name: "HeadlessWires",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "headless" },
+};
+
+export const LongGroupTitle: Story = {
+  name: "LongGroupTitle",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "long-title" },
+};

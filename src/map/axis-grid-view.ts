@@ -3,8 +3,12 @@ import { attachDiagramSteps } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
 import { mermaidKindName } from "../mermaid-source.ts";
 import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
-import type { LayoutSteps } from "../shared/layout-steps.logic.ts";
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../shared/layout-steps.logic.ts";
 import { oneOf } from "../shared/narrow.logic.ts";
+import { zoomControlOf } from "../shared/zoom.interact.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
 import {
   AXIS_GRID_KIND_NAMES,
@@ -23,8 +27,16 @@ import {
   createFollow,
 } from "./band.ts";
 import { type MapData, noteTexts, parseMapData } from "./data.ts";
-import { prefersReducedMotion, replaceTips, termsOf } from "./flow-view.ts";
 import {
+  documentFontsReady,
+  drawnTextLines,
+  prefersReducedMotion,
+  replaceTips,
+  resizeObserverOf,
+  termsOf,
+} from "./flow-view.ts";
+import {
+  type AxisGridText,
   type MapBandUnit,
   renderMapAxisGrid,
   renderMapAxisGridLegend,
@@ -286,7 +298,89 @@ const focusKeys = ({
     return target;
   });
 
-/** 押したボタンか項目の押せる要素を、描き直した後に探し直すセレクタ */
+/** 長い文字を収めるための、計測と再描画の回数の上限（見出しの行の数・省略した文字・折り返した後の行の数の減少の 3 回に、1 回の余裕を加えた値） */
+const TEXT_MEASURE_LIMIT = 4;
+
+/** 描いて測った、長い文字の収め方 */
+type TextFit = {
+  /** ボタンの下に配置する見出しの、section の `stateKey` ごとの行の数 */
+  titleLines: Record<string, 1 | 2>;
+  /** 省略した文字 */
+  truncated: AxisGridText[];
+};
+
+/** 全ての文字が収まるときの収め方 */
+const emptyFit = (): TextFit => ({ titleLines: {}, truncated: [] });
+
+/** 省略する文字の種類 */
+const AXIS_TEXT_KINDS: ReadonlyArray<AxisGridText["kind"]> = [
+  "branch",
+  "tag",
+  "frame",
+  "collapsed",
+];
+
+/** 測る文字の要素と、その種類とキー */
+const axisTextsIn = (
+  stage: HTMLElement,
+): Array<{ element: HTMLElement; text: AxisGridText }> =>
+  [...stage.querySelectorAll<HTMLElement>("[data-axis-text]")].flatMap(
+    (element) => {
+      const { axisText: kind, axisKey: key } = element.dataset;
+      return oneOf(AXIS_TEXT_KINDS)(kind) && key !== undefined
+        ? [{ element, text: { kind, key } }]
+        : [];
+    },
+  );
+
+/** 描いた文字から、収め方を決める */
+const measureFit = ({
+  stage,
+  wraps,
+}: {
+  stage: HTMLElement;
+  /** 収まらない見出しをボタンの下に配置する図か（ガントチャートの見出しは 1 行のまま） */
+  wraps: boolean;
+}): TextFit => {
+  const fit = emptyFit();
+  for (const { element, text } of axisTextsIn(stage)) {
+    const wide = element.scrollWidth > element.clientWidth;
+    if (text.kind !== "frame" || !wraps) {
+      if (wide) fit.truncated.push(text);
+      continue;
+    }
+    const head = element.closest<HTMLElement>(".map-axis-frame-head");
+    if (head?.classList.contains("is-below") !== true) {
+      if (wide) fit.titleLines[text.key] = 2;
+      continue;
+    }
+    const lines = drawnTextLines({
+      element: head,
+      selector: ".map-axis-frame-title",
+    });
+    fit.titleLines[text.key] = lines === 1 ? 1 : 2;
+    if (element.scrollHeight > element.clientHeight + 1)
+      fit.truncated.push(text);
+  }
+  return fit;
+};
+
+/** 測る文字の範囲の、図の倍率を除いた幅と高さの並び。書体が変わったかを見分けるために比べる */
+const textSizesIn = (stage: HTMLElement): string => {
+  const scale = stage.getBoundingClientRect().width / stage.offsetWidth;
+  return axisTextsIn(stage)
+    .map(({ element }) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const { width, height } = range.getBoundingClientRect();
+      return [width, height]
+        .map((value) => (value / scale).toFixed(1))
+        .join("x");
+    })
+    .join(" ");
+};
+
+/** 押したボタンか項目の押せる要素か省略した文字を、描き直した後に探し直すセレクタ */
 const focusSelectorOf = (element: Element | null): string | undefined => {
   if (!(element instanceof HTMLElement)) return undefined;
   for (const name of [
@@ -302,6 +396,9 @@ const focusSelectorOf = (element: Element | null): string | undefined => {
     const attribute = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
     return `[data-${attribute}="${CSS.escape(value)}"]`;
   }
+  const { axisText, axisKey } = element.dataset;
+  if (axisText !== undefined && axisKey !== undefined)
+    return `[data-axis-text="${CSS.escape(axisText)}"][data-axis-key="${CSS.escape(axisKey)}"]`;
   const item = element.closest<HTMLElement>(".map-axis-item");
   if (!element.matches(".mdmark-diagram-node-hit") || !item) return undefined;
   return `.map-axis-item[data-node="${CSS.escape(item.dataset["node"] ?? "")}"] > .mdmark-diagram-node-hit`;
@@ -350,9 +447,11 @@ type ViewSource = {
 const placeOf = ({
   source,
   state,
+  fit,
 }: {
   source: ViewSource;
   state: MapState;
+  fit: TextFit;
 }): AxisGridLayout =>
   layoutAxisGrid({
     grid: source.grid,
@@ -360,6 +459,7 @@ const placeOf = ({
     collapsed: new Set(state.collapsed),
     today: source.today,
     selected: selectionOf(state),
+    titleLines: fit.titleLines,
   });
 
 /** 部品の HTML */
@@ -372,6 +472,7 @@ const renderOf = ({
     state: MapState;
     layout: AxisGridLayout;
     focus: string[] | undefined;
+    fit: TextFit;
   };
 }) =>
   renderMapAxisGrid({
@@ -389,6 +490,7 @@ const renderOf = ({
     hints: source.hints,
     id: source.frameId,
     terms: source.terms,
+    truncated: view.fit.truncated,
   });
 
 /** ジャーニーの人の凡例を、図の枠の凡例の行に入れる */
@@ -487,8 +589,12 @@ export const attachMapAxisGrid = function* ({
     }),
   };
   let focus: string[] | undefined;
-  let placed = placeOf({ source, state });
-  const first = renderOf({ source, view: { state, layout: placed, focus } });
+  let fit = emptyFit();
+  let placed = placeOf({ source, state, fit });
+  const first = renderOf({
+    source,
+    view: { state, layout: placed, focus, fit },
+  });
   range.innerHTML = renderDiagramFrame({
     frame: {
       kind: "map",
@@ -515,20 +621,24 @@ export const attachMapAxisGrid = function* ({
   });
   const stage = figure.querySelector(".mdmark-diagram-stage") as HTMLElement;
   const sizer = figure.querySelector(".mdmark-diagram-sizer") as HTMLElement;
+  const viewport = figure.querySelector<HTMLElement>(
+    ".mdmark-diagram-viewport",
+  );
   fillLegend({ figure, source, state });
   const detachDiagrams = yield* attachDiagramSteps({
     root: range,
     figure,
     placement: config.tooltips.diagramPlacement,
   });
-  /** 今の状態で配置して描き直す */
-  const draw = () => {
-    placed = placeOf({ source, state });
+  /** 今の状態で配置して描き直す処理 */
+  const drawSteps = function* (): LayoutSteps<void> {
+    placed = placeOf({ source, state, fit });
     const part = renderOf({
       source,
       view: {
         state,
         layout: placed,
+        fit,
         focus:
           focus === undefined
             ? undefined
@@ -536,10 +646,17 @@ export const attachMapAxisGrid = function* ({
       },
     });
     stage.innerHTML = part.html;
-    for (const element of [stage, sizer]) {
-      element.style.width = `${String(placed.width)}px`;
-      element.style.height = `${String(placed.height)}px`;
+    const size = { width: placed.width, height: placed.height };
+    const zoom = viewport ? zoomControlOf(viewport) : undefined;
+    const resized =
+      stage.style.width !== `${String(size.width)}px` ||
+      stage.style.height !== `${String(size.height)}px`;
+    for (const element of zoom ? [stage] : [stage, sizer]) {
+      element.style.width = `${String(size.width)}px`;
+      element.style.height = `${String(size.height)}px`;
     }
+    // 中身の大きさが変わったら、倍率の文字を保って倍率と大きさのノードを合わせる
+    if (resized && zoom) yield* zoom.resizeSteps(size);
     replaceTips({ figure, tips: part.tips });
     linkAnnotationOwners(range);
     fillLegend({ figure, source, state });
@@ -550,13 +667,50 @@ export const attachMapAxisGrid = function* ({
       if (button) button.disabled = item.disabled === true;
     }
   };
+  /** 収め方を測ったときの、中へ入った section と閉じた section（変わったら測り直す） */
+  let fitView: string | undefined;
+  /** 収め方を測ったときの、文字の範囲の大きさ */
+  let textSizes = "";
+  const viewKey = () => JSON.stringify([state.entered, state.collapsed]);
+  /** 描いた文字を測り、収め方が変われば配置し直して描き直す処理。図の幅が 0 の間は測らない */
+  const fitSteps = function* (): LayoutSteps<void> {
+    for (let count = 0; count < TEXT_MEASURE_LIMIT; count += 1) {
+      yield "read";
+      if (stage.offsetWidth === 0) {
+        fitView = undefined;
+        return;
+      }
+      fitView = viewKey();
+      textSizes = textSizesIn(stage);
+      const next = measureFit({
+        stage,
+        wraps: grid.kind !== "gantt",
+      });
+      if (JSON.stringify(next) === JSON.stringify(fit)) return;
+      fit = next;
+      yield "write";
+      yield* drawSteps();
+    }
+  };
+  /** 描き直し、開閉か中へ入る操作の後は文字の収め方を測り直す処理 */
+  const redrawSteps = function* (): LayoutSteps<void> {
+    const measured = fitView === viewKey();
+    if (!measured) fit = emptyFit();
+    yield* drawSteps();
+    if (!measured) yield* fitSteps();
+  };
   /** 押したボタン（描き直した後にフォーカスを戻す先） */
   let pressed: Element | null = null;
-  /** 描き直し、押したボタンか項目へフォーカスを戻す（消えたときは表示する枠へ移す） */
+  /** 描き直し、押したボタンか項目か省略した文字へフォーカスを戻す（消えたときは表示する枠へ移す） */
   const refresh = () => {
-    const selector = focusSelectorOf(pressed ?? document.activeElement);
+    const selector = focusSelectorOf(
+      pressed ??
+        (figure.contains(document.activeElement)
+          ? document.activeElement
+          : null),
+    );
     pressed = null;
-    draw();
+    runLayoutSteps([redrawSteps()]);
     if (selector === undefined) return;
     const target =
       figure.querySelector<HTMLElement>(selector) ??
@@ -732,9 +886,32 @@ export const attachMapAxisGrid = function* ({
     });
   }
 
-  refresh();
+  yield "write";
+  yield* redrawSteps();
+  yield "read";
+  const fontsReady = documentFontsReady();
+  yield "write";
+  let destroyed = false;
+  /** 収め方を捨てて測り直し、描き直す */
+  const refit = () => {
+    fitView = undefined;
+    refresh();
+  };
+  // 書体を読み込み終えて文字の大きさが変わったら測り直す
+  void fontsReady?.then(() => {
+    if (destroyed || fitView === undefined || textSizesIn(stage) === textSizes)
+      return;
+    refit();
+  });
+  // 幅が 0 の間に描いた図（閉じた折りたたみの中など）は、見えたときに測る
+  const observer = resizeObserverOf(() => {
+    if (fitView === undefined && stage.offsetWidth > 0) refit();
+  });
+  observer?.observe(figure);
   return {
     destroy: () => {
+      destroyed = true;
+      observer?.disconnect();
       band?.destroy();
       follower.destroy();
       detachDiagrams();

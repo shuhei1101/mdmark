@@ -14,6 +14,9 @@ const ACTIVE_CLASS = "is-active";
 // 開いているヒントの要素に付ける class
 const HINT_OPEN_CLASS = "is-hint-open";
 
+// 全文のツールチップの持ち主（省略した文字）が持つ属性
+const FULL_TEXT_ATTRIBUTE = "data-tip-full";
+
 // 埋め込んだ HTML のヒントの持ち主（ブロックの要素のマーカー・行内の要素）と、ツールチップの class
 const HINT_OWNER_SELECTOR = ".mdmark-hint-mark, .mdmark-hint-inline";
 const HINT_HOST_SELECTOR = ".mdmark-hint-block, .mdmark-hint-inline";
@@ -22,7 +25,7 @@ const HINT_TIP_CLASS = "mdmark-hint-tip";
 // 埋め込んだ HTML のヒントに操作を付けた回数の通し番号。`id` を重ならせないために使用する
 let hintCounter = 0;
 
-/** 図のツールチップ（線の詳細・ノードの説明と入力・処理・出力・ノードの中の用語）と、埋め込んだ HTML のヒント（`div.mdmark-html` を指定したとき）の操作を付け、開いているものを閉じる関数と、操作を削除する関数を返却する。ポインターとフォーカスで開き、上に乗っても消えず、Esc で閉じる。タッチは持ち主のタップで開閉を切り替え、開いている間はツールチップと持ち主の外の `pointerdown` で閉じる。ノードは右上のマーカーの上、ヒントはブロックの要素のマーカーか行内の要素の上でだけ開く。配置する側は `chooseTipSide` が決める */
+/** 図のツールチップ（線の詳細・ノードの説明と入力・処理・出力・ノードの中の用語）と、埋め込んだ HTML のヒント（`div.mdmark-html` を指定したとき）の操作を付け、開いているものを閉じる関数と、操作を削除する関数を返却する。ポインターとフォーカスで開き、上に乗っても消えず、Esc で閉じる。タッチは持ち主のタップで開閉を切り替え、開いている間はツールチップと持ち主の外の `pointerdown` で閉じる。ノードは右上のマーカーの上、ヒントはブロックの要素のマーカーか行内の要素の上でだけ開く。配置する側は `chooseTipSide` が決める。`data-tip-full` を持つ持ち主（省略した文字）は、`placement` によらず上を先にし、もう一度タップしても閉じず、表示する枠か画面の外にある間はツールチップを見せない */
 export const attachDiagramTips = ({
   figure,
   placement,
@@ -45,7 +48,7 @@ export const attachDiagramTips = ({
   }): void => {
     const a = anchor.getBoundingClientRect();
     const { width, height } = tip.getBoundingClientRect();
-    const above = tipSideOf({ a, height }) === "top";
+    const above = tipSideOf({ a, height, anchor }) === "top";
     const left = Math.max(
       VIEWPORT_MARGIN_PX,
       Math.min(a.left, window.innerWidth - width - VIEWPORT_MARGIN_PX),
@@ -111,16 +114,47 @@ export const attachDiagramTips = ({
       `.mdmark-diagram-wire[data-wire="${CSS.escape(owner)}"]`,
     );
 
-  /** 持ち主の枠とツールチップの高さから、ツールチップを配置する側を決める */
-  const tipSideOf = ({ a, height }: { a: DOMRect; height: number }) =>
+  /** 持ち主の枠とツールチップの高さから、ツールチップを配置する側を決める。省略した文字の全文は、上を先にする */
+  const tipSideOf = ({
+    a,
+    height,
+    anchor,
+  }: {
+    a: DOMRect;
+    height: number;
+    anchor: HTMLElement;
+  }) =>
     chooseTipSide({
       anchorTop: a.top,
       anchorBottom: a.bottom,
       height,
       gap: TIP_GAP_PX,
       viewportHeight: window.innerHeight,
-      placement,
+      placement: anchor.hasAttribute(FULL_TEXT_ATTRIBUTE) ? "top" : placement,
     });
+
+  /** 省略した文字が、図の表示する枠か画面の外にある間は、全文のツールチップを見せない */
+  const syncVisibility = ({
+    tip,
+    anchor,
+  }: {
+    tip: HTMLElement;
+    anchor: HTMLElement;
+  }): void => {
+    if (!viewport || !anchor.hasAttribute(FULL_TEXT_ATTRIBUTE)) {
+      return;
+    }
+    const a = anchor.getBoundingClientRect();
+    const screen = new DOMRect(0, 0, window.innerWidth, window.innerHeight);
+    const visible = [screen, viewport.getBoundingClientRect()].every(
+      (frame) =>
+        a.bottom > frame.top &&
+        a.top < frame.bottom &&
+        a.right > frame.left &&
+        a.left < frame.right,
+    );
+    tip.style.visibility = visible ? "" : "hidden";
+  };
 
   /** ツールチップを持ち主の上か下（`placement` の側を先に、収まらなければ反対側）に、画面からはみ出さないよう配置する */
   const place = ({
@@ -134,6 +168,7 @@ export const attachDiagramTips = ({
     const target = anchor.classList.contains("mdmark-diagram-info")
       ? (anchor.closest<HTMLElement>(".mdmark-diagram-node") ?? anchor)
       : anchor;
+    syncVisibility({ tip, anchor });
     if (tip.classList.contains(HINT_TIP_CLASS)) {
       placeHint({ tip, anchor: target });
       return;
@@ -144,7 +179,7 @@ export const attachDiagramTips = ({
     const a = target.getBoundingClientRect();
     const b = box.getBoundingClientRect();
     const { width, height } = tip.getBoundingClientRect();
-    const above = tipSideOf({ a, height }) === "top";
+    const above = tipSideOf({ a, height, anchor }) === "top";
     const left = Math.max(
       VIEWPORT_MARGIN_PX,
       Math.min(a.left, window.innerWidth - width - VIEWPORT_MARGIN_PX),
@@ -245,7 +280,12 @@ export const attachDiagramTips = ({
           return;
         }
         if (current === name) {
-          close();
+          // 省略した文字は、もう一度押しても全文を出したままにする
+          if (owner.hasAttribute(FULL_TEXT_ATTRIBUTE)) {
+            touchOpened = true;
+          } else {
+            close();
+          }
         } else {
           open(name);
           touchOpened = current === name;

@@ -3,7 +3,7 @@ import {
   type CommentRemoveState,
   renderCommentItem,
 } from "./comment.part.ts";
-import type { MdmarkCommentStore } from "./spec.ts";
+import type { MdmarkComment, MdmarkCommentStore } from "./spec.ts";
 
 /** 入力欄か削除の確認を開いているコメント */
 type OpenItem = {
@@ -11,8 +11,12 @@ type OpenItem = {
   kind: "edit" | "confirm";
   /** コメントの `id` */
   id: string;
-  /** 開く前の本文 */
+  /** 閉じたときに出す本文（再読み込みで変わる） */
   body: string;
+  /** 編集を始めた時の本文（書き換えたかを比べる） */
+  initial: string;
+  /** 再読み込みの結果にコメントが無いか */
+  missing: boolean;
   /** 入力欄の本文の欄の通知を指す `id` の頭 */
   fieldId: string;
 };
@@ -27,7 +31,19 @@ const elementFrom = (html: string): HTMLElement => {
   return template.content.firstElementChild as HTMLElement;
 };
 
-/** 開いた吹き出しのコメントごとの「編集」「削除」に、入力欄・削除の確認と `store.update`・`store.remove` の呼び出しを付け、開いている入力欄か削除の確認を閉じる関数を返却する */
+/** `attachCommentActions` の戻り値 */
+export type CommentActions = {
+  /** 開いている入力欄か削除の確認を閉じる。閉じたか、確認で残したか、修正・削除を待っているなら真、どちらも開いていなければ偽を返却する */
+  cancel: () => boolean;
+  /** 吹き出しを閉じてよいか。書き換えた本文があれば破棄の確認を出す */
+  canLeave: () => boolean;
+  /** 修正・削除を待つ間は `busy`、本文を書き換えていれば `dirty`、ほかは `clean` */
+  state: () => "clean" | "dirty" | "busy";
+  /** 再読み込みで残した吹き出しに、読み込んだコメントを反映する */
+  sync: (comments: MdmarkComment[]) => void;
+};
+
+/** 開いた吹き出しのコメントごとの「編集」「削除」に、入力欄・削除の確認と `store.update`・`store.remove` の呼び出しを付け、開いている入力欄か削除の確認を扱う関数を返却する */
 export const attachCommentActions = ({
   bubble,
   store,
@@ -35,6 +51,8 @@ export const attachCommentActions = ({
   isActive,
   onUpdated,
   onRemoved,
+  confirmDiscard,
+  onEmpty,
   closeOnEvent = false,
 }: {
   /** `renderCommentBubble` で開いた吹き出し */
@@ -49,9 +67,13 @@ export const attachCommentActions = ({
   onUpdated: (args: { id: string; body: string }) => void;
   /** 削除できたときに通知し、同じマーカーにコメントが残るかを受け取る */
   onRemoved: (id: string) => boolean;
+  /** 書き換えた本文を破棄してよいかを確認する */
+  confirmDiscard: () => boolean;
+  /** 再読み込みで無くなったコメントを除き、1 件も残らなくなったときに通知する */
+  onEmpty: () => void;
   /** 修正・削除の関数の戻り値を待たずに編集欄・削除の確認を閉じ、本文の表示を変えないか（既定 `false`） */
   closeOnEvent?: boolean;
-}): { cancel: () => boolean } => {
+}): CommentActions => {
   /** 修正の関数の戻り値を待ち、修正できたら本文の表示に戻し、できなければ編集欄に失敗を出す */
   const waitEdit = async ({
     current,
@@ -87,18 +109,33 @@ export const attachCommentActions = ({
       );
       return;
     }
+    finishEdit({ current, body: request.body });
+  };
+  /** 修正できた本文の表示に戻し、「編集」へフォーカスを移す。再読み込みで無くなったコメントは除く */
+  const finishEdit = ({
+    current,
+    body,
+  }: {
+    current: OpenItem;
+    body: string;
+  }): void => {
     open = undefined;
-    onUpdated({ id: current.id, body: request.body });
-    redraw({ id: current.id, props: { body: request.body } })
+    if (current.missing) {
+      removeItem(current.id);
+      return;
+    }
+    onUpdated({ id: current.id, body });
+    redraw({ id: current.id, props: { body } })
       ?.querySelector<HTMLElement>('[data-action="edit"]')
       ?.focus();
   };
-  /** そのコメントの `li` を除き、隣のコメントのボタンへフォーカスを移す */
+  /** そのコメントの `li` を除き、隣のコメントのボタンへフォーカスを移す。1 件も残らなければ通知する */
   const removeItem = (id: string): void => {
     const item = itemOf(id);
     const next = item?.nextElementSibling ?? item?.previousElementSibling;
     item?.remove();
-    next?.querySelector<HTMLElement>("button")?.focus();
+    if (next) next.querySelector<HTMLElement>("button")?.focus();
+    else onEmpty();
   };
   /** ボタンの `data-action` の操作を、そのコメントに行う */
   const runAction = ({
@@ -116,7 +153,7 @@ export const attachCommentActions = ({
         openConfirm(id);
         break;
       case "cancel-edit":
-        close("edit");
+        if (canLeave()) close("edit");
         break;
       case "cancel-remove":
         close("remove");
@@ -163,13 +200,32 @@ export const attachCommentActions = ({
     item.replaceWith(next);
     return next;
   };
-  /** 開いている入力欄か削除の確認を本文の表示に戻し、`focusAction` のボタンへフォーカスを移す */
+  /** 待つ間か、本文を書き換えているか */
+  const stateOf = (): ReturnType<CommentActions["state"]> => {
+    if (busy) return "busy";
+    if (open?.kind !== "edit") return "clean";
+    const draft = itemOf(open.id)?.querySelector("textarea")?.value;
+    return draft === undefined || draft === open.initial ? "clean" : "dirty";
+  };
+  /** 開いている入力欄か削除の確認を閉じてよいか。書き換えた本文を破棄しないなら、本文の欄へフォーカスを移す */
+  const canLeave = (): boolean => {
+    const state = stateOf();
+    if (state !== "dirty") return state === "clean";
+    if (confirmDiscard()) return true;
+    if (open) focusField(itemOf(open.id) ?? undefined);
+    return false;
+  };
+  /** 開いている入力欄か削除の確認を本文の表示に戻し、`focusAction` のボタンへフォーカスを移す。再読み込みで無くなったコメントは除く */
   const close = (focusAction?: "edit" | "remove"): void => {
     if (!open) {
       return;
     }
-    const { id, body } = open;
+    const { id, body, missing } = open;
     open = undefined;
+    if (missing) {
+      removeItem(id);
+      return;
+    }
     const item = redraw({ id, props: { body } });
     if (focusAction) {
       item
@@ -185,6 +241,7 @@ export const attachCommentActions = ({
   // ─── 修正 ───
   /** そのコメントを入力欄に替える */
   const openEdit = (id: string): void => {
+    if (!canLeave()) return;
     const body =
       itemOf(id)?.querySelector(".mdmark-comment-body")?.textContent ?? "";
     close();
@@ -193,6 +250,8 @@ export const attachCommentActions = ({
       kind: "edit",
       id,
       body,
+      initial: body,
+      missing: false,
       fieldId: `mdmark-comment-edit-${String(fieldCounter)}`,
     };
     focusField(
@@ -283,6 +342,19 @@ export const attachCommentActions = ({
     if (!update) {
       return;
     }
+    // 再読み込みで無くなったコメントは、修正の関数を呼ばずに失敗を出す
+    if (current.missing) {
+      focusField(
+        redraw({
+          id: current.id,
+          props: {
+            body: current.body,
+            edit: editOf({ current, draft })("failed"),
+          },
+        }),
+      );
+      return;
+    }
     if (closeOnEvent) {
       sendAndClose({
         current,
@@ -307,10 +379,18 @@ export const attachCommentActions = ({
   // ─── 削除 ───
   /** そのコメントの下に削除の確認を出す */
   const openConfirm = (id: string): void => {
+    if (!canLeave()) return;
     const body =
       itemOf(id)?.querySelector(".mdmark-comment-body")?.textContent ?? "";
     close();
-    open = { kind: "confirm", id, body, fieldId: "" };
+    open = {
+      kind: "confirm",
+      id,
+      body,
+      initial: body,
+      missing: false,
+      fieldId: "",
+    };
     redraw({ id, props: { body, confirm: { state: "idle" } } })
       ?.querySelector<HTMLElement>('[data-action="cancel-remove"]')
       ?.focus();
@@ -359,9 +439,37 @@ export const attachCommentActions = ({
       return;
     }
     open = undefined;
-    if (onRemoved(current.id)) {
+    if (onRemoved(current.id) || current.missing) {
       removeItem(current.id);
     }
+  };
+
+  // ─── 再読み込み ───
+  /** 開いているコメントの `li` を残して、ほかの `li` を読み込んだコメントに描き直す */
+  const sync = (comments: MdmarkComment[]): void => {
+    const list = bubble.querySelector(".mdmark-comment-list");
+    if (!list) return;
+    const kept = open ? itemOf(open.id) : null;
+    const at = comments.findIndex(({ id }) => id === open?.id);
+    if (open) {
+      open.missing = at < 0;
+      open.body = comments[at]?.body ?? open.body;
+    }
+    // 無くなったコメントは、今の並びの位置に残す
+    const position =
+      at < 0 ? (kept ? [...list.children].indexOf(kept) : 0) : at;
+    const others = comments.map((...[{ id, body }, index]) =>
+      index === at
+        ? undefined
+        : elementFrom(renderCommentItem({ id, body, canEdit, canRemove })),
+    );
+    for (const item of [...list.children]) if (item !== kept) item.remove();
+    // 編集中の `li` を動かすと入力とフォーカスが失われるため、前後に入れる
+    const isElement = (item: HTMLElement | undefined) => item !== undefined;
+    const before = others.slice(0, position).filter(isElement);
+    const after = others.slice(position).filter(isElement);
+    list.prepend(...before);
+    list.append(...after);
   };
 
   // ─── 受け取り ───
@@ -396,8 +504,11 @@ export const attachCommentActions = ({
       if (!open) {
         return false;
       }
-      close(open.kind === "edit" ? "edit" : "remove");
+      if (canLeave()) close(open.kind === "edit" ? "edit" : "remove");
       return true;
     },
+    canLeave,
+    state: stateOf,
+    sync,
   };
 };
