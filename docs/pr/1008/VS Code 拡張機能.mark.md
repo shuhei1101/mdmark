@@ -71,5 +71,6 @@
 | [vscode/tests/integration/commands.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/commands.test.ts) | 全実行 | 変更 | ✓ | `test_notify_dist_unavailable_visible_when` に、保存済みのバージョンの確認を追加 |
 | `vscode/tests/integration/` のほかのファイル | 全実行 | 実行のみ | ✓ | `release.test.ts` はバージョンの値のみを変更 |
 
-VS Code 1.141.0 と stable のそれぞれで、114 件が全 pass した（`テスト結果/20261223092102_80f3b4a1_結合テスト.log`）。
-1 回目の実行では `test_normal_when_saved_release_offline` が、コマンドの戻り値が `undefined` のため fail した。`## 実装` の修正の後に、範囲の全てを再実行した。
+VS Code 1.141.0 と stable のそれぞれで、114 件が全 pass した（`テスト結果/20261223093346_f7e8fd7f_結合テスト.log`）。
+1 回目の実行では `test_normal_when_saved_release_offline` が、コマンドの戻り値が `undefined` のため fail した。`## 実装` の修正の後に、範囲の全てを再実行した（1 回目の fail は `テスト結果/20261223092102_80f3b4a1_結合テスト.log`）。
+レビューの指摘で `extension.ts` を修正した後も、範囲の全てを再実行した。
