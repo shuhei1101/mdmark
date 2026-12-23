@@ -161,16 +161,17 @@ const checkIcon = ({
     });
 };
 
-/** 名前（引用符で囲んだ名前は中の文字）と、その後ろの文字。閉じる引用符が無ければ `undefined` */
+/** 名前（全体を引用符で囲んだ名前は中の文字）と、その後ろの文字。閉じる引用符が無ければ `undefined` */
 const readItemName = (
   text: string,
 ): { name: string; rest: string } | undefined => {
-  if (!/^["']/.test(text)) {
-    const name = /^[^\]]*/.exec(text)?.[0] ?? "";
-    return { name, rest: text.slice(name.length) };
-  }
   const quoted = readQuotedText(text);
-  return quoted && { name: quoted.value, rest: text.slice(quoted.length) };
+  if (/^["']/.test(text) && !quoted) return undefined;
+  if (quoted && text[quoted.length] === "]")
+    return { name: quoted.value, rest: text.slice(quoted.length) };
+  // 引用符が無いか、名前の一部のみを囲むときは、記載したままの文字にする
+  const name = /^[^\]]*/.exec(text)?.[0] ?? "";
+  return { name, rest: text.slice(name.length) };
 };
 
 /** group・service の行を読む。読めた行なら `true` */

@@ -1074,8 +1074,8 @@ const ARROW_SHAPES: Record<string, AxisGridShape> = {
 /** ブロックの ID */
 const BLOCK_ID_RE = /^[\w\u0080-\uffff]+(?:-(?!-)[\w\u0080-\uffff]+)*/u;
 
-/** ブロックの間の線（`-->`・`---`・`-- "{ラベル}" -->`） */
-const BLOCK_ARROW_RE = /^(?:--\s*"([^"]*)"\s*-->|-->|---)/;
+/** ブロックの間の線（`-->`・`---`・`-- "{ラベル}" -->`・`-- "{ラベル}" ---`） */
+const BLOCK_ARROW_RE = /^(?:--\s*"([^"]*)"\s*)?(-->|---)/;
 
 /** 1 つのブロックの記載の読み取り結果 */
 type BlockToken = {
@@ -1210,7 +1210,7 @@ const scanBlockLine = (
     tokens.push(token);
     rest = rest.slice(token.consumed).trimStart();
     const arrow = BLOCK_ARROW_RE.exec(rest);
-    pending = arrow ? { label: arrow[1], head: arrow[0] !== "---" } : undefined;
+    pending = arrow ? { label: arrow[1], head: arrow[2] === "-->" } : undefined;
     if (arrow) rest = rest.slice(arrow[0].length).trimStart();
   }
   return pending ? undefined : { tokens, links };
