@@ -66864,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.16.0+develop.d85a6f9";
+  return "v0.16.0+develop.fb10dd0";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -94223,6 +94223,8 @@ var resolveIdLinks = (state) => {
 var createParser = () => {
   const parser5 = new MarkdownItCallable(PARSER_OPTIONS);
   parser5.linkify.set({ fuzzyLink: true });
+  const validateLink = parser5.validateLink.bind(parser5);
+  parser5.validateLink = (url2) => validateLink(url2) || DATA_IMAGE_PATTERN.test(url2);
   const rules = [
     ["mdmark_take_marks", takeMarks],
     ["mdmark_resolve_features", resolveDocumentFeatures],
@@ -102375,13 +102377,16 @@ var MAP_ENUMS = {
   shape: ["rounded", "rect", "pill", "double"],
   dash: ["solid", "dashed", "dotted", "dash-dot", "long-dash"],
   width: ["thin", "normal", "thick"],
-  head: ["filled", "open", "none"]
+  head: ["filled", "open", "none"],
+  color: COLOR_NAMES,
+  fill: PACKET_FILLS,
+  palette: PACKET_PALETTES
 };
 var mapRowValues = (value) => {
   const values = [];
   for (const [group, keys] of [
-    ["kinds", ["shape"]],
-    ["lines", ["dash", "width", "head"]]
+    ["kinds", ["shape", "color"]],
+    ["lines", ["dash", "width", "head", "color"]]
   ]) {
     const rows = value[group];
     if (!isRecord(rows)) continue;
@@ -102431,6 +102436,16 @@ var checkMapValues = ({
     });
   for (const { where, item, allowed } of mapRowValues(value)) {
     check2({ where, item, allowed });
+  }
+  const packets = value["packets"];
+  if (isRecord(packets)) {
+    for (const key of ["fill", "palette"]) {
+      check2({
+        where: `map.packets.${key}`,
+        item: packets[key],
+        allowed: MAP_ENUMS[key]
+      });
+    }
   }
   return issues;
 };

@@ -56,6 +56,7 @@ type ViewElementOptions = {
     filterDrawer: unknown;
     stackMaxWidth: unknown;
     dragScroll: unknown;
+    fill: unknown;
 };
 /** 誤りの指定の名前と内容 */
 type ViewOptionIssue = {
@@ -63,5 +64,5 @@ type ViewOptionIssue = {
     reason: string;
 };
 /** `order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
-export declare const checkViewElementOptions: ({ order, columnEmptyText, viewSwitch, filterDrawer, dragScroll, stackMaxWidth, }: ViewElementOptions) => ViewOptionIssue | undefined;
+export declare const checkViewElementOptions: ({ order, columnEmptyText, viewSwitch, filterDrawer, dragScroll, fill, stackMaxWidth, }: ViewElementOptions) => ViewOptionIssue | undefined;
 export {};
