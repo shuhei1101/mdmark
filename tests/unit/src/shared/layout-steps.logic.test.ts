@@ -154,3 +154,26 @@ test("test_join_layout_steps_when_failed", async () => {
   ).toThrow(error);
   expect(log).toEqual(["b1"]);
 });
+
+// 例外を投げた処理だけを終えて通知し、ほかの処理を最後まで進める（正常系）
+test("test_guard_steps", async () => {
+  // 準備
+  const { guardSteps, runLayoutSteps } = await loadSteps();
+  const error = new Error("計測の失敗");
+  const failures: unknown[] = [];
+  const log: string[] = [];
+  const failing = function* (): Generator<StepKind, string, void> {
+    yield "read";
+    throw error;
+  };
+  // 実行
+  runLayoutSteps(
+    [failing(), recordSteps({ name: "b", rest: ["read", "write"], log })].map(
+      (steps) =>
+        guardSteps({ steps, onError: (thrown) => failures.push(thrown) }),
+    ),
+  );
+  // 検証
+  expect(failures).toEqual([error]);
+  expect(log).toEqual(["b1", "b2", "b3"]);
+});

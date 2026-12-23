@@ -5,7 +5,7 @@ import {
 } from "../../../../src/shared/layout-steps.logic.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type * as TableStickyInteractModule from "../../../../src/table/table-sticky.interact.ts";
-import { elementOf } from "../../../checked.ts";
+import { elementOf, itemsOf } from "../../../checked.ts";
 import {
   addStyles,
   createRoot,
@@ -601,4 +601,52 @@ test("test_attach_sticky_rows_steps_when_one_detached", async () => {
     );
   });
   expect(rangeOf(0)).toBe("");
+});
+
+// 1 つの表の再計算が失敗しても、ほかの表の再計算を続け、例外を通知する（異常系）
+test("test_attach_sticky_rows_steps_when_notification_failed", async () => {
+  // 準備
+  addStyles();
+  vi.spyOn(CSS, "supports").mockReturnValue(true);
+  const { attachStickyRowsSteps } = await loadSticky();
+  const roots = [1, 2].map(() => createRootFromHtml(bareTable(5)));
+  detachers.push(
+    ...runLayoutSteps(roots.map((root) => attachStickyRowsSteps(root))),
+  );
+  await nextFrame();
+  await nextFrame();
+  const rangeOf = (root: HTMLElement): number =>
+    Number.parseFloat(
+      defined(root.querySelector("table")).style.getPropertyValue(
+        "--mdmark-sticky-head-max",
+      ),
+    );
+  const [failing, other] = itemsOf({ list: roots, count: 2 });
+  const before = rangeOf(other);
+  const error = new Error("計測の失敗");
+  defined(failing.querySelector("thead")).getBoundingClientRect = () => {
+    throw error;
+  };
+  const errors: unknown[] = [];
+  const onError = (event: ErrorEvent): void => {
+    // ブラウザが送信する ResizeObserver の知らせは、投げた値を持たない
+    if (event.error instanceof Error) {
+      errors.push(event.error);
+    }
+    event.preventDefault();
+  };
+  window.addEventListener("error", onError);
+  detachers.push(() => {
+    window.removeEventListener("error", onError);
+  });
+  // 実行
+  for (const root of roots) {
+    const row = defined(root.querySelector("tbody tr"));
+    row.after(row.cloneNode(true));
+  }
+  // 検証
+  await vi.waitFor(() => {
+    expect(rangeOf(other)).toBeGreaterThan(before);
+  });
+  expect(errors).toEqual([error]);
 });
