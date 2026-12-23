@@ -159,12 +159,12 @@ const noteLineCount = ({
       (estimateTextWidth(text) * NOTE_TEXT_SIZE) / LABEL_METRICS.nameSize,
   });
 
-/** 文字の 2 行目からの行の数（自動で折り返さない文字） */
-const extraLines = (text: string | undefined): number =>
-  (text ?? "").split("\n").length - 1;
+/** 改行の文字で分けた行の数（自動で折り返さない文字） */
+const lineCount = (text: string | undefined): number =>
+  (text ?? "").split("\n").length;
 
-/** 行の文字の 2 行目からの高さ（メッセージのラベルは行の上へ、ノート・ブロックのタイトル・区切りは行の下へ伸びる） */
-const rowGrowth = ({
+/** 行の下へ伸びる文字（ノート・ブロックのタイトル・区切り）の行の数。ほかの行は 1 */
+const linesBelow = ({
   sequence,
   row,
   noteWidthOf,
@@ -172,42 +172,18 @@ const rowGrowth = ({
   sequence: Sequence;
   row: SequenceRow;
   noteWidthOf: (note: SequenceNote) => number;
-}): { above: number; below: number } => {
-  switch (row.kind) {
-    case "message":
-      return {
-        above:
-          extraLines(sequence.messages[row.message]?.text) *
-          MAP_LAYOUT.wireLabelLine,
-        below: 0,
-      };
-    case "note": {
-      const note = sequence.notes[row.note];
-      const lines =
-        note === undefined
-          ? 1
-          : noteLineCount({ note, width: noteWidthOf(note) });
-      return { above: 0, below: (lines - 1) * SEQUENCE_TEXT_LINE };
-    }
-    case "fragment":
-      return {
-        above: 0,
-        below:
-          extraLines(sequence.fragments[row.fragment]?.label) *
-          SEQUENCE_TEXT_LINE,
-      };
-    case "section":
-      return {
-        above: 0,
-        below:
-          extraLines(
-            sequence.fragments[row.fragment]?.sections[row.section]?.label,
-          ) * SEQUENCE_TEXT_LINE,
-      };
-    case "collapsed":
-    case "gap":
-      return { above: 0, below: 0 };
+}): number => {
+  if (row.kind === "note") {
+    const note = sequence.notes[row.note];
+    return note ? noteLineCount({ note, width: noteWidthOf(note) }) : 1;
   }
+  if (row.kind !== "fragment" && row.kind !== "section") return 1;
+  const fragment = sequence.fragments[row.fragment];
+  return lineCount(
+    row.kind === "fragment"
+      ? fragment?.label
+      : fragment?.sections[row.section]?.label,
+  );
 };
 
 /** 表示する行の上下の位置。文字が全て 1 行の図は、`firstY` から `rowH` ずつの位置になる */
@@ -229,9 +205,14 @@ export const sequenceRowTops = ({
 }): number[] => {
   let next = firstY;
   return rows.map((row) => {
-    const { above, below } = rowGrowth({ sequence, row, noteWidthOf });
-    const top = next + above;
-    next = top + below + rowH;
+    // メッセージのラベルは線の上へ、ほかの文字は行の下へ伸びる
+    const above =
+      row.kind === "message"
+        ? lineCount(sequence.messages[row.message]?.text) - 1
+        : 0;
+    const below = linesBelow({ sequence, row, noteWidthOf }) - 1;
+    const top = next + above * MAP_LAYOUT.wireLabelLine;
+    next = top + below * SEQUENCE_TEXT_LINE + rowH;
     return top;
   });
 };

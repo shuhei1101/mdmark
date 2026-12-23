@@ -352,6 +352,10 @@ const detailsOf = ({
     : { description: fourth, technology: third };
 };
 
+/** 線のラベルに出す文字にした引数（省いた引数は `undefined`） */
+const wireTextOf = (text: string | undefined): string | undefined =>
+  text === undefined ? undefined : toWireLabel(text);
+
 /** 関係の関数なら関係を足す。読めた行なら `true` */
 const readRelation = ({
   reading,
@@ -378,8 +382,8 @@ const readRelation = ({
     id: `r${String(relations.length + 1)}`,
     from,
     to,
-    label: label === undefined ? undefined : toWireLabel(label),
-    technology: technology === undefined ? undefined : toWireLabel(technology),
+    label: wireTextOf(label),
+    technology: wireTextOf(technology),
     both: relation[1] !== undefined,
     direction: relation[2] === undefined ? undefined : DIRECTIONS[relation[2]],
     ...(reading.diagram.kind === "C4Dynamic"

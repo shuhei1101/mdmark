@@ -490,6 +490,23 @@ const tableKindOf = (spec: MarkOptions): TableKind =>
     ? spec["kind"]
     : "default";
 
+/** 先頭にある必須の列は出さず、次の列が先頭の列になるため、その `hidden` を警告にして適用しない */
+const keepFirstColumn = ({
+  specs,
+  tree,
+  headers,
+}: {
+  specs: ColumnSpecs;
+  tree: Pick<TableSpec, "treeRequired">;
+  headers: string[];
+}): void => {
+  if (tree.treeRequired !== 0 || !specs.hide.includes(1)) {
+    return;
+  }
+  specs.hide = specs.hide.filter((column) => column !== 1);
+  specs.warnings.push(firstColumnHidden(headers[1] ?? ""));
+};
+
 /** 表のマーカーの設定と表の見出しから `TableSpec` を作る。マーカーが無い表は `default` */
 export const readTableSpec = ({
   options,
@@ -531,11 +548,7 @@ export const readTableSpec = ({
     headers,
     warnings,
   });
-  if (tree.treeRequired === 0 && specs.hide.includes(1)) {
-    // 必須の列は出さないため、次の列が先頭の列になる
-    specs.hide = specs.hide.filter((column) => column !== 1);
-    warnings.push(firstColumnHidden(headers[1] ?? ""));
-  }
+  keepFirstColumn({ specs, tree, headers });
   if (tree.tree !== undefined) {
     // 階層の表は行の順を Markdown に記載した順のまま保つため、並べ替えを付けない
     const sort = features.indexOf("sort");

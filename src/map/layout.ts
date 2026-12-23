@@ -1124,6 +1124,26 @@ const pushApart = ({
   return moved;
 };
 
+/** 箱のタイトルの行の高さ（決めた幅で折り返した行の数による。最も外の箱は 0） */
+const boxTitleHeight = ({
+  box,
+  override,
+  measureText,
+}: {
+  box: ViewBox;
+  override: MapOverride | undefined;
+  measureText: MeasureText;
+}): number =>
+  box.id === ""
+    ? 0
+    : groupTitleHeight({
+        title: `${box.title}${override?.titleSuffix ?? ""}`,
+        width: box.w,
+        aside: override?.titleAside ?? 0,
+        lines: override?.titleLines,
+        measure: measureText,
+      });
+
 /** 中身を左上へ寄せて箱の大きさを決め、余白とタイトルの分ずらした中身の配置を記録する */
 const storeBox = ({
   box,
@@ -1138,7 +1158,7 @@ const storeBox = ({
   };
 }): void => {
   const { locals, placed, override, measureText } = context;
-  const minSize = override?.minSize;
+  const minSize = override?.minSize ?? { w: 0, h: 0 };
   const minX = Math.min(0, ...locals.map((local) => local.x));
   const minY = Math.min(0, ...locals.map((local) => local.y));
   for (const local of locals) {
@@ -1154,20 +1174,10 @@ const storeBox = ({
     ...locals.map((local) => local.y + local.item.h),
   );
   const pad = box.id === "" ? 0 : MAP_LAYOUT.groupPad;
-  box.w = Math.max(contentW + pad * 2, minSize?.w ?? 0);
-  // タイトルの行の高さは、決めた幅で折り返した行の数による
-  const top =
-    box.id === ""
-      ? 0
-      : groupTitleHeight({
-          title: `${box.title}${override?.titleSuffix ?? ""}`,
-          width: box.w,
-          aside: override?.titleAside ?? 0,
-          lines: override?.titleLines,
-          measure: measureText,
-        });
+  box.w = Math.max(contentW + pad * 2, minSize.w);
+  const top = boxTitleHeight({ box, override, measureText });
   box.titleHeight = top;
-  box.h = Math.max(contentH + pad * 2 + top, minSize?.h ?? 0);
+  box.h = Math.max(contentH + pad * 2 + top, minSize.h);
   placed.set(
     box.id,
     locals.map((local) => ({

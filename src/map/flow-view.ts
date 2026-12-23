@@ -209,6 +209,20 @@ export const shortestPathKept = ({
   return { nodes, wires };
 };
 
+/** ID ごとの値を、`key` の上書きにして重ねる */
+const withValues = <K extends "size" | "titleLines" | "minSize" | "pos">({
+  overrides,
+  key,
+  values,
+}: {
+  overrides: Record<string, MapOverride>;
+  key: K;
+  values: Record<string, NonNullable<MapOverride[K]>>;
+}): void => {
+  for (const [id, value] of Object.entries(values))
+    overrides[id] = { ...overrides[id], [key]: value };
+};
+
 /** 補足の layout と状態から、ID ごとの配置の上書きを作る */
 const overridesOf = ({
   data,
@@ -238,19 +252,15 @@ const overridesOf = ({
       via: entry.via,
     };
   }
-  for (const [id, pos] of Object.entries(state.positions))
-    overrides[id] = { ...overrides[id], pos };
+  withValues({ overrides, key: "pos", values: state.positions });
   for (const [id, ends] of Object.entries(state.attachments))
     overrides[id] = {
       ...overrides[id],
       ends: { ...overrides[id]?.ends, ...ends },
     };
-  for (const [id, size] of Object.entries(sizes))
-    overrides[id] = { ...overrides[id], size };
-  for (const [id, lines] of Object.entries(titleLines))
-    overrides[id] = { ...overrides[id], titleLines: lines };
-  for (const [id, minSize] of Object.entries(state.groupSizes))
-    overrides[id] = { ...overrides[id], minSize };
+  withValues({ overrides, key: "size", values: sizes });
+  withValues({ overrides, key: "titleLines", values: titleLines });
+  withValues({ overrides, key: "minSize", values: state.groupSizes });
   return overrides;
 };
 
@@ -288,6 +298,26 @@ const textMeasurerOf = (
 
 /** グループのタイトルの行の、説明のマーカー（24px）とタイトルとの間（2px）の幅 */
 const GROUP_MARK_ASIDE = 26;
+
+/** 説明か注記のマーカーを、タイトルの右に置くグループ（`hints` がオフなら無い） */
+const markedGroupsOf = ({
+  chart,
+  notes,
+  annotations,
+  hints,
+}: {
+  hints: boolean;
+  chart: Flowchart;
+  notes: Record<string, string>;
+  annotations: Record<string, readonly unknown[]>;
+}): string[] =>
+  chart.groups
+    .map((group) => group.id)
+    .filter(
+      (id) =>
+        hints &&
+        ((notes[id] ?? "") !== "" || (annotations[id]?.length ?? 0) > 0),
+    );
 
 /** 説明のマーカーを持つグループの、タイトルの行に置く幅へマーカーの幅を足す */
 const withTitleMarks = ({
@@ -1206,16 +1236,12 @@ export const attachMapFlow = ({
   const changes = changesOf({ chart, data });
   const sizes: Record<string, { w: number; h: number }> = {};
   const titleLines: Record<string, number> = {};
-  // 説明か注記のマーカーを、タイトルの右に置くグループ
-  const markedGroups =
-    config.features["hints"] === true
-      ? chart.groups
-          .map((group) => group.id)
-          .filter(
-            (id) =>
-              (notes[id] ?? "") !== "" || (annotations[id]?.length ?? 0) > 0,
-          )
-      : [];
+  const markedGroups = markedGroupsOf({
+    chart,
+    notes,
+    annotations,
+    hints: config.features["hints"] === true,
+  });
   const measurer = textMeasurerOf(range);
   const { measureText } = measurer;
   const paddings = pillPaddings({ chart, kinds });

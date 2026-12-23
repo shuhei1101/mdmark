@@ -455,6 +455,10 @@ export const stateToFlowchart = (
   };
 };
 
+/** 同じ状態への遷移のために、状態の上に空ける高さ（ラベルの 2 行目からの高さを含む） */
+const loopSpaceOf = ({ label = "" }: StateTransition): number =>
+  MAP_STATE.loopSpace + (label.split("\n").length - 1) * MAP_STATE.loopLine;
+
 /** 部品『mapの状態遷移図』に指定する形状・同じ状態への遷移と、ノードの大きさ・上に空ける高さの上書き */
 export const statePartInputs = ({
   chart,
@@ -489,13 +493,10 @@ export const statePartInputs = ({
     } else if (kind === STATE_NOTE_CLASS) shapes[node.id] = "note";
   }
   for (const loop of loops) {
-    // ラベルの 2 行目からの高さを、状態の上に空ける高さに加える（同じ状態の遷移は、最も行の多いラベルに合わせる）
-    const lines = (loop.label ?? "").split("\n").length;
-    const above = MAP_STATE.loopSpace + (lines - 1) * MAP_STATE.loopLine;
-    overrides[loop.from] = {
-      ...overrides[loop.from],
-      above: Math.max(overrides[loop.from]?.above ?? 0, above),
-    };
+    // 同じ状態の遷移は、最も行の多いラベルに合わせる
+    const before = overrides[loop.from];
+    const above = Math.max(before?.above ?? 0, loopSpaceOf(loop));
+    overrides[loop.from] = { ...before, above };
   }
   return {
     shapes,
