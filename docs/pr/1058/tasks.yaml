@@ -83,8 +83,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T17:51:23.944279+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: docs/guide/API.mark.md の再生成
+    updated_by: planner
+    updated_at: '2026-12-23T18:00:26.697761+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装
