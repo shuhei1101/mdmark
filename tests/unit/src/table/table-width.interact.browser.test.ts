@@ -1759,3 +1759,44 @@ test("test_attach_auto_column_widths_when_resized_narrower", async () => {
   expect(isCappedColumn({ table, column: 1 })).toBe(true);
   expect(Math.abs(autoWidthOf(headCells[0]) - name)).toBeLessThanOrEqual(1);
 });
+
+// 付ける途中で例外が起きたら、付けた監視と、入れた幅を取り除いて投げる（異常系）
+test("test_attach_auto_column_widths_when_failed", async () => {
+  // 準備
+  addStyles();
+  const { attachAutoColumnWidths } = await loadTableWidth();
+  const { root } = createRoot(CONTENT_TABLE);
+  setRootWidth({ root, width: 1280 });
+  const { wrapper, table, scroller, headCells } = tableParts(root);
+  insertHeadTools(headCells);
+  const observe = vi.spyOn(ResizeObserver.prototype, "observe");
+  const disconnect = vi.spyOn(ResizeObserver.prototype, "disconnect");
+  const error = new Error("幅を入れた後の失敗");
+  let applied = false;
+  // 実行・検証
+  expect(() =>
+    attachAutoColumnWidths({
+      table,
+      options: {
+        wrapper,
+        scroller,
+        headCells,
+        longColumnMin: 45,
+        columnMaxRatio: NO_CAP_RATIO,
+        onApply: () => {
+          applied = table.hasAttribute("data-auto-width");
+          throw error;
+        },
+      },
+    }),
+  ).toThrow(error);
+  expect(applied).toBe(true);
+  expect(observe).toHaveBeenCalledWith(scroller);
+  expect(disconnect.mock.contexts).toContain(observe.mock.contexts[0]);
+  expect(table.hasAttribute("data-auto-width")).toBe(false);
+  expect(table.style.getPropertyValue("--mdmark-auto-table-width")).toBe("");
+  for (const head of headCells) {
+    expect(head.style.getPropertyValue("--mdmark-auto-width")).toBe("");
+    expect(head.style.getPropertyValue("--mdmark-column-head-width")).toBe("");
+  }
+});

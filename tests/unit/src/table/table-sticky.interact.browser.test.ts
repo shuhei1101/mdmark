@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { runLayoutSteps } from "../../../../src/shared/layout-steps.logic.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type * as TableStickyInteractModule from "../../../../src/table/table-sticky.interact.ts";
 import { elementOf } from "../../../checked.ts";
 import {
@@ -427,7 +428,7 @@ test.each([true, false])(
     vi.stubGlobal(
       "ResizeObserver",
       vi.fn(function observer() {
-        return { observe: vi.fn(), disconnect: vi.fn() };
+        return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
       }),
     );
     const { attachStickyRows, attachStickyRowsSteps } = await loadSticky();
@@ -499,6 +500,9 @@ test("test_attach_sticky_rows_steps_when_failed", async () => {
           observed.add(target);
           history.push(target);
         },
+        unobserve: (target: Element): void => {
+          observed.delete(target);
+        },
         disconnect: (): void => {
           for (const target of targets.splice(0)) {
             observed.delete(target);
@@ -521,4 +525,73 @@ test("test_attach_sticky_rows_steps_when_failed", async () => {
   expect(history).toContain(scroller);
   expect([...observed]).toEqual([]);
   expect(stickyMode(root)).toBeNull();
+});
+
+// 付けた後のフレームの通知でも、レイアウトの計算の回数を要素の数によらず同じにする（正常系）
+test("test_attach_sticky_rows_steps_when_notified_together", async () => {
+  // 準備
+  addStyles();
+  vi.spyOn(CSS, "supports").mockReturnValue(false);
+  const { attachStickyRowsSteps } = await loadSticky();
+  // 要素の数によらず、ページがスクロールする高さにする
+  const spacer = document.createElement("div");
+  spacer.style.height = "4000px";
+  document.body.append(spacer);
+  /** 要素を並べて付け、続くフレームの通知を終えるまでの回数を返却する */
+  const attachMany = async (count: number): Promise<number> => {
+    const roots = Array.from({ length: count }, () =>
+      createRootFromHtml(bareTable(5)),
+    );
+    const { result, layouts } = await countLayouts(async () => {
+      const attached = runLayoutSteps(
+        roots.map((root) => attachStickyRowsSteps(root)),
+      );
+      for (let frame = 0; frame < 3; frame += 1) {
+        await nextFrame();
+      }
+      return attached;
+    });
+    for (const detach of result) {
+      detach();
+    }
+    removeRoots();
+    return layouts;
+  };
+  // 実行
+  const two = await attachMany(2);
+  const six = await attachMany(6);
+  spacer.remove();
+  // 検証
+  expect(six).toBe(two);
+});
+
+// 1 つの要素を解除しても、ほかの要素の大きさの変化に追従する（正常系）
+test("test_attach_sticky_rows_steps_when_one_detached", async () => {
+  // 準備
+  addStyles();
+  vi.spyOn(CSS, "supports").mockReturnValue(true);
+  const { attachStickyRowsSteps } = await loadSticky();
+  const roots = [1, 2].map(() => createRootFromHtml(bareTable(5)));
+  const attached = runLayoutSteps(
+    roots.map((root) => attachStickyRowsSteps(root)),
+  );
+  detachers.push(...attached);
+  const rangeOf = (index: number): string =>
+    defined(roots[index]?.querySelector("table")).style.getPropertyValue(
+      "--mdmark-sticky-head-max",
+    );
+  const before = rangeOf(1);
+  // 実行
+  defined(attached[0])();
+  for (const root of roots) {
+    const row = defined(root.querySelector("tbody tr"));
+    row.after(row.cloneNode(true));
+  }
+  // 検証
+  await vi.waitFor(() => {
+    expect(Number.parseFloat(rangeOf(1))).toBeGreaterThan(
+      Number.parseFloat(before),
+    );
+  });
+  expect(rangeOf(0)).toBe("");
 });

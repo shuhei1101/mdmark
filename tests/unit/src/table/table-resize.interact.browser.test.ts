@@ -601,3 +601,39 @@ test("test_attach_column_resize_when_refreshed_after_max_changed", async () => {
   });
   expect(handles).not.toContain(document.activeElement);
 });
+
+// 付ける途中で例外が起きたら、付けた受け取りと属性を取り除き、描いたときの変数に戻して投げる（異常系）
+test("test_attach_column_resize_when_failed", async () => {
+  // 準備: 最小幅を測るために変数を解除している間に失敗させる
+  addStyles();
+  const { attachColumnResize } = await loadResize();
+  const { table, headCells, handles } = resizableTable();
+  const error = new Error("最小幅の計測の失敗");
+  const original = window.getComputedStyle.bind(window);
+  const minWidthOf = (cell: HTMLElement): string =>
+    cell.style.getPropertyValue("--mdmark-column-min-width");
+  vi.spyOn(window, "getComputedStyle").mockImplementation((element) => {
+    if (element === headCells[1] && minWidthOf(headCells[1]) === "") {
+      throw error;
+    }
+    return original(element);
+  });
+  // 実行・検証
+  expect(() =>
+    attachColumnResize({
+      table,
+      options: { headCells, maxWidth: () => 2000, onResize: () => undefined },
+    }),
+  ).toThrow(error);
+  expect(headCells.map(minWidthOf)).toEqual(
+    headCells.map(() => INITIAL_MIN_WIDTH),
+  );
+  const width = defined(headCells[0]).offsetWidth;
+  press({ handle: defined(handles[0]), key: "ArrowRight" });
+  expect(defined(headCells[0]).offsetWidth).toBe(width);
+  for (const handle of handles) {
+    expect(ARIA_VALUES.map((name) => handle.getAttribute(name))).toEqual(
+      ARIA_VALUES.map(() => null),
+    );
+  }
+});

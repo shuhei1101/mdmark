@@ -6320,3 +6320,32 @@ test("test_replace_table_rows_when_many_tables", async () => {
     ).toBe(true);
   }
 });
+
+// 2 列以上のピン止めを、全て戻す（正常系）
+test("test_restore_table_state_steps_when_columns_pinned", async () => {
+  // 準備
+  addStyles();
+  const { captureTableState, restoreTableStateSteps } = await loadTables();
+  const { root, wrapper } = await keyedTable({ columns: keyedColumns });
+  setRootWidth({ root, width: 400 });
+  await nextFrames();
+  await nextFrames();
+  // 実行
+  runSteps(
+    restoreTableStateSteps({
+      wrapper,
+      state: { ...captureTableState(wrapper), pinned: ["title", "updated"] },
+    }),
+  );
+  // 検証
+  const scroller = defined(root.querySelector(".mdmark-table-scroll"));
+  expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+  expect(captureTableState(wrapper).pinned).toEqual(["title", "updated"]);
+  expect(
+    [0, 1, 2, 3].map((column) =>
+      columnCells({ root, column }).every((cell) =>
+        cell.classList.contains("is-pinned-col"),
+      ),
+    ),
+  ).toEqual([true, false, false, true]);
+});
