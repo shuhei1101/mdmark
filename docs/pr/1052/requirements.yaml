@@ -156,3 +156,6 @@ scope_out:
   - item: '`docs/pr/`・`docs/mock/`・変更履歴に残る誤字の修正'
     reason: 過去の記録のため修正しない
     plan: none
+  - item: 部品設計の状態 6 件に無いストーリーと結合テストの追加と、`EMBEDDED_LICENSES_DIR` の `container` の修正
+    reason: '規約『V字モデル』とモジュール構成の Schema に合わないが、要望は `status: planned` の除去で、設計書と実装のほかの食い違いの修正を含まないため'
+    plan: '#1060'
