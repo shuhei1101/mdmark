@@ -275,7 +275,7 @@ const UNMATCHED_ROWS =
 
 /** 行ごとの `hidden` の有無 */
 const hiddenRows = (root: HTMLElement): boolean[] =>
-  [...root.querySelectorAll("tr")].map((row) => row.hidden);
+  [...root.querySelectorAll("tr")].map((row) => row.hasAttribute("hidden"));
 
 // 一致する畳んだ行のみを開いて一致なしの行を隠し、印刷の後に戻す（正常系）
 test("test_attach_print_when_filtered_tree", async () => {
