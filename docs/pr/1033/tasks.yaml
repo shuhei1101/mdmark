@@ -90,11 +90,15 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T10:27:10.111321+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: done
     note: tests/unit/files-yaml.test.ts に、description の字数・Issue 番号・ファイルのパスの確認を追加する
+    updated_by: planner
+    updated_at: '2026-12-23T10:41:48.391926+00:00'
   - process: 実装
-    status: todo
+    status: done
     note: 管理用の YAML 11 ファイルの description を修正し、変更の前後で description 以外の値が一致することを確認する
+    updated_by: planner
+    updated_at: '2026-12-23T10:41:48.391926+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: 実行するコードとインターフェースを変えず、結合テストの対象が無い
