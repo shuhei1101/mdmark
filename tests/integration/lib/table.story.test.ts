@@ -773,7 +773,7 @@ test("test_pinned_under_merged_header", async () => {
   });
 });
 
-// 幅に収まる既定の種類の表は、並べ替えのボタンを出し、ピン止めのボタンを出さない（DefaultFits）
+// 幅に収まる既定の種類の表は、並べ替えのボタンを出し、ピン止めのボタンを出さず、列の幅を中身から決める（DefaultFits）
 test("test_default_fits", async () => {
   // 準備・実行
   const page = await open({ id: "default-fits" });
@@ -787,6 +787,10 @@ test("test_default_fits", async () => {
   await expect(page.locator("thead button.mdmark-sort").count()).resolves.toBe(
     2,
   );
+  // 検証: 幅を指定していない表も、描いた後に列の幅が決まる
+  await page
+    .locator(".mdmark-table table[data-auto-width]")
+    .waitFor({ state: "attached" });
 });
 
 // plain の種類は、機能を付けず、縦の罫線と面を削除する（Plain）
