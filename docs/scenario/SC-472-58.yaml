@@ -531,6 +531,99 @@ scenarios:
     test: test_normal_when_compare_printed
     refs:
       - SC-928-1#
+  - name: 正常シナリオ（文字数の多い表を紙の幅に収める）
+    setup:
+      - name: 文書を描いたページ
+        description: バージョンを固定した URL で mdmark を読み込み、幅 1280px の画面で文書を描いた HTML
+      - name: 文字数の多い表を持つ Markdown
+        description: '最後の列が全角 120 文字の 6 列の表、最後の列が半角 160 文字の単語の 3 列の表、最後の列が半角 160 文字の行内のコードの 3 列の表、`<!-- table: {"kind": "data", "columns": {"説明": {"width": {"mode": "nowrap"}}}} -->` で囲んだ、`説明` の列が全角 120 文字の 6 列の表を持つ文書'
+      - name: Mock
+        description: 正常シナリオと同じ。紙の幅は、媒体を `print` にした後の画面の幅で代える
+        notes: A4 の余白を除いた幅の 718px と、40rem 以下の 600px
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant B as ブラウザ
+        participant M as mdmark
+        U->>B: 印刷を始める
+        B->>M: 印刷の前のイベント
+        B->>B: 印刷向けの CSS を適用し、表を紙の幅に収める
+        B-->>U: 印刷の出力
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px と 600px のどちらでも、全ての表の右端が本文の右端を超えない
+      - どちらの幅でも、全てのセルの文字が折り返して出ていて、セルの右端からはみ出さない
+      - '`width.mode` が `nowrap` の `説明` の列も、印刷では折り返している'
+    test: test_normal_when_long_text_table_fits_paper
+  - name: 正常シナリオ（列の幅を変えた表を紙の幅に収める）
+    setup:
+      - name: 文書を描いたページ
+        description: 正常シナリオ（文字数の多い表を紙の幅に収める）と同じ
+      - name: 列の幅を変えられる表を持つ Markdown
+        description: '`<!-- table: {"kind": "data"} -->` で囲んだ 3 列の表を持つ文書'
+        notes: 印刷の前に、1 列目のつまみを右へドラッグして、表の幅を紙の幅より広くする
+      - name: Mock
+        description: 正常シナリオ（文字数の多い表を紙の幅に収める）と同じ。印刷の終わりは、媒体を `screen`、画面の幅を 1280px に戻して印刷の後のイベントを送信することで代える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant B as ブラウザ
+        participant M as mdmark
+        U->>B: 印刷を始める
+        B->>M: 印刷の前のイベント
+        B->>B: 印刷向けの CSS を適用し、変えた列の幅を使用せずに表を紙の幅に収める
+        B-->>U: 印刷の出力
+        B->>M: 印刷の後のイベント
+        B-->>U: 変えた列の幅の画面の表示に戻る
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px と 600px のどちらでも、表の右端が本文の右端を超えず、全てのセルの文字が出ている
+      - 印刷の後のイベントの後、1 列目の幅が、印刷の前につまみで変えた幅と等しい
+    test: test_normal_when_resized_table_fits_paper
+    refs:
+      - SC-472-73#
+  - name: 正常シナリオ（列の多い表を紙の幅に収める）
+    setup:
+      - name: 文書を描いたページ
+        description: 正常シナリオ（文字数の多い表を紙の幅に収める）と同じ
+      - name: 列の多い表を持つ Markdown
+        description: 短い値を持つ 16 列 3 行の表と、短い値を持つ 3 列 3 行の表を持つ文書
+        notes: 16 列の表は、全てのセルを折り返しても 718px に収まらない
+      - name: Mock
+        description: 正常シナリオ（列の幅を変えた表を紙の幅に収める）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant B as ブラウザ
+        participant M as mdmark
+        U->>B: 印刷を始める
+        B->>M: 印刷の前のイベント
+        B->>B: 印刷向けの CSS を適用し、列の多い表も紙の幅に収める
+        B-->>U: 印刷の出力
+        B->>M: 印刷の後のイベント
+        B-->>U: 画面の表示に戻る
+      ```
+
+      <!-- /map -->
+    expected:
+      - 718px と 600px のどちらでも、2 つの表の右端が本文の右端を超えない
+      - どちらの幅でも、16 列の全ての列名と値が出ていて、値がどの列のものかを読み取れる
+      - 718px では、3 列の表が行と列の表の組みのまま出ている
+      - 印刷の後のイベントの後、16 列の表が印刷の前と同じ列の幅の表の組みで表示されている
+    test: test_normal_when_many_columns_table_fits_paper
 lead: 読者が mdmark の描いた文書を印刷・PDF にすると、折り畳みを全て開き、図表を改ページで切らず、ダークの配色を解除し、リンクの URL を併記して出す。印刷を終えると画面の表示に戻る。
 primary_actor: 読者
 stakeholders:
@@ -540,10 +633,11 @@ trigger: 読者が、mdmark の描いた文書を開いたページでブラウ�
 preconditions:
   - ページが mdmark で文書を描いている
   - 設定の `features.print` が `true`（既定）
-success_guarantee: 印刷の出力で、折り畳みの中身・リンクの URL が読み込め、配色は明るい配色になる。
-minimal_guarantee: 印刷を終えた後、画面の折り畳みは印刷の前の開閉に戻る。
+success_guarantee: 印刷の出力で、折り畳みの中身・リンクの URL が読み込め、表は紙の幅に収まって全ての文字が出て、配色は明るい配色になる。
+minimal_guarantee: 印刷を終えた後、画面の折り畳みは印刷の前の開閉に、表の列の幅は印刷の前の幅に戻る。
 test_file: tests/e2e/単一ユースケース/文書を印刷する.spec.ts
 tags:
   - name: topic:印刷
     main: true
   - name: topic:pdf
+  - name: topic:テーブル
