@@ -41,7 +41,7 @@ tasks:
     updated_at: '2026-12-23T12:44:46.764016+00:00'
   - process: モック作成
     status: skipped
-    reason: 画面の外観を変えない
+    reason: 変わるのは描けない理由の文面のみで、文面は起点 Issue の既定の案とユーザーの確認で決まり、見た目を作る人が決める余地が無い
     updated_by: planner
     updated_at: '2026-12-23T12:44:46.764016+00:00'
   - process: データ設計
@@ -70,15 +70,15 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T12:44:46.764016+00:00'
   - process: 部品設計
-    status: skipped
-    reason: 部品を変えない
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-23T12:44:46.764016+00:00'
+    updated_at: '2026-12-23T12:58:56.903473+00:00'
+    note: CMP-472-29 の VersionUndecidable の文面を修正する
   - process: 画面設計
-    status: skipped
-    reason: 画面を変えない
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-23T12:44:46.764016+00:00'
+    updated_at: '2026-12-23T12:58:56.903473+00:00'
+    note: 描けない理由の文面の変更で SCR-472-1 の修正が要るかを、部品設計と合わせて判定する
   - process: モジュール構成設計
     status: skipped
     reason: モジュールを変えない。設計書は既に dist-tags を取得元としている
@@ -96,7 +96,7 @@ tasks:
     updated_at: '2026-12-23T12:44:46.764016+00:00'
   - process: 実装
     status: todo
-    note: vscode/files.yaml・tests/files.yaml の description と、vscode/src/extension.ts のコメントを修正する
+    note: vscode/files.yaml・tests/files.yaml の description と、vscode/src/extension.ts のコメントを修正する。preview-status.tsx の versionUndecidable の文面を、ユーザーが決めた文面に修正する
   - process: 結合テスト作成
     status: todo
-    note: vscode/tests/integration/00-undecidable.test.ts のコメントを修正し、判定した実行範囲の結合テストを実行する
+    note: vscode/tests/integration/00-undecidable.test.ts のコメントと、tests/integration/vscode/preview-status.story.test.ts の文面の期待値を修正し、判定した実行範囲の結合テストを実行する

@@ -14,6 +14,11 @@ use_cases:
     impact: none
     detail: 代役の説明の取得元の記載のみを修正し、操作と結果は変わらない
     depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-10.yaml
+    impact: run_only
+    detail: バージョンを決められないときに表示する理由の文面が変わる。シナリオの記述と操作は変わらない
+    depends_on: []
 scope_out:
   - item: npm run docs:reference で生成する 5 ページ（API・CLI・MCP・VSCode拡張機能・設定）の敬体への修正
     reason: 説明の原本は設計書で、規約が設計書を常体と定めている。scripts/reference-page-definitions.ts に記載したリード文のみを敬体にすると、1 ページの中で文体が混在するため対応しない
@@ -379,3 +384,7 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-23T12:50:16.298293+00:00'
+  - page: docs/component/CMP-472-29.ts.yaml
+    new: false
+    change: VersionUndecidable の文面を、latest と develop の両方に合う内容に修正する
+    status: todo
