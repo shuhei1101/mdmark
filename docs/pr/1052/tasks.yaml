@@ -76,7 +76,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T16:29:46.924304+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T16:54:27.040214+00:00'
   - process: ドキュメント修正
     status: todo
     note: '更新ドキュメントのガイドの修正と再生成・設計書の `status: planned` の除去（#1013）・誤字の修正（#1042）・管理用の YAML の行の追加（#1047）'
