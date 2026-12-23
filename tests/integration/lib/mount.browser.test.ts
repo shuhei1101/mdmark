@@ -13768,15 +13768,16 @@ const closeEditCases = (el: HTMLElement): CloseEditCase[] => {
   const theme = () => commentMark({ el, text: "テーマの変数" });
   const css = () => commentMark({ el, text: "CSS" });
   const cssMargin = () => markerOf({ el, quote: "CSS" });
-  /** 要素へフォーカスを移してキーを押す */
+  /** 吹き出しを開いた後の余白のマーカーの再配置を待ち、要素へフォーカスを移してキーを押す */
   const keyOn = async ({
     target,
     key,
   }: {
-    target: HTMLElement;
+    target: () => HTMLElement;
     key: string;
   }): Promise<void> => {
-    target.focus();
+    await nextFrames();
+    target().focus();
     await userEvent.keyboard(key);
   };
   /** 編集欄を閉じて、吹き出しの「編集」へフォーカスが移ったか */
@@ -13814,7 +13815,7 @@ const closeEditCases = (el: HTMLElement): CloseEditCase[] => {
     },
     ...["{Enter}", " "].map((key) => ({
       name: `${name}の ${key === " " ? "Space" : "Enter"}`,
-      run: () => keyOn({ target: target(), key }),
+      run: () => keyOn({ target, key }),
       expectClosed: () => {
         expectBubbleOf(mark());
       },

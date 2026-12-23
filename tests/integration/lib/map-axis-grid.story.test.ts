@@ -737,6 +737,7 @@ test("test_truncated_tip", async () => {
   const branch = page.locator(".map-axis-branch.is-truncated");
   await expect(branch.getAttribute("aria-pressed")).resolves.toBe("true");
   const tip = page.locator('[role="tooltip"]:not([hidden])');
+  await tip.waitFor();
   await expect(tip.count()).resolves.toBe(1);
   await expect(tip.textContent()).resolves.toBe(LONG_NAME);
   await expect(tip.getAttribute("id")).resolves.toBe(
