@@ -1,3 +1,4 @@
+import type { LayoutSteps } from "../shared/layout-steps.logic.ts";
 import { clampDiagramHeight, RESIZE } from "./geometry.ts";
 
 // ドラッグの間にリサイズハンドルに付ける class
@@ -18,8 +19,8 @@ export const diagramHeightKey = ({
   title: string;
 }): string => `${String(index)}:${title}`;
 
-/** リサイズハンドルのドラッグと上下キーで表示する枠の高さを変え、ダブルクリックで今の倍率の図の全体が収まる高さにし、変えた高さを保つ。付けたときに保った高さを当て、その高さと操作を削除する関数を返却する */
-export const attachDiagramResize = ({
+/** リサイズハンドルのドラッグと上下キーで表示する枠の高さを変え、ダブルクリックで今の倍率の図の全体が収まる高さにし、変えた高さを保つ。付けたときに保った高さを当て、その高さと操作を削除する関数を返却する処理を、書き込みと読み取りの工程に区切って返却する */
+export const attachDiagramResize = function* ({
   viewport,
   handle,
   key,
@@ -39,17 +40,23 @@ export const attachDiagramResize = ({
   fit: () => number;
   /** 高さを変えたときに、変えた高さで呼ぶ */
   onResize: (height: number) => void;
-}): { restored: number | null; detach: () => void } => {
+}): LayoutSteps<{ restored: number | null; detach: () => void }> {
   const controller = new AbortController();
   const { signal } = controller;
 
-  /** スクリーンリーダーの値（今の高さと、変えられる範囲）を書き換える */
-  const updateValues = (height: number): void => {
+  /** スクリーンリーダーの値（今の高さ `height` と、図の全体が収まる高さ `fit` までの変えられる範囲）を書き換える */
+  const updateValues = ({
+    height,
+    fit,
+  }: {
+    height: number;
+    fit: number;
+  }): void => {
     handle.setAttribute("aria-valuenow", String(Math.round(height)));
     handle.setAttribute("aria-valuemin", String(RESIZE.min));
     handle.setAttribute(
       "aria-valuemax",
-      String(Math.round(Math.max(RESIZE.min, fitHeight(), height))),
+      String(Math.round(Math.max(RESIZE.min, fit, height))),
     );
     handle.setAttribute("aria-valuetext", `${String(Math.round(height))}px`);
   };
@@ -58,7 +65,7 @@ export const attachDiagramResize = ({
   const setHeight = (height: number): void => {
     const next = clampDiagramHeight(height);
     viewport.style.height = `${String(next)}px`;
-    updateValues(next);
+    updateValues({ height: next, fit: fitHeight() });
     heights.set(key, Math.round(next));
     onResize(next);
   };
@@ -135,12 +142,13 @@ export const attachDiagramResize = ({
   // 保った高さは、操作で変えるときと同じく範囲に収めて適用する
   const kept = heights.get(key);
   const restored = kept === undefined ? null : clampDiagramHeight(kept);
-  if (restored === null) {
-    updateValues(viewport.getBoundingClientRect().height);
-  } else {
+  if (restored !== null) {
     viewport.style.height = `${String(restored)}px`;
-    updateValues(restored);
   }
+  yield "read";
+  const values = { height: restored ?? currentHeight(), fit: fitHeight() };
+  yield "write";
+  updateValues(values);
   return {
     restored,
     detach: () => {

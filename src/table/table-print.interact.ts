@@ -1,5 +1,8 @@
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../shared/layout-steps.logic.ts";
 import { removeHiddenText } from "../shared/text.interact.ts";
-import { type LayoutSteps, runLayoutSteps } from "./layout-steps.logic.ts";
 import { columnHeadsOf, readColumnList } from "./table.interact.ts";
 import { hasLongWord, printStackRules } from "./table-print.logic.ts";
 import { LINE_BREAK_SELECTOR } from "./table-width.interact.ts";

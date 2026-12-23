@@ -2,12 +2,15 @@ import type { TablePinMode } from "../config.ts";
 import type { MdmarkColumnsChange } from "../mount.ts";
 import { COPIED_NOTICE_MS, copyText } from "../shared/clipboard.interact.ts";
 import { iconSvg } from "../shared/icons.part.ts";
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../shared/layout-steps.logic.ts";
 import { defined, oneOf } from "../shared/narrow.logic.ts";
 import { ownedElements } from "../shared/own-scope.interact.ts";
 import { type PartStates, partKey } from "../shared/part-states.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
 import { cellValue, visibleText } from "../shared/text.interact.ts";
-import { type LayoutSteps, runLayoutSteps } from "./layout-steps.logic.ts";
 import type { MdmarkTableRowProcessing } from "./mdmark-table.logic.ts";
 import {
   bottomHeadCells,

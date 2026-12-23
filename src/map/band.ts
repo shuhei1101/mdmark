@@ -1,4 +1,8 @@
 import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../shared/layout-steps.logic.ts";
+import {
   DRAG_THRESHOLD,
   type FocusRect,
   zoomControlOf,
@@ -131,8 +135,8 @@ export const createFollow = ({
   };
 };
 
-/** 図の枠の下に案内の帯を配置し、区切り・左右の矢印のボタン・キーで選んだ手順を停止するまで繰り返し、帯のバーと矢印のボタンの外・図の枠の空いた場所・Esc で停止する */
-export const attachBand = ({
+/** 図の枠の下に案内の帯を配置し、区切り・左右の矢印のボタン・キーで選んだ手順を停止するまで繰り返し、帯のバーと矢印のボタンの外・図の枠の空いた場所・Esc で停止する処理を、書き込みと読み取りの工程に区切って返却する */
+export const attachBand = function* ({
   figure,
   mode,
   apply,
@@ -150,7 +154,7 @@ export const attachBand = ({
   /** 手順へ移ったときに呼ぶ関数（図の移動に使う） */
   onStep?: (args: { step: BandStep; index: number }) => void;
   label?: string;
-}): BandHandle => {
+}): LayoutSteps<BandHandle> {
   let steps = stepsOption;
   const label =
     labelOption ??
@@ -163,12 +167,14 @@ export const attachBand = ({
     ".mdmark-diagram-viewport",
   );
 
-  /** 区切りが細いときだけ手順のバーに is-dense を付ける */
-  const applyDensity = () => {
+  /** 区切りが細いときだけ手順のバーに is-dense を付ける処理 */
+  const densitySteps = function* (): LayoutSteps<void> {
     const bar = holder.querySelector<HTMLElement>(".map-band-steps");
     if (!bar) return;
     const count = steps.length;
+    yield "read";
     const width = (bar.clientWidth - SEGMENT_GAP_PX * (count - 1)) / count;
+    yield "write";
     bar.classList.toggle("is-dense", count > 0 && width < BAND_DENSE_PX);
   };
   /** 帯の中でフォーカスしている要素 */
@@ -185,7 +191,8 @@ export const attachBand = ({
           `[data-band="step"][data-dir="${CSS.escape(dir)}"]`,
         )
     )?.focus({ preventScroll: true });
-  const render = () => {
+  /** 今の手順で帯を描き直す処理 */
+  const renderSteps = function* (): LayoutSteps<void> {
     const step = index === undefined ? undefined : steps[index];
     // 描き直す前にフォーカスしていた要素（矢印のボタンかバー）へ、描き直した後もフォーカスを戻す
     const active = focusedInBand();
@@ -200,8 +207,11 @@ export const attachBand = ({
       playing: index !== undefined,
       label,
     });
-    applyDensity();
+    yield* densitySteps();
     if (active) restoreFocus(active.dataset["dir"]);
+  };
+  const render = () => {
+    runLayoutSteps([renderSteps()]);
   };
   // 始めたときに表示していた範囲（停止でその倍率と位置へ戻す）
   let shown: FocusRect | undefined;
@@ -295,9 +305,11 @@ export const attachBand = ({
   holder.addEventListener("keydown", onKey);
   viewport?.addEventListener("pointerdown", onDown);
   viewport?.addEventListener("pointerup", onUp);
-  const resize = new ResizeObserver(applyDensity);
+  yield* renderSteps();
+  const resize = new ResizeObserver(() => {
+    runLayoutSteps([densitySteps()]);
+  });
   resize.observe(holder);
-  render();
   return {
     stop,
     update: (next) => {

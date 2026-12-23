@@ -1,8 +1,9 @@
 import type { ResolvedConfig } from "../config.ts";
-import { attachDiagrams } from "../diagram/diagram.interact.ts";
+import { attachDiagramSteps } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
 import { mermaidKindName } from "../mermaid-source.ts";
 import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
+import type { LayoutSteps } from "../shared/layout-steps.logic.ts";
 import { oneOf } from "../shared/narrow.logic.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
 import {
@@ -437,8 +438,8 @@ const outerOf = ({
 }): string | undefined =>
   grid.sections.find((section) => section.stateKey === entered)?.parent;
 
-/** `gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` を読み取って軸と格子の配置で描き、開閉・中へ入る・選択・案内と再生と、状態の保存・ツールチップ・拡大と縮小を付ける */
-export const attachMapAxisGrid = ({
+/** `gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` を読み取って軸と格子の配置で描き、開閉・中へ入る・選択・案内と再生と、状態の保存・ツールチップ・拡大と縮小を付ける処理を、書き込みと読み取りの工程に区切って返却する */
+export const attachMapAxisGrid = function* ({
   range,
   config,
   options,
@@ -451,7 +452,7 @@ export const attachMapAxisGrid = ({
     /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
     states?: Map<string, Partial<MapState>>;
   };
-}): MapAxisGridHandle => {
+}): LayoutSteps<MapAxisGridHandle> {
   const { args } = options;
   const states = mapStatesOr(options.states);
   const { index, grid, data } = readAxisGridRange(range);
@@ -515,10 +516,10 @@ export const attachMapAxisGrid = ({
   const stage = figure.querySelector(".mdmark-diagram-stage") as HTMLElement;
   const sizer = figure.querySelector(".mdmark-diagram-sizer") as HTMLElement;
   fillLegend({ figure, source, state });
-  const detachDiagrams = attachDiagrams({
+  const detachDiagrams = yield* attachDiagramSteps({
     root: range,
+    figure,
     placement: config.tooltips.diagramPlacement,
-    figures: [figure],
   });
   /** 今の状態で配置して描き直す */
   const draw = () => {
@@ -709,7 +710,7 @@ export const attachMapAxisGrid = ({
     /** 案内を始めたときの、中へ入っていた section */
     let before: string | undefined;
     let walking = false;
-    band = attachBand({
+    band = yield* attachBand({
       figure,
       mode: plan.mode,
       unit: PLAYBACK_UNITS[grid.kind],

@@ -7887,7 +7887,7 @@
 
   /* 余白のマーカー: 本文の列の右の余白の列に、コメントの箇所の行の高さで配置するボタン。`docs/mock/refs/277/assets/margin.css` から取る */
   /* 右側の目次を持たず余白の列を持つ描く先の要素: 本文の列と余白の列を横に並べる。行の長さの上限は本文の列が持つ */
-  .mdmark:has(> .mdmark-comment-margin):not(:has(> .mdmark-side-toc)) {
+  .mdmark:has(> .mdmark-comment-margin):not([data-mdmark-side-toc]) {
     display: flex;
     flex-wrap: nowrap;
     gap: var(--mdmark-space);
@@ -9693,7 +9693,7 @@
   }
 
   /* 右側の目次を持つ描く先の要素: 本文と右側の目次を横に並べ、右側の目次を要素の右端に配置する。要素の幅で右側の目次の出し方を変える。行の長さの上限は本文の列が持つ */
-  .mdmark:has(> .mdmark-side-toc) {
+  .mdmark[data-mdmark-side-toc] {
     container: mdmark / inline-size;
     display: flex;
     flex-wrap: wrap;
@@ -10244,7 +10244,7 @@
       }
 
       /* 本文の先頭の右上に、目次を出すボタンの押せる範囲（44px 四方）の余白を取り、描いた直後の本文の文字をボタンに重ねない。最初の段落の行は余白の左で折り返す */
-      &:has(> .mdmark-side-toc[data-mode]) > .mdmark-content {
+      &[data-mdmark-side-toc] > .mdmark-content {
         &::before {
           content: "";
           float: inline-end;
@@ -10278,7 +10278,7 @@
   /* 印刷のとき（右側の目次）: `docs/mock/refs/166/assets/side-toc-print.css` から取る */
   @media print {
     /* 右側の目次を持つ描く先の要素: 本文の列だけを紙の幅いっぱいに並べる */
-    .mdmark:has(> .mdmark-side-toc) {
+    .mdmark[data-mdmark-side-toc] {
       display: block;
     }
 

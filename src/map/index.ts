@@ -4,6 +4,10 @@ import { renderLegendItems } from "../diagram/diagram.part.ts";
 import { findIconNode } from "../inline-icons.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
 import { iconNodeSvg, type MdmarkIconNode } from "../shared/icon-node.logic.ts";
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../shared/layout-steps.logic.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
 import { renderSyntaxWarning } from "../shared/syntax-warning.part.ts";
 import { attachMapArchitecture } from "./architecture-view.ts";
@@ -86,13 +90,7 @@ const addWarnings = ({
 
 /** 再生を構成図の上でも強調するシーケンス図 */
 type SequenceEntry = {
-  range: HTMLElement;
   playsOver: number | undefined;
-  source: string;
-  attach: (args: {
-    onStep: (message: number | undefined) => void;
-    follow: (message: number) => void;
-  }) => void;
   /** 構成図の上を強調しているか */
   driving: boolean;
   clear: () => void;
@@ -112,6 +110,17 @@ type AttachContext = {
   onNodeClick: ((id: string) => void) | undefined;
   /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
   states: Map<string, Partial<MapState>>;
+  /** 図の枠に加える表示の指定 */
+  frame: { before: string | undefined; raw: boolean; wheelZoom: boolean };
+  /** 図を描く処理が投げた例外 */
+  failures: unknown[];
+};
+
+/** 付ける範囲と、範囲から読んだ値 */
+type RangeTarget = {
+  range: HTMLElement;
+  args: MapArgs;
+  source: MapRangeSource;
 };
 
 /** マーカーの引数 */
@@ -184,7 +193,7 @@ const FLOW_BASED: Record<
       resolveIdLink?: ResolveIdLink | undefined;
       states?: Map<string, Partial<MapState>>;
     };
-  }) => MapFlowHandle
+  }) => LayoutSteps<MapFlowHandle>
 > = {
   erDiagram: attachMapEr,
   stateDiagram: attachMapState,
@@ -242,15 +251,55 @@ const addPlainWarning = ({
   );
 };
 
-/** 範囲 1 つに、種類の図を付ける。シーケンス図は構成図を付け終えた後に付ける */
-const attachRange = ({
+/** 範囲の種類の図を付け、付けた操作を解除する関数を返却する処理 */
+const attachKindSteps = function* ({
+  context,
+  target,
+}: {
+  context: AttachContext;
+  target: RangeTarget;
+}): LayoutSteps<() => void> {
+  const { config, states, resolveIdLink } = context;
+  const { range, args } = target;
+  const kind = range.dataset["mapKind"] ?? "";
+  if (kind === "sequenceDiagram")
+    return yield* attachSequenceSteps({ context, target });
+  if (kind === "mindmap")
+    return (yield* attachMapMindmap({
+      range,
+      config,
+      options: { args, states },
+    })).destroy;
+  if (AXIS_GRID_KINDS.has(kind))
+    return (yield* attachMapAxisGrid({
+      range,
+      config,
+      options: { args, states },
+    })).destroy;
+  const attach = FLOW_BASED[kind];
+  if (attach)
+    return (yield* attach({
+      range,
+      config,
+      options: { args, resolveIdLink, states },
+    })).destroy;
+  return yield* attachFlowSteps({ context, target });
+};
+
+/** 範囲 1 つに、種類の図と、記載の警告・書き出すボタン・図の枠に加える表示を付ける処理 */
+const attachRangeSteps = function* ({
   context,
   range,
 }: {
   context: AttachContext;
   range: HTMLElement;
-}): void => {
-  const { config, destroyers } = context;
+}): LayoutSteps<void> {
+  const { config, destroyers, frame } = context;
+  const rawSource = range.querySelector("code")?.textContent ?? "";
+  const diff =
+    frame.before === undefined
+      ? false
+      : applyDiff({ range, before: frame.before });
   const source = sourceOf(range);
   if (range.dataset["mapPlain"] === undefined)
     warnRange({
@@ -264,43 +313,9 @@ const attachRange = ({
   const plainProblems = plainProblemsOf({ range, source });
   const { args } = parseMapArgs(range.dataset["mapArgs"] ?? "");
   collapseRange({ range, args });
-  const kind = range.dataset["mapKind"] ?? "";
-  const attach = FLOW_BASED[kind];
-  if (kind === "sequenceDiagram") {
-    context.sequences.push(
-      sequenceEntry({ context, target: { range, args, source } }),
-    );
-  } else if (kind === "mindmap") {
-    destroyers.push(
-      attachMapMindmap({
-        range,
-        config,
-        options: { args, states: context.states },
-      }).destroy,
-    );
-  } else if (AXIS_GRID_KINDS.has(kind)) {
-    destroyers.push(
-      attachMapAxisGrid({
-        range,
-        config,
-        options: { args, states: context.states },
-      }).destroy,
-    );
-  } else if (attach) {
-    destroyers.push(
-      attach({
-        range,
-        config,
-        options: {
-          args,
-          resolveIdLink: context.resolveIdLink,
-          states: context.states,
-        },
-      }).destroy,
-    );
-  } else {
-    attachFlowRange({ context, target: { range, args, source } });
-  }
+  destroyers.push(
+    yield* attachKindSteps({ context, target: { range, args, source } }),
+  );
   addPlainWarning({ range, messages: plainProblems });
   destroyers.push(
     attachMapExport({
@@ -313,54 +328,44 @@ const attachRange = ({
       },
     }),
   );
-};
-
-/** シーケンス図の範囲を、構成図を付け終えた後に付ける項目にする */
-const sequenceEntry = ({
-  context,
-  target,
-}: {
-  context: AttachContext;
-  target: { range: HTMLElement; args: MapArgs; source: MapRangeSource };
-}): SequenceEntry => {
-  const { range, args, source } = target;
-  const entry: SequenceEntry = {
+  decorateFrame({
     range,
-    playsOver: undefined,
-    source: source.mermaid ?? "",
-    driving: false,
-    clear: () => {},
-    attach: ({ onStep, follow }) => {
-      const handle = attachMapSequence({
-        range,
-        config: context.config,
-        options: {
-          args,
-          onStep,
-          follow,
-          states: context.states,
-        },
-      });
-      context.destroyers.push(handle.destroy);
-      entry.playsOver = handle.playsOver;
-      entry.clear = handle.clear;
+    options: {
+      diff,
+      raw: frame.raw,
+      wheelZoom: frame.wheelZoom,
+      source: rawSource,
     },
-  };
-  return entry;
+  });
 };
 
-/** 構成図の範囲を付け、番号で引けるようにする */
-const attachFlowRange = ({
+/** 範囲 1 つを付ける処理が例外を投げたら、範囲を元のコードブロックに戻して例外を記録し、ほかの範囲の処理を続けさせる */
+const guardRangeSteps = function* (target: {
+  context: AttachContext;
+  range: HTMLElement;
+}): LayoutSteps<void> {
+  const { context, range } = target;
+  const nodes = [...range.childNodes];
+  try {
+    yield* attachRangeSteps(target);
+  } catch (error) {
+    range.replaceChildren(...nodes);
+    context.failures.push(error);
+  }
+};
+
+/** 構成図の範囲を付け、番号で引けるようにする処理 */
+const attachFlowSteps = function* ({
   context,
   target,
 }: {
   context: AttachContext;
-  target: { range: HTMLElement; args: MapArgs; source: MapRangeSource };
-}): void => {
+  target: RangeTarget;
+}): LayoutSteps<() => void> {
   const { range, args, source } = target;
   const number = Number(range.dataset["map"] ?? "0");
   // 構成図の案内を始めたら、この構成図の上で再生しているシーケンス図の強調を解く（構成図の強調は残す）
-  const handle = attachMapFlow({
+  const handle = yield* attachMapFlow({
     range,
     config: context.config,
     options: {
@@ -382,71 +387,83 @@ const attachFlowRange = ({
     number,
     new Set(parseFlowchart(source.mermaid ?? "").nodes.map((node) => node.id)),
   );
-  context.destroyers.push(handle.destroy);
+  return handle.destroy;
 };
 
-/** シーケンス図の再生で進めたメッセージを、plays_over で指した構成図の上でも強調する */
-const linkSequence = ({
+/** シーケンス図の範囲を付け、再生で進めたメッセージを、plays_over で指した構成図の上でも強調する処理（構成図を付け終えた後に進める） */
+const attachSequenceSteps = function* ({
   context,
-  entry,
+  target,
 }: {
   context: AttachContext;
-  entry: SequenceEntry;
-}): void => {
-  const sequence = parseSequence(entry.source);
-  let target: MapFlowHandle | undefined;
-  let missing = new Set<string>();
-  /** plays_over で指した構成図（構成図を付け終えた後に引く） */
-  const targetOf = () => {
-    target ??=
-      entry.playsOver === undefined
-        ? undefined
-        : context.flows.get(entry.playsOver);
-    return target;
+  target: RangeTarget;
+}): LayoutSteps<() => void> {
+  const { range, args, source } = target;
+  const sequence = parseSequence(source.mermaid ?? "");
+  const entry: SequenceEntry = {
+    playsOver: undefined,
+    driving: false,
+    clear: () => {},
   };
+  let missing = new Set<string>();
+  /** plays_over で指した構成図（指していないか、描けなかった構成図は無し） */
+  const flowOf = (): MapFlowHandle | undefined =>
+    entry.playsOver === undefined
+      ? undefined
+      : context.flows.get(entry.playsOver);
   /** 構成図に無い相手のメッセージか */
   const outside = (item: SequenceMessage): boolean =>
     missing.has(item.from) || missing.has(item.to);
-  entry.attach({
-    onStep: (message) => {
-      const flow = targetOf();
-      if (!flow) return;
-      const item =
-        message === undefined ? undefined : sequence.messages[message];
-      // 構成図に無い相手のメッセージでは、構成図の強調を解く
-      if (item === undefined || outside(item)) {
-        if (entry.driving) flow.clearFocus();
-        entry.driving = false;
-      } else {
-        entry.driving = true;
-        flow.focus({ nodes: [item.from, item.to], wires: [] });
-      }
-    },
-    // メッセージへ移ったら、構成図の図の枠の中も送り手と受け手のノードが収まる倍率と位置へ移す（構成図に無い相手のメッセージは除く）
-    follow: (message) => {
-      const item = sequence.messages[message];
-      if (item === undefined || outside(item)) return;
-      const target = targetOf();
-      target?.resumeFollow();
-      target?.follow([item.from, item.to]);
+  const handle = yield* attachMapSequence({
+    range,
+    config: context.config,
+    options: {
+      args,
+      states: context.states,
+      onStep: (message) => {
+        const flow = flowOf();
+        if (!flow) return;
+        const item =
+          message === undefined ? undefined : sequence.messages[message];
+        // 構成図に無い相手のメッセージでは、構成図の強調を解く
+        if (item === undefined || outside(item)) {
+          if (entry.driving) flow.clearFocus();
+          entry.driving = false;
+        } else {
+          entry.driving = true;
+          flow.focus({ nodes: [item.from, item.to], wires: [] });
+        }
+      },
+      // メッセージへ移ったら、構成図の図の枠の中も送り手と受け手のノードが収まる倍率と位置へ移す（構成図に無い相手のメッセージは除く）
+      follow: (message) => {
+        const item = sequence.messages[message];
+        if (item === undefined || outside(item)) return;
+        const flow = flowOf();
+        flow?.resumeFollow();
+        flow?.follow([item.from, item.to]);
+      },
     },
   });
+  entry.playsOver = handle.playsOver;
+  entry.clear = handle.clear;
+  context.sequences.push(entry);
   // plays_over で指した構成図に無い参加者を、シーケンス図の前の書き方の警告にする
   const ids =
     entry.playsOver === undefined
       ? undefined
       : context.flowIds.get(entry.playsOver);
-  if (ids === undefined) return;
-  missing = new Set(
-    sequence.participants.map((item) => item.id).filter((id) => !ids.has(id)),
-  );
+  if (ids !== undefined)
+    missing = new Set(
+      sequence.participants.map((item) => item.id).filter((id) => !ids.has(id)),
+    );
   if (missing.size > 0)
     addWarnings({
-      range: entry.range,
+      range,
       messages: [
         `構成図に無い相手 ${[...missing].map((id) => `\`${id}\``).join("・")} のメッセージは、構成図の上では強調しません。構成図のノードの ID にそろえてください。`,
       ],
     });
+  return handle.destroy;
 };
 
 /** map の図を付けるときに利用側から受け取る関数 */
@@ -465,6 +482,8 @@ export type MapHooks = {
   icons?: Record<string, MdmarkIconNode> | undefined;
   /** `mount` が指定する図の状態の記録。省くと `attachMap` ごとに空の記録を作る */
   states?: Map<string, Partial<MapState>> | undefined;
+  /** 図を描く処理が例外を投げた範囲ごとに、全ての図を付けた後に 1 回呼ぶ。省くと、付けた操作を全て解除してから最初の例外を投げ直す（map の図のカスタム要素） */
+  onError?: ((error: unknown) => void) | undefined;
 };
 
 /** 変更前と今の Mermaid の差分（`unavailable` は差分を出せない理由） */
@@ -715,7 +734,7 @@ const attachMapIcons = ({
   };
 };
 
-/** `root` の中の `div.mdmark-map` ごとに、種類で構成図かシーケンス図を付け、案内と再生をつなぎ、片付ける関数を返す */
+/** `root` の中の全ての `div.mdmark-map` に種類の図をまとめて付け、案内と再生をつなぎ、片付ける関数を返す */
 export const attachMap = ({
   root,
   config,
@@ -734,27 +753,32 @@ export const attachMap = ({
     resolveIdLink: hooks.resolveIdLink,
     onNodeClick: hooks.onNodeClick,
     states: hooks.states ?? new Map<string, Partial<MapState>>(),
+    frame: {
+      before: hooks.before,
+      raw: hooks.raw === true,
+      wheelZoom: hooks.wheelZoom === true,
+    },
+    failures: [],
   };
-  for (const range of root.querySelectorAll<HTMLElement>("div.mdmark-map")) {
-    const source = range.querySelector("code")?.textContent ?? "";
-    const diff =
-      hooks.before === undefined
-        ? false
-        : applyDiff({ range, before: hooks.before });
-    attachRange({ context, range });
-    decorateFrame({
-      range,
-      options: {
-        diff,
-        raw: hooks.raw === true,
-        wheelZoom: hooks.wheelZoom === true,
-        source,
-      },
-    });
-  }
-  for (const entry of context.sequences) linkSequence({ context, entry });
+  const ranges = [...root.querySelectorAll<HTMLElement>("div.mdmark-map")];
+  const isSequence = (range: HTMLElement): boolean =>
+    range.dataset["mapKind"] === "sequenceDiagram";
+  // plays_over が指す構成図を先に付け終えるため、シーケンス図は後にまとめて付ける
+  for (const targets of [
+    ranges.filter((range) => !isSequence(range)),
+    ranges.filter(isSequence),
+  ])
+    runLayoutSteps(targets.map((range) => guardRangeSteps({ context, range })));
   context.destroyers.push(attachMapIcons({ root, icons: hooks.icons ?? {} }));
-  return () => {
+  const detach = (): void => {
     for (const destroy of context.destroyers.splice(0)) destroy();
   };
+  const { onError } = hooks;
+  if (onError) {
+    for (const error of context.failures) onError(error);
+  } else if (context.failures.length > 0) {
+    detach();
+    throw context.failures[0];
+  }
+  return detach;
 };
