@@ -1,0 +1,6 @@
+confirmations:
+  - topic: 読み込む mdmark のバージョンを決められない場合に、プレビューに表示する文面
+    decision: '案 A: 「読み込む mdmark のバージョンを決められませんでした。npm からバージョンの情報を取得できませんでした。ネットワークにつながっているかを確認してから、リロードしてください。」に統一する（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1040#discussion_r5032958693

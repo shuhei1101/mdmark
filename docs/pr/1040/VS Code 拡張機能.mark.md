@@ -32,8 +32,9 @@
 | SC-472-88 の前提 | 「jsDelivr と npm の registry に届く」にする | - |
 | `vscode/files.yaml`・`tests/files.yaml` | `description` の「タグ一覧」を「dist-tags」にする | 40〜120 字の 1 文を保つ（`tests/unit/files-yaml.test.ts` が検査する） |
 | コードのコメント 2 件 | 「タグ一覧の取得先」を「dist-tags の取得先」、「タグ一覧から選んだ」を「dist-tags から決めた」にする | 実行するコードは変更しない |
+| `vscode/package.json`・`vscode/package-lock.json` | 拡張機能のコードの変更に合わせて、`version` を `0.4.3` に上げる | knowledge の規約『VS Code 拡張機能の配布』（`dev-vscode-extension-distribution`）の `version-01` |
 | `vscode/README.md` | 本文の段落を敬体にする | 基準は [要件](./要件.mark.md) の「文体の適用の基準」 |
-| 「バージョンを決められない」の文面 | CMP-472-29・`preview-status.tsx`・`preview-status.story.test.ts` の期待値を、`latest` と `develop` の両方に合う同じ文面にする | `未確定`（案と推奨は [要件](./要件.mark.md)）。部品設計のレビューの合格の後にユーザーへ確認し、決着してから実装する |
+| 「バージョンを決められない」の文面 | CMP-472-29・`preview-status.tsx`・`preview-status.story.test.ts` の期待値を、`latest` と `develop` の両方に合う同じ文面にする | 文面は [要件](./要件.mark.md) のとおり（ユーザーの確認で決定） |
 | 確認 | `docs/pr/`・`docs/mock/`・変更履歴を除いて「タグ一覧」「GitHub から」「前回のバージョンも」を検索し、取得元の記載が残っていないことを確認する。ガイドの 5 か所を `version.ts` と IF-472-22 に突き合わせる | - |
 
 <!-- /table -->
