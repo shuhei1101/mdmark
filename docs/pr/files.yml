@@ -6046,3 +6046,9 @@ files:
   tags:
   - topic:pr
   - pr:1033
+- path: 1040/README.md
+  name: 'PR #1040 目次と概要'
+  description: 'PR #1040「ガイドの本文を敬体に統一し、VS Code 拡張機能のバージョンの取得元の古い記載を npm の registry の dist-tags に修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1040

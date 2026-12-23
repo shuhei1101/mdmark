@@ -1,0 +1,1 @@
+# ガイドの本文を敬体に統一し、VS Code 拡張機能のバージョンの取得元の古い記載を npm の registry の dist-tags に修正する
