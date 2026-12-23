@@ -1,0 +1,110 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: changed
+    detail: 横にはみ出す表で、横のスクロールの位置によらず、表のメニューのボタンが見出しの文字と見出しの操作に重ならないことを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: アプリの画面の横にはみ出す表でも、表のメニューのボタンが見出しに重ならないことを追加する
+    depends_on:
+      - docs/scenario/SC-472-73.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: changed
+    detail: Git グラフのブランチに記載した説明と色が図に出ることと、適用しない指定と無いキーに記載の警告が出ることを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-41.yaml
+    impact: changed
+    detail: Git グラフの案内の手順でブランチを指定すると、そのブランチの範囲が強調されることを追加する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-78.yaml
+    impact: changed
+    detail: Git グラフで適用しない指定と、最初に表示する項目の指定にある無いキーが、点検のずれの一覧に出ることを追加する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-40.yaml
+    impact: run_only
+    detail: 図の要素のツールチップが、今の期待値のまま出ることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-52.yaml
+    impact: run_only
+    detail: 文字列とキーの点検が、今の期待値のまま警告を返却することを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: run_only
+    detail: 書き出した HTML の表と図の表示を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 印刷で表のメニューのボタンと、ボタンのために取った場所が出ないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描く流れが、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-74.yaml
+    impact: run_only
+    detail: 表形式のビューが同じ表の処理を使用するため、列の絞り込みを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: アプリの画面に描いたビューと図が、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-87.yaml
+    impact: run_only
+    detail: 図を記載して点検し、開閉・巡回・再生で読み取る流れを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: アプリの一覧を表で探して編集する流れを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: アプリの画面でビューと図を確認する流れを確認する
+    depends_on: []
+docs:
+  - page: docs/guide/書き方/記法.mark.md
+    new: false
+    change: 「表のメニュー」に、横にはみ出す表でのボタンの配置場所を追加し、map の `focus`・補足のキーの説明に、Git グラフのブランチへの適用範囲と、適用せずに記載の警告を出す指定を追加する
+    status: todo
+  - page: docs/guide/記載する/表に機能を付ける.md
+    new: false
+    change: 表のメニューのボタンの場所の説明を、横にはみ出す表での配置に合わせる
+    status: todo
+  - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
+    new: false
+    change: Git グラフのブランチ名で指定できる補足（説明・色・案内の強調）と、適用しない指定を追加する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に `npm run docs:reference` で再生成する
+    status: todo
+  - page: docs/guide/CLI.mark.md
+    new: false
+    change: 設計書の変更後に `npm run docs:reference` で再生成する（点検のケースの変更で差分が出る場合）
+    status: todo
+scope_out:
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: 表示と警告の変更は、タグを打つ際に release の作業で PR ごとの行として記載するため
+    plan: none
+  - item: Git グラフの `focus` にブランチ名を指定した場合の、ブランチの選択
+    reason: '`focus` は最初に入るグループの指定で、選択の動作は仕様の追加になる。要望は記載の警告を出すことのため'
+    plan: none
+  - item: 横のスクロールの位置に合わせて、ボタンの余白を付ける列を付け替えること
+    reason: スクロール中に列の幅か見出しの折り返しが変わり、表示が動くため採用しない
+    plan: none
