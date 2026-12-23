@@ -1,0 +1,263 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-48.yaml
+    impact: none
+    detail: 代役の説明の取得元の記載のみを修正し、操作と結果は変わらない
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-88.yaml
+    impact: none
+    detail: 代役の説明と前提の取得元の記載のみを修正し、操作と結果は変わらない
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-94.yaml
+    impact: none
+    detail: 代役の説明の取得元の記載のみを修正し、操作と結果は変わらない
+    depends_on: []
+scope_out:
+  - item: npm run docs:reference で生成する 5 ページ（API・CLI・MCP・VSCode拡張機能・設定）の敬体への修正
+    reason: 説明の原本は設計書で、規約が設計書を常体と定めている。scripts/reference-page-definitions.ts に記載したリード文のみを敬体にすると、1 ページの中で文体が混在するため対応しない
+    plan: none
+  - item: docs/mock/ と変更履歴の表に残る、GitHub のタグ一覧を取得元とする記載
+    reason: 過去の案と変更の記録で、現在の動作の説明ではないため対応しない
+    plan: none
+  - item: ルートの README.md の敬体への修正
+    reason: 本文の段落が既に敬体で、修正する箇所が無い
+    plan: none
+docs:
+  - page: docs/guide/ClaudeCodeで使用する/MCPのツールを使用する.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/ClaudeCodeで使用する/MCPサーバーを起動する.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/ClaudeCodeで使用する/セットアップする.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/ClaudeCodeで使用する/プラグインを入れる.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/ClaudeCodeで使用する/画面を共通スタイルで描く.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/VSCodeで確認する/HTMLとPDFにする.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する。バージョンの取得元の記載は、実装と設計書に一致することを確認する
+    status: todo
+  - page: docs/guide/VSCodeで確認する/プレビューを開く.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する。バージョンの取得元の記載は、実装と設計書に一致することを確認する
+    status: todo
+  - page: docs/guide/VSCodeで確認する/差分をプレビューで確認する.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/カスタマイズ/テーマを上書きする.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/カスタマイズ/印刷する.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/カスタマイズ/拡張を登録する.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/カスタマイズ/機能をオン・オフする.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/カスタマイズ/部品をJavaScriptから使用する.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/コアコンセプト/1枚にまとめる仕組み.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/コアコンセプト/ClaudeCodeに使用方法を提供する仕組み.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/コアコンセプト/バージョンを上げる仕組み.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/コアコンセプト/共通の定義と固有の定義.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/コアコンセプト/図を自動配置して辿る仕組み.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/コアコンセプト/差分を表示する仕組み.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/コアコンセプト/文書を描く仕組み.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/コアコンセプト/索引と被参照.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/コアコンセプト/設定を重ねて読み込む仕組み.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/コアコンセプト/部品をカスタム要素で配る仕組み.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/図を描く/mermaidの図を描く.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/図を描く/コードブロックのHTMLを描く.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/図を描く/図を描く.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/図を描く/固有の部品とCSSを適用する.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/図を描く/描いた図を確認する.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/図を描く/操作できる部品を作る.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/図を描く/見本.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/変更履歴.mark.md
+    new: false
+    change: 表の前の説明の段落を敬体に修正する。表の要約は変更しない
+    status: todo
+  - page: docs/guide/導入/バージョンを上げる.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/導入/差分を表示する.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/導入/文書を描く.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/導入/配布物を読み込む.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/書き出す/文書を1枚にまとめる.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/書き出す/文書を書き出す.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/書き出す/点検する.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/書き出す/雛形を配置する.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/書き方/HTMLの記載方法.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/書き方/フローチャートの決まり.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/書き方/構成図の決まり.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/書き方/索引.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/書き方/記法.mark.md
+    new: false
+    change: '本文の段落と注意ブロックを敬体に修正する。PR #1037 が同じページを変更中のため、マージの前に base を取り込んで追加された段落も修正する'
+    status: todo
+  - page: docs/guide/用語集.mark.md
+    new: false
+    change: 一覧の前の説明の段落を敬体に修正する
+    status: todo
+  - page: docs/guide/記載する/ビューとコメントを使用する.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/記載する/図と表に番号を付ける.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/記載する/本文を部品で組む.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/記載する/画像と動画を配置する.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/記載する/索引と用語集を記載する.mark.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/記載する/色で強調する.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: docs/guide/記載する/表に機能を付ける.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する
+    status: todo
+  - page: vscode/README.md
+    new: false
+    change: 本文の段落と注意ブロックを敬体に修正する。バージョンの取得元の記載は、実装と設計書に一致することを確認する
+    status: todo
+  - page: docs/scenario/SC-472-48.yaml
+    new: false
+    change: GitHub のタグ一覧を取得元とする代役の記載を、npm の registry の dist-tags に修正する
+    status: todo
+  - page: docs/scenario/SC-472-88.yaml
+    new: false
+    change: GitHub のタグ一覧を取得元とする代役と前提の記載を、npm の registry の dist-tags に修正する
+    status: todo
+  - page: docs/scenario/SC-472-94.yaml
+    new: false
+    change: GitHub のタグ一覧を取得元とする代役の記載を、npm の registry の dist-tags に修正する
+    status: todo
