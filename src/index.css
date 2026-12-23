@@ -4609,7 +4609,7 @@
           .mdmark-col-resize,
           .mdmark-row-toggle,
           .mdmark-anchor,
-          .mdmark-table-menu,
+          button.mdmark-table-menu,
           .mdmark-raw-toggle,
           .mdmark-row-anchor
         ) {
@@ -11899,18 +11899,12 @@
     box-shadow: inset 3px 0 0 var(--mdmark-color-link);
   }
 
-  /* 印刷: 操作のボタンを出さず、畳んだ行と隠した見本を開く */
+  /* 印刷: 操作のボタンを出さない（畳んだ行と隠した見本は、印刷の前の処理が開く） */
   @media print {
     .mdmark-table-settings,
     .mdmark-table[data-tree] :is(.mdmark-tree-toggle, .mdmark-tree-copy),
     .mdmark-tree-example-toggle {
       display: none;
-    }
-    .mdmark-table[data-tree] .mdmark-tree-row[hidden] {
-      display: table-row;
-    }
-    .mdmark-tree-layout.is-example-hidden .mdmark-tree-example {
-      display: block;
     }
   }
 }
@@ -13171,8 +13165,9 @@
     cursor: pointer;
   }
 
-  /* ノードの名前は、日本語でも文節の切れ目で折り返す */
+  /* ノードの名前は、改行の文字の位置で改行し、日本語でも文節の切れ目で折り返す */
   .mdmark-diagram[data-diagram="map"] .mdmark-diagram-node-name {
+    white-space: pre-line;
     word-break: auto-phrase;
   }
   /* ノードの種類の行と名前の間を少し空ける */

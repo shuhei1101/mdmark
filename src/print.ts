@@ -101,16 +101,52 @@ const closeExpanded = (expanded: Expanded): void => {
   setFoldsOpen({ expanded, open: false });
 };
 
-/** 畳んだ階層の表の行と、隠した YAML の見本を出す・隠す */
+/** 印刷の前に開く階層の表の部品 */
+type TreeTargets = {
+  /** 絞り込みに一致する、畳んだ行 */
+  treeRows: HTMLElement[];
+  /** 畳んだ行を開く表の、表示している一致なしの行 */
+  emptyRows: HTMLElement[];
+  /** 隠した YAML の見本の囲み */
+  examples: HTMLElement[];
+};
+
+/** 要素の中の、印刷の前に開く階層の表の部品 */
+const collectTree = (root: HTMLElement): TreeTargets => {
+  const treeRows = [
+    ...root.querySelectorAll<HTMLElement>(
+      "tr.mdmark-tree-row[data-tree-folded]",
+    ),
+  ];
+  const tables = new Set(treeRows.map((row) => row.closest("table")));
+  return {
+    treeRows,
+    emptyRows: [...tables].flatMap((table) => [
+      ...(table?.querySelectorAll<HTMLElement>(
+        "tr.mdmark-table-empty:not([hidden])",
+      ) ?? []),
+    ]),
+    examples: [
+      ...root.querySelectorAll<HTMLElement>(
+        ".mdmark-tree-layout.is-example-hidden",
+      ),
+    ],
+  };
+};
+
+/** 畳んだ階層の表の行と、隠した YAML の見本を出す・隠す。一致なしの行は、畳んだ行を出す間だけ隠す */
 const setTreeHidden = ({
   hidden,
   targets,
 }: {
   hidden: boolean;
-  targets: { treeRows: HTMLElement[]; examples: HTMLElement[] };
+  targets: TreeTargets;
 }): void => {
   for (const row of targets.treeRows) {
     row.hidden = hidden;
+  }
+  for (const row of targets.emptyRows) {
+    row.hidden = !hidden;
   }
   for (const layout of targets.examples) {
     layout.classList.toggle("is-example-hidden", hidden);
@@ -132,34 +168,24 @@ export const attachPrint = ({
   isEnabled: () => boolean;
 }): (() => void) => {
   let expanded = nothingExpanded();
-  // 畳んだ階層の表の行と、隠した YAML の見本
-  let treeRows: HTMLElement[] = [];
-  let examples: HTMLElement[] = [];
+  let tree: TreeTargets | undefined;
   /** 印刷の前: 閉じたものを全て開き、開いた分を記録する */
   const onBeforePrint = (): void => {
     if (!isEnabled()) {
       return;
     }
     expanded = collectClosed(root);
-    treeRows = [
-      ...root.querySelectorAll<HTMLElement>(
-        "tr.mdmark-tree-row[data-tree-folded]",
-      ),
-    ];
-    examples = [
-      ...root.querySelectorAll<HTMLElement>(
-        ".mdmark-tree-layout.is-example-hidden",
-      ),
-    ];
+    tree = collectTree(root);
     openClosed(expanded);
-    setTreeHidden({ hidden: false, targets: { treeRows, examples } });
+    setTreeHidden({ hidden: false, targets: tree });
   };
   /** 印刷の後: 印刷の前に開いたものだけを戻す */
   const onAfterPrint = (): void => {
     closeExpanded(expanded);
-    setTreeHidden({ hidden: true, targets: { treeRows, examples } });
-    treeRows = [];
-    examples = [];
+    if (tree) {
+      setTreeHidden({ hidden: true, targets: tree });
+      tree = undefined;
+    }
     expanded = nothingExpanded();
   };
   window.addEventListener("beforeprint", onBeforePrint);

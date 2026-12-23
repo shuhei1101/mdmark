@@ -24,6 +24,7 @@ import {
   fitPinnedColumns,
   initialPinnedColumns,
   isSortOrder,
+  leftMergeSpans,
   matchesFilter,
   mergeSpans,
   pinOffsets,
@@ -231,7 +232,12 @@ const markNarrowHiddenCells = ({
     [...row.cells].forEach((...[cell, index]) => {
       const column =
         cell.dataset["col"] === undefined ? index : Number(cell.dataset["col"]);
-      cell.classList.toggle("is-narrow-hidden", narrowHidden.has(column));
+      // 複数の列をまたぐ見出しは `hideColumnCells` がまたぐ列の数を減らす
+      const isGroup = row.parentElement === table.tHead && gridSpanOf(cell) > 1;
+      cell.classList.toggle(
+        "is-narrow-hidden",
+        !isGroup && narrowHidden.has(column),
+      );
     });
   }
 };
@@ -506,6 +512,10 @@ const ownElement = <T extends Element>({
   return found ?? null;
 };
 
+/** 見出しのセルがまたぐ元の列の数。列を隠して `colSpan` を減らしたセルは `data-colspan` に持つ */
+const gridSpanOf = (cell: HTMLTableCellElement): number =>
+  Number(cell.dataset["colspan"] ?? cell.colSpan);
+
 /** 見出しのセルがまたぐ格子のマスを、埋まったマスに加える */
 const markTaken = ({
   taken,
@@ -521,7 +531,7 @@ const markTaken = ({
   for (let r = row; r < row + cell.rowSpan; r++) {
     const line = taken[r] ?? new Set<number>();
     taken[r] = line;
-    for (let c = column; c < column + cell.colSpan; c++) {
+    for (let c = column; c < column + gridSpanOf(cell); c++) {
       line.add(c);
     }
   }
@@ -541,7 +551,7 @@ const headColumnsOf = (
       }
       columns.set(cell, column);
       markTaken({ taken, row, column, cell });
-      column += cell.colSpan;
+      column += gridSpanOf(cell);
     }
   }
   return columns;
@@ -559,7 +569,7 @@ export const columnHeadsOf = (
     rows.map((row) =>
       [...row.cells].map((cell) => ({
         rowSpan: cell.rowSpan,
-        colSpan: cell.colSpan,
+        colSpan: gridSpanOf(cell),
       })),
     ),
   ).map(
@@ -668,7 +678,7 @@ const markEdgeCell = ({
   edges: PinnedEdges;
 }): void => {
   const first = Number(cell.dataset["col"]);
-  const last = first + (headColumns.has(cell) ? cell.colSpan : 1) - 1;
+  const last = first + (headColumns.has(cell) ? gridSpanOf(cell) : 1) - 1;
   const isPinned = cell.classList.contains("is-pinned-col");
   cell.classList.toggle(
     "is-pinned-edge",
@@ -761,7 +771,84 @@ const updatePinButton = ({
   }
 };
 
-/** 隠している列のセルを隠す。行の詳細の行と一致なしの行（1 つのセルが全ての列にまたがる）は、利用者が隠した列と狭い幅で隠した列を除いた列の数にまたがらせる */
+/** 結合に関わるセルの、操作で変えて取り外すときに戻す属性 */
+const MERGE_ATTRIBUTES = ["hidden", "colspan", "rowspan", "data-colspan"];
+
+/** 行ごとの、横に結合した範囲の始まりの列の位置（元の列の位置ごと。結合していない列は自分の位置）。横の結合を持たない行は含めない */
+type LeftMerges = Map<HTMLTableRowElement, number[]>;
+
+/** 描いたときの `data-merge="left"` のセルから、本文の行ごとの横に結合した範囲を読み取る */
+const readLeftMerges = (rows: HTMLTableRowElement[]): LeftMerges =>
+  new Map(
+    rows
+      .filter((row) => row.querySelector(':scope > [data-merge="left"]'))
+      .map((row) => {
+        let start = 0;
+        const starts = [...row.cells].map((...[cell, column]) => {
+          if (cell.dataset["merge"] !== "left") {
+            start = column;
+          }
+          return start;
+        });
+        return [row, starts];
+      }),
+  );
+
+/** 列が横に結合した範囲に属するか */
+const isLeftMerged = ({
+  starts,
+  column,
+}: {
+  starts: number[] | undefined;
+  column: number;
+}): boolean =>
+  starts !== undefined &&
+  (starts[column] !== column || starts[column + 1] === column);
+
+/** 横に結合した範囲のセルに、またぐ列の数を付ける。0 なら隠す */
+const setCellSpan = ({
+  cell,
+  span,
+}: {
+  cell: HTMLTableCellElement;
+  span: number;
+}): void => {
+  cell.hidden = span === 0;
+  if (span > 1) {
+    cell.colSpan = span;
+  } else {
+    cell.removeAttribute("colspan");
+  }
+};
+
+/** 複数の列をまたぐ見出しのセルの `colSpan` を、表示している列の数にする。減らしたときは元の列の数を `data-colspan` に残し、0 列なら隠す */
+const shrinkGroupHead = ({
+  cell,
+  first,
+  hidden,
+}: {
+  cell: HTMLTableCellElement;
+  /** 最も左の列の元の位置 */
+  first: number;
+  /** 隠している列の元の位置 */
+  hidden: Set<number>;
+}): void => {
+  const span = gridSpanOf(cell);
+  const shown = Array.from(
+    { length: span },
+    (...[, index]) => first + index,
+  ).filter((column) => !hidden.has(column)).length;
+  cell.hidden = shown === 0;
+  if (shown === 0 || shown === span) {
+    cell.colSpan = span;
+    delete cell.dataset["colspan"];
+  } else {
+    cell.colSpan = shown;
+    cell.dataset["colspan"] = String(span);
+  }
+};
+
+/** 隠している列のセルを隠し、横に結合した範囲と複数の列をまたぐ見出しを、表示している列の今の並びで結合する。行の詳細の行と一致なしの行（1 つのセルが全ての列にまたがる）は、利用者が隠した列と狭い幅で隠した列を除いた列の数にまたがらせる */
 const hideColumnCells = ({
   table,
   options,
@@ -770,12 +857,14 @@ const hideColumnCells = ({
   options: {
     hiddenColumns: Set<number>;
     narrowHidden: Set<number>;
-    columnCount: number;
+    /** 今の並びの順の、元の列の位置 */
+    order: number[];
+    leftMerges: LeftMerges;
   };
 }): void => {
-  const { hiddenColumns, narrowHidden, columnCount } = options;
-  const shownCount =
-    columnCount - new Set([...hiddenColumns, ...narrowHidden]).size;
+  const { hiddenColumns, narrowHidden, order, leftMerges } = options;
+  const unseen = new Set([...hiddenColumns, ...narrowHidden]);
+  const shownCount = order.length - unseen.size;
   for (const row of table.rows) {
     if (isWideRow(row)) {
       const cell = row.cells[0];
@@ -784,10 +873,20 @@ const hideColumnCells = ({
       }
       continue;
     }
+    const isHead = row.parentElement === table.tHead;
+    const starts = leftMerges.get(row);
+    const spans =
+      starts && leftMergeSpans({ starts, order, hidden: hiddenColumns });
     [...row.cells].forEach((...[cell, index]) => {
       const column =
         cell.dataset["col"] === undefined ? index : Number(cell.dataset["col"]);
-      cell.hidden = hiddenColumns.has(column);
+      if (isHead && gridSpanOf(cell) > 1) {
+        shrinkGroupHead({ cell, first: column, hidden: unseen });
+      } else if (spans && isLeftMerged({ starts, column })) {
+        setCellSpan({ cell, span: spans[column] ?? 0 });
+      } else {
+        cell.hidden = hiddenColumns.has(column);
+      }
     });
   }
 };
@@ -1390,22 +1489,37 @@ const attachTable = function* ({
     const cell = cellAt({ row, column });
     return cell ? cellValue(cell) : "";
   };
-  // 結合する列のセルの、描いたときの結合（削除するときに戻す）
-  const originalMerges = originalRows.flatMap((row) =>
-    mergeColumns.flatMap((column) => {
-      const cell = cellAt({ row, column });
-      return cell
-        ? [
-            {
-              cell,
-              rowSpan: cell.getAttribute("rowspan"),
-              merged: cell.classList.contains("is-merged"),
-              hidden: cell.hidden,
-            },
-          ]
-        : [];
-    }),
-  );
+  /** 描いたときの横の結合 */
+  const leftMerges = readLeftMerges(originalRows);
+  // 結合に関わるセルの、描いたときの結合（削除するときに戻す）
+  const originalMerges = [
+    ...[...headColumns.keys()].filter((cell) => gridSpanOf(cell) > 1),
+    ...originalRows.flatMap((row) =>
+      [...row.cells].filter(
+        (...[, column]) =>
+          mergeColumns.includes(column) ||
+          isLeftMerged({ starts: leftMerges.get(row), column }),
+      ),
+    ),
+  ].map((cell) => ({
+    cell,
+    attributes: MERGE_ATTRIBUTES.map((name) => ({
+      name,
+      value: cell.getAttribute(name),
+    })),
+    merged: cell.classList.contains("is-merged"),
+  }));
+  /** 縦に結合する列のセル。横に結合した範囲のセルは縦に結合しない */
+  const upMergeCell = ({
+    row,
+    column,
+  }: {
+    row: HTMLTableRowElement;
+    column: number;
+  }): HTMLTableCellElement | undefined =>
+    isLeftMerged({ starts: leftMerges.get(row), column })
+      ? undefined
+      : cellAt({ row, column });
   /** 表示している本文の行の並びで、結合する列の隣り合う同じ値をもう一度結合する。結合で隠したセルも値を持ったまま残す */
   const applyMerges = (): void => {
     if (mergeColumns.length === 0) {
@@ -1416,20 +1530,23 @@ const attachTable = function* ({
     );
     const spans = mergeSpans({
       values: shownRows.map((row) =>
-        mergeColumns.map((column) => cellText({ row, column })),
+        mergeColumns.map((column) => {
+          const cell = upMergeCell({ row, column });
+          return cell && cellValue(cell);
+        }),
       ),
       columns: mergeColumns,
     });
     for (const row of originalRows) {
       for (const column of mergeColumns) {
-        const cell = cellAt({ row, column });
+        const cell = upMergeCell({ row, column });
         cell?.removeAttribute("rowspan");
         cell?.classList.remove("is-merged");
       }
     }
     shownRows.forEach((...[row, position]) => {
       mergeColumns.forEach((...[column, index]) => {
-        const cell = cellAt({ row, column });
+        const cell = upMergeCell({ row, column });
         const span = spans[position]?.[index] ?? 1;
         if (!cell) {
           return;
@@ -2042,7 +2159,7 @@ const attachTable = function* ({
       for (const cell of row.cells) {
         pinCell({
           cell,
-          span: headColumns.has(cell) ? cell.colSpan : 1,
+          span: headColumns.has(cell) ? gridSpanOf(cell) : 1,
           applied,
           positionOf,
           offsets,
@@ -2268,17 +2385,17 @@ const attachTable = function* ({
   };
 
   // ─── 列の表示の切り替え ───
-  /** 隠している列を見出し・セル・集計のセルに当て、メニューとボタンの状態を合わせる（留める列は決め直さない） */
-  const showColumns = (): void => {
+  /** 隠している列と今の並びを、見出し・セル・集計のセルと結合に当てる */
+  const hideCells = (): void => {
     hideColumnCells({
       table,
-      options: {
-        hiddenColumns,
-        narrowHidden,
-        columnCount: headCells.length,
-      },
+      options: { hiddenColumns, narrowHidden, order, leftMerges },
     });
     applyMerges();
+  };
+  /** 隠している列を見出し・セル・集計のセルに当て、メニューとボタンの状態を合わせる（留める列は決め直さない） */
+  const showColumns = (): void => {
+    hideCells();
     for (const eye of menu?.querySelectorAll<HTMLButtonElement>(
       ".mdmark-table-settings-eye",
     ) ?? []) {
@@ -2300,15 +2417,7 @@ const attachTable = function* ({
       narrowHidden.add(column);
     }
     markNarrowHiddenCells({ table, narrowHidden });
-    hideColumnCells({
-      table,
-      options: {
-        hiddenColumns,
-        narrowHidden,
-        columnCount: headCells.length,
-      },
-    });
-    applyMerges();
+    hideCells();
     for (const eye of menu?.querySelectorAll<HTMLButtonElement>(
       ".mdmark-table-settings-eye",
     ) ?? []) {
@@ -2705,7 +2814,7 @@ const attachTable = function* ({
         onReorder: (next) => {
           order = next;
           placeMenuSpace();
-          applyMerges();
+          hideCells();
           refreshPins();
           notifyState();
         },
@@ -2852,7 +2961,7 @@ const attachTable = function* ({
     markNarrowHiddenCells({ table, narrowHidden });
     hideColumnCells({
       table,
-      options: { hiddenColumns, narrowHidden, columnCount: headCells.length },
+      options: { hiddenColumns, narrowHidden, order, leftMerges },
     });
   };
   /** 本文の行の要素を `rowsHtml` の行に置き換える */
@@ -2924,14 +3033,15 @@ const attachTable = function* ({
     pinColumns([]);
     scroller.removeEventListener("scroll", markPinnedEdges);
     table.style.removeProperty("--mdmark-table-visible-width");
-    for (const { cell, rowSpan, merged, hidden } of originalMerges) {
-      if (rowSpan === null) {
-        cell.removeAttribute("rowspan");
-      } else {
-        cell.setAttribute("rowspan", rowSpan);
+    for (const { cell, attributes, merged } of originalMerges) {
+      for (const { name, value } of attributes) {
+        if (value === null) {
+          cell.removeAttribute(name);
+        } else {
+          cell.setAttribute(name, value);
+        }
       }
       cell.classList.toggle("is-merged", merged);
-      cell.hidden = hidden;
     }
   });
   return () => {

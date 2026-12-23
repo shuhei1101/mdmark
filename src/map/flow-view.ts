@@ -40,6 +40,7 @@ import {
 import {
   LABEL_METRICS,
   layoutMap,
+  leafHeight,
   type MapLayout,
   type MapOverride,
   type MeasureText,
@@ -412,6 +413,32 @@ const contentOverflow = (element: HTMLElement): number => {
     style.borderBottomWidth,
   ].reduce((...[sum, value]) => sum + Number.parseFloat(value), 0);
   return bottom - top + frame - element.offsetHeight;
+};
+
+/** 描いた名前の行の数（名前の要素が無ければ 0） */
+const drawnNameLines = (element: HTMLElement): number => {
+  const name = element.querySelector<HTMLElement>(".mdmark-diagram-node-name");
+  const lineHeight = name
+    ? Number.parseFloat(getComputedStyle(name).lineHeight)
+    : Number.NaN;
+  return name && lineHeight > 0
+    ? Math.round(name.offsetHeight / lineHeight)
+    : 0;
+};
+
+/** 描いた中身から決めたノードの高さ。中身が上下の余白の内側に入る高さと、見積もりより多い行で描いた名前の行の数の高さのうち、大きい方（今の高さより低くしない） */
+const measuredHeight = ({
+  element,
+  item,
+}: {
+  element: HTMLElement;
+  item: { h: number; lines?: string[] };
+}): number => {
+  const fitted = item.h + Math.max(0, Math.ceil(contentOverflow(element)));
+  const drawn = drawnNameLines(element);
+  return item.lines && drawn > item.lines.length
+    ? Math.max(fitted, leafHeight(drawn))
+    : fitted;
 };
 
 /** 要素の大きさの変化を見る ResizeObserver（使えない環境では `undefined`） */
@@ -1042,10 +1069,9 @@ export const attachMapFlow = ({
         `.mdmark-diagram-node[${attribute}="${CSS.escape(item.id)}"]`,
       );
       if (!element) continue;
-      // 中身が上下の余白の内側に入る高さに足りない分を、高さに追加する
-      const over = Math.ceil(contentOverflow(element));
-      if (over > 1) {
-        sizes[item.id] = { w: item.w, h: item.h + over };
+      const height = measuredHeight({ element, item });
+      if (height > item.h + 1) {
+        sizes[item.id] = { w: item.w, h: height };
         changed = true;
       }
     }
