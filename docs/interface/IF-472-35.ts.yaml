@@ -12804,6 +12804,7 @@ flows:
       - '`mount` を呼んでから 74 個の全ての表が `data-auto-width` を持つまでの時間が、非機能要件『表と文字数の多い文書の列の幅を決定するまでの時間』の上限以内'
       - 74 個の表の列ごとの幅が、同じ表を 1 つのみ持つ文書を同じ幅で描いた際の列ごとの幅と同じ
       - 描いた後に、表の中に計測用の要素が残っていない
+      - '`mount` を呼ぶ前から 74 個の全ての表が `data-auto-width` を持つまでに増えたレイアウトの計算の回数が、表の数（74）より少ない'
     test: test_normal_when_large_table_heavy_document_column_widths
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
