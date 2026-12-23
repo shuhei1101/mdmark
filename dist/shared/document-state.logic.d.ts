@@ -27,7 +27,7 @@ export type DocumentState = {
         name: string;
         marker: string;
     }>;
-    /** 表の並べ替えと絞り込み */
+    /** 表の並べ替え・絞り込み・読者が変えた列の幅 */
     tables: Record<string, TableSortFilterState>;
     /** map の図の状態（図の番号ごと） */
     maps: Record<string, Partial<MapState>>;

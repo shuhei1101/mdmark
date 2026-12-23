@@ -1,6 +1,7 @@
 import type { TablePinMode } from "../config.ts";
 import type { MdmarkColumnsChange } from "../mount.ts";
 import { type PartStates } from "../shared/part-states.interact.ts";
+import type { MdmarkTableRowProcessing } from "./mdmark-table.logic.ts";
 import { compareCells, type FilterValue, matchesFilter } from "./table.logic.ts";
 export { compareCells, type FilterValue, matchesFilter };
 /** 囲む要素の中の `hidden` を持たない表のメニューとテーブル設定のパネルを、表のメニューのボタンの下に右端をそろえて配置する。ボタンが無ければ何もしない */
@@ -19,6 +20,12 @@ export declare const attachTables: ({ root, options, }: {
         pinDefault?: boolean | undefined;
         /** 長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`） */
         longColumnMin?: number | undefined;
+        /** 1 列の幅の上限を決める、表の見える幅に掛ける割合（既定 `DEFAULT_COLUMN_MAX_RATIO`） */
+        columnMaxRatio?: number | undefined;
+        /** 並べ替え・絞り込み・ページ分けの担当。`app` は操作で行を変えず、表の状態だけを変えて通知する（既定 `element`） */
+        rowProcessing?: MdmarkTableRowProcessing | undefined;
+        /** アプリが行を処理する表の、全てのページの行の数 */
+        totalRows?: number | undefined;
         /** 階層の表に指定する部品の開閉の記録（省くと記録しない） */
         partStates?: PartStates | undefined;
         /** `data-narrow-hide` の表で幅を測る要素（省くと `root`） */
@@ -27,7 +34,7 @@ export declare const attachTables: ({ root, options, }: {
         followHash?: boolean | undefined;
         /** 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページが変わった後に呼ぶ */
         onStateChange?: (() => void) | undefined;
-        /** 文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない） */
+        /** 文書のキーで保つ並べ替え・絞り込み・列の幅の記録（省くと記録しない） */
         sortFilterStates?: TableSortFilterStates | undefined;
     };
 }) => (() => void);
@@ -57,12 +64,17 @@ export type TableState = {
     /** 今のページ（1 始まり）。ページの操作を持たない表は `1` */
     page: number;
 };
-/** 読者が変えた表の並べ替えと絞り込みを、`partKey`（種類 `table`）の鍵で参照する記録 */
+/** 読者が変えた表の並べ替え・絞り込み・列の幅を、`partKey`（種類 `table`）の鍵で参照する記録 */
 export type TableSortFilterStates = Map<string, {
     /** 並べ替えた列と向き */
     sort: TableState["sort"];
     /** 適用している絞り込み */
     filters: TableState["filters"];
+    /** つまみで変えた列の、元の列の位置と幅（px） */
+    widths: Array<{
+        column: number;
+        width: number;
+    }>;
     /** 記録したときの元の列の順の列のキーの配列の `JSON.stringify` */
     marker: string;
 }>;
@@ -78,3 +90,16 @@ export declare const revealTableRow: ({ wrapper, row, }: {
     wrapper: HTMLElement;
     row: HTMLTableRowElement;
 }) => boolean;
+/** `replaceTableRows` の引数 */
+type ReplaceRowsOptions = {
+    /** `attachTables` を付けた `div.mdmark-table` */
+    wrapper: HTMLElement;
+    /** `renderTable` の本文の行と同じ構造の `tr` の HTML */
+    rowsHtml: string;
+    /** 全てのページの行の数 */
+    totalRows: number;
+    /** 行を入れた後・列の幅を測る前に呼ぶ（セルの中身を差し替える） */
+    beforeMeasure?: (() => void) | undefined;
+};
+/** アプリが行を処理する表の本文の行と全体の件数だけを置き換え、開いているドロワー・メニュー・入力欄・横のスクロールの位置を保つ。置き換えたかを返却する（`app` で付けた表でなければ `false`） */
+export declare const replaceTableRows: ({ wrapper, ...options }: ReplaceRowsOptions) => boolean;

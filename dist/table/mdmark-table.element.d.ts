@@ -1,5 +1,5 @@
 import { type MdmarkTableCellEditDetail } from "./mdmark-table.interact.ts";
-import { type MdmarkTableColumn, type MdmarkTableEditCaret, type MdmarkTableFeatures, type MdmarkTableRow, type MdmarkTableState } from "./mdmark-table.logic.ts";
+import { type MdmarkTableColumn, type MdmarkTableEditCaret, type MdmarkTableFeatures, type MdmarkTableRow, type MdmarkTableRowProcessing, type MdmarkTableState } from "./mdmark-table.logic.ts";
 export type { MdmarkTableCellEditDetail };
 /** 行の押下のイベントの値 */
 export type MdmarkTableRowClickDetail = {
@@ -20,6 +20,12 @@ declare const BaseElement: typeof HTMLElement;
 /** 列の定義と行のデータを代入すると、次のマイクロタスクで表か通知ブロックを描くカスタム要素 */
 export declare class MdmarkTableElement extends BaseElement {
     #private;
+    /** 並べ替え・絞り込み・ページ分けの担当（既定 `element`）。`app` は、アプリが処理した 1 ページ分の行を `rows` に、全てのページの行の数を `totalRows` に指定する */
+    get rowProcessing(): MdmarkTableRowProcessing | undefined;
+    set rowProcessing(value: MdmarkTableRowProcessing | undefined);
+    /** アプリが行を処理する表の、絞り込んだ後の全てのページの行の数 */
+    get totalRows(): number | undefined;
+    set totalRows(value: number | undefined);
     /** 1 ページの行数。`undefined`・`null` は区切らない */
     get pageSize(): number | null | undefined;
     set pageSize(value: number | null | undefined);

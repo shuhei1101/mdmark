@@ -18473,6 +18473,7 @@ var DEFAULT_TABLE_PIN_MODE = "each";
 var collator = new Intl.Collator("ja", { numeric: true });
 var totalFormat = new Intl.NumberFormat("ja", { maximumFractionDigits: 2 });
 var DEFAULT_LONG_COLUMN_MIN_EM = 45;
+var DEFAULT_COLUMN_MAX_RATIO = 0.8;
 
 // src/config.ts
 var MDMARK_CONFIG_KEY_SET = {
@@ -18578,13 +18579,15 @@ var urlOr = ({
 }) => {
   return typeof url === "string" ? url : fallback;
 };
+var resolveColumnMaxRatio = (ratio) => typeof ratio === "number" && ratio > 0 && ratio <= 1 ? ratio : DEFAULT_COLUMN_MAX_RATIO;
 var resolveTable = (table2) => {
   const requestedMin = table2?.long_column_min;
   const valid = typeof requestedMin === "number" && Number.isFinite(requestedMin) && requestedMin > 0;
   return {
     pin: table2?.pin === "through" ? "through" : DEFAULT_TABLE_PIN_MODE,
     pinDefault: table2?.pin_default === true,
-    longColumnMin: valid ? requestedMin : DEFAULT_LONG_COLUMN_MIN_EM
+    longColumnMin: valid ? requestedMin : DEFAULT_LONG_COLUMN_MIN_EM,
+    columnMaxRatio: resolveColumnMaxRatio(table2?.column_max_ratio)
   };
 };
 var resolveLabels = (labels) => {

@@ -15190,10 +15190,18 @@ var mdmark_config_schema_default = {
         },
         long_column_min: {
           title: "\u9577\u6587\u306E\u5217\u306E\u6700\u5C0F\u306E\u5E45",
-          description: "\u8868\u306E\u9577\u6587\u306E\u5217\u306E\u6700\u5C0F\u306E\u5E45\u306E em \u306E\u6570\u3002\u5217\u306E\u6700\u3082\u9577\u3044\u884C\u306E\u5E45\u306E\u65B9\u304C\u72ED\u3051\u308C\u3070\u3001\u305D\u306E\u5E45\u3092\u6700\u5C0F\u306E\u5E45\u306B\u3059\u308B\u3002\u5217\u3054\u3068\u306E `width.min` \u304C\u3042\u308C\u3070\u305D\u3061\u3089\u3092\u512A\u5148\u3059\u308B\u3002`mount` \u306F\u4ED6\u306E\u5024\u3092\u7121\u8996\u3057\u3066 `45` \u306B\u3057\u3001CLI \u306F\u4ED6\u306E\u5024\u3092\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u306E\u8AA4\u308A\u306B\u3059\u308B\u3002",
+          description: "\u8868\u306E\u9577\u6587\u306E\u5217\u306E\u6700\u5C0F\u306E\u5E45\u306E em \u306E\u6570\u3002\u5217\u306E\u6700\u3082\u9577\u3044\u884C\u306E\u5E45\u306E\u65B9\u304C\u72ED\u3051\u308C\u3070\u3001\u305D\u306E\u5E45\u3092\u6700\u5C0F\u306E\u5E45\u306B\u3059\u308B\u3002\u5217\u3054\u3068\u306E `width.min` \u304C\u3042\u308C\u3070\u305D\u3061\u3089\u3092\u512A\u5148\u3059\u308B\u3002\u8868\u304C\u898B\u3048\u308B\u5E45\u3092\u8D85\u3048\u308B\u5834\u5408\u306F\u3001\u3069\u3061\u3089\u3088\u308A\u3082 1 \u5217\u306E\u5E45\u306E\u4E0A\u9650\uFF08`table.column_max_ratio`\uFF09\u3092\u512A\u5148\u3059\u308B\u3002`mount` \u306F\u4ED6\u306E\u5024\u3092\u7121\u8996\u3057\u3066 `45` \u306B\u3057\u3001CLI \u306F\u4ED6\u306E\u5024\u3092\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u306E\u8AA4\u308A\u306B\u3059\u308B\u3002",
           type: "number",
           exclusiveMinimum: 0,
           default: 45
+        },
+        column_max_ratio: {
+          title: "1 \u5217\u306E\u5E45\u306E\u4E0A\u9650\u306E\u5272\u5408",
+          description: "1 \u5217\u306E\u5E45\u306E\u4E0A\u9650\u3092\u6C7A\u3081\u308B\u3001\u8868\u306E\u898B\u3048\u308B\u5E45\u306B\u639B\u3051\u308B\u5272\u5408\u3002\u8868\u304C\u898B\u3048\u308B\u5E45\u3092\u8D85\u3048\u308B\u5834\u5408\u306B\u3001\u4E0A\u9650\u3092\u8D85\u3048\u308B\u5217\u3092\u4E0A\u9650\u307E\u3067\u72ED\u3081\u3066\u30BB\u30EB\u306E\u4E2D\u3067\u6298\u308A\u8FD4\u3059\u3002`mount` \u306F\u4ED6\u306E\u5024\u3092\u7121\u8996\u3057\u3066 `0.8` \u306B\u3057\u3001CLI \u306F\u4ED6\u306E\u5024\u3092\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u306E\u8AA4\u308A\u306B\u3059\u308B\u3002",
+          type: "number",
+          exclusiveMinimum: 0,
+          maximum: 1,
+          default: 0.8
         }
       }
     },
@@ -16651,6 +16659,27 @@ var isValidTable = ({
         file,
         where: "table.long_column_min",
         message: "`table.long_column_min` \u306F 0 \u3088\u308A\u5927\u304D\u3044\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  return isValidColumnMaxRatio({
+    value: value["column_max_ratio"],
+    file,
+    issues
+  });
+};
+var isValidColumnMaxRatio = ({
+  value,
+  file,
+  issues
+}) => {
+  if (value !== void 0 && (typeof value !== "number" || !(value > 0 && value <= 1))) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "table.column_max_ratio",
+        message: "`table.column_max_ratio` \u306F 0 \u3088\u308A\u5927\u304D\u304F 1 \u4EE5\u4E0B\u306E\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
       })
     );
     return false;
@@ -41788,7 +41817,7 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.16.0+develop.fb10dd0"),
+    version: localVersionOf("v0.16.0+develop.ce3a85b"),
     run: runExternal,
     stdout: (line) => {
       console.log(line);

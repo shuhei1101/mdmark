@@ -50,6 +50,10 @@ export type TableRowAddResult = {
     kind: "error" | "kept" | "added";
     message?: string | undefined;
 };
+/** `attachTableRows` を付けた表の編集中のセルを、編集を通知せずに前の中身へ戻す。取り消したかを返却する */
+export declare const cancelTableEdit: ({ wrapper, }: {
+    wrapper: HTMLElement;
+}) => boolean;
 /** 行とセルの操作を付け、受け取りを解除して編集中のセルを取り消す関数を返却する */
 export declare const attachTableRows: ({ wrapper, handlers, }: {
     wrapper: HTMLElement;

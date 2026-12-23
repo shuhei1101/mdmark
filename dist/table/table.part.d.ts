@@ -133,6 +133,8 @@ export type TableOptions = {
         column: number;
         width: number;
     }> | undefined;
+    /** 1 列の幅の上限を超えるため、セルの中で折り返す列の位置 */
+    capped?: number[] | undefined;
     /** 表の代わりに配置する HTML（`SLOT_MARKER` を指定できる） */
     body?: string | undefined;
     /** ドロワーの `id` の頭（既定 `mdmark-table`）。ビューの中の表のように、文書の中に表が 2 つ以上あるときに重ならない値を指定する */
@@ -387,13 +389,15 @@ export type TableMenuOptions = {
     /** CSV の表か（「元の CSV を表示」を並べる） */
     raw?: boolean | undefined;
 };
+/** 表のメニューの件数。`shown`（表示している行の数）は、アプリが行を処理する表では持たない */
+export type TableMenuCount = {
+    shown?: number;
+    total: number;
+};
 /** 表のメニューのボタンのスクリーンリーダー向けの名前を返却する */
 export declare const tableMenuLabel: ({ count, hidden, }: {
-    /** 件数（`count` の機能が無ければ省く） */
-    count?: {
-        shown: number;
-        total: number;
-    } | undefined;
+    /** 件数（`count` の機能が無ければ省く。`shown` が無ければ全体の件数だけを出す） */
+    count?: TableMenuCount | undefined;
     /** 隠している列の数 */
     hidden: number;
 }) => string;
@@ -411,10 +415,7 @@ export declare const renderTableMenu: ({ openMenu, openTotals, openCopy, copySta
 export declare const updateTableMenuButton: ({ button, options, }: {
     button: HTMLElement;
     options: {
-        count?: {
-            shown: number;
-            total: number;
-        } | undefined;
+        count?: TableMenuCount | undefined;
         hidden: number;
     };
 }) => void;
@@ -562,7 +563,7 @@ export declare const matchesArrayFilter: ({ chips, value, }: {
     value: FilterValue;
 }) => boolean;
 /** 表を囲む HTML を返却する。`body` を指定すると囲みだけを作り、指定しなければ `columns`・`rows` から表を作る */
-export declare const renderTable: ({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, pager, }: TableOptions) => string;
+export declare const renderTable: ({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, pager, }: TableOptions) => string;
 /** 列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表の HTML を返却する（`<mdmark-table>` が `renderTable` の `body` に指定する） */
-export declare const renderPlainTable: ({ columns: columnsOption, rows, valignTop, kind, features, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, widthRanges, autoWidths, body: bodyOption, id, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, }: TableOptions) => string;
+export declare const renderPlainTable: ({ columns: columnsOption, rows, valignTop, kind, features, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, widthRanges, autoWidths, capped, body: bodyOption, id, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, }: TableOptions) => string;
 export {};

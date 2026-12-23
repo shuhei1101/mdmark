@@ -180,7 +180,7 @@ export declare const clampColumnWidth: ({ width, min, max, }: {
     max: number;
 }) => number;
 /** 表の見えている幅から、ほかに留めている列の幅の合計を引いた幅を返却する。表がはみ出していないときは見えている幅をそのまま返す */
-export declare const columnWidthLimit: ({ visibleWidth, overflowing, widths, pinned, column, }: {
+export declare const columnWidthLimit: ({ visibleWidth, overflowing, widths, pinned, column, natural, }: {
     /** 表を包む要素の `clientWidth` */
     visibleWidth: number;
     /** 表がはみ出しているか */
@@ -191,11 +191,15 @@ export declare const columnWidthLimit: ({ visibleWidth, overflowing, widths, pin
     pinned: number[];
     /** 幅を変える列の位置 */
     column: number;
+    /** その列の最も長い行が折り返さずに収まる幅（px） */
+    natural?: number | undefined;
 }) => number;
 /** 改行で分けた 1 行がこの文字数（コードポイントの数）以上のセルを持つ列を長文の列にする */
 export declare const LONG_COLUMN_CHARS = 20;
 /** 設定の `table.long_column_min` が無いか読み込めないときの、長文の列の最小の幅（em） */
 export declare const DEFAULT_LONG_COLUMN_MIN_EM = 45;
+/** 設定の `table.column_max_ratio` が無いか読み込めないときの、1 列の幅の上限を決める割合（表の見える幅に掛ける） */
+export declare const DEFAULT_COLUMN_MAX_RATIO = 0.8;
 /** セルの文字が、空・数値・日付・✓ のどれかなら `true` */
 export declare const isCompactCellText: (text: string) => boolean;
 /** 列ごとのセルを改行で分けた行（`findLongColumns` の引数） */
@@ -220,8 +224,8 @@ export declare const findNoSortColumns: ({ long, sorts, }: {
         sort: boolean;
     }>;
 }) => number[];
-/** `filter.type` を省いた列の絞り込みの種類。長文の列なら `text`、ほかは `select` */
-export declare const defaultFilterKind: (long: boolean) => FilterKind;
+/** `filter.type` を省いた列の絞り込みの種類。候補から選べない列（長文の列・候補を持たない列）なら `text`、ほかは `select` */
+export declare const defaultFilterKind: (unselectable: boolean) => FilterKind;
 /** 列の折り返すかと最小の幅・望む幅（px） */
 export type ColumnBounds = {
     wraps: boolean;
@@ -248,15 +252,27 @@ export declare const columnBounds: ({ nowrap, long, range, longest, longestWord,
     /** 長文の列の最小の幅（em） */
     longColumnMin: number;
 }) => ColumnBounds;
-/** 列ごとの最小の幅・望む幅と表の見える幅から、列の幅（px）と横にスクロールさせるかを返却する */
-export declare const distributeColumnWidths: ({ columns, available, }: {
-    columns: Array<ColumnBounds & {
-        fixed?: boolean;
-    }>;
+/** 幅を分ける列 1 つ */
+export type DistributedColumn = ColumnBounds & {
+    /** 読者がつまみで幅を変えた列か（`wanted` の幅のまま分けない） */
+    fixed?: boolean;
+    /** 上限まで狭めてよい列か */
+    cappable?: boolean;
+    /** 狭める下限（px） */
+    floor?: number;
+    /** 幅を指定していない場合の最小の幅（px。省くと `min`） */
+    natural?: number;
+};
+/** 列ごとの最小の幅・望む幅と表の見える幅から、列の幅（px）と横にスクロールさせるかと、上限まで狭める列の位置を返却する */
+export declare const distributeColumnWidths: ({ columns, available, cap, }: {
+    columns: DistributedColumn[];
     available: number;
+    /** 1 列の幅の上限（px。省くと狭めない） */
+    cap?: number;
 }) => {
     widths: number[];
     overflow: boolean;
+    capped: number[];
 };
 /** 列が属する結合した見出しの範囲とピン止めの側 */
 export type ColumnPlace = {

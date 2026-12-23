@@ -44,7 +44,11 @@ export type MdmarkTableColumn = {
     addInput?: boolean;
     /** 編集を始めたときの入力位置（省くと要素の `editCaret`） */
     editCaret?: MdmarkTableEditCaret;
+    /** `true` の列は、行の値によらず値の配列の列にする（値ごとのチップと、どれかを含む・全てを含むの絞り込み） */
+    multiValue?: boolean;
 };
+/** 並べ替え・絞り込み・ページ分けの担当（`element` は表の部品が全ての行を処理し、`app` はアプリが処理した 1 ページ分の行を指定する） */
+export type MdmarkTableRowProcessing = "element" | "app";
 /** 編集を始めたときの入力位置（`select` は値を全て選ぶ、`pointer` は押した位置の文字の間に置く） */
 export type MdmarkTableEditCaret = "select" | "pointer";
 /** 行のデータ（`<mdmark-table>` の `rows` の要素） */
@@ -141,6 +145,8 @@ export declare const checkTableSpec: (spec: {
     state?: unknown;
     editCaret?: unknown;
     pageSize?: unknown;
+    rowProcessing?: unknown;
+    totalRows?: unknown;
 }) => TableSpecIssue | undefined;
 /** 行の値をセルに出す文字にする（文字列の配列は `, ` でつなぐ） */
 export declare const cellText: (value: MdmarkTableValue | string[] | undefined) => string;
@@ -167,9 +173,13 @@ export declare const toPublicState: ({ state, emPx, }: {
     emPx: number;
 }) => Required<MdmarkTableState>;
 /** 確認済みの指定を `renderTable` の引数にする。`pinned`（戻す状態のピン止めする列のキー）を指定すると、列の定義の `pinned` の代わりにその列だけを留める */
-export declare const toTableOptions: ({ spec, pinned, pageSize, }: {
+export declare const toTableOptions: ({ spec, pinned, pageSize, rowProcessing, totalRows, }: {
     spec: TableSpec;
     pinned?: string[] | undefined;
     /** 1 ページの行数（省くと区切らない） */
     pageSize?: number | undefined;
+    /** 並べ替え・絞り込み・ページ分けの担当（省くと `element`） */
+    rowProcessing?: MdmarkTableRowProcessing | undefined;
+    /** アプリが行を処理する表の、全てのページの行の数 */
+    totalRows?: number | undefined;
 }) => TableOptions;

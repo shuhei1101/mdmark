@@ -14,7 +14,14 @@ export type ColumnMeasure = {
     head: number;
     /** 見出しのセルの中身のうち、ピン止めのボタンを除いた中身が収まる外側の幅（px） */
     headBare: number;
+    /** セルの中身が入力欄の列か */
+    input: boolean;
 };
+/** 行の元の列の位置のセル（列を並べ替えた後もセルの `data-col` で参照する。無ければ今の並びの位置） */
+export declare const cellOfColumn: ({ row, column, }: {
+    row: HTMLTableRowElement;
+    column: number;
+}) => HTMLTableCellElement | undefined;
 /** 表示している列ごとに、最も長い行の幅と最も長い半角の単語の幅と見出しの中身が収まる幅を測って返却する */
 export declare const measureColumns: ({ table, headCells, }: {
     table: HTMLTableElement;
@@ -30,6 +37,8 @@ export type AutoColumnWidthsOptions = {
     headCells: HTMLTableCellElement[];
     /** 長文の列の最小の幅（em） */
     longColumnMin: number;
+    /** 1 列の幅の上限を決める割合（表の見える幅に掛ける） */
+    columnMaxRatio: number;
     /** 幅を入れた後に呼ぶ */
     onApply?: () => void;
     /** 列の幅を決めた（決め直した）後だけ、`onApply` の後に呼ぶ */
@@ -44,5 +53,11 @@ export declare const attachAutoColumnWidths: ({ table, options, }: {
     columnsChanged: () => void;
     /** 表示している列の幅を、今の見える幅で決め直す（狭い幅で隠す列が変わった後に呼ぶ） */
     redistribute: () => void;
+    /** 測った値を捨て、今のセルを測り直してから決め直す（本文の行を置き換えた後に呼ぶ） */
+    remeasure: () => void;
+    /** 上限まで狭めた列の、狭める前の最小の幅（ほかの列は `undefined`） */
+    uncappedWidth: (column: number) => number | undefined;
+    /** 列の最も長い行の幅（測っていない列は `undefined`） */
+    naturalWidth: (column: number) => number | undefined;
     detach: () => void;
 };
