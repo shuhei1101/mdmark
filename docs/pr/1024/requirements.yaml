@@ -32,7 +32,7 @@ use_cases:
 docs:
   - page: docs/guide/カスタマイズ/印刷する.mark.md
     new: false
-    change: 「階層の表と YAML の見本」の行に、絞り込みで隠した行は出さないことを追加する
+    change: 「階層の表と YAML の見本」の行に、絞り込みで隠した行は出さないことと、畳んだ行に一致する行がある場合は「一致する行がありません」を出さないことを追加する
     status: todo
   - page: docs/guide/API.mark.md
     new: false
