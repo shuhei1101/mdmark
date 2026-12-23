@@ -365,13 +365,20 @@ test("test_attach_table_print_when_merged", async () => {
           ["東日本", "札幌", "14", "あり"],
           ["^^", "仙台", "<<", "なし"],
         ],
+      }),
+      tableOf({
+        columns,
+        rows: [
+          ["東日本", "札幌", "14", "あり"],
+          ["^^", "仙台", "11", "なし"],
+        ],
         mark: '{"kind": "data", "columns": {"備考": {"hidden": true}}}',
       }),
       tableOf({ columns, rows: [["東日本", "札幌", "14", "あり"]] }),
     ].join("\n"),
   );
   detachers.push(attachTables({ root }));
-  for (const row of defined(tablesOf(root)[1]).rows) {
+  for (const row of defined(tablesOf(root)[2]).rows) {
     row.cells[3]?.classList.add("is-narrow-hidden");
   }
   await attachPrintTo(root);
@@ -387,6 +394,7 @@ test("test_attach_table_print_when_merged", async () => {
   );
   expect(marked.map((rows) => rows.filter((row) => row.length > 0))).toEqual([
     [[0, 2]],
+    [[0]],
     [],
   ]);
 });
