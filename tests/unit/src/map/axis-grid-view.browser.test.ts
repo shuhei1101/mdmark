@@ -469,6 +469,24 @@ test("test_attach_map_axis_grid_when_truncated_branch_pressed", async () => {
   }
 });
 
+// 全文を出している間の Esc（正常系）
+test("test_attach_map_axis_grid_when_escape_with_full_text", async () => {
+  // 準備
+  const { root } = await setUpStyled({ mermaid: gitGraphOf(LONG_NAME) });
+  const button = () => branchOf({ root, name: LONG_NAME });
+  button()?.focus();
+  button()?.click();
+  expect(fullTipOf(button())?.hidden).toBe(false);
+  // 実行・検証: 1 回目は全文だけを閉じる
+  pressKey({ target: button(), key: "Escape" });
+  expect(fullTipOf(button())?.hidden).toBe(true);
+  expect(button()?.getAttribute("aria-pressed")).toBe("true");
+  // 実行・検証: 2 回目は選択を解除する
+  pressKey({ target: button(), key: "Escape" });
+  expect(button()?.getAttribute("aria-pressed")).toBe("false");
+  expect(fullTipOf(button())?.hidden).toBe(true);
+});
+
 // 名前の長さの違う section を閉じる（正常系）
 test("test_attach_map_axis_grid_when_long_name_collapsed", async () => {
   // 準備

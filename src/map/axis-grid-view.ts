@@ -843,10 +843,18 @@ export const attachMapAxisGrid = function* ({
     const key = hitKey(target);
     if (key !== undefined) selectItem(key);
   };
+  /** 省略した文字の全文を出しているか */
+  const showsFullText = (): boolean =>
+    [...figure.querySelectorAll("[data-tip-full]")].some(
+      (owner) =>
+        document.getElementById(owner.getAttribute("aria-describedby") ?? "")
+          ?.hidden === false,
+    );
   const onKeyDown = (event: KeyboardEvent) => {
     const target = event.target instanceof Element ? event.target : undefined;
     if (event.key === "Escape") {
-      escapeWithKey();
+      // 全文を出している間の Esc は、図のツールチップの操作が全文だけを閉じる
+      if (!showsFullText()) escapeWithKey();
       return;
     }
     if (event.key !== "Enter" && event.key !== " ") return;
