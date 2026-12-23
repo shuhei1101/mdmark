@@ -10,7 +10,9 @@ type Item = (PlacedNode | PlacedGroup) & {
     ancestors: string[];
 };
 /** 親の中身の左上（最上位は図の余白の内側） */
-export declare const originOf: (parent: Rect | undefined) => {
+export declare const originOf: (parent: (Rect & {
+    titleHeight: number;
+}) | undefined) => {
     x: number;
     y: number;
 };

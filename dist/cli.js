@@ -66864,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.16.0+develop.1a7947f";
+  return "v0.16.0+develop.6f7ed2e";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -83025,6 +83025,10 @@ var readFilterSetting = ({
     oneOf(FILTER_KINDS)(type) ? { column, kind: type } : { column }
   );
 };
+var firstColumnHidden = (name) => ({
+  label: `columns.${name}.hidden`,
+  message: `\u306E\u5217 \`${name}\` \u306F\u5148\u982D\u306E\u5217\u306E\u305F\u3081\u96A0\u305B\u307E\u305B\u3093\u3002\u5148\u982D\u306E\u5217\u306F\u884C\u306E\u8B58\u5225\u5B50\u3068\u884C\u3078\u306E\u30EA\u30F3\u30AF\u306E\u914D\u7F6E\u5834\u6240\u306A\u306E\u3067\u3001\u96A0\u3055\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+});
 var readHiddenSetting = ({
   specs,
   context
@@ -83034,10 +83038,7 @@ var readHiddenSetting = ({
     return;
   }
   if (column === 0) {
-    specs.warnings.push({
-      label: `columns.${name}.hidden`,
-      message: `\u306E\u5217 \`${name}\` \u306F\u5148\u982D\u306E\u5217\u306E\u305F\u3081\u96A0\u305B\u307E\u305B\u3093\u3002\u5148\u982D\u306E\u5217\u306F\u884C\u306E\u8B58\u5225\u5B50\u3068\u884C\u3078\u306E\u30EA\u30F3\u30AF\u306E\u914D\u7F6E\u5834\u6240\u306A\u306E\u3067\u3001\u96A0\u3055\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
-    });
+    specs.warnings.push(firstColumnHidden(name));
   } else {
     specs.hide.push(column);
   }
@@ -83194,6 +83195,17 @@ var readRowHeader = ({
   return 0;
 };
 var tableKindOf = (spec) => spec["kind"] === "data" || spec["kind"] === "plain" ? spec["kind"] : "default";
+var keepFirstColumn = ({
+  specs,
+  tree,
+  headers
+}) => {
+  if (tree.treeRequired !== 0 || !specs.hide.includes(1)) {
+    return;
+  }
+  specs.hide = specs.hide.filter((column) => column !== 1);
+  specs.warnings.push(firstColumnHidden(headers[1] ?? ""));
+};
 var readTableSpec = ({
   options,
   headers,
@@ -83230,6 +83242,7 @@ var readTableSpec = ({
     headers,
     warnings
   });
+  keepFirstColumn({ specs, tree, headers });
   if (tree.tree !== void 0) {
     const sort = features.indexOf("sort");
     if (sort >= 0) {
@@ -84177,6 +84190,35 @@ var tableOptionsOf = ({
     rawCsv: csvMetaOf(token)?.rawCsv
   };
 };
+var withoutRequiredColumn = ({
+  options,
+  required: required2
+}) => {
+  if (required2 === void 0) return options;
+  const shift = (column) => column > required2 ? column - 1 : column;
+  const columns = (list3) => (list3 ?? []).filter((column) => column !== required2).map(shift);
+  const entries = (list3) => (list3 ?? []).filter((entry) => entry.column !== required2).map((entry) => ({ ...entry, column: shift(entry.column) }));
+  const pin = columns(options.pin);
+  return {
+    ...options,
+    filters: entries(options.filters),
+    widthRanges: entries(options.widthRanges),
+    totals: entries(options.totals),
+    long: columns(options.long),
+    hide: columns(options.hide),
+    mergeColumns: columns(options.mergeColumns),
+    pin: pin.length === 0 ? void 0 : pin,
+    unpin: columns(options.unpin),
+    check: columns(options.check),
+    noSort: columns(options.noSort),
+    tree: options.tree === void 0 ? void 0 : shift(options.tree),
+    sortOrder: Object.fromEntries(
+      Object.entries(options.sortOrder ?? {}).flatMap(
+        ([column, order]) => Number(column) === required2 ? [] : [[shift(Number(column)), order]]
+      )
+    )
+  };
+};
 var headWarningsOf = ({
   range: range2,
   spec
@@ -84249,7 +84291,13 @@ var openTable = ({
     }
   });
   const html = renderTable(
-    tableOptionsOf({ tokens, table: { token, index, spec, mergeColumns } })
+    withoutRequiredColumn({
+      options: tableOptionsOf({
+        tokens,
+        table: { token, index, spec, mergeColumns }
+      }),
+      required: spec.treeRequired
+    })
   );
   if (spec.features.includes("rowlink")) {
     linkRows({
@@ -86957,6 +87005,12 @@ var splitMermaidTitle = (source) => {
 };
 var mermaidKindName = (kind) => Object.hasOwn(MERMAID_KIND_NAMES, kind) ? MERMAID_KIND_NAMES[kind] ?? "\u56F3" : "\u56F3";
 
+// src/shared/label-lines.logic.ts
+var BREAK_TAG_RE = /[ \t]*<(?:br[ \t]*\/?|\/br)>[ \t]*/gi;
+var toMultilineLabel = (text2) => text2.replace(BREAK_TAG_RE, "\n");
+var toSingleLineLabel = (text2) => toMultilineLabel(text2).replace(/[ \t]*\r?\n[ \t]*/g, " ");
+var toWireLabel = (text2) => toMultilineLabel(text2).replace(/ {2,}/g, " ");
+
 // src/map/spec.ts
 var MAP_ARG_KEYS = ["title", "focus", "collapse", "arrange"];
 var MAP_MINDMAP_ARRANGES = ["tidy", "radial"];
@@ -87110,11 +87164,12 @@ var plainMapSourceOf = (source) => {
   const body = rest2.split(/\r?\n/).filter((line) => !line.trim().startsWith("%%{")).join("\n");
   const kind = mapKindOf(body);
   if (kind === void 0) return void 0;
+  const { title } = splitMermaidTitle(source);
   return {
     kind,
     body: body.replace(/^(?:[ \t]*\r?\n)+/, ""),
     frontMatter: front ? front[0].replace(/\r?\n$/, "") : void 0,
-    title: splitMermaidTitle(source).title,
+    title: title === void 0 ? void 0 : toSingleLineLabel(title),
     mainBranchName: mermaidMainBranchOf(source)
   };
 };
@@ -89602,8 +89657,9 @@ var renderHintTip = ({
   const described = hint === "" && notes !== "" ? "" : `<span class="mdmark-term-tip-section">${hint}</span>`;
   return `<span class="mdmark-diagram-tip mdmark-hint-tip" id="${escapeHtml2(tip.id)}" role="tooltip" data-tip-for="${owner}"${hidden}>${described}${notes}</span>`;
 };
-var renderDiagramTip = (tip) => {
-  const owner = escapeHtml2(tip.owner ?? tip.label);
+var renderDiagramTip = (source) => {
+  const tip = { ...source, label: toSingleLineLabel(source.label) };
+  const owner = escapeHtml2(source.owner ?? source.label);
   const hidden = tip.open ? "" : ' hidden="hidden"';
   const notes = annotationSections(tip.annotations);
   const parts = { owner, hidden, notes };
@@ -98109,6 +98165,11 @@ var duplicatesOf = (values) => {
   return twice;
 };
 var keyOf = (item) => item.id ?? (item.label === "" ? `c${String(item.order)}` : item.label);
+var itemLabelOf = ({
+  kind,
+  label
+}) => kind === "gantt" ? toSingleLineLabel(label) : toMultilineLabel(label);
+var detailOf = (detail) => detail.kind === "gitGraph" && detail.tag !== void 0 ? { ...detail, tag: toSingleLineLabel(detail.tag) } : detail;
 var finish = ({
   kind,
   state,
@@ -98131,6 +98192,8 @@ var finish = ({
     const shared = item.id === void 0 && sameLabels.has(item.label);
     return {
       ...item,
+      label: itemLabelOf({ kind, label: item.label }),
+      detail: detailOf(item.detail),
       section: sectionKey(sectionOrder),
       key,
       stateKey: shared ? `n${String(item.order)}` : key
@@ -98139,19 +98202,23 @@ var finish = ({
   const sections = state.sections.map(
     ({ parentOrder, ...section }) => ({
       ...section,
+      label: toSingleLineLabel(section.label),
+      key: section.label,
       stateKey: sectionKey(section.order) ?? section.label,
       parent: sectionKey(parentOrder)
     })
   );
-  const stateKeyOf = (end) => typeof end === "number" ? items[end - 1]?.stateKey ?? "" : items.find((item) => item.id === end)?.stateKey ?? sections.find((section) => section.label === end)?.stateKey ?? end;
+  const stateKeyOf = (end) => typeof end === "number" ? items[end - 1]?.stateKey ?? "" : items.find((item) => item.id === end)?.stateKey ?? sections.find((section) => section.key === end)?.stateKey ?? end;
   return {
     ...state.grid,
+    title: state.grid.title === void 0 ? void 0 : toSingleLineLabel(state.grid.title),
     kind,
     firstWord,
     items,
     sections,
     links: state.links.map((link2) => ({
       ...link2,
+      label: link2.label === void 0 ? void 0 : toWireLabel(link2.label),
       from: stateKeyOf(link2.from),
       to: stateKeyOf(link2.to)
     })),
@@ -98178,23 +98245,6 @@ var parseAxisGrid = ({
   });
   return { ...finish({ kind, state, firstWord }), styles };
 };
-
-// src/map/axis-grid-layout.ts
-var AXIS_GRID_LAYOUT = {
-  nameColumn: 200,
-  step: 104,
-  day: 28,
-  row: 32,
-  cellWidth: 156,
-  rowGap: 36,
-  margin: 24,
-  gap: 16
-};
-var { nameColumn, step, day, row, cellWidth, rowGap, margin, gap } = AXIS_GRID_LAYOUT;
-var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var DOT = row * 3 / 4;
-var SCALE_COLUMN = row * 1.5;
-var BLOCK_PAD = gap / 2;
 
 // src/map/layout.ts
 var MAP_LAYOUT = {
@@ -98226,8 +98276,35 @@ var MAP_LAYOUT = {
   /** 画像を持つノードの、名前の上に描く画像の高さ */
   imageHeight: 28,
   /** 画像と名前の行の間 */
-  imageGap: 4
+  imageGap: 4,
+  /** 改行を持つグループのタイトルの 1 行の高さ（CSS の `.map-group-title.is-multiline` の `line-height`）と、行の外の上下の余白の和 */
+  groupTitleLine: 18,
+  groupTitlePad: 12,
+  /** グループのタイトルの文字の大きさ */
+  groupTitleSize: 12,
+  /** グループの幅のうち、タイトルの文字の外の幅（左右の枠線 2・左の余白 6・開閉のボタン 24・間 2・タイトルのボタンの余白 8） */
+  groupTitleInset: 42,
+  /** 1 行の線のラベルの高さと、2 行目からの 1 行の高さ（文字 11px × 行の高さ 1.5） */
+  wireLabel: 20,
+  wireLabelLine: 16.5
 };
+
+// src/map/axis-grid-layout.ts
+var AXIS_GRID_LAYOUT = {
+  nameColumn: 200,
+  step: 104,
+  day: 28,
+  row: 32,
+  cellWidth: 156,
+  rowGap: 36,
+  margin: 24,
+  gap: 16
+};
+var { nameColumn, step, day, row, cellWidth, rowGap, margin, gap } = AXIS_GRID_LAYOUT;
+var DAY_MS2 = 24 * 60 * 60 * 1e3;
+var DOT = row * 3 / 4;
+var SCALE_COLUMN = row * 1.5;
+var BLOCK_PAD = gap / 2;
 
 // src/map/flowchart.ts
 var EDGE_LABEL_CLOSE = {
@@ -98460,7 +98537,7 @@ var skipSpace = (cursor) => {
   }
 };
 var rest = (cursor) => cursor.text.slice(cursor.pos);
-var nodeLabel = (label) => decodeEntities(plainMarkdownLabel(label).replace(/<br\s*\/?>/g, "\n"));
+var nodeLabel = (label) => decodeEntities(toMultilineLabel(plainMarkdownLabel(label)));
 var readAttributeShape = (body) => {
   const values = readAttributes(body);
   return {
@@ -98510,7 +98587,7 @@ var readSlanted = (tail) => {
   const shape = key === "//" ? "lean-right" : key === "\\\\" ? "lean-left" : key === "/\\" ? "trapezoid" : "trapezoid-alt";
   const label = (match[2] ?? "").replace(/^"(.*)"$/s, "$1");
   return {
-    label: decodeEntities(label.replace(/<br\s*\/?>/g, "\n")),
+    label: decodeEntities(toMultilineLabel(label)),
     shape,
     consumed: match[0].length
   };
@@ -98629,7 +98706,9 @@ var readArrow = (cursor) => {
   return {
     id: idMatch?.[1],
     ...read.link,
-    label: label === void 0 ? void 0 : decodeEntities(plainMarkdownLabel(label.replace(/^"|"$/g, "")))
+    label: label === void 0 ? void 0 : decodeEntities(
+      toWireLabel(plainMarkdownLabel(label.replace(/^"|"$/g, "")))
+    )
   };
 };
 var readStatement = (text2) => {
@@ -98726,7 +98805,7 @@ var parseFlowchart = (source) => {
     if (!subgraph?.[1]) return false;
     const group = {
       id: subgraph[1],
-      title: decodeEntities(subgraph[2] ?? subgraph[1]),
+      title: decodeEntities(toMultilineLabel(subgraph[2] ?? subgraph[1])),
       parent: stack.at(-1)?.id,
       direction: void 0
     };
@@ -98903,6 +98982,7 @@ var unreadable3 = ({
   line,
   message: `${String(line + 1)} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E sequenceDiagram \u306E\u8A18\u6CD5\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
 });
+var textLabel = (text2) => decodeEntities(toMultilineLabel(text2));
 var notePlacementOf = (where) => {
   const lower = where.toLowerCase();
   if (lower.startsWith("left")) return "left";
@@ -98972,7 +99052,7 @@ var parseSequence = (source) => {
     const type = declAttribute({ body: decl2[3], key: "type" });
     participants.set(decl2[2], {
       id: decl2[2],
-      label: decodeEntities(
+      label: textLabel(
         decl2[4] ?? declAttribute({ body: decl2[3], key: "alias" }) ?? decl2[2]
       ),
       actor: decl2[1] === "actor",
@@ -98985,7 +99065,7 @@ var parseSequence = (source) => {
     const fragment = FRAGMENT_RE.exec(text2);
     const kind = fragment?.[1];
     if (!fragment || !oneOf(SEQUENCE_FRAGMENT_KINDS)(kind)) return false;
-    const label = fragment[1] === "rect" ? where.blockName ?? "" : decodeEntities(fragment[2] ?? "");
+    const label = fragment[1] === "rect" ? toMultilineLabel(where.blockName ?? "") : textLabel(fragment[2] ?? "");
     const item = {
       kind,
       label,
@@ -99005,7 +99085,7 @@ var parseSequence = (source) => {
     if (current)
       current.sections.push({
         start: messages.length,
-        label: decodeEntities(section[2] ?? "")
+        label: textLabel(section[2] ?? "")
       });
     else fail(where);
     return true;
@@ -99039,7 +99119,7 @@ var parseSequence = (source) => {
       after: messages.length,
       placement: notePlacementOf(note[1]),
       of,
-      text: decodeEntities(note[3] ?? "")
+      text: textLabel(note[3] ?? "")
     });
     return true;
   };
@@ -99054,7 +99134,7 @@ var parseSequence = (source) => {
     messages.push({
       from: message[1],
       to: message[6],
-      text: decodeEntities(message[7] ?? ""),
+      text: decodeEntities(toWireLabel(message[7] ?? "")),
       arrow,
       activation,
       ...central === void 0 ? {} : { central }
@@ -99142,6 +99222,16 @@ var MAP_ER = {
   /** 行が増える関連のマーカーの一辺 */
   fanoutSize: 24
 };
+var MAP_STATE = {
+  point: 32,
+  choice: 40,
+  loopSpace: 56,
+  /** 同じ状態への遷移のラベルの、2 行目からの 1 行の高さ */
+  loopLine: MAP_ER.labelLine,
+  /** 並行の分岐と合流（`<<fork>>`・`<<join>>`）の細い棒の幅と高さ */
+  forkWidth: 72,
+  forkHeight: 10
+};
 
 // src/map/architecture.ts
 var ARCH_ICONS = ["cloud", "database", "disk", "internet", "server"];
@@ -99221,14 +99311,14 @@ var readItem2 = ({
     diagram.groups.push({
       id: match[2],
       icon,
-      title: match[4] ?? match[2],
+      title: toMultilineLabel(match[4] ?? match[2]),
       parent: match[5]
     });
   else
     diagram.services.push({
       id: match[2],
       icon,
-      label: match[4] ?? match[2],
+      label: toMultilineLabel(match[4] ?? match[2]),
       parent: match[5],
       junction: false
     });
@@ -99440,6 +99530,7 @@ var unreadable4 = ({
   line,
   message: `${String(line + 1)} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E C4 \u306E\u8A18\u6CD5\uFF08\`Person(\u2026)\`\u30FB\`Container(\u2026)\`\u30FB\`Rel(\u2026)\` \u306A\u3069\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
 });
+var multilineOf = (text2) => text2 === void 0 ? void 0 : toMultilineLabel(text2);
 var readBoundary = ({
   reading,
   call
@@ -99450,12 +99541,12 @@ var readBoundary = ({
     return false;
   const boundary = {
     id,
-    label: label ?? id,
+    label: toMultilineLabel(label ?? id),
     kind,
     parent: reading.stack.at(-1)?.boundary.id
   };
   if (kind === "deployment") {
-    boundary.technology = technology;
+    boundary.technology = multilineOf(technology);
     if (call.name === "Node_L") boundary.side = "left";
     if (call.name === "Node_R") boundary.side = "right";
   }
@@ -99474,7 +99565,7 @@ var readElement = ({
     return false;
   reading.diagram.elements.push({
     id,
-    label: label ?? id,
+    label: toMultilineLabel(label ?? id),
     ...detailsOf({ kind, values: call.values }),
     kind,
     external,
@@ -99486,11 +99577,12 @@ var detailsOf = ({
   kind,
   values
 }) => {
-  const [, , third, fourth] = values;
+  const [third, fourth] = values.slice(2).map(toMultilineLabel);
   if (!kind.startsWith("container") && !kind.startsWith("component"))
     return { description: third };
   return third === void 0 || third === "" ? { description: fourth } : { description: fourth, technology: third };
 };
+var wireTextOf = (text2) => text2 === void 0 ? void 0 : toWireLabel(text2);
 var readRelation = ({
   reading,
   call
@@ -99505,8 +99597,8 @@ var readRelation = ({
     id: `r${String(relations.length + 1)}`,
     from,
     to,
-    label,
-    technology,
+    label: wireTextOf(label),
+    technology: wireTextOf(technology),
     both: relation[1] !== void 0,
     direction: relation[2] === void 0 ? void 0 : DIRECTIONS[relation[2]],
     ...reading.diagram.kind === "C4Dynamic" ? { index: relations.length + 1 } : {}
@@ -99525,7 +99617,7 @@ var readLine2 = ({
   if (text2 === "}") return reading.stack.pop() !== void 0;
   const heading2 = /^title\s+(.+)$/.exec(text2);
   if (heading2?.[1]) {
-    reading.diagram.title = heading2[1].trim();
+    reading.diagram.title = toSingleLineLabel(heading2[1].trim());
     return true;
   }
   const call = CALL_RE.exec(text2);
@@ -99632,6 +99724,7 @@ var genericText = (text2) => {
   }
   return chars.join("");
 };
+var attributeNameOf = (body) => /^(?:<br\s*\/?>|[^\s:])*/i.exec(body)?.[0] ?? body;
 var parseMember = (text2) => {
   const trimmed = text2.trim();
   const visibility = /^[+\-#~]/.test(trimmed) ? trimmed.slice(0, 1) : "";
@@ -99645,8 +99738,10 @@ var parseMember = (text2) => {
     return {
       visibility,
       name,
-      text: genericText(
-        `${name}(${method[2] ?? ""})${type === "" ? "" : ` ${type}`}`
+      text: toMultilineLabel(
+        genericText(
+          `${name}(${method[2] ?? ""})${type === "" ? "" : ` ${type}`}`
+        )
       ),
       method: true,
       isStatic,
@@ -99655,8 +99750,8 @@ var parseMember = (text2) => {
   }
   return {
     visibility,
-    name: body.split(/\s+|:/, 1)[0] ?? body,
-    text: genericText(body),
+    name: attributeNameOf(body),
+    text: toMultilineLabel(genericText(body)),
     method: false,
     isStatic,
     isAbstract
@@ -99701,6 +99796,7 @@ var readInside = ({
   if (annotation?.[1]) current.annotation = annotation[1];
   else current.members.push(parseMember(text2));
 };
+var cardinalityLabel = (text2) => text2 === void 0 ? void 0 : toSingleLineLabel(text2);
 var readRelation2 = ({
   reading,
   text: text2
@@ -99730,12 +99826,12 @@ var readRelation2 = ({
     id: `r${String(reading.relations.length + 1)}`,
     from: from.id,
     to: to.id,
-    fromCardinality: match[3],
-    toCardinality: match[7],
+    fromCardinality: cardinalityLabel(match[3]),
+    toCardinality: cardinalityLabel(match[7]),
     fromEnd: endShape(left),
     toEnd: endShape(right),
     dashed: match[5] === "..",
-    label: label === "" ? void 0 : restore({ reading, text: label })
+    label: label === "" ? void 0 : toWireLabel(restore({ reading, text: label }))
   });
   return true;
 };
@@ -99752,7 +99848,7 @@ var applyClassTail = ({
   item,
   tail
 }) => {
-  if (tail.label !== void 0) item.label = tail.label;
+  if (tail.label !== void 0) item.label = toMultilineLabel(tail.label);
   if (tail.annotation !== void 0) item.annotation = tail.annotation;
 };
 var READERS = [
@@ -99763,7 +99859,7 @@ var READERS = [
       reading.namespaces.push(match[1]);
     reading.namespaceInfo[match[1]] = {
       parent: reading.spaces.at(-1)?.id,
-      title: match[2] ?? match[1]
+      title: toMultilineLabel(match[2] ?? match[1])
     };
     reading.spaces.push({ id: match[1], line });
     return true;
@@ -99800,7 +99896,7 @@ var READERS = [
     reading.notes.push({
       id: `note_${String(reading.notes.length + 1)}`,
       of: match[1] === void 0 ? void 0 : restore({ reading, text: match[1] }),
-      text: match[2].replaceAll("\\n", "\n")
+      text: toMultilineLabel(match[2].replaceAll("\\n", "\n"))
     });
     return true;
   },
@@ -100620,7 +100716,7 @@ var readRelation3 = (text2) => {
   const label = (split[2] ?? split[3] ?? "").trim();
   const ends = relationEnds(split[1].trim());
   if (!ends) return void 0;
-  return { ...ends, label: label === "" ? void 0 : label };
+  return { ...ends, label: label === "" ? void 0 : toWireLabel(label) };
 };
 var endsOf2 = (parts) => {
   const { from, to, left, right, dashed } = parts;
@@ -100678,7 +100774,7 @@ var readSubgraph = ({
   const id = subgraph[1] ?? subgraph[2] ?? "";
   const group = {
     id,
-    title: subgraph[3]?.trim() ?? id,
+    title: toMultilineLabel(subgraph[3]?.trim() ?? id),
     parent: reading.stack.at(-1)?.id,
     direction: void 0,
     tables: []
@@ -100711,7 +100807,7 @@ var readTableLine = ({
   if (!table2) return false;
   const found = tableOf({ reading, name: table2[1] ?? table2[2] ?? "" });
   const label = table2[3] ?? table2[4];
-  if (label !== void 0) found.label = label.trim();
+  if (label !== void 0) found.label = toMultilineLabel(label.trim());
   if (table2[5] !== void 0) reading.current = { table: found, line: at.line };
   return true;
 };
@@ -100830,7 +100926,7 @@ var ambiguousLabels = (items) => {
   const counts = /* @__PURE__ */ new Map();
   for (const item of items) {
     if (item.id === void 0)
-      counts.set(item.label, (counts.get(item.label) ?? 0) + 1);
+      counts.set(item.key, (counts.get(item.key) ?? 0) + 1);
   }
   return new Set(
     [...counts].flatMap(([label, count]) => count > 1 ? [label] : [])
@@ -100861,6 +100957,7 @@ var readItemLine = ({
   const item = {
     order: state.items.length,
     ...shape,
+    label: toMultilineLabel(shape.label),
     parent: parent?.order,
     children: [],
     key: shape.id ?? shape.label,
@@ -100884,7 +100981,7 @@ var parseMindmap = (source) => {
   const { items, problems } = state;
   const ambiguous = ambiguousLabels(items);
   for (const item of items) {
-    if (item.id === void 0 && ambiguous.has(item.label))
+    if (item.id === void 0 && ambiguous.has(item.key))
       item.stateKey = `n${String(item.order)}`;
   }
   return { root: items[0], items, ambiguous, problems };
@@ -100920,7 +101017,7 @@ var continueNote = ({
   note,
   raw
 }) => {
-  const text2 = raw.trim();
+  const text2 = toMultilineLabel(raw.trim());
   if (text2 === "end note") return void 0;
   note.text = note.text === "" ? text2 : `${note.text}
 ${text2}`;
@@ -100989,7 +101086,7 @@ var parseStateDiagram = (source) => {
   const readAlias = ({ text: text2 }) => {
     const alias = ALIAS_RE2.exec(text2);
     if (!alias?.[1] || !alias[2]) return false;
-    ensure(alias[2]).label = alias[1];
+    ensure(alias[2]).label = toMultilineLabel(alias[1]);
     return true;
   };
   const readChoice2 = ({ text: text2 }) => {
@@ -101006,7 +101103,7 @@ var parseStateDiagram = (source) => {
     if (!open2?.[2]) return false;
     const composite = {
       id: open2[2],
-      title: open2[1] ?? open2[2],
+      title: toMultilineLabel(open2[1] ?? open2[2]),
       parent: scope(),
       direction: void 0
     };
@@ -101045,7 +101142,7 @@ var parseStateDiagram = (source) => {
     if (!found?.[1] || !found[2]) return false;
     ensure(found[1]);
     const before = descriptions.get(found[1]);
-    const description = found[2].trim();
+    const description = toMultilineLabel(found[2].trim());
     descriptions.set(
       found[1],
       before === void 0 ? description : `${before}
@@ -101072,14 +101169,14 @@ ${description}`
       id: `n${String(notes.length + 1)}`,
       of: note[2],
       side: note[1] === "left" ? "left" : "right",
-      text: note[3].trim()
+      text: toMultilineLabel(note[3].trim())
     });
     return true;
   };
   const readMove = ({ text: text2 }) => {
     const move = MOVE_RE.exec(text2);
     if (!move?.[1] || !move[2]) return false;
-    const label = move[3]?.trim();
+    const label = toWireLabel(move[3]?.trim() ?? "");
     transitions.push({
       id: `t${String(transitions.length + 1)}`,
       from: endpoint({ token: move[1], side: "start" }),
@@ -101374,7 +101471,7 @@ var axisGridIds = ({
     found.ids.add(item.key);
     if (kind === "gitGraph") found.ids.add(`c${String(item.order)}`);
   }
-  for (const section of grid.sections) found.ids.add(section.label);
+  for (const section of grid.sections) found.ids.add(section.key);
   for (const branch of grid.branches) found.ids.add(branch);
   found.ambiguous = grid.ambiguous;
   found.grid = grid;
@@ -101535,7 +101632,7 @@ var ambiguousHint = ({
   const grid = found.grid;
   if (grid === void 0)
     return `\u6307\u3059\u9805\u76EE\u306B ID\uFF08\`{ID}[${key}]\` \u306A\u3069\uFF09\u3092\u8A18\u8F09\u3057\u3001ID \u3067\u6307\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
-  if (grid.sections.filter((section) => section.label === key).length > 1)
+  if (grid.sections.filter((section) => section.key === key).length > 1)
     return "\u540C\u3058\u540D\u524D\u306E section \u306E\u540D\u524D\u3092\u5206\u3051\u3066\u304F\u3060\u3055\u3044\u3002";
   if (grid.kind === "gitGraph")
     return "\u6307\u3059 commit \u306B `id:` \u3092\u8A18\u8F09\u3057\u3001`id:` \u3067\u6307\u3057\u3066\u304F\u3060\u3055\u3044\u3002";

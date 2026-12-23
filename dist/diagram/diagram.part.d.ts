@@ -126,8 +126,8 @@ export declare const ownerIdAttribute: ({ annotations, elementId, }: {
     annotations: DiagramAnnotations | undefined;
     elementId: string;
 }) => string;
-/** 図のツールチップを描く。文だけの `hint` は、行内の要素の後ろにも配置できるよう `span` で出す */
-export declare const renderDiagramTip: (tip: DiagramTip) => string;
+/** 図のツールチップを描く。見出しの改行は空白にする。文だけの `hint` は、行内の要素の後ろにも配置できるよう `span` で出す */
+export declare const renderDiagramTip: (source: DiagramTip) => string;
 /** 図の中のツールチップを集める入れ物 */
 export type TipList = {
     /** ツールチップを追加して `id` を返却する */

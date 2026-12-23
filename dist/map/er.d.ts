@@ -1,6 +1,6 @@
 import type { MapGroup } from "./data.ts";
 import type { Direction, Flowchart } from "./flowchart.ts";
-import type { MapOverride } from "./layout.ts";
+import { type MapOverride, type MeasureText } from "./layout.ts";
 import { type MapErRelation } from "./map.part.ts";
 import { type MermaidStyles } from "./mermaid-style.ts";
 import type { MapProblem } from "./spec.ts";
@@ -91,8 +91,13 @@ export declare const erColumnNotes: ({ table, notes, }: {
         text?: string | undefined;
     }>;
 }) => Record<string, string>;
-/** テーブルのノードの幅と大きさ（列を閉じたテーブルはテーブル名の行だけ） */
-export declare const erOverrides: ({ er, collapsed, }: {
+/** テーブルのノードの幅・大きさ（列を閉じたテーブルはテーブル名の行だけ）の上書きと、テーブル名ごとの名前の行の高さ */
+export declare const erOverrides: ({ er, collapsed, measureText, }: {
     er: ErDiagram;
     collapsed: ReadonlySet<string>;
-}) => Record<string, MapOverride>;
+    /** 名前の 1 行の幅を測る関数（layoutMap の measureText と同じ） */
+    measureText: MeasureText;
+}) => {
+    overrides: Record<string, MapOverride>;
+    heads: Record<string, number>;
+};

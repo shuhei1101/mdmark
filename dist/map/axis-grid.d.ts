@@ -40,7 +40,7 @@ export type AxisGridItem = {
     /** タイムラインの出来事の期間の `order` */
     parent: number | undefined;
     detail: AxisGridDetail;
-    /** 補足とマーカーの引数の `focus` が指すキー */
+    /** 補足とマーカーの引数の `focus` が指すキー（ID、無ければ記載したままの表示する文字） */
     key: string;
     /** 状態の保存と描画が項目を区別するキー */
     stateKey: string;
@@ -50,6 +50,8 @@ export type AxisGridSection = {
     /** 記載の順の番号（1 から） */
     order: number;
     label: string;
+    /** 補足とマーカーの引数が指すキー（記載したままの名前） */
+    key: string;
     stateKey: string;
     /** 中の項目の `order`（タイムラインは期間だけ） */
     members: number[];
@@ -131,3 +133,5 @@ export declare const axisGridItemOf: ({ grid, key, }: {
     grid: AxisGrid;
     key: string;
 }) => AxisGridFound;
+/** Git グラフの commit の丸の下に出す文字（cherry-pick は元の ID、ほかは `id:`、無ければ `msg:`。どれも無ければ空） */
+export declare const gitCaptionOf: (item: AxisGridItem) => string;

@@ -7,14 +7,14 @@ export type MindmapItem = {
     order: number;
     /** 形状の記号の前に記載した文字 */
     id: string | undefined;
-    /** 表示する文字 */
+    /** 表示する文字（改行のタグは改行の文字） */
     label: string;
     shape: MindmapShape;
     /** 親の `order`（根は無い） */
     parent: number | undefined;
     /** 子の `order`（記載の順） */
     children: number[];
-    /** 補足とマーカーの引数の `focus` が指すキー */
+    /** 補足とマーカーの引数の `focus` が指すキー（ID、無ければ記載したままの表示する文字） */
     key: string;
     /** 状態の保存と描画が項目を区別するキー */
     stateKey: string;

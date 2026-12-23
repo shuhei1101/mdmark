@@ -44,6 +44,16 @@ export declare const MAP_LAYOUT: {
     imageHeight: number;
     /** 画像と名前の行の間 */
     imageGap: number;
+    /** 改行を持つグループのタイトルの 1 行の高さ（CSS の `.map-group-title.is-multiline` の `line-height`）と、行の外の上下の余白の和 */
+    groupTitleLine: number;
+    groupTitlePad: number;
+    /** グループのタイトルの文字の大きさ */
+    groupTitleSize: number;
+    /** グループの幅のうち、タイトルの文字の外の幅（左右の枠線 2・左の余白 6・開閉のボタン 24・間 2・タイトルのボタンの余白 8） */
+    groupTitleInset: number;
+    /** 1 行の線のラベルの高さと、2 行目からの 1 行の高さ（文字 11px × 行の高さ 1.5） */
+    wireLabel: number;
+    wireLabelLine: number;
 };
 /** 見せ方（中へ入る・閉じる） */
 export type MapView = {
@@ -90,6 +100,12 @@ export type MapOverride = {
     sides?: "horizontal" | undefined;
     /** ノードの左の余白（種類の形状が pill のノードは LABEL_METRICS.padPill。無ければ LABEL_METRICS.padX） */
     padLeft?: number | undefined;
+    /** 描くときにグループのタイトルの後ろへ付ける文字（C4 図の境界の種類） */
+    titleSuffix?: string | undefined;
+    /** グループのタイトルの行に置く、アイコンと説明のマーカーの幅の和 */
+    titleAside?: number | undefined;
+    /** 描いて測った、改行を持つグループのタイトルの行の数 */
+    titleLines?: number | undefined;
 };
 export type Rect = {
     x: number;
@@ -134,6 +150,8 @@ export type PlacedGroup = Rect & {
     ancestors: string[];
     collapsed: boolean;
     faded: boolean;
+    /** タイトルの行の高さ */
+    titleHeight: number;
     /** 閉じたグループの中（入れ子のグループの中を含む）のノードの数。開いたグループは持たない */
     count?: number;
 };
@@ -178,6 +196,23 @@ export declare const textWidth: ({ text, measure, }: {
     text: string;
     measure: MeasureText;
 }) => number;
+/** 改行を持つ文字を `width` で折り返した行の数。改行を持たない文字は、折り返しても高さを広げないため 1 */
+export declare const brokenLineCount: ({ text, width, measure, }: {
+    text: string;
+    width: number;
+    measure: MeasureText;
+}) => number;
+/** グループのタイトルの行の高さ。`lines` は描いて測った行の数（測る前は、グループの幅から見積もる） */
+export declare const groupTitleHeight: ({ title, width, aside, lines, measure, }: {
+    title: string;
+    width: number;
+    /** アイコンと説明のマーカーの幅 */
+    aside: number;
+    lines: number | undefined;
+    measure: MeasureText;
+}) => number;
+/** 線のラベルの札の高さ（ラベルは改行の文字の位置のみで改行する） */
+export declare const wireLabelHeight: (text: string) => number;
 /** 種類の行と名前の行の数から見積もるノードの高さ */
 export declare const leafHeight: (lines: number) => number;
 /** 構成図と見せ方と上書きから、ノード・グループ・線の配置を返す */
