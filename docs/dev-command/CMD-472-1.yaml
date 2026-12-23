@@ -295,7 +295,7 @@ categories:
       npm ci
       ```
 
-      2. 出していないバージョンの移行の手順を打つバージョンへ移し、`migrations/no-steps.yaml` の `version: next` と、移したファイルを指す `migrations/files.yaml`・`tests/files.yaml`・`docs/module/` のパスを打つバージョンに書き換えて commit する（`migrations/next/` が無ければ `git mv` とパスの書き換えを、`version: next` の行が無ければ 1 つ目の `sed` を飛ばす。どちらも無ければ手順ごと飛ばす）。最後の `git grep` の出力が空であることを確認する（検索するのは移した手書きの `.mjs`・`.d.mts` のみ。ビルドが書き込む `.js` のパスは、`docs/module/` のテストの条件に残る）
+      2. 出していないバージョンの移行の手順を打つバージョンへ移し、`migrations/no-steps.yaml` の `version: next` と、移したファイルを指す `migrations/files.yaml`・`tests/files.yaml`・`docs/module/` のパスを打つバージョンに書き換えて commit する（`migrations/next/` が無ければ `git mv` とパスの書き換えを、`version: next` の行が無ければ 1 つ目の `sed` を飛ばす。どちらも無ければ手順ごと飛ばす）。`git add` の前に、`git grep -nF` の出力が空であることを確認する（検索するのは移した手書きの `.mjs`・`.d.mts` のみ。ビルドが書き込む `.js` のパスは、`docs/module/` のテストの条件に残る）
 
       ```bash
       git mv migrations/next migrations/v{バージョン}
@@ -304,11 +304,11 @@ categories:
       for f in $(cd migrations/v{バージョン} && find . -name '*.mjs' -o -name '*.d.mts' | sed 's#^\./##'); do
         git grep -lF "migrations/next/$f" -- tests/files.yaml docs/module | xargs -r sed -i "s#migrations/next/$f#migrations/v{バージョン}/$f#g"
       done
-      git add migrations tests/files.yaml docs/module
-      git commit -m "chore: 移行の手順を v{バージョン} へ移す"
       for f in $(cd migrations/v{バージョン} && find . -name '*.mjs' -o -name '*.d.mts' | sed 's#^\./##'); do
         git grep -nF "migrations/next/$f" -- tests/files.yaml docs/module
       done
+      git add migrations tests/files.yaml docs/module
+      git commit -m "chore: 移行の手順を v{バージョン} へ移す"
       ```
 
       3. 打つバージョンを埋めてビルドする
@@ -439,7 +439,7 @@ categories:
       detail: |-
         手順 1・2・3・4（`npm ci`、移行の手順の移し、`npm run build -- --version v{バージョン}`、`git status --porcelain dist` が `dist/` の差分を出す）は、一時の clone で `--version v0.4.0` を使用して確認した。
         `migrations/next/` が無いときは `git mv` が失敗するので飛ばし、`sed` 以降でビルドが通る。
-        手順 2 のパスの書き換えは、`migrations/v0.15.0/` を `migrations/next/` へ戻した一時の clone で 2026-12-23 に実行し、`migrations/files.yaml`・`tests/files.yaml`・`docs/module/` のパスが移した先になり、最後の `git grep` の出力が空になることを確認した。
+        手順 2 のパスの書き換えは、`migrations/v0.15.0/` を `migrations/next/` へ戻した一時の clone で 2026-12-23 に実行し、`migrations/files.yaml`・`tests/files.yaml`・`docs/module/` のパスが移した先になり、`git grep -nF` の出力が空になることを確認した。
         `plugin/` を追加した手順 4・5 は、`npm run build` が `plugin/` の生成物を記載することまでを確認した。
         手順 5 は対象のブランチへ push して外へ書き込むため走らせていない。
         VS Code 拡張機能のタグの照合（`npm --prefix vscode run release:check -- vscode-v0.1.0`）は、`package.json` の `version` が `0.1.0` のとき終了コード 0 で通り、`vscode-v0.2.0` のときは両方のバージョンを標準エラーに出して終了コード 1 で止まることを確認した。
