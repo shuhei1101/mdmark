@@ -47,14 +47,23 @@ const long6 = (row) => [String(row), "受付", "2026-10-01", "確認中", "窓�
 const HEADS6 = ["番号", "工程", "更新日", "状態", "担当", "説明"];
 
 /** 月ごとの件数の表: 先頭の列が拠点の名前、続く列が月ごとの件数 */
-const monthly = (columns, rows = 3) => {
+const monthly = (columns, rows = 3, marker) => {
   const heads = ["拠点", ...serial(columns - 1, (n) => `${2025 + Math.floor((n - 1) / 12)}年${((n - 1) % 12) + 1}月`)];
   const names = ["東京", "大阪", "福岡"];
   return tableOf(heads, rowsOf(rows, (row) => [
     long ? `${names[(row - 1) % 3]}の駅前の受け取り窓口と配送の拠点` : names[(row - 1) % 3],
     ...serial(columns - 1, (n) => (long ? "-1,234,567,890.12" : String(100 + ((row * 37 + n * 53) % 899)))),
-  ]));
+  ]), marker);
 };
+
+/** 短い日本語の値を持つ表 */
+const statuses = (columns) => tableOf(serial(columns, () => "確認状況"), rowsOf(3, () => serial(columns, () => "確認中")));
+
+/** 短い値の列に、長い文の列と長い半角の単語の列が混ざる 24 列の表 */
+const mixed = () => tableOf(
+  serial(24, (n) => ({ 3: "説明", 9: "識別子" })[n] ?? `項目${n}`),
+  rowsOf(2, (row) => serial(24, (n) => ({ 3: text, 9: WORD })[n] ?? (long ? "-1,234,567,890.12" : `値${row}-${n}`))),
+);
 
 const markdown = `# 印刷する表
 
@@ -62,9 +71,25 @@ const markdown = `# 印刷する表
 
 ${monthly(data === "over" ? 60 : 24, data === "many" ? 500 : 3)}
 
-## 16 列の表
+## 集計の行を持つ 24 列の表
 
-${tableOf(serial(16, (n) => `列${n}`), rowsOf(3, () => serial(16, (n) => `v${n}`)))}
+${monthly(24, 3, '{"kind": "data", "columns": {"2025年1月": {"total": [{"calc": "sum"}, {"calc": "avg"}]}, "2025年6月": {"total": [{"calc": "sum"}]}}}')}
+
+## 長い文と長い半角の単語の列を持つ 24 列の表
+
+${mixed()}
+
+## 短い日本語の値を持つ 20 列の表
+
+${statuses(20)}
+
+## 短い日本語の値を持つ 8 列の表
+
+${statuses(8)}
+
+## 12 列の表
+
+${tableOf(serial(12, (n) => `列${n}`), rowsOf(3, () => serial(12, (n) => `v${n}`)))}
 
 ## 文字数の多い列を持つ表
 
@@ -91,6 +116,12 @@ for (const sheet of document.styleSheets) applyPrintRules(sheet.cssRules);
 
 if (document.body.dataset.plan !== "current") {
   const width = el.clientWidth;
+  // 長文の列: 描く処理が囲みの data-long に付けた列の位置で見分ける（画面の列の幅の決め方と同じ）
+  for (const wrapper of el.querySelectorAll(".mdmark-table[data-long]")) {
+    for (const column of wrapper.dataset.long.split(/[\s,]+/)) {
+      for (const cell of wrapper.querySelectorAll(`:is(th, td)[data-col="${column}"]`)) cell.classList.add("mock-long-column");
+    }
+  }
   // 1 セルの半角の単語が 32 文字より長いセル: 任意の位置で折り返す
   for (const cell of el.querySelectorAll("tbody td")) {
     if (/[!-~]{33,}/.test(cell.textContent)) cell.classList.add("mock-long-word");

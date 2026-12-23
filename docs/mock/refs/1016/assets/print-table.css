@@ -1,6 +1,11 @@
 /* #1016 の印刷の表の規則の見本。body の data-plan（current は今の表示・stacked・shrink・grid）で切り替える */
 
 body:not([data-plan="current"]) .mdmark {
+  /* 表のメニューのボタン: 印刷に出さない（今の配布物では残る。別の不具合として扱う） */
+  button.mdmark-table-menu {
+    display: none;
+  }
+
   /* 全ての表: 紙の幅に収め、つまみで変えた列の幅・折り返しの禁止・最小の幅・つまみの余白を解除する */
   .mdmark-table-scroll {
     overflow: visible;
@@ -16,8 +21,16 @@ body:not([data-plan="current"]) .mdmark {
     min-width: 0 !important;
     min-inline-size: 0;
     padding-inline: 0.5em;
-    white-space: normal;
-    overflow-wrap: break-word;
+
+    /* 短い値の列: 折り返さない（日本語が 1 文字の幅まで細くならないようにする） */
+    white-space: nowrap;
+
+    /* 長文の列（描く処理が付ける data-long の列）: 「列名: 値」の 1 段と同じ幅を残して折り返す */
+    &.mock-long-column {
+      min-width: 10em !important;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
 
     /* 紙の幅に収まらない長い半角の単語・行内のコードを持つセル: 任意の位置で折り返す */
     &.mock-long-word,
@@ -31,7 +44,7 @@ body:not([data-plan="current"]) .mdmark {
   table.mock-unfit:is(.is-stacked, .is-grid) {
     display: block;
 
-    :is(tbody, tr, td) {
+    :is(tbody, tfoot, tr, td) {
       display: block;
     }
 
@@ -55,9 +68,12 @@ body:not([data-plan="current"]) .mdmark {
 
     td,
     td[class] {
+      min-width: 0 !important;
       padding: 0.15em 0;
       border: 0;
       text-align: start;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     td::before {
@@ -74,6 +90,36 @@ body:not([data-plan="current"]) .mdmark {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(10em, 1fr));
     gap: 0.4em 1em;
+  }
+
+  /* 案「段組み」の長文の列: 狭い段で縦に伸びないよう、紙の幅いっぱいに広げる */
+  table.mock-unfit.is-grid tbody td.mock-long-column {
+    grid-column: 1 / -1;
+  }
+
+  /* 集計の行: 狭い紙の今の規則と同じく、計算の名前と、値のある列だけを横に並べる */
+  table.mock-unfit:is(.is-stacked, .is-grid) tfoot {
+    tr:not([hidden]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 1.5em;
+    }
+
+    td:is(*, .is-pinned-col) {
+      position: static;
+      background: none;
+      box-shadow: none;
+    }
+
+    td:not(:has(.mdmark-total-name, .mdmark-total-value, .mdmark-total-unreadable)) {
+      display: none;
+    }
+
+    td::after,
+    td:first-child::before {
+      content: none;
+    }
   }
 
   /* 行の無い表: 値が無いので、列名だけを折り返して並べる */
