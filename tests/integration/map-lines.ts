@@ -18,10 +18,11 @@ export type ReadTextsArgs = {
   holder?: Holder | undefined;
 };
 
-/** 描いた文字の要素の、文字・描いた行ごとの文字・文字の矩形・囲む矩形 */
+/** 描いた文字の要素の、文字・描いた行ごとの文字と上端・文字の矩形・囲む矩形 */
 export type DrawnText = {
   content: string;
   lines: string[];
+  tops: number[];
   text: Box;
   holder: Box;
 };
@@ -37,7 +38,7 @@ export const readDrawnTexts = ({
     return { left, top, right, bottom };
   };
   /** 要素の中の文字を、描いた位置の上端が 4px 以上離れた所で行に分ける */
-  const linesOf = (element: Element): string[] => {
+  const linesOf = (element: Element): Array<{ top: number; text: string }> => {
     const lines: Array<{ top: number; text: string }> = [];
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
@@ -55,7 +56,7 @@ export const readDrawnTexts = ({
         else lines.push({ top: rect.top, text: text.charAt(at) });
       }
     }
-    return lines.map((line) => line.text.trim());
+    return lines;
   };
   const figure = document.querySelectorAll(
     'figure.mdmark-diagram[data-diagram="map"]',
@@ -68,9 +69,11 @@ export const readDrawnTexts = ({
     const around =
       holder.inner === undefined ? outer : outer?.querySelector(holder.inner);
     if (!around) throw new Error(`囲む要素が無い: ${selector}`);
+    const lines = linesOf(element);
     return {
       content: element.textContent,
-      lines: linesOf(element),
+      lines: lines.map((line) => line.text.trim()),
+      tops: lines.map((line) => line.top),
       text: boxOf(range),
       holder: boxOf(around),
     };
@@ -285,7 +288,11 @@ export const MAP_LINE_TEXTS: Record<LineBreakKind, TextSpec[]> = {
       holder: { closest: ".map-axis-branch" },
       singles: [singleLine("枝名")],
     },
-    { selector: ".map-axis-tag", wrapped: [singleLine("札名")] },
+    {
+      selector: ".map-axis-tag",
+      holder: { closest: ".map-axis-tag" },
+      wrapped: [singleLine("札名")],
+    },
   ],
   journey: [
     FIGURE_TITLE,
@@ -310,8 +317,12 @@ export const MAP_LINE_TEXTS: Record<LineBreakKind, TextSpec[]> = {
   ],
 };
 
+/** 改行の記載を持つ箇所の文字（一覧の表示の名前の「の一覧」を除く） */
+const BROKEN_PLACE = /の(?:一(?!覧)|二)/;
+
 /** 改行の記載を持つ箇所から出た文字か */
-const isBroken = ({ content }: DrawnText): boolean => /の[一二]/.test(content);
+const isBroken = ({ content }: DrawnText): boolean =>
+  BROKEN_PLACE.test(content);
 
 /** 内側の矩形が外側の矩形に収まるか（1px 未満の端数を許す） */
 const isInside = ({ inner, outer }: { inner: Box; outer: Box }): boolean =>
@@ -369,6 +380,13 @@ export const expectLineTexts = async ({
         drawn.map((item) => item.content),
         label,
       ).toEqual(spec.wrapped);
+      for (const item of drawn) {
+        expect(item.lines.length, `${label} の行の数`).toBeGreaterThan(1);
+        expect(
+          isInside({ inner: item.text, outer: item.holder }),
+          `${label} が収まるか`,
+        ).toBe(true);
+      }
       continue;
     }
     const expected = [
@@ -389,7 +407,7 @@ export const expectLineTexts = async ({
   }
 };
 
-/** 図の文字・スクリーンリーダー向けの名前・`title` に、改行の記載が無く、名前と `title` が改行の文字も持たないことを確かめる */
+/** 図の文字・スクリーンリーダー向けの名前・`title` に改行の記載が無く、名前と `title` では改行の位置が空白 1 つになることを確かめる */
 export const expectNoBreakTags = async ({
   label,
   reader,
@@ -402,6 +420,14 @@ export const expectNoBreakTags = async ({
   expect(names.length, label).toBeGreaterThan(0);
   expect(
     names.filter((name) => /<\/?br\s*\/?>|\n/i.test(name)),
+    label,
+  ).toEqual([]);
+  const broken = names.filter((name) => BROKEN_PLACE.test(name));
+  expect(broken.length, label).toBeGreaterThan(0);
+  expect(
+    broken.filter((name) =>
+      BROKEN_PLACE.test(name.replaceAll(/(\S\S)の一 \1の二/g, "")),
+    ),
     label,
   ).toEqual([]);
 };

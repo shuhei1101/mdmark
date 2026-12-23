@@ -355,4 +355,18 @@ test("test_line_breaks", async () => {
   await expectLineTexts({ kind: "class", reader });
   await expectNoBreakTags({ label: "class", reader });
   await expectFlowApart({ kind: "class", reader });
+  // 検証: 改行を持つメンバーの行の間隔が、折り返した行と同じ
+  const members = (await reader.texts({ selector: ".map-class-text" })).filter(
+    ({ tops }) => tops.length > 1,
+  );
+  const lineHeight = await page
+    .locator(".map-class-text")
+    .first()
+    .evaluate((text) => Number.parseFloat(getComputedStyle(text).lineHeight));
+  expect(members).toHaveLength(2);
+  for (const { tops, content } of members)
+    expect(Number(tops[1]) - Number(tops[0]), content).toBeCloseTo(
+      lineHeight,
+      1,
+    );
 });
