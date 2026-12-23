@@ -6094,3 +6094,15 @@ files:
   tags:
   - topic:pr
   - pr:1046
+- path: 1046/ライブラリ本体.mark.md
+  name: 'PR #1046 ライブラリ本体の計画書'
+  description: 'PR #1046「project-index.yaml が指す設計書の Schema のバージョンを統一し、design_docs の publish・validate をそのまま実行できる状態にする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1046
+- path: 1046/要件.mark.md
+  name: 'PR #1046 要件と変更箇所の由来'
+  description: 'PR #1046「project-index.yaml が指す設計書の Schema のバージョンを統一し、design_docs の publish・validate をそのまま実行できる状態にする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1046
