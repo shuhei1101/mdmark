@@ -95,7 +95,7 @@ export const activate = (context: ExtensionContext): TestApi | undefined => {
       );
     },
   });
-  /** 書き出すコマンドの本体: 対象の Markdown を開いて書き出し、書き出した HTML を返却する。書き出さなかったときは `undefined` */
+  /** 書き出すコマンドの本体: 対象の Markdown を開いて書き出す。`export` のときのみ、書き出した HTML を返却する */
   const exportCommand = (mode: ExportMode) => async (uri?: unknown) => {
     const target = manager.targetUri(uriArgument(uri));
     if (target === undefined) {
@@ -105,7 +105,8 @@ export const activate = (context: ExtensionContext): TestApi | undefined => {
     if (document.languageId !== "markdown") {
       return undefined;
     }
-    return exportMarkdown({ document, mode, deps });
+    const exported = await exportMarkdown({ document, mode, deps });
+    return mode === "export" ? exported : undefined;
   };
   context.subscriptions.push(
     output,
