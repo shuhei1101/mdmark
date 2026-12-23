@@ -2291,6 +2291,38 @@ files:
     visibility: internal
     description: '部品『comment-selection-actions』のモック: <mdmark-comments> の文字を選んだときに、コメントのボタンの直後に selectionActions のアイコンだけのボタンを並べる（動く見本・状態・長い名前・多い件数の折り返し・指定の誤りの通知）。部品の外観や状態を決めるときに参照する。'
     tags: [topic:モック, topic:コメント]
+  - path: pages/document/1016/a-stacked/index.html
+    visibility: internal
+    description: '#1016 の画面のモックの案『a-stacked』: 収まらない表のみ、行ごとの「列名: 値」を縦 1 列に並べる。紙の幅・データの量・今の表示を切り替える。印刷の表の外観を決めるときに参照する。'
+    tags: [topic:モック, topic:テーブル, topic:印刷]
+  - path: pages/document/1016/b-shrink/index.html
+    visibility: internal
+    description: '#1016 の画面のモックの案『b-shrink』: 表の組みのまま、紙の幅に収まるまで文字を縮小する。紙の幅・データの量・今の表示を切り替える。印刷の表の外観を決めるときに参照する。'
+    tags: [topic:モック, topic:テーブル, topic:印刷]
+  - path: pages/document/1016/c-grid/index.html
+    visibility: internal
+    description: '#1016 の画面のモックの案『c-grid』: 収まらない表のみ、行ごとの「列名: 値」を紙の幅に入る数の段に並べる。紙の幅・データの量・今の表示を切り替える。印刷の表の外観を決めるときに参照する。'
+    tags: [topic:モック, topic:テーブル, topic:印刷]
+  - path: pages/document/1016/index.md
+    visibility: internal
+    description: '#1016（印刷・PDF で表を紙の幅に収める）の画面のモックの案の一覧。案の内容を確認するときに参照する。'
+    tags: [topic:モック, topic:テーブル, topic:印刷]
+  - path: refs/1016/index.md
+    visibility: internal
+    description: '#1016（印刷・PDF で表を紙の幅に収める）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'
+    tags: [topic:モック, topic:テーブル, topic:印刷]
+  - path: refs/1016/assets/scene.js
+    visibility: internal
+    description: '#1016 のモックが共通で読み込む素材: 表の多い文書を描き、配布物の印刷の規則を画面に適用して、紙の幅に収まらない表を案の並びにする。見本の文書を変えるときに参照する。'
+    tags: [topic:モック, topic:テーブル, topic:印刷]
+  - path: refs/1016/assets/scene.css
+    visibility: internal
+    description: '#1016 のモックが共通で読み込む素材: 余白を除いた紙の幅で文書を描く面の規則。見本の外観を変えるときに参照する。'
+    tags: [topic:モック, topic:テーブル, topic:印刷]
+  - path: refs/1016/assets/print-table.css
+    visibility: internal
+    description: '#1016 のモックが共通で読み込む素材: 印刷で表を紙の幅に収める規則と、案ごとの収まらない表の並びの規則。印刷の表の規則を実装するときに参照する。'
+    tags: [topic:モック, topic:テーブル, topic:印刷]
   - path: pages/document/979/a-cap-column-width/index.html
     visibility: internal
     description: '#979 の画面のモックの案『a-cap-column-width』: 1 列の幅を、表の見える幅に割合（既定 0.8）を掛けた幅までに狭めて折り返す。割合・データの量・明暗を切り替える。画面の外観や振る舞いを決めるときに参照する。'

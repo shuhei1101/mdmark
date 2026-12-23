@@ -1,0 +1,22 @@
+/* #1016 の文書の場面: 印刷の規則を画面に適用し、紙の幅の面に文書を描く */
+
+/* 紙の面: 余白を除いた紙の幅（A4 は 718px、狭い紙は 600px）で本文を描く。画面が紙より狭いときは、面の中で横にスクロールする */
+.paper-frame {
+  margin: 16px;
+  overflow-x: auto;
+}
+
+.paper {
+  box-sizing: content-box;
+  width: var(--paper-width);
+  padding: 38px;
+  border: 1px solid var(--mdmark-color-border);
+  background: #ffffff;
+
+  /* 本文の幅の右端: 表が紙からはみ出したことを見分けるため、はみ出した分も隠さない */
+  #doc {
+    width: var(--paper-width);
+    border: 0;
+    border-radius: 0;
+  }
+}
