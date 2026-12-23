@@ -2591,6 +2591,12 @@ const itemOrGroupTipStory = ({
   return `<div style="padding-block-end:${open ? "8rem" : "0"}"><div class="mdmark-diagram-box" style="min-height:11rem;padding:1rem">${owner}${tip}</div></div>`;
 };
 
+/** 構成図のストーリーの設定の `map.lines` */
+const mapFlowStoryLines = (
+  args: PartArgs,
+): Parameters<typeof renderMapFlow>[0]["lines"] =>
+  args["source"] === "headless" ? MAP_FLOW_HEADLESS_LINES : MAP_CONFIG.lines;
+
 /** 部品『mapの構成図』の 1 つの図の枠 */
 const mapFlowStory = (args: PartArgs): string => {
   const entered =
@@ -2634,10 +2640,7 @@ const mapFlowStory = (args: PartArgs): string => {
     part: renderMapFlow({
       layout,
       kinds: MAP_CONFIG.kinds,
-      lines:
-        args["source"] === "headless"
-          ? MAP_FLOW_HEADLESS_LINES
-          : MAP_CONFIG.lines,
+      lines: mapFlowStoryLines(args),
       // 範囲の外の純粋な Mermaid は補足を持たない
       notes: [
         "plain",
@@ -2839,26 +2842,48 @@ const plainTipStory = ({
           kind,
           label: "本文",
           tip: "件名を除いた本文。署名と引用は落とす",
-          ...(kind === "hint"
-            ? { hint: args["full"] === true ? LONG_NAME : NODE_HINT_TEXT }
-            : {}),
+          ...(kind === "hint" ? { hint: NODE_HINT_TEXT } : {}),
           open,
         });
-  // 開いた状態は、ノードの上端の上に出す（画面に対する位置は操作が決める）。ノードの上に余白を取る
+  const owner =
+    args["term"] === true
+      ? '<span class="mdmark-term" tabindex="0" aria-describedby="story-tip">意思決定モデル</span>'
+      : kind === "hint"
+        ? '<button class="mdmark-diagram-info" type="button" aria-label="「窓口の MCP」の説明" aria-describedby="story-tip">i</button>'
+        : '<span class="mdmark-diagram-label has-tip" tabindex="0" aria-describedby="story-tip">本文</span>';
+  return tipStoryBox({ owner, tip, open });
+};
+
+/** 省略した文字の全文のストーリー */
+const fullTextTipStory = (open: boolean): string =>
+  tipStoryBox({
+    owner: `<button class="map-axis-branch is-truncated" type="button" data-axis-text="branch" style="position:static" aria-describedby="story-tip">${LONG_NAME}</button>`,
+    tip: renderDiagramTip({
+      id: "story-tip",
+      kind: "hint",
+      label: LONG_NAME,
+      hint: LONG_NAME,
+      open,
+    }),
+    open,
+  });
+
+/** ツールチップと持ち主を図の枠に並べる。開いた状態は、持ち主を含む枠の上端の上に出す（画面に対する位置は操作が決める）ため、上に余白を取る */
+const tipStoryBox = ({
+  owner,
+  tip,
+  open,
+}: {
+  owner: string;
+  tip: string;
+  open: boolean;
+}): string => {
   const placedTip = open
     ? tip.replace(
         'role="tooltip"',
         'role="tooltip" style="position:absolute;inset-block:auto 100%;inset-inline-start:0.5rem"',
       )
     : tip;
-  const owner =
-    args["term"] === true
-      ? '<span class="mdmark-term" tabindex="0" aria-describedby="story-tip">意思決定モデル</span>'
-      : args["full"] === true
-        ? `<button class="map-axis-branch is-truncated" type="button" data-axis-text="branch" style="position:static" aria-describedby="story-tip">${LONG_NAME}</button>`
-        : kind === "hint"
-          ? '<button class="mdmark-diagram-info" type="button" aria-label="「窓口の MCP」の説明" aria-describedby="story-tip">i</button>'
-          : '<span class="mdmark-diagram-label has-tip" tabindex="0" aria-describedby="story-tip">本文</span>';
   return `<div style="padding-block-start:${open ? "11rem" : "0"}"><div class="mdmark-diagram-box" style="min-height:11rem;padding:1rem">${owner}${placedTip}</div></div>`;
 };
 
@@ -4176,7 +4201,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     if (args["kind"] === "item" || args["group"] === true) {
       return itemOrGroupTipStory({ args, open });
     }
-    return plainTipStory({ args, open });
+    return args["full"] === true
+      ? fullTextTipStory(open)
+      : plainTipStory({ args, open });
   },
   hint: (args) =>
     renderHint({

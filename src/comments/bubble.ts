@@ -137,6 +137,10 @@ export const attachCommentActions = ({
     if (next) next.querySelector<HTMLElement>("button")?.focus();
     else onEmpty();
   };
+  /** 閉じてよければ、入力欄を閉じて「編集」へフォーカスを移す */
+  const cancelEdit = (): void => {
+    if (canLeave()) close("edit");
+  };
   /** ボタンの `data-action` の操作を、そのコメントに行う */
   const runAction = ({
     action,
@@ -153,7 +157,7 @@ export const attachCommentActions = ({
         openConfirm(id);
         break;
       case "cancel-edit":
-        if (canLeave()) close("edit");
+        cancelEdit();
         break;
       case "cancel-remove":
         close("remove");
