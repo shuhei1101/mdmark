@@ -2,7 +2,7 @@
 files:
   - path: assets/style.css
     visibility: internal
-    description: 'モック『assets』の外観: 採用スタイル（開発者ツール × スイス）の変数の値: mindstella の本文（13px）より 1 段大きい 14px の文字と、mindstella と同じ行間・角丸で、このモックの外観を変える際に参照する。'
+    description: 'モック『assets』の外観: 採用スタイル（開発者ツール × スイス）の変数の値と、mindstella の本文より 1 段大きい文字・同じ行間・角丸で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: assets/themes/theme-contrast.css
     visibility: internal
@@ -18,7 +18,7 @@ files:
     tags: [topic:モック, topic:テーマ, tool:css]
   - path: components/annotation/index.html
     visibility: internal
-    description: '部品『annotation』のモック: ID つきで定義した注記を参照する本文と表のセルのマーカー（上付きの「※」と丸の i のアイコンの案）とツールチップ、文書の末尾の閉じた注記の一覧と戻るリンク、同じ場所の 2 つの注記、脚注・用語と並ぶときの一覧の分け方の案、map の図のノードと線のツールチップの注記の区分、記載の警告・印刷の見え方で、部品の外観や状態を決める際に参照する。'
+    description: '部品『annotation』のモック: ID つきの注記を参照するマーカーとツールチップ・文書の末尾の注記の一覧と戻るリンク・map の図の注記・記載の警告で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック]
   - path: components/annotation/style.css
     visibility: internal
@@ -38,11 +38,11 @@ files:
     tags: [topic:モック]
   - path: components/chart/index.html
     visibility: internal
-    description: '部品『chart』のモック: 系列を色と線の模様・点のマーカーの組で分けたグラフ（折れ線）と、色と塗りの模様の組で分けた棒・円、点のマーカーで分けた散布図、6 つの系列・面・積み上げの面と棒・横棒・ドーナツ・レーダー・バブル・折れ線と棒の組み合わせで、部品の外観や状態を決める際に参照する。'
+    description: '部品『chart』のモック: 系列を色・線の模様・点のマーカーで分けた折れ線・棒・円・散布図と、面・積み上げ・レーダー・バブルなどのグラフで、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/code-block/index.html
     visibility: internal
-    description: '部品『code-block』のモック: コードブロックのタイトル・行番号・行の強調と、コードの行のマーカーで分けた追加した行・削除した行・強調の行、言語に応じた色分け、言語のラベルとコピーボタン、印刷の見え方、focus・error・warning の行・インデントによる畳む・開くと `fold=`・インデントの縦線、`wrap` で折り返すブロックと利用側の pre への汎用の CSS で折り返さない既定で、部品の外観や状態を決める際に参照する。'
+    description: '部品『code-block』のモック: コードブロックのタイトル・行番号・行の強調・行のマーカー・言語に応じた色分け・コピーボタン・折りたたみ・折り返しなどで、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:コードブロック]
   - path: components/code-block/style.css
     visibility: internal
@@ -54,15 +54,15 @@ files:
     tags: [topic:モック, topic:テーマ]
   - path: components/comment-margin-marker/index.html
     visibility: internal
-    description: '部品『comment-margin-marker』のモック: 本文の右の余白に、コメントの箇所の行の高さで配置する余白のマーカー（箇所が 1 つ・同じ行に 2 つをまとめる案と横に並べる案・吹き出しを開いている箇所・閉じたセクションの見出しの行・本文の列の右端の内側に配置する案）で、部品の外観や状態を決める際に参照する。'
+    description: '部品『comment-margin-marker』のモック: 本文の右の余白にコメントの箇所の高さで配置するマーカーと、同じ行の箇所のまとめ方・配置場所の案で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:コメント]
   - path: components/comment/index.html
     visibility: internal
-    description: '部品『comment』のモック: 選んだ箇所のマーカー・文字を選んだときのコメントのボタン・入力欄と保存できない通知し・吹き出しと吹き出しの編集・削除・削除の確認、箇所へ移ったマーカー、箇所が見つからないコメントの一覧で、部品の外観や状態を決める際に参照する。'
+    description: '部品『comment』のモック: 選んだ箇所のマーカー・コメントのボタン・入力欄・吹き出しでの編集と削除・箇所が見つからないコメントの一覧で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:コメント]
   - path: components/diagram-frame/index.html
     visibility: internal
-    description: '部品『diagram-frame』のモック: 図のタイトル・範囲・更新日・凡例と、右上の拡大・縮小のボタン、押すと戻る倍率のボタンと移動のボタン、2 種類以上ある種類だけの凡例と凡例の項目が無い図、右下のリサイズハンドルと高さを変えた図・機能がオフの図で、部品の外観や状態を決める際に参照する。'
+    description: '部品『diagram-frame』のモック: 図のタイトル・範囲・更新日・凡例と、拡大・縮小・移動のボタン、右下のリサイズハンドルで、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/diagram-frame/style.css
     visibility: internal
@@ -70,15 +70,15 @@ files:
     tags: [topic:モック, topic:図, tool:css]
   - path: components/diagram-frame-panel/index.html
     visibility: internal
-    description: '部品『diagram-frame-panel』のモック: 図の右上に重ねる拡大・縮小・倍率・全画面のボタンのパネルの案（図の上に余白を取る・半透明・畳む）と、拡大した図・最大の倍率・狭い枠・縦に長い図で、部品の外観や状態を決める際に参照する。'
+    description: '部品『diagram-frame-panel』のモック: 図の右上に重ねる拡大・縮小・全画面のボタンのパネルの案と、拡大した図・狭い枠・縦に長い図で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/diagram-tooltip/index.html
     visibility: internal
-    description: '部品『diagram-tooltip』のモック: 図の矢マーカーの詳細・ノードの入力・処理・出力・ノードの hint・ノードの中の用語のツールチップと、ヒントを削除した図、システムの枠と層のタイトルの hint、グラフの点・棒・円・散布図の項目のツールチップで、部品の外観や状態を決める際に参照する。'
+    description: '部品『diagram-tooltip』のモック: 図の矢印・ノードの入出力・用語・システムの枠・グラフの項目のツールチップと、ヒントを削除した図で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/diff-blocks/index.html
     visibility: internal
-    description: '部品『diff-blocks』のモック: 描いた文書の上の差分の色分けで、追加・変更したブロックと削除したブロックを段落・見出し・表の行・リストの項目・コードブロック・注意書き・長い URL ごとに、案 A（左の余白の記号）と案 B（枠と右上の札）で並べ、文書の先頭のフロントマターの変更・削除の示し方の案 A・B・C（機能 `frontmatter` のオフとオン、長い値）も並べ、部品の外観や状態を決める際に参照する。'
+    description: '部品『diff-blocks』のモック: 描いた文書の上で追加・変更・削除したブロックを色分けする案と、フロントマターの変更の示し方の案を並べ、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:差分]
   - path: components/diff-blocks/style.css
     visibility: internal
@@ -86,11 +86,11 @@ files:
     tags: [topic:モック, topic:差分, tool:css]
   - path: components/diff-html-switch/index.html
     visibility: internal
-    description: '部品『diff-html-switch』のモック: 差分の中の埋め込んだ HTML の範囲を、ソースの色分けとプレビューの前と後で切り替える見方のボタンと、片側にだけある・変えていない・スクリプトを記載した範囲で、部品の外観や状態を決める際に参照する。'
+    description: '部品『diff-html-switch』のモック: 差分の中の埋め込んだ HTML をソースとプレビューの前と後で切り替えるボタンと、片側だけにある範囲などで、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:差分]
   - path: components/diff-lines/index.html
     visibility: internal
-    description: '部品『diff-lines』のモック: 削除した行の赤と `-`・追加した行の緑と `+`・行の中で変わった単語の濃い色の差分の行・削除した行と追加した行の位置を示すミニマップと、変更が無い・比較対象のリビジョンが無い・読み込み中・一覧を取り出せない場面で、部品の外観や状態を決める際に参照する。'
+    description: '部品『diff-lines』のモック: 削除した行・追加した行・変わった単語を色分けした差分とミニマップ、変更が無い・読み込み中などの場面で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:差分]
   - path: components/doc-list/index.html
     visibility: internal
@@ -122,7 +122,7 @@ files:
     tags: [topic:モック, topic:記法]
   - path: components/frontmatter/index.html
     visibility: internal
-    description: '部品『frontmatter』のモック: 機能 frontmatter をオンにしたときに本文の先頭に置くフロントマターの表示（キーと値の表と yaml のコードブロックの案、閉じた・開いた・入れ子・長い値）で、部品の外観や状態を決める際に参照する。'
+    description: '部品『frontmatter』のモック: 本文の先頭に配置するフロントマターの表示の案（キーと値の表・yaml のコードブロック）と、開閉・入れ子・長い値で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:フロントマター]
   - path: components/frontmatter/style.css
     visibility: internal
@@ -146,7 +146,7 @@ files:
     tags: [topic:モック, topic:記法]
   - path: components/mermaid-diagram/index.html
     visibility: internal
-    description: '部品『mermaid-diagram』のモック: 言語 mermaid のコードブロックを図の枠に入れて描いた図（front matter の title のタイトル・図の種類の名前のタイトル・actor のアイコンの案 A と B・状態遷移図・ER 図・ガントチャート・円グラフ）と、mermaid を読み込めない通知ブロック・記法を解釈できない記載の警告・機能をオフにしたコードブロックで、部品の外観や状態を決める際に参照する。'
+    description: '部品『mermaid-diagram』のモック: mermaid のコードブロックを図の枠に入れて描いた図と、読み込めない通知ブロック・記載の警告・機能のオフで、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/wide/index.html
     visibility: internal
@@ -158,11 +158,11 @@ files:
     tags: [topic:モック]
   - path: components/file-tree/index.html
     visibility: internal
-    description: '部品『file-tree』のモック: 罫線で記載したフォルダ構成を描いた入れ子のツリーと、注釈・拡張子ごとのアイコン・ほかにもある項目・フォルダの開閉と `open=`・ASCII の罫線・元の罫線のテキストのコピー・`wrap` で折り返すツリーで、部品の外観や状態を決める際に参照する。'
+    description: '部品『file-tree』のモック: 罫線のフォルダ構成を描いた入れ子のツリーと、注釈・アイコン・フォルダの開閉・元のテキストのコピー・折り返しで、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:ツリー]
   - path: components/footnote/index.html
     visibility: internal
-    description: '部品『footnote』のモック: 本文の参照の場所の上付きの番号と番号のツールチップ、文書の末尾の閉じた脚注の一覧と本文へ戻るリンク、同じ脚注の複数回の参照・定義の無い参照・機能のオフ・印刷の見え方で、部品の外観や状態を決める際に参照する。'
+    description: '部品『footnote』のモック: 本文の上付きの番号とツールチップ・文書の末尾の脚注の一覧と戻るリンク・定義の無い参照・印刷の見え方で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック]
   - path: components/footnote/style.css
     visibility: internal
@@ -182,7 +182,7 @@ files:
     tags: [topic:モック]
   - path: components/media/index.html
     visibility: internal
-    description: '部品『media』のモック: 動画・音声の再生バーとキャプション・幅と autoplay・loop、動画の大きさを変えるリサイズハンドル、GIF の止める・再生するボタン、読み込めない属性の記載の警告、表のセルの中と modal の属性の動画・音声のその場に出すものと再生のダイアログで、部品の外観や状態を決める際に参照する。'
+    description: '部品『media』のモック: 動画・音声の再生バーとキャプション・リサイズハンドル、GIF の止めるボタン、再生のダイアログ、記載の警告で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック]
   - path: components/notice/index.html
     visibility: internal
@@ -198,7 +198,7 @@ files:
     tags: [topic:モック]
   - path: components/preview-status/index.html
     visibility: internal
-    description: '部品『preview-status』のモック: VS Code 拡張機能のプレビューのパネルに出す読み込み中・描けない理由（差分の表示に対応しないバージョンを含む）と「リロード」・設定ファイルを読み込めない帯と「設定ファイルを開く」で、部品の外観や状態を決める際に参照する。'
+    description: '部品『preview-status』のモック: VS Code 拡張機能のプレビューの読み込み中・描けない理由と「リロード」・設定ファイルを読み込めない帯で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック]
   - path: components/preview-status/style.css
     visibility: internal
@@ -222,7 +222,7 @@ files:
     tags: [topic:モック, topic:セクション, tool:css]
   - path: components/settings-gear/index.html
     visibility: internal
-    description: '部品『settings-gear』のモック: VS Code 拡張機能のプレビューから設定を開く歯車のボタン（エディタのタイトルバーの歯車と、プレビューの中の歯車とテーマのメニュー）の通常・ホバー・フォーカス・押下・メニューを開いた状態で、部品の外観や状態を決める際に参照する。'
+    description: '部品『settings-gear』のモック: VS Code 拡張機能のプレビューから設定を開く歯車のボタンの、通常・ホバー・フォーカス・押下・メニューを開いた状態で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック]
   - path: components/settings-gear/style.css
     visibility: internal
@@ -242,23 +242,23 @@ files:
     tags: [topic:モック, topic:構文]
   - path: components/map-er-toggle-direction/index.html
     visibility: internal
-    description: '部品『mapのER図』『mapのクラス図』のモック: 枠線の無い山形にした開閉のボタンと閉じたときに列・メンバーの数を出さないテーブルとクラス、関連の線のデータの印を多い側のテーブルから少ない側のテーブルへ流す 1 対多の向きと行が増える関連のマーカーとの同時の表示、狭い幅で、ER 図・クラス図の開閉のボタンとデータの印の向きを決める際に参照する。'
+    description: '部品『mapのER図』『mapのクラス図』のモック: 枠線の無い山形の開閉のボタンと、データの印を多い側から少ない側へ流す 1 対多の向きを並べ、ER 図・クラス図の開閉のボタンとデータの印の向きを決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/map-group-resize/index.html
     visibility: internal
-    description: '部品『mapの構成図』のモック: グループの右下の角のハンドルを常に出す案 A とポインターを重ねたときだけ出す案 B を、構成図の入れ子のグループと ER 図の分類の箱・狭い幅で並べ、グループの大きさを変える操作の外観を決める際に参照する。'
+    description: '部品『mapの構成図』のモック: グループの角のハンドルを常に出す案と、ポインターを重ねたときだけ出す案を、構成図と ER 図・狭い幅で並べ、グループの大きさを変える操作の外観を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/map-mindmap-tidy/index.html
     visibility: internal
-    description: '部品『mapのマインドマップ』のモック: 根を左端に配置して子を右へ記載順に上から並べる配置の案 A（親を子の並びの縦の中央）・案 B（親を子の並びの上端）、項目の枠線の内側の開閉のボタンの位置（名前の前・名前の後ろ）、枝を閉じる・項目を選ぶ・補足の layout・案内の enter の記載の警告・根を中央に配置する配置・配置の指定の誤り・狭い幅を並べ、マインドマップの配置と開閉のボタンの外観を決める際に参照する。'
+    description: '部品『mapのマインドマップ』のモック: 根を左端に配置する配置の案、開閉のボタンの位置の案、枝の開閉・項目の選択・狭い幅を並べ、マインドマップの配置と開閉のボタンの外観を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/map-node-shapes/index.html
     visibility: internal
-    description: '部品『mapの構成図』『mapのアーキテクチャ図』のモック: ノードに記載したアイコン・画像・円柱を構成図とアーキテクチャ図に描き、対応の無いアイコンの名前の記載の警告と、分岐のノードの今の見た目・案 A（角の菱形のマーク）・案 B（菱形）・案 C（左右の端を尖らせた六角形）を並べ、map の図のノードの形状とアイコンの外観を決める際に参照する。'
+    description: '部品『mapの構成図』『mapのアーキテクチャ図』のモック: ノードのアイコン・画像・円柱と、分岐のノードの今の見た目と形状の案を並べ、map の図のノードの形状とアイコンの外観を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/map-node-text/index.html
     visibility: internal
-    description: '部品『mapの構成図』のモック: ノードの名前・種類の行・線のラベルの文字の大きさと太さを、今の見た目・案 A（太字にしない 13px と 11px）・案 B（中くらいの太さ）で、構成図と C4 図・狭い幅に並べ、map の図の文字の外観を決める際に参照する。'
+    description: '部品『mapの構成図』のモック: ノードの名前・種類の行・線のラベルの文字の大きさと太さの、今の見た目と案を構成図と C4 図・狭い幅に並べ、map の図の文字の外観を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/map-wire-ports/index.html
     visibility: internal
@@ -266,7 +266,7 @@ files:
     tags: [topic:モック, topic:図]
   - path: components/code-block-wrap-toggle/index.html
     visibility: internal
-    description: '部品『コードブロック』『ファイルツリー』のモック: 帯のコピーのボタンの前に置く折り返しのトグルボタンを、マーカーの無いブロック・wrap のブロック・狭い幅と、ファイルツリーに付ける案 A・付けない案 B で並べ、折り返しの切り替えの外観と状態を決める際に参照する。'
+    description: '部品『コードブロック』『ファイルツリー』のモック: 帯のコピーのボタンの前の折り返しのトグルボタンを、マーカーの有無・狭い幅と、ファイルツリーに付ける案・付けない案で並べ、折り返しの切り替えの外観と状態を決める際に参照する。'
     tags: [topic:モック, topic:コードブロック]
   - path: components/media-audio-bar/index.html
     visibility: internal
@@ -274,23 +274,23 @@ files:
     tags: [topic:モック, topic:音声]
   - path: components/map-mindmap-item/index.html
     visibility: internal
-    description: '部品『mapのマインドマップ』のモック: 項目の枠線・文字・ポインターを重ねたときと選んだときの面と、名前の文字の上でも選ぶ案 A・選べる場所を今のままにする案 B を、短い名前と 30 文字の名前・狭い幅で並べ、マインドマップの項目の外観と選び方を決める際に参照する。'
+    description: '部品『mapのマインドマップ』のモック: 項目の枠線・文字・選んだときの面と、名前の文字の上でも選ぶ案・今のままの案を、長い名前・狭い幅で並べ、マインドマップの項目の外観と選び方を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/map-wire-hit/index.html
     visibility: internal
-    description: '部品『mapの構成図』の確認用のモック: 線の押せる範囲を区間ごとの帯に分け、フォーカスを持つ帯（最初の区間・最も長い区間）と帯の幅（14px・24px）を URL で切り替えて、axe の target-size にかけ、線の押せる範囲の作りを確かめる際に参照する。'
+    description: '部品『mapの構成図』の確認用のモック: 線の押せる範囲を区間ごとの帯に分け、フォーカスを持つ帯と帯の幅を切り替えて、axe の target-size にかけ、線の押せる範囲の作りを確かめる際に参照する。'
     tags: [topic:モック, topic:図, topic:アクセシビリティ]
   - path: components/table/index.html
     visibility: internal
-    description: '部品『table』のモック: 表の種類ごとの外観と、並べ替え・絞り込み・ピン止め・閉じた表・件数の表示・列の表示の切り替え・計算ごとの集計の行・コピーの形式・行へのリンク、画面の上端と下端に留める見出し行と集計の行、狭い幅で畳む最終列、閉じた表の見出しと `title=`、列の強調と行の色、はみ出す表の既定（どの列も留めない）と設定で既定の列を留める表、`-pin`・`pin=`・`wide=`・`check=` の ✓、多段の見出し・行見出し・セルの結合と並べ替え・絞り込みの後の再結合・行見出しの列までのピン止め、押した列だけを留めて左端か右端に留めるピン止めと `table.pin: through`・複数の列の `pin=`、本文の幅に広げた表、列のボタンの案 A・B・C（アイコンだけ・隠した列の数のバッジ・設定のメニュー）で、部品の外観や状態を決める際に参照する。'
+    description: '部品『table』のモック: 表の並べ替え・絞り込み・ピン止め・集計・コピー・行へのリンク・多段の見出し・セルの結合などの機能と、種類ごとの外観で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: components/tabs/index.html
     visibility: internal
-    description: '部品『tabs』のモック: 見出しの文字をタブ名にしたタブと、並びの中で横にスクロールするタブ名の並び・右端のタブを選んだ状態、URL の ID が指す見出しを持つタブを選ぶ処理、閉じたタブ・`title=` のタイトル、入れ子のタブ・太字のタブ名・入れ子の閉じが足りない記載の警告で、部品の外観や状態を決める際に参照する。'
+    description: '部品『tabs』のモック: 見出しをタブ名にしたタブと、横スクロールするタブ名の並び・閉じたタブ・入れ子のタブ・記載の警告で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:タブ]
   - path: components/term-tooltip/index.html
     visibility: internal
-    description: '部品『term-tooltip』のモック: 用語と文書の別名の破線の下線・やめた言い方の波線の下線と、ポインター・フォーカスで開く用語・関連文書・代わりの用語のツールチップと、エイリアスの種類ごとのツールチップ・コマンドのコピーのボタンで、部品の外観や状態を決める際に参照する。'
+    description: '部品『term-tooltip』のモック: 用語・文書の別名・やめた言い方の下線と、用語・関連文書・代わりの用語のツールチップ、エイリアスの種類ごとの違いで、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:用語]
   - path: components/term-tooltip/style.css
     visibility: internal
@@ -310,11 +310,11 @@ files:
     tags: [topic:モック, topic:ビュー]
   - path: index.md
     visibility: internal
-    description: mdmark のモックの入口で、モック索引のモックを探す際に参照する。
+    description: mdmark のモックの入口で、部品・画面・スタイルの索引から見たいモックを探す際に参照する。
     tags: [topic:モック]
   - path: pages/bundle/166/index.md
     visibility: internal
-    description: '#166（描いた文書の右側に目次を出し、セクションの開閉を H1 とまとめての操作に広げる）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「描いた文書の右側に目次を出し、セクションの開閉を H1 とまとめての操作に広げる」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック, topic:書き出し]
   - path: pages/bundle/166/side-toc/app.js
     visibility: internal
@@ -322,7 +322,7 @@ files:
     tags: [topic:モック, topic:目次, topic:書き出し, tool:javascript]
   - path: pages/bundle/166/side-toc/index.html
     visibility: internal
-    description: '#166 の画面のモックの案『side-toc』: 左に文書の一覧、中央に開いている文書、描く先の要素の中の右端に右側の目次を並べ、狭い幅では文書の一覧の帯の下に、右側の目次の帯を留め、画面の外観や振る舞いを決める際に参照する。'
+    description: '右側の目次の画面のモックの案『side-toc』: 左に文書の一覧、中央に開いている文書、描く先の要素の中の右端に右側の目次を並べ、狭い幅では文書の一覧の帯の下に、右側の目次の帯を留め、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:目次, topic:書き出し]
   - path: pages/bundle/166/side-toc/print.css
     visibility: internal
@@ -334,7 +334,7 @@ files:
     tags: [topic:モック, topic:目次, topic:書き出し, tool:css]
   - path: pages/bundle/32/index.md
     visibility: internal
-    description: '#32（サーバー無しで Markdown を 1 枚で完結する HTML に書き出し、複数の文書を 1 枚にまとめる CLI を作る）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「サーバー無しで Markdown を 1 枚で完結する HTML に書き出し、複数の文書を 1 枚にまとめる CLI を作る」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック, topic:書き出し]
   - path: pages/bundle/32/side-list/app.js
     visibility: internal
@@ -342,7 +342,7 @@ files:
     tags: [topic:モック, topic:書き出し, tool:javascript]
   - path: pages/bundle/32/side-list/index.html
     visibility: internal
-    description: '#32 の画面のモックの案『side-list』: 左に文書の一覧（フォルダごとに 1 階層の見出しにパスを記載する）、右に開いている文書で、狭い幅では帯のボタンで一覧のパネルを重ねて開き、画面の外観や振る舞いを決める際に参照する。'
+    description: 'HTML の書き出しの画面のモックの案『side-list』: 左にフォルダごとの文書の一覧、右に開いている文書を並べ、狭い幅では帯のボタンで一覧のパネルを重ねて開き、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:書き出し]
   - path: pages/bundle/32/side-list/print.css
     visibility: internal
@@ -362,7 +362,7 @@ files:
     tags: [topic:モック, tool:javascript]
   - path: pages/document/151/display-improvements/index.html
     visibility: internal
-    description: '#151 の画面のモックの案『display-improvements』: 採用スタイル modern の文書に、画面の上端と下端に留める見出し行と集計の行、コピーの形式・集計のメニュー、コードブロックの言語のラベルとコピーボタン、タブの中の見出しへの移動、空の `badge:` を配置し、本文の幅・最終列を畳む条件・畳んだ最終列の開き方・見出し行の留め方・クリップボードの可否を切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
+    description: '表示の改善の画面のモックの案『display-improvements』: 文書に、画面の端に留める見出し行と集計の行・コピーの形式・コードのラベルを配置し、本文の幅などを切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック]
   - path: pages/document/151/display-improvements/print.css
     visibility: internal
@@ -370,15 +370,15 @@ files:
     tags: [topic:モック, topic:印刷, tool:css]
   - path: pages/document/151/display-improvements/style.css
     visibility: internal
-    description: 'モック『display-improvements』の外観: 表示を改善した文書のモック: 利用側のページの中に描いた文書（表の見出し行と幅・表のコピーと集計・コードブロックのラベルとコピー・タブの中の見出しへの移動・空の badge:）で、このモックの外観を変える際に参照する。'
+    description: 'モック『display-improvements』の外観: 利用側のページの中に描いた、表の見出し行と幅・コピーと集計・コードブロックのラベルなどの表示を改善した文書で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: pages/document/151/index.md
     visibility: internal
-    description: '#151（描いた文書の表示を改善する（表の見出し行と幅・表のコピーと集計・コードブロックのラベルとコピー・タブの中の見出しへの移動・空の badge:））の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「描いた文書の表示を改善する（表の見出し行と幅・表のコピーと集計・コードブロックのラベルとコピー・タブの中の見出しへの移動・空の badge:）」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/16/index.md
     visibility: internal
-    description: '#16（Markdown をブラウザで描く土台（mount・render・テーマ・機能のオン・オフ）を作る）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「Markdown をブラウザで描く土台（mount・render・テーマ・機能のオン・オフ）を作る」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/16/modern/app.js
     visibility: internal
@@ -386,7 +386,7 @@ files:
     tags: [topic:モック, tool:javascript]
   - path: pages/document/16/modern/index.html
     visibility: internal
-    description: '#16 の画面のモックの案『modern』: 採用スタイル modern で描いた文書で、描く先の要素に地の色と内側の余白を当て、横スクロールする表とコードブロックの続く側に影を出し、印刷の見え方を切り替えられ、画面の外観や振る舞いを決める際に参照する。'
+    description: '描画の土台の画面のモックの案『modern』: 採用スタイル modern で描いた文書で、横スクロールする表とコードブロックの続く側に影を出し、印刷の見え方を切り替えられ、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック]
   - path: pages/document/16/modern/print.css
     visibility: internal
@@ -398,7 +398,7 @@ files:
     tags: [topic:モック, tool:css]
   - path: pages/document/166/index.md
     visibility: internal
-    description: '#166（描いた文書の右側に目次を出し、セクションの開閉を H1 とまとめての操作に広げる）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「描いた文書の右側に目次を出し、セクションの開閉を H1 とまとめての操作に広げる」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/166/side-toc/app.js
     visibility: internal
@@ -406,7 +406,7 @@ files:
     tags: [topic:モック, topic:目次, tool:javascript]
   - path: pages/document/166/side-toc/index.html
     visibility: internal
-    description: '#166 の画面のモックの案『side-toc』: 採用スタイル（開発者ツール × スイス）の文書の右側に目次を配置し、H1〜H4 のセクションの開閉・すべて展開とすべて折りたたむ・Shift での入れ子の開閉を付け、目次の出し方（hover・fixed・知らない値）を切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
+    description: '右側の目次の画面のモックの案『side-toc』: 文書の右側に目次を配置し、セクションの開閉とまとめての開閉を付け、目次の出し方を切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:目次]
   - path: pages/document/166/side-toc/print.css
     visibility: internal
@@ -418,11 +418,11 @@ files:
     tags: [topic:モック, topic:目次, tool:css]
   - path: pages/document/181/index.md
     visibility: internal
-    description: '#181（外観のテーマを選べるようにし、プレビューから設定を開けるようにする）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「外観のテーマを選べるようにし、プレビューから設定を開けるようにする」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/181/theme-select/index.html
     visibility: internal
-    description: '#181 の画面のモックの案『theme-select』: 設定で選んだテーマ（選ばない・theme-paper・theme-slate・theme-contrast・知らない名前）で描いた文書を、明るい配色・ダーク・親の class で明るい配色・印刷で切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
+    description: 'テーマの選択の画面のモックの案『theme-select』: 設定で選んだテーマで描いた文書を、明るい配色・ダーク・印刷で切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:テーマ]
   - path: pages/document/181/theme-select/style.css
     visibility: internal
@@ -430,7 +430,7 @@ files:
     tags: [topic:モック, topic:テーマ, tool:css]
   - path: pages/document/19/index.md
     visibility: internal
-    description: '#19（HTML コメントのマーカーで表・注意書き・タブなどの表示を付ける拡張記法を作る）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「HTML コメントのマーカーで表・注意書き・タブなどの表示を付ける拡張記法を作る」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/19/modern/app.js
     visibility: internal
@@ -446,7 +446,7 @@ files:
     tags: [topic:モック, topic:図, tool:svg]
   - path: pages/document/19/modern/index.html
     visibility: internal
-    description: '#19 の画面のモックの案『modern』: 採用スタイル modern の文書に、表の操作・注意書き・タブ・ステップ・ファイルツリー・バッジ・目次・見出しのアンカー・セクションと行の詳細の開閉・図表の番号・拡張・記載の警告を追加したもので、印刷の見え方を切り替えられ、画面の外観や振る舞いを決める際に参照する。'
+    description: '拡張記法の画面のモックの案『modern』: 採用スタイル modern の文書に、表の操作・注意書き・タブ・ファイルツリー・目次などの記法を追加し、印刷の見え方を切り替えられ、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック]
   - path: pages/document/19/modern/page.css
     visibility: internal
@@ -462,7 +462,7 @@ files:
     tags: [topic:モック, tool:css]
   - path: pages/document/225/fold-search-tree/index.html
     visibility: internal
-    description: '#225 の画面のモックの案『fold-search-tree』: 採用スタイル modern の文書に、閉じた表・タブ・ステップと `title=` のタイトル、注釈・アイコン・開閉・コピーを持つファイルツリーを配置し、注釈の列の外観・フォルダの開閉の示し方・クリップボードの可否を切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
+    description: '絞り込みと折りたたみの画面のモックの案『fold-search-tree』: 文書に、閉じた表・タブ・ステップと注釈を持つファイルツリーを配置し、開閉の示し方を切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:ツリー]
   - path: pages/document/225/fold-search-tree/print.css
     visibility: internal
@@ -470,27 +470,27 @@ files:
     tags: [topic:モック, topic:ツリー, topic:印刷, tool:css]
   - path: pages/document/225/fold-search-tree/style.css
     visibility: internal
-    description: 'モック『fold-search-tree』の外観: 表・タブ・ステップ・ファイルツリーのマーカーのモック: 利用側のページの中に描いた文書（表とタブとステップの折りたたみ・ファイルツリーの注釈と開閉とコピー）で、このモックの外観を変える際に参照する。'
+    description: 'モック『fold-search-tree』の外観: 利用側のページの中に描いた、表・タブ・ステップの折りたたみとファイルツリーの注釈・開閉・コピーを持つ文書で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:ツリー, tool:css]
   - path: pages/document/225/index.md
     visibility: internal
-    description: '#225（表の絞り込み欄とチップ、表・タブ・ステップの折りたたみの title=・closed・open、ファイルツリーの注釈・アイコン・開閉・コピーを追加する）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「表の絞り込み欄とチップ、表・タブ・ステップの折りたたみの title=・closed・open、ファイルツリーの注釈・アイコン・開閉・コピーを追加する」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/257/a-no-line/index.html
     visibility: internal
-    description: '#257 の画面のモックの案『a-no-line』: 図の枠の線を常に削除し、ボタンの帯の下の線と余白でまとまりを示し、文書の中の図・操作できる部品の中のグラフ・詳細パネルの中の図を配布物で描いて並べ、画面の外観や振る舞いを決める際に参照する。'
+    description: '図の枠の入れ子の画面のモックの案『a-no-line』: 図の枠の線を常に削除し、ボタンの帯の下の線と余白でまとまりを示した図を、文書・部品・詳細パネルの中に並べ、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: pages/document/257/b-css-property/index.html
     visibility: internal
-    description: '#257 の画面のモックの案『b-css-property』: 図の枠の線の box-shadow の値を CSS カスタムプロパティで持ち、操作できる部品の中は mdmark が、詳細パネルの中は利用側が none にして削除し、画面の外観や振る舞いを決める際に参照する。'
+    description: '図の枠の入れ子の画面のモックの案『b-css-property』: 図の枠の線の値を CSS カスタムプロパティで持ち、部品の中は mdmark が、詳細パネルの中は利用側が削除し、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: pages/document/257/current/index.html
     visibility: internal
-    description: '#257 の画面のモックの案『current』: 今の図の枠の外観（文書の中の図・操作できる部品の中のグラフ・詳細パネルの中の図）で、案 A / B と見比べる際に参照する。'
+    description: '図の枠の入れ子の画面のモックの案『current』: 今の図の枠の外観（文書の中の図・操作できる部品の中のグラフ・詳細パネルの中の図）で、案 A / B と見比べる際に参照する。'
     tags: [topic:モック, topic:図]
   - path: pages/document/257/index.md
     visibility: internal
-    description: '#257（図の枠が、枠を持つ面や操作できる部品の枠の中で入れ子の枠にならないようにする）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「図の枠が、枠を持つ面や操作できる部品の枠の中で入れ子の枠にならないようにする」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/27/backlinks-end/app.js
     visibility: internal
@@ -498,7 +498,7 @@ files:
     tags: [topic:モック, tool:javascript]
   - path: pages/document/27/backlinks-end/index.html
     visibility: internal
-    description: '#27 の画面のモックの案『backlinks-end』: 採用スタイル modern の文書に、用語と文書の別名の破線の下線・用語と関連文書のツールチップ・用語集の表と列名の記載の警告を追加し、被参照を文書の末尾の「関連文書」のセクションで出し、画面の外観や振る舞いを決める際に参照する。'
+    description: '索引と用語の画面のモックの案『backlinks-end』: 文書に、用語と文書の別名の下線・ツールチップ・用語集の表を追加し、被参照を末尾の「関連文書」のセクションで出し、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック]
   - path: pages/document/27/backlinks-end/print.css
     visibility: internal
@@ -510,15 +510,15 @@ files:
     tags: [topic:モック, tool:css]
   - path: pages/document/27/index.md
     visibility: internal
-    description: '#27（文書の索引・用語のツールチップ・被参照を表示する）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「文書の索引・用語のツールチップ・被参照を表示する」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/277/index.md
     visibility: internal
-    description: '#277（本文の右の余白に、コメントのある箇所のマーカーを出す）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「本文の右の余白に、コメントのある箇所のマーカーを出す」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/277/margin-markers/index.html
     visibility: internal
-    description: '#277 の画面のモックの案『margin-markers』: 配布物の mount でコメントの機能をオンにして描いた文書の右の余白に、箇所の行の高さでマーカーを配置し、押すと箇所へ移って吹き出しを開き、配置場所・同じ行の箇所・閉じた中の箇所の案と右側の目次の出し方を操作列で切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: '余白のマーカーの画面のモックの案『margin-markers』: コメントの機能をオンにした文書の右の余白にマーカーを配置し、押すと箇所の吹き出しを開き、配置場所の案を切り替え、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:コメント]
   - path: pages/document/32/export/app.js
     visibility: internal
@@ -526,7 +526,7 @@ files:
     tags: [topic:モック, tool:javascript]
   - path: pages/document/32/export/index.html
     visibility: internal
-    description: '#32 の画面のモックの案『export』: `mdmark export` が書き出す 1 枚の HTML で、利用側のページを持たず、#27 の文書をそのまま描き、文書間のリンクは記載したままの `href` で残り、画面の外観や振る舞いを決める際に参照する。'
+    description: 'HTML の書き出しの画面のモックの案『export』: `mdmark export` が書き出す 1 枚の HTML で、利用側のページを持たず、文書間のリンクは記載したままの値で残り、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック]
   - path: pages/document/32/export/print.css
     visibility: internal
@@ -538,31 +538,31 @@ files:
     tags: [topic:モック, tool:css]
   - path: pages/document/32/index.md
     visibility: internal
-    description: '#32（サーバー無しで Markdown を 1 枚で完結する HTML に書き出し、複数の文書を 1 枚にまとめる CLI を作る）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「サーバー無しで Markdown を 1 枚で完結する HTML に書き出し、複数の文書を 1 枚にまとめる CLI を作る」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/320/heading-and-side-toc/index.html
     visibility: internal
-    description: '#320 の画面のモックの案『heading-and-side-toc』: 配布物の mount で描いた長い文書に、見出し 1・見出し 2 の下の薄い線と 0.25em の区切り線を当て、右側の目次の上端からラベルを削除し、見出しの線の色・ピン止めのアイコン・hover で開く位置の案を操作列で切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: '見出しと目次の画面のモックの案『heading-and-side-toc』: 長い文書の見出しの下の線と区切り線、右側の目次の上端を変え、線の色・アイコン・開く位置の案を切り替え、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:目次]
   - path: pages/document/320/index.md
     visibility: internal
-    description: '#320（描いた文書の表示の改善 2 件）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 見出しの下の区切り線と、右側の目次の上端の表示を改善する画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/323/index.md
     visibility: internal
-    description: '#323（右側の目次を、ピン止めしていないときも画面の右端に配置する）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「右側の目次を、ピン止めしていないときも画面の右端に配置する」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/323/viewport-edge/index.html
     visibility: internal
-    description: '#323 の画面のモックの案『viewport-edge』: 配布物の mount で描いた長い文書で、ピン止めしていない右側の目次の右端の線と目次の枠をスクロールする場所の右端に配置し、右端の配置方法の案と、差分のミニマップの有無・描く場所を操作列で切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: '右端の目次の画面のモックの案『viewport-edge』: ピン止めしていない右側の目次の線と枠をスクロールする場所の右端に配置し、配置方法の案と差分のミニマップの有無を切り替え、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:目次]
   - path: pages/document/382/a-mdmark-theme/index.html
     visibility: internal
-    description: '#382 の画面のモックの案『a-mdmark-theme』: 配布物の mount で描いた文書の mermaid のコードブロックを、CSS 変数から作ったテーマで図の枠に入れて描き、明暗を操作列で切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: 'mermaid の描画の画面のモックの案『a-mdmark-theme』: 文書の mermaid のコードブロックを、CSS 変数から作ったテーマで図の枠に入れて描き、明暗を切り替え、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: pages/document/382/index.md
     visibility: internal
-    description: '#382（mermaid のコードブロックを VS Code 拡張機能と HTML の書き出しで描く）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「mermaid のコードブロックを VS Code 拡張機能と HTML の書き出しで描く」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/42/diagram-doc/app.js
     visibility: internal
@@ -570,7 +570,7 @@ files:
     tags: [topic:モック, topic:図, tool:javascript]
   - path: pages/document/42/diagram-doc/index.html
     visibility: internal
-    description: '#42 の画面のモックの案『diagram-doc』: 採用スタイル modern の文書に、フロー図・シーケンス図・グラフ・操作できる部品と、利用側の固有の部品と CSS を配置し、固有の定義を適用する場所の文書と別の場所の文書を切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
+    description: '図・部品の基盤の画面のモックの案『diagram-doc』: 文書に、フロー図・グラフ・操作できる部品と利用側の固有の部品と CSS を配置し、固有の定義を適用する文書としない文書を見比べ、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: pages/document/42/diagram-doc/style.css
     visibility: internal
@@ -578,43 +578,43 @@ files:
     tags: [topic:モック, topic:図, tool:css]
   - path: pages/document/42/diagram-doc/team.css
     visibility: internal
-    description: 'モック『diagram-doc』の外観: 利用側の固有の CSS（ワークスペースの theme.css に該当する）: mdmark の層の外に記載し、図の LLM の色を利用側の色に変え、固有の部品の外観を持ち、このモックの外観を変える際に参照する。'
+    description: 'モック『diagram-doc』の外観: 利用側の固有の CSS で、mdmark の層の外に記載し、図の LLM の色を利用側の色に変え、固有の部品の外観を持ち、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図, tool:css]
   - path: pages/document/42/index.md
     visibility: internal
-    description: '#42（図・部品の基盤を TypeScript で点検して配り、ワークスペース固有の定義・AI が読み込む作り方の手順書・図の外観の決まりを持たせる）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「図・部品の基盤を TypeScript で点検して配り、ワークスペース固有の定義・AI が読み込む作り方の手順書・図の外観の決まりを持たせる」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/422/a-table/index.html
     visibility: internal
-    description: '#422 の画面のモックの案『a-table』: 配布物の mount でフロントマターを除外した文書を描き、表示をオンにしたときは本文の先頭の閉じた折りたたみにキーと値の表を置き、描き方と明暗を操作列で切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: 'フロントマターの画面のモックの案『a-table』: フロントマターを除外した文書を描き、表示をオンにしたときは本文の先頭の折りたたみにキーと値の表を配置し、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:フロントマター]
   - path: pages/document/422/b-yaml-code/index.html
     visibility: internal
-    description: '#422 の画面のモックの案『b-yaml-code』: 配布物の mount でフロントマターを除外した文書を描き、表示をオンにしたときは本文の先頭の閉じた折りたたみに yaml のコードブロックを置き、描き方と明暗を操作列で切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: 'フロントマターの画面のモックの案『b-yaml-code』: フロントマターを除外した文書を描き、表示をオンにしたときは本文の先頭の折りたたみに yaml のコードブロックを配置し、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:フロントマター]
   - path: pages/document/422/index.md
     visibility: internal
-    description: '#422 の画面のモックの案の一覧で、この PR で作った画面の案を探す際に参照する。'
+    description: フロントマターの画面のモックの案の一覧で、この PR で作った画面の案を探す際に参照する。
     tags: [topic:モック]
   - path: pages/document/550/a-dot-end/index.html
     visibility: internal
-    description: '#550 の画面のモックの案『a-dot-end』: 配布物の mount で比較元つきの文書を描き、右側の目次の変わったセクションの項目の右端に変更のマーカーを配置して、長文の列の見出しから並べ替えを除外し、目次の出し方・比較元・明暗を操作列で切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: '変更のマーカーの画面のモックの案『a-dot-end』: 比較元つきの文書を描き、右側の目次の変わったセクションに変更のマーカーを配置し、長文の列から並べ替えを除外し、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:目次, topic:差分, topic:表]
   - path: pages/document/550/b-dot-start/index.html
     visibility: internal
-    description: '#550 の画面のモックの案『b-dot-start』: 案『a-dot-end』と同じ文書で、変更のマーカーを右側の目次の項目の文字の前に配置し、画面の外観や振る舞いを決める際に参照する。'
+    description: '変更のマーカーの画面のモックの案『b-dot-start』: 案『a-dot-end』と同じ文書で、変更のマーカーを右側の目次の項目の文字の前に配置し、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:目次, topic:差分]
   - path: pages/document/550/index.md
     visibility: internal
-    description: '#550 の画面のモックの案の一覧で、この PR で作った画面の案を探す際に参照する。'
+    description: 変更のマーカーの画面のモックの案の一覧で、この PR で作った画面の案を探す際に参照する。
     tags: [topic:モック]
   - path: pages/document/505/a-auto-width/index.html
     visibility: internal
-    description: '#505 の画面のモックの案『a-auto-width』: 配布物の mount で画面の幅いっぱいに描いた文書に、長文の列だけを本文の幅いっぱいまで広げる表の列の幅と、帯を本文と同じ色にして言語のラベルを上端のタブにしたコードブロックを当て、明暗を操作列で切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: '列の幅の自動計算の画面のモックの案『a-auto-width』: 長文の列だけを本文の幅いっぱいまで広げる表と、言語のラベルを上端のタブにしたコードブロックを描き、明暗を切り替え、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:表, topic:コードブロック]
   - path: pages/document/505/index.md
     visibility: internal
-    description: '#505 の画面のモックの案の一覧で、この PR で作った画面の案を探す際に参照する。'
+    description: 列の幅の自動計算の画面のモックの案の一覧で、この PR で作った画面の案を探す際に参照する。
     tags: [topic:モック]
   - path: pages/document/45/embedded-html/app.js
     visibility: internal
@@ -622,7 +622,7 @@ files:
     tags: [topic:モック, tool:javascript]
   - path: pages/document/45/embedded-html/index.html
     visibility: internal
-    description: '#45 の画面のモックの案『embedded-html』: 採用スタイル modern の文書に、マーカーの範囲のコードブロックの HTML（`data-hint`・用語・チャート）を本文に溶け込ませて描き、HTML の表示とヒントのオン・オフを切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
+    description: '埋め込んだ HTML の画面のモックの案『embedded-html』: 文書に、コードブロックの HTML（ヒント・用語・チャート）を本文に溶け込ませて描き、表示とヒントのオン・オフを切り替え、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック]
   - path: pages/document/45/embedded-html/style.css
     visibility: internal
@@ -630,7 +630,7 @@ files:
     tags: [topic:モック, tool:css]
   - path: pages/document/45/index.md
     visibility: internal
-    description: '#45（コードブロックの HTML を表示し、図・チャートの部品とヒントを持たせる）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「コードブロックの HTML を表示し、図・チャートの部品とヒントを持たせる」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/49/diff/app.js
     visibility: internal
@@ -638,7 +638,7 @@ files:
     tags: [topic:モック, topic:差分, tool:javascript]
   - path: pages/document/49/diff/index.html
     visibility: internal
-    description: '#49 の画面のモックの案『diff』: 採用スタイル modern の文書の右上に「変更表示」を配置し、開くと前と後のリビジョンを選ぶ欄と、行と単語を色分けした差分を文書の代わりに出し、埋め込んだ HTML の範囲はソースとプレビューを切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: '差分表示の画面のモックの案『diff』: 文書の右上の「変更表示」を開くと、リビジョンを選ぶ欄と、行と単語を色分けした差分を文書の代わりに出し、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:差分]
   - path: pages/document/49/diff/style.css
     visibility: internal
@@ -646,11 +646,11 @@ files:
     tags: [topic:モック, topic:差分, tool:css]
   - path: pages/document/49/index.md
     visibility: internal
-    description: '#49（文書の変更を行と文字で色分けする差分表示を作る）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「文書の変更を行と文字で色分けする差分表示を作る」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/55/index.md
     visibility: internal
-    description: '#55（ビュー・検索・コメントの部品を文書と利用側の JavaScript・TypeScript から使用できるようにする）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「ビュー・検索・コメントの部品を文書と利用側の JavaScript・TypeScript から使用できるようにする」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/document/55/views-comments/app.js
     visibility: internal
@@ -658,7 +658,7 @@ files:
     tags: [topic:モック, topic:コメント, topic:ビュー, tool:javascript]
   - path: pages/document/55/views-comments/index.html
     visibility: internal
-    description: '#55 の画面のモックの案『views-comments』: 採用スタイル modern の文書に、マーカーの表をボードと表で切り替え、表を列で絞り込むビューを配置し、本文の選んだ箇所にコメントを付け、ビューとコメントの場面（警告・機能のオフ・保存できない・再描画した後）を切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
+    description: 'ビューとコメントの画面のモックの案『views-comments』: 文書に、ボードと表を切り替えて絞り込むビューと、本文の選んだ箇所のコメントを配置し、場面を切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:コメント, topic:ビュー]
   - path: pages/document/55/views-comments/print.css
     visibility: internal
@@ -674,11 +674,11 @@ files:
     tags: [topic:モック]
   - path: pages/index.md
     visibility: internal
-    description: mdmark のモックの画面で、画面索引のモックを探す際に参照する。
+    description: mdmark のモックの画面の一覧で、画面ごとの索引から見たいモックを探す際に参照する。
     tags: [topic:モック]
   - path: pages/ui-canvas/80/index.md
     visibility: internal
-    description: '#80（mdmark の外観を洗い出し、mindstella のデザイントークンに統一する）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「mdmark の外観を洗い出し、mindstella のデザイントークンに統一する」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック, topic:テーマ]
   - path: pages/ui-canvas/80/side-by-side/app.js
     visibility: internal
@@ -686,7 +686,7 @@ files:
     tags: [topic:モック, topic:テーマ, tool:javascript]
   - path: pages/ui-canvas/80/side-by-side/index.html
     visibility: internal
-    description: '#80 の画面のモックの案『side-by-side』: 部品ごとに、今の値（modern）と採用した dev-swiss の値の列を左右に並べ、狭い幅では上下に並べ、画面の外観や振る舞いを決める際に参照する。'
+    description: 'デザイントークンの画面のモックの案『side-by-side』: 部品ごとに、今の値（modern）と採用した dev-swiss の値の列を左右に並べ、狭い幅では上下に並べ、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:テーマ]
   - path: pages/ui-canvas/80/side-by-side/style.css
     visibility: internal
@@ -698,35 +698,35 @@ files:
     tags: [topic:モック, topic:テーマ]
   - path: pages/vscode-preview/181/gear-editor-title/index.html
     visibility: internal
-    description: '#181 の画面のモックの案『gear-editor-title』: 案 A で、プレビューのエディタのタイトルバーに歯車のボタンを配置し、押すと VS Code の設定画面を mdmark の項目に絞って Markdown の列に開き、設定画面でテーマを変えると、右に残したプレビューがその場で再描画され、画面の外観や振る舞いを決める際に参照する。'
+    description: 'テーマの選択の画面のモックの案『gear-editor-title』: エディタのタイトルバーの歯車のボタンで VS Code の設定画面を開き、テーマを変えるとプレビューが再描画され、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, tool:vscode]
   - path: pages/vscode-preview/181/gear-in-webview/index.html
     visibility: internal
-    description: '#181 の画面のモックの案『gear-in-webview』: 案 B で、プレビューの中の右上に歯車のボタンを配置し、押すとテーマの一覧と「すべての設定を開く」のメニューを開き、一覧から選ぶとその場で再描画され、「すべての設定を開く」は案 A と同じ設定画面を開き、画面の外観や振る舞いを決める際に参照する。'
+    description: 'テーマの選択の画面のモックの案『gear-in-webview』: プレビューの右上の歯車のボタンでテーマの一覧のメニューを開き、選ぶとその場で再描画され、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, tool:vscode]
   - path: pages/vscode-preview/181/index.md
     visibility: internal
-    description: '#181（外観のテーマを選べるようにし、プレビューから設定を開けるようにする）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「外観のテーマを選べるようにし、プレビューから設定を開けるようにする」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック, tool:vscode]
   - path: pages/vscode-preview/196/corner-label/index.html
     visibility: internal
-    description: '#196 の画面のモックの案『corner-label』: 案 B で、差分ビューから開いたプレビューで変更後の文書を描き、追加・変更したブロックと削除したブロックを背景の色と全周の枠で囲み、右上に「追加」「削除」の札を出し、画面の外観や振る舞いを決める際に参照する。'
+    description: 'VS Code の差分ビューの画面のモックの案『corner-label』: 差分ビューから開いたプレビューで、追加・変更・削除したブロックを背景の色と枠で囲み、右上に札を出し、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, tool:vscode]
   - path: pages/vscode-preview/196/index.md
     visibility: internal
-    description: '#196（VS Code の差分ビューで開いた Markdown の変更を、mdmark のプレビューに色分けで表示する）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「VS Code の差分ビューで開いた Markdown の変更を、mdmark のプレビューに色分けで表示する」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック, tool:vscode]
   - path: pages/vscode-preview/196/sign-gutter/index.html
     visibility: internal
-    description: '#196 の画面のモックの案『sign-gutter』: 案 A で、差分ビューから開いたプレビューで変更後の文書を描き、追加・変更したブロックと削除したブロックを背景の色で塗り、左の余白に + と − の記号を出し、画面の外観や振る舞いを決める際に参照する。'
+    description: 'VS Code の差分ビューの画面のモックの案『sign-gutter』: 差分ビューから開いたプレビューで、追加・変更・削除したブロックを背景の色で塗り、左の余白に + と − の記号を出し、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, tool:vscode]
   - path: pages/vscode-preview/69/index.md
     visibility: internal
-    description: '#69（VS Code で mdmark のプレビューを出す拡張機能を作る）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「VS Code で mdmark のプレビューを出す拡張機能を作る」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック, tool:vscode]
   - path: pages/vscode-preview/69/panel/index.html
     visibility: internal
-    description: '#69 の画面のモックの案『panel』: VS Code の列に開いたプレビューのパネルで、描いた文書・読み込み中・描けない（オフライン・バージョンが無い・バージョンを決められない）と「リロード」・設定ファイルを読み込めない帯と「設定ファイルを開く」を、VS Code のライトとダークで切り替えて見比べ、画面の外観や振る舞いを決める際に参照する。'
+    description: 'VS Code のプレビューの画面のモックの案『panel』: プレビューのパネルで、描いた文書・読み込み中・描けない理由・設定ファイルを読み込めない帯を、ライトとダークで見比べ、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, tool:vscode]
   - path: pages/vscode-preview/index.md
     visibility: internal
@@ -734,314 +734,314 @@ files:
     tags: [topic:モック, tool:vscode]
   - path: refs/151/assets/catalog.css
     visibility: internal
-    description: '#151 のモックが共通で読み込む素材: 部品のカタログのモック専用の追加分（#151）: 開いたまま見せる集計・コピーの形式のメニューの配置方法と、狭い描く先の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: 部品のカタログのモック専用の追加分: 開いたまま見せる集計・コピーの形式のメニューの配置方法と、狭い描く先の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/151/assets/code-block-print.css
     visibility: internal
-    description: '#151 のモックが共通で読み込む素材: コードブロックの帯の印刷の規則（#151 で共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: コードブロックの帯の印刷の規則（共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:印刷, topic:コードブロック, tool:css]
   - path: refs/151/assets/code-block.css
     visibility: internal
     id: docs/mock/refs/151/assets/code-block.css
-    description: '#151 のモックが共通で読み込む素材: コードブロックの言語のラベルとコピーボタンの規則（#151 で共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: コードブロックの言語のラベルとコピーボタンの規則（共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:コードブロック, tool:css]
   - path: refs/151/assets/code-block.js
     visibility: internal
-    description: '#151 のモックが共通で読み込む素材: コードブロックの言語のラベルとコピーボタン（実装の mount が付ける振る舞いのモック）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: コードブロックの言語のラベルとコピーボタン（実装の mount が付ける振る舞いのモック）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:コードブロック, tool:javascript]
   - path: refs/151/assets/preview.js
     visibility: internal
-    description: '#151 のモックが共通で読み込む素材: モックだけの「印刷の見え方」と、印刷の前後の展開（#151 で共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: モックだけの「印刷の見え方」と、印刷の前後の展開（共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/151/assets/samples.js
     visibility: internal
-    description: '#151 のモックが共通で読み込む素材: #151 の表の見本の定義（table-build.js が組み立てる）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: 表示の改善の表の見本の定義（table-build.js が組み立てる）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/151/assets/table-build.js
     visibility: internal
-    description: '#151 のモックが共通で読み込む素材: 表の見本の組み立て（モックだけの仕組み）: window.mdmarkMockTables の定義から、実装の表の部品と同じ HTML を描き、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: 表の見本の定義から、実装の表の部品と同じ HTML を描く、モックだけの組み立ての処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーブル, tool:javascript]
   - path: refs/151/assets/table-print.css
     visibility: internal
-    description: '#151 のモックが共通で読み込む素材: 表の外観の追加分の印刷の規則（#151 で共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: 表の外観の追加分の印刷の規則（共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーブル, topic:印刷, tool:css]
   - path: refs/151/assets/table.css
     visibility: internal
     id: docs/mock/refs/151/assets/table.css
-    description: '#151 のモックが共通で読み込む素材: 表の外観の追加分（#151 で共有するアセット）: 縦の高さの上限を削除した表、ページのスクロールで留める見出し行と集計の行、 計算ごとの集計の行と集計のメニュー、コピーの形式のメニューとコピーできないときのパネル、行の URL の通知、狭い幅で畳む最終列で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: 画面の端に留める見出し行と集計の行・集計とコピーの形式のメニュー・狭い幅で畳む最終列などの表の外観で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーブル, tool:css]
   - path: refs/151/assets/table.js
     visibility: internal
-    description: '#151 のモックが共通で読み込む素材: 表の操作（実装の mount が付ける振る舞いのモック）: 件数の表示・列の表示の切り替え・計算ごとの集計の行と集計のメニュー・ 形式を選ぶ表のコピーとコピーできないときのパネル・行の URL のコピー・狭い幅で畳む最終列・見出し行と集計の行をページのスクロールで留める処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: 件数・列の表示の切り替え・集計・コピー・見出し行を留める処理など、実装の mount が付ける表の操作のモックで、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーブル, tool:javascript]
   - path: refs/151/assets/tabs.js
     visibility: internal
-    description: '#151 のモックが共通で読み込む素材: URL の #ID が選ばれていないタブの中の見出しを指すとき、そのタブを選んでから見出しへ移る処理（実装の tabs.ts のモック）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: URL の #ID が選ばれていないタブの中の見出しを指すとき、そのタブを選んでから見出しへ移る処理（実装の tabs.ts のモック）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:タブ, tool:javascript]
   - path: refs/151/index.md
     visibility: internal
-    description: '#151（描いた文書の表示を改善する（表の見出し行と幅・表のコピーと集計・コードブロックのラベルとコピー・タブの中の見出しへの移動・空の badge:））の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「描いた文書の表示を改善する（表の見出し行と幅・表のコピーと集計・コードブロックのラベルとコピー・タブの中の見出しへの移動・空の badge:）」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/16/assets/sample.css
     visibility: internal
     id: docs/mock/refs/16/assets/sample.css
-    description: '#16 のモックが共通で読み込む素材: デザインスタイルの見本の土台で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '描画の土台のモックが共通で読み込む素材: デザインスタイルの見本の土台で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/16/assets/sample.js
     visibility: internal
-    description: '#16 のモックが共通で読み込む素材: デザインスタイルの見本の配色の切り替え（モック専用の操作列のボタン）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '描画の土台のモックが共通で読み込む素材: デザインスタイルの見本の配色の切り替え（モック専用の操作列のボタン）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/16/index.md
     visibility: internal
-    description: '#16（Markdown をブラウザで描く土台（mount・render・テーマ・機能のオン・オフ）を作る）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「Markdown をブラウザで描く土台（mount・render・テーマ・機能のオン・オフ）を作る」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/166/assets/side-toc-print.css
     visibility: internal
-    description: '#166 のモックが共通で読み込む素材: 右側の目次とまとめての開閉のボタンの印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '右側の目次のモックが共通で読み込む素材: 右側の目次とまとめての開閉のボタンの印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:目次, topic:印刷, tool:css]
   - path: refs/166/assets/side-toc.css
     visibility: internal
     id: docs/mock/refs/166/assets/side-toc.css
-    description: '#166 のモックが共通で読み込む素材: 右側の目次とまとめての開閉のボタン: 描いた文書の右の列に配置する目次（hover・fixed の出し方）・今いるセクションのハイライト・すべて展開とすべて折りたたみ、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '右側の目次のモックが共通で読み込む素材: 文書の右の列に配置する目次の出し方・今いるセクションのハイライト・まとめての開閉のボタンの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:目次, tool:css]
   - path: refs/166/assets/side-toc.js
     visibility: internal
-    description: '#166 のモックが共通で読み込む素材: 右側の目次とまとめての開閉の操作（実装の interact のモック）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '右側の目次のモックが共通で読み込む素材: 右側の目次とまとめての開閉の操作（実装の interact のモック）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:目次, tool:javascript]
   - path: refs/166/index.md
     visibility: internal
-    description: '#166（描いた文書の右側に目次を出し、セクションの開閉を H1 とまとめての操作に広げる）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「描いた文書の右側に目次を出し、セクションの開閉を H1 とまとめての操作に広げる」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/176/assets/alias-tip.css
     visibility: internal
     id: docs/mock/refs/176/assets/alias-tip.css
-    description: '#176 のモックが共通で読み込む素材: エイリアスのツールチップ: 種類ごとの区分の名前・説明・項目と、コマンドのコピーのボタン（#176 で共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'エイリアスのモックが共通で読み込む素材: エイリアスのツールチップ: 種類ごとの区分の名前・説明・項目と、コマンドのコピーのボタン（共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:エイリアス, tool:css]
   - path: refs/176/assets/alias-tip.js
     visibility: internal
-    description: '#176 のモックが共通で読み込む素材: コマンドのエイリアスのツールチップのコピーのボタン（実装の mount が付ける振る舞いのモック）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'エイリアスのモックが共通で読み込む素材: コマンドのエイリアスのツールチップのコピーのボタン（実装の mount が付ける振る舞いのモック）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:エイリアス, tool:javascript]
   - path: refs/176/index.md
     visibility: internal
-    description: '#176（エイリアス（用語・文書・コマンド・URL など）を Markdown の用語集に加えて設定の aliases で YAML からも登録できるようにする）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「エイリアス（用語・文書・コマンド・URL など）を Markdown の用語集に加えて設定の aliases で YAML からも登録できるようにする」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/181/assets/settings.css
     visibility: internal
-    description: '#181 のモックが共通で読み込む素材: #181 のモック: 歯車のボタン（エディタのタイトルバー・Webview の中）・テーマのメニュー・VS Code の設定画面と、2 つのエディタの列を並べる枠で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'テーマの選択のモックが共通で読み込む素材: 歯車のボタン・テーマのメニュー・VS Code の設定画面と、2 つのエディタの列を並べる枠の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/181/assets/theme.js
     visibility: internal
-    description: '#181 のモックが共通で読み込む素材: #181 のモック: 文書のテーマ（?colorTheme=）と配色（?scheme=）を URL で切り替える（モックだけの仕組み） preview.js と同じページで読み込むため、名前がぶつからないようブロックの中に配置し、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'テーマの選択のモックが共通で読み込む素材: 文書のテーマと配色を URL で切り替える、モックだけの処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーマ, tool:javascript]
   - path: refs/181/index.md
     visibility: internal
-    description: '#181（外観のテーマを選べるようにし、プレビューから設定を開けるようにする）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「外観のテーマを選べるようにし、プレビューから設定を開けるようにする」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/19/assets/catalog.css
     visibility: internal
-    description: '#19 のモックが共通で読み込む素材: 拡張記法の部品のカタログ: 状態ごとの見本を縦に並べ、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '拡張記法のモックが共通で読み込む素材: 拡張記法の部品のカタログ: 状態ごとの見本を縦に並べ、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/19/assets/syntax-print.css
     visibility: internal
-    description: '#19 のモックが共通で読み込む素材: 拡張記法の印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '拡張記法のモックが共通で読み込む素材: 拡張記法の印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:印刷, topic:構文, tool:css]
   - path: refs/19/assets/syntax.css
     visibility: internal
     id: docs/mock/refs/19/assets/syntax.css
-    description: '#19 のモックが共通で読み込む素材: 拡張記法の表示: 表の操作・注意書き・タブ・ステップ・ファイルツリー・バッジ・目次・見出しのアンカー・セクションの開閉・行の詳細・図表の番号・記載の警告で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '拡張記法のモックが共通で読み込む素材: 表の操作・注意書き・タブ・ファイルツリー・目次・図表の番号・記載の警告などの拡張記法の表示の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:構文, tool:css]
   - path: refs/19/assets/syntax.js
     visibility: internal
-    description: '#19 のモックが共通で読み込む素材: 拡張記法の操作（実装の mount が付ける振る舞いのモック）: 表の並べ替え・列ごとの絞り込み・ピン止め、タブ、セクションと行の詳細の開閉、 移る先のセクションを開く処理と、印刷の前後の展開で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '拡張記法のモックが共通で読み込む素材: 表の並べ替え・絞り込み・ピン止め、タブ、セクションの開閉など、実装の mount が付ける拡張記法の操作のモックで、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:構文, tool:javascript]
   - path: refs/19/index.md
     visibility: internal
-    description: '#19（HTML コメントのマーカーで表・注意書き・タブなどの表示を付ける拡張記法を作る）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「HTML コメントのマーカーで表・注意書き・タブなどの表示を付ける拡張記法を作る」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/196/assets/diff-preview.css
     visibility: internal
-    description: '#196 のモックが共通で読み込む素材: #196 のモック: 描いた文書の上の差分の色分け（追加・削除したブロック）と、モックの VS Code の差分ビューで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'VS Code の差分ビューのモックが共通で読み込む素材: 描いた文書の上の差分の色分け（追加・削除したブロック）と、モックの VS Code の差分ビューで、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:差分, tool:css]
   - path: refs/196/index.md
     visibility: internal
-    description: '#196（VS Code の差分ビューで開いた Markdown の変更を、mdmark のプレビューに色分けで表示する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「VS Code の差分ビューで開いた Markdown の変更を、mdmark のプレビューに色分けで表示する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/225/assets/collapse-print.css
     visibility: internal
-    description: '#225 のモックが共通で読み込む素材: タブ・ステップの折りたたみの印刷の規則（#225 で共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '絞り込みと折りたたみのモックが共通で読み込む素材: タブ・ステップの折りたたみの印刷の規則（共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:印刷, tool:css]
   - path: refs/225/assets/collapse.css
     visibility: internal
-    description: '#225 のモックが共通で読み込む素材: 閉じた表と、タブ・ステップの折りたたみの規則（#225 で共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '絞り込みと折りたたみのモックが共通で読み込む素材: 閉じた表と、タブ・ステップの折りたたみの規則（共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/225/assets/samples.js
     visibility: internal
-    description: '#225 のモックが共通で読み込む素材: #225 の表の見本の定義（refs/151/assets/table-build.js が組み立てる）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '絞り込みと折りたたみのモックが共通で読み込む素材: 表を組み立てる処理に指定する、折りたたみと絞り込みの表の見本の定義で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/225/assets/scene.js
     visibility: internal
-    description: '#225 のモックが共通で読み込む素材: #225 のモックの未確定の案と場面の切り替え（画面と部品のカタログで共有する）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '絞り込みと折りたたみのモックが共通で読み込む素材: 絞り込みと折りたたみのモックの未確定の案と場面の切り替え（画面と部品のカタログで共有する）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/225/assets/table-collapse.js
     visibility: internal
-    description: '#225 のモックが共通で読み込む素材: 表の折りたたみ（実装の render が描く closed・open と title= のモック）: table-build.js が組み立てた表の入れ物のうち、 data-mock-collapse（"closed" / "open"）を持つものの道具の帯と表を details に入れ、見出しを title= か「表（{本文の行の数} 行）」にし、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '絞り込みと折りたたみのモックが共通で読み込む素材: 実装の render が描く表の折りたたみのモックで、道具の帯と表を details に入れ、タイトルか行の数を見出しにし、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーブル, tool:javascript]
   - path: refs/225/assets/tree-print.css
     visibility: internal
-    description: '#225 のモックが共通で読み込む素材: ファイルツリーの追加分の印刷の規則（#225 で共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '絞り込みと折りたたみのモックが共通で読み込む素材: ファイルツリーの追加分の印刷の規則（共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:ツリー, topic:印刷, tool:css]
   - path: refs/225/assets/tree.css
     visibility: internal
     id: docs/mock/refs/225/assets/tree.css
-    description: '#225 のモックが共通で読み込む素材: ファイルツリーの追加分（#225 で共有するアセット）: 帯とコピーボタン・注釈の列・拡張子ごとのアイコン・「ほかにもある」の項目・フォルダの開閉で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '絞り込みと折りたたみのモックが共通で読み込む素材: ファイルツリーの帯とコピーボタン・注釈の列・拡張子ごとのアイコン・フォルダの開閉の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:ツリー, tool:css]
   - path: refs/225/assets/tree.js
     visibility: internal
-    description: '#225 のモックが共通で読み込む素材: ファイルツリー（実装の render と mount が付ける振る舞いのモック）: 言語 tree のコードブロックの罫線を読み込んで入れ子のツリーを描き、 注釈の列・拡張子ごとのアイコン・「ほかにもある」の項目・フォルダの開閉（Shift で入れ子を全部）・元の罫線のテキストのコピーを付け、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '絞り込みと折りたたみのモックが共通で読み込む素材: 罫線のコードブロックから入れ子のツリーを描き、注釈・アイコン・フォルダの開閉・元のテキストのコピーを付け、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:ツリー, tool:javascript]
   - path: refs/225/index.md
     visibility: internal
-    description: '#225（表の絞り込み欄とチップ、表・タブ・ステップの折りたたみの title=・closed・open、ファイルツリーの注釈・アイコン・開閉・コピーを追加する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「表の絞り込み欄とチップ、表・タブ・ステップの折りたたみの title=・closed・open、ファイルツリーの注釈・アイコン・開閉・コピーを追加する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/257/assets/frame-a.css
     visibility: internal
-    description: '#257 のモックが共通で読み込む素材: 案 A の図の枠の規則（線を常に削除する。全画面のモーダルの中は今の線のまま）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '図の枠の入れ子のモックが共通で読み込む素材: 案 A の図の枠の規則（線を常に削除する。全画面のモーダルの中は今の線のまま）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:図, tool:css]
   - path: refs/257/assets/frame-b.css
     visibility: internal
-    description: '#257 のモックが共通で読み込む素材: 案 B の図の枠の規則（線の box-shadow の値を CSS カスタムプロパティで持ち、操作できる部品の中では削除する）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '図の枠の入れ子のモックが共通で読み込む素材: 案 B の図の枠の規則（線の box-shadow の値を CSS カスタムプロパティで持ち、操作できる部品の中では削除する）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:図, tool:css]
   - path: refs/257/assets/scene.css
     visibility: internal
     id: docs/mock/refs/257/assets/scene.css
-    description: '#257 のモックが共通で読み込む素材: 利用側のページ（本文と枠を持つ詳細パネル）とモック専用の操作列の外観で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '図の枠の入れ子のモックが共通で読み込む素材: 利用側のページ（本文と枠を持つ詳細パネル）とモック専用の操作列の外観で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/257/assets/scene.js
     visibility: internal
-    description: '#257 のモックが共通で読み込む素材: 配布物の mount で、本文（文書の中の図・操作できる部品）と詳細パネル（埋め込んだ HTML の mdmark-param と mdmark-chart）に文書を描き、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '図の枠の入れ子のモックが共通で読み込む素材: 配布物の mount で、本文と、埋め込んだ HTML の部品とグラフを持つ詳細パネルに文書を描き、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:図, tool:javascript]
   - path: refs/257/index.md
     visibility: internal
-    description: '#257（図の枠が、枠を持つ面や操作できる部品の枠の中で入れ子の枠にならないようにする）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「図の枠が、枠を持つ面や操作できる部品の枠の中で入れ子の枠にならないようにする」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/263/assets/colors.css
     visibility: internal
-    description: '#263 のモックが共通で読み込む素材: 色のプリセット（色の名前ごとの面の薄い色と文字の色の組を、既定のテーマと選べるテーマの明るい配色・暗い配色で持つ）と、表の列の強調・行の色・バッジの色・本文の文字の色の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '色の強調とメディアのモックが共通で読み込む素材: 色の名前ごとに面と文字の色の組を持つ色のプリセットと、表の列と行・バッジ・本文の文字の色の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーマ, tool:css]
   - path: refs/263/assets/media-print.css
     visibility: internal
-    description: '#263 のモックが共通で読み込む素材: 画像・動画・GIF・カードの印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '色の強調とメディアのモックが共通で読み込む素材: 画像・動画・GIF・カードの印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:印刷, tool:css]
   - path: refs/263/assets/media.css
     visibility: internal
     id: docs/mock/refs/263/assets/media.css
-    description: '#263 のモックが共通で読み込む素材: 画像のキャプション・サイズと配置・ライトボックス・ギャラリー・テーマごとの切り替え、動画・音声、GIF の止める・再生するボタン、リンクと添付のカードの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '色の強調とメディアのモックが共通で読み込む素材: 画像のキャプション・配置・ライトボックス・ギャラリー、動画・音声、GIF のボタン、カードの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/263/assets/media.js
     visibility: internal
-    description: '#263 のモックが共通で読み込む素材: ライトボックスの開閉と前後の切り替え、GIF の止める・再生する、モック専用の操作列のテーマの切り替えで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '色の強調とメディアのモックが共通で読み込む素材: ライトボックスの開閉と前後の切り替え、GIF の止める・再生する、モック専用の操作列のテーマの切り替えで、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/263/assets/media/screen-dark.svg
     visibility: internal
-    description: '#263 のモックが配置する暗い配色の画面の画像（#only-dark の見本）で、画像の見本を差し替える際に参照する。'
+    description: 色の強調とメディアのモックが配置する暗い配色の画面の画像（#only-dark の見本）で、画像の見本を差し替える際に参照する。
     tags: [topic:モック, tool:svg]
   - path: refs/263/assets/media/screen-light.svg
     visibility: internal
-    description: '#263 のモックが配置する明るい配色の画面の画像（#only-light の見本）で、画像の見本を差し替える際に参照する。'
+    description: 色の強調とメディアのモックが配置する明るい配色の画面の画像（#only-light の見本）で、画像の見本を差し替える際に参照する。
     tags: [topic:モック, tool:svg]
   - path: refs/263/assets/media/step-1.svg
     visibility: internal
-    description: '#263 のモックが配置する手順 1 の画面の画像（サイズ・配置・ギャラリーの見本）で、画像の見本を差し替える際に参照する。'
+    description: 色の強調とメディアのモックが配置する手順 1 の画面の画像（サイズ・配置・ギャラリーの見本）で、画像の見本を差し替える際に参照する。
     tags: [topic:モック, tool:svg]
   - path: refs/263/assets/media/step-2.svg
     visibility: internal
-    description: '#263 のモックが配置する手順 2 の画面の画像（サイズ・配置・ギャラリーの見本）で、画像の見本を差し替える際に参照する。'
+    description: 色の強調とメディアのモックが配置する手順 2 の画面の画像（サイズ・配置・ギャラリーの見本）で、画像の見本を差し替える際に参照する。
     tags: [topic:モック, tool:svg]
   - path: refs/263/assets/media/step-3.svg
     visibility: internal
-    description: '#263 のモックが配置する手順 3 の画面の画像（サイズ・配置・ギャラリーの見本）で、画像の見本を差し替える際に参照する。'
+    description: 色の強調とメディアのモックが配置する手順 3 の画面の画像（サイズ・配置・ギャラリーの見本）で、画像の見本を差し替える際に参照する。
     tags: [topic:モック, tool:svg]
   - path: refs/263/assets/media/step-4.svg
     visibility: internal
-    description: '#263 のモックが配置する手順 4 の画面の画像（nolightbox・ギャラリーの見本）で、画像の見本を差し替える際に参照する。'
+    description: 色の強調とメディアのモックが配置する手順 4 の画面の画像（nolightbox・ギャラリーの見本）で、画像の見本を差し替える際に参照する。
     tags: [topic:モック, tool:svg]
   - path: refs/263/index.md
     visibility: internal
-    description: '#263（表の列と行を名前の色で強調し、画像・動画・GIF・音声・リンクと添付のカードを描けるようにする）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「表の列と行を名前の色で強調し、画像・動画・GIF・音声・リンクと添付のカードを描けるようにする」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/27/assets/glossary-print.css
     visibility: internal
-    description: '#27 のモックが共通で読み込む素材: 用語と被参照の印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '索引と用語のモックが共通で読み込む素材: 用語と被参照の印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:印刷, topic:用語, tool:css]
   - path: refs/27/assets/glossary.css
     visibility: internal
     id: docs/mock/refs/27/assets/glossary.css
-    description: '#27 のモックが共通で読み込む素材: 用語のツールチップと被参照の一覧: 用語と文書の別名の破線の下線・用語と関連文書のツールチップ・参照している文書の一覧で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '索引と用語のモックが共通で読み込む素材: 用語のツールチップと被参照の一覧: 用語と文書の別名の破線の下線・用語と関連文書のツールチップ・参照している文書の一覧で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:用語, tool:css]
   - path: refs/27/assets/glossary.js
     visibility: internal
-    description: '#27 のモックが共通で読み込む素材: 用語と関連文書のツールチップの操作（実装の mount が付ける振る舞いのモック）: ポインターとフォーカスで開き、Esc で閉じ、 親の枠で切れないよう画面に対して配置し、下に収まらないときは用語の上に開き、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '索引と用語のモックが共通で読み込む素材: ポインターとフォーカスで用語と関連文書のツールチップを開き、Esc で閉じ、画面に収まる位置に配置し、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:用語, tool:javascript]
   - path: refs/27/index.md
     visibility: internal
-    description: '#27（文書の索引・用語のツールチップ・被参照を表示する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「文書の索引・用語のツールチップ・被参照を表示する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/275/assets/code-block-print.css
     visibility: internal
-    description: '#275 のモックが共通で読み込む素材: コードブロックの畳んだ行を開いて出し、畳むボタン・⋯・focus の薄い行を紙に出さない印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'グラフの種類と結合のモックが共通で読み込む素材: コードブロックの畳んだ行を開いて出し、畳むボタン・⋯・focus の薄い行を紙に出さない印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/275/assets/code-block.css
     visibility: internal
-    description: '#275 のモックが共通で読み込む素材: コードブロックの focus・error・warning の行・畳む・開くボタン・畳んだ行の ⋯・インデントの縦線の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'グラフの種類と結合のモックが共通で読み込む素材: コードブロックの focus・error・warning の行・畳む・開くボタン・畳んだ行の ⋯・インデントの縦線の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/275/assets/code-fold.js
     visibility: internal
-    description: '#275 のモックが共通で読み込む素材: コードブロックの見本を行に分け、行のマーカー・インデントによる畳む・開く（Shift で入れ子もまとめて）・縦線・`fold=` を付ける処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'グラフの種類と結合のモックが共通で読み込む素材: コードブロックの見本を行に分け、行のマーカー・インデントによる折りたたみ・縦線を付ける処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/275/assets/samples.js
     visibility: internal
-    description: '#275 のモックが共通で読み込む素材: #275 で追加するグラフの種類と 6 つの系列の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'グラフの種類と結合のモックが共通で読み込む素材: グラフの種類と結合で追加するグラフの種類と 6 つの系列の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/275/assets/table-merge.js
     visibility: internal
-    description: '#275 のモックが共通で読み込む素材: 多段の見出し・行見出し・セルの結合の表を組み、並べ替え・絞り込みの後にもう一度結合し、はみ出すときだけ行見出しの列までのピン止めを出す処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'グラフの種類と結合のモックが共通で読み込む素材: 多段の見出し・行見出し・セルの結合の表を組み、並べ替え・絞り込みの後に再結合し、はみ出すとピン止めを出す処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/275/assets/table-samples.js
     visibility: internal
-    description: '#275 のモックが共通で読み込む素材: セルの結合・行見出しの列までのピン止め・記載の警告の表の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'グラフの種類と結合のモックが共通で読み込む素材: セルの結合・行見出しの列までのピン止め・記載の警告の表の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/275/assets/table.css
     visibility: internal
-    description: '#275 のモックが共通で読み込む素材: 表の本文の行の地・多段の見出し・行見出し・結合したセルの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'グラフの種類と結合のモックが共通で読み込む素材: 表の本文の行の地・多段の見出し・行見出し・結合したセルの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/275/assets/tabs.css
     visibility: internal
-    description: '#275 のモックが共通で読み込む素材: タブ名の太字の強調とそのデザイントークン、入れ子のタブの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'グラフの種類と結合のモックが共通で読み込む素材: タブ名の太字の強調とそのデザイントークン、入れ子のタブの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/275/index.md
     visibility: internal
-    description: '#275（グラフの種類と 6 つの系列・表のセルの結合・タブの入れ子・注意書きのタイトル・コードの行のマーカーと折りたたみを追加する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「グラフの種類と 6 つの系列・表のセルの結合・タブの入れ子・注意書きのタイトル・コードの行のマーカーと折りたたみを追加する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
   - path: refs/277/assets/margin.css
     visibility: internal
     id: docs/mock/refs/277/assets/margin.css
-    description: '#277 のモックが共通で読み込む素材: 余白の列と余白のマーカーの規則（配置場所の案・同じ行で横に並べる案・吹き出しを開いている箇所・閉じた中の箇所・印刷で出さない）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '余白のマーカーのモックが共通で読み込む素材: 余白の列と余白のマーカーの規則（配置場所の案・同じ行で横に並べる案・吹き出しを開いている箇所・閉じた中の箇所・印刷で出さない）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:コメント, tool:css]
   - path: refs/277/assets/margin.js
     visibility: internal
-    description: '#277 のモックが共通で読み込む素材: コメントの箇所の行の高さに余白のマーカーを配置し、描く先の要素の中の変化と大きさの変化でもう一度配置し、押すと閉じた中を開いて箇所へ移り吹き出しを開く振る舞いで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '余白のマーカーのモックが共通で読み込む素材: コメントの箇所の高さに余白のマーカーを配置し、大きさが変わると再配置し、押すと箇所の吹き出しを開く処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:コメント, tool:javascript]
   - path: refs/277/assets/scene.css
     visibility: internal
     id: docs/mock/refs/277/assets/scene.css
-    description: '#277 のモックが共通で読み込む素材: 利用側のページ・モック専用の操作列・部品のカタログの外観で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '余白のマーカーのモックが共通で読み込む素材: 利用側のページ・モック専用の操作列・部品のカタログの外観で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/277/assets/scene.js
     visibility: internal
-    description: '#277 のモックが共通で読み込む素材: 配布物の mount でコメントの機能をオンにして、開いたセクション・閉じたセクション・タブ・行の詳細の中にコメントの箇所を持つ文書を描き、操作列の案を余白のマーカーに適用し、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '余白のマーカーのモックが共通で読み込む素材: コメントの機能をオンにして、セクション・タブ・行の詳細の中にコメントの箇所を持つ文書を描き、案を切り替え、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:コメント, tool:javascript]
   - path: refs/277/index.md
     visibility: internal
-    description: '#277（本文の右の余白に、コメントのある箇所のマーカーを出す）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「本文の右の余白に、コメントのある箇所のマーカーを出す」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/280/assets/comment-edit.css
     visibility: internal
@@ -1054,392 +1054,392 @@ files:
     tags: [topic:モック]
   - path: refs/280/index.md
     visibility: internal
-    description: '#280 のモックのリンク集: コメントの吹き出しの編集・削除と、箇所へ移ったマーカーで、この PR のモックを探す際に参照する。'
+    description: 'コメントの編集のモックのリンク集: コメントの吹き出しの編集・削除と、箇所へ移ったマーカーで、この PR のモックを探す際に参照する。'
     tags: [topic:モック]
   - path: refs/283/assets/table-pin.js
     visibility: internal
-    description: '#283 のモックが共通で読み込む素材: 表を組み、はみ出すときだけ既定のピン止めとピン止めのボタンを出す処理と、`pin=`・`wide=`・`check=` の ✓で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表のピン止めのモックが共通で読み込む素材: 表を組み、はみ出すときだけ既定のピン止めとピン止めのボタンを出す処理と、`pin=`・`wide=`・`check=` の ✓で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/283/assets/table-samples.js
     visibility: internal
-    description: '#283 のモックが共通で読み込む素材: 既定のピン止め・`-pin`・`pin=`・`wide=`・`check=`・知らない列名の表の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表のピン止めのモックが共通で読み込む素材: 既定のピン止め・`-pin`・`pin=`・`wide=`・`check=`・知らない列名の表の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/283/assets/table.css
     visibility: internal
-    description: '#283 のモックが共通で読み込む素材: 表の本文の行の地・`wide=` の列・`check=` の ✓ の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表のピン止めのモックが共通で読み込む素材: 表の本文の行の地・`wide=` の列・`check=` の ✓ の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/283/index.md
     visibility: internal
-    description: '#283（はみ出す表は既定で先頭の列をピン止めし、pin=・wide= と真偽値の ✓ 表示を追加する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「はみ出す表は既定で先頭の列をピン止めし、pin=・wide= と真偽値の ✓ 表示を追加する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/298/assets/er-samples.js
     visibility: internal
-    description: '#298 のモックが共通で読み込む素材: ER 図の部品の定義の見本（テーブルの種類と色・畳んだテーブル）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'ER 図の部品のモックが共通で読み込む素材: ER 図の部品の定義の見本（テーブルの種類と色・畳んだテーブル）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/298/index.md
     visibility: internal
-    description: '#298（ER 図の部品を追加する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「ER 図の部品を追加する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/303/assets/embedded.js
     visibility: internal
-    description: '#303 のモックが共通で読み込む素材: 範囲の ts・js の既定のエクスポートの関数に該当する、範囲の根の要素を押すと class を付与・解除する動きで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列の並べ替えと階層のモックが共通で読み込む素材: 範囲の ts・js の既定のエクスポートの関数に該当する、範囲の根の要素を押すと class を付与・解除する動きで、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/303/assets/table.css
     visibility: internal
     id: docs/mock/refs/303/assets/table.css
-    description: '#303 のモックが共通で読み込む素材: テーブル設定のボタンと列の一覧（つまみ・目のアイコン・ドラッグ中）と、キーの列の階層・型のバッジ・必須の *・行の選択の縦線・YAML の見本の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列の並べ替えと階層のモックが共通で読み込む素材: テーブル設定のボタンと列の一覧・キーの列の階層・型のバッジ・行の選択・YAML の見本の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/303/assets/table.js
     visibility: internal
-    description: '#303 のモックが共通で読み込む素材: テーブル設定の開閉と、列の一覧のドラッグ＆ドロップ・↑↓ キーの並べ替え・目のアイコンの表示の切り替え、階層の開閉・選択・絞り込み・コピーと YAML の見本との連動の操作で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列の並べ替えと階層のモックが共通で読み込む素材: テーブル設定の開閉と列の並べ替え・表示の切り替え、階層の開閉・選択・コピーと YAML の見本との連動の操作で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/303/index.md
     visibility: internal
-    description: '#303（既存の記法への項目の追加 3 件。表の列の並べ替え・コードブロックの HTML の TypeScript と CSS・表のキーの階層）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「既存の記法への項目の追加 3 件、表の列の並べ替え・コードブロックの HTML の TypeScript と CSS・表のキーの階層」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/307/assets/notations.css
     visibility: internal
     id: docs/mock/refs/307/assets/notations.css
-    description: '#307 のモックが共通で読み込む素材: アイコン・キー・蛍光ペン・段組み・取り込み・wide・CSV の表の RAW のボタンの規則で、複数のモックに有効になる外観を変える際に参照する。'
+    description: '新設の記法のモックが共通で読み込む素材: アイコン・キー・蛍光ペン・段組み・取り込み・wide・CSV の表の RAW のボタンの規則で、複数のモックに有効になる外観を変える際に参照する。'
     tags: [topic:モック, topic:記法, tool:css]
   - path: refs/307/assets/notations.js
     visibility: internal
-    description: '#307 のモックが共通で読み込む素材: CSV の表の RAW のボタンで元の CSV と表を切り替える操作で、複数のモックに有効になる動きを変える際に参照する。'
+    description: '新設の記法のモックが共通で読み込む素材: CSV の表の RAW のボタンで元の CSV と表を切り替える操作で、複数のモックに有効になる動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/307/index.md
     visibility: internal
-    description: '#307（記法の新設 8 件）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: アイコン・段組み・蛍光ペン・キー・取り込み・CSV の表などの新設の記法の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/352/assets/card-grid.css
     visibility: internal
-    description: '#352 のモックが共通で読み込む素材: カードの格子の規則で、複数のモックに有効になる外観を変える際に参照する。'
+    description: '新設の記法のモックが共通で読み込む素材: カードの格子の規則で、複数のモックに有効になる外観を変える際に参照する。'
     tags: [topic:モック, topic:記法, tool:css]
   - path: refs/352/index.md
     visibility: internal
-    description: '#352（記法の新設 2 件）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: カードの格子とページの設定の新設の記法の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/308/assets/samples.js
     visibility: internal
-    description: '#308 のモックが共通で読み込む素材: システムの枠と層の hint・タイトルを留めない図・縦に長い図・ノードと線の種類が 1 つずつの図の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: システムの枠と層の hint・タイトルを留めない図・縦に長い図・ノードと線の種類が 1 つずつの図の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/308/assets/table.css
     visibility: internal
-    description: '#308 のモックが共通で読み込む素材: 本文の幅に広げる表と、列のボタンの案 A・B・C（アイコンだけ・隠した列の数のバッジ・設定のメニュー）の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表示の改善のモックが共通で読み込む素材: 本文の幅に広げる表と、列のボタンの案 A・B・C（アイコンだけ・隠した列の数のバッジ・設定のメニュー）の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/308/index.md
     visibility: internal
-    description: '#308（描いた文書の表示を改善する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: グラフの値のツールチップ・表の幅・図の高さのハンドルなどの表示の改善の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/311/assets/footnote-print.css
     visibility: internal
-    description: '#311 のモックが共通で読み込む素材: 脚注の印刷の規則（ツールチップと戻るリンクを出さず、末尾の一覧を開いて出す）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '脚注のモックが共通で読み込む素材: 脚注の印刷の規則（ツールチップと戻るリンクを出さず、末尾の一覧を開いて出す）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/311/assets/footnote.css
     visibility: internal
     id: docs/mock/refs/311/assets/footnote.css
-    description: '#311 のモックが共通で読み込む素材: 脚注の本文の番号・番号のツールチップ・末尾の脚注の一覧と戻るリンクの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '脚注のモックが共通で読み込む素材: 脚注の本文の番号・番号のツールチップ・末尾の脚注の一覧と戻るリンクの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/311/assets/footnote.js
     visibility: internal
-    description: '#311 のモックが共通で読み込む素材: 脚注の番号のツールチップの開閉・番号から末尾の一覧への移動・戻るリンク・印刷の前後の一覧の開閉で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '脚注のモックが共通で読み込む素材: 脚注の番号のツールチップの開閉・番号から末尾の一覧への移動・戻るリンク・印刷の前後の一覧の開閉で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/311/index.md
     visibility: internal
-    description: '#311（脚注をツールチップと末尾の一覧で描く）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「脚注をツールチップと末尾の一覧で描く」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/32/assets/bundle.css
     visibility: internal
-    description: '#32 のモックが共通で読み込む素材: まとめた HTML の画面（bundle）と文書の一覧の部品（doc-list）の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'HTML の書き出しのモックが共通で読み込む素材: まとめた HTML の画面（bundle）と文書の一覧の部品（doc-list）の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:書き出し, tool:css]
   - path: refs/32/index.md
     visibility: internal
-    description: '#32（サーバー無しで Markdown を 1 枚で完結する HTML に書き出し、複数の文書を 1 枚にまとめる CLI を作る）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「サーバー無しで Markdown を 1 枚で完結する HTML に書き出し、複数の文書を 1 枚にまとめる CLI を作る」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/320/assets/catalog.css
     visibility: internal
     id: docs/mock/refs/320/assets/catalog.css
-    description: '#320 のモックが共通で読み込む素材: 右側の目次の頭のカタログだけの規則（見本を並びの中に配置し、ホバーとフォーカスの外観を固定する）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '見出しと目次のモックが共通で読み込む素材: 右側の目次の頭のカタログだけの規則（見本を並びの中に配置し、ホバーとフォーカスの外観を固定する）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/320/assets/catalog.js
     visibility: internal
-    description: '#320 のモックが共通で読み込む素材: 右側の目次の頭のカタログを、ピン止めのアイコンの案ごとのボタンの状態と頭の並びで組み立て、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '見出しと目次のモックが共通で読み込む素材: 右側の目次の頭のカタログを、ピン止めのアイコンの案ごとのボタンの状態と頭の並びで組み立て、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:目次]
   - path: refs/320/assets/proposal.css
     visibility: internal
     id: docs/mock/refs/320/assets/proposal.css
-    description: '#320 のモックが共通で読み込む素材: 見出し 1・見出し 2 の下の線の色の案・0.25em の区切り線・右側の目次の上端の並び・hover で開く位置の案・ダークの配色で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '見出しと目次のモックが共通で読み込む素材: 見出し 1・見出し 2 の下の線の色の案・0.25em の区切り線・右側の目次の上端の並び・hover で開く位置の案・ダークの配色で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:目次, tool:css]
   - path: refs/320/assets/proposal.js
     visibility: internal
-    description: '#320 のモックが共通で読み込む素材: 配布物が描いた右側の目次に、ラベルの削除とボタンの並び替え・ピン止めのアイコンの案・hover で開く位置の案を適用し、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '見出しと目次のモックが共通で読み込む素材: 配布物が描いた右側の目次に、ラベルの削除とボタンの並び替え・ピン止めのアイコンの案・hover で開く位置の案を適用し、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:目次]
   - path: refs/320/assets/scene.js
     visibility: internal
-    description: '#320 のモックが共通で読み込む素材: 配布物の mount で見出しと区切り線を持つ長い文書を描き、操作列の案を適用し、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '見出しと目次のモックが共通で読み込む素材: 配布物の mount で見出しと区切り線を持つ長い文書を描き、操作列の案を適用し、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック]
   - path: refs/320/index.md
     visibility: internal
-    description: '#320（描いた文書の表示の改善 2 件）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 見出しの下の区切り線と、右側の目次の上端の表示の改善の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/323/assets/edge.css
     visibility: internal
-    description: '#323 のモックが共通で読み込む素材: ピン止めしていない右側の目次の右端の線と目次の枠を画面に固定する規則と、差分のミニマップの見立てで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '右端の目次のモックが共通で読み込む素材: ピン止めしていない右側の目次の右端の線と目次の枠を画面に固定する規則と、差分のミニマップの見立てで、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:目次, tool:css]
   - path: refs/323/assets/scene.js
     visibility: internal
-    description: '#323 のモックが共通で読み込む素材: 配布物の mount で長い文書を描き、右端の配置方法の案ごとに右端の線と目次の枠の位置を決め、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '右端の目次のモックが共通で読み込む素材: 配布物の mount で長い文書を描き、右端の配置方法の案ごとに右端の線と目次の枠の位置を決め、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:目次]
   - path: refs/323/index.md
     visibility: internal
-    description: '#323（右側の目次を、ピン止めしていないときも画面の右端に配置する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「右側の目次を、ピン止めしていないときも画面の右端に配置する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/328/assets/wrap.css
     visibility: internal
-    description: '#328 のモックが共通で読み込む素材: コードブロックとファイルツリーの折り返しの既定を利用側の pre への汎用の CSS で変えない規則と、code・tree のマーカーの wrap で折り返す規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '折り返しの指定のモックが共通で読み込む素材: コードブロックとファイルツリーの折り返しを利用側の CSS で変えない規則と、マーカーの wrap で折り返す規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:コードブロック, tool:css]
   - path: refs/328/index.md
     visibility: internal
-    description: '#328（既存の記法・点検への項目の追加 4 件）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: フロー図の自動配置・コードブロックの折り返しなどの項目の追加の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/382/assets/mermaid.css
     visibility: internal
-    description: '#382 のモックの mermaid の図の枠の規則: 表示する枠に全体が収まる倍率・actor のアイコンの線・mermaid が付ける影の除外で、このモックの外観を変える際に参照する。'
+    description: 'mermaid の描画のモックの mermaid の図の枠の規則: 表示する枠に全体が収まる倍率・actor のアイコンの線・mermaid が付ける影の除外で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/382/assets/mermaid.js
     visibility: internal
-    description: '#382 のモックの mermaid の描画: jsDelivr の mermaid を、描く先の要素の CSS 変数から作った base テーマで描き、図の枠に入れ、解釈できないソースは記載の警告にし、配色が変わったら再描画し、このモックの振る舞いを変える際に参照する。'
+    description: 'mermaid の描画のモックの mermaid の描画: mermaid を CSS 変数から作ったテーマで描いて図の枠に入れ、解釈できないソースは記載の警告にし、配色が変わると再描画し、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/382/assets/scene.js
     visibility: internal
-    description: '#382 の画面のモックの場面: 配布物の mount で文書を描き、mermaid のコードブロックを mermaid.js が描く図に替え、明暗を URL で選び、このモックの振る舞いを変える際に参照する。'
+    description: 'mermaid の描画の画面のモックの場面: 配布物の mount で文書を描き、mermaid のコードブロックを mermaid.js が描く図に替え、明暗を URL で選び、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック]
   - path: refs/382/index.md
     visibility: internal
-    description: '#382（mermaid のコードブロックを VS Code 拡張機能と HTML の書き出しで描く）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「mermaid のコードブロックを VS Code 拡張機能と HTML の書き出しで描く」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/42/assets/diagram.css
     visibility: internal
     id: docs/mock/refs/42/assets/diagram.css
-    description: '#42 のモックが共通で読み込む素材: 図の部品と操作できる部品: 図の枠（タイトル・範囲・更新日・凡例・右上のボタン）・フロー図・シーケンス図・グラフ・図のツールチップ・スライダーと今の値をコピーするボタンで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '図・部品の基盤のモックが共通で読み込む素材: 図の枠・フロー図・シーケンス図・グラフ・ツールチップ・スライダーなど、図の部品と操作できる部品の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:図, tool:css]
   - path: refs/42/assets/diagram.js
     visibility: internal
-    description: '#42 のモックが共通で読み込む素材: 図の部品と操作できる部品のモック（実装の mount が描く構造と、付ける操作）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '図・部品の基盤のモックが共通で読み込む素材: 図の部品と操作できる部品のモック（実装の mount が描く構造と、付ける操作）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:図, tool:javascript]
   - path: refs/42/assets/samples.js
     visibility: internal
-    description: '#42 のモックが共通で読み込む素材: 図の部品の定義の見本（文書に記載する部品の定義の JSON に該当する）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '図・部品の基盤のモックが共通で読み込む素材: 図の部品の定義の見本（文書に記載する部品の定義の JSON に該当する）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/42/index.md
     visibility: internal
-    description: '#42（図・部品の基盤を TypeScript で点検して配り、ワークスペース固有の定義・AI が読み込む作り方の手順書・図の外観の決まりを持たせる）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「図・部品の基盤を TypeScript で点検して配り、ワークスペース固有の定義・AI が読み込む作り方の手順書・図の外観の決まりを持たせる」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/422/assets/catalog.js
     visibility: internal
-    description: '#422 の部品のモックの描画: 状態ごとのフロントマターの表示の Markdown を配布物の mount で描き、このモックの振る舞いを変える際に参照する。'
+    description: 'フロントマターの部品のモックの描画: 状態ごとのフロントマターの表示の Markdown を配布物の mount で描き、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:フロントマター]
   - path: refs/422/assets/frontmatter.css
     visibility: internal
-    description: '#422 のモックのフロントマターの表示の規則: 折りたたみの見出しを控えめな文字の色にし、このモックの外観を変える際に参照する。'
+    description: 'フロントマターのモックのフロントマターの表示の規則: 折りたたみの見出しを控えめな文字の色にし、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:フロントマター, tool:css]
   - path: refs/422/assets/scene.js
     visibility: internal
-    description: '#422 の画面のモックの場面: 配布物の mount でフロントマターを除外した文書を描き、表示の形式・描き方・明暗を URL で選び、このモックの振る舞いを変える際に参照する。'
+    description: 'フロントマターの画面のモックの場面: 配布物の mount でフロントマターを除外した文書を描き、表示の形式・描き方・明暗を URL で選び、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:フロントマター]
   - path: refs/422/index.md
     visibility: internal
-    description: '#422（文書の先頭の YAML のフロントマターを既定で表示せず、設定で表示に切り替えられるようにする）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「文書の先頭の YAML のフロントマターを既定で表示せず、設定で表示に切り替えられるようにする」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
   - path: refs/438/assets/table-pin-each.js
     visibility: internal
-    description: '#438 のモックが共通で読み込む素材: 表を組み、押した列だけを留めて左端か右端に留めるピン止め（`table.pin: each`）と、押した列までを留めるピン止め（`through`）・複数の列の `pin=`・結合した見出しの下の列のピン止めで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列ごとのピン止めのモックが共通で読み込む素材: 押した列だけを左端か右端に留めるピン止めと、押した列までを留めるピン止め・複数の列の指定を持つ表の処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/438/assets/table-samples.js
     visibility: internal
-    description: '#438 のモックが共通で読み込む素材: 押した列だけを留める表・右端に留める表・`through` の表・`pin=` の 1 列と複数の列と知らない列名・結合した見出しの表の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列ごとのピン止めのモックが共通で読み込む素材: 押した列だけを留める表・右端に留める表・複数の列を指定した表・結合した見出しの表などの定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/438/assets/table.css
     visibility: internal
-    description: '#438 のモックが共通で読み込む素材: 左端に留まった最も右の列と、右端に留まった最も左の列の境の線の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列ごとのピン止めのモックが共通で読み込む素材: 左端に留まった最も右の列と、右端に留まった最も左の列の境の線の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/438/index.md
     visibility: internal
-    description: '#438（表のピン止めを選んだ列だけを留める動きにし、留めた列をスクロールの位置で左端か右端に留める）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「表のピン止めを選んだ列だけを留める動きにし、留めた列をスクロールの位置で左端か右端に留める」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/449/assets/table-resize.js
     visibility: internal
-    description: '#449 のモックが共通で読み込む素材: 表を組み、列の見出しの右端のつまみのドラッグ・タッチ・←→ キーで、列の最小幅から留めた列が見える幅に収まる上限までの範囲で列の幅を変え、ダブルクリック・ダブルタップ・Enter で元の幅に戻し、留めた列の位置を再計算し、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表の列の幅のモックが共通で読み込む素材: 見出しの右端のつまみのドラッグとキーで上限までの範囲で列の幅を変え、ダブルクリックで元の幅に戻し、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/449/assets/table-samples.js
     visibility: internal
-    description: '#449 のモックが共通で読み込む素材: つまみにポインターを乗せた表・ドラッグ中の表・列の最小幅まで狭めた表・キーボードで広げた表・ポインターが粗い画面の表・留めた列の幅を変えた表と上限まで広げた表・`-resize` の表の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表の列の幅のモックが共通で読み込む素材: つまみを操作中の表・最小の幅まで狭めた表・留めた列の幅を変えた表などの定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/449/assets/table.css
     visibility: internal
-    description: '#449 のモックが共通で読み込む素材: 列の見出しの右端の、列の幅を変えるつまみの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表の列の幅のモックが共通で読み込む素材: 列の見出しの右端の、列の幅を変えるつまみの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/449/index.md
     visibility: internal
-    description: '#449（表の列の幅を、見出しの右端をドラッグして変えられるようにし、ダブルクリックで元の幅に戻す）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「表の列の幅を、見出しの右端をドラッグして変えられるようにし、ダブルクリックで元の幅に戻す」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/550/assets/scene.js
     visibility: internal
-    description: '#550 の画面のモックが読み込む素材: 配布物の mount で比較元つきの文書を描き、色分けしたブロックから変わったセクションを集めて右側の目次の項目と右端の線に変更のマーカーを付け、長文の列の見出しから並べ替えのボタンを除外し、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '変更のマーカーの画面のモックが読み込む素材: 比較元つきの文書を描き、変わったセクションを集めて右側の目次に変更のマーカーを付け、長文の列から並べ替えを除外し、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/550/assets/toc-marker.css
     visibility: internal
-    description: '#550 のモックが共通で読み込む素材: 右側の目次の変更のマーカー（橙の塗った円）を項目の右端か文字の前に配置し、hover の右端の線を橙にする規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '変更のマーカーのモックが共通で読み込む素材: 右側の目次の変更のマーカー（橙の塗った円）を項目の右端か文字の前に配置し、hover の右端の線を橙にする規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/550/index.md
     visibility: internal
-    description: '#550（比較中に右側の目次の変わったセクションにマーカーを出し、長文の列に表の並べ替えを既定で付けない）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「比較中に右側の目次の変わったセクションにマーカーを出し、長文の列に表の並べ替えを既定で付けない」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/533/assets/table-pin-fit.js
     visibility: internal
-    description: '#533 のモックが共通で読み込む素材: 表を組み、選んだ列（`through` は押した列までの列）を左から順に足して見える幅に収まる列だけを留め、選んだのに留まっていない列のボタンを押したまま留まっていない状態にし、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'ピン止めの幅のモックが共通で読み込む素材: 選んだ列を左から順に追加して見える幅に収まる列だけを留め、留まっていない列のボタンを見分けられる状態にし、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/533/assets/table-samples.js
     visibility: internal
-    description: '#533 のモックが共通で読み込む素材: 選んだ列が見える幅に収まらない `each` の表・`through` の表（留まっていないことを示すボタンの案 A・案 B）と、全て収まる表の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'ピン止めの幅のモックが共通で読み込む素材: 選んだ列が見える幅に収まらない表と、全て収まる表の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/533/assets/table.css
     visibility: internal
-    description: '#533 のモックが共通で読み込む素材: 見える幅に収まらず留まっていない列のピン止めのボタンの規則（案 A の破線のピン・案 B の注意の色の丸）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'ピン止めの幅のモックが共通で読み込む素材: 見える幅に収まらず留まっていない列のピン止めのボタンの規則（案 A の破線のピン・案 B の注意の色の丸）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/533/index.md
     visibility: internal
-    description: '#533（表の留めた列の幅の合計が見える幅を超えても、留めた列が重なって見えなくならないようにする）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「表の留めた列の幅の合計が見える幅を超えても、留めた列が重なって見えなくならないようにする」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/505/assets/code-block.css
     visibility: internal
-    description: '#505 のモックが共通で読み込む素材: コードブロックの帯（言語のラベル・タイトル）に続く pre の上の枠線を削除し、帯の背景を本文と同じ色にし、言語のラベルを帯の上端に付けたタブにする規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列の幅の自動計算のモックが共通で読み込む素材: コードブロックの帯の下の線を削除し、帯を本文と同じ色にし、言語のラベルを上端のタブにする規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/505/assets/scene.css
     visibility: internal
-    description: '#505 の画面のモックが読み込む素材: 文書を描く先の要素を画面の幅いっぱいに広げ、配布物の表の規則より後に列の幅の規則を当て、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列の幅の自動計算の画面のモックが読み込む素材: 文書を描く先の要素を画面の幅いっぱいに広げ、配布物の表の規則より後に列の幅の規則を当て、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/505/assets/scene.js
     visibility: internal
-    description: '#505 の画面のモックが読み込む素材: 配布物の mount で表とコードブロックを持つ文書を描き、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列の幅の自動計算の画面のモックが読み込む素材: 配布物の mount で表とコードブロックを持つ文書を描き、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/505/assets/table-width.css
     visibility: internal
-    description: '#505 のモックが共通で読み込む素材: 表を本文の幅まで広げず列の幅の合計で描き、折り返さない列を 1 行で出す規則と、描く先の幅の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列の幅の自動計算のモックが共通で読み込む素材: 表を本文の幅まで広げず列の幅の合計で描き、折り返さない列を 1 行で出す規則と、描く先の幅の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/505/assets/table-width.js
     visibility: internal
-    description: '#505 のモックが共通で読み込む素材: 長文の列だけを折り返して本文の幅いっぱいまで広げ、ほかの列を最も長い行の幅にし、最小の幅の合計が収まらなければ横にスクロールさせ、表を包む要素の幅が変わったときだけ決め直し、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列の幅の自動計算のモックが共通で読み込む素材: 長文の列だけを本文の幅いっぱいまで広げ、ほかの列を最も長い行の幅にし、収まらなければ横スクロールさせ、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/505/index.md
     visibility: internal
-    description: '#505（表の列の幅の自動計算・ファイルツリーの既定の全開き・コードブロックの帯の線の削除・目次で押した見出しのセクションを開く）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「表の列の幅の自動計算・ファイルツリーの既定の全開き・コードブロックの帯の線の削除・目次で押した見出しのセクションを開く」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/45/assets/embed.css
     visibility: internal
     id: docs/mock/refs/45/assets/embed.css
-    description: '#45 のモックが共通で読み込む素材: 埋め込んだ HTML と data-hint のヒント: マーカーを付けたコードブロックの HTML を描いた場所と、data-hint を持つ要素のマーカー・下線・ツールチップで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '埋め込んだ HTML のモックが共通で読み込む素材: マーカーを付けたコードブロックの HTML を描いた場所と、data-hint を持つ要素の下線・ツールチップの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:html, tool:css]
   - path: refs/45/assets/embed.js
     visibility: internal
-    description: '#45 のモックが共通で読み込む素材: 埋め込んだ HTML と data-hint のヒントのモック（実装の mount が埋め込んだ HTML に付ける振る舞い）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '埋め込んだ HTML のモックが共通で読み込む素材: 埋め込んだ HTML と data-hint のヒントのモック（実装の mount が埋め込んだ HTML に付ける振る舞い）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:html, tool:javascript]
   - path: refs/45/assets/samples.js
     visibility: internal
-    description: '#45 のモックが共通で読み込む素材: #45 で追加する図の部品の定義の見本（文書に記載する部品の定義と、埋め込んだ HTML の <mdmark-chart> の中身の JSON に該当する）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '埋め込んだ HTML のモックが共通で読み込む素材: 文書に記載する図の部品の定義と、埋め込んだ HTML のグラフの定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/45/index.md
     visibility: internal
-    description: '#45（コードブロックの HTML を表示し、図・チャートの部品とヒントを持たせる）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「コードブロックの HTML を表示し、図・チャートの部品とヒントを持たせる」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/49/assets/catalog.css
     visibility: internal
     id: docs/mock/refs/49/assets/catalog.css
-    description: '#49 のモックが共通で読み込む素材: 差分の部品のカタログ: 状態ごとの見本を縦に並べ（revision-picker・diff-lines・diff-html-switch で共有する）、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '差分表示のモックが共通で読み込む素材: リビジョンの選択・差分の行・HTML の切り替えの、状態ごとの見本を縦に並べるカタログの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/49/assets/catalog.js
     visibility: internal
-    description: '#49 のモックが共通で読み込む素材: 差分の部品のカタログ: [data-mock-case] の場所ごとに、場面の取り出し元から差分の場所を開いた状態で描き、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '差分表示のモックが共通で読み込む素材: 差分の部品のカタログ: [data-mock-case] の場所ごとに、場面の取り出し元から差分の場所を開いた状態で描き、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/49/assets/diff.css
     visibility: internal
     id: docs/mock/refs/49/assets/diff.css
-    description: '#49 のモックが共通で読み込む素材: 差分の表示: 文書の上の「変更表示」・前と後のリビジョンの選択・差分の行・埋め込んだ HTML の切り替えで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '差分表示のモックが共通で読み込む素材: 差分の表示: 文書の上の「変更表示」・前と後のリビジョンの選択・差分の行・埋め込んだ HTML の切り替えで、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:差分, tool:css]
   - path: refs/49/assets/diff.js
     visibility: internal
-    description: '#49 のモックが共通で読み込む素材: 差分のモック: 文書の上に「変更表示」を配置し、取り出し元から受けた 2 つのリビジョンの Markdown を行で比べ、 削除した行と追加した行の対を単語で比べて描き（実装の jsdiff の diffLines・diffWords の代わり）、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '差分表示のモックが共通で読み込む素材: 「変更表示」を配置し、取り出し元から受けた 2 つのリビジョンの Markdown を行と単語で比べて差分を描き、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:差分, tool:javascript]
   - path: refs/49/assets/samples.js
     visibility: internal
-    description: '#49 のモックが共通で読み込む素材: 差分のモックの見本: 文書のリビジョン（新しい順）と、場面ごとの取り出し元（DiffSource の代わり）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '差分表示のモックが共通で読み込む素材: 差分のモックの見本: 文書のリビジョン（新しい順）と、場面ごとの取り出し元（DiffSource の代わり）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/49/index.md
     visibility: internal
-    description: '#49（文書の変更を行と文字で色分けする差分表示を作る）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「文書の変更を行と文字で色分けする差分表示を作る」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/55/assets/catalog.css
     visibility: internal
-    description: '#55 のモックが共通で読み込む素材: ビューとコメントの部品のカタログ: 利用側のページの要素（mdmark の外）に部品を描いた見本の枠で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'ビューとコメントのモックが共通で読み込む素材: ビューとコメントの部品のカタログ: 利用側のページの要素（mdmark の外）に部品を描いた見本の枠で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/55/assets/comment.css
     visibility: internal
     id: docs/mock/refs/55/assets/comment.css
-    description: '#55 のモックが共通で読み込む素材: コメントの表示: 選んだ箇所のマーカー・コメントのボタン・入力欄・吹き出し・箇所が見つからないコメントの一覧で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'ビューとコメントのモックが共通で読み込む素材: コメントの表示: 選んだ箇所のマーカー・コメントのボタン・入力欄・吹き出し・箇所が見つからないコメントの一覧で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:コメント, tool:css]
   - path: refs/55/assets/comment.js
     visibility: internal
-    description: '#55 のモックが共通で読み込む素材: コメントのモック（実装の mount とコメントを付ける関数が付ける振る舞い）: 文字を選ぶとコメントのボタンを出し、入力欄で記載して保存すると箇所にマーカーを付け、 マーカーから吹き出しを開き、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'ビューとコメントのモックが共通で読み込む素材: 文字を選ぶとコメントのボタンを出し、入力欄で保存すると箇所にマーカーを付け、マーカーから吹き出しを開き、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:コメント, tool:javascript]
   - path: refs/55/assets/samples.js
     visibility: internal
-    description: '#55 のモックが共通で読み込む素材: ビューのモックの項目の定義（文書のマーカーの表の行、または利用側がビューを描く関数に指定する値）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'ビューとコメントのモックが共通で読み込む素材: ビューのモックの項目の定義（文書のマーカーの表の行、または利用側がビューを描く関数に指定する値）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/55/assets/view-print.css
     visibility: internal
-    description: '#55 のモックが共通で読み込む素材: ビュー・コメントのマーカー刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'ビューとコメントのモックが共通で読み込む素材: ビューとコメントの印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:ビュー, topic:印刷, tool:css]
   - path: refs/55/assets/view.css
     visibility: internal
-    description: '#55 のモックが共通で読み込む素材: ビューの表示: ビューの切り替え・ボード・表のビューで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'ビューとコメントのモックが共通で読み込む素材: ビューの表示: ビューの切り替え・ボード・表のビューで、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:ビュー, tool:css]
   - path: refs/55/index.md
     visibility: internal
-    description: '#55（ビュー・検索・コメントの部品を文書と利用側の JavaScript・TypeScript から使用できるようにする）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「ビュー・検索・コメントの部品を文書と利用側の JavaScript・TypeScript から使用できるようにする」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/562/assets/annotation-print.css
     visibility: internal
-    description: '#562 のモックが共通で読み込む素材: 注記の印刷の規則（脚注の印刷の規則が付ける閉じの角括弧をマーカーに付けない）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '注記の記法のモックが共通で読み込む素材: 注記の印刷の規則（脚注の印刷の規則が付ける閉じの角括弧をマーカーに付けない）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/562/assets/annotation.css
     visibility: internal
-    description: '#562 のモックが共通で読み込む素材: 注記の本文のマーカー・末尾の注記の一覧・図のツールチップの注記の区分の規則（脚注の部品のクラスに重ねて上書きする）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '注記の記法のモックが共通で読み込む素材: 注記の本文のマーカー・末尾の注記の一覧・図のツールチップの注記の区分の規則（脚注の部品のクラスに重ねて上書きする）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/562/index.md
     visibility: internal
-    description: '#562（本文・表・図のノードと線から参照できる注記の記法を追加する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「本文・表・図のノードと線から参照できる注記の記法を追加する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/630/assets/plain-mermaid.js
     visibility: internal
-    description: '#630 のモックの見本: 同じ Mermaid を言語 mermaid のコードブロックのままと補足の無い map の範囲で並べ、配布物の mount で描く処理で、このモックの図の中身を変える際に参照する。'
+    description: '範囲外の mermaid のモックの見本: 同じ Mermaid を言語 mermaid のコードブロックのままと補足の無い map の範囲で並べ、配布物の mount で描く処理で、このモックの図の中身を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/630/index.md
     visibility: internal
-    description: '#630（map の範囲の外の mermaid のコードブロックにも map の図の操作を付ける）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map の範囲の外の mermaid のコードブロックにも map の図の操作を付ける」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: components/map-dim-contrast/index.html
     visibility: internal
-    description: '部品『map-dim-contrast』のモック: map の図の再生・選択・中へ入る操作で薄くした要素の文字のコントラストを 4.5:1 以上に保つ薄め方を、案 A（opacity を上げる）と案 B（文字の色を変え、面と枠を背景と混ぜる）で、C4Dynamic の再生・ER 図とクラス図と C4 の配置図の中へ入った状態・状態遷移図の再生・シーケンス図の参加者の選択と再生・狭い幅・紙のテーマのライトとダークに並べ、薄くした要素の外観を決める際に参照する。'
+    description: '部品『map-dim-contrast』のモック: map の図の再生・選択・中へ入る操作で薄くした要素の文字のコントラストを保つ案を、図の種類・テーマごとに並べ、薄くした要素の外観を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/map-wire-drag-route/index.html
     visibility: internal
-    description: '部品『mapの構成図』のモック: 線を動かした後の経路の今の決まり（固定するものと計算し直すもの）の表と、入れ子のグループをまたぐ線・ほかのノードを回り込む線・状態遷移図・ER 図を配布物で描いた、マウスで線とノードを動かして確認する図と、L 字の線の端が接続先のノードから浮く不具合の今の見え方と修正した後の見え方で、線を動かした後の経路の決まりを決める際に参照する。'
+    description: '部品『mapの構成図』のモック: 線を動かした後の経路の今の決まりの表と、線とノードを動かして確認する図、線の端が浮く不具合の修正の前後で、線を動かした後の経路の決まりを決める際に参照する。'
     tags: [topic:モック, topic:図, action:移動]
   - path: components/diff-side-by-side/index.html
     visibility: internal
-    description: '部品『差分のブロック』のモック: 前のリビジョンを左・後のリビジョンを右に描いてブロックを向かい合わせる差分の広い幅の見本と、狭い幅の案 A（縦に並べる）・案 B（横にスクロールする）、追加した箇条書きの項目の記号の位置の今と修正後を並べ、左右に並べる差分の見せ方を決める際に参照する。'
+    description: '部品『差分のブロック』のモック: 前と後のリビジョンのブロックを左右に向かい合わせる差分の見本と、狭い幅の案・箇条書きの記号の位置を並べ、左右に並べる差分の見せ方を決める際に参照する。'
     tags: [topic:モック, topic:差分]
   - path: components/compare/index.html
     visibility: internal
-    description: '部品『compare』のモック: 範囲の中の 2 つの文を、タブ・横並び・インラインの見せ方の切り替えで比べる見本と、キーボードの操作、コードブロックの色分けの単位の案 A（ブロックの単位）・案 B（行の単位）、2 つの文が同じとき・狭い幅・長い・多い・空のデータ・記載の警告・印刷を並べ、2 つの文を比べる部品の見た目を決める際に参照する。'
+    description: '部品『compare』のモック: 2 つの文をタブ・横並び・インラインで切り替えて比べる見本と、コードブロックの色分けの単位の案・長い値・記載の警告を並べ、2 つの文を比べる部品の見た目を決める際に参照する。'
     tags: [topic:モック, topic:差分]
   - path: components/compare/style.css
     visibility: internal
@@ -1459,146 +1459,146 @@ files:
     tags: [topic:モック, topic:目次]
   - path: components/side-toc-narrow-band/index.html
     visibility: internal
-    description: '部品『右側の目次』のモック: 狭い幅の目次のバーを留める位置に固定する今の見せ方と、案 A（本文の先頭にだけ配置する）・案 B（下へスクロール中は隠す）・案 C（目次を開くボタンだけを固定する）を、スマートフォンの幅の見本で並べ、目次を開くボタンと本文の最初の行の重なりを避ける配置の案 A（ボタンの高さを本文の上に取る）・案 B（右下の端へ移す）・案 C（最初の行のみ避けて折り返す）も並べ、狭い幅の目次の見せ方を決める際に参照する。'
+    description: '部品『右側の目次』のモック: 狭い幅の目次のバーを固定する今の見せ方と、固定しない・隠す・ボタンだけにする案、本文との重なりを避ける案を並べ、狭い幅の目次の見せ方を決める際に参照する。'
     tags: [topic:モック, topic:目次]
   - path: refs/969/index.md
     visibility: internal
-    description: '#969（狭い幅の目次を出すボタンと本文の最初の行の重なりを避ける配置の案）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「狭い幅の目次を出すボタンと本文の最初の行の重なりを避ける配置の案」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック, topic:目次]
   - path: refs/969/assets/mock.css
     visibility: internal
-    description: '#969 のモックが共通で読み込む素材: 狭い幅の目次を出すボタンと本文の重なりを避ける配置の案（本文の上に高さを取る・右下へ移す・最初の行のみ避ける）の見本の規則で、複数のモックに有効になる外観を変える際に参照する。'
+    description: '狭い幅の目次のモックが共通で読み込む素材: 狭い幅の目次を出すボタンと本文の重なりを避ける配置の案（本文の上に高さを取る・右下へ移す・最初の行のみ避ける）の見本の規則で、複数のモックに有効になる外観を変える際に参照する。'
     tags: [topic:モック, topic:目次, tool:css]
   - path: refs/824/index.md
     visibility: internal
-    description: '#824（表の列の中身のはみ出しの修正後・スマホ幅のテーブル設定のパネルの案 A・B）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「表の列の中身のはみ出しの修正後・スマホ幅のテーブル設定のパネルの案 A・B」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/830/assets/tabs.css
     visibility: internal
-    description: '#830 のモックが共通で読み込む素材: タブ名の並びを折り返さず、スクロールバーを出さずに並びの中で横にスクロールさせ、下の線を内側の影で引く規則と、残りのタブがある側の端に出すボタン（‹・›）の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'タブ名の横スクロールのモックが共通で読み込む素材: タブ名の並びを折り返さず、スクロールバーを出さずに横スクロールさせる規則と、端に出すボタンの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:タブ, tool:css]
   - path: refs/830/assets/tabs.js
     visibility: internal
-    description: '#830 のモックが共通で読み込む素材: 選んだタブのボタンを並びの見える範囲へ入れる処理と、残りのタブがある側の端にボタン（‹・›）を出して押すと並びを動かす処理（実装の tabs.interact.ts のモック）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'タブ名の横スクロールのモックが共通で読み込む素材: 選んだタブを並びの見える範囲へ入れる処理と、残りのタブがある側の端のボタンで並びを動かす処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:タブ]
   - path: refs/830/index.md
     visibility: internal
-    description: '#830（タブ名の並びを横幅に入りきらないときに折り返さず横スクロールにし、選んだタブを見える位置へ移す）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「タブ名の並びを横幅に入りきらないときに折り返さず横スクロールにし、選んだタブを見える位置へ移す」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
   - path: refs/824/assets/table-samples.js
     visibility: internal
-    description: '#824 のモックが共通で読み込む素材: スマホの幅で開いたテーブル設定のパネルの、12 列分の列の一覧を組み、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列のはみ出しのモックが共通で読み込む素材: スマホの幅で開いたテーブル設定のパネルの、12 列分の列の一覧を組み、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:表]
   - path: refs/824/assets/table.css
     visibility: internal
-    description: '#824 のモックが共通で読み込む素材: 列の中身のはみ出しの今と修正後の規則と、スマホの幅のテーブル設定のパネルの案 A・B の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列のはみ出しのモックが共通で読み込む素材: 列の中身のはみ出しの今と修正後の規則と、スマホの幅のテーブル設定のパネルの案 A・B の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:表]
   - path: refs/811/index.md
     visibility: internal
-    description: '#811（表の列の幅のつまみの押せる範囲 24px・列の並べ替えのドラッグしない操作・表の高さを増やさない操作のバーの案）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「表の列の幅のつまみの押せる範囲 24px・列の並べ替えのドラッグしない操作・表の高さを増やさない操作のバーの案」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/811/assets/drag-alt.js
     visibility: internal
-    description: '#811 のモックが共通で読み込む素材: テーブル設定の列の並べ替えのつまみに、つまみを押して開く前へ移す・後ろへ移すのメニューを付け、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列の幅のつまみのモックが共通で読み込む素材: テーブル設定の列の並べ替えのつまみに、つまみを押して開く前へ移す・後ろへ移すのメニューを付け、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:表]
   - path: refs/811/assets/table-samples.js
     visibility: internal
-    description: '#811 のモックが共通で読み込む素材: 押せる範囲を 24px にしたつまみの表の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列の幅のつまみのモックが共通で読み込む素材: 押せる範囲を 24px にしたつまみの表の定義の見本で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:表]
   - path: refs/811/assets/table.css
     visibility: internal
-    description: '#811 のモックが共通で読み込む素材: 列の幅のつまみの押せる範囲を 24px にする規則と、列の移動のメニュー・表の操作のバーの案 A・B の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '列の幅のつまみのモックが共通で読み込む素材: 列の幅のつまみの押せる範囲を 24px にする規則と、列の移動のメニュー・表の操作のバーの案 A・B の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:表]
   - path: refs/809/index.md
     visibility: internal
-    description: '#809（図の枠のリサイズハンドルの 24px の帯・部品『media』のモックのライトボックスのボタン）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「図の枠のリサイズハンドルの 24px の帯・部品『media』のモックのライトボックスのボタン」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/805/index.md
     visibility: internal
-    description: '#805（埋め込んだ動画に比率を保つリサイズハンドルを付ける）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「埋め込んだ動画に比率を保つリサイズハンドルを付ける」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/805/assets/media-resize.css
     visibility: internal
-    description: '#805 のモックが共通で読み込む素材: 動画のリサイズハンドル（案 A の右下の外側・案 B の右上に重ねる）の規則で、複数のモックに有効になる外観を変える際に参照する。'
+    description: '動画の大きさのモックが共通で読み込む素材: 動画のリサイズハンドル（案 A の右下の外側・案 B の右上に重ねる）の規則で、複数のモックに有効になる外観を変える際に参照する。'
     tags: [topic:モック, topic:動画, tool:css]
   - path: refs/805/assets/media-resize.js
     visibility: internal
-    description: '#805 のモックが共通で読み込む素材: 動画のリサイズハンドルのドラッグ・上下キー・ダブルクリックと、同じタブの中での幅の保持で、複数のモックに有効になる動きを変える際に参照する。'
+    description: '動画の大きさのモックが共通で読み込む素材: 動画のリサイズハンドルのドラッグ・上下キー・ダブルクリックと、同じタブの中での幅の保持で、複数のモックに有効になる動きを変える際に参照する。'
     tags: [topic:モック, topic:動画, tool:javascript]
   - path: refs/801/index.md
     visibility: internal
-    description: '#801（表のセルの中の動画・音声をモーダルで再生する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「表のセルの中の動画・音声をモーダルで再生する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/801/assets/media-modal.css
     visibility: internal
-    description: '#801 のモックが共通で読み込む素材: 動画・音声のその場に出すもの（ラベルのボタン・サムネイル）と再生のダイアログの規則で、複数のモックに有効になる外観を変える際に参照する。'
+    description: '表の動画の再生のモックが共通で読み込む素材: 動画・音声のその場に出すもの（ラベルのボタン・サムネイル）と再生のダイアログの規則で、複数のモックに有効になる外観を変える際に参照する。'
     tags: [topic:モック, topic:動画, tool:css]
   - path: refs/801/assets/media-modal-print.css
     visibility: internal
-    description: '#801 のモックが共通で読み込む素材: 動画・音声のその場に出すものと再生のダイアログの印刷の規則で、複数のモックに有効になる印刷の外観を変える際に参照する。'
+    description: '表の動画の再生のモックが共通で読み込む素材: 動画・音声のその場に出すものと再生のダイアログの印刷の規則で、複数のモックに有効になる印刷の外観を変える際に参照する。'
     tags: [topic:モック, topic:印刷, tool:css]
   - path: refs/801/assets/media-modal.js
     visibility: internal
-    description: '#801 のモックが共通で読み込む素材: その場に出すものを押したときの再生のダイアログの開閉と、閉じたときの再生の停止とフォーカスの戻しで、複数のモックに有効になる動きを変える際に参照する。'
+    description: '表の動画の再生のモックが共通で読み込む素材: その場に出すものを押したときの再生のダイアログの開閉と、閉じたときの再生の停止とフォーカスの戻しで、複数のモックに有効になる動きを変える際に参照する。'
     tags: [topic:モック, topic:動画, tool:javascript]
   - path: refs/839/index.md
     visibility: internal
-    description: '#839（表・ビュー・map・コメントのカスタム要素の改善）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「表・ビュー・map・コメントのカスタム要素の改善」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/839/assets/mock.css
     visibility: internal
-    description: '#839 のモックの規則: 配布物の CSS の上に、カタログの並びと、まだ部品に無い状態（コメントの一覧・行のキーの入力・行ごとの指定・配列の値の列・ビューのカードの中身・map の Raw）を重ね、このモックの外観を変える際に参照する。'
+    description: 'カスタム要素の改善のモックの規則: 配布物の CSS の上に、カタログの並びと、コメントの一覧・行ごとの指定・map の Raw など、まだ部品に無い状態を重ね、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:表, topic:コメント]
   - path: refs/839/assets/table-scene.js
     visibility: internal
-    description: '#839 のモックの動き: 配布物が登録した <mdmark-table> を描き、行ごとの指定・行へのフォーカス・行のキーの入力・配列の値の列・入力欄の列をモックだけの要素で重ね、このモックの動きを変える際に参照する。'
+    description: 'カスタム要素の改善のモックの動き: 配布物が登録した <mdmark-table> を描き、行ごとの指定・行へのフォーカス・行のキーの入力・配列の値の列・入力欄の列をモックだけの要素で重ね、このモックの動きを変える際に参照する。'
     tags: [topic:モック, topic:表]
   - path: refs/940/index.md
     visibility: internal
-    description: '#940（表のカスタム要素のページネーション）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「表のカスタム要素のページネーション」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/940/assets/mock.css
     visibility: internal
-    description: '#940 のモックの規則: 表の下のページの操作（件数と範囲・前へ・ページ番号・次へ）の案 A・B と、狭い幅のアイコンだけのボタンとツールチップで、このモックの外観を変える際に参照する。'
+    description: '表のページ分けのモックの規則: 表の下のページの操作（件数と範囲・前へ・ページ番号・次へ）の案 A・B と、狭い幅のアイコンだけのボタンとツールチップで、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:表, topic:ページネーション, tool:css]
   - path: refs/940/assets/pager-scene.js
     visibility: internal
-    description: '#940 のモックの動き: 配布物が登録した <mdmark-table> に 1 ページ分の行を指定し、表の下のページの操作を重ねて前へ・次へで動かし、データの量の場面（長い・多い・上限を超える・空）を URL のクエリで選び、このモックの動きを変える際に参照する。'
+    description: '表のページ分けのモックの動き: 配布物の表のカスタム要素に 1 ページ分の行を指定し、表の下のページの操作を重ね、データの量の場面を URL で選び、このモックの動きを変える際に参照する。'
     tags: [topic:モック, topic:表, topic:ページネーション, tool:javascript]
   - path: refs/866/index.md
     visibility: internal
-    description: '#866（カスタム要素への指定の追加と浮く部品・留まる部品の背景）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「カスタム要素への指定の追加と浮く部品・留まる部品の背景」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/866/assets/mock.css
     visibility: internal
-    description: '#866 のモックの規則: 配布物の CSS の上に、まだ部品に無い状態（コメントの一覧の差し込みと元に戻す行、ボードの 0 件の列・縦の並び・背景のドラッグ）を重ね、このモックの外観を変える際に参照する。'
+    description: 'カスタム要素の指定のモックの規則: 配布物の CSS の上に、まだ部品に無い状態（コメントの一覧の差し込みと元に戻す行、ボードの 0 件の列・縦の並び・背景のドラッグ）を重ね、このモックの外観を変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/866/assets/comment-list-scene.js
     visibility: internal
-    description: '#866 のモックの動き: 配布物の <mdmark-comment-list> で一覧を描き、行の差し込み・本文の差し替え・アプリの入力欄・元に戻す行・文書と選んだ文字を持たないコメントのまとまりをモックだけの要素で重ね、このモックの動きを変える際に参照する。'
+    description: 'カスタム要素の指定のモックの動き: 配布物のコメントの一覧のカスタム要素で一覧を描き、行の差し込み・本文の差し替え・アプリの入力欄などをモックの要素で重ね、このモックの動きを変える際に参照する。'
     tags: [topic:モック, topic:コメント]
   - path: refs/866/assets/view-scene.js
     visibility: internal
-    description: '#866 のモックの動き: 配布物の <mdmark-view> でボードを描き、列の並び・0 件の列・切り替えを出さない指定・縦の並び・背景のドラッグをモックだけの要素で重ね、このモックの動きを変える際に参照する。'
+    description: 'カスタム要素の指定のモックの動き: 配布物の <mdmark-view> でボードを描き、列の並び・0 件の列・切り替えを出さない指定・縦の並び・背景のドラッグをモックだけの要素で重ね、このモックの動きを変える際に参照する。'
     tags: [topic:モック, topic:ビュー]
   - path: refs/867/index.md
     visibility: internal
-    description: '#867（コメントの一覧のカスタム要素のコメントごとの場所と引用を切る行数）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「コメントの一覧のカスタム要素のコメントごとの場所と引用を切る行数」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/867/assets/mock.css
     visibility: internal
-    description: '#867 のモックの規則: 配布物の CSS の上に、まだ部品に無いコメントごとの場所（案 A・案 B）と引用を切る行数、箇所へ移るボタンの名前の確認の表示を重ね、このモックの外観を変える際に参照する。'
+    description: 'コメントの一覧のモックの規則: 配布物の CSS の上に、まだ部品に無いコメントごとの場所（案 A・案 B）と引用を切る行数、箇所へ移るボタンの名前の確認の表示を重ね、このモックの外観を変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/867/assets/comment-list-scene.js
     visibility: internal
-    description: '#867 のモックの動き: 配布物の <mdmark-comment-list> で一覧を描き、コメントごとの場所・引用を切る行数・箇所へ移るボタンの名前・指定の誤りの通知をモックだけの要素で重ね、このモックの動きを変える際に参照する。'
+    description: 'コメントの一覧のモックの動き: 配布物の <mdmark-comment-list> で一覧を描き、コメントごとの場所・引用を切る行数・箇所へ移るボタンの名前・指定の誤りの通知をモックだけの要素で重ね、このモックの動きを変える際に参照する。'
     tags: [topic:モック, topic:コメント]
   - path: components/mdmark-comment-list/index.html
     visibility: internal
-    description: '部品『コメントの一覧』のモック: アプリの画面が文書をまたいだコメントを指定して描くコメントの一覧のカスタム要素の、通常・選択・本文の修正中・空・長い値・狭い幅と、行の頭と本文の下のアプリの要素の差し込み・アプリの入力欄で受ける修正・元に戻す行・文書と選んだ文字を持たないコメントのまとまり（一覧の先頭・見出しを指定しないとき・長い見出し・多いとき）・コメントごとの場所と引用を切る行数（場所の配置の案・箇所へ移るボタンの名前・修正中・長い場所・指定の誤り）を並べ、コメントの一覧の見せ方を決める際に参照する。'
+    description: '部品『コメントの一覧』のモック: アプリの画面が指定したコメントの一覧の、通常・選択・修正中・空・長い値の状態と、アプリの要素の差し込みを並べ、コメントの一覧の見せ方を決める際に参照する。'
     tags: [topic:モック, topic:コメント]
   - path: components/mdmark-view/index.html
     visibility: internal
-    description: '部品『ビュー』のモック: アプリの画面が <mdmark-view> に指定したカードの中身の描き方と選択中の項目のボード表示と、列の並びと 0 件の列の文言・切り替えと絞り込みを出さないボード・狭い幅の縦の並び・背景のドラッグを並べ、ビューのカスタム要素の見せ方を決める際に参照する。'
+    description: '部品『ビュー』のモック: アプリの画面が指定したカードの中身と選択中の項目のボード表示と、0 件の列・狭い幅の縦の並びなどを並べ、ビューのカスタム要素の見せ方を決める際に参照する。'
     tags: [topic:モック, topic:ビュー]
   - path: components/mdmark-map/index.html
     visibility: internal
@@ -1606,347 +1606,347 @@ files:
     tags: [topic:モック, topic:図]
   - path: refs/795/index.md
     visibility: internal
-    description: '#795（アプリの画面で使用する表のカスタム要素）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「アプリの画面で使用する表のカスタム要素」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/795/assets/mock.css
     visibility: internal
-    description: '#795 のモックの規則: 配布物の CSS の上に、カタログの並びと、まだ表の部品に無い状態（押せる行・セルの編集・行の追加）を重ね、このモックの外観を変える際に参照する。'
+    description: '表のカスタム要素のモックの規則: 配布物の CSS の上に、カタログの並びと、まだ表の部品に無い状態（押せる行・セルの編集・行の追加）を重ね、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:表]
   - path: refs/795/assets/scene.js
     visibility: internal
-    description: '#795 のモックの動き: 配布物の mount でアプリの一覧の表を状態ごとの場所に描き、押せる行・セルの編集・行の追加・誤りの通知をモックだけの要素で重ね、このモックの動きを変える際に参照する。'
+    description: '表のカスタム要素のモックの動き: 配布物の mount でアプリの一覧の表を状態ごとの場所に描き、押せる行・セルの編集・行の追加・誤りの通知をモックだけの要素で重ね、このモックの動きを変える際に参照する。'
     tags: [topic:モック, topic:表]
   - path: components/mdmark-table/index.html
     visibility: internal
-    description: '部品『表』のモック: アプリの画面が <mdmark-table> に列の定義と行のデータを指定して描いた表の、通常・押せる行・セルの編集の案 A（部品が入力欄を描く）と案 B（アプリが描く）・行の追加・セルの中身の差し替え・データの誤り・表の下のページの操作の案 A と案 B の状態を並べ、表のカスタム要素の見せ方を決める際に参照する。'
+    description: '部品『表』のモック: アプリの画面が列の定義と行のデータを指定した表の、押せる行・セルの編集の案・行の追加・ページの操作の案を並べ、表のカスタム要素の見せ方を決める際に参照する。'
     tags: [topic:モック, topic:表]
   - path: refs/924/index.md
     visibility: internal
-    description: '#924（マインドマップの左起点の配置と項目の中の開閉のボタン）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「マインドマップの左起点の配置と項目の中の開閉のボタン」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/924/assets/mindmap-tidy.js
     visibility: internal
-    description: '#924 のモックのマインドマップ: #649 のモックの処理から中へ入るを除き、根を左端に配置する配置の案 A・B と根を中央に配置する配置を切り替え、開閉のボタンを項目の枠線の内側に配置する処理で、このモックの振る舞いを変える際に参照する。'
+    description: '左起点のマインドマップのモックのマインドマップ: 根を左端に配置する案と中央に配置する配置を切り替え、開閉のボタンを項目の枠線の内側に配置する処理で、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック]
   - path: refs/924/assets/mindmap-tidy.css
     visibility: internal
-    description: '#924 のモックの規則: #649 のマインドマップの規則の上に、項目の枠線の内側の開閉のボタンと閉じた項目の子孫の数のバッジを重ね、このモックの外観を変える際に参照する。'
+    description: '左起点のマインドマップのモックの規則: 既存のマインドマップの規則の上に、項目の枠線の内側の開閉のボタンと閉じた項目の子孫の数のバッジを重ね、このモックの外観を変える際に参照する。'
     tags: [topic:モック]
   - path: refs/915/index.md
     visibility: internal
-    description: '#915（map の図のアイコンと分岐のノード、右側の目次のピン止めの位置）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map の図のアイコンと分岐のノード、右側の目次のピン止めの位置」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/915/assets/mock.css
     visibility: internal
-    description: '#915 のモックの規則: 配布物の CSS の上に、map のノードの画像・円柱・分岐の形状の案と、右側の目次のピン止めの位置の画面の見本を重ね、このモックの外観を変える際に参照する。'
+    description: 'map のアイコンのモックの規則: 配布物の CSS の上に、map のノードの画像・円柱・分岐の形状の案と、右側の目次のピン止めの位置の画面の見本を重ね、このモックの外観を変える際に参照する。'
     tags: [topic:モック]
   - path: refs/792/index.md
     visibility: internal
-    description: '#792（左右に並べる差分と箇条書きの記号の位置、狭い幅の右側の目次のバーの見せ方）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「左右に並べる差分と箇条書きの記号の位置、狭い幅の右側の目次のバーの見せ方」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/792/assets/mock.css
     visibility: internal
-    description: '#792 のモックの規則: 配布物の CSS の上に、カタログの並び・左右に並べる差分の 2 列・スマートフォンの幅の見本と目次のバーの案を重ね、このモックの外観を変える際に参照する。'
+    description: '左右に並べる差分のモックの規則: 配布物の CSS の上に、カタログの並び・左右に並べる差分の 2 列・スマートフォンの幅の見本と目次のバーの案を重ね、このモックの外観を変える際に参照する。'
     tags: [topic:モック]
   - path: components/map-wire-label/index.html
     visibility: internal
-    description: '部品『mapの構成図』のモック: 線の上の文字の今の設定（記載方法・位置・大きさ・折り返し・色）の一覧と、線より長い文字の今の見た目・案 A（線の横に置く）・案 B（線の長さで折り返す）・案 C（ノードの間を文字の幅まで広げる）を、横と縦の構成図とブロック図で並べ、線の上の文字の見せ方を決める際に参照する。'
+    description: '部品『mapの構成図』のモック: 線の上の文字の今の設定の一覧と、線より長い文字の今の見た目と案を、横と縦の構成図とブロック図で並べ、線の上の文字の見せ方を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/map-wire-packet/index.html
     visibility: internal
-    description: '部品『mapの構成図』のモック: データの印の大きさと、線ごとの形状・色の変え方（今の見た目・案 A の形状・案 B の色・案 C の形状と色）、塗り方の案 5 つ、色合いの案 5 つ、色を指定したノードがある図の出発点のノードの色と灰色、線の文字とノードの下を通す重なりを、SVG で並べ、データの印の見た目を決める際に参照する。'
+    description: '部品『mapの構成図』のモック: データの印の大きさ・形状・色の変え方・塗り方・色合いの案と、線の文字やノードとの重なりを並べ、データの印の見た目を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/782/index.md
     visibility: internal
-    description: '#782（map の図の線を動かした後の経路と、線の上の文字の見せ方）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map の図の線を動かした後の経路と、線の上の文字の見せ方」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/782/assets/mock.css
     visibility: internal
-    description: '#782 のモックの規則: 配布物の CSS の上に、カタログの並び・今の決まりと設定の一覧の表・案を並べる格子を重ね、このモックの外観を変える際に参照する。'
+    description: 'map の線の経路のモックの規則: 配布物の CSS の上に、カタログの並び・今の決まりと設定の一覧の表・案を並べる格子を重ね、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/782/assets/mock.js
     visibility: internal
-    description: '#782 のモック: 配布物の mount で map の図を描き、線の上の文字を線の横に置く案と線の長さで折り返す案だけを重ね、このモックの振る舞いを変える際に参照する。'
+    description: 'map の線の経路のモック: 配布物の mount で map の図を描き、線の上の文字を線の横に置く案と線の長さで折り返す案だけを重ね、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/820/index.md
     visibility: internal
-    description: '#820（音声の再生バーの見切れ・コードブロックの折り返しの切り替え・map の図とライトボックスのドラッグしない操作）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「音声の再生バーの見切れ・コードブロックの折り返しの切り替え・map の図とライトボックスのドラッグしない操作」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/820/assets/mock.css
     visibility: internal
-    description: '#820 のモックの規則: 配布物の CSS の上に、折り返しのトグルボタン・移動のボタンとメニュー・音声の測定の表を重ね、このモックの外観を変える際に参照する。'
+    description: '音声バーと折り返しのモックの規則: 配布物の CSS の上に、折り返しのトグルボタン・移動のボタンとメニュー・音声の測定の表を重ね、このモックの外観を変える際に参照する。'
     tags: [topic:モック]
   - path: refs/820/assets/mock.js
     visibility: internal
-    description: '#820 のモック: 配布物の mount で部品を描き、折り返しのトグルボタン・map の図とライトボックスの移動のボタンとメニュー（既存のキーの操作を送信する）・音声の再生バーの測定だけを重ね、このモックの振る舞いを変える際に参照する。'
+    description: '音声バーと折り返しのモック: 配布物で部品を描き、折り返しのトグルボタン・map の図とライトボックスの移動のボタン・音声の再生バーの測定を重ね、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック]
   - path: refs/772/index.md
     visibility: internal
-    description: '#772（map の図の文字・同じ辺の線の端・マインドマップの項目の見た目と選び方）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map の図の文字・同じ辺の線の端・マインドマップの項目の見た目と選び方」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/772/assets/mock.css
     visibility: internal
-    description: '#772 のモックの規則: 配布物の CSS の上に、map の図の文字の大きさと太さの案と、マインドマップの項目の枠線・文字・ポインターを重ねたときと選んだときの面を重ね、このモックの外観を変える際に参照する。'
+    description: 'map の文字と項目のモックの規則: 配布物の CSS の上に、map の図の文字の大きさと太さの案と、マインドマップの項目の枠線・文字・ポインターを重ねたときと選んだときの面を重ね、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/772/assets/mock.js
     visibility: internal
-    description: '#772 のモック: 配布物の mount で map の図を描き、同じ点に集まった線の端を辺に沿ってずらす処理と、マインドマップの名前の文字の上で項目を選ぶ処理だけを重ね、このモックの振る舞いを変える際に参照する。'
+    description: 'map の文字と項目のモック: 配布物の mount で map の図を描き、同じ点に集まった線の端を辺に沿ってずらす処理と、マインドマップの名前の文字の上で項目を選ぶ処理だけを重ね、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/763/index.md
     visibility: internal
-    description: '#763（ER 図・クラス図の開閉のボタン・ER 図の 1 対多の向き・グループの角のドラッグでの大きさの変更）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「ER 図・クラス図の開閉のボタン・ER 図の 1 対多の向き・グループの角のドラッグでの大きさの変更」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/763/assets/mock.css
     visibility: internal
-    description: '#763 のモックの規則: 配布物の CSS の上に、ER 図・クラス図の開閉のボタンを枠線の無い山形にする見た目と、グループの右下の角のハンドルの見た目（常に出す・ポインターを重ねたときだけ出す）を重ね、このモックの外観を変える際に参照する。'
+    description: '図の開閉と大きさのモックの規則: 配布物の CSS の上に、枠線の無い山形の開閉のボタンと、グループの右下の角のハンドルの見た目を重ね、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/763/assets/mock.js
     visibility: internal
-    description: '#763 のモック: 配布物の mount で map の図を描き、開閉のボタンのアイコン・ER 図のデータの印の向き・グループの角のハンドルのドラッグとキーの操作だけを重ねる処理で、このモックの振る舞いを変える際に参照する。'
+    description: '図の開閉と大きさのモック: 配布物の mount で map の図を描き、開閉のボタンのアイコン・ER 図のデータの印の向き・グループの角のハンドルのドラッグとキーの操作だけを重ねる処理で、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/735/index.md
     visibility: internal
-    description: '#735（はみ出す表の既定をピン止めなしにする・差分のブロックでフロントマターの変更を示す）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「はみ出す表の既定をピン止めなしにする・差分のブロックでフロントマターの変更を示す」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/735/assets/table-samples.js
     visibility: internal
-    description: '#735 のモックの見本: #283 の表の見本と同じ列と行で、はみ出す表の既定（どの列も留めない）の表の定義で、このモックの表の見本を変える際に参照する。'
+    description: 'はみ出す表の既定のモックの見本: 表のピン止めの表の見本と同じ列と行で、はみ出す表の既定（どの列も留めない）の表の定義で、このモックの表の見本を変える際に参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: refs/735/assets/table.css
     visibility: internal
-    description: '#735 のモックの規則: 既定の表の見本で、ポインターを乗せられる端末では押していないピン止めを見出しにポインターかフォーカスがある間だけ見せ、このモックの表のピン止めの見せ方を変える際に参照する。'
+    description: 'はみ出す表の既定のモックの規則: 既定の表の見本で、ポインターを乗せられる端末では押していないピン止めを見出しにポインターかフォーカスがある間だけ見せ、このモックの表のピン止めの見せ方を変える際に参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: refs/709/index.md
     visibility: internal
-    description: '#709（map の手順の再生で倍率を変えない・言語が markdown のコードブロックでソースと描いた結果を切り替える）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map の手順の再生で倍率を変えない・言語が markdown のコードブロックでソースと描いた結果を切り替える」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/709/assets/markdown-preview.js
     visibility: internal
-    description: '#709 のモックの見本: 配布物の mount で言語 markdown のコードブロックを描き、既定で描いた結果を出して帯に Raw のボタンを差し込み、言語・タイトル・マーカー・機能・幅ごとに並べる処理で、このモックの見本の中身を変える際に参照する。'
+    description: 'map の倍率と Markdown の表示のモックの見本: 言語 markdown のコードブロックを描いた結果で出し、帯に Raw のボタンを差し込み、言語・機能・幅ごとに並べる処理で、このモックの見本の中身を変える際に参照する。'
     tags: [topic:モック, topic:ボタン, topic:コードブロック]
   - path: refs/709/assets/markdown-preview.css
     visibility: internal
-    description: '#709 のモックの案の外観: コードブロックの帯の Raw のボタンと描いた結果の入れ物の規則で、このモックのボタンの外観を変える際に参照する。'
+    description: 'map の倍率と Markdown の表示のモックの案の外観: コードブロックの帯の Raw のボタンと描いた結果の入れ物の規則で、このモックのボタンの外観を変える際に参照する。'
     tags: [topic:モック, topic:ボタン, topic:コードブロック]
   - path: components/markdown-preview/index.html
     visibility: internal
-    description: '部品『markdown-preview』のモック: 言語 markdown・md のコードブロックを既定で描いた結果にし、帯の Raw のボタンで元の Markdown に切り替える見え方（押す前・ホバー・フォーカス・押した後、言語・タイトル・マーカーで既定を元の Markdown にしたブロック・コピー・機能をオフにした文書・狭い幅）で、部品の外観や状態を決める際に参照する。'
+    description: '部品『markdown-preview』のモック: 言語 markdown のコードブロックを描いた結果で出し、帯の Raw のボタンで元の Markdown に切り替える見え方で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:ボタン, topic:コードブロック]
   - path: refs/707/assets/dim-contrast.css
     visibility: internal
-    description: '#707 のモックの薄め方の案 A・B の規則: 案の囲みの中だけで、map の図の map-dim・map-focus・map-faded の要素の文字のコントラストを保ち、このモックの外観を変える際に参照する。'
+    description: 'map の薄い文字のモックの薄め方の案 A・B の規則: 案の囲みの中だけで、map の図の map-dim・map-focus・map-faded の要素の文字のコントラストを保ち、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/707/index.md
     visibility: internal
-    description: '#707（map の図で薄くした要素の文字のコントラスト・表の列の幅のつまみの ARIA の値）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map の図で薄くした要素の文字のコントラスト・表の列の幅のつまみの ARIA の値」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: components/map-c4-dynamic-play/index.html
     visibility: internal
-    description: '部品『map-c4-dynamic-play』のモック: map の C4Dynamic の番号つきの関係を番号の順に再生の帯で再生する実演と、始める前・説明を持つ関係・閉じた境界の中の要素・両向きの関係・案内の手順を持つ図・帯を出さないコンテナ図・狭い幅で、部品の外観や状態を決める際に参照する。'
+    description: '部品『map-c4-dynamic-play』のモック: map の C4Dynamic の関係を番号の順に再生する実演と、始める前・説明を持つ関係・帯を出さない図・狭い幅で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/677/assets/c4-dynamic-play.js
     visibility: internal
-    description: '#677 のモックの C4Dynamic の再生: 番号つきの関係を番号の順の手順にし、#660 の再生の帯で選んだ関係の線と両端の要素のほかを薄くしてその線だけにデータのマーカーを流す処理と見本の Mermaid・補足で、このモックの振る舞いを変える際に参照する。'
+    description: 'C4Dynamic の再生のモックの C4Dynamic の再生: 番号つきの関係を順の手順にし、選んだ関係の線と両端の要素のほかを薄くして、線にデータのマーカーを流す処理で、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/700/index.md
     visibility: internal
-    description: '#700（mdmark の文書を MCP・CLI・ビュワーのボタンで純粋な Markdown に書き出す）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「mdmark の文書を MCP・CLI・ビュワーのボタンで純粋な Markdown に書き出す」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/700/assets/markdown-export.js
     visibility: internal
-    description: '#700 のモックの見本: Markdown のコピーとエクスポートのボタンを、右側の目次の頭に配置する案ごとに状態と頭の並びで並べる処理で、このモックの見本の中身を変える際に参照する。'
+    description: 'Markdown の書き出しのモックの見本: Markdown のコピーとエクスポートのボタンを、右側の目次の頭に配置する案ごとに状態と頭の並びで並べる処理で、このモックの見本の中身を変える際に参照する。'
     tags: [topic:モック, topic:ボタン]
   - path: refs/700/assets/markdown-export.css
     visibility: internal
-    description: '#700 のモックの案の外観: Markdown のコピーとエクスポートのボタン・メニュー・コピーした後の通知の規則で、このモックのボタンの外観を変える際に参照する。'
+    description: 'Markdown の書き出しのモックの案の外観: Markdown のコピーとエクスポートのボタン・メニュー・コピーした後の通知の規則で、このモックのボタンの外観を変える際に参照する。'
     tags: [topic:モック, topic:ボタン]
   - path: components/markdown-export/index.html
     visibility: internal
-    description: '部品『markdown-export』のモック: Markdown のコピーとエクスポートのボタンを右側の目次の頭に配置する案と 1 つのメニューのボタンの案の、ボタンの状態・頭の並び・コピーした後とコピーできなかったときの表示で、部品の外観や状態を決める際に参照する。'
+    description: '部品『markdown-export』のモック: Markdown のコピーとエクスポートのボタンを目次の頭に並べる案と 1 つのメニューにする案の、状態と結果の表示で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:ボタン]
   - path: refs/700/assets/markdown-export-parts.js
     visibility: internal
-    description: '#700 のモックで共有する部品: Markdown のコピーとエクスポートのボタン・文言・コピーした後の通知・コピーできなかったときのパネルで、このモックのボタンや文言を変える際に参照する。'
+    description: 'Markdown の書き出しのモックで共有する部品: Markdown のコピーとエクスポートのボタン・文言・コピーした後の通知・コピーできなかったときのパネルで、このモックのボタンや文言を変える際に参照する。'
     tags: [topic:モック, topic:ボタン]
   - path: refs/700/assets/rendered.js
     visibility: internal
-    description: '#700 のモックの見本: 配布物の mount で文書を画面いっぱいに描き、右側の目次の頭に Markdown のボタンを差し込む処理で、画面の幅による目次の出し方とボタンの並びを変える際に参照する。'
+    description: 'Markdown の書き出しのモックの見本: 配布物の mount で文書を画面いっぱいに描き、右側の目次の頭に Markdown のボタンを差し込む処理で、画面の幅による目次の出し方とボタンの並びを変える際に参照する。'
     tags: [topic:モック, topic:ボタン]
   - path: components/markdown-export/rendered.html
     visibility: internal
-    description: '部品『markdown-export』のモックの、配布物の mount で描いた文書: 狭い幅の帯と 48rem 以上の右端の線で、右側の目次の頭に Markdown のボタンを並べた場面で、画面の幅によるボタンの見え方を確認する際に参照する。'
+    description: 部品『markdown-export』のモックの、狭い幅の帯と右端の線の場面で、右側の目次の頭に Markdown のボタンを並べた文書で、画面の幅によるボタンの見え方を確認する際に参照する。
     tags: [topic:モック, topic:ボタン]
   - path: refs/677/index.md
     visibility: internal
-    description: '#677（map の C4Dynamic の関係の再生）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map の C4Dynamic の関係の再生」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/673/assets/plain-table.js
     visibility: internal
-    description: '#673 のモックの見本: マーカーの無い表を今の機能と、並べ替えを加え押したピンを色の付いた塗りにした案で並べ、配布物の mount で描く処理で、このモックの表の中身を変える際に参照する。'
+    description: 'マーカーの無い表のモックの見本: マーカーの無い表を今の機能と、並べ替えを加え押したピンを色の付いた塗りにした案で並べ、配布物の mount で描く処理で、このモックの表の中身を変える際に参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: refs/673/assets/plain-table.css
     visibility: internal
-    description: '#673 のモックの案の押したピンの外観: 枠線と地を付けず、リンクの色で塗ったピンにする上書きで、このモックの押したピンの外観を変える際に参照する。'
+    description: 'マーカーの無い表のモックの案の押したピンの外観: 枠線と地を付けず、リンクの色で塗ったピンにする上書きで、このモックの押したピンの外観を変える際に参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: refs/673/index.md
     visibility: internal
-    description: '#673（マーカーの無い表など、図以外の記法にも記法が無くても付けられるビュワーの操作を付ける）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「マーカーの無い表など、図以外の記法にも記法が無くても付けられるビュワーの操作を付ける」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/740/assets/map-extra.js
     visibility: internal
-    description: '#740 のモックの map の図に追加する表示: 配布物の mount で描いた図の上に、計画した変更の色とバッジ・記載の警告・書き出すメニュー（PoC の foreignObject の方式で SVG・PNG をダウンロード）・一覧の表示を重ねる処理で、このモックの振る舞いを変える際に参照する。'
+    description: 'map の変更の表示のモックの map の図に追加する表示: 配布物で描いた図の上に、計画した変更の色とバッジ・記載の警告・書き出すメニュー・一覧の表示を重ねる処理で、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/740/assets/map-extra.css
     visibility: internal
-    description: '#740 のモックの map の図に追加する表示の規則: 変更のバッジ・計画した変更の枠線と線の色・書き出すメニュー・一覧の表示のツリーで、このモックの外観を変える際に参照する。'
+    description: 'map の変更の表示のモックの map の図に追加する表示の規則: 変更のバッジ・計画した変更の枠線と線の色・書き出すメニュー・一覧の表示のツリーで、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/740/index.md
     visibility: internal
-    description: '#740（map の計画した変更・図の書き出し・一覧の表示）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map の計画した変更・図の書き出し・一覧の表示」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/660/assets/band.js
     visibility: internal
-    description: '#660 のモックの案内・再生の帯: 手順のバーとタイトル・説明の文だけを持つ帯の HTML と、区切りを押した手順の再生・バー以外を押した停止と、図をなめらかに移す実演の処理で、このモックの振る舞いを変える際に参照する。'
+    description: 'map の再生と C4 のモックの案内・再生の帯: 手順のバーとタイトル・説明の文だけを持つ帯の HTML と、区切りを押した手順の再生・バー以外を押した停止と、図をなめらかに移す実演の処理で、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/660/assets/band.css
     visibility: internal
-    description: '#660 のモックの案内・再生の帯の規則: 手順のバーの区切りの描き分けと塗り、タイトルと説明の文、実演の図の倍率と位置の移り方で、このモックの外観を変える際に参照する。'
+    description: 'map の再生と C4 のモックの案内・再生の帯の規則: 手順のバーの区切りの描き分けと塗り、タイトルと説明の文、実演の図の倍率と位置の移り方で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/660/assets/c4-kinds.js
     visibility: internal
-    description: '#660 のモックの C4 の 4 種類: C4Container・C4Component・C4Dynamic・C4Deployment の Mermaid を #596 の C4 図のモックの入力へ読み替え、種類と技術の行・配置先のノード・関係の番号・読めない行の書き方の警告を当てる処理で、このモックの振る舞いを変える際に参照する。'
+    description: 'map の再生と C4 のモックの C4 の 4 種類: C4 の 4 種類の Mermaid を C4 図の入力へ読み替え、技術の行・配置先のノード・関係の番号・記載の警告を適用する処理で、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/660/assets/c4-kinds.css
     visibility: internal
-    description: '#660 のモックの C4 の 4 種類の規則: 配置先のノードの実線の枠で、このモックの外観を変える際に参照する。'
+    description: 'map の再生と C4 のモックの C4 の 4 種類の規則: 配置先のノードの実線の枠で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/660/assets/samples.js
     visibility: internal
-    description: '#660 のモックの見本: C4Container・C4Component・C4Dynamic・C4Deployment の Mermaid と補足と、読めない行を持つ Mermaid で、このモックの図の中身を変える際に参照する。'
+    description: 'map の再生と C4 のモックの見本: C4 の 4 種類の Mermaid と補足と、読み取れない行を持つ Mermaid で、このモックの図の中身を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/660/index.md
     visibility: internal
-    description: '#660（map の順番の再生の手順のバー・なめらかな移動と、C4 の 4 種類）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map の順番の再生の手順のバー・なめらかな移動と、C4 の 4 種類」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/653/assets/axis-grid.js
     visibility: internal
-    description: '#653 のモックの軸と格子の配置の図: gantt・timeline・gitGraph・journey・block-beta の Mermaid と補足を読み、日付・記載順の軸か columns の格子に沿って、今のフロー図の部品の上に項目・section と入れ子のブロックの開閉と中へ入るボタン・選択と強調・再生の帯・書き方の警告を描く処理で、このモックの振る舞いを変える際に参照する。'
+    description: '軸と格子の図のモックの軸と格子の配置の図: ガントチャートなどの Mermaid を読み取り、軸か格子に沿って項目を配置し、開閉・選択・再生の帯・記載の警告を描く処理で、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/653/assets/axis-grid.css
     visibility: internal
-    description: '#653 のモックの軸と格子の配置の図の規則: ガントチャートの棒と日付の軸と今日の線・タイムラインの期間と出来事・Git グラフの線と commit の丸・ジャーニーの顔の印と人の丸・ブロック図の形状と線、section と入れ子の面と開閉のボタン、選択と薄くする表示、パンくずで、このモックの外観を変える際に参照する。'
+    description: '軸と格子の図のモックの軸と格子の配置の図の規則: ガントチャート・タイムライン・Git グラフ・ジャーニー・ブロック図の項目と軸、開閉のボタンと選択の表示で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/653/assets/samples.js
     visibility: internal
-    description: '#653 のモックの見本: ガントチャート・タイムライン・Git グラフ・ジャーニー・ブロック図の Mermaid と補足（説明・layout）と、読めない行を持つ Mermaid で、このモックの図の中身を変える際に参照する。'
+    description: '軸と格子の図のモックの見本: ガントチャート・タイムライン・Git グラフ・ジャーニー・ブロック図の Mermaid と補足（説明・layout）と、読めない行を持つ Mermaid で、このモックの図の中身を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/653/index.md
     visibility: internal
-    description: '#653（map で gantt・timeline・gitGraph・journey・block-beta を軸と格子に沿って描く）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map で gantt・timeline・gitGraph・journey・block-beta を軸と格子に沿って描く」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/649/assets/mindmap.js
     visibility: internal
-    description: '#649 のモックのマインドマップ: mindmap の Mermaid と補足を読み、根を中央に配置して枝を左右の外へ広げる木の配置で、今のフロー図の部品の上に項目の形状・枝の曲線・開閉と中へ入るボタン・選択と強調・案内の帯・書き方の警告を描く処理で、このモックの振る舞いを変える際に参照する。'
+    description: 'マインドマップのモックのマインドマップ: Mermaid と補足を読み取り、根を中央に配置して枝を左右へ広げ、開閉・選択と強調・案内の帯・記載の警告を描く処理で、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/649/assets/mindmap.css
     visibility: internal
-    description: '#649 のモックのマインドマップの規則: 項目の形状（四角・角丸・丸・バン・雲・六角形・下線）と枝の色・枝の曲線・開閉と中へ入るボタンの持ち手・選択と薄くする表示・中へ入ったときの道筋で、このモックの外観を変える際に参照する。'
+    description: 'マインドマップのモックのマインドマップの規則: 項目の形状（四角・角丸・丸・バン・雲・六角形・下線）と枝の色・枝の曲線・開閉と中へ入るボタンの持ち手・選択と薄くする表示・中へ入ったときの道筋で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/649/assets/samples.js
     visibility: internal
-    description: '#649 のモックの見本: マインドマップの Mermaid と補足（説明・layout・案内）と、読めない行を持つ Mermaid で、このモックの図の中身を変える際に参照する。'
+    description: 'マインドマップのモックの見本: マインドマップの Mermaid と補足（説明・layout・案内）と、読めない行を持つ Mermaid で、このモックの図の中身を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/649/index.md
     visibility: internal
-    description: '#649（map で mindmap を木の配置で描く）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map で mindmap を木の配置で描く」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/596/assets/class-arch-c4.js
     visibility: internal
-    description: '#596 のモックのクラス図・アーキテクチャ図・C4 図: classDiagram・architecture-beta・C4Context と補足を #445 の map の図の入力に読み替え、メンバーの行・関係の端の形・service のアイコン・辺の指定の線・要素の種類の行と説明を足す処理で、このモックの振る舞いを変える際に参照する。'
+    description: 'クラス図と C4 図のモックのクラス図・アーキテクチャ図・C4 図: 3 種類の Mermaid と補足を map の図の入力に読み替え、メンバーの行・関係の端・アイコンを追加する処理で、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/596/assets/class-arch-c4.css
     visibility: internal
-    description: '#596 のモックのクラス図・アーキテクチャ図・C4 図の規則: メンバーの区画と行・関係の端の形・junction の点・group のタイトルのアイコン・要素の説明と境界の破線・外部の要素の灰色で、このモックの外観を変える際に参照する。'
+    description: 'クラス図と C4 図のモックのクラス図・アーキテクチャ図・C4 図の規則: メンバーの区画と行・関係の端・junction の点・グループのアイコン・境界の破線・外部の要素の灰色で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/596/assets/samples.js
     visibility: internal
-    description: '#596 のモックの見本: クラス図・アーキテクチャ図・C4 図の Mermaid と補足（説明・配置の上書き）で、このモックの図の中身を変える際に参照する。'
+    description: 'クラス図と C4 図のモックの見本: クラス図・アーキテクチャ図・C4 図の Mermaid と補足（説明・配置の上書き）で、このモックの図の中身を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/596/index.md
     visibility: internal
-    description: '#596（map で classDiagram・architecture-beta・C4Context を描く）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map で classDiagram・architecture-beta・C4Context を描く」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/57/assets/catalog.css
     visibility: internal
-    description: '#57 のモックが共通で読み込む素材: 表の部品のカタログのモック専用の追加分: 開いたまま見せるメニューの配置方法と余白、URL の #ID を変える移る先のリンクで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表の機能の追加のモックが共通で読み込む素材: 表の部品のカタログのモック専用の追加分: 開いたまま見せるメニューの配置方法と余白、URL の #ID を変える移る先のリンクで、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/57/assets/table-tools-print.css
     visibility: internal
-    description: '#57 のモックが共通で読み込む素材: 表の機能の追加分の印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表の機能の追加のモックが共通で読み込む素材: 表の機能の追加分の印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーブル, topic:印刷, tool:css]
   - path: refs/57/assets/table-tools.css
     visibility: internal
     id: docs/mock/refs/57/assets/table-tools.css
-    description: '#57 のモックが共通で読み込む素材: 表の機能の追加分: 件数の表示・列の表示の切り替え・集計の行・表のコピー・行へのリンクで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表の機能の追加のモックが共通で読み込む素材: 表の機能の追加分: 件数の表示・列の表示の切り替え・集計の行・表のコピー・行へのリンクで、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーブル, tool:css]
   - path: refs/57/assets/table-tools.js
     visibility: internal
-    description: '#57 のモックが共通で読み込む素材: 表の機能の追加分の操作（実装の mount が付ける振る舞いのモック）: 件数の表示・列の表示の切り替え・集計の行・表のコピー・行へのリンクと、 モックだけの「印刷の見え方」の切り替えで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '表の機能の追加のモックが共通で読み込む素材: 件数の表示・列の表示の切り替え・集計・コピー・行へのリンクの操作と、印刷の見え方の切り替えで、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーブル, tool:javascript]
   - path: refs/57/index.md
     visibility: internal
-    description: '#57（拡張記法の表に件数の表示・列の表示の切り替え・集計の行・表のコピー・行へのリンクを追加する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「拡張記法の表に件数の表示・列の表示の切り替え・集計の行・表のコピー・行へのリンクを追加する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/65/assets/code-block-print.css
     visibility: internal
-    description: '#65 のモックが共通で読み込む素材: コードブロックの印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'コードの行のマーカーのモックが共通で読み込む素材: コードブロックの印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:印刷, topic:コードブロック, tool:css]
   - path: refs/65/assets/code-block.css
     visibility: internal
     id: docs/mock/refs/65/assets/code-block.css
-    description: '#65 のモックが共通で読み込む素材: コードブロックのタイトル・行番号・行の強調・コードの行のマーカーの規則（#65 で共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'コードの行のマーカーのモックが共通で読み込む素材: コードブロックのタイトル・行番号・行の強調・コードの行のマーカーの規則（共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:コードブロック, tool:css]
   - path: refs/65/assets/code-block.js
     visibility: internal
-    description: '#65 のモックが共通で読み込む素材: モックだけの「印刷の見え方」: 印刷の規則を画面にも当て、紙と同じく明るい配色にし、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'コードの行のマーカーのモックが共通で読み込む素材: モックだけの「印刷の見え方」: 印刷の規則を画面にも当て、紙と同じく明るい配色にし、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:コードブロック, tool:javascript]
   - path: refs/65/index.md
     visibility: internal
-    description: '#65（拡張記法でコードブロックのタイトル・行番号・行の強調とコードの行のマーカーを記載できるようにする）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「拡張記法でコードブロックのタイトル・行番号・行の強調とコードの行のマーカーを記載できるようにする」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/69/assets/preview.css
     visibility: internal
     id: docs/mock/refs/69/assets/preview.css
-    description: '#69 のモックが共通で読み込む素材: VS Code 拡張機能のプレビューのパネル: 拡張機能が描く状態の表示（読み込み中・描けない・設定ファイルを読み込めない帯）と、モックの VS Code の枠で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'VS Code のプレビューのモックが共通で読み込む素材: 拡張機能が描く状態の表示（読み込み中・描けない・設定ファイルを読み込めない帯）と、VS Code の枠の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/69/assets/preview.js
     visibility: internal
-    description: '#69 のモックが共通で読み込む素材: プレビューのパネルのモック: VS Code のテーマと場面を URL（?theme= / ?scene=）で切り替え（モックだけの仕組み）、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'VS Code のプレビューのモックが共通で読み込む素材: VS Code のテーマと場面を URL で切り替える、モックだけの処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/69/index.md
     visibility: internal
-    description: '#69（VS Code で mdmark のプレビューを出す拡張機能を作る）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「VS Code で mdmark のプレビューを出す拡張機能を作る」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/79/assets/avoided-term-print.css
     visibility: internal
-    description: '#79 のモックが共通で読み込む素材: やめた言い方の印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'やめた言い方のモックが共通で読み込む素材: やめた言い方の印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:印刷, topic:用語, tool:css]
   - path: refs/79/assets/avoided-term.css
     visibility: internal
     id: docs/mock/refs/79/assets/avoided-term.css
-    description: '#79 のモックが共通で読み込む素材: やめた言い方のマーカーと、代わりの用語のツールチップで、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'やめた言い方のモックが共通で読み込む素材: やめた言い方のマーカーと、代わりの用語のツールチップで、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:用語, tool:css]
   - path: refs/79/assets/avoided-term.js
     visibility: internal
-    description: '#79 のモックが共通で読み込む素材: モックだけの「印刷の見え方」の切り替え: 印刷の規則の link を画面にも当て、紙と同じく明るい配色にし、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'やめた言い方のモックが共通で読み込む素材: モックだけの「印刷の見え方」の切り替え: 印刷の規則の link を画面にも当て、紙と同じく明るい配色にし、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:用語, tool:javascript]
   - path: refs/79/index.md
     visibility: internal
-    description: '#79（描いた文書の本文に出たやめた言い方に、代わりの用語を示すマーカーとツールチップを出す）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「描いた文書の本文に出たやめた言い方に、代わりの用語を示すマーカーとツールチップを出す」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/80/assets/canvas-themes.css
     visibility: internal
-    description: '#80 のモックが共通で読み込む素材: 洗い出しのキャンバスの列ごとの値: 今の値（src/index.css の modern）と、採用した dev-swiss の値（docs/mock/assets/style.css）を、列の要素に適用し、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'デザイントークンのモックが共通で読み込む素材: 今の値（modern）と採用した dev-swiss の値を、洗い出しのキャンバスの列ごとの要素に適用し、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーマ, tool:css]
   - path: refs/80/assets/figure.svg
     visibility: internal
@@ -1954,27 +1954,27 @@ files:
     tags: [topic:モック, tool:svg]
   - path: refs/80/assets/parts.css
     visibility: internal
-    description: '#80 のモックが共通で読み込む素材: PR #80 のスタイルの候補の見本で、土台（refs/16/assets/sample.css）に無い部品の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'デザイントークンのモックが共通で読み込む素材: スタイルの候補の見本で、土台の CSS に無い部品の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/80/assets/table-options.css
     visibility: internal
-    description: '#80 のモックが共通で読み込む素材: 洗い出しのキャンバスの表の案: dev-swiss の値の上に、表の囲み方だけを変える部品の CSS で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'デザイントークンのモックが共通で読み込む素材: 洗い出しのキャンバスの表の案: dev-swiss の値の上に、表の囲み方だけを変える部品の CSS で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーブル, tool:css]
   - path: refs/80/index.md
     visibility: internal
-    description: '#80（mdmark の外観を洗い出し、mindstella のデザイントークンに統一する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「mdmark の外観を洗い出し、mindstella のデザイントークンに統一する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/97/assets/syntax-highlight-print.css
     visibility: internal
-    description: '#97 のモックが共通で読み込む素材: コードブロックの色分けの印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'コードの色分けのモックが共通で読み込む素材: コードブロックの色分けの印刷の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:印刷, topic:構文, tool:highlight.js, tool:css]
   - path: refs/97/assets/syntax-highlight.css
     visibility: internal
-    description: '#97 のモックが共通で読み込む素材: コードブロックの色分けの規則（#97 で共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'コードの色分けのモックが共通で読み込む素材: コードブロックの色分けの規則（共有するアセット）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:構文, tool:highlight.js, tool:css]
   - path: refs/97/index.md
     visibility: internal
-    description: '#97（コードブロックを言語に応じてシンタックスハイライトする）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「コードブロックを言語に応じてシンタックスハイライトする」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/index.md
     visibility: internal
@@ -1982,7 +1982,7 @@ files:
     tags: [topic:モック]
   - path: styles/dev-swiss/index.html
     visibility: internal
-    description: 'デザインスタイル『dev-swiss』の見本: 開発者ツール × スイスの外観で、色・行間・角丸を mindstella と同じにし、文字は mindstella の本文（13px）より 1 段大きい 14px にし、見出しの下の線を描かず、注意書きを種類の色の薄い面と淡い線で囲み、文書の既定の外観を決める際に参照する。'
+    description: 'デザインスタイル『dev-swiss』の見本: 開発者ツール × スイスの外観で、色・行間・角丸を mindstella と同じにし、文字を 1 段大きくし、注意書きを淡い線で囲み、文書の既定の外観を決める際に参照する。'
     tags: [topic:モック, topic:デザインスタイル]
   - path: styles/developer-tool/index.html
     visibility: internal
@@ -2030,15 +2030,15 @@ files:
     tags: [topic:モック, topic:デザインスタイル, tool:css]
   - path: styles/theme-contrast/index.html
     visibility: internal
-    description: 'デザインスタイル『theme-contrast』の見本: 選べるテーマ（#181）の高コントラスト: 白と黒の地に、黒の文字・濃い罫線・濃い青のリンクを使用し、書体・余白は dev-swiss のままにし、文書の既定の外観を決める際に参照する。'
+    description: 'デザインスタイル『theme-contrast』の見本: 選べるテーマの高コントラストで、白と黒の地に、黒の文字・濃い罫線・濃い青のリンクを使用し、書体・余白は dev-swiss のままにし、文書の既定の外観を決める際に参照する。'
     tags: [topic:モック, topic:デザインスタイル, topic:テーマ]
   - path: styles/theme-paper/index.html
     visibility: internal
-    description: 'デザインスタイル『theme-paper』の見本: 選べるテーマ（#181）の紙: 生成りの地に墨色の文字と臙脂のリンク、暗い配色は焦げ茶の地に生成りの文字を使用し、書体・余白は dev-swiss のままにし、文書の既定の外観を決める際に参照する。'
+    description: 'デザインスタイル『theme-paper』の見本: 選べるテーマの紙で、生成りの地に墨色の文字と臙脂のリンク、暗い配色は焦げ茶の地を使用し、書体・余白は dev-swiss のままにし、文書の既定の外観を決める際に参照する。'
     tags: [topic:モック, topic:デザインスタイル, topic:テーマ]
   - path: styles/theme-slate/index.html
     visibility: internal
-    description: 'デザインスタイル『theme-slate』の見本: 選べるテーマ（#181）の青灰: 青みの灰の地と面に青のリンク、暗い配色は紺の地を使用し、書体・余白は dev-swiss のままにし、文書の既定の外観を決める際に参照する。'
+    description: 'デザインスタイル『theme-slate』の見本: 選べるテーマの青灰: 青みの灰の地と面に青のリンク、暗い配色は紺の地を使用し、書体・余白は dev-swiss のままにし、文書の既定の外観を決める際に参照する。'
     tags: [topic:モック, topic:デザインスタイル, topic:テーマ]
   - path: components/map-kinds/index.html
     visibility: internal
@@ -2053,11 +2053,11 @@ files:
     tags: [topic:モック, topic:図]
   - path: components/plain-mermaid/index.html
     visibility: internal
-    description: '部品『plain-mermaid』のモック: map の範囲の外の mermaid のコードブロックの、今の描き方（mermaid の図）と案 A（補足の無い map の図）の flowchart・sequenceDiagram・classDiagram と、map が描けない種類の gantt で、部品の外観や状態を決める際に参照する。'
+    description: '部品『plain-mermaid』のモック: map の範囲の外の mermaid のコードブロックの、今の描き方と、補足の無い map の図で描く案、map が描けない種類で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/plain-table/index.html
     visibility: internal
-    description: '部品『plain-table』のモック: マーカーの無い表（既定の種類）の、今の機能（ピン止め・列の幅の変更）と案（並べ替えを加え、押したピンを色の付いた塗りにする）の 3 行の表とはみ出す表と、data・plain の種類で、部品の外観や状態を決める際に参照する。'
+    description: '部品『plain-table』のモック: マーカーの無い表の、今の機能（ピン止め・列の幅の変更）と、並べ替えを加えて押したピンを塗る案、ほかの種類の表で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: components/map-changes/index.html
     visibility: internal
@@ -2065,7 +2065,7 @@ files:
     tags: [topic:モック, topic:図]
   - path: components/map-export-list/index.html
     visibility: internal
-    description: '部品『map-export-list』のモック: map の図のパネルの書き出すボタンと SVG・PNG のメニュー、一覧の表示のボタンと構成図・シーケンス図の入れ子の一覧、一覧の表示のボタンを持たない図、狭い幅で、部品の外観や状態を決める際に参照する。'
+    description: '部品『map-export-list』のモック: map の図の書き出すボタンと SVG・PNG のメニュー、一覧の表示のボタンと入れ子の一覧、狭い幅で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/map-band/index.html
     visibility: internal
@@ -2073,67 +2073,67 @@ files:
     tags: [topic:モック, topic:図]
   - path: components/map-c4-kinds/index.html
     visibility: internal
-    description: '部品『map-c4-kinds』のモック: map の C4 のコンテナ図・コンポーネント図・動的図・配置図の、種類と技術の行・Container_Boundary・関係の番号・配置先のノードの実線の枠と開閉と中へ入る・読めない行・狭い幅で、部品の外観や状態を決める際に参照する。'
+    description: '部品『map-c4-kinds』のモック: map の C4 のコンテナ図・コンポーネント図・動的図・配置図の、技術の行・関係の番号・開閉・狭い幅で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/map-axis-grid/index.html
     visibility: internal
-    description: '部品『map-axis-grid』のモック: map のガントチャート・タイムライン・Git グラフ・ジャーニー・ブロック図の、軸と格子に沿った配置・section と入れ子のブロックの開閉と中へ入る・選択と強調・再生・補足の layout と書き方の警告・範囲の外のコードブロック・読めない行・狭い幅で、部品の外観や状態を決める際に参照する。'
+    description: '部品『map-axis-grid』のモック: map のガントチャート・タイムライン・Git グラフ・ジャーニー・ブロック図の、軸と格子の配置・開閉・選択・再生・狭い幅で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/map-mindmap/index.html
     visibility: internal
-    description: '部品『map-mindmap』のモック: map のマインドマップの、根を中央に配置した木の配置・項目の形状と枝の色・枝の開閉と中へ入る・項目の選択と強調・補足の layout と書き方の警告・案内・範囲の外のコードブロック・読めない行・狭い幅で、部品の外観や状態を決める際に参照する。'
+    description: '部品『map-mindmap』のモック: 根を中央に配置した木の配置・項目の形状と枝の色・枝の開閉・選択と強調・記載の警告・狭い幅で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/map-class-arch-c4/index.html
     visibility: internal
-    description: '部品『map-class-arch-c4』のモック: map のクラス図・アーキテクチャ図・C4 図の、メンバーの行と関係の端の形・メンバーと namespace の開閉と中へ入る・service のアイコンと group と junction・要素の種類の行と説明と境界・境界の開閉・狭い幅で、部品の外観や状態を決める際に参照する。'
+    description: '部品『map-class-arch-c4』のモック: map のクラス図・アーキテクチャ図・C4 図の、メンバーの行・関係の端・アイコン・境界の開閉・狭い幅で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: pages/document/445/a-map/index.html
     visibility: internal
-    description: '#445 の画面のモックの案『a-map』: 配布物の mount で描いた文書の map の範囲に、自動配置した図を今のフロー図の部品で描いて入れ子のグループを重ね、中へ入る・開閉・案内・再生・書き方の警告を場面で切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: 'map の図の画面のモックの案『a-map』: 文書の map の範囲に、自動配置した図と入れ子のグループを描き、中へ入る・開閉・案内・再生・記載の警告を場面で切り替え、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: pages/document/445/index.md
     visibility: internal
-    description: '#445（Mermaid と補足で書き、自動配置で描いて階層を辿れる新しい図（map）を追加する）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「Mermaid と補足で書き、自動配置で描いて階層を辿れる新しい図（map）を追加する」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: refs/445/assets/map-layout.js
     visibility: internal
-    description: '#445 のモックの自動配置と記法の読み取り: PoC（#446）の入れ子のグループの配置・線の経路・Mermaid の読み取りを束ねたもので、このモックの配置を変える際に参照する。'
+    description: 'map の図のモックの自動配置と記法の読み取り: PoCの入れ子のグループの配置・線の経路・Mermaid の読み取りを束ねたもので、このモックの配置を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/445/assets/map-mock.js
     visibility: internal
-    description: '#445 のモックの map の図: 自動配置をフロー図の定義にして描き、グループ・色・中へ入る・開閉・案内・再生の操作を足す処理で、このモックの振る舞いを変える際に参照する。'
+    description: 'map の図のモックの map の図: 自動配置をフロー図の定義にして描き、グループ・色・中へ入る・開閉・案内・再生の操作を足す処理で、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/445/assets/map-mock.css
     visibility: internal
-    description: '#445 のモックの map の図の規則: グループの面と開閉のボタン・色・強調・案内と再生の帯・書き方の警告で、このモックの外観を変える際に参照する。'
+    description: 'map の図のモックの map の図の規則: グループの面と開閉のボタン・色・強調・案内と再生の帯・書き方の警告で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/445/assets/kinds.js
     visibility: internal
-    description: '#445 のモックの一覧: map の図で使えるノードの種類・線の種類・グループ・データの点を、図と書き方の表で並べ、使える種類と使う場面を確かめる際に参照する。'
+    description: 'map の図のモックの一覧: map の図で使えるノードの種類・線の種類・グループ・データの点を、図と書き方の表で並べ、使える種類と使う場面を確かめる際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/445/assets/samples.js
     visibility: internal
-    description: '#445 のモックの見本: 構成図の Mermaid・補足（説明・色・案内）・シーケンス図で、このモックの図の中身を変える際に参照する。'
+    description: 'map の図のモックの見本: 構成図の Mermaid・補足（説明・色・案内）・シーケンス図で、このモックの図の中身を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/445/assets/scene.js
     visibility: internal
-    description: '#445 の画面のモックの場面: 配布物の mount で本文を描き、map の範囲の場所にモックの map の図を置き、場面と明暗を URL で選び、このモックの振る舞いを変える際に参照する。'
+    description: 'map の図の画面のモックの場面: 配布物の mount で本文を描き、map の範囲の場所にモックの map の図を置き、場面と明暗を URL で選び、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック]
   - path: refs/445/index.md
     visibility: internal
-    description: '#445（Mermaid と補足で書き、自動配置で描いて階層を辿れる新しい図（map）を追加する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「Mermaid と補足で書き、自動配置で描いて階層を辿れる新しい図（map）を追加する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/531/assets/er-state.js
     visibility: internal
-    description: '#531 のモックの ER 図・状態遷移図: erDiagram・stateDiagram-v2 と補足を #445 の map の図の入力に読み替え、列の行・多重度・経路の行が増えるマーカー・開始と終了・遷移の再生を足す処理で、このモックの振る舞いを変える際に参照する。'
+    description: 'ER 図・状態遷移図のモックの ER 図・状態遷移図: 2 種類の Mermaid と補足を map の図の入力に読み替え、列の行・多重度・開始と終了・遷移の再生を追加する処理で、このモックの振る舞いを変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/531/assets/er-state.css
     visibility: internal
-    description: '#531 のモックの ER 図・状態遷移図の規則: 列の行と開閉のボタン・多重度・行が増えるマーカー・開始と終了と分岐の形で、このモックの外観を変える際に参照する。'
+    description: 'ER 図・状態遷移図のモックの ER 図・状態遷移図の規則: 列の行と開閉のボタン・多重度・行が増えるマーカー・開始と終了と分岐の形で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/531/assets/samples.js
     visibility: internal
-    description: '#531 のモックの見本: ER 図・状態遷移図の Mermaid と補足（説明・分類）で、このモックの図の中身を変える際に参照する。'
+    description: 'ER 図・状態遷移図のモックの見本: ER 図・状態遷移図の Mermaid と補足（説明・分類）で、このモックの図の中身を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/back-to-top/index.html
     visibility: internal
@@ -2157,71 +2157,71 @@ files:
     tags: [topic:モック, topic:検査]
   - path: pages/document/287/back-to-top/index.html
     visibility: internal
-    description: '#287 の画面のモックの案『back-to-top』: 配布物の mount で描いた長い文書をスクロールすると、スクロールする場所の右下に先頭へ戻るボタンを出し、押すと文書の先頭へ戻り、出し始める量・余白の列と重なるときの案と、重ねる部品・描く場所を切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: '先頭へ戻るボタンの画面のモックの案『back-to-top』: 長い文書をスクロールすると右下に先頭へ戻るボタンを出し、出し始める量・余白の列と重なるときの案を切り替え、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック]
   - path: pages/document/287/index.md
     visibility: internal
-    description: '#287（描いた文書を一定量スクロールしたら、画面の右下に先頭へ戻るボタンを出す）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「描いた文書を一定量スクロールしたら、画面の右下に先頭へ戻るボタンを出す」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: pages/vscode-preview/342/index.md
     visibility: internal
-    description: '#342（VS Code の webview の画面を React（Vite + shadcn/ui）へ移す）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「VS Code の webview の画面を React（Vite + shadcn/ui）へ移す」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック, tool:vscode]
   - path: pages/vscode-preview/342/shadcn/index.html
     visibility: internal
-    description: '#342 の画面のモックの案『shadcn』: React（shadcn/ui）で作り直すプレビューのパネルで、読み込み中を Spinner、描けない理由と設定ファイルを読み込めない帯を Alert と Button にし、VS Code のライトとダークで見比べ、画面の外観や振る舞いを決める際に参照する。'
+    description: 'React の画面の画面のモックの案『shadcn』: React で作り直すプレビューのパネルの、読み込み中・描けない理由・設定ファイルを読み込めない帯をライトとダークで見比べ、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, tool:vscode]
   - path: refs/287/assets/back-to-top.css
     visibility: internal
-    description: '#287 のモックが共通で読み込む素材: 先頭へ戻るボタンの、src/index.css の mdmark の層へ追加する規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '先頭へ戻るボタンのモックが共通で読み込む素材: mdmark の CSS の層へ追加する、ボタンの位置と外観の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/287/assets/back-to-top.js
     visibility: internal
-    description: '#287 のモックが共通で読み込む素材: mount が描いた文書に、スクロールの位置で出し分ける先頭へ戻るボタンを付ける処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '先頭へ戻るボタンのモックが共通で読み込む素材: mount が描いた文書に、スクロールの位置で出し分ける先頭へ戻るボタンを付ける処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/287/assets/scene.css
     visibility: internal
-    description: '#287 のモックが共通で読み込む素材: 先頭へ戻るボタンを見る場面の、使う側のページの外観（mdmark の層の外）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '先頭へ戻るボタンのモックが共通で読み込む素材: 先頭へ戻るボタンを見る場面の、使う側のページの外観（mdmark の層の外）で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/287/assets/scene.js
     visibility: internal
-    description: '#287 のモックが共通で読み込む素材: 配布物の mount で長い文書を描き、URL の引数で未確定の案と重ねる部品・描く場所を選ぶ場面の処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '先頭へ戻るボタンのモックが共通で読み込む素材: 配布物の mount で長い文書を描き、URL の引数で未確定の案と重ねる部品・描く場所を選ぶ場面の処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/287/index.md
     visibility: internal
-    description: '#287（描いた文書を一定量スクロールしたら、画面の右下に先頭へ戻るボタンを出す）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「描いた文書を一定量スクロールしたら、画面の右下に先頭へ戻るボタンを出す」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/342/assets/panel.css
     visibility: internal
-    description: '#342 のモックが共通で読み込む素材: VS Code のプレビューのパネルの部品（shadcn/ui の Alert・Button・Spinner）の外観を、実装の Tailwind のクラスと同じ値の CSS で表した規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'React の画面のモックが共通で読み込む素材: プレビューのパネルの部品（shadcn/ui の Alert・Button・Spinner）の外観を、実装と同じ値で表した規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:vscode, tool:css]
   - path: refs/342/index.md
     visibility: internal
-    description: '#342（VS Code の webview の画面を React（Vite + shadcn/ui）へ移す）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「VS Code の webview の画面を React（Vite + shadcn/ui）へ移す」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック, tool:vscode]
   - path: refs/508/assets/touch.css
     visibility: internal
-    description: '#508 のモックが共通で読み込む素材: 図の枠を指で動かすときの、操作中の枠線と縦のドラッグの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'タッチのドラッグのモックが共通で読み込む素材: 図の枠を指で動かすときの、操作中の枠線と縦のドラッグの規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:図, tool:css]
   - path: refs/508/assets/touch.js
     visibility: internal
-    description: '#508 のモックが共通で読み込む素材: 図の余白をタップして操作中にし、図の外をタップして解く処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'タッチのドラッグのモックが共通で読み込む素材: 図の余白をタップして操作中にし、図の外をタップして解く処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:図, tool:javascript]
   - path: refs/508/index.md
     visibility: internal
-    description: '#508（map の図のタッチでのドラッグと、罫線のコードブロックの点検の警告を追加する）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「map の図のタッチでのドラッグと、罫線のコードブロックの点検の警告を追加する」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック, topic:図]
   - path: refs/659/assets/panel.css
     visibility: internal
-    description: '#659 のモックが共通で読み込む素材: 図の右上に重ねるボタンのパネルの位置・線・角丸と、案ごとのパネルの下の図の見せ方の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'スマホの図の操作のモックが共通で読み込む素材: 図の右上に重ねるボタンのパネルの位置・線・角丸と、案ごとのパネルの下の図の見せ方の規則で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:図, tool:css]
   - path: refs/659/assets/panel.js
     visibility: internal
-    description: '#659 のモックが共通で読み込む素材: 案 C のパネルを開閉するボタンを追加する処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: 'スマホの図の操作のモックが共通で読み込む素材: 案 C のパネルを開閉するボタンを追加する処理で、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:図, tool:javascript]
   - path: refs/659/index.md
     visibility: internal
-    description: '#659（スマホで拡大した図を指で縦横に動かし、ピンチで拡大・縮小し、ボタンを図に重ねるパネルにする）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「スマホで拡大した図を指で縦横に動かし、ピンチで拡大・縮小し、ボタンを図に重ねるパネルにする」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック, topic:図]
   - path: pages/claude-code-terminal/index.md
     visibility: internal
@@ -2229,19 +2229,19 @@ files:
     tags: [topic:モック, tool:claude-code]
   - path: pages/claude-code-terminal/699/index.md
     visibility: internal
-    description: '#699 の画面『claude-code-terminal』のモックの案の一覧で、この PR の画面の案を探す際に参照する。'
+    description: Claude Code の描き方の画面『claude-code-terminal』のモックの案の一覧で、この PR の画面の案を探す際に参照する。
     tags: [topic:モック, tool:claude-code]
   - path: pages/claude-code-terminal/699/mdmark-style/index.html
     visibility: internal
-    description: '画面『claude-code-terminal』のモック: mdmark-style が返答の表・注意書き・見出し・コードを共通スタイルで描き、段落と箇条書きを標準の描き方のまま残し、発言と返答の用語に下線・カード・脚注を付けた画面と、表の部品をオフ・用語集を読めない場面、mdmark-style なしの比較で、画面の見え方を決める際に参照する。'
+    description: '画面『claude-code-terminal』のモック: mdmark-style が返答の表・注意書き・見出し・コードを共通スタイルで描き、用語にカードと脚注を付けた画面と、無しの比較で、画面の見え方を決める際に参照する。'
     tags: [topic:モック, tool:claude-code, topic:用語, topic:テーブル, topic:注意書き]
   - path: components/claude-code-term-card/index.html
     visibility: internal
-    description: '部品『claude-code-term-card』のモック: Claude Code の画面の用語の下線と、ポインターで開くカード（後ろの行を隠して手前に出る・長い意味の折り返し）と、本文の後ろの番号つきの脚注、カードをオフにした状態で、部品の外観や状態を決める際に参照する。'
+    description: '部品『claude-code-term-card』のモック: Claude Code の画面の用語の下線と、ポインターで開くカード・本文の後ろの番号つきの脚注・カードのオフの状態で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, tool:claude-code, topic:用語, topic:脚注]
   - path: refs/699/index.md
     visibility: internal
-    description: '#699（Claude Code の画面を共通スタイルで描く mod）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「Claude Code の画面を共通スタイルで描く mod」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/699/assets/terminal.css
     visibility: internal
@@ -2249,15 +2249,15 @@ files:
     tags: [topic:モック, tool:css]
   - path: pages/claude-code-terminal/716/index.md
     visibility: internal
-    description: '#716 の画面『claude-code-terminal』のモックの案の一覧で、この PR の画面の案を探す際に参照する。'
+    description: Claude Code の描き方の画面『claude-code-terminal』のモックの案の一覧で、この PR の画面の案を探す際に参照する。
     tags: [topic:モック, tool:claude-code]
   - path: pages/claude-code-terminal/716/document-parts/index.html
     visibility: internal
-    description: '画面『claude-code-terminal』のモック: mdmark-style が返答の行の詳細・ステップ・ファイルツリー・バッジ・文字の色・蛍光ペン・キー・タブ・段組み・カード・ビュー・wide・CSV・図表の番号を描いた画面と、行の詳細を開いた・ステップの部品をオフにした・ファイルツリーを解釈できない場面、mdmark-style なしの比較で、画面の見え方を決める際に参照する。'
+    description: '画面『claude-code-terminal』のモック: mdmark-style が返答のステップ・ファイルツリー・タブ・カード・ビュー・CSV などを描いた画面と、無しの比較で、画面の見え方を決める際に参照する。'
     tags: [topic:モック, tool:claude-code, topic:ステップ, topic:ファイルツリー, topic:バッジ, topic:タブ]
   - path: refs/716/index.md
     visibility: internal
-    description: '#716（mdmark-style で残りの mdmark の機能を Claude Code の画面に描く）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「mdmark-style で残りの mdmark の機能を Claude Code の画面に描く」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/716/assets/parts.css
     visibility: internal
@@ -2265,127 +2265,127 @@ files:
     tags: [topic:モック, tool:css]
   - path: refs/747/index.md
     visibility: internal
-    description: '#747（罫線のコードブロックをファイルツリーで描き、mermaid のライブラリへ戻すコードブロックを map で描く）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「罫線のコードブロックをファイルツリーで描き、mermaid のライブラリへ戻すコードブロックを map で描く」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/747/assets/tree-plain.js
     visibility: internal
-    description: '#747 のモックの見本: 言語が tree でない罫線のコードブロックを、今の描き方と、言語 tree に書き換えて帯をコードブロックの帯と同じクラスに組み替えたファイルツリーで並べ、配布物の mount で描く処理で、このモックの中身を変える際に参照する。'
+    description: 'マーカーの無い図のモックの見本: 言語が tree でない罫線のコードブロックを、今の描き方と、帯をコードブロックと共通にしたファイルツリーで並べる処理で、このモックの中身を変える際に参照する。'
     tags: [topic:モック, topic:ファイルツリー]
   - path: refs/747/assets/plain-mermaid-style.js
     visibility: internal
-    description: '#747 のモックの見本: 設定の行・外観を指定する行を持つ mermaid のコードブロックを、今の描き方（mermaid の図）と、指定を除いて補足の無い map の範囲で描いた案 A・案 B で並べ、案 B のノードに style・classDef の色を適用する処理で、このモックの中身を変える際に参照する。'
+    description: 'マーカーの無い図のモックの見本: 設定や外観の指定を持つ mermaid のコードブロックを、今の描き方と、map の図で描いて色を適用しない案・適用する案で並べる処理で、このモックの中身を変える際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/747/assets/mock.css
     visibility: internal
-    description: '#747 のモックだけの規則: 帯をコードブロックと共通にしたファイルツリーの帯の枠線と、案 B の map のノードの塗りと枠線で、このモックの外観を変える際に参照する。'
+    description: 'マーカーの無い図のモックだけの規則: 帯をコードブロックと共通にしたファイルツリーの帯の枠線と、案 B の map のノードの塗りと枠線で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: components/file-tree-plain-lines/index.html
     visibility: internal
-    description: '部品『file-tree-plain-lines』のモック: 言語が tree でない罫線のフォルダ構成のコードブロックの、今の描き方（記載の警告とコードブロック）と案（帯をコードブロックと共通にしたファイルツリー）の言語 text・言語なし・罫線の行が 1 行だけ・読み取れない行・ファイルツリーにしない指定で、部品の外観や状態を決める際に参照する。'
+    description: '部品『file-tree-plain-lines』のモック: 言語が tree でない罫線のフォルダ構成の、今の描き方とファイルツリーで描く案、読み取れない行・対象にしない指定で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:ファイルツリー]
   - path: components/plain-mermaid-style/index.html
     visibility: internal
-    description: '部品『plain-mermaid-style』のモック: mermaid のライブラリへ戻している mermaid のコードブロック（style・classDef・%%{init}・端に丸を付ける線・::icon・:::）の、今の描き方（mermaid の図）と案 A（map の図。指定を適用しない）・案 B（style・classDef・::: の色をノードに、linkStyle の色を線に適用し、文字の色を塗りとのコントラストで決める）と、front matter の config・明るい配色と暗い配色の切り替えで、部品の外観や状態を決める際に参照する。'
+    description: '部品『plain-mermaid-style』のモック: 設定や外観の指定を持つ mermaid のコードブロックの、今の描き方と、map の図で指定を適用しない案・色を適用する案で、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:図]
   - path: components/comment-selection-actions/index.html
     visibility: internal
-    description: '部品『comment-selection-actions』のモック: <mdmark-comments> の文字を選んだときに、コメントのボタンの直後に selectionActions のアイコンだけのボタンを並べ（動く見本・状態・長い名前・多い件数の折り返し・指定の誤りの通知）、部品の外観や状態を決める際に参照する。'
+    description: '部品『comment-selection-actions』のモック: 文字を選んだときに、コメントのボタンの直後に並べるアイコンだけのボタンの状態・長い名前・多い件数・指定の誤りで、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:コメント]
   - path: pages/document/1016/a-stacked/index.html
     visibility: internal
-    description: '#1016 の画面のモックの案『a-stacked』: 収まらない表のみ、行ごとの「列名: 値」を縦 1 列に並べ、紙の幅・データの量・今の表示を切り替え、印刷の表の外観を決める際に参照する。'
+    description: '印刷の表の画面のモックの案『a-stacked』: 収まらない表のみ、行ごとの「列名: 値」を縦 1 列に並べ、紙の幅・データの量・今の表示を切り替え、印刷の表の外観を決める際に参照する。'
     tags: [topic:モック, topic:テーブル, topic:印刷]
   - path: pages/document/1016/b-shrink/index.html
     visibility: internal
-    description: '#1016 の画面のモックの案『b-shrink』: 表の組みのまま、紙の幅に収まるまで文字を縮小し、紙の幅・データの量・今の表示を切り替え、印刷の表の外観を決める際に参照する。'
+    description: '印刷の表の画面のモックの案『b-shrink』: 表の組みのまま、紙の幅に収まるまで文字を縮小し、紙の幅・データの量・今の表示を切り替え、印刷の表の外観を決める際に参照する。'
     tags: [topic:モック, topic:テーブル, topic:印刷]
   - path: pages/document/1016/c-grid/index.html
     visibility: internal
-    description: '#1016 の画面のモックの案『c-grid』: 収まらない表のみ、行ごとの「列名: 値」を紙の幅に入る数の段に並べ、紙の幅・データの量・今の表示を切り替え、印刷の表の外観を決める際に参照する。'
+    description: '印刷の表の画面のモックの案『c-grid』: 収まらない表のみ、行ごとの「列名: 値」を紙の幅に入る数の段に並べ、紙の幅・データの量・今の表示を切り替え、印刷の表の外観を決める際に参照する。'
     tags: [topic:モック, topic:テーブル, topic:印刷]
   - path: pages/document/1016/index.md
     visibility: internal
-    description: '#1016（印刷・PDF で表を紙の幅に収める）の画面のモックの案の一覧で、案の内容を確認する際に参照する。'
+    description: 「印刷・PDF で表を紙の幅に収める」の画面のモックの案の一覧で、案の内容を確認する際に参照する。
     tags: [topic:モック, topic:テーブル, topic:印刷]
   - path: refs/1016/index.md
     visibility: internal
-    description: '#1016（印刷・PDF で表を紙の幅に収める）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「印刷・PDF で表を紙の幅に収める」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック, topic:テーブル, topic:印刷]
   - path: refs/1016/assets/scene.js
     visibility: internal
-    description: '#1016 のモックが共通で読み込む素材: 表の多い文書を描き、配布物の印刷の規則を画面に適用して、紙の幅に収まらない表を案の並びにし、見本の文書を変える際に参照する。'
+    description: '印刷の表のモックが共通で読み込む素材: 表の多い文書を描き、配布物の印刷の規則を画面に適用して、紙の幅に収まらない表を案の並びにし、見本の文書を変える際に参照する。'
     tags: [topic:モック, topic:テーブル, topic:印刷]
   - path: refs/1016/assets/scene.css
     visibility: internal
-    description: '#1016 のモックが共通で読み込む素材: 余白を除いた紙の幅で文書を描く面の規則で、見本の外観を変える際に参照する。'
+    description: '印刷の表のモックが共通で読み込む素材: 余白を除いた紙の幅で文書を描く面の規則で、見本の外観を変える際に参照する。'
     tags: [topic:モック, topic:テーブル, topic:印刷]
   - path: refs/1016/assets/print-table.css
     visibility: internal
-    description: '#1016 のモックが共通で読み込む素材: 印刷で表を紙の幅に収める規則と、案ごとの収まらない表の並びの規則で、印刷の表の規則を実装する際に参照する。'
+    description: '印刷の表のモックが共通で読み込む素材: 印刷で表を紙の幅に収める規則と、案ごとの収まらない表の並びの規則で、印刷の表の規則を実装する際に参照する。'
     tags: [topic:モック, topic:テーブル, topic:印刷]
   - path: pages/document/979/a-cap-column-width/index.html
     visibility: internal
-    description: '#979 の画面のモックの案『a-cap-column-width』: 1 列の幅を、表の見える幅に割合（既定 0.8）を掛けた幅までに狭めて折り返し、割合・データの量・明暗を切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: '表の列の幅の上限の画面のモックの案『a-cap-column-width』: 1 列の幅を、表の見える幅に割合（既定 0.8）を掛けた幅までに狭めて折り返し、割合・データの量・明暗を切り替え、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: pages/document/979/index.md
     visibility: internal
-    description: '#979（表の 1 列が画面の幅を超えないようにする）の画面のモックの案の一覧で、案の内容を確認する際に参照する。'
+    description: 「表の 1 列が画面の幅を超えないようにする」の画面のモックの案の一覧で、案の内容を確認する際に参照する。
     tags: [topic:モック, topic:テーブル]
   - path: refs/979/index.md
     visibility: internal
-    description: '#979（表の 1 列が画面の幅を超えないようにする）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「表の 1 列が画面の幅を超えないようにする」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック, topic:テーブル]
   - path: refs/979/assets/cap-column-width.js
     visibility: internal
-    description: '#979 のモックが共通で読み込む素材: 配布物が決めた列の幅のうち、上限（表の見える幅 × 割合）を超える列の値を書き換え、つまみで見える幅より広げられるようにし、列の幅の上限の見本を変える際に参照する。'
+    description: '表の列の幅の上限のモックが共通で読み込む素材: 配布物が決めた列の幅のうち、上限（表の見える幅 × 割合）を超える列の値を書き換え、つまみで見える幅より広げられるようにし、列の幅の上限の見本を変える際に参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: refs/979/assets/scene.js
     visibility: internal
-    description: '#979 のモックが共通で読み込む素材: 画面の幅を超える列を持つ表と持たない表の文書を、データの量と明暗ごとに描き、見本の文書を変える際に参照する。'
+    description: '表の列の幅の上限のモックが共通で読み込む素材: 画面の幅を超える列を持つ表と持たない表の文書を、データの量と明暗ごとに描き、見本の文書を変える際に参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: refs/979/assets/scene.css
     visibility: internal
-    description: '#979 のモックが共通で読み込む素材: 画面の幅いっぱいに描く場面と、狭めた列のセルの折り返しの規則で、見本の外観を変える際に参照する。'
+    description: '表の列の幅の上限のモックが共通で読み込む素材: 画面の幅いっぱいに描く場面と、狭めた列のセルの折り返しの規則で、見本の外観を変える際に参照する。'
     tags: [topic:モック, topic:テーブル]
   - path: pages/document/898/a-overlay/index.html
     visibility: internal
-    description: '#898 の画面のモックの案『a-overlay』: 狭い幅で余白の列を幅 0 にして本文の列の右端に重ね、余白のマーカーを本文の右端の内側に出し、先頭へ戻るボタンの位置と表の中の行内のコードの折り返しも重ね、値の量・右側の目次・描く先の要素の幅を切り替え、画面の外観や振る舞いを決める際に参照する。'
+    description: '狭い幅のコメントの画面のモックの案『a-overlay』: 狭い幅で余白のマーカーを本文の右端の内側に重ね、先頭へ戻るボタンの位置と行内のコードの折り返しも重ね、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック]
   - path: pages/document/898/b-below/index.html
     visibility: internal
-    description: '#898 の画面のモックの案『b-below』: 狭い幅で余白の列を出さず、余白のマーカーを箇所のブロックの下に出し、ほかは案 A と同じで、画面の外観や振る舞いを決める際に参照する。'
+    description: '狭い幅のコメントの画面のモックの案『b-below』: 狭い幅で余白の列を出さず、余白のマーカーを箇所のブロックの下に出し、ほかは案 A と同じで、画面の外観や振る舞いを決める際に参照する。'
     tags: [topic:モック]
   - path: pages/document/898/index.md
     visibility: internal
-    description: '#898（狭い幅のコメントの余白の列と表の中の行内のコードの折り返し）の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。'
+    description: 「狭い幅のコメントの余白の列と表の中の行内のコードの折り返し」の画面のモックの案の一覧で、案ごとの違いを見比べる際に参照する。
     tags: [topic:モック]
   - path: refs/898/index.md
     visibility: internal
-    description: '#898（コメントの選んだ箇所のボタン・表の中の行内のコードの折り返し・狭い幅のコメントの余白の列）の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。'
+    description: 「コメントの選んだ箇所のボタン・表の中の行内のコードの折り返し・狭い幅のコメントの余白の列」の PR のモックへのリンク集で、この PR で作ったモックを探す際に参照する。
     tags: [topic:モック]
   - path: refs/898/assets/narrow-margin.css
     visibility: internal
-    description: '#898 のモックの規則: 描く先の要素が狭い幅のとき、余白の列を本文の列の幅から除外する案 A（本文の右端に重ねる）と案 B（ブロックの下に出す）で、このモックの外観を変える際に参照する。'
+    description: '狭い幅のコメントのモックの規則: 描く先の要素が狭い幅のとき、余白の列を本文の列の幅から除外する案 A（本文の右端に重ねる）と案 B（ブロックの下に出す）で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/898/assets/code-wrap.css
     visibility: internal
-    description: '#898 のモックの規則: 表のセルの中の長い行内のコードを、区切りの記号の後ろか最大の長さで折り返し、このモックの外観を変える際に参照する。'
+    description: '狭い幅のコメントのモックの規則: 表のセルの中の長い行内のコードを、区切りの記号の後ろか最大の長さで折り返し、このモックの外観を変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/898/assets/scene.css
     visibility: internal
-    description: '#898 のモックの使う側のページの外観: 描く先の要素を幅 360px にする場面と案のタブで、このモックの外観を変える際に参照する。'
+    description: '狭い幅のコメントのモックの使う側のページの外観: 描く先の要素を幅 360px にする場面と案のタブで、このモックの外観を変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/898/assets/document-scene.js
     visibility: internal
-    description: '#898 のモックの動き: 配布物の mount でコメント付きの長い文書を描き、狭い幅の属性・案 B のマーカーの行・表の中の行内のコードの折り返しの位置を重ね、URL の引数で値の量・右側の目次・描く先の要素の幅・明暗を選び、このモックの動きを変える際に参照する。'
+    description: '狭い幅のコメントのモックの動き: コメント付きの長い文書を描き、余白のマーカーの案と行内のコードの折り返しを重ね、値の量・幅・明暗を URL で選び、このモックの動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/898/assets/selection-actions.css
     visibility: internal
-    description: '#898 のモックの規則: 選んだ箇所のボタンの並びと、カタログの見本の並べ方で、このモックの外観を変える際に参照する。'
+    description: '狭い幅のコメントのモックの規則: 選んだ箇所のボタンの並びと、カタログの見本の並べ方で、このモックの外観を変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/898/assets/selection-actions.js
     visibility: internal
-    description: '#898 のモックの動き: 配布物の <mdmark-comments> のコメントのボタンの直後に selectionActions のボタンを並べ、指定の誤りの通知と送信するイベントを重ね、このモックの動きを変える際に参照する。'
+    description: '狭い幅のコメントのモックの動き: 配布物の <mdmark-comments> のコメントのボタンの直後に selectionActions のボタンを並べ、指定の誤りの通知と送信するイベントを重ね、このモックの動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166

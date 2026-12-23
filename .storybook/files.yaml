@@ -7,7 +7,7 @@ files:
       - to: MOD-472-47
         type: implements
   - path: main.ts
-    description: モジュール構成『ライブラリ本体 / 部品の描画』のうち「Storybook の設定（@storybook/react-vite・addon-a11y・ストーリーの場所・/render の中継・Tailwind）」を受け持ち、Storybook で部品を確認する仕組みを変える際に参照する。
+    description: 「Storybook の設定（@storybook/react-vite・addon-a11y・ストーリーの場所・/render の中継・Tailwind）」を受け持ち、Storybook で部品を確認する仕組みを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook]
     related:
       - to: MOD-472-341
@@ -19,7 +19,7 @@ files:
       - to: MOD-472-342
         type: implements
   - path: server-html.tsx
-    description: モジュール構成『ライブラリ本体 / 部品の描画』のうち「withServerHtml・ServerHtml（描画のインターフェースの HTML をストーリーに出す）」を受け持ち、Storybook で部品を確認する仕組みを変える際に参照する。
+    description: 「withServerHtml・ServerHtml（描画のインターフェースの HTML をストーリーに出す）」を受け持ち、Storybook で部品を確認する仕組みを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, tool:react]
     related:
       - to: MOD-472-345

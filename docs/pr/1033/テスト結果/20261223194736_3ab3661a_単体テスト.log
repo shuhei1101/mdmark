@@ -1,0 +1,976 @@
+# 実行したコマンド（ランナーでの全件実行。commit 3ab3661a）
+gh workflow run test.yml --ref docs/metadata/description-conventions -f layer=unit
+
+https://github.com/shuhei1101/mdmark/actions/runs/51312714128
+test	Set up job	﻿2026-12-23T10:45:11.2182417Z Current runner version: '2.338.2'
+test	Set up job	2026-12-23T10:45:11.2222913Z ##[group]Runner Image Provisioner
+test	Set up job	2026-12-23T10:45:11.2224303Z Hosted Compute Agent
+test	Set up job	2026-12-23T10:45:11.2225196Z Version: 20261207.648
+test	Set up job	2026-12-23T10:45:11.2226138Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+test	Set up job	2026-12-23T10:45:11.2227298Z Build Date: 2026-12-07T12:11:09Z
+test	Set up job	2026-12-23T10:45:11.2228438Z Worker ID: {6eca16eb-ec70-45d0-addd-3f4d10545562}
+test	Set up job	2026-12-23T10:45:11.2229528Z Region: northcentralus
+test	Set up job	2026-12-23T10:45:11.2230476Z Cloud: Azure
+test	Set up job	2026-12-23T10:45:11.2231282Z ##[endgroup]
+test	Set up job	2026-12-23T10:45:11.2234249Z ##[group]Operating System
+test	Set up job	2026-12-23T10:45:11.2235316Z Ubuntu
+test	Set up job	2026-12-23T10:45:11.2236108Z 26.04.1
+test	Set up job	2026-12-23T10:45:11.2236950Z LTS
+test	Set up job	2026-12-23T10:45:11.2237702Z ##[endgroup]
+test	Set up job	2026-12-23T10:45:11.2238595Z ##[group]Runner Image
+test	Set up job	2026-12-23T10:45:11.2239642Z Image: ubuntu-26.04
+test	Set up job	2026-12-23T10:45:11.2240488Z Version: 20261214.36.1
+test	Set up job	2026-12-23T10:45:11.2242306Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+test	Set up job	2026-12-23T10:45:11.2245419Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+test	Set up job	2026-12-23T10:45:11.2247013Z ##[endgroup]
+test	Set up job	2026-12-23T10:45:11.2248746Z ##[group]GITHUB_TOKEN Permissions
+test	Set up job	2026-12-23T10:45:11.2251594Z Contents: read
+test	Set up job	2026-12-23T10:45:11.2252496Z Metadata: read
+test	Set up job	2026-12-23T10:45:11.2253705Z ##[endgroup]
+test	Set up job	2026-12-23T10:45:11.2256665Z Secret source: Actions
+test	Set up job	2026-12-23T10:45:11.2258177Z Cache mode: write
+test	Set up job	2026-12-23T10:45:11.2259187Z Prepare workflow directory
+test	Set up job	2026-12-23T10:45:11.2890881Z Prepare all required actions
+test	Set up job	2026-12-23T10:45:11.2970044Z Getting action download info
+test	Set up job	2026-12-23T10:45:11.6409186Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+test	Set up job	2026-12-23T10:45:11.7489337Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+test	Set up job	2026-12-23T10:45:11.8170933Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+test	Set up job	2026-12-23T10:45:11.8865678Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+test	Set up job	2026-12-23T10:45:12.0937083Z Complete job name: test
+test	ブランチを取得する	﻿2026-12-23T10:45:12.2086565Z ##[group]Run actions/checkout@v4
+test	ブランチを取得する	2026-12-23T10:45:12.2088255Z with:
+test	ブランチを取得する	2026-12-23T10:45:12.2089208Z   repository: shuhei1101/mdmark
+test	ブランチを取得する	2026-12-23T10:45:12.2106928Z   token: ***
+test	ブランチを取得する	2026-12-23T10:45:12.2107974Z   ssh-strict: true
+test	ブランチを取得する	2026-12-23T10:45:12.2109068Z   ssh-user: git
+test	ブランチを取得する	2026-12-23T10:45:12.2110210Z   persist-credentials: true
+test	ブランチを取得する	2026-12-23T10:45:12.2111474Z   clean: true
+test	ブランチを取得する	2026-12-23T10:45:12.2112775Z   sparse-checkout-cone-mode: true
+test	ブランチを取得する	2026-12-23T10:45:12.2114298Z   fetch-depth: 1
+test	ブランチを取得する	2026-12-23T10:45:12.2115375Z   fetch-tags: false
+test	ブランチを取得する	2026-12-23T10:45:12.2116446Z   show-progress: true
+test	ブランチを取得する	2026-12-23T10:45:12.2117545Z   lfs: false
+test	ブランチを取得する	2026-12-23T10:45:12.2118546Z   submodules: false
+test	ブランチを取得する	2026-12-23T10:45:12.2119659Z   set-safe-directory: true
+test	ブランチを取得する	2026-12-23T10:45:12.2122117Z   allow-unsafe-pr-checkout: false
+test	ブランチを取得する	2026-12-23T10:45:12.2124158Z env:
+test	ブランチを取得する	2026-12-23T10:45:12.2125147Z   LAYER: unit
+test	ブランチを取得する	2026-12-23T10:45:12.2126163Z   PATHS: 
+test	ブランチを取得する	2026-12-23T10:45:12.2127073Z ##[endgroup]
+test	ブランチを取得する	2026-12-23T10:45:12.3226895Z Syncing repository: shuhei1101/mdmark
+test	ブランチを取得する	2026-12-23T10:45:12.3229583Z ##[group]Getting Git version info
+test	ブランチを取得する	2026-12-23T10:45:12.3230634Z Working directory is '/home/runner/work/mdmark/mdmark'
+test	ブランチを取得する	2026-12-23T10:45:12.3232119Z [command]/usr/bin/git version
+test	ブランチを取得する	2026-12-23T10:45:12.3250406Z git version 2.56.1
+test	ブランチを取得する	2026-12-23T10:45:12.3276857Z ##[endgroup]
+test	ブランチを取得する	2026-12-23T10:45:12.3296483Z Temporarily overriding HOME='/home/runner/work/_temp/8c1a7a97-9d5f-43ad-84cf-8119e2798848' before making global git config changes
+test	ブランチを取得する	2026-12-23T10:45:12.3300798Z Adding repository directory to the temporary git global config as a safe directory
+test	ブランチを取得する	2026-12-23T10:45:12.3305587Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/mdmark/mdmark
+test	ブランチを取得する	2026-12-23T10:45:12.3382354Z Deleting the contents of '/home/runner/work/mdmark/mdmark'
+test	ブランチを取得する	2026-12-23T10:45:12.3387244Z ##[group]Initializing the repository
+test	ブランチを取得する	2026-12-23T10:45:12.3391743Z [command]/usr/bin/git init /home/runner/work/mdmark/mdmark
+test	ブランチを取得する	2026-12-23T10:45:12.3566114Z hint: Using 'master' as the name for the initial branch. This default branch name
+test	ブランチを取得する	2026-12-23T10:45:12.3568771Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test	ブランチを取得する	2026-12-23T10:45:12.3570485Z hint: to use in all of your new repositories, which will suppress this warning,
+test	ブランチを取得する	2026-12-23T10:45:12.3571775Z hint: call:
+test	ブランチを取得する	2026-12-23T10:45:12.3572778Z hint:
+test	ブランチを取得する	2026-12-23T10:45:12.3573546Z hint: 	git config --global init.defaultBranch <name>
+test	ブランチを取得する	2026-12-23T10:45:12.3574561Z hint:
+test	ブランチを取得する	2026-12-23T10:45:12.3575560Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test	ブランチを取得する	2026-12-23T10:45:12.3577454Z hint: 'development'. The just-created branch can be renamed via this command:
+test	ブランチを取得する	2026-12-23T10:45:12.3579525Z hint:
+test	ブランチを取得する	2026-12-23T10:45:12.3580459Z hint: 	git branch -m <name>
+test	ブランチを取得する	2026-12-23T10:45:12.3581532Z hint:
+test	ブランチを取得する	2026-12-23T10:45:12.3582843Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test	ブランチを取得する	2026-12-23T10:45:12.3585947Z Initialized empty Git repository in /home/runner/work/mdmark/mdmark/.git/
+test	ブランチを取得する	2026-12-23T10:45:12.3595916Z [command]/usr/bin/git remote add origin https://github.com/shuhei1101/mdmark
+test	ブランチを取得する	2026-12-23T10:45:12.3661966Z ##[endgroup]
+test	ブランチを取得する	2026-12-23T10:45:12.3663412Z ##[group]Disabling automatic garbage collection
+test	ブランチを取得する	2026-12-23T10:45:12.3666655Z [command]/usr/bin/git config --local gc.auto 0
+test	ブランチを取得する	2026-12-23T10:45:12.3703896Z ##[endgroup]
+test	ブランチを取得する	2026-12-23T10:45:12.3704882Z ##[group]Setting up auth
+test	ブランチを取得する	2026-12-23T10:45:12.3792505Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	ブランチを取得する	2026-12-23T10:45:12.3797975Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	ブランチを取得する	2026-12-23T10:45:12.4231180Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	ブランチを取得する	2026-12-23T10:45:12.4270218Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	ブランチを取得する	2026-12-23T10:45:12.4551913Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	ブランチを取得する	2026-12-23T10:45:12.4593414Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	ブランチを取得する	2026-12-23T10:45:12.4878838Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test	ブランチを取得する	2026-12-23T10:45:12.4918631Z ##[endgroup]
+test	ブランチを取得する	2026-12-23T10:45:12.4921132Z ##[group]Fetching the repository
+test	ブランチを取得する	2026-12-23T10:45:12.4930374Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +3ab3661a3d023f7e90162d5b3d0b46b7c50d38b9:refs/remotes/origin/docs/metadata/description-conventions
+test	ブランチを取得する	2026-12-23T10:45:15.8105147Z From https://github.com/shuhei1101/mdmark
+test	ブランチを取得する	2026-12-23T10:45:15.8107111Z  * [new ref]         3ab3661a3d023f7e90162d5b3d0b46b7c50d38b9 -> origin/docs/metadata/description-conventions
+test	ブランチを取得する	2026-12-23T10:45:15.8111628Z ##[endgroup]
+test	ブランチを取得する	2026-12-23T10:45:15.8113578Z ##[group]Determining the checkout info
+test	ブランチを取得する	2026-12-23T10:45:15.8115013Z ##[endgroup]
+test	ブランチを取得する	2026-12-23T10:45:15.8118765Z [command]/usr/bin/git sparse-checkout disable
+test	ブランチを取得する	2026-12-23T10:45:15.8184283Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test	ブランチを取得する	2026-12-23T10:45:15.8224111Z ##[group]Checking out the ref
+test	ブランチを取得する	2026-12-23T10:45:15.8225533Z [command]/usr/bin/git checkout --progress --force -B docs/metadata/description-conventions refs/remotes/origin/docs/metadata/description-conventions
+test	ブランチを取得する	2026-12-23T10:45:16.5300985Z Switched to a new branch 'docs/metadata/description-conventions'
+test	ブランチを取得する	2026-12-23T10:45:16.5305642Z branch 'docs/metadata/description-conventions' set up to track 'origin/docs/metadata/description-conventions'.
+test	ブランチを取得する	2026-12-23T10:45:16.5350062Z ##[endgroup]
+test	ブランチを取得する	2026-12-23T10:45:16.5414090Z [command]/usr/bin/git log -1 --format=%H
+test	ブランチを取得する	2026-12-23T10:45:16.5443439Z 3ab3661a3d023f7e90162d5b3d0b46b7c50d38b9
+test	Node をインストールする	﻿2026-12-23T10:45:16.5724959Z ##[group]Run actions/setup-node@v4
+test	Node をインストールする	2026-12-23T10:45:16.5725337Z with:
+test	Node をインストールする	2026-12-23T10:45:16.5725543Z   node-version: 24
+test	Node をインストールする	2026-12-23T10:45:16.5725766Z   always-auth: false
+test	Node をインストールする	2026-12-23T10:45:16.5725995Z   check-latest: false
+test	Node をインストールする	2026-12-23T10:45:16.5728700Z   token: ***
+test	Node をインストールする	2026-12-23T10:45:16.5728917Z env:
+test	Node をインストールする	2026-12-23T10:45:16.5729109Z   LAYER: unit
+test	Node をインストールする	2026-12-23T10:45:16.5729319Z   PATHS: 
+test	Node をインストールする	2026-12-23T10:45:16.5729513Z ##[endgroup]
+test	Node をインストールする	2026-12-23T10:45:16.7335747Z Found in cache @ /opt/hostedtoolcache/node/24.24.0/x64
+test	Node をインストールする	2026-12-23T10:45:16.7341384Z (node:2343) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Node をインストールする	2026-12-23T10:45:16.7342806Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Node をインストールする	2026-12-23T10:45:16.7344526Z ##[group]Environment details
+test	Node をインストールする	2026-12-23T10:45:17.1853576Z node: v24.24.0
+test	Node をインストールする	2026-12-23T10:45:17.1854316Z npm: 11.21.3
+test	Node をインストールする	2026-12-23T10:45:17.1854873Z yarn: 1.22.22
+test	Node をインストールする	2026-12-23T10:45:17.1855752Z ##[endgroup]
+test	Ubuntu の apt のリポジトリを有効にする	﻿2026-12-23T10:45:17.1998283Z ##[group]Run if apt-cache policy | grep -q 'ubuntu.com'; then
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.1998887Z ^[[36;1mif apt-cache policy | grep -q 'ubuntu.com'; then^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.1999239Z ^[[36;1m  exit 0^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.1999450Z ^[[36;1mfi^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.1999654Z ^[[36;1m. /etc/os-release^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2000009Z ^[[36;1msudo tee /etc/apt/sources.list.d/ubuntu.sources > /dev/null <<EOF^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2000403Z ^[[36;1mTypes: deb^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2000685Z ^[[36;1mURIs: http://archive.ubuntu.com/ubuntu^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2001161Z ^[[36;1mSuites: ${VERSION_CODENAME} ${VERSION_CODENAME}-updates ${VERSION_CODENAME}-backports^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2001679Z ^[[36;1mComponents: main restricted universe multiverse^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2002097Z ^[[36;1mSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2002446Z ^[[36;1m^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2002957Z ^[[36;1mTypes: deb^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2003235Z ^[[36;1mURIs: http://security.ubuntu.com/ubuntu^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2003608Z ^[[36;1mSuites: ${VERSION_CODENAME}-security^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2003957Z ^[[36;1mComponents: main restricted universe multiverse^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2004361Z ^[[36;1mSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2004706Z ^[[36;1mEOF^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2004909Z ^[[36;1msudo apt-get update^[[0m
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2056588Z shell: /usr/bin/bash -e {0}
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2056939Z env:
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2057141Z   LAYER: unit
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2057351Z   PATHS: 
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:17.2057556Z ##[endgroup]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:18.3307727Z Get:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:18.3636111Z Get:2 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [232 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:18.3841202Z Get:3 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [245 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:18.5189467Z Get:4 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:18.6279269Z Get:5 http://archive.ubuntu.com/ubuntu resolute InRelease [136 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:19.0209079Z Get:6 http://security.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [864 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:19.1502154Z Get:7 http://archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:19.3512330Z Get:8 http://archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:19.4649435Z Get:9 http://security.ubuntu.com/ubuntu resolute-security/main Translation-en [189 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:19.5355914Z Get:10 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 Packages [1483 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:19.5867888Z Get:11 http://security.ubuntu.com/ubuntu resolute-security/main amd64 c-n-f Metadata [4616 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:19.6949649Z Get:12 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [684 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:19.8579021Z Get:13 http://security.ubuntu.com/ubuntu resolute-security/restricted Translation-en [144 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:19.9773990Z Get:14 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64 c-n-f Metadata [396 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:20.0377148Z Get:15 http://archive.ubuntu.com/ubuntu resolute/main Translation-en [524 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:20.0860134Z Get:16 http://security.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [628 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:20.1810133Z Get:17 http://archive.ubuntu.com/ubuntu resolute/main amd64 c-n-f Metadata [32.4 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:20.2440221Z Get:18 http://security.ubuntu.com/ubuntu resolute-security/universe Translation-en [127 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:20.2977664Z Get:19 http://archive.ubuntu.com/ubuntu resolute/restricted amd64v3 Packages [152 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:20.3615644Z Get:20 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 c-n-f Metadata [3552 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:20.4212346Z Get:21 http://archive.ubuntu.com/ubuntu resolute/restricted Translation-en [25.8 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:20.4699220Z Get:22 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:20.5379085Z Get:23 http://archive.ubuntu.com/ubuntu resolute/restricted amd64 c-n-f Metadata [388 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:20.5800398Z Get:24 http://security.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:20.6541286Z Get:25 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 Packages [16.3 MB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:20.6883818Z Get:26 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:21.4768989Z Get:27 http://archive.ubuntu.com/ubuntu resolute/universe Translation-en [6329 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:21.8345043Z Get:28 http://archive.ubuntu.com/ubuntu resolute/universe amd64 c-n-f Metadata [313 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:21.9535631Z Get:29 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64v3 Packages [291 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:22.0729887Z Get:30 http://archive.ubuntu.com/ubuntu resolute/multiverse Translation-en [127 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:22.1898236Z Get:31 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64 c-n-f Metadata [8276 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:22.4625447Z Get:32 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1091 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:22.5933414Z Get:33 http://archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [238 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:22.7118242Z Get:34 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 c-n-f Metadata [5756 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:22.8279054Z Get:35 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [790 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:22.9539106Z Get:36 http://archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [167 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:23.0710776Z Get:37 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64 c-n-f Metadata [392 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:23.1872188Z Get:38 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [818 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:23.3131475Z Get:39 http://archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [186 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:23.4307933Z Get:40 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 c-n-f Metadata [4704 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:23.5469841Z Get:41 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:23.6632526Z Get:42 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:23.7794067Z Get:43 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64 c-n-f Metadata [256 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:23.8954766Z Get:44 http://archive.ubuntu.com/ubuntu resolute-backports/main amd64 c-n-f Metadata [112 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:24.0114238Z Get:45 http://archive.ubuntu.com/ubuntu resolute-backports/restricted amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:24.2846113Z Get:46 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64v3 Packages [3144 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:24.4010633Z Get:47 http://archive.ubuntu.com/ubuntu resolute-backports/universe Translation-en [7988 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:24.5171878Z Get:48 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64 c-n-f Metadata [116 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:24.6331420Z Get:49 http://archive.ubuntu.com/ubuntu resolute-backports/multiverse amd64 c-n-f Metadata [120 B]
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:27.9438364Z Fetched 32.6 MB in 6s (5132 kB/s)
+test	Ubuntu の apt のリポジトリを有効にする	2026-12-23T10:45:28.7784344Z Reading package lists...
+test	依存とブラウザを復元する	﻿2026-12-23T10:45:28.8643507Z ##[group]Run actions/cache/restore@v4
+test	依存とブラウザを復元する	2026-12-23T10:45:28.8643896Z with:
+test	依存とブラウザを復元する	2026-12-23T10:45:28.8644222Z   path: node_modules
+test	依存とブラウザを復元する	vscode/node_modules
+test	依存とブラウザを復元する	~/.cache/ms-playwright
+test	依存とブラウザを復元する	
+test	依存とブラウザを復元する	2026-12-23T10:45:28.8644845Z   key: test-deps-Linux-368a1d774a9e76e573b3b2a143dcf9e8f1f97a014f6c1b4ffa7aeff0ceb8f81c
+test	依存とブラウザを復元する	2026-12-23T10:45:28.8645386Z   enableCrossOsArchive: false
+test	依存とブラウザを復元する	2026-12-23T10:45:28.8645677Z   fail-on-cache-miss: false
+test	依存とブラウザを復元する	2026-12-23T10:45:28.8645937Z   lookup-only: false
+test	依存とブラウザを復元する	2026-12-23T10:45:28.8646185Z env:
+test	依存とブラウザを復元する	2026-12-23T10:45:28.8646385Z   LAYER: unit
+test	依存とブラウザを復元する	2026-12-23T10:45:28.8646596Z   PATHS: 
+test	依存とブラウザを復元する	2026-12-23T10:45:28.8646799Z ##[endgroup]
+test	依存とブラウザを復元する	2026-12-23T10:45:28.9839933Z (node:2534) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	依存とブラウザを復元する	2026-12-23T10:45:28.9841348Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	依存とブラウザを復元する	2026-12-23T10:45:29.1270009Z Cache hit for: test-deps-Linux-368a1d774a9e76e573b3b2a143dcf9e8f1f97a014f6c1b4ffa7aeff0ceb8f81c
+test	依存とブラウザを復元する	2026-12-23T10:45:29.1383576Z (node:2534) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+test	依存とブラウザを復元する	2026-12-23T10:45:30.2476324Z Received 159383552 of 570963799 (27.9%), 151.7 MBs/sec
+test	依存とブラウザを復元する	2026-12-23T10:45:31.2480480Z Received 402653184 of 570963799 (70.5%), 191.8 MBs/sec
+test	依存とブラウザを復元する	2026-12-23T10:45:31.9755928Z Received 570963799 of 570963799 (100.0%), 199.5 MBs/sec
+test	依存とブラウザを復元する	2026-12-23T10:45:31.9758396Z Cache Size: ~545 MB (570963799 B)
+test	依存とブラウザを復元する	2026-12-23T10:45:31.9828146Z [command]/usr/bin/tar -xf /home/runner/work/_temp/6f87f7c6-6975-4883-96c5-7403dc2a2854/cache.tzst -P -C /home/runner/work/mdmark/mdmark --use-compress-program unzstd
+test	依存とブラウザを復元する	2026-12-23T10:45:37.6784353Z Cache restored successfully
+test	依存とブラウザを復元する	2026-12-23T10:45:37.7156954Z Cache restored from key: test-deps-Linux-368a1d774a9e76e573b3b2a143dcf9e8f1f97a014f6c1b4ffa7aeff0ceb8f81c
+test	Chromium の OS のライブラリを入れる	﻿2026-12-23T10:45:37.7620272Z ##[group]Run npx playwright install-deps chromium
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:37.7620747Z ^[[36;1mnpx playwright install-deps chromium^[[0m
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:37.7656555Z shell: /usr/bin/bash -e {0}
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:37.7656850Z env:
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:37.7657071Z   LAYER: unit
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:37.7657295Z   PATHS: 
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:37.7657511Z ##[endgroup]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:38.9138902Z Installing dependencies...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:38.9228165Z Switching to root user to install dependencies...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:39.0495020Z Hit:1 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:39.2444322Z Hit:2 http://security.ubuntu.com/ubuntu resolute-security InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:39.3004519Z Hit:3 http://archive.ubuntu.com/ubuntu resolute InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:39.3938964Z Hit:4 http://archive.ubuntu.com/ubuntu resolute-updates InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:39.4870864Z Hit:5 http://archive.ubuntu.com/ubuntu resolute-backports InRelease
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.5140616Z Reading package lists...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.5423957Z Reading package lists...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.7651515Z Building dependency tree...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.7659194Z Reading state information...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8091434Z libasound2t64 is already the newest version (1.2.15.3-1ubuntu1.3).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8092248Z libasound2t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8093604Z libatk-bridge2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8094737Z libatk-bridge2.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8095507Z libatk1.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8096666Z libatk1.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8097292Z libatspi2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8097870Z libatspi2.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8098384Z libcairo2 is already the newest version (1.18.4-3).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8098881Z libcairo2 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8099432Z libcups2t64 is already the newest version (2.4.16-1ubuntu1.6).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8099982Z libcups2t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8100527Z libdbus-1-3 is already the newest version (1.16.2-2ubuntu4.1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8101046Z libdbus-1-3 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8101599Z libdrm2 is already the newest version (2.4.134-3~ubuntu0.26.04.1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8102141Z libdrm2 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8102963Z libgbm1 is already the newest version (26.2.4-1ubuntu1~26.04.1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8103499Z libgbm1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8104046Z libglib2.0-0t64 is already the newest version (2.88.0-1ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8104599Z libglib2.0-0t64 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8105176Z libnspr4 is already the newest version (2:4.38.2-1ubuntu1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8105701Z libnspr4 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8106229Z libnss3 is already the newest version (2:3.120-1ubuntu2.2).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8106733Z libnss3 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8107264Z libx11-6 is already the newest version (2:1.8.13-1ubuntu0.1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8107647Z libx11-6 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8108031Z libxcb1 is already the newest version (1.17.0-2ubuntu1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8108405Z libxcb1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8108842Z libxcomposite1 is already the newest version (1:0.4.6-1build1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8109270Z libxcomposite1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8109675Z libxdamage1 is already the newest version (1:1.1.7-1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8110073Z libxdamage1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8110471Z libxext6 is already the newest version (2:1.3.4-1build3).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8110845Z libxext6 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8111238Z libxfixes3 is already the newest version (1:6.0.0-2build2).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8111627Z libxfixes3 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8112012Z libxkbcommon0 is already the newest version (1.13.1-1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8112959Z libxkbcommon0 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8113379Z libxrandr2 is already the newest version (2:1.5.4-1build1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8113776Z libxrandr2 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8114181Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8114694Z fonts-noto-color-emoji is already the newest version (2.051-1build1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8115220Z libfontconfig1 is already the newest version (2.17.1-3ubuntu1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8115656Z libfontconfig1 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8116111Z libfreetype6 is already the newest version (2.14.2+dfsg-1ubuntu0.2).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8116549Z libfreetype6 set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8117000Z fonts-liberation is already the newest version (1:2.1.5-3build1).
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8117444Z fonts-liberation set to manually installed.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.8847019Z Solving dependencies...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.9937879Z The following additional packages will be installed:
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.9944570Z   libpangocairo-1.0-0 libpangoft2-1.0-0 xfonts-encodings xfonts-utils
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.9952803Z Recommended packages:
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:40.9953252Z   fonts-ipafont-mincho fonts-tlwg-loma
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.0238999Z The following NEW packages will be installed:
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.0239753Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.0249388Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.0250396Z   xfonts-utils
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.0257089Z The following packages will be upgraded:
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.0263073Z   libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.1005309Z 3 upgraded, 9 newly installed, 0 to remove and 94 not upgraded.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.1005872Z Need to get 22.2 MB of archives.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.1006383Z After this operation, 80.2 MB of additional disk space will be used.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.1007293Z Get:1 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-ipafont-gothic all 00303-23ubuntu1 [3703 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.3498804Z Get:2 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 fonts-freefont-ttf all 20211204+svn4273-4build1 [5656 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.4185689Z Get:3 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-tlwg-loma-otf all 1:0.7.3-1build1 [106 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.4460457Z Get:4 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-unifont all 1:16.0.04-1build1 [3169 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.5014199Z Get:5 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-wqy-zenhei all 0.9.45-8build1 [7863 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.5945209Z Get:6 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangocairo-1.0-0 amd64 1.57.0-1ubuntu0.1 [29.3 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.6214450Z Get:7 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangoft2-1.0-0 amd64 1.57.0-1ubuntu0.1 [52.9 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.6490372Z Get:8 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpango-1.0-0 amd64 1.57.0-1ubuntu0.1 [236 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.6774782Z Get:9 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-encodings all 1:1.0.5-0ubuntu3 [576 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.7074836Z Get:10 http://archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-utils amd64 1:7.7+7build1 [97.3 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.7354355Z Get:11 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-cyrillic all 1:1.0.5+nmu1build1 [384 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:41.7644527Z Get:12 http://archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-scalable all 1:1.0.3-1.3build1 [304 kB]
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1226927Z Fetched 22.2 MB in 1s (30.4 MB/s)
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1573545Z Selecting previously unselected package fonts-ipafont-gothic.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1896525Z (Reading database ... 
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1897221Z (Reading database ... 5%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1897775Z (Reading database ... 10%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1898903Z (Reading database ... 15%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1899426Z (Reading database ... 20%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1899932Z (Reading database ... 25%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1900448Z (Reading database ... 30%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1901568Z (Reading database ... 35%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1902080Z (Reading database ... 40%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1902538Z (Reading database ... 45%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.1903387Z (Reading database ... 50%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.2648214Z (Reading database ... 55%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.3671230Z (Reading database ... 60%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.4133286Z (Reading database ... 65%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.4549230Z (Reading database ... 70%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.5028984Z (Reading database ... 75%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.6099992Z (Reading database ... 80%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.7638922Z (Reading database ... 85%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:42.9701235Z (Reading database ... 90%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:43.1343491Z (Reading database ... 95%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:43.1344274Z (Reading database ... 100%
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:43.1349195Z (Reading database ... 214874 files and directories currently installed.)
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:43.1388544Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-23ubuntu1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:43.1534601Z Unpacking fonts-ipafont-gothic (00303-23ubuntu1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:43.8119759Z Selecting previously unselected package fonts-freefont-ttf.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:43.8263093Z Preparing to unpack .../01-fonts-freefont-ttf_20211204+svn4273-4build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:43.8696136Z Unpacking fonts-freefont-ttf (20211204+svn4273-4build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.2220169Z Selecting previously unselected package fonts-tlwg-loma-otf.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.2367440Z Preparing to unpack .../02-fonts-tlwg-loma-otf_1%3a0.7.3-1build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.2375040Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.2618256Z Selecting previously unselected package fonts-unifont.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.2760800Z Preparing to unpack .../03-fonts-unifont_1%3a16.0.04-1build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.2767558Z Unpacking fonts-unifont (1:16.0.04-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.3915633Z Selecting previously unselected package fonts-wqy-zenhei.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.4059608Z Preparing to unpack .../04-fonts-wqy-zenhei_0.9.45-8build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.4243876Z Unpacking fonts-wqy-zenhei (0.9.45-8build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.5411659Z Preparing to unpack .../05-libpangocairo-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.5448429Z Unpacking libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.5866068Z Preparing to unpack .../06-libpangoft2-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.5889323Z Unpacking libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.6300146Z Preparing to unpack .../07-libpango-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.6323194Z Unpacking libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.6612148Z Selecting previously unselected package xfonts-encodings.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.6756393Z Preparing to unpack .../08-xfonts-encodings_1%3a1.0.5-0ubuntu3_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.6764285Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu3) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.7080605Z Selecting previously unselected package xfonts-utils.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.7223693Z Preparing to unpack .../09-xfonts-utils_1%3a7.7+7build1_amd64v3.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.7231177Z Unpacking xfonts-utils (1:7.7+7build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.7654524Z Selecting previously unselected package xfonts-cyrillic.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.7800876Z Preparing to unpack .../10-xfonts-cyrillic_1%3a1.0.5+nmu1build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.7808922Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.8185407Z Selecting previously unselected package xfonts-scalable.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.8331517Z Preparing to unpack .../11-xfonts-scalable_1%3a1.0.3-1.3build1_all.deb ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.8339400Z Unpacking xfonts-scalable (1:1.0.3-1.3build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.8838310Z Setting up libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.8857141Z Setting up fonts-wqy-zenhei (0.9.45-8build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.9015720Z Setting up fonts-freefont-ttf (20211204+svn4273-4build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.9034791Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.9052512Z Setting up xfonts-encodings (1:1.0.5-0ubuntu3) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.9070670Z Setting up fonts-ipafont-gothic (00303-23ubuntu1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.9136107Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.9151738Z Setting up libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.9168501Z Setting up libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.9185694Z Setting up fonts-unifont (1:16.0.04-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.9202050Z Setting up xfonts-utils (1:7.7+7build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.9263134Z Setting up xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:44.9736254Z Setting up xfonts-scalable (1:1.0.3-1.3build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.0175797Z Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.0490485Z Processing triggers for man-db (2.13.1-1build1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.0515360Z Not building database; man-db/auto-update is not 'true'.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.0531535Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8293628Z 
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8294432Z Running kernel seems to be up-to-date.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8295370Z 
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8295565Z Restarting services...
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8392169Z 
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8393275Z Service restarts being deferred:
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8396044Z  systemctl restart hosted-compute-agent.service
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8396463Z 
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8397144Z No containers need to be restarted.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8397490Z 
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8397814Z No user sessions are running outdated binaries.
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8398228Z 
+test	Chromium の OS のライブラリを入れる	2026-12-23T10:45:45.8398701Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+test	単体テストを回す	﻿2026-12-23T10:45:47.1718796Z ##[group]Run npm run test:unit 2>&1 | tee test.log
+test	単体テストを回す	2026-12-23T10:45:47.1719216Z ^[[36;1mnpm run test:unit 2>&1 | tee test.log^[[0m
+test	単体テストを回す	2026-12-23T10:45:47.1756383Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+test	単体テストを回す	2026-12-23T10:45:47.1756750Z env:
+test	単体テストを回す	2026-12-23T10:45:47.1756947Z   LAYER: unit
+test	単体テストを回す	2026-12-23T10:45:47.1757149Z   PATHS: 
+test	単体テストを回す	2026-12-23T10:45:47.1757351Z ##[endgroup]
+test	単体テストを回す	2026-12-23T10:45:47.2831487Z 
+test	単体テストを回す	2026-12-23T10:45:47.2832048Z > test:unit
+test	単体テストを回す	2026-12-23T10:45:47.2832809Z > vitest run --project 'unit*'
+test	単体テストを回す	2026-12-23T10:45:47.2833100Z 
+test	単体テストを回す	2026-12-23T10:45:48.0863622Z 
+test	単体テストを回す	2026-12-23T10:45:48.0866720Z ^[[1m^[[30m^[[46m RUN ^[[49m^[[39m^[[22m ^[[36mv5.0.4 ^[[39m^[[90m/home/runner/work/mdmark/mdmark^[[39m
+test	単体テストを回す	2026-12-23T10:45:48.0867351Z 
+test	単体テストを回す	2026-12-23T10:45:49.0399132Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/layout.test.ts ^[[2m(^[[22m^[[2m42 tests^[[22m^[[2m)^[[22m^[[33m 475^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:49.0400945Z    ^[[33m^[[2m✓^[[22m^[[39m test_layout_map^[[33m 324^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:49.0684942Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/table/table.part.test.ts ^[[2m(^[[22m^[[2m69 tests^[[22m^[[2m)^[[22m^[[33m 504^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:49.0744633Z    ^[[33m^[[2m✓^[[22m^[[39m test_render_table^[[33m 397^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:49.9524916Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/map.part.test.ts ^[[2m(^[[22m^[[2m73 tests^[[22m^[[2m)^[[22m^[[33m 1389^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:49.9562070Z    ^[[33m^[[2m✓^[[22m^[[39m test_render_map_flow^[[33m 683^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:52.6194832Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/check.test.ts ^[[2m(^[[22m^[[2m41 tests^[[22m^[[2m)^[[22m^[[33m 3230^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:52.6235522Z    ^[[33m^[[2m✓^[[22m^[[39m test_run_check^[[33m 2130^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:53.4142066Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/scripts/reference-pages.test.ts ^[[2m(^[[22m^[[2m44 tests^[[22m^[[2m)^[[22m^[[33m 3258^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:53.4145793Z    ^[[33m^[[2m✓^[[22m^[[39m test_load_design_documents^[[33m 384^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:53.4147451Z    ^[[33m^[[2m✓^[[22m^[[39m test_reference_pages_up_to_date^[[33m 2814^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:53.4715091Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/table/table.syntax.test.ts ^[[2m(^[[22m^[[2m36 tests^[[22m^[[2m)^[[22m^[[32m 249^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:53.8794252Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/table/mdmark-table.logic.test.ts ^[[2m(^[[22m^[[2m40 tests^[[22m^[[2m)^[[22m^[[32m 113^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:54.1184662Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/config-files.test.ts ^[[2m(^[[22m^[[2m49 tests^[[22m^[[2m)^[[22m^[[33m 367^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:55.1623706Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/matches.test.ts ^[[2m(^[[22m^[[2m21 tests^[[22m^[[2m)^[[22m^[[33m 530^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:55.1642935Z    ^[[33m^[[2m✓^[[22m^[[39m test_collect_matches_ignores_avoided_terms^[[33m 439^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:55.6809134Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diagram/diagram.part.test.ts ^[[2m(^[[22m^[[2m24 tests^[[22m^[[2m)^[[22m^[[32m 172^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:57.1816514Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/scripts/build.test.ts ^[[2m(^[[22m^[[2m38 tests^[[22m^[[2m)^[[22m^[[33m 7890^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:57.1884197Z    ^[[33m^[[2m✓^[[22m^[[39m test_main^[[33m 1226^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:57.1893686Z    ^[[33m^[[2m✓^[[22m^[[39m test_emit_declarations^[[33m 3644^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:57.5048853Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/export.test.ts ^[[2m(^[[22m^[[2m29 tests^[[22m^[[2m)^[[22m^[[33m 3243^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:57.5050413Z    ^[[33m^[[2m✓^[[22m^[[39m test_prepare_embeds^[[33m 2295^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:57.5058440Z    ^[[33m^[[2m✓^[[22m^[[39m test_run_export_when_document_missing^[[33m 362^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:57.5490386Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/check.test.ts ^[[2m(^[[22m^[[2m27 tests^[[22m^[[2m)^[[22m^[[32m 71^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:57.7299789Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/upgrade.test.ts ^[[2m(^[[22m^[[2m26 tests^[[22m^[[2m)^[[22m^[[33m 1789^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:57.7311828Z    ^[[33m^[[2m✓^[[22m^[[39m test_write_config_version^[[33m 648^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:57.7313701Z    ^[[33m^[[2m✓^[[22m^[[39m test_run_upgrade_when_local_newer^[[33m 431^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:58.1387459Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/code-block/code-block.syntax.test.ts ^[[2m(^[[22m^[[2m36 tests^[[22m^[[2m)^[[22m^[[32m 140^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:58.2924875Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/convert.test.ts ^[[2m(^[[22m^[[2m22 tests^[[22m^[[2m)^[[22m^[[32m 185^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:58.7144320Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/check.test.ts ^[[2m(^[[22m^[[2m27 tests^[[22m^[[2m)^[[22m^[[33m 355^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:58.8713225Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/templates.test.ts ^[[2m(^[[22m^[[2m30 tests^[[22m^[[2m)^[[22m^[[33m 301^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:58.9537307Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/code-block/code-block.part.test.ts ^[[2m(^[[22m^[[2m22 tests^[[22m^[[2m)^[[22m^[[32m 22^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:59.1930430Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/dictionary.test.ts ^[[2m(^[[22m^[[2m20 tests^[[22m^[[2m)^[[22m^[[32m 57^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:45:59.3303951Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/config.test.ts ^[[2m(^[[22m^[[2m26 tests^[[22m^[[2m)^[[22m^[[33m 310^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:00.0350041Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/embed.test.ts ^[[2m(^[[22m^[[2m25 tests^[[22m^[[2m)^[[22m^[[33m 515^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:00.0353369Z    ^[[33m^[[2m✓^[[22m^[[39m test_used_parts^[[33m 311^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:00.4577580Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/setup/server.test.ts ^[[2m(^[[22m^[[2m17 tests^[[22m^[[2m)^[[22m^[[33m 2614^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:00.4580141Z    ^[[33m^[[2m✓^[[22m^[[39m test_build_tmux_args^[[33m 322^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:00.4581557Z    ^[[33m^[[2m✓^[[22m^[[39m test_start_with_tmux^[[33m 1288^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:00.4582958Z    ^[[33m^[[2m✓^[[22m^[[39m test_list_tool_names^[[33m 569^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:00.6660473Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/media/image.syntax.test.ts ^[[2m(^[[22m^[[2m22 tests^[[22m^[[2m)^[[22m^[[32m 146^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:00.6898742Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/tools.test.ts ^[[2m(^[[22m^[[2m21 tests^[[22m^[[2m)^[[22m^[[33m 1296^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:00.6899970Z    ^[[33m^[[2m✓^[[22m^[[39m test_call_tool^[[33m 585^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:01.0043514Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diagram/chart.part.test.ts ^[[2m(^[[22m^[[2m15 tests^[[22m^[[2m)^[[22m^[[32m 117^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:01.0254685Z ^[[90mstderr^[[2m | tests/unit/src/render/sanitize.test.ts^[[2m > ^[[22m^[[2mtest_resolve_id_href
+test	単体テストを回す	2026-12-23T10:46:01.0274157Z ^[[22m^[[39m[mdmark] resolveIdLink が例外を投げました Error: boom
+test	単体テストを回す	2026-12-23T10:46:01.0295157Z     at resolveIdLink ^[[90m(/home/runner/work/mdmark/mdmark/^[[39mtests/unit/src/render/sanitize.test.ts:482:35^[[90m)^[[39m
+test	単体テストを回す	2026-12-23T10:46:01.0297083Z     at resolveIdHref ^[[90m(/home/runner/work/mdmark/mdmark/^[[39msrc/render/sanitize.ts:393:16^[[90m)^[[39m
+test	単体テストを回す	2026-12-23T10:46:01.0298875Z     at ^[[90m/home/runner/work/mdmark/mdmark/^[[39mtests/unit/src/render/sanitize.test.ts:494:19
+test	単体テストを回す	2026-12-23T10:46:01.0300359Z     at Array.map (<anonymous>)
+test	単体テストを回す	2026-12-23T10:46:01.0301536Z     at ^[[90m/home/runner/work/mdmark/mdmark/^[[39mtests/unit/src/render/sanitize.test.ts:494:5
+test	単体テストを回す	2026-12-23T10:46:01.0303258Z ^[[90m    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)^[[39m
+test	単体テストを回す	2026-12-23T10:46:01.0304982Z     at async ^[[90mfile:///home/runner/work/mdmark/mdmark/^[[39mnode_modules/^[[4mvitest^[[24m/dist/chunks/run.Cm2sd7-x.js:2794:20
+test	単体テストを回す	2026-12-23T10:46:01.0305955Z 
+test	単体テストを回す	2026-12-23T10:46:01.0307059Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/render/sanitize.test.ts ^[[2m(^[[22m^[[2m24 tests^[[22m^[[2m)^[[22m^[[32m 114^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:01.2345479Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/aliases.test.ts ^[[2m(^[[22m^[[2m15 tests^[[22m^[[2m)^[[22m^[[32m 61^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:01.2861274Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/config.test.ts ^[[2m(^[[22m^[[2m23 tests^[[22m^[[2m)^[[22m^[[32m 57^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:01.7193977Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/migrations.test.ts ^[[2m(^[[22m^[[2m23 tests^[[22m^[[2m)^[[22m^[[33m 975^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:01.7198281Z    ^[[33m^[[2m✓^[[22m^[[39m test_load_migration_versions_when_steps_invalid^[[33m 731^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:01.9581746Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/term.syntax.test.ts ^[[2m(^[[22m^[[2m14 tests^[[22m^[[2m)^[[22m^[[32m 175^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:02.0115061Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/comments/comment-list.part.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[32m 103^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:02.2949117Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/scripts/npm-package.test.ts ^[[2m(^[[22m^[[2m21 tests^[[22m^[[2m)^[[22m^[[32m 117^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:02.4066844Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/mdmark-style/blocks.test.ts ^[[2m(^[[22m^[[2m21 tests^[[22m^[[2m)^[[22m^[[32m 186^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:02.6636445Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/flowchart.test.ts ^[[2m(^[[22m^[[2m20 tests^[[22m^[[2m)^[[22m^[[32m 89^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:02.6895074Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/render/mark-schema.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 150^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:02.9420452Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/term-tip.part.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 88^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:03.0827768Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/class-diagram.test.ts ^[[2m(^[[22m^[[2m15 tests^[[22m^[[2m)^[[22m^[[32m 193^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:03.2091833Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/mdmark-style/reply.test.ts ^[[2m(^[[22m^[[2m17 tests^[[22m^[[2m)^[[22m^[[33m 1701^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:03.2104265Z    ^[[33m^[[2m✓^[[22m^[[39m test_render_reply_when_disabled^[[33m 408^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:03.2107330Z    ^[[33m^[[2m✓^[[22m^[[39m test_render_reply_when_over_limit^[[33m 1248^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:03.5599641Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/render/marks.test.ts ^[[2m(^[[22m^[[2m14 tests^[[22m^[[2m)^[[22m^[[33m 319^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:03.6922538Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/footnote/footnote.syntax.test.ts ^[[2m(^[[22m^[[2m16 tests^[[22m^[[2m)^[[22m^[[32m 143^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:03.8538615Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/glossary.syntax.test.ts ^[[2m(^[[22m^[[2m13 tests^[[22m^[[2m)^[[22m^[[33m 400^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:03.8540342Z    ^[[33m^[[2m✓^[[22m^[[39m test_read_glossary_table^[[33m 332^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:04.0457995Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/references.test.ts ^[[2m(^[[22m^[[2m17 tests^[[22m^[[2m)^[[22m^[[32m 140^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:04.3383028Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/comments/comment.part.test.ts ^[[2m(^[[22m^[[2m17 tests^[[22m^[[2m)^[[22m^[[32m 75^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:04.4245206Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/embedded-html/embedded-html.syntax.test.ts ^[[2m(^[[22m^[[2m14 tests^[[22m^[[2m)^[[22m^[[32m 121^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:04.5441521Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/index-shape.test.ts ^[[2m(^[[22m^[[2m12 tests^[[22m^[[2m)^[[22m^[[32m 16^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:05.0140698Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/scripts/storybook-render.test.ts ^[[2m(^[[22m^[[2m17 tests^[[22m^[[2m)^[[22m^[[33m 1261^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:05.0141599Z    ^[[33m^[[2m✓^[[22m^[[39m test_render_part_when_notice^[[33m 870^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:05.3026138Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/render/index.test.ts ^[[2m(^[[22m^[[2m13 tests^[[22m^[[2m)^[[22m^[[33m 558^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:05.3094397Z    ^[[33m^[[2m✓^[[22m^[[39m test_render^[[33m 381^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:05.3954260Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/views/view.part.test.ts ^[[2m(^[[22m^[[2m13 tests^[[22m^[[2m)^[[22m^[[32m 165^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:05.9473083Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/footnote/annotations.syntax.test.ts ^[[2m(^[[22m^[[2m13 tests^[[22m^[[2m)^[[22m^[[32m 155^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:06.3334840Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/scripts/baseline.test.ts ^[[2m(^[[22m^[[2m19 tests^[[22m^[[2m)^[[22m^[[33m 633^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:06.6814795Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/compare/compare.part.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 28^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:06.7450670Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/syntax-definitions.test.ts ^[[2m(^[[22m^[[2m12 tests^[[22m^[[2m)^[[22m^[[33m 506^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:07.1213896Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/tree/tree.part.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 116^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:07.1574973Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/export/dist.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[33m 2541^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:07.1594033Z    ^[[33m^[[2m✓^[[22m^[[39m test_extension_bundle_keeps_dynamic_import^[[33m 2430^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:07.3724637Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/render/parser.test.ts ^[[2m(^[[22m^[[2m20 tests^[[22m^[[2m)^[[22m^[[33m 388^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:07.5844860Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/axis-grid.test.ts ^[[2m(^[[22m^[[2m11 tests^[[22m^[[2m)^[[22m^[[32m 40^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:07.7525686Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/tabs/tabs.syntax.test.ts ^[[2m(^[[22m^[[2m15 tests^[[22m^[[2m)^[[22m^[[32m 123^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:07.9696247Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/document-state.logic.test.ts ^[[2m(^[[22m^[[2m12 tests^[[22m^[[2m)^[[22m^[[32m 23^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:08.1866080Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/tree/tree.syntax.test.ts ^[[2m(^[[22m^[[2m14 tests^[[22m^[[2m)^[[22m^[[32m 131^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:08.2804997Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/footnote/footnote.part.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 95^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:08.5322905Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/build.test.ts ^[[2m(^[[22m^[[2m11 tests^[[22m^[[2m)^[[22m^[[33m 1184^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:08.5327989Z    ^[[33m^[[2m✓^[[22m^[[39m test_run_build^[[33m 699^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:08.6004954Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/section/side-toc.part.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 52^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:08.7814991Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/markdown/pure-markdown.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[33m 412^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:08.7816550Z    ^[[33m^[[2m✓^[[22m^[[39m test_to_pure_markdown^[[33m 348^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:08.8525143Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diff/compute.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 55^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:08.9640513Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/structure.test.ts ^[[2m(^[[22m^[[2m15 tests^[[22m^[[2m)^[[22m^[[32m 17^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:08.9999830Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/positions.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 157^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:09.1766745Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/scripts/build-plugin.test.ts ^[[2m(^[[22m^[[2m11 tests^[[22m^[[2m)^[[22m^[[32m 122^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:09.1939097Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/state.test.ts ^[[2m(^[[22m^[[2m13 tests^[[22m^[[2m)^[[22m^[[32m 14^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:09.1960050Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/part-modules.test.ts ^[[2m(^[[22m^[[2m11 tests^[[22m^[[2m)^[[22m^[[32m 20^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:09.3621167Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/packet.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 17^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:09.6981358Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/mdmark-style/document-parts.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[33m 306^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:10.2063534Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/markdown-check.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[33m 639^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:10.2066022Z    ^[[33m^[[2m✓^[[22m^[[39m test_check_markdown_source^[[33m 529^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:10.3470635Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/map.syntax.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 139^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:10.3705698Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/migrations/retired-diagrams.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[33m 798^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:10.3721792Z    ^[[33m^[[2m✓^[[22m^[[39m test_migrate_retired_diagrams_when_bundled^[[33m 447^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:10.4451239Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/export/html.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 25^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:10.5489367Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diagram/definition.test.ts ^[[2m(^[[22m^[[2m11 tests^[[22m^[[2m)^[[22m^[[32m 22^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:10.5859345Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/traces.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 18^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:10.7293881Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/mindmap-layout.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 83^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:10.8964855Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/guide-notice.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 162^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:11.0945319Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/mdmark-style/user-message.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[33m 312^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:11.3294689Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/views/view.syntax.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[32m 131^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:11.3526715Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/scripts/fake-npm-registry.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 225^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:11.7748165Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/scripts/migrations.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[33m 461^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:11.9780860Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/export/embed.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[33m 453^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:11.9783298Z    ^[[33m^[[2m✓^[[22m^[[39m test_embed_local_libraries^[[33m 410^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:12.0861950Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/migrations/alias-rows.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 104^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:12.4064950Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/markdown/pure-blocks.logic.test.ts ^[[2m(^[[22m^[[2m11 tests^[[22m^[[2m)^[[22m^[[32m 169^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:12.4565201Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/export-markdown.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[33m 914^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:12.4613242Z    ^[[33m^[[2m✓^[[22m^[[39m test_run_export_markdown^[[33m 645^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:13.0100112Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/compare/compare.syntax.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 104^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:13.0464914Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/render/includes.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[32m 88^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:13.2876450Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/http.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[33m 807^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:13.2878533Z    ^[[33m^[[2m✓^[[22m^[[39m test_route_request^[[33m 558^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:13.3059141Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/extensions.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 50^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:13.4255372Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/er.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 204^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:13.5376358Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/media/media.part.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[32m 62^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:13.7061074Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/assets.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 213^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:13.7350832Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/version.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 114^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:13.9262359Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/setup/write.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 165^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:13.9274789Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/comments/spec.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 22^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:14.0794889Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/c4.test.ts ^[[2m(^[[22m^[[2m11 tests^[[22m^[[2m)^[[22m^[[32m 182^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:14.2849655Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/preview/html.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[32m 19^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:14.7605370Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/scripts/css-values.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[32m 231^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:14.9794590Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/axis-grid-layout.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 41^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:15.1180685Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/migrations/retired-er.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[33m 954^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:15.1184604Z    ^[[33m^[[2m✓^[[22m^[[39m test_migrate_retired_er_when_bundled^[[33m 682^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:15.2840122Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/prompt.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 70^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:15.8154855Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/table/table-tree.syntax.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 138^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:16.0044733Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/files-yaml.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[33m 1833^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:16.0046024Z    ^[[33m^[[2m✓^[[22m^[[39m test_files_yaml_syntax^[[33m 502^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:16.0047460Z    ^[[33m^[[2m✓^[[22m^[[39m test_files_yaml_description_single_sentence^[[33m 416^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:16.0049251Z    ^[[33m^[[2m✓^[[22m^[[39m test_files_yaml_description_without_issue_number^[[33m 313^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:16.0051090Z    ^[[33m^[[2m✓^[[22m^[[39m test_files_yaml_description_without_file_path^[[33m 306^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:16.1814754Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/mcp.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[33m 684^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:16.1816709Z    ^[[33m^[[2m✓^[[22m^[[39m test_create_mcp_server^[[33m 625^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:16.3934135Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/data.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 26^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:16.4335193Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diagram/diagram.syntax.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[32m 113^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:16.5744579Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/render/used.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[33m 372^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:16.6983019Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/session-start.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 82^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:16.9295696Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/narrow.logic.test.ts ^[[2m(^[[22m^[[2m13 tests^[[22m^[[2m)^[[22m^[[32m 15^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:17.0046038Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/migrations/marker-json.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 200^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:17.1054969Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/notice.part.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 9^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:17.2315540Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/arguments.test.ts ^[[2m(^[[22m^[[2m11 tests^[[22m^[[2m)^[[22m^[[33m 601^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:17.2318145Z    ^[[33m^[[2m✓^[[22m^[[39m test_check_arguments^[[33m 594^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:17.2874719Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/scripts/skill-md.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 54^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:17.3824740Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/sequence.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 89^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:17.5317040Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/migrations/retired-map-options.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 72^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:17.7795054Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/aliases.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 192^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:17.8763860Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/media/gallery.syntax.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 113^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:18.0653099Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/html.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 15^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:18.2054860Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/viewer/modules.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 249^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:18.3419580Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/media/image.part.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[32m 83^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:18.5195497Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/documents.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[33m 801^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:18.5214275Z    ^[[33m^[[2m✓^[[22m^[[39m test_read_index_with_documents_when_missing^[[33m 637^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:18.5344545Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diff/diff-side-by-side.part.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 12^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:18.7471279Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/section/heading.syntax.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 71^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:18.7616041Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/setup/systemd.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[32m 16^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:18.9251181Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/tabs/tabs.part.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[32m 14^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:19.0308182Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/mindmap.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 70^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:19.0957661Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/callout/callout.syntax.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 99^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:19.1613442Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/views/spec.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 33^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:19.3504766Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/migrations/drop-tag-vocabulary.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 85^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:19.4080630Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/mdmark-style/settings.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 68^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:19.4537020Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/includes.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 179^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:19.7234854Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/init.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 54^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:19.7743986Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/list.part.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 168^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:19.9345097Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/figure/figure.syntax.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 126^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:19.9534190Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diagram/geometry.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[32m 16^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:20.1879973Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/mdmark-style/inline-marks.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[32m 63^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:20.3899207Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/figure-svg.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 126^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:20.5043581Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/syntax-warning.syntax.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 90^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:20.7405497Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/steps/steps.syntax.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 69^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:21.0639007Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/card/card-grid.syntax.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 99^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:21.1831489Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/git.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 251^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:21.9044746Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/main.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[33m 1289^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:21.9053938Z    ^[[33m^[[2m✓^[[22m^[[39m test_main^[[33m 818^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:21.9154283Z    ^[[33m^[[2m✓^[[22m^[[39m test_main_when_keep_traces^[[33m 407^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:22.1330629Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/versions.test.ts ^[[2m(^[[22m^[[2m11 tests^[[22m^[[2m)^[[22m^[[32m 18^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:22.3059718Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/backup.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[33m 924^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:22.3062208Z    ^[[33m^[[2m✓^[[22m^[[39m test_take_backup_when_outside^[[33m 878^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:23.0072029Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/section/section.syntax.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 98^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:23.1175108Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/pre-tool-use.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[33m 783^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:23.1204505Z    ^[[33m^[[2m✓^[[22m^[[39m test_run_pre_tool_use_when_matcher^[[33m 764^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:23.2355376Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/table/table-tree.logic.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 18^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:23.4983681Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/architecture.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 171^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:23.5194864Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/media/lightbox.part.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 84^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:23.7761543Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/media/media-modal.part.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 91^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:23.9264797Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/state-diagram.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 220^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:24.0055010Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/spec.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[32m 15^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:24.2185023Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/code-block/code-fold.logic.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 21^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:24.7212262Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/setup/status.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 207^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.0301329Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/scripts/build.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[33m 3777^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.0310385Z    ^[[33m^[[2m✓^[[22m^[[39m test_build_extension^[[33m 2371^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.0311694Z    ^[[33m^[[2m✓^[[22m^[[39m test_build_extension_when_tests^[[33m 1404^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.0445286Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/config.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[33m 881^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.0484152Z    ^[[33m^[[2m✓^[[22m^[[39m test_find_config_file_when_missing^[[33m 706^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.2113522Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/render/mark-options.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[32m 13^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.2544943Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/mdmark-style/terms.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[33m 338^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.2767047Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/embedded-html/scope-css.logic.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 11^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.4168428Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/table/table-cells.logic.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 13^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.4686034Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/style-tokens.logic.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 16^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.4822413Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/frontmatter/frontmatter.logic.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 10^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.6346703Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 48^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.7596084Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diff/revision-picker.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 87^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.8248745Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/alias-schema.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 145^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.8597854Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/scripts/eslint.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 34^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:25.9481835Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/table/table-code-wrap.logic.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 9^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:26.1475675Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diff/diff-blocks.part.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 11^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:26.3554090Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/table/table-print.logic.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 11^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:26.4136591Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/setup/paths.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[32m 242^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:26.5744818Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/table/layout-steps.logic.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 8^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:26.7404971Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/extensions-bundle.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[33m 730^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:26.7423127Z    ^[[33m^[[2m✓^[[22m^[[39m test_bundle_extensions^[[33m 656^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:26.8179055Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/port.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 20^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:26.8552119Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/setup/keys.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 42^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:26.9973543Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/scripts/test-mdmark-style.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 56^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:27.0210932Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/preview/follow.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 22^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:27.1647651Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/highlight-lines.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 15^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:27.2166124Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/icons.part.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 155^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:27.2337673Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diff/diff-html.part.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 15^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:27.4128302Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/mermaid-source.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 16^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:27.6115266Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/guide.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 14^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:27.7217274Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/card/card.syntax.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 83^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:27.7629600Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/table/csv.syntax.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 84^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:27.8249772Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/paths.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 12^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:27.9870542Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diff/diff-lines.part.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 9^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:28.0214873Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/markdown/pure-inline.logic.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[32m 69^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:28.1884020Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/mermaid-style.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 12^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:28.2965014Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/backlinks.syntax.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 88^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:28.5433569Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/media/gif.part.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 60^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:28.5625470Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/inline/text-color.syntax.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 95^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:28.7171247Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/inline/badge.syntax.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 67^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:28.7404067Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diff/source.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 21^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:28.8533006Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/mdmark-style/marker-guide.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 73^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:28.9014967Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/viewer/doc-list.part.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 11^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:28.9676116Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/mdmark-style/table-layout.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[32m 35^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:29.1695971Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/card/card.part.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 9^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:29.2060574Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diagram/param.part.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 125^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:29.3095237Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/frontmatter/frontmatter.syntax.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 251^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:29.4543271Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/sequence-rows.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 87^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:29.5001067Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/settings.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 10^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:29.6984320Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/section/section.part.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 7^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:29.7602508Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/layout/wide.syntax.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 97^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:29.9477633Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/migrations-dir.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 17^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:29.9835439Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/layout/layout-columns.syntax.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 78^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:30.1845728Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/callout/callout.part.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 7^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:30.2196603Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/layout/details.syntax.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 63^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:30.2386270Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/card/card-grid.part.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 116^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:30.4153585Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/export/write.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 22^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:30.4435671Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diagram/mermaid.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 7^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:30.5999306Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/placement.logic.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 7^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:30.6793779Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/inline/inline-icon.syntax.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 62^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:30.6972074Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/render/page.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 53^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:30.7775738Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/changelog.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 9^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:30.8715230Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/preview/zoom.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 14^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:30.9635708Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/preview/scroll-guard.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 9^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:31.1117212Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/icons.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 245^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:31.1405101Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/features.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 8^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:31.2779492Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/collapsible.part.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 6^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:31.3395188Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/preview/diff-target.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 15^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:31.4315655Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/plugin/setup/main.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[33m 373^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:31.4317545Z    ^[[33m^[[2m✓^[[22m^[[39m test_run_setup^[[33m 370^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:31.4788794Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/syntax-warning.part.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 8^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:31.5290802Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/map/icon-names.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 9^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:31.6767453Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/scripts/release-check.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 13^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:31.8735055Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diff/diff-message.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 6^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:31.9049759Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/table/row-detail.syntax.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 69^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.0971826Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/steps/steps.part.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 8^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.1319163Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diagram/hint.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 73^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.2874982Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diff/diff-minimap.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 6^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.3014856Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/viewer/options.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[33m 567^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.3033921Z    ^[[33m^[[2m✓^[[22m^[[39m test_rendered_options^[[33m 565^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.3285082Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/knowledge/backlinks.part.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 8^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.4977503Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/issues.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 8^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.4998452Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/cli/prompt.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 11^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.5381171Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/section/back-to-top.part.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 62^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.6822517Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/preview/links.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 16^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.7134914Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/preview/includes.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 30^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.8513629Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/layout/wide.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 90^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.8994919Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/collapse.logic.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 6^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:32.9224780Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/embed.part.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 8^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:33.0937766Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/figure/figure.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 7^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:33.0952057Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/webview/features/preview/panel/diff-source.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 17^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:33.3002265Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/preview/assets.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 13^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:33.4984745Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/media/gallery.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 6^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:33.5557079Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/inline/kbd.syntax.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 69^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:33.7195096Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/webview/shared/lib/media-error.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 9^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:33.7404956Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/inline/highlight.syntax.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 82^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:33.7837491Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/inline/inline-icon.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 9^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:33.9465346Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/section/toc.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 18^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:33.9664981Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/inline/badge.part.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 7^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:34.0134388Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/layout/layout-columns.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 6^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:34.3041445Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/diff/diff-toggle.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 75^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:34.5308065Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/mdmark-style/mod.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[33m 396^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:34.5309837Z    ^[[33m^[[2m✓^[[22m^[[39m test_register^[[33m 394^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:34.5585418Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/vscode/src/webview/shared/adapters/vscode-api.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 22^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:34.5763212Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/section/toc.syntax.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 60^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:34.7197881Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/table/row-detail.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 7^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:34.7443731Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/icon-node.logic.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 7^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:34.7896890Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/inline/highlight.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 6^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:34.8883619Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/git-env.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 11^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:34.9427241Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/own.logic.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 8^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:34.9887557Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/frontmatter/frontmatter.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 7^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:35.0560442Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/row-hash.logic.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 7^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:35.1265144Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/inline/text-color.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 6^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:35.3074313Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/inline/kbd.part.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 6^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:35.4865079Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/layout/pagebreak.syntax.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 48^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:35.5335045Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/colors.logic.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 7^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:35.6330743Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/shared/escape.logic.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 4^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:35.7598997Z  ^[[32m✓^[[39m ^[[30m^[[42m unit ^[[49m^[[39m tests/unit/src/index.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[33m 530^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:35.7601019Z    ^[[33m^[[2m✓^[[22m^[[39m test_version^[[33m 529^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:40.5616220Z ^[[90mstderr^[[2m | tests/unit/src/table/table-width.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_auto_column_widths_when_capped_boundary
+test	単体テストを回す	2026-12-23T10:46:40.5618686Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:40.6714883Z ^[[90mstderr^[[2m | tests/unit/src/table/table.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-23T10:46:40.6716853Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:40.6797663Z ^[[90mstderr^[[2m | tests/unit/src/table/table.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-23T10:46:40.6799702Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:40.6830909Z ^[[90mstderr^[[2m | tests/unit/src/table/table.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-23T10:46:40.6834172Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:40.6943979Z ^[[90mstderr^[[2m | tests/unit/src/table/table.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-23T10:46:40.6945508Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:40.7115070Z ^[[90mstderr^[[2m | tests/unit/src/table/table.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-23T10:46:40.7116806Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:40.7284979Z ^[[90mstderr^[[2m | tests/unit/src/table/table.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-23T10:46:40.7287236Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:40.7440052Z ^[[90mstderr^[[2m | tests/unit/src/table/table-width.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_auto_column_widths_when_capped_boundary
+test	単体テストを回す	2026-12-23T10:46:40.7442297Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:40.7450973Z ^[[90mstderr^[[2m | tests/unit/src/table/table.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-23T10:46:40.7452052Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:40.7616227Z ^[[90mstderr^[[2m | tests/unit/src/table/table.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_tables_when_row_linked
+test	単体テストを回す	2026-12-23T10:46:40.7617989Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:41.0133367Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/table/table-width.interact.browser.test.ts ^[[2m(^[[22m^[[2m30 tests^[[22m^[[2m)^[[22m^[[33m 1734^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:41.0137330Z    ^[[33m^[[2m✓^[[22m^[[39m test_attach_auto_column_widths_when_capped_boundary^[[33m 400^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:43.1894471Z ^[[90mstderr^[[2m | tests/unit/src/table/table.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_tables_when_capped_pinned
+test	単体テストを回す	2026-12-23T10:46:43.1907259Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:43.9236603Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/table/table.interact.browser.test.ts ^[[2m(^[[22m^[[2m134 tests^[[22m^[[2m)^[[22m^[[33m 4578^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:44.2299599Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/mount.browser.test.ts ^[[2m(^[[22m^[[2m68 tests^[[22m^[[2m)^[[22m^[[33m 4860^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:44.2316112Z    ^[[33m^[[2m✓^[[22m^[[39m test_mount^[[33m 384^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:44.2324551Z    ^[[33m^[[2m✓^[[22m^[[39m test_mount_when_mermaid^[[33m 695^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:44.2328602Z    ^[[33m^[[2m✓^[[22m^[[39m test_mount_when_document_key_restores_map_and_sizes^[[33m 551^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:44.2332043Z    ^[[33m^[[2m✓^[[22m^[[39m test_mount_when_updated_compare_printed^[[33m 574^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:44.9985700Z ^[[90mstderr^[[2m | tests/unit/src/map/flow-view.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_map_flow_when_closed_group_measured
+test	単体テストを回す	2026-12-23T10:46:44.9988696Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:45.0401534Z ^[[90mstderr^[[2m | tests/unit/src/map/flow-view.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_map_flow_when_content_in_bottom_padding
+test	単体テストを回す	2026-12-23T10:46:45.0405265Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:45.0935827Z ^[[90mstderr^[[2m | tests/unit/src/map/flow-view.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_map_flow_when_centered_content_overflows
+test	単体テストを回す	2026-12-23T10:46:45.0984992Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:45.4725748Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/section/side-toc.interact.browser.test.ts ^[[2m(^[[22m^[[2m32 tests^[[22m^[[2m)^[[22m^[[33m 1119^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:45.7345172Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/table/mdmark-table.element.browser.test.ts ^[[2m(^[[22m^[[2m27 tests^[[22m^[[2m)^[[22m^[[33m 1077^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:45.8626006Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/flow-view.browser.test.ts ^[[2m(^[[22m^[[2m28 tests^[[22m^[[2m)^[[22m^[[33m 3945^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:45.8648205Z    ^[[33m^[[2m✓^[[22m^[[39m test_attach_map_flow_when_walk_keeps_zoom^[[33m 2528^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:46.6575246Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts ^[[2m(^[[22m^[[2m26 tests^[[22m^[[2m)^[[22m^[[32m 180^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:46.8069885Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/diagram/diagram.interact.browser.test.ts ^[[2m(^[[22m^[[2m25 tests^[[22m^[[2m)^[[22m^[[33m 585^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:47.1612177Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/shared/zoom.interact.browser.test.ts ^[[2m(^[[22m^[[2m30 tests^[[22m^[[2m)^[[22m^[[32m 115^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:47.7635048Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/comments/index.browser.test.ts ^[[2m(^[[22m^[[2m27 tests^[[22m^[[2m)^[[22m^[[33m 1831^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:48.0635067Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/tabs/tabs.interact.browser.test.ts ^[[2m(^[[22m^[[2m27 tests^[[22m^[[2m)^[[22m^[[33m 375^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:48.2676573Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/table/mdmark-table.interact.browser.test.ts ^[[2m(^[[22m^[[2m21 tests^[[22m^[[2m)^[[22m^[[32m 153^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:48.8557314Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/diff/blocks.browser.test.ts ^[[2m(^[[22m^[[2m22 tests^[[22m^[[2m)^[[22m^[[32m 196^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:48.9004931Z ^[[90mstderr^[[2m | tests/unit/src/views/mdmark-view.element.browser.test.ts^[[2m > ^[[22m^[[2mtest_apply_stacked_when_resized
+test	単体テストを回す	2026-12-23T10:46:48.9011350Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:48.9282108Z ^[[90mstderr^[[2m | tests/unit/src/views/mdmark-view.element.browser.test.ts^[[2m > ^[[22m^[[2mtest_apply_stacked_when_resized
+test	単体テストを回す	2026-12-23T10:46:48.9298938Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:49.2562772Z ^[[90mstderr^[[2m | tests/unit/src/views/mdmark-view.element.browser.test.ts^[[2m > ^[[22m^[[2mtest_render_now_when_fill_redrawn
+test	単体テストを回す	2026-12-23T10:46:49.2583890Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:46:49.3125110Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/views/mdmark-view.element.browser.test.ts ^[[2m(^[[22m^[[2m18 tests^[[22m^[[2m)^[[22m^[[33m 672^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:50.1718367Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/views/index.browser.test.ts ^[[2m(^[[22m^[[2m16 tests^[[22m^[[2m)^[[22m^[[33m 1040^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:50.1720609Z    ^[[33m^[[2m✓^[[22m^[[39m test_draw_view_when_drag_scroll^[[33m 609^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:50.7411831Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/diff/panel.browser.test.ts ^[[2m(^[[22m^[[2m14 tests^[[22m^[[2m)^[[22m^[[33m 818^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:50.9637900Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/mermaid.browser.test.ts ^[[2m(^[[22m^[[2m24 tests^[[22m^[[2m)^[[22m^[[33m 3695^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:50.9639392Z    ^[[33m^[[2m✓^[[22m^[[39m test_attach_mermaid^[[33m 1289^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:50.9640443Z    ^[[33m^[[2m✓^[[22m^[[39m test_attach_mermaid_when_scheme_changed^[[33m 577^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:51.6724723Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/section/section.interact.browser.test.ts ^[[2m(^[[22m^[[2m21 tests^[[22m^[[2m)^[[22m^[[33m 984^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:51.6730991Z    ^[[33m^[[2m✓^[[22m^[[39m test_attach_sections_when_row_has_term^[[33m 716^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:52.7509645Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/knowledge/term.interact.browser.test.ts ^[[2m(^[[22m^[[2m12 tests^[[22m^[[2m)^[[22m^[[33m 369^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:52.8310333Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/comments/mdmark-comments.element.browser.test.ts ^[[2m(^[[22m^[[2m17 tests^[[22m^[[2m)^[[22m^[[33m 553^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:53.4335879Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/footnote/footnote.interact.browser.test.ts ^[[2m(^[[22m^[[2m12 tests^[[22m^[[2m)^[[22m^[[32m 268^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:53.5951615Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/table/table-resize.interact.browser.test.ts ^[[2m(^[[22m^[[2m12 tests^[[22m^[[2m)^[[22m^[[32m 100^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:53.8463564Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx ^[[2m(^[[22m^[[2m16 tests^[[22m^[[2m)^[[22m^[[33m 2314^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:53.8473756Z    ^[[33m^[[2m✓^[[22m^[[39m test_panel_screen_when_rendered^[[33m 767^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:54.5323510Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/mount-parts.browser.test.ts ^[[2m(^[[22m^[[2m17 tests^[[22m^[[2m)^[[22m^[[33m 616^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:55.1652037Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/table/table-print.interact.browser.test.ts ^[[2m(^[[22m^[[2m20 tests^[[22m^[[2m)^[[22m^[[33m 1308^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:55.1676112Z    ^[[33m^[[2m✓^[[22m^[[39m test_attach_table_print_when_tree_filtered^[[33m 350^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:55.3245878Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/diagram/diagram-tips.interact.browser.test.ts ^[[2m(^[[22m^[[2m13 tests^[[22m^[[2m)^[[22m^[[32m 216^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:55.3943623Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/index.browser.test.ts ^[[2m(^[[22m^[[2m19 tests^[[22m^[[2m)^[[22m^[[33m 1088^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:55.3964354Z    ^[[33m^[[2m✓^[[22m^[[39m test_attach_map^[[33m 324^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:56.4447927Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/drag.browser.test.ts ^[[2m(^[[22m^[[2m18 tests^[[22m^[[2m)^[[22m^[[32m 71^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:56.5196551Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/interact.browser.test.ts ^[[2m(^[[22m^[[2m13 tests^[[22m^[[2m)^[[22m^[[33m 552^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:56.9066457Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/sequence-view.browser.test.ts ^[[2m(^[[22m^[[2m15 tests^[[22m^[[2m)^[[22m^[[33m 615^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:57.8132773Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts ^[[2m(^[[22m^[[2m20 tests^[[22m^[[2m)^[[22m^[[33m 1113^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:57.8145012Z    ^[[33m^[[2m✓^[[22m^[[39m test_inspect_when_play^[[33m 1027^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:58.0807000Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/libraries.browser.test.ts ^[[2m(^[[22m^[[2m12 tests^[[22m^[[2m)^[[22m^[[32m 89^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:58.1295448Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/mindmap-view.browser.test.ts ^[[2m(^[[22m^[[2m12 tests^[[22m^[[2m)^[[22m^[[33m 791^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:58.5263748Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/table/table-sticky.interact.browser.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[33m 968^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:58.8906586Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/comments/bubble.browser.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[33m 420^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:59.1070568Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/code-block/code-block.interact.browser.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 155^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:59.2393287Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/viewer/bundle.browser.test.ts ^[[2m(^[[22m^[[2m12 tests^[[22m^[[2m)^[[22m^[[33m 543^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:59.7404553Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/tree/tree.interact.browser.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[32m 130^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:46:59.9644179Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts ^[[2m(^[[22m^[[2m15 tests^[[22m^[[2m)^[[22m^[[32m 121^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:00.7161234Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/diff/minimap.browser.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[32m 287^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:01.0621346Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/c4-view.browser.test.ts ^[[2m(^[[22m^[[2m11 tests^[[22m^[[2m)^[[22m^[[33m 516^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:01.5526061Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/mdmark-map.element.browser.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[33m 1585^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:01.5541243Z    ^[[33m^[[2m✓^[[22m^[[39m test_render_now_when_unsupported_drawn_by_mermaid^[[33m 552^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:01.6422054Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/highlight.browser.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 125^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:02.2654797Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/media/media-resize.interact.browser.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[33m 351^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:05.0526315Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/comments/margin.browser.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[33m 592^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:05.5599042Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/code-block/code-fold.interact.browser.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[32m 47^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:05.7876683Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/media/lightbox.interact.browser.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[33m 514^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:05.8295203Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/html-scripts.browser.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[33m 3239^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:06.8264772Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/class-view.browser.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[33m 376^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:07.3884184Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/table/table-tree.interact.browser.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[33m 735^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:07.5496236Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/axis-grid-view.browser.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[33m 321^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:07.6776100Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/comments/anchor.browser.test.ts ^[[2m(^[[22m^[[2m14 tests^[[22m^[[2m)^[[22m^[[32m 25^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:08.4918873Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/shared/part-states.interact.browser.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 96^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:08.7065355Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/band.browser.test.ts ^[[2m(^[[22m^[[2m10 tests^[[22m^[[2m)^[[22m^[[32m 162^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:08.9025143Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/export.browser.test.ts ^[[2m(^[[22m^[[2m11 tests^[[22m^[[2m)^[[22m^[[33m 2878^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:08.9043910Z    ^[[33m^[[2m✓^[[22m^[[39m test_export_map_svg^[[33m 796^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:08.9047588Z    ^[[33m^[[2m✓^[[22m^[[39m test_export_map_svg_when_pseudo_element^[[33m 498^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:08.9048815Z    ^[[33m^[[2m✓^[[22m^[[39m test_export_map_svg_when_inherited_color^[[33m 499^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:08.9049895Z    ^[[33m^[[2m✓^[[22m^[[39m test_attach_map_export^[[33m 459^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:08.9051936Z    ^[[33m^[[2m✓^[[22m^[[39m test_attach_map_export_when_png_unavailable^[[33m 521^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:09.3513407Z ^[[90mstderr^[[2m | tests/unit/src/compare/compare.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_compare_when_narrow
+test	単体テストを回す	2026-12-23T10:47:09.3524317Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:47:09.3973667Z ^[[90mstderr^[[2m | tests/unit/src/compare/compare.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_compare_when_narrow
+test	単体テストを回す	2026-12-23T10:47:09.3995846Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:47:09.4622182Z ^[[90mstderr^[[2m | tests/unit/src/compare/compare.interact.browser.test.ts^[[2m > ^[[22m^[[2mtest_attach_compare_when_narrow_tabs
+test	単体テストを回す	2026-12-23T10:47:09.4628069Z ^[[22m^[[39m[Error: ResizeObserver loop completed with undelivered notifications.]
+test	単体テストを回す	2026-12-23T10:47:09.4973916Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/code-block/code-preview.interact.browser.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 62^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:09.5525058Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/compare/compare.interact.browser.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[33m 515^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:09.9185367Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/section/back-to-top.interact.browser.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[33m 406^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:10.1623967Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/compare/rows.browser.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 117^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:10.4358819Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/table/table-settings.interact.browser.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[33m 308^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:10.8628655Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/print.browser.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[33m 399^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:10.8677531Z    ^[[33m^[[2m✓^[[22m^[[39m test_attach_print_when_syntax^[[33m 317^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:11.0439201Z ^[[90mstderr^[[2m | tests/unit/src/inline-icons.browser.test.ts^[[2m > ^[[22m^[[2mtest_load_inline_icons_when_offline
+test	単体テストを回す	2026-12-23T10:47:11.0475058Z ^[[22m^[[39mmdmark: Lucide のアイコンを読み込めません: https://cdn.jsdelivr.net/npm/lucide@1.59.0/dist/esm/icons/sailboat.mjs
+test	単体テストを回す	2026-12-23T10:47:11.0477344Z ^[[90mstderr^[[2m | tests/unit/src/inline-icons.browser.test.ts^[[2m > ^[[22m^[[2mtest_load_inline_icons_when_offline
+test	単体テストを回す	2026-12-23T10:47:11.0494286Z ^[[22m^[[39mmdmark: Lucide のアイコンを読み込めません: https://cdn.jsdelivr.net/npm/lucide@1.59.0/dist/esm/icons/anchor.mjs
+test	単体テストを回す	2026-12-23T10:47:11.0499910Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/inline-icons.browser.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 81^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:11.7326963Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/viewer/view-state.browser.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m)^[[22m^[[32m 225^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:12.2361132Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/list.browser.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[33m 384^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:12.2363037Z    ^[[33m^[[2m✓^[[22m^[[39m test_attach_map_list^[[33m 304^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:12.2466847Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/diagram/mdmark-graph.element.browser.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 193^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:12.5144080Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/features/preview/panel/assets.browser.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 114^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:12.6716964Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/media/media-modal.interact.browser.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[33m 1577^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:12.6718777Z    ^[[33m^[[2m✓^[[22m^[[39m test_attach_media_modal_when_closed^[[33m 535^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:12.8852887Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/diagram/diagram-resize.interact.browser.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 112^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:13.3180141Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/er-view.browser.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[33m 311^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:13.5235746Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/architecture-view.browser.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[33m 335^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:14.0523654Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/state-view.browser.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[33m 428^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:14.2098217Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/viewer/index.browser.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[33m 319^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:14.2321379Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/media/gif.interact.browser.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 174^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:14.7302000Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/shared/components/preview-status.browser.test.tsx ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[33m 358^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:14.7363444Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/table/table-code-wrap.interact.browser.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 18^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:14.7872450Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/media/media-ratio.interact.browser.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 50^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:15.3285437Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/shared/text.interact.browser.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 11^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:15.3813654Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/diagram/param.interact.browser.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 83^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:15.6825849Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[33m 594^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:15.6829902Z    ^[[33m^[[2m✓^[[22m^[[39m test_use_link_clicks^[[33m 362^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:15.7993357Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/map/annotations.browser.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 47^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:15.8577223Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/viewer/route.browser.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 27^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:15.9798348Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 295^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:16.4135344Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 235^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:16.7222987Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/layout/wide.interact.browser.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 123^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:17.0635343Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/embedded-html/embedded-html.interact.browser.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 167^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:17.5029081Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/elements.browser.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[33m 520^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:17.5077309Z    ^[[33m^[[2m✓^[[22m^[[39m test_define_elements^[[33m 516^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:17.5151690Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/shared/components/config-band.browser.test.tsx ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[33m 620^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:17.5153811Z    ^[[33m^[[2m✓^[[22m^[[39m test_config_band_when_clicked^[[33m 414^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:17.8684666Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/shared/clipboard.interact.browser.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 10^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:17.8714124Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 10^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:18.0358724Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/table/csv.interact.browser.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 106^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:18.0518518Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/shared/sticky-top.browser.test.ts ^[[2m(^[[22m^[[2m3 tests^[[22m^[[2m)^[[22m^[[32m 11^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:18.0600188Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/shared/scroller.interact.browser.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 15^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:18.6429954Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/features/preview/panel/hooks/use-document-view.browser.test.tsx ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 132^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:18.7704808Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/shared/own-scope.interact.browser.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 2^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:18.9700008Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/app/app.browser.test.tsx ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[33m 423^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:18.9703828Z    ^[[33m^[[2m✓^[[22m^[[39m test_app_when_render_error^[[33m 422^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:18.9791416Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/src/knowledge/dictionary.browser.test.ts ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 50^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:19.0931842Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/features/preview/panel/hooks/use-host-messages.browser.test.tsx ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 23^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:19.3246287Z  ^[[32m✓^[[39m ^[[30m^[[45m unit-browser (chromium) ^[[49m^[[39m tests/unit/vscode/src/webview/main.browser.test.tsx ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 229^[[2mms^[[22m^[[39m
+test	単体テストを回す	2026-12-23T10:47:19.3330287Z 
+test	単体テストを回す	2026-12-23T10:47:19.3341992Z ^[[2m Test Files ^[[22m ^[[1m^[[32m367 passed^[[39m^[[22m^[[90m (367)^[[39m
+test	単体テストを回す	2026-12-23T10:47:19.3362942Z ^[[2m      Tests ^[[22m ^[[1m^[[32m3546 passed^[[39m^[[22m^[[90m (3546)^[[39m
+test	単体テストを回す	2026-12-23T10:47:19.3363873Z ^[[2m   Start at ^[[22m 10:45:48
+test	単体テストを回す	2026-12-23T10:47:19.3371993Z ^[[2m   Duration ^[[22m 91.21s^[[2m (worker 93%, tests 5%, import 2%)^[[22m
+test	単体テストを回す	2026-12-23T10:47:19.3395805Z 
+test	ログを成果物に上げる	﻿2026-12-23T10:47:19.6596995Z ##[group]Run actions/upload-artifact@v4
+test	ログを成果物に上げる	2026-12-23T10:47:19.6597552Z with:
+test	ログを成果物に上げる	2026-12-23T10:47:19.6597897Z   name: test-log
+test	ログを成果物に上げる	2026-12-23T10:47:19.6598273Z   path: test.log
+test	ログを成果物に上げる	2026-12-23T10:47:19.6598666Z   if-no-files-found: ignore
+test	ログを成果物に上げる	2026-12-23T10:47:19.6599118Z   compression-level: 6
+test	ログを成果物に上げる	2026-12-23T10:47:19.6599547Z   overwrite: false
+test	ログを成果物に上げる	2026-12-23T10:47:19.6599945Z   include-hidden-files: false
+test	ログを成果物に上げる	2026-12-23T10:47:19.6600379Z env:
+test	ログを成果物に上げる	2026-12-23T10:47:19.6600730Z   LAYER: unit
+test	ログを成果物に上げる	2026-12-23T10:47:19.6601073Z   PATHS: 
+test	ログを成果物に上げる	2026-12-23T10:47:19.6601386Z ##[endgroup]
+test	ログを成果物に上げる	2026-12-23T10:47:19.8448205Z (node:5914) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	ログを成果物に上げる	2026-12-23T10:47:19.8449186Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	ログを成果物に上げる	2026-12-23T10:47:19.8494505Z With the provided path, there will be 1 file uploaded
+test	ログを成果物に上げる	2026-12-23T10:47:19.8499504Z Artifact name is valid!
+test	ログを成果物に上げる	2026-12-23T10:47:19.8500409Z Root directory input is valid!
+test	ログを成果物に上げる	2026-12-23T10:47:20.1004049Z Beginning upload of artifact content to blob storage
+test	ログを成果物に上げる	2026-12-23T10:47:20.1233116Z (node:5914) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+test	ログを成果物に上げる	2026-12-23T10:47:20.2270393Z Uploaded bytes 7306
+test	ログを成果物に上げる	2026-12-23T10:47:20.2620867Z Finished uploading artifact content to blob storage!
+test	ログを成果物に上げる	2026-12-23T10:47:20.2622018Z SHA256 digest of uploaded artifact zip is e7554e49d3b76f814086f77b38cf03976d8ba33e0280e13f4bf9421e8e20f85a
+test	ログを成果物に上げる	2026-12-23T10:47:20.2623325Z Finalizing artifact upload
+test	ログを成果物に上げる	2026-12-23T10:47:20.6018134Z Artifact test-log.zip successfully finalized. Artifact ID 17653768981
+test	ログを成果物に上げる	2026-12-23T10:47:20.6019792Z Artifact test-log has been successfully uploaded! Final size is 7306 bytes. Artifact ID is 17653768981
+test	ログを成果物に上げる	2026-12-23T10:47:20.6027150Z Artifact download URL: https://github.com/shuhei1101/mdmark/actions/runs/51312714128/artifacts/17653768981
+test	Post Node をインストールする	﻿2026-12-23T10:47:20.6228109Z Post job cleanup.
+test	Post Node をインストールする	2026-12-23T10:47:20.7536565Z (node:5927) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Post Node をインストールする	2026-12-23T10:47:20.7537639Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Post ブランチを取得する	﻿2026-12-23T10:47:20.7701137Z Post job cleanup.
+test	Post ブランチを取得する	2026-12-23T10:47:20.8695497Z [command]/usr/bin/git version
+test	Post ブランチを取得する	2026-12-23T10:47:20.8737215Z git version 2.56.1
+test	Post ブランチを取得する	2026-12-23T10:47:20.8779037Z Temporarily overriding HOME='/home/runner/work/_temp/59ec5336-1034-41c8-a646-3a2bfeb6f492' before making global git config changes
+test	Post ブランチを取得する	2026-12-23T10:47:20.8780637Z Adding repository directory to the temporary git global config as a safe directory
+test	Post ブランチを取得する	2026-12-23T10:47:20.8785507Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/mdmark/mdmark
+test	Post ブランチを取得する	2026-12-23T10:47:20.8829542Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	Post ブランチを取得する	2026-12-23T10:47:20.8869416Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	Post ブランチを取得する	2026-12-23T10:47:20.9175209Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	Post ブランチを取得する	2026-12-23T10:47:20.9203465Z http.https://github.com/.extraheader
+test	Post ブランチを取得する	2026-12-23T10:47:20.9216787Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+test	Post ブランチを取得する	2026-12-23T10:47:20.9254899Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	Post ブランチを取得する	2026-12-23T10:47:20.9569988Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	Post ブランチを取得する	2026-12-23T10:47:20.9609395Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	Complete job	﻿2026-12-23T10:47:21.0097143Z Cleaning up orphan processes
+test	Complete job	2026-12-23T10:47:21.0502145Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

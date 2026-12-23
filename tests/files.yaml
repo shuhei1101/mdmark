@@ -52,136 +52,136 @@ files:
     description: 結合テストで CLI を子プロセスで実行し、終了コードと出力を受け取る処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:cli]
   - path: fixtures/mermaid-syntax/C4Component.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が C4Component の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 C4Component の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/C4Container.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が C4Container の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 C4Container の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/C4Context.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が C4Context の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 C4Context の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/C4Deployment.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が C4Deployment の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 C4Deployment の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/C4Dynamic.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が C4Dynamic の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 C4Dynamic の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/architecture.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が architecture の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 architecture の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/block.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が block の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 block の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/classDiagram.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が classDiagram の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 classDiagram の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/erDiagram.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が erDiagram の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 erDiagram の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/flowchart.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が flowchart の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 flowchart の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/gantt.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が gantt の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 gantt の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/gitGraph.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が gitGraph の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 gitGraph の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/journey.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が journey の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 journey の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/mindmap.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が mindmap の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 mindmap の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/sequenceDiagram.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が sequenceDiagram の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 sequenceDiagram の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/stateDiagram.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が stateDiagram の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 stateDiagram の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-syntax/timeline.md
-    description: mermaid 12.3.0 の公式ドキュメントの、図の種類が timeline の記法の例をそのまま並べた見本で、map の記法の mermaid 準拠の範囲を確かめる単体テストが読み込み、map の読み取りや採用する mermaid のバージョンを変える際に参照する。
+    description: mermaid の公式ドキュメントから図の種類 timeline の記法の例をそのまま並べた単体テストの見本で、map の読み取りや、採用する mermaid のバージョンを変える際に参照する。
     tags: [topic:map, tool:mermaid, topic:見本]
     related:
       - to: IF-472-35
         type: see_also
   - path: fixtures/mermaid-svg/class.svg
-    description: scripts/mermaid-fixtures.ts が mermaid 12.3.0 で描いた、mermaid の図のストーリーの見本の SVG（class）で、mermaid の図のストーリーや、mermaid のバージョンを変える際に参照する。
+    description: mermaid の見本を作成するスクリプトが描いた、mermaid の図のストーリーの見本の SVG（class）で、このストーリーや、mermaid のバージョンを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:図]
   - path: fixtures/mermaid-svg/er.svg
-    description: scripts/mermaid-fixtures.ts が mermaid 12.3.0 で描いた、mermaid の図のストーリーの見本の SVG（er）で、mermaid の図のストーリーや、mermaid のバージョンを変える際に参照する。
+    description: mermaid の見本を作成するスクリプトが描いた、mermaid の図のストーリーの見本の SVG（er）で、このストーリーや、mermaid のバージョンを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:図]
   - path: fixtures/mermaid-svg/flowchart.svg
-    description: scripts/mermaid-fixtures.ts が mermaid 12.3.0 で描いた、mermaid の図のストーリーの見本の SVG（flowchart）で、mermaid の図のストーリーや、mermaid のバージョンを変える際に参照する。
+    description: mermaid の見本を作成するスクリプトが描いた、mermaid の図のストーリーの見本の SVG（flowchart）で、このストーリーや、mermaid のバージョンを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:図]
   - path: fixtures/mermaid-svg/flowchart-dark.svg
-    description: scripts/mermaid-fixtures.ts が mermaid 12.3.0 で描いた、mermaid の図のストーリーの見本の SVG（flowchart-dark）で、mermaid の図のストーリーや、mermaid のバージョンを変える際に参照する。
+    description: mermaid の見本を作成するスクリプトが描いた、mermaid の図のストーリーの見本の SVG（flowchart-dark）で、このストーリーや、mermaid のバージョンを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:図]
   - path: fixtures/mermaid-svg/flowchart-print.svg
-    description: scripts/mermaid-fixtures.ts が mermaid 12.3.0 で描いた、mermaid の図のストーリーの見本の SVG（flowchart-print）で、mermaid の図のストーリーや、mermaid のバージョンを変える際に参照する。
+    description: mermaid の見本を作成するスクリプトが描いた、mermaid の図のストーリーの見本の SVG（flowchart-print）で、このストーリーや、mermaid のバージョンを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:図]
   - path: fixtures/mermaid-svg/gantt.svg
-    description: scripts/mermaid-fixtures.ts が mermaid 12.3.0 で描いた、mermaid の図のストーリーの見本の SVG（gantt）で、mermaid の図のストーリーや、mermaid のバージョンを変える際に参照する。
+    description: mermaid の見本を作成するスクリプトが描いた、mermaid の図のストーリーの見本の SVG（gantt）で、このストーリーや、mermaid のバージョンを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:図]
   - path: fixtures/mermaid-svg/pie.svg
-    description: scripts/mermaid-fixtures.ts が mermaid 12.3.0 で描いた、mermaid の図のストーリーの見本の SVG（pie）で、mermaid の図のストーリーや、mermaid のバージョンを変える際に参照する。
+    description: mermaid の見本を作成するスクリプトが描いた、mermaid の図のストーリーの見本の SVG（pie）で、このストーリーや、mermaid のバージョンを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:図]
   - path: fixtures/mermaid-svg/sequence.svg
-    description: scripts/mermaid-fixtures.ts が mermaid 12.3.0 で描いた、mermaid の図のストーリーの見本の SVG（sequence）で、mermaid の図のストーリーや、mermaid のバージョンを変える際に参照する。
+    description: mermaid の見本を作成するスクリプトが描いた、mermaid の図のストーリーの見本の SVG（sequence）で、このストーリーや、mermaid のバージョンを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:図]
   - path: fixtures/mermaid-svg/state.svg
-    description: scripts/mermaid-fixtures.ts が mermaid 12.3.0 で描いた、mermaid の図のストーリーの見本の SVG（state）で、mermaid の図のストーリーや、mermaid のバージョンを変える際に参照する。
+    description: mermaid の見本を作成するスクリプトが描いた、mermaid の図のストーリーの見本の SVG（state）で、このストーリーや、mermaid のバージョンを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:図]
   - path: fixtures/mermaid-svg/flowchart-link.svg
-    description: 'scripts/mermaid-fixtures.ts が mermaid 12.3.0 で描いた、mermaid の図のストーリーの見本の SVG（flowchart-link）で、mermaid の図のストーリーや、mermaid のバージョンを変える際に参照する。'
+    description: mermaid の見本を作成するスクリプトが描いた、mermaid の図のストーリーの見本の SVG（flowchart-link）で、このストーリーや、mermaid のバージョンを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:図]
   - path: integration/fixtures-plugin.ts
     description: 結合テストが使用する外部ライブラリと拡張のモジュールの代役を受け持ち、結合テストの準備や確認方法を変える際に参照する。
@@ -480,7 +480,7 @@ files:
       - to: IF-472-27
         type: see_also
   - path: integration/lib/mdmark-table.browser.test.ts
-    description: ビルドした配布物を Chromium で読み込み、`<mdmark-table>` に列の定義と行のデータを指定して、表の描画・操作・行の押下・セルの編集・行の追加・誤りの通知ブロックを確認する結合テストで、表のカスタム要素を変えた際に参照する。
+    description: ビルドした配布物を Chromium で読み込み、`<mdmark-table>` の表の描画・行の押下・セルの編集・行の追加・誤りの通知ブロックを確認する結合テストで、表のカスタム要素を変えた際に参照する。
     tags: [topic:結合テスト, topic:表, topic:カスタム要素, tool:vitest]
     related:
       - to: src/table/mdmark-table.element.ts
@@ -488,7 +488,7 @@ files:
       - to: IF-793-1
         type: see_also
   - path: integration/lib/mdmark-view.browser.test.ts
-    description: ビルドした配布物を Chromium で読み込み、ビューのカスタム要素の `<mdmark-view>` に列名と項目を指定して、ボード表示と表形式・絞り込み・項目の押下のイベント・誤りの通知ブロックを確認する結合テストで、ビューのカスタム要素を変えた際に参照する。
+    description: ビルドした配布物を Chromium で読み込み、`<mdmark-view>` のボード表示と表形式・絞り込み・項目の押下のイベント・誤りの通知ブロックを確認する結合テストで、ビューのカスタム要素を変えた際に参照する。
     tags: [topic:結合テスト, topic:ビュー, topic:カスタム要素, tool:vitest]
     related:
       - to: src/views/mdmark-view.element.ts
@@ -496,7 +496,7 @@ files:
       - to: IF-797-1
         type: see_also
   - path: integration/lib/mdmark-comments.browser.test.ts
-    description: ビルドした配布物を Chromium で読み込み、コメントのカスタム要素の `<mdmark-comments>` でコメントの保存・編集・削除のイベントと、指定し直したコメントのマーカー・誤りの通知ブロックを確認する結合テストで、コメントのカスタム要素を変えた際に参照する。
+    description: ビルドした配布物を Chromium で読み込み、`<mdmark-comments>` のコメントの保存・編集・削除のイベントとマーカー・誤りの通知ブロックを確認する結合テストで、コメントのカスタム要素を変えた際に参照する。
     tags: [topic:結合テスト, topic:コメント, topic:カスタム要素, tool:vitest]
     related:
       - to: src/comments/mdmark-comments.element.ts
@@ -504,7 +504,7 @@ files:
       - to: IF-797-2
         type: see_also
   - path: integration/lib/mdmark-graph.browser.test.ts
-    description: ビルドした配布物を Chromium で読み込み、グラフのカスタム要素の `<mdmark-graph>` にグラフの定義を指定して、図の枠とグラフ・描き直し・誤りの通知ブロックを確認する結合テストで、グラフのカスタム要素を変えた際に参照する。
+    description: ビルドした配布物を Chromium で読み込み、`<mdmark-graph>` の図の枠とグラフ・描き直し・誤りの通知ブロックを確認する結合テストで、グラフのカスタム要素を変えた際に参照する。
     tags: [topic:結合テスト, topic:グラフ, topic:カスタム要素, tool:vitest]
     related:
       - to: src/diagram/mdmark-graph.element.ts
@@ -512,7 +512,7 @@ files:
       - to: IF-797-3
         type: see_also
   - path: integration/lib/mdmark-param-graph.browser.test.ts
-    description: ビルドした配布物を Chromium で読み込み、操作できる部品のカスタム要素の `<mdmark-param-graph>` でスライダーとグラフ・値の変更のイベント・誤りの通知ブロックを確認する結合テストで、操作できる部品のカスタム要素を変えた際に参照する。
+    description: ビルドした配布物を Chromium で読み込み、`<mdmark-param-graph>` のスライダーとグラフ・値の変更のイベントを確認する結合テストで、操作できる部品のカスタム要素を変えた際に参照する。
     tags: [topic:結合テスト, topic:グラフ, topic:カスタム要素, tool:vitest]
     related:
       - to: src/diagram/mdmark-graph.element.ts
@@ -520,7 +520,7 @@ files:
       - to: IF-797-4
         type: see_also
   - path: integration/lib/mdmark-comment-list.browser.test.ts
-    description: ビルドした配布物を Chromium で読み込み、コメントの一覧のカスタム要素の `<mdmark-comment-list>` で文書ごとのまとまり・選択と操作・箇所への移動と修正と削除のイベント・空と長い値・誤りの通知ブロックを確認する結合テストで、コメントの一覧のカスタム要素を変えた際に参照する。
+    description: ビルドした配布物を Chromium で読み込み、`<mdmark-comment-list>` の文書ごとのまとまり・選択と操作・箇所への移動のイベントを確認する結合テストで、コメントの一覧のカスタム要素を変えた際に参照する。
     tags: [topic:結合テスト, topic:コメント, topic:カスタム要素, tool:vitest]
     related:
       - to: src/comments/mdmark-comment-list.element.ts
@@ -528,7 +528,7 @@ files:
       - to: IF-834-1
         type: see_also
   - path: integration/lib/mdmark-map.browser.test.ts
-    description: ビルドした配布物を Chromium で読み込み、map の図のカスタム要素の `<mdmark-map>` に Mermaid と補足を指定して、構成図・ノードの押下のイベント・誤りの通知ブロックを確認する結合テストで、map の図のカスタム要素を変えた際に参照する。
+    description: ビルドした配布物を Chromium で読み込み、`<mdmark-map>` の構成図・ノードの押下のイベント・誤りの通知ブロックを確認する結合テストで、map の図のカスタム要素を変えた際に参照する。
     tags: [topic:結合テスト, topic:map, topic:カスタム要素, tool:vitest]
     related:
       - to: src/map/mdmark-map.element.ts
@@ -741,19 +741,19 @@ files:
       - to: CMP-472-29
         type: see_also
   - path: unit/migrations/drop-tag-vocabulary.test.ts
-    description: migrations/v0.10.0/drop-tag-vocabulary.mjs（「索引からタグの語彙を外す移行の手順」）を確認する単体テストで、drop-tag-vocabulary.mjs を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「索引からタグの語彙を外す移行の手順」を確認する単体テストで、drop-tag-vocabulary.mjs を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:索引, topic:タグ]
     related:
       - to: migrations/v0.10.0/drop-tag-vocabulary.mjs
         type: tests
   - path: unit/migrations/retired-diagrams.test.ts
-    description: migrations/v0.13.0/retired-diagrams.mjs（「文書の廃止した flow・sequence の範囲を map の範囲へ書き換える移行の手順」）を確認する単体テストで、retired-diagrams.mjs を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「文書の廃止した flow・sequence の範囲を map の範囲へ書き換える移行の手順」を確認する単体テストで、retired-diagrams.mjs を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:図]
     related:
       - to: migrations/v0.13.0/retired-diagrams.mjs
         type: tests
   - path: unit/migrations/retired-er.test.ts
-    description: migrations/v0.14.0/retired-er.mjs（「文書の廃止した er の範囲を map の ER 図の範囲へ書き換える移行の手順」）を確認する単体テストで、retired-er.mjs を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「文書の廃止した er の範囲を map の ER 図の範囲へ書き換える移行の手順」を確認する単体テストで、retired-er.mjs を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:図]
     related:
       - to: migrations/v0.14.0/retired-er.mjs
@@ -826,1393 +826,1393 @@ files:
     description: 単体テストで HTML から元の行番号の属性を取り除く処理を受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:html]
   - path: unit/scripts/baseline.test.ts
-    description: scripts/baseline.ts（「利用側のブラウザが読み込む JS を minify せずにまとめ、対応ブラウザの下限に無い API を取得する」）を確認する単体テストで、baseline.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「利用側のブラウザが読み込む JS を minify せずにまとめ、対応ブラウザの下限に無い API を取得する」を確認する単体テストで、baseline.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バンドル, tool:esbuild]
     related:
       - to: scripts/baseline.ts
         type: tests
   - path: unit/scripts/build-plugin.test.ts
-    description: scripts/build-plugin.ts（「プラグインのビルド」）を確認する単体テストで、build-plugin.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「プラグインのビルド」を確認する単体テストで、build-plugin.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:プラグイン, tool:claude-code, tool:esbuild, topic:バンドル]
     related:
       - to: scripts/build-plugin.ts
         type: tests
   - path: unit/scripts/css-values.test.ts
-    description: scripts/css-values.ts（「公開する CSS 変数の値を CSS から読み込む」）を確認する単体テストで、css-values.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「公開する CSS 変数の値を CSS から読み込む」を確認する単体テストで、css-values.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:リファレンス, topic:css]
     related:
       - to: scripts/css-values.ts
         type: tests
   - path: unit/scripts/reference-pages.test.ts
-    description: scripts/reference-pages.ts（「リファレンスのページを設計書から組み立てて書き出す」）を確認する単体テストで、reference-pages.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「リファレンスのページを設計書から組み立てて書き出す」を確認する単体テストで、reference-pages.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:リファレンス]
     related:
       - to: scripts/reference-pages.ts
         type: tests
   - path: unit/scripts/npm-package.test.ts
-    description: scripts/npm-package.ts（「配布物のバージョンから npm のバージョンと dist-tag を決め、公開用のパッケージを作る」）を確認する単体テストで、npm-package.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「配布物のバージョンから npm のバージョンと dist-tag を決め、公開用のパッケージを作る」を確認する単体テストで、npm-package.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:npm, topic:配布物]
     related:
       - to: scripts/npm-package.ts
         type: tests
   - path: unit/scripts/skill-md.test.ts
-    description: scripts/skill-md.ts（「エージェントフローから SKILL.md を作る」）を確認する単体テストで、skill-md.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「エージェントフローから SKILL.md を作る」を確認する単体テストで、skill-md.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:スキル, tool:claude-code]
     related:
       - to: scripts/skill-md.ts
         type: tests
   - path: unit/scripts/build.test.ts
-    description: scripts/build.ts（「バージョンの決定と検査・esbuild の呼び出し・まとめたライブラリのライセンスの書き出し・サイズの検査」）を確認する単体テストで、build.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「バージョンの決定と検査・esbuild の呼び出し・まとめたライブラリのライセンスの書き出し・サイズの検査」を確認する単体テストで、build.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バンドル, tool:esbuild]
     related:
       - to: scripts/build.ts
         type: tests
   - path: unit/scripts/fake-npm-registry.test.ts
-    description: scripts/fake-npm-registry.ts（「npm への公開の workflow がテストで起動するテスト用の registry」）を確認する単体テストで、fake-npm-registry.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「npm への公開の workflow がテストで起動するテスト用の registry」を確認する単体テストで、fake-npm-registry.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:npm, topic:ci]
     related:
       - to: scripts/fake-npm-registry.ts
         type: tests
   - path: unit/scripts/eslint.test.ts
-    description: scripts/eslint.ts（「tools/eslint/ の ESLint が無ければ入れてから起動する」）を確認する単体テストで、eslint.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「tools/eslint/ の ESLint が無ければ入れてから起動する」を確認する単体テストで、eslint.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:eslint, topic:lint]
     related:
       - to: scripts/eslint.ts
         type: tests
   - path: unit/scripts/migrations.test.ts
-    description: scripts/migrations.ts（「スキーマを変えたバージョンに移行の手順があるかの点検」）を確認する単体テストで、migrations.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「スキーマを変えたバージョンに移行の手順があるかの点検」を確認する単体テストで、migrations.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バンドル, tool:esbuild]
     related:
       - to: scripts/migrations.ts
         type: tests
   - path: unit/scripts/storybook-render.test.ts
-    description: scripts/storybook-render.ts（「描画のインターフェース（部品の HTML と CSS を返却する HTTP サーバー）」）を確認する単体テストで、storybook-render.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「描画のインターフェース（部品の HTML と CSS を返却する HTTP サーバー）」を確認する単体テストで、storybook-render.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ストーリー, tool:storybook]
     related:
       - to: scripts/storybook-render.ts
         type: tests
   - path: unit/src/cli/alias-schema.test.ts
-    description: src/cli/alias-schema.ts（「設定の aliases の行の JSON Schema での検査」）を確認する単体テストで、alias-schema.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「設定の aliases の行の JSON Schema での検査」を確認する単体テストで、alias-schema.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, tool:ajv]
     related:
       - to: src/cli/alias-schema.ts
         type: tests
   - path: unit/src/cli/aliases.test.ts
-    description: src/cli/aliases.ts（「aliases の行の paths の YAML の読み取りとエイリアスの組み立て」）を確認する単体テストで、aliases.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「aliases の行の paths の YAML の読み取りとエイリアスの組み立て」を確認する単体テストで、aliases.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, topic:エイリアス]
     related:
       - to: src/cli/aliases.ts
         type: tests
   - path: unit/src/cli/assets.test.ts
-    description: src/cli/assets.ts（「画像・動画・音声・添付の参照の抽出・アセットのルートでの探索・動画と音声のコピー・見つからないファイルの点検」）を確認する単体テストで、assets.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「画像・動画・音声・添付の参照の抽出・アセットのルートでの探索・動画と音声のコピー・見つからないファイルの点検」を確認する単体テストで、assets.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, topic:画像, topic:動画]
     related:
       - to: src/cli/assets.ts
         type: tests
   - path: unit/src/cli/backup.test.ts
-    description: src/cli/backup.ts（「適用する前のコピーとコピーからの戻し」）を確認する単体テストで、backup.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「適用する前のコピーとコピーからの戻し」を確認する単体テストで、backup.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:cli]
     related:
       - to: src/cli/backup.ts
         type: tests
   - path: unit/src/cli/build.test.ts
-    description: src/cli/build.ts（「mdmark build」）を確認する単体テストで、build.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「mdmark build」を確認する単体テストで、build.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, topic:バンドル]
     related:
       - to: src/cli/build.ts
         type: tests
   - path: unit/src/cli/changelog.test.ts
-    description: src/cli/changelog.ts（「変更履歴の表から範囲の行を抽き出す」）を確認する単体テストで、changelog.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「変更履歴の表から範囲の行を抽き出す」を確認する単体テストで、changelog.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:cli]
     related:
       - to: src/cli/changelog.ts
         type: tests
   - path: unit/src/cli/check.test.ts
-    description: src/cli/check.ts（「mdmark check」）を確認する単体テストで、check.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「mdmark check」を確認する単体テストで、check.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, topic:検査]
     related:
       - to: src/cli/check.ts
         type: tests
   - path: unit/src/cli/config.test.ts
-    description: src/cli/config.ts（「設定ファイルの探索・読み取り・構造の検査」）を確認する単体テストで、config.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「設定ファイルの探索・読み取り・構造の検査」を確認する単体テストで、config.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, topic:設定]
     related:
       - to: src/cli/config.ts
         type: tests
   - path: unit/src/cli/documents.test.ts
-    description: src/cli/documents.ts（「build の対象の文書・索引と索引の文書の読み取り・文書のタイトル」）を確認する単体テストで、documents.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「build の対象の文書・索引と索引の文書の読み取り・文書のタイトル」を確認する単体テストで、documents.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli]
     related:
       - to: src/cli/documents.ts
         type: tests
   - path: unit/src/cli/embed.test.ts
-    description: src/cli/embed.ts（「外部ライブラリと拡張のまとめ・色分けの言語の抽出・画像の埋め込み・1 枚に含まれない文書へのリンク」）を確認する単体テストで、embed.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「外部ライブラリと拡張のまとめ・色分けの言語の抽出・画像の埋め込み・1 枚に含まれない文書へのリンク」を確認する単体テストで、embed.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, tool:html]
     related:
       - to: src/cli/embed.ts
         type: tests
   - path: unit/src/cli/export.test.ts
-    description: src/cli/export.ts（「mdmark export」）を確認する単体テストで、export.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「mdmark export」を確認する単体テストで、export.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, topic:書き出し]
     related:
       - to: src/cli/export.ts
         type: tests
   - path: unit/src/cli/export-markdown.test.ts
-    description: src/cli/export-markdown.ts（「mdmark export-markdown」）を確認する単体テストで、export-markdown.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「mdmark export-markdown」を確認する単体テストで、export-markdown.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, topic:書き出し, topic:markdown]
     related:
       - to: src/cli/export-markdown.ts
         type: tests
   - path: unit/src/cli/figure-svg.test.ts
-    description: src/cli/figure-svg.ts（図の SVG への変換）を確認する単体テストで、figure-svg.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「図の SVG への変換」を確認する単体テストで、figure-svg.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, topic:書き出し, tool:svg]
     related:
       - to: src/cli/figure-svg.ts
         type: tests
   - path: unit/src/markdown/pure-markdown.test.ts
-    description: src/markdown/pure-markdown.ts（toPureMarkdown）を確認する単体テストで、pure-markdown.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「toPureMarkdown」を確認する単体テストで、pure-markdown.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:書き出し, topic:markdown]
     related:
       - to: src/markdown/pure-markdown.ts
         type: tests
   - path: unit/src/markdown/pure-blocks.logic.test.ts
-    description: src/markdown/pure-blocks.logic.ts（ブロックの変換）を確認する単体テストで、pure-blocks.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ブロックの変換」を確認する単体テストで、pure-blocks.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:書き出し, topic:markdown]
     related:
       - to: src/markdown/pure-blocks.logic.ts
         type: tests
   - path: unit/src/markdown/pure-inline.logic.test.ts
-    description: src/markdown/pure-inline.logic.ts（行内の変換）を確認する単体テストで、pure-inline.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「行内の変換」を確認する単体テストで、pure-inline.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:書き出し, topic:markdown]
     related:
       - to: src/markdown/pure-inline.logic.ts
         type: tests
   - path: unit/src/cli/git.test.ts
-    description: src/cli/git.ts（「比べる基準から変わったファイルの引き出し」）を確認する単体テストで、git.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「比べる基準から変わったファイルの引き出し」を確認する単体テストで、git.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli]
     related:
       - to: src/cli/git.ts
         type: tests
   - path: unit/src/cli/html.test.ts
-    description: src/cli/html.ts（「書き出す HTML の組み立て」）を確認する単体テストで、html.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「書き出す HTML の組み立て」を確認する単体テストで、html.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, tool:html]
     related:
       - to: src/cli/html.ts
         type: tests
   - path: unit/src/cli/icons.test.ts
-    description: src/cli/icons.ts（「まとめていない名前のアイコンの形状の取り出し」）を確認する単体テストで、icons.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「まとめていない名前のアイコンの形状の取り出し」を確認する単体テストで、icons.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, topic:アイコン]
     related:
       - to: src/cli/icons.ts
         type: tests
   - path: unit/src/cli/includes.test.ts
-    description: src/cli/includes.ts（「取り込む文書の表の組み立てと、取り込めない問題の抽出」）を確認する単体テストで、includes.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「取り込む文書の表の組み立てと、取り込めない問題の抽出」を確認する単体テストで、includes.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, topic:ファイル]
     related:
       - to: src/cli/includes.ts
         type: tests
   - path: unit/src/cli/init.test.ts
-    description: src/cli/init.ts（「mdmark init」）を確認する単体テストで、init.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「mdmark init」を確認する単体テストで、init.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli]
     related:
       - to: src/cli/init.ts
         type: tests
   - path: unit/src/cli/issues.test.ts
-    description: src/cli/issues.ts（「点検のずれを 1 行の文字列にする処理」）を確認する単体テストで、issues.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「点検のずれを 1 行の文字列にする処理」を確認する単体テストで、issues.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, topic:検査]
     related:
       - to: src/cli/issues.ts
         type: tests
   - path: unit/src/cli/main.test.ts
-    description: src/cli/main.ts（「引数の読み取りとコマンドの振り分け」）を確認する単体テストで、main.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「引数の読み取りとコマンドの振り分け」を確認する単体テストで、main.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli]
     related:
       - to: src/cli/main.ts
         type: tests
   - path: unit/src/cli/migrations.test.ts
-    description: src/cli/migrations.ts（「移行の手順の読み取り・構造の検め・適用」）を確認する単体テストで、migrations.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「移行の手順の読み取り・構造の検め・適用」を確認する単体テストで、migrations.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:cli]
     related:
       - to: src/cli/migrations.ts
         type: tests
   - path: unit/migrations/alias-rows.test.ts
-    description: migrations/*/alias-rows.mjs（「設定の aliases の行を alias-inject v0.3.0 の構造へ書き換える移行のスクリプト」）を確認する単体テストで、移行のスクリプトを変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「設定の aliases の行を alias-inject v0.3.0 の構造へ書き換える移行のスクリプト」を確認する単体テストで、移行のスクリプトを変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:エイリアス]
     related:
       - to: migrations/v0.10.0/alias-rows.mjs
         type: tests
   - path: unit/src/cli/prompt.test.ts
-    description: src/cli/prompt.ts（「標準入力の 1 行を回答にする質問」）を確認する単体テストで、prompt.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「標準入力の 1 行を回答にする質問」を確認する単体テストで、prompt.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:cli]
     related:
       - to: src/cli/prompt.ts
         type: tests
   - path: unit/src/cli/traces.test.ts
-    description: src/cli/traces.ts（「書き出した HTML の mdmark の痕跡を隠す処理」）を確認する単体テストで、traces.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「書き出した HTML の mdmark の痕跡を隠す処理」を確認する単体テストで、traces.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, tool:html]
     related:
       - to: src/cli/traces.ts
         type: tests
   - path: unit/src/cli/upgrade.test.ts
-    description: src/cli/upgrade.ts（「mdmark upgrade」）を確認する単体テストで、upgrade.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「mdmark upgrade」を確認する単体テストで、upgrade.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:cli]
     related:
       - to: src/cli/upgrade.ts
         type: tests
   - path: unit/src/cli/versions.test.ts
-    description: src/cli/versions.ts（「バージョンの書式・比較・呼んだ CLI のバージョン」）を確認する単体テストで、versions.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「バージョンの書式・比較・呼んだ CLI のバージョン」を確認する単体テストで、versions.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:cli]
     related:
       - to: src/cli/versions.ts
         type: tests
   - path: unit/src/comments/anchor.browser.test.ts
-    description: src/comments/anchor.ts（「選んだ範囲から下書きを作る・本文の文字から箇所を探す（dist/comments.js）」）を確認するブラウザで実行する単体テストで、anchor.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「選んだ範囲から下書きを作る・本文の文字から箇所を探す（コメントの配布物）」を確認するブラウザで実行する単体テストで、anchor.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/comments/anchor.ts
         type: tests
   - path: unit/src/comments/index.browser.test.ts
-    description: src/comments/index.ts（「dist/comments.js の入口。attachComments」）を確認するブラウザで実行する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「コメントの配布物の入口。attachComments」を確認するブラウザで実行する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/comments/index.ts
         type: tests
   - path: unit/src/comments/bubble.browser.test.ts
-    description: src/comments/bubble.ts（「吹き出しのコメントの修正と削除の操作（dist/comments.js）」）を確認するブラウザで実行する単体テストで、bubble.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「吹き出しのコメントの修正と削除の操作（コメントの配布物）」を確認するブラウザで実行する単体テストで、bubble.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/comments/bubble.ts
         type: tests
   - path: unit/src/comments/spec.test.ts
-    description: src/comments/spec.ts（「公開の型 MdmarkComment・MdmarkCommentDraft・MdmarkCommentStore・MdmarkCommentsHandle、引数とコメントの構造の検査（dist/index.js）」）を確認する単体テストで、spec.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「コメントの公開の型と、引数とコメントの構造の検査」を確認する単体テストで、spec.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/comments/spec.ts
         type: tests
   - path: unit/src/config.test.ts
-    description: src/config.ts（「設定の型・既定・既定を適用する resolveConfig」）を確認する単体テストで、config.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「設定の型・既定・既定を適用する resolveConfig」を確認する単体テストで、config.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:設定, topic:機能フラグ]
     related:
       - to: src/config.ts
         type: tests
   - path: unit/src/diagram/definition.test.ts
-    description: src/diagram/definition.ts（「定義の型・JSON の読み取り・構造の確認」）を確認する単体テストで、definition.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「定義の型・JSON の読み取り・構造の確認」を確認する単体テストで、definition.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]
     related:
       - to: src/diagram/definition.ts
         type: tests
   - path: unit/src/diagram/geometry.test.ts
-    description: src/diagram/geometry.ts（「収まる倍率・line jump・重なる線のずらし・軸の刻み」）を確認する単体テストで、geometry.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「収まる倍率・line jump・重なる線のずらし・軸の刻み」を確認する単体テストで、geometry.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]
     related:
       - to: src/diagram/geometry.ts
         type: tests
   - path: unit/src/diff/blocks.browser.test.ts
-    description: src/diff/blocks.ts（「比べる 2 つの本文の取り出し loadDiffPair と、描いた文書のブロックの色分け colorDiffBlocks」）を確認するブラウザで実行する単体テストで、blocks.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「比べる 2 つの本文の取り出し loadDiffPair と、描いた文書のブロックの色分け colorDiffBlocks」を確認するブラウザで実行する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分]
     related:
       - to: src/diff/blocks.ts
         type: tests
   - path: unit/src/diff/compute.test.ts
-    description: src/diff/compute.ts（「行と単語の比較（jsdiff を差分の計算の関数型の後ろに配置する）」）を確認する単体テストで、compute.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「行と単語の比較（jsdiff を差分の計算の関数型の後ろに配置する）」を確認する単体テストで、compute.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分, tool:jsdiff]
     related:
       - to: src/diff/compute.ts
         type: tests
   - path: unit/src/diff/minimap.browser.test.ts
-    description: src/diff/minimap.ts（「スクロール先ごとに 1 本のミニマップを配置する attachMinimap」）を確認するブラウザで実行する単体テストで、minimap.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「スクロール先ごとに 1 本のミニマップを配置する attachMinimap」を確認するブラウザで実行する単体テストで、minimap.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分]
     related:
       - to: src/diff/minimap.ts
         type: tests
   - path: unit/src/diff/panel.browser.test.ts
-    description: src/diff/panel.ts（「差分を開く UI・待ち・再選択・通知ブロックを付ける attachDiff」）を確認するブラウザで実行する単体テストで、panel.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「差分を開く UI・待ち・再選択・通知ブロックを付ける attachDiff」を確認するブラウザで実行する単体テストで、panel.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分]
     related:
       - to: src/diff/panel.ts
         type: tests
   - path: unit/src/diff/source.test.ts
-    description: src/diff/source.ts（「公開の型 DiffSource・DiffRevision・DiffMode と対応する差分の出し方 diffModes、取り出し元が返却した値の検査」）を確認する単体テストで、source.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「公開の型 DiffSource・DiffRevision・DiffMode と対応する差分の出し方 diffModes、取り出し元が返却した値の検査」を確認する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分]
     related:
       - to: src/diff/source.ts
         type: tests
   - path: unit/src/extensions.test.ts
-    description: src/extensions.ts（「拡張の登録表と registerExtension、引数の検査」）を確認する単体テストで、extensions.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「拡張の登録表と registerExtension、引数の検査」を確認する単体テストで、extensions.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:拡張, topic:スキーマ]
     related:
       - to: src/extensions.ts
         type: tests
   - path: unit/src/features.test.ts
-    description: src/features.ts（「文書のマーカーを重ねる resolveFeatures」）を確認する単体テストで、features.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「文書のマーカーを重ねる resolveFeatures」を確認する単体テストで、features.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:設定, topic:機能フラグ]
     related:
       - to: src/features.ts
         type: tests
   - path: unit/src/highlight-lines.test.ts
-    description: src/highlight-lines.ts（「色分けした HTML を行に分ける splitHighlightedLines・highlightLines（DOM を使用しない）」）を確認する単体テストで、highlight-lines.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「色分けした HTML を行に分ける splitHighlightedLines・highlightLines（DOM を使用しない）」を確認する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:markdown, tool:highlight.js]
     related:
       - to: src/highlight-lines.ts
         type: tests
   - path: unit/src/highlight.browser.test.ts
-    description: src/highlight.ts（「色分けのライブラリを読み込んでコードブロックを色分けする highlightCodeBlocks と、埋めたモジュールの URL の記録」）を確認するブラウザで実行する単体テストで、highlight.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「色分けのライブラリを読み込んでコードブロックを色分けする highlightCodeBlocks と、埋めたモジュールの URL の記録」を確認するブラウザで実行する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:markdown, tool:highlight.js]
     related:
       - to: src/highlight.ts
         type: tests
   - path: unit/src/index.test.ts
-    description: src/index.ts（「公開関数 version()・mount()・render()・registerExtension()・collectReferences()・collectMatches()・checkIndex()・buildAliases()・定数 diffModes と公開の型の export」）を確認する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「mount()・render()・registerExtension() などの公開関数と公開の型の export」を確認する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:api, topic:エントリポイント]
     related:
       - to: src/index.ts
         type: tests
   - path: unit/src/inline-icons.browser.test.ts
-    description: src/inline-icons.ts（「まとめていない名前のアイコンを jsDelivr から読み込む loadInlineIcons」）を確認するブラウザで実行する単体テストで、inline-icons.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「まとめていない名前のアイコンを jsDelivr から読み込む loadInlineIcons」を確認するブラウザで実行する単体テストで、inline-icons.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:アイコン]
     related:
       - to: src/inline-icons.ts
         type: tests
   - path: unit/src/shared/clipboard.interact.browser.test.ts
-    description: src/shared/clipboard.interact.ts（「クリップボードへ書き込む（表・行の URL・コードブロック・ファイルツリーが使用する）」）を確認するブラウザで実行する単体テストで、clipboard.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「クリップボードへ書き込む（表・行の URL・コードブロック・ファイルツリーが使用する）」を確認するブラウザで実行する単体テストで、clipboard.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:クリップボード]
     related:
       - to: src/shared/clipboard.interact.ts
         type: tests
   - path: unit/src/code-block/code-block.interact.browser.test.ts
-    description: src/code-block/code-block.interact.ts（「コードブロックのコピー」）を確認するブラウザで実行する単体テストで、code-block.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「コードブロックのコピー」を確認するブラウザで実行する単体テストで、code-block.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]
     related:
       - to: src/code-block/code-block.interact.ts
         type: tests
   - path: unit/src/table/csv.interact.browser.test.ts
-    description: src/table/csv.interact.ts（「CSV の表と元の CSV の切り替え」）を確認するブラウザで実行する単体テストで、csv.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「CSV の表と元の CSV の切り替え」を確認するブラウザで実行する単体テストで、csv.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:表]
     related:
       - to: src/table/csv.interact.ts
         type: tests
   - path: unit/src/table/mdmark-table.logic.test.ts
-    description: src/table/mdmark-table.logic.ts（「表のカスタム要素の指定の確認と変換」）を確認するNode で実行する単体テストで、mdmark-table.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「表のカスタム要素の指定の確認と変換」を確認するNode で実行する単体テストで、mdmark-table.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:表, action:確認]
     related:
       - to: src/table/mdmark-table.logic.ts
         type: tests
   - path: unit/src/table/mdmark-table.interact.browser.test.ts
-    description: src/table/mdmark-table.interact.ts（「表のカスタム要素の行とセルの操作」）を確認するブラウザで実行する単体テストで、mdmark-table.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「表のカスタム要素の行とセルの操作」を確認するブラウザで実行する単体テストで、mdmark-table.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:表]
     related:
       - to: src/table/mdmark-table.interact.ts
         type: tests
   - path: unit/src/table/mdmark-table.element.browser.test.ts
-    description: src/table/mdmark-table.element.ts（「表のカスタム要素」）を確認するブラウザで実行する単体テストで、mdmark-table.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「表のカスタム要素」を確認するブラウザで実行する単体テストで、mdmark-table.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:表]
     related:
       - to: src/table/mdmark-table.element.ts
         type: tests
   - path: unit/src/views/mdmark-view.element.browser.test.ts
-    description: src/views/mdmark-view.element.ts（「ビューのカスタム要素」）を確認するブラウザで実行する単体テストで、mdmark-view.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ビューのカスタム要素」を確認するブラウザで実行する単体テストで、mdmark-view.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:ビュー]
     related:
       - to: src/views/mdmark-view.element.ts
         type: tests
   - path: unit/src/comments/mdmark-comments.element.browser.test.ts
-    description: src/comments/mdmark-comments.element.ts（「コメントのカスタム要素」）を確認するブラウザで実行する単体テストで、mdmark-comments.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「コメントのカスタム要素」を確認するブラウザで実行する単体テストで、mdmark-comments.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:コメント]
     related:
       - to: src/comments/mdmark-comments.element.ts
         type: tests
   - path: unit/src/diagram/mdmark-graph.element.browser.test.ts
-    description: src/diagram/mdmark-graph.element.ts（「グラフと操作できる部品のカスタム要素」）を確認するブラウザで実行する単体テストで、mdmark-graph.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「グラフと操作できる部品のカスタム要素」を確認するブラウザで実行する単体テストで、mdmark-graph.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:グラフ]
     related:
       - to: src/diagram/mdmark-graph.element.ts
         type: tests
   - path: unit/src/map/mdmark-map.element.browser.test.ts
-    description: src/map/mdmark-map.element.ts（「map の図のカスタム要素」）を確認するブラウザで実行する単体テストで、mdmark-map.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「map の図のカスタム要素」を確認するブラウザで実行する単体テストで、mdmark-map.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:map]
     related:
       - to: src/map/mdmark-map.element.ts
         type: tests
   - path: unit/src/elements.browser.test.ts
-    description: src/elements.ts（「カスタム要素の登録」）を確認するブラウザで実行する単体テストで、elements.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「カスタム要素の登録」を確認するブラウザで実行する単体テストで、elements.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:部品]
     related:
       - to: src/elements.ts
         type: tests
   - path: unit/src/diagram/diagram-tips.interact.browser.test.ts
-    description: src/diagram/diagram-tips.interact.ts（「図のツールチップ」）を確認するブラウザで実行する単体テストで、diagram-tips.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「図のツールチップ」を確認するブラウザで実行する単体テストで、diagram-tips.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]
     related:
       - to: src/diagram/diagram-tips.interact.ts
         type: tests
   - path: unit/src/diagram/diagram.interact.browser.test.ts
-    description: src/diagram/diagram.interact.ts（「拡大・縮小・移動・全画面」）を確認するブラウザで実行する単体テストで、diagram.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「拡大・縮小・移動・全画面」を確認するブラウザで実行する単体テストで、diagram.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]
     related:
       - to: src/diagram/diagram.interact.ts
         type: tests
   - path: unit/src/embedded-html/embedded-html.interact.browser.test.ts
-    description: src/embedded-html/embedded-html.interact.ts を確認するブラウザで実行する単体テストで、embedded-html.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「埋め込んだ HTML が列より広い間だけ、その中で横にスクロールさせる処理」を確認するブラウザで実行する単体テストで、embedded-html.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:html]
     related:
       - to: src/embedded-html/embedded-html.interact.ts
         type: tests
   - path: unit/src/footnote/footnote.interact.browser.test.ts
-    description: src/footnote/footnote.interact.ts（「脚注のツールチップの開閉と、番号と末尾の一覧の行き来」）を確認するブラウザで実行する単体テストで、footnote.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「脚注のツールチップの開閉と、番号と末尾の一覧の行き来」を確認するブラウザで実行する単体テストで、footnote.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:脚注]
     related:
       - to: src/footnote/footnote.interact.ts
         type: tests
   - path: unit/src/media/gif.interact.browser.test.ts
-    description: src/media/gif.interact.ts（「GIF を止める・再生するボタンを付ける」）を確認するブラウザで実行する単体テストで、gif.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「GIF を止める・再生するボタンを付ける」を確認するブラウザで実行する単体テストで、gif.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:画像, topic:gif]
     related:
       - to: src/media/gif.interact.ts
         type: tests
   - path: unit/src/interact.browser.test.ts
-    description: src/interact.ts（「attachInteractions」）を確認するブラウザで実行する単体テストで、interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「attachInteractions」を確認するブラウザで実行する単体テストで、interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]
     related:
       - to: src/interact.ts
         type: tests
   - path: unit/src/media/lightbox.interact.browser.test.ts
-    description: src/media/lightbox.interact.ts（「画像を拡大のボタンで包み、ライトボックスで開いて切り替え・拡大・縮小・移動を付ける」）を確認するブラウザで実行する単体テストで、lightbox.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「画像を拡大のボタンで包み、ライトボックスで開いて切り替え・拡大・縮小・移動を付ける」を確認するブラウザで実行する単体テストで、lightbox.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:画像, topic:ライトボックス]
     related:
       - to: src/media/lightbox.interact.ts
         type: tests
   - path: unit/src/diagram/param.interact.browser.test.ts
-    description: src/diagram/param.interact.ts（「操作できる部品の値とコピーする」）を確認するブラウザで実行する単体テストで、param.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「操作できる部品の値とコピーする」を確認するブラウザで実行する単体テストで、param.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]
     related:
       - to: src/diagram/param.interact.ts
         type: tests
   - path: unit/src/shared/placement.logic.test.ts
-    description: src/shared/placement.logic.ts（「ツールチップを持ち主の上と下のどちらに配置するかを決める」）を確認する単体テストで、placement.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ツールチップを持ち主の上と下のどちらに配置するかを決める」を確認する単体テストで、placement.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]
     related:
       - to: src/shared/placement.logic.ts
         type: tests
   - path: unit/src/section/section.interact.browser.test.ts
-    description: 'src/section/section.interact.ts（「セクションと行の詳細の開閉、Shift で入れ子をまとめて開閉、すべて開閉、URL の #ID で開く」）を確認するブラウザで実行する単体テストで、section.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: '「セクションと行の詳細の開閉、Shift で入れ子をまとめて開閉、すべて開閉、URL の #ID で開く」を確認するブラウザで実行する単体テストで、再確認するケースを探す際に参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:セクション]
     related:
       - to: src/section/section.interact.ts
         type: tests
   - path: unit/src/section/side-toc.interact.browser.test.ts
-    description: src/section/side-toc.interact.ts（「右側の目次を配置し、出し方・ピン止め・項目から移る・すべて開閉・今いるセクションを付ける」）を確認するブラウザで実行する単体テストで、side-toc.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「右側の目次を配置し、出し方・ピン止め・項目から移る・すべて開閉・今いるセクションを付ける」を確認するブラウザで実行する単体テストで、side-toc.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:目次]
     related:
       - to: src/section/side-toc.interact.ts
         type: tests
   - path: unit/src/table/table-sticky.interact.browser.test.ts
-    description: src/table/table-sticky.interact.ts（「表の見出し行と集計の行を画面の端に留める」）を確認するブラウザで実行する単体テストで、table-sticky.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「表の見出し行と集計の行を画面の端に留める」を確認するブラウザで実行する単体テストで、table-sticky.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]
     related:
       - to: src/table/table-sticky.interact.ts
         type: tests
   - path: unit/src/table/table.interact.browser.test.ts
-    description: src/table/table.interact.ts（「表の並べ替え・ピン止め・絞り込み・件数・列の表示・集計・コピー・行へ移る・行の URL のコピー・最終列を畳む」）を確認するブラウザで実行する単体テストで、table.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「表の並べ替え・ピン止め・絞り込み・件数・列の表示・集計・コピー・行へ移る・行の URL のコピー・最終列を畳む」を確認するブラウザで実行する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:テーブル]
     related:
       - to: src/table/table.interact.ts
         type: tests
   - path: unit/src/syntax-definitions.test.ts
-    description: src/syntax-definitions.ts（記法・機能の定義）を確認し、定義と設定の設計書・設定の JSON Schema・マーカーのデータ設計・ガイド『設定』『記法』の食い違いを見つける単体テストで、syntax-definitions.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 記法・機能の定義と、設定の設計書・JSON Schema・ガイドの食い違いを見つける単体テストで、syntax-definitions.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:記法, topic:機能フラグ]
     related:
       - to: src/syntax-definitions.ts
         type: tests
   - path: unit/src/tabs/tabs.interact.browser.test.ts
-    description: 'src/tabs/tabs.interact.ts（「タブの切り替えと、URL の #ID の指すタブを選ぶ処理」）を確認するブラウザで実行する単体テストで、tabs.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: '「タブの切り替えと、URL の #ID の指すタブを選ぶ処理」を確認するブラウザで実行する単体テストで、tabs.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:タブ]
     related:
       - to: src/tabs/tabs.interact.ts
         type: tests
   - path: unit/src/knowledge/term.interact.browser.test.ts
-    description: src/knowledge/term.interact.ts（「ツールチップの開閉・配置場所・id の再割り当て」）を確認するブラウザで実行する単体テストで、term.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ツールチップの開閉・配置場所・id の再割り当て」を確認するブラウザで実行する単体テストで、term.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
     related:
       - to: src/knowledge/term.interact.ts
         type: tests
   - path: unit/src/shared/text.interact.browser.test.ts
-    description: src/shared/text.interact.ts を確認するブラウザで実行する単体テストで、text.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「要素の文字から用語のツールチップと脚注・注記の参照の文字を除いて取り出す処理」を確認するブラウザで実行する単体テストで、text.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
     related:
       - to: src/shared/text.interact.ts
         type: tests
   - path: unit/src/tree/tree.interact.browser.test.ts
-    description: src/tree/tree.interact.ts（「ファイルツリーのフォルダの開閉とコピー」）を確認するブラウザで実行する単体テストで、tree.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ファイルツリーのフォルダの開閉とコピー」を確認するブラウザで実行する単体テストで、tree.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:ツリー]
     related:
       - to: src/tree/tree.interact.ts
         type: tests
   - path: unit/src/layout/wide.interact.browser.test.ts
-    description: src/layout/wide.interact.ts（「wide の範囲の幅の切り替えのボタン」）を確認するブラウザで実行する単体テストで、wide.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「wide の範囲の幅の切り替えのボタン」を確認するブラウザで実行する単体テストで、wide.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]
     related:
       - to: src/layout/wide.interact.ts
         type: tests
   - path: unit/src/shared/zoom.interact.browser.test.ts
-    description: src/shared/zoom.interact.ts（「図とライトボックスが共有する拡大・縮小・移動」）を確認するブラウザで実行する単体テストで、zoom.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「図とライトボックスが共有する拡大・縮小・移動」を確認するブラウザで実行する単体テストで、zoom.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:ライトボックス]
     related:
       - to: src/shared/zoom.interact.ts
         type: tests
   - path: unit/src/knowledge/aliases.test.ts
-    description: src/knowledge/aliases.ts（「エイリアスの型と、設定の行と YAML の中身からエイリアスを作る buildAliases」）を確認する単体テストで、aliases.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「エイリアスの型と、設定の行と YAML の中身からエイリアスを作る buildAliases」を確認する単体テストで、aliases.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語, topic:エイリアス]
     related:
       - to: src/knowledge/aliases.ts
         type: tests
   - path: unit/src/knowledge/check.test.ts
-    description: src/knowledge/check.ts（「索引の点検（checkIndex）」）を確認する単体テストで、check.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「索引の点検（checkIndex）」を確認する単体テストで、check.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語, topic:検査]
     related:
       - to: src/knowledge/check.ts
         type: tests
   - path: unit/src/knowledge/dictionary.browser.test.ts
-    description: src/knowledge/dictionary.ts（「用語と文書の別名の辞書・単語の正規化・単語の区切りでの照合」）を確認するブラウザで実行する単体テストで、dictionary.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「用語と文書の別名の辞書・単語の正規化・単語の区切りでの照合」を確認するブラウザで実行する単体テストで、dictionary.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
     related:
       - to: src/knowledge/dictionary.ts
         type: tests
   - path: unit/src/knowledge/dictionary.test.ts
-    description: src/knowledge/dictionary.ts（「用語と文書の別名の辞書・単語の正規化・単語の区切りでの照合」）を確認する単体テストで、dictionary.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「用語と文書の別名の辞書・単語の正規化・単語の区切りでの照合」を確認する単体テストで、dictionary.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
     related:
       - to: src/knowledge/dictionary.ts
         type: tests
   - path: unit/src/knowledge/index-shape.test.ts
-    description: src/knowledge/index-shape.ts（「索引の型と構造の検査（normalizeIndex）」）を確認する単体テストで、index-shape.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「索引の型と構造の検査（normalizeIndex）」を確認する単体テストで、index-shape.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
     related:
       - to: src/knowledge/index-shape.ts
         type: tests
   - path: unit/src/knowledge/matches.test.ts
-    description: src/knowledge/matches.ts（「本文の参照の取り出し（collectMatches）」）を確認する単体テストで、matches.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「本文の参照の取り出し（collectMatches）」を確認する単体テストで、matches.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
     related:
       - to: src/knowledge/matches.ts
         type: tests
   - path: unit/src/knowledge/paths.test.ts
-    description: src/knowledge/paths.ts（「索引のパスの正規化・リンクの解決・相対パス」）を確認する単体テストで、paths.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「索引のパスの正規化・リンクの解決・相対パス」を確認する単体テストで、paths.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
     related:
       - to: src/knowledge/paths.ts
         type: tests
   - path: unit/src/knowledge/positions.test.ts
-    description: src/knowledge/positions.ts（「照合した文字の位置を本文の行と行の中の位置へ戻す」）を確認する単体テストで、positions.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「照合した文字の位置を本文の行と行の中の位置へ戻す」を確認する単体テストで、positions.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
     related:
       - to: src/knowledge/positions.ts
         type: tests
   - path: unit/src/knowledge/references.test.ts
-    description: src/knowledge/references.ts（「参照の表（collectReferences）」）を確認する単体テストで、references.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「参照の表（collectReferences）」を確認する単体テストで、references.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語, topic:被参照]
     related:
       - to: src/knowledge/references.ts
         type: tests
   - path: unit/src/libraries.browser.test.ts
-    description: src/libraries.ts（「マーカーの場所に外部ライブラリのモジュールを描かせる loadLibraries」）を確認するブラウザで実行する単体テストで、libraries.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「マーカーの場所に外部ライブラリのモジュールを描かせる loadLibraries」を確認するブラウザで実行する単体テストで、libraries.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:markdown]
     related:
       - to: src/libraries.ts
         type: tests
   - path: unit/src/mermaid-source.test.ts
-    description: src/mermaid-source.ts（「ソースのタイトルの取り出し・図の種類の名前・テーマの変数と CSS 変数の対応表」）を確認する単体テストで、mermaid-source.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「ソースのタイトルの取り出し・図の種類の名前・テーマの変数と CSS 変数の対応表」を確認する単体テストで、mermaid-source.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/mermaid-source.ts
         type: tests
   - path: unit/src/mermaid.browser.test.ts
-    description: src/mermaid.ts（「mermaid を読み込んで図にする attachMermaid と、テーマの変数の解決・actor のアイコンの置き換え」）を確認するブラウザで実行する単体テストで、mermaid.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「mermaid を読み込んで図にする attachMermaid と、テーマの変数の解決・actor のアイコンの置き換え」を確認するブラウザで実行する単体テストで、修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:図]
     related:
       - to: src/mermaid.ts
         type: tests
   - path: unit/src/mount-parts.browser.test.ts
-    description: src/mount-parts.ts（「公開関数 mountView・mountComments と、mount が呼ぶ attachParts（dist/index.js）」）を確認するブラウザで実行する単体テストで、mount-parts.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「公開関数 mountView・mountComments と、mount が呼ぶ attachParts（本体の配布物）」を確認するブラウザで実行する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/mount-parts.ts
         type: tests
   - path: unit/src/mount.browser.test.ts
-    description: src/mount.ts（「公開関数 mount と、描いた要素の記録」）を確認するブラウザで実行する単体テストで、mount.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「公開関数 mount と、描いた要素の記録」を確認するブラウザで実行する単体テストで、mount.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:markdown]
     related:
       - to: src/mount.ts
         type: tests
   - path: unit/src/part-modules.test.ts
-    description: src/part-modules.ts（「部品のモジュールのファイル名・URL の差し替え・1 回だけ読み込む loadPartModule（dist/index.js）」）を確認する単体テストで、part-modules.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「部品のモジュールのファイル名・URL の差し替え・1 回だけ読み込む loadPartModule（本体の配布物）」を確認する単体テストで、part-modules.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/part-modules.ts
         type: tests
   - path: unit/src/knowledge/backlinks.part.test.ts
-    description: src/knowledge/backlinks.part.ts（「関連文書の一覧の HTML」）を確認する単体テストで、backlinks.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「関連文書の一覧の HTML」を確認する単体テストで、backlinks.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語, topic:被参照]
     related:
       - to: src/knowledge/backlinks.part.ts
         type: tests
   - path: unit/src/inline/badge.part.test.ts
-    description: src/inline/badge.part.ts（「バッジの renderBadge」）を確認する単体テストで、badge.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「バッジの renderBadge」を確認する単体テストで、badge.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:バッジ]
     related:
       - to: src/inline/badge.part.ts
         type: tests
   - path: unit/src/callout/callout.part.test.ts
-    description: src/callout/callout.part.ts（「注意書きの renderCallout」）を確認する単体テストで、callout.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「注意書きの renderCallout」を確認する単体テストで、callout.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:注意書き]
     related:
       - to: src/callout/callout.part.ts
         type: tests
   - path: unit/src/card/card.part.test.ts
-    description: src/card/card.part.ts（「カードの renderCard」）を確認する単体テストで、card.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「カードの renderCard」を確認する単体テストで、card.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:カード]
     related:
       - to: src/card/card.part.ts
         type: tests
   - path: unit/src/code-block/code-block.part.test.ts
-    description: src/code-block/code-block.part.ts（「コードブロックの renderCodeBlock と renderCodeCopy」）を確認する単体テストで、code-block.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「コードブロックの renderCodeBlock と renderCodeCopy」を確認する単体テストで、code-block.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/code-block/code-block.part.ts
         type: tests
   - path: unit/src/shared/collapsible.part.test.ts
-    description: src/shared/collapsible.part.ts（「タブとステップの折り畳みの renderCollapsible」）を確認する単体テストで、collapsible.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「タブとステップの折り畳みの renderCollapsible」を確認する単体テストで、collapsible.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/shared/collapsible.part.ts
         type: tests
   - path: unit/src/shared/colors.logic.test.ts
-    description: src/shared/colors.logic.ts（「色の名前の COLOR_NAMES と isColorName」）を確認する単体テストで、colors.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「色の名前の COLOR_NAMES と isColorName」を確認する単体テストで、colors.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, topic:色]
     related:
       - to: src/shared/colors.logic.ts
         type: tests
   - path: unit/src/comments/comment.part.test.ts
-    description: src/comments/comment.part.ts（「コメントのボタン・入力欄・マーカー・吹き出し・箇所が見つからないコメントの一覧の HTML（dist/comments.js）」）を確認する単体テストで、comment.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「コメントのボタン・入力欄・マーカー・吹き出し・箇所が見つからないコメントの一覧の HTML（コメントの配布物）」を確認する単体テストで、comment.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/comments/comment.part.ts
         type: tests
   - path: unit/src/comments/comment-list.part.test.ts
-    description: src/comments/comment-list.part.ts（「文書をまたいだコメントの一覧の HTML」）を確認する単体テストで、comment-list.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「文書をまたいだコメントの一覧の HTML」を確認する単体テストで、comment-list.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:コメント, topic:一覧]
     related:
       - to: src/comments/comment-list.part.ts
         type: tests
   - path: unit/src/comments/mdmark-comment-list.element.browser.test.ts
-    description: src/comments/mdmark-comment-list.element.ts（「コメントの一覧のカスタム要素 <mdmark-comment-list>」）を確認するブラウザで実行する単体テストで、mdmark-comment-list.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「コメントの一覧のカスタム要素 <mdmark-comment-list>」を確認するブラウザで実行する単体テストで、mdmark-comment-list.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:コメント, topic:一覧, topic:カスタム要素]
     related:
       - to: src/comments/mdmark-comment-list.element.ts
         type: tests
   - path: unit/src/diagram/diagram.part.test.ts
-    description: src/diagram/diagram.part.ts（「図の枠・map の構成図のノードと線・グラフ・図のツールチップ・凡例」）を確認する単体テストで、diagram.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「図の枠・map の構成図のノードと線・グラフ・図のツールチップ・凡例」を確認する単体テストで、diagram.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]
     related:
       - to: src/diagram/diagram.part.ts
         type: tests
   - path: unit/src/diff/diff-blocks.part.test.ts
-    description: src/diff/diff-blocks.part.ts（「差分のブロックの HTML」）を確認する単体テストで、diff-blocks.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「差分のブロックの HTML」を確認する単体テストで、diff-blocks.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分]
     related:
       - to: src/diff/diff-blocks.part.ts
         type: tests
   - path: unit/src/diff/diff-html.part.test.ts
-    description: src/diff/diff-html.part.ts（「埋め込んだ HTML の差分の HTML」）を確認する単体テストで、diff-html.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「埋め込んだ HTML の差分の HTML」を確認する単体テストで、diff-html.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分, tool:html]
     related:
       - to: src/diff/diff-html.part.ts
         type: tests
   - path: unit/src/diff/diff-lines.part.test.ts
-    description: src/diff/diff-lines.part.ts（「差分の行の HTML」）を確認する単体テストで、diff-lines.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「差分の行の HTML」を確認する単体テストで、diff-lines.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分]
     related:
       - to: src/diff/diff-lines.part.ts
         type: tests
   - path: unit/src/diff/diff-message.part.test.ts
-    description: src/diff/diff-message.part.ts（「差分の状態の文の HTML」）を確認する単体テストで、diff-message.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「差分の状態の文の HTML」を確認する単体テストで、diff-message.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分]
     related:
       - to: src/diff/diff-message.part.ts
         type: tests
   - path: unit/src/diff/diff-minimap.part.test.ts
-    description: src/diff/diff-minimap.part.ts（「ミニマップの HTML」）を確認する単体テストで、diff-minimap.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ミニマップの HTML」を確認する単体テストで、diff-minimap.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分]
     related:
       - to: src/diff/diff-minimap.part.ts
         type: tests
   - path: unit/src/diff/diff-toggle.part.test.ts
-    description: src/diff/diff-toggle.part.ts（「差分を開くボタンの HTML」）を確認する単体テストで、diff-toggle.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「差分を開くボタンの HTML」を確認する単体テストで、diff-toggle.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分]
     related:
       - to: src/diff/diff-toggle.part.ts
         type: tests
   - path: unit/src/viewer/doc-list.part.test.ts
-    description: src/viewer/doc-list.part.ts（「文書の一覧の renderDocList」）を確認する単体テストで、doc-list.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「文書の一覧の renderDocList」を確認する単体テストで、doc-list.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/viewer/doc-list.part.ts
         type: tests
   - path: unit/src/shared/embed.part.test.ts
-    description: src/shared/embed.part.ts（「読み込み中のブロックの renderEmbed」）を確認する単体テストで、embed.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「読み込み中のブロックの renderEmbed」を確認する単体テストで、embed.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/shared/embed.part.ts
         type: tests
   - path: unit/src/shared/escape.logic.test.ts
-    description: src/shared/escape.logic.ts（「HTML の特別な文字をエスケープする escapeHtml」）を確認する単体テストで、escape.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「HTML の特別な文字をエスケープする escapeHtml」を確認する単体テストで、escape.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/shared/escape.logic.ts
         type: tests
   - path: unit/src/figure/figure.part.test.ts
-    description: src/figure/figure.part.ts（「図表の番号の renderFigure」）を確認する単体テストで、figure.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「図表の番号の renderFigure」を確認する単体テストで、figure.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:図表の番号]
     related:
       - to: src/figure/figure.part.ts
         type: tests
   - path: unit/src/footnote/footnote.part.test.ts
-    description: src/footnote/footnote.part.ts（「脚注の番号の renderFootnoteRef と脚注の一覧の renderFootnotes」）を確認する単体テストで、footnote.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「脚注の番号の renderFootnoteRef と脚注の一覧の renderFootnotes」を確認する単体テストで、footnote.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:脚注]
     related:
       - to: src/footnote/footnote.part.ts
         type: tests
   - path: unit/src/frontmatter/frontmatter.part.test.ts
-    description: src/frontmatter/frontmatter.part.ts（「フロントマターの表示の折りたたみの renderFrontmatter」）を確認する単体テストで、frontmatter.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「フロントマターの表示の折りたたみの renderFrontmatter」を確認する単体テストで、frontmatter.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, topic:フロントマター]
     related:
       - to: src/frontmatter/frontmatter.part.ts
         type: tests
   - path: unit/src/media/gallery.part.test.ts
-    description: src/media/gallery.part.ts（「ギャラリーの renderGallery」）を確認する単体テストで、gallery.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ギャラリーの renderGallery」を確認する単体テストで、gallery.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:画像]
     related:
       - to: src/media/gallery.part.ts
         type: tests
   - path: unit/src/media/gif.part.test.ts
-    description: src/media/gif.part.ts（「GIF の renderGif と止める・再生するボタンの renderGifToggle」）を確認する単体テストで、gif.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「GIF の renderGif と止める・再生するボタンの renderGifToggle」を確認する単体テストで、gif.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:gif]
     related:
       - to: src/media/gif.part.ts
         type: tests
   - path: unit/src/inline/highlight.part.test.ts
-    description: src/inline/highlight.part.ts（「蛍光ペンの renderHighlight」）を確認する単体テストで、highlight.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「蛍光ペンの renderHighlight」を確認する単体テストで、highlight.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/inline/highlight.part.ts
         type: tests
   - path: unit/src/diagram/hint.part.test.ts
-    description: src/diagram/hint.part.ts（「埋め込んだ HTML のヒントのマーカーと中身」）を確認する単体テストで、hint.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「埋め込んだ HTML のヒントのマーカーと中身」を確認する単体テストで、hint.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]
     related:
       - to: src/diagram/hint.part.ts
         type: tests
   - path: unit/src/shared/icons.part.test.ts
-    description: src/shared/icons.part.ts（「lucide のアイコンの svg」）を確認する単体テストで、icons.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「lucide のアイコンの svg」を確認する単体テストで、icons.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg, tool:lucide]
     related:
       - to: src/shared/icons.part.ts
         type: tests
   - path: unit/src/media/image.part.test.ts
-    description: src/media/image.part.ts（「画像の図の renderImageFigure と拡大のボタンの renderImageOpener」）を確認する単体テストで、image.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「画像の図の renderImageFigure と拡大のボタンの renderImageOpener」を確認する単体テストで、image.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:画像]
     related:
       - to: src/media/image.part.ts
         type: tests
   - path: unit/src/inline/inline-icon.part.test.ts
-    description: src/inline/inline-icon.part.ts（「行内のアイコンの renderInlineIcon と iconNodeSvg」）を確認する単体テストで、inline-icon.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「行内のアイコンの renderInlineIcon と iconNodeSvg」を確認する単体テストで、inline-icon.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/inline/inline-icon.part.ts
         type: tests
   - path: unit/src/inline/kbd.part.test.ts
-    description: src/inline/kbd.part.ts（「キーの renderKbd」）を確認する単体テストで、kbd.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「キーの renderKbd」を確認する単体テストで、kbd.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/inline/kbd.part.ts
         type: tests
   - path: unit/src/layout/layout-columns.part.test.ts
-    description: src/layout/layout-columns.part.ts（「段組みの renderLayoutColumns」）を確認する単体テストで、layout-columns.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「段組みの renderLayoutColumns」を確認する単体テストで、layout-columns.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/layout/layout-columns.part.ts
         type: tests
   - path: unit/src/media/lightbox.part.test.ts
-    description: src/media/lightbox.part.ts（「ライトボックスの renderLightbox」）を確認する単体テストで、lightbox.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ライトボックスの renderLightbox」を確認する単体テストで、lightbox.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:ライトボックス]
     related:
       - to: src/media/lightbox.part.ts
         type: tests
   - path: unit/src/media/media-modal.part.test.ts
-    description: src/media/media-modal.part.ts（「動画と音声の再生のダイアログの renderMediaModal」）を確認する単体テストで、media-modal.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「動画と音声の再生のダイアログの renderMediaModal」を確認する単体テストで、media-modal.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:動画]
     related:
       - to: src/media/media-modal.part.ts
         type: tests
   - path: unit/src/media/media-modal.interact.browser.test.ts
-    description: src/media/media-modal.interact.ts（「再生のボタンで再生のダイアログを開き、閉じたら再生を止める」）を確認するブラウザで実行する単体テストで、media-modal.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「再生のボタンで再生のダイアログを開き、閉じたら再生を止める」を確認するブラウザで実行する単体テストで、media-modal.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:動画, topic:ダイアログ]
     related:
       - to: src/media/media-modal.interact.ts
         type: tests
   - path: unit/src/media/media.part.test.ts
-    description: src/media/media.part.ts（「動画と音声の renderMedia」）を確認する単体テストで、media.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「動画と音声の renderMedia」を確認する単体テストで、media.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:動画]
     related:
       - to: src/media/media.part.ts
         type: tests
   - path: unit/src/diagram/mermaid.part.test.ts
-    description: src/diagram/mermaid.part.ts（「部品『mermaid の図』の renderMermaidDiagram」）を確認する単体テストで、parts/mermaid.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「部品『mermaid の図』の renderMermaidDiagram」を確認する単体テストで、mermaid.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/diagram/mermaid.part.ts
         type: tests
   - path: unit/src/shared/notice.part.test.ts
-    description: src/shared/notice.part.ts（「通知ブロックの renderNotice」）を確認する単体テストで、notice.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「通知ブロックの renderNotice」を確認する単体テストで、notice.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/shared/notice.part.ts
         type: tests
   - path: unit/src/shared/own.logic.test.ts
-    description: src/shared/own.logic.ts（「mdmark が出した要素のマーカーを付ける markOwn と SLOT_MARKER」）を確認する単体テストで、own.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「mdmark が出した要素のマーカーを付ける markOwn と SLOT_MARKER」を確認する単体テストで、own.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/shared/own.logic.ts
         type: tests
   - path: unit/src/diagram/param.part.test.ts
-    description: src/diagram/param.part.ts（「操作できる部品」）を確認する単体テストで、param.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「操作できる部品」を確認する単体テストで、param.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]
     related:
       - to: src/diagram/param.part.ts
         type: tests
   - path: unit/src/diff/revision-picker.part.test.ts
-    description: src/diff/revision-picker.part.ts（「リビジョンの選択の HTML」）を確認する単体テストで、revision-picker.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「リビジョンの選択の HTML」を確認する単体テストで、revision-picker.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分]
     related:
       - to: src/diff/revision-picker.part.ts
         type: tests
   - path: unit/src/table/row-detail.part.test.ts
-    description: src/table/row-detail.part.ts（「行の詳細の renderRowDetail」）を確認する単体テストで、row-detail.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「行の詳細の renderRowDetail」を確認する単体テストで、row-detail.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/table/row-detail.part.ts
         type: tests
   - path: unit/src/section/section.part.test.ts
-    description: src/section/section.part.ts（「セクションの renderSection」）を確認する単体テストで、section.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「セクションの renderSection」を確認する単体テストで、section.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:セクション]
     related:
       - to: src/section/section.part.ts
         type: tests
   - path: unit/src/section/side-toc.part.test.ts
-    description: src/section/side-toc.part.ts（「右側の目次の renderSideToc」）を確認する単体テストで、side-toc.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「右側の目次の renderSideToc」を確認する単体テストで、side-toc.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:目次]
     related:
       - to: src/section/side-toc.part.ts
         type: tests
   - path: unit/src/steps/steps.part.test.ts
-    description: src/steps/steps.part.ts（「ステップの renderSteps」）を確認する単体テストで、steps.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ステップの renderSteps」を確認する単体テストで、steps.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:ステップ]
     related:
       - to: src/steps/steps.part.ts
         type: tests
   - path: unit/src/shared/syntax-warning.part.test.ts
-    description: src/shared/syntax-warning.part.ts（「記載の警告の renderSyntaxWarning」）を確認する単体テストで、syntax-warning.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「記載の警告の renderSyntaxWarning」を確認する単体テストで、syntax-warning.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/shared/syntax-warning.part.ts
         type: tests
   - path: unit/src/table/table.part.test.ts
-    description: src/table/table.part.ts（「表の renderTable・renderTableTools・renderTableBar・renderTotalRows・renderCopyPanel・renderFoldedColumn」）を確認する単体テストで、table.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「表の renderTable・renderTableTools・renderTotalRows などの部品」を確認する単体テストで、table.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:テーブル]
     related:
       - to: src/table/table.part.ts
         type: tests
   - path: unit/src/tabs/tabs.part.test.ts
-    description: src/tabs/tabs.part.ts（「タブの renderTabs」）を確認する単体テストで、tabs.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「タブの renderTabs」を確認する単体テストで、tabs.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:タブ]
     related:
       - to: src/tabs/tabs.part.ts
         type: tests
   - path: unit/src/knowledge/term-tip.part.test.ts
-    description: src/knowledge/term-tip.part.ts（「用語のツールチップの HTML」）を確認する単体テストで、term-tip.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「用語のツールチップの HTML」を確認する単体テストで、term-tip.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
     related:
       - to: src/knowledge/term-tip.part.ts
         type: tests
   - path: unit/src/inline/text-color.part.test.ts
-    description: src/inline/text-color.part.ts（「文字の色の renderTextColor」）を確認する単体テストで、text-color.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「文字の色の renderTextColor」を確認する単体テストで、text-color.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:色]
     related:
       - to: src/inline/text-color.part.ts
         type: tests
   - path: unit/src/section/toc.part.test.ts
-    description: src/section/toc.part.ts（「目次の renderToc」）を確認する単体テストで、toc.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「目次の renderToc」を確認する単体テストで、toc.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:目次]
     related:
       - to: src/section/toc.part.ts
         type: tests
   - path: unit/src/tree/tree.part.test.ts
-    description: src/tree/tree.part.ts（「ファイルツリーの renderTree・renderTreeBar・fileIconOf・folderOpenByDefault」）を確認する単体テストで、tree.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ファイルツリーの renderTree・renderTreeBar・fileIconOf・folderOpenByDefault」を確認する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:ツリー]
     related:
       - to: src/tree/tree.part.ts
         type: tests
   - path: unit/src/views/view.part.test.ts
-    description: src/views/view.part.ts（「ビューの HTML とアイコンの形状（dist/view.js）」）を確認する単体テストで、view.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ビューの HTML とアイコンの形状（ビューの配布物）」を確認する単体テストで、view.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/views/view.part.ts
         type: tests
   - path: unit/src/layout/wide.part.test.ts
-    description: src/layout/wide.part.ts（「wide の範囲の renderWide」）を確認する単体テストで、wide.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「wide の範囲の renderWide」を確認する単体テストで、wide.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/layout/wide.part.ts
         type: tests
   - path: unit/src/plugin/arguments.test.ts
-    description: src/plugin/arguments.ts（「ツールの引数の検査・SDK に指定する素通しの検証器」）を確認する単体テストで、arguments.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ツールの引数の検査・SDK に指定する素通しの検証器」を確認する単体テストで、arguments.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:mcp, tool:claude-code]
     related:
       - to: src/plugin/arguments.ts
         type: tests
   - path: unit/src/plugin/guide.test.ts
-    description: src/plugin/guide.ts（「ガイドの索引の検査」）を確認する単体テストで、guide.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ガイドの索引の検査」を確認する単体テストで、guide.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ガイド, tool:claude-code]
     related:
       - to: src/plugin/guide.ts
         type: tests
   - path: unit/src/plugin/http.test.ts
-    description: src/plugin/http.ts（「mdmark serve の HTTP の待ち受け・ポートの読み取り・要求と応答の変換」）を確認する単体テストで、http.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「mdmark serve の HTTP の待ち受け・ポートの読み取り・要求と応答の変換」を確認する単体テストで、http.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:mcp, tool:claude-code, topic:http]
     related:
       - to: src/plugin/http.ts
         type: tests
   - path: unit/src/plugin/mcp.test.ts
-    description: src/plugin/mcp.ts（「MCP サーバーの組み立て・ツールの登録・instructions」）を確認する単体テストで、mcp.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「MCP サーバーの組み立て・ツールの登録・instructions」を確認する単体テストで、mcp.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:mcp, tool:claude-code]
     related:
       - to: src/plugin/mcp.ts
         type: tests
   - path: unit/src/plugin/prompt.test.ts
-    description: src/plugin/prompt.ts（「プロンプトファイルの読み込み・検査・描画」）を確認する単体テストで、prompt.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「プロンプトファイルの読み込み・検査・描画」を確認する単体テストで、prompt.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:プロンプト, tool:mcp]
     related:
       - to: src/plugin/prompt.ts
         type: tests
   - path: unit/src/plugin/guide-notice.test.ts
-    description: src/plugin/guide-notice.ts（「記法のルールの参照の案内のフックの入口」）を確認する単体テストで、guide-notice.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「記法のルールの参照の案内のフックの入口」を確認する単体テストで、guide-notice.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:フック, tool:claude-code]
     related:
       - to: src/plugin/guide-notice.ts
         type: tests
   - path: unit/src/plugin/pre-tool-use.test.ts
-    description: src/plugin/pre-tool-use.ts（「PreToolUse のフックの入口」）を確認する単体テストで、pre-tool-use.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「PreToolUse のフックの入口」を確認する単体テストで、pre-tool-use.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:フック, tool:claude-code]
     related:
       - to: src/plugin/pre-tool-use.ts
         type: tests
   - path: unit/src/plugin/templates.test.ts
-    description: src/plugin/templates.ts（「テンプレートの索引・一覧・登録・配置」）を確認する単体テストで、templates.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「テンプレートの索引・一覧・登録・配置」を確認する単体テストで、templates.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:mcp, topic:テンプレート]
     related:
       - to: src/plugin/templates.ts
         type: tests
   - path: unit/src/plugin/tools.test.ts
-    description: src/plugin/tools.ts（「7 つのツールの定義と処理・ツールの結果への変換」）を確認する単体テストで、tools.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「7 つのツールの定義と処理・ツールの結果への変換」を確認する単体テストで、tools.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:mcp, tool:claude-code]
     related:
       - to: src/plugin/tools.ts
         type: tests
   - path: unit/src/print.browser.test.ts
-    description: src/print.ts（「印刷の前後で折り畳みを開いて戻す attachPrint」）を確認するブラウザで実行する単体テストで、print.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「印刷の前後で折り畳みを開いて戻す attachPrint」を確認するブラウザで実行する単体テストで、print.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:markdown, topic:印刷]
     related:
       - to: src/print.ts
         type: tests
   - path: unit/src/frontmatter/frontmatter.logic.test.ts
-    description: src/frontmatter/frontmatter.logic.ts（「フロントマターの判定と本文からの除外の splitFrontmatter」）を確認する単体テストで、frontmatter.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「フロントマターの判定と本文からの除外の splitFrontmatter」を確認する単体テストで、frontmatter.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:フロントマター]
     related:
       - to: src/frontmatter/frontmatter.logic.ts
         type: tests
   - path: unit/src/render/index.test.ts
-    description: src/render/index.ts（「render と renderDocument」）を確認する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「render と renderDocument」を確認する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, tool:markdown-it]
     related:
       - to: src/render/index.ts
         type: tests
   - path: unit/src/render/marks.test.ts
-    description: src/render/marks.ts（「マーカーを読み込み、置き換えるコアルール」）を確認する単体テストで、marks.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「マーカーを読み込み、置き換えるコアルール」を確認する単体テストで、marks.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, tool:markdown-it]
     related:
       - to: src/render/marks.ts
         type: tests
   - path: unit/src/frontmatter/frontmatter.syntax.test.ts
-    description: src/frontmatter/frontmatter.syntax.ts（「フロントマターの表示を差し込むコアルールの insertFrontmatter」）を確認する単体テストで、frontmatter.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「フロントマターの表示を差し込むコアルールの insertFrontmatter」を確認する単体テストで、frontmatter.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:フロントマター]
     related:
       - to: src/frontmatter/frontmatter.syntax.ts
         type: tests
   - path: unit/src/render/used.test.ts
-    description: src/render/used.ts（書き出しで埋める外部ライブラリと範囲のスクリプトを文書から取得する処理）を確認する単体テストで、used.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「書き出しで埋める外部ライブラリと範囲のスクリプトを文書から取得する処理」を確認する単体テストで、used.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:書き出し]
     related:
       - to: src/render/used.ts
         type: tests
   - path: unit/src/render/parser.test.ts
-    description: src/render/parser.ts（「markdown-it の解析器と、追加するコアルール」）を確認する単体テストで、parser.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「markdown-it の解析器と、追加するコアルール」を確認する単体テストで、parser.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, tool:markdown-it]
     related:
       - to: src/render/parser.ts
         type: tests
   - path: unit/src/render/sanitize.test.ts
-    description: src/render/sanitize.ts（「sanitize-html の設定と sanitize」）を確認する単体テストで、sanitize.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「sanitize-html の設定と sanitize」を確認する単体テストで、sanitize.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, tool:markdown-it, tool:sanitize-html]
     related:
       - to: src/render/sanitize.ts
         type: tests
   - path: unit/src/knowledge/backlinks.syntax.test.ts
-    description: src/knowledge/backlinks.syntax.ts（「末尾の関連文書の一覧を配置するコアルール」）を確認する単体テストで、backlinks.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「末尾の関連文書の一覧を配置するコアルール」を確認する単体テストで、backlinks.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語, topic:被参照]
     related:
       - to: src/knowledge/backlinks.syntax.ts
         type: tests
   - path: unit/src/inline/badge.syntax.test.ts
-    description: src/inline/badge.syntax.ts（「バッジ」）を確認する単体テストで、badge.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「バッジ」を確認する単体テストで、badge.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:バッジ]
     related:
       - to: src/inline/badge.syntax.ts
         type: tests
   - path: unit/src/callout/callout.syntax.test.ts
-    description: src/callout/callout.syntax.ts（「注意書き」）を確認する単体テストで、callout.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「注意書き」を確認する単体テストで、callout.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:注意書き]
     related:
       - to: src/callout/callout.syntax.ts
         type: tests
   - path: unit/src/card/card.syntax.test.ts
-    description: src/card/card.syntax.ts（「リンクと添付のカード」）を確認する単体テストで、card.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「リンクと添付のカード」を確認する単体テストで、card.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:記法, tool:markdown-it, topic:カード]
     related:
       - to: src/card/card.syntax.ts
         type: tests
   - path: unit/src/code-block/code-block.syntax.test.ts
-    description: src/code-block/code-block.syntax.ts（「コードブロックのタイトル・行番号・行の強調とコードの行のマーカー・色分けの対象の言語」）を確認する単体テストで、code-block.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「コードブロックのタイトル・行番号・行の強調とコードの行のマーカー・色分けの対象の言語」を確認する単体テストで、code-block.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/code-block/code-block.syntax.ts
         type: tests
   - path: unit/src/shared/collapse.logic.test.ts
-    description: src/shared/collapse.logic.ts（「表・タブ・ステップの折り畳みの指定（closed・open・title=）の読み取り」）を確認する単体テストで、collapse.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「表・タブ・ステップの折り畳みの指定（closed・open・title=）の読み取り」を確認する単体テストで、collapse.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/shared/collapse.logic.ts
         type: tests
   - path: unit/src/table/csv.syntax.test.ts
-    description: src/table/csv.syntax.ts（「CSV の表」）を確認する単体テストで、csv.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「CSV の表」を確認する単体テストで、csv.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/table/csv.syntax.ts
         type: tests
   - path: unit/src/layout/details.syntax.test.ts
-    description: src/layout/details.syntax.ts（「details の範囲」）を確認する単体テストで、details.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「details の範囲」を確認する単体テストで、details.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/layout/details.syntax.ts
         type: tests
   - path: unit/src/diagram/diagram.syntax.test.ts
-    description: src/diagram/diagram.syntax.ts（「図の部品のマーカーの範囲を部品の HTML にするコアルール」）を確認する単体テストで、diagram.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「図の部品のマーカーの範囲を部品の HTML にするコアルール」を確認する単体テストで、diagram.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]
     related:
       - to: src/diagram/diagram.syntax.ts
         type: tests
   - path: unit/src/figure/figure.syntax.test.ts
-    description: src/figure/figure.syntax.ts（「図表の番号と参照」）を確認する単体テストで、figure.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「図表の番号と参照」を確認する単体テストで、figure.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:図表の番号]
     related:
       - to: src/figure/figure.syntax.ts
         type: tests
   - path: unit/src/footnote/footnote.syntax.test.ts
-    description: src/footnote/footnote.syntax.ts（「脚注の定義・参照・行内の脚注の読み取りと、末尾の一覧・機能のオフの文字への戻し」）を確認する単体テストで、footnote.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「脚注の定義・参照・行内の脚注の読み取りと、末尾の一覧・機能のオフの文字への戻し」を確認する単体テストで、footnote.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:脚注]
     related:
       - to: src/footnote/footnote.syntax.ts
         type: tests
   - path: unit/src/media/gallery.syntax.test.ts
-    description: src/media/gallery.syntax.ts（「ギャラリー」）を確認する単体テストで、gallery.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ギャラリー」を確認する単体テストで、gallery.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:記法, tool:markdown-it, topic:画像]
     related:
       - to: src/media/gallery.syntax.ts
         type: tests
   - path: unit/src/knowledge/glossary.syntax.test.ts
-    description: src/knowledge/glossary.syntax.ts（「glossary のマーカーで囲んだ表の読み取り」）を確認する単体テストで、glossary.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「glossary のマーカーで囲んだ表の読み取り」を確認する単体テストで、glossary.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
     related:
       - to: src/knowledge/glossary.syntax.ts
         type: tests
   - path: unit/src/section/heading.syntax.test.ts
-    description: src/section/heading.syntax.ts（「見出しの ID とアンカー」）を確認する単体テストで、heading.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「見出しの ID とアンカー」を確認する単体テストで、heading.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/section/heading.syntax.ts
         type: tests
   - path: unit/src/inline/highlight.syntax.test.ts
-    description: src/inline/highlight.syntax.ts（「蛍光ペン」）を確認する単体テストで、highlight.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「蛍光ペン」を確認する単体テストで、highlight.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/inline/highlight.syntax.ts
         type: tests
   - path: unit/src/embedded-html/embedded-html.syntax.test.ts
-    description: src/embedded-html/embedded-html.syntax.ts（「埋め込んだ HTML」）を確認する単体テストで、embedded-html.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「埋め込んだ HTML」を確認する単体テストで、embedded-html.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, tool:html]
     related:
       - to: src/embedded-html/embedded-html.syntax.ts
         type: tests
   - path: unit/src/media/image.syntax.test.ts
-    description: src/media/image.syntax.ts（「画像の属性と種類・画像と動画と音声の図」）を確認する単体テストで、image.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「画像の属性と種類・画像と動画と音声の図」を確認する単体テストで、image.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:記法, tool:markdown-it, topic:画像, topic:動画]
     related:
       - to: src/media/image.syntax.ts
         type: tests
   - path: unit/src/render/includes.test.ts
-    description: src/render/includes.ts（「取り込み」）を確認する単体テストで、includes.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「取り込み」を確認する単体テストで、includes.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/render/includes.ts
         type: tests
   - path: unit/src/inline/inline-icon.syntax.test.ts
-    description: src/inline/inline-icon.syntax.ts（「行内のアイコン」）を確認する単体テストで、inline-icon.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「行内のアイコン」を確認する単体テストで、inline-icon.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/inline/inline-icon.syntax.ts
         type: tests
   - path: unit/src/inline/kbd.syntax.test.ts
-    description: src/inline/kbd.syntax.ts（「キー」）を確認する単体テストで、kbd.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「キー」を確認する単体テストで、kbd.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/inline/kbd.syntax.ts
         type: tests
   - path: unit/src/layout/layout-columns.syntax.test.ts
-    description: src/layout/layout-columns.syntax.ts（「段組み」）を確認する単体テストで、layout-columns.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「段組み」を確認する単体テストで、layout-columns.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/layout/layout-columns.syntax.ts
         type: tests
   - path: unit/src/layout/pagebreak.syntax.test.ts
-    description: src/layout/pagebreak.syntax.ts（「改ページ」）を確認する単体テストで、pagebreak.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「改ページ」を確認する単体テストで、pagebreak.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/layout/pagebreak.syntax.ts
         type: tests
   - path: unit/src/table/row-detail.syntax.test.ts
-    description: src/table/row-detail.syntax.ts（「行の詳細」）を確認する単体テストで、row-detail.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「行の詳細」を確認する単体テストで、row-detail.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/table/row-detail.syntax.ts
         type: tests
   - path: unit/src/section/section.syntax.test.ts
-    description: src/section/section.syntax.ts（「セクションの囲み」）を確認する単体テストで、section.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「セクションの囲み」を確認する単体テストで、section.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:セクション]
     related:
       - to: src/section/section.syntax.ts
         type: tests
   - path: unit/src/steps/steps.syntax.test.ts
-    description: src/steps/steps.syntax.ts（「ステップ」）を確認する単体テストで、steps.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ステップ」を確認する単体テストで、steps.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:ステップ]
     related:
       - to: src/steps/steps.syntax.ts
         type: tests
   - path: unit/src/table/table.syntax.test.ts
-    description: src/table/table.syntax.ts（「表の種類・機能・絞り込みと、表の属性」）を確認する単体テストで、table.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「表の種類・機能・絞り込みと、表の属性」を確認する単体テストで、table.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:テーブル]
     related:
       - to: src/table/table.syntax.ts
         type: tests
   - path: unit/src/tabs/tabs.syntax.test.ts
-    description: src/tabs/tabs.syntax.ts（「タブ」）を確認する単体テストで、tabs.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「タブ」を確認する単体テストで、tabs.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:タブ]
     related:
       - to: src/tabs/tabs.syntax.ts
         type: tests
   - path: unit/src/knowledge/term.syntax.test.ts
-    description: src/knowledge/term.syntax.ts（「本文の用語と文書の別名に下線を付けるコアルール」）を確認する単体テストで、term.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「本文の用語と文書の別名に下線を付けるコアルール」を確認する単体テストで、term.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
     related:
       - to: src/knowledge/term.syntax.ts
         type: tests
   - path: unit/src/inline/text-color.syntax.test.ts
-    description: src/inline/text-color.syntax.ts（「本文の文字の色」）を確認する単体テストで、text-color.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「本文の文字の色」を確認する単体テストで、text-color.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:記法, tool:markdown-it, topic:色]
     related:
       - to: src/inline/text-color.syntax.ts
         type: tests
   - path: unit/src/section/toc.syntax.test.ts
-    description: src/section/toc.syntax.ts（「目次」）を確認する単体テストで、toc.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「目次」を確認する単体テストで、toc.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:目次]
     related:
       - to: src/section/toc.syntax.ts
         type: tests
   - path: unit/src/tree/tree.syntax.test.ts
-    description: src/tree/tree.syntax.ts（「ファイルツリー」）を確認する単体テストで、tree.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ファイルツリー」を確認する単体テストで、tree.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:ツリー]
     related:
       - to: src/tree/tree.syntax.ts
         type: tests
   - path: unit/src/views/view.syntax.test.ts
-    description: src/views/view.syntax.ts（「ビューのマーカーの囲み」）を確認する単体テストで、view.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ビューのマーカーの囲み」を確認する単体テストで、view.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:ビュー]
     related:
       - to: src/views/view.syntax.ts
         type: tests
   - path: unit/src/layout/wide.syntax.test.ts
-    description: src/layout/wide.syntax.ts（「wide の範囲」）を確認する単体テストで、wide.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「wide の範囲」を確認する単体テストで、wide.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/layout/wide.syntax.ts
         type: tests
   - path: unit/src/viewer/bundle.browser.test.ts
-    description: src/viewer/bundle.ts（「まとめた HTML の文書の行き来と一覧のパネル」）を確認するブラウザで実行する単体テストで、bundle.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「まとめた HTML の文書の行き来と一覧のパネル」を確認するブラウザで実行する単体テストで、bundle.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ナビゲーション, tool:html]
     related:
       - to: src/viewer/bundle.ts
         type: tests
   - path: unit/src/viewer/index.browser.test.ts
-    description: src/viewer/index.ts（「入口。埋めた中身を読み込んで 1 文書かまとめた HTML を起動する」）を確認するブラウザで実行する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「入口。埋めた中身を読み込んで 1 文書かまとめた HTML を起動する」を確認するブラウザで実行する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ナビゲーション, tool:html]
     related:
       - to: src/viewer/index.ts
         type: tests
   - path: unit/src/viewer/modules.test.ts
-    description: 'src/viewer/modules.ts（「埋めたモジュールの blob: URL と拡張の登録」）を確認する単体テストで、modules.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: '「埋めたモジュールの blob: URL と拡張の登録」を確認する単体テストで、modules.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:ナビゲーション, tool:html]
     related:
       - to: src/viewer/modules.ts
         type: tests
   - path: unit/src/viewer/route.browser.test.ts
-    description: 'src/viewer/route.ts（「URL の # の読み取りと、描いた文書のリンクの書き換え」）を確認するブラウザで実行する単体テストで、route.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: '「URL の # の読み取りと、描いた文書のリンクの書き換え」を確認するブラウザで実行する単体テストで、route.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:ナビゲーション, tool:html]
     related:
       - to: src/viewer/route.ts
         type: tests
   - path: unit/src/views/index.browser.test.ts
-    description: src/views/index.ts（「dist/view.js の入口。drawView・attachView」）を確認するブラウザで実行する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ビューの配布物の入口。drawView・attachView」を確認するブラウザで実行する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/views/index.ts
         type: tests
   - path: unit/src/views/spec.test.ts
-    description: src/views/spec.ts（「公開の型 MdmarkViewOptions・MdmarkViewHandle、使用できるアイコンと既定の対応、引数の検査（dist/index.js）」）を確認する単体テストで、spec.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「公開の型 MdmarkViewOptions・MdmarkViewHandle、使用できるアイコンと既定の対応、引数の検査（本体の配布物）」を確認する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/views/spec.ts
         type: tests
   - path: unit/vscode/scripts/build.test.ts
-    description: vscode/scripts/build.ts（「dist/extension.cjs・media/preview.js・media/preview.css と、--tests のとき out/test/ を書き込む」）を確認する単体テストで、build.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「拡張機能の本体とプレビューの配布物、テスト用のファイルの書き込み」を確認する単体テストで、build.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:ci, topic:バンドル]
     related:
       - to: vscode/scripts/build.ts
         type: tests
   - path: unit/vscode/scripts/release-check.test.ts
-    description: vscode/scripts/release-check.ts（「タグと package.json の version を照合する」）を確認する単体テストで、release-check.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「タグと package.json の version を照合する」を確認する単体テストで、release-check.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:ci, topic:検査]
     related:
       - to: vscode/scripts/release-check.ts
         type: tests
   - path: unit/vscode/src/config.test.ts
-    description: vscode/src/config.ts（「設定ファイルの場所・読み取り・features と libraries の取り出し・雛形（vscode を import しない）」）を確認する単体テストで、config.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「設定ファイルの場所・読み取り・features と libraries の取り出し・雛形（vscode を import しない）」を確認する単体テストで、config.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:設定]
     related:
       - to: vscode/src/config.ts
         type: tests
   - path: unit/vscode/src/export/embed.test.ts
-    description: vscode/src/export/embed.ts（「相対パスの libraries と html-scripts.url を埋める処理（vscode を import しない）」）を確認する単体テストで、embed.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「相対パスの libraries と html-scripts.url を埋める処理（vscode を import しない）」を確認する単体テストで、embed.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, tool:html, topic:書き出し]
     related:
       - to: vscode/src/export/embed.ts
         type: tests
   - path: unit/vscode/src/export/dist.test.ts
-    description: vscode/src/export/dist.ts（「書き出しで描く配布物の取得・保存・読み込み（vscode を import しない）」）を確認する単体テストで、dist.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「書き出しで描く配布物の取得・保存・読み込み（vscode を import しない）」を確認する単体テストで、dist.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:書き出し]
     related:
       - to: vscode/src/export/dist.ts
         type: tests
   - path: unit/vscode/src/export/html.test.ts
-    description: vscode/src/export/html.ts（「書き出す先のパスと HTML の組み立て（vscode を import しない）」）を確認する単体テストで、html.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「書き出す先のパスと HTML の組み立て（vscode を import しない）」を確認する単体テストで、html.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, tool:html, topic:書き出し]
     related:
       - to: vscode/src/export/html.ts
         type: tests
   - path: unit/vscode/src/export/write.test.ts
-    description: vscode/src/export/write.ts（「一時ファイルからの置き換え（vscode を import しない）」）を確認する単体テストで、write.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「一時ファイルからの置き換え（vscode を import しない）」を確認する単体テストで、write.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, tool:html, topic:書き出し]
     related:
       - to: vscode/src/export/write.ts
         type: tests
   - path: unit/vscode/src/preview/assets.test.ts
-    description: vscode/src/preview/assets.ts（「画像・動画・音声の探す場所の候補（vscode を import しない）」）を確認する単体テストで、assets.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「画像・動画・音声の探す場所の候補（vscode を import しない）」を確認する単体テストで、assets.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:プレビュー, topic:動画]
     related:
       - to: vscode/src/preview/assets.ts
         type: tests
   - path: unit/vscode/src/preview/diff-target.test.ts
-    description: vscode/src/preview/diff-target.ts（「差分ビューの対象とパネルのキー（vscode を import しない）」）を確認する単体テストで、diff-target.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「差分ビューの対象とパネルのキー（vscode を import しない）」を確認する単体テストで、diff-target.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:プレビュー, topic:差分]
     related:
       - to: vscode/src/preview/diff-target.ts
         type: tests
   - path: unit/vscode/src/preview/follow.test.ts
-    description: vscode/src/preview/follow.ts（「アクティブなエディタに差分でないパネルを追従させるかの判定」）を確認する単体テストで、follow.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「アクティブなエディタに差分でないパネルを追従させるかの判定」を確認する単体テストで、follow.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:プレビュー, topic:エディタ]
     related:
       - to: vscode/src/preview/follow.ts
         type: tests
   - path: unit/vscode/src/preview/html.test.ts
-    description: vscode/src/preview/html.ts（「Webview の HTML と CSP（vscode を import しない）」）を確認する単体テストで、html.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「Webview の HTML と CSP（vscode を import しない）」を確認する単体テストで、html.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:プレビュー, tool:html]
     related:
       - to: vscode/src/preview/html.ts
         type: tests
   - path: unit/vscode/src/preview/includes.test.ts
-    description: vscode/src/preview/includes.ts（「取り込む文書の読み取り」）を確認する単体テストで、includes.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「取り込む文書の読み取り」を確認する単体テストで、includes.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:プレビュー]
     related:
       - to: vscode/src/preview/includes.ts
         type: tests
   - path: unit/vscode/src/preview/links.test.ts
-    description: vscode/src/preview/links.ts（「押したリンクの開き先の見分け（vscode を import しない）」）を確認する単体テストで、links.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「押したリンクの開き先の見分け（vscode を import しない）」を確認する単体テストで、links.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:プレビュー]
     related:
       - to: vscode/src/preview/links.ts
         type: tests
   - path: unit/vscode/src/preview/scroll-guard.test.ts
-    description: vscode/src/preview/scroll-guard.ts（「エディタを動かした直後の通知を捨てる判定（vscode を import しない）」）を確認する単体テストで、scroll-guard.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「エディタを動かした直後の通知を捨てる判定（vscode を import しない）」を確認する単体テストで、scroll-guard.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:プレビュー, topic:スクロール]
     related:
       - to: vscode/src/preview/scroll-guard.ts
         type: tests
   - path: unit/vscode/src/preview/zoom.test.ts
-    description: vscode/src/preview/zoom.ts（「プレビューの倍率の段階と移す先の倍率の決定」）を確認する単体テストで、zoom.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「プレビューの倍率の段階と移す先の倍率の決定」を確認する単体テストで、zoom.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:プレビュー, topic:拡大]
     related:
       - to: vscode/src/preview/zoom.ts
         type: tests
   - path: unit/vscode/src/settings.test.ts
-    description: vscode/src/settings.ts（「settings.json の mdmark.* を読み込み、範囲の外の値を既定に戻す（vscode を import しない）」）を確認する単体テストで、settings.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「settings.json の mdmark.* を読み込み、範囲の外の値を既定に戻す（vscode を import しない）」を確認する単体テストで、settings.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:設定]
     related:
       - to: vscode/src/settings.ts
         type: tests
   - path: unit/vscode/src/version.test.ts
-    description: vscode/src/version.ts（「タグ一覧の取得・最新のバージョンの選び方・読み込むバージョンの決め方」）を確認する単体テストで、version.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「タグ一覧の取得・最新のバージョンの選び方・読み込むバージョンの決め方」を確認する単体テストで、version.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:バージョン]
     related:
       - to: vscode/src/version.ts
         type: tests
   - path: unit/vscode/src/webview/main.browser.test.tsx
-    description: vscode/src/webview/main.tsx（「パネルを始める」）を確認するブラウザで実行する単体テストで、main.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「パネルを始める」を確認するブラウザで実行する単体テストで、main.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/main.tsx
@@ -2224,79 +2224,79 @@ files:
     description: Webview の単体テストが共有する道具（mdmark の代役・render のメッセージ・スクロールの位置・描く先の要素）で、Webview のテストを追加する際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
   - path: unit/vscode/src/webview/app/app.browser.test.tsx
-    description: vscode/src/webview/app/app.tsx（「Webview のアプリ」）を確認するブラウザで実行する単体テストで、app.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「Webview のアプリ」を確認するブラウザで実行する単体テストで、app.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/app/app.tsx
         type: tests
   - path: unit/vscode/src/webview/features/preview/panel/assets.browser.test.ts
-    description: vscode/src/webview/features/preview/panel/assets.ts（「相対パスの画像・動画・音声を集める・Webview の URL に替える・再生できない動画・音声を通知に替える」）を確認するブラウザで実行する単体テストで、assets.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「相対パスの画像・動画・音声を集める・Webview の URL に替える・再生できない動画・音声を通知に替える」を確認するブラウザで実行する単体テストで、assets.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/features/preview/panel/assets.ts
         type: tests
   - path: unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts
-    description: vscode/src/webview/features/preview/panel/boot.ts（「パネルの始め方・始め方を読み込む・保存した行を読み込む」）を確認するブラウザで実行する単体テストで、boot.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「パネルの始め方・始め方を読み込む・保存した行を読み込む」を確認するブラウザで実行する単体テストで、boot.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/features/preview/panel/boot.ts
         type: tests
   - path: unit/vscode/src/webview/features/preview/panel/diff-source.test.ts
-    description: vscode/src/webview/features/preview/panel/diff-source.ts（「差分の全文・差分の取り出し元の docId・差分の取り出し元を作る」）を確認する単体テストで、diff-source.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「差分の全文・差分の取り出し元の docId・差分の取り出し元を作る」を確認する単体テストで、diff-source.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/features/preview/panel/diff-source.ts
         type: tests
   - path: unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts
-    description: vscode/src/webview/features/preview/panel/document-view.ts（「再生してから調べるまでの待ち・描いた文書・描いた文書を作る」）を確認するブラウザで実行する単体テストで、document-view.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「再生してから調べるまでの待ち・描いた文書・描いた文書を作る」を確認するブラウザで実行する単体テストで、document-view.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/features/preview/panel/document-view.ts
         type: tests
   - path: unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts
-    description: vscode/src/webview/features/preview/panel/load-mdmark.ts（「読み込んだ配布物・配布物を読み込む・読み込めない理由を見分ける・差分の色分けに対応するかを確認する」）を確認する単体テストで、load-mdmark.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「読み込んだ配布物・配布物を読み込む・読み込めない理由を見分ける・差分の色分けに対応するかを確認する」を確認する単体テストで、load-mdmark.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/features/preview/panel/load-mdmark.ts
         type: tests
   - path: unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx
-    description: vscode/src/webview/features/preview/panel/panel-screen.tsx（「プレビューのパネル」）を確認するブラウザで実行する単体テストで、panel-screen.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「プレビューのパネル」を確認するブラウザで実行する単体テストで、panel-screen.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/features/preview/panel/panel-screen.tsx
         type: tests
   - path: unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts
-    description: vscode/src/webview/features/preview/panel/scroll.ts（「行のマーカー・行のマーカーを集める・行を位置にする・位置を行にする・位置を切り捨てない行にする・上端の帯の高さを測る」）を確認するブラウザで実行する単体テストで、scroll.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「行のマーカー・行のマーカーを集める・行を位置にする・位置を行にする・位置を切り捨てない行にする・上端の帯の高さを測る」を確認するブラウザで実行する単体テストで、scroll.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/features/preview/panel/scroll.ts
         type: tests
   - path: unit/vscode/src/webview/features/preview/panel/hooks/use-document-view.browser.test.tsx
-    description: vscode/src/webview/features/preview/panel/hooks/use-document-view.ts（「描いた文書を持つ」）を確認するブラウザで実行する単体テストで、use-document-view.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「描いた文書を持つ」を確認するブラウザで実行する単体テストで、use-document-view.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/features/preview/panel/hooks/use-document-view.ts
         type: tests
   - path: unit/vscode/src/webview/features/preview/panel/hooks/use-host-messages.browser.test.tsx
-    description: vscode/src/webview/features/preview/panel/hooks/use-host-messages.ts（「拡張機能のメッセージを受ける」）を確認するブラウザで実行する単体テストで、use-host-messages.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「拡張機能のメッセージを受ける」を確認するブラウザで実行する単体テストで、use-host-messages.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/features/preview/panel/hooks/use-host-messages.ts
         type: tests
   - path: unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx
-    description: vscode/src/webview/features/preview/panel/hooks/use-link-clicks.ts（「リンクの押下を受ける」）を確認するブラウザで実行する単体テストで、use-link-clicks.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「リンクの押下を受ける」を確認するブラウザで実行する単体テストで、use-link-clicks.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/features/preview/panel/hooks/use-link-clicks.ts
         type: tests
   - path: unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx
-    description: vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.ts（「読み込み中を出すまでの待ち・配布物を読み込む」）を確認するブラウザで実行する単体テストで、use-load-mdmark.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「読み込み中を出すまでの待ち・配布物を読み込む」を確認するブラウザで実行する単体テストで、use-load-mdmark.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.ts
         type: tests
   - path: unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx
-    description: vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.ts（「スクロールを通知する」）を確認するブラウザで実行する単体テストで、use-scroll-sync.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「スクロールを通知する」を確認するブラウザで実行する単体テストで、use-scroll-sync.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.ts
@@ -2308,25 +2308,25 @@ files:
     description: テストのときだけ読み込む axe-core の代役で、axe の検査のテストを修正する際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
   - path: unit/vscode/src/webview/shared/adapters/vscode-api.test.ts
-    description: vscode/src/webview/shared/adapters/vscode-api.ts（「Webview の状態・VS Code の Webview の API・VS Code の API を取る」）を確認する単体テストで、vscode-api.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「Webview の状態・VS Code の Webview の API・VS Code の API を取る」を確認する単体テストで、vscode-api.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/shared/adapters/vscode-api.ts
         type: tests
   - path: unit/vscode/src/webview/shared/components/config-band.browser.test.tsx
-    description: vscode/src/webview/shared/components/config-band.tsx（「設定ファイルを読み込めない帯」）を確認するブラウザで実行する単体テストで、config-band.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「設定ファイルを読み込めない帯」を確認するブラウザで実行する単体テストで、config-band.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/shared/components/config-band.tsx
         type: tests
   - path: unit/vscode/src/webview/shared/components/preview-status.browser.test.tsx
-    description: vscode/src/webview/shared/components/preview-status.tsx（「プレビューの状態の表示の props・プレビューの状態・プレビューの状態の表示」）を確認するブラウザで実行する単体テストで、preview-status.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「プレビューの状態の表示の props・プレビューの状態・プレビューの状態の表示」を確認するブラウザで実行する単体テストで、preview-status.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/shared/components/preview-status.tsx
         type: tests
   - path: unit/vscode/src/webview/shared/lib/media-error.test.ts
-    description: vscode/src/webview/shared/lib/media-error.ts（「再生できない動画・音声の通知を描く」）を確認する単体テストで、media-error.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「再生できない動画・音声の通知を描く」を確認する単体テストで、media-error.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
     related:
       - to: vscode/src/webview/shared/lib/media-error.ts
@@ -2338,19 +2338,19 @@ files:
       - to: MOD-472-253
         type: implements
   - path: unit/git-env.test.ts
-    description: tests/git-env.ts（「Git のリポジトリの場所を指す環境変数を削除する」）を確認する単体テストで、git-env.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「Git のリポジトリの場所を指す環境変数を削除する」を確認する単体テストで、git-env.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:git]
     related:
       - to: tests/git-env.ts
         type: tests
   - path: unit/files-yaml.test.ts
-    description: Git が追跡する管理用 YAML の構文と、description が 1 文であることの検査を受け持ち、検査方法や検査対象を変える際に参照する。
+    description: Git が追跡する管理用 YAML の構文と、description の文の数・字数・記載しない番号とパスの検査を受け持ち、検査方法や検査対象を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:yaml, tool:git, topic:構文, topic:検査, topic:メタデータ]
   - path: migrations-dir.ts
     description: テストが参照する、移行の手順のスクリプトを持つリポジトリの移行の手順のフォルダ（`migrations/next/` か `migrations/v{バージョン}/`）を探す処理を受け持ち、テストが移行の手順を参照する場所を変える際に読む。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行]
   - path: unit/migrations-dir.test.ts
-    description: tests/migrations-dir.ts（「移行の手順のスクリプトを持つフォルダを探す」）を確かめる単体テストで、migrations-dir.ts を変えたときに、合わせて修正するケースを探す際に読む。
+    description: 「移行の手順のスクリプトを持つフォルダを探す」を確認する単体テストで、migrations-dir.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行]
     related:
       - to: tests/migrations-dir.ts
@@ -2359,115 +2359,115 @@ files:
     description: 単体テストが使用する、map の見本の Mermaid（構成図とシーケンス図）・補足の YAML・設定の map と、範囲の Markdown の組み立てを受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:フィクスチャ]
   - path: unit/src/map/convert.test.ts
-    description: src/map/convert.ts を確認する単体テストで、convert.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「廃止した flow・sequence の範囲を map の範囲へ書き換える convertRetiredDiagrams」を確認する単体テストで、convert.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:移行]
     related:
       - to: src/map/convert.ts
         type: tests
   - path: unit/src/map/flowchart.test.ts
-    description: src/map/flowchart.ts を確認する単体テストで、flowchart.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「Mermaid の flowchart の parseFlowchart・文字の参照の decodeEntities・ノードのリンク先の mapLinkProblems」を確認する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/flowchart.ts
         type: tests
   - path: unit/src/map/icon-names.test.ts
-    description: src/map/icon-names.ts を確認する単体テストで、icon-names.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「Mermaid に記載したアイコンの名前を Lucide のアイコンの名前に対応付ける」を確認する単体テストで、icon-names.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/icon-names.ts
         type: tests
   - path: unit/src/map/sequence.test.ts
-    description: src/map/sequence.ts を確認する単体テストで、sequence.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「Mermaid の sequenceDiagram の parseSequence」を確認する単体テストで、sequence.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/sequence.ts
         type: tests
   - path: unit/src/map/data.test.ts
-    description: src/map/data.ts を確認する単体テストで、data.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「補足の JSON の parseMapData」を確認する単体テストで、data.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/data.ts
         type: tests
   - path: unit/src/map/spec.test.ts
-    description: src/map/spec.ts を確認する単体テストで、spec.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「マーカーの引数の parseMapArgs と map の型」を確認する単体テストで、spec.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/spec.ts
         type: tests
   - path: unit/src/map/check.test.ts
-    description: src/map/check.ts を確認する単体テストで、check.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「書き方の誤りの collectMapProblems と設定の checkMapConfig」を確認する単体テストで、check.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/check.ts
         type: tests
   - path: unit/src/map/structure.test.ts
-    description: src/map/structure.ts を確認する単体テストで、structure.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「範囲の中身の型と、範囲の形の collectMapStructure」を確認する単体テストで、structure.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/structure.ts
         type: tests
   - path: unit/src/map/layout.test.ts
-    description: src/map/layout.ts を確認する単体テストで、layout.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「入れ子の自動配置の layoutMap と線の経路」を確認する単体テストで、layout.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/layout.ts
         type: tests
   - path: unit/src/map/sequence-rows.test.ts
-    description: src/map/sequence-rows.ts を確認する単体テストで、sequence-rows.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「シーケンス図の表示する行の sequenceRows」を確認する単体テストで、sequence-rows.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/sequence-rows.ts
         type: tests
   - path: unit/src/map/state.test.ts
-    description: src/map/state.ts を確認する単体テストで、state.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「図の状態の readMapState・writeMapState」を確認する単体テストで、state.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/state.ts
         type: tests
   - path: unit/src/map/drag.browser.test.ts
-    description: src/map/drag.ts を確認する単体テストで、drag.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「ノード・グループ・線の区間の移動の startDrag と線の区間のずらし」を確認する単体テストで、drag.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/drag.ts
         type: tests
   - path: unit/src/map/packet.test.ts
-    description: src/map/packet.ts を確認する単体テストで、packet.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「map の図の線の上を流れるデータの印」を確認する単体テストで、packet.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/packet.ts
         type: tests
   - path: unit/src/map/band.browser.test.ts
-    description: src/map/band.ts を確認する単体テストで、band.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「案内と再生のバーの手順の選び方と繰り返し・停止と、手順へ図を移す処理」を確認する単体テストで、band.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/band.ts
         type: tests
   - path: unit/src/map/index.browser.test.ts
-    description: src/map/index.ts を確認する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「map の配布物の入口の attachMap」を確認する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/index.ts
         type: tests
   - path: unit/src/map/flow-view.browser.test.ts
-    description: src/map/flow-view.ts を確認する単体テストで、flow-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「構成図の描画と、選んだノードの線と経路の強調」を確認する単体テストで、flow-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/flow-view.ts
         type: tests
   - path: unit/src/map/sequence-view.browser.test.ts
-    description: src/map/sequence-view.ts を確認する単体テストで、sequence-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「シーケンス図の attachMapSequence」を確認する単体テストで、sequence-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/sequence-view.ts
         type: tests
   - path: unit/src/map/map.part.test.ts
-    description: src/map/map.part.ts を確認する単体テストで、map.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「部品『mapの構成図』『mapのシーケンス図』と案内のバーの HTML」を確認する単体テストで、map.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/map.part.ts
         type: tests
   - path: unit/src/map/map.syntax.test.ts
-    description: src/map/map.syntax.ts を確認する単体テストで、map.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「map の範囲の buildMapRanges」を確認する単体テストで、map.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:記法]
     related:
       - to: src/map/map.syntax.ts
@@ -2788,178 +2788,178 @@ files:
     description: '単体テストで sessionStorage の代わりに指定する Storage の構造のオブジェクト（Map で包んだもの・読み込みと保存のたびに例外を投げるもの）を受け持ち、単体テストの準備や比べ方を変える際に参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:モック]
   - path: unit/migrations/marker-json.test.ts
-    description: 'migrations/v0.11.0/marker-json.mjs（「文書のマーカーの今の書き方を JSON のオブジェクトに書き換える移行のスクリプト」）を確認する単体テストで、marker-json.mjs を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「文書のマーカーの今の書き方を JSON のオブジェクトに書き換える移行のスクリプト」を確認する単体テストで、marker-json.mjs を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:markdown]
     related:
       - to: migrations/v0.11.0/marker-json.mjs
         type: tests
   - path: unit/migrations/retired-map-options.test.ts
-    description: 'migrations/v0.15.0/retired-map-options.mjs（「文書の map のマーカーから廃止した play・interval を削除する移行のスクリプト」）を確認する単体テストで、retired-map-options.mjs を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「文書の map のマーカーから廃止した play・interval を削除する移行のスクリプト」を確認する単体テストで、retired-map-options.mjs を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行, topic:map]
     related:
       - to: migrations/v0.15.0/retired-map-options.mjs
         type: tests
   - path: unit/src/cli/markdown-check.test.ts
-    description: 'src/cli/markdown-check.ts（「指定した Markdown の文字列とファイルの YAML のキーの値の記法の点検 checkMarkdownSource」）を確認する単体テストで、markdown-check.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「指定した Markdown の文字列とファイルの YAML のキーの値の記法の点検 checkMarkdownSource」を確認する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli, topic:検査]
     related:
       - to: src/cli/markdown-check.ts
         type: tests
   - path: unit/src/code-block/code-fold.logic.test.ts
-    description: 'src/code-block/code-fold.logic.ts（「コードの行のインデントのレベル・畳む行の数・隠す行・縦線の範囲の計算（記法と操作が使用する）」）を確認する単体テストで、code-fold.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「コードの行のインデントのレベル・畳む行の数・隠す行・縦線の範囲の計算（記法と操作が使用する）」を確認する単体テストで、code-fold.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]
     related:
       - to: src/code-block/code-fold.logic.ts
         type: tests
   - path: unit/src/comments/margin.browser.test.ts
-    description: 'src/comments/margin.ts（「本文の列の右の余白の列に、箇所の行の高さで余白のマーカーを配置する（dist/comments.js）」）を確認するブラウザで実行する単体テストで、margin.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「本文の列の右の余白の列に、箇所の行の高さで余白のマーカーを配置する（コメントの配布物）」を確認するブラウザで実行する単体テストで、margin.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/comments/margin.ts
         type: tests
   - path: unit/src/config-files.test.ts
-    description: 'src/config-files.ts を確認する単体テストで、config-files.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「端末の設定と上のフォルダの設定ファイルを探して重ね、設定の構造を検査する処理」を確認する単体テストで、config-files.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:設定]
     related:
       - to: src/config-files.ts
         type: tests
   - path: unit/src/html-scripts.browser.test.ts
-    description: 'src/html-scripts.ts（「埋め込んだ HTML の範囲の ts・js を変換して動かす runHtmlScripts と、変換のライブラリの読み込み・埋めた関数の記録」）を確認するブラウザで実行する単体テストで、html-scripts.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「埋め込んだ HTML の範囲の ts・js を変換して動かす runHtmlScripts と、変換のライブラリの読み込み・埋めた関数の記録」を確認するブラウザで実行する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:markdown]
     related:
       - to: src/html-scripts.ts
         type: tests
   - path: unit/src/section/back-to-top.interact.browser.test.ts
-    description: 'src/section/back-to-top.interact.ts（「先頭へ戻るボタンを配置し、出し分け・配置する位置・押したときの移動を付ける」）を確認するブラウザで実行する単体テストで、back-to-top.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「先頭へ戻るボタンを配置し、出し分け・配置する位置・押したときの移動を付ける」を確認するブラウザで実行する単体テストで、back-to-top.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]
     related:
       - to: src/section/back-to-top.interact.ts
         type: tests
   - path: unit/src/code-block/code-fold.interact.browser.test.ts
-    description: 'src/code-block/code-fold.interact.ts（「コードの行の開閉とインデントの縦線の範囲」）を確認するブラウザで実行する単体テストで、code-fold.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「コードの行の開閉とインデントの縦線の範囲」を確認するブラウザで実行する単体テストで、code-fold.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]
     related:
       - to: src/code-block/code-fold.interact.ts
         type: tests
   - path: unit/src/diagram/diagram-resize.interact.browser.test.ts
-    description: 'src/diagram/diagram-resize.interact.ts（「表示する枠の高さを変えるリサイズハンドルと高さの保持」）を確認するブラウザで実行する単体テストで、diagram-resize.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「表示する枠の高さを変えるリサイズハンドルと高さの保持」を確認するブラウザで実行する単体テストで、diagram-resize.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]
     related:
       - to: src/diagram/diagram-resize.interact.ts
         type: tests
   - path: unit/src/media/media-ratio.interact.browser.test.ts
-    description: 'src/media/media-ratio.interact.ts（「幅を記載した画像と動画の縦横の比」）を確認するブラウザで実行する単体テストで、media-ratio.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「幅を記載した画像と動画の縦横の比」を確認するブラウザで実行する単体テストで、media-ratio.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:動画, topic:画像]
     related:
       - to: src/media/media-ratio.interact.ts
         type: tests
   - path: unit/src/media/media-resize.interact.browser.test.ts
-    description: 'src/media/media-resize.interact.ts（「動画の大きさを変えるリサイズハンドルと幅の保持」）を確認するブラウザで実行する単体テストで、media-resize.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「動画の大きさを変えるリサイズハンドルと幅の保持」を確認するブラウザで実行する単体テストで、media-resize.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:動画]
     related:
       - to: src/media/media-resize.interact.ts
         type: tests
   - path: unit/src/shared/document-state.logic.test.ts
-    description: 'src/shared/document-state.logic.ts（「読者が変えた部品の状態の、文書のキーでの sessionStorage への記載と読み込み」）を確認する単体テストで、document-state.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「読者が変えた部品の状態の、文書のキーでの sessionStorage への記載と読み込み」を確認する単体テストで、document-state.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:保存]
     related:
       - to: src/shared/document-state.logic.ts
         type: tests
   - path: unit/src/shared/part-states.interact.browser.test.ts
-    description: 'src/shared/part-states.interact.ts を確認するブラウザで実行する単体テストで、part-states.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「部品の開閉の記録と、読者が変えた開閉の復元」を確認するブラウザで実行する単体テストで、part-states.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/shared/own-scope.interact.browser.test.ts
-    description: 'src/shared/own-scope.interact.ts を確認するブラウザで実行する単体テストで、own-scope.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「描いた文書に操作を付ける各関数が対象にする要素の範囲」を確認するブラウザで実行する単体テストで、own-scope.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/shared/scroller.interact.browser.test.ts
-    description: 'src/shared/scroller.interact.ts（「要素をスクロールする一番近い祖先の要素を見つける（先頭へ戻るボタンと差分のミニマップが使用する）」）を確認するブラウザで実行する単体テストで、scroller.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「要素をスクロールする一番近い祖先の要素を見つける（先頭へ戻るボタンと差分のミニマップが使用する）」を確認するブラウザで実行する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]
     related:
       - to: src/shared/scroller.interact.ts
         type: tests
   - path: unit/src/table/table-resize.interact.browser.test.ts
-    description: 'src/table/table-resize.interact.ts（「列の幅のつまみのドラッグ・←→ キーで列の幅を変え、ダブルクリック・ダブルタップ・Enter で戻す」）を確認するブラウザで実行する単体テストで、table-resize.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「列の幅のつまみのドラッグ・←→ キーで列の幅を変え、ダブルクリック・ダブルタップ・Enter で戻す」を確認するブラウザで実行する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:テーブル]
     related:
       - to: src/table/table-resize.interact.ts
         type: tests
   - path: unit/src/table/table-settings.interact.browser.test.ts
-    description: 'src/table/table-settings.interact.ts（「テーブル設定のパネルの開閉・列の表示の切り替え・列の並べ替え（ドラッグと ↑・↓ キー）」）を確認するブラウザで実行する単体テストで、table-settings.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「テーブル設定のパネルの開閉・列の表示の切り替え・列の並べ替え（ドラッグと ↑・↓ キー）」を確認するブラウザで実行する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:テーブル]
     related:
       - to: src/table/table-settings.interact.ts
         type: tests
   - path: unit/src/table/table-tree.interact.browser.test.ts
-    description: 'src/table/table-tree.interact.ts（「階層の表の開閉・パスのツールチップとコピー・行の選択・絞り込み・見本との連動」）を確認するブラウザで実行する単体テストで、table-tree.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「階層の表の開閉・パスのツールチップとコピー・行の選択・絞り込み・見本との連動」を確認するブラウザで実行する単体テストで、table-tree.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:テーブル]
     related:
       - to: src/table/table-tree.interact.ts
         type: tests
   - path: unit/src/table/table-width.interact.browser.test.ts
-    description: 'src/table/table-width.interact.ts を確認するブラウザで実行する単体テストで、table-width.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「表を描いた直後と見える幅が変わったときの、列ごとの中身の幅の測定と列の幅の決定」を確認するブラウザで実行する単体テストで、table-width.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/map/annotations.browser.test.ts
-    description: 'src/map/annotations.ts（「図の要素ごとの注記の readMapAnnotations と、持ち主の id を一覧の戻るリンクに合わせる linkAnnotationOwners」）を確認するブラウザで実行する単体テストで、annotations.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「図の要素ごとの注記の readMapAnnotations と、持ち主の id を一覧の戻るリンクに合わせる linkAnnotationOwners」を確認するブラウザで実行する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:map, topic:注記]
     related:
       - to: src/map/annotations.ts
         type: tests
   - path: unit/src/map/architecture-view.browser.test.ts
-    description: 'src/map/architecture-view.ts を確認するブラウザで実行する単体テストで、architecture-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「map のアーキテクチャ図の描画と操作」を確認するブラウザで実行する単体テストで、architecture-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/map/architecture.test.ts
-    description: 'src/map/architecture.ts を確認する単体テストで、architecture.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「Mermaid の architecture-beta の読み取りと構成図の入力への変換」を確認する単体テストで、architecture.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/map/c4-view.browser.test.ts
-    description: 'src/map/c4-view.ts を確認するブラウザで実行する単体テストで、c4-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「map の C4 図（C4 の 5 種類）の描画と操作」を確認するブラウザで実行する単体テストで、c4-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/map/c4.test.ts
-    description: 'src/map/c4.ts を確認する単体テストで、c4.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「Mermaid の C4 の 5 種類の図の読み取りと構成図の入力への変換」を確認する単体テストで、c4.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/map/class-diagram.test.ts
-    description: 'src/map/class-diagram.ts を確認する単体テストで、class-diagram.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「Mermaid の classDiagram の読み取りと構成図の入力への変換」を確認する単体テストで、class-diagram.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/map/class-view.browser.test.ts
-    description: 'src/map/class-view.ts を確認するブラウザで実行する単体テストで、class-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「map のクラス図の描画と操作」を確認するブラウザで実行する単体テストで、class-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/map/er-view.browser.test.ts
-    description: 'src/map/er-view.ts を確認するブラウザで実行する単体テストで、er-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「map の ER 図の描画と操作」を確認するブラウザで実行する単体テストで、er-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/map/er.test.ts
-    description: 'src/map/er.ts を確認する単体テストで、er.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「Mermaid の erDiagram の読み取りと構成図の入力への変換」を確認する単体テストで、er.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/map/state-diagram.test.ts
-    description: 'src/map/state-diagram.ts を確認する単体テストで、state-diagram.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「Mermaid の stateDiagram の読み取りと構成図の入力への変換」を確認する単体テストで、state-diagram.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/map/state-view.browser.test.ts
-    description: 'src/map/state-view.ts を確認するブラウザで実行する単体テストで、state-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「map の状態遷移図の描画と操作」を確認するブラウザで実行する単体テストで、state-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/map/axis-grid-layout.test.ts
-    description: 'src/map/axis-grid-layout.ts を確認する単体テストで、axis-grid-layout.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「ガントチャート・タイムライン・Git グラフ・ジャーニーの軸に沿った配置と、ブロック図の格子の配置」を確認する単体テストで、axis-grid-layout.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
     related:
       - to: src/map/axis-grid-layout.ts
         type: tests
   - path: unit/src/map/axis-grid-view.browser.test.ts
-    description: 'src/map/axis-grid-view.ts を確認するブラウザで実行する単体テストで、axis-grid-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「map の軸と格子の配置の図の描画と操作（開閉・中へ入る・選択・案内と再生）」を確認するブラウザで実行する単体テストで、axis-grid-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
     related:
       - to: src/map/axis-grid-view.ts
         type: tests
   - path: unit/src/map/axis-grid.test.ts
-    description: 'src/map/axis-grid.ts を確認する単体テストで、axis-grid.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「Mermaid の gantt・timeline・gitGraph・journey・block-beta の読み取りと、補足とマーカーの引数のキーが指す項目の解決」を確認する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
     related:
       - to: src/map/axis-grid.ts
         type: tests
   - path: unit/src/map/mindmap-layout.test.ts
-    description: 'src/map/mindmap-layout.ts を確認する単体テストで、mindmap-layout.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「マインドマップの木の配置（根を中央に配置し、枝を左右の外へ広げる）と枝の色」を確認する単体テストで、mindmap-layout.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
     related:
       - to: src/map/mindmap-layout.ts
         type: tests
   - path: unit/src/map/mindmap-view.browser.test.ts
-    description: 'src/map/mindmap-view.ts を確認するブラウザで実行する単体テストで、mindmap-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「map のマインドマップの描画と操作」を確認するブラウザで実行する単体テストで、mindmap-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
     related:
       - to: src/map/mindmap-view.ts
@@ -2971,241 +2971,241 @@ files:
       - to: MOD-747-1
         type: see_also
   - path: unit/src/map/mindmap.test.ts
-    description: 'src/map/mindmap.ts を確認する単体テストで、mindmap.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「Mermaid の mindmap の読み取りと、補足とマーカーの引数の focus のキーが指す項目の解決」を確認する単体テストで、mindmap.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
     related:
       - to: src/map/mindmap.ts
         type: tests
   - path: unit/src/section/back-to-top.part.test.ts
-    description: 'src/section/back-to-top.part.ts（「先頭へ戻るボタンの renderBackToTop」）を確認する単体テストで、back-to-top.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「先頭へ戻るボタンの renderBackToTop」を確認する単体テストで、back-to-top.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/section/back-to-top.part.ts
         type: tests
   - path: unit/src/card/card-grid.part.test.ts
-    description: 'src/card/card-grid.part.ts（「カードの格子の renderCardGrid」）を確認する単体テストで、card-grid.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「カードの格子の renderCardGrid」を確認する単体テストで、card-grid.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html, topic:カード]
     related:
       - to: src/card/card-grid.part.ts
         type: tests
   - path: unit/src/diagram/chart.part.test.ts
-    description: 'src/diagram/chart.part.ts（「グラフの種類ごとの描き方と系列の外観の組」）を確認する単体テストで、chart.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「グラフの種類ごとの描き方と系列の外観の組」を確認する単体テストで、chart.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]
     related:
       - to: src/diagram/chart.part.ts
         type: tests
   - path: unit/src/plugin/port.test.ts
-    description: 'src/plugin/port.ts（「`127.0.0.1` のポートが待ち受けているかの確認と、待ち受けるポートの読み取り」）を確認する単体テストで、port.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「`127.0.0.1` のポートが待ち受けているかの確認と、待ち受けるポートの読み取り」を確認する単体テストで、port.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code, topic:設定]
     related:
       - to: src/plugin/port.ts
         type: tests
   - path: unit/src/plugin/session-start.test.ts
-    description: 'src/plugin/session-start.ts（「常駐サーバーが待ち受けていないときだけ、そのことを 1 行で指定する SessionStart のフックの入口」）を確認する単体テストで、session-start.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「常駐サーバーが待ち受けていないときだけ、そのことを 1 行で指定する SessionStart のフックの入口」を確認する単体テストで、session-start.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:フック, tool:claude-code]
     related:
       - to: src/plugin/session-start.ts
         type: tests
   - path: unit/src/plugin/setup/keys.test.ts
-    description: 'src/plugin/setup/keys.ts（「`keys` の結果」）を確認する単体テストで、keys.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「`keys` の結果」を確認する単体テストで、keys.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code, topic:設定]
     related:
       - to: src/plugin/setup/keys.ts
         type: tests
   - path: unit/src/plugin/setup/main.test.ts
-    description: 'src/plugin/setup/main.ts（「`setup.js` の入口とサブコマンドの振り分け」）を確認する単体テストで、main.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「`setup.js` の入口とサブコマンドの振り分け」を確認する単体テストで、main.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code, topic:設定, topic:cli]
     related:
       - to: src/plugin/setup/main.ts
         type: tests
   - path: unit/src/plugin/setup/paths.test.ts
-    description: 'src/plugin/setup/paths.ts（「端末の設定・状態の配置場所・`settings.json`・unit のファイルのパスと、起動の方法・unit の名前・tmux のセッション名の読み取り」）を確認する単体テストで、paths.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「端末の設定・状態の配置場所・`settings.json`・unit のファイルのパスと、起動の方法・unit の名前・tmux のセッション名の読み取り」を確認する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code, topic:設定]
     related:
       - to: src/plugin/setup/paths.ts
         type: tests
   - path: unit/src/plugin/setup/server.test.ts
-    description: 'src/plugin/setup/server.ts（「`start-server` の起動の方法の決定・systemd --user の unit と tmux のセッションでの起動・待ち受けの確認」）を確認する単体テストで、server.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「`start-server` の起動の方法の決定・systemd --user の unit と tmux のセッションでの起動・待ち受けの確認」を確認する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code, topic:設定]
     related:
       - to: src/plugin/setup/server.ts
         type: tests
   - path: unit/src/plugin/setup/status.test.ts
-    description: 'src/plugin/setup/status.ts（「`status` の結果」）を確認する単体テストで、status.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「`status` の結果」を確認する単体テストで、status.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code, topic:設定]
     related:
       - to: src/plugin/setup/status.ts
         type: tests
   - path: unit/src/plugin/setup/systemd.test.ts
-    description: 'src/plugin/setup/systemd.ts（「systemd --user の確認・unit のファイルの組み立て・unit の状態の読み取り」）を確認する単体テストで、systemd.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「systemd --user の確認・unit のファイルの組み立て・unit の状態の読み取り」を確認する単体テストで、systemd.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code, topic:設定]
     related:
       - to: src/plugin/setup/systemd.ts
         type: tests
   - path: unit/src/plugin/setup/write.test.ts
-    description: 'src/plugin/setup/write.ts（「`write-settings`・`write-config` と `settings.json` の `env` の書き換え」）を確認する単体テストで、write.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「`write-settings`・`write-config` と `settings.json` の `env` の書き換え」を確認する単体テストで、write.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code, topic:設定]
     related:
       - to: src/plugin/setup/write.ts
         type: tests
   - path: unit/src/render/mark-options.test.ts
-    description: 'src/render/mark-options.ts（「マーカーの引数の JSON の読み取りと、読めない JSON の警告の文」）を確認する単体テストで、mark-options.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「マーカーの引数の JSON の読み取りと、読めない JSON の警告の文」を確認する単体テストで、mark-options.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:マーカー, topic:json]
     related:
       - to: src/render/mark-options.ts
         type: tests
   - path: unit/src/render/mark-schema.test.ts
-    description: 'src/render/mark-schema.ts（「マーカーごとの JSON Schema での設定の検証と、点検だけが通知する注記」）を確認する単体テストで、mark-schema.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「マーカーごとの JSON Schema での設定の検証と、点検だけが通知する注記」を確認する単体テストで、mark-schema.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:マーカー, topic:スキーマ, action:検証]
     related:
       - to: src/render/mark-schema.ts
         type: tests
   - path: unit/src/render/page.test.ts
-    description: 'src/render/page.ts（「page のマーカーの設定を記載した順に重ねる readPageSettings」）を確認する単体テストで、page.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「page のマーカーの設定を記載した順に重ねる readPageSettings」を確認する単体テストで、page.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:マーカー, topic:設定]
     related:
       - to: src/render/page.ts
         type: tests
   - path: unit/src/embedded-html/scope-css.logic.test.ts
-    description: 'src/embedded-html/scope-css.logic.ts（「埋め込んだ HTML の範囲の css を範囲の根の要素の中だけに適用する scopeCss（DOM を使用しない）」）を確認する単体テストで、scope-css.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「埋め込んだ HTML の範囲の css を範囲の根の要素の中だけに適用する scopeCss（DOM を使用しない）」を確認する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:css]
     related:
       - to: src/embedded-html/scope-css.logic.ts
         type: tests
   - path: unit/src/footnote/annotations.syntax.test.ts
-    description: 'src/footnote/annotations.syntax.ts（「注記の定義・参照の読み取りと番号・記載の警告・末尾の一覧・機能のオフの文字への戻し」）を確認する単体テストで、annotations.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「注記の定義・参照の読み取りと番号・記載の警告・末尾の一覧・機能のオフの文字への戻し」を確認する単体テストで、annotations.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:注記]
     related:
       - to: src/footnote/annotations.syntax.ts
         type: tests
   - path: unit/src/card/card-grid.syntax.test.ts
-    description: 'src/card/card-grid.syntax.ts（「カードの格子のマーカーの中のリストを部品『カードの格子』にするコアルールの buildCardGrid」）を確認する単体テストで、card-grid.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「カードの格子のマーカーの中のリストを部品『カードの格子』にするコアルールの buildCardGrid」を確認する単体テストで、card-grid.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:カード]
     related:
       - to: src/card/card-grid.syntax.ts
         type: tests
   - path: unit/src/table/layout-steps.logic.test.ts
-    description: 'src/table/layout-steps.logic.ts（「複数の表の処理を書き込みと読み取りにまとめて進める runLayoutSteps」）を確認する単体テストで、layout-steps.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「複数の表の処理を書き込みと読み取りにまとめて進める runLayoutSteps」を確認する単体テストで、layout-steps.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:レイアウト]
     related:
       - to: src/table/layout-steps.logic.ts
         type: tests
   - path: unit/src/table/table-print.logic.test.ts
-    description: 'src/table/table-print.logic.ts（「印刷の「列名: 値」の並びの規則と、長い半角の単語の判定」）を確認する単体テストで、table-print.logic.ts を変える際に、合わせて再確認するケースを探すために参照する。'
+    description: '「印刷の「列名: 値」の並びの規則と、長い半角の単語の判定」を確認する単体テストで、table-print.logic.ts を変える際に、合わせて再確認するケースを探すために参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:印刷, topic:幅]
     related:
       - to: src/table/table-print.logic.ts
         type: tests
   - path: unit/src/table/table-print.interact.browser.test.ts
-    description: 'src/table/table-print.interact.ts（「印刷の前に表の必要な幅を測り、印刷の後に戻す attachTablePrint」）を確認するブラウザで実行する単体テストで、table-print.interact.ts を変える際に、合わせて再確認するケースを探すために参照する。'
+    description: 「印刷の前に表の必要な幅を測り、印刷の後に戻す attachTablePrint」を確認するブラウザで実行する単体テストで、table-print.interact.ts を変える際に、合わせて再確認するケースを探すために参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ブラウザ, topic:テーブル, topic:印刷, topic:幅]
     related:
       - to: src/table/table-print.interact.ts
         type: tests
   - path: unit/src/table/table-cells.logic.test.ts
-    description: 'src/table/table-cells.logic.ts（「表のセルの `^^`・`<<` の結合の計画」）を確認する単体テストで、table-cells.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「表のセルの `^^`・`<<` の結合の計画」を確認する単体テストで、table-cells.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, topic:テーブル]
     related:
       - to: src/table/table-cells.logic.ts
         type: tests
   - path: unit/src/table/table-tree.syntax.test.ts
-    description: 'src/table/table-tree.syntax.ts（「`tree=` の表の階層の行・型・必須・既定のセルと、`example=` の見本を表の下へ移す処理」）を確認する単体テストで、table-tree.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「`tree=` の表の階層の行・型・必須・既定のセルと、`example=` の見本を表の下へ移す処理」を確認する単体テストで、table-tree.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it, topic:テーブル]
     related:
       - to: src/table/table-tree.syntax.ts
         type: tests
   - path: unit/src/shared/syntax-warning.syntax.test.ts
-    description: 'src/shared/syntax-warning.syntax.ts（「記載の警告を差し込む助け」）を確認する単体テストで、syntax-warning.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「記載の警告を差し込む助け」を確認する単体テストで、syntax-warning.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, tool:markdown-it]
     related:
       - to: src/shared/syntax-warning.syntax.ts
         type: tests
   - path: unit/src/table/table-tree.logic.test.ts
-    description: 'src/table/table-tree.logic.ts（「キーのパスの分け方・階層の行の計画・YAML の見本の行のパス・階層の絞り込み（render と操作が使用する。DOM もトークンも使用しない）」）を確認する単体テストで、table-tree.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「キーのパスの分け方・階層の行の計画・YAML の見本の行のパス・階層の絞り込み（render と操作が使用する。DOM もトークンも使用しない）」を確認する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:テーブル]
     related:
       - to: src/table/table-tree.logic.ts
         type: tests
   - path: unit/src/viewer/view-state.browser.test.ts
-    description: 'src/viewer/view-state.ts（「まとめた HTML の履歴の項目ごとの表示の状態（位置・開閉・タブ）の取り出し・保存・復元」）を確認するブラウザで実行する単体テストで、view-state.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「まとめた HTML の履歴の項目ごとの表示の状態（位置・開閉・タブ）の取り出し・保存・復元」を確認するブラウザで実行する単体テストで、view-state.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ナビゲーション, tool:html]
     related:
       - to: src/viewer/view-state.ts
         type: tests
   - path: unit/vscode/src/extensions-bundle.test.ts
-    description: 'vscode/src/extensions-bundle.ts（「設定の extensions を esbuild-wasm で ES モジュールにまとめる処理」）を確認する単体テストで、extensions-bundle.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「設定の extensions を esbuild-wasm で ES モジュールにまとめる処理」を確認する単体テストで、extensions-bundle.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, tool:esbuild]
     related:
       - to: vscode/src/extensions-bundle.ts
         type: tests
   - path: unit/src/shared/row-hash.logic.test.ts
-    description: 'src/shared/row-hash.logic.ts（「URL の `#` から行の ID を読み込む rowIdFromHash」）を確認する単体テストで、row-hash.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「URL の `#` から行の ID を読み込む rowIdFromHash」を確認する単体テストで、row-hash.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:リンク]
     related:
       - to: src/shared/row-hash.logic.ts
         type: tests
   - path: unit/src/shared/icon-node.logic.test.ts
-    description: 'src/shared/icon-node.logic.ts（「lucide のアイコンの形状を許す要素と属性だけの svg にする iconNodeSvg」）を確認する単体テストで、icon-node.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。'
+    description: 「lucide のアイコンの形状を許す要素と属性だけの svg にする iconNodeSvg」を確認する単体テストで、icon-node.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:アイコン]
     related:
       - to: src/shared/icon-node.logic.ts
         type: tests
   - path: unit/src/mdmark-style/mod.test.ts
-    description: src/mdmark-style/mod.tsx（「フックの登録」）を確認する単体テストで、mod.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「フックの登録」を確認する単体テストで、mod.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code]
     related:
       - to: src/mdmark-style/mod.tsx
         type: tests
   - path: unit/src/mdmark-style/settings.test.ts
-    description: src/mdmark-style/settings.ts（「設定の読み込み」）を確認する単体テストで、settings.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「設定の読み込み」を確認する単体テストで、settings.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code]
     related:
       - to: src/mdmark-style/settings.ts
         type: tests
   - path: unit/src/mdmark-style/blocks.test.ts
-    description: src/mdmark-style/blocks.ts（「ブロックへの分け方」）を確認する単体テストで、blocks.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「ブロックへの分け方」を確認する単体テストで、blocks.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code]
     related:
       - to: src/mdmark-style/blocks.ts
         type: tests
   - path: unit/src/mdmark-style/table-layout.test.ts
-    description: src/mdmark-style/table-layout.ts（「表の列の幅と折り返し」）を確認する単体テストで、table-layout.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「表の列の幅と折り返し」を確認する単体テストで、table-layout.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code]
     related:
       - to: src/mdmark-style/table-layout.ts
         type: tests
   - path: unit/src/mdmark-style/reply.test.ts
-    description: src/mdmark-style/reply.tsx（「返答の描き換え」）を確認する単体テストで、reply.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「返答の描き換え」を確認する単体テストで、reply.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code]
     related:
       - to: src/mdmark-style/reply.tsx
         type: tests
   - path: unit/src/mdmark-style/terms.test.ts
-    description: src/mdmark-style/terms.ts（「用語集の読み込みと照合」）を確認する単体テストで、terms.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「用語集の読み込みと照合」を確認する単体テストで、terms.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code]
     related:
       - to: src/mdmark-style/terms.ts
         type: tests
   - path: unit/src/mdmark-style/user-message.test.ts
-    description: src/mdmark-style/user-message.tsx（「発言の用語のマーカー」）を確認する単体テストで、user-message.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「発言の用語のマーカー」を確認する単体テストで、user-message.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code]
     related:
       - to: src/mdmark-style/user-message.tsx
         type: tests
   - path: unit/src/mdmark-style/marker-guide.test.ts
-    description: src/mdmark-style/marker-guide.ts（「マーカーの記載方法の注入」）を確認する単体テストで、marker-guide.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「マーカーの記載方法の注入」を確認する単体テストで、marker-guide.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code]
     related:
       - to: src/mdmark-style/marker-guide.ts
         type: tests
   - path: unit/src/shared/style-tokens.logic.test.ts
-    description: src/shared/style-tokens.logic.ts（「共通スタイルの色」）を確認する単体テストで、style-tokens.logic.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「共通スタイルの色」を確認する単体テストで、style-tokens.logic.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code]
     related:
       - to: src/shared/style-tokens.logic.ts
         type: tests
   - path: unit/scripts/test-mdmark-style.test.ts
-    description: scripts/test-mdmark-style.ts（「結合テストの並べ方」）を確認する単体テストで、test-mdmark-style.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    description: 「結合テストの並べ方」を確認する単体テストで、test-mdmark-style.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:claude-code]
     related:
       - to: scripts/test-mdmark-style.ts
@@ -3244,25 +3244,25 @@ files:
     description: mdmark-style の結合テストで、Claude Code の代わりにファイル・環境変数・プロジェクト・設定・ログ・コピーを回答するフックと、用語集の fixture で、結合テストの準備を変えた際に参照する。
     tags: [topic:結合テスト, tool:claude-code, topic:フィクスチャ]
   - path: unit/src/compare/compare.syntax.test.ts
-    description: src/compare/compare.syntax.ts（「2 つの文を比べる範囲」）を確認する単体テストで、compare.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「2 つの文を比べる範囲」を確認する単体テストで、compare.syntax.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分]
     related:
       - to: src/compare/compare.syntax.ts
         type: tests
   - path: unit/src/compare/compare.part.test.ts
-    description: src/compare/compare.part.ts（「2 つの文を比べる部品」）を確認する単体テストで、compare.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「2 つの文を比べる部品」を確認する単体テストで、compare.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分]
     related:
       - to: src/compare/compare.part.ts
         type: tests
   - path: unit/src/compare/rows.browser.test.ts
-    description: src/compare/rows.ts（「2 つの文を向かい合う組にする処理」）を確認するブラウザで実行する単体テストで、rows.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「2 つの文を向かい合う組にする処理」を確認するブラウザで実行する単体テストで、rows.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分, topic:dom]
     related:
       - to: src/compare/rows.ts
         type: tests
   - path: unit/src/compare/compare.interact.browser.test.ts
-    description: src/compare/compare.interact.ts（「見せ方の切り替え・狭い幅での切り替え・印刷の前後の切り替え」）を確認するブラウザで実行する単体テストで、compare.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「見せ方の切り替え・狭い幅での切り替え・印刷の前後の切り替え」を確認するブラウザで実行する単体テストで、compare.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:差分, topic:dom, topic:イベント]
     related:
       - to: src/compare/compare.interact.ts
