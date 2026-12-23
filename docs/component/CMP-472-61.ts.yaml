@@ -2652,25 +2652,25 @@ notes:
       "scope": "表の列ごとに、折り返すかと最小の幅・望む幅を決めるとき",
       "updated": "2026-11-13",
       "width": 1048,
-      "height": 1172,
+      "height": 952,
       "nodes": [
-        {"id": "start", "kind": "start", "x": 434, "y": 244, "w": 120, "h": 120, "name": "列の幅を決める"},
-        {"id": "q2", "kind": "question", "x": 334, "y": 420, "w": 320, "h": 164, "name": "`width.mode` が `nowrap` か"},
-        {"id": "r2", "kind": "result", "x": 724, "y": 456, "w": 300, "h": 92, "name": "折り返さない列。最小の幅も望む幅も最も長い行の幅"},
-        {"id": "q3", "kind": "question", "x": 334, "y": 640, "w": 320, "h": 164, "name": "`width.min`・`width.max` を記載した列か"},
-        {"id": "r3", "kind": "result", "x": 724, "y": 676, "w": 300, "h": 92, "name": "折り返す列。最小の幅は `width.min`（無ければ長文の列と同じ値）と最も長い半角の単語の幅の広い方、最大の幅は `width.max` ※5"},
-        {"id": "q4", "kind": "question", "x": 334, "y": 860, "w": 320, "h": 120, "name": "長文の列か ※1"},
-        {"id": "r4", "kind": "result", "x": 724, "y": 874, "w": 300, "h": 92, "name": "折り返さない列。最小の幅も望む幅も最も長い行の幅"},
-        {"id": "rf", "kind": "result", "x": 344, "y": 1036, "w": 300, "h": 112, "name": "折り返す列。最小の幅は `long_column_min` の em（既定 45）と最も長い半角の単語の幅の広い方で、最も長い行の幅を超えない ※2"}
+        {"id": "start", "kind": "start", "x": 434, "y": 24, "w": 120, "h": 120, "name": "列の幅を決める"},
+        {"id": "q2", "kind": "question", "x": 334, "y": 200, "w": 320, "h": 164, "name": "`width.mode` が `nowrap` か"},
+        {"id": "r2", "kind": "result", "x": 724, "y": 236, "w": 300, "h": 92, "name": "折り返さない列。最小の幅も望む幅も最も長い行の幅"},
+        {"id": "q3", "kind": "question", "x": 334, "y": 420, "w": 320, "h": 164, "name": "`width.min`・`width.max` を記載した列か"},
+        {"id": "r3", "kind": "result", "x": 724, "y": 456, "w": 300, "h": 92, "name": "折り返す列。最小の幅は `width.min`（無ければ長文の列と同じ値）と最も長い半角の単語の幅の広い方、最大の幅は `width.max` ※5"},
+        {"id": "q4", "kind": "question", "x": 334, "y": 640, "w": 320, "h": 120, "name": "長文の列か ※1"},
+        {"id": "r4", "kind": "result", "x": 724, "y": 654, "w": 300, "h": 92, "name": "折り返さない列。最小の幅も望む幅も最も長い行の幅"},
+        {"id": "rf", "kind": "result", "x": 344, "y": 816, "w": 300, "h": 112, "name": "折り返す列。最小の幅は `long_column_min` の em（既定 45）と最も長い半角の単語の幅の広い方で、最も長い行の幅を超えない ※2"}
       ],
       "wires": [
-        {"id": "j-start-q2", "from": "start", "to": "q2", "line": "flow", "points": [[494, 364], [494, 420]]},
-        {"id": "j-q2-r2", "from": "q2", "to": "r2", "line": "flow", "points": [[654, 502], [724, 502]], "label": "YES", "labelAt": [689, 502]},
-        {"id": "j-q2-q3", "from": "q2", "to": "q3", "line": "flow", "points": [[494, 584], [494, 640]], "label": "NO", "labelAt": [494, 612]},
-        {"id": "j-q3-r3", "from": "q3", "to": "r3", "line": "flow", "points": [[654, 722], [724, 722]], "label": "YES", "labelAt": [689, 722]},
-        {"id": "j-q3-q4", "from": "q3", "to": "q4", "line": "flow", "points": [[494, 804], [494, 860]], "label": "NO", "labelAt": [494, 832]},
-        {"id": "j-q4-r4", "from": "q4", "to": "r4", "line": "flow", "points": [[654, 920], [724, 920]], "label": "NO", "labelAt": [689, 920]},
-        {"id": "j-q4-rf", "from": "q4", "to": "rf", "line": "flow", "points": [[494, 980], [494, 1036]], "label": "YES", "labelAt": [494, 1008]}
+        {"id": "j-start-q2", "from": "start", "to": "q2", "line": "flow", "points": [[494, 144], [494, 200]]},
+        {"id": "j-q2-r2", "from": "q2", "to": "r2", "line": "flow", "points": [[654, 282], [724, 282]], "label": "YES", "labelAt": [689, 282]},
+        {"id": "j-q2-q3", "from": "q2", "to": "q3", "line": "flow", "points": [[494, 364], [494, 420]], "label": "NO", "labelAt": [494, 392]},
+        {"id": "j-q3-r3", "from": "q3", "to": "r3", "line": "flow", "points": [[654, 502], [724, 502]], "label": "YES", "labelAt": [689, 502]},
+        {"id": "j-q3-q4", "from": "q3", "to": "q4", "line": "flow", "points": [[494, 584], [494, 640]], "label": "NO", "labelAt": [494, 612]},
+        {"id": "j-q4-r4", "from": "q4", "to": "r4", "line": "flow", "points": [[654, 700], [724, 700]], "label": "NO", "labelAt": [689, 700]},
+        {"id": "j-q4-rf", "from": "q4", "to": "rf", "line": "flow", "points": [[494, 760], [494, 816]], "label": "YES", "labelAt": [494, 788]}
       ]
     }
     ```

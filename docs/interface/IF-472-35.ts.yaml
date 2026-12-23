@@ -10404,7 +10404,7 @@ flows:
     expected:
       - 「注文の明細を月ごとに集計する」のノードと「支払いの確認を待っている状態」の状態のノードが、どちらも種類の行（「処理」・「状態」）を持つ
       - どちらのノードも幅が 220px 以下で、名前の最後の行の文字の矩形の下端がノードの下の余白（`padding-bottom`）より上にある（名前がノードの下の余白に食い込まない）
-      - '種類を持たない「結果を通知する」のノードは、種類の行を描かず（`display: none`）、高さが名前 1 行の見積もり（`leafHeight(1)` = 63px）から 1px 以内のままで、名前がノードの下の余白より上にある（描いた中身を再計測しても、隠した種類の行で高くならない）'
+      - '種類を持たない「結果を通知する」のノードは、種類の行を描かず（`display: none`）、高さが名前 1 行の見積もり（`leafHeight(1)` = 62px）から 1px 以内のままで、名前がノードの下の余白より上にある（描いた中身を再計測しても、隠した種類の行で高くならない）'
     test: test_normal_when_map_wrapped_node_names_drawn
     refs:
       - '#constraints[map の図]'
@@ -13373,8 +13373,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系（map の構成図・状態遷移図で折り返すノードの名前をノードに収めて描く）と同じ
       - name: 改行を持つラベルの構成図の Markdown
-        description: タイトル「改行の確認」の範囲に、`短い<br>名前`・`配信元の一覧<br>再読み込みする(端末の設定) list<br>行ごとに読み込む(端末の設定) None`・`設定<br>loadSettingsFromTerminalNow loadOtherSettings`・`注文の明細を月ごとに集計する` の 4 つのノードをつないだ `flowchart` を持つ文書
-        notes: 2 つ目のラベルは、`<br>` で分けた 2 行目と 3 行目がノードの幅を超えて折り返す。3 つ目のラベルは、長い半角の単語を持ち、描いた行数が 1 文字ごとに折り返す見積もりより多くなる
+        description: タイトル「改行の確認」の範囲に、`短い<br>名前`・`配信元の一覧<br>再読み込みする(端末の設定) list<br>行ごとに読み込む(端末の設定) None`・`設定<br>loadSettingsValue readSettingsValue saveSettingsValue findSettingsValue copySettingsValue`・`注文の明細を月ごとに集計する` の 4 つのノードをつないだ `flowchart` を持つ文書
+        notes: 2 つ目のラベルは、`<br>` で分けた 2 行目と 3 行目がノードの幅を超えて折り返す。3 つ目のラベルは、幅がノードの内側の半分より広く全体より狭い単語を並べ、描いた行数（6 行）を 1 文字ごとに折り返す見積もり（5 行以下）より多くする。補正しないノードの高さは、既定の書体・`sans-serif`・`DejaVu Sans` で 135px、`Noto Sans CJK JP` で 120px になり、6 行の高さの 153px に足りない
       - name: Mock
         description: 差し替える依存は無い。ブラウザのダウンロードを受け取る
     flow: |
