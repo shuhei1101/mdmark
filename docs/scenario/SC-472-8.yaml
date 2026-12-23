@@ -743,7 +743,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: layout を持つマインドマップの Markdown
         description: 正常シナリオ（マインドマップ）の文書の補足に `layout` を追加したもの
-        notes: 1 つの項目の色・1 つの枝を閉じて始める指定（`collapsed`）・1 つの項目の座標の固定・1 つの項目の並び順の指定を持つ
+        notes: 形状の指定の無い項目と四角の項目 1 つずつの色・1 つの枝を閉じて始める指定（`collapsed`）・1 つの項目の座標の固定・1 つの項目の並び順の指定を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -764,7 +764,7 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 色を指定した項目が、その色の名前の配色で描かれる
+      - 色を指定した 2 つの項目が、形状の指定の有無によらず、その色の名前の面と縁で描かれる
       - '`collapsed` で指定した枝が、子孫を閉じた状態で描かれる（『図のグループの中へ入る・開閉する』の正常シナリオ（マインドマップの枝を開閉する）の閉じた枝と同じ）'
       - 図の枠の上に書き方の警告があり、座標と並び順の 2 つの指定を指して、マインドマップでは適用しない旨と、並び順は Mermaid の行の順で変える旨を記載する
       - 座標と並び順を指定した項目は、指定の無いときと同じ木の配置の位置にある
@@ -795,7 +795,7 @@ scenarios:
       - 項目を選ぶと、根からその項目までの項目と線、その項目の子 2 つとその線の表示は変わらず、兄弟を含むほかの項目と線が薄くなる
       - 別の項目を押すと、選択がその項目に移り、強調がその項目の道筋と子孫に変わる
       - Esc・「配置と選択を元に戻す」・選んだ項目をもう一度押すのどれかで選択が解け、薄くした表示が消える
-      - 項目は、名前の周りの余白と枠線（形状の指定の無い項目は下線）を押すと選べる。形状の指定の無い項目も、余白か下線を押して選べる。項目の名前の文字の上を押しても選択は変わらず、文字を選んでコピーできる。項目の中の i と、枝の開閉のボタンを押したときは選択が変わらない
+      - 項目は、名前の周りの余白と枠線を押すと選べる。形状の指定の無い項目も、余白か枠線を押して選べる。項目の名前の文字の上を押しても選択は変わらず、文字を選んでコピーできる。項目の中の i と、枝の開閉のボタンを押したときは選択が変わらない
       - 項目はキーボードで選べ、選んでいるかの状態をスクリーンリーダー向けに持つ
     test: test_normal_when_mindmap_selected
   - name: '正常シナリオ（id: のリンク先を持つノード）'
@@ -1461,6 +1461,101 @@ scenarios:
       - 改行した文字が、ノード・項目・ノート・ラベルの枠の中に収まり、ほかのノード・メッセージ・ラベルに重ならない
       - 書き出した SVG・PNG で、文字が画面と同じ位置で改行し、`<br>` の文字が無い
     test: test_normal_when_label_line_breaks
+  - name: 正常シナリオ（矢じりの無い線）
+    setup:
+      - name: 図を描くページ
+        description: 正常シナリオと同じ
+      - name: 矢じりの無い線を持つ map の Markdown
+        description: flowchart の map の範囲と block-beta の map の範囲を 1 つずつ持つ文書
+        notes: flowchart は `---`・`-.-`・`===`・`---|線|`・`-- 線 ---` と、`-->`・`-.->`・`==>`・`<-->` の線を 1 本ずつ持つ。block-beta は `---` と `-->` の線を 1 本ずつ持つ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 線の記号から、矢じりの有無と模様を読み取る
+        M-->>P: 矢じりの無い線と矢印を描き分けた map の図
+        P-->>U: 文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - flowchart の `---`・`-.-`・`===` の線と、ラベルを持つ `---` の線の両端に、矢じりが無い
+      - '`-.-` の線は `-.->` と同じ模様、`===` の線は `==>` と同じ太さで描かれる'
+      - ラベルを持つ矢じりの無い線に、ラベルが出る
+      - '`-->`・`-.->`・`==>` の線は終点に、`<-->` の線は両端に矢じりを持つ'
+      - block-beta の `---` の線に矢じりが無く、`-->` の線は終点に矢じりを持つ
+    test: test_normal_when_headless_links
+  - name: 正常シナリオ（引用符で囲んだ名前）
+    setup:
+      - name: 図を描くページ
+        description: 正常シナリオと同じ
+      - name: 引用符で囲んだ名前を持つ map の Markdown
+        description: architecture-beta の map の範囲と gitGraph の map の範囲を 1 つずつ持つ文書
+        notes: "architecture-beta は、二重引用符で囲んだ group のタイトル・単一引用符で囲んだ service のタイトル・引用符の中に `[` と `]` を持つ service のタイトルを 1 つずつ持つ。gitGraph は `branch \"開発 用\"`・`branch \"dev\"` で作ったブランチへ、`checkout \"開発 用\"`・`checkout dev`・`switch 'dev'` で移って commit し、main へ移って `merge \"開発 用\"` で合流する。commit の 1 つは `id: 'c1'` と `tag: 'v1'` を持つ"
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 引用符で囲んだ文字を 1 つの名前として読み取る
+        M-->>P: 引用符を除いた名前の map の図
+        P-->>U: 文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - group と service のタイトルに、囲んだ引用符が出ない。引用符の中の `[` と `]` は文字のまま出る
+      - ブランチ名が「開発 用」「dev」で出て、囲んだ引用符が出ない
+      - 引用符の有無と種類によらず、同じ名前の `checkout`・`switch`・`merge` が同じブランチを指し、ブランチが「main」「開発 用」「dev」の 3 つのみになる
+      - "`id: 'c1'` の「c1」が commit の丸の下に、`tag: 'v1'` の「v1」が丸の上の札に、引用符の無い文字で出る"
+      - 記載の警告が無い
+    test: test_normal_when_quoted_names
+  - name: 正常シナリオ（改行を持たない長い文字）
+    setup:
+      - name: 図を描くページ
+        description: 正常シナリオと同じ
+      - name: 長い文字を持つ map の Markdown
+        description: flowchart・stateDiagram-v2・classDiagram・architecture-beta・C4Context・gitGraph・journey・gantt・timeline・block-beta の map の範囲を 1 つずつ持つ文書
+        notes: 改行を持たない日本語 40 文字の名前を、グループのタイトル（`subgraph`・入れ子の状態・`namespace`・group・境界）・Git グラフのブランチ名とタグ・section の見出し・入れ子のブロックの見出しに 1 つずつ使用する。どの図も、短い文字の同じ要素を 1 つずつ持つ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 長い文字を、置き場所に収めて配置する
+        M-->>P: 文字が重ならない map の図
+        P-->>U: 文書を表示
+        U->>P: 省略された文字の全文を表示する操作をする
+        P-->>U: 文字の全文を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - グループのタイトルが、中のノードと開閉のボタンに重ならない
+      - ブランチ名・タグ・section の見出し・入れ子のブロックの見出しが、文字の面からはみ出さず、commit の丸と隣の要素に重ならない
+      - 省略された文字は省略記号を持ち、ポインター・キーボード・タッチのどの操作でも全文を参照できる
+      - どの図でも、axe の target-size に検出される要素が無い
+      - 短い文字の要素は、1 行のまま省略されずに出る
+    test: test_normal_when_long_labels
 tags:
   - name: topic:map
     main: true
