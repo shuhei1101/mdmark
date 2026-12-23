@@ -331,7 +331,7 @@ functions:
     scope: internal
     status: planned
     summary: '`attachTableRows` を付けた表の編集中のセルを、`onCellEdit` を呼ばずに記録した中身へ戻す'
-    description: '`attachTableRows` が記録した関数を呼ぶ。編集中のセルが無いか、記録が無ければ何もしない。入力欄を削除する前に編集の状態を解除するため、削除で起きる `focusout` で確定しない。フォーカスは移さない（行を置き換える `replaceTableRows` が、その行がフォーカスを持っていた場合と同じ先へ移す）'
+    description: '`attachTableRows` が記録した関数を呼ぶ。編集中のセルが無いか、記録が無ければ何もしない。入力欄を削除する前に編集の状態を解除するため、削除で起きる `focusout` で確定しない。編集の状態を解除した後・入力欄を削除する前に、入力欄がフォーカスを持っていればそのセルの行へフォーカスを移す（Esc での取り消しと同じ移動先）。行を置き換える `replaceTableRows` は、その行のフォーカスとして同じキーの行・先頭の行・表を包む要素の順に移す'
     args:
       - name: params
         type: '{ wrapper: HTMLElement }'
@@ -349,7 +349,7 @@ functions:
         summary: 編集中のセルを通知せずに戻し、入力欄を削除しても確定しない
         condition: 編集できるセルを押して入力欄に 1 文字を足し、`cancelTableEdit` を呼んでからその行を `tbody` から削除する。別の回で編集中のセルが無い表で呼ぶ
         mock: '`onCellEdit` を記録する関数'
-        expected: 1 回目は `true` を返却し、セルが押す前の中身で `mdmark-cell-editing` を持たず、`onCellEdit` は呼ばれない。編集中のセルが無い表では `false`
+        expected: 1 回目は `true` を返却し、セルが押す前の中身で `mdmark-cell-editing` を持たず、`onCellEdit` は呼ばれず、呼んだ直後（行を削除する前）はセルの行がフォーカスを持つ（`document.activeElement` が `body` にならない）。編集中のセルが無い表では `false`
 tags:
   - name: topic:表
     main: true
