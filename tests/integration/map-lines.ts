@@ -2,8 +2,8 @@ import type { Page } from "playwright";
 import { expect } from "vitest";
 import type { MAP_LINE_BREAKS } from "../unit/helpers/map-line-breaks.ts";
 
-/** map の図の枠 */
-export const MAP_FIGURE = 'figure.mdmark-diagram[data-diagram="map"]';
+/** map の図の枠（書き出した HTML ではクラスの名前が変わるため、属性で指す） */
+export const MAP_FIGURE = 'figure[data-diagram="map"]';
 
 /** 要素の矩形（ページの座標） */
 type Box = { left: number; top: number; right: number; bottom: number };
@@ -58,9 +58,7 @@ export const readDrawnTexts = ({
     }
     return lines;
   };
-  const figure = document.querySelectorAll(
-    'figure.mdmark-diagram[data-diagram="map"]',
-  )[index];
+  const figure = document.querySelectorAll('figure[data-diagram="map"]')[index];
   if (!figure) throw new Error(`図が無い: ${String(index)}`);
   return [...figure.querySelectorAll(selector)].map((element) => {
     const range = document.createRange();
@@ -84,9 +82,7 @@ export const readDrawnTexts = ({
 export const readFigureTexts = (
   index: number,
 ): { names: string[]; content: string } => {
-  const figure = document.querySelectorAll(
-    'figure.mdmark-diagram[data-diagram="map"]',
-  )[index];
+  const figure = document.querySelectorAll('figure[data-diagram="map"]')[index];
   if (!figure) throw new Error(`図が無い: ${String(index)}`);
   return {
     names: [figure, ...figure.querySelectorAll("*")].flatMap((element) =>
@@ -107,9 +103,7 @@ export const readPathPoints = ({
   index,
   selector,
 }: ReadPointsArgs): Array<{ x: number; y: number }[]> => {
-  const figure = document.querySelectorAll(
-    'figure.mdmark-diagram[data-diagram="map"]',
-  )[index];
+  const figure = document.querySelectorAll('figure[data-diagram="map"]')[index];
   if (!figure) throw new Error(`図が無い: ${String(index)}`);
   return [...figure.querySelectorAll<SVGGeometryElement>(selector)].map(
     (path) => {

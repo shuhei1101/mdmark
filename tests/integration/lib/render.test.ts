@@ -6120,7 +6120,7 @@ test("test_normal_when_table_tree_required_with_column_settings", async () => {
       matches({
         text: part.slice(0, part.indexOf("</thead>")),
         pattern: /<th[\s>][\s\S]*?<\/th>/g,
-      }).map(([cell = ""]) => plainText(cell)),
+      }).map(plainText),
     );
   expect(wrappers).toHaveLength(4);
   expect(heads).toHaveLength(4);

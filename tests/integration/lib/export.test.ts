@@ -1261,16 +1261,20 @@ test("test_normal_when_map_labels_have_line_breaks", async () => {
   const { page } = await browser.openHtml({
     htmlFile: join(dir, "guide.html"),
   });
-  await page.waitForSelector(`${MAP_FIGURE} .mdmark-diagram-label`);
+  // 既定の書き出しは、クラスの名前の頭を `zq-` に置き換える
+  await page.waitForSelector(`${MAP_FIGURE} .zq-diagram-label`);
   const reader = figureReaderOf(page);
   const { content } = await reader.figure();
   expect(content).not.toMatch(/<\/?br\s*\/?>/i);
   for (const [selector, lines] of [
-    ['[data-node="a"] .mdmark-diagram-node-name', ["短い", "名前"]],
-    [".mdmark-diagram-label", ["線の一", "線の二"]],
+    ['[data-node="a"] .zq-diagram-node-name', ["短い", "名前"]],
+    [".zq-diagram-label", ["線の一", "線の二"]],
     [".map-group .map-group-title", ["枠の一", "枠の二"]],
   ] as const) {
-    const texts = await reader.texts({ selector });
+    const texts = await reader.texts({
+      selector,
+      holder: { closest: "figure" },
+    });
     expect(
       texts.map((text) => text.lines),
       selector,
