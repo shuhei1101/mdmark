@@ -786,11 +786,18 @@ test("test_attach_map_flow_when_name_wraps_more_lines", async () => {
   a --> b
 `);
   const { layoutMap, leafHeight } = await loadLayout();
-  const estimated =
-    vi
-      .mocked(layoutMap)
-      .mock.results[0]?.value.nodes.find((node) => node.id === "a")?.lines
-      .length ?? 0;
+  const placed = checked({
+    value: vi.mocked(layoutMap).mock.results[0]?.value,
+    is: objectOf({
+      required: {
+        nodes: arrayOf(
+          objectOf({ required: { id: isString, lines: arrayOf(isString) } }),
+        ),
+      },
+    }),
+  });
+  const estimated = defined(placed.nodes.find((node) => node.id === "a")).lines
+    .length;
   const boxOf = (id: string) => {
     const node = root.querySelector<HTMLElement>(
       `.mdmark-diagram-node[data-node="${id}"]`,
