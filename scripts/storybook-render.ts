@@ -585,6 +585,13 @@ const fillHost = ({ html, args }: { html: string; args: PartArgs }): string => {
   return `<mdmark-map data-fill${height}>${html}</mdmark-map>`;
 };
 
+/** 高さに収めたビューのストーリーの要素の高さ（px） */
+const VIEW_FILL_HEIGHT = 240;
+
+/** ビューを、`data-fill` を持つ高さ `VIEW_FILL_HEIGHT` の `mdmark-view` の要素（カスタム要素は登録しない）で包む */
+const fillViewHost = (html: string): string =>
+  `<mdmark-view data-fill style="height: ${String(VIEW_FILL_HEIGHT)}px"><div class="mdmark">${html}</div></mdmark-view>`;
+
 /** 図の部品のストーリーの引数: 見本・状態 */
 const diagramArgs = (
   args: PartArgs,
@@ -3394,16 +3401,18 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     return style + warnings.join("") + renderTable(options);
   },
   view: (args) => {
-    const html = renderView(storyValue({ value: args, is: isViewArgs }));
-    return args["cardSlots"] === true
-      ? fillStoryCards({
-          html,
-          items: storyValue({
-            value: args["items"],
-            is: arrayOf(arrayOf(isString)),
-          }),
-        })
-      : html;
+    const view = renderView(storyValue({ value: args, is: isViewArgs }));
+    const html =
+      args["cardSlots"] === true
+        ? fillStoryCards({
+            html: view,
+            items: storyValue({
+              value: args["items"],
+              is: arrayOf(arrayOf(isString)),
+            }),
+          })
+        : view;
+    return args["fill"] === true ? fillViewHost(html) : html;
   },
   "comment-list": (args) => {
     const html = renderCommentList(commentListProps(args));

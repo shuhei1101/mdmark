@@ -190,6 +190,9 @@ test("test_attach_margin_markers_when_changed", async () => {
   await vi.waitFor(() => {
     expect(markersOf(content)).toHaveLength(2);
   });
+  // 段落を加えた大きさの変化による、次のフレームの再配置が終わるまで待つ
+  await nextFrame();
+  await nextFrame();
   // 実行
   const [first] = markersOf(content);
   content.nextElementSibling?.append(document.createElement("span"));

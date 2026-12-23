@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import type { LoadedConfig } from "../../../../src/cli/config.ts";
+import { PACKET_FILLS, PACKET_PALETTES } from "../../../../src/map/packet.ts";
+import { COLOR_NAMES } from "../../../../src/shared/colors.logic.ts";
 import { errorOf } from "../../../checked.ts";
 import {
   CLEAN_INDEX,
@@ -789,6 +791,64 @@ test("test_collect_check_issues_when_missing_file", async () => {
     { kind: "missing_file", where: "2" },
     { kind: "unknown_mark", where: "4" },
   ]);
+});
+
+// map の色とデータの印の知らない値を、1 つにつき 1 件の schema のずれにする（正常系）
+test("test_collect_check_issues_when_map_values_invalid", async () => {
+  // 準備
+  const { collectCheckIssues } = await loadCheck();
+  const mapIssuesOf = async (map: string[]) => {
+    const dir = await createTempDir();
+    await writeFiles({
+      root: dir,
+      files: {
+        "mdmark.config.yaml": [
+          "map:",
+          ...map,
+          "build:",
+          '  include: ["a.md"]',
+          "  out: dist/docs.html",
+          "",
+        ].join("\n"),
+        "a.md": "# A\n",
+      },
+    });
+    const issues = await collectCheckIssues({
+      path: join(dir, "mdmark.config.yaml"),
+    });
+    return issues.filter((issue) => issue.where.startsWith("map"));
+  };
+  // 実行
+  const invalid = await mapIssuesOf([
+    "  kinds:",
+    "    store: { color: bleu }",
+    "    api: { color: blue }",
+    "  lines:",
+    "    async: { color: pink }",
+    "  packets: { fill: stripe, palette: neon }",
+  ]);
+  const valid = await mapIssuesOf([
+    "  kinds:",
+    "    store: { color: green }",
+    "    api: { color: blue }",
+    "  lines:",
+    "    async: { color: gray }",
+    "  packets: { fill: ring, palette: vivid }",
+  ]);
+  // 検証
+  expect(invalid.map(({ where, kind }) => ({ where, kind }))).toEqual([
+    { where: "map.kinds.store.color", kind: "schema" },
+    { where: "map.lines.async.color", kind: "schema" },
+    { where: "map.packets.fill", kind: "schema" },
+    { where: "map.packets.palette", kind: "schema" },
+  ]);
+  const allowed = [COLOR_NAMES, COLOR_NAMES, PACKET_FILLS, PACKET_PALETTES];
+  for (const [index, names] of allowed.entries()) {
+    for (const name of names) {
+      expect(invalid[index]?.message).toContain(`\`${name}\``);
+    }
+  }
+  expect(valid).toEqual([]);
 });
 
 /** 読み込めないグラフの定義のマーカー（開きが先頭の行） */

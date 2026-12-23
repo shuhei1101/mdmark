@@ -1,0 +1,33 @@
+# 高さに収めた表の見出し行の確認（実装の前の Red。attachStickyRows の呼び出しが無いことによる 1 件のみが fail）
+$ npx vitest run --project unit-browser tests/unit/src/views/mdmark-view.element.browser.test.ts
+
+ RUN  v5.0.4 /tmp/m1008/red2
+
+ ❯ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts (18 tests | 1 failed) 1442ms
+   × test_render_now_when_fill 1118ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_fill
+AssertionError: expected 863 to be less than or equal to 1
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-view.element.browser.test.ts/test_render_now_when_fill.png
+
+ ❯ tests/unit/src/views/mdmark-view.element.browser.test.ts:681:36
+    679|   // 見出し行は、スクロールの後のフレームで区画の上端へ移る
+    680|   await vi.waitFor(() => {
+    681|     expect(Math.abs(headOffset())).toBeLessThanOrEqual(1);
+       |                                    ^
+    682|   });
+    683|   element.fill = false;
+ ❯ checkCallback node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=590a7936:6076:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  08:46:11
+   Duration  4.16s (worker 49%, tests 43%, import 8%)
+

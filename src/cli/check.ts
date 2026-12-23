@@ -32,6 +32,7 @@ import {
 } from "../knowledge/paths.ts";
 import { checkMapConfig, collectMapProblems } from "../map/check.ts";
 import { lucideIconNames } from "../map/lucide-names.ts";
+import { PACKET_FILLS, PACKET_PALETTES } from "../map/packet.ts";
 import type { MapProblem } from "../map/spec.ts";
 import type { MapRangeSource } from "../map/structure.ts";
 import { renderDocument } from "../render/index.ts";
@@ -44,6 +45,7 @@ import {
   SYNTAX_MARKS,
 } from "../render/marks.ts";
 import { findMarks, findMarkTexts } from "../render/parser.ts";
+import { COLOR_NAMES } from "../shared/colors.logic.ts";
 import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import { loadAliases } from "./aliases.ts";
 import { checkMissingFiles } from "./assets.ts";
@@ -404,6 +406,9 @@ const MAP_ENUMS = {
   dash: ["solid", "dashed", "dotted", "dash-dot", "long-dash"],
   width: ["thin", "normal", "thick"],
   head: ["filled", "open", "none"],
+  color: COLOR_NAMES,
+  fill: PACKET_FILLS,
+  palette: PACKET_PALETTES,
 } as const;
 
 /** 設定の `map` の `kinds`・`lines` の行の、値を決めたキーの場所と値と取れる値 */
@@ -416,8 +421,8 @@ const mapRowValues = (
     allowed: readonly string[];
   }> = [];
   for (const [group, keys] of [
-    ["kinds", ["shape"]],
-    ["lines", ["dash", "width", "head"]],
+    ["kinds", ["shape", "color"]],
+    ["lines", ["dash", "width", "head", "color"]],
   ] as const) {
     const rows = value[group];
     if (!isRecord(rows)) continue;
@@ -479,6 +484,16 @@ const checkMapValues = ({
     });
   for (const { where, item, allowed } of mapRowValues(value)) {
     check({ where, item, allowed });
+  }
+  const packets = value["packets"];
+  if (isRecord(packets)) {
+    for (const key of ["fill", "palette"] as const) {
+      check({
+        where: `map.packets.${key}`,
+        item: packets[key],
+        allowed: MAP_ENUMS[key],
+      });
+    }
   }
   return issues;
 };

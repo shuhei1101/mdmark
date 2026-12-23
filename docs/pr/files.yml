@@ -5872,6 +5872,30 @@ files:
   tags:
   - topic:pr
   - pr:1000
+- path: 1008/README.md
+  name: 'PR #1008 目次と概要'
+  description: 'PR #1008「VS Code 拡張機能のオフラインの書き出し・設定の点検の漏れ・単体テストの間欠的な fail・SVG の data: URL の画像を修正し、ビューのボードを要素の高さに収める指定を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1008
+- path: 1008/要件.mark.md
+  name: 'PR #1008 要件'
+  description: 'PR #1008「VS Code 拡張機能のオフラインの書き出し・設定の点検の漏れ・単体テストの間欠的な fail・SVG の data: URL の画像を修正し、ビューのボードを要素の高さに収める指定を追加する」の要望の整理・変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1008
+- path: 1008/ライブラリ本体.mark.md
+  name: 'PR #1008 ライブラリ本体の計画書'
+  description: 'PR #1008「VS Code 拡張機能のオフラインの書き出し・設定の点検の漏れ・単体テストの間欠的な fail・SVG の data: URL の画像を修正し、ビューのボードを要素の高さに収める指定を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1008
+- path: 1008/VS Code 拡張機能.mark.md
+  name: 'PR #1008 VS Code 拡張機能の計画書'
+  description: 'PR #1008「VS Code 拡張機能のオフラインの書き出し・設定の点検の漏れ・単体テストの間欠的な fail・SVG の data: URL の画像を修正し、ビューのボードを要素の高さに収める指定を追加する」の VS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1008
 - path: 1011/README.md
   name: 'PR #1011 目次と概要'
   description: 'PR #1011「`gh run watch` が途中で停止しても、テスト実行方法の `run_runner` が実行の終了まで待機を再開してから結果を取得する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'

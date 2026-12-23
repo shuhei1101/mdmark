@@ -1,16 +1,37 @@
 import { existsSync } from "node:fs";
-import { cp, mkdtemp, readdir, readFile, rm, symlink } from "node:fs/promises";
+import type * as FsPromises from "node:fs/promises";
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
+import type { Logger } from "../../../../../vscode/src/log.ts";
+
+// フォルダの削除の失敗を再現できるようにする（既定は実際の処理を呼ぶ）
+vi.mock("node:fs/promises", async (importOriginal) => {
+  const actual = await importOriginal<typeof FsPromises>();
+  return { ...actual, rm: vi.fn(actual.rm) };
+});
 
 /** 配布物を読み込む処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadDist = () => import("../../../../../vscode/src/export/dist.ts");
 const loadBuild = () => import("../../../../../vscode/scripts/build.ts");
+/** 読み込むバージョンを決める処理を読み込む */
+const loadVersion = () => import("../../../../../vscode/src/version.ts");
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../../../..");
 const DIST_BASE = "https://cdn.example/mdmark";
-const VERSION = "v9.9.9";
+const VERSION = "9.9.9";
+/** 書き出しで決まる develop のバージョン */
+const DEVELOP = "9.9.9-develop.g1234567";
 /** `vscode/` の複製から除外する、依存と生成物・取得物（`vscode/` からの相対パス） */
 const EXCLUDED = ["node_modules", ".vscode-test", "out", "dist", "media"];
 /** 拡張機能のビルドの待ち（`tests/unit/vscode/scripts/build.test.ts` の `BUILD_TIMEOUT_MS` と同じ） */
@@ -32,6 +53,7 @@ const UNSUPPORTED = [
 const roots: string[] = [];
 
 afterEach(async () => {
+  vi.mocked(rm).mockReset();
   await Promise.all(
     roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
   );
@@ -44,6 +66,44 @@ const storageOf = async (): Promise<string> => {
   return dir;
 };
 
+/** 呼ばれた引数を記録するログの出力先 */
+const createLog = () => ({
+  info: vi.fn<Logger["info"]>(),
+  warn: vi.fn<Logger["warn"]>(),
+  error: vi.fn<Logger["error"]>(),
+});
+
+/** `mdmark.version` の値から、書き出しと同じ処理で読み込むバージョンを決める */
+const decidedVersion = async (setting: string): Promise<string> => {
+  const { decideVersion } = await loadVersion();
+  const decision = await decideVersion({
+    setting,
+    lastVersion: undefined,
+    fetchDistTags: () => Promise.resolve({ latest: VERSION, develop: DEVELOP }),
+    log: createLog(),
+  });
+  if (decision.kind !== "decided") throw new Error("バージョンが決まらない");
+  return decision.version;
+};
+
+/** 保存先の `dist/` に、配布物を 1 つ持つバージョンのフォルダを作る */
+const saveVersions = async ({
+  storageDir,
+  versions,
+}: {
+  storageDir: string;
+  versions: string[];
+}): Promise<void> => {
+  for (const version of versions) {
+    await mkdir(join(storageDir, "dist", version), { recursive: true });
+    await writeFile(join(storageDir, "dist", version, "a.js"), SUPPORTED);
+  }
+};
+
+/** 保存先の `dist/` のフォルダの名前 */
+const savedVersions = async (storageDir: string): Promise<string[]> =>
+  (await readdir(join(storageDir, "dist"))).sort();
+
 // 取得して保存し、次は保存したものを読み込む（正常系）
 test("test_load_dist_renderer", async () => {
   // 準備
@@ -53,9 +113,10 @@ test("test_load_dist_renderer", async () => {
     Promise.resolve(SUPPORTED),
   );
   const options = {
-    version: VERSION,
+    version: await decidedVersion("latest"),
     storageDir,
     distBase: DIST_BASE,
+    log: createLog(),
     fetchText,
   };
   // 実行
@@ -87,6 +148,7 @@ test("test_load_dist_renderer_when_unavailable", async () => {
     version: VERSION,
     storageDir,
     distBase: DIST_BASE,
+    log: createLog(),
     fetchText,
   });
   // 検証
@@ -106,6 +168,7 @@ test("test_load_dist_renderer_when_unsupported", async () => {
     version: VERSION,
     storageDir,
     distBase: DIST_BASE,
+    log: createLog(),
     fetchText: () => Promise.resolve(UNSUPPORTED),
   });
   // 検証
@@ -121,9 +184,10 @@ test("test_load_dist_renderer_when_develop", async () => {
     .fn<(url: string) => Promise<string>>(() => Promise.resolve(SUPPORTED))
     .mockImplementationOnce(() => Promise.resolve(UNSUPPORTED));
   const options = {
-    version: "develop",
+    version: await decidedVersion("develop"),
     storageDir,
     distBase: DIST_BASE,
+    log: createLog(),
     fetchText,
   };
   // 実行
@@ -133,10 +197,101 @@ test("test_load_dist_renderer_when_develop", async () => {
   expect(fetchText).toHaveBeenCalledTimes(2);
   expect(first.kind).toBe("unsupported");
   expect(second.kind).toBe("ok");
-  const files = (await readdir(join(storageDir, "dist", "develop"))).filter(
+  const files = (await readdir(join(storageDir, "dist", DEVELOP))).filter(
     (name) => name.endsWith(".js"),
   );
   expect(files).toHaveLength(1);
+});
+
+// プレリリースを取得した後に、更新前のプレリリースのフォルダを削除する（正常系）
+test("test_load_dist_renderer_when_develop_replaced", async () => {
+  // 準備
+  const { loadDistRenderer } = await loadDist();
+  const storageDir = await storageOf();
+  await saveVersions({
+    storageDir,
+    versions: ["9.9.8", "9.9.9-develop.gaaaaaaa", "develop", "v9.9.7"],
+  });
+  // 実行
+  const result = await loadDistRenderer({
+    version: "9.9.9-develop.gbbbbbbb",
+    storageDir,
+    distBase: DIST_BASE,
+    log: createLog(),
+    fetchText: () => Promise.resolve(SUPPORTED),
+  });
+  // 検証
+  expect(result.kind).toBe("ok");
+  expect(await savedVersions(storageDir)).toEqual([
+    "9.9.8",
+    "9.9.9-develop.gbbbbbbb",
+  ]);
+});
+
+// プレリリースを取得できない場合は、保存した同じバージョンを使用せず、フォルダも削除しない（異常系）
+test("test_load_dist_renderer_when_develop_unavailable", async () => {
+  // 準備
+  const { loadDistRenderer } = await loadDist();
+  const storageDir = await storageOf();
+  const fetchText = vi
+    .fn<(url: string) => Promise<string>>(() =>
+      Promise.reject(new Error("接続できません")),
+    )
+    .mockImplementationOnce(() => Promise.resolve(SUPPORTED));
+  const options = {
+    version: "9.9.9-develop.gbbbbbbb",
+    storageDir,
+    distBase: DIST_BASE,
+    log: createLog(),
+    fetchText,
+  };
+  const first = await loadDistRenderer(options);
+  await saveVersions({ storageDir, versions: ["9.9.9-develop.gaaaaaaa"] });
+  // 実行
+  const second = await loadDistRenderer(options);
+  // 検証
+  expect(first.kind).toBe("ok");
+  expect(second).toEqual({ kind: "unavailable", reason: "接続できません" });
+  expect(await savedVersions(storageDir)).toEqual([
+    "9.9.9-develop.gaaaaaaa",
+    "9.9.9-develop.gbbbbbbb",
+  ]);
+});
+
+// 更新前のフォルダを削除できない場合も、警告を出して描く処理を返却する（異常系）
+test("test_load_dist_renderer_when_old_dist_undeletable", async () => {
+  // 準備
+  const { loadDistRenderer } = await loadDist();
+  const storageDir = await storageOf();
+  await saveVersions({
+    storageDir,
+    versions: ["9.9.8-develop.gaaaaaaa", "9.9.9-develop.gaaaaaaa"],
+  });
+  const actual = await vi.importActual<typeof FsPromises>("node:fs/promises");
+  vi.mocked(rm).mockImplementation((...[path, options]) =>
+    String(path).endsWith("9.9.8-develop.gaaaaaaa")
+      ? Promise.reject(new Error("使用中です"))
+      : actual.rm(path, options),
+  );
+  const log = createLog();
+  // 実行
+  const result = await loadDistRenderer({
+    version: "9.9.9-develop.gbbbbbbb",
+    storageDir,
+    distBase: DIST_BASE,
+    log,
+    fetchText: () => Promise.resolve(SUPPORTED),
+  });
+  // 検証
+  expect(result.kind).toBe("ok");
+  expect(log.warn).toHaveBeenCalledTimes(1);
+  const logged = log.warn.mock.calls[0]?.map(String).join(" ") ?? "";
+  expect(logged).toContain("9.9.8-develop.gaaaaaaa");
+  expect(logged).toContain("使用中です");
+  expect(await savedVersions(storageDir)).toEqual([
+    "9.9.8-develop.gaaaaaaa",
+    "9.9.9-develop.gbbbbbbb",
+  ]);
 });
 
 /** 作業ツリーの `vscode/` を、依存と生成物・取得物を除外して一時フォルダに複製する（`build.test.ts` の `copyExtension` と同じ） */

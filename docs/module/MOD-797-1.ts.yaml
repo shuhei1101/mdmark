@@ -116,6 +116,10 @@ classes:
         type: ResizeObserver | undefined
         access: private
         description: 自身の幅の変化を受ける受け取り。ページにある間だけ持つ
+      - name: fill
+        type: boolean | undefined
+        access: public
+        description: '`true` でボードと表形式の表を要素の高さに収め、中でスクロールさせる。代入すると `scheduleRender` を呼ぶ。`drawView` には指定せず、要素の `data-fill` で CSS を適用する'
     methods:
       - name: connectedCallback
         title: ページに入った
@@ -172,8 +176,11 @@ classes:
           2. `items` が配列でないか `items[].key` が文字列でないか重なるとき、`renderCard` が `undefined` でも関数でもないとき、`selected` が `undefined` でも文字列でもないとき、`checkViewOptions` が `TypeError` を投げたとき、または `checkViewElementOptions` が誤りを返却したときは、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
           3. `loadPartModule({ name: "view" })` でモジュールを読み込む。読み込めなければ、文書のビューのマーカーと同じ読み込めない旨の通知ブロックにして終える
           4. 前の描画があれば表示しているビュー・並べ替え・絞り込みを記録し、`detach` を呼ぶ
+             1. 要素が前の描画で `data-fill` を持ち、`fill` が `true` の場合は、`SCROLL_AREAS` の要素ごとの縦と横のスクロールの位置も記録する
+             2. `fill` が `true` の場合は要素に `data-fill` を付け、それ以外は取り除く（手順 2・3 で通知ブロックにする場合も取り除く）
           5. `drawView({ el: this, opts: { columns, items: items の values, group, default, filter, icons, sortOrder }, hooks: { keys: items の key, onItemClick, renderCard, selected, order, columnEmptyText, viewSwitch, filterDrawer, stacked, dragScroll } })` を呼ぶ。`stacked` は `stackMaxWidth` が数で、要素の幅がそれ以下のとき `true` にする。`onItemClick` は `mdmark-item-click` を `bubbles`・`composed` の `CustomEvent` で送信する
-          6. 記録した状態を、同じ列名について戻す
+             1. `fill` が `true` の場合は、要素に `attachStickyRows` を呼び、表の見出し行と集計の行を区画の上端と下端に留める。`detach` は、この片付けを `drawView` の戻り値より先に呼ぶ
+          6. 記録した状態を、同じ列名について戻す。スクロールの位置は、ビュー・並べ替え・絞り込みを戻した後に戻す
         unit_tests:
           - name: test_render_now
             case: 正常
@@ -235,16 +242,36 @@ classes:
             condition: '`sortOrder: { 状態: { 未着手: 1, 完了: 4 } }` を代入し、次に `{ 状態: { 未着手: 1, 完了: "4" } }`、次に `{ 優先度: { 高: 1 } }`（`columns` に無い列）を代入する'
             mock: '`drawView` の引数を記録する代役をビューの部品のモジュールに重ねる'
             expected: 1 回目は `drawView` の `opts.sortOrder` が代入した値を持つ。2 回目と 3 回目は代入が例外を投げず、タイトル `この箇所を表示できません` で本文に `<code>sortOrder</code>` を持つ通知ブロック
+          - name: test_render_now_when_fill
+            case: 正常
+            summary: fill で要素に data-fill を付け、ボードと表形式の表を要素の高さに収める
+            condition: '高さ 240px の要素に `fill: true` と、1 つの列に 20 件を持つ項目を代入し、表形式に切り替えて区画を下端までスクロールした後、`fill` を `false` にする'
+            mock: なし（ブラウザ。`src/index.css` を適用する）
+            expected: '`data-fill` を持つ間は、ボードと表の区画の下端が要素の下端を越えず、`scrollHeight` が `clientHeight` より大きい。スクロールした後の見出し行の上端が、区画の上端と一致する。`false` にした後は `data-fill` を持たず、表の区画の高さが 240px より大きい'
+          - name: test_render_now_when_fill_redrawn
+            case: 正常
+            summary: fill の描き直しで、表示しているビューのスクロールの位置を保つ
+            condition: '`fill: true` のボードを縦と横にスクロールして `items` を代入し直す。表形式でも、並べ替えてから同じ操作をする'
+            mock: なし（ブラウザ。`src/index.css` を適用する）
+            expected: ボードは `scrollTop`・`scrollLeft`、表形式は区画の `scrollTop` と表の横の `scrollLeft` が代入の前と同じで、並べ替えも残る
+          - name: test_render_now_when_fill_invalid
+            case: 異常
+            summary: 真偽値でない fill は通知ブロックにし、data-fill を取り除く
+            condition: '`fill: true` で描いた後に、`fill` に文字列 `yes` を代入する'
+            mock: なし
+            expected: 代入が例外を投げず、本文に `<code>fill</code>` を持つ通知ブロックになり、要素が `data-fill` を持たない
         callees:
           - MOD-472-154#functions[checkViewOptions]
           - MOD-472-159#functions[loadPartModule]
           - MOD-472-156#functions[drawView]
           - MOD-472-310#functions[renderNotice]
           - MOD-472-154#functions[checkViewElementOptions]
+          - MOD-472-221#functions[attachStickyRows]
         refs:
           - IF-797-1#constraints[描くとき]
           - IF-797-1#constraints[描き直し]
           - IF-797-1#exceptions
+          - IF-797-1#constraints[要素の高さに収める]
       - name: applyStacked
         title: 縦に並べるかを再判定する
         kind: メソッド
@@ -295,6 +322,7 @@ tags:
   - name: topic:api
   - name: topic:イベント
   - name: action:描画
+  - name: topic:スクロール
 function_types:
   - name: MdmarkViewRenderCard
     title: カードの中身の描き方
@@ -316,3 +344,10 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `MdmarkViewRenderCard` | render・描き方・関数の型 | `MdmarkTableColumn` の `render`（`(value, row) => Node \| string`） | 別に新規作成する。引数がセルの値と行ではなく項目で、意味が違う。返却する型 `Node \| string` は同じにする |
+    | スクロールの位置の記録と復元（`SCROLL_AREAS`） | スクロール・位置・scrollTop・記録・復元 | `captureTableState`・`restoreTableState`（表の並べ替えと絞り込み）、`src/map/list.ts` の一覧の表示のスクロールの位置 | 別に新規作成する。前者は表の操作の状態、後者は 1 つの要素の切り替えの前後の値で、描き直しで作り直す複数の要素を対象にしない |
+constants:
+  - name: SCROLL_AREAS
+    title: スクロールの位置を保つ要素
+    container: src/views/mdmark-view.element.ts
+    summary: '`fill` の描き直しでスクロールの位置を記録して戻す要素のセレクター。ボード・表の区画・表を包む横のスクロールの要素'
+    value: '[".mdmark-view-board", ".mdmark-view-table", ".mdmark-view-table .mdmark-table-scroll"]'

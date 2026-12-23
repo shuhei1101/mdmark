@@ -1,5 +1,5 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 import type { MdmarkViewItem } from "../../../src/index.ts";
 import { preloadParts } from "../part-modules.ts";
 
@@ -213,6 +213,13 @@ test("test_error_when_data_invalid", async () => {
         },
         name: "group",
       },
+      {
+        assign: (element) => {
+          element.items = items();
+          Object.assign(element, { fill: "yes" });
+        },
+        name: "fill",
+      },
     ];
   for (const { assign, name } of cases) {
     const element = place(
@@ -237,6 +244,7 @@ test("test_error_when_data_invalid", async () => {
     // 実行: 正しい指定を代入し直す
     element.items = items();
     element.group = "状態";
+    Object.assign(element, { fill: undefined });
     // 検証
     await vi.waitFor(() => {
       expect(element.querySelector(".mdmark-view")).not.toBeNull();
@@ -658,5 +666,232 @@ test("test_error_when_sort_order_invalid", async () => {
     expect(element.parentElement?.querySelector(".after")?.textContent).toBe(
       "後ろの段落",
     );
+  }
+});
+
+/** 要素の高さに収める確認の項目: 40 件を 5 種の状態に分け、`未着手` に 20 件を偏らせる */
+const fillItems = (): MdmarkViewItem[] =>
+  Array.from({ length: 40 }, (...[, index]) => ({
+    key: `F${String(index + 1)}`,
+    values: {
+      タイトル: `項目 ${String(index + 1)}`,
+      状態:
+        index < 20
+          ? "未着手"
+          : (["進行中", "確認", "保留", "完了"][index % 4] ?? ""),
+      担当: "佐藤",
+    },
+  }));
+
+/** アプリの CSS で `css` の大きさを決めた <mdmark-view> に、40 件の項目を描く */
+const drawSized = async ({
+  className,
+  css,
+  fill,
+}: {
+  className: string;
+  css: string;
+  fill: boolean;
+}): Promise<HTMLElement> => {
+  await loadBuilt();
+  const element = document.createElement("mdmark-view");
+  element.className = className;
+  place(element);
+  const style = document.createElement("style");
+  style.textContent = `.${className} { ${css} }`;
+  element.before(style);
+  Object.assign(element, {
+    columns: ["タイトル", "状態", "担当"],
+    items: fillItems(),
+    group: "状態",
+    dragScroll: true,
+    stackMaxWidth: 600,
+    ...(fill ? { fill } : {}),
+  });
+  await vi.waitFor(() => {
+    expect(element.querySelector(".mdmark-view-board")).not.toBeNull();
+  });
+  return element;
+};
+
+/** 要素の中の、セレクターに合う最初の要素 */
+const partOf = ({
+  element,
+  selector,
+}: {
+  element: HTMLElement;
+  selector: string;
+}): HTMLElement => {
+  const part = element.querySelector<HTMLElement>(selector);
+  if (!part) {
+    throw new Error(`${selector} が無い`);
+  }
+  return part;
+};
+
+/** 要素の上端・下端の、画面の中の位置 */
+const edges = (element: Element): { top: number; bottom: number } => {
+  const { top, bottom } = element.getBoundingClientRect();
+  return { top, bottom };
+};
+
+/** `inner` が `outer` の上端と下端の間に入る（1px 未満の丸めの差を許す） */
+const expectInside = ({
+  inner,
+  outer,
+}: {
+  inner: Element;
+  outer: Element;
+}): void => {
+  expect(edges(inner).top).toBeGreaterThanOrEqual(edges(outer).top - 1);
+  expect(edges(inner).bottom).toBeLessThanOrEqual(edges(outer).bottom + 1);
+};
+
+// ボードと表形式の表を要素の高さに収め、中でスクロールさせる（正常系（要素の高さに収める））
+test("test_normal_when_filled", async () => {
+  // 準備・実行: 高さを決めた要素・fill を持たない要素・高さを決めない要素に描く
+  const element = await drawSized({
+    className: "app-filled",
+    css: "width: 800px; height: 400px;",
+    fill: true,
+  });
+  const plain = await drawSized({
+    className: "app-plain",
+    css: "display: block; width: 800px; height: 400px;",
+    fill: false,
+  });
+  const free = await drawSized({
+    className: "app-free",
+    css: "width: 800px;",
+    fill: true,
+  });
+  const board = () => partOf({ element, selector: ".mdmark-view-board" });
+  const card = (key: string) =>
+    partOf({ element, selector: `.mdmark-view-card[data-key="${key}"]` });
+  // 検証: ボードが要素の高さに収まり、中で縦と横にスクロールする
+  expect(edges(board()).bottom).toBeLessThanOrEqual(edges(element).bottom + 1);
+  expect(board().scrollHeight).toBeGreaterThan(board().clientHeight);
+  expect(board().scrollWidth).toBeGreaterThan(board().clientWidth);
+  board().scrollTop = board().scrollHeight;
+  expectInside({ inner: card("F20"), outer: element });
+  // 実行・検証: 背景のドラッグは横にのみスクロールする
+  board().scrollTo(0, 100);
+  dragLeft({
+    target: partOf({ element, selector: ".mdmark-view-column" }),
+    dx: 200,
+  });
+  expect(board().scrollLeft).toBe(200);
+  expect(board().scrollTop).toBe(100);
+  // 実行・検証: 右端と下端までスクロールし、items を指定し直してもスクロールの位置を保つ
+  board().scrollTo(board().scrollWidth, board().scrollHeight);
+  const before = { top: board().scrollTop, left: board().scrollLeft };
+  expect(before.top).toBeGreaterThan(0);
+  expect(before.left).toBeGreaterThan(0);
+  const drawn = board();
+  Object.assign(element, { items: fillItems() });
+  await vi.waitFor(() => {
+    expect(board()).not.toBe(drawn);
+  });
+  expect({ top: board().scrollTop, left: board().scrollLeft }).toEqual(before);
+  // 実行・検証: 幅 500px では列を縦に並べ、中で縦にのみスクロールする
+  element.style.width = "500px";
+  await vi.waitFor(() => {
+    expect(board().classList.contains("is-stacked")).toBe(true);
+  });
+  const columns = [...element.querySelectorAll(".mdmark-view-column")];
+  expect(columns).toHaveLength(5);
+  expect(new Set(columns.map((column) => edges(column).top)).size).toBe(5);
+  expect(
+    new Set(columns.map((column) => column.getBoundingClientRect().left)).size,
+  ).toBe(1);
+  expect(edges(board()).bottom).toBeLessThanOrEqual(edges(element).bottom + 1);
+  expect(board().scrollWidth).toBeLessThanOrEqual(board().clientWidth);
+  board().scrollTop = board().scrollHeight;
+  const lastCard = [
+    ...element.querySelectorAll(".mdmark-view-column:last-child li"),
+  ].at(-1);
+  if (!lastCard) {
+    throw new Error("最後の列に項目が無い");
+  }
+  expectInside({ inner: lastCard, outer: element });
+  // 実行・検証: 表形式では区画の中でスクロールし、見出し行が区画の上端に留まる
+  element.style.width = "";
+  showTable(element);
+  const area = partOf({ element, selector: ".mdmark-view-table" });
+  await vi.waitFor(() => {
+    expect(area.scrollHeight).toBeGreaterThan(area.clientHeight);
+  });
+  expect(edges(area).bottom).toBeLessThanOrEqual(edges(element).bottom + 1);
+  area.scrollTop = area.scrollHeight;
+  expectInside({
+    inner: partOf({ element, selector: 'tbody tr[data-key="F40"]' }),
+    outer: element,
+  });
+  await vi.waitFor(() => {
+    const head = partOf({ element, selector: "thead th" });
+    expect(Math.abs(edges(head).top - edges(area).top)).toBeLessThanOrEqual(1);
+  });
+  // 検証: fill を持たない要素のボードは中身の高さまで伸び、高さを決めない要素のボードも同じ高さになる
+  const plainBoard = partOf({
+    element: plain,
+    selector: ".mdmark-view-board",
+  });
+  const freeBoard = partOf({ element: free, selector: ".mdmark-view-board" });
+  expect(plainBoard.offsetHeight).toBeGreaterThan(400);
+  expect(plainBoard.scrollHeight).toBeLessThanOrEqual(plainBoard.clientHeight);
+  expect(freeBoard.offsetHeight).toBe(plainBoard.offsetHeight);
+});
+
+/** 印刷の表示（`print` のメディア）に切り替え、元に戻す関数を返却する */
+const emulatePrint = async (): Promise<() => Promise<void>> => {
+  const session = cdp();
+  await session.send("Emulation.setEmulatedMedia", { media: "print" });
+  return async () => {
+    await session.send("Emulation.setEmulatedMedia", { media: "" });
+  };
+};
+
+// 印刷では要素の高さの制限を解除し、全ての項目を後ろの内容と重ねずに出す（正常系（要素の高さに収めたビューを印刷する））
+test("test_normal_when_filled_view_printed", async () => {
+  // 準備
+  const element = await drawSized({
+    className: "app-printed",
+    css: "width: 800px; height: 400px; max-height: 400px;",
+    fill: true,
+  });
+  const after = element.parentElement?.querySelector(".after");
+  if (!after) {
+    throw new Error("後ろの段落が無い");
+  }
+  const itemSelectors = [
+    ".mdmark-view-card",
+    ".mdmark-view-table tbody tr[data-key]",
+  ];
+  for (const selector of itemSelectors) {
+    if (selector !== ".mdmark-view-card") {
+      showTable(element);
+    }
+    expect(element.offsetHeight).toBe(400);
+    // 実行
+    const restore = await emulatePrint();
+    try {
+      // 検証: 要素が中身の高さまで伸び、全ての項目が要素の中に入る
+      await vi.waitFor(() => {
+        expect(element.offsetHeight).toBeGreaterThan(400);
+      });
+      const shown = [...element.querySelectorAll(selector)];
+      expect(shown).toHaveLength(40);
+      for (const item of shown) {
+        expect(item.getBoundingClientRect().height).toBeGreaterThan(0);
+        expectInside({ inner: item, outer: element });
+      }
+      expect(edges(after).top).toBeGreaterThanOrEqual(edges(element).bottom);
+    } finally {
+      await restore();
+    }
+    // 検証: 印刷の表示を終えると元の高さに戻る
+    await vi.waitFor(() => {
+      expect(element.offsetHeight).toBe(400);
+    });
   }
 });

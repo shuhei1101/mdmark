@@ -19,6 +19,7 @@ import {
   readMapStore,
   readMediaSamples,
   runCli,
+  SVG_SOURCE,
   TEST_LIB_SOURCE,
   THEME_SOURCE,
   useBrowser,
@@ -573,6 +574,8 @@ test("test_normal_when_media_embedded", async () => {
         "",
         "![グラフ](images/chart.png)",
         "",
+        "![流れ](images/flow.svg)",
+        "",
         "![暗い構成](images/dark.png#only-dark)",
         "",
         "![ビルド](images/build.gif)",
@@ -587,6 +590,7 @@ test("test_normal_when_media_embedded", async () => {
         "",
       ].join("\n"),
       "docs/images/chart.png": PNG_BYTES,
+      "docs/images/flow.svg": SVG_SOURCE,
       "docs/images/dark.png": PNG_BYTES,
       "docs/images/build.gif": media.gif,
       "docs/images/poster.png": PNG_BYTES,
@@ -627,6 +631,7 @@ test("test_normal_when_media_embedded", async () => {
     const video = document.querySelector("article video");
     return {
       chart: src("グラフ"),
+      flow: src("流れ"),
       dark: src("暗い構成"),
       gif: src("ビルド"),
       logo: src("ロゴ"),
@@ -639,10 +644,26 @@ test("test_normal_when_media_embedded", async () => {
           ?.getAttribute("href") ?? "",
     };
   });
-  for (const key of ["chart", "dark", "gif", "logo", "poster"] as const) {
+  for (const key of [
+    "chart",
+    "flow",
+    "dark",
+    "gif",
+    "logo",
+    "poster",
+  ] as const) {
     expect(embedded[key], key).toMatch(/^data:/);
   }
   expect(embedded.dark).toMatch(/#only-dark$/);
+  // PNG と SVG の画像が表示され、画像の記法の文字が残らない
+  await page.waitForFunction(() =>
+    ["グラフ", "流れ"].every(
+      (alt) =>
+        (document.querySelector<HTMLImageElement>(`article img[alt="${alt}"]`)
+          ?.naturalWidth ?? 0) > 0,
+    ),
+  );
+  expect(await page.locator("article").first().innerText()).not.toContain("![");
   expect(embedded.video).toBe("guide_files/docs/media/demo.mp4");
   expect(embedded.audio).toBe("guide_files/docs/media/voice.mp3");
   expect(embedded.card).toBe("files/spec.pdf");

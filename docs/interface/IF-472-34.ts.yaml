@@ -3580,6 +3580,36 @@ flows:
       - class `mdmark-syntax-warning` の要素があり、`json のコードブロックが 2 つあります` を持つ
       - '`load` が 1 回も呼ばれていない'
     test: test_normal_when_extension_definition
+  - name: '正常系（data: URL の画像とリンク）'
+    summary: base64 の画像の `data:` URL を SVG を含めて画像に描き、リンクの `href` には残さない
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 'data: URL を持つ Markdown'
+        description: 別々の段落に、base64 の SVG の `data:` URL を指す画像の記法、その末尾に `#only-dark` を付けたもの、同じ URL を定義で指す参照形式の画像（`![参照][a]`）、base64 の PNG の画像の記法、base64 でない SVG（`data:image/svg+xml,…`）の画像の記法、SVG と PNG の `data:` URL を指すリンクを 1 つずつ持つ文書
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown })
+        M->>M: 画像とリンクの URL を許可する範囲と照合する
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - base64 の SVG の 3 つと PNG の画像が `img` になり、`src` が記載した `data:` URL と同じ
+      - 参照の定義の行が文字として残らない
+      - base64 でない SVG の画像の記法は `img` にならず、記法の文字のまま残る
+      - SVG と PNG のリンクがどちらも `href` を持たない `a` になる
+    test: test_normal_when_data_url_images
+    refs:
+      - SC-472-56#scenarios[正常シナリオ（画像・動画・音声を埋める）]
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
@@ -3711,7 +3741,7 @@ constraints:
       図の部品が定義から出した要素だけに、`svg` とその中の `defs`・`marker`・`pattern`・`g`・`path`・`rect`・`circle`・`ellipse`・`line`・`polyline`・`polygon`・`text`、`button`・`output`・`label`・`input type="range"`、属性の `role`・`hidden`・`tabindex`・`aria-describedby`・`aria-label`・`aria-labelledby`・`aria-hidden`・`type`・`min`・`max`・`step`・`value`・`for`・`abbr` の `title` と svg の描画の属性（`d`・`viewBox`・`marker-end`・塗りの模様の `patternUnits` など）を許可し、記法の class・`data-*` と同じ見分けで出力の全体を sanitize-html に経由する（記法のアイコンは CSS で付ける）'
     notes: docs/library/LIB-472-23。スクリーンリーダー向けの名前の記載方法は画面設計『文書』。許可する要素と属性の一覧はモジュール構成設計
   - item: URL のスキーム
-    constraint: '`href`・`src` は `http`・`https`・`mailto` と相対 URL だけを残す。`id:` で始まる `href`（本文の `[名前](id:{ID}#{項目のパス})`）は、`resolveIdLink` を指定したときだけ、`id:` を含む値を指定して返った文字に置き換え、置き換えた値を同じ許可で確認する。関数を指定しない・関数が文字を返却しない・関数が例外を投げるときは、ほかの許可しないスキームと同じく `href` を落とし、描画を続ける'
+    constraint: '`href`・`src` は `http`・`https`・`mailto` と相対 URL だけを残す。画像の `src` と動画の `poster` は、これに加えて base64 の画像の `data:` URL（`image/png`・`image/jpeg`・`image/gif`・`image/webp`・`image/svg+xml`。末尾の `#only-light`・`#only-dark` を含む）を残す。ほかの `data:` URL は残さない。`href` には `data:` URL を残さず、リンク先が画像の `data:` URL のリンクは、画像の種類によらず `href` の無い `a` にする。`id:` で始まる `href`（本文の `[名前](id:{ID}#{項目のパス})`）は、`resolveIdLink` を指定したときだけ、`id:` を含む値を指定して返った文字に置き換え、置き換えた値を同じ許可で確認する。関数を指定しない・関数が文字を返却しない・関数が例外を投げるときは、ほかの許可しないスキームと同じく `href` を落とし、描画を続ける'
     notes: '確認ログ『map の flowchart の click の id: をどこで URL に変えるか』'
   - item: 列の配置
     constraint: 表の列の配置は `text-align` の値（`left`・`center`・`right`）だけを class `mdmark-align-{値}` に移す
@@ -4252,3 +4282,4 @@ tags:
     main: true
   - name: tool:html
   - name: action:描画
+  - name: topic:画像

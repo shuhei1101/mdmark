@@ -939,7 +939,7 @@ flows:
     summary: 設定の `map` の Schema に合わない値と Lucide に無いアイコンの名前、文書の map の範囲の `map.kinds` に無いクラスと `map.lines` に無い線の名前をずれにする
     setup:
       - name: map の設定と文書にずれを持つフォルダ
-        description: '設定の `map` に `node_fit: tall`・`kinds.store.shape: hexagon`・`kinds.store.icon: no-such-icon` を持ち、`build.include` が該当する `docs/a.mark.md` の 3 行目の `<!-- map -->` の範囲に、`:::queue` のノード（`map.kinds` に `queue` が無い）と、補足の `layout` の `line: back` の線（`map.lines` に `back` が無い）を持つフォルダ'
+        description: '設定の `map` に `node_fit: tall`・`kinds.store.shape: hexagon`・`kinds.store.icon: no-such-icon`・`kinds.store.color: bleu`・`kinds.api.color: blue`・`lines.async.color: pink`・`packets.fill: stripe`・`packets.palette: neon` を持ち、`build.include` が該当する `docs/a.mark.md` の 3 行目の `<!-- map -->` の範囲に、`:::queue` のノード（`map.kinds` に `queue` が無い）と、補足の `layout` の `line: back` の線（`map.lines` に `back` が無い）を持つフォルダ'
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -952,17 +952,18 @@ flows:
         W->>C: mdmark check
         C->>C: 設定の Schema と map のアイコンの名前を確認する
         C->>C: 文書の map の範囲のクラスと線の名前を設定の map と照らす
-        C-->>W: ずれ 5 行・終了コード 1
+        C-->>W: ずれ 9 行・終了コード 1
       ```
 
       <!-- /map -->
     expected:
       - 終了コードが 1
-      - '`mdmark.config.yaml` を指す `schema` の行が `map.node_fit` と `map.kinds.store.shape` で 1 つずつあり、内容に記載できる値の一覧がある'
+      - '`mdmark.config.yaml` を指す `schema` の行が `map.node_fit`・`map.kinds.store.shape`・`map.kinds.store.color`・`map.lines.async.color`・`map.packets.fill`・`map.packets.palette` で 1 つずつあり、内容に記載できる値の一覧がある'
       - '`mdmark.config.yaml` を指す `map_unknown_icon` の行が 1 つあり、内容に `no-such-icon` と Lucide のアイコンの名前にする修正方法がある'
       - '`docs/a.mark.md` を指す `map_unknown_class`（内容に `queue` と、`map.kinds` に記載するかクラスを修正する修正方法）と `map_unknown_line`（内容に `back` と、`map.lines` に記載するか名前を修正する修正方法）の行が 1 つずつある'
-      - 最後の行が `ずれ 5 件`
+      - 最後の行が `ずれ 9 件`
       - 設定・索引・文書が変わっていない
+      - 正しい色の名前の `map.kinds.api.color` を指す行が無い
     test: test_normal_when_map_config_drift
   - name: 正常系（記法を含む純粋な .md がある）
     summary: 拡張子が純粋な `.md` で mdmark の記法を含む文書を、最初の記法の行を指す `plain_md_with_marks` の行にして終了コード 1 で終わる
@@ -1397,7 +1398,7 @@ constraints:
       点検はブラウザを使用しない'
     notes: '`--text`・`--file` の点検でも同じ種類にする（制約「記法の点検」の `syntax_warning` にしない）'
   - item: map の設定の点検
-    constraint: 設定の `map.node_fit`・`map.url_state`・`map.kinds`・`map.lines` は、制約「設定の点検」の Schema で検査し、`node_fit` の知らない値・`url_state` が真偽値でない値・知らない形・模様・太さ・矢じり・色の名前を `schema` のずれにする。`map.kinds` の `icon` が Lucide に無い名前のものは、1 つにつき 1 件の `map_unknown_icon` のずれにする。ファイルは設定ファイル、場所はキーのパス（`map.kinds.store.icon`）、内容は記載した名前と、Lucide のアイコンの名前にする修正方法の 1 文
+    constraint: 設定の `map.node_fit`・`map.url_state`・`map.kinds`・`map.lines`・`map.packets` は、`node_fit` の知らない値・`url_state` が真偽値でない値・知らない形・模様・太さ・矢じり・色の名前・`packets` の知らない塗り方（`fill`）と色合い（`palette`）を、1 つにつき 1 件の `schema` のずれにし、内容に記載できる値を並べる。`color` は Schema では文字列のままとし、色の名前の一覧との照合はこの点検のみで行う。`map.kinds` の `icon` が Lucide に無い名前のものは、1 つにつき 1 件の `map_unknown_icon` のずれにする。ファイルは設定ファイル、場所はキーのパス（`map.kinds.store.icon`）、内容は記載した名前と、Lucide のアイコンの名前にする修正方法の 1 文
     decided_by: IF-472-35#request[config.map.kinds]
     notes: Lucide の名前の一覧は、外部ライブラリ『lucide』の採用バージョンのパッケージのアイコンの名前を使用する
   - item: フロントマターのメタデータ
@@ -1411,3 +1412,4 @@ tags:
   - name: topic:設定
   - name: topic:索引
   - name: topic:cli
+  - name: topic:map

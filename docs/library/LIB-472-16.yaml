@@ -88,6 +88,19 @@ catalogs:
             type: string
             required: true
             description: 値
+      - name: validateLink
+        kind: メソッド
+        purpose: リンクと画像の URL を許可するかを判定する
+        description: 解析器のメソッドを上書きして、許可する範囲を変える。リンク・画像・参照の定義で共通して呼ばれ、どちらの URL かは渡らない。`false` を返却した記法は文字のまま残る。既定は `javascript:`・`vbscript:`・`file:`・`data:` を拒否し、`data:` のうち `image/gif`・`image/png`・`image/jpeg`・`image/webp` のみを許可する
+        params:
+          - name: url
+            type: string
+            required: true
+            description: 正規化した後の URL
+        returns:
+          - name: '-'
+            type: boolean
+            description: 許可するなら `true`
 lead: CommonMark に沿って Markdown をトークン列に解析し、HTML 文字列へ描くパーサー。トークンを書き換えるルールとプラグインで拡張できる。
 purl: pkg:npm/markdown-it@15.0.3
 dependency_scope: 必須
@@ -98,7 +111,7 @@ docs_url: https://markdown-it.github.io/markdown-it/
 verification:
   state: 済
   date: '2026-10-13'
-  detail: '[PoC: DOM なしの render・使うときだけの外部ライブラリの読み込み・@layer での上書きが成立するか](https://github.com/shuhei1101/mdmark/pull/17) で `new MarkdownIt({ html: true })` の `parse()` と `renderer.render()` を Chromium・Firefox・Node で実行し、出力が一致した。`html_block` / `html_inline` のトークンから HTML コメントのマーカーを取得して取り除けた。ライブラリ選定の調査で、`core.ruler.after("inline", …)` に追加したルールで `td_open` に `attrSet("data-label", …)` を付けられること、タスクリストと www の自動リンクを自前のルールで追加できること、取り消し線が `<s>` で出ることを Node 24 で確認した'
+  detail: '[PoC: DOM なしの render・使うときだけの外部ライブラリの読み込み・@layer での上書きが成立するか](https://github.com/shuhei1101/mdmark/pull/17) で `new MarkdownIt({ html: true })` の `parse()` と `renderer.render()` を Chromium・Firefox・Node で実行し、出力が一致した。`html_block` / `html_inline` のトークンから HTML コメントのマーカーを取得して取り除けた。ライブラリ選定の調査で、`core.ruler.after("inline", …)` に追加したルールで `td_open` に `attrSet("data-label", …)` を付けられること、タスクリストと www の自動リンクを自前のルールで追加できること、取り消し線が `<s>` で出ることを Node 24 で確認した。2026-12-23 に、`validateLink` を上書きすると SVG の base64 の `data:` URL の画像（参照形式を含む）が `img` になり、同じ関数がリンクにも適用されることを 15.0.3 と Node 24 で確認した'
 selection:
   candidates: markdown-it 15.0.2・marked 18.1.1・micromark 4.0.x + micromark-extension-gfm・remark（unified 一式）を比べた。
   decision: '実ブラウザと Node で同じ出力を返却することを [PoC: DOM なしの render・使うときだけの外部ライブラリの読み込み・@layer での上書きが成立するか](https://github.com/shuhei1101/mdmark/pull/17) で確認したのは markdown-it だけで、マーカーをトークンの段階で取得できる。marked は最も小さいが実ブラウザでの確認が無く、patch のバージョンでも出力が変わる。micromark と remark は `browser` 条件で DOM バージョンの文字参照のデコーダが入り、拡張も記載しにくい。'

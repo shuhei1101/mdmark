@@ -340,6 +340,58 @@ states:
         value: story-view
     notes:
       定義: ストーリーの画面の幅を 800px にする
+  - name: FillBoard
+    description: 置き場所の高さに収めたボード。ボードの下端が置き場所の下端を越えず、中で縦と横にスクロールする。`dragScroll` も指定し、列の背景の上のカーソルは `grab` のまま
+    args:
+      - name: columns
+        value: '["タイトル","状態"]'
+      - name: items
+        value: '[["項目 1","未着手"],["項目 2","未着手"],["項目 3","未着手"],["項目 4","未着手"],["項目 5","未着手"],["項目 6","未着手"],["項目 7","未着手"],["項目 8","未着手"],["項目 9","進行中"],["項目 10","保留"],["項目 11","レビュー"],["項目 12","完了"],["項目 13","中止"]]'
+      - name: group
+        value: 状態
+      - name: dragScroll
+        value: 'true'
+      - name: fill
+        value: 'true'
+      - name: id
+        value: story-view
+    notes:
+      定義: ストーリーの画面の幅を 800px にし、ビューを、`data-fill` を持つ高さ 240px の `mdmark-view` の要素（カスタム要素は登録しない）で包む
+  - name: FillStacked
+    description: 置き場所の高さに収めた、縦に並べたボード。ボードの下端が置き場所の下端を越えず、中で縦にのみスクロールする
+    args:
+      - name: columns
+        value: '["タイトル","状態"]'
+      - name: items
+        value: '[["項目 1","未着手"],["項目 2","未着手"],["項目 3","未着手"],["項目 4","進行中"],["項目 5","進行中"],["項目 6","完了"]]'
+      - name: group
+        value: 状態
+      - name: stacked
+        value: 'true'
+      - name: fill
+        value: 'true'
+      - name: id
+        value: story-view
+    notes:
+      定義: ストーリーの画面の幅を 390px にし、FillBoard と同じ高さ 240px の要素で包む
+    viewport: mobile
+  - name: FillTable
+    description: 置き場所の高さに収めた表形式。表の区画の下端が置き場所の下端を越えず、区画の中で縦にスクロールする。見出し行を区画の上端に留める処理は、ビューのカスタム要素の操作が付ける
+    args:
+      - name: columns
+        value: '["タイトル","状態"]'
+      - name: items
+        value: '[["項目 1","未着手"],["項目 2","未着手"],["項目 3","未着手"],["項目 4","未着手"],["項目 5","未着手"],["項目 6","未着手"],["項目 7","未着手"],["項目 8","未着手"],["項目 9","進行中"],["項目 10","保留"],["項目 11","レビュー"],["項目 12","完了"],["項目 13","中止"]]'
+      - name: group
+        value: 状態
+      - name: mode
+        value: table
+      - name: fill
+        value: 'true'
+      - name: id
+        value: story-view
+    notes:
+      定義: FillBoard と同じ高さ 240px の要素で包む
 lead: 項目の表を、`group` の列の値ごとに並べたボードと、記法の表と同じ表形式で切り替えて出す。HTML 文字列を返却し、ブラウザと Node で同じ出力になる。切り替え・並べ替え・絞り込みは `mount` と `mountView` の操作が付ける。
 args:
   - name: columns
@@ -441,6 +493,11 @@ args:
     default: 'false'
     enabled_when: '`group` があるとき'
     description: '`true` のとき、ボードの列の背景と列の見出しの上のカーソルを `grab` にする。ドラッグで横にスクロールする処理はビューのカスタム要素が付ける'
+  - name: fill
+    type: boolean
+    required: false
+    default: 'false'
+    description: ボードと表形式の表を置き場所の高さに収め、中でスクロールさせるか。`true` の場合、ビューのカスタム要素が要素に `data-fill` を付け、要素からボード・表の区画までを縦の flex にして、切り替えのボタンを除いた残りの高さを使用させる。`renderView` には指定せず、返却する HTML は変わらない。ストーリーは、ビューを包む要素の `data-fill` に使用する。置き場所に高さが無い場合は `false` と同じ高さで描く。文書のマーカーと `mountView` は指定しない
 events:
   - name: 切り替える
     when: 切り替えの「ボード」「表」のボタンを押す
@@ -475,6 +532,7 @@ accessibility:
     - 0 件の列も値の `aria-label` と件数 `0` を持ち、`columnEmptyText` の文言は列の中の段落として読み上げる
     - '`stacked` のときも列の並びとキー操作は変えず、←・→ で前後の列の項目へフォーカスを移す'
     - 背景のドラッグは補助の操作で、ボードは今までどおりキーボードとスクロールバーで横にスクロールできる
+    - '`fill` が `true` の場合、ボードはフォーカスして矢印キーで縦と横にスクロールできる。表の区画は `tabindex` を持たず、中の表（`tabindex="0"`）か列の見出しの並べ替えのボタンにフォーカスして矢印キーで縦にスクロールできる。押せる行は、フォーカスの移動に合わせて区画がスクロールする'
 refs:
   - to: IF-472-35
     type: references
@@ -484,10 +542,10 @@ refs:
     when: インターフェース定義『ビューを描く』の入出力を変えるときに、この部品の引数と挙動を突き合わせる。
   - to: IF-797-1
     type: references
-    when: インターフェース定義『ビューをカスタム要素で描く』の「カードの中身の差し替え」・「選択中の項目」・「ボードの列の並び」・「0 件の列の文言」・「切り替えと絞り込みを出さない」・「縦に並べる」・「背景のドラッグ」を変えるときに、この部品の外観と挙動を突き合わせる。
+    when: インターフェース定義『ビューをカスタム要素で描く』の「カードの中身の差し替え」・「選択中の項目」・「ボードの列の並び」・「0 件の列の文言」・「切り替えと絞り込みを出さない」・「縦に並べる」・「背景のドラッグ」・「要素の高さに収める」・「要素の高さに収めたビューの印刷」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
   HTML: '`<div class="mdmark-view"><div class="mdmark-view-switch" role="group" aria-label="ビューの表示"><button class="mdmark-view-switch-item" type="button" data-mode="board" aria-pressed="true">{board のアイコン}ボード</button><button class="mdmark-view-switch-item" type="button" data-mode="table" aria-pressed="false">{table のアイコン}表</button></div><div class="mdmark-view-board" role="group" aria-label="ボード" tabindex="0"><div class="mdmark-view-column"><p class="mdmark-view-column-head">{値のアイコン}<span class="mdmark-view-column-name">{値}</span><span class="mdmark-view-column-count">{項目の数}</span></p><ul class="mdmark-view-cards" aria-label="{値}"><li class="mdmark-view-card"><p class="mdmark-view-card-title">{先頭の列の値}</p><dl class="mdmark-view-fields"><div><dt>{列名}</dt><dd>{値}</dd></div></dl></li></ul></div></div><div class="mdmark-view-table" hidden>{表の部品}</div></div>`。ボードの列は値が表に出た順、項目は表の行の順。`group` の列と空の値は項目に出さない。外観は確認ログの決定（ビューの切り替えとボードの外観・ボードの列の見出しの既定のアイコン）。モックは `docs/mock/components/view/`。`order` を持つときの列の並びと 0 件の列は IF の『ボードの列の並び』のとおりで、0 件の列は `ul` の代わりに `<p class="mdmark-view-column-empty">{columnEmptyText の文言}</p>`（破線の枠線）を持ち、文言の無い列は空の破線の枠線だけを持つ。`stacked` のときはボードに `is-stacked` を付け、列を要素の幅いっぱいに縦に並べる。`dragScroll` のときはボードに `data-drag-scroll` を付け、列の背景と列の見出しの上のカーソルを `grab`（ドラッグ中は `grabbing`）にする。モックは `docs/mock/refs/866/`'
-  印刷: 今のビューを出し、切り替えと絞り込みのボタンを出さない
+  印刷: 今のビューを出し、切り替えと絞り込みのボタンを出さない。`fill` が `true` の場合は、置き場所の高さと中のスクロールを解除し、全ての項目を出す
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
@@ -497,11 +555,13 @@ notes:
     | 背景のドラッグ（`dragScroll`） | ドラッグ・スクロール・drag | 図の移動（map の全画面のドラッグ）・表の列の並べ替えのつまみ | 新規作成する。図の移動は SVG の変換を変える処理で、横のスクロール位置を動かさない。ドラッグのしきい値 `DRAG_THRESHOLD` は既存の値を使用する |
     | 選択中の項目（`selected`） | 選択・selected・aria-selected | 表の部品の選択中の行（`selectedRow`） | 既存を使用する（表形式）。ボードのカードには同じ外観の枠線を新規に付ける |
     | 値ごとの並べ替えの順（`sortOrder`） | 並べ替え・順・sort_order・sortOrder | 表の部品の値ごとの並べ替えの順（`sortOrder`・`data-sort-order`） | 既存を使用する。列名をキーにした指定を列の位置に変換して表の部品の `sortOrder` へ指定し、比べ方を新規作成しない |
+    | 高さに収める指定（`fill`） | 高さ・収める・置き場所・fill | 図の枠の `fill`（`mdmark-map` の `data-fill`） | 別に新規作成する。属性 `data-fill` と縦の flex の組み方は図の枠に統一するが、図の枠は図の倍率を高さに合わせ、ビューは中をスクロールさせるため、CSS は分ける |
 test_file: tests/integration/lib/view.story.test.ts
 tags:
   - name: topic:ビュー
     main: true
   - name: topic:部品
+  - name: topic:スクロール
 slots:
   - name: card
     description: '`cardSlots` が `true` のボードのカードの中身。ビューのカスタム要素が `renderCard(item)` の返却した `Node` か文字（文字のまま）を `div.mdmark-view-card-body` に入れる。`renderCard` が例外を投げたか `Node`・文字列でない値を返却したカードは、`cardSlots` を指定しないときと同じそのカードの中身（`p.mdmark-view-card-title` と `dl.mdmark-view-fields`）を、そのカードの `div.mdmark-view-card-body` に入れる'

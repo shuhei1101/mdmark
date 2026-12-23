@@ -83,6 +83,9 @@ data_models:
       - name: dragScroll
         type: boolean | undefined
         description: '`true` でボードの背景のドラッグで横にスクロールする'
+      - name: fill
+        type: boolean | undefined
+        description: '`true` でボードと表形式の表を要素の高さに収め、中でスクロールさせる'
     refs:
       - IF-797-1#request[order]
       - IF-797-1#request[columnEmptyText]
@@ -91,6 +94,7 @@ data_models:
       - IF-797-1#request[stackMaxWidth]
       - IF-797-1#request[dragScroll]
       - DATA-797-1#
+      - IF-797-1#request[fill]
 constants:
   - name: VIEW_ICON_NAMES
     title: 使用できるアイコン
@@ -144,12 +148,12 @@ functions:
   - name: checkViewElementOptions
     title: ビューのカスタム要素だけの指定を確認する
     container: src/views/spec.ts
-    summary: '`order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll` を確認し、最初に見つけた誤りの指定の名前と内容を返却する'
+    summary: '`order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll`・`fill` を確認し、最初に見つけた誤りの指定の名前と内容を返却する'
     kind: 関数
     scope: internal
     args:
       - name: opts
-        type: '{ order: unknown; columnEmptyText: unknown; viewSwitch: unknown; filterDrawer: unknown; stackMaxWidth: unknown; dragScroll: unknown }'
+        type: '{ order: unknown; columnEmptyText: unknown; viewSwitch: unknown; filterDrawer: unknown; stackMaxWidth: unknown; dragScroll: unknown; fill: unknown }'
         required: true
         description: 要素に代入された値
     returns:
@@ -159,21 +163,21 @@ functions:
       次の順に確認し、`order[1]` の形式で `name` に入れる。どれも `undefined` は誤りにしない
       1. `order` は文字列の配列
       2. `columnEmptyText` は配列でないオブジェクトで、値が文字列
-      3. `viewSwitch`・`filterDrawer`・`dragScroll` は真偽値
+      3. `viewSwitch`・`filterDrawer`・`dragScroll`・`fill` は真偽値
       4. `stackMaxWidth` は 1 以上の整数（`Number.isInteger`）
     unit_tests:
       - name: test_check_view_element_options
         case: 正常
         summary: 正しい指定と省いた指定は誤りを返却しない
-        condition: IF-797-1 の 3 つの正常系の指定と、6 つとも `undefined` の指定
+        condition: IF-797-1 の 3 つの正常系の指定、`fill` が `true` と `false` の指定と、全て `undefined` の指定
         mock: なし
         expected: どれも `undefined`
       - name: test_check_view_element_options_when_invalid
         case: 異常
         summary: 誤りの指定の名前を返却する
-        condition: '`order` が `["未着手", 1]`、`columnEmptyText` が配列、`viewSwitch` が文字列、`stackMaxWidth` が `0` と `767.5`、`dragScroll` が `1` の 6 通り'
+        condition: '`order` が `["未着手", 1]`、`columnEmptyText` が配列、`viewSwitch` が文字列、`stackMaxWidth` が `0` と `767.5`、`dragScroll` が `1`、`fill` が `"yes"` の 7 通り'
         mock: なし
-        expected: '`name` が `order[1]`・`columnEmptyText`・`viewSwitch`・`stackMaxWidth`・`stackMaxWidth`・`dragScroll`'
+        expected: '`name` が `order[1]`・`columnEmptyText`・`viewSwitch`・`stackMaxWidth`・`stackMaxWidth`・`dragScroll`・`fill`'
     refs:
       - IF-797-1#exceptions
   - name: isViewSpec

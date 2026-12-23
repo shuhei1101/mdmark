@@ -67,6 +67,19 @@ const nextHashchange = (): Promise<void> => {
   });
 };
 
+/** 次の `popstate` を待つ。戻る先とクエリ文字列が異なる場合と、戻る先に `#` が無い場合は、`hashchange` が来ない */
+const nextPopstate = (): Promise<void> => {
+  return new Promise((resolve) => {
+    window.addEventListener(
+      "popstate",
+      () => {
+        resolve();
+      },
+      { once: true },
+    );
+  });
+};
+
 /** 描いた文書の中の、指した文書へのリンクを返す */
 const linkTo = (path: string): HTMLAnchorElement => {
   const link = document.querySelector<HTMLAnchorElement>(
@@ -317,12 +330,11 @@ test("test_start_bundle_when_back_to_entry_without_hash", async () => {
   const link = [
     ...document.querySelectorAll<HTMLAnchorElement>(".mdmark-bundle-side a"),
   ].find((item) => item.getAttribute("data-doc-path") === "b.md");
+  const changed = nextHashchange();
   link?.click();
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await changed;
   // 実行
-  const back = new Promise((resolve) => {
-    window.addEventListener("popstate", resolve, { once: true });
-  });
+  const back = nextPopstate();
   history.back();
   await back;
   // 検証
@@ -342,15 +354,17 @@ test("test_start_bundle_when_switch_clears_map_query", async () => {
     ...document.querySelectorAll<HTMLAnchorElement>(".mdmark-bundle-side a"),
   ].find((item) => item.getAttribute("data-doc-path") === "b.md");
   // 実行
+  const changed = nextHashchange();
   link?.click();
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await changed;
   // 検証
   expect(location.search).toBe("?x=1");
   expect(
     document.querySelector(".mdmark-bundle-main .mdmark h1")?.textContent,
   ).toContain("文書B");
+  const back = nextPopstate();
   history.back();
-  await new Promise((resolve) => setTimeout(resolve, 100));
+  await back;
   expect(location.search).toBe("?map-1=place&x=1");
 });
 

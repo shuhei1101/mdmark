@@ -777,6 +777,32 @@ scenarios:
     test: test_normal_when_compare_drift
     refs:
       - SC-928-1#
+  - name: 正常シナリオ（map の設定に誤った値がある）
+    setup:
+      - name: map の設定に誤った値を持つフォルダ
+        description: 正常シナリオのフォルダの `mdmark.config.yaml` に、知らない色の名前を指定した図の種類・線と、知らない値を指定した `map.packets` の `fill`・`palette` を記載し、正しい色の名前を指定した図の種類・線も並べたもの
+        notes: '誤った値は `map.kinds.store.color: bleu`・`map.lines.async.color: pink`・`map.packets.fill: stripe`・`map.packets.palette: neon`。正しい値は `map.kinds.api.color: blue`・`map.lines.sync.color: gray`'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        W->>C: mdmark check
+        C->>C: 設定の map の値を、記載できる値と照合する
+        C-->>W: ファイル・場所・種類・内容の一覧・終了コード 0 以外
+      ```
+
+      <!-- /map -->
+    expected:
+      - 誤った 4 つの値の場所を指す `schema` の行が 1 つずつあり、内容に記載できる値が並ぶ
+      - 正しい色の名前の場所を指す行が無い
+      - 終了コードが 0 以外
+      - 設定・索引・文書が変わっていない
+    test: test_normal_when_map_config_drift
 lead: 文書の作成者が `mdmark check` を実行し、設定ファイルと索引の構造・索引と文書のずれ・書き出す対象の有無・文書の本文にある知らないマーカー・図の部品の定義のずれ・廃止した `flow`・`sequence`・`er` の範囲を、ファイル・場所・種類・内容の一覧で受け取る。
 primary_actor: 文書の作成者
 trigger: 文書や索引を書き換えた後、書き出す前にずれを確認する
@@ -794,3 +820,4 @@ tags:
   - name: topic:索引
   - name: topic:cli
   - name: topic:フロントマター
+  - name: topic:map

@@ -71,7 +71,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。`<mdmark-view>` の後ろに文字 `後ろの段落` の `p` を持つ
       - name: 誤った指定
-        description: '`items` に文字列を指定するもの、`items[].key` が重なるもの、`group` に列名に無い名前を指定するものの 3 通り'
+        description: '`items` に文字列を指定するもの、`items[].key` が重なるもの、`group` に列名に無い名前を指定するもの、`fill` に文字列 `"yes"` を指定するものの 4 通り'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -88,8 +88,8 @@ flows:
 
       <!-- /map -->
     expected:
-      - 3 通りとも、プロパティの代入が例外を投げない
-      - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この箇所を表示できません`、本文が誤った指定の名前（`items`・`items[1].key`・`group`）を `code` 要素で持つ
+      - 4 通りとも、プロパティの代入が例外を投げない
+      - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この箇所を表示できません`、本文が誤った指定の名前（`items`・`items[1].key`・`group`・`fill`）を `code` 要素で持つ
       - 後ろの段落が表示されている。正しい指定を代入し直すと通知ブロックが消えてビューが描かれる
     test: test_error_when_data_invalid
   - name: 正常系（カードの中身を差し替えて選択中の項目を示す）
@@ -274,6 +274,75 @@ flows:
     test: test_error_when_sort_order_invalid
     refs:
       - SC-797-2#scenarios[異常シナリオ（ビューの並べ替えの順の誤り）]
+  - name: 正常系（要素の高さに収める）
+    summary: '`fill` が `true` の場合、ボードと表形式の表を要素の高さに収め、中でスクロールさせる'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。CSS で高さ 400px・幅 800px にした要素、同じ大きさで `fill` を持たない要素、`fill` を持ち高さを指定しない要素の 3 つを配置する
+      - name: 列名と項目
+        description: 正常系と同じ列名の 40 件を、列が要素の幅からはみ出す 5 種の状態に分ける。`fill` と `dragScroll` は `true`、`stackMaxWidth` は `600`
+        notes: 最も長い列の項目と、表形式の 40 行は 400px に収まらない
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: fill を指定する
+        V->>A: 要素の高さに収まったボード
+        A->>V: ボードを右端と下端までスクロールし、items を指定し直す
+        V->>A: スクロール位置を保って描き直したボード
+        A->>V: 要素の幅を 500px にする
+        V->>A: 要素の高さに収まり、列を縦に並べたボード
+        A->>V: 表形式に切り替え、下端までスクロールする
+        V->>A: 見出し行が上端に留まり、最後の行が見える表
+      ```
+
+      <!-- /map -->
+    expected:
+      - ボードの下端が要素の下端を越えず、ボードの `scrollHeight` が `clientHeight` より、`scrollWidth` が `clientWidth` より大きい。下端までスクロールすると、最も長い列の最後の項目が要素の中に入る
+      - 列の背景を左へ 200px 動かすと、ボードの横のスクロールの位置のみが 200px 増える
+      - '`items` を指定し直しても、ボードの縦と横のスクロールの位置が変わらない'
+      - 幅 500px では列が縦に 1 列に並び、ボードの下端が要素の下端を越えず、横のスクロールが無い。下端までスクロールすると、最後の列の最後の項目が要素の中に入る
+      - 表形式では、表の区画の下端が要素の下端を越えない。下端までスクロールすると、最後の行が要素の中に入り、見出し行が区画の上端に留まる
+      - 高さを指定しない要素では、ボードの高さが `fill` を持たない要素のボードと同じになる
+      - '`fill` を持たない要素では、ボードが今と同じく中身の高さまで伸びる'
+    test: test_normal_when_filled
+    refs:
+      - SC-797-2#scenarios[正常シナリオ（ボードを要素の高さに収める）]
+  - name: 正常系（要素の高さに収めたビューを印刷する）
+    summary: 印刷では要素の高さの制限を解除し、全ての項目を後ろの内容と重ねずに出す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（要素の高さに収める）の高さ 400px の要素の後ろに、文字 `後ろの段落` の `p` を持つ。印刷の表示（`print` のメディア）にする
+      - name: 列名と項目
+        description: 正常系（要素の高さに収める）と同じ
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: ボードを出したまま印刷の表示にする
+        V->>A: 中身の高さまで伸びたボード
+        A->>V: 表形式に切り替えて印刷の表示にする
+        V->>A: 中身の高さまで伸びた表
+      ```
+
+      <!-- /map -->
+    expected:
+      - ボードと表形式のどちらでも、要素の高さが 400px より大きく、最後の項目の下端が要素の下端を越えない
+      - '`後ろの段落` の上端が、要素の下端より下にある'
+      - 印刷の表示を終えると、要素の高さが 400px に戻る
+    test: test_normal_when_filled_view_printed
+    refs:
+      - SC-797-2#scenarios[正常シナリオ（ボードを要素の高さに収める）]
 idempotent: true
 side_effects: 要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -390,6 +459,13 @@ request:
     description: 表形式で値ごとの並べ替えの順を指定する列と、値ごとの番号（要素のプロパティ）。`mountView` の `sortOrder` と同じ
     notes: データ『ビューのカスタム要素の指定』の `sortOrder`
     example: '{ "状態": { "未着手": 1, "進行中": 2, "完了": 3 } }'
+  - name: fill
+    type: boolean
+    required: false
+    default: '`false`'
+    location: argument
+    description: '`true` の場合、ボードと表形式の表を要素の高さに収め、中でスクロールさせる（要素のプロパティ）'
+    notes: データ『ビューのカスタム要素の指定』の `fill`
 response:
   - name: mdmark-item-click.detail.key
     type: string
@@ -399,7 +475,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認してビューを描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`viewSwitch`・`filterDrawer`・`dragScroll` が真偽値でない、`stackMaxWidth` が 1 以上の整数でない'
+    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`stackMaxWidth` が 1 以上の整数でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
   - name: なし（通知ブロック・モジュールを読み込めない）
     condition: ビューの部品のモジュールを読み込めない
@@ -437,6 +513,18 @@ constraints:
     constraint: 要素の幅が `stackMaxWidth` 以下の間は、ボードの列を縦に 1 列に並べ、ボードとページに横のスクロールを出さない。要素の幅が変わるたびに判定し直し、しきい値を超えると横の並びに戻す。表示しているビュー・並べ替え・絞り込み・選択中の項目・フォーカスを保つ。幅は要素自身の幅で判定し、ビューポートの幅は使用しない
   - item: 背景のドラッグ
     constraint: '`dragScroll` が `true` のとき、ボードの列の背景と列の見出しをポインターで押し、押した位置から `DRAG_THRESHOLD`（4px）を超えて動かすと、動かした分だけボードを横にスクロールし、ドラッグ中は文字を選ばせない。カード・ボタン・入力欄・リンクの上で押したときはスクロールしない。超えて動かしたときは、離してもカードの `mdmark-item-click` を送信しない。マウスと同じくペン・タッチでも動き、縦にスクロールできるページの縦の移動は妨げない'
+  - item: 要素の高さに収める
+    constraint: |-
+      `fill` が `true` の場合のみ、要素をブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にし、切り替えのボタンを除いた残りの高さをボードか表形式の区画に使用させる。
+      ボードは中で縦と横にスクロールし、`stackMaxWidth` で縦に並べたボードは中で縦にのみスクロールする。
+      表形式は区画の中で縦にスクロールし、見出し行と集計の行は区画の上端と下端に留める（`--mdmark-sticky-top` は区画の中では `0px` にする）。横にはみ出す表は、今と同じく表の中で横にスクロールする。
+      要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。
+      描き直しても、表示しているビューの縦と横のスクロールの位置を保つ。
+      `dragScroll` のドラッグは横にのみスクロールし、縦はホイール・タッチ・キーボードでスクロールする
+    notes: 見出し行を留める位置の基準は、インターフェース定義『文書を描く』の制約「見出し行と集計の行を留める」のスクロールする場所に従う
+  - item: 要素の高さに収めたビューの印刷
+    constraint: 印刷では、`fill` が `true` の要素の高さと高さの上限を、アプリの CSS の指定によらず解除し、ボードと表形式の区画のスクロールをやめて全ての項目を出す。後ろの内容とは重ならない
+    notes: mdmark の CSS は `@layer mdmark` に入り、通常の宣言ではアプリの CSS に勝てないため、`!important` で解除する。要素を囲むアプリの要素の高さの制限は対象にせず、アプリが解除する
 refs:
   - DATA-797-1#
   - IF-472-30#
@@ -448,3 +536,5 @@ tags:
   - name: topic:api
   - name: topic:イベント
   - name: action:描画
+  - name: topic:スクロール
+  - name: topic:印刷

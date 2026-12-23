@@ -1,0 +1,73 @@
+# #1002 の「ほかに」で挙げられた 9 種類のテストの、原因の確認
+
+## 負荷をかけた全件実行のログでの所要時間（最大。ms の表示があるものの行数を添える）
+修正前（15 回） tests/unit/src/cli/build.test.ts > test_run_build: 最大 4130ms（13 行）・fail 0
+修正後（45 回） tests/unit/src/cli/build.test.ts > test_run_build: 最大 2600ms（45 行）・fail 0
+修正前（15 回） tests/unit/scripts/build.test.ts > test_emit_declarations: 最大 28578ms（15 行）・fail 0
+修正後（45 回） tests/unit/scripts/build.test.ts > test_emit_declarations: 最大 10975ms（45 行）・fail 0
+修正前（15 回） tests/unit/src/plugin/tools.test.ts > test_call_tool: 最大 12174ms（13 行）・fail 0
+修正後（45 回） tests/unit/src/plugin/tools.test.ts > test_call_tool: 最大 2502ms（45 行）・fail 0
+修正前（15 回） config-band.browser.test.tsx > test_config_band_when_clicked: 最大 3097ms（12 行）・fail 0
+修正後（45 回） config-band.browser.test.tsx > test_config_band_when_clicked: 最大 1296ms（45 行）・fail 0
+修正前（15 回） use-link-clicks.browser.test.tsx > test_use_link_clicks: 最大 13505ms（15 行）・fail 0
+修正後（45 回） use-link-clicks.browser.test.tsx > test_use_link_clicks: 最大 2399ms（45 行）・fail 0
+修正前（15 回） section/section.interact.browser.test.ts > test_attach_sections_when_row_has_term: 最大 7143ms（12 行）・fail 0
+修正後（45 回） section/section.interact.browser.test.ts > test_attach_sections_when_row_has_term: 最大 2173ms（45 行）・fail 0
+修正前（15 回） src/views/index.browser.test.ts > test_draw_view: 最大 6531ms（15 行）・fail 0
+修正後（45 回） src/views/index.browser.test.ts > test_draw_view: 最大 1908ms（45 行）・fail 0
+修正前（15 回） viewer/bundle.browser.test.ts > test_start_bundle_when_switch_clears_map_query: 最大 384ms（12 行）・fail 0
+修正後（45 回） viewer/bundle.browser.test.ts > test_start_bundle_when_switch_clears_map_query: 最大 318ms（45 行）・fail 0
+修正前（15 回） src/elements.browser.test.ts > test_define_elements: 最大 5144ms（12 行）・fail 0
+修正後（45 回） src/elements.browser.test.ts > test_define_elements: 最大 2859ms（45 行）・fail 0
+
+## #999 の繰り返し（39 回）での fail（docs/pr/999/テスト結果/20261222212934_22c13c33_単体テスト.log から抽出）
+修正前 run-02  load の平均: 64.9 FAIL  |unit| tests/unit/src/plugin/tools.test.ts > test_call_tool
+修正後 run-01  load の平均: 69.0 FAIL  |unit-browser (chromium)| tests/unit/src/section/section.interact.browser.test.ts > test_attach_sections_when_row_has_term
+修正後 run-01  load の平均: 69.0 FAIL  |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view
+修正後 run-01  load の平均: 69.0 FAIL  |unit| tests/unit/scripts/build.test.ts > test_emit_declarations
+修正後 run-06  load の平均: 61.9 FAIL  |unit| tests/unit/scripts/build.test.ts > test_emit_declarations
+修正後 run-20  load の平均: 77.0 FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/shared/components/config-band.browser.test.tsx > test_config_band_when_clicked
+修正後 run-20  load の平均: 77.0 FAIL  |unit| tests/unit/src/cli/build.test.ts > test_run_build
+修正後 run-21  load の平均: 76.7 FAIL  |unit| tests/unit/src/cli/build.test.ts > test_run_build
+修正後 run-21  load の平均: 76.7 FAIL  |unit| tests/unit/src/cli/build.test.ts > test_run_build_when_link_outside_bundle
+修正後 run-22  load の平均: 65.9 FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx > test_use_link_clicks
+修正後 run-22  load の平均: 65.9 FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/shared/components/config-band.browser.test.tsx > test_config_band_when_clicked
+修正後 run-23  load の平均: 62.7 FAIL  |unit| tests/unit/src/cli/build.test.ts > test_run_build
+修正後 run-24  load の平均: 69.2 FAIL  |unit-browser (chromium)| tests/unit/src/viewer/bundle.browser.test.ts > test_start_bundle_when_switch_clears_map_query
+修正後 run-24  load の平均: 69.2 FAIL  |unit| tests/unit/src/cli/build.test.ts > test_run_build
+修正後 run-25  load の平均: 72.8 FAIL  |unit-browser (chromium)| tests/unit/src/elements.browser.test.ts > test_define_elements
+修正後 run-25  load の平均: 72.8 FAIL  |unit| tests/unit/scripts/build.test.ts > test_emit_declarations
+修正後 run-25  load の平均: 72.8 FAIL  |unit| tests/unit/src/cli/build.test.ts > test_run_build
+修正後 run-25  load の平均: 72.8 FAIL  |unit| tests/unit/src/cli/build.test.ts > test_run_build_when_glossary_without_index
+修正後 run-25  load の平均: 72.8 FAIL  |unit| tests/unit/src/cli/build.test.ts > test_run_build_when_link_outside_bundle
+修正後 run-26  load の平均: 63.6 FAIL  |unit| tests/unit/src/cli/build.test.ts > test_run_build
+
+## #999 の作業時の出力に残っていたエラー（作業時の記録からの転記。config-band・cli/build・viewer/bundle のエラーの内容は残っていない）
+test_call_tool: Error: Test timed out in 30000ms.
+test_define_elements: Error: Test timed out in 15000ms.
+test_emit_declarations: 30352ms / 30408ms（testTimeout は 30000ms）
+test_attach_sections_when_row_has_term: 20485ms（testTimeout は 15000ms）
+test_draw_view: 20876ms（testTimeout は 15000ms）
+test_use_link_clicks: 16637ms TimeoutError: locator.click: Timeout 135ms exceeded.（原因を調べる計測のとき）
+
+## viewer/bundle の再現（history.back() かリンクの押下を 150ms 遅らせた一時の複製。old は修正前、new は修正後）
+ ✓ |unit-browser (chromium)| tests/unit/src/viewer/tmp-delay-old-click.browser.test.ts > test_start_bundle_when_back_to_entry_without_hash 600ms
+ ✓ |unit-browser (chromium)| tests/unit/src/viewer/tmp-delay-new-back.browser.test.ts > test_start_bundle_when_back_to_entry_without_hash 411ms
+ ✓ |unit-browser (chromium)| tests/unit/src/viewer/tmp-delay-old-back.browser.test.ts > test_start_bundle_when_back_to_entry_without_hash 682ms
+ × |unit-browser (chromium)| tests/unit/src/viewer/tmp-delay-old-click.browser.test.ts > test_start_bundle_when_switch_clears_map_query 213ms
+ ✓ |unit-browser (chromium)| tests/unit/src/viewer/tmp-delay-new-back.browser.test.ts > test_start_bundle_when_switch_clears_map_query 190ms
+ ✓ |unit-browser (chromium)| tests/unit/src/viewer/tmp-delay-new-click.browser.test.ts > test_start_bundle_when_back_to_entry_without_hash 768ms
+ × |unit-browser (chromium)| tests/unit/src/viewer/tmp-delay-old-back.browser.test.ts > test_start_bundle_when_switch_clears_map_query 282ms
+ ✓ |unit-browser (chromium)| tests/unit/src/viewer/tmp-delay-new-click.browser.test.ts > test_start_bundle_when_switch_clears_map_query 326ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '?x=1' to be '?map-1=place&x=1' // Object.is equality
+AssertionError: expected '?sessionId=44bbd49d-409c-446a-9373-7d…' to be '?x=1' // Object.is equality
+      Tests  2 failed | 6 passed | 40 skipped (48)
+
+## viewer/bundle の 2 件のみを、CPU の負荷をかけて（load average の 1 分平均 24〜49）45 回ずつ繰り返した結果。修正前も fail しない
+ ✓ |unit-browser (chromium)| tests/unit/src/viewer/tmp-rep-old.browser.test.ts > test_start_bundle_when_back_to_entry_without_hash 14717ms (repeat x44)
+ ✓ |unit-browser (chromium)| tests/unit/src/viewer/tmp-rep-old.browser.test.ts > test_start_bundle_when_switch_clears_map_query 9080ms (repeat x44)
+      Tests  2 passed | 10 skipped (12)
+ ✓ |unit-browser (chromium)| tests/unit/src/viewer/tmp-rep-new.browser.test.ts > test_start_bundle_when_back_to_entry_without_hash 12193ms (repeat x44)
+ ✓ |unit-browser (chromium)| tests/unit/src/viewer/tmp-rep-new.browser.test.ts > test_start_bundle_when_switch_clears_map_query 561ms (repeat x44)
+      Tests  2 passed | 10 skipped (12)

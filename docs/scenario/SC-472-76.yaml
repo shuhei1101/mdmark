@@ -184,7 +184,7 @@ scenarios:
   - name: 正常シナリオ（画像・動画・音声を埋める）
     setup:
       - name: まとめる文書と画像・動画・音声のファイル
-        description: 設定の `build` の 2 つの文書が、同じ `images/chart.png` と別々の `media/demo.mp4`・`media/voice.mp3` を相対パスで指す。各ファイルは文書からの相対パスにある
+        description: 設定の `build` の 2 つの文書が、同じ `images/chart.png`・`images/flow.svg` と別々の `media/demo.mp4`・`media/voice.mp3` を相対パスで指す。各ファイルは文書からの相対パスにある
       - name: 設定
         description: '`mdmark.config.yaml` のアセットのルートが `assets` を指す'
       - name: Mock
@@ -210,6 +210,7 @@ scenarios:
       - 2 つの文書が指す同じ画像が、HTML の中に 1 回だけ埋まっている
       - 動画・音声が出力先のフォルダへコピーされ、どちらの文書を開いても再生バーが出る
       - まとめた HTML を file:// で開いたとき、外へのネットワークの要求が 0 件
+      - どちらの文書を開いても、`images/chart.png` と `images/flow.svg` が画像として表示され（`naturalWidth` が 0 より大きい）、画像の記法の文字が本文に残らない
     test: test_normal_when_media_embedded
   - name: '正常シナリオ（blob: と動的 import を許可しない環境で開く）'
     setup:
@@ -587,3 +588,4 @@ tags:
   - name: action:ビルド
   - name: topic:cli
   - name: topic:フロントマター
+  - name: topic:画像
