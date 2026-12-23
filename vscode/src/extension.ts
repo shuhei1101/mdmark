@@ -95,17 +95,17 @@ export const activate = (context: ExtensionContext): TestApi | undefined => {
       );
     },
   });
-  /** 書き出すコマンドの本体: 対象の Markdown を開いて書き出す */
+  /** 書き出すコマンドの本体: 対象の Markdown を開いて書き出し、書き出した HTML を返却する。書き出さなかったときは `undefined` */
   const exportCommand = (mode: ExportMode) => async (uri?: unknown) => {
     const target = manager.targetUri(uriArgument(uri));
     if (target === undefined) {
-      return;
+      return undefined;
     }
     const document = await workspace.openTextDocument(target);
     if (document.languageId !== "markdown") {
-      return;
+      return undefined;
     }
-    await exportMarkdown({ document, mode, deps });
+    return exportMarkdown({ document, mode, deps });
   };
   context.subscriptions.push(
     output,
