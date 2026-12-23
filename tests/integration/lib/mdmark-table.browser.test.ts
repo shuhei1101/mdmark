@@ -1,5 +1,5 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 import type {
   MdmarkTableCellEditDetail,
   MdmarkTableColumn,
@@ -9,7 +9,7 @@ import type {
   MdmarkTableState,
 } from "../../../src/index.ts";
 import { defined, isRecord } from "../../../src/shared/narrow.logic.ts";
-import { checked } from "../../checked.ts";
+import { checked, itemsOf } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
 import {
   dataRows,
@@ -3619,4 +3619,609 @@ test("test_normal_when_resized_table_width_restored", async () => {
       label: "幅の指定を解除した後",
     });
   });
+});
+
+/** 多数の表を並べた画面で、代入してから全ての表の列の幅を決定するまでの時間の上限（ミリ秒） */
+const MANY_TABLES_COLUMN_WIDTH_MS = 1500;
+/** 多数の表を並べた画面の表の数 */
+const MANY_TABLE_COUNT = 16;
+/** 計算の回数を比べる、表の少ない画面の表の数 */
+const FEW_TABLE_COUNT = 8;
+/** 多数の表を並べた画面の、1 つの表の行の数 */
+const MANY_TABLE_ROWS = 9;
+/** 多数の表を並べた画面の表の幅（px） */
+const MANY_TABLE_WIDTH = 1200;
+/** 種類の列の値 */
+const KINDS = ["数値", "文字列", "真偽値"];
+
+/** 多数の表を並べた画面の 4 列の定義（`options` は、種類の列の絞り込みの候補を指定する） */
+const manyColumns = (options?: string[]): MdmarkTableColumn[] => [
+  { key: "name", title: "名前", pinned: true },
+  {
+    key: "kind",
+    title: "種類",
+    filter: { type: "select", ...(options ? { options } : {}) },
+  },
+  { key: "value", title: "値" },
+  { key: "note", title: "説明" },
+];
+
+/** `table` 番目の表の 9 行のデータ。行のキーを保ち、`revision` ごとに値を変える */
+const manyRows = ({
+  table,
+  revision,
+}: {
+  table: number;
+  revision: number;
+}): MdmarkTableRow[] =>
+  Array.from({ length: MANY_TABLE_ROWS }, (...[, index]) => ({
+    key: `R${String(index)}`,
+    values: {
+      name: `設定の名前 ${String(table)}-${String(index)}`,
+      kind: defined(KINDS[(index + revision) % KINDS.length]),
+      value: String((index + 1) * (revision + 7)),
+      note: "設定の意味を説明する文字を並べる。".repeat(
+        1 + ((index + revision) % 4),
+      ),
+    },
+  }));
+
+/** 見出しと幅 1200px の `<mdmark-table>` を交互に、指定した数だけ配置する */
+const placeMany = async (count: number): Promise<PagedElement[]> => {
+  await loadBuilt();
+  const container = document.createElement("div");
+  const elements = Array.from({ length: count }, (...[, index]) => {
+    const heading = document.createElement("h2");
+    heading.textContent = `表 ${String(index)}`;
+    const element = checked({
+      value: document.createElement("mdmark-table"),
+      is: isPagedElement,
+    });
+    element.style.display = "block";
+    element.style.width = `${String(MANY_TABLE_WIDTH)}px`;
+    container.append(heading, element);
+    return element;
+  });
+  document.body.append(container);
+  placed.push(container);
+  await nextFrames();
+  return elements;
+};
+
+/** 配置した要素を全て取り除く */
+const clearPlaced = (): void => {
+  for (const element of placed.splice(0)) {
+    element.remove();
+  }
+};
+
+/** 全ての表の列の幅が決まるまで待つ */
+const waitForWidths = (elements: Element[]): Promise<void> =>
+  vi.waitFor(
+    () => {
+      for (const element of elements) {
+        expect(element.querySelector("table[data-auto-width]")).not.toBeNull();
+      }
+    },
+    { timeout: 30_000, interval: 5 },
+  );
+
+/** ページが実行したレイアウトの計算とスタイルの計算の回数の累計 */
+const renderingCounts = async (): Promise<{
+  layouts: number;
+  styles: number;
+}> => {
+  await cdp().send("Performance.enable");
+  const { metrics } = await cdp().send("Performance.getMetrics");
+  const countOf = (target: string): number =>
+    defined(metrics.find(({ name }) => name === target)).value;
+  return {
+    layouts: countOf("LayoutCount"),
+    styles: countOf("RecalcStyleCount"),
+  };
+};
+
+/** `run` で代入する前から、全ての表を描き終えた 2 フレーム後までに増えた計算の回数と、列の幅が決まるまでの時間（ミリ秒） */
+const measureDraw = async ({
+  elements,
+  run,
+}: {
+  elements: Element[];
+  run: () => void;
+}): Promise<{ layouts: number; styles: number; elapsed: number }> => {
+  await nextFrames();
+  const before = await renderingCounts();
+  const start = performance.now();
+  run();
+  // 描き直しでは、代入した時点で前の表が残っているため、描く処理が終わるまで待つ
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await waitForWidths(elements);
+  const elapsed = performance.now() - start;
+  await nextFrames();
+  const after = await renderingCounts();
+  return {
+    layouts: after.layouts - before.layouts,
+    styles: after.styles - before.styles,
+    elapsed,
+  };
+};
+
+/** 表の数を増やしても、計算の回数が表の数だけは増えないことを確認する */
+const expectNotProportional = ({
+  many,
+  few,
+  label,
+}: {
+  many: { layouts: number; styles: number };
+  few: { layouts: number; styles: number };
+  label: string;
+}): void => {
+  const added = MANY_TABLE_COUNT - FEW_TABLE_COUNT;
+  expect(many.layouts - few.layouts, `${label}のレイアウトの計算`).toBeLessThan(
+    added,
+  );
+  expect(many.styles - few.styles, `${label}のスタイルの計算`).toBeLessThan(
+    added,
+  );
+};
+
+/** 見出しのセルの幅・ピン止めのボタンの表示・見出し行を留める CSS 変数の値 */
+const layoutOf = (element: Element) => {
+  const table = defined(tablesIn(element)[0]);
+  return {
+    widths: heads(element).map((head) => head.offsetWidth),
+    pins: heads(element).map(
+      (head) =>
+        head.querySelector<HTMLElement>("button.mdmark-pin")?.hidden ?? null,
+    ),
+    sticky: ["--mdmark-sticky-head-start", "--mdmark-sticky-head-max"].map(
+      (name) => Number.parseFloat(table.style.getPropertyValue(name)),
+    ),
+  };
+};
+
+/** 2 つの描いた結果が同じことを確認する（CSS 変数は、ページの中の位置で変わる小数の誤差を除いて比べる） */
+const expectSameLayout = ({
+  actual,
+  expected,
+  label,
+}: {
+  actual: ReturnType<typeof layoutOf>;
+  expected: ReturnType<typeof layoutOf>;
+  label: string;
+}): void => {
+  expect(actual.widths, `${label}の幅`).toEqual(expected.widths);
+  expect(actual.pins, `${label}のピン止めのボタン`).toEqual(expected.pins);
+  expected.sticky.forEach((...[value, index]) => {
+    expect(
+      Math.abs(defined(actual.sticky[index]) - value),
+      `${label}の見出し行を留める値`,
+    ).toBeLessThanOrEqual(0.1);
+  });
+};
+
+/** 本文のセルの文字（行ごと） */
+const cellTexts = (element: Element): string[][] =>
+  bodyRows(element).map((row) =>
+    [...row.cells].map((cell) => cell.textContent.trim()),
+  );
+
+/** 行のデータの値（行ごと。列の定義の順） */
+const rowTexts = (list: MdmarkTableRow[]): string[][] =>
+  list.map((row) =>
+    manyColumns().map((column) => String(row.values[column.key])),
+  );
+
+// 多数の表を並べても、計算を表の数だけ繰り返さず、1 つのみの場合と同じに描く（正常系（多数の表を並べた画面を描く））
+test("test_normal_when_many_elements_rendered", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const manyFeatures: MdmarkTableFeatures = {
+      resize: {},
+      columns: {},
+      count: {},
+    };
+    /** 表を並べて初回の描画・描き直し・行の置き換えを実行し、操作ごとの回数と描いた結果を返却する */
+    const drawMany = async (count: number) => {
+      const elements = await placeMany(count);
+      const states = elements.map(recordStates);
+      const assignRows = (revision: number): void => {
+        elements.forEach((...[element, table]) => {
+          element.rows = manyRows({ table, revision });
+        });
+      };
+      const draw = await measureDraw({
+        elements,
+        run: () => {
+          for (const element of elements) {
+            element.columns = manyColumns();
+            element.features = manyFeatures;
+          }
+          assignRows(0);
+        },
+      });
+      const layouts = elements.map(layoutOf);
+      const redraw = await measureDraw({
+        elements,
+        run: () => {
+          assignRows(1);
+        },
+      });
+      const redrawnTexts = elements.map(cellTexts);
+      const redrawnLayouts = elements.map(layoutOf);
+      // 行の処理をアプリに変えて描き、行のみを置き換える
+      for (const element of elements) {
+        Object.assign(element, {
+          rowProcessing: "app",
+          totalRows: MANY_TABLE_ROWS,
+          columns: manyColumns(KINDS),
+        });
+      }
+      assignRows(0);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await waitForWidths(elements);
+      const tables = elements.map((element) => tablesIn(element)[0]);
+      const replace = await measureDraw({
+        elements,
+        run: () => {
+          assignRows(1);
+        },
+      });
+      return {
+        draw,
+        redraw,
+        replace,
+        layouts,
+        redrawnTexts,
+        redrawnLayouts,
+        replacedTexts: elements.map(cellTexts),
+        replacedLayouts: elements.map(layoutOf),
+        kept: elements.map(
+          (...[element, index]) => tablesIn(element)[0] === tables[index],
+        ),
+        states: states.flat(),
+      };
+    };
+    // 実行
+    const few = await drawMany(FEW_TABLE_COUNT);
+    clearPlaced();
+    const many = await drawMany(MANY_TABLE_COUNT);
+    clearPlaced();
+    // 検証: 時間と回数
+    expect(many.draw.elapsed).toBeLessThanOrEqual(MANY_TABLES_COLUMN_WIDTH_MS);
+    for (const [label, key] of [
+      ["初回の描画", "draw"],
+      ["描き直し", "redraw"],
+      ["行の置き換え", "replace"],
+    ] as const) {
+      expectNotProportional({ many: many[key], few: few[key], label });
+    }
+    // 検証: 代入し直した 9 行を持ち、行の置き換えでは表を作り直さない
+    const expectedTexts = Array.from(
+      { length: MANY_TABLE_COUNT },
+      (...[, table]) => rowTexts(manyRows({ table, revision: 1 })),
+    );
+    expect(many.redrawnTexts).toEqual(expectedTexts);
+    expect(many.replacedTexts).toEqual(expectedTexts);
+    expect(many.kept).toEqual(expectedTexts.map(() => true));
+    expect(many.states).toEqual([]);
+    // 検証: 表ごとの描いた結果は、同じ値の表を 1 つのみ持つページと同じ
+    for (let table = 0; table < MANY_TABLE_COUNT; table += 1) {
+      const [single] = itemsOf({ list: await placeMany(1), count: 1 });
+      const drawSingle = async (spec: object) => {
+        await measureDraw({
+          elements: [single],
+          run: () => {
+            Object.assign(single, spec);
+          },
+        });
+        return layoutOf(single);
+      };
+      const first = await drawSingle({
+        columns: manyColumns(),
+        features: manyFeatures,
+        rows: manyRows({ table, revision: 0 }),
+      });
+      const second = await drawSingle({
+        rows: manyRows({ table, revision: 1 }),
+      });
+      await drawSingle({
+        rowProcessing: "app",
+        totalRows: MANY_TABLE_ROWS,
+        columns: manyColumns(KINDS),
+        rows: manyRows({ table, revision: 0 }),
+      });
+      const third = await drawSingle({
+        rows: manyRows({ table, revision: 1 }),
+      });
+      const label = `${String(table + 1)} 個目の表`;
+      expectSameLayout({
+        actual: defined(many.layouts[table]),
+        expected: first,
+        label,
+      });
+      expectSameLayout({
+        actual: defined(many.redrawnLayouts[table]),
+        expected: second,
+        label,
+      });
+      expectSameLayout({
+        actual: defined(many.replacedLayouts[table]),
+        expected: third,
+        label,
+      });
+      clearPlaced();
+    }
+  });
+});
+
+/** 多数の表へ代入する、全ての項目を持つ状態 */
+const manyState = (): MdmarkTableState => ({
+  sort: { key: "value", direction: "desc" },
+  filters: { kind: ["数値"] },
+  hidden: ["note"],
+  pinned: ["name", "kind"],
+  widths: { name: 20 },
+});
+
+// 多数の表の状態を戻しても、計算を表の数だけ繰り返さず、1 つのみの場合と同じ状態にする（正常系（多数の表の状態をまとめて戻す））
+test("test_normal_when_many_element_states_restored", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    /** 状態と、見出しのセルの幅 */
+    const resultOf = (element: PagedElement) => ({
+      state: element.state,
+      widths: heads(element).map((head) => head.offsetWidth),
+    });
+    /** `tables` 番目の表を並べ、状態を代入した描画と描き直しを実行する */
+    const restoreMany = async (tables: number[]) => {
+      const elements = await placeMany(tables.length);
+      const states = elements.map(recordStates);
+      const assignRows = (revision: number): void => {
+        elements.forEach((...[element, index]) => {
+          element.rows = manyRows({ table: defined(tables[index]), revision });
+        });
+      };
+      const draw = await measureDraw({
+        elements,
+        run: () => {
+          for (const element of elements) {
+            element.columns = manyColumns();
+            element.features = { resize: {}, columns: {}, count: {} };
+            element.state = manyState();
+          }
+          assignRows(0);
+        },
+      });
+      const drawn = elements.map(resultOf);
+      const redraw = await measureDraw({
+        elements,
+        run: () => {
+          assignRows(1);
+        },
+      });
+      const redrawn = elements.map(resultOf);
+      clearPlaced();
+      return { draw, redraw, drawn, redrawn, states: states.flat() };
+    };
+    const indexes = (count: number): number[] =>
+      Array.from({ length: count }, (...[, index]) => index);
+    // 実行
+    const few = await restoreMany(indexes(FEW_TABLE_COUNT));
+    const many = await restoreMany(indexes(MANY_TABLE_COUNT));
+    // 検証: 回数
+    expectNotProportional({
+      many: many.draw,
+      few: few.draw,
+      label: "状態を代入した描画",
+    });
+    expectNotProportional({
+      many: many.redraw,
+      few: few.redraw,
+      label: "描き直し",
+    });
+    expect(many.states).toEqual([]);
+    // 検証: 代入した状態を戻し、同じ値の表を 1 つのみ持つページと同じ結果にする
+    for (const { state } of [...many.drawn, ...many.redrawn]) {
+      expect(state).toMatchObject({
+        sort: { key: "value", direction: "desc" },
+        filters: { kind: ["数値"] },
+        hidden: ["note"],
+        pinned: ["name", "kind"],
+      });
+    }
+    for (const table of indexes(MANY_TABLE_COUNT)) {
+      const single = await restoreMany([table]);
+      const label = `${String(table + 1)} 個目の表`;
+      expect(many.drawn[table], label).toEqual(single.drawn[0]);
+      expect(many.redrawn[table], label).toEqual(single.redrawn[0]);
+    }
+  });
+});
+
+/** 描く処理とその間の代入による描き直しを終えるまで待つ */
+const settleDraws = async (): Promise<void> => {
+  for (let turn = 0; turn < 2; turn += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+};
+
+/** 更新日の見出しを押す */
+const pressUpdatedSort = (element: Element): void => {
+  find({
+    type: HTMLButtonElement,
+    root: headOf({ element, key: "updated" }),
+    selector: ".mdmark-sort",
+  }).click();
+};
+
+/** 正常系の 5 行を、更新日の降順に並べたキー */
+const KEYS_BY_UPDATED = ["R2", "R5", "R1", "R3", "R4"];
+
+// まとめて描く間にほかの要素を取り除く・代入し直しても、残りの要素を描き終える（正常系（描く途中でほかの表を変える））
+test("test_normal_when_other_elements_changed_while_rendering", async () => {
+  // 準備
+  const [a, b, c, d] = itemsOf({
+    list: [
+      await placeTable(),
+      await placeTable(),
+      await placeTable(),
+      await placeTable(),
+    ],
+    count: 4,
+  });
+  const parent = defined(b.parentElement ?? undefined);
+  const clicks = [a, b, c, d].map((element) => {
+    const keys: string[] = [];
+    element.addEventListener("mdmark-row-click", (event) => {
+      keys.push(event.detail.key);
+    });
+    return keys;
+  });
+  const renderedKeys: string[] = [];
+  let changed = false;
+  const reassigned = [
+    {
+      key: "N1",
+      values: {
+        title: "新しい行",
+        state: "完了",
+        owner: "田中",
+        updated: "2026-11-30",
+      },
+    },
+  ];
+  // 実行
+  a.columns = columns({
+    state: {
+      render: ({ value }) => {
+        if (!changed) {
+          changed = true;
+          b.remove();
+          c.rows = reassigned;
+        }
+        return String(value);
+      },
+    },
+  });
+  b.columns = columns();
+  c.columns = columns({
+    owner: {
+      render: ({ value, row }) => {
+        renderedKeys.push(row.key);
+        return String(value);
+      },
+    },
+  });
+  d.columns = columns();
+  for (const element of [a, b, c, d]) {
+    element.features = features();
+    element.rows = rows();
+  }
+  await settleDraws();
+  // 検証
+  expect(changed).toBe(true);
+  expect(shownKeys(a)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
+  expect(shownKeys(d)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
+  expect(shownKeys(c)).toEqual(["N1"]);
+  expect([...new Set(renderedKeys)]).toEqual(["N1"]);
+  expect(b.querySelector("table")).toBeNull();
+  // 実行: 取り除いた要素をページへ戻し、行を押す
+  parent.prepend(b);
+  await settleDraws();
+  cellOf({ element: b, rowKey: "R3", columnKey: "owner" }).click();
+  // 検証
+  expect(shownKeys(b)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
+  expect(clicks).toEqual([[], ["R3"], [], []]);
+});
+
+// 一部の要素を描く処理が例外を投げても、ほかの要素を描き終え、例外を通知する（異常系（一部の表の描画が失敗する））
+test("test_error_when_some_elements_fail", async () => {
+  // 準備
+  const elements = itemsOf({
+    list: [
+      await placeTable(),
+      await placeTable(),
+      await placeTable(),
+      await placeTable(),
+    ],
+    count: 4,
+  });
+  const [first, second, third, fourth] = elements;
+  for (const element of elements) {
+    element.columns = columns();
+    element.rows = rows();
+    element.features = features();
+  }
+  await settleDraws();
+  for (const element of elements) {
+    expect(shownKeys(element)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
+  }
+  const errors: unknown[] = [];
+  const onError = (event: ErrorEvent): void => {
+    // ブラウザが送信する ResizeObserver の知らせは、投げた値を持たない
+    if (event.error instanceof Error) {
+      errors.push(event.error);
+    }
+    event.preventDefault();
+  };
+  /** 1 行目の担当を `ownerOf` の値にした 5 行 */
+  const rowsWithOwner = (ownerOf: () => string): MdmarkTableRow[] =>
+    rows().map((row) =>
+      row.key === "R1"
+        ? {
+            ...row,
+            values: Object.defineProperty({ ...row.values }, "owner", {
+              get: ownerOf,
+              enumerable: true,
+            }),
+          }
+        : row,
+    );
+  const checkError = new Error("指定の確認での失敗");
+  const drawError = new Error("表を描く処理での失敗");
+  let reads = 0;
+  window.addEventListener("error", onError);
+  try {
+    // 実行
+    first.rows = rowsWithOwner(() => "田中");
+    second.rows = rowsWithOwner(() => {
+      throw checkError;
+    });
+    third.rows = rowsWithOwner(() => "田中");
+    fourth.rows = rowsWithOwner(() => {
+      reads += 1;
+      if (reads > 1) {
+        throw drawError;
+      }
+      return "佐藤";
+    });
+    await settleDraws();
+  } finally {
+    window.removeEventListener("error", onError);
+  }
+  // 検証: 失敗していない要素
+  for (const element of [first, third]) {
+    expect(shownKeys(element)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
+    expect(
+      cellOf({ element, rowKey: "R1", columnKey: "owner" }).textContent.trim(),
+    ).toBe("田中");
+    pressUpdatedSort(element);
+    expect(shownKeys(element)).toEqual(KEYS_BY_UPDATED);
+  }
+  // 検証: 失敗した要素
+  expect([second, fourth].map((element) => element.childElementCount)).toEqual([
+    0, 0,
+  ]);
+  expect(errors).toHaveLength(2);
+  expect(errors).toEqual(expect.arrayContaining([checkError, drawError]));
+  // 実行・検証: 正しい行を代入し直す
+  second.rows = rows();
+  fourth.rows = rows();
+  await settleDraws();
+  for (const element of [second, fourth]) {
+    expect(shownKeys(element)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
+    pressUpdatedSort(element);
+    expect(shownKeys(element)).toEqual(KEYS_BY_UPDATED);
+  }
 });
