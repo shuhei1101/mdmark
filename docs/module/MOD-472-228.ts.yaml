@@ -571,7 +571,7 @@ functions:
         mock: なし
         expected: 付けた直後は `上期`・`下期` の `colSpan` が 1、表示した後は 2
     refs:
-      - IF-472-35#constraints[列の表示の通知]
+      - IF-472-35#flows[正常系（列の表示を通知する）]
       - MOD-472-218#functions[computeTotal]
       - MOD-472-218#functions[tableToTsv]
       - MOD-583-17#functions[rowIdFromHash]

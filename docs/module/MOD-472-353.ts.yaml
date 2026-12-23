@@ -231,15 +231,7 @@ functions:
         mock: なし
         expected: '`fold` の `title` が `詳細`'
     refs:
-      - IF-472-45#constraints[描き換えるブロック]
-      - IF-472-45#constraints[マーカー]
-      - IF-472-45#constraints[描かないブロック]
-      - IF-472-45#constraints[行の詳細]
-      - IF-472-45#constraints[ステップ]
-      - IF-472-45#constraints[ファイルツリー]
-      - IF-472-45#constraints[縦に並べる範囲]
-      - IF-472-45#constraints[図と表の番号]
-      - IF-472-45#constraints[部品のオン・オフ]
+      - IF-472-45#constraints
     status: planned
     callees:
       - MOD-472-285#functions[parseTree]

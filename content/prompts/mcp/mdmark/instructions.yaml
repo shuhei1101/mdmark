@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v8.4.0/schemas/prompt.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.4.0/schemas/prompt.schema.yaml
 id: mcp/mdmark/instructions
 name: mdmark の MCP の instructions
 description: mdmark の MCP サーバーを使用する場面と順序を、接続したセッションに伝える
