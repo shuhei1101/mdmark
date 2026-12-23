@@ -37,7 +37,7 @@ npx github:shuhei1101/mdmark#v{バージョン} serve
 ```
 
 `{バージョン}` は使用するバージョンの `{MAJOR}.{MINOR}.{PATCH}`です。
-初回の起動は依存を取るため、待ちます。
+初回の起動は依存を取るため、待ってください。
 起動のコマンドは、バージョンをまたいで変わりません。
 
 待ち受けると、接続先の URL を標準出力に 1 行出し、端末を開いたまま動き続けます。
@@ -113,7 +113,7 @@ MDMARK_PORT=18782 npx github:shuhei1101/mdmark#v{バージョン} serve
 PowerShell では、先に `$env:MDMARK_PORT = "18782"` を実行してください。
 `/mdmark:global-setup` で起動するときは、`settings.json` の `env` だけを変えてセッションをもう一度開き、もう一度呼んでください。
 unit と tmux のセッションへは、その値を指定してください。
-`~/.claude/settings.json` を変えた後は、セッションをもう一度開きます。
+`~/.claude/settings.json` を変えた後は、セッションをもう一度開いてください。
 
 `MDMARK_PORT` は 1〜65535 の整数です。
 整数でない値を指定すると、`serve` は待ち受けずに終了コード 1 で終わります。
@@ -146,7 +146,7 @@ tmux kill-session -t =mdmark-mcp
 ## 反映
 
 起動した常駐サーバーに、MCP のツールの呼び出しが届きます。
-起動する前に開いたセッションは、`/mcp` でもう一度接続した後からです。
+起動する前に開いたセッションには、`/mcp` でもう一度接続した後から届きます。
 
 ## 確認
 
@@ -156,11 +156,11 @@ tmux kill-session -t =mdmark-mcp
 
 #### MCP サーバーがつながっている
 
-セッションで `/mcp` を開きます。
+セッションで `/mcp` を開いてください。
 `plugin:mdmark:mdmark` がつながっていて、ツールが並びます（[MCP](../MCP.mark.md)）。
 
 ## 元に戻す
 
 `systemctl --user disable --now mdmark-mcp`・`tmux kill-session -t =mdmark-mcp`・`Ctrl+C` のどれかで常駐サーバーを止めてください。
 プラグインは入ったまま残ります。
-削除するには [プラグインを入れる](./プラグインを入れる.mark.md) の「元に戻す」です。
+削除するには、[プラグインを入れる](./プラグインを入れる.mark.md) の「元に戻す」を参照してください。

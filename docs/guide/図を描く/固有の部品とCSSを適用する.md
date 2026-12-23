@@ -61,7 +61,7 @@ const extension = {
 export default extension;
 ```
 
-JavaScript は変換せずにそのまま配ります。
+JavaScript は変換せずにそのまま配ってください。
 `draw` の `value.definition` は、マーカーの範囲に配置した `json` のコードブロックを読み込んだ値です。
 構造を確認したいときは、拡張に `schema` を指定してください（[拡張を登録する](../カスタマイズ/拡張を登録する.md)）。
 
@@ -195,4 +195,4 @@ getComputedStyle(document.querySelector(".team-milestones")).borderTopWidth
 ## 元に戻す
 
 `registerExtension` の呼び出しと `<link>`（書き出すときは設定の `theme`・`extensions`）を削除してください。
-配った JavaScript と CSS のファイルは別に削除します。
+配った JavaScript と CSS のファイルは別に削除してください。

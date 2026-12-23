@@ -90,7 +90,7 @@ export async function draw({ slot, value }) {
 
 拡張のマーカーの範囲に配置した `json` のコードブロックを `value.definition` で受け取り、その値をビューに指定します。
 `slot` はマーカーの場所の要素です。
-`import` の URL は、文書を描くページが配布物を読み込んだタグと同じにします。
+`import` の URL は、文書を描くページが配布物を読み込んだタグと同じにしてください。
 `draw` が `mountView` の `Promise` を待つと、`mount` はマーカーの場所を描き終えたものとして扱います。
 `mount` の `update` と `destroy` でマーカーの場所を片付けるときは、その中のビューの `destroy` も行います。
 
@@ -219,7 +219,7 @@ const mermaid = await load("mermaid");
 mdmark.setPartModuleLoader({ name: "mermaid", loader: () => Promise.resolve(mermaid) });
 ```
 
-埋める mermaid は、利用側のビルド（esbuild・Vite など）で npm の `mermaid` を 1 つの ES モジュールにまとめたものにします。
+埋める mermaid は、利用側のビルド（esbuild・Vite など）で npm の `mermaid` を 1 つの ES モジュールにまとめたものにしてください。
 jsDelivr の `mermaid.esm.min.mjs` は分割したファイルを読み込むため、そのまま埋めても読み込めません。
 
 ## 反映
