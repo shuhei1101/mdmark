@@ -198,6 +198,41 @@ states:
     args:
       - name: kind
         value: gantt
+  - name: GanttLineBreaks
+    description: タスク名と section の見出しに改行を持つガントチャート。どちらも改行の位置を空白にした 1 行で、行の高さは変わらない
+    args:
+      - name: kind
+        value: gantt
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）の `gantt`
+  - name: TimelineLineBreaks
+    description: 期間と出来事に改行を持つタイムライン。どちらも 2 行で、期間の行は最も行数の多い期間の高さにそろい、出来事は自分の行数の高さになって、下の出来事が重ならない。section の見出しは改行の位置を空白にした 1 行で出す
+    args:
+      - name: kind
+        value: timeline
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）の `timeline`
+  - name: GitGraphLineBreaks
+    description: commit の `id:`・`tag:` とブランチの名前に改行を持つ Git グラフ。丸の下の文字が 2 行で、下のブランチの線と重ならないように線の間隔が広がる。タグとブランチの名前は、改行の位置を空白にして出す
+    args:
+      - name: kind
+        value: gitGraph
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）の `gitGraph`
+  - name: JourneyLineBreaks
+    description: タスク名・section の見出し・人の名前に改行を持つジャーニー。タスク名が 2 行で、その下の人の丸が重ならず、図の高さが行数の分だけ広がる。見出しと凡例の人の名前は、改行の位置を空白にした 1 行で出す
+    args:
+      - name: kind
+        value: journey
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）の `journey`
+  - name: BlockLineBreaks
+    description: ブロックの名前と線のラベルに改行を持つブロック図。どちらも 2 行で、同じ行のブロックは最も行数の多いブロックの高さにそろい、下の行のブロックに重ならない
+    args:
+      - name: kind
+        value: block
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）の `block-beta`
 uses:
   - component: CMP-472-5#
     how: 項目のノードと押せる要素・説明のマーカー・強調の薄い表示・グループの開閉と中へ入るボタン・戻るボタンと Esc。入れ子の自動配置・ドラッグは使用しない

@@ -1983,6 +1983,27 @@ states:
         value: id
       - name: example
         value: '{"heading":"設定の見本","tabs":[{"name":"最小"},{"name":"エイリアス"}],"active":0,"hidden":true}'
+  - name: TreeTypes
+    description: '`bool`・`string`・`array`・`object` の型を 1 行ずつ持ち、`features.html`（`string`）の行を選んだ。4 つのバッジの色が互いに違い、選んだ行でも、どのテーマの明るい配色と暗い配色でも、文字と面のコントラストが 4.5:1 以上'
+    args:
+      - name: kind
+        value: data
+      - name: columns
+        value: '["キー","型","必須","既定","説明"]'
+      - name: rows
+        value: '[["features.table","bool","✓","true","表の機能のオン・オフ"],["features.html","string","","","埋め込んだ HTML の名前"],["aliases","array","","","エイリアスの元の行"],["theme","object","","","テーマの設定"]]'
+      - name: tree
+        value: '0'
+      - name: treeType
+        value: '1'
+      - name: treeRequired
+        value: '2'
+      - name: treeDefault
+        value: '3'
+      - name: selectedPath
+        value: features.html
+    notes:
+      確認: '`Tree`・`TreeFiltered`・`PrintTreeFiltered` も、同じく axe の `color-contrast` の違反が無いことを確認する'
 lead: Markdown の表を囲み、多段の見出し・行見出し・縦に結合したセルを描き、種類と `+機能`・`-機能` で決定した並べ替え・ピン止め・絞り込みのボタンと、絞り込みのドロワーを付ける。見出し行は面の色で分け、どの種類の表も、表がスクロールする場所（ページか、表を囲む縦にスクロールする区画）に残っている間はスクロールしてもその上端に留め、集計の行をその下端に留める。列ごとに中身の量から折り返すかと列の幅を決め、全ての列の最小の幅が収まらない表は表の中で横にスクロールさせる。
 args:
   - name: kind
@@ -2706,7 +2727,7 @@ notes:
 
     キーのセルは `<td class="mdmark-tree-key"><span class="mdmark-tree-cell">` に、深さの数の `mdmark-tree-guide`（選んだ範囲は `is-active`）・子を持つ行は `<button class="mdmark-tree-toggle" aria-expanded aria-label>`、持たない行は `mdmark-tree-spacer`・`<span class="mdmark-tree-name" tabindex="0">`・`mdmark-tree-array`・`mdmark-tree-required`・`<button class="mdmark-tree-copy" aria-label="全体のパスをコピー">` を並べる。
 
-    型は `mdmark-type-badge`（`data-type`）か `mdmark-type-chip`、既定は `mdmark-tree-default`、絞り込みで該当した単語は `mark.mdmark-tree-hit`。
+    型は `mdmark-type-badge`（`data-type`）か `mdmark-type-chip`（バッジの色は補足『型のバッジの色』）、既定は `mdmark-tree-default`、絞り込みで該当した単語は `mark.mdmark-tree-hit`。
 
     見本を結んだ表は `<div class="mdmark-tree-bar"><button class="mdmark-tree-example-toggle" aria-expanded aria-controls>`と、`<div class="mdmark-tree-layout">`（隠したとき `is-example-hidden`）の中に表と `<aside class="mdmark-tree-example">` を配置し、見本の行は `<span class="mdmark-yaml-line" data-path>`（表で選んだ行と同じパスは `is-linked`）。
 
@@ -2819,6 +2840,19 @@ notes:
     `<<` で横に結合した本文のセルは、`render` が `body` の HTML に入れる。結合元のセルが `colspan`、続くセルが `data-merge="left"`・`hidden` と結合元と同じ値を持つ。
     `mount` は、`hiddenColumns` か `order` が変わるたびに、横に結合する範囲を表示している列の並びで結合し直す。決まりはインターフェース定義『文書を描く』の制約「横に結合したセルと列の表示・並び」に従う。
     引数の `rows` は横の結合を表さないため、状態は持たない
+  型のバッジの色: |-
+    `data-type` ごとに、色のプリセットの文字の色（`--mdmark-color-accent-{色}-text`）と不透明な面の色（`--mdmark-color-accent-{色}-bg`）を組で使用する。
+
+    | `data-type` | 色の名前 |
+    | --- | --- |
+    | `bool` | `green` |
+    | `string` | `yellow` |
+    | `array` | `purple` |
+    | `object` | `blue` |
+
+    ほかの型のバッジは、今のまま色を付けない。
+    面が不透明のため、選択中の行などの下に重なる色で、文字と面のコントラストは変わらない。
+    グラフの系列の色（`--mdmark-color-series-*`）は使用しない
 tags:
   - name: topic:テーブル
     main: true
