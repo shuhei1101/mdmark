@@ -1,5 +1,3 @@
-import { AXIS_GRID_LINE_BREAKS } from "./map.ts";
-
 /** 改行する文字と空白にする文字の全てに改行を持つ構成図（ノードの名前は 5 通りの改行の記載） */
 const FLOWCHART = `flowchart TB
   subgraph g["枠名の一<br>枠名の二"]
@@ -133,6 +131,21 @@ const MINDMAP = `mindmap
     ほかの項目
 `;
 
+/** タスク名・section の見出し・title に改行を持つガントチャート */
+const GANTT = `gantt
+  title 図名の一<br>図名の二
+  dateFormat YYYY-MM-DD
+  section 節名の一<br>節名の二
+    作業の一<br>作業の二 :2026-11-02, 3d
+`;
+
+/** タスク名・section の見出し・人の名前・title に改行を持つジャーニー */
+const JOURNEY = `journey
+  title 図名の一<br>図名の二
+  section 節名の一<br>節名の二
+    仕事の一<br>仕事の二: 3: 担当の一<br>担当の二
+`;
+
 /** 改行を持つ項目の下に、もう 1 つ出来事を持つタイムライン */
 const TIMELINE = `timeline
   title 図名の一<br>図名の二
@@ -181,10 +194,10 @@ export const MAP_LINE_BREAKS = {
   "c4-deployment": C4_DEPLOYMENT,
   sequence: SEQUENCE,
   mindmap: MINDMAP,
-  gantt: `${AXIS_GRID_LINE_BREAKS.gantt}\n`,
+  gantt: GANTT,
   timeline: TIMELINE,
   gitGraph: GIT_GRAPH,
-  journey: `${AXIS_GRID_LINE_BREAKS.journey}\n`,
+  journey: JOURNEY,
   block: BLOCK,
 } as const;
 

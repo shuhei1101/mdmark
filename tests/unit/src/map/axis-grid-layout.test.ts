@@ -256,3 +256,17 @@ test("test_layout_axis_grid_when_block_line_breaks", async () => {
   expect(a.height).toBe(42);
   expect(present(placed("b")).y - (a.y + a.height)).toBe(52);
 });
+
+// 改行を持つブロックと同じ行のブロック（正常系）
+test("test_layout_axis_grid_when_block_row_line_breaks", async () => {
+  // 準備・実行
+  const { placed } = await layOut({
+    kind: "block",
+    source:
+      'block-beta\n  columns 2\n  a["箱の一<br>箱の二"] b["隣の箱"]\n  c["下の箱"] d["下の隣"]\n  b --> c\n',
+  });
+  // 検証
+  const [a, b, c, d] = ["a", "b", "c", "d"].map((key) => present(placed(key)));
+  expect([a?.height, b?.height]).toEqual([42, 42]);
+  expect([c?.height, d?.height]).toEqual([32, 32]);
+});
