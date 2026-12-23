@@ -1,0 +1,663 @@
+
+> lint
+> biome check .
+
+tmp/work/i.mjs:3:137 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    1 │ import {chromium,devices} from "playwright";
+    2 │ const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();await p.goto("http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?plan=a&data=long");await p.waitForSelector("body[data-ready]");await p.waitForTimeout(800);
+  > 3 │ ...k-diagram-stage`);return k+"\n"+[...s.children].map(e=>e.tagName+"."+(e.getAttribute("class")||"")+"...
+      │                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    4 │ await p.evaluate(()=>{window.__l=[];const t0=performance.now();for(const n of ["scroll","focus","blu...
+    5 │ await p.locator("#git .map-axis-branch.is-truncated").tap();await p.waitForTimeout(500);console.log(JSON.stringify(await p.evaluate(()=>__l)));
+  
+  i Unsafe fix: Use a template literal.
+  
+    1 1 │   import {chromium,devices} from "playwright";
+    2 2 │   const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();await p.goto("http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?plan=a&data=long");await p.waitForSelector("body[data-ready]");await p.waitForTimeout(800);
+    3   │ - ...Selector(`#${k}·.mdmark-diagram-stage`);return·k+"\n"+[...s.children].map(e=>e.tagName+"."+(e.getAtt...
+      3 │ + ...elector(`#${k}·.mdmark-diagram-stage`);return·`${k}\n${[...s.children].map(e=>e.tagName+"."+(e.getAt...
+    4 4 │   ...Selector("#git"),{childList:true,subtree:true})});
+    5 5 │   await p.locator("#git .map-axis-branch.is-truncated").tap();await p.waitForTimeout(500);console.log(JSON.stringify(await p.evaluate(()=>__l)));
+  
+
+tmp/work/i.mjs:3:167 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    1 │ import {chromium,devices} from "playwright";
+    2 │ const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();await p.goto("http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?plan=a&data=long");await p.waitForSelector("body[data-ready]");await p.waitForTimeout(800);
+  > 3 │ ..."+[...s.children].map(e=>e.tagName+"."+(e.getAttribute("class")||"")+" z="+getComputedStyle(e).zInde...
+      │                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    4 │ await p.evaluate(()=>{window.__l=[];const t0=performance.now();for(const n of ["scroll","focus","blu...
+    5 │ await p.locator("#git .map-axis-branch.is-truncated").tap();await p.waitForTimeout(500);console.log(JSON.stringify(await p.evaluate(()=>__l)));
+  
+  i Unsafe fix: Use a template literal.
+  
+    1 1 │   import {chromium,devices} from "playwright";
+    2 2 │   const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();await p.goto("http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?plan=a&data=long");await p.waitForSelector("body[data-ready]");await p.waitForTimeout(800);
+    3   │ - ...n·k+"\n"+[...s.children].map(e=>e.tagName+"."+(e.getAttribute("class")||"")+"·z="+getComputedStyle(e...
+      3 │ + ...ge`);return·k+"\n"+[...s.children].map(e=>`${e.tagName}.${e.getAttribute("class")||""}·z=${getComput...
+    4 4 │   ...Selector("#git"),{childList:true,subtree:true})});
+    5 5 │   await p.locator("#git .map-axis-branch.is-truncated").tap();await p.waitForTimeout(500);console.log(JSON.stringify(await p.evaluate(()=>__l)));
+  
+
+tmp/work/q.mjs:6:182 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    4 │ await p.goto("http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?plan=b");await p.waitForTimeout(3000);
+    5 │ console.log(await p.evaluate(()=>{const f=document.querySelector("#block .map-axis-frame");const t=f.querySelector(".map-axis-frame-title");const c=getComputedStyle(t);return [f.outerHTML.replace(/<svg.*?svg>/g,""),c.whiteSpace,c.overflowWrap,t.offsetWidth,f.querySelector(".map-axis-frame-head").offsetWidth,f.parentElement.className]}));
+  > 6 │ console.log(await p.evaluate(()=>[document.querySelector("#class .map-group").parentElement.className,[...document.querySelector("#class .map-group").parentElement.children].map(e=>e.tagName+"."+(e.className.baseVal??e.className)),document.querySelector("#class .map-group-title").className, document.querySelector("#c4 .mdmark-diagram-label")?.outerHTML]));
+      │                                                                                                                                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ console.log(await p.evaluate(()=>document.querySelector("#class .map-class-ends")?.outerHTML.slice(0,900)));for(const s of ["class","c4","git","block"]) await p.locator("#"+s).screenshot({path:`tmp/work/b-${s}.png`});
+    8 │ await b.close();
+  
+  i Unsafe fix: Use a template literal.
+  
+    4 4 │   await p.goto("http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?plan=b");await p.waitForTimeout(3000);
+    5 5 │   console.log(await p.evaluate(()=>{const f=document.querySelector("#block .map-axis-frame");const t=f.querySelector(".map-axis-frame-title");const c=getComputedStyle(t);return [f.outerHTML.replace(/<svg.*?svg>/g,""),c.whiteSpace,c.overflowWrap,t.offsetWidth,f.querySelector(".map-axis-frame-head").offsetWidth,f.parentElement.className]}));
+    6   │ - console.log(await·p.evaluate(()=>[document.querySelector("#class·.map-group").parentElement.className,[...document.querySelector("#class·.map-group").parentElement.children].map(e=>e.tagName+"."+(e.className.baseVal??e.className)),document.querySelector("#class·.map-group-title").className,·document.querySelector("#c4·.mdmark-diagram-label")?.outerHTML]));
+      6 │ + console.log(await·p.evaluate(()=>[document.querySelector("#class·.map-group").parentElement.className,[...document.querySelector("#class·.map-group").parentElement.children].map(e=>`${e.tagName}.${e.className.baseVal??e.className}`),document.querySelector("#class·.map-group-title").className,·document.querySelector("#c4·.mdmark-diagram-label")?.outerHTML]));
+    7 7 │   console.log(await p.evaluate(()=>document.querySelector("#class .map-class-ends")?.outerHTML.slice(0,900)));for(const s of ["class","c4","git","block"]) await p.locator("#"+s).screenshot({path:`tmp/work/b-${s}.png`});
+    8 8 │   await b.close();
+  
+
+tmp/work/q.mjs:7:170 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    5 │ console.log(await p.evaluate(()=>{const f=document.querySelector("#block .map-axis-frame");const t=f.querySelector(".map-axis-frame-title");const c=getComputedStyle(t);return [f.outerHTML.replace(/<svg.*?svg>/g,""),c.whiteSpace,c.overflowWrap,t.offsetWidth,f.querySelector(".map-axis-frame-head").offsetWidth,f.parentElement.className]}));
+    6 │ console.log(await p.evaluate(()=>[document.querySelector("#class .map-group").parentElement.className,[...document.querySelector("#class .map-group").parentElement.children].map(e=>e.tagName+"."+(e.className.baseVal??e.className)),document.querySelector("#class .map-group-title").className, document.querySelector("#c4 .mdmark-diagram-label")?.outerHTML]));
+  > 7 │ console.log(await p.evaluate(()=>document.querySelector("#class .map-class-ends")?.outerHTML.slice(0,900)));for(const s of ["class","c4","git","block"]) await p.locator("#"+s).screenshot({path:`tmp/work/b-${s}.png`});
+      │                                                                                                                                                                          ^^^^^
+    8 │ await b.close();
+    9 │ 
+  
+  i Unsafe fix: Use a template literal.
+  
+    5 5 │   console.log(await p.evaluate(()=>{const f=document.querySelector("#block .map-axis-frame");const t=f.querySelector(".map-axis-frame-title");const c=getComputedStyle(t);return [f.outerHTML.replace(/<svg.*?svg>/g,""),c.whiteSpace,c.overflowWrap,t.offsetWidth,f.querySelector(".map-axis-frame-head").offsetWidth,f.parentElement.className]}));
+    6 6 │   console.log(await p.evaluate(()=>[document.querySelector("#class .map-group").parentElement.className,[...document.querySelector("#class .map-group").parentElement.children].map(e=>e.tagName+"."+(e.className.baseVal??e.className)),document.querySelector("#class .map-group-title").className, document.querySelector("#c4 .mdmark-diagram-label")?.outerHTML]));
+    7   │ - console.log(await·p.evaluate(()=>document.querySelector("#class·.map-class-ends")?.outerHTML.slice(0,900)));for(const·s·of·["class","c4","git","block"])·await·p.locator("#"+s).screenshot({path:`tmp/work/b-${s}.png`});
+      7 │ + console.log(await·p.evaluate(()=>document.querySelector("#class·.map-class-ends")?.outerHTML.slice(0,900)));for(const·s·of·["class","c4","git","block"])·await·p.locator(`#${s}`).screenshot({path:`tmp/work/b-${s}.png`});
+    8 8 │   await b.close();
+    9 9 │   
+  
+
+tmp/work/t.mjs:6:230 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    4 │ const open=async(q,o={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...o});const p=await c.newPage();p.on("pageerror",e=>console.log("ERR",q,e.message));await p.goto(U+q);await p.waitForSelector("body[data-ready]");await p.waitForTimeout(700);return p};
+    5 │ for(const q of ["plan=now&data=short","plan=a&data=short&head=row","plan=a&data=short&head=below"]){const p=await open(q);
+  > 6 │ ...is-frame-title");return [k,t.textContent,"枠"+f.offsetWidth,"はみ出し"+Math.round(t.getBoundingClien...
+      │                                             ^^^^^^^^^^^^^^^^^^
+    7 │ // Tab: 画面外から
+    8 │ {const p=await open("plan=a&data=long");for(const k of [".map-axis-tag",".map-axis-branch","#journey .map-axis-frame-title","#gantt .map-axis-frame-title","#timeline .map-axis-frame-title"]){
+  
+  i Unsafe fix: Use a template literal.
+  
+     4  4 │   const open=async(q,o={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...o});const p=await c.newPage();p.on("pageerror",e=>console.log("ERR",q,e.message));await p.goto(U+q);await p.waitForSelector("body[data-ready]");await p.waitForTimeout(700);return p};
+     5  5 │   for(const q of ["plan=now&data=short","plan=a&data=short&head=row","plan=a&data=short&head=below"]){const p=await open(q);
+     6    │ - ...".map-axis-frame-title");return·[k,t.textContent,"枠"+f.offsetWidth,"はみ出し"+Math.round(t.getBound...
+        6 │ + ....map-axis-frame-title");return·[k,t.textContent,`枠${f.offsetWidth}`,"はみ出し"+Math.round(t.getBoun...
+     7  7 │   // Tab: 画面外から
+     8  8 │   {const p=await open("plan=a&data=long");for(const k of [".map-axis-tag",".map-axis-branch","#journey .map-axis-frame-title","#gantt .map-axis-frame-title","#timeline .map-axis-frame-title"]){
+  
+
+tmp/work/t.mjs:6:248 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    4 │ const open=async(q,o={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...o});const p=await c.newPage();p.on("pageerror",e=>console.log("ERR",q,e.message));await p.goto(U+q);await p.waitForSelector("body[data-ready]");await p.waitForTimeout(700);return p};
+    5 │ for(const q of ["plan=now&data=short","plan=a&data=short&head=row","plan=a&data=short&head=below"]){const p=await open(q);
+  > 6 │ ...tWidth,"はみ出し"+Math.round(t.getBoundingClientRect().right-f.getBoundingClientRect().right),t.clas...
+      │           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ // Tab: 画面外から
+    8 │ {const p=await open("plan=a&data=long");for(const k of [".map-axis-tag",".map-axis-branch","#journey .map-axis-frame-title","#gantt .map-axis-frame-title","#timeline .map-axis-frame-title"]){
+  
+  i Unsafe fix: Use a template literal.
+  
+     4  4 │   const open=async(q,o={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...o});const p=await c.newPage();p.on("pageerror",e=>console.log("ERR",q,e.message));await p.goto(U+q);await p.waitForSelector("body[data-ready]");await p.waitForTimeout(700);return p};
+     5  5 │   for(const q of ["plan=now&data=short","plan=a&data=short&head=row","plan=a&data=short&head=below"]){const p=await open(q);
+     6    │ - ...tle");return·[k,t.textContent,"枠"+f.offsetWidth,"はみ出し"+Math.round(t.getBoundingClientRect().rig...
+        6 │ + ...le");return·[k,t.textContent,"枠"+f.offsetWidth,`はみ出し${Math.round(t.getBoundingClientRect().righ...
+     7  7 │   // Tab: 画面外から
+     8  8 │   {const p=await open("plan=a&data=long");for(const k of [".map-axis-tag",".map-axis-branch","#journey .map-axis-frame-title","#gantt .map-axis-frame-title","#timeline .map-axis-frame-title"]){
+  
+
+tmp/work/t.mjs:6:368 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    4 │ const open=async(q,o={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...o});const p=await c.newPage();p.on("pageerror",e=>console.log("ERR",q,e.message));await p.goto(U+q);await p.waitForSelector("body[data-ready]");await p.waitForTimeout(700);return p};
+    5 │ for(const q of ["plan=now&data=short","plan=a&data=short&head=row","plan=a&data=short&head=below"]){const p=await open(q);
+  > 6 │ ...lassList.contains("is-truncated"),t.offsetWidth+"x"+t.offsetHeight].join(" ")})))));}
+      │                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ // Tab: 画面外から
+    8 │ {const p=await open("plan=a&data=long");for(const k of [".map-axis-tag",".map-axis-branch","#journey .map-axis-frame-title","#gantt .map-axis-frame-title","#timeline .map-axis-frame-title"]){
+  
+  i Unsafe fix: Use a template literal.
+  
+     4  4 │   const open=async(q,o={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...o});const p=await c.newPage();p.on("pageerror",e=>console.log("ERR",q,e.message));await p.goto(U+q);await p.waitForSelector("body[data-ready]");await p.waitForTimeout(700);return p};
+     5  5 │   for(const q of ["plan=now&data=short","plan=a&data=short&head=row","plan=a&data=short&head=below"]){const p=await open(q);
+     6    │ - ...classList.contains("is-truncated"),t.offsetWidth+"x"+t.offsetHeight].join("·")})))));}
+        6 │ + ...).right),t.classList.contains("is-truncated"),`${t.offsetWidth}x${t.offsetHeight}`].join("·")})))));...
+     7  7 │   // Tab: 画面外から
+     8  8 │   {const p=await open("plan=a&data=long");for(const k of [".map-axis-tag",".map-axis-branch","#journey .map-axis-frame-title","#gantt .map-axis-frame-title","#timeline .map-axis-frame-title"]){
+  
+
+tmp/work/t.mjs:11:63 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+     9 │  await p.evaluate(()=>{document.activeElement.blur();scrollTo(0,0)});await p.waitForTimeout(250);
+    10 │  // 直前のフォーカス可能な要素へ画面外のままフォーカスしてから Tab
+  > 11 │  const ok=await p.evaluate(k=>{const e=document.querySelector(k+".is-truncated");const all=[...document.querySelectorAll('a[href],button,[tabindex="0"]')].filter(x=>x.checkVisibility()&&x.tabIndex>=0);const i=all.indexOf(e);all[i-1].focus({preventScroll:true});scrollTo(0,0);return i},k);
+       │                                                               ^^^^^^^^^^^^^^^^^
+    12 │  await p.waitForTimeout(250);await p.keyboard.press("Tab");await p.waitForTimeout(500);
+    13 │  console.log("Tab",k,ok,await p.evaluate(()=>{const t=document.getElementById("mock-tip"),r=t.getBoundingClientRect();return [!t.hidden&&t.style.visibility==="",document.activeElement.className,Math.round(r.top),t.textContent.slice(0,10)].join("|")}));}
+  
+  i Unsafe fix: Use a template literal.
+  
+     9  9 │    await p.evaluate(()=>{document.activeElement.blur();scrollTo(0,0)});await p.waitForTimeout(250);
+    10 10 │    // 直前のフォーカス可能な要素へ画面外のままフォーカスしてから Tab
+    11    │ - ·const·ok=await·p.evaluate(k=>{const·e=document.querySelector(k+".is-truncated");const·all=[...document.querySelectorAll('a[href],button,[tabindex="0"]')].filter(x=>x.checkVisibility()&&x.tabIndex>=0);const·i=all.indexOf(e);all[i-1].focus({preventScroll:true});scrollTo(0,0);return·i},k);
+       11 │ + ·const·ok=await·p.evaluate(k=>{const·e=document.querySelector(`${k}.is-truncated`);const·all=[...document.querySelectorAll('a[href],button,[tabindex="0"]')].filter(x=>x.checkVisibility()&&x.tabIndex>=0);const·i=all.indexOf(e);all[i-1].focus({preventScroll:true});scrollTo(0,0);return·i},k);
+    12 12 │    await p.waitForTimeout(250);await p.keyboard.press("Tab");await p.waitForTimeout(500);
+    13 13 │    console.log("Tab",k,ok,await p.evaluate(()=>{const t=document.getElementById("mock-tip"),r=t.getBoundingClientRect();return [!t.hidden&&t.style.visibility==="",document.activeElement.className,Math.round(r.top),t.textContent.slice(0,10)].join("|")}));}
+  
+
+tmp/work/t.mjs:15:211 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    13 │  console.log("Tab",k,ok,await p.evaluate(()=>{const t=document.getElementById("mock-tip"),r=t.getBoundingClientRect();return [!t.hidden&&t.style.visibility==="",document.activeElement.className,Math.round(r.top),t.textContent.slice(0,10)].join("|")}));}
+    14 │  const y=await p.evaluate(()=>document.getElementById("mock-tip").getBoundingClientRect().top);await...
+  > 15 │ ... .map-axis-frame-title"]){await p.locator(k+".is-truncated").first().tap();const o=[];for(const w of...
+       │                                              ^^^^^^^^^^^^^^^^^
+    16 │  await p.locator("#block h3, #block").first().tap({position:{x:2,y:2}});await p.waitForTimeout(300);console.log("外側",await p.evaluate(()=>document.getElementById("mock-tip").hidden));}
+    17 │ {const p=await open("plan=a&data=long");await p.locator("#git .map-axis-branch.is-truncated").hover();await p.waitForTimeout(200);console.log("hover",await p.evaluate(()=>!document.getElementById("mock-tip").hidden));await p.locator("#git .map-axis-branch.is-truncated").click();await p.waitForTimeout(400);console.log("click",await p.evaluate(()=>!document.getElementById("mock-tip").hidden));}
+  
+  i Unsafe fix: Use a template literal.
+  
+    13 13 │    console.log("Tab",k,ok,await p.evaluate(()=>{const t=document.getElementById("mock-tip"),r=t.getBoundingClientRect();return [!t.hidden&&t.style.visibility==="",document.activeElement.className,Math.round(r.top),t.textContent.slice(0,10)].join("|")}));}
+    14 14 │   ...()=>document.getElementById("mock-tip").hidden));}
+    15    │ - ...meline·.map-axis-frame-title"]){await·p.locator(k+".is-truncated").first().tap();const·o=[];for(cons...
+       15 │ + ...meline·.map-axis-frame-title"]){await·p.locator(`${k}.is-truncated`).first().tap();const·o=[];for(co...
+    16 16 │    await p.locator("#block h3, #block").first().tap({position:{x:2,y:2}});await p.waitForTimeout(300);console.log("外側",await p.evaluate(()=>document.getElementById("mock-tip").hidden));}
+    17 17 │   {const p=await open("plan=a&data=long");await p.locator("#git .map-axis-branch.is-truncated").hover();await p.waitForTimeout(200);console.log("hover",await p.evaluate(()=>!document.getElementById("mock-tip").hidden));await p.locator("#git .map-axis-branch.is-truncated").click();await p.waitForTimeout(400);console.log("click",await p.evaluate(()=>!document.getElementById("mock-tip").hidden));}
+  
+
+tmp/work/i.mjs:2:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This statement must be preceded by a blank line. Add a newline before this statement.
+  
+    1 │ import {chromium,devices} from "playwright";
+  > 2 │ const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();await p.goto("http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?plan=a&data=long");await p.waitForSelector("body[data-ready]");await p.waitForTimeout(800);
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    3 │ console.log(await p.evaluate(()=>["state","c4","timeline"].map(k=>{const s=document.querySelector(`#...
+    4 │ await p.evaluate(()=>{window.__l=[];const t0=performance.now();for(const n of ["scroll","focus","blu...
+  
+  i Safe fix: Organize imports and exports (Biome)
+  
+    1 1 │   import {chromium,devices} from "playwright";
+      2 │ + 
+    2 3 │   const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();await p.goto("http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?plan=a&data=long");await p.waitForSelector("body[data-ready]");await p.waitForTimeout(800);
+    3 4 │   ...in("|").slice(0,160)).join("\n")}).join("\n\n")));
+  
+
+tmp/work/probe.html:7:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a closing tag but instead found the end of the file.
+  
+    5 │ for(const [k,h] of KINDS){const d=document.createElement("div");d.id=k;m.append(d);mount({el:d,markdown:markdownOf({kind:k,amount:amt,title:h}),config:{colorScheme:"light",features:{"side-toc":false,"back-to-top":false}}});}
+    6 │ </script>
+  > 7 │ 
+      │ 
+  
+  i Expected a closing tag here.
+  
+    5 │ for(const [k,h] of KINDS){const d=document.createElement("div");d.id=k;m.append(d);mount({el:d,markdown:markdownOf({kind:k,amount:amt,title:h}),config:{colorScheme:"light",features:{"side-toc":false,"back-to-top":false}}});}
+    6 │ </script>
+  > 7 │ 
+      │ 
+  
+
+tmp/work/probe.html:4:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This statement must be preceded by a blank line. Add a newline before this statement.
+  
+    2 │ <script type=module>
+    3 │ import {mount} from "/dist/index.js"; import {KINDS,markdownOf} from "/docs/mock/refs/1052/assets/samples.js";
+  > 4 │ const amt=new URLSearchParams(location.search).get("a")||"long";
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    5 │ for(const [k,h] of KINDS){const d=document.createElement("div");d.id=k;m.append(d);mount({el:d,markdown:markdownOf({kind:k,amount:amt,title:h}),config:{colorScheme:"light",features:{"side-toc":false,"back-to-top":false}}});}
+    6 │ </script>
+  
+  i Safe fix: Organize imports and exports (Biome)
+  
+    1 1 │   
+    2 2 │   import {mount} from "/dist/index.js"; import {KINDS,markdownOf} from "/docs/mock/refs/1052/assets/samples.js";
+      3 │ + 
+    3 4 │   const amt=new URLSearchParams(location.search).get("a")||"long";
+    4 5 │   for(const [k,h] of KINDS){const d=document.createElement("div");d.id=k;m.append(d);mount({el:d,markdown:markdownOf({kind:k,amount:amt,title:h}),config:{colorScheme:"light",features:{"side-toc":false,"back-to-top":false}}});}
+  
+
+tmp/work/q.mjs:2:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This statement must be preceded by a blank line. Add a newline before this statement.
+  
+    1 │ import {chromium} from "playwright";
+  > 2 │ const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    3 │ p.on("pageerror",e=>console.log("ERR",e.message));
+    4 │ await p.goto("http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?plan=b");await p.waitForTimeout(3000);
+  
+  i Safe fix: Organize imports and exports (Biome)
+  
+    1  1 │   import {chromium} from "playwright";
+       2 │ + 
+    2  3 │   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});
+    3  4 │   p.on("pageerror",e=>console.log("ERR",e.message));
+  
+
+tmp/work/q.mjs format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+    1    │ - import·{chromium}·from·"playwright";
+    2    │ - const·b=await·chromium.launch();const·p=await·b.newPage({viewport:{width:1280,height:900}});
+    3    │ - p.on("pageerror",e=>console.log("ERR",e.message));
+    4    │ - await·p.goto("http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?plan=b");await·p.waitForTimeout(3000);
+    5    │ - console.log(await·p.evaluate(()=>{const·f=document.querySelector("#block·.map-axis-frame");const·t=f.querySelector(".map-axis-frame-title");const·c=getComputedStyle(t);return·[f.outerHTML.replace(/<svg.*?svg>/g,""),c.whiteSpace,c.overflowWrap,t.offsetWidth,f.querySelector(".map-axis-frame-head").offsetWidth,f.parentElement.className]}));
+    6    │ - console.log(await·p.evaluate(()=>[document.querySelector("#class·.map-group").parentElement.className,[...document.querySelector("#class·.map-group").parentElement.children].map(e=>e.tagName+"."+(e.className.baseVal??e.className)),document.querySelector("#class·.map-group-title").className,·document.querySelector("#c4·.mdmark-diagram-label")?.outerHTML]));
+    7    │ - console.log(await·p.evaluate(()=>document.querySelector("#class·.map-class-ends")?.outerHTML.slice(0,900)));for(const·s·of·["class","c4","git","block"])·await·p.locator("#"+s).screenshot({path:`tmp/work/b-${s}.png`});
+       1 │ + import·{·chromium·}·from·"playwright";
+       2 │ + const·b·=·await·chromium.launch();
+       3 │ + const·p·=·await·b.newPage({·viewport:·{·width:·1280,·height:·900·}·});
+       4 │ + p.on("pageerror",·(e)·=>·console.log("ERR",·e.message));
+       5 │ + await·p.goto(
+       6 │ + ··"http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?plan=b",
+       7 │ + );
+       8 │ + await·p.waitForTimeout(3000);
+       9 │ + console.log(
+      10 │ + ··await·p.evaluate(()·=>·{
+      11 │ + ····const·f·=·document.querySelector("#block·.map-axis-frame");
+      12 │ + ····const·t·=·f.querySelector(".map-axis-frame-title");
+      13 │ + ····const·c·=·getComputedStyle(t);
+      14 │ + ····return·[
+      15 │ + ······f.outerHTML.replace(/<svg.*?svg>/g,·""),
+      16 │ + ······c.whiteSpace,
+      17 │ + ······c.overflowWrap,
+      18 │ + ······t.offsetWidth,
+      19 │ + ······f.querySelector(".map-axis-frame-head").offsetWidth,
+      20 │ + ······f.parentElement.className,
+      21 │ + ····];
+      22 │ + ··}),
+      23 │ + );
+      24 │ + console.log(
+      25 │ + ··await·p.evaluate(()·=>·[
+      26 │ + ····document.querySelector("#class·.map-group").parentElement.className,
+      27 │ + ····[...document.querySelector("#class·.map-group").parentElement.children].map(
+      28 │ + ······(e)·=>·e.tagName·+·"."·+·(e.className.baseVal·??·e.className),
+      29 │ + ····),
+      30 │ + ····document.querySelector("#class·.map-group-title").className,
+      31 │ + ····document.querySelector("#c4·.mdmark-diagram-label")?.outerHTML,
+      32 │ + ··]),
+      33 │ + );
+      34 │ + console.log(
+      35 │ + ··await·p.evaluate(()·=>
+      36 │ + ····document.querySelector("#class·.map-class-ends")?.outerHTML.slice(0,·900),
+      37 │ + ··),
+      38 │ + );
+      39 │ + for·(const·s·of·["class",·"c4",·"git",·"block"])
+      40 │ + ··await·p.locator("#"·+·s).screenshot({·path:·`tmp/work/b-${s}.png`·});
+    8 41 │   await b.close();
+    9 42 │   
+  
+
+tmp/work/s.mjs:2:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This statement must be preceded by a blank line. Add a newline before this statement.
+  
+    1 │ import {chromium} from "playwright";
+  > 2 │ const [,,url,out,w="1280",sel]=process.argv;
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    3 │ const b=await chromium.launch();const p=await b.newPage({viewport:{width:+w,height:900}});
+    4 │ p.on("console",m=>console.log(m.type(),m.text().slice(0,200)));p.on("pageerror",e=>console.log("ERR",e.message));
+  
+  i Safe fix: Organize imports and exports (Biome)
+  
+    1 1 │   import {chromium} from "playwright";
+      2 │ + 
+    2 3 │   const [,,url,out,w="1280",sel]=process.argv;
+    3 4 │   const b=await chromium.launch();const p=await b.newPage({viewport:{width:+w,height:900}});
+  
+
+tmp/work/s.mjs format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+    1    │ - import·{chromium}·from·"playwright";
+    2    │ - const·[,,url,out,w="1280",sel]=process.argv;
+    3    │ - const·b=await·chromium.launch();const·p=await·b.newPage({viewport:{width:+w,height:900}});
+    4    │ - p.on("console",m=>console.log(m.type(),m.text().slice(0,200)));p.on("pageerror",e=>console.log("ERR",e.message));
+    5    │ - await·p.goto(url);await·p.waitForTimeout(3500);
+    6    │ - if(sel)·await·p.locator(sel).screenshot({path:out});·else·await·p.screenshot({path:out,fullPage:true});
+       1 │ + import·{·chromium·}·from·"playwright";
+       2 │ + const·[,·,·url,·out,·w·=·"1280",·sel]·=·process.argv;
+       3 │ + const·b·=·await·chromium.launch();
+       4 │ + const·p·=·await·b.newPage({·viewport:·{·width:·+w,·height:·900·}·});
+       5 │ + p.on("console",·(m)·=>·console.log(m.type(),·m.text().slice(0,·200)));
+       6 │ + p.on("pageerror",·(e)·=>·console.log("ERR",·e.message));
+       7 │ + await·p.goto(url);
+       8 │ + await·p.waitForTimeout(3500);
+       9 │ + if·(sel)·await·p.locator(sel).screenshot({·path:·out·});
+      10 │ + else·await·p.screenshot({·path:·out,·fullPage:·true·});
+    7 11 │   await b.close();
+    8 12 │   
+  
+
+tmp/work/shot.mjs:2:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This statement must be preceded by a blank line. Add a newline before this statement.
+  
+    1 │ import {chromium} from "playwright";
+  > 2 │ const [,,url,out,w="1280",sel]=process.argv;
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    3 │ const b=await chromium.launch();const p=await b.newPage({viewport:{width:+w,height:900}});
+    4 │ p.on("console",m=>console.log(m.type(),m.text().slice(0,200)));p.on("pageerror",e=>console.log("ERR",e.message));
+  
+  i Safe fix: Organize imports and exports (Biome)
+  
+    1 1 │   import {chromium} from "playwright";
+      2 │ + 
+    2 3 │   const [,,url,out,w="1280",sel]=process.argv;
+    3 4 │   const b=await chromium.launch();const p=await b.newPage({viewport:{width:+w,height:900}});
+  
+
+tmp/work/shot.mjs format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+    1    │ - import·{chromium}·from·"playwright";
+    2    │ - const·[,,url,out,w="1280",sel]=process.argv;
+    3    │ - const·b=await·chromium.launch();const·p=await·b.newPage({viewport:{width:+w,height:900}});
+    4    │ - p.on("console",m=>console.log(m.type(),m.text().slice(0,200)));p.on("pageerror",e=>console.log("ERR",e.message));
+    5    │ - await·p.goto(url);await·p.waitForTimeout(3500);
+    6    │ - if(sel)·await·p.locator(sel).screenshot({path:out});·else·await·p.screenshot({path:out,fullPage:true});
+       1 │ + import·{·chromium·}·from·"playwright";
+       2 │ + const·[,·,·url,·out,·w·=·"1280",·sel]·=·process.argv;
+       3 │ + const·b·=·await·chromium.launch();
+       4 │ + const·p·=·await·b.newPage({·viewport:·{·width:·+w,·height:·900·}·});
+       5 │ + p.on("console",·(m)·=>·console.log(m.type(),·m.text().slice(0,·200)));
+       6 │ + p.on("pageerror",·(e)·=>·console.log("ERR",·e.message));
+       7 │ + await·p.goto(url);
+       8 │ + await·p.waitForTimeout(3500);
+       9 │ + if·(sel)·await·p.locator(sel).screenshot({·path:·out·});
+      10 │ + else·await·p.screenshot({·path:·out,·fullPage:·true·});
+    7 11 │   await b.close();
+    8 12 │   
+  
+
+tmp/work/t.mjs:2:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This statement must be preceded by a blank line. Add a newline before this statement.
+  
+    1 │ import {chromium} from "playwright";
+  > 2 │ const U="http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?";
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    3 │ const b=await chromium.launch();
+    4 │ const open=async(q,o={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...o});const p=await c.newPage();p.on("pageerror",e=>console.log("ERR",q,e.message));await p.goto(U+q);await p.waitForSelector("body[data-ready]");await p.waitForTimeout(700);return p};
+  
+  i Safe fix: Organize imports and exports (Biome)
+  
+     1  1 │   import {chromium} from "playwright";
+        2 │ + 
+     2  3 │   const U="http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?";
+     3  4 │   const b=await chromium.launch();
+  
+
+tmp/work/t.mjs format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+     1     │ - import·{chromium}·from·"playwright";
+     2     │ - const·U="http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?";
+     3     │ - const·b=await·chromium.launch();
+     4     │ - const·open=async(q,o={})=>{const·c=await·b.newContext({viewport:{width:1280,height:800},...o});const·p=await·c.newPage();p.on("pageerror",e=>console.log("ERR",q,e.message));await·p.goto(U+q);await·p.waitForSelector("body[data-ready]");await·p.waitForTimeout(700);return·p};
+     5     │ - for(const·q·of·["plan=now&data=short","plan=a&data=short&head=row","plan=a&data=short&head=below"]){const·p=await·open(q);
+     6     │ - ....offsetWidth+"x"+t.offsetHeight].join("·")})))));}
+         1 │ + import·{·chromium·}·from·"playwright";
+         2 │ + const·U·=
+         3 │ + ··"http://127.0.0.1:33491/docs/mock/components/map-long-text/index.html?";
+         4 │ + const·b·=·await·chromium.launch();
+         5 │ + const·open·=·async·(q,·o·=·{})·=>·{
+         6 │ + ··const·c·=·await·b.newContext({
+         7 │ + ····viewport:·{·width:·1280,·height:·800·},
+         8 │ + ····...o,
+         9 │ + ··});
+        10 │ + ··const·p·=·await·c.newPage();
+        11 │ + ··p.on("pageerror",·(e)·=>·console.log("ERR",·q,·e.message));
+        12 │ + ··await·p.goto(U·+·q);
+        13 │ + ··await·p.waitForSelector("body[data-ready]");
+        14 │ + ··await·p.waitForTimeout(700);
+        15 │ + ··return·p;
+        16 │ + };
+        17 │ + for·(const·q·of·[
+        18 │ + ··"plan=now&data=short",
+        19 │ + ··"plan=a&data=short&head=row",
+        20 │ + ··"plan=a&data=short&head=below",
+        21 │ + ])·{
+        22 │ + ··const·p·=·await·open(q);
+        23 │ + ··console.log(
+        24 │ + ····q,
+        25 │ + ····JSON.stringify(
+        26 │ + ······await·p.evaluate(()·=>
+        27 │ + ········["journey",·"timeline",·"block"].flatMap((k)·=>
+        28 │ + ··········[...document.querySelectorAll(`#${k}·.map-axis-frame`)].map((f)·=>·{
+        29 │ + ············const·t·=·f.querySelector(".map-axis-frame-title");
+        30 │ + ············return·[
+        31 │ + ··············k,
+        32 │ + ··············t.textContent,
+        33 │ + ··············"枠"·+·f.offsetWidth,
+        34 │ + ··············"はみ出し"·+
+        35 │ + ················Math.round(
+        36 │ + ··················t.getBoundingClientRect().right·-
+        37 │ + ····················f.getBoundingClientRect().right,
+        38 │ + ················),
+        39 │ + ··············t.classList.contains("is-truncated"),
+        40 │ + ··············t.offsetWidth·+·"x"·+·t.offsetHeight,
+        41 │ + ············].join("·");
+        42 │ + ··········}),
+        43 │ + ········),
+        44 │ + ······),
+        45 │ + ····),
+        46 │ + ··);
+        47 │ + }
+     7  48 │   // Tab: 画面外から
+     8     │ - {const·p=await·open("plan=a&data=long");for(const·k·of·[".map-axis-tag",".map-axis-branch","#journey·.map-axis-frame-title","#gantt·.map-axis-frame-title","#timeline·.map-axis-frame-title"]){
+     9     │ - ·await·p.evaluate(()=>{document.activeElement.blur();scrollTo(0,0)});await·p.waitForTimeout(250);
+    10     │ - ·//·直前のフォーカス可能な要素へ画面外のままフォーカスしてから·Tab
+    11     │ - ·const·ok=await·p.evaluate(k=>{const·e=document.querySelector(k+".is-truncated");const·all=[...document.querySelectorAll('a[href],button,[tabindex="0"]')].filter(x=>x.checkVisibility()&&x.tabIndex>=0);const·i=all.indexOf(e);all[i-1].focus({preventScroll:true});scrollTo(0,0);return·i},k);
+    12     │ - ·await·p.waitForTimeout(250);await·p.keyboard.press("Tab");await·p.waitForTimeout(500);
+    13     │ - ·console.log("Tab",k,ok,await·p.evaluate(()=>{const·t=document.getElementById("mock-tip"),r=t.getBoundingClientRect();return·[!t.hidden&&t.style.visibility==="",document.activeElement.className,Math.round(r.top),t.textContent.slice(0,10)].join("|")}));}
+    14     │ - ·const·y=await·p.evaluate(()=>document.getElementById("mock-tip").getBoundingClientRect().top);await...
+    15     │ - ...390,height:844},isMobile:true,hasTouch:true});for(const·k·of·["#git·.map-axis-branch",".map-axis-tag...
+    16     │ - ·await·p.locator("#block·h3,·#block").first().tap({position:{x:2,y:2}});await·p.waitForTimeout(300);console.log("外側",await·p.evaluate(()=>document.getElementById("mock-tip").hidden));}
+    17     │ - {const·p=await·open("plan=a&data=long");await·p.locator("#git·.map-axis-branch.is-truncated").hover();await·p.waitForTimeout(200);console.log("hover",await·p.evaluate(()=>!document.getElementById("mock-tip").hidden));await·p.locator("#git·.map-axis-branch.is-truncated").click();await·p.waitForTimeout(400);console.log("click",await·p.evaluate(()=>!document.getElementById("mock-tip").hidden));}
+        49 │ + {
+        50 │ + ··const·p·=·await·open("plan=a&data=long");
+        51 │ + ··for·(const·k·of·[
+        52 │ + ····".map-axis-tag",
+        53 │ + ····".map-axis-branch",
+        54 │ + ····"#journey·.map-axis-frame-title",
+        55 │ + ····"#gantt·.map-axis-frame-title",
+        56 │ + ····"#timeline·.map-axis-frame-title",
+        57 │ + ··])·{
+        58 │ + ····await·p.evaluate(()·=>·{
+        59 │ + ······document.activeElement.blur();
+        60 │ + ······scrollTo(0,·0);
+        61 │ + ····});
+        62 │ + ····await·p.waitForTimeout(250);
+        63 │ + ····//·直前のフォーカス可能な要素へ画面外のままフォーカスしてから·Tab
+        64 │ + ····const·ok·=·await·p.evaluate((k)·=>·{
+        65 │ + ······const·e·=·document.querySelector(k·+·".is-truncated");
+        66 │ + ······const·all·=·[
+        67 │ + ········...document.querySelectorAll('a[href],button,[tabindex="0"]'),
+        68 │ + ······].filter((x)·=>·x.checkVisibility()·&&·x.tabIndex·>=·0);
+        69 │ + ······const·i·=·all.indexOf(e);
+        70 │ + ······all[i·-·1].focus({·preventScroll:·true·});
+        71 │ + ······scrollTo(0,·0);
+        72 │ + ······return·i;
+        73 │ + ····},·k);
+        74 │ + ····await·p.waitForTimeout(250);
+        75 │ + ····await·p.keyboard.press("Tab");
+        76 │ + ····await·p.waitForTimeout(500);
+        77 │ + ····console.log(
+        78 │ + ······"Tab",
+        79 │ + ······k,
+        80 │ + ······ok,
+        81 │ + ······await·p.evaluate(()·=>·{
+        82 │ + ········const·t·=·document.getElementById("mock-tip"),
+        83 │ + ··········r·=·t.getBoundingClientRect();
+        84 │ + ········return·[
+        85 │ + ··········!t.hidden·&&·t.style.visibility·===·"",
+        86 │ + ··········document.activeElement.className,
+        87 │ + ··········Math.round(r.top),
+        88 │ + ··········t.textContent.slice(0,·10),
+        89 │ + ········].join("|");
+        90 │ + ······}),
+        91 │ + ····);
+        92 │ + ··}
+        93 │ + ··const·y·=·await·p.evaluate(
+        94 │ + ····()·=>·document.getElementById("mock-tip").getBoundingClientRect().top,
+        95 │ + ··);
+        96 │ + ··await·p.mouse.wheel(0,·60);
+        97 │ + ··await·p.waitForTimeout(300);
+        98 │ + ··console.log(
+        99 │ + ····"スクロール追従",
+       100 │ + ····y,
+       101 │ + ····await·p.evaluate(()·=>·[
+       102 │ + ······document.getElementById("mock-tip").hidden,
+       103 │ + ······document.getElementById("mock-tip").getBoundingClientRect().top,
+       104 │ + ····]),
+       105 │ + ··);
+       106 │ + ··await·p.keyboard.press("Escape");
+       107 │ + ··console.log(
+       108 │ + ····"Esc",
+       109 │ + ····await·p.evaluate(()·=>·document.getElementById("mock-tip").hidden),
+       110 │ + ··);
+       111 │ + }
+       112 │ + {
+       113 │ + ··const·p·=·await·open("plan=a&data=long",·{
+       114 │ + ····viewport:·{·width:·390,·height:·844·},
+       115 │ + ····isMobile:·true,
+       116 │ + ····hasTouch:·true,
+       117 │ + ··});
+       118 │ + ··for·(const·k·of·[
+       119 │ + ····"#git·.map-axis-branch",
+       120 │ + ····".map-axis-tag",
+       121 │ + ····"#timeline·.map-axis-frame-title",
+       122 │ + ··])·{
+       123 │ + ····await·p
+       124 │ + ······.locator(k·+·".is-truncated")
+       125 │ + ······.first()
+       126 │ + ······.tap();
+       127 │ + ····const·o·=·[];
+       128 │ + ····for·(const·w·of·[30,·300,·1200])·{
+       129 │ + ······await·p.waitForTimeout(w);
+       130 │ + ······o.push(
+       131 │ + ········await·p.evaluate(()·=>·!document.getElementById("mock-tip").hidden),
+       132 │ + ······);
+       133 │ + ····}
+       134 │ + ····console.log(
+  37 more lines truncated
+  
+
+The number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.
+Diagnostics not shown: 46.
+Checked 1117 files in 9s. No fixes applied.
+Found 31 errors.
+Found 3 warnings.
+Found 32 infos.
+check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+  
+
+
+> lint:eslint
+> node scripts/eslint.ts
+
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-map-diagram-display-and-comment-close/tests/unit/src/comments/bubble.browser.test.ts
+  425:10  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  436:12  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  437:12  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  450:3   error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  476:3   error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  478:10  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-map-diagram-display-and-comment-close/tests/unit/src/comments/outside-press.browser.test.ts
+  77:9  error  Unsafe assignment of an error typed value                                         @typescript-eslint/no-unsafe-assignment
+  97:5  error  Unsafe argument of type error typed assigned to a parameter of type `() => void`  @typescript-eslint/no-unsafe-argument
+  97:5  error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-map-diagram-display-and-comment-close/tests/unit/src/map/axis-grid-layout.test.ts
+  313:50  error  Unsafe return of a value of type error  @typescript-eslint/no-unsafe-return
+  314:49  error  Unsafe return of a value of type error  @typescript-eslint/no-unsafe-return
+  364:41  error  Unsafe return of a value of type error  @typescript-eslint/no-unsafe-return
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-map-diagram-display-and-comment-close/tests/unit/src/map/axis-grid.test.ts
+  438:39  error  Unsafe return of a value of type error  @typescript-eslint/no-unsafe-return
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-map-diagram-display-and-comment-close/tests/unit/src/shared/quoted-text.logic.test.ts
+  10:9   error  Unsafe assignment of an `any` value                                                                                         @typescript-eslint/no-unsafe-assignment
+  13:5   error  Unsafe argument of type `any` assigned to a parameter of type `(value: string, index: number, array: string[]) => unknown`  @typescript-eslint/no-unsafe-argument
+  26:9   error  Unsafe assignment of an `any` value                                                                                         @typescript-eslint/no-unsafe-assignment
+  28:44  error  Unsafe argument of type `any` assigned to a parameter of type `(value: string, index: number, array: string[]) => unknown`  @typescript-eslint/no-unsafe-argument
+  36:9   error  Unsafe assignment of an `any` value                                                                                         @typescript-eslint/no-unsafe-assignment
+  38:44  error  Unsafe argument of type `any` assigned to a parameter of type `(value: string, index: number, array: string[]) => unknown`  @typescript-eslint/no-unsafe-argument
+
+✖ 19 problems (19 errors, 0 warnings)
+
+
+> typecheck
+> tsc --noEmit
+
+tests/unit/src/comments/bubble.browser.test.ts(71,5): error TS2353: Object literal may only specify known properties, and 'confirmDiscard' does not exist in type '{ bubble: HTMLElement; store: MdmarkCommentStore; docId: string; isActive: () => boolean; onUpdated: (args: { id: string; body: string; }) => void; onRemoved: (id: string) => boolean; closeOnEvent?: boolean; }'.
+tests/unit/src/comments/bubble.browser.test.ts(425,18): error TS2339: Property 'state' does not exist on type '{ cancel: () => boolean; }'.
+tests/unit/src/comments/bubble.browser.test.ts(436,20): error TS2339: Property 'state' does not exist on type '{ cancel: () => boolean; }'.
+tests/unit/src/comments/bubble.browser.test.ts(437,20): error TS2339: Property 'canLeave' does not exist on type '{ cancel: () => boolean; }'.
+tests/unit/src/comments/bubble.browser.test.ts(450,11): error TS2339: Property 'sync' does not exist on type '{ cancel: () => boolean; }'.
+tests/unit/src/comments/bubble.browser.test.ts(476,11): error TS2339: Property 'sync' does not exist on type '{ cancel: () => boolean; }'.
+tests/unit/src/comments/bubble.browser.test.ts(478,18): error TS2339: Property 'state' does not exist on type '{ cancel: () => boolean; }'.
+tests/unit/src/comments/outside-press.browser.test.ts(2,42): error TS2307: Cannot find module '../../../../src/comments/outside-press.ts' or its corresponding type declarations.
+tests/unit/src/map/axis-grid-layout.test.ts(313,33): error TS2339: Property 'titleLines' does not exist on type 'AxisGridFrame'.
+tests/unit/src/map/axis-grid-layout.test.ts(314,32): error TS2339: Property 'titleLines' does not exist on type 'AxisGridFrame'.
+tests/unit/src/map/axis-grid-layout.test.ts(364,30): error TS2339: Property 'head' does not exist on type 'AxisGridWire'.
+tests/unit/src/map/axis-grid.test.ts(438,28): error TS2339: Property 'head' does not exist on type 'AxisGridLink'.
+tests/unit/src/map/map.part.test.ts(3979,7): error TS2353: Object literal may only specify known properties, and 'truncated' does not exist in type 'MapAxisGridArgs'.
+tests/unit/src/map/map.part.test.ts(3987,7): error TS2353: Object literal may only specify known properties, and 'truncated' does not exist in type 'MapAxisGridArgs'.
+tests/unit/src/shared/quoted-text.logic.test.ts(5,10): error TS2307: Cannot find module '../../../../src/shared/quoted-text.logic.ts' or its corresponding type declarations.
+
+> mdmark-vscode@0.4.3 typecheck
+> tsc --noEmit
+
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+All checks passed!
+137 files already formatted
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+設計書の検証: 違反なし
+exit 1
