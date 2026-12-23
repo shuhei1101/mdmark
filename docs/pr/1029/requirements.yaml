@@ -5,5 +5,11 @@ scope_out:
   - item: docs/guide/files.yml・docs/pr/files.yml の「ときに参照する」を「際に参照する」に統一する
     reason: 全ての行が 1 文で記載済みで、起点 Issue の要望に含まれない。project-index.yaml の案内も、ガイドの行の「〜ときに参照する」で該当ページを選ぶよう伝えているため対応しない
     plan: none
+  - item: docs/agent-flow/ の 2 件の summary と、対応する plugin/skills/ の SKILL.md の description を 1 文にする
+    reason: テンプレート template-agent-flow の summary と異なるが、起点 Issue の要望に含まれない
+    plan: '#1030'
+  - item: 管理用の YAML の description を 40〜120 字にし、Issue 番号の記載を除く
+    reason: 規約『タグと用語の登録』（dev-tag-term-registration）の description-03 と異なるが、起点 Issue の要望に含まれない
+    plan: '#1031'
 use_cases: []
 docs: []
