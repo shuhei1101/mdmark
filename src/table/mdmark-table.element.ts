@@ -1,3 +1,7 @@
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../shared/layout-steps.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import {
   applyCellRenderers,
@@ -24,10 +28,11 @@ import {
   toTableOptions,
 } from "./mdmark-table.logic.ts";
 import {
-  attachTables,
+  attachTablesSteps,
   captureTableState,
+  currentPageOf,
   replaceTableRows,
-  restoreTableState,
+  restoreTableStateSteps,
   type TableState,
 } from "./table.interact.ts";
 import { DEFAULT_TABLE_PIN_MODE } from "./table.logic.ts";
@@ -37,7 +42,7 @@ import {
   type TableOptions,
 } from "./table.part.ts";
 import { attachTablePrint } from "./table-print.interact.ts";
-import { attachStickyRows } from "./table-sticky.interact.ts";
+import { attachStickyRowsSteps } from "./table-sticky.interact.ts";
 
 export type { MdmarkTableCellEditDetail };
 
@@ -90,6 +95,44 @@ const BaseElement: typeof HTMLElement =
     ? emptyBase
     : HTMLElement;
 
+/** 描画を予約した要素（予約した順） */
+const reserved = new Set<MdmarkTableElement>();
+
+/** 例外を投げた要素の処理だけを終え、例外を記録する */
+const guarded = function* ({
+  element,
+  failures,
+}: {
+  element: MdmarkTableElement;
+  failures: unknown[];
+}): LayoutSteps<void> {
+  try {
+    yield* element.renderNow();
+  } catch (error) {
+    element.discard();
+    failures.push(error);
+  }
+};
+
+/** 予約した全ての要素をまとめて描き、描く処理が投げた例外を `window` の `error` イベントで通知する */
+const renderReserved = (): void => {
+  const elements = [...reserved];
+  reserved.clear();
+  const failures: unknown[] = [];
+  runLayoutSteps(elements.map((element) => guarded({ element, failures })));
+  for (const error of failures) {
+    reportError(error);
+  }
+};
+
+/** 次のマイクロタスクでまとめて描く要素に加える */
+const reserveRender = (element: MdmarkTableElement): void => {
+  if (reserved.size === 0) {
+    queueMicrotask(renderReserved);
+  }
+  reserved.add(element);
+};
+
 /** 列の定義と行のデータを代入すると、次のマイクロタスクで表か通知ブロックを描くカスタム要素 */
 export class MdmarkTableElement extends BaseElement {
   #columns: MdmarkTableColumn[] | undefined;
@@ -108,6 +151,10 @@ export class MdmarkTableElement extends BaseElement {
   #totalRows: number | undefined;
   /** 前の描画の後に、行と全体の件数のほかを代入したか（アプリが行を処理する表で、行だけを置き換えるかの判定に使用する） */
   #structureChanged = true;
+  /** 描いている途中でページから外れたか */
+  #left = false;
+  /** 描いている途中の、適用している `state`（描く処理が例外を投げたら、次の描画のために戻す） */
+  #renderingState: MdmarkTableState | undefined;
 
   /** 並べ替え・絞り込み・ページ分けの担当（既定 `element`）。`app` は、アプリが処理した 1 ページ分の行を `rows` に、全てのページの行の数を `totalRows` に指定する */
   get rowProcessing(): MdmarkTableRowProcessing | undefined {
@@ -220,8 +267,9 @@ export class MdmarkTableElement extends BaseElement {
   /** 操作を解除する（要素の中身とプロパティは残す） */
   disconnectedCallback(): void {
     this.#structureChanged = true;
+    this.#left = true;
+    // 描いている途中で外れた場合に、続けて付けた操作も解除できるよう、解除する関数は残す（2 回呼んでも 1 回だけ解除する）
     this.#detach?.();
-    this.#detach = undefined;
   }
 
   /** 次の描画で表を作り直すことにして、描画を予約する */
@@ -236,9 +284,7 @@ export class MdmarkTableElement extends BaseElement {
       return;
     }
     this.#pending = true;
-    queueMicrotask(() => {
-      this.renderNow();
-    });
+    reserveRender(this);
   }
 
   /** 描いた後に当てる状態。代入した `state` があれば内部の状態にし、無ければ描いていた表の状態を記録する（`pageSize` を指定し直したときは 1 ページ目にする）。描いていた表から記録したときは、そのページを `previousPage` に添える */
@@ -272,9 +318,31 @@ export class MdmarkTableElement extends BaseElement {
     };
   }
 
-  /** 指定を確認して、表か通知ブロックを描く */
-  renderNow(): void {
+  /** 描く処理が例外を投げた後に、付けた操作を解除して中を空にし、適用していた `state` を次の描画に残す */
+  discard(): void {
+    this.#detach?.();
+    this.#detach = undefined;
+    this.#structureChanged = true;
+    this.replaceChildren();
+    // 描く間に代入された値があれば、その値を優先する
+    this.#assignedState ??= this.#renderingState;
+    this.#renderingState = undefined;
+  }
+
+  /** ほかの要素を描く間に、代入し直されたか、ページから外れたか（描かずに終え、次の描画に任せる） */
+  #isSuperseded(): boolean {
+    return this.#pending || !this.isConnected;
+  }
+
+  /** 描いている途中でページから外れたか */
+  #hasLeft(): boolean {
+    return this.#left;
+  }
+
+  /** 指定を確認して、表か通知ブロックを描く処理を、レイアウトの書き込みと読み取りの工程に区切って返却する */
+  *renderNow(): LayoutSteps<void> {
     this.#pending = false;
+    yield "read";
     if (
       !this.isConnected ||
       this.#columns === undefined ||
@@ -292,13 +360,19 @@ export class MdmarkTableElement extends BaseElement {
       rowProcessing: this.#rowProcessing,
       totalRows: this.#totalRows,
     });
-    if (issue === undefined && this.#replaceRows()) {
+    const wrapper = this.#replaceable();
+    if (issue === undefined && wrapper) {
+      yield* this.#replaceRows(wrapper);
       return;
     }
     const { state, previousPage } = this.#stateToApply({
       columns: this.#columns,
       valid: issue === undefined,
     });
+    yield "write";
+    if (this.#isSuperseded()) {
+      return;
+    }
     this.#detach?.();
     this.#detach = undefined;
     if (issue) {
@@ -313,17 +387,23 @@ export class MdmarkTableElement extends BaseElement {
       );
       return;
     }
-    this.#drawTable({ state, previousPage });
+    yield* this.#drawTable({ state, previousPage });
   }
 
   /** 要素の中に表を描いて操作を付け、状態を戻す */
-  #drawTable({
+  *#drawTable({
     state,
     previousPage,
   }: {
     state: TableState | undefined;
     previousPage: number | undefined;
-  }): void {
+  }): LayoutSteps<void> {
+    // 描く間に代入された値を次の描画で使用するため、描く前に記録を移す
+    this.#renderingState = this.#assignedState;
+    this.#assignedState = undefined;
+    this.#renderedPageSize = this.#pageSize;
+    this.#structureChanged = false;
+    this.#left = false;
     const spec = this.#spec();
     const options = withColumnsFeature({
       options: this.#tableOptions({ spec, pinned: state?.pinned }),
@@ -338,8 +418,15 @@ export class MdmarkTableElement extends BaseElement {
       return;
     }
     applyCellRenderers({ wrapper, spec });
-    const detachers = [
-      attachTables({
+    const detachers: Array<() => void> = [];
+    const detachAll = (): void => {
+      for (const detach of detachers.splice(0).reverse()) {
+        detach();
+      }
+    };
+    this.#detach = detachAll;
+    detachers.push(
+      yield* attachTablesSteps({
         root,
         options: {
           pinMode: DEFAULT_TABLE_PIN_MODE,
@@ -351,21 +438,18 @@ export class MdmarkTableElement extends BaseElement {
           totalRows: this.#totalRows,
         },
       }),
-      attachStickyRows(root),
-      attachTableRows({ wrapper, handlers: this.#handlers() }),
-      attachTablePrint(root),
-    ];
-    this.#detach = () => {
-      for (const detach of detachers.reverse()) {
-        detach();
-      }
-    };
-    // 状態を戻す間の通知の受け取りで代入された値を次の描画で使用するため、戻す前に描いた記録をする
-    this.#assignedState = undefined;
-    this.#renderedPageSize = this.#pageSize;
-    this.#structureChanged = false;
+    );
+    detachers.push(attachTableRows({ wrapper, handlers: this.#handlers() }));
+    detachers.push(attachTablePrint(root));
     if (state) {
-      restoreTableState({ wrapper, state });
+      yield* restoreTableStateSteps({ wrapper, state });
+    }
+    detachers.push(yield* attachStickyRowsSteps(root));
+    this.#renderingState = undefined;
+    if (this.#hasLeft()) {
+      detachAll();
+      this.#detach = undefined;
+      return;
     }
     this.#sendMovedPage({ wrapper, previousPage });
   }
@@ -396,22 +480,28 @@ export class MdmarkTableElement extends BaseElement {
     });
   }
 
-  /** アプリが行を処理する表で、行と全体の件数だけが代入し直されていれば、表を作り直さずに置き換える。置き換えたかを返却する */
-  #replaceRows(): boolean {
+  /** アプリが行を処理する表で、行と全体の件数だけが代入し直されていれば、作り直さずに行を置き換える表の囲みを返却する */
+  #replaceable(): HTMLElement | undefined {
     const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
-    if (
-      this.#rowProcessing !== "app" ||
+    return this.#rowProcessing !== "app" ||
       this.#structureChanged ||
       !this.#detach ||
       !wrapper
-    ) {
-      return false;
+      ? undefined
+      : wrapper;
+  }
+
+  /** 表を作り直さずに、本文の行と全体の件数を置き換える */
+  *#replaceRows(wrapper: HTMLElement): LayoutSteps<void> {
+    yield "write";
+    if (this.#isSuperseded()) {
+      return;
     }
     cancelTableEdit({ wrapper });
     const spec = this.#spec();
     const template = document.createElement("template");
     template.innerHTML = renderPlainTable(this.#tableOptions({ spec }));
-    return replaceTableRows({
+    yield* replaceTableRows({
       wrapper,
       rowsHtml: template.content.querySelector("tbody")?.innerHTML ?? "",
       totalRows: this.#totalRows ?? 0,
@@ -432,7 +522,7 @@ export class MdmarkTableElement extends BaseElement {
     if (
       this.#rowProcessing !== "app" &&
       previousPage !== undefined &&
-      captureTableState(wrapper).page !== previousPage
+      currentPageOf(wrapper) !== previousPage
     ) {
       this.#sendState(wrapper);
     }

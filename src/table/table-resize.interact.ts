@@ -1,7 +1,4 @@
-import {
-  type LayoutSteps,
-  runLayoutSteps,
-} from "../shared/layout-steps.logic.ts";
+import type { LayoutSteps } from "../shared/layout-steps.logic.ts";
 import { clampColumnWidth } from "./table.logic.ts";
 
 /** 列の幅のつまみにフォーカスして ←・→ キーを 1 回押したときに変える幅（px） */
@@ -40,9 +37,11 @@ export type ColumnResizeOptions = {
   /** 列の幅の上限（px）を返却する */
   maxWidth: (column: number) => number;
   /** 幅を変えた後と戻した後に呼ぶ */
-  onResize: (column: number) => void;
+  onResize: (column: number) => LayoutSteps<void>;
   /** 見出しのセルに幅を入れた後、外側の幅を測る前に呼ぶ（表の幅を列の幅の合計に合わせる） */
-  onWidthWritten?: () => void;
+  onWidthWritten?: () => LayoutSteps<void>;
+  /** 工程に区切った処理を実行する（状態を戻す間は、ためて後でまとめる） */
+  schedule: (steps: LayoutSteps<void>) => void;
 };
 
 /** ドラッグしている間の記録 */
@@ -101,12 +100,6 @@ const minWidthSteps = function* (cells: HTMLElement[]): LayoutSteps<number[]> {
   return widths;
 };
 
-/** 列の最小幅（外側の幅。px） */
-const minWidthOf = (cell: HTMLElement): number => {
-  const [[width = 0] = []] = runLayoutSteps([minWidthSteps([cell])]);
-  return width;
-};
-
 /** 見出しのセルの内側の幅を `width`・`min-width`・`--mdmark-column-min-width` に入れる */
 const writeInnerWidth = ({
   cell,
@@ -122,28 +115,35 @@ const writeInnerWidth = ({
 };
 
 /** 見出しのセルの外側の幅を `outer` にする。入れた後に測った外側の幅が違えば、差を加えて入れ直す */
-const writeOuterWidth = ({
+const writeOuterWidth = function* ({
   cell,
   outer,
   onWritten,
 }: {
   cell: HTMLElement;
   outer: number;
-  onWritten?: (() => void) | undefined;
-}): void => {
+  onWritten?: (() => LayoutSteps<void>) | undefined;
+}): LayoutSteps<void> {
+  yield "read";
   const inner = outer - insetOf(cell);
+  yield "write";
   writeInnerWidth({ cell, inner });
-  onWritten?.();
+  if (onWritten) {
+    yield* onWritten();
+  }
+  yield "read";
   const diff = outer - cell.getBoundingClientRect().width;
+  yield "write";
   if (Math.abs(diff) >= 0.5) {
     writeInnerWidth({ cell, inner: inner + diff });
   }
 };
 
-/** 付けた列の幅のつまみの操作。`detach` は受け取りを削除して幅の指定を全て戻し、`refreshValues` は全ての列のつまみの値を書き換える */
+/** 付けた列の幅のつまみの操作。`detach` は受け取りを削除して幅の指定を全て戻し、`refreshValues` は全ての列のつまみの値を書き換える処理、`setWidth` はつまみのドラッグと同じく列の幅を変える処理を返却する */
 export type ColumnResize = {
   detach: () => void;
-  refreshValues: () => void;
+  refreshValues: () => LayoutSteps<void>;
+  setWidth: (args: { column: number; width: number }) => LayoutSteps<void>;
 };
 
 /** 表の最下段の見出しのつまみに、ドラッグ・←→ キーで列の幅を変え、ダブルクリック・ダブルタップ・Enter で戻す操作を付ける */
@@ -154,7 +154,7 @@ export const attachColumnResize = function* ({
   table: HTMLTableElement;
   options: ColumnResizeOptions;
 }): LayoutSteps<ColumnResize> {
-  const { headCells, maxWidth, onResize, onWidthWritten } = options;
+  const { headCells, maxWidth, onResize, onWidthWritten, schedule } = options;
   const initialVariables = headCells.map((cell) =>
     cell.style.getPropertyValue(MIN_WIDTH_VARIABLE),
   );
@@ -219,25 +219,36 @@ export const attachColumnResize = function* ({
   };
   /** 1 列のつまみの今の幅・最小幅・上限を書き換える */
   const updateValues = (column: number): void => {
-    runLayoutSteps([valueSteps([column])]);
+    schedule(valueSteps([column]));
   };
   const allColumns = headCells.map((...[, column]) => column);
   /** 最初に幅を指定するとき、表が残りの幅を列に配り直さないよう、ほかの列を今の幅で止める */
-  const freezeOthers = (column: number): Array<[HTMLElement, number]> => {
-    const others = headCells.flatMap(
-      (...[cell, index]): Array<[number, HTMLElement, number]> =>
-        index === column || cell.hidden
-          ? []
-          : [[index, cell, cell.getBoundingClientRect().width]],
+  const freezeOthers = function* (
+    column: number,
+  ): LayoutSteps<Array<{ cell: HTMLElement; outer: number }>> {
+    yield "read";
+    const others = headCells.flatMap((...[cell, index]) =>
+      index === column || cell.hidden
+        ? []
+        : [
+            {
+              index,
+              cell,
+              outer: cell.getBoundingClientRect().width,
+              inset: insetOf(cell),
+            },
+          ],
     );
-    if (getComputedStyle(table).display === "table") {
+    const isTable = getComputedStyle(table).display === "table";
+    yield "write";
+    if (isTable) {
       table.style.width = "auto";
     }
-    for (const [index, cell, outer] of others) {
+    for (const { index, cell, outer, inset } of others) {
       frozen.add(index);
-      writeInnerWidth({ cell, inner: outer - insetOf(cell) });
+      writeInnerWidth({ cell, inner: outer - inset });
     }
-    return others.map(([, cell, outer]) => [cell, outer]);
+    return others;
   };
   /** 列の幅の指定を全て解除し、表の幅を付けたときに戻す */
   const unfreeze = (): void => {
@@ -248,21 +259,22 @@ export const attachColumnResize = function* ({
     table.style.width = initialTableWidth;
   };
   /** 列の外側の幅を、列の最小幅から上限までに収めて見出しのセルに入れる */
-  const setColumnWidth = ({
+  const setColumnWidth = function* ({
     column,
     width,
   }: {
     column: number;
     width: number;
-  }): void => {
+  }): LayoutSteps<void> {
     const cell = headCells[column];
     if (!cell) {
       return;
     }
+    yield "write";
     // 自動で列の幅を決めた表は、ほかの列の幅を CSS 変数が保つので固定しない
     const others =
       resized.size === 0 && !table.hasAttribute("data-auto-width")
-        ? freezeOthers(column)
+        ? yield* freezeOthers(column)
         : [];
     frozen.delete(column);
     resized.add(column);
@@ -270,17 +282,20 @@ export const attachColumnResize = function* ({
     for (const target of cellsOf(column)) {
       target.classList.add("is-resized");
     }
+    const [min = 0] = yield* minWidthSteps([cell]);
+    yield "read";
     const target = clampColumnWidth({
       width,
-      min: Math.ceil(minWidthOf(cell)),
+      min: Math.ceil(min),
       max: Math.floor(maxWidth(column)),
     });
-    writeOuterWidth({ cell, outer: target, onWritten: onWidthWritten });
-    for (const [other, outer] of others) {
-      writeOuterWidth({ cell: other, outer });
+    yield "write";
+    yield* writeOuterWidth({ cell, outer: target, onWritten: onWidthWritten });
+    for (const other of others) {
+      yield* writeOuterWidth(other);
     }
-    onResize(column);
-    updateValues(column);
+    yield* onResize(column);
+    yield* valueSteps([column]);
   };
   /** 列の幅の指定を解除し、描いた直後の幅に戻す */
   const resetWidth = (column: number): void => {
@@ -295,7 +310,7 @@ export const attachColumnResize = function* ({
     if (resized.size === 0) {
       unfreeze();
     }
-    onResize(column);
+    schedule(onResize(column));
     updateValues(column);
   };
 
@@ -367,7 +382,7 @@ export const attachColumnResize = function* ({
         Math.hypot(dx, event.clientY - drag.startY),
       );
       if (dx !== 0) {
-        setColumnWidth({ column, width: drag.startWidth + dx });
+        schedule(setColumnWidth({ column, width: drag.startWidth + dx }));
       }
     };
     const onPointerUp = (event: PointerEvent): void => {
@@ -391,7 +406,7 @@ export const attachColumnResize = function* ({
           event.key === "ArrowRight"
             ? COLUMN_RESIZE_STEP_PX
             : -COLUMN_RESIZE_STEP_PX;
-        setColumnWidth({ column, width: cell.offsetWidth + step });
+        schedule(setColumnWidth({ column, width: cell.offsetWidth + step }));
       } else if (event.key === "Enter") {
         event.preventDefault();
         resetWidth(column);
@@ -421,8 +436,6 @@ export const attachColumnResize = function* ({
     ];
   });
 
-  yield* valueSteps(allColumns);
-
   const detach = (): void => {
     for (const remove of removers) {
       remove();
@@ -436,8 +449,12 @@ export const attachColumnResize = function* ({
     resized.clear();
     unfreeze();
   };
-  const refreshValues = (): void => {
-    runLayoutSteps([valueSteps(allColumns)]);
-  };
-  return { detach, refreshValues };
+  const refreshValues = (): LayoutSteps<void> => valueSteps(allColumns);
+  try {
+    yield* refreshValues();
+  } catch (error) {
+    detach();
+    throw error;
+  }
+  return { detach, refreshValues, setWidth: setColumnWidth };
 };

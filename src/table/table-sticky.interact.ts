@@ -1,5 +1,10 @@
+import {
+  joinLayoutSteps,
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../shared/layout-steps.logic.ts";
 import { ownedElements } from "../shared/own-scope.interact.ts";
-import { readStickyTop } from "../shared/sticky-top.ts";
+import { readStickyTop, stickyTopSteps } from "../shared/sticky-top.ts";
 import { stickyRange, stickyShift } from "./table.logic.ts";
 
 /** `attachStickyRows` が表ごとの留める要素（表を包む横のスクロールの要素。無ければ `table`）に付ける属性。値は `timeline`（`animation-timeline` でずらす）か `script`（JS でずらす量を入れる）で、CSS はこの属性で適用する規則を分ける */
@@ -162,8 +167,12 @@ const clearVariables = ({
 const px = (value: number): string => `${String(value)}px`;
 
 /** `animation-timeline` を持つブラウザで、見出し行と集計の行が動ける範囲を CSS 変数に入れる */
-const updateTimelineRange = (table: HTMLTableElement): void => {
+const updateTimelineRange = function* (
+  table: HTMLTableElement,
+): LayoutSteps<void> {
+  yield "read";
   const measured = measure(table);
+  yield "write";
   if (!measured) {
     return;
   }
@@ -203,19 +212,21 @@ const updateTimelineRange = (table: HTMLTableElement): void => {
 };
 
 /** `animation-timeline` を持たないブラウザで、見出し行と集計の行をずらす量を CSS 変数に入れる */
-const updateShift = ({
+const updateShift = function* ({
   table,
   stickyTop,
 }: {
   table: HTMLTableElement;
   stickyTop: number;
-}): void => {
+}): LayoutSteps<void> {
+  yield "read";
   const measured = measure(table);
   if (!measured) {
     return;
   }
   const { head, body, foot } = measured;
   const edges = scrollEdges(scrollContainerOf(timelineSubject(table)));
+  yield "write";
   const shift = stickyShift({
     stickyTop: edges.top + stickyTop,
     viewportBottom: edges.bottom,
@@ -246,20 +257,24 @@ const updateShift = ({
   }
 };
 
-/** `root` の中の本文の行を持つ全ての表の見出し行をスクロールする場所の上端（`--mdmark-sticky-top`）に、集計の行をその下端に、表がスクロールする場所にかかっている間だけ留める。受け取りと `ResizeObserver` を削除し、属性と CSS 変数を取り除く関数を返却する */
-export const attachStickyRows = (root: HTMLElement): (() => void) => {
-  const updateAll = (): void => {
-    for (const table of tables) {
-      const mode = chooseMode(table);
-      if (mode === "timeline") {
-        updateTimelineRange(table);
-      } else {
-        const stickyTop = readStickyTop(table);
-        stickyTops.set(table, stickyTop);
-        updateShift({ table, stickyTop });
-      }
+/** `attachStickyRows` の処理を、レイアウトの書き込みと読み取りの工程に区切って返却する。`root` の中の本文の行を持つ全ての表の見出し行をスクロールする場所の上端（`--mdmark-sticky-top`）に、集計の行をその下端に、表がスクロールする場所にかかっている間だけ留める。受け取りと `ResizeObserver` を削除し、属性と CSS 変数を取り除く関数を返却する */
+export const attachStickyRowsSteps = function* (
+  root: HTMLElement,
+): LayoutSteps<() => void> {
+  /** 表 1 つの留め方を選び、動ける範囲かずらす量を入れる */
+  const updateSteps = function* (table: HTMLTableElement): LayoutSteps<void> {
+    const mode = yield* chooseMode(table);
+    if (mode === "timeline") {
+      yield* updateTimelineRange(table);
+    } else {
+      const stickyTop = yield* stickyTopSteps(table);
+      stickyTops.set(table, stickyTop);
+      yield* updateShift({ table, stickyTop });
     }
   };
+  /** 全ての表の処理をまとめる */
+  const updateAll = (): LayoutSteps<unknown> =>
+    joinLayoutSteps(tables.map(updateSteps));
   const timelineSupported = CSS.supports(TIMELINE_SUPPORT);
   const tables = ownedElements<HTMLTableElement>({
     root,
@@ -272,20 +287,27 @@ export const attachStickyRows = (root: HTMLElement): (() => void) => {
   /** 表ごとの留める位置（px）。付けたときと大きさが変わったときだけ求め、スクロールでは保持した値を使用する */
   const stickyTops = new Map<HTMLTableElement, number>();
   const observer = new ResizeObserver(() => {
-    updateAll();
+    runLayoutSteps([updateAll()]);
   });
   const observed = new Set<Element>();
   /** 表の留め方とスクロールする場所を選び直し、留め方が変わった表は前の留め方の CSS 変数を取り除く */
-  const chooseMode = (table: HTMLTableElement): StickyMode => {
+  const chooseMode = function* (
+    table: HTMLTableElement,
+  ): LayoutSteps<StickyMode> {
+    yield "read";
     const subject = timelineSubject(table);
     const container = scrollContainerOf(subject);
+    const timelineContainer = timelineSupported
+      ? timelineContainerOf(subject)
+      : undefined;
+    yield "write";
     if (container !== null && !observed.has(container)) {
       // 区画の高さが変わると留める下端が変わるため、スクロールする場所の要素も監視する
       observed.add(container);
       observer.observe(container);
     }
     const mode: StickyMode =
-      timelineSupported && timelineContainerOf(subject) === container
+      timelineSupported && timelineContainer === container
         ? "timeline"
         : "script";
     const previous = modes.get(table);
@@ -299,10 +321,6 @@ export const attachStickyRows = (root: HTMLElement): (() => void) => {
     }
     return mode;
   };
-  for (const table of tables) {
-    observer.observe(table);
-  }
-  updateAll();
   // 動かすのが JS の表は、スクロールのたびに 1 フレームに 1 回だけもう一度求める
   let frame: number | undefined;
   const onScroll = (): void => {
@@ -311,14 +329,15 @@ export const attachStickyRows = (root: HTMLElement): (() => void) => {
     }
     frame = requestAnimationFrame(() => {
       frame = undefined;
-      for (const [table, mode] of modes) {
-        if (mode === "script") {
-          updateShift({ table, stickyTop: stickyTops.get(table) ?? 0 });
-        }
-      }
+      runLayoutSteps(
+        [...modes].flatMap(([table, mode]) =>
+          mode === "script"
+            ? [updateShift({ table, stickyTop: stickyTops.get(table) ?? 0 })]
+            : [],
+        ),
+      );
     });
   };
-  window.addEventListener("scroll", onScroll, { capture: true, passive: true });
   const onResize = (): void => {
     for (const [table, mode] of modes) {
       if (mode === "script") {
@@ -327,8 +346,8 @@ export const attachStickyRows = (root: HTMLElement): (() => void) => {
     }
     onScroll();
   };
-  window.addEventListener("resize", onResize);
-  return () => {
+  /** 監視・受け取り・属性・CSS 変数を取り除く */
+  const detach = (): void => {
     observer.disconnect();
     window.removeEventListener("scroll", onScroll, { capture: true });
     window.removeEventListener("resize", onResize);
@@ -342,4 +361,22 @@ export const attachStickyRows = (root: HTMLElement): (() => void) => {
     }
     modes.clear();
   };
+  try {
+    for (const table of tables) {
+      observer.observe(table);
+    }
+    yield* updateAll();
+  } catch (error) {
+    detach();
+    throw error;
+  }
+  window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+  window.addEventListener("resize", onResize);
+  return detach;
+};
+
+/** `root` の中の全ての表の見出し行と集計の行を留め、取り除く関数を返却する（`attachStickyRowsSteps` を最後まで進める） */
+export const attachStickyRows = (root: HTMLElement): (() => void) => {
+  const [detach = () => {}] = runLayoutSteps([attachStickyRowsSteps(root)]);
+  return detach;
 };

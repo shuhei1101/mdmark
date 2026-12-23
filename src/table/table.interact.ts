@@ -3,6 +3,7 @@ import type { MdmarkColumnsChange } from "../mount.ts";
 import { COPIED_NOTICE_MS, copyText } from "../shared/clipboard.interact.ts";
 import { iconSvg } from "../shared/icons.part.ts";
 import {
+  joinLayoutSteps,
   type LayoutSteps,
   runLayoutSteps,
 } from "../shared/layout-steps.logic.ts";
@@ -58,7 +59,10 @@ import {
   type TableTotal,
   updateTableMenuButton,
 } from "./table.part.ts";
-import { attachColumnResize } from "./table-resize.interact.ts";
+import {
+  attachColumnResize,
+  COLUMN_RESIZE_STEP_PX,
+} from "./table-resize.interact.ts";
 import {
   attachTableSettings,
   reorderRowCells,
@@ -90,6 +94,15 @@ let tableCounter = 0;
 
 // 記録した状態を適用している表（適用の間は状態の変化を通知しない）
 const restoringTables = new WeakSet<HTMLElement>();
+
+/** 状態を戻している表で、まだ進めていない計測の処理（`div.mdmark-table` ごと） */
+const restoreQueues = new WeakMap<HTMLElement, Array<LayoutSteps<void>>>();
+
+/** 列の幅を変える処理（`div.mdmark-table` ごと） */
+const widthSetters = new WeakMap<
+  HTMLElement,
+  (args: { column: number; width: number }) => LayoutSteps<void>
+>();
 
 /** 絞り込みを付ける列と種類を、`data-filter`（`0:select 2:date 4:select:all`）から読み込む */
 const readFilterKinds = (
@@ -368,7 +381,7 @@ const pageControls = new WeakMap<
 /** アプリが行を処理する表の、本文の行と全体の件数を置き換える関数（`div.mdmark-table` ごと） */
 const rowReplacers = new WeakMap<
   HTMLElement,
-  (options: Omit<ReplaceRowsOptions, "wrapper">) => void
+  (options: Omit<ReplaceRowsOptions, "wrapper">) => LayoutSteps<void>
 >();
 
 /** 列の幅を決めた後に 1 回だけ呼ぶ関数を受け取る関数（`div.mdmark-table` ごと。決めた後の表はその場で呼ぶ） */
@@ -1281,12 +1294,18 @@ export const placeTableMenuButton = (wrapper: HTMLElement): void => {
   writeMenuButton({ wrapper, place: measureMenuButton(wrapper) });
 };
 
-/** 表 1 つに、並べ替え・ピン止め・絞り込みを付け、削除する関数を返却する */
+/** 表 1 つに、並べ替え・ピン止め・絞り込みを付け、取り除く処理を `cleanups`・`finalCleanups` に加える */
 const attachTable = function* ({
   wrapper,
   table,
   options,
+  cleanups,
+  finalCleanups,
 }: {
+  /** 付けたものを取り除く処理（付けるたびに加える） */
+  cleanups: Array<() => void>;
+  /** `cleanups` を全て呼んだ後に呼ぶ、表を付ける前に戻す処理 */
+  finalCleanups: Array<() => void>;
   wrapper: HTMLElement;
   table: HTMLTableElement;
   options: {
@@ -1302,7 +1321,7 @@ const attachTable = function* ({
     onStateChange: (() => void) | undefined;
     narrowTarget: HTMLElement;
   };
-}): LayoutSteps<() => void> {
+}): LayoutSteps<void> {
   /** ドロワーを閉じる。`returnFocus` が真なら、開いたボタンへフォーカスを戻す */
   const closeDrawer = (returnFocus: boolean): void => {
     if (!openState) {
@@ -1480,7 +1499,6 @@ const attachTable = function* ({
   // 見出しのボタンを配置する前の列名（列の表示のメニューとコピーの見出しの行に使用する）
   const labels = headCells.map((cell) => visibleText(cell));
   const shownCalcs = new Set<TotalCalc>(totalSpecs.map((total) => total.calc));
-  const cleanups: Array<() => void> = [];
   /** 行の指定した列のセルの値（`data-value` があればその値） */
   const cellText = ({
     row,
@@ -2185,15 +2203,33 @@ const attachTable = function* ({
     });
     drawPinnedEdges(view);
   };
+  /** 計測の処理を進める。状態を戻している間は、ためて戻す処理に進めさせる */
+  const schedule = (steps: LayoutSteps<void>): void => {
+    const queue = restoreQueues.get(wrapper);
+    if (queue) {
+      queue.push(steps);
+    } else {
+      runLayoutSteps([steps]);
+    }
+  };
+  const pinSteps = function* (columns: number[]): LayoutSteps<void> {
+    yield "read";
+    const measured = measurePins();
+    yield "write";
+    applyPins({ columns, measured });
+  };
+  const refreshPinSteps = function* (): LayoutSteps<void> {
+    if (pinned.length > 0) {
+      yield* pinSteps(pinned);
+    }
+  };
   /** 今の幅を測って、留める列を `columns` にする */
   const pinColumns = (columns: number[]): void => {
-    applyPins({ columns, measured: measurePins() });
+    schedule(pinSteps(columns));
   };
   /** 留める列があれば、今の幅で決め直す */
   const refreshPins = (): void => {
-    if (pinned.length > 0) {
-      pinColumns(pinned);
-    }
+    schedule(refreshPinSteps());
   };
   /** 表が横にはみ出すときだけピン止めのボタンを出す */
   const showPins = (overflowing: boolean): void => {
@@ -2202,7 +2238,9 @@ const attachTable = function* ({
       wrapper,
       selector: ".mdmark-pin",
     })) {
-      pin.hidden = !overflowing;
+      if (pin.hidden === overflowing) {
+        pin.hidden = !overflowing;
+      }
     }
   };
   /** 表の幅で決まる、表のメニューのボタンの位置・ピン止めのボタンの表示・留める列・行の詳細の中身を収める幅を、測ってから入れる */
@@ -2633,10 +2671,12 @@ const attachTable = function* ({
       hiddenColumns.add(column);
     }
     applyColumns();
-    widthControls.columnsChanged();
+    schedule(widthControls.columnsChanged());
     notifyHidden();
     notifyState();
-    eye.focus();
+    if (!eye.closest<HTMLElement>(".mdmark-table-settings")?.hidden) {
+      eye.focus();
+    }
   };
   /** 押した要素の selector と、その要素での動き。動きが偽を返却したら、次の selector を探す */
   const clickActions: Array<{
@@ -2687,7 +2727,9 @@ const attachTable = function* ({
             }),
           );
           // 留まっているかで列の幅の上限が変わる
-          refreshResizeValues?.();
+          if (refreshResizeValues) {
+            schedule(refreshResizeValues());
+          }
           notifyState();
         }
         return cell !== null;
@@ -2824,21 +2866,70 @@ const attachTable = function* ({
       }),
     );
   }
+  const observer = new ResizeObserver(() => {
+    runLayoutSteps([layoutSteps()]);
+  });
+  // 付ける途中で例外が起きても取り除けるよう、受け取りを付ける前に登録する
+  finalCleanups.push(() => {
+    tree?.detach();
+    closeDrawer(false);
+    observer.disconnect();
+    wrapper.removeEventListener("keydown", onPanelKeyDown);
+    wrapper.removeEventListener("click", onClick);
+    wrapper.removeEventListener("input", onInput);
+    wrapper.removeEventListener("change", onChange);
+    headCells.forEach((...[cell, index]) => {
+      cell.innerHTML = originalHeads[index] ?? "";
+      cell.removeAttribute("aria-sort");
+      cell.style.removeProperty("--mdmark-column-min-width");
+    });
+    for (const drawer of drawers.values()) {
+      drawer.remove();
+    }
+    empty.remove();
+    pageControls.delete(wrapper);
+    rowReplacers.delete(wrapper);
+    widthDecisions.delete(wrapper);
+    for (const row of originalRows) {
+      row.hidden = false;
+      for (const element of [row, ...detailsOf(row)]) {
+        element.classList.remove(PAGE_HIDDEN_CLASS);
+      }
+      tbody?.append(row, ...detailsOf(row));
+    }
+    applyPins({
+      columns: [],
+      measured: {
+        widths: order.map(() => 0),
+        overflowing: false,
+        view: { start: 0, end: 0 },
+      },
+    });
+    scroller.removeEventListener("scroll", markPinnedEdges);
+    table.style.removeProperty("--mdmark-table-visible-width");
+    for (const { cell, attributes, merged } of originalMerges) {
+      for (const { name, value } of attributes) {
+        if (value === null) {
+          cell.removeAttribute(name);
+        } else {
+          cell.setAttribute(name, value);
+        }
+      }
+      cell.classList.toggle("is-merged", merged);
+    }
+  });
   wrapper.addEventListener("click", onClick);
   wrapper.addEventListener("keydown", onPanelKeyDown);
   // 左端・右端に留まった列はスクロールの位置で変わるので、境の線を引き直す
   scroller.addEventListener("scroll", markPinnedEdges, { passive: true });
   wrapper.addEventListener("input", onInput);
   wrapper.addEventListener("change", onChange);
-  const observer = new ResizeObserver(() => {
-    runLayoutSteps([layoutSteps()]);
-  });
   observer.observe(table);
   observer.observe(wrapper);
   // つまみのドラッグで幅を変え、離したときに通知を待っているか
   let resizePending = false;
   // 列の幅のつまみの値を書き換える関数（つまみの操作を付ける前は無い）
-  let refreshResizeValues: (() => void) | undefined;
+  let refreshResizeValues: (() => LayoutSteps<void>) | undefined;
   // 列の幅を中身から決め、幅を入れた後に留める位置を、列の幅を決め直した後につまみの値を決め直す
   const decidedCallbacks: Array<() => void> = [];
   const widthControls = yield* attachAutoColumnWidths({
@@ -2850,8 +2941,10 @@ const attachTable = function* ({
       longColumnMin,
       columnMaxRatio: options.columnMaxRatio,
       onApply: layoutSteps,
-      onDecided: () => {
-        refreshResizeValues?.();
+      onDecided: function* () {
+        if (refreshResizeValues) {
+          yield* refreshResizeValues();
+        }
         for (const callback of decidedCallbacks.splice(0)) {
           callback();
         }
@@ -2874,7 +2967,7 @@ const attachTable = function* ({
       current: narrowHidden,
       apply: (next) => {
         applyNarrowHidden(next);
-        widthControls.redistribute();
+        schedule(widthControls.redistribute());
         refreshPins();
       },
     }),
@@ -2896,13 +2989,12 @@ const attachTable = function* ({
             column,
             natural: widthControls.naturalWidth(column),
           }),
-        onWidthWritten: () => {
-          widthControls.refresh();
-        },
+        onWidthWritten: widthControls.refresh,
+        schedule,
         // 幅を変えた後と戻した後は、列の幅と留める位置と境の線を今の列の幅で決め直す
-        onResize: () => {
-          widthControls.refresh();
-          refreshPins();
+        onResize: function* () {
+          yield* widthControls.refresh();
+          yield* refreshPinSteps();
           // ドラッグの間は離したときに 1 回だけ通知し、キーでの変更はすぐに通知する
           if (wrapper.querySelector(".mdmark-col-resize.is-dragging")) {
             resizePending = true;
@@ -2913,6 +3005,7 @@ const attachTable = function* ({
       },
     });
     cleanups.push(columnResize.detach);
+    widthSetters.set(wrapper, columnResize.setWidth);
     const onResizeEnd = (): void => {
       if (
         resizePending &&
@@ -2979,12 +3072,14 @@ const attachTable = function* ({
     dressRows();
   };
   /** 本文の行と全体の件数だけを置き換える（アプリが行を処理する表だけに登録する） */
-  const replaceRows = ({
+  const replaceRows = function* ({
     rowsHtml,
     totalRows: total,
     beforeMeasure,
-  }: Omit<ReplaceRowsOptions, "wrapper">): void => {
+  }: Omit<ReplaceRowsOptions, "wrapper">): LayoutSteps<void> {
+    yield "read";
     const { scrollLeft } = scroller;
+    yield "write";
     const page = paging.current();
     const focused = focusedRowIn(tbody);
     totalRows = total;
@@ -2993,8 +3088,8 @@ const attachTable = function* ({
     paging.apply(page);
     updateSummary();
     beforeMeasure?.();
-    widthControls.remeasure();
-    refreshPins();
+    yield* widthControls.remeasure();
+    yield* refreshPinSteps();
     if (focused) {
       focusReplacedRow({
         rows: originalRows,
@@ -3002,56 +3097,35 @@ const attachTable = function* ({
         scroller,
       });
     }
-    scroller.scrollLeft = scrollLeft;
+    yield "read";
+    const moved = scroller.scrollLeft !== scrollLeft;
+    yield "write";
+    if (moved) {
+      scroller.scrollLeft = scrollLeft;
+    }
     pageControls.get(wrapper)?.notifyClamped(page);
   };
   registerRowReplacer({ wrapper, isApp, replaceRows });
-  cleanups.push(() => {
-    tree?.detach();
-    closeDrawer(false);
-    observer.disconnect();
-    wrapper.removeEventListener("keydown", onPanelKeyDown);
-    wrapper.removeEventListener("click", onClick);
-    wrapper.removeEventListener("input", onInput);
-    wrapper.removeEventListener("change", onChange);
-    headCells.forEach((...[cell, index]) => {
-      cell.innerHTML = originalHeads[index] ?? "";
-      cell.removeAttribute("aria-sort");
-      cell.style.removeProperty("--mdmark-column-min-width");
-    });
-    for (const drawer of drawers.values()) {
-      drawer.remove();
-    }
-    empty.remove();
-    pageControls.delete(wrapper);
-    rowReplacers.delete(wrapper);
-    widthDecisions.delete(wrapper);
-    for (const row of originalRows) {
-      row.hidden = false;
-      for (const element of [row, ...detailsOf(row)]) {
-        element.classList.remove(PAGE_HIDDEN_CLASS);
-      }
-      tbody?.append(row, ...detailsOf(row));
-    }
-    pinColumns([]);
-    scroller.removeEventListener("scroll", markPinnedEdges);
-    table.style.removeProperty("--mdmark-table-visible-width");
-    for (const { cell, attributes, merged } of originalMerges) {
-      for (const { name, value } of attributes) {
-        if (value === null) {
-          cell.removeAttribute(name);
-        } else {
-          cell.setAttribute(name, value);
-        }
-      }
-      cell.classList.toggle("is-merged", merged);
-    }
-  });
-  return () => {
-    for (const cleanup of cleanups) {
+};
+
+/** 表 1 つを付け、取り除く関数を返却する。途中で例外が起きたら、付けた分を取り除いてから投げる */
+const attachOrRollback = function* (
+  args: Omit<Parameters<typeof attachTable>[0], "cleanups" | "finalCleanups">,
+): LayoutSteps<() => void> {
+  const cleanups: Array<() => void> = [];
+  const finalCleanups: Array<() => void> = [];
+  const detach = (): void => {
+    for (const cleanup of [...cleanups, ...finalCleanups]) {
       cleanup();
     }
   };
+  try {
+    yield* attachTable({ ...args, cleanups, finalCleanups });
+  } catch (error) {
+    detach();
+    throw error;
+  }
+  return detach;
 };
 
 /** 表の列の表示の切り替えを、文書の順の位置を添えて通知する関数。通知が例外を投げたらコンソールに出す（通知を指定しなければ `undefined`） */
@@ -3099,8 +3173,8 @@ const appTotalOf = ({
   totalRows: number | undefined;
 }): number | undefined => (rowProcessing === "app" ? totalRows : undefined);
 
-/** 各 `mdmark-table` の `data-features`・`data-filter`・`data-pin` を読み込み、見出しにボタンとドロワーを配置して、並べ替え・ピン止め・絞り込みを付ける。`onColumnsChange` を指定したときは列の表示を切り替えるたびに通知する。ボタン・ドロワー・受け取り・`ResizeObserver` を削除する関数を返却する */
-export const attachTables = ({
+/** `attachTables` の処理を、レイアウトの書き込みと読み取りの工程に区切って返却する。各 `mdmark-table` の `data-features`・`data-filter`・`data-pin` を読み込み、見出しにボタンとドロワーを配置して、並べ替え・ピン止め・絞り込みを付ける。`onColumnsChange` を指定したときは列の表示を切り替えるたびに通知する。ボタン・ドロワー・受け取り・`ResizeObserver` を削除する関数を返却する */
+export const attachTablesSteps = function* ({
   root,
   options = {},
 }: {
@@ -3131,7 +3205,7 @@ export const attachTables = ({
     /** 文書のキーで保つ並べ替え・絞り込み・列の幅の記録（省くと記録しない） */
     sortFilterStates?: TableSortFilterStates | undefined;
   };
-}): (() => void) => {
+}): LayoutSteps<() => void> {
   const {
     onColumnsChange,
     pinMode = "each",
@@ -3169,7 +3243,7 @@ export const attachTables = ({
     attached.push({
       wrapper,
       record,
-      steps: attachTable({
+      steps: attachOrRollback({
         wrapper,
         table,
         options: {
@@ -3194,7 +3268,7 @@ export const attachTables = ({
       }),
     });
   }
-  const detachers = runLayoutSteps(attached.map(({ steps }) => steps));
+  const detachers = yield* joinLayoutSteps(attached.map(({ steps }) => steps));
   for (const { wrapper, record } of attached) {
     record.current = restoredSortFilterRecord({
       root,
@@ -3207,6 +3281,14 @@ export const attachTables = ({
       detach();
     }
   };
+};
+
+/** `root` の中の全ての表に操作を付け、取り除く関数を返却する（`attachTablesSteps` を最後まで進める） */
+export const attachTables = (
+  args: Parameters<typeof attachTablesSteps>[0],
+): (() => void) => {
+  const [detach = () => {}] = runLayoutSteps([attachTablesSteps(args)]);
+  return detach;
 };
 
 /** 表の操作の状態（列を列のキーで指す） */
@@ -3275,12 +3357,15 @@ const restoreWidths = ({
   restoringTables.add(wrapper);
   try {
     for (const { column, width } of widths) {
-      restoreWidth({
-        head: keyedHeads(wrapper).find(
-          (head) => head.dataset["col"] === String(column),
-        ),
-        width,
-      });
+      runLayoutSteps([
+        restoreWidth({
+          wrapper,
+          head: keyedHeads(wrapper).find(
+            (head) => head.dataset["col"] === String(column),
+          ),
+          width,
+        }),
+      ]);
     }
   } finally {
     restoringTables.delete(wrapper);
@@ -3448,6 +3533,16 @@ const sortStateOf = (heads: HTMLTableCellElement[]): TableState["sort"] => {
     : undefined;
 };
 
+/** 表の今のページ（1 始まり）。ページの操作を持たない表は `1` */
+export const currentPageOf = (wrapper: HTMLElement): number =>
+  Number(
+    ownElement({
+      type: HTMLElement,
+      wrapper,
+      selector: ".mdmark-table-pager",
+    })?.dataset["page"] ?? 1,
+  );
+
 /** `attachTables` を付けた表から、並べ替え・絞り込み・列の表示と順・列の幅・ピン止めを記録する */
 export const captureTableState = (wrapper: HTMLElement): TableState => {
   const heads = keyedHeads(wrapper).filter((head) => keyOf(head) !== "");
@@ -3472,13 +3567,7 @@ export const captureTableState = (wrapper: HTMLElement): TableState => {
       .filter((head) => head.classList.contains("is-resized"))
       .map((head) => ({ key: keyOf(head), width: head.offsetWidth })),
     pinned: heads.filter(pressed).map(keyOf),
-    page: Number(
-      ownElement({
-        type: HTMLElement,
-        wrapper,
-        selector: ".mdmark-table-pager",
-      })?.dataset["page"] ?? 1,
-    ),
+    page: currentPageOf(wrapper),
   };
 };
 
@@ -3605,65 +3694,46 @@ const restoreFilter = ({
   }
 };
 
-/** つまみを `delta` px だけドラッグする（利用者のドラッグと同じ受け取りで幅を変える） */
-const dragHandle = ({
-  handle,
-  delta,
-}: {
-  handle: HTMLElement;
-  delta: number;
-}): void => {
-  const rect = handle.getBoundingClientRect();
-  const x = rect.left + rect.width / 2;
-  const y = rect.top + rect.height / 2;
-  const init = {
-    bubbles: true,
-    cancelable: true,
-    pointerId: 1,
-    pointerType: "mouse",
-    clientY: y,
-  };
-  handle.dispatchEvent(
-    new PointerEvent("pointerdown", { ...init, clientX: x }),
-  );
-  handle.dispatchEvent(
-    new PointerEvent("pointermove", { ...init, clientX: x + delta }),
-  );
-  handle.dispatchEvent(
-    new PointerEvent("pointerup", { ...init, clientX: x + delta }),
-  );
-};
-
-/** 記録した列の幅に、列の幅のつまみのドラッグで合わせる（合わなければ ←・→ キーで近づける） */
-const restoreWidth = ({
+/** 記録した列の幅にする（合わなければ、つまみの ←・→ キーと同じ幅ずつ近づける） */
+const restoreWidth = function* ({
+  wrapper,
   head,
   width,
 }: {
+  wrapper: HTMLElement;
   head: HTMLTableCellElement | undefined;
   width: number;
-}): void => {
-  const handle = head?.querySelector<HTMLElement>(".mdmark-col-resize");
-  if (head && handle) {
-    dragHandle({ handle, delta: width - head.offsetWidth });
+}): LayoutSteps<void> {
+  const setWidth = widthSetters.get(wrapper);
+  if (!setWidth || !head?.querySelector(".mdmark-col-resize")) {
+    return;
   }
-  let tries = 200;
-  while (
-    head &&
-    handle &&
-    tries > 0 &&
-    Math.abs(width - head.offsetWidth) >= 8
+  const column = Number(head.dataset["col"]);
+  yield "read";
+  let current = head.offsetWidth;
+  if (current !== width) {
+    yield* setWidth({ column, width });
+    yield "read";
+    current = head.offsetWidth;
+  }
+  for (
+    let tries = 200;
+    tries > 0 && Math.abs(width - current) >= 8;
+    tries -= 1
   ) {
-    const before = head.offsetWidth;
-    pressKey({
-      target: handle,
-      key: width > head.offsetWidth ? "ArrowRight" : "ArrowLeft",
+    const before = current;
+    yield* setWidth({
+      column,
+      width: before + Math.sign(width - before) * COLUMN_RESIZE_STEP_PX,
     });
+    yield "read";
+    current = head.offsetWidth;
     // 上限か最小幅に達した
-    if (head.offsetWidth === before) {
+    if (current === before) {
       break;
     }
-    tries -= 1;
   }
+  yield "write";
 };
 
 /** 記録した向きになるまで並べ替えのボタンを押す */
@@ -3756,40 +3826,63 @@ const restoreFilters = ({
   }
 };
 
-/** `attachTables` を付けた直後の表に、記録した状態のうち今の表にある列の状態を、利用者の操作と同じ処理で適用する */
-export const restoreTableState = ({
+/** `restoreTableState` の処理を、レイアウトの書き込みと読み取りの工程に区切って返却する。`attachTables` を付けた直後の表に、記録した状態のうち今の表にある列の状態を、利用者の操作と同じ処理で適用する */
+export const restoreTableStateSteps = function* ({
   wrapper,
   state,
 }: {
   wrapper: HTMLElement;
   state: TableState;
-}): void => {
+}): LayoutSteps<void> {
   restoringTables.add(wrapper);
+  restoreQueues.set(wrapper, []);
   try {
-    applyTableState({ wrapper, state });
+    yield* applyTableState({ wrapper, state });
   } finally {
     restoringTables.delete(wrapper);
+    restoreQueues.delete(wrapper);
   }
   pageControls.get(wrapper)?.notifyClamped(state.page);
 };
 
+/** `attachTables` を付けた直後の表に、記録した状態を適用する（`restoreTableStateSteps` を最後まで進める） */
+export const restoreTableState = (args: {
+  wrapper: HTMLElement;
+  state: TableState;
+}): void => {
+  runLayoutSteps([restoreTableStateSteps(args)]);
+};
+
+/** ためた計測の処理を、ためた順に進める */
+const drainQueue = function* (wrapper: HTMLElement): LayoutSteps<void> {
+  const queue = restoreQueues.get(wrapper) ?? [];
+  for (let steps = queue.shift(); steps; steps = queue.shift()) {
+    yield* steps;
+  }
+};
+
 /** 記録した状態を、利用者の操作と同じ処理で適用する */
-const applyTableState = ({
+const applyTableState = function* ({
   wrapper,
   state,
 }: {
   wrapper: HTMLElement;
   state: TableState;
-}): void => {
+}): LayoutSteps<void> {
   const original = keysByOriginal(wrapper);
   restoreOrder({ wrapper, state, original });
+  yield* drainQueue(wrapper);
   restoreHidden({ wrapper, state, original });
+  yield* drainQueue(wrapper);
   for (const { key, width } of state.widths) {
-    restoreWidth({ head: headOfKey({ wrapper, key }), width });
+    yield* restoreWidth({ wrapper, head: headOfKey({ wrapper, key }), width });
   }
   restorePins({ wrapper, state });
+  yield* drainQueue(wrapper);
   restoreFilters({ wrapper, state, original });
+  yield* drainQueue(wrapper);
   restoreSort({ wrapper, sort: state.sort });
+  yield* drainQueue(wrapper);
   pageControls.get(wrapper)?.setPage(state.page);
 };
 
@@ -3838,7 +3931,9 @@ const registerRowReplacer = ({
 }: {
   wrapper: HTMLElement;
   isApp: boolean;
-  replaceRows: (options: Omit<ReplaceRowsOptions, "wrapper">) => void;
+  replaceRows: (
+    options: Omit<ReplaceRowsOptions, "wrapper">,
+  ) => LayoutSteps<void>;
 }): void => {
   if (isApp) {
     rowReplacers.set(wrapper, replaceRows);
@@ -3872,12 +3967,14 @@ const focusReplacedRow = ({
   scroller.focus({ preventScroll: true });
 };
 
-/** アプリが行を処理する表の本文の行と全体の件数だけを置き換え、開いているドロワー・メニュー・入力欄・横のスクロールの位置を保つ。置き換えたかを返却する（`app` で付けた表でなければ `false`） */
-export const replaceTableRows = ({
+/** アプリが行を処理する表の本文の行と全体の件数だけを置き換え、開いているドロワー・メニュー・入力欄・横のスクロールの位置を保つ。工程に区切った処理で、戻り値は置き換えたか（`app` で付けた表でなければ `false`） */
+export const replaceTableRows = function* ({
   wrapper,
   ...options
-}: ReplaceRowsOptions): boolean => {
+}: ReplaceRowsOptions): LayoutSteps<boolean> {
   const replace = rowReplacers.get(wrapper);
-  replace?.(options);
+  if (replace) {
+    yield* replace(options);
+  }
   return replace !== undefined;
 };
