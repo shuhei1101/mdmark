@@ -241,7 +241,6 @@ functions:
         item: functions[createParser]
         type: references
         when: 関数 `findMarks` を変えるときに、関数 `createParser` の引数・戻り値と矛盾しないかを確認する。
-    status: planned
   - name: findMarkTexts
     title: 文書のマーカーを引数の文字と一緒に取得する
     container: src/render/parser.ts
@@ -302,7 +301,6 @@ functions:
         item: constraints[元の行番号]
         type: requires
         when: 関数 `markSourceLines` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「元の行番号」を守っているかを確認する。
-    status: planned
   - name: resolveIdLinks
     title: 本文のid:のリンク先をURLに変える
     container: src/render/parser.ts

@@ -15072,7 +15072,6 @@ request:
     location: argument
     description: 利用側が `buildAliases` で作ったエイリアスの並び。構造は ER 図『エイリアス』
     notes: 使用できないエイリアスは除いて使用し、例外を投げない。`update` は描いたときのエイリアスを使用する
-    status: planned
   - name: config.colorTheme
     type: '"dev-swiss" | "theme-paper" | "theme-slate" | "theme-contrast"'
     required: false
@@ -15080,7 +15079,6 @@ request:
     location: argument
     description: 描いた文書の配色の値の組を選ぶテーマの名前。明暗は制約「配色の切り替え」のまま、選んだテーマの中で選ぶ
     notes: 知らない名前と文字列でない値は無視して `dev-swiss` で描く（例外を出さない）。利用側の CSS のパスの `theme` とは別のキー
-    status: planned
   - name: config.colorScheme
     type: '"light" | "dark" | "auto"'
     required: false
@@ -15088,7 +15086,6 @@ request:
     location: argument
     description: 描いた文書の配色の明暗。`light`・`dark` は描く先の祖先の class と OS の配色より優先し、`auto` は制約「配色の切り替え」の class と OS の配色に任せる
     notes: 知らない値と文字列でない値は `auto` にする（例外を出さない）。文書の page のマーカーの `scheme` がこの値より優先する
-    status: planned
   - name: diffMode
     type: '"button" | "open" | "blocks" | "side-by-side"'
     required: false
@@ -15096,7 +15093,6 @@ request:
     location: argument
     description: 差分の出し方。`button` は読者が「変更表示」を押してから差分の行を出し、`open` は描いた時点で押した状態にして差分の行を出す。`blocks` は「変更表示」と差分の場所を配置せず、描いた文書のブロックを追加と削除の色で塗り分ける。`side-by-side` は `button` と同じく「変更表示」を押してから、差分の行の代わりに前と後のリビジョンを描いた本文を左右に並べて出す
     notes: '`diffSource` を指定しないときは使用しない。他の値は無視して `button` にする（制約「差分の出し方」）'
-    status: planned
   - name: config.labels.paramCopy
     type: string
     required: false
@@ -15105,7 +15101,6 @@ request:
     description: 操作できる部品の今の値をコピーするボタンの、アイコンの後ろに描く文言。ボタンのスクリーンリーダー向けの名前もこの文言になる
     example: '"コピー"'
     notes: 空でない文字列だけを受け、省いたとき・空文字・文字列でない値は既定の文言で描く（例外を出さない）。`labels` の知らないキーは読み込まない。`update` で再描画したときも `mount` に指定した文言のまま描く
-    status: implemented
   - name: config.html-scripts.url
     type: string
     required: false
@@ -15290,7 +15285,6 @@ request:
     location: argument
     description: 「変更表示」のボタンと前と後のリビジョンを選ぶ欄を配置するか。`false` のときは配置せず、描いた時点で一番新しいリビジョンとその 1 つ前の差分を出す（制約「変更表示のボタンと欄を出さない」）
     notes: '`diffSource` を指定しないときと `diffMode` が `blocks` のときは使用しない。真偽値でない値は例外を投げず `true` にする'
-    status: planned
   - name: config.code.wrap
     type: boolean
     required: false

@@ -14,7 +14,6 @@ constants:
         item: constraints[列の幅]
         type: requires
         when: 定数 `COLUMN_RESIZE_STEP_PX` を変えるときに、インターフェース定義『文書を描く』の制約「列の幅」を守っているかを確認する。
-    status: planned
   - name: DOUBLE_TAP_MS
     title: ダブルタップの間隔
     container: src/table/table-resize.interact.ts
@@ -25,7 +24,6 @@ constants:
         item: constraints[列の幅]
         type: requires
         when: 定数 `DOUBLE_TAP_MS` を変えるときに、インターフェース定義『文書を描く』の制約「列の幅」を守っているかを確認する。
-    status: planned
   - name: TAP_MOVE_TOLERANCE_PX
     title: タップとみなす移動の上限
     container: src/table/table-resize.interact.ts
@@ -36,7 +34,6 @@ constants:
         item: constraints[列の幅]
         type: requires
         when: 定数 `TAP_MOVE_TOLERANCE_PX` を変えるときに、インターフェース定義『文書を描く』の制約「列の幅」を守っているかを確認する。
-    status: planned
 functions:
   - name: attachColumnResize
     title: 列の幅のつまみに操作を付ける

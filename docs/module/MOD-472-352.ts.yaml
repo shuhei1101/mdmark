@@ -15,7 +15,6 @@ constants:
       - to: CFG-472-4
         type: requires
         when: 定数 `CONFIG_ENV` を変えるときに、設定の設計書『mdmark-style』と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: DEFAULT_CONFIG_PATH
     title: 既定の設定ファイルのパス
     container: src/mdmark-style/settings.ts
@@ -26,7 +25,6 @@ constants:
       - to: CFG-472-4
         type: requires
         when: 定数 `DEFAULT_CONFIG_PATH` を変えるときに、設定の設計書『mdmark-style』と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: DEFAULT_SETTINGS
     title: 設定の既定値
     container: src/mdmark-style/settings.ts
@@ -37,7 +35,6 @@ constants:
       - to: CFG-472-4
         type: requires
         when: 定数 `DEFAULT_SETTINGS` を変えるときに、設定の設計書『mdmark-style』と、キー・既定・許す値が一致するかを確認する。
-    status: planned
 data_models:
   - name: StyleSettings
     title: 重ねた後の設定
@@ -64,7 +61,6 @@ data_models:
       - to: CFG-472-4
         type: requires
         when: 型 `StyleSettings` を変えるときに、設定の設計書『mdmark-style』と、キー・既定・許す値が一致するかを確認する。
-    status: planned
 functions:
   - name: settingsPath
     title: 設定ファイルのパスを決める
@@ -105,7 +101,6 @@ functions:
         condition: '`HOME=/home/u` だけ'
         mock: '`$.env.get`'
         expected: '`/home/u/.config/mdmark-style/settings.yaml`'
-    status: planned
   - name: mergeSettings
     title: 設定を重ねる
     kind: 関数
@@ -162,7 +157,6 @@ functions:
       - to: CFG-472-4
         type: requires
         when: 関数 `mergeSettings` を変えるときに、設定の設計書『mdmark-style』と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: readSettings
     title: 設定を読み込む
     kind: 関数
@@ -214,7 +208,6 @@ functions:
         item: constraints[再読み込み]
         type: requires
         when: 関数 `readSettings` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の制約「再読み込み」を守っているかを確認する。
-    status: planned
 tags:
   - name: topic:設定
     main: true

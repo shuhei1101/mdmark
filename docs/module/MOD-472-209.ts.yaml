@@ -28,7 +28,6 @@ functions:
         condition: 'npm の `highlight.js/lib/core` に `yaml` を登録し、`key: |`・`  a < b`・`  c` の 3 行'
         mock: なし
         expected: 3 要素で、2・3 要素目が `<span class="hljs-string">` で始まり `</span>` で終わる。各要素のタグを削除してエスケープを戻した文字が元の行と同じ
-    status: planned
   - name: splitHighlightedLines
     title: 色分けしたHTMLを行に分ける
     container: src/highlight-lines.ts
@@ -63,7 +62,6 @@ functions:
         condition: '`<span class="hljs-number">1</span> &lt; 2`'
         mock: なし
         expected: '`["<span class=\"hljs-number\">1</span> &lt; 2"]`'
-    status: planned
 lead: '色分けした HTML を行に分ける処理を受け持ち、コードブロックの行の分け方を変えるときに参照する。'
 tags:
   - name: tool:highlight.js

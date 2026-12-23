@@ -140,7 +140,6 @@ catalogs:
           - name: fetch
             type: '(request: Request) => Promise<Response>'
             description: 組み込みの `Request` を受けて `Response` を返却する（`McpHttpHandler`）
-        status: planned
       - name: hostHeaderValidationResponse
         kind: 関数
         purpose: Host が許可するホスト名でなければ 403 の応答を返却する
@@ -157,7 +156,6 @@ catalogs:
           - name: '-'
             type: Response | undefined
             description: 拒むときの応答。許可するときは `undefined`
-        status: planned
       - name: originValidationResponse
         kind: 関数
         purpose: Origin があり許可するホスト名でなければ 403 の応答を返却する
@@ -174,15 +172,12 @@ catalogs:
           - name: '-'
             type: Response | undefined
             description: 拒むときの応答。許可するときは `undefined`
-        status: planned
       - name: localhostAllowedHostnames
         kind: 関数
         purpose: '`hostHeaderValidationResponse` に指定する localhost のホスト名の並びを返却する'
-        status: planned
       - name: localhostAllowedOrigins
         kind: 関数
         purpose: '`originValidationResponse` に指定する localhost のホスト名の並びを返却する'
-        status: planned
       - name: StreamableHTTPClientTransport
         kind: クラス
         purpose: テストから常駐サーバーの URL へ Streamable HTTP で繋ぐ
@@ -191,7 +186,6 @@ catalogs:
             type: URL
             required: true
             description: サーバーの URL（`http://127.0.0.1:{port}/mcp`）
-        status: planned
 lead: Model Context Protocol の公式 TypeScript SDK。サーバーの `@modelcontextprotocol/server` とクライアントの `@modelcontextprotocol/client` に分かれ、ツールの登録・Streamable HTTP の通信・プロトコルのバージョンの取り決めを持つ。
 purl: pkg:npm/%40modelcontextprotocol/server@2.3.1
 supplier: Model Context Protocol（Anthropic）

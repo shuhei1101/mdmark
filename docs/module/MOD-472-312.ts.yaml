@@ -14,7 +14,6 @@ constants:
         item: constraints[色の名前]
         type: requires
         when: 定数 `COLOR_NAMES` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「色の名前」を守っているかを確認する。
-    status: planned
 functions:
   - name: isColorName
     title: 色の名前か
@@ -37,7 +36,6 @@ functions:
         condition: '`blue`・`gray`・`Blue`・`pink`・空の文字'
         mock: なし
         expected: '`true`・`true`・`false`・`false`・`false`'
-    status: planned
 lead: '色の名前の一覧と見分けを受け持ち、記法で使用できる色の名前を変えるときに参照する。'
 tags:
   - name: topic:色

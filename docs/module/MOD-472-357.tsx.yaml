@@ -16,7 +16,6 @@ constants:
         item: constraints[カード]
         type: requires
         when: 定数 `CARD_MAX_WIDTH` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の制約「カード」を守っているかを確認する。
-    status: planned
 functions:
   - name: renderUserMessage
     title: 発言を描く
@@ -91,7 +90,6 @@ functions:
       - to: IF-472-46
         type: requires
         when: 関数 `renderUserMessage` を変えるときに、インターフェース定義『発言の用語にマーカーを付ける』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: renderTermText
     title: 用語付きの行を描く
     kind: 関数
@@ -148,7 +146,6 @@ functions:
         item: elements[用語のカード]
         type: requires
         when: 関数 `renderTermText` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「用語のカード」が定める外観と動作を満たすかを確認する。
-    status: planned
   - name: termMarksOf
     title: 本文の用語を照合する
     kind: 関数
@@ -213,7 +210,6 @@ functions:
         item: elements[脚注の一覧]
         type: requires
         when: 関数 `renderFootnotes` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「脚注の一覧」が定める外観と動作を満たすかを確認する。
-    status: planned
 tags:
   - name: topic:用語
     main: true

@@ -248,20 +248,17 @@ args:
     type: string
     required: true
     description: コードブロックに記載した罫線のテキスト。`data-source` に入れ、コピーとコピーできないときのパネルの中身にする
-    status: planned
   - name: open
     type: string
     required: false
     default: なし（全て開く）
     choices: '`all`・1 以上の整数の文字列'
     description: 既定で開く階層（マーカーの `depth` の値）。`data-open` に入れる。`all` と指定の無いときは全て、数はルートの深さを 0 として深さがその数より浅いフォルダを開く
-    status: planned
   - name: interactive
     type: boolean
     required: false
     default: 'false'
     description: '`mount` が付けた状態にするか。`true` のとき、ツリーの上に部品設計『コードブロック』の帯と同じ部品の帯（`language` のラベルとコピーボタン）を配置し、子を持つフォルダの名前とアイコンを開閉のボタンにし、`open` で開かないフォルダの入れ子の `ul` を `hidden="until-found"` にする'
-    status: planned
   - name: copyState
     type: enum
     required: false
@@ -269,14 +266,12 @@ args:
     choices: '`idle`（`コピー`）・`copied`（`コピーしました`）'
     enabled_when: '`interactive` が `true` のとき'
     description: コピーボタンの状態。ボタンの `data-state` と文言・アイコン（`copy`・`check`）を切り替える
-    status: planned
   - name: copyFallback
     type: boolean
     required: false
     default: 'false'
     enabled_when: '`interactive` が `true` のとき'
     description: クリップボードに書き込めなかったときのパネルを出すか。`true` のとき、ツリーの下に、タイトル `クリップボードにコピーできませんでした`・案内 `ツリーのテキストを選択しています。Ctrl+C（Mac は ⌘C）でコピーしてください。`・`source` を入れた読み取り専用の `textarea`・閉じるボタンを持つ表のコピーと同じパネルを出す
-    status: planned
   - name: wrap
     type: boolean
     required: false
@@ -331,7 +326,6 @@ refs:
     item: constraints[文書のキーで状態を保つ]
     type: references
     when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: '`<div class="mdmark-tree" data-open="{open}" data-source="{source}"><ul class="mdmark-tree-list" aria-label="ファイルツリー"><li class="mdmark-tree-folder"><span class="mdmark-tree-row"><span class="mdmark-tree-name">{name}</span><span class="mdmark-tree-note">{note}</span></span><ul>…</ul></li><li class="mdmark-tree-file" data-file-icon="{アイコン}">…</li><li class="mdmark-tree-more">…<span class="mdmark-visually-hidden">ほかにもあります</span></li></ul></div>`。
 

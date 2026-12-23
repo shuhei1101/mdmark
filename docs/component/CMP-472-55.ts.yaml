@@ -42,7 +42,6 @@ refs:
     item: constraints[目次]
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「目次」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: '`<nav class="mdmark-toc" aria-label="目次"><p class="mdmark-toc-title">目次</p><ul><li><a href="#{id}">{text}</a><ul>…</ul></li></ul></nav>`。モックは `docs/mock/components/toc/`'
 tags:

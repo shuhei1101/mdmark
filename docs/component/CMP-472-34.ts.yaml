@@ -69,7 +69,6 @@ refs:
     item: constraints[狭い幅の余白の列]
     type: references
     when: インターフェース定義『文書を描く』の制約「狭い幅の余白の列」を変えるときに、ボタンと余白のマーカーの重なり方を突き合わせる。
-status: planned
 aliases:
   - back-to-top
 notes:

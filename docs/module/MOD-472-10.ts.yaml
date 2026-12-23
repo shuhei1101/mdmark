@@ -41,7 +41,6 @@ functions:
         item: request
         type: requires
         when: 関数 `parseSetArgs` を変えるときに、インターフェース定義『端末の設定を書き込む』の入力と、名前・型・必須の指定が一致するかを確認する。
-    status: planned
   - name: writeSettings
     title: 端末の設定を書き込む
     kind: 関数
@@ -93,7 +92,6 @@ functions:
       - to: IF-472-12
         type: requires
         when: 関数 `writeSettings` を変えるときに、インターフェース定義『端末の設定を書き込む』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: writeClaudeEnv
     title: settings.json の env に書き込む
     kind: 関数
@@ -133,7 +131,6 @@ functions:
         item: constraints[settings.json]
         type: requires
         when: 関数 `writeClaudeEnv` を変えるときに、インターフェース定義『端末の設定を書き込む』の制約「settings.json」を守っているかを確認する。
-    status: planned
   - name: writeConfig
     title: 文書のフォルダの設定を書き込む
     kind: 関数
@@ -177,7 +174,6 @@ functions:
       - to: IF-472-8
         type: requires
         when: 関数 `writeConfig` を変えるときに、インターフェース定義『文書のフォルダの設定を書き込む』の入出力と制約を満たすかを確認する。
-    status: planned
 tags:
   - name: topic:プラグイン
     main: true

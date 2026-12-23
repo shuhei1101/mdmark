@@ -101,7 +101,6 @@ functions:
       - MOD-472-348#functions[startOpen]
       - MOD-472-348#functions[recordOpen]
       - MOD-472-269#functions[renderTreeCopyContent]
-    status: planned
   - name: setFolderOpen
     title: フォルダを開閉する
     container: src/tree/tree.interact.ts
@@ -125,7 +124,6 @@ functions:
     returns:
       type: void
       description: なし
-    status: planned
   - name: alignFileTreeNotes
     title: ファイルツリーの注釈の列を統一する
     container: src/tree/tree.interact.ts
@@ -141,7 +139,6 @@ functions:
     returns:
       type: void
       description: なし
-    status: planned
 lead: 'ファイルツリーのフォルダの開閉とコピーの操作を受け持ち、ファイルツリーの操作を変えるときに参照する。'
 tags:
   - name: topic:ツリー

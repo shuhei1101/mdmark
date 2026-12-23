@@ -112,7 +112,6 @@ refs:
     item: constraints[コメントの入力欄と編集欄の閉じ方]
     type: references
     when: インターフェース定義『文書を描く』の制約「コメントの入力欄と編集欄の閉じ方」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: '`<div class="mdmark-comment-popover mdmark-comment-form" role="dialog" aria-label="コメント追加"><form novalidate><p class="mdmark-comment-quote">「{quote}」へのコメント</p><label class="mdmark-comment-field">コメント<textarea name="body" rows="3" aria-describedby="{id}-error">{body}</textarea></label><p class="mdmark-comment-error" id="{id}-error" role="alert" hidden>{alert のアイコン}<span>{通知し}</span></p><div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button" data-action="cancel">キャンセル</button><button class="mdmark-comment-button is-primary" type="submit">コメントを保存</button></div></form></div>`。保存のボタンは差し色で塗る。モックは `docs/mock/components/comment/`'
   印刷: 出さない

@@ -56,7 +56,6 @@ refs:
     item: constraints[差分の行]
     type: references
     when: インターフェース定義『文書を描く』の制約「差分の行」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   モック: '`docs/mock/components/diff-lines/`。色の値は `src/index.css` の `--mdmark-color-diff-*`'
 test_file: tests/integration/lib/diff-lines.story.test.ts

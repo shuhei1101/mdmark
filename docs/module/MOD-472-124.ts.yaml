@@ -73,7 +73,6 @@ functions:
         condition: '`aliases` の無い設定'
         mock: なし
         expected: '`aliases` が `undefined`、`issues` と `files` が空'
-    status: planned
 lead: 'エイリアスの行が指す YAML の読み取りとエイリアスの組み立てを受け持ち、CLI のエイリアスの読み込みを変えるときに参照する。'
 tags:
   - name: topic:エイリアス

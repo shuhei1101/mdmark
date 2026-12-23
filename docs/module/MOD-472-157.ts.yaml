@@ -28,7 +28,6 @@ data_models:
       - name: focus
         type: '(id: string) => void'
         description: その `id` のコメントのマーカーへ移って強調する
-    status: planned
 constants:
   - name: COMMENT_BLOCKS
     title: コメントを付けられるブロック

@@ -31,7 +31,6 @@ functions:
         condition: '`paused: false` と `paused: true`'
         mock: なし
         expected: 1 つ目が `aria-pressed="false"`・`aria-label="GIF を停止"`、2 つ目が `aria-pressed="true"`・`aria-label="GIF を再生"`。どちらも `svg` を 2 つ持つ
-    status: planned
   - name: renderGif
     title: GIF を描く
     container: src/media/gif.part.ts
@@ -71,7 +70,6 @@ functions:
         condition: 部品設計の `Paused`
         mock: なし
         expected: '`canvas` が `hidden` を持たず、`img` が `visibility: hidden`、ボタンが `aria-pressed="true"`'
-    status: planned
 lead: 'GIF と止める・再生するボタンの HTML を受け持ち、GIF の外観を変えるときに参照する。'
 tags:
   - name: topic:gif

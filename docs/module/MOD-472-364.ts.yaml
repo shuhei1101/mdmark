@@ -42,7 +42,6 @@ functions:
       - to: IF-472-49
         type: requires
         when: 関数 `runExportMarkdown` を変えるときに、インターフェース定義『文書をMarkdownに書き出す』の入出力と制約を満たすかを確認する。
-    status: planned
     unit_tests:
       - name: test_run_export_markdown
         case: 正常
@@ -78,7 +77,6 @@ functions:
     returns:
       type: '{ name: string; dir: string }'
       description: 名前と出力のフォルダの絶対パス
-    status: planned
     unit_tests:
       - name: test_markdown_out_dir
         case: 正常
@@ -106,7 +104,6 @@ functions:
       - MOD-472-361#functions[toPureMarkdown]
       - MOD-472-365#functions[figureToSvg]
       - MOD-472-120#functions[readDistAssets]
-    status: planned
     unit_tests:
       - name: test_export_markdown_files_figure_lines
         case: 正常
@@ -140,7 +137,6 @@ functions:
         condition: 出力のフォルダがファイルを指す・作れない・書き込めない
         message: '書き込めない: {出力のフォルダ} に書き込めません（{理由}）。--out で別のフォルダを指定してください。'
     side_effects: 出力のフォルダを作り、`images/` の旧ファイルを削除して SVG と Markdown を書き込む
-    status: planned
     unit_tests:
       - name: test_write_markdown_files_replaces_images
         case: 正常

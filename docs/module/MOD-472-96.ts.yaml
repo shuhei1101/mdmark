@@ -28,7 +28,6 @@ data_models:
         item: classes[PreviewManager]
         type: references
         when: 型 `TestApi` を変えるときに、モジュール構成『manager.ts』のクラス `PreviewManager` の構造と矛盾しないかを確認する。
-    status: planned
 functions:
   - name: activate
     title: 拡張機能を動かし始める

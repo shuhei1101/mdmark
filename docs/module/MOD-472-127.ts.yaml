@@ -85,7 +85,6 @@ functions:
         condition: 「正常系（文字列に今の書き方のマーカーがある）」の文字列を `text` で指定する
         mock: 一時フォルダ
         expected: '`kind` が `legacy_mark` の 2 件で、`where` が `1`・`7`、`syntax_warning` が無い'
-    status: planned
   - name: readYamlKey
     title: YAML のキーの値を読み込む
     container: src/cli/markdown-check.ts
@@ -131,7 +130,6 @@ functions:
         condition: '`items` が 2 要素の `records.yaml` と `items[5].body`、`items[0]`'
         mock: 一時フォルダ
         expected: 1 つ目の文に `items[5].body` と要素が 2 つであること、2 つ目の文に値が文字列でないことがある
-    status: planned
 lead: '指定した Markdown の文字列と YAML のキーの値の記法の点検を受け持ち、文字列とキーの点検を変えるときに参照する。'
 tags:
   - name: topic:検査

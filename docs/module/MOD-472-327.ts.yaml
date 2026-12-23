@@ -42,7 +42,6 @@ functions:
         condition: '`alt: "ビルド"`、`img: "<img src=\"a.gif\" alt=\"ビルド\">"`、`icon: false`'
         mock: なし
         expected: '`button.mdmark-image-open` の中に `img` だけがあり、`mdmark-image-open-icon` が無い'
-    status: planned
   - name: renderImageFigure
     title: 画像の図を描く
     container: src/media/image.part.ts
@@ -100,7 +99,6 @@ functions:
         mock: なし
         name: test_render_image_figure_when_max_height
         summary: 高さの上限と `data-fixed-width` を付ける
-    status: planned
 lead: '画像の図と拡大のボタンの HTML を受け持ち、画像の図の外観を変えるときに参照する。'
 tags:
   - name: topic:画像

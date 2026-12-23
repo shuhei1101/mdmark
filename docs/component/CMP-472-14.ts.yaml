@@ -24,7 +24,6 @@ refs:
     item: constraints[コメントの操作]
     type: references
     when: インターフェース定義『文書を描く』の制約「コメントの操作」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: '`<button class="mdmark-comment-add" type="button">{message-square-plus のアイコン}コメント</button>`。モックは `docs/mock/components/comment/`'
   印刷: 出さない

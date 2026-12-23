@@ -55,7 +55,6 @@ functions:
         condition: '`reorder`・`columns` の機能の 4 列 3 行の表（`名前`・`型`・`既定`・`説明`）。既定のつまみを `click` し、Enter を押し、続けて ↑ を押す'
         mock: なし
         expected: '`click` と Enter の後は列の順が `0,1,2,3` のままで、パネルの中に `div.mdmark-table-move-menu` が無く、つまみが `aria-expanded` を持たない。↑ の後は列が `0,2,1,3` の順'
-    status: planned
 lead: 'テーブル設定のパネルの開閉・列の表示の切り替え・列の並べ替えを受け持ち、テーブル設定の操作を変えるときに参照する。'
 tags:
   - name: topic:テーブル

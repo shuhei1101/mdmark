@@ -48,7 +48,6 @@ tables:
         check: 要素は空でない文字列。省くと空の並び
         description: 探すときの単語
         example: '["見出し", "色"]'
-    status: planned
 refs:
   - to: IF-472-1
     type: references

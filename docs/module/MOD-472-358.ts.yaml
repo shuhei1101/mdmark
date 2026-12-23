@@ -16,7 +16,6 @@ constants:
         item: constraints[説明の文]
         type: requires
         when: 定数 `MARKER_GUIDE` を変えるときに、インターフェース定義『マーカーの記載方法を注入する』の制約「説明の文」を守っているかを確認する。
-    status: planned
 functions:
   - name: injectMarkerGuide
     title: マーカーの記載方法を注入する
@@ -80,7 +79,6 @@ functions:
       - to: IF-472-47
         type: requires
         when: 関数 `injectMarkerGuide` を変えるときに、インターフェース定義『マーカーの記載方法を注入する』の入出力と制約を満たすかを確認する。
-    status: planned
 tags:
   - name: topic:マーカー
     main: true

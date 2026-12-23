@@ -56,7 +56,6 @@ refs:
     item: constraints[蛍光ペン]
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「蛍光ペン」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: '`<mark class="mdmark-highlight" data-color="{color}">{html}</mark>`（`color` が無いときは `data-color` を付けない）。コメントの `mark.mdmark-comment-mark` とは class で分ける。モックは `docs/mock/components/highlighter/`'
 tags:

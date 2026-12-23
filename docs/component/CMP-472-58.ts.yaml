@@ -134,7 +134,6 @@ refs:
     item: constraints[注記]
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「注記」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   出力の構造: '`<sup class="mdmark-fn-ref"><a class="mdmark-fn-link" id="mdmark-fnref-{number}-{refIndex}" href="#mdmark-fn-{number}" aria-describedby|aria-details="mdmark-fn-tip-{number}-{refIndex}"><span class="mdmark-visually-hidden">脚注 </span>{number}</a><span class="mdmark-fn-tip" id="mdmark-fn-tip-{number}-{refIndex}" role="tooltip|group"><span class="mdmark-fn-tip-frame"><span class="mdmark-fn-tip-title">脚注 {number}</span><span class="mdmark-fn-tip-body">{bodies[i]}</span>…</span></span></sup>`。枠 `mdmark-fn-tip-frame` が 4 辺の枠線・角丸・背景・高さの上限とスクロールを持ち、`mdmark-fn-tip` は配置場所と、番号の側の 0.4em の余白（`padding`。上に開くときは下側、`is-below` のときと、狭い画面でスクリプトが開いていない（`is-open` が無い）ときは上側）だけを持つ。余白もツールチップの要素の中なので、ポインターが番号から余白を通って枠へ移っても閉じない。`bodies` が `a` 要素を持つかで `role` を選ぶ。モックは `docs/mock/components/footnote/`（[確認ログ](../../pr/311/確認ログ.md)）'
   ツールチップの段落: '`sup` の中にブロック要素（`p`）を配置しないよう、定義の段落の `p` を削除して `span.mdmark-fn-tip-body` に入れる（PoC の所見）。段落以外のブロック（リスト・コードブロック）は文字にして段落として追加する'

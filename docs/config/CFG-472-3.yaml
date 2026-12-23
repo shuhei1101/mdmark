@@ -79,7 +79,6 @@ settings:
     default: 'true'
     description: 表のマーカーと、マーカーで囲まない表に、種類ごとの並べ替え・ピン止め・絞り込みと開閉を付け、マーカーの引数で列と行に色を付ける。オフのときは表のマーカーを取り除いて普通の表を描き、列と行の色も付けない。見出し行はオンのときと同じく留まる
     reload: reload
-    status: planned
   - key: features.callout
     title: 注意書きの機能
     file: mdmark.config.yaml
@@ -88,7 +87,6 @@ settings:
     default: 'true'
     description: 1 行目が `[!NOTE]` などの引用を、種類ごとのタイトル・色・アイコンを持つ枠にする。オフのときは引用のまま描く
     reload: reload
-    status: planned
   - key: features.tabs
     title: タブの機能
     file: mdmark.config.yaml
@@ -97,7 +95,6 @@ settings:
     default: 'true'
     description: '`<!-- tabs -->` の範囲を見出しで区切ったタブにする。オフのときは範囲の中身をそのまま描く'
     reload: reload
-    status: planned
   - key: features.steps
     title: ステップの機能
     file: mdmark.config.yaml
@@ -106,7 +103,6 @@ settings:
     default: 'true'
     description: '`<!-- steps -->` の範囲の番号付きリストを手順にする。オフのときは番号付きリストのまま描く'
     reload: reload
-    status: planned
   - key: features.tree
     title: ファイルツリーの機能
     file: mdmark.config.yaml
@@ -115,7 +111,6 @@ settings:
     default: 'true'
     description: 言語 `tree` のコードブロックをフォルダとファイルのツリーにする。オフのときはコードブロックのまま描く
     reload: reload
-    status: planned
   - key: features.badge
     title: バッジの機能
     file: mdmark.config.yaml
@@ -124,7 +119,6 @@ settings:
     default: 'true'
     description: 頭に `badge:` を付けた行内のコードを札にし、`badge:` の後ろが色の名前と `:` のときは札にその色を付ける。オフのときは行内のコードのまま描く
     reload: reload
-    status: planned
   - key: features.toc
     title: 目次の機能
     file: mdmark.config.yaml
@@ -133,7 +127,6 @@ settings:
     default: 'true'
     description: '`<!-- toc -->` の場所に h2〜h3 の目次を配置する。オフのときはマーカーを取り除く'
     reload: reload
-    status: planned
   - key: features.anchors
     title: 見出しのアンカーの機能
     file: mdmark.config.yaml
@@ -142,7 +135,6 @@ settings:
     default: 'true'
     description: 見出しに、見出しの ID へのリンクを付ける。オフのときもリンクを付けないだけで、見出しの ID は付ける
     reload: reload
-    status: planned
   - key: features.sections
     title: セクションの開閉の機能
     file: mdmark.config.yaml
@@ -151,7 +143,6 @@ settings:
     default: 'true'
     description: h1〜h4 のセクションを見出しから開閉できるようにする。オフのときはセクションを囲まず、`section` のマーカーを取り除き、右側の目次のすべて展開・すべて折りたたむのボタンも配置しない
     reload: reload
-    status: planned
   - key: features.row-details
     title: 行の詳細の機能
     file: mdmark.config.yaml
@@ -160,7 +151,6 @@ settings:
     default: 'true'
     description: '`<!-- row-detail -->` の範囲を表の行の下に開閉して出す。オフのときは範囲の中身を表の後の本文として描く'
     reload: reload
-    status: planned
   - key: features.figures
     title: 図表の番号の機能
     file: mdmark.config.yaml
@@ -169,7 +159,6 @@ settings:
     default: 'true'
     description: '`<!-- fig -->` の直後の図と表に番号を付け、`#fig-ID` へのリンクの文字を番号にする。オフのときはマーカーを取り除き、リンクの文字を変えない'
     reload: reload
-    status: planned
   - key: features.glossary
     title: 用語の機能
     file: mdmark.config.yaml
@@ -178,7 +167,6 @@ settings:
     default: 'true'
     description: 索引の `terms` と用語集の表の用語に下線と意味のツールチップを付け、索引の `terms[].avoid` と用語集の表のやめた言い方の列のやめた言い方に波線のマーカーと代わりの用語のツールチップを付け、`<!-- glossary -->` の表を用語集に入れる。オフのときは本文の用語に下線を付けず、マーカーを取り除き、表を普通の表として描く（記載の警告も出さない）
     reload: reload
-    status: planned
     refs:
       - to: MOD-472-263
         item: functions[termsRule]
@@ -192,7 +180,6 @@ settings:
     default: 'true'
     description: 文書の末尾に関連文書（被参照）の一覧を配置し、索引の文書の `aliases` に一致した単語のツールチップに関連文書を出す。オフのときは末尾の一覧を出さず、文書の別名にのみ一致する単語に下線を付けず、ツールチップから「関連文書」の区分を削除する。オフの文書は参照の表で参照元にも参照先にもならない
     reload: reload
-    status: planned
     refs:
       - to: MOD-472-264
         item: functions[backlinksRule]
@@ -206,7 +193,6 @@ settings:
     default: 'true'
     description: 角括弧で囲んだ文字の後ろの `{color=色}` で、本文の文字に色の名前の文字の色を付けて太字にする。オフのときは記載した文字のまま描く
     reload: reload
-    status: planned
     refs:
       - to: IF-472-34
         item: constraints[本文の文字の色]
@@ -220,7 +206,6 @@ settings:
     default: 'true'
     description: 画像の後ろの `{…}` の属性（幅・配置・`nolightbox`・動画と音声の属性）を当て、画像だけの段落を title のキャプションを持つ図にし、`#only-dark`・`#only-light` の画像を今の配色で出し分ける。オフのときは `{…}` を記載した文字のまま描き、画像を図にせず、`#only-dark`・`#only-light` の画像も両方出す
     reload: reload
-    status: planned
     refs:
       - to: IF-472-34
         item: constraints[画像の属性]
@@ -234,7 +219,6 @@ settings:
     default: 'true'
     description: '`<!-- gallery: {"columns": 列の数} -->` の範囲の画像を格子に並べ、`fig` のマーカーの番号にサブ図の番号を付ける。オフのときはマーカーを取り除き、画像を並べない'
     reload: reload
-    status: planned
     refs:
       - to: IF-472-34
         item: constraints[ギャラリー]
@@ -248,7 +232,6 @@ settings:
     default: 'true'
     description: 図の画像を押すと全画面のダイアログで拡大し、同じ文書の画像を前後に切り替える。オフのときは画像を押しても何もしない
     reload: reload
-    status: planned
     refs:
       - to: IF-472-35
         item: constraints[ライトボックス]
@@ -262,7 +245,6 @@ settings:
     default: 'true'
     description: 画像の記載方法で記載した動画・音声のファイルを、拡張子で判断して再生バー付きの `video`・`audio` にする。オフのときは画像として描く
     reload: reload
-    status: planned
     refs:
       - to: IF-472-34
         item: constraints[動画と音声]
@@ -276,7 +258,6 @@ settings:
     default: 'true'
     description: GIF の画像に止める・再生するボタンを付ける。オフのときはボタンを付けない
     reload: reload
-    status: planned
     refs:
       - to: IF-472-35
         item: constraints[GIF の止める・再生する]
@@ -290,7 +271,6 @@ settings:
     default: 'true'
     description: リンク 1 つだけの段落を、リンクのカードか添付のカードにする。オフのときはリンクのまま描く
     reload: reload
-    status: planned
     refs:
       - to: IF-472-34
         item: constraints[リンクと添付のカード]
@@ -304,7 +284,6 @@ settings:
     description: 索引の YAML のパス。`mdmark.config.yaml` のあるフォルダからの相対パス。`mount`・`render` はこのキーを読み込まず、利用側のサーバーが読み込んだ索引を `index` に指定する。索引の文書の `path` はこの索引のファイルのあるフォルダからの相対パス
     missing: 索引を使用しない（利用側が `index` を指定しなければ用語と関連文書を出さない）
     reload: reload
-    status: planned
     refs:
       - to: ER-472-6
         type: requires
@@ -325,7 +304,6 @@ settings:
     missing: 利用側の CSS を埋めない
     reload: reload
     allowed: ファイルのパス。読み込めないときは書き出しを止めず警告に出す
-    status: planned
     refs:
       - to: IF-472-33
         type: references
@@ -348,7 +326,6 @@ settings:
       - to: IF-472-32
         type: references
         when: 設定 `extensions` を変えるときに、インターフェース定義『拡張を登録する』での扱いに矛盾しないかを確認する。
-    status: planned
     notes:
       記載例: |-
         ```yaml
@@ -362,7 +339,6 @@ settings:
     description: '`mdmark build` が 1 枚の HTML にまとめる文書と書き出す先。パスと glob は `mdmark.config.yaml` のあるフォルダからの相対。`mount`・`render`・`mdmark export` はこのキーを読み込まない'
     missing: '`mdmark build` が設定に `build` が無いことを出して終了コード 1 で終わる'
     reload: reload
-    status: planned
     refs:
       - to: IF-472-38
         type: references
@@ -386,7 +362,6 @@ settings:
     missing: '`build` の構造の誤りとして終了コード 1 で終わる（`mdmark check` は `schema` のずれにする）'
     reload: reload
     allowed: 1 つ以上。`**`・`*`・`?` を使用できる。該当するのは拡張子 `.md` のファイル（mdmark の記法で記載する `.mark.md` を含む）だけ
-    status: planned
     notes:
       補足: 複数の glob に該当した文書は、最初の 1 つのみを残す。
   - key: build.exclude
@@ -397,7 +372,6 @@ settings:
     description: '`include` に該当した文書から除外する glob の並び'
     reload: reload
     allowed: '`include` と同じ記載方法'
-    status: planned
   - key: build.glossary
     title: 用語集の文書
     file: mdmark.config.yaml
@@ -407,7 +381,6 @@ settings:
     missing: 索引に載った文書の用語集の表だけをまとめた全ての文書で有効にする（索引が無ければ、各文書の表はその文書の中だけで有効になる）
     reload: reload
     allowed: '`include` に該当する文書のパス。該当しないパスは `mdmark check` で `schema` のずれにし、`mdmark build` では警告に出す'
-    status: planned
   - key: build.entry
     title: 最初に開く文書
     file: mdmark.config.yaml
@@ -416,7 +389,6 @@ settings:
     description: まとめた HTML を URL の `#` 無しで開いたときと、URL が 1 枚に無い文書を指すときに出す文書のパス
     reload: reload
     allowed: まとめる文書のパス。該当しないときは `mdmark check` で `schema` のずれにし、`mdmark build` では既定を適用して警告に出す
-    status: planned
   - key: build.out
     title: 書き出す先
     file: mdmark.config.yaml
@@ -426,7 +398,6 @@ settings:
     missing: '`build` の構造の誤りとして終了コード 1 で終わる（`mdmark check` は `schema` のずれにする）'
     reload: reload
     allowed: 拡張子 `.html` のパス。親のフォルダが無ければ作る
-    status: planned
   - key: version
     title: 手元のバージョン
     file: mdmark.config.yaml
@@ -440,7 +411,6 @@ settings:
       - to: IF-472-28
         type: references
         when: 設定 `version` を変えるときに、インターフェース定義『バージョンを上げる』での扱いに矛盾しないかを確認する。
-    status: planned
     notes:
       補足: '`develop` の間は、`mdmark upgrade` が移行の手順を適用しない。手順を適用する場合は、`v{MAJOR}.{MINOR}.{PATCH}` に書き換えてから呼ぶ。'
       記載例: |-
@@ -455,7 +425,6 @@ settings:
     default: 'true'
     description: '`<!-- chart -->`・`<!-- param -->` の範囲の部品の定義からグラフと操作できる部品を描く。オフのときはマーカーを取り除き、定義を JSON のコードブロックのまま描く'
     reload: reload
-    status: planned
   - key: features.html
     title: 埋め込んだ HTML の機能
     file: mdmark.config.yaml
@@ -464,7 +433,6 @@ settings:
     default: 'true'
     description: '`<!-- html -->` の範囲の `html` のコードブロックの中身を HTML として描き、中の図の部品の custom element を図にする。オフのときはマーカーを取り除き、コードブロックのまま描く'
     reload: reload
-    status: planned
   - key: features.hints
     title: ヒントの機能
     file: mdmark.config.yaml
@@ -473,7 +441,6 @@ settings:
     default: 'true'
     description: 埋め込んだ HTML の `data-hint`、図のノードの `hint`・`io`、線の `tip`、map の図の補足の `notes` の説明と注記のツールチップを出す。オフのときはマーカーとツールチップの中身を出さず、線のラベルとノードの名前は出す
     reload: reload
-    status: planned
   - key: check.ignore
     title: 知らないマーカーから除外する名前
     file: mdmark.config.yaml
@@ -488,7 +455,6 @@ settings:
       - to: IF-472-39
         type: references
         when: 設定 `check.ignore` を変えるときに、インターフェース定義『設定と索引を点検する』での扱いに矛盾しないかを確認する。
-    status: planned
     notes:
       記載例: |-
         ```yaml
@@ -512,7 +478,6 @@ settings:
         item: constraints[拡張子の提案]
         type: requires
         when: 設定 `check.suggestMarkExtension` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「拡張子の提案」に従っているかを確認する。
-    status: planned
     notes:
       記載例: |-
         ```yaml
@@ -527,7 +492,6 @@ settings:
     default: 'true'
     description: '`<!-- view -->` の範囲の表を、ボード表示と表形式を切り替えるビューにする。オフのときはマーカーを取り除き、表のまま描く。ビューの部品のモジュールは読み込まない'
     reload: reload
-    status: planned
   - key: features.comments
     title: コメントの機能
     file: mdmark.config.yaml
@@ -537,7 +501,6 @@ settings:
     description: 読者が本文の選んだ箇所にコメントを付けられるようにする。利用側が `mount` にコメントの読み込みと保存の関数（`commentStore`）と `docId` を指定したときだけ有効になる
     reason: コメントは利用側の保存先が要り、使用しない文書で文字を選ぶたびにボタンを出さないため、既定をオフにする
     reload: reload
-    status: planned
     notes:
       補足: |-
         - オフの場合は、文字を選んでもコメントのボタンを出さず、読み込みと保存の関数の `load` も呼ばない
@@ -551,7 +514,6 @@ settings:
     default: 'true'
     description: 'コードブロックに、直前の `<!-- code: -->` のタイトル・行番号・行の強調と、行末のコードの行のマーカー（`[!code ++]`・`[!code --]`・`[!code highlight]`）を適用する。オフのときはコードブロックのマーカーを取り除き、タイトル・行番号・行の強調を付けず、コードの行のマーカーは記載した文字のまま描く'
     reload: reload
-    status: planned
   - key: tooltips.placement
     title: ツールチップを出す場所
     file: mdmark.config.yaml
@@ -586,7 +548,6 @@ settings:
         item: constraints[色分けの対象]
         type: requires
         when: 設定 `features.syntax` を変えるときに、インターフェース定義『文書を描く』の制約「色分けの対象」に従っているかを確認する。
-    status: planned
   - key: syntax.url
     title: 色分けのライブラリの読み込み先
     file: mdmark.config.yaml
@@ -605,7 +566,6 @@ settings:
         type: references
         when: 設定 `syntax.url` を変えるときに、外部ライブラリ『highlight.js』の使用方法と、採用しているバージョンの動作を確認する。
     reason: マーカーの名前の対応表 `libraries` と分け、文書に色分けのマーカーを記載させない。本体と言語のモジュールは同じフォルダに並ぶため、URL は 1 つで足りる
-    status: planned
     notes:
       補足: |-
         - `render` は読み込まない
@@ -629,7 +589,6 @@ settings:
         item: constraints[右側の目次]
         type: requires
         when: 設定 `features.side-toc` を変えるときに、インターフェース定義『文書を描く』の制約「右側の目次」に従っているかを確認する。
-    status: planned
     notes:
       実装: src/config.ts#DEFAULT_FEATURES
   - key: features.back-to-top
@@ -645,7 +604,6 @@ settings:
         item: constraints[先頭へ戻るボタン]
         type: requires
         when: 設定 `features.back-to-top` を変えるときに、インターフェース定義『文書を描く』の制約「先頭へ戻るボタン」に従っているかを確認する。
-    status: planned
     notes:
       実装: src/config.ts#DEFAULT_FEATURES
   - key: side-toc.mode
@@ -662,7 +620,6 @@ settings:
         item: constraints[右側の目次の出し方]
         type: requires
         when: 設定 `side-toc.mode` を変えるときに、インターフェース定義『文書を描く』の制約「右側の目次の出し方」に従っているかを確認する。
-    status: planned
     notes:
       実装: src/config.ts#resolveConfig
       補足: |-
@@ -683,7 +640,6 @@ settings:
     missing: エイリアスを使用しない
     reload: reload
     allowed: 読み込めない行・使用できない行は書き出しを止めず警告に出す。`mdmark check` がスキーマのずれとエイリアスのずれを返却する
-    status: planned
     refs:
       - to: ER-472-3
         item: tables[aliases]
@@ -722,7 +678,6 @@ settings:
         item: request[config.colorTheme]
         type: references
         when: 設定 `colorTheme` を変えるときに、インターフェース定義『文書を描く』の入力 `config.colorTheme` と、型・既定・許す値が一致するかを確認する。
-    status: planned
     notes:
       補足: |-
         - `render` は読み込まない
@@ -752,7 +707,6 @@ settings:
         item: constraints[ページの設定のマーカー]
         type: requires
         when: 設定 `colorScheme` を変えるときに、インターフェース定義『文書を描く』の制約「ページの設定のマーカー」に従っているかを確認する。
-    status: planned
     notes:
       補足: |-
         - `render` は読み込まない
@@ -770,7 +724,6 @@ settings:
     default: 'true'
     description: '`<!-- cards -->` 〜 `<!-- /cards -->` で囲んだリストを、カードの格子にする。オフのときはマーカーを取り除き、リストのまま描く'
     reload: reload
-    status: planned
     refs:
       - to: IF-472-34
         item: constraints[カードの格子]
@@ -790,7 +743,6 @@ settings:
         item: request[config.labels.paramCopy]
         type: references
         when: 設定 `labels.paramCopy` を変えるときに、インターフェース定義『文書を描く』の入力 `config.labels.paramCopy` と、型・既定・許す値が一致するかを確認する。
-    status: implemented
     notes:
       実装: src/config.ts#resolveConfig
       補足: |-
@@ -809,7 +761,6 @@ settings:
     description: 文書が指す画像・動画・音声・添付のファイルの探し方。`mount`・`render` はこのキーを読み込まない
     missing: 文書のフォルダからの相対パスだけで探す
     reload: reload
-    status: planned
   - key: assets.root
     title: アセットのルート
     file: mdmark.config.yaml
@@ -829,7 +780,6 @@ settings:
         item: constraints[見つからないファイルの点検]
         type: requires
         when: 設定 `assets.root` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「見つからないファイルの点検」に従っているかを確認する。
-    status: planned
     notes:
       Schema の変更: '`schemas/mdmark.config.schema.json` にキーを追加するので、`migrations/no-steps.yaml` に行を配置する（記載していない設定はそのまま読み込める）'
       記載例: |-
@@ -845,7 +795,6 @@ settings:
     default: 'true'
     description: '`[^ラベル]` と `[^ラベル]: 中身`、行内の `^[中身]` を、本文の番号・番号のツールチップ・文書の末尾の閉じた脚注の一覧にする。オフのときは、参照・定義・行内の脚注を記載した文字のまま記載した位置に描き、末尾の一覧を配置しない'
     reload: reload
-    status: planned
   - key: features.annotations
     title: 注記の機能
     file: mdmark.config.yaml
@@ -854,7 +803,6 @@ settings:
     default: 'true'
     description: '行頭の `※[ID]: 本文` で定義した注記を、本文・表のセルの `※[ID]` と map の補足の `notes.{ID}.annotations` から参照し、`※` と番号のマーカー・マーカーのツールチップ・文書の末尾の閉じた注記の一覧にする。オフのときは、参照と定義を記載した文字のまま記載した位置に描き、末尾の一覧を配置しない'
     reload: reload
-    status: planned
   - key: features.html-scripts
     title: 範囲のスクリプトの機能
     file: mdmark.config.yaml
@@ -869,7 +817,6 @@ settings:
         item: constraints[範囲のスクリプト]
         type: requires
         when: 設定 `features.html-scripts` を変えるときに、インターフェース定義『文書を描く』の制約「範囲のスクリプト」に従っているかを確認する。
-    status: planned
   - key: features.mermaid
     title: mermaid のコードブロックの機能
     file: mdmark.config.yaml
@@ -883,7 +830,6 @@ settings:
         item: constraints[mermaid の対象]
         type: requires
         when: 設定 `features.mermaid` を変えるときに、インターフェース定義『文書を描く』の制約「mermaid の対象」に従っているかを確認する。
-    status: planned
   - key: mermaid.url
     title: mermaid の読み込み先
     file: mdmark.config.yaml
@@ -902,7 +848,6 @@ settings:
         type: references
         when: 設定 `mermaid.url` を変えるときに、外部ライブラリ『mermaid』の使用方法と、採用しているバージョンの動作を確認する。
     reason: '`syntax.url`・`html-scripts.url` と同じく、マーカーの名前の対応表 `libraries` と分ける'
-    status: planned
     notes:
       補足: |-
         - `render` は読み込まない
@@ -923,7 +868,6 @@ settings:
         item: request[config.mermaid.theme]
         type: references
         when: 設定 `mermaid.theme` を変えるときに、インターフェース定義『文書を描く』の入力 `config.mermaid.theme` と、型・既定・許す値が一致するかを確認する。
-    status: planned
     notes:
       補足: |-
         - mermaid で描く図にのみ適用し、map の図には適用しない
@@ -942,7 +886,6 @@ settings:
         item: request[config.mermaid.themeVariables]
         type: references
         when: 設定 `mermaid.themeVariables` を変えるときに、インターフェース定義『文書を描く』の入力 `config.mermaid.themeVariables` と、型・既定・許す値が一致するかを確認する。
-    status: planned
     notes:
       記載例: |-
         ```yaml
@@ -969,7 +912,6 @@ settings:
         type: references
         when: 設定 `html-scripts.url` を変えるときに、外部ライブラリ『@babel/standalone』の使用方法と、採用しているバージョンの動作を確認する。
     reason: '`syntax.url` と同じく、マーカーの名前の対応表 `libraries` と分ける（`libraries` はマーカーの名前から `draw` を持つモジュールを参照する表）'
-    status: planned
     notes:
       補足: |-
         - `render` は読み込まない
@@ -986,7 +928,6 @@ settings:
     required: false
     file: mdmark.config.yaml
     reload: reload
-    status: planned
     description: 頭に `icon:` を付けた行内のコードを Lucide のアイコンにし、配布物にまとめていない名前は使用する文書でだけ jsDelivr から読み込む。オフのときは行内のコードのまま描き、Lucide のアイコンを読み込まない
     refs:
       - to: IF-472-34
@@ -1000,7 +941,6 @@ settings:
     required: false
     file: mdmark.config.yaml
     reload: reload
-    status: planned
     description: '`<!-- columns -->` の範囲を `<!-- column -->` で区切った中身を 2〜3 列に横に並べる。オフのときはマーカーを取り除き、中身を順に描く'
     refs:
       - to: IF-472-34
@@ -1014,7 +954,6 @@ settings:
     required: false
     file: mdmark.config.yaml
     reload: reload
-    status: planned
     description: '`==文字==` を蛍光ペンのマーカーにし、直後の `{color=色}` でその色にする。オフのときは記載した文字のまま描く'
     refs:
       - to: IF-472-34
@@ -1028,7 +967,6 @@ settings:
     required: false
     file: mdmark.config.yaml
     reload: reload
-    status: planned
     description: 頭に `kbd:` を付けた行内のコードを、`+` で区切ったキーの外観にする。オフのときは行内のコードのまま描く
     refs:
       - to: IF-472-34
@@ -1042,7 +980,6 @@ settings:
     required: false
     file: mdmark.config.yaml
     reload: reload
-    status: planned
     description: '`<!-- details: {"title": "タイトル"} -->` の範囲を、タイトルから開閉する折りたたみにする。オフのときはマーカーを取り除き、中身を折りたたまずに描く'
     refs:
       - to: IF-472-34
@@ -1056,7 +993,6 @@ settings:
     required: false
     file: mdmark.config.yaml
     reload: reload
-    status: planned
     description: '`<!-- pagebreak -->` の場所で、印刷のときに改ページする。オフのときはマーカーを取り除き、改ページしない'
     refs:
       - to: IF-472-34
@@ -1070,7 +1006,6 @@ settings:
     required: false
     file: mdmark.config.yaml
     reload: reload
-    status: planned
     description: '`<!-- include: {"path": "パス"} -->` の場所に、利用側が指定した取り込む文書の全体・見出しの中・行の範囲を描く。オフのときはマーカーを取り除き、取り込まない'
     refs:
       - to: IF-472-34
@@ -1084,7 +1019,6 @@ settings:
     required: false
     file: mdmark.config.yaml
     reload: reload
-    status: planned
     description: '`<!-- wide -->` の範囲を本文の幅を越えて広げ、範囲の上のボタンで本文の幅と切り替える。オフのときはマーカーを取り除き、本文の幅で描く'
     refs:
       - to: IF-472-34
@@ -1098,7 +1032,6 @@ settings:
     required: false
     file: mdmark.config.yaml
     reload: reload
-    status: planned
     description: 言語 `csv` のコードブロックを表にし、表の右端のボタンで元の CSV と切り替える。オフのときはコードブロックのまま描く
     refs:
       - to: IF-472-34
@@ -1118,7 +1051,6 @@ settings:
         item: constraints[図の高さのリサイズハンドル]
         type: requires
         when: 設定 `features.diagram-resize` を変えるときに、インターフェース定義『文書を描く』の制約「図の高さのリサイズハンドル」に従っているかを確認する。
-    status: planned
   - key: tooltips.diagramPlacement
     title: 図のツールチップを出す場所
     file: mdmark.config.yaml
@@ -1133,7 +1065,6 @@ settings:
         item: request[config.tooltips.diagramPlacement]
         type: references
         when: 設定 `tooltips.diagramPlacement` を変えるときに、インターフェース定義『文書を描く』の入力 `config.tooltips.diagramPlacement` と、型・既定・許す値が一致するかを確認する。
-    status: planned
     notes:
       補足: '`render` は読み込まない。map の軸と格子の配置の図の省略した文字の全文は、この値によらず文字の上に出し、上に収まらない場合のみ下に出す。'
       記載例: |-
@@ -1193,7 +1124,6 @@ settings:
     allowed: '`^[A-Za-z0-9_-]+$`。端末の設定だけが持ち、`mdmark.config.yaml` に書き込んでも読み込まない'
     reload: restart
     required: false
-    status: planned
     refs:
       - to: IF-472-7
         type: references
@@ -1213,7 +1143,6 @@ settings:
     allowed: '`auto`・`systemd`・`tmux`。端末の設定だけが持ち、`mdmark.config.yaml` に書き込んでも読み込まない'
     reload: restart
     required: false
-    status: planned
     refs:
       - to: IF-472-7
         type: references
@@ -1236,7 +1165,6 @@ settings:
     allowed: '`^[A-Za-z0-9_-]+$`。端末の設定だけが持ち、`mdmark.config.yaml` に書き込んでも読み込まない'
     reload: restart
     required: false
-    status: planned
     refs:
       - to: IF-472-7
         type: references
@@ -1261,7 +1189,6 @@ settings:
         item: constraints[表の操作]
         type: requires
         when: 設定 `table.pin` を変えるときに、インターフェース定義『文書を描く』の制約「表の操作」に従っているかを確認する。
-    status: planned
     notes:
       実装: src/config.ts#resolveConfig
       補足: 留まっていない状態は、破線のピンで示す。`render` は読み込まない。
@@ -1284,7 +1211,6 @@ settings:
         item: request[config.table.long_column_min]
         type: references
         when: 設定 `table.long_column_min` を変えるときに、インターフェース定義『文書を描く』の入力 `config.table.long_column_min` と、型・既定・許す値が一致するかを確認する。
-    status: planned
     notes:
       実装: src/config.ts#resolveConfig
       補足: 長文の列は、改行で分けた 1 行が 20 文字以上のセルを持つ列を指す。`render` は読み込まない。
@@ -1302,7 +1228,6 @@ settings:
     description: 文書の先頭の YAML のフロントマターを、本文の先頭の閉じた折りたたみ（見出し `フロントマター`）に言語 `yaml` のコードブロックで出す。オフのときもフロントマターは本文から除外し、本文・見出し・目次に出さない
     reason: フロントマターは文書を扱う道具のためのメタデータで、読者に向けた本文ではないため、既定をオフにする
     reload: reload
-    status: planned
     refs:
       - to: IF-472-34
         item: constraints[フロントマター]
@@ -1330,7 +1255,6 @@ settings:
         item: constraints[map の範囲]
         type: requires
         when: 設定 `features.map` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「map の範囲」に従っているかを確認する。
-    status: planned
   - key: map.node_fit
     title: map の名前の長いノードの広げ方
     type: '"height" | "width"'
@@ -1345,7 +1269,6 @@ settings:
         item: request[config.map.node_fit]
         type: references
         when: 設定 `map.node_fit` を変えるときに、インターフェース定義『文書を描く』の入力 `config.map.node_fit` と、型・既定・許す値が一致するかを確認する。
-    status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
       補足: '`map` のキーは `mount` が読み込み、`render` は読み込まない。CLI の `export`・`build` は、書き出す HTML にコピーする。'
@@ -1362,7 +1285,6 @@ settings:
         item: request[config.map.url_state]
         type: references
         when: 設定 `map.url_state` を変えるときに、インターフェース定義『文書を描く』の入力 `config.map.url_state` と、型・既定・許す値が一致するかを確認する。
-    status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
       補足: '`false` の場合は、クエリ文字列の読み込みも書き込みもせず、利用側が文書を見分けるキー（`documentKey`）を指定した場合の文書の状態のみに保つ。'
@@ -1381,7 +1303,6 @@ settings:
         item: request[config.map.kinds]
         type: references
         when: 設定 `map.kinds` を変えるときに、インターフェース定義『文書を描く』の入力 `config.map.kinds` と、型・既定・許す値が一致するかを確認する。
-    status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
       補足: |-
@@ -1417,7 +1338,6 @@ settings:
         item: request[config.map.lines]
         type: references
         when: 設定 `map.lines` を変えるときに、インターフェース定義『文書を描く』の入力 `config.map.lines` と、型・既定・許す値が一致するかを確認する。
-    status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
       補足: |-
@@ -1440,7 +1360,6 @@ settings:
       - to: SC-472-102
         type: references
         when: 設定 `features.markdown-buttons` を変えるときに、シナリオ『ビュワーからMarkdownでコピー・エクスポートする』の手順と期待値に矛盾しないかを確認する。
-    status: planned
     notes:
       実装: src/config.ts#DEFAULT_FEATURES
   - key: table.pin_default
@@ -1458,7 +1377,6 @@ settings:
         item: constraints[表の操作]
         type: requires
         when: 設定 `table.pin_default` を変えるときに、インターフェース定義『文書を描く』の制約「表の操作」に従っているかを確認する。
-    status: planned
     notes:
       実装: src/config.ts#resolveConfig
       補足: '`render` は読み込まない。'
@@ -1476,7 +1394,6 @@ settings:
     file: mdmark.config.yaml
     required: false
     reload: reload
-    status: planned
     notes:
       実装: src/config.ts#resolveMapConfig
     refs:
@@ -1497,7 +1414,6 @@ settings:
         item: constraints[動画の大きさのリサイズハンドル]
         type: requires
         when: 設定 `features.media-resize` を変えるときに、インターフェース定義『文書を描く』の制約「動画の大きさのリサイズハンドル」に従っているかを確認する。
-    status: planned
   - key: media.width
     title: 動画の既定の幅
     file: mdmark.config.yaml
@@ -1516,7 +1432,6 @@ settings:
         item: constraints[ページの設定のマーカー]
         type: requires
         when: 設定 `media.width` を変えるときに、インターフェース定義『文書を描く』の制約「ページの設定のマーカー」に従っているかを確認する。
-    status: planned
     notes:
       記載例: |-
         ```yaml
@@ -1538,7 +1453,6 @@ settings:
         item: constraints[コードブロックとファイルツリーの折り返しの切り替え]
         type: requires
         when: 設定 `code.wrap` を変えるときに、インターフェース定義『文書を描く』の制約「コードブロックとファイルツリーの折り返しの切り替え」に従っているかを確認する。
-    status: planned
     notes:
       実装: src/config.ts#resolveConfig
       補足: 読者が切り替えた状態は保存しない。`render` は読み込まない。

@@ -25,7 +25,6 @@ functions:
       - to: API-472-2
         type: references
         when: 関数 `handlers` を変えるときに、外部 API『jsDelivr』のリクエストとレスポンスの形式を確認する。
-    status: planned
 lead: 'MSW のハンドラを受け持ち、Webview のストーリーとテストの応答を変えるときに参照する。'
 tags:
   - name: topic:webview

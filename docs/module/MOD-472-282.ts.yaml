@@ -170,7 +170,6 @@ functions:
         condition: 開き・開き・閉じの並びで、1 つ目の開き
         mock: なし
         expected: '`close` が `-1`、`nested` が `true`'
-    status: planned
 lead: 'タブの範囲の区切りとマーカーの読み取りを受け持ち、タブの記法や出力する HTML を変えるときに参照する。'
 tags:
   - name: topic:タブ

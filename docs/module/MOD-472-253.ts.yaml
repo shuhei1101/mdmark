@@ -22,7 +22,6 @@ functions:
         condition: '`process.env` に `GIT_DIR`・`GIT_COMMON_DIR`・`GIT_INDEX_FILE` と、場所を指さない `GIT_AUTHOR_NAME` を配置して呼ぶ'
         mock: '`vi.stubEnv` で環境変数を配置し、テストの後に `vi.unstubAllEnvs` で戻す'
         expected: '`GIT_DIR`・`GIT_COMMON_DIR`・`GIT_INDEX_FILE` が無くなり、`GIT_AUTHOR_NAME` は残る'
-    status: planned
 lead: 'Git のリポジトリの場所を指す環境変数の削除を受け持ち、テストの起動で削除する環境変数を変えるときに参照する。'
 tags:
   - name: topic:単体テスト

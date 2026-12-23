@@ -66,7 +66,6 @@ data_models:
         item: constraints[テストのときの差し替え]
         type: requires
         when: 型 `WebviewMessage` を変えるときに、インターフェース定義『プレビューを開く』の制約「テストのときの差し替え」を守っているかを確認する。
-    status: planned
   - name: InspectedElement
     title: 調べた要素
     container: vscode/src/messages.ts
@@ -116,7 +115,6 @@ data_models:
       - name: maxHeight
         type: string
         description: '`getComputedStyle` の `max-height` の値（`none` か `{数}px`）'
-    status: planned
   - name: AxeViolation
     title: axe の違反
     container: vscode/src/messages.ts
@@ -133,7 +131,6 @@ data_models:
       - name: targets
         type: string[]
         description: 違反した要素のセレクタ
-    status: planned
 lead: '拡張機能と Webview の間のメッセージの型を受け持ち、拡張機能と Webview のやり取りを変えるときに参照する。'
 tags:
   - name: topic:webview

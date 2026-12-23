@@ -21,14 +21,12 @@ data_models:
       - name: lastVersion
         type: string | undefined
         description: '`mdmark.lastVersion` に記載する値（`v{X}.{Y}.{Z}`）。registry の `dist-tags.latest` で決めたときだけ持ち、呼ぶ側はあるときだけ記載する'
-    status: planned
 constants:
   - name: LATEST
     title: 最新のリリースを選ぶ値
     container: vscode/src/version.ts
     summary: '`mdmark.version` の既定で、registry の `dist-tags.latest` を使用する値'
     value: '"latest"'
-    status: planned
   - name: REGISTRY_URL
     title: registry のパッケージの取得先
     container: vscode/src/version.ts
@@ -39,7 +37,6 @@ constants:
         item: endpoints[GET /{package}]
         type: references
         when: 定数 `REGISTRY_URL` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
-    status: planned
   - name: REGISTRY_TIMEOUT_MS
     title: registry の dist-tags を取る待ちの上限
     container: vscode/src/version.ts
@@ -50,13 +47,11 @@ constants:
         item: requirements[registry の dist-tags を取る待ちの上限]
         type: requires
         when: 定数 `REGISTRY_TIMEOUT_MS` を変えるときに、非機能要件の要件「registry の dist-tags を取る待ちの上限」が定める値と一致するかを確認する。
-    status: planned
   - name: NPM_VERSION_PATTERN
     title: npm の完全なバージョンの構造
     container: vscode/src/version.ts
     summary: dist-tags の値として使用する semver（プレリリースを含む）。配布物の URL に入れてよい文字のみを許す
     value: /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/
-    status: planned
 functions:
   - name: fetchDistTags
     title: registry から dist-tags を取る
@@ -121,7 +116,6 @@ functions:
         item: endpoints[GET /{package}]
         type: references
         when: 関数 `fetchDistTags` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
-    status: planned
   - name: decideVersion
     title: 読み込むバージョンを決める
     kind: 関数
@@ -199,7 +193,6 @@ functions:
         item: constraints[前回のバージョン]
         type: requires
         when: 関数 `decideVersion` を変えるときに、インターフェース定義『プレビューを開く』の制約「前回のバージョン」を守っているかを確認する。
-    status: planned
 function_types:
   - name: FetchDistTags
     title: dist-tags を取る関数
@@ -210,7 +203,6 @@ function_types:
       description: 合う値のみを持つ dist-tags
     implementations:
       - target: fetchDistTags
-    status: planned
 notes:
   ディレクトリ: |-
     ```tree

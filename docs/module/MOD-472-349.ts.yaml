@@ -16,14 +16,12 @@ constants:
         item: settings[MDMARK_GUIDE_NOTICE_DIR]
         type: requires
         when: 定数 `NOTICE_DIR_ENV` を変えるときに、設定の設計書『Claude Code プラグイン』の設定 `MDMARK_GUIDE_NOTICE_DIR` と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: DEFAULT_NOTICE_DIR_NAME
     title: 既定の記録のフォルダの名前
     container: src/plugin/guide-notice.ts
     usecase: 記法のルールの参照を案内する
     summary: '`NOTICE_DIR_ENV` が無いときに `os.tmpdir()` の下に作るフォルダの名前'
     value: mdmark-guide-notice
-    status: planned
   - name: SESSION_ID_PATTERN
     title: 記録に使用できるセッションの ID
     container: src/plugin/guide-notice.ts
@@ -35,7 +33,6 @@ constants:
         item: exceptions
         type: requires
         when: 定数 `SESSION_ID_PATTERN` を変えるときに、インターフェース定義『記法のルールの参照を案内する』の例外の条件とメッセージに合うかを確認する。
-    status: planned
   - name: PROMPT_KEYWORD
     title: 案内する発言の単語
     container: src/plugin/guide-notice.ts
@@ -47,7 +44,6 @@ constants:
         item: constraints[案内する条件]
         type: requires
         when: 定数 `PROMPT_KEYWORD` を変えるときに、インターフェース定義『記法のルールの参照を案内する』の制約「案内する条件」を守っているかを確認する。
-    status: planned
   - name: PROMPT_GUIDE_NOTICE
     title: 案内の文のプロンプト
     container: src/plugin/guide-notice.ts
@@ -59,7 +55,6 @@ constants:
         item: constraints[案内の文]
         type: requires
         when: 定数 `PROMPT_GUIDE_NOTICE` を変えるときに、インターフェース定義『記法のルールの参照を案内する』の制約「案内の文」を守っているかを確認する。
-    status: planned
 functions:
   - name: runGuideNotice
     title: 記法のルールの参照を案内する
@@ -144,7 +139,6 @@ functions:
       - to: IF-472-43
         type: requires
         when: 関数 `runGuideNotice` を変えるときに、インターフェース定義『記法のルールの参照を案内する』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: noticeHead
     title: 案内の文の頭を作る
     kind: 関数
@@ -169,7 +163,6 @@ functions:
         condition: '`file_path` が `/w/README.md`、`prompt` が `README を直して`'
         mock: なし
         expected: どちらも `null`
-    status: planned
 notes:
   ディレクトリ: |-
     ```tree

@@ -43,14 +43,12 @@ data_models:
     role: DTO
     summary: '`mount` の `diffMode` の値（公開の型）'
     description: '`(typeof diffModes)[number]`（`"button" | "open" | "blocks" | "side-by-side"`）'
-    status: planned
 constants:
   - name: diffModes
     title: 対応する差分の出し方
     container: src/diff/source.ts
     summary: 配布物が対応する `diffMode` の値の並び。`src/index.ts` が名前付きで公開し、利用側が差分の出し方に対応するバージョンかを見分ける
     value: '["button", "open", "blocks", "side-by-side"] as const'
-    status: planned
 functions:
   - name: checkRevisions
     title: 取り出し元の一覧を検める
@@ -133,7 +131,6 @@ functions:
         item: constraints[差分の出し方]
         type: requires
         when: 関数 `normalizeDiffMode` を変えるときに、インターフェース定義『文書を描く』の制約「差分の出し方」を守っているかを確認する。
-    status: planned
 lead: '差分の取り出し元の公開の型と、取り出し元が返却した値の検査を受け持ち、差分の取り出し元の扱いを変えるときに参照する。'
 tags:
   - name: topic:差分

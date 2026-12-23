@@ -15,14 +15,12 @@ data_models:
       - name: languages
         type: 'Record<string, { default?: unknown }>'
         description: 言語のモジュール名からモジュールを参照する表。埋めなかった言語は持たない
-    status: planned
 constants:
   - name: embeddedSyntax
     title: 埋めた色分けのモジュールの記録
     container: src/highlight.ts
     summary: '`setEmbeddedSyntax` が入れる `EmbeddedSyntax`。無ければ `syntax.url` から読み込む。モジュールの中の `let` で持ち、ページの中の全ての `mount` に有効になる'
     value: undefined
-    status: planned
 functions:
   - name: highlightCodeBlocks
     title: 色分けの対象を色分けする
@@ -116,7 +114,6 @@ functions:
       - to: LIB-472-14
         type: references
         when: 関数 `highlightCodeBlocks` を変えるときに、外部ライブラリ『highlight.js』の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
   - name: setEmbeddedSyntax
     title: 埋めた色分けのモジュールを入れる
     container: src/highlight.ts
@@ -132,7 +129,6 @@ functions:
     returns:
       type: void
       description: なし
-    status: planned
 function_types:
   - name: SyntaxImport
     title: 色分けのモジュールを読み込む
@@ -145,7 +141,6 @@ function_types:
     returns:
       type: 'Promise<{ default?: unknown }>'
       description: 読み込んだモジュール。本体の `default` は `HLJSApi`、言語の `default` は `LanguageFn`
-    status: planned
 lead: '色分けのライブラリの読み込みとコードブロックの色分けを受け持ち、コードブロックの色分けを変えるときに参照する。'
 tags:
   - name: tool:highlight.js

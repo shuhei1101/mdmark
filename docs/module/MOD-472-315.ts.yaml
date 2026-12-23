@@ -507,7 +507,6 @@ functions:
         expected: タイトルが `クリップボードにコピーできませんでした（許可されていません）`、案内が `Markdown を選択しています。` で始まる
     callees:
       - MOD-472-313#functions[escapeHtml]
-    status: planned
   - name: renderTableSettings
     title: テーブル設定のパネルを返却する
     container: src/table/table.part.ts
@@ -554,7 +553,6 @@ functions:
         condition: 部品設計の状態 NarrowHiddenSettingsOpen の引数（`columns` が `["タイトル","状態","担当","更新日"]`、`narrowHidden` が `[2,3]`、`features` に `columns`）
         mock: なし
         expected: 担当・更新日の行が `data-column` の `2`・`3` の位置にあり、目のアイコンが `disabled` で `aria-label` が `「担当」は幅が狭いため隠れています` と `「更新日」は幅が狭いため隠れています`。状態の目のアイコンは `disabled` を持たず `aria-label` が `「状態」を隠す`。案内が `先頭の列は隠せません` と `幅が狭いため隠れている列は、表示を切り替えられません` を持つ。`narrowHidden` を省くと案内に後者が無い
-    status: planned
   - name: renderTreeKeyCell
     title: 階層の表のキーのセルを返却する
     container: src/table/table.part.ts
@@ -577,7 +575,6 @@ functions:
         condition: '`{ name: "aliases[]", depth: 1, required: true }`'
         mock: なし
         expected: '`mdmark-tree-guide` が 1 つ、`mdmark-tree-name` の文字が `aliases`、`mdmark-tree-array` が `[]`、`mdmark-tree-required` がある'
-    status: planned
   - name: renderTypeCell
     title: 型のセルを返却する
     container: src/table/table.part.ts
@@ -599,7 +596,6 @@ functions:
         condition: '`bool` と `ref | custom` と空の文字'
         mock: なし
         expected: '`<span class="mdmark-type-badge" data-type="bool">bool</span>`、`ref`・`custom` の `mdmark-type-chip` 2 つ、空の文字'
-    status: planned
   - name: renderTreeTools
     title: 階層の表のボタンを返却する
     container: src/table/table.part.ts
@@ -621,7 +617,6 @@ functions:
         condition: '`{ kind: "toggle", path: "aliases[]", expanded: false }`・`{ kind: "copy" }`・`{ kind: "example", expanded: true, controls: "t-example" }`'
         mock: なし
         expected: '`aria-expanded="false"`・`aria-label` と `title` が `aliases[] を開く` のボタン、`aria-label` と `title` が `全体のパスをコピー` のボタン、`aria-controls="t-example"` で文字が `見本を隠す` のボタン'
-    status: planned
   - name: renderRawToggle
     title: 表で表示のボタンを描く
     container: src/table/table.part.ts

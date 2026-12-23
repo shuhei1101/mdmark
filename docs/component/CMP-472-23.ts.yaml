@@ -50,7 +50,6 @@ args:
     default: なし（色を付けない札）
     choices: '`blue`・`red`・`green`・`yellow`・`orange`・`purple`・`gray`'
     description: '`data-color` に入れる色の名前。札の背景を `--mdmark-color-accent-{色}-bg`、文字を `--mdmark-color-accent-{色}-text` にする'
-    status: planned
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
@@ -79,7 +78,6 @@ refs:
     item: constraints[バッジの色]
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「バッジの色」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: '`<span class="mdmark-badge">{label}</span>`。色のバッジは `<span class="mdmark-badge" data-color="{color}">{label}</span>`。モックは `docs/mock/components/badge/`'
 tags:

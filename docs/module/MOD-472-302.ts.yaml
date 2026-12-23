@@ -47,7 +47,6 @@ functions:
         condition: '`env.frontmatter` が `{ content: "  ", endLine: 2 }`、`features.frontmatter` が `true`'
         mock: なし
         expected: '`state.tokens` が変わらない'
-    status: planned
 lead: 'フロントマターの表示を差し込むコアルールを受け持ち、フロントマターの表示の差し込みを変えるときに参照する。'
 tags:
   - name: topic:フロントマター

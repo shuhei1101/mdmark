@@ -13,7 +13,6 @@ constants:
       - to: API-472-2
         type: references
         when: 定数 `DIST_BASE` を変えるときに、外部 API『jsDelivr』のリクエストとレスポンスの形式を確認する。
-    status: planned
 functions:
   - name: distUrl
     title: 配布物の URL を組む
@@ -42,7 +41,6 @@ functions:
         item: constraints[配布物の URL]
         type: requires
         when: 関数 `distUrl` を変えるときに、インターフェース定義『プレビューを開く』の制約「配布物の URL」を守っているかを確認する。
-    status: planned
   - name: buildCsp
     title: CSP を組む
     kind: 関数
@@ -73,7 +71,6 @@ functions:
         item: constraints[CSP]
         type: requires
         when: 関数 `buildCsp` を変えるときに、インターフェース定義『プレビューを開く』の制約「CSP」を守っているかを確認する。
-    status: planned
   - name: buildPreviewHtml
     title: Webview の HTML を組む
     kind: 関数
@@ -127,7 +124,6 @@ functions:
         item: data_models[PreviewBoot]
         type: references
         when: 関数 `buildPreviewHtml` を変えるときに、モジュール構成『boot.ts』の型 `PreviewBoot` の構造と矛盾しないかを確認する。
-    status: planned
   - name: createNonce
     title: nonce を作る
     kind: 関数
@@ -145,7 +141,6 @@ functions:
         condition: 2 回呼ぶ
         mock: なし
         expected: どちらも `^[A-Za-z0-9_-]{22}$` に合い、等しくない
-    status: planned
 lead: 'Webview の HTML と CSP の組み立てを受け持ち、プレビューの HTML とセキュリティの設定を変えるときに参照する。'
 tags:
   - name: topic:プレビュー

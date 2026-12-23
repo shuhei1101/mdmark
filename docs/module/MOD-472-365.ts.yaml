@@ -28,7 +28,6 @@ functions:
         item: constraints[SVG の作り方]
         type: requires
         when: 関数 `figureToSvg` を変えるときに、インターフェース定義『文書をMarkdownに書き出す』の制約「SVG の作り方」を守っているかを確認する。
-    status: planned
     unit_tests:
       - name: test_figure_to_svg_chart
         case: 正常
@@ -63,7 +62,6 @@ functions:
     returns:
       type: string
       description: 残した CSS
-    status: planned
     unit_tests:
       - name: test_prune_css
         case: 正常

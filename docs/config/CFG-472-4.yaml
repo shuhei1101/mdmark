@@ -20,7 +20,6 @@ settings:
     description: mdmark-style が参照する `settings.yaml` のパス。既定のパスと違う場所に配置するときだけ `~/.claude/settings.json` の `env` に記載する。先頭の `~` はホームに展開する
     env_var: MDMARK_STYLE_CONFIG
     reload: restart
-    status: planned
     visibility: user
   - key: global.enabled
     title: 描き換えのオン・オフ
@@ -29,7 +28,6 @@ settings:
     default: 'true'
     description: '`false` のとき、返答・発言を描き換えず、用語のマーカーも付けない（マーカーの記載方法の注入は `inject_marker_guide` で決める）'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.targets
     title: 描き換える場所
@@ -39,7 +37,6 @@ settings:
     description: '`assistant` はアシスタントの返答、`user` は利用者の発言。無い場所は Claude Code の元の描画のまま描く'
     allowed: '`assistant`・`user` の並び。ほかの値は無視する'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.table
     title: 表の部品
@@ -48,7 +45,6 @@ settings:
     default: 'true'
     description: '`false` のとき、返答の表を Claude Code の Markdown 部品の描き方に任せる'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.heading
     title: 見出しの部品
@@ -57,7 +53,6 @@ settings:
     default: 'true'
     description: '`false` のとき、返答の見出しを Claude Code の Markdown 部品の描き方に任せる'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.callout
     title: 注意書きの部品
@@ -66,7 +61,6 @@ settings:
     default: 'true'
     description: '`false` のとき、返答の注意書き（`> [!NOTE]` など）を Claude Code の Markdown 部品の描き方に任せる'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.code
     title: コードブロックの部品
@@ -75,7 +69,6 @@ settings:
     default: 'true'
     description: '`false` のとき、返答のコードブロックを Claude Code の Markdown 部品の描き方に任せる（背景の面・言語のラベル・コードブロックの飾り・コピーの Button も付けない）'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.fold
     title: 開閉の範囲の部品
@@ -84,7 +77,6 @@ settings:
     default: 'true'
     description: '`false` のとき、details の範囲・セクションの開閉・注意書きの `closed` を開閉の Button にせず、中身を開いたまま描く'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.terms
     title: 用語のマーカー
@@ -93,7 +85,6 @@ settings:
     default: 'true'
     description: '`false` のとき、用語の下線・カード・脚注を付けない'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.hover_card
     title: 用語のカード
@@ -102,7 +93,6 @@ settings:
     default: 'true'
     description: '`false` のとき、用語にポインターを乗せても意味のカードを出さない（下線と脚注は `terms`・`footnote` で決める）'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.footnote
     title: 用語の脚注
@@ -111,7 +101,6 @@ settings:
     default: 'true'
     description: '`false` のとき、発言と返答の後ろに用語の脚注を出さない'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.glossary
     title: 用語集の設定ファイル
@@ -121,7 +110,6 @@ settings:
     description: 用語を取る `mdmark.config.yaml` のパス。索引（`index`）の `terms[]`・`aliases`・用語集の表から用語を集める。相対パスは起動したプロジェクトの直下から解決する
     allowed: 読み込める `mdmark.config.yaml` のパス。読み込めないときは用語のマーカーだけを付けず、理由を Claude Code のデバッグログに出す
     reload: immediate
-    status: planned
     visibility: user
   - key: global.inject_marker_guide
     title: マーカーの記載方法の注入
@@ -130,7 +118,6 @@ settings:
     default: 'true'
     description: '`false` のとき、SessionStart でマーカーの記載方法の説明を注入しない'
     reload: immediate
-    status: planned
     visibility: user
   - key: projects[].match
     title: プロジェクトの条件
@@ -140,7 +127,6 @@ settings:
     description: 絶対パスなら、起動したプロジェクトの直下がそのパスかその配下のとき、プロジェクト名ならリポジトリのフォルダ名が一致したときに、要素のキーを `global` へ重ねる。`.claude/worktrees/` の下の worktree は本体のパス・フォルダ名で照合する
     missing: その要素を重ねない
     reload: immediate
-    status: planned
     visibility: user
   - key: projects[].{global と同じキー}
     title: プロジェクトごとの値
@@ -148,7 +134,6 @@ settings:
     type: global と同じ型
     description: 該当したプロジェクトで `global` に重ねる値。`enabled`・`targets`・`parts.*`・`glossary`・`inject_marker_guide` を持てる
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.row_detail
     title: 行の詳細の部品
@@ -157,7 +142,6 @@ settings:
     default: 'true'
     description: '`false` のとき、表の行の開閉の Button を描かず、詳細の中身を表の後ろに Claude Code の Markdown 部品の描き方で描く'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.steps
     title: ステップの部品
@@ -166,7 +150,6 @@ settings:
     default: 'true'
     description: '`false` のとき、ステップの番号付きリストを Claude Code の Markdown 部品の描き方に任せる'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.tree
     title: ファイルツリーの部品
@@ -175,7 +158,6 @@ settings:
     default: 'true'
     description: '`false` のとき、言語 `tree` のコードブロックをコードブロックとして描く（`parts.code` が `false` なら Claude Code の Markdown 部品の描き方）'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.inline
     title: 行内の記法の部品
@@ -184,7 +166,6 @@ settings:
     default: 'true'
     description: '`false` のとき、バッジ・文字の色・蛍光ペン・キーの記法を描き換えず、記載した文字のまま Claude Code の Markdown 部品の描き方で描く'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.stack
     title: 縦に並べる範囲の部品
@@ -193,7 +174,6 @@ settings:
     default: 'true'
     description: '`false` のとき、タブ・段組み・カードの格子・wide・ビューの範囲と言語 `csv` のコードブロックを縦に並べる描き方（タブ名の見出し・字下げ・カードの箇条書き・CSV の表）をしない。範囲の中のブロックは、それぞれの部品のオン・オフのとおりに描く'
     reload: immediate
-    status: planned
     visibility: user
   - key: global.parts.figure
     title: 図と表の番号
@@ -202,7 +182,6 @@ settings:
     default: 'true'
     description: '`false` のとき、番号を付けた表の上に `表 {番号}` を描かない'
     reload: immediate
-    status: planned
     visibility: user
 notes:
   再読み込み: 設定ファイルと用語集は `ui.render`・`classic.SessionStart` のたびに再読み込みする。読み込んだ値をプロセスの中に持ち越さないため、反映は `immediate`（次に描く返答・発言から反映される）

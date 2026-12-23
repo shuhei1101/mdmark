@@ -21,7 +21,6 @@ data_models:
       - name: description
         type: string | undefined
         description: 説明の HTML
-    status: planned
 functions:
   - name: renderCardGrid
     title: カードの格子を描く
@@ -54,7 +53,6 @@ functions:
       - to: CMP-472-10
         type: requires
         when: 関数 `renderCardGrid` を変えるときに、部品設計『カードの格子』が定める外観と動作を満たすかを確認する。
-    status: planned
 lead: 'カードの格子の HTML を受け持ち、カードの格子の外観を変えるときに参照する。'
 tags:
   - name: topic:カード

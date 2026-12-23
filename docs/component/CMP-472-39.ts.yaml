@@ -350,26 +350,22 @@ args:
     type: boolean
     required: false
     default: "'false'"
-    status: planned
     description: パネルの全画面のボタンの隣に書き出すボタン（lucide の `download`）を配置するか。種類 `map` は `true`
   - name: exportOpen
     type: boolean
     required: false
     default: "'false'"
-    status: planned
     enabled_when: '`exportable` が `true` のとき'
     description: 書き出すボタンの下の「SVG」「PNG」の 2 つのボタンの要素（`div.mdmark-diagram-export`）を表示しているか。表示する枠の中に絶対配置し、表示・非表示を `hidden` で切り替える（Popover API は使用しない）。書き出すボタンの `aria-expanded` に入れる
   - name: listable
     type: boolean
     required: false
     default: "'false'"
-    status: planned
     description: パネルの `tools` の先頭に一覧の表示のボタン（lucide の `list-tree`）を配置するか。種類 `map` の構成図の部品の上に描く図とシーケンス図は `true`、マインドマップと軸と格子の配置の図は `false`
   - name: listView
     type: boolean
     required: false
     default: "'false'"
-    status: planned
     enabled_when: '`listable` が `true` のとき'
     description: 表示する枠の中を図から一覧（部品『mapの一覧』）に替えているか。一覧の表示のボタンの `aria-pressed` に入れ、`true` のときは図を `hidden` にする。倍率・位置・開閉は保ち、一覧の上の余白をパネルの高さ分とる。一覧は先頭から出し（図の位置は図に戻すときに戻す）、畳んだパネルでも押した一覧の表示のボタンは隠さない
   - name: rawable
@@ -472,7 +468,6 @@ accessibility:
     - '拡大した図は、表示する枠のスクロールバー（`overflow: auto`）でも動かせる。リサイズハンドルは押してもメニューを開かず、高さはドラッグ・`↑`・`↓`・ダブルクリックで変える'
     - Raw のボタンは押した状態を `aria-pressed` で伝え、スクリーンリーダー向けの名前を `Raw（元の記法を表示）` にする
     - 差分の凡例は追加・削除を色と実線・破線の組で示し、色だけに頼らない
-status: planned
 test_file: tests/integration/lib/diagram-frame.story.test.ts
 tags:
   - name: topic:図

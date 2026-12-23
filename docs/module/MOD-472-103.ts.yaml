@@ -41,7 +41,6 @@ data_models:
       - to: CFG-472-2
         type: requires
         when: 型 `PreviewSettings` を変えるときに、設定の設計書『VS Code 拡張機能』と、キー・既定・許す値が一致するかを確認する。
-    status: planned
 constants:
   - name: SETTING_DEFAULTS
     title: 設定の既定
@@ -70,7 +69,6 @@ constants:
       - to: CFG-472-2
         type: requires
         when: 定数 `SETTING_DEFAULTS` を変えるときに、設定の設計書『VS Code 拡張機能』と、キー・既定・許す値が一致するかを確認する。
-    status: planned
   - name: UPDATE_DELAY_RANGE
     title: 再描画するまでの待ちの範囲
     container: vscode/src/settings.ts
@@ -81,7 +79,6 @@ constants:
         item: requirements[再描画するまでの待ち]
         type: requires
         when: 定数 `UPDATE_DELAY_RANGE` を変えるときに、非機能要件の要件「再描画するまでの待ち」が定める値と一致するかを確認する。
-    status: planned
 functions:
   - name: readSettings
     title: 設定を読み込む
@@ -123,7 +120,6 @@ functions:
         item: constraints[再描画するまでの待ち]
         type: requires
         when: 関数 `readSettings` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「再描画するまでの待ち」を守っているかを確認する。
-    status: planned
 lead: 'settings.json の mdmark の設定の読み取りと、範囲外の値の既定への戻しを受け持ち、拡張機能の設定の読み込み方を変えるときに参照する。'
 tags:
   - name: topic:設定

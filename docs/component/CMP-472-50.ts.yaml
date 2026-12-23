@@ -166,7 +166,6 @@ refs:
     item: constraints[map の案内と再生の帯]
     type: references
     when: インターフェース定義『文書を描く』の制約「map の案内と再生の帯」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 test_file: tests/integration/lib/map-band.story.test.ts
 notes:
   外観: モック `docs/mock/components/map-band/`（確認ログ『帯のモックの修正』『手順が多いときの対策を反映したモックへの合意』）

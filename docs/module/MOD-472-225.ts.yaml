@@ -9,7 +9,6 @@ constants:
     container: src/code-block/code-fold.interact.ts
     summary: '`attachCodeFolds` が開閉のボタンごとに登録する、行を開くか畳む関数。削除する関数が取り除く'
     value: '`new WeakMap<Element, (open: boolean) => void>()`'
-    status: planned
 functions:
   - name: attachCodeFolds
     title: コードの行に畳む・開くを付ける
@@ -93,7 +92,6 @@ functions:
         condition: 2 行目と 6 行目が `data-folded` の 8 行のコードブロックに空の `states` を指定して付け、2 行目のボタンを押してから削除し、同じ HTML を再描画した要素に同じ `states` でもう一度付ける
         mock: なし
         expected: 2 回目に付けた後、2 行目のボタンが `aria-expanded="true"` で後ろの行が `hidden` を持たず、6 行目は `false` のまま。`setCodeFoldOpen` で開閉した行は `states` に書き込まれない
-    status: planned
   - name: setCodeFoldOpen
     title: コードの行の開閉を切り替える
     container: src/code-block/code-fold.interact.ts
@@ -123,7 +121,6 @@ functions:
         condition: '`attachCodeFolds` を付けた、2 行目を畳んだコードブロックの 2 行目のボタンで `true`、続けて `false`'
         mock: なし
         expected: '`true` の後に後ろの行が `hidden` を持たず `⋯` が無い。`false` の後に `hidden` と `⋯` が戻る'
-    status: planned
 lead: 'コードの行の開閉とインデントの縦線の範囲を受け持ち、コードの行の開閉の操作を変えるときに参照する。'
 tags:
   - name: action:操作

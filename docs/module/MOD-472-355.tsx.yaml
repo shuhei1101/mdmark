@@ -16,7 +16,6 @@ constants:
         item: constraints[部品の木の上限]
         type: requires
         when: 定数 `TREE_LIMITS` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「部品の木の上限」を守っているかを確認する。
-    status: planned
 functions:
   - name: renderReply
     title: 返答を描く
@@ -80,7 +79,6 @@ functions:
       - to: IF-472-45
         type: requires
         when: 関数 `renderReply` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: renderBlock
     title: ブロックを描く
     kind: 関数
@@ -209,7 +207,6 @@ functions:
         item: elements[表の番号]
         type: requires
         when: 関数 `renderBlock` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「表の番号」が定める外観と動作を満たすかを確認する。
-    status: planned
   - name: renderFold
     title: 開閉の範囲を描く
     kind: 関数
@@ -253,7 +250,6 @@ functions:
         item: elements[開閉のボタン]
         type: requires
         when: 関数 `renderFold` を変えるときに、画面設計『ClaudeCodeの返答と発言』の要素「開閉のボタン」が定める外観と動作を満たすかを確認する。
-    status: planned
   - name: countTree
     title: 部品の木の大きさを数える
     kind: 関数
@@ -289,7 +285,6 @@ functions:
         item: constraints[部品の木の上限]
         type: requires
         when: 関数 `countTree` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「部品の木の上限」を守っているかを確認する。
-    status: planned
 tags:
   - name: action:描画
     main: true

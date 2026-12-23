@@ -55,7 +55,6 @@ functions:
         condition: '`files` に親のフォルダのファイルがある'
         mock: 一時フォルダ
         expected: '`CliError` を投げ、`.mdmark/backup/` にファイルが無い'
-    status: planned
   - name: restoreBackup
     title: コピーから戻す
     container: src/cli/backup.ts
@@ -80,7 +79,6 @@ functions:
         condition: コピーを取った後に設定と文書を書き換える
         mock: 一時フォルダ
         expected: 設定と文書がコピーを取る前の中身
-    status: planned
 lead: '移行を適用する前のコピーとコピーからの戻しを受け持ち、移行の失敗時の戻し方を変えるときに参照する。'
 tags:
   - name: topic:バージョン

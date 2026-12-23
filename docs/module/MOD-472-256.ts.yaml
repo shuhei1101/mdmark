@@ -242,7 +242,6 @@ functions:
         item: constraints[関連の点検]
         type: requires
         when: 関数 `findRelatedIssues` を変えるときに、インターフェース定義『索引を点検する』の制約「関連の点検」を守っているかを確認する。
-    status: planned
   - name: findMissedChangeTogether
     title: change_together の修正漏れを取得する
     kind: 関数
@@ -291,7 +290,6 @@ functions:
         item: constraints[修正漏れ]
         type: requires
         when: 関数 `findMissedChangeTogether` を変えるときに、インターフェース定義『索引を点検する』の制約「修正漏れ」を守っているかを確認する。
-    status: planned
   - name: findFrontmatterMismatches
     title: 索引とフロントマターの値の違いを探す
     container: src/knowledge/check.ts

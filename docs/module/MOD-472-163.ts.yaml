@@ -180,7 +180,6 @@ functions:
       - to: CMP-472-17
         type: requires
         when: 関数 `renderCommentItem` を変えるときに、部品設計『コメントの吹き出し』が定める外観と動作を満たすかを確認する。
-    status: planned
   - name: renderCommentOrphans
     title: 箇所が見つからないコメントの一覧の HTML
     container: src/comments/comment.part.ts

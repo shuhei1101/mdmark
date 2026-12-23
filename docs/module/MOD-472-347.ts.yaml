@@ -15,7 +15,6 @@ constants:
         item: notes
         type: requires
         when: 定数 `MEASURE_ROWS` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
-    status: planned
 functions:
   - name: measureColumns
     title: 列の中身の幅を測る

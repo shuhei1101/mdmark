@@ -19,7 +19,6 @@ data_models:
       - name: collapsed
         type: boolean
         description: 閉じたセクションの見出しのとき `true`。この行より後で次のマーカーの行より前の行は、この見出しの位置に配置する。それ以外の要素は持たない
-    status: planned
 functions:
   - name: collectAnchors
     title: 行のマーカーを集める
@@ -119,7 +118,6 @@ functions:
         condition: '`[{ line: 0, top: 0 }, { line: 4, top: 100, collapsed: true }, { line: 12, top: 140 }]` で行 4・行 11・行 12'
         mock: なし
         expected: '`100`・`100`・`140`'
-    status: planned
   - name: lineForTop
     title: 位置を行にする
     kind: 関数
@@ -153,7 +151,6 @@ functions:
         expected: '`5`・`10`'
     callees:
       - '#functions[fractionalLineForTop]'
-    status: planned
   - name: fractionalLineForTop
     title: 位置を切り捨てない行にする
     kind: 関数
@@ -195,7 +192,6 @@ functions:
         item: constraints[背面のパネル]
         type: requires
         when: 関数 `fractionalLineForTop` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「背面のパネル」を守っているかを確認する。
-    status: planned
   - name: topInset
     title: 上端の帯の高さを測る
     kind: 関数
@@ -244,7 +240,6 @@ functions:
         item: constraints[プレビューから合わせる]
         type: requires
         when: 関数 `topInset` を変えるときに、インターフェース定義『スクロールを合わせる』の制約「プレビューから合わせる」を守っているかを確認する。
-    status: planned
 lead: '行のマーカーの収集と、行と位置の変換を受け持ち、エディタとプレビューのスクロールの合わせ方を変えるときに参照する。'
 tags:
   - name: topic:webview

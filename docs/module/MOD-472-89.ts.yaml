@@ -272,7 +272,6 @@ constants:
     container: vscode/src/preview/manager.ts
     summary: '`window.createWebviewPanel` に指定する viewType'
     value: '"mdmark.preview"'
-    status: planned
 lead: '差分でないパネル 1 つと差分のパネルの管理と、エディタ・設定の変更の振り分けを受け持ち、プレビューのパネルの振る舞いを変えるときに参照する。'
 tags:
   - name: topic:プレビュー

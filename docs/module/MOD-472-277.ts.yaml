@@ -9,13 +9,11 @@ constants:
     container: src/media/gallery.syntax.ts
     summary: '`columns` に記載できる列の数の範囲と、省いたときの数'
     value: '{ min: 1, max: 6, default: 2 }'
-    status: planned
   - name: SUBFIGURE_LETTERS
     title: サブ図の番号の文字
     container: src/media/gallery.syntax.ts
     summary: 番号を付けたギャラリーの画像に、範囲の中の順に付ける文字。27 枚目からは番号を付けない
     value: '"abcdefghijklmnopqrstuvwxyz"'
-    status: planned
 functions:
   - name: readGalleryOptions
     title: ギャラリーのマーカーの指定を読み込む
@@ -38,7 +36,6 @@ functions:
         condition: '`<!-- gallery: {"columns": 3} -->` と `<!-- gallery -->`'
         mock: なし
         expected: '`cols` が `3`・`2`'
-    status: planned
   - name: buildGallery
     title: ギャラリーにする
     container: src/media/gallery.syntax.ts
@@ -92,7 +89,6 @@ functions:
         mock: なし
         name: test_build_gallery_when_max_height
         summary: ギャラリーの画像の max-height を適用せず警告にする
-    status: planned
 lead: 'ギャラリーのマーカーの読み取りと並べ方を受け持ち、ギャラリーの記法や出力する HTML を変えるときに参照する。'
 tags:
   - name: topic:ギャラリー

@@ -24,7 +24,6 @@ styles:
       - to: LIB-472-26
         type: references
         when: スタイル `panel` を変えるときに、外部ライブラリ『tailwindcss』の使用方法と、採用しているバージョンの動作を確認する。
-    status: planned
 lead: 'プレビューのパネルの CSS を受け持ち、プレビューのパネルの外観を変えるときに参照する。'
 tags:
   - name: topic:webview

@@ -4030,7 +4030,6 @@ request:
     default: なし
     location: argument
     description: '`mount` の `aliases` と同じ'
-    status: planned
   - name: includes
     type: Record<string, string>
     required: false

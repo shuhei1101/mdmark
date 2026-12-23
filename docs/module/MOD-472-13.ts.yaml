@@ -15,14 +15,12 @@ constants:
       - to: IF-472-5
         type: requires
         when: 定数 `PROJECT_DIR_ENV` を変えるときに、インターフェース定義『作業のフォルダを引数に入れる』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: TOOL_NAME_PREFIX
     title: ツールの完全名の頭
     container: src/plugin/pre-tool-use.ts
     usecase: 作業のフォルダを引数に入れる
     summary: Claude Code がプラグイン mdmark の MCP サーバー mdmark のツール名の前に付ける頭
     value: mcp__plugin_mdmark_mdmark__
-    status: planned
   - name: PROJECT_DIR_TOOLS
     title: 作業のフォルダを使用するツール
     container: src/plugin/pre-tool-use.ts
@@ -34,7 +32,6 @@ constants:
         item: constraints
         type: requires
         when: 定数 `PROJECT_DIR_TOOLS` を変えるときに、インターフェース定義『作業のフォルダを引数に入れる』の制約を守っているかを確認する。
-    status: planned
   - name: PERMISSION_DECISION_REASON
     title: 許可した理由
     container: src/plugin/pre-tool-use.ts
@@ -46,7 +43,6 @@ constants:
         item: response
         type: requires
         when: 定数 `PERMISSION_DECISION_REASON` を変えるときに、インターフェース定義『作業のフォルダを引数に入れる』の出力と、名前・型・必須の指定が一致するかを確認する。
-    status: planned
 functions:
   - name: runPreToolUse
     title: 作業のフォルダを引数に入れる
@@ -99,7 +95,6 @@ functions:
       - to: IF-472-5
         type: requires
         when: 関数 `runPreToolUse` を変えるときに、インターフェース定義『作業のフォルダを引数に入れる』の入出力と制約を満たすかを確認する。
-    status: planned
 notes:
   ディレクトリ: |-
     ```tree

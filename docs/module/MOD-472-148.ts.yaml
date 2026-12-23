@@ -63,7 +63,6 @@ functions:
         condition: '`0.3`・`v0.3`・`v0.3.0-rc`'
         mock: なし
         expected: どれも `undefined`
-    status: planned
   - name: compareVersions
     title: バージョンを比べる
     container: src/cli/versions.ts
@@ -95,7 +94,6 @@ functions:
         condition: '`v0.10.0` と `v0.9.9`、`v1.0.0` と `v1.0.0`、`v0.3.0` と `v0.4.0`'
         mock: なし
         expected: 1・0・-1
-    status: planned
   - name: cliVersion
     title: 呼んだ CLI のバージョン
     container: src/cli/versions.ts
@@ -115,7 +113,6 @@ functions:
         condition: '`__MDMARK_VERSION__` が `v0.5.0`'
         mock: '`vi.stubGlobal("__MDMARK_VERSION__", "v0.5.0")`'
         expected: '`v0.5.0`'
-    status: planned
   - name: isDevelopBuild
     title: develop のビルドか
     container: src/cli/versions.ts
@@ -139,7 +136,6 @@ functions:
         condition: '`v0.5.0+develop.abc1234`・`v0.5.0`・`v0.5.0-develop.abc1234`'
         mock: なし
         expected: '`true`・`false`・`false`'
-    status: planned
   - name: releaseVersionOf
     title: ビルドの元のバージョン
     container: src/cli/versions.ts
@@ -164,7 +160,6 @@ functions:
         condition: '`v0.5.0+develop.abc1234`・`v0.5.0`'
         mock: なし
         expected: どちらも `v0.5.0`
-    status: planned
   - name: localVersionOf
     title: 設定に記載する手元のバージョン
     container: src/cli/versions.ts
@@ -189,7 +184,6 @@ functions:
         condition: '`v0.5.0+develop.abc1234`・`v0.5.0`'
         mock: なし
         expected: '`develop`・`v0.5.0`'
-    status: planned
   - name: isLocalVersion
     title: 手元のバージョンとして受け付けるか
     container: src/cli/versions.ts
@@ -214,7 +208,6 @@ functions:
         condition: '`v0.5.0`・`develop`・`latest`・`v0.5.0+develop.abc1234`・`1`'
         mock: なし
         expected: '`true`・`true`・`false`・`false`・`false`'
-    status: planned
   - name: toNpmVersion
     title: 配布物のバージョンを npm のバージョンにする
     kind: 関数

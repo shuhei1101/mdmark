@@ -350,7 +350,6 @@ refs:
     item: constraints[map の軸と格子の配置の図の長い文字]
     type: references
     when: インターフェース定義『文書を描く』の制約「map の軸と格子の配置の図の長い文字」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 test_file: tests/integration/lib/map-axis-grid.story.test.ts
 tags:
   - name: topic:map

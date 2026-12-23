@@ -26,7 +26,6 @@ data_models:
       - name: start
         type: number
         description: 行の中の、区切りの記法の頭の文字の位置
-    status: planned
 functions:
   - name: splitInlineMarks
     title: 行内の記法を分ける
@@ -101,7 +100,6 @@ functions:
         item: constraints[行内の記法]
         type: requires
         when: 関数 `splitInlineMarks` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「行内の記法」を守っているかを確認する。
-    status: planned
   - name: inlinePlainText
     title: 行内の記法を描いた文字にする
     kind: 関数
@@ -131,7 +129,6 @@ functions:
         item: constraints[行内の記法]
         type: requires
         when: 関数 `inlinePlainText` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「行内の記法」を守っているかを確認する。
-    status: planned
 tags:
   - name: topic:バッジ
   - name: topic:色

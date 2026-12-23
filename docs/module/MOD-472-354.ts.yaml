@@ -29,7 +29,6 @@ functions:
         condition: '`用語ab`'
         mock: なし
         expected: '6'
-    status: planned
   - name: wrapCell
     title: セルを折り返す
     kind: 関数
@@ -76,7 +75,6 @@ functions:
         item: elements[表].description
         type: requires
         when: 関数 `wrapCell` を変えるときに、画面設計『ClaudeCodeの返答と発言』にある要素「表」の説明が定める外観と動作を満たすかを確認する。
-    status: planned
   - name: fitColumns
     title: 列の幅を決める
     kind: 関数
@@ -124,7 +122,6 @@ functions:
         item: constraints[表]
         type: requires
         when: 関数 `fitColumns` を変えるときに、インターフェース定義『返答を共通スタイルで描く』の制約「表」を守っているかを確認する。
-    status: planned
 tags:
   - name: topic:テーブル
     main: true

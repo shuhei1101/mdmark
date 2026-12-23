@@ -86,7 +86,6 @@ args:
     default: library
     choices: '`library`（本文 `表示に使用するライブラリ（{name}）を…`）・`extension`（本文 `表示に使用する拡張（{name}）を…`）・`diff-revisions`（タイトル `変更の履歴を表示できません`・本文 `リビジョンの一覧を取り出せませんでした。時間をおいて、変更をもう一度開いてください。`）・`diff-content`（タイトル `このリビジョンの本文を表示できません`・本文 `「{name}」の本文を取り出せませんでした。別のリビジョンを選んでください。`）・`diff-blocks`（タイトル `変更を表示できません`・本文 `比べるリビジョンの本文を取り出せませんでした。色分けせずに表示しています。`）・`icons`（タイトル `アイコンを表示できません`・本文 `Lucide のアイコンを読み込めませんでした。アイコンの場所は記載した文字で表示しています。通信を確認してもう一度開いてください。`。`name` と `figure` を使用しない）・`selection-actions`（タイトル `選んだ箇所のボタンを表示できません`・本文 `{name} の指定が正しくありません。selectionActions は、id・label・icon を空でない文字列で持つ要素の配列にし、id を重ねないでください。`。`{name}` は `code` に入れ、`figure` を使用しない）'
     description: 読み込めなかったものが外部ライブラリか、`registerExtension` で登録した拡張か、差分の取り出し元のリビジョンの一覧か本文か、描いた文書のブロックの色分けに使用するリビジョンか、`<mdmark-comments>` の `selectionActions` の指定か。`selection-actions` は `name` に最初の誤りの名前（`selectionActions`・`selectionActions[0].id` など）を指定する。`diff-blocks` は `name` と `figure` を使用しない。`diff-revisions` は `name` と `figure` を使用せず、`diff-content` は `name` に取り出せなかったリビジョンの説明（複数なら `「…」と「…」` の中身）を指定し `figure` を使用しない
-    status: planned
 css_properties:
   - name: --mdmark-color-notice-bg
     syntax: <color>

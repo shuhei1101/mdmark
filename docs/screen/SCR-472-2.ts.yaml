@@ -57,7 +57,6 @@ elements:
       - to: IF-472-17
         type: references
         when: インターフェース定義『スクロールを合わせる』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
-    status: planned
     retained_state:
       - what: 描いた文書の状態
         store: none
@@ -73,7 +72,6 @@ elements:
     description: 配布物を読み込んでいる間、文書の代わりに出す
     visible_when: Webview に HTML を入れてから 1 秒経っても、最初の `rendered` を送信しておらず描けない理由も出ていないとき。`rendered` か描けない理由で削除する
     reason: 1 秒未満で描き終えるときに読み込み中が一瞬だけ出てちらつかないようにする（計画書『VS Code 拡張機能』の読み込み中）
-    status: planned
   - name: 描けない理由
     id: preview-error
     kind: alert
@@ -88,7 +86,6 @@ elements:
     visible_when: Webview が `loadFailed` を送信したときか、拡張機能がバージョンを決められず配布物を読み込まない HTML を入れたとき
     action: 「リロード」を押すと `reload` を送信する
     action_ref: IF-472-20#
-    status: planned
   - name: 設定ファイルを読み込めない帯
     id: preview-config-band
     kind: alert
@@ -105,7 +102,6 @@ elements:
     visible_when: '`configError` を受けてから `configOk` を受けるまで'
     action: 「設定ファイルを開く」を押すと `openConfig` を送信する
     action_ref: IF-472-25#
-    status: planned
   - name: 再生できない動画・音声の通知
     id: preview-media-error
     kind: alert
@@ -127,7 +123,6 @@ elements:
         item: constraints[再生できない動画・音声]
         type: references
         when: インターフェース定義『プレビューを開く』の制約「再生できない動画・音声」を変えるときに、この要素の外観と挙動を突き合わせる。
-    status: planned
 screen: vscode/src/webview/features/preview/panel/panel-screen.tsx
 mock: docs/mock/pages/vscode-preview/342/shadcn/
 lead: VS Code 拡張機能が開くプレビューのパネル（Webview）。mdmark が描いた文書と、拡張機能が追加する状態の表示を同じパネルの中で切り替える。

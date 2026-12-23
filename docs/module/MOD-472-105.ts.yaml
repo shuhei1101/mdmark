@@ -43,7 +43,6 @@ functions:
         item: elements[雛形を作るかの確認]
         type: requires
         when: 関数 `openConfigFile` を変えるときに、画面設計『VSCodeのコマンドと通知』の要素「雛形を作るかの確認」が定める外観と動作を満たすかを確認する。
-    status: planned
 lead: '設定ファイルを開くコマンドと雛形の作成の確認を受け持ち、拡張機能の設定ファイルの開き方を変えるときに参照する。'
 tags:
   - name: topic:設定

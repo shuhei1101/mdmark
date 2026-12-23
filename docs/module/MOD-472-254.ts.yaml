@@ -31,7 +31,6 @@ data_models:
       - name: main
         type: boolean | undefined
         description: 主題のタグか。無いときは `false` として扱う
-    status: planned
   - name: MdmarkIndexRelated
     title: 文書の関連
     container: src/knowledge/index-shape.ts
@@ -55,7 +54,6 @@ data_models:
         item: tables[docs].columns[related]
         type: requires
         when: 型 `MdmarkIndexRelated` を変えるときに、ER 図『索引』にあるテーブル「docs」のカラム `related` と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
 enums:
   - name: MdmarkRelationType
     title: 関係の種類
@@ -83,7 +81,6 @@ enums:
         item: tables[docs].columns[related]
         type: requires
         when: 列挙 `MdmarkRelationType` を変えるときに、ER 図『索引』にあるテーブル「docs」のカラム `related` と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
 constants:
   - name: INDEX_SHAPE
     title: 索引の構造
@@ -120,7 +117,6 @@ constants:
         value: part_of
       - key: '4'
         value: change_together
-    status: planned
 functions:
   - name: normalizeIndex
     title: 索引の構造を検査する
@@ -243,7 +239,6 @@ functions:
         item: tables[docs].columns[related]
         type: requires
         when: 関数 `readRelated` を変えるときに、ER 図『索引』にあるテーブル「docs」のカラム `related` と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
 lead: '索引の型と構造の検査を受け持ち、索引のキーや構造の決まりを変えるときに参照する。'
 tags:
   - name: topic:索引

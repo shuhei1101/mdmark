@@ -261,7 +261,6 @@ functions:
     returns:
       type: ZoomControl | undefined
       description: 付けた操作
-    status: planned
   - name: wheelDelta
     title: ホイールの量を px に換算する
     container: src/shared/zoom.interact.ts
@@ -283,7 +282,6 @@ functions:
         condition: '`deltaY: 3` で `deltaMode` が `0`・`1`・`2`、`page` が `{ width: 600, height: 800 }`'
         mock: なし
         expected: '`y` がそれぞれ `3`・`48`・`2400`'
-    status: planned
   - name: scrollParentOf
     title: 縦にスクロールする祖先を引く
     container: src/shared/zoom.interact.ts
@@ -305,7 +303,6 @@ functions:
         condition: '`overflow-y: auto` で中身があふれる要素の中の表示する枠と、その外の表示する枠'
         mock: なし
         expected: 中の表示する枠はその要素、外の表示する枠は `document.scrollingElement`
-    status: planned
   - name: attachZoomSteps
     title: 拡大・縮小の操作を付ける処理を工程に区切る
     container: src/shared/zoom.interact.ts

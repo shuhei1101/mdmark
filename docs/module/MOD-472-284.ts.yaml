@@ -70,7 +70,6 @@ functions:
         condition: 1 行目が `メモ [!TIP]` の引用と、1 行目が `[!TIP]x`（空白の無い後ろの文字）の引用
         mock: なし
         expected: どちらも `undefined`
-    status: planned
 lead: '注意書きの記法の読み取りを受け持ち、注意書きの記法や出力する HTML を変えるときに参照する。'
 tags:
   - name: topic:注意書き

@@ -152,7 +152,6 @@ functions:
       description: 図と警告
     callees:
       - MOD-472-212#functions[render]
-    status: planned
     unit_tests:
       - name: test_figure_of_chart
         case: 正常

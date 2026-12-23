@@ -64,7 +64,6 @@ data_models:
         item: tables[MdmarkAlias]
         type: requires
         when: 型 `MdmarkAlias` を変えるときに、ER 図『エイリアス』のテーブル「MdmarkAlias」と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
   - name: MdmarkAliasSource
     title: エイリアスの元のファイル
     container: src/knowledge/aliases.ts
@@ -85,7 +84,6 @@ data_models:
         item: request[input.sources]
         type: requires
         when: 型 `MdmarkAliasSource` を変えるときに、インターフェース定義『エイリアスを作る』の入力 `input.sources` と、名前・型・必須の指定が一致するかを確認する。
-    status: planned
   - name: MdmarkAliasProblem
     title: エイリアスのずれ
     container: src/knowledge/aliases.ts
@@ -109,7 +107,6 @@ data_models:
         item: response[problems]
         type: requires
         when: 型 `MdmarkAliasProblem` を変えるときに、インターフェース定義『エイリアスを作る』の出力 `problems` と、名前・型・必須の指定が一致するかを確認する。
-    status: planned
   - name: MdmarkAliasDetail
     title: 詳細のページ
     container: src/knowledge/aliases.ts
@@ -157,14 +154,12 @@ enums:
         item: tables[MdmarkAlias].columns[alias_type]
         type: requires
         when: 列挙 `MdmarkAliasType` を変えるときに、ER 図『エイリアス』にあるテーブル「MdmarkAlias」のカラム `alias_type` と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
 constants:
   - name: ALIAS_TYPES
     title: エイリアスの種類
     container: src/knowledge/aliases.ts
     summary: '`buildAliases` が受け付ける `alias_type` の値。`env` を含む'
     value: '`["term", "doc", "command", "url", "skill", "tool", "path", "env", "avoid"]`'
-    status: planned
   - name: ALIAS_KEYS
     title: エイリアスのキー
     container: src/knowledge/aliases.ts
@@ -175,7 +170,6 @@ constants:
         item: tables[aliases].columns[metadata]
         type: requires
         when: 定数 `ALIAS_KEYS` を変えるときに、ER 図『エイリアス』にあるテーブル「aliases」のカラム `metadata` と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
   - name: ALIAS_REQUIRED_KEYS
     title: 種類ごとの必須のキー
     container: src/knowledge/aliases.ts
@@ -186,13 +180,11 @@ constants:
         item: tables[MdmarkAlias]
         type: requires
         when: 定数 `ALIAS_REQUIRED_KEYS` を変えるときに、ER 図『エイリアス』のテーブル「MdmarkAlias」と、キーの名前・型・制約が一致するかを確認する。
-    status: planned
   - name: ALIAS_KEY_LABELS
     title: 必須のキーのラベル
     container: src/knowledge/aliases.ts
     summary: '`alias_required_empty` の `message` の修正方法に出すキーの名前'
     value: '`{ id: "ID", name: "名前", description: "説明", command: "コマンド", url: "URL", skill: "スキル名", tool: "ツール名", path: "パス", replacement: "置き換え先" }`'
-    status: planned
 functions:
   - name: buildAliases
     title: エイリアスを作る
@@ -276,7 +268,6 @@ functions:
         condition: インターフェース定義『エイリアスを作る』の正常系（元の行と詳細のページ）の行と中身
         mock: なし
         expected: '`marker` の `row` が `terms`、`details` が 2 件で `href` が `docs/guide/コアコンセプト/文書を描く仕組み.md#流れ`・`https://example.com/spec`、`problems` が空'
-    status: planned
   - name: readAliasRecord
     title: レコードから値を取る
     container: src/knowledge/aliases.ts
@@ -305,7 +296,6 @@ functions:
         condition: '`metadata` が `{description: meta.summary}`。レコードの `meta` が文字列'
         mock: なし
         expected: '`missing` が `{key: description, field: meta.summary}` の 1 件で、`values` が `description` を持たない'
-    status: planned
   - name: checkAliasFields
     title: 種類と必須のキーを確認する
     container: src/knowledge/aliases.ts
@@ -328,7 +318,6 @@ functions:
         condition: '`description` の無い `term`、`command` の無い `command`、`replacement` の無い `avoid`、全てを持つ `url`'
         mock: なし
         expected: 順に `keys` が `["description"]`・`["command"]`・`["replacement"]`、`undefined`
-    status: planned
   - name: usableAliases
     title: 使用できるエイリアスに絞る
     container: src/knowledge/aliases.ts
@@ -351,7 +340,6 @@ functions:
         condition: '`command` の `unit-test`、`env` の `dev-server`、`alias_type` が `memo`、`command` が空の `command`、2 つ目の `unit-test`、文字列 `x` の 6 つ'
         mock: なし
         expected: 1 つ目の `unit-test` だけを返却する
-    status: planned
   - name: readAliasDetails
     title: 詳細のページを読み込む
     container: src/knowledge/aliases.ts

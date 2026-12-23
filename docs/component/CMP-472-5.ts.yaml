@@ -272,7 +272,6 @@ args:
     type: object
     required: false
     default: '{}'
-    status: planned
     description: '補足の `changes` のノード・グループ・線の ID から `added`・`changed`・`removed` への対応（使用できない値・種類のものは除いた後）。`added` は `--mdmark-color-diff-add-sign`、`changed` は色の名前 `orange`、`removed` は `--mdmark-color-diff-del-sign` の色をノード・グループの枠線と線に適用し（`layout` の `color` と種類の色より優先。種類のアイコンと名前の行は種類の色のまま）、`removed` は枠線と線を破線、名前を 2px の取り消し線（`word-break: normal`）にする。ノードとグループのタイトルの右上に、枠線をまたいで変更の名前のバッジ（`span.mdmark-map-change`、`data-change` に値）を配置する。ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図の map も同じ'
   - name: packetStyle
     type: object
@@ -368,7 +367,6 @@ refs:
     item: constraints[map の矢じりの無い線]
     type: references
     when: インターフェース定義『文書を描く』の制約「map の矢じりの無い線」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 test_file: tests/integration/lib/map-flow.story.test.ts
 tags:
   - name: topic:map

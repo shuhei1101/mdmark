@@ -101,7 +101,6 @@ functions:
         condition: '`README.md`・`index.ts`・`package.json`・`photo.PNG`・`data.csv`・`dist.tar.gz`・`run.sh`・`Dockerfile`・`LICENSE`・`font.woff2`・`Makefile.bak`'
         mock: なし
         expected: 順に `file-text`・`file-code`・`file-json`・`file-image`・`file-spreadsheet`・`file-archive`・`file-terminal`・`file-terminal`・`file-text`・`file`・`file`
-    status: planned
   - name: renderTreeBar
     title: ファイルツリーの帯を描く
     container: src/tree/tree.part.ts
@@ -126,7 +125,6 @@ functions:
         condition: '`language` が `tree` で `copyState` を省いたもの、`language` が `text` で `copied`、`language` が空のもの'
         mock: なし
         expected: 1 つ目は `mdmark-code-lang-name` が `tree` で `<button class="mdmark-code-copy" type="button" data-state="idle">` と `コピー`、2 つ目はラベルが `text` で `data-state="copied"` と `コピーしました`、3 つ目は `mdmark-code-lang` を持たない。どれも `role="status"` の `mdmark-code-status` を持ち、`mdmark-tree-bar` を持たない
-    status: planned
     refs:
       - to: IF-472-35
         item: constraints[ファイルツリーの開閉とコピー]
@@ -163,7 +161,6 @@ functions:
         condition: 深さ 0・1・2 を、`open` が無い・`all`・`2` のそれぞれで指定する
         mock: なし
         expected: 無いときと `all` は全て `true`、`2` は `true`・`true`・`false`
-    status: planned
   - name: renderTreeCopyContent
     title: ツリーのコピーボタンの中身を描く
     container: src/tree/tree.part.ts
@@ -178,7 +175,6 @@ functions:
     returns:
       type: string
       description: アイコンの SVG と文言の HTML
-    status: planned
 lead: 'ファイルツリーの HTML とファイルのアイコンの種類の決定を受け持ち、ファイルツリーの外観を変えるときに参照する。'
 tags:
   - name: topic:ツリー

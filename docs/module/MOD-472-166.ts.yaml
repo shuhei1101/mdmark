@@ -38,7 +38,6 @@ constants:
         item: constraints[配布ファイル 1 つのサイズ]
         type: requires
         when: 定数 `UNSIZED_OUTPUTS` を変えるときに、インターフェース定義『配布物をビルドする』の制約「配布ファイル 1 つのサイズ」を守っているかを確認する。
-    status: planned
 functions:
   - name: main
     title: ビルドを実行する

@@ -99,4 +99,3 @@ constants:
         item: notes
         type: requires
         when: 定数 `HIDDEN_TEXT_SELECTOR` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
-    status: planned

@@ -29,7 +29,6 @@ functions:
         condition: '`color: blue`、`text: "<strong>重要</strong>"`'
         mock: なし
         expected: '`<span class="mdmark-color" data-color="blue"><strong>重要</strong></span>`'
-    status: planned
 lead: '本文の文字の色の部品が返却する HTML を受け持ち、文字の色の外観を変えるときに参照する。'
 tags:
   - name: topic:色

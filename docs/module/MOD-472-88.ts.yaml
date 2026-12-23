@@ -13,7 +13,6 @@ data_models:
       - name: kind
         type: '"external" | "markdown" | "file" | "none"'
         description: 既定のブラウザ・VS Code のエディタ・`vscode.open`・何もしない
-    status: planned
 functions:
   - name: resolveLink
     title: リンクの開き先を見分ける
@@ -48,7 +47,6 @@ functions:
         item: constraints[リンクの見分け方]
         type: requires
         when: 関数 `resolveLink` を変えるときに、インターフェース定義『プレビューのリンクを開く』の制約「リンクの見分け方」を守っているかを確認する。
-    status: planned
 lead: '押したリンクの開き先の見分けを受け持ち、プレビューのリンクの開き方を変えるときに参照する。'
 tags:
   - name: topic:プレビュー

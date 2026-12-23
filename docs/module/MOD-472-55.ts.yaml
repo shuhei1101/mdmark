@@ -19,7 +19,6 @@ data_models:
       - name: registerExtension
         type: '(extension: unknown) => void'
         description: 拡張を登録する。配布物を読み込んだ後、`mount` の前に呼ぶ
-    status: planned
 functions:
   - name: loadMdmark
     title: 配布物を読み込む
@@ -38,7 +37,6 @@ functions:
     returns:
       type: Promise<Mdmark>
       description: 読み込んだ配布物。読み込めなければ reject
-    status: planned
   - name: classifyLoadFailure
     title: 読み込めない理由を見分ける
     kind: 関数
@@ -73,7 +71,6 @@ functions:
         item: constraints[描けない理由の見分け方]
         type: requires
         when: 関数 `classifyLoadFailure` を変えるときに、インターフェース定義『プレビューを開く』の制約「描けない理由の見分け方」を守っているかを確認する。
-    status: planned
   - name: supportsDiffBlocks
     title: 差分の色分けに対応するかを確認する
     kind: 関数
@@ -111,7 +108,6 @@ functions:
         item: constraints[対応する差分の出し方]
         type: requires
         when: 関数 `supportsDiffBlocks` を変えるときに、インターフェース定義『文書を描く』の制約「対応する差分の出し方」を守っているかを確認する。
-    status: planned
   - name: registerExtensions
     title: 拡張を登録する
     kind: 関数
@@ -144,7 +140,6 @@ functions:
         item: constraints[theme と extensions]
         type: requires
         when: 関数 `registerExtensions` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「theme と extensions」を守っているかを確認する。
-    status: planned
 lead: '配布物の読み込みと、読み込めない理由の見分けを受け持ち、プレビューの配布物の読み込みを変えるときに参照する。'
 tags:
   - name: topic:webview

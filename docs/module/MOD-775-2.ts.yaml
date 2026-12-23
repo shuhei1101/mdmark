@@ -11,7 +11,6 @@ constants:
     usecase: 共通
     summary: リポジトリの直下からのエージェントフローのフォルダ
     value: docs/agent-flow
-    status: planned
 functions:
   - name: renderSkillMd
     title: SKILL.md を組み立てる
@@ -54,7 +53,6 @@ functions:
         condition: '`type: flow`'
         mock: なし
         expected: '`Error` を投げる'
-    status: planned
   - name: writeSkills
     title: SKILL.md を書き出す
     kind: 関数
@@ -89,7 +87,6 @@ functions:
         condition: リポジトリの `docs/agent-flow/` の各エージェントフロー
         mock: なし
         expected: '`renderSkillMd` の結果が `skill.path` のファイルと一致する'
-    status: planned
 notes:
   ディレクトリ: |-
     ```tree

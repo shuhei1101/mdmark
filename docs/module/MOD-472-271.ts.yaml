@@ -53,7 +53,6 @@ data_models:
         item: constraints[画像の属性]
         type: requires
         when: 型 `ImageAttributes` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「画像の属性」を守っているかを確認する。
-    status: planned
 constants:
   - name: MEDIA_EXTENSIONS
     title: 動画と音声の拡張子
@@ -69,13 +68,11 @@ constants:
         item: constraints[動画と音声]
         type: requires
         when: 定数 `MEDIA_EXTENSIONS` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「動画と音声」を守っているかを確認する。
-    status: planned
   - name: IMAGE_ATTRIBUTE_NAMES
     title: 画像の属性の名前
     container: src/media/image.syntax.ts
     summary: '`{…}` に記載できる属性の名前。記載の警告の本文に並べる。`autoplay` から `modal` は動画・音声だけ、`thumbnail` は動画だけ'
     value: '["width", "max-height", "align", "nolightbox", "autoplay", "muted", "loop", "poster", "modal", "thumbnail"]'
-    status: planned
 functions:
   - name: mediaKindOf
     title: 画像の種類を見分ける
@@ -98,7 +95,6 @@ functions:
         condition: '`demo.MP4?v=2`・`voice.m4a#t=3`・`build.gif`・`chart.png`・`readme`'
         mock: なし
         expected: '`video`・`audio`・`gif`・`image`・`image`'
-    status: planned
   - name: readImageAttributes
     title: 画像の属性を読み込む
     container: src/media/image.syntax.ts
@@ -168,7 +164,6 @@ functions:
         mock: なし
         name: test_read_image_attributes_when_max_height_unreadable
         summary: 読み込めない値と、音声・表のセル・再生のボタンの max-height を項目にする
-    status: planned
   - name: readImages
     title: 画像の属性を読み込んで種類を見分ける
     container: src/media/image.syntax.ts
@@ -238,7 +233,6 @@ functions:
         condition: '`![読み上げ](voice.mp3){thumbnail}` だけの段落と、`poster` の無い `![操作](demo.mp4){thumbnail}` だけの段落'
         mock: なし
         expected: どちらも `meta.mdmarkImage.opener` が `false` で、段落の前に `thumbnail` の記載の警告がある
-    status: planned
   - name: buildImageFigures
     title: 画像と動画と音声を図にする
     container: src/media/image.syntax.ts
@@ -331,7 +325,6 @@ functions:
         mock: なし
         name: test_build_image_figures_when_media_max_height
         summary: 高さの上限を属性・ページの設定・設定の順に指定し、幅を記載した図に `data-fixed-width` を付ける
-    status: planned
 lead: '画像・動画・音声の属性の読み取りと画像の図を受け持ち、画像と動画の記法を変えるときに参照する。'
 tags:
   - name: topic:動画

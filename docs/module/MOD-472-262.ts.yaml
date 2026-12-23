@@ -19,7 +19,6 @@ constants:
         item: constraints[案内する条件]
         type: requires
         when: 定数 `MARK_MARKDOWN_SUFFIX` を変えるときに、インターフェース定義『記法のルールの参照を案内する』の制約「案内する条件」を守っているかを確認する。
-    status: planned
 functions:
   - name: isMarkMarkdown
     title: mdmark の文書のパスか
@@ -44,7 +43,6 @@ functions:
         condition: '`docs/a.mark.md`・`C:\w\b.mark.md`・`a.md`・`a.mark.md.bak`・`amark.md`'
         mock: なし
         expected: '`true`・`true`・`false`・`false`・`false`'
-    status: planned
   - name: resolveLink
     title: 本文のリンクを索引のパスにする
     container: src/knowledge/paths.ts

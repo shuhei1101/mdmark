@@ -15,7 +15,6 @@ data_models:
       - name: title
         type: string | undefined
         description: '折り畳みの見出し（`collapse.title`）。`collapse` が `none` のときと空の文字では入れない'
-    status: planned
 functions:
   - name: readCollapse
     title: 折り畳みの指定を読み込む
@@ -50,7 +49,6 @@ functions:
         condition: '`{"collapse": {"open": true, "title": ""}}`'
         mock: なし
         expected: '`collapse` が `open`、`title` が無い'
-    status: planned
 lead: '表・タブ・ステップの折り畳みの指定の読み取りを受け持ち、折り畳みの記法を変えるときに参照する。'
 tags:
   - name: topic:構文

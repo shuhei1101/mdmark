@@ -131,7 +131,6 @@ functions:
         item: constraints[編集中と処理中の再読み込み]
         type: requires
         when: 関数 `attachCommentActions` を変えるときに、インターフェース定義『文書を描く』の制約「編集中と処理中の再読み込み」を守っているかを確認する。
-    status: planned
 lead: '吹き出しのコメントの修正と削除の操作を受け持ち、コメントの修正・削除の操作を変えるときに参照する。'
 tags:
   - name: topic:ビュー

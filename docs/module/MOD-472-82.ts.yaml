@@ -9,7 +9,6 @@ constants:
     container: vscode/scripts/release-check.ts
     summary: '`vscode-v{X}.{Y}.{Z}`'
     value: /^vscode-v(\d+\.\d+\.\d+)$/
-    status: planned
 functions:
   - name: checkReleaseTag
     title: タグとバージョンを照合する
@@ -51,7 +50,6 @@ functions:
         item: constraints[タグの構造]
         type: requires
         when: 関数 `checkReleaseTag` を変えるときに、インターフェース定義『拡張機能の配布物を作る』の制約「タグの構造」を守っているかを確認する。
-    status: planned
 lead: 'タグと package.json のバージョンの照合を受け持ち、拡張機能のリリースの点検を変えるときに参照する。'
 tags:
   - name: topic:検査

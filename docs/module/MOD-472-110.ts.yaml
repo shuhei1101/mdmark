@@ -121,7 +121,6 @@ functions:
         item: functions[changedPathsSince]
         type: references
         when: 関数 `runCheck` を変えるときに、モジュール構成『git.ts』の関数 `changedPathsSince` の引数・戻り値と矛盾しないかを確認する。
-    status: planned
   - name: collectCheckIssues
     title: 点検のずれを集める
     container: src/cli/check.ts
@@ -253,7 +252,6 @@ functions:
         item: functions[changedPathsSince]
         type: references
         when: 関数 `collectCheckIssues` を変えるときに、モジュール構成『git.ts』の関数 `changedPathsSince` の引数・戻り値と矛盾しないかを確認する。
-    status: planned
     callees:
       - MOD-472-113#functions[checkMissingFiles]
       - '#functions[checkDiagrams]'
@@ -327,7 +325,6 @@ functions:
         item: functions[bundleModule]
         type: references
         when: 関数 `loadExtensionDirectives` を変えるときに、モジュール構成『bundle-module.ts』の関数 `bundleModule` の引数・戻り値と矛盾しないかを確認する。
-    status: planned
   - name: collectCheckDocuments
     title: 知らないマーカーを点検する文書を集める
     container: src/cli/check.ts
@@ -367,7 +364,6 @@ functions:
         item: functions[collectBuildDocuments]
         type: references
         when: 関数 `collectCheckDocuments` を変えるときに、モジュール構成『documents.ts』の関数 `collectBuildDocuments` の引数・戻り値と矛盾しないかを確認する。
-    status: planned
   - name: checkUnknownMarks
     title: 知らないマーカーをずれにする
     container: src/cli/check.ts
@@ -418,7 +414,6 @@ functions:
         item: constraints[知っているマーカー]
         type: requires
         when: 関数 `checkUnknownMarks` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「知っているマーカー」を守っているかを確認する。
-    status: planned
   - name: checkPlainMarkdown
     title: 記法を含む純粋な .md に拡張子の提案を出す
     container: src/cli/check.ts
@@ -458,7 +453,6 @@ functions:
         item: constraints[拡張子の提案]
         type: requires
         when: 関数 `checkPlainMarkdown` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「拡張子の提案」を守っているかを確認する。
-    status: planned
   - name: knownMarkNames
     title: 知っているマーカーの名前を集める
     container: src/cli/check.ts
@@ -475,7 +469,6 @@ functions:
     returns:
       type: Set<string>
       description: 知っているマーカーの名前
-    status: planned
   - name: collectMarkNames
     title: 描画が参照するマーカーの名前を集める
     container: src/cli/check.ts
@@ -503,7 +496,6 @@ functions:
     callees:
       - MOD-472-110#functions[knownMarkNames]
       - MOD-472-110#functions[loadExtensionDirectives]
-    status: planned
   - name: checkDiagrams
     title: 図の定義と廃止した図の範囲を点検する
     container: src/cli/check.ts
@@ -563,7 +555,6 @@ functions:
         item: constraints[廃止した図の範囲の点検]
         type: requires
         when: 関数 `checkDiagrams` を変えるときに、インターフェース定義『設定と索引を点検する』の制約「廃止した図の範囲の点検」を守っているかを確認する。
-    status: planned
   - name: checkIncludes
     title: 取り込み先を点検する
     container: src/cli/check.ts
@@ -667,7 +658,6 @@ functions:
         condition: '`embedNames` に `greet`・`chart`、文書に `<!-- greet: world -->` と `<!-- chart: {"size": 1} -->` と `<!-- map: {"title": 1} -->`'
         mock: なし
         expected: '`greet` の行の `legacy_mark` の 1 件だけ'
-    status: planned
   - name: checkGlossaryAliasRows
     title: 用語集の表のエイリアスの行を点検する
     container: src/cli/check.ts

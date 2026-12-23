@@ -63,7 +63,6 @@ refs:
     item: constraints[色のプリセット]
     type: references
     when: インターフェース定義『文書を描く』の制約「色のプリセット」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 notes:
   HTML: '`<span class="mdmark-color" data-color="{color}">{text}</span>`。色と太字は確認ログの決定（案 A）。モックは `docs/mock/components/color-preset/`'
 tags:

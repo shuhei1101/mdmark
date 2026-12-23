@@ -42,7 +42,6 @@ functions:
         condition: '`include: ["**/*.md"]`・`exclude: ["下書き/**"]`、`下書き/メモ.md` と `a.md`'
         mock: 一時フォルダ
         expected: '`["a.md"]`'
-    status: planned
   - name: readIndexWithDocuments
     title: 索引と索引の文書を読み込む
     container: src/cli/documents.ts
@@ -83,7 +82,6 @@ functions:
         mock: 一時フォルダ
         expected: '`CliError` を投げ、メッセージに `docs/index.yaml` が入る'
         exception: CliError
-    status: planned
   - name: documentTitle
     title: 文書のタイトルを決める
     container: src/cli/documents.ts
@@ -124,7 +122,6 @@ functions:
         condition: '`frontmatterTitle: "配布の手順"`、本文の h1 は `はじめに`'
         mock: なし
         expected: '`配布の手順`'
-    status: planned
     callees:
       - MOD-472-255#functions[resolveDocTitle]
   - name: readFrontmatterValues

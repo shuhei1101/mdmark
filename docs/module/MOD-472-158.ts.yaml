@@ -19,7 +19,6 @@ data_models:
       - name: focusComment
         type: '(id: string) => void'
         description: 付けたコメントの `focus` を呼ぶ。コメントを付けていないときは何もしない
-    status: planned
 functions:
   - name: mountView
     title: ビューを描く公開関数

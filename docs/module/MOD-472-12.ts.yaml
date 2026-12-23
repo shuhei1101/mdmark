@@ -43,7 +43,6 @@ data_models:
         item: response
         type: requires
         when: 型 `StartResult` を変えるときに、インターフェース定義『常駐サーバーを起動する』の出力と、名前・型・必須の指定が一致するかを確認する。
-    status: planned
   - name: LauncherChoice
     title: 起動の方法の決定
     container: src/plugin/setup/server.ts
@@ -61,7 +60,6 @@ data_models:
         item: constraints[移し替え]
         type: requires
         when: 型 `LauncherChoice` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」を守っているかを確認する。
-    status: planned
 constants:
   - name: START_TIMEOUT_SEC
     title: 待ち受けを待つ上限の既定
@@ -74,7 +72,6 @@ constants:
         item: constraints[待ち]
         type: requires
         when: 定数 `START_TIMEOUT_SEC` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「待ち」を守っているかを確認する。
-    status: planned
   - name: POLL_INTERVAL_MS
     title: 待ち受けを確認する間隔
     container: src/plugin/setup/server.ts
@@ -86,7 +83,6 @@ constants:
         item: constraints[待ち]
         type: requires
         when: 定数 `POLL_INTERVAL_MS` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「待ち」を守っているかを確認する。
-    status: planned
   - name: PORT_RELEASE_TIMEOUT_SEC
     title: ポートの解放を待つ上限
     container: src/plugin/setup/server.ts
@@ -98,7 +94,6 @@ constants:
         item: constraints[移し替え]
         type: requires
         when: 定数 `PORT_RELEASE_TIMEOUT_SEC` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」を守っているかを確認する。
-    status: planned
 functions:
   - name: resolveLauncher
     title: 起動の方法を決める
@@ -143,7 +138,6 @@ functions:
         item: constraints[移し替え]
         type: requires
         when: 関数 `resolveLauncher` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」を守っているかを確認する。
-    status: planned
   - name: buildTmuxArgs
     title: tmux の起動の引数を作る
     kind: 関数
@@ -178,7 +172,6 @@ functions:
         item: limitations
         type: requires
         when: 関数 `buildTmuxArgs` を変えるときに、外部ライブラリ『tmux』の制限に抵触しないかを確認する。
-    status: planned
   - name: startServer
     title: 常駐サーバーを起動する
     kind: 関数
@@ -223,7 +216,6 @@ functions:
       - to: IF-472-7
         type: requires
         when: 関数 `startServer` を変えるときに、インターフェース定義『常駐サーバーを起動する』の入出力と制約を満たすかを確認する。
-    status: planned
   - name: startWithSystemd
     title: unit で起動する
     kind: 関数
@@ -302,7 +294,6 @@ functions:
         item: constraints[終わったことの判定]
         type: requires
         when: 関数 `startWithSystemd` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「終わったことの判定」を守っているかを確認する。
-    status: planned
   - name: startWithTmux
     title: tmux のセッションで起動する
     kind: 関数
@@ -378,7 +369,6 @@ functions:
         item: constraints[移し替え]
         type: requires
         when: 関数 `startWithTmux` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」を守っているかを確認する。
-    status: planned
   - name: waitForListening
     title: 待ち受けを待つ
     kind: 関数
@@ -411,7 +401,6 @@ functions:
         item: constraints[待ち]
         type: requires
         when: 関数 `waitForListening` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「待ち」を守っているかを確認する。
-    status: planned
   - name: listToolNames
     title: ツールの名前を取る
     kind: 関数
@@ -444,7 +433,6 @@ functions:
         item: response
         type: requires
         when: 関数 `listToolNames` を変えるときに、インターフェース定義『常駐サーバーを起動する』の出力と、名前・型・必須の指定が一致するかを確認する。
-    status: planned
 function_types:
   - name: RunCommand
     title: 外部のコマンドを実行する
@@ -467,7 +455,6 @@ function_types:
     returns:
       type: 'Promise<{ code: number; stdout: string }>'
       description: 終了コードと標準出力
-    status: planned
 tags:
   - name: topic:セットアップ
     main: true

@@ -65,7 +65,6 @@ functions:
         condition: '`.a { content: "</style>" }`'
         mock: なし
         expected: 戻りに `</style` が無く、`<\/style` がある
-    status: planned
 lead: '埋め込んだ HTML の範囲の CSS を範囲の中だけに適用する処理を受け持ち、範囲の CSS の適用範囲を変えるときに参照する。'
 tags:
   - name: topic:css
