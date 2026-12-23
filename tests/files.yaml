@@ -2344,7 +2344,7 @@ files:
       - to: tests/git-env.ts
         type: tests
   - path: unit/files-yaml.test.ts
-    description: Git が追跡する管理用 YAML の構文と、description が 1 文であることの検査を受け持ち、検査方法や検査対象を変える際に参照する。
+    description: Git が追跡する管理用 YAML の構文と、description の文の数・字数・記載しない番号とパスの検査を受け持ち、検査方法や検査対象を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:yaml, tool:git, topic:構文, topic:検査, topic:メタデータ]
   - path: migrations-dir.ts
     description: テストが参照する、移行の手順のスクリプトを持つリポジトリの移行の手順のフォルダ（`migrations/next/` か `migrations/v{バージョン}/`）を探す処理を受け持ち、テストが移行の手順を参照する場所を変える際に読む。
