@@ -226,7 +226,7 @@ files:
     tags: [topic:モック]
   - path: components/settings-gear/style.css
     visibility: internal
-    description: 'モック『settings-gear』の外観: 設定を開く歯車のボタンのカタログ: 状態を縦に並べる（この部品のモックだけの規則）で、このモックの外観を変える際に参照する。'
+    description: 'モック『settings-gear』の外観: 設定を開く歯車のボタンのカタログ: 状態を縦に並べ（この部品のモックだけの規則）、このモックの外観を変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: components/side-toc-head/index.html
     visibility: internal
@@ -426,7 +426,7 @@ files:
     tags: [topic:モック, topic:テーマ]
   - path: pages/document/181/theme-select/style.css
     visibility: internal
-    description: 'モック『theme-select』の外観: テーマを選んで描いた文書のモックだけの規則: 印刷の見え方を画面に出す（実装では @media print で適用する）で、このモックの外観を変える際に参照する。'
+    description: 'モック『theme-select』の外観: テーマを選んで描いた文書のモックだけの規則: 印刷の見え方を画面に出し（実装では @media print で適用する）、このモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:テーマ, tool:css]
   - path: pages/document/19/index.md
     visibility: internal
@@ -884,7 +884,7 @@ files:
     tags: [topic:モック, tool:javascript]
   - path: refs/225/assets/table-collapse.js
     visibility: internal
-    description: '#225 のモックが共通で読み込む素材: 表の折りたたみ（実装の render が描く closed・open と title= のモック）: table-build.js が組み立てた表の入れ物のうち、 data-mock-collapse（"closed" / "open"）を持つものの道具の帯と表を details に入れ、見出しを title= か「表で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '#225 のモックが共通で読み込む素材: 表の折りたたみ（実装の render が描く closed・open と title= のモック）: table-build.js が組み立てた表の入れ物のうち、 data-mock-collapse（"closed" / "open"）を持つものの道具の帯と表を details に入れ、見出しを title= か「表（{本文の行の数} 行）」にし、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:テーブル, tool:javascript]
   - path: refs/225/assets/tree-print.css
     visibility: internal
@@ -1353,7 +1353,7 @@ files:
   - path: refs/49/assets/catalog.css
     visibility: internal
     id: docs/mock/refs/49/assets/catalog.css
-    description: '#49 のモックが共通で読み込む素材: 差分の部品のカタログ: 状態ごとの見本を縦に並べる（revision-picker・diff-lines・diff-html-switch で共有する）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '#49 のモックが共通で読み込む素材: 差分の部品のカタログ: 状態ごとの見本を縦に並べ（revision-picker・diff-lines・diff-html-switch で共有する）、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/49/assets/catalog.js
     visibility: internal
@@ -1366,7 +1366,7 @@ files:
     tags: [topic:モック, topic:差分, tool:css]
   - path: refs/49/assets/diff.js
     visibility: internal
-    description: '#49 のモックが共通で読み込む素材: 差分のモック: 文書の上に「変更表示」を配置し、取り出し元から受けた 2 つのリビジョンの Markdown を行で比べ、 削除した行と追加した行の対を単語で比べて描く（実装の jsdiff の diffLines・diffWords の代わり）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '#49 のモックが共通で読み込む素材: 差分のモック: 文書の上に「変更表示」を配置し、取り出し元から受けた 2 つのリビジョンの Markdown を行で比べ、 削除した行と追加した行の対を単語で比べて描き（実装の jsdiff の diffLines・diffWords の代わり）、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, topic:差分, tool:javascript]
   - path: refs/49/assets/samples.js
     visibility: internal
@@ -1921,7 +1921,7 @@ files:
     tags: [topic:モック, tool:css]
   - path: refs/69/assets/preview.js
     visibility: internal
-    description: '#69 のモックが共通で読み込む素材: プレビューのパネルのモック: VS Code のテーマと場面を URL（?theme= / ?scene=）で切り替える（モックだけの仕組み）で、複数のモックに有効になる外観や動きを変える際に参照する。'
+    description: '#69 のモックが共通で読み込む素材: プレビューのパネルのモック: VS Code のテーマと場面を URL（?theme= / ?scene=）で切り替え（モックだけの仕組み）、複数のモックに有効になる外観や動きを変える際に参照する。'
     tags: [topic:モック, tool:javascript]
   - path: refs/69/index.md
     visibility: internal
@@ -2289,7 +2289,7 @@ files:
     tags: [topic:モック, topic:図]
   - path: components/comment-selection-actions/index.html
     visibility: internal
-    description: '部品『comment-selection-actions』のモック: <mdmark-comments> の文字を選んだときに、コメントのボタンの直後に selectionActions のアイコンだけのボタンを並べる（動く見本・状態・長い名前・多い件数の折り返し・指定の誤りの通知）で、部品の外観や状態を決める際に参照する。'
+    description: '部品『comment-selection-actions』のモック: <mdmark-comments> の文字を選んだときに、コメントのボタンの直後に selectionActions のアイコンだけのボタンを並べ（動く見本・状態・長い名前・多い件数の折り返し・指定の誤りの通知）、部品の外観や状態を決める際に参照する。'
     tags: [topic:モック, topic:コメント]
   - path: pages/document/1016/a-stacked/index.html
     visibility: internal
