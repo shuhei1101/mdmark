@@ -61,7 +61,7 @@ functions:
 
       `rowProcessing` が `app` の表は、行を代入し直す関数を `div.mdmark-table` をキーにした `WeakMap` に記録し、`replaceTableRows` が使用する。
 
-      表ごとに付ける処理は `LayoutSteps` にし、`root` の中の全ての表の処理を `runLayoutSteps` でそろえて進める。1 つの工程では書き込みと読み取りのどちらか一方のみを実行し、レイアウトの計算の回数を表の数に比例させない。
+      表ごとに付ける処理は `LayoutSteps` にし、`root` の中の全ての表の処理を `runLayoutSteps` で書き込みと読み取りにまとめて進める。1 つの工程では書き込みと読み取りのどちらか一方のみを実行し、レイアウトの計算の回数を表の数に比例させない。
 
       | 順 | 種類 | 工程の内容 |
       | --- | --- | --- |
@@ -73,7 +73,17 @@ functions:
       | 6 | 書き込み | 表のメニューのボタンの位置・ピン止めのボタンの表示・留める列・行の詳細に使用する見える幅を入れる |
       | 7 | - | 列の幅のつまみの操作を付ける |
 
-      5 と 6 は、列の幅を決めなかった表（表を包む要素の見える幅が 0 の表）でも実行する。
+      5 と 6 は、列の幅を決めなかった表（表を包む要素の見える幅が 0 の表）でも実行する。その表は 4 の工程の数が少ないが、`runLayoutSteps` が工程の種類でまとめるため、見える表と混在しても書き込みと読み取りは交互にならない。
+      5 と 6 は、次の処理を取得と書き込みの内部の関数に分けて呼ぶ。
+
+      | 処理 | 5 で取得するもの | 6 で書き込むもの |
+      | --- | --- | --- |
+      | `placeTableMenuButton` | ボタンの縦の位置と右端の位置 | 囲む要素の 2 つの CSS 変数 |
+      | ピン止めのボタンの表示 | 表がはみ出しているか | ボタンの `hidden` |
+      | `pinColumns` | 列ごとの幅・表がはみ出しているか・表を包む要素の `clientWidth` と `scrollLeft` | 留めるセルの `left`・`right` と class、境の線の class、ボタンの属性 |
+      | 行の詳細の見える幅 | 表の `clientWidth` | 表の `--mdmark-table-visible-width` |
+
+      7 は例外で、`attachColumnResize` が付ける際に列ごとに `updateValues` を呼び、幅の取得と変数・属性の書き込みを続けて実行する。実装の工程で再測定し、レイアウトの計算の回数が表の数に比例する場合は、取得と書き込みに分ける。
       `ResizeObserver`・利用者の操作・`replaceTableRows` で 1 つの表のみを再計算する場合は、同じ処理を要素が 1 つの配列にして `runLayoutSteps` で最後まで進める。
       記録した状態の復元（`sortFilterStates`）は、全ての表の処理を終えた後に、文書の順で行う。
 
@@ -503,6 +513,12 @@ functions:
         condition: 幅 300px の要素に、先頭の列を `data-pin` で留め、`columns` の機能と行の詳細を持つ、横にはみ出す 5 列の表を 2 個配置した場合と 6 個配置した場合。回数の取得は test_attach_tables_when_many_tables と同じ
         mock: なし（ブラウザ）
         expected: '増えた回数が 2 個と 6 個で同じ。全ての表で、ピン止めのボタンが出て、先頭の列が `is-pinned-col` と `left: 0px` を持ち、囲みが `--mdmark-table-menu-top` を、表が `--mdmark-table-visible-width` を持つ'
+      - name: test_attach_tables_when_hidden_tables_mixed
+        case: 正常
+        summary: 見える表と見えない表が混在しても、レイアウトの計算の回数が増えない
+        condition: '幅 800px の要素に、test_attach_tables_when_many_tables と同じ表と、`display: none` の `div` で囲んだ同じ表を交互に、合計 4 個配置した場合と 12 個配置した場合。回数の取得も test_attach_tables_when_many_tables と同じ'
+        mock: なし（ブラウザ）
+        expected: 増えた回数が 4 個と 12 個で同じ。見える表のみが `data-auto-width` を持ち、見えない表は持たない
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - MOD-472-218#functions[computeTotal]
@@ -613,6 +629,8 @@ functions:
       | --- | --- |
       | `attachTables` | 付けたときと、列の幅を自動で決めた直後（`attachAutoColumnWidths` の幅を入れた後の処理）と、表と囲む要素の `ResizeObserver` の通知のたび |
       | Storybook | 表のストーリーを描いた直後（ストーリーは表の操作を付けないため） |
+
+      位置の取得と CSS 変数の書き込みを内部の関数に分け、この関数は両方を続けて呼ぶ。`attachTables` は付ける際に、内部の関数を別々の工程で呼ぶ。
 
       ボタン・表を包む要素・表のどれかが無ければ何もしない
     args:
