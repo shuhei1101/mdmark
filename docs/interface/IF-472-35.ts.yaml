@@ -14548,6 +14548,7 @@ flows:
         description: '`load` が `テーマの変数` に付いたコメント 2 件と、`CSS` に付いたコメント 1 件を返却し、`update`・`remove` は受けた引数を記録して解決する'
       - name: 段落を持つ Markdown
         description: 正常系（コメントを修正・削除する）と同じ
+        notes: 余白のマーカーは同じ行の箇所を 1 つにまとめるため、`テーマの変数` と `CSS` が別の行になる幅で描く
       - name: 閉じる操作
         description: 制約「コメントの入力欄と編集欄の閉じ方」の、編集欄を閉じる操作の全て
       - name: Mock
@@ -14719,7 +14720,7 @@ flows:
         description: 正常系（map の構成図を描く）と同じ
       - name: 引用符で囲んだ名前を持つ map の Markdown
         description: 単一ユースケース『Mermaidと補足で図を描く』の正常シナリオ（引用符で囲んだ名前）と同じ architecture-beta と gitGraph の map の範囲を 1 つずつ持つ文書
-        notes: gitGraph の補足の `notes` は、キー `開発 用` に説明を持つ
+        notes: gitGraph の補足の `notes` は、キー `c1` と `開発 用` に説明を持つ
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -14740,7 +14741,7 @@ flows:
       - service のタイトルの中の `[` と `]` が、文字のまま出る
       - ブランチ名のボタンが `main`・`開発 用`・`dev` の 3 つで、`checkout`・`switch`・`merge` の後の commit と合流の線が、同じ名前のブランチにつながる
       - commit の丸の下に `c1`、札に `v1` が出る
-      - '`開発 用` のブランチ名に説明のマーカーがある'
+      - '`c1` の commit に説明のマーカーがあり、キー `開発 用` を持つ補足で記載の警告が出ない'
     test: test_normal_when_map_quoted_names_drawn
   - name: 正常系（map のグループの長いタイトルを折り返す）
     summary: 改行を持たない長いタイトルを折り返し、行数を中身の配置と動かす範囲に反映する
@@ -14781,7 +14782,7 @@ flows:
         description: 正常系（map の構成図を描く）と同じ
       - name: 長い文字を持つ map の Markdown
         description: '`gitGraph`・`journey`・`gantt`・`timeline`・`block-beta` の map の範囲を 1 つずつ持つ文書'
-        notes: 改行を持たない日本語 40 文字を、ブランチ名・タグ・section の見出しに、英数字 40 文字を入れ子のブロックの ID に使用する。短い文字の同じ要素も 1 つずつ持つ。タイムラインとジャーニーは、期間・タスクが 1 つの section `請求`・`準備中`・`要件定義`・`初回の請求` も持つ。比べるために、長い文字の要素を短い文字にした文書も描く
+        notes: 改行を持たない日本語 40 文字を、ブランチ名・タグ・section の見出しに、英数字 40 文字を入れ子のブロックの ID に使用する。短い文字の同じ要素も 1 つずつ持つ。タイムラインとジャーニーは、期間・タスクが 1 つの section `請求`・`準備中`・`要件定義`・`初回の請求` も持つ。比べるために、長い文字の要素を短い文字にし、見出しが全てボタンの右の 1 行に収まる文書（`準備中`・`要件定義`・`初回の請求` の section を持たない）も描く
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -14836,7 +14837,7 @@ flows:
       - 画面の外の文字へ Tab で移った後も全文が出ていて、続けて 60px スクロールすると、文字と同じ量だけ動く
       - 省略したブランチ名をタップすると、ボタンが `aria-pressed="true"` になり、1 秒後も全文が出ている
       - Esc で全文が閉じ、フォーカスは文字の要素に残る。外側の押下でも閉じる
-      - 収まる文字は Tab で移らず（ブランチ名のボタンを除く）、全文のツールチップを持たない
+      - 収まる文字は Tab で移らず（ブランチ名と入れ子のブロックの見出しのボタンを除く）、全文のツールチップを持たない
       - '`hints` が `false` の場合も、同じ操作で全文が出る'
       - '`config.tooltips.diagramPlacement` を指定しない場合と `bottom` の場合のどちらも、全文は文字の上に出る。画面の上端に近く、上に収まらない文字の全文は、文字の下に出る'
     test: test_normal_when_map_truncated_label_shown
