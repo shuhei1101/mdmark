@@ -426,10 +426,9 @@ test.each([true, false])(
     // 付けた後のフレームで届く通知の再計算を、回数に含めない
     vi.stubGlobal(
       "ResizeObserver",
-      class {
-        observe = vi.fn();
-        disconnect = vi.fn();
-      },
+      vi.fn(function observer() {
+        return { observe: vi.fn(), disconnect: vi.fn() };
+      }),
     );
     const { attachStickyRows, attachStickyRowsSteps } = await loadSticky();
     const { attachTables } = await loadTables();
@@ -492,19 +491,21 @@ test("test_attach_sticky_rows_steps_when_failed", async () => {
   const history: Element[] = [];
   vi.stubGlobal(
     "ResizeObserver",
-    class {
-      #targets: Element[] = [];
-      observe(target: Element): void {
-        this.#targets.push(target);
-        observed.add(target);
-        history.push(target);
-      }
-      disconnect(): void {
-        for (const target of this.#targets.splice(0)) {
-          observed.delete(target);
-        }
-      }
-    },
+    vi.fn(function observer() {
+      const targets: Element[] = [];
+      return {
+        observe: (target: Element): void => {
+          targets.push(target);
+          observed.add(target);
+          history.push(target);
+        },
+        disconnect: (): void => {
+          for (const target of targets.splice(0)) {
+            observed.delete(target);
+          }
+        },
+      };
+    }),
   );
   const error = new Error("計測の失敗");
   const head = elementOf({

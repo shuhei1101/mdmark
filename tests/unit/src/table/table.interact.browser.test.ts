@@ -3512,13 +3512,15 @@ test("test_attach_tables_when_resized_refreshes_width", async () => {
 });
 
 /** 列のキーを持つ 4 列・5 行の data の表を描き、表の操作を付けた要素。`features` は既定の機能に加える機能 */
-const keyedTable = async (
-  columns: Array<{ key: string; title: string }>,
-  {
-    features = [],
-    onStateChange,
-  }: { features?: string[]; onStateChange?: () => void } = {},
-): Promise<{ root: HTMLElement; wrapper: HTMLElement }> => {
+const keyedTable = async ({
+  columns,
+  features = [],
+  onStateChange,
+}: {
+  columns: Array<{ key: string; title: string }>;
+  features?: string[];
+  onStateChange?: () => void;
+}): Promise<{ root: HTMLElement; wrapper: HTMLElement }> => {
   const { renderPlainTable, renderTable } = await import(
     "../../../../src/table/table.part.ts"
   );
@@ -3593,7 +3595,7 @@ const operateKeyedTable = (root: HTMLElement): void => {
 test("test_capture_table_state", async () => {
   // 準備
   const { captureTableState } = await loadTables();
-  const { root, wrapper } = await keyedTable(keyedColumns);
+  const { root, wrapper } = await keyedTable({ columns: keyedColumns });
   operateKeyedTable(root);
   // 実行
   const state = captureTableState(wrapper);
@@ -3608,10 +3610,10 @@ test("test_capture_table_state", async () => {
 test("test_restore_table_state", async () => {
   // 準備
   const { captureTableState, restoreTableState } = await loadTables();
-  const first = await keyedTable(keyedColumns);
+  const first = await keyedTable({ columns: keyedColumns });
   operateKeyedTable(first.root);
   const state = captureTableState(first.wrapper);
-  const second = await keyedTable(keyedColumns);
+  const second = await keyedTable({ columns: keyedColumns });
   // 実行
   restoreTableState({ wrapper: second.wrapper, state });
   // 検証
@@ -3635,7 +3637,9 @@ test("test_restore_table_state", async () => {
 test("test_restore_table_state_when_column_removed", async () => {
   // 準備
   const { restoreTableState } = await loadTables();
-  const { root, wrapper } = await keyedTable(keyedColumns.slice(0, 3));
+  const { root, wrapper } = await keyedTable({
+    columns: keyedColumns.slice(0, 3),
+  });
   const before = bodyRows(root).map((row) => row.children[0]?.textContent);
   // 実行
   const call = () => {
@@ -4908,7 +4912,7 @@ test("test_capture_table_state_when_paged", async () => {
   // 準備
   const { captureTableState } = await loadTables();
   const paged = await pagedTable();
-  const plain = await keyedTable(keyedColumns);
+  const plain = await keyedTable({ columns: keyedColumns });
   pagerButton({ root: paged.root, action: "next" }).click();
   // 実行
   const pagedState = captureTableState(paged.wrapper);
@@ -6064,12 +6068,14 @@ test("test_attach_tables_steps_when_failed", async () => {
   const error = new Error("監視の失敗");
   vi.stubGlobal(
     "ResizeObserver",
-    class {
-      observe(): void {
-        throw error;
-      }
-      disconnect = vi.fn();
-    },
+    vi.fn(function observer() {
+      return {
+        observe: () => {
+          throw error;
+        },
+        disconnect: vi.fn(),
+      };
+    }),
   );
   const added = vi.spyOn(window, "addEventListener");
   const removed = vi.spyOn(window, "removeEventListener");
@@ -6087,7 +6093,7 @@ test("test_attach_tables_steps_when_failed", async () => {
 /** 列の幅の変更・列の並べ替えを持つ 4 列の表に戻す、全ての項目を持つ状態 */
 const fullTableState = async (): Promise<TableState> => {
   const { captureTableState } = await loadTables();
-  const { root, wrapper } = await keyedTable(keyedColumns);
+  const { root, wrapper } = await keyedTable({ columns: keyedColumns });
   operateKeyedTable(root);
   const operated = captureTableState(wrapper);
   clearRoots();
@@ -6114,7 +6120,8 @@ test("test_restore_table_state_steps_when_many_tables", async () => {
     clearRoots();
     const tables: Array<Awaited<ReturnType<typeof keyedTable>>> = [];
     for (let index = 0; index < count; index += 1) {
-      const table = await keyedTable(keyedColumns, {
+      const table = await keyedTable({
+        columns: keyedColumns,
         features: ["resize", "reorder"],
       });
       setRootWidth({ root: table.root, width: 500 });
@@ -6164,7 +6171,8 @@ test("test_restore_table_state_steps_when_width_restored", async () => {
   const onStateChange = vi.fn();
   /** 1 列目の幅を戻し、戻した幅とつまみの範囲を返却する */
   const restoreWidthOf = async (widthOf: (drawn: number) => number) => {
-    const { root, wrapper } = await keyedTable(keyedColumns, {
+    const { root, wrapper } = await keyedTable({
+      columns: keyedColumns,
       features: ["resize"],
       onStateChange,
     });
@@ -6208,7 +6216,10 @@ test("test_restore_table_state_steps_when_operated_after", async () => {
   addStyles();
   const { captureTableState, restoreTableStateSteps } = await loadTables();
   const onStateChange = vi.fn();
-  const { root, wrapper } = await keyedTable(keyedColumns, { onStateChange });
+  const { root, wrapper } = await keyedTable({
+    columns: keyedColumns,
+    onStateChange,
+  });
   setRootWidth({ root, width: 200 });
   await nextFrames();
   await nextFrames();
@@ -6240,7 +6251,7 @@ test("test_current_page_of", async () => {
   const { currentPageOf } = await loadTables();
   const paged = await pagedTable();
   pagerButton({ root: paged.root, action: "next" }).click();
-  const plain = await keyedTable(keyedColumns);
+  const plain = await keyedTable({ columns: keyedColumns });
   // 実行
   const pages = [paged, plain].map(({ wrapper }) => currentPageOf(wrapper));
   // 検証
