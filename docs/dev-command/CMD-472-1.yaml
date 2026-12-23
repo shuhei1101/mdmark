@@ -193,10 +193,10 @@ categories:
       npm run docs:reference
       ```
 
-      設計書か、設計書のフォルダのファイルの構成を変えたら、AI Monitor の検証で違反が無いことを確認する（Git の作業ツリーで実行する。Git の外のコピーでは、フォルダ構成の検査が実行されない）。
+      設計書か、設計書のフォルダのファイルの構成を変えたら、AI Monitor の検証で違反が無いことを確認する（テスト実行方法の lint の層も、同じ検証を実行する。環境変数 `AI_MONITOR_HOME` に AI Monitor のクローンの作業ツリーの絶対パスを指定し、mdmark の Git の作業ツリーで実行する。Git の外のコピーでは、フォルダ構成の検査が実行されない）。
 
       ```bash
-      cd {AI Monitor のクローン} && PYTHONPATH=src uv run python -m ai_monitor.design_docs validate --root {mdmark の作業ツリー}
+      PYTHONPATH="$AI_MONITOR_HOME/src" uv run --project "$AI_MONITOR_HOME" python -m ai_monitor.design_docs validate --root .
       ```
 
       公開ドキュメントのページ・分類か、`docs/guide/` のフォルダの `index.yaml` を変えたら、公開サイトの上タブ・サイドバー・Pages の除外の一覧・目次の `README.md` を AI Monitor の生成で再生成し、差分を一緒に commit する（`docs/guide/` の `README.md` は `index.yaml` から再生成されるため、直接は編集しない）。
