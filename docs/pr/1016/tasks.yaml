@@ -82,8 +82,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T07:53:59.818047+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: API.mark.md の再生成と、ガイド『印刷する』の修正（列の多い表の収め方が記載と変わる場合のみ）
+    updated_by: planner
+    updated_at: '2026-12-23T08:02:47.433552+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装
