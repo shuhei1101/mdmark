@@ -1,0 +1,6 @@
+$ uv run python -m ai_monitor.design_docs validate --root /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-docs-unify-design-schema-version
+exit 0
+
+$ uv run python -m ai_monitor.design_docs publish --root /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-docs-unify-design-schema-version; git -C /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-docs-unify-design-schema-version status --short -- . ':!docs/pr/1046'
+exit 0
+

@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T14:27:41.874272+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: Schema のバージョンの統一・設計書の移行・フォルダ構成の修正・目次の README.md の削除・リファレンスの再生成
+    updated_by: planner
+    updated_at: '2026-12-23T14:41:27.880264+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: コードを変更しない。既存の単体テストはドキュメント修正で全て実行する
