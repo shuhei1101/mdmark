@@ -77,6 +77,21 @@ use_cases:
     impact: run_only
     detail: アプリの画面でビューと図を確認する流れを確認する
     depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-25.yaml
+    impact: run_only
+    detail: 表のメニューとピン止めした列を持つ横にはみ出す表で、背景を透明にしたテーマの表示と操作を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: 補足の無い Git グラフのコードブロックが、今の期待値のまま描かれることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: run_only
+    detail: ガントチャート・タイムライン・ジャーニーの section の開閉と中へ入る操作が、今の期待値のまま動くことを確認する
+    depends_on: []
 docs:
   - page: docs/guide/書き方/記法.mark.md
     new: false
