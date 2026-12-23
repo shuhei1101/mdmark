@@ -1,0 +1,47 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: changed
+    detail: 表の機能の印刷の期待値を表のメニューのボタンに合わせ、階層の表を絞り込んで印刷すると一致しない行が出ないことと、印刷の機能がオフの場合に畳んだ行と隠した見本が出ないことを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: 結合した表の並べ替え・列の表示の切り替え・列の幅の変更と再計算が、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: run_only
+    detail: map の図の表示と、SVG・PNG の書き出しが、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: run_only
+    detail: アプリの画面に描く表の列の表示・狭い幅で隠す列・列の幅の変更が、今の期待値のまま動き、どの画面の幅でも応答することを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-62.yaml
+    impact: run_only
+    detail: 文書で印刷の機能をオン・オフした場合の印刷の表示を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-9.yaml
+    impact: run_only
+    detail: VS Code から PDF に印刷する文書の表にも、同じ印刷の表示が該当する
+    depends_on: []
+docs:
+  - page: docs/guide/カスタマイズ/印刷する.mark.md
+    new: false
+    change: 「階層の表と YAML の見本」の行に、絞り込みで隠した行は出さないことを追加する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: IF-472-35 の変更後に `npm run docs:reference` で再生成し、差分があれば含める
+    status: todo
+scope_out:
+  - item: map の `flowchart` の線のラベル・`stateDiagram-v2` の状態の名前・`mindmap` の項目の名前で、`<br>` が文字のまま表示される不具合の修正
+    reason: '#1018 の要望は `flowchart` のノードのラベルに限り、原因も読み取り処理の変換が無いことで異なるため'
+    plan: '#1025'
+  - item: '`src/files.yaml` の `table-print.logic.ts` の行を YAML として読み取れない不具合の修正'
+    reason: '`src/` の文書が project-index で配信されない不具合で、表と図の表示の要望に含まれないため'
+    plan: '#1023'
