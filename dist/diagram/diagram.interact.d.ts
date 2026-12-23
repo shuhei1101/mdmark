@@ -1,4 +1,5 @@
 import type { TooltipPlacement } from "../config.ts";
+import { type LayoutSteps } from "../shared/layout-steps.logic.ts";
 import { ZOOM } from "./geometry.ts";
 export { ZOOM };
 /** 図の中身を再描画したときに `figure` へ送信するイベント（ツールチップをもう一度付ける） */
@@ -25,6 +26,17 @@ export declare const openDiagramDialog: ({ figure, opener, placement, attachModa
     /** 複製した図に部品の操作を付け直し、解除する関数を返す（map の図） */
     attachModal?: AttachModal | undefined;
 }) => (() => void);
+/** `root` の中の図 1 つに、`attachDiagrams` と同じ操作を付ける処理を、書き込みと読み取りの工程に区切って返却する。付け終えると、付けた操作と監視を解除し、開いている全画面を閉じる関数を返却する */
+export declare const attachDiagramSteps: ({ root, figure, placement, attachModal, }: {
+    /** 図の範囲の要素 */
+    root: HTMLElement;
+    /** 付ける図 */
+    figure: HTMLElement;
+    /** 図のツールチップを先に出す側（`attachDiagramTips` と `openDiagramDialog` へ指定する） */
+    placement: TooltipPlacement;
+    /** 全画面のモーダルに複製した図へ部品の操作を付け直す関数（`openDiagramDialog` へ指定する） */
+    attachModal?: AttachModal;
+}) => LayoutSteps<() => void>;
 /** `root` の中の図ごとに、開いたときの倍率を当て、拡大・縮小・移動・全画面のボタンとキー・ドラッグ、ツールチップを付ける。付けた操作と監視を解除し、開いている全画面を閉じる関数を返却する */
 export declare const attachDiagrams: ({ root, placement, heights, figures: figuresOption, attachModal, }: {
     /** 描いた要素 */

@@ -1,4 +1,4 @@
-import { type LayoutSteps } from "./layout-steps.logic.ts";
+import { type LayoutSteps } from "../shared/layout-steps.logic.ts";
 /** 印刷の間に付けたものを取り除く関数 */
 type Cleanup = () => void;
 /** コンテナクエリ・`contain-intrinsic-inline-size`・`adoptedStyleSheets` の全てに対応するブラウザかを返却する */

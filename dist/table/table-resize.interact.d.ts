@@ -1,4 +1,4 @@
-import { type LayoutSteps } from "./layout-steps.logic.ts";
+import { type LayoutSteps } from "../shared/layout-steps.logic.ts";
 /** 列の幅のつまみにフォーカスして ←・→ キーを 1 回押したときに変える幅（px） */
 export declare const COLUMN_RESIZE_STEP_PX = 16;
 /** タッチの 2 回のタップをダブルタップとみなす、前のタップを離してから次のタップを離すまでの上限（ms） */

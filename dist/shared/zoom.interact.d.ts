@@ -1,3 +1,4 @@
+import { type LayoutSteps } from "./layout-steps.logic.ts";
 /** 押した位置からこの px を超えて動いたときだけ図を動かしたことにし、リンク先を開かない。超えないうちはグラフの項目のツールチップを優先する */
 export declare const DRAG_THRESHOLD = 4;
 /** `deltaMode` が行（`1`）の `wheel` を px に直すときの 1 行の量（px） */
@@ -19,11 +20,11 @@ export declare const wheelDelta: ({ event, page, }: {
 };
 /** 祖先のうち縦にスクロールする最も近い要素を返却する。無ければ文書のスクロールする要素 */
 export declare const scrollParentOf: (element: HTMLElement) => Element;
-/** 倍率が変わったときに呼ぶ関数 */
+/** 倍率が変わったときに呼ぶ関数。工程に区切った処理を返却すると、倍率を適用する処理の中で続けて進める */
 export type ZoomChange = (args: {
     zoom: number;
     fit: number;
-}) => void;
+}) => LayoutSteps<void> | void;
 /** `attachZoom` が返却する操作 */
 export type ZoomControl = {
     /** 全体が収まる倍率と位置に戻す */
@@ -52,6 +53,11 @@ export type ZoomControl = {
         width: number;
         height: number;
     }): void;
+    /** `resize` と同じ処理を、工程に区切って返却する */
+    resizeSteps(next: {
+        width: number;
+        height: number;
+    }): LayoutSteps<void>;
     /** 全体が収まる倍率に対する今の倍率の比を返却する */
     ratio(): number;
     /** 倍率を「全体が収まる倍率 × `ratio`」（下限・上限に収める）にし、表示する枠の中央にあった中身の座標を中央に保つ */
@@ -68,8 +74,8 @@ export type FocusRect = {
 };
 /** `attachZoom` を付けた表示する枠の操作を返却する（付けていなければ `undefined`） */
 export declare const zoomControlOf: (viewport: HTMLElement) => ZoomControl | undefined;
-/** 表示する枠と中身に、全体が収まる倍率の `ZOOM.minRatio` 倍から `ZOOM.maxRatio` 倍までの拡大・縮小（ボタン・キー・ピンチ）と、拡大中の移動（キー・ドラッグ）を付ける */
-export declare const attachZoom: ({ viewport, content, size, tools, onChange, onPanStart, fitHeight, dragIgnore, dragOwner, keyTargets, percentBase, fitMin, touchPan, wheelToScroller, }: {
+/** `attachZoom` の付ける処理を、書き込みと読み取りの工程に区切って返却する */
+export declare const attachZoomSteps: ({ viewport, content, size, tools, onChange, onPanStart, fitHeight, dragIgnore, dragOwner, keyTargets, percentBase, fitMin, touchPan, wheelToScroller, }: {
     /** 表示する枠 */
     viewport: HTMLElement;
     /** 倍率を掛ける中身（親の要素を倍率を掛けた大きさのノードにする） */
@@ -101,4 +107,6 @@ export declare const attachZoom: ({ viewport, content, size, tools, onChange, on
     touchPan?: "native" | "pointer";
     /** 拡大して縦にスクロールできる間のホイールを、縦にスクロールする祖先へ渡すか（既定 `false`） */
     wheelToScroller?: boolean;
-}) => ZoomControl;
+}) => LayoutSteps<ZoomControl>;
+/** 表示する枠と中身に、全体が収まる倍率の `ZOOM.minRatio` 倍から `ZOOM.maxRatio` 倍までの拡大・縮小（ボタン・キー・ピンチ）と、拡大中の移動（キー・ドラッグ）を付ける */
+export declare const attachZoom: (options: Parameters<typeof attachZoomSteps>[0]) => ZoomControl;

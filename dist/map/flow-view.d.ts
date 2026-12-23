@@ -1,5 +1,6 @@
 import type { ResolvedConfig } from "../config.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
+import { type LayoutSteps } from "../shared/layout-steps.logic.ts";
 import { type MapData, type MapStep } from "./data.ts";
 import { type Flowchart } from "./flowchart.ts";
 import { type MapLayout, type MapOverride, type MeasureText } from "./layout.ts";
@@ -120,7 +121,7 @@ export declare const replaceTips: ({ figure, tips, }: {
 }) => void;
 /** 動きを減らす設定か */
 export declare const prefersReducedMotion: () => boolean;
-/** 構成図を読み取り、状態を読んで配置し、描いて測った大きさで配置し直し、操作を付ける */
+/** 構成図を読み取り、状態を読んで配置し、描いて測った大きさで配置し直し、操作を付ける処理を、書き込みと読み取りの工程に区切って返却する */
 export declare const attachMapFlow: ({ range, config, options, }: {
     range: HTMLElement;
     config: ResolvedConfig;
@@ -136,5 +137,5 @@ export declare const attachMapFlow: ({ range, config, options, }: {
         /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
         states?: Map<string, Partial<MapState>>;
     };
-}) => MapFlowHandle;
+}) => LayoutSteps<MapFlowHandle>;
 export {};
