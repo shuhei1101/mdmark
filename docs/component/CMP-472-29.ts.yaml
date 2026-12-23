@@ -31,7 +31,7 @@ states:
       - name: version
         value: v0.7.0-rc.1+build.20261023.feature-vscode-preview-extension
   - name: VersionUndecidable
-    description: バージョンを決められない。本文「読み込む mdmark のバージョンを決められませんでした。GitHub から最新のバージョンを取得できず、前回のバージョンも残っていません。ネットワークにつながっているかを確認してから、リロードしてください。」
+    description: バージョンを決められない。本文「読み込む mdmark のバージョンを決められませんでした。npm からバージョンの情報を取得できません。ネットワークにつながっているかを確認してから、リロードしてください。」
     args:
       - name: state
         value: versionUndecidable
