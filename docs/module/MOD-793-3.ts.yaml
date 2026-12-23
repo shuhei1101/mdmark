@@ -297,6 +297,12 @@ classes:
             condition: '`pageSize: 2`・`totalRows: 10` で 5 ページ目を開いた `app` の表に、(a) `columns` と `totalRows: 5` を同じマイクロタスクで代入する、(b) `state` に `{ page: 9 }` を代入する、(c) `state` に `{ page: 2 }` を代入する'
             mock: '`mdmark-table-state` を記録する関数'
             expected: (a) と (b) はどちらも `detail.page` が `3` のイベントが 1 回だけ届く。(c) は届かない
+          - name: test_render_now_when_app_rows_replaced_after_reorder
+            case: 正常
+            summary: 列を並べ替えた後に行を入れ替えても、`render` の結果をその列のセルに描く
+            condition: '`rowProcessing: "app"`・`features: { reorder: {} }` で、担当の列に `render` を持つ 4 列の表に、担当の列を 2 番目にする `state.order` を代入してから、1 行の `rows` を代入する'
+            mock: なし（ブラウザ）
+            expected: 表を作り直さず、2 番目のセルが `render` の結果、3 番目のセルが状態の値
         callees:
           - MOD-793-1#functions[checkTableSpec]
           - MOD-793-1#functions[toTableOptions]

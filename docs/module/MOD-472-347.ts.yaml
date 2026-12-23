@@ -262,7 +262,35 @@ functions:
         condition: 短い文字のみの 2 列の表に付け、`tbody` の行を長文の行に置き換えて `redistribute` を呼び、続けて `remeasure` を呼ぶ。別の回で 1 列目に `is-resized` と `width` 200px を入れてから同じ操作をする
         mock: なし
         expected: '`redistribute` の後は幅が置き換える前と同じで、`remeasure` の後は長文の列の `--mdmark-auto-width` が広がる。`is-resized` の列は `remeasure` の後も 200px'
+      - name: test_attach_auto_column_widths_when_capped_column_shown
+        case: 正常
+        summary: 隠していた上限を超える列を表示すると、上限まで狭めて `is-capped` を付け、ほかの列の幅を変えない
+        condition: '`test_attach_auto_column_widths_when_capped` の表を、参照先の列を `hidden` にして見える幅 360px・`columnMaxRatio: 0.8` で付け、`hidden` を解除して `columnsChanged` を呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 参照先の列の `--mdmark-auto-width` が 288px で、その列の全てのセルが `is-capped` を持つ。ほかの列の `--mdmark-auto-width` が変わらない
     status: planned
+  - name: cellOfColumn
+    title: 元の列の位置のセルを返却する
+    container: src/table/table-width.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 行のうち、記載した順の列の位置のセルを返却する。列を並べ替えた後も、セルの `data-col` で参照する
+    description: '`data-col` を持たないセル（表の操作を付ける前）は、今の並びの位置で参照する'
+    args:
+      - name: params
+        type: '{ row: HTMLTableRowElement; column: number }'
+        required: true
+        description: 行と、記載した順の列の位置
+    returns:
+      type: HTMLTableCellElement | undefined
+      description: 該当するセル（無ければ `undefined`）
+    unit_tests:
+      - name: test_cell_of_column
+        case: 正常
+        summary: 列を並べ替えた行でも、元の列の位置のセルを返却する
+        condition: '`data-col` を持たない 2 列の行と、`data-col` が `1`・`0` の順に並ぶ 2 列の行'
+        mock: なし
+        expected: どちらの行も、列 1 で 2 列目のセルを返却する。無い列は `undefined`
 refs:
   - IF-472-35#constraints[列の幅]
   - CMP-472-61#notes

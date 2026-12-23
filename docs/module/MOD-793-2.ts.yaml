@@ -189,7 +189,7 @@ functions:
       description: '-'
     side_effects: セルの中身と `data-value` を書き換える
     process: |-
-      1. `render` を持つ列ごとに、`data-key` の行のその列の `td` に `data-value` を `cellText(value)` で付ける（並べ替え・絞り込み・絞り込みの候補は `data-value` を値にする）
+      1. `render` を持つ列ごとに、`data-key` の行のその列の `td`（`cellOfColumn` で参照する。読者が列を並べ替えた表では、並びの位置と列の定義の位置が異なるため）に `data-value` を `cellText(value)` で付ける（並べ替え・絞り込み・絞り込みの候補は `data-value` を値にする）
       2. `render({ value, row })` を呼び、`Node` はセルの子に置き換え、文字列は `textContent` にする
       3. 例外を投げたか `Node`・文字列でない値を返却したときは、セルを `cellText(value)` の文字のままにし、元のエラーか返却値を `console.error` に出す
     unit_tests:
@@ -207,6 +207,7 @@ functions:
         expected: セルが値の文字。`console.error` が元のエラーで 1 回呼ばれる
     callees:
       - MOD-793-1#functions[cellText]
+      - MOD-472-347#functions[cellOfColumn]
     refs:
       - IF-793-1#constraints[セルの中身の描き方の例外]
   - name: renderCellContent

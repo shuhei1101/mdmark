@@ -629,7 +629,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `MdmarkTableAddFeature` | add・機能・features | `MdmarkTableFeatures` の値 `{ enabled?: boolean }` | 既存を広げる。`features.add` の値の型だけを `enabled` に `keyTitle`・`validateKey` を加えた型にする |
-    | `MdmarkTableRowProcessing`（型。`dist/index.d.ts` から公開しない） | 処理・担当・element・app | 無し | 別に新規作成する。`element`・`app` の値の組を、要素のプロパティと `toTableOptions` の引数で共通に使用する |
+    | `MdmarkTableRowProcessing`（型。`dist/index.d.ts` から公開しない） | 処理・担当・element・app | 無し | 別に新規作成する。`element`・`app` の値の組を、要素のプロパティと `toTableOptions`・`attachTables` の引数で共通に使用する |
     | `MdmarkTableValidateKey` | validate・検査・関数の型 | `MdmarkTableColumn` の `render` | 別に新規作成する。引数と戻り値が違う |
     | `MdmarkTableState` | 状態・state | `TableState`（`table.interact.ts`） | 別に新規作成する。公開の型は列の幅を em、向きを `asc`・`desc`、絞り込みを種類ごとの値で持ち、`TableState`（px・`ascending`・`FilterValue`）と表現が違う。`TableState` はそのまま使用し、変換だけを新規作成する |
     | `toInternalState`・`toPublicState` | 状態・変換・capture・restore | `captureTableState`・`restoreTableState` | 既存を使用する（記録と適用はこの 2 つ）。公開の型との変換だけを新規作成する |
