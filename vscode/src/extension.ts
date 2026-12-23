@@ -42,7 +42,7 @@ export type TestApi = {
 /** パネルが 1 つ以上開いているかを記載するコンテキストキー */
 const PREVIEW_OPEN_CONTEXT = "mdmark.previewOpen";
 
-/** テストのときだけ読み込む、配布物の配信元とタグ一覧の取得先を差し替える環境変数 */
+/** テストのときだけ読み込む、配布物の配信元と dist-tags の取得先を差し替える環境変数 */
 const DIST_BASE_ENV = "MDMARK_VSCODE_DIST_BASE";
 const REGISTRY_URL_ENV = "MDMARK_VSCODE_REGISTRY_URL";
 

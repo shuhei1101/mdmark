@@ -7,7 +7,7 @@ scenarios:
       - name: 見本のワークスペース
         description: 見出し・表・注意書き・map の構成図を持ち、画面の高さを超える長さの Markdown を 1 つと、`features`・`libraries`・`theme` を記載した `mdmark.config.yaml` と、`theme` が指す CSS を配置したフォルダ
       - name: Mock
-        description: jsDelivr の代わりに、このブランチでビルドした配布物を版付きの構造の URL で配る手元のサーバー。GitHub のタグ一覧は、そのバージョンを最新の `vX.Y.Z` として返却する代役。既定のブラウザで開く操作は、開いた URL を記録する代役
+        description: jsDelivr の代わりに、このブランチでビルドした配布物を版付きの構造の URL で配る手元のサーバー。npm の registry は、そのバージョンを `dist-tags.latest` に `X.Y.Z` で返却する代役。既定のブラウザで開く操作は、開いた URL を記録する代役
     flow: |-
       <!-- map -->
 
@@ -44,7 +44,7 @@ scenarios:
       - name: 見本のワークスペース
         description: 正常シナリオと同じ
       - name: Mock
-        description: 配布物を配る手元のサーバーは、初めは配布物の要求に応えず（オフラインの代わり）、再描画する前に配る状態へ戻す。GitHub のタグ一覧は正常シナリオと同じ代役
+        description: 配布物を配る手元のサーバーは、初めは配布物の要求に応えず（オフラインの代わり）、再描画する前に配る状態へ戻す。npm の registry は正常シナリオと同じ代役
     flow: |-
       <!-- map -->
 
@@ -74,7 +74,7 @@ stakeholders:
 trigger: 文書の作成者が VS Code で Markdown を開き、mdmark で描いた外観を確認したくなる
 preconditions:
   - VS Code に mdmark の拡張機能を入れている
-  - 文書の作成者の手元から jsDelivr と GitHub のタグ一覧の API に届く
+  - 文書の作成者の手元から jsDelivr と npm の registry に届く
 success_guarantee: 記載した内容がプレビューに mdmark で描かれ、エディタの位置とプレビューの位置が合い、書き出した HTML をブラウザで開くとプレビューと同じ文書が描かれて印刷のダイアログが出る。
 minimal_guarantee: 配布物を読み込めないときは、プレビューに描けない理由を出し、Markdown と設定ファイルを書き換えない。
 test_file: tests/e2e/複合ユースケース/VSCodeで記載しながら確認してPDFにする.spec.ts

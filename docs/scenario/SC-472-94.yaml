@@ -9,7 +9,7 @@ scenarios:
       - name: 見本のワークスペース
         description: '上のフォルダの `mdmark.config.yaml` に `theme: ./theme.css` と `extensions` の固有の部品 1 つを記載し、その下のフォルダの `mdmark.config.yaml` に `features.table: false` を記載する。下のフォルダに、注意書き・表・固有の部品のマーカーを持つ Markdown を 1 つ配置する'
       - name: Mock
-        description: jsDelivr の代わりに、このブランチでビルドした配布物を版付きの構造の URL で配る手元のサーバー。GitHub のタグ一覧は、そのバージョンを最新の `vX.Y.Z` として返却する代役
+        description: jsDelivr の代わりに、このブランチでビルドした配布物を版付きの構造の URL で配る手元のサーバー。npm の registry は、そのバージョンを `dist-tags.latest` に `X.Y.Z` で返却する代役
     flow: |-
       <!-- map -->
 

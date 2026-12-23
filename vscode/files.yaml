@@ -180,7 +180,7 @@ files:
       - to: MOD-472-103
         type: implements
   - path: src/version.ts
-    description: モジュール構成『VS Code 拡張機能 / 読み込むバージョン』のうち「タグ一覧の取得・最新のバージョンの選び方・読み込むバージョンの決め方」を受け持ち、プレビューが読み込む mdmark のバージョンの決め方を変える際に参照する。
+    description: モジュール構成『VS Code 拡張機能 / 読み込むバージョン』のうち「dist-tags の取得・読み込むバージョンの決め方」を受け持ち、プレビューが読み込む mdmark のバージョンの決め方を変える際に参照する。
     tags: [tool:vscode, topic:バージョン]
     related:
       - to: MOD-472-22
@@ -192,7 +192,7 @@ files:
       - to: MOD-647-6
         type: implements
   - path: tests/integration/00-undecidable.test.ts
-    description: 拡張機能ホストの中で「前回のバージョンが空でタグ一覧も取れず、読み込む mdmark のバージョンを決められない場面」の振る舞いを確認する結合テストで、この操作の振る舞いを変えた際に参照する。
+    description: 拡張機能ホストの中で「前回のバージョンが空で dist-tags も取れず、読み込む mdmark のバージョンを決められない場面」の振る舞いを確認する結合テストで、この操作の振る舞いを変えた際に参照する。
     tags: [topic:結合テスト, tool:vscode, tool:mocha]
     related:
       - to: IF-472-22
@@ -285,7 +285,7 @@ files:
       - to: IF-472-17
         type: see_also
   - path: tests/integration/stub-server.ts
-    description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「代役の配信（配布物とタグ一覧）。結合テストが使用する」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
+    description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「代役の配信（配布物と dist-tags）。結合テストが使用する」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
     tags: [tool:vscode, topic:ci]
     related:
       - to: MOD-472-87

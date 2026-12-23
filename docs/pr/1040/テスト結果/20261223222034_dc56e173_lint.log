@@ -1,0 +1,77 @@
+$ テスト実行方法 TL-8 の全件実行（各コマンドの前に $ の行を付けた）
+$ npm run lint
+
+> lint
+> biome check .
+
+tests/unit/src/map/band.browser.test.ts:48:13 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    46 │         step === undefined
+    47 │           ? undefined
+  > 48 │           : steps.findIndex((item) => item === step),
+       │             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    49 │       ),
+    50 │     onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     46  46 │           step === undefined
+     47  47 │             ? undefined
+     48     │ - ··········:·steps.findIndex((item)·=>·item·===·step),
+         48 │ + ··········:·steps.indexOf(step),
+     49  49 │         ),
+     50  50 │       onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1094 files in 1658ms. No fixes applied.
+Found 1 info.
+$ npm run lint:eslint
+
+> lint:eslint
+> node scripts/eslint.ts
+
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 323 packages, and audited 324 packages in 6s
+
+138 packages are looking for funding
+  run `npm fund` for details
+
+10 vulnerabilities (9 moderate, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+$ npm run typecheck
+
+> typecheck
+> tsc --noEmit
+
+$ npm --prefix vscode run typecheck
+
+> mdmark-vscode@0.4.3 typecheck
+> tsc --noEmit
+
+$ npm run lint:py
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+All checks passed!
+137 files already formatted
+$ npm run typecheck:py
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+$ actionlint
+exit 0

@@ -169,7 +169,7 @@ test("test_version_undecidable", async () => {
   // 検証
   const notice = page.locator(".mdmark-preview-notice");
   await expect(notice.locator("p").innerText()).resolves.toBe(
-    "読み込む mdmark のバージョンを決められませんでした。GitHub から最新のバージョンを取得できず、前回のバージョンも残っていません。ネットワークにつながっているかを確認してから、リロードしてください。",
+    "読み込む mdmark のバージョンを決められませんでした。npm からバージョンの情報を取得できませんでした。ネットワークにつながっているかを確認してから、リロードしてください。",
   );
   await expect(notice.locator("p code").count()).resolves.toBe(0);
 });
