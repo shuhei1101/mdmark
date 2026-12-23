@@ -796,7 +796,7 @@ functions:
     scope: internal
     summary: '`rowProcessing` が `app` の `div.mdmark-table` の本文の行と全体の件数のみを置き換え、開いているドロワー・メニュー・パネル・入力行・フォーカス・横のスクロールの位置を保つ'
     description: |-
-      `attachTables` が `rowProcessing: "app"` で付けた囲みに記録した関数を呼ぶ（記録が無ければ `false` を返却し、呼ぶ側が描き直す）。
+      `attachTables` が `rowProcessing: "app"` で付けた囲みに記録した関数を呼ぶ（記録が無ければ、何もせずに `false` を返却する）。
       本文の `tbody` の行を `rowsHtml` の行に置き換え、件数・範囲・ページの操作・表のメニューの件数を `totalRows` で書き換える。見出し・ドロワー・表のメニュー・テーブル設定のパネル・行の追加の入力行・ページの操作の要素は作り直さない。
       `tbody` の要素は残し、子の行のみを置き換える。置き換えた後、列の表示と並び・狭い幅で隠す列・ピン止めを新規の行のセルにも適用し、`beforeMeasure` を呼んで（セルの中身を差し替える処理）から、`attachAutoColumnWidths` の `remeasure` で `is-resized` でない列の幅を新規の行から決め直す。
       処理は工程に区切る（置き換える前の `scrollLeft` の取得 → 行の置き換え → `remeasure` の工程 → 留める列の計測と書き込み → 今の `scrollLeft` の取得 → フォーカス・`scrollLeft`・通知）。
