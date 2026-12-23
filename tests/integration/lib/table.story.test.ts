@@ -3354,6 +3354,8 @@ test("test_capped_columns", async () => {
     if (column.capped) {
       expect(column.width).toBe(280);
       expect(column.lines).toBeGreaterThan(1);
+    } else {
+      expect(column.lines).toBe(1);
     }
   }
   expect(table.scrollWidth).toBeGreaterThan(table.clientWidth);
@@ -3387,5 +3389,8 @@ test("test_capped_widened", async () => {
   expect(widened?.width).toBeGreaterThanOrEqual(480);
   expect(widened?.width).toBeGreaterThan(table.clientWidth);
   expect(widened?.lines).toBeGreaterThan(1);
+  expect([3, 4].map((column) => table.columns[column]?.width)).toEqual([
+    280, 280,
+  ]);
   expect(table.columns.some((column) => column.overflows)).toBe(false);
 });

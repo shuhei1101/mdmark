@@ -3114,28 +3114,23 @@ test("test_normal_when_rows_replaced_during_filtering", async () => {
   expect(keyword.value).toBe("ab");
   // 実行・検証: 状態の選択肢を末尾までスクロールして選び、代入し直す
   const stateDrawer = openFilter({ element, key: "state" });
-  const list = find({
-    type: HTMLElement,
-    root: stateDrawer,
-    selector: ".mdmark-filter-options",
-  });
-  expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
-  list.scrollTop = list.scrollHeight;
+  expect(stateDrawer.scrollHeight).toBeGreaterThan(stateDrawer.clientHeight);
+  stateDrawer.scrollTop = stateDrawer.scrollHeight;
   const checkbox = [
-    ...list.querySelectorAll<HTMLInputElement>("input[type=checkbox]"),
+    ...stateDrawer.querySelectorAll<HTMLInputElement>("input[type=checkbox]"),
   ].at(-1);
   if (!checkbox) {
     throw new Error("選択肢が無い");
   }
   checkbox.focus({ preventScroll: true });
   checkbox.click();
-  const listTop = list.scrollTop;
-  expect(listTop).toBeGreaterThan(0);
+  const drawerTop = stateDrawer.scrollTop;
+  expect(drawerTop).toBeGreaterThan(0);
   await replace(["K5", "K6"]);
   expect(stateDrawer.hidden).toBe(false);
   expect(checkbox.checked).toBe(true);
   expect(document.activeElement).toBe(checkbox);
-  expect(list.scrollTop).toBe(listTop);
+  expect(stateDrawer.scrollTop).toBe(drawerTop);
   closePanels();
   // 実行・検証: 次へを押して代入し直す
   const next = pagerButton({ element, action: "next" });

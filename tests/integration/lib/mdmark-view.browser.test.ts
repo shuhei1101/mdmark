@@ -913,9 +913,9 @@ test("test_normal_when_filled_table_at_boundary_widths", async () => {
   // 前提: 狭い幅でははみ出し、広い幅では上限を適用せずに収まる
   await resizeElement({ element, width: 300 });
   expect([fits(), capped()]).toEqual([false, true]);
-  await resizeElement({ element, width: 1100 });
+  await resizeElement({ element, width: 2200 });
   expect([fits(), capped()]).toEqual([true, false]);
-  const range = { element, low: 300, high: 1100 };
+  const range = { element, low: 300, high: 2200 };
   const boundaries = [
     await smallestWidth({ ...range, holds: () => !capped() }),
     await smallestWidth({ ...range, holds: fits }),
