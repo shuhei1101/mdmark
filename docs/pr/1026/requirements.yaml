@@ -2,3 +2,11 @@ scope_out:
   - item: 管理用の YAML（files.yaml・files.yml）以外の YAML の構文を検査するテスト
     reason: develop の YAML に、管理用の YAML 以外の構文の誤りは無く、起点 Issue の要望に含まれない
     plan: none
+  - item: tests/files.yaml の既存の行の description を 1 文にする
+    reason: 規約『文書のタグと description の記載』（dev-doc-tag-description）の description-01 と異なるが、起点 Issue の要望に含まれない
+    plan: '#1027'
+  - item: tests/unit/migrations-dir.test.ts と tests/unit/src/knowledge/dictionary.browser.test.ts を、モジュール構成の test_files に記載する
+    reason: 規約『V字モデル』（dev-v-model）の mapping-01 と異なるが、起点 Issue の要望に含まれない
+    plan: '#1028'
+use_cases: []
+docs: []
