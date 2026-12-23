@@ -3078,6 +3078,12 @@ files:
     related:
       - to: src/card/card-grid.syntax.ts
         type: tests
+  - path: unit/src/table/layout-steps.logic.test.ts
+    description: 'src/table/layout-steps.logic.ts（「複数の表の処理を書き込みと読み取りにまとめて進める runLayoutSteps」）を確認する単体テスト。layout-steps.logic.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
+    tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:レイアウト]
+    related:
+      - to: src/table/layout-steps.logic.ts
+        type: tests
   - path: unit/src/table/table-cells.logic.test.ts
     description: 'src/table/table-cells.logic.ts（「表のセルの `^^`・`<<` の結合の計画」）を確認する単体テスト。table-cells.logic.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:構文, topic:テーブル]

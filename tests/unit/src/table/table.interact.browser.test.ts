@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { cdp } from "vitest/browser";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type { TableSortFilterStates } from "../../../../src/table/table.interact.ts";
 import type { TableOptions } from "../../../../src/table/table.part.ts";
@@ -5188,6 +5189,171 @@ test("test_attach_tables_when_capped_url", async () => {
       (cell) => cell.scrollWidth <= cell.clientWidth,
     ),
   ).toBe(true);
+});
+
+/** ページが実行したレイアウトの計算の回数の累計 */
+const layoutCount = async (): Promise<number> => {
+  await cdp().send("Performance.enable");
+  const { metrics } = await cdp().send("Performance.getMetrics");
+  return defined(metrics.find(({ name }) => name === "LayoutCount")).value;
+};
+
+/** 描く先の要素に Markdown を描いて表の操作を付け、描く先の要素と、付ける間に増えたレイアウトの計算の回数を返却する */
+const attachCounted = async ({
+  markdown,
+  width,
+  prepare,
+}: {
+  markdown: string;
+  width: number;
+  /** 付ける前に描く先の要素を整える */
+  prepare?: (root: HTMLElement) => void;
+}): Promise<{ root: HTMLElement; layouts: number }> => {
+  const { attachTables } = await loadTables();
+  const { root } = createRoot(markdown);
+  setRootWidth({ root, width });
+  prepare?.(root);
+  await nextFrames();
+  const before = await layoutCount();
+  const detach = attachTables({ root });
+  const layouts = (await layoutCount()) - before;
+  detachers.push(detach);
+  return { root, layouts };
+};
+
+/** 並べ替え・ピン止め・列の幅の変更を持つ 3 列・3 行の表を、指定した数だけ並べた Markdown */
+const manyTables = (count: number): string =>
+  Array.from({ length: count }, () =>
+    [
+      '<!-- table: {"kind": "data"} -->',
+      "",
+      "| 名前 | 状態 | 説明 |",
+      "| --- | --- | --- |",
+      ...["a", "b", "c"].map(
+        (name) => `| ${name} | レビュー中 | ${wide(60)} |`,
+      ),
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n"),
+  ).join("\n");
+
+/** 表の見出しのセルの幅（表ごと） */
+const tableHeadWidths = (root: HTMLElement): number[][] =>
+  [...root.querySelectorAll("table")].map((table) =>
+    [...table.querySelectorAll<HTMLElement>("thead th")].map(
+      (head) => head.offsetWidth,
+    ),
+  );
+
+// 表の数を増やしても、レイアウトの計算の回数が増えない（正常系）
+test("test_attach_tables_when_many_tables", async () => {
+  // 準備
+  addStyles();
+  // 実行
+  const one = await attachCounted({ markdown: manyTables(1), width: 800 });
+  const two = await attachCounted({ markdown: manyTables(2), width: 800 });
+  const six = await attachCounted({ markdown: manyTables(6), width: 800 });
+  // 検証
+  expect(six.layouts).toBe(two.layouts);
+  expect(tableHeadWidths(six.root)).toEqual(
+    Array.from({ length: 6 }, () => tableHeadWidths(one.root)[0]),
+  );
+  expect(six.root.querySelectorAll("table[data-auto-width]")).toHaveLength(6);
+});
+
+/** 先頭の列を最初から留め、表のメニューと行の詳細を持つ、横にはみ出す 5 列の表を、指定した数だけ並べた Markdown */
+const manyPinnedTables = (count: number): string =>
+  Array.from({ length: count }, () =>
+    [
+      '<!-- table: {"kind": "data", "features": {"columns": {}}, "columns": {"列1": {"pinned": true}}} -->',
+      "",
+      "| 列1 | 列2 | 列3 | 列4 | 列5 |",
+      "| --- | --- | --- | --- | --- |",
+      `| 値 |${` ${wide(8)} |`.repeat(4)}`,
+      "",
+      "<!-- /table -->",
+      "",
+      '<!-- row-detail: {"at": 1} -->',
+      "",
+      "詳細の文。",
+      "",
+      "<!-- /row-detail -->",
+      "",
+    ].join("\n"),
+  ).join("\n");
+
+// 最初から留める列・表のメニュー・行の詳細を持つ表でも、レイアウトの計算の回数が増えない（正常系）
+test("test_attach_tables_when_many_pinned_tables", async () => {
+  // 準備
+  addStyles();
+  // 実行
+  const two = await attachCounted({
+    markdown: manyPinnedTables(2),
+    width: 300,
+  });
+  const six = await attachCounted({
+    markdown: manyPinnedTables(6),
+    width: 300,
+  });
+  // 検証
+  expect(six.layouts).toBe(two.layouts);
+  const wrappers = [...six.root.querySelectorAll<HTMLElement>(".mdmark-table")];
+  expect(wrappers).toHaveLength(6);
+  for (const wrapper of wrappers) {
+    const table = elementOf({
+      value: wrapper.querySelector("table"),
+      type: HTMLTableElement,
+    });
+    const head = defined(table.tHead?.rows[0]?.cells[0]);
+    expect(
+      wrapper.querySelector<HTMLButtonElement>("button.mdmark-pin")?.hidden,
+    ).toBe(false);
+    expect(head.classList.contains("is-pinned-col")).toBe(true);
+    expect(head.style.left).toBe("0px");
+    expect(wrapper.style.getPropertyValue("--mdmark-table-menu-top")).toMatch(
+      /px$/,
+    );
+    expect(
+      table.style.getPropertyValue("--mdmark-table-visible-width"),
+    ).toMatch(/px$/);
+  }
+});
+
+// 見える表と見えない表が混在しても、レイアウトの計算の回数が増えない（正常系）
+test("test_attach_tables_when_hidden_tables_mixed", async () => {
+  // 準備
+  addStyles();
+  /** 偶数番目の表を `display: none` の要素で囲む */
+  const hideEven = (root: HTMLElement): void => {
+    const wrappers = root.querySelectorAll<HTMLElement>(".mdmark-table");
+    for (const [index, wrapper] of wrappers.entries()) {
+      if (index % 2 === 1) {
+        const hidden = document.createElement("div");
+        hidden.style.display = "none";
+        wrapper.replaceWith(hidden);
+        hidden.append(wrapper);
+      }
+    }
+  };
+  // 実行
+  const four = await attachCounted({
+    markdown: manyTables(4),
+    width: 800,
+    prepare: hideEven,
+  });
+  const twelve = await attachCounted({
+    markdown: manyTables(12),
+    width: 800,
+    prepare: hideEven,
+  });
+  // 検証
+  expect(twelve.layouts).toBe(four.layouts);
+  expect(
+    [...twelve.root.querySelectorAll("table")].map((table) =>
+      table.hasAttribute("data-auto-width"),
+    ),
+  ).toEqual(Array.from({ length: 12 }, (...[, index]) => index % 2 === 0));
 });
 
 /** 列の幅のつまみにキーを送り、その列の見出しのセルの幅を返却する */
