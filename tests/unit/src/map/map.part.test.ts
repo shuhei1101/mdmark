@@ -3510,6 +3510,42 @@ test("test_render_map_er_when_name_line_breaks", async () => {
   expect(part.toggle).toContain('data-node-toggle="表の一&lt;br&gt;表の二"');
 });
 
+// 用語と改行を持つテーブルの名前（正常系）
+test("test_render_map_er_diagram_when_name_has_term_and_line_break", async () => {
+  // 準備: 用語の後ろで改行する名前と、改行を持たない名前
+  const { renderMapErDiagram } = await loadParts();
+  const { relations, tables, layout } = await erArgs([]);
+  const nodes = layout.nodes.map((node) =>
+    node.id === "注文" ? { ...node, label: "注文の一\n注文の二" } : node,
+  );
+  // 実行
+  const part = renderMapErDiagram({
+    layout: { ...layout, nodes },
+    kinds: {},
+    lines: {},
+    terms: { 注文: "意味" },
+    collapsed: [],
+    entered: undefined,
+    selected: [],
+    focus: undefined,
+    packets: [],
+    dragging: undefined,
+    id: "er",
+    tables,
+    heads: { 注文: 54 },
+    relations,
+    fanouts: [],
+  });
+  // 検証
+  const order = findTag({ html: part.html, needle: 'data-node="注文"' });
+  expect(order).toContain("map-multiline-name");
+  expect(order).toContain("--map-name-row:54px");
+  expect(part.html).toContain('class="mdmark-term"');
+  expect(
+    findTag({ html: part.html, needle: 'data-node="顧客"' }),
+  ).not.toContain("map-multiline-name");
+});
+
 // 改行を持つ名前とメンバー（正常系）
 test("test_render_map_class_members_when_line_breaks", async () => {
   // 準備
