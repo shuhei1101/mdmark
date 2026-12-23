@@ -188,7 +188,7 @@ functions:
       - name: root
         type: HTMLElement
         required: true
-        description: 描いた要素。表は印刷のたびに探すため、再描画しても付け直さない
+        description: 描いた要素。表は印刷のたびに探す
     returns:
       type: () => void
       description: 受け取りを解除する関数。印刷の途中なら、付けたものも取り除く
@@ -201,7 +201,7 @@ functions:
       6. 表の属するルート（`getRootNode()`）ごとに、`addPrintStackRules` で規則を加える
       7. `afterprint` を受けたとき、3・5・6 で付けたものを取り除き、記録を空にする
     description: |-
-      `beforeprint` の受け取りは登録した順に呼ばれるため、呼び出し側は、閉じた範囲を開く受け取り（`attachPrint`）と表を描き直す受け取り（2 つの文を比べる範囲）より後に付ける。
+      `beforeprint` の受け取りは登録した順に呼ばれるため、呼び出し側は、閉じた範囲を開く受け取り（`attachPrint`）と表を描き直す受け取り（2 つの文を比べる範囲）より後に付ける。記法の操作を付け直す再描画では、この受け取りも解除して付け直す。
       `afterprint` が届かないまま次の `beforeprint` を受けた場合は、先に付けたものを取り除いてから測る。
     callees:
       - '#functions[supportsPrintStack]'
