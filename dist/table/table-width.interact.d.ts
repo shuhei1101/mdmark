@@ -1,3 +1,4 @@
+import { type LayoutSteps } from "./layout-steps.logic.ts";
 /** 列の幅を決めるときに測る本文の行の数の上限。表の先頭から数える */
 export declare const MEASURE_ROWS = 200;
 /** 表示している列 1 つを測った結果 */
@@ -26,7 +27,7 @@ export declare const cellOfColumn: ({ row, column, }: {
 export declare const measureColumns: ({ table, headCells, }: {
     table: HTMLTableElement;
     headCells: HTMLTableCellElement[];
-}) => ColumnMeasure[];
+}) => LayoutSteps<ColumnMeasure[]>;
 /** 列の幅を自動で決める処理の引数 */
 export type AutoColumnWidthsOptions = {
     /** 表の囲み（`div.mdmark-table`） */
@@ -39,16 +40,13 @@ export type AutoColumnWidthsOptions = {
     longColumnMin: number;
     /** 1 列の幅の上限を決める割合（表の見える幅に掛ける） */
     columnMaxRatio: number;
-    /** 幅を入れた後に呼ぶ */
-    onApply?: () => void;
+    /** 幅を入れた後に進める、工程に区切った処理を返却する */
+    onApply?: () => LayoutSteps<void>;
     /** 列の幅を決めた（決め直した）後だけ、`onApply` の後に呼ぶ */
     onDecided?: () => void;
 };
-/** 列の中身の幅を測って列の幅を決め、見出しのセルと表の CSS 変数に入れる */
-export declare const attachAutoColumnWidths: ({ table, options, }: {
-    table: HTMLTableElement;
-    options: AutoColumnWidthsOptions;
-}) => {
+/** 列の幅を自動で決める処理の操作 */
+export type AutoColumnWidths = {
     refresh: () => void;
     columnsChanged: () => void;
     /** 表示している列の幅を、今の見える幅で決め直す（狭い幅で隠す列が変わった後に呼ぶ） */
@@ -61,3 +59,8 @@ export declare const attachAutoColumnWidths: ({ table, options, }: {
     naturalWidth: (column: number) => number | undefined;
     detach: () => void;
 };
+/** 列の中身の幅を測って列の幅を決め、見出しのセルと表の CSS 変数に入れる */
+export declare const attachAutoColumnWidths: ({ table, options, }: {
+    table: HTMLTableElement;
+    options: AutoColumnWidthsOptions;
+}) => LayoutSteps<AutoColumnWidths>;
