@@ -815,6 +815,16 @@ const besideLabelAt = ({
   return place.beside ? place.at : undefined;
 };
 
+/** 矩形が、`avoid` の矩形のどれにも重ならないか（辺が接する矩形は重ならない） */
+const isClearOf = ({ rect, avoid }: { rect: Rect; avoid: Rect[] }): boolean =>
+  avoid.every(
+    (other) =>
+      rect.x + rect.w <= other.x ||
+      other.x + other.w <= rect.x ||
+      rect.y + rect.h <= other.y ||
+      other.y + other.h <= rect.y,
+  );
+
 /** ラベルの中心を区間に沿って動かし、`avoid` の矩形のどれにも重ならない最も近い位置を返却する。区間の中に無ければ undefined */
 const slideLabel = ({
   segment,
@@ -828,13 +838,10 @@ const slideLabel = ({
   const place = labelPlaceOn({ segment, text });
   const size = { w: labelWidth(text), h: wireLabelHeight(text) };
   const free = ([x, y]: [number, number]): boolean =>
-    avoid.every(
-      (rect) =>
-        x + size.w / 2 <= rect.x ||
-        x - size.w / 2 >= rect.x + rect.w ||
-        y + size.h / 2 <= rect.y ||
-        y - size.h / 2 >= rect.y + rect.h,
-    );
+    isClearOf({
+      rect: { x: x - size.w / 2, y: y - size.h / 2, ...size },
+      avoid,
+    });
   const vertical = segment.from[0] === segment.to[0];
   const axis = vertical ? 1 : 0;
   const half = (vertical ? size.h : size.w) / 2;
@@ -3116,13 +3123,10 @@ const fanoutMarkOf = ({
   );
   const half = MAP_ER.fanoutSize / 2;
   const free = ([x, y]: Point) =>
-    avoid.every(
-      (rect) =>
-        x + half <= rect.x ||
-        rect.x + rect.w <= x - half ||
-        y + half <= rect.y ||
-        rect.y + rect.h <= y - half,
-    );
+    isClearOf({
+      rect: { x: x - half, y: y - half, w: half * 2, h: half * 2 },
+      avoid,
+    });
   const candidates = [true, false].flatMap((away) =>
     segments.flatMap((segment) =>
       [0.5, 0.25, 0.75].map((t) => at({ segment, t, away })),
@@ -4207,13 +4211,7 @@ const classLabelPlace = ({
           w: width,
           lines,
         });
-        return label.avoid.every(
-          (other) =>
-            rect.x + rect.w <= other.x ||
-            other.x + other.w <= rect.x ||
-            rect.y + rect.h <= other.y ||
-            other.y + other.h <= rect.y,
-        );
+        return isClearOf({ rect, avoid: label.avoid });
       });
       if (found) return found;
     }
