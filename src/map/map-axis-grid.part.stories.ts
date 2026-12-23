@@ -148,7 +148,11 @@ export const GitGraphLineBreaks: Story = {
 export const JourneyLineBreaks: Story = {
   name: "JourneyLineBreaks",
   parameters: server,
-  args: { kind: "journey", sample: "line-breaks" },
+  args: {
+    kind: "journey",
+    sample: "line-breaks",
+    titleLines: '{"節名の一<br>節名の二": 2}',
+  },
 };
 
 export const BlockLineBreaks: Story = {
