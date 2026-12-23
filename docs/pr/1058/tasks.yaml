@@ -79,7 +79,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T17:08:58.961914+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T17:51:23.944279+00:00'
   - process: ドキュメント修正
     status: todo
     note: docs/guide/API.mark.md の再生成
