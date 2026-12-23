@@ -65,7 +65,7 @@ functions:
                - `{ID}@{ view: collapsed }`（`subgraph` の ID ならそのグループを閉じて始める。補足の `layout` の `collapsed` と同じ扱い）
                - `classDef`・`class`・`:::`・`style`・`linkStyle` は `readMermaidStyles` で `styles` に入れる
          - 読み取れない文は `map_invalid` の項目（文を含むソースの行・文の文字・`->` なら `-->` にする修正方法）にして次の文へ進む
-      4. ノードのラベル（`<br>` を改行にした後）・線のラベル・`subgraph` のタイトルを、`decodeEntities` で文字の参照から戻す
+      4. ノードのラベル（斜めの辺を持つ形状と `@{ label: … }` を含む）と `subgraph` のタイトルを `toMultilineLabel`、線のラベルを `toWireLabel` で改行にした後、`decodeEntities` で文字の参照から戻す。`id` と `links` のキーは記載した文字のままにする
       5. 閉じの無い `subgraph` を `map_invalid` の項目にし、最後の行で閉じたものとして扱う
     unit_tests:
       - name: test_parse_flowchart
@@ -164,8 +164,16 @@ functions:
         condition: 2 行目が `A-->B; C -> D`
         mock: なし
         expected: '`problems` に `map_invalid` が 1 件（`line` 1・文の文字 `C -> D`・`-->` にする修正方法）で、線 `A->B` を読み取る'
+      - name: test_parse_flowchart_when_line_breaks
+        case: 正常
+        summary: ノード・斜めの辺の形状・線・グループの改行
+        condition: '`subgraph g["枠の一<br>枠の二"]`・`a["名前の一<BR>名前の二"]`・`b[/名前の一<br />名前の二/]`・`a -->|線の一 <br> 線の二| b`・`a -- 線の一</br>線の二 --> b`'
+        mock: なし
+        expected: タイトル・ラベルが全て 2 行で、行の前後に空白が無い。`problems` が空
     callees:
       - MOD-747-1#functions[readMermaidStyles]
+      - MOD-1037-1#functions[toMultilineLabel]
+      - MOD-1037-1#functions[toWireLabel]
   - name: decodeEntities
     title: 文字の参照を文字に戻す
     kind: 関数

@@ -363,10 +363,10 @@ styles:
         value: ノード・グループの右上に枠線をまたいで重ねる高さ 18px・角丸 9px・文字 11px の札。枠線と文字は変更の色で、`data-change="removed"` は破線。一覧の項目では名前の後ろに並べる。値はモックの `map740-badges`・`map740-badge` から取る
       - class_name: .mdmark-map .map-er-toggle・.map-class-toggle・.map-er-note
         target: ER 図・クラス図の開閉のボタンと列の説明のボタン
-        value: 開閉のボタンは枠線と背景を持たず、構成図のグループの開閉と同じ下向きの山形のアイコンだけをテーブル名・クラス名の 1 行（36px）の右端に置き、閉じたら右向きにする。列の説明のボタンは丸を持たない 14px の線の i のアイコンを `--mdmark-color-muted` で出し、列の行の高さの中央に置く。値はモック `docs/mock/refs/763/assets/mock.css` の `one-row-head`・`note-a` から取る
+        value: 開閉のボタンは枠線と背景を持たず、構成図のグループの開閉と同じ下向きの山形のアイコンだけをテーブルとクラスの名前の行（1 行の名前は 36px）の右端に置き、閉じたら右向きにする。列の説明のボタンは丸を持たない 14px の線の i のアイコンを `--mdmark-color-muted` で出し、列の行の高さの中央に置く。値はモック `docs/mock/refs/763/assets/mock.css` の `one-row-head`・`note-a` から取る
       - class_name: .mdmark-map .map-group-resize・.map-group-bar.is-left・.is-right・.is-bottom
         target: グループの大きさを変える角のボタンと、動かす縁の帯
-        value: '角のボタンはグループの右下に 24px 四方で配置し、`cursor: nwse-resize`・`touch-action: none`、見た目は 16px の斜線、フォーカスの枠を持つ。縁の帯は左・右・下の枠線に沿って配置し、タイトルの行と同じく `cursor: grab`、動かしている間は `grabbing`（右下の角は角のボタンに譲る）。値はモック `docs/mock/refs/763/assets/mock.css` の `mock-group-corner`・`mock-group-edge` から取る'
+        value: '角のボタンはグループの右下に 24px 四方で配置し、`cursor: nwse-resize`・`touch-action: none`、見た目は 16px の斜線、フォーカスの枠を持つ。縁の帯は左・右・下の枠線に沿って配置し、左・右の帯の上端はタイトルの行の高さ（`var(--map-group-title-height, 36px)`）に合わせ、タイトルの行と同じく `cursor: grab`、動かしている間は `grabbing`（右下の角は角のボタンに譲る）。値はモック `docs/mock/refs/763/assets/mock.css` の `mock-group-corner`・`mock-group-edge` から取る'
       - class_name: .mdmark-diagram-export
         target: 書き出すボタンの開く要素
         value: 表示する枠の中で書き出すボタンの下に絶対配置する、枠線・角丸 8px・影を持つ縦並びのボタンの並び（最小の幅 120px・高さ 32px）と、その下の `role="status"` の文。`hidden` のときは出さない。値はモックの `map740-export-menu` から取る（popover の規則は写さない）
@@ -395,10 +395,10 @@ styles:
         value: '`solid`・`shine` は印の色で塗り `stroke: var(--mdmark-color-bg-opaque)` 1.5px、`tinted` は `fill: color-mix(in srgb, {印の色} 30%, var(--mdmark-color-bg-opaque))` と印の色の `stroke` 1.5px、`ring` の外側の輪郭は `opacity: 0.6`、`glow` の広がりは `opacity: 0.3`。印の色は要素の `--packet-color` で渡す。強調しない要素の薄い表示には入れない'
       - class_name: .mdmark-diagram-label[data-beside]
         target: 線より長い線のラベル
-        value: '線の横に置くラベルは、今の線のラベルと同じ文字の大きさ・背景の色で塗り、線を隠さない位置（`renderMapFlow` が決める）に置く。`white-space: nowrap` のまま'
+        value: '線の横に置くラベルは、今の線のラベルと同じ文字の大きさ・背景の色で塗り、線を隠さない位置（`renderMapFlow` が決める）に置く。`white-space: pre` で、改行の文字の位置のみで改行する'
       - class_name: .map-axis-wire-label[data-beside]
         target: 線より長い軸と格子の配置の図の線のラベル
-        value: '`width: auto; padding: 0 6px; transform: translate(-50%, -50%); white-space: nowrap`。位置は `renderMapAxisGrid` が決めるラベルの中心'
+        value: '`width: auto; padding: 0 6px; transform: translate(-50%, -50%); white-space: pre`。位置は `renderMapAxisGrid` が決めるラベルの中心'
       - class_name: .mdmark .mdmark-table tr.mdmark-row-pressable
         target: 行を押せる表の行
         value: '編集できない列のセルの上で `cursor: pointer`。`:hover` の行のセルを `--mdmark-color-surface`、`:focus-visible` の行を `--mdmark-color-accent` の 2px の `outline`（`outline-offset: -2px`）にする。値は `docs/mock/refs/795/assets/mock.css` の `.mock-row-*`'
@@ -544,6 +544,30 @@ styles:
           印刷で出さない操作・並べ替えの向きのアイコン・行の詳細の行・通知の行を `display: none` にする。
           セルの幅と最小の幅は、つまみが入れたインラインの幅に勝つため `!important` で適用する
         notes: 印刷の余白・最小の幅を変えるときは、上の「印刷の表の幅と折り返し」の行と値を合わせる
+      - class_name: .mdmark-type-badge[data-type]
+        target: 階層の表の型のバッジ
+        value: 文字を `--mdmark-color-accent-{色}-text`、背景を `--mdmark-color-accent-{色}-bg` にする。`bool` は `green`、`string` は `yellow`、`array` は `purple`、`object` は `blue`。背景は不透明のため、選択中の行の色の影響を受けない。`--mdmark-color-series-*` は使用しない
+      - class_name: .mdmark-diagram[data-diagram="map"] .mdmark-diagram-label
+        target: map の図の線のラベルの改行
+        value: '`white-space: pre; text-align: center`。改行の文字の位置のみで改行し、自動では折り返さない。文書のほかの図のラベルは `nowrap` のままにする'
+      - class_name: .map-group-title.is-multiline
+        target: 改行を持つグループのタイトル
+        value: '`white-space: pre-line; line-height: 18px; text-align: start`。`src/map/layout.ts` の `MAP_LAYOUT.groupTitleLine` と合わせる'
+      - class_name: .map-group-bar
+        target: グループのタイトルの行の、動かす範囲
+        value: '`height: var(--map-group-title-height, 36px)`'
+      - class_name: .map-multiline-name > .mdmark-diagram-node-name
+        target: 改行を持つテーブルとクラスの名前
+        value: '`line-height: 18px`。名前の行の高さは、開閉のボタンを持つノードの規則の `height` を `var(--map-name-row, 36px)` にする'
+      - class_name: .map-seq-note.is-multiline・.map-seq-fragment-tab.is-multiline・.map-seq-section-label.is-multiline
+        target: 改行を持つシーケンス図のノート・ブロックのタブ・区切りのラベル
+        value: '`line-height: 18px`。ノートは `white-space: pre-line`、タブと区切りは `white-space: pre`。ノートの自動の折り返しは変えない'
+      - class_name: .map-class-text・.map-c4-description
+        target: クラス図のメンバー・C4 図の要素の説明
+        value: '`white-space: pre-line` を加える。自動の折り返しの指定は変えない'
+      - class_name: .map-axis-caption・.map-axis-task・.map-axis-wire-label
+        target: Git グラフの commit の下の文字・ジャーニーのタスク名・ブロック図の線のラベル
+        value: '`white-space: pre-line` を加える。幅は変えない'
     refs:
       - SCR-472-4#
       - CMP-472-65#

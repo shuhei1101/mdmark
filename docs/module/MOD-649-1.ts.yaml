@@ -105,7 +105,7 @@ functions:
       2. `"`　`"` の Markdown の文字と引用符で囲んだ文字が閉じる前に改行した行は、閉じる行までを 1 つの項目の文字につなぐ（改行を名前の改行にする）。最初の項目の行を根にする。根より浅いか同じ字下げの行は `map_invalid` の項目（行番号・行の文字・根を 1 つにする修正方法）にしてスキップする
       3. 行の文字を、外側の記号から `(( ))`・`)) ((`・`) (`・`{{ }}`・`( )`・`[ ]` の順に照らして形状と内側の文字にし、記号の前の文字を `id` にする。どれにも一致しなければ `plain` で行の文字を `label` にする
       4. 直前までの項目のうち、字下げがその行より浅い最も近い項目を親にする（親より浅く戻る行は、その深さの直前の項目の兄弟になる）
-      5. ID を持たない項目の `label` を数え、2 つ以上の `label` を `ambiguous` に入れ、その項目の `stateKey` を `n{order}` にする
+      5. ID を持たない項目の `key`（改行にする前の、記載したままの表示する文字）を数え、2 つ以上のものを `ambiguous` に入れ、その項目の `stateKey` を `n{order}` にする。`label` は `toMultilineLabel` で改行にする
     unit_tests:
       - name: test_parse_mindmap
         case: 正常
@@ -137,8 +137,16 @@ functions:
         condition: '根が `id1["`**Root** with` で次の行が `a second line`、その次が ``Unicode works too: 🤓`"]`` の mindmap'
         mock: なし
         expected: '`problems` が空で、根の名前が 3 行（`Root with`・`a second line`・`Unicode works too: 🤓`）'
+      - name: test_parse_mindmap_when_line_breaks
+        case: 正常
+        summary: 改行を持つ項目の名前とキー
+        condition: '`根((根の一<br>根の二))` の子に、ID を持たない `項目の一<br>項目の二` を 1 つ持つ'
+        mock: なし
+        expected: 2 つの `label` が 2 行。ID を持たない項目の `key`・`stateKey` が `項目の一<br>項目の二` で、`mindmapItemOf` に同じ文字のキーを指定すると見つかる
     refs:
       - IF-472-35#constraints[map のマインドマップ]
+    callees:
+      - MOD-1037-1#functions[toMultilineLabel]
   - name: mindmapItemOf
     title: キーが指す項目を探す
     kind: 関数
@@ -162,6 +170,7 @@ functions:
         condition: モックの `MINDMAP` で、キー `a1`・`人手が足りない`・`課題`・`幽霊`
         mock: なし
         expected: '`a1` が「目的」、`人手が足りない` がその項目、`課題` が `ambiguous`、`幽霊` が `missing`'
+    description: ID を持たない項目は、`label` ではなく `key` と照合する（`<br>` を含むキーは、記載したままの文字で一致する）
 refs:
   - IF-472-35#constraints[map のマインドマップ]
 tags:

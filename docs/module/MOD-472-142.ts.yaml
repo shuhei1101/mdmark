@@ -32,6 +32,7 @@ functions:
       1. 中だけを描くブロックがあれば、その中のメッセージと、それに関わる参加者だけにする
       2. 閉じたブロックの中のメッセージを、種類・名前・件数の 1 行にまとめる（入れ子は外側の閉じたブロックにまとめる）
       3. ノートとブロックの見出しの行を、メッセージのラベルと重ならないように空きの行で挟む
+      4. `headRows` は、参加者の名前ごとに箱の文字の幅で `brokenLineCount` に指定した行の数の最大から 1 を減らした数にする
     unit_tests:
       - name: test_sequence_rows
         case: 正常
@@ -57,6 +58,55 @@ functions:
         condition: '`order` で 5 人目を 2 人目にした'
         mock: なし
         expected: '`participants` がその順'
+      - name: test_sequence_rows_when_head_lines
+        case: 正常
+        summary: 参加者の名前の行の数
+        condition: 名前が 1 行の参加者と 3 行の参加者を持つ図と、改行の無い長い名前の参加者を持つ図
+        mock: なし
+        expected: '`headRows` が 2 と 0'
+    callees:
+      - MOD-472-141#functions[brokenLineCount]
+  - name: sequenceRowTops
+    title: 行ごとの上下の位置を決める
+    kind: 関数
+    container: src/map/sequence-rows.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: 表示する行の上下の位置を、行の文字の行の数に合わせた間隔で返却する。全ての文字が 1 行の図は、`firstY` から `rowH` ずつの位置になる
+    description: |-
+      行の位置は、前の行の位置に、前の行の下に加える高さ・`rowH`・その行の上に加える高さを足した位置にする（最初の行は `firstY` に上に加える高さを足す）。
+
+      | 行 | 上に加える高さ | 下に加える高さ |
+      | --- | --- | --- |
+      | メッセージ（ラベルは線の上に伸びる） | （行の数 − 1）× `MAP_LAYOUT.wireLabelLine` | 0 |
+      | ノート・ブロックのタイトル・区切り（下に伸びる） | 0 | （行の数 − 1）× 18 |
+      | 閉じたブロック・空き | 0 | 0 |
+
+      メッセージ・ブロックのタイトル・区切りは自動で折り返さないため、行の数は改行の文字で分けた数にする。ノートの行の数は、ノートの幅で `brokenLineCount` に指定して求める
+    args:
+      - name: options
+        type: '{ sequence: Sequence; rows: SequenceRow[]; firstY: number; rowH: number; noteWidthOf: (note: SequenceNote) => number }'
+        required: true
+        description: 読み取り結果・表示する行・最初の行の位置・1 行の間隔・ノートの文字の幅を返却する関数
+    returns:
+      type: number[]
+      description: 行ごとの上下の位置（px）
+    callees:
+      - MOD-472-141#functions[brokenLineCount]
+    unit_tests:
+      - name: test_sequence_row_tops
+        case: 正常
+        summary: 1 行の文字のみの図
+        condition: モックの `SEQUENCE` の行と、`firstY` 116・`rowH` 52
+        mock: なし
+        expected: 116 から 52 ずつの位置
+      - name: test_sequence_row_tops_when_line_breaks
+        case: 正常
+        summary: 改行を持つメッセージ・ノート・ブロック・区切り
+        condition: 1 行のメッセージの間に、2 行のメッセージ・2 行のノート・2 行のタイトルのブロック・2 行の区切りを持つ図
+        mock: なし
+        expected: 2 行のメッセージの上に 16.5、2 行のノート・ブロック・区切りの下に 18 が、`rowH` の間隔に加わる
 lead: 'シーケンス図に表示する行の決定を受け持ち、シーケンス図の行の決め方を変えるときに参照する。'
 tags:
   - name: topic:map

@@ -89,6 +89,16 @@ functions:
         condition: '`subgraph g` の中に `A ||--|| B : r1` を持ち、`g ||--|| C : r2` と `C ||--|| h : r3`（`h` は後ろの行で開く `subgraph h`）を持つ erDiagram'
         mock: なし
         expected: '`problems` が空。テーブルが `A`・`B`・`C` だけで `g`・`h` が無く、`r2` の元が `g`、`r3` の先が `h` の関連がある'
+      - name: test_parse_er_diagram_when_line_breaks
+        case: 正常
+        summary: 別名・関連・subgraph の改行と、名前のまま残す文字
+        condition: '`t["名前の一<br>名前の二"] {` と、列の行の `"説明の一<br>説明の二"`・`"表の一<br>表の二" ||--o{ t : "関連の一<br>関連の二"`・`subgraph g [枠の一<br>枠の二]`'
+        mock: なし
+        expected: 別名・関連のラベル・タイトルが 2 行。`表の一<br>表の二` のテーブルの `name` と列の `comment` が記載した文字のまま
+    description: テーブルの別名と `subgraph` のタイトルは `toMultilineLabel`、関連のラベルは `toWireLabel` で改行にする。テーブルの `name`・`subgraph` の `id`・列のコメントは記載した文字のままにする（参照先のコメントの照合と、補足のキーの照合に使用する）
+    callees:
+      - MOD-1037-1#functions[toMultilineLabel]
+      - MOD-1037-1#functions[toWireLabel]
   - name: erColumnFor
     title: 関連の端の列を決める
     kind: 関数
@@ -200,6 +210,15 @@ functions:
         condition: モックの `ER` と `ER_DATA.groups`
         mock: なし
         expected: ノード 5・グループ 1（`記録`。子が注文・明細・支払い）・線 5（ID が `r1`〜`r5`）
+      - name: test_er_to_flowchart_when_name_line_breaks
+        case: 正常
+        summary: 名前に改行を持つテーブル
+        condition: '`name` が `表の一<br>表の二` で別名の無いテーブル'
+        mock: なし
+        expected: ノードの `id` が記載した文字のままで、`label` が 2 行
+    description: 別名を持たないテーブルの `label` は、`name` を `toMultilineLabel` で改行にした文字にする。ノードの `id` は `name` のままにする
+    callees:
+      - MOD-1037-1#functions[toMultilineLabel]
   - name: erPartRelations
     title: ER図の部品の関連
     kind: 関数
@@ -263,6 +282,16 @@ functions:
     returns:
       type: Record<string, string>
       description: 列の名前から説明
+    description: 列のコメントは `toSingleLineLabel` で空白にする。補足の説明は変えない
+    callees:
+      - MOD-1037-1#functions[toSingleLineLabel]
+    unit_tests:
+      - name: test_er_column_notes_when_line_breaks
+        case: 正常
+        summary: 改行を持つ列のコメント
+        condition: コメントが `説明の一<br>説明の二` の列と、補足の説明を持つ列
+        mock: なし
+        expected: 1 つ目が `説明の一 説明の二`、2 つ目が補足の説明のまま
   - name: erOverrides
     title: テーブルの配置の上書き
     kind: 関数
@@ -287,6 +316,17 @@ functions:
     returns:
       type: Record<string, MapOverride>
       description: テーブル名ごとの上書き
+    description: テーブル名の行の高さは、`erToFlowchart` のラベルを、`MAP_ER.width` から左の余白と開閉のボタンの分（44px）と左右の枠線を除いた幅で `brokenLineCount` に指定した行の数から `mapNameRowHeight` で決め、`mapErNodeSize` に指定する。テーブルの名前ごとの高さ（`heads`）も返却し、`rewireMapEr` と `renderMapErDiagram` に指定する
+    callees:
+      - MOD-472-141#functions[brokenLineCount]
+      - MOD-472-133#functions[mapNameRowHeight]
+    unit_tests:
+      - name: test_er_overrides_when_name_line_breaks
+        case: 正常
+        summary: 改行を持つテーブルの名前
+        condition: 2 行の名前と 1 行の名前の、列を 2 つずつ持つテーブル
+        mock: なし
+        expected: '`heads` が 54 と 36 で、大きさの高さの差が 18'
 refs:
   - IF-472-35#constraints[map の ER 図]
 lead: 'Mermaid の erDiagram の読み取りと構成図の入力への変換を受け持ち、map の ER 図の読み取りを変えるときに参照する。'

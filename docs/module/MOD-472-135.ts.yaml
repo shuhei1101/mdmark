@@ -260,3 +260,5 @@ tags:
     main: true
   - name: topic:図
   - name: action:点検
+notes:
+  section の名前の照合: 補足とマーカーの引数のキーと section の名前の照合は、`AxisGridSection` の `key`（記載したままの文字）で行う。`label` は改行を空白にした文字のため使用しない

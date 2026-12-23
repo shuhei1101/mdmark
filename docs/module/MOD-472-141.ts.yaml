@@ -63,6 +63,9 @@ data_models:
       - name: padLeft
         type: number | undefined
         description: ノードの左の余白（px）。種類の形状が `pill` のノードは `LABEL_METRICS.padPill`。無ければ `LABEL_METRICS.padX`
+      - name: titleSuffix
+        type: string | undefined
+        description: 描く際にグループのタイトルの後ろへ付ける文字（C4 図の境界の種類）。タイトルの行の数の計算に使用する
   - name: MapLayout
     title: 配置の結果
     container: src/map/layout.ts
@@ -155,6 +158,24 @@ constants:
       - key: closedBorder
         value: '6'
         description: '閉じたグループの二重の枠線の上下の幅の和（CSS の `.map-closed-group` の `border: 3px double`）'
+      - key: groupTitleLine
+        value: '18'
+        description: 改行を持つグループのタイトルの 1 行の高さ（`src/index.css` の `.map-group-title.is-multiline` の `line-height`）
+      - key: groupTitlePad
+        value: '12'
+        description: 改行を持つグループのタイトルの、行の外の上下の余白の和
+      - key: groupTitleSize
+        value: '12'
+        description: グループのタイトルの文字の大きさ。`measureText` の幅（名前の文字の大きさ）を、この大きさの幅に換算する
+      - key: groupTitleInset
+        value: '84'
+        description: グループの幅のうち、タイトルの文字の外の幅（枠線・左の余白・開閉のボタン・アイコン・タイトルのボタンの余白・説明のマーカー）
+      - key: wireLabel
+        value: '20'
+        description: 1 行の線のラベルの高さ
+      - key: wireLabelLine
+        value: '16.5'
+        description: 線のラベルの 2 行目からの 1 行の高さ（文字 11px × 行の高さ 1.5）
   - name: MERMAID_ONLY_SHAPES
     title: 形状で描く Mermaid の形状
     container: src/map/layout.ts
@@ -213,7 +234,7 @@ functions:
       description: 配置の結果
     process: |-
       1. 見せ方で表示する木を作る。中へ入ったグループの外は `faded` で残し、閉じたグループは 1 つのノードにして、そこへの線を同じ相手ごとに 1 本にまとめて元の線を `merged` に持つ。上書きの `size` を持たない葉は、上書きの `width` を持てばその幅、持たなければ `measureText` で測った名前の幅（`textWidth`）に左の余白（上書きの `padLeft`、無ければ `LABEL_METRICS.padX`）・右の余白 `LABEL_METRICS.padRight`・左右の枠線（`LABEL_METRICS.border` × 2）を加えた幅（小数は切り上げる）を `MAP_LAYOUT.minWidth` から上限（`nodeFit` が `height` なら `maxWidth`、`width` なら `maxWidthWide`）までに収めた幅にし、その幅から左右の余白と枠線を引いた幅で、名前を `measureText` で測って行に分けた（`splitLines`）行の数の `leafHeight` を高さにする（画像を持つ葉は `MAP_LAYOUT.imageHeight` と `MAP_LAYOUT.imageGap` を加える。分岐の葉も同じ幅と高さにする）。上書きの `size` を持つ葉は、その大きさにし、同じ幅で名前を行に分ける（表示する木を作る）
-      2. 内側のグループから順に、子孫の線を直下の子どうしの線に持ち上げ、`rankless` の線を除き、閉路の戻りを解除した最長路で段を決め、重心の 4 回の掃引で段の中の並びを決め、上書きの `align`・`order`・`justify`・`pos` を適用して大きさを決める。段の中の間と段の間には `spread` を追加する。線の `length` が 2 以上の線は、先のノードを元のノードから `length` 段離して段を決める。`invisible` の線は段と並びを決めるのに使用し、線の経路を引かず `wires` に含めない。アーキテクチャ図の `align` は、並べた ID を同じ段（`row`）か同じ列（`column`）にそろえる上書きにする。閉じたグループの葉の高さは、見積もりの高さと `groupTitle` + `closedCount` + 余白 上下 6px + `closedBorder` の大きいほうにする（グループの中を配置する）
+      2. 内側のグループから順に、子孫の線を直下の子どうしの線に持ち上げ、`rankless` の線を除き、閉路の戻りを解除した最長路で段を決め、重心の 4 回の掃引で段の中の並びを決め、上書きの `align`・`order`・`justify`・`pos` を適用して大きさを決める。段の中の間と段の間には `spread` を追加する。上から下へ並べる箱の段の間は、`gapRank` と、図の線のラベルの `wireLabelHeight` の最大に `clearance` × 2 を加えた高さの、大きいほうにする（1 行と 2 行のラベルでは `gapRank` のまま）。グループの中身は、`groupPad` と `groupTitleHeight` の分下げて配置し、高さを `PlacedGroup` の `titleHeight` に入れる（閉じたグループは `groupTitle`）。タイトルの行の高さは、中身から箱の幅を決めた後に計算する。線の `length` が 2 以上の線は、先のノードを元のノードから `length` 段離して段を決める。`invisible` の線は段と並びを決めるのに使用し、線の経路を引かず `wires` に含めない。アーキテクチャ図の `align` は、並べた ID を同じ段（`row`）か同じ列（`column`）にそろえる上書きにする。閉じたグループの葉の高さは、見積もりの高さと `groupTitle` + `closedCount` + 余白 上下 6px + `closedBorder` の大きいほうにする（グループの中を配置する）
       3. 外側から座標を追加して図の座標にし、線の経路を引く。線の端が開いたグループの ID（Mermaid の `subgraph` を指す線）なら、そのグループの枠につなぐ（線の経路を引く）
     unit_tests:
       - name: test_layout_map_when_length_and_invisible
@@ -336,6 +357,30 @@ functions:
         condition: '`flowchart LR` で `subgraph g` の中に `B --> C` を持ち、`A --> g` を持つ構成図'
         mock: なし
         expected: '`wires` に `A->g` があり、終点がグループ `g` の左の辺の上（x が `g` の x と同じで、y が `g` の上端から下端の間）'
+      - name: test_layout_map_when_group_title_lines
+        case: 正常
+        summary: 改行を持つグループのタイトル
+        condition: 同じ中身を持ち、タイトルが 1 行・2 行・改行の無い長い文字の 3 つの図
+        mock: なし
+        expected: 2 行の図は `titleHeight` が 48 で、中のノードの上端と箱の高さが 1 行の図より 12 大きい。改行の無い長いタイトルの図は 1 行の図と同じ配置
+      - name: test_layout_map_when_title_suffix
+        case: 正常
+        summary: 種類の文字を付けて折り返すタイトル
+        condition: '`titleSuffix` を付けると 2 行目が幅を超える 2 行のタイトルの、狭いグループ'
+        mock: なし
+        expected: '`titleHeight` が 66'
+      - name: test_layout_map_when_wire_label_lines
+        case: 正常
+        summary: 3 行の線のラベル
+        condition: 上から下の図で、ラベルが 1 行・2 行・3 行の 3 つの図
+        mock: なし
+        expected: 段の間が 64・64・77
+      - name: test_layout_map_when_via_in_multiline_group
+        case: 正常
+        summary: 改行を持つタイトルのグループの中の線の経由点
+        condition: 2 行のタイトルのグループの中の線に、上書きの `via` を指定する
+        mock: なし
+        expected: 経由点の y の基準が、グループの上端に `groupPad` と 48 を加えた位置
   - name: routeWires
     title: 線の経路を引く
     kind: 関数
@@ -636,9 +681,95 @@ functions:
         condition: 辺の中ほどから 1 本だけ出る線
         mock: なし
         expected: 線の点の並びが引数のまま
+  - name: brokenLineCount
+    title: 改行を持つ文字の行の数を数える
+    kind: 関数
+    container: src/map/layout.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: 改行の文字を持つ文字を、`width` で折り返した行の数を返却する。改行の文字を持たない文字は 1 を返却する
+    description: |-
+      改行の文字を持たない長い文字は、自動で折り返しても高さを広げず、今の配置を変えない。
+      行の分け方は `splitLines` と同じにする。グループのタイトル・テーブルとクラスの名前の行・シーケンス図の参加者とノート・軸と格子の配置の図の項目が使用する
+    args:
+      - name: options
+        type: '{ text: string; width: number; measure: MeasureText }'
+        required: true
+        description: 文字・1 行に入る幅（px）・1 行の幅を測る関数
+    returns:
+      type: number
+      description: 行の数（1 以上）
+    callees:
+      - '#functions[splitLines]'
+    unit_tests:
+      - name: test_broken_line_count
+        case: 正常
+        summary: 改行の有無と折り返し
+        condition: 改行の無い長い文字・2 行の短い文字・2 行目が `width` を超える文字
+        mock: なし
+        expected: 順に 1・2・3
+  - name: groupTitleHeight
+    title: グループのタイトルの行の高さを決める
+    kind: 関数
+    container: src/map/layout.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: 改行を持つタイトルは `max(groupTitle, groupTitlePad + groupTitleLine × 行の数)`、持たないタイトルは `groupTitle` を返却する
+    description: 行の数は、グループの幅から `groupTitleInset` を除いた幅で `brokenLineCount` に指定して求める。`measure` の幅は、`groupTitleSize` と `LABEL_METRICS.nameSize` の比で換算する
+    args:
+      - name: options
+        type: '{ title: string; width: number; measure: MeasureText }'
+        required: true
+        description: タイトル（`titleSuffix` を付けた文字）・グループの幅・1 行の幅を測る関数
+    returns:
+      type: number
+      description: タイトルの行の高さ（px）
+    callees:
+      - '#functions[brokenLineCount]'
+    refs:
+      - CMP-472-5#
+    unit_tests:
+      - name: test_group_title_height
+        case: 正常
+        summary: 行の数ごとの高さ
+        condition: グループの幅 240 で、1 行・改行の無い長いタイトル・2 行・3 行のタイトル
+        mock: なし
+        expected: 36・36・48・66
+  - name: wireLabelHeight
+    title: 線のラベルの高さを決める
+    kind: 関数
+    container: src/map/layout.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: '`wireLabel` +（行の数 − 1）× `wireLabelLine` を返却する。線のラベルは自動で折り返さないため、行の数は改行の文字で分けた数にする'
+    args:
+      - name: text
+        type: string
+        required: true
+        description: 線のラベル
+    returns:
+      type: number
+      description: ラベルの札の高さ（px）
+    unit_tests:
+      - name: test_wire_label_height
+        case: 正常
+        summary: 1 行と 3 行
+        condition: 1 行と 3 行のラベル
+        mock: なし
+        expected: 20 と 53
 lead: '入れ子のグループの自動配置と線の経路を受け持ち、構成図の配置を変えるときに参照する。'
 tags:
   - name: topic:map
     main: true
   - name: topic:図
   - name: action:配置
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `brokenLineCount` | 行の数・折り返し・lines・splitLines・drawnNameLines | `splitLines`（行に分ける）・`flow-view.ts` の `drawnNameLines`（描いた行を数える） | `splitLines` を使用し、改行を持たない文字を 1 行と数える決まりのみを持つ関数を別途新規作成する。呼ぶ側が複数あるため、決まりを 1 か所にまとめる |
+    | `groupTitleHeight` | グループ・タイトル・高さ・groupTitle | `MAP_LAYOUT.groupTitle`（固定の 36px）・`leafHeight`（種類の行を含むノードの高さ） | 別途新規作成する。固定の値は改行を持たないタイトルの高さとして使用する |
+    | `wireLabelHeight` | ラベル・高さ・LABEL_BESIDE | `map.part.ts` の `LABEL_BESIDE.height`（1 行の高さ） | 既存を広げる。段の間の計算と、線の横に置くラベルの位置が同じ高さを使用するため、配置の側へ移す |
