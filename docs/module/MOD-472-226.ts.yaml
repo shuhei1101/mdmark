@@ -132,7 +132,6 @@ functions:
         condition: 1 列目のセルに `is-capped` を付け、見出しのセルの `--mdmark-column-head-width` に `120px` を入れて `--mdmark-column-content-width` を入れない、半角 80 文字の URL を持つ 3 列の表に付け、1 列目のつまみを左へ 400px 動かす
         mock: なし
         expected: 1 列目の見出しのセルの `offsetWidth` が 120 と 6em の外側の幅の大きい方で、つまみの `aria-valuemin` がその幅。URL はセルの中で折り返す
-    status: planned
 lead: '列の幅のつまみのドラッグ・キーでの変更・既定への戻しを受け持ち、表の列の幅の操作を変えるときに参照する。'
 tags:
   - name: topic:テーブル

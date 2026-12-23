@@ -92,7 +92,6 @@ functions:
         condition: '`font: 14px/1.5 monospace` の表で、列 0 の本文のセルが `wrapTableCodes` で 32・32・32・24 文字の部分に区切った 120 文字の英数字の `code`'
         mock: なし
         expected: 列 0 の `longest` と `longestWord` が、32 文字の部分を入れた `code` を折り返さずに配置した幅に余白と罫線と 2px を追加して切り上げた値で、120 文字の `code` の幅より狭い
-    status: planned
     callees:
       - MOD-472-229#functions[removeHiddenText]
       - MOD-1004-1#data_models[LayoutSteps]
@@ -273,7 +272,6 @@ functions:
         condition: '`test_attach_auto_column_widths_when_capped` の表を、参照先の列を `hidden` にして見える幅 360px・`columnMaxRatio: 0.8` で付け、`hidden` を解除して `columnsChanged` を呼ぶ'
         mock: なし（ブラウザ）
         expected: 参照先の列の `--mdmark-auto-width` が 288px で、その列の全てのセルが `is-capped` を持つ。ほかの列の `--mdmark-auto-width` が変わらない
-    status: planned
   - name: cellOfColumn
     title: 元の列の位置のセルを返却する
     container: src/table/table-width.interact.ts
