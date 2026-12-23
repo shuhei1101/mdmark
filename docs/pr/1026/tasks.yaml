@@ -95,8 +95,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T09:35:55.397978+00:00'
   - process: 実装
-    status: todo
+    status: done
     note: src/files.yaml の 2 行の description を引用符で囲み、作業 PR の worktree を指定した search_docs で警告が出ないことを確認する
+    updated_by: planner
+    updated_at: '2026-12-23T09:38:12.356065+00:00'
   - process: 結合テスト作成
     status: skipped
     reason: 配布物とインターフェースを変えず、結合テストの対象が無い
