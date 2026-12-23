@@ -289,6 +289,12 @@ functions:
         condition: '`test_attach_auto_column_widths_when_capped_fits` の表で、説明の列の見出しのセルに `is-resized` と `width` 200px を入れて `refresh` を呼び、包む要素の幅を 1px 狭めて戻す'
         mock: なし（ブラウザ）
         expected: 説明の列が 200px のまま `is-capped` を持ち、名前の列の `--mdmark-auto-width` が付けた直後と同じ（差が 1px 以内）
+      - name: test_attach_auto_column_widths_when_failed
+        case: 異常
+        summary: 付ける途中で例外が起きたら、付けた監視と、入れた幅を取り除いて投げる
+        condition: 6 列の表を 1280px の幅で配置し、幅を入れた後に進める `onApply` で例外を投げる
+        mock: '`ResizeObserver` の `observe`・`disconnect` の呼び出しを記録する'
+        expected: '`onApply` の投げた例外と同じ例外を送出する。表を包む要素の監視が止まり、`data-auto-width` と、表と見出しのセルの幅の CSS 変数が無い'
   - name: cellOfColumn
     title: 元の列の位置のセルを返却する
     container: src/table/table-width.interact.ts

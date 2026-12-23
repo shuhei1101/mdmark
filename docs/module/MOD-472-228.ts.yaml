@@ -938,6 +938,7 @@ functions:
 
       列の順・列の表示・ピン止め・絞り込み・並べ替えは、利用者の操作と同じイベントを部品へ送信する。
       送信の間に起きる再計算（留める列・列の幅・つまみの値）は `attachTables` がためるため、項目ごとの送信の後に、ためた順に全て進めてから次の項目へ進む。
+      留める列は、計測をためる前に変える（続けて送信した 2 列目以降のピン止めを、前の列に加えるため）。
 
       列の幅は、つまみのイベントを送信せず、`attachColumnResize` の `setWidth` で入れる。入れた後の幅が記録した幅と 8px 以上違う間は、`COLUMN_RESIZE_STEP_PX` ずつ近づける（最大 200 回。幅が変わらなくなったら終える）。`resize` を持たない表は戻さない。
 
@@ -972,6 +973,12 @@ functions:
         condition: 状態を戻した後に、表がはみ出す幅でピン止めのボタンを押す
         mock: '`onStateChange` を記録する関数'
         expected: 押した直後に列のセルが `is-pinned-col` を持ち、`onStateChange` が 1 回呼ばれる
+      - name: test_restore_table_state_steps_when_columns_pinned
+        case: 正常
+        summary: 2 列以上のピン止めを、全て戻す
+        condition: 描いた時点で留めた列の無い 4 列の表を、横にはみ出す幅 400px で配置し、1 列目と 4 列目のピン止めを持つ状態を戻す
+        mock: なし
+        expected: '`captureTableState` の `pinned` が 2 列で、1 列目と 4 列目のセルのみが `is-pinned-col` を持つ'
     refs:
       - to: IF-793-1
         item: constraints[複数の表をまとめて描く]

@@ -122,7 +122,8 @@ functions:
 
       工程の途中で例外が起きた場合は、表とスクロールする場所の要素の監視を止め、付けた属性と CSS 変数を取り除いてから例外を投げる。
 
-      `ResizeObserver` の通知では、同じ工程を `runLayoutSteps` で最後まで進める。スクロールでは、`script` の全ての表の 4 と 5 をまとめて進める。
+      表とスクロールする場所の要素の大きさは、モジュールに 1 つの `ResizeObserver` で監視し、全ての `root` で共有する。監視する要素ごとに、大きさが変わった場合に進める処理を `Map` に記録する。通知では、同じフレームで大きさが変わった要素の処理を重なりを除いて集め、同じ工程を `runLayoutSteps` でまとめて進める（付けた直後の通知でも、レイアウトの計算の回数を要素の数に比例させない）。解除した `root` の処理のみを記録から取り除き、記録が空になった要素の監視を止める。監視する要素が無くなったら、`ResizeObserver` も取り除く。
+      スクロールでは、`script` の全ての表の 4 と 5 をまとめて進める。
     side_effects: 留める要素の属性と表の CSS 変数を書き換え、`window` の `scroll`・`resize` を受け取る
     args:
       - name: root
@@ -145,6 +146,18 @@ functions:
         condition: 縦にスクロールする区画の中の本文 60 行の表に付ける
         mock: '`thead` の `getBoundingClientRect` を例外を投げる関数に差し替え、`ResizeObserver` を、監視している要素を記録するクラスに差し替える'
         expected: '`getBoundingClientRect` の投げた例外と同じ例外を送出し、表と区画の要素を監視している `ResizeObserver` が無く、`root` の中に `data-mdmark-sticky` を持つ要素が無い'
+      - name: test_attach_sticky_rows_steps_when_notified_together
+        case: 正常
+        summary: 付けた後のフレームの通知でも、レイアウトの計算の回数を要素の数によらず同じにする
+        condition: ページがスクロールする高さにし、本文 5 行の表を 1 つずつ持つ要素を 2 個配置した場合と 6 個配置した場合に、要素ごとの処理を `runLayoutSteps` に指定して、3 フレーム待つ。CDP の `Performance.getMetrics` の `LayoutCount` を、付ける前と待った後で取得する
+        mock: '`CSS.supports` を `false` を返却する関数に差し替える'
+        expected: 増えた回数が 2 個と 6 個で同じ
+      - name: test_attach_sticky_rows_steps_when_one_detached
+        case: 正常
+        summary: 1 つの要素を解除しても、ほかの要素の大きさの変化に追従する
+        condition: 表を 1 つずつ持つ 2 つの要素に付け、1 つ目のみを解除して、両方の表に行を 1 行加える
+        mock: '`CSS.supports` を `true` を返却する関数に差し替える'
+        expected: 2 つ目の `--mdmark-sticky-head-max` が大きくなり、1 つ目は値を持たない
     callees:
       - MOD-472-371#functions[stickyTopSteps]
       - MOD-472-218#functions[stickyShift]
@@ -168,4 +181,5 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `watchResize`・`unwatchResize`・`updateResized`（内部の関数）と、監視の記録・共有する `ResizeObserver` | ResizeObserver・監視・大きさ・共有・observe | `attachStickyRows` の `ResizeObserver`（このファイル）・ほかのファイルの `new ResizeObserver`（`zoom.interact.ts`・`wide.interact.ts`・`table-width.interact.ts` など） | 別に新規作成する。どれも 1 つの部品が自身の要素のみを監視し、別々の要素の通知をまとめられない |
     | `attachStickyRowsSteps` | 見出し行・留める・sticky・steps・工程 | `attachStickyRows`（このファイル）・`stickyTopSteps`（`sticky-top.ts`） | 既存を分ける。`attachStickyRows` の計測と CSS 変数の書き込みを工程に区切り、`attachStickyRows` はその処理を最後まで進めるだけにする。留める位置の換算は `stickyTopSteps` を使用する |
