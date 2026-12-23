@@ -2772,7 +2772,7 @@ notes:
     | 段の並び | `long` の列・列と 1 対 1 でない行のセル | 行の幅いっぱいの 1 段 |
     | 段の並び | 結合で隠したセル | 値と列名を出す。隠した列（`hiddenColumns`・`narrowHidden`）のセルは出さない |
     | 段の並び | 集計の行 | `flex` で折り返し、計算の名前と値のある列のみを間隔 1.5em で並べる。計算の名前のセルに列名を出さない |
-    | 段の並び | 本文の行が無い表 | `thead` の最下段の見出しのみを、間隔 0.25em 1em で折り返して並べる。面の色と枠線を付けない |
+    | 段の並び | 本文の行が無い表 | `thead` の最下段の見出しのみを、間隔 0.25em 1em・余白 0.6em 0.75em で折り返して並べる。面の色と枠線を付けない |
     | 縦 1 列の並び | 行見出し・結合で隠したセル | 段の並びと同じく列名と値を出す。ほかは今の外観のまま |
 
     `printWidth` の表は、`table` に `data-print-width="{printWidth}"`、`printBreak` の列の `th`・`td` に class `is-print-break`、`long` の列の `th`・`td` に class `is-print-long`、結合で隠したセルに class `is-print-merged` を持ち、表を包む要素に class `is-print-container` と `--mdmark-print-width: {printWidth}px` を持つ。

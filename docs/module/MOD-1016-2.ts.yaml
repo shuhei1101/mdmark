@@ -40,7 +40,7 @@ functions:
     summary: 部品設計『表』の注記「印刷の表の幅」の判定で、印刷で折り返す列の今の並びの位置を返却する
     description: |-
       長文の列は、表の囲みの `data-long`（元の列の位置）をセルの `data-col`（無ければ今の並びの位置）と照合する。
-      長い単語は `hasLongWord`、リンクは `a[href^="http"]` で判定する。用語・脚注・注記のツールチップと画面に出さない文字は、`removeHiddenText` で除いてから判定する。
+      長い単語は `hasLongWord`、リンクは `a[href^="http"]` で判定する。用語・脚注・注記のツールチップと画面に出さない文字は、`removeHiddenText` で除いてから判定する。改行（`br`・`li`・`p`）と値の配列のチップは単語の区切りとして扱う。
       列の数とセルの数が違う行・行の詳細の行・通知の行は判定に使用しない。
     args:
       - name: params
@@ -84,6 +84,12 @@ functions:
         condition: 短い値の 2 列の表で、行の詳細の行と通知の行が半角 40 文字の単語を持つ
         mock: なし
         expected: 空の集合
+      - name: test_print_break_columns_when_line_break
+        case: 正常
+        summary: 改行とチップで区切った短い単語を、1 つの長い単語として数えない
+        condition: 短い単語 4 つを `<br>` で区切った列・チップで並べた列・`<br>` の後ろに半角 33 文字の単語を持つ列の表
+        mock: なし
+        expected: 位置が 2 のみ
     refs:
       - CMP-472-61#notes
   - name: measurePrintWidth
@@ -259,6 +265,12 @@ functions:
         condition: shadow root の中に描いた 24 列の表で `beforeprint` を送信する
         mock: なし
         expected: shadow root の `adoptedStyleSheets` が 1 つ増え、document のものは変わらない
+      - name: test_attach_table_print_when_tree_filtered
+        case: 正常
+        summary: '絞り込みで隠した階層の表の行を、「列名: 値」の並びに出さない'
+        condition: 24 列・4 行の階層の表を 1 行のみ一致する単語で絞り込み、`beforeprint` の後に印刷の媒体・幅 718px にする
+        mock: なし
+        expected: 一致した行の `display` が `grid`、ほかの 3 行が `none`
     refs:
       - IF-472-35#constraints[印刷の表の幅]
       - IF-793-1#constraints[印刷の表の幅]

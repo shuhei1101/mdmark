@@ -59,7 +59,7 @@ functions:
       各規則は `.mdmark table[data-print-width="{幅}"]` を起点にし、部品設計『表』の注記「印刷の表の幅」の「段の並び」の外観を適用する。
 
       - 実行時に作る CSS はビルドの展開を通らないため、入れ子で記載せず、平らなセレクタで記載する（入れ子に対応しないブラウザがコンテナクエリに対応するため）
-      - 行には `:not([hidden], .is-page-hidden)`、セルには `:not([hidden], .is-narrow-hidden)` を付け、隠した行と列に `display` を適用しない。`.is-print-merged` のセルは別のセレクタで出す
+      - 行には `:not([hidden], .is-page-hidden)`、セルには `:not([hidden], .is-narrow-hidden)` を付け、隠した行と列に `display` を適用しない。階層の表の `hidden` の行を印刷で出す `src/index.css` の規則があるため、本文の `tr[hidden]` には `display: none` を適用する。`.is-print-merged` のセルは別のセレクタで出す
       - 値の無い集計のセルを隠す `:has()` の規則は、対応しないブラウザがほかの規則まで無効にしないよう、独立した規則にする
       - 詳細度は、`src/index.css` の印刷の規則と、`is-pinned-col`・`is-merged`・列の配置の class の規則より高くする
     args:
