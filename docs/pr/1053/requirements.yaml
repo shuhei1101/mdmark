@@ -2,11 +2,15 @@ docs:
   - page: docs/test-procedure/TP-472-1.yaml
     new: false
     change: lint の層の run_all・description・prerequisites に、設計書の検証（design_docs validate）の実行と、除外する違反・必要なコマンドを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T15:38:49.711668+00:00'
   - page: docs/dev-command/CMD-472-1.yaml
     new: false
     change: 設計書の検証の手順を、lint の層と同じ AI_MONITOR_HOME を使用するコマンドに合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-23T15:38:49.711668+00:00'
 scope_out:
   - item: lint の層を実行しない直コミットでの設計書の検証
     reason: 起点 Issue の推奨の案 A が対象にしていない。直コミットで生じた違反は、次の作業 PR の lint の層がリポジトリ全体の検証で検出する
@@ -14,4 +18,7 @@ scope_out:
   - item: 管理用の YAML の行の追加漏れの検知
     reason: 別の Issue で、単体テストとして対応するため
     plan: '#1047'
+  - item: lint の層での、workflow の uses のバージョンが GitHub に実在するかの検査
+    reason: knowledge の設計書『テスト実行方法』のスキーマの決まりからの逸脱だが、要望に含まれないため
+    plan: '#1054'
 use_cases: []

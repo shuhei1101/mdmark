@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T15:32:36.928866+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: docs/test-procedure/TP-472-1.yaml の lint の層と docs/dev-command/CMD-472-1.yaml の設計書の検証の手順
+    updated_by: planner
+    updated_at: '2026-12-23T15:38:50.519728+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: ソースコードを変更しない。確認は lint の層の実行で行う
