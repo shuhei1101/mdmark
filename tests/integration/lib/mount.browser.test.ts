@@ -31016,10 +31016,11 @@ test("test_normal_when_map_git_graph_walked", async () => {
   expect(dimmedParts(figure())).toEqual([]);
 });
 
-/** 図の中へ入っていないこと（外へ戻るボタンが無いか、押せない）を確かめる */
+/** 図の中へ入っていないこと（外へ戻るボタンが無いか押せず、全体からの道筋が無い）を確かめる */
 const expectNotEntered = (figure: Element): void => {
   const back = figure.querySelector<HTMLButtonElement>('[data-tool="back"]');
   expect(back?.disabled ?? true).toBe(true);
+  expect(figure.querySelector(".map-axis-trail")).toBeNull();
 };
 
 // Git グラフの focus・collapsed・enter を適用せず、記載の警告を出して全体の図を描く（正常系（map の Git グラフに適用しない指定がある））
@@ -39874,6 +39875,72 @@ const smallestWidth = async ({
   return yes;
 };
 
+/** 折り返さない列の最小の幅。ピン止めのボタンを除いた見出しの中身の幅に 2px を足して切り上げた幅と、本文の最も長い行の幅の大きいほうを返却する */
+const smallestColumnWidth = ({
+  wrapper,
+  column,
+}: {
+  wrapper: HTMLElement;
+  column: number;
+}): number => {
+  const head = itemAt({ items: headCellsOf(wrapper), index: column });
+  const probe = find({
+    type: HTMLElement,
+    el: head,
+    selector: ":scope > .mdmark-th",
+  }).cloneNode(true) as HTMLElement;
+  probe.style.cssText = "position:absolute;visibility:hidden;width:max-content";
+  probe.querySelector(".mdmark-pin")?.remove();
+  head.append(probe);
+  const content = rectOf(probe).width;
+  probe.remove();
+  const style = getComputedStyle(head);
+  return Math.max(
+    Math.ceil(
+      content +
+        Number.parseFloat(style.paddingLeft) +
+        Number.parseFloat(style.paddingRight) +
+        Number.parseFloat(style.borderLeftWidth) +
+        Number.parseFloat(style.borderRightWidth) +
+        2,
+    ),
+    ...columnCells({ el: wrapper, column })
+      .slice(1)
+      .map((cell) => lineWidthIn({ cell, text: cell.textContent })),
+  );
+};
+
+/** 列の幅の合計に加わる幅（表の左右の枠線と、列ごとの 1px の余裕） */
+const widthOutsideColumns = (wrapper: HTMLElement): number => {
+  const style = getComputedStyle(
+    find({ type: HTMLElement, el: wrapper, selector: "table" }),
+  );
+  return (
+    Number.parseFloat(style.borderLeftWidth) +
+    Number.parseFloat(style.borderRightWidth) +
+    headCellsOf(wrapper).length
+  );
+};
+
+/** 全ての列の最小の幅の合計から算出した境目の幅 W（`long` が真なら最後の列は長文の列の最小の幅の 45em） */
+const calculatedBoundary = ({
+  wrapper,
+  long,
+}: {
+  wrapper: HTMLElement;
+  long: boolean;
+}): number => {
+  const heads = headCellsOf(wrapper);
+  return heads.reduce(
+    (...[sum, head, column]) =>
+      sum +
+      (long && column === heads.length - 1
+        ? emWidth({ head, em: 45 })
+        : smallestColumnWidth({ wrapper, column })),
+    widthOutsideColumns(wrapper),
+  );
+};
+
 /** 表の列ごとの幅と、囲む要素の左上からのボタンの位置と大きさ */
 const menuTableLayout = (wrapper: HTMLElement): number[] => {
   const outer = rectOf(wrapper);
@@ -40033,7 +40100,8 @@ test("test_normal_when_table_menu_clear_after_overflow_changed", async () => {
       for (const long of [false, true]) {
         // 準備
         const el = createElement();
-        el.style.width = "900px";
+        const wide = long ? 1200 : 900;
+        el.style.width = `${String(wide)}px`;
         const [wrapper] = itemsOf({
           list: await mountAutoTables({
             el,
@@ -40045,6 +40113,7 @@ test("test_normal_when_table_menu_clear_after_overflow_changed", async () => {
         const handle = itemAt({ items: handles, index: 0 });
         const opened = menuTableLayout(wrapper);
         const openedWidths = headWidths(heads);
+        const calculated = calculatedBoundary({ wrapper, long });
         expect(menuSpaceOf(wrapper)).toBe(0);
         // 実行: 1 列目のつまみを、表がはみ出すまで右へドラッグする
         const visible = tableScroller(wrapper).offsetWidth;
@@ -40078,9 +40147,14 @@ test("test_normal_when_table_menu_clear_after_overflow_changed", async () => {
         const boundary = await smallestWidth({
           el,
           low: 390,
-          high: 900,
+          high: wide,
           holds: () => menuSpaceOf(wrapper) === 0,
         });
+        // 検証: 境目の幅が、列の最小の幅から算出した幅と一致する
+        expect(
+          Math.abs(boundary - calculated),
+          `境目 ${String(boundary)}px・算出 ${String(calculated)}px`,
+        ).toBeLessThanOrEqual(2);
         await expectBoundaryWidths({ el, wrapper, boundary });
         // 実行: 390px まで狭める
         await settleWidth({ el, width: 390 });
@@ -40126,6 +40200,8 @@ test("test_normal_when_table_fits_beside_menu_space", async () => {
         ).length;
       const scrolls = (): boolean =>
         scroller.scrollWidth > scroller.clientWidth;
+      const outside = widthOutsideColumns(wrapper);
+      const turnBesideMenu = smallestColumnWidth({ wrapper, column: 1 });
       // 準備: 場所を取らない最小の幅 W2 と、場所を取って収まる最小の幅 W3 を探す
       const unreserved = await smallestWidth({
         el,
@@ -40139,6 +40215,17 @@ test("test_normal_when_table_fits_beside_menu_space", async () => {
         high: unreserved,
         holds: () => !scrolls(),
       });
+      // 検証: 説明の列の最小の幅（見える幅の 80%）と区分の列の最小の幅の合計が、W2 では表を囲む要素の幅、W3 では場所を除いた幅と一致する
+      await settleWidth({ el, width: 300 });
+      const turn = smallestColumnWidth({ wrapper, column: 1 });
+      for (const [name, visible, side] of [
+        ["W2", unreserved, turnBesideMenu],
+        ["W3", fitting - MENU_SPACE_PX, turn],
+      ] as const)
+        expect(
+          Math.abs(visible * 0.8 + side + outside - visible),
+          `${name} の見える幅 ${String(visible)}px`,
+        ).toBeLessThanOrEqual(2);
       const middle = Math.floor((unreserved + fitting) / 2);
       expect(fitting).toBeLessThan(middle);
       for (const width of [
@@ -40166,13 +40253,6 @@ test("test_normal_when_table_fits_beside_menu_space", async () => {
       }
       // 検証: W2 と W3 の中間の幅では、説明の列が余った幅を受け取る（列ごとの 1px の余裕と表の枠線を除く）
       await settleWidth({ el, width: middle });
-      const style = getComputedStyle(
-        find({ type: HTMLElement, el: wrapper, selector: "table" }),
-      );
-      const outside =
-        Number.parseFloat(style.borderLeftWidth) +
-        Number.parseFloat(style.borderRightWidth) +
-        heads.length;
       const total = heads.reduce(
         (...[sum, head]) => sum + head.offsetWidth,
         outside,

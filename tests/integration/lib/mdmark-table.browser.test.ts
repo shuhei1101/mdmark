@@ -4287,7 +4287,7 @@ test("test_normal_when_table_menu_clear_of_heads", async () => {
           ...([2, 6].includes(index) ? { filter: { type: "select" } } : {}),
         })),
         rows: wideRows(),
-        features: { count: {}, columns: {}, copy: {}, pin: {}, resize: {} },
+        features: { count: {}, columns: {}, pin: {}, resize: {} },
         pageSize: 2,
       },
     });
