@@ -814,10 +814,10 @@ test("test_normal_when_filled", async () => {
     throw new Error("最後の列に項目が無い");
   }
   expectInside({ inner: lastCard, outer: element });
-  // 実行・検証: 表形式では区画の中でスクロールし、見出し行が区画の上端に留まる
+  // 実行・検証: 表形式では表の中でスクロールし、見出し行が表を包む要素の上端に留まる
   element.style.width = "";
   showTable(element);
-  const area = partOf({ element, selector: ".mdmark-view-table" });
+  const area = partOf({ element, selector: ".mdmark-table-scroll" });
   await vi.waitFor(() => {
     expect(area.scrollHeight).toBeGreaterThan(area.clientHeight);
   });
@@ -840,6 +840,114 @@ test("test_normal_when_filled", async () => {
   expect(plainBoard.offsetHeight).toBeGreaterThan(400);
   expect(plainBoard.scrollHeight).toBeLessThanOrEqual(plainBoard.clientHeight);
   expect(freeBoard.offsetHeight).toBe(plainBoard.offsetHeight);
+});
+
+/** 幅 800px に収まらない 12 列の列名 */
+const WIDE_COLUMNS = [
+  "タイトル",
+  "状態",
+  ...Array.from({ length: 10 }, (...[, index]) => `列${String(index + 3)}`),
+];
+
+/** 12 列の値を持つ `count` 件の項目 */
+const wideItems = (count: number): MdmarkViewItem[] =>
+  Array.from({ length: count }, (...[, index]) => ({
+    key: `W${String(index + 1)}`,
+    values: Object.fromEntries(
+      WIDE_COLUMNS.map((name) => [
+        name,
+        name === "状態"
+          ? (["未着手", "進行中"][index % 2] ?? "")
+          : `${name}の長い値 ${String(index + 1)}`,
+      ]),
+    ),
+  }));
+
+/** 幅 800px の <mdmark-view> に、12 列・`count` 件の表形式を描く。`isFilled` が真なら高さ 400px の要素に収める */
+const drawWideTable = async ({
+  count,
+  isFilled,
+}: {
+  count: number;
+  isFilled: boolean;
+}): Promise<{ element: HTMLElement; scroller: () => HTMLElement }> => {
+  await loadBuilt();
+  const element = place(document.createElement("mdmark-view"));
+  element.style.width = "800px";
+  if (isFilled) {
+    element.style.height = "400px";
+  }
+  Object.assign(element, {
+    columns: WIDE_COLUMNS,
+    items: wideItems(count),
+    group: "状態",
+    default: "table",
+    ...(isFilled ? { fill: true } : {}),
+  });
+  await vi.waitFor(() => {
+    expect(element.querySelector("table[data-auto-width]")).not.toBeNull();
+  });
+  return {
+    element,
+    scroller: () => partOf({ element, selector: ".mdmark-table-scroll" }),
+  };
+};
+
+// 表形式の表を要素の高さに収め、表の中で縦と横にスクロールさせる（正常系（表形式の表を要素の高さに収める））
+test("test_normal_when_filled_table", async () => {
+  // 準備・実行: 40 件と 3 件を高さを決めた要素に、3 件を fill も高さも持たない要素に描く
+  const { element, scroller } = await drawWideTable({
+    count: 40,
+    isFilled: true,
+  });
+  const few = await drawWideTable({ count: 3, isFilled: true });
+  const plain = await drawWideTable({ count: 3, isFilled: false });
+  const position = () => ({
+    left: scroller().scrollLeft,
+    top: scroller().scrollTop,
+  });
+  /** 同じ項目を指定し直し、描き直しを待つ */
+  const reassign = async (): Promise<void> => {
+    const drawn = scroller();
+    Object.assign(element, { items: wideItems(40) });
+    await vi.waitFor(() => {
+      expect(scroller()).not.toBe(drawn);
+      expect(element.querySelector("table[data-auto-width]")).not.toBeNull();
+    });
+  };
+  // 検証: 表が要素の高さに収まり、表の中で縦と横にはみ出す。区画は縦にスクロールしない
+  expect(edges(scroller()).bottom).toBeLessThanOrEqual(
+    edges(element).bottom + 1,
+  );
+  expect(scroller().scrollHeight).toBeGreaterThan(scroller().clientHeight);
+  expect(scroller().scrollWidth).toBeGreaterThan(scroller().clientWidth);
+  const area = partOf({ element, selector: ".mdmark-view-table" });
+  expect(area.scrollHeight).toBeLessThanOrEqual(area.clientHeight);
+  // 実行・検証: 縦と横にスクロールしても、見出し行が上端に留まる
+  const scrolled = { left: 300, top: 700 };
+  scroller().scrollTo(scrolled);
+  await vi.waitFor(() => {
+    const head = partOf({ element, selector: "thead th" });
+    expect(position()).toEqual(scrolled);
+    expect(
+      Math.abs(edges(head).top - edges(scroller()).top),
+    ).toBeLessThanOrEqual(1);
+  });
+  // 実行・検証: 項目を指定し直してもスクロールの位置を保つ
+  await reassign();
+  expect(position()).toEqual(scrolled);
+  // 検証: 3 件の表は縦にはみ出さず、fill を持たない表と同じ高さになる
+  expect(few.scroller().scrollHeight).toBeLessThanOrEqual(
+    few.scroller().clientHeight,
+  );
+  expect(
+    Math.abs(few.scroller().offsetHeight - plain.scroller().offsetHeight),
+  ).toBeLessThanOrEqual(1);
+  // 実行・検証: 並べ替えると縦を先頭へ戻し、項目を指定し直しても先頭のままにする
+  partOf({ element, selector: "thead .mdmark-sort" }).click();
+  expect(position()).toEqual({ left: 300, top: 0 });
+  await reassign();
+  expect(position()).toEqual({ left: 300, top: 0 });
 });
 
 /** 要素の幅を変えて、描画の更新を 2 回待つ */
@@ -904,7 +1012,6 @@ test("test_normal_when_filled_table_at_boundary_widths", async () => {
     expect(element.querySelector("table[data-auto-width]")).not.toBeNull();
     expect(element.querySelectorAll("thead th")).toHaveLength(2);
   });
-  const area = partOf({ element, selector: ".mdmark-view-table" });
   const scroller = partOf({ element, selector: ".mdmark-table-scroll" });
   const heads = [...element.querySelectorAll<HTMLElement>("thead th")];
   const title = partOf({ element, selector: "thead th" });
@@ -961,10 +1068,10 @@ test("test_normal_when_filled_table_at_boundary_widths", async () => {
     expect(pressed, label).toHaveBeenCalledTimes(1);
     expect(elapsed, label).toBeLessThan(1000);
     expect(Math.max(...changes), label).toBeLessThanOrEqual(1);
-    expect(edges(area).bottom, label).toBeLessThanOrEqual(
+    expect(edges(scroller).bottom, label).toBeLessThanOrEqual(
       edges(element).bottom + 1,
     );
-    expect(area.scrollHeight, label).toBeGreaterThan(area.clientHeight);
+    expect(scroller.scrollHeight, label).toBeGreaterThan(scroller.clientHeight);
   }
 });
 
