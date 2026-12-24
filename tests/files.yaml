@@ -797,6 +797,9 @@ files:
   - path: unit/helpers/dom.ts
     description: 単体テストで、描いた文書の CSS と描く先の要素をページに配置する処理を受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:フィクスチャ]
+  - path: unit/helpers/unpressable-table.ts
+    description: 単体テストで、編集できる列を持つ行を押せない表と、表の外のボタンを配置し、Tab キーで移る処理を受け持ち、編集できるセルのフォーカスの単体テストの準備を変える際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:表, topic:フォーカス, topic:フィクスチャ]
   - path: unit/helpers/env.ts
     description: 単体テストが markdown-it の解析器に指定する env と、機能を全てオフにした機能のオン・オフを受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, tool:markdown-it]
@@ -1217,6 +1220,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:表]
     related:
       - to: src/table/mdmark-table.interact.ts
+        type: tests
+  - path: unit/src/table/mdmark-table-cells.interact.browser.test.ts
+    description: 「行を押せない表の編集できるセルのフォーカス」を確認するブラウザで実行する単体テストで、mdmark-table-cells.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:表, topic:フォーカス]
+    related:
+      - to: src/table/mdmark-table-cells.interact.ts
         type: tests
   - path: unit/src/table/mdmark-table.element.browser.test.ts
     description: 「表のカスタム要素」を確認するブラウザで実行する単体テストで、mdmark-table.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
