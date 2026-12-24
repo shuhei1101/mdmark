@@ -623,7 +623,7 @@ styles:
         value: '`scroll-margin-block-start: calc(var(--mdmark-sticky-top, 0px) + var(--mdmark-table-head-height, 0px))`。`scrollIntoView` で出した行とセルを、留めた見出し行の下端より下に配置する。`--mdmark-table-head-height` は `stickyHeightSteps` が表に入れる'
       - class_name: :is(.mdmark-table, [data-mdmark-sticky]) tbody :is(a, button, input, select, textarea, summary, [tabindex="0"]):not(thead *, tr, th, td, table, .mdmark-table-scroll)
         target: 表の本文の中の、フォーカスを受ける要素
-        value: '`scroll-margin-block` の上を `calc(var(--mdmark-sticky-top, 0px) + var(--mdmark-table-head-height, 0px) + 0.45em)`、下を `calc(var(--mdmark-table-foot-height, 0px) + 0.45em)` にする。Tab キーなどのブラウザのフォーカスの移動と `focusComment` で、留めた見出し行と集計の行から、セルの中の余白（0.45em）の分離れた位置に出す。コメントのマーカーは `tabindex="0"` で対象に入る。内側の表の見出し行の中の要素と、余白の異なる行・セルと、横にスクロールする表は除く'
+        value: '`scroll-margin-block` の上を `calc(var(--mdmark-sticky-top, 0px) + var(--mdmark-table-head-height, 0px) + 0.45em)`、下を `calc(var(--mdmark-table-foot-height, 0px) + 0.45em)` にする。Tab キーなどのブラウザのフォーカスの移動と `focusComment` で、留めた見出し行と集計の行から、セルの中の余白（0.45em）の分離れた位置に出す。コメントのマーカーは `tabindex="0"` で対象に入る。`scrollIntoView({ block: "center" })` で出す余白のマーカーと脚注の移動では、留めた見出し行と集計の行を除いた範囲の中央に出る。内側の表の見出し行の中の要素と、余白の異なる行・セルと、横にスクロールする表は除く'
         notes: 高さの CSS 変数は `stickyHeightSteps` が表に入れる。`thead` を持たない表など、留めない表の中では、外側の表の値を受け継ぐ
       - class_name: .mdmark-content .mdmark-row-detail :is(h1, h2, h3, h4, h5, h6, .mdmark-figure)[id]
         target: 行の詳細の中の見出しと、番号を付けた図と表
