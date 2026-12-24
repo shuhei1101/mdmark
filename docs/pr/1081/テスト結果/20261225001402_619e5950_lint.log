@@ -1,4 +1,4 @@
-# lint（commit: 3f6834da、違反なし）。単体テストのコードも、この実行で確認した
+# lint（commit: 619e5950、違反なし）
 $ npm run lint
 
 > lint
@@ -27,7 +27,7 @@ tests/unit/src/map/band.browser.test.ts:51:15 lint/complexity/useIndexOf  FIXABL
      53  53 │         onStep: ({ index }) => stepped.push(index),
   
 
-Checked 1112 files in 2s. No fixes applied.
+Checked 1112 files in 6s. No fixes applied.
 Found 1 info.
 終了コード: 0
 $ npm run lint:eslint
@@ -53,9 +53,6 @@ $ npm run lint:py
 > lint:py
 > uv run ruff check && uv run ruff format --check
 
-Using CPython 3.14.3
-Creating virtual environment at: .venv
-Installed 5 packages in 972ms
 All checks passed!
 137 files already formatted
 終了コード: 0
