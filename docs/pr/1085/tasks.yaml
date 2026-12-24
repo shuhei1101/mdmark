@@ -15,8 +15,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T15:19:04.009429+00:00'
   - process: PoC 検証
-    status: todo
+    status: done
     note: iPad の Safari での原因の計測。実機の操作は利用者へ依頼する
+    updated_by: planner
+    updated_at: '2026-12-24T17:16:04.235599+00:00'
   - process: 複合ユースケース設計
     status: skipped
     reason: ユースケースの連鎖は変わらない
@@ -35,8 +37,11 @@ tasks:
   - process: 単一ユースケース設計
     status: todo
   - process: モック作成
-    status: todo
+    status: skipped
     note: 枠の外観。PoC 検証の結果で、外観を変えない案を選んだ場合は対象外にする
+    reason: 案 C では外観が変わらない（判定フローチャート『モック要否』の Q1 NO）
+    updated_by: planner
+    updated_at: '2026-12-24T17:16:04.235599+00:00'
   - process: データ設計
     status: skipped
     reason: データの構造は変わらない
@@ -62,8 +67,11 @@ tasks:
   - process: 部品設計
     status: todo
   - process: 画面設計
-    status: todo
+    status: skipped
     note: SCR-472-4。PoC 検証の結果で、UI 項目を変えない案を選んだ場合は対象外にする
+    reason: 案 C では UI 項目と操作が変わらない（判定フローチャート『画面設計要否』の Q2 NO）
+    updated_by: planner
+    updated_at: '2026-12-24T17:16:04.235599+00:00'
   - process: モジュール構成設計
     status: todo
   - process: ドキュメント修正
