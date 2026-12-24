@@ -3,6 +3,7 @@ import {
   type LayoutSteps,
   runLayoutSteps,
 } from "./layout-steps.logic.ts";
+import { defined } from "./narrow.logic.ts";
 
 /** 再計算の種類の並び。1 回の描画の更新で、この順に進める。`width`（列の幅）・`hide`（狭い幅で隠す列）・`layout`（表のメニューのボタンの位置・ピン止め）・`sticky`（見出し行と集計の行の固定） */
 export const RESIZE_PHASES = ["width", "hide", "layout", "sticky"] as const;
@@ -22,7 +23,7 @@ type PhaseWatch = {
 };
 
 /** 全ての要素で共有する、種類ごとの監視（監視する要素が無い間は `undefined`） */
-let watches: Record<ResizePhase, PhaseWatch> | undefined;
+let watches: Map<ResizePhase, PhaseWatch> | undefined;
 
 /** 通知の要素に記録した再計算を、重なりを除いてまとめて進める。例外を投げた処理のみを終え、全て進めた後に `window` の `error` イベントで通知する */
 const updateResized = ({
@@ -61,16 +62,12 @@ const createWatch = (): PhaseWatch => {
 };
 
 /** 種類ごとの監視を作る。`ResizeObserver` は作成した順に通知を受け取るため、`RESIZE_PHASES` の順に作る */
-const createWatches = (): Record<ResizePhase, PhaseWatch> => ({
-  width: createWatch(),
-  hide: createWatch(),
-  layout: createWatch(),
-  sticky: createWatch(),
-});
+const createWatches = (): Map<ResizePhase, PhaseWatch> =>
+  new Map(RESIZE_PHASES.map((phase) => [phase, createWatch()]));
 
 /** 全ての種類で監視する要素が無ければ、監視を解除して取り除く */
 const discardIdleWatches = (): void => {
-  const all = Object.values(watches ?? {});
+  const all = [...(watches?.values() ?? [])];
   if (all.some(({ updates }) => updates.size > 0)) {
     return;
   }
@@ -91,7 +88,7 @@ export const watchResize = ({
   update: ResizeUpdate;
 }): (() => void) => {
   watches ??= createWatches();
-  const { observer, updates } = watches[phase];
+  const { observer, updates } = defined(watches.get(phase));
   /** 加えた `update` を取り除き、残りが無くなった要素の監視を止める */
   const release = (): void => {
     const added = updates.get(target);
