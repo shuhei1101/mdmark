@@ -71,7 +71,7 @@ docs:
 scope_out:
   - item: ai-monitor の計画画面で、mdmark の内部のクラスを上書きしている CSS の削除
     reason: ai-monitor のリポジトリの作業で、今回追加する指定のリリースを前提にするため、この作業 PR には含めない（起点 Issue の「利用側の補い方」）
-    plan: to_file
+    plan: shuhei1101/ai-monitor#4202
   - item: 文書のマーカーで囲んだ表（`<!-- table -->`）への、要素の高さに収める指定の追加
     reason: 要望は、アプリの画面が高さを決めるカスタム要素が対象。文書の表は、縦をページのスクロールで参照する決定（#119）を維持する
     plan: none
