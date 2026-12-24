@@ -2,7 +2,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-73.yaml
     impact: changed
-    detail: 閉じた表を開いた後、見出し行と表のメニューのボタンが表の上端に表示されることを追加する
+    detail: 閉じた表・注意書き・details の範囲の中の表を開いた後、見出し行と表のメニューのボタンが表の上端に表示されることを追加する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-68.yaml

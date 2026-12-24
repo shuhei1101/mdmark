@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T03:17:13.125256+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T03:20:08.932064+00:00'
   - process: モック作成
     status: skipped
     reason: 正しい表示（開いた状態で描いた表と同じ位置・本文の幅に収まる余白）が Issue に記載されており、作る人が決める余地が無い
