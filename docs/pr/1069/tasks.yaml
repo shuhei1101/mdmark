@@ -1,0 +1,83 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 対象のシナリオ・インターフェース定義・画面設計・モジュール構成が既にある
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めの依頼ではない
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 留め方の属性を再設定すると正しい位置に戻ることと、余白の既定の案ではみ出しが解消することを、起点 Issue の受付で計測済みのため
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 表示位置と余白の修正で、ユースケースの連鎖は変わらない
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: デザイン方針（docs/design-policy.md）があり、外観の方向を変えない
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の追加・削除と画面遷移の変更が無い
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: 単一ユースケース設計
+    status: todo
+  - process: モック作成
+    status: skipped
+    reason: 正しい表示（開いた状態で描いた表と同じ位置・本文の幅に収まる余白）が Issue に記載されており、作る人が決める余地が無い
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: データ設計
+    status: skipped
+    reason: データの構造を変えない
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: インターフェース定義設計
+    status: todo
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP サーバーを変えない
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM を呼び出さない
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM を呼び出さない
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: 部品設計
+    status: skipped
+    reason: 部品の HTML・引数・状態を変えない
+    updated_by: planner
+    updated_at: '2026-12-24T03:17:13.125256+00:00'
+  - process: 画面設計
+    status: todo
+  - process: モジュール構成設計
+    status: todo
+  - process: ドキュメント修正
+    status: todo
+    note: '`npm run docs:reference` での docs/guide/API.mark.md の再生成'
+  - process: 単体テスト作成
+    status: todo
+  - process: 実装
+    status: todo
+  - process: 結合テスト作成
+    status: todo

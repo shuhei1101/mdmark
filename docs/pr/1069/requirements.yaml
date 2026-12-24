@@ -1,0 +1,61 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: changed
+    detail: 閉じた表を開いた後、見出し行と表のメニューのボタンが表の上端に表示されることを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: run_only
+    detail: 狭い幅で目次を出すボタンが本文の文字に重ならず、ページに横スクロールが出ないことを、今の期待値のまま確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-64.yaml
+    impact: run_only
+    detail: 閉じた注意書きを開く操作が、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-21.yaml
+    impact: run_only
+    detail: 閉じたセクションと行の詳細の開閉が、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 印刷のために開いた表で、見出し行と集計の行が元の位置に出ることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描く流れが、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-25.yaml
+    impact: run_only
+    detail: 見出し行を留める位置を変えたテーマの表示を、今の期待値のまま確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: run_only
+    detail: アプリの画面に描いた表が同じ留める処理を使用するため、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: アプリの一覧を表で探して編集する流れを確認する
+    depends_on: []
+docs:
+  - page: docs/guide/API.mark.md
+    new: false
+    change: インターフェース定義の変更後に `npm run docs:reference` で再生成する（差分が出る場合）
+    status: todo
+scope_out:
+  - item: 行の詳細の中の表を Chromium と WebKit で 40px スクロールすると、見出し行が 7px 下がり、表のメニューのボタンが動かない事象
+    reason: '#1067 の受付の計測で見つかり、開いた直後のずれは無い。同じ原因かが不明のため、モジュール構成設計で原因を確認し、同じ原因なら要望に含め、別の原因なら起票する'
+    plan: to_file
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で PR ごとの行として記載するため
+    plan: none
+  - item: Firefox と WebKit での、閉じた表を開いた後の表示の変更
+    reason: 計測でずれが発生していないため、表示を変えない
+    plan: none
