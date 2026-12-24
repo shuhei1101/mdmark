@@ -734,6 +734,7 @@ entries:
                       - dry-run.log
                       - '{module}.py'
                       - '{name}.tsv'
+                      - 追従バージョン.txt
               - type: folder
                 name: 作業
                 contents: 作業 PR の中で使用したスクリプトとログ
