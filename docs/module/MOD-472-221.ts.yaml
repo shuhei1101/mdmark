@@ -36,6 +36,8 @@ functions:
       `script` の表が 1 つでもあり得るため、`window` の `scroll`（capture・passive のため、スクロールする場所の要素の `scroll` も受け取る。もう一度求めるのは `requestAnimationFrame` で 1 フレームに 1 回）と `resize` でももう一度求める。
       表を囲む要素（`.mdmark-table`）が表のメニューのボタン（`button.mdmark-table-menu`。横のスクロールの外に重ねる）を持つ表は、ボタンを見出し行と同じだけ下へずらす（ずらす規則は CSS が持ち、この関数は値と属性を入れる。ボタンが開く表のメニュー・テーブル設定のパネルは `attachTables` がずらした後のボタンの位置から配置する）。囲む要素に留め方の値を `data-mdmark-sticky-menu` で付け、`script` の表は `--mdmark-sticky-head-shift` を、`timeline` の表は `stickyRange` の値を囲む要素にも入れる。`timeline` の表は囲む要素に `timeline-scope` で留める要素の view timeline の名前を持ち上げて、ボタンに見出し行と同じアニメーションを適用する（`timeline` にする判定の `CSS.supports(...)` に `timeline-scope` を加え、使用できないブラウザは `script` にする）。
 
+      閉じた `details` の中の表にも、開いた表と同じ属性と CSS 変数を入れる。開閉は受け取らず、開いた直後の位置は CSS（`src/index.css` の、閉じた `details` の中で `animation` を付けない規則）が決める。
+
       本文の行が 1 つもない表は留めない
     kind: 関数
     scope: internal
@@ -97,6 +99,12 @@ functions:
         condition: 表のメニューのボタンを持つ本文 60 行の表（ボタンは先に `attachTables` で配置する）を付け、見出し行の上端が画面の上端より 300px 上になるまでスクロールして 1 フレーム待つ。`CSS.supports` が `false` と `true` の 2 通り
         mock: '`CSS.supports` を `false`・`true` を返却する関数に差し替える'
         expected: どちらもボタンの上端と見出し行の上端の差がスクロールの前と同じ（±1px）。スクロールした後にボタンを押すと、表のメニューの上端がボタンの下端の直下（±4px）にあり、メニューの矩形が画面の中に入っている。「テーブル設定」で開いたパネルの上端もボタンの下端の直下（±4px）で画面の中にある。`false` のときは囲む要素の `--mdmark-sticky-head-shift` が 300px
+      - name: test_attach_sticky_rows_when_closed_details
+        case: 正常
+        summary: 閉じた折りたたみの中の表を開くと、見出し行・集計の行・表のメニューのボタンが、開いた状態で付けた表と同じ位置にある
+        condition: '表のメニューのボタンと集計の行を持つ、本文 5 行の `"collapse": {"open": false}` の表（ボタンと集計の行は先に `attachTables` で配置する）を付け、閉じたまま表・見出し行・ボタンの `getBoundingClientRect()` を 3 フレーム続けて呼んでから、`details` を開いて 1 フレーム待つ。`"collapse": {"open": true}` の同じ表も付ける'
+        mock: 無し（`animation-timeline` を持つブラウザで走らせる）
+        expected: 表の上端から見出し行・ボタンの上端までの距離と、表の下端から集計の行の下端までの距離が、開いた状態で付けた表と ±1px で一致する。閉じている間の見出し行のセルの `animation-name` の計算値が `none` で、開いた後は `mdmark-table-head`
     callees:
       - 'MOD-472-371#functions[readStickyTop]'
       - 'MOD-472-218#functions[stickyShift]'
