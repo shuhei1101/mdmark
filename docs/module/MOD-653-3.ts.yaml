@@ -189,9 +189,9 @@ functions:
       - name: test_attach_map_axis_grid_when_info_focused_redrawn
         case: 正常
         summary: マーカーにフォーカスしたまま再描画する
-        condition: 説明を持つブランチと commit の gitGraph の案内を選び、ブランチのマーカーと commit のマーカーへ順にフォーカスして、手順が進むのを待つ
-        mock: 時計
-        expected: 手順が進んだ後も、同じ持ち主のマーカーがフォーカスを持つ
+        condition: 説明を持つブランチと commit の gitGraph で、ブランチを選んでからブランチのマーカーにフォーカスして Esc を押す。commit のマーカーでも同じ操作をする
+        mock: なし
+        expected: 選択を解除して再描画した後も、同じ持ち主のマーカーがフォーカスを持つ
     refs:
       - to: IF-472-35
         item: constraints[map の section の開閉と中へ入る]
