@@ -193,9 +193,9 @@ functions:
     returns:
       type: void
       description: '-'
-    side_effects: '`wrapper` の CSS 変数 `--mdmark-table-head-height` を書き換え、ページと `div.mdmark-table-scroll` をスクロールする'
+    side_effects: '表の CSS 変数 `--mdmark-table-head-height`・`--mdmark-table-foot-height` を書き換え、ページと `div.mdmark-table-scroll` をスクロールする'
     process: |-
-      1. `thead` の高さを測り、`wrapper` の `--mdmark-table-head-height` に px で入れる（`src/index.css` がセルと行の `scroll-margin-block-start` に使用する）
+      1. `updateStickyHeights(cell)` で、セルを囲む表の見出し行の高さを CSS 変数に入れる（`src/index.css` がセルと行の `scroll-margin-block-start` に使用する）
       2. `cell.scrollIntoView({ block: "nearest", inline: "nearest" })` を呼ぶ
       3. `cell` が `is-pinned-col` を持てば終える
       4. 同じ行で表示している `is-pinned-col` のセルのうち、最も右にある右端が `cell` の左端より右にあれば、その差だけ `div.mdmark-table-scroll` の `scrollLeft` を減らす。範囲がセルより狭い場合も、セルの左端が留めた列の右端に合う
@@ -229,6 +229,8 @@ functions:
         item: constraints[行を押せない表のフォーカスの位置]
         type: requires
         when: 関数 `revealCell` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行を押せない表のフォーカスの位置」を守っているかを確認する。
+    callees:
+      - MOD-1079-1#functions[updateStickyHeights]
   - name: focusTableCell
     title: セルへフォーカスを移す
     container: src/table/mdmark-table-cells.interact.ts
@@ -284,10 +286,10 @@ functions:
     returns:
       type: void
       description: '-'
-    side_effects: '`--mdmark-table-head-height` と `tabindex` を書き換え、ページをスクロールする'
+    side_effects: '`--mdmark-table-head-height`・`--mdmark-table-foot-height` と `tabindex` を書き換え、ページをスクロールする'
     process: |-
       1. `focusableCellsOf` のうち、`row` か `row` より後の行にある最初のセルを選ぶ。無ければ、`row` より前で最後のセルを選ぶ。選んだセルを `setFocusCell` に指定する。どちらも無ければ `tabindex` を変えない
-      2. `revealCell` の 1 と同じく `--mdmark-table-head-height` を入れ、`row.scrollIntoView({ block: "nearest", inline: "nearest" })` を呼ぶ
+      2. `revealCell` の 1 と同じく `updateStickyHeights(row)` を呼び、`row.scrollIntoView({ block: "nearest", inline: "nearest" })` を呼ぶ
     unit_tests:
       - name: test_show_table_row
         case: 正常
@@ -304,6 +306,7 @@ functions:
     callees:
       - '#functions[focusableCellsOf]'
       - '#functions[setFocusCell]'
+      - MOD-1079-1#functions[updateStickyHeights]
     refs:
       - to: IF-793-1
         item: constraints[行を押せない表の行を画面に出す]
@@ -362,7 +365,7 @@ notes:
     | `focusTableCell` | フォーカス・focus | `focusRowByKey` | 別に新規作成する。候補は行のキーで行を探してページを移す処理を持つ |
     | `showTableRow` | 行・画面・show・reveal | `revealTableRow`（`table.interact.ts`） | 別に新規作成する。候補は行のページへ移るのみで、スクロールしない。ページの移動には候補を使用する |
     | `captureCellFocus` | フォーカス・戻す・capture・restore | `focusedRowIn`・`focusReplacedRow`（`table.interact.ts` の内部の関数） | 別に新規作成する。候補は行のキーのみで戻し、行に `tabindex` を付ける |
-    | `editableCellsOf`・`scrollerOf`・`focusScroller`・`setHeadHeight`（内部の関数） | 編集できる・scroll・フォーカス・高さ | `focusTableScroller`（`table.interact.ts`） | 別に新規作成する。候補は要素を受けてフォーカスのみを移し、`div.mdmark-table` からの取得と高さの計測を持たない。`focusScroller` は候補を呼ぶ |
+    | `editableCellsOf`・`scrollerOf`・`focusScroller`（内部の関数） | 編集できる・scroll・フォーカス | `focusTableScroller`（`table.interact.ts`） | 別に新規作成する。候補は要素を受けてフォーカスのみを移し、`div.mdmark-table` からの取得を持たない。`focusScroller` は候補を呼ぶ |
     | `cellKeysOf`（内部の関数） | 列のキー・columnKey・key | `headOf`（`mdmark-table.interact.ts` の内部の関数）・`columnKeyAt`（`table.interact.ts`） | 列のキーの取得には `columnKeyAt` を使用する。行のキーと列のキーを組にする処理は、別に新規作成する。`headOf` は列名も取得し、参照すると 2 つのファイルが互いに参照し合う |
     | `isSameRow`・`isSameColumn`（内部の関数）、`ARROW_MOVES`・`EDGE_MOVES`（内部の定数） | 矢印・Arrow・Home・End・同じ行 | `onRowKey`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は上下のキーのみを処理する |
     | CSS 変数 `--mdmark-table-head-height` | 見出し行・高さ・head・height | `--mdmark-sticky-head-max`・`--mdmark-sticky-head-shift` | 別に新規作成する。候補は見出し行を動かす量で、高さを表さない |

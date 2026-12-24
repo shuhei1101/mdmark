@@ -1,0 +1,119 @@
+id: MOD-1079-1
+visibility: internal
+title: ライブラリ本体 / 記法の共通 / sticky-heights.interact.ts
+lead: 表の中の移動先を隠さない余白に使用する、留めた見出し行と集計の行の高さの計測を受け持ち、表の中へのスクロールの位置を変える際に参照する。
+test_files:
+  - tests/unit/src/shared/sticky-heights.interact.browser.test.ts
+functions:
+  - name: stickyHeightSteps
+    title: 留める行の高さを表に入れる処理
+    container: src/shared/sticky-heights.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 表と外側の表のうち、最も高い見出し行と集計の行の高さを、表の CSS 変数に入れる処理を `LayoutSteps` で返却する
+    description: |-
+      `table` と、`table` を行の詳細に含む全ての外側の表の `thead`・`tfoot` の高さを取得し（読み取り）、それぞれの最大値を `table` の `--mdmark-table-head-height`・`--mdmark-table-foot-height` に px で入れる（書き込み）。
+      `thead`・`tfoot` が無い表は 0 として扱う。
+      外側と内側の表の行は同じ端に重なって留まるため、合計ではなく最大値にする。
+      `src/index.css` が、表の中の移動先の `scroll-margin` に使用する。
+    side_effects: '`table` の CSS 変数を書き換える'
+    args:
+      - name: table
+        type: HTMLTableElement
+        required: true
+        description: 高さを入れる表
+    returns:
+      type: LayoutSteps<void>
+      description: 工程に区切った処理
+    unit_tests:
+      - name: test_sticky_height_steps_when_nested
+        case: 正常
+        summary: 外側と内側の表の高い方の高さを入れる
+        condition: 見出し行 40px・集計の行 30px の表の行の詳細に、見出し行 60px・集計の行の無い表を配置し、2 つの表の処理を `runLayoutSteps` でまとめて進める
+        mock: なし（ブラウザ）
+        expected: 外側の表は `40px` と `30px`、内側の表は `60px` と `30px`
+      - name: test_sticky_height_steps_when_multi_rows
+        case: 正常
+        summary: 全ての行の高さの合計を入れる
+        condition: 2 行の見出し行と 3 行の集計の行を持つ表の処理を進める
+        mock: なし（ブラウザ）
+        expected: '`thead` と `tfoot` の `getBoundingClientRect().height` と一致する'
+    callees:
+      - MOD-1004-1#data_models[LayoutSteps]
+    refs:
+      - to: IF-472-35
+        item: constraints[表の中の移動先を隠さない]
+        type: requires
+        when: 関数 `stickyHeightSteps` を変える際に、インターフェース定義『文書を描く』の制約「表の中の移動先を隠さない」を守っているかを確認する。
+  - name: updateStickyHeights
+    title: 要素を囲む表の高さを今の大きさに合わせる
+    container: src/shared/sticky-heights.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 要素を囲む全ての表の `stickyHeightSteps` を、`runLayoutSteps` で最後まで進める
+    description: |-
+      JavaScript でスクロールする直前に呼ぶ。
+      閉じたセクション・タブ・折りたたみの中の表は、閉じている間の高さが 0 で、開いた直後は `ResizeObserver` の通知の前のため、`attachStickyRows` が入れた値では不足する。
+      表の外の要素では何もしない。
+    side_effects: 要素を囲む表の CSS 変数を書き換える
+    args:
+      - name: element
+        type: Element
+        required: true
+        description: 画面に出す要素
+    returns:
+      type: void
+      description: '-'
+    unit_tests:
+      - name: test_update_sticky_heights_when_just_shown
+        case: 正常
+        summary: 表示した直後の高さに合わせる
+        condition: '`display: none` の要素の中の表に `attachStickyRows` を付け、表示した直後に、待たずに本文のセルの中の要素で呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 呼ぶ前の `--mdmark-table-head-height` は `0px`、呼んだ後は `thead` の高さと一致する
+      - name: test_update_sticky_heights_when_outside
+        case: 正常
+        summary: 表の外の要素では何もしない
+        condition: 表の後ろの段落で呼ぶ
+        mock: なし（ブラウザ）
+        expected: 例外を投げず、表の CSS 変数が変わらない
+    callees:
+      - '#functions[stickyHeightSteps]'
+      - MOD-1004-1#functions[runLayoutSteps]
+  - name: clearStickyHeights
+    title: 表の高さの CSS 変数を取り除く
+    container: src/shared/sticky-heights.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 表の `--mdmark-table-head-height`・`--mdmark-table-foot-height` を取り除く
+    side_effects: '`table` の CSS 変数を取り除く'
+    args:
+      - name: table
+        type: HTMLTableElement
+        required: true
+        description: '`stickyHeightSteps` を進めた表'
+    returns:
+      type: void
+      description: '-'
+    unit_tests:
+      - name: test_clear_sticky_heights
+        case: 正常
+        summary: 入れた値を取り除く
+        condition: '`stickyHeightSteps` を進めた表で呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 2 つの CSS 変数の値が空
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `stickyHeightSteps`・`updateStickyHeights` | 見出し行・高さ・head・height・余白・scroll-margin | `setHeadHeight`（`mdmark-table-cells.interact.ts` の内部の関数）・`measure`（`table-sticky.interact.ts` の内部の関数） | 同じ知識のため、`setHeadHeight` を広げて共通の配置先へ移す。外側の表と集計の行を対象に加え、元の関数は削除する。`measure` は位置を取得する処理で、外側の表を参照しない |
+    | `clearStickyHeights` | 取り除く・clear・CSS 変数 | `clearVariables`（`table-sticky.interact.ts` の内部の関数） | 別に新規作成する。候補は留め方ごとの変数を対象にし、このファイルの変数の名前を参照しない |
+    | `enclosingTables`（内部の関数） | 外側の表・囲む・closest・enclosing | `closestAncestor`（`table-sticky.interact.ts` の内部の関数） | 別に新規作成する。候補は最も近い 1 つのみを返却する |
+    | CSS 変数 `--mdmark-table-foot-height` | 集計の行・高さ・foot | `--mdmark-sticky-foot-max`・`--mdmark-sticky-foot-shift` | 別に新規作成する。候補は集計の行を動かす量で、高さを表さない |
+tags:
+  - name: topic:テーブル
+    main: true
+  - name: topic:スクロール
+  - name: topic:レイアウト
+  - name: topic:dom
+  - name: topic:css

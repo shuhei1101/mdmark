@@ -41213,3 +41213,1242 @@ test("test_normal_when_margin_marker_over_row_detail", async () => {
     window.scrollTo(0, 0);
   }
 }, 30_000);
+
+/** スクロールする場所の上端と下端の、画面の中の位置 */
+type ScrollEdges = { top: number; bottom: number };
+
+/** ページがスクロールする場合の、画面の上端と下端 */
+const viewportEdges = (): ScrollEdges => ({
+  top: 0,
+  bottom: document.documentElement.clientHeight,
+});
+
+/** 見出し行か集計の行の、表示しているセルの上端と下端（無ければ `undefined`） */
+const stickyCellsRect = (
+  section: HTMLTableSectionElement | null,
+): ScrollEdges | undefined => {
+  const rects = [...(section?.querySelectorAll(":scope > tr > *") ?? [])]
+    .map((cell) => cell.getBoundingClientRect())
+    .filter(({ height }) => height > 0);
+  return rects.length === 0
+    ? undefined
+    : {
+        top: Math.min(...rects.map(({ top }) => top)),
+        bottom: Math.max(...rects.map(({ bottom }) => bottom)),
+      };
+};
+
+/** 留まっている全ての見出し行の下端から、留まっている全ての集計の行の上端までの範囲（`stickyTop` は留める位置のずれ） */
+const clearRangeOf = ({
+  el,
+  edges = viewportEdges(),
+  stickyTop = 0,
+}: {
+  el: Element;
+  edges?: ScrollEdges;
+  stickyTop?: number;
+}): ScrollEdges => {
+  const range = { top: edges.top + stickyTop, bottom: edges.bottom };
+  for (const table of el.querySelectorAll("table")) {
+    const head = stickyCellsRect(table.tHead);
+    if (
+      head &&
+      head.top <= edges.top + stickyTop + 1 &&
+      head.bottom > edges.top
+    ) {
+      range.top = Math.max(range.top, head.bottom);
+    }
+    const foot = stickyCellsRect(table.tFoot);
+    if (foot && foot.bottom >= edges.bottom - 1 && foot.top < edges.bottom) {
+      range.bottom = Math.min(range.bottom, foot.top);
+    }
+  }
+  return range;
+};
+
+/** 要素の全体が範囲の中にあることを確認する（差は 1px まで） */
+const expectInRange = ({
+  target,
+  range,
+  label,
+}: {
+  target: Element;
+  range: ScrollEdges;
+  label: string;
+}): void => {
+  const rect = target.getBoundingClientRect();
+  expect(rect.top, `${label}・見出し行との間`).toBeGreaterThanOrEqual(
+    range.top - 1,
+  );
+  expect(rect.bottom, `${label}・集計の行との間`).toBeLessThanOrEqual(
+    range.bottom + 1,
+  );
+};
+
+/** 表の留め方。`script` は `animation-timeline` を持たないブラウザの代わり */
+type StickyMode = "timeline" | "script";
+
+/** 表の留め方を `mode` にして `run` を実行する */
+const withStickyMode = async ({
+  mode,
+  run,
+}: {
+  mode: StickyMode;
+  run: () => Promise<void>;
+}): Promise<void> => {
+  if (mode === "script") {
+    mockNoTimeline();
+  }
+  try {
+    await run();
+  } finally {
+    vi.restoreAllMocks();
+  }
+};
+
+/** 数量の列に合計の集計を付け、狭い幅で折り返す長さの説明を持つ 60 行の折りたたむ表と、1 行目の行の詳細を持つ文書 */
+const resizedFoldMarkdown = (open: boolean): string =>
+  [
+    `<!-- table: {"kind": "data", "features": {"count": {}}, "collapse": {"open": ${String(open)}}, "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->`,
+    "",
+    "| 名前 | 数量 | 説明 |",
+    "| --- | --- | --- |",
+    ...Array.from(
+      { length: 60 },
+      (...[, index]) =>
+        `| 品${String(index + 1)} | ${String(index + 1)} | これは幅が狭いと折り返す長さの文章で、表の高さを変えるために記載する。 |`,
+    ),
+    "",
+    "<!-- /table -->",
+    "",
+    '<!-- row-detail: {"at": 1} -->',
+    "",
+    ...Array.from({ length: 12 }, () => "詳細の段落\n"),
+    "<!-- /row-detail -->",
+    "",
+    TALL_PARAGRAPHS,
+    "",
+  ].join("\n");
+
+/** 折りたたむ表を開いた後の、5 フレームの位置と、300px スクロールした後の位置と、行の詳細も開いた後の位置と、表の高さ */
+type ResizedFoldPositions = {
+  frames: FoldedTablePosition[];
+  scrolled: FoldedTablePosition;
+  detail: FoldedTablePosition[];
+  height: number;
+};
+
+/** 300px スクロールした後の位置を測り、ページの先頭に戻す */
+const positionAfterScroll = async (
+  el: HTMLElement,
+): Promise<FoldedTablePosition> => {
+  window.scrollTo(0, 300);
+  const [scrolled] = (await positionsOfFrames({ el, count: 5 })).slice(-1);
+  window.scrollTo(0, 0);
+  await positionsOfFrames({ el, count: 3 });
+  return defined(scrolled);
+};
+
+/** 表を開いた状態で、指定した幅に描いた比較用の文書の位置を測る */
+const measureOpenFoldReference = async (
+  width: number,
+): Promise<ResizedFoldPositions> => {
+  const el = createElement();
+  setElementWidth({ el, width });
+  const handle = await mountTracked({
+    el,
+    opts: { markdown: resizedFoldMarkdown(true) },
+  });
+  await positionsOfFrames({ el, count: 3 });
+  const frames = await positionsOfFrames({ el, count: 5 });
+  const { height } = find({
+    type: HTMLTableElement,
+    el,
+    selector: "table",
+  }).getBoundingClientRect();
+  const scrolled = await positionAfterScroll(el);
+  find({
+    type: HTMLButtonElement,
+    el,
+    selector: "button.mdmark-row-toggle",
+  }).click();
+  await positionsOfFrames({ el, count: 3 });
+  const detail = await positionsOfFrames({ el, count: 5 });
+  handle.destroy();
+  el.remove();
+  return { frames, scrolled, detail, height };
+};
+
+/** 連続するフレームの全ての位置が、比較用の位置と一致することを確認する */
+const expectFramesLike = ({
+  actual,
+  expected,
+  label,
+}: {
+  actual: FoldedTablePosition[];
+  expected: FoldedTablePosition[];
+  label: string;
+}): void => {
+  for (const [index, frame] of actual.entries()) {
+    expectSamePosition({
+      actual: frame,
+      expected: defined(expected[index]),
+      label: `${label}・${String(index + 1)} フレーム目`,
+    });
+  }
+};
+
+// 閉じている間に幅が変わった表と、行の詳細と同じフレームで開いた表の、見出し行・集計の行・表のメニューのボタンを、最初の描画から、開いた状態で描いた表と同じ位置に描く（正常系（閉じている間に高さが変わった表を開く））
+test("test_normal_when_closed_table_opened_after_resize", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 準備
+      window.scrollTo(0, 0);
+      const references = {
+        500: await measureOpenFoldReference(500),
+        260: await measureOpenFoldReference(260),
+      };
+      expect(references[260].height).toBeGreaterThan(references[500].height);
+      for (const [from, to] of [
+        [500, 260],
+        [260, 500],
+      ] as const) {
+        const label = `${String(from)}px から ${String(to)}px`;
+        const el = createElement();
+        setElementWidth({ el, width: from });
+        const handle = await mountTracked({
+          el,
+          opts: { markdown: resizedFoldMarkdown(false) },
+        });
+        const summary = find({
+          type: HTMLElement,
+          el,
+          selector: "details > summary",
+        });
+        // 閉じている間にレイアウトを計算させる
+        const settle = () => positionsOfFrames({ el, count: 3 });
+        await settle();
+        // 実行・検証: 閉じている間に幅を変えて開く
+        setElementWidth({ el, width: to });
+        await settle();
+        summary.click();
+        expectFramesLike({
+          actual: await positionsOfFrames({ el, count: 5 }),
+          expected: references[to].frames,
+          label: `${label}・開いた後`,
+        });
+        expectSamePosition({
+          actual: await positionAfterScroll(el),
+          expected: references[to].scrolled,
+          label: `${label}・スクロールの後`,
+        });
+        // 実行・検証: 閉じて幅を元に戻し、もう一度開く
+        summary.click();
+        await settle();
+        setElementWidth({ el, width: from });
+        await settle();
+        summary.click();
+        expectFramesLike({
+          actual: await positionsOfFrames({ el, count: 5 }),
+          expected: references[from].frames,
+          label: `${label}・もう一度開いた後`,
+        });
+        expectSamePosition({
+          actual: await positionAfterScroll(el),
+          expected: references[from].scrolled,
+          label: `${label}・もう一度開いてスクロールした後`,
+        });
+        // 実行・検証: 閉じて、表と行の詳細を続けて開く
+        summary.click();
+        await settle();
+        summary.click();
+        find({
+          type: HTMLButtonElement,
+          el,
+          selector: "button.mdmark-row-toggle",
+        }).click();
+        expectFramesLike({
+          actual: await positionsOfFrames({ el, count: 5 }),
+          expected: references[from].detail,
+          label: `${label}・行の詳細と続けて開いた後`,
+        });
+        handle.destroy();
+        el.remove();
+      }
+    },
+  });
+}, 60_000);
+
+/** 数量の列に合計と平均の集計、区分の列に文字の絞り込みを付けた 80 行の表の文書（区分は、40 行が `野菜`、6 行が `果物`、残りが `穀物`） */
+const FILTERED_TOTALS_MARKDOWN = [
+  '<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}, {"calc": "avg"}]}, "区分": {"filter": {"type": "text"}}}} -->',
+  "",
+  "| 名前 | 数量 | 区分 |",
+  "| --- | --- | --- |",
+  ...[
+    { kind: "野菜", count: 40 },
+    { kind: "果物", count: 6 },
+    { kind: "穀物", count: 34 },
+  ].flatMap(({ kind, count }) =>
+    Array.from(
+      { length: count },
+      (...[, index]) =>
+        `| ${kind}${String(index + 1)} | ${String(index + 1)} | ${kind} |`,
+    ),
+  ),
+  "",
+  "<!-- /table -->",
+  "",
+  TALL_PARAGRAPHS,
+  "",
+].join("\n");
+
+/** 集計の行を持つ 40 行の表の文書 */
+const LONG_TOTALS_MARKDOWN = [
+  ...totaledTable({ label: "品", rows: 40 }),
+  "",
+  TALL_PARAGRAPHS,
+  "",
+].join("\n");
+
+/** 操作の後の 5 フレームと、続けて 300px スクロールした後に、集計の行が画面の下端に、見出し行が画面の上端に留まることを確認する */
+const expectTotalsStuck = async ({
+  el,
+  label,
+}: {
+  el: HTMLElement;
+  label: string;
+}): Promise<void> => {
+  const expectFootAtBottom = (name: string): void => {
+    const foot = defined(
+      [...el.querySelectorAll<HTMLElement>("tfoot td")].at(-1),
+    );
+    expect(
+      Math.abs(
+        foot.getBoundingClientRect().bottom -
+          document.documentElement.clientHeight,
+      ),
+      `${label}・${name}・集計の行`,
+    ).toBeLessThanOrEqual(1);
+  };
+  for (let frame = 1; frame <= 5; frame += 1) {
+    await nextPaint();
+    expectFootAtBottom(`${String(frame)} フレーム目`);
+  }
+  await scrollPageTo(300);
+  await vi.waitFor(() => {
+    expectFootAtBottom("スクロールの後");
+    const head = find({ type: HTMLElement, el, selector: "thead th" });
+    expect(
+      Math.abs(head.getBoundingClientRect().top),
+      `${label}・スクロールの後・見出し行`,
+    ).toBeLessThanOrEqual(1);
+  });
+  await scrollPageTo(0);
+};
+
+/** 文字の絞り込みと解除の後の、集計の行の位置を確認する */
+const checkTotalsAfterFilter = async (): Promise<void> => {
+  const el = createElement();
+  setElementWidth({ el, width: 600 });
+  const handle = await mountTracked({
+    el,
+    opts: { markdown: FILTERED_TOTALS_MARKDOWN },
+  });
+  await positionsOfFrames({ el, count: 3 });
+  find({
+    type: HTMLButtonElement,
+    el,
+    selector: "thead button.mdmark-filter",
+  }).click();
+  const input = find({
+    type: HTMLInputElement,
+    el,
+    selector: ".mdmark-filter-drawer:not([hidden]) input",
+  });
+  const filterBy = (value: string): void => {
+    input.value = value;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  // 実行・検証: 40 行に絞り込む
+  filterBy("野菜");
+  expect(visibleRows(el)).toBe(40);
+  await expectTotalsStuck({ el, label: "野菜で絞り込む" });
+  // 実行・検証: 画面より低い 6 行に絞り込む
+  filterBy("果物");
+  expect(visibleRows(el)).toBe(6);
+  const lastRow = defined(
+    [
+      ...el.querySelectorAll<HTMLElement>(
+        "tbody tr:not(.mdmark-table-empty, .mdmark-row-detail)",
+      ),
+    ]
+      .filter((row) => !row.hidden)
+      .at(-1),
+  );
+  for (let frame = 1; frame <= 5; frame += 1) {
+    await nextPaint();
+    expect(
+      Math.abs(
+        find({
+          type: HTMLElement,
+          el,
+          selector: "tfoot td",
+        }).getBoundingClientRect().top - lastRow.getBoundingClientRect().bottom,
+      ),
+      `果物で絞り込む・${String(frame)} フレーム目`,
+    ).toBeLessThanOrEqual(1);
+  }
+  // 実行・検証: 絞り込みを解除する
+  filterBy("");
+  expect(visibleRows(el)).toBe(80);
+  await expectTotalsStuck({ el, label: "絞り込みを解除する" });
+  handle.destroy();
+  el.remove();
+};
+
+/** 描いた直後に行の詳細を開いた場合と、隠れていた表を表示した場合の、集計の行の位置を確認する */
+const checkTotalsAfterShown = async (): Promise<void> => {
+  // 実行・検証: 描いた直後に、行の詳細を開く
+  const detailed = createElement();
+  setElementWidth({ el: detailed, width: 600 });
+  const detailedHandle = await mountTracked({
+    el: detailed,
+    opts: {
+      markdown: [
+        ...totaledTable({ label: "品", rows: 40, detail: ["詳細の段落"] }),
+        "",
+        TALL_PARAGRAPHS,
+        "",
+      ].join("\n"),
+    },
+  });
+  find({
+    type: HTMLButtonElement,
+    el: detailed,
+    selector: "button.mdmark-row-toggle",
+  }).click();
+  await expectTotalsStuck({ el: detailed, label: "行の詳細を開く" });
+  detailedHandle.destroy();
+  detailed.remove();
+  // 実行・検証: 2 つ目のタブを選ぶ
+  const tabbed = createElement();
+  setElementWidth({ el: tabbed, width: 600 });
+  const tabbedHandle = await mountTracked({
+    el: tabbed,
+    opts: {
+      markdown: [
+        "<!-- tabs -->",
+        "",
+        "### 概要",
+        "",
+        "概要の段落",
+        "",
+        "### 明細",
+        "",
+        ...totaledTable({ label: "品", rows: 40 }),
+        "",
+        "<!-- /tabs -->",
+        "",
+        TALL_PARAGRAPHS,
+        "",
+      ].join("\n"),
+    },
+  });
+  await nextFrames();
+  tabNamed({ el: tabbed, i: 0, name: "明細" }).click();
+  await expectTotalsStuck({ el: tabbed, label: "タブを選ぶ" });
+  tabbedHandle.destroy();
+  tabbed.remove();
+  // 実行・検証: 非表示の要素の中に描いてから表示し、もう一度非表示にして表示する
+  const holder = createElement();
+  holder.style.display = "none";
+  const el = document.createElement("div");
+  setElementWidth({ el, width: 600 });
+  holder.append(el);
+  const handle = await mountTracked({
+    el,
+    opts: { markdown: LONG_TOTALS_MARKDOWN },
+  });
+  await nextFrames();
+  holder.style.display = "";
+  await expectTotalsStuck({ el, label: "非表示の要素を表示する" });
+  holder.style.display = "none";
+  await nextFrames();
+  holder.style.display = "";
+  await expectTotalsStuck({ el, label: "再び表示する" });
+  handle.destroy();
+  holder.remove();
+};
+
+// 行の詳細の開閉・絞り込みと解除・タブの切り替え・非表示の要素の表示の後の最初の描画から、集計の行を正しい位置に描く（正常系（表の高さが変わる操作の後も集計の行を留める））
+test("test_normal_when_totals_stuck_after_height_changed", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      window.scrollTo(0, 0);
+      for (const mode of ["timeline", "script"] as const) {
+        await withStickyMode({ mode, run: checkTotalsAfterFilter });
+        await withStickyMode({ mode, run: checkTotalsAfterShown });
+      }
+    },
+  });
+}, 60_000);
+
+/** 5 行目・55 行目のセルと、30 行目の行の詳細の中ほどの段落に、コメントを付ける単語を持つ 60 行の表の文書（`totals` が真なら集計の行を持つ） */
+const commentedTableMarkdown = (totals: boolean): string => {
+  const words = new Map([
+    [5, "五行目の目印"],
+    [55, "五十五行目の目印"],
+  ]);
+  return [
+    "前の段落",
+    "",
+    `<!-- table: {"kind": "data"${totals ? ', "columns": {"数量": {"total": [{"calc": "sum"}]}}' : ""}} -->`,
+    "",
+    "| 名前 | 数量 | 説明 |",
+    "| --- | --- | --- |",
+    ...Array.from(
+      { length: 60 },
+      (...[, index]) =>
+        `| 品${String(index + 1)} | ${String(index + 1)} | ${words.get(index + 1) ?? "文"} |`,
+    ),
+    "",
+    "<!-- /table -->",
+    "",
+    '<!-- row-detail: {"at": 30} -->',
+    "",
+    ...Array.from({ length: 40 }, (...[, index]) =>
+      index === 20 ? "詳細の目印の段落\n" : "詳細の段落\n",
+    ),
+    "<!-- /row-detail -->",
+    "",
+    TALL_PARAGRAPHS,
+    "",
+  ].join("\n");
+};
+
+/** 表の中にコメントを付ける文書を描き、3 つのマーカーが付くのを待つ */
+const mountCommentedTable = async (
+  totals: boolean,
+): Promise<{ el: HTMLElement; handle: MountHandle }> => {
+  const el = createElement();
+  setElementWidth({ el, width: 960 });
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: commentedTableMarkdown(totals),
+      config: { features: { comments: true } },
+      docId: "guide",
+      commentStore: createCommentStore([
+        quoteComment({ id: "r5", quote: "五行目の目印" }),
+        quoteComment({ id: "r55", quote: "五十五行目の目印" }),
+        quoteComment({ id: "d30", quote: "詳細の目印" }),
+      ]),
+    },
+  });
+  await vi.waitFor(() => {
+    expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(3);
+  });
+  await nextFrames();
+  return { el, handle };
+};
+
+/** 行の詳細の中の箇所の余白のマーカーを押し、箇所が、留めた行を除いた範囲の中央に出ることを確認する */
+const expectMarginJumpCentered = async ({
+  el,
+  label,
+}: {
+  el: HTMLElement;
+  label: string;
+}): Promise<void> => {
+  await scrollPageTo(0);
+  markerOf({ el, quote: "詳細の目印" }).click();
+  await nextFrames();
+  await vi.waitFor(() => {
+    const { top, bottom } = clearRangeOf({ el });
+    expect(top, `${label}・見出し行`).toBeGreaterThan(0);
+    const mark = commentMarkOf({ el, quote: "詳細の目印" });
+    expect(
+      Math.abs(markerMiddle(mark) - (top + bottom) / 2),
+      `${label}・中央`,
+    ).toBeLessThanOrEqual(1);
+  });
+  await userEvent.keyboard("{Escape}");
+};
+
+/** 表の中のコメントの箇所へ、`focusComment`・Tab キー・余白のマーカーで移り、留めた行に隠れないことを確認する */
+const checkCommentsInTable = async (): Promise<void> => {
+  window.scrollTo(0, 0);
+  const { el, handle } = await mountCommentedTable(true);
+  const quotes = {
+    r5: "五行目の目印",
+    r55: "五十五行目の目印",
+    d30: "詳細の目印",
+  };
+  const expectVisible = async ({
+    target,
+    label,
+  }: {
+    target: Element;
+    label: string;
+  }): Promise<void> => {
+    await nextFrames();
+    await vi.waitFor(() => {
+      expectInRange({ target, range: clearRangeOf({ el }), label });
+    });
+  };
+  // 実行・検証: focusComment で移る
+  for (const id of ["r55", "r5", "d30", "r55", "d30"] as const) {
+    handle.focusComment(id);
+    const mark = commentMarkOf({ el, quote: quotes[id] });
+    await expectVisible({ target: mark, label: `focusComment("${id}")` });
+    expect(document.activeElement).toBe(mark);
+    expect(mark.hasAttribute("data-focused")).toBe(true);
+    expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
+  }
+  // 実行・検証: 見えている箇所では、スクロールしない
+  const { scrollY } = window;
+  handle.focusComment("d30");
+  await nextFrames();
+  expect(window.scrollY).toBe(scrollY);
+  // 実行・検証: Tab キーと Shift + Tab キーで移る
+  for (const { shift, quote } of [
+    { shift: false, quote: quotes.r55 },
+    { shift: true, quote: quotes.r5 },
+  ]) {
+    const last = commentMarkOf({ el, quote });
+    for (
+      let count = 0;
+      count < 20 && document.activeElement !== last;
+      count += 1
+    ) {
+      await userEvent.tab({ shift });
+      const target = defined(document.activeElement);
+      if (target.matches("mark.mdmark-comment-mark")) {
+        await expectVisible({
+          target,
+          label: `${shift ? "Shift + Tab" : "Tab"}・${target.textContent}`,
+        });
+      }
+    }
+    expect(document.activeElement).toBe(last);
+  }
+  // 実行・検証: 余白のマーカーを押す
+  await expectMarginJumpCentered({ el, label: "集計の行あり" });
+  handle.destroy();
+  el.remove();
+  const plain = await mountCommentedTable(false);
+  await expectMarginJumpCentered({ el: plain.el, label: "集計の行なし" });
+  plain.handle.destroy();
+  plain.el.remove();
+};
+
+// focusComment・Tab キー・余白のマーカーで移った表の中の箇所を、留めた見出し行と集計の行に隠さない（正常系（表の中のコメントの箇所へ移る））
+test("test_normal_when_comment_focused_in_table", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      for (const mode of ["timeline", "script"] as const) {
+        await withStickyMode({ mode, run: checkCommentsInTable });
+      }
+    },
+  });
+}, 60_000);
+
+/** 留める位置のずれ（px） */
+const TABBED_STICKY_TOP = 48;
+
+/** 各行にリンクを持つ、集計の行を持つ表の行（`headRows` が 2 なら見出しを 2 段にする） */
+const linkedTable = ({
+  label,
+  rows,
+  headRows,
+  detail = [],
+}: {
+  label: string;
+  rows: number;
+  headRows: 1 | 2;
+  detail?: string[];
+}): string[] => [
+  `<!-- table: {"kind": "data"${headRows === 2 ? ', "header": {"rows": 2}' : ""}, "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->`,
+  "",
+  ...(headRows === 2 ? ["| 品目 | << | 参照 |"] : ["| 名前 | 数量 | 参照 |"]),
+  "| --- | --- | --- |",
+  ...(headRows === 2 ? ["| 名前 | 数量 | 参照 |"] : []),
+  ...Array.from(
+    { length: rows },
+    (...[, index]) =>
+      `| ${label}${String(index + 1)} | ${String(index + 1)} | [${label}の参照${String(index + 1)}](#参照) |`,
+  ),
+  "",
+  ...detail,
+  "<!-- /table -->",
+];
+
+/** 先頭の段落と、行の詳細にリンクを持つ段落とリンクを持つ 40 行の表を入れた、60 行の表の文書 */
+const tabbedTableMarkdown = (headRows: 1 | 2): string =>
+  [
+    ...Array.from({ length: 3 }, () => "先頭の段落\n"),
+    ...linkedTable({
+      label: "外",
+      rows: 60,
+      headRows,
+      detail: [
+        // `at` は 2 段目の見出し行も数える
+        `<!-- row-detail: {"at": ${String(19 + headRows)}} -->`,
+        "",
+        "段落の[詳細](#参照)。",
+        "",
+        ...linkedTable({ label: "内", rows: 40, headRows: 1 }),
+        "",
+        "<!-- /row-detail -->",
+        "",
+      ],
+    }),
+    "",
+    TALL_PARAGRAPHS,
+    "",
+  ].join("\n");
+
+/** 表の中の要素へキーで移る確認の、描いた文書と、スクロールする場所の操作 */
+type TabbedTable = {
+  el: HTMLElement;
+  /** 外側の表の本文の行の、リンク・ボタン・入力欄（上から順） */
+  targets: HTMLElement[];
+  range: () => ScrollEdges;
+  scrollTop: () => number;
+  scrollBy: (amount: number) => Promise<void>;
+};
+
+/** 描いた文書の、20 行目の行の詳細を開き、外側の表の 3 行ごとに、リンクをボタンと入力欄に置き換える */
+const prepareTabbedTable = async (el: HTMLElement): Promise<HTMLElement[]> => {
+  const toggle = find({
+    type: HTMLButtonElement,
+    el,
+    selector: "button.mdmark-row-toggle",
+  });
+  toggle.click();
+  const outer = find({ type: HTMLTableElement, el, selector: "table" });
+  const rows = [...defined(outer.tBodies[0]).rows].filter(
+    (row) => !row.matches(".mdmark-row-detail"),
+  );
+  expect(rows).toHaveLength(60);
+  expect(rows[19]?.contains(toggle)).toBe(true);
+  const targets = rows.map((...[row, index]) => {
+    const link = find({
+      type: HTMLAnchorElement,
+      el: row,
+      selector: 'a[href^="#"]',
+    });
+    if (index % 3 === 0) {
+      return link;
+    }
+    const replaced =
+      index % 3 === 1
+        ? document.createElement("button")
+        : document.createElement("input");
+    if (replaced instanceof HTMLInputElement) {
+      replaced.type = "text";
+    } else {
+      replaced.type = "button";
+      replaced.textContent = "押す";
+    }
+    link.replaceWith(replaced);
+    return replaced;
+  });
+  await nextFrames();
+  return targets;
+};
+
+/** ページか、高さ 400px のスクロールする区画の中に文書を描く */
+const mountTabbedTable = async ({
+  place,
+  headRows,
+}: {
+  place: "page" | "scroller";
+  headRows: 1 | 2;
+}): Promise<TabbedTable> => {
+  const stickyTop = `${String(TABBED_STICKY_TOP)}px`;
+  const scrolled = place === "scroller" ? createScroller(stickyTop) : undefined;
+  const el = scrolled?.el ?? createElement();
+  setElementWidth({ el, width: 600 });
+  el.style.setProperty("--mdmark-sticky-top", stickyTop);
+  if (scrolled) {
+    scrolled.scroller.style.height = "400px";
+  }
+  await mountTracked({ el, opts: { markdown: tabbedTableMarkdown(headRows) } });
+  await nextFrames();
+  const targets = await prepareTabbedTable(el);
+  return {
+    el,
+    targets,
+    range: () => {
+      const box = scrolled?.scroller.getBoundingClientRect();
+      return clearRangeOf({
+        el,
+        edges: box ? { top: box.top, bottom: box.bottom } : viewportEdges(),
+        stickyTop: TABBED_STICKY_TOP,
+      });
+    },
+    scrollTop: () => scrolled?.scroller.scrollTop ?? window.scrollY,
+    scrollBy: async (amount) => {
+      (scrolled?.scroller ?? window).scrollBy(0, amount);
+      await nextFrames();
+    },
+  };
+};
+
+/** フォーカスを持つ要素の位置を確認し、確認した要素の種類を返却する（表の本文のセルと行の詳細の段落の外なら `undefined`） */
+const expectFocusedVisible = async ({
+  table,
+  label,
+}: {
+  table: TabbedTable;
+  label: string;
+}): Promise<string | undefined> => {
+  await nextFrames();
+  const target = defined(document.activeElement);
+  const inHead = target.closest("thead") !== null;
+  if (
+    !target.matches("a, button, input") ||
+    (!inHead && target.matches(".mdmark-table-menu"))
+  ) {
+    return undefined;
+  }
+  if (inHead) {
+    // 内側の表の見出し行のボタンは、外側の表の見出し行より手前に描く
+    const hit = hitAtCenter(target);
+    expect(target.contains(hit), `${label}・見出し行のボタン`).toBe(true);
+    return undefined;
+  }
+  await vi.waitFor(() => {
+    expectInRange({
+      target,
+      range: table.range(),
+      label: `${label}・${target.tagName} ${target.textContent}`,
+    });
+  });
+  return target.tagName;
+};
+
+/** 外側の表の 1 行目から最後の行までを Tab キーで、最後の行から 1 行目までを Shift + Tab キーで移り、移るたびに位置を確認する */
+const checkTabThroughTable = async (table: TabbedTable): Promise<void> => {
+  const first = defined(table.targets[0]);
+  const last = defined(table.targets.at(-1));
+  first.focus({ preventScroll: true });
+  for (const { shift, end } of [
+    { shift: false, end: last },
+    { shift: true, end: first },
+  ]) {
+    const kinds = new Set<string>();
+    for (
+      let count = 0;
+      count < 200 && document.activeElement !== end;
+      count += 1
+    ) {
+      await userEvent.tab({ shift });
+      const kind = await expectFocusedVisible({
+        table,
+        label: `${shift ? "Shift + Tab" : "Tab"} ${String(count + 1)} 回目`,
+      });
+      if (kind !== undefined) {
+        kinds.add(kind);
+      }
+    }
+    expect(document.activeElement).toBe(end);
+    expect([...kinds].sort()).toEqual(["A", "BUTTON", "INPUT"]);
+  }
+};
+
+/** 要素の中央で、マウスの左ボタンを押して離す（`userEvent.click` は、押す前に要素をスクロールすることがある） */
+const pressWithMouse = async (target: Element): Promise<void> => {
+  const rect = target.getBoundingClientRect();
+  const point = toPagePoint({
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+  });
+  for (const type of ["mousePressed", "mouseReleased"] as const) {
+    await cdp().send("Input.dispatchMouseEvent", {
+      type,
+      ...point,
+      button: "left",
+      clickCount: 1,
+    });
+  }
+};
+
+/** 範囲の端から離れて見えている要素へ移る場合と、入力欄をポインターで押す場合に、スクロールしないことを確認する */
+const checkNoScrollInTable = async (table: TabbedTable): Promise<void> => {
+  const [before, target, input] = [
+    defined(table.targets[44]),
+    defined(table.targets[45]),
+    defined(table.targets[47]),
+  ];
+  for (const edge of ["top", "bottom"] as const) {
+    // 準備: 範囲の端から 20px 離れた位置に置く
+    target.scrollIntoView({ block: "center" });
+    await nextFrames();
+    before.focus({ preventScroll: true });
+    const rect = target.getBoundingClientRect();
+    const range = table.range();
+    await table.scrollBy(
+      edge === "top"
+        ? rect.top - range.top - 20
+        : rect.bottom - range.bottom + 20,
+    );
+    const scrolled = table.scrollTop();
+    // 実行
+    await userEvent.tab();
+    await nextFrames();
+    // 検証
+    expect(document.activeElement).toBe(target);
+    expect(table.scrollTop(), `端から 20px・${edge}`).toBe(scrolled);
+  }
+  // 準備: 見出し行から 1px 離れた位置に置く
+  input.scrollIntoView({ block: "center" });
+  await nextFrames();
+  await table.scrollBy(
+    input.getBoundingClientRect().top - table.range().top - 1,
+  );
+  const scrolled = table.scrollTop();
+  // 実行
+  await pressWithMouse(input);
+  await nextFrames();
+  // 検証
+  expect(document.activeElement).toBe(input);
+  expect(table.scrollTop(), "ポインターで押す").toBe(scrolled);
+};
+
+/** 文字の大きさを変えて見出し行を高くした後に、Shift + Tab キーで移った要素の位置を確認する */
+const checkTabAfterHeadGrown = async (table: TabbedTable): Promise<void> => {
+  const head = defined(
+    find({ type: HTMLTableElement, el: table.el, selector: "table" }).tHead,
+  );
+  const { height } = head.getBoundingClientRect();
+  table.el.style.fontSize = "24px";
+  await nextFrames();
+  expect(head.getBoundingClientRect().height).toBeGreaterThan(height + 10);
+  const start = defined(table.targets[45]);
+  start.focus({ preventScroll: true });
+  start.scrollIntoView({ block: "center" });
+  await nextFrames();
+  await table.scrollBy(
+    start.getBoundingClientRect().top - table.range().top - 2,
+  );
+  for (const index of [44, 43, 42, 41, 40, 39]) {
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(table.targets[index]);
+    await expectFocusedVisible({
+      table,
+      label: `文字の大きさを変えた後・${String(index + 1)} 行目`,
+    });
+  }
+};
+
+// Tab キーと Shift + Tab キーで移った表の中のリンク・ボタン・入力欄を、外側と内側の表の見出し行と集計の行に隠さない（正常系（表の中の要素へキーで移る））
+test.each(
+  (["page", "scroller"] as const).flatMap((place) =>
+    (["timeline", "script"] as const).flatMap((mode) =>
+      ([1, 2] as const).map((headRows) => ({ place, mode, headRows })),
+    ),
+  ),
+)(
+  "test_normal_when_tabbed_in_table ($place, $mode, 見出し $headRows 段)",
+  async ({ place, mode, headRows }) => {
+    await withViewport({
+      width: 1280,
+      run: async () => {
+        await withStickyMode({
+          mode,
+          run: async () => {
+            // 準備
+            window.scrollTo(0, 0);
+            const table = await mountTabbedTable({ place, headRows });
+            // 実行・検証
+            await checkTabThroughTable(table);
+            await checkNoScrollInTable(table);
+            await checkTabAfterHeadGrown(table);
+          },
+        });
+      },
+    });
+  },
+  60_000,
+);
+
+/** 行の詳細の中に、見出しと、番号を付けた図と表を持つ 60 行の表の文書（`headLines` が 2 なら、見出し行を 2 行にする） */
+const fragmentDetailMarkdown = (headLines: 1 | 2): string =>
+  [
+    `<!-- table: {"kind": "${headLines === 2 ? "plain" : "data"}"} -->`,
+    "",
+    `| 名前 | 値${headLines === 2 ? "<br>二行目" : ""} |`,
+    "| --- | --- |",
+    ...Array.from(
+      { length: 60 },
+      (...[, index]) => `| 品${String(index + 1)} | ${String(index + 1)} |`,
+    ),
+    "",
+    "<!-- /table -->",
+    "",
+    '<!-- row-detail: {"at": 20} -->',
+    "",
+    "詳細の段落",
+    "",
+    "### 詳細の手順",
+    "",
+    "詳細の段落",
+    "",
+    '<!-- fig: {"id": "detail-image"} -->',
+    "",
+    `![図](${DETAIL_IMAGE_URL})`,
+    "",
+    "詳細の段落",
+    "",
+    '<!-- fig: {"id": "detail-table"} -->',
+    "",
+    "| 甲 | 乙 |",
+    "| --- | --- |",
+    "| 1 | 2 |",
+    "",
+    "<!-- /row-detail -->",
+    "",
+    "## まとめ",
+    "",
+    TALL_PARAGRAPHS,
+    "",
+  ].join("\n");
+
+/** 200x100 の空の画像 */
+const DETAIL_IMAGE_URL =
+  "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMTAwIi8+";
+
+/** `#ID` が指す要素の上端の、画面の中の位置 */
+const fragmentTopOf = ({ el, id }: { el: HTMLElement; id: string }): number =>
+  find({
+    type: HTMLElement,
+    el,
+    selector: `[id="${id}"]`,
+  }).getBoundingClientRect().top;
+
+/** URL の `#ID` を変え、移り終えるまで待つ */
+const moveToFragment = async (id: string): Promise<void> => {
+  const changed = new Promise((resolve) => {
+    window.addEventListener("hashchange", resolve, { once: true });
+  });
+  location.hash = `#${id}`;
+  await changed;
+  await nextFrames();
+};
+
+/** 表を持たない比較用の文書で、`#まとめ` へ移った後の見出しの上端の位置を測る */
+const measurePlainFragmentTop = async (width: number): Promise<number> => {
+  history.replaceState(null, "", location.pathname);
+  const el = createElement();
+  setElementWidth({ el, width });
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: `${TALL_PARAGRAPHS}\n\n## まとめ\n\n${TALL_PARAGRAPHS}\n`,
+    },
+  });
+  await nextFrames();
+  await moveToFragment("まとめ");
+  const top = fragmentTopOf({ el, id: "まとめ" });
+  handle.destroy();
+  el.remove();
+  return top;
+};
+
+/** 行の詳細の中の移動先の上端が、留めた見出し行の下端と、目次を出すボタンの下端の、低い方と一致することを確認する */
+const expectFragmentBelowHead = async ({
+  el,
+  id,
+  label,
+}: {
+  el: HTMLElement;
+  id: string;
+  label: string;
+}): Promise<void> => {
+  await vi.waitFor(() => {
+    const head = clearRangeOf({ el }).top;
+    expect(head, `${label}・見出し行`).toBeGreaterThan(0);
+    const toggle = [
+      ...el.querySelectorAll<HTMLElement>(".mdmark-side-toc-toggle"),
+    ].find((button) => button.offsetParent !== null);
+    const expected = Math.max(
+      head,
+      toggle?.getBoundingClientRect().bottom ?? 0,
+    );
+    expect(
+      Math.abs(fragmentTopOf({ el, id }) - expected),
+      `${label}・${id}`,
+    ).toBeLessThanOrEqual(1);
+  });
+  expect(
+    find({
+      type: HTMLElement,
+      el,
+      selector: "tr.mdmark-row-detail",
+    }).hasAttribute("hidden"),
+    `${label}・${id}・行の詳細`,
+  ).toBe(false);
+};
+
+// URL の ID が指す行の詳細の中の見出しと、番号を付けた図と表を、行の詳細を開いて、外側の表の見出し行に隠さずに出す（正常系（行の詳細の中の見出しと図表へ移る））
+test("test_normal_when_fragment_in_row_detail", async () => {
+  for (const width of [1280, 390]) {
+    await withViewport({
+      width,
+      run: async () => {
+        const plainTop = await measurePlainFragmentTop(width);
+        const headHeights: number[] = [];
+        for (const headLines of [1, 2] as const) {
+          // 準備
+          const label = `${String(width)}px・見出し ${String(headLines)} 行`;
+          window.scrollTo(0, 0);
+          history.replaceState(null, "", "#詳細の手順");
+          const el = createElement();
+          setElementWidth({ el, width });
+          // 実行・検証: 描いた時点の #ID
+          const handle = await mountTracked({
+            el,
+            opts: { markdown: fragmentDetailMarkdown(headLines) },
+          });
+          await nextFrames();
+          await expectFragmentBelowHead({ el, id: "詳細の手順", label });
+          headHeights.push(
+            find({ type: HTMLElement, el, selector: "thead" }).offsetHeight,
+          );
+          // 実行・検証: 表の外の見出し
+          await moveToFragment("まとめ");
+          expect(
+            Math.abs(fragmentTopOf({ el, id: "まとめ" }) - plainTop),
+            `${label}・まとめ`,
+          ).toBeLessThanOrEqual(1);
+          // 実行・検証: 番号を付けた図と表
+          for (const id of ["fig-detail-image", "fig-detail-table"]) {
+            await moveToFragment(id);
+            await expectFragmentBelowHead({ el, id, label });
+          }
+          handle.destroy();
+          el.remove();
+        }
+        // 検証: 見出しを 2 行にした文書は、見出し行が高い
+        const [single, double] = itemsOf({ list: headHeights, count: 2 });
+        expect(double).toBeGreaterThan(single + 10);
+      },
+    });
+  }
+}, 60_000);
+
+/** 折り返す長さの文章と合計の集計を持つ 3 列 20 行の表を、段落を挟んで `count` 個並べた文書 */
+const manyTotalsMarkdown = (count: number): string =>
+  Array.from({ length: count }, (...[, index]) =>
+    [
+      `段落 ${String(index + 1)}`,
+      "",
+      '<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->',
+      "",
+      "| 名前 | 説明 | 数量 |",
+      "| --- | --- | --- |",
+      ...Array.from(
+        { length: 20 },
+        (...[, row]) =>
+          `| 品${String(row + 1)} | これは幅が狭いと折り返す長さの文章で、表の高さを変えるために記載する。 | ${String(row + 1)} |`,
+      ),
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n"),
+  ).join("\n");
+
+/** 画面の下端にかかっている表の集計の行が、画面の下端に留まっていることを確認する */
+const expectCrossingFootStuck = async ({
+  tables,
+  label,
+}: {
+  tables: HTMLTableElement[];
+  label: string;
+}): Promise<void> => {
+  const { bottom: edge } = viewportEdges();
+  // 2 つ目の表の中ほどを、画面の下端に合わせる
+  const rect = defined(tables[1]).getBoundingClientRect();
+  await scrollPageTo(window.scrollY + rect.top + rect.height / 2 - edge);
+  await vi.waitFor(() => {
+    const crossing = tables.filter((table) => {
+      const { top, bottom } = table.getBoundingClientRect();
+      return top < edge - 200 && bottom > edge;
+    });
+    expect(crossing, label).toHaveLength(1);
+    const foot = defined(stickyCellsRect(defined(crossing[0]).tFoot));
+    expect(Math.abs(foot.bottom - edge), label).toBeLessThanOrEqual(1);
+  });
+  await scrollPageTo(0);
+};
+
+/** 多数の表を描き、再び表示する操作と幅を変える操作で増えた、レイアウトの計算の回数を測る */
+const measureManyTotals = async (
+  count: number,
+): Promise<{ shown: number; resized: number }> => {
+  window.scrollTo(0, 0);
+  const el = createElement();
+  setElementWidth({ el, width: 900 });
+  const handle = await mountTracked({
+    el,
+    opts: { markdown: manyTotalsMarkdown(count) },
+  });
+  const tables = await waitForColumnWidths(el);
+  expect(tables).toHaveLength(count);
+  /** 操作の後の再計算を終えるまでの、レイアウトの計算の回数 */
+  const countDuring = async (run: () => Promise<void>): Promise<number> => {
+    await nextFrames();
+    const before = await layoutCount();
+    await run();
+    await nextFrames();
+    await nextFrames();
+    return (await layoutCount()) - before;
+  };
+  // 実行・検証: 非表示にして、再び表示する
+  const shown = await countDuring(async () => {
+    el.style.display = "none";
+    await nextFrames();
+    el.style.display = "";
+  });
+  await expectCrossingFootStuck({
+    tables,
+    label: `${String(count)} 個・再び表示する`,
+  });
+  // 実行・検証: 幅を変える
+  const { height } = defined(tables[0]).getBoundingClientRect();
+  const resized = await countDuring(() => {
+    setElementWidth({ el, width: 400 });
+    return Promise.resolve();
+  });
+  expect(defined(tables[0]).getBoundingClientRect().height).toBeGreaterThan(
+    height,
+  );
+  await expectCrossingFootStuck({
+    tables,
+    label: `${String(count)} 個・幅を変える`,
+  });
+  handle.destroy();
+  el.remove();
+  return { shown, resized };
+};
+
+// 集計の行を持つ多数の表の高さか表示が同時に変わっても、留める位置を合わせる処理が、表ごとにレイアウトを計算させない（正常系（多数の表の高さを同時に変える））
+test("test_normal_when_many_tables_resized", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 実行
+      const many = await measureManyTotals(16);
+      const few = await measureManyTotals(8);
+      // 検証: 列の幅とはみ出しの再計測の回数（再び表示する操作は表ごとに 1 回、幅を変える操作は 3 回）に、表ごとの回数が加わらない
+      expect(many.shown - few.shown).toBeLessThan(16);
+      expect(many.resized - few.resized).toBeLessThan(32);
+    },
+  });
+}, 60_000);

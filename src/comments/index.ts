@@ -1,3 +1,4 @@
+import { updateStickyHeights } from "../shared/sticky-heights.interact.ts";
 import {
   COMMENT_EXCLUDED,
   commentText,
@@ -1077,8 +1078,9 @@ export const attachComments = async ({
       mark.removeAttribute("data-focused");
     }
     reveal?.(first);
+    first.focus({ preventScroll: true });
+    updateStickyHeights(first);
     first.scrollIntoView({ block: "nearest" });
-    first.focus();
     for (const mark of targets) {
       mark.setAttribute("data-focused", "");
     }

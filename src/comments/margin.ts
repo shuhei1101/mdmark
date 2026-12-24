@@ -1,4 +1,5 @@
 import { defined } from "../shared/narrow.logic.ts";
+import { updateStickyHeights } from "../shared/sticky-heights.interact.ts";
 import { type CommentClosedKind, renderCommentMarker } from "./comment.part.ts";
 
 /** 箇所の行の上端の差がこの値以下なら、同じ行として 1 つのマーカーにまとめる（px） */
@@ -144,6 +145,7 @@ export const attachMarginMarkers = ({
       }
       openerOf({ hidden, content })?.click();
     }
+    updateStickyHeights(mark);
     mark.scrollIntoView({ block: "center" });
     mark.click();
   };

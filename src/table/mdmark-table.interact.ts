@@ -1,3 +1,4 @@
+import { updateStickyHeights } from "../shared/sticky-heights.interact.ts";
 import {
   cellText,
   type MdmarkTableColumn,
@@ -160,6 +161,13 @@ const setFocusTarget = ({
   }
 };
 
+/** 行を押せる表の行へフォーカスを移し、行の全体が、留めた見出し行に隠れずに見える位置までスクロールする */
+const focusTableRow = (row: HTMLTableRowElement): void => {
+  row.focus({ preventScroll: true });
+  updateStickyHeights(row);
+  row.scrollIntoView({ block: "nearest", inline: "nearest" });
+};
+
 /** 編集を終えたセルの行（行を押せない表ではセル）へフォーカスを戻す */
 const focusEdited = ({
   wrapper,
@@ -171,7 +179,7 @@ const focusEdited = ({
   cell: HTMLTableCellElement;
 }): void => {
   if (isPressable(row)) {
-    row.focus();
+    focusTableRow(row);
   } else {
     focusTableCell({ wrapper, cell });
   }
@@ -532,7 +540,7 @@ export const attachTableRows = ({
       event.preventDefault();
       if (next) {
         setFocusRow({ wrapper, target: next });
-        next.focus();
+        focusTableRow(next);
       }
     } else if (event.key === "Enter") {
       event.preventDefault();
@@ -690,8 +698,7 @@ export const focusRowByKey = ({
     return true;
   }
   setFocusRow({ wrapper, target: row });
-  row.scrollIntoView({ block: "nearest", inline: "nearest" });
-  row.focus({ preventScroll: true });
+  focusTableRow(row);
   return true;
 };
 

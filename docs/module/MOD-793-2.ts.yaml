@@ -73,12 +73,12 @@ functions:
       0. 編集中のセルを通知せずに記録した中身へ戻す関数を、`wrapper` をキーにした公開しない `WeakMap` に記録し（`cancelTableEdit` が使用する）、戻り値の関数で削除する。`handlers` の関数は呼ぶたびに呼ぶ側の今の行を参照するものを指定する（本文の行を置き換えても付け直さないため）
       1. 表示している本文の行（`hidden` と `mdmark-table-empty` を除く）の最初の行を `tabindex="0"`、ほかを `-1` にする。並べ替え・絞り込みで `tabindex="0"` の行が隠れたら、表示している最初の行へ移す（`tbody` の `MutationObserver`）。表示している行からは class `is-page-hidden` の行（今のページの外の行）も除き、`MutationObserver` は `hidden` と `class` の変化を受ける。行を押せない表では、行に `tabindex` を付けず、付けた時点と `MutationObserver` の両方で `keepFocusCell` を呼ぶ
       2. `click` は、押した要素が表の中の `button`・`input`・`a`・`select`・`textarea` の中なら何もしない。`mdmark-cell-editable` のセルなら編集を始め、それ以外の本文の行のセルならその行を `tabindex="0"` にして `onRowClick(data-key)` を呼ぶ（行を押せない表では、編集中のセルを確定するのみ）。`行追加` のボタンなら、`addInput` があれば表の下に `renderAddInput` の入力行を開いて行のキーの入力欄へフォーカスを移し、無ければ `onRowAdd()` を呼ぶ
-      3. 行の `keydown` は、↑・↓ で表示している前・次の行を `tabindex="0"` にしてフォーカスを移す（端では動かない）。Enter で `onRowClick`、F2 で行の中の最初の `mdmark-cell-editable` のセルの編集を始める（無ければ何もしない）。どれも `preventDefault` する
+      3. 行の `keydown` は、↑・↓ で表示している前・次の行を `tabindex="0"` にし、内部の関数 `focusTableRow` でフォーカスを移す（端では動かない）。`focusTableRow` は、行の `focus({ preventScroll: true })`・`updateStickyHeights(row)`・`scrollIntoView({ block: "nearest", inline: "nearest" })` を順に呼び、行の全体を、留めた見出し行に隠れない位置に出す。Enter で `onRowClick`、F2 で行の中の最初の `mdmark-cell-editable` のセルの編集を始める（無ければ何もしない）。どれも `preventDefault` する
       3-2. 行を押せない表の編集できるセルの `keydown` は、`cellAfterKey` がセルを返却したら `focusTableCell` でそのセルへ移り、修飾キーの無い Enter・F2 ならそのセルの編集を始める。どちらも `preventDefault` する。セルの中のリンクなどが受けたキーは処理しない
       3-3. 行を押せない表の編集できるセルが、Tab キーで移ったフォーカスの `focusin` を受けた場合のみ、`revealCell` を呼ぶ（Tab キーで入ったセルが、留めた見出し行と列に隠れるのを防ぐ）。Tab キーで移ったかは、`document` の `keydown`（キャプチャ）で Tab キー（Shift+Tab を含む）を受けた時に記録し、`setTimeout` の次のタスクで解除して判定する。`:focus-visible` は、キーで操作した後にスクリプトで移したフォーカスにも該当するため使用しない。ポインターの押下と、行を代入し直した後のフォーカスの復元では、スクロールしない
       4. 編集を始めるときは、ほかのセルを編集していれば確定してから、セルの中身を記録して `renderCellEditor` の HTML に置き換え、入力欄にフォーカスを移して `placeCaret` で入力位置を配置する（押して始めたときは `click` の `clientX`・`clientY` と押した前のセルの文字の位置、F2 のときは位置を指定しない）。入力欄の値は `cellText(valueOf(key, column))`。入力欄の名前の行番号は、行を押せるかによらず、表示している本文の行での位置から求める。行を押せない表では、編集を始めたセルを `setFocusCell` に指定する
-      5. 入力欄の Enter と `focusout`（セルの外へ移るとき）で確定する。値が前の文字と同じなら記録した中身に戻す。違えば `onCellEdit({ key, column: columnKey, oldValue, value })` を呼び、`true` ならセルの `data-value` と文字を入力欄の値にして `renderCell` を呼び、`false` なら記録した中身に戻す。Enter のときは行へフォーカスを戻す（行を押せない表では、編集したセルを `focusTableCell` に指定する）。`focusout` での確定では、フォーカスを戻さない
-      6. 入力欄の Esc は記録した中身に戻して行へフォーカスを戻す（行を押せない表では、編集したセルを `focusTableCell` に指定する）。入力欄の `keydown` は行まで伝えない
+      5. 入力欄の Enter と `focusout`（セルの外へ移るとき）で確定する。値が前の文字と同じなら記録した中身に戻す。違えば `onCellEdit({ key, column: columnKey, oldValue, value })` を呼び、`true` ならセルの `data-value` と文字を入力欄の値にして `renderCell` を呼び、`false` なら記録した中身に戻す。Enter のときは `focusTableRow` で行へフォーカスを戻す（行を押せない表では、編集したセルを `focusTableCell` に指定する）。`focusout` での確定では、フォーカスを戻さない
+      6. 入力欄の Esc は記録した中身に戻して、`focusTableRow` で行へフォーカスを戻す（行を押せない表では、編集したセルを `focusTableCell` に指定する）。入力欄の `keydown` は行まで伝えない
       7. 入力行の「追加」と入力欄の Enter は、行のキーと `fields` の列のキーごとの入力欄の文字で `addInput.onSubmit` を呼ぶ。`error` は入力行を `message` を誤りにした `renderAddInput` で描き直し（入力した値とフォーカスを保つ）、`kept` は誤りを削除して残し、`added` は入力行を除いて「行追加」のボタンを戻す。「キャンセル」と入力行の中の Esc は `onSubmit` を呼ばずに入力行を除き、「行追加」のボタンへフォーカスを戻す
     unit_tests:
       - name: test_attach_table_rows_when_row_clicked
@@ -201,6 +201,12 @@ functions:
         condition: '画面より縦に長い、行を押せない表に、直前のボタンから Tab キーで入る。ページを離れた位置までスクロールしてから、フォーカスを表の外へ移し、同じセルの `focus({ preventScroll: true })` を呼ぶ'
         mock: なし（ブラウザ）
         expected: セルがフォーカスを持ち、`scrollY` が呼ぶ前と同じ
+      - name: test_attach_table_rows_when_row_covered
+        case: 正常
+        summary: 行を押せる表で、↑・↓ キーで移った行と、編集を終えた行を、留めた見出し行に隠さない
+        condition: '`--mdmark-sticky-top` が `40px` で、画面より縦に長く、横にもはみ出す、行を押せる 60 行の表に `attachStickyRows` を付け、`scrollLeft` を 30 にする。30 行目が見出し行のすぐ下に来る位置で、30 行目から ↑ を 5 回、続けて ↓ を 30 回押す。別の行で F2 を押し、行が見出し行に隠れる位置までスクロールしてから Esc を押す'
+        mock: なし（ブラウザ）
+        expected: どの操作の後も、フォーカスを持つ行の上端が見出し行の下端以上、下端が画面の下端以下（差は 1px 以内）で、`scrollLeft` が 30 のまま
     callees:
       - MOD-472-315#functions[renderCellEditor]
       - MOD-793-1#functions[cellText]
@@ -210,6 +216,7 @@ functions:
       - MOD-1074-1#functions[focusTableCell]
       - MOD-1074-1#functions[revealCell]
       - MOD-472-228#functions[columnKeyAt]
+      - MOD-1079-1#functions[updateStickyHeights]
     refs:
       - to: IF-793-1
         item: constraints[行の押下]
@@ -298,7 +305,7 @@ functions:
     container: src/table/mdmark-table.interact.ts
     kind: 関数
     scope: public
-    summary: 本文の行のうち `data-key` が `key` の行を `revealTableRow` でその行のページへ移してから、`tabindex="0"`（ほかを `-1`）にし、画面に入るまでスクロールしてフォーカスを移す。行を押せない表では、ページを移した後に `showTableRow` を呼び、フォーカスを移さない
+    summary: 本文の行のうち `data-key` が `key` の行を `revealTableRow` でその行のページへ移してから、`tabindex="0"`（ほかを `-1`）にし、`focusTableRow` でフォーカスを移し、留めた見出し行に隠れない位置に出す。行を押せない表では、ページを移した後に `showTableRow` を呼び、フォーカスを移さない
     args:
       - name: params
         type: '{ wrapper: HTMLElement; key: string }'
@@ -315,7 +322,7 @@ functions:
     returns:
       type: boolean
       description: フォーカスを移したか（行を押せない表では、行を画面に出したか）。無いキーと絞り込みで隠れた行（`revealTableRow` が `false`）は `false` で何もしない
-    side_effects: '行の `tabindex` を書き換え、`scrollIntoView({ block: "nearest" })` と `focus()` を呼ぶ'
+    side_effects: '行の `tabindex` を書き換え、表の CSS 変数 `--mdmark-table-head-height`・`--mdmark-table-foot-height` を更新し、`focus({ preventScroll: true })` と `scrollIntoView({ block: "nearest", inline: "nearest" })` を呼ぶ'
     unit_tests:
       - name: test_focus_row_by_key
         case: 正常
@@ -341,6 +348,12 @@ functions:
         condition: '`pager` が `pageSize` 2 の、担当の列を編集できる、行を押せない 5 行の表に `attachTables`（`onStateChange` を記録する関数）と `attachTableRows` を付け、表の外のボタンがフォーカスを持つ状態で `T-5`、続けて無いキーの `X` で呼ぶ'
         mock: なし（ブラウザ）
         expected: '`T-5` では戻り値が `true` で `3 / 3` に移り、`T-5` の担当のセルが `tabindex="0"`、`onStateChange` が 1 回。`X` では `false`。フォーカスはボタンのまま'
+      - name: test_focus_row_by_key_when_head_stuck
+        case: 正常
+        summary: 行を押せる表で、上の行へ移っても、留めた見出し行に隠さない
+        condition: 画面より縦に長い、行を押せる 60 行の表に `attachStickyRows` を付け、`T-50`、続けて `T-5`、もう一度 `T-5` で呼ぶ
+        mock: なし（ブラウザ）
+        expected: '`T-5` の行の上端が、見出し行の下端と 1px 以内で一致する。もう一度呼んだ後も `scrollY` が変わらない'
     refs:
       - to: IF-793-1
         item: constraints[行ごとの指定]
@@ -357,6 +370,7 @@ functions:
     callees:
       - MOD-472-228#functions[revealTableRow]
       - MOD-1074-1#functions[showTableRow]
+      - MOD-1079-1#functions[updateStickyHeights]
   - name: placeCaret
     title: 入力位置を配置する
     container: src/table/mdmark-table.interact.ts
@@ -463,4 +477,5 @@ notes:
     | --- | --- | --- | --- |
     | `TableRowAddResult` | 結果・確定・戻り値 | `onCellEdit` の戻り値（`boolean`） | 別に新規作成する。誤り・残す・閉じるの 3 つを分けるため、真偽値では表せない |
     | `keyedRows`・`isPressable`・`isFocusableCell`・`setFocusTarget`・`focusEdited`（内部の関数） | 押せる・pressable・フォーカス・行・セル | `setFocusRow`（内部の関数）・`setFocusCell`・`focusTableCell`（`mdmark-table-cells.interact.ts`） | 別に新規作成する。候補は行かセルの一方のみを対象にし、行を押せるかで対象を選ばない。選んだ後の処理には候補を使用する |
+    | `focusTableRow`（内部の関数） | 行・フォーカス・隠れる・focus・row | `focusTableCell`（`mdmark-table-cells.interact.ts`）・`focusEdited`（内部の関数） | 別に新規作成する。候補は、セルの `tabindex` とピン止めの列を処理するか、編集を終えた後のみを受け持つ。`focusEdited` と `focusRowByKey` は、この関数を使用する |
     | `focusRowByKey` | 行・フォーカス・スクロール・scrollIntoView | `attachTables` の行へのリンクの `revealTarget`（`table.interact.ts`）・`attachTableRows` の ↑↓ の `tabindex` の移動 | 別に新規作成する。`revealTarget` は `#ID` の行を強調し、閉じた表を開き、絞り込みを解除して中央へ移る処理で、隠れた行では何もしない `focusRow` と振る舞いが違う。`tabindex` を移す処理は `attachTableRows` のものを使用する |

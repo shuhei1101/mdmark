@@ -14,6 +14,10 @@ from typing import cast
 
 # mdmark のリポジトリ（バージョンのタグを取る）
 MDMARK_REPO = "https://github.com/shuhei1101/mdmark.git"
+# 追従するバージョンのタグ（`v{X.Y.Z}`）を持つファイル。配布元では空で、配布先へコピーする際に記載される
+VERSION_FILE = Path(__file__).resolve().parent / "追従バージョン.txt"
+# バージョンのタグの書式
+VERSION_TAG = re.compile(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 # npm のパッケージ名と registry の URL
 PACKAGE = "@shuhei_nishikawa/mdmark"
 REGISTRY = f"https://registry.npmjs.org/{PACKAGE}"
@@ -128,6 +132,62 @@ def latest_version() -> str:
         message = "mdmark のバージョンのタグがありません"
         raise RuntimeError(message)
     return ".".join(str(n) for n in max(versions))
+
+
+def parse_tag(tag: str) -> tuple[int, int, int] | None:
+    """`v{X.Y.Z}` のタグを、大小を比べる数の組にする（書式でなければ None）。"""
+    matched = VERSION_TAG.fullmatch(tag)
+    if matched is None:
+        return None
+    return int(matched[1]), int(matched[2]), int(matched[3])
+
+
+def target_version(*, allow_latest: bool) -> str:
+    """追従するバージョン（先頭の v を除く）を返却する。
+
+    ファイルが空の場合は、`allow_latest` が真なら最新のタグのバージョンを返却し、偽なら `RuntimeError`。
+    """
+    if not VERSION_FILE.is_file():
+        message = f"追従するバージョンのファイルがありません: {VERSION_FILE}"
+        raise RuntimeError(message)
+    tag = VERSION_FILE.read_text(encoding="utf-8").strip()
+    # 空（配布元の状態）: 計画を出すときのみ、最新のタグを対象にする
+    if not tag:
+        if allow_latest:
+            return latest_version()
+        message = (
+            f"追従するバージョンが空です。タグ（v{{X.Y.Z}}）を記載してください: {VERSION_FILE}"
+        )
+        raise RuntimeError(message)
+    # タグの書式でない値: 参照の書き換えに使用できない
+    if parse_tag(tag) is None:
+        message = f"追従するバージョンがタグの書式（v{{X.Y.Z}}）ではありません: {tag!r}"
+        raise RuntimeError(message)
+    return tag.removeprefix("v")
+
+
+def tag_exists(version: str) -> bool:
+    """mdmark のリポジトリに、そのバージョンのタグがあるかを返却する。"""
+    return any(line.endswith(f"\trefs/tags/v{version}") for line in list_tags().splitlines())
+
+
+def ensure_not_older(root: Path, version: str) -> None:
+    """追従するバージョンが、配布先の準拠バージョンより前なら `RuntimeError`（準拠バージョンのファイルが無ければ比べない）。"""
+    ini = root / COMPLIANCE_FILE
+    if not ini.exists():
+        return
+    current = ini.read_text(encoding="utf-8").partition("\n")[0].strip()
+    current_parts = parse_tag(current)
+    target_parts = parse_tag(f"v{version}")
+    # 大小を比べられない: 参照を前のバージョンへ戻さないことを確認できない
+    if current_parts is None or target_parts is None:
+        message = (
+            f"{COMPLIANCE_FILE} の 1 行目がタグの書式（v{{X.Y.Z}}）ではありません: {current!r}"
+        )
+        raise RuntimeError(message)
+    if target_parts < current_parts:
+        message = f"追従するバージョン v{version} が、{COMPLIANCE_FILE} の {current} より前です"
+        raise RuntimeError(message)
 
 
 def http_status(url: str) -> tuple[int, bytes]:

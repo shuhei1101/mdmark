@@ -1,10 +1,17 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import {
   addStyles,
   createRoot,
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import {
+  centerGap,
+  createContentRoot,
+  longTableWithDetail,
+  nextFrames,
+} from "../../helpers/long-table.ts";
 
 /** 脚注の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadFootnotes = () =>
@@ -46,6 +53,7 @@ afterEach(() => {
     detach();
   }
   removeRoots();
+  window.scrollTo(0, 0);
   vi.useRealTimers();
 });
 
@@ -504,4 +512,32 @@ test("test_attach_footnotes_when_in_pinned_cell", async () => {
   press("Escape");
   // 検証
   expect(cell.classList.contains("is-tip-open")).toBe(false);
+});
+
+// 一覧から、閉じた行の詳細の中の番号へ戻ると、留めた見出し行を除いた範囲の中央に出す（正常系）
+test("test_attach_footnotes_when_back_to_table", async () => {
+  // 準備
+  const { attachFootnotes } = await loadFootnotes();
+  const { attachSections } = await loadSections();
+  const { attachStickyRows } = await import(
+    "../../../../src/table/table-sticky.interact.ts"
+  );
+  const root = createContentRoot(
+    longTableWithDetail({ detail: "詳細[^a]。", after: "[^a]: 補足" }),
+  );
+  detachers.push(attachSections({ root, sections: false, rowDetails: true }));
+  detachers.push(attachStickyRows(root));
+  detachers.push(attachFootnotes({ root, placement: "top" }));
+  await nextFrames();
+  const detail = defined(root.querySelector("tr.mdmark-row-detail"));
+  expect(detail.hasAttribute("hidden")).toBe(true);
+  // 実行
+  root.querySelector<HTMLElement>(".mdmark-fn-back")?.click();
+  // 検証
+  expect(detail.hasAttribute("hidden")).toBe(false);
+  const link = defined(root.querySelector(".mdmark-fn-link"));
+  await vi.waitFor(() => {
+    expect(window.scrollY).toBeGreaterThan(0);
+    expect(centerGap({ root, target: link })).toBeLessThanOrEqual(1);
+  });
 });

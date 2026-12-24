@@ -1,3 +1,4 @@
+import { updateStickyHeights } from "../shared/sticky-heights.interact.ts";
 import { columnKeyAt, focusTableScroller } from "./table.interact.ts";
 
 /** キーの移動先を決める値 */
@@ -125,16 +126,6 @@ export const cellAfterKey = ({
   return line[line.indexOf(cell) + move.step] ?? cell;
 };
 
-/** 見出し行の高さを、行とセルのスクロールの余白を決める CSS 変数に入れる */
-const setHeadHeight = (wrapper: HTMLElement): void => {
-  const height =
-    wrapper.querySelector("thead")?.getBoundingClientRect().height ?? 0;
-  wrapper.style.setProperty(
-    "--mdmark-table-head-height",
-    `${String(height)}px`,
-  );
-};
-
 /** 行を押せない表のセルの全体が、留めた見出し行とピン止めの列に隠れずに見える位置までスクロールする */
 export const revealCell = ({
   wrapper,
@@ -143,7 +134,7 @@ export const revealCell = ({
   wrapper: HTMLElement;
   cell: HTMLTableCellElement;
 }): void => {
-  setHeadHeight(wrapper);
+  updateStickyHeights(cell);
   cell.scrollIntoView({ block: "nearest", inline: "nearest" });
   const scroller = scrollerOf(wrapper);
   if (!scroller || cell.classList.contains("is-pinned-col")) {
@@ -192,7 +183,7 @@ export const showTableRow = ({
   if (target) {
     setFocusCell({ wrapper, target });
   }
-  setHeadHeight(wrapper);
+  updateStickyHeights(row);
   row.scrollIntoView({ block: "nearest", inline: "nearest" });
 };
 

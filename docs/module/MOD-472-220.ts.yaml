@@ -36,7 +36,7 @@ functions:
       `data-group` を持つものは `loadTabChoice` のタブ名のタブ、無ければ 1 つ目を選ぶ。
       `data-group` を持たないものは、`states` を指定したとき、`partKey`（種類 `tabs`）の鍵の記録の `marker` が今のタブ名の並びの `JSON.stringify` と同じで、記録のタブ名が並びにあればそのタブを選ぶ（それ以外は 1 つ目）。読者が押すかキーで選ぶたびに、その鍵へ `{ name, marker }` を書き込む。
       中身の選び方を `tabPanelSelectors` に登録する。
-      `followHash` が `false` でなければ、付けたときに URL の `#ID`（`rowIdFromHash` で読み込む）が選ばれていない中身の中を指すなら、残したタブ名より先に `revealTabTarget` でそのタブを選んで要素を `scrollIntoView` する。
+      `followHash` が `false` でなければ、付けたときに URL の `#ID`（`rowIdFromHash` で読み込む）が選ばれていない中身の中を指すなら、残したタブ名より先に `revealTabTarget` でそのタブを選び、`updateStickyHeights` で要素を囲む表の高さを更新して、要素を `scrollIntoView` する。
 
       押すと左右の矢印・Home・End で選ぶ。
       `data-group` を持つときは、ページの `document.querySelectorAll(".mdmark-tabs[data-group]")` を `dataset.group === group` で絞った `mdmark-tabs` を、`tabSelectors` から参照した関数で同じタブ名へ切り替え、`saveTabChoice` で残す。
@@ -82,6 +82,7 @@ functions:
       - MOD-472-348#functions[partKey]
       - '#functions[attachTabGroup]'
       - MOD-928-6#functions[ownedElements]
+      - MOD-1079-1#functions[updateStickyHeights]
     unit_tests:
       - name: test_attach_tabs
         case: 正常
@@ -161,6 +162,12 @@ functions:
         condition: 組の無い `macOS`・`Windows` のタブに空の `states` で付けて `Windows` を押し、削除して同じ HTML を描き直した要素に同じ `states` で付ける。別に、タブ名を `macOS`・`Linux` に変えた HTML に同じ `states` で付ける
         mock: localStorage を空にしておく
         expected: 同じ HTML では `Windows` を選び、`states` の鍵が `tabs||0`。タブ名を変えたものは `macOS` を選ぶ。localStorage は書き換わらない
+      - name: test_attach_tabs_when_hash_in_hidden_table
+        case: 正常
+        summary: 選ばれていないタブの中の表の、行の詳細の中の見出しを、留めた見出し行に隠さない
+        condition: 2 つ目のタブに、60 行の表と、その 20 行目の開いた行の詳細の中に `### 手順` を持つ文書で、`location.hash` を `#手順` にする。タブの中身を隠した状態で表に `attachStickyRows` を付け、`src/index.css` を適用してから `attachTabs` を付ける
+        mock: なし（ブラウザ）
+        expected: 2 つ目のタブが選ばれ、見出しの上端が、表の見出し行の下端と 2px 以内で一致する（スクロールの位置と、見出し行を動かす量の、それぞれの px 単位の丸めを含む）
   - name: loadTabChoice
     title: 残したタブ名を読み込む
     container: src/tabs/tabs.interact.ts

@@ -1,0 +1,56 @@
+# lint（commit: cda5fe10）
+$ テスト実行方法の lint 層の全件実行（run_all）
+
+> lint
+> biome check .
+
+tests/unit/src/map/band.browser.test.ts:51:15 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    49 │           step === undefined
+    50 │             ? undefined
+  > 51 │             : steps.findIndex((item) => item === step),
+       │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    52 │         ),
+    53 │       onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     49  49 │             step === undefined
+     50  50 │               ? undefined
+     51     │ - ············:·steps.findIndex((item)·=>·item·===·step),
+         51 │ + ············:·steps.indexOf(step),
+     52  52 │           ),
+     53  53 │         onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1110 files in 1312ms. No fixes applied.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+
+> typecheck
+> tsc --noEmit
+
+
+> mdmark-vscode@0.4.3 typecheck
+> tsc --noEmit
+
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+All checks passed!
+137 files already formatted
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+設計書の検証: 違反なし
+終了コード: 0

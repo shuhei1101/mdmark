@@ -39,13 +39,14 @@ functions:
       1. `renderCommentMarker` を入れる `div.mdmark-comment-margin` を `content` の直後に配置する
       2. 再配置は、`content` の中の `mark.mdmark-comment-mark` ごとに、祖先のうち `hidden` を持ついちばん外側の要素を探す。無ければマーカー、あれば `aria-controls` でその要素の ID を指す開くボタンを基準の要素にし、閉じた中の種類（`[role="tabpanel"]` は `tab`・`.mdmark-row-detail` は `row`・それ以外は `section`）を記録する。開くボタンが無いマーカーは除く
       3. 基準の要素の最初の行の矩形（`getClientRects()[0]`）から、余白の列の上端からの上端と高さを測り、`layoutMarkers` で行ごとにまとめた縦の中ほどを得る。まとめた行ごとに、行の最初のマーカーの文字・箇所の数・`aria-expanded="true"` のマーカーを含むか・閉じた中の種類で `renderCommentMarker` を描き、`top` に縦の中ほどを入れて余白の列の中身を置き換える。置き換える前に余白のマーカーにフォーカスがあれば、同じ順番のマーカー（数が減ったときは最後のマーカー）へフォーカスを戻す
-      4. マーカーの押下（Enter・Space を含む）で、行の最初のマーカーについて、祖先の `hidden` のいちばん外側の要素の開くボタンを押すことを `MAX_OPEN_DEPTH` 回まで繰り返し、マーカーを `scrollIntoView({ block: "center" })` してからマーカーの `click()` を呼ぶ
+      4. マーカーの押下（Enter・Space を含む）で、行の最初のマーカーについて、祖先の `hidden` のいちばん外側の要素の開くボタンを押すことを `MAX_OPEN_DEPTH` 回まで繰り返し、`updateStickyHeights` でマーカーを囲む表の高さを更新し、マーカーを `scrollIntoView({ block: "center" })` してからマーカーの `click()` を呼ぶ
       5. `content` の中の子の増減と、`hidden`・`aria-expanded`・`class` の属性の変化（余白の列の中を除く）と、`content` の親の大きさの変化で、`requestAnimationFrame` で 1 フレームに 1 回にまとめて手順 7 と手順 2〜3 をする。付けた直後にも 1 回する
       6. 削除する関数は、受け取りと予約したフレームを削除し、余白の列を取り除き、`content` の親の `data-comment-margin` を削除する
       7. `matchMedia("print")` が該当しない間だけ、`content` の親の内側の幅（`clientWidth` から左右の `padding` を除いた幅）と `--mdmark-comment-margin-overlay-below` の px を比べ、狭ければ親に `data-comment-margin="overlay"` を付け、そうでなければ削除する。px は、親の中に `position: absolute`・`visibility: hidden`・`inline-size: var(--mdmark-comment-margin-overlay-below)` の要素を一時的に配置して測り、測ったら取り除く
     callees:
       - '#functions[layoutMarkers]'
       - 'MOD-472-163#functions[renderCommentMarker]'
+      - MOD-1079-1#functions[updateStickyHeights]
     unit_tests:
       - name: test_attach_margin_markers
         case: 正常
@@ -89,6 +90,12 @@ functions:
         condition: '`content` の親に `--mdmark-comment-margin-overlay-below: 18rem` を指定し、幅を 360px（左右の余白を除いた内側の幅は 312px）にして付ける'
         mock: なし
         expected: 次のフレームで親が `data-comment-margin` を持たない
+      - name: test_attach_margin_markers_when_mark_in_table
+        case: 正常
+        summary: 閉じた行の詳細の中のマーカーを、留めた見出し行を除いた範囲の中央に出す
+        condition: 集計の行を持たない 60 行の表の 20 行目の、閉じた行の詳細の中の段落にマーカーを付ける。`attachStickyRows` を付け、`src/index.css` を適用し、余白のマーカーを押す
+        mock: なし（ブラウザ）
+        expected: マーカーの縦の中央が、見出し行の下端と画面の下端の中央と 1px 以内で一致する
     refs:
       - to: IF-472-35
         item: constraints[余白のマーカー]

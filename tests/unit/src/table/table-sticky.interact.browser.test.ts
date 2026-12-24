@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import {
   type LayoutSteps,
   runLayoutSteps,
@@ -13,6 +14,11 @@ import {
   removeRoots,
 } from "../../helpers/dom.ts";
 import { countLayouts, runSteps } from "../../helpers/layout-steps.ts";
+import { nextFrames } from "../../helpers/long-table.ts";
+import {
+  addOutsideButton,
+  removeOutsideButtons,
+} from "../../helpers/unpressable-table.ts";
 
 /** 見出し行と集計の行を留める処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
 const loadSticky = (): Promise<typeof TableStickyInteractModule> =>
@@ -116,6 +122,7 @@ afterEach(() => {
   for (const detach of detachers.splice(0)) {
     detach();
   }
+  removeOutsideButtons();
   removeRoots();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -708,4 +715,216 @@ test("test_attach_sticky_rows_steps_when_notification_failed", async () => {
     expect(rangeOf(other)).toBeGreaterThan(before);
   });
   expect(errors).toEqual([error]);
+});
+
+/** 表の集計の行の最初のセルを返却する */
+const footCell = (table: ParentNode): HTMLElement =>
+  elementOf({ value: table.querySelector("tfoot td"), type: HTMLElement });
+
+/** 集計の行のセルの下端と、画面の下端との差 */
+const footGap = (table: ParentNode): number =>
+  Math.abs(
+    footCell(table).getBoundingClientRect().bottom -
+      document.documentElement.clientHeight,
+  );
+
+/** 集計の行のアニメーションの名前の計算値 */
+const footAnimation = (table: ParentNode): string =>
+  getComputedStyle(footCell(table)).animationName;
+
+/** 集計の行を持つ本文 60 行の表を描き、見出し行と集計の行を留める */
+const attachLongTable = async (): Promise<HTMLElement> => {
+  addStyles();
+  const { attachStickyRows } = await loadSticky();
+  const { attachTables } = await loadTables();
+  const { root } = createRoot(longTable(60));
+  detachers.push(attachTables({ root }));
+  detachers.push(attachStickyRows(root));
+  await nextFrames(3);
+  return root;
+};
+
+// 表の高さが変わると、集計の行のアニメーションを作り直して画面の下端に留める（正常系）
+test("test_attach_sticky_rows_when_range_changed", async () => {
+  // 準備
+  const root = await attachLongTable();
+  const hiddenRows = [...root.querySelectorAll<HTMLElement>("tbody tr")].slice(
+    40,
+  );
+  // 実行・検証: 非表示にして再び表示する
+  root.style.display = "none";
+  await nextFrames();
+  const hiddenAnimation = footAnimation(root);
+  root.style.display = "";
+  await nextFrames();
+  expect(footGap(root)).toBeLessThanOrEqual(1);
+  expect(footAnimation(root)).not.toBe(hiddenAnimation);
+  // 実行・検証: 行を隠し、再び表示する
+  for (const hidden of [true, false]) {
+    for (const row of hiddenRows) {
+      row.hidden = hidden;
+    }
+    await nextFrames();
+    expect(footGap(root)).toBeLessThanOrEqual(1);
+  }
+});
+
+// 動ける範囲が変わらなければ、アニメーションを作り直さない（正常系）
+test("test_attach_sticky_rows_when_range_unchanged", async () => {
+  // 準備
+  const root = await attachLongTable();
+  const table = elementOf({
+    value: root.querySelector("table"),
+    type: HTMLTableElement,
+  });
+  const before = footAnimation(root);
+  const height = table.offsetHeight;
+  // 実行
+  root.style.width = `${String(root.offsetWidth - 10)}px`;
+  await nextFrames();
+  // 検証
+  expect(table.offsetHeight).toBe(height);
+  expect(table.style.getPropertyValue("--mdmark-sticky-foot-animation")).toBe(
+    before,
+  );
+  expect(footAnimation(root)).toBe(before);
+});
+
+// 見出し行と集計の行の高さを入れ、大きさの変化に合わせて更新する（正常系）
+test.each([true, false])(
+  "test_attach_sticky_rows_when_heights_set (CSS.supports: %s)",
+  async (supports) => {
+    // 準備
+    addStyles();
+    vi.spyOn(CSS, "supports").mockReturnValue(supports);
+    const { attachStickyRows } = await loadSticky();
+    const root = createRootFromHtml(
+      `<table><thead><tr><th style="white-space: normal">折り返す長さの見出しの文字</th></tr></thead><tbody><tr><td>1</td></tr></tbody><tfoot><tr><td>合計</td></tr></tfoot></table>`,
+    );
+    const table = elementOf({
+      value: root.querySelector("table"),
+      type: HTMLTableElement,
+    });
+    const actual = (): string[] =>
+      ["head", "foot"].map((name) =>
+        table.style.getPropertyValue(`--mdmark-table-${name}-height`),
+      );
+    const expected = (): string[] =>
+      [table.tHead, table.tFoot].map(
+        (section) =>
+          `${String(defined(section).getBoundingClientRect().height)}px`,
+      );
+    root.style.width = "400px";
+    // 実行・検証: 付ける
+    const detach = attachStickyRows(root);
+    const wide = expected();
+    expect(actual()).toEqual(wide);
+    // 実行・検証: 見出しの文字が折り返す幅へ狭める
+    root.style.width = "120px";
+    await nextFrames();
+    expect(expected()).not.toEqual(wide);
+    expect(actual()).toEqual(expected());
+    // 実行・検証: 削除する
+    detach();
+    expect(actual()).toEqual(["", ""]);
+  },
+);
+
+// Tab キーで入力欄へ移った場合のみスクロールする（正常系）
+test("test_attach_sticky_rows_when_tab_to_input", async () => {
+  // 準備
+  const { attachStickyRows } = await loadSticky();
+  const root = createRootFromHtml(
+    `<table><thead><tr><th>名前</th></tr></thead><tbody><tr><td><input><a href="#a">リンク</a></td></tr>${"<tr><td><input></td></tr>".repeat(3)}</tbody></table>`,
+  );
+  const [first, pressed, focused, last] = itemsOf({
+    list: root.querySelectorAll("input"),
+    count: 4,
+  });
+  const detach = attachStickyRows(root);
+  detachers.push(detach);
+  addOutsideButton({ root, place: "before" }).focus();
+  const scrollIntoView = vi
+    .spyOn(Element.prototype, "scrollIntoView")
+    .mockImplementation(() => {});
+  // 実行
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(first);
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(root.querySelector("a"));
+  await userEvent.click(pressed);
+  expect(document.activeElement).toBe(pressed);
+  focused.focus({ preventScroll: true });
+  detach();
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(last);
+  // 検証
+  expect(scrollIntoView.mock.calls).toEqual([
+    [{ block: "nearest", inline: "nearest" }],
+  ]);
+  expect(scrollIntoView.mock.contexts[0]).toBe(first);
+});
+
+/** 集計の行を持つ本文 60 行の、横のスクロールの要素で包まない表の HTML（1 行目の後ろに `detail` の行を配置する） */
+const nestableTable = (detail = ""): string => {
+  const [first = "", ...rest] = Array.from(
+    { length: 60 },
+    (...[, index]) => `<tr><td>${String(index + 1)}</td></tr>`,
+  );
+  return `<table style="overflow: visible"><thead><tr><th>番号</th></tr></thead><tbody>${first}${detail}${rest.join("")}</tbody><tfoot><tr><td>合計</td></tr></tfoot></table>`;
+};
+
+// 外側の表の名前を切り替えた後も、内側の表は自身の名前から切り替えて、集計の行を画面の下端に留める（正常系）
+test("test_attach_sticky_rows_when_nested_range_changed", async () => {
+  // 準備
+  addStyles();
+  const { attachStickyRows } = await loadSticky();
+  const root = createRootFromHtml(
+    nestableTable(
+      `<tr class="mdmark-row-detail"><td>${nestableTable()}</td></tr>`,
+    ),
+  );
+  const [outer, inner] = itemsOf({
+    list: root.querySelectorAll("table"),
+    count: 2,
+  });
+  const names = (): string[] =>
+    [outer, inner].map((table) =>
+      table.style.getPropertyValue("--mdmark-sticky-foot-animation"),
+    );
+  /** 表の本文の行のうち、`from` 行目から後ろを隠す */
+  const hideFrom = ({
+    table,
+    from,
+  }: {
+    table: HTMLTableElement;
+    from: number;
+  }): void => {
+    const rows = [...defined(table.tBodies[0]).rows].filter(
+      (row) => !row.matches(".mdmark-row-detail"),
+    );
+    for (const row of rows.slice(from - 1)) {
+      row.hidden = true;
+    }
+  };
+  // 実行・検証: 付ける
+  const detach = attachStickyRows(root);
+  detachers.push(detach);
+  expect(
+    [outer, inner].map((table) => table.getAttribute("data-mdmark-sticky")),
+  ).toEqual(["timeline", "timeline"]);
+  expect(names()).toEqual(["mdmark-table-foot", "mdmark-table-foot"]);
+  await nextFrames(3);
+  // 実行: 外側、続けて内側の行を隠す
+  hideFrom({ table: outer, from: 41 });
+  await nextFrames();
+  const before = footAnimation(inner);
+  hideFrom({ table: inner, from: 46 });
+  await nextFrames();
+  // 検証
+  expect(footAnimation(inner)).not.toBe(before);
+  expect(footGap(inner)).toBeLessThanOrEqual(1);
+  // 実行・検証: 削除する
+  detach();
+  expect(names()).toEqual(["", ""]);
 });

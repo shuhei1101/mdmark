@@ -3,6 +3,7 @@ import { ownedElements } from "../shared/own-scope.interact.ts";
 import { partKey } from "../shared/part-states.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
 import { findScrollContainer } from "../shared/scroller.interact.ts";
+import { updateStickyHeights } from "../shared/sticky-heights.interact.ts";
 
 // 矢印キーで移る向き
 const ARROW_STEPS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
@@ -409,6 +410,7 @@ export const attachTabs = ({
     : undefined;
   if (target?.closest('[role="tabpanel"][hidden]')) {
     revealTabTarget(target);
+    updateStickyHeights(target);
     target.scrollIntoView();
   }
   return () => {

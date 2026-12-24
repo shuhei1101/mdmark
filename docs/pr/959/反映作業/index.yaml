@@ -13,7 +13,7 @@
   確認方法: "~/.config/ai-monitor/settings.yaml の mdmark の行に distribution があり、MCP reload_settings の戻り値の反映しなかった項目に projects が無い"
   状態: skipped
 mdmark の読み込み先の固定:
-  説明: 配布先のリポジトリで、mdmark の参照（jsDelivr の @develop と gh/shuhei1101/mdmark@ の URL、mdmark.config.yaml の version の develop、github:shuhei1101/mdmark#develop の依存）を、実行時点の mdmark の最新のタグ（v{X.Y.Z}）のバージョンへ書き換え、リポジトリの直下にそのタグを 1 行目に持つ mdmark-version.ini を作る。配布物の URL は jsDelivr の npm（https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{X.Y.Z}/dist/）にし、npm のパッケージが持たない dist/ 以外の URL と GitHub の参照はタグ v{X.Y.Z} にする。npm にそのバージョンが公開されていなければ前提確認で止まる。文の中の参照も書き換えるため、書き換えた後に説明の文が参照と食い違わないかを確認して修正し、確認スクリプトが出した残りの参照（テンプレートの既定値の develop など）を修正する。commit の ID を指す参照と、integrity の値を持つファイルの配布物の URL は書き換えず、確認スクリプトが一覧に出すため、固定のまま残すか、integrity の値と合わせて手作業で修正するかを判断する。書き換えは Git の作業ツリーの変更のため、git restore で戻せる
+  説明: 配布先のリポジトリで、mdmark の参照（jsDelivr の @develop と gh/shuhei1101/mdmark@ の URL、mdmark.config.yaml の version の develop、github:shuhei1101/mdmark#develop の依存）を、追従するバージョン（作業フォルダの 追従バージョン.txt に記載したタグ v{X.Y.Z}）へ書き換え、リポジトリの直下にそのタグを 1 行目に持つ mdmark-version.ini を作る。配布物の URL は jsDelivr の npm（https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{X.Y.Z}/dist/）にし、npm のパッケージが持たない dist/ 以外の URL と GitHub の参照はタグ v{X.Y.Z} にする。追従バージョン.txt は配布元では空で、配布先へのコピーの際に、追従するタグが記載される。空の場合は、実行スクリプトの --dry-run のみ最新のタグで計画を出し、それ以外は止まる。npm にそのバージョンが公開されていない場合と、配布先の mdmark-version.ini より前のバージョンの場合は、前提確認で止まる。文の中の参照も書き換えるため、書き換えた後に説明の文が参照と食い違わないかを確認して修正し、確認スクリプトが出した残りの参照（テンプレートの既定値の develop など）を修正する。commit の ID を指す参照と、integrity の値を持つファイルの配布物の URL は書き換えず、確認スクリプトが一覧に出すため、固定のまま残すか、integrity の値と合わせて手作業で修正するかを判断する。書き換えは Git の作業ツリーの変更のため、git restore で戻せる
   タグ: [配布先, 読み込み先]
   実行者: 配布先
   時期: master へ入った後
@@ -24,7 +24,7 @@ mdmark の読み込み先の固定:
   確認: mdmark の読み込み先の固定/確認.py
   切り戻し: null
   失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
-  確認方法: 配布先のリポジトリの develop で、git grep が mdmark の @develop・#develop・version の develop の参照を返却せず（integrity の値を持つファイルは除く）、mdmark-version.ini の 1 行目が実行時点の mdmark の最新のタグである
+  確認方法: 配布先のリポジトリの develop で、git grep が mdmark の @develop・#develop・version の develop の参照を返却せず（integrity の値を持つファイルは除く）、mdmark-version.ini の 1 行目が 追従バージョン.txt のタグである
   状態: skipped
 公開関数の呼び出しの書き換え:
   説明: 配布先のリポジトリで、mount・mountView・mountComments など mdmark の公開関数を位置引数で呼んでいる箇所を一覧にし、オブジェクト 1 つの引数の呼び出しへ書き換える。実行スクリプトは一覧を出すのみで、呼び出しは実行者が一覧に沿って書き換える

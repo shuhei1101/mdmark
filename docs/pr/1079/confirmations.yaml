@@ -1,0 +1,7 @@
+confirmations:
+  - topic: WebKit で、表の集計の行が最初の 1 フレームのみずれることを、例外として認めてよいか
+    decision: '案 A: 例外として認め、この PR では修正しない（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 67dee8a02e3b0dbc1258d6033a619ddbea791bec
+    thread: https://github.com/shuhei1101/mdmark/pull/1079#discussion_r5045914133
