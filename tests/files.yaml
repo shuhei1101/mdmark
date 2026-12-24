@@ -2956,7 +2956,7 @@ files:
     description: 「表を描いた直後と見える幅が変わったときの、列ごとの中身の幅の測定と列の幅の決定」を確認するブラウザで実行する単体テストで、table-width.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/table/table-width.interact.scrollbar.browser.test.ts
-    description: 「要素の高さに収めた表の、縦のスクロールバーの幅を除いた列の幅の決定」を、幅を占めるスクロールバーを表示したブラウザで確認する単体テストで、table-width.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「要素の高さに収めた表の、縦のスクロールバーの幅を除いた列の幅の決定」を、スクロールバーを表示したブラウザで確認する単体テストで、table-width.interact.ts を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:テーブル, topic:スクロール, topic:幅]
     related:
       - to: src/table/table-width.interact.ts
