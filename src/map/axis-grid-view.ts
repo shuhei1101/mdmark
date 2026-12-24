@@ -463,9 +463,19 @@ const focusSelectorOf = (element: Element | null): string | undefined => {
   const { axisText, axisKey } = element.dataset;
   if (axisText !== undefined && axisKey !== undefined)
     return `[data-axis-text="${CSS.escape(axisText)}"][data-axis-key="${CSS.escape(axisKey)}"]`;
+  return infoSelectorOf(element) ?? itemHitSelectorOf(element);
+};
+
+/** 説明のマーカーを探し直すセレクタ（ほかの要素は undefined） */
+const infoSelectorOf = (element: HTMLElement): string | undefined => {
   const { tipOwner } = element.dataset;
-  if (element.matches(".mdmark-diagram-info") && tipOwner !== undefined)
-    return `.mdmark-diagram-info[data-tip-owner="${CSS.escape(tipOwner)}"]`;
+  return element.matches(".mdmark-diagram-info") && tipOwner !== undefined
+    ? `.mdmark-diagram-info[data-tip-owner="${CSS.escape(tipOwner)}"]`
+    : undefined;
+};
+
+/** 項目の押せる要素を探し直すセレクタ（ほかの要素は undefined） */
+const itemHitSelectorOf = (element: HTMLElement): string | undefined => {
   const item = element.closest<HTMLElement>(".map-axis-item");
   if (!element.matches(".mdmark-diagram-node-hit") || !item) return undefined;
   return `.map-axis-item[data-node="${CSS.escape(item.dataset["node"] ?? "")}"] > .mdmark-diagram-node-hit`;

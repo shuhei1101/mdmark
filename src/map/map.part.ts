@@ -5920,41 +5920,66 @@ const axisGridKeptBranches = ({
   return focus?.branches?.length ? focus.branches : undefined;
 };
 
+/** 説明のマーカーを出さない図で、注記を持つブランチ名のボタンに付ける `id` の属性（ほかは空） */
+const axisGridBranchOwnerId = ({
+  context,
+  branch,
+}: {
+  context: AxisGridContext;
+  branch: string;
+}): string => {
+  const { args, ownerPrefix } = context;
+  return args.hints === false && args.branches?.[branch]?.annotations.length
+    ? ` id="${escapeHtml(noteOwnerId({ prefix: ownerPrefix, elementId: branch }))}"`
+    : "";
+};
+
+/** Git グラフの 1 つのブランチの、ブランチ名のボタンと、説明か注記を持つときの説明のマーカー */
+const renderAxisGridBranch = ({
+  context,
+  lane,
+  dim,
+}: {
+  context: AxisGridContext;
+  lane: AxisGridLayout["lanes"][number];
+  /** 強調しないブランチに加える class（前に空白を付ける。強調するブランチは空） */
+  dim: string;
+}): string => {
+  const { selected, branches } = context.args;
+  const pressed = selected?.kind === "branch" && selected.key === lane.key;
+  const color = colorVar({ name: lane.color });
+  const own = branches?.[lane.key];
+  const text = axisGridText({
+    context,
+    text: { kind: "branch", key: lane.key, label: lane.key },
+    button: true,
+  });
+  const info = axisGridMarker({
+    context,
+    target: {
+      owner: `branch:${lane.key}`,
+      elementId: lane.key,
+      label: lane.key,
+      hint: own?.note,
+      notes: own?.annotations,
+      className: dim,
+    },
+  });
+  return `<div class="map-axis-branch-head" style="left:${String(AXIS_GRID_LAYOUT.margin)}px;top:${String(lane.y - 12)}px${color === undefined ? "" : `;--map-axis-color:${color}`}"><button class="map-axis-branch${text.name}${dim}" type="button"${axisGridBranchOwnerId({ context, branch: lane.key })} data-map-branch="${escapeHtml(lane.key)}" aria-pressed="${String(pressed)}"${text.attributes}>${escapeHtml(toSingleLineLabel(lane.key))}</button>${info}</div>`;
+};
+
 /** Git グラフのブランチ名のボタンと、説明か注記を持つブランチの説明のマーカー */
 const renderAxisGridBranches = (context: AxisGridContext): string => {
-  const { args, ownerPrefix } = context;
-  const kept = axisGridKeptBranches(args);
-  return args.layout.lanes
+  const kept = axisGridKeptBranches(context.args);
+  return context.args.layout.lanes
     .filter((lane) => lane.kind === "branch")
-    .map((lane) => {
-      const pressed =
-        args.selected?.kind === "branch" && args.selected.key === lane.key;
-      const dim =
-        kept !== undefined && !kept.includes(lane.key) ? " map-dim" : "";
-      const color = colorVar({ name: lane.color });
-      const own = args.branches?.[lane.key];
-      const text = axisGridText({
+    .map((lane) =>
+      renderAxisGridBranch({
         context,
-        text: { kind: "branch", key: lane.key, label: lane.key },
-        button: true,
-      });
-      const ownerId =
-        args.hints === false && (own?.annotations.length ?? 0) > 0
-          ? ` id="${escapeHtml(noteOwnerId({ prefix: ownerPrefix, elementId: lane.key }))}"`
-          : "";
-      const info = axisGridMarker({
-        context,
-        target: {
-          owner: `branch:${lane.key}`,
-          elementId: lane.key,
-          label: lane.key,
-          hint: own?.note,
-          notes: own?.annotations,
-          className: dim,
-        },
-      });
-      return `<div class="map-axis-branch-head" style="left:${String(AXIS_GRID_LAYOUT.margin)}px;top:${String(lane.y - 12)}px${color === undefined ? "" : `;--map-axis-color:${color}`}"><button class="map-axis-branch${text.name}${dim}" type="button"${ownerId} data-map-branch="${escapeHtml(lane.key)}" aria-pressed="${String(pressed)}"${text.attributes}>${escapeHtml(toSingleLineLabel(lane.key))}</button>${info}</div>`;
-    })
+        lane,
+        dim: kept === undefined || kept.includes(lane.key) ? "" : " map-dim",
+      }),
+    )
     .join("");
 };
 
