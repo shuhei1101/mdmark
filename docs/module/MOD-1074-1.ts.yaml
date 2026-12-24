@@ -344,6 +344,7 @@ functions:
       - '#functions[focusableCellsOf]'
       - '#functions[setFocusCell]'
       - MOD-472-228#functions[focusTableScroller]
+      - MOD-472-228#functions[columnKeyAt]
     refs:
       - to: IF-793-1
         item: constraints[行を代入し直したときの表示の維持]
@@ -362,7 +363,7 @@ notes:
     | `showTableRow` | 行・画面・show・reveal | `revealTableRow`（`table.interact.ts`） | 別に新規作成する。候補は行のページへ移るのみで、スクロールしない。ページの移動には候補を使用する |
     | `captureCellFocus` | フォーカス・戻す・capture・restore | `focusedRowIn`・`focusReplacedRow`（`table.interact.ts` の内部の関数） | 別に新規作成する。候補は行のキーのみで戻し、行に `tabindex` を付ける |
     | `editableCellsOf`・`scrollerOf`・`focusScroller`・`setHeadHeight`（内部の関数） | 編集できる・scroll・フォーカス・高さ | `focusTableScroller`（`table.interact.ts`） | 別に新規作成する。候補は要素を受けてフォーカスのみを移し、`div.mdmark-table` からの取得と高さの計測を持たない。`focusScroller` は候補を呼ぶ |
-    | `cellKeysOf`（内部の関数） | 列のキー・columnKey・key | `headOf`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は列名も取得し、参照すると 2 つのファイルが互いに参照し合う |
+    | `cellKeysOf`（内部の関数） | 列のキー・columnKey・key | `headOf`（`mdmark-table.interact.ts` の内部の関数）・`columnKeyAt`（`table.interact.ts`） | 列のキーの取得には `columnKeyAt` を使用する。行のキーと列のキーを組にする処理は、別に新規作成する。`headOf` は列名も取得し、参照すると 2 つのファイルが互いに参照し合う |
     | `isSameRow`・`isSameColumn`（内部の関数）、`ARROW_MOVES`・`EDGE_MOVES`（内部の定数） | 矢印・Arrow・Home・End・同じ行 | `onRowKey`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は上下のキーのみを処理する |
     | CSS 変数 `--mdmark-table-head-height` | 見出し行・高さ・head・height | `--mdmark-sticky-head-max`・`--mdmark-sticky-head-shift` | 別に新規作成する。候補は見出し行を動かす量で、高さを表さない |
 tags:

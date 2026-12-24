@@ -1056,6 +1056,36 @@ functions:
         condition: '`tabindex` の無い `div.mdmark-table-scroll` と、`tabindex="0"` の `div.mdmark-table-scroll` で呼ぶ'
         mock: なし（ブラウザ）
         expected: どちらもフォーカスを持ち、`tabindex` は順に `-1`・`0`
+  - name: columnKeyAt
+    title: 見出しの位置から列のキーを返却する
+    container: src/table/table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 最下段の見出しの、今の並びの位置にある列のキーを返却する
+    description: '`data-column-key` が無い見出しは、前後の空白を除いた列名を返却する（`captureTableState` の列のキーと同じ）'
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; position: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+      - name: params.position
+        type: number
+        required: true
+        description: 今の並びの列の位置（0 始まり）
+    returns:
+      type: string
+      description: 列のキー。位置に見出しが無ければ空の文字
+    unit_tests:
+      - name: test_column_key_at
+        case: 正常
+        summary: 最下段の見出しの列のキーを、今の並びの位置で返却する
+        condition: 2 段の見出しを持ち、最下段の 1 列目が `data-column-key="owner"`、2 列目が `data-column-key` の無い並べ替えのボタン `状態 ` の表で、位置 0・1・2 を指定する
+        mock: なし（ブラウザ）
+        expected: 順に `owner`・`状態`・空の文字
 lead: '表の並べ替え・ピン止め・絞り込み・件数・列の表示・集計・コピーの操作を受け持ち、表の操作を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -1118,6 +1148,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `attachTablesSteps`・`restoreTableStateSteps` | 付ける・戻す・工程・steps・まとめる | `attachTables`・`restoreTableState`（このファイル）・`attachZoomSteps`（`zoom.interact.ts`） | 既存を分ける。処理の内容は変えず、工程に区切った処理と、最後まで進める関数に分ける。`attachZoom` と `attachZoomSteps` の分け方に合わせる |
+    | `columnKeyAt` | 列のキー・columnKey・見出し | `keyOf`・`keyedHeads`（このファイルの内部の関数）・`headOf`（`mdmark-table.interact.ts` の内部の関数） | 既存を広げる。見出しから列のキーを取得する処理が 3 か所目になるため、`keyOf` と `keyedHeads` を使用する関数を公開し、ほかの 2 つのファイルから呼ぶ |
     | `currentPageOf` | ページ・page・今のページ | `captureTableState`（このファイル） | 既存を分ける。`captureTableState` のページの読み取りを関数にし、列の幅を測らずにページのみを参照できるようにする |
     | 状態を戻す間にためる並び（内部の `WeakMap`） | ためる・queue・restoring・まとめる | `restoringTables`（このファイル） | 別に新規作成する。`restoringTables` は通知を止めるための集まりで、処理の並びを持たない |
     | `data-colspan`（見出しのセルの、元の列の数の属性） | colSpan・colspan・span・見出し・またぐ | `headColumnsOf`・`bottomHeadCells`・`data-group` | 別に新規作成する。`headColumnsOf` は左端の列の位置のみを持ち、`data-group` は最下段のセルにのみ付く。どちらも、`colspan` を減らした後の元の列の数を持たない。`renderTable` が列を隠して描いた見出しにも操作を付けるため、モジュールの記録でなく属性で持つ |

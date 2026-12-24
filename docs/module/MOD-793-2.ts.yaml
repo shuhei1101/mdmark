@@ -209,6 +209,7 @@ functions:
       - MOD-1074-1#functions[cellAfterKey]
       - MOD-1074-1#functions[focusTableCell]
       - MOD-1074-1#functions[revealCell]
+      - MOD-472-228#functions[columnKeyAt]
     refs:
       - to: IF-793-1
         item: constraints[行の押下]
