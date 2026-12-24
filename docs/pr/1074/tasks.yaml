@@ -79,8 +79,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T09:03:27.765583+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: ガイド『表をカスタム要素で使用する』『ビューとコメントを使用する』と用語集の修正、`npm run docs:reference` での docs/guide/API.mark.md の再生成
+    updated_by: planner
+    updated_at: '2026-12-24T09:14:30.939656+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装
