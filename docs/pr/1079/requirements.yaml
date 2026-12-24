@@ -1,0 +1,68 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: changed
+    detail: 閉じた表を開く・列の絞り込みと解除・タブの切り替えの直後から、集計の行が正しい位置に見えることと、表の中のリンクへキーで戻った場合に見出し行に隠れないことを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: 上下のキー・行の指定・編集の終了で移った行の全体が、見出し行に隠れずに見えることを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-80.yaml
+    impact: changed
+    detail: 表の中のコメントの箇所へ移った場合に、箇所が見出し行に隠れずに見えることを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: changed
+    detail: 行の詳細の中の見出しへ移った場合に、見出しが外側の表の見出し行に隠れずに見えることを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-21.yaml
+    impact: run_only
+    detail: セクションと行の詳細の開閉が、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-25.yaml
+    impact: run_only
+    detail: 見出し行を留める位置を変えたテーマの表示を、今の期待値のまま確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: スクロールした後の印刷で、見出し行と集計の行が元の位置に出ることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描く流れが、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: アプリの一覧を探して編集する流れが、今の期待値のまま動くことを確認する
+    depends_on: []
+docs:
+  - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
+    new: false
+    change: '`focusRow(key)` と上下のキーで移った行が、上端に留めた見出し行に隠れない位置までスクロールすることを追加する'
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に `npm run docs:reference` で再生成する（差分がある場合）
+    status: todo
+scope_out:
+  - item: 余白のマーカー・脚注・行へのリンクからの移動
+    reason: 移動先を画面の中央に出すため、留めた見出し行に隠れない
+    plan: none
+  - item: 反映作業『公開関数の呼び出しの書き換え』のスクリプトの変更
+    reason: 配布元のバージョンを参照しないため
+    plan: none
+  - item: v0.17.1 への追従 Issue への、修正後のスクリプトの再案内
+    reason: AI Monitor のフェーズ『Issue受付』に、`追従バージョン.txt` が無い場合に作成して固定する手順があるため
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で PR ごとの行として記載するため
+    plan: none
