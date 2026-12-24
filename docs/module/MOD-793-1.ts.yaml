@@ -717,6 +717,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `isRowPressable`（内部の関数） | 押せる・pressable・enabled・機能 | `featuresOf`（内部の関数） | 別に新規作成する。候補は表の部品の機能の名前の並びを返却し、行の押下は機能の名前に含めない |
     | `MdmarkTableAddFeature` | add・機能・features | `MdmarkTableFeatures` の値 `{ enabled?: boolean }` | 既存を広げる。`features.add` の値の型だけを `enabled` に `keyTitle`・`validateKey` を加えた型にする |
     | `MdmarkTableRowProcessing`（型。`dist/index.d.ts` から公開しない） | 処理・担当・element・app | 無し | 別に新規作成する。`element`・`app` の値の組を、要素のプロパティと `toTableOptions`・`attachTables` の引数で共通に使用する |
     | `MdmarkTableValidateKey` | validate・検査・関数の型 | `MdmarkTableColumn` の `render` | 別に新規作成する。引数と戻り値が違う |

@@ -88,7 +88,7 @@ functions:
       1. `focusableCellsOf` に `tabindex="0"` のセルがあれば何もしない
       2. `document.activeElement` を含む、行を押せない表の編集できるセルを記録する。ブラウザが隠れた要素のフォーカスを解除する前に実行するため、`attachTableRows` の `MutationObserver` から呼ぶ
       3. `focusableCellsOf` の最初のセルを、2 のセルがあれば `focusTableCell`、無ければ `setFocusCell` に指定する
-      4. 表示している編集できるセルが無く、2 のセルがあれば `focusTableScroller` を呼ぶ
+      4. 表示している編集できるセルが無ければ、隠れた編集できるセルを全て `tabindex="-1"` にし、2 のセルがあれば `focusTableScroller` を呼ぶ
     unit_tests:
       - name: test_keep_focus_cell_when_hidden
         case: 正常
@@ -99,7 +99,7 @@ functions:
       - name: test_keep_focus_cell_when_none
         case: 正常
         summary: 表示している編集できるセルが無ければ、表のスクロールする要素へフォーカスを移す
-        condition: 1 行目の担当のセルがフォーカスを持つ状態で、担当の列の全てのセルに `hidden` を付けて呼ぶ
+        condition: 1 行目の担当のセルがフォーカスを持つ状態で、担当の列の全てのセルに `is-narrow-hidden` を付けて呼ぶ（フォーカスを持つセル自体に `hidden` を付けると、Chromium がその時点でフォーカスを解除する）
         mock: なし（ブラウザ）
         expected: '`div.mdmark-table-scroll` がフォーカスを持つ'
       - name: test_keep_focus_cell_when_shown
@@ -361,6 +361,9 @@ notes:
     | `focusTableCell` | フォーカス・focus | `focusRowByKey` | 別に新規作成する。候補は行のキーで行を探してページを移す処理を持つ |
     | `showTableRow` | 行・画面・show・reveal | `revealTableRow`（`table.interact.ts`） | 別に新規作成する。候補は行のページへ移るのみで、スクロールしない。ページの移動には候補を使用する |
     | `captureCellFocus` | フォーカス・戻す・capture・restore | `focusedRowIn`・`focusReplacedRow`（`table.interact.ts` の内部の関数） | 別に新規作成する。候補は行のキーのみで戻し、行に `tabindex` を付ける |
+    | `editableCellsOf`・`scrollerOf`・`focusScroller`・`setHeadHeight`（内部の関数） | 編集できる・scroll・フォーカス・高さ | `focusTableScroller`（`table.interact.ts`） | 別に新規作成する。候補は要素を受けてフォーカスのみを移し、`div.mdmark-table` からの取得と高さの計測を持たない。`focusScroller` は候補を呼ぶ |
+    | `cellKeysOf`（内部の関数） | 列のキー・columnKey・key | `headOf`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は列名も取得し、参照すると 2 つのファイルが互いに参照し合う |
+    | `isSameRow`・`isSameColumn`（内部の関数）、`ARROW_MOVES`・`EDGE_MOVES`（内部の定数） | 矢印・Arrow・Home・End・同じ行 | `onRowKey`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は上下のキーのみを処理する |
     | CSS 変数 `--mdmark-table-head-height` | 見出し行・高さ・head・height | `--mdmark-sticky-head-max`・`--mdmark-sticky-head-shift` | 別に新規作成する。候補は見出し行を動かす量で、高さを表さない |
 tags:
   - name: topic:表
