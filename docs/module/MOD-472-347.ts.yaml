@@ -25,6 +25,11 @@ constants:
         item: constraints[はみ出す表のメニューのボタンの場所]
         type: requires
         when: 定数 `TABLE_MENU_SPACE` を変える場合に、インターフェース定義『文書を描く』の制約「はみ出す表のメニューのボタンの場所」の幅と一致するかを確認する。
+  - name: MENU_SPACE_ATTRIBUTE
+    title: 表のメニューのボタンの場所を取る表の囲みの属性名
+    container: src/table/table-width.interact.ts
+    summary: 表のメニューのボタンの場所を取っている表の囲みに付ける属性名。`src/table/table.interact.ts` がボタンの位置を決める際にも参照する
+    value: data-menu-space
 functions:
   - name: measureColumns
     title: 列の中身の幅を測る
@@ -408,6 +413,7 @@ notes:
     | `controlTextsOf`・`cellMeasureOf`（内部の関数） | input・select・測る・幅 | 行の分け方（`removeHiddenText` と改行で分ける処理） | 別に新規作成する。今の処理はセルの文字を測り、入力欄の値と `select` の選択肢の文字を持たない。入力欄の列だけ文字を取り出して、同じ計測用の要素で測る |
     | 場所の有無の決定（内部の関数）と `menuColumn`・`menuSpaceFixed` | 場所・余白・はみ出す・menu・overflow | `table.interact.ts` の `placeMenuSpace`（余白の列の付け直し）・`isOverflowing`（描いた幅でのはみ出しの判定）、`fittingBounds`（ボタンを除いた幅の判定） | `placeMenuSpace` はこのファイルへ移す。余白が列の幅の計算に入り、はみ出しの判定と書き込みを同じ工程にするため。`isOverflowing` は場所を取った後の幅で判定するため使用しない。はみ出しの計算は `distributeColumnWidths` を使用する |
     | 定数 `TABLE_MENU_SPACE` | 32・幅・menu | CSS のボタンの幅 24px | 別に新規作成する。24px は見出しに重ねる場合の押せる幅で、場所の幅と意味が違う |
+    | 定数 `MENU_SPACE_ATTRIBUTE` | 属性・attribute・menu-space | `AUTO_WIDTH_ATTRIBUTE`（このファイル。幅を決めた表に付ける属性） | 別に新規作成する。示す状態が違う。書き込みと位置の計測の 2 つのファイルが同じ名前を使用するため、定数にして公開する |
   表のメニューのボタンの場所: |-
     `menuColumn` が列（ボタンの列）を返却する表は、列の幅を決める工程で場所の有無も決める。
     「余白」は、見出しのセルの `mdmark-th-menu-space` の有無による右の余白の差で、付ける際に全ての見出しのセルで取得する。
