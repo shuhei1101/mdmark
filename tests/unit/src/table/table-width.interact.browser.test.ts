@@ -2185,98 +2185,112 @@ test("test_attach_auto_column_widths_when_menu_detached", async () => {
   }
 });
 
+/** 表の 1 行 */
+const rowLine = (cells: string[]): string => `| ${cells.join(" | ")} |`;
+
+/** 列の値を指定した、折りたたむか折りたたまない表 */
+const collapseTable = ({
+  values,
+  open,
+}: {
+  values: string[];
+  open?: boolean;
+}): string =>
+  [
+    `<!-- table: ${JSON.stringify({
+      kind: "data",
+      ...(open === undefined ? {} : { collapse: { open } }),
+    })} -->`,
+    "",
+    rowLine(values.map((...[, index]) => `列 ${String(index + 1)}`)),
+    rowLine(values.map(() => "---")),
+    rowLine(values),
+    "",
+    "<!-- /table -->",
+    "",
+  ].join("\n");
+
+/** はみ出す表は見える幅が内側の幅（ボタンの場所を除く）と一致し、収まる表は横にスクロールしない */
+const expectVisibleWidth = ({
+  scroller,
+  overflows,
+  inner,
+  menu,
+}: {
+  scroller: HTMLElement;
+  overflows: boolean;
+  inner: number;
+  menu: boolean;
+}): void => {
+  if (!overflows) {
+    expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
+    return;
+  }
+  expect(
+    Math.abs(inner - (menu ? MENU_SPACE : 0) - scroller.clientWidth),
+  ).toBeLessThanOrEqual(1);
+};
+
 // 折りたたむ表は、折りたたみの枠線と余白を除いた幅で列の幅と場所を決める（正常系）
 test("test_attach_auto_column_widths_when_collapse", async () => {
-  const line = (cells: string[]): string => `| ${cells.join(" | ")} |`;
-  /** 列の値を指定した、折りたたむか折りたたまない表 */
-  const tableOf = ({
-    values,
-    open,
-  }: {
-    values: string[];
-    open?: boolean;
-  }): string =>
-    [
-      `<!-- table: ${JSON.stringify({
-        kind: "data",
-        ...(open === undefined ? {} : { collapse: { open } }),
-      })} -->`,
-      "",
-      line(values.map((...[, index]) => `列 ${String(index + 1)}`)),
-      line(values.map(() => "---")),
-      line(values),
-      "",
-      "<!-- /table -->",
-      "",
-    ].join("\n");
   const samples = [
     { values: Array.from({ length: 12 }, () => "ab"), overflows: true },
     { values: ["ab", "cd"], overflows: false },
     { values: ["ab", wide(120)], overflows: false },
   ];
-  for (const { values, overflows } of samples) {
-    for (const menu of [true, false]) {
-      // 準備
-      const onApply = vi.fn();
-      const onDecided = vi.fn();
-      const width = () => 600;
-      const opened = await attachMenu({
-        markdown: tableOf({ values, open: true }),
-        width,
-        menu,
-      });
-      const closed = await attachMenu({
-        markdown: tableOf({ values, open: false }),
-        width,
-        menu,
-        onApply,
-        onDecided,
-      });
-      const details = defined(
-        closed.wrapper.querySelector<HTMLDetailsElement>(
-          ":scope > details.mdmark-table-details",
-        ),
-      );
-      const inner = 600 - horizontalInset(details);
-      const plain = await attachMenu({
-        markdown: tableOf({ values }),
-        width: () => inner,
-        menu,
-      });
-      await nextFrames();
-      const widthsOf = ({ headCells }: { headCells: HTMLElement[] }) =>
-        headCells.map(autoWidthOf);
-      const before = widthsOf(closed);
-      onApply.mockClear();
-      onDecided.mockClear();
-      // 実行
-      details.open = true;
-      await vi.waitFor(() => {
-        expect(onDecided).toHaveBeenCalledTimes(1);
-      });
-      await nextFrames();
-      // 検証
-      expect(onApply).toHaveBeenCalledTimes(1);
+  for (const { values, overflows, menu } of samples.flatMap((sample) =>
+    [true, false].map((shown) => ({ ...sample, menu: shown })),
+  )) {
+    // 準備
+    const onApply = vi.fn();
+    const onDecided = vi.fn();
+    const width = () => 600;
+    const opened = await attachMenu({
+      markdown: collapseTable({ values, open: true }),
+      width,
+      menu,
+    });
+    const closed = await attachMenu({
+      markdown: collapseTable({ values, open: false }),
+      width,
+      menu,
+      onApply,
+      onDecided,
+    });
+    const details = defined(
+      closed.wrapper.querySelector<HTMLDetailsElement>(
+        ":scope > details.mdmark-table-details",
+      ),
+    );
+    const inner = 600 - horizontalInset(details);
+    const plain = await attachMenu({
+      markdown: collapseTable({ values }),
+      width: () => inner,
+      menu,
+    });
+    await nextFrames();
+    const widthsOf = ({ headCells }: { headCells: HTMLElement[] }) =>
+      headCells.map(autoWidthOf);
+    const before = widthsOf(closed);
+    onApply.mockClear();
+    onDecided.mockClear();
+    // 実行
+    details.open = true;
+    await vi.waitFor(() => {
       expect(onDecided).toHaveBeenCalledTimes(1);
-      expect(widthsOf(closed)).toEqual(before);
-      expect(widthsOf(opened)).toEqual(before);
-      widthsOf(plain).forEach((...[expected, index]) => {
-        expect(Math.abs((before[index] ?? 0) - expected)).toBeLessThanOrEqual(
-          1,
-        );
-      });
-      for (const { scroller, spaced } of [opened, closed]) {
-        expect(spaced()).toBe(menu && overflows);
-        if (overflows) {
-          expect(
-            Math.abs(inner - (menu ? MENU_SPACE : 0) - scroller.clientWidth),
-          ).toBeLessThanOrEqual(1);
-        } else {
-          expect(scroller.scrollWidth).toBeLessThanOrEqual(
-            scroller.clientWidth,
-          );
-        }
-      }
+    });
+    await nextFrames();
+    // 検証
+    expect(onApply).toHaveBeenCalledTimes(1);
+    expect(onDecided).toHaveBeenCalledTimes(1);
+    expect(widthsOf(closed)).toEqual(before);
+    expect(widthsOf(opened)).toEqual(before);
+    widthsOf(plain).forEach((...[expected, index]) => {
+      expect(Math.abs((before[index] ?? 0) - expected)).toBeLessThanOrEqual(1);
+    });
+    for (const { scroller, spaced } of [opened, closed]) {
+      expect(spaced()).toBe(menu && overflows);
+      expectVisibleWidth({ scroller, overflows, inner, menu });
     }
   }
 });

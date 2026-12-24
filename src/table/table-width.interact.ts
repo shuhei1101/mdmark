@@ -509,6 +509,15 @@ type TableSpace = { inner: number; border: number };
 /** 表のメニューのボタンの余白を取る列の位置と、余白の幅（px） */
 type MenuTarget = { column: number; width: number };
 
+/** 列の幅の計算と書き込みに使用する、測った値 */
+type PlanInputs = {
+  space: TableSpace;
+  columns: ColumnMeasure[];
+  menu: MenuTarget | undefined;
+  /** つまみで変えた列の、元の列の位置ごとの幅（px） */
+  resized: Map<number, number>;
+};
+
 /** 列の幅の計算の結果 */
 type WidthPlan = {
   /** 表のメニューのボタンの場所を取った幅で計算したか */
@@ -802,7 +811,33 @@ export const attachAutoColumnWidths = function* ({
     );
   };
 
-  /** 表のメニューのボタンの場所の有無を囲みに、余白を見出しのセルに入れる。つまみで変えた列は、余白が変わっても外側の幅を保つ */
+  /** 見出しのセルに表のメニューのボタンの余白を付けるか外し、見出しの中身が収まる幅に余白を加える。つまみで変えた列は、余白が変わっても外側の幅を保つ */
+  const writeMenuPadding = ({
+    column,
+    head,
+    padded,
+  }: {
+    column: number;
+    head: HTMLTableCellElement;
+    padded: boolean;
+  }): void => {
+    const padding = menuPaddings[column] ?? 0;
+    if (head.classList.contains(MENU_PADDING_CLASS) !== padded) {
+      head.classList.toggle(MENU_PADDING_CLASS, padded);
+      if (isResized(column)) {
+        growInlineWidth({ head, delta: padded ? -padding : padding });
+      }
+    }
+    const headMin = headMins.get(column);
+    if (headMin !== undefined) {
+      head.style.setProperty(
+        HEAD_WIDTH_VARIABLE,
+        `${String(headMin + (padded ? padding : 0))}px`,
+      );
+    }
+  };
+
+  /** 表のメニューのボタンの場所の有無を囲みに、余白を見出しのセルに入れる */
   const writeMenuSpace = ({
     menu,
     reserved,
@@ -812,21 +847,11 @@ export const attachAutoColumnWidths = function* ({
   }): void => {
     wrapper.toggleAttribute(MENU_SPACE_ATTRIBUTE, reserved);
     for (const [column, head] of headCells.entries()) {
-      const padded = !reserved && column === menu.column;
-      const padding = menuPaddings[column] ?? 0;
-      if (head.classList.contains(MENU_PADDING_CLASS) !== padded) {
-        head.classList.toggle(MENU_PADDING_CLASS, padded);
-        if (isResized(column)) {
-          growInlineWidth({ head, delta: padded ? -padding : padding });
-        }
-      }
-      const headMin = headMins.get(column);
-      if (headMin !== undefined) {
-        head.style.setProperty(
-          HEAD_WIDTH_VARIABLE,
-          `${String(headMin + (padded ? padding : 0))}px`,
-        );
-      }
+      writeMenuPadding({
+        column,
+        head,
+        padded: !reserved && column === menu.column,
+      });
     }
   };
 
@@ -1039,6 +1064,47 @@ export const attachAutoColumnWidths = function* ({
       }),
     );
 
+  /** 計算した列の幅を入れ、表のメニューのボタンの場所の有無を決めて、表の幅を入れる */
+  const writePlan = ({
+    used,
+    ...args
+  }: PlanInputs & { plain: WidthPlan; used: WidthPlan }): void => {
+    const { columns, menu, resized } = args;
+    commitPlan({ columns, plan: used });
+    if (menu) {
+      settleMenuSpace({ ...args, menu });
+    }
+    writeTotal(resized);
+  };
+
+  /** 入れた幅より広く描かれた列を、描かれた幅を最小の幅にして分け直す。場所を取らない表がこの計算で初めてはみ出したときは、場所を取る幅で計算し直す */
+  const redistributeWidened = ({
+    drawn,
+    reserved,
+    ...inputs
+  }: PlanInputs & { drawn: Map<number, number>; reserved: boolean }): void => {
+    const { columns, menu, resized } = inputs;
+    const padded = paddedTarget();
+    const bareDrawn = new Map(
+      [...drawn].map(([column, width]): [number, number] => [
+        column,
+        width - (column === padded?.column ? padded.width : 0),
+      ]),
+    );
+    const next = planOf({
+      ...inputs,
+      reserved,
+      drawn: reserved ? bareDrawn : drawn,
+    });
+    if (menu && !reserved && next.overflow) {
+      const used = planOf({ ...inputs, reserved: true, drawn: bareDrawn });
+      writePlan({ ...inputs, plain: next, used });
+    } else {
+      writeWidths({ columns, plan: next });
+      writeTotal(resized);
+    }
+  };
+
   /** 表示している列を測った値で列の幅を決めて入れる。入れた幅より広く描かれた列（見出しのボタンの幅など）は、描かれた幅を最小の幅にして分け直す。表のメニューのボタンの場所は、場所を取らない幅で計算した表がはみ出すかで、列の幅と一緒に決める */
   const applySteps = function* (): LayoutSteps<void> {
     yield "read";
@@ -1054,58 +1120,17 @@ export const attachAutoColumnWidths = function* ({
     const resized = measureResized();
     const columns = yield* shownMeasures();
     yield "write";
-    /** 場所を取らない計算と、はみ出すときの場所を取る計算 */
-    const plansOf = (drawn?: Map<number, number>) => {
-      const plain = planOf({ space, columns, menu, reserved: false, drawn });
-      return {
-        plain,
-        used:
-          menu && plain.overflow
-            ? planOf({ space, columns, menu, reserved: true, drawn })
-            : plain,
-      };
-    };
-    const { plain, used } = plansOf();
+    const inputs = { space, columns, menu, resized };
+    const plain = planOf({ ...inputs, reserved: false });
+    const used =
+      menu && plain.overflow ? planOf({ ...inputs, reserved: true }) : plain;
     table.setAttribute(AUTO_WIDTH_ATTRIBUTE, "");
-    commitPlan({ columns, plan: used });
-    if (menu) {
-      settleMenuSpace({ space, columns, menu, plain, resized });
-    }
-    writeTotal(resized);
+    writePlan({ ...inputs, plain, used });
     yield "read";
     const drawn = measureWidened();
     if (drawn.size > 0) {
       yield "write";
-      const padded = paddedTarget();
-      const bareDrawn = new Map(
-        [...drawn].map(([column, width]): [number, number] => [
-          column,
-          width - (column === padded?.column ? padded.width : 0),
-        ]),
-      );
-      const next = planOf({
-        space,
-        columns,
-        menu,
-        reserved: used.reserved,
-        drawn: used.reserved ? bareDrawn : drawn,
-      });
-      if (menu && !used.reserved && next.overflow) {
-        commitPlan({
-          columns,
-          plan: planOf({
-            space,
-            columns,
-            menu,
-            reserved: true,
-            drawn: bareDrawn,
-          }),
-        });
-        settleMenuSpace({ space, columns, menu, plain: next, resized });
-      } else {
-        writeWidths({ columns, plan: next });
-      }
-      writeTotal(resized);
+      redistributeWidened({ ...inputs, drawn, reserved: used.reserved });
     }
     lastWidth = space.inner;
     if (onApply) {

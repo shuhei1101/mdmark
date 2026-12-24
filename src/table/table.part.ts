@@ -3812,6 +3812,26 @@ const takesMenuSpace = ({
 }: Pick<TableOptions, "menuSpace" | "overflow">): boolean =>
   menuSpace ?? overflow ?? false;
 
+/** 表のメニューのボタンの場所を取る表の囲みに付ける属性（ほかの表は空） */
+const menuSpaceAttribute = ({
+  features,
+  totals,
+  rawCsv,
+  menuSpace,
+  overflow,
+}: Pick<
+  TableOptions,
+  "features" | "totals" | "rawCsv" | "menuSpace" | "overflow"
+>): string =>
+  takesMenuSpace({ menuSpace, overflow }) &&
+  hasTableMenu({
+    features,
+    totals: totals?.map((total) => total.calc),
+    raw: rawCsv !== undefined,
+  })
+    ? " data-menu-space"
+    : "";
+
 /** 機能に付く属性（絞り込み・隠す列・集計・ピン止め・留めない列）を返却する */
 const featureAttributes = ({
   features,
@@ -3895,12 +3915,6 @@ const featureAttributes = ({
   arrayValues,
 }: TableOptions): string => {
   const has = (feature: string): boolean => features.includes(feature);
-  const reserved =
-    hasTableMenu({
-      features,
-      totals: totals?.map((total) => total.calc),
-      raw: rawCsv !== undefined,
-    }) && takesMenuSpace({ menuSpace, overflow });
   const filters = has("filter") ? (filtersOption ?? []) : [];
   const hide = has("columns") ? (hideOption ?? []) : [];
   const pin =
@@ -4002,7 +4016,7 @@ const featureAttributes = ({
         arrayValues,
       }).map((total) => `${String(total.column)}:${total.calc}`),
     },
-  )}${pin}${unpin}${sortOrderAttribute({ features, filters: filtersOption, hide: hideOption, pin: pinOption, unpin: unpinOption, arrayColumns, kind, columns, rows, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, id, highlight, rowColors, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayValues })}${reserved ? " data-menu-space" : ""}`;
+  )}${pin}${unpin}${sortOrderAttribute({ features, filters: filtersOption, hide: hideOption, pin: pinOption, unpin: unpinOption, arrayColumns, kind, columns, rows, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, id, highlight, rowColors, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayValues })}${menuSpaceAttribute({ features, totals, rawCsv, menuSpace, overflow })}`;
 };
 
 /** 列に付く属性（真偽値の列・キーの列・結合する列・長い列・並べ替えない列・幅の範囲）を返却する */

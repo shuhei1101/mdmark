@@ -6471,11 +6471,13 @@ test("test_place_table_menu_button", async () => {
     const top = wrapper.getBoundingClientRect().top;
     const scroller = find(".mdmark-table-scroll").getBoundingClientRect();
     expect(
-      Math.abs(Number.parseFloat(variable("top")) - (head.top - top)),
+      Math.abs(Number.parseFloat(variable("top")) - (scroller.top - top)),
     ).toBeLessThanOrEqual(1);
     expect(
-      Math.abs(Number.parseFloat(variable("height")) - head.height),
-    ).toBeLessThanOrEqual(1);
+      Math.abs(
+        Number.parseFloat(variable("height")) - (head.bottom - scroller.top),
+      ),
+    ).toBeLessThanOrEqual(0.5);
     const outside =
       wrapper.getBoundingClientRect().right - (scroller.right + 32);
     expect(

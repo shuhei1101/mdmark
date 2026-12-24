@@ -2593,9 +2593,16 @@
 
       > .mdmark-table-scroll:not([hidden]),
       > .mdmark-table-details > .mdmark-table-scroll:not([hidden]) {
-        justify-self: start;
-        width: calc(100% - 32px);
         border-start-end-radius: 0;
+
+        @media not print {
+          justify-self: start;
+          width: calc(100% - 32px);
+        }
+
+        > table {
+          border-start-end-radius: 0;
+        }
       }
 
       > button.mdmark-table-menu,
@@ -5564,6 +5571,14 @@
     .mdmark-notes .mdmark-fn-item::before {
       color: var(--mdmark-color-annotation-ref);
       content: "※" counter(mdmark-fn);
+    }
+
+    /* 図のツールチップのまとめた線の説明: 元の線を 1 行ずつ並べる */
+    .mdmark-diagram-tip
+      > .mdmark-term-tip-section:first-child
+      > .mdmark-term-tip-heading:not(.mdmark-note-tip-heading)
+      + .mdmark-term-tip-meaning {
+      white-space: pre-line;
     }
 
     /* 図のツールチップの説明と注記の区分の間: 線で分ける */

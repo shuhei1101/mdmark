@@ -1244,7 +1244,7 @@ type MenuButtonPlace = {
   height: number | undefined;
 };
 
-/** 表のメニューのボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を測る。場所を取っている表では、見出し行の上端と場所の右端に合わせ、見出し行の高さにする。ボタンや表が無ければ `undefined` */
+/** 表のメニューのボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を測る。場所を取っている表では、表の上端と場所の右端に合わせ、表の上の枠線から見出し行の下端までの高さにする。ボタンや表が無ければ `undefined` */
 const measureMenuButton = (
   wrapper: HTMLElement,
 ): MenuButtonPlace | undefined => {
@@ -1267,9 +1267,10 @@ const measureMenuButton = (
   if (wrapper.hasAttribute(MENU_SPACE_ATTRIBUTE)) {
     const right = scroller.offsetLeft + scroller.offsetWidth + TABLE_MENU_SPACE;
     return {
+      // 表の上の枠線から見出し行の下端までに合わせ、枠線と見出し行の下線をボタンへ続ける
       top: headTop,
       end: Math.max(0, wrapper.clientWidth - right),
-      height: headHeight,
+      height: table.clientTop + headHeight,
     };
   }
   const right =
