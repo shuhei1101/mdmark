@@ -18,8 +18,7 @@ export const twoFrames = async () => { await frame(); return frame(); };
 const LOREM = "荷物の中身を確認し、同じ商品が以前にも届いていたことを思い出す。部屋の奥には日用品の箱が積まれていて、置く場所はもう残っていない。";
 const table = (rows) => ["| 項目 | 値 |", "| --- | --- |", ...Array.from({ length: rows }, (_, i) => `| 項目 ${i + 1} | ${LOREM.repeat(1 + (i % 3))} |`)].join("\n");
 
-const buildMarkdown = ({ condition, token }) => {
-  const size = condition === 7 ? "small" : "full";
+const buildMarkdown = ({ condition, token, size = condition === 7 ? "small" : "full" }) => {
   const count = condition === 1 ? 0 : condition === 4 ? 8 : TABS + 1;
   const media = (i) => {
     if (i >= count) return "";
@@ -74,9 +73,9 @@ const attachPlaceholders = (players) => {
 };
 
 /** 文書を描く。MindStella と同じく、mount の直後に src を取り除き、HEAD で ETag を確認してから ?v= を付ける */
-export const draw = async ({ el, condition, token }) => {
+export const draw = async ({ el, condition, token, size }) => {
   const startedAt = performance.now();
-  const mounted = mount({ el, markdown: buildMarkdown({ condition, token }), config: { features: FEATURES }, documentKey: `poc-${token}` });
+  const mounted = mount({ el, markdown: buildMarkdown({ condition, token, ...(size === undefined ? {} : { size }) }), config: { features: FEATURES }, documentKey: `poc-${token}` });
   const players = [...el.querySelectorAll("video, audio")];
   const paths = players.map((player) => player.getAttribute("src"));
   for (const player of players) {
