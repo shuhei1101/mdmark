@@ -53,11 +53,15 @@ docs:
   - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
     new: false
     change: '`focusRow(key)` と上下のキーで移った行が、上端に留めた見出し行に隠れない位置までスクロールすることを追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T12:00:18.767472+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: 設計書の変更後に `npm run docs:reference` で再生成する（差分がある場合）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T12:00:18.767472+00:00'
 scope_out:
   - item: 余白のマーカー・脚注・行へのリンクからの移動
     reason: 移動先を画面の中央に出すため、留めた見出し行に隠れない
