@@ -3,6 +3,12 @@ import type * as MarginModule from "../../../../src/comments/margin.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
+import {
+  centerGap,
+  longTableWithDetail,
+  nextFrames,
+} from "../../helpers/long-table.ts";
+import { renderDoc } from "../../helpers/render.ts";
 
 /** 余白のマーカーの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMargin = () =>
@@ -23,6 +29,7 @@ afterEach(() => {
   for (const root of roots.splice(0)) {
     root.remove();
   }
+  window.scrollTo(0, 0);
 });
 
 /** HTML を本文の列に入れた描く先の要素をページに配置し、本文の列を返却する */
@@ -330,5 +337,40 @@ test("test_attach_margin_markers_when_threshold_changed", async () => {
   // 検証
   await vi.waitFor(() => {
     expect(root.getAttribute("data-comment-margin")).toBe("overlay");
+  });
+});
+
+// 閉じた行の詳細の中のマーカーを、留めた見出し行を除いた範囲の中央に出す（正常系）
+test("test_attach_margin_markers_when_mark_in_table", async () => {
+  // 準備
+  const { attachSections } = await import(
+    "../../../../src/section/section.interact.ts"
+  );
+  const { attachStickyRows } = await import(
+    "../../../../src/table/table-sticky.interact.ts"
+  );
+  const { html } = renderDoc({
+    markdown: longTableWithDetail({ detail: "詳細の箇所。" }),
+  });
+  const content = createContent(html);
+  const paragraph = defined(content.querySelector(".mdmark-row-detail p"));
+  paragraph.innerHTML =
+    '詳細の<mark class="mdmark-comment-mark" tabindex="0">箇所</mark>。';
+  detachers.push(
+    attachSections({ root: content, sections: false, rowDetails: true }),
+  );
+  detachers.push(attachStickyRows(content));
+  await attachTracked(content);
+  await vi.waitFor(() => {
+    expect(markersOf(content)).toHaveLength(1);
+  });
+  await nextFrames();
+  // 実行
+  markersOf(content)[0]?.click();
+  // 検証
+  const mark = defined(content.querySelector(".mdmark-comment-mark"));
+  await vi.waitFor(() => {
+    expect(window.scrollY).toBeGreaterThan(0);
+    expect(centerGap({ root: content, target: mark })).toBeLessThanOrEqual(1);
   });
 });

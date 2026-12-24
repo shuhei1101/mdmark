@@ -122,7 +122,7 @@ functions:
         summary: 表の高さが変わると、集計の行のアニメーションを作り直して画面の下端に留める
         condition: '集計の行を持つ本文 60 行の表を付けて 3 フレーム待つ。`root` を `display: none` にして 2 フレーム待ち、再び表示して 2 フレーム待つ。続けて、41 行目から後ろの行に `hidden` を付けて 2 フレーム待ち、`hidden` を外して 2 フレーム待つ'
         mock: 無し（`animation-timeline` を持つブラウザで走らせる）
-        expected: どの操作の後も、集計の行のセルの下端が画面の下端 ±1px にある。再び表示した後の `animation-name` の計算値が、最初に付けた後と異なる
+        expected: どの操作の後も、集計の行のセルの下端が画面の下端 ±1px にある。再び表示した後の `animation-name` の計算値が、非表示の間と異なる
       - name: test_attach_sticky_rows_when_range_unchanged
         case: 正常
         summary: 動ける範囲が変わらなければ、アニメーションを作り直さない

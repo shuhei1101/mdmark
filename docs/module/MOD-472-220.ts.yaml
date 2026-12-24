@@ -167,7 +167,7 @@ functions:
         summary: 選ばれていないタブの中の表の、行の詳細の中の見出しを、留めた見出し行に隠さない
         condition: 2 つ目のタブに、60 行の表と、その 20 行目の開いた行の詳細の中に `### 手順` を持つ文書で、`location.hash` を `#手順` にする。タブの中身を隠した状態で表に `attachStickyRows` を付け、`src/index.css` を適用してから `attachTabs` を付ける
         mock: なし（ブラウザ）
-        expected: 2 つ目のタブが選ばれ、見出しの上端が、表の見出し行の下端と 1px 以内で一致する
+        expected: 2 つ目のタブが選ばれ、見出しの上端が、表の見出し行の下端と 2px 以内で一致する（スクロールの位置と、見出し行を動かす量の、それぞれの px 単位の丸めを含む）
   - name: loadTabChoice
     title: 残したタブ名を読み込む
     container: src/tabs/tabs.interact.ts

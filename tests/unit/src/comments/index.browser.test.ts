@@ -4,6 +4,7 @@ import type * as IndexModule from "../../../../src/comments/index.ts";
 import type { MdmarkCommentStore } from "../../../../src/comments/spec.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
+import { headBottomOf, nextFrames } from "../../helpers/long-table.ts";
 
 /** コメントの部品のモジュールを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadComments = () =>
@@ -1233,4 +1234,49 @@ test("test_attach_comments_when_reloaded_while_updating", async () => {
   expect(
     openBubble(root).querySelector(".mdmark-comment-body")?.textContent,
   ).toBe("書き込みかけ");
+});
+
+// 閉じた要素の中の表のマーカーを、開いた直後の見出し行の高さに合わせて出す（正常系）
+test("test_attach_comments_when_focused_in_table", async () => {
+  // 準備
+  addStyles();
+  const { attachComments } = await loadComments();
+  const { attachStickyRows } = await import(
+    "../../../../src/table/table-sticky.interact.ts"
+  );
+  const rows = Array.from(
+    { length: 60 },
+    (...[, index]) =>
+      `<tr><td>${index === 29 ? "導入の手順を整える。" : "本文"}</td></tr>`,
+  ).join("");
+  const root = createRoot(
+    `<div style="display: none"><table><thead><tr><th>名前</th></tr></thead><tbody>${rows}</tbody></table></div><div style="height: 5000px"></div>`,
+  );
+  root.className = "mdmark";
+  const closed = root.querySelector<HTMLElement>("div");
+  detachers.push(attachStickyRows(root));
+  const controller = await attachComments({
+    root,
+    store: createStore([LOADED]),
+    docId: DOC_ID,
+    reveal: () => {
+      if (closed) {
+        closed.style.display = "";
+      }
+    },
+  });
+  detachers.push(controller.detach);
+  await nextFrames();
+  window.scrollTo(0, document.documentElement.scrollHeight);
+  // 実行
+  controller.focus("c1");
+  // 検証
+  const mark = root.querySelector("mark.mdmark-comment-mark");
+  expect(document.activeElement).toBe(mark);
+  await vi.waitFor(() => {
+    expect(headBottomOf(root)).toBeGreaterThan(0);
+    expect(mark?.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      headBottomOf(root) - 1,
+    );
+  });
 });

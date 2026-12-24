@@ -821,6 +821,9 @@ files:
   - path: unit/helpers/index-fixtures.ts
     description: 単体テストが使用する、文書 3 つと用語 1 つを持つ見本の索引と本文を受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:フィクスチャ]
+  - path: unit/helpers/long-table.ts
+    description: 単体テストで、行の詳細を持つ 60 行の表を本文の列に描く処理と、見出し行の下端・画面に出た要素の位置を計測する処理を受け持ち、表の中へのスクロールの位置の単体テストの準備や比べ方を変える際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:スクロール, topic:フィクスチャ]
   - path: unit/helpers/layout-steps.ts
     description: 工程に区切った処理を最後まで進める処理と、レイアウトの計算の回数を数える処理を受け持ち、図の操作をまとめて付ける単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:レイアウト]
@@ -3389,6 +3392,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, tool:typescript]
     related:
       - to: src/shared/narrow.logic.ts
+        type: tests
+  - path: unit/src/shared/sticky-heights.interact.browser.test.ts
+    description: 「留めた見出し行と集計の行の高さの計測」を確認するブラウザで実行する単体テストで、sticky-heights.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:スクロール, topic:dom]
+    related:
+      - to: src/shared/sticky-heights.interact.ts
         type: tests
   - path: unit/src/shared/sticky-top.browser.test.ts
     description: 「留める位置の CSS 変数の px への換算」を確認するブラウザで実行する単体テストで、sticky-top.ts を変えたときに、合わせて再確認するケースを探す際に参照する。

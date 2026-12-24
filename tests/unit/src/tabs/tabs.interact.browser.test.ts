@@ -7,6 +7,12 @@ import {
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import {
+  headBottomOf,
+  longTableWithDetail,
+  nextFrames,
+} from "../../helpers/long-table.ts";
+import { renderDoc } from "../../helpers/render.ts";
 
 /** タブの操作を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadTabs = () => import("../../../../src/tabs/tabs.interact.ts");
@@ -556,13 +562,6 @@ test("test_attach_tabs_when_cannot_restore", async () => {
   window.scrollTo(0, 0);
 });
 
-/** 次の描画のフレームを 2 回待つ */
-const nextFrames = async (): Promise<void> => {
-  for (let count = 0; count < 2; count += 1) {
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-  }
-};
-
 // スクロールのアンカリングを持つブラウザでも、補正が二重に効かず押したタブのボタンの位置を保つ（正常系）
 test("test_attach_tabs_when_position_kept_with_anchoring", async () => {
   // 準備
@@ -904,4 +903,35 @@ test("test_attach_tabs_when_states", async () => {
   // 検証
   expect(selectedTitle({ root: renamed, index: 0 })).toBe("macOS");
   expect(localStorage.length).toBe(0);
+});
+
+// 選ばれていないタブの中の表の、行の詳細の中の見出しを、留めた見出し行に隠さない（正常系）
+test("test_attach_tabs_when_hash_in_hidden_table", async () => {
+  // 準備
+  addStyles();
+  const { attachTabs } = await loadTabs();
+  const { attachStickyRows } = await import(
+    "../../../../src/table/table-sticky.interact.ts"
+  );
+  const { html } = renderDoc({
+    markdown: longTableWithDetail({ detail: "### 手順" }),
+  });
+  const root = createRootFromHtml(
+    `<div class="mdmark-content"><div class="mdmark-tabs">${panelWithHeading({ title: "macOS" })}<div class="mdmark-tab-panel" hidden><p class="mdmark-tab-title">Windows</p>${html}</div></div></div>`,
+  );
+  detachers.push(attachStickyRows(root));
+  await nextFrames();
+  history.replaceState(null, "", "#手順");
+  // 実行
+  detachers.push(attachTabs({ root }));
+  // 検証
+  expect(selectedTitle({ root, index: 0 })).toBe("Windows");
+  const heading = defined(root.querySelector('[id="手順"]'));
+  // スクロールの位置と見出し行を動かす量の、それぞれの px 単位の丸めを許す
+  await vi.waitFor(() => {
+    expect(headBottomOf(root)).toBeGreaterThan(0);
+    expect(
+      Math.abs(heading.getBoundingClientRect().top - headBottomOf(root)),
+    ).toBeLessThanOrEqual(2);
+  });
 });

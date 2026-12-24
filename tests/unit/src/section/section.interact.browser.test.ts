@@ -2,7 +2,13 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { SectionStates } from "../../../../src/section/section.interact.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import type { PartStates } from "../../../../src/shared/part-states.interact.ts";
-import { createRoot, removeRoots } from "../../helpers/dom.ts";
+import { addStyles, createRoot, removeRoots } from "../../helpers/dom.ts";
+import {
+  createContentRoot,
+  headBottomOf,
+  longTableWithDetail,
+  nextFrames,
+} from "../../helpers/long-table.ts";
 
 /** セクションの操作を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadSections = () =>
@@ -86,6 +92,7 @@ afterEach(() => {
     detach();
   }
   removeRoots();
+  window.scrollTo(0, 0);
   history.replaceState(null, "", location.pathname);
 });
 
@@ -749,4 +756,76 @@ test("test_attach_sections_when_row_detail_states", async () => {
       .querySelector<HTMLElement>("tr.mdmark-row-detail")
       ?.hasAttribute("hidden"),
   ).toBe(false);
+});
+
+// `#ID` が指す閉じた行の詳細を、付けた時点と hashchange で開く（正常系）
+test.each([true, false])(
+  "test_attach_sections_when_hash_in_row_detail (sections: %s)",
+  async (sections) => {
+    // 準備
+    const { attachSections } = await loadSections();
+    const { root } = createRoot(
+      [
+        "| 名前 | 値 |",
+        "| --- | --- |",
+        "| a | 1 |",
+        "| b | 2 |",
+        "",
+        '<!-- row-detail: {"at": 2} -->',
+        "",
+        "### 手順",
+        "",
+        "<!-- /row-detail -->",
+        "",
+      ].join("\n"),
+    );
+    const detail = defined(root.querySelector("tr.mdmark-row-detail"));
+    const toggleOf = (): HTMLButtonElement =>
+      defined(
+        root.querySelector<HTMLButtonElement>("button.mdmark-row-toggle"),
+      );
+    history.replaceState(null, "", "#手順");
+    // 実行・検証: 付けた時点
+    detachers.push(attachSections({ root, sections, rowDetails: true }));
+    expect(detail.hasAttribute("hidden")).toBe(false);
+    expect(toggleOf().getAttribute("aria-expanded")).toBe("true");
+    // 実行・検証: 閉じた後の hashchange
+    toggleOf().click();
+    expect(detail.hasAttribute("hidden")).toBe(true);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    expect(detail.hasAttribute("hidden")).toBe(false);
+    expect(toggleOf().getAttribute("aria-expanded")).toBe("true");
+  },
+);
+
+// 閉じた行の詳細を開き、見出しを、留めた見出し行に隠さない（正常系）
+test("test_reveal_target_when_row_detail", async () => {
+  // 準備
+  addStyles();
+  const { attachSections, revealTarget } = await loadSections();
+  const { attachStickyRows } = await import(
+    "../../../../src/table/table-sticky.interact.ts"
+  );
+  const root = createContentRoot(longTableWithDetail({ detail: "### 手順" }));
+  detachers.push(attachSections({ root, sections: true, rowDetails: true }));
+  detachers.push(attachStickyRows(root));
+  await nextFrames();
+  const heading = defined(root.querySelector<HTMLElement>('[id="手順"]'));
+  // 実行
+  revealTarget(heading);
+  // 検証
+  expect(
+    root.querySelector("tr.mdmark-row-detail")?.hasAttribute("hidden"),
+  ).toBe(false);
+  expect(
+    root
+      .querySelector("button.mdmark-row-toggle")
+      ?.getAttribute("aria-expanded"),
+  ).toBe("true");
+  await vi.waitFor(() => {
+    expect(headBottomOf(root)).toBeGreaterThan(0);
+    expect(
+      Math.abs(heading.getBoundingClientRect().top - headBottomOf(root)),
+    ).toBeLessThanOrEqual(1);
+  });
 });

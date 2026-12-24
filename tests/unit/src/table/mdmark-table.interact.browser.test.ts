@@ -1,10 +1,12 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../../unchecked.ts";
 import {
   addStyles,
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { headBottomOf, nextFrames } from "../../helpers/long-table.ts";
 import {
   addOutsideButton,
   createUnpressableTable,
@@ -981,13 +983,6 @@ const inputIn = (cell: HTMLElement): HTMLInputElement => {
   return input;
 };
 
-/** 次の描画の更新を 2 回待つ */
-const nextFrames = async (): Promise<void> => {
-  for (let frame = 0; frame < 2; frame += 1) {
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-  }
-};
-
 // 行を押せない表では、セルを押しても行の押下を通知しない（正常系）
 test("test_attach_table_rows_when_unpressable", async () => {
   // 準備
@@ -1208,4 +1203,108 @@ test("test_cancel_table_edit_when_unpressable", async () => {
   expect(handlers.onCellEdit).not.toHaveBeenCalled();
   expect(document.activeElement).toBe(cell);
   expect(focusableCells(root)).toEqual(["R2-2"]);
+});
+
+/** 画面より縦に長い、行を押せる 60 行の表（行のキーは `T-1` から）を描き、見出し行を留めて行の操作を付ける */
+const createStuckTable = async (): Promise<
+  ReturnType<typeof createUnpressableTable>
+> => {
+  addStyles();
+  const { attachTableRows } = await loadRows();
+  const { attachStickyRows } = await import(
+    "../../../../src/table/table-sticky.interact.ts"
+  );
+  const table = createUnpressableTable({
+    count: 60,
+    pressable: true,
+    overflow: true,
+    rowKeys: Array.from(
+      { length: 60 },
+      (...[, index]) => `T-${String(index + 1)}`,
+    ),
+  });
+  detachers.push(
+    attachTableRows({ wrapper: table.wrapper, handlers: createHandlers() }),
+  );
+  detachers.push(attachStickyRows(table.root));
+  await nextFrames();
+  return table;
+};
+
+// 行を押せる表で、↑・↓ キーで移った行と、編集を終えた行を、留めた見出し行に隠さない（正常系）
+test("test_attach_table_rows_when_row_covered", async () => {
+  // 準備
+  const { root, rowAt, cellAt } = await createStuckTable();
+  root.style.setProperty("--mdmark-sticky-top", "40px");
+  root.style.width = "300px";
+  for (const cell of root.querySelectorAll<HTMLElement>("th, td")) {
+    cell.style.minWidth = "150px";
+  }
+  window.dispatchEvent(new Event("resize"));
+  await nextFrames();
+  const scroller = defined(root.querySelector(".mdmark-table-scroll"));
+  scroller.scrollLeft = 30;
+  /** フォーカスを持つ行の全体が、見出し行の下端から画面の下端までに見えることを確認する */
+  const expectVisible = async (row: HTMLElement): Promise<void> => {
+    await nextFrames();
+    expect(document.activeElement).toBe(row);
+    const { top, bottom } = row.getBoundingClientRect();
+    expect(headBottomOf(root)).toBeGreaterThan(40);
+    expect(top).toBeGreaterThanOrEqual(headBottomOf(root) - 1);
+    expect(bottom).toBeLessThanOrEqual(
+      document.documentElement.clientHeight + 1,
+    );
+    expect(scroller.scrollLeft).toBe(30);
+  };
+  window.scrollBy(0, rowAt(29).getBoundingClientRect().top - 40);
+  await nextFrames();
+  window.scrollBy(
+    0,
+    rowAt(29).getBoundingClientRect().top - headBottomOf(root),
+  );
+  await nextFrames();
+  rowAt(29).focus({ preventScroll: true });
+  // 実行・検証: ↑ と ↓ で移る
+  for (const index of [28, 27, 26, 25, 24]) {
+    press({ target: rowAt(index + 1), key: "ArrowUp" });
+    await expectVisible(rowAt(index));
+  }
+  for (let index = 25; index < 55; index += 1) {
+    press({ target: rowAt(index - 1), key: "ArrowDown" });
+    await expectVisible(rowAt(index));
+  }
+  // 実行・検証: 見出し行に隠れた行の編集を取り消す
+  const edited = rowAt(40);
+  edited.focus({ preventScroll: true });
+  press({ target: edited, key: "F2" });
+  window.scrollBy(0, edited.getBoundingClientRect().top - 45);
+  await nextFrames();
+  scroller.scrollLeft = 30;
+  expect(edited.getBoundingClientRect().top).toBeLessThan(headBottomOf(root));
+  press({
+    target: defined(cellAt({ row: 40, column: 2 }).querySelector("input")),
+    key: "Escape",
+  });
+  await expectVisible(edited);
+});
+
+// 行を押せる表で、上の行へ移っても、留めた見出し行に隠さない（正常系）
+test("test_focus_row_by_key_when_head_stuck", async () => {
+  // 準備
+  const { focusRowByKey } = await loadRows();
+  const { root, wrapper, rowAt } = await createStuckTable();
+  // 実行
+  focusRowByKey({ wrapper, key: "T-50" });
+  await nextFrames();
+  focusRowByKey({ wrapper, key: "T-5" });
+  await nextFrames();
+  // 検証
+  expect(
+    Math.abs(rowAt(4).getBoundingClientRect().top - headBottomOf(root)),
+  ).toBeLessThanOrEqual(1);
+  // 実行・検証: もう一度呼んでも動かない
+  const { scrollY } = window;
+  focusRowByKey({ wrapper, key: "T-5" });
+  await nextFrames();
+  expect(window.scrollY).toBe(scrollY);
 });
