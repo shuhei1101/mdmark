@@ -719,7 +719,8 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
-    | `fillViewHost`（ビューを `data-fill` を持つ `mdmark-view` の要素で包む） | fill・host・包む・data-fill | 同じファイルの `fillHost`（図の枠を `data-fill` を持つ `mdmark-map` の要素で包む） | 別に新規作成する。要素の名前と高さの決め方（`fillHost` は引数 `fillHeight`、ビューは固定の値）が異なり、同じ見た目のコードは 2 か所目のため共通化しない |
+    | `fillElementHost`（ビューと表を、`data-fill` を持つ `mdmark-view`・`mdmark-table` の要素で包む） | fill・host・包む・data-fill | 同じファイルの `fillHost`（図の枠を `data-fill` を持つ `mdmark-map` の要素で包む） | 別に新規作成する。高さの決め方（`fillHost` は引数 `fillHeight`、ビューと表は固定の値）と、class `mdmark` の `div` を持つかが異なる。ビューと表は要素の名前と高さのみが異なるため、1 つの関数にまとめる |
+    | `TABLE_FILL_HEIGHT`（包む要素の高さ 320px） | height・高さ・320 | `VIEW_FILL_HEIGHT`（240px） | 別に新規作成する。表の状態とビューの状態は、別々の高さで確認する |
     | `VIEW_FILL_HEIGHT`（包む要素の高さ 240px） | height・高さ・240 | `fillHost` の引数 `fillHeight` | 別に新規作成する。部品設計『ビュー』の状態 `FillBoard`・`FillStacked`・`FillTable` が同じ高さを使用し、ストーリーの引数に高さを持たない |
 lead: '部品の HTML と CSS を返却する HTTP サーバーを受け持ち、Storybook で部品を確認する仕組みを変えるときに参照する。'
 tags:

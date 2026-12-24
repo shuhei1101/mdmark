@@ -605,6 +605,7 @@ notes:
     | `rowProcessing`・`totalRows`（プロパティ） | 行・処理・件数・total・count | `pageSize`・`features.count` | 別に新規作成する。データ設計で要素のプロパティに決定している。`features.count` は件数を出すかのオン・オフで、件数の値を持たない |
     | `structureChanged`（プロパティ）と部分更新 | 部分更新・描き直し・replace・rows | `renderedPageSize`（このファイル）・`replaceTableRows`（`table.interact.ts`） | 別に新規作成し、行の置き換えは `replaceTableRows` を使用する。`renderedPageSize` は 1 つのプロパティの変化の判定で、構造に関わる全てのプロパティの代入をまとめて記録できない |
     | `pageSize`・`renderedPageSize`（プロパティ） | ページ・page・行数・size | `features.count`（件数）・`state` | 別に新規作成する。`features` は機能のオン・オフとその設定で、行数の数を持たない（データ設計で要素のプロパティに決定）。`state` は利用者が変える状態で、アプリが決める 1 ページの行数と意味が違う |
+    | `captureFillScroll`・`restoreFillScroll`（メソッド）、`rowsKeyOf`（内部の関数） | スクロール・位置・保つ・capture・restore・scrollTop | `captureScroll`・`SCROLL_AREAS`（`mdmark-view.element.ts`）・`captureTableState`（`table.interact.ts`） | 別に新規作成する。候補の `captureScroll` はビューの区画を対象にし、表示する行が替わった場合に縦を先頭のままにする判定を持たない。表示する行の比較には `captureTableState` を使用する |
   スクロールの位置の記録: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |

@@ -744,6 +744,7 @@ notes:
     | `MdmarkTableAddFeature` の `emptyKeyMessage`・`duplicateKeyMessage` | 文言・message・キー・誤り | `EMPTY_ROW_KEY_MESSAGE`・`validateKey` | 既存を広げる。`checkNewRowKey` の検査の順は変えず、返却する文言だけを指定で差し替える。`validateKey` は空・重なるキーの後に呼ぶため、代わりにならない |
     | `MdmarkTableColumn` の `sortOrder` | sort・並べ替え・順・order・sortable | `sortable`・表の部品の `sortOrder` | 別に新規作成する。`sortable` は列の並べ替えの可否で、値ごとの番号の組と意味が違う。値の型は表の部品の `sortOrder` の列 1 つ分と同じにし、`toTableOptions` で列の位置をキーにして指定する |
     | `cellHtml` | セル・HTML・チップ | `cellText`・`renderTypeCell`（`table.part.ts`、型の値ごとの `span.mdmark-type-chip`） | `cellText` は既存を使用する（配列でない値）。配列のチップは別に新規作成する。`renderTypeCell` は階層の表の `a \| b` の型名を分ける処理で、入力も class も意味が違う |
+    | `fillIssue`（内部の関数） | 確認・真偽値・boolean・issue | `editAndPageIssue`・`rowProcessingIssue`（このファイルの内部の関数） | 別に新規作成する。候補は編集・ページ・行の処理の指定を確認し、`fill` と関わる値を持たない |
 enums:
   - name: MdmarkTableEditCaret
     title: 編集を始めるときの入力位置

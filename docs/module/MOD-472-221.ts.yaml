@@ -300,3 +300,4 @@ notes:
     | CSS 変数 `--mdmark-sticky-foot-animation` | アニメーション・名前・作り直す・animation | `--mdmark-sticky-foot-max`・`--mdmark-sticky-foot-end` | 別に新規作成する。候補は動ける範囲の値で、アニメーションの名前を表さない |
     | `restartFootAnimation`（内部の関数。動ける範囲が変わる場合に、アニメーションの名前を切り替える） | アニメーション・作り直す・切り替える・restart | `updateTimelineRange`（このファイルの内部の関数） | 別に新規作成する。候補は範囲の計測と書き込みを受け持ち、前の値との比較を持たない。候補がこの関数を使用する |
     | 留め方の値 `self` | 留め方・sticky・mode・自身 | `timeline`・`script`（`STICKY_MODE_ATTRIBUTE` の値） | 既存を広げる。留める要素の属性で CSS の規則を分ける仕組みが同じため、値を 1 つ加える。属性の値は 1 つのみのため、ずらす規則と `position: sticky` は同時に適用されない |
+    | 定数 `MODE_VARIABLES`（内部） | 留め方・変数・variables | `TIMELINE_VARIABLES`・`SCRIPT_VARIABLES`（このファイル） | 既存をまとめる。留め方が 3 つになり、2 択の条件式で選べなくなるため、留め方ごとの対応にする |
