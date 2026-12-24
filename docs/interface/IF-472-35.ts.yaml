@@ -14918,11 +14918,11 @@ flows:
     summary: 列の幅・画面の幅・列の表示の変更で、はみ出すかどうかが変わると、表のメニューのボタンの場所を取り直し、境目の幅でも計算を繰り返さない
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ。描く先の要素の幅を、900px・390px と、境目の幅 W とその ±1px・±10px、W+32 とその ±1px・±10px に変えられる
+        description: 正常系と同じ。描く先の要素の幅を、広い幅（長文の列を持つ表は 1200px、持たない表は 900px）・390px と、境目の幅 W とその ±1px・±10px、W+32 とその ±1px・±10px に変えられる
         notes: W は、全ての列の最小の幅の合計と描く先の要素の幅が等しくなる幅で、描いた表の列の幅から算出する
       - name: 表のメニューを持つ収まる表の Markdown
         description: '`<!-- table: {"kind": "data", "features": {"count": {}, "columns": {}, "copy": {}}, "columns": {"区分": {"filter": {}}, "状態": {"filter": {}}}} -->` で囲んだ 5 列 3 行の表を持つ文書。長文の列を 1 つ持つ場合と、持たない場合の 2 通り'
-        notes: 900px では収まり、390px でははみ出す。3 列目から 5 列目を隠すと 390px でも収まる
+        notes: 広い幅では収まり、390px でははみ出す。3 列目から 5 列目を隠すと 390px でも収まる
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -14932,7 +14932,7 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: 900px で mount({ el, markdown })
+        P->>M: 広い幅で mount({ el, markdown })
         P->>M: 1 列目のつまみを、表がはみ出すまで右へドラッグする
         M->>P: ドラッグ中は 1 列目の幅のみを変える
         P->>M: ポインターを離す

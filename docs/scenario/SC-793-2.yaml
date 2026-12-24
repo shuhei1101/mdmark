@@ -1073,7 +1073,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面の幅は 390px
       - name: 列の定義と行のデータ
-        description: 8 列の列の定義と 5 行のデータ。絞り込みを持つ列を含み、件数・テーブル設定・コピーの機能を指定する
+        description: 8 列の列の定義と 5 行のデータ。絞り込みを持つ列を含み、件数・テーブル設定の機能を指定する
         notes: 390px で 8 列の最小の幅の合計は収まらない
       - name: Mock
         description: 正常シナリオと同じ

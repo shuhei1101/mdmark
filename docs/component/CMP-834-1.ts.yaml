@@ -306,7 +306,7 @@ accessibility:
   rules:
     - 文書ごとのまとまりは `role="group"` と文書のタイトルの `aria-label` を持ち、見出しは `h3`、コメントは `ul` の `li` にする
     - コメントのチェックボックスは `aria-label="{選んだ文字} のコメントを選ぶ"`、「すべて選択」は `aria-label="すべて選択"` を持ち、押せる大きさを 24px 四方以上にする
-    - 箇所へ移るボタンは `aria-label="{選んだ文字} のコメントの箇所へ移る"` を持ち、フォーカスしたときに `--mdmark-color-accent` のフォーカスの枠線を出す
+    - 箇所へ移るボタンは `aria-label="{選んだ文字} のコメントの箇所へ移る"` を持ち、フォーカスしたときに `--mdmark-color-link` のフォーカスの枠線を出す
     - 選択の件数は `aria-live="polite"` で読み上げ、`disabled` の操作のボタンは `aria-describedby` で件数を指して押せない理由を伝える
     - 選んだコメントはチェックボックスと面の色で示し、色だけに頼らない
     - '`docId` を持たないまとまりも `role="group"` で、`aria-label` は `unanchoredTitle` か `その他のコメント`'

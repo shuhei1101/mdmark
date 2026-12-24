@@ -1366,7 +1366,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。`<mdmark-table>` の幅は画面の幅と同じで、画面の幅は 390px
       - name: 列の定義と行のデータ
-        description: '8 列と 5 行。3 列目と 7 列目に `filter: { type: "select" }` を指定し、`features` は `{ "count": {}, "columns": {}, "copy": {}, "pin": {}, "resize": {} }`、`pageSize` は `2`'
+        description: '8 列と 5 行。3 列目と 7 列目に `filter: { type: "select" }` を指定し、`features` は `{ "count": {}, "columns": {}, "pin": {}, "resize": {} }`、`pageSize` は `2`'
         notes: 390px で 8 列の最小の幅の合計は収まらない
       - name: Mock
         description: 正常系と同じ
