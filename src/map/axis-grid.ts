@@ -1605,6 +1605,18 @@ export const axisGridItemOf = ({
   return { kind: "missing" };
 };
 
+/** Git グラフのブランチの線の上にある commit を、記載順に返却する（merge と cherry-pick でそのブランチへ入った commit は含めない）。図に描かないブランチは空 */
+export const gitBranchCommits = ({
+  grid,
+  branch,
+}: {
+  grid: AxisGrid;
+  branch: string;
+}): AxisGridItem[] =>
+  grid.items.filter(
+    (item) => item.detail.kind === "gitGraph" && item.detail.branch === branch,
+  );
+
 /** Git グラフの commit の丸の下に出す文字（cherry-pick は元の ID、ほかは `id:`、無ければ `msg:`。どれも無ければ空） */
 export const gitCaptionOf = (item: AxisGridItem): string => {
   const source =

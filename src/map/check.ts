@@ -1,6 +1,11 @@
 import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import { parseArchitecture } from "./architecture.ts";
-import { type AxisGrid, parseAxisGrid } from "./axis-grid.ts";
+import {
+  type AxisGrid,
+  axisGridItemOf,
+  gitBranchCommits,
+  parseAxisGrid,
+} from "./axis-grid.ts";
 import { parseC4 } from "./c4.ts";
 import { parseClassDiagram } from "./class-diagram.ts";
 import { type MapData, parseMapData } from "./data.ts";
@@ -141,6 +146,8 @@ export type MermaidIds = {
   tables: Set<string>;
   /** マインドマップと軸と格子の配置の図の、ID を持たない 2 つ以上の項目が使う表示する文字（と 2 つ以上の section が使う名前） */
   ambiguous: ReadonlySet<string>;
+  /** commit を持たず、図に描かない Git グラフのブランチ名（同じ文字の commit があるものを除く） */
+  emptyBranches: Set<string>;
   /** 軸と格子の配置の図の読み取り結果 */
   grid?: AxisGrid;
   /** Mermaid の読み取りの項目（範囲の開きのマーカーからの行） */
@@ -156,6 +163,7 @@ const emptyMermaidIds = (problems: MapProblem[]): MermaidIds => ({
   classes: new Set(),
   tables: new Set(),
   ambiguous: new Set(),
+  emptyBranches: new Set(),
   problems,
   linkProblems: [],
 });
@@ -375,7 +383,14 @@ const axisGridIds = ({
     if (kind === "gitGraph") found.ids.add(`c${String(item.order)}`);
   }
   for (const section of grid.sections) found.ids.add(section.key);
-  for (const branch of grid.branches) found.ids.add(branch);
+  for (const branch of grid.branches) {
+    found.ids.add(branch);
+    if (
+      axisGridItemOf({ grid, key: branch }).kind === "branch" &&
+      gitBranchCommits({ grid, branch }).length === 0
+    )
+      found.emptyBranches.add(branch);
+  }
   found.ambiguous = grid.ambiguous;
   found.grid = grid;
   return found;
@@ -553,8 +568,17 @@ const checkLayout = (context: DataContext): void => {
   }
 };
 
+/** 中へ入る操作を持たない図の種類の名前 */
+const WHOLE_KIND_NAMES: Partial<Record<MapKindName, string>> = {
+  mindmap: "マインドマップ",
+  gitGraph: "Git グラフ",
+};
+
 /** マインドマップと軸と格子の配置の図に適用する `layout` のキー */
-const COLOR_LAYOUT_KEYS = new Set(["color", "collapsed"]);
+const COLOR_LAYOUT_KEYS = ["color", "collapsed"];
+
+/** Git グラフに適用する `layout` のキー（閉じる項目を持たない） */
+const GIT_LAYOUT_KEYS = ["color"];
 
 /** マインドマップと軸と格子の配置の図の、図の種類の名前 */
 const COLOR_LAYOUT_KIND_NAMES: Partial<Record<MapKindName, string>> = {
@@ -573,18 +597,49 @@ const colorLayoutProblems = ({
 }: {
   context: DataContext;
   name: string;
-}): MapProblem[] =>
-  Object.entries(context.data.layout).flatMap(([id, entry]) =>
+}): MapProblem[] => {
+  const applied =
+    context.kind === "gitGraph" ? GIT_LAYOUT_KEYS : COLOR_LAYOUT_KEYS;
+  const keys = applied.map((key) => `\`${key}\``).join(" と ");
+  return Object.entries(context.data.layout).flatMap(([id, entry]) =>
     Object.entries(entry)
-      .filter(
-        ([key, value]) => value !== undefined && !COLOR_LAYOUT_KEYS.has(key),
-      )
+      .filter(([key, value]) => value !== undefined && !applied.includes(key))
       .map(([key]) => ({
         kind: "map_invalid_value",
         line: context.lineOf(`layout.${id}.${key}`),
-        message: `補足の \`layout.${id}.${key}\` は${name}には適用しません。${name}の \`layout\` は \`color\` と \`collapsed\` だけを適用します。並び順は Mermaid の行の順で変えてください。`,
+        message: `補足の \`layout.${id}.${key}\` は${name}には適用しません。${name}の \`layout\` は ${keys} だけを適用します。${key === "collapsed" ? "`collapsed` を削除してください。" : "並び順は Mermaid の行の順で変えてください。"}`,
       })),
   );
+};
+
+/** マーカーの引数の `focus` の、適用しない指定・どちらとも決まらないキー・図に無いキーの項目 */
+const focusProblems = ({
+  context,
+  focus,
+}: {
+  context: DataContext;
+  focus: string | undefined;
+}): MapProblem[] => {
+  if (focus === undefined) return [];
+  const { found, kind } = context;
+  const where = "マーカーの引数の `focus`";
+  if (kind === "gitGraph")
+    return [
+      {
+        kind: "map_invalid_value",
+        message: `${where} は Git グラフには適用しません。Git グラフは中へ入らずに全体の図を描きます。\`focus\` を削除してください。`,
+      },
+    ];
+  if (found.ambiguous.has(focus))
+    return [ambiguousProblem({ found, ref: { where, key: focus } })];
+  if (found.ids.has(focus)) return [];
+  return [
+    {
+      kind: "map_unknown_ref",
+      message: `${where} が指す \`${focus}\` が Mermaid にありません。${REF_HINTS[kind]}`,
+    },
+  ];
+};
 
 /** マインドマップと軸と格子の配置の図の、適用しない `layout` のキーとマーカーの引数の `focus` の項目 */
 const colorLayoutKindProblems = ({
@@ -598,17 +653,7 @@ const colorLayoutKindProblems = ({
   if (name === undefined) return [];
   return [
     ...colorLayoutProblems({ context, name }),
-    ...(focus !== undefined && context.found.ambiguous.has(focus)
-      ? [
-          ambiguousProblem({
-            found: context.found,
-            ref: {
-              where: "マーカーの引数の `focus`",
-              key: focus,
-            },
-          }),
-        ]
-      : []),
+    ...focusProblems({ context, focus }),
   ];
 };
 
@@ -789,6 +834,12 @@ export const collectMapProblems = ({
           },
         }),
       );
+    } else if (id !== undefined && found.emptyBranches.has(id)) {
+      problems.push({
+        kind: "map_invalid_value",
+        line: lineOf(path),
+        message: `補足の \`${path}\` が指すブランチ \`${id}\` は commit を持たないため、図に描かれません。ブランチに commit を記載するか、キーを削除してください。`,
+      });
     } else if (id !== undefined && !found.ids.has(id)) {
       problems.push({
         kind: "map_unknown_ref",
@@ -818,13 +869,14 @@ export const collectMapProblems = ({
       ref({ path: `walkthroughs[${String(index)}].nodes`, id });
     for (const id of step.edges ?? [])
       ref({ path: `walkthroughs[${String(index)}].edges`, id });
-    if (kind !== "mindmap")
+    const name = WHOLE_KIND_NAMES[kind];
+    if (name === undefined)
       ref({ path: `walkthroughs[${String(index)}].enter`, id: step.enter });
     else if (step.enter !== undefined)
       problems.push({
         kind: "map_invalid_value",
         line: lineOf(`walkthroughs[${String(index)}].enter`),
-        message: `補足の \`walkthroughs[${String(index)}].enter\` はマインドマップには適用しません。マインドマップは中へ入らずに全体の図のまま案内します。手順から \`enter\` を削除してください。`,
+        message: `補足の \`walkthroughs[${String(index)}].enter\` は${name}には適用しません。${name}は中へ入らずに全体の図のまま案内します。手順から \`enter\` を削除してください。`,
       });
   });
   problems.push(...changeProblems(context));

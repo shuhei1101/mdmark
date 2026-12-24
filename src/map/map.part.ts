@@ -32,7 +32,7 @@ import type {
   AxisGridSection,
   AxisGridSelection,
 } from "./axis-grid.ts";
-import { gitCaptionOf } from "./axis-grid.ts";
+import { gitBranchCommits, gitCaptionOf } from "./axis-grid.ts";
 import {
   AXIS_GRID_LAYOUT,
   type AxisGridFrame,
@@ -5224,9 +5224,17 @@ export type MapAxisGridArgs = {
   selected: AxisGridSelection | undefined;
   /** ブロック図で 2 つ目に選んだブロックか入れ子のブロック（2 つの選択はその 2 つと間の線を残す） */
   pair?: string | undefined;
-  focus: { nodes: string[] } | undefined;
+  /** 案内か再生で強調する項目と、Git グラフの案内で強調するブランチ名 */
+  focus: { nodes: string[]; branches?: string[] | undefined } | undefined;
   notes: Record<string, string>;
   annotations: Record<string, DiagramAnnotation[]>;
+  /** Git グラフのブランチ名ごとの説明と注記（commit の `stateKey` と同じ文字のブランチ名があるため、`notes`・`annotations` と分ける） */
+  branches?:
+    | Record<
+        string,
+        { note: string | undefined; annotations: DiagramAnnotation[] }
+      >
+    | undefined;
   hints?: boolean | undefined;
   id: string;
   terms?: Record<string, string> | undefined;
@@ -5322,9 +5330,7 @@ const axisGridBranchKept = ({
   grid: AxisGrid;
   branch: string;
 }): string[] => {
-  const own = grid.items.filter(
-    (item) => item.detail.kind === "gitGraph" && item.detail.branch === branch,
-  );
+  const own = gitBranchCommits({ grid, branch });
   const keys = new Set(own.map((item) => item.stateKey));
   const brought = grid.links.flatMap((link) =>
     (link.kind === "merge" || link.kind === "cherryPick") && keys.has(link.to)
@@ -5379,6 +5385,7 @@ const axisGridKept = ({
   pair,
   notes,
   annotations,
+  branches,
   hints,
   id,
   terms,
@@ -5399,6 +5406,7 @@ const axisGridKept = ({
           pair,
           notes,
           annotations,
+          branches,
           hints,
           id,
           terms,
@@ -5407,7 +5415,12 @@ const axisGridKept = ({
         selected,
       }),
     );
-  const nodes = focus?.nodes ?? [];
+  const nodes = [
+    ...(focus?.nodes ?? []),
+    ...(focus?.branches ?? []).flatMap((branch) =>
+      axisGridBranchKept({ grid, branch }),
+    ),
+  ];
   return nodes.length === 0 ? undefined : new Set(nodes);
 };
 
@@ -5423,6 +5436,42 @@ const axisGridDim = ({
     ? " map-dim"
     : "";
 
+/** 説明か注記を持つ要素の説明のマーカー。`hints` がオフなら空 */
+const axisGridMarker = ({
+  context,
+  target,
+}: {
+  context: AxisGridContext;
+  target: {
+    /** ツールチップの持ち主の名前 */
+    owner: string;
+    /** 注記の持ち主の `id` を決める、補足のキー */
+    elementId: string;
+    label: string;
+    hint: string | undefined;
+    notes: DiagramAnnotation[] | undefined;
+    /** 加える class（前に空白を付ける） */
+    className?: string;
+  };
+}): string => {
+  const { args, tips, ownerPrefix } = context;
+  const { owner, elementId, label, hint, notes, className = "" } = target;
+  const described = hint !== undefined && hint !== "";
+  const annotated = (notes?.length ?? 0) > 0;
+  if (args.hints === false || !(described || annotated)) return "";
+  const id = tips.add({
+    kind: "hint",
+    label,
+    hint,
+    owner,
+    annotations: notes,
+  });
+  const ownerId = annotated
+    ? ` id="${escapeHtml(noteOwnerId({ prefix: ownerPrefix, elementId }))}"`
+    : "";
+  return `<button class="mdmark-diagram-info${className}" type="button"${ownerId} aria-label="${escapeHtml(infoLabel({ name: label, described, annotated }))}" aria-describedby="${id}" data-tip-owner="${escapeHtml(owner)}">${iconSvg("info")}</button>`;
+};
+
 /** 説明か注記を持つ項目の説明のマーカー。`hints` がオフなら空 */
 const axisGridInfo = ({
   context,
@@ -5430,26 +5479,17 @@ const axisGridInfo = ({
 }: {
   context: AxisGridContext;
   item: { stateKey: string; label: string };
-}): string => {
-  const { args, tips, ownerPrefix } = context;
-  const hint = args.notes[item.stateKey];
-  const notes = args.annotations[item.stateKey];
-  const described = hint !== undefined && hint !== "";
-  const annotated = (notes?.length ?? 0) > 0;
-  if (args.hints === false || !(described || annotated)) return "";
-  const owner = `node:${item.stateKey}`;
-  const id = tips.add({
-    kind: "hint",
-    label: item.label,
-    hint,
-    owner,
-    annotations: notes,
+}): string =>
+  axisGridMarker({
+    context,
+    target: {
+      owner: `node:${item.stateKey}`,
+      elementId: item.stateKey,
+      label: item.label,
+      hint: context.args.notes[item.stateKey],
+      notes: context.args.annotations[item.stateKey],
+    },
   });
-  const ownerId = annotated
-    ? ` id="${escapeHtml(noteOwnerId({ prefix: ownerPrefix, elementId: item.stateKey }))}"`
-    : "";
-  return `<button class="mdmark-diagram-info" type="button"${ownerId} aria-label="${escapeHtml(infoLabel({ name: item.label, described, annotated }))}" aria-describedby="${id}" data-tip-owner="${escapeHtml(owner)}">${iconSvg("info")}</button>`;
-};
 
 /** 省略する文字の要素の class と属性。省略した文字は、全文のツールチップの持ち主にする */
 const axisGridText = ({
@@ -5870,25 +5910,53 @@ const axisGridTag = ({
   return `<span class="map-axis-tag${text.name}${dim}"${text.attributes}${hidden} style="left:${String(placed.x + placed.width / 2 - 36)}px;top:${String(placed.y - 26)}px">${escapeHtml(label)}</span>`;
 };
 
-/** Git グラフの左端のブランチ名のボタン */
-const renderAxisGridBranches = (context: AxisGridContext): string =>
-  context.args.layout.lanes
+/** 選択か案内で残すブランチ名。選択も、案内で強調するブランチも無ければ undefined */
+const axisGridKeptBranches = ({
+  selected,
+  focus,
+}: Pick<MapAxisGridArgs, "selected" | "focus">): string[] | undefined => {
+  if (selected !== undefined)
+    return selected.kind === "branch" ? [selected.key] : undefined;
+  return focus?.branches?.length ? focus.branches : undefined;
+};
+
+/** Git グラフのブランチ名のボタンと、説明か注記を持つブランチの説明のマーカー */
+const renderAxisGridBranches = (context: AxisGridContext): string => {
+  const { args, ownerPrefix } = context;
+  const kept = axisGridKeptBranches(args);
+  return args.layout.lanes
     .filter((lane) => lane.kind === "branch")
     .map((lane) => {
       const pressed =
-        context.args.selected?.kind === "branch" &&
-        context.args.selected.key === lane.key;
+        args.selected?.kind === "branch" && args.selected.key === lane.key;
       const dim =
-        context.args.selected?.kind === "branch" && !pressed ? " map-dim" : "";
+        kept !== undefined && !kept.includes(lane.key) ? " map-dim" : "";
       const color = colorVar({ name: lane.color });
+      const own = args.branches?.[lane.key];
       const text = axisGridText({
         context,
         text: { kind: "branch", key: lane.key, label: lane.key },
         button: true,
       });
-      return `<button class="map-axis-branch${text.name}${dim}" type="button" data-map-branch="${escapeHtml(lane.key)}" aria-pressed="${String(pressed)}"${text.attributes} style="left:${String(AXIS_GRID_LAYOUT.margin)}px;top:${String(lane.y - 12)}px${color === undefined ? "" : `;--map-axis-color:${color}`}">${escapeHtml(toSingleLineLabel(lane.key))}</button>`;
+      const ownerId =
+        args.hints === false && (own?.annotations.length ?? 0) > 0
+          ? ` id="${escapeHtml(noteOwnerId({ prefix: ownerPrefix, elementId: lane.key }))}"`
+          : "";
+      const info = axisGridMarker({
+        context,
+        target: {
+          owner: `branch:${lane.key}`,
+          elementId: lane.key,
+          label: lane.key,
+          hint: own?.note,
+          notes: own?.annotations,
+          className: dim,
+        },
+      });
+      return `<div class="map-axis-branch-head" style="left:${String(AXIS_GRID_LAYOUT.margin)}px;top:${String(lane.y - 12)}px${color === undefined ? "" : `;--map-axis-color:${color}`}"><button class="map-axis-branch${text.name}${dim}" type="button"${ownerId} data-map-branch="${escapeHtml(lane.key)}" aria-pressed="${String(pressed)}"${text.attributes}>${escapeHtml(toSingleLineLabel(lane.key))}</button>${info}</div>`;
     })
     .join("");
+};
 
 /** つながりの線・ブランチと人の線・今日の線・ガントチャートの土日の面（SVG） */
 const renderAxisGridWires = (context: AxisGridContext): string => {
@@ -6013,6 +6081,7 @@ export const renderMapAxisGrid = ({
   focus,
   notes,
   annotations,
+  branches,
   hints,
   truncated,
 }: MapAxisGridArgs): MapPart => {
@@ -6031,6 +6100,7 @@ export const renderMapAxisGrid = ({
       focus,
       notes,
       annotations,
+      branches,
       hints,
       truncated,
     },
@@ -6052,6 +6122,7 @@ export const renderMapAxisGrid = ({
       focus,
       notes,
       annotations,
+      branches,
       hints,
       truncated,
     }),

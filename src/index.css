@@ -14289,9 +14289,22 @@
       outline-offset: 2px;
     }
   }
-  .map-axis-branch {
+  /* ブランチ名のボタンと説明のマーカー: 線の左端に並べる。マーカーの有無で、ブランチ名の見える幅を変えない */
+  .map-axis-branch-head {
     position: absolute;
     z-index: 2;
+    display: flex;
+    align-items: center;
+
+    > .mdmark-diagram-info {
+      --node-color: var(--map-axis-color, var(--mdmark-color-muted));
+
+      position: static;
+      flex: none;
+    }
+  }
+  .map-axis-branch {
+    flex: none;
     display: inline-block;
     max-width: 88px;
     overflow: hidden;
