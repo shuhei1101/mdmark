@@ -1,5 +1,5 @@
 // #1074 のモックで共通の、場面の読み取り。場面は URL のクエリで選ぶ
-const DEFAULTS = { plan: "a", padding: "0", hit: "off", data: "normal", scheme: "light" };
+const DEFAULTS = { plan: "new", padding: "0", hit: "off", data: "normal", scheme: "light" };
 const params = new URLSearchParams(location.search);
 
 export const scene = Object.fromEntries(Object.entries(DEFAULTS).map(([key, value]) => [key, params.get(key) ?? value]));

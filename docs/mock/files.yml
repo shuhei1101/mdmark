@@ -2457,7 +2457,7 @@ files:
     tags: [topic:モック, topic:図, topic:ツールチップ]
   - path: components/comment-marker-overflow/index.html
     visibility: internal
-    description: '部品『余白のマーカー』のモック: 余白の無い文書でマーカーが本文の右へはみ出さない配置の案を、幅と右側の目次の有無ごとに並べ、マーカーの配置を決める際に参照する。'
+    description: '部品『余白のマーカー』のモック: 余白の無い文書で件数を出さないマーカーが本文の右へはみ出さない配置を、幅と右側の目次の有無ごとに変更の前後で並べ、マーカーの表示と配置を確認する際に参照する。'
     tags: [topic:モック, topic:コメント, topic:余白]
   - path: components/unpressable-table/index.html
     visibility: internal
@@ -2481,7 +2481,7 @@ files:
     tags: [topic:モック, topic:コメント]
   - path: refs/1074/assets/margin-marker.css
     visibility: internal
-    description: '余白のマーカーの配置と押せる範囲の規則を案ごとに持ち、余白のマーカーのモックの外観を変える際に参照する。'
+    description: '余白のマーカーの件数の表示・配置・押せる範囲について変更後の規則を持ち、余白のマーカーのモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:コメント, topic:余白]
   - path: refs/1074/assets/unpressable-table.js
     visibility: internal

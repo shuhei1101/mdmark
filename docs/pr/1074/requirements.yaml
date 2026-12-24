@@ -2,7 +2,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-80.yaml
     impact: changed
-    detail: 余白の無い文書でも、余白のマーカーによる横スクロールが出ないことを、狭い幅と広い幅の両方で追加する
+    detail: 余白の無い文書でも、余白のマーカーによる横スクロールが出ないことを、狭い幅と広い幅の両方で追加する。同じ行の箇所をまとめた余白のマーカーに、件数の数字を表示しないことも追加する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-73.yaml
@@ -52,6 +52,12 @@ docs:
   - page: docs/guide/API.mark.md
     new: false
     change: 設計書の変更後に `npm run docs:reference` で再生成する
+    status: todo
+  - page: docs/guide/記載する/ビューとコメントを使用する.mark.md
+    change: 同じ行の箇所をまとめた余白のマーカーに、箇所の数を表示しない記載へ変更する
+    status: todo
+  - page: docs/guide/用語集.yaml
+    change: 用語『余白のマーカー』の説明から、数を添える記載を削除する
     status: todo
 scope_out:
   - item: ビュー（`src/views/view.part.ts`）の表を、行を押せない表にする指定

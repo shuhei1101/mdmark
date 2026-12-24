@@ -1,4 +1,4 @@
-/* #1074 のモック: 余白の無い文書の余白のマーカーを、本文の右へはみ出させない案 */
+/* #1074 のモック: 余白の無い文書の余白のマーカーを、本文の右へはみ出させない配置 */
 
 /* 画面より広い見本: 見本の並びの中で横にスクロールさせる */
 .mock-slot { overflow-x: auto; }
@@ -19,17 +19,11 @@
 /* 押せる範囲を点線で示す（実画面には無い） */
 .mock-catalog[data-hit="on"] .mdmark-comment-marker::before { outline: 1px dashed var(--mdmark-color-link); outline-offset: -1px; }
 
-/* 両方の案: 2 桁以上の件数を折り返さない */
-.mock-catalog:is([data-plan="a"], [data-plan="b"]) .mdmark-comment-marker { white-space: nowrap; }
+/* 変更後: 同じ行に箇所が複数あっても、件数を出さずアイコンのみにする */
+.mock-catalog[data-plan="new"] .mdmark-comment-marker > span { display: none; }
 
-/* 案 A: 重ねない幅は、余白の列の右端を基準に配置する。重ねる幅は、押せる範囲を大きさのまま左へずらす */
-.mock-catalog[data-plan="a"] .mdmark {
+/* 変更後: 重ねない幅は、余白の列の右端を基準に配置する。重ねる幅は、押せる範囲を大きさのまま左へずらす */
+.mock-catalog[data-plan="new"] .mdmark {
   &:not([data-comment-margin="overlay"]) .mdmark-comment-marker { inset-inline: auto 0.375rem; }
   &[data-comment-margin="overlay"] .mdmark-comment-marker::before { inset-inline: calc(-0.75rem + 1px) -1px; }
-}
-
-/* 案 B: 重ねない幅は、余白の列を 2 桁の件数が収まる幅へ広げる。重ねる幅は、マーカーの外観ごと左へずらす */
-.mock-catalog[data-plan="b"] .mdmark {
-  &:not([data-comment-margin="overlay"]) { --mdmark-comment-margin-width: 3.5rem; }
-  &[data-comment-margin="overlay"] .mdmark-comment-marker { inset-inline-end: calc(0.375rem - 1px); }
 }

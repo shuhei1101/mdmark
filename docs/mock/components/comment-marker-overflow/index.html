@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../../../../dist/index.css">
   <!-- 利用側のページの外観とモック専用の操作列（#287 で共有するアセット） -->
   <link rel="stylesheet" href="../../refs/287/assets/scene.css">
-  <!-- この部品の案（#1074 で共有するアセット） -->
+  <!-- この部品の変更（#1074 で共有するアセット） -->
   <link rel="stylesheet" href="../../refs/1074/assets/scene.css">
   <link rel="stylesheet" href="../../refs/1074/assets/margin-marker.css">
   <!-- 配布物で部品を描き、変更後の表示を重ねる -->
@@ -18,11 +18,10 @@
 <body class="mdmark-theme-light">
   <!-- モック専用の操作列: 行き先の URL と今の値の aria-current は scene.js が付ける -->
   <div class="mock-bar" data-mock-bar>
-    <div class="mock-bar-group" role="group" aria-label="案">
-      <span class="mock-bar-label">案</span>
+    <div class="mock-bar-group" role="group" aria-label="表示">
+      <span class="mock-bar-label">表示</span>
       <a class="mock-bar-item" data-scene-key="plan" data-scene-value="now">今の表示</a>
-      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="a">案 A 列の幅を変えない</a>
-      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="b">案 B 列を広げ、マーカーをずらす</a>
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="new">変更後</a>
     </div>
     <div class="mock-bar-group" role="group" aria-label="文書の余白">
       <span class="mock-bar-label">文書の余白</span>

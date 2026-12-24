@@ -19,7 +19,7 @@
 | [columns](./columns/index.html) | 本文を横に 2〜3 列で並べる段組みと、狭い画面で縦に並べる・列の数が 2〜3 でない・入れ子の記載の警告 |
 | [comment](./comment/index.html) | 選んだ箇所のマーカー・文字を選んだときのコメントのボタン・入力欄と保存できない通知し・吹き出しと吹き出しの編集・削除・削除の確認、箇所へ移ったマーカー、箇所が見つからないコメントの一覧 |
 | [comment-margin-marker](./comment-margin-marker/index.html) | 本文の右の余白に、コメントの箇所の行の高さで配置する余白のマーカー（同じ行の箇所・吹き出しを開いている箇所・閉じた中の箇所・配置場所の案） |
-| [comment-marker-overflow](./comment-marker-overflow/index.html) | 余白の無い文書で、余白のマーカーが本文の右へはみ出さない配置の案（広い幅・狭い幅・右側の目次の有無・押せる範囲・データの量の場面） |
+| [comment-marker-overflow](./comment-marker-overflow/index.html) | 件数を出さず、余白の無い文書でも本文の右へはみ出さない余白のマーカー（変更の前後・広い幅・狭い幅・右側の目次の有無・押せる範囲・データの量の場面） |
 | [comment-selection-actions](./comment-selection-actions/index.html) | `<mdmark-comments>` の文字を選んだときにコメントのボタンの直後に並べる、利用側が指定したアイコンだけのボタン（指定なし・1 件・3 件・ポインター・フォーカス・長い名前・多い・上限を超える・指定の誤り） |
 | [csv-table](./csv-table/index.html) | 言語 `csv` のコードブロックを描いた表と、右端の RAW のボタンで元の CSV に切り替えた状態・マーカーの無い csv・列の数がそろわない記載の警告 |
 | [details-range](./details-range/index.html) | `details` のマーカーで囲んだ範囲の折りたたみ（閉じた・開いた・長いタイトル）と、閉じのマーカーが無い記載の警告 |
