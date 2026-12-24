@@ -71,3 +71,6 @@ scope_out:
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: タグを打つ際に release の作業で PR ごとの行として記載するため
     plan: none
+  - item: 多数の表の大きさが同時に変わった場合の、列の幅とはみ出しの再計測によるレイアウトの計算の繰り返し
+    reason: 今の実装にある別の処理（`table-width.interact.ts` と `table.interact.ts`）が原因で、留める位置を合わせる処理の修正では解消しないため
+    plan: '#1080'
