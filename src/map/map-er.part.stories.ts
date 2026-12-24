@@ -52,6 +52,16 @@ export const FanoutTip: Story = {
   args: { selected: '["顧客", "明細"]', fanouts: FANOUTS, focusFanout: true },
 };
 
+export const PacketDirection: Story = {
+  name: "PacketDirection",
+  parameters: { server: { id: "map-er" } },
+  args: {
+    selected: '["注文"]',
+    packets:
+      '[{"wire": "r1", "direction": "backward"}, {"wire": "r2", "direction": "backward"}]',
+  },
+};
+
 export const Narrow: Story = {
   name: "Narrow",
   parameters: { server: { id: "map-er" } },

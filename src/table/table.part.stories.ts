@@ -1119,6 +1119,7 @@ export const TableMenuOverflow: Story = {
     columns: '["列 1","列 2","列 3","列 4","列 5","列 6","列 7","列 8"]',
     rows: '[["りんごの産地","青森","長野","岩手","山形","福島","秋田","宮城"]]',
     overflow: true,
+    frameWidth: "560px",
   },
 };
 
@@ -1418,6 +1419,21 @@ export const AddInputEmptyKey: Story = {
     addRow: "true",
     addInput:
       '{"id":"story-add","keyTitle":"行のキー","key":"","fields":[{"label":"タイトル","value":""},{"label":"状態","value":""},{"label":"担当","value":""},{"label":"更新日","value":""}],"error":"行のキーが空のため追加できませんでした。行のキーを入力してください。"}',
+  },
+};
+
+export const AddInputSkippedColumn: Story = {
+  name: "AddInputSkippedColumn",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日","操作"]',
+    rows: '[["設計","未着手","佐藤","2026-11-20","<button type=\\"button\\">削除</button>"],["実装","進行中","鈴木","2026-11-22","<button type=\\"button\\">削除</button>"]]',
+    rowKeys: '["t-1","t-2"]',
+    addRow: "true",
+    addInput:
+      '{"id":"story-add","keyTitle":"行のキー","key":"t-6","fields":[{"label":"タイトル","value":"列の幅を見積もる"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""}],"error":""}',
   },
 };
 
@@ -1763,5 +1779,22 @@ export const TreeTypes: Story = {
     treeRequired: 2,
     treeDefault: 3,
     selectedPath: "features.html",
+  },
+};
+
+export const TableMenuSpaceFits: Story = {
+  name: "TableMenuSpaceFits",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","resize","count"]',
+    columns: '["説明","区分"]',
+    rows: '[["描画を速くするために、見出しの列ごとの幅を描いた後に一度だけ測り、表の見える幅が変わったときだけ列の幅を再計算する。並べ替え・絞り込み・列の表示の切り替えでは列の幅を変えない","設計"]]',
+    long: "[0]",
+    overflow: false,
+    menuSpace: true,
+    capped: "[0]",
+    autoWidths: '[{"column":0,"width":428},{"column":1,"width":98}]',
+    frameWidth: "560px",
   },
 };

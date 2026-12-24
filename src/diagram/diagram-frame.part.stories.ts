@@ -61,6 +61,12 @@ export const Resized: Story = {
   args: { height: 240 },
 };
 
+export const ResizedToFit: Story = {
+  name: "ResizedToFit",
+  parameters: { server: { id: "diagram-frame" } },
+  args: { zoom: 1.25, fitHeight: true },
+};
+
 export const ResizeHandleFocused: Story = {
   name: "ResizeHandleFocused",
   parameters: { server: { id: "diagram-frame" } },

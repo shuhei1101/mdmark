@@ -43,6 +43,12 @@ export const GroupHint: Story = {
   args: { kind: "hint", group: true, open: true },
 };
 
+export const Merged: Story = {
+  name: "Merged",
+  parameters: { server: { id: "diagram-tooltip" } },
+  args: { kind: "merged", open: true },
+};
+
 export const Annotation: Story = {
   name: "Annotation",
   parameters: { server: { id: "diagram-tooltip" } },

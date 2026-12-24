@@ -199,6 +199,26 @@ export const CsvColumns: Story = {
   },
 };
 
+export const GlossaryAliasRowMissing: Story = {
+  name: "GlossaryAliasRowMissing",
+  parameters: { server: { id: "syntax-warning" } },
+  args: {
+    mark: '<!-- glossary: {"alias_row": "glossary-terms"} -->',
+    message:
+      "の `alias_row` の行 `glossary-terms` から作った用語がありません。設定の `aliases` に `alias_type` が `term` の行 `glossary-terms` を記載するか、`alias_row` を行の `id` に修正してください。用語集の表を描いていません。",
+  },
+};
+
+export const GlossaryAliasRowMixed: Story = {
+  name: "GlossaryAliasRowMixed",
+  parameters: { server: { id: "syntax-warning" } },
+  args: {
+    mark: '<!-- glossary: {"alias_row": "terms", "term": {"column": "用語"}} -->',
+    message:
+      "は `alias_row` と `term` を一緒に記載しています。`alias_row` を使用するときは `term` を削除してください。`alias_row` の行の用語で表を描いています。",
+  },
+};
+
 export const LegacySyntax: Story = {
   name: "LegacySyntax",
   parameters: { server: { id: "syntax-warning" } },

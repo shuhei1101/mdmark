@@ -213,3 +213,24 @@ export const BlockHeadlessLink: Story = {
   parameters: server,
   args: { kind: "block", sample: "headless" },
 };
+
+export const GitBranchTip: Story = {
+  name: "GitBranchTip",
+  parameters: server,
+  args: {
+    kind: "gitGraph",
+    focusText: ".map-axis-branch-head .mdmark-diagram-info",
+  },
+};
+
+export const GitBranchColored: Story = {
+  name: "GitBranchColored",
+  parameters: server,
+  args: { kind: "gitGraph", layout: "colored" },
+};
+
+export const GitBranchWalked: Story = {
+  name: "GitBranchWalked",
+  parameters: server,
+  args: { kind: "gitGraph", focus: '{"nodes": [], "branches": ["feat"]}' },
+};
