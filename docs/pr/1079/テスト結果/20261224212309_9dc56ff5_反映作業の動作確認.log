@@ -1,0 +1,348 @@
+# 反映作業「mdmark の読み込み先の固定」の動作確認（commit: 9dc56ff5）
+# 作業フォルダのコピーと一時リポジトリで実行した。最新のタグは v0.17.1。差し替えの記載があるケースは、common.py の値か関数を実行時に差し替えた
+
+## 最新（v0.17.1）より前のタグ
+追従バージョン.txt: 'v0.17.0\n' / mdmark-version.ini: None
+$ python3 疎通確認.py {repo}
+対象のリポジトリ: ok（{tmp}/repo）
+対象のバージョン: ok（v0.17.0）
+mdmark のタグ: ok
+npm の公開: ok
+終了コード: 0
+$ python3 実行.py {repo} --dry-run
+前提確認: ok（{tmp}/repo）
+対象のバージョン: ok（v0.17.0）
+--- index.html
++++ index.html
+@@ -1,2 +1,2 @@
+-<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+-<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
++<script src="https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.17.0/dist/index.js"></script>
++<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/v0.17.0/schemas/config.schema.json">schema</a>
+--- mdmark.config.yaml
++++ mdmark.config.yaml
+@@ -1 +1 @@
+-version: develop
++version: v0.17.0
+--- /dev/null
++++ mdmark-version.ini
+@@ -0,0 +1 @@
++v0.17.0
+読み込み先の固定: changed（3 ファイル）
+終了コード: 0
+$ python3 実行.py {repo}
+前提確認: ok（{tmp}/repo）
+対象のバージョン: ok（v0.17.0）
+--- index.html
++++ index.html
+@@ -1,2 +1,2 @@
+-<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+-<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
++<script src="https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.17.0/dist/index.js"></script>
++<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/v0.17.0/schemas/config.schema.json">schema</a>
+--- mdmark.config.yaml
++++ mdmark.config.yaml
+@@ -1 +1 @@
+-version: develop
++version: v0.17.0
+--- /dev/null
++++ mdmark-version.ini
+@@ -0,0 +1 @@
++v0.17.0
+読み込み先の固定: changed（3 ファイル）
+終了コード: 0
+$ python3 確認.py {repo}
+対象のバージョン: ok（v0.17.0）
+mdmark-version.ini: v0.17.0
+準拠バージョン: ok
+mdmark の参照: ok
+手作業で判断する参照（commit の ID・integrity）: ok（0 件）
+終了コード: 0
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.17.0/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/v0.17.0/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: v0.17.0
+
+## 空（配布元の状態）
+追従バージョン.txt: '' / mdmark-version.ini: None
+$ python3 疎通確認.py {repo}
+対象のリポジトリ: ok（{tmp}/repo）
+対象のバージョン: failed
+追従するバージョンが空です。タグ（v{X.Y.Z}）を記載してください: {tmp}/work/追従バージョン.txt
+終了コード: 1
+$ python3 実行.py {repo} --dry-run
+前提確認: ok（{tmp}/repo）
+対象のバージョン: ok（v0.17.1）
+--- index.html
++++ index.html
+@@ -1,2 +1,2 @@
+-<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+-<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
++<script src="https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.17.1/dist/index.js"></script>
++<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/v0.17.1/schemas/config.schema.json">schema</a>
+--- mdmark.config.yaml
++++ mdmark.config.yaml
+@@ -1 +1 @@
+-version: develop
++version: v0.17.1
+--- /dev/null
++++ mdmark-version.ini
+@@ -0,0 +1 @@
++v0.17.1
+読み込み先の固定: changed（3 ファイル）
+終了コード: 0
+$ python3 実行.py {repo}
+前提確認: failed
+追従するバージョンが空です。タグ（v{X.Y.Z}）を記載してください: {tmp}/work/追従バージョン.txt
+終了コード: 1
+$ python3 確認.py {repo}
+対象のバージョン: failed
+追従するバージョンが空です。タグ（v{X.Y.Z}）を記載してください: {tmp}/work/追従バージョン.txt
+終了コード: 1
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: develop
+
+## タグの書式でない値
+追従バージョン.txt: '0.17.0\n' / mdmark-version.ini: None
+$ python3 疎通確認.py {repo}
+対象のリポジトリ: ok（{tmp}/repo）
+対象のバージョン: failed
+追従するバージョンがタグの書式（v{X.Y.Z}）ではありません: '0.17.0'
+終了コード: 1
+$ python3 実行.py {repo} --dry-run
+前提確認: failed
+追従するバージョンがタグの書式（v{X.Y.Z}）ではありません: '0.17.0'
+終了コード: 1
+$ python3 実行.py {repo}
+前提確認: failed
+追従するバージョンがタグの書式（v{X.Y.Z}）ではありません: '0.17.0'
+終了コード: 1
+$ python3 確認.py {repo}
+対象のバージョン: failed
+追従するバージョンがタグの書式（v{X.Y.Z}）ではありません: '0.17.0'
+終了コード: 1
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: develop
+
+## ファイルが無い
+追従バージョン.txt: None / mdmark-version.ini: None
+$ python3 疎通確認.py {repo}
+対象のリポジトリ: ok（{tmp}/repo）
+対象のバージョン: failed
+追従するバージョンのファイルがありません: {tmp}/work/追従バージョン.txt
+終了コード: 1
+$ python3 実行.py {repo} --dry-run
+前提確認: failed
+追従するバージョンのファイルがありません: {tmp}/work/追従バージョン.txt
+終了コード: 1
+$ python3 実行.py {repo}
+前提確認: failed
+追従するバージョンのファイルがありません: {tmp}/work/追従バージョン.txt
+終了コード: 1
+$ python3 確認.py {repo}
+対象のバージョン: failed
+追従するバージョンのファイルがありません: {tmp}/work/追従バージョン.txt
+終了コード: 1
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: develop
+
+## 存在しないタグ・npm に無いバージョン
+追従バージョン.txt: 'v9.9.9\n' / mdmark-version.ini: None
+$ python3 疎通確認.py {repo}
+対象のリポジトリ: ok（{tmp}/repo）
+対象のバージョン: ok（v9.9.9）
+mdmark のタグ: failed
+https://github.com/shuhei1101/mdmark.git にタグ v9.9.9 がありません
+終了コード: 1
+$ python3 実行.py {repo} --dry-run
+前提確認: failed
+npm の registry に @shuhei_nishikawa/mdmark 9.9.9 がありません（9.9.9 の公開を待つ）
+終了コード: 1
+$ python3 実行.py {repo}
+前提確認: failed
+npm の registry に @shuhei_nishikawa/mdmark 9.9.9 がありません（9.9.9 の公開を待つ）
+終了コード: 1
+$ python3 確認.py {repo}
+対象のバージョン: ok（v9.9.9）
+mdmark-version.ini: None
+準拠バージョン: failed
+index.html:1: <script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+index.html:2: <a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
+mdmark.config.yaml:1: version: develop
+mdmark の参照: failed（3 行）
+手作業で判断する参照（commit の ID・integrity）: ok（0 件）
+終了コード: 1
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: develop
+
+## 配布先の準拠バージョンより前
+追従バージョン.txt: 'v0.17.0\n' / mdmark-version.ini: 'v0.17.1'
+$ python3 実行.py {repo} --dry-run
+前提確認: failed
+追従するバージョン v0.17.0 が、mdmark-version.ini の v0.17.1 より前です
+終了コード: 1
+$ python3 実行.py {repo}
+前提確認: failed
+追従するバージョン v0.17.0 が、mdmark-version.ini の v0.17.1 より前です
+終了コード: 1
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: develop
+
+## 配布先の準拠バージョンと同じ
+追従バージョン.txt: 'v0.17.1\n' / mdmark-version.ini: 'v0.17.1'
+$ python3 実行.py {repo}
+前提確認: ok（{tmp}/repo）
+対象のバージョン: ok（v0.17.1）
+--- index.html
++++ index.html
+@@ -1,2 +1,2 @@
+-<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+-<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
++<script src="https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.17.1/dist/index.js"></script>
++<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/v0.17.1/schemas/config.schema.json">schema</a>
+--- mdmark.config.yaml
++++ mdmark.config.yaml
+@@ -1 +1 @@
+-version: develop
++version: v0.17.1
+読み込み先の固定: changed（2 ファイル）
+終了コード: 0
+$ python3 実行.py {repo}
+前提確認: ok（{tmp}/repo）
+対象のバージョン: ok（v0.17.1）
+読み込み先の固定: skipped
+終了コード: 0
+$ python3 確認.py {repo}
+対象のバージョン: ok（v0.17.1）
+mdmark-version.ini: v0.17.1
+準拠バージョン: ok
+mdmark の参照: ok
+手作業で判断する参照（commit の ID・integrity）: ok（0 件）
+終了コード: 0
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.17.1/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/v0.17.1/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: v0.17.1
+
+## 配布先の準拠バージョンより後
+追従バージョン.txt: 'v0.17.1\n' / mdmark-version.ini: 'v0.9.0'
+$ python3 実行.py {repo}
+前提確認: ok（{tmp}/repo）
+対象のバージョン: ok（v0.17.1）
+--- index.html
++++ index.html
+@@ -1,2 +1,2 @@
+-<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+-<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
++<script src="https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.17.1/dist/index.js"></script>
++<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/v0.17.1/schemas/config.schema.json">schema</a>
+--- mdmark.config.yaml
++++ mdmark.config.yaml
+@@ -1 +1 @@
+-version: develop
++version: v0.17.1
+--- mdmark-version.ini
++++ mdmark-version.ini
+@@ -1 +1 @@
+-v0.9.0
++v0.17.1
+読み込み先の固定: changed（3 ファイル）
+終了コード: 0
+$ python3 確認.py {repo}
+対象のバージョン: ok（v0.17.1）
+mdmark-version.ini: v0.17.1
+準拠バージョン: ok
+mdmark の参照: ok
+手作業で判断する参照（commit の ID・integrity）: ok（0 件）
+終了コード: 0
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.17.1/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/v0.17.1/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: v0.17.1
+
+## 配布先の準拠バージョンが書式でない
+追従バージョン.txt: 'v0.17.0\n' / mdmark-version.ini: 'develop'
+$ python3 実行.py {repo}
+前提確認: failed
+mdmark-version.ini の 1 行目がタグの書式（v{X.Y.Z}）ではありません: 'develop'
+終了コード: 1
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: develop
+
+## git の失敗
+追従バージョン.txt: 'v0.17.0\n' / mdmark-version.ini: None / 差し替え: common.MDMARK_REPO='/nonexistent'
+$ python3 疎通確認.py {repo}
+対象のリポジトリ: ok（{tmp}/repo）
+対象のバージョン: ok（v0.17.0）
+mdmark のタグ: failed
+git ls-remote --tags --refs -- /nonexistent refs/tags/v*
+fatal: '/nonexistent' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+終了コード: 1
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: develop
+
+## git の失敗（空の dry-run）
+追従バージョン.txt: '' / mdmark-version.ini: None / 差し替え: common.MDMARK_REPO='/nonexistent'
+$ python3 実行.py {repo} --dry-run
+前提確認: failed
+git ls-remote --tags --refs -- /nonexistent refs/tags/v*
+fatal: '/nonexistent' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+終了コード: 1
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: develop
+
+## git の時間切れ
+追従バージョン.txt: 'v0.17.0\n' / mdmark-version.ini: None / 差し替え: r=common.run;common.run=lambda c:common.subprocess.CompletedProcess(c,124,'','timed out') if 'ls-remote' in c else r(c)
+$ python3 疎通確認.py {repo}
+対象のリポジトリ: ok（{tmp}/repo）
+対象のバージョン: ok（v0.17.0）
+mdmark のタグ: failed
+git ls-remote --tags --refs -- https://github.com/shuhei1101/mdmark.git refs/tags/v*
+timed out
+終了コード: 1
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: develop
+
+## npm の未公開
+追従バージョン.txt: 'v0.17.0\n' / mdmark-version.ini: None / 差し替え: common.REGISTRY+='-unpublished'
+$ python3 疎通確認.py {repo}
+対象のリポジトリ: ok（{tmp}/repo）
+対象のバージョン: ok（v0.17.0）
+mdmark のタグ: ok
+npm の公開: failed
+https://registry.npmjs.org/@shuhei_nishikawa/mdmark-unpublished/0.17.0 が見つかりません
+終了コード: 1
+$ python3 実行.py {repo}
+前提確認: failed
+npm の registry に @shuhei_nishikawa/mdmark 0.17.0 がありません（0.17.0 の公開を待つ）
+終了コード: 1
+実行後の参照:
+./index.html:1:<script src="https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js"></script>
+./index.html:2:<a href="https://raw.githubusercontent.com/shuhei1101/mdmark/develop/schemas/config.schema.json">schema</a>
+./mdmark.config.yaml:1:version: develop
