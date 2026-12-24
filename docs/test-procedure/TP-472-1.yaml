@@ -89,7 +89,7 @@ layers:
     run_all: 未確定
   - id: TL-5
     name: 単体テスト（フロント）
-    description: Vitest の `unit` プロジェクト（Node）と、DOM を使用する `*.browser.test.ts` を実行する `unit-browser` プロジェクト（Chromium）で、この順に実行する。同時に実行すると、1 つの親プロセスが両方のモジュールの変換を受け持ち、負荷の高い端末で最初の読み込みがテストの上限を超えるため、`vitest.config.ts` の `sequence.groupOrder` で分ける。`*.scrollbar.browser.test.ts` は、幅を占めるスクロールバーを表示した Chromium（Playwright の既定の `--hide-scrollbars` を除いて起動する）の `unit-browser-scrollbar` プロジェクトで、`unit-browser` と同じグループで実行する
+    description: Vitest の `unit` プロジェクト（Node）と、DOM を使用する `*.browser.test.ts` を実行する `unit-browser` プロジェクト（Chromium）で、この順に実行する。同時に実行すると、1 つの親プロセスが両方のモジュールの変換を受け持ち、負荷の高い端末で最初の読み込みがテストの上限を超えるため、`vitest.config.ts` の `sequence.groupOrder` で分ける。`*.scrollbar.browser.test.ts` は、幅を占めるスクロールバーを表示した Chromium（Playwright の既定の `--hide-scrollbars` を除いて起動する）の `unit-browser-scrollbar` プロジェクトで、`unit-browser` と同じグループで実行する（`unit-browser` の対象からは除く）
     prerequisites:
       - '`npm ci` で依存を入れ、`npx playwright install chromium` で Chromium を入れてある'
     run_all: |-
