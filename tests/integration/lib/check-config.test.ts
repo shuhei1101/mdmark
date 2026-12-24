@@ -2234,3 +2234,150 @@ test("test_normal_when_compare_drift", async () => {
   expect(lines.at(-1)).toBe("ずれ 2 件");
   expect(await snapshotFiles({ dir, paths: files })).toEqual(before);
 });
+
+/** `docs/a.mark.md` の `from` 行目から `to` 行目の手前までを指すずれの、行と種類と内容 */
+const driftsBetween = ({
+  lines,
+  from,
+  to,
+}: {
+  lines: string[];
+  from: number;
+  to: number;
+}): Array<{ at: number; kind: string; message: string }> =>
+  lines.flatMap((line) => {
+    const found = /^docs\/a\.mark\.md:(\d+): (\w+): (.*)$/.exec(line);
+    if (!found) return [];
+    const [, at, kind = "", message = ""] = found;
+    return Number(at) >= from && Number(at) < to
+      ? [{ at: Number(at), kind, message }]
+      : [];
+  });
+
+/** どのずれの内容も、全ての単語を持つことを確かめる */
+const expectWords = ({
+  drifts,
+  words,
+}: {
+  drifts: Array<{ message: string }>;
+  words: string[];
+}): void => {
+  for (const { message } of drifts)
+    for (const word of words) expect(message).toContain(word);
+};
+
+// Git グラフで適用しない指定と、図のどの項目にも一致しない focus をずれにし、ブランチ名を指す適用する指定はずれにしない（正常系（Git グラフの適用しない指定と図に無い項目を指す focus がある））
+test("test_normal_when_map_git_graph_options_and_focus_drift", async () => {
+  // 準備: 6 つの map の範囲を順に並べる
+  const git = [
+    "gitGraph",
+    '  commit id: "始まり"',
+    "  branch dev",
+    '  commit id: "直した"',
+  ];
+  const ranges = [
+    mapLines({
+      args: '{"focus": "dev"}',
+      mermaid: git,
+      data: '{"version": 1, "layout": {"dev": {"collapsed": true}}, "walkthroughs": [{"title": "開発", "nodes": ["直した"], "enter": "dev"}]}',
+    }),
+    mapLines({ args: '{"focus": "幽霊"}', mermaid: git }),
+    mapLines({
+      args: '{"focus": "幽霊"}',
+      mermaid: ["mindmap", "  root((文書))", "    書く"],
+    }),
+    mapLines({
+      args: '{"focus": "幽霊"}',
+      mermaid: [
+        "gantt",
+        "  dateFormat YYYY-MM-DD",
+        "  section 準備",
+        "    決める :req, 2026-11-02, 3d",
+      ],
+    }),
+    mapLines({
+      mermaid: ["gitGraph", '  commit id: "始まり"', "  branch empty"],
+      data: '{"version": 1, "notes": {"empty": {"text": "まだ commit が無い"}}}',
+    }),
+    mapLines({
+      mermaid: git,
+      data: '{"version": 1, "notes": {"dev": {"text": "開発のブランチ"}}, "layout": {"dev": {"color": "red"}}, "walkthroughs": [{"title": "開発", "nodes": ["dev"]}]}',
+    }),
+  ];
+  const a = ["# A", "", ...ranges.flatMap((range) => [...range, ""])];
+  const opens = a.flatMap((...[line, index]) =>
+    line.startsWith("<!-- map") && !line.startsWith("<!-- map-data")
+      ? [index + 1]
+      : [],
+  );
+  expect(opens).toHaveLength(6);
+  /** 範囲の補足の行 */
+  const dataLine = (range: number): number =>
+    a.findIndex(
+      (...[line, index]) =>
+        index + 1 > defined(opens[range]) && line.startsWith("<!-- map-data"),
+    ) + 1;
+  const dir = await createMapDir({ a });
+  const before = await snapshotFiles({ dir, paths: MAP_FILES });
+  // 実行
+  const result = await runCli({ args: ["check"], cwd: dir });
+  // 検証
+  expect(result.code).toBe(1);
+  const lines = linesOf(result.stdout);
+  expect(lines.at(-1)).toBe("ずれ 7 件");
+  const driftsIn = (range: number) =>
+    driftsBetween({
+      lines,
+      from: defined(opens[range]),
+      to: opens[range + 1] ?? a.length + 1,
+    });
+  // 検証: 1 つ目の範囲の、適用しない 3 つの指定
+  const unsupported = driftsIn(0);
+  expect(unsupported.map(({ kind }) => kind)).toEqual([
+    "map_invalid_value",
+    "map_invalid_value",
+    "map_invalid_value",
+  ]);
+  for (const [word, at] of [
+    ["`focus`", opens[0]],
+    ["layout.dev.collapsed", dataLine(0)],
+    ["walkthroughs[0].enter", dataLine(0)],
+  ] as const) {
+    const found = unsupported.filter(({ message }) => message.includes(word));
+    expect(
+      found.map((drift) => drift.at),
+      word,
+    ).toEqual([at]);
+    expectWords({
+      drifts: found,
+      words: ["Git グラフには適用しません", "削除してください"],
+    });
+  }
+  // 検証: 2 つ目の範囲は、無いキーでも適用しない旨の 1 件のみ
+  expect(driftsIn(1).map(({ at, kind }) => ({ at, kind }))).toEqual([
+    { at: opens[1], kind: "map_invalid_value" },
+  ]);
+  // 検証: 3 つ目と 4 つ目の範囲は、focus が指す項目が無い旨の 1 件ずつ
+  for (const range of [2, 3]) {
+    const drifts = driftsIn(range);
+    expect(drifts.map(({ at, kind }) => ({ at, kind }))).toEqual([
+      { at: opens[range], kind: "map_unknown_ref" },
+    ]);
+    expectWords({
+      drifts,
+      words: ["幽霊", "にしてください", "`focus` を削除"],
+    });
+  }
+  // 検証: 5 つ目の範囲は、図に描かれないブランチを指すキーの 1 件
+  const empty = driftsIn(4);
+  expect(empty.map(({ at, kind }) => ({ at, kind }))).toEqual([
+    { at: dataLine(4), kind: "map_invalid_value" },
+  ]);
+  expectWords({
+    drifts: empty,
+    words: ["notes.empty", "commit を記載", "キーを削除"],
+  });
+  // 検証: 6 つ目の範囲はずれを持たない
+  expect(driftsIn(5)).toEqual([]);
+  expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
+});
