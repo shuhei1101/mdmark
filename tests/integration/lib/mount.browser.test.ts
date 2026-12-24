@@ -42286,6 +42286,7 @@ test("test_normal_when_fragment_in_row_detail", async () => {
       width,
       run: async () => {
         const plainTop = await measurePlainFragmentTop(width);
+        const headHeights: number[] = [];
         for (const headLines of [1, 2] as const) {
           // 準備
           const label = `${String(width)}px・見出し ${String(headLines)} 行`;
@@ -42300,6 +42301,9 @@ test("test_normal_when_fragment_in_row_detail", async () => {
           });
           await nextFrames();
           await expectFragmentBelowHead({ el, id: "詳細の手順", label });
+          headHeights.push(
+            find({ type: HTMLElement, el, selector: "thead" }).offsetHeight,
+          );
           // 実行・検証: 表の外の見出し
           await moveToFragment("まとめ");
           expect(
@@ -42314,6 +42318,9 @@ test("test_normal_when_fragment_in_row_detail", async () => {
           handle.destroy();
           el.remove();
         }
+        // 検証: 見出しを 2 行にした文書は、見出し行が高い
+        const [single, double] = itemsOf({ list: headHeights, count: 2 });
+        expect(double).toBeGreaterThan(single + 10);
       },
     });
   }
