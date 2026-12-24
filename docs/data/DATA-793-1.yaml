@@ -79,7 +79,7 @@ fields:
   - key: features
     title: 表の機能
     type: object
-    description: 種類 `data` の機能に追加する・削除する機能。受け付けるキーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`（行の追加）で、`add` を除くキーの意味は表のマーカーの設定の `features` と同じ。`total`・`copy`・`rowlink` と知らないキーは受け付けず、表の場所に誤りの通知を出す。列の定義に記載した機能は、記載しなくても付く
+    description: 種類 `data` の機能に追加する・削除する機能。受け付けるキーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`（行の追加）・`rowpress`（行の押下）で、`add`・`rowpress` を除くキーの意味は表のマーカーの設定の `features` と同じ。`total`・`copy`・`rowlink` と知らないキーは受け付けず、表の場所に誤りの通知を出す。列の定義に記載した機能は、記載しなくても付く
     example: '{"columns": {}, "reorder": {}, "add": {}}'
   - key: features.add
     title: 行の追加
@@ -233,6 +233,11 @@ fields:
     type: bool
     description: '`true` の列は、行のデータによらず、値が文字列の配列の列として扱う（絞り込みに `columns[].filter.match` の切り替えを出し、編集を始めない）。文字列か数値の値は、要素が 1 つの配列とみなす。`false` は省いた場合と同じ。省いた列は、`rowProcessing` が `element` の表では値に文字列の配列が 1 つでもあれば同じ扱いにし、`app` の表では 1 つの値の列として扱う。`app` の表で `true` でない列に文字列の配列の値があれば、表の場所に誤りの通知を出す'
     example: 'true'
+  - key: features.rowpress
+    title: 行の押下
+    type: object
+    description: 行を押せる表にする機能。省いた場合と `{}` は、行を押せる表にする。`enabled` が `false` の表は、行に押せる見た目とキーボードのフォーカスを付けず、行の押下を通知しない。この表でも、`columns[].editable` が `true` の列のセルは編集できる
+    example: '{"enabled": false}'
 lifecycle:
   - key: （全体）
     growth: '`<mdmark-table>` 1 つに 1 件'
