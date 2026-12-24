@@ -614,10 +614,10 @@ styles:
       - class_name: .mdmark .mdmark-row-detail > td > :is([data-mdmark-sticky], :has([data-mdmark-sticky]))
         target: 行の詳細の直下で、見出し行を留める表か、その表を含む要素
         value: |-
-          `z-index: 5`。行の詳細の直下の要素は `position: sticky` で重なりのまとまりを作るため、内側の表の見出し行・集計の行・表のメニューのボタンは、この要素の `z-index` の高さで外側の表と重なる。外側の見出し行と集計の行（`3`・`4`）・表のメニューのボタン（`4`）より手前、外側のツールチップを開いたセル（`10`）より奥にする。
+          `z-index: 5`。`z-index` を持つ要素が重なりのまとまりを作り、内側の表の見出し行・集計の行・表のメニューのボタンは、この要素の `z-index` の高さで外側の表と重なる。外側の見出し行と集計の行（`3`・`4`）・表のメニューのボタン（`4`）より手前、外側のツールチップを開いたセル（`10`）より奥にする。
 
           表を含む要素には、詳細度を上げない `:where()` の規則で `background: var(--mdmark-color-bg-opaque)` を適用し、リストなど面を持たない要素の文字に、後ろの外側の見出し行を透かさない。注意書きと引用は自身の面の色を保つ
-        notes: '印刷では、行の詳細の直下の要素が `position: static` になるため `z-index` は効かない'
+        notes: '印刷では見出し行と集計の行を留めないため、内側の表と外側の表は重ならない'
       - class_name: .mdmark .mdmark-table tbody tr[data-key]:not(.mdmark-row-pressable) と、その行のセル
         target: 行を押せない表の行とセル
         value: '`scroll-margin-block-start: calc(var(--mdmark-sticky-top, 0px) + var(--mdmark-table-head-height, 0px))`。`scrollIntoView` で出した行とセルを、留めた見出し行の下端より下に配置する。`--mdmark-table-head-height` は `revealCell` と `showTableRow` が入れる'
