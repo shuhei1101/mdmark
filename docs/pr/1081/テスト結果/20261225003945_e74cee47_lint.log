@@ -1,4 +1,4 @@
-# lint（commit: 3bc55b16、違反なし）
+# lint（commit: e74cee47、違反なし）
 $ npm run lint
 
 > lint
@@ -27,7 +27,7 @@ tests/unit/src/map/band.browser.test.ts:51:15 lint/complexity/useIndexOf  FIXABL
      53  53 │         onStep: ({ index }) => stepped.push(index),
   
 
-Checked 1113 files in 1495ms. No fixes applied.
+Checked 1113 files in 2s. No fixes applied.
 Found 1 info.
 終了コード: 0
 $ npm run lint:eslint
