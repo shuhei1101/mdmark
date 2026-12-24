@@ -11,6 +11,7 @@ import type {
 import { defined, isRecord } from "../../../src/shared/narrow.logic.ts";
 import { checked, itemsOf } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
+import { scrollbarWidth } from "../scrollbar.ts";
 import {
   dataRows,
   expectFits,
@@ -764,7 +765,12 @@ test("test_normal_when_cell_content_replaced", async () => {
 test("test_error_when_data_invalid", async () => {
   // 準備
   const invalid: Array<{
-    spec: { columns: unknown; rows: unknown; features?: unknown };
+    spec: {
+      columns: unknown;
+      rows: unknown;
+      features?: unknown;
+      fill?: unknown;
+    };
     name: string;
   }> = [
     { spec: { columns: columns(), rows: "R1" }, name: "rows" },
@@ -794,6 +800,7 @@ test("test_error_when_data_invalid", async () => {
       },
       name: "features.rowpress.enabled",
     },
+    { spec: { columns: columns(), rows: rows(), fill: "yes" }, name: "fill" },
   ];
   for (const { spec, name } of invalid) {
     const element = await placeTable();
@@ -819,7 +826,12 @@ test("test_error_when_data_invalid", async () => {
     // 実行・検証: 正しい指定を代入し直すと表を描く
     await assign({
       element,
-      spec: { columns: columns(), rows: rows(), features: {} },
+      spec: {
+        columns: columns(),
+        rows: rows(),
+        features: {},
+        fill: undefined,
+      },
     });
     expect(element.querySelector(".mdmark-notice")).toBeNull();
     expect(element.querySelector("table")).not.toBeNull();
@@ -5100,6 +5112,8 @@ type PressableTable = {
   inputOf: (row: number) => HTMLInputElement;
   scroller: HTMLElement;
   range: () => ClearRange;
+  /** 移った行を、見出し行の下端からさらに離す距離（px）。この範囲に見えている行へ移ると、範囲の外までスクロールする */
+  headGap: number;
   scrollTop: () => number;
   scrollBy: (amount: number) => Promise<void>;
 };
@@ -5179,6 +5193,7 @@ const placePressableTable = async ({
         area?.getBoundingClientRect().bottom ??
         document.documentElement.clientHeight,
     }),
+    headGap: 0,
     scrollTop: () => area?.scrollTop ?? window.scrollY,
     scrollBy: async (amount) => {
       (area ?? window).scrollBy(0, amount);
@@ -5207,7 +5222,7 @@ const expectClearOfHead = async ({
   });
 };
 
-/** 矢印キーで `from` 行目から `to` 行目まで 1 行ずつ移り、移るたびに位置を確認する。全体が見えていた行へ移る場合は、スクロールしないことも確認する */
+/** 矢印キーで `from` 行目から `to` 行目まで 1 行ずつ移り、移るたびに位置を確認する。全体が、見出し行の下端から `headGap` より下に見えていた行へ移る場合は、スクロールしないことも確認する */
 const pressArrows = async ({
   table,
   from,
@@ -5224,7 +5239,8 @@ const pressArrows = async ({
     const rect = target.getBoundingClientRect();
     const range = table.range();
     const wasVisible =
-      rect.top >= range.top + 1 && rect.bottom <= range.bottom - 1;
+      rect.top >= range.top + table.headGap + 1 &&
+      rect.bottom <= range.bottom - 1;
     const scrolled = table.scrollTop();
     await userEvent.keyboard(key);
     await expectClearOfHead({
@@ -5790,6 +5806,8 @@ const placeFilledPressable = async (
         document.documentElement.clientHeight,
       ),
     }),
+    // 収めた表でも、移った行との余白に `--mdmark-sticky-top` を含める
+    headGap: PRESSABLE_STICKY_TOP,
     scrollTop: () => scroller().scrollTop,
     scrollBy: async (amount) => {
       scroller().scrollBy(0, amount);
@@ -5905,16 +5923,6 @@ test("test_normal_when_filled_table_printed", async () => {
     });
   });
 });
-
-/** このブラウザのスクロールバーが占める幅（px） */
-const scrollbarWidth = (): number => {
-  const probe = document.createElement("div");
-  probe.style.cssText = "position: absolute; width: 100px; overflow-y: scroll";
-  document.body.append(probe);
-  const width = probe.offsetWidth - probe.clientWidth;
-  probe.remove();
-  return width;
-};
 
 /** 要素の大きさを変え、1 秒以内にページの別のボタンの押下に反応し、どの列の自動の幅も 2 回以上変わらないことを確認する */
 const resizeOnce = async ({

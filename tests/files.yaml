@@ -192,6 +192,9 @@ files:
   - path: integration/touch-setup.ts
     description: タッチの点があるブラウザの結合テストのプロジェクトで、タッチの操作を確かめるテストだけを動かす処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest]
+  - path: integration/scrollbar.ts
+    description: ブラウザの結合テストで、スクロールバーが占める幅を計測する処理を受け持ち、幅を占めるスクロールバーが要るテストの準備を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:スクロール, topic:幅]
   - path: integration/scrollbar-setup.ts
     description: スクロールバーを表示するブラウザの結合テストのプロジェクトで、幅を占めるスクロールバーが要るテストだけを動かす処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:スクロール]
