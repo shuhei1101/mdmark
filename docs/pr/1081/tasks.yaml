@@ -88,8 +88,12 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T14:53:14.272729+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T15:01:30.892155+00:00'
   - process: 実装
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T15:03:24.142954+00:00'
   - process: 結合テスト作成
     status: todo
