@@ -452,7 +452,7 @@ args:
     required: false
     default: なし（選択中の項目を出さない）
     enabled_when: '`keys` を指定したとき'
-    description: 選択中の項目のキー（`keys` の値）。そのカードの `li` に `aria-current="true"`、表形式の行（表の部品の `selectedRow`）に `aria-selected="true"` を付け、カードは内側に `--mdmark-color-accent` の 2px の枠線の全体を出す。`keys` に無い値は選択中の項目を出さない
+    description: 選択中の項目のキー（`keys` の値）。そのカードの `li` に `aria-current="true"`、表形式の行（表の部品の `selectedRow`）に `aria-selected="true"` を付け、カードは内側に `--mdmark-color-link` の 2px の枠線の全体を出す。`keys` に無い値は選択中の項目を出さない
   - name: order
     type: array
     required: false

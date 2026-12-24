@@ -1488,3 +1488,41 @@ test("test_long_group_title", async () => {
   expect(short.bar.bottom - short.bar.top).toBe(36);
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
+
+// 中のグループを角で広げると、外のグループが中身に合わせて広がり、どちらの右下にも角のボタンがある（GroupResized）
+test("test_group_resized", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "group-resized" });
+  // 検証
+  const groups = await page.locator(".map-group").evaluateAll((elements) =>
+    elements.map((element) => {
+      const rectOf = (target: Element | null) => {
+        const { left, top, right, bottom } =
+          target?.getBoundingClientRect() ?? new DOMRect();
+        return { left, top, right, bottom };
+      };
+      const button = element.querySelector(":scope > .map-group-resize");
+      return {
+        id: element.getAttribute("data-group"),
+        rect: rectOf(element),
+        button: rectOf(button),
+        icons: button?.querySelectorAll("svg").length,
+      };
+    }),
+  );
+  const groupOf = (id: string) =>
+    defined(groups.find((group) => group.id === id));
+  const inner = groupOf("page");
+  const outer = groupOf("app");
+  expect(inner.rect.right - inner.rect.left).toBeCloseTo(336, 0);
+  expect(inner.rect.bottom - inner.rect.top).toBeCloseTo(274, 0);
+  expect(outer.rect.left).toBeLessThan(inner.rect.left);
+  expect(outer.rect.right).toBeGreaterThan(inner.rect.right);
+  expect(outer.rect.bottom).toBeGreaterThan(inner.rect.bottom);
+  for (const { rect, button, icons } of [inner, outer]) {
+    expect(icons).toBe(1);
+    expect(rect.right - button.right).toBeLessThanOrEqual(2);
+    expect(rect.bottom - button.bottom).toBeLessThanOrEqual(2);
+    expect(button.right - button.left).toBeGreaterThanOrEqual(24);
+  }
+});

@@ -765,3 +765,127 @@ test("test_collect_plain_map_problems_when_mermaid_samples", async () => {
   expect(files).toHaveLength(17);
   expect(failures).toEqual([]);
 });
+
+/** Git グラフの範囲の項目を集める */
+const gitGraphProblems = async ({
+  mermaid = GIT_BRANCHES,
+  data,
+  args,
+}: {
+  mermaid?: string;
+  data: object;
+  args?: string;
+}) => {
+  const { collectMapProblems } = await loadCheck();
+  return collectMapProblems({
+    range: range({
+      mermaid,
+      data: JSON.stringify({ version: 1, ...data }),
+      ...(args === undefined ? {} : { args }),
+    }),
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
+};
+
+/** commit を持つブランチ `feat` と、持たないブランチ `empty` の Git グラフ */
+const GIT_BRANCHES = [
+  "gitGraph",
+  "  commit",
+  "  branch feat",
+  "  commit",
+  "  branch empty",
+  "",
+].join("\n");
+
+// Git グラフのブランチ名のキー（正常系）
+test("test_collect_map_problems_when_git_branch", async () => {
+  // 実行
+  const problems = await gitGraphProblems({
+    data: {
+      notes: { feat: { text: "機能を追加する枝" } },
+      layout: { feat: { color: "purple" } },
+      walkthroughs: [{ text: "枝を案内する", nodes: ["feat"] }],
+    },
+  });
+  // 検証
+  expect(problems).toEqual([]);
+});
+
+// Git グラフに適用しない指定（異常系）
+test("test_collect_map_problems_when_git_graph_unsupported_options", async () => {
+  // 実行
+  const problems = await gitGraphProblems({
+    data: {
+      layout: { feat: { collapsed: true }, c1: { collapsed: true } },
+      walkthroughs: ["feat", "c1", "幽霊"].map((enter) => ({
+        text: "案内",
+        nodes: ["c1"],
+        enter,
+      })),
+    },
+    args: '{"focus": "幽霊"}',
+  });
+  // 検証
+  expect(problems.map(({ kind }) => kind)).toEqual(
+    Array.from({ length: 6 }, () => "map_invalid_value"),
+  );
+  for (const place of [
+    "layout.feat.collapsed",
+    "layout.c1.collapsed",
+    "walkthroughs[0].enter",
+    "walkthroughs[1].enter",
+    "walkthroughs[2].enter",
+    "focus",
+  ]) {
+    const found = problems.filter(({ message }) => message.includes(place));
+    expect(found, place).toHaveLength(1);
+    expect(found[0]?.message, place).toContain("削除");
+  }
+});
+
+// commit を持たないブランチを指すキー（異常系）
+test("test_collect_map_problems_when_git_branch_without_commits", async () => {
+  // 準備
+  const data = {
+    notes: { empty: { text: "まだ無い枝" } },
+    layout: { empty: { color: "purple" } },
+    walkthroughs: [{ text: "枝を案内する", nodes: ["empty"] }],
+  };
+  // 実行
+  const problems = await gitGraphProblems({ data });
+  const withCommit = await gitGraphProblems({
+    mermaid: `gitGraph\n  commit id: "empty"\n  branch empty\n`,
+    data,
+  });
+  // 検証
+  expect(problems.map(({ kind }) => kind)).toEqual(
+    Array.from({ length: 3 }, () => "map_invalid_value"),
+  );
+  for (const { message } of problems) {
+    expect(message).toContain("empty");
+    expect(message).toContain("描");
+    expect(message).toContain("commit");
+    expect(message).toContain("削除");
+  }
+  expect(withCommit).toEqual([]);
+});
+
+// 無い項目を指すマーカーの引数の focus（異常系）
+test("test_collect_map_problems_when_focus_not_in_diagram", async () => {
+  // 準備
+  const { collectMapProblems } = await loadCheck();
+  const { MINDMAP } = await import("../../helpers/map.ts");
+  for (const mermaid of [MINDMAP, GANTT]) {
+    // 実行
+    const problems = collectMapProblems({
+      range: range({ mermaid, args: '{"focus": "幽霊"}' }),
+      config: CONFIG,
+      options: { includeUnknownKeys: true, idLinks: SKIP },
+    });
+    // 検証
+    expect(problems.map(({ kind }) => kind)).toEqual(["map_unknown_ref"]);
+    expect(problems[0]?.message).toContain("focus");
+    expect(problems[0]?.message).toContain("幽霊");
+  }
+});

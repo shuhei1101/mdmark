@@ -177,6 +177,15 @@ const attachStoryTables = async (): Promise<void> => {
               headCells: [...defined(headRows[0]).cells],
               longColumnMin: STORY_LONG_COLUMN_MIN_EM,
               columnMaxRatio: STORY_COLUMN_MAX_RATIO,
+              // 表のメニューのボタンを持つ表は、最も右の見えている列に余白を取るか、はみ出すときに表の右へ場所を取る
+              menuColumn: () => {
+                if (!wrapper.querySelector("button.mdmark-table-menu")) {
+                  return undefined;
+                }
+                return [...defined(headRows[0]).cells]
+                  .flatMap((...[cell, column]) => (cell.hidden ? [] : [column]))
+                  .at(-1);
+              },
               onApply: placeSteps,
             },
           }),

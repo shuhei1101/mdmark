@@ -3749,6 +3749,7 @@ test("test_attach_tables_when_menu_space_moved", async () => {
   // 準備
   const { attachTables } = await loadTables();
   const { root } = createRoot(menuTable(["columns"]));
+  setRootWidth({ root, width: 900 });
   detachers.push(attachTables({ root }));
   const spaced = (): number[] =>
     [...root.querySelectorAll<HTMLElement>("thead th")].flatMap(
@@ -6220,7 +6221,7 @@ test("test_restore_table_state_steps_when_operated_after", async () => {
     columns: keyedColumns,
     onStateChange,
   });
-  setRootWidth({ root, width: 200 });
+  setRootWidth({ root, width: 240 });
   await nextFrames();
   await nextFrames();
   runSteps(
@@ -6348,4 +6349,151 @@ test("test_restore_table_state_steps_when_columns_pinned", async () => {
       ),
     ),
   ).toEqual([true, false, false, true]);
+});
+
+/** 列ごとの値を指定した、表のメニューを持つ data の表 */
+const spacedMenuTable = ({
+  values,
+  extra = {},
+}: {
+  values: string[];
+  /** 表のマーカーの引数に加えるキー */
+  extra?: object;
+}): string => {
+  const line = (cells: string[]): string => `| ${cells.join(" | ")} |`;
+  return [
+    `<!-- table: ${JSON.stringify({ kind: "data", features: { count: {}, reorder: {} }, ...extra })} -->`,
+    "",
+    line(values.map((...[, index]) => `列${String(index + 1)}`)),
+    line(values.map(() => "---")),
+    line(values),
+    "",
+    "<!-- /table -->",
+    "",
+  ].join("\n");
+};
+
+/** 表のメニューのボタンの余白を取る見出しのセルの列の文字 */
+const spacedHeads = (root: HTMLElement): string[] =>
+  [...root.querySelectorAll<HTMLElement>("thead th.mdmark-th-menu-space")].map(
+    (cell) => cell.dataset["col"] ?? "",
+  );
+
+// つまみのドラッグ中は場所を変えず、離した後に決める（正常系）
+test("test_attach_tables_when_menu_space_dragged", async () => {
+  // 準備
+  addStyles();
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(
+    () => undefined,
+  );
+  const { attachTables } = await loadTables();
+  const onStateChange = vi.fn();
+  const { root } = createRoot(spacedMenuTable({ values: ["a", "b", "c"] }));
+  setRootWidth({ root, width: 640 });
+  detachers.push(attachTables({ root, options: { onStateChange } }));
+  const wrapper = defined(root.querySelector<HTMLElement>(".mdmark-table"));
+  const heads = [...root.querySelectorAll<HTMLElement>("thead th")];
+  const handle = defined(
+    root.querySelector<HTMLElement>("thead th > .mdmark-col-resize"),
+  );
+  const spaced = () => wrapper.hasAttribute("data-menu-space");
+  const others = () => heads.slice(1).map((head) => head.offsetWidth);
+  const before = others();
+  const initial = heads.map((head) => head.offsetWidth);
+  expect(spaced()).toBe(false);
+  const rect = handle.getBoundingClientRect();
+  const init = { bubbles: true, cancelable: true, pointerId: 1 };
+  const send = ({ type, dx }: { type: string; dx: number }) =>
+    handle.dispatchEvent(
+      new PointerEvent(type, { ...init, clientX: rect.left + dx }),
+    );
+  // 実行・検証: ドラッグ中
+  send({ type: "pointerdown", dx: 0 });
+  send({ type: "pointermove", dx: 200 });
+  send({ type: "pointermove", dx: 400 });
+  const scroller = defined(
+    root.querySelector<HTMLElement>(".mdmark-table-scroll"),
+  );
+  expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+  expect(spaced()).toBe(false);
+  // 実行・検証: 離した直後
+  send({ type: "pointerup", dx: 400 });
+  expect(spaced()).toBe(true);
+  expect(others()).toEqual(before);
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+  // 実行・検証: Enter で元の幅に戻す
+  pressResizeKey({ handle, key: "Enter" });
+  expect(spaced()).toBe(false);
+  expect(heads.map((head) => head.offsetWidth)).toEqual(initial);
+});
+
+// 列を並べ替えると、余白を取る列を付け直す（正常系）
+test("test_attach_tables_when_menu_space_reordered", async () => {
+  // 準備
+  addStyles();
+  const { attachTables } = await loadTables();
+  const { root } = createRoot(spacedMenuTable({ values: ["a", "b", "c"] }));
+  setRootWidth({ root, width: 900 });
+  detachers.push(attachTables({ root }));
+  expect(spacedHeads(root)).toEqual(["2"]);
+  // 実行
+  chooseMenuItem({ root, action: "settings" });
+  moveColumnByKey({ root, column: 2, key: "ArrowUp" });
+  moveColumnByKey({ root, column: 2, key: "ArrowUp" });
+  // 検証
+  expect(spacedHeads(root)).toEqual(["1"]);
+});
+
+// 場所の有無で、ボタンの縦の位置と高さを変える（正常系）
+test("test_place_table_menu_button", async () => {
+  // 準備
+  addStyles();
+  const { attachTables, placeTableMenuButton } = await loadTables();
+  for (const extra of [{}, { collapse: { open: true } }]) {
+    const { root } = createRoot(
+      spacedMenuTable({
+        values: Array.from({ length: 12 }, () => "ab"),
+        extra,
+      }),
+    );
+    setRootWidth({ root, width: 480 });
+    detachers.push(attachTables({ root }));
+    const find = (selector: string): HTMLElement =>
+      defined(root.querySelector<HTMLElement>(selector));
+    const wrapper = find(".mdmark-table");
+    const button = find("button.mdmark-table-menu");
+    const variable = (name: string): string =>
+      wrapper.style.getPropertyValue(`--mdmark-table-menu-${name}`);
+    // 実行・検証: 場所を取る
+    wrapper.setAttribute("data-menu-space", "");
+    placeTableMenuButton(wrapper);
+    const head = find("thead").getBoundingClientRect();
+    const top = wrapper.getBoundingClientRect().top;
+    const scroller = find(".mdmark-table-scroll").getBoundingClientRect();
+    expect(
+      Math.abs(Number.parseFloat(variable("top")) - (scroller.top - top)),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(
+        Number.parseFloat(variable("height")) - (head.bottom - scroller.top),
+      ),
+    ).toBeLessThanOrEqual(0.5);
+    const outside =
+      wrapper.getBoundingClientRect().right - (scroller.right + 32);
+    expect(
+      Math.abs(Number.parseFloat(variable("end")) - outside),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(button.getBoundingClientRect().left - scroller.right),
+    ).toBeLessThanOrEqual(1);
+    // 実行・検証: 場所を取らない
+    wrapper.removeAttribute("data-menu-space");
+    placeTableMenuButton(wrapper);
+    expect(variable("height")).toBe("");
+    const placed = button.getBoundingClientRect();
+    const row = find("thead").getBoundingClientRect();
+    expect(
+      Math.abs(placed.top + placed.height / 2 - (row.top + row.height / 2)),
+    ).toBeLessThanOrEqual(1);
+  }
 });

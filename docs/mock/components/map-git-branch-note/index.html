@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>map-git-branch-note（Git グラフのブランチの説明のマーカー） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../dist/index.css">
+  <!-- 利用側のページの外観とモック専用の操作列（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/287/assets/scene.css">
+  <!-- この部品の案（#1065 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/1065/assets/scene.css">
+  <link rel="stylesheet" href="../../refs/1065/assets/git-branch-note.css">
+  <!-- 配布物で部品を描き、案の表示を重ねる -->
+  <script type="module" src="../../refs/1065/assets/git-branch-note.js"></script>
+</head>
+<body class="mdmark-theme-light">
+  <!-- モック専用の操作列: 案・データの量・配色の切り替え。行き先の URL と今の値の aria-current は scene.js が付ける -->
+  <div class="mock-bar" data-mock-bar>
+    <div class="mock-bar-group" role="group" aria-label="案">
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="now">今の表示</a>
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="a">案 A ブランチ名の右</a>
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="b">案 B ブランチ名の中</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="データの量">
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="normal">通常</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="long">長い</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="many">多い</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="over">上限を超える</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="empty">空</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="配色">
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="light">明るい配色</a>
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="dark">ダーク</a>
+    </div>
+  </div>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../index.md">components</a> / map-git-branch-note
+  </nav>
+  <main class="mock-catalog mdmark" id="catalog"><h1>map-git-branch-note</h1></main>
+  <!-- 説明のツールチップを配置する要素 -->
+  <div class="mdmark" id="tips"></div>
+</body>
+</html>

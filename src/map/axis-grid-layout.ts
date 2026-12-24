@@ -6,6 +6,7 @@ import {
   type AxisGridSelection,
   type AxisGridShape,
   dateText,
+  gitBranchCommits,
   gitCaptionOf,
   isWeekend,
 } from "./axis-grid.ts";
@@ -118,6 +119,8 @@ type LayoutOptions = {
   selected: AxisGridSelection | undefined;
   /** 描いて測った、ボタンの下に配置する見出しの、section の `stateKey` ごとの行の数 */
   titleLines?: Readonly<Record<string, 1 | 2>> | undefined;
+  /** Git グラフのブランチ名ごとの、補足の `layout` の `color` の色の名前（無いブランチは順で割り当てる） */
+  branchColors?: Readonly<Record<string, string>> | undefined;
 };
 
 const {
@@ -668,18 +671,17 @@ const commitX = (item: AxisGridItem): number =>
 const branchLane = ({
   grid,
   branch,
-  index,
+  color,
 }: {
   grid: AxisGrid;
   branch: string;
-  index: number;
+  color: string | undefined;
 }): AxisGridLane | undefined => {
-  const commits = grid.items.filter((item) => branchOf(item) === branch);
+  const commits = gitBranchCommits({ grid, branch });
   const first = commits[0];
   const last = commits.at(-1);
   if (!first || !last) return undefined;
   const y = laneY({ grid, branch });
-  const color = MINDMAP_BRANCH_COLORS[index % MINDMAP_BRANCH_COLORS.length];
   const fork = grid.links.find(
     (link) => link.kind === "parent" && link.to === first.stateKey,
   );
@@ -735,10 +737,19 @@ const gitWires = ({
   });
 
 /** Git グラフ: ブランチを作った順に上から並べ、commit を記載順に `step` ごとに右へ並べる */
-const layoutGitGraph = ({ grid }: LayoutOptions): AxisGridLayout => {
+const layoutGitGraph = ({
+  grid,
+  branchColors,
+}: LayoutOptions): AxisGridLayout => {
   const layout = emptyLayout();
   grid.branches.forEach((...[branch, index]) => {
-    const lane = branchLane({ grid, branch, index });
+    const lane = branchLane({
+      grid,
+      branch,
+      color:
+        branchColors?.[branch] ??
+        MINDMAP_BRANCH_COLORS[index % MINDMAP_BRANCH_COLORS.length],
+    });
     if (lane) layout.lanes.push(lane);
   });
   const colors = new Map(layout.lanes.map((lane) => [lane.key, lane.color]));
@@ -1299,8 +1310,17 @@ export const layoutAxisGrid = ({
   today,
   selected,
   titleLines,
+  branchColors,
 }: LayoutOptions): AxisGridLayout => {
-  const options = { grid, entered, collapsed, today, selected, titleLines };
+  const options = {
+    grid,
+    entered,
+    collapsed,
+    today,
+    selected,
+    titleLines,
+    branchColors,
+  };
   switch (grid.kind) {
     case "gantt":
       return layoutGantt(options);

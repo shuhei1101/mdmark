@@ -243,8 +243,8 @@ data_models:
         type: AxisGridSelection | undefined
         description: 選んだ項目・ブランチ・人
       - name: focus
-        type: '{ nodes: string[] } | undefined'
-        description: 案内か再生で強調する項目
+        type: '{ nodes: string[]; branches?: string[] | undefined } | undefined'
+        description: 案内か再生で強調する項目と、Git グラフの案内で強調するブランチ名
       - name: notes
         type: Record<string, string>
         description: 項目の説明（ガントチャートは説明の後ろに開始日と終了日、ジャーニーは点数を出す）
@@ -266,6 +266,9 @@ data_models:
       - name: truncated
         type: 'ReadonlyArray<{ kind: "branch" | "tag" | "frame" | "collapsed"; key: string }> | undefined'
         description: 省略した文字。`key` はブランチ名・commit・section の `stateKey`。省くと無し
+      - name: branches
+        type: 'Record<string, { note: string | undefined; annotations: MapAnnotation[] }> | undefined'
+        description: Git グラフのブランチ名ごとの説明と注記。省くと無し。commit の `stateKey` と同じ文字のブランチ名を取り違えないため、`notes`・`annotations` と分けて持つ
 constants:
   - name: MAP_DECISION_SUFFIX
     title: 分岐のノードの名前の末尾
@@ -1268,11 +1271,11 @@ functions:
       description: 図の中身とツールチップの HTML
     process: |-
       1. 期間・出来事・ジャーニーのタスク名・commit の下の文字（`gitCaptionOf`）・ブロックの名前と線のラベルは、改行の文字のまま出す。線に重ねるラベルは、下端を今の位置に合わせ、増えた行を上へ伸ばす。線の横に配置する改行を持つラベルは、まっすぐ続く区間を 1 つの区間として、その中央に配置する。ブランチの名前・人の名前・`aria-label`・`title`・ツールチップの見出しは `toSingleLineLabel` で 1 行にし、`data-*` 属性は記載した文字のままにする。項目の押せる要素は `role="button"`・`tabindex="0"` と、名前（ガントチャートの棒はタスク名。選んだ項目は末尾に `（選択中）`）のスクリーンリーダー向けの名前を持つ。選んだ項目は `data-selected` を持つ
-      2. Git グラフのブランチ名とジャーニーの凡例（図の枠の凡例の行）は `button` で `aria-pressed` と、ブランチ名は `data-map-branch`、凡例は `data-map-actor` にその名前を持つ
+      2. Git グラフのブランチ名とジャーニーの凡例（図の枠の凡例の行）は `button` で `aria-pressed` と、ブランチ名は `data-map-branch`、凡例は `data-map-actor` にその名前を持つ。ブランチ名のボタンは `div.map-axis-branch-head`（ブランチの線の高さの左端に配置し、`--map-axis-color` にブランチの色を持つ）に入れ、`branches` に説明か注記を持つブランチは、ボタンの直後に項目と同じ説明のマーカー（`button.mdmark-diagram-info`。名前は `infoLabel`、`data-tip-owner` は `branch:{ブランチ名}`、注記の持ち主の `id` はブランチ名から決める）を並べる。マーカーは `data-map-branch` を持たない
       3. 開閉のボタンは `aria-expanded` と「{名前}を開く」「{名前}を閉じる」の名前、中へ入るボタンは「{名前}の中へ入る」の名前を持つ。閉じた項目は 1 行目に名前、2 行目に「（{種類} {数} 件）」を出す。ガントチャートの閉じた section は、名前と件数を見出しの行に 1 行で並べ（名前の `kind` は `frame`。閉じた状態は枠の既存の `data-collapsed` で表す）、説明のマーカーは件数の後ろに配置する。棒には文字の要素を入れず、押せる要素の `aria-label` にのみ名前と件数を持つ。ジャーニーの閉じた項目の名前と件数は、マーカーの中でなくタスク名の場所（幅 `step`）に出す
       4. 軸の目盛り・つながりの線・今日の線（`map-axis-today`）・道筋の区切りの `›` は `aria-hidden`、道筋は `aria-label="全体からの道筋"` を持つ
-      5. 選んだものがあれば、項目は種類ごとのつながり（ガントチャートの `after` の前後・タイムラインの期間と出来事・Git グラフの祖先・ジャーニーの人の丸・ブロック図の矢印の相手）、ブランチはそのブランチと入った commit、人はその人のタスクを残す。選んでおらず `focus` があれば、強調する項目だけを残す
-      6. `hints` が `false` のときは、説明のマーカーとツールチップを作らず、注記を持つ項目の押せる要素に持ち主の `id` を付ける
+      5. 選んだものがあれば、項目は種類ごとのつながり（ガントチャートの `after` の前後・タイムラインの期間と出来事・Git グラフの祖先・ジャーニーの人の丸・ブロック図の矢印の相手）、ブランチはそのブランチと入った commit、人はその人のタスクを残す。選んでおらず `focus` があれば、強調する項目だけを残す。`focus` の `branches` のブランチは、選んだ場合と同じ項目（そのブランチと入った commit）を残し、`branches` に無いブランチ名のボタンとマーカーに `map-dim` を付ける。`aria-pressed` は `selected` のみで決める
+      6. `hints` が `false` のときは、説明のマーカーとツールチップを作らず、注記を持つ項目の押せる要素と、注記を持つブランチ名のボタンに持ち主の `id` を付ける
       7. ブランチ名・タグ・見出し・閉じた項目の名前の要素は、測るための `data-axis-text`（`truncated` の `kind`）と `data-axis-key` を持つ。`titleLines` が 1 以上の見出しの行に class `is-below` を付ける
       8. `truncated` の文字は class `is-truncated` を付け、`hint` のツールチップに全文（`toSingleLineLabel` で 1 行にした文字）を入れ、`aria-describedby`・`data-tip-owner`（`text:{kind}:{key}`）・`data-tip-full` を付ける。ボタンでない文字は `tabindex="0"` を持ち、`aria-hidden` を持たない。`hints` が `false` でも作る
       9. `head` が `true` の `arrow` と `after` の線にのみ、終点の矢じりを付ける
@@ -1337,6 +1340,18 @@ functions:
         condition: 部品の JourneyCollapsed の引数
         mock: なし
         expected: タスク名の場所に、名前と「（タスク {数} 件）」の 2 行がある
+      - name: test_render_map_axis_grid_when_branch_info
+        case: 正常
+        summary: 説明か注記を持つブランチのマーカー
+        condition: '`branches` の `main` に説明のみ、`feat` に注記のみを指定した gitGraph。`hints: false` でも描く'
+        mock: なし
+        expected: '`main`・`feat` のブランチ名のボタンの直後に、`data-map-branch` を持たない `button.mdmark-diagram-info` があり、`aria-describedby` が説明・注記のツールチップを指す。`feat` のマーカーは注記の持ち主の `id` を持つ。`branches` に無いブランチはマーカーを持たない。`hints: false` ではマーカーもツールチップも無く、`feat` のブランチ名のボタンが持ち主の `id` を持つ'
+      - name: test_render_map_axis_grid_when_branch_focused
+        case: 正常
+        summary: 案内で強調するブランチ
+        condition: '`focus: { nodes: [], branches: ["feat"] }` の gitGraph と、`selected` が `feat` のブランチの gitGraph'
+        mock: なし
+        expected: '`map-dim` を持つ commit・線・ブランチ名のボタンが 2 つの図で同じ。`focus` の図の `aria-pressed` は全て `false`'
     refs:
       - to: IF-472-35
         item: constraints[map のガントチャート]
@@ -1350,6 +1365,7 @@ functions:
       - MOD-653-1#functions[gitCaptionOf]
       - MOD-472-141#functions[wireLabelHeight]
       - MOD-1037-1#functions[toSingleLineLabel]
+      - MOD-653-1#functions[gitBranchCommits]
   - name: renderMapAxisGridLegend
     title: ジャーニーの人の凡例のHTML
     kind: 関数

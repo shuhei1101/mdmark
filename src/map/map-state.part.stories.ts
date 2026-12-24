@@ -56,12 +56,6 @@ export const WrappedName: Story = {
   args: { sample: "wrapped" },
 };
 
-export const MeasuredName: Story = {
-  name: "MeasuredName",
-  parameters: { server: { id: "map-state" } },
-  args: { sample: "measured" },
-};
-
 export const LineBreaks: Story = {
   name: "LineBreaks",
   parameters: { server: { id: "map-state" } },

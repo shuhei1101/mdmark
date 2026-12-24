@@ -11,6 +11,7 @@ import {
   createBrowserHolder,
   overlaps,
   pageOverflows,
+  resolveColorIn,
   targetSizeViolations,
 } from "../story.ts";
 
@@ -215,7 +216,50 @@ test("test_timeline", async () => {
   await expectNoOverlap(page);
 });
 
-// ブランチ 3 つ・commit 10 個の Git グラフで、6 個目の commit の下に文字が無い（GitGraph）
+/** ブランチ名ごとの、説明のマーカーの数 */
+const branchInfos = (page: Page): Promise<Record<string, number>> => {
+  return page
+    .locator(".map-axis-branch-head")
+    .evaluateAll((heads) =>
+      Object.fromEntries(
+        heads.map((head) => [
+          head
+            .querySelector("[data-map-branch]")
+            ?.getAttribute("data-map-branch") ?? "",
+          head.querySelectorAll(".mdmark-diagram-info").length,
+        ]),
+      ),
+    );
+};
+
+/** ブランチの説明のマーカーが、24px 四方以上で、ブランチ名のボタンの右の外側にあり、項目に重ならないことを確かめ、ボタンの矩形を返却する */
+const expectBranchInfoBeside = async ({
+  page,
+  branch,
+}: {
+  page: Page;
+  branch: string;
+}) => {
+  const [button, info] = await page
+    .locator(`.map-axis-branch-head:has([data-map-branch="${branch}"])`)
+    .evaluate((head) =>
+      ["[data-map-branch]", ".mdmark-diagram-info"].map((selector) => {
+        const { left, top, right, bottom } =
+          head.querySelector(selector)?.getBoundingClientRect() ??
+          new DOMRect();
+        return { left, top, right, bottom };
+      }),
+    );
+  if (!button || !info) throw new Error("ブランチ名かマーカーが無い");
+  expect(info.left).toBeGreaterThanOrEqual(button.right - 0.5);
+  expect(info.right - info.left).toBeGreaterThanOrEqual(24);
+  expect(info.bottom - info.top).toBeGreaterThanOrEqual(24);
+  for (const item of await itemsOf(page))
+    expect(overlaps({ a: info, b: item }), item.id).toBe(false);
+  return button;
+};
+
+// ブランチ 3 つ・commit 10 個の Git グラフで、6 個目の commit の下に文字が無く、説明を持つブランチのみに説明のマーカーがある（GitGraph）
 test("test_git_graph", async () => {
   // 準備・実行
   const page = await openStory({ id: "git-graph" });
@@ -230,6 +274,13 @@ test("test_git_graph", async () => {
   expect(captions).not.toContain("c6");
   expect(captions).toContain("map");
   await expectNoOverlap(page);
+  // 検証: 説明を持つ feat のみ、ブランチ名のボタンの右の外側に説明のマーカーがある
+  await expect(branchInfos(page)).resolves.toEqual({
+    main: 0,
+    develop: 0,
+    feat: 1,
+  });
+  await expectBranchInfoBeside({ page, branch: "feat" });
 });
 
 // section 3 つ・タスク 7 つのジャーニーで、図の下に人の凡例がある（Journey）
@@ -543,6 +594,16 @@ test("test_git_graph_long_text", async () => {
   await expectWhole({ page, kind: "branch", key: "main" });
   await expectWhole({ page, kind: "tag", key: "c4" });
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
+  // 検証: 長いブランチ名は説明のマーカーを持ち、見える幅がマーカーを除いた場合と同じ
+  await expect(branchInfos(page)).resolves.toEqual({ main: 0, [LONG_NAME]: 1 });
+  const noted = await expectBranchInfoBeside({ page, branch: LONG_NAME });
+  await page
+    .locator(".map-axis-branch-head .mdmark-diagram-info")
+    .evaluate((info) => {
+      info.remove();
+    });
+  const plain = await axisTextOf({ page, kind: "branch", key: LONG_NAME });
+  expect(noted.right - noted.left).toBeCloseTo(plain.right - plain.left, 1);
 });
 
 // 長い見出しをボタンの下の 2 行で省略し、ほかの見出しはボタンの右の 1 行のまま、目盛りと顔のマーカーが下がる（JourneyLongText）
@@ -768,4 +829,136 @@ test("test_block_headless_link", async () => {
     [false, false],
     [false, true],
   ]);
+});
+
+// ブランチの説明のマーカーを開くと、マーカーの近くに説明のツールチップが 1 つ出て、ブランチは選ばれない（GitBranchTip）
+test("test_git_branch_tip", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "git-branch-tip" });
+  // 検証
+  const tip = page.locator('[role="tooltip"]:not([hidden])');
+  await tip.waitFor();
+  await expect(tip.count()).resolves.toBe(1);
+  await expect(tip.textContent()).resolves.toBe("機能を足すブランチ");
+  const info = page.locator(".map-axis-branch-head .mdmark-diagram-info");
+  await expect(info.getAttribute("aria-describedby")).resolves.toBe(
+    await tip.getAttribute("id"),
+  );
+  const [tipBox, infoBox] = await Promise.all([
+    tip.boundingBox(),
+    info.boundingBox(),
+  ]);
+  if (!tipBox || !infoBox) throw new Error("ツールチップかマーカーが見えない");
+  const gap = Math.max(
+    tipBox.y - (infoBox.y + infoBox.height),
+    infoBox.y - (tipBox.y + tipBox.height),
+  );
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThanOrEqual(12);
+  await expect(
+    page.locator('button[data-map-branch="feat"]').getAttribute("aria-pressed"),
+  ).resolves.toBe("false");
+});
+
+/** Git グラフの、ブランチ名・線・commit の丸・合流などの線の色 */
+const gitColors = (page: Page) => {
+  return page.locator(".mdmark-diagram-stage").evaluate((stage) => {
+    const colorsOf = ({
+      selector,
+      property,
+      key,
+    }: {
+      selector: string;
+      property: "color" | "stroke" | "borderTopColor";
+      key: string;
+    }) =>
+      [...stage.querySelectorAll(selector)].map((element) => ({
+        key: element.getAttribute(key) ?? "",
+        color: getComputedStyle(element)[property],
+      }));
+    return {
+      branches: colorsOf({
+        selector: "[data-map-branch]",
+        property: "color",
+        key: "data-map-branch",
+      }),
+      lanes: colorsOf({
+        selector: 'path[data-lane="branch"]',
+        property: "stroke",
+        key: "data-lane",
+      }),
+      commits: colorsOf({
+        selector: ".map-axis-item",
+        property: "borderTopColor",
+        key: "data-node",
+      }),
+      wires: colorsOf({
+        selector: "path.map-axis-wire",
+        property: "stroke",
+        key: "data-wire",
+      }),
+    };
+  });
+};
+
+// 補足の layout で feat を red、commit の axis を green にすると、feat の線・名前・commit・合流の線と axis のみの色が変わる（GitBranchColored）
+test("test_git_branch_colored", async () => {
+  // 準備・実行
+  const plain = await gitColors(await openStory({ id: "git-graph" }));
+  const page = await openStory({ id: "git-branch-colored" });
+  const colors = await gitColors(page);
+  const [red, green] = await Promise.all(
+    ["red", "green"].map((name) =>
+      resolveColorIn({
+        page,
+        selector: ".mdmark",
+        expression: `var(--mdmark-color-accent-${name}-text)`,
+      }),
+    ),
+  );
+  // 検証: ブランチ名と線は、3 つ目の feat のみ red
+  const third = (list: Array<{ key: string; color: string }>) =>
+    list.map((...[item, index]) =>
+      index === 2 ? { ...item, color: red } : item,
+    );
+  expect(colors.branches).toEqual(third(plain.branches));
+  expect(colors.lanes).toEqual(third(plain.lanes));
+  // 検証: commit は、feat の「gantt を足す」が red、axis が green
+  expect(colors.commits).toEqual(
+    plain.commits.map((commit) => {
+      if (commit.key === "gantt を足す") return { ...commit, color: red };
+      return commit.key === "axis" ? { ...commit, color: green } : commit;
+    }),
+  );
+  // 検証: develop への合流の線（1 本目）が red
+  expect(colors.wires).toEqual(
+    plain.wires.map((...[wire, index]) =>
+      index === 0 ? { ...wire, color: red } : wire,
+    ),
+  );
+});
+
+// 案内で feat を強調すると、薄くなる範囲が feat を選んだときと同じで、ブランチは選ばれない（GitBranchWalked）
+test("test_git_branch_walked", async () => {
+  // 準備・実行
+  const dimmed = (page: Page) =>
+    page.locator(".mdmark-diagram-stage .map-dim").evaluateAll((elements) =>
+      elements.map((element) => ({
+        tag: element.tagName,
+        name:
+          element.getAttribute("data-node") ??
+          element.getAttribute("d") ??
+          element.textContent,
+      })),
+    );
+  const page = await openStory({ id: "git-branch-walked" });
+  const selected = await openStory({ id: "git-branch-selected" });
+  // 検証
+  const expected = await dimmed(selected);
+  expect(expected.length).toBeGreaterThan(0);
+  await expect(dimmed(page)).resolves.toEqual(expected);
+  expect(await keptOf(page)).toEqual(["axis", "gantt を足す"].sort());
+  await expect(
+    page.locator('button[data-map-branch="feat"]').getAttribute("aria-pressed"),
+  ).resolves.toBe("false");
 });

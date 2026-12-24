@@ -105,12 +105,6 @@ export const WrappedName: Story = {
   args: { source: "wrapped" },
 };
 
-export const MeasuredName: Story = {
-  name: "MeasuredName",
-  parameters: { server: { id: "map-flow" } },
-  args: { source: "measured" },
-};
-
 export const NameLineBreaks: Story = {
   name: "NameLineBreaks",
   parameters: { server: { id: "map-flow" } },
@@ -136,6 +130,12 @@ export const WireEndsAndShapes: Story = {
   name: "WireEndsAndShapes",
   parameters: { server: { id: "map-flow" } },
   args: { source: "wire-ends" },
+};
+
+export const GroupResized: Story = {
+  name: "GroupResized",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "nested", groupSizes: '{"page": {"w": 336, "h": 274}}' },
 };
 
 export const IconsAndShapes: Story = {

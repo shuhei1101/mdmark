@@ -62,12 +62,6 @@ export const LongMembers: Story = {
   args: { sample: "long" },
 };
 
-export const MeasuredName: Story = {
-  name: "MeasuredName",
-  parameters: { server: { id: "map-class" } },
-  args: { sample: "measured" },
-};
-
 export const LineBreaks: Story = {
   name: "LineBreaks",
   parameters: { server: { id: "map-class" } },

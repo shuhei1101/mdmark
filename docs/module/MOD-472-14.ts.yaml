@@ -46,18 +46,6 @@ constants:
     summary: バージョンを記載するプラグインの定義のパス
     value: plugin/.claude-plugin/plugin.json
     status: removed
-  - name: EMBEDDED_LICENSES_DIR
-    title: 取り込まれたパッケージのライセンスの配置場所
-    container: scripts/build-plugin.ts
-    usecase: 配布物をビルドして検査する
-    summary: まとめたパッケージの配布物の中に取り込まれ、`node_modules` に無いパッケージのライセンスの本文を配置するフォルダ。ファイル名は `{名前}.txt`（スコープの `/` は `__`）
-    value: scripts/licenses
-    reason: MCP の SDK の配布物は ajv などを取り込んでいるが、その著作権表示を含まない
-    refs:
-      - to: LIB-472-2
-        item: limitations[まとめたときのライセンスの表示]
-        type: requires
-        when: 定数 `EMBEDDED_LICENSES_DIR` を変えるときに、外部ライブラリ『MCP-SDK』の制限「まとめたときのライセンスの表示」に抵触しないかを確認する。
   - name: CONFIG_TEMPLATE
     title: プラグインに写す mdmark.config.yaml の雛形
     container: scripts/build-plugin.ts
@@ -156,6 +144,9 @@ functions:
         condition: '`.map` の無い入力だけ'
         mock: なし（一時フォルダ）
         expected: 空
+    callees:
+      - MOD-472-167#functions[listBundledPackages]
+      - MOD-472-167#functions[packageNameAfter]
   - name: writePluginLicenses
     title: プラグインの依存のライセンスを記載する
     kind: 関数
@@ -174,8 +165,8 @@ functions:
       type: Promise<void>
       description: なし
     process: |-
-      1. まとめたパッケージごとに、`node_modules` のそのパッケージの `package.json` の名前・バージョン・ライセンスと、ライセンスのファイルの本文を並べる（`writeThirdPartyLicenses` と同じ記載方法）
-      2. 取り込まれたパッケージごとに、`EMBEDDED_LICENSES_DIR` の本文を並べる（取り込まれたパッケージを参照する）
+      1. まとめたパッケージごとに、`node_modules` のそのパッケージの `package.json` の名前・バージョン・ライセンスと、ライセンスのファイルの本文を並べる（`readLicenseBlock`。`writeThirdPartyLicenses` と同じ記載方法）
+      2. 取り込まれたパッケージごとに、`bundle.ts` の `EMBEDDED_LICENSES_DIR` の本文を並べる（取り込まれたパッケージを参照する。`readEmbeddedLicenseBlock`）
       3. 全てを空行でつないで記載する
     exceptions:
       - name: Error
@@ -200,6 +191,9 @@ functions:
         exception: 取り込まれたパッケージの本文が `EMBEDDED_LICENSES_DIR` に無い
     callees:
       - '#functions[listEmbeddedPackages]'
+      - MOD-472-167#functions[listBundledPackages]
+      - MOD-472-167#functions[readLicenseBlock]
+      - MOD-472-167#functions[readEmbeddedLicenseBlock]
     refs:
       - to: MOD-472-166
         item: functions[writeThirdPartyLicenses]

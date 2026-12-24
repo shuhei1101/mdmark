@@ -17,6 +17,7 @@ import {
   type AxisGridKind,
   type AxisGridSelection,
   axisGridItemOf,
+  gitBranchCommits,
   parseAxisGrid,
 } from "./axis-grid.ts";
 import { type AxisGridLayout, layoutAxisGrid } from "./axis-grid-layout.ts";
@@ -93,6 +94,35 @@ const byStateKey = <T>({
     }),
   );
 
+/** 補足のキーが指す、図に描くブランチの名前（commit と同じ文字のキー・commit を持たないブランチ・ほかのキーは undefined） */
+const branchNameOf = ({
+  grid,
+  key,
+}: {
+  grid: AxisGrid;
+  key: string;
+}): string | undefined => {
+  const found = axisGridItemOf({ grid, key });
+  return found.kind === "branch" &&
+    gitBranchCommits({ grid, branch: found.branch }).length > 0
+    ? found.branch
+    : undefined;
+};
+
+/** キーごとの値を、ブランチ名ごとの値にする（図に描くブランチを指さないキーは捨てる） */
+const byBranch = <T>({
+  grid,
+  values,
+}: {
+  grid: AxisGrid;
+  values: Record<string, T>;
+}): Record<string, T> =>
+  Object.fromEntries(
+    Object.entries(values).filter(
+      ([key]) => branchNameOf({ grid, key }) !== undefined,
+    ),
+  );
+
 /** `YYYY-MM-DD` を `MM/DD` にする */
 const monthDay = (text: string): string =>
   `${text.slice(5, 7)}/${text.slice(8, 10)}`;
@@ -135,18 +165,49 @@ const notesOf = ({
   );
 };
 
-/** 補足の `layout` のうち、適用する色と閉じた状態 */
-const layoutOf = ({ grid, data }: { grid: AxisGrid; data: MapData }) => {
-  const layout = byStateKey({ grid, values: data.layout });
-  const colors = Object.fromEntries(
+/** 補足の `layout` の色を持つキーごとの、色の名前 */
+const colorsOf = (layout: MapData["layout"]): Record<string, string> =>
+  Object.fromEntries(
     Object.entries(layout).flatMap(([key, entry]) =>
       entry.color === undefined ? [] : [[key, entry.color]],
     ),
   );
-  const collapsed = Object.entries(layout).flatMap(([key, entry]) =>
-    entry.collapsed === true ? [key] : [],
+
+/** 補足の `layout` のうち、適用する色と閉じた状態（Git グラフは閉じた状態を適用しない） */
+const layoutOf = ({ grid, data }: { grid: AxisGrid; data: MapData }) => {
+  const layout = byStateKey({ grid, values: data.layout });
+  const collapsed =
+    grid.kind === "gitGraph"
+      ? []
+      : Object.entries(layout).flatMap(([key, entry]) =>
+          entry.collapsed === true ? [key] : [],
+        );
+  return {
+    colors: colorsOf(layout),
+    branchColors: colorsOf(byBranch({ grid, values: data.layout })),
+    collapsed,
+  };
+};
+
+/** 説明か注記を持つブランチの、名前ごとの説明と注記 */
+const branchNotesOf = ({
+  range,
+  grid,
+  data,
+}: {
+  range: HTMLElement;
+  grid: AxisGrid;
+  data: MapData;
+}) => {
+  const values = byBranch({ grid, values: data.notes });
+  const texts = noteTexts(values);
+  const annotations = readMapAnnotations({ range, notes: values });
+  return Object.fromEntries(
+    Object.keys(values).map((branch) => [
+      branch,
+      { note: texts[branch], annotations: annotations[branch] ?? [] },
+    ]),
   );
-  return { colors, collapsed };
 };
 
 /** 状態の `selected` の 1 件目（`{kind}:{key}`）を、選んだものにする */
@@ -246,9 +307,12 @@ const bandStepsOf = ({
           const stateKey = stateKeyOf({ grid, key });
           return stateKey === undefined ? [] : [stateKey];
         }),
+        branches: step.nodes.filter(
+          (key) => branchNameOf({ grid, key }) !== undefined,
+        ),
         wires: [],
         enter:
-          step.enter === undefined
+          step.enter === undefined || grid.kind === "gitGraph"
             ? undefined
             : stateKeyOf({ grid, key: step.enter }),
       })),
@@ -399,6 +463,19 @@ const focusSelectorOf = (element: Element | null): string | undefined => {
   const { axisText, axisKey } = element.dataset;
   if (axisText !== undefined && axisKey !== undefined)
     return `[data-axis-text="${CSS.escape(axisText)}"][data-axis-key="${CSS.escape(axisKey)}"]`;
+  return infoSelectorOf(element) ?? itemHitSelectorOf(element);
+};
+
+/** 説明のマーカーを探し直すセレクタ（ほかの要素は undefined） */
+const infoSelectorOf = (element: HTMLElement): string | undefined => {
+  const { tipOwner } = element.dataset;
+  return element.matches(".mdmark-diagram-info") && tipOwner !== undefined
+    ? `.mdmark-diagram-info[data-tip-owner="${CSS.escape(tipOwner)}"]`
+    : undefined;
+};
+
+/** 項目の押せる要素を探し直すセレクタ（ほかの要素は undefined） */
+const itemHitSelectorOf = (element: HTMLElement): string | undefined => {
   const item = element.closest<HTMLElement>(".map-axis-item");
   if (!element.matches(".mdmark-diagram-node-hit") || !item) return undefined;
   return `.map-axis-item[data-node="${CSS.escape(item.dataset["node"] ?? "")}"] > .mdmark-diagram-node-hit`;
@@ -435,7 +512,9 @@ const localToday = (): string => {
 type ViewSource = {
   grid: AxisGrid;
   colors: Record<string, string>;
+  branchColors: Record<string, string>;
   notes: Record<string, string>;
+  branches: ReturnType<typeof branchNotesOf>;
   annotations: ReturnType<typeof readMapAnnotations>;
   frameId: string;
   terms: Record<string, string> | undefined;
@@ -460,7 +539,11 @@ const placeOf = ({
     today: source.today,
     selected: selectionOf(state),
     titleLines: fit.titleLines,
+    branchColors: source.branchColors,
   });
+
+/** 案内か再生で強調する項目とブランチ名 */
+type StepFocus = { nodes: string[]; branches: string[] };
 
 /** 部品の HTML */
 const renderOf = ({
@@ -471,7 +554,7 @@ const renderOf = ({
   view: {
     state: MapState;
     layout: AxisGridLayout;
-    focus: string[] | undefined;
+    focus: StepFocus | undefined;
     fit: TextFit;
   };
 }) =>
@@ -484,8 +567,9 @@ const renderOf = ({
     entered: view.state.entered,
     selected: selectionOf(view.state),
     pair: pairOf(view.state),
-    focus: view.focus === undefined ? undefined : { nodes: view.focus },
+    focus: view.focus,
     notes: source.notes,
+    branches: source.branches,
     annotations: source.annotations,
     hints: source.hints,
     id: source.frameId,
@@ -563,7 +647,9 @@ export const attachMapAxisGrid = function* ({
   const source: ViewSource = {
     grid,
     colors: layout.colors,
+    branchColors: layout.branchColors,
     notes,
+    branches: branchNotesOf({ range, grid, data }),
     annotations: readMapAnnotations({
       range,
       notes: byStateKey({ grid, values: data.notes }),
@@ -580,7 +666,7 @@ export const attachMapAxisGrid = function* ({
       ids: knownIds(grid),
       urlState: config.map.url_state,
       focus:
-        args.focus === undefined
+        args.focus === undefined || grid.kind === "gitGraph"
           ? undefined
           : stateKeyOf({ grid, key: args.focus }),
       collapsed: layout.collapsed,
@@ -588,7 +674,7 @@ export const attachMapAxisGrid = function* ({
       location,
     }),
   };
-  let focus: string[] | undefined;
+  let focus: StepFocus | undefined;
   let fit = emptyFit();
   let placed = placeOf({ source, state, fit });
   const first = renderOf({
@@ -642,7 +728,10 @@ export const attachMapAxisGrid = function* ({
         focus:
           focus === undefined
             ? undefined
-            : focusKeys({ grid, state, nodes: focus }),
+            : {
+                ...focus,
+                nodes: focusKeys({ grid, state, nodes: focus.nodes }),
+              },
       },
     });
     stage.innerHTML = part.html;
@@ -879,12 +968,20 @@ export const attachMapAxisGrid = function* ({
       steps: plan.steps,
       onStep: ({ step }) => {
         follower.resume();
-        follower.reveal(step.nodes);
+        follower.reveal([
+          ...step.nodes,
+          ...(step.branches ?? []).flatMap((branch) =>
+            gitBranchCommits({ grid, branch }).map((item) => item.stateKey),
+          ),
+        ]);
       },
       apply: (step) => {
         if (!walking) before = state.entered;
         walking = step !== undefined;
-        focus = step?.nodes;
+        focus =
+          step === undefined
+            ? undefined
+            : { nodes: step.nodes, branches: step.branches ?? [] };
         state = {
           ...state,
           entered: step === undefined ? before : (step.enter ?? before),

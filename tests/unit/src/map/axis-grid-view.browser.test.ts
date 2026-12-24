@@ -49,7 +49,9 @@ const states = new Map<string, Partial<MapState>>();
 const saved = (order = 1) => states.get(String(order)) ?? {};
 
 /** 範囲を並べて描き、全ての図を付ける */
-const setUp = async (ranges: Array<{ mermaid: string; data?: string }>) => {
+const setUp = async (
+  ranges: Array<{ mermaid: string; data?: string; args?: string }>,
+) => {
   const { attachMapAxisGrid } = await loadAxisGridView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -57,14 +59,16 @@ const setUp = async (ranges: Array<{ mermaid: string; data?: string }>) => {
     renderDoc({ markdown: ranges.map((range) => mapRange(range)).join("\n") })
       .html,
   );
-  for (const range of root.querySelectorAll<HTMLElement>(".mdmark-map")) {
+  for (const [index, range] of [
+    ...root.querySelectorAll<HTMLElement>(".mdmark-map"),
+  ].entries()) {
     handles.push(
       runSteps(
         attachMapAxisGrid({
           range,
           config: resolveConfig({}),
           options: {
-            args: parseMapArgs("").args,
+            args: parseMapArgs(ranges[index]?.args ?? "").args,
             states,
             today: () => "2026-11-12",
           },
@@ -604,4 +608,191 @@ test("test_attach_map_axis_grid_when_fonts_ready", async () => {
   expect([kept, destroyed].map(({ root }) => button(root))).toEqual(before);
   for (const [at, { root }] of [kept, destroyed].entries())
     expect(button(root)).toBe(before[at]);
+});
+
+/** `main` と `feat` のブランチを持ち、`feat` を `main` へ取り込む Git グラフ */
+const GIT_FEAT = [
+  "gitGraph",
+  '  commit id: "a"',
+  "  branch feat",
+  '  commit id: "b"',
+  "  checkout main",
+  "  merge feat",
+  "",
+].join("\n");
+
+/** 図の中の、薄くした要素の目印（項目の `data-node`・ブランチ名・線の経路） */
+const dimmedIn = (root: HTMLElement): string[] =>
+  [...figureOf({ root }).querySelectorAll<HTMLElement | SVGElement>(".map-dim")]
+    .map(
+      (element) =>
+        element.dataset["node"] ??
+        element.dataset["mapBranch"] ??
+        element.getAttribute("d") ??
+        "",
+    )
+    .sort();
+
+/** 説明のマーカー（`owner` は `data-tip-owner`） */
+const infoOf = ({ root, owner }: { root: HTMLElement; owner: string }) =>
+  root.querySelector<HTMLButtonElement>(
+    `.mdmark-diagram-info[data-tip-owner="${CSS.escape(owner)}"]`,
+  );
+
+/** 押した状態のブランチ名 */
+const pressedBranches = (root: HTMLElement): string[] =>
+  [
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-map-branch][aria-pressed="true"]',
+    ),
+  ].map((button) => button.dataset["mapBranch"] ?? "");
+
+// ブランチの説明と色（正常系）
+test("test_attach_map_axis_grid_when_branch_notes", async () => {
+  // 準備
+  const { root } = await setUpStyled({
+    mermaid: GIT_FEAT,
+    data: JSON.stringify({
+      version: 1,
+      notes: { feat: { text: "機能を追加する枝" } },
+      layout: { feat: { color: "purple" } },
+    }),
+  });
+  const info = infoOf({ root, owner: "branch:feat" });
+  // 実行: 押す（マウスで押すと、フォーカスを受けてから click が起きる）
+  info?.focus();
+  info?.click();
+  // 検証
+  expect(branchOf({ root, name: "feat" })?.nextElementSibling).toBe(info);
+  const tip = fullTipOf(info);
+  expect(tip?.hidden).toBe(false);
+  expect(tip?.textContent).toContain("機能を追加する枝");
+  expect(infoOf({ root, owner: "branch:main" })).toBeNull();
+  const lanes = [
+    ...root.querySelectorAll<SVGElement>('.map-axis-lane[data-lane="branch"]'),
+  ].map((lane) => lane.getAttribute("style"));
+  expect(lanes[0]).not.toContain("purple");
+  expect(lanes[1]).toContain("purple");
+  expect(itemOf({ scope: root, key: "b" })?.style.cssText).toContain("purple");
+  expect(itemOf({ scope: root, key: "a" })?.style.cssText).not.toContain(
+    "purple",
+  );
+  expect(pressedBranches(root)).toEqual([]);
+});
+
+// ブランチ名を指す案内（正常系）
+test("test_attach_map_axis_grid_when_branch_walked", async () => {
+  // 準備
+  const root = await setUp([
+    {
+      mermaid: GIT_FEAT,
+      data: JSON.stringify({
+        version: 1,
+        walkthroughs: [
+          { text: "枝を案内する", nodes: ["feat"] },
+          { text: "commit を案内する", nodes: ["a"] },
+        ],
+      }),
+    },
+  ]);
+  const branch = () => branchOf({ root, name: "feat" });
+  branch()?.click();
+  const selected = dimmedIn(root);
+  branch()?.click();
+  expect(selected).not.toEqual([]);
+  // 実行・検証: ブランチ名を指す手順
+  pressSegment({ figure: figureOf({ root }), ordinal: 1 });
+  expect(dimmedIn(root)).toEqual(selected);
+  expect(pressedBranches(root)).toEqual([]);
+  // 実行・検証: commit を指す手順
+  pressSegment({ figure: figureOf({ root }), ordinal: 2 });
+  for (const item of root.querySelectorAll<HTMLElement>(".map-axis-item"))
+    expect(item.classList.contains("map-dim")).toBe(
+      item.dataset["node"] !== "a",
+    );
+  // 実行・検証: 停止する
+  root.querySelector<HTMLElement>(".map-band-title")?.click();
+  expect(dimmedIn(root)).toEqual([]);
+});
+
+// Git グラフに適用しない指定（正常系）
+test("test_attach_map_axis_grid_when_git_graph_unsupported_options", async () => {
+  // 準備
+  for (const key of ["feat", "a"]) {
+    const root = await setUp([
+      {
+        mermaid: GIT_FEAT,
+        args: JSON.stringify({ focus: key }),
+        data: JSON.stringify({
+          version: 1,
+          layout: { [key]: { collapsed: true } },
+          walkthroughs: [{ text: "案内", nodes: ["b"], enter: key }],
+        }),
+      },
+    ]);
+    expect(dimmedIn(root)).toEqual([]);
+    // 実行
+    pressSegment({ figure: figureOf({ root }), ordinal: 1 });
+    // 検証
+    const items = [...root.querySelectorAll<HTMLElement>(".map-axis-item")];
+    expect(items).toHaveLength(3);
+    expect(root.querySelectorAll("[data-map-branch]")).toHaveLength(2);
+    expect(root.querySelector("[data-selected]")).toBeNull();
+    expect(pressedBranches(root)).toEqual([]);
+    expect(root.querySelector(".map-axis-trail")).toBeNull();
+    for (const item of items)
+      expect(item.classList.contains("map-dim")).toBe(
+        item.dataset["node"] !== "b",
+      );
+    removeRoots();
+    states.clear();
+  }
+});
+
+// 図に描かないブランチを指す指定（正常系）
+test("test_attach_map_axis_grid_when_branch_without_commits", async () => {
+  // 準備
+  const root = await setUp([
+    {
+      mermaid: `${GIT_FEAT}  branch empty\n`,
+      data: JSON.stringify({
+        version: 1,
+        notes: { empty: { text: "まだ無い枝" } },
+        layout: { empty: { color: "purple" } },
+        walkthroughs: [{ text: "枝を案内する", nodes: ["empty"] }],
+      }),
+    },
+  ]);
+  // 実行
+  pressSegment({ figure: figureOf({ root }), ordinal: 1 });
+  // 検証
+  expect(branchOf({ root, name: "empty" })).toBeNull();
+  expect(root.querySelector(".mdmark-diagram-info")).toBeNull();
+  expect(dimmedIn(root)).toEqual([]);
+});
+
+// マーカーにフォーカスしたまま再描画する（正常系）
+test("test_attach_map_axis_grid_when_info_focused_redrawn", async () => {
+  // 準備
+  const { root } = await setUpStyled({
+    mermaid: GIT_FEAT,
+    data: JSON.stringify({
+      version: 1,
+      notes: { feat: { text: "機能を追加する枝" }, b: { text: "最初の版" } },
+    }),
+  });
+  for (const owner of ["branch:feat", "node:b"]) {
+    branchOf({ root, name: "feat" })?.click();
+    const before = infoOf({ root, owner });
+    before?.focus();
+    expect(pressedBranches(root)).toEqual(["feat"]);
+    // 実行
+    pressKey({ target: before, key: "Escape" });
+    // 検証
+    expect(pressedBranches(root)).toEqual([]);
+    const after = infoOf({ root, owner });
+    expect(after).not.toBeNull();
+    expect(after).not.toBe(before);
+    expect(document.activeElement).toBe(after);
+  }
 });

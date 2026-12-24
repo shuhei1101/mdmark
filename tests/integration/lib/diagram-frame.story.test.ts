@@ -809,3 +809,65 @@ test("test_map_diff_legend", async () => {
   expect(items[0]?.style).toBe("solid");
   expect(items[1]?.style).toBe("dashed");
 });
+
+// リサイズハンドルをダブルクリックした図の枠は、倍率を変えずに、今の倍率の図の全体が収まる高さになる（ResizedToFit）
+test("test_resized_to_fit", async () => {
+  // 準備・実行
+  const page = await openFrame({ id: "resized-to-fit", fitted: false });
+  // 検証
+  const sizes = await page
+    .locator(".mdmark-diagram-viewport")
+    .evaluate((viewport) => {
+      const stage = viewport.querySelector<HTMLElement>(
+        ".mdmark-diagram-stage",
+      );
+      return {
+        visible: viewport.clientHeight,
+        content: viewport.scrollHeight,
+        natural: Number.parseFloat(stage?.style.height ?? ""),
+        transform: stage?.style.transform,
+      };
+    });
+  expect(sizes.transform).toBe("scale(1.25)");
+  await expect(page.locator('[data-tool="fit"]').innerText()).resolves.toBe(
+    "125%",
+  );
+  expect(Math.abs(sizes.visible - sizes.natural * 1.25)).toBeLessThanOrEqual(1);
+  expect(sizes.content).toBeLessThanOrEqual(sizes.visible);
+});
+
+// 文書をスクロールしてシーケンス図の表示する枠の上端が画面より上へ出ても、参加者の行が画面の上端に留まり、枠の左の枠線を隠さない（SequenceHeadsStuck）
+test("test_sequence_heads_stuck", async () => {
+  // 準備
+  const page = await openFrame({ id: "sequence-heads-stuck", fitted: true });
+  const read = () =>
+    page.locator(".mdmark-diagram-box").evaluate((box) => {
+      const heads = box.querySelector<HTMLElement>(".mdmark-diagram-seq-heads");
+      const line = getComputedStyle(box, "::after");
+      return {
+        box: box.getBoundingClientRect().top,
+        heads: heads?.getBoundingClientRect().top ?? Number.NaN,
+        stuck: heads?.classList.contains("is-stuck"),
+        line: line.boxShadow,
+        lineAbove: line.position,
+      };
+    });
+  const before = await read();
+  expect(before.stuck).toBe(false);
+  // 実行
+  await page.evaluate(() => {
+    window.scrollTo(0, 130);
+  });
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".mdmark-diagram-seq-heads")
+      ?.classList.contains("is-stuck"),
+  );
+  // 検証
+  const after = await read();
+  expect(after.box).toBeLessThan(0);
+  expect(Math.abs(after.heads)).toBeLessThanOrEqual(1);
+  // 検証: 枠線は、参加者の行の上に重ねた要素が描く
+  expect(after.line).toContain("0px 0px 0px 1px inset");
+  expect(after.lineAbove).toBe("absolute");
+});

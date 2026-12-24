@@ -404,13 +404,13 @@ styles:
         value: '`width: auto; padding: 0 6px; transform: translate(-50%, -50%); white-space: pre`。位置は `renderMapAxisGrid` が決めるラベルの中心'
       - class_name: .mdmark .mdmark-table tr.mdmark-row-pressable
         target: 行を押せる表の行
-        value: '編集できない列のセルの上で `cursor: pointer`。`:hover` の行のセルを `--mdmark-color-surface`、`:focus-visible` の行を `--mdmark-color-accent` の 2px の `outline`（`outline-offset: -2px`）にする。値は `docs/mock/refs/795/assets/mock.css` の `.mock-row-*`'
+        value: '編集できない列のセルの上で `cursor: pointer`。`:hover` の行のセルを `--mdmark-color-surface`、`:focus-visible` の行を `--mdmark-color-link` の 2px の `outline`（`outline-offset: -2px`）にする。値は `docs/mock/refs/795/assets/mock.css` の `.mock-row-*`'
       - class_name: .mdmark .mdmark-table td.mdmark-cell-editable と .mdmark-cell-editing
         target: 編集できるセルと編集中のセル
-        value: '`mdmark-cell-editable` は `--mdmark-color-muted` の破線の下線（`text-underline-offset: 4px`）、`:hover` で面を `--mdmark-color-surface`・`cursor: text`。`mdmark-cell-editing` は下線を解除し `padding: 4px`、中の `.mdmark-cell-input` は幅 100%・最小幅 6em・高さ 32px 以上・`--mdmark-color-accent` の 2px の枠線、`.mdmark-cell-hint` は 12px・`--mdmark-color-muted`。値は `docs/mock/refs/795/assets/mock.css` の `.mock-cell-*`'
+        value: '`mdmark-cell-editable` は `--mdmark-color-muted` の破線の下線（`text-underline-offset: 4px`）、`:hover` で面を `--mdmark-color-surface`・`cursor: text`。`mdmark-cell-editing` は下線を解除し `padding: 4px`、中の `.mdmark-cell-input` は幅 100%・最小幅 6em・高さ 32px 以上・`--mdmark-color-link` の 2px の枠線、`.mdmark-cell-hint` は 12px・`--mdmark-color-muted`。値は `docs/mock/refs/795/assets/mock.css` の `.mock-cell-*`'
       - class_name: .mdmark .mdmark-table-add
         target: 行追加のボタン
-        value: '表の下に `margin-top: 8px`。`.mdmark-table-add-button` は高さ 32px 以上・`--mdmark-color-border` の枠線・角丸 6px・背景 `--mdmark-color-surface`、`:focus-visible` で `--mdmark-color-accent` の 2px の `outline`（`outline-offset: 2px`）。値は `docs/mock/refs/795/assets/mock.css` の `.mock-add-row*`'
+        value: '表の下に `margin-top: 8px`。`.mdmark-table-add-button` は高さ 32px 以上・`--mdmark-color-border` の枠線・角丸 6px・背景 `--mdmark-color-surface`、`:focus-visible` で `--mdmark-color-link` の 2px の `outline`（`outline-offset: 2px`）。値は `docs/mock/refs/795/assets/mock.css` の `.mock-add-row*`'
       - class_name: .mdmark .mdmark-media-frame・.mdmark-media-resize
         target: 動画のリサイズハンドル
         value: '入れ物は `position: relative`・`justify-self: stretch`・`padding-block-end: 24px`（ハンドルの高さと同じにし、ハンドルを動画の下に出して動画に重ねない）。ハンドルは入れ物の右下に `position: absolute` で幅と高さ 24px、`cursor: nwse-resize`・`touch-action: none`、`::before` の L 字の 2px の線（18×12、動画の右端に合わせる）は入れ物のホバー・`:focus-visible`・`.is-resizing` のときだけ `opacity: 1`。値は `docs/mock/refs/805/assets/media-resize.css` の案 D（`data-mock-plan` の属性のセレクタは写さない）'
@@ -423,6 +423,16 @@ styles:
           表の上のバー（`.mdmark-table-bar`）の規則を削除し、モック `docs/mock/refs/811/assets/table.css` の案 B（`mdmark-811-headmenu`・`mdmark-811-tablemenu`・`mdmark-811-menu`・`mdmark-811-raw-back`）から取る。
 
           表のメニューのボタンは表を囲む要素に `position: absolute` で重ね、見出し行の縦の中央で、表の見えている右端から列の幅のつまみの幅（24px）と 0.125rem だけ左に配置する（見出し行の縦の中央と表の見えている右端は、描く処理が囲む要素の `--mdmark-table-menu-top`・`--mdmark-table-menu-end` に入れる。`z-index` は留めた見出し行より上）。幅・高さとも 24px 以上で、留めた見出し行と同じだけ `translate` で下へずらす（`script` は囲む要素の `--mdmark-sticky-head-shift`、`timeline` は見出し行と同じアニメーション）。`.mdmark-th-menu-space` の `th` はボタンの幅の分の右の余白を取る。
+
+          囲みが `data-menu-space` を持つ表は、`docs/mock/components/table-menu-overflow/` の案 A のとおり、次の規則にする。表を包む要素とボタンの規則は、囲みの直下と、囲みの直下の `details.mdmark-table-details` の直下（どちらも `>`）に限り、行の詳細の中の表に適用しない。
+
+          | 対象 | 規則 |
+          | --- | --- |
+          | `div.mdmark-table-scroll`（`hidden` を持つ場合を除く） | `width: calc(100% - 32px)`（`table-width.interact.ts` の `TABLE_MENU_SPACE` と合わせる）。中の表と合わせて、右上の角を丸めない |
+          | `button.mdmark-table-menu` | 囲みの右端から `--mdmark-table-menu-end` の位置に、幅 32px・高さ `--mdmark-table-menu-height` で配置する。面は見出し行の色、枠線は `--mdmark-color-border` の 1px で左を描かず、右上の角のみを丸める。フォーカスの枠線はボタンの内側に描く |
+          | ボタンの中の `.mdmark-table-tool-badge` | 場所の外と見出し行の上に出ない位置にする |
+          | 囲みの直下の `details.mdmark-table-details` | `width: 100%`（場所を取った表が収まる場合に、`details` が表の幅まで縮むと、表を包む要素がさらに 32px 狭くなるため） |
+          | 印刷の媒体の `div.mdmark-table-scroll` | `width: 100%` |
 
           表のメニューはボタンの下に右端をそろえて開き、テーブル設定のパネルより手前に描く（`z-index: 50`）。ボタンをずらす規則は、`attachStickyRows` が囲む要素に付けた `data-mdmark-sticky-menu` の値で分ける。表のメニュー（中の `.mdmark-table-submenu` を含む）とテーブル設定のパネル（`.mdmark-table-settings`）は `position: fixed` で、描く処理がずらした後のボタンの位置から配置するため、`translate` でずらさずに見出し行を留めている間もボタンの直下に開く。件数と項目の間に線を引き、項目はアイコンと文字の高さ 32px 以上の行にする。`.mdmark-table-submenu` は表のメニューの中の項目の下に字下げして並べる。
 
@@ -579,7 +589,7 @@ styles:
         value: '`background: var(--map-mindmap-fill)`。形状の規則（`bang`・`hexagon`・`plain`）の後ろ、`:hover` と `[data-selected]` の規則の前に配置する（詳細度が同じため、順番で優先が決まる）'
       - class_name: .map-axis-branch・.map-axis-tag・.map-axis-frame-title
         target: 軸と格子の配置の図の 1 行の文字
-        value: '`overflow: hidden; text-overflow: ellipsis; white-space: nowrap`。ブランチ名は省略記号を出すため `display: inline-block; line-height: 22px`、タグは `box-sizing: border-box; padding-inline: 4px`、見出しは `min-width: 0`。見出しの行は枠の幅を上限にし、ボタンは縮めない。ガントチャートの閉じた section の見出しの行（`.map-axis-frame[data-frame="row"][data-collapsed] > .map-axis-frame-head`）は、同じ行の棒に重ならないように `box-sizing: border-box; max-width: 200px`（`AXIS_GRID_LAYOUT.nameColumn` と合わせる）にし、ボタン 2 つ・説明のマーカー・2 桁の件数を出しても名前に 24px 以上を残すため `gap: 2px; padding: 0 2px` にする。値は `docs/mock/refs/1052/assets/long-text.css` の案 A'
+        value: '`overflow: hidden; text-overflow: ellipsis; white-space: nowrap`。ブランチ名は省略記号を出すため `display: inline-block; line-height: 22px`、タグは `box-sizing: border-box; padding-inline: 4px`、見出しは `min-width: 0`。見出しの行は枠の幅を上限にし、ボタンは縮めない。ガントチャートの閉じた section の見出しの行（`.map-axis-frame[data-frame="row"][data-collapsed] > .map-axis-frame-head`）は、同じ行の棒に重ならないように `box-sizing: border-box; max-width: 200px`（`AXIS_GRID_LAYOUT.nameColumn` と合わせる）にし、ボタン 2 つ・説明のマーカー・2 桁の件数を出しても名前に 24px 以上を残すため `gap: 2px; padding: 0 2px` にする。値は `docs/mock/refs/1052/assets/long-text.css` の案 A。ブランチ名のボタンと説明のマーカーは `.map-axis-branch-head`（`position: absolute; z-index: 2; display: flex; align-items: center`）の中に並べ、ボタンの見える幅の上限（88px）はマーカーの有無で変えない。マーカーは 24px 四方で縮めず、`position: static`、色を `--map-axis-color` にする。値は `docs/mock/refs/1065/assets/git-branch-note.css` の案 A'
       - class_name: .map-axis-frame-head.is-below
         target: ボタンの下に配置する見出し
         value: '`flex-wrap: wrap; row-gap: 0; width: 100%; height: auto; padding-block: 2px 4px`。見出しは行の幅いっぱいにし、`display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 18px; overflow-wrap: anywhere; white-space: normal`（`AXIS_GRID_LAYOUT.titleLine` と合わせる）'
@@ -589,6 +599,9 @@ styles:
       - class_name: .is-truncated
         target: 省略した文字
         value: '`min-height: 24px; pointer-events: auto`（タップできる大きさ）。閉じた項目の名前は `min-width: 24px` と負の `margin-block` を加え、件数の位置と項目の大きさを変えない。ガントチャートの見出しの行の名前は、件数を優先して `min-width: 0` のままにする。`:focus-visible` に 2px の `--mdmark-color-link` の輪郭を持つ'
+      - class_name: .mdmark-diagram-tip の線の説明（.mdmark-term-tip-meaning）
+        target: 図のツールチップ
+        value: 'まとめた線の説明を、元の線ごとに改行する（`white-space: pre-line`）。注記の区分には適用しない'
     refs:
       - to: SCR-472-4
         type: requires

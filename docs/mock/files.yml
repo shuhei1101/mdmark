@@ -2419,6 +2419,42 @@ files:
     visibility: internal
     description: ER 図とクラス図のテーブル名の行を 1 行の高さに変えた配布物を読み込むモックの処理で、図の開閉と大きさのモックの寸法を変える際に参照する。
     tags: [topic:モック, topic:図]
+  - path: components/table-menu-overflow/index.html
+    visibility: internal
+    description: '部品『表』のモック: 横にはみ出す表の、表のメニューのボタンの場所を取る案を並べ、ボタンと見出しの重なりを避ける配置を決める際に参照する。'
+    tags: [topic:モック, topic:テーブル, topic:ボタン]
+  - path: components/map-git-branch-note/index.html
+    visibility: internal
+    description: '部品『mapの軸と格子の配置の図』のモック: Git グラフのブランチの説明のマーカーの配置場所の案を並べ、ブランチの説明の出し方を決める際に参照する。'
+    tags: [topic:モック, topic:図, topic:ツールチップ]
+  - path: refs/1065/index.md
+    visibility: internal
+    description: '表のメニューのボタンの場所の取り方と、Git グラフのブランチの説明のマーカーの配置場所のモックへのリンクを並べ、2 つの論点の案のモックを開く際に参照する。'
+    tags: [topic:モック, topic:テーブル, topic:図]
+  - path: refs/1065/assets/scene.js
+    visibility: internal
+    description: '案・データの量・配色を URL から読み取り、部品を描く見出しと要素を並べ、2 つのモックの場面の切り替えを変える際に参照する。'
+    tags: [topic:モック]
+  - path: refs/1065/assets/scene.css
+    visibility: internal
+    description: '2 つのモックで共通の、部品を縦に並べる規則を持ち、モックのページの余白と見出しを変える際に参照する。'
+    tags: [topic:モック]
+  - path: refs/1065/assets/table-menu.js
+    visibility: internal
+    description: '配布物で描いた表に、表のメニューのボタンの場所を取る案を重ね、表のモックの見本と配置を変える際に参照する。'
+    tags: [topic:モック, topic:テーブル, topic:ボタン]
+  - path: refs/1065/assets/table-menu.css
+    visibility: internal
+    description: '表のメニューのボタンの場所を取る規則を案ごとに持ち、表のモックの外観を変える際に参照する。'
+    tags: [topic:モック, topic:テーブル, topic:ボタン]
+  - path: refs/1065/assets/git-branch-note.js
+    visibility: internal
+    description: '配布物で描いた Git グラフに、ブランチの説明のマーカーとツールチップを案ごとに重ね、Git グラフのモックの表示を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:ツールチップ]
+  - path: refs/1065/assets/git-branch-note.css
+    visibility: internal
+    description: 'ブランチの説明のマーカーとツールチップの規則を案ごとに持ち、Git グラフのモックの外観を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:ツールチップ]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

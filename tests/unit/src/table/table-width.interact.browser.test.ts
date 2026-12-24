@@ -1791,12 +1791,506 @@ test("test_attach_auto_column_widths_when_failed", async () => {
     }),
   ).toThrow(error);
   expect(applied).toBe(true);
-  expect(observe).toHaveBeenCalledWith(scroller);
+  expect(observe).toHaveBeenCalledWith(wrapper);
   expect(disconnect.mock.contexts).toContain(observe.mock.contexts[0]);
   expect(table.hasAttribute("data-auto-width")).toBe(false);
   expect(table.style.getPropertyValue("--mdmark-auto-table-width")).toBe("");
   for (const head of headCells) {
     expect(head.style.getPropertyValue("--mdmark-auto-width")).toBe("");
     expect(head.style.getPropertyValue("--mdmark-column-head-width")).toBe("");
+  }
+});
+
+/** 表のメニューのボタンの場所の幅（px） */
+const MENU_SPACE = 32;
+
+/** 要素の左右の余白と罫線の幅（px） */
+const horizontalInset = (element: Element): number => {
+  const style = getComputedStyle(element);
+  return [
+    style.paddingLeft,
+    style.paddingRight,
+    style.borderLeftWidth,
+    style.borderRightWidth,
+  ].reduce((...[sum, value]) => sum + (Number.parseFloat(value) || 0), 0);
+};
+
+/** 表の左右の罫線の幅（px） */
+const tableBorder = (table: HTMLTableElement): number => {
+  const style = getComputedStyle(table);
+  return (
+    Number.parseFloat(style.borderLeftWidth) +
+    Number.parseFloat(style.borderRightWidth)
+  );
+};
+
+/** 見出しのセルに表のメニューのボタンの余白を付けたときに増える幅（px） */
+const menuPaddingOf = (cell: HTMLElement): number => {
+  const had = cell.classList.contains("mdmark-th-menu-space");
+  cell.classList.add("mdmark-th-menu-space");
+  const spaced = horizontalInset(cell);
+  cell.classList.remove("mdmark-th-menu-space");
+  const bare = horizontalInset(cell);
+  cell.classList.toggle("mdmark-th-menu-space", had);
+  return spaced - bare;
+};
+
+/** ボタンの余白を付けた見出しのセルの位置 */
+const spacedColumns = (headCells: HTMLElement[]): number[] =>
+  headCells.flatMap((...[cell, column]) =>
+    cell.classList.contains("mdmark-th-menu-space") ? [column] : [],
+  );
+
+/** 列の全てのセルを隠すか、表示する */
+const setColumnHidden = ({
+  table,
+  column,
+  hidden,
+}: {
+  table: HTMLTableElement;
+  column: number;
+  hidden: boolean;
+}): void => {
+  for (const row of table.rows) {
+    const cell = row.cells[column];
+    if (cell) {
+      cell.hidden = hidden;
+    }
+  }
+};
+
+/** 表のメニューのボタンを持つ表として、列の幅を決める処理を付ける（`menu` が偽なら、ボタンの無い表にする） */
+const attachMenu = async ({
+  markdown,
+  width,
+  menu = true,
+  onApply,
+  onDecided,
+}: {
+  markdown: string;
+  /** 描く先の要素の内側の幅。`measured` は列ごとの見出しの幅 */
+  width: (measured: {
+    heads: number[];
+    border: number;
+    padding: number;
+  }) => number;
+  menu?: boolean;
+  onApply?: () => void;
+  onDecided?: () => void;
+}) => {
+  addStyles();
+  const { attachAutoColumnWidths, measureColumns } = await loadTableWidth();
+  const { root } = createRoot(markdown);
+  const parts = tableParts(root);
+  const { wrapper, table, scroller, headCells } = parts;
+  insertHeadTools(headCells);
+  const padding = menuPaddingOf(defined(headCells.at(-1)));
+  const heads = measureColumns({ table, headCells }).map((column) =>
+    Math.max(column.headBare, column.longestWord),
+  );
+  const setWidth = (inner: number): void => {
+    setRootWidth({ root, width: inner + horizontalInset(root) });
+  };
+  setWidth(width({ heads, border: tableBorder(table), padding }));
+  const state = { column: headCells.length - 1, fixed: false };
+  const attached = attachAutoColumnWidths({
+    table,
+    options: {
+      wrapper,
+      scroller,
+      headCells,
+      longColumnMin: 45,
+      columnMaxRatio: 0.8,
+      ...(menu
+        ? {
+            menuColumn: () => state.column,
+            menuSpaceFixed: () => state.fixed,
+          }
+        : {}),
+      ...(onApply ? { onApply } : {}),
+      ...(onDecided ? { onDecided } : {}),
+    },
+  });
+  detachers.push(attached.detach);
+  const spaced = (): boolean => wrapper.hasAttribute("data-menu-space");
+  return { root, ...parts, attached, state, heads, padding, setWidth, spaced };
+};
+
+/** 数の合計 */
+const sumOf = (values: number[]): number =>
+  values.reduce((...[sum, value]) => sum + value, 0);
+
+// 表のメニューのボタンの余白を見出しの幅に含めない（正常系）
+test("test_measure_columns_when_menu_padding", async () => {
+  // 準備
+  addStyles();
+  const { measureColumns } = await loadTableWidth();
+  const { table, headCells } = tableParts(createRoot(plainTable(3)).root);
+  insertHeadTools(headCells);
+  const last = defined(headCells[2]);
+  const width = menuPaddingOf(last);
+  const bare = measureColumns({ table, headCells });
+  last.classList.add("mdmark-th-menu-space");
+  // 実行
+  const spaced = measureColumns({
+    table,
+    headCells,
+    menuPadding: { column: 2, width },
+  });
+  // 検証
+  expect(width).toBeGreaterThan(0);
+  expect(spaced).toEqual(bare);
+});
+
+// はみ出す表のみ、表のメニューのボタンの場所を取る（正常系）
+test("test_attach_auto_column_widths_when_menu_space", async () => {
+  // 実行
+  const over = await attachMenu({
+    markdown: plainTable(6),
+    width: ({ heads }) => sumOf(heads) - 100,
+  });
+  const fits = await attachMenu({
+    markdown: plainTable(6),
+    width: ({ heads, padding }) => sumOf(heads) * 2 + padding,
+  });
+  // 検証: はみ出す表
+  expect(over.spaced()).toBe(true);
+  expect(spacedColumns(over.headCells)).toEqual([]);
+  expect(over.wrapper.clientWidth - over.scroller.clientWidth).toBe(MENU_SPACE);
+  expect(autoWidthOf(over.headCells[5])).toBe(autoWidthOf(over.headCells[4]));
+  // 検証: はみ出さない表
+  expect(fits.spaced()).toBe(false);
+  expect(spacedColumns(fits.headCells)).toEqual([5]);
+  expect(fits.scroller.clientWidth).toBe(fits.wrapper.clientWidth);
+  expect(fits.scroller.scrollWidth).toBeLessThanOrEqual(
+    fits.scroller.clientWidth,
+  );
+});
+
+/** 説明（長文）・区分の 2 列の表 */
+const MENU_FITTING_TABLE = [
+  '<!-- table: {"kind": "data"} -->',
+  "",
+  "| 説明 | 区分 |",
+  "| --- | --- |",
+  `| ${wide(120)} | ${wide(2)} |`,
+  "",
+  "<!-- /table -->",
+  "",
+].join("\n");
+
+/** 場所を取らずに収まる最も狭い幅（`before`）と、場所を取って収まる最も狭い幅（`after`）。1 列の幅の上限の割合は 0.8 */
+const menuBoundaries = ({
+  head,
+  padding,
+  border,
+}: {
+  head: number;
+  padding: number;
+  border: number;
+}): { before: number; after: number } => ({
+  before: (head + padding + border + 2) / 0.2,
+  after: (head + border + 2) / 0.2 + MENU_SPACE,
+});
+
+/** 説明・区分の 2 列の表を、場所を取る狭い幅で付け、場所の有無が変わる境目の幅を求める */
+const attachMenuFitting = async (onDecided?: () => void) => {
+  const parts = await attachMenu({
+    markdown: MENU_FITTING_TABLE,
+    width: () => 200,
+    ...(onDecided ? { onDecided } : {}),
+  });
+  return {
+    ...parts,
+    boundaries: menuBoundaries({
+      head: defined(parts.heads[1]),
+      padding: parts.padding,
+      border: tableBorder(parts.table),
+    }),
+  };
+};
+
+// 場所を取って決め直した表が収まっても、場所を取ったままにする（正常系）
+test("test_attach_auto_column_widths_when_menu_space_fits", async () => {
+  // 準備
+  const { table, scroller, wrapper, setWidth, spaced, boundaries } =
+    await attachMenuFitting();
+  // 実行
+  setWidth(Math.round((boundaries.before + boundaries.after) / 2));
+  await nextFrames();
+  // 検証
+  expect(boundaries.after).toBeLessThan(boundaries.before);
+  expect(spaced()).toBe(true);
+  expect(wrapper.clientWidth - scroller.clientWidth).toBe(MENU_SPACE);
+  const total = Number.parseFloat(
+    table.style.getPropertyValue("--mdmark-auto-table-width"),
+  );
+  expect(
+    Math.abs(total - (scroller.clientWidth - tableBorder(table) - 2)),
+  ).toBeLessThanOrEqual(2);
+  expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
+  expect(isCappedColumn({ table, column: 0 })).toBe(true);
+});
+
+// 場所の有無が変わる境目の幅でも計算を繰り返さない（正常系）
+test("test_attach_auto_column_widths_when_menu_space_boundary", async () => {
+  // 準備
+  const onDecided = vi.fn();
+  const { setWidth, spaced, boundaries } = await attachMenuFitting(onDecided);
+  const states: boolean[] = [];
+  const widths = [boundaries.after, boundaries.before].flatMap((boundary) =>
+    [-1, 0, 1].map((step) => Math.round(boundary) + step),
+  );
+  for (const width of widths) {
+    onDecided.mockClear();
+    // 実行
+    setWidth(width);
+    await nextFrames();
+    const decided = onDecided.mock.calls.length;
+    await nextFrames();
+    // 検証
+    expect({ width, decided }).toEqual({ width, decided: 1 });
+    expect(onDecided).toHaveBeenCalledTimes(1);
+    states.push(spaced());
+  }
+  expect(states[0]).toBe(true);
+  expect(states.at(-1)).toBe(false);
+});
+
+// つまみの操作の後に場所の有無を決め、ほかの列の幅を変えない（正常系）
+test("test_attach_auto_column_widths_when_menu_space_resized", async () => {
+  // 準備
+  const { headCells, attached, state, spaced, wrapper } = await attachMenu({
+    markdown: plainTable(4),
+    width: ({ heads, padding }) => sumOf(heads) + padding + 60,
+  });
+  const head = defined(headCells[0]);
+  const others = () => headCells.slice(1).map(autoWidthOf);
+  const before = others();
+  const outer = head.offsetWidth;
+  const resizeTo = (width: number): void => {
+    const inset =
+      getComputedStyle(head).boxSizing === "border-box"
+        ? 0
+        : horizontalInset(head);
+    resizeHead({ head, width: width - inset });
+    attached.refresh();
+  };
+  expect(spaced()).toBe(false);
+  // 実行・検証: 場所の有無を変えない間
+  state.fixed = true;
+  resizeTo(wrapper.clientWidth);
+  expect(spaced()).toBe(false);
+  expect(others()).toEqual(before);
+  // 実行・検証: 場所の有無を変えてよくなった後
+  state.fixed = false;
+  attached.refresh();
+  expect(spaced()).toBe(true);
+  expect(spacedColumns(headCells)).toEqual([]);
+  expect(others()).toEqual(before);
+  // 実行・検証: 元の幅へ戻す
+  resizeTo(outer);
+  expect(spaced()).toBe(false);
+  expect(spacedColumns(headCells)).toEqual([3]);
+  expect(others()).toEqual(before);
+});
+
+// 列の表示と並びの変更で、場所と余白の列を決め直す（正常系）
+test("test_attach_auto_column_widths_when_menu_space_columns_changed", async () => {
+  // 準備
+  const { table, headCells, attached, state, spaced } = await attachMenu({
+    markdown: plainTable(4),
+    width: ({ heads }) => sumOf(heads) - 5,
+  });
+  expect(spaced()).toBe(true);
+  // 実行・検証: 最後の列を隠す
+  setColumnHidden({ table, column: 3, hidden: true });
+  state.column = 2;
+  attached.columnsChanged();
+  expect(spaced()).toBe(false);
+  expect(spacedColumns(headCells)).toEqual([2]);
+  // 実行・検証: 最も右の列を替える
+  state.column = 1;
+  attached.columnsChanged();
+  expect(spacedColumns(headCells)).toEqual([1]);
+  // 実行・検証: 隠した列を表示する
+  setColumnHidden({ table, column: 3, hidden: false });
+  state.column = 3;
+  attached.columnsChanged();
+  expect(spaced()).toBe(true);
+  expect(spacedColumns(headCells)).toEqual([]);
+});
+
+// 場所を取らなくなった表の最も右の列を、見出しとボタンが収まる幅にする（正常系）
+test("test_attach_auto_column_widths_when_menu_column_narrow", async () => {
+  const markdown = plainTable(3).replace("| ab |", `| ${"a".repeat(40)} |`);
+  for (const lastResized of [false, true]) {
+    // 準備
+    const { headCells, attached, spaced, padding, heads } = await attachMenu({
+      markdown,
+      width: ({ heads: widths, padding: space }) => sumOf(widths) + space - 5,
+    });
+    const [first, middle, last] = headCells.map((cell) => defined(cell));
+    if (!first || !middle || !last) {
+      throw new Error("見出しのセルが無い");
+    }
+    const insetOf = (cell: HTMLElement): number =>
+      getComputedStyle(cell).boxSizing === "border-box"
+        ? 0
+        : horizontalInset(cell);
+    expect(spaced()).toBe(true);
+    if (lastResized) {
+      resizeHead({
+        head: last,
+        width: defined(heads[2]) - insetOf(last),
+      });
+    }
+    const middleWidth = middle.offsetWidth;
+    // 実行
+    resizeHead({
+      head: first,
+      width: defined(heads[0]) - 100 - insetOf(first),
+    });
+    attached.refresh();
+    // 検証
+    expect(spaced()).toBe(false);
+    expect(spacedColumns(headCells)).toEqual([2]);
+    expect(last.offsetWidth).toBeGreaterThanOrEqual(headContentWidth(last) - 1);
+    expect(last.offsetWidth).toBeGreaterThanOrEqual(
+      defined(heads[2]) + padding - 3,
+    );
+    const content = defined(last.querySelector<HTMLElement>(".mdmark-th"));
+    expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth);
+    expect(middle.offsetWidth).toBe(middleWidth);
+  }
+});
+
+// 取り除く関数で場所と余白を解除する（正常系）
+test("test_attach_auto_column_widths_when_menu_detached", async () => {
+  for (const extra of [-100, 200]) {
+    // 準備
+    const { wrapper, headCells, attached } = await attachMenu({
+      markdown: plainTable(4),
+      width: ({ heads, padding }) => sumOf(heads) + padding + extra,
+    });
+    expect(
+      wrapper.hasAttribute("data-menu-space") ||
+        spacedColumns(headCells).length > 0,
+    ).toBe(true);
+    // 実行
+    attached.detach();
+    // 検証
+    expect(wrapper.hasAttribute("data-menu-space")).toBe(false);
+    expect(spacedColumns(headCells)).toEqual([]);
+  }
+});
+
+/** 表の 1 行 */
+const rowLine = (cells: string[]): string => `| ${cells.join(" | ")} |`;
+
+/** 列の値を指定した、折りたたむか折りたたまない表 */
+const collapseTable = ({
+  values,
+  open,
+}: {
+  values: string[];
+  open?: boolean;
+}): string =>
+  [
+    `<!-- table: ${JSON.stringify({
+      kind: "data",
+      ...(open === undefined ? {} : { collapse: { open } }),
+    })} -->`,
+    "",
+    rowLine(values.map((...[, index]) => `列 ${String(index + 1)}`)),
+    rowLine(values.map(() => "---")),
+    rowLine(values),
+    "",
+    "<!-- /table -->",
+    "",
+  ].join("\n");
+
+/** はみ出す表は見える幅が内側の幅（ボタンの場所を除く）と一致し、収まる表は横にスクロールしない */
+const expectVisibleWidth = ({
+  scroller,
+  overflows,
+  inner,
+  menu,
+}: {
+  scroller: HTMLElement;
+  overflows: boolean;
+  inner: number;
+  menu: boolean;
+}): void => {
+  if (!overflows) {
+    expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
+    return;
+  }
+  expect(
+    Math.abs(inner - (menu ? MENU_SPACE : 0) - scroller.clientWidth),
+  ).toBeLessThanOrEqual(1);
+};
+
+// 折りたたむ表は、折りたたみの枠線と余白を除いた幅で列の幅と場所を決める（正常系）
+test("test_attach_auto_column_widths_when_collapse", async () => {
+  const samples = [
+    { values: Array.from({ length: 12 }, () => "ab"), overflows: true },
+    { values: ["ab", "cd"], overflows: false },
+    { values: ["ab", wide(120)], overflows: false },
+  ];
+  for (const { values, overflows, menu } of samples.flatMap((sample) =>
+    [true, false].map((shown) => ({ ...sample, menu: shown })),
+  )) {
+    // 準備
+    const onApply = vi.fn();
+    const onDecided = vi.fn();
+    const width = () => 600;
+    const opened = await attachMenu({
+      markdown: collapseTable({ values, open: true }),
+      width,
+      menu,
+    });
+    const closed = await attachMenu({
+      markdown: collapseTable({ values, open: false }),
+      width,
+      menu,
+      onApply,
+      onDecided,
+    });
+    const details = defined(
+      closed.wrapper.querySelector<HTMLDetailsElement>(
+        ":scope > details.mdmark-table-details",
+      ),
+    );
+    const inner = 600 - horizontalInset(details);
+    const plain = await attachMenu({
+      markdown: collapseTable({ values }),
+      width: () => inner,
+      menu,
+    });
+    await nextFrames();
+    const widthsOf = ({ headCells }: { headCells: HTMLElement[] }) =>
+      headCells.map(autoWidthOf);
+    const before = widthsOf(closed);
+    onApply.mockClear();
+    onDecided.mockClear();
+    // 実行
+    details.open = true;
+    await vi.waitFor(() => {
+      expect(onDecided).toHaveBeenCalledTimes(1);
+    });
+    await nextFrames();
+    // 検証
+    expect(onApply).toHaveBeenCalledTimes(1);
+    expect(onDecided).toHaveBeenCalledTimes(1);
+    expect(widthsOf(closed)).toEqual(before);
+    expect(widthsOf(opened)).toEqual(before);
+    widthsOf(plain).forEach((...[expected, index]) => {
+      expect(Math.abs((before[index] ?? 0) - expected)).toBeLessThanOrEqual(1);
+    });
+    for (const { scroller, spaced } of [opened, closed]) {
+      expect(spaced()).toBe(menu && overflows);
+      expectVisibleWidth({ scroller, overflows, inner, menu });
+    }
   }
 });

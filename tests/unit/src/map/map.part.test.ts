@@ -4127,3 +4127,83 @@ test("test_render_map_axis_grid_when_journey_collapsed_name", async () => {
     plainText(outerHtml({ html: label, needle: "map-axis-count" })),
   ).toMatch(/^（タスク \d+ 件）$/);
 });
+
+// 説明か注記を持つブランチのマーカー（正常系）
+test("test_render_map_axis_grid_when_branch_info", async () => {
+  // 準備
+  const { renderMapAxisGrid } = await loadParts();
+  const args = {
+    ...(await axisGridArgs({ kind: "gitGraph" })),
+    branches: {
+      main: { note: "公開する枝", annotations: [] },
+      feat: {
+        note: undefined,
+        annotations: [{ number: 1, html: "後で消す枝" }],
+      },
+    },
+  };
+  const branchButton = ({ html, name }: { html: string; name: string }) =>
+    findTag({ html, needle: `data-map-branch="${name}"` });
+  /** ブランチ名のボタンの直後にある開始タグ */
+  const afterButton = ({ html, name }: { html: string; name: string }) => {
+    const [, rest = ""] = html.split(branchButton({ html, name }));
+    return /^[^<]*<\/button>(<[^>]+>)/.exec(rest)?.[1] ?? "";
+  };
+  // 実行
+  const shown = renderMapAxisGrid(args);
+  const off = renderMapAxisGrid({ ...args, hints: false });
+  // 検証
+  const main = afterButton({ html: shown.html, name: "main" });
+  const feat = afterButton({ html: shown.html, name: "feat" });
+  for (const tag of [main, feat]) {
+    expect(tag).toMatch(/^<button class="mdmark-diagram-info/);
+    expect(tag).not.toContain("data-map-branch");
+  }
+  expect(main).toContain('aria-label="「main」の説明"');
+  expect(main).not.toContain(" id=");
+  expect(feat).toContain('aria-label="「feat」の注記"');
+  expect(feat).toMatch(/ id="[^"]*feat"/);
+  expect(plainText(describedTip({ tag: main, tips: shown.tips }))).toContain(
+    "公開する枝",
+  );
+  expect(plainText(describedTip({ tag: feat, tips: shown.tips }))).toContain(
+    "後で消す枝",
+  );
+  expect(afterButton({ html: shown.html, name: "develop" })).not.toContain(
+    "mdmark-diagram-info",
+  );
+  expect(off.html).not.toContain("mdmark-diagram-info");
+  expect(off.tips).not.toContain("公開する枝");
+  expect(branchButton({ html: off.html, name: "feat" })).toMatch(
+    / id="[^"]*feat"/,
+  );
+});
+
+// 案内で強調するブランチ（正常系）
+test("test_render_map_axis_grid_when_branch_focused", async () => {
+  // 準備
+  const { renderMapAxisGrid } = await loadParts();
+  const args = await axisGridArgs({ kind: "gitGraph" });
+  /** 薄くした要素の目印（項目の `data-node`・ブランチ名・線の経路） */
+  const dimmed = (html: string) =>
+    matches({ text: html, pattern: /<[a-z]+ class="[^"]*map-dim[^"]*"[^>]*>/g })
+      .map(
+        (tag) =>
+          / (?:data-node|data-map-branch|d)="([^"]*)"/.exec(tag)?.[1] ?? "",
+      )
+      .sort();
+  // 実行
+  const focused = renderMapAxisGrid({
+    ...args,
+    focus: { nodes: [], branches: ["feat"] },
+  });
+  const selected = renderMapAxisGrid({
+    ...args,
+    selected: { kind: "branch", key: "feat" },
+  });
+  // 検証
+  expect(dimmed(focused.html)).toEqual(dimmed(selected.html));
+  expect(dimmed(focused.html)).toContain("main");
+  expect(dimmed(focused.html)).not.toContain("feat");
+  expect(focused.html).not.toContain('aria-pressed="true"');
+});

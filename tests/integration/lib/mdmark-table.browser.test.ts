@@ -4233,3 +4233,118 @@ test("test_error_when_some_elements_fail", async () => {
     expect(shownKeys(element)).toEqual(KEYS_BY_UPDATED);
   }
 });
+
+/** 見出しの文字・並べ替えと絞り込みとピン止めのボタン・列の幅のつまみのうち、スクロールする要素の中に見えている範囲の矩形 */
+const visibleHeadParts = (
+  scroller: Element,
+): Array<{ name: string; rect: DOMRect }> => {
+  const view = scroller.getBoundingClientRect();
+  return [
+    ...scroller.querySelectorAll<HTMLElement>(
+      "thead :is(.mdmark-th-label, .mdmark-sort, .mdmark-filter, .mdmark-pin, .mdmark-col-resize)",
+    ),
+  ].flatMap((part) => {
+    const rect = part.getBoundingClientRect();
+    const left = Math.max(rect.left, view.left);
+    const right = Math.min(rect.right, view.right);
+    return right > left && rect.height > 0
+      ? [
+          {
+            name: `${part.closest("th")?.textContent ?? ""} ${part.className}`,
+            rect: new DOMRect(left, rect.top, right - left, rect.height),
+          },
+        ]
+      : [];
+  });
+};
+
+// 要素の幅からはみ出す表は、表の右に取った場所に表のメニューのボタンを配置し、横のスクロールの位置によらず見出しに重ねない（正常系（横にはみ出す表のメニューのボタンを見出しに重ねない））
+test("test_normal_when_table_menu_clear_of_heads", async () => {
+  const original = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(390, 800);
+  try {
+    // 準備
+    const element = await placeTable();
+    element.style.width = "100%";
+    const keys = Array.from(
+      { length: 8 },
+      (...[, index]) => `c${String(index + 1)}`,
+    );
+    const wideRows = (): MdmarkTableRow[] =>
+      Array.from({ length: 5 }, (...[, row]) => ({
+        key: `R${String(row + 1)}`,
+        values: Object.fromEntries(
+          keys.map((key) => [key, `値 ${String(row + 1)}`]),
+        ),
+      }));
+    // 実行
+    await assign({
+      element,
+      spec: {
+        columns: keys.map((...[key, index]) => ({
+          key,
+          title: `列 ${String(index + 1)}`,
+          ...([2, 6].includes(index) ? { filter: { type: "select" } } : {}),
+        })),
+        rows: wideRows(),
+        features: { count: {}, columns: {}, pin: {}, resize: {} },
+        pageSize: 2,
+      },
+    });
+    await nextFrames();
+    const partOf = (selector: string): HTMLElement =>
+      find({ type: HTMLElement, root: element, selector });
+    const button = () => partOf("button.mdmark-table-menu");
+    const scroller = () => partOf(".mdmark-table-scroll");
+    expect(scroller().scrollWidth).toBeGreaterThan(scroller().clientWidth);
+    /** 左端から右端まで 10px ずつ横にスクロールし、ボタンが動かず、見出しに重ならないことを確認する */
+    const expectClear = (): void => {
+      const placed = button().getBoundingClientRect();
+      const pager = pagerOf(element).getBoundingClientRect();
+      const end = scroller().scrollWidth - scroller().clientWidth;
+      for (let left = 0; left < end + 10; left += 10) {
+        scroller().scrollLeft = Math.min(left, end);
+        const rect = button().getBoundingClientRect();
+        expect(rect).toEqual(placed);
+        expect(pagerOf(element).getBoundingClientRect()).toEqual(pager);
+        for (const part of visibleHeadParts(scroller()))
+          expect(
+            overlaps({ a: rect, b: part.rect }),
+            `${String(left)}px ${part.name}`,
+          ).toBe(false);
+      }
+      scroller().scrollLeft = 0;
+    };
+    // 検証: どのスクロールの位置でも重ならない
+    expectClear();
+    // 検証: 表・ボタン・ページの操作が要素の中にあり、ページは横にはみ出さない
+    const outer = element.getBoundingClientRect();
+    for (const inner of [scroller(), button(), pagerOf(element)]) {
+      const rect = inner.getBoundingClientRect();
+      expect(rect.left, inner.className).toBeGreaterThanOrEqual(outer.left - 1);
+      expect(rect.right, inner.className).toBeLessThanOrEqual(outer.right + 1);
+      expect(rect.top, inner.className).toBeGreaterThanOrEqual(outer.top - 1);
+      expect(rect.bottom, inner.className).toBeLessThanOrEqual(
+        outer.bottom + 1,
+      );
+    }
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      document.documentElement.clientWidth,
+    );
+    // 実行: 同じ列の幅になる行のデータを指定し直す
+    const before = {
+      button: button().getBoundingClientRect(),
+      widths: heads(element).map((head) => head.offsetWidth),
+    };
+    await assign({ element, spec: { rows: wideRows() } });
+    await nextFrames();
+    // 検証
+    expect(button().getBoundingClientRect()).toEqual(before.button);
+    expect(heads(element).map((head) => head.offsetWidth)).toEqual(
+      before.widths,
+    );
+    expectClear();
+  } finally {
+    await page.viewport(original.width, original.height);
+  }
+});

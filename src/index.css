@@ -2241,7 +2241,7 @@
       background: var(--mdmark-color-surface);
     }
     .mdmark-table tr.mdmark-row-pressable:focus-visible {
-      outline: 2px solid var(--mdmark-color-accent);
+      outline: 2px solid var(--mdmark-color-link);
       outline-offset: -2px;
     }
 
@@ -2273,7 +2273,7 @@
       min-width: 6em;
       min-height: 32px;
       padding: 4px 8px;
-      border: 2px solid var(--mdmark-color-accent);
+      border: 2px solid var(--mdmark-color-link);
       border-radius: 4px;
       background: var(--mdmark-color-bg-opaque);
       color: var(--mdmark-color-text);
@@ -2403,7 +2403,7 @@
       cursor: pointer;
 
       &:focus-visible {
-        outline: 2px solid var(--mdmark-color-accent);
+        outline: 2px solid var(--mdmark-color-link);
         outline-offset: 2px;
       }
     }
@@ -2577,6 +2577,51 @@
 
       &[data-state="failed"] .mdmark-diagram-icon {
         color: var(--mdmark-color-callout-caution);
+      }
+    }
+
+    /* 折りたたむ表の表のメニューのボタン: 折りたたみの中身に付く上の余白を付けず、見出し行と位置を揃える */
+    details.mdmark-table-details > button.mdmark-table-menu {
+      margin-block: 0;
+    }
+
+    /* はみ出す表: スクロールする要素を狭めて右に 32px の場所を取り（幅は表の幅を決める処理の TABLE_MENU_SPACE と合わせる）、表のメニューのボタンを見出し行の続きとして配置する。行の詳細の中の表には適用しない */
+    .mdmark-table[data-menu-space] {
+      > .mdmark-table-details {
+        width: 100%;
+      }
+
+      > .mdmark-table-scroll:not([hidden]),
+      > .mdmark-table-details > .mdmark-table-scroll:not([hidden]) {
+        border-start-end-radius: 0;
+
+        @media not print {
+          justify-self: start;
+          width: calc(100% - 32px);
+        }
+
+        > table {
+          border-start-end-radius: 0;
+        }
+      }
+
+      > button.mdmark-table-menu,
+      > .mdmark-table-details > button.mdmark-table-menu {
+        inset-inline-end: var(--mdmark-table-menu-end, 0px);
+        width: 32px;
+        height: var(--mdmark-table-menu-height, 24px);
+        border: 1px solid var(--mdmark-color-border);
+        border-inline-start-width: 0;
+        border-radius: 0 calc(var(--mdmark-radius) * 2) 0 0;
+
+        &:focus-visible {
+          outline-offset: -2px;
+        }
+
+        .mdmark-table-tool-badge {
+          inset-block-start: 1px;
+          inset-inline-end: 1px;
+        }
       }
     }
 
@@ -5528,6 +5573,14 @@
       content: "※" counter(mdmark-fn);
     }
 
+    /* 図のツールチップのまとめた線の説明: 元の線を 1 行ずつ並べる */
+    .mdmark-diagram-tip
+      > .mdmark-term-tip-section:first-child
+      > .mdmark-term-tip-heading:not(.mdmark-note-tip-heading)
+      + .mdmark-term-tip-meaning {
+      white-space: pre-line;
+    }
+
     /* 図のツールチップの説明と注記の区分の間: 線で分ける */
     .mdmark-diagram-tip .mdmark-term-tip-section + .mdmark-term-tip-section {
       display: block;
@@ -7836,7 +7889,7 @@
       background: var(--mdmark-color-surface);
     }
     .mdmark-view-card[data-key]:focus-visible {
-      outline: 2px solid var(--mdmark-color-accent);
+      outline: 2px solid var(--mdmark-color-link);
       outline-offset: 2px;
     }
 
@@ -14289,9 +14342,22 @@
       outline-offset: 2px;
     }
   }
-  .map-axis-branch {
+  /* ブランチ名のボタンと説明のマーカー: 線の左端に並べる。マーカーの有無で、ブランチ名の見える幅を変えない */
+  .map-axis-branch-head {
     position: absolute;
     z-index: 2;
+    display: flex;
+    align-items: center;
+
+    > .mdmark-diagram-info {
+      --node-color: var(--map-axis-color, var(--mdmark-color-muted));
+
+      position: static;
+      flex: none;
+    }
+  }
+  .map-axis-branch {
+    flex: none;
     display: inline-block;
     max-width: 88px;
     overflow: hidden;

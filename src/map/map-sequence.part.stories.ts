@@ -86,7 +86,7 @@ export const ActorIcon: Story = {
 export const HeadsStuck: Story = {
   name: "HeadsStuck",
   parameters: { server: { id: "map-sequence" } },
-  args: {},
+  args: { attach: true },
 };
 
 export const Plain: Story = {

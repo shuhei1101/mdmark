@@ -1,0 +1,31 @@
+/* #1065 のモック: 横にはみ出す表の、表のメニューのボタンの場所の取り方 */
+
+/* 案 A・B 共通: 見出し行の高さのボタンを、表の右端の幅 32px の場所に配置する。
+   ボタンの面を見出し行と同じ色にし、見出しのセルの続きに見せる */
+.mock-menu-reserved {
+  --mock-menu-width: 32px;
+
+  & button.mdmark-table-menu {
+    inset-block-start: var(--mock-head-top);
+    inset-inline-end: 0;
+    width: var(--mock-menu-width);
+    height: var(--mock-head-height);
+    border: 1px solid var(--mdmark-color-border);
+    border-radius: 0 calc(var(--mdmark-radius) * 2) 0 0;
+  }
+  & button.mdmark-table-menu:focus-visible { outline-offset: -2px; }
+}
+
+/* 案 A: スクロールする要素を狭め、表の全ての行の右に場所を取る */
+[data-plan="a"] .mock-menu-reserved {
+  & .mdmark-table-scroll {
+    width: calc(100% - var(--mock-menu-width));
+    border-start-end-radius: 0;
+  }
+  & button.mdmark-table-menu { border-inline-start-width: 0; }
+}
+
+/* 案 B: スクロールする要素の幅は変えず、見出し行の右端のみをボタンで覆う。右端までスクロールしたときは最後の見出しの余白に重なる */
+[data-plan="b"] .mock-menu-reserved {
+  & .mdmark-table-scroll { border-start-end-radius: calc(var(--mdmark-radius) * 2); }
+}

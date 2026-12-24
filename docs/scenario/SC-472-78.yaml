@@ -811,6 +811,36 @@ scenarios:
       - 終了コードが 0 以外
       - 設定・索引・文書が変わっていない
     test: test_normal_when_map_config_drift
+  - name: 正常シナリオ（Git グラフの適用しない指定と図に無い項目を指す focus がある）
+    setup:
+      - name: map の指定にずれを持つフォルダ
+        description: 正常シナリオのフォルダの文書 1 つに、ずれを持つ Git グラフ・マインドマップ・ガントチャートの map の範囲を 1 つずつと、ずれの無い Git グラフの map の範囲 1 つを記載したもの
+        notes: ずれは、Git グラフのマーカーの引数の `focus`・補足の `layout` の `collapsed`・補足の `walkthroughs` の手順の `enter` にブランチ名を指定した 3 つと、マインドマップとガントチャートのマーカーの引数の `focus` に、図のどの項目にも一致しない名前を指定した 1 つずつの、合わせて 5 つ。ずれの無い Git グラフは、補足の `notes`・`layout` の `color`・`walkthroughs` の `nodes` にブランチ名を指定する
+      - name: Mock
+        description: 差し替える依存は無い。点検はブラウザを使用しない
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        participant M as mdmark の点検の処理
+        W->>C: mdmark check
+        C->>C: 設定・索引・文書を読み込み、設定の Schema と build の対象を確認する
+        C->>M: checkIndex（索引・文書）
+        M-->>C: 空のずれの一覧
+        C->>C: 文書の map の範囲の図・補足・マーカーの引数を読み込み、適用しない指定と、指す項目の有無を点検する
+        C-->>W: ファイル・場所・種類・内容の一覧・終了コード 0 以外
+      ```
+
+      <!-- /map -->
+    expected:
+      - ずれを持つ map の範囲の場所を指す行が 5 つある。Git グラフの 3 行は種類が `map_invalid_value` で、内容に `focus`・`collapsed`・`enter` のそれぞれを Git グラフでは適用しない旨と修正の方法が記載されている。マインドマップとガントチャートの 2 行は種類が `map_unknown_ref` で、内容に `focus` に指定した名前と修正の方法が記載されている
+      - ずれの無い Git グラフの map の範囲を指す行が無い
+      - 終了コードが 0 以外
+      - 設定・索引・文書が変わっていない
+    test: test_normal_when_git_graph_options_and_focus_drift
 lead: 文書の作成者が `mdmark check` を実行し、設定ファイルと索引の構造・索引と文書のずれ・書き出す対象の有無・文書の本文にある知らないマーカー・図の部品の定義のずれ・廃止した `flow`・`sequence`・`er` の範囲を、ファイル・場所・種類・内容の一覧で受け取る。
 primary_actor: 文書の作成者
 trigger: 文書や索引を書き換えた後、書き出す前にずれを確認する

@@ -763,3 +763,146 @@ test("test_wrap_button_hovered", async () => {
   expect(look.border).not.toBe("rgba(0, 0, 0, 0)");
   expect(look.background).toBe("rgba(0, 0, 0, 0)");
 });
+
+/** 色分けした文字の、種類（class）と文字を並んだ順に返却する */
+const syntaxTokens = (
+  scope: Page | Locator,
+): Promise<Array<{ kind: string; text: string }>> => {
+  return scope.locator('[class^="hljs-"]').evaluateAll((tokens) =>
+    tokens.map((token) => ({
+      kind: token.classList[0] ?? "",
+      text: token.textContent,
+    })),
+  );
+};
+
+/** 種類（class）ごとの文字の色と、色分けしない文字の色を返却する */
+const syntaxColors = (
+  page: Page,
+): Promise<{ plain: string; kinds: Record<string, string> }> => {
+  return page.locator("#storybook-root pre code").evaluate((code) => ({
+    plain: getComputedStyle(code).color,
+    kinds: Object.fromEntries(
+      [...code.querySelectorAll('[class^="hljs-"]')].map((token) => [
+        token.classList[0] ?? "",
+        getComputedStyle(token).color,
+      ]),
+    ),
+  }));
+};
+
+// タイトル・行番号・行の種類の無い ts は、行に分けない pre の中身を種類ごとの色に分ける（SyntaxPlain）
+test("test_syntax_plain", async () => {
+  // 準備・実行
+  const page = await holder.openStory({ id: "parts-codeblock--syntax-plain" });
+  // 検証
+  await expect(page.locator(".mdmark-code-line").count()).resolves.toBe(0);
+  const tokens = await syntaxTokens(page);
+  expect(tokens).toContainEqual({ kind: "hljs-keyword", text: "import" });
+  expect(tokens).toContainEqual({ kind: "hljs-string", text: '"mdmark"' });
+  expect(tokens).toContainEqual({ kind: "hljs-number", text: "300" });
+  expect(tokens).toContainEqual({
+    kind: "hljs-comment",
+    text: "// 文書を描く",
+  });
+  const { plain, kinds } = await syntaxColors(page);
+  const colors = ["keyword", "string", "number", "comment"].map(
+    (kind) => kinds[`hljs-${kind}`],
+  );
+  expect(new Set([plain, ...colors]).size).toBe(5);
+});
+
+// 行番号・行頭のマーカー・行の地と左の線を変えずに、行の中身のみを色分けする（SyntaxWithLineMarks）
+test("test_syntax_with_line_marks", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-codeblock--syntax-with-line-marks",
+  });
+  // 検証
+  await expect(page.locator(".mdmark-code-title").innerText()).resolves.toBe(
+    "ts\napp.ts",
+  );
+  const lines = await page
+    .locator(".mdmark-code-line")
+    .evaluateAll((elements) =>
+      elements.map((element) => ({
+        kind: element.getAttribute("data-kind"),
+        number: getComputedStyle(element, "::before").content,
+        sign: getComputedStyle(element, "::after").content,
+        background: getComputedStyle(element).backgroundColor,
+        border: getComputedStyle(element).borderInlineStartColor,
+        // 色分けの要素は、行の中身の要素の中のみにある
+        inside: [...element.querySelectorAll('[class^="hljs-"]')].every(
+          (token) => token.closest(".mdmark-code-text"),
+        ),
+        tokens: element.querySelectorAll('[class^="hljs-"]').length,
+      })),
+    );
+  expect(lines.map(({ kind }) => kind)).toEqual([
+    "del",
+    "add",
+    "highlight",
+    null,
+  ]);
+  for (const [index, line] of lines.entries()) {
+    expect(line.number).toContain(String(index + 1));
+    expect(line.inside).toBe(true);
+    expect(line.tokens).toBeGreaterThan(0);
+  }
+  expect(lines[0]?.sign).toContain("-");
+  expect(lines[1]?.sign).toContain("+");
+  expect(new Set(lines.map(({ background }) => background)).size).toBe(4);
+  expect(lines[2]?.border).not.toBe(lines[3]?.border);
+});
+
+// 行をまたぐコメントと文字列は、どの行も同じ種類の色のまま 1 行ずつ並ぶ（SyntaxMultilineToken）
+test("test_syntax_multiline_token", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-codeblock--syntax-multiline-token",
+  });
+  // 検証
+  const lines = page.locator(".mdmark-code-line");
+  await expect(lines.count()).resolves.toBe(6);
+  for (const [index, text] of ["/*", " * 文書を描く", " */"].entries()) {
+    await expect(syntaxTokens(lines.nth(index))).resolves.toEqual([
+      { kind: "hljs-comment", text },
+    ]);
+  }
+  for (const [index, text] of [
+    [3, "`# 見出し"],
+    [4, ["本文 ", "{count}"].join("$")],
+    [5, "`"],
+  ] as const) {
+    expect(await syntaxTokens(lines.nth(index))).toContainEqual({
+      kind: "hljs-string",
+      text,
+    });
+  }
+  const tops = await lines.evaluateAll((elements) =>
+    elements.map((element) => element.getBoundingClientRect().top),
+  );
+  expect(tops).toEqual([...tops].sort((...[a, b]) => a - b));
+  expect(new Set(tops).size).toBe(6);
+});
+
+// python のデコレーター・コメント・文字列・数値・組み込みの関数を、それぞれの種類の色にする（SyntaxPython）
+test("test_syntax_python", async () => {
+  // 準備・実行
+  const page = await holder.openStory({ id: "parts-codeblock--syntax-python" });
+  // 検証
+  const tokens = await syntaxTokens(page);
+  for (const token of [
+    { kind: "hljs-meta", text: "@dataclass" },
+    { kind: "hljs-comment", text: "# 文書のタイトル" },
+    { kind: "hljs-string", text: '"README"' },
+    { kind: "hljs-number", text: "300" },
+    { kind: "hljs-built_in", text: "print" },
+  ]) {
+    expect(tokens).toContainEqual(token);
+  }
+  const { plain, kinds } = await syntaxColors(page);
+  for (const kind of ["meta", "comment", "string", "number", "built_in"]) {
+    expect(kinds[`hljs-${kind}`], kind).not.toBe(plain);
+  }
+});

@@ -1,0 +1,13 @@
+confirmations:
+  - topic: 横にはみ出す表で、表のメニューのボタンの場所をどう取るか（#1062）
+    decision: 表の右に、全ての行の高さで幅 32px の場所を取り、ボタンをスクロールする領域の外に配置する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/1065#discussion_r5038003642
+  - topic: Git グラフのブランチの説明を開くマーカーを、どこに配置するか（#1061）
+    decision: ブランチ名の右の外側に配置する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/1065#discussion_r5038005352

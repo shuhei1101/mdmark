@@ -247,3 +247,31 @@ test("test_new_syntax_warnings", async () => {
     await expect(pageOverflows(page)).resolves.toBe(false);
   }
 });
+
+// 用語集の表の alias_row の記載の警告を、ほかの警告と同じ枠で出す（GlossaryAliasRowMissing・GlossaryAliasRowMixed）
+test("test_glossary_alias_row_warnings", async () => {
+  for (const [id, words] of [
+    [
+      "glossary-alias-row-missing",
+      ["glossary-terms", "用語がありません", "用語集の表を描いていません"],
+    ],
+    [
+      "glossary-alias-row-mixed",
+      [
+        "alias_row と term を一緒に記載しています",
+        "term を削除してください",
+        "alias_row の行の用語で表を描いています",
+      ],
+    ],
+  ] as const) {
+    // 準備・実行
+    const { page, warning } = await open(id);
+    // 検証
+    await expectFrame(warning);
+    const text = (await warning.innerText()).replace(/\s+/g, " ");
+    for (const word of words) {
+      expect(text).toContain(word);
+    }
+    await expect(pageOverflows(page)).resolves.toBe(false);
+  }
+});

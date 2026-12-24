@@ -75,6 +75,8 @@ import {
 import {
   type AutoColumnWidths,
   attachAutoColumnWidths,
+  MENU_SPACE_ATTRIBUTE,
+  TABLE_MENU_SPACE,
 } from "./table-width.interact.ts";
 
 export { compareCells, type FilterValue, matchesFilter };
@@ -1235,9 +1237,14 @@ export const placeOpenTablePanels = (wrapper: HTMLElement): void => {
 };
 
 /** 表のメニューのボタンの位置（囲む要素の上端と右端からの px） */
-type MenuButtonPlace = { top: number; end: number };
+type MenuButtonPlace = {
+  top: number;
+  end: number;
+  /** ボタンの高さ（場所を取らない表では、CSS の高さのままにする） */
+  height: number | undefined;
+};
 
-/** 表のメニューのボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を測る。ボタンや表が無ければ `undefined` */
+/** 表のメニューのボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を測る。場所を取っている表では、表の上端と場所の右端に合わせ、表の上の枠線から見出し行の下端までの高さにする。ボタンや表が無ければ `undefined` */
 const measureMenuButton = (
   wrapper: HTMLElement,
 ): MenuButtonPlace | undefined => {
@@ -1255,20 +1262,27 @@ const measureMenuButton = (
   if (!button || !scroller || !table) {
     return undefined;
   }
-  const head = table.tHead;
-  const top =
-    table.offsetTop +
-    (head?.offsetTop ?? 0) +
-    ((head?.offsetHeight ?? 0) - button.offsetHeight) / 2;
+  const headTop = table.offsetTop + (table.tHead?.offsetTop ?? 0);
+  const headHeight = table.tHead?.offsetHeight ?? 0;
+  if (wrapper.hasAttribute(MENU_SPACE_ATTRIBUTE)) {
+    const right = scroller.offsetLeft + scroller.offsetWidth + TABLE_MENU_SPACE;
+    return {
+      // 表の上の枠線から見出し行の下端までに合わせ、枠線と見出し行の下線をボタンへ続ける
+      top: headTop,
+      end: Math.max(0, wrapper.clientWidth - right),
+      height: table.clientTop + headHeight,
+    };
+  }
   const right =
     scroller.offsetLeft + Math.min(table.offsetWidth, scroller.clientWidth);
   return {
-    top: Math.max(0, top),
+    top: Math.max(0, headTop + (headHeight - button.offsetHeight) / 2),
     end: Math.max(0, wrapper.clientWidth - right),
+    height: undefined,
   };
 };
 
-/** 表のメニューのボタンの位置を CSS 変数（`--mdmark-table-menu-top`・`--mdmark-table-menu-end`）で入れる。位置が無ければ何もしない */
+/** 表のメニューのボタンの位置と高さを CSS 変数（`--mdmark-table-menu-top`・`--mdmark-table-menu-end`・`--mdmark-table-menu-height`）で入れる。位置が無ければ何もしない */
 const writeMenuButton = ({
   wrapper,
   place,
@@ -1287,6 +1301,14 @@ const writeMenuButton = ({
     "--mdmark-table-menu-end",
     `${String(place.end)}px`,
   );
+  if (place.height === undefined) {
+    wrapper.style.removeProperty("--mdmark-table-menu-height");
+  } else {
+    wrapper.style.setProperty(
+      "--mdmark-table-menu-height",
+      `${String(place.height)}px`,
+    );
+  }
 };
 
 /** 表のメニューのボタンを持つ囲む要素に、ボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を CSS 変数で入れる。ボタンや表が無ければ何もしない */
@@ -1697,28 +1719,17 @@ const attachTable = function* ({
   const submenus = [totalsMenu, copyMenu].filter(
     (element): element is HTMLElement => element !== null,
   );
-  /** 表のメニューのボタンの余白を、最も右の見えている列の最下段の見出しのセルに付け直す */
-  const placeMenuSpace = (): void => {
-    for (const cell of headCells) {
-      cell.classList.remove("mdmark-th-menu-space");
-    }
-    if (!menuButton) {
-      return;
-    }
-    const last = order
-      .filter(
-        (column) => !hiddenColumns.has(column) && !narrowHidden.has(column),
-      )
-      .at(-1);
-    if (last !== undefined) {
-      headCells[last]?.classList.add("mdmark-th-menu-space");
-    }
-  };
-  placeMenuSpace();
+  /** 表のメニューのボタンを持つ表の、最も右の見えている列（ボタンが無ければ `undefined`） */
+  const menuColumn = (): number | undefined =>
+    menuButton
+      ? order
+          .filter(
+            (column) => !hiddenColumns.has(column) && !narrowHidden.has(column),
+          )
+          .at(-1)
+      : undefined;
   cleanups.push(() => {
-    for (const cell of headCells) {
-      cell.classList.remove("mdmark-th-menu-space");
-    }
+    wrapper.style.removeProperty("--mdmark-table-menu-height");
     wrapper.style.removeProperty("--mdmark-table-menu-top");
     wrapper.style.removeProperty("--mdmark-table-menu-end");
   });
@@ -2447,7 +2458,6 @@ const attachTable = function* ({
       updateEyeButton({ eye, hiddenColumns, narrowHidden });
     }
     refreshMenuButton();
-    placeMenuSpace();
     renderTotals();
   };
   /** 隠している列を当て、留める列を今の幅で決め直す */
@@ -2455,7 +2465,7 @@ const attachTable = function* ({
     showColumns();
     refreshPins();
   };
-  /** 狭い幅で隠す列を `next` にし、セルの class・列にまたがる行・目のアイコン・案内・表のメニューのボタンの余白を合わせる（表の状態は変えず、通知しない） */
+  /** 狭い幅で隠す列を `next` にし、セルの class・列にまたがる行・目のアイコン・案内を合わせる（表の状態は変えず、通知しない） */
   const applyNarrowHidden = (next: Set<number>): void => {
     narrowHidden.clear();
     for (const column of next) {
@@ -2472,7 +2482,6 @@ const attachTable = function* ({
       menu,
       shown: narrowHidden.size > 0 && features.includes("columns"),
     });
-    placeMenuSpace();
   };
   // 付ける際の隠している列の適用と集計の行の作成では留める列を決め直さず、列の幅を決めた後に `layoutSteps` が決める
   if (features.includes("columns")) {
@@ -2862,8 +2871,8 @@ const attachTable = function* ({
         table,
         onReorder: (next) => {
           order = next;
-          placeMenuSpace();
           hideCells();
+          schedule(widthControls.columnsChanged());
           refreshPins();
           notifyState();
         },
@@ -2931,6 +2940,9 @@ const attachTable = function* ({
   wrapper.addEventListener("change", onChange);
   observer.observe(table);
   observer.observe(wrapper);
+  /** 列の幅のつまみをドラッグしているか */
+  const isResizing = (): boolean =>
+    wrapper.querySelector(".mdmark-col-resize.is-dragging") !== null;
   // つまみのドラッグで幅を変え、離したときに通知を待っているか
   let resizePending = false;
   // 列の幅のつまみの値を書き換える関数（つまみの操作を付ける前は無い）
@@ -2945,6 +2957,8 @@ const attachTable = function* ({
       headCells,
       longColumnMin,
       columnMaxRatio: options.columnMaxRatio,
+      menuColumn,
+      menuSpaceFixed: isResizing,
       onApply: layoutSteps,
       onDecided: function* () {
         if (refreshResizeValues) {
@@ -3001,7 +3015,7 @@ const attachTable = function* ({
           yield* widthControls.refresh();
           yield* refreshPinSteps();
           // ドラッグの間は離したときに 1 回だけ通知し、キーでの変更はすぐに通知する
-          if (wrapper.querySelector(".mdmark-col-resize.is-dragging")) {
+          if (isResizing()) {
             resizePending = true;
           } else {
             notifyState();
@@ -3012,11 +3026,11 @@ const attachTable = function* ({
     cleanups.push(columnResize.detach);
     widthSetters.set(wrapper, columnResize.setWidth);
     const onResizeEnd = (): void => {
-      if (
-        resizePending &&
-        !wrapper.querySelector(".mdmark-col-resize.is-dragging")
-      ) {
+      if (resizePending && !isResizing()) {
         resizePending = false;
+        // ドラッグの間は変えなかった、表のメニューのボタンの場所の有無を決める
+        schedule(widthControls.refresh());
+        refreshPins();
         notifyState();
       }
     };

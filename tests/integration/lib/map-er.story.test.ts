@@ -574,3 +574,62 @@ test("test_line_breaks", async () => {
   const end = defined(wire.at(-1));
   expect(Math.abs(end.y - (row.top + row.bottom) / 2)).toBeLessThan(2);
 });
+
+// 注文を選ぶと、データの印が多重度の多い側から少ない側へ流れる（PacketDirection）
+test("test_packet_direction", async () => {
+  // 準備・実行
+  const page = await openEr({ id: "packet-direction" });
+  // 検証
+  const packets = await page.locator(".map-packet").evaluateAll((elements) =>
+    elements.map((element) => ({
+      wire: element.getAttribute("data-wire"),
+      // 線の終点から始点へ動く
+      points: element.querySelector("animateMotion")?.getAttribute("keyPoints"),
+    })),
+  );
+  expect(new Set(packets.map(({ wire }) => wire))).toEqual(
+    new Set(["r1", "r2"]),
+  );
+  expect(new Set(packets.map(({ points }) => points))).toEqual(
+    new Set(["1;0"]),
+  );
+  // 検証: 線は、1 の側のテーブルから多の側のテーブルへ引かれている（印はその逆に動く）
+  const ends = await page
+    .locator('path.mdmark-diagram-wire:is([data-wire="r1"], [data-wire="r2"])')
+    .evaluateAll((paths) =>
+      paths.map((path) => {
+        if (!(path instanceof SVGPathElement)) throw new Error("線でない");
+        const nodes = [
+          ...document.querySelectorAll(".mdmark-diagram-node[data-node]"),
+        ];
+        const matrix = path.getScreenCTM();
+        /** 線の `at` の長さの位置に最も近いテーブル */
+        const nearest = (at: number): string => {
+          const point = path
+            .getPointAtLength(at)
+            .matrixTransform(matrix ?? undefined);
+          const distance = (node: Element): number => {
+            const rect = node.getBoundingClientRect();
+            return Math.hypot(
+              Math.max(rect.left - point.x, 0, point.x - rect.right),
+              Math.max(rect.top - point.y, 0, point.y - rect.bottom),
+            );
+          };
+          return (
+            nodes
+              .sort((...[a, b]) => distance(a) - distance(b))[0]
+              ?.getAttribute("data-node") ?? ""
+          );
+        };
+        return {
+          wire: path.getAttribute("data-wire"),
+          from: nearest(0),
+          to: nearest(path.getTotalLength()),
+        };
+      }),
+    );
+  expect(ends).toEqual([
+    { wire: "r1", from: "顧客", to: "注文" },
+    { wire: "r2", from: "注文", to: "明細" },
+  ]);
+});

@@ -613,3 +613,54 @@ test("test_line_breaks", async () => {
   expect(defined(tops[2]) - defined(tops[1])).toBeCloseTo(plainGap, 0);
   expect(defined(tops[1]) - defined(tops[0])).toBeGreaterThan(plainGap + 10);
 });
+
+// 拡大した図の表示する枠の中を縦に動かしても、参加者の行が表示する枠の上端に留まり、枠線とツールの行を隠さない（HeadsStuck）
+test("test_heads_stuck", async () => {
+  // 準備
+  const page = await openSequence("heads-stuck");
+  await page.waitForFunction(() =>
+    (
+      document.querySelector<HTMLElement>(".mdmark-diagram-stage")?.style
+        .transform ?? ""
+    ).startsWith("scale("),
+  );
+  const viewport = page.locator(".mdmark-diagram-viewport");
+  // 実行
+  await viewport.focus();
+  await page.keyboard.press("+");
+  await page.keyboard.press("+");
+  // 拡大した時点で参加者の行は留まっているため、スクロールした後の位置へ描き直されるまで 2 回の描画を待つ
+  await viewport.evaluate(async (element) => {
+    element.scrollTop = 300;
+    for (let frame = 0; frame < 2; frame += 1)
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+  });
+  // 検証
+  const layout = await viewport.evaluate((element) => {
+    const heads = element.querySelector(".mdmark-diagram-seq-heads");
+    const box = element.closest(".mdmark-diagram-box");
+    const tool = box?.querySelector<HTMLElement>('[data-tool="fit"]');
+    const toolRect = tool?.getBoundingClientRect();
+    return {
+      scrolled: element.scrollTop,
+      stuck: heads?.classList.contains("is-stuck"),
+      viewport: element.getBoundingClientRect().top,
+      heads: heads?.getBoundingClientRect().top ?? Number.NaN,
+      line: box ? getComputedStyle(box, "::after").boxShadow : "",
+      // ツールの行の中央に見えている要素が、参加者の行ではなくツールのボタンである
+      toolOnTop:
+        toolRect !== undefined &&
+        tool?.contains(
+          document.elementFromPoint(
+            toolRect.left + toolRect.width / 2,
+            toolRect.top + toolRect.height / 2,
+          ),
+        ),
+    };
+  });
+  expect(layout.scrolled).toBe(300);
+  expect(layout.stuck).toBe(true);
+  expect(Math.abs(layout.heads - layout.viewport)).toBeLessThanOrEqual(1);
+  expect(layout.line).toContain("0px 0px 0px 1px inset");
+  expect(layout.toolOnTop).toBe(true);
+});

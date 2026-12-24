@@ -30658,6 +30658,115 @@ test("test_normal_when_map_timeline_drawn", async () => {
     ).not.toBeNull();
 });
 
+/** ブランチ名のボタンと、その右の説明のマーカー（無ければ `null`） */
+const branchParts = ({
+  figure,
+  branch,
+}: {
+  figure: Element;
+  branch: string;
+}): { button: HTMLButtonElement; info: HTMLButtonElement | null } => {
+  const button = find({
+    type: HTMLButtonElement,
+    el: figure,
+    selector: `[data-map-branch="${CSS.escape(branch)}"]`,
+  });
+  return {
+    button,
+    info: defined(button.parentElement).querySelector<HTMLButtonElement>(
+      ":scope > .mdmark-diagram-info",
+    ),
+  };
+};
+
+/** 図の項目・section の枠・ブランチ名の、図の左上からの位置と大きさ（0.1px 単位） */
+const drawnLayout = (
+  figure: Element,
+): Array<{ key: string; box: number[] }> => {
+  const stage = rectOf(
+    find({ type: Element, el: figure, selector: ".mdmark-diagram-stage" }),
+  );
+  return [
+    ...figure.querySelectorAll<HTMLElement>(
+      ".map-axis-item, .map-mindmap-item, .map-axis-frame, [data-map-branch]",
+    ),
+  ].map((element) => {
+    const box = rectOf(element);
+    const { node, section, mapBranch } = element.dataset;
+    return {
+      key: node ?? section ?? mapBranch ?? "",
+      box: [box.x - stage.x, box.y - stage.y, box.width, box.height].map(
+        (value) => Math.round(value * 10) / 10,
+      ),
+    };
+  });
+};
+
+/** マーカーの説明が、ポインター・フォーカス・タップのどれでもツールチップに出て、外側の押下で閉じることを確かめる */
+const expectInfoOpens = ({
+  info,
+  text,
+}: {
+  info: HTMLElement;
+  text: string;
+}): void => {
+  for (const [label, open] of [
+    [
+      "ポインター",
+      () => {
+        firePointer({
+          target: info,
+          type: "pointerenter",
+          pointerType: "mouse",
+        });
+      },
+    ],
+    [
+      "フォーカス",
+      () => {
+        info.focus({ preventScroll: true });
+      },
+    ],
+    [
+      "タップ",
+      () => {
+        tapOwner(info);
+      },
+    ],
+  ] as const) {
+    open();
+    expect(openTip(info)?.textContent, label).toBe(text);
+    info.blur();
+    pressOutsideText();
+    expect(openTip(info), label).toBeUndefined();
+  }
+};
+
+/** 説明を持つ feat のみに説明のマーカーがあり、ほかの要素に重ならず、開いても押してもブランチが選ばれないことを確かめる */
+const expectFeatInfo = async (figure: HTMLElement): Promise<void> => {
+  // 検証: 説明を持つ feat のみ、ブランチ名のボタンの右の外側に説明のマーカーがある
+  for (const branch of ["main", "develop"])
+    expect(branchParts({ figure, branch }).info, branch).toBeNull();
+  const { button: feat, info: found } = branchParts({ figure, branch: "feat" });
+  const info = defined(found ?? undefined);
+  expect(rectOf(info).left).toBeGreaterThanOrEqual(rectOf(feat).right - 0.5);
+  expect(info.offsetWidth).toBeGreaterThanOrEqual(24);
+  expect(info.offsetHeight).toBeGreaterThanOrEqual(24);
+  for (const other of figure.querySelectorAll(
+    "[data-map-branch], .map-axis-item, .map-axis-tag, .map-axis-caption",
+  ))
+    expect(
+      mapOverlaps({ a: rectOf(info), b: rectOf(other) }),
+      other.textContent,
+    ).toBe(false);
+  expectInfoOpens({ info, text: "機能を足すブランチ" });
+  // 実行・検証: マーカーを押しても、ブランチは選ばれない
+  await userEvent.click(info);
+  expect(
+    branchParts({ figure, branch: "feat" }).button.getAttribute("aria-pressed"),
+  ).toBe("false");
+};
+
 // map の Git グラフを、ブランチごとの横の線に commit を記載順に並べて描く（正常系（map の Git グラフを描く））
 test("test_normal_when_map_git_graph_drawn", async () => {
   // 準備・実行
@@ -30722,6 +30831,334 @@ test("test_normal_when_map_git_graph_drawn", async () => {
     expect(
       axisItem({ figure, key }).querySelector(".mdmark-diagram-info"),
     ).not.toBeNull();
+  await expectFeatInfo(figure);
+  // 検証: 全ての位置が、feat の説明を持たない図と同じ
+  const noted = drawnLayout(figure);
+  const data = recordAt({ value: JSON.parse(MAP_GIT_GRAPH_DATA), path: [] });
+  const { feat: _feat, ...notes } = recordAt({
+    value: JSON.parse(MAP_GIT_GRAPH_DATA),
+    path: ["notes"],
+  });
+  const plain = await mountMap({
+    markdown: axisGridRange({
+      mermaid: MAP_GIT_GRAPH,
+      data: JSON.stringify({ ...data, notes }),
+    }),
+  });
+  const plainFigure = defined(plain.figures()[0]);
+  expect(branchParts({ figure: plainFigure, branch: "feat" }).info).toBeNull();
+  expect(noted).toHaveLength(13);
+  expect(drawnLayout(plainFigure)).toEqual(noted);
+});
+
+/** 図の枠が `count` 個描かれるまで待って、並びを返却する */
+const waitFigures = async ({
+  figures,
+  count,
+}: {
+  figures: () => HTMLElement[];
+  count: number;
+}): Promise<HTMLElement[]> => {
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(count);
+    },
+    { timeout: MAP_WAIT_MS },
+  );
+  return figures();
+};
+
+/** Git グラフの、ブランチの線・ブランチ名・commit の丸・合流などの線の色 */
+const gitColors = (figure: Element) => {
+  const colorsOf = ({
+    selector,
+    property,
+  }: {
+    selector: string;
+    property: "color" | "stroke" | "borderTopColor";
+  }): string[] =>
+    [...figure.querySelectorAll(selector)].map(
+      (element) => getComputedStyle(element)[property],
+    );
+  return {
+    lanes: colorsOf({
+      selector: 'path[data-lane="branch"]',
+      property: "stroke",
+    }),
+    names: colorsOf({ selector: "[data-map-branch]", property: "color" }),
+    wires: colorsOf({
+      selector: 'path[data-wire="merge"]',
+      property: "stroke",
+    }),
+    commits: Object.fromEntries(
+      axisKeys(figure).map((key) => [
+        key,
+        getComputedStyle(axisItem({ figure, key })).borderTopColor,
+      ]),
+    ),
+  };
+};
+
+// 補足の layout の color のキーにブランチ名を指定すると、ブランチの線・名前・commit の丸・合流の線の色を替える（正常系（map の Git グラフのブランチに色を指定する））
+test("test_normal_when_map_git_branch_colored", async () => {
+  // 準備・実行
+  const { el, figures } = await mountMap({
+    markdown: [
+      axisGridRange({
+        mermaid: MAP_GIT_GRAPH,
+        data: JSON.stringify({
+          version: 1,
+          layout: { feat: { color: "red" }, axis: { color: "green" } },
+        }),
+      }),
+      axisGridRange({ mermaid: MAP_GIT_GRAPH, data: '{"version": 1}' }),
+    ].join("\n"),
+  });
+  const [colored, plain] = itemsOf({
+    list: await waitFigures({ figures, count: 2 }),
+    count: 2,
+  });
+  // 検証
+  expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
+  const [red, green] = ["red", "green"].map((name) =>
+    mapResolvedColor({
+      el: colored,
+      value: `var(--mdmark-color-accent-${name}-text)`,
+    }),
+  );
+  const before = gitColors(plain);
+  const after = gitColors(colored);
+  // 検証: main・develop は変わらず、feat の線と名前のみ red
+  expect(after.lanes).toEqual([...before.lanes.slice(0, 2), red]);
+  expect(after.names).toEqual([...before.names.slice(0, 2), red]);
+  // 検証: feat から develop への合流の線が red で、develop から main への合流の線は変わらない
+  expect(after.wires).toEqual([red, before.wires[1]]);
+  // 検証: feat の commit が red、色を指定した axis が green で、ほかの commit は変わらない
+  expect(after.commits).toEqual({
+    ...before.commits,
+    "gantt を足す": red,
+    axis: green,
+  });
+  expect(drawnLayout(colored)).toEqual(drawnLayout(plain));
+});
+
+/** 図の中の薄くした要素の、種類と名前の並び */
+const dimmedParts = (figure: Element): string[] =>
+  [...figure.querySelectorAll(".mdmark-diagram-stage .map-dim")].map(
+    (element) =>
+      `${element.tagName} ${element.getAttribute("data-node") ?? element.getAttribute("d") ?? element.textContent}`,
+  );
+
+// 補足の walkthroughs の nodes にブランチ名を指定すると、ブランチ名を押した場合と同じ範囲を強調する（正常系（map の Git グラフを案内する））
+test("test_normal_when_map_git_graph_walked", async () => {
+  // 準備
+  const { el, figures } = await mountMap({
+    markdown: axisGridRange({
+      mermaid: MAP_GIT_GRAPH,
+      data: JSON.stringify({
+        version: 1,
+        walkthroughs: [
+          { title: "機能を足す", text: "feat で進める", nodes: ["feat"] },
+          { title: "起点", text: "map から分かれる", nodes: ["map"] },
+        ],
+      }),
+    }),
+  });
+  const figure = () => defined(figures()[0]);
+  const feat = () => branchParts({ figure: figure(), branch: "feat" }).button;
+  expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
+  // 実行: ブランチ名を押し、もう一度押して選択を解く
+  feat().click();
+  expect(feat().getAttribute("aria-pressed")).toBe("true");
+  const selected = dimmedParts(figure());
+  expect(selected.length).toBeGreaterThan(0);
+  feat().click();
+  expect(dimmedParts(figure())).toEqual([]);
+  // 実行: 案内の手順 1 へ進める
+  pressArrow({ figure: figure(), dir: 1 });
+  // 検証: 薄くなる範囲が、ブランチ名を押した場合と同じで、ブランチは選ばれない
+  expect(bandStep(figure())).toBe(1);
+  expect(dimmedParts(figure())).toEqual(selected);
+  expect(feat().getAttribute("aria-pressed")).toBe("false");
+  // 検証: feat の線と commit が、表示する枠の中にある
+  await vi.waitFor(() => {
+    const outer = rectOf(
+      find({
+        type: Element,
+        el: figure(),
+        selector: ".mdmark-diagram-viewport",
+      }),
+    );
+    const lane = itemAt({
+      items: [...figure().querySelectorAll('path[data-lane="branch"]')],
+      index: 2,
+    });
+    for (const part of [
+      lane,
+      axisItem({ figure: figure(), key: "gantt を足す" }),
+      axisItem({ figure: figure(), key: "axis" }),
+    ])
+      expect(rectInside({ inner: rectOf(part), outer })).toBe(true);
+  });
+  // 実行・検証: 手順 2 では「map」の commit のほかが薄くなり、帯にタイトルと説明が出る
+  pressArrow({ figure: figure(), dir: 1 });
+  expect(axisKept(figure())).toEqual(["map"]);
+  expect(
+    find({ type: Element, el: figure(), selector: ".map-band-title" })
+      .textContent,
+  ).toBe("起点");
+  expect(
+    find({ type: Element, el: figure(), selector: ".map-band-text" })
+      .textContent,
+  ).toContain("map から分かれる");
+  // 実行・検証: 停止すると強調が解ける
+  pressBlank({ figure: figure() });
+  expect(dimmedParts(figure())).toEqual([]);
+});
+
+/** 図の中へ入っていないこと（外へ戻るボタンが無いか押せず、全体からの道筋が無い）を確かめる */
+const expectNotEntered = (figure: Element): void => {
+  const back = figure.querySelector<HTMLButtonElement>('[data-tool="back"]');
+  expect(back?.disabled ?? true).toBe(true);
+  expect(figure.querySelector(".map-axis-trail")).toBeNull();
+};
+
+// Git グラフの focus・collapsed・enter を適用せず、記載の警告を出して全体の図を描く（正常系（map の Git グラフに適用しない指定がある））
+test("test_normal_when_map_git_graph_unsupported_options", async () => {
+  // 準備・実行
+  const unsupported = (key: string): string =>
+    axisGridRange({
+      mermaid: MAP_GIT_GRAPH,
+      args: JSON.stringify({ focus: key }),
+      data: JSON.stringify({
+        version: 1,
+        layout: { [key]: { collapsed: true } },
+        walkthroughs: [{ title: "見る", text: "", nodes: [key], enter: key }],
+      }),
+    });
+  const { figures } = await mountMap({
+    markdown: [
+      unsupported("feat"),
+      unsupported("axis"),
+      axisGridRange({ mermaid: MAP_GIT_GRAPH, args: '{"focus": "幽霊"}' }),
+      axisGridRange({ mermaid: MAP_GIT_GRAPH }),
+    ].join("\n"),
+  });
+  const [feat, axis, ghost, plain] = itemsOf({
+    list: await waitFigures({ figures, count: 4 }),
+    count: 4,
+  });
+  // 検証: 1 つ目と 2 つ目の図は、3 つの指定のそれぞれに、適用しない旨と削除の案内を出す
+  for (const [figure, key] of [
+    [feat, "feat"],
+    [axis, "axis"],
+  ] as const) {
+    const warnings = mapWarningsBefore(figure);
+    expect(warnings, key).toHaveLength(3);
+    for (const name of [
+      "引数の focus",
+      `layout.${key}.collapsed`,
+      "walkthroughs[0].enter",
+    ]) {
+      const found = warnings.filter((text) => text.includes(name));
+      expect(found, name).toHaveLength(1);
+      expect(found[0]).toContain("Git グラフには適用しません");
+      expect(found[0]).toContain("削除してください");
+    }
+  }
+  // 検証: 3 つ目の図は、適用しない旨の 1 件のみ
+  const ghostWarnings = mapWarningsBefore(ghost);
+  expect(ghostWarnings).toHaveLength(1);
+  expect(ghostWarnings[0]).toContain("Git グラフには適用しません");
+  expect(ghostWarnings[0]).not.toContain("幽霊");
+  expect(mapWarningsBefore(plain)).toEqual([]);
+  // 検証: どの図も全体を描く
+  const whole = drawnLayout(plain);
+  for (const figure of [feat, axis, ghost]) {
+    expect(drawnLayout(figure)).toEqual(whole);
+    expectNotEntered(figure);
+  }
+  // 実行・検証: 案内を進めても、中へ入らない
+  pressArrow({ figure: feat, dir: 1 });
+  const walked = defined(figures()[0]);
+  expect(bandStep(walked)).toBe(1);
+  expect(drawnLayout(walked)).toEqual(whole);
+  expectNotEntered(walked);
+});
+
+// commit とブランチ名が同じ文字のキーは commit に適用し、commit を持たないブランチを指すキーは記載の警告にする（正常系（map の Git グラフのブランチ名のキーを解釈する））
+test("test_normal_when_map_git_branch_key_resolved", async () => {
+  // 準備・実行
+  const { figures } = await mountMap({
+    markdown: axisGridRange({
+      mermaid: [
+        "gitGraph",
+        '  commit id: "始まり"',
+        "  branch release",
+        '  commit id: "準備"',
+        "  checkout main",
+        '  commit id: "release"',
+        "  branch empty",
+        "",
+      ].join("\n"),
+      data: '{"version": 1, "notes": {"release": {"text": "出した版"}, "empty": {"text": "まだ無い"}}}',
+    }),
+  });
+  const figure = defined(figures()[0]);
+  // 検証: 説明のマーカーは commit にあり、同じ文字のブランチ名には無い
+  expect(
+    axisItem({ figure, key: "release" }).querySelector(".mdmark-diagram-info"),
+  ).not.toBeNull();
+  expect(branchParts({ figure, branch: "release" }).info).toBeNull();
+  // 検証: 記載の警告は、図に描かれないブランチを指すキーの 1 件のみ
+  const warnings = mapWarningsBefore(figure);
+  expect(warnings).toHaveLength(1);
+  for (const word of [
+    "notes.empty",
+    "図に描かれません",
+    "commit を記載",
+    "キーを削除",
+  ])
+    expect(warnings[0]).toContain(word);
+  // 検証: empty のブランチ名と線が無い
+  expect(figure.querySelector('[data-map-branch="empty"]')).toBeNull();
+  expect(figure.querySelectorAll('path[data-lane="branch"]')).toHaveLength(2);
+});
+
+// マインドマップと、Git グラフを除く軸と格子の配置の図は、どの項目にも一致しない focus に記載の警告を出し、全体の図を描く（正常系（map の focus が図に無い項目を指す））
+test("test_normal_when_map_focus_not_in_diagram", async () => {
+  // 準備・実行
+  const sources = [
+    MAP_MINDMAP,
+    MAP_GANTT,
+    MAP_TIMELINE,
+    MAP_JOURNEY,
+    MAP_BLOCK,
+  ];
+  const { figures } = await mountMap({
+    markdown: sources
+      .flatMap((mermaid) => [
+        mapRange({ mermaid, args: '{"focus": "幽霊"}' }),
+        mapRange({ mermaid }),
+      ])
+      .join("\n"),
+  });
+  const drawn = await waitFigures({ figures, count: sources.length * 2 });
+  // 検証
+  for (const index of sources.keys()) {
+    const focused = itemAt({ items: drawn, index: index * 2 });
+    const plain = itemAt({ items: drawn, index: index * 2 + 1 });
+    const label = `${String(index)} 番目の図`;
+    const warnings = mapWarningsBefore(focused);
+    expect(warnings, label).toHaveLength(1);
+    for (const word of ["focus", "幽霊", "にしてください", "focus を削除"])
+      expect(warnings[0], label).toContain(word);
+    expect(mapWarningsBefore(plain), label).toEqual([]);
+    const whole = drawnLayout(plain);
+    expect(whole.length, label).toBeGreaterThan(0);
+    expect(drawnLayout(focused), label).toEqual(whole);
+    expectNotEntered(focused);
+  }
 });
 
 // map のジャーニーを、タスクを記載順に点数の高さへ顔の印で並べ、人の凡例を出す（正常系（map のジャーニーを描く））
@@ -32263,7 +32700,7 @@ const openMapExport = async (
 /** map の範囲の前の記載の警告の項目の文 */
 const mapWarningsBefore = (figure: HTMLElement): string[] => {
   const warning = figure.closest(".mdmark-map")?.previousElementSibling;
-  if (!warning) return [];
+  if (!warning?.matches(".mdmark-syntax-warning")) return [];
   return [...warning.querySelectorAll("li")].map((item) => item.textContent);
 };
 
@@ -38695,8 +39132,49 @@ test("test_normal_when_map_axis_long_labels_fitted", async () => {
       rectOf(find({ type: Element, el: gantt, selector: ".map-axis-count" }))
         .right,
     ).toBeLessThanOrEqual(rectOf(bar).left);
+    // 準備・実行: 長いブランチ名に説明を付ける
+    const plainWidth = rectOf(
+      axisText({
+        figure: figureOf("gitGraph"),
+        kind: "branch",
+        key: LONG_NAME,
+      }),
+    ).width;
+    const noted = await mountNotedLongBranch();
+    // 検証: 説明のマーカーがボタンと commit の丸に重ならず、ボタンの幅が変わらない
+    const { button, info } = branchParts({ figure: noted, branch: LONG_NAME });
+    const marker = rectOf(defined(info ?? undefined));
+    expect(rectOf(button).width).toBeCloseTo(plainWidth, 1);
+    expect(marker.left).toBeGreaterThanOrEqual(rectOf(button).right - 0.5);
+    for (const item of noted.querySelectorAll(".map-axis-item"))
+      expect(mapOverlaps({ a: marker, b: rectOf(item) })).toBe(false);
   });
 }, 60_000);
+
+/** 長いブランチ名に説明を付けた Git グラフを描き、文字を測って配置し直すまで待つ */
+const mountNotedLongBranch = async (
+  config: Record<string, unknown> = {},
+): Promise<HTMLElement> => {
+  const { el, figures } = await mountMap({
+    markdown: mapRange({
+      mermaid: LONG_TEXT_MAPS.gitGraph(LONG_NAME),
+      data: JSON.stringify({
+        version: 1,
+        notes: { [LONG_NAME]: { text: LONG_BRANCH_NOTE } },
+      }),
+    }),
+    config,
+  });
+  el.style.paddingBlock = "600px";
+  await document.fonts.ready;
+  await nextFrames();
+  const figure = defined(figures()[0]);
+  figure.scrollIntoView({ block: "center" });
+  return figure;
+};
+
+/** 長いブランチ名の説明 */
+const LONG_BRANCH_NOTE = "契約の手続きを変更するブランチ";
 
 /** 要素の `aria-describedby` が指す、開いているツールチップ（閉じていれば `undefined`） */
 const openTip = (owner: Element): HTMLElement | undefined => {
@@ -38790,6 +39268,52 @@ const expectFullTextOpens = (
     expectFullTextAbove({ owner: owner(), label: `${label} タップ` });
     pressOutsideText();
     expect(openTip(owner()), label).toBeUndefined();
+  }
+};
+
+/** 説明を持つ長いブランチ名が全文を、その右のマーカーが説明を、ポインター・フォーカス・タップのどれでも別々に出し、続けて開いても 2 つを同時に出さないことを確かめる */
+const expectBranchTipsApart = (figure: HTMLElement): void => {
+  const parts = () => {
+    const { button, info } = branchParts({ figure, branch: LONG_NAME });
+    return { button, info: defined(info ?? undefined) };
+  };
+  const shownTips = (): string[] =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[role="tooltip"]:not([hidden])',
+      ),
+    ]
+      .filter((tip) => getComputedStyle(tip).visibility === "visible")
+      .map((tip) => tip.textContent);
+  const leave = (target: HTMLElement): void => {
+    firePointer({ target, type: "pointerleave", pointerType: "mouse" });
+  };
+  for (const [label, open] of [
+    [
+      "ポインター",
+      (target: HTMLElement) => {
+        firePointer({ target, type: "pointerenter", pointerType: "mouse" });
+      },
+    ],
+    [
+      "フォーカス",
+      (target: HTMLElement) => {
+        target.focus({ preventScroll: true });
+      },
+    ],
+    ["タップ", tapOwner],
+  ] as const) {
+    open(parts().button);
+    expect(shownTips(), label).toEqual([LONG_NAME]);
+    if (label === "ポインター") leave(parts().button);
+    open(parts().info);
+    expect(shownTips(), label).toEqual([LONG_BRANCH_NOTE]);
+    if (label === "ポインター") leave(parts().info);
+    open(parts().button);
+    expect(shownTips(), label).toEqual([LONG_NAME]);
+    parts().button.blur();
+    pressOutsideText();
+    expect(shownTips(), label).toEqual([]);
   }
 };
 
@@ -38906,6 +39430,8 @@ test("test_normal_when_map_truncated_label_shown", async () => {
     await userEvent.keyboard("{Escape}");
     expect(openTip(branch())).toBeUndefined();
     expect(document.activeElement).toBe(branch());
+    // 準備・実行・検証: 説明を持つ長いブランチ名は、全文と説明を別々のツールチップで出す
+    expectBranchTipsApart(await mountNotedLongBranch());
   });
 }, 60_000);
 
@@ -38949,3 +39475,789 @@ test("test_normal_when_map_er_subgraph_collapsed", async () => {
     "テーブル 2 件",
   );
 });
+
+/** はみ出す表で、表のメニューのボタンのために表の右に取る場所の幅（px） */
+const MENU_SPACE_PX = 32;
+
+/** 表のメニューの項目を 3 つと、区分・状態の絞り込みを持つ表のマーカーの中身 */
+const MENU_TABLE_MARK = JSON.stringify({
+  kind: "data",
+  features: { count: {}, columns: {}, copy: {} },
+  columns: { 区分: { filter: {} }, 状態: { filter: {} } },
+});
+
+/** 名前・区分・状態から始まる `count` 列の列名 */
+const menuColumns = (count: number): string[] =>
+  ["名前", "区分", "状態"]
+    .concat(
+      Array.from(
+        { length: Math.max(0, count - 3) },
+        (...[, index]) => `列 ${String(index + 4)}`,
+      ),
+    )
+    .slice(0, count);
+
+/** `count` 列の表の、`rows` 行のセルの文字 */
+const menuRows = ({
+  count,
+  rows,
+}: {
+  count: number;
+  rows: number;
+}): string[][] =>
+  Array.from({ length: rows }, (...[, row]) =>
+    Array.from(
+      { length: count },
+      (...[, column]) => `値の文字 ${String(row + 1)}-${String(column + 1)}`,
+    ),
+  );
+
+/** 見出しの文字・並べ替えと絞り込みとピン止めのボタン・列の幅のつまみのうち、スクロールする要素の中に見えている範囲の矩形 */
+const visibleHeadParts = (
+  wrapper: HTMLElement,
+): Array<{ name: string; rect: DOMRect }> => {
+  const scroller = tableScroller(wrapper);
+  const view = rectOf(scroller);
+  return [
+    ...scroller.querySelectorAll<HTMLElement>(
+      "thead :is(.mdmark-th-label, .mdmark-sort, .mdmark-filter, .mdmark-pin, .mdmark-col-resize)",
+    ),
+  ].flatMap((part) => {
+    const rect = rectOf(part);
+    const left = Math.max(rect.left, view.left);
+    const right = Math.min(rect.right, view.right);
+    return right > left && rect.height > 0
+      ? [
+          {
+            name: `${part.closest("th")?.textContent ?? ""} ${part.className}`,
+            rect: new DOMRect(left, rect.top, right - left, rect.height),
+          },
+        ]
+      : [];
+  });
+};
+
+/** 表の右に取った場所の幅（囲む要素の内側の幅とスクロールする要素の幅の差） */
+const menuSpaceOf = (wrapper: HTMLElement): number =>
+  Math.round(rectOf(wrapper).width - rectOf(tableScroller(wrapper)).width);
+
+/** 今のスクロールの位置で、表のメニューのボタンが見出しの中身と重ならないことを確かめる */
+const expectMenuClearNow = ({
+  wrapper,
+  label = "",
+}: {
+  wrapper: HTMLElement;
+  label?: string;
+}): void => {
+  const button = rectOf(tableMenuButton(wrapper));
+  expect(button.width, label).toBeGreaterThanOrEqual(24);
+  expect(button.height, label).toBeGreaterThanOrEqual(24);
+  for (const part of visibleHeadParts(wrapper))
+    expect(
+      rectsOverlap({ a: button, b: part.rect }),
+      `${label} ${part.name}`,
+    ).toBe(false);
+};
+
+/** 表を左端から右端まで 10px ずつ横にスクロールし、どの位置でもボタンが動かず、見出しの中身と重ならないことを確かめて、左端へ戻す */
+const expectMenuClear = ({
+  wrapper,
+  label = "",
+}: {
+  wrapper: HTMLElement;
+  label?: string;
+}): void => {
+  const scroller = tableScroller(wrapper);
+  const placed = rectOf(tableMenuButton(wrapper));
+  const end = scroller.scrollWidth - scroller.clientWidth;
+  for (let left = 0; left < end + 10; left += 10) {
+    scroller.scrollLeft = Math.min(left, end);
+    const at = `${label} ${String(left)}px`;
+    expect(rectOf(tableMenuButton(wrapper)), at).toEqual(placed);
+    expectMenuClearNow({ wrapper, label: at });
+  }
+  scroller.scrollLeft = 0;
+};
+
+/** 表のメニューのボタンが、`column` 列目の見出しのセルの中の、列の幅のつまみの左にあることを確かめる */
+const expectMenuInHead = ({
+  wrapper,
+  column,
+}: {
+  wrapper: HTMLElement;
+  column: number;
+}): void => {
+  const button = rectOf(tableMenuButton(wrapper));
+  const head = itemAt({ items: headCellsOf(wrapper), index: column });
+  const handle = find({
+    type: HTMLElement,
+    el: head,
+    selector: ":scope > .mdmark-col-resize",
+  });
+  expect(rectInside({ inner: button, outer: rectOf(head) })).toBe(true);
+  expect(button.right).toBeLessThanOrEqual(rectOf(handle).left + 1);
+};
+
+/** はみ出す表の右に幅 32px の場所があり、ボタンが見出し行の高さでその中にあって、右端までスクロールすると最後の列が見えることを確かめる */
+const expectMenuBesideTable = (wrapper: HTMLElement): void => {
+  const scroller = tableScroller(wrapper);
+  expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+  expect(menuSpaceOf(wrapper)).toBe(MENU_SPACE_PX);
+  const button = rectOf(tableMenuButton(wrapper));
+  const head = rectOf(find({ type: Element, el: wrapper, selector: "thead" }));
+  expect(button.left).toBeGreaterThanOrEqual(rectOf(scroller).right - 1);
+  expect(button.right).toBeLessThanOrEqual(rectOf(wrapper).right + 1);
+  expect(button.top).toBeGreaterThanOrEqual(head.top - 1);
+  expect(button.bottom).toBeLessThanOrEqual(head.bottom + 1);
+  scroller.scrollLeft = scroller.scrollWidth;
+  const last = headCellsOf(wrapper).length - 1;
+  for (const cell of columnCells({ el: wrapper, column: last }))
+    expect(rectOf(cell).right).toBeLessThanOrEqual(rectOf(scroller).right + 1);
+  scroller.scrollLeft = 0;
+};
+
+/** 折りたたむ表の、折りたたみの枠線と余白を除いた内側の左右の端 */
+const foldInside = (wrapper: HTMLElement): { left: number; right: number } => {
+  const fold = find({
+    type: HTMLDetailsElement,
+    el: wrapper,
+    selector: ":scope > details",
+  });
+  const style = getComputedStyle(fold);
+  const rect = rectOf(fold);
+  return {
+    left:
+      rect.left +
+      Number.parseFloat(style.borderLeftWidth) +
+      Number.parseFloat(style.paddingLeft),
+    right:
+      rect.right -
+      Number.parseFloat(style.borderRightWidth) -
+      Number.parseFloat(style.paddingRight),
+  };
+};
+
+/** ボタンを押すとメニューが画面の中に開くことを確かめて、閉じる */
+const expectMenuOpensInView = (wrapper: HTMLElement): void => {
+  tableMenuButton(wrapper).click();
+  const panel = find({
+    type: HTMLElement,
+    el: wrapper,
+    selector: ".mdmark-table-menu-panel",
+  });
+  expect(panel.hidden).toBe(false);
+  expect(
+    rectInside({
+      inner: rectOf(panel),
+      outer: new DOMRect(0, 0, window.innerWidth, window.innerHeight),
+    }),
+  ).toBe(true);
+  pressEscape();
+  expect(panel.hidden).toBe(true);
+};
+
+/** はみ出す 12 列の表・収まる 2 列の表・階層の表・CSV の表・開いた折りたたむ表・閉じた折りたたむ表・件数を持たない折りたたむ表の文書 */
+const menuTablesMarkdown = (): string => {
+  const wide = menuColumns(12);
+  const foldMark = (open: boolean): string =>
+    JSON.stringify({
+      kind: "data",
+      features: { count: {} },
+      collapse: { open },
+    });
+  return [
+    markedTableMarkdown({
+      mark: MENU_TABLE_MARK,
+      columns: wide,
+      rows: menuRows({ count: 12, rows: 5 }),
+    }),
+    markedTableMarkdown({
+      mark: MENU_TABLE_MARK.replace(',"状態":{"filter":{}}', ""),
+      columns: ["名前", "区分"],
+      rows: ["あ", "い", "う"].map((name) => [name, "大"]),
+    }),
+    markedTableMarkdown({
+      mark: '{"kind": "data", "features": {"count": {}}, "tree": {"key": {"column": "キー"}}}',
+      columns: ["キー", ...wide.slice(1)],
+      rows: menuRows({ count: 12, rows: 3 }).map((...[row, index]) => [
+        itemAt({ items: ["build", "build.out", "build.base"], index }),
+        ...row.slice(1),
+      ]),
+    }),
+    [
+      "```csv",
+      wide.join(","),
+      ...menuRows({ count: 12, rows: 3 }).map((row) => row.join(",")),
+      "```",
+      "",
+    ].join("\n"),
+    ...[true, false].map((open) =>
+      markedTableMarkdown({
+        mark: foldMark(open),
+        columns: wide,
+        rows: menuRows({ count: 12, rows: 3 }),
+      }),
+    ),
+    markedTableMarkdown({
+      mark: '{"kind": "data", "collapse": {"open": true}}',
+      columns: ["名前", "区分"],
+      rows: ["あ", "い"].map((name) => [name, "大"]),
+    }),
+  ].join("\n");
+};
+
+// 横にはみ出す表のみ、表の右に取った場所に表のメニューのボタンを配置し、横のスクロールの位置によらず見出しに重ねない（正常系（横にはみ出す表のメニューのボタンを見出しに重ねない））
+test("test_normal_when_table_menu_clear_of_heads", async () => {
+  for (const width of [390, 1280]) {
+    await withViewport({
+      width,
+      run: async () => {
+        // 準備・実行
+        const el = createElement();
+        const [wide, narrow, tree, csv, open, closed, plain] = itemsOf({
+          list: await mountAutoTables({ el, markdown: menuTablesMarkdown() }),
+          count: 7,
+        });
+        el.style.paddingBottom = "1500px";
+        // 検証: はみ出す表は、どのスクロールの位置でもボタンが見出しに重ならない
+        for (const [label, wrapper] of [
+          ["12 列の表", wide],
+          ["階層の表", tree],
+          ["CSV の表", csv],
+        ] as const) {
+          expectMenuBesideTable(wrapper);
+          expectMenuClear({ wrapper, label: `${String(width)}px ${label}` });
+        }
+        // 検証: 収まる表は場所を取らず、ボタンを最後の列の見出しに重ねる
+        expect(menuSpaceOf(narrow)).toBe(0);
+        expectMenuInHead({ wrapper: narrow, column: 1 });
+        expectNoPageOverflow();
+        // 検証: メニューを閉じた状態と開いた状態の axe
+        await expect(axeViolations(el)).resolves.toEqual([]);
+        tableMenuButton(wide).click();
+        await expect(axeViolations(el)).resolves.toEqual([]);
+        pressEscape();
+        // 実行・検証: 閉じた表を開き、折りたたむ表の内側に場所を取る
+        find({ type: HTMLElement, el: closed, selector: "summary" }).click();
+        await nextFrames();
+        await nextFrames();
+        for (const wrapper of [open, closed]) {
+          const inside = foldInside(wrapper);
+          const scroller = rectOf(tableScroller(wrapper));
+          const button = rectOf(tableMenuButton(wrapper));
+          expect(
+            Math.abs(
+              inside.right - inside.left - scroller.width - MENU_SPACE_PX,
+            ),
+          ).toBeLessThanOrEqual(1);
+          expect(Math.abs(button.left - scroller.right)).toBeLessThanOrEqual(1);
+          expect(button.right).toBeLessThanOrEqual(inside.right + 1);
+          expectMenuClear({
+            wrapper,
+            label: `${String(width)}px 折りたたむ表`,
+          });
+        }
+        // 検証: 件数を持たない折りたたむ 2 列の表は、横にスクロールしない
+        const inside = foldInside(plain);
+        const plainScroller = tableScroller(plain);
+        expect(plainScroller.scrollWidth).toBeLessThanOrEqual(
+          plainScroller.clientWidth,
+        );
+        expect(
+          headWidths(resizeParts(plain).heads).reduce(
+            (...[sum, value]) => sum + value,
+            0,
+          ),
+        ).toBeLessThanOrEqual(inside.right - inside.left);
+        // 実行・検証: 先頭の列をピン止めする
+        const pin = find({
+          type: HTMLButtonElement,
+          el: itemAt({ items: headCellsOf(wide), index: 0 }),
+          selector: ".mdmark-pin",
+        });
+        pin.click();
+        expect(pin.getAttribute("aria-pressed")).toBe("true");
+        expectMenuClear({ wrapper: wide, label: "ピン止め" });
+        // 実行・検証: 見出し行が画面の上端に留まるまでページをスクロールする
+        await scrollPageTo(rectOf(wide).top + window.scrollY + 80);
+        const head = rectOf(find({ type: Element, el: wide, selector: "th" }));
+        expect(Math.abs(head.top)).toBeLessThanOrEqual(1);
+        expect(
+          Math.abs(rectOf(tableMenuButton(wide)).top - head.top),
+        ).toBeLessThanOrEqual(1.5);
+        expectMenuClear({ wrapper: wide, label: "留めた見出し行" });
+        expectMenuOpensInView(wide);
+        window.scrollTo(0, 0);
+        // 実行・検証: 元の CSV の表示は、場所を取らずに囲む要素の幅で描く
+        chooseTableMenuItem({ table: csv, action: "raw" });
+        await nextFrames();
+        const raw = find({
+          type: HTMLElement,
+          el: csv,
+          selector: "pre.mdmark-raw",
+        });
+        expect(
+          Math.abs(rectOf(raw).width - rectOf(csv).width),
+        ).toBeLessThanOrEqual(1);
+        // 実行・検証: 印刷の媒体では場所を取らない
+        try {
+          await showPaper(width);
+          expect(menuSpaceOf(wide)).toBe(0);
+        } finally {
+          await showScreen(width);
+        }
+      },
+    });
+  }
+}, 60_000);
+
+/** 列の幅のつまみのドラッグを始め、動かす処理と離す処理を返却する */
+const startResizeDrag = (
+  handle: HTMLElement,
+): { move: (dx: number) => void; end: (dx: number) => void } => {
+  const rect = rectOf(handle);
+  const x = rect.left + rect.width / 2;
+  const clientY = rect.top + rect.height / 2;
+  const fire = ({ type, dx }: { type: string; dx: number }): void => {
+    handle.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 1,
+        pointerType: "mouse",
+        clientX: x + dx,
+        clientY,
+      }),
+    );
+  };
+  fire({ type: "pointerdown", dx: 0 });
+  return {
+    move: (dx) => {
+      fire({ type: "pointermove", dx });
+    },
+    end: (dx) => {
+      fire({ type: "pointerup", dx });
+    },
+  };
+};
+
+/** 描く先の要素の幅を変え、描き終えるまで待つ */
+const settleWidth = async ({
+  el,
+  width,
+}: {
+  el: HTMLElement;
+  width: number;
+}): Promise<void> => {
+  el.style.width = `${String(width)}px`;
+  await nextFrames();
+};
+
+/** 描く先の要素の幅を二分して、`holds` を満たす最小の幅を探す（`low` は満たさず、`high` は満たす） */
+const smallestWidth = async ({
+  el,
+  low,
+  high,
+  holds,
+}: {
+  el: HTMLElement;
+  low: number;
+  high: number;
+  holds: () => boolean;
+}): Promise<number> => {
+  let [no, yes] = [low, high];
+  while (yes - no > 1) {
+    const middle = Math.floor((no + yes) / 2);
+    await settleWidth({ el, width: middle });
+    if (holds()) yes = middle;
+    else no = middle;
+  }
+  return yes;
+};
+
+/** 折り返さない列の最小の幅。ピン止めのボタンを除いた見出しの中身の幅に 2px を足して切り上げた幅と、本文の最も長い行の幅の大きいほうを返却する */
+const smallestColumnWidth = ({
+  wrapper,
+  column,
+}: {
+  wrapper: HTMLElement;
+  column: number;
+}): number => {
+  const head = itemAt({ items: headCellsOf(wrapper), index: column });
+  const probe = find({
+    type: HTMLElement,
+    el: head,
+    selector: ":scope > .mdmark-th",
+  }).cloneNode(true) as HTMLElement;
+  probe.style.cssText = "position:absolute;visibility:hidden;width:max-content";
+  probe.querySelector(".mdmark-pin")?.remove();
+  head.append(probe);
+  const content = rectOf(probe).width;
+  probe.remove();
+  const style = getComputedStyle(head);
+  return Math.max(
+    Math.ceil(
+      content +
+        Number.parseFloat(style.paddingLeft) +
+        Number.parseFloat(style.paddingRight) +
+        Number.parseFloat(style.borderLeftWidth) +
+        Number.parseFloat(style.borderRightWidth) +
+        2,
+    ),
+    ...columnCells({ el: wrapper, column })
+      .slice(1)
+      .map((cell) => lineWidthIn({ cell, text: cell.textContent })),
+  );
+};
+
+/** 列の幅の合計に加わる幅（表の左右の枠線と、列ごとの 1px の余裕） */
+const widthOutsideColumns = (wrapper: HTMLElement): number => {
+  const style = getComputedStyle(
+    find({ type: HTMLElement, el: wrapper, selector: "table" }),
+  );
+  return (
+    Number.parseFloat(style.borderLeftWidth) +
+    Number.parseFloat(style.borderRightWidth) +
+    headCellsOf(wrapper).length
+  );
+};
+
+/** 全ての列の最小の幅の合計から算出した境目の幅 W（`long` が真なら最後の列は長文の列の最小の幅の 45em） */
+const calculatedBoundary = ({
+  wrapper,
+  long,
+}: {
+  wrapper: HTMLElement;
+  long: boolean;
+}): number => {
+  const heads = headCellsOf(wrapper);
+  return heads.reduce(
+    (...[sum, head, column]) =>
+      sum +
+      (long && column === heads.length - 1
+        ? emWidth({ head, em: 45 })
+        : smallestColumnWidth({ wrapper, column })),
+    widthOutsideColumns(wrapper),
+  );
+};
+
+/** 表の列ごとの幅と、囲む要素の左上からのボタンの位置と大きさ */
+const menuTableLayout = (wrapper: HTMLElement): number[] => {
+  const outer = rectOf(wrapper);
+  const button = rectOf(tableMenuButton(wrapper));
+  return [
+    ...headCellsOf(wrapper).map((head) => rectOf(head).width),
+    button.left - outer.left,
+    button.top - outer.top,
+    button.width,
+    button.height,
+  ];
+};
+
+/** 2 つの配置の、どの値の差も 1px 以内であることを確かめる */
+const expectSameLayout = ({
+  actual,
+  expected,
+  label,
+}: {
+  actual: number[];
+  expected: number[];
+  label: string;
+}): void => {
+  expect(actual, label).toHaveLength(expected.length);
+  for (const [index, value] of actual.entries())
+    expect(
+      Math.abs(value - itemAt({ items: expected, index })),
+      `${label} ${String(index)} 番目`,
+    ).toBeLessThanOrEqual(1);
+};
+
+/** 描く先の要素の幅を変えた後、列の幅の計算が 1 回で終わり、続く 10 回の描画で配置が変わらないことを確かめて、配置を返却する */
+const expectSettledOnce = async ({
+  el,
+  wrapper,
+  width,
+}: {
+  el: HTMLElement;
+  wrapper: HTMLElement;
+  width: number;
+}): Promise<number[]> => {
+  const label = `${String(width)}px`;
+  const watch = watchColumnWidths(headCellsOf(wrapper));
+  await settleWidth({ el, width });
+  const layout = menuTableLayout(wrapper);
+  for (let frame = 0; frame < 10; frame += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expectSameLayout({
+      actual: menuTableLayout(wrapper),
+      expected: layout,
+      label,
+    });
+  }
+  watch.stop();
+  expect(Math.max(...watch.changes()), label).toBeLessThanOrEqual(1);
+  return layout;
+};
+
+/** 先頭の列の並べ替えのボタンを押してから、1 秒以内に行が並び替わることを確かめる */
+const expectSortResponds = async (wrapper: HTMLElement): Promise<void> => {
+  const names = (): string[] =>
+    columnCells({ el: wrapper, column: 0 })
+      .slice(1)
+      .map((cell) => cell.textContent);
+  const before = names();
+  const started = performance.now();
+  find({
+    type: HTMLButtonElement,
+    el: itemAt({ items: headCellsOf(wrapper), index: 0 }),
+    selector: ".mdmark-sort",
+  }).click();
+  await nextFrames();
+  expect(names()).not.toEqual(before);
+  expect(performance.now() - started).toBeLessThan(1000);
+};
+
+/** 名前・区分・状態・更新日・備考の 5 列 3 行の、表のメニューを持つ表（`long` が真なら備考を長文にする） */
+const changingTableMarkdown = (long: boolean): string =>
+  markedTableMarkdown({
+    mark: MENU_TABLE_MARK,
+    columns: ["名前", "区分", "状態", "更新日", "備考"],
+    rows: ["う", "あ", "い"].map((...[name, row]) => [
+      name,
+      "大",
+      "進行中",
+      `2026-11-0${String(row + 1)}`,
+      long ? fullWidth(120) : "短い",
+    ]),
+  });
+
+/** つまみの → キーで表をはみ出させると、そのキーの操作の直後に場所を取り、Enter で元に戻ることを確かめる */
+const expectSpaceByKey = async ({
+  wrapper,
+  handle,
+}: {
+  wrapper: HTMLElement;
+  handle: HTMLElement;
+}): Promise<void> => {
+  const table = find({ type: HTMLElement, el: wrapper, selector: "table" });
+  handle.focus();
+  let presses = 0;
+  while (menuSpaceOf(wrapper) === 0 && presses < 100) {
+    pressIn({ target: handle, key: "ArrowRight" });
+    presses += 1;
+    if (table.offsetWidth > wrapper.clientWidth)
+      expect(menuSpaceOf(wrapper), `${String(presses)} 回目`).toBe(
+        MENU_SPACE_PX,
+      );
+  }
+  expect(menuSpaceOf(wrapper)).toBe(MENU_SPACE_PX);
+  expectMenuClear({ wrapper, label: "→ キーの後" });
+  pressIn({ target: handle, key: "Enter" });
+  await nextFrames();
+  expect(menuSpaceOf(wrapper)).toBe(0);
+};
+
+/** 境目の幅と、それに場所の幅を足した幅の前後で、広い幅と狭い幅のどちらから変えても同じ配置になり、はみ出す幅でのみ場所を取って、並べ替えが応答することを確かめる */
+const expectBoundaryWidths = async ({
+  el,
+  wrapper,
+  boundary,
+}: {
+  el: HTMLElement;
+  wrapper: HTMLElement;
+  boundary: number;
+}): Promise<void> => {
+  const widths = [boundary, boundary + MENU_SPACE_PX].flatMap((at) => [
+    at - 10,
+    at - 1,
+    at,
+    at + 1,
+    at + 10,
+  ]);
+  for (const width of widths) {
+    const label = `${String(width)}px（境目 ${String(boundary)}px）`;
+    // 実行: 広い幅と狭い幅のそれぞれから、同じ幅にする
+    await settleWidth({ el, width: width + 60 });
+    const narrowed = await expectSettledOnce({ el, wrapper, width });
+    await settleWidth({ el, width: width - 60 });
+    const widened = await expectSettledOnce({ el, wrapper, width });
+    // 検証
+    expectSameLayout({ actual: widened, expected: narrowed, label });
+    expect(menuSpaceOf(wrapper), label).toBe(
+      width < boundary ? MENU_SPACE_PX : 0,
+    );
+    expectMenuClear({ wrapper, label });
+    await expectSortResponds(wrapper);
+  }
+};
+
+// 列の幅・画面の幅・列の表示の変更ではみ出すかどうかが変わると、表のメニューのボタンの場所を取り直し、境目の幅でも計算を繰り返さない（正常系（表がはみ出すかどうかが変わる場合の表のメニューのボタン））
+test("test_normal_when_table_menu_clear_after_overflow_changed", async () => {
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      for (const long of [false, true]) {
+        // 準備
+        const el = createElement();
+        const wide = long ? 1200 : 900;
+        el.style.width = `${String(wide)}px`;
+        const [wrapper] = itemsOf({
+          list: await mountAutoTables({
+            el,
+            markdown: changingTableMarkdown(long),
+          }),
+          count: 1,
+        });
+        const { heads, handles } = resizeParts(wrapper);
+        const handle = itemAt({ items: handles, index: 0 });
+        const opened = menuTableLayout(wrapper);
+        const openedWidths = headWidths(heads);
+        const calculated = calculatedBoundary({ wrapper, long });
+        expect(menuSpaceOf(wrapper)).toBe(0);
+        // 実行: 1 列目のつまみを、表がはみ出すまで右へドラッグする
+        const visible = tableScroller(wrapper).offsetWidth;
+        const drag = startResizeDrag(handle);
+        for (const dx of [200, 400, 600]) {
+          drag.move(dx);
+          await nextFrames();
+          // 検証: ドラッグ中は、スクロールする要素の幅が変わらない
+          expect(tableScroller(wrapper).offsetWidth).toBe(visible);
+        }
+        expect(tableScroller(wrapper).scrollWidth).toBeGreaterThan(visible);
+        // 実行: ポインターを離す
+        drag.end(600);
+        await nextFrames();
+        // 検証: 場所を取り、2 列目からの幅は変わらず、どの位置でも見出しに重ならない
+        expect(tableScroller(wrapper).offsetWidth).toBe(
+          visible - MENU_SPACE_PX,
+        );
+        expect(headWidths(heads).slice(1)).toEqual(openedWidths.slice(1));
+        expectMenuClear({ wrapper, label: "ドラッグの後" });
+        // 実行・検証: つまみをダブルクリックすると、描いた直後の配置に戻る
+        handle.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        await nextFrames();
+        expectSameLayout({
+          actual: menuTableLayout(wrapper),
+          expected: opened,
+          label: "ダブルクリックの後",
+        });
+        await expectSpaceByKey({ wrapper, handle });
+        // 準備: はみ出さなくなる最小の幅（境目の幅 W）を探す
+        const boundary = await smallestWidth({
+          el,
+          low: 390,
+          high: wide,
+          holds: () => menuSpaceOf(wrapper) === 0,
+        });
+        // 検証: 境目の幅が、列の最小の幅から算出した幅と一致する
+        expect(
+          Math.abs(boundary - calculated),
+          `境目 ${String(boundary)}px・算出 ${String(calculated)}px`,
+        ).toBeLessThanOrEqual(2);
+        await expectBoundaryWidths({ el, wrapper, boundary });
+        // 実行: 390px まで狭める
+        await settleWidth({ el, width: 390 });
+        expect(menuSpaceOf(wrapper)).toBe(MENU_SPACE_PX);
+        expectMenuClear({ wrapper, label: "390px" });
+        // 実行・検証: 3 列目から 5 列目を隠すと、場所を解除する
+        const { eye } = openTableSettings(wrapper);
+        for (const column of [2, 3, 4]) eye(column).click();
+        pressEscape();
+        await nextFrames();
+        expect(menuSpaceOf(wrapper)).toBe(0);
+        expectMenuInHead({ wrapper, column: 1 });
+        el.remove();
+      }
+    },
+  });
+}, 120_000);
+
+// 場所を取る前の幅でははみ出し、場所を取って列の幅を決め直すと収まる幅では、場所を取ったまま、ピン止めのボタンを出さずに描く（正常系（表のメニューのボタンの場所を取ると表が収まる））
+test("test_normal_when_table_fits_beside_menu_space", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 準備
+      const el = createElement();
+      el.style.width = "1100px";
+      const [wrapper] = itemsOf({
+        list: await mountAutoTables({
+          el,
+          markdown: markedTableMarkdown({
+            mark: '{"kind": "data", "features": {"count": {}, "columns": {}}}',
+            columns: ["説明", "区分"],
+            rows: [1, 2, 3].map(() => [fullWidth(120), fullWidth(2)]),
+          }),
+        }),
+        count: 1,
+      });
+      const scroller = tableScroller(wrapper);
+      const heads = headCellsOf(wrapper);
+      const pinsShown = (): number =>
+        [...wrapper.querySelectorAll<HTMLElement>(".mdmark-pin")].filter(
+          (pin) => !pin.hidden,
+        ).length;
+      const scrolls = (): boolean =>
+        scroller.scrollWidth > scroller.clientWidth;
+      const outside = widthOutsideColumns(wrapper);
+      const turnBesideMenu = smallestColumnWidth({ wrapper, column: 1 });
+      // 準備: 場所を取らない最小の幅 W2 と、場所を取って収まる最小の幅 W3 を探す
+      const unreserved = await smallestWidth({
+        el,
+        low: 300,
+        high: 1100,
+        holds: () => menuSpaceOf(wrapper) === 0,
+      });
+      const fitting = await smallestWidth({
+        el,
+        low: 300,
+        high: unreserved,
+        holds: () => !scrolls(),
+      });
+      // 検証: 説明の列の最小の幅（見える幅の 80%）と区分の列の最小の幅の合計が、W2 では表を囲む要素の幅、W3 では場所を除いた幅と一致する
+      await settleWidth({ el, width: 300 });
+      const turn = smallestColumnWidth({ wrapper, column: 1 });
+      for (const [name, visible, side] of [
+        ["W2", unreserved, turnBesideMenu],
+        ["W3", fitting - MENU_SPACE_PX, turn],
+      ] as const)
+        expect(
+          Math.abs(visible * 0.8 + side + outside - visible),
+          `${name} の見える幅 ${String(visible)}px`,
+        ).toBeLessThanOrEqual(2);
+      const middle = Math.floor((unreserved + fitting) / 2);
+      expect(fitting).toBeLessThan(middle);
+      for (const width of [
+        middle,
+        unreserved - 1,
+        unreserved,
+        unreserved + 1,
+        fitting - 1,
+        fitting,
+        fitting + 1,
+        fitting - 50,
+      ]) {
+        const label = `${String(width)}px（W2 ${String(unreserved)}px・W3 ${String(fitting)}px）`;
+        // 実行
+        await settleWidth({ el, width: width + 40 });
+        await expectSettledOnce({ el, wrapper, width });
+        // 検証: どの幅でも見出しに重ならない
+        expectMenuClear({ wrapper, label });
+        // 検証: W2 より狭い幅でのみ場所を取り、W3 より狭い幅でのみ横にスクロールしてピン止めのボタンを出す
+        expect(menuSpaceOf(wrapper), label).toBe(
+          width < unreserved ? MENU_SPACE_PX : 0,
+        );
+        expect(scrolls(), label).toBe(width < fitting);
+        expect(pinsShown(), label).toBe(width < fitting ? heads.length : 0);
+      }
+      // 検証: W2 と W3 の中間の幅では、説明の列が余った幅を受け取る（列ごとの 1px の余裕と表の枠線を除く）
+      await settleWidth({ el, width: middle });
+      const total = heads.reduce(
+        (...[sum, head]) => sum + head.offsetWidth,
+        outside,
+      );
+      expect(Math.abs(total - scroller.clientWidth)).toBeLessThanOrEqual(2);
+    },
+  });
+}, 60_000);
