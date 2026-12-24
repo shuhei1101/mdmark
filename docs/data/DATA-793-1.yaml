@@ -238,6 +238,11 @@ fields:
     type: object
     description: 行を押せる表にする機能。省いた場合と `{}` は、行を押せる表にする。`enabled` が `false` の表は、行に押せる見た目とキーボードのフォーカスを付けず、行の押下を通知しない。この表でも、`columns[].editable` が `true` の列のセルは編集できる
     example: '{"enabled": false}'
+  - key: features.rowpress.enabled
+    title: 行の押下の有効
+    type: bool
+    description: '`false` の表は、行を押せない表にする。省くと `true`'
+    example: 'false'
 lifecycle:
   - key: （全体）
     growth: '`<mdmark-table>` 1 つに 1 件'

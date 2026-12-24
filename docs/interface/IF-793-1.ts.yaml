@@ -172,7 +172,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。`<mdmark-table>` の後ろに文字 `後ろの段落` の `p` を持つ
       - name: 誤った指定
-        description: '`rows` に文字列を指定するもの、`columns` に `title` が `担当` の列を 2 つ指定するもの、`features` に `total: {}` を指定するものの 3 通り'
+        description: '`rows` に文字列を指定するもの、`columns` に `title` が `担当` の列を 2 つ指定するもの、`features` に `total: {}` を指定するもの、`features` に `rowpress: false` を指定するもの、`features` に `rowpress: { enabled: "false" }` を指定するものの 5 通り'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -189,9 +189,9 @@ flows:
 
       <!-- /map -->
     expected:
-      - 3 通りとも、プロパティの代入が例外を投げない
+      - 5 通りとも、プロパティの代入が例外を投げない
       - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この表を表示できません`
-      - 本文が、誤った指定の名前（`rows`・`columns[1].title`・`features.total`）を `code` 要素で持つ
+      - 本文が、誤った指定の名前（`rows`・`columns[1].title`・`features.total`・`features.rowpress`・`features.rowpress.enabled`）を `code` 要素で持つ
       - 要素の中に `table` が無く、後ろの段落が表示されている
       - 正しい指定を代入し直すと、通知ブロックが消えて表が描かれる
     test: test_error_when_data_invalid
@@ -1438,6 +1438,225 @@ flows:
         item: constraints[見出し行と集計の行を留める]
         type: references
         when: フロー「正常系（閉じた折り畳みの中の表を開く）」を変える際に、インターフェース定義『文書を描く』の制約「見出し行と集計の行を留める」に従っているかを確認する。
+  - name: 正常系（行を押せない表を描く）
+    summary: '`features.rowpress` の `enabled` を `false` にすると、行の押せる見た目とフォーカスが無く、行の押下のイベントを送信しない表を描く'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ配布物を読み込み、`<mdmark-table>` を 3 つ持つページ。1 つ目は `features` に `rowpress: { enabled: false }` を加え、2 つ目は `rowpress: {}` を加え、3 つ目は加えない。`mdmark-row-click` を受けて、要素ごとの配列に `detail.key` を記録する'
+      - name: 列の定義と行のデータ
+        description: 正常系と同じ。編集できる列を持たない
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: columns・rows・features を指定する
+        T->>A: 行を押せない表
+        A->>T: 3 行目の担当のセルにポインターを乗せて押す
+        T->>A: 変わらない行
+        A->>T: 更新日の見出しを押す
+        T->>A: 更新日の順に並んだ表
+        A->>T: features を rowpress の無い値に代入し直す
+        T->>A: 行を押せる表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目の表の本文の行は、class `mdmark-row-pressable` と `tabindex` を持たず、本文のセルも `tabindex` を持たない
+      - 1 つ目の表の行にポインターを乗せる前と後で、セルの `background-color` の計算値が同じで、`cursor` の計算値が `pointer` でない
+      - 1 つ目の表の行を押しても、`mdmark-row-click` が届かない
+      - 1 つ目の表の `table` 要素が `role` を持たず、本文のセルが `aria-readonly` を持たない
+      - 1 つ目の表で更新日の見出しを押すと行が並び替わり、テーブル設定で更新日を隠せる
+      - 2 つ目と 3 つ目の表は、`tabindex="0"` の行を 1 つずつ持ち、行を押すと `mdmark-row-click` が 1 回届く
+      - 1 つ目の表の `features` を `rowpress` の無い値に代入し直すと、行を押せる表になる
+    test: test_normal_when_rows_not_pressable
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（行を押せない表を描く）]
+        type: references
+        when: フロー「正常系（行を押せない表を描く）」を変えるときに、シナリオ『表をカスタム要素で描く』の「正常シナリオ（行を押せない表を描く）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（行を押せない表のセルを編集する）
+    summary: 行を押せない表で、編集できるセルをポインターとキーボードの両方で編集し、フォーカスを編集したセルへ戻す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`features` に `rowpress: { enabled: false }` を加え、`state` と `owner` の列を `editable: true` にし、`mdmark-cell-edit` と `mdmark-row-click` を配列に記録する。要素の前後に `button` を 1 つずつ配置する'
+      - name: 列の定義と行のデータ
+        description: '正常系と同じ。3 行目（`R3`）は `editable: false`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 1 行目の担当のセルを押し、値を変えて Enter を押す
+        T-->>A: mdmark-cell-edit（key: R1・column: owner）
+        T->>A: フォーカスを持つ 1 行目の担当のセル
+        A->>T: ↓ を 2 回押す
+        T->>A: 3 行目を飛ばし、4 行目の担当のセルにフォーカス
+        A->>T: F2 を押し、値を変えて Esc を押す
+        T->>A: 前の値のまま、フォーカスを持つ 4 行目の担当のセル
+        A->>T: ←・Home・End・Ctrl+Home・Ctrl+End を押す
+        T->>A: キーごとの編集できるセルにフォーカス
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 行目の担当のセルを押すと入力欄がフォーカスを持ち、値を変えて Enter を押すと `mdmark-cell-edit` が 1 回届いて、1 行目の担当のセルが `document.activeElement` になる。`mdmark-row-click` は届かない
+      - '`tabindex="0"` の要素は、本文の中で常に 1 つのセルのみ。表の本文のセルから Tab を押すと、ほかの編集できるセルに止まらない'
+      - ↓ は 2 行目・4 行目の担当のセルへ順に移り、3 行目のセルは `tabindex` を持たない。5 行目で ↓ を押してもフォーカスが変わらない
+      - ← で同じ行の状態のセルへ移り、もう一度押しても変わらない。Home・End は同じ行の状態・担当のセルへ、Ctrl+Home・Ctrl+End は 1 行目の状態・5 行目の担当のセルへ移る
+      - Enter と F2 のどちらでも入力欄になり、入力欄の `aria-label` が `担当（4 行目）を編集する` の書式で、列名と表示している行の番号を持つ
+      - Esc を押すと `mdmark-cell-edit` は届かず、セルが前の値のままで `document.activeElement` になる
+      - 編集中にほかの要素を押すと編集を確定し、フォーカスは押した要素に残る
+      - '`table` 要素が `role="grid"` を持ち、タイトル・更新日の列と 3 行目のセルが `aria-readonly="true"` を持ち、編集できるセルは持たない'
+      - フォーカスを持つセルの `outline` の計算値が 2px の実線
+    test: test_normal_when_cell_edited_in_unpressable_rows
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（行を押せない表のセルを編集する）]
+        type: references
+        when: フロー「正常系（行を押せない表のセルを編集する）」を変えるときに、シナリオ『表をカスタム要素で描く』の「正常シナリオ（行を押せない表のセルを編集する）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（行を押せない表でフォーカスの対象のセルが隠れる）
+    summary: 絞り込み・ページの移動・列の非表示・要素の幅で `tabindex="0"` のセルが隠れると、表示している最初の編集できるセルへ替える
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系（行を押せない表のセルを編集する）と同じ。`pageSize` に `3` を指定し、`owner` の列に `hideMaxWidth: 500` を指定する。要素の幅は 800px'
+      - name: 列の定義と行のデータ
+        description: 正常系と同じ。全ての行を編集できる
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 1 行目の担当のセルへフォーカスを移し、1 行目が残らない値で状態を絞り込む
+        T->>A: 残った最初の行の状態のセルが tabindex 0 の表
+        A->>T: 絞り込みを解除し、次へを押す
+        T->>A: 2 ページ目の最初の行の状態のセルが tabindex 0 の表
+        A->>T: 担当のセルへフォーカスを移し、テーブル設定で担当を隠す
+        T->>A: 状態のセルが tabindex 0 の表
+        A->>T: 担当を戻してフォーカスを移し、要素の幅を 400px にする
+        T->>A: フォーカスを持つ状態のセル
+      ```
+
+      <!-- /map -->
+    expected:
+      - どの操作の後も、`tabindex="0"` のセルが 1 つで、表示している最初の編集できるセル
+      - 担当の列を隠した後と、幅で隠れた後は、→ を押しても担当のセルへ移らない
+      - 幅で担当の列が隠れた時に担当のセルが持っていたフォーカスは、表示している最初の編集できるセルへ移る
+      - どの行も残らない絞り込みをすると、本文に `tabindex="0"` の要素が無く、例外を投げない。絞り込みを解除すると 1 つに戻る
+    test: test_normal_when_focus_cell_hidden_in_unpressable_rows
+  - name: 正常系（行を押せない表の行を画面に出す）
+    summary: 行を押せない表の `focusRow(key)` は、フォーカスを移さずに行のページへ移って画面に出し、続く Tab で入るセルをその行にする
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系（行へフォーカスを移す）と同じ。`features` に `rowpress: { enabled: false }` を加え、`owner` の列を `editable: true` にし、`pageSize` に `4` を指定し、`mdmark-table-state` を配列に記録する。要素の前に `button` を配置してフォーカスを移しておく'
+      - name: 列の定義と行のデータ
+        description: '正常系と同じ列の定義と、行のキーが上から `R1`〜`R8` の 8 行。`R7` と `R8` は `editable: false`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: focusRow("R6")
+        T-->>A: mdmark-table-state（page: 2）
+        T->>A: 2 ページ目で画面に入った R6
+        A->>T: focusRow("R8")
+        T->>A: 画面に入った R8
+        A->>T: focusRow("X")
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`focusRow("R6")` の後、`2 / 2` に移って `R6` の行の矩形が要素のスクロールの範囲の中にあり、`document.activeElement` は `button` のまま。`detail.page` が `2` の `mdmark-table-state` が 1 回届く'
+      - '`R6` の担当のセルが `tabindex="0"`'
+      - '`focusRow("R8")` の後、`R8` の行の矩形が要素のスクロールの範囲の中にあり、編集できるセルを持たない `R8` より前で最も近い `R6` の担当のセルが `tabindex="0"`。`mdmark-table-state` は届かない'
+      - '`focusRow("R7")` の行より後に編集できるセルがある場合（`R8` を編集できる行にした場合）は、`R8` の担当のセルが `tabindex="0"`'
+      - '`focusRow("X")` は例外を投げず、ページ・スクロール・フォーカス・`tabindex="0"` のセルを変えない'
+      - 編集できる列を持たない表でも、`focusRow("R6")` で `R6` の行が画面に入る
+    test: test_normal_when_unpressable_row_revealed
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（行を押せない表の行を画面に出す）]
+        type: references
+        when: フロー「正常系（行を押せない表の行を画面に出す）」を変えるときに、シナリオ『表をカスタム要素で描く』の「正常シナリオ（行を押せない表の行を画面に出す）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（行を押せない表で見出し行に隠さずにフォーカスを移す）
+    summary: 縦に長い、行を押せない表で、矢印キーと `focusRow(key)` で移った先を、留めた見出し行に隠さない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`features` に `rowpress: { enabled: false }` を加え、`owner` の列を `editable: true` にする。要素の高さは決めずページが縦にスクロールし、要素に `--mdmark-sticky-top: 48px` を適用する。画面は 1280x800'
+      - name: 列の定義と行のデータ
+        description: 正常系と同じ列の定義と 60 行
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 1 行目の担当のセルへフォーカスを移し、↓ を 35 回押す
+        T->>A: 移るたびに画面に入るセル
+        A->>T: ↑ を 30 回押す
+        T->>A: 移るたびに見出し行の下に見えるセル
+        A->>T: ページを末尾までスクロールし、focusRow で 10 行目を出す
+        T->>A: 見出し行の下に見える 10 行目
+      ```
+
+      <!-- /map -->
+    expected:
+      - ↓ と ↑ のどの 1 回の後も、フォーカスを持つセルの上端が留めた見出し行の下端以下（下側）、下端が画面の下端以上（上側）にある（差は 1px 以内）
+      - '`focusRow` で出した 10 行目の行の上端が、留めた見出し行の下端以下（下側）にある（差は 1px 以内）'
+    test: test_normal_when_unpressable_focus_clear_of_header
+  - name: 正常系（行を押せない表の行を代入し直す）
+    summary: アプリが行を処理する、行を押せない表の `rows` を代入し直しても、フォーカスを同じ行と列のセルに保つ
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系（アプリが行を処理する）と同じ。`features` に `rowpress: { enabled: false }` を加え、`state` と `owner` の列を `editable: true` にし、`mdmark-cell-edit` を配列に記録する'
+      - name: 列の定義と行のデータ
+        description: 正常系（アプリが行を処理する）と同じ列の定義。代入し直す `rows` は、同じキーの行を持つもの・持たないもの・空のものの 3 通り
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 2 行目の担当のセルへフォーカスを移し、同じキーの行を持つ rows を代入する
+        T->>A: 同じ行の担当のセルにフォーカス
+        A->>T: そのセルの編集を始め、同じキーの行を持つ rows を代入する
+        T->>A: 編集を取り消し、同じ行の担当のセルにフォーカス
+        A->>T: 同じキーの行を持たない rows を代入する
+        T->>A: 最初の編集できるセルにフォーカス
+        A->>T: 空の rows を代入する
+        T->>A: 表のスクロールする要素にフォーカス
+      ```
+
+      <!-- /map -->
+    expected:
+      - 同じキーの行を持つ `rows` を代入すると、同じ行のキーの担当のセルが `document.activeElement` で `tabindex="0"`
+      - 編集中に代入すると、入力欄が消えて `mdmark-cell-edit` は届かず、同じ行のキーの担当のセルがフォーカスを持つ
+      - 同じキーの行を持たない `rows` を代入すると、1 行目の状態のセルがフォーカスを持つ
+      - 空の `rows` を代入すると、表のスクロールする要素がフォーカスを持つ
+      - 表の外の要素がフォーカスを持つ間に代入しても、フォーカスは移らず、`tabindex="0"` のセルが 1 つある
+    test: test_normal_when_rows_replaced_in_unpressable_rows
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -1531,7 +1750,7 @@ request:
     default: '`{}`（種類 `data` の既定の機能と、列の定義に記載した機能だけを付ける）'
     location: argument
     description: 表の機能（要素のプロパティ）。キーと意味はデータ『表のカスタム要素の指定』の `features`
-    constraints: キーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add` だけ
+    constraints: キーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`・`rowpress` だけ
     example: '{ "columns": {}, "reorder": {}, "add": {} }'
   - name: columns[].filter.match
     type: '"any" | "all"'
@@ -1586,7 +1805,7 @@ request:
     required: false
     default: なし（メソッド）
     location: argument
-    description: その行を要素の中で画面に入るまでスクロールし、行にフォーカスを移して `tabindex="0"` にする。`pageSize` を持つ表で行が別のページにあるときは、その行のページへ移ってからフォーカスを移す。無いキーと、絞り込みで隠れた行のキーは何もしない
+    description: その行を要素の中で画面に入るまでスクロールし、行にフォーカスを移して `tabindex="0"` にする。`pageSize` を持つ表で行が別のページにあるときは、その行のページへ移ってからフォーカスを移す。行を押せない表ではフォーカスを移さない（制約「行を押せない表の行を画面に出す」）。無いキーと、絞り込みで隠れた行のキーは何もしない
     example: R5
   - name: columns[].hideMaxWidth
     type: number
@@ -1698,6 +1917,13 @@ request:
     default: '`false`（`rowProcessing` が `element` の表では、値に文字列の配列があれば `true` と同じ扱い）'
     description: 値が文字列の配列の列。`true` の列は、行のデータによらず制約「配列の値の列」の絞り込みを付け、編集を始めない
     notes: 文字列か数値の値は、要素が 1 つの配列とみなす
+  - name: features.rowpress.enabled
+    type: boolean
+    required: false
+    location: argument
+    default: '`true`'
+    description: '`false` の表は、行を押せない表にする（制約「行を押せない表」）'
+    example: 'false'
 request_example: |-
   ```json
   {
@@ -1753,7 +1979,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して表を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
+    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、`features` の機能の値がオブジェクトでないか `enabled` が真偽値でない、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
   - name: 描く処理が投げた例外（`window` の `error` イベント）
     condition: 指定の確認か表を描く処理が例外を投げる（値を読み取ると例外を投げる getter を持つ行など）
@@ -1774,9 +2000,9 @@ constraints:
   - item: 描き直し
     constraint: '`columns`・`rows`・`features` を代入し直すと描き直す。並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止め・今のページは、同じ `columns[].key` の列について保つ。編集中のセルは取り消す。`rowProcessing` が `app` の表の `rows`・`totalRows` の代入は、制約「行を代入し直したときの表示の維持」に従う'
   - item: 行の押下
-    constraint: 編集できない列のセルを押すと `mdmark-row-click` を送信する。表の中のボタン・入力欄・リンクを押したときは送信しない。行は 1 つだけを `tabindex="0"`（ほかは `-1`）にし、↑・↓ で表示している行（`pageSize` を持つ表では今のページの行）の間でフォーカスを移し、Enter で `mdmark-row-click` を送信する
+    constraint: 編集できない列のセルを押すと `mdmark-row-click` を送信する。表の中のボタン・入力欄・リンクを押したときは送信しない。行は 1 つだけを `tabindex="0"`（ほかは `-1`）にし、↑・↓ で表示している行（`pageSize` を持つ表では今のページの行）の間でフォーカスを移し、Enter で `mdmark-row-click` を送信する。`features.rowpress` の `enabled` が `false` の表は、制約「行を押せない表」に従う
   - item: セルの編集
-    constraint: 編集できる列のセルを押すか、行にフォーカスして F2 を押すと（行の中の最初の編集できる列のセル）、セルを `input type="text"`（`aria-label` は `{列名}（{表示している行の番号} 行目）を編集する`）と案内 `Enter で確定・Esc で取り消す` にしてフォーカスを移す。Enter とフォーカスが外れたときに確定し、Esc で取り消して行へフォーカスを戻す。値が変わったときだけ `mdmark-cell-edit` を送信する。同時に編集するセルは 1 つだけ
+    constraint: 編集できる列のセルを押すか、行にフォーカスして F2 を押すと（行の中の最初の編集できる列のセル）、セルを `input type="text"`（`aria-label` は `{列名}（{表示している行の番号} 行目）を編集する`）と案内 `Enter で確定・Esc で取り消す` にしてフォーカスを移す。Enter とフォーカスが外れたときに確定し、Esc で取り消して行へフォーカスを戻す。値が変わったときだけ `mdmark-cell-edit` を送信する。同時に編集するセルは 1 つだけ。行を押せない表でキーから編集を始める方法とフォーカスを戻す先は、制約「行を押せない表のセルのキー操作」に従う
   - item: 行の追加
     constraint: '`features.add` を持つ表は、表の下の左端に文字 `行追加` のボタンを配置し、`features.add.keyTitle` を持たない表は、押すと `mdmark-row-add` を送信する（持つ表は制約「行のキーの入力」）'
   - item: セルの中身の描き方の例外
@@ -1849,7 +2075,9 @@ constraints:
       - 見出し・ドロワー・ページの操作・行の追加の入力行の中のフォーカス
       - 表の横のスクロールの位置。表の幅が縮んで代入の前の位置に届かない場合は、右端に合わせる
 
-      行がフォーカスを持つ場合は、同じ行のキーの行へ、無ければ先頭の行へ、0 行なら表のスクロールする要素へフォーカスを移す。編集中のセルは取り消し、そのセルの行がフォーカスを持つ場合と同じ先へフォーカスを移す
+      行がフォーカスを持つ場合は、同じ行のキーの行へ、無ければ先頭の行へ、0 行なら表のスクロールする要素へフォーカスを移す。編集中のセルは取り消し、そのセルの行がフォーカスを持つ場合と同じ先へフォーカスを移す。
+
+      行を押せない表でセルがフォーカスを持つ場合か、セルを編集中の場合は、同じ行のキーと列のキーの編集できるセルへ、無ければ表示している最初の編集できるセルへ、編集できるセルが無ければ表のスクロールする要素へフォーカスを移す
     notes: '`columns`・`features`・`state`・`pageSize`・`rowProcessing` を代入し直したときと、`rowProcessing` を省いた表は、制約「描き直し」のとおりに描き直す'
   - item: 印刷の表の幅
     constraint: '印刷では、Markdown の表と同じく表を紙の幅に収め、セルの続きの文字を折り返して全て出す。列が多くて紙の幅に収まらない表は、行ごとの「列名: 値」の並びにする'
@@ -1874,6 +2102,31 @@ constraints:
     decided_by: SC-793-2#scenarios[正常シナリオ（横にはみ出す表の見出しを表のメニューのボタンに隠れずに読む）]
   - item: 閉じた折り畳みの中の表
     constraint: アプリの画面の閉じた `details` の中に配置した表は、インターフェース定義『文書を描く』の制約の「見出し行と集計の行を留める」と同じく、開いた後の最初の描画から、見出し行と表のメニューのボタンを、開いた `details` の中で描いた表と同じ位置に描く
+  - item: 行を押せない表
+    constraint: '`features.rowpress` の `enabled` が `false` の表は、本文の行に class `mdmark-row-pressable` と `tabindex` を付けず、行にポインターを乗せてもカーソルと面の色を変えない。セルを押しても `mdmark-row-click` を送信しない。並べ替え・絞り込み・ページの操作・テーブル設定・行の追加・ポインターでのセルの編集は、行を押せる表と同じ'
+  - item: 行を押せない表のセルのキー操作
+    constraint: |-
+      表示している編集できるセル（編集できる列のセルのうち、`rows[].editable` が `false` の行・絞り込みで隠れた行・今のページの外の行・隠した列・幅で隠れた列のセルを除いたもの）の 1 つだけを `tabindex="0"`（ほかは `-1`）にする。描いた直後は、表示している最初の編集できるセルにする。編集できるセルが無い表は、どのセルにも `tabindex` を付けない。
+
+      | 操作 | 動作 |
+      | --- | --- |
+      | ↑・↓ | 同じ列で、その向きの最も近い編集できるセルへフォーカスを移す。無ければ移さない |
+      | ←・→ | 同じ行で、その向きの最も近い編集できるセルへフォーカスを移す。無ければ移さない |
+      | Home・End | 同じ行の最初・最後の編集できるセルへフォーカスを移す |
+      | Ctrl+Home・Ctrl+End | 表示している最初・最後の編集できるセルへフォーカスを移す |
+      | Enter・F2 | そのセルの編集を始める |
+      | 編集中の Enter・Esc | 確定・取り消しの後、編集したセルへフォーカスを戻す |
+
+      フォーカスを移したセルと、押して編集を始めたセルを `tabindex="0"` にする。`tabindex="0"` のセルが隠れた場合は、表示している最初の編集できるセルへ替える。隠れたセルがフォーカスを持っていた場合は、替えた先のセルへ、無ければ表のスクロールする要素へフォーカスも移す
+    notes: 編集できないセルへは移らない。規約『キーボード操作』のデータグリッドのキーのうち、文字キーで編集を始める操作は持たない（日本語の変換を始める文字を入力欄へ引き継げないため）。編集できないセルの読み上げは、支援技術の表の読み上げの操作で行う
+  - item: 行を押せない表の支援技術への役割
+    constraint: 編集できる列を持つ、行を押せない表は、`table` 要素を `role="grid"` にし、本文の編集できないセルに `aria-readonly="true"` を付ける。編集できる列を持たない表と、行を押せる表には付けない
+    notes: 編集できる列は、値が文字列の配列の列を除いた、`columns[].editable` が `true` の列
+  - item: 行を押せない表のフォーカスの位置
+    constraint: 行を押せない表でフォーカスを移したセルは、留めた見出し行（`--mdmark-sticky-top` のずれを含む）に隠れず、セルの全体がスクロールする場所に入る位置までスクロールする。既に全体が見えているセルではスクロールしない
+    notes: 行を押せる表の行は対象にしない
+  - item: 行を押せない表の行を画面に出す
+    constraint: 行を押せない表の `focusRow(key)` は、フォーカスを移さず、行のページへの移動と、行が留めた見出し行に隠れずに画面に入るまでのスクロールのみをする。`tabindex="0"` のセルは、移動先の行で表示している最初の編集できるセルにする。その行に無ければ、表示の順でその行より後にある最初の編集できるセル、無ければその行より前にある最も近いセルにする。表示している編集できるセルが表に無ければ変えない。ページの移動での `mdmark-table-state` の送信と、無いキー・絞り込みで隠れた行のキーの扱いは、行を押せる表と同じ
 refs:
   - to: DATA-793-1
     type: requires
