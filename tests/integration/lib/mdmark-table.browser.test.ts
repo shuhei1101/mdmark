@@ -4348,3 +4348,101 @@ test("test_normal_when_table_menu_clear_of_heads", async () => {
     await page.viewport(original.width, original.height);
   }
 });
+
+/** `details` の中に 7 列の表を描き、閉じていれば開いて、開いた後の 5 フレームとスクロールの後の、表の上端から見出し行・表のメニューのボタンの上端までの距離を測る */
+const measureInDetails = async ({
+  open,
+  rowCount,
+}: {
+  open: boolean;
+  rowCount: number;
+}): Promise<Array<{ head: number; menu: number }>> => {
+  window.scrollTo(0, 0);
+  const element = await placeTable();
+  element.style.width = "500px";
+  const container = defined(element.parentElement);
+  const details = document.createElement("details");
+  details.open = open;
+  const tall = document.createElement("div");
+  tall.style.height = "2000px";
+  container.prepend(details);
+  details.append(document.createElement("summary"), element);
+  container.append(tall);
+  const keys = Array.from(
+    { length: 7 },
+    (...[, index]) => `c${String(index + 1)}`,
+  );
+  await assign({
+    element,
+    spec: {
+      columns: keys.map((key) => ({ key, title: `列 ${key}` })),
+      rows: Array.from({ length: rowCount }, (...[, row]) => ({
+        key: `R${String(row + 1)}`,
+        values: Object.fromEntries(keys.map((key) => [key, "値"])),
+      })),
+      features: { count: {}, columns: {} },
+    },
+  });
+  /** 次の描画を終えるまで待ってから距離を測る */
+  const measure = async (): Promise<{ head: number; menu: number }> => {
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => {
+        setTimeout(resolve, 0);
+      }),
+    );
+    const topOf = (selector: string): number =>
+      find({
+        type: HTMLElement,
+        root: element,
+        selector,
+      }).getBoundingClientRect().top;
+    const top = topOf(".mdmark-table-scroll");
+    return {
+      head: topOf("thead th") - top,
+      menu: topOf("button.mdmark-table-menu") - top,
+    };
+  };
+  // 閉じている間にレイアウトを計算させる
+  for (let frame = 0; frame < 3; frame += 1) {
+    await measure();
+  }
+  details.open = true;
+  const measured: Array<{ head: number; menu: number }> = [];
+  for (let frame = 0; frame < 5; frame += 1) {
+    measured.push(await measure());
+  }
+  window.scrollBy(0, 140);
+  for (let frame = 0; frame < 4; frame += 1) {
+    await measure();
+  }
+  measured.push(await measure());
+  window.scrollTo(0, 0);
+  container.remove();
+  return measured;
+};
+
+// 閉じた details の中に描いた表を開くと、最初の描画から、見出し行と表のメニューのボタンを、開いた details の中に描いた表と同じ位置に描く（正常系（閉じた折り畳みの中の表を開く））
+test("test_normal_when_closed_table_opened", async () => {
+  const original = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(1280, 800);
+  try {
+    for (const rowCount of [3, 42]) {
+      // 準備: 開いた details の中に描いた比較用の表
+      const expected = await measureInDetails({ open: true, rowCount });
+      // 実行
+      const actual = await measureInDetails({ open: false, rowCount });
+      // 検証: 開いた後の 5 フレームと、スクロールの後
+      for (const [index, distance] of actual.entries()) {
+        const reference = defined(expected[index]);
+        for (const part of ["head", "menu"] as const) {
+          expect(
+            Math.abs(distance[part] - reference[part]),
+            `${String(rowCount)} 行・${String(index + 1)} 回目・${part}: ${String(distance[part])}px（比較用 ${String(reference[part])}px）`,
+          ).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  } finally {
+    await page.viewport(original.width, original.height);
+  }
+});

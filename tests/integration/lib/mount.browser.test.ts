@@ -9430,6 +9430,44 @@ const textRectsOf = (element: Element): DOMRect[] => {
 /** 最初のブロックの後に続ける、狭い幅の右側の目次と同じ見出しと段落 */
 const NARROW_TOGGLE_REST = SIDE_TOC_MARKDOWN.split("\n").slice(1).join("\n");
 
+/** 余白を小さくした描く先の要素を、スクロールする区画の中に描き、横にはみ出さず、目次を出すボタンが最初のブロックの文字に重ならないことを確かめる */
+const expectFitsWithPadding = async (
+  firstBlocks: Record<string, string>,
+): Promise<void> => {
+  window.scrollTo(0, 0);
+  for (const padding of ["0", "2px", "4px"]) {
+    for (const [kind, first] of Object.entries(firstBlocks)) {
+      const label = `余白 ${padding}・最初が ${kind} の文書`;
+      const region = createElement();
+      region.style.cssText =
+        "position: absolute; inset: 0 auto auto 0; width: 390px; height: 600px; overflow-y: auto";
+      const target = document.createElement("div");
+      target.style.setProperty("--mdmark-padding", padding);
+      region.append(target);
+      await mountTracked({
+        el: target,
+        opts: { markdown: `${first}\n\n${NARROW_TOGGLE_REST}` },
+      });
+      await nextFrames();
+      for (const scroller of [region, document.documentElement]) {
+        expect(scroller.scrollWidth, label).toBe(scroller.clientWidth);
+      }
+      const { content, toggle } = sideTocOf(target);
+      const hit = toggle.getBoundingClientRect();
+      const block = find({
+        type: Element,
+        el: content,
+        selector: ":scope > :first-child",
+      });
+      expect(
+        textRectsOf(block).filter((rect) => rectsOverlap({ a: rect, b: hit })),
+        label,
+      ).toEqual([]);
+      region.remove();
+    }
+  }
+};
+
 // 描く先の要素が狭い場合、本文の最初のブロックが見出し・段落・表のどれでも、目次を出すボタンを本文の文字に重ねない（正常系（狭い幅で目次を出すボタンが本文の文字に重ならない））
 test("test_normal_when_narrow_toggle_not_over_text", async () => {
   await withViewport({
@@ -9542,6 +9580,8 @@ test("test_normal_when_narrow_toggle_not_over_text", async () => {
       expect(note.getBoundingClientRect().top).toBeLessThan(
         firstImage.getBoundingClientRect().bottom,
       );
+      el.remove();
+      await expectFitsWithPadding(firstBlocks);
     },
   });
 });
@@ -40258,6 +40298,304 @@ test("test_normal_when_table_fits_beside_menu_space", async () => {
         outside,
       );
       expect(Math.abs(total - scroller.clientWidth)).toBeLessThanOrEqual(2);
+    },
+  });
+}, 60_000);
+
+/** 閉じた折り畳みの中の表の場所 */
+type FoldPlace = "collapse" | "callout" | "details" | "nested" | "host";
+
+/** `count` と集計の行を持つ 7 列の表の Markdown。`fold` があれば折りたたみに入れる */
+const foldedTableMarkdown = ({
+  rows,
+  fold,
+  rowLink = false,
+}: {
+  rows: number;
+  fold?: { open: boolean };
+  rowLink?: boolean;
+}): string => {
+  const settings = {
+    kind: "data",
+    features: { count: {}, ...(rowLink ? { rowlink: {} } : {}) },
+    columns: { 数量: { total: [{ calc: "sum" }] } },
+    ...(fold ? { collapse: fold } : {}),
+  };
+  return [
+    `<!-- table: ${JSON.stringify(settings)} -->`,
+    "",
+    "| 名前 | 数量 | 区分 | 状態 | 担当 | 場所 | 補足 |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
+    ...Array.from(
+      { length: rows },
+      (...[, index]) =>
+        `| 品${String(index + 1)} | ${String(index + 1)} | 甲 | 乙 | 丙 | 丁 | 戊 |`,
+    ),
+    "",
+    "<!-- /table -->",
+  ].join("\n");
+};
+
+/** 折り畳みの後ろに配置する、画面の高さを超える長さの段落 */
+const TALL_PARAGRAPHS = Array.from(
+  { length: 60 },
+  (...[, index]) => `後ろの段落 ${String(index + 1)}`,
+).join("\n\n");
+
+/** 場所ごとの折り畳みの中に表を持つ Markdown（`host` は折り畳みを持たない） */
+const foldMarkdown = ({
+  place,
+  rows,
+  open,
+}: {
+  place: FoldPlace;
+  rows: number;
+  open: boolean;
+}): string => {
+  const inDetails = (body: string): string =>
+    `<!-- details: ${JSON.stringify({ title: "詳細", open })} -->\n\n${body}\n\n<!-- /details -->`;
+  const body = {
+    collapse: () => foldedTableMarkdown({ rows, fold: { open } }),
+    callout: () =>
+      [
+        `[!NOTE]${open ? "+" : "-"} 注意`,
+        ...foldedTableMarkdown({ rows }).split("\n"),
+      ]
+        .map((line) => `> ${line}`)
+        .join("\n"),
+    details: () => inDetails(foldedTableMarkdown({ rows })),
+    nested: () => inDetails(foldedTableMarkdown({ rows, fold: { open } })),
+    host: () => foldedTableMarkdown({ rows }),
+  }[place]();
+  return `${body}\n\n${TALL_PARAGRAPHS}\n`;
+};
+
+/** 表の上端から見出し行・表のメニューのボタンの上端までの距離と、集計の行の下端の画面の中の位置 */
+type FoldedTablePosition = { head: number; menu: number; foot: number };
+
+/** 見出し行・表のメニューのボタン・集計の行の位置を測る */
+const foldedTablePosition = (el: HTMLElement): FoldedTablePosition => {
+  const rectOf = (selector: string): DOMRect =>
+    find({ type: HTMLElement, el, selector }).getBoundingClientRect();
+  const { top } = rectOf(".mdmark-table-scroll");
+  return {
+    head: rectOf("thead th").top - top,
+    menu: rectOf("button.mdmark-table-menu").top - top,
+    foot: rectOf("tfoot td").bottom,
+  };
+};
+
+/** 次の描画を終えるまで待つ */
+const nextPaint = (): Promise<void> =>
+  new Promise((resolve) =>
+    requestAnimationFrame(() => {
+      setTimeout(resolve, 0);
+    }),
+  );
+
+/** 連続する `count` フレームの描画の後の位置を測る */
+const positionsOfFrames = async ({
+  el,
+  count,
+}: {
+  el: HTMLElement;
+  count: number;
+}): Promise<FoldedTablePosition[]> => {
+  const positions: FoldedTablePosition[] = [];
+  for (let frame = 0; frame < count; frame += 1) {
+    await nextPaint();
+    positions.push(foldedTablePosition(el));
+  }
+  return positions;
+};
+
+/** 折り畳みの開き方。`none` は開いた状態で描く */
+type FoldOpener = "none" | "press" | "script" | "hash";
+
+/** 文書を描いて折り畳みを開き、開いた後の 5 フレーム・スクロールの後・閉じて再度開いた後の位置を測る */
+const measureOpenedFold = async ({
+  markdown,
+  opener,
+  host,
+  hash,
+}: {
+  markdown: string;
+  opener: FoldOpener;
+  host: boolean;
+  /** 描いた後に変える URL の `#ID`（`opener` が `hash` なら、これで開く） */
+  hash: string | undefined;
+}): Promise<{
+  frames: FoldedTablePosition[];
+  scrolled: FoldedTablePosition;
+  reopened: FoldedTablePosition;
+}> => {
+  window.scrollTo(0, 0);
+  history.replaceState(null, "", location.pathname);
+  const container = createElement();
+  const el = document.createElement("div");
+  el.style.width = "500px";
+  if (host) {
+    const details = document.createElement("details");
+    details.open = opener === "none";
+    details.append(document.createElement("summary"), el);
+    container.append(details);
+  } else {
+    container.append(el);
+  }
+  const handle = await mountTracked({ el, opts: { markdown } });
+  // 閉じている間にレイアウトを計算させる
+  await positionsOfFrames({ el, count: 3 });
+  const folds = [...container.querySelectorAll("details")].filter(
+    (details) => details.querySelector("table") !== null,
+  );
+  if (opener === "press") {
+    for (const fold of folds) {
+      find({ type: HTMLElement, el: fold, selector: "summary" }).click();
+    }
+  }
+  if (opener === "script") {
+    for (const fold of folds) {
+      fold.open = true;
+    }
+  }
+  if (hash !== undefined) {
+    location.hash = hash;
+    await new Promise((resolve) => {
+      window.addEventListener("hashchange", resolve, { once: true });
+    });
+  }
+  const frames = await positionsOfFrames({ el, count: 5 });
+  expect(folds.every((fold) => fold.open)).toBe(true);
+  window.scrollBy(0, 140);
+  const [scrolled] = (await positionsOfFrames({ el, count: 5 })).slice(-1);
+  window.scrollTo(0, 0);
+  const [outer] = folds;
+  if (outer) {
+    outer.open = false;
+    await nextPaint();
+    outer.open = true;
+  }
+  const [reopened] = (await positionsOfFrames({ el, count: 5 })).slice(-1);
+  handle.destroy();
+  container.remove();
+  return {
+    frames,
+    scrolled: defined(scrolled),
+    reopened: defined(reopened),
+  };
+};
+
+/** 2 つの位置が ±1px で一致することを確かめる */
+const expectSamePosition = ({
+  actual,
+  expected,
+  label,
+}: {
+  actual: FoldedTablePosition;
+  expected: FoldedTablePosition;
+  label: string;
+}): void => {
+  for (const part of ["head", "menu", "foot"] as const) {
+    expect(
+      Math.abs(actual[part] - expected[part]),
+      `${label}・${part}: ${String(actual[part])}px（比較用 ${String(expected[part])}px）`,
+    ).toBeLessThanOrEqual(1);
+  }
+};
+
+/** 折り畳みを開いた後の位置が、開いた状態で描いた比較用の表と一致することを確かめる */
+const expectOpenedLikeReference = async ({
+  closed,
+  opened,
+  openers,
+  host,
+  hash,
+  label,
+}: {
+  closed: string;
+  opened: string;
+  openers: FoldOpener[];
+  host: boolean;
+  hash?: string;
+  label: string;
+}): Promise<{ frames: FoldedTablePosition[] }> => {
+  const reference = await measureOpenedFold({
+    markdown: opened,
+    opener: "none",
+    host,
+    hash,
+  });
+  for (const opener of openers) {
+    const name = `${label}・${opener}`;
+    const actual = await measureOpenedFold({
+      markdown: closed,
+      opener,
+      host,
+      hash,
+    });
+    for (const [index, frame] of actual.frames.entries()) {
+      expectSamePosition({
+        actual: frame,
+        expected: defined(reference.frames[index]),
+        label: `${name}・開いた後の ${String(index + 1)} フレーム目`,
+      });
+    }
+    expectSamePosition({
+      actual: actual.scrolled,
+      expected: reference.scrolled,
+      label: `${name}・スクロールの後`,
+    });
+    expectSamePosition({
+      actual: actual.reopened,
+      expected: reference.reopened,
+      label: `${name}・再度開いた後`,
+    });
+  }
+  return { frames: reference.frames };
+};
+
+// 閉じた折り畳みの中に描いた表を開くと、最初の描画から、見出し行・集計の行・表のメニューのボタンを、開いた状態で描いた表と同じ位置に描く（正常系（閉じた折り畳みの中の表を開く））
+test("test_normal_when_closed_table_opened", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      for (const rows of [3, 42]) {
+        for (const place of [
+          "collapse",
+          "callout",
+          "details",
+          "nested",
+          "host",
+        ] as const) {
+          // 実行・検証: 見出しを押す場合と、JavaScript で開く場合
+          const { frames } = await expectOpenedLikeReference({
+            closed: foldMarkdown({ place, rows, open: false }),
+            opened: foldMarkdown({ place, rows, open: true }),
+            openers: ["press", "script"],
+            host: place === "host",
+            label: `${place}・${String(rows)} 行`,
+          });
+          // 検証: 画面より高い表は、開いた直後に、集計の行の下端が画面の下端にある
+          if (rows === 42) {
+            expect(
+              Math.abs(
+                defined(frames[0]).foot - document.documentElement.clientHeight,
+              ),
+            ).toBeLessThanOrEqual(1);
+          }
+        }
+        // 実行・検証: URL の #ID が表の中の行を指して開く場合
+        const linked = (open: boolean): string =>
+          `${foldedTableMarkdown({ rows, fold: { open }, rowLink: true })}\n\n${TALL_PARAGRAPHS}\n`;
+        await expectOpenedLikeReference({
+          closed: linked(false),
+          opened: linked(true),
+          openers: ["hash"],
+          host: false,
+          hash: "#品2",
+          label: `URL の #ID・${String(rows)} 行`,
+        });
+      }
     },
   });
 }, 60_000);
