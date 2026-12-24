@@ -142,7 +142,7 @@ export const PlainMap: Story = {
 export const SequenceHeadsStuck: Story = {
   name: "SequenceHeadsStuck",
   parameters: { server: { id: "diagram-frame" } },
-  args: { kind: "map" },
+  args: { kind: "map", attach: true },
 };
 
 export const MapExportOpen: Story = {

@@ -2541,7 +2541,8 @@ const mapSequenceStory = (args: PartArgs): string => {
       ...mapStoryPanel({ args, entered: entered !== undefined }),
     },
   });
-  return framed;
+  // 参加者の行を留めるストーリーは、図の操作を付ける
+  return args["attach"] === true ? framed + storyMarker({ args }) : framed;
 };
 
 /** ストーリーの引数 `mapTools`・`panelOpen` から、map の図のパネルのツールと開いているかを決める */
