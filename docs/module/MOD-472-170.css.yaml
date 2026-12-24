@@ -54,7 +54,7 @@ styles:
         target: 記法の部品
         value: '部品設計（表・注意書き・タブ・ステップ・ファイルツリー・バッジ・目次・セクション・行の詳細・図表の番号・記載の警告・コードブロック）の HTML に適用する規則。
 
-          表は縦の高さの上限を持たず（横にはみ出す表は表の中で横にスクロールする）、見出し行と集計の行はスクロールする場所のスクロールで留める。
+          表は縦の高さの上限を持たず（横にはみ出す表は表の中で横にスクロールする。`mdmark-table[data-fill]` と `mdmark-view[data-fill]` の表を除く）、見出し行と集計の行はスクロールする場所のスクロールで留める。
 
           留め方は、表ごとの留める要素（`attachStickyRows` が属性を付ける、表を包む `.mdmark-table-scroll` か `table`）の `data-mdmark-sticky` で分ける。留める規則は `.mdmark` の `&` を起点にせず `[data-mdmark-sticky]` を起点にし、`mount` の本文の列（`.mdmark-content`）の中でも、表の部品で包まない表にも適用する。`[data-mdmark-sticky]` の中の見出し行と集計の行のセルは、表の部品と同じく `position: relative`・`z-index: 3` と見出し行の面の色を持つ。`timeline` は `@supports (animation-timeline: view()) and (animation-range: 0% 100%)` の中で `view-timeline`（inset は `var(--mdmark-sticky-top, 0px) 0px`）と `--mdmark-sticky-head-start`・`-head-max`・`-foot-max`・`-foot-end` の `animation-range` で動かし（集計の行のアニメーションの名前は `var(--mdmark-sticky-foot-animation, mdmark-table-foot)` にし、中身が同じ `@keyframes` の `mdmark-table-foot` と `mdmark-table-foot-again` を持つ）、`script` は `--mdmark-sticky-head-shift`・`-foot-shift` の `transform: translateY()` で動かす。
 
@@ -542,7 +542,7 @@ styles:
         value: '`display: none`。印刷でも隠す'
       - class_name: mdmark-view[data-fill]
         target: 要素の高さに収めたビュー（印刷以外）
-        value: '`mdmark-view[data-fill]`・直下の `.mdmark`・その直下の `.mdmark-view` を `display: flex`・`flex-direction: column` にし、`.mdmark`・`.mdmark-view`・`.mdmark-view-board`・`.mdmark-view-table` を `flex: 1 1 auto`・`min-height: 0` にする。ボードは `overflow: auto`・`align-content: start`、`.is-stacked` のボードは `overflow-x: hidden`、表の区画は `overflow-y: auto` と `--mdmark-sticky-top: 0px`。`.mdmark` の余白は変えず、要素に高さの指定が無い場合は `data-fill` を持たない場合と同じ高さになる。規則は `@media not print` に配置し、印刷では今のビューと表の印刷の規則をそのまま適用する'
+        value: '`mdmark-view[data-fill]`・直下の `.mdmark`・その直下の `.mdmark-view` を `display: flex`・`flex-direction: column` にし、`.mdmark`・`.mdmark-view`・`.mdmark-view-board`・`.mdmark-view-table` を `flex: 1 1 auto`・`min-height: 0` にする。ボードは `overflow: auto`・`align-content: start`、`.is-stacked` のボードは `overflow-x: hidden`、表の区画は `overflow-y: auto`（表を縮めても収まらない場合のみスクロールする）で、中の表に `mdmark-table[data-fill]` の `.mdmark-table` と `.mdmark-table-scroll` の規則を適用する。`.mdmark` の余白は変えず、要素に高さの指定が無い場合は `data-fill` を持たない場合と同じ高さになる。規則は `@media not print` に配置し、印刷では今のビューと表の印刷の規則をそのまま適用する'
         notes: 縦の flex の組み方は `mdmark-map[data-fill]` と統一する。`[hidden]` のボードと表の区画は、今の規則のとおり表示しない
       - class_name: '@media print mdmark-view[data-fill]'
         target: 要素の高さに収めたビューの印刷
@@ -629,6 +629,16 @@ styles:
         target: 行の詳細の中の見出しと、番号を付けた図と表
         value: '`scroll-margin-block-start: calc(var(--mdmark-sticky-top, 0px) + max(var(--mdmark-target-gap, 0px), var(--mdmark-table-head-height, 0px)))`。`--mdmark-target-gap` は、右側の目次の `@container mdmark (width < 48rem)` の中の `.mdmark-content [id]` に `2.75rem`（目次を出すボタンの高さ）を入れる。URL の `#ID` と右側の目次で移る先を、留めた見出し行と目次を出すボタンの、低い方の下端に合わせる'
         notes: 表の行・脚注など、画面の中ほどに出す移動先の位置を変えないように、見出しと図表のみを対象にする
+      - class_name: mdmark-table[data-fill]
+        target: 要素の高さに収めた表（印刷以外）
+        value: '`mdmark-table[data-fill]`・直下の `.mdmark`・その直下の `.mdmark-table` を `display: flex`・`flex-direction: column` にし、`.mdmark` と `.mdmark-table` を `flex: 0 1 auto`・`min-height: 0` にする。`.mdmark` は `overflow-y: auto`（表を縮めても収まらない場合のみスクロールする）。`.mdmark-table` の子は `flex: none` にして縮めず、`align-items: flex-start` と `gap` で今の格子の並びと間隔を保ち、`justify-self: stretch` の子は `align-self: stretch` にする。`.mdmark-table-scroll` は `flex: 0 1 auto`・`overflow: auto`・`min-height: var(--mdmark-table-fill-min, 0px)`。要素に高さの指定が無い場合と行が少ない場合は、`data-fill` を持たない場合と同じ高さになる。規則は子結合子でつなぎ、`@media not print` に配置する'
+        notes: '`--mdmark-sticky-top` は上書きしない。移った行とセルを隠さない余白に、アプリの指定した値を使用するため'
+      - class_name: '[data-mdmark-sticky="self"]'
+        target: 要素の高さに収め、縦にはみ出す表の見出し行と集計の行
+        value: '`[data-mdmark-sticky="self"] > table > thead` を `position: sticky`・`inset-block-start: 0`・`z-index: 3`、`> tfoot` を `position: sticky`・`inset-block-end: 0`・`z-index: 3` にする。行のまとまりを留めるため、見出しと集計が複数の行でも重ならず、ピン止めした列のセルは中で左端に留まる。`transform` と `animation` は指定しない。`[data-mdmark-sticky-menu="self"]` の規則は配置しない（ボタンをずらさない）。`@media not print` に配置する'
+      - class_name: '@media print mdmark-table[data-fill]'
+        target: 要素の高さに収めた表の印刷
+        value: '`height: auto`・`max-height: none` を `!important` で適用する。`@media print mdmark-view[data-fill]` と同じ規則にまとめる'
     refs:
       - to: SCR-472-4
         type: requires

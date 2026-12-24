@@ -214,7 +214,7 @@ functions:
     summary: '`columns`・`rows`・`features` を確認し、最初に見つけた誤りを返却する。誤りが無ければ `undefined`'
     args:
       - name: spec
-        type: '{ columns: unknown; rows: unknown; features: unknown; state: unknown; editCaret: unknown; pageSize: unknown; rowProcessing: unknown; totalRows: unknown }'
+        type: '{ columns: unknown; rows: unknown; features: unknown; state: unknown; editCaret: unknown; pageSize: unknown; rowProcessing: unknown; totalRows: unknown; fill: unknown }'
         required: true
         description: 要素に代入された値（`features` は未指定なら `undefined`）
     returns:
@@ -229,6 +229,7 @@ functions:
       3-4. `pageSize` は `undefined`・`null` か 1 以上の整数（`Number.isInteger`。文字列の数は誤り）
       3-5. `rowProcessing` は `undefined`・`element`・`app` のどれか。列の定義ごとの `multiValue` は省くか真偽値（`rowProcessing` によらず確認する。`path` は `columns[{位置}].multiValue`）
       3-6. `rowProcessing` が `app` の場合のみ、`totalRows` が 0 以上の整数（`Number.isInteger`。無い場合も誤り）であること、`filter.type` が `select` の列と `multiValue` が `true` で `filter` を持つ列が `filter.options` を持つこと、値が文字列の配列の行を持つ列の `multiValue` が `true` であることを確認する。`path` は順に `totalRows`・`columns[{位置}].filter.options`・`columns[{位置}].multiValue` にする。`element` の表は `totalRows` を参照も検査もしない
+      3-7. `fill` は `undefined` か真偽値。`path` は `fill`
       4. 合わない最初の指定の名前を `columns[1].title` の形式で `path` に入れ、内容と修正方法を `reason` に入れる
     unit_tests:
       - name: test_check_table_spec
@@ -351,6 +352,18 @@ functions:
         condition: '`features` が `{ rowpress: { enabled: false } }`・`{ rowpress: {} }`・`{ rowpress: { enabled: "false" } }`・`{ rowpress: false }`'
         mock: なし
         expected: 前の 2 つは `undefined`。後の 2 つは `path` が `features.rowpress.enabled`・`features.rowpress`
+      - name: test_check_table_spec_when_fill
+        case: 正常
+        summary: 真偽値の `fill` は誤りが無い
+        condition: 正しい `columns`・`rows` に、`fill` を `true`・`false`・`undefined` で指定する
+        mock: なし
+        expected: どれも `undefined`
+      - name: test_check_table_spec_when_fill_invalid
+        case: 異常
+        summary: 真偽値でない `fill`
+        condition: '`fill` が文字列 `yes` と `null` の 2 通り'
+        mock: なし
+        expected: どちらも `path` が `fill`
     refs:
       - to: IF-793-1
         item: exceptions

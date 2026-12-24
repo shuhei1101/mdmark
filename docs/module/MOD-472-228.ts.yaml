@@ -107,6 +107,7 @@ functions:
       区切るたびに、ページの操作の範囲・`{今} / {全}`・視覚的に隠した文字・`data-page`・前へと次への `aria-disabled` を書き換える（ボタンの要素は置き換えず、フォーカスを保つ）。
       `aria-disabled` が `true` でない前へ・次への `click` は今のページを 1 つ前・後ろにしてもう一度区切り、`onStateChange` を呼ぶ。
       絞り込み・並べ替えを適用したときは 1 ページ目に戻す（`onStateChange` はその操作の 1 回だけ）。
+      今のページ・並べ替え・絞り込みを変える処理は、`rowProcessing` によらず、変えた時点で `resetFillScroll` を呼ぶ（要素の高さに収めた表の縦の位置を先頭へ戻す）。
       ページを変える関数を `div.mdmark-table` をキーにした `WeakMap` に記録し、`restoreTableState`・`revealTableRow` が使用する。
       階層の表（`data-tree`）は区切らない。
     args:
@@ -149,6 +150,7 @@ functions:
       - MOD-1004-1#functions[runLayoutSteps]
       - MOD-472-218#functions[leftMergeSpans]
       - MOD-1081-1#functions[watchResize]
+      - MOD-1088-1#functions[resetFillScroll]
     unit_tests:
       - name: test_attach_tables_when_sorted
         case: 正常
@@ -588,6 +590,18 @@ functions:
         condition: 表のメニューと `reorder` を持つはみ出さない表の、最後の列を先頭へ動かす
         mock: なし（ブラウザ）
         expected: 並べ替えた後に最も右になった列の見出しのセルのみが `mdmark-th-menu-space` を持つ
+      - name: test_attach_tables_when_filled_rows_switched
+        case: 正常
+        summary: 収めた表で、ページ・並べ替え・絞り込みを変えた時点で縦の位置のみを先頭へ戻す
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の、縦と横にはみ出す 40 行の表を、1 ページ 20 行で付ける。`scrollTop` を 100、`scrollLeft` を 50 にしてから、次へ・見出しの並べ替え・値の絞り込みを 1 つずつ操作し、操作のたびに位置を入れ直す。`rowProcessing` が `element` と `app` の 2 通り
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: どの操作の直後も `scrollTop` が 0、`scrollLeft` が 50
+      - name: test_attach_tables_when_filled_pinned
+        case: 正常
+        summary: 収めた表で、ピン止めの操作では縦の位置を変えない
+        condition: '`test_attach_tables_when_filled_rows_switched` の表で、`scrollTop` を 100 にしてから、見出しのピン止めのボタンを押す'
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: '`scrollTop` が 100'
     refs:
       - to: IF-472-35
         item: constraints[列の表示の通知]
@@ -823,8 +837,9 @@ functions:
       `attachTables` が `rowProcessing: "app"` で付けた囲みに記録した関数を呼ぶ（記録が無ければ、何もせずに `false` を返却する）。
       本文の `tbody` の行を `rowsHtml` の行に置き換え、件数・範囲・ページの操作・表のメニューの件数を `totalRows` で書き換える。見出し・ドロワー・表のメニュー・テーブル設定のパネル・行の追加の入力行・ページの操作の要素は作り直さない。
       `tbody` の要素は残し、子の行のみを置き換える。置き換えた後、列の表示と並び・狭い幅で隠す列・ピン止めを新規の行のセルにも適用し、`beforeMeasure` を呼んで（セルの中身を差し替える処理）から、`attachAutoColumnWidths` の `remeasure` で `is-resized` でない列の幅を新規の行から決め直す。
-      処理は工程に区切る（置き換える前の `scrollLeft` の取得 → 行の置き換え → `remeasure` の工程 → 留める列の計測と書き込み → 今の `scrollLeft` の取得 → フォーカス・`scrollLeft`・通知）。
+      処理は工程に区切る（置き換える前の `scrollLeft`・`scrollTop` の取得 → 行の置き換え → `remeasure` の工程 → 留める列の計測と書き込み → 今の `scrollLeft`・`scrollTop` の取得 → フォーカス・`scrollLeft`・`scrollTop`・通知）。
       横のスクロールの位置は、置き換える前の `scrollLeft` と違う場合のみ入れ直し、表の幅が縮んで届かなければ右端に合わせる。
+      縦のスクロールの位置は、`isFillScroller` が真の表のみ、同じ条件で入れ直し、表の高さが縮んで届かなければ下端に合わせる。最後のページに合わせて今のページが変わった場合は、入れ直さずに `resetFillScroll` で先頭へ戻す。
       行か行の中の要素がフォーカスを持っていた場合は（編集中のセルは、呼ぶ前の `cancelTableEdit` がその行へフォーカスを移している）、同じ `data-key` の行へ、無ければ先頭の行へ、0 行なら表を包む要素へフォーカスを移す。`restoreFocus` があれば、この処理の代わりに、同じ工程で `restoreFocus` を呼ぶ。
       `totalRows` で今のページが全ページ数を超えた場合は、最後のページに合わせて `onStateChange` を 1 回呼ぶ。それ以外では呼ばない
     args:
@@ -882,8 +897,22 @@ functions:
         condition: 担当の列を編集できる、行を押せない `app` の表で、`R1` の担当のセルがフォーカスを持つ状態から、`R1` を含む行と `restoreFocus` で呼ぶ
         mock: '`restoreFocus` は、呼ばれた回数と、呼ばれた時点の本文の行のキーを記録する'
         expected: '`restoreFocus` が 1 回呼ばれ、記録したキーが置き換えた後の行のキー。どの行も `tabindex` を持たない'
+      - name: test_replace_table_rows_when_filled
+        case: 正常
+        summary: 収めた表で、行を置き換えた後も縦と横の位置を保つ
+        condition: '高さ 240px の `data-fill` を持つ `mdmark-table` に、`rowProcessing: "app"`・`totalRows: 40` で付けた縦と横にはみ出す 20 行の表で、`scrollTop` を 100、`scrollLeft` を 50 にする。20 行の `rowsHtml` と `totalRows: 40` で呼び、続けて縦にはみ出す 8 行の `rowsHtml` で呼ぶ'
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: 1 回目は `scrollTop` が 100、`scrollLeft` が 50。2 回目は、`scrollTop` が 100 と下端の位置の小さい方
+      - name: test_replace_table_rows_when_filled_page_clamped
+        case: 正常
+        summary: 収めた表で、最後のページに合わせた場合は縦の位置を先頭へ戻す
+        condition: '`test_replace_table_rows_when_filled` の表を 1 ページ 20 行の 2 ページ目にし、`scrollTop` を 100 にしてから、20 行の `rowsHtml` と `totalRows: 20` で呼ぶ'
+        mock: '`onStateChange` を記録する関数'
+        expected: '`scrollTop` が 0 で、`onStateChange` が 1 回'
     callees:
       - '#functions[focusTableScroller]'
+      - MOD-1088-1#functions[isFillScroller]
+      - MOD-1088-1#functions[resetFillScroll]
   - name: columnHeadsOf
     title: 列ごとの見出しのセルを返却する
     container: src/table/table.interact.ts
