@@ -15281,7 +15281,7 @@ flows:
     setup:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。描く先の `div` の幅は 600px で、高さは決めずページが縦にスクロールする。画面は 1280x800
-        notes: Chromium（`animation-timeline` を持つ）と Firefox（持たない）の両方で走らせる
+        notes: Chromium で、`animation-timeline` を持つ場合と、対応の問い合わせを偽に差し替えて持たない場合の両方で走らせる。Firefox と WebKit は結合テストのブラウザに無く、計測で、位置と重なりを確認している
       - name: 行の詳細の中に表を持つ Markdown
         description: 数量の列に合計の集計を付けた 2 行の表と、その 1 行目の `row-detail` の範囲に、数量の列に合計の集計を付けた 40 行の表を持つ文書。表の後に、画面の高さを超える段落を並べる
         notes: 内側の表を、行の詳細の直下に配置した文書と、注意書きで包んだ文書の 2 通り。どの表も表のメニューのボタンを持つ
@@ -15327,7 +15327,7 @@ flows:
     setup:
       - name: 配布物を読み込んだページ
         description: '正常系と同じ。画面の大きさは 390×844px。`config` は `{ features: { comments: true, "side-toc": true } }`'
-        notes: Chromium・Firefox・WebKit で走らせる
+        notes: Chromium で走らせる。Firefox と WebKit は結合テストのブラウザに無く、計測で、重なりの順を確認している
       - name: コメントの読み込みと保存の関数
         description: '`load` が、表より前の段落・注意書きの文・内側の表のセルの箇所のコメントを 1 件ずつ返却する'
       - name: 行の詳細の中に注意書きを持つ Markdown
