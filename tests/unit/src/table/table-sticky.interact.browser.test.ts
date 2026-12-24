@@ -407,6 +407,65 @@ test.each([false, true])(
   },
 );
 
+/** 折りたたみに入れた、表のメニューのボタンと集計の行を持つ表の文書 */
+const foldedTable = ({ open }: { open: boolean }): string => {
+  return menuTable(5).replace(
+    '"kind": "data", ',
+    `"kind": "data", "collapse": {"open": ${String(open)}}, `,
+  );
+};
+
+/** 表の上端から見出し行・表のメニューのボタンの上端までの距離と、表の下端から集計の行の下端までの距離 */
+const stickyOffsets = (root: HTMLElement) => {
+  const rectOf = (selector: string): DOMRect =>
+    elementOf({
+      value: root.querySelector(selector),
+      type: HTMLElement,
+    }).getBoundingClientRect();
+  const table = rectOf(".mdmark-table-scroll");
+  return {
+    head: rectOf("thead th").top - table.top,
+    menu: rectOf("button.mdmark-table-menu").top - table.top,
+    foot: rectOf("tfoot td").bottom - table.bottom,
+  };
+};
+
+// 閉じた折りたたみの中の表を開くと、見出し行・集計の行・表のメニューのボタンが、開いた状態で付けた表と同じ位置にある（正常系）
+test("test_attach_sticky_rows_when_closed_details", async () => {
+  // 準備
+  addStyles();
+  const { attachStickyRows } = await loadSticky();
+  const { attachTables } = await loadTables();
+  const { root: opened } = createRoot(foldedTable({ open: true }));
+  const { root: closed } = createRoot(foldedTable({ open: false }));
+  for (const root of [opened, closed]) {
+    detachers.push(attachTables({ root }));
+    detachers.push(attachStickyRows(root));
+  }
+  // 準備: 閉じている間にレイアウトを計算させる
+  for (let frame = 0; frame < 3; frame += 1) {
+    stickyOffsets(closed);
+    await nextFrame();
+  }
+  const closedAnimation = getComputedStyle(headCell(closed)).animationName;
+  // 実行
+  elementOf({
+    value: closed.querySelector("details"),
+    type: HTMLDetailsElement,
+  }).open = true;
+  await nextFrame();
+  // 検証
+  const expected = stickyOffsets(opened);
+  const actual = stickyOffsets(closed);
+  expect(Math.abs(actual.head - expected.head)).toBeLessThanOrEqual(1);
+  expect(Math.abs(actual.menu - expected.menu)).toBeLessThanOrEqual(1);
+  expect(Math.abs(actual.foot - expected.foot)).toBeLessThanOrEqual(1);
+  expect(closedAnimation).toBe("none");
+  expect(getComputedStyle(headCell(closed)).animationName).toBe(
+    "mdmark-table-head",
+  );
+});
+
 /** 表ごとの留め方の属性と、留める位置の CSS 変数 */
 const stickyStates = (roots: HTMLElement[]) =>
   roots.map((root) => ({
