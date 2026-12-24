@@ -5261,7 +5261,7 @@ test.each([
   { place: "page", width: 400 },
   { place: "scroller", width: 400 },
 ] as const)(
-  "test_normal_when_pressable_focus_clear_of_sticky ($place・$width px)",
+  "test_normal_when_pressable_focus_clear_of_sticky ($place, $width px)",
   async ({ place, width }) => {
     const original = { width: window.innerWidth, height: window.innerHeight };
     await page.viewport(1280, 800);

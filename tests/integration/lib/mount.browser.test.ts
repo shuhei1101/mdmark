@@ -41940,7 +41940,7 @@ const prepareTabbedTable = async (el: HTMLElement): Promise<HTMLElement[]> => {
     const link = find({
       type: HTMLAnchorElement,
       el: row,
-      selector: 'a[href="#参照"]',
+      selector: 'a[href^="#"]',
     });
     if (index % 3 === 0) {
       return link;
@@ -42062,6 +42062,23 @@ const checkTabThroughTable = async (table: TabbedTable): Promise<void> => {
   }
 };
 
+/** 要素の中央で、マウスの左ボタンを押して離す（`userEvent.click` は、押す前に要素をスクロールすることがある） */
+const pressWithMouse = async (target: Element): Promise<void> => {
+  const rect = target.getBoundingClientRect();
+  const point = toPagePoint({
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+  });
+  for (const type of ["mousePressed", "mouseReleased"] as const) {
+    await cdp().send("Input.dispatchMouseEvent", {
+      type,
+      ...point,
+      button: "left",
+      clickCount: 1,
+    });
+  }
+};
+
 /** 範囲の端から離れて見えている要素へ移る場合と、入力欄をポインターで押す場合に、スクロールしないことを確認する */
 const checkNoScrollInTable = async (table: TabbedTable): Promise<void> => {
   const [before, target, input] = [
@@ -42097,7 +42114,7 @@ const checkNoScrollInTable = async (table: TabbedTable): Promise<void> => {
   );
   const scrolled = table.scrollTop();
   // 実行
-  await userEvent.click(input);
+  await pressWithMouse(input);
   await nextFrames();
   // 検証
   expect(document.activeElement).toBe(input);
@@ -42138,7 +42155,7 @@ test.each(
     ),
   ),
 )(
-  "test_normal_when_tabbed_in_table ($place・$mode・見出し $headRows 段)",
+  "test_normal_when_tabbed_in_table ($place, $mode, 見出し $headRows 段)",
   async ({ place, mode, headRows }) => {
     await withViewport({
       width: 1280,
