@@ -220,6 +220,11 @@ export type TableOptions = {
     pressable?: boolean | undefined;
     /** `tabindex="0"` にする本文の行の位置（既定は先頭の行） */
     focusRow?: number | undefined;
+    /** 行を押せない表で `tabindex="0"` にする編集できるセル（既定は表示している最初の編集できるセル） */
+    focusCell?: {
+        row: number;
+        column: number;
+    } | undefined;
     /** 編集できる列の位置 */
     editable?: number[] | undefined;
     /** 編集しているセル（ストーリーで使用する） */
@@ -569,7 +574,7 @@ export declare const matchesArrayFilter: ({ chips, value, }: {
     value: FilterValue;
 }) => boolean;
 /** 表を囲む HTML を返却する。`body` を指定すると囲みだけを作り、指定しなければ `columns`・`rows` から表を作る */
-export declare const renderTable: ({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, pager, }: TableOptions) => string;
+export declare const renderTable: ({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, focusCell, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, pager, }: TableOptions) => string;
 /** 列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表の HTML を返却する（`<mdmark-table>` が `renderTable` の `body` に指定する） */
-export declare const renderPlainTable: ({ columns: columnsOption, rows, valignTop, kind, features, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, widthRanges, autoWidths, capped, printWidth, printBreak, body: bodyOption, id, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, }: TableOptions) => string;
+export declare const renderPlainTable: ({ columns: columnsOption, rows, valignTop, kind, features, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, widthRanges, autoWidths, capped, printWidth, printBreak, body: bodyOption, id, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, focusCell, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, }: TableOptions) => string;
 export {};

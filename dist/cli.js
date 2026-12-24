@@ -66864,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.1+develop.d1868a0";
+  return "v0.17.1+develop.177e250";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -79738,6 +79738,7 @@ var sortedIndexes = ({
   rowKeys,
   pressable,
   focusRow,
+  focusCell,
   editable,
   editing,
   addRow,
@@ -79830,6 +79831,7 @@ var sortedIndexes = ({
         rowKeys,
         pressable,
         focusRow,
+        focusCell,
         editable,
         editing,
         addRow,
@@ -80362,6 +80364,14 @@ var cellEditorLabel = ({
 var isCheckValue = (text2) => {
   return text2 === "true" || text2 === "false";
 };
+var shownColumnsOf = ({
+  options,
+  columns,
+  hidden,
+  narrowHidden
+}) => (options.order ?? columns.map((...[, index]) => index)).filter(
+  (column) => !hidden.has(column) && !narrowHidden.has(column)
+);
 var renderTableBody = ({
   options,
   id
@@ -80399,12 +80409,16 @@ var renderTableBody = ({
   );
   const shownRows = shownOrder.map((rowIndex) => rows[rowIndex] ?? []);
   const spanOf = mergeSpanOf({ context, shownOrder });
+  context.focusCell = focusCellOf({
+    options,
+    shown: { rows: shownOrder, columns: shownColumnsOf(context) }
+  });
   const body = order.map((rowIndex) => renderBodyRow({ context, place: { rowIndex, spanOf } })).join("");
   const empty = `<tr class="mdmark-table-empty"${shownRows.length > 0 ? " hidden" : ""}><td colspan="${String(columns.length - hidden.size)}">\u4E00\u81F4\u3059\u308B\u884C\u304C\u3042\u308A\u307E\u305B\u3093</td></tr>`;
   const footer = renderBodyFooter({ context, shownRows });
   const { button, menus } = menuParts(shownRows.length);
   const panel = options.copyFallback ? renderCopyPanel({ id: `${id}-panel`, ...options.copyFallback }) : "";
-  const tableHtml = `<table tabindex="0" aria-label="\u8868"${autoWidthAttribute(context.autoWidthOf)}${printWidthAttribute(context.printWidth)}><thead>${head}</thead><tbody>${body}${empty}</tbody>${footer}</table>`;
+  const tableHtml = `<table tabindex="0" aria-label="\u8868"${gridRoleAttribute(options)}${autoWidthAttribute(context.autoWidthOf)}${printWidthAttribute(context.printWidth)}><thead>${head}</thead><tbody>${body}${empty}</tbody>${footer}</table>`;
   return `${panel}<div ${scrollerAttributes(context.printWidth)}>${options.order ? reorderCellsHtml({ html: tableHtml, order: options.order }) : tableHtml}</div>${button}${addRowArea(options)}${menus}${drawers.join("")}`;
 };
 var lastShownColumn = ({
@@ -80535,6 +80549,37 @@ var editableClasses = ({
     return [];
   }
   return editing ? ["mdmark-cell-editable", "mdmark-cell-editing"] : ["mdmark-cell-editable"];
+};
+var hasCellFocus = ({ pressable, editable }) => pressable !== true && (editable ?? []).length > 0;
+var gridRoleAttribute = (options) => hasCellFocus(options) ? ' role="grid"' : "";
+var focusCellOf = ({
+  options,
+  shown
+}) => {
+  if (options.focusCell || !hasCellFocus(options)) {
+    return options.focusCell;
+  }
+  const row2 = shown.rows.find(
+    (index) => !(options.lockedRows ?? []).includes(index)
+  );
+  const column = shown.columns.find(
+    (index) => (options.editable ?? []).includes(index)
+  );
+  return row2 === void 0 || column === void 0 ? void 0 : { row: row2, column };
+};
+var cellFocusAttribute = ({
+  options,
+  focusCell,
+  cell: cell2
+}) => {
+  if (!hasCellFocus(options)) {
+    return "";
+  }
+  if (editableClasses({ options, cell: { ...cell2, editing: false } }).length === 0) {
+    return ' aria-readonly="true"';
+  }
+  const focusable = focusCell?.row === cell2.rowIndex && focusCell?.column === cell2.column;
+  return ` tabindex="${focusable ? "0" : "-1"}"`;
 };
 var editingValue = ({
   context,
@@ -80893,7 +80938,12 @@ var renderBodyCell = ({
       column: index
     }
   });
-  return `<${tag}${scope}${classes}${spanAttribute}${valueAttribute}${values} data-label="${escapeHtml2(context.labels[index] ?? "")}"${hiddenAttribute({ context, column: index })}${mergedHidden}>${content}</${tag}>`;
+  const focus = cellFocusAttribute({
+    options: context.options,
+    focusCell: context.focusCell,
+    cell: { rowIndex: cell2.rowIndex, column: index }
+  });
+  return `<${tag}${scope}${classes}${focus}${spanAttribute}${valueAttribute}${values} data-label="${escapeHtml2(context.labels[index] ?? "")}"${hiddenAttribute({ context, column: index })}${mergedHidden}>${content}</${tag}>`;
 };
 var arrayValuesAttribute = ({
   options,
@@ -81192,6 +81242,7 @@ var treeContextOf = ({
   rowKeys,
   pressable,
   focusRow,
+  focusCell,
   editable,
   editing,
   addRow,
@@ -81281,6 +81332,7 @@ var treeContextOf = ({
       rowKeys,
       pressable,
       focusRow,
+      focusCell,
       editable,
       editing,
       addRow,
@@ -81568,6 +81620,7 @@ var renderTable = ({
   rowKeys,
   pressable,
   focusRow,
+  focusCell,
   editable,
   editing,
   addRow,
@@ -81652,6 +81705,7 @@ var renderTable = ({
         rowKeys,
         pressable,
         focusRow,
+        focusCell,
         editable,
         editing,
         addRow,
@@ -81667,7 +81721,7 @@ var renderTable = ({
     });
   }
   const kind = kindOption ?? "default";
-  const attributes = `${featureAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${columnAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}`;
+  const attributes = `${featureAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, focusCell, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${columnAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, focusCell, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}`;
   const inner = wrapCollapse({
     options: {
       tree,
@@ -81739,6 +81793,7 @@ var renderTable = ({
       rowKeys,
       pressable,
       focusRow,
+      focusCell,
       editable,
       editing,
       addRow,
@@ -81820,6 +81875,7 @@ var renderTable = ({
       rowKeys,
       pressable,
       focusRow,
+      focusCell,
       editable,
       editing,
       addRow,
@@ -81907,6 +81963,7 @@ var renderTable = ({
       rowKeys,
       pressable,
       focusRow,
+      focusCell,
       editable,
       editing,
       addRow,
@@ -82036,6 +82093,7 @@ var featureAttributes = ({
   rowKeys,
   pressable,
   focusRow,
+  focusCell,
   editable,
   editing,
   addRow,
@@ -82130,6 +82188,7 @@ var featureAttributes = ({
         rowKeys,
         pressable,
         focusRow,
+        focusCell,
         editable,
         editing,
         addRow,
@@ -82141,7 +82200,7 @@ var featureAttributes = ({
         arrayValues
       }).map((total) => `${String(total.column)}:${total.calc}`)
     }
-  )}${pin}${unpin}${sortOrderAttribute({ features, filters: filtersOption, hide: hideOption, pin: pinOption, unpin: unpinOption, arrayColumns, kind, columns, rows, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, id, highlight, rowColors, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayValues })}${menuSpaceAttribute({ features, totals, rawCsv, menuSpace, overflow })}`;
+  )}${pin}${unpin}${sortOrderAttribute({ features, filters: filtersOption, hide: hideOption, pin: pinOption, unpin: unpinOption, arrayColumns, kind, columns, rows, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, id, highlight, rowColors, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, focusCell, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayValues })}${menuSpaceAttribute({ features, totals, rawCsv, menuSpace, overflow })}`;
 };
 var columnAttributes = ({
   widthRanges,
@@ -82244,6 +82303,7 @@ var tableContent = ({
   rowKeys,
   pressable,
   focusRow,
+  focusCell,
   editable,
   editing,
   addRow,
@@ -82328,6 +82388,7 @@ var tableContent = ({
       rowKeys,
       pressable,
       focusRow,
+      focusCell,
       editable,
       editing,
       addRow,
@@ -82340,7 +82401,7 @@ var tableContent = ({
       arrayValues
     },
     id: id ?? "mdmark-table"
-  })}${pagerHtml}` : `<div class="mdmark-table-scroll">${body}</div>${addRowArea({ body, id, kind, features, columns, rows, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${pagerHtml}`;
+  })}${pagerHtml}` : `<div class="mdmark-table-scroll">${body}</div>${addRowArea({ body, id, kind, features, columns, rows, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, focusCell, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${pagerHtml}`;
 };
 var wrapCollapse = ({
   options,

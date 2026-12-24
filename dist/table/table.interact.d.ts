@@ -71,6 +71,11 @@ export type TableState = {
     /** 今のページ（1 始まり）。ページの操作を持たない表は `1` */
     page: number;
 };
+/** 最下段の見出しの、今の並びの位置にある列のキー（位置に見出しが無ければ空） */
+export declare const columnKeyAt: ({ wrapper, position, }: {
+    wrapper: HTMLElement;
+    position: number;
+}) => string;
 /** 読者が変えた表の並べ替え・絞り込み・列の幅を、`partKey`（種類 `table`）の鍵で参照する記録 */
 export type TableSortFilterStates = Map<string, {
     /** 並べ替えた列と向き */
@@ -114,6 +119,10 @@ type ReplaceRowsOptions = {
     totalRows: number;
     /** 行を入れた後・列の幅を測る前に呼ぶ（セルの中身を差し替える） */
     beforeMeasure?: (() => void) | undefined;
+    /** 行へフォーカスを移す代わりに呼ぶ（行を押せない表のセルへフォーカスを戻す） */
+    restoreFocus?: (() => void) | undefined;
 };
+/** 表を包む横にスクロールする要素へ、スクロールせずにフォーカスを移す（`tabindex` が無ければ `-1` を付ける） */
+export declare const focusTableScroller: (scroller: HTMLElement) => void;
 /** アプリが行を処理する表の本文の行と全体の件数だけを置き換え、開いているドロワー・メニュー・入力欄・横のスクロールの位置を保つ。工程に区切った処理で、戻り値は置き換えたか（`app` で付けた表でなければ `false`） */
 export declare const replaceTableRows: ({ wrapper, ...options }: ReplaceRowsOptions) => LayoutSteps<boolean>;

@@ -64,8 +64,8 @@ export type MdmarkTableRow = {
     /** 列のキーごとのセルの `td` に付ける class */
     cellClassNames?: Record<string, string>;
 };
-/** 受け付ける機能 */
-export declare const TABLE_ELEMENT_FEATURES: readonly ["sort", "pin", "filter", "resize", "count", "columns", "reorder", "add"];
+/** 受け付ける機能（`add`・`rowpress` は表の部品の機能に含めず、行の追加のボタンと行を押せるかの指定に変換する） */
+export declare const TABLE_ELEMENT_FEATURES: readonly ["sort", "pin", "filter", "resize", "count", "columns", "reorder", "add", "rowpress"];
 /** 機能の名前 */
 export type MdmarkTableFeatureName = (typeof TABLE_ELEMENT_FEATURES)[number];
 /** 入力した行のキーと入力欄の値を受け、誤りの文言か `null` を返却する */
