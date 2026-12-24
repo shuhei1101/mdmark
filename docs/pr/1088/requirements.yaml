@@ -48,15 +48,21 @@ docs:
   - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
     new: false
     change: 表を要素の高さに収める指定と、使用する手順を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T18:50:48.923018+00:00'
   - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
     new: false
     change: '`<mdmark-view>` の「要素の高さに収める」の説明を、表形式の表が中で縦横にスクロールする動作に合わせる'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T18:50:48.923018+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: '`npm run docs:reference` で再生成し、追加した指定を反映する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T18:50:48.923018+00:00'
 scope_out:
   - item: ai-monitor の計画画面で、mdmark の内部のクラスを上書きしている CSS の削除
     reason: ai-monitor のリポジトリの作業で、今回追加する指定のリリースを前提にするため、この作業 PR には含めない（起点 Issue の「利用側の補い方」）
