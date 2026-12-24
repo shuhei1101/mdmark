@@ -2387,3 +2387,58 @@ test("test_render_table_when_print_width_omitted", async () => {
     );
   }
 });
+
+// 表のメニューのボタンの場所を取る表（正常系）
+test("test_render_table_when_menu_space", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  const render = (options: Partial<TableOptions>) => {
+    const html = renderTable({
+      kind: "data",
+      features: ["count", "pin"],
+      columns: ["名前", "説明"],
+      rows: [["なつめ", "描画を速くする"]],
+      ...options,
+    });
+    const heads = findTags({
+      html: innerHtml({ html, needle: "<thead" }),
+      needle: "<th",
+    }).filter((tag) => /^<th[ >]/.test(tag));
+    const pins = findTags({ html, needle: "mdmark-pin" }).filter((tag) =>
+      tag.startsWith("<button"),
+    );
+    return {
+      space: findTag({ html, needle: 'class="mdmark-table"' }).includes(
+        "data-menu-space",
+      ),
+      padded: heads.map((tag) => tag.includes("mdmark-th-menu-space")),
+      pinned: pins.some((tag) => !/\shidden\b/.test(tag)),
+    };
+  };
+  // 実行・検証
+  expect(render({ overflow: true })).toEqual({
+    space: true,
+    padded: [false, false],
+    pinned: true,
+  });
+  expect(render({ overflow: true, menuSpace: false })).toEqual({
+    space: false,
+    padded: [false, true],
+    pinned: true,
+  });
+  expect(render({ menuSpace: true })).toEqual({
+    space: true,
+    padded: [false, false],
+    pinned: false,
+  });
+  expect(render({})).toEqual({
+    space: false,
+    padded: [false, true],
+    pinned: false,
+  });
+  expect(render({ features: ["pin"], overflow: true })).toEqual({
+    space: false,
+    padded: [false, false],
+    pinned: true,
+  });
+});

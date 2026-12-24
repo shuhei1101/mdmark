@@ -442,3 +442,29 @@ test("test_parse_axis_grid_when_headless_block_link", async () => {
     { head: false, label: "文" },
   ]);
 });
+
+// ブランチの commit と、commit の無いブランチ（正常系）
+test("test_git_branch_commits", async () => {
+  // 準備
+  const { gitBranchCommits, parseAxisGrid } = await loadAxisGrid();
+  const grid = parseAxisGrid({
+    kind: "gitGraph",
+    source: [
+      "gitGraph",
+      '  commit id: "a"',
+      "  branch feat",
+      '  commit id: "b"',
+      "  checkout main",
+      '  commit id: "c"',
+      "  branch empty",
+    ].join("\n"),
+  });
+  // 実行
+  const commits = (branch: string) =>
+    gitBranchCommits({ grid, branch }).map((item) => item.id);
+  // 検証
+  expect(commits("main")).toEqual(["a", "c"]);
+  expect(commits("feat")).toEqual(["b"]);
+  expect(grid.branches).toContain("empty");
+  expect(commits("empty")).toEqual([]);
+});

@@ -25,6 +25,7 @@ const layOut = async ({
   collapsed,
   selected,
   titleLines,
+  branchColors,
 }: {
   kind: "gantt" | "timeline" | "gitGraph" | "journey" | "block";
   source: string;
@@ -32,6 +33,7 @@ const layOut = async ({
   collapsed?: string[];
   selected?: { kind: "item" | "branch" | "actor"; key: string };
   titleLines?: Record<string, 1 | 2>;
+  branchColors?: Record<string, string>;
 }) => {
   const { parseAxisGrid } = await loadAxisGrid();
   const { layoutAxisGrid } = await loadLayout();
@@ -43,6 +45,7 @@ const layOut = async ({
     today: "2026-11-12",
     selected,
     ...(titleLines === undefined ? {} : { titleLines }),
+    ...(branchColors === undefined ? {} : { branchColors }),
   });
   const keyOf = (label: string) =>
     grid.items.find((item) => item.label === label || item.id === label)
@@ -362,4 +365,46 @@ test("test_layout_axis_grid_when_headless_link", async () => {
   });
   // 検証
   expect(layout.links.map(({ head }) => head)).toEqual([false, true]);
+});
+
+// 色を指定したブランチ（正常系）
+test("test_layout_axis_grid_when_branch_color", async () => {
+  // 準備
+  const source = [
+    "gitGraph",
+    '  commit id: "a"',
+    "  branch feat",
+    '  commit id: "b"',
+    "  checkout main",
+    "  merge feat",
+  ].join("\n");
+  // 実行
+  const plain = await layOut({ kind: "gitGraph", source });
+  const colored = await layOut({
+    kind: "gitGraph",
+    source,
+    branchColors: { feat: "purple" },
+  });
+  // 検証
+  const colorsOf = ({ layout, placed }: typeof plain) => ({
+    feat: layout.lanes.find((lane) => lane.key === "feat")?.color,
+    commit: placed("b")?.color,
+    merge: layout.links.find((wire) => wire.kind === "merge")?.color,
+    main: layout.lanes.find((lane) => lane.key === "main")?.color,
+    first: placed("a")?.color,
+  });
+  const before = colorsOf(plain);
+  expect(before.feat).not.toBe("purple");
+  expect(colorsOf(colored)).toEqual({
+    feat: "purple",
+    commit: "purple",
+    merge: "purple",
+    main: before.main,
+    first: before.first,
+  });
+  const withoutColors = (layout: typeof plain.layout) =>
+    JSON.stringify(layout, (...[key, value]: [string, unknown]) =>
+      key === "color" ? undefined : value,
+    );
+  expect(withoutColors(colored.layout)).toBe(withoutColors(plain.layout));
 });
