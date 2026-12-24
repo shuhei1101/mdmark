@@ -4,3 +4,8 @@ confirmations:
     decided_by: thumbs_up
     approver: shuhei1101
     thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5047867465
+  - topic: iPad の実機で、MindStella での比較と本文の作り直しの計測（2 回目）をするか
+    decision: '案 A: iPad で 2 回目の計測をする（推奨案）。回答の時点で計測は未実施'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5048136363
