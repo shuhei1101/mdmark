@@ -40802,7 +40802,7 @@ test("test_normal_when_closed_table_opened", async () => {
   });
 }, 60_000);
 
-/** 数量の列に合計の集計を付けた表の行（`detail` は、1 行目の行の詳細に入れる行） */
+/** 数量の列に合計の集計を付けた表の行（`detail` は、1 行目の行の詳細に入れる行。持つ表は、中の表が収まる幅になるよう説明の列を加える） */
 const totaledTable = ({
   label,
   rows,
@@ -40814,12 +40814,13 @@ const totaledTable = ({
 }): string[] => [
   '<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->',
   "",
-  "| 名前 | 数量 | 説明 |",
-  "| --- | --- | --- |",
+  ...(detail
+    ? ["| 名前 | 数量 | 説明 |", "| --- | --- | --- |"]
+    : ["| 名前 | 数量 |", "| --- | --- |"]),
   ...Array.from(
     { length: rows },
     (...[, index]) =>
-      `| ${label}${String(index + 1)} | ${String(index + 1)} | 表の幅を広げる説明の文を記載する |`,
+      `| ${label}${String(index + 1)} | ${String(index + 1)} |${detail ? " 中の表が収まる幅に広げる説明の文 |" : ""}`,
   ),
   "",
   ...(detail
@@ -40985,6 +40986,8 @@ const checkNestedSticky = async ({
     }),
   ];
   try {
+    // 読者の操作と同じく、文書の描画を終えたフレームの後に、行の詳細を開く
+    await nextFrames();
     find({
       type: HTMLButtonElement,
       el,
@@ -41169,9 +41172,11 @@ test("test_normal_when_margin_marker_over_row_detail", async () => {
     await vi.waitFor(() => {
       expect(button.hidden).toBe(false);
     });
-    const before = markerOf({ el, quote: "表より前の箇所" });
+    /** 表より前の段落のマーカー（吹き出しの開閉で描き直されるため、使用するたびに参照する） */
+    const before = (): HTMLButtonElement =>
+      markerOf({ el, quote: "表より前の箇所" });
     expect(Number(getComputedStyle(button).zIndex)).toBeGreaterThan(
-      Number(getComputedStyle(before).zIndex),
+      Number(getComputedStyle(before()).zIndex),
     );
     // 実行: 吹き出しを閉じ、表より前の段落のマーカーが目次の枠に重なる位置で目次を開く
     await userEvent.keyboard("{Escape}");
@@ -41179,7 +41184,7 @@ test("test_normal_when_margin_marker_over_row_detail", async () => {
       expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
     });
     await scrollPageTo(
-      window.scrollY + before.getBoundingClientRect().top - 160,
+      window.scrollY + before().getBoundingClientRect().top - 160,
     );
     const toc = find({
       type: HTMLElement,
@@ -41198,10 +41203,10 @@ test("test_normal_when_margin_marker_over_row_detail", async () => {
         el: toc,
         selector: ".mdmark-side-toc-panel",
       }).getBoundingClientRect();
-      const rect = before.getBoundingClientRect();
+      const rect = before().getBoundingClientRect();
       expect(panel.top).toBeLessThan(rect.top);
       expect(panel.bottom).toBeGreaterThan(rect.bottom);
-      expect(toc.contains(hitAtCenter(before))).toBe(true);
+      expect(toc.contains(hitAtCenter(before()))).toBe(true);
     });
   } finally {
     await page.viewport(original.width, original.height);
