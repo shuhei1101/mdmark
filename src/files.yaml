@@ -2471,6 +2471,12 @@ files:
     related:
       - to: MOD-938-1
         type: implements
+  - path: shared/sticky-heights.interact.ts
+    description: 表の中の移動先を隠さない余白に使用する、留めた見出し行と集計の行の高さの計測を受け持ち、表の中へのスクロールの位置を変える際に参照する。
+    tags: [topic:css, topic:dom, topic:テーブル, topic:スクロール]
+    related:
+      - to: MOD-1079-1
+        type: implements
   - path: shared/sticky-top.ts
     description: 見出し行などを留める位置の CSS 変数を、長さの書き方によらず px に換算する処理を受け持ち、留める位置を使用する処理を変える際に参照する。
     tags: [topic:css, topic:dom]

@@ -277,3 +277,8 @@ tags:
   - name: topic:部品
   - name: action:まとめ
   - name: action:開閉
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `attachHashReveal`（内部の関数。`#ID` で移る処理を付け、取り除く関数を返却する） | hash・hashchange・reveal・アンカー | `revealHashTarget`（このファイルの内部の関数）・`attachTabs` の `#ID` の処理（`tabs.interact.ts`） | `attachSections` の処理を分けて新規作成する。`revealHashTarget` は開いて移る処理のみを持ち、この関数が使用する。`attachTabs` の処理は付けた時点のみで、`hashchange` を受け取らない |

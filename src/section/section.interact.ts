@@ -6,6 +6,7 @@ import {
   startOpen,
 } from "../shared/part-states.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
+import { updateStickyHeights } from "../shared/sticky-heights.interact.ts";
 import { visibleText } from "../shared/text.interact.ts";
 import { revealTabTarget } from "../tabs/tabs.interact.ts";
 
@@ -153,15 +154,16 @@ const openSectionsAndTabs = (target: HTMLElement): void => {
   revealTabTarget(target);
 };
 
-/** 要素を囲む閉じたセクションを外側から開き、要素がセクションの見出しなら見出し自身のセクションも開き、選ばれていないタブの中ならそのタブも選び、表の行（`tr`）でなければ `scrollIntoView` する。URL の `#ID` で移るときと右側の目次の項目で移るときに使用する */
+/** 要素を囲む閉じたセクションを外側から開き、要素がセクションの見出しなら見出し自身のセクションも開き、選ばれていないタブの中ならそのタブも選び、閉じた行の詳細の中ならその行の詳細を開き、表の行（`tr`）でなければ `scrollIntoView` する。URL の `#ID` で移るときと右側の目次の項目で移るときに使用する */
 export const revealTarget = (target: HTMLElement): void => {
-  openSectionsAndTabs(target);
+  openEnclosing(target);
   const ownBody = headingBodies.get(target);
   if (ownBody) {
     sectionSetters.get(ownBody)?.(true);
   }
   // 表の行へは、`attachTables` が絞り込みを解除してから送信する
   if (target.tagName !== "TR") {
+    updateStickyHeights(target);
     target.scrollIntoView();
   }
 };
@@ -358,7 +360,27 @@ const attachRowDetails = ({
   };
 };
 
-/** `sections` がオンならセクションの見出しを開閉のボタンにして閉じたセクションの中身を隠し、`row-details` がオンなら詳細を持つ行に開閉のボタンを配置して詳細の行を閉じる。URL の `#ID` が閉じたセクションの中を指すとき（`revealHash` が `true` のときの付けたときと、`hashchange`）にそのセクションを開く */
+/** URL の `#ID` が変わったとき（`revealHash` が `true` なら付けたときも）に、`#ID` が指す要素を囲む閉じた要素を開いて移る。取り除く関数を返却する */
+const attachHashReveal = ({
+  root,
+  revealHash,
+}: {
+  root: HTMLElement;
+  revealHash: boolean;
+}): (() => void) => {
+  const onHashChange = (): void => {
+    revealHashTarget(root);
+  };
+  window.addEventListener("hashchange", onHashChange);
+  if (revealHash) {
+    revealHashTarget(root);
+  }
+  return () => {
+    window.removeEventListener("hashchange", onHashChange);
+  };
+};
+
+/** `sections` がオンならセクションの見出しを開閉のボタンにして閉じたセクションの中身を隠し、`row-details` がオンなら詳細を持つ行に開閉のボタンを配置して詳細の行を閉じる。どちらかがオンなら、URL の `#ID` が閉じたセクションか行の詳細の中を指すとき（`revealHash` が `true` のときの付けたときと、`hashchange`）に開く */
 export const attachSections = ({
   root,
   sections,
@@ -394,21 +416,13 @@ export const attachSections = ({
         cleanups.push(attachSection({ heading, body, states }));
       }
     }
-    if (followHash) {
-      const onHashChange = (): void => {
-        revealHashTarget(root);
-      };
-      window.addEventListener("hashchange", onHashChange);
-      cleanups.push(() => {
-        window.removeEventListener("hashchange", onHashChange);
-      });
-      if (revealHash) {
-        revealHashTarget(root);
-      }
-    }
   }
   if (rowDetails) {
     cleanups.push(attachRowDetails({ root, partStates }));
+  }
+  // 閉じた行の詳細も開けるように、行の詳細のボタンを配置した後に付ける
+  if (followHash && (sections || rowDetails)) {
+    cleanups.push(attachHashReveal({ root, revealHash }));
   }
   return () => {
     for (const cleanup of cleanups.reverse()) {

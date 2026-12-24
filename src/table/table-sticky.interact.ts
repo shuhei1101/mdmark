@@ -5,6 +5,10 @@ import {
   runLayoutSteps,
 } from "../shared/layout-steps.logic.ts";
 import { ownedElements } from "../shared/own-scope.interact.ts";
+import {
+  clearStickyHeights,
+  stickyHeightSteps,
+} from "../shared/sticky-heights.interact.ts";
 import { readStickyTop, stickyTopSteps } from "../shared/sticky-top.ts";
 import { stickyRange, stickyShift } from "./table.logic.ts";
 
@@ -18,12 +22,20 @@ export const STICKY_MENU_ATTRIBUTE = "data-mdmark-sticky-menu";
 const TIMELINE_SUPPORT =
   "(animation-timeline: view()) and (animation-range: 0% 100%) and (timeline-scope: none)";
 
+/** 集計の行のアニメーションの名前を入れる CSS カスタムプロパティ */
+const FOOT_ANIMATION_VARIABLE = "--mdmark-sticky-foot-animation";
+
+/** 集計の行のアニメーションの名前。中身は同じで、切り替えるとアニメーションが作り直される */
+const FOOT_ANIMATION = "mdmark-table-foot";
+const FOOT_ANIMATION_AGAIN = "mdmark-table-foot-again";
+
 /** 表に入れる CSS カスタムプロパティの名前 */
 const TIMELINE_VARIABLES = [
   "--mdmark-sticky-head-start",
   "--mdmark-sticky-head-max",
   "--mdmark-sticky-foot-max",
   "--mdmark-sticky-foot-end",
+  FOOT_ANIMATION_VARIABLE,
 ] as const;
 const SCRIPT_VARIABLES = [
   "--mdmark-sticky-head-shift",
@@ -167,6 +179,33 @@ const clearVariables = ({
 /** 受け取りの `px` の文字にする */
 const px = (value: number): string => `${String(value)}px`;
 
+/** 集計の行の動ける範囲が前の値から変わるときに、アニメーションの名前を切り替えて作り直す（開始したアニメーションに、変わった範囲を反映しないブラウザがある）。前の値と比べるため、新しい範囲を入れる前に呼ぶ */
+const restartFootAnimation = ({
+  table,
+  footMax,
+  footEnd,
+}: {
+  table: HTMLTableElement;
+  footMax: string;
+  footEnd: string;
+}): void => {
+  const { style } = table;
+  if (
+    style.getPropertyValue("--mdmark-sticky-foot-max") === footMax &&
+    style.getPropertyValue("--mdmark-sticky-foot-end") === footEnd
+  ) {
+    return;
+  }
+  // 外側の表の値を受け継ぐ計算値ではなく、この表に入れた名前から決める
+  const isFirst =
+    style.getPropertyValue(FOOT_ANIMATION_VARIABLE) === FOOT_ANIMATION;
+  setVariable({
+    table,
+    name: FOOT_ANIMATION_VARIABLE,
+    value: isFirst ? FOOT_ANIMATION_AGAIN : FOOT_ANIMATION,
+  });
+};
+
 /** `animation-timeline` を持つブラウザで、見出し行と集計の行が動ける範囲を CSS 変数に入れる */
 const updateTimelineRange = function* (
   table: HTMLTableElement,
@@ -199,6 +238,11 @@ const updateTimelineRange = function* (
     value: px(range.headMax),
   });
   if (foot) {
+    restartFootAnimation({
+      table,
+      footMax: px(range.footMax),
+      footEnd: px(range.footEnd),
+    });
     setVariable({
       table,
       name: "--mdmark-sticky-foot-max",
@@ -321,6 +365,36 @@ const unwatchResize = ({
   }
 };
 
+/** Tab キーで表の本文の入力欄へ移ったときに、入力欄を留めた行に隠れない位置までスクロールする。取り除く関数を返却する（Tab キーで入力欄へ移るときに `scroll-margin` を適用しないブラウザがある） */
+const attachFocusReveal = (root: HTMLElement): (() => void) => {
+  let isTabbing = false;
+  const onKeydown = (event: KeyboardEvent): void => {
+    if (event.key !== "Tab") {
+      return;
+    }
+    isTabbing = true;
+    // フォーカスは、このキーの既定の動作で次のタスクより前に移る
+    setTimeout(() => {
+      isTabbing = false;
+    });
+  };
+  const onFocusin = ({ target }: FocusEvent): void => {
+    if (
+      isTabbing &&
+      target instanceof Element &&
+      target.matches("tbody :is(input, select, textarea)")
+    ) {
+      target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  };
+  document.addEventListener("keydown", onKeydown, { capture: true });
+  root.addEventListener("focusin", onFocusin);
+  return () => {
+    document.removeEventListener("keydown", onKeydown, { capture: true });
+    root.removeEventListener("focusin", onFocusin);
+  };
+};
+
 /** `attachStickyRows` の処理を、レイアウトの書き込みと読み取りの工程に区切って返却する。`root` の中の本文の行を持つ全ての表の見出し行をスクロールする場所の上端（`--mdmark-sticky-top`）に、集計の行をその下端に、表がスクロールする場所にかかっている間だけ留める。受け取りと `ResizeObserver` を削除し、属性と CSS 変数を取り除く関数を返却する */
 export const attachStickyRowsSteps = function* (
   root: HTMLElement,
@@ -328,6 +402,7 @@ export const attachStickyRowsSteps = function* (
   /** 表 1 つの留め方を選び、動ける範囲かずらす量を入れる */
   const updateSteps = function* (table: HTMLTableElement): LayoutSteps<void> {
     const mode = yield* chooseMode(table);
+    yield* stickyHeightSteps(table);
     if (mode === "timeline") {
       yield* updateTimelineRange(table);
     } else {
@@ -413,6 +488,7 @@ export const attachStickyRowsSteps = function* (
     }
     onScroll();
   };
+  const detachFocusReveal = attachFocusReveal(root);
   /** 監視・受け取り・属性・CSS 変数を取り除く */
   const detach = (): void => {
     for (const target of observed) {
@@ -421,6 +497,7 @@ export const attachStickyRowsSteps = function* (
     observed.clear();
     window.removeEventListener("scroll", onScroll, { capture: true });
     window.removeEventListener("resize", onResize);
+    detachFocusReveal();
     if (frame !== undefined) {
       cancelAnimationFrame(frame);
     }
@@ -428,6 +505,7 @@ export const attachStickyRowsSteps = function* (
       timelineSubject(table).removeAttribute(STICKY_MODE_ATTRIBUTE);
       menuWrapperOf(table)?.removeAttribute(STICKY_MENU_ATTRIBUTE);
       clearVariables({ table, mode });
+      clearStickyHeights(table);
     }
     modes.clear();
   };

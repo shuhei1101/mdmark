@@ -242,3 +242,4 @@ notes:
     | `attachStickyRowsSteps` | 見出し行・留める・sticky・steps・工程 | `attachStickyRows`（このファイル）・`stickyTopSteps`（`sticky-top.ts`） | 既存を分ける。`attachStickyRows` の計測と CSS 変数の書き込みを工程に区切り、`attachStickyRows` はその処理を最後まで進めるだけにする。留める位置の換算は `stickyTopSteps` を使用する |
     | `attachFocusReveal`（内部の関数。Tab キーで移った入力欄を画面に出す） | Tab・フォーカス・focusin・スクロール・reveal | `attachTableRows` の `onDocumentKeydown`・`onFocusin`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は行を押せない表のセルのみを対象にし、Markdown の表に付かない。Tab キーの判定の重複は 2 か所目のため、共通化しない |
     | CSS 変数 `--mdmark-sticky-foot-animation` | アニメーション・名前・作り直す・animation | `--mdmark-sticky-foot-max`・`--mdmark-sticky-foot-end` | 別に新規作成する。候補は動ける範囲の値で、アニメーションの名前を表さない |
+    | `restartFootAnimation`（内部の関数。動ける範囲が変わる場合に、アニメーションの名前を切り替える） | アニメーション・作り直す・切り替える・restart | `updateTimelineRange`（このファイルの内部の関数） | 別に新規作成する。候補は範囲の計測と書き込みを受け持ち、前の値との比較を持たない。候補がこの関数を使用する |

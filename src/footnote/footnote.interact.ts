@@ -2,6 +2,7 @@ import type { TooltipPlacement } from "../config.ts";
 import { openEnclosing } from "../section/section.interact.ts";
 import { ownedElements, ownsElement } from "../shared/own-scope.interact.ts";
 import { chooseTipSide } from "../shared/placement.logic.ts";
+import { updateStickyHeights } from "../shared/sticky-heights.interact.ts";
 
 // ポインターが番号とツールチップの間を移る間、閉じるのを待つ時間（ミリ秒）
 const CLOSE_DELAY_MS = 150;
@@ -333,6 +334,7 @@ export const attachFootnotes = ({
     }
     // 移る先を囲む閉じたセクション・選ばれていないタブ・閉じた行の詳細を開く
     openEnclosing(target);
+    updateStickyHeights(target);
     target.scrollIntoView({ block: "center" });
     target.focus();
   };
