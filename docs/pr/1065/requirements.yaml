@@ -123,6 +123,12 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-24T01:06:53.969550+00:00'
+  - page: docs/guide/コアコンセプト/図を自動配置して辿る仕組み.md
+    new: false
+    change: Git グラフが適用する `layout` のキーは `color` のみであることと、中へ入る・開閉の操作を持たないことを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T01:11:31.728559+00:00'
 scope_out:
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: 表示と警告の変更は、タグを打つ際に release の作業で PR ごとの行として記載するため
