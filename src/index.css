@@ -2580,6 +2580,44 @@
       }
     }
 
+    /* 折りたたむ表の表のメニューのボタン: 折りたたみの中身に付く上の余白を付けず、見出し行と位置を揃える */
+    details.mdmark-table-details > button.mdmark-table-menu {
+      margin-block: 0;
+    }
+
+    /* はみ出す表: スクロールする要素を狭めて右に 32px の場所を取り（幅は表の幅を決める処理の TABLE_MENU_SPACE と合わせる）、表のメニューのボタンを見出し行の続きとして配置する。行の詳細の中の表には適用しない */
+    .mdmark-table[data-menu-space] {
+      > .mdmark-table-details {
+        width: 100%;
+      }
+
+      > .mdmark-table-scroll:not([hidden]),
+      > .mdmark-table-details > .mdmark-table-scroll:not([hidden]) {
+        justify-self: start;
+        width: calc(100% - 32px);
+        border-start-end-radius: 0;
+      }
+
+      > button.mdmark-table-menu,
+      > .mdmark-table-details > button.mdmark-table-menu {
+        inset-inline-end: var(--mdmark-table-menu-end, 0px);
+        width: 32px;
+        height: var(--mdmark-table-menu-height, 24px);
+        border: 1px solid var(--mdmark-color-border);
+        border-inline-start-width: 0;
+        border-radius: 0 calc(var(--mdmark-radius) * 2) 0 0;
+
+        &:focus-visible {
+          outline-offset: -2px;
+        }
+
+        .mdmark-table-tool-badge {
+          inset-block-start: 1px;
+          inset-inline-end: 1px;
+        }
+      }
+    }
+
     /* 表のメニューのボタンの余白を取る見出しのセル: 列の幅のつまみとボタンの幅だけ右を空け、見出しのボタンと重ねない */
     .mdmark-table thead th.mdmark-th-menu-space {
       padding-inline-end: calc(48px + 0.5rem);

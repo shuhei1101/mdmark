@@ -3749,6 +3749,7 @@ test("test_attach_tables_when_menu_space_moved", async () => {
   // 準備
   const { attachTables } = await loadTables();
   const { root } = createRoot(menuTable(["columns"]));
+  setRootWidth({ root, width: 900 });
   detachers.push(attachTables({ root }));
   const spaced = (): number[] =>
     [...root.querySelectorAll<HTMLElement>("thead th")].flatMap(
@@ -6220,7 +6221,7 @@ test("test_restore_table_state_steps_when_operated_after", async () => {
     columns: keyedColumns,
     onStateChange,
   });
-  setRootWidth({ root, width: 200 });
+  setRootWidth({ root, width: 240 });
   await nextFrames();
   await nextFrames();
   runSteps(

@@ -2128,7 +2128,7 @@ test("test_attach_auto_column_widths_when_menu_column_narrow", async () => {
     // 準備
     const { headCells, attached, spaced, padding, heads } = await attachMenu({
       markdown,
-      width: ({ heads: widths }) => sumOf(widths) - 5,
+      width: ({ heads: widths, padding: space }) => sumOf(widths) + space - 5,
     });
     const [first, middle, last] = headCells.map((cell) => defined(cell));
     if (!first || !middle || !last) {
