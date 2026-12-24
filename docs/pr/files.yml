@@ -6274,3 +6274,9 @@ files:
   tags:
   - topic:pr
   - pr:1079
+- path: 1083/README.md
+  name: 'PR #1083 目次と概要'
+  description: 'PR #1083「画面設計 3 件の長い値の扱い（`overflow`）に、上限が無い値の区分・テストの文字数・全文の参照方法を記載する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1083
