@@ -4,6 +4,7 @@ title: ライブラリ本体 / 表 / table-width.interact.ts
 lead: 表を描いた直後と表の見える幅が変わったときに、列ごとの中身の幅を測り、部品設計『表』の注記「列の幅」のとおりに列の幅を決めて入れる。
 test_files:
   - tests/unit/src/table/table-width.interact.browser.test.ts
+  - tests/unit/src/table/table-width.interact.scrollbar.browser.test.ts
 constants:
   - name: MEASURE_ROWS
     title: 列の幅を測る行の数
@@ -377,38 +378,38 @@ functions:
       - name: test_attach_auto_column_widths_when_filled
         case: 正常
         summary: 収めた表の列の幅を、縦のスクロールバーを除いた幅に収める
-        condition: 幅 600px・高さ 240px の `data-fill` を持つ `mdmark-table` の、全角 120 文字の列を持つ 2 列・20 行の表に付ける
+        condition: 幅 600px・高さ 240px の `data-fill` を持つ `mdmark-table` の、全角 40 文字の列と全角 120 文字の列を持つ 20 行の表に付ける
         mock: なし
         expected: 包む要素の `scrollHeight` が `clientHeight` より大きく、`scrollWidth` が `clientWidth` と同じ
-        notes: '`src/index.css` と `::-webkit-scrollbar { width: 15px }` を適用する'
+        notes: '`src/index.css` を適用し、幅を占めるスクロールバーを表示するプロジェクト `unit-browser-scrollbar` で実行する'
       - name: test_attach_auto_column_widths_when_filled_height_changed
         case: 正常
         summary: 要素の高さの変化でスクロールバーの有無が変わると、列の幅を決め直す
         condition: '`test_attach_auto_column_widths_when_filled` の表で、要素の高さを 4000px に変えて 2 フレーム待ち、240px に戻して 2 フレーム待つ。比べる表として、`data-fill` を持たない同じ幅の表にも付ける'
         mock: なし
         expected: 4000px では、縦のスクロールバーが無く、列ごとの `offsetWidth` が比べる表と同じ。240px に戻した後は、変える前と同じ
-        notes: '`src/index.css` と `::-webkit-scrollbar { width: 15px }` を適用する'
+        notes: '`src/index.css` を適用し、幅を占めるスクロールバーを表示するプロジェクト `unit-browser-scrollbar` で実行する'
       - name: test_attach_auto_column_widths_when_filled_at_boundary
         case: 正常
         summary: スクロールバーの無い幅で行が収まる境目では、スクロールバーを出さない幅に決めて往復しない
         condition: '`data-fill` を持たない幅 600px の表に付けて、表の高さと列ごとの `offsetWidth` を記録する。同じ行の `data-fill` を持つ `mdmark-table` の高さを、包む要素の高さが記録した表の高さと一致する値にし、4000px から変えた場合と 240px から変えた場合の後に、列の幅を 5 フレーム記録する'
         mock: なし
         expected: どちらも縦のスクロールバーが無く、列ごとの `offsetWidth` が記録した値と同じ。通知を受けた後の 5 フレームで、列の幅が変わらない
-        notes: '`src/index.css` と `::-webkit-scrollbar { width: 15px }` を適用する'
+        notes: '`src/index.css` を適用し、幅を占めるスクロールバーを表示するプロジェクト `unit-browser-scrollbar` で実行する'
       - name: test_attach_auto_column_widths_when_filled_resized
         case: 正常
         summary: つまみのドラッグ中は、行の高さが変わってもほかの列の幅を変えない
         condition: '`test_attach_auto_column_widths_when_filled` の表で、`menuSpaceFixed` が `true` を返却する間に、1 列目を `is-resized` にして幅を 80px に狭め、2 フレーム待つ'
         mock: '`menuSpaceFixed` を `true` を返却する関数にする'
         expected: 2 列目の `--mdmark-auto-width` が、狭める前と同じ
-        notes: '`src/index.css` と `::-webkit-scrollbar { width: 15px }` を適用する'
+        notes: '`src/index.css` を適用し、幅を占めるスクロールバーを表示するプロジェクト `unit-browser-scrollbar` で実行する'
       - name: test_attach_auto_column_widths_when_many_filled
         case: 正常
         summary: 多数の収めた表の高さが同時に変わっても、レイアウトの計算の回数を同じにする
         condition: '`test_attach_auto_column_widths_when_filled` の表を 2 個並べた場合と 6 個並べた場合に付け、通知を待った後に、全ての要素の高さを同時に 4000px に変えて通知を待つ。CDP の `Performance.getMetrics` の `LayoutCount` を、高さを変える前と待った後で取得する'
         mock: なし
         expected: 増えた回数が 2 個と 6 個で同じ
-        notes: '`src/index.css` と `::-webkit-scrollbar { width: 15px }` を適用する'
+        notes: '`src/index.css` を適用し、幅を占めるスクロールバーを表示するプロジェクト `unit-browser-scrollbar` で実行する'
   - name: cellOfColumn
     title: 元の列の位置のセルを返却する
     container: src/table/table-width.interact.ts

@@ -4,6 +4,7 @@ title: ライブラリ本体 / 表 / table-fill.interact.ts
 lead: 要素の高さに収めた表の、縦のはみ出しの判定・スクロールバーの幅・縮めても残す高さ・先頭へ戻す処理を受け持ち、`fill` を指定した表のスクロールを変える際に参照する。
 test_files:
   - tests/unit/src/table/table-fill.interact.browser.test.ts
+  - tests/unit/src/table/table-fill.interact.scrollbar.browser.test.ts
 constants:
   - name: FILL_SCROLLER_SELECTOR
     title: 要素の高さに収めた表を包む要素のセレクター
@@ -96,14 +97,14 @@ functions:
       - name: test_fill_scrollbar_width
         case: 正常
         summary: 縦のスクロールバーがある場合のみ、その幅を返却する
-        condition: '高さ 240px の `data-fill` を持つ `mdmark-table` の、本文 20 行の表と本文 2 行の表で呼ぶ。スクロールバーに幅を持たせるため、`::-webkit-scrollbar { width: 15px }` を適用する'
-        mock: なし（ブラウザ。`src/index.css` を適用する）
+        condition: '高さ 240px の `data-fill` を持つ `mdmark-table` の、本文 20 行の表と本文 2 行の表で呼ぶ'
+        mock: なし（幅を占めるスクロールバーを表示したブラウザ。`src/index.css` を適用する）
         expected: 20 行は `15`、2 行は `0`
       - name: test_fill_scrollbar_width_when_not_filled
         case: 正常
         summary: 収めない表は 0 にする
-        condition: '`data-fill` を持たない `mdmark-table` に本文 20 行の表を描き、包む要素に `height: 100px` と `::-webkit-scrollbar { width: 15px }` を適用して呼ぶ'
-        mock: なし（ブラウザ。`src/index.css` を適用する）
+        condition: '`data-fill` を持たない `mdmark-table` に本文 20 行の表を描き、包む要素に `height: 100px` を指定して呼ぶ'
+        mock: なし（幅を占めるスクロールバーを表示したブラウザ。`src/index.css` を適用する）
         expected: '`0`'
   - name: fillMinHeightSteps
     title: 縮めても残す高さを入れる処理
@@ -226,6 +227,10 @@ notes:
     | `fillMinHeightSteps`・CSS 変数 `--mdmark-table-fill-min` | 高さ・height・min・見出し行 | `stickyHeightSteps`・`--mdmark-table-head-height`（`sticky-heights.interact.ts`） | 別に新規作成する。候補は見出し行の高さを表に入れる処理で、本文の行の高さを持たず、表に入れた変数は包む要素から参照できない |
     | `clearFillMinHeight` | 取り除く・clear・CSS 変数 | `clearStickyHeights`（`sticky-heights.interact.ts`） | 別に新規作成する。候補は表に入れた高さの変数を対象にし、包む要素に入れた変数の名前を参照しない |
     | `resetFillScroll` | 先頭・scrollTop・戻す・reset | `resetPage`（`table.interact.ts` の内部の関数）・`back-to-top.interact.ts` | 別に新規作成する。`resetPage` は 1 ページ目へ戻す処理で、`back-to-top.interact.ts` は文書の先頭へ戻すボタンを受け持つ |
+  スクロールバーを表示する単体テスト: |-
+    Playwright は、既定では Chromium のスクロールバーを隠して起動する（`--hide-scrollbars`）。
+    隠した状態では、CSS の `::-webkit-scrollbar` で幅を指定しても、スクロールバーは幅を占めない。
+    幅を占めるスクロールバーが要るテストは、名前が `*.scrollbar.browser.test.ts` のファイルに配置し、`--hide-scrollbars` を除いて起動する Vitest のプロジェクト `unit-browser-scrollbar` で実行する。
 tags:
   - name: topic:テーブル
     main: true

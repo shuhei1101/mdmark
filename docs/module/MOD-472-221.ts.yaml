@@ -46,6 +46,8 @@ functions:
 
       `isFillScroller` が真の留める要素は、付けた時点から大きさを監視する。
       要素の高さのみが変わり、表の大きさが変わらない場合にも、`self` にするかを再判定するため。
+      表の囲み（`.mdmark-table`）の親の要素も、付けた時点から監視する。
+      行の追加の入力行を開いた場合など、表を縮めても収まらなくなると、この要素がスクロールする場所になる。通知の途中で監視を始めると、最初の通知が次のフレームに残り、ブラウザが `ResizeObserver loop` の `error` イベントを送信するため。
 
       留め方によらず、全ての表で `fillMinHeightSteps` と `stickyHeightSteps` を進め、縮めても残す高さ（要素の高さに収めた表のみ）を入れ、見出し行と集計の行の高さを CSS 変数に入れる（付けたときと、`ResizeObserver` の通知のたび）。
 
@@ -168,13 +170,15 @@ functions:
       | --- | --- | --- |
       | 1 | 読み取り | `overflowsFill` で `self` にするかを判定し、スクロールする場所と、`view-timeline` が従う要素を求める |
       | 2 | 書き込み | 留め方の属性を付け、留め方が変わった表は前の CSS 変数を取り除く |
-      | 3 | 書き込みと読み取りの工程の並び | 全ての表で、`stickyHeightSteps` で見出し行と集計の行の高さを、`fillMinHeightSteps` で縮めても残す高さを入れる。`self` の表は、この工程で終える。`script` の表のみ、続けて `stickyTopSteps` で留める位置を px に換算する |
+      | 3 | 書き込みと読み取りの工程の並び | 全ての表で、`fillMinHeightSteps` で縮めても残す高さを入れた後に、`stickyHeightSteps` で見出し行と集計の行の高さを入れる。`self` の表は、この工程で終える。`script` の表のみ、続けて `stickyTopSteps` で留める位置を px に換算する |
       | 4 | 読み取り | 見出し行・本文・集計の行の位置と、`script` の表はスクロールする場所の上端と下端 |
       | 5 | 書き込み | 留め方ごとの CSS 変数を入れる。`timeline` の表で集計の行の動ける範囲が変わった場合は、アニメーションの名前も切り替える |
 
+      3 の順は入れ替えない。`stickyTopSteps` は、呼ぶ側の書き込みの工程で計測用の要素を配置するため、読み取りの工程で終わる `fillMinHeightSteps`（収めない表）を直前に配置すると、レイアウトの計算の回数が表の数に比例する。
+
       工程の途中で例外が起きた場合は、表とスクロールする場所の要素の監視を止め、付けた属性と CSS 変数を取り除いてから例外を投げる。
 
-      表・スクロールする場所の要素・`isFillScroller` が真の留める要素の大きさは、`watchResize` の `sticky` で監視する。`root` ごとに 1 つの `update` を全ての要素に付け、`root` の中の全ての表の処理を、表ごとに 1 つの処理として返却する（1 つの表の再計算が例外を投げても、同じ `root` のほかの表を続ける）。別の `root` の処理ともまとめて進めるため、付けた直後の通知でも、レイアウトの計算の回数を要素の数に比例させない。取り除く関数は、`watchResize` の戻り値の関数で監視を止める。
+      表・スクロールする場所の要素・`isFillScroller` が真の留める要素とその表の囲みの親の要素の大きさは、`watchResize` の `sticky` で監視する。`root` ごとに 1 つの `update` を全ての要素に付け、`root` の中の全ての表の処理を、表ごとに 1 つの処理として返却する（1 つの表の再計算が例外を投げても、同じ `root` のほかの表を続ける）。別の `root` の処理ともまとめて進めるため、付けた直後の通知でも、レイアウトの計算の回数を要素の数に比例させない。取り除く関数は、`watchResize` の戻り値の関数で監視を止める。
       スクロールでは、`script` の全ての表の 4 と 5 をまとめて進める。
     side_effects: 留める要素の属性と表の CSS 変数を書き換え、`window` の `scroll`・`resize`、`document` の `keydown`、`root` の `focusin` を受け取る
     args:
@@ -249,6 +253,13 @@ functions:
         condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の本文 20 行の表に付け、戻り値の関数を呼ぶ
         mock: なし（ブラウザ）
         expected: 呼ぶ前は、包む要素が `data-mdmark-sticky` と `--mdmark-table-fill-min` を持つ。呼んだ後は、どちらも持たない
+        notes: '`src/index.css` を適用する'
+      - name: test_attach_sticky_rows_steps_when_filled_area_overflows
+        case: 正常
+        summary: 表を縮めても収まらなくなっても、通知を次のフレームに残さない
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の本文 20 行の表に付け、2 フレーム待つ。表の囲みの末尾に幅 100px・高さ 600px の要素を追加して、3 フレーム待つ
+        mock: '`window` の `error` イベントを記録する'
+        expected: 要素の中の `div.mdmark` が縦にはみ出し、`error` イベントが届かない
         notes: '`src/index.css` を適用する'
     callees:
       - MOD-472-371#functions[stickyTopSteps]
