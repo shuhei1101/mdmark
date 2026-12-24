@@ -772,6 +772,18 @@ test("test_error_when_data_invalid", async () => {
       spec: { columns: columns(), rows: rows(), features: { total: {} } },
       name: "features.total",
     },
+    {
+      spec: { columns: columns(), rows: rows(), features: { rowpress: false } },
+      name: "features.rowpress",
+    },
+    {
+      spec: {
+        columns: columns(),
+        rows: rows(),
+        features: { rowpress: { enabled: "false" } },
+      },
+      name: "features.rowpress.enabled",
+    },
   ];
   for (const { spec, name } of invalid) {
     const element = await placeTable();
@@ -4445,4 +4457,617 @@ test("test_normal_when_closed_table_opened", async () => {
   } finally {
     await page.viewport(original.width, original.height);
   }
+});
+
+/** 行を押せない表にする機能 */
+const unpressable = (extra: MdmarkTableFeatures = {}): MdmarkTableFeatures =>
+  features({ rowpress: { enabled: false }, ...extra });
+
+/** `tabindex="0"` の本文の行とセル */
+const focusTargets = (element: Element): Element[] => [
+  ...element.querySelectorAll('tbody :is(tr, td, th)[tabindex="0"]'),
+];
+
+/** `<mdmark-table>` の前か後ろに、押せるボタンを配置する */
+const placeButton = ({
+  element,
+  place,
+}: {
+  element: Element;
+  place: "before" | "after";
+}): HTMLButtonElement => {
+  const button = document.createElement("button");
+  button.textContent = "表の外";
+  element[place](button);
+  return button;
+};
+
+// features.rowpress の enabled を false にすると、押せる見た目とフォーカスが無く、行の押下を送信しない表を描き、除くと押せる表に戻す（正常系（行を押せない表を描く））
+test("test_normal_when_rows_not_pressable", async () => {
+  // 準備
+  const specs = [unpressable(), features({ rowpress: {} }), features()];
+  const tables: Array<{ element: TableElement; clicks: string[] }> = [];
+  for (const spec of specs) {
+    const element = await placeTable();
+    const clicks: string[] = [];
+    element.addEventListener("mdmark-row-click", (event) => {
+      clicks.push(event.detail.key);
+    });
+    // 実行
+    await assign({
+      element,
+      spec: { columns: columns(), rows: shortRows(), features: spec },
+    });
+    tables.push({ element, clicks });
+  }
+  const first = defined(tables[0]);
+  const { element } = first;
+  // 検証: 行とセルは、押せる行の class・フォーカス・役割を持たない
+  expect(
+    element.querySelectorAll(
+      "tbody :is([tabindex], [aria-readonly], .mdmark-row-pressable)",
+    ),
+  ).toHaveLength(0);
+  expect(
+    find({
+      type: HTMLTableElement,
+      root: element,
+      selector: "table",
+    }).hasAttribute("role"),
+  ).toBe(false);
+  // 実行・検証: ポインターを乗せて押しても、外観が変わらず、送信しない
+  const cell = cellOf({ element, rowKey: "R3", columnKey: "owner" });
+  const background = () => getComputedStyle(cell).backgroundColor;
+  const idle = background();
+  await userEvent.hover(cell);
+  await nextFrames();
+  expect(cell.matches(":hover")).toBe(true);
+  expect(background()).toBe(idle);
+  expect(getComputedStyle(cell).cursor).not.toBe("pointer");
+  await userEvent.click(cell);
+  expect(first.clicks).toEqual([]);
+  // 実行・検証: 並べ替えとテーブル設定は使用できる
+  find({
+    type: HTMLButtonElement,
+    root: headOf({ element, key: "updated" }),
+    selector: ".mdmark-sort",
+  }).click();
+  expect(shownKeys(element)).toEqual(["R2", "R5", "R1", "R3", "R4"]);
+  openSettings(element)({
+    column: 3,
+    selector: ".mdmark-table-settings-eye",
+  }).click();
+  expect(shownColumnKeys(element)).toEqual(["title", "state", "owner"]);
+  // 検証: rowpress を {} にした表と省いた表は、行を押せる
+  for (const { element: pressable, clicks } of tables.slice(1)) {
+    expect(focusTargets(pressable)).toEqual([bodyRows(pressable)[0]]);
+    cellOf({ element: pressable, rowKey: "R3", columnKey: "owner" }).click();
+    expect(clicks).toEqual(["R3"]);
+  }
+  // 実行・検証: rowpress の無い値に代入し直すと、行を押せる表になる
+  await assign({ element, spec: { features: features() } });
+  expect(focusTargets(element)).toHaveLength(1);
+  expect(focusTargets(element)[0]?.tagName).toBe("TR");
+  cellOf({ element, rowKey: "R3", columnKey: "owner" }).click();
+  expect(first.clicks).toEqual(["R3"]);
+});
+
+// 行を押せない表で、編集できるセルをポインターとキーボードの両方で編集し、フォーカスを編集したセルへ戻す（正常系（行を押せない表のセルを編集する））
+test("test_normal_when_cell_edited_in_unpressable_rows", async () => {
+  // 準備
+  const element = await placeTable();
+  placeButton({ element, place: "before" });
+  const after = placeButton({ element, place: "after" });
+  await assign({
+    element,
+    spec: {
+      columns: columns({
+        state: { editable: true },
+        owner: { editable: true },
+      }),
+      rows: shortRows().map((row) =>
+        row.key === "R3" ? { ...row, editable: false } : row,
+      ),
+      features: unpressable(),
+    },
+  });
+  const edits: MdmarkTableCellEditDetail[] = [];
+  const clicks = vi.fn();
+  element.addEventListener("mdmark-cell-edit", (event) => {
+    edits.push(event.detail);
+  });
+  element.addEventListener("mdmark-row-click", clicks);
+  const cell = (place: { rowKey: string; columnKey: string }) =>
+    cellOf({ element, ...place });
+  /** フォーカスを持つセルと、本文で Tab の対象の 1 つのセルが、どちらも指定のセルであることを確認する */
+  const expectFocused = (target: Element): void => {
+    expect(document.activeElement).toBe(target);
+    expect(focusTargets(element)).toEqual([target]);
+    expect(focusTargets(element)[0]).toBe(target);
+  };
+  const inputIn = (target: Element): HTMLInputElement =>
+    find({ type: HTMLInputElement, root: target, selector: "input" });
+  // 検証: 表の役割と、編集できないセルの aria-readonly
+  expect(
+    find({
+      type: HTMLTableElement,
+      root: element,
+      selector: "table",
+    }).getAttribute("role"),
+  ).toBe("grid");
+  for (const row of ["R1", "R2", "R3", "R4", "R5"]) {
+    for (const column of ["title", "state", "owner", "updated"]) {
+      const editable = row !== "R3" && ["state", "owner"].includes(column);
+      const target = cell({ rowKey: row, columnKey: column });
+      expect(target.getAttribute("aria-readonly"), `${row} ${column}`).toBe(
+        editable ? null : "true",
+      );
+      expect(target.hasAttribute("tabindex"), `${row} ${column}`).toBe(
+        editable,
+      );
+    }
+  }
+  expect(focusTargets(element)).toHaveLength(1);
+  // 実行: 1 行目の担当のセルを押し、値を変えて Enter を押す
+  await userEvent.click(cell({ rowKey: "R1", columnKey: "owner" }));
+  expect(document.activeElement).toBe(
+    inputIn(cell({ rowKey: "R1", columnKey: "owner" })),
+  );
+  await userEvent.fill(
+    inputIn(cell({ rowKey: "R1", columnKey: "owner" })),
+    "田中",
+  );
+  await userEvent.keyboard("{Enter}");
+  // 検証
+  expect(edits).toEqual([
+    { key: "R1", column: "owner", oldValue: "佐藤", value: "田中" },
+  ]);
+  expectFocused(cell({ rowKey: "R1", columnKey: "owner" }));
+  const { outlineStyle, outlineWidth } = getComputedStyle(
+    cell({ rowKey: "R1", columnKey: "owner" }),
+  );
+  expect({ outlineStyle, outlineWidth }).toEqual({
+    outlineStyle: "solid",
+    outlineWidth: "2px",
+  });
+  // 実行・検証: ↓ は編集できない 3 行目を越え、末尾では動かない
+  for (const row of ["R2", "R4", "R5", "R5"]) {
+    await userEvent.keyboard("{ArrowDown}");
+    expectFocused(cell({ rowKey: row, columnKey: "owner" }));
+  }
+  await userEvent.keyboard("{ArrowUp}");
+  // 実行・検証: F2 で編集を始め、Esc で前の値のまま戻る
+  await userEvent.keyboard("{F2}");
+  const input = inputIn(cell({ rowKey: "R4", columnKey: "owner" }));
+  expect(document.activeElement).toBe(input);
+  expect(input.getAttribute("aria-label")).toBe("担当（4 行目）を編集する");
+  await userEvent.fill(input, "高橋");
+  await userEvent.keyboard("{Escape}");
+  expect(cell({ rowKey: "R4", columnKey: "owner" }).textContent).toBe("田中");
+  expect(edits).toHaveLength(1);
+  expectFocused(cell({ rowKey: "R4", columnKey: "owner" }));
+  // 実行・検証: Enter でも編集を始める
+  await userEvent.keyboard("{Enter}");
+  expect(
+    inputIn(cell({ rowKey: "R4", columnKey: "owner" })).getAttribute(
+      "aria-label",
+    ),
+  ).toBe("担当（4 行目）を編集する");
+  await userEvent.keyboard("{Escape}");
+  // 実行・検証: 行と表の端へ移る
+  for (const [key, row, column] of [
+    ["{ArrowLeft}", "R4", "state"],
+    ["{ArrowLeft}", "R4", "state"],
+    ["{End}", "R4", "owner"],
+    ["{Home}", "R4", "state"],
+    ["{Control>}{End}{/Control}", "R5", "owner"],
+    ["{Control>}{Home}{/Control}", "R1", "state"],
+  ] as const) {
+    await userEvent.keyboard(key);
+    expectFocused(cell({ rowKey: row, columnKey: column }));
+  }
+  // 実行・検証: Tab を押すと、ほかの編集できるセルに止まらない
+  await userEvent.tab();
+  expect(document.activeElement?.closest("tbody") ?? null).toBeNull();
+  // 実行・検証: 編集中にほかの要素を押すと確定し、フォーカスは押した要素に残る
+  await userEvent.click(cell({ rowKey: "R2", columnKey: "owner" }));
+  await userEvent.fill(
+    inputIn(cell({ rowKey: "R2", columnKey: "owner" })),
+    "伊藤",
+  );
+  await userEvent.click(after);
+  expect(edits.slice(1)).toEqual([
+    { key: "R2", column: "owner", oldValue: "鈴木", value: "伊藤" },
+  ]);
+  expect(document.activeElement).toBe(after);
+  expect(clicks).not.toHaveBeenCalled();
+});
+
+// tabindex="0" のセルが絞り込み・ページの移動・列の非表示・要素の幅で隠れると、表示している最初の編集できるセルへ替える（正常系（行を押せない表でフォーカスの対象のセルが隠れる））
+test("test_normal_when_focus_cell_hidden_in_unpressable_rows", async () => {
+  // 準備
+  const element = await placePagedTable();
+  await assign({
+    element,
+    spec: {
+      columns: columns({
+        state: { editable: true },
+        owner: {
+          editable: true,
+          hideMaxWidth: 500,
+          filter: { type: "text" },
+        },
+      }),
+      rows: shortRows(),
+      features: unpressable(),
+      pageSize: 3,
+    },
+  });
+  await nextFrames();
+  const cell = (place: { rowKey: string; columnKey: string }) =>
+    cellOf({ element, ...place });
+  const expectTarget = async (target: Element): Promise<void> => {
+    await vi.waitFor(() => {
+      expect(focusTargets(element)).toHaveLength(1);
+      expect(focusTargets(element)[0]).toBe(target);
+    });
+  };
+  /** 開いているドロワーの状態の候補を押す */
+  const toggleState = (value: string): void => {
+    find({
+      type: HTMLInputElement,
+      root: openedDrawer(element),
+      selector: `input[type=checkbox][value="${value}"]`,
+    }).click();
+  };
+  // 実行・検証: 1 行目の担当のセルから、1 行目が残らない値で絞り込む
+  cell({ rowKey: "R1", columnKey: "state" }).focus();
+  await userEvent.keyboard("{ArrowRight}");
+  await expectTarget(cell({ rowKey: "R1", columnKey: "owner" }));
+  openFilter({ element, key: "state" });
+  toggleState("進行中");
+  await expectTarget(cell({ rowKey: "R2", columnKey: "state" }));
+  // 実行・検証: 絞り込みを解除し、次へを押す
+  toggleState("進行中");
+  closePanels();
+  pagerButton({ element, action: "next" }).click();
+  await expectTarget(cell({ rowKey: "R4", columnKey: "state" }));
+  // 実行・検証: 担当のセルへ移し、テーブル設定で担当を隠す
+  cell({ rowKey: "R4", columnKey: "state" }).focus();
+  await userEvent.keyboard("{ArrowRight}");
+  await expectTarget(cell({ rowKey: "R4", columnKey: "owner" }));
+  const eye = openSettings(element)({
+    column: 2,
+    selector: ".mdmark-table-settings-eye",
+  });
+  eye.click();
+  await expectTarget(cell({ rowKey: "R4", columnKey: "state" }));
+  // 実行・検証: 隠した列へは → で移らない
+  cell({ rowKey: "R4", columnKey: "state" }).focus();
+  await userEvent.keyboard("{ArrowRight}");
+  expect(document.activeElement).toBe(
+    cell({ rowKey: "R4", columnKey: "state" }),
+  );
+  // 実行・検証: 担当を戻してフォーカスを移し、要素の幅で隠す
+  eye.click();
+  closePanels();
+  cell({ rowKey: "R4", columnKey: "state" }).focus();
+  await userEvent.keyboard("{ArrowRight}");
+  expect(document.activeElement).toBe(
+    cell({ rowKey: "R4", columnKey: "owner" }),
+  );
+  element.style.width = "400px";
+  await expectTarget(cell({ rowKey: "R4", columnKey: "state" }));
+  expect(document.activeElement).toBe(
+    cell({ rowKey: "R4", columnKey: "state" }),
+  );
+  await userEvent.keyboard("{ArrowRight}");
+  expect(document.activeElement).toBe(
+    cell({ rowKey: "R4", columnKey: "state" }),
+  );
+  // 実行・検証: どの行も残らない絞り込みでは、本文に Tab の対象が無く、解除すると 1 つに戻る
+  element.style.width = `${String(TABLE_WIDTH)}px`;
+  await vi.waitFor(() => {
+    expect(visibleColumnKeys(element)).toContain("owner");
+  });
+  const filter = find({
+    type: HTMLInputElement,
+    root: openFilter({ element, key: "owner" }),
+    selector: "input:not([type=checkbox])",
+  });
+  await userEvent.fill(filter, "無い担当");
+  await vi.waitFor(() => {
+    expect(shownKeys(element)).toEqual([]);
+    expect(focusTargets(element)).toHaveLength(0);
+  });
+  await userEvent.clear(filter);
+  await vi.waitFor(() => {
+    expect(focusTargets(element)).toHaveLength(1);
+  });
+});
+
+/** `R1`〜`R{count}` の行（タイトルは 20 文字未満） */
+const numberedRows = (count: number): MdmarkTableRow[] =>
+  Array.from({ length: count }, (...[, index]) => ({
+    key: `R${String(index + 1)}`,
+    values: {
+      title: `タスク${String(index + 1)}`,
+      state: "進行中",
+      owner: "佐藤",
+      updated: "2026-11-20",
+    },
+  }));
+
+// 行を押せない表の focusRow は、フォーカスを移さずに行のページへ移って画面に出し、続く Tab で入るセルをその行か最も近い行にする（正常系（行を押せない表の行を画面に出す））
+test("test_normal_when_unpressable_row_revealed", async () => {
+  // 準備
+  const element = await placePagedTable();
+  element.style.height = "120px";
+  element.style.overflow = "auto";
+  const button = placeButton({ element, place: "before" });
+  const lockedRows = (...locked: string[]): MdmarkTableRow[] =>
+    numberedRows(8).map((row) =>
+      locked.includes(row.key) ? { ...row, editable: false } : row,
+    );
+  await assign({
+    element,
+    spec: {
+      columns: columns({ owner: { editable: true } }),
+      rows: lockedRows("R7", "R8"),
+      features: unpressable(),
+      pageSize: 4,
+    },
+  });
+  const states = recordStates(element);
+  button.focus();
+  const expectInView = (key: string): void => {
+    const box = element.getBoundingClientRect();
+    const rect = defined(
+      bodyRows(element).find((row) => row.dataset["key"] === key),
+    ).getBoundingClientRect();
+    expect(rect.height, key).toBeGreaterThan(0);
+    expect(rect.top, key).toBeGreaterThanOrEqual(box.top - 1);
+    expect(rect.bottom, key).toBeLessThanOrEqual(box.bottom + 1);
+  };
+  const expectTarget = (key: string): void => {
+    expect(focusTargets(element)).toHaveLength(1);
+    expect(focusTargets(element)[0]).toBe(
+      cellOf({ element, rowKey: key, columnKey: "owner" }),
+    );
+  };
+  const reveal = async (key: string): Promise<void> => {
+    element.focusRow(key);
+    await nextFrames();
+  };
+  // 実行・検証: 別のページの行
+  await reveal("R6");
+  expect(pagerText(element).page).toBe("2 / 2");
+  expectInView("R6");
+  expectTarget("R6");
+  expect(states.map((state) => state.page)).toEqual([2]);
+  expect(document.activeElement).toBe(button);
+  // 実行・検証: 編集できない行は、後の行に編集できるセルが無ければ、前で最も近い行のセルにする
+  await reveal("R8");
+  expectInView("R8");
+  expectTarget("R6");
+  expect(states).toHaveLength(1);
+  // 実行・検証: 無いキーは何も変えない
+  const scroll = { page: window.scrollY, element: element.scrollTop };
+  await reveal("X");
+  expect(pagerText(element).page).toBe("2 / 2");
+  expect({ page: window.scrollY, element: element.scrollTop }).toEqual(scroll);
+  expectTarget("R6");
+  expect(document.activeElement).toBe(button);
+  // 実行・検証: 後の行に編集できるセルがあれば、そのセルにする
+  await assign({ element, spec: { rows: lockedRows("R7") } });
+  await reveal("R7");
+  expectInView("R7");
+  expectTarget("R8");
+  // 実行・検証: 編集できる列を持たない表でも、行が画面に入る
+  await assign({
+    element,
+    spec: { columns: columns(), rows: numberedRows(8) },
+  });
+  await reveal("R6");
+  expectInView("R6");
+  expect(focusTargets(element)).toHaveLength(0);
+  expect(document.activeElement).toBe(button);
+});
+
+// 行を押せない表で矢印キーと focusRow で移った先を、留めた見出し行とピン止めの列に隠さない（正常系（行を押せない表で留めた行と列に隠さずにフォーカスを移す））
+test("test_normal_when_unpressable_focus_clear_of_sticky", async () => {
+  const original = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(1280, 800);
+  try {
+    // 準備: 縦に長い表
+    const element = await placePagedTable();
+    element.style.setProperty("--mdmark-sticky-top", "48px");
+    await assign({
+      element,
+      spec: {
+        columns: columns({ owner: { editable: true } }),
+        rows: numberedRows(60),
+        features: unpressable(),
+      },
+    });
+    await nextFrames();
+    /** 要素が、留めた見出し行の下端から画面の下端までの間に見えていることを確認する */
+    const expectClear = async (target: Element): Promise<void> => {
+      await nextFrames();
+      const rect = target.getBoundingClientRect();
+      const label = target.closest("tr")?.dataset["key"] ?? "";
+      const head = headOf({ element, key: "owner" }).getBoundingClientRect();
+      expect(rect.top, label).toBeGreaterThanOrEqual(head.bottom - 1);
+      expect(rect.bottom, label).toBeLessThanOrEqual(
+        document.documentElement.clientHeight + 1,
+      );
+    };
+    const cell = (rowKey: string) =>
+      cellOf({ element, rowKey, columnKey: "owner" });
+    // 実行・検証: ↓ を 35 回、↑ を 30 回押す
+    cell("R1").focus();
+    for (const { key, rows: moved } of [
+      {
+        key: "{ArrowDown}",
+        rows: Array.from({ length: 35 }, (...[, index]) => index + 2),
+      },
+      {
+        key: "{ArrowUp}",
+        rows: Array.from({ length: 30 }, (...[, index]) => 35 - index),
+      },
+    ]) {
+      for (const row of moved) {
+        await userEvent.keyboard(key);
+        expect(document.activeElement).toBe(cell(`R${String(row)}`));
+        await expectClear(cell(`R${String(row)}`));
+      }
+    }
+    // 実行・検証: ページの末尾から focusRow で 10 行目を出す
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await nextFrames();
+    element.focusRow("R10");
+    const tenth = defined(
+      bodyRows(element).find((row) => row.dataset["key"] === "R10"),
+    );
+    await expectClear(tenth);
+    element.parentElement?.remove();
+    // 準備: ピン止めの列 1 つと編集できる列 6 つの表
+    const wide = await placeTable();
+    const keys = ["c1", "c2", "c3", "c4", "c5", "c6", "c7"];
+    await assign({
+      element: wide,
+      spec: {
+        columns: keys.map((...[key, index]) => ({
+          key,
+          title: `列 ${String(index + 1)}`,
+          ...(index === 0
+            ? { pinned: true, width: { min: 13 } }
+            : { editable: true, width: { min: 9 } }),
+        })),
+        rows: [
+          {
+            key: "R1",
+            values: Object.fromEntries(keys.map((key) => [key, "値"])),
+          },
+        ],
+        features: { rowpress: { enabled: false } },
+      },
+    });
+    const wideCell = (columnKey: string) =>
+      cellOf({ element: wide, rowKey: "R1", columnKey });
+    const editable = keys.slice(1);
+    for (const width of [500, 260]) {
+      wide.style.width = `${String(width)}px`;
+      await nextFrames();
+      await vi.waitFor(() => {
+        expect(wideCell("c1").classList.contains("is-pinned-col")).toBe(true);
+      });
+      wideCell("c2").focus();
+      // 実行: 右端まで → を、左端まで ← を押す
+      const moves = [
+        ...editable.slice(1).map((column) => ["{ArrowRight}", column] as const),
+        ...editable
+          .slice(0, -1)
+          .reverse()
+          .map((column) => ["{ArrowLeft}", column] as const),
+      ];
+      for (const [key, column] of moves) {
+        await userEvent.keyboard(key);
+        await nextFrames();
+        // 検証
+        const target = wideCell(column);
+        const label = `${String(width)}px・${key}・${column}`;
+        expect(document.activeElement, label).toBe(target);
+        const rect = target.getBoundingClientRect();
+        const pinned = wideCell("c1").getBoundingClientRect();
+        expect(rect.left, label).toBeGreaterThanOrEqual(pinned.right - 1);
+        if (width === 500) {
+          expect(rect.right, label).toBeLessThanOrEqual(
+            find({
+              type: HTMLElement,
+              root: wide,
+              selector: ".mdmark-table-scroll",
+            }).getBoundingClientRect().right + 1,
+          );
+        } else {
+          // ピン止めの列を除いた幅がセルより狭いため、左端がピン止めの列の右端に合う
+          expect(rect.left, label).toBeLessThanOrEqual(pinned.right + 1);
+        }
+      }
+    }
+  } finally {
+    window.scrollTo(0, 0);
+    await page.viewport(original.width, original.height);
+  }
+}, 30_000);
+
+// アプリが行を処理する、行を押せない表の行を代入し直しても、フォーカスを同じ行と列のセルに保ち、無ければ最初のセル・表のスクロールする要素の順に移す（正常系（行を押せない表の行を代入し直す））
+test("test_normal_when_rows_replaced_in_unpressable_rows", async () => {
+  // 準備
+  const element = await placePagedTable();
+  const button = placeButton({ element, place: "before" });
+  const edits = vi.fn();
+  element.addEventListener("mdmark-cell-edit", edits);
+  await assign({
+    element,
+    spec: {
+      ...appSpec(),
+      columns: appColumns({
+        state: {
+          filter: { type: "select", options: APP_STATES },
+          editable: true,
+        },
+        owner: { editable: true },
+      }),
+      features: unpressable({ sort: {} }),
+    },
+  });
+  const expectFocused = ({
+    rowKey,
+    columnKey,
+  }: {
+    rowKey: string;
+    columnKey: string;
+  }): void => {
+    const cell = cellOf({ element, rowKey, columnKey });
+    expect(document.activeElement).toBe(cell);
+    expect(focusTargets(element)).toHaveLength(1);
+    expect(focusTargets(element)[0]).toBe(cell);
+  };
+  const owner = { rowKey: "R2", columnKey: "owner" };
+  // 実行・検証: 同じキーの行を持つ rows
+  cellOf({ element, ...owner }).focus();
+  await assign({ element, spec: { rows: appRows("R3", "R2") } });
+  expectFocused(owner);
+  // 実行・検証: 編集中に、同じキーの行を持つ rows
+  cellOf({ element, ...owner }).click();
+  await userEvent.fill(
+    find({
+      type: HTMLInputElement,
+      root: cellOf({ element, ...owner }),
+      selector: "input",
+    }),
+    "伊藤",
+  );
+  await assign({ element, spec: { rows: appRows("R2", "R4") } });
+  expect(element.querySelector("tbody input")).toBeNull();
+  expect(edits).not.toHaveBeenCalled();
+  expectFocused(owner);
+  // 実行・検証: 同じキーの行を持たない rows
+  await assign({ element, spec: { rows: appRows("R4", "R5") } });
+  expectFocused({ rowKey: "R4", columnKey: "state" });
+  // 実行・検証: 空の rows
+  await assign({ element, spec: { rows: [], totalRows: 0 } });
+  expect(document.activeElement).toBe(
+    find({
+      type: HTMLElement,
+      root: element,
+      selector: ".mdmark-table-scroll",
+    }),
+  );
+  // 実行・検証: 表の外がフォーカスを持つ間は、フォーカスを移さない
+  button.focus();
+  await assign({ element, spec: { rows: appRows("R1", "R2"), totalRows: 5 } });
+  expect(document.activeElement).toBe(button);
+  expect(focusTargets(element)).toHaveLength(1);
 });
