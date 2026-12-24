@@ -348,9 +348,9 @@ classes:
           - name: test_render_now_when_app_rows_replaced_with_cell_focus
             case: 正常
             summary: 行を押せない表の行を代入し直すと、同じ行と列のセルへフォーカスを戻す
-            condition: '`features: { rowpress: { enabled: false } }` の `app` の表で、`R2` の `owner` のセルにフォーカスして、`R2` を含む行を代入し直す。続けて、`R2` の `owner` のセルを編集し始め、`R2` を含まない行を代入し直す'
+            condition: '`features: { rowpress: { enabled: false } }` の `app` の表で、表の直前のボタンから Tab キーで入って `R2` の `owner` のセルへ矢印キーで移り、ページを離れた位置までスクロールしてから、`R2` を含む行を代入し直す。続けて、`R2` の `owner` のセルを編集し始め、`R2` を含まない行を代入し直す'
             mock: '`mdmark-cell-edit` を記録する関数'
-            expected: 1 回目は `R2` の `owner` のセル、2 回目は表示している最初の編集できるセルがフォーカスを持つ。どの行も `tabindex` を持たず、`mdmark-cell-edit` は届かない
+            expected: 1 回目は `R2` の `owner` のセルがフォーカスを持ち、`scrollY` が代入する前と同じ。2 回目は表示している最初の編集できるセルがフォーカスを持つ。どの行も `tabindex` を持たず、`mdmark-cell-edit` は届かない
         callees:
           - MOD-793-1#functions[checkTableSpec]
           - MOD-793-1#functions[toTableOptions]

@@ -68,14 +68,14 @@ functions:
     returns:
       type: () => void
       description: 受け取りを解除し、編集中のセルを取り消す関数
-    side_effects: '`wrapper` に `click`・`keydown`・`focusout` を付け、行の `tabindex` とセルの中身を書き換える'
+    side_effects: '`wrapper` に `click`・`keydown`・`focusout` を、行を押せない表では `document` にも `keydown` を付け（どちらも戻り値の関数で解除する）、行の `tabindex` とセルの中身を書き換える'
     process: |-
       0. 編集中のセルを通知せずに記録した中身へ戻す関数を、`wrapper` をキーにした公開しない `WeakMap` に記録し（`cancelTableEdit` が使用する）、戻り値の関数で削除する。`handlers` の関数は呼ぶたびに呼ぶ側の今の行を参照するものを指定する（本文の行を置き換えても付け直さないため）
       1. 表示している本文の行（`hidden` と `mdmark-table-empty` を除く）の最初の行を `tabindex="0"`、ほかを `-1` にする。並べ替え・絞り込みで `tabindex="0"` の行が隠れたら、表示している最初の行へ移す（`tbody` の `MutationObserver`）。表示している行からは class `is-page-hidden` の行（今のページの外の行）も除き、`MutationObserver` は `hidden` と `class` の変化を受ける。行を押せない表では、行に `tabindex` を付けず、付けた時点と `MutationObserver` の両方で `keepFocusCell` を呼ぶ
       2. `click` は、押した要素が表の中の `button`・`input`・`a`・`select`・`textarea` の中なら何もしない。`mdmark-cell-editable` のセルなら編集を始め、それ以外の本文の行のセルならその行を `tabindex="0"` にして `onRowClick(data-key)` を呼ぶ（行を押せない表では、編集中のセルを確定するのみ）。`行追加` のボタンなら、`addInput` があれば表の下に `renderAddInput` の入力行を開いて行のキーの入力欄へフォーカスを移し、無ければ `onRowAdd()` を呼ぶ
       3. 行の `keydown` は、↑・↓ で表示している前・次の行を `tabindex="0"` にしてフォーカスを移す（端では動かない）。Enter で `onRowClick`、F2 で行の中の最初の `mdmark-cell-editable` のセルの編集を始める（無ければ何もしない）。どれも `preventDefault` する
       3-2. 行を押せない表の編集できるセルの `keydown` は、`cellAfterKey` がセルを返却したら `focusTableCell` でそのセルへ移り、修飾キーの無い Enter・F2 ならそのセルの編集を始める。どちらも `preventDefault` する。セルの中のリンクなどが受けたキーは処理しない
-      3-3. 行を押せない表の編集できるセルが `focusin` を受け、`:focus-visible` に該当する場合は `revealCell` を呼ぶ（Tab キーで入ったセルが、留めた見出し行と列に隠れるのを防ぐ）。ポインターの押下では、押す間にセルを動かさないために呼ばない
+      3-3. 行を押せない表の編集できるセルが、Tab キーで移ったフォーカスの `focusin` を受けた場合のみ、`revealCell` を呼ぶ（Tab キーで入ったセルが、留めた見出し行と列に隠れるのを防ぐ）。Tab キーで移ったかは、`document` の `keydown`（キャプチャ）で Tab キー（Shift+Tab を含む）を受けた時に記録し、`setTimeout` の次のタスクで解除して判定する。`:focus-visible` は、キーで操作した後にスクリプトで移したフォーカスにも該当するため使用しない。ポインターの押下と、行を代入し直した後のフォーカスの復元では、スクロールしない
       4. 編集を始めるときは、ほかのセルを編集していれば確定してから、セルの中身を記録して `renderCellEditor` の HTML に置き換え、入力欄にフォーカスを移して `placeCaret` で入力位置を配置する（押して始めたときは `click` の `clientX`・`clientY` と押した前のセルの文字の位置、F2 のときは位置を指定しない）。入力欄の値は `cellText(valueOf(key, column))`。入力欄の名前の行番号は、行を押せるかによらず、表示している本文の行での位置から求める。行を押せない表では、編集を始めたセルを `setFocusCell` に指定する
       5. 入力欄の Enter と `focusout`（セルの外へ移るとき）で確定する。値が前の文字と同じなら記録した中身に戻す。違えば `onCellEdit({ key, column: columnKey, oldValue, value })` を呼び、`true` ならセルの `data-value` と文字を入力欄の値にして `renderCell` を呼び、`false` なら記録した中身に戻す。Enter のときは行へフォーカスを戻す（行を押せない表では、編集したセルを `focusTableCell` に指定する）。`focusout` での確定では、フォーカスを戻さない
       6. 入力欄の Esc は記録した中身に戻して行へフォーカスを戻す（行を押せない表では、編集したセルを `focusTableCell` に指定する）。入力欄の `keydown` は行まで伝えない
@@ -195,6 +195,12 @@ functions:
         condition: '`attachStickyRows` を付けた、画面より縦に長い、行を押せない表で、5 行目の担当のセルが `tabindex="0"` の状態で、5 行目が留めた見出し行に隠れる位置までスクロールし、表の直前のボタンから Tab キーで入る'
         mock: なし（ブラウザ）
         expected: 5 行目の担当のセルがフォーカスを持ち、上端が見出し行の下端以上
+      - name: test_attach_table_rows_when_focused_by_script
+        case: 正常
+        summary: キーで操作した後でも、スクリプトで移したフォーカスではスクロールしない
+        condition: '画面より縦に長い、行を押せない表に、直前のボタンから Tab キーで入る。ページを離れた位置までスクロールしてから、フォーカスを表の外へ移し、同じセルの `focus({ preventScroll: true })` を呼ぶ'
+        mock: なし（ブラウザ）
+        expected: セルがフォーカスを持ち、`scrollY` が呼ぶ前と同じ
     callees:
       - MOD-472-315#functions[renderCellEditor]
       - MOD-793-1#functions[cellText]

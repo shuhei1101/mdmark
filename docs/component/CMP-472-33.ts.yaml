@@ -105,7 +105,7 @@ notes:
   HTML: '`<button class="mdmark-comment-marker" type="button" aria-label="…" title="…" data-closed="…" data-current>{アイコン}</button>`。縦の位置（`style` の `top`）は `mount` が入れる。モックは `docs/mock/components/comment-margin-marker/`（件数の数字の表示を除く）と、件数の数字を出さない表示と余白の無い文書での配置の `docs/mock/components/comment-marker-overflow/`'
   色: 線・背景・文字は `--mdmark-color-comment-line`・`--mdmark-color-comment-bg` を使用し、新規の色の変数を持たない
   印刷: 余白の列ごと出さない
-  狭い幅: '`data-comment-margin="overlay"` の要素の中では、余白の列を幅 0 にして列の前の間隔を打ち消し、マーカーの右端を本文の列の右端（`inset-inline-end: 0`）にそろえる。背景は `--mdmark-color-comment-bg` を `--mdmark-color-bg-opaque` の上に重ねた不透明な色、`data-current` のときは `--mdmark-color-comment-line` にする。ストーリーは `data-comment-margin="overlay"` の要素の中で本文の段落に重ねて描く'
+  狭い幅: '`data-comment-margin="overlay"` の要素の中では、余白の列を幅 0 にして列の前の間隔を打ち消し、マーカーの右端を本文の列の右端（`inset-inline-end: 0`）にそろえる。背景は `--mdmark-color-comment-bg` を `--mdmark-color-bg-opaque` の上に重ねた不透明な色、`data-current` のときは `--mdmark-color-comment-line` にする。重なりの順は、本文（留めた見出し行と列・行の詳細の中の要素を含む）より手前、開いた右側の目次・先頭へ戻るボタン・ツールチップとメニューより奥にする。ストーリーは `data-comment-margin="overlay"` の要素の中で本文の段落に重ねて描く'
   配置: '余白の列の右端から 0.375rem 内側に、マーカーの右端をそろえる（`inset-inline-end: 0.375rem`）。`.mdmark` の余白が 0 の文書でも、押せる範囲は余白の列の右へはみ出さない。`--mdmark-comment-margin-width` を 1.5rem に狭めても、本文の列には重ならない'
 test_file: tests/integration/lib/comment-marker.story.test.ts
 tags:
