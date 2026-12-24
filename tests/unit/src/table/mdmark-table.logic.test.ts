@@ -1133,3 +1133,38 @@ test("test_to_table_options_when_multi_value_element", async () => {
     "any",
   );
 });
+
+// 真偽値の fill は誤りが無い（正常系）
+test("test_check_table_spec_when_fill", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  // 実行
+  const issues = [true, false, undefined].map((fill) =>
+    checkTableSpec({
+      columns: columns(),
+      rows: rows(),
+      features: undefined,
+      fill,
+    }),
+  );
+  // 検証
+  expect(issues).toEqual([undefined, undefined, undefined]);
+});
+
+// 真偽値でない fill を誤りにする（異常系）
+test("test_check_table_spec_when_fill_invalid", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  // 実行
+  const paths = ["yes", null].map(
+    (fill) =>
+      checkTableSpec({
+        columns: columns(),
+        rows: rows(),
+        features: undefined,
+        fill,
+      })?.path,
+  );
+  // 検証
+  expect(paths).toEqual(["fill", "fill"]);
+});

@@ -6,6 +6,7 @@ import { elementOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { recordAt } from "../../../value-at.ts";
 import { addStyles } from "../../helpers/dom.ts";
+import { filledRows, wideColumns } from "../../helpers/filled-table.ts";
 import { countLayouts } from "../../helpers/layout-steps.ts";
 import {
   addOutsideButton,
@@ -1595,4 +1596,128 @@ test("test_render_reserved_when_assigned_while_rendering", async () => {
     ["R4", "R5"],
   ]);
   expect(shownKeys(second)).toEqual(["R4", "R5"]);
+});
+
+/** 縦と横にはみ出す表の列の定義 */
+const filledColumns = () =>
+  wideColumns({ count: 12 }).map((...[column, index]) =>
+    index === 0 ? { ...column, filter: { type: "text" as const } } : column,
+  );
+
+/** 高さ 240px の要素に `fill` を指定して、`count` 行の表を描く */
+const createFilled = async ({
+  count,
+  pageSize,
+}: {
+  count: number;
+  pageSize?: number;
+}) => {
+  const element: TableElement & {
+    fill?: unknown;
+    pageSize?: unknown;
+    state?: unknown;
+  } = createTable();
+  element.style.width = "600px";
+  element.style.height = "240px";
+  const columns = filledColumns();
+  const assignRows = async (next: number): Promise<void> => {
+    element.rows = filledRows({ count: next, columns });
+    await flush();
+  };
+  element.columns = columns;
+  element.fill = true;
+  element.pageSize = pageSize;
+  await assignRows(count);
+  const scroller = () =>
+    elementOf({
+      value: element.querySelector(".mdmark-table-scroll"),
+      type: HTMLElement,
+    });
+  const scrolled = () => [scroller().scrollTop, scroller().scrollLeft];
+  return { element, assignRows, scroller, scrolled };
+};
+
+// fill で要素に data-fill を付け、表を要素の高さに収める（正常系）
+test("test_render_now_when_fill", async () => {
+  // 実行
+  const { element, scroller } = await createFilled({ count: 20 });
+  const measure = () => ({
+    marked: element.hasAttribute("data-fill"),
+    over:
+      scroller().getBoundingClientRect().bottom -
+      element.getBoundingClientRect().bottom,
+    hidden: scroller().scrollHeight - scroller().clientHeight,
+  });
+  const filled = measure();
+  element.fill = false;
+  await flush();
+  const released = measure();
+  // 検証
+  expect(filled.marked).toBe(true);
+  expect(filled.over).toBeLessThanOrEqual(0.5);
+  expect(filled.hidden).toBeGreaterThan(0);
+  expect(released.marked).toBe(false);
+  expect(released.hidden).toBe(0);
+});
+
+// fill の描き直しで、縦と横のスクロールの位置を保つ（正常系）
+test("test_render_now_when_fill_redrawn", async () => {
+  // 準備
+  const { assignRows, scroller, scrolled } = await createFilled({ count: 20 });
+  scroller().scrollTo(50, 100);
+  // 実行
+  await assignRows(20);
+  const same = scrolled();
+  await assignRows(8);
+  // 検証
+  const end = scroller().scrollHeight - scroller().clientHeight;
+  expect(same).toEqual([100, 50]);
+  expect(end).toBeGreaterThan(0);
+  expect(scrolled()[0]).toBe(Math.min(100, end));
+});
+
+// 描き直しで並べ替え・絞り込み・ページが変わる場合は、縦の位置のみを先頭にする（正常系）
+test("test_render_now_when_fill_state_changed", async () => {
+  const cases: Array<{ change: Record<string, unknown>; top: number }> = [
+    {
+      change: { state: { sort: { key: "c1", direction: "asc" } } },
+      top: 0,
+    },
+    { change: { state: { filters: { c0: "c0-" } } }, top: 0 },
+    { change: { state: { page: 2 } }, top: 0 },
+    { change: { pageSize: 30 }, top: 0 },
+    { change: { state: { page: 1 } }, top: 100 },
+  ];
+  for (const { change, top } of cases) {
+    // 準備
+    const { element, scroller, scrolled } = await createFilled({
+      count: 40,
+      pageSize: 20,
+    });
+    scroller().scrollTo(50, 100);
+    // 実行
+    Object.assign(element, change);
+    await flush();
+    // 検証
+    expect([change, scrolled()]).toEqual([change, [top, 50]]);
+  }
+});
+
+// 真偽値でない fill は通知ブロックにし、data-fill を取り除く（異常系）
+test("test_render_now_when_fill_invalid", async () => {
+  // 準備
+  const { element } = await createFilled({ count: 2 });
+  const marked = element.hasAttribute("data-fill");
+  // 実行
+  const assign = () => {
+    element.fill = "yes";
+  };
+  // 検証
+  expect(assign).not.toThrow();
+  await flush();
+  expect(marked).toBe(true);
+  expect(element.querySelector(".mdmark-notice")?.innerHTML).toContain(
+    "<code>fill</code>",
+  );
+  expect(element.hasAttribute("data-fill")).toBe(false);
 });

@@ -67,11 +67,28 @@ export default defineConfig({
         test: {
           name: "unit-browser",
           include: ["tests/unit/**/*.browser.test.{ts,tsx}"],
+          exclude: ["tests/unit/**/*.scrollbar.browser.test.ts"],
           sequence: { groupOrder: UNIT_BROWSER_GROUP_ORDER },
           browser: {
             enabled: true,
             headless: true,
             provider: playwright(),
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+      {
+        // 幅を占めるスクロールバーを表示した Chromium で実行する（Playwright の既定では、スクロールバーを隠して起動する）
+        test: {
+          name: "unit-browser-scrollbar",
+          include: ["tests/unit/**/*.scrollbar.browser.test.ts"],
+          sequence: { groupOrder: UNIT_BROWSER_GROUP_ORDER },
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({
+              launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] },
+            }),
             instances: [{ browser: "chromium" }],
           },
         },

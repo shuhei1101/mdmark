@@ -15,6 +15,13 @@ import {
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import {
+  createFilledTable,
+  filledRows,
+  removeFilledTables,
+  rowsHtmlOf,
+  wideColumns,
+} from "../../helpers/filled-table.ts";
 import { countLayouts, runSteps } from "../../helpers/layout-steps.ts";
 
 /** 表の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -240,6 +247,7 @@ afterEach(() => {
     detach();
   }
   removeRoots();
+  removeFilledTables();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -6720,3 +6728,202 @@ test("test_place_table_menu_button", async () => {
     ).toBeLessThanOrEqual(1);
   }
 });
+
+/** 縦と横にはみ出す表の列の定義（1 列目は値の候補で絞り込む） */
+const filledColumns = () =>
+  wideColumns({ count: 12 }).map((...[column, index]) =>
+    index === 0
+      ? {
+          ...column,
+          filter: { type: "select" as const, options: ["c0-1", "c0-2"] },
+        }
+      : column,
+  );
+
+/** 高さ 240px の要素に収めた、縦と横にはみ出す表を描いて表の操作を付ける */
+const filledTable = async ({
+  rows,
+  processing = "element",
+  page = 1,
+}: {
+  rows: number;
+  processing?: "app" | "element";
+  page?: number;
+}) => {
+  addStyles();
+  const { attachTables, restoreTableState, captureTableState } =
+    await loadTables();
+  const onStateChange = vi.fn();
+  const columns = filledColumns();
+  const isApp = processing === "app";
+  const parts = createFilledTable({
+    columns,
+    rows: filledRows({ count: rows, columns }),
+    pageSize: 20,
+    height: 240,
+    ...(isApp ? { rowProcessing: processing, totalRows: 40 } : {}),
+  });
+  const { root, wrapper, scroller } = parts;
+  detachers.push(
+    attachTables({
+      root,
+      options: {
+        onStateChange,
+        rowProcessing: processing,
+        ...(isApp ? { totalRows: 40 } : {}),
+      },
+    }),
+  );
+  if (page > 1) {
+    restoreTableState({
+      wrapper,
+      state: { ...captureTableState(wrapper), page },
+    });
+  }
+  await nextFrames();
+  const setScroll = () => {
+    scroller.scrollTo(50, 100);
+  };
+  const scrolled = () => [scroller.scrollTop, scroller.scrollLeft];
+  return { ...parts, onStateChange, setScroll, scrolled };
+};
+
+/** 収めた表の本文の行の HTML */
+const filledRowsHtml = (count: number): string => {
+  const columns = filledColumns();
+  return rowsHtmlOf({
+    columns,
+    rows: filledRows({ count, columns, from: 101 }),
+    pageSize: 20,
+    rowProcessing: "app",
+    totalRows: 40,
+  });
+};
+
+// 収めた表で、ページ・並べ替え・絞り込みを変えた時点で縦の位置のみを先頭へ戻す（正常系）
+test.each(["element", "app"] as const)(
+  "test_attach_tables_when_filled_rows_switched (%s)",
+  async (processing) => {
+    // 準備
+    const { root, setScroll, scrolled } = await filledTable({
+      rows: processing === "app" ? 20 : 40,
+      processing,
+    });
+    const operations = [
+      () => {
+        pagerButton({ root, action: "next" }).click();
+      },
+      () => {
+        root.querySelector<HTMLButtonElement>("thead .mdmark-sort")?.click();
+      },
+      () => {
+        const { drawer } = openDrawer(root);
+        findCheckbox({ drawer, text: "c0-1" }).click();
+      },
+    ];
+    for (const operate of operations) {
+      setScroll();
+      const before = scrolled();
+      // 実行
+      operate();
+      // 検証
+      expect(before).toEqual([100, 50]);
+      expect(scrolled()).toEqual([0, 50]);
+    }
+  },
+);
+
+// 収めた表で、ピン止めの操作では縦の位置を変えない（正常系）
+test("test_attach_tables_when_filled_pinned", async () => {
+  // 準備
+  const { root, setScroll, scrolled } = await filledTable({ rows: 40 });
+  setScroll();
+  // 実行
+  root.querySelector<HTMLButtonElement>("thead .mdmark-pin")?.click();
+  // 検証
+  expect(root.querySelector(".is-pinned-col")).not.toBeNull();
+  expect(scrolled()[0]).toBe(100);
+});
+
+// 収めた表で、行を置き換えた後も縦と横の位置を保つ（正常系）
+test("test_replace_table_rows_when_filled", async () => {
+  // 準備
+  const { replaceTableRows } = await loadRowReplacer();
+  const { wrapper, scroller, setScroll, scrolled } = await filledTable({
+    rows: 20,
+    processing: "app",
+  });
+  setScroll();
+  // 実行
+  replaceTableRows({
+    wrapper,
+    rowsHtml: filledRowsHtml(20),
+    totalRows: 40,
+  });
+  const same = scrolled();
+  replaceTableRows({
+    wrapper,
+    rowsHtml: filledRowsHtml(8),
+    totalRows: 40,
+  });
+  // 検証
+  const end = scroller.scrollHeight - scroller.clientHeight;
+  expect(same).toEqual([100, 50]);
+  expect(end).toBeGreaterThan(0);
+  expect(scrolled()[0]).toBe(Math.min(100, end));
+});
+
+// 収めた表で、最後のページに合わせた場合は縦の位置を先頭へ戻す（正常系）
+test("test_replace_table_rows_when_filled_page_clamped", async () => {
+  // 準備
+  const { replaceTableRows } = await loadRowReplacer();
+  const { root, wrapper, onStateChange, setScroll, scrolled } =
+    await filledTable({ rows: 20, processing: "app", page: 2 });
+  const page = pagerPage(root);
+  setScroll();
+  onStateChange.mockClear();
+  // 実行
+  replaceTableRows({
+    wrapper,
+    rowsHtml: filledRowsHtml(20),
+    totalRows: 20,
+  });
+  // 検証
+  expect(page).toBe("2 / 2");
+  expect(pagerPage(root)).toBe("1 / 1");
+  expect(scrolled()[0]).toBe(0);
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+});
+
+// 収めた表を縦にスクロールした状態で呼んでも、ボタンの位置を変えない（正常系）
+test.each([true, false])(
+  "test_place_table_menu_button_when_filled_scrolled (data-menu-space: %s)",
+  async (spaced) => {
+    // 準備
+    const { attachStickyRows } = await import(
+      "../../../../src/table/table-sticky.interact.ts"
+    );
+    const { placeTableMenuButton } = await loadTables();
+    const { root, wrapper, scroller } = await filledTable({ rows: 40 });
+    detachers.push(attachStickyRows(root));
+    wrapper.toggleAttribute("data-menu-space", spaced);
+    const top = () => wrapper.style.getPropertyValue("--mdmark-table-menu-top");
+    const middleOf = (selector: string): number => {
+      const { top: start, height } = defined(
+        root.querySelector(selector),
+      ).getBoundingClientRect();
+      return start + height / 2;
+    };
+    placeTableMenuButton(wrapper);
+    const before = top();
+    // 実行
+    scroller.scrollTop = 200;
+    placeTableMenuButton(wrapper);
+    // 検証
+    expect(scroller.scrollTop).toBe(200);
+    expect(top()).toBe(before);
+    expect(
+      Math.abs(middleOf("button.mdmark-table-menu") - middleOf("thead")),
+    ).toBeLessThanOrEqual(1);
+  },
+);

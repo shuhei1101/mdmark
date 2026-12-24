@@ -803,6 +803,9 @@ files:
   - path: unit/helpers/unpressable-table.ts
     description: 単体テストで、編集できる列を持つ行を押せない表と、表の外のボタンを配置し、Tab キーで移る処理を受け持ち、編集できるセルのフォーカスの単体テストの準備を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:表, topic:フォーカス, topic:フィクスチャ]
+  - path: unit/helpers/filled-table.ts
+    description: 単体テストで、要素の高さに収めた `mdmark-table` の表を配置して取り除く処理を受け持ち、収めた表のスクロール・留め方・列の幅の単体テストの準備を変える際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:テーブル, topic:スクロール, topic:高さ, topic:フィクスチャ]
   - path: unit/helpers/env.ts
     description: 単体テストが markdown-it の解析器に指定する env と、機能を全てオフにした機能のオン・オフを受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, tool:markdown-it]
@@ -1334,6 +1337,18 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:目次]
     related:
       - to: src/section/side-toc.interact.ts
+        type: tests
+  - path: unit/src/table/table-fill.interact.browser.test.ts
+    description: 「要素の高さに収めた表の、縦のはみ出しの判定・縮めても残す高さ・先頭へ戻す処理」を確認するブラウザで実行する単体テストで、table-fill.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:テーブル, topic:スクロール, topic:高さ]
+    related:
+      - to: src/table/table-fill.interact.ts
+        type: tests
+  - path: unit/src/table/table-fill.interact.scrollbar.browser.test.ts
+    description: 「要素の高さに収めた表の縦のスクロールバーの幅」を、幅を占めるスクロールバーを表示したブラウザで確認する単体テストで、table-fill.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:テーブル, topic:スクロール, topic:幅]
+    related:
+      - to: src/table/table-fill.interact.ts
         type: tests
   - path: unit/src/table/table-sticky.interact.browser.test.ts
     description: 「表の見出し行と集計の行を画面の端に留める」を確認するブラウザで実行する単体テストで、table-sticky.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -2940,6 +2955,12 @@ files:
   - path: unit/src/table/table-width.interact.browser.test.ts
     description: 「表を描いた直後と見える幅が変わったときの、列ごとの中身の幅の測定と列の幅の決定」を確認するブラウザで実行する単体テストで、table-width.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
+  - path: unit/src/table/table-width.interact.scrollbar.browser.test.ts
+    description: 「要素の高さに収めた表の、縦のスクロールバーの幅を除いた列の幅の決定」を、幅を占めるスクロールバーを表示したブラウザで確認する単体テストで、table-width.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:テーブル, topic:スクロール, topic:幅]
+    related:
+      - to: src/table/table-width.interact.ts
+        type: tests
   - path: unit/src/map/annotations.browser.test.ts
     description: 「図の要素ごとの注記の readMapAnnotations と、持ち主の id を一覧の戻るリンクに合わせる linkAnnotationOwners」を確認するブラウザで実行する単体テストで、再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:map, topic:注記]
