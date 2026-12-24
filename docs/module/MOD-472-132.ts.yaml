@@ -26,6 +26,9 @@ data_models:
       - name: enter
         type: string | undefined
         description: その手順で中へ入るグループ
+      - name: branches
+        type: string[] | undefined
+        description: 強調する Git グラフのブランチ名。ほかの図の手順は持たない
   - name: BandHandle
     title: 帯の操作のインターフェース
     container: src/map/band.ts

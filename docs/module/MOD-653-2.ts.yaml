@@ -186,9 +186,9 @@ functions:
     scope: public
     args:
       - name: options
-        type: '{ grid: AxisGrid; entered: string | undefined; collapsed: ReadonlySet<string>; today: string; selected: AxisGridSelection | undefined; titleLines?: Readonly<Record<string, 1 | 2>> }'
+        type: '{ grid: AxisGrid; entered: string | undefined; collapsed: ReadonlySet<string>; today: string; selected: AxisGridSelection | undefined; titleLines?: Readonly<Record<string, 1 | 2>>; branchColors?: Readonly<Record<string, string>> }'
         required: true
-        description: 読み取り結果・中へ入った section の `stateKey`・閉じた section の `stateKey`・今日の日付（`YYYY-MM-DD`。時刻を差し替えられるように引数で受ける）・選んだ項目（ジャーニーの人の線とガントチャートの `after` の線を引くため）・ボタンの下に配置する見出しの section の `stateKey` ごとの行の数（描いて測った数。無い section はボタンの右に 1 行で配置する）
+        description: 読み取り結果・中へ入った section の `stateKey`・閉じた section の `stateKey`・今日の日付（`YYYY-MM-DD`。時刻を差し替えられるように引数で受ける）・選んだ項目（ジャーニーの人の線とガントチャートの `after` の線を引くため）・ボタンの下に配置する見出しの section の `stateKey` ごとの行の数（描いて測った数。無い section はボタンの右に 1 行で配置する）・Git グラフのブランチ名ごとの、補足の `layout` の `color` の色の名前（無いブランチは順で割り当てる）
     returns:
       type: AxisGridLayout
       description: 配置
@@ -196,7 +196,7 @@ functions:
       1. 中へ入ったときは、その section の項目だけを配置の対象にする
       2. ガントチャートは、対象の最初の開始日から最後の終了日までを 1 日 `day` の日付の軸にし、左に `nameColumn` のタスク名の列を配置し、タスクを記載順に 1 行ずつ、開始日から終了日までの棒にする。閉じた section は最初の開始日から最後の終了日までの 1 本の棒にし、日付の軸は全体のまま。今日が軸の中にあり `todayMarker` が `true` なら `today` に x 座標を入れる
       3. タイムラインは、期間を記載順に `step` ごとに右へ並べ、出来事を期間の下に記載順に縦に並べる。閉じた section は期間 1 つ分の幅の項目にし、後ろの期間を詰める
-      4. Git グラフは、ブランチを作った順に上から並べ、commit を記載順に `step` ごとに右へそのブランチの線の上に並べる。分かれる線は元の commit の右から出し、次の commit との中間で曲げる。merge は取り込むブランチの先頭から曲線で合流させる
+      4. Git グラフは、ブランチを作った順に上から並べ、commit を記載順に `step` ごとに右へそのブランチの線の上に並べる。分かれる線は元の commit の右から出し、次の commit との中間で曲げる。merge は取り込むブランチの先頭から曲線で合流させる。ブランチの色は `branchColors` の色、無ければブランチの順の `MINDMAP_BRANCH_COLORS` の色にし、ブランチの線・そのブランチの commit・その commit から出る merge と cherry-pick の線の `color` に入れる。`branchColors` の有無で、ほかのブランチの色と座標を変えない
       5. ジャーニーは、タスクを記載順に `step` ごとに右へ並べ、点数 1〜5 の高さに配置し、隣のタスクを線でつなぐ。閉じた section は点数の平均の高さの項目 1 つにする。人を選んだときはその人のタスクだけをつなぐ線を `lanes` に加える
       6. ブロック図は、`columns` の列の数の格子に記載順に左から右へ並べ、幅の列数分を占め、`space` は空け、列の数を超えると次の行へ移る。入れ子は中の `columns` で格子を再作成する。閉じた入れ子は記載した幅のまま 1 行の高さにし、ほかのブロックの列の位置を変えない。線は両端のブロック（閉じた入れ子の中は入れ子）の辺から辺へ、横か縦に折れる線にする
       7. 改行を持つ文字の行の数（`brokenLineCount`。1 行の幅は `estimateTextWidth`）に合わせて、大きさと間隔を広げる。改行を持たない図の配置は変えない
@@ -221,6 +221,7 @@ functions:
       - MOD-472-141#functions[brokenLineCount]
       - MOD-472-141#functions[estimateTextWidth]
       - MOD-653-1#functions[gitCaptionOf]
+      - MOD-653-1#functions[gitBranchCommits]
     unit_tests:
       - name: test_layout_axis_grid_when_gantt
         case: 正常
@@ -306,6 +307,12 @@ functions:
         condition: '`---` と `-->` の線を持つブロック図'
         mock: なし
         expected: '`links` の `head` が `false`・`true`'
+      - name: test_layout_axis_grid_when_branch_color
+        case: 正常
+        summary: 色を指定したブランチ
+        condition: '`main` と、`main` へ merge する `feat` の gitGraph に `branchColors: { feat: "purple" }` を指定する。同じ図を `branchColors` なしでも配置する'
+        mock: なし
+        expected: '`feat` の線・commit・合流の線の `color` が `purple` になり、`main` の色と全ての座標は `branchColors` なしと同じ'
     refs:
       - to: IF-472-35
         item: constraints[map の軸と格子の配置の図の補足]
@@ -334,4 +341,5 @@ notes:
     | --- | --- | --- | --- |
     | `titleLines`（引数と `AxisGridFrame` の項目） | 行の数・見出し・タイトル・lines | `layout.ts` の `MapOverride.titleLines` | 別に新規作成する。同じ考え方のため名前をそろえるが、入れ子の自動配置の上書きに属する型で、2 行の上限とボタンの右に配置する 0 を持たない |
     | `AXIS_GRID_LAYOUT.titleLine` | 行の高さ・line | `MAP_LAYOUT.groupTitleLine`（18）・`NAME_LINE`（17） | 別に新規作成する。値は同じでも、構成図のグループのタイトルと別の CSS の規則に合わせる値で、意味が違う |
+    | 引数 `branchColors` | 色・color・ブランチ・filled | `MapAxisGridArgs` の `colors`（項目の `stateKey` ごとの色） | 別に新規作成する。commit の `stateKey` とブランチ名が同じ文字になる場合があるため、1 つの対応にまとめない |
     | `AxisGridWire` の `head` | 矢じり・head | `AxisGridLink` の `head` | 既存の値を引き継ぐ |

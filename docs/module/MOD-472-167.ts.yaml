@@ -18,6 +18,23 @@ constants:
         item: requirements[対応ブラウザ]
         type: requires
         when: 定数 `BROWSER_TARGETS` を変えるときに、非機能要件の要件「対応ブラウザ」が定める値と一致するかを確認する。
+  - name: NODE_MODULES_SEGMENT
+    title: 依存の配置場所のパス
+    container: scripts/bundle.ts
+    summary: まとめたパッケージの入力のパスにある、依存の配置場所。この文字の後ろからパッケージの名前を取り出す
+    value: node_modules/
+  - name: EMBEDDED_LICENSES_DIR
+    title: 取り込まれたパッケージのライセンスの配置場所
+    container: scripts/bundle.ts
+    usecase: 配布物をビルドして検査する
+    summary: まとめたパッケージの配布物の中に取り込まれ、`node_modules` に無いパッケージのライセンスの本文を配置するフォルダ。ファイル名は `{名前}.txt`（スコープの `/` は `__`）
+    value: scripts/licenses
+    reason: MCP の SDK の配布物は ajv などを取り込んでいるが、その著作権表示を含まない
+    refs:
+      - to: LIB-472-2
+        item: limitations[まとめたときのライセンスの表示]
+        type: requires
+        when: 定数 `EMBEDDED_LICENSES_DIR` を変えるときに、外部ライブラリ『MCP-SDK』の制限「まとめたときのライセンスの表示」に抵触しないかを確認する。
 lead: 'Node とブラウザのまとめの設定・postcss の差し替え・ライセンスの抽出を受け持ち、配布物のまとめ方を変えるときに参照する。'
 tags:
   - name: topic:バンドル
@@ -27,3 +44,75 @@ tags:
   - name: topic:配布物
   - name: action:まとめ
   - name: action:配布
+functions:
+  - name: packageNameAfter
+    title: パスからパッケージの名前を取り出す
+    kind: 関数
+    container: scripts/bundle.ts
+    summary: '`node_modules/` の後ろのパスから `@scope/name` か `name` を取り出す'
+    scope: public
+    args:
+      - name: path
+        type: string
+        required: true
+        description: '`NODE_MODULES_SEGMENT` の後ろのパス'
+    returns:
+      type: string
+      description: パッケージの名前
+  - name: listBundledPackages
+    title: まとめたパッケージの名前を並べる
+    kind: 関数
+    container: scripts/bundle.ts
+    summary: esbuild の `metafile` の入力から、まとめたパッケージの名前を名前の順に重なりなく返却する
+    scope: public
+    args:
+      - name: metafile
+        type: Metafile
+        required: true
+        description: esbuild の出力
+    returns:
+      type: string[]
+      description: パッケージの名前。入力のパスの最後の `NODE_MODULES_SEGMENT` の後ろから取り出し、`NODE_MODULES_SEGMENT` を含まない入力は飛ばす
+    callees:
+      - '#functions[packageNameAfter]'
+  - name: readLicenseBlock
+    title: まとめたパッケージのライセンスを参照する
+    kind: 関数
+    container: scripts/bundle.ts
+    summary: '`node_modules` のパッケージの名前・バージョン・ライセンスと、ライセンスのファイルの本文を並べた 1 ブロックを返却する'
+    scope: public
+    args:
+      - name: options
+        type: '{ root: string; name: string }'
+        required: true
+        description: 作業ツリーの場所とパッケージの名前
+    returns:
+      type: string
+      description: '`{名前} {バージョン} ({ライセンス})`・空行・本文の順の文字'
+    exceptions:
+      - name: Error
+        condition: '`package.json` に `version` か `license` が無い'
+        message: 'package.json に version・license が無い: {名前}'
+      - name: Error
+        condition: パッケージの直下にライセンスのファイルが無い
+        message: 'ライセンスの本文が無い: {名前}'
+  - name: readEmbeddedLicenseBlock
+    title: 取り込まれたパッケージのライセンスを参照する
+    kind: 関数
+    container: scripts/bundle.ts
+    summary: まとめたパッケージの配布物に取り込まれたパッケージの名前と、`EMBEDDED_LICENSES_DIR` のライセンスの本文を並べた 1 ブロックを返却する
+    scope: public
+    args:
+      - name: options
+        type: '{ root: string; name: string }'
+        required: true
+        description: 作業ツリーの場所とパッケージの名前
+    returns:
+      type: string
+      description: 名前・空行・本文の順の文字
+    exceptions:
+      - name: Error
+        condition: 本文のファイルが `EMBEDDED_LICENSES_DIR` に無い
+        message: 'ライセンスの本文が無い: {名前}（scripts/licenses/{ファイル名} を配置する）'
+notes:
+  単体テスト: ライセンスの関数は、呼び出し元の `writeThirdPartyLicenses`（モジュール構成『build.ts』）と `writePluginLicenses`・`listEmbeddedPackages`（モジュール構成『build-plugin.ts』）の単体テストが、名前の取り出し・並び順・本文が無い場合の例外を確認する。

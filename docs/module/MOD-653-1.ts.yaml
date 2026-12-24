@@ -425,6 +425,29 @@ functions:
         condition: '`id:` が `印の一<br>印の二` の commit・`msg:` のみの commit・cherry-pick・どちらも無い commit'
         mock: なし
         expected: 2 行の ID・メッセージ・`← ` と元の ID・空
+  - name: gitBranchCommits
+    title: ブランチの commit を並べる
+    kind: 関数
+    container: src/map/axis-grid.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: Git グラフのブランチの線の上にある commit を、記載順に返却する。commit を持たないブランチ（図に描かないブランチ）は空
+    args:
+      - name: options
+        type: '{ grid: AxisGrid; branch: string }'
+        required: true
+        description: 読み取り結果とブランチ名
+    returns:
+      type: AxisGridItem[]
+      description: ブランチの commit。merge と cherry-pick でそのブランチへ入った commit は含めない
+    unit_tests:
+      - name: test_git_branch_commits
+        case: 正常
+        summary: ブランチの commit と、commit の無いブランチ
+        condition: '`main` に commit 2 つ、`feat` に commit 1 つを持ち、`branch empty` の後に commit を持たない gitGraph'
+        mock: なし
+        expected: '`main` は 2 件、`feat` は 1 件が記載順に並び、`empty` は空'
 refs:
   - to: IF-472-35
     item: constraints[map の軸と格子の配置の図の補足]
@@ -446,3 +469,4 @@ notes:
     | --- | --- | --- | --- |
     | `AxisGridLink` の `head` | 矢じり・head・arrow | `kind` の `arrow`（つながりの種類）・設定 `map.lines` の `head`（矢じりの形状） | 別に新規作成する。`kind` に種類を追加すると、選択と線の外観の分岐が全て増える |
     | `gitCaptionOf` | commit の下の文字・caption・label | `map.part.ts` の `axisGridLabel` の中の `caption`（出す文字を決める式） | 既存を広げる。配置の計算も同じ文字を使用するため、式を読み取りの側の関数へ移し、`axisGridLabel` もこの関数を呼ぶ |
+    | `gitBranchCommits` | ブランチ・commit・branch・lane | `axis-grid-layout.ts` の `branchLane` と `map.part.ts` の `axisGridBranchKept` の、`detail.branch` で項目を絞る式 | 既存を広げる。描くブランチかの判定（点検・キーの解決）も同じ知識を使用するため、式を読み取りの側の関数へ移し、2 つの関数もこの関数を呼ぶ |

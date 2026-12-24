@@ -42,6 +42,7 @@ functions:
       - MOD-472-130#functions[drawnTextLines]
       - MOD-1004-1#functions[runLayoutSteps]
       - MOD-472-177#functions[zoomControlOf]
+      - MOD-653-1#functions[gitBranchCommits]
     args:
       - name: params
         type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; today?: () => string } }'
@@ -63,13 +64,13 @@ functions:
       type: LayoutSteps<MapAxisGridHandle>
       description: 付け終えると、片付ける関数を返却する処理
     process: |-
-      1. `parseAxisGrid`・`parseMapData` で参照し、補足の `notes`・`layout`・`walkthroughs` の `nodes` と `enter`・マーカーの引数の `focus` のキーを `axisGridItemOf` で `stateKey` にする。`ambiguous`・`missing` のキーはどの項目にも適用しない。`layout` は `color` と `collapsed` だけを使用する
+      1. `parseAxisGrid`・`parseMapData` で参照し、補足の `notes`・`layout`・`walkthroughs` の `nodes` と `enter`・マーカーの引数の `focus` のキーを `axisGridItemOf` で `stateKey` にする。`ambiguous`・`missing` のキーはどの項目にも適用しない。`layout` は `color` と `collapsed` だけを使用する。`axisGridItemOf` が `branch` を返却し、`gitBranchCommits` が空でないキーは、`stateKey` にせずブランチ名のまま、`notes`（説明と注記）を `renderMapAxisGrid` の `branches`、`layout` の `color` を `layoutAxisGrid` の `branchColors`、`walkthroughs` の `nodes` を手順の `branches` に指定する。`gitBranchCommits` が空のブランチを指すキーは適用しない。Git グラフでは、`layout` の `collapsed`・`walkthroughs` の `enter`・マーカーの引数の `focus` を使用しない
       2. `readMapState` に、section と入れ子のブロックの `stateKey`・引数の `focus` の `stateKey`・`layout` の `collapsed` が `true` の `stateKey` を指定して状態を参照する
       3. `layoutAxisGrid` で配置し、`renderMapAxisGrid`（`readMapAnnotations` の注記、`hints` は `config.features.hints`）を部品『図の枠』（種類 `map`・タイトルはマーカーの `title`、無ければ `grid.title`、無ければ `mermaidKindName` に `grid.firstWord`（`block-beta` など Mermaid の 1 行目の単語）を指定した名前・ジャーニーは描くたびに `renderMapAxisGridLegend` を凡例の行に入れる・`wide`・`fitMin` 1）に入れる。ツールのボタンは「外へ戻る」（中へ入っているときだけ押せる）・「全て開く」「全て閉じる」（section か入れ子のブロックを持つときだけ）・「配置と選択を元に戻す」（選んだときだけ押せる）。図のツールチップと拡大と縮小・ドラッグでのスクロールは `attachDiagramSteps` で付け、描くたびに `linkAnnotationOwners` で注記の持ち主を合わせる。項目にはドラッグの操作を付けない
       4. 開閉のボタン（`data-map-section-toggle`）で `collapsed` を切り替え、中へ入るボタン（`data-map-section-enter`）で `entered` をその section にして `collapsed` から除外する。「外へ戻る」と Esc（選んでいないとき）で `entered` を外の入れ子（無ければ無し）にする
       5. 項目・ガントチャートのタスク名・Git グラフのブランチ名のボタン・ジャーニーの凡例のボタンを押すと `selected` をその `{kind}:{key}`（`item:des` など）の 1 件にし、同じものを押すと解除する。Enter・Space でも選ぶ。ブロック図は構成図と同じく、ブロックと入れ子のブロックの名前（`data-map-section-select`）を押すと選んだものに追加し（`selected` に `item:{key}` を 2 つまで保つ。3 つ目は前の 1 つを解除する）、選んだものをもう一度押すと解除する。Esc は選んでいれば選択を解除する（省略した文字の全文を出している間は、全文のみを閉じる）
-      6. 再描画した後、押したボタンか項目の押せる要素・省略した文字の要素へフォーカスを戻し、消えたときは表示する枠へ移す。フォーカスを受けた要素が省略した文字の持ち主なら、`attachDiagramTips` の `focus` の受け取りで全文が再び開く
-      7. 補足の `walkthroughs` があれば `attachBand`（モード `walkthrough`）の手順にする。無くて種類がガントチャート・タイムライン・Git グラフ・ジャーニーなら、`attachBand`（モード `playback`、`unit` は `task`・`period`・`commit`・`task`）の手順を、ガントチャートは開始日の順（同じ日は記載順）のタスク、ほかは記載順の期間・commit・タスクで作る。手順のタイトルと説明は制約『map の時系列の図の再生』のとおりにし、図の文字は `toSingleLineLabel` で 1 行にする（補足の説明は変えない）。手順を進めるたびに、強調する項目が閉じた section の中にあれば section を `focus` にして再描画する
+      6. 再描画した後、押したボタンか項目の押せる要素・省略した文字の要素・説明のマーカー（`data-tip-owner` で見分ける）へフォーカスを戻し、消えたときは表示する枠へ移す。フォーカスを受けた要素が省略した文字の持ち主なら、`attachDiagramTips` の `focus` の受け取りで全文が再び開く
+      7. 補足の `walkthroughs` があれば `attachBand`（モード `walkthrough`）の手順にする。無くて種類がガントチャート・タイムライン・Git グラフ・ジャーニーなら、`attachBand`（モード `playback`、`unit` は `task`・`period`・`commit`・`task`）の手順を、ガントチャートは開始日の順（同じ日は記載順）のタスク、ほかは記載順の期間・commit・タスクで作る。手順のタイトルと説明は制約『map の時系列の図の再生』のとおりにし、図の文字は `toSingleLineLabel` で 1 行にする（補足の説明は変えない）。手順を進めるたびに、強調する項目が閉じた section の中にあれば section を `focus` にして再描画する。手順の `branches` は `focus` の `branches` に指定し、図の位置を移す先は、手順の `nodes` に `branches` のブランチの commit を加えた項目にする
 
       8. 描くたびに、文字の要素（`data-axis-text`）の表示する幅と高さを、中身の幅と高さと比べ、結果が前回と違えば配置し直して再描画する（4 回を上限に繰り返す）。結果は、測った文字の範囲の幅と高さ（図の倍率で割った値）と一緒に図ごとに保ち、選択と案内の再描画では使い回す
 
@@ -161,6 +162,36 @@ functions:
         condition: 全角 40 文字のブランチ名のボタンを押し、Esc を 2 回押す
         mock: なし
         expected: 1 回目は全文のツールチップのみが閉じて `aria-pressed` が `true` のまま、2 回目で `false` になる
+      - name: test_attach_map_axis_grid_when_branch_notes
+        case: 正常
+        summary: ブランチの説明と色
+        condition: '`main`・`feat` の gitGraph の補足に `notes.feat` の説明と `layout.feat.color`（`purple`）を指定し、`feat` の説明のマーカーを押す'
+        mock: なし
+        expected: '`feat` のブランチ名の直後にマーカーがあり、押すとツールチップに説明が出る。`feat` の線と commit が `purple` の色になる。マーカーを押しても全ての `aria-pressed` が `false` のまま'
+      - name: test_attach_map_axis_grid_when_branch_walked
+        case: 正常
+        summary: ブランチ名を指す案内
+        condition: '`walkthroughs` の手順 1 の `nodes` がブランチ名 `feat`、手順 2 の `nodes` が commit の gitGraph で、手順 1・2 を順に選んで停止する'
+        mock: なし
+        expected: 手順 1 で薄くなる要素が、`feat` のブランチ名を押した場合と同じ。`feat` の `aria-pressed` は `false`。手順 2 は commit のみを強調し、停止すると薄い要素が無くなる
+      - name: test_attach_map_axis_grid_when_git_graph_unsupported_options
+        case: 正常
+        summary: Git グラフに適用しない指定
+        condition: commit とブランチを指す `layout.collapsed`・`walkthroughs.enter`・マーカーの引数の `focus` を持つ gitGraph で、案内の手順を選ぶ
+        mock: なし
+        expected: 全ての commit とブランチが描かれ、選択が無く、強調は `nodes` の指定のみ。道筋（`map-axis-trail`）が無い
+      - name: test_attach_map_axis_grid_when_branch_without_commits
+        case: 正常
+        summary: 図に描かないブランチを指す指定
+        condition: commit を持たないブランチ `empty` を `notes`・`layout`・`walkthroughs.nodes` で指す gitGraph で、`nodes` が `empty` のみの手順を選ぶ
+        mock: なし
+        expected: '`empty` のブランチ名とマーカーが無く、`map-dim` を持つ要素が無い'
+      - name: test_attach_map_axis_grid_when_info_focused_redrawn
+        case: 正常
+        summary: マーカーにフォーカスしたまま再描画する
+        condition: 説明を持つブランチと commit の gitGraph の案内を選び、ブランチのマーカーと commit のマーカーへ順にフォーカスして、手順が進むのを待つ
+        mock: 時計
+        expected: 手順が進んだ後も、同じ持ち主のマーカーがフォーカスを持つ
     refs:
       - to: IF-472-35
         item: constraints[map の section の開閉と中へ入る]
@@ -188,4 +219,6 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | 描いた文字の計測（手順 8 の内部の処理） | 計測・行の数・measure・drawnTextLines・scrollWidth | `flow-view.ts` の `drawnTextLines`（描いた行の数） | ボタンの下の見出しの行の数は `drawnTextLines` を公開して使用する。省略したかの判定は、同じ役割の既存が無いため新規作成する |
+    | `BandStep` の `branches` | 手順・強調・nodes・wires | `BandStep` の `nodes`（`band.ts`） | 既存の型に項目を追加する。`nodes` は `stateKey` の並びで、commit の `stateKey` とブランチ名が同じ文字の場合に見分けられない |
+    | ブランチのキーの解決（手順 1 の内部の処理） | キー・stateKey・branch | `axisGridItemOf`（`axis-grid.ts`）・`byStateKey`（このファイル） | キーの照合は `axisGridItemOf` を使用し、ブランチ名ごとの値にする処理のみを新規作成する |
   計測の回数の上限: 手順 8 の 4 回は、見出しの移動・行の数の確定・省略の判定の 3 回に、1 回の余裕を加えた値。
