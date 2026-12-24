@@ -385,3 +385,27 @@ test("test_main_when_port_missing", async () => {
   expect(process.exitCode).toBe(1);
   expect(stderr()).toContain("RENDER_PORT");
 });
+
+// 要素の高さに収めた表を、data-fill を持つ要素で包む（正常系）
+test("test_render_part_when_table_fill", async () => {
+  // 準備
+  const { renderPart } = await loadRender();
+  const table = {
+    features: "[]",
+    columns: '["A"]',
+    rows: '[["1"]]',
+  };
+  const render = (extra: Record<string, string>) =>
+    renderPart({
+      component: "table",
+      params: new URLSearchParams({ ...table, ...extra }),
+    });
+  // 実行
+  const filled = render({ fill: "true" });
+  const plain = render({});
+  // 検証
+  expect(filled).toBe(
+    `<div class="mdmark"><mdmark-table data-fill style="height: 320px">${plain ?? ""}</mdmark-table></div>`,
+  );
+  expect(plain).not.toContain("mdmark-table data-fill");
+});

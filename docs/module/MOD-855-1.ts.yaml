@@ -54,5 +54,6 @@ tags:
   - name: topic:画像
   - name: topic:dom
   - name: action:付与
+  - name: topic:高さ
 test_files:
   - tests/unit/src/media/media-ratio.interact.browser.test.ts

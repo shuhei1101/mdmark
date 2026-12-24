@@ -409,3 +409,4 @@ tags:
   - name: topic:図
     main: true
   - name: action:拡大
+  - name: topic:高さ

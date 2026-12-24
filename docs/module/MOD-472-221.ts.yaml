@@ -7,7 +7,7 @@ constants:
   - name: STICKY_MODE_ATTRIBUTE
     title: 行の留め方の属性
     container: src/table/table-sticky.interact.ts
-    summary: '`attachStickyRows` が表ごとの留める要素（表を包む横のスクロールの要素 `.mdmark-table-scroll`。包む要素が無い表は `table`）に付ける属性。値は `timeline`（`animation-timeline` でずらす）か `script`（JS でずらす量を入れる）で、CSS はこの属性で適用する規則を分ける'
+    summary: '`attachStickyRows` が表ごとの留める要素（表を包む横のスクロールの要素 `.mdmark-table-scroll`。包む要素が無い表は `table`）に付ける属性。値は `timeline`（`animation-timeline` でずらす）・`script`（JS でずらす量を入れる）・`self`（CSS の `position: sticky` で、留める要素自身のスクロールに従わせる）のどれかで、CSS はこの属性で適用する規則を分ける'
     value: '"data-mdmark-sticky"'
 functions:
   - name: attachStickyRows
@@ -22,13 +22,14 @@ functions:
       対象は `root` の中の `thead` を持ち本文の行（`tBodies[0].rows`）が 1 つ以上ある全ての `table` で、表の部品（`.mdmark-table`）で包むかを問わない。
       表ごとの留める要素は、表を包む `.mdmark-table-scroll` があればそれ、無ければ `table`。属性と `view-timeline` は留める要素に付け、CSS 変数は `table` に入れる。
       スクロールする場所は、留める要素の親から祖先へたどって最初に `overflow-y` の計算値が `auto`・`scroll`・`hidden` で `scrollHeight > clientHeight` の要素で、無ければ画面（インターフェース定義『文書を描く』の制約『見出し行と集計の行を留める』）。横にだけスクロールする `.mdmark-wide-range`・`.mdmark-html` などは縦にはみ出さないため選ばない。
-      留め方は表ごとに決める。`CSS.supports(...)` が真で、留める要素の親から最初に `overflow-y` の計算値が `visible`・`clip` でない祖先（`view-timeline` が従う要素。無ければ画面）がスクロールする場所と同じ表だけ `timeline`、それ以外は `script` にする。
+      留め方は表ごとに決める。`overflowsFill` が真の表（要素の高さに収め、包む要素の中で縦にはみ出している表）は `self` にする。それ以外の表では、`CSS.supports(...)` が真で、留める要素の親から最初に `overflow-y` の計算値が `visible`・`clip` でない祖先（`view-timeline` が従う要素。無ければ画面）がスクロールする場所と同じ表だけ `timeline`、それ以外は `script` にする。
       スクロールする場所と留め方は、付けたときと `ResizeObserver` の通知のたびに再選択し、留め方が変わった表は前の留め方の CSS 変数を取り除く。
 
       | 表ごとの留め方 | 留める要素の `data-mdmark-sticky` | 表ごとに入れる値 |
       | --- | --- | --- |
       | 真 | `timeline` | `stickyRange` の値を `--mdmark-sticky-head-start`・`--mdmark-sticky-head-max`・`--mdmark-sticky-foot-max`・`--mdmark-sticky-foot-end` に入れ、動かすのは CSS のスクロール連動のアニメーションに任せる。集計の行の 2 つの値のどちらかが前の値から変わった場合は、同じ書き込みの工程で `--mdmark-sticky-foot-animation` を `mdmark-table-foot` と `mdmark-table-foot-again` の間で切り替え、アニメーションを作り直す |
       | 偽 | `script` | スクロールする場所の上端（要素なら `getBoundingClientRect().top + clientTop`、画面なら 0）に `readStickyTop(table)` を加算した値を `stickyTop`、下端（要素なら上端 + `clientHeight`、画面なら `document.documentElement.clientHeight`）を `viewportBottom` にした `stickyShift` の値を `--mdmark-sticky-head-shift`・`--mdmark-sticky-foot-shift` に入れ、集計の行を上げている間だけ `--mdmark-sticky-foot-reach` を `2px`（それ以外は `0px`）にする |
+      | `overflowsFill` が真（上の 2 行より優先する） | `self` | 入れない。見出し行と集計の行は、CSS の `position: sticky` で留める要素の上端と下端に留める（`--mdmark-sticky-top` のずれは適用しない）。表のメニューのボタンは留める要素の外にあるため、ずらさない |
 
       `timeline` は `view-timeline` が留める要素の最も近いスクロールする祖先に従うため、スクロールする場所を求めない。
       値は付けたときと、各表とスクロールする場所の要素の `ResizeObserver`（絞り込み・集計の出し入れ・幅の変化で表や区画の高さが変わったとき）でもう一度求める。
@@ -43,7 +44,12 @@ functions:
       CSS 変数は行の詳細の中の表に受け継がれるため、集計の行を持つ `timeline` の全ての表に、付けた時点で自身の名前（`mdmark-table-foot`）を入れる。切り替える際は、計算値ではなく、その表の `style` に最後に入れた名前から決める。
       `--mdmark-sticky-foot-animation` は、ほかの留め方の CSS 変数と同じく、留め方が変わった場合と削除する場合に取り除く。
 
-      留め方によらず、全ての表で `stickyHeightSteps` を進め、見出し行と集計の行の高さを CSS 変数に入れる（付けたときと、`ResizeObserver` の通知のたび）。
+      `isFillScroller` が真の留める要素は、付けた時点から大きさを監視する。
+      要素の高さのみが変わり、表の大きさが変わらない場合にも、`self` にするかを再判定するため。
+      表の囲み（`.mdmark-table`）の親の要素も、付けた時点から監視する。
+      行の追加の入力行を開いた場合など、表を縮めても収まらなくなると、この要素がスクロールする場所になる。通知の途中で監視を始めると、最初の通知が次のフレームに残り、ブラウザが `ResizeObserver loop` の `error` イベントを送信するため。
+
+      留め方によらず、全ての表で `fillMinHeightSteps` と `stickyHeightSteps` を進め、縮めても残す高さ（要素の高さに収めた表のみ）を入れ、見出し行と集計の行の高さを CSS 変数に入れる（付けたときと、`ResizeObserver` の通知のたび）。
 
       Tab キー（Shift + Tab を含む）で移ったフォーカスを、表の本文の `input`・`select`・`textarea` が受けた場合は、`root` の `focusin` で `scrollIntoView({ block: "nearest", inline: "nearest" })` を呼ぶ。
       WebKit が、Tab キーで文字の入力欄へ移る場合に `scroll-margin` を適用しないため。
@@ -61,7 +67,7 @@ functions:
         description: 描いた要素
     returns:
       type: () => void
-      description: 受け取りと `ResizeObserver` を削除し、留める要素の `data-mdmark-sticky` と表の CSS 変数を取り除く関数
+      description: 受け取りと `ResizeObserver` を削除し、留める要素の `data-mdmark-sticky` と表の CSS 変数と、留める要素の `--mdmark-table-fill-min` を取り除く関数
     unit_tests:
       - name: test_attach_sticky_rows_when_timeline
         case: 正常
@@ -162,15 +168,17 @@ functions:
 
       | 順 | 種類 | 工程の内容 |
       | --- | --- | --- |
-      | 1 | 読み取り | スクロールする場所と、`view-timeline` が従う要素を求める |
+      | 1 | 読み取り | `overflowsFill` で `self` にするかを判定し、スクロールする場所と、`view-timeline` が従う要素を求める |
       | 2 | 書き込み | 留め方の属性を付け、留め方が変わった表は前の CSS 変数を取り除く |
-      | 3 | 書き込みと読み取りの工程の並び | 全ての表で、`stickyHeightSteps` で見出し行と集計の行の高さを入れる。`script` の表のみ、続けて `stickyTopSteps` で留める位置を px に換算する |
+      | 3 | 書き込みと読み取りの工程の並び | 全ての表で、`fillMinHeightSteps` で縮めても残す高さを入れた後に、`stickyHeightSteps` で見出し行と集計の行の高さを入れる。`self` の表は、この工程で終える。`script` の表のみ、続けて `stickyTopSteps` で留める位置を px に換算する |
       | 4 | 読み取り | 見出し行・本文・集計の行の位置と、`script` の表はスクロールする場所の上端と下端 |
       | 5 | 書き込み | 留め方ごとの CSS 変数を入れる。`timeline` の表で集計の行の動ける範囲が変わった場合は、アニメーションの名前も切り替える |
 
+      3 の順は入れ替えない。`stickyTopSteps` は、呼ぶ側の書き込みの工程で計測用の要素を配置するため、読み取りの工程で終わる `fillMinHeightSteps`（収めない表）を直前に配置すると、レイアウトの計算の回数が表の数に比例する。
+
       工程の途中で例外が起きた場合は、表とスクロールする場所の要素の監視を止め、付けた属性と CSS 変数を取り除いてから例外を投げる。
 
-      表とスクロールする場所の要素の大きさは、`watchResize` の `sticky` で監視する。`root` ごとに 1 つの `update` を全ての要素に付け、`root` の中の全ての表の処理を、表ごとに 1 つの処理として返却する（1 つの表の再計算が例外を投げても、同じ `root` のほかの表を続ける）。別の `root` の処理ともまとめて進めるため、付けた直後の通知でも、レイアウトの計算の回数を要素の数に比例させない。取り除く関数は、`watchResize` の戻り値の関数で監視を止める。
+      表・スクロールする場所の要素・`isFillScroller` が真の留める要素とその表の囲みの親の要素の大きさは、`watchResize` の `sticky` で監視する。`root` ごとに 1 つの `update` を全ての要素に付け、`root` の中の全ての表の処理を、表ごとに 1 つの処理として返却する（1 つの表の再計算が例外を投げても、同じ `root` のほかの表を続ける）。別の `root` の処理ともまとめて進めるため、付けた直後の通知でも、レイアウトの計算の回数を要素の数に比例させない。取り除く関数は、`watchResize` の戻り値の関数で監視を止める。
       スクロールでは、`script` の全ての表の 4 と 5 をまとめて進める。
     side_effects: 留める要素の属性と表の CSS 変数を書き換え、`window` の `scroll`・`resize`、`document` の `keydown`、`root` の `focusin` を受け取る
     args:
@@ -218,6 +226,41 @@ functions:
         condition: 表を 2 つ持つ 1 つの要素に付けて 2 フレーム待ち、両方の表に行を 1 行加える
         mock: '`CSS.supports` を `true` を返却する関数に差し替える。付けた後に、1 つ目の `thead` の `getBoundingClientRect` を例外を投げる関数に差し替える。`window` の `error` イベントを記録する'
         expected: 2 つ目の `--mdmark-sticky-head-max` が大きくなり、`error` イベントが投げた例外で 1 回以上届く
+      - name: test_attach_sticky_rows_steps_when_filled
+        case: 正常
+        summary: 収めた表が縦にはみ出す場合は、包む要素の上端に留め、ずらす値を入れない
+        condition: '`--mdmark-sticky-top: 48px` と高さ 240px を指定した、`data-fill` を持つ `mdmark-table` の本文 20 行の表に、表のメニューのボタンを付けて処理を進める。包む要素を縦に 200px スクロールして 1 フレーム待つ。`CSS.supports` が `true` と `false` の 2 通り'
+        mock: '`CSS.supports` を `true`・`false` を返却する関数に差し替える'
+        expected: どちらも `data-mdmark-sticky` と `data-mdmark-sticky-menu` が `self` で、表と囲みが `--mdmark-sticky-head-shift`・`--mdmark-sticky-head-max` を持たない。見出し行の上端が包む要素の上端と 1px 以内で一致し、ボタンの上端がスクロールの前と同じ。`--mdmark-table-head-height` は `thead` の高さと一致する
+        notes: '`src/index.css` を適用する'
+      - name: test_attach_sticky_rows_steps_when_fill_height_changed
+        case: 正常
+        summary: 要素の高さの変化で、留め方を再判定する
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の本文 20 行の表に付け、要素の高さを 2000px に変えて 2 フレーム待ち、240px に戻して 2 フレーム待つ
+        mock: '`CSS.supports` を `false` を返却する関数に差し替える'
+        expected: '`data-mdmark-sticky` が順に `self`・`script`・`self`。`self` に戻した後は、表が `--mdmark-sticky-head-shift` を持たない'
+        notes: '`src/index.css` を適用する'
+      - name: test_attach_sticky_rows_steps_when_filled_few_rows
+        case: 正常
+        summary: 収めた表が縦にはみ出さない場合は、ページのスクロールで見出し行を留める
+        condition: 高さ 400px の `data-fill` を持つ `mdmark-table` の本文 5 行の表と、`data-fill` を持たない同じ表に付ける。ページを、表の上端が画面の上端より 40px 上になるまでスクロールして 2 フレーム待つ。`CSS.supports` が `true` と `false` の 2 通り
+        mock: '`CSS.supports` を `true`・`false` を返却する関数に差し替える'
+        expected: どちらの表も `data-mdmark-sticky` が `self` でなく、見出し行の上端が画面の上端と 1px 以内で一致する
+        notes: '`src/index.css` を適用する'
+      - name: test_attach_sticky_rows_steps_when_filled_detached
+        case: 正常
+        summary: 収めた表を解除すると、留め方の属性と縮めても残す高さを取り除く
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の本文 20 行の表に付け、戻り値の関数を呼ぶ
+        mock: なし（ブラウザ）
+        expected: 呼ぶ前は、包む要素が `data-mdmark-sticky` と `--mdmark-table-fill-min` を持つ。呼んだ後は、どちらも持たない
+        notes: '`src/index.css` を適用する'
+      - name: test_attach_sticky_rows_steps_when_filled_area_overflows
+        case: 正常
+        summary: 表を縮めても収まらなくなっても、通知を次のフレームに残さない
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の本文 20 行の表に付け、2 フレーム待つ。表の囲みの末尾に幅 100px・高さ 600px の要素を追加して、3 フレーム待つ
+        mock: '`window` の `error` イベントを記録する'
+        expected: 要素の中の `div.mdmark` が縦にはみ出し、`error` イベントが届かない
+        notes: '`src/index.css` を適用する'
     callees:
       - MOD-472-371#functions[stickyTopSteps]
       - MOD-472-218#functions[stickyShift]
@@ -227,11 +270,19 @@ functions:
       - MOD-1079-1#functions[stickyHeightSteps]
       - MOD-1079-1#functions[clearStickyHeights]
       - MOD-1081-1#functions[watchResize]
+      - MOD-1088-1#functions[overflowsFill]
+      - MOD-1088-1#functions[isFillScroller]
+      - MOD-1088-1#functions[fillMinHeightSteps]
+      - MOD-1088-1#functions[clearFillMinHeight]
     refs:
       - to: IF-793-1
         item: constraints[複数の表をまとめて描く]
         type: requires
         when: 関数 `attachStickyRowsSteps` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「複数の表をまとめて描く」を守っているかを確認する。
+      - to: IF-793-1
+        item: constraints[要素の高さに収める]
+        type: requires
+        when: 関数 `attachStickyRowsSteps` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」の、見出し行と表のメニューのボタンの位置を守っているかを確認する。
 lead: '表の見出し行と集計の行を画面の端に留める処理を受け持ち、表の見出しの固定を変えるときに参照する。'
 tags:
   - name: action:操作
@@ -248,3 +299,5 @@ notes:
     | `attachFocusReveal`（内部の関数。Tab キーで移った入力欄を画面に出す） | Tab・フォーカス・focusin・スクロール・reveal | `attachTableRows` の `onDocumentKeydown`・`onFocusin`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は行を押せない表のセルのみを対象にし、Markdown の表に付かない。Tab キーの判定の重複は 2 か所目のため、共通化しない |
     | CSS 変数 `--mdmark-sticky-foot-animation` | アニメーション・名前・作り直す・animation | `--mdmark-sticky-foot-max`・`--mdmark-sticky-foot-end` | 別に新規作成する。候補は動ける範囲の値で、アニメーションの名前を表さない |
     | `restartFootAnimation`（内部の関数。動ける範囲が変わる場合に、アニメーションの名前を切り替える） | アニメーション・作り直す・切り替える・restart | `updateTimelineRange`（このファイルの内部の関数） | 別に新規作成する。候補は範囲の計測と書き込みを受け持ち、前の値との比較を持たない。候補がこの関数を使用する |
+    | 留め方の値 `self` | 留め方・sticky・mode・自身 | `timeline`・`script`（`STICKY_MODE_ATTRIBUTE` の値） | 既存を広げる。留める要素の属性で CSS の規則を分ける仕組みが同じため、値を 1 つ加える。属性の値は 1 つのみのため、ずらす規則と `position: sticky` は同時に適用されない |
+    | 定数 `MODE_VARIABLES`（内部） | 留め方・変数・variables | `TIMELINE_VARIABLES`・`SCRIPT_VARIABLES`（このファイル） | 既存をまとめる。留め方が 3 つになり、2 択の条件式で選べなくなるため、留め方ごとの対応にする |

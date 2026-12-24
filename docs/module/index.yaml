@@ -200,6 +200,8 @@ items:
   summary: ライブラリ本体 / 見出しとセクション / side-toc.interact.ts
 - page: MOD-472-221.ts.yaml
   summary: ライブラリ本体 / 表 / table-sticky.interact.ts
+- page: MOD-1088-1.ts.yaml
+  summary: ライブラリ本体 / 表 / table-fill.interact.ts
 - page: MOD-472-226.ts.yaml
   summary: ライブラリ本体 / 表 / table-resize.interact.ts
 - page: MOD-472-240.ts.yaml

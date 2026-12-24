@@ -17,6 +17,7 @@ notes:
     ├── table-resize.interact.ts   # 列の幅のつまみのドラッグ・←→ キーで列の幅を変え、ダブルクリック・ダブルタップ・Enter で戻す
     ├── table-settings.interact.ts # テーブル設定のパネルの開閉・列の表示の切り替え・列の並べ替え（ドラッグと ↑・↓ キー）
     ├── table-sticky.interact.ts   # 表の見出し行と集計の行を画面の端に留める
+    ├── table-fill.interact.ts     # 要素の高さに収めた表の判定・スクロールバーの幅・縮めても残す高さ・縦の位置を先頭へ戻す処理
     ├── table-tree.interact.ts     # 階層の表の開閉・パスのツールチップとコピー・行の選択・絞り込み・見本との連動
     ├── table-width.interact.ts    # 列の中身の幅を測り、列の幅を自動で決める
     ├── table-print.interact.ts    # 印刷の前に表の必要な幅を測って「列名: 値」の並びの規則を付け、印刷の後に戻す

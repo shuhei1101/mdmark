@@ -1,0 +1,242 @@
+id: MOD-1088-1
+visibility: internal
+title: ライブラリ本体 / 表 / table-fill.interact.ts
+lead: 要素の高さに収めた表の、縦のはみ出しの判定・スクロールバーの幅・縮めても残す高さ・先頭へ戻す処理を受け持ち、`fill` を指定した表のスクロールを変える際に参照する。
+test_files:
+  - tests/unit/src/table/table-fill.interact.browser.test.ts
+  - tests/unit/src/table/table-fill.interact.scrollbar.browser.test.ts
+constants:
+  - name: FILL_SCROLLER_SELECTOR
+    title: 要素の高さに収めた表を包む要素のセレクター
+    container: src/table/table-fill.interact.ts
+    summary: '`data-fill` を持つ `<mdmark-table>` の表と、`data-fill` を持つ `<mdmark-view>` の表形式の表を包む要素。子結合子でつなぎ、セルの中に描いた別の表を対象にしない'
+    value: '"mdmark-table[data-fill] > .mdmark > .mdmark-table > .mdmark-table-scroll, mdmark-view[data-fill] > .mdmark > .mdmark-view > .mdmark-view-table > .mdmark-table > .mdmark-table-scroll"'
+functions:
+  - name: isFillScroller
+    title: 要素の高さに収めた表を包む要素か
+    container: src/table/table-fill.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 要素が `FILL_SCROLLER_SELECTOR` に一致するかを返却する
+    description: |-
+      呼ぶたびに今の祖先から判定し、結果を保持しない。
+      `.mdmark-table-scroll` の `overflow-y` の計算値は `fill` を指定しない表でも `auto` のため、計算値では判定しない。
+    args:
+      - name: element
+        type: Element
+        required: true
+        description: 判定する要素
+    returns:
+      type: boolean
+      description: 一致するなら `true`
+    unit_tests:
+      - name: test_is_fill_scroller
+        case: 正常
+        summary: '`data-fill` を持つ要素の表を包む要素のみを真にする'
+        condition: '`data-fill` を持つ `mdmark-table` の表・`data-fill` を持つ `mdmark-view` の表形式の表・`data-fill` を持たない `mdmark-table` の表・`data-fill` を持つ `mdmark-table` のセルの中に配置した別の表の、それぞれを包む要素で呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 順に `true`・`true`・`false`・`false`
+    refs:
+      - to: IF-793-1
+        item: constraints[要素の高さに収める]
+        type: requires
+        when: 関数 `isFillScroller` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」の対象の表に合うかを確認する。
+      - to: IF-797-1
+        item: constraints[要素の高さに収める]
+        type: requires
+        when: 関数 `isFillScroller` を変える際に、インターフェース定義『ビューをカスタム要素で描く』の制約「要素の高さに収める」の対象の表に合うかを確認する。
+  - name: overflowsFill
+    title: 要素の高さに収めた表が縦にはみ出しているか
+    container: src/table/table-fill.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`isFillScroller` が真で、`scrollHeight` が `clientHeight` より大きいかを返却する'
+    args:
+      - name: scroller
+        type: Element
+        required: true
+        description: 表を包む要素
+    returns:
+      type: boolean
+      description: 縦にはみ出しているなら `true`。`fill` を指定しない表は `false`
+    callees:
+      - '#functions[isFillScroller]'
+    unit_tests:
+      - name: test_overflows_fill
+        case: 正常
+        summary: 収めた表が縦にはみ出す場合のみ真にする
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の、本文 20 行の表と本文 2 行の表で呼ぶ
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: 20 行は `true`、2 行は `false`
+      - name: test_overflows_fill_when_not_filled
+        case: 正常
+        summary: 収めない表は、縦にはみ出していても偽にする
+        condition: '`data-fill` を持たない `mdmark-table` に本文 20 行の表を描き、包む要素に `height: 100px` を指定して呼ぶ'
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: '`false`'
+  - name: fillScrollbarWidth
+    title: 縦のスクロールバーの幅を測る
+    container: src/table/table-fill.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 要素の高さに収めた表を包む要素の、縦のスクロールバーが占める幅（px）を返却する
+    description: |-
+      `offsetWidth` から、`clientWidth` と左右の枠線の幅を引く。
+      スクロールバーが幅を占めないブラウザと、`isFillScroller` が偽の要素では 0。
+    args:
+      - name: scroller
+        type: HTMLElement
+        required: true
+        description: 表を包む要素
+    returns:
+      type: number
+      description: 幅（px）
+    callees:
+      - '#functions[isFillScroller]'
+    unit_tests:
+      - name: test_fill_scrollbar_width
+        case: 正常
+        summary: 縦のスクロールバーがある場合のみ、その幅を返却する
+        condition: '高さ 240px の `data-fill` を持つ `mdmark-table` の、本文 20 行の表と本文 2 行の表で呼ぶ'
+        mock: なし（幅を占めるスクロールバーを表示したブラウザ。`src/index.css` を適用する）
+        expected: 20 行は `15`、2 行は `0`
+      - name: test_fill_scrollbar_width_when_not_filled
+        case: 正常
+        summary: 収めない表は 0 にする
+        condition: '`data-fill` を持たない `mdmark-table` に本文 20 行の表を描き、包む要素に `height: 100px` を指定して呼ぶ'
+        mock: なし（幅を占めるスクロールバーを表示したブラウザ。`src/index.css` を適用する）
+        expected: '`0`'
+  - name: fillMinHeightSteps
+    title: 縮めても残す高さを入れる処理
+    container: src/table/table-fill.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 見出し行と本文の 1 行が見える高さを、表を包む要素の `--mdmark-table-fill-min` に入れる処理を `LayoutSteps` で返却する
+    description: |-
+      読み取りの工程で、表の高さから、表示している本文の行のうち最初の 1 行を除いた行の高さの合計を引き、包む要素の `offsetHeight` と `clientHeight` の差（枠線と横のスクロールバー）を加えて、整数に切り上げる。
+      書き込みの工程で、px の値を入れる。
+      表示している本文の行が 1 行以下の表では、行の高さの合計と一致する。
+      `isFillScroller` が偽の要素では、何も書き込まない。
+      `src/index.css` が `min-height` に使用する。
+    side_effects: 包む要素の CSS 変数を書き換える
+    args:
+      - name: params
+        type: '{ table: HTMLTableElement; scroller: HTMLElement }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.table
+        type: HTMLTableElement
+        required: true
+        description: 表
+      - name: params.scroller
+        type: HTMLElement
+        required: true
+        description: 表を包む要素
+    returns:
+      type: LayoutSteps<void>
+      description: 工程に区切った処理
+    callees:
+      - '#functions[isFillScroller]'
+      - MOD-1004-1#data_models[LayoutSteps]
+    unit_tests:
+      - name: test_fill_min_height_steps
+        case: 正常
+        summary: 見出し行と本文の最初の 1 行が見える高さを入れる
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の、本文 20 行で横にはみ出す表で進める。1 行目は `hidden`、2 行目の高さは 60px、ほかの行は 30px にする。続けて、要素の高さを 40px にする
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: 2 行目の下端が、包む要素の見える範囲の下端と 1px 以内で一致する
+      - name: test_fill_min_height_steps_when_single_row
+        case: 正常
+        summary: 本文が 1 行の表では、縦のスクロールを出さない高さを入れる
+        condition: 高さ 40px の `data-fill` を持つ `mdmark-table` の、本文 1 行の表で進める
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: 包む要素の `scrollHeight` が `clientHeight` 以下
+      - name: test_fill_min_height_steps_when_not_filled
+        case: 正常
+        summary: 収めない表には入れない
+        condition: '`data-fill` を持たない `mdmark-table` の表で進める'
+        mock: なし（ブラウザ）
+        expected: 包む要素の `--mdmark-table-fill-min` の値が空
+    refs:
+      - to: IF-793-1
+        item: constraints[要素の高さに収める]
+        type: requires
+        when: 関数 `fillMinHeightSteps` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」の、これより縮めない高さを守っているかを確認する。
+  - name: resetFillScroll
+    title: 縦のスクロールの位置を先頭へ戻す
+    container: src/table/table-fill.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 要素の高さに収めた表を包む要素の `scrollTop` を、アニメーションを付けずに 0 にする
+    description: |-
+      `scrollLeft` は変えない。
+      `isFillScroller` が偽の要素では何もしない。
+    side_effects: 包む要素の `scrollTop` を書き換える
+    args:
+      - name: scroller
+        type: HTMLElement
+        required: true
+        description: 表を包む要素
+    returns:
+      type: void
+      description: '-'
+    callees:
+      - '#functions[isFillScroller]'
+    unit_tests:
+      - name: test_reset_fill_scroll
+        case: 正常
+        summary: 収めた表の縦の位置のみを先頭へ戻す
+        condition: '高さ 240px の `data-fill` を持つ `mdmark-table` に縦と横にはみ出す表を描き、包む要素に `scroll-behavior: smooth` を適用する。`scrollTop` を 200、`scrollLeft` を 100 にしてから呼ぶ'
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: 直後の `scrollTop` が 0、`scrollLeft` が 100
+      - name: test_reset_fill_scroll_when_not_filled
+        case: 正常
+        summary: 収めない表の位置を変えない
+        condition: '`data-fill` を持たない `mdmark-table` の表を包む要素に `height: 100px` を指定し、`scrollTop` を 50 にしてから呼ぶ'
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: '`scrollTop` が 50'
+  - name: clearFillMinHeight
+    title: 縮めても残す高さを取り除く
+    container: src/table/table-fill.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 表を包む要素の `--mdmark-table-fill-min` を取り除く
+    side_effects: 包む要素の CSS 変数を取り除く
+    args:
+      - name: scroller
+        type: HTMLElement
+        required: true
+        description: '`fillMinHeightSteps` を進めた表を包む要素'
+    returns:
+      type: void
+      description: '-'
+    unit_tests:
+      - name: test_clear_fill_min_height
+        case: 正常
+        summary: 入れた値を取り除く
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の表で `fillMinHeightSteps` を進めた後、要素から `data-fill` を取り除いて呼ぶ
+        mock: なし（ブラウザ）
+        expected: '`--mdmark-table-fill-min` の値が空'
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `FILL_SCROLLER_SELECTOR`・`isFillScroller` | fill・収める・data-fill・高さ | `SCROLL_AREAS`（`mdmark-view.element.ts`）・`timelineSubject`（`table-sticky.interact.ts` の内部の関数） | 別に新規作成する。`SCROLL_AREAS` はビューの中でスクロールの位置を保つ要素で、`<mdmark-table>` を対象に持たない。`timelineSubject` は `fill` の有無を区別しない。対象の表の知識を複数のファイルが使用するため、1 か所に配置する |
+    | `overflowsFill` | はみ出す・overflow・scrollHeight | `scrollContainerOf`（`table-sticky.interact.ts` の内部の関数）・`isOverflowing`（`table.interact.ts` の内部の関数） | 別に新規作成する。前者は祖先を対象にし、後者は横のはみ出しを判定する |
+    | `fillScrollbarWidth` | スクロールバー・scrollbar・offsetWidth | 無し | 新規作成する |
+    | `fillMinHeightSteps`・CSS 変数 `--mdmark-table-fill-min` | 高さ・height・min・見出し行 | `stickyHeightSteps`・`--mdmark-table-head-height`（`sticky-heights.interact.ts`） | 別に新規作成する。候補は見出し行の高さを表に入れる処理で、本文の行の高さを持たず、表に入れた変数は包む要素から参照できない |
+    | `clearFillMinHeight` | 取り除く・clear・CSS 変数 | `clearStickyHeights`（`sticky-heights.interact.ts`） | 別に新規作成する。候補は表に入れた高さの変数を対象にし、包む要素に入れた変数の名前を参照しない |
+    | `resetFillScroll` | 先頭・scrollTop・戻す・reset | `resetPage`（`table.interact.ts` の内部の関数）・`back-to-top.interact.ts` | 別に新規作成する。`resetPage` は 1 ページ目へ戻す処理で、`back-to-top.interact.ts` は文書の先頭へ戻すボタンを受け持つ |
+  スクロールバーを表示する単体テスト: |-
+    Playwright は、既定では Chromium のスクロールバーを隠して起動する（`--hide-scrollbars`）。
+    隠した状態では、CSS の `::-webkit-scrollbar` で幅を指定しても、スクロールバーは幅を占めない。
+    幅を占めるスクロールバーが要るテストは、名前が `*.scrollbar.browser.test.ts` のファイルに配置し、`--hide-scrollbars` を除いて起動する Vitest のプロジェクト `unit-browser-scrollbar` で実行する。
+tags:
+  - name: topic:テーブル
+    main: true
+  - name: topic:スクロール
+  - name: topic:レイアウト
+  - name: topic:dom
+  - name: topic:css
+  - name: topic:高さ
+  - name: topic:幅

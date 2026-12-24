@@ -1,0 +1,80 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: アプリの画面が、表を要素の高さに収める指定をし、利用者が最後の行までスクロールせずに横へスクロールできる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: 要素の高さに収めたビューの表形式で、横スクロールバーが要素の下端に出る
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: 見出し行と集計の行を留める処理を共用するため、文書の表の表示を壊しうる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 表のスクロールの指定の変更が、印刷した表の表示を壊しうる
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 連鎖に表のカスタム要素の描画と行への移動を含む
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: 連鎖にビューのカスタム要素の描画を含む
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-25.yaml
+    impact: run_only
+    detail: 見出し行を留める処理を共用するため、テーマで変えた見出し行の位置を壊しうる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-80.yaml
+    impact: run_only
+    detail: 見出し行と集計の行の高さの計測を共用するため、表の中のコメントのマーカーへ移った位置を壊しうる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: run_only
+    detail: 見出し行の高さの計測を共用するため、行の詳細の中の見出しへ移った位置を壊しうる
+    depends_on: []
+docs:
+  - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
+    new: false
+    change: 表を要素の高さに収める指定と、使用する手順を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T18:50:48.923018+00:00'
+  - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
+    new: false
+    change: '`<mdmark-view>` の「要素の高さに収める」の説明を、表形式の表が中で縦横にスクロールする動作に合わせる'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T18:50:48.923018+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: '`npm run docs:reference` で再生成し、追加した指定を反映する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T18:50:48.923018+00:00'
+  - page: docs/guide/カスタマイズ/テーマを上書きする.md
+    change: '`--mdmark-sticky-top` の説明に、`fill` を指定した表での扱いを追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T18:53:56.347564+00:00'
+scope_out:
+  - item: ai-monitor の計画画面で、mdmark の内部のクラスを上書きしている CSS の削除
+    reason: ai-monitor のリポジトリの作業で、今回追加する指定のリリースを前提にするため、この作業 PR には含めない（起点 Issue の「利用側の補い方」）
+    plan: shuhei1101/ai-monitor#4202
+  - item: 文書のマーカーで囲んだ表（`<!-- table -->`）への、要素の高さに収める指定の追加
+    reason: 要望は、アプリの画面が高さを決めるカスタム要素が対象。文書の表は、縦をページのスクロールで参照する決定（#119）を維持する
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: Sprint の区切りでタグを打つ際に記載するため、この作業 PR では記載しない
+    plan: none

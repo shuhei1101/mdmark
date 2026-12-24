@@ -670,13 +670,16 @@ test("test_render_now_when_fill", async () => {
   const marked = element.hasAttribute("data-fill");
   const board = measure(".mdmark-view-board");
   switchToTable(element);
-  const table = measure(".mdmark-view-table");
-  const area = partOf({ element, selector: ".mdmark-view-table" });
+  const table = measure(".mdmark-view-table .mdmark-table-scroll");
+  const section = measure(".mdmark-view-table");
+  const area = partOf({
+    element,
+    selector: ".mdmark-view-table .mdmark-table-scroll",
+  });
   const headOffset = () =>
     partOf({ element, selector: "thead th" }).getBoundingClientRect().top -
     area.getBoundingClientRect().top;
   area.scrollTop = area.scrollHeight;
-  // 見出し行は、スクロールの後のフレームで区画の上端へ移る
   await vi.waitFor(() => {
     expect(Math.abs(headOffset())).toBeLessThanOrEqual(1);
   });
@@ -689,6 +692,7 @@ test("test_render_now_when_fill", async () => {
   expect(board.hidden).toBeGreaterThan(0);
   expect(table.over).toBeLessThanOrEqual(0.5);
   expect(table.hidden).toBeGreaterThan(0);
+  expect(section.hidden).toBe(0);
   expect(element.hasAttribute("data-fill")).toBe(false);
   expect(released.height).toBeGreaterThan(240);
 });
@@ -722,14 +726,13 @@ test("test_render_now_when_fill_redrawn", async () => {
   switchToTable(element);
   area(".mdmark-view-table th button").click();
   const orderBefore = shownKeys(element);
-  area(".mdmark-view-table").scrollTop = 90;
-  area(".mdmark-view-table .mdmark-table-scroll").scrollLeft = 40;
+  area(".mdmark-view-table .mdmark-table-scroll").scrollTo(40, 90);
   element.items = longItems();
   await flush();
   // 検証
   expect(board).toEqual({ top: 80, left: 60 });
-  expect(area(".mdmark-view-table").scrollTop).toBe(90);
-  expect(area(".mdmark-view-table .mdmark-table-scroll").scrollLeft).toBe(40);
+  const scroller = area(".mdmark-view-table .mdmark-table-scroll");
+  expect([scroller.scrollTop, scroller.scrollLeft]).toEqual([90, 40]);
   expect(shownKeys(element)).toEqual(orderBefore);
   expect(orderBefore).not.toEqual(longItems().map(({ key }) => key));
 });
