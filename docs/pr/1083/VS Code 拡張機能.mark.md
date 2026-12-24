@@ -12,8 +12,14 @@
 
 | 対象 | 方針 | 補足 |
 | --- | --- | --- |
-| タブのタイトル | `overflow` に `unbounded: true` を追加し、`description` に、テストの文字数（100 文字）と、VS Code がタブのツールチップに全文を出すことを記載する | VS Code のソースの `multiEditorTabsControl.ts` は、タブのホバーのタイトルに `editor.getTitle(Verbosity.LONG)` を使用する。Webview のパネルで全文が出ることは『ドキュメント修正』で確認する |
+| タブのタイトル | `overflow` に `unbounded: true` を追加し、`description` に、テストの文字数（100 文字）と、VS Code がタブのツールチップに全文を出すことを記載する | VS Code 1.151.1 のソースで確認した。`editorTabsControl.ts` の `getHoverTitle` が `editor.getTitle(Verbosity.LONG)` を返却し、`webviewEditorInput.ts` の `getTitle` はパネルのタイトルをそのまま返却する |
 | テスト | 追加しない | 省略とツールチップは VS Code が描く。mdmark が設定するタイトルの値は、`preview-open.test.ts`・`preview-diff.test.ts` が確認している |
+
+## 設計書の確定コミット
+
+| 工程 | 範囲 | 補足 |
+| --- | --- | --- |
+| ドキュメント修正 | `51ec69a1..02f78255` | SCR-472-2 の記載の追加。インターフェース定義設計と同時に行った |
 
 ## テスト結果
 
