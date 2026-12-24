@@ -35107,6 +35107,8 @@ const expectHitAreaInside = ({
   marker: HTMLElement;
   label: string;
 }): void => {
+  // 画面の外の座標では、elementFromPoint が要素を返却しない
+  marker.scrollIntoView({ block: "center", behavior: "instant" });
   const hit = hitAreaOf(marker);
   const el = defined(marker.closest(".mdmark"));
   expect(hit.right, label).toBeLessThanOrEqual(contentRightOf(el) + 0.5);
