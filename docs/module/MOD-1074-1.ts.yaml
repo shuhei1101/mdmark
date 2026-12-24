@@ -1,0 +1,368 @@
+id: MOD-1074-1
+visibility: internal
+title: ライブラリ本体 / 表 / mdmark-table-cells.interact.ts
+lead: 行を押せない `<mdmark-table>` で編集できるセルのフォーカスを受け持ち、矢印キーの移動先・`tabindex` を付けるセル・フォーカスを移す際のスクロールを変える際に参照する。
+test_files:
+  - tests/unit/src/table/mdmark-table-cells.interact.browser.test.ts
+functions:
+  - name: focusableCellsOf
+    title: フォーカスを移せるセルを返却する
+    container: src/table/mdmark-table-cells.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 行を押せない表で表示している編集できるセルを、文書の順に返却する
+    description: '`tbody` の `tr[data-key]` のうち `mdmark-row-pressable` を持たない行で、`mdmark-cell-editable` を持つセルを対象にする。行が `hidden`・`is-page-hidden` を持つセルと、`hidden`・`is-narrow-hidden` を持つセルを除く。行を押せる表では空の配列になる'
+    args:
+      - name: wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+    returns:
+      type: HTMLTableCellElement[]
+      description: 表示している編集できるセル
+    unit_tests:
+      - name: test_focusable_cells_of
+        case: 正常
+        summary: 隠れた行と列のセル、編集できない行のセルを除く
+        condition: 状態と担当の列を編集できる、行を押せない 5 行の表で、2 行目に `hidden`、3 行目に `is-page-hidden` を付け、4 行目を `lockedRows` にする。状態の列のセルに `is-narrow-hidden` を付ける回と、`hidden` を付ける回
+        mock: なし（ブラウザ）
+        expected: どちらの回も、1 行目と 5 行目で担当の列にある 2 つのセル
+      - name: test_focusable_cells_of_when_pressable
+        case: 正常
+        summary: 行を押せる表では空にする
+        condition: 担当の列を編集できる、行を押せる 3 行の表
+        mock: なし（ブラウザ）
+        expected: 空の配列
+    refs:
+      - to: IF-793-1
+        item: constraints[行を押せない表のセルのキー操作]
+        type: requires
+        when: 関数 `focusableCellsOf` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行を押せない表のセルのキー操作」が定める編集できるセルの条件と一致するかを確認する。
+  - name: setFocusCell
+    title: フォーカスの対象のセルを 1 つにする
+    container: src/table/mdmark-table-cells.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 行を押せない表で編集できるセルのうち、指定したセルのみを `tabindex="0"`、ほかを `-1` にする
+    description: 隠れたセルも `-1` にする。フォーカスは移さない
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; target: HTMLTableCellElement }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+      - name: params.target
+        type: HTMLTableCellElement
+        required: true
+        description: '`tabindex="0"` にする編集できるセル'
+    returns:
+      type: void
+      description: '-'
+    side_effects: 編集できるセルの `tabindex` を書き換える
+    unit_tests:
+      - name: test_set_focus_cell
+        case: 正常
+        summary: 指定したセルのみを tabindex=0 にする
+        condition: 担当の列を編集できる、行を押せない 3 行の表で 2 行目を `hidden` にし、3 行目の担当のセルで呼ぶ
+        mock: なし（ブラウザ）
+        expected: 担当のセルの `tabindex` が、1 行目から順に `-1`・`-1`・`0`。編集できないセルは `tabindex` を持たず、`document.activeElement` は変わらない
+  - name: keepFocusCell
+    title: 隠れたフォーカスの対象のセルを替える
+    container: src/table/mdmark-table-cells.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`tabindex="0"` のセルが表示されていなければ、表示している最初の編集できるセルへ替え、隠れたセルがフォーカスを持っていればフォーカスも移す'
+    args:
+      - name: wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+    returns:
+      type: void
+      description: '-'
+    side_effects: 編集できるセルの `tabindex` を書き換え、必要な場合のみフォーカスを移してスクロールする
+    process: |-
+      1. `focusableCellsOf` に `tabindex="0"` のセルがあれば何もしない
+      2. `document.activeElement` を含む、行を押せない表の編集できるセルを記録する。ブラウザが隠れた要素のフォーカスを解除する前に実行するため、`attachTableRows` の `MutationObserver` から呼ぶ
+      3. `focusableCellsOf` の最初のセルを、2 のセルがあれば `focusTableCell`、無ければ `setFocusCell` に指定する
+      4. 表示している編集できるセルが無く、2 のセルがあれば `focusTableScroller` を呼ぶ
+    unit_tests:
+      - name: test_keep_focus_cell_when_hidden
+        case: 正常
+        summary: 隠れたセルから、表示している最初の編集できるセルへ替える
+        condition: 担当の列を編集できる、行を押せない 3 行の表で、1 行目のセルが `tabindex="0"` の状態で 1 行目を `hidden` にして呼ぶ。フォーカスが表の外のボタンにある回と、1 行目の担当のセルにある回
+        mock: なし（ブラウザ）
+        expected: どちらも 2 行目の担当のセルが `tabindex="0"`。フォーカスは、1 回目はボタンのまま、2 回目は 2 行目の担当のセル
+      - name: test_keep_focus_cell_when_none
+        case: 正常
+        summary: 表示している編集できるセルが無ければ、表のスクロールする要素へフォーカスを移す
+        condition: 1 行目の担当のセルがフォーカスを持つ状態で、担当の列の全てのセルに `hidden` を付けて呼ぶ
+        mock: なし（ブラウザ）
+        expected: '`div.mdmark-table-scroll` がフォーカスを持つ'
+      - name: test_keep_focus_cell_when_shown
+        case: 正常
+        summary: 表示しているセルは替えない
+        condition: 3 行目の担当のセルを `tabindex="0"` にして、1 行目を `hidden` にして呼ぶ
+        mock: なし（ブラウザ）
+        expected: 3 行目の担当のセルが `tabindex="0"` のまま
+    callees:
+      - '#functions[focusableCellsOf]'
+      - '#functions[setFocusCell]'
+      - '#functions[focusTableCell]'
+      - MOD-472-228#functions[focusTableScroller]
+  - name: cellAfterKey
+    title: キーの移動先のセルを返却する
+    container: src/table/mdmark-table-cells.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 移動のキーに対応する移動先のセルを返却する。移動のキーでなければ `undefined`、移動先が無ければ今のセルを返却する
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; cell: HTMLTableCellElement; event: Pick<KeyboardEvent, "key" | "ctrlKey" | "altKey" | "metaKey" | "shiftKey"> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+      - name: params.cell
+        type: HTMLTableCellElement
+        required: true
+        description: フォーカスを持つ編集できるセル
+      - name: params.event
+        type: Pick<KeyboardEvent, "key" | "ctrlKey" | "altKey" | "metaKey" | "shiftKey">
+        required: true
+        description: 押されたキーと修飾キー
+    returns:
+      type: HTMLTableCellElement | undefined
+      description: 移動先のセル。`undefined` の場合、呼び出し元は既定の動作を止めない
+    process: |-
+      1. `altKey`・`metaKey`・`shiftKey` のどれかが真なら `undefined`。`ctrlKey` が真なら、Home・End 以外は `undefined`
+      2. ↑・↓ は、`focusableCellsOf` のうち `cellIndex` が同じセルの前・次を選ぶ
+      3. ←・→ は、同じ行にあるセルの前・次を選ぶ
+      4. Home・End は、同じ行で最初・最後のセルを選ぶ。`ctrlKey` が真なら、表で最初・最後のセルを選ぶ
+      5. 2・3 で前・次が無ければ `cell` を返却する。ほかのキーは `undefined`
+    unit_tests:
+      - name: test_cell_after_key
+        case: 正常
+        summary: 編集できないセルを越えて、キーの向きで最も近いセルを選ぶ
+        condition: 1・3 列目を編集できる、行を押せない 4 行の表で、2 行目を `lockedRows` にする。1 行目の 1 列目から ↓・→・End・Ctrl+End、4 行目の 3 列目から ↑・←・Home・Ctrl+Home
+        mock: なし（ブラウザ）
+        expected: 1 行目からは順に、3 行目の 1 列目・1 行目の 3 列目・1 行目の 3 列目・4 行目の 3 列目。4 行目からは順に、3 行目の 3 列目・4 行目の 1 列目・4 行目の 1 列目・1 行目の 1 列目
+      - name: test_cell_after_key_when_edge
+        case: 正常
+        summary: 端では今のセルを返却する
+        condition: '`test_cell_after_key` の表で、1 行目の 1 列目から ↑ と ←、4 行目の 3 列目から ↓ と →'
+        mock: なし（ブラウザ）
+        expected: どれも `cell` に指定したセル
+      - name: test_cell_after_key_when_other_key
+        case: 正常
+        summary: 移動のキーでなければ undefined にする
+        condition: '`a`・Tab・Alt+←・Shift+↓・Ctrl+↓'
+        mock: なし（ブラウザ）
+        expected: どれも `undefined`
+    callees:
+      - '#functions[focusableCellsOf]'
+    refs:
+      - to: IF-793-1
+        item: constraints[行を押せない表のセルのキー操作]
+        type: requires
+        when: 関数 `cellAfterKey` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行を押せない表のセルのキー操作」が定めるキーと動作に一致するかを確認する。
+  - name: revealCell
+    title: セルを留めた見出し行と列に隠れない位置に出す
+    container: src/table/mdmark-table-cells.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 行を押せない表のセル全体が、留めた見出し行とピン止めの列に隠れずに見える位置までスクロールする
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; cell: HTMLTableCellElement }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+      - name: params.cell
+        type: HTMLTableCellElement
+        required: true
+        description: 画面に出すセル
+    returns:
+      type: void
+      description: '-'
+    side_effects: '`wrapper` の CSS 変数 `--mdmark-table-head-height` を書き換え、ページと `div.mdmark-table-scroll` をスクロールする'
+    process: |-
+      1. `thead` の高さを測り、`wrapper` の `--mdmark-table-head-height` に px で入れる（`src/index.css` がセルと行の `scroll-margin-block-start` に使用する）
+      2. `cell.scrollIntoView({ block: "nearest", inline: "nearest" })` を呼ぶ
+      3. `cell` が `is-pinned-col` を持てば終える
+      4. 同じ行で表示している `is-pinned-col` のセルのうち、最も右にある右端が `cell` の左端より右にあれば、その差だけ `div.mdmark-table-scroll` の `scrollLeft` を減らす。範囲がセルより狭い場合も、セルの左端が留めた列の右端に合う
+    unit_tests:
+      - name: test_reveal_cell_when_head_stuck
+        case: 正常
+        summary: 留めた見出し行に隠れない位置までスクロールする
+        condition: '`--mdmark-sticky-top` が `40px` で、画面より縦に長い、行を押せない 60 行の表に `attachStickyRows` を付ける。30 行目が画面の上端に来るまでスクロールしてから、25 行目の担当のセルで呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 25 行目の担当のセルの上端が、見出し行の下端と 1px 以内で一致する
+      - name: test_reveal_cell_when_pinned
+        case: 正常
+        summary: ピン止めの列に隠れない位置まで横にスクロールする
+        condition: 先頭の列を留めた、幅 500px に収まらない 7 列の行を押せない表で、右端まで横にスクロールしてから、7 列目から 2 列目まで順に呼ぶ。続けて `scrollLeft` を 100 にし、先頭の列のセルで呼ぶ
+        mock: なし（ブラウザ）
+        expected: 2〜7 列目のどのセルも、左端が留めた列の右端以上。先頭の列のセルでは `scrollLeft` が 100 のまま
+      - name: test_reveal_cell_when_narrow
+        case: 正常
+        summary: 留めた列を除いた範囲がセルより狭ければ、左端を合わせる
+        condition: '`test_reveal_cell_when_pinned` の表の幅を、留めた列を除いた範囲がセルより狭くなる 260px にして、4 列目のセルで呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 4 列目のセルの左端が、留めた列の右端と 1px 以内で一致する
+      - name: test_reveal_cell_when_visible
+        case: 正常
+        summary: 全体が見えているセルではスクロールしない
+        condition: 画面に全体が収まる表のセルで呼ぶ
+        mock: なし（ブラウザ）
+        expected: ページの `scrollY` と `scrollLeft` が変わらない
+    refs:
+      - to: IF-793-1
+        item: constraints[行を押せない表のフォーカスの位置]
+        type: requires
+        when: 関数 `revealCell` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行を押せない表のフォーカスの位置」を守っているかを確認する。
+  - name: focusTableCell
+    title: セルへフォーカスを移す
+    container: src/table/mdmark-table-cells.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`setFocusCell`・`focus({ preventScroll: true })`・`revealCell` を順に呼ぶ'
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; cell: HTMLTableCellElement }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+      - name: params.cell
+        type: HTMLTableCellElement
+        required: true
+        description: フォーカスを移す編集できるセル
+    returns:
+      type: void
+      description: '-'
+    side_effects: '`tabindex` を書き換え、フォーカスを移し、スクロールする'
+    unit_tests:
+      - name: test_focus_table_cell
+        case: 正常
+        summary: tabindex とフォーカスを移し、セルを画面に出す
+        condition: 画面より縦に長い、行を押せない表で、画面の外の行にある担当のセルで呼ぶ
+        mock: なし（ブラウザ）
+        expected: そのセルがフォーカスを持ち、`tabindex="0"` のセルが 1 つのみで、セルの全体が画面に入る
+    callees:
+      - '#functions[setFocusCell]'
+      - '#functions[revealCell]'
+  - name: showTableRow
+    title: フォーカスを移さずに行を画面に出す
+    container: src/table/mdmark-table-cells.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 行を押せない表の行が、留めた見出し行に隠れずに画面に入るまでスクロールし、`tabindex="0"` のセルを、その行か最も近い行のセルに替える
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; row: HTMLTableRowElement }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+      - name: params.row
+        type: HTMLTableRowElement
+        required: true
+        description: 今のページに表示している本文の行
+    returns:
+      type: void
+      description: '-'
+    side_effects: '`--mdmark-table-head-height` と `tabindex` を書き換え、ページをスクロールする'
+    process: |-
+      1. `focusableCellsOf` のうち、`row` か `row` より後の行にある最初のセルを選ぶ。無ければ、`row` より前で最後のセルを選ぶ。選んだセルを `setFocusCell` に指定する。どちらも無ければ `tabindex` を変えない
+      2. `revealCell` の 1 と同じく `--mdmark-table-head-height` を入れ、`row.scrollIntoView({ block: "nearest", inline: "nearest" })` を呼ぶ
+    unit_tests:
+      - name: test_show_table_row
+        case: 正常
+        summary: フォーカスを移さずに行を画面に出し、その行のセルを tabindex=0 にする
+        condition: '`attachStickyRows` を付けた、画面より縦に長い、行を押せない 60 行の表を末尾までスクロールし、表の外のボタンがフォーカスを持つ状態で 5 行目で呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 5 行目の上端が見出し行の下端以上で、行の全体が画面に入り、5 行目の担当のセルが `tabindex="0"`。フォーカスはボタンのまま
+      - name: test_show_table_row_when_locked
+        case: 正常
+        summary: 編集できない行では、後・前の順に最も近い行のセルを選ぶ
+        condition: 担当の列を編集できる 5 行の表で、2・4・5 行目を `lockedRows` にし、2 行目、続けて 5 行目で呼ぶ。別の回で、全ての行を `lockedRows` にして呼ぶ
+        mock: なし（ブラウザ）
+        expected: 2 行目と 5 行目のどちらでも、3 行目の担当のセルが `tabindex="0"`。別の回は `tabindex="0"` のセルが無い
+    callees:
+      - '#functions[focusableCellsOf]'
+      - '#functions[setFocusCell]'
+    refs:
+      - to: IF-793-1
+        item: constraints[行を押せない表の行を画面に出す]
+        type: requires
+        when: 関数 `showTableRow` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行を押せない表の行を画面に出す」を守っているかを確認する。
+  - name: captureCellFocus
+    title: 行を置き換える前にセルのフォーカスを記録する
+    container: src/table/mdmark-table-cells.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 行を押せない表の本文がフォーカスを持つ場合に、行を置き換えた後にフォーカスを戻す関数を返却する
+    description: '`replaceTableRows` の `restoreFocus` に指定する。戻す際は、横のスクロールの位置を保つためスクロールしない'
+    args:
+      - name: wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+    returns:
+      type: (() => void) | undefined
+      description: フォーカスを戻す関数。行を押せる表と、本文の外にフォーカスがある場合は `undefined`
+    process: |-
+      1. `document.activeElement` を含む本文のセルを探し、行の `data-key` と、同じ列にある最下段の見出しの `data-column-key` を記録する。セルが無いか、行が `mdmark-row-pressable` を持てば `undefined` を返却する
+      2. 返却した関数は、`focusableCellsOf` のうち行と列のキーが同じセル、無ければ最初のセルを `setFocusCell` に指定し、`focus({ preventScroll: true })` を呼ぶ。セルが無ければ `focusTableScroller` を呼ぶ
+    unit_tests:
+      - name: test_capture_cell_focus
+        case: 正常
+        summary: 同じ行と列のセル、最初のセル、スクロールする要素の順にフォーカスを戻す
+        condition: 状態と担当の列を編集できる、行を押せない表で、`R2` の担当のセルがフォーカスを持つ状態で呼ぶ。`tbody` の行を、(a) `R2` を含む行、(b) `R2` を含まない行、(c) 空の行に置き換えてから、返却した関数を呼ぶ
+        mock: なし（ブラウザ）
+        expected: (a) `R2` の担当のセル、(b) 先頭の行の状態のセル、(c) `div.mdmark-table-scroll` がフォーカスを持つ。(a)・(b) は、そのセルのみが `tabindex="0"`
+      - name: test_capture_cell_focus_when_outside
+        case: 正常
+        summary: 本文の外のフォーカスと、行を押せる表では undefined にする
+        condition: 見出しの並べ替えのボタンがフォーカスを持つ、行を押せない表と、行がフォーカスを持つ、行を押せる表で呼ぶ
+        mock: なし（ブラウザ）
+        expected: どちらも `undefined`
+    callees:
+      - '#functions[focusableCellsOf]'
+      - '#functions[setFocusCell]'
+      - MOD-472-228#functions[focusTableScroller]
+    refs:
+      - to: IF-793-1
+        item: constraints[行を代入し直したときの表示の維持]
+        type: requires
+        when: 関数 `captureCellFocus` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行を代入し直したときの表示の維持」を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `mdmark-table-cells.interact.ts` | セル・フォーカス・cell・focus・grid | `mdmark-table.interact.ts` | 別に新規作成する。候補は行の押下・編集・行の追加の通知と編集中の状態を受け持つ。セルのフォーカスは、通知先と編集中の状態を参照しない |
+    | `focusableCellsOf` | 編集できる・表示・shown・editable | `shownRows`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は行の表示のみを判定し、列の非表示を判定しない |
+    | `setFocusCell`・`keepFocusCell` | tabindex・roving・フォーカス | `setFocusRow`・`keepFocusRow`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は行が対象で、隠れた要素が持つフォーカスを移さない。共通にすると、行とセルを切り替える引数が増える |
+    | `cellAfterKey` | 矢印・Arrow・Home・移動 | `onRowKey`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は 1 方向に並ぶ行の前後のみを選び、編集できないセルを越える 2 方向の移動を持たない |
+    | `revealCell` | スクロール・scrollIntoView・隠れる・reveal | `focusRowByKey` の `scrollIntoView`・`revealTarget`（`table.interact.ts`） | 別に新規作成する。候補は、留めた見出し行とピン止めの列が覆う範囲を除かない |
+    | `focusTableCell` | フォーカス・focus | `focusRowByKey` | 別に新規作成する。候補は行のキーで行を探してページを移す処理を持つ |
+    | `showTableRow` | 行・画面・show・reveal | `revealTableRow`（`table.interact.ts`） | 別に新規作成する。候補は行のページへ移るのみで、スクロールしない。ページの移動には候補を使用する |
+    | `captureCellFocus` | フォーカス・戻す・capture・restore | `focusedRowIn`・`focusReplacedRow`（`table.interact.ts` の内部の関数） | 別に新規作成する。候補は行のキーのみで戻し、行に `tabindex` を付ける |
+    | CSS 変数 `--mdmark-table-head-height` | 見出し行・高さ・head・height | `--mdmark-sticky-head-max`・`--mdmark-sticky-head-shift` | 別に新規作成する。候補は見出し行を動かす量で、高さを表さない |
+tags:
+  - name: topic:表
+  - name: topic:dom
+  - name: action:操作

@@ -35,6 +35,7 @@ functions:
       | `rowIds` の行 | 行の `id` と行へのリンクと通知の要素 |
       | `rowKeys` の行 | 行の `data-key`。`pressable` のときは行の `mdmark-row-pressable` と `tabindex`（`focusRow` の行だけ `0`、ほかは `-1`） |
       | `editable` の列 | `td` の `mdmark-cell-editable`。`editing` のセルは `mdmark-cell-editing` と `renderCellEditor` の中身 |
+      | `editable` を持ち、`pressable` が `true` でない場合 | `table` の `role="grid"`、編集できるセルの `tabindex`（`focusCell` のセルのみ `0`、ほかは `-1`。省くと、表示している最初の編集できるセル）、本文のほかのセルの `aria-readonly="true"` |
       | `addRow` のとき | 表の後ろの `renderAddRow` のボタン |
       | `columnKeys` の列 | 最下段の `th` の `data-column-key`（`<mdmark-table>` が描き直しで列を見分ける） |
 
@@ -269,6 +270,18 @@ functions:
         condition: '`features: [count, pin]` と `columns`・`rows` を指定した表を、`overflow: true`・`overflow: true` と `menuSpace: false`・`menuSpace: true`・どちらも省略の 4 通りで描く。`features: [pin]`・`overflow: true` の表も描く'
         mock: なし
         expected: '`overflow: true` のみの表と `menuSpace: true` のみの表は囲みに `data-menu-space` を持ち、どの `th` も `mdmark-th-menu-space` を持たない。ほかの 2 通りは `data-menu-space` を持たず、最も右の `th` のみが `mdmark-th-menu-space` を持つ。`menuSpace: true` のみの表は `overflow` が偽のため、ピン止めのボタンを出さない。表のメニューを持たない表は、どちらも持たない'
+      - name: test_render_table_when_focus_cell
+        case: 正常
+        summary: 行を押せない表は grid の役割を持ち、指定したセルのみを tabindex=0 にする
+        condition: '`rowKeys`・`editable: [1, 2]`・`lockedRows: [2]` の 4 列・4 行で、`focusCell` が `{ row: 1, column: 2 }`・省略・`hiddenColumns: [1]` で省略の 3 通り'
+        mock: なし
+        expected: どれも `table` が `role="grid"` で、`tr` は `tabindex` を持たない。`tabindex="0"` のセルは順に、2 行目の 3 列目・1 行目の 2 列目・1 行目の 3 列目のみ。3 行目の全てのセルと、1・4 列目のセルが `aria-readonly="true"`
+      - name: test_render_table_when_pressable_or_not_editable
+        case: 正常
+        summary: 行を押せる表と編集できる列の無い表には grid の役割を付けない
+        condition: '`pressable: true` と `editable: [1]` の表、`pressable` と `editable` を省いた表'
+        mock: なし
+        expected: どちらも `role="grid"` と `aria-readonly` を持たず、本文のセルは `tabindex` を持たない
   - name: renderCheckCell
     title: 真偽値のセルの中身を描く
     container: src/table/table.part.ts
@@ -698,15 +711,15 @@ functions:
     container: src/table/table.part.ts
     kind: 関数
     scope: internal
-    summary: 列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表（`th` の `data-column-key`、`tr` の `data-key`・`mdmark-row-pressable`・`tabindex`、`td` の `mdmark-cell-editable` と `valignTop` の列の `mdmark-cell-top` を持つ）の HTML を返却する。`<mdmark-table>` が `renderTable` の `body` に指定する
+    summary: 列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表（`th` の `data-column-key`、`tr` の `data-key`・`mdmark-row-pressable`・`tabindex`、`td` の `mdmark-cell-editable` と `valignTop` の列の `mdmark-cell-top` を持つ。行を押せない表の `role="grid"`・セルの `tabindex`・`aria-readonly` は `renderTable` と同じ）の HTML を返却する。`<mdmark-table>` が `renderTable` の `body` に指定する
     args:
       - name: options
         type: TableOptions
         required: true
-        description: '`columns`・`rows`・`columnKeys`・`rowKeys`・`pressable`・`focusRow`・`editable`・`valignTop` を使用する'
+        description: '`columns`・`rows`・`columnKeys`・`rowKeys`・`pressable`・`focusRow`・`editable`・`lockedRows`・`focusCell`・`valignTop` を使用する'
     returns:
       type: string
-      description: '`<table tabindex="0" aria-label="表">` で始まる HTML'
+      description: '`<table tabindex="0" aria-label="表">` （`editable` を持ち `pressable` が `true` でない場合は、`role="grid"` も持つ）で始まる HTML'
     refs:
       - to: MOD-793-3
         item: classes[MdmarkTableElement]
@@ -719,6 +732,12 @@ functions:
         condition: '3 列・2 行で `valignTop: [0, 2]`'
         mock: なし
         expected: 本文の `td` 6 つのうち 1・3 列目だけが `mdmark-cell-top` を持ち、見出しの `th` は持たない
+      - name: test_render_plain_table_when_unpressable
+        case: 正常
+        summary: 行を押せない表の役割とセルの属性を付ける
+        condition: '`pressable: false`・`editable: [1]`・`lockedRows: [0]` の 3 列・2 行'
+        mock: なし
+        expected: '`table` が `role="grid"` を持ち、`tr` は `mdmark-row-pressable` と `tabindex` を持たない。2 行目の 2 列目のみが `tabindex="0"`、ほかの 5 つの `td` が `aria-readonly="true"`'
   - name: cellEditorLabel
     title: 編集中のセルの入力欄の名前を返却する
     container: src/table/table.part.ts

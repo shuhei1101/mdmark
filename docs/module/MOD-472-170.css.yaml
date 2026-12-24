@@ -59,6 +59,9 @@ styles:
           留め方は、表ごとの留める要素（`attachStickyRows` が属性を付ける、表を包む `.mdmark-table-scroll` か `table`）の `data-mdmark-sticky` で分ける。留める規則は `.mdmark` の `&` を起点にせず `[data-mdmark-sticky]` を起点にし、`mount` の本文の列（`.mdmark-content`）の中でも、表の部品で包まない表にも適用する。`[data-mdmark-sticky]` の中の見出し行と集計の行のセルは、表の部品と同じく `position: relative`・`z-index: 3` と見出し行の面の色を持つ。`timeline` は `@supports (animation-timeline: view()) and (animation-range: 0% 100%)` の中で `view-timeline`（inset は `var(--mdmark-sticky-top, 0px) 0px`）と `--mdmark-sticky-head-start`・`-head-max`・`-foot-max`・`-foot-end` の `animation-range` で動かし、`script` は `--mdmark-sticky-head-shift`・`-foot-shift` の `transform: translateY()` で動かす。
 
 
+          動かす規則（`timeline` と `script` の見出し行・集計の行・表のメニューのボタン）は、行の詳細の中の表に適用しないよう、留める要素の表自身のセルとボタンのみに限る。セルは `:where([data-mdmark-sticky] > table > thead > tr > th, table[data-mdmark-sticky] > thead > tr > th)`（集計の行は `tfoot`・`td`）、ボタンは `:where([data-mdmark-sticky-menu] > button, [data-mdmark-sticky-menu] > details.mdmark-table-details > button)` を今のセレクタに加える（属性には留め方の値を付ける）。`:where()` に入れて詳細度を上げず、`@media print` と閉じた `details` の規則が優先される状態を保つ。
+
+
           閉じた `details` の中では、`timeline` の見出し行・集計の行・表のメニューのボタンに `animation: none` を適用する（同じ `@supports` の中の、動かす規則の後ろ）。開いた時点でアニメーションが開始されるため、閉じている間の進み具合が残らない。閉じた `details` の中かは、動かす要素に付けた `:is(details:not([open]) *)` で判定し、`.mdmark` の中の `details`・`.mdmark` を囲む利用側の `details`・`.mdmark-table` の中の折りたたみのどれにも該当させる。
 
           集計の行は計算ごとの行を面の色でつなぎ、`max-width: 768px` ではセルの上下の余白を `0.2em` に詰める。
@@ -138,6 +141,9 @@ styles:
           `[data-current]` は背景と文字の色を反転し（文字は `--mdmark-color-bg-opaque`。ホバーの背景も `--mdmark-color-comment-line` と `--mdmark-color-bg-opaque` を混ぜる）、`[data-closed]` は線を破線にする。
 
           押せる範囲は `::before` で 0.375rem ずつ広げる。
+
+
+          マーカーは `inset-inline: auto 0.375rem` で余白の列の右端を基準に配置し、押せる範囲を列の右へはみ出させない。
 
           `@media print` では余白の列を出さない'
       - class_name: '@media print（ビューとコメント）'
@@ -410,7 +416,7 @@ styles:
         value: '編集できない列のセルの上で `cursor: pointer`。`:hover` の行のセルを `--mdmark-color-surface`、`:focus-visible` の行を `--mdmark-color-link` の 2px の `outline`（`outline-offset: -2px`）にする。値は `docs/mock/refs/795/assets/mock.css` の `.mock-row-*`'
       - class_name: .mdmark .mdmark-table td.mdmark-cell-editable と .mdmark-cell-editing
         target: 編集できるセルと編集中のセル
-        value: '`mdmark-cell-editable` は `--mdmark-color-muted` の破線の下線（`text-underline-offset: 4px`）、`:hover` で面を `--mdmark-color-surface`・`cursor: text`。`mdmark-cell-editing` は下線を解除し `padding: 4px`、中の `.mdmark-cell-input` は幅 100%・最小幅 6em・高さ 32px 以上・`--mdmark-color-link` の 2px の枠線、`.mdmark-cell-hint` は 12px・`--mdmark-color-muted`。値は `docs/mock/refs/795/assets/mock.css` の `.mock-cell-*`'
+        value: '`mdmark-cell-editable` は `--mdmark-color-muted` の破線の下線（`text-underline-offset: 4px`）、`:hover` で面を `--mdmark-color-surface`・`cursor: text`。`mdmark-cell-editing` は下線を解除し `padding: 4px`、中の `.mdmark-cell-input` は幅 100%・最小幅 6em・高さ 32px 以上・`--mdmark-color-link` の 2px の枠線、`.mdmark-cell-hint` は 12px・`--mdmark-color-muted`。値は `docs/mock/refs/795/assets/mock.css` の `.mock-cell-*`。`td.mdmark-cell-editable:focus-visible` は、押せる行と同じ `--mdmark-color-link` の 2px の `outline`（`outline-offset: -2px`）にする'
       - class_name: .mdmark .mdmark-table-add
         target: 行追加のボタン
         value: '表の下に `margin-top: 8px`。`.mdmark-table-add-button` は高さ 32px 以上・`--mdmark-color-border` の枠線・角丸 6px・背景 `--mdmark-color-surface`、`:focus-visible` で `--mdmark-color-link` の 2px の `outline`（`outline-offset: 2px`）。値は `docs/mock/refs/795/assets/mock.css` の `.mock-add-row*`'
@@ -521,7 +527,7 @@ styles:
         value: '`white-space: normal` にして `wbr` の位置で折り返し、中の `.mdmark-code-wrap-part` は `white-space: nowrap`。`overflow-wrap`・`word-break` は既定のまま。表の行内のコードの `white-space: nowrap` の規則より優先する詳細度にする。値は `docs/mock/refs/898/assets/code-wrap.css`'
       - class_name: '[data-comment-margin="overlay"]'
         target: 狭い幅で本文に重ねる余白の列と余白のマーカー
-        value: '余白の列を幅 0 にして本文の列との間隔を 0 にし、本文の列を余白の列が無いときと同じ幅で描く。余白のマーカーは `inset-inline-end: 0` で本文の列の右端の内側にそろえ、背景を `--mdmark-color-comment-bg` を `--mdmark-color-bg-opaque` の上に重ねた不透明な色（`data-current` のときは `--mdmark-color-comment-line`）にする。先頭へ戻るボタンは余白のマーカーより大きい `z-index` にする。印刷では適用しない。値は `docs/mock/refs/898/assets/narrow-margin.css`'
+        value: '余白の列を幅 0 にして本文の列との間隔を 0 にし、本文の列を余白の列が無いときと同じ幅で描く。余白のマーカーは `inset-inline-end: 0` で本文の列の右端の内側にそろえ、背景を `--mdmark-color-comment-bg` を `--mdmark-color-bg-opaque` の上に重ねた不透明な色（`data-current` のときは `--mdmark-color-comment-line`）にする。押せる範囲の `::before` は `inset-inline: calc(-0.75rem + 1px) -1px` にし、大きさを変えずに左へずらして本文の列の右へはみ出させない。先頭へ戻るボタンは余白のマーカーより大きい `z-index` にする。印刷では適用しない。値は `docs/mock/refs/898/assets/narrow-margin.css`'
       - class_name: .map-mindmap-toggle・.map-mindmap-count・.map-mindmap-has-toggle
         target: map のマインドマップの開閉のボタン・閉じた項目の子孫の数
         value: '`.map-mindmap-grip`・`.map-mindmap-enter`・`.map-mindmap-trail` の規則を削除する。開閉のボタンは項目の枠線の内側の左端に `position: absolute; top: 50%; left: 10px; transform: translateY(-50%)` の 24px 四方・枠線無し・透明の背景・`border-radius: 4px`・色 `var(--map-mindmap-color, var(--mdmark-color-muted))` で配置し、中のアイコンは 16px。`:hover` は面を `color-mix(in srgb, var(--map-mindmap-color, var(--mdmark-color-text)) 12%, transparent)`、`:focus-visible` は `--mdmark-color-link` の 2px の `outline`（`outline-offset: 1px`）。`.map-mindmap-has-toggle` の項目は `padding-left: 40px`（`data-shape` が `bang`・`hexagon` の項目はボタンを `left: 18px`、`padding-left: 56px`）。子孫の数のバッジは項目の右上に `top: -10px; right: -10px` で重ね、`min-width: 20px; height: 20px; padding: 0 6px`・`1.5px` の `var(--map-mindmap-color)` の枠線・`border-radius: 999px`・背景 `--mdmark-color-bg`・`font-size: 12px; font-weight: 700`。説明のマーカーは押せる範囲を 24px 四方にして項目の右端の内側（`right: 6px`、縦の中央）に配置し、説明のマーカーを持つ項目は `padding-right: 36px`。値はモック `docs/mock/refs/924/assets/mindmap-tidy.css` から取る'
@@ -605,6 +611,16 @@ styles:
       - class_name: .mdmark-diagram-tip の線の説明（.mdmark-term-tip-meaning）
         target: 図のツールチップ
         value: 'まとめた線の説明を、元の線ごとに改行する（`white-space: pre-line`）。注記の区分には適用しない'
+      - class_name: .mdmark .mdmark-row-detail > td > :is([data-mdmark-sticky], :has([data-mdmark-sticky]))
+        target: 行の詳細の直下で、見出し行を留める表か、その表を含む要素
+        value: |-
+          `z-index: 5`。行の詳細の直下の要素は `position: sticky` で重なりのまとまりを作るため、内側の表の見出し行・集計の行・表のメニューのボタンは、この要素の `z-index` の高さで外側の表と重なる。外側の見出し行と集計の行（`3`・`4`）・表のメニューのボタン（`4`）より手前、外側のツールチップを開いたセル（`10`）より奥にする。
+
+          表を含む要素には、詳細度を上げない `:where()` の規則で `background: var(--mdmark-color-bg-opaque)` を適用し、リストなど面を持たない要素の文字に、後ろの外側の見出し行を透かさない。注意書きと引用は自身の面の色を保つ
+        notes: '印刷では、行の詳細の直下の要素が `position: static` になるため `z-index` は効かない'
+      - class_name: .mdmark .mdmark-table tbody tr[data-key]:not(.mdmark-row-pressable) と、その行のセル
+        target: 行を押せない表の行とセル
+        value: '`scroll-margin-block-start: calc(var(--mdmark-sticky-top, 0px) + var(--mdmark-table-head-height, 0px))`。`scrollIntoView` で出した行とセルを、留めた見出し行の下端より下に配置する。`--mdmark-table-head-height` は `revealCell` と `showTableRow` が入れる'
     refs:
       - to: SCR-472-4
         type: requires
