@@ -53,7 +53,9 @@ docs:
   - page: docs/guide/API.mark.md
     new: false
     change: 設計書の変更後に `npm run docs:reference` で再生成する（差分がある場合）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T14:28:54.972271+00:00'
 scope_out:
   - item: 閉じた折りたたみと閉じたセクションの中の表で、レイアウトの計算の回数を表の数に比例させないこと
     reason: ブラウザが折りたたみ・セクションごとにレイアウトを計算するため、処理をまとめても回数が表の数に比例する（MOD-472-228 の記載）。1 つの表あたりの回数を今より増やさないことは、要件に含める
