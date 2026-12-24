@@ -3393,6 +3393,12 @@ files:
     related:
       - to: src/shared/narrow.logic.ts
         type: tests
+  - path: unit/src/shared/resize-watch.interact.browser.test.ts
+    description: 「要素の大きさの変化の監視と、同時に変わった要素の再計算のまとめ」を確認するブラウザで実行する単体テストで、resize-watch.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:dom, topic:レイアウト, topic:幅]
+    related:
+      - to: src/shared/resize-watch.interact.ts
+        type: tests
   - path: unit/src/shared/sticky-heights.interact.browser.test.ts
     description: 「留めた見出し行と集計の行の高さの計測」を確認するブラウザで実行する単体テストで、sticky-heights.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:スクロール, topic:dom, topic:レイアウト]

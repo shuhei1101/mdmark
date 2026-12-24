@@ -5,6 +5,7 @@ import { renderTableTools } from "../../../../src/table/table.part.ts";
 import type * as TableCodeWrapInteractModule from "../../../../src/table/table-code-wrap.interact.ts";
 import type * as TableWidthInteractModule from "../../../../src/table/table-width.interact.ts";
 import { addStyles, createRoot, removeRoots } from "../../helpers/dom.ts";
+import { countLayouts } from "../../helpers/layout-steps.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 1 列の幅の上限が効かない割合（上限を確認しないテストで使用する） */
@@ -1770,7 +1771,7 @@ test("test_attach_auto_column_widths_when_failed", async () => {
   const { wrapper, table, scroller, headCells } = tableParts(root);
   insertHeadTools(headCells);
   const observe = vi.spyOn(ResizeObserver.prototype, "observe");
-  const disconnect = vi.spyOn(ResizeObserver.prototype, "disconnect");
+  const unobserve = vi.spyOn(ResizeObserver.prototype, "unobserve");
   const error = new Error("幅を入れた後の失敗");
   let applied = false;
   // 実行・検証
@@ -1792,13 +1793,65 @@ test("test_attach_auto_column_widths_when_failed", async () => {
   ).toThrow(error);
   expect(applied).toBe(true);
   expect(observe).toHaveBeenCalledWith(wrapper);
-  expect(disconnect.mock.contexts).toContain(observe.mock.contexts[0]);
+  expect(unobserve).toHaveBeenCalledWith(wrapper);
+  expect(unobserve.mock.contexts).toContain(observe.mock.contexts[0]);
   expect(table.hasAttribute("data-auto-width")).toBe(false);
   expect(table.style.getPropertyValue("--mdmark-auto-table-width")).toBe("");
   for (const head of headCells) {
     expect(head.style.getPropertyValue("--mdmark-auto-width")).toBe("");
     expect(head.style.getPropertyValue("--mdmark-column-head-width")).toBe("");
   }
+});
+
+// 多数の表の見える幅が同時に変わっても、レイアウトの計算の回数を同じにする（正常系）
+test("test_attach_auto_column_widths_when_many_resized", async () => {
+  // 準備
+  addStyles();
+  const { attachAutoColumnWidths } = await loadTableWidth();
+  /** 表を 1 つずつ持つ要素を、幅 1280px の要素に並べて付け、700px へ変えた間に増えた回数と、変えた後の列の幅を返却する */
+  const resizeMany = async (count: number) => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    setRootWidth({ root: container, width: 1280 });
+    const heads = Array.from({ length: count }, () => {
+      const { root } = createRoot(CONTENT_TABLE);
+      container.append(root);
+      const { wrapper, table, scroller, headCells } = tableParts(root);
+      const { detach } = attachAutoColumnWidths({
+        table,
+        options: {
+          wrapper,
+          scroller,
+          headCells,
+          longColumnMin: 45,
+          columnMaxRatio: NO_CAP_RATIO,
+        },
+      });
+      detachers.push(detach);
+      return headCells;
+    });
+    await nextFrames();
+    const { layouts } = await countLayouts(async () => {
+      setRootWidth({ root: container, width: 700 });
+      await nextFrames();
+    });
+    const widths = heads.map((cells) => cells.map((cell) => cell.offsetWidth));
+    for (const detach of detachers.splice(0)) {
+      detach();
+    }
+    removeRoots();
+    container.remove();
+    return { layouts, widths };
+  };
+  // 実行
+  const one = await resizeMany(1);
+  const two = await resizeMany(2);
+  const six = await resizeMany(6);
+  // 検証
+  expect(six.layouts).toBe(two.layouts);
+  expect(six.widths).toEqual(
+    Array.from({ length: 6 }, () => defined(one.widths[0])),
+  );
 });
 
 /** 表のメニューのボタンの場所の幅（px） */
