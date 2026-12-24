@@ -87,9 +87,15 @@ args:
   - name: grid.branches[].note
     type: string
     required: false
-    default: なし（マーカーを配置しない）
+    default: なし（説明を出さない）
     enabled_when: '`kind` が `gitGraph` のとき'
-    description: 補足の `notes` のブランチの説明。ブランチ名のボタンの右の外側に説明のマーカーを配置し、部品設計『図のツールチップ』の `hint` で出す
+    description: 補足の `notes` のブランチの説明。`note` か `annotations` を持つブランチは、ブランチ名のボタンの右の外側に説明のマーカーを配置し、部品設計『図のツールチップ』の `hint` で出す
+  - name: grid.branches[].annotations
+    type: array
+    required: false
+    default: '[]'
+    enabled_when: '`kind` が `gitGraph` のとき'
+    description: 補足の `notes.{ブランチ名}.annotations` で参照する注記（`{ number, html }`。番号の順）。部品設計『図のツールチップ』の `annotations` に指定する。注記のみを持つブランチにも説明のマーカーを配置する（要素はオブジェクト）
 events:
   - name: 開閉する
     when: section か入れ子のブロックの開閉のボタンを押す
@@ -354,7 +360,7 @@ accessibility:
     - 省略した文字（`truncated`）は、押せる範囲を 24px 以上の高さにして Tab でフォーカスを受け、`aria-describedby` で全文のツールチップを指す。ブランチ名と入れ子のブロックの見出しは今のボタンのまま、ほかは `tabindex="0"` を持つ要素にし、読み上げの対象から外さない。全文は文書の中にあるため、`aria-label` は付けない
     - 閉じた項目の省略した名前は、項目の全体を覆う押せる要素の兄弟にして前面に配置し、入れ子にしない
     - 省略しない文字は、ブランチ名と入れ子のブロックの見出しのボタンを除き、フォーカスを受けない
-    - ブランチの説明のマーカーは、ブランチ名のボタンの兄弟のボタンにして入れ子にせず、押せる範囲を 24px 四方以上にし、「「{ブランチ名}」の説明」の名前と、ツールチップを指す `aria-describedby` を持つ
+    - ブランチの説明のマーカーは、ブランチ名のボタンの兄弟のボタンにして入れ子にせず、押せる範囲を 24px 四方以上にし、ツールチップを指す `aria-describedby` を持つ。名前は項目のマーカーと同じ決め方で、説明のみなら「「{ブランチ名}」の説明」、注記のみなら「「{ブランチ名}」の注記」、両方なら「「{ブランチ名}」の説明と注記」にする
 refs:
   - to: IF-472-35
     item: constraints[map のガントチャート]
@@ -403,7 +409,7 @@ notes:
     | 引数 `grid.frames[].titleLines`（ボタンの下に配置する見出しの行数） | 行数・見出し・折り返し・line | 部品設計『mapの構成図』のグループのタイトルの行数（補足『名前の改行と行数』） | 役割が似るが、2 行で省略する・ボタンの下へ移す点で収め方が違うため、別に新規作成する |
     | 引数 `grid.links[].arrow`（線の終点の矢じりの有無） | 矢じり・head・arrow | 部品設計『mapの構成図』の `layout.wires[].line.head` | 役割が似るが、格子の線は設定の `map.lines` の値を受け取らず有無のみを持つため、別に新規作成する |
     | 引数 `truncated`（省略した文字の並び） | 省略・全文・省略記号・truncat・ellipsis | 部品設計『コメントの一覧』『右側の目次』の省略（全文の持ち主を並びで受け取らない） | 同じ役割の既存が無いため、別に新規作成する |
-    | 引数 `grid.branches[].note` と、ブランチの説明のマーカー | 説明・マーカー・hint・info・note | 部品設計『mapの構成図』の説明のマーカーと、部品設計『図のツールチップ』の `hint` | 既存を使用する。アイコン・大きさ・ツールチップは変えず、ブランチ名のボタンの右の外側に配置する |
+    | 引数 `grid.branches[].note`・`grid.branches[].annotations` と、ブランチの説明のマーカー | 説明・マーカー・hint・info・note | 部品設計『mapの構成図』の説明のマーカーと、部品設計『図のツールチップ』の `hint` | 既存を使用する。アイコン・大きさ・名前の決め方・ツールチップは変えず、ブランチ名のボタンの右の外側に配置する |
     | 引数 `grid.branches[].color` | 色・color・ブランチ | 引数 `grid.items[].color` | 既存を広げる。補足の `layout` の色の名前という同じ知識を、ブランチにも適用する |
     | 引数 `focus.branches`・状態 `GitBranchTip`・`GitBranchColored`・`GitBranchWalked` | 強調・案内・focus・ブランチ | 引数 `focus`・`selected`、状態 `GitBranchSelected`・`Played`・`Colored` | 既存を広げる。強調する範囲は `selected` の `branch` と同じ処理を使用する。状態は、見せるものが違うため別に新規作成する |
     | 省略した文字の全文のツールチップ | 全文・ツールチップ・tooltip | 部品設計『図のツールチップ』の `hint` | 既存を使用する。文だけを出す種類のため、描き方は変えず、持ち主と開閉の決まりを追加する |
