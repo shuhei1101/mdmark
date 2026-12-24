@@ -731,6 +731,7 @@ functions:
     summary: 表のメニューのボタンを持つ囲む要素に、ボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を CSS 変数で入れる
     description: |-
       囲む要素の `--mdmark-table-menu-top` に、表の `offsetTop` と `thead` の `offsetTop` に見出し行とボタンの高さの差の半分を加えた値（0 未満は 0）を、`--mdmark-table-menu-end` に、囲む要素の `clientWidth` から表を包む要素の `offsetLeft` と表の `offsetWidth`・表を包む要素の `clientWidth` の小さい方の和を引いた値（0 未満は 0）を px で入れる。`offsetTop` を使用するため、見出し行を留めるずれ（`transform`）は数えない。
+      `overflowsFill` が真の表では、`thead` を `position: sticky` で留めるため、`thead` の `offsetTop` がスクロールの量で変わる。この場合は、表と `thead` の `offsetTop` の和の代わりに、表を包む要素の `offsetTop` と上の枠線の幅の和を、`data-menu-space` の有無によらず使用する。
 
       囲む要素が `data-menu-space` を持つ場合は、`--mdmark-table-menu-top` に表の上端（表と `thead` の `offsetTop` の和）、`--mdmark-table-menu-height` に、表の上の枠線の幅と見出し行の高さの和（枠線と見出し行の下線をボタンへ続けるため）、`--mdmark-table-menu-end` に、囲む要素の `clientWidth` から場所の右端（表を包む要素の `offsetLeft`・`offsetWidth` と `TABLE_MENU_SPACE` の和）を引いた値（0 未満は 0）を入れる。持たない場合は `--mdmark-table-menu-height` を取り除く。
 
@@ -757,6 +758,14 @@ functions:
         condition: 表のメニューを持つ表の囲みに、`data-menu-space` を付けて呼び、取り除いて呼ぶ。開いた `details.mdmark-table-details` の中の表でも同じ操作をする
         mock: なし（ブラウザ）
         expected: 付けた場合は `--mdmark-table-menu-top` が表の上端、`--mdmark-table-menu-height` が表の上端から見出し行の下端までの高さ、`--mdmark-table-menu-end` が 0px（折りたたむ表では `details` の右の枠線と余白の幅）で、ボタンの左端が表を包む要素の右端と一致する。取り除いた場合は `--mdmark-table-menu-height` が無く、ボタンの縦の中央が見出し行の縦の中央と一致する
+      - name: test_place_table_menu_button_when_filled_scrolled
+        case: 正常
+        summary: 収めた表を縦にスクロールした状態で呼んでも、ボタンの位置を変えない
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の、表のメニューを持つ本文 20 行の表に、`attachStickyRows` を付けて呼ぶ。表を包む要素を縦に 200px スクロールして、もう一度呼ぶ。囲みが `data-menu-space` を持つ場合と持たない場合の 2 通り
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: どちらも、`--mdmark-table-menu-top` がスクロールの前と同じ。スクロールの後のボタンの縦の中央が、見出し行の縦の中央と 1px 以内で一致する
+    callees:
+      - MOD-1088-1#functions[overflowsFill]
   - name: placeOpenTablePanels
     title: 開いた表のメニューとパネルの位置を合わせる
     container: src/table/table.interact.ts

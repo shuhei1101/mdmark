@@ -194,6 +194,28 @@ functions:
         condition: '`data-fill` を持たない `mdmark-table` の表を包む要素に `height: 100px` を指定し、`scrollTop` を 50 にしてから呼ぶ'
         mock: なし（ブラウザ。`src/index.css` を適用する）
         expected: '`scrollTop` が 50'
+  - name: clearFillMinHeight
+    title: 縮めても残す高さを取り除く
+    container: src/table/table-fill.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 表を包む要素の `--mdmark-table-fill-min` を取り除く
+    side_effects: 包む要素の CSS 変数を取り除く
+    args:
+      - name: scroller
+        type: HTMLElement
+        required: true
+        description: '`fillMinHeightSteps` を進めた表を包む要素'
+    returns:
+      type: void
+      description: '-'
+    unit_tests:
+      - name: test_clear_fill_min_height
+        case: 正常
+        summary: 入れた値を取り除く
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の表で `fillMinHeightSteps` を進めた後、要素から `data-fill` を取り除いて呼ぶ
+        mock: なし（ブラウザ）
+        expected: '`--mdmark-table-fill-min` の値が空'
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
@@ -202,6 +224,7 @@ notes:
     | `overflowsFill` | はみ出す・overflow・scrollHeight | `scrollContainerOf`（`table-sticky.interact.ts` の内部の関数）・`isOverflowing`（`table.interact.ts` の内部の関数） | 別に新規作成する。前者は祖先を対象にし、後者は横のはみ出しを判定する |
     | `fillScrollbarWidth` | スクロールバー・scrollbar・offsetWidth | 無し | 新規作成する |
     | `fillMinHeightSteps`・CSS 変数 `--mdmark-table-fill-min` | 高さ・height・min・見出し行 | `stickyHeightSteps`・`--mdmark-table-head-height`（`sticky-heights.interact.ts`） | 別に新規作成する。候補は見出し行の高さを表に入れる処理で、本文の行の高さを持たず、表に入れた変数は包む要素から参照できない |
+    | `clearFillMinHeight` | 取り除く・clear・CSS 変数 | `clearStickyHeights`（`sticky-heights.interact.ts`） | 別に新規作成する。候補は表に入れた高さの変数を対象にし、包む要素に入れた変数の名前を参照しない |
     | `resetFillScroll` | 先頭・scrollTop・戻す・reset | `resetPage`（`table.interact.ts` の内部の関数）・`back-to-top.interact.ts` | 別に新規作成する。`resetPage` は 1 ページ目へ戻す処理で、`back-to-top.interact.ts` は文書の先頭へ戻すボタンを受け持つ |
 tags:
   - name: topic:テーブル
@@ -210,3 +233,5 @@ tags:
   - name: topic:レイアウト
   - name: topic:dom
   - name: topic:css
+  - name: topic:高さ
+  - name: topic:幅

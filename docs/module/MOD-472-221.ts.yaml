@@ -65,7 +65,7 @@ functions:
         description: 描いた要素
     returns:
       type: () => void
-      description: 受け取りと `ResizeObserver` を削除し、留める要素の `data-mdmark-sticky` と表の CSS 変数を取り除く関数
+      description: 受け取りと `ResizeObserver` を削除し、留める要素の `data-mdmark-sticky` と表の CSS 変数と、留める要素の `--mdmark-table-fill-min` を取り除く関数
     unit_tests:
       - name: test_attach_sticky_rows_when_timeline
         case: 正常
@@ -243,6 +243,13 @@ functions:
         mock: '`CSS.supports` を `true`・`false` を返却する関数に差し替える'
         expected: どちらの表も `data-mdmark-sticky` が `self` でなく、見出し行の上端が画面の上端と 1px 以内で一致する
         notes: '`src/index.css` を適用する'
+      - name: test_attach_sticky_rows_steps_when_filled_detached
+        case: 正常
+        summary: 収めた表を解除すると、留め方の属性と縮めても残す高さを取り除く
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の本文 20 行の表に付け、戻り値の関数を呼ぶ
+        mock: なし（ブラウザ）
+        expected: 呼ぶ前は、包む要素が `data-mdmark-sticky` と `--mdmark-table-fill-min` を持つ。呼んだ後は、どちらも持たない
+        notes: '`src/index.css` を適用する'
     callees:
       - MOD-472-371#functions[stickyTopSteps]
       - MOD-472-218#functions[stickyShift]
@@ -255,6 +262,7 @@ functions:
       - MOD-1088-1#functions[overflowsFill]
       - MOD-1088-1#functions[isFillScroller]
       - MOD-1088-1#functions[fillMinHeightSteps]
+      - MOD-1088-1#functions[clearFillMinHeight]
     refs:
       - to: IF-793-1
         item: constraints[複数の表をまとめて描く]
