@@ -707,6 +707,8 @@ scenarios:
         P->>M: focusComment(r55)、続けて focusComment(d30)
         M-->>P: 行の詳細の中のマーカーを強調した文書
         P-->>U: 見出し行に隠れずに見えるマーカー
+        P->>M: focusComment(d30) をもう一度呼ぶ
+        P-->>U: スクロールの位置が変わらない文書
       ```
 
       <!-- /map -->
