@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { expect, test } from "vitest";
 import { textMatching } from "../../matchers.ts";
 import {
@@ -57,9 +57,11 @@ const createConfig = (buildLines: string[]): string => {
 const createSampleDir = async ({
   buildLines,
   readme,
+  readmeTitle = "入口",
 }: {
   buildLines?: string[];
   readme?: string;
+  readmeTitle?: string;
 } = {}): Promise<string> => {
   const dir = await createTempDir();
   await writeFiles({
@@ -71,7 +73,7 @@ const createSampleDir = async ({
         "docs:",
         "  - id: top",
         "    path: README.md",
-        "    title: 入口",
+        `    title: ${readmeTitle}`,
         "  - id: terms",
         "    path: 用語集.md",
         "    title: 用語集",
@@ -184,6 +186,69 @@ test("test_normal_when_link_outside_bundle", async () => {
     .locator(".zq-bundle-side .zq-doc-list a")
     .allTextContents();
   expect(titles).not.toContain("メモ");
+  await page.close();
+});
+
+/** 要素の文字の行数と、文字の右端の位置を測る */
+const measureTextLines = async (
+  locator: Locator,
+): Promise<{ lineCount: number; right: number }> => {
+  return locator.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const rects = [...range.getClientRects()];
+    return {
+      lineCount: new Set(rects.map((rect) => Math.round(rect.top))).size,
+      right: Math.max(...rects.map((rect) => rect.right)),
+    };
+  });
+};
+
+// 帯のタイトルを 1 行で省略し、文書の一覧のパネルで全文を参照できる（正常系（狭い幅で長いタイトルの文書を開く））
+test("test_normal_when_long_title_in_narrow_bar", async () => {
+  // 準備
+  const title = "狭い画面の幅に収まらない題名".repeat(8).slice(0, 100);
+  const width = 390;
+  const dir = await createSampleDir({ readmeTitle: title });
+  // 実行
+  const result = await runCli({ args: ["build"], cwd: dir });
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "dist", "docs.html"),
+    size: { width, height: 844 },
+  });
+  await page.waitForSelector("article.zq h1");
+  // 検証
+  expect(result.code).toBe(0);
+  expect(title).toHaveLength(100);
+  const barTitle = page.locator(".zq-bundle-bar-title");
+  await expect(barTitle.textContent()).resolves.toBe(title);
+  const bar = await barTitle.evaluate((element) => ({
+    clipped: element.scrollWidth > element.clientWidth,
+    textOverflow: getComputedStyle(element).textOverflow,
+  }));
+  expect(bar).toEqual({ clipped: true, textOverflow: "ellipsis" });
+  expect((await measureTextLines(barTitle)).lineCount).toBe(1);
+  const openButton = page.locator("[data-panel-open]");
+  const buttonBox = await openButton.boundingBox();
+  expect(buttonBox?.x).toBeGreaterThanOrEqual(0);
+  expect((buttonBox?.x ?? 0) + (buttonBox?.width ?? 0)).toBeLessThanOrEqual(
+    width,
+  );
+  await expect(
+    page.evaluate(() => document.documentElement.scrollWidth),
+  ).resolves.toBeLessThanOrEqual(width);
+  await openButton.click();
+  const row = page.locator(
+    '[data-panel-body] .zq-doc-list li:has(a[href="#/README.md"])',
+  );
+  await row.waitFor({ state: "visible" });
+  await expect(row.textContent()).resolves.toBe(title);
+  const rowText = await measureTextLines(row.locator("a"));
+  expect(rowText.lineCount).toBeGreaterThanOrEqual(2);
+  const rowBox = await row.boundingBox();
+  expect(rowText.right).toBeLessThanOrEqual(
+    (rowBox?.x ?? 0) + (rowBox?.width ?? 0),
+  );
   await page.close();
 });
 

@@ -1963,7 +1963,7 @@ elements:
       - name: html
         value: 後のリビジョン（削除したブロックは前のリビジョン）を描いたブロックの HTML
     position: 描く先の要素 > 本文（セクションの中身の中を含む）
-    description: '`baseMarkdown` を指定したとき（比較元が前、本文が後）か、`diffMode` が `blocks` のとき（前と後のリビジョン）に変えたブロック。追加・変更したブロックはその場所に、削除したブロックは前の文書での位置に差し込む'
+    description: '`baseMarkdown` を指定したとき（比較元が前、本文が後）か、`diffMode` が `blocks` のとき（前と後のリビジョン）に変えたブロック。追加・変更したブロックはその場所に、削除したブロックは前の文書での位置に差し込む。テストで入れる文字列は、空白を持たない 119 文字の URL にする'
     io: output
     visible_when: '`baseMarkdown` が文字列で本文に変更があるときか、`baseMarkdown` を指定せず `diffMode` が `blocks` で、取り出し元が 2 つ以上のリビジョンを返却し、本文に変更があるとき'
     source: 文書を描く.request.baseMarkdown・文書を描く.request.diffSource

@@ -47,13 +47,14 @@ elements:
     id: bundle-bar-title
     kind: label
     position: 狭い幅の帯
-    description: 開いている文書のタイトル。1 行に収め、収まらない分は `…` で省く
+    description: 開いている文書のタイトル。1 行に収め、収まらない分は `…` で省く。全文は、要素「パネルの文書の一覧」に折り返して出す。テストで入れるタイトルは 100 文字にする
     io: output
     type: 文字列
     visible_when: 狭い幅の帯と同じ
     source: 開いている文書のタイトル
     overflow:
       type: truncate
+      unbounded: true
   - name: 開いている文書
     id: bundle-document
     kind: pane

@@ -1,0 +1,49 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-13.yaml
+    impact: none
+    detail: 狭い幅の帯のタイトルの省略の記載を補うのみで、文書の行き来は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-76.yaml
+    impact: none
+    detail: まとめた HTML の作成の操作と結果は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-10.yaml
+    impact: none
+    detail: タブのタイトルの省略の記載を補うのみで、プレビューを開く操作は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-48.yaml
+    impact: none
+    detail: 差分のタブのタイトルとブロックの記載を補うのみで、変更の確認の操作は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-55.yaml
+    impact: none
+    detail: 差分のブロックの記載を補うのみで、差分の確認の操作は変わらない
+    depends_on: []
+docs:
+  - page: docs/screen/SCR-472-2.ts.yaml
+    new: false
+    change: 「タブのタイトル」に、上限が無い値の区分・テストの文字数・全文の参照方法を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T15:07:18.795168+00:00'
+  - page: docs/screen/SCR-472-3.ts.yaml
+    new: false
+    change: 「帯のタイトル」に、上限が無い値の区分・テストの文字数・全文の参照方法を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T15:07:18.795168+00:00'
+  - page: docs/screen/SCR-472-4.ts.yaml
+    new: false
+    change: 「差分のブロック」に、テストの文字数を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T15:07:18.795168+00:00'
+scope_out:
+  - item: overflow の区分の記載を設計書の検査に追加する
+    reason: knowledge のスキーマの変更で、knowledge#793 が対応する
+    plan: none

@@ -8,7 +8,7 @@ elements:
     id: preview-title
     kind: label
     position: エディタの列のタブ
-    description: パネルのタブに出すタイトル
+    description: パネルのタブに出すタイトル。VS Code がタブの幅に収まらない分を省き、タブにポインターを乗せると全文をツールチップに出す。テストで入れるファイル名は 100 文字にする
     label: プレビュー {ファイル名}（差分のパネルは `差分プレビュー {ファイル名}`）
     io: output
     type: 文字列
@@ -16,6 +16,7 @@ elements:
     source: プレビューを再描画するの Webview とのメッセージ `render.uri`（描いている Markdown のファイル名だけ。アクティブな Markdown のエディタを切り替えて描き替えると、その文書のファイル名に変わる。差分のパネルは差分ビューの `modified` のファイル名）
     overflow:
       type: truncate
+      unbounded: true
   - name: 描く先を包む要素
     id: preview-root
     kind: pane
