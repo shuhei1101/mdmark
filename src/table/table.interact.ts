@@ -3342,6 +3342,15 @@ const keyOf = (head: HTMLTableCellElement | undefined): string =>
   head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent.trim() ??
   "";
 
+/** 最下段の見出しの、今の並びの位置にある列のキー（位置に見出しが無ければ空） */
+export const columnKeyAt = ({
+  wrapper,
+  position,
+}: {
+  wrapper: HTMLElement;
+  position: number;
+}): string => keyOf(keyedHeads(wrapper)[position]);
+
 /** 読者が変えた表の並べ替え・絞り込み・列の幅を、`partKey`（種類 `table`）の鍵で参照する記録 */
 export type TableSortFilterStates = Map<
   string,

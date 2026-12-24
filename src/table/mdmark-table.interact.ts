@@ -13,7 +13,7 @@ import {
   setFocusCell,
   showTableRow,
 } from "./mdmark-table-cells.interact.ts";
-import { revealTableRow } from "./table.interact.ts";
+import { columnKeyAt, revealTableRow } from "./table.interact.ts";
 import {
   cellEditorLabel,
   renderAddInput,
@@ -202,7 +202,10 @@ const headOf = ({
     head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent ??
     head?.textContent ??
     "";
-  return { key: head?.dataset["columnKey"] ?? "", label: label.trim() };
+  return {
+    key: columnKeyAt({ wrapper, position: column }),
+    label: label.trim(),
+  };
 };
 
 /** 編集中のセルを通知せずに取り消し、取り消したかを返却する関数（`div.mdmark-table` ごと） */

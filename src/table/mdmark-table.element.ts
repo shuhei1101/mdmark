@@ -28,7 +28,11 @@ import {
   toPublicState,
   toTableOptions,
 } from "./mdmark-table.logic.ts";
-import { captureCellFocus } from "./mdmark-table-cells.interact.ts";
+import {
+  captureCellFocus,
+  focusableCellsOf,
+  setFocusCell,
+} from "./mdmark-table-cells.interact.ts";
 import {
   attachTablesSteps,
   captureTableState,
@@ -439,6 +443,11 @@ export class MdmarkTableElement extends BaseElement {
     detachers.push(attachTablePrint(root));
     if (state) {
       yield* restoreTableStateSteps({ wrapper, state });
+      // 状態を戻すと行と列の並びが変わるため、表示している最初のセルを選び直す
+      const [first] = focusableCellsOf(wrapper);
+      if (first) {
+        setFocusCell({ wrapper, target: first });
+      }
     }
     detachers.push(yield* attachStickyRowsSteps(root));
     this.#renderingState = undefined;

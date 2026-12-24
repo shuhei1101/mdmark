@@ -1,4 +1,4 @@
-import { focusTableScroller } from "./table.interact.ts";
+import { columnKeyAt, focusTableScroller } from "./table.interact.ts";
 
 /** キーの移動先を決める値 */
 type CellKey = Pick<
@@ -203,11 +203,9 @@ const cellKeysOf = ({
 }: {
   wrapper: HTMLElement;
   cell: HTMLTableCellElement;
-}): { row: string | undefined; column: string | undefined } => ({
+}): { row: string | undefined; column: string } => ({
   row: cell.closest("tr")?.dataset["key"],
-  column: wrapper.querySelectorAll<HTMLElement>("thead tr:last-child th")[
-    cell.cellIndex
-  ]?.dataset["columnKey"],
+  column: columnKeyAt({ wrapper, position: cell.cellIndex }),
 });
 
 /** 行を押せない表の本文がフォーカスを持つ場合に、行を置き換えた後に同じ行と列のセルへフォーカスを戻す関数を返却する */
