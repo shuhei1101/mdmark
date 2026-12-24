@@ -56,15 +56,15 @@ functions:
       1 つの `ResizeObserver` で全ての種類を進めない。
       通知の大きさを全ての種類の書き込みの前に求めるため、`<mdmark-table>` の高さの変化が次の通知に残り、ブラウザが `ResizeObserver loop` の `error` イベントを送信する。
 
-      監視中の要素に `update` を加える場合は、同じ種類の監視を解除してから再度始め、加えた `update` にも最初の通知を届ける。
-      その要素に記録済みの `update` も 1 回進む。
+      最初の通知は、その種類でまだ監視していない要素に付けた場合のみ届く。
+      同じ種類で監視中の要素に加えた `update` は、最初の通知が届いた後であれば、次に大きさが変わるまで呼ばない（記録済みの `update` を再度進めない）。
 
       戻り値の関数は、加えた `update` のみを記録から取り除き、記録が空になった要素の監視を止める。
       全ての種類で監視する要素が無くなったら、4 つの `ResizeObserver` を解除して取り除く。
       戻り値の関数を 2 回以上呼んでも、2 回目以降は何もしない。
       監視を止めた後に、止める前の通知が届いた場合は進めない。
 
-      `observe` が例外を投げた場合は、加えた記録を取り除いてから、同じ例外を投げる。
+      `observe` が例外を投げた場合は、戻り値の関数と同じ片付けをしてから、同じ例外を投げる（加えた記録を取り除き、全ての種類で監視する要素が無ければ、4 つの `ResizeObserver` を解除して取り除く）。
     side_effects: '`ResizeObserver` を付ける'
     args:
       - name: params
@@ -82,7 +82,7 @@ functions:
       - name: params.update
         type: ResizeUpdate
         required: true
-        description: 大きさが変わった場合に進める処理を返却する関数。監視を始めた後の最初の通知でも呼ぶ
+        description: 大きさが変わった場合に進める処理を返却する関数。まだ監視していない要素に付けた場合は、監視を始めた後の最初の通知でも呼ぶ
     returns:
       type: () => void
       description: 監視を止める関数
@@ -110,10 +110,10 @@ functions:
         expected: 幅を変えた後の `update` の呼び出しが 1 回
       - name: test_watch_resize_when_added
         case: 正常
-        summary: 監視中の要素に加えた処理にも、最初の通知を届ける
-        condition: 要素に 1 つ目の `update` を付けて最初の通知を待ち、大きさを変えずに、同じ種類の 2 つ目の `update` を加える
+        summary: 監視中の要素に処理を加えても、記録済みの処理を再度進めない
+        condition: 要素に 1 つ目の `update` を付けて最初の通知を待ち、大きさを変えずに、同じ種類の 2 つ目の `update` を加えて 2 フレーム待つ。続けて、要素の幅を変える
         mock: なし（ブラウザ）
-        expected: 2 つ目の `update` が 1 回呼ばれ、`contentRect.width` が要素の中身の幅と一致する
+        expected: 加えた後の 2 フレームでは、どちらの `update` も呼ばれない。幅を変えた後は両方が 1 回ずつ呼ばれ、`contentRect.width` が変えた後の中身の幅と一致する
       - name: test_watch_resize_when_released
         case: 正常
         summary: 監視を止めた処理のみを取り除き、全て止めたら監視を解除する
@@ -128,10 +128,10 @@ functions:
         expected: 幅を変えた後に、記録する 2 つの処理が最後まで進み、`error` イベントが投げた例外で 1 回届く
       - name: test_watch_resize_when_observe_failed
         case: 異常
-        summary: 監視を始められない場合は、記録を残さずに投げる
+        summary: 監視を始められない場合は、記録と `ResizeObserver` を残さずに投げる
         condition: '`observe` が 1 回目のみ例外を投げる状態で、要素に付ける。続けて、同じ要素にもう一度付け、戻り値の関数で止める'
         mock: '`ResizeObserver` を、`observe`・`unobserve`・`disconnect` の呼び出しを記録し、最初の `observe` で例外を投げるクラスに差し替える'
-        expected: 1 回目は同じ例外を投げる。2 回目を止めた後に、作成した全ての `ResizeObserver` で `disconnect` が呼ばれている
+        expected: 1 回目は同じ例外を投げ、直後に、作成した 4 つの `ResizeObserver` で `disconnect` が呼ばれている。2 回目は新しい 4 つを作成し、止めた後に、その 4 つでも `disconnect` が呼ばれている
     refs:
       - to: IF-472-35
         item: constraints[列の幅]
