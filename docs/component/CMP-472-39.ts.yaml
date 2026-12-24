@@ -90,6 +90,8 @@ states:
     args:
       - name: zoom
         value: '1.25'
+    notes:
+      定義: '`Zoomed` と同じ見本の図を描く。`height` には、見本の図の等倍の高さに `zoom` を掛けた値を指定する'
   - name: MapInGroup
     description: 種類 `map` で外のグループの中へ入った。畳んだパネルに、外へ戻る（押せる）・倍率・開閉のボタンが並ぶ
     args:

@@ -2737,9 +2737,9 @@ elements:
       - name: default
         value: docs/component/CMP-653-1.ts#（`collapsed`・`entered`・`selected` は sessionStorage とクエリ文字列 `map-{図の番号}` の状態。section のキーは名前で、同じ名前の section だけ `s{番号}`）
     position: 描く先の要素
-    description: map の範囲と範囲の外の `gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` を、日付の軸・記載順の軸・`columns` の格子に沿って配置した図。収まらないブランチ名・タグ・見出し・閉じた項目の名前は省略する（収め方は部品設計『mapの軸と格子の配置の図』）。ガントチャート・タイムライン・Git グラフ・ジャーニーは、図の枠の下に要素「map の案内の帯」を配置する（補足に `walkthroughs` が無ければ再生）
+    description: map の範囲と範囲の外の `gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` を、日付の軸・記載順の軸・`columns` の格子に沿って配置した図。Git グラフの、補足の `notes` で説明を持つブランチは、ブランチ名の右の外側に説明のマーカーを配置する。収まらないブランチ名・タグ・見出し・閉じた項目の名前は省略する（収め方は部品設計『mapの軸と格子の配置の図』）。ガントチャート・タイムライン・Git グラフ・ジャーニーは、図の枠の下に要素「map の案内の帯」を配置する（補足に `walkthroughs` が無ければ再生）
     visible_when: '`map` がオンで、map の範囲に 5 種類の mermaid のブロックがあるとき。範囲の外の 5 種類のコードブロックも同じ'
-    action: 要素「map の構成図」と同じ図の枠の操作に加え、section と入れ子のブロックを持ち手のボタンで開閉し、中へ入る。項目を押すと種類ごとのつながりを残す。項目はドラッグで動かない。省略したブランチ名・タグ・見出し・閉じた項目の名前は、ポインターを乗せる・Tab で移る・タップで全文のツールチップを出す
+    action: 要素「map の構成図」と同じ図の枠の操作に加え、section と入れ子のブロックを持ち手のボタンで開閉し、中へ入る。項目を押すと種類ごとのつながりを残す。項目はドラッグで動かない。ブランチの説明のマーカーは、ポインターを乗せる・Tab で移る・タップで説明のツールチップを出し、ブランチを選ばない。省略したブランチ名・タグ・見出し・閉じた項目の名前は、ポインターを乗せる・Tab で移る・タップで全文のツールチップを出す
     refs:
       - to: IF-472-35
         item: constraints[map の図]
@@ -2761,6 +2761,10 @@ elements:
         item: constraints[map の状態の保存]
         type: references
         when: インターフェース定義『文書を描く』の制約「map の状態の保存」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の Git グラフ]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の Git グラフ」を変えるときに、この要素の外観と挙動を突き合わせる。
   - name: Markdown でコピーのボタン
     id: markdown-copy
     kind: button
@@ -2935,7 +2939,7 @@ elements:
     id: table-menu-toggle
     kind: button
     position: 描く先の要素 > 表 > 見出し行の右上
-    description: 表を囲む要素の右上（見出し行の中で、最も右の見えている列の列の幅のつまみの左）に、表の横のスクロールの外で重ねる lucide の `ellipsis` のアイコンだけのボタン（幅・高さとも 24 CSS px 以上）。横にスクロールしても表の右端に残り、縦は見出し行と一緒に留まる。`aria-expanded`・`aria-controls` で表のメニューの開閉を示し、`aria-haspopup` を持たない。列を隠しているときは隠した列の数のバッジを出す。表のコピーの結果でアイコンを 2 秒の間 `check`・`circle-alert` に替える
+    description: 表を囲む要素の右上（見出し行の中で、最も右の見えている列の列の幅のつまみの左）に、表の横のスクロールの外で重ねる lucide の `ellipsis` のアイコンだけのボタン（幅・高さとも 24 CSS px 以上）。表が横にはみ出す間は、重ねずに、表のスクロールする要素の右に取った幅 32px の場所の、見出し行の高さの中に配置し、列の見出しと列の幅のつまみに重ねない。横にスクロールしても表の右端に残り、縦は見出し行と一緒に留まる。`aria-expanded`・`aria-controls` で表のメニューの開閉を示し、`aria-haspopup` を持たない。列を隠しているときは隠した列の数のバッジを出す。表のコピーの結果でアイコンを 2 秒の間 `check`・`circle-alert` に替える
     visible_when: '`count`・`columns`・`reorder`・`total`・`copy` のどれかの機能の表か CSV の表で、表を出していて、印刷していないとき'
     initial_state: enabled
     initial_value: 閉じた状態（`aria-expanded="false"`）
@@ -2945,6 +2949,10 @@ elements:
         item: constraints[表の操作]
         type: references
         when: インターフェース定義『文書を描く』の制約「表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[はみ出す表のメニューのボタンの場所]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「はみ出す表のメニューのボタンの場所」を変えるときに、この要素の外観と挙動を突き合わせる。
     label_display: icon_only
     icon: lucide の `ellipsis`（表のコピーの結果で 2 秒の間 `check`・`circle-alert`）
     accessible_name: '`表のメニュー・{隠した列の数} 列を非表示（{表示している行の数} / {全ての行の数} 件）`（件数が無い表は括弧を、隠した列が無い表は `・{隠した列の数} 列を非表示` を除く）'

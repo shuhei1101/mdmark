@@ -68,10 +68,14 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T19:33:47.946281+00:00'
   - process: 部品設計
-    status: todo
+    status: done
     note: '#1061・#1062 の状態の追加・変更と、#1060 の状態の照合（残す状態・除く状態の決定）を含む'
+    updated_by: planner
+    updated_at: '2026-12-24T00:35:56.408211+00:00'
   - process: 画面設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T00:35:56.408211+00:00'
   - process: モジュール構成設計
     status: todo
     note: ER 図（ER-472-2）の補足のキーの記載と、#1060 の EMBEDDED_LICENSES_DIR などの行の移動・追加を含む
