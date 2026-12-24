@@ -10,6 +10,7 @@ import {
 import { defined, oneOf } from "../shared/narrow.logic.ts";
 import { ownedElements } from "../shared/own-scope.interact.ts";
 import { type PartStates, partKey } from "../shared/part-states.interact.ts";
+import { watchResize } from "../shared/resize-watch.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
 import { cellValue, visibleText } from "../shared/text.interact.ts";
 import type { MdmarkTableRowProcessing } from "./mdmark-table.logic.ts";
@@ -287,7 +288,7 @@ const narrowTargetOf = ({
   return narrowTarget ?? root;
 };
 
-/** `narrowTarget` の幅を `ResizeObserver` で確認し、狭い幅で隠す列の集まりが変わったときだけ `apply` を呼ぶ。最初の判定は `ResizeObserver` の最初の通知で行い、付けた直後に続けて戻す表の状態を、全ての列を表示した状態で適用させる。狭い幅で隠す列が無ければ何もしない。`ResizeObserver` を解除する関数を返却する */
+/** `narrowTarget` の幅を `watchResize` で確認し、狭い幅で隠す列の集まりが変わったときだけ `apply` の処理を進める。最初の判定は最初の通知で行い、付けた直後に続けて戻す表の状態を、全ての列を表示した状態で適用させる。狭い幅で隠す列が無ければ何もしない。監視を止める関数を返却する */
 const attachNarrowHide = ({
   narrowTarget,
   narrowHide,
@@ -297,12 +298,13 @@ const attachNarrowHide = ({
   narrowTarget: HTMLElement;
   narrowHide: Array<{ column: number; maxWidth: number }>;
   current: Set<number>;
-  apply: (next: Set<number>) => void;
+  apply: (next: Set<number>) => LayoutSteps<void>;
 }): (() => void) => {
   if (narrowHide.length === 0) {
     return () => {};
   }
-  const update = (width: number): void => {
+  /** 幅で隠す列を判定し、変わったときだけ `apply` の処理を進める */
+  const updateSteps = function* (width: number): LayoutSteps<void> {
     // 付ける前（幅 0）は判定しない
     if (width <= 0) {
       return;
@@ -316,19 +318,14 @@ const attachNarrowHide = ({
       next.size === current.size &&
       [...next].every((column) => current.has(column));
     if (!same) {
-      apply(next);
+      yield* apply(next);
     }
   };
-  const observer = new ResizeObserver((entries) => {
-    const entry = entries.at(-1);
-    if (entry) {
-      update(entry.contentRect.width);
-    }
+  return watchResize({
+    target: narrowTarget,
+    phase: "hide",
+    update: ({ contentRect }) => [updateSteps(contentRect.width)],
   });
-  observer.observe(narrowTarget);
-  return () => {
-    observer.disconnect();
-  };
 };
 
 /** `data-total`（`2:sum 0:count`）から集計する列と計算を読み込む */
@@ -2879,14 +2876,15 @@ const attachTable = function* ({
       }),
     );
   }
-  const observer = new ResizeObserver(() => {
-    runLayoutSteps([layoutSteps()]);
-  });
+  // 表と囲みの大きさの変化の監視を止める関数
+  const resizeReleases: Array<() => void> = [];
   // 付ける途中で例外が起きても取り除けるよう、受け取りを付ける前に登録する
   finalCleanups.push(() => {
     tree?.detach();
     closeDrawer(false);
-    observer.disconnect();
+    for (const release of resizeReleases) {
+      release();
+    }
     wrapper.removeEventListener("keydown", onPanelKeyDown);
     wrapper.removeEventListener("click", onClick);
     wrapper.removeEventListener("input", onInput);
@@ -2938,8 +2936,12 @@ const attachTable = function* ({
   scroller.addEventListener("scroll", markPinnedEdges, { passive: true });
   wrapper.addEventListener("input", onInput);
   wrapper.addEventListener("change", onChange);
-  observer.observe(table);
-  observer.observe(wrapper);
+  const updateLayout = (): Array<LayoutSteps<void>> => [layoutSteps()];
+  for (const target of [table, wrapper]) {
+    resizeReleases.push(
+      watchResize({ target, phase: "layout", update: updateLayout }),
+    );
+  }
   /** 列の幅のつまみをドラッグしているか */
   const isResizing = (): boolean =>
     wrapper.querySelector(".mdmark-col-resize.is-dragging") !== null;
@@ -2984,10 +2986,10 @@ const attachTable = function* ({
       narrowTarget,
       narrowHide,
       current: narrowHidden,
-      apply: (next) => {
+      apply: function* (next) {
         applyNarrowHidden(next);
-        schedule(widthControls.redistribute());
-        refreshPins();
+        yield* widthControls.redistribute();
+        yield* refreshPinSteps();
       },
     }),
   );

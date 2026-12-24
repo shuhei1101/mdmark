@@ -3938,21 +3938,11 @@ test("test_capture_table_state_when_array_column", async () => {
   ).toBe("true");
 });
 
-/** 担当と更新日を 767px 以下で隠す 4 列の表を、中身の幅が 767px を超える `narrowTarget`（幅 900px。描く先の余白を除いても広い） の中で付ける */
-const narrowTable = async ({
-  onStateChange,
-}: {
-  onStateChange?: () => void;
-} = {}): Promise<{
-  root: HTMLElement;
-  wrapper: HTMLElement;
-  target: HTMLElement;
-}> => {
-  addStyles();
+/** 担当と更新日を 767px 以下で隠す 4 列の表を描く */
+const createNarrowRoot = async (): Promise<HTMLElement> => {
   const { renderPlainTable, renderTable } = await import(
     "../../../../src/table/table.part.ts"
   );
-  const { attachTables } = await loadTables();
   const tableOptions = {
     kind: "data" as const,
     features: ["sort", "pin", "filter", "columns"],
@@ -3967,7 +3957,7 @@ const narrowTable = async ({
       { column: 3, maxWidth: 767 },
     ],
   };
-  const root = createRootFromHtml(
+  return createRootFromHtml(
     renderTable(
       unchecked<Parameters<typeof renderTable>[0]>({
         ...tableOptions,
@@ -3977,6 +3967,21 @@ const narrowTable = async ({
       }),
     ),
   );
+};
+
+/** 担当と更新日を 767px 以下で隠す 4 列の表を、中身の幅が 767px を超える `narrowTarget`（幅 900px。描く先の余白を除いても広い） の中で付ける */
+const narrowTable = async ({
+  onStateChange,
+}: {
+  onStateChange?: () => void;
+} = {}): Promise<{
+  root: HTMLElement;
+  wrapper: HTMLElement;
+  target: HTMLElement;
+}> => {
+  addStyles();
+  const { attachTables } = await loadTables();
+  const root = await createNarrowRoot();
   setRootWidth({ root, width: 900 });
   detachers.push(
     attachTables({ root, options: { onStateChange, narrowTarget: root } }),
@@ -6086,6 +6091,146 @@ test("test_attach_tables_steps_when_many_roots", async () => {
   expect(six.widths).toEqual(expected);
 });
 
+/** 並べた要素を `container` に入れ、片付けで取り除く */
+const wrapRoots = ({
+  roots,
+  width,
+}: {
+  roots: HTMLElement[];
+  width: number;
+}): HTMLElement => {
+  const container = document.createElement("div");
+  document.body.append(container);
+  container.append(...roots);
+  setRootWidth({ root: container, width });
+  detachers.push(() => {
+    container.remove();
+  });
+  return container;
+};
+
+/** 操作の後の通知を終えるまでに増えた、レイアウトの計算の回数を返却する */
+const countAfter = async (run: () => void | Promise<void>): Promise<number> => {
+  const { layouts } = await countLayouts(async () => {
+    await run();
+    await nextFrames();
+    await nextFrames();
+  });
+  return layouts;
+};
+
+// 多数の表の大きさが同時に変わっても、レイアウトの計算の回数を同じにする（正常系）
+test("test_attach_tables_steps_when_many_resized", async () => {
+  // 準備
+  addStyles();
+  const { attachTablesSteps } = await loadTables();
+  /** 表の列の幅と、ピン止めのボタンの表示 */
+  const statesOf = (roots: HTMLElement[]) =>
+    roots.map((root) => ({
+      widths: allHeadWidths(root),
+      pins: [...root.querySelectorAll<HTMLElement>("button.mdmark-pin")].map(
+        (pin) => pin.hidden,
+      ),
+    }));
+  const resizeMany = async (count: number) => {
+    clearRoots();
+    const roots = Array.from(
+      { length: count },
+      () => createRoot(manyTables(1)).root,
+    );
+    const container = wrapRoots({ roots, width: 800 });
+    detachers.push(
+      ...runLayoutSteps(roots.map((root) => attachTablesSteps({ root }))),
+    );
+    await nextFrames();
+    const resized = await countAfter(() => {
+      setRootWidth({ root: container, width: 300 });
+    });
+    const resizedStates = statesOf(roots);
+    const shown = await countAfter(async () => {
+      container.style.display = "none";
+      await nextFrames();
+      container.style.display = "";
+    });
+    return { resized, shown, states: [resizedStates, statesOf(roots)] };
+  };
+  // 実行
+  const one = await resizeMany(1);
+  const two = await resizeMany(2);
+  const six = await resizeMany(6);
+  // 検証
+  expect(six.resized).toBe(two.resized);
+  expect(six.shown).toBe(two.shown);
+  expect(six.states).toEqual(
+    one.states.map(([state]) => Array.from({ length: 6 }, () => state)),
+  );
+  expect(defined(one.states[0]?.[0]).pins).toContain(false);
+});
+
+// 多数の表の列を狭い幅で同時に隠しても、レイアウトの計算の回数を同じにし、error イベントを発生させない（正常系）
+test("test_attach_tables_steps_when_many_narrow_hidden", async () => {
+  // 準備
+  addStyles();
+  const { attachTablesSteps } = await loadTables();
+  const errors: string[] = [];
+  const onError = (event: ErrorEvent): void => {
+    errors.push(event.message);
+  };
+  /** 要素ごとの、狭い幅で隠した列の位置 */
+  const hiddenColumns = (roots: HTMLElement[]): number[][] =>
+    roots.map((root) =>
+      [0, 1, 2, 3].filter((column) => {
+        const cells = cellsOfColumn({ root, column });
+        return (
+          cells.length > 0 &&
+          cells.every((cell) => cell.classList.contains("is-narrow-hidden"))
+        );
+      }),
+    );
+  const resizeMany = async (count: number) => {
+    clearRoots();
+    const roots = await Promise.all(
+      Array.from({ length: count }, () => createNarrowRoot()),
+    );
+    const container = wrapRoots({ roots, width: 900 });
+    detachers.push(
+      ...runLayoutSteps(
+        roots.map((root) =>
+          attachTablesSteps({ root, options: { narrowTarget: root } }),
+        ),
+      ),
+    );
+    await nextFrames();
+    window.addEventListener("error", onError);
+    detachers.push(() => {
+      window.removeEventListener("error", onError);
+    });
+    const narrowed = await countAfter(() => {
+      setRootWidth({ root: container, width: 390 });
+    });
+    const narrowedColumns = hiddenColumns(roots);
+    const widened = await countAfter(() => {
+      setRootWidth({ root: container, width: 900 });
+    });
+    return {
+      narrowed,
+      widened,
+      columns: [narrowedColumns, hiddenColumns(roots)],
+    };
+  };
+  // 実行
+  const two = await resizeMany(2);
+  const six = await resizeMany(6);
+  // 検証
+  expect(six.narrowed).toBe(two.narrowed);
+  expect(six.widened).toBe(two.widened);
+  expect(six.columns).toEqual([
+    Array.from({ length: 6 }, () => [2, 3]),
+    Array.from({ length: 6 }, () => []),
+  ]);
+  expect(errors).toEqual([]);
+});
+
 // 表がはみ出すかが変わらなければ、ピン止めのボタンの hidden を書き直さない（正常系）
 test("test_attach_tables_steps_when_pins_unchanged", async () => {
   // 準備
@@ -6151,6 +6296,7 @@ test("test_attach_tables_steps_when_failed", async () => {
         observe: () => {
           throw error;
         },
+        unobserve: vi.fn(),
         disconnect: vi.fn(),
       };
     }),

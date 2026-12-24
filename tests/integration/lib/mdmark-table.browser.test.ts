@@ -21,6 +21,15 @@ import {
   tablesIn,
   withPrintPage,
 } from "./print-tables.ts";
+import {
+  countLayoutsDuring,
+  expectSameStates,
+  failRecalculation,
+  hideAndShow,
+  recordErrors,
+  resizeTo,
+  tableStateOf,
+} from "./resized-tables.ts";
 
 /** 表のカスタム要素のプロパティ */
 type TableElement = HTMLElement & {
@@ -5322,3 +5331,189 @@ test.each([
   },
   60_000,
 );
+
+/** 幅 900px に収まり 400px で折り返す文章の列と、600px 以下で隠す列を持つ 4 列 */
+const resizableColumns = (): MdmarkTableColumn[] => [
+  { key: "name", title: "名前", pinned: true },
+  { key: "description", title: "説明" },
+  { key: "note", title: "備考", hideMaxWidth: 600 },
+  { key: "amount", title: "数量" },
+];
+
+/** 見出しと `<mdmark-table>` を交互に、幅 900px の要素の中に並べ、列の幅が決まるまで待つ */
+const placeResizable = async (count: number) => {
+  await loadBuilt();
+  const container = document.createElement("div");
+  container.style.width = "900px";
+  const elements = Array.from({ length: count }, (...[, index]) => {
+    const heading = document.createElement("h2");
+    heading.textContent = `表 ${String(index + 1)}`;
+    const element: TableElement = document.createElement("mdmark-table");
+    element.style.display = "block";
+    container.append(heading, element);
+    return element;
+  });
+  document.body.append(container);
+  placed.push(container);
+  const states = elements.map((element) => recordStates(element));
+  for (const element of elements) {
+    element.columns = resizableColumns();
+    element.features = { resize: {}, columns: {}, count: {} };
+    element.rows = Array.from({ length: 10 }, (...[, row]) => ({
+      key: `R${String(row + 1)}`,
+      values: {
+        name: `品${String(row + 1)}`,
+        description:
+          "これは幅が狭いと折り返す長さの文章で、表の高さを変えるために記載する。",
+        note: "備考の文章をここに記載する",
+        amount: row + 1,
+      },
+    }));
+  }
+  await waitForWidths(elements);
+  await nextFrames();
+  return {
+    container,
+    elements,
+    /** 届いた表の状態のイベント */
+    events: () => states.flat(),
+    layouts: () =>
+      elements.map((element) =>
+        tableStateOf({
+          table: defined(tablesIn(element)[0]),
+          origin: element,
+        }),
+      ),
+  };
+};
+
+/** 幅で列を隠す多数の表を描き、操作ごとに、増えたレイアウトの計算の回数と、全ての表の状態を取得する */
+const measureResizable = async (count: number) => {
+  const { container, elements, events, layouts } = await placeResizable(count);
+  const messages: string[] = [];
+  const onError = (event: ErrorEvent): void => {
+    messages.push(event.message);
+  };
+  const setWidth = (width: number) => (): void => {
+    container.style.width = `${String(width)}px`;
+  };
+  const operations = [
+    { name: "500px に変える", hides: true, run: setWidth(500) },
+    { name: "900px に戻す", hides: false, run: setWidth(900) },
+    {
+      name: "400px で再び表示する",
+      hides: true,
+      prepare: () => resizeTo({ element: container, width: 400 }),
+      run: () => hideAndShow(container),
+    },
+    { name: "601px に変える", hides: false, run: setWidth(601) },
+    { name: "600px に変える", hides: true, run: setWidth(600) },
+    { name: "601px に戻す", hides: false, run: setWidth(601) },
+  ];
+  const results = [];
+  window.addEventListener("error", onError);
+  try {
+    for (const { name, hides, prepare, run } of operations) {
+      await prepare?.();
+      const count = await countLayoutsDuring(run);
+      for (const element of elements) {
+        expect(visibleColumnKeys(element), name).toEqual(
+          hides
+            ? ["name", "description", "amount"]
+            : ["name", "description", "note", "amount"],
+        );
+      }
+      results.push({ name, count, states: layouts() });
+    }
+  } finally {
+    window.removeEventListener("error", onError);
+  }
+  expect(messages).toEqual([]);
+  expect(events()).toEqual([]);
+  clearPlaced();
+  return results;
+};
+
+// 幅で列を隠す多数の表の幅か表示が同時に変わっても、列を隠す判定と列の幅の再計算が、レイアウトの計算を要素の数に比例して増やさない（正常系（多数の表の幅を同時に変える））
+test("test_normal_when_many_elements_resized", async () => {
+  const original = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(1280, 800);
+  try {
+    // 実行
+    const one = await measureResizable(1);
+    const few = await measureResizable(FEW_TABLE_COUNT);
+    const many = await measureResizable(MANY_TABLE_COUNT);
+    // 検証
+    one.forEach((...[{ name, states }, index]) => {
+      const fewer = defined(few[index]);
+      const more = defined(many[index]);
+      // 境目の幅を変える操作は、表示のみを確認する
+      if (index < 3) {
+        expect(more.count - fewer.count, name).toBeLessThan(
+          MANY_TABLE_COUNT - FEW_TABLE_COUNT,
+        );
+      }
+      const [expected] = itemsOf({ list: states, count: 1 });
+      expectSameStates({ actual: fewer.states, expected, label: name });
+      expectSameStates({ actual: more.states, expected, label: name });
+    });
+  } finally {
+    await page.viewport(original.width, original.height);
+  }
+}, 60_000);
+
+// 一部の要素の再計算が例外を投げても、ほかの要素の再計算を続け、例外を通知する（異常系（一部の表の再計算が失敗する））
+test("test_error_when_some_elements_resize_fails", async () => {
+  const original = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(1280, 800);
+  const { errors, stop } = recordErrors();
+  try {
+    // 準備
+    const single = await placeResizable(1);
+    await resizeTo({ element: single.container, width: 500 });
+    const [narrow] = itemsOf({ list: single.layouts(), count: 1 });
+    await resizeTo({ element: single.container, width: 400 });
+    const [narrower] = itemsOf({ list: single.layouts(), count: 1 });
+    clearPlaced();
+    const { container, elements, layouts } = await placeResizable(4);
+    const [, second, , fourth] = itemsOf({ list: elements, count: 4 });
+    const failures = [
+      failRecalculation({
+        table: defined(tablesIn(second)[0]),
+        kind: "width",
+      }),
+      failRecalculation({
+        table: defined(tablesIn(fourth)[0]),
+        kind: "sticky",
+      }),
+    ];
+    // 実行
+    await resizeTo({ element: container, width: 500 });
+    // 検証
+    for (const element of elements) {
+      expect(bodyRows(element)).toHaveLength(10);
+    }
+    expect(new Set(errors)).toEqual(
+      new Set(failures.map(({ error }) => error)),
+    );
+    for (const { restore } of failures) {
+      restore();
+    }
+    const [first, , third] = itemsOf({ list: layouts(), count: 4 });
+    expectSameStates({
+      actual: [first, third],
+      expected: narrow,
+      label: "失敗しない表",
+    });
+    // 実行・検証: 差し替えを戻して、もう一度幅を変える
+    await resizeTo({ element: container, width: 400 });
+    expectSameStates({
+      actual: layouts(),
+      expected: narrower,
+      label: "差し替えを戻した後",
+    });
+  } finally {
+    stop();
+    await page.viewport(original.width, original.height);
+  }
+}, 60_000);
