@@ -11,11 +11,17 @@ import {
 } from "../shared/sticky-heights.interact.ts";
 import { readStickyTop, stickyTopSteps } from "../shared/sticky-top.ts";
 import { stickyRange, stickyShift } from "./table.logic.ts";
+import {
+  clearFillMinHeight,
+  fillMinHeightSteps,
+  isFillScroller,
+  overflowsFill,
+} from "./table-fill.interact.ts";
 
-/** `attachStickyRows` が表ごとの留める要素（表を包む横のスクロールの要素。無ければ `table`）に付ける属性。値は `timeline`（`animation-timeline` でずらす）か `script`（JS でずらす量を入れる）で、CSS はこの属性で適用する規則を分ける */
+/** `attachStickyRows` が表ごとの留める要素（表を包む横のスクロールの要素。無ければ `table`）に付ける属性。値は `timeline`（`animation-timeline` でずらす）・`script`（JS でずらす量を入れる）・`self`（留める要素自身のスクロールに `position: sticky` で従わせる）で、CSS はこの属性で適用する規則を分ける */
 export const STICKY_MODE_ATTRIBUTE = "data-mdmark-sticky";
 
-/** 表のメニューのボタンを持つ囲む要素に付ける属性。値は留め方（`timeline`・`script`）で、CSS はこの属性でボタンを見出し行と同じだけずらす */
+/** 表のメニューのボタンを持つ囲む要素に付ける属性。値は留め方（`timeline`・`script`・`self`）で、CSS はこの属性でボタンを見出し行と同じだけずらす（`self` はずらさない） */
 export const STICKY_MENU_ATTRIBUTE = "data-mdmark-sticky-menu";
 
 /** スクロール連動のアニメーションと、その範囲の指定と、タイムラインの名前を祖先へ持ち上げる指定を持つブラウザか */
@@ -126,8 +132,15 @@ const measure = (table: HTMLTableElement) => {
   };
 };
 
-/** 表ごとの留め方 */
-type StickyMode = "timeline" | "script";
+/** 表ごとの留め方（`self` は、留める要素自身のスクロールに CSS の `position: sticky` で従わせる） */
+type StickyMode = "timeline" | "script" | "self";
+
+/** 留め方ごとに、表と囲む要素に入れる CSS 変数 */
+const MODE_VARIABLES: Readonly<Record<StickyMode, readonly string[]>> = {
+  timeline: TIMELINE_VARIABLES,
+  script: SCRIPT_VARIABLES,
+  self: [],
+};
 
 /** 表を囲む要素のうち、表のメニューのボタンを持つもの（無ければ `undefined`） */
 const menuWrapperOf = (table: HTMLTableElement): HTMLElement | undefined => {
@@ -168,9 +181,7 @@ const clearVariables = ({
   mode: StickyMode;
 }): void => {
   for (const target of variableTargets(table)) {
-    for (const name of mode === "timeline"
-      ? TIMELINE_VARIABLES
-      : SCRIPT_VARIABLES) {
+    for (const name of MODE_VARIABLES[mode]) {
       target.style.removeProperty(name);
     }
   }
@@ -339,10 +350,11 @@ export const attachStickyRowsSteps = function* (
   /** 表 1 つの留め方を選び、動ける範囲かずらす量を入れる */
   const updateSteps = function* (table: HTMLTableElement): LayoutSteps<void> {
     const mode = yield* chooseMode(table);
+    yield* fillMinHeightSteps({ table, scroller: timelineSubject(table) });
     yield* stickyHeightSteps(table);
     if (mode === "timeline") {
       yield* updateTimelineRange(table);
-    } else {
+    } else if (mode === "script") {
       const stickyTop = yield* stickyTopSteps(table);
       stickyTops.set(table, stickyTop);
       yield* updateShift({ table, stickyTop });
@@ -377,6 +389,7 @@ export const attachStickyRowsSteps = function* (
   ): LayoutSteps<StickyMode> {
     yield "read";
     const subject = timelineSubject(table);
+    const isSelf = overflowsFill(subject);
     const container = scrollContainerOf(subject);
     const timelineContainer = timelineSupported
       ? timelineContainerOf(subject)
@@ -386,10 +399,11 @@ export const attachStickyRowsSteps = function* (
       // 区画の高さが変わると留める下端が変わるため、スクロールする場所の要素も監視する
       observe(container);
     }
-    const mode: StickyMode =
+    const scrolled =
       timelineSupported && timelineContainer === container
         ? "timeline"
         : "script";
+    const mode: StickyMode = isSelf ? "self" : scrolled;
     const previous = modes.get(table);
     if (previous !== mode) {
       if (previous !== undefined) {
@@ -444,12 +458,23 @@ export const attachStickyRowsSteps = function* (
       menuWrapperOf(table)?.removeAttribute(STICKY_MENU_ATTRIBUTE);
       clearVariables({ table, mode });
       clearStickyHeights(table);
+      clearFillMinHeight(timelineSubject(table));
     }
     modes.clear();
   };
   try {
     for (const table of tables) {
       observe(table);
+      const subject = timelineSubject(table);
+      if (isFillScroller(subject)) {
+        // 要素の高さだけが変わっても、留め方を判定し直す
+        observe(subject);
+        // 表を縮めても収まらない場合にスクロールする要素。通知の途中で監視を始めると、`ResizeObserver` の通知が次のフレームに残る
+        const area = subject.parentElement?.parentElement;
+        if (area) {
+          observe(area);
+        }
+      }
     }
     yield* joinLayoutSteps(updateAll());
   } catch (error) {

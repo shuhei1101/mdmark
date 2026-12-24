@@ -616,9 +616,20 @@ const fillHost = ({ html, args }: { html: string; args: PartArgs }): string => {
 /** 高さに収めたビューのストーリーの要素の高さ（px） */
 const VIEW_FILL_HEIGHT = 240;
 
-/** ビューを、`data-fill` を持つ高さ `VIEW_FILL_HEIGHT` の `mdmark-view` の要素（カスタム要素は登録しない）で包む */
-const fillViewHost = (html: string): string =>
-  `<mdmark-view data-fill style="height: ${String(VIEW_FILL_HEIGHT)}px"><div class="mdmark">${html}</div></mdmark-view>`;
+/** 高さに収めた表のストーリーの要素の高さ（px） */
+const TABLE_FILL_HEIGHT = 320;
+
+/** 部品の HTML を class `mdmark` の `div` に入れ、`data-fill` を持つ高さ `height`（px）の `tag` の要素（カスタム要素は登録しない）で包む */
+const fillElementHost = ({
+  tag,
+  height,
+  html,
+}: {
+  tag: "mdmark-table" | "mdmark-view";
+  height: number;
+  html: string;
+}): string =>
+  `<${tag} data-fill style="height: ${String(height)}px"><div class="mdmark">${html}</div></${tag}>`;
 
 /** 図の部品のストーリーの引数: 見本・状態 */
 const diagramArgs = (
@@ -3762,7 +3773,14 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       options.rowClasses !== undefined || options.cellClasses !== undefined
         ? STORY_ROW_CLASS_STYLE
         : "";
-    return style + warnings.join("") + renderTable(options);
+    const html = style + warnings.join("") + renderTable(options);
+    return args["fill"] === true
+      ? fillElementHost({
+          tag: "mdmark-table",
+          height: TABLE_FILL_HEIGHT,
+          html,
+        })
+      : html;
   },
   view: (args) => {
     const view = renderView(storyValue({ value: args, is: isViewArgs }));
@@ -3776,7 +3794,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
             }),
           })
         : view;
-    return args["fill"] === true ? fillViewHost(html) : html;
+    return args["fill"] === true
+      ? fillElementHost({ tag: "mdmark-view", height: VIEW_FILL_HEIGHT, html })
+      : html;
   },
   "comment-list": (args) => {
     const html = renderCommentList(commentListProps(args));

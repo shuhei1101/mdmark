@@ -61,6 +61,11 @@ import {
   updateTableMenuButton,
 } from "./table.part.ts";
 import {
+  isFillScroller,
+  overflowsFill,
+  resetFillScroll,
+} from "./table-fill.interact.ts";
+import {
   attachColumnResize,
   COLUMN_RESIZE_STEP_PX,
 } from "./table-resize.interact.ts";
@@ -1241,6 +1246,18 @@ type MenuButtonPlace = {
   height: number | undefined;
 };
 
+/** 囲む要素の上端から見出し行までの距離（px）。`position: sticky` で留めた見出し行の `offsetTop` はスクロールの量で変わるため、包む要素の位置から決める */
+const headTopOf = ({
+  scroller,
+  table,
+}: {
+  scroller: HTMLElement;
+  table: HTMLTableElement;
+}): number =>
+  overflowsFill(scroller)
+    ? scroller.offsetTop + scroller.clientTop
+    : table.offsetTop + (table.tHead?.offsetTop ?? 0);
+
 /** 表のメニューのボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を測る。場所を取っている表では、表の上端と場所の右端に合わせ、表の上の枠線から見出し行の下端までの高さにする。ボタンや表が無ければ `undefined` */
 const measureMenuButton = (
   wrapper: HTMLElement,
@@ -1259,7 +1276,7 @@ const measureMenuButton = (
   if (!button || !scroller || !table) {
     return undefined;
   }
-  const headTop = table.offsetTop + (table.tHead?.offsetTop ?? 0);
+  const headTop = headTopOf({ scroller, table });
   const headHeight = table.tHead?.offsetHeight ?? 0;
   if (wrapper.hasAttribute(MENU_SPACE_ATTRIBUTE)) {
     const right = scroller.offsetLeft + scroller.offsetWidth + TABLE_MENU_SPACE;
@@ -1616,11 +1633,13 @@ const attachTable = function* ({
   });
   /** 今のページを変えて区切り直す（全ページ数の外のページは収める） */
   const setPage = (next: number): void => {
+    resetFillScroll(scroller);
     paging.apply(next);
     applyMerges();
   };
   /** 絞り込み・並べ替えを適用した後に 1 ページ目へ戻して区切り直す */
   const resetPage = (): void => {
+    resetFillScroll(scroller);
     paging.apply(1);
   };
   paging.apply(paging.current());
@@ -3100,7 +3119,7 @@ const attachTable = function* ({
     restoreFocus,
   }: Omit<ReplaceRowsOptions, "wrapper">): LayoutSteps<void> {
     yield "read";
-    const { scrollLeft } = scroller;
+    const { scrollLeft, scrollTop } = scroller;
     yield "write";
     const page = paging.current();
     const focused = focusedRowIn(tbody);
@@ -3123,9 +3142,16 @@ const attachTable = function* ({
     }
     yield "read";
     const moved = scroller.scrollLeft !== scrollLeft;
+    const movedTop =
+      isFillScroller(scroller) && scroller.scrollTop !== scrollTop;
     yield "write";
     if (moved) {
       scroller.scrollLeft = scrollLeft;
+    }
+    if (paging.current() !== page) {
+      resetFillScroll(scroller);
+    } else if (movedTop) {
+      scroller.scrollTop = scrollTop;
     }
     pageControls.get(wrapper)?.notifyClamped(page);
   };
