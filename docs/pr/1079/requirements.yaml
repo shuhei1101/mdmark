@@ -73,9 +73,6 @@ docs:
     updated_by: planner
     updated_at: '2026-12-24T12:00:56.074410+00:00'
 scope_out:
-  - item: 余白のマーカー・脚注・行へのリンクからの移動
-    reason: 移動先を画面の中央に出すため、留めた見出し行に隠れない
-    plan: none
   - item: 反映作業『公開関数の呼び出しの書き換え』のスクリプトの変更
     reason: 配布元のバージョンを参照しないため
     plan: none
@@ -88,3 +85,6 @@ scope_out:
   - item: 多数の表の大きさが同時に変わった場合の、列の幅とはみ出しの再計測によるレイアウトの計算の繰り返し
     reason: 今の実装にある別の処理（`table-width.interact.ts` と `table.interact.ts`）が原因で、留める位置を合わせる処理の修正では解消しないため
     plan: '#1080'
+  - item: 行へのリンクからの移動
+    reason: 行全体を画面の中央に出し、留めた見出し行に隠れないため
+    plan: none
