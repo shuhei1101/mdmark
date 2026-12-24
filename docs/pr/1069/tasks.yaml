@@ -73,9 +73,14 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T03:17:13.125256+00:00'
   - process: 画面設計
-    status: todo
+    status: skipped
+    reason: SCR-472-4 の要素「目次を出すボタン」「表のメニューのボタン」は、押せる範囲と同じ大きさの余白と、見出し行の右上の配置を既に定めており、修正後の動作と一致する。要素と操作は変わらない
+    updated_by: planner
+    updated_at: '2026-12-24T03:51:08.164937+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T03:53:32.042080+00:00'
   - process: ドキュメント修正
     status: todo
     note: '`npm run docs:reference` での docs/guide/API.mark.md の再生成'
