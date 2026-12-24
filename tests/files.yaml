@@ -470,6 +470,9 @@ files:
   - path: integration/lib/print-tables.ts
     description: 印刷の表の結合テストが使用する文書・紙の幅への切り替え・表が紙の幅に収まるかの確認を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:印刷, topic:テーブル, topic:フィクスチャ]
+  - path: integration/lib/resized-tables.ts
+    description: 多数の表の大きさが同時に変わる場合の結合テストが使用する、表の状態の取得と比較・レイアウトの計算の回数の計測・再計算を失敗させる差し替えを受け持ち、結合テストの準備や確認方法を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:テーブル, topic:レイアウト, topic:幅, topic:フィクスチャ]
   - path: integration/lib/init.test.ts
     description: インターフェース定義『雛形を配置する』の正常系と異常系のフローを確認する結合テストで、この操作の入出力を変えた際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:api]
@@ -3392,6 +3395,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, tool:typescript]
     related:
       - to: src/shared/narrow.logic.ts
+        type: tests
+  - path: unit/src/shared/resize-watch.interact.browser.test.ts
+    description: 「要素の大きさの変化の監視と、同時に変わった要素の再計算のまとめ」を確認するブラウザで実行する単体テストで、resize-watch.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:dom, topic:レイアウト, topic:幅]
+    related:
+      - to: src/shared/resize-watch.interact.ts
         type: tests
   - path: unit/src/shared/sticky-heights.interact.browser.test.ts
     description: 「留めた見出し行と集計の行の高さの計測」を確認するブラウザで実行する単体テストで、sticky-heights.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。

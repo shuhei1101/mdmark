@@ -1,0 +1,158 @@
+id: MOD-1081-1
+visibility: internal
+title: ライブラリ本体 / 記法の共通 / resize-watch.interact.ts
+lead: 同じフレームで大きさが変わった複数の要素の再計算を、処理の種類ごとにまとめて進める監視を受け持ち、表の大きさの変化に追従する処理を変える際に参照する。
+constants:
+  - name: RESIZE_PHASES
+    title: 再計算の種類の順
+    container: src/shared/resize-watch.interact.ts
+    summary: 再計算の種類の並び。1 回の描画の更新で、この順に進める。`width`（列の幅）・`hide`（狭い幅で隠す列）・`layout`（表のメニューのボタンの位置・ピン止め）・`sticky`（見出し行と集計の行の固定）
+    value: '["width", "hide", "layout", "sticky"]'
+    refs:
+      - to: IF-472-35
+        item: constraints[見出し行と集計の行を留める]
+        type: requires
+        when: 定数 `RESIZE_PHASES` を変える際に、インターフェース定義『文書を描く』の制約「見出し行と集計の行を留める」の、列の幅の再計算の後に留める位置を合わせる順を守っているかを確認する。
+function_types:
+  - name: ResizeUpdate
+    title: 大きさが変わった場合の再計算
+    container: src/shared/resize-watch.interact.ts
+    summary: 大きさが変わった要素の通知を受け取り、進める処理の並びを返却する。1 つの処理の例外は、ほかの処理を止めない。複数の表を再計算する場合は、表ごとに 1 つの処理にする
+    args:
+      - name: entry
+        type: ResizeObserverEntry
+        required: true
+        description: 大きさが変わった要素の通知。中身の幅は `contentRect.width` で参照する
+    returns:
+      type: LayoutSteps<unknown>[]
+      description: 工程に区切った処理の並び
+    implementations:
+      - target: MOD-472-347#functions[attachAutoColumnWidths]
+        notes: 列の幅の再計算（`width`）
+      - target: MOD-472-228#functions[attachTables]
+        notes: 狭い幅で隠す列の判定（`hide`）と、表のメニューのボタンの位置・ピン止めの再計算（`layout`）
+      - target: MOD-472-221#functions[attachStickyRowsSteps]
+        notes: 見出し行と集計の行を留める位置の再計算（`sticky`）
+functions:
+  - name: watchResize
+    title: 要素の大きさの変化を監視する
+    container: src/shared/resize-watch.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 要素の大きさが変わった場合に、同じ種類のほかの要素の再計算とまとめて `update` の処理を進める。監視を止める関数を返却する
+    description: |-
+      監視は、種類ごとに 1 つの `ResizeObserver` で全ての要素が共有する。
+      `ResizeObserver` は作成した順に通知を受け取るため、最初に監視する際に、4 つ全てを `RESIZE_PHASES` の順に作成する。
+
+      種類ごとの通知では、次の順に進める。
+
+      1. 通知の要素に記録した `update` を、重なりを除いて集める。同じ `update` を複数の要素に記録した場合は、最後の要素の通知を指定して 1 回のみ呼ぶ
+      2. 返却された全ての処理を、1 つずつ `guardSteps` で包み、`runLayoutSteps` でまとめて進める
+      3. 受け止めた例外を、1 件ずつ `reportError` で通知する
+
+      前の種類の書き込みを終えてから、ブラウザが次の種類の通知の大きさを求める。
+      次の種類の処理は、書き込みの後のレイアウトを計測する。
+
+      1 つの `ResizeObserver` で全ての種類を進めない。
+      通知の大きさを全ての種類の書き込みの前に求めるため、`<mdmark-table>` の高さの変化が次の通知に残り、ブラウザが `ResizeObserver loop` の `error` イベントを送信する。
+
+      最初の通知は、その種類でまだ監視していない要素に付けた場合のみ届く。
+      同じ種類で監視中の要素に加えた `update` は、最初の通知が届いた後であれば、次に大きさが変わるまで呼ばない（記録済みの `update` を再度進めない）。
+
+      戻り値の関数は、加えた `update` のみを記録から取り除き、記録が空になった要素の監視を止める。
+      全ての種類で監視する要素が無くなったら、4 つの `ResizeObserver` を解除して取り除く。
+      戻り値の関数を 2 回以上呼んでも、2 回目以降は何もしない。
+      監視を止めた後に、止める前の通知が届いた場合は進めない。
+
+      `observe` が例外を投げた場合は、戻り値の関数と同じ片付けをしてから、同じ例外を投げる（加えた記録を取り除き、全ての種類で監視する要素が無ければ、4 つの `ResizeObserver` を解除して取り除く）。
+    side_effects: '`ResizeObserver` を付ける'
+    args:
+      - name: params
+        type: '{ target: Element; phase: ResizePhase; update: ResizeUpdate }'
+        required: true
+        description: 引数をまとめたオブジェクト。`ResizePhase` は `RESIZE_PHASES` の要素の型
+      - name: params.target
+        type: Element
+        required: true
+        description: 監視する要素
+      - name: params.phase
+        type: '"width" | "hide" | "layout" | "sticky"'
+        required: true
+        description: 再計算の種類
+      - name: params.update
+        type: ResizeUpdate
+        required: true
+        description: 大きさが変わった場合に進める処理を返却する関数。まだ監視していない要素に付けた場合は、監視を始めた後の最初の通知でも呼ぶ
+    returns:
+      type: () => void
+      description: 監視を止める関数
+    callees:
+      - MOD-1004-1#functions[runLayoutSteps]
+      - MOD-1004-1#functions[guardSteps]
+    unit_tests:
+      - name: test_watch_resize
+        case: 正常
+        summary: 同時に大きさが変わった要素の処理を、工程をまたいでまとめて進める
+        condition: 2 つの要素に、工程ごとに名前と番号を記録する、書き込み・読み取り・書き込みの処理 `a`・`b` を同じ種類で付ける。最初の通知の後に記録を空にし、両方の要素の幅を同時に変える
+        mock: なし（ブラウザ）
+        expected: 記録の順が `a1`・`b1`・`a2`・`b2`・`a3`・`b3`
+      - name: test_watch_resize_when_phases
+        case: 正常
+        summary: 監視を始めた順によらず、種類の順に進め、前の種類の書き込みの後に計測する
+        condition: 幅を変える要素の中の 1 つの要素に、`sticky`・`layout`・`hide`・`width` の順で付ける。`width` の処理は中の要素の高さを書き込み、ほかの処理は高さを取得する。最初の通知の後に、外側の要素の幅を変える
+        mock: なし（ブラウザ）
+        expected: '`width`・`hide`・`layout`・`sticky` の順に呼ばれ、`width` の後の 3 つが、書き込んだ後の高さを取得する'
+      - name: test_watch_resize_when_shared_update
+        case: 正常
+        summary: 複数の要素に付けた同じ処理を、1 回のみ進める
+        condition: 2 つの要素に同じ `update` を同じ種類で付け、最初の通知の後に両方の幅を変える
+        mock: なし（ブラウザ）
+        expected: 幅を変えた後の `update` の呼び出しが 1 回
+      - name: test_watch_resize_when_added
+        case: 正常
+        summary: 監視中の要素に処理を加えても、記録済みの処理を再度進めない
+        condition: 要素に 1 つ目の `update` を付けて最初の通知を待ち、大きさを変えずに、同じ種類の 2 つ目の `update` を加えて 2 フレーム待つ。続けて、要素の幅を変える
+        mock: なし（ブラウザ）
+        expected: 加えた後の 2 フレームでは、どちらの `update` も呼ばれない。幅を変えた後は両方が 1 回ずつ呼ばれ、`contentRect.width` が変えた後の中身の幅と一致する
+      - name: test_watch_resize_when_released
+        case: 正常
+        summary: 監視を止めた処理のみを取り除き、全て止めたら監視を解除する
+        condition: 1 つの要素に 2 つの `update` を付け、1 つ目の監視を止めて幅を変える。続けて 2 つ目も止め、止める関数をもう一度呼んで、幅を変える
+        mock: '`ResizeObserver` の `disconnect` の呼び出しを記録する'
+        expected: 1 つ目を止めた後は 2 つ目のみが呼ばれる。両方を止めた後はどちらも呼ばれず、`disconnect` が 4 つの `ResizeObserver` で 1 回ずつ呼ばれている
+      - name: test_watch_resize_when_failed
+        case: 異常
+        summary: 1 つの処理が例外を投げても、ほかの処理を最後まで進めて通知する
+        condition: 1 つ目の要素の `update` は、読み取りの工程で例外を投げる処理と、記録する処理の 2 つを返却する。2 つ目の要素の `update` は、記録する処理を返却する。最初の通知の後に両方の幅を変える
+        mock: '`window` の `error` イベントを記録して `preventDefault()` する'
+        expected: 幅を変えた後に、記録する 2 つの処理が最後まで進み、`error` イベントが投げた例外で 1 回届く
+      - name: test_watch_resize_when_observe_failed
+        case: 異常
+        summary: 監視を始められない場合は、記録と `ResizeObserver` を残さずに投げる
+        condition: '`observe` が 1 回目のみ例外を投げる状態で、要素に付ける。続けて、同じ要素にもう一度付け、戻り値の関数で止める'
+        mock: '`ResizeObserver` を、`observe`・`unobserve`・`disconnect` の呼び出しを記録し、最初の `observe` で例外を投げるクラスに差し替える'
+        expected: 1 回目は同じ例外を投げ、直後に、作成した 4 つの `ResizeObserver` で `disconnect` が呼ばれている。2 回目は新しい 4 つを作成し、止めた後に、その 4 つでも `disconnect` が呼ばれている
+    refs:
+      - to: IF-472-35
+        item: constraints[列の幅]
+        type: requires
+        when: 関数 `watchResize` を変える際に、インターフェース定義『文書を描く』の制約「列の幅」の、複数の表の再計算の決まりを守っているかを確認する。
+      - to: IF-793-1
+        item: constraints[複数の表をまとめて描く]
+        type: requires
+        when: 関数 `watchResize` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「複数の表をまとめて描く」を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `watchResize`（要素の大きさの変化を監視し、同じ種類の再計算をまとめる） | ResizeObserver・監視・大きさ・共有・observe・watch | `table-sticky.interact.ts` の `watchResize`・`unwatchResize`・`updateResized`（内部の関数）。ほかのファイルの `new ResizeObserver`（`zoom.interact.ts`・`wide.interact.ts`・`band.ts` など） | 既存を広げ、このファイルへ移す。監視を共有して処理をまとめる役割が同じ。種類の順・通知の指定・処理の並びを加え、監視を止める関数は戻り値にする。ほかのファイルの `ResizeObserver` は、1 つの部品が自身の要素のみを監視するため変えない |
+    | `RESIZE_PHASES`・`ResizePhase` | 順・種類・phase・order・工程 | `LayoutStepKind`（`layout-steps.logic.ts`。書き込みと読み取りの種類） | 別に新規作成する。候補は 1 つの処理の中の工程の種類で、再計算の種類の順を持たない |
+    | `ResizeUpdate` | 再計算・通知・update・entry | `LayoutSteps`（`layout-steps.logic.ts`） | 別に新規作成する。候補は 1 つの処理の型で、通知を受け取って処理の並びを返却する関数の型ではない。戻り値に候補を使用する |
+tags:
+  - name: topic:テーブル
+    main: true
+  - name: topic:レイアウト
+  - name: topic:dom
+  - name: topic:幅
+test_files:
+  - tests/unit/src/shared/resize-watch.interact.browser.test.ts

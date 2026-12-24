@@ -274,6 +274,8 @@ items:
   summary: ライブラリ本体 / 記法の共通 / sticky-top.ts
 - page: MOD-1079-1.ts.yaml
   summary: ライブラリ本体 / 記法の共通 / sticky-heights.interact.ts
+- page: MOD-1081-1.ts.yaml
+  summary: ライブラリ本体 / 記法の共通 / resize-watch.interact.ts
 - page: MOD-472-372.ts.yaml
   summary: ライブラリ本体 / 差分 / diff-side-by-side.part.ts
 - page: MOD-472-370.ts.yaml

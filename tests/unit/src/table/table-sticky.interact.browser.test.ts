@@ -669,6 +669,23 @@ test("test_attach_sticky_rows_steps_when_one_detached", async () => {
   expect(rangeOf(0)).toBe("");
 });
 
+/** `window` の `error` イベントで届いた、投げた値を記録する配列を返却する */
+const recordErrors = (): unknown[] => {
+  const errors: unknown[] = [];
+  const onError = (event: ErrorEvent): void => {
+    // ブラウザが送信する ResizeObserver の知らせは、投げた値を持たない
+    if (event.error instanceof Error) {
+      errors.push(event.error);
+    }
+    event.preventDefault();
+  };
+  window.addEventListener("error", onError);
+  detachers.push(() => {
+    window.removeEventListener("error", onError);
+  });
+  return errors;
+};
+
 // 1 つの表の再計算が失敗しても、ほかの表の再計算を続け、例外を通知する（異常系）
 test("test_attach_sticky_rows_steps_when_notification_failed", async () => {
   // 準備
@@ -693,18 +710,7 @@ test("test_attach_sticky_rows_steps_when_notification_failed", async () => {
   defined(failing.querySelector("thead")).getBoundingClientRect = () => {
     throw error;
   };
-  const errors: unknown[] = [];
-  const onError = (event: ErrorEvent): void => {
-    // ブラウザが送信する ResizeObserver の知らせは、投げた値を持たない
-    if (event.error instanceof Error) {
-      errors.push(event.error);
-    }
-    event.preventDefault();
-  };
-  window.addEventListener("error", onError);
-  detachers.push(() => {
-    window.removeEventListener("error", onError);
-  });
+  const errors = recordErrors();
   // 実行
   for (const root of roots) {
     const row = defined(root.querySelector("tbody tr"));
@@ -715,6 +721,39 @@ test("test_attach_sticky_rows_steps_when_notification_failed", async () => {
     expect(rangeOf(other)).toBeGreaterThan(before);
   });
   expect(errors).toEqual([error]);
+});
+
+// 1 つの表の再計算が失敗しても、同じ要素の中のほかの表の再計算を続ける（異常系）
+test("test_attach_sticky_rows_steps_when_table_failed", async () => {
+  // 準備
+  addStyles();
+  vi.spyOn(CSS, "supports").mockReturnValue(true);
+  const { attachStickyRowsSteps } = await loadSticky();
+  const root = createRootFromHtml(`${bareTable(5)}${bareTable(5)}`);
+  detachers.push(runSteps(attachStickyRowsSteps(root)));
+  await nextFrames();
+  const [failing, other] = itemsOf({
+    list: [...root.querySelectorAll("table")],
+    count: 2,
+  });
+  const rangeOf = (table: HTMLTableElement): number =>
+    Number.parseFloat(table.style.getPropertyValue("--mdmark-sticky-head-max"));
+  const before = rangeOf(other);
+  const error = new Error("計測の失敗");
+  defined(failing.querySelector("thead")).getBoundingClientRect = () => {
+    throw error;
+  };
+  const errors = recordErrors();
+  // 実行
+  for (const table of [failing, other]) {
+    const row = defined(table.querySelector("tbody tr"));
+    row.after(row.cloneNode(true));
+  }
+  // 検証
+  await vi.waitFor(() => {
+    expect(rangeOf(other)).toBeGreaterThan(before);
+  });
+  expect(new Set(errors)).toEqual(new Set([error]));
 });
 
 /** 表の集計の行の最初のセルを返却する */

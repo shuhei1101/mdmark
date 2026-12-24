@@ -55,7 +55,7 @@ functions:
 
       列の幅は、`attachColumnResize` に、列の幅の上限を返却する関数（`columnWidthLimit` に、表を包む要素の `clientWidth`・はみ出しているか・列ごとの幅・`fitPinnedColumns` の `fitted`（実際に留まっている列）・`attachAutoColumnWidths` の `naturalWidth(column)` を `natural` として指定する）と、幅を変えた後の処理と、幅を入れた後・測る前に `attachAutoColumnWidths` の `refresh` を呼ぶ関数を指定する。幅を変えた後と戻した後は、`refresh` で表の幅を列の幅の合計にし、留める列があれば `pinColumns` で留める位置と境の線をもう一度決める。`attachAutoColumnWidths` が列の幅を決めた（決め直した）後（`onDecided`。描く先の要素を document に取り付けて表を包む要素の見える幅が 0 から変わったとき・見える幅が変わったとき・ピン止めのボタンを出し入れして決め直したとき。`onApply` で留める位置を決めた後に呼ばれる）は、`attachColumnResize` の戻り値の `refreshValues` を呼び、全ての列のつまみの値を更新する。ピン止めのボタンを押した後も、留まっているかで上限が変わるため `refreshValues` を呼ぶ。つまみで幅を変えた後の `refresh` では `onDecided` が呼ばれないため更新せず、幅を変えた列の値は `attachColumnResize` が入れる。片付けでは戻り値の `detach` を呼ぶ。
 
-      `data-narrow-hide` の表は、`narrowTarget`（省くと `root`）の幅を `ResizeObserver` で確認し、`contentRect.width` が `maxWidth` 以下の列を狭い幅で隠す列にする（最初の判定は `ResizeObserver` の最初の通知で行い、付けた直後に同期では判定しない。付けた直後に続けて呼ぶ `restoreTableState` を、全ての列を表示した状態で適用させるため）。
+      `data-narrow-hide` の表は、`narrowTarget`（省くと `root`）の幅を `watchResize` の `hide` で確認し、`contentRect.width` が `maxWidth` 以下の列を狭い幅で隠す列にする（最初の判定は `ResizeObserver` の最初の通知で行い、付けた直後に同期では判定しない。付けた直後に続けて呼ぶ `restoreTableState` を、全ての列を表示した状態で適用させるため）。
       隠す列の集まりが変わったときだけ `applyNarrowHidden` を呼び、見出し・本文・集計のセル（`data-col` の列の位置）の class `is-narrow-hidden` を付けては解除し、全ての列にまたがる行の `colSpan` を `hideColumnCells` で利用者が隠した列と狭い幅で隠した列を除いた数にし（`colSpan` の計算は `hideColumnCells` の 1 か所にする）、テーブル設定の目のアイコンを `updateEyeButton` で書き換え、パネルの案内の `span.mdmark-table-settings-narrow-note` を出し入れし、`attachAutoColumnWidths` の `redistribute` を呼んで表示している列の幅を今の見える幅で決め直し（長文の列が広く取った幅を残さない）、留める列があれば `pinColumns` を呼ぶ。
       並べ替え・絞り込み・ピン止め・列の幅・列の並びと `hiddenColumns` は変えず、`onStateChange`・`onColumnsChange` は呼ばない。
       `data-valign-top` の表は操作で何もしない（`mdmark-cell-top` はセルに付いたまま行・列と一緒に動く）。
@@ -92,7 +92,9 @@ functions:
       付けた後に、列の表示の切り替えで隠している列を適用した場合と、絞り込みなどで集計の行を再作成した場合は、留める列があれば続けて `pinColumns` を呼び、集計の行のセルにも適用する。
 
       閉じた折りたたみ（`collapse` の表など）と閉じたセクションの中の表は、ブラウザが折りたたみ・セクションごとにレイアウトを計算するため、回数は表の数に比例する。1 つの表の中の回数は、読み取りの工程の数までになる。
-      `ResizeObserver` と利用者の操作で 1 つの表のみを再計算する場合は、同じ処理を要素が 1 つの配列にして `runLayoutSteps` で最後まで進める。
+      表と囲みの大きさの変化は `watchResize` の `layout` で監視し、5 と 6 を、同時に大きさが変わったほかの表とまとめて進める。
+      狭い幅で隠す列が変わった場合の、セルの表示の切り替え・`redistribute`・留める列の再計算も、1 つの工程に区切った処理にして、ほかの表とまとめて進める。
+      利用者の操作で 1 つの表のみを再計算する場合は、同じ処理を要素が 1 つの配列にして `runLayoutSteps` で最後まで進める。
       `restoreTableStateSteps` が状態を戻している表の再計算（留める列・列の幅・つまみの値）は、その場で進めず、囲みをキーにした `WeakMap` の並びにためる。ためた処理は `restoreTableStateSteps` が進める。
       付ける途中で例外が起きた表は、それまでに付けた受け取りと部品を取り除いてから例外を投げる。
       片付けで留める列を解除する際は、幅を測らない（留める列が無ければ、どの幅でも結果が同じになる）。
@@ -146,6 +148,7 @@ functions:
       - MOD-472-218#functions[isSortOrder]
       - MOD-1004-1#functions[runLayoutSteps]
       - MOD-472-218#functions[leftMergeSpans]
+      - MOD-1081-1#functions[watchResize]
     unit_tests:
       - name: test_attach_tables_when_sorted
         case: 正常
@@ -951,6 +954,18 @@ functions:
         condition: '`rowlink` の機能を持つ表に付ける'
         mock: '`ResizeObserver` を `observe` で例外を投げるクラスに差し替え、`window` の `addEventListener`・`removeEventListener` を記録する'
         expected: '`observe` の投げた例外と同じ例外を送出し、`hashchange` に付けた関数が取り除かれている'
+      - name: test_attach_tables_steps_when_many_resized
+        case: 正常
+        summary: 多数の表の大きさが同時に変わっても、レイアウトの計算の回数を同じにする
+        condition: 3 列・3 行で、2 列目が幅 300px に収まらない長さの文章の、並べ替え・ピン止めを持つ表を 1 つずつ持つ要素を、幅 800px の要素に 2 個並べた場合と 6 個並べた場合に付け、通知を待つ。幅を 300px に変える操作と、300px のまま非表示にして 2 フレーム後に再び表示する操作で、CDP の `Performance.getMetrics` の `LayoutCount` を、操作の前と通知を待った後で取得する
+        mock: なし
+        expected: どちらの操作でも、増えた回数が 2 個と 6 個で同じ。6 個の表の列ごとの `offsetWidth` と、ピン止めのボタンの `hidden` が、1 個のみで同じ操作をした場合と同じ
+      - name: test_attach_tables_steps_when_many_narrow_hidden
+        case: 正常
+        summary: 多数の表の列を狭い幅で同時に隠しても、レイアウトの計算の回数を同じにし、error イベントを発生させない
+        condition: '`test_attach_tables_when_narrow_hidden` の表を 1 つずつ持つ要素を、幅 900px の要素に 2 個並べた場合と 6 個並べた場合に、要素ごとの `narrowTarget` を指定して付け、通知を待つ。幅を 390px に変える操作と、900px に戻す操作で、`LayoutCount` を同じく取得する'
+        mock: '`window` の `error` イベントを記録する'
+        expected: どちらの操作でも、増えた回数が 2 個と 6 個で同じ。390px では全ての表で同じ列が `is-narrow-hidden` を持ち、900px ではどの表も持たない。`error` イベントが届かない
     refs:
       - to: IF-793-1
         item: constraints[複数の表をまとめて描く]
@@ -1155,7 +1170,7 @@ notes:
     | 横の結合と見出しの `colSpan` の適用（内部の処理） | 隠す・hidden・結合・merge | `hideColumnCells`・`applyMerges` | 既存の `hideColumnCells` を広げる。列の表示をセルに適用する同じ知識で、`hidden` を付ける箇所を分けると互いの値を上書きする |
     | `readFilterMatches`・`chipTexts`（内部の関数） | match・チップ・cellValue | `cellValue`・`readFilterValues` | 別に新規作成する。`cellValue` はセルを 1 つの文字にし、配列の値の列のチップを値ごとに分けない。絞り込みの方法のボタンの押した状態を参照する処理も無い。判定は `table.part.ts` の `matchesArrayFilter` を使用する |
     | `notifyState`・`restoringTables`（内部の関数と集まり） | 通知・onColumnsChange・state | `onColumnsChange` の通知 | 別に新規作成する。`onColumnsChange` は列の表示だけの通知で、並べ替え・絞り込み・幅の変更と、`restoreTableState` の適用中に通知しない区別を持たない |
-    | `applyNarrowHidden`・`readNarrowHide`（内部の関数）、`attachTables` の `narrowTarget` | 隠す・hide・幅・ResizeObserver・data-hide | `hideColumnCells`・`updateEyeButton`・`readColumnList`・`readTableSpec`・ピン止めの `ResizeObserver` | `updateEyeButton`・`hideColumnCells` は既存を広げる（狭い幅で隠した列の集まりを引数に加え、目のアイコンの名前と `colSpan` の数に入れる。列の表示という同じ知識）。セルの class の付け外しは別に新規作成する（`hideColumnCells` は利用者が隠した列の `hidden` を入れ、表の状態に入る列と分けるため）。`data-narrow-hide` の `{位置}:{maxWidth}` の読み取りは、`readColumnList` が位置だけの並びを取り出すため別に新規作成する。幅を測る要素はピン止めの `ResizeObserver`（表と囲み）と違う要素を対象にするため、別の `ResizeObserver` にする |
+    | `applyNarrowHidden`・`readNarrowHide`（内部の関数）、`attachTables` の `narrowTarget` | 隠す・hide・幅・ResizeObserver・data-hide | `hideColumnCells`・`updateEyeButton`・`readColumnList`・`readTableSpec`・ピン止めの `ResizeObserver` | `updateEyeButton`・`hideColumnCells` は既存を広げる（狭い幅で隠した列の集まりを引数に加え、目のアイコンの名前と `colSpan` の数に入れる。列の表示という同じ知識）。セルの class の付け外しは別に新規作成する（`hideColumnCells` は利用者が隠した列の `hidden` を入れ、表の状態に入る列と分けるため）。`data-narrow-hide` の `{位置}:{maxWidth}` の読み取りは、`readColumnList` が位置だけの並びを取り出すため別に新規作成する。幅を測る要素はピン止めの監視（表と囲み）と違い、列の幅の再計算と順に進めるため、`watchResize` の別の種類（`hide`）で監視する |
     | `dragHandle`（内部の関数） | 幅・つまみ・ドラッグ・pointer | 列の幅のつまみのドラッグの処理（`attachColumnResize`） | 新規作成する。`restoreTableState` で記録した幅へ戻すとき、つまみに `pointerdown`・`pointermove`・`pointerup` を送信し、利用者の操作と同じ処理で幅を入れる（届かないときは ←・→ キーで戻す） |
     | `is-page-hidden`（今のページの外の行の class） | 隠す・hidden・ページ・page | 絞り込みの `hidden`・狭い幅の `is-narrow-hidden` | 別に新規作成する。`hidden` は件数・集計・コピーが絞り込みの結果として数えるため、ページの外の行に使用すると区切る前の行で数えられない。`is-narrow-hidden` は列のセルに付く狭い幅の列の隠し方 |
     | `revealTableRow`・ページを変える関数の `WeakMap` | 行へ移る・reveal・scroll・ページ | 行へのリンクの `revealTarget`・`restoreTableState` の操作と同じ処理で戻す方法（`pressKey`） | 別に新規作成する。`revealTarget` は絞り込みを解除して行を強調する処理で、絞り込みで隠れた行で何もしない `focusRow` と振る舞いが違う。前へ・次へを繰り返し押して戻す方法は、戻すページの数だけ区切る処理が走るため、ページをそのまま変える関数を記録する |

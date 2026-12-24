@@ -170,7 +170,7 @@ functions:
 
       工程の途中で例外が起きた場合は、表とスクロールする場所の要素の監視を止め、付けた属性と CSS 変数を取り除いてから例外を投げる。
 
-      表とスクロールする場所の要素の大きさは、モジュールに 1 つの `ResizeObserver` で監視し、全ての `root` で共有する。監視する要素ごとに、大きさが変わった場合に進める処理を `Map` に記録する。通知では、同じフレームで大きさが変わった要素の処理を重なりを除いて集め、同じ工程を `runLayoutSteps` でまとめて進める（付けた直後の通知でも、レイアウトの計算の回数を要素の数に比例させない）。例外を投げた処理は `guardSteps` でその処理のみを終え、全て進めた後に `reportError` で通知する。解除した `root` の処理のみを記録から取り除き、記録が空になった要素の監視を止める。監視する要素が無くなったら、`ResizeObserver` も取り除く。
+      表とスクロールする場所の要素の大きさは、`watchResize` の `sticky` で監視する。`root` ごとに 1 つの `update` を全ての要素に付け、`root` の中の全ての表の処理を、表ごとに 1 つの処理として返却する（1 つの表の再計算が例外を投げても、同じ `root` のほかの表を続ける）。別の `root` の処理ともまとめて進めるため、付けた直後の通知でも、レイアウトの計算の回数を要素の数に比例させない。取り除く関数は、`watchResize` の戻り値の関数で監視を止める。
       スクロールでは、`script` の全ての表の 4 と 5 をまとめて進める。
     side_effects: 留める要素の属性と表の CSS 変数を書き換え、`window` の `scroll`・`resize`、`document` の `keydown`、`root` の `focusin` を受け取る
     args:
@@ -212,15 +212,21 @@ functions:
         condition: 表を 1 つずつ持つ 2 つの要素に付けて 2 フレーム待ち、両方の表に行を 1 行加える
         mock: '`CSS.supports` を `true` を返却する関数に差し替える。付けた後に、1 つ目の `thead` の `getBoundingClientRect` を例外を投げる関数に差し替える。`window` の `error` イベントを記録する'
         expected: 2 つ目の `--mdmark-sticky-head-max` が大きくなり、`error` イベントが投げた例外で 1 回届く
+      - name: test_attach_sticky_rows_steps_when_table_failed
+        case: 異常
+        summary: 1 つの表の再計算が失敗しても、同じ要素の中のほかの表の再計算を続ける
+        condition: 表を 2 つ持つ 1 つの要素に付けて 2 フレーム待ち、両方の表に行を 1 行加える
+        mock: '`CSS.supports` を `true` を返却する関数に差し替える。付けた後に、1 つ目の `thead` の `getBoundingClientRect` を例外を投げる関数に差し替える。`window` の `error` イベントを記録する'
+        expected: 2 つ目の `--mdmark-sticky-head-max` が大きくなり、`error` イベントが投げた例外で 1 回以上届く
     callees:
       - MOD-472-371#functions[stickyTopSteps]
       - MOD-472-218#functions[stickyShift]
       - MOD-472-218#functions[stickyRange]
       - MOD-1004-1#functions[joinLayoutSteps]
       - MOD-1004-1#functions[runLayoutSteps]
-      - MOD-1004-1#functions[guardSteps]
       - MOD-1079-1#functions[stickyHeightSteps]
       - MOD-1079-1#functions[clearStickyHeights]
+      - MOD-1081-1#functions[watchResize]
     refs:
       - to: IF-793-1
         item: constraints[複数の表をまとめて描く]
@@ -238,7 +244,6 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
-    | `watchResize`・`unwatchResize`・`updateResized`（内部の関数）と、監視の記録・共有する `ResizeObserver` | ResizeObserver・監視・大きさ・共有・observe | `attachStickyRows` の `ResizeObserver`（このファイル）・ほかのファイルの `new ResizeObserver`（`zoom.interact.ts`・`wide.interact.ts`・`table-width.interact.ts` など） | 別に新規作成する。どれも 1 つの部品が自身の要素のみを監視し、別々の要素の通知をまとめられない |
     | `attachStickyRowsSteps` | 見出し行・留める・sticky・steps・工程 | `attachStickyRows`（このファイル）・`stickyTopSteps`（`sticky-top.ts`） | 既存を分ける。`attachStickyRows` の計測と CSS 変数の書き込みを工程に区切り、`attachStickyRows` はその処理を最後まで進めるだけにする。留める位置の換算は `stickyTopSteps` を使用する |
     | `attachFocusReveal`（内部の関数。Tab キーで移った入力欄を画面に出す） | Tab・フォーカス・focusin・スクロール・reveal | `attachTableRows` の `onDocumentKeydown`・`onFocusin`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は行を押せない表のセルのみを対象にし、Markdown の表に付かない。Tab キーの判定の重複は 2 か所目のため、共通化しない |
     | CSS 変数 `--mdmark-sticky-foot-animation` | アニメーション・名前・作り直す・animation | `--mdmark-sticky-foot-max`・`--mdmark-sticky-foot-end` | 別に新規作成する。候補は動ける範囲の値で、アニメーションの名前を表さない |

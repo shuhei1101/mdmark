@@ -1,0 +1,81 @@
+# lint（commit: e74cee47、違反なし）
+$ npm run lint
+
+> lint
+> biome check .
+
+tests/unit/src/map/band.browser.test.ts:51:15 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    49 │           step === undefined
+    50 │             ? undefined
+  > 51 │             : steps.findIndex((item) => item === step),
+       │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    52 │         ),
+    53 │       onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     49  49 │             step === undefined
+     50  50 │               ? undefined
+     51     │ - ············:·steps.findIndex((item)·=>·item·===·step),
+         51 │ + ············:·steps.indexOf(step),
+     52  52 │           ),
+     53  53 │         onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1113 files in 2s. No fixes applied.
+Found 1 info.
+終了コード: 0
+$ npm run lint:eslint
+
+> lint:eslint
+> node scripts/eslint.ts
+
+終了コード: 0
+$ npm run typecheck
+
+> typecheck
+> tsc --noEmit
+
+終了コード: 0
+$ npm --prefix vscode run typecheck
+
+> mdmark-vscode@0.4.3 typecheck
+> tsc --noEmit
+
+終了コード: 0
+$ npm run lint:py
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+All checks passed!
+137 files already formatted
+終了コード: 0
+$ npm run typecheck:py
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+終了コード: 0
+$ actionlint
+終了コード: 0
+$ bash /tmp/uses.sh
+終了コード: 0
+$ bash /tmp/dd.sh
+設計書の検証: 違反なし
+終了コード: 0
+
+# bash /tmp/uses.sh の内容（uses: の実在の検査）
+rc=0
+for u in $(grep -hoE '^[[:space:]-]*uses:[[:space:]]*[^[:space:]#]+' .github/workflows/*.y*ml | sed -E "s/^[[:space:]-]*uses:[[:space:]]*//; s/[\"']//g" | grep -vE '^(\./|docker://)' | sed -E 's#^([^/]+/[^/@]+)[^@]*@#\1@#' | sort -u); do
+  err=$(gh api "repos/${u%@*}/commits/${u##*@}" --silent 2>&1) || { rc=1; echo "uses を確認できません: $u: $err"; }
+done; exit $rc
+# bash /tmp/dd.sh の内容（設計書の検証）
+out=$(PYTHONPATH="$AI_MONITOR_HOME/src" uv run --project "$AI_MONITOR_HOME" python -m ai_monitor.design_docs validate --root . --format json); status=$?
+[ "$status" -le 1 ] && printf '%s' "$out" | jq -rs '(.[0].problems // error("設計書の検証の出力を読み取れません")) | map(select((.kind == "test" and (.reason | startswith("テスト関数がありません: "))) | not)) | (.[] | "\(.file) \(.item_path): \(.reason)"), (if length == 0 then "設計書の検証: 違反なし" else "設計書の検証: 違反 \(length) 件\n" | halt_error(1) end)'
