@@ -9,3 +9,8 @@ confirmations:
     decided_by: thumbs_up
     approver: shuhei1101
     thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5048136363
+  - topic: 2 回目の計測の結果が届いていないが、計測するか
+    decision: '案 B: 計測をやめ、本文の作り直しでプレーヤーが増えることを原因とみなして進める'
+    decided_by: reply
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5048162675
