@@ -5071,3 +5071,254 @@ test("test_normal_when_rows_replaced_in_unpressable_rows", async () => {
   expect(document.activeElement).toBe(button);
   expect(focusTargets(element)).toHaveLength(1);
 });
+
+/** 行を押せる表のフォーカスの位置の確認で、要素に適用する留める位置のずれ（px） */
+const PRESSABLE_STICKY_TOP = 48;
+
+/** 留めた見出し行の下端から、スクロールする場所の下端までの範囲 */
+type ClearRange = { top: number; bottom: number };
+
+/** 行を押せる 60 行の表と、スクロールする場所の操作 */
+type PressableTable = {
+  element: PagedElement;
+  rowOf: (row: number) => HTMLTableRowElement;
+  inputOf: (row: number) => HTMLInputElement;
+  scroller: HTMLElement;
+  range: () => ClearRange;
+  scrollTop: () => number;
+  scrollBy: (amount: number) => Promise<void>;
+};
+
+/** 入力欄の列と編集できる列を持つ、行を押せる 60 行の表を、ページか、高さ 400px の縦にスクロールする区画の中に配置する */
+const placePressableTable = async ({
+  place,
+  width,
+}: {
+  place: "page" | "scroller";
+  width: number;
+}): Promise<PressableTable> => {
+  const element = await placePagedTable();
+  const container = defined(element.parentElement);
+  // スクロールの先頭で、留めた見出し行が 1 行目に重ならない高さを取る
+  container.style.paddingTop = "60px";
+  const area = place === "scroller" ? document.createElement("div") : undefined;
+  if (area) {
+    area.style.cssText =
+      "position: fixed; top: 48px; left: 0; width: 1000px; height: 400px; overflow: auto";
+    document.body.append(area);
+    placed.push(area);
+    area.append(container);
+  }
+  element.style.width = `${String(width)}px`;
+  element.style.setProperty(
+    "--mdmark-sticky-top",
+    `${String(PRESSABLE_STICKY_TOP)}px`,
+  );
+  await assign({
+    element,
+    spec: {
+      columns: [
+        ...columns({ owner: { editable: true } }),
+        {
+          key: "memo",
+          title: "メモ",
+          render: () => {
+            const input = document.createElement("input");
+            input.type = "text";
+            return input;
+          },
+        },
+      ],
+      rows: numberedRows(60),
+      features: features(),
+    },
+  });
+  await nextFrames();
+  const rowOf = (row: number): HTMLTableRowElement =>
+    defined(
+      bodyRows(element).find(
+        ({ dataset }) => dataset["key"] === `R${String(row)}`,
+      ),
+    );
+  return {
+    element,
+    rowOf,
+    inputOf: (row) =>
+      find({
+        type: HTMLInputElement,
+        root: cellOf({
+          element,
+          rowKey: `R${String(row)}`,
+          columnKey: "memo",
+        }),
+        selector: "input",
+      }),
+    scroller: find({
+      type: HTMLElement,
+      root: element,
+      selector: ".mdmark-table-scroll",
+    }),
+    range: () => ({
+      top: headOf({ element, key: "title" }).getBoundingClientRect().bottom,
+      bottom:
+        area?.getBoundingClientRect().bottom ??
+        document.documentElement.clientHeight,
+    }),
+    scrollTop: () => area?.scrollTop ?? window.scrollY,
+    scrollBy: async (amount) => {
+      (area ?? window).scrollBy(0, amount);
+      await nextFrames();
+    },
+  };
+};
+
+/** 要素の全体が、留めた見出し行の下端からスクロールする場所の下端までに見えることを確認する */
+const expectClearOfHead = async ({
+  table,
+  target,
+  label,
+}: {
+  table: PressableTable;
+  target: Element;
+  label: string;
+}): Promise<void> => {
+  await nextFrames();
+  expect(document.activeElement, label).toBe(target);
+  await vi.waitFor(() => {
+    const rect = target.getBoundingClientRect();
+    const range = table.range();
+    expect(rect.top, label).toBeGreaterThanOrEqual(range.top - 1);
+    expect(rect.bottom, label).toBeLessThanOrEqual(range.bottom + 1);
+  });
+};
+
+/** 矢印キーで `from` 行目から `to` 行目まで 1 行ずつ移り、移るたびに位置を確認する。全体が見えていた行へ移る場合は、スクロールしないことも確認する */
+const pressArrows = async ({
+  table,
+  from,
+  to,
+}: {
+  table: PressableTable;
+  from: number;
+  to: number;
+}): Promise<void> => {
+  const step = Math.sign(to - from);
+  const key = step > 0 ? "{ArrowDown}" : "{ArrowUp}";
+  for (let row = from + step; row !== to + step; row += step) {
+    const target = table.rowOf(row);
+    const rect = target.getBoundingClientRect();
+    const range = table.range();
+    const wasVisible =
+      rect.top >= range.top + 1 && rect.bottom <= range.bottom - 1;
+    const scrolled = table.scrollTop();
+    await userEvent.keyboard(key);
+    await expectClearOfHead({
+      table,
+      target,
+      label: `${key}・${String(row)} 行目`,
+    });
+    if (wasVisible) {
+      expect(table.scrollTop(), `${key}・${String(row)} 行目`).toBe(scrolled);
+    }
+  }
+};
+
+/** 10 行目の編集を始め、行を見出し行の後ろまでスクロールしてから、編集を `key` で終えて、行の位置を確認する */
+const endEditBehindHead = async ({
+  table,
+  key,
+}: {
+  table: PressableTable;
+  key: "{Escape}" | "{Enter}";
+}): Promise<void> => {
+  const row = table.rowOf(10);
+  await userEvent.keyboard("{F2}");
+  const input = document.activeElement;
+  expect(input).toBeInstanceOf(HTMLInputElement);
+  expect(
+    cellOf({
+      element: table.element,
+      rowKey: "R10",
+      columnKey: "owner",
+    }).contains(input),
+  ).toBe(true);
+  await table.scrollBy(
+    row.getBoundingClientRect().top - table.range().top + 30,
+  );
+  expect(row.getBoundingClientRect().top).toBeLessThan(table.range().top - 1);
+  await userEvent.keyboard(key);
+  await expectClearOfHead({
+    table,
+    target: row,
+    label: `編集を終える・${key}`,
+  });
+};
+
+// 行を押せる表で、↑・↓ キー・focusRow・編集の終了で移った行と、Shift + Tab キーで移った入力欄を、留めた見出し行に隠さない（正常系（行を押せる表で留めた見出し行に隠さずに移る））
+test.each([
+  { place: "page", width: 800 },
+  { place: "scroller", width: 800 },
+  { place: "page", width: 400 },
+  { place: "scroller", width: 400 },
+] as const)(
+  "test_normal_when_pressable_focus_clear_of_sticky ($place・$width px)",
+  async ({ place, width }) => {
+    const original = { width: window.innerWidth, height: window.innerHeight };
+    await page.viewport(1280, 800);
+    try {
+      // 準備
+      window.scrollTo(0, 0);
+      const table = await placePressableTable({ place, width });
+      const overflows =
+        table.scroller.scrollWidth > table.scroller.clientWidth + 30;
+      expect(overflows).toBe(width === 400);
+      const left = overflows ? 30 : 0;
+      table.scroller.scrollLeft = left;
+      table.rowOf(1).focus({ preventScroll: true });
+      // 実行・検証: ↓ を 45 回、↑ を 30 回押す
+      await pressArrows({ table, from: 1, to: 46 });
+      await pressArrows({ table, from: 46, to: 16 });
+      expect(table.scroller.scrollLeft).toBe(left);
+      // 実行・検証: focusRow で 10 行目へ移る
+      table.element.focusRow("R10");
+      await expectClearOfHead({
+        table,
+        target: table.rowOf(10),
+        label: "focusRow",
+      });
+      // 実行・検証: 編集を Esc と Enter で終える
+      await endEditBehindHead({ table, key: "{Escape}" });
+      await endEditBehindHead({ table, key: "{Enter}" });
+      // 実行・検証: 40 行目の入力欄から、見出し行の後ろの 39 行目の入力欄へ移る
+      const input = table.inputOf(40);
+      input.scrollIntoView({ block: "center" });
+      input.focus({ preventScroll: true });
+      await nextFrames();
+      await table.scrollBy(
+        table.rowOf(40).getBoundingClientRect().top - table.range().top - 2,
+      );
+      expect(table.inputOf(39).getBoundingClientRect().top).toBeLessThan(
+        table.range().top - 1,
+      );
+      await userEvent.tab({ shift: true });
+      await expectClearOfHead({
+        table,
+        target: table.inputOf(39),
+        label: "Shift + Tab",
+      });
+      // 実行・検証: 見えている入力欄をポインターで押す
+      const pressed = table.inputOf(43);
+      pressed.scrollIntoView({ block: "center", inline: "center" });
+      await nextFrames();
+      const scrolled = table.scrollTop();
+      await userEvent.click(pressed);
+      await nextFrames();
+      expect(document.activeElement).toBe(pressed);
+      expect(table.scrollTop()).toBe(scrolled);
+    } finally {
+      window.scrollTo(0, 0);
+      await page.viewport(original.width, original.height);
+    }
+  },
+  60_000,
+);
