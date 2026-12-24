@@ -154,3 +154,5 @@ tags:
   - name: topic:レイアウト
   - name: topic:dom
   - name: topic:幅
+test_files:
+  - tests/unit/src/shared/resize-watch.interact.browser.test.ts
