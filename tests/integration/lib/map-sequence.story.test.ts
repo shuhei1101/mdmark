@@ -629,14 +629,12 @@ test("test_heads_stuck", async () => {
   await viewport.focus();
   await page.keyboard.press("+");
   await page.keyboard.press("+");
-  await viewport.evaluate((element) => {
+  // 拡大した時点で参加者の行は留まっているため、スクロールした後の位置へ描き直されるまで 2 回の描画を待つ
+  await viewport.evaluate(async (element) => {
     element.scrollTop = 300;
+    for (let frame = 0; frame < 2; frame += 1)
+      await new Promise((resolve) => requestAnimationFrame(resolve));
   });
-  await page.waitForFunction(() =>
-    document
-      .querySelector(".mdmark-diagram-seq-heads")
-      ?.classList.contains("is-stuck"),
-  );
   // 検証
   const layout = await viewport.evaluate((element) => {
     const heads = element.querySelector(".mdmark-diagram-seq-heads");
@@ -645,6 +643,7 @@ test("test_heads_stuck", async () => {
     const toolRect = tool?.getBoundingClientRect();
     return {
       scrolled: element.scrollTop,
+      stuck: heads?.classList.contains("is-stuck"),
       viewport: element.getBoundingClientRect().top,
       heads: heads?.getBoundingClientRect().top ?? Number.NaN,
       line: box ? getComputedStyle(box, "::after").boxShadow : "",
@@ -660,6 +659,7 @@ test("test_heads_stuck", async () => {
     };
   });
   expect(layout.scrolled).toBe(300);
+  expect(layout.stuck).toBe(true);
   expect(Math.abs(layout.heads - layout.viewport)).toBeLessThanOrEqual(1);
   expect(layout.line).toContain("0px 0px 0px 1px inset");
   expect(layout.toolOnTop).toBe(true);

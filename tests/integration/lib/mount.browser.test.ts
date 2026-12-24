@@ -32700,7 +32700,7 @@ const openMapExport = async (
 /** map の範囲の前の記載の警告の項目の文 */
 const mapWarningsBefore = (figure: HTMLElement): string[] => {
   const warning = figure.closest(".mdmark-map")?.previousElementSibling;
-  if (!warning) return [];
+  if (!warning?.matches(".mdmark-syntax-warning")) return [];
   return [...warning.querySelectorAll("li")].map((item) => item.textContent);
 };
 
