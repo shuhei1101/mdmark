@@ -130,6 +130,15 @@ import {
   withPrintPage,
 } from "./print-tables.ts";
 import { REQUIRED_TREE_HEADS, REQUIRED_TREES } from "./required-trees.ts";
+import {
+  countLayoutsDuring,
+  expectSameStates,
+  failRecalculation,
+  hideAndShow,
+  recordErrors,
+  resizeTo,
+  tableStateOf,
+} from "./resized-tables.ts";
 
 type Built = typeof IndexModule;
 
@@ -42343,13 +42352,39 @@ test("test_normal_when_fragment_in_row_detail", async () => {
   }
 }, 60_000);
 
-/** 折り返す長さの文章と合計の集計を持つ 3 列 20 行の表を、段落を挟んで `count` 個並べた文書 */
-const manyTotalsMarkdown = (count: number): string =>
+/** 多数の表の種類ごとの、表のマーカーの引数 */
+const MANY_TABLE_MARKS = {
+  合計の集計: { columns: { 数量: { total: [{ calc: "sum" }] } } },
+  集計の行無し: {},
+  ピン止めと合計の集計: {
+    columns: { 名前: { pinned: true }, 数量: { total: [{ calc: "sum" }] } },
+  },
+  開いた折りたたみと合計の集計: {
+    collapse: { open: true },
+    columns: { 数量: { total: [{ calc: "sum" }] } },
+  },
+  閉じた折りたたみと合計の集計: {
+    collapse: { open: false },
+    columns: { 数量: { total: [{ calc: "sum" }] } },
+  },
+};
+
+/** 多数の表の種類 */
+type ManyTableKind = keyof typeof MANY_TABLE_MARKS;
+
+/** 幅 900px に収まり 400px で折り返す長さの文章を持つ 3 列 20 行の表を、段落を挟んで `count` 個並べた文書 */
+const manyTablesMarkdown = ({
+  count,
+  kind,
+}: {
+  count: number;
+  kind: ManyTableKind;
+}): string =>
   Array.from({ length: count }, (...[, index]) =>
     [
       `段落 ${String(index + 1)}`,
       "",
-      '<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->',
+      `<!-- table: ${JSON.stringify({ kind: "data", ...MANY_TABLE_MARKS[kind] })} -->`,
       "",
       "| 名前 | 説明 | 数量 |",
       "| --- | --- | --- |",
@@ -42363,6 +42398,37 @@ const manyTotalsMarkdown = (count: number): string =>
       "",
     ].join("\n"),
   ).join("\n");
+
+/** 幅 900px の要素に多数の表を描き、列の幅が決まるまで待つ */
+const mountManyTables = async (args: {
+  count: number;
+  kind: ManyTableKind;
+}) => {
+  window.scrollTo(0, 0);
+  const el = createElement();
+  setElementWidth({ el, width: 900 });
+  const handle = await mountTracked({
+    el,
+    opts: { markdown: manyTablesMarkdown(args) },
+  });
+  const tables = await waitForColumnWidths(el);
+  expect(tables).toHaveLength(args.count);
+  return {
+    el,
+    tables,
+    states: () =>
+      tables.map((table) =>
+        tableStateOf({
+          table,
+          origin: defined(table.closest(".mdmark-table")),
+        }),
+      ),
+    remove: () => {
+      handle.destroy();
+      el.remove();
+    },
+  };
+};
 
 /** 画面の下端にかかっている表の集計の行が、画面の下端に留まっていることを確認する */
 const expectCrossingFootStuck = async ({
@@ -42388,67 +42454,136 @@ const expectCrossingFootStuck = async ({
   await scrollPageTo(0);
 };
 
-/** 多数の表を描き、再び表示する操作と幅を変える操作で増えた、レイアウトの計算の回数を測る */
-const measureManyTotals = async (
-  count: number,
-): Promise<{ shown: number; resized: number }> => {
-  window.scrollTo(0, 0);
-  const el = createElement();
-  setElementWidth({ el, width: 900 });
-  const handle = await mountTracked({
-    el,
-    opts: { markdown: manyTotalsMarkdown(count) },
-  });
-  const tables = await waitForColumnWidths(el);
-  expect(tables).toHaveLength(count);
-  /** 操作の後の再計算を終えるまでの、レイアウトの計算の回数 */
-  const countDuring = async (run: () => Promise<void>): Promise<number> => {
-    await nextFrames();
-    const before = await layoutCount();
-    await run();
-    await nextFrames();
-    await nextFrames();
-    return (await layoutCount()) - before;
-  };
-  // 実行・検証: 非表示にして、再び表示する
-  const shown = await countDuring(async () => {
-    el.style.display = "none";
-    await nextFrames();
-    el.style.display = "";
-  });
-  await expectCrossingFootStuck({
-    tables,
-    label: `${String(count)} 個・再び表示する`,
-  });
-  // 実行・検証: 幅を変える
+/** 多数の表を描き、操作ごとに、増えたレイアウトの計算の回数と、全ての表の状態を取得する */
+const measureManyTables = async ({
+  count,
+  kind,
+}: {
+  count: number;
+  kind: ManyTableKind;
+}) => {
+  const { el, tables, states, remove } = await mountManyTables({ count, kind });
   const { height } = defined(tables[0]).getBoundingClientRect();
-  const resized = await countDuring(() => {
-    setElementWidth({ el, width: 400 });
-    return Promise.resolve();
-  });
-  expect(defined(tables[0]).getBoundingClientRect().height).toBeGreaterThan(
-    height,
-  );
-  await expectCrossingFootStuck({
-    tables,
-    label: `${String(count)} 個・幅を変える`,
-  });
-  handle.destroy();
-  el.remove();
-  return { shown, resized };
+  const operations = [
+    { name: "幅 900px で再び表示する", run: () => hideAndShow(el) },
+    {
+      name: "幅を 400px に変える",
+      run: () => {
+        setElementWidth({ el, width: 400 });
+      },
+    },
+    { name: "幅 400px で再び表示する", run: () => hideAndShow(el) },
+  ];
+  const results = [];
+  for (const { name, run } of operations) {
+    const layouts = await countLayoutsDuring(run);
+    results.push({ name, layouts, states: states() });
+    // 1 個のみの文書は、比べる値の取得にのみ使用する
+    if (count > 1 && kind.includes("合計") && !kind.startsWith("閉じた")) {
+      await expectCrossingFootStuck({
+        tables,
+        label: `${kind}・${String(count)} 個・${name}`,
+      });
+    }
+  }
+  if (!kind.startsWith("閉じた")) {
+    expect(defined(tables[0]).getBoundingClientRect().height).toBeGreaterThan(
+      height,
+    );
+  }
+  remove();
+  return results;
 };
 
-// 集計の行を持つ多数の表の高さか表示が同時に変わっても、留める位置を合わせる処理が、表ごとにレイアウトを計算させない（正常系（多数の表の高さを同時に変える））
-test("test_normal_when_many_tables_resized", async () => {
+// 多数の表の幅か表示が同時に変わっても、列の幅・ピン止め・メニューのボタンの位置・留める位置の再計算が、レイアウトの計算を表の数に比例して増やさない（正常系（多数の表の大きさを同時に変える））
+test.each([
+  { kind: "合計の集計" },
+  { kind: "集計の行無し" },
+  { kind: "ピン止めと合計の集計" },
+  { kind: "開いた折りたたみと合計の集計" },
+  { kind: "閉じた折りたたみと合計の集計" },
+] as const)(
+  "test_normal_when_many_tables_resized ($kind)",
+  async ({ kind }) => {
+    await withViewport({
+      width: 1280,
+      run: async () => {
+        // 実行
+        const one = await measureManyTables({ count: 1, kind });
+        const few = await measureManyTables({ count: 8, kind });
+        const many = await measureManyTables({ count: 16, kind });
+        // 検証
+        one.forEach((...[{ name, states }, index]) => {
+          const fewer = defined(few[index]);
+          const more = defined(many[index]);
+          const added = more.layouts - fewer.layouts;
+          if (kind !== "閉じた折りたたみと合計の集計") {
+            expect(added, name).toBeLessThan(8);
+          } else {
+            // 閉じた折りたたみは、ブラウザが折りたたみごとに計算する
+            expect(added, name).toBeLessThanOrEqual(
+              name === "幅を 400px に変える" ? 16 : 8,
+            );
+          }
+          const [expected] = itemsOf({ list: states, count: 1 });
+          expectSameStates({ actual: fewer.states, expected, label: name });
+          expectSameStates({ actual: more.states, expected, label: name });
+        });
+      },
+    });
+  },
+  60_000,
+);
+
+// 一部の表の再計算が例外を投げても、ほかの表の再計算を続け、例外を通知する（異常系（表の再計算が例外を投げる））
+test("test_error_when_table_resize_fails", async () => {
   await withViewport({
     width: 1280,
     run: async () => {
-      // 実行
-      const many = await measureManyTotals(16);
-      const few = await measureManyTotals(8);
-      // 検証: 列の幅とはみ出しの再計測の回数（再び表示する操作は表ごとに 1 回、幅を変える操作は 3 回）に、表ごとの回数が加わらない
-      expect(many.shown - few.shown).toBeLessThan(16);
-      expect(many.resized - few.resized).toBeLessThan(32);
+      // 準備
+      const kind = "合計の集計";
+      const single = await mountManyTables({ count: 1, kind });
+      await resizeTo({ element: single.el, width: 500 });
+      const [narrow] = itemsOf({ list: single.states(), count: 1 });
+      await resizeTo({ element: single.el, width: 400 });
+      const [narrower] = itemsOf({ list: single.states(), count: 1 });
+      single.remove();
+      const { el, tables, states } = await mountManyTables({ count: 4, kind });
+      const [, second, , fourth] = itemsOf({ list: tables, count: 4 });
+      const failures = [
+        failRecalculation({ table: second, kind: "width" }),
+        failRecalculation({ table: fourth, kind: "sticky" }),
+      ];
+      const { errors, stop } = recordErrors();
+      try {
+        // 実行
+        await resizeTo({ element: el, width: 500 });
+        // 検証
+        for (const table of el.querySelectorAll("table")) {
+          expect(defined(table.tBodies[0]).rows).toHaveLength(20);
+        }
+        expect(new Set(errors)).toEqual(
+          new Set(failures.map(({ error }) => error)),
+        );
+        for (const { restore } of failures) {
+          restore();
+        }
+        const [first, , third] = itemsOf({ list: states(), count: 4 });
+        expectSameStates({
+          actual: [first, third],
+          expected: narrow,
+          label: "失敗しない表",
+        });
+        // 実行・検証: 差し替えを戻して、もう一度幅を変える
+        await resizeTo({ element: el, width: 400 });
+        expectSameStates({
+          actual: states(),
+          expected: narrower,
+          label: "差し替えを戻した後",
+        });
+      } finally {
+        stop();
+      }
     },
   });
 }, 60_000);
