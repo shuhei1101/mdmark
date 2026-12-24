@@ -1045,6 +1045,64 @@ test("test_render_now_when_rowpress_disabled", async () => {
   expect(clicks).toEqual([{ key: "R1" }]);
 });
 
+// 並べ替えと列の並びを戻して描いた行を押せない表は、表示している最初の編集できるセルを tabindex=0 にする（正常系）
+test("test_render_now_when_unpressable_state_restored", async () => {
+  // 準備
+  await loadElement();
+  const draw = async (state?: unknown) => {
+    const element: StatefulTable = createTable();
+    element.columns = columns().map((column) =>
+      ["state", "owner"].includes(column.key)
+        ? { ...column, editable: true }
+        : column,
+    );
+    element.rows = rows();
+    element.features = { rowpress: { enabled: false }, reorder: {} };
+    if (state !== undefined) {
+      element.state = state;
+    }
+    await flush();
+    return element;
+  };
+  /** `tabindex="0"` のセルと、表示の順で最初の編集できるセル */
+  const focusCells = (element: HTMLElement) => ({
+    current: [...element.querySelectorAll('tbody td[tabindex="0"]')],
+    first: [...element.querySelectorAll("tbody .mdmark-cell-editable")].slice(
+      0,
+      1,
+    ),
+  });
+  // 実行
+  const sorted = await draw({ sort: { key: "state", direction: "asc" } });
+  const ordered = await draw({
+    order: ["title", "owner", "state", "updated"],
+  });
+  const redrawn = await draw();
+  // 1 回目で降順、2 回目で昇順になる
+  for (const direction of ["descending", "ascending"]) {
+    sortButton({ element: redrawn, column: 1 }).click();
+    expect(
+      redrawn
+        .querySelector('th[data-column-key="state"]')
+        ?.getAttribute("aria-sort"),
+    ).toBe(direction);
+  }
+  await flush();
+  redrawn.features = { rowpress: { enabled: false }, count: {} };
+  await flush();
+  // 検証
+  expect(bodyRows(sorted)[0]?.dataset["key"]).not.toBe("R1");
+  expect(bodyRows(redrawn)[0]?.dataset["key"]).not.toBe("R1");
+  expect(
+    ordered.querySelector("tbody .mdmark-cell-editable")?.textContent,
+  ).toBe(rows()[0]?.values.owner);
+  for (const element of [sorted, ordered, redrawn]) {
+    const { current, first } = focusCells(element);
+    expect(current).toHaveLength(1);
+    expect(current[0]).toBe(first[0]);
+  }
+});
+
 // 行を押せない表の行を代入し直すと、同じ行と列のセルへフォーカスを戻す（正常系）
 test("test_render_now_when_app_rows_replaced_with_cell_focus", async () => {
   // 準備

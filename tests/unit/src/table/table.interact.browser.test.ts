@@ -5622,6 +5622,20 @@ test("test_replace_table_rows_when_restore_focus", async () => {
   ).toHaveLength(0);
 });
 
+// 最下段の見出しの列のキーを、今の並びの位置で返却する（正常系）
+test("test_column_key_at", async () => {
+  // 準備
+  const { columnKeyAt } = await loadTables();
+  const root = createRootFromHtml(
+    '<div class="mdmark-table"><table><thead><tr><th colspan="2">まとめ</th></tr><tr><th data-column-key="owner">担当</th><th><button class="mdmark-sort">状態 </button></th></tr></thead></table></div>',
+  );
+  const wrapper = defined(root.querySelector<HTMLElement>(".mdmark-table"));
+  // 実行
+  const keys = [0, 1, 2].map((position) => columnKeyAt({ wrapper, position }));
+  // 検証
+  expect(keys).toEqual(["owner", "状態", ""]);
+});
+
 // tabindex の無い要素には -1 を付け、ある要素の値は変えない（正常系）
 test("test_focus_table_scroller", async () => {
   // 準備
