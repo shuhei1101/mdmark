@@ -185,3 +185,20 @@ test("test_full_text", async () => {
   expect(tipBox.y + tipBox.height).toBeLessThanOrEqual(ownerBox.y);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
+
+// まとめた線を開いた状態は、元の線を 1 行ずつ並べ、横にはみ出さない（Merged）
+test("test_merged", async () => {
+  // 準備・実行
+  const page = await holder.openStory({ id: "parts-diagramtooltip--merged" });
+  // 検証
+  const tip = page.locator('[role="tooltip"]');
+  await expect(tip.isVisible()).resolves.toBe(true);
+  const lines = (
+    await tip.locator(".mdmark-term-tip-meaning").innerText()
+  ).split("\n");
+  expect(lines).toEqual([
+    "Mermaid の記法の読み取り → 入れ子のグループの自動配置：ノードと線",
+    "補足の検査 → 入れ子のグループの自動配置：layout の上書き",
+  ]);
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});

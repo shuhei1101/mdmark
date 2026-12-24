@@ -2660,7 +2660,44 @@ test("test_table_menu_count_only", async () => {
   ).resolves.toBe(0);
 });
 
-// はみ出す表のメニューのボタンは、横のスクロールの外にあり、表を横にスクロールしても表の右上に残る（TableMenuOverflow）
+/** 表の右に幅 32px の場所があり、表のメニューのボタンが見出し行の高さでその中にあって、見えている見出しの中身に重ならないことを確かめる */
+const expectMenuBesideTable = async (page: Page): Promise<void> => {
+  const button = await boxOf(page.locator("button.mdmark-table-menu"));
+  const wrapper = await boxOf(page.locator(".mdmark-table"));
+  const scroller = await boxOf(page.locator(".mdmark-table-scroll"));
+  const head = await boxOf(page.locator("#storybook-root thead tr"));
+  expect(wrapper.width - scroller.width).toBeCloseTo(32, 0);
+  expect(
+    Math.abs(button.x - (scroller.x + scroller.width)),
+  ).toBeLessThanOrEqual(1);
+  expect(button.x + button.width).toBeLessThanOrEqual(
+    wrapper.x + wrapper.width + 1,
+  );
+  // 上端は表の上の枠線（1px）から、下端は見出し行の下線まで
+  expect(Math.abs(button.y - (head.y - 1))).toBeLessThanOrEqual(0.5);
+  expect(
+    Math.abs(button.y + button.height - (head.y + head.height)),
+  ).toBeLessThanOrEqual(0.5);
+  for (const part of await page
+    .locator(
+      "#storybook-root thead :is(.mdmark-sort, .mdmark-filter, .mdmark-pin, .mdmark-col-resize)",
+    )
+    .all()) {
+    const box = await part.boundingBox();
+    if (!box) continue;
+    const left = Math.max(box.x, scroller.x);
+    const right = Math.min(box.x + box.width, scroller.x + scroller.width);
+    if (right > left)
+      expect(
+        boxesOverlap({
+          a: button,
+          b: { ...box, x: left, width: right - left },
+        }),
+      ).toBe(false);
+  }
+};
+
+// はみ出す表のメニューのボタンは、表の右に取った場所にあり、表を横にスクロールしても見出しに重ならずに残る（TableMenuOverflow）
 test("test_table_menu_overflow", async () => {
   // 準備・実行
   const page = await open({ id: "table-menu-overflow" });
@@ -2677,16 +2714,15 @@ test("test_table_menu_overflow", async () => {
     scroller.evaluate((element) => element.scrollWidth > element.clientWidth),
   ).resolves.toBe(true);
   const before = await boxOf(button);
+  await expectMenuBesideTable(page);
   // 実行: 表を右端まで横にスクロールする
   await scroller.evaluate((element) => {
     element.scrollLeft = element.scrollWidth;
   });
-  // 検証: ボタンは同じ位置にあり、見出し行の上に重なって押せる
+  // 検証: ボタンは、表の右の幅 32px の場所の同じ位置に、見出し行の高さで残って押せる
   const after = await boxOf(button);
   expect(after).toEqual(before);
-  const head = await boxOf(page.locator("#storybook-root thead tr"));
-  expect(after.y).toBeGreaterThanOrEqual(head.y);
-  expect(after.y + after.height).toBeLessThanOrEqual(head.y + head.height);
+  await expectMenuBesideTable(page);
   await expect(
     button.evaluate((element) => {
       const rect = element.getBoundingClientRect();
@@ -3796,3 +3832,297 @@ test.each(["tree", "tree-filtered", "print-tree-filtered"])(
     ).resolves.toEqual([]);
   },
 );
+
+// 場所を取ると収まる表は、場所を取ったまま、余った幅を説明の列へ戻してスクロールする要素の幅に合わせ、横にスクロールせず、ピン止めのボタンを出さない（TableMenuSpaceFits）
+test("test_table_menu_space_fits", async () => {
+  // 準備・実行
+  const page = await open({
+    id: "table-menu-space-fits",
+    viewport: { width: 800, height: 400 },
+  });
+  await waitForMenuPlaced(page);
+  // 検証
+  await expectMenuBesideTable(page);
+  const layout = await page
+    .locator(".mdmark-table-scroll")
+    .evaluate((scroller) => ({
+      visible: scroller.clientWidth,
+      content: scroller.scrollWidth,
+      table: scroller.querySelector("table")?.getBoundingClientRect().width,
+      capped: scroller
+        .querySelector("thead th")
+        ?.classList.contains("is-capped"),
+    }));
+  expect(layout.visible).toBe(528);
+  expect(layout.content).toBeLessThanOrEqual(layout.visible);
+  expect(layout.table).toBeCloseTo(layout.visible, 0);
+  expect(layout.capped).toBe(true);
+  for (const pin of await page.locator(".mdmark-pin").all())
+    await expect(pin.isVisible()).resolves.toBe(false);
+});
+
+// ピン止めを既定にしない表は、どの列も留めず、押していないピン止めのボタンを見出しにポインターがある間のみ見せる（OverflowUnpinned）
+test("test_overflow_unpinned", async () => {
+  // 準備・実行
+  const page = await open({ id: "overflow-unpinned" });
+  const heads = page.locator("#storybook-root thead th");
+  // 検証
+  const parts = await heads.evaluateAll((cells) =>
+    cells.map((cell) => ({
+      sorts: cell.querySelectorAll(".mdmark-sort").length,
+      pressed: [...cell.querySelectorAll(".mdmark-pin:not([hidden])")].map(
+        (pin) => pin.getAttribute("aria-pressed"),
+      ),
+    })),
+  );
+  expect(parts).toHaveLength(10);
+  for (const part of parts)
+    expect(part).toEqual({ sorts: 1, pressed: ["false"] });
+  await expect(pinnedColumns(page)).resolves.toEqual([]);
+  // 実行・検証: 見出しにポインターを乗せる
+  const opacity = () =>
+    heads
+      .first()
+      .locator(".mdmark-pin")
+      .evaluate((pin) => getComputedStyle(pin).opacity);
+  await expect(opacity()).resolves.toBe("0");
+  await heads.first().hover();
+  await expect.poll(opacity).toBe("1");
+});
+
+// 行を押せる表は、Tab で届く行が 4 行目の 1 つのみで、フォーカスすると内側に枠を出す（RowPressable）
+test("test_row_pressable", async () => {
+  // 準備・実行
+  const page = await open({ id: "row-pressable" });
+  const rows = page.locator("#storybook-root tbody tr.mdmark-row-pressable");
+  // 検証
+  await expect(
+    rows.evaluateAll((items) =>
+      items.map((row) => row.getAttribute("tabindex")),
+    ),
+  ).resolves.toEqual(["-1", "-1", "-1", "0"]);
+  // 実行: キーボードで 4 行目へ移る
+  const last = rows.last();
+  const focused = () => last.evaluate((row) => row === document.activeElement);
+  for (let count = 0; count < 20 && !(await focused()); count += 1)
+    await page.keyboard.press("Tab");
+  // 検証
+  await expect(focused()).resolves.toBe(true);
+  const outline = await last.evaluate((row) => {
+    const { outlineStyle, outlineWidth, outlineOffset, outlineColor } =
+      getComputedStyle(row);
+    return { outlineStyle, outlineWidth, outlineOffset, outlineColor };
+  });
+  expect(outline).toEqual({
+    outlineStyle: "solid",
+    outlineWidth: "2px",
+    outlineOffset: "-2px",
+    outlineColor: await resolveColor({
+      page,
+      expression: "var(--mdmark-color-link)",
+    }),
+  });
+});
+
+// 編集できる担当の列のセルのみに、破線の下線を引く（CellEditable）
+test("test_cell_editable", async () => {
+  // 準備・実行
+  const page = await open({ id: "cell-editable" });
+  // 検証
+  const cells = await page
+    .locator("#storybook-root tbody tr.mdmark-row-pressable > td")
+    .evaluateAll((items) =>
+      items.map((cell) => ({
+        label: cell.getAttribute("data-label"),
+        editable: cell.classList.contains("mdmark-cell-editable"),
+        line: getComputedStyle(cell).textDecorationLine,
+        style: getComputedStyle(cell).textDecorationStyle,
+      })),
+    );
+  expect(cells).toHaveLength(16);
+  for (const cell of cells) {
+    const editable = cell.label === "担当";
+    expect(cell.editable, String(cell.label)).toBe(editable);
+    expect(cell.line).toBe(editable ? "underline" : "none");
+    if (editable) expect(cell.style).toBe("dashed");
+  }
+});
+
+// 編集中の 2 行目の担当のセルのみが、今の値の入力欄と操作の案内になる（CellEditing）
+test("test_cell_editing", async () => {
+  // 準備・実行
+  const page = await open({ id: "cell-editing" });
+  // 検証
+  const editing = page.locator("#storybook-root td.mdmark-cell-editing");
+  await expect(editing.count()).resolves.toBe(1);
+  await expect(
+    editing.evaluate((cell) => ({
+      row: cell.closest("tr")?.getAttribute("data-key"),
+      label: cell.getAttribute("data-label"),
+    })),
+  ).resolves.toEqual({ row: "R2", label: "担当" });
+  const input = editing.locator("input.mdmark-cell-input");
+  await expect(input.inputValue()).resolves.toBe("鈴木");
+  await expect(input.getAttribute("aria-label")).resolves.toBe(
+    "担当（2 行目）を編集する",
+  );
+  const hint = editing.locator(".mdmark-cell-hint");
+  await expect(input.getAttribute("aria-describedby")).resolves.toBe(
+    await hint.getAttribute("id"),
+  );
+  await expect(hint.innerText()).resolves.toContain("Enter で確定");
+  await expect(
+    input.evaluate((element) => getComputedStyle(element).borderTopColor),
+  ).resolves.toBe(
+    await resolveColor({ page, expression: "var(--mdmark-color-link)" }),
+  );
+});
+
+// 行の追加を許可した表の、下の左端に「行追加」のボタンがある（AddRow）
+test("test_add_row", async () => {
+  // 準備・実行
+  const page = await open({ id: "add-row" });
+  // 検証
+  const button = page.locator("button.mdmark-table-add-button");
+  await expect(button.innerText()).resolves.toBe("行追加");
+  const box = await boxOf(button);
+  const scroller = await boxOf(page.locator(".mdmark-table-scroll"));
+  expect(box.y).toBeGreaterThanOrEqual(scroller.y + scroller.height);
+  expect(Math.abs(box.x - scroller.x)).toBeLessThanOrEqual(1);
+});
+
+// 操作の列に入力欄を出さない入力行は、表の 5 列のうち操作を除いた 4 列と行のキーの欄のみを並べる（AddInputSkippedColumn）
+test("test_add_input_skipped_column", async () => {
+  // 準備・実行
+  const page = await open({ id: "add-input-skipped-column" });
+  // 検証
+  await expect(page.locator("#storybook-root thead th").count()).resolves.toBe(
+    5,
+  );
+  expect((await addFields(page)).map(({ label }) => label)).toEqual([
+    "行のキー",
+    "タイトル",
+    "状態",
+    "担当",
+    "更新日",
+  ]);
+});
+
+/** ページの操作の、件数・ページ番号と、前へ・次へのボタンの `aria-disabled` と枠線の種類 */
+const pagerOf = (page: Page) => {
+  return page.locator(".mdmark-table-pager").evaluate((pager) => ({
+    range: pager.querySelector(".mdmark-table-pager-range")?.textContent,
+    page: pager.querySelector('.mdmark-table-pager-page > [aria-hidden="true"]')
+      ?.textContent,
+    buttons: [...pager.querySelectorAll(".mdmark-table-pager-button")].map(
+      (button) => ({
+        action: button.getAttribute("data-action"),
+        disabled: button.getAttribute("aria-disabled"),
+        border: getComputedStyle(button).borderTopStyle,
+      }),
+    ),
+  }));
+};
+
+// 1 ページ目は、件数と前へ・ページ番号・次へを 1 行に並べ、前へを押せない外観にする（Paged）
+test("test_paged", async () => {
+  // 準備・実行
+  const page = await open({
+    id: "paged",
+    viewport: { width: 900, height: 400 },
+  });
+  // 検証
+  await expect(pagerOf(page)).resolves.toEqual({
+    range: "5 件中 1〜2 件",
+    page: "1 / 3",
+    buttons: [
+      { action: "prev", disabled: "true", border: "dashed" },
+      { action: "next", disabled: "false", border: "solid" },
+    ],
+  });
+  const pager = await boxOf(page.locator(".mdmark-table-pager"));
+  const range = await boxOf(page.locator(".mdmark-table-pager-range"));
+  const nav = await boxOf(page.locator(".mdmark-table-pager-nav"));
+  expect(Math.abs(range.x - pager.x)).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(nav.x + nav.width - (pager.x + pager.width)),
+  ).toBeLessThanOrEqual(1);
+  expect(range.y).toBeLessThan(nav.y + nav.height);
+  expect(nav.y).toBeLessThan(range.y + range.height);
+});
+
+// 最後のページは、次へのみを押せない外観にする（PagedLast）
+test("test_paged_last", async () => {
+  // 準備・実行
+  const page = await open({ id: "paged-last" });
+  // 検証
+  await expect(pagerOf(page)).resolves.toEqual({
+    range: "5 件中 5〜5 件",
+    page: "3 / 3",
+    buttons: [
+      { action: "prev", disabled: "false", border: "solid" },
+      { action: "next", disabled: "true", border: "dashed" },
+    ],
+  });
+});
+
+// 行が 0 件の表は、空の表と、前へ・次へのどちらも押せないページの操作を出す（PagedEmpty）
+test("test_paged_empty", async () => {
+  // 準備・実行
+  const page = await open({ id: "paged-empty" });
+  // 検証
+  await expect(visibleRows(page)).resolves.toBe(0);
+  await expect(pagerOf(page)).resolves.toEqual({
+    range: "0 件",
+    page: "1 / 1",
+    buttons: [
+      { action: "prev", disabled: "true", border: "dashed" },
+      { action: "next", disabled: "true", border: "dashed" },
+    ],
+  });
+});
+
+// 幅 390px では、表が横にスクロールし、アイコンのみの前へ・次へと件数が折り返さずに要素の幅に収まる（PagedPhone）
+test("test_paged_phone", async () => {
+  // 準備・実行
+  const page = await open({
+    id: "paged-phone",
+    viewport: { width: 390, height: 844 },
+  });
+  // 検証
+  const { range, page: number } = await pagerOf(page);
+  expect({ range, number }).toEqual({
+    range: "500 件中 1〜50 件",
+    number: "1 / 10",
+  });
+  await expect(
+    page
+      .locator(".mdmark-table-scroll")
+      .evaluate((element) => element.scrollWidth > element.clientWidth),
+  ).resolves.toBe(true);
+  const pager = await boxOf(page.locator(".mdmark-table-pager"));
+  for (const part of await page
+    .locator(".mdmark-table-pager-range, .mdmark-table-pager-nav")
+    .all()) {
+    const box = await boxOf(part);
+    expect(box.x).toBeGreaterThanOrEqual(pager.x - 1);
+    expect(box.x + box.width).toBeLessThanOrEqual(pager.x + pager.width + 1);
+  }
+  // 検証: 前へ・次へのラベルは見た目に出さず、件数とページ番号は 1 行
+  const labels = await page
+    .locator(".mdmark-table-pager-label")
+    .evaluateAll((items) =>
+      items.map((label) => label.getBoundingClientRect().width),
+    );
+  expect(labels.every((width) => width <= 1)).toBe(true);
+  for (const part of await page
+    .locator(".mdmark-table-pager-range, .mdmark-table-pager-page")
+    .all()) {
+    const lines = await part.evaluate(
+      (element) =>
+        element.getBoundingClientRect().height /
+        Number.parseFloat(getComputedStyle(element).lineHeight),
+    );
+    expect(Math.round(lines)).toBe(1);
+  }
+});

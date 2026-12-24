@@ -1,6 +1,6 @@
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { createBrowserHolder, pageOverflows } from "../story.ts";
+import { createBrowserHolder, pageOverflows, resolveColor } from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -537,4 +537,108 @@ test("test_fill_table", async () => {
   expect(fill.height).toBe(240);
   expect(fill.over).toBeLessThanOrEqual(1);
   expect(fill.hiddenHeight).toBeGreaterThan(0);
+});
+
+// 表形式の表が、状態の列の位置と値ごとの並べ替えの順を持つ（TableSortOrder）
+test("test_table_sort_order", async () => {
+  // 準備・実行
+  const page = await open("table-sort-order");
+  // 検証
+  await expect(hiddenView(page)).resolves.toEqual(["mdmark-view-board"]);
+  await expect(
+    page
+      .locator(".mdmark-view-table .mdmark-table")
+      .getAttribute("data-sort-order"),
+  ).resolves.toBe('{"1":{"未着手":1,"進行中":2,"完了":3}}');
+});
+
+/** 色の変化が終わった後の、要素の面の色 */
+const settledBackground = (target: Locator): Promise<string> => {
+  return target.evaluate(async (element) => {
+    await Promise.all(
+      element.getAnimations().map((animation) => animation.finished),
+    );
+    return getComputedStyle(element).backgroundColor;
+  });
+};
+
+/** Tab キーで `target` へフォーカスを移し、枠線の種類・太さ・色を返却する */
+const tabbedOutline = async ({
+  page,
+  target,
+}: {
+  page: Page;
+  target: Locator;
+}): Promise<{ style: string; width: string; color: string }> => {
+  const focused = () =>
+    target.evaluate((element) => element === document.activeElement);
+  for (let count = 0; count < 20 && !(await focused()); count += 1) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(focused()).resolves.toBe(true);
+  return target.evaluate((element) => {
+    const { outlineStyle, outlineWidth, outlineColor } =
+      getComputedStyle(element);
+    return { style: outlineStyle, width: outlineWidth, color: outlineColor };
+  });
+};
+
+// 押せる項目は、ポインターを重ねると面の色を変え、キーボードでフォーカスすると枠線を出す（BoardPressable）
+test("test_board_pressable", async () => {
+  // 準備・実行
+  const page = await open("board-pressable");
+  const card = page.locator('.mdmark-view-card[data-key="T1"]');
+  const link = await resolveColor({
+    page,
+    expression: "var(--mdmark-color-link)",
+  });
+  const surface = await resolveColor({
+    page,
+    expression: "var(--mdmark-color-surface)",
+  });
+  // 検証
+  await expect(
+    card.evaluate((element) => getComputedStyle(element).cursor),
+  ).resolves.toBe("pointer");
+  expect(await settledBackground(card)).not.toBe(surface);
+  await expect(tabbedOutline({ page, target: card })).resolves.toEqual({
+    style: "solid",
+    width: "2px",
+    color: link,
+  });
+  await card.hover();
+  expect(await settledBackground(card)).toBe(surface);
+});
+
+// 表形式の押せる行は、表のカスタム要素の押せる行と同じく、ポインターで面の色を変え、キーボードのフォーカスで内側に枠線を出す（TablePressable）
+test("test_table_pressable", async () => {
+  // 準備・実行
+  const page = await open("table-pressable");
+  const row = page.locator('.mdmark-view-table tr[data-key="T1"]');
+  const cell = row.locator("td").first();
+  const link = await resolveColor({
+    page,
+    expression: "var(--mdmark-color-link)",
+  });
+  const surface = await resolveColor({
+    page,
+    expression: "var(--mdmark-color-surface)",
+  });
+  // 検証
+  await expect(
+    row.evaluate((element) =>
+      element.classList.contains("mdmark-row-pressable"),
+    ),
+  ).resolves.toBe(true);
+  expect(await settledBackground(cell)).not.toBe(surface);
+  await expect(tabbedOutline({ page, target: row })).resolves.toEqual({
+    style: "solid",
+    width: "2px",
+    color: link,
+  });
+  await expect(
+    row.evaluate((element) => getComputedStyle(element).outlineOffset),
+  ).resolves.toBe("-2px");
+  await row.hover();
+  expect(await settledBackground(cell)).toBe(surface);
 });

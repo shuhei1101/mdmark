@@ -314,3 +314,25 @@ test("test_strong_title", async () => {
     page.locator("[role=tab][aria-selected=false]").innerText(),
   ).resolves.toBe("案 B Chart.js");
 });
+
+// 組を持つタブは、組の名前を持ち、1 つ目のタブを選んだ外観は組の無いタブと同じ（Grouped）
+test("test_grouped", async () => {
+  // 準備・実行
+  const page = await holder.openStory({ id: "parts-tabs--grouped" });
+  const first = await holder.openStory({ id: "parts-tabs--first" });
+  // 検証
+  await expect(
+    page.locator(".mdmark-tabs").getAttribute("data-group"),
+  ).resolves.toBe("os");
+  await expect(tabStates(page)).resolves.toEqual(await tabStates(first));
+  await expect(panelHidden(page)).resolves.toEqual([false, true, true]);
+  const looks = (target: Page) =>
+    target.locator("[role=tab]").evaluateAll((tabs) =>
+      tabs.map((tab) => {
+        const { width, height } = tab.getBoundingClientRect();
+        const { color, backgroundColor, boxShadow } = getComputedStyle(tab);
+        return { width, height, color, backgroundColor, boxShadow };
+      }),
+    );
+  await expect(looks(page)).resolves.toEqual(await looks(first));
+});

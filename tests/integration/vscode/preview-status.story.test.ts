@@ -199,3 +199,24 @@ test("test_diff_unsupported", async () => {
   ).resolves.toBe("リロード");
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
+
+// 描画中に例外が出たとき、エラーが発生したことと「リロード」を出す（Unexpected）
+test("test_unexpected", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "vscode-previewstatus--unexpected",
+  });
+  // 検証
+  const notice = page.locator(".mdmark-preview-notice");
+  await expect(notice.getAttribute("role")).resolves.toBe("status");
+  await expect(notice.locator("h1").innerText()).resolves.toBe(
+    "プレビューを表示できません",
+  );
+  await expect(notice.locator("p").innerText()).resolves.toBe(
+    "プレビューの表示中にエラーが発生しました。リロードしてください。",
+  );
+  await expect(
+    notice.locator('button[data-action="reload"]').innerText(),
+  ).resolves.toBe("リロード");
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
