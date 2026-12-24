@@ -55,6 +55,7 @@ accessibility:
     - '`aria-describedby` で文書の中に 1 つ配置する説明 `コメントが付いた箇所` を指す'
     - マーカーは背景色と下線で示し、色だけに頼らない
     - 強調は全周の線でも示し、背景色だけに頼らない。吹き出しを開いているマーカー（`aria-expanded="true"`）の線より目立たせる
+    - 表の中のマーカーがキーボードの操作か `focusComment` でフォーカスを受けた場合は、マーカーの全体を、留めた見出し行と集計の行に隠さずに見せる
 refs:
   - to: IF-472-35
     item: constraints[コメントの操作]
@@ -68,6 +69,10 @@ refs:
     item: constraints[コメントの箇所へ移る]
     type: references
     when: インターフェース定義『文書を描く』の制約「コメントの箇所へ移る」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[表の中の移動先を隠さない]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「表の中の移動先を隠さない」を変える際に、表の中のマーカーの見え方を突き合わせる。
 notes:
   HTML: '`<mark class="mdmark-comment-mark" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" aria-describedby="mdmark-comment-hint">{text}</mark>`。モックは `docs/mock/components/comment/`'
   印刷: 背景色を削除し、下線だけを残す
