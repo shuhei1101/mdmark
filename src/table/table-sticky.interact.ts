@@ -1,10 +1,10 @@
 import {
-  guardSteps,
   joinLayoutSteps,
   type LayoutSteps,
   runLayoutSteps,
 } from "../shared/layout-steps.logic.ts";
 import { ownedElements } from "../shared/own-scope.interact.ts";
+import { watchResize } from "../shared/resize-watch.interact.ts";
 import {
   clearStickyHeights,
   stickyHeightSteps,
@@ -302,69 +302,6 @@ const updateShift = function* ({
   }
 };
 
-/** 大きさの変化を監視している要素と、変化したときに進める処理 */
-const resizeUpdates = new Map<Element, Set<() => LayoutSteps<unknown>>>();
-/** `resizeUpdates` の要素を監視する、全ての描く先の要素で共有する `ResizeObserver`（監視する要素が無い間は `undefined`） */
-let resizeObserver: ResizeObserver | undefined;
-
-/** 同じフレームで大きさが変わった要素の処理を、重なりを除いてまとめて進める。例外を投げた処理だけを終え、全て進めた後に `window` の `error` イベントで通知する */
-const updateResized = (entries: ResizeObserverEntry[]): void => {
-  const updates = new Set(
-    entries.flatMap(({ target }) => [...(resizeUpdates.get(target) ?? [])]),
-  );
-  const failures: unknown[] = [];
-  runLayoutSteps(
-    [...updates].map((update) =>
-      guardSteps({
-        steps: update(),
-        onError: (error) => failures.push(error),
-      }),
-    ),
-  );
-  for (const error of failures) {
-    reportError(error);
-  }
-};
-
-/** 要素の大きさが変わったときに `update` の処理を進める */
-const watchResize = ({
-  target,
-  update,
-}: {
-  target: Element;
-  update: () => LayoutSteps<unknown>;
-}): void => {
-  const updates = resizeUpdates.get(target);
-  if (updates) {
-    updates.add(update);
-    return;
-  }
-  resizeUpdates.set(target, new Set([update]));
-  resizeObserver ??= new ResizeObserver(updateResized);
-  resizeObserver.observe(target);
-};
-
-/** `watchResize` の監視を止める */
-const unwatchResize = ({
-  target,
-  update,
-}: {
-  target: Element;
-  update: () => LayoutSteps<unknown>;
-}): void => {
-  const updates = resizeUpdates.get(target);
-  updates?.delete(update);
-  if (updates?.size !== 0) {
-    return;
-  }
-  resizeUpdates.delete(target);
-  resizeObserver?.unobserve(target);
-  if (resizeUpdates.size === 0) {
-    resizeObserver?.disconnect();
-    resizeObserver = undefined;
-  }
-};
-
 /** Tab キーで表の本文の入力欄へ移ったときに、入力欄を留めた行に隠れない位置までスクロールする。取り除く関数を返却する（Tab キーで入力欄へ移るときに `scroll-margin` を適用しないブラウザがある） */
 const attachFocusReveal = (root: HTMLElement): (() => void) => {
   let isTabbing = false;
@@ -411,9 +348,8 @@ export const attachStickyRowsSteps = function* (
       yield* updateShift({ table, stickyTop });
     }
   };
-  /** 全ての表の処理をまとめる */
-  const updateAll = (): LayoutSteps<unknown> =>
-    joinLayoutSteps(tables.map(updateSteps));
+  /** 全ての表の処理を、表ごとに 1 つの処理として返却する */
+  const updateAll = (): Array<LayoutSteps<void>> => tables.map(updateSteps);
   const timelineSupported = CSS.supports(TIMELINE_SUPPORT);
   const tables = ownedElements<HTMLTableElement>({
     root,
@@ -425,12 +361,14 @@ export const attachStickyRowsSteps = function* (
   const modes = new Map<HTMLTableElement, StickyMode>();
   /** 表ごとの留める位置（px）。付けたときと大きさが変わったときだけ求め、スクロールでは保持した値を使用する */
   const stickyTops = new Map<HTMLTableElement, number>();
-  /** 大きさの変化を監視している、表とスクロールする場所の要素 */
-  const observed = new Set<Element>();
+  /** 大きさの変化を監視している、表とスクロールする場所の要素と、監視を止める関数 */
+  const observed = new Map<Element, () => void>();
   const observe = (target: Element): void => {
     if (!observed.has(target)) {
-      observed.add(target);
-      watchResize({ target, update: updateAll });
+      observed.set(
+        target,
+        watchResize({ target, phase: "sticky", update: updateAll }),
+      );
     }
   };
   /** 表の留め方とスクロールする場所を選び直し、留め方が変わった表は前の留め方の CSS 変数を取り除く */
@@ -491,8 +429,8 @@ export const attachStickyRowsSteps = function* (
   const detachFocusReveal = attachFocusReveal(root);
   /** 監視・受け取り・属性・CSS 変数を取り除く */
   const detach = (): void => {
-    for (const target of observed) {
-      unwatchResize({ target, update: updateAll });
+    for (const release of observed.values()) {
+      release();
     }
     observed.clear();
     window.removeEventListener("scroll", onScroll, { capture: true });
@@ -513,7 +451,7 @@ export const attachStickyRowsSteps = function* (
     for (const table of tables) {
       observe(table);
     }
-    yield* updateAll();
+    yield* joinLayoutSteps(updateAll());
   } catch (error) {
     detach();
     throw error;

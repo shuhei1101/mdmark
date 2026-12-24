@@ -2,6 +2,7 @@ import {
   type LayoutSteps,
   runLayoutSteps,
 } from "../shared/layout-steps.logic.ts";
+import { watchResize } from "../shared/resize-watch.interact.ts";
 import { removeHiddenText } from "../shared/text.interact.ts";
 import {
   columnBounds,
@@ -1141,11 +1142,6 @@ export const attachAutoColumnWidths = function* ({
     }
   };
 
-  /** 列の幅をすぐに決めて入れる */
-  const apply = (): void => {
-    runLayoutSteps([applySteps()]);
-  };
-
   /** 前に幅を決めていない列を、最小の幅にする。表が見える幅を超えるなら 1 列の幅の上限まで狭める */
   const assignFresh = ({
     space,
@@ -1248,13 +1244,16 @@ export const attachAutoColumnWidths = function* ({
     yield* applySteps();
   };
 
-  const observer = new ResizeObserver(() => {
+  /** 内側の幅が前の計算と違うときだけ、列の幅を決め直す */
+  const resizeSteps = function* (): LayoutSteps<void> {
+    yield "read";
     const width = innerWidth();
     if (width === 0 || width === lastWidth) {
       return;
     }
-    apply();
-  });
+    yield* applySteps();
+  };
+  let release: (() => void) | undefined;
   let folded = fold?.open === false;
   /** 折りたたみを開いたとき、閉じている間に測ったボタンの位置・ピン止め・つまみの値を合わせる（列の幅は変えない） */
   const onToggle = (): void => {
@@ -1267,7 +1266,7 @@ export const attachAutoColumnWidths = function* ({
     }
   };
   const detach = (): void => {
-    observer.disconnect();
+    release?.();
     fold?.removeEventListener("toggle", onToggle);
     uncapped.clear();
     markCapped();
@@ -1286,7 +1285,11 @@ export const attachAutoColumnWidths = function* ({
     }
   };
   try {
-    observer.observe(wrapper);
+    release = watchResize({
+      target: wrapper,
+      phase: "width",
+      update: () => [resizeSteps()],
+    });
     fold?.addEventListener("toggle", onToggle);
     yield* applySteps();
   } catch (error) {
