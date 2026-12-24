@@ -659,7 +659,8 @@ test("test_attach_map_axis_grid_when_branch_notes", async () => {
     }),
   });
   const info = infoOf({ root, owner: "branch:feat" });
-  // 実行
+  // 実行: 押す（マウスで押すと、フォーカスを受けてから click が起きる）
+  info?.focus();
   info?.click();
   // 検証
   expect(branchOf({ root, name: "feat" })?.nextElementSibling).toBe(info);
