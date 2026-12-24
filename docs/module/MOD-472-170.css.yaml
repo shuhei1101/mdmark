@@ -428,7 +428,7 @@ styles:
 
           | 対象 | 規則 |
           | --- | --- |
-          | `div.mdmark-table-scroll`（`hidden` を持つ場合を除く） | `width: calc(100% - 32px)`（`table-width.interact.ts` の `TABLE_MENU_SPACE` と合わせる）。右上の角を丸めない |
+          | `div.mdmark-table-scroll`（`hidden` を持つ場合を除く） | `width: calc(100% - 32px)`（`table-width.interact.ts` の `TABLE_MENU_SPACE` と合わせる）。中の表と合わせて、右上の角を丸めない |
           | `button.mdmark-table-menu` | 囲みの右端から `--mdmark-table-menu-end` の位置に、幅 32px・高さ `--mdmark-table-menu-height` で配置する。面は見出し行の色、枠線は `--mdmark-color-border` の 1px で左を描かず、右上の角のみを丸める。フォーカスの枠線はボタンの内側に描く |
           | ボタンの中の `.mdmark-table-tool-badge` | 場所の外と見出し行の上に出ない位置にする |
           | 囲みの直下の `details.mdmark-table-details` | `width: 100%`（場所を取った表が収まる場合に、`details` が表の幅まで縮むと、表を包む要素がさらに 32px 狭くなるため） |
@@ -599,6 +599,9 @@ styles:
       - class_name: .is-truncated
         target: 省略した文字
         value: '`min-height: 24px; pointer-events: auto`（タップできる大きさ）。閉じた項目の名前は `min-width: 24px` と負の `margin-block` を加え、件数の位置と項目の大きさを変えない。ガントチャートの見出しの行の名前は、件数を優先して `min-width: 0` のままにする。`:focus-visible` に 2px の `--mdmark-color-link` の輪郭を持つ'
+      - class_name: .mdmark-diagram-tip の線の説明（.mdmark-term-tip-meaning）
+        target: 図のツールチップ
+        value: 'まとめた線の説明を、元の線ごとに改行する（`white-space: pre-line`）。注記の区分には適用しない'
     refs:
       - to: SCR-472-4
         type: requires
