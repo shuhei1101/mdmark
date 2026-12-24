@@ -3520,3 +3520,5 @@ tags:
   - name: action:操作
   - name: topic:状態
   - name: topic:スクロール
+  - name: topic:フォーカス
+  - name: action:絞り込み

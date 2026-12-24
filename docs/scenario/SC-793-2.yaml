@@ -1260,3 +1260,5 @@ tags:
   - name: topic:ページネーション
   - name: topic:状態
   - name: action:編集
+  - name: topic:フォーカス
+  - name: topic:スクロール

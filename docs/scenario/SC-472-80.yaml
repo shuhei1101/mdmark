@@ -747,3 +747,5 @@ tags:
   - name: action:削除
   - name: topic:余白
   - name: topic:マーカー
+  - name: topic:テーブル
+  - name: topic:フォーカス
