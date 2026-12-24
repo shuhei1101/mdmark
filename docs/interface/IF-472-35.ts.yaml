@@ -15185,7 +15185,7 @@ flows:
     setup:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。描く先の要素の幅は 500px で、高さは決めずページが縦にスクロールする。画面は 1280x800
-        notes: Chromium・WebKit（`animation-timeline` を持つ）と Firefox（持たない）の全てで走らせる
+        notes: Chromium（`animation-timeline` を持つ）で走らせる。Firefox と WebKit は結合テストのブラウザに無く、計測で、開いた後のずれが無いことを確認している
       - name: 閉じた折り畳みの中に表を持つ Markdown
         description: '`count` と集計の行を持つ 7 列の表を 1 つ持ち、折り畳みの後ろに画面の高さを超える長さの段落を持つ文書。表の場所は、`"collapse": {"open": false}` の表・閉じた注意書き（`[!NOTE]-`）の中・閉じた details の範囲の中・閉じた details の範囲の中の `"collapse": {"open": false}` の表・利用側のページの閉じた `details` の中に配置した描く先の要素の 5 通りで、行数は 3 行と 42 行の 2 通り'
         notes: 42 行の表は画面より高い
