@@ -66,3 +66,6 @@ scope_out:
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: タグを打つ際に release の作業で PR ごとの行として記載するため
     plan: none
+  - item: Chromium で、閉じている間と違う高さで開いた表の集計の行がずれる不具合
+    reason: 原因が、閉じた `details` の中でアニメーションを付けない規則で、外側の表の規則が内側の表に適用される不具合とは別のため
+    plan: '#1075'
