@@ -28,6 +28,7 @@ import {
   toPublicState,
   toTableOptions,
 } from "./mdmark-table.logic.ts";
+import { captureCellFocus } from "./mdmark-table-cells.interact.ts";
 import {
   attachTablesSteps,
   captureTableState,
@@ -493,6 +494,7 @@ export class MdmarkTableElement extends BaseElement {
       return;
     }
     cancelTableEdit({ wrapper });
+    const restoreFocus = captureCellFocus(wrapper);
     const spec = this.#spec();
     const template = document.createElement("template");
     template.innerHTML = renderPlainTable(this.#tableOptions({ spec }));
@@ -503,6 +505,7 @@ export class MdmarkTableElement extends BaseElement {
       beforeMeasure: () => {
         applyCellRenderers({ wrapper, spec });
       },
+      restoreFocus,
     });
   }
 

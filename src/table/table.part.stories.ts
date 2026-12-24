@@ -1274,6 +1274,18 @@ export const CellEditable: Story = {
   args: { ...pressableArgs, editable: "[2]" },
 };
 
+export const CellFocusable: Story = {
+  name: "CellFocusable",
+  parameters: { server: { id: "table" } },
+  args: {
+    ...pressableArgs,
+    pressable: undefined,
+    editable: "[1,2]",
+    lockedRows: "[2]",
+    focusCell: '{"row":1,"column":2}',
+  },
+};
+
 export const CellEditing: Story = {
   name: "CellEditing",
   parameters: { server: { id: "table" } },

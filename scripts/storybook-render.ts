@@ -1052,6 +1052,9 @@ const isTableOptions = objectOf({
     rowKeys: orUndefined(arrayOf(isString)),
     pressable: orUndefined(isBoolean),
     focusRow: orUndefined(isNumber),
+    focusCell: orUndefined(
+      objectOf({ required: { row: isNumber, column: isNumber } }),
+    ),
     editable: orUndefined(isNumbers),
     editing: orUndefined(
       objectOf({
