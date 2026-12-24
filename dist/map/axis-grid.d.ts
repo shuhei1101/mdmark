@@ -135,5 +135,10 @@ export declare const axisGridItemOf: ({ grid, key, }: {
     grid: AxisGrid;
     key: string;
 }) => AxisGridFound;
+/** Git グラフのブランチの線の上にある commit を、記載順に返却する（merge と cherry-pick でそのブランチへ入った commit は含めない）。図に描かないブランチは空 */
+export declare const gitBranchCommits: ({ grid, branch, }: {
+    grid: AxisGrid;
+    branch: string;
+}) => AxisGridItem[];
 /** Git グラフの commit の丸の下に出す文字（cherry-pick は元の ID、ほかは `id:`、無ければ `msg:`。どれも無ければ空） */
 export declare const gitCaptionOf: (item: AxisGridItem) => string;

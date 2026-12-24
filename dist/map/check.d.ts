@@ -18,6 +18,8 @@ export type MermaidIds = {
     tables: Set<string>;
     /** マインドマップと軸と格子の配置の図の、ID を持たない 2 つ以上の項目が使う表示する文字（と 2 つ以上の section が使う名前） */
     ambiguous: ReadonlySet<string>;
+    /** commit を持たず、図に描かない Git グラフのブランチ名（同じ文字の commit があるものを除く） */
+    emptyBranches: Set<string>;
     /** 軸と格子の配置の図の読み取り結果 */
     grid?: AxisGrid;
     /** Mermaid の読み取りの項目（範囲の開きのマーカーからの行） */

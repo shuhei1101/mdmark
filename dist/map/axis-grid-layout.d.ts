@@ -102,9 +102,11 @@ type LayoutOptions = {
     selected: AxisGridSelection | undefined;
     /** 描いて測った、ボタンの下に配置する見出しの、section の `stateKey` ごとの行の数 */
     titleLines?: Readonly<Record<string, 1 | 2>> | undefined;
+    /** Git グラフのブランチ名ごとの、補足の `layout` の `color` の色の名前（無いブランチは順で割り当てる） */
+    branchColors?: Readonly<Record<string, string>> | undefined;
 };
 /** ジャーニーの人の記載順の色の名前 */
 export declare const JOURNEY_ACTOR_COLORS: readonly ["blue", "orange", "green"];
 /** 種類ごとに、日付の軸・記載順の軸・`columns` の格子に項目を配置する */
-export declare const layoutAxisGrid: ({ grid, entered, collapsed, today, selected, titleLines, }: LayoutOptions) => AxisGridLayout;
+export declare const layoutAxisGrid: ({ grid, entered, collapsed, today, selected, titleLines, branchColors, }: LayoutOptions) => AxisGridLayout;
 export {};

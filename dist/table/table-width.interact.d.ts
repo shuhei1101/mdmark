@@ -1,6 +1,10 @@
 import { type LayoutSteps } from "../shared/layout-steps.logic.ts";
 /** 列の幅を決めるときに測る本文の行の数の上限。表の先頭から数える */
 export declare const MEASURE_ROWS = 200;
+/** はみ出す表で、表のメニューのボタンのためにスクロールする要素の右に取る場所の幅（px）。`src/index.css` の `[data-menu-space]` の規則の幅と合わせる */
+export declare const TABLE_MENU_SPACE = 32;
+/** 表のメニューのボタンの場所を取っている表の囲みに付ける属性 */
+export declare const MENU_SPACE_ATTRIBUTE = "data-menu-space";
 /** 表示している列 1 つを測った結果 */
 export type ColumnMeasure = {
     /** 元の列の位置 */
@@ -26,9 +30,14 @@ export declare const cellOfColumn: ({ row, column, }: {
     column: number;
 }) => HTMLTableCellElement | undefined;
 /** 表示している列ごとに、最も長い行の幅と最も長い半角の単語の幅と見出しの中身が収まる幅を測って返却する */
-export declare const measureColumns: ({ table, headCells, }: {
+export declare const measureColumns: ({ table, headCells, menuPadding, }: {
     table: HTMLTableElement;
     headCells: HTMLTableCellElement[];
+    /** 表のメニューのボタンの余白を付けた列の位置と、増えた余白の幅（px）。見出しの幅に含めない */
+    menuPadding?: {
+        column: number;
+        width: number;
+    } | undefined;
 }) => LayoutSteps<ColumnMeasure[]>;
 /** 列の幅を自動で決める処理の引数 */
 export type AutoColumnWidthsOptions = {
@@ -46,6 +55,10 @@ export type AutoColumnWidthsOptions = {
     onApply?: () => LayoutSteps<void>;
     /** 列の幅を決めた（決め直した）後だけ、`onApply` の後に呼ぶ */
     onDecided?: () => LayoutSteps<void>;
+    /** 表のメニューのボタンを持つ表の、最も右の見えている列の元の位置（ボタンの無い表は省くか `undefined`） */
+    menuColumn?: () => number | undefined;
+    /** 表のメニューのボタンの場所の有無を変えない間（つまみのドラッグ中）か */
+    menuSpaceFixed?: () => boolean;
 };
 /** 列の幅を自動で決める処理の操作 */
 export type AutoColumnWidths = {

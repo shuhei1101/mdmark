@@ -560,11 +560,18 @@ export type MapAxisGridArgs = {
     selected: AxisGridSelection | undefined;
     /** ブロック図で 2 つ目に選んだブロックか入れ子のブロック（2 つの選択はその 2 つと間の線を残す） */
     pair?: string | undefined;
+    /** 案内か再生で強調する項目と、Git グラフの案内で強調するブランチ名 */
     focus: {
         nodes: string[];
+        branches?: string[] | undefined;
     } | undefined;
     notes: Record<string, string>;
     annotations: Record<string, DiagramAnnotation[]>;
+    /** Git グラフのブランチ名ごとの説明と注記（commit の `stateKey` と同じ文字のブランチ名があるため、`notes`・`annotations` と分ける） */
+    branches?: Record<string, {
+        note: string | undefined;
+        annotations: DiagramAnnotation[];
+    }> | undefined;
     hints?: boolean | undefined;
     id: string;
     terms?: Record<string, string> | undefined;
@@ -577,7 +584,7 @@ export type AxisGridText = {
     key: string;
 };
 /** 部品『mapの軸と格子の配置の図』の HTML。項目・枠・軸・線・中へ入ったときの道筋を描く */
-export declare const renderMapAxisGrid: ({ grid, terms, id, layout, filled, colors, collapsed, entered, selected, pair, focus, notes, annotations, hints, truncated, }: MapAxisGridArgs) => MapPart;
+export declare const renderMapAxisGrid: ({ grid, terms, id, layout, filled, colors, collapsed, entered, selected, pair, focus, notes, annotations, branches, hints, truncated, }: MapAxisGridArgs) => MapPart;
 /** ジャーニーの人の凡例のボタン（図の枠の凡例の行に入れる `li`） */
 export declare const renderMapAxisGridLegend: ({ grid, selected, }: {
     grid: AxisGrid;

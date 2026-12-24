@@ -10,6 +10,8 @@ export type BandStep = {
     wires: string[];
     /** その手順で中へ入るグループ */
     enter: string | undefined;
+    /** 強調する Git グラフのブランチ名（ほかの図の手順は持たない） */
+    branches?: string[] | undefined;
 };
 /** attachBand の戻り値 */
 export type BandHandle = {

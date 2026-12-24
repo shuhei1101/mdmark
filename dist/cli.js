@@ -66864,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.1+develop.8ba79ec";
+  return "v0.17.1+develop.ba172eb";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -79680,6 +79680,7 @@ var sortedIndexes = ({
   title,
   rowCount,
   overflow,
+  menuSpace,
   pinned,
   unpinned,
   pinMode,
@@ -79771,6 +79772,7 @@ var sortedIndexes = ({
         title,
         rowCount,
         overflow,
+        menuSpace,
         pinned,
         unpinned,
         pinMode,
@@ -79891,6 +79893,10 @@ var menuStateOf = ({
     raw: raw === true
   };
 };
+var hasTableMenu = (options) => {
+  const { counting, settings, totaling, copying, raw } = menuStateOf(options);
+  return counting || settings || totaling || copying || raw;
+};
 var MENU_ICONS = {
   idle: "ellipsis",
   copied: "check",
@@ -79935,30 +79941,10 @@ var renderTableMenu = ({
   shownTotals,
   raw: rawOption
 }) => {
-  const state = menuStateOf({
-    openMenu,
-    openTotals,
-    openCopy,
-    copyState: copyStateOption,
-    id,
-    narrowHidden,
-    features,
-    labels,
-    shown,
-    total,
-    hiddenColumns,
-    openColumns,
-    order,
-    groups,
-    groupLabels,
-    pinned,
-    dragging,
-    totals,
-    shownTotals,
-    raw: rawOption
-  });
-  const { counting, settings, totaling, copying, raw } = state;
-  if (!(counting || settings || totaling || copying || raw)) {
+  const menuFeatures = { features, totals, shownTotals, raw: rawOption };
+  const state = menuStateOf(menuFeatures);
+  const { counting, settings } = state;
+  if (!hasTableMenu(menuFeatures)) {
     return { button: "", menus: "" };
   }
   const expanded = [openMenu, openTotals, openCopy].some(
@@ -80383,8 +80369,8 @@ var renderTableBody = ({
   const context = bodyContextOf({ options, id });
   const { columns, rows, hidden } = context;
   const menuParts = (shown) => renderTableMenu(tableMenuOptionsOf({ context, shown }));
-  if (menuParts(rows.length).button !== "") {
-    context.menuSpace = lastShownColumn({
+  if (menuParts(rows.length).button !== "" && !takesMenuSpace(options)) {
+    context.menuColumn = lastShownColumn({
       order: options.order ?? columns.map((...[, index]) => index),
       hidden: /* @__PURE__ */ new Set([...hidden, ...context.narrowHidden])
     });
@@ -80636,7 +80622,7 @@ var renderHeadCell = ({
     'class="mdmark-col-resize is-dragging"'
   ) : header;
   return {
-    html: `<th${cellClass({ context, column: index, extra: context.menuSpace === index ? ["mdmark-th-menu-space"] : [] })}${columnKeyAttribute({ options, column: index })}${headWidthStyle({ context, index })}${sorted}${hiddenAttribute({ context, column: index })}>${resizedHeader}</th>`,
+    html: `<th${cellClass({ context, column: index, extra: context.menuColumn === index ? ["mdmark-th-menu-space"] : [] })}${columnKeyAttribute({ options, column: index })}${headWidthStyle({ context, index })}${sorted}${hiddenAttribute({ context, column: index })}>${resizedHeader}</th>`,
     drawer: tools.drawer
   };
 };
@@ -81124,11 +81110,12 @@ var renderTreeTable = ({
     hiddenColumns: [],
     openMenu: options.openMenu ?? false
   });
-  const spacedHead = button === "" ? head : head.replace(
+  const reserved = button !== "" && takesMenuSpace(options);
+  const spacedHead = button === "" || reserved ? head : head.replace(
     /<th>(?![\s\S]*<th>)/,
     '<th class="mdmark-th-menu-space">'
   );
-  const table2 = `<div class="mdmark-table" data-kind="${options.kind ?? "default"}" data-features="${options.features.join(" ")}" data-tree="${String(tree)}"><div class="mdmark-table-scroll"><table tabindex="0" aria-label="\u8868"><thead><tr>${spacedHead}</tr></thead><tbody>${body}</tbody></table></div>${button}${menus}</div>`;
+  const table2 = `<div class="mdmark-table" data-kind="${options.kind ?? "default"}" data-features="${options.features.join(" ")}" data-tree="${String(tree)}"${reserved ? " data-menu-space" : ""}><div class="mdmark-table-scroll"><table tabindex="0" aria-label="\u8868"><thead><tr>${spacedHead}</tr></thead><tbody>${body}</tbody></table></div>${button}${menus}</div>`;
   const example = options.example;
   if (!example) {
     return table2;
@@ -81151,6 +81138,7 @@ var treeContextOf = ({
   rowCount,
   sort,
   overflow,
+  menuSpace,
   pinned,
   unpinned,
   pinMode,
@@ -81239,6 +81227,7 @@ var treeContextOf = ({
       rowCount,
       sort,
       overflow,
+      menuSpace,
       pinned,
       unpinned,
       pinMode,
@@ -81523,6 +81512,7 @@ var renderTable = ({
   rowCount,
   sort,
   overflow,
+  menuSpace,
   pinned,
   unpinned,
   pinMode,
@@ -81606,6 +81596,7 @@ var renderTable = ({
         rowCount,
         sort,
         overflow,
+        menuSpace,
         pinned,
         unpinned,
         pinMode,
@@ -81676,7 +81667,7 @@ var renderTable = ({
     });
   }
   const kind = kindOption ?? "default";
-  const attributes = `${featureAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${columnAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}`;
+  const attributes = `${featureAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${columnAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}`;
   const inner = wrapCollapse({
     options: {
       tree,
@@ -81692,6 +81683,7 @@ var renderTable = ({
       rowCount,
       sort,
       overflow,
+      menuSpace,
       pinned,
       unpinned,
       pinMode,
@@ -81772,6 +81764,7 @@ var renderTable = ({
       rowCount,
       sort,
       overflow,
+      menuSpace,
       pinned,
       unpinned,
       pinMode,
@@ -81858,6 +81851,7 @@ var renderTable = ({
       rowCount,
       sort,
       overflow,
+      menuSpace,
       pinned,
       unpinned,
       pinMode,
@@ -81956,6 +81950,21 @@ var sortOrderAttribute = ({
   );
   return entries.length ? ` data-sort-order="${escapeHtml2(JSON.stringify(Object.fromEntries(entries)))}"` : "";
 };
+var takesMenuSpace = ({
+  menuSpace,
+  overflow
+}) => menuSpace ?? overflow ?? false;
+var menuSpaceAttribute = ({
+  features,
+  totals,
+  rawCsv,
+  menuSpace,
+  overflow
+}) => takesMenuSpace({ menuSpace, overflow }) && hasTableMenu({
+  features,
+  totals: totals?.map((total) => total.calc),
+  raw: rawCsv !== void 0
+}) ? " data-menu-space" : "";
 var featureAttributes = ({
   features,
   filters: filtersOption,
@@ -81971,6 +81980,7 @@ var featureAttributes = ({
   rowCount,
   sort,
   overflow,
+  menuSpace,
   pinned,
   unpinned,
   pinMode,
@@ -82064,6 +82074,7 @@ var featureAttributes = ({
         rowCount,
         sort,
         overflow,
+        menuSpace,
         pinned,
         unpinned,
         pinMode,
@@ -82130,7 +82141,7 @@ var featureAttributes = ({
         arrayValues
       }).map((total) => `${String(total.column)}:${total.calc}`)
     }
-  )}${pin}${unpin}${sortOrderAttribute({ features, filters: filtersOption, hide: hideOption, pin: pinOption, unpin: unpinOption, arrayColumns, kind, columns, rows, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, id, highlight, rowColors, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayValues })}`;
+  )}${pin}${unpin}${sortOrderAttribute({ features, filters: filtersOption, hide: hideOption, pin: pinOption, unpin: unpinOption, arrayColumns, kind, columns, rows, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, id, highlight, rowColors, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayValues })}${menuSpaceAttribute({ features, totals, rawCsv, menuSpace, overflow })}`;
 };
 var columnAttributes = ({
   widthRanges,
@@ -82176,6 +82187,7 @@ var tableContent = ({
   rowCount,
   sort,
   overflow,
+  menuSpace,
   pinned,
   unpinned,
   pinMode,
@@ -82259,6 +82271,7 @@ var tableContent = ({
       rowCount,
       sort,
       overflow,
+      menuSpace,
       pinned,
       unpinned,
       pinMode,
@@ -82327,7 +82340,7 @@ var tableContent = ({
       arrayValues
     },
     id: id ?? "mdmark-table"
-  })}${pagerHtml}` : `<div class="mdmark-table-scroll">${body}</div>${addRowArea({ body, id, kind, features, columns, rows, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${pagerHtml}`;
+  })}${pagerHtml}` : `<div class="mdmark-table-scroll">${body}</div>${addRowArea({ body, id, kind, features, columns, rows, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide: hide2, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, highlight, rowColors, pin, unpin, widths, resizing, wide, check: check2, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${pagerHtml}`;
 };
 var wrapCollapse = ({
   options,
@@ -98295,6 +98308,30 @@ var parseAxisGrid = ({
   });
   return { ...finish({ kind, state, firstWord }), styles };
 };
+var axisGridItemOf = ({
+  grid,
+  key
+}) => {
+  const byId = grid.items.find((item) => item.id === key);
+  if (byId) return { kind: "item", item: byId };
+  if (grid.ambiguous.has(key)) return { kind: "ambiguous" };
+  const byLabel = grid.items.find(
+    (item) => item.id === void 0 && item.key === key && item.label !== ""
+  );
+  if (byLabel) return { kind: "item", item: byLabel };
+  const byOrder = grid.kind === "gitGraph" ? grid.items.find((item) => `c${String(item.order)}` === key) : void 0;
+  if (byOrder) return { kind: "item", item: byOrder };
+  const section = grid.sections.find((entry) => entry.key === key);
+  if (section) return { kind: "section", section };
+  if (grid.branches.includes(key)) return { kind: "branch", branch: key };
+  return { kind: "missing" };
+};
+var gitBranchCommits = ({
+  grid,
+  branch
+}) => grid.items.filter(
+  (item) => item.detail.kind === "gitGraph" && item.detail.branch === branch
+);
 
 // src/map/layout.ts
 var MAP_LAYOUT = {
@@ -101382,6 +101419,7 @@ var emptyMermaidIds = (problems) => ({
   classes: /* @__PURE__ */ new Set(),
   tables: /* @__PURE__ */ new Set(),
   ambiguous: /* @__PURE__ */ new Set(),
+  emptyBranches: /* @__PURE__ */ new Set(),
   problems,
   linkProblems: []
 });
@@ -101547,7 +101585,11 @@ var axisGridIds = ({
     if (kind === "gitGraph") found.ids.add(`c${String(item.order)}`);
   }
   for (const section of grid.sections) found.ids.add(section.key);
-  for (const branch of grid.branches) found.ids.add(branch);
+  for (const branch of grid.branches) {
+    found.ids.add(branch);
+    if (axisGridItemOf({ grid, key: branch }).kind === "branch" && gitBranchCommits({ grid, branch }).length === 0)
+      found.emptyBranches.add(branch);
+  }
   found.ambiguous = grid.ambiguous;
   found.grid = grid;
   return found;
@@ -101660,7 +101702,12 @@ var checkLayout = (context) => {
     }
   }
 };
-var COLOR_LAYOUT_KEYS = /* @__PURE__ */ new Set(["color", "collapsed"]);
+var WHOLE_KIND_NAMES = {
+  mindmap: "\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7",
+  gitGraph: "Git \u30B0\u30E9\u30D5"
+};
+var COLOR_LAYOUT_KEYS = ["color", "collapsed"];
+var GIT_LAYOUT_KEYS = ["color"];
 var COLOR_LAYOUT_KIND_NAMES = {
   mindmap: "\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7",
   gantt: "\u30AC\u30F3\u30C8\u30C1\u30E3\u30FC\u30C8",
@@ -101672,15 +101719,41 @@ var COLOR_LAYOUT_KIND_NAMES = {
 var colorLayoutProblems = ({
   context,
   name
-}) => Object.entries(context.data.layout).flatMap(
-  ([id, entry]) => Object.entries(entry).filter(
-    ([key, value]) => value !== void 0 && !COLOR_LAYOUT_KEYS.has(key)
-  ).map(([key]) => ({
-    kind: "map_invalid_value",
-    line: context.lineOf(`layout.${id}.${key}`),
-    message: `\u88DC\u8DB3\u306E \`layout.${id}.${key}\` \u306F${name}\u306B\u306F\u9069\u7528\u3057\u307E\u305B\u3093\u3002${name}\u306E \`layout\` \u306F \`color\` \u3068 \`collapsed\` \u3060\u3051\u3092\u9069\u7528\u3057\u307E\u3059\u3002\u4E26\u3073\u9806\u306F Mermaid \u306E\u884C\u306E\u9806\u3067\u5909\u3048\u3066\u304F\u3060\u3055\u3044\u3002`
-  }))
-);
+}) => {
+  const applied = context.kind === "gitGraph" ? GIT_LAYOUT_KEYS : COLOR_LAYOUT_KEYS;
+  const keys = applied.map((key) => `\`${key}\``).join(" \u3068 ");
+  return Object.entries(context.data.layout).flatMap(
+    ([id, entry]) => Object.entries(entry).filter(([key, value]) => value !== void 0 && !applied.includes(key)).map(([key]) => ({
+      kind: "map_invalid_value",
+      line: context.lineOf(`layout.${id}.${key}`),
+      message: `\u88DC\u8DB3\u306E \`layout.${id}.${key}\` \u306F${name}\u306B\u306F\u9069\u7528\u3057\u307E\u305B\u3093\u3002${name}\u306E \`layout\` \u306F ${keys} \u3060\u3051\u3092\u9069\u7528\u3057\u307E\u3059\u3002${key === "collapsed" ? "`collapsed` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : "\u4E26\u3073\u9806\u306F Mermaid \u306E\u884C\u306E\u9806\u3067\u5909\u3048\u3066\u304F\u3060\u3055\u3044\u3002"}`
+    }))
+  );
+};
+var focusProblems = ({
+  context,
+  focus
+}) => {
+  if (focus === void 0) return [];
+  const { found, kind } = context;
+  const where = "\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u306E `focus`";
+  if (kind === "gitGraph")
+    return [
+      {
+        kind: "map_invalid_value",
+        message: `${where} \u306F Git \u30B0\u30E9\u30D5\u306B\u306F\u9069\u7528\u3057\u307E\u305B\u3093\u3002Git \u30B0\u30E9\u30D5\u306F\u4E2D\u3078\u5165\u3089\u305A\u306B\u5168\u4F53\u306E\u56F3\u3092\u63CF\u304D\u307E\u3059\u3002\`focus\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      }
+    ];
+  if (found.ambiguous.has(focus))
+    return [ambiguousProblem({ found, ref: { where, key: focus } })];
+  if (found.ids.has(focus)) return [];
+  return [
+    {
+      kind: "map_unknown_ref",
+      message: `${where} \u304C\u6307\u3059 \`${focus}\` \u304C Mermaid \u306B\u3042\u308A\u307E\u305B\u3093\u3002${REF_HINTS[kind]}\u5168\u4F53\u306E\u56F3\u304B\u3089\u59CB\u3081\u308B\u5834\u5408\u306F\u3001\`focus\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+    }
+  ];
+};
 var colorLayoutKindProblems = ({
   context,
   focus
@@ -101689,15 +101762,7 @@ var colorLayoutKindProblems = ({
   if (name === void 0) return [];
   return [
     ...colorLayoutProblems({ context, name }),
-    ...focus !== void 0 && context.found.ambiguous.has(focus) ? [
-      ambiguousProblem({
-        found: context.found,
-        ref: {
-          where: "\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u306E `focus`",
-          key: focus
-        }
-      })
-    ] : []
+    ...focusProblems({ context, focus })
   ];
 };
 var ambiguousHint = ({
@@ -101830,6 +101895,12 @@ var collectMapProblems = ({
           }
         })
       );
+    } else if (id !== void 0 && found.emptyBranches.has(id)) {
+      problems.push({
+        kind: "map_invalid_value",
+        line: lineOf(path),
+        message: `\u88DC\u8DB3\u306E \`${path}\` \u304C\u6307\u3059\u30D6\u30E9\u30F3\u30C1 \`${id}\` \u306F commit \u3092\u6301\u305F\u306A\u3044\u305F\u3081\u3001\u56F3\u306B\u63CF\u304B\u308C\u307E\u305B\u3093\u3002\u30D6\u30E9\u30F3\u30C1\u306B commit \u3092\u8A18\u8F09\u3059\u308B\u304B\u3001\u30AD\u30FC\u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      });
     } else if (id !== void 0 && !found.ids.has(id)) {
       problems.push({
         kind: "map_unknown_ref",
@@ -101859,13 +101930,14 @@ var collectMapProblems = ({
       ref({ path: `walkthroughs[${String(index)}].nodes`, id });
     for (const id of step2.edges ?? [])
       ref({ path: `walkthroughs[${String(index)}].edges`, id });
-    if (kind !== "mindmap")
+    const name = WHOLE_KIND_NAMES[kind];
+    if (name === void 0)
       ref({ path: `walkthroughs[${String(index)}].enter`, id: step2.enter });
     else if (step2.enter !== void 0)
       problems.push({
         kind: "map_invalid_value",
         line: lineOf(`walkthroughs[${String(index)}].enter`),
-        message: `\u88DC\u8DB3\u306E \`walkthroughs[${String(index)}].enter\` \u306F\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\u306B\u306F\u9069\u7528\u3057\u307E\u305B\u3093\u3002\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\u306F\u4E2D\u3078\u5165\u3089\u305A\u306B\u5168\u4F53\u306E\u56F3\u306E\u307E\u307E\u6848\u5185\u3057\u307E\u3059\u3002\u624B\u9806\u304B\u3089 \`enter\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        message: `\u88DC\u8DB3\u306E \`walkthroughs[${String(index)}].enter\` \u306F${name}\u306B\u306F\u9069\u7528\u3057\u307E\u305B\u3093\u3002${name}\u306F\u4E2D\u3078\u5165\u3089\u305A\u306B\u5168\u4F53\u306E\u56F3\u306E\u307E\u307E\u6848\u5185\u3057\u307E\u3059\u3002\u624B\u9806\u304B\u3089 \`enter\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
       });
   });
   problems.push(...changeProblems(context));
