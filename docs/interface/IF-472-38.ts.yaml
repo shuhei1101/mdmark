@@ -716,6 +716,42 @@ flows:
         item: scenarios[正常シナリオ（文書ごとに図の状態を分ける）]
         type: references
         when: フロー「正常系（文書ごとに図の状態を分ける）」を変えるときに、シナリオ『まとめたHTMLで文書を行き来する』の「正常シナリオ（文書ごとに図の状態を分ける）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（狭い幅で長いタイトルの文書を開く）
+    summary: 帯のタイトルを 1 行で省略し、文書の一覧のパネルで全文を参照できる
+    setup:
+      - name: 長いタイトルの文書を持つフォルダ
+        description: 正常系の文書群で、索引の `README.md` の `title` を 100 文字の日本語にしたもの
+      - name: Mock
+        description: 差し替える依存は無い。まとめた HTML は Playwright の Chromium で、幅 390px の画面で file:// で開く
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        participant H as まとめた HTML
+        W->>C: mdmark build
+        C->>H: 3 つの文書を埋めた HTML を書き込む
+        C-->>W: 書き出した・終了コード 0
+        W->>H: 幅 390px で開く
+        H-->>W: 帯に、1 行で省略したタイトルを出す
+        W->>H: 文書の一覧を開くボタンを押す
+        H-->>W: パネルの一覧に、折り返したタイトルの全文を出す
+      ```
+
+      <!-- /map -->
+    expected:
+      - 帯のタイトルの文字列が 100 文字のタイトルと一致する
+      - 帯のタイトルが 1 行の高さで、中身の幅（`scrollWidth`）が表示する幅（`clientWidth`）を超え、`text-overflow` の計算値が `ellipsis`
+      - 文書の一覧を開くボタンの全体が画面の幅に収まり、ページが横にスクロールしない
+      - パネルの一覧の `README.md` の行が、タイトルの全文を 2 行以上に折り返して出し、行の中身が横にはみ出さない
+    test: test_normal_when_long_title_in_narrow_bar
+    refs:
+      - to: SCR-472-3
+        item: elements[帯のタイトル]
+        type: references
+        when: フロー「正常系（狭い幅で長いタイトルの文書を開く）」を変える場合に、画面設計『まとめたHTML』の要素「帯のタイトル」の長い値の扱いに一致するかを確認する。
 lead: 文書の作成者が設定の `build` で決めた文書を、参照・被参照・用語のツールチップが有効になり、文書を行き来できる 1 枚の HTML にまとめる。埋めるものと外へ要求しないことはインターフェース定義『文書をHTMLに書き出す』と同じ。
 idempotent: true
 side_effects: '`build.out` に HTML を書き込む（既にあれば上書きする）。文書が指す動画・音声を、`build.out` の隣の `_files/` のフォルダへコピーする。文書が使用する外部ライブラリの URL の先を読み込む。書き出した HTML を開いたページでは、`history.scrollRestoration` を `manual` にし、履歴の項目ごとのスクロール位置と、文書ごとの部品の状態（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）を sessionStorage に記載する'
