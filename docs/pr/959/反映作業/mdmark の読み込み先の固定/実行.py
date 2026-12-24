@@ -1,4 +1,4 @@
-"""配布先のリポジトリの mdmark の参照を最新のタグのバージョンへ書き換え、mdmark-version.ini を作る。"""
+"""配布先のリポジトリの mdmark の参照を追従するバージョンへ書き換え、mdmark-version.ini を作る。"""
 
 import sys
 
@@ -7,20 +7,22 @@ sys.dont_write_bytecode = True
 from common import (  # noqa: E402
     MAX_CHANGED_FILES,
     PACKAGE,
-    latest_version,
+    ensure_not_older,
     plan,
     published,
     target_root,
+    target_version,
     unified_diff,
 )
 
 
 def main(argv: list[str]) -> int:
     """前提確認・計画・適用の順に読み込み先を固定する。"""
-    # 前提確認: 対象のリポジトリ・バージョン・npm の公開
+    # 前提確認: 対象のリポジトリ・追従するバージョン（配布先の準拠バージョンより前でないこと）・npm の公開
     try:
         root, dry_run = target_root(argv)
-        version = latest_version()
+        version = target_version(allow_latest=dry_run)
+        ensure_not_older(root, version)
         is_published = published(version)
     except (ValueError, RuntimeError) as error:
         print("前提確認: failed")
@@ -30,7 +32,8 @@ def main(argv: list[str]) -> int:
         print("前提確認: failed")
         print(f"npm の registry に {PACKAGE} {version} がありません（{version} の公開を待つ）")
         return 1
-    print(f"前提確認: ok（{root}・v{version}）")
+    print(f"前提確認: ok（{root}）")
+    print(f"対象のバージョン: ok（v{version}）")
 
     # 計画: 書き換えるファイルと差分
     try:

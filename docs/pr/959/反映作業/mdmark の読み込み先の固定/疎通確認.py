@@ -1,14 +1,21 @@
-"""mdmark の読み込み先の固定の前に、対象のリポジトリ・mdmark のタグ・npm の registry を読み取りで確認する。"""
+"""mdmark の読み込み先の固定の前に、対象のリポジトリ・追従するバージョン・mdmark のタグ・npm の registry を読み取りで確認する。"""
 
 import sys
 
 sys.dont_write_bytecode = True
 
-from common import REGISTRY, latest_version, published, target_root  # noqa: E402
+from common import (  # noqa: E402
+    MDMARK_REPO,
+    REGISTRY,
+    published,
+    tag_exists,
+    target_root,
+    target_version,
+)
 
 
 def main(argv: list[str]) -> int:
-    """対象のリポジトリ・mdmark のタグ・npm の公開を確認する。"""
+    """対象のリポジトリ・追従するバージョン・mdmark のタグ・npm の公開を確認する。"""
     # 対象のリポジトリ
     try:
         root, _ = target_root(argv)
@@ -17,14 +24,26 @@ def main(argv: list[str]) -> int:
         print(error)
         return 1
     print(f"対象のリポジトリ: ok（{root}）")
-    # mdmark のバージョンのタグ
+    # 追従するバージョン
     try:
-        version = latest_version()
+        version = target_version(allow_latest=False)
+    except RuntimeError as error:
+        print("対象のバージョン: failed")
+        print(error)
+        return 1
+    print(f"対象のバージョン: ok（v{version}）")
+    # そのバージョンのタグが mdmark のリポジトリにあるか（書き換え後の参照に、タグを指す URL を含む）
+    try:
+        has_tag = tag_exists(version)
     except RuntimeError as error:
         print("mdmark のタグ: failed")
         print(error)
         return 1
-    print(f"mdmark のタグ: ok（v{version}）")
+    if not has_tag:
+        print("mdmark のタグ: failed")
+        print(f"{MDMARK_REPO} にタグ v{version} がありません")
+        return 1
+    print("mdmark のタグ: ok")
     # そのバージョンが npm で公開されているか
     try:
         is_published = published(version)

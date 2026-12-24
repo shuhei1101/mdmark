@@ -1,10 +1,10 @@
-"""配布先のリポジトリの書き換えの対象の mdmark の参照が全て最新のタグのバージョンを指し、mdmark-version.ini がそのタグかを確認する。"""
+"""配布先のリポジトリの書き換えの対象の mdmark の参照が全て追従するバージョンを指し、mdmark-version.ini がそのタグかを確認する。"""
 
 import sys
 
 sys.dont_write_bytecode = True
 
-from common import COMPLIANCE_FILE, latest_version, pinned, remaining, target_root  # noqa: E402
+from common import COMPLIANCE_FILE, pinned, remaining, target_root, target_version  # noqa: E402
 
 
 def main(argv: list[str]) -> int:
@@ -16,11 +16,12 @@ def main(argv: list[str]) -> int:
         print(error)
         return 1
     try:
-        version = latest_version()
+        version = target_version(allow_latest=False)
     except RuntimeError as error:
-        print("mdmark のタグ: failed")
+        print("対象のバージョン: failed")
         print(error)
         return 1
+    print(f"対象のバージョン: ok（v{version}）")
     failed = False
     # 準拠バージョンのファイル
     ini = root / COMPLIANCE_FILE
