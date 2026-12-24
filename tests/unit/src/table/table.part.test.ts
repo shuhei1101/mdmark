@@ -2482,7 +2482,7 @@ test("test_render_table_when_focus_cell", async () => {
   const cases = [
     { focusCell: { row: 1, column: 2 } },
     {},
-    { hiddenColumns: [1] },
+    { hiddenColumns: [1], features: ["sort", "columns"] },
   ];
   // 実行
   const htmls = cases.map((extra) => renderTable(focusCellArgs(extra)));

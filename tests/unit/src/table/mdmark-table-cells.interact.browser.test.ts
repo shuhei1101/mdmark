@@ -81,11 +81,18 @@ const createWideTable = (
     editable: [0, 1, 2, 3, 4, 5, 6],
     features: ["sort", "pin"],
     pinned: [0],
+    overflow: true,
   });
   table.root.style.width = `${String(width)}px`;
   for (const cell of table.root.querySelectorAll<HTMLElement>("th, td")) {
     cell.style.minWidth = "150px";
     cell.style.boxSizing = "border-box";
+  }
+  // 留める位置は、表の操作を付ける処理が測って入れる
+  for (const cell of table.root.querySelectorAll<HTMLElement>(
+    ".is-pinned-col",
+  )) {
+    cell.style.left = "0px";
   }
   const scroller = defined(
     table.root.querySelector<HTMLElement>(".mdmark-table-scroll"),
@@ -187,7 +194,7 @@ test("test_keep_focus_cell_when_none", async () => {
   cellAt({ row: 0, column: 2 }).focus();
   // 実行
   for (const row of [0, 1, 2]) {
-    cellAt({ row, column: 2 }).hidden = true;
+    cellAt({ row, column: 2 }).classList.add("is-narrow-hidden");
   }
   keepFocusCell(wrapper);
   // 検証

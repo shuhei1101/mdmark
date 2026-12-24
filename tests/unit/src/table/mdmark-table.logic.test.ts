@@ -1,6 +1,9 @@
 import { expect, test } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
-import type { MdmarkTableRow } from "../../../../src/table/mdmark-table.logic.ts";
+import type {
+  MdmarkTableFeatures,
+  MdmarkTableRow,
+} from "../../../../src/table/mdmark-table.logic.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { valueAt } from "../../../value-at.ts";
 
@@ -282,7 +285,7 @@ test("test_to_table_options_when_feature_removed", async () => {
 test("test_to_table_options_when_rowpress", async () => {
   // 準備
   const { toTableOptions } = await loadLogic();
-  const cases = [
+  const cases: Array<MdmarkTableFeatures | undefined> = [
     undefined,
     { rowpress: {} },
     { rowpress: { enabled: true } },
@@ -294,7 +297,7 @@ test("test_to_table_options_when_rowpress", async () => {
       spec: {
         columns: columns(),
         rows: rows(),
-        ...(features === undefined ? {} : { features }),
+        features,
       },
     }),
   );
