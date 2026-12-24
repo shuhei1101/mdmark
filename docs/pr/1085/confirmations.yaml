@@ -1,0 +1,6 @@
+confirmations:
+  - topic: iPad の実機で、動画と音声の多い文書の重さを計測するか
+    decision: '案 A: iPad で計測する（推奨案）47 回の計測の結果を全て受信した'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5047867465
