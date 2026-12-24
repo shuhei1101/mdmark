@@ -6296,6 +6296,7 @@ test("test_attach_tables_steps_when_failed", async () => {
         observe: () => {
           throw error;
         },
+        unobserve: vi.fn(),
         disconnect: vi.fn(),
       };
     }),
