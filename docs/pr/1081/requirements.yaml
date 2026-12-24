@@ -1,0 +1,66 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: 表の操作は変わらない。幅の変更と再表示の後の処理の順を変えるため、列の幅・ピン止め・横スクロール・見出し行と集計の行の固定の回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: run_only
+    detail: アプリの画面で表を描く流れは変わらない。狭い幅で隠す列の判定の進め方を変えるため、回帰を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 一覧を探して編集する流れは変わらない。同じ表の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描く流れは変わらない。同じ表の処理を使用するため、本文の差し替えと片付けの回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-21.yaml
+    impact: run_only
+    detail: セクションの開閉は変わらない。閉じたセクションの中の表を再び表示するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 印刷の結果は変わらない。印刷の前後で表の幅が変わるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: run_only
+    detail: 見出しへ移る流れは変わらない。移動先を見出し行に隠さない余白の回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-74.yaml
+    impact: run_only
+    detail: 表形式のビューの絞り込みは変わらない。同じ表の処理を使用するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-80.yaml
+    impact: run_only
+    detail: コメントの箇所へ移る流れは変わらない。移動先を見出し行と集計の行に隠さない余白の回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: 部品をアプリの画面に描く流れは変わらない。ビューの表形式が同じ表の処理を使用するため、回帰を確認する
+    depends_on: []
+docs:
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に `npm run docs:reference` で再生成する（差分がある場合）
+    status: todo
+scope_out:
+  - item: 閉じた折りたたみと閉じたセクションの中の表で、レイアウトの計算の回数を表の数に比例させないこと
+    reason: ブラウザが折りたたみ・セクションごとにレイアウトを計算するため、処理をまとめても回数が表の数に比例する（MOD-472-228 の記載）。1 つの表あたりの回数を今より増やさないことは、要件に含める
+    plan: none
+  - item: 表のほかの部品（図・タブ・ビュー・動画など）の `ResizeObserver` を共有し、大きさの変化の処理をまとめること
+    reason: 要望の対象は表。ほかの部品で、大きさの変化が画面を停止させる報告と計測の結果が無い
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none
