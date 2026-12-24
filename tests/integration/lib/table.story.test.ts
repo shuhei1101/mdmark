@@ -3948,6 +3948,60 @@ test("test_cell_editable", async () => {
   }
 });
 
+// 行を押せない表は、Tab で届く本文のセルが 2 行目の担当の 1 つのみで、フォーカスすると内側に枠を出し、編集できない行と行自体は押せる見た目を持たない（CellFocusable）
+test("test_cell_focusable", async () => {
+  // 準備・実行
+  const page = await open({ id: "cell-focusable" });
+  const table = page.locator("#storybook-root .mdmark-table table");
+  const cells = table.locator("tbody tr[data-key] > td");
+  // 検証: 表の役割と、行とセルの属性
+  await expect(table.getAttribute("role")).resolves.toBe("grid");
+  await expect(
+    table.locator("tbody tr:is([tabindex], .mdmark-row-pressable)").count(),
+  ).resolves.toBe(0);
+  const states = await cells.evaluateAll((items) =>
+    items.map((cell) => ({
+      place: `${cell.closest("tr")?.getAttribute("data-key") ?? ""} ${cell.getAttribute("data-label") ?? ""}`,
+      editable: cell.classList.contains("mdmark-cell-editable"),
+      tabindex: cell.getAttribute("tabindex"),
+      readonly: cell.getAttribute("aria-readonly"),
+      cursor: getComputedStyle(cell).cursor,
+    })),
+  );
+  expect(states).toHaveLength(16);
+  for (const { place, editable, tabindex, readonly, cursor } of states) {
+    const [row, label] = place.split(" ");
+    const expected = row !== "R3" && (label === "状態" || label === "担当");
+    expect(editable, place).toBe(expected);
+    expect(readonly, place).toBe(expected ? null : "true");
+    expect(tabindex, place).toBe(
+      expected ? (place === "R2 担当" ? "0" : "-1") : null,
+    );
+    expect(cursor, place).not.toBe("pointer");
+  }
+  // 実行: キーボードで 2 行目の担当のセルへ移る
+  const cell = table.locator('tbody td[tabindex="0"]');
+  const focused = () => cell.evaluate((el) => el === document.activeElement);
+  for (let count = 0; count < 20 && !(await focused()); count += 1)
+    await page.keyboard.press("Tab");
+  // 検証
+  await expect(focused()).resolves.toBe(true);
+  const outline = await cell.evaluate((el) => {
+    const { outlineStyle, outlineWidth, outlineOffset, outlineColor } =
+      getComputedStyle(el);
+    return { outlineStyle, outlineWidth, outlineOffset, outlineColor };
+  });
+  expect(outline).toEqual({
+    outlineStyle: "solid",
+    outlineWidth: "2px",
+    outlineOffset: "-2px",
+    outlineColor: await resolveColor({
+      page,
+      expression: "var(--mdmark-color-link)",
+    }),
+  });
+});
+
 // 編集中の 2 行目の担当のセルのみが、今の値の入力欄と操作の案内になる（CellEditing）
 test("test_cell_editing", async () => {
   // 準備・実行

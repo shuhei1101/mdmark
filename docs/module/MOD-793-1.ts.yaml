@@ -92,7 +92,7 @@ data_models:
     usecase: 表をカスタム要素で描く
     role: 公開の型
     summary: '`features`。`Partial<Record<MdmarkTableFeatureName, { enabled?: boolean }>> & { add?: MdmarkTableAddFeature }`'
-    description: '`MdmarkTableFeatureName` は `"sort" | "pin" | "filter" | "resize" | "count" | "columns" | "reorder" | "add"`。値は `{ enabled?: boolean }` で、`enabled` が `false` の機能を種類 `data` の既定の機能から削除し、省くか `true` なら追加する（表のマーカーの設定の `features.{機能}.enabled` と同じ）'
+    description: '`MdmarkTableFeatureName` は `"sort" | "pin" | "filter" | "resize" | "count" | "columns" | "reorder" | "add" | "rowpress"`。`rowpress` は表の部品の機能ではなく、`enabled` が `false` の場合のみ行を押せない表にする指定。ほかの値は `{ enabled?: boolean }` で、`enabled` が `false` の機能を種類 `data` の既定の機能から削除し、省くか `true` なら追加する（表のマーカーの設定の `features.{機能}.enabled` と同じ）'
   - name: TableSpecIssue
     title: 指定の誤り
     container: src/table/mdmark-table.logic.ts
@@ -195,7 +195,7 @@ constants:
     title: 受け付ける機能
     container: src/table/mdmark-table.logic.ts
     summary: '`features` のキーの一覧'
-    value: '["sort", "pin", "filter", "resize", "count", "columns", "reorder", "add"]'
+    value: '["sort", "pin", "filter", "resize", "count", "columns", "reorder", "add", "rowpress"]'
   - name: EMPTY_ROW_KEY_MESSAGE
     title: 空の行のキーの文言
     container: src/table/mdmark-table.logic.ts
@@ -345,6 +345,12 @@ functions:
         condition: '`rowProcessing` を省いた指定で、`state` の列の `multiValue` が `"true"` と `true`'
         mock: なし
         expected: '`"true"` は `path` が `columns[1].multiValue`、`true` は `undefined`'
+      - name: test_check_table_spec_when_rowpress
+        case: 異常
+        summary: rowpress を受け付け、真偽値でない enabled を誤りにする
+        condition: '`features` が `{ rowpress: { enabled: false } }`・`{ rowpress: {} }`・`{ rowpress: { enabled: "false" } }`・`{ rowpress: false }`'
+        mock: なし
+        expected: 前の 2 つは `undefined`。後の 2 つは `path` が `features.rowpress.enabled`・`features.rowpress`
     refs:
       - to: IF-793-1
         item: exceptions
@@ -367,11 +373,11 @@ functions:
       type: TableOptions
       description: 表の部品の引数
     process: |-
-      1. `kind` を `data` にし、`features` を種類 `data` の既定（`sort`・`pin`・`filter`・`resize`）に、`spec.features` の `enabled` が `false` でないキー（`add` を除く）を加え、`enabled` が `false` のキーを削除した並びにする。`pinned` の列があれば `pin`、`filter` の列があれば `filter`、`hidden` の列があれば `columns` を加える
+      1. `kind` を `data` にし、`features` を種類 `data` の既定（`sort`・`pin`・`filter`・`resize`）に、`spec.features` の `enabled` が `false` でないキー（`add`・`rowpress` を除く）を加え、`enabled` が `false` のキーを削除した並びにする。`pinned` の列があれば `pin`、`filter` の列があれば `filter`、`hidden` の列があれば `columns` を加える
       2. `columns` を列名をエスケープした HTML、`columnKeys` を `columns[].key`、`rows` を `cellHtml` の HTML、`rowKeys` を `rows[].key` にする。値が文字列の配列の行を 1 つでも持つ列の位置を `arrayColumns` に入れ、`arrayValues` を行ごとに `arrayColumns` の列の位置をキーにしたその行の値の配列（値が配列でない行は、空でなければ値を文字にした 1 要素の配列、`null`・空の文字は空の配列）にする
       2-2. `rowClasses` を `rows[].className`（無ければ空の文字）、`cellClasses` を `rows[].cellClassNames` の列のキーを列の位置にした `{ row, column, className }`（無い列のキーは除く）、`lockedRows` を `rows[].editable` が `false` の行の位置にする
       3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` を指定したときはそのキーの列だけ、指定しないときは列の定義の `pinned` の列。空の配列ならどの列も留めない）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`kind` が `select` の列は `filter.options` があれば `filters` の `options` に入れ、`text`・`date` の列は入れない。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める。`features` に `sort` があるときは、`sortable` が `false` の列を `noSort` に加える（重なりを除き、列の位置の順）。`features` に `sort` があるときは、`sortOrder` を持つ列の組を列の位置をキーにして `sortOrder` に入れる（`noSort` の列は `renderTable` が除く。空ならキーを持たない）。`narrowHide` を `hideMaxWidth` の列の `{ column, maxWidth }`、`valignTop` を `verticalAlign` が `top` の列の位置にする（どちらも空ならキーを持たない）。`state.sort` が `sortable` が `false` の列を指すときは、その列に並べ替えのボタンが無いため `restoreTableState` が並べ替えず、読み取る `state` の `sort` は `null` になる
-      4. `pressable` を `true`、`addRow` を `spec.features.add` がオブジェクトかで入れる
+      4. `pressable` を `spec.features.rowpress` の `enabled` が `false` でないか、`addRow` を `spec.features.add` がオブジェクトかで入れる
       4-2. `rowProcessing` が `app` の表は、`filters` の `type` を省いた列を `filter.options` があれば `select`、無ければ `text` にし、`arrayColumns` を `multiValue` が `true` の列の位置のみにし、`sortOrder` を写さない。`element` の表の `arrayColumns` は、2 の配列の値の行を持つ列に `multiValue` が `true` の列を加える
       5. `pageSize` があれば `pager` を `{ page: 1, pageSize, total: rows.length }`（`app` の表は `total` を `totalRows`）にする（描いた直後は絞り込みが無いため、`rows.length` が絞り込みを適用した後の行の数になる。絞り込み・今のページは `attachTables` と `restoreTableState` が適用し、`total` を書き換える）。`rows` には区切る前の全ての行を入れる
     unit_tests:
@@ -441,6 +447,12 @@ functions:
         condition: '`rowProcessing` を省き、`tags` を `multiValue: true` と `filter: { options: [...] }` にして、どの行も `tags` に文字列を持つ指定'
         mock: なし
         expected: '`arrayColumns` に `tags` の位置がある（絞り込みのドロワーに「どれかを含む」「全てを含む」が出る）'
+      - name: test_to_table_options_when_rowpress
+        case: 正常
+        summary: rowpress の enabled が false の場合のみ行を押せなくし、表の部品の機能の名前に含めない
+        condition: '`features` が無し・`{ rowpress: {} }`・`{ rowpress: { enabled: true } }`・`{ rowpress: { enabled: false } }`'
+        mock: なし
+        expected: '`pressable` が順に `true`・`true`・`true`・`false`。どれも `features` に `rowpress` を含まない'
     callees:
       - MOD-472-313#functions[escapeHtml]
     refs:
@@ -452,6 +464,10 @@ functions:
         item: constraints[表の状態]
         type: requires
         when: 関数 `toTableOptions` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「表の状態」を守っているかを確認する。
+      - to: IF-793-1
+        item: constraints[行を押せない表]
+        type: requires
+        when: 関数 `toTableOptions` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行を押せない表」を守っているかを確認する。
   - name: cellText
     title: 値を文字にする
     container: src/table/mdmark-table.logic.ts
@@ -701,6 +717,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `isRowPressable`（内部の関数） | 押せる・pressable・enabled・機能 | `featuresOf`（内部の関数） | 別に新規作成する。候補は表の部品の機能の名前の並びを返却し、行の押下は機能の名前に含めない |
     | `MdmarkTableAddFeature` | add・機能・features | `MdmarkTableFeatures` の値 `{ enabled?: boolean }` | 既存を広げる。`features.add` の値の型だけを `enabled` に `keyTitle`・`validateKey` を加えた型にする |
     | `MdmarkTableRowProcessing`（型。`dist/index.d.ts` から公開しない） | 処理・担当・element・app | 無し | 別に新規作成する。`element`・`app` の値の組を、要素のプロパティと `toTableOptions`・`attachTables` の引数で共通に使用する |
     | `MdmarkTableValidateKey` | validate・検査・関数の型 | `MdmarkTableColumn` の `render` | 別に新規作成する。引数と戻り値が違う |

@@ -2029,6 +2029,25 @@ states:
         value: '[{"column":0,"width":428},{"column":1,"width":98}]'
     notes:
       定義: ストーリーは幅 560px の置き場所で描く。`autoWidths` の合計は、場所の 32px と表の左右の枠線 2px を除いた 526px
+  - name: CellFocusable
+    description: 行を押せない表で、状態と担当の列を編集できる。2 行目の担当のセルがフォーカスの対象で、フォーカスすると内側に枠線が出る。編集できない 3 行目のセルと、行には、押せる見た目もフォーカスも無い
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[["設計","未着手","佐藤","2026-11-20"],["列の幅を広げる","進行中","鈴木","2026-11-22"],["列の並べ替えを使用する","進行中","佐藤","2026-11-18"],["ピン止めを使用する","完了","田中","2026-11-15"]]'
+      - name: rowKeys
+        value: '["R1","R2","R3","R4"]'
+      - name: editable
+        value: '[1,2]'
+      - name: lockedRows
+        value: '[2]'
+      - name: focusCell
+        value: '{"row":1,"column":2}'
 lead: Markdown の表を囲み、多段の見出し・行見出し・縦に結合したセルを描き、種類と `+機能`・`-機能` で決定した並べ替え・ピン止め・絞り込みのボタンと、絞り込みのドロワーを付ける。見出し行は面の色で分け、どの種類の表も、表がスクロールする場所（ページか、表を囲む縦にスクロールする区画）に残っている間はスクロールしてもその上端に留め、集計の行をその下端に留める。列ごとに中身の量から折り返すかと列の幅を決め、全ての列の最小の幅が収まらない表は表の中で横にスクロールさせる。
 args:
   - name: kind
@@ -2338,8 +2357,8 @@ args:
     type: array
     required: false
     default: '`[]`'
-    enabled_when: '`pressable` が `true` のとき'
-    description: 編集できる列の位置。その列の `td` に `mdmark-cell-editable` を付けて、文字に `--mdmark-color-muted` の破線の下線を引き、ポインターを乗せたセルの面を `--mdmark-color-surface`・ポインターを文字の形状にする（要素は整数）
+    enabled_when: '`rowKeys` を指定したとき'
+    description: 編集できる列の位置。その列の `td` に `mdmark-cell-editable` を付けて、文字に `--mdmark-color-muted` の破線の下線を引き、ポインターを乗せたセルの面を `--mdmark-color-surface`・ポインターを文字の形状にする（要素は整数）。`pressable` が `true` でない表では、`table` を `role="grid"` にし、編集できるセルに `tabindex`、本文のほかのセルに `aria-readonly="true"` を付ける
   - name: editing
     type: object
     required: false
@@ -2480,6 +2499,12 @@ args:
     default: '`overflow` と同じ値'
     enabled_when: '`features` に `count`・`columns`・`reorder`・`total`・`copy` のどれかを含むか、`rawCsv` を指定したとき'
     description: 表のメニューのボタンの場所を、スクロールする要素の右に取っているか。`true` なら場所を取ってボタンを配置し、最も右の見えている列の見出しのセルにボタンの余白を付けない。`false` なら余白を付け、ボタンを見出し行に重ねる。`mount` が、場所を取る前の幅で決める（補足「表のメニューのボタンの場所」）
+  - name: focusCell
+    type: object
+    required: false
+    default: なし（表示している最初の編集できるセル）
+    enabled_when: '`pressable` が `true` でなく、`editable` を指定したとき'
+    description: '`tabindex="0"` にする編集できるセル（`{ row, column }`。`row` は本文の行の位置、`column` は `editable` の列の位置）。ほかの編集できるセルは `tabindex="-1"` にする。フォーカスがある間は、セルに `--mdmark-color-link` の 2px の内側の枠線を出す'
 events:
   - name: 並べ替える
     when: 列の見出しのボタンを押す
@@ -2554,17 +2579,17 @@ events:
     value: 移った先の行の位置
     description: '`<mdmark-table>` が表示している行の間で `tabindex="0"` の行を移し、フォーカスを移す'
   - name: セルの編集を始める
-    when: '`editable` の列のセルを押すか、`pressable` の表の行で F2 を押す（行の中の最初の `editable` の列のセル）'
+    when: '`editable` の列のセルを押すか、`pressable` の表の行で F2 を押す（行の中の最初の `editable` の列のセル）。`pressable` でない表では、フォーカスを持つ編集できるセルで Enter・F2 を押す'
     value: 行の `data-key` と列の位置
     description: '`<mdmark-table>` が `editing` を入れて入力欄にフォーカスを移す。行を押すイベントは発火しない。ほかのセルを編集しているときは、そのセルを確定してから始める'
   - name: セルの編集を確定する
     when: 入力欄で Enter を押すか、入力欄の外へフォーカスが移る
     value: 行の `data-key`・列の位置・入力欄の文字
-    description: '`<mdmark-table>` が `editing` を解除し、値が変わったときだけ `mdmark-cell-edit` を送信する'
+    description: '`<mdmark-table>` が `editing` を解除し、値が変わったときだけ `mdmark-cell-edit` を送信する。Enter で確定した場合は、`pressable` の表では行へ、`pressable` でない表では編集したセルへフォーカスを戻す。入力欄の外へフォーカスが移って確定した場合は戻さない'
   - name: セルの編集を取り消す
     when: 入力欄で Esc を押す
     value: なし
-    description: '`<mdmark-table>` が `editing` を解除してセルを前の値に戻し、行へフォーカスを戻す'
+    description: '`<mdmark-table>` が `editing` を解除してセルを前の値に戻し、`pressable` の表では行へ、`pressable` でない表では編集したセルへフォーカスを戻す'
   - name: 行を追加する
     when: '`行追加` のボタンを押す'
     value: なし
@@ -2593,6 +2618,10 @@ events:
     when: '`aria-disabled="true"` でない前へ・次へを押すか、フォーカスして Enter・Space を押す。`aria-disabled="true"` のボタンでは発火しない'
     value: 押したボタンの `data-action`（`prev`・`next`）
     description: '`<mdmark-table>` が今のページを 1 つ前・後ろへ変えて今のページの行で描き直し、`mdmark-table-state` を送信する。フォーカスは押したボタンに残す'
+  - name: セルのフォーカスを移す
+    when: '`pressable` でない表の編集できるセルで、↑・↓・←・→・Home・End・Ctrl+Home・Ctrl+End を押す'
+    value: 移った先のセルの行と列の位置
+    description: '`<mdmark-table>` が表示している編集できるセルの間で `tabindex="0"` のセルを移し、フォーカスを移す'
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
@@ -2655,6 +2684,7 @@ accessibility:
     - 狭い幅で隠した列のテーブル設定の目のアイコンは `disabled` で、`「{列名}」は幅が狭いため隠れています` をスクリーンリーダー向けの名前に持ち、理由をパネルの案内に出す。利用者が隠した列の目のアイコン（押せる `eye-off`）とは、`disabled` と名前で見分けられる
     - ページの操作は `role="group"`・`aria-label="表のページ"` で、前へ・次へは表の幅が狭くアイコンだけのときも画面に出さない文字で `前へ`・`次へ` を名前に持つ。移れないボタンは `disabled` にせず `aria-disabled="true"` にしてタブの順に残し、破線の枠線でも示して色だけに頼らない。`{今} / {全}` は `aria-hidden` にして、画面に出さない `{全} ページ中 {今} ページ目` で伝え、件数と範囲は `aria-live="polite"` でページを移ったことを伝える。押せる幅は 32px 四方以上
     - はみ出す表の表のメニューのボタンは、フォーカスの枠線をボタンの内側に出し、スクロールする要素に隠れないようにする
+    - 行を押せない表の編集できるセルは、`role="grid"` の表の中でタブの順に 1 つのみ入り（roving tabindex）、矢印キー・Home・End で編集できるセルの間を移る。フォーカスしたセルは 2px の枠線で示し、面の色のみに頼らない。編集できないセルは `aria-readonly="true"` で伝える
 refs:
   - to: IF-472-34
     type: references
@@ -2664,7 +2694,7 @@ refs:
     when: インターフェース定義『文書を描く』の「表の操作」・「列の幅」・「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
   - to: IF-793-1
     type: references
-    when: インターフェース定義『表をカスタム要素で描く』の「行ごとの指定」・「行のキーの入力」・「配列の値の列」・「入力欄の列の幅の見積もり」・「どの幅でも応答する」を変えるときに、この部品の外観と挙動を突き合わせる。
+    when: インターフェース定義『表をカスタム要素で描く』の「行ごとの指定」・「行のキーの入力」・「配列の値の列」・「入力欄の列の幅の見積もり」・「どの幅でも応答する」・「行を押せない表のセルのキー操作」・「行を押せない表の支援技術への役割」を変えるときに、この部品の外観と挙動を突き合わせる。
   - to: IF-797-1
     item: constraints[選択中の項目]
     type: references
@@ -2771,6 +2801,7 @@ notes:
     | 行の追加の入力行（`addInput`） | 入力行・入力欄・編集・add | セルの編集の入力欄（`editing`）・行追加のボタン（`addRow`） | 別に新規作成する。`editing` はセル 1 つの入力欄で、行のキーと複数の列の入力欄・誤りの文言を持たない。`addRow` のボタンは使用し、開いている間は出さない |
     | 行とセルの class（`rowClasses`・`cellClasses`） | class・className・行の色 | 行の色（`rowColors`） | 別に新規作成する。`rowColors` は色のプリセットの名前を適用する記法の指定で、利用側の CSS の class を付ける意味ではない |
     | 編集できない行（`lockedRows`） | 編集・editable・readonly | 編集できる列（`editable`） | 既存を広げる。`editable` の列の中で行ごとに除く指定で、編集できるセルという同じ知識 |
+    | フォーカスの対象のセル（`focusCell`）と状態 `CellFocusable` | フォーカス・focus・tabindex・roving・grid | フォーカスの対象の行（`focusRow`）・編集しているセル（`editing`）・状態 `RowPressable`・`CellEditable` | 別に新規作成する。`focusRow` は行を押せる表の行の位置で、編集できるセルの行と列の位置を表さない。`editing` は入力欄を出しているセルで、フォーカスのみを持つセルを表さない。枠線の外観は `RowPressable` の行と同じ値を使用する |
     | 配列の値の絞り込みの方法（`filters[].match`） | 絞り込み・match・filter | 絞り込み（`filters`・`filterValues`） | 既存を広げる。`select` の絞り込みの値の合わせ方で、同じ知識 |
     | 狭い幅で隠す列（`narrowHide`・`narrowHidden`） | 隠す・hide・hidden・幅・narrow | 既定で隠す列（`hide`）・今隠している列（`hiddenColumns`） | 別に新規作成する。`hide`・`hiddenColumns` は読者がテーブル設定で切り替え、表の状態に入る列の表示で、幅で決まり表の状態に入らない狭い幅の隠し方とは意味が違う |
     | 値ごとの並べ替えの順（`sortOrder`・`data-sort-order`） | 並べ替え・順・order・sort | 並べた列と向き（`sort`）・候補の並び（`filters[].options`） | 別に新規作成する。`sort` は今並べている列と向きで、`filters[].options` は絞り込みの候補の並び。列の値どうしの比べ方を決める知識は別 |
@@ -2788,6 +2819,7 @@ notes:
   留まる部品の重なり: |-
     本文の行のピン止めした列のセル（`tbody :is(th, td).is-pinned-col`）は `z-index: 1` を持ち、横にスクロールして後ろへ回った列のセルと、その中の位置を持つ要素（用語の下線 `.mdmark-term-wrap` など）より手前に描く。
     見出し行・集計の行のピン止めした列のセル（`z-index: 2`）、ページのスクロールで留めた見出し行・集計の行（`z-index: 3`・`4`）、ツールチップを開いたセル（`z-index: 10`）より奥にする。
+    行の詳細の中の表の見出し行・集計の行・表のメニューのボタンは、外側の表の見出し行・集計の行・表のメニューのボタンより手前、外側の表のツールチップを開いたセルより奥に描く。
   行内のコードの折り返し: '`mount` が表を描いたときに、最大の文字数を超える行内のコードを折り返す位置で区切り、区切った部分をそれぞれ `span.mdmark-code-wrap-part`（`white-space: nowrap`）で包んで、部分の間に `<wbr>` を配置する（`<code class="mdmark-code-wrap"><span class="mdmark-code-wrap-part">…</span><wbr><span class="mdmark-code-wrap-part">…</span></code>`）。`code.mdmark-code-wrap` は `white-space: normal` にし、`overflow-wrap`・`word-break` は既定のままにする。列の幅の最も長い半角の単語の幅は、最も長い部分の幅で測る。`render` は区切らない'
   ページの操作: |-
     `pager` の表は、表を囲む要素の直下で、横にスクロールする要素と行追加のボタン・行の追加の入力行の後ろに `<div class="mdmark-table-pager" role="group" aria-label="表のページ" data-page="{今}" data-page-size="{1 ページの行数}"><p class="mdmark-table-pager-range" aria-live="polite">{全} 件中 {先頭}〜{末尾} 件</p><div class="mdmark-table-pager-nav"><button class="mdmark-table-pager-button" type="button" data-action="prev" aria-disabled="{1 ページ目なら true}">{chevron-left}<span class="mdmark-table-pager-label">前へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">前へ</span></button><span class="mdmark-table-pager-page"><span aria-hidden="true">{今} / {全}</span><span class="mdmark-visually-hidden">{全} ページ中 {今} ページ目</span></span><button class="mdmark-table-pager-button" type="button" data-action="next" aria-disabled="{最後のページなら true}"><span class="mdmark-table-pager-label">次へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">次へ</span>{chevron-right}</button></div></div>` を配置する（0 行のときは範囲を `0 件`）。数は 3 桁ごとに `,` で区切る。ランドマーク（`nav`）にはしない（1 つのページに表が複数並ぶため）。

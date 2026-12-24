@@ -365,6 +365,12 @@ files:
     related:
       - to: MOD-793-2
         type: implements
+  - path: table/mdmark-table-cells.interact.ts
+    description: モジュール構成『ライブラリ本体 / 表』のうち「行を押せない `<mdmark-table>` の編集できるセルのフォーカス・キーの移動先・画面に出すスクロール」を受け持ち、行を押せない表のキー操作を変える際に参照する。
+    tags: [topic:dom, topic:イベント, topic:表, topic:フォーカス]
+    related:
+      - to: MOD-1074-1
+        type: implements
   - path: table/mdmark-table.element.ts
     description: モジュール構成『ライブラリ本体 / 表』のうち「カスタム要素 `<mdmark-table>` のプロパティ・描画・描き直し・イベントの送信・登録」を受け持ち、`<mdmark-table>` の振る舞いを変える際に参照する。
     tags: [topic:dom, topic:イベント, topic:表, topic:api]

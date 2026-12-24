@@ -1,6 +1,17 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { unchecked } from "../../../unchecked.ts";
-import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+import {
+  addStyles,
+  createRootFromHtml,
+  removeRoots,
+} from "../../helpers/dom.ts";
+import {
+  addOutsideButton,
+  createUnpressableTable,
+  focusableCells,
+  removeOutsideButtons,
+  tabUntil,
+} from "../../helpers/unpressable-table.ts";
 
 /** 表のカスタム要素の行とセルの操作を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadRows = () => import("../../../../src/table/mdmark-table.interact.ts");
@@ -13,7 +24,9 @@ afterEach(() => {
   for (const detach of detachers.splice(0)) {
     detach();
   }
+  removeOutsideButtons();
   removeRoots();
+  window.scrollTo(0, 0);
 });
 
 /** 3 行の表（担当の列を編集できる・行追加のボタンを持つ）を描いた要素と、その中の表の囲み */
@@ -957,4 +970,242 @@ test("test_cancel_table_edit", async () => {
   expect(cell.classList.contains("mdmark-cell-editing")).toBe(false);
   expect(focused).toBe(row);
   expect(handlers.onCellEdit).not.toHaveBeenCalled();
+});
+
+/** 押して開いた入力欄 */
+const inputIn = (cell: HTMLElement): HTMLInputElement => {
+  const input = cell.querySelector("input");
+  if (!input) {
+    throw new Error("入力欄がありません");
+  }
+  return input;
+};
+
+/** 次の描画の更新を 2 回待つ */
+const nextFrames = async (): Promise<void> => {
+  for (let frame = 0; frame < 2; frame += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+};
+
+// 行を押せない表では、セルを押しても行の押下を通知しない（正常系）
+test("test_attach_table_rows_when_unpressable", async () => {
+  // 準備
+  const { attachTableRows } = await loadRows();
+  const { root, wrapper, cellAt } = createUnpressableTable();
+  const handlers = createHandlers();
+  // 実行
+  detachers.push(attachTableRows({ wrapper, handlers }));
+  const attached = focusableCells(root);
+  cellAt({ row: 1, column: 0 }).click();
+  const idle = root.querySelector("td input");
+  cellAt({ row: 1, column: 2 }).click();
+  // 検証
+  expect(attached).toEqual(["R1-2"]);
+  expect(root.querySelectorAll("tbody tr[tabindex]")).toHaveLength(0);
+  expect(handlers.onRowClick).not.toHaveBeenCalled();
+  expect(idle).toBeNull();
+  expect(cellAt({ row: 1, column: 2 }).querySelector("input")).not.toBeNull();
+  expect(focusableCells(root)).toEqual(["R2-2"]);
+});
+
+// 行を押せない表のセルを矢印キーで移り、Enter・F2 で編集を始め、確定と取り消しの後は編集したセルへ戻す（正常系）
+test("test_attach_table_rows_when_cell_keyboard", async () => {
+  // 準備
+  const { attachTableRows } = await loadRows();
+  const { root, wrapper, cellAt } = createUnpressableTable({
+    editable: [1, 2],
+  });
+  const handlers = createHandlers();
+  detachers.push(attachTableRows({ wrapper, handlers }));
+  const cell = cellAt({ row: 1, column: 2 });
+  cellAt({ row: 0, column: 1 }).focus();
+  // 実行
+  for (const key of ["ArrowDown", "ArrowRight", "Enter"]) {
+    press({ target: document.activeElement ?? root, key });
+  }
+  const input = inputIn(cell);
+  input.value = "田中";
+  press({ target: input, key: "Enter" });
+  const confirmed = [document.activeElement === cell, focusableCells(root)];
+  press({ target: cell, key: "F2" });
+  const second = inputIn(cell);
+  second.value = "高橋";
+  press({ target: second, key: "Escape" });
+  const cancelled = [document.activeElement === cell, focusableCells(root)];
+  // 検証
+  expect(handlers.onCellEdit).toHaveBeenCalledTimes(1);
+  expect(handlers.onCellEdit).toHaveBeenCalledWith(
+    expect.objectContaining({ key: "R2", column: "owner", value: "田中" }),
+  );
+  expect(confirmed).toEqual([true, ["R2-2"]]);
+  expect(cancelled).toEqual([true, ["R2-2"]]);
+  expect(cell.textContent).toBe("田中");
+});
+
+// フォーカスが外れて確定した場合は、編集したセルへ戻さない（正常系）
+test("test_attach_table_rows_when_cell_edit_blurred", async () => {
+  // 準備
+  const { attachTableRows } = await loadRows();
+  const { root, wrapper, cellAt } = createUnpressableTable();
+  const handlers = createHandlers();
+  detachers.push(attachTableRows({ wrapper, handlers }));
+  const button = addOutsideButton({ root, place: "after" });
+  const cell = cellAt({ row: 1, column: 2 });
+  cell.click();
+  inputIn(cell).value = "田中";
+  // 実行
+  button.focus();
+  // 検証
+  expect(handlers.onCellEdit).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(button);
+});
+
+// フォーカスを持つセルが行か列の非表示で隠れると、表示している最初のセルへ移す（正常系）
+test("test_attach_table_rows_when_focus_cell_hidden", async () => {
+  // 準備
+  addStyles();
+  const { attachTableRows } = await loadRows();
+  const { root, wrapper, rowAt, cellAt } = createUnpressableTable({
+    editable: [1, 2],
+  });
+  detachers.push(attachTableRows({ wrapper, handlers: createHandlers() }));
+  cellAt({ row: 0, column: 1 }).focus();
+  // 実行・検証: 行を隠す
+  rowAt(0).hidden = true;
+  await nextFrames();
+  expect(document.activeElement).toBe(cellAt({ row: 1, column: 1 }));
+  expect(focusableCells(root)).toEqual(["R2-1"]);
+  // 実行・検証: 列を隠す
+  for (const row of [0, 1, 2]) {
+    cellAt({ row, column: 1 }).classList.add("is-narrow-hidden");
+  }
+  await nextFrames();
+  expect(document.activeElement).toBe(cellAt({ row: 1, column: 2 }));
+  expect(focusableCells(root)).toEqual(["R2-2"]);
+});
+
+// 行を押せない表の入力欄の名前に、表示している行の番号を入れる（正常系）
+test("test_attach_table_rows_when_unpressable_row_number", async () => {
+  // 準備
+  const { attachTableRows } = await loadRows();
+  const { wrapper, rowAt, cellAt } = createUnpressableTable();
+  detachers.push(attachTableRows({ wrapper, handlers: createHandlers() }));
+  rowAt(0).hidden = true;
+  // 実行
+  const cell = cellAt({ row: 2, column: 2 });
+  cell.click();
+  // 検証
+  expect(inputIn(cell).getAttribute("aria-label")).toBe(
+    "担当（2 行目）を編集する",
+  );
+});
+
+/** 画面より縦に長く、5 行目の担当のセルが Tab の対象の表と、その直前のボタン */
+const createTabTable = async () => {
+  addStyles();
+  const { attachTableRows } = await loadRows();
+  const { attachStickyRows } = await import(
+    "../../../../src/table/table-sticky.interact.ts"
+  );
+  const table = createUnpressableTable({
+    count: 60,
+    focusCell: { row: 4, column: 2 },
+  });
+  detachers.push(
+    attachTableRows({ wrapper: table.wrapper, handlers: createHandlers() }),
+    attachStickyRows(table.root),
+  );
+  const button = addOutsideButton({ root: table.root, place: "before" });
+  await nextFrames();
+  return { ...table, button, cell: table.cellAt({ row: 4, column: 2 }) };
+};
+
+// Tab キーで入ったセルを、留めた見出し行に隠れない位置に出す（正常系）
+test("test_attach_table_rows_when_tab_into_cell", async () => {
+  // 準備
+  const { root, button, cell } = await createTabTable();
+  button.focus();
+  window.scrollBy(0, cell.getBoundingClientRect().top - 5);
+  await nextFrames();
+  const head = root.querySelector("thead th");
+  const bottom = () => head?.getBoundingClientRect().bottom ?? 0;
+  const hidden = cell.getBoundingClientRect().top < bottom();
+  // 実行
+  await tabUntil(cell);
+  await nextFrames();
+  // 検証
+  expect(hidden).toBe(true);
+  expect(document.activeElement).toBe(cell);
+  expect(cell.getBoundingClientRect().top).toBeGreaterThanOrEqual(bottom() - 1);
+});
+
+// キーで操作した後でも、スクリプトで移したフォーカスではスクロールしない（正常系）
+test("test_attach_table_rows_when_focused_by_script", async () => {
+  // 準備
+  const { button, cell } = await createTabTable();
+  button.focus();
+  await tabUntil(cell);
+  window.scrollTo(0, 1200);
+  await nextFrames();
+  const before = window.scrollY;
+  // 実行
+  button.focus({ preventScroll: true });
+  cell.focus({ preventScroll: true });
+  await nextFrames();
+  // 検証
+  expect(before).toBeGreaterThan(600);
+  expect(document.activeElement).toBe(cell);
+  expect(window.scrollY).toBe(before);
+});
+
+// 行を押せない表では、ページを移して行を画面に出し、フォーカスを移さない（正常系）
+test("test_focus_row_by_key_when_unpressable", async () => {
+  // 準備
+  const { attachTableRows, focusRowByKey } = await loadRows();
+  const { attachTables } = await import(
+    "../../../../src/table/table.interact.ts"
+  );
+  const onStateChange = vi.fn();
+  const { root, wrapper } = createUnpressableTable({
+    count: 5,
+    pager: { page: 1, pageSize: 2, total: 5 },
+  });
+  detachers.push(
+    attachTables({ root, options: { onStateChange } }),
+    attachTableRows({ wrapper, handlers: createHandlers() }),
+  );
+  const button = addOutsideButton({ root, place: "after" });
+  button.focus();
+  // 実行
+  const moved = focusRowByKey({ wrapper, key: "R5" });
+  await nextFrames();
+  const missing = focusRowByKey({ wrapper, key: "X" });
+  // 検証
+  expect([moved, missing]).toEqual([true, false]);
+  expect(pagerPage(root)).toBe("3 / 3");
+  expect(focusableCells(root)).toEqual(["R5-2"]);
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(button);
+});
+
+// 行を押せない表では、編集していたセルへフォーカスを移す（正常系）
+test("test_cancel_table_edit_when_unpressable", async () => {
+  // 準備
+  const { attachTableRows, cancelTableEdit } = await loadRows();
+  const { root, wrapper, cellAt } = createUnpressableTable();
+  const handlers = createHandlers();
+  detachers.push(attachTableRows({ wrapper, handlers }));
+  const cell = cellAt({ row: 1, column: 2 });
+  const before = cell.innerHTML;
+  cell.click();
+  inputIn(cell).value += "あ";
+  // 実行
+  const cancelled = cancelTableEdit({ wrapper });
+  // 検証
+  expect(cancelled).toBe(true);
+  expect(cell.innerHTML).toBe(before);
+  expect(handlers.onCellEdit).not.toHaveBeenCalled();
+  expect(document.activeElement).toBe(cell);
+  expect(focusableCells(root)).toEqual(["R2-2"]);
 });

@@ -1552,7 +1552,7 @@ elements:
       - name: closed
         value: マーカーを包むいちばん外側の閉じた要素の種類（閉じたセクションは section・選ばれていないタブは tab・閉じた行の詳細は row）
     position: 描く先の要素 > 本文の列の右の余白の列（右側の目次があるときはその左）
-    description: マーカーのある行の縦の中ほどに配置するボタン。閉じた中のマーカーは、その閉じた要素を開くボタンの行に配置する。上のマーカーと重なるときは重ならない位置まで下げる。描く先の要素の内側の幅が `--mdmark-comment-margin-overlay-below`（既定 48rem）より狭い間は、余白の列に幅を取らず、本文の列の右端の内側に背景を付けて本文の文字に重ねる
+    description: マーカーのある行の縦の中ほどに配置するボタン。同じ行の箇所を 1 つにまとめた場合も、アイコンのみを出して箇所の数を出さない。`.mdmark` の余白が 0 の文書でも、描く先の要素の右へはみ出さない。閉じた中のマーカーは、その閉じた要素を開くボタンの行に配置する。上のマーカーと重なるときは重ならない位置まで下げる。描く先の要素の内側の幅が `--mdmark-comment-margin-overlay-below`（既定 48rem）より狭い間は、余白の列に幅を取らず、本文の列の右端の内側に背景を付けて本文の文字に重ねる
     io: output
     visible_when: '`comments` がオンで `commentStore` を指定し、箇所が見つかったマーカーが 1 つ以上あるとき。印刷では出さない'
     action: 押下・Enter・Space で、マーカーを包む閉じた要素を開き、マーカーまでスクロールして吹き出しを開く
@@ -1566,9 +1566,9 @@ elements:
         type: references
         when: インターフェース定義『文書を描く』の制約「余白のマーカーから移る」を変えるときに、この要素の外観と挙動を突き合わせる。
     label_display: icon_only
-    icon: lucide の `message-square`（同じ行の箇所をまとめたときは数を添える）
-    accessible_name: '{n} 件のコメント'
-    tooltip: '{n} 件のコメント'
+    icon: lucide の `message-square`
+    accessible_name: 'コメント 「{文字}」（2 か所以上をまとめた場合は `コメント {n} 件、「{文字}」`。閉じた中のマーカーは、閉じた要素の種類を括弧で添える）'
+    tooltip: 'スクリーンリーダー向けの名前と同じ'
     confirm: none
   - name: 表のメニューの集計の項目
     id: table-totals-toggle

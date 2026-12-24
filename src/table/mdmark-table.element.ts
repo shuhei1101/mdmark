@@ -29,6 +29,11 @@ import {
   toTableOptions,
 } from "./mdmark-table.logic.ts";
 import {
+  captureCellFocus,
+  focusableCellsOf,
+  setFocusCell,
+} from "./mdmark-table-cells.interact.ts";
+import {
   attachTablesSteps,
   captureTableState,
   currentPageOf,
@@ -438,6 +443,11 @@ export class MdmarkTableElement extends BaseElement {
     detachers.push(attachTablePrint(root));
     if (state) {
       yield* restoreTableStateSteps({ wrapper, state });
+      // 状態を戻すと行と列の並びが変わるため、表示している最初のセルを選び直す
+      const [first] = focusableCellsOf(wrapper);
+      if (first) {
+        setFocusCell({ wrapper, target: first });
+      }
     }
     detachers.push(yield* attachStickyRowsSteps(root));
     this.#renderingState = undefined;
@@ -493,6 +503,7 @@ export class MdmarkTableElement extends BaseElement {
       return;
     }
     cancelTableEdit({ wrapper });
+    const restoreFocus = captureCellFocus(wrapper);
     const spec = this.#spec();
     const template = document.createElement("template");
     template.innerHTML = renderPlainTable(this.#tableOptions({ spec }));
@@ -503,6 +514,7 @@ export class MdmarkTableElement extends BaseElement {
       beforeMeasure: () => {
         applyCellRenderers({ wrapper, spec });
       },
+      restoreFocus,
     });
   }
 

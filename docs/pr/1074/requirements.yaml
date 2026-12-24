@@ -1,0 +1,88 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-80.yaml
+    impact: changed
+    detail: 余白の無い文書でも、余白のマーカーによる横スクロールが出ないことを、狭い幅と広い幅の両方で追加する。同じ行の箇所をまとめた余白のマーカーに、件数の数字を表示しないことも追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: changed
+    detail: 行の詳細の中の表をスクロールしても、見出し行・集計の行・表のメニューのボタンがその表の正しい位置に表示されることを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: 行を押せない表を描き、行の押下が通知されず、編集できるセルをポインターとキーボードで編集する流れを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-21.yaml
+    impact: run_only
+    detail: 行の詳細の開閉が、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: スクロールした後の印刷で、見出し行と集計の行が元の位置に出ることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-54.yaml
+    impact: run_only
+    detail: 余白の列と先頭へ戻るボタンの位置の関係が、今の期待値のまま変わらないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-25.yaml
+    impact: run_only
+    detail: 見出し行を留める位置を変えたテーマの表示を、今の期待値のまま確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描く流れが、今の期待値のまま動くことを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 行を押せる表で、アプリの一覧を探して編集する流れが変わらないことを確認する
+    depends_on: []
+docs:
+  - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
+    new: false
+    change: 行を押せない表にする指定と、その表でのキーボード操作・行へのフォーカスの動作を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T09:14:29.799541+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に `npm run docs:reference` で再生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T09:14:29.799541+00:00'
+  - page: docs/guide/記載する/ビューとコメントを使用する.mark.md
+    change: 同じ行の箇所をまとめた余白のマーカーに、箇所の数を表示しない記載へ変更する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T09:14:29.799541+00:00'
+  - page: docs/guide/用語集.yaml
+    change: 用語『余白のマーカー』の説明から、数を添える記載を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T09:14:29.799541+00:00'
+scope_out:
+  - item: ビュー（`src/views/view.part.ts`）の表を、行を押せない表にする指定
+    reason: 別の要素で、要望に含まれないため
+    plan: none
+  - item: 余白の列の幅（`--mdmark-comment-margin-width`）の既定値の変更
+    reason: 本文の列が狭くなり、公開している CSS 変数の既定値も変わるため。マーカーの配置の基準の変更ではみ出しが解消する
+    plan: none
+  - item: 利用側（gui-support・dev-docs）の表への、行を押せない指定の適用
+    reason: 利用側のリポジトリの変更で、この作業 PR では完結しないため。dev-docs は shuhei1101/dev-docs#531 で扱う
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で PR ごとの行として記載するため
+    plan: none
+  - item: Chromium で、閉じている間と違う高さで開いた表の集計の行がずれる不具合
+    reason: 原因が、閉じた `details` の中でアニメーションを付けない規則で、外側の表の規則が内側の表に適用される不具合とは別のため
+    plan: '#1075'
+  - item: 行を押せる表で、↑ キーや `focusRow(key)` で移った行が、留めた見出し行の後ろに隠れる不具合
+    reason: 規約『キーボード操作』の「フォーカス中の要素を、固定ヘッダー・トースト・サイドパネルで隠さない」から外れるが、指定しない表の振る舞いを変えない要望に含まれないため
+    plan: '#1078'

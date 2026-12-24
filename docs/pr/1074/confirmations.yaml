@@ -1,0 +1,13 @@
+confirmations:
+  - topic: コメントのマーカーを、本文の右へはみ出させない配置
+    decision: 件数の数字を表示せず、全て同じアイコンのみのマーカーにする（案 A・B のどちらでもない、ユーザーの指示）
+    decided_by: reply
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/1074#discussion_r5042451705
+  - topic: 2 桁の件数が折り返す表示の修正を、この作業 PR に含めるか
+    decision: 件数の数字を表示しないため、折り返しの修正は不要（案 A・B のどちらでもない、ユーザーの指示）
+    decided_by: reply
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/1074#discussion_r5042453054

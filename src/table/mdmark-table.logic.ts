@@ -76,7 +76,7 @@ export type MdmarkTableRow = {
   cellClassNames?: Record<string, string>;
 };
 
-/** 受け付ける機能 */
+/** 受け付ける機能（`add`・`rowpress` は表の部品の機能に含めず、行の追加のボタンと行を押せるかの指定に変換する） */
 export const TABLE_ELEMENT_FEATURES = [
   "sort",
   "pin",
@@ -86,6 +86,7 @@ export const TABLE_ELEMENT_FEATURES = [
   "columns",
   "reorder",
   "add",
+  "rowpress",
 ] as const;
 
 /** 機能の名前 */
@@ -1087,6 +1088,10 @@ const positionsOf = ({
 }): number[] =>
   columns.flatMap((...[column, index]) => (match(column) ? [index] : []));
 
+/** 行を押せる表か（`features.rowpress` の `enabled` が `false` の表のみ押せない） */
+const isRowPressable = ({ features }: TableSpec): boolean =>
+  features?.rowpress?.enabled !== false;
+
 /** 付ける機能の並び（`pinned` は戻す状態のピン止めする列のキー） */
 const featuresOf = ({
   spec,
@@ -1106,7 +1111,10 @@ const featuresOf = ({
       .map(([name]) => name),
   );
   const added = requested
-    .filter(([name, value]) => name !== "add" && value?.enabled !== false)
+    .filter(
+      ([name, value]) =>
+        name !== "add" && name !== "rowpress" && value?.enabled !== false,
+    )
     .map(([name]) => name);
   const implied = [
     ...(columns.some((column) => column.pinned) || (pinned?.length ?? 0) > 0
@@ -1344,7 +1352,7 @@ export const toTableOptions = ({
       columns,
       match: (column) => column.editable === true,
     }).filter((index) => !arrayColumns.includes(index)),
-    pressable: true,
+    pressable: isRowPressable(spec),
     addRow:
       spec.features?.add !== undefined && spec.features.add.enabled !== false,
     ...(arrayColumns.length > 0 ? { arrayColumns } : {}),

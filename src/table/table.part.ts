@@ -235,6 +235,8 @@ export type TableOptions = {
   pressable?: boolean | undefined;
   /** `tabindex="0"` にする本文の行の位置（既定は先頭の行） */
   focusRow?: number | undefined;
+  /** 行を押せない表で `tabindex="0"` にする編集できるセル（既定は表示している最初の編集できるセル） */
+  focusCell?: { row: number; column: number } | undefined;
   /** 編集できる列の位置 */
   editable?: number[] | undefined;
   /** 編集しているセル（ストーリーで使用する） */
@@ -692,6 +694,7 @@ const sortedIndexes = ({
   rowKeys,
   pressable,
   focusRow,
+  focusCell,
   editable,
   editing,
   addRow,
@@ -785,6 +788,7 @@ const sortedIndexes = ({
             rowKeys,
             pressable,
             focusRow,
+            focusCell,
             editable,
             editing,
             addRow,
@@ -1740,6 +1744,8 @@ type BodyContext = PinState &
     mergeColumns: number[];
     /** 表のメニューのボタンの余白を取る列（最も右の見えている列。ボタンが無いか、ボタンの場所を取る表では `undefined`） */
     menuColumn?: number | undefined;
+    /** 行を押せない表で `tabindex="0"` にするセル（編集できるセルを表示していなければ `undefined`） */
+    focusCell?: { row: number; column: number } | undefined;
   };
 
 /** ピン止めの状態 */
@@ -1781,6 +1787,17 @@ type ColumnState = {
   /** 印刷の「列名: 値」の並びで行の幅いっぱいに広げる長文の列 */
   printLongColumns: Set<number>;
 };
+
+/** 表示している列の位置（表示の順） */
+const shownColumnsOf = ({
+  options,
+  columns,
+  hidden,
+  narrowHidden,
+}: BodyContext): number[] =>
+  (options.order ?? columns.map((...[, index]) => index)).filter(
+    (column) => !hidden.has(column) && !narrowHidden.has(column),
+  );
 
 /** 列と行から表の HTML を作る（Storybook 用。操作を付けた後の外観になる） */
 const renderTableBody = ({
@@ -1830,6 +1847,10 @@ const renderTableBody = ({
   );
   const shownRows = shownOrder.map((rowIndex) => rows[rowIndex] ?? []);
   const spanOf = mergeSpanOf({ context, shownOrder });
+  context.focusCell = focusCellOf({
+    options,
+    shown: { rows: shownOrder, columns: shownColumnsOf(context) },
+  });
   const body = order
     .map((rowIndex) => renderBodyRow({ context, place: { rowIndex, spanOf } }))
     .join("");
@@ -1839,7 +1860,7 @@ const renderTableBody = ({
   const panel = options.copyFallback
     ? renderCopyPanel({ id: `${id}-panel`, ...options.copyFallback })
     : "";
-  const tableHtml = `<table tabindex="0" aria-label="表"${autoWidthAttribute(context.autoWidthOf)}${printWidthAttribute(context.printWidth)}><thead>${head}</thead><tbody>${body}${empty}</tbody>${footer}</table>`;
+  const tableHtml = `<table tabindex="0" aria-label="表"${gridRoleAttribute(options)}${autoWidthAttribute(context.autoWidthOf)}${printWidthAttribute(context.printWidth)}><thead>${head}</thead><tbody>${body}${empty}</tbody>${footer}</table>`;
   return `${panel}<div ${scrollerAttributes(context.printWidth)}>${options.order ? reorderCellsHtml({ html: tableHtml, order: options.order }) : tableHtml}</div>${button}${addRowArea(options)}${menus}${drawers.join("")}`;
 };
 
@@ -2028,6 +2049,60 @@ const editableClasses = ({
   return editing
     ? ["mdmark-cell-editable", "mdmark-cell-editing"]
     : ["mdmark-cell-editable"];
+};
+
+/** 行を押せず、編集できる列を持つ表か（編集できるセルをフォーカスの対象にする） */
+const hasCellFocus = ({ pressable, editable }: TableOptions): boolean =>
+  pressable !== true && (editable ?? []).length > 0;
+
+/** 編集できるセルをフォーカスの対象にする表の役割の属性（ほかの表は空） */
+const gridRoleAttribute = (options: TableOptions): string =>
+  hasCellFocus(options) ? ' role="grid"' : "";
+
+/** 行を押せない表で `tabindex="0"` にするセル（指定が無ければ、表示している最初の編集できるセル） */
+const focusCellOf = ({
+  options,
+  shown,
+}: {
+  options: TableOptions;
+  /** 表示している行と列の位置（表示の順） */
+  shown: { rows: number[]; columns: number[] };
+}): { row: number; column: number } | undefined => {
+  if (options.focusCell || !hasCellFocus(options)) {
+    return options.focusCell;
+  }
+  const row = shown.rows.find(
+    (index) => !(options.lockedRows ?? []).includes(index),
+  );
+  const column = shown.columns.find((index) =>
+    (options.editable ?? []).includes(index),
+  );
+  return row === undefined || column === undefined
+    ? undefined
+    : { row, column };
+};
+
+/** 行を押せない表の本文のセルの、編集できるセルの `tabindex` か編集できないセルの `aria-readonly` の属性（ほかの表は空） */
+const cellFocusAttribute = ({
+  options,
+  focusCell,
+  cell,
+}: {
+  options: TableOptions;
+  focusCell: { row: number; column: number } | undefined;
+  cell: { rowIndex: number | undefined; column: number };
+}): string => {
+  if (!hasCellFocus(options)) {
+    return "";
+  }
+  if (
+    editableClasses({ options, cell: { ...cell, editing: false } }).length === 0
+  ) {
+    return ' aria-readonly="true"';
+  }
+  const focusable =
+    focusCell?.row === cell.rowIndex && focusCell?.column === cell.column;
+  return ` tabindex="${focusable ? "0" : "-1"}"`;
 };
 
 /** 編集しているセルなら入力欄の文字（編集していなければ `undefined`） */
@@ -2549,7 +2624,12 @@ const renderBodyCell = ({
       column: index,
     },
   });
-  return `<${tag}${scope}${classes}${spanAttribute}${valueAttribute}${values} data-label="${escapeHtml(context.labels[index] ?? "")}"${hiddenAttribute({ context, column: index })}${mergedHidden}>${content}</${tag}>`;
+  const focus = cellFocusAttribute({
+    options: context.options,
+    focusCell: context.focusCell,
+    cell: { rowIndex: cell.rowIndex, column: index },
+  });
+  return `<${tag}${scope}${classes}${focus}${spanAttribute}${valueAttribute}${values} data-label="${escapeHtml(context.labels[index] ?? "")}"${hiddenAttribute({ context, column: index })}${mergedHidden}>${content}</${tag}>`;
 };
 
 /** 値の配列の列のセルの `data-values` の属性を返却する（`arrayValues` に無ければ空） */
@@ -2956,6 +3036,7 @@ const treeContextOf = ({
   rowKeys,
   pressable,
   focusRow,
+  focusCell,
   editable,
   editing,
   addRow,
@@ -3045,6 +3126,7 @@ const treeContextOf = ({
       rowKeys,
       pressable,
       focusRow,
+      focusCell,
       editable,
       editing,
       addRow,
@@ -3409,6 +3491,7 @@ export const renderTable = ({
   rowKeys,
   pressable,
   focusRow,
+  focusCell,
   editable,
   editing,
   addRow,
@@ -3493,6 +3576,7 @@ export const renderTable = ({
         rowKeys,
         pressable,
         focusRow,
+        focusCell,
         editable,
         editing,
         addRow,
@@ -3508,7 +3592,7 @@ export const renderTable = ({
     });
   }
   const kind = kindOption ?? "default";
-  const attributes = `${featureAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${columnAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}`;
+  const attributes = `${featureAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, focusCell, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${columnAttributes({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, focusCell, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}`;
   const inner = wrapCollapse({
     options: {
       tree,
@@ -3580,6 +3664,7 @@ export const renderTable = ({
       rowKeys,
       pressable,
       focusRow,
+      focusCell,
       editable,
       editing,
       addRow,
@@ -3661,6 +3746,7 @@ export const renderTable = ({
       rowKeys,
       pressable,
       focusRow,
+      focusCell,
       editable,
       editing,
       addRow,
@@ -3748,6 +3834,7 @@ export const renderTable = ({
       rowKeys,
       pressable,
       focusRow,
+      focusCell,
       editable,
       editing,
       addRow,
@@ -3904,6 +3991,7 @@ const featureAttributes = ({
   rowKeys,
   pressable,
   focusRow,
+  focusCell,
   editable,
   editing,
   addRow,
@@ -4005,6 +4093,7 @@ const featureAttributes = ({
         rowKeys,
         pressable,
         focusRow,
+        focusCell,
         editable,
         editing,
         addRow,
@@ -4016,7 +4105,7 @@ const featureAttributes = ({
         arrayValues,
       }).map((total) => `${String(total.column)}:${total.calc}`),
     },
-  )}${pin}${unpin}${sortOrderAttribute({ features, filters: filtersOption, hide: hideOption, pin: pinOption, unpin: unpinOption, arrayColumns, kind, columns, rows, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, id, highlight, rowColors, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayValues })}${menuSpaceAttribute({ features, totals, rawCsv, menuSpace, overflow })}`;
+  )}${pin}${unpin}${sortOrderAttribute({ features, filters: filtersOption, hide: hideOption, pin: pinOption, unpin: unpinOption, arrayColumns, kind, columns, rows, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, body, id, highlight, rowColors, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, focusCell, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayValues })}${menuSpaceAttribute({ features, totals, rawCsv, menuSpace, overflow })}`;
 };
 
 /** 列に付く属性（真偽値の列・キーの列・結合する列・長い列・並べ替えない列・幅の範囲）を返却する */
@@ -4125,6 +4214,7 @@ const tableContent = ({
   rowKeys,
   pressable,
   focusRow,
+  focusCell,
   editable,
   editing,
   addRow,
@@ -4210,6 +4300,7 @@ const tableContent = ({
           rowKeys,
           pressable,
           focusRow,
+          focusCell,
           editable,
           editing,
           addRow,
@@ -4223,7 +4314,7 @@ const tableContent = ({
         },
         id: id ?? "mdmark-table",
       })}${pagerHtml}`
-    : `<div class="mdmark-table-scroll">${body}</div>${addRowArea({ body, id, kind, features, columns, rows, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${pagerHtml}`;
+    : `<div class="mdmark-table-scroll">${body}</div>${addRowArea({ body, id, kind, features, columns, rows, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, capped, printWidth, printBreak, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, focusCell, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues })}${pagerHtml}`;
 };
 
 /** 表を畳むときは、表の中身を `details` で包む */
@@ -4346,6 +4437,7 @@ export const renderPlainTable = ({
   rowKeys,
   pressable,
   focusRow,
+  focusCell,
   editable,
   editing,
   addRow,
@@ -4362,9 +4454,24 @@ export const renderPlainTable = ({
   const head = columns
     .map(
       (...[column, index]) =>
-        `<th${columnKeyAttribute({ options: { columns: columnsOption, rows, valignTop, kind, features, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, widthRanges, autoWidths, capped, printWidth, printBreak, body: bodyOption, id, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues }, column: index })}>${column}</th>`,
+        `<th${columnKeyAttribute({ options: { columns: columnsOption, rows, valignTop, kind, features, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, widthRanges, autoWidths, capped, printWidth, printBreak, body: bodyOption, id, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, focusCell, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues }, column: index })}>${column}</th>`,
     )
     .join("");
+  const gridOptions: TableOptions = {
+    kind,
+    features,
+    pressable,
+    editable,
+    lockedRows,
+    focusCell,
+  };
+  const focusCellOfPlain = focusCellOf({
+    options: gridOptions,
+    shown: {
+      rows: (rows ?? []).map((...[, index]) => index),
+      columns: columns.map((...[, index]) => index),
+    },
+  });
   const body = (rows ?? [])
     .map((...[row, rowIndex]) => {
       const cells = row
@@ -4441,6 +4548,7 @@ export const renderPlainTable = ({
                 rowKeys,
                 pressable,
                 focusRow,
+                focusCell,
                 editable,
                 editing,
                 addRow,
@@ -4529,6 +4637,7 @@ export const renderPlainTable = ({
                 rowKeys,
                 pressable,
                 focusRow,
+                focusCell,
                 editable,
                 editing,
                 addRow,
@@ -4617,6 +4726,7 @@ export const renderPlainTable = ({
               rowKeys,
               pressable,
               focusRow,
+              focusCell,
               editable,
               editing,
               addRow,
@@ -4633,11 +4743,16 @@ export const renderPlainTable = ({
               column: index,
             },
           });
-          return `<td${classAttribute}${values} data-label="${escapeHtml(labels[index] ?? "")}">${cell}</td>`;
+          const focus = cellFocusAttribute({
+            options: gridOptions,
+            focusCell: focusCellOfPlain,
+            cell: { rowIndex, column: index },
+          });
+          return `<td${classAttribute}${focus}${values} data-label="${escapeHtml(labels[index] ?? "")}">${cell}</td>`;
         })
         .join("");
-      return `<tr${rowKeyAttributes({ options: { columns: columnsOption, rows, valignTop, kind, features, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, widthRanges, autoWidths, capped, printWidth, printBreak, body: bodyOption, id, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues }, rowIndex })}>${cells}</tr>`;
+      return `<tr${rowKeyAttributes({ options: { columns: columnsOption, rows, valignTop, kind, features, filters, collapse, title, rowCount, sort, overflow, menuSpace, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, widthRanges, autoWidths, capped, printWidth, printBreak, body: bodyOption, id, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, focusCell, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues }, rowIndex })}>${cells}</tr>`;
     })
     .join("");
-  return `<table tabindex="0" aria-label="表"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  return `<table tabindex="0" aria-label="表"${gridRoleAttribute(gridOptions)}><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 };

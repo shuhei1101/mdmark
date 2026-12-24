@@ -283,7 +283,7 @@ test("test_render_comment_marker", async () => {
   expect(tag).not.toMatch(/\sdata-closed\b/);
 });
 
-// 数と閉じた中の種類を出す（正常系）
+// 件数と閉じた中の種類を名前に入れ、件数の数字は出さない（正常系）
 test("test_render_comment_marker_when_merged_and_closed", async () => {
   // 準備
   const { renderCommentMarker } = await loadComment();
@@ -299,7 +299,12 @@ test("test_render_comment_marker_when_merged_and_closed", async () => {
   expect(tag).toContain(
     'aria-label="コメント 2 件、「担当者」（選ばれていないタブの中）"',
   );
-  expect(plainText(html)).toBe("2");
+  expect(tag).toContain(
+    'title="コメント 2 件、「担当者」（選ばれていないタブの中）"',
+  );
+  expect(plainText(html)).toBe("");
+  expect(html).not.toContain("<span");
+  expect(findTags({ html, needle: "<svg" })).toHaveLength(1);
   expect(tag).toContain('data-closed="tab"');
   expect(tag).toMatch(/\sdata-current\b/);
 });

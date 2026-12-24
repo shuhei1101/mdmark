@@ -44,13 +44,26 @@ test("test_default", async () => {
   await expect(borderStyle(page)).resolves.toBe("solid");
 });
 
-// 同じ行の 2 か所は、アイコンの後ろに数を出し、スクリーンリーダー向けの名前に件数を入れる（Merged）
+// 同じ行の 2 か所は、箇所が 1 つの行と同じ外観で数を出さず、スクリーンリーダー向けの名前とツールチップに件数を入れる（Merged）
 test("test_merged", async () => {
-  // 準備・実行
+  // 準備
+  const sizeOf = (page: Page) =>
+    marker(page).evaluate((el) => {
+      const { width, height } = el.getBoundingClientRect();
+      return { width, height };
+    });
+  const single = await sizeOf(await open("default"));
+  // 実行
   const page = await open("merged");
   // 検証
   const button = marker(page);
-  await expect(button.innerText()).resolves.toBe("2");
+  await expect(button.innerText()).resolves.toBe("");
+  await expect(button.locator("span").count()).resolves.toBe(0);
+  await expect(button.locator("svg").count()).resolves.toBe(1);
+  await expect(sizeOf(page)).resolves.toEqual(single);
+  await expect(button.getAttribute("title")).resolves.toBe(
+    "コメント 2 件、「担当者」",
+  );
   await expect(button.getAttribute("aria-label")).resolves.toBe(
     "コメント 2 件、「担当者」",
   );

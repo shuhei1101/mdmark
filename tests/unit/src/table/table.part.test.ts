@@ -2442,3 +2442,128 @@ test("test_render_table_when_menu_space", async () => {
     pinned: true,
   });
 });
+
+/** 状態と担当の列を編集でき、3 行目を編集できない、行を押せない表の引数 */
+const focusCellArgs = (extra: Record<string, unknown>) =>
+  unchecked<TableOptions>({
+    ...rowOptionsArgs(),
+    pressable: undefined,
+    editable: [1, 2],
+    lockedRows: [2],
+    rowClasses: undefined,
+    cellClasses: undefined,
+    ...extra,
+  });
+
+/** 本文の行ごとの `td` の開始タグ */
+const bodyCellTags = (html: string): string[][] =>
+  bodyRowsOf(html).map((row) =>
+    startTags(row).filter((tag) => tag.startsWith("<td")),
+  );
+
+/** 指定した属性を持つセルの位置（`{行}-{列}`。0 始まり） */
+const cellsWith = ({
+  html,
+  attribute,
+}: {
+  html: string;
+  attribute: string;
+}): string[] =>
+  bodyCellTags(html).flatMap((...[tags, row]) =>
+    tags.flatMap((...[tag, column]) =>
+      tag.includes(attribute) ? [`${String(row)}-${String(column)}`] : [],
+    ),
+  );
+
+// 行を押せない表は grid の役割を持ち、指定したセルのみを tabindex=0 にする（正常系）
+test("test_render_table_when_focus_cell", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  const cases = [
+    { focusCell: { row: 1, column: 2 } },
+    {},
+    { hiddenColumns: [1], features: ["sort", "columns"] },
+  ];
+  // 実行
+  const htmls = cases.map((extra) => renderTable(focusCellArgs(extra)));
+  // 検証
+  expect(
+    htmls.map((html) =>
+      findTag({ html, needle: "<table" }).includes('role="grid"'),
+    ),
+  ).toEqual([true, true, true]);
+  expect(
+    htmls.flatMap((html) =>
+      bodyRowsOf(html).filter((row) => /^<tr[^>]*tabindex/.test(row)),
+    ),
+  ).toEqual([]);
+  expect(
+    htmls.map((html) => cellsWith({ html, attribute: 'tabindex="0"' })),
+  ).toEqual([["1-2"], ["0-1"], ["0-2"]]);
+  const readonlyCells = [
+    "0-0",
+    "0-3",
+    "1-0",
+    "1-3",
+    "2-0",
+    "2-1",
+    "2-2",
+    "2-3",
+    "3-0",
+    "3-3",
+  ];
+  expect(
+    htmls.map((html) => cellsWith({ html, attribute: 'aria-readonly="true"' })),
+  ).toEqual([readonlyCells, readonlyCells, readonlyCells]);
+});
+
+// 行を押せる表と編集できる列の無い表には grid の役割を付けない（正常系）
+test("test_render_table_when_pressable_or_not_editable", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  // 実行
+  const htmls = [
+    renderTable(focusCellArgs({ pressable: true, editable: [1] })),
+    renderTable(focusCellArgs({ editable: undefined })),
+  ];
+  // 検証
+  for (const html of htmls) {
+    expect(html).not.toContain('role="grid"');
+    expect(html).not.toContain("aria-readonly");
+    expect(cellsWith({ html, attribute: "tabindex" })).toEqual([]);
+  }
+});
+
+// 行を押せない表の役割とセルの属性を付ける（正常系）
+test("test_render_plain_table_when_unpressable", async () => {
+  // 準備
+  const { renderPlainTable } = await loadTable();
+  // 実行
+  const html = renderPlainTable(
+    unchecked<TableOptions>({
+      kind: "data",
+      features: ["sort"],
+      columns: ["タイトル", "状態", "担当"],
+      rows: [
+        ["設計", "未着手", "佐藤"],
+        ["実装", "進行中", "鈴木"],
+      ],
+      rowKeys: ["R1", "R2"],
+      pressable: false,
+      editable: [1],
+      lockedRows: [0],
+    }),
+  );
+  // 検証
+  expect(findTag({ html, needle: "<table" })).toContain('role="grid"');
+  expect(html).not.toContain("mdmark-row-pressable");
+  expect(findTags({ html, needle: "<tr" }).join("")).not.toContain("tabindex");
+  expect(cellsWith({ html, attribute: 'tabindex="0"' })).toEqual(["1-1"]);
+  expect(cellsWith({ html, attribute: 'aria-readonly="true"' })).toEqual([
+    "0-0",
+    "0-1",
+    "0-2",
+    "1-0",
+    "1-2",
+  ]);
+});

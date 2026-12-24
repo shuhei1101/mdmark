@@ -4998,23 +4998,31 @@ test("test_reveal_table_row_when_filtered", async () => {
   expect(onStateChange).toHaveBeenCalledTimes(calls);
 });
 
-/** アプリが行を処理する表の、行の値から `tr` の HTML を作る */
-const appRowsHtml = async (rows: string[][]): Promise<string> => {
+/** アプリが行を処理する表の、行の値と描く指定から `tr` の HTML を作る */
+const appRowsHtmlOf = async (
+  options: Parameters<typeof appTableOptions>[0],
+): Promise<string> => {
   const { renderPlainTable } = await import(
     "../../../../src/table/table.part.ts"
   );
   const template = document.createElement("template");
-  template.innerHTML = renderPlainTable(appTableOptions({ rows }));
+  template.innerHTML = renderPlainTable(appTableOptions(options));
   return template.content.querySelector("tbody")?.innerHTML ?? "";
 };
+
+/** アプリが行を処理する表の、行の値から `tr` の HTML を作る */
+const appRowsHtml = (rows: string[][]): Promise<string> =>
+  appRowsHtmlOf({ rows });
 
 /** アプリが行を処理する表の、描く指定（タイトルは文字、状態は候補で絞り込む） */
 const appTableOptions = ({
   rows,
   total = 5,
+  extra = {},
 }: {
   rows: string[][];
   total?: number;
+  extra?: Record<string, unknown>;
 }) =>
   unchecked<TableOptions>({
     kind: "data",
@@ -5034,6 +5042,7 @@ const appTableOptions = ({
     wide: [3],
     pressable: true,
     pager: { page: 1, pageSize: 2, total },
+    ...extra,
   });
 
 /** 1 ページ 2 行の、アプリが行を処理する表を描いて表の操作を付ける */
@@ -5044,17 +5053,19 @@ const appTable = async ({
   ],
   total = 5,
   processing = "app",
+  extra = {},
 }: {
   rows?: string[][];
   total?: number;
   processing?: "app" | "element";
+  extra?: Record<string, unknown>;
 } = {}) => {
   const { renderPlainTable, renderTable } = await import(
     "../../../../src/table/table.part.ts"
   );
   const { attachTables } = await loadTables();
   const onStateChange = vi.fn();
-  const options = appTableOptions({ rows, total });
+  const options = appTableOptions({ rows, total, extra });
   const root = createRootFromHtml(
     renderTable({ ...options, body: renderPlainTable(options) }),
   );
@@ -5579,6 +5590,72 @@ test("test_replace_table_rows_when_focus_and_clamp", async () => {
   );
   expect(pagerPage(root)).toBe("2 / 2");
   expect(onStateChange).toHaveBeenCalledTimes(1);
+});
+
+// restoreFocus があれば、行に tabindex とフォーカスを付けずに呼ぶ（正常系）
+test("test_replace_table_rows_when_restore_focus", async () => {
+  // 準備
+  const { replaceTableRows } = await loadRowReplacer();
+  const unpressable = { pressable: false, editable: [3] };
+  const { root, wrapper } = await appTable({ extra: unpressable });
+  defined(root.querySelector<HTMLElement>("tbody td[tabindex]")).focus();
+  const calls: string[][] = [];
+  // 実行
+  replaceTableRows({
+    wrapper,
+    rowsHtml: await appRowsHtmlOf({
+      rows: [
+        ["R1", "完了", "2026-11-20", "備考"],
+        ["R9", "完了", "2026-11-20", "備考"],
+      ],
+      extra: unpressable,
+    }),
+    totalRows: 5,
+    restoreFocus: () => {
+      calls.push(bodyRows(root).map((row) => row.dataset["key"] ?? ""));
+    },
+  });
+  // 検証
+  expect(calls).toEqual([["R1", "R9"]]);
+  expect(
+    bodyRows(root).filter((row) => row.hasAttribute("tabindex")),
+  ).toHaveLength(0);
+});
+
+// 最下段の見出しの列のキーを、今の並びの位置で返却する（正常系）
+test("test_column_key_at", async () => {
+  // 準備
+  const { columnKeyAt } = await loadTables();
+  const root = createRootFromHtml(
+    '<div class="mdmark-table"><table><thead><tr><th colspan="2">まとめ</th></tr><tr><th data-column-key="owner">担当</th><th><button class="mdmark-sort">状態 </button></th></tr></thead></table></div>',
+  );
+  const wrapper = defined(root.querySelector<HTMLElement>(".mdmark-table"));
+  // 実行
+  const keys = [0, 1, 2].map((position) => columnKeyAt({ wrapper, position }));
+  // 検証
+  expect(keys).toEqual(["owner", "状態", ""]);
+});
+
+// tabindex の無い要素には -1 を付け、ある要素の値は変えない（正常系）
+test("test_focus_table_scroller", async () => {
+  // 準備
+  const { focusTableScroller } = await loadTables();
+  const root = createRootFromHtml(
+    '<div class="mdmark-table-scroll">1</div><div class="mdmark-table-scroll" tabindex="0">2</div>',
+  );
+  const scrollers = [
+    ...root.querySelectorAll<HTMLElement>(".mdmark-table-scroll"),
+  ];
+  // 実行
+  const results = scrollers.map((scroller) => {
+    focusTableScroller(scroller);
+    return [document.activeElement === scroller, scroller.tabIndex];
+  });
+  // 検証
+  expect(results).toEqual([
+    [true, -1],
+    [true, 0],
+  ]);
 });
 
 // app で付けていない表は置き換えない（異常系）

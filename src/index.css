@@ -2255,6 +2255,23 @@
       cursor: text;
     }
 
+    /* 行を押せない表の編集できるセル: 押せる行と同じ輪郭でフォーカスを示す */
+    .mdmark-table td.mdmark-cell-editable:focus-visible {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: -2px;
+    }
+
+    /* 行を押せない表の行とセル: スクロールして画面に出すときに、留めた見出し行の後ろに隠さない（見出し行の高さは、スクロールする処理が変数に入れる） */
+    .mdmark-table tbody tr[data-key]:not(.mdmark-row-pressable) {
+      &,
+      > :is(td, th) {
+        scroll-margin-block-start: calc(
+          var(--mdmark-sticky-top, 0px) +
+          var(--mdmark-table-head-height, 0px)
+        );
+      }
+    }
+
     /* 利用側の render が返却した入力欄: セルの幅に合わせて縮む */
     .mdmark-table td > :is(input, select, textarea) {
       box-sizing: border-box;
@@ -2821,8 +2838,14 @@
         view-timeline-inset: var(--mdmark-sticky-top, 0px) 0px;
       }
 
-      /* animation-timeline の見出し行: 表の上端が留める位置を過ぎた量だけ下げ、本文の最後の行で止める */
-      [data-mdmark-sticky="timeline"] thead th {
+      /* animation-timeline の見出し行: 表の上端が留める位置を過ぎた量だけ下げ、本文の最後の行で止める。
+         ここから下の見出し行・集計の行・ボタンを動かす規則は、行の詳細の中の表を外側の表の動きに従わせないよう、留める要素の表自身に限る（印刷と閉じた details の規則が勝つよう、詳細度は上げない） */
+      [data-mdmark-sticky="timeline"]
+        thead
+        th:where(
+          [data-mdmark-sticky="timeline"] > table > thead > tr > th,
+          table[data-mdmark-sticky="timeline"] > thead > tr > th
+        ) {
         animation: mdmark-table-head linear both;
         animation-timeline: --mdmark-table;
         animation-range: exit-crossing var(--mdmark-sticky-head-start)
@@ -2834,7 +2857,12 @@
       [data-mdmark-sticky-menu="timeline"] {
         timeline-scope: --mdmark-table;
 
-        button.mdmark-table-menu {
+        button.mdmark-table-menu:where(
+            [data-mdmark-sticky-menu="timeline"] > button,
+            [data-mdmark-sticky-menu="timeline"]
+              > details.mdmark-table-details
+              > button
+          ) {
           animation: mdmark-table-head linear both;
           animation-timeline: --mdmark-table;
           animation-range: exit-crossing var(--mdmark-sticky-head-start)
@@ -2847,7 +2875,12 @@
       }
 
       /* animation-timeline の集計の行: 表の下端が画面の下端より下にある間は上げ、本文の最初の行で止める */
-      [data-mdmark-sticky="timeline"] tfoot td {
+      [data-mdmark-sticky="timeline"]
+        tfoot
+        td:where(
+          [data-mdmark-sticky="timeline"] > table > tfoot > tr > td,
+          table[data-mdmark-sticky="timeline"] > tfoot > tr > td
+        ) {
         animation: mdmark-table-foot linear both;
         animation-timeline: --mdmark-table;
         animation-range: entry-crossing
@@ -2869,17 +2902,33 @@
     }
 
     /* スクリプト の見出し行: スクロールに合わせて処理が求めたずれだけ下げる */
-    [data-mdmark-sticky="script"] thead th {
+    [data-mdmark-sticky="script"]
+      thead
+      th:where(
+        [data-mdmark-sticky="script"] > table > thead > tr > th,
+        table[data-mdmark-sticky="script"] > thead > tr > th
+      ) {
       transform: translateY(var(--mdmark-sticky-head-shift, 0px));
     }
 
     /* スクリプト の表のメニューのボタン: 見出し行と同じだけ下げる（開いたメニュー・パネルはボタンの位置から描く処理が配置する） */
-    [data-mdmark-sticky-menu="script"] button.mdmark-table-menu {
+    [data-mdmark-sticky-menu="script"]
+      button.mdmark-table-menu:where(
+        [data-mdmark-sticky-menu="script"] > button,
+        [data-mdmark-sticky-menu="script"]
+          > details.mdmark-table-details
+          > button
+      ) {
       transform: translateY(var(--mdmark-sticky-head-shift, 0px));
     }
 
     /* スクリプト の集計の行: スクロールに合わせて処理が求めたずれだけ上げる */
-    [data-mdmark-sticky="script"] tfoot td {
+    [data-mdmark-sticky="script"]
+      tfoot
+      td:where(
+        [data-mdmark-sticky="script"] > table > tfoot > tr > td,
+        table[data-mdmark-sticky="script"] > tfoot > tr > td
+      ) {
       transform: translateY(var(--mdmark-sticky-foot-shift, 0px));
     }
 
@@ -3382,6 +3431,16 @@
       > * + * {
         margin-block-start: calc(var(--mdmark-space) / 2);
       }
+
+      /* 見出し行を留める表と、その表を含む要素: 外側の表の見出し行・集計の行・表のメニューのボタン（3・4）より手前、ツールチップを開いたセル（10）より奥に描く */
+      > :is([data-mdmark-sticky], :has([data-mdmark-sticky])) {
+        z-index: 5;
+      }
+    }
+
+    /* 行の詳細の直下の、表を含む要素: 面を持たない要素の文字に、後ろの外側の見出し行を透かさない（注意書きと引用は自身の面の色を保つ） */
+    :where(.mdmark-row-detail > td > :has([data-mdmark-sticky])) {
+      background: var(--mdmark-color-bg-opaque);
     }
 
     /* ---------- 注意書き ---------- */
@@ -7969,13 +8028,12 @@
       margin-block-start: 0;
     }
 
-    /* 余白のマーカー: コメントのアイコンと、同じ行の箇所の数。地の色と線の両方で示す。上端（top）は描く処理が箇所の行の中ほどの位置で入れる */
+    /* 余白のマーカー: コメントのアイコン。地の色と線の両方で示す。上端（top）は描く処理が箇所の行の中ほどの位置で入れる */
     .mdmark-comment-marker {
       position: absolute;
-      inset-inline-start: 0.375rem;
+      inset-inline: auto 0.375rem;
       translate: 0 -50%;
       display: inline-flex;
-      gap: 0.125rem;
       align-items: center;
       justify-content: center;
       box-sizing: border-box;
@@ -7986,10 +8044,6 @@
       border-radius: var(--mdmark-radius);
       background: var(--mdmark-color-comment-bg);
       color: var(--mdmark-color-comment-line);
-      font-family: var(--mdmark-font-body);
-      font-size: 0.75rem;
-      font-weight: 700;
-      line-height: 1;
       cursor: pointer;
 
       /* 押せる範囲: 外観より広く取り、ポインターが粗い端末でも押しやすくする */
@@ -8044,10 +8098,10 @@
         margin-inline-start: calc(-1 * var(--mdmark-space));
       }
 
-      /* マーカー: 下の本文の文字が透けないよう、背景色を不透明にする */
+      /* マーカー: 下の本文の文字が透けないよう、背景色を不透明にする。行の詳細の中の表を含む要素（5）より手前に描く */
       .mdmark-comment-marker {
-        inset-inline-start: auto;
         inset-inline-end: 0;
+        z-index: 6;
         background:
           linear-gradient(
             var(--mdmark-color-comment-bg),
@@ -8058,11 +8112,20 @@
         &[data-current] {
           background: var(--mdmark-color-comment-line);
         }
+
+        /* 押せる範囲: 大きさを変えずに左へずらし、右端を本文の列の右端に合わせる（1px はマーカーの枠線の幅） */
+        &::before {
+          inset-inline: calc(-0.75rem + 1px) -1px;
+        }
       }
 
-      /* 先頭へ戻るボタン: 本文に重ねた余白のマーカーより上に出す */
+      /* 右側の目次と先頭へ戻るボタン: 本文に重ねた余白のマーカーより手前に出す */
+      .mdmark-side-toc {
+        z-index: 7;
+      }
+
       .mdmark-back-to-top {
-        z-index: 6;
+        z-index: 8;
       }
     }
   }

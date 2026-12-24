@@ -1,0 +1,11 @@
+/* #1074 のモック: 行を押せない表の、編集できるセルのフォーカスの表示。
+   押せる行のフォーカスと同じ、リンクの色の輪郭をセルの内側に出す（#795 のモックの編集できるセルと同じ） */
+.mdmark-table :is(td, th).mdmark-cell-editable:focus-visible {
+  outline: 2px solid var(--mdmark-color-link);
+  outline-offset: -2px;
+}
+
+/* フォーカスを受けたセルと、画面に出す行を、留めた見出し行の後ろに隠さない位置までスクロールさせる。見出し行の高さは unpressable-table.js が入れる */
+.mdmark-table :is(tbody tr, .mdmark-cell-editable) {
+  scroll-margin-block-start: calc(var(--mdmark-sticky-top, 0px) + var(--mock-head-height, 0px));
+}

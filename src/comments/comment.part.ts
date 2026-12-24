@@ -322,7 +322,7 @@ export const renderCommentMarker = ({
   );
   const icon = iconSvgOf(iconNodeBody(MessageSquare));
   const attributes = `${closed === undefined ? "" : ` data-closed="${closed}"`}${current ? " data-current" : ""}`;
-  return `<button class="mdmark-comment-marker" type="button" aria-label="${label}" title="${label}"${attributes}>${icon}${merged ? `<span>${String(count)}</span>` : ""}</button>`;
+  return `<button class="mdmark-comment-marker" type="button" aria-label="${label}" title="${label}"${attributes}>${icon}</button>`;
 };
 
 /** 本文を選んだときにコメントのボタンの右に並べる、利用側が指定したアイコンだけのボタンの並びの HTML を返却する */

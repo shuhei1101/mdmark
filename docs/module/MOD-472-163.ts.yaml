@@ -222,20 +222,20 @@ functions:
     returns:
       type: string
       description: '`button.mdmark-comment-marker` の HTML'
-    process: 1. 選んだ文字をエスケープし、`count` が 2 以上なら `{count} 件、` を、`closed` があれば `CLOSED_LABELS` の文言を括弧で添えたスクリーンリーダー向けの名前を `aria-label` と `title` に入れ、`data-current`・`data-closed` を記載し、コメントのアイコン（`aria-hidden`）と、`count` が 2 以上なら数の `span` を配置する
+    process: 1. 選んだ文字をエスケープし、`count` が 2 以上なら `{count} 件、` を、`closed` があれば `CLOSED_LABELS` の文言を括弧で添えたスクリーンリーダー向けの名前を `aria-label` と `title` に入れ、`data-current`・`data-closed` を記載し、コメントのアイコン（`aria-hidden`）のみを配置する
     unit_tests:
       - name: test_render_comment_marker
         case: 正常
         summary: スクリーンリーダー向けの名前に選んだ文字をエスケープして入れる
         condition: '`{ quote: "<b>x</b>" }`'
         mock: なし
-        expected: '`type="button"`、`aria-label` が `コメント 「&lt;b&gt;x&lt;/b&gt;」`、数の `span` と `data-current`・`data-closed` が無い'
+        expected: '`type="button"`、`aria-label` が `コメント 「&lt;b&gt;x&lt;/b&gt;」`、`data-current`・`data-closed` が無い'
       - name: test_render_comment_marker_when_merged_and_closed
         case: 正常
-        summary: 数と閉じた中の種類を出す
+        summary: 件数と閉じた中の種類を名前に入れ、件数の数字は出さない
         condition: '`{ quote: "担当者", count: 2, closed: "tab", current: true }`'
         mock: なし
-        expected: '`aria-label` が `コメント 2 件、「担当者」（選ばれていないタブの中）`、`span` が `2`、`data-closed="tab"`・`data-current` を持つ'
+        expected: '`aria-label` が `コメント 2 件、「担当者」（選ばれていないタブの中）`、`title` も同じ。中身はアイコンの `svg` のみで `span` を持たず、`data-closed="tab"`・`data-current` を持つ'
     refs:
       - to: CMP-472-33
         type: requires

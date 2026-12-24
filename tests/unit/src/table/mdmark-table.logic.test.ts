@@ -1,6 +1,9 @@
 import { expect, test } from "vitest";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
-import type { MdmarkTableRow } from "../../../../src/table/mdmark-table.logic.ts";
+import type {
+  MdmarkTableFeatures,
+  MdmarkTableRow,
+} from "../../../../src/table/mdmark-table.logic.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { valueAt } from "../../../value-at.ts";
 
@@ -102,6 +105,30 @@ test("test_check_table_spec_when_feature_enabled_invalid", async () => {
   });
   // 検証
   expect(issue?.path).toBe("features.resize.enabled");
+});
+
+// rowpress を受け付け、真偽値でない enabled を誤りにする（異常系）
+test("test_check_table_spec_when_rowpress", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  const cases = [
+    { rowpress: { enabled: false } },
+    { rowpress: {} },
+    { rowpress: { enabled: "false" } },
+    { rowpress: false },
+  ];
+  // 実行
+  const paths = cases.map(
+    (features) =>
+      checkTableSpec({ columns: columns(), rows: rows(), features })?.path,
+  );
+  // 検証
+  expect(paths).toEqual([
+    undefined,
+    undefined,
+    "features.rowpress.enabled",
+    "features.rowpress",
+  ]);
 });
 
 // 値が文字列・有限の数値・null でない（異常系）
@@ -252,6 +279,41 @@ test("test_to_table_options_when_feature_removed", async () => {
   });
   // 検証
   expect(options.features).not.toContain("resize");
+});
+
+// rowpress の enabled が false の場合のみ行を押せなくし、表の部品の機能の名前に含めない（正常系）
+test("test_to_table_options_when_rowpress", async () => {
+  // 準備
+  const { toTableOptions } = await loadLogic();
+  const cases: Array<MdmarkTableFeatures | undefined> = [
+    undefined,
+    { rowpress: {} },
+    { rowpress: { enabled: true } },
+    { rowpress: { enabled: false } },
+  ];
+  // 実行
+  const results = cases.map((features) =>
+    toTableOptions({
+      spec: {
+        columns: columns(),
+        rows: rows(),
+        features,
+      },
+    }),
+  );
+  // 検証
+  expect(results.map((options) => options.pressable)).toEqual([
+    true,
+    true,
+    true,
+    false,
+  ]);
+  expect(
+    results.map((options) => options.features).filter(Array.isArray),
+  ).toHaveLength(4);
+  expect(results.flatMap((options) => options.features)).not.toContain(
+    "rowpress",
+  );
 });
 
 // 文字列・数値・null を文字にする（正常系）

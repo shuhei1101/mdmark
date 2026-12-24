@@ -5,7 +5,15 @@ import {
   type MdmarkTableRow,
   type MdmarkTableValue,
 } from "./mdmark-table.logic.ts";
-import { revealTableRow } from "./table.interact.ts";
+import {
+  cellAfterKey,
+  focusTableCell,
+  keepFocusCell,
+  revealCell,
+  setFocusCell,
+  showTableRow,
+} from "./mdmark-table-cells.interact.ts";
+import { columnKeyAt, revealTableRow } from "./table.interact.ts";
 import {
   cellEditorLabel,
   renderAddInput,
@@ -85,16 +93,26 @@ const restoreCell = ({ cell, before }: Editing): void => {
   cell.innerHTML = before;
 };
 
-/** 押せる本文の行 */
-const pressableRows = (wrapper: HTMLElement): HTMLTableRowElement[] => [
-  ...wrapper.querySelectorAll<HTMLTableRowElement>(
-    "tbody tr.mdmark-row-pressable",
-  ),
+/** 行のキーを持つ本文の行 */
+const keyedRows = (wrapper: HTMLElement): HTMLTableRowElement[] => [
+  ...wrapper.querySelectorAll<HTMLTableRowElement>("tbody tr[data-key]"),
 ];
+
+/** 押せる行か */
+const isPressable = (row: Element | null): boolean =>
+  row?.classList.contains("mdmark-row-pressable") ?? false;
+
+/** 要素が、行を押せない表の編集できるセルか */
+const isFocusableCell = (
+  target: EventTarget | null,
+): target is HTMLTableCellElement =>
+  target instanceof HTMLTableCellElement &&
+  target.matches("tbody tr[data-key] > .mdmark-cell-editable") &&
+  !isPressable(target.parentElement);
 
 /** 表示している本文の行（絞り込みで隠れた行と今のページの外の行を除く） */
 const shownRows = (wrapper: HTMLElement): HTMLTableRowElement[] =>
-  pressableRows(wrapper).filter(
+  keyedRows(wrapper).filter(
     (row) => !row.hidden && !row.classList.contains("is-page-hidden"),
   );
 
@@ -125,6 +143,40 @@ const keepFocusRow = (wrapper: HTMLElement): void => {
   }
 };
 
+/** 編集を始めたセルか、その行を `tabindex="0"` にする */
+const setFocusTarget = ({
+  wrapper,
+  row,
+  cell,
+}: {
+  wrapper: HTMLElement;
+  row: HTMLTableRowElement;
+  cell: HTMLTableCellElement;
+}): void => {
+  if (isPressable(row)) {
+    setFocusRow({ wrapper, target: row });
+  } else {
+    setFocusCell({ wrapper, target: cell });
+  }
+};
+
+/** 編集を終えたセルの行（行を押せない表ではセル）へフォーカスを戻す */
+const focusEdited = ({
+  wrapper,
+  row,
+  cell,
+}: {
+  wrapper: HTMLElement;
+  row: HTMLTableRowElement;
+  cell: HTMLTableCellElement;
+}): void => {
+  if (isPressable(row)) {
+    row.focus();
+  } else {
+    focusTableCell({ wrapper, cell });
+  }
+};
+
 /** セルの今の並びの位置（行の子の順番） */
 const positionOf = (cell: HTMLTableCellElement): number =>
   [...(cell.parentElement?.children ?? [])].indexOf(cell);
@@ -150,7 +202,10 @@ const headOf = ({
     head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent ??
     head?.textContent ??
     "";
-  return { key: head?.dataset["columnKey"] ?? "", label: label.trim() };
+  return {
+    key: columnKeyAt({ wrapper, position: column }),
+    label: label.trim(),
+  };
 };
 
 /** 編集中のセルを通知せずに取り消し、取り消したかを返却する関数（`div.mdmark-table` ごと） */
@@ -172,7 +227,17 @@ export const attachTableRows = ({
   handlers: TableRowHandlers;
 }): (() => void) => {
   let editing: Editing | undefined;
-  keepFocusRow(wrapper);
+  /** Tab キーでフォーカスを移している間か */
+  let isTabbing = false;
+  /** 行を押せる表か（行が無い表は、後から入る行が押せない場合があるため `false`） */
+  const hasPressableRows = keyedRows(wrapper).some(isPressable);
+
+  /** `tabindex="0"` の行かセルが表示されていなければ、表示しているものへ移す */
+  const keepFocusTarget = (): void => {
+    keepFocusRow(wrapper);
+    keepFocusCell(wrapper);
+  };
+  keepFocusTarget();
 
   /** 編集中のセルを記録した中身に戻す */
   const restore = (): void => {
@@ -188,20 +253,21 @@ export const attachTableRows = ({
     if (!editing) {
       return false;
     }
-    const { input, row } = editing;
+    const { input, row, cell } = editing;
     const hadFocus = document.activeElement === input;
     const current = editing;
     // 入力欄を削除して起きる `focusout` で確定しないよう、先に編集の状態を解除する
     editing = undefined;
     if (hadFocus) {
-      row.focus({ preventScroll: true });
+      setFocusTarget({ wrapper, row, cell });
+      (isPressable(row) ? row : cell).focus({ preventScroll: true });
     }
     restoreCell(current);
     return true;
   });
 
   /** 編集を確定する。値が変わっていれば通知し、拒まれたら戻す */
-  const commit = (focusRow: boolean): void => {
+  const commit = (restoresFocus: boolean): void => {
     if (!editing) {
       return;
     }
@@ -232,8 +298,8 @@ export const attachTableRows = ({
         restore();
       }
     }
-    if (focusRow) {
-      current.row.focus();
+    if (restoresFocus) {
+      focusEdited({ wrapper, ...current });
     }
   };
 
@@ -273,7 +339,7 @@ export const attachTableRows = ({
       return;
     }
     editing = { cell, row, column, before, input };
-    setFocusRow({ wrapper, target: row });
+    setFocusTarget({ wrapper, row, cell });
     input.focus();
     placeCaret({ input, mode, ...(offset === undefined ? {} : { offset }) });
   };
@@ -419,7 +485,7 @@ export const attachTableRows = ({
       return;
     }
     const cell = target.closest<HTMLTableCellElement>("tbody td, tbody th");
-    const row = cell?.closest<HTMLTableRowElement>("tr.mdmark-row-pressable");
+    const row = cell?.closest<HTMLTableRowElement>("tr[data-key]");
     if (!cell || !row) {
       return;
     }
@@ -428,6 +494,9 @@ export const attachTableRows = ({
       return;
     }
     commit(false);
+    if (!isPressable(row)) {
+      return;
+    }
     setFocusRow({ wrapper, target: row });
     handlers.onRowClick(row.dataset["key"] ?? "");
   };
@@ -439,9 +508,11 @@ export const attachTableRows = ({
       commit(true);
     } else if (event.key === "Escape") {
       event.preventDefault();
-      const row = editing?.row;
+      const current = editing;
       restore();
-      row?.focus();
+      if (current) {
+        focusEdited({ wrapper, ...current });
+      }
     }
     event.stopPropagation();
   };
@@ -477,6 +548,28 @@ export const attachTableRows = ({
     }
   };
 
+  /** 行を押せない表の編集できるセルのキー */
+  const onCellKey = ({
+    event,
+    cell,
+  }: {
+    event: KeyboardEvent;
+    cell: HTMLTableCellElement;
+  }): void => {
+    const next = cellAfterKey({ wrapper, cell, event });
+    if (next) {
+      event.preventDefault();
+      focusTableCell({ wrapper, cell: next });
+      return;
+    }
+    const isModified =
+      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+    if (!isModified && (event.key === "Enter" || event.key === "F2")) {
+      event.preventDefault();
+      startEdit({ cell });
+    }
+  };
+
   /** 入力行の中のキーで Esc は閉じ、入力欄の Enter は確定し、入力行の中のキーだったかを返却する */
   const onAddKey = (event: KeyboardEvent): boolean => {
     const target = event.target;
@@ -508,6 +601,18 @@ export const attachTableRows = ({
       target.matches(".mdmark-row-pressable")
     ) {
       onRowKey({ event, row: target });
+    } else if (isFocusableCell(target)) {
+      onCellKey({ event, cell: target });
+    }
+  };
+
+  /** Tab キーで移るフォーカスを、ポインターとスクリプトで移すフォーカスと見分ける */
+  const onDocumentKeydown = (event: KeyboardEvent): void => {
+    if (event.key === "Tab") {
+      isTabbing = true;
+      setTimeout(() => {
+        isTabbing = false;
+      });
     }
   };
 
@@ -530,12 +635,13 @@ export const attachTableRows = ({
     ) {
       commit(false);
     }
+    if (isTabbing && isFocusableCell(event.target)) {
+      revealCell({ wrapper, cell: event.target });
+    }
   };
 
   const tbody = wrapper.querySelector("tbody");
-  const observer = new MutationObserver(() => {
-    keepFocusRow(wrapper);
-  });
+  const observer = new MutationObserver(keepFocusTarget);
   if (tbody) {
     observer.observe(tbody, {
       attributes: true,
@@ -548,18 +654,24 @@ export const attachTableRows = ({
   wrapper.addEventListener("keydown", onKeydown);
   wrapper.addEventListener("focusout", onFocusout);
   wrapper.addEventListener("focusin", onFocusin);
+  if (!hasPressableRows) {
+    document.addEventListener("keydown", onDocumentKeydown, { capture: true });
+  }
   return () => {
     observer.disconnect();
     wrapper.removeEventListener("click", onClick);
     wrapper.removeEventListener("keydown", onKeydown);
     wrapper.removeEventListener("focusout", onFocusout);
     wrapper.removeEventListener("focusin", onFocusin);
+    document.removeEventListener("keydown", onDocumentKeydown, {
+      capture: true,
+    });
     editCancellers.delete(wrapper);
     restore();
   };
 };
 
-/** `data-key` が `key` の行をその行のページへ移してからフォーカスを移し、画面に入るまでスクロールする。移したかを返却する（無いキーと絞り込みで隠れた行は何もしない） */
+/** `data-key` が `key` の行をその行のページへ移してからフォーカスを移し、画面に入るまでスクロールする。行を押せない表では、フォーカスを移さない。行を出したかを返却する（無いキーと絞り込みで隠れた行は何もしない） */
 export const focusRowByKey = ({
   wrapper,
   key,
@@ -567,11 +679,15 @@ export const focusRowByKey = ({
   wrapper: HTMLElement;
   key: string;
 }): boolean => {
-  const row = pressableRows(wrapper).find(
+  const row = keyedRows(wrapper).find(
     (candidate) => candidate.dataset["key"] === key,
   );
   if (!row || !revealTableRow({ wrapper, row })) {
     return false;
+  }
+  if (!isPressable(row)) {
+    showTableRow({ wrapper, row });
+    return true;
   }
   setFocusRow({ wrapper, target: row });
   row.scrollIntoView({ block: "nearest", inline: "nearest" });

@@ -822,13 +822,13 @@ functions:
       `tbody` の要素は残し、子の行のみを置き換える。置き換えた後、列の表示と並び・狭い幅で隠す列・ピン止めを新規の行のセルにも適用し、`beforeMeasure` を呼んで（セルの中身を差し替える処理）から、`attachAutoColumnWidths` の `remeasure` で `is-resized` でない列の幅を新規の行から決め直す。
       処理は工程に区切る（置き換える前の `scrollLeft` の取得 → 行の置き換え → `remeasure` の工程 → 留める列の計測と書き込み → 今の `scrollLeft` の取得 → フォーカス・`scrollLeft`・通知）。
       横のスクロールの位置は、置き換える前の `scrollLeft` と違う場合のみ入れ直し、表の幅が縮んで届かなければ右端に合わせる。
-      行か行の中の要素がフォーカスを持っていた場合は（編集中のセルは、呼ぶ前の `cancelTableEdit` がその行へフォーカスを移している）、同じ `data-key` の行へ、無ければ先頭の行へ、0 行なら表を包む要素へフォーカスを移す。
+      行か行の中の要素がフォーカスを持っていた場合は（編集中のセルは、呼ぶ前の `cancelTableEdit` がその行へフォーカスを移している）、同じ `data-key` の行へ、無ければ先頭の行へ、0 行なら表を包む要素へフォーカスを移す。`restoreFocus` があれば、この処理の代わりに、同じ工程で `restoreFocus` を呼ぶ。
       `totalRows` で今のページが全ページ数を超えた場合は、最後のページに合わせて `onStateChange` を 1 回呼ぶ。それ以外では呼ばない
     args:
       - name: params
-        type: '{ wrapper: HTMLElement; rowsHtml: string; totalRows: number; beforeMeasure?: () => void }'
+        type: '{ wrapper: HTMLElement; rowsHtml: string; totalRows: number; beforeMeasure?: () => void; restoreFocus?: () => void }'
         required: true
-        description: 表の囲み、`renderTable` の本文の行と同じ構造の `tr` の HTML、全体の件数、行を入れた後・幅を測る前に呼ぶ関数（`<mdmark-table>` は `applyCellRenderers` を呼ぶ）
+        description: 表の囲み、`renderTable` の本文の行と同じ構造の `tr` の HTML、全体の件数、行を入れた後・幅を測る前に呼ぶ関数（`<mdmark-table>` は `applyCellRenderers` を呼ぶ）、行のフォーカスを移す処理の代わりに呼ぶ関数（`<mdmark-table>` は、行を押せない表で `captureCellFocus` の返却値を指定する）
     returns:
       type: LayoutSteps<boolean>
       description: 工程に区切った処理。戻り値は置き換えたか（`app` で付けた表でなければ `false`）
@@ -873,6 +873,14 @@ functions:
         condition: ピン止めした列を持つ `app` の表を 2 個配置した場合と 6 個配置した場合に、全ての表の行を置き換える処理を `runLayoutSteps` に指定する。CDP の `Performance.getMetrics` の `LayoutCount` を、進める前後で取得する
         mock: なし
         expected: 増えた回数が 2 個と 6 個で同じ。6 個の表の列ごとの `offsetWidth` が、1 個ずつ置き換えた場合と同じ
+      - name: test_replace_table_rows_when_restore_focus
+        case: 正常
+        summary: restoreFocus があれば、行に tabindex とフォーカスを付けずに呼ぶ
+        condition: 担当の列を編集できる、行を押せない `app` の表で、`R1` の担当のセルがフォーカスを持つ状態から、`R1` を含む行と `restoreFocus` で呼ぶ
+        mock: '`restoreFocus` は、呼ばれた回数と、呼ばれた時点の本文の行のキーを記録する'
+        expected: '`restoreFocus` が 1 回呼ばれ、記録したキーが置き換えた後の行のキー。どの行も `tabindex` を持たない'
+    callees:
+      - '#functions[focusTableScroller]'
   - name: columnHeadsOf
     title: 列ごとの見出しのセルを返却する
     container: src/table/table.interact.ts
@@ -1026,6 +1034,58 @@ functions:
         condition: '`pageSize` 2 の 5 行の表を 2 ページ目へ移した囲みと、ページの操作を持たない表の囲み'
         mock: なし
         expected: '`2` と `1`'
+  - name: focusTableScroller
+    title: 表のスクロールする要素へフォーカスを移す
+    container: src/table/table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 表を包む横にスクロールする要素に、`tabindex` が無ければ `-1` を付けて、スクロールせずにフォーカスを移す
+    args:
+      - name: scroller
+        type: HTMLElement
+        required: true
+        description: '`div.mdmark-table-scroll`'
+    returns:
+      type: void
+      description: '-'
+    side_effects: 要素に `tabindex` を付け、フォーカスを移す
+    unit_tests:
+      - name: test_focus_table_scroller
+        case: 正常
+        summary: tabindex の無い要素には -1 を付け、ある要素の値は変えない
+        condition: '`tabindex` の無い `div.mdmark-table-scroll` と、`tabindex="0"` の `div.mdmark-table-scroll` で呼ぶ'
+        mock: なし（ブラウザ）
+        expected: どちらもフォーカスを持ち、`tabindex` は順に `-1`・`0`
+  - name: columnKeyAt
+    title: 見出しの位置から列のキーを返却する
+    container: src/table/table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 最下段の見出しの、今の並びの位置にある列のキーを返却する
+    description: '`data-column-key` が無い見出しは、前後の空白を除いた列名を返却する（`captureTableState` の列のキーと同じ）'
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; position: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+      - name: params.position
+        type: number
+        required: true
+        description: 今の並びの列の位置（0 始まり）
+    returns:
+      type: string
+      description: 列のキー。位置に見出しが無ければ空の文字
+    unit_tests:
+      - name: test_column_key_at
+        case: 正常
+        summary: 最下段の見出しの列のキーを、今の並びの位置で返却する
+        condition: 2 段の見出しを持ち、最下段の 1 列目が `data-column-key="owner"`、2 列目が `data-column-key` の無い並べ替えのボタン `状態 ` の表で、位置 0・1・2 を指定する
+        mock: なし（ブラウザ）
+        expected: 順に `owner`・`状態`・空の文字
 lead: '表の並べ替え・ピン止め・絞り込み・件数・列の表示・集計・コピーの操作を受け持ち、表の操作を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -1088,6 +1148,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `attachTablesSteps`・`restoreTableStateSteps` | 付ける・戻す・工程・steps・まとめる | `attachTables`・`restoreTableState`（このファイル）・`attachZoomSteps`（`zoom.interact.ts`） | 既存を分ける。処理の内容は変えず、工程に区切った処理と、最後まで進める関数に分ける。`attachZoom` と `attachZoomSteps` の分け方に合わせる |
+    | `columnKeyAt` | 列のキー・columnKey・見出し | `keyOf`・`keyedHeads`（このファイルの内部の関数）・`headOf`（`mdmark-table.interact.ts` の内部の関数） | 既存を広げる。見出しから列のキーを取得する処理が 3 か所目になるため、`keyOf` と `keyedHeads` を使用する関数を公開し、ほかの 2 つのファイルから呼ぶ |
     | `currentPageOf` | ページ・page・今のページ | `captureTableState`（このファイル） | 既存を分ける。`captureTableState` のページの読み取りを関数にし、列の幅を測らずにページのみを参照できるようにする |
     | 状態を戻す間にためる並び（内部の `WeakMap`） | ためる・queue・restoring・まとめる | `restoringTables`（このファイル） | 別に新規作成する。`restoringTables` は通知を止めるための集まりで、処理の並びを持たない |
     | `data-colspan`（見出しのセルの、元の列の数の属性） | colSpan・colspan・span・見出し・またぐ | `headColumnsOf`・`bottomHeadCells`・`data-group` | 別に新規作成する。`headColumnsOf` は左端の列の位置のみを持ち、`data-group` は最下段のセルにのみ付く。どちらも、`colspan` を減らした後の元の列の数を持たない。`renderTable` が列を隠して描いた見出しにも操作を付けるため、モジュールの記録でなく属性で持つ |

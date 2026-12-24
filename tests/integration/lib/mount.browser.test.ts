@@ -12465,8 +12465,10 @@ test("test_normal_when_jumped_from_margin_marker", async () => {
       ),
     ).toBe(false);
     const merged = markerOf({ el, quote: "担当者" });
-    expect(merged.textContent).toBe("2");
+    expect(merged.textContent.trim()).toBe("");
+    expect(merged.querySelectorAll("svg")).toHaveLength(1);
     expect(merged.getAttribute("aria-label")).toBe("コメント 2 件、「担当者」");
+    expect(merged.getAttribute("title")).toBe("コメント 2 件、「担当者」");
     expect(
       Math.abs(
         markerMiddle(merged) -
@@ -34992,6 +34994,206 @@ test("test_normal_when_margin_overlaid_on_narrow", async () => {
   }
 });
 
+/** 同じ行の 2 か所と、次の段落の 1 か所にコメントを付ける文書（領域の高さを超える段落を並べる） */
+const PADDING_MARKDOWN = [
+  "# 問い合わせの記録",
+  "",
+  "担当者と更新日を記載する。",
+  "",
+  "描いた文書の外観はテーマの変数で変える。",
+  "",
+  ...Array.from(
+    { length: 30 },
+    (...[, index]) =>
+      `間の段落 ${String(index + 1)} は、領域の高さを超えるまで並べる本文。\n`,
+  ),
+].join("\n");
+
+/** 余白のマーカーの押せる範囲（`::before`）の大きさと、画面での左右の端 */
+const hitAreaOf = (
+  marker: HTMLElement,
+): { width: number; height: number; left: number; right: number } => {
+  const before = getComputedStyle(marker, "::before");
+  const border = Number.parseFloat(getComputedStyle(marker).borderRightWidth);
+  const width = Number.parseFloat(before.width);
+  const right =
+    marker.getBoundingClientRect().right -
+    border -
+    Number.parseFloat(before.right);
+  return {
+    width,
+    height: Number.parseFloat(before.height),
+    left: right - width,
+    right,
+  };
+};
+
+/** 横にはみ出した量（px） */
+const overflowOf = (element: Element): number =>
+  element.scrollWidth - element.clientWidth;
+
+/** 縦にスクロールする領域の中に描いた、余白のマーカーを持つ文書 */
+type RegionDoc = {
+  name: string;
+  toc: boolean;
+  region: HTMLElement;
+  el: HTMLElement;
+};
+
+/** 縦にスクロールする領域の中に、余白を指定して、余白のマーカーを持つ文書を描く */
+const mountInRegion = async ({
+  padding,
+  toc,
+}: {
+  /** `--mdmark-padding` の値（省くと既定） */
+  padding?: string;
+  toc: boolean;
+}): Promise<RegionDoc> => {
+  const region = createElement();
+  region.style.cssText = "width: 1000px; height: 260px; overflow: auto";
+  const el = document.createElement("div");
+  region.append(el);
+  if (padding !== undefined) {
+    el.style.setProperty("--mdmark-padding", padding);
+  }
+  const name = `余白 ${padding ?? "既定"}・右側の目次 ${toc ? "あり" : "なし"}`;
+  await mountTracked({
+    el,
+    opts: {
+      markdown: PADDING_MARKDOWN,
+      config: { features: { comments: true, "side-toc": toc } },
+      docId: name,
+      commentStore: createCommentStore([
+        quoteComment({ id: "c1", quote: "担当者" }),
+        quoteComment({ id: "c2", quote: "更新日" }),
+        quoteComment({ id: "c3", quote: "テーマの変数" }),
+      ]),
+    },
+  });
+  return { name, toc, region, el };
+};
+
+/** 本文の列の右端 */
+const contentRightOf = (el: Element): number =>
+  find({
+    type: HTMLElement,
+    el,
+    selector: ":scope > .mdmark-content",
+  }).getBoundingClientRect().right;
+
+/** 領域の幅を変え、余白の列を本文に重ねる（`overlaid`）か本文の右に配置するまで待つ */
+const resizeRegion = async ({
+  doc: { name, region, el },
+  width,
+  overlaid,
+}: {
+  doc: RegionDoc;
+  width: number;
+  overlaid: boolean;
+}): Promise<void> => {
+  region.style.width = `${String(width)}px`;
+  await vi.waitFor(() => {
+    expect(marginMarkers(el), name).toHaveLength(2);
+    expect(el.hasAttribute("data-comment-margin"), name).toBe(overlaid);
+  });
+  await nextFrames();
+};
+
+/** 本文に重ねたマーカーの押せる範囲が、本文の列の右端を超えず、左端でも押せることを確認する */
+const expectHitAreaInside = ({
+  marker,
+  label,
+}: {
+  marker: HTMLElement;
+  label: string;
+}): void => {
+  // 画面の外の座標では、elementFromPoint が要素を返却しない
+  marker.scrollIntoView({ block: "center", behavior: "instant" });
+  const hit = hitAreaOf(marker);
+  const el = defined(marker.closest(".mdmark"));
+  expect(hit.right, label).toBeLessThanOrEqual(contentRightOf(el) + 0.5);
+  expect(
+    document
+      .elementFromPoint(hit.left + 1, markerMiddle(marker))
+      ?.closest("button"),
+    label,
+  ).toBe(marker);
+};
+
+// 余白の無い文書でも、余白のマーカーと押せる範囲を本文の右へはみ出させず、件数の数字を出さずに押せる範囲の大きさを保つ（正常系（余白の無い文書に余白のマーカーを配置する））
+test("test_normal_when_margin_marker_without_padding", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 準備・実行: 右側の目次の有無ごとに、余白 0 と既定の文書
+      const pairs: Array<{ none: RegionDoc; standard: RegionDoc }> = [];
+      for (const toc of [false, true]) {
+        pairs.push({
+          none: await mountInRegion({ padding: "0px", toc }),
+          standard: await mountInRegion({ toc }),
+        });
+      }
+      const docs = pairs.flatMap(({ none, standard }) => [none, standard]);
+      const sizes = new Set<string>();
+      for (const { width, overlaid } of [
+        { width: 1000, overlaid: false },
+        { width: 360, overlaid: true },
+      ]) {
+        for (const doc of docs) {
+          const { region, el } = doc;
+          const label = `${String(width)}px・${doc.name}`;
+          await resizeRegion({ doc, width, overlaid });
+          // 検証: はみ出さない
+          expect(overflowOf(region), label).toBeLessThanOrEqual(0);
+          // 検証: 同じ行の 2 か所のマーカーは、数を出さず、1 か所のマーカーと同じ大きさ
+          const merged = markerOf({ el, quote: "担当者" });
+          const single = markerOf({ el, quote: "テーマの変数" });
+          expect(merged.querySelector("span"), label).toBeNull();
+          expect(merged.offsetWidth, label).toBe(single.offsetWidth);
+          expect(merged.offsetHeight, label).toBe(single.offsetHeight);
+          for (const marker of [merged, single]) {
+            const hit = hitAreaOf(marker);
+            sizes.add(`${String(hit.width)}x${String(hit.height)}`);
+          }
+          if (overlaid) {
+            expectHitAreaInside({ marker: merged, label });
+            expectHitAreaInside({ marker: single, label });
+          }
+        }
+        expect(
+          overflowOf(document.documentElement),
+          `${String(width)}px・ページ`,
+        ).toBeLessThanOrEqual(0);
+        // 検証: 余白が既定の文書と 0 の文書で、本文の列からの距離が同じ
+        for (const { none, standard } of pairs) {
+          const distanceOf = ({ el }: RegionDoc): number =>
+            markerOf({ el, quote: "担当者" }).getBoundingClientRect().left -
+            contentRightOf(el);
+          expect(
+            Math.abs(distanceOf(none) - distanceOf(standard)),
+            `${String(width)}px・${none.name}`,
+          ).toBeLessThanOrEqual(1);
+        }
+      }
+      // 検証: 押せる範囲の大きさは、全ての組み合わせで同じ
+      expect([...sizes]).toHaveLength(1);
+      // 実行・検証: 余白の列を狭めても、はみ出さず、本文の列に重ならない
+      for (const doc of docs) {
+        const { name, region, el } = doc;
+        el.style.setProperty("--mdmark-comment-margin-width", "1.5rem");
+        await resizeRegion({ doc, width: 1000, overlaid: false });
+        expect(overflowOf(region), name).toBeLessThanOrEqual(0);
+        for (const marker of marginMarkers(el)) {
+          expect(
+            marker.getBoundingClientRect().left,
+            name,
+          ).toBeGreaterThanOrEqual(contentRightOf(el));
+        }
+      }
+    },
+  });
+}, 30_000);
+
 /** 列の幅を測るときに加える端数（px） */
 const TABLE_MEASURE_SLACK_PX = 2;
 
@@ -40599,3 +40801,415 @@ test("test_normal_when_closed_table_opened", async () => {
     },
   });
 }, 60_000);
+
+/** 数量の列に合計の集計を付けた表の行（`detail` は、1 行目の行の詳細に入れる行。持つ表は、中の表が収まる幅になるよう説明の列を加える） */
+const totaledTable = ({
+  label,
+  rows,
+  detail,
+}: {
+  label: string;
+  rows: number;
+  detail?: string[];
+}): string[] => [
+  '<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->',
+  "",
+  ...(detail
+    ? ["| 名前 | 数量 | 説明 |", "| --- | --- | --- |"]
+    : ["| 名前 | 数量 |", "| --- | --- |"]),
+  ...Array.from(
+    { length: rows },
+    (...[, index]) =>
+      `| ${label}${String(index + 1)} | ${String(index + 1)} |${detail ? " 中の表が収まる幅に広げる説明の文 |" : ""}`,
+  ),
+  "",
+  ...(detail
+    ? [
+        '<!-- row-detail: {"at": 1} -->',
+        "",
+        ...detail,
+        "",
+        "<!-- /row-detail -->",
+        "",
+      ]
+    : []),
+  "<!-- /table -->",
+];
+
+/** 行を注意書きで包む */
+const inCallout = (lines: string[]): string[] =>
+  ["[!NOTE]", "案内の文", "", ...lines].map((line) => `> ${line}`);
+
+/** 表の見出し行・集計の行・表のメニューのボタン */
+type StickyParts = {
+  table: HTMLTableElement;
+  wrapper: HTMLElement;
+  heads: HTMLElement[];
+  foots: HTMLElement[];
+  menu: HTMLElement;
+};
+
+/** `el` の中の `index` 番目の表の、見出し行・集計の行・表のメニューのボタン */
+const stickyPartsOf = ({
+  el,
+  index,
+}: {
+  el: Element;
+  index: number;
+}): StickyParts => {
+  const wrapper = defined(
+    el.querySelectorAll<HTMLElement>(".mdmark-table")[index],
+  );
+  const table = find({
+    type: HTMLTableElement,
+    el: wrapper,
+    selector: ":scope > .mdmark-table-scroll > table",
+  });
+  return {
+    table,
+    wrapper,
+    heads: [...table.querySelectorAll<HTMLElement>(":scope > thead > tr > th")],
+    foots: [...table.querySelectorAll<HTMLElement>(":scope > tfoot > tr > td")],
+    menu: find({
+      type: HTMLElement,
+      el: wrapper,
+      selector: ":scope > button.mdmark-table-menu",
+    }),
+  };
+};
+
+/** 表の上端から見出し行・表のメニューのボタンの上端までの距離 */
+const headDistances = ({
+  table,
+  heads,
+  menu,
+}: StickyParts): { head: number; menu: number } => {
+  const { top } = table.getBoundingClientRect();
+  return {
+    head: defined(heads[0]).getBoundingClientRect().top - top,
+    menu: menu.getBoundingClientRect().top - top,
+  };
+};
+
+/** 表の上端が画面の上端から `top` の位置に来るまでスクロールする */
+const scrollTableTo = async ({
+  table,
+  top,
+}: {
+  table: Element;
+  top: number;
+}): Promise<void> => {
+  await scrollPageTo(window.scrollY + table.getBoundingClientRect().top - top);
+  await nextFrames();
+};
+
+/** 見出し行と集計の行が、画面の上端と下端に留まっていることを確認する */
+const expectStuckToViewport = ({
+  parts,
+  label,
+}: {
+  parts: StickyParts;
+  label: string;
+}): void => {
+  for (const cell of parts.heads) {
+    expect(
+      Math.abs(cell.getBoundingClientRect().top),
+      `${label}・見出し行`,
+    ).toBeLessThanOrEqual(1);
+  }
+  for (const cell of parts.foots) {
+    expect(
+      Math.abs(
+        cell.getBoundingClientRect().bottom -
+          document.documentElement.clientHeight,
+      ),
+      `${label}・集計の行`,
+    ).toBeLessThanOrEqual(1);
+  }
+};
+
+/** 印刷の媒体で、見出し行と集計の行がずれずに、本文の行と重ならないことを確認する */
+const expectNotShifted = ({
+  parts,
+  label,
+}: {
+  parts: StickyParts;
+  label: string;
+}): void => {
+  for (const cell of [...parts.heads, ...parts.foots]) {
+    expect(getComputedStyle(cell).transform, label).toBe("none");
+  }
+  const body = find({
+    type: HTMLElement,
+    el: parts.table,
+    selector: ":scope > tbody",
+  }).getBoundingClientRect();
+  expect(
+    defined(parts.heads[0]).getBoundingClientRect().bottom,
+    label,
+  ).toBeLessThanOrEqual(body.top + 1);
+  expect(
+    defined(parts.foots[0]).getBoundingClientRect().top,
+    label,
+  ).toBeGreaterThanOrEqual(body.bottom - 1);
+};
+
+/** 行の詳細の中の 40 行の表の留め方と重なりを、行の詳細に入れない同じ表と比べて確認する */
+const checkNestedSticky = async ({
+  callout,
+  label,
+}: {
+  /** 内側の表を注意書きで包むか */
+  callout: boolean;
+  label: string;
+}): Promise<void> => {
+  const inner = totaledTable({ label: "内", rows: 40 });
+  const placed = callout ? inCallout(inner) : inner;
+  const tail = ["", TALL_PARAGRAPHS, ""];
+  const reference = createElement();
+  const el = createElement();
+  setElementWidth({ el: reference, width: 600 });
+  setElementWidth({ el, width: 600 });
+  const handles = [
+    await mountTracked({
+      el: reference,
+      opts: { markdown: [...placed, ...tail].join("\n") },
+    }),
+    await mountTracked({
+      el,
+      opts: {
+        markdown: [
+          ...totaledTable({ label: "外", rows: 2, detail: placed }),
+          ...tail,
+        ].join("\n"),
+      },
+    }),
+  ];
+  try {
+    // 読者の操作と同じく、文書の描画を終えたフレームの後に、行の詳細を開く
+    await nextFrames();
+    find({
+      type: HTMLButtonElement,
+      el,
+      selector: "button.mdmark-row-toggle",
+    }).click();
+    await nextFrames();
+    window.scrollTo(0, 0);
+    await nextFrames();
+    const compared = stickyPartsOf({ el: reference, index: 0 });
+    const outside = stickyPartsOf({ el, index: 0 });
+    const inside = stickyPartsOf({ el, index: 1 });
+    const expected = headDistances(compared);
+    // 実行・検証: 外側の表の上端のみが画面の上端を過ぎた位置
+    await scrollTableTo({ table: inside.table, top: 30 });
+    expect(outside.table.getBoundingClientRect().top, label).toBeLessThan(0);
+    await vi.waitFor(() => {
+      const actual = headDistances(inside);
+      for (const part of ["head", "menu"] as const) {
+        expect(
+          Math.abs(actual[part] - expected[part]),
+          `${label}・${part}: ${String(actual[part])}px（比較用 ${String(expected[part])}px）`,
+        ).toBeLessThanOrEqual(1);
+      }
+    });
+    // 実行・検証: 内側の表の途中を表示した位置。外側の表も同じ端に留まり、内側の表が手前になる
+    await scrollTableTo({ table: inside.table, top: -300 });
+    await vi.waitFor(() => {
+      expectStuckToViewport({ parts: inside, label: `${label}・内側` });
+      expectStuckToViewport({ parts: outside, label: `${label}・外側` });
+    });
+    for (const part of [...inside.heads, ...inside.foots, inside.menu]) {
+      const rect = part.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+      );
+      expect(
+        inside.wrapper.contains(hit),
+        `${label}・${part.tagName} ${part.textContent}`,
+      ).toBe(true);
+    }
+    // 実行・検証: スクロールした位置のまま印刷の媒体に替える
+    await cdp().send("Emulation.setEmulatedMedia", { media: "print" });
+    await vi.waitFor(() => {
+      for (const [name, parts] of [
+        ["内側", inside],
+        ["外側", outside],
+        ["比較用", compared],
+      ] as const) {
+        expectNotShifted({ parts, label: `${label}・印刷・${name}` });
+      }
+    });
+    await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
+    await nextFrames();
+    // 実行・検証: 内側の表の下端が画面に入った位置
+    const { height } = inside.table.getBoundingClientRect();
+    await scrollTableTo({ table: inside.table, top: 500 - height });
+    await vi.waitFor(() => {
+      const { bottom } = inside.table.getBoundingClientRect();
+      for (const cell of inside.foots) {
+        expect(
+          Math.abs(cell.getBoundingClientRect().bottom - bottom),
+          `${label}・表の下端`,
+        ).toBeLessThanOrEqual(1);
+      }
+    });
+  } finally {
+    await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
+    for (const handle of handles) {
+      handle.destroy();
+    }
+    reference.remove();
+    el.remove();
+    window.scrollTo(0, 0);
+  }
+};
+
+// 行の詳細の中の表の見出し行・集計の行・表のメニューのボタンを、外側の表の位置によらずに留め、外側の表より手前に描く（正常系（行の詳細の中の表の見出し行と集計の行を留める））
+test("test_normal_when_nested_table_header_stuck", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      for (const mode of ["timeline", "script"] as const) {
+        if (mode === "script") {
+          mockNoTimeline();
+        }
+        for (const callout of [false, true]) {
+          await checkNestedSticky({
+            callout,
+            label: `${mode}・${callout ? "注意書きの中" : "行の詳細の直下"}`,
+          });
+        }
+        vi.restoreAllMocks();
+      }
+    },
+  });
+}, 60_000);
+
+/** 目次の枠が画面の高さの半分を超える数の見出しと、行の詳細の注意書きの中に 30 行の表を持つ表を並べた文書 */
+const DETAIL_MARGIN_MARKDOWN = [
+  ...Array.from({ length: 20 }, (...[, index]) => [
+    `## 見出し ${String(index + 1)}`,
+    "",
+    `見出し ${String(index + 1)} の段落。`,
+    "",
+  ]).flat(),
+  "表より前の箇所を記載する。",
+  "",
+  ...totaledTable({
+    label: "外",
+    rows: 2,
+    detail: inCallout([
+      "注意書きの箇所を記載する。",
+      "",
+      ...totaledTable({ label: "内側の品", rows: 30 }),
+    ]),
+  }),
+  "",
+  TALL_PARAGRAPHS,
+  "",
+].join("\n");
+
+/** 要素の中央に描かれている要素 */
+const hitAtCenter = (element: Element): Element | null => {
+  const rect = element.getBoundingClientRect();
+  return document.elementFromPoint(
+    rect.left + rect.width / 2,
+    rect.top + rect.height / 2,
+  );
+};
+
+// 狭い幅で、行の詳細の中の注意書きと表にある箇所の余白のマーカーを本文より手前に出し、開いた右側の目次より奥に描く（正常系（狭い幅で行の詳細の中の箇所に余白のマーカーを重ねる））
+test("test_normal_when_margin_marker_over_row_detail", async () => {
+  // 準備
+  const original = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(390, 844);
+  const el = createElement();
+  setElementWidth({ el, width: 390 });
+  const quotes = ["表より前の箇所", "注意書きの箇所", "内側の品5"];
+  try {
+    // 実行
+    await mountTracked({
+      el,
+      opts: {
+        markdown: DETAIL_MARGIN_MARKDOWN,
+        config: { features: { comments: true, "side-toc": true } },
+        docId: "guide",
+        commentStore: createCommentStore(
+          quotes.map((...[quote, index]) =>
+            quoteComment({ id: `c${String(index + 1)}`, quote }),
+          ),
+        ),
+      },
+    });
+    find({
+      type: HTMLButtonElement,
+      el,
+      selector: "button.mdmark-row-toggle",
+    }).click();
+    // 検証: 行の詳細を開いた後、全てのマーカーが本文より手前になる
+    await vi.waitFor(() => {
+      expect(el.getAttribute("data-comment-margin")).toBe("overlay");
+      expect(marginMarkers(el)).toHaveLength(quotes.length);
+    });
+    for (const quote of quotes) {
+      await vi.waitFor(() => {
+        const marker = markerOf({ el, quote });
+        marker.scrollIntoView({ block: "center", behavior: "instant" });
+        expect(marker.contains(hitAtCenter(marker)), quote).toBe(true);
+      });
+    }
+    // 実行: 内側の表の行の余白のマーカーを押す
+    markerOf({ el, quote: "内側の品5" }).click();
+    // 検証
+    const mark = commentMarkOf({ el, quote: "内側の品5" });
+    await vi.waitFor(() => {
+      expect(mark.getAttribute("aria-expanded")).toBe("true");
+      expect(document.querySelector(".mdmark-comment-bubble")).not.toBeNull();
+    });
+    // 検証: 先頭へ戻るボタンは余白のマーカーより手前の重なりの順
+    const button = backToTopOf(el);
+    await vi.waitFor(() => {
+      expect(button.hidden).toBe(false);
+    });
+    /** 表より前の段落のマーカー（吹き出しの開閉で描き直されるため、使用するたびに参照する） */
+    const before = (): HTMLButtonElement =>
+      markerOf({ el, quote: "表より前の箇所" });
+    expect(Number(getComputedStyle(button).zIndex)).toBeGreaterThan(
+      Number(getComputedStyle(before()).zIndex),
+    );
+    // 実行: 吹き出しを閉じ、表より前の段落のマーカーが目次の枠に重なる位置で目次を開く
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => {
+      expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
+    });
+    await scrollPageTo(
+      window.scrollY + before().getBoundingClientRect().top - 160,
+    );
+    const toc = find({
+      type: HTMLElement,
+      el,
+      selector: ":scope > .mdmark-side-toc",
+    });
+    defined(
+      [...toc.querySelectorAll<HTMLElement>(".mdmark-side-toc-toggle")].find(
+        (toggle) => toggle.offsetParent !== null,
+      ),
+    ).click();
+    // 検証: 目次がマーカーより手前になる
+    await vi.waitFor(() => {
+      const panel = find({
+        type: HTMLElement,
+        el: toc,
+        selector: ".mdmark-side-toc-panel",
+      }).getBoundingClientRect();
+      const rect = before().getBoundingClientRect();
+      expect(panel.top).toBeLessThan(rect.top);
+      expect(panel.bottom).toBeGreaterThan(rect.bottom);
+      expect(toc.contains(hitAtCenter(before()))).toBe(true);
+    });
+  } finally {
+    await page.viewport(original.width, original.height);
+    window.scrollTo(0, 0);
+  }
+}, 30_000);

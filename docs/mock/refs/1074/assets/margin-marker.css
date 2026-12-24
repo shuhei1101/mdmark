@@ -1,0 +1,29 @@
+/* #1074 のモック: 余白の無い文書の余白のマーカーを、本文の右へはみ出させない配置 */
+
+/* 画面より広い見本: 見本の並びの中で横にスクロールさせる */
+.mock-slot { overflow-x: auto; }
+
+/* 文書を描く、縦にスクロールする領域。はみ出しがあると、この領域に横スクロールバーが出る */
+.mock-region {
+  box-sizing: content-box;
+  height: 260px;
+  overflow: auto;
+  border: 1px solid var(--mdmark-color-border);
+  background: var(--mdmark-color-bg);
+
+  &.is-wide { width: 1000px; }
+  &.is-narrow { width: min(360px, calc(100% - 2px)); }
+}
+.mock-catalog[data-padding="0"] .mock-region .mdmark { --mdmark-padding: 0px; }
+
+/* 押せる範囲を点線で示す（実画面には無い） */
+.mock-catalog[data-hit="on"] .mdmark-comment-marker::before { outline: 1px dashed var(--mdmark-color-link); outline-offset: -1px; }
+
+/* 変更後: 同じ行に箇所が複数あっても、件数を出さずアイコンのみにする */
+.mock-catalog[data-plan="new"] .mdmark-comment-marker > span { display: none; }
+
+/* 変更後: 重ねない幅は、余白の列の右端を基準に配置する。重ねる幅は、押せる範囲を大きさのまま左へずらす */
+.mock-catalog[data-plan="new"] .mdmark {
+  &:not([data-comment-margin="overlay"]) .mdmark-comment-marker { inset-inline: auto 0.375rem; }
+  &[data-comment-margin="overlay"] .mdmark-comment-marker::before { inset-inline: calc(-0.75rem + 1px) -1px; }
+}

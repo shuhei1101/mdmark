@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { renderTable } from "../../../../src/table/table.part.ts";
 import { elementOf } from "../../../checked.ts";
@@ -6,6 +7,11 @@ import { unchecked } from "../../../unchecked.ts";
 import { recordAt } from "../../../value-at.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { countLayouts } from "../../helpers/layout-steps.ts";
+import {
+  addOutsideButton,
+  removeOutsideButtons,
+  tabUntil,
+} from "../../helpers/unpressable-table.ts";
 
 // 描く関数の動きを変えずに、呼ばれた引数を記録する
 vi.mock("../../../../src/table/table.part.ts", { spy: true });
@@ -28,6 +34,8 @@ afterEach(() => {
   for (const element of elements.splice(0)) {
     element.remove();
   }
+  removeOutsideButtons();
+  window.scrollTo(0, 0);
 });
 
 /** 4 列の列の定義 */
@@ -1009,6 +1017,133 @@ test("test_render_now_when_app_rows_replaced_while_editing", async () => {
   expect(added).toEqual([]);
   submitKey({ element, key: "R1" });
   expect(added).toEqual(["R1"]);
+});
+
+// 行を押せない指定の表は、行の押下を送信せず、代入し直すと行を押せる表に戻る（正常系）
+test("test_render_now_when_rowpress_disabled", async () => {
+  // 準備
+  await loadElement();
+  const element = createTable();
+  const clicks: unknown[] = [];
+  element.addEventListener("mdmark-row-click", (event) => {
+    clicks.push((event as CustomEvent).detail);
+  });
+  element.columns = columns();
+  element.rows = rows();
+  element.features = { rowpress: { enabled: false } };
+  await flush();
+  // 実行
+  bodyRows(element)[0]?.cells[0]?.click();
+  const idle = clicks.length;
+  const role = element.querySelector("table")?.getAttribute("role");
+  const pressable = element.querySelectorAll(".mdmark-row-pressable").length;
+  element.features = {};
+  await flush();
+  bodyRows(element)[0]?.cells[0]?.click();
+  // 検証
+  expect([idle, role, pressable]).toEqual([0, "grid", 0]);
+  expect(clicks).toEqual([{ key: "R1" }]);
+});
+
+// 並べ替えと列の並びを戻して描いた行を押せない表は、表示している最初の編集できるセルを tabindex=0 にする（正常系）
+test("test_render_now_when_unpressable_state_restored", async () => {
+  // 準備
+  await loadElement();
+  const draw = async (state?: unknown) => {
+    const element: StatefulTable = createTable();
+    element.columns = columns().map((column) =>
+      ["state", "owner"].includes(column.key)
+        ? { ...column, editable: true }
+        : column,
+    );
+    element.rows = rows();
+    element.features = { rowpress: { enabled: false }, reorder: {} };
+    if (state !== undefined) {
+      element.state = state;
+    }
+    await flush();
+    return element;
+  };
+  /** `tabindex="0"` のセルと、表示の順で最初の編集できるセル */
+  const focusCells = (element: HTMLElement) => ({
+    current: [...element.querySelectorAll('tbody td[tabindex="0"]')],
+    first: [...element.querySelectorAll("tbody .mdmark-cell-editable")].slice(
+      0,
+      1,
+    ),
+  });
+  // 実行
+  const sorted = await draw({ sort: { key: "state", direction: "asc" } });
+  const ordered = await draw({
+    order: ["title", "owner", "state", "updated"],
+  });
+  const redrawn = await draw();
+  // 1 回目で降順、2 回目で昇順になる
+  for (const direction of ["descending", "ascending"]) {
+    sortButton({ element: redrawn, column: 1 }).click();
+    expect(
+      redrawn
+        .querySelector('th[data-column-key="state"]')
+        ?.getAttribute("aria-sort"),
+    ).toBe(direction);
+  }
+  await flush();
+  redrawn.features = { rowpress: { enabled: false }, count: {} };
+  await flush();
+  // 検証
+  expect(bodyRows(sorted)[0]?.dataset["key"]).not.toBe("R1");
+  expect(bodyRows(redrawn)[0]?.dataset["key"]).not.toBe("R1");
+  expect(
+    ordered.querySelector("tbody .mdmark-cell-editable")?.textContent,
+  ).toBe(rows()[0]?.values.owner);
+  for (const element of [sorted, ordered, redrawn]) {
+    const { current, first } = focusCells(element);
+    expect(current).toHaveLength(1);
+    expect(current[0]).toBe(first[0]);
+  }
+});
+
+// 行を押せない表の行を代入し直すと、同じ行と列のセルへフォーカスを戻す（正常系）
+test("test_render_now_when_app_rows_replaced_with_cell_focus", async () => {
+  // 準備
+  const element = await createAppTable({
+    features: { rowpress: { enabled: false } },
+  });
+  const button = addOutsideButton({ root: element, place: "before" });
+  const spacer = document.createElement("div");
+  spacer.style.height = "3000px";
+  element.append(spacer);
+  const edits: unknown[] = [];
+  element.addEventListener("mdmark-cell-edit", (event) => {
+    edits.push((event as CustomEvent).detail);
+  });
+  const ownerOf = (index: number) => bodyRows(element)[index]?.cells[2];
+  button.focus();
+  await tabUntil(defined(ownerOf(0)));
+  await userEvent.keyboard("{ArrowDown}");
+  const moved = document.activeElement === ownerOf(1);
+  window.scrollTo(0, 1200);
+  const before = window.scrollY;
+  // 実行
+  element.rows = [appRow({ key: "R3" }), appRow({ key: "R2" })];
+  await flush();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  // 検証
+  expect(moved).toBe(true);
+  expect(before).toBeGreaterThan(600);
+  expect(document.activeElement).toBe(ownerOf(1));
+  expect(bodyRows(element)[1]?.dataset["key"]).toBe("R2");
+  expect(window.scrollY).toBe(before);
+  // 実行
+  ownerOf(1)?.click();
+  const editing = ownerOf(1)?.querySelector("input");
+  element.rows = [appRow({ key: "R7" }), appRow({ key: "R8" })];
+  await flush();
+  // 検証
+  expect(editing).toBeInstanceOf(HTMLInputElement);
+  expect(document.activeElement).toBe(ownerOf(0));
+  expect(element.querySelectorAll("tbody tr[tabindex]")).toHaveLength(0);
+  expect(edits).toEqual([]);
 });
 
 // 取り外して戻した要素は、部分更新せずに描き直して操作を付ける（正常系）

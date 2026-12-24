@@ -3095,6 +3095,7 @@ const attachTable = function* ({
     rowsHtml,
     totalRows: total,
     beforeMeasure,
+    restoreFocus,
   }: Omit<ReplaceRowsOptions, "wrapper">): LayoutSteps<void> {
     yield "read";
     const { scrollLeft } = scroller;
@@ -3109,7 +3110,9 @@ const attachTable = function* ({
     beforeMeasure?.();
     yield* widthControls.remeasure();
     yield* refreshPinSteps();
-    if (focused) {
+    if (restoreFocus) {
+      restoreFocus();
+    } else if (focused) {
       focusReplacedRow({
         rows: originalRows,
         key: focused.dataset["key"],
@@ -3338,6 +3341,15 @@ const keyOf = (head: HTMLTableCellElement | undefined): string =>
   head?.dataset["columnKey"] ??
   head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent.trim() ??
   "";
+
+/** 最下段の見出しの、今の並びの位置にある列のキー（位置に見出しが無ければ空） */
+export const columnKeyAt = ({
+  wrapper,
+  position,
+}: {
+  wrapper: HTMLElement;
+  position: number;
+}): string => keyOf(keyedHeads(wrapper)[position]);
 
 /** 読者が変えた表の並べ替え・絞り込み・列の幅を、`partKey`（種類 `table`）の鍵で参照する記録 */
 export type TableSortFilterStates = Map<
@@ -3932,6 +3944,8 @@ type ReplaceRowsOptions = {
   totalRows: number;
   /** 行を入れた後・列の幅を測る前に呼ぶ（セルの中身を差し替える） */
   beforeMeasure?: (() => void) | undefined;
+  /** 行へフォーカスを移す代わりに呼ぶ（行を押せない表のセルへフォーカスを戻す） */
+  restoreFocus?: (() => void) | undefined;
 };
 
 /** フォーカスを持つ本文の行（中の要素が持つ場合を含む。無ければ `undefined`） */
@@ -3959,6 +3973,14 @@ const registerRowReplacer = ({
   }
 };
 
+/** 表を包む横にスクロールする要素へ、スクロールせずにフォーカスを移す（`tabindex` が無ければ `-1` を付ける） */
+export const focusTableScroller = (scroller: HTMLElement): void => {
+  if (!scroller.hasAttribute("tabindex")) {
+    scroller.tabIndex = -1;
+  }
+  scroller.focus({ preventScroll: true });
+};
+
 /** 置き換えた行のうち同じ行のキーの行へ、無ければ先頭の行へ、1 行も無ければ表を包む要素へフォーカスを移す */
 const focusReplacedRow = ({
   rows,
@@ -3980,10 +4002,7 @@ const focusReplacedRow = ({
     target.focus({ preventScroll: true });
     return;
   }
-  if (!scroller.hasAttribute("tabindex")) {
-    scroller.tabIndex = -1;
-  }
-  scroller.focus({ preventScroll: true });
+  focusTableScroller(scroller);
 };
 
 /** アプリが行を処理する表の本文の行と全体の件数だけを置き換え、開いているドロワー・メニュー・入力欄・横のスクロールの位置を保つ。工程に区切った処理で、戻り値は置き換えたか（`app` で付けた表でなければ `false`） */

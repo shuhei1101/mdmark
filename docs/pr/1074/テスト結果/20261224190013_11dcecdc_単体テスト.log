@@ -1,0 +1,70 @@
+# レビューの指摘の修正の前の、変更した単体テストの手元の実行（Red。追加した 2 件のみ fail）
+$ npx vitest run --project 'unit*' tests/unit/src/table/mdmark-table.element.browser.test.ts tests/unit/src/table/table.interact.browser.test.ts
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-lib-nested-sticky-marker-overflow-and-unpressable-rows
+
+ ❯ |unit-browser (chromium)| tests/unit/src/table/mdmark-table.element.browser.test.ts (39 tests | 1 failed) 2078ms
+   × test_render_now_when_unpressable_state_restored 196ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts (159 tests | 1 failed) 5692ms
+   × test_column_key_at 152ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table.element.browser.test.ts > test_render_now_when_unpressable_state_restored
+AssertionError: expected [ <td …(4)></td> ] to deeply equal [ <td …(4)></td> ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.element.browser.test.ts/test_render_now_when_unpressable_state_restored.png
+
+- Expected
++ Received
+
+  [
+    <td
+      class="mdmark-cell-editable"
+      data-col="1"
+      data-label="状態"
+-     tabindex="-1"
++     tabindex="0"
+    >
+-     完了
++     未着手
+    </td>,
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:1101:21
+    1099|   for (const element of [sorted, ordered, redrawn]) {
+    1100|     const { current, first } = focusCells(element);
+    1101|     expect(current).toEqual(first);
+       |                     ^
+    1102|   }
+    1103| });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=e13349df:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_column_key_at
+TypeError: columnKeyAt is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_column_key_at.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:5634:44
+    5632|   const wrapper = defined(root.querySelector<HTMLElement>(".mdmark-tab…
+    5633|   // 実行
+    5634|   const keys = [0, 1, 2].map((position) => columnKeyAt({ wrapper, posi…
+       |                                            ^
+    5635|   // 検証
+    5636|   expect(keys).toEqual(["owner", "状態", ""]);
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:5634:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=e13349df:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 196 passed (198)
+   Start at  18:55:41
+   Duration  7.77s (tests 79%, import 16%, worker 6%)
+
