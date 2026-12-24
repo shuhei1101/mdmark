@@ -2858,6 +2858,14 @@
           )
           entry-crossing calc(100% - var(--mdmark-sticky-foot-end));
       }
+
+      /* 閉じた details の中: 動かさない。開いた時点でアニメーションを始めさせ、閉じている間の進み具合を残さない */
+      :is(
+          [data-mdmark-sticky="timeline"] :is(thead th, tfoot td),
+          [data-mdmark-sticky-menu="timeline"] button.mdmark-table-menu
+        ):is(details:not([open]) *) {
+        animation: none;
+      }
     }
 
     /* スクリプト の見出し行: スクロールに合わせて処理が求めたずれだけ下げる */
@@ -10303,7 +10311,7 @@
           float: inline-end;
           width: 2.75rem;
           height: 2.75rem;
-          margin: -4px -4px 4px 8px;
+          margin: -4px 0 4px 4px;
         }
 
         /* 余白の横に収まらない先頭付近のブロック（下線を持つ見出し・注意書きなど）は余白の下から始める。文書の途中のブロックには付けず、右寄せの画像の回り込みを変えない */

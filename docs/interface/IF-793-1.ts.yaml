@@ -1397,6 +1397,47 @@ flows:
         item: scenarios[正常シナリオ（横にはみ出す表の見出しを表のメニューのボタンに隠れずに読む）]
         type: references
         when: フロー「正常系（横にはみ出す表のメニューのボタンを見出しに重ねない）」を変えるときに、シナリオ『表をカスタム要素で描く』の「正常シナリオ（横にはみ出す表の見出しを表のメニューのボタンに隠れずに読む）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（閉じた折り畳みの中の表を開く）
+    summary: アプリの画面の閉じた `details` の中に描いた表を開くと、最初の描画から、見出し行と表のメニューのボタンを表の上端に描く
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ配布物を読み込み、閉じた `details` の中に幅 500px の `<mdmark-table>` を 1 つ配置し、`details` の後ろに画面の高さを超える要素を配置したページ。画面は 1280x800
+        notes: Chromium（`animation-timeline` を持つ）で走らせる。Firefox と WebKit は結合テストのブラウザに無く、計測で、開いた後のずれが無いことを確認している
+      - name: 列の定義と行のデータ
+        description: '7 列で、行数は 3 行と 42 行の 2 通り。`features` は `{ "count": {}, "columns": {} }`'
+      - name: 比較用の表
+        description: 同じ列の定義と行のデータの表を、開いた `details` の中に描くページ
+      - name: 閉じている間の計測
+        description: 描いた後、`details` を開く前に、表・見出し行・ボタンの `getBoundingClientRect()` を 3 フレーム続けて呼ぶ
+        notes: 閉じている間にレイアウトを計算させる。計算させないと、ずれが起きない
+      - name: Mock
+        description: 正常系と同じ
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 閉じた details の中の要素に columns と rows を指定する
+        T-->>A: details の中に描いた表
+        A->>A: 閉じている間に表の位置を計測する
+        A->>T: details を開く
+        T-->>A: 見出し行とボタンが表の上端にある表
+        A->>T: ページを 140px スクロールする
+        T-->>A: 見出し行とボタンを画面の上端に留めた表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 開いた後の連続する 5 フレームの全てで、表の上端から見出し行・ボタンの上端までの距離が、比較用の表と ±1px で一致する
+      - 140px スクロールした後も、同じ 2 つの距離が、同じ量をスクロールした比較用の表と ±1px で一致する
+    test: test_normal_when_closed_table_opened
+    refs:
+      - to: IF-472-35
+        item: constraints[見出し行と集計の行を留める]
+        type: references
+        when: フロー「正常系（閉じた折り畳みの中の表を開く）」を変える際に、インターフェース定義『文書を描く』の制約「見出し行と集計の行を留める」に従っているかを確認する。
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -1831,6 +1872,8 @@ constraints:
   - item: はみ出す表のメニューのボタンの場所
     constraint: 表のメニューのボタンを持つ表が `<mdmark-table>` の幅からはみ出す間は、インターフェース定義『文書を描く』の制約の「はみ出す表のメニューのボタンの場所」と同じ場所にボタンを配置する。場所は `<mdmark-table>` の幅の中に取り、要素の幅を変えない
     decided_by: SC-793-2#scenarios[正常シナリオ（横にはみ出す表の見出しを表のメニューのボタンに隠れずに読む）]
+  - item: 閉じた折り畳みの中の表
+    constraint: アプリの画面の閉じた `details` の中に配置した表は、インターフェース定義『文書を描く』の制約の「見出し行と集計の行を留める」と同じく、開いた後の最初の描画から、見出し行と表のメニューのボタンを、開いた `details` の中で描いた表と同じ位置に描く
 refs:
   - to: DATA-793-1
     type: requires
