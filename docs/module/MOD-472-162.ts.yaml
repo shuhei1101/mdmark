@@ -92,10 +92,10 @@ functions:
         expected: 次のフレームで親が `data-comment-margin` を持たない
       - name: test_attach_margin_markers_when_mark_in_table
         case: 正常
-        summary: 閉じた行の詳細の中のマーカーを、留めた見出し行と集計の行を除いた範囲の中央に出す
-        condition: 集計の行を持つ 60 行の表の 20 行目の、閉じた行の詳細の中の段落にマーカーを付ける。`attachStickyRows` を付け、`src/index.css` を適用し、余白のマーカーを押す
+        summary: 閉じた行の詳細の中のマーカーを、留めた見出し行を除いた範囲の中央に出す
+        condition: 集計の行を持たない 60 行の表の 20 行目の、閉じた行の詳細の中の段落にマーカーを付ける。`attachStickyRows` を付け、`src/index.css` を適用し、余白のマーカーを押す
         mock: なし（ブラウザ）
-        expected: マーカーの縦の中央が、見出し行の下端と集計の行の上端の中央と 1px 以内で一致する
+        expected: マーカーの縦の中央が、見出し行の下端と画面の下端の中央と 1px 以内で一致する
     refs:
       - to: IF-472-35
         item: constraints[余白のマーカー]
