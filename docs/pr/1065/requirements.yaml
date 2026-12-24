@@ -96,23 +96,33 @@ docs:
   - page: docs/guide/書き方/記法.mark.md
     new: false
     change: 「表のメニュー」に、横にはみ出す表でのボタンの配置場所を追加し、map の `focus`・補足のキーの説明に、Git グラフのブランチへの適用範囲と、適用せずに記載の警告を出す指定を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T01:06:53.969550+00:00'
   - page: docs/guide/記載する/表に機能を付ける.md
     new: false
     change: 表のメニューのボタンの場所の説明を、横にはみ出す表での配置に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T01:06:53.969550+00:00'
   - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
     new: false
     change: Git グラフのブランチ名で指定できる補足（説明・色・案内の強調）と、適用しない指定を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T01:06:53.969550+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: 設計書の変更後に `npm run docs:reference` で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T01:06:53.969550+00:00'
   - page: docs/guide/CLI.mark.md
     new: false
     change: 設計書の変更後に `npm run docs:reference` で再生成する（点検のケースの変更で差分が出る場合）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T01:06:53.969550+00:00'
 scope_out:
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: 表示と警告の変更は、タグを打つ際に release の作業で PR ごとの行として記載するため
