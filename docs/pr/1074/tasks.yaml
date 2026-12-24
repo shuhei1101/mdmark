@@ -39,10 +39,14 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T04:50:45.453728+00:00'
   - process: モック作成
-    status: todo
-    note: 件数の表示があるマーカーの位置と、行を押せない表の編集できるセルのフォーカスの表示。行の詳細の中の表は、正しい表示が Issue に記載されているため対象にしない
+    status: done
+    note: 件数の数字を表示しない余白のマーカーと、行を押せない表の編集できるセルのフォーカスの表示。行の詳細の中の表は、正しい表示が Issue に記載されているため対象にしない
+    updated_by: planner
+    updated_at: '2026-12-24T08:25:35.992104+00:00'
   - process: データ設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T08:25:43.375895+00:00'
   - process: インターフェース定義設計
     status: todo
   - process: エージェント・MCP サーバー設計
@@ -68,7 +72,7 @@ tasks:
     status: todo
   - process: ドキュメント修正
     status: todo
-    note: ガイド『表をカスタム要素で使用する』の修正と、`npm run docs:reference` での docs/guide/API.mark.md の再生成
+    note: ガイド『表をカスタム要素で使用する』『ビューとコメントを使用する』と用語集の修正、`npm run docs:reference` での docs/guide/API.mark.md の再生成
   - process: 単体テスト作成
     status: todo
   - process: 実装
