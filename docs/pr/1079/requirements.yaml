@@ -62,6 +62,16 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-24T12:00:18.767472+00:00'
+  - page: docs/guide/カスタマイズ/部品をJavaScriptから使用する.mark.md
+    change: '`focusComment` で表の中のマーカーへ移る場合に、見出し行と集計の行に隠れない位置に出すことを追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T12:00:56.074410+00:00'
+  - page: docs/guide/書き方/記法.mark.md
+    change: 表の中の要素へ Tab キーで移る場合の位置と、`#ID` で閉じた行の詳細を開くことを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T12:00:56.074410+00:00'
 scope_out:
   - item: 余白のマーカー・脚注・行へのリンクからの移動
     reason: 移動先を画面の中央に出すため、留めた見出し行に隠れない
