@@ -75,7 +75,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T08:42:05.852266+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T09:03:27.765583+00:00'
   - process: ドキュメント修正
     status: todo
     note: ガイド『表をカスタム要素で使用する』『ビューとコメントを使用する』と用語集の修正、`npm run docs:reference` での docs/guide/API.mark.md の再生成
