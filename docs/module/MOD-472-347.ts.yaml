@@ -122,8 +122,8 @@ functions:
     description: |-
       `measureColumns` で測った幅を `columnBounds`・`distributeColumnWidths` に指定して列の幅を決め、見出しのセルの `--mdmark-auto-width`（外側の幅）と表の `--mdmark-auto-table-width` に入れ、表に `data-auto-width` を付ける。
       入れた幅より広く描かれた列（見出しのボタンの幅など）は、描かれた幅を最小の幅にして 1 回だけ再配分する。
-      付ける処理は `LayoutSteps` で、書き込みと読み取りの工程を分ける（セルの `min-width` の取得のための変数の解除 → 取得 → 変数の復元 → 囲みの `clientWidth` と表の左右の枠線の取得 → `measureColumns` の工程 → 幅の書き込み → 描かれた幅の取得 → 再配分した幅の書き込み → `onApply` の工程）。工程の前に種類（`"write"` か `"read"`）を `yield` し、幅を決めない表（`clientWidth` が 0 の表）は `clientWidth` の取得の後の工程を、再配分が要らない表は再配分の工程を省く。
-      囲みの `clientWidth` と表の左右の枠線は、計測用の要素を配置する前に 1 回のみ取得し、幅を書き込んだ後に再取得しない。
+      付ける処理は `LayoutSteps` で、書き込みと読み取りの工程を分ける（セルの `min-width` の取得のための変数の解除 → 取得 → 変数の復元 → 内側の幅（補足「表のメニューのボタンの場所」）と表の左右の枠線の取得 → `measureColumns` の工程 → 幅の書き込み → 描かれた幅の取得 → 再配分した幅の書き込み → `onApply` の工程）。工程の前に種類（`"write"` か `"read"`）を `yield` し、幅を決めない表（囲みの `clientWidth` が 0 の表）は内側の幅の取得の後の工程を、再配分が要らない表は再配分の工程を省く。
+      内側の幅と表の左右の枠線は、計測用の要素を配置する前に 1 回のみ取得し、幅を書き込んだ後に再取得しない。
       付ける途中で例外が起きた場合は、監視を止め、入れた CSS 変数と属性を取り除いてから例外を投げる。
       `ResizeObserver` は、同じ処理を `runLayoutSteps` で最後まで進める。戻り値の `refresh`・`columnsChanged`・`redistribute`・`remeasure` は、工程に区切った処理を返却し、呼ぶ側が進める（1 つの表のみを最後まで進めるか、ほかの表とまとめる）。
       `is-resized` の列の外側の幅（インラインの `width` に余白と罫線を加えた値）は、幅を書き込む前の読み取りの工程で全ての列の分を取得し、書き込みの工程では取得しない。
@@ -141,7 +141,7 @@ functions:
       `measureColumns` の `head` は、見出しのセルの中のピン止めのボタンが `hidden` でもボタンを出したときの幅を含めて測り（計測用の要素の中ではボタンの `hidden` を除く）、`headBare` はボタンを除いて測る。
       列の幅を決めるときは、`head` を見出しの下限にした最小の幅の合計が `available` に収まればその下限を使用する。収まらず、`headBare` を下限にすれば収まるときは `headBare` を下限にし、描いたピン止めのボタンを先に `hidden` にする（表が収まるとボタンは出ないため）。どちらでも収まらなければ `head` を下限にする。この判定も、`is-resized` の列をつまみで指定した幅でなく `columnBounds` の値で数える。
       そのため見出しの最小の幅は描いたボタンの有無で変わらず、ピン止めのボタンの出し入れでは測り直さず、列の幅も再計算しない（`MutationObserver` は付けない）。
-      囲みと表を包む要素を `ResizeObserver` で見、囲みの `clientWidth` が前と変わったときだけ再計算する（高さだけの変化・並べ替え・絞り込み・列の表示の切り替えでは再計算しない）。
+      囲みを `ResizeObserver` で見、内側の幅が前と変わったときだけ再計算する（高さだけの変化・並べ替え・絞り込み・列の表示の切り替えでは再計算しない）。
       戻り値の `columnsChanged` は、列の表示か並びを変えた後に呼び、再計測せず、表示している列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅の合計にする。
       後から表示した列は、前に決めた幅があればその幅、無ければその時点で測って `columnBounds` の `min`（`is-resized` の列は `offsetWidth`）を入れる。測った列を加えた幅の合計が `available` を超える場合は、`min` が `cap` を超える `cappable` の列を `capped` の列と同じく上限まで狭める。
       戻り値の `refresh` は、列の幅のつまみで幅を入れた後と戻した後に呼び、再計測せず、ほかの列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅（`is-resized` の列はインラインの `width` に余白と罫線を追加した外側の幅）の合計にする（つまみで戻した列は、今の見える幅で決めた幅指定なしの幅に戻る）。
@@ -164,8 +164,8 @@ functions:
         description: 表の囲み（`div.mdmark-table`）、表を包む要素（`div.mdmark-table-scroll`）、列ごとの最下段の見出しのセル、長文の列の最小の幅（em）、1 列の幅の上限を決める割合（既定 `DEFAULT_COLUMN_MAX_RATIO`）、幅を入れた後に進める工程に区切った処理を返却する関数（ピン止めの位置を再計算する）、列の幅を決めた（決め直した）後のみに進める工程に区切った処理を返却する関数（列の幅のつまみの値を更新する）、表のメニューのボタンを持つ表の最も右の見えている列の元の位置を返却する関数（ボタンの無い表は省くか `undefined`）、場所の有無を変えない間か（つまみのドラッグ中か）を返却する関数
     returns:
       type: 'LayoutSteps<{ refresh: () => LayoutSteps<void>; columnsChanged: () => LayoutSteps<void>; redistribute: () => LayoutSteps<void>; remeasure: () => LayoutSteps<void>; uncappedWidth: (column: number) => number | undefined; naturalWidth: (column: number) => number | undefined; detach: () => void }>'
-      description: 工程に区切った処理。戻り値は、再計測せずに再計算する関数と、列の表示を切り替えた後に表の幅を表示している列の幅の合計にする関数と、今の見える幅で決め直す関数と、測った値を捨てて今のセルを測り直してから決め直す関数（本文の行を置き換えた後に使用する。`is-resized` の列の幅は変えない）と、`capped` の列の狭める前の最小の幅（ほかの列は `undefined`）を返却する関数と、列の最も長い行の幅（測っていない列は `undefined`）を返却する関数と、`ResizeObserver` を止めて入れた変数と `data-auto-width` を取り除く関数
-    side_effects: 見出しのセルと表の `style` の CSS 変数と表の `data-auto-width` を書き換え、囲みの `data-menu-space` と見出しのセルの `mdmark-th-menu-space` の有無を変え、囲みと表を包む要素に `ResizeObserver` を付ける
+      description: 工程に区切った処理。戻り値は、再計測せずに再計算する関数と、列の表示を切り替えた後に表の幅を表示している列の幅の合計にする関数と、今の見える幅で決め直す関数と、測った値を捨てて今のセルを測り直してから決め直す関数（本文の行を置き換えた後に使用する。`is-resized` の列の幅は変えない）と、`capped` の列の狭める前の最小の幅（ほかの列は `undefined`）を返却する関数と、列の最も長い行の幅（測っていない列は `undefined`）を返却する関数と、`ResizeObserver` と `toggle` の受け取りを止めて入れた変数と `data-auto-width` を取り除く関数
+    side_effects: 見出しのセルと表の `style` の CSS 変数と表の `data-auto-width` を書き換え、囲みの `data-menu-space` と見出しのセルの `mdmark-th-menu-space` の有無を変え、囲みに `ResizeObserver`、折りたたむ表の `details` に `toggle` の受け取りを付ける
     callees:
       - '#functions[measureColumns]'
       - MOD-472-218#functions[columnBounds]
@@ -352,6 +352,12 @@ functions:
         condition: 場所を取る表と、場所を取らない表に付けて、取り除く
         mock: なし（ブラウザ）
         expected: どちらの表も `data-menu-space` と `mdmark-th-menu-space` を持たない
+      - name: test_attach_auto_column_widths_when_collapse
+        case: 正常
+        summary: 折りたたむ表は、折りたたみの枠線と余白を除いた幅で列の幅と場所を決める
+        condition: 囲みの直下の `details.mdmark-table-details` の中に、はみ出す表・収まる表・長文の列を持つ表を配置し、開いた状態で付ける場合と、閉じた状態で付けてから開く場合を試す。`menuColumn` がある場合と省く場合の両方で付ける
+        mock: '`onApply`・`onDecided` を記録する関数'
+        expected: どの表も、折りたたみの内側の幅（囲みの幅から `details` の枠線と余白を引いた幅）で決めた列の幅になり、開いた状態で付けた場合と、閉じた状態で付けて開いた場合の列の幅が同じ。収まる表と長文の列を持つ表は、開いた後に `scrollWidth` が `clientWidth` 以下。`data-menu-space` は `menuColumn` があるはみ出す表のみに付き、表を包む要素の幅が内側の幅より 32px 狭い。閉じた表を開くと、`onApply` と `onDecided` が 1 回ずつ呼ばれ、列の幅は変わらない
   - name: cellOfColumn
     title: 元の列の位置のセルを返却する
     container: src/table/table-width.interact.ts
@@ -387,6 +393,9 @@ tags:
   - name: action:操作
     main: true
   - name: topic:部品
+  - name: topic:テーブル
+  - name: topic:レイアウト
+  - name: topic:ボタン
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
@@ -402,7 +411,8 @@ notes:
   表のメニューのボタンの場所: |-
     `menuColumn` が列（ボタンの列）を返却する表は、列の幅を決める工程で場所の有無も決める。
     「余白」は、見出しのセルの `mdmark-th-menu-space` の有無による右の余白の差で、付ける際に全ての見出しのセルで取得する。
-    「表の見える幅」は、囲みの `clientWidth`（場所を取る場合は `TABLE_MENU_SPACE` を引いた幅）で、`cap` と `available` に使用する。
+    「内側の幅」は、囲みの `clientWidth`。折りたたむ表（表を包む要素の親が `details.mdmark-table-details`）では、その左右の枠線と余白を引いた幅。`details` は収まる表の幅まで縮み、閉じている間は見出しの幅になるため、`details` 自身の幅は使用しない。
+    「表の見える幅」は、内側の幅（場所を取る場合は `TABLE_MENU_SPACE` を引いた幅）で、`cap` と `available` に使用する。表のメニューのボタンを持たない表も同じ。
 
     1. 場所を取らない見える幅と、ボタンの列の見出しの下限と `floor` に余白を加えた幅で、列の幅を計算する
     2. はみ出さなければ、1 の幅を使用する
@@ -412,7 +422,7 @@ notes:
     | 場合 | 場所を取る条件 |
     | --- | --- |
     | `is-resized` の列が無い表の、列の幅の決定 | 1 ではみ出す（3 で収まっても取る） |
-    | `is-resized` の列がある表の、列の幅の決定と、`refresh`・`columnsChanged` | 1 の幅のうち `is-resized` の列をつまみの幅に替えた合計か、今の列の幅の合計のどちらかが、囲みの `clientWidth` から表の左右の枠線を引いた幅を超える。どちらの合計でも、ボタンの列は、見出しの下限に余白を加えた幅より狭ければその幅で数える |
+    | `is-resized` の列がある表の、列の幅の決定と、`refresh`・`columnsChanged` | 1 の幅のうち `is-resized` の列をつまみの幅に替えた合計か、今の列の幅の合計のどちらかが、内側の幅から表の左右の枠線を引いた幅を超える。どちらの合計でも、ボタンの列は、見出しの下限に余白を加えた幅より狭ければその幅で数える |
     | `menuSpaceFixed` が `true` の間の `refresh` | 今の有無を変えない |
     | 見える幅が 0 の表 | 取らない（ボタンの列の余白のみを付け直す） |
 
@@ -427,4 +437,5 @@ notes:
 
     `mdmark-th-menu-space` の有無を変えた `is-resized` の列は、外側の幅を保つように、インラインの `width` を余白の分のみ増減する。
 
-    `ResizeObserver` は囲みと表を包む要素を見、囲みの `clientWidth` が前の計算と同じなら何もしない。場所の有無で表を包む要素の幅が変わっても、再計算しない。
+    `ResizeObserver` は囲みを見、内側の幅が前の計算と同じなら何もしない。内側の幅は、場所の有無と表の幅で変わらない。
+    折りたたむ表は、`details` の `toggle` で開いた際に、列の幅を計算せず `onApply` と `onDecided` のみを進める（閉じている間に測ったボタンの位置・ピン止め・つまみの値を合わせるため）。

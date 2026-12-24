@@ -424,13 +424,14 @@ styles:
 
           表のメニューのボタンは表を囲む要素に `position: absolute` で重ね、見出し行の縦の中央で、表の見えている右端から列の幅のつまみの幅（24px）と 0.125rem だけ左に配置する（見出し行の縦の中央と表の見えている右端は、描く処理が囲む要素の `--mdmark-table-menu-top`・`--mdmark-table-menu-end` に入れる。`z-index` は留めた見出し行より上）。幅・高さとも 24px 以上で、留めた見出し行と同じだけ `translate` で下へずらす（`script` は囲む要素の `--mdmark-sticky-head-shift`、`timeline` は見出し行と同じアニメーション）。`.mdmark-th-menu-space` の `th` はボタンの幅の分の右の余白を取る。
 
-          囲みが `data-menu-space` を持つ表は、`docs/mock/components/table-menu-overflow/` の案 A のとおり、次の規則にする。どの規則も囲みの直下（`>`）に限り、行の詳細の中の表に適用しない。
+          囲みが `data-menu-space` を持つ表は、`docs/mock/components/table-menu-overflow/` の案 A のとおり、次の規則にする。表を包む要素とボタンの規則は、囲みの直下と、囲みの直下の `details.mdmark-table-details` の直下（どちらも `>`）に限り、行の詳細の中の表に適用しない。
 
           | 対象 | 規則 |
           | --- | --- |
           | `div.mdmark-table-scroll`（`hidden` を持つ場合を除く） | `width: calc(100% - 32px)`（`table-width.interact.ts` の `TABLE_MENU_SPACE` と合わせる）。右上の角を丸めない |
-          | `button.mdmark-table-menu` | 囲みの右端に、幅 32px・高さ `--mdmark-table-menu-height` で配置する。面は見出し行の色、枠線は `--mdmark-color-border` の 1px で左を描かず、右上の角のみを丸める。フォーカスの枠線はボタンの内側に描く |
+          | `button.mdmark-table-menu` | 囲みの右端から `--mdmark-table-menu-end` の位置に、幅 32px・高さ `--mdmark-table-menu-height` で配置する。面は見出し行の色、枠線は `--mdmark-color-border` の 1px で左を描かず、右上の角のみを丸める。フォーカスの枠線はボタンの内側に描く |
           | ボタンの中の `.mdmark-table-tool-badge` | 場所の外と見出し行の上に出ない位置にする |
+          | 囲みの直下の `details.mdmark-table-details` | `width: 100%`（場所を取った表が収まる場合に、`details` が表の幅まで縮むと、表を包む要素がさらに 32px 狭くなるため） |
           | 印刷の媒体の `div.mdmark-table-scroll` | `width: 100%` |
 
           表のメニューはボタンの下に右端をそろえて開き、テーブル設定のパネルより手前に描く（`z-index: 50`）。ボタンをずらす規則は、`attachStickyRows` が囲む要素に付けた `data-mdmark-sticky-menu` の値で分ける。表のメニュー（中の `.mdmark-table-submenu` を含む）とテーブル設定のパネル（`.mdmark-table-settings`）は `position: fixed` で、描く処理がずらした後のボタンの位置から配置するため、`translate` でずらさずに見出し行を留めている間もボタンの直下に開く。件数と項目の間に線を引き、項目はアイコンと文字の高さ 32px 以上の行にする。`.mdmark-table-submenu` は表のメニューの中の項目の下に字下げして並べる。

@@ -715,7 +715,7 @@ functions:
     description: |-
       囲む要素の `--mdmark-table-menu-top` に、表の `offsetTop` と `thead` の `offsetTop` に見出し行とボタンの高さの差の半分を加えた値（0 未満は 0）を、`--mdmark-table-menu-end` に、囲む要素の `clientWidth` から表を包む要素の `offsetLeft` と表の `offsetWidth`・表を包む要素の `clientWidth` の小さい方の和を引いた値（0 未満は 0）を px で入れる。`offsetTop` を使用するため、見出し行を留めるずれ（`transform`）は数えない。
 
-      囲む要素が `data-menu-space` を持つ場合は、`--mdmark-table-menu-top` に見出し行の上端（表と `thead` の `offsetTop` の和）、`--mdmark-table-menu-height` に見出し行の高さ、`--mdmark-table-menu-end` に 0 を入れる。持たない場合は `--mdmark-table-menu-height` を取り除く。
+      囲む要素が `data-menu-space` を持つ場合は、`--mdmark-table-menu-top` に見出し行の上端（表と `thead` の `offsetTop` の和）、`--mdmark-table-menu-height` に見出し行の高さ、`--mdmark-table-menu-end` に、囲む要素の `clientWidth` から場所の右端（表を包む要素の `offsetLeft`・`offsetWidth` と `TABLE_MENU_SPACE` の和）を引いた値（0 未満は 0）を入れる。持たない場合は `--mdmark-table-menu-height` を取り除く。
 
       | 呼び出し元 | 呼ぶとき |
       | --- | --- |
@@ -737,9 +737,9 @@ functions:
       - name: test_place_table_menu_button
         case: 正常
         summary: 場所の有無で、ボタンの縦の位置と高さを変える
-        condition: 表のメニューを持つ表の囲みに、`data-menu-space` を付けて呼び、外して呼ぶ
+        condition: 表のメニューを持つ表の囲みに、`data-menu-space` を付けて呼び、取り除いて呼ぶ。開いた `details.mdmark-table-details` の中の表でも同じ操作をする
         mock: なし（ブラウザ）
-        expected: 付けた場合は `--mdmark-table-menu-top` が見出し行の上端、`--mdmark-table-menu-height` が見出し行の高さ、`--mdmark-table-menu-end` が 0px。外した場合は `--mdmark-table-menu-height` が無く、ボタンの縦の中央が見出し行の縦の中央と一致する
+        expected: 付けた場合は `--mdmark-table-menu-top` が見出し行の上端、`--mdmark-table-menu-height` が見出し行の高さ、`--mdmark-table-menu-end` が 0px（折りたたむ表では `details` の右の枠線と余白の幅）で、ボタンの左端が表を包む要素の右端と一致する。取り除いた場合は `--mdmark-table-menu-height` が無く、ボタンの縦の中央が見出し行の縦の中央と一致する
   - name: placeOpenTablePanels
     title: 開いた表のメニューとパネルの位置を合わせる
     container: src/table/table.interact.ts
