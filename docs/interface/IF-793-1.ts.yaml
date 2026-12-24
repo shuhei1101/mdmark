@@ -1360,6 +1360,43 @@ flows:
       - '`window` の `error` イベントが 2 回届き、`error` が 2 つ目と 4 つ目の getter の投げた例外と同じ'
       - 2 つ目と 4 つ目へ正しい `rows` を代入し直すと、5 行の表を描き、更新日の見出しを押すと行が並び替わる
     test: test_error_when_some_elements_fail
+  - name: 正常系（横にはみ出す表のメニューのボタンを見出しに重ねない）
+    summary: 要素の幅からはみ出す表で、表の右に場所を取って表のメニューのボタンを配置し、横のスクロールの位置によらず見出しに重ねない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`<mdmark-table>` の幅は画面の幅と同じで、画面の幅は 390px
+      - name: 列の定義と行のデータ
+        description: '8 列と 5 行。3 列目と 7 列目に `filter: { type: "select" }` を指定し、`features` は `{ "count": {}, "columns": {}, "copy": {}, "pin": {}, "resize": {} }`、`pageSize` は `2`'
+        notes: 390px で 8 列の最小の幅の合計は収まらない
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 8 列の columns と rows を指定する
+        T->>A: 表の右に場所を取り、表のメニューのボタンを配置した表
+        A->>T: 表を左端から右端まで 10px ずつ横にスクロールする
+        T->>A: ボタンの位置を変えずに、列のみを横に動かす
+        A->>T: rows を指定し直す
+        T->>A: 同じ場所にボタンを持つ表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 横のスクロールのどの位置でも、`button.mdmark-table-menu` の矩形が、見出しの文字・並べ替えと絞り込みとピン止めのボタン・列の幅のつまみの見えている範囲の矩形と重ならない
+      - 表とボタンの矩形が `<mdmark-table>` の矩形の中にあり、`document.documentElement.scrollWidth` が `clientWidth` 以下
+      - 同じ列の幅になる `rows` を指定し直した後も、ボタンの位置と各列の幅が変わらない
+      - ページの操作の矩形が `<mdmark-table>` の矩形の中にあり、横のスクロールで位置が変わらない
+    test: test_normal_when_table_menu_clear_of_heads
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（横にはみ出す表の見出しを表のメニューのボタンに隠れずに読む）]
+        type: references
+        when: フロー「正常系（横にはみ出す表のメニューのボタンを見出しに重ねない）」を変えるときに、シナリオ『表をカスタム要素で描く』の「正常シナリオ（横にはみ出す表の見出しを表のメニューのボタンに隠れずに読む）」の手順と期待値に一致するかを確認する。
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -1714,7 +1751,7 @@ constraints:
   - item: 型の配布
     constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・`MdmarkTableValue`（`string | number | null`）・`MdmarkTableFeatures`・`MdmarkTableState`・`MdmarkTableRowClickDetail`・`MdmarkTableCellEditDetail`・`MdmarkTableRowAddDetail`。`HTMLElementTagNameMap` は `mdmark-table` を、`HTMLElementEventMap` は 4 つのイベントを持つ'
   - item: どの幅でも応答する
-    constraint: 表が要素の幅からはみ出すかどうかの境目の幅（全ての列の最小の幅の合計と要素の幅が等しいときと、1 列の幅の上限を適用した最小の幅の合計と要素の幅が等しいとき）を含むどの幅でも、描画・ピン止め・列の幅の変更で列の幅の計算を 1 回の描画で終える。列の幅の計算がその計算自身の変更でもう一度走らないようにする
+    constraint: 表が要素の幅からはみ出すかどうかの境目の幅（全ての列の最小の幅の合計と要素の幅が等しいときと、1 列の幅の上限を適用した最小の幅の合計と要素の幅が等しいとき）を含むどの幅でも、描画・ピン止め・列の幅の変更で列の幅の計算を 1 回の描画で終える。列の幅の計算がその計算自身の変更（表のメニューのボタンの場所の有無の変更を含む）でもう一度走らないようにする
   - item: 入力欄の列の幅の見積もり
     constraint: '`columns[].width` を持たない列で `render` が `input`・`select`・`textarea` を返却したときは、その入力欄の値と `select` の選択肢の最も長い文字が収まる幅を列の最小の幅にする。入力欄はセルの幅に合わせて縮む（`width: 100%`・`min-width: 0`）。入力欄は折り返して全文を表示できないため、この列には、`table.column_max_ratio` で決める 1 列の幅の上限を適用しない'
   - item: 行ごとの指定
@@ -1791,6 +1828,9 @@ constraints:
   - item: 多数の表を描く時間
     constraint: 多数の表を並べた画面でも、プロパティを代入してから全ての表の列の幅を決定するまでの時間を、非機能要件『多数の表のカスタム要素を並べた画面の列の幅を決定するまでの時間』の上限に収める
     decided_by: NFR-472-1#requirements[多数の表のカスタム要素を並べた画面の列の幅を決定するまでの時間]
+  - item: はみ出す表のメニューのボタンの場所
+    constraint: 表のメニューのボタンを持つ表が `<mdmark-table>` の幅からはみ出す間は、[文書を描く](id:IF-472-35) の制約「はみ出す表のメニューのボタンの場所」と同じ場所にボタンを配置する。場所は `<mdmark-table>` の幅の中に取り、要素の幅を変えない
+    decided_by: SC-793-2#scenarios[正常シナリオ（横にはみ出す表の見出しを表のメニューのボタンに隠れずに読む）]
 refs:
   - to: DATA-793-1
     type: requires
