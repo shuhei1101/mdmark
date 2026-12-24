@@ -1,0 +1,1214 @@
+# 単体テスト（Red）
+
+実装の前に、追加・変更したテストのファイル 8 件を実行した。fail は全て、実装が無いことによるもの。
+
+次の 3 件は、作業ブランチに既にある振る舞いを確認するため、実装の前から pass する。
+
+| テスト | 振る舞いを持つコード | commit |
+| --- | --- | --- |
+| test_collect_map_problems_when_git_branch | src/map/check.ts の axisGridIds（ブランチ名を有効なキーにする） | 67a6251b6 |
+| test_attach_map_axis_grid_when_branch_without_commits | src/map/axis-grid-layout.ts の branchLane（commit の無いブランチの線を作らない）と、src/map/axis-grid-view.ts の stateKeyOf（ブランチのキーを捨てる） | 67a6251b6 |
+| test_attach_tables_when_menu_space_reordered | src/table/table.interact.ts の onReorder（placeMenuSpace を呼ぶ） | 041366223 |
+
+$ npx vitest run --project unit --reporter=verbose tests/unit/src/map/axis-grid.test.ts tests/unit/src/map/axis-grid-layout.test.ts tests/unit/src/map/map.part.test.ts tests/unit/src/map/check.test.ts tests/unit/src/table/table.part.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-lib-table-menu-overlap-and-git-graph-branch-notes
+
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_gantt 47ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_timeline 3ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_git_graph 4ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_journey 1ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_block 4ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_first_word 1ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_unreadable 1ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_axis_grid_item_of 1ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_mermaid_gantt 2ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_mermaid_git_and_block 1ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_main_branch_in_range 0ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_line_breaks 2ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_axis_grid_item_of_when_line_breaks 0ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_git_caption_of 7ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_quoted_branch 1ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_unclosed_quote 0ms
+ ✓ |unit| tests/unit/src/map/axis-grid.test.ts > test_parse_axis_grid_when_headless_block_link 0ms
+ × |unit| tests/unit/src/map/axis-grid.test.ts > test_git_branch_commits 2ms
+   → gitBranchCommits is not a function
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_gantt 100ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_gantt_collapsed_entered 5ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_timeline 2ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_git_graph 3ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_journey 2ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_block 7ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_timeline_line_breaks 1ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_git_graph_line_breaks 1ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_journey_line_breaks 6ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_block_line_breaks 0ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_block_row_line_breaks 0ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_title_lines 3ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_block_title_lines 1ms
+ ✓ |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_headless_link 0ms
+ × |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_branch_color 13ms
+   → expected { Object (feat, commit, ...) } to deeply equal { feat: 'purple', …(4) }
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table 149ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_closed 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_filtered 4ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_feature_attributes 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_all_features 5ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_menu 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_menu_when_copy_failed 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_menu_when_totals 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_menu_when_copy_menu_open 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_menu_when_count_only 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_menu_when_raw 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_total_rows 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_total_rows_when_shown 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_copy_panel 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_tools 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_tools_when_pin_mode 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_tools_when_unpinned 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_tools_when_date 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_tools_when_not_sortable 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_totals_unreadable 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_totals_hidden 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_copy_fallback 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_row_link_notice 3ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_title 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_long_columns 4ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_copy_panel_when_tree 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_colors 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_merged 2ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_merged_header_hidden 3ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_merged_sorted 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_columns_specified 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_check_cell 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_settings 2ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_settings_when_reorder_only 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_settings_when_groups 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_settings_without_move_menu 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_tree_key_cell 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_type_cell 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_tree_tools 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_raw_toggle 9ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_raw_shown 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_tree_counted 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_tools_when_resize 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_tools_when_resize_values 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_resized 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_copy_panel_when_document_with_reason 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_cell_editor 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_add_row 8ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_row_options 14ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_array_columns 2ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_add_input 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_add_input 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_add_input_when_error 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_filter_match 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_column_display_options 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_settings_when_narrow_hidden 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_plain_table_when_valign_top 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_array_values_rendered 2ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_filter_options 2ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_order_filter_candidates 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_order_filter_candidates_when_numbers 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_order_filter_candidates_when_no_options 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_sort_order 5ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_pager 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_pager 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_pager_when_empty 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_pager_when_large 0ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_capped 1ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_print_width 2ms
+ ✓ |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_print_width_omitted 3ms
+ × |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_menu_space 9ms
+   → expected { space: false, …(2) } to deeply equal { space: true, …(2) }
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow 274ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems 346ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_keyboard 21ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_wire_hit_segments 12ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_sequence_when_wire_hit_segments 4ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_note_node 19ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_entered 3ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_sequence 3ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_sequence_when_lifeline_hits 4ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_band 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_band_when_playing 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_band_when_playback 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_packets 5ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_packets_backward 5ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_group_resize 4ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_unknown_color 5ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_terms 12ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_sequence_when_terms 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_sequence_when_self_message 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_note_terms 5ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_unknown_ref 4ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_group_note 1ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_link_not_allowed 1ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_wire_override_on_node 2ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_unknown_class 0ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_unknown_line 1ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_unknown_icon 2ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_no_mermaid 1ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_unsupported_kind 1ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_unknown_arg 1ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_check_map_config 3ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_check_map_config_when_unknown_icon 0ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_er 4ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_state 2ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_class_architecture_c4 7ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_mindmap 2ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_mindmap_enter 1ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_mindmap_second_root 0ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_axis_grid 5ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_id_link 1ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_class_id_link 0ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_changes 2ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_changes_unsupported_kind 2ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_plain_map_problems 1ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_plain_map_problems_when_style 1ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_plain_map_problems_when_mermaid_samples 56ms
+ ✓ |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_git_branch 1ms
+ × |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_git_graph_unsupported_options 7ms
+   → expected [ 'map_unknown_ref' ] to deeply equal [ 'map_invalid_value', …(5) ]
+ × |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_git_branch_without_commits 2ms
+   → expected [] to deeply equal [ 'map_invalid_value', …(2) ]
+ × |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_focus_not_in_diagram 1ms
+   → expected [] to deeply equal [ 'map_unknown_ref' ]
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_sequence_when_notes 2ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_sequence_when_participant_hit 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_sequence_when_hints_off 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_collapsed_count 9ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_annotations 6ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_labeled_wire_tip 7ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_merged_notes 7ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_band_when_transition 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_band_when_relation 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_er 5ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_er_when_annotations 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_er_when_hints_off 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_er_when_collapsed 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_state 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_rewire_map_er 2ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_er_diagram 5ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_er_fanouts_when_label_nearby 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_er_diagram_when_node_hit 2ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_er_diagram_when_hints_off 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_state_diagram 13ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_links 5ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_group_note 8ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_hints_off 7ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_class_diagram 10ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_class_diagram_when_hints_off 4ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_class_diagram_when_linked 3ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_class_members 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_class_members_when_collapsed 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_rewire_map_architecture 5ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_architecture 3ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_architecture_when_tall_title 2ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_c4_diagram 7ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_no_kind 4ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_mindmap 7ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_mindmap_when_collapsed 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_mindmap_when_selected 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_mindmap_when_hints_off 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_mindmap_when_terms 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid 11ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_collapsed 2ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_entered 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_selected 3ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_map_class_text_width 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_map_class_member_lines 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_map_class_node_size 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_class_ends_when_label_near_nodes 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_rewire_map_er_when_near_side 4ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_changes 7ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_styles 2ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_wire_ends_and_shapes 2ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_packet_layer 9ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_long_label 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_drag_owner 15ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_long_label 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_sequence_when_packet_style 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_line_breaks 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_beside_label_lines 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_sequence_when_line_breaks 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_rewire_map_er_when_heads 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_er_marks_when_label_lines 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_er_when_name_line_breaks 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_er_diagram_when_name_has_term_and_line_break 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_class_members_when_line_breaks 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_class_ends_when_label_lines 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_band_when_title_line_breaks 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_mindmap_when_line_breaks 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_line_breaks 2ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_map_class_member_lines_when_line_breaks 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_map_name_row_height 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_state_when_label_lines 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_headless_wires 6ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_flow_when_label_on_title 1ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_truncated 2ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_title_below 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_headless_link 0ms
+ ✓ |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_journey_collapsed_name 1ms
+ × |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_branch_info 10ms
+   → expected '<button class="map-axis-branch" type=…' to match /^<button class="mdmark-diagram-info/
+ × |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_branch_focused 3ms
+   → expected [] to deeply equal [ '', '', '', '', '', '', …(15) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_branch_color
+AssertionError: expected { Object (feat, commit, ...) } to deeply equal { feat: 'purple', …(4) }
+
+- Expected
++ Received
+
+  {
+-   "commit": "purple",
+-   "feat": "purple",
++   "commit": "green",
++   "feat": "green",
+    "first": "blue",
+    "main": "blue",
+-   "merge": "purple",
++   "merge": "green",
+  }
+
+ ❯ tests/unit/src/map/axis-grid-layout.test.ts:398:29
+    396|   const before = colorsOf(plain);
+    397|   expect(before.feat).not.toBe("purple");
+    398|   expect(colorsOf(colored)).toEqual({
+       |                             ^
+    399|     feat: "purple",
+    400|     commit: "purple",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  |unit| tests/unit/src/map/axis-grid.test.ts > test_git_branch_commits
+TypeError: gitBranchCommits is not a function
+ ❯ commits tests/unit/src/map/axis-grid.test.ts:464:5
+    462|   // 実行
+    463|   const commits = (branch: string) =>
+    464|     gitBranchCommits({ grid, branch }).map((item) => item.id);
+       |     ^
+    465|   // 検証
+    466|   expect(commits("main")).toEqual(["a", "c"]);
+ ❯ tests/unit/src/map/axis-grid.test.ts:466:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_git_graph_unsupported_options
+AssertionError: expected [ 'map_unknown_ref' ] to deeply equal [ 'map_invalid_value', …(5) ]
+
+- Expected
++ Received
+
+  [
+-   "map_invalid_value",
+-   "map_invalid_value",
+-   "map_invalid_value",
+-   "map_invalid_value",
+-   "map_invalid_value",
+-   "map_invalid_value",
++   "map_unknown_ref",
+  ]
+
+ ❯ tests/unit/src/map/check.test.ts:830:44
+    828|   });
+    829|   // 検証
+    830|   expect(problems.map(({ kind }) => kind)).toEqual(
+       |                                            ^
+    831|     Array.from({ length: 6 }, () => "map_invalid_value"),
+    832|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_git_branch_without_commits
+AssertionError: expected [] to deeply equal [ 'map_invalid_value', …(2) ]
+
+- Expected
++ Received
+
+- [
+-   "map_invalid_value",
+-   "map_invalid_value",
+-   "map_invalid_value",
+- ]
++ []
+
+ ❯ tests/unit/src/map/check.test.ts:862:44
+    860|   });
+    861|   // 検証
+    862|   expect(problems.map(({ kind }) => kind)).toEqual(
+       |                                            ^
+    863|     Array.from({ length: 3 }, () => "map_invalid_value"),
+    864|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_focus_not_in_diagram
+AssertionError: expected [] to deeply equal [ 'map_unknown_ref' ]
+
+- Expected
++ Received
+
+- [
+-   "map_unknown_ref",
+- ]
++ []
+
+ ❯ tests/unit/src/map/check.test.ts:887:46
+    885|     });
+    886|     // 検証
+    887|     expect(problems.map(({ kind }) => kind)).toEqual(["map_unknown_ref…
+       |                                              ^
+    888|     expect(problems[0]?.message).toContain("focus");
+    889|     expect(problems[0]?.message).toContain("幽霊");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_branch_info
+AssertionError: expected '<button class="map-axis-branch" type=…' to match /^<button class="mdmark-diagram-info/
+
+- Expected:
+/^<button class="mdmark-diagram-info/
+
++ Received:
+"<button class=\"map-axis-branch\" type=\"button\" data-map-branch=\"develop\" aria-pressed=\"false\" data-axis-text=\"branch\" data-axis-key=\"develop\" style=\"left:24px;top:108px;--map-axis-color:var(--mdmark-color-accent-green-text)\">"
+
+ ❯ tests/unit/src/map/map.part.test.ts:4159:17
+    4157|   const feat = afterButton({ html: shown.html, name: "feat" });
+    4158|   for (const tag of [main, feat]) {
+    4159|     expect(tag).toMatch(/^<button class="mdmark-diagram-info/);
+       |                 ^
+    4160|     expect(tag).not.toContain("data-map-branch");
+    4161|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  |unit| tests/unit/src/map/map.part.test.ts > test_render_map_axis_grid_when_branch_focused
+AssertionError: expected [] to deeply equal [ '', '', '', '', '', '', …(15) ]
+
+- Expected
++ Received
+
+- [
+-   "",
+-   "",
+-   "",
+-   "",
+-   "",
+-   "",
+-   "M180 56 H1116",
+-   "M296 56 H320 Q336 56 336 72 V104 Q336 120 352 120 H804",
+-   "M388 120 C960 120 1012 56 1012 56",
+-   "M596 184 C752 184 804 120 804 120",
+-   "M804 120 C1064 120 1116 56 1116 56",
+-   "README を書く",
+-   "c10",
+-   "c6",
+-   "c7",
+-   "c9",
+-   "develop",
+-   "init",
+-   "main",
+-   "map",
+-   "誤りを戻す",
+- ]
++ []
+
+ ❯ tests/unit/src/map/map.part.test.ts:4205:32
+    4203|   });
+    4204|   // 検証
+    4205|   expect(dimmed(focused.html)).toEqual(dimmed(selected.html));
+       |                                ^
+    4206|   expect(dimmed(focused.html)).toContain("main");
+    4207|   expect(dimmed(focused.html)).not.toContain("feat");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_menu_space
+AssertionError: expected { space: false, …(2) } to deeply equal { space: true, …(2) }
+
+- Expected
++ Received
+
+  {
+    "padded": [
+      false,
+-     false,
++     true,
+    ],
+    "pinned": true,
+-   "space": true,
++   "space": false,
+  }
+
+ ❯ tests/unit/src/table/table.part.test.ts:2419:38
+    2417|   };
+    2418|   // 実行・検証
+    2419|   expect(render({ overflow: true })).toEqual({
+       |                                      ^
+    2420|     space: true,
+    2421|     padded: [false, false],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  8 failed | 224 passed (232)
+   Start at  10:18:02
+   Duration  798ms (tests 92%, import 4%, transform 3%, worker 1%)
+
+
+$ npx vitest run --project unit-browser --reporter=verbose tests/unit/src/map/axis-grid-view.browser.test.ts tests/unit/src/table/table-width.interact.browser.test.ts tests/unit/src/table/table.interact.browser.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-lib-table-menu-overlap-and-git-graph-branch-notes
+
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns 58ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_compare_cells 45ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_compare_cells_when_text 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_matches_filter 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_matches_filter_when_open_range 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_compute_total 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_compute_total_when_rounded 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_compute_total_when_empty 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_table_to_tsv 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_table_to_tsv_when_cell_has_tab 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_parse_number_cell 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_find_unreadable_totals 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_find_unreadable_totals_when_all_readable 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_table_to_markdown 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_is_compact_cell_text 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_find_long_columns 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_find_long_columns_when_head 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_find_no_sort_columns 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_find_no_sort_columns_when_empty 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_default_filter_kind 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_column_bounds 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_column_bounds_when_range 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_column_bounds_when_long_word 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_distribute_column_widths 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_distribute_column_widths_when_capped 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_distribute_column_widths_when_capped_fits 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_distribute_column_widths_when_capped_floor 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_distribute_column_widths_when_capped_floor_wider 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_distribute_column_widths_when_no_cap 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_sticky_shift 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_sticky_shift_when_at_edge 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_sticky_shift_when_no_foot 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_sticky_range 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_sorted 30ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_no_sort 8ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns_when_rows_limited 43ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns_when_hidden_text 26ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns_when_inline_code 11ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns_when_batched 7ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths 24ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_filtered 20ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_escape 4ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_pinned 59ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_resized_container 71ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_columns_toggled 9ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid 219ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_section_toggled 15ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_selected 22ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_layout 31ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_played 22ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_line_breaks 5ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_pin_specified 66ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_check_column 28ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_detached 15ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_hidden 56ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_detached 34ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_head_tools_wider 7ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_long_titles 24ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_truncated_branch_pressed 21ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_escape_with_full_text 12ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_long_name_collapsed 20ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_attached_after_render 109ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_pin_hidden 110ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_fits_without_pin 33ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_batched 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_content_width 4ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_shown_later 55ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_short_gantt_collapsed 16ms
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_fonts_ready 47ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_decided 74ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns_when_input_cells 10ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns_when_pin_hidden 7ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_overflow_after_narrowed 61ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_resized_without_width_change 43ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_cell_has_term 183ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_counted 24ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_columns_toggled 27ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_copied 33ms
+ × |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_branch_notes 220ms
+   → expected <div …(5)>…(2)</div> to be null // Object.is equality
+stderr | tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_capped_boundary
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_boundary_width 234ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns_when_narrow_hidden 5ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_redistributed 7ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns_when_code_wrapped 14ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_capped 9ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_capped_fits 4ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_capped_resized 26ms
+stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ × |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_branch_walked 115ms
+   → expected [] to deeply equal [ '', 'M180 56 H388', …(4) ]
+stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_copied_markdown 65ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_copied_after_sorted 10ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_copy_denied 18ms
+ × |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_git_graph_unsupported_options 78ms
+   → expected <nav class="map-axis-trail" …(1)>…(1)</nav> to be null
+ ✓ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_branch_without_commits 8ms
+stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ × |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_info_focused_redrawn 74ms
+   → expected [ 'feat' ] to deeply equal []
+stderr | tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_capped_boundary
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_linked 123ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_totals_unreadable 17ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_totals_toggled 9ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_link_copied 14ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_nested_table 59ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_nested_table_sorted 7ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_merged_sorted 16ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_row_header_pinned 17ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_pinned_at_end 13ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_pinned_through 13ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_pinned_exceed_visible_width 119ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_pinned_through_exceed_visible_width 12ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_resized_with_unpinned 45ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_pinned_under_merged_header 15ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_initial_pinned_columns 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_initial_pinned_columns_when_not_pin_default 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_toggle_pinned_column 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_pin_offsets 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_fit_pinned_columns 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_fit_pinned_columns_when_later_column_narrow 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_can_move_column 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_move_column 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_bottom_head_cells 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_bottom_head_cells_when_spanning 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_merge_spans 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_merge_spans_when_left_breaks 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_merge_spans_when_excluded 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_left_merge_spans 3ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_left_merge_spans_when_hidden 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_left_merge_spans_when_separated 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_tree_copied 18ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_columns_notified 25ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_columns_callback_throws 11ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_columns_badge 20ms
+stderr | tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_width_restored
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_scroll_wrapper 14ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_clamp_column_width 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_column_width_limit 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_column_width_limit_when_natural 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_column_resized 25ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_resize_off 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_auto_width 12ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_column_hidden_keeps_widths 9ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_resized_refreshes_width 8ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_capture_table_state 17ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state 20ms
+stderr | tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_width_restored
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_capped_boundary 400ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_reset_after_resize 34ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_remeasured 11ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_capped_column_shown 7ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_cell_of_column 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_width_restored 264ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_resized_narrower 67ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_when_column_removed 8ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_menu_opened 13ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_menu_space_moved 12ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_array_column_filtered 14ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_state_changed 28ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_capture_table_state_when_array_column 23ms
+ × |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_failed 98ms
+   → expected "observe" to be called with arguments: [ …(1) ][90m
+
+Received:
+
+[1m  1st observe call:
+
+[22m[33m@@ -1,14 +1,7 @@[90m
+[2m  [[22m
+[2m    <div[22m
+[32m-     class="mdmark-table"[90m
+[32m-     data-features="sort pin filter resize"[90m
+[32m-     data-kind="data"[90m
+[32m-     data-long="5"[90m
+[32m-     data-no-sort="5"[90m
+[32m-   >[90m
+[32m-     <div[90m
+[2m      class="mdmark-table-scroll"[22m
+[2m    >[22m
+[2m      <table[22m
+[2m        aria-label="表"[22m
+[2m        style=""[22m
+[33m@@ -431,8 +424,7 @@[90m
+[2m        [22m
+
+[2m      </table>[22m
+[2m      [22m
+
+[32m-     </div>[90m
+[2m    </div>,[22m
+[2m  ][22m
+[39m[90m
+
+Number of calls: [1m1[22m
+[39m
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_narrow_hidden 140ms
+ × |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns_when_menu_padding 77ms
+   → expected [ …(3) ] to deeply equal [ …(3) ]
+stderr | tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space_fits
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_narrow_hidden_with_user_hidden 135ms
+ × |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space 109ms
+   → expected false to be true // Object.is equality
+stderr | tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space_boundary
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_when_narrow_hidden 126ms
+stderr | tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space_boundary
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_narrow_hidden_redistributes 83ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_sort_filter_states 39ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_capture_table_state_when_markdown_table 11ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_array_values_rendered 14ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_filter_options 10ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_filter_options_numbers 8ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_is_sort_order 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_compare_sort_cells 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_compare_sort_cells_when_tie_or_array 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_sort_order 8ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_sort_order_array_or_invalid 11ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_table_page_range 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_table_page_range_when_clamped 0ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_paged 9ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_page_reset 8ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_capture_table_state_when_paged 14ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_when_paged 17ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_reveal_table_row 7ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_reveal_table_row_when_filtered 7ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_app_rows 12ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_app_page_clamped 10ms
+stderr | tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_capped_pinned
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ × |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space_fits 81ms
+   → expected false to be true // Object.is equality
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_capped_pinned 63ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_capped_url 10ms
+ × |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space_boundary 450ms
+   → expected false to be true // Object.is equality
+ × |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space_resized 73ms
+   → expected false to be true // Object.is equality
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_many_tables 161ms
+ × |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space_columns_changed 81ms
+   → expected false to be true // Object.is equality
+ × |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_column_narrow 80ms
+   → expected false to be true // Object.is equality
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_many_pinned_tables 154ms
+ × |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_detached 92ms
+   → expected false to be true // Object.is equality
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_hidden_tables_mixed 122ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_widths_states 43ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_replace_table_rows 35ms
+ × |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_collapse 191ms
+   → expected false to be true // Object.is equality
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_replace_table_rows_when_focus_and_clamp 29ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_replace_table_rows_when_not_app 12ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_replace_table_rows_when_measured_after_render 25ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_column_heads_of 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_left_merged_column_hidden 18ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_left_merged_column_reordered 11ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_left_merged_without_columns 8ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_left_merged_reordered_without_columns 9ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_grouped_head_column_hidden 30ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_grouped_head_rendered_hidden 18ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_merged_detached 23ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_column_heads_of_when_grouped_column_hidden 9ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_steps_when_many_roots 93ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_steps_when_pins_unchanged 176ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_steps_when_failed 5ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_steps_when_many_tables 360ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_steps_when_width_restored 105ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_steps_when_operated_after 64ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_current_page_of 12ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_replace_table_rows_when_many_tables 409ms
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_steps_when_columns_pinned 62ms
+ × |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_menu_space_dragged 91ms
+   → expected false to be true // Object.is equality
+ ✓ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_menu_space_reordered 12ms
+ × |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_place_table_menu_button 77ms
+   → expected 6 to be less than or equal to 1
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_branch_notes
+AssertionError: expected <div …(5)>…(2)</div> to be null // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/axis-grid-view.browser.test.ts/test_attach_map_axis_grid_when_branch_notes.png
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+<div
+  class="mdmark-diagram-node map-axis-item"
+  data-kind="gitGraph"
+  data-node="a"
+  data-shape="commit"
+  style="left:168px;top:44px;width:24px;height:24px;--map-axis-color:var(--mdmark-color-accent-blue-text);--map-axis-fill:var(--mdmark-color-accent-blue-bg)"
+>
+  <span
+    aria-keyshortcuts="Enter Space"
+    aria-label="a"
+    aria-roledescription="項目"
+    class="mdmark-diagram-node-hit"
+    role="button"
+    tabindex="0"
+  />
+  <span
+    class="mdmark-diagram-node-name"
+  >
+    a
+  </span>
+</div>
+
+ ❯ tests/unit/src/map/axis-grid-view.browser.test.ts:665:64
+    663|   info?.click();
+    664|   // 検証
+    665|   expect(branchOf({ root, name: "feat" })?.nextElementSibling).toBe(in…
+       |                                                                ^
+    666|   const tip = fullTipOf(info);
+    667|   expect(tip?.hidden).toBe(false);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_branch_walked
+AssertionError: expected [] to deeply equal [ '', 'M180 56 H388', …(4) ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/axis-grid-view.browser.test.ts/test_attach_map_axis_grid_when_branch_walked.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "",[39m
+[32m-   "M180 56 H388",[39m
+[32m-   "M284 120 C336 120 388 56 388 56",[39m
+[32m-   "a",[39m
+[32m-   "c3",[39m
+[32m-   "main",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ tests/unit/src/map/axis-grid-view.browser.test.ts:704:26
+    702|   // 実行・検証: ブランチ名を指す手順
+    703|   pressSegment({ figure: figureOf({ root }), ordinal: 1 });
+    704|   expect(dimmedIn(root)).toEqual(selected);
+       |                          ^
+    705|   expect(pressedBranches(root)).toEqual([]);
+    706|   // 実行・検証: commit を指す手順
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_git_graph_unsupported_options
+AssertionError: expected <nav class="map-axis-trail" …(1)>…(1)</nav> to be null
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/axis-grid-view.browser.test.ts/test_attach_map_axis_grid_when_git_graph_unsupported_options.png
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+<nav
+  aria-label="全体からの道筋"
+  class="map-axis-trail"
+>
+  <span>
+    全体
+  </span>
+</nav>
+
+ ❯ tests/unit/src/map/axis-grid-view.browser.test.ts:741:51
+    739|     expect(root.querySelector("[data-selected]")).toBeNull();
+    740|     expect(pressedBranches(root)).toEqual([]);
+    741|     expect(root.querySelector(".map-axis-trail")).toBeNull();
+       |                                                   ^
+    742|     for (const item of items)
+    743|       expect(item.classList.contains("map-dim")).toBe(
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_info_focused_redrawn
+AssertionError: expected [ 'feat' ] to deeply equal []
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/axis-grid-view.browser.test.ts/test_attach_map_axis_grid_when_info_focused_redrawn.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "feat",[39m
+[31m+ ][39m
+
+ ❯ tests/unit/src/map/axis-grid-view.browser.test.ts:791:35
+    789|     pressKey({ target: before, key: "Escape" });
+    790|     // 検証
+    791|     expect(pressedBranches(root)).toEqual([]);
+       |                                   ^
+    792|     const after = infoOf({ root, owner });
+    793|     expect(after).not.toBeNull();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_failed
+AssertionError: expected "observe" to be called with arguments: [ …(1) ][90m
+
+Received:
+
+[1m  1st observe call:
+
+[22m[33m@@ -1,14 +1,7 @@[90m
+[2m  [[22m
+[2m    <div[22m
+[32m-     class="mdmark-table"[90m
+[32m-     data-features="sort pin filter resize"[90m
+[32m-     data-kind="data"[90m
+[32m-     data-long="5"[90m
+[32m-     data-no-sort="5"[90m
+[32m-   >[90m
+[32m-     <div[90m
+[2m      class="mdmark-table-scroll"[22m
+[2m    >[22m
+[2m      <table[22m
+[2m        aria-label="表"[22m
+[2m        style=""[22m
+[33m@@ -431,8 +424,7 @@[90m
+[2m        [22m
+
+[2m      </table>[22m
+[2m      [22m
+
+[32m-     </div>[90m
+[2m    </div>,[22m
+[2m  ][22m
+[39m[90m
+
+Number of calls: [1m1[22m
+[39m
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_failed.png
+
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=98e55284:2718:10
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=98e55284:2435:14
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:1794:19
+    1792|   ).toThrow(error);
+    1793|   expect(applied).toBe(true);
+    1794|   expect(observe).toHaveBeenCalledWith(wrapper);
+       |                   ^
+    1795|   expect(disconnect.mock.contexts).toContain(observe.mock.contexts[0]);
+    1796|   expect(table.hasAttribute("data-auto-width")).toBe(false);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns_when_menu_padding
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_measure_columns_when_menu_padding.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -18,12 +18,12 @@[39m
+[2m      "longestWord": 46,[22m
+[2m    },[22m
+[2m    {[22m
+[2m      "column": 2,[22m
+[2m      "em": 14,[22m
+[32m-     "head": 120,[39m
+[32m-     "headBare": 96,[39m
+[31m+     "head": 149,[39m
+[31m+     "headBare": 125,[39m
+[2m      "input": false,[22m
+[32m-     "longest": 96,[39m
+[31m+     "longest": 125,[39m
+[2m      "longestWord": 46,[22m
+[2m    },[22m
+[2m  ][22m
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:1942:18
+    1940|   // 検証
+    1941|   expect(width).toBeGreaterThan(0);
+    1942|   expect(spaced).toEqual(bare);
+       |                  ^
+    1943| });
+    1944|
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space
+AssertionError: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_menu_space.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:1957:25
+    1955|   });
+    1956|   // 検証: はみ出す表
+    1957|   expect(over.spaced()).toBe(true);
+       |                         ^
+    1958|   expect(spacedColumns(over.headCells)).toEqual([]);
+    1959|   expect(over.wrapper.clientWidth - over.scroller.clientWidth).toBe(ME…
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space_fits
+AssertionError: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_menu_space_fits.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2023:20
+    2021|   // 検証
+    2022|   expect(boundaries.after).toBeLessThan(boundaries.before);
+    2023|   expect(spaced()).toBe(true);
+       |                    ^
+    2024|   expect(wrapper.clientWidth - scroller.clientWidth).toBe(MENU_SPACE);
+    2025|   const total = Number.parseFloat(
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space_boundary
+AssertionError: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_menu_space_boundary.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2056:21
+    2054|     states.push(spaced());
+    2055|   }
+    2056|   expect(states[0]).toBe(true);
+       |                     ^
+    2057|   expect(states.at(-1)).toBe(false);
+    2058| });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space_resized
+AssertionError: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_menu_space_resized.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2088:20
+    2086|   state.fixed = false;
+    2087|   attached.refresh();
+    2088|   expect(spaced()).toBe(true);
+       |                    ^
+    2089|   expect(spacedColumns(headCells)).toEqual([]);
+    2090|   expect(others()).toEqual(before);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space_columns_changed
+AssertionError: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_menu_space_columns_changed.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2105:20
+    2103|     width: ({ heads }) => sumOf(heads) - 5,
+    2104|   });
+    2105|   expect(spaced()).toBe(true);
+       |                    ^
+    2106|   // 実行・検証: 最後の列を隠す
+    2107|   setColumnHidden({ table, column: 3, hidden: true });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_column_narrow
+AssertionError: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_menu_column_narrow.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2141:22
+    2139|         ? 0
+    2140|         : horizontalInset(cell);
+    2141|     expect(spaced()).toBe(true);
+       |                      ^
+    2142|     if (lastResized) {
+    2143|       resizeHead({
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_detached
+AssertionError: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_menu_detached.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2179:7
+    2177|       wrapper.hasAttribute("data-menu-space") ||
+    2178|         spacedColumns(headCells).length > 0,
+    2179|     ).toBe(true);
+       |       ^
+    2180|     // 実行
+    2181|     attached.detach();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_collapse
+AssertionError: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_collapse.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2269:26
+    2267|       });
+    2268|       for (const { scroller, spaced } of [opened, closed]) {
+    2269|         expect(spaced()).toBe(menu && overflows);
+       |                          ^
+    2270|         if (overflows) {
+    2271|           expect(
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_menu_space_dragged
+AssertionError: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_menu_space_dragged.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:6420:20
+    6418|   // 実行・検証: 離した直後
+    6419|   send({ type: "pointerup", dx: 400 });
+    6420|   expect(spaced()).toBe(true);
+       |                    ^
+    6421|   expect(others()).toEqual(before);
+    6422|   expect(onStateChange).toHaveBeenCalledTimes(1);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_place_table_menu_button
+AssertionError: expected 6 to be less than or equal to 1
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_place_table_menu_button.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:6474:7
+    6472|     expect(
+    6473|       Math.abs(Number.parseFloat(variable("top")) - (head.top - top)),
+    6474|     ).toBeLessThanOrEqual(1);
+       |       ^
+    6475|     expect(
+    6476|       Math.abs(Number.parseFloat(variable("height")) - head.height),
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=98e55284:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  16 failed | 200 passed (216)
+   Start at  10:18:02
+   Duration  5.81s (tests 83%, import 13%, worker 4%)
+
