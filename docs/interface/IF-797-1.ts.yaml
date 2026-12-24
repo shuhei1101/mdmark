@@ -412,6 +412,8 @@ flows:
         V->>A: 上端に留まった見出し行
         A->>V: 同じ items を指定し直す
         V->>A: スクロールの位置を保った表
+        A->>V: 見出しを押して並べ替え、同じ items を指定し直す
+        V->>A: 並べ替えた先頭の行
       ```
 
       <!-- /map -->
@@ -420,6 +422,7 @@ flows:
       - 縦に 700px、横に 300px スクロールすると、見出し行の上端が `.mdmark-table-scroll` の上端と一致する（差は 1px 以内）
       - '`items` を指定し直しても、`.mdmark-table-scroll` の `scrollTop` と `scrollLeft` が変わらない'
       - 2 つ目の `.mdmark-table-scroll` は縦にはみ出さず、高さが 3 つ目の `.mdmark-table-scroll` と同じ（差は 1px 以内）
+      - 並べ替えた直後と、続けて `items` を指定し直した後は、1 つ目の `.mdmark-table-scroll` の `scrollTop` が `0` で、`scrollLeft` は並べ替える前と同じ
     test: test_normal_when_filled_table
     refs:
       - to: SC-797-2
