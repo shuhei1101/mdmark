@@ -393,9 +393,9 @@ flows:
     summary: '`fill` の表形式の表を、表の中で縦と横にスクロールさせ、横スクロールバーを表の下端に出す'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ。CSS で高さ 400px・幅 800px にし、`fill` を `true`、`default` を `table` にした要素を 2 つ配置する
+        description: 正常系と同じ。CSS で高さ 400px・幅 800px にし、`fill` を `true`、`default` を `table` にした要素を 2 つと、`default` のみを `table` にして `fill` と高さを持たない同じ幅の 3 つ目の要素を配置する
       - name: 列名と項目
-        description: 1 つ目は 12 列と 40 件、2 つ目は同じ列の 3 件
+        description: 1 つ目は 12 列と 40 件、2 つ目と 3 つ目は同じ列の 3 件
         notes: 12 列の最小の幅の合計は 800px に、40 行は 400px に収まらない
       - name: Mock
         description: 正常系と同じ
@@ -419,7 +419,7 @@ flows:
       - 1 つ目の `.mdmark-table-scroll` の下端が要素の下端を越えず、`scrollHeight` が `clientHeight` より、`scrollWidth` が `clientWidth` より大きい。表の区画（`.mdmark-view-table`）は縦にスクロールしない
       - 縦に 700px、横に 300px スクロールすると、見出し行の上端が `.mdmark-table-scroll` の上端と一致する（差は 1px 以内）
       - '`items` を指定し直しても、`.mdmark-table-scroll` の `scrollTop` と `scrollLeft` が変わらない'
-      - 2 つ目の `.mdmark-table-scroll` は縦にはみ出さず、高さが、`fill` を持たない同じビューの表と同じ（差は 1px 以内）
+      - 2 つ目の `.mdmark-table-scroll` は縦にはみ出さず、高さが 3 つ目の `.mdmark-table-scroll` と同じ（差は 1px 以内）
     test: test_normal_when_filled_table
     refs:
       - to: SC-797-2
@@ -600,7 +600,7 @@ constraints:
     constraint: |-
       `fill` が `true` の場合のみ、要素をブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にし、切り替えのボタンを除いた残りの高さをボードか表形式の区画に使用させる。
       ボードは中で縦と横にスクロールし、`stackMaxWidth` で縦に並べたボードは中で縦にのみスクロールする。
-      表形式の表のスクロール・行が少ない場合の高さ・見出し行と表のメニューのボタンの位置・移った行を隠さない余白・列の幅は、インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」と同じにする。
+      表形式の表のスクロール・行が少ない場合の高さ・見出し行と表のメニューのボタンの位置・移った行を隠さない余白・列の幅と、並べ替え・絞り込みを変えた後の縦のスクロールの位置は、インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」と同じにする。
       要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。
       描き直しても、表示しているビューの縦と横のスクロールの位置を保つ。
       `dragScroll` のドラッグは横にのみスクロールし、縦はホイール・タッチ・キーボードでスクロールする
