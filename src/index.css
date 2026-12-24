@@ -2241,7 +2241,7 @@
       background: var(--mdmark-color-surface);
     }
     .mdmark-table tr.mdmark-row-pressable:focus-visible {
-      outline: 2px solid var(--mdmark-color-accent);
+      outline: 2px solid var(--mdmark-color-link);
       outline-offset: -2px;
     }
 
@@ -2273,7 +2273,7 @@
       min-width: 6em;
       min-height: 32px;
       padding: 4px 8px;
-      border: 2px solid var(--mdmark-color-accent);
+      border: 2px solid var(--mdmark-color-link);
       border-radius: 4px;
       background: var(--mdmark-color-bg-opaque);
       color: var(--mdmark-color-text);
@@ -2403,7 +2403,7 @@
       cursor: pointer;
 
       &:focus-visible {
-        outline: 2px solid var(--mdmark-color-accent);
+        outline: 2px solid var(--mdmark-color-link);
         outline-offset: 2px;
       }
     }
@@ -7889,7 +7889,7 @@
       background: var(--mdmark-color-surface);
     }
     .mdmark-view-card[data-key]:focus-visible {
-      outline: 2px solid var(--mdmark-color-accent);
+      outline: 2px solid var(--mdmark-color-link);
       outline-offset: 2px;
     }
 
