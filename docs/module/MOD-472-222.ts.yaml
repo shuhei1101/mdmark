@@ -30,7 +30,8 @@ functions:
 
       Shift を押しながら開閉のボタンを押したとき（`click` の `shiftKey`）と、ボタンで Shift を押しながら Enter・Space を押したとき（`keydown` の `shiftKey`。既定の動きを止め、`click` を発生させない）は、そのセクションを今と逆の状態にし、中の入れ子の全てのセクション（中身の中の `mdmark-section-body`）を同じ状態にする。
 
-      URL の `#ID`（`rowIdFromHash` で読み込む。まとめた HTML の `#/{文書のパス}#{ID}` も同じ）が指す要素があるとき（`followHash` が `true` で、`revealHash` が `true` のときの付けたときと、`hashchange`）は `revealTarget` を呼び、`beforematch` でそのセクションを開く
+      URL の `#ID`（`rowIdFromHash` で読み込む。まとめた HTML の `#/{文書のパス}#{ID}` も同じ）が指す要素があるとき（`followHash` が `true` で、`revealHash` が `true` のときの付けたときと、`hashchange`）は `revealTarget` を呼び、`beforematch` でそのセクションを開く。
+      `#ID` で移る処理は、`sections` か `row-details` のどちらかがオンなら付ける。閉じた行の詳細の中を指す場合に開けるように、行の詳細のボタンを配置した後に付ける
     args:
       - name: options
         type: '{ root: HTMLElement; sections: boolean; rowDetails: boolean; states?: SectionStates; partStates?: PartStates; revealHash?: boolean; followHash?: boolean }'
@@ -145,6 +146,12 @@ functions:
         condition: 2 行目に詳細を持つ表に空の `partStates` を指定して付け、2 行目の開閉のボタンを押してから削除し、同じ HTML を再描画した要素に同じ `partStates` でもう一度付ける
         mock: なし
         expected: 2 回目に付けた後、2 行目のボタンが `aria-expanded="true"` で詳細の行が `hidden` を持たない
+      - name: test_attach_sections_when_hash_in_row_detail
+        case: 正常
+        summary: '`#ID` が指す閉じた行の詳細を、付けた時点と `hashchange` で開く'
+        condition: 2 行目の詳細の中に `### 手順` を持つ表で、`location.hash` を `#手順` にして付ける。ボタンで閉じ、`hashchange` を発生させる。`sections` がオンとオフの 2 通り
+        mock: なし
+        expected: 付けた後と `hashchange` の後のどちらも、詳細の行が `hidden` を持たず、ボタンが `aria-expanded="true"`
     refs:
       - to: MOD-583-17
         item: functions[rowIdFromHash]
@@ -183,7 +190,8 @@ functions:
     summary: '要素を囲む閉じたセクションとタブを開き、要素へスクロールする'
     description: |-
       要素を囲む閉じたセクションを外側から `sectionSetters` の関数で開き、要素がセクションの見出し（`sectionSetters` に記録した見出しの要素）なら、続けて見出し自身の閉じたセクションも開く。
-      選ばれていないタブの中なら `revealTabTarget` でそのタブを選び、表の行（`tr`）でなければ `scrollIntoView` する。
+      選ばれていないタブの中なら `revealTabTarget` でそのタブを選び、閉じた行の詳細の中ならその行の詳細を開く（開く処理は `openEnclosing` を使用する）。
+      表の行（`tr`）でなければ、`updateStickyHeights` で要素を囲む表の高さを更新してから `scrollIntoView` する。
       URL の `#ID` で移るときと右側の目次の項目で移るときに使用する
     kind: 関数
     scope: internal
@@ -215,6 +223,15 @@ functions:
         condition: 閉じた `## A` の中の閉じた `### B` の見出しを指定し、続けて閉じたセクションの中の段落を指定する
         mock: '`Element.prototype.scrollIntoView` を記録する関数に差し替える'
         expected: 見出しを指定した後、`A`・`B` の中身が `hidden` を持たず、2 つのボタンが `aria-expanded="true"`。段落を指定したときは、段落を囲むセクションだけが開き、段落の後ろの見出しのセクションは開かない
+      - name: test_reveal_target_when_row_detail
+        case: 正常
+        summary: 閉じた行の詳細を開き、見出しを、留めた見出し行に隠さない
+        condition: 60 行の表の 20 行目の、閉じた行の詳細の中の見出しを指定する。表に `attachStickyRows` を付け、`src/index.css` を適用する
+        mock: なし（ブラウザ）
+        expected: 行の詳細が開き、ボタンが `aria-expanded="true"`。見出しの上端が、表の見出し行の下端と 1px 以内で一致する
+    callees:
+      - '#functions[openEnclosing]'
+      - MOD-1079-1#functions[updateStickyHeights]
   - name: foldAllSections
     title: すべてのセクションを開閉する
     container: src/section/section.interact.ts

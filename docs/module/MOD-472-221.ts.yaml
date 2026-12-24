@@ -27,7 +27,7 @@ functions:
 
       | 表ごとの留め方 | 留める要素の `data-mdmark-sticky` | 表ごとに入れる値 |
       | --- | --- | --- |
-      | 真 | `timeline` | `stickyRange` の値を `--mdmark-sticky-head-start`・`--mdmark-sticky-head-max`・`--mdmark-sticky-foot-max`・`--mdmark-sticky-foot-end` に入れ、動かすのは CSS のスクロール連動のアニメーションに任せる |
+      | 真 | `timeline` | `stickyRange` の値を `--mdmark-sticky-head-start`・`--mdmark-sticky-head-max`・`--mdmark-sticky-foot-max`・`--mdmark-sticky-foot-end` に入れ、動かすのは CSS のスクロール連動のアニメーションに任せる。集計の行の 2 つの値のどちらかが前の値から変わった場合は、同じ書き込みの工程で `--mdmark-sticky-foot-animation` を `mdmark-table-foot` と `mdmark-table-foot-again` の間で切り替え、アニメーションを作り直す |
       | 偽 | `script` | スクロールする場所の上端（要素なら `getBoundingClientRect().top + clientTop`、画面なら 0）に `readStickyTop(table)` を加算した値を `stickyTop`、下端（要素なら上端 + `clientHeight`、画面なら `document.documentElement.clientHeight`）を `viewportBottom` にした `stickyShift` の値を `--mdmark-sticky-head-shift`・`--mdmark-sticky-foot-shift` に入れ、集計の行を上げている間だけ `--mdmark-sticky-foot-reach` を `2px`（それ以外は `0px`）にする |
 
       `timeline` は `view-timeline` が留める要素の最も近いスクロールする祖先に従うため、スクロールする場所を求めない。
@@ -38,10 +38,20 @@ functions:
 
       閉じた `details` の中の表にも、開いた表と同じ属性と CSS 変数を入れる。開閉は受け取らず、開いた直後の位置は CSS（`src/index.css` の、閉じた `details` の中で `animation` を付けない規則）が決める。
 
+      Chromium は、値の更新の前に開始した集計の行のアニメーションに、更新した値を反映しない。
+      アニメーションの名前を変えると、レイアウトを計算させずに、更新した値で開始させられる。値が変わらない表では作り直さない。
+
+      留め方によらず、全ての表で `stickyHeightSteps` を進め、見出し行と集計の行の高さを CSS 変数に入れる（付けたときと、`ResizeObserver` の通知のたび）。
+
+      Tab キー（Shift + Tab を含む）で移ったフォーカスを、表の本文の `input`・`select`・`textarea` が受けた場合は、`root` の `focusin` で `scrollIntoView({ block: "nearest", inline: "nearest" })` を呼ぶ。
+      WebKit が、Tab キーで文字の入力欄へ移る場合に `scroll-margin` を適用しないため。
+      ほかの要素と、ポインター・スクリプトで移したフォーカスではスクロールしない。
+      Tab キーで移ったかは、`document` の `keydown`（キャプチャ）で記録し、`setTimeout` の次のタスクで解除して判定する。
+
       本文の行が 1 つもない表は留めない
     kind: 関数
     scope: internal
-    side_effects: '留める要素の属性と表の CSS 変数を書き換え、`window` の `scroll`・`resize` を受け取る'
+    side_effects: '留める要素の属性と表の CSS 変数を書き換え、`window` の `scroll`・`resize`、`document` の `keydown`、`root` の `focusin` を受け取る'
     args:
       - name: root
         type: HTMLElement
@@ -105,6 +115,30 @@ functions:
         condition: '表のメニューのボタンと集計の行を持つ、本文 5 行の `"collapse": {"open": false}` の表（ボタンと集計の行は先に `attachTables` で配置する）を付け、閉じたまま表・見出し行・ボタンの `getBoundingClientRect()` を 3 フレーム続けて呼んでから、`details` を開いて 1 フレーム待つ。`"collapse": {"open": true}` の同じ表も付ける'
         mock: 無し（`animation-timeline` を持つブラウザで走らせる）
         expected: 表の上端から見出し行・ボタンの上端までの距離と、表の下端から集計の行の下端までの距離が、開いた状態で付けた表と ±1px で一致する。閉じている間の見出し行のセルの `animation-name` の計算値が `none` で、開いた後は `mdmark-table-head`
+      - name: test_attach_sticky_rows_when_range_changed
+        case: 正常
+        summary: 表の高さが変わると、集計の行のアニメーションを作り直して画面の下端に留める
+        condition: '集計の行を持つ本文 60 行の表を付けて 3 フレーム待つ。`root` を `display: none` にして 2 フレーム待ち、再び表示して 2 フレーム待つ。続けて、41 行目から後ろの行に `hidden` を付けて 2 フレーム待ち、`hidden` を外して 2 フレーム待つ'
+        mock: 無し（`animation-timeline` を持つブラウザで走らせる）
+        expected: どの操作の後も、集計の行のセルの下端が画面の下端 ±1px にある。再び表示した後の `animation-name` の計算値が、最初に付けた後と異なる
+      - name: test_attach_sticky_rows_when_range_unchanged
+        case: 正常
+        summary: 動ける範囲が変わらなければ、アニメーションを作り直さない
+        condition: 集計の行を持つ本文 60 行の表を付けて 3 フレーム待ち、表の高さが変わらない量だけ `root` の幅を変えて 2 フレーム待つ
+        mock: 無し（`animation-timeline` を持つブラウザで走らせる）
+        expected: 集計の行のセルの `animation-name` の計算値が変わらない
+      - name: test_attach_sticky_rows_when_heights_set
+        case: 正常
+        summary: 見出し行と集計の行の高さを入れ、大きさの変化に合わせて更新する
+        condition: 集計の行を持つ表を付け、見出しの文字が 2 行に折り返す幅へ `root` を狭めて 2 フレーム待ち、削除する。`CSS.supports` が `true` と `false` の 2 通り
+        mock: '`CSS.supports` を `true`・`false` を返却する関数に差し替える'
+        expected: 付けた後と狭めた後の `--mdmark-table-head-height`・`--mdmark-table-foot-height` が、その時点の `thead`・`tfoot` の高さと一致する。削除した後は、どちらの値も無い
+      - name: test_attach_sticky_rows_when_tab_to_input
+        case: 正常
+        summary: Tab キーで入力欄へ移った場合のみスクロールする
+        condition: '本文のセルに入力欄とリンクを持つ表で、Tab キーで入力欄、続けてリンクへ移る。別の入力欄をポインターで押し、さらに別の入力欄で `focus({ preventScroll: true })` を呼ぶ。最後に、削除してから Tab キーで入力欄へ移る'
+        mock: '`Element.prototype.scrollIntoView` を記録する関数に差し替える'
+        expected: '`scrollIntoView` が、Tab キーで移った最初の入力欄で 1 回のみ、`{ block: "nearest", inline: "nearest" }` で呼ばれる'
     callees:
       - 'MOD-472-371#functions[readStickyTop]'
       - 'MOD-472-218#functions[stickyShift]'
@@ -122,15 +156,15 @@ functions:
       | --- | --- | --- |
       | 1 | 読み取り | スクロールする場所と、`view-timeline` が従う要素を求める |
       | 2 | 書き込み | 留め方の属性を付け、留め方が変わった表は前の CSS 変数を取り除く |
-      | 3 | 書き込みと読み取りの工程の並び | `script` の表のみ、`stickyTopSteps` で留める位置を px に換算する |
+      | 3 | 書き込みと読み取りの工程の並び | 全ての表で、`stickyHeightSteps` で見出し行と集計の行の高さを入れる。`script` の表のみ、続けて `stickyTopSteps` で留める位置を px に換算する |
       | 4 | 読み取り | 見出し行・本文・集計の行の位置と、`script` の表はスクロールする場所の上端と下端 |
-      | 5 | 書き込み | 留め方ごとの CSS 変数を入れる |
+      | 5 | 書き込み | 留め方ごとの CSS 変数を入れる。`timeline` の表で集計の行の動ける範囲が変わった場合は、アニメーションの名前も切り替える |
 
       工程の途中で例外が起きた場合は、表とスクロールする場所の要素の監視を止め、付けた属性と CSS 変数を取り除いてから例外を投げる。
 
       表とスクロールする場所の要素の大きさは、モジュールに 1 つの `ResizeObserver` で監視し、全ての `root` で共有する。監視する要素ごとに、大きさが変わった場合に進める処理を `Map` に記録する。通知では、同じフレームで大きさが変わった要素の処理を重なりを除いて集め、同じ工程を `runLayoutSteps` でまとめて進める（付けた直後の通知でも、レイアウトの計算の回数を要素の数に比例させない）。例外を投げた処理は `guardSteps` でその処理のみを終え、全て進めた後に `reportError` で通知する。解除した `root` の処理のみを記録から取り除き、記録が空になった要素の監視を止める。監視する要素が無くなったら、`ResizeObserver` も取り除く。
       スクロールでは、`script` の全ての表の 4 と 5 をまとめて進める。
-    side_effects: 留める要素の属性と表の CSS 変数を書き換え、`window` の `scroll`・`resize` を受け取る
+    side_effects: 留める要素の属性と表の CSS 変数を書き換え、`window` の `scroll`・`resize`、`document` の `keydown`、`root` の `focusin` を受け取る
     args:
       - name: root
         type: HTMLElement
@@ -177,6 +211,8 @@ functions:
       - MOD-1004-1#functions[joinLayoutSteps]
       - MOD-1004-1#functions[runLayoutSteps]
       - MOD-1004-1#functions[guardSteps]
+      - MOD-1079-1#functions[stickyHeightSteps]
+      - MOD-1079-1#functions[clearStickyHeights]
     refs:
       - to: IF-793-1
         item: constraints[複数の表をまとめて描く]
@@ -196,3 +232,5 @@ notes:
     | --- | --- | --- | --- |
     | `watchResize`・`unwatchResize`・`updateResized`（内部の関数）と、監視の記録・共有する `ResizeObserver` | ResizeObserver・監視・大きさ・共有・observe | `attachStickyRows` の `ResizeObserver`（このファイル）・ほかのファイルの `new ResizeObserver`（`zoom.interact.ts`・`wide.interact.ts`・`table-width.interact.ts` など） | 別に新規作成する。どれも 1 つの部品が自身の要素のみを監視し、別々の要素の通知をまとめられない |
     | `attachStickyRowsSteps` | 見出し行・留める・sticky・steps・工程 | `attachStickyRows`（このファイル）・`stickyTopSteps`（`sticky-top.ts`） | 既存を分ける。`attachStickyRows` の計測と CSS 変数の書き込みを工程に区切り、`attachStickyRows` はその処理を最後まで進めるだけにする。留める位置の換算は `stickyTopSteps` を使用する |
+    | `attachFocusReveal`（内部の関数。Tab キーで移った入力欄を画面に出す） | Tab・フォーカス・focusin・スクロール・reveal | `attachTableRows` の `onDocumentKeydown`・`onFocusin`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は行を押せない表のセルのみを対象にし、Markdown の表に付かない。Tab キーの判定の重複は 2 か所目のため、共通化しない |
+    | CSS 変数 `--mdmark-sticky-foot-animation` | アニメーション・名前・作り直す・animation | `--mdmark-sticky-foot-max`・`--mdmark-sticky-foot-end` | 別に新規作成する。候補は動ける範囲の値で、アニメーションの名前を表さない |

@@ -56,7 +56,7 @@ styles:
 
           表は縦の高さの上限を持たず（横にはみ出す表は表の中で横にスクロールする）、見出し行と集計の行はスクロールする場所のスクロールで留める。
 
-          留め方は、表ごとの留める要素（`attachStickyRows` が属性を付ける、表を包む `.mdmark-table-scroll` か `table`）の `data-mdmark-sticky` で分ける。留める規則は `.mdmark` の `&` を起点にせず `[data-mdmark-sticky]` を起点にし、`mount` の本文の列（`.mdmark-content`）の中でも、表の部品で包まない表にも適用する。`[data-mdmark-sticky]` の中の見出し行と集計の行のセルは、表の部品と同じく `position: relative`・`z-index: 3` と見出し行の面の色を持つ。`timeline` は `@supports (animation-timeline: view()) and (animation-range: 0% 100%)` の中で `view-timeline`（inset は `var(--mdmark-sticky-top, 0px) 0px`）と `--mdmark-sticky-head-start`・`-head-max`・`-foot-max`・`-foot-end` の `animation-range` で動かし、`script` は `--mdmark-sticky-head-shift`・`-foot-shift` の `transform: translateY()` で動かす。
+          留め方は、表ごとの留める要素（`attachStickyRows` が属性を付ける、表を包む `.mdmark-table-scroll` か `table`）の `data-mdmark-sticky` で分ける。留める規則は `.mdmark` の `&` を起点にせず `[data-mdmark-sticky]` を起点にし、`mount` の本文の列（`.mdmark-content`）の中でも、表の部品で包まない表にも適用する。`[data-mdmark-sticky]` の中の見出し行と集計の行のセルは、表の部品と同じく `position: relative`・`z-index: 3` と見出し行の面の色を持つ。`timeline` は `@supports (animation-timeline: view()) and (animation-range: 0% 100%)` の中で `view-timeline`（inset は `var(--mdmark-sticky-top, 0px) 0px`）と `--mdmark-sticky-head-start`・`-head-max`・`-foot-max`・`-foot-end` の `animation-range` で動かし（集計の行のアニメーションの名前は `var(--mdmark-sticky-foot-animation, mdmark-table-foot)` にし、中身が同じ `@keyframes` の `mdmark-table-foot` と `mdmark-table-foot-again` を持つ）、`script` は `--mdmark-sticky-head-shift`・`-foot-shift` の `transform: translateY()` で動かす。
 
 
           動かす規則（`timeline` と `script` の見出し行・集計の行・表のメニューのボタン）は、行の詳細の中の表に適用しないよう、留める要素の表自身のセルとボタンのみに限る。セルは `:where([data-mdmark-sticky] > table > thead > tr > th, table[data-mdmark-sticky] > thead > tr > th)`（集計の行は `tfoot`・`td`）、ボタンは `:where([data-mdmark-sticky-menu] > button, [data-mdmark-sticky-menu] > details.mdmark-table-details > button)` を今のセレクタに加える（属性には留め方の値を付ける）。`:where()` に入れて詳細度を上げず、`@media print` と閉じた `details` の規則が優先される状態を保つ。
@@ -618,9 +618,17 @@ styles:
 
           表を含む要素には、詳細度を上げない `:where()` の規則で `background: var(--mdmark-color-bg-opaque)` を適用し、リストなど面を持たない要素の文字に、後ろの外側の見出し行を透かさない。注意書きと引用は自身の面の色を保つ
         notes: '印刷では見出し行と集計の行を留めないため、内側の表と外側の表は重ならない'
-      - class_name: .mdmark .mdmark-table tbody tr[data-key]:not(.mdmark-row-pressable) と、その行のセル
-        target: 行を押せない表の行とセル
-        value: '`scroll-margin-block-start: calc(var(--mdmark-sticky-top, 0px) + var(--mdmark-table-head-height, 0px))`。`scrollIntoView` で出した行とセルを、留めた見出し行の下端より下に配置する。`--mdmark-table-head-height` は `revealCell` と `showTableRow` が入れる'
+      - class_name: .mdmark .mdmark-table tbody tr[data-key] と、その行のセル
+        target: 表のカスタム要素の行とセル
+        value: '`scroll-margin-block-start: calc(var(--mdmark-sticky-top, 0px) + var(--mdmark-table-head-height, 0px))`。`scrollIntoView` で出した行とセルを、留めた見出し行の下端より下に配置する。`--mdmark-table-head-height` は `stickyHeightSteps` が表に入れる'
+      - class_name: :is(.mdmark-table, [data-mdmark-sticky]) tbody :is(a, button, input, select, textarea, summary, [tabindex="0"]):not(thead *, tr, th, td, table, .mdmark-table-scroll)
+        target: 表の本文の中の、フォーカスを受ける要素
+        value: '`scroll-margin-block` の上を `calc(var(--mdmark-sticky-top, 0px) + var(--mdmark-table-head-height, 0px) + 0.45em)`、下を `calc(var(--mdmark-table-foot-height, 0px) + 0.45em)` にする。Tab キーなどのブラウザのフォーカスの移動と `focusComment` で、留めた見出し行と集計の行から、セルの中の余白（0.45em）の分離れた位置に出す。コメントのマーカーは `tabindex="0"` で対象に入る。内側の表の見出し行の中の要素と、余白の異なる行・セルと、横にスクロールする表は除く'
+        notes: 高さの CSS 変数は `stickyHeightSteps` が表に入れる。`thead` を持たない表など、留めない表の中では、外側の表の値を受け継ぐ
+      - class_name: .mdmark-content .mdmark-row-detail :is(h1, h2, h3, h4, h5, h6, .mdmark-figure)[id]
+        target: 行の詳細の中の見出しと、番号を付けた図と表
+        value: '`scroll-margin-block-start: calc(var(--mdmark-sticky-top, 0px) + max(var(--mdmark-target-gap, 0px), var(--mdmark-table-head-height, 0px)))`。`--mdmark-target-gap` は、右側の目次の `@container mdmark (width < 48rem)` の中の `.mdmark-content [id]` に `2.75rem`（目次を出すボタンの高さ）を入れる。URL の `#ID` と右側の目次で移る先を、留めた見出し行と目次を出すボタンの、低い方の下端に合わせる'
+        notes: 表の行・脚注など、画面の中ほどに出す移動先の位置を変えないように、見出しと図表のみを対象にする
     refs:
       - to: SCR-472-4
         type: requires

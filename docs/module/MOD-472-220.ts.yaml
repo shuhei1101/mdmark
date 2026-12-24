@@ -36,7 +36,7 @@ functions:
       `data-group` を持つものは `loadTabChoice` のタブ名のタブ、無ければ 1 つ目を選ぶ。
       `data-group` を持たないものは、`states` を指定したとき、`partKey`（種類 `tabs`）の鍵の記録の `marker` が今のタブ名の並びの `JSON.stringify` と同じで、記録のタブ名が並びにあればそのタブを選ぶ（それ以外は 1 つ目）。読者が押すかキーで選ぶたびに、その鍵へ `{ name, marker }` を書き込む。
       中身の選び方を `tabPanelSelectors` に登録する。
-      `followHash` が `false` でなければ、付けたときに URL の `#ID`（`rowIdFromHash` で読み込む）が選ばれていない中身の中を指すなら、残したタブ名より先に `revealTabTarget` でそのタブを選んで要素を `scrollIntoView` する。
+      `followHash` が `false` でなければ、付けたときに URL の `#ID`（`rowIdFromHash` で読み込む）が選ばれていない中身の中を指すなら、残したタブ名より先に `revealTabTarget` でそのタブを選び、`updateStickyHeights` で要素を囲む表の高さを更新して、要素を `scrollIntoView` する。
 
       押すと左右の矢印・Home・End で選ぶ。
       `data-group` を持つときは、ページの `document.querySelectorAll(".mdmark-tabs[data-group]")` を `dataset.group === group` で絞った `mdmark-tabs` を、`tabSelectors` から参照した関数で同じタブ名へ切り替え、`saveTabChoice` で残す。
@@ -82,6 +82,7 @@ functions:
       - MOD-472-348#functions[partKey]
       - '#functions[attachTabGroup]'
       - MOD-928-6#functions[ownedElements]
+      - MOD-1079-1#functions[updateStickyHeights]
     unit_tests:
       - name: test_attach_tabs
         case: 正常
