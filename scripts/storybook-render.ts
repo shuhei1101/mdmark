@@ -1877,7 +1877,12 @@ type AxisGridStoryFit = Pick<
 /** 長い文字の見本（`mount` が描いて測った収め方を持つ） */
 const AXIS_GRID_LONG: Record<
   AxisGridKind,
-  { source: string; name: string } & AxisGridStoryFit
+  {
+    source: string;
+    name: string;
+    /** 補足（省くと補足を持たない） */
+    data?: string;
+  } & AxisGridStoryFit
 > = {
   gantt: {
     source: LONG_TEXT_MAPS.gantt(LONG_NAME),
@@ -1893,6 +1898,10 @@ const AXIS_GRID_LONG: Record<
   gitGraph: {
     source: LONG_TEXT_MAPS.gitGraph(LONG_NAME),
     name: LONG_NAME,
+    data: JSON.stringify({
+      version: 1,
+      notes: { [LONG_NAME]: { text: "契約の手続きを変更するブランチ" } },
+    }),
     truncated: [
       { kind: "branch", key: LONG_NAME },
       { kind: "tag", key: "c2" },
@@ -2033,19 +2042,20 @@ const bandTitlesOf = (args: PartArgs): string[] => {
   return Array.from({ length: total }, (...[, i]) => `手順 ${String(i + 1)}`);
 };
 
-/** 軸と格子の配置の図のストーリーの補足（`plain` は補足を持たない見本） */
+/** 軸と格子の配置の図のストーリーの補足（引数 `sample` で選ぶ見本は、長い文字の見本の一部のみ補足を持つ） */
 const axisGridStoryData = ({
   kind,
   layout,
-  plain,
+  sample,
 }: {
   kind: AxisGridKind;
   layout: unknown;
-  plain: boolean;
+  sample: unknown;
 }): string => {
   if (layout === "colored" && kind === "gantt") return MAP_GANTT_LAYOUT_DATA;
   if (layout === "colored" && kind === "gitGraph") return GIT_COLORED_DATA;
-  return plain ? "{}" : AXIS_GRID_SAMPLES[kind].data;
+  if (sample === undefined) return AXIS_GRID_SAMPLES[kind].data;
+  return (sample === "long" ? AXIS_GRID_LONG[kind].data : undefined) ?? "{}";
 };
 
 /** Git グラフの、図に描くブランチの名前（ほかの種類の図は空） */
@@ -2062,13 +2072,12 @@ const mapAxisGridStory = (args: PartArgs): string => {
     ? args["kind"]
     : "gantt";
   const sample = AXIS_GRID_SAMPLES[kind];
-  const plain = args["sample"] !== undefined;
   const grid = parseAxisGrid({
     kind,
     source: axisGridStorySource({ kind, sample: args["sample"] }),
   });
   const { data } = parseMapData(
-    axisGridStoryData({ kind, layout: args["layout"], plain }),
+    axisGridStoryData({ kind, layout: args["layout"], sample: args["sample"] }),
   );
   const branches = gitStoryBranches(grid);
   const layout = axisGridKeyed({ grid, values: data.layout });
