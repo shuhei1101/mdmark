@@ -873,6 +873,49 @@ scenarios:
       - 印刷では、指定したボードも高さを制限せず、全ての項目が出て、2 つ目のビューと重ならない
       - 表形式に切り替えても、表の下端が `<mdmark-view>` の下端を越えず、表の中のスクロールで最後の行が要素の中に表示される
     test: test_normal_when_board_fits_height
+  - name: 正常シナリオ（表形式の表を要素の高さに収める）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（ビューを描く）と同じ。`<mdmark-view>` の高さを CSS で 400px にし、要素の高さに収める指定と、最初に表形式で描く指定を付ける。後ろに段落を 1 つ持つ。「項目を指定し直す」のボタンで、同じ項目を指定し直す
+        notes: 画面の幅は 1280 で、要素の幅は 800px
+      - name: ビューのデータ
+        description: 正常シナリオ（ボードを要素の高さに収める）と同じ 40 件の項目に、値が文字の 8 列を加える
+        notes: 全ての列の最小の幅の合計は 800px に収まらず、40 行は 400px に収まらない
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: 要素の高さに収める指定と項目を指定する
+        V-->>U: 要素の高さに収まった表と、表の下端の横スクロールバー
+        U->>V: 縦にスクロールせずに、表の中を右端まで横にスクロールする
+        V-->>U: 右端の列
+        U->>V: 表の中を最後の行まで縦にスクロールする
+        V-->>U: 上端に留まった見出し行と、最後の行
+        U->>A: 「項目を指定し直す」を押す
+        A->>V: 同じ項目を指定し直す
+        V-->>U: 縦と横のスクロールの位置が同じ表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 表と横スクロールバーの下端が、`<mdmark-view>` の下端を越えない
+      - 縦にスクロールする前から、表の中の横のスクロールで右端の列が見える
+      - 縦と横のどちらにスクロールしても、見出し行は表の上端に留まる
+      - 「項目を指定し直す」を押した後も、縦と横のスクロールの位置が、押す前と同じ
+      - 印刷では高さを制限せず、40 行が全て出て、後ろの段落と重ならない
+      - どのブラウザで開いても同じ
+    test: test_normal_when_view_table_fits_height
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（表を要素の高さに収める）]
+        type: change_together
+        when: 要素の高さに収めた表形式のスクロールの動作を変える際に、表のカスタム要素も同じ動作にするかを確認する。
 tags:
   - name: topic:部品
     main: true
@@ -883,3 +926,6 @@ tags:
   - name: topic:api
   - name: tool:javascript
   - name: topic:スクロール
+  - name: topic:テーブル
+  - name: topic:レイアウト
+  - name: topic:印刷
