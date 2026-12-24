@@ -77,8 +77,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T00:35:56.408211+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: ER 図（ER-472-2）の補足のキーの記載と、#1060 の EMBEDDED_LICENSES_DIR などの行の移動・追加を含む
+    updated_by: planner
+    updated_at: '2026-12-24T00:54:19.100606+00:00'
   - process: ドキュメント修正
     status: todo
     note: 更新ドキュメントのガイドの修正と、`npm run docs:reference` での再生成
