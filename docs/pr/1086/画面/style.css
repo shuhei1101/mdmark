@@ -1,0 +1,24 @@
+:root { --line: #d0d5dd; --muted: #57606a; --accent: #0b57d0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.7; color: #1f2328; background: #fff; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 24px; line-height: 1.4; margin: 0 0 16px; }
+h2 { font-size: 18px; margin: 32px 0 8px; }
+button { min-height: 44px; padding: 8px 20px; font: inherit; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: inherit; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:focus-visible { outline: 3px solid #1f2328; outline-offset: 2px; }
+.scroll { overflow-x: auto; }
+table.result { border-collapse: collapse; font-size: 14px; white-space: nowrap; }
+table.result th, table.result td { border: 1px solid var(--line); padding: 4px 10px; text-align: right; }
+table.result th:first-child, table.result td:first-child { text-align: left; }
+.muted { color: var(--muted); }
+/* 計測中の表示。文書の描画に影響しないよう、画面の下に固定する */
+#bar { position: fixed; inset: auto 0 0 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; padding: 8px 16px; background: #fff; border-top: 1px solid var(--line); }
+#bar[hidden] { display: none; }
+#bar p { margin: 0; }
+#doc { max-width: 860px; margin: 0 auto; padding: 16px 16px 96px; }
+.placeholder { display: grid; place-items: center; width: 100%; background: #eaeef2; color: var(--muted); }
+.placeholder[data-kind="video"] { aspect-ratio: 16 / 9; }
+.placeholder[data-kind="audio"] { height: 54px; }
+fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 16px; padding: 8px 16px 16px; }
+fieldset label { display: flex; align-items: center; gap: 8px; min-height: 44px; }

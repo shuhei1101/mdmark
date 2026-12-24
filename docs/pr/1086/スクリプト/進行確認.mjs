@@ -1,0 +1,25 @@
+// 自動 → 指 → 説明の画面の移動と、再読み込みの記録・再開を確認する。使用方法: node 進行確認.mjs {URL} {chromium|webkit} {playwright のパス}
+const [, , base, name, modulePath] = process.argv;
+const playwright = (await import(modulePath)).default;
+const browser = await playwright[name].launch();
+const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+await page.goto(`${base}index.html`);
+await page.getByRole("button", { name: "計測を開始" }).waitFor();
+const planned = await page.evaluate(async () => (await import("./plan.js")).createPlan());
+console.log(name, "手順", planned.steps.length, planned.steps.map((s) => `${s.condition}${s.visit?.[0] ?? s.label}`).join(" "));
+const steps = [planned.steps[0], planned.steps.find((s) => s.label === "基準"), planned.steps.at(-1)];
+await page.evaluate((state) => localStorage.setItem("mdmark-poc-1086", JSON.stringify(state)), { ...planned, id: "check-flow", steps });
+await page.goto(`${base}index.html`);
+await page.getByRole("button", { name: "計測を再開" }).click();
+await page.waitForSelector('[role="tab"]');
+await page.reload();
+await page.getByRole("button", { name: "指での操作を開始" }).click({ timeout: 40000 });
+await page.waitForSelector('[role="tab"]');
+await page.screenshot({ path: `tmp/flow-${name}-hand.png` });
+await page.getByRole("button", { name: "操作を完了" }).click();
+await page.getByRole("button", { name: "残りの計測を開始" }).click();
+await page.getByRole("heading", { name: "計測が完了しました" }).waitFor({ timeout: 40000 });
+await page.screenshot({ path: `tmp/flow-${name}-done.png` });
+const { results } = await page.evaluate(() => JSON.parse(localStorage.getItem("mdmark-poc-1086")));
+console.log(name, results.map((r) => `${r.mode}:再=${r.reloads}:送=${r.sent}:${r.error ?? "ok"}`).join(" "));
+await browser.close();
