@@ -48,7 +48,9 @@ docs:
   - page: docs/guide/API.mark.md
     new: false
     change: インターフェース定義の変更後に `npm run docs:reference` で再生成する（差分が出る場合）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T03:37:35.811371+00:00'
 scope_out:
   - item: 行の詳細の中の表を Chromium と WebKit で 40px スクロールすると、見出し行が 7px 下がり、表のメニューのボタンが動かない事象
     reason: '#1067 の受付の計測で見つかり、開いた直後のずれは無い。同じ原因かが不明のため、モジュール構成設計で原因を確認し、同じ原因なら要望に含め、別の原因なら起票する'
