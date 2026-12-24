@@ -2,12 +2,12 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-73.yaml
     impact: changed
-    detail: 閉じた表を開く・列の絞り込みと解除・タブの切り替え・非表示にした表の再表示の直後から、集計の行が正しい位置に見えることと、表の中のリンク・ボタン・入力欄へキーで移った場合に、見出し行と集計の行に隠れないことを追加する
+    detail: 閉じた表を開く・列の絞り込みと解除・タブの切り替え・非表示にした表の再表示の直後から、集計の行が正しい位置に見えることと、表の中のリンクとボタンへキーで移った場合に、見出し行と集計の行に隠れないことを追加する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-793-2.yaml
     impact: changed
-    detail: 上下のキー・行の指定・編集の終了で移った行の全体が、見出し行に隠れずに見えることを追加する
+    detail: 上下のキー・行の指定・編集の終了で移った行と、キーで移った入力欄の全体が、見出し行に隠れずに見えることを追加する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-80.yaml
