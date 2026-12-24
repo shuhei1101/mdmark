@@ -63,6 +63,11 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-24T18:50:48.923018+00:00'
+  - page: docs/guide/カスタマイズ/テーマを上書きする.md
+    change: '`--mdmark-sticky-top` の説明に、`fill` を指定した表での扱いを追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-24T18:53:56.347564+00:00'
 scope_out:
   - item: ai-monitor の計画画面で、mdmark の内部のクラスを上書きしている CSS の削除
     reason: ai-monitor のリポジトリの作業で、今回追加する指定のリリースを前提にするため、この作業 PR には含めない（起点 Issue の「利用側の補い方」）

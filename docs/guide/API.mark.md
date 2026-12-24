@@ -3321,7 +3321,7 @@ setPartModuleLoader({ name: "map", loader: () => Promise.resolve(map) });
 | `--mdmark-table-rule-inline` | `1px` |  | 表のセルの左右の線の太さ（`plain` の種類は `0`） |
 | `--mdmark-back-to-top-size` | `2.75rem` |  | 先頭へ戻るボタンの幅と高さ |
 | `--mdmark-back-to-top-gap` | `1rem` |  | 先頭へ戻るボタンと、スクロールする場所の右端・下端の間 |
-| `--mdmark-sticky-top` | `0px` |  | 表の見出し行と、右側の目次・狭い幅の目次を出すボタンを留める位置と、hover で開く右側の目次の枠の上端の、スクロールする場所の上端からのずれ。スクロールする場所は、文書を縦にスクロールする要素の中に描いたときはその要素、そうでなければ画面。ページの上端に固定したヘッダーを持つ利用側は、その高さを指定する。`px` のほか `rem`・`em`・`vh`・`calc()` などの長さも指定でき、どのブラウザでも同じ位置に留まる |
+| `--mdmark-sticky-top` | `0px` |  | 表の見出し行と、右側の目次・狭い幅の目次を出すボタンを留める位置と、hover で開く右側の目次の枠の上端の、スクロールする場所の上端からのずれ。スクロールする場所は、文書を縦にスクロールする要素の中に描いたときはその要素、そうでなければ画面。ページの上端に固定したヘッダーを持つ利用側は、その高さを指定する。`<mdmark-table>` と `<mdmark-view>` の `fill` で要素の高さに収め、表の中で縦にスクロールする表では、見出し行を留める位置には適用せず、移った行とセルを隠さない余白にのみ適用する。`px` のほか `rem`・`em`・`vh`・`calc()` などの長さも指定でき、どのブラウザでも同じ位置に留まる |
 | `--mdmark-icon-inline-size` | `1em` |  | 行内のアイコン（`icon\:`）の幅と高さ |
 | `--mdmark-highlight-bg` | `var(--mdmark-color-accent-yellow-bg)` |  | 色を指定しない蛍光ペンの面の色 |
 | `--mdmark-color-footnote-ref` | `var(--mdmark-color-link)` |  | 本文の脚注の番号（`[1]`）の色 |
