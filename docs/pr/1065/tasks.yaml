@@ -39,8 +39,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-23T19:38:49.904284+00:00'
   - process: モック作成
-    status: todo
+    status: done
     note: 表のメニューのボタンの場所の取り方（#1062）と、Git グラフのブランチの説明のマーカーの配置場所（#1061）に決める余地があるため、変わる部品のみモックを作り、ユーザーへ確認する
+    updated_by: planner
+    updated_at: '2026-12-24T00:16:24.055853+00:00'
   - process: データ設計
     status: skipped
     reason: 補足のキーと構造は変えない。適用しないキーの記載は ER 図（ER-472-2）で修正する
