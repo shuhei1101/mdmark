@@ -352,12 +352,21 @@ export const attachStickyRowsSteps = function* (
     const mode = yield* chooseMode(table);
     yield* fillMinHeightSteps({ table, scroller: timelineSubject(table) });
     yield* stickyHeightSteps(table);
-    if (mode === "timeline") {
-      yield* updateTimelineRange(table);
-    } else if (mode === "script") {
-      const stickyTop = yield* stickyTopSteps(table);
-      stickyTops.set(table, stickyTop);
-      yield* updateShift({ table, stickyTop });
+    switch (mode) {
+      case "timeline":
+        yield* updateTimelineRange(table);
+        break;
+      case "script": {
+        const stickyTop = yield* stickyTopSteps(table);
+        stickyTops.set(table, stickyTop);
+        yield* updateShift({ table, stickyTop });
+        break;
+      }
+      case "self":
+        // CSS の `position: sticky` で留めるため、ずらす量を入れない
+        break;
+      default:
+        return mode satisfies never;
     }
   };
   /** 全ての表の処理を、表ごとに 1 つの処理として返却する */
