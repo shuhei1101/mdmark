@@ -2455,6 +2455,42 @@ files:
     visibility: internal
     description: 'ブランチの説明のマーカーとツールチップの規則を案ごとに持ち、Git グラフのモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図, topic:ツールチップ]
+  - path: components/comment-marker-overflow/index.html
+    visibility: internal
+    description: '部品『余白のマーカー』のモック: 余白の無い文書でマーカーが本文の右へはみ出さない配置の案を、幅と右側の目次の有無ごとに並べ、マーカーの配置を決める際に参照する。'
+    tags: [topic:モック, topic:コメント, topic:余白]
+  - path: components/unpressable-table/index.html
+    visibility: internal
+    description: '部品『表』のモック: 行を押せない表の行の外観と、編集できるセルのフォーカス・編集を、行を押せる表と並べ、セルのフォーカスの表示を決める際に参照する。'
+    tags: [topic:モック, topic:テーブル, topic:フォーカス]
+  - path: refs/1074/index.md
+    visibility: internal
+    description: '余白の無い文書の余白のマーカーと、行を押せない表のモックへのリンクを並べ、2 つの部品のモックを開く際に参照する。'
+    tags: [topic:モック, topic:コメント, topic:テーブル]
+  - path: refs/1074/assets/scene.js
+    visibility: internal
+    description: '案・余白・データの量・配色を URL から読み取り、部品を描く見出しと要素を並べ、2 つのモックの場面の切り替えを変える際に参照する。'
+    tags: [topic:モック]
+  - path: refs/1074/assets/scene.css
+    visibility: internal
+    description: '2 つのモックで共通の、部品を縦に並べる規則を持ち、モックのページの余白と見出しを変える際に参照する。'
+    tags: [topic:モック]
+  - path: refs/1074/assets/margin-marker.js
+    visibility: internal
+    description: '配布物の mount でコメント付きの文書を幅と右側の目次の有無ごとに描き、余白のマーカーのモックの見本を変える際に参照する。'
+    tags: [topic:モック, topic:コメント]
+  - path: refs/1074/assets/margin-marker.css
+    visibility: internal
+    description: '余白のマーカーの配置と押せる範囲の規則を案ごとに持ち、余白のマーカーのモックの外観を変える際に参照する。'
+    tags: [topic:モック, topic:コメント, topic:余白]
+  - path: refs/1074/assets/unpressable-table.js
+    visibility: internal
+    description: '配布物の表から行の押せる見た目を除き、編集できるセルのキー操作を重ね、行を押せない表のモックの動きを変える際に参照する。'
+    tags: [topic:モック, topic:テーブル, topic:フォーカス]
+  - path: refs/1074/assets/unpressable-table.css
+    visibility: internal
+    description: '編集できるセルのフォーカスの輪郭の規則を持ち、行を押せない表のモックの外観を変える際に参照する。'
+    tags: [topic:モック, topic:テーブル, topic:フォーカス]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

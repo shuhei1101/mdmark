@@ -1,0 +1,6 @@
+/* #1074 のモック: 行を押せない表の、編集できるセルのフォーカスの表示。
+   押せる行のフォーカスと同じ、リンクの色の輪郭をセルの内側に出す（#795 のモックの編集できるセルと同じ） */
+.mdmark-table :is(td, th).mdmark-cell-editable:focus-visible {
+  outline: 2px solid var(--mdmark-color-link);
+  outline-offset: -2px;
+}
