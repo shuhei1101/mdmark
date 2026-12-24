@@ -15187,7 +15187,7 @@ flows:
         description: 正常系と同じ。描く先の要素の幅は 500px で、高さは決めずページが縦にスクロールする。画面は 1280x800
         notes: Chromium・WebKit（`animation-timeline` を持つ）と Firefox（持たない）の全てで走らせる
       - name: 閉じた折り畳みの中に表を持つ Markdown
-        description: '`count` と集計の行を持つ 7 列の表を 1 つ持つ文書。表の場所は、`"collapse": {"open": false}` の表・閉じた注意書き（`[!NOTE]-`）の中・閉じた details の範囲の中・閉じた details の範囲の中の `"collapse": {"open": false}` の表の 4 通りで、行数は 3 行と 42 行の 2 通り'
+        description: '`count` と集計の行を持つ 7 列の表を 1 つ持ち、折り畳みの後ろに画面の高さを超える長さの段落を持つ文書。表の場所は、`"collapse": {"open": false}` の表・閉じた注意書き（`[!NOTE]-`）の中・閉じた details の範囲の中・閉じた details の範囲の中の `"collapse": {"open": false}` の表・利用側のページの閉じた `details` の中に配置した描く先の要素の 5 通りで、行数は 3 行と 42 行の 2 通り'
         notes: 42 行の表は画面より高い
       - name: 比較用の Markdown
         description: 同じ折り畳みを、開いた状態で描く文書
@@ -15196,6 +15196,9 @@ flows:
         notes: 閉じている間にレイアウトを計算させる。計算させないと、注意書きと details の範囲の中ではずれが起きない
       - name: Mock
         description: 差し替える依存は無い
+      - name: 行へのリンクを持つ閉じた表の Markdown
+        description: '`"collapse": {"open": false}` の表に `rowlink` を加えた文書。行数は 3 行と 42 行の 2 通り'
+        notes: URL の `#ID` は 2 行目を指す
     flow: |
       <!-- map -->
 
@@ -15204,14 +15207,14 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         P->>M: mount({ el, markdown })
-        M->>P: 折り畳みを閉じて表を描く
+        M-->>P: 折り畳みを閉じて描いた表
         P->>P: 閉じている間に表の位置を計測する
         P->>M: 折り畳みの見出しを押して開く
-        M->>P: 見出し行・集計の行・ボタンを、開いた状態で描いた表と同じ位置に描く
+        M-->>P: 見出し行・集計の行・ボタンが、開いた状態で描いた表と同じ位置にある表
         P->>M: ページを 140px スクロールする
-        M->>P: 開いた状態で描いた表と同じ位置に留める
+        M-->>P: 開いた状態で描いた表と同じ位置に留めた表
         P->>M: 折り畳みを閉じ、もう一度開く
-        M->>P: 開いた状態で描いた表と同じ位置に描く
+        M-->>P: 開いた状態で描いた表と同じ位置にある表
       ```
 
       <!-- /map -->
@@ -15220,6 +15223,7 @@ flows:
       - 140px スクロールした後と、閉じてもう一度開いた後も、同じ 3 つの位置が、同じ操作をした比較用の表と ±1px で一致する
       - 折り畳みの `open` を JavaScript で `true` にして開いた場合も、見出しを押した場合と同じ位置になる
       - 42 行の表を開いた直後、集計の行の下端が画面の下端 ±1px にある
+      - 行へのリンクを持つ閉じた表は、URL の `#ID` を表の中の行に変えて開いた場合も、同じ 3 つの位置が、開いた状態で描いて同じ `#ID` に変えた比較用の表と ±1px で一致する
     test: test_normal_when_closed_table_opened
     refs:
       - to: SC-472-73
