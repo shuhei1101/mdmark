@@ -29,6 +29,21 @@ use_cases:
     impact: run_only
     detail: 連鎖にビューのカスタム要素の描画を含む
     depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-25.yaml
+    impact: run_only
+    detail: 見出し行を留める処理を共用するため、テーマで変えた見出し行の位置を壊しうる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-80.yaml
+    impact: run_only
+    detail: 見出し行と集計の行の高さの計測を共用するため、表の中のコメントのマーカーへ移った位置を壊しうる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: run_only
+    detail: 見出し行の高さの計測を共用するため、行の詳細の中の見出しへ移った位置を壊しうる
+    depends_on: []
 docs:
   - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
     new: false
