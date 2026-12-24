@@ -13,6 +13,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from 書き込み import Writer
+
 TYPES = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
@@ -26,7 +28,7 @@ MEDIA = re.compile(r"/media/([A-Za-z0-9-]+)/((?:full|small)/[av]\d\d\.mp[34])")
 RANGE = re.compile(r"bytes=(\d*)-(\d*)")
 
 
-def build_handler(pages: Path, dist: Path, media: Path, results: Path) -> type[BaseHTTPRequestHandler]:
+def build_handler(pages: Path, dist: Path, media: Path, results: Path, writer: Writer | None) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -97,6 +99,21 @@ def build_handler(pages: Path, dist: Path, media: Path, results: Path) -> type[B
                 # ブラウザが途中で受信を止めた
                 self.close_connection = True
 
+        def _control(self, *, run: bool) -> None:
+            """計測用のコピーへの書き込みを始めるか止め、書き換えた回数を返却する。"""
+            if writer is None:
+                self._empty(HTTPStatus.NOT_FOUND)
+                return
+            if run:
+                writer.start()
+            count = 0 if run else writer.stop()
+            body = json.dumps({"count": count}).encode()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
         def do_GET(self) -> None:
             self._serve(body=True)
 
@@ -105,7 +122,7 @@ def build_handler(pages: Path, dist: Path, media: Path, results: Path) -> type[B
 
         def do_POST(self) -> None:
             length = int(self.headers.get("Content-Length", "0"))
-            if self.path != "/results" or not 0 < length <= MAX_BODY:
+            if self.path not in ("/results", "/writer") or not 0 < length <= MAX_BODY:
                 self.close_connection = True
                 self._empty(HTTPStatus.BAD_REQUEST)
                 return
@@ -113,6 +130,9 @@ def build_handler(pages: Path, dist: Path, media: Path, results: Path) -> type[B
                 record = json.loads(self.rfile.read(length))
             except ValueError:
                 self._empty(HTTPStatus.BAD_REQUEST)
+                return
+            if self.path == "/writer":
+                self._control(run=isinstance(record, dict) and record.get("run") is True)
                 return
             with results.open("a", encoding="utf-8") as file:
                 file.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -133,9 +153,11 @@ def main() -> None:
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--media", type=Path, required=True)
     parser.add_argument("--results", type=Path, required=True)
+    parser.add_argument("--workspace", type=Path, help="書き込む計測用のコピー（元のワークスペースは指定できない）")
     args = parser.parse_args()
+    writer = None if args.workspace is None else Writer(args.workspace)
     here = Path(__file__).resolve().parent
-    handler = build_handler(here.parent / "画面", here.parents[3] / "dist", args.media, args.results)
+    handler = build_handler(here.parent / "画面", here.parents[3] / "dist", args.media, args.results, writer)
     QuietServer(("127.0.0.1", args.port), handler).serve_forever()
 
 
