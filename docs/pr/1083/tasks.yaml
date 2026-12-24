@@ -50,8 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T15:03:42.765477+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
     note: IF-472-38 への、長いタイトルのケースの追加
+    updated_by: planner
+    updated_at: '2026-12-24T15:07:20.159353+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーを変えない
@@ -83,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T15:03:42.765477+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: 画面設計 3 件の長い値の扱いの記載の追加
+    updated_by: planner
+    updated_at: '2026-12-24T15:07:20.159353+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: コードを変更しない
