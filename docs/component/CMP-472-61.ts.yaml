@@ -2585,11 +2585,11 @@ events:
   - name: セルの編集を確定する
     when: 入力欄で Enter を押すか、入力欄の外へフォーカスが移る
     value: 行の `data-key`・列の位置・入力欄の文字
-    description: '`<mdmark-table>` が `editing` を解除し、値が変わったときだけ `mdmark-cell-edit` を送信する'
+    description: '`<mdmark-table>` が `editing` を解除し、値が変わったときだけ `mdmark-cell-edit` を送信する。Enter で確定した場合は、`pressable` の表では行へ、`pressable` でない表では編集したセルへフォーカスを戻す。入力欄の外へフォーカスが移って確定した場合は戻さない'
   - name: セルの編集を取り消す
     when: 入力欄で Esc を押す
     value: なし
-    description: '`<mdmark-table>` が `editing` を解除してセルを前の値に戻し、行へフォーカスを戻す'
+    description: '`<mdmark-table>` が `editing` を解除してセルを前の値に戻し、`pressable` の表では行へ、`pressable` でない表では編集したセルへフォーカスを戻す'
   - name: 行を追加する
     when: '`行追加` のボタンを押す'
     value: なし
@@ -2819,7 +2819,7 @@ notes:
   留まる部品の重なり: |-
     本文の行のピン止めした列のセル（`tbody :is(th, td).is-pinned-col`）は `z-index: 1` を持ち、横にスクロールして後ろへ回った列のセルと、その中の位置を持つ要素（用語の下線 `.mdmark-term-wrap` など）より手前に描く。
     見出し行・集計の行のピン止めした列のセル（`z-index: 2`）、ページのスクロールで留めた見出し行・集計の行（`z-index: 3`・`4`）、ツールチップを開いたセル（`z-index: 10`）より奥にする。
-    行の詳細の中の表の見出し行・集計の行・表のメニューのボタンは、外側の表の見出し行・集計の行より手前、外側の表のツールチップを開いたセルより奥に描く。
+    行の詳細の中の表の見出し行・集計の行・表のメニューのボタンは、外側の表の見出し行・集計の行・表のメニューのボタンより手前、外側の表のツールチップを開いたセルより奥に描く。
   行内のコードの折り返し: '`mount` が表を描いたときに、最大の文字数を超える行内のコードを折り返す位置で区切り、区切った部分をそれぞれ `span.mdmark-code-wrap-part`（`white-space: nowrap`）で包んで、部分の間に `<wbr>` を配置する（`<code class="mdmark-code-wrap"><span class="mdmark-code-wrap-part">…</span><wbr><span class="mdmark-code-wrap-part">…</span></code>`）。`code.mdmark-code-wrap` は `white-space: normal` にし、`overflow-wrap`・`word-break` は既定のままにする。列の幅の最も長い半角の単語の幅は、最も長い部分の幅で測る。`render` は区切らない'
   ページの操作: |-
     `pager` の表は、表を囲む要素の直下で、横にスクロールする要素と行追加のボタン・行の追加の入力行の後ろに `<div class="mdmark-table-pager" role="group" aria-label="表のページ" data-page="{今}" data-page-size="{1 ページの行数}"><p class="mdmark-table-pager-range" aria-live="polite">{全} 件中 {先頭}〜{末尾} 件</p><div class="mdmark-table-pager-nav"><button class="mdmark-table-pager-button" type="button" data-action="prev" aria-disabled="{1 ページ目なら true}">{chevron-left}<span class="mdmark-table-pager-label">前へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">前へ</span></button><span class="mdmark-table-pager-page"><span aria-hidden="true">{今} / {全}</span><span class="mdmark-visually-hidden">{全} ページ中 {今} ページ目</span></span><button class="mdmark-table-pager-button" type="button" data-action="next" aria-disabled="{最後のページなら true}"><span class="mdmark-table-pager-label">次へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">次へ</span>{chevron-right}</button></div></div>` を配置する（0 行のときは範囲を `0 件`）。数は 3 桁ごとに `,` で区切る。ランドマーク（`nav`）にはしない（1 つのページに表が複数並ぶため）。
