@@ -43,6 +43,12 @@ const setCurrent = ({ table, cell }) => {
   for (const other of table.querySelectorAll("tbody .mdmark-cell-editable")) other.tabIndex = other === cell ? 0 : -1;
 };
 
+/** セルへフォーカスを移し、留めた見出し行に隠れない位置まで表示する */
+const focusCell = (cell) => {
+  cell.focus({ preventScroll: true });
+  cell.scrollIntoView({ block: "nearest", inline: "nearest" });
+};
+
 /** 行の押せる見た目とフォーカスを削除し、隠れていれば `tabindex="0"` を表示しているセルへ移す */
 const strip = (table) => {
   for (const row of table.querySelectorAll("tbody tr.mdmark-row-pressable")) {
@@ -61,7 +67,7 @@ const startEdit = ({ table, cell }) => {
   cell.dispatchEvent(new MouseEvent("click", { bubbles: true }));
   strip(table);
   cell.querySelector("input")?.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === "Escape") queueMicrotask(() => { strip(table); cell.focus(); });
+    if (event.key === "Enter" || event.key === "Escape") queueMicrotask(() => { strip(table); focusCell(cell); });
   }, { capture: true });
 };
 
@@ -77,7 +83,19 @@ const neighborOf = ({ table, cell, move: [rowStep, columnStep] }) => {
   return line[line.indexOf(cell) + rowStep];
 };
 
+/** 留めた見出し行の高さを、セルのスクロールの余白へ入れる */
+const watchHeadHeight = (table) => {
+  const observer = new ResizeObserver(([entry]) => table.style.setProperty("--mock-head-height", `${entry.target.offsetHeight}px`));
+  const attach = () => {
+    const head = table.querySelector("thead");
+    if (head) observer.observe(head);
+  };
+  new MutationObserver(attach).observe(table, { childList: true, subtree: true });
+  attach();
+};
+
 const makeUnpressable = (table) => {
+  watchHeadHeight(table);
   new MutationObserver(() => strip(table)).observe(table, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
   strip(table);
   table.addEventListener("click", (event) => {
@@ -93,7 +111,7 @@ const makeUnpressable = (table) => {
     } else if (MOVES[event.key]) {
       event.preventDefault();
       const next = neighborOf({ table, cell, move: MOVES[event.key] });
-      if (next) { setCurrent({ table, cell: next }); next.focus(); }
+      if (next) { setCurrent({ table, cell: next }); focusCell(next); }
     }
   });
 };
