@@ -135,6 +135,7 @@ import {
   expectSameStates,
   failRecalculation,
   hideAndShow,
+  layoutCount,
   recordErrors,
   resizeTo,
   tableStateOf,
@@ -28045,13 +28046,6 @@ const largeTableHeavyMarkdown = (): string => {
     { length: LARGE_TABLE_COUNT },
     (...[, index]) => `${largeSection(index)}\n${filler}\n`,
   ).join("\n");
-};
-
-/** ページが実行したレイアウトの計算の回数の累計 */
-const layoutCount = async (): Promise<number> => {
-  await cdp().send("Performance.enable");
-  const { metrics } = await cdp().send("Performance.getMetrics");
-  return defined(metrics.find(({ name }) => name === "LayoutCount")).value;
 };
 
 /** 全ての表の列の幅が決まるまで待ち、表を返却する */

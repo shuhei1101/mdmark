@@ -5,7 +5,7 @@ import { defined } from "../../../src/shared/narrow.logic.ts";
 /** 描いた長さの誤差（px） */
 const TOLERANCE_PX = 1;
 
-/** 見出し行と集計の行を留める CSS 変数（アニメーションの名前を除く） */
+/** 見出し行と集計の行を留める CSS 変数と、移動先を隠さない余白に使用する行の高さの CSS 変数（アニメーションの名前を除く） */
 const STICKY_VARIABLES = [
   "--mdmark-sticky-head-start",
   "--mdmark-sticky-head-max",
@@ -14,6 +14,8 @@ const STICKY_VARIABLES = [
   "--mdmark-sticky-head-shift",
   "--mdmark-sticky-foot-shift",
   "--mdmark-sticky-foot-reach",
+  "--mdmark-table-head-height",
+  "--mdmark-table-foot-height",
 ];
 
 /** 大きさを変えた後の 1 つの表の状態。`lengths` は誤差を許して比べる長さ、`flags` は一致を確認する表示 */
@@ -75,6 +77,13 @@ export const expectSameStates = ({
   expected: TableState;
   label: string;
 }): void => {
+  // 変数の名前が変わった場合に、どちらにも無い値の一致で合格させない
+  for (const name of [
+    "--mdmark-sticky-head-max",
+    "--mdmark-table-head-height",
+  ]) {
+    expect(expected.lengths[name], `${label}の${name}`).not.toBeNull();
+  }
   actual.forEach((...[state, index]) => {
     const name = `${label}・${String(index + 1)} つ目の表`;
     expect(state.flags, name).toEqual(expected.flags);
@@ -103,7 +112,7 @@ const waitFrames = async (count: number): Promise<void> => {
 };
 
 /** ページが実行したレイアウトの計算の回数の累計 */
-const layoutCount = async (): Promise<number> => {
+export const layoutCount = async (): Promise<number> => {
   await cdp().send("Performance.enable");
   const { metrics } = await cdp().send("Performance.getMetrics");
   return defined(metrics.find(({ name }) => name === "LayoutCount")).value;
