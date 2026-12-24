@@ -636,7 +636,7 @@ const focusProblems = ({
   return [
     {
       kind: "map_unknown_ref",
-      message: `${where} が指す \`${focus}\` が Mermaid にありません。${REF_HINTS[kind]}`,
+      message: `${where} が指す \`${focus}\` が Mermaid にありません。${REF_HINTS[kind]}全体の図から始める場合は、\`focus\` を削除してください。`,
     },
   ];
 };
