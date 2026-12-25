@@ -252,21 +252,34 @@ const cellIn = ({
     (cell) => cellKeysOf({ wrapper, cell }).column === column,
   );
 
-/** 行の編集できるセルのうち、同じ列のセル（`anyColumn` が真なら、無い場合に行の最初のセル） */
-const focusableCellIn = ({
+/** 表示している編集できるセルを、行ごとにまとめる */
+const focusableCellsByRow = (
+  wrapper: HTMLElement,
+): Map<Element | null, HTMLTableCellElement[]> => {
+  const byRow = new Map<Element | null, HTMLTableCellElement[]>();
+  for (const cell of focusableCellsOf(wrapper)) {
+    const cells = byRow.get(cell.parentElement);
+    if (cells) {
+      cells.push(cell);
+    } else {
+      byRow.set(cell.parentElement, [cell]);
+    }
+  }
+  return byRow;
+};
+
+/** 1 行の編集できるセルのうち、同じ列のセル（`anyColumn` が真なら、無い場合に行の最初のセル） */
+const cellOfSameColumn = ({
   wrapper,
-  row,
+  cells,
   column,
   anyColumn,
 }: {
   wrapper: HTMLElement;
-  row: HTMLTableRowElement;
+  cells: HTMLTableCellElement[];
   column: string | undefined;
   anyColumn: boolean;
 }): HTMLTableCellElement | undefined => {
-  const cells = focusableCellsOf(wrapper).filter(
-    (cell) => cell.parentElement === row,
-  );
   const same = cells.find(
     (cell) => cellKeysOf({ wrapper, cell }).column === column,
   );
@@ -301,10 +314,11 @@ const restoreStop = ({
   const target =
     rows.find((row) => row.dataset["key"] === stop?.row) ??
     rows[0] ??
-    cells.find((cell) => {
-      const keys = cellKeysOf({ wrapper, cell });
-      return keys.row === stop?.row && keys.column === stop.column;
-    }) ??
+    cells.find(
+      (cell) =>
+        cell.closest("tr")?.dataset["key"] === stop?.row &&
+        cellKeysOf({ wrapper, cell }).column === stop?.column,
+    ) ??
     cells[0];
   if (target) {
     setStop({ wrapper, target });
@@ -341,22 +355,24 @@ const rowOrCellTarget = ({
   rows: HTMLTableRowElement[];
   column: string | undefined;
 }): HTMLElement | undefined => {
-  const [first] = rows;
-  if (first && isPressable(first)) {
-    return first;
+  const [nearest] = rows;
+  if (nearest && isPressable(nearest)) {
+    return nearest;
   }
-  return (
-    rows
-      .map((row) =>
-        focusableCellIn({
-          wrapper,
-          row,
-          column,
-          anyColumn: column === undefined,
-        }),
-      )
-      .find((cell) => cell !== undefined) ?? focusableCellsOf(wrapper)[0]
-  );
+  const byRow = focusableCellsByRow(wrapper);
+  for (const row of rows) {
+    const cell = cellOfSameColumn({
+      wrapper,
+      cells: byRow.get(row) ?? [],
+      column,
+      anyColumn: column === undefined,
+    });
+    if (cell) {
+      return cell;
+    }
+  }
+  const [[first] = []] = byRow.values();
+  return first;
 };
 
 /** セルの中の要素の移動先（最初の候補の行の外へは移さない） */
@@ -387,7 +403,12 @@ const contentTarget = ({
     (matched === undefined ? undefined : contents[matched]) ??
     (isPressable(row)
       ? row
-      : focusableCellIn({ wrapper, row, column, anyColumn: true }))
+      : cellOfSameColumn({
+          wrapper,
+          cells: focusableCellsByRow(wrapper).get(row) ?? [],
+          column,
+          anyColumn: true,
+        }))
   );
 };
 

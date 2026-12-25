@@ -97,6 +97,13 @@ type ScrollPosition = { selector: string; top: number; left: number };
 /** `fill` の描き直しの前の、スクロールの位置と、表示していた行を決める状態 */
 type FillScroll = { positions: ScrollPosition[]; rowsKey: string };
 
+/** 作り直さずに行を置き換える表の囲みと、代入された行の指定と表の部品の引数 */
+type RowReplacement = {
+  wrapper: HTMLElement;
+  spec: TableSpec;
+  options: TableOptions;
+};
+
 /** 表示する行を決める状態（並べ替え・絞り込み・今のページ）を比べる文字列 */
 const rowsKeyOf = (wrapper: HTMLElement): string => {
   const { sort, filters, page } = captureTableState(wrapper);
@@ -411,9 +418,9 @@ export class MdmarkTableElement extends BaseElement {
       totalRows: this.#totalRows,
       fill: this.#fill,
     });
-    const wrapper = this.#replaceable(issue === undefined);
-    if (wrapper) {
-      yield* this.#replaceRows(wrapper);
+    const replacement = this.#replacementOf(issue === undefined);
+    if (replacement) {
+      yield* this.#replaceRows(replacement);
       return;
     }
     const { state, previousPage } = this.#stateToApply({
@@ -617,8 +624,8 @@ export class MdmarkTableElement extends BaseElement {
     });
   }
 
-  /** 行と全体の件数だけが代入し直され、列の操作の構成が変わらなければ、作り直さずに行を置き換える表の囲みを返却する */
-  #replaceable(valid: boolean): HTMLElement | undefined {
+  /** 行と全体の件数だけが代入し直され、列の操作の構成が変わらなければ、作り直さずに行を置き換える表の囲みと、その行の指定を返却する */
+  #replacementOf(valid: boolean): RowReplacement | undefined {
     const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
     if (
       !valid ||
@@ -629,25 +636,26 @@ export class MdmarkTableElement extends BaseElement {
     ) {
       return undefined;
     }
+    const spec = this.#spec();
+    const options = this.#tableOptions({ spec });
     const isSame = hasSameColumnTools({
       before: this.#renderedOptions,
-      after: this.#tableOptions({ spec: this.#spec() }),
+      after: options,
       rowProcessing: this.#rowProcessing,
     });
-    return isSame ? wrapper : undefined;
+    return isSame ? { wrapper, spec, options } : undefined;
   }
 
   /** 表を作り直さずに、本文の行と全体の件数を置き換える */
-  *#replaceRows(wrapper: HTMLElement): LayoutSteps<void> {
+  *#replaceRows({ wrapper, spec, options }: RowReplacement): LayoutSteps<void> {
     yield "write";
     if (this.#isSuperseded()) {
       return;
     }
     cancelTableEdit({ wrapper });
     const record = captureTableFocus(wrapper);
-    const spec = this.#spec();
     const template = document.createElement("template");
-    template.innerHTML = renderPlainTable(this.#tableOptions({ spec }));
+    template.innerHTML = renderPlainTable(options);
     yield* replaceTableRows({
       wrapper,
       rowsHtml: template.content.querySelector("tbody")?.innerHTML ?? "",
