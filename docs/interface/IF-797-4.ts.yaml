@@ -60,6 +60,37 @@ flows:
       - プロパティの代入が例外を投げない
       - 要素の中にタイトル `この図を表示できません` の通知ブロックがあり、後ろの `p` が表示されている
     test: test_error_when_definition_invalid
+  - name: 正常系（定義を代入し直してもスライダーの操作を続ける）
+    summary: '`mdmark-param-change` を受けて `definition` を代入し直しても、スライダーのフォーカスを保ち、矢印キーの操作を続けられる'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じページに、`<mdmark-param-graph>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-param-change` を受けて `detail` を配列に記録し、`knob.value` を `detail.value` にした `definition` を代入する
+      - name: 操作できる部品の定義
+        description: 正常系と同じ
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant P as mdmark-param-graph
+        A->>P: スライダーにフォーカスを移し、→ キーを押す
+        P-->>A: mdmark-param-change（value: 6）
+        A->>P: knob.value を 6 にした definition を代入する
+        P->>A: 値が 6 のスライダーにフォーカス
+        A->>P: → キーを押す
+        P-->>A: mdmark-param-change（value: 7）
+      ```
+
+      <!-- /map -->
+    expected:
+      - → キーを 2 回押すと、`mdmark-param-change` が `6`・`7` の値で 1 回ずつ届き、描き直した後のスライダーが `document.activeElement` で、値が `7` になる
+      - 同じ内容の `definition` を代入すると、値のコピーのボタンと、グラフの倍率のボタンのうち、フォーカスを持っていた要素に対応する要素がフォーカスを持つ
+      - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない
+      - 代入のみでは `mdmark-param-change` は届かない
+    test: test_normal_when_slider_operated_across_definition_assigned
 idempotent: true
 side_effects: 要素の中身を書き換え、スライダーと今の値を写す操作を付ける。要素から `mdmark-param-change` を送信する。指定された定義は書き換えない
 callers:
@@ -101,6 +132,16 @@ constraints:
     decided_by: NFR-472-1#
   - item: 型の配布
     constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkParamGraphElement`・`MdmarkParamChangeDetail`。`HTMLElementTagNameMap` は `mdmark-param-graph` を、`HTMLElementEventMap` は `mdmark-param-change` を持つ'
+  - item: 描き直しの後のフォーカス
+    constraint: |-
+      `definition` の代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置を変えず、`mdmark-param-change` を送信しない。要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。
+
+      | 前にフォーカスを持つ要素 | 後にフォーカスを持つ要素 |
+      | --- | --- |
+      | スライダー（`knob.key` が変わった場合を含む） | スライダー。値は制約「描き直し」のとおり `knob.value` にする |
+      | 値のコピーのボタン・コピーできない場合に出す JSON | 値のコピーのボタン |
+      | グラフの図の枠の中の要素 | インターフェース定義『グラフをカスタム要素で描く』の制約「描き直しの後のフォーカス」と同じ |
+    notes: '`mdmark-param-change` を受けて `definition` を代入し直すアプリでも、矢印キーでの操作を続けられる。定義の誤りで通知ブロックを描く場合は、フォーカスを戻さない'
 refs:
   - to: DATA-797-3
     type: requires
@@ -115,3 +156,4 @@ tags:
   - name: topic:図
   - name: topic:api
   - name: topic:イベント
+  - name: topic:フォーカス
