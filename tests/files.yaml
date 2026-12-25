@@ -800,6 +800,9 @@ files:
   - path: unit/helpers/diagrams.ts
     description: 単体テストが使用する、見本の文書に記載した図の部品の定義を受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:フィクスチャ]
+  - path: unit/helpers/params.ts
+    description: 値ごとの点が異なる操作できる部品の文書を作り、スライダーを動かしてグラフが描いている点を読み取る処理を受け持ち、部品と定義の対応を確認するテストの準備を変える際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:フィクスチャ]
   - path: unit/helpers/retired-diagrams.ts
     description: 単体テストが使用する、廃止した flow・sequence の範囲に記載していた図の定義（inquiry・inquiry-seq・judgement）を受け持ち、変換と廃止の警告の単体テストの準備を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:フィクスチャ]

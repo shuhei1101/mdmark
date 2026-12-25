@@ -4,10 +4,12 @@ import type {
   DiffMarkdownRenderer,
 } from "../../../../src/diff/panel.ts";
 import type { DiffRevision, DiffSource } from "../../../../src/diff/source.ts";
+import { paramDefinitionOf } from "../../../definitions.ts";
 import {
   createRoot as createDocumentRoot,
   removeRoots,
 } from "../../helpers/dom.ts";
+import { paramsOf, paramText } from "../../helpers/params.ts";
 
 /** 差分を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPanel = () => import("../../../../src/diff/panel.ts");
@@ -594,7 +596,11 @@ const fakeRenderMarkdown = (markdown: string): string =>
 
 /** `fakeRenderMarkdown` で描き、操作を付けない関数の組 */
 const fakeMarkdownRenderer: DiffMarkdownRenderer = {
-  render: (markdown) => ({ html: fakeRenderMarkdown(markdown), features: {} }),
+  render: (markdown) => ({
+    html: fakeRenderMarkdown(markdown),
+    features: {},
+    paramDefinitions: [],
+  }),
   attach: () => () => {},
 };
 
@@ -708,6 +714,7 @@ test("test_attach_diff_when_side_by_side_media", async () => {
         render: (markdown) => ({
           html: renderMarkdown(markdown),
           features: { media: true },
+          paramDefinitions: [],
         }),
         attach: ({ root: layout }) => {
           attached.push({
@@ -768,6 +775,7 @@ test("test_attach_diff_when_side_by_side_features_differ", async () => {
         render: (markdown) => ({
           html: fakeRenderMarkdown(markdown),
           features: featuresOf[markdown] ?? {},
+          paramDefinitions: [],
         }),
         attach: ({ root: layout, features }) => {
           attached.push({ name: layout.className, features });
@@ -786,4 +794,70 @@ test("test_attach_diff_when_side_by_side_features_differ", async () => {
       { name: "mdmark-diff-pair-stacked", features },
     ]);
   });
+});
+
+// 左右に並べる本文の操作できる部品に、前と後の定義をつないだ並びの番号を付ける（正常系）
+test("test_attach_diff_when_side_by_side_param", async () => {
+  // 準備: 1 行目を段落、2 行目以降を操作できる部品の代わりの空の要素にする偽物の描き方
+  const root = createRoot();
+  const contents: Record<string, string> = {
+    r1: "前の段落\nA\nB",
+    r2: "後の段落\nC",
+  };
+  const source = createSource({
+    override: {
+      content: ({ revisionId }) => Promise.resolve(contents[revisionId] ?? ""),
+    },
+    revisions: REVISIONS.slice(1),
+  });
+  const titlesOf = (markdown: string): string[] =>
+    markdown.split("\n").slice(1);
+  const attached: { name: string; titles: string[] }[] = [];
+  const { attachDiff } = await loadPanel();
+  // 実行
+  detaches.push(
+    attachDiff({
+      root,
+      source,
+      docId: "guide",
+      renderHtml: (html) => ({ html, attach: () => () => {} }),
+      markdownRenderer: {
+        render: (markdown) => ({
+          html: [
+            `<p data-source-line="0">${markdown.split("\n")[0] ?? ""}</p>`,
+            ...titlesOf(markdown).map(
+              (...[title, index]) =>
+                `<div class="mdmark-param" data-source-line="${String(index + 1)}">${title}</div>`,
+            ),
+          ].join(""),
+          features: {},
+          paramDefinitions: titlesOf(markdown).map((title) =>
+            paramDefinitionOf(paramText({ title, base: 10 })),
+          ),
+        }),
+        attach: ({ root: layout, paramDefinitions }) => {
+          attached.push({
+            name: layout.className,
+            titles: paramDefinitions.map((definition) => definition.title),
+          });
+          return () => {};
+        },
+      },
+      controls: false,
+      layout: "side-by-side",
+    }),
+  );
+  await vi.waitFor(() => {
+    expect(root.querySelector("div.mdmark-diff-pair")).not.toBeNull();
+  });
+  // 検証
+  const indexes = [...root.querySelectorAll(".mdmark-diff-pair-col")].map(
+    (column) => paramsOf(column).map((param) => param.dataset["paramIndex"]),
+  );
+  expect(indexes).toEqual([["0", "1"], ["2"]]);
+  const titles = ["A", "B", "C"];
+  expect(attached).toEqual([
+    { name: "mdmark-diff-pair", titles },
+    { name: "mdmark-diff-pair-stacked", titles },
+  ]);
 });
