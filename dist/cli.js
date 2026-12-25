@@ -66864,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.2+develop.42337e2";
+  return "v0.17.2+develop.36ebd61";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -95601,6 +95601,10 @@ var isDiffRevision = objectOf({
   required: { id: isString, at: isString },
   optional: { label: orUndefined(isString), author: orUndefined(isString) }
 });
+
+// src/shared/own-scope.interact.ts
+var SEPARATE_RANGE_ATTRIBUTE = "data-mdmark-separate-range";
+var SEPARATE_RANGE = `.mdmark-compare, .mdmark-code-preview, [${SEPARATE_RANGE_ATTRIBUTE}]`;
 
 // src/diff/revision-picker.part.ts
 var DATE_FORMAT = new Intl.DateTimeFormat("ja-JP", {

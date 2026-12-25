@@ -29,7 +29,7 @@ export declare const attachInteractions: ({ root, features, placement, diagramPl
     columnMaxRatio?: number | undefined;
     /** 列の表示を切り替えたときに通知する */
     onColumnsChange?: ((event: MdmarkColumnsChange) => void) | undefined;
-    /** 再生のダイアログを開くたびに呼び、再生を始めるかを返却する（省くと開いたら再生を始める） */
+    /** 再生のダイアログを開くたびと、自動再生の動画・音声が初めて画面に入った時に呼び、再生を始めるかを返却する（省くと再生を始める） */
     mediaAutoplay?: (() => boolean) | undefined;
     /** セクションの開閉の記録（省くと記録しない） */
     sectionStates?: SectionStates;
