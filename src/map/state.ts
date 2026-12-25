@@ -1,3 +1,4 @@
+import type { DiagramHeightRecord } from "../diagram/diagram.interact.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
 import type { MapSide } from "./data.ts";
 
@@ -16,6 +17,7 @@ export type MapState = {
   >;
   attachments: Record<string, { from?: MapSide; to?: MapSide }>;
   order: string[] | undefined;
+  /** 図を付けたときに記録にあった表示する枠の高さ。変えた高さは `mapHeightRecord` が記録へ入れる */
   height: number | undefined;
   /** 角で大きさを変えたグループの幅と高さ */
   groupSizes: Record<string, { w: number; h: number }>;
@@ -100,6 +102,25 @@ export const readMapState = ({
   };
 };
 
+/** 記録の図の番号の値から保った高さを読み、変えた高さを同じ値の `height` にだけ入れる読み書きを作る */
+export const mapHeightRecord = ({
+  index,
+  states,
+}: {
+  index: number;
+  /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
+  states: Map<string, Partial<MapState>>;
+}): DiagramHeightRecord => {
+  const key = String(index);
+  const height: unknown = states.get(key)?.height;
+  return {
+    kept: typeof height === "number" ? height : undefined,
+    save: (next) => {
+      states.set(key, { ...states.get(key), height: next });
+    },
+  };
+};
+
 /** 全画面のモーダルの図が元の図と共有する状態 */
 const SHARED_KEYS = [
   "collapsed",
@@ -109,7 +130,7 @@ const SHARED_KEYS = [
   "groupSizes",
 ] as const satisfies ReadonlyArray<keyof MapState>;
 
-/** 文書の状態の記録に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない */
+/** 文書の状態の記録に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない。height は記録にある値を保つ */
 export const writeMapState = ({
   index,
   scope,
@@ -130,12 +151,13 @@ export const writeMapState = ({
 }): void => {
   const key = String(index);
   const modal = scope === "modal";
+  const stored = states.get(key);
   const value: Partial<MapState> = modal
     ? {
-        ...states.get(key),
+        ...stored,
         ...Object.fromEntries(SHARED_KEYS.map((name) => [name, state[name]])),
       }
-    : { ...state };
+    : { ...state, height: stored?.height };
   // 複製して書き、図の状態を後から変えても記録が変わらないようにする
   states.set(key, structuredClone(value));
   if (!urlState || modal) return;

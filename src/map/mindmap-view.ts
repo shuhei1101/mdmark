@@ -26,6 +26,7 @@ import type { MapArgs, MapMindmapArrange } from "./spec.ts";
 import {
   emptyMapState,
   type MapState,
+  mapHeightRecord,
   mapStatesOr,
   readMapState,
   writeMapState,
@@ -417,6 +418,7 @@ export const attachMapMindmap = function* ({
     root: range,
     figure,
     placement: config.tooltips.diagramPlacement,
+    heightRecord: mapHeightRecord({ index, states }),
   });
   /** 今の状態で配置して描き直す（測った大きさが変われば配置し直す） */
   const draw = () => {

@@ -337,6 +337,14 @@ const attachFill = ({
   };
 };
 
+/** 図 1 つの保った高さと、変えた高さを保つ関数。保つ先は指定する側が決める */
+export type DiagramHeightRecord = {
+  /** 図を付けたときに適用する保った高さ（px）。無ければ `undefined` */
+  kept: number | undefined;
+  /** リサイズハンドルで高さを変えるたびに、変えた高さ（px の整数）で呼ぶ */
+  save: (height: number) => void;
+};
+
 /** 図 1 つの倍率と位置の操作（右上のボタン・キー・ドラッグ・リサイズハンドル）と、グループのタイトルを上端に留める処理を付け、操作と監視を解除する関数を返却する処理 */
 const attachViewSteps = function* ({
   figure,
@@ -347,11 +355,11 @@ const attachViewSteps = function* ({
     modal: boolean;
     /** ドラッグで動かし始めたときに呼ぶ（開いているツールチップを閉じる） */
     onPanStart?: () => void;
-    /** リサイズハンドルで変えた高さを保つキーと保つ先 */
-    resize?: { key: string; heights: Map<string, number> };
+    /** リサイズハンドルで変えた高さの読み書き */
+    heightRecord?: DiagramHeightRecord;
   };
 }): LayoutSteps<() => void> {
-  const { modal, onPanStart, resize } = options;
+  const { modal, onPanStart, heightRecord } = options;
   const viewport = figure.querySelector<HTMLElement>(
     ".mdmark-diagram-viewport",
   );
@@ -468,17 +476,17 @@ const attachViewSteps = function* ({
     ".mdmark-diagram-resize:not([hidden])",
   );
   let detachResize = (): void => {};
-  if (!modal && handle && resize) {
+  if (!modal && handle && heightRecord) {
     const attached = yield* attachDiagramResize({
       viewport,
       handle,
-      key: resize.key,
-      heights: resize.heights,
+      kept: heightRecord.kept,
       fit: () =>
         content.height * scale +
         (viewport.offsetHeight - viewport.clientHeight),
       onResize: (height) => {
         userHeight = height;
+        heightRecord.save(height);
         zoom.refit();
       },
     });
@@ -656,12 +664,12 @@ const attachFigureSteps = function* ({
     /** 付け替える `id` の頭 */
     id: string;
     placement: TooltipPlacement;
-    /** リサイズハンドルで変えた高さを保つキーと保つ先 */
-    resize: { key: string; heights: Map<string, number> };
+    /** リサイズハンドルで変えた高さの読み書き */
+    heightRecord: DiagramHeightRecord;
     attachModal: AttachModal | undefined;
   };
 }): LayoutSteps<() => void> {
-  const { id, placement, resize, attachModal } = options;
+  const { id, placement, heightRecord, attachModal } = options;
   // 同じページに文書を 2 つ以上描いても `id` が重ならないようもう一度振る
   renumberIds({
     scope: figure,
@@ -680,7 +688,7 @@ const attachFigureSteps = function* ({
     options: {
       modal: false,
       onPanStart: () => tips.closeOpen(),
-      resize,
+      heightRecord,
     },
   });
   const opener = figure.querySelector<HTMLButtonElement>(
@@ -712,6 +720,7 @@ export const attachDiagramSteps = function* ({
   root,
   figure,
   placement,
+  heightRecord,
   attachModal,
 }: {
   /** 図の範囲の要素 */
@@ -720,6 +729,8 @@ export const attachDiagramSteps = function* ({
   figure: HTMLElement;
   /** 図のツールチップを先に出す側（`attachDiagramTips` と `openDiagramDialog` へ指定する） */
   placement: TooltipPlacement;
+  /** リサイズハンドルで変えた高さの読み書き */
+  heightRecord: DiagramHeightRecord;
   /** 全画面のモーダルに複製した図へ部品の操作を付け直す関数（`openDiagramDialog` へ指定する） */
   attachModal?: AttachModal;
 }): LayoutSteps<() => void> {
@@ -731,10 +742,7 @@ export const attachDiagramSteps = function* ({
     options: {
       id,
       placement,
-      resize: {
-        key: diagramHeightKey({ index: 0, title: titleTextOf(figure) }),
-        heights: new Map(),
-      },
+      heightRecord,
       attachModal,
     },
   });
@@ -743,6 +751,20 @@ export const attachDiagramSteps = function* ({
     detachImages();
   };
 };
+
+/** 鍵ごとの高さの記録から、図 1 つの高さの読み書きを作る */
+const heightRecordOf = ({
+  heights,
+  key,
+}: {
+  heights: Map<string, number>;
+  key: string;
+}): DiagramHeightRecord => ({
+  kept: heights.get(key),
+  save: (height) => {
+    heights.set(key, height);
+  },
+});
 
 /** `root` の中の図ごとに、開いたときの倍率を当て、拡大・縮小・移動・全画面のボタンとキー・ドラッグ、ツールチップを付ける。付けた操作と監視を解除し、開いている全画面を閉じる関数を返却する */
 export const attachDiagrams = ({
@@ -785,13 +807,13 @@ export const attachDiagrams = ({
               options: {
                 id: `${id}-${String(index)}`,
                 placement,
-                resize: {
+                heightRecord: heightRecordOf({
+                  heights,
                   key: diagramHeightKey({
                     index: keyed.indexOf(figure),
                     title: titleTextOf(figure),
                   }),
-                  heights,
-                },
+                }),
                 attachModal,
               },
             }),
