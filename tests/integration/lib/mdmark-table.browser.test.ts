@@ -2592,6 +2592,173 @@ test("test_normal_when_shown_columns_kept", async () => {
   await expectColumnsKept({ rowProcessing: "app", totalRows: 5 });
 });
 
+/** `shownState` と、テーブル設定の目のアイコンの数 */
+const switchState = (element: StatefulTable) => ({
+  ...shownState(element),
+  eyes: element.querySelectorAll("button.mdmark-table-settings-eye").length,
+});
+
+/** 4 列を全て表示し、目のアイコンを持つ表 */
+const SWITCHABLE = {
+  heads: ["title", "state", "owner", "updated"],
+  cells: [4],
+  hidden: [],
+  eyes: 4,
+};
+
+/** 4 列を全て表示し、目のアイコンを持たない表 */
+const NOT_SWITCHABLE = { ...SWITCHABLE, eyes: 0 };
+
+/** 表を配置して、指定を代入して描く */
+const placeAssigned = async (
+  spec: Parameters<typeof assign>[0]["spec"],
+): Promise<StatefulTable> => {
+  const element: StatefulTable = await placeTable();
+  await assign({ element, spec: { rows: rows(), ...spec } });
+  return element;
+};
+
+/** テーブル設定を開き、記載した順の列の位置の目のアイコンを押す */
+const pressEyes = async ({
+  element,
+  presses,
+}: {
+  element: Element;
+  presses: number[];
+}): Promise<void> => {
+  const item = openSettings(element);
+  for (const column of presses) {
+    item({ column, selector: ".mdmark-table-settings-eye" }).click();
+  }
+  await settle();
+};
+
+// 隠した列があることにより付けたテーブル設定の目のアイコンを、全ての列を表示した後に描き直しても保つ（正常系（全ての列を表示した後の描き直しで列の表示の切り替えを保つ））
+test("test_normal_when_table_settings_kept", async () => {
+  // 準備
+  const definitions = (updatedHidden = false): MdmarkTableColumn[] =>
+    columns({ updated: updatedHidden ? { hidden: true } : {} }).map(
+      ({ filter: _filter, ...column }) => column,
+    );
+  const state = { hidden: ["updated"] };
+  const byState = await placeAssigned({ columns: definitions(), state });
+  const byColumn = await placeAssigned({ columns: definitions(true) });
+  const disabled = await placeAssigned({
+    columns: definitions(),
+    state,
+    features: { columns: { enabled: false } },
+  });
+  const app = await placeAssigned({
+    columns: definitions(),
+    state,
+    rowProcessing: "app",
+    totalRows: 5,
+  });
+  const elements = [byState, byColumn, disabled, app];
+  // 検証: 更新日を隠した 3 列の表が、目のアイコンを持つ
+  for (const element of elements) {
+    expect(switchState(element)).toEqual({
+      heads: ["title", "state", "owner"],
+      cells: [3],
+      hidden: ["updated"],
+      eyes: 4,
+    });
+  }
+  // 実行: 更新日を表示する
+  for (const element of elements) {
+    await pressEyes({ element, presses: [3] });
+  }
+  const states = elements.map(recordStates);
+  // 実行: rows を 2 回続けて代入し直す
+  for (const element of [...elements, ...elements]) {
+    await assign({ element, spec: { rows: rows() } });
+    // 検証
+    expect(switchState(element)).toEqual(SWITCHABLE);
+  }
+  // 実行: 1 つ目の要素に、ほかのプロパティを順に代入する
+  for (const spec of [
+    () => ({ features: { count: {} } }),
+    () => ({ pageSize: 3 }),
+    () => ({ columns: definitions() }),
+    () => ({ state: byState.state }),
+    () => ({ state: { sort: { key: "updated", direction: "desc" } } }),
+  ]) {
+    await assign({ element: byState, spec: spec() });
+    // 検証
+    expect(switchState(byState)).toEqual(SWITCHABLE);
+  }
+  // 実行: 1 つ目の要素をページから取り除き、ページへ戻す
+  const parent = defined(byState.parentElement);
+  byState.remove();
+  await settle();
+  parent.prepend(byState);
+  await settle();
+  // 検証
+  expect(switchState(byState)).toEqual(SWITCHABLE);
+  // 実行: 2 つ目の要素に hidden を持たない columns を代入する
+  await assign({ element: byColumn, spec: { columns: definitions() } });
+  // 検証
+  expect(switchState(byColumn)).toEqual(SWITCHABLE);
+  expect(states).toEqual([[], [], [], []]);
+  // 実行: 担当を隠す
+  for (const element of elements) {
+    await pressEyes({ element, presses: [2] });
+    // 検証
+    expect(shownColumnKeys(element)).toEqual(["title", "state", "updated"]);
+  }
+  expect(
+    states.map((received) => received.map(({ hidden }) => hidden)),
+  ).toEqual(elements.map(() => [["owner"]]));
+});
+
+// 隠した列があることにより付けた表でない場合と、描き直す前の表が無い場合は、テーブル設定の目のアイコンを付けない（正常系（列の表示の切り替えを付けない表の描き直し））
+test("test_normal_when_table_settings_not_added", async () => {
+  // 準備
+  const byFeature = await placeAssigned({
+    columns: columns(),
+    features: { columns: {} },
+  });
+  const empty = await placeAssigned({
+    columns: columns(),
+    state: { hidden: [] },
+  });
+  const firstColumn = await placeAssigned({
+    columns: columns(),
+    state: { hidden: ["title"] },
+  });
+  const invalid = await placeAssigned({
+    columns: columns(),
+    state: { hidden: ["updated"] },
+  });
+  // 検証
+  expect(switchState(byFeature)).toEqual(SWITCHABLE);
+  expect(switchState(empty)).toEqual(NOT_SWITCHABLE);
+  expect(switchState(firstColumn)).toEqual(NOT_SWITCHABLE);
+  expect(switchState(invalid).eyes).toBe(4);
+  // 実行: 1 つ目の要素で更新日を隠してもう一度表示し、空の features を代入する
+  await pressEyes({ element: byFeature, presses: [3, 3] });
+  await assign({ element: byFeature, spec: { features: {} } });
+  // 検証
+  expect(switchState(byFeature)).toEqual(NOT_SWITCHABLE);
+  // 実行: 2 つ目と 3 つ目の要素に rows を代入し直す
+  for (const element of [empty, firstColumn]) {
+    await assign({ element, spec: { rows: rows() } });
+    // 検証
+    expect(switchState(element)).toEqual(NOT_SWITCHABLE);
+  }
+  // 実行: 4 つ目の要素で更新日を表示し、行のキーが重なる rows を代入する
+  await pressEyes({ element: invalid, presses: [3] });
+  const [first] = rows();
+  await assign({ element: invalid, spec: { rows: [first, first] } });
+  // 検証
+  expect(invalid.querySelector(".mdmark-notice")).not.toBeNull();
+  expect(invalid.querySelector("table")).toBeNull();
+  // 実行: 始めの rows を代入する
+  await assign({ element: invalid, spec: { rows: rows() } });
+  // 検証
+  expect(switchState(invalid)).toEqual(NOT_SWITCHABLE);
+});
+
 // 行の追加の入力行に、開いた時点で表示している列の欄を配置し、開いている間は欄を保つ（正常系（表示している列の入力欄で行を追加する））
 test("test_normal_when_row_add_follows_shown_columns", async () => {
   // 準備: 状態の列は、しきい値が要素の幅より大きいため常に幅で隠れる

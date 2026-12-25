@@ -172,6 +172,8 @@ export class MdmarkTableElement extends BaseElement {
   #structureChanged = true;
   /** 描いている途中でページから外れたか */
   #left = false;
+  /** 描いた表が、隠した列があることにより `columns` の機能を付けた表か */
+  #keepsColumnsFeature = false;
   /** 描いている途中の、適用している `state`（描く処理が例外を投げたら、次の描画のために戻す） */
   #renderingState: MdmarkTableState | undefined;
 
@@ -316,6 +318,15 @@ export class MdmarkTableElement extends BaseElement {
     reserveRender(this);
   }
 
+  /** 描き直す直前の表が、隠した列があることにより `columns` の機能を付けた表か（表が無ければ `false`） */
+  #keepsColumnsFeatureOf(previous: HTMLElement | null): boolean {
+    return (
+      previous !== null &&
+      (this.#keepsColumnsFeature ||
+        captureTableState(previous).hidden.length > 0)
+    );
+  }
+
   /** 描いた後に当てる状態。代入した `state` があれば内部の状態にし、無ければ描いていた表の状態を記録して、その表に無かった列の定義を加える（`pageSize` を指定し直したときは 1 ページ目にする）。描いていた表から記録したときは、そのページを `previousPage` に添える */
   #stateToApply({
     columns,
@@ -403,6 +414,9 @@ export class MdmarkTableElement extends BaseElement {
       columns: this.#columns,
       valid: issue === undefined,
     });
+    const keepsColumnsFeature = this.#keepsColumnsFeatureOf(
+      this.querySelector<HTMLElement>(".mdmark-table"),
+    );
     const fillScroll = this.#captureFillScroll();
     yield "write";
     if (this.#isSuperseded()) {
@@ -426,7 +440,7 @@ export class MdmarkTableElement extends BaseElement {
       );
       return;
     }
-    yield* this.#drawTable({ state, previousPage });
+    yield* this.#drawTable({ state, previousPage, keepsColumnsFeature });
     yield "write";
     this.#restoreFillScroll(fillScroll);
   }
@@ -472,9 +486,12 @@ export class MdmarkTableElement extends BaseElement {
   *#drawTable({
     state,
     previousPage,
+    keepsColumnsFeature,
   }: {
     state: TableState | undefined;
     previousPage: number | undefined;
+    /** 描き直す直前の表が、隠した列があることにより `columns` の機能を付けた表か */
+    keepsColumnsFeature: boolean;
   }): LayoutSteps<void> {
     // 描く間に代入された値を次の描画で使用するため、描く前に記録を移す
     this.#renderingState = this.#assignedState;
@@ -490,7 +507,11 @@ export class MdmarkTableElement extends BaseElement {
         hidden: state?.hidden,
       }),
       state,
+      keepsColumnsFeature,
     });
+    this.#keepsColumnsFeature =
+      keepsColumnsFeature ||
+      (options.features.includes("columns") && hidesColumns(options));
     const root = this.#container(
       renderTable({ ...options, body: renderPlainTable(options) }),
     );
@@ -820,14 +841,21 @@ export const defineTableElement = (registry: CustomElementRegistry): void => {
   }
 };
 
-/** 状態で列を隠すときは、隠す操作を持たない表でもテーブル設定の機能を付ける */
+/** 最初から隠す列を持つ引数か（先頭の列と無い列は `hide` に含まれない） */
+const hidesColumns = ({ hide }: TableOptions): boolean =>
+  (hide?.length ?? 0) > 0;
+
+/** 状態で列を隠す場合と、隠した列があることにより機能を付けた表から描き直す場合は、隠す操作を持たない表でもテーブル設定の機能を付ける */
 const withColumnsFeature = ({
   options,
   state,
+  keepsColumnsFeature,
 }: {
   options: TableOptions;
   state: TableState | undefined;
+  keepsColumnsFeature: boolean;
 }): TableOptions =>
-  state && state.hidden.length > 0 && !options.features.includes("columns")
+  (keepsColumnsFeature || (state !== undefined && hidesColumns(options))) &&
+  !options.features.includes("columns")
     ? { ...options, features: [...options.features, "columns"] }
     : options;

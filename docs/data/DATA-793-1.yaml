@@ -31,7 +31,7 @@ fields:
   - key: columns[].hidden
     title: 最初から隠す
     type: bool
-    description: 描いた直後に列を隠す。`columns` の機能（列の表示・非表示）が付く。`state` を指定せずに描き直す場合は、描いていた表に無かった列にのみ適用し、描いていた表にあった列は今の表示を保つ。描いた後に列の表示を変える場合は `state.hidden` を指定する
+    description: 描いた直後に列を隠す。`columns` の機能（列の表示・非表示）が付く。`state` を指定しない最初の描画で `features.columns` の `enabled` が `false` の場合は、機能が付かず、列も隠さない。`state` を指定せずに描き直す場合は、描いていた表に無かった列にのみ適用し、描いていた表にあった列は今の表示を保つ。描いた後に列の表示を変える場合は `state.hidden` を指定する
     example: 'true'
   - key: columns[].filter
     title: 絞り込み
@@ -79,7 +79,7 @@ fields:
   - key: features
     title: 表の機能
     type: object
-    description: 種類 `data` の機能に追加する・削除する機能。受け付けるキーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`（行の追加）・`rowpress`（行の押下）で、`add`・`rowpress` を除くキーの意味は表のマーカーの設定の `features` と同じ。`total`・`copy`・`rowlink` と知らないキーは受け付けず、表の場所に誤りの通知を出す。列の定義に記載した機能は、記載しなくても付く
+    description: 種類 `data` の機能に追加する・削除する機能。受け付けるキーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`（行の追加）・`rowpress`（行の押下）で、`add`・`rowpress` を除くキーの意味は表のマーカーの設定の `features` と同じ。`total`・`copy`・`rowlink` と知らないキーは受け付けず、表の場所に誤りの通知を出す。列の定義に記載した機能は、記載しなくても付く。隠した列があることにより付いた `columns` の機能は、全ての列を表示した後も、同じ要素を描き直す間は保つ
     example: '{"columns": {}, "reorder": {}, "add": {}}'
   - key: features.add
     title: 行の追加
@@ -141,7 +141,7 @@ fields:
   - key: state.hidden
     title: 隠した列
     type: array
-    description: 隠している列の `columns[].key` の並び。記載した場合は、この並びのみで隠す列を決め、`columns[].hidden` を参照しない（空の配列はどの列も隠さない）
+    description: 隠している列の `columns[].key` の並び。記載した場合は、この並びのみで隠す列を決め、`columns[].hidden` を参照しない（空の配列はどの列も隠さない）。列を隠すと、`features` に記載しなくても、`features.columns` の `enabled` が `false` でも、`columns` の機能が付く。空の配列のみでは付かない
     example: '["updated"]'
   - key: state.order
     title: 列の並び
