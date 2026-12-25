@@ -2,6 +2,8 @@ id: MOD-1085-1
 visibility: internal
 title: ライブラリ本体 / 画像と動画 / media-load.interact.ts
 lead: 本文の動画と音声を画面に近づいた時に読み込み、文書から取り除かれた時に解放する処理を受け持ち、動画と音声の読み込みの時機と解放の仕方を変える際に参照する。
+test_files:
+  - tests/unit/src/media/media-load.interact.browser.test.ts
 tags:
   - name: topic:動画
     main: true
@@ -105,15 +107,15 @@ functions:
       description: まだ近づいていない要素と、まだ画面に入っていない要素の監視を解除する関数
     process: |-
       1. 対象の要素を、近づいたかの監視に加える。`PENDING_AUTOPLAY_ATTRIBUTE` を持つ要素は、画面に入ったかの監視にも加える
-      2. 要素が近づいたら、近づいたかの監視から外して読み込みを始める
+      2. 要素が近づいた通知を受けたら、`isConnected` を確認する。偽なら読み込みを始めず、近づいたかの監視から外してもう一度加える（通知は交差の計算の後に届くため、取り除かれた要素の通知を受ける場合がある。加え直すのは、すぐに文書へ戻った場合も通知を受けるため）。真なら、近づいたかの監視から外して読み込みを始める
          - 読み込みを始めた要素の `Set` に加え、要素の `getRootNode()` と、それが Shadow Root ならホストの `getRootNode()` を文書に届くまで、`MutationObserver` で監視する
          - `preload` を `metadata` にする
          - `ReleasedMedia` があり、要素が `src` を持たなければ、`src` を戻す。`loadedmetadata` を受けたら、再生位置と再生の速度を戻し、`ReleasedMedia` を削除する
          - `ReleasedMedia` があり、要素が `src` を持つ場合（利用側が設定した場合）は、`ReleasedMedia` を削除するのみにする
-      3. `PENDING_AUTOPLAY_ATTRIBUTE` を持つ要素が画面に入ったら、画面に入ったかの監視から外す。手順 2 がまだなら先に実行し、`PENDING_AUTOPLAY_ATTRIBUTE` を取り除いて `autoplay` を付け、`play()` を呼ぶ。`play()` の失敗は無視する（ブラウザが自動再生を許可しない場合と、読み込む前に取り除かれた場合があり、読者は再生バーから再生できるため）
+      3. `PENDING_AUTOPLAY_ATTRIBUTE` を持つ要素が画面に入った通知を受けたら、`isConnected` を確認し、偽なら手順 2 と同じく、画面に入ったかの監視に加え直すのみにする。真なら、画面に入ったかの監視から外す。手順 2 がまだなら先に実行し、`PENDING_AUTOPLAY_ATTRIBUTE` を取り除いて `autoplay` を付け、`play()` を呼ぶ。`play()` の失敗は無視する（ブラウザが自動再生を許可しない場合と、読み込む前に取り除かれた場合があり、読者は再生バーから再生できるため）
       4. `MutationObserver` の通知 1 回につき、`Set` の要素の `isConnected` を 1 度ずつ確認し、偽の要素を `Set` から解放を待つ並びへ移す。`src` を持たない要素は、その場で `preload` を `none` にする（順番を待つ間に利用側が設定した `src` を読み込ませないため）
       5. 解放を待つ並びがある間、`requestAnimationFrame` ごとに先頭から取り出す
-         - `isConnected` が真なら `Set` へ戻し、同じフレームで次を取り出す
+         - `isConnected` が真なら `Set` へ戻し、同じフレームで次を取り出す。手順 4 で `preload` を `none` にした要素は、`Set` へ戻さずに近づいたかの監視へ加える（近ければ、手順 2 で読み込みを始める）
          - 偽なら 1 個を解放し、残りは次のフレームに回す
       6. 解放は次の順に行う
          - `src` を持てば、`ReleasedMedia` に `src`・`currentTime`・`playbackRate` を記録する。`loadedmetadata` を待っている `ReleasedMedia` があり、`src` が同じなら、上書きしない（戻す前の再生位置を失わせないため）
@@ -171,6 +173,18 @@ functions:
         condition: 読み込みを始めた動画の `src` を取り除いてから要素を取り除き、フレームを進める前に別の `src` を設定する。その後にフレームを進め、画面の中へ入れ直す
         mock: '`requestAnimationFrame` を、テストが進める関数に差し替える'
         expected: 取り除いた直後の通知の後、`preload` が `none`。入れ直した後、`src` が後から設定した値で、`preload` が `metadata`
+      - name: test_attach_media_loads_when_src_missing_and_returned
+        case: 正常
+        summary: '`src` が無い時に取り除き、順番を待つ間に戻した動画は、後から設定した `src` を読み込む'
+        condition: 画面の中で読み込みを始めた動画の `src` を取り除いてから要素を取り除き、通知を受けた後、フレームを進める前に元の場所へ戻す。フレームを進めてから、別の `src` を設定する
+        mock: '`requestAnimationFrame` を、テストが進める関数に差し替える。動画は手元の応答で返却する'
+        expected: '`preload` が `metadata` に戻り、設定した `src` の `readyState` が 1 以上になる'
+      - name: test_attach_media_loads_when_removed_before_notified
+        case: 正常
+        summary: 近づいた通知を受ける前に取り除いた動画の読み込みを始めず、入れ直すと読み込む
+        condition: 自動再生を待つ動画を画面の中に配置して付け、通知の前に要素を取り除いてから、`isIntersecting` が真の通知を届ける。続けて、次の交差の計算の前と、計算の後のそれぞれで画面の中へ入れ直す
+        mock: '`IntersectionObserver` を、テストが通知を届けられるように、本物を包む関数に差し替える。`play` を、呼ばれた回数を記録する関数に差し替える'
+        expected: 通知の後は、`preload` が `none` のままで、`play` が 0 回。入れ直した後は、どちらの場合も `preload` が `metadata` で、`play` が 1 回
       - name: test_attach_media_loads_when_src_replaced_after_release
         case: 正常
         summary: 解放した後に設定された `src` を優先し、再生位置を戻さない

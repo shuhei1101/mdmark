@@ -5,7 +5,7 @@ aliases:
   - .github/workflows/test.yml
 entry:
   kind: trigger
-  value: '`.github/workflows/test.yml`（ジョブ `test` は手動の起動 `workflow_dispatch` だけで動く。ジョブ `cache` は develop への push（`branches: [develop]`・`paths`: `package-lock.json`・`vscode/package-lock.json`）・定期の起動（`schedule` の `cron: ''0 18 */3 * *''`）・手動の起動で、develop の ref のときだけ動く）'
+  value: '`.github/workflows/test.yml`（ジョブ `test` は手動の起動 `workflow_dispatch` だけで動く。ジョブ `cache` は develop への push（`branches: [develop]`・`paths`: `package-lock.json`・`vscode/package-lock.json`・`.github/workflows/test.yml`）・定期の起動（`schedule` の `cron: ''0 18 */3 * *''`）・手動の起動で、develop の ref のときだけ動く）'
 lead: 指定された層のテストの全件か、指定した結合テストを GitHub Actions のランナーで実行し、ログを成果物に上げる。
 permissions: '`contents: read`'
 exclusivity: '同じブランチ・同じ層の実行は、先に起動した実行を止める（`concurrency` の `group: test-${{ github.ref }}-${{ inputs.layer }}`・`cancel-in-progress: true`）'
@@ -60,7 +60,7 @@ constraints:
     notes: ランナーは `XDG_CONFIG_HOME` を設定する。結合テストの端末は `HOME` だけを差し替えるため、残ると unit のファイルのパスがランナーの `~/.config` を指し、手元（未設定）と結果が変わる
   - item: 依存とブラウザのキャッシュ
     constraint: "`actions/cache` で `node_modules`・`vscode/node_modules`・`~/.cache/ms-playwright` を 1 つのキャッシュに保存・復元する。キーは `test-deps-chromium-webkit-${{ runner.os }}-${{ hashFiles('package-lock.json', 'vscode/package-lock.json') }}` で、`restore-keys` を指定しない。復元できたとき（`cache-hit` が `true`）は、step「依存をインストールする」と「ブラウザをインストールする」を飛ばし、step「ブラウザの OS のライブラリを入れる」が `npx playwright install-deps chromium webkit` を実行する。復元できなかったときは step「ブラウザをインストールする」が `npx playwright install --with-deps chromium webkit` を実行する。結合テストの道具（apt の `tmux`・`xvfb`）はキャッシュしない"
-    notes: 規約『Git フックと CI で動かすもの』の「依存とブラウザのキャッシュ」。OS のライブラリと apt のパッケージはランナーのシステムのフォルダに入り、規約の対象（依存とブラウザ）に含まれない。作業ブランチの実行は develop のキャッシュを復元する。キーに入れるブラウザの名前は、`playwright install` に指定する並びと一致させる（lockfile が同じままブラウザを増やしても、増やす前のキャッシュを復元して導入を飛ばさないため）
+    notes: 規約『Git フックと CI で動かすもの』の「依存とブラウザのキャッシュ」。OS のライブラリと apt のパッケージはランナーのシステムのフォルダに入り、規約の対象（依存とブラウザ）に含まれない。作業ブランチの実行は develop のキャッシュを復元する。キーに入れるブラウザの名前は、`playwright install` に指定する並びと一致させる（lockfile が同じままブラウザを増やしても、増やす前のキャッシュを復元して導入を飛ばさないため）。キーは `.github/workflows/test.yml` に記載するため、このファイルを変えた develop への push でもジョブ `cache` を起動し、変えたキーのキャッシュを作る
   - item: develop のキャッシュ
     constraint: ジョブ `cache` は、ジョブ `test` と同じパス・キーで復元し、復元できなかったときだけ `npm ci`・`npm --prefix vscode ci`・`npx playwright install --with-deps chromium webkit` を実行して保存する。テストは回さない。ジョブ `test` は `workflow_dispatch` のときだけ、ジョブ `cache` は develop の ref のときだけ動かす（develop の `workflow_dispatch` では両方が動く）
     notes: 定期の起動の周期は「7 日アクセスの無いキャッシュを GitHub が削除する」上限から導いた。規約『資源の値の決め方』の周期の導き方と安全率 20% で 7 日 × 0.8 = 5.6 日を上限にし、定期の起動の失敗を 1 回許すためその半分以下の 3 日にした
@@ -319,9 +319,9 @@ flows:
       <!-- /map -->
     expected:
       - 実行の結論が `success` で、ジョブ `test` が動いていない
-      - '`gh cache list --ref refs/heads/develop` に、その lockfile のハッシュの `test-deps-Linux-` で始まるキーがある'
+      - '`gh cache list --ref refs/heads/develop` に、その lockfile のハッシュの `test-deps-chromium-webkit-Linux-` で始まるキーがある'
   - name: 正常系（Ubuntu のアーカイブを参照しないイメージ）
-    summary: apt の参照先に Ubuntu のアーカイブが無いイメージのランナーでも、Ubuntu のアーカイブを追加してから ブラウザの OS のライブラリと結合テストの道具を入れ、成功で終わる
+    summary: apt の参照先に Ubuntu のアーカイブが無いイメージのランナーでも、Ubuntu のアーカイブを追加してからブラウザの OS のライブラリと結合テストの道具を入れ、成功で終わる
     setup:
       - name: Mock
         description: なし（本物の GitHub Actions で回す）
