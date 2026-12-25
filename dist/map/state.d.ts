@@ -1,3 +1,4 @@
+import type { DiagramHeightRecord } from "../diagram/diagram.interact.ts";
 import type { MapSide } from "./data.ts";
 export type { MapSide } from "./data.ts";
 /** 図ごとに保つ状態 */
@@ -20,6 +21,7 @@ export type MapState = {
         to?: MapSide;
     }>;
     order: string[] | undefined;
+    /** 図を付けたときに記録にあった表示する枠の高さ。変えた高さは `mapHeightRecord` が記録へ入れる */
     height: number | undefined;
     /** 角で大きさを変えたグループの幅と高さ */
     groupSizes: Record<string, {
@@ -45,7 +47,13 @@ export declare const readMapState: ({ states, index, ids, urlState, location, fo
     states: Map<string, Partial<MapState>>;
     location: Pick<Location, "search">;
 }) => MapState;
-/** 文書の状態の記録に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない */
+/** 記録の図の番号の値から保った高さを読み、変えた高さを同じ値の `height` にだけ入れる読み書きを作る */
+export declare const mapHeightRecord: ({ index, states, }: {
+    index: number;
+    /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
+    states: Map<string, Partial<MapState>>;
+}) => DiagramHeightRecord;
+/** 文書の状態の記録に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない。height は記録にある値を保つ */
 export declare const writeMapState: ({ index, scope, states, state, urlState, location, history, }: {
     index: number;
     state: MapState;
