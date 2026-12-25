@@ -14,3 +14,13 @@ confirmations:
     decided_by: reply
     approver: shuhei1101
     thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5048162675
+  - topic: マージの判定を、取り除いた本文に残る読み込み済みのプレーヤーの数に変更し、iPad での確認をマージの後にするか
+    decision: '案 B: マージの判定は自動テストで行う。iPad での専用の確認はせず、普段の使用で重さが残っていた場合に利用者が Issue で知らせる'
+    decided_by: reply
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5048617004
+  - topic: 表示中の文書と関係しない変更でも本文を作り直す動作について、MindStella へ起票するか
+    decision: '案 A: 起票する（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5048617553
