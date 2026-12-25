@@ -1,0 +1,91 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-67.yaml
+    impact: changed
+    detail: 利用側のページが再生を始めない指定をしている間は、自動再生を記載した動画と音声が画面に入っても再生を始めず、読者が再生バーから再生できる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-100.yaml
+    impact: changed
+    detail: 描いた結果の中でも、利用側のページの再生を始めない指定が本文と同じく有効になり、再生のボタンか画像を 1 回押すと開くダイアログが 1 つになる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-801-1.yaml
+    impact: run_only
+    detail: 再生のダイアログの操作は変わらない。再生を始めるかの判定を本文の自動再生と共用するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-66.yaml
+    impact: run_only
+    detail: 画像の拡大の操作は変わらない。操作の対象の範囲が変わるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描く流れは変わらない。本文の差し替えと片付けの後の動画と音声の回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-928-1.yaml
+    impact: run_only
+    detail: 2 つの文を比べる操作は変わらない。操作の対象から除く範囲を共有するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-71.yaml
+    impact: run_only
+    detail: 脚注の操作は変わらない。操作の対象の範囲が変わるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-65.yaml
+    impact: run_only
+    detail: 用語のツールチップの操作は変わらない。操作の対象の範囲が変わるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-17.yaml
+    impact: run_only
+    detail: コードブロックのコピーと行の開閉は変わらない。操作の対象の範囲が変わるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: 表と CSV の表の操作は変わらない。操作の対象の範囲が変わるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-51.yaml
+    impact: run_only
+    detail: 操作できる部品の値の変更とコピーは変わらない。操作の対象の範囲が変わるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 印刷の結果は変わらない。操作の対象の範囲が変わるため、描いた結果を持つ文書の印刷の回帰を確認する
+    depends_on: []
+docs:
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: 「再生の開始の指定」の説明に、本文の自動再生が初めて画面に入った時にも呼ぶことを追加する
+    status: todo
+  - page: docs/guide/記載する/画像と動画を配置する.md
+    new: false
+    change: 利用側のページが再生を始めない指定をした場合の、本文の自動再生の動作を追加する
+    status: todo
+  - page: docs/guide/書き方/記法.mark.md
+    new: false
+    change: 動画と音声の `autoplay` の説明に、再生を始めない指定をした場合の動作を追加する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に `npm run docs:reference` で再生成する
+    status: todo
+scope_out:
+  - item: '`mount` を使用しない `render` のみの表示での自動再生の制御'
+    reason: '`mediaAutoplay` は `mount` の引数で、`render` の出力はブラウザが `autoplay` の属性で再生を始めるため対応しない'
+    plan: none
+  - item: 既に再生中の動画・音声の停止
+    reason: '`mediaAutoplay` は再生を始めるかのみを決める指定で、再生中の停止は利用側が受け持つため対応しない'
+    plan: none
+  - item: iPad の実機での、録音中に再生が始まらないことの確認
+    reason: 利用側（MindStella）が、対応後の配布物で shuhei1101/mindstella#1060 で確認する
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none
