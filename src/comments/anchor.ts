@@ -7,6 +7,10 @@ export const CONTEXT_CHARS = 32;
 export const COMMENT_EXCLUDED =
   "input, textarea, pre, code, .mdmark-view-switch, .mdmark-view-board, .mdmark-filter-drawer, .mdmark-comment-mark, .mdmark-comment-popover, .mdmark-comment-add, .mdmark-comment-orphans";
 
+/** 選んだ文字の始まりと終わりが同じ 1 つに入っていればコメントを付けられるブロック */
+export const COMMENT_BLOCKS =
+  "p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote";
+
 /** 箇所を探す本文の文字に数えない場所。マーカーは本文の文字を変えないため、マーカーの中の文字は数える */
 const TEXT_EXCLUDED = COMMENT_EXCLUDED.split(", ")
   .filter((selector) => selector !== ".mdmark-comment-mark")

@@ -9,6 +9,10 @@ import {
 import type { FilterKind } from "../table/table.logic.ts";
 import { attachStickyRows } from "../table/table-sticky.interact.ts";
 import {
+  captureViewFocus,
+  restoreViewFocus,
+} from "./mdmark-view-focus.interact.ts";
+import {
   checkViewElementOptions,
   checkViewOptions,
   type MdmarkViewOptions,
@@ -425,11 +429,13 @@ export class MdmarkViewElement extends BaseElement {
       return;
     }
     const state = this.#captureState();
+    const focusRecord = captureViewFocus(this);
     this.#detach?.();
     this.#module = module;
     this.#stale = false;
     this.#detach = this.#draw({ module, items });
     this.#restoreState(state);
+    restoreViewFocus({ root: this, record: focusRecord });
   }
 
   /** 要素の `data-fill` を `fill` に合わせてから `drawView` で描き、描画を片付ける関数を返却する */

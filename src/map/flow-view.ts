@@ -79,8 +79,24 @@ import {
 export const DIM_SELECTOR =
   ".mdmark-diagram-node, .mdmark-diagram-wire, .mdmark-diagram-label, .mdmark-diagram-lifeline";
 
+/** ノードとグループの、今の図での場所 */
+export type MapItemPlace =
+  /** 描いている */
+  | { kind: "shown" }
+  /** 閉じたグループの中にある（`group` は、描いている最も外の閉じたグループの ID） */
+  | { kind: "inside"; group: string }
+  /** 中へ入ったグループの外にあり、描いていない */
+  | { kind: "outside" }
+  /** 図のデータに無い */
+  | { kind: "unknown" };
+
+/** ノードかグループの ID から、今の図での場所を返却する関数 */
+export type LocateMapItem = (id: string) => MapItemPlace;
+
 /** attachMapFlow の戻り値 */
 export type MapFlowHandle = {
+  /** ノードかグループの、今の図での場所を返却する */
+  locate: LocateMapItem;
   /** 外から強調を当てる（シーケンス図の再生） */
   focus: (target: { nodes: string[]; wires: string[] }) => void;
   /** 外から当てた強調を解く */
@@ -1003,6 +1019,38 @@ const visibleTargetOf = ({
   return { nodes: [...new Set(target.nodes.map(visible))], wires };
 };
 
+/** ノードかグループの、今の図での場所 */
+const placeOfItem = ({
+  chart,
+  layout,
+  id,
+}: {
+  chart: Flowchart;
+  layout: MapLayout;
+  id: string;
+}): MapItemPlace => {
+  if ([...layout.nodes, ...layout.groups].some((item) => item.id === id)) {
+    return { kind: "shown" };
+  }
+  const node = chart.nodes.find((item) => item.id === id);
+  if (!node && !chart.groups.some((item) => item.id === id)) {
+    return { kind: "unknown" };
+  }
+  const closed = new Set(
+    layout.groups.filter((group) => group.collapsed).map((group) => group.id),
+  );
+  let outermost: string | undefined;
+  for (
+    let at = node ? node.parent : parentOf({ chart, id });
+    at !== undefined;
+    at = parentOf({ chart, id: at })
+  )
+    if (closed.has(at)) outermost = at;
+  return outermost === undefined
+    ? { kind: "outside" }
+    : { kind: "inside", group: outermost };
+};
+
 /** 補足の changes のうち、図のノード・グループ・線の ID を指すものだけを残す（列・メンバーと無い ID を除く） */
 const changesOf = ({
   chart,
@@ -1917,6 +1965,7 @@ export const attachMapFlow = function* ({
   }
 
   return {
+    locate: (id) => placeOfItem({ chart, layout, id }),
     focus: (target) => {
       band?.stop();
       focus = focusOf({ layout, target });

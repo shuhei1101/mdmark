@@ -371,11 +371,53 @@ files:
     related:
       - to: MOD-1074-1
         type: implements
-  - path: table/mdmark-table-focus.logic.ts
-    description: モジュール構成『ライブラリ本体 / 表』のうち「フォーカスを戻す行の順と、セルの中の対応する要素の判定」を受け持ち、`<mdmark-table>` の行の代入の後のフォーカスの移動先を変える際に参照する。
-    tags: [topic:表, topic:フォーカス]
+  - path: shared/focus-target.logic.ts
+    description: モジュール構成『ライブラリ本体 / 記法の共通』のうち「フォーカスを戻す候補の順と、範囲の中の対応する要素の判定」を受け持ち、カスタム要素の描き直しの後のフォーカスの移動先を変える際に参照する。
+    tags: [topic:フォーカス, action:操作]
     related:
       - to: MOD-1107-1
+        type: implements
+  - path: shared/focus-target.interact.ts
+    description: モジュール構成『ライブラリ本体 / 記法の共通』のうち「フォーカスを持つ要素の取得・対応する要素の特定・フォーカスの移動」を受け持ち、部品の種類によらない判定と移動の方法を変える際に参照する。
+    tags: [topic:dom, topic:フォーカス, action:操作]
+    related:
+      - to: MOD-1111-1
+        type: implements
+  - path: diagram/diagram-focus.interact.ts
+    description: モジュール構成『ライブラリ本体 / 図』のうち「図の描き直しの前後のフォーカスの記録と復元」を受け持ち、図の中のフォーカスの移動先を変える際に参照する。
+    tags: [topic:dom, topic:図, topic:フォーカス]
+    related:
+      - to: MOD-1111-2
+        type: implements
+  - path: map/mdmark-map-focus.interact.ts
+    description: モジュール構成『ライブラリ本体 / map / 描画と操作』のうち「`<mdmark-map>` の描き直しの前後のフォーカスの記録と復元」を受け持ち、map の図の中のフォーカスの移動先を変える際に参照する。
+    tags: [topic:dom, topic:map, topic:フォーカス]
+    related:
+      - to: MOD-1111-3
+        type: implements
+  - path: views/mdmark-view-focus.interact.ts
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「`<mdmark-view>` の描き直しの前後のフォーカスの記録と復元」を受け持ち、ビューの中のフォーカスの移動先を変える際に参照する。
+    tags: [topic:dom, topic:ビュー, topic:フォーカス]
+    related:
+      - to: MOD-1111-4
+        type: implements
+  - path: comments/comment-focus.interact.ts
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「コメントの付け直しの前後のフォーカスの記録と復元」を受け持ち、付け直しの後のフォーカスの移動先を変える際に参照する。
+    tags: [topic:dom, topic:コメント, topic:フォーカス]
+    related:
+      - to: MOD-1111-5
+        type: implements
+  - path: comments/mdmark-comment-list-focus.interact.ts
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「`<mdmark-comment-list>` の描き直しの前後のフォーカスの記録と復元」を受け持ち、コメントの一覧の中のフォーカスの移動先を変える際に参照する。
+    tags: [topic:dom, topic:コメント, topic:フォーカス]
+    related:
+      - to: MOD-1111-6
+        type: implements
+  - path: table/mdmark-table-press.interact.ts
+    description: モジュール構成『ライブラリ本体 / 表』のうち「セルの編集中に入力欄の外を押したときの、確定の時点と描画の待ち」を受け持ち、確定の時点と待ちを終える条件を変える際に参照する。
+    tags: [topic:dom, topic:表, topic:イベント]
+    related:
+      - to: MOD-1111-7
         type: implements
   - path: table/mdmark-table-focus.interact.ts
     description: モジュール構成『ライブラリ本体 / 表』のうち「`<mdmark-table>` の行の代入と描き直しの前後のフォーカスの記録と復元」を受け持ち、記録する場所と戻し方を変える際に参照する。

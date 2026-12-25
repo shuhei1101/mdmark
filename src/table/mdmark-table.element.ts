@@ -8,9 +8,11 @@ import {
   applyCellRenderers,
   attachTableRows,
   cancelTableEdit,
+  editedCellIn,
   focusRowByKey,
   type MdmarkTableCellEditDetail,
   renderCellContent,
+  resumeCellEdit,
   type TableRowAddResult,
 } from "./mdmark-table.interact.ts";
 import {
@@ -38,6 +40,10 @@ import {
   captureTableFocus,
   restoreTableFocus,
 } from "./mdmark-table-focus.interact.ts";
+import {
+  afterCellPress,
+  isCellPressPending,
+} from "./mdmark-table-press.interact.ts";
 import {
   attachTablesSteps,
   captureTableState,
@@ -154,10 +160,33 @@ const renderReserved = (): void => {
   }
 };
 
-/** 次のマイクロタスクでまとめて描く要素に加える */
+/** 要素が描いている表の囲み */
+const tableOf = (element: HTMLElement): HTMLElement | null =>
+  element.querySelector<HTMLElement>(".mdmark-table");
+
+/** 予約した全ての要素を描き、押した操作で始まった編集を、描いた表で続ける */
+const renderAfterPress = (): void => {
+  const edits = [...reserved].map((element) => {
+    const wrapper = tableOf(element);
+    return { element, edit: wrapper && editedCellIn(wrapper) };
+  });
+  renderReserved();
+  for (const { element, edit } of edits) {
+    const wrapper = tableOf(element);
+    if (wrapper && edit) {
+      resumeCellEdit({ wrapper, edit });
+    }
+  }
+};
+
+/** 次のマイクロタスクでまとめて描く要素に加える（セルの編集中に押した操作の処理が終わるのを待っている間は、終わった後に描く） */
 const reserveRender = (element: MdmarkTableElement): void => {
   if (reserved.size === 0) {
-    queueMicrotask(renderReserved);
+    if (isCellPressPending()) {
+      afterCellPress(renderAfterPress);
+    } else {
+      queueMicrotask(renderReserved);
+    }
   }
   reserved.add(element);
 };
