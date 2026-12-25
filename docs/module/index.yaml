@@ -220,6 +220,10 @@ items:
   summary: ライブラリ本体 / 表 / mdmark-table.interact.ts
 - page: MOD-1074-1.ts.yaml
   summary: ライブラリ本体 / 表 / mdmark-table-cells.interact.ts
+- page: MOD-1107-1.ts.yaml
+  summary: ライブラリ本体 / 表 / mdmark-table-focus.logic.ts
+- page: MOD-1107-2.ts.yaml
+  summary: ライブラリ本体 / 表 / mdmark-table-focus.interact.ts
 - page: MOD-793-3.ts.yaml
   summary: ライブラリ本体 / 表 / mdmark-table.element.ts
 - page: MOD-797-1.ts.yaml

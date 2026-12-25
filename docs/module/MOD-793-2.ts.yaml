@@ -68,9 +68,10 @@ functions:
     returns:
       type: () => void
       description: 受け取りを解除し、編集中のセルを取り消す関数
-    side_effects: '`wrapper` に `click`・`keydown`・`focusout` を、行を押せない表と、付けた時点で行が無い表では `document` にも `keydown` を付け（どちらも戻り値の関数で解除する）、行の `tabindex` とセルの中身を書き換える'
+    side_effects: '`wrapper` に `click`・`keydown`・`focusout` を、行を押せない表と、付けた時点で行が無い表では `document` にも `keydown` を、どの表でも `document` に `blur`（キャプチャ）を付け（どれも戻り値の関数で解除する）、行の `tabindex` とセルの中身を書き換える'
     process: |-
       0. 編集中のセルを通知せずに記録した中身へ戻す関数を、`wrapper` をキーにした公開しない `WeakMap` に記録し（`cancelTableEdit` が使用する）、戻り値の関数で削除する。`handlers` の関数は呼ぶたびに呼ぶ側の今の行を参照するものを指定する（本文の行を置き換えても付け直さないため）
+      0-2. `document` の `blur`（キャプチャ）を受けるたびに、`relatedTarget`（フォーカスが移る先の要素）を公開しない変数 1 つに記録し、`setTimeout` の次のタスクで削除する（`focusTargetIn` が使用する）。記録は表ごとでなくページで 1 つにする（別の表へ移る場合も、移る先の表が参照するため）
       1. 表示している本文の行（`hidden` と `mdmark-table-empty` を除く）の最初の行を `tabindex="0"`、ほかを `-1` にする。並べ替え・絞り込みで `tabindex="0"` の行が隠れたら、表示している最初の行へ移す（`tbody` の `MutationObserver`）。表示している行からは class `is-page-hidden` の行（今のページの外の行）も除き、`MutationObserver` は `hidden` と `class` の変化を受ける。行を押せない表では、行に `tabindex` を付けず、付けた時点と `MutationObserver` の両方で `keepFocusCell` を呼ぶ
       2. `click` は、押した要素が表の中の `button`・`input`・`a`・`select`・`textarea` の中なら何もしない。`mdmark-cell-editable` のセルなら編集を始め、それ以外の本文の行のセルならその行を `tabindex="0"` にして `onRowClick(data-key)` を呼ぶ（行を押せない表では、編集中のセルを確定するのみ）。`行追加` のボタンなら、`addInput` があれば `addInput.fields()` を呼んで欄の列を記録し、表の下に `renderAddInput` の入力行を開いて行のキーの入力欄へフォーカスを移し、無ければ `onRowAdd()` を呼ぶ
       3. 行の `keydown` は、↑・↓ で表示している前・次の行を `tabindex="0"` にし、内部の関数 `focusTableRow` でフォーカスを移す（端では動かない）。`focusTableRow` は、行の `focus({ preventScroll: true })`・`updateStickyHeights(row)`・`scrollIntoView({ block: "nearest", inline: "nearest" })` を順に呼び、行の全体を、留めた見出し行に隠れない位置に出す。Enter で `onRowClick`、F2 で行の中の最初の `mdmark-cell-editable` のセルの編集を始める（無ければ何もしない）。どれも `preventDefault` する
@@ -443,7 +444,7 @@ functions:
     kind: 関数
     scope: internal
     summary: '`attachTableRows` を付けた表の編集中のセルを、`onCellEdit` を呼ばずに記録した中身へ戻す'
-    description: '`attachTableRows` が記録した関数を呼ぶ。編集中のセルが無いか、記録が無ければ何もしない。入力欄を削除する前に編集の状態を解除するため、削除で起きる `focusout` で確定しない。編集の状態を解除した後・入力欄を削除する前に、入力欄がフォーカスを持っていればそのセルの行へフォーカスを移す（Esc での取り消しと同じ移動先。行を押せない表では、そのセルを `setFocusCell` に指定し、`focus({ preventScroll: true })` を呼ぶ）。行を置き換える `replaceTableRows` は、その行のフォーカスとして同じキーの行・先頭の行・表を包む要素の順に移す。行を押せない表では、`captureCellFocus` がそのセルを起点に戻す先を決める'
+    description: '`attachTableRows` が記録した関数を呼ぶ。編集中のセルが無いか、記録が無ければ何もしない。入力欄を削除する前に編集の状態を解除するため、削除で起きる `focusout` で確定しない。編集の状態を解除した後・入力欄を削除する前に、入力欄がフォーカスを持っていればそのセルの行へフォーカスを移す（Esc での取り消しと同じ移動先。行を押せない表では、そのセルを `setFocusCell` に指定し、`focus({ preventScroll: true })` を呼ぶ）。続けて呼ぶ `captureTableFocus` が、その行かセルをフォーカスの場所として記録する'
     args:
       - name: params
         type: '{ wrapper: HTMLElement }'
@@ -471,6 +472,39 @@ functions:
         condition: 行を押せない表で `R2` の担当のセルを押して 1 文字を足し、`cancelTableEdit` を呼ぶ
         mock: '`onCellEdit` を記録する関数'
         expected: '`true` を返却し、セルが押す前の中身で、`onCellEdit` は呼ばれず、`R2` の担当のセルがフォーカスと `tabindex="0"` を持つ'
+  - name: focusTargetIn
+    title: 表の中のフォーカスの対象を返却する
+    container: src/table/mdmark-table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 表の中でフォーカスを持つ要素か、フォーカスが移る途中の移る先の要素を返却する
+    description: '`document.activeElement` が `body` 以外ならその要素を、`body` なら `attachTableRows` が記録した移る先の要素を対象にする。`focusout` の受け取りの中で行を代入すると、フォーカスが移り終える前に描画が始まるため、移る先を記録から取得する'
+    args:
+      - name: wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+    returns:
+      type: HTMLElement | undefined
+      description: 対象の要素。表の中に無ければ `undefined`
+    unit_tests:
+      - name: test_focus_target_in
+        case: 正常
+        summary: フォーカスを持つ要素を返却し、表の外なら undefined にする
+        condition: 操作を付けた表の行、続けて表の外のボタンにフォーカスを移して呼ぶ
+        mock: なし（ブラウザ）
+        expected: 1 回目はその行、2 回目は `undefined`
+      - name: test_focus_target_in_when_moving
+        case: 正常
+        summary: フォーカスが移る途中は、移る先の要素を返却する
+        condition: セルを編集して値を変え、実際の Tab キーで同じ行のボタンへ移る。別の回で、表の外のボタンへ移る
+        mock: '`onCellEdit` は、予約したマイクロタスクの中で `focusTargetIn` を呼び、返却値を記録する'
+        expected: 1 回目は同じ行のボタン、2 回目は `undefined`。次のタスクでフォーカスを外して呼ぶと `undefined`
+    refs:
+      - to: IF-793-1
+        item: constraints[行の代入と描き直しの後のフォーカス]
+        type: requires
+        when: 関数 `focusTargetIn` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「行の代入と描き直しの後のフォーカス」の、フォーカスが移る途中の代入の扱いを守っているかを確認する。
 tags:
   - name: topic:表
     main: true
@@ -481,7 +515,9 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `focusTargetIn`と、移る先の要素の記録（内部の変数） | 移る先・フォーカス・relatedTarget・activeElement・isTabbing | `isTabbing`（`attachTableRows` の内部の変数）・`onFocusout`（同） | 別に新規作成する。`isTabbing` は Tab キーで移ったかの判定のみで、移る先を持たない。`onFocusout` は編集の確定の判定にのみ `relatedTarget` を使用する |
     | `TableRowAddResult` | 結果・確定・戻り値 | `onCellEdit` の戻り値（`boolean`） | 別に新規作成する。誤り・残す・閉じるの 3 つを分けるため、真偽値では表せない |
+    | `keyedRows`・`shownRows`・`isPressable`・`setFocusRow` の公開（`mdmark-table-focus.interact.ts` が使用する） | 行・表示・押せる・tabindex | このファイルの内部の関数 | 既存を使用する。処理は変えず、同じ処理を 2 つのファイルに持たないよう export する |
     | `keyedRows`・`isPressable`・`isFocusableCell`・`setFocusTarget`・`focusEdited`（内部の関数） | 押せる・pressable・フォーカス・行・セル | `setFocusRow`（内部の関数）・`setFocusCell`・`focusTableCell`（`mdmark-table-cells.interact.ts`） | 別に新規作成する。候補は行かセルの一方のみを対象にし、行を押せるかで対象を選ばない。選んだ後の処理には候補を使用する |
     | `focusTableRow`（内部の関数） | 行・フォーカス・隠れる・focus・row | `focusTableCell`（`mdmark-table-cells.interact.ts`）・`focusEdited`（内部の関数） | 別に新規作成する。候補は、セルの `tabindex` とピン止めの列を処理するか、編集を終えた後のみを受け持つ。`focusEdited` と `focusRowByKey` は、この関数を使用する |
     | `focusRowByKey` | 行・フォーカス・スクロール・scrollIntoView | `attachTables` の行へのリンクの `revealTarget`（`table.interact.ts`）・`attachTableRows` の ↑↓ の `tabindex` の移動 | 別に新規作成する。`revealTarget` は `#ID` の行を強調し、閉じた表を開き、絞り込みを解除して中央へ移る処理で、隠れた行では何もしない `focusRow` と振る舞いが違う。`tabindex` を移す処理は `attachTableRows` のものを使用する |

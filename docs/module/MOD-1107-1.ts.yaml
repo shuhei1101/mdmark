@@ -1,0 +1,131 @@
+id: MOD-1107-1
+visibility: internal
+title: ライブラリ本体 / 表 / mdmark-table-focus.logic.ts
+lead: '`<mdmark-table>` の行の代入と描き直しの後にフォーカスを戻す先の決め方を、DOM を使用せずに受け持ち、候補の行の順とセルの中の対応する要素の条件を変える際に参照する。'
+data_models:
+  - name: FocusItem
+    title: セルの中のフォーカスできる要素の情報
+    container: src/table/mdmark-table-focus.logic.ts
+    usecase: 表をカスタム要素で描く
+    role: 値
+    summary: 対応する要素を決めるための、要素 1 つのタグ名と名前
+    properties:
+      - name: tag
+        type: string
+        description: 小文字のタグ名
+      - name: name
+        type: string
+        description: 読み上げ用の名前。無ければ空の文字
+functions:
+  - name: nearestKeys
+    title: 近い順のキーを返却する
+    container: src/table/mdmark-table-focus.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 前の並びのうち今も残るキーを、同じキー・後ろの近い順・前の近い順に並べて返却する
+    description: 行のキーと、`select` の絞り込みの選択肢の値の両方に使用する。前の並びに `key` が無い場合は、今の並びに `key` があればそれのみを返却する
+    args:
+      - name: params
+        type: '{ key: string; before: string[]; after: string[] }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.key
+        type: string
+        required: true
+        description: フォーカスを持っていた行か選択肢のキー
+      - name: params.before
+        type: string[]
+        required: true
+        description: 代入の前の並び
+      - name: params.after
+        type: string[]
+        required: true
+        description: 代入の後に表示しているキー
+    returns:
+      type: string[]
+      description: '`after` にあるキーのみの並び。1 つも残らなければ空の配列'
+    unit_tests:
+      - name: test_nearest_keys
+        case: 正常
+        summary: 同じキー、後ろ、前の順に並べ、残っていないキーを除く
+        condition: '`before` が `R1`〜`R5`、`key` が `R3`。`after` が (a) `R5`・`R4`・`R3`・`R1`、(b) `R1`・`R2`・`R5`、(c) `R2`・`R1`・`X`、(d) `X`・`Y`、(e) 空'
+        mock: なし
+        expected: (a) `R3`・`R4`・`R5`・`R1`、(b) `R5`・`R2`・`R1`、(c) `R2`・`R1`、(d) と (e) は空の配列
+      - name: test_nearest_keys_when_key_not_in_before
+        case: 正常
+        summary: 前の並びに無いキーは、今の並びにある場合のみ返却する
+        condition: '`before` が `R1`・`R2`、`key` が `R9`。`after` が (a) `R1`・`R9`、(b) `R1`・`R2`'
+        mock: なし
+        expected: (a) `R9`、(b) 空の配列
+    refs:
+      - to: IF-793-1
+        item: constraints[行の代入と描き直しの後のフォーカス]
+        type: requires
+        when: 関数 `nearestKeys` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「行の代入と描き直しの後のフォーカス」の候補の行の順を守っているかを確認する。
+  - name: matchingItemIndex
+    title: 対応する要素の位置を返却する
+    container: src/table/mdmark-table-focus.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 前のセルの要素の並びと今のセルの要素の並びから、フォーカスを戻す要素の位置を決める
+    args:
+      - name: params
+        type: '{ before: FocusItem[]; index: number; after: FocusItem[] }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.before
+        type: FocusItem[]
+        required: true
+        description: 前のセルのフォーカスできる要素の並び
+      - name: params.index
+        type: number
+        required: true
+        description: '`before` のうち、フォーカスを持つ要素の位置'
+      - name: params.after
+        type: FocusItem[]
+        required: true
+        description: 今のセルのフォーカスできる要素の並び
+    returns:
+      type: number | undefined
+      description: '`after` での位置。対応する要素が無ければ `undefined`'
+    process: |-
+      1. `before[index]` が無ければ `undefined` を返却する
+      2. `before[index]` の名前が空でなければ、`before` でタグ名と名前が同じ要素の中での順番を求め、`after` でタグ名と名前が同じ要素のうち、同じ順番の要素の位置を返却する。同じ要素が `after` に 1 つのみなら、順番によらずその位置を返却する
+      3. `before` と `after` の数が同じで、`after[index]` のタグ名が `before[index]` と同じで、`after[index]` の名前が空か、タグ名と名前が同じ要素が `before` の `index` 以外に無ければ、`index` を返却する
+      4. どれにも該当しなければ `undefined` を返却する
+    unit_tests:
+      - name: test_matching_item_index_when_same_name
+        case: 正常
+        summary: タグ名と名前が同じ要素を、並びが変わっても返却する
+        condition: (a) `着手`・`削除` の `着手` から `削除`・`着手`、(b) `削除` が 2 つの 2 つ目から同じ 2 つ、(c) `詳細` の `a` と `button` が並ぶセルの `a` から `button`・`a`
+        mock: なし
+        expected: (a) `1`、(b) `1`、(c) `1`
+      - name: test_matching_item_index_when_renamed
+        case: 正常
+        summary: 数が同じで名前のみが変わった要素は、同じ順番で返却する
+        condition: (a) `開く`・`削除` の `開く` から `閉じる`・`削除`、(b) `設計を削除` から `実装を削除`、(c) 名前が空の `input` 2 つの 2 つ目から同じ 2 つ
+        mock: なし
+        expected: (a) `0`、(b) `0`、(c) `1`
+      - name: test_matching_item_index_when_other_operation
+        case: 正常
+        summary: 別の操作の要素しか無ければ undefined にする
+        condition: '`着手`・`削除` の `着手` から、(a) `削除`、(b) `削除`・`復元`、(c) 空。(d) 名前が空の `button` 2 つの 1 つ目から、名前が空の `button` 1 つ。(e) `button` の `開く` から `a` の `閉じる`'
+        mock: なし
+        expected: どれも `undefined`
+    refs:
+      - to: IF-793-1
+        item: constraints[セルの中の対応する要素]
+        type: requires
+        when: 関数 `matchingItemIndex` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「セルの中の対応する要素」の条件を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `mdmark-table-focus.logic.ts` | フォーカス・候補・focus・logic | `mdmark-table.logic.ts`・`table.logic.ts` | 別に新規作成する。候補は指定の確認と、表の値の計算を受け持ち、フォーカスの移動先を扱わない |
+    | `nearestKeys` | 近い・次・前・nearest・next・neighbor | `showTableRow`（`mdmark-table-cells.interact.ts`）・`neighborOf`（`table-settings.interact.ts` の内部の関数） | 別に新規作成する。候補は今の DOM の並びで隣を選び、前の並びから残ったキーを選ぶ処理を持たない |
+    | `matchingItemIndex`・`FocusItem` | 対応・同じ要素・match・名前 | `moveFocusOnRemoved`（`mdmark-comment-list.element.ts`） | 別に新規作成する。候補は決まった class のボタンへ移し、利用側が描いた要素を特定しない |
+tags:
+  - name: topic:表
+    main: true
+  - name: topic:フォーカス
+  - name: action:操作

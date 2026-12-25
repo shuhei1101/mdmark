@@ -733,6 +733,53 @@ functions:
         item: functions[captureTableState]
         type: references
         when: 関数 `withAddedColumns` を変える際に、モジュール構成『table.interact.ts』の関数 `captureTableState` が返却する `order` が、全ての列のキーを持つかを確認する。
+  - name: hasSameColumnTools
+    title: 列の操作の構成が同じかを判定する
+    container: src/table/mdmark-table.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 2 つの表の部品の引数で、行の値から決まる列の操作が同じかを返却する
+    description: '`rows` のみの代入で、本文の行のみを置き換えられるかの判定に使用する。`noSort`・`filters` の列と `kind`・`arrayColumns`・`long` を比べる。`rowProcessing` が `app` の表は、`long` を比べない（行の値が列の操作に影響しないため）'
+    args:
+      - name: params
+        type: '{ before: TableOptions; after: TableOptions; rowProcessing: MdmarkTableRowProcessing | undefined }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.before
+        type: TableOptions
+        required: true
+        description: 描いている表の `toTableOptions` の結果
+      - name: params.after
+        type: TableOptions
+        required: true
+        description: 代入された行の `toTableOptions` の結果
+      - name: params.rowProcessing
+        type: MdmarkTableRowProcessing | undefined
+        required: true
+        description: 行の処理の担当
+    returns:
+      type: boolean
+      description: 同じなら `true`
+    unit_tests:
+      - name: test_has_same_column_tools
+        case: 正常
+        summary: 行の値のみが変わる場合は同じ、列の操作が変わる場合は違うと判定する
+        condition: '`toTableOptions` に、短い文字の 4 列 3 行と、(a) 別の短い文字の行、(b) 空の行、(c) 担当の列に文字列の配列を持つ行、(d) `filter: {}` を持つ担当の列に長文を持つ行、(e) `sortable: false` の列に長文を持つ行を指定した結果を比べる'
+        mock: なし
+        expected: (a)・(b) は `true`、(c)・(d)・(e) は `false`
+      - name: test_has_same_column_tools_when_app
+        case: 正常
+        summary: アプリが行を処理する表は、行の値によらず同じと判定する
+        condition: '`rowProcessing` を `app` にした結果に、`test_has_same_column_tools` の (d) の行を指定する'
+        mock: なし
+        expected: '`true`'
+    callees:
+      - '#functions[toTableOptions]'
+    refs:
+      - to: IF-793-1
+        item: constraints[行を代入し直したときの表示の維持]
+        type: requires
+        when: 関数 `hasSameColumnTools` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「行を代入し直したときの表示の維持」が定める、描き直す条件に一致するかを確認する。
 tags:
   - name: topic:表
     main: true
@@ -769,6 +816,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `hasSameColumnTools` | 同じ・比べる・構成・same・equal・changed | `structureChanged`（`mdmark-table.element.ts`） | 別に新規作成する。候補はプロパティを代入したかの記録で、行の値から決まる列の操作の変化を判定しない |
     | `isRowPressable`（内部の関数） | 押せる・pressable・enabled・機能 | `featuresOf`（内部の関数） | 別に新規作成する。候補は表の部品の機能の名前の並びを返却し、行の押下は機能の名前に含めない |
     | `MdmarkTableAddFeature` | add・機能・features | `MdmarkTableFeatures` の値 `{ enabled?: boolean }` | 既存を広げる。`features.add` の値の型だけを `enabled` に `keyTitle`・`validateKey` を加えた型にする |
     | `MdmarkTableRowProcessing`（型。`dist/index.d.ts` から公開しない） | 処理・担当・element・app | 無し | 別に新規作成する。`element`・`app` の値の組を、要素のプロパティと `toTableOptions`・`attachTables` の引数で共通に使用する |
