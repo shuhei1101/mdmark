@@ -4247,6 +4247,12 @@ test("test_fill", async () => {
     id: "fill",
     viewport: { width: 800, height: 600 },
   });
+  // ピン止めの位置は、ストーリーが描いた後に付くのを待つ
+  await page.waitForFunction(
+    () =>
+      document.querySelector<HTMLElement>("tbody td.is-pinned-col")?.style
+        .left === "0px",
+  );
   // 検証
   const fill = await measureFill(page);
   expect(fill.height).toBe(FILL_HEIGHT);
