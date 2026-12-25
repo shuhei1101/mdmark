@@ -164,6 +164,12 @@ functions:
         condition: '`{autoplay}` の動画 1 つと、両方の文に `{autoplay}` の動画を持つ 2 つの文を比べる範囲（見せ方はタブ）を、`deferMediaLoads` に経由して画面の中に描いた要素に、`media`・`compare`・`tabs` がオンで `false` を返却する `mediaAutoplay` を指定して付ける。続けて、見せ方を横並びに切り替える'
         mock: '`mediaAutoplay` は呼ばれた回数を記録する。`HTMLMediaElement.prototype.play` を、呼ばれた回数を記録する関数に差し替える'
         expected: 付けた後は `mediaAutoplay` が 2 回（本文の動画と、選んだタブの動画）、切り替えた後は 4 回（描き直した 2 つの動画を加える）呼ばれる。どちらの時点でも、表示している動画が `preload="metadata"` で `autoplay` と `data-autoplay-pending` を持たず、`play` が 0 回
+      - name: test_attach_interactions_when_compare_side_by_side_operated
+        case: 正常
+        summary: 比べる範囲の横並びの中身の操作を、1 回のみ処理する
+        condition: '`mode` が `side-by-side` の比べる範囲の両方の文に、再生のボタン・画像・言語 `ts` のコードブロックを持つ要素に、全ての機能がオンで付ける。左の列の再生のボタンを押して閉じ、画像を押して閉じ、コピーのボタンを押す'
+        mock: '`navigator.clipboard.writeText` を、呼ばれた回数を記録し、50 ミリ秒後に解決する関数に差し替える'
+        expected: 再生のボタンと画像を押した後の `dialog[open]` はどちらも 1 つで、`writeText` が 1 回呼ばれる
 lead: '描いた文書への記法の操作の付与を受け持ち、描いた文書での読者の操作を追加・変更するときに参照する。'
 tags:
   - name: action:操作

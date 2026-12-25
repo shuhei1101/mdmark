@@ -13,7 +13,8 @@ functions:
     summary: 要素の親から外へ最初に出る、自分で操作を付ける範囲（`SEPARATE_RANGE`）が無いか、`root` そのものか、`root` の中に無ければ `root` に付ける操作の対象にする
     description: |-
       比べる範囲は描き直した中身へ `attachInteractions` を呼び直して自分で操作を付け、コードブロックの描いた結果は入れ子の `mount` が、左右に並べる差分の並びは `attachDiff` が操作を付けるため、外側の `root` に付ける操作の対象から範囲の中身を除く。範囲の要素そのものは外側の `root` の対象にする。
-      入れ子の `mount` の `root` は描いた結果の要素（`.mdmark-code-preview`）、`attachDiff` が操作を付ける `root` は並びの要素（`.mdmark-diff-pair`・`.mdmark-diff-pair-stacked`）そのもののため、中身はその操作の対象になる
+      入れ子の `mount` の `root` は描いた結果の要素（`.mdmark-code-preview`）、`attachDiff` が操作を付ける `root` は `SEPARATE_RANGE_ATTRIBUTE` を付けた並びの要素そのもののため、中身はその操作の対象になる。
+      比べる範囲の横並びも `.mdmark-diff-pair`・`.mdmark-diff-pair-stacked` で描くが、属性を持たないため、中身は `.mdmark-compare-body` に付ける操作の対象になる
     args:
       - name: params
         type: '{ root: Element; element: Element }'
@@ -46,9 +47,15 @@ functions:
       - name: test_owns_element_when_side_by_side_diff
         case: 正常
         summary: 左右に並べる差分の並びの中身を、並びを root にした操作のみの対象にする
-        condition: '`root` の中に、段落を持つ `.mdmark-diff-pair` と、段落を持つ `.mdmark-diff-pair-stacked` を配置した要素'
+        condition: '`root` の中に、`SEPARATE_RANGE_ATTRIBUTE` と段落を持つ `.mdmark-diff-pair` と `.mdmark-diff-pair-stacked` を配置した要素'
         mock: Chromium の `document`
         expected: '`root` に対して 2 つの並びの要素が `true`、中の段落がどちらも `false`。それぞれの並びの要素に対して、自分の中の段落が `true`'
+      - name: test_owns_element_when_compare_side_by_side
+        case: 正常
+        summary: 比べる範囲の横並びの中身を、比べる範囲が付ける操作の対象にする
+        condition: '`root` の中の `.mdmark-compare` の `.mdmark-compare-body` に、段落を持つ `.mdmark-diff-pair` と `.mdmark-diff-pair-stacked`（どちらも `SEPARATE_RANGE_ATTRIBUTE` を持たない）を配置した要素。同じ構造を、`SEPARATE_RANGE_ATTRIBUTE` を持つ要素の中に配置した場合も確認する'
+        mock: Chromium の `document`
+        expected: どちらの場合も、`.mdmark-compare-body` に対して 2 つの段落が `true`、`root` に対して `false`
   - name: ownedElements
     title: 操作の対象の要素を選ぶ
     container: src/shared/own-scope.interact.ts
@@ -94,8 +101,8 @@ constants:
   - name: SEPARATE_RANGE
     title: 自分で操作を付ける範囲
     container: src/shared/own-scope.interact.ts
-    summary: 外側の `root` に付ける操作の対象から中身を除く範囲のセレクタ。2 つの文を比べる範囲と、言語 markdown のコードブロックの描いた結果と、左右に並べる差分の広い幅・狭い幅の並び
-    value: '".mdmark-compare, .mdmark-code-preview, .mdmark-diff-pair, .mdmark-diff-pair-stacked"'
+    summary: 外側の `root` に付ける操作の対象から中身を除く範囲のセレクタ。2 つの文を比べる範囲と、言語 markdown のコードブロックの描いた結果と、`SEPARATE_RANGE_ATTRIBUTE` を持つ要素（左右に並べる差分の広い幅・狭い幅の並び）
+    value: '`.mdmark-compare, .mdmark-code-preview, [${SEPARATE_RANGE_ATTRIBUTE}]`'
     refs:
       - to: IF-472-35
         item: constraints[言語 markdown のコードブロックの描いた結果]
@@ -105,3 +112,13 @@ constants:
         item: constraints[左右に並べる差分]
         type: requires
         when: 定数 `SEPARATE_RANGE` を変える際に、インターフェース定義『文書を描く』の制約「左右に並べる差分」の、操作を 1 回のみ処理する決まりを守っているかを確認する。
+  - name: SEPARATE_RANGE_ATTRIBUTE
+    title: 自分で操作を付ける範囲を表す属性
+    container: src/shared/own-scope.interact.ts
+    summary: 中身へ `attachInteractions` を呼ぶ側が、操作を付ける前に、その `root` にする要素へ付ける属性。`attachDiff` が、左右に並べる差分の並びに付ける
+    value: '"data-mdmark-separate-range"'
+notes:
+  再利用と新規作成の判定: |
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `SEPARATE_RANGE_ATTRIBUTE` | 範囲・range・scope・own・操作を付ける・`data-mdmark-` | 外観の class `.mdmark-diff-pair`・`.mdmark-diff-pair-stacked`、`data-mdmark-own`（記法が作った要素の検査に使用する属性）、`mount.ts` の `previewTargets` | 別に新規作成する。外観の class は 2 つの文を比べる範囲の横並びも使用し、そこでは `.mdmark-compare-body` が操作を付ける `root` のため、範囲にすると横並びの中身の操作を失う。`data-mdmark-own` は配置の前に取り除かれる検査用の値、`previewTargets` は描いた結果の `mount` の描く先の記録で、意味が違う |
