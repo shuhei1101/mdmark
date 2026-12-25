@@ -12,6 +12,8 @@ afterAll(holder.close);
 const NARROW = { width: 390, height: 844 };
 /** 押せる大きさの最小（px） */
 const MIN_TARGET_PX = 24;
+/** チェックボックスの label の幅と高さ（px） */
+const CHECK_LABEL_PX = 32;
 
 /** コメントの一覧のストーリーを開く */
 const open = ({
@@ -92,6 +94,27 @@ test("test_default", async () => {
   await expect(
     page.locator(".mdmark-comment-list-items b").count(),
   ).resolves.toBe(0);
+  const checks = await page
+    .locator("label.mdmark-comment-list-check")
+    .evaluateAll((labels) =>
+      labels.map((label) => {
+        const input = label.querySelector("input");
+        const { width, height } = label.getBoundingClientRect();
+        return {
+          label: getComputedStyle(label).cursor,
+          input: input ? getComputedStyle(input).cursor : "",
+          size: [width, height],
+        };
+      }),
+    );
+  expect(checks).toHaveLength(4);
+  for (const check of checks) {
+    expect(check).toEqual({
+      label: "pointer",
+      input: "pointer",
+      size: [CHECK_LABEL_PX, CHECK_LABEL_PX],
+    });
+  }
 });
 
 // 1 件目と 3 件目を選んだ一覧で開く（Selected）
