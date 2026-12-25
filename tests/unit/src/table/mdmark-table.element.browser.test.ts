@@ -726,6 +726,138 @@ test("test_render_now_when_columns_added", async () => {
   expect(shownColumns(element)).toEqual(["title", "state", "updated", "due"]);
 });
 
+/** テーブル設定の目のアイコンの数と、表示している列のキー */
+const switchState = (
+  element: HTMLElement,
+): { eyes: number; shown: string[] } => ({
+  eyes: element.querySelectorAll("button.mdmark-table-settings-eye").length,
+  shown: shownColumns(element),
+});
+
+/** 4 列を全て表示し、目のアイコンを持つ表 */
+const SWITCHABLE = {
+  eyes: 4,
+  shown: ["title", "state", "owner", "updated"],
+};
+
+/** 4 列を全て表示し、目のアイコンを持たない表 */
+const NOT_SWITCHABLE = { ...SWITCHABLE, eyes: 0 };
+
+/** プロパティを指定して描いた 5 行の表 */
+const renderedTable = async (
+  properties: Partial<StatefulTable>,
+): Promise<StatefulTable> => {
+  const element: StatefulTable = createTable();
+  Object.assign(element, { columns: columns(), rows: rows(), ...properties });
+  await flush();
+  return element;
+};
+
+// 隠した列があることにより付けたテーブル設定を、全ての列を表示した後の描き直しで保つ（正常系）
+test("test_render_now_when_columns_feature_kept", async () => {
+  // 準備
+  await loadElement();
+  const byState = await renderedTable({ state: { hidden: ["updated"] } });
+  const byColumn = await renderedTable({
+    columns: columnsWithHidden(["updated"]),
+  });
+  toggleColumn({ element: byState, title: "更新日" });
+  toggleColumn({ element: byColumn, title: "更新日" });
+  // 実行
+  const results = [];
+  for (const properties of [
+    { rows: rows() },
+    { rows: rows() },
+    { features: { count: {} } },
+    { state: { hidden: [] } },
+    { state: { sort: { key: "title", direction: "asc" } } },
+  ]) {
+    Object.assign(byState, properties);
+    await flush();
+    results.push(switchState(byState));
+  }
+  byState.remove();
+  document.body.append(byState);
+  await flush();
+  results.push(switchState(byState));
+  byColumn.columns = columns();
+  await flush();
+  results.push(switchState(byColumn));
+  // 検証
+  expect(results).toEqual(Array.from({ length: 7 }, () => SWITCHABLE));
+  // 実行: もう一度列を隠す
+  toggleColumn({ element: byState, title: "担当" });
+  // 検証
+  expect(shownColumns(byState)).toEqual(["title", "state", "updated"]);
+});
+
+// 列を隠していない表と、前の表が無い表には、テーブル設定を付けない（正常系）
+test("test_render_now_when_columns_feature_not_added", async () => {
+  // 準備
+  await loadElement();
+  const empty = await renderedTable({ state: { hidden: [] } });
+  const firstColumn = await renderedTable({ state: { hidden: ["title"] } });
+  const byFeature = await renderedTable({ features: { columns: {} } });
+  const invalid = await renderedTable({ state: { hidden: ["updated"] } });
+  const rendered = [empty, firstColumn].map(switchState);
+  // 実行
+  empty.rows = rows();
+  firstColumn.rows = rows();
+  toggleColumn({ element: byFeature, title: "担当" });
+  toggleColumn({ element: byFeature, title: "担当" });
+  byFeature.features = {};
+  toggleColumn({ element: invalid, title: "更新日" });
+  invalid.rows = [...rows(), ...rows()];
+  await flush();
+  const notice = invalid.querySelector(".mdmark-notice");
+  invalid.rows = rows();
+  await flush();
+  // 検証
+  expect(rendered).toEqual([NOT_SWITCHABLE, NOT_SWITCHABLE]);
+  expect(notice).not.toBeNull();
+  expect([empty, firstColumn, byFeature, invalid].map(switchState)).toEqual(
+    Array.from({ length: 4 }, () => NOT_SWITCHABLE),
+  );
+});
+
+// features.columns の enabled が false でも、state で隠した表はテーブル設定を保つ（正常系）
+test("test_render_now_when_columns_feature_disabled", async () => {
+  // 準備
+  await loadElement();
+  const features = { columns: { enabled: false } };
+  const byState = await renderedTable({
+    features,
+    state: { hidden: ["updated"] },
+  });
+  const eyesBefore = switchState(byState).eyes;
+  toggleColumn({ element: byState, title: "更新日" });
+  // 実行
+  byState.rows = rows();
+  await flush();
+  const byColumn = await renderedTable({
+    features,
+    columns: columnsWithHidden(["updated"]),
+  });
+  // 検証
+  expect(eyesBefore).toBe(4);
+  expect(switchState(byState)).toEqual(SWITCHABLE);
+  expect(switchState(byColumn)).toEqual(NOT_SWITCHABLE);
+});
+
+// 利用者が隠した列を、描き直す直前の表で数える（正常系）
+test("test_render_now_when_columns_feature_kept_after_user_hide", async () => {
+  // 準備
+  await loadElement();
+  const element = await renderedTable({ features: { columns: {} } });
+  toggleColumn({ element, title: "担当" });
+  // 実行
+  element.features = {};
+  element.state = { hidden: [] };
+  await flush();
+  // 検証
+  expect(switchState(element)).toEqual(SWITCHABLE);
+});
+
 // 表を描いた後の誤った columns は、例外を投げずに通知ブロックにする（異常系）
 test("test_render_now_when_columns_invalid_after_render", async () => {
   // 準備
