@@ -12,8 +12,8 @@ functions:
     scope: internal
     summary: 要素の親から外へ最初に出る、自分で操作を付ける範囲（`SEPARATE_RANGE`）が無いか、`root` そのものか、`root` の中に無ければ `root` に付ける操作の対象にする
     description: |-
-      比べる範囲は描き直した中身へ `attachInteractions` を呼び直して自分で操作を付け、コードブロックの描いた結果は入れ子の `mount` が操作を付けるため、外側の `root` に付ける操作の対象から範囲の中身を除く。範囲の要素そのものは外側の `root` の対象にする。
-      入れ子の `mount` の `root` は、描いた結果の要素（`.mdmark-code-preview`）そのもののため、描いた結果の中身は入れ子の `mount` の操作の対象になる
+      比べる範囲は描き直した中身へ `attachInteractions` を呼び直して自分で操作を付け、コードブロックの描いた結果は入れ子の `mount` が、左右に並べる差分の並びは `attachDiff` が操作を付けるため、外側の `root` に付ける操作の対象から範囲の中身を除く。範囲の要素そのものは外側の `root` の対象にする。
+      入れ子の `mount` の `root` は描いた結果の要素（`.mdmark-code-preview`）、`attachDiff` が操作を付ける `root` は並びの要素（`.mdmark-diff-pair`・`.mdmark-diff-pair-stacked`）そのもののため、中身はその操作の対象になる
     args:
       - name: params
         type: '{ root: Element; element: Element }'
@@ -43,6 +43,12 @@ functions:
         condition: '`root` の中に `.mdmark-code-preview` を持ち、その中に段落と、段落を持つ `.mdmark-compare` と、段落を持つ入れ子の `.mdmark-code-preview` を配置した要素'
         mock: Chromium の `document`
         expected: '`root` に対して外側の `.mdmark-code-preview` が `true`、その中の段落が全て `false`。外側の `.mdmark-code-preview` に対して直下の段落が `true`、`.mdmark-compare` と入れ子の `.mdmark-code-preview` の中の段落が `false`。入れ子の `.mdmark-code-preview` に対して、その中の段落が `true`'
+      - name: test_owns_element_when_side_by_side_diff
+        case: 正常
+        summary: 左右に並べる差分の並びの中身を、並びを root にした操作のみの対象にする
+        condition: '`root` の中に、段落を持つ `.mdmark-diff-pair` と、段落を持つ `.mdmark-diff-pair-stacked` を配置した要素'
+        mock: Chromium の `document`
+        expected: '`root` に対して 2 つの並びの要素が `true`、中の段落がどちらも `false`。それぞれの並びの要素に対して、自分の中の段落が `true`'
   - name: ownedElements
     title: 操作の対象の要素を選ぶ
     container: src/shared/own-scope.interact.ts
@@ -88,10 +94,14 @@ constants:
   - name: SEPARATE_RANGE
     title: 自分で操作を付ける範囲
     container: src/shared/own-scope.interact.ts
-    summary: 外側の `root` に付ける操作の対象から中身を除く範囲のセレクタ。2 つの文を比べる範囲と、言語 markdown のコードブロックの描いた結果
-    value: '".mdmark-compare, .mdmark-code-preview"'
+    summary: 外側の `root` に付ける操作の対象から中身を除く範囲のセレクタ。2 つの文を比べる範囲と、言語 markdown のコードブロックの描いた結果と、左右に並べる差分の広い幅・狭い幅の並び
+    value: '".mdmark-compare, .mdmark-code-preview, .mdmark-diff-pair, .mdmark-diff-pair-stacked"'
     refs:
       - to: IF-472-35
         item: constraints[言語 markdown のコードブロックの描いた結果]
         type: requires
         when: 定数 `SEPARATE_RANGE` を変える際に、インターフェース定義『文書を描く』の制約「言語 markdown のコードブロックの描いた結果」の、操作を 1 回のみ処理する決まりを守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[左右に並べる差分]
+        type: requires
+        when: 定数 `SEPARATE_RANGE` を変える際に、インターフェース定義『文書を描く』の制約「左右に並べる差分」の、操作を 1 回のみ処理する決まりを守っているかを確認する。

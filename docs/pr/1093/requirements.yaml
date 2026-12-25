@@ -59,6 +59,16 @@ use_cases:
     impact: run_only
     detail: 印刷の結果は変わらない。操作の対象の範囲が変わるため、描いた結果を持つ文書の印刷の回帰を確認する
     depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-55.yaml
+    impact: changed
+    detail: 左右に並べた本文の中でも、利用側のページの再生を始めない指定が本文と同じく有効になり、再生のボタンか画像を 1 回押すと開くダイアログが 1 つになる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-92.yaml
+    impact: run_only
+    detail: 差分の取り出し元の指定は変わらない。左右に並べる差分の本文の描き方が変わるため、回帰を確認する
+    depends_on: []
 docs:
   - page: docs/guide/用語集.yaml
     new: false
@@ -96,4 +106,7 @@ scope_out:
     plan: none
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: タグを打つ際に release の作業で記載する
+    plan: none
+  - item: 埋め込んだ HTML（`<!-- html -->` の範囲）に直接記載した `<video autoplay>`・`<audio autoplay>` の自動再生の制御
+    reason: '`mediaAutoplay` と読み込みの時機の対象は、記法が描く再生バーを持つ動画・音声（`figure.mdmark-media`）で、IF-472-35 の制約どおり、作成者が HTML に直接記載した要素の属性は変えないため対応しない'
     plan: none

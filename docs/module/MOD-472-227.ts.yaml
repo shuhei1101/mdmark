@@ -36,7 +36,7 @@ functions:
       `tabStates` を指定したときは `attachTabs` に `states`、`tableStates` を指定したときは `attachTables` に `sortFilterStates` として指定する。
       `diagramHeights` は `attachDiagrams` に `heights` として指定する（`diagramHeights`・`mediaWidths` を省くと、付けるたびに空の `Map` にする）
 
-      各関数は、`root` の中の比べる範囲（`.mdmark-compare`）と、言語 markdown のコードブロックの描いた結果（`.mdmark-code-preview`）の中身の要素を、要素を選ぶときもイベントを受けるときも対象から除く（`ownedElements`・`ownsElement`）。
+      各関数は、`root` の中の、自分で操作を付ける範囲（`SEPARATE_RANGE`。比べる範囲・言語 markdown のコードブロックの描いた結果・左右に並べる差分の並び）の中身の要素を、要素を選ぶときもイベントを受けるときも対象から除く（`ownedElements`・`ownsElement`）。
       `attachCompare` の `attach` は、描き直した中身を `root` にして `attachInteractions` を呼び直す（`mediaAutoplay` は同じ関数を指定する）。
       呼び直すときは `revealHash`・`followHash` を `false` にし、`sectionStates`・`partStates`・`tabStates`・`tableStates`・`diagramHeights`・`mediaWidths` を指定しない（記録の鍵が文書の部品の鍵と重なるため）
     args:

@@ -16194,7 +16194,7 @@ flows:
         description: '`false` を返却する関数を `mediaAutoplay` に指定する'
         notes: 関数を呼んだ回数と、`play` のイベントを動画ごとに数える
       - name: Mock
-        description: '`navigator.clipboard.writeText` を、指定された文字を記録して解決する関数に差し替える。動画と画像は手元の応答で返却する'
+        description: '`navigator.clipboard.writeText` を、指定された文字を記録して 50 ミリ秒後に解決する関数に差し替える。動画と画像は手元の応答で返却する'
     flow: |-
       <!-- map -->
 
@@ -16231,6 +16231,60 @@ flows:
         type: references
         when: フロー「正常系（描いた結果の中の動画・画像・コピーのボタンを操作する）」を変えるときに、シナリオ『markdownのコードブロックを描いた結果と見比べる』の「正常シナリオ（描いた結果の中の動画と画像）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_media_operated_in_preview
+  - name: 正常系（左右に並べる差分の中の動画・画像・コピーのボタンを操作する）
+    summary: 左右に並べる差分の本文にも `mediaAutoplay` を適用し、1 回の操作を 1 回のみ処理する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。描く先の要素の幅は 1280px で、最後に 600px へ変える
+        notes: '`diffMode` は `side-by-side`、`diffControls` は `false`'
+      - name: 動画・画像・コードを持つ 2 つのリビジョンの取り出し元
+        description: '`![自動再生](auto.mp4){autoplay}`・`![操作の様子](demo.mp4){modal}`・`![グラフ](chart.png)`・言語 `ts` のコードブロックを持ち、`r1` から `r2` で段落の単語を 1 つ書き換えた本文を返却する `DiffSource`'
+      - name: 再生の開始の指定
+        description: '`false` を返却する関数を `mediaAutoplay` に指定する'
+        notes: 関数を呼んだ回数と、`play` のイベントを数える
+      - name: Mock
+        description: '`navigator.clipboard.writeText` を、指定された文字を記録して 50 ミリ秒後に解決する関数に差し替える。動画と画像は手元の応答で返却する'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown, docId, diffSource, diffMode: "side-by-side", diffControls: false, mediaAutoplay })
+        M->>P: 前の列と後の列の auto.mp4 で mediaAutoplay() を呼ぶ
+        P-->>M: false
+        M-->>P: 2 つの auto.mp4 を止めたままにする
+        P->>M: 後の列の再生のボタンを押す
+        M->>P: mediaAutoplay() を呼ぶ
+        P-->>M: false
+        M-->>P: 再生を始めずにダイアログを 1 つ開く
+        P->>M: Esc を押す
+        P->>M: 後の列の画像を押す
+        M-->>P: ライトボックスを 1 つ開く
+        P->>M: Esc を押す
+        P->>M: 後の列の ts のコードブロックのコピーのボタンを押す
+        M->>M: コードをクリップボードへ 1 回書き込む
+        P->>P: el の幅を 600px にする
+        M->>P: 狭い幅の並びの auto.mp4 で mediaAutoplay() を呼ぶ
+        P-->>M: false
+        M-->>P: auto.mp4 を止めたままにする
+      ```
+
+      <!-- /map -->
+    expected:
+      - 差分を描いた後、前の列と後の列の `auto.mp4` の `readyState` が 1 以上で `paused` が `true`。`mediaAutoplay` を呼んだ回数が 2
+      - 再生のボタンを押した後、`dialog[open]` が 1 つで、その中の `demo.mp4` が `autoplay` を持たない。`mediaAutoplay` を呼んだ回数が 3
+      - 画像を押した後、`dialog[open]` が 1 つで、`chart.png` が表示されている
+      - コピーのボタンを押した後、`writeText` を呼んだ回数が 1 で、書き込んだ文字が `ts` のコードブロックの中身
+      - 幅を 600px にした後、狭い幅の並びの `auto.mp4` の `paused` が `true` で、`mediaAutoplay` を呼んだ回数が 4
+      - 全ての手順を通して、`play` のイベントの数が 0
+    refs:
+      - to: SC-472-55
+        item: scenarios[正常シナリオ（左右に並べた本文の中の動画と画像）]
+        type: references
+        when: フロー「正常系（左右に並べる差分の中の動画・画像・コピーのボタンを操作する）」を変えるときに、シナリオ『文書の差分を確認する』の「正常シナリオ（左右に並べた本文の中の動画と画像）」の手順と期待値に一致するかを確認する。
+    test: test_normal_when_media_operated_in_side_by_side
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -16677,7 +16731,7 @@ request:
     location: argument
     description: 動画・音声の再生を始めるかを返却する関数。再生のボタンで再生のダイアログを開くたびと、本文の `autoplay` の動画・音声が初めて画面に入った時に呼ぶ。戻り値が `false` のときは、再生を始めない
     constraints: 関数。それ以外は `TypeError`
-    notes: 描いた時点では呼ばない。利用側は文書をもう一度描かずに、関数の戻り値を切り替えられる。言語 markdown のコードブロックの描いた結果の中にも適用する。振る舞いは制約「動画と音声の再生のダイアログ」「動画と音声の読み込みの時機」
+    notes: 描いた時点では呼ばない。利用側は文書をもう一度描かずに、関数の戻り値を切り替えられる。言語 markdown のコードブロックの描いた結果と、左右に並べる差分の本文の中にも適用する。振る舞いは制約「動画と音声の再生のダイアログ」「動画と音声の読み込みの時機」
   - name: config.table.column_max_ratio
     type: number
     required: false
@@ -18106,6 +18160,8 @@ constraints:
 
       右側の目次・用語の下線・コメントは差分の場所の中に付けず、差分の場所を片付けるとき（もう一度押す・`update`・`destroy`）に描いた図などの受け取りも解除する。
 
+      動画と音声の読み込みの時機と `mediaAutoplay` は、並べた本文にも `mount` の本文と同じく適用する。並べた本文の中の部品の操作は、並びに付けた操作のみが 1 回処理し、外の文書に付けた操作では処理しない（再生のボタンか画像を 1 回押すと開くダイアログは 1 つ、コピーのボタンを 1 回押すとクリップボードへ書き込む回数は 1 回）。
+
       リビジョンの選び方、リビジョンが 1 つのときと取り出し元が失敗したときの文面は、差分の行と同じ
     notes: 狭い幅の見せ方と広い幅の 1 つのスクロールはモック作成の確認ログの決定。外観はモック `docs/mock/components/diff-side-by-side/`。列の行を合わせる構造は部品設計
   - item: 手順のバーの今の区切り
@@ -18499,7 +18555,8 @@ constraints:
 
       - 呼ぶのは、その動画・音声を描いた `mount` に指定した関数にする。同じページに指定の異なる `mount` があっても、互いに影響しない。`destroy` で解放した後に文書へ入れ直したものにも、同じ関数を呼ぶ
       - 止めたものは、後で戻り値が `true` に変わっても、画面に入り直しても、自動では再生を始めない
-      - `update`・同じ要素への 2 回目の `mount`・2 つの文を比べる範囲の見せ方の切り替えで描き直した動画・音声は、別の動画・音声として扱い、初めて画面に入った時にもう一度呼ぶ
+      - 描き直した動画・音声は、別の動画・音声として扱い、初めて画面に入った時にもう一度呼ぶ。描き直す契機は、`update`・同じ要素への 2 回目の `mount`・2 つの文を比べる範囲の描き直し（見せ方の切り替え・印刷の前後・幅による切り替え）・左右に並べる差分の描き直し（もう一度開く・リビジョンの選び直し）
+      - 左右に並べる差分では、前の列・後の列・狭い幅の並びの動画・音声を、それぞれ別の動画・音声として扱う
     notes: |-
       1 画面分は、Space・PageDown の 1 回のスクロールで次に表示される範囲を、表示の前に読み込み始めるための値。スクロールする領域の中の範囲は `IntersectionObserver` の `scrollMargin` で広げる（Chrome 120・Firefox 141・Safari 26 から）。持たないブラウザでは、領域の見える範囲に入った時点で読み込む。`iframe` の中で描いた場合（VS Code のプレビューを含む）は、ブラウザによって `rootMargin` が適用されず、画面に入った時点で読み込む。
 

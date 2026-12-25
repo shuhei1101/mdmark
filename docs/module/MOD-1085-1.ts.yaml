@@ -52,7 +52,7 @@ functions:
     scope: internal
     summary: 文書へ入れる前の本文の、再生バーを持つ動画・音声を `preload="none"` にし、`autoplay` を取り除く
     description: |-
-      対象は `figure.mdmark-media` の中の `video`・`audio`。2 つの文を比べる範囲の中も含める。
+      対象は `figure.mdmark-media` の中の `video`・`audio`。2 つの文を比べる範囲の中も含める。左右に並べる差分の、前と後の本文にも使用する。
       `autoplay` を持つ要素は、`autoplay` を取り除いて `PENDING_AUTOPLAY_ATTRIBUTE` を付ける。
       `src` を含むほかの属性は変えない。
     side_effects: 要素の属性を書き換える

@@ -43,7 +43,7 @@ functions:
       4. リビジョンが 1 つなら `renderDiffMessage({ kind: "single" })` を出して終わる。2 つ以上なら、前に 2 番目・後に 1 番目を選んでリビジョンの選択（`renderRevisionPicker`。`controls` が `false` なら配置しない）を配置し、手順 5 をする。前をもう一度選んだら後の選べない項目を修正し、後が前以前なら前の 1 つ新しいリビジョンに移す。もう一度選ぶたびに手順 5 をする
       5. 選んだ 2 つの `source.content({ docId, revisionId })` を並んで待ち（再選択の世代を進め、更新前の待ちの結果は描かない）、待ちの間は手順 3 と同じタイマーで、`LOADING_DELAY_MS` を過ぎたら行の場所を `renderDiffMessage({ kind: "loading" })` にして数の文とミニマップを削除し、`SPINNER_DELAY_MS` を過ぎたら `spinner: true` に替える。拒否か文字列でないものがあれば、選択を残して行の場所を `renderNotice({ name: 取り出せなかったリビジョンの説明, source: "diff-content" })` にし、数の文とミニマップを削除する
          - `[error]` 本文を取り出せない（`content`・`docId`・リビジョンの `id`・元のエラーか合わなかった値を並べる）
-      6. `layout` が `side-by-side` なら、前と後を `renderMarkdown` で描き、`pairSideBySide` で向かい合う行にして、`renderDiffSideBySide`（`idPrefix` は場所の `id`）を行の場所に配置し、広い幅の前の列・後の列（`section.mdmark-diff-pair-col`。列の中で別のセルを指す参照もそろえる）ごとに `scopeIds`（`prefix` は `{場所の id}-before-`・`{場所の id}-after-`）、狭い幅の並びの中身に `scopeIds`（`prefix` は `{場所の id}-stacked-`）を付けて、隠した本文と `id` を重ならせず、広い幅と狭い幅の並びの中身ごとに `renderHtml` と同じ操作を付けて削除する関数を記録する。行が全て `same` なら `renderDiffMessage({ kind: "same" })` を出す。ミニマップと数の文は付けない。`lines` なら手順 7 をする
+      6. `layout` が `side-by-side` なら、前と後を `renderMarkdown` で描き、それぞれを `template` に入れて `deferMediaLoads` で動画と音声の読み込みと自動再生を遅らせてから、`pairSideBySide` で向かい合う行にして、`renderDiffSideBySide`（`idPrefix` は場所の `id`）を行の場所に配置し、広い幅の前の列・後の列（`section.mdmark-diff-pair-col`。列の中で別のセルを指す参照もそろえる）ごとに `scopeIds`（`prefix` は `{場所の id}-before-`・`{場所の id}-after-`）、狭い幅の並びの中身に `scopeIds`（`prefix` は `{場所の id}-stacked-`）を付けて、隠した本文と `id` を重ならせず、広い幅と狭い幅の並びの中身ごとに `renderHtml` と同じ操作を付けて削除する関数を記録する。行が全て `same` なら `renderDiffMessage({ kind: "same" })` を出す。ミニマップと数の文は付けない。`lines` なら手順 7 をする
       7. `computeDiff` で比べる（`segmenter` は `Intl.Segmenter` があれば `ja`・`word` で作る）。数がどちらも 0 なら `renderDiffMessage({ kind: "same" })` を出す。そうでなければ `renderDiffLines` で行を描き（`html` の塊の `before`・`after` は `renderHtml` を経由する）、配置した前と後のプレビューの中身ごとに `scopeIds` で `id` に側ごとの頭（`{場所の id}-{範囲の番号}-{before か after}-`）を付けてから `renderHtml` の `attach` で操作を付け、削除する関数を記録する（再描画する・閉じる・削除するときに呼ぶ）。数の文を書き換え、埋め込んだ HTML の見方のボタンに受け取りを付け、`attachMinimap` でミニマップを付ける
       8. 削除する関数は、世代を進め、待ちのタイマー・受け取り・ミニマップを削除し、配置したボタンと場所を取り除いて付けた `DIFF_HIDDEN_ATTRIBUTE` を削除する
     unit_tests:
@@ -125,6 +125,12 @@ functions:
         condition: '`layout: "side-by-side"`・`controls: false`。`r2` は `r1` の段落の単語を 1 つ書き換えた本文。`root` の `h1` は偽物の描き方の見出しと同じ `id` を持つ'
         mock: '`renderMarkdown` は Markdown を段落の HTML にする偽物'
         expected: '`div.mdmark-diff-pair` と `div.mdmark-diff-pair-stacked` があり、`mdmark-diff-line` とミニマップの帯が無く、広い幅の前の列・後の列のセルの中の `id` が `{場所の id}-before-`・`{場所の id}-after-`、狭い幅の並びの中の `id` が `{場所の id}-stacked-` で始まり、文書の中に同じ `id` が 2 つ無い'
+      - name: test_attach_diff_when_side_by_side_media
+        case: 正常
+        summary: 左右に並べる本文の動画の読み込みと自動再生を遅らせる
+        condition: '`layout: "side-by-side"`・`controls: false`。`r2` は `r1` の段落の単語を 1 つ書き換えた本文で、どちらも同じ動画の行を持つ'
+        mock: '`renderMarkdown` は、段落と、`autoplay` を持つ動画の図（`figure.mdmark-media`）の HTML を返却する偽物。`renderHtml` の `attach` は何もしない'
+        expected: '`div.mdmark-diff-pair` の 2 つの `video` と `div.mdmark-diff-pair-stacked` の `video` が、`preload="none"` と `data-autoplay-pending` を持ち、`autoplay` を持たない'
     callees:
       - 'MOD-472-191#functions[pairSideBySide]'
       - 'MOD-472-372#functions[renderDiffSideBySide]'
@@ -137,6 +143,7 @@ functions:
       - 'MOD-472-199#functions[renderDiffMessage]'
       - MOD-472-310#functions[renderNotice]
       - '#functions[scopeIds]'
+      - MOD-1085-1#functions[deferMediaLoads]
     refs:
       - to: IF-472-35
         item: constraints[差分を開く UI]
@@ -157,6 +164,10 @@ functions:
       - to: SCR-472-4
         type: requires
         when: 関数 `attachDiff` を変えるときに、画面設計『文書』が定める外観と動作を満たすかを確認する。
+      - to: IF-472-35
+        item: constraints[動画と音声の読み込みの時機]
+        type: requires
+        when: 関数 `attachDiff` を変える際に、左右に並べる差分の本文が、インターフェース定義『文書を描く』の制約「動画と音声の読み込みの時機」を守っているかを確認する。
   - name: scopeIds
     title: id に頭を付ける
     container: src/diff/panel.ts
