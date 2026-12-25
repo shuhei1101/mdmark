@@ -684,11 +684,7 @@ test("test_normal_when_row_added", async () => {
   expect(headOf({ element, key: "updated" }).getAttribute("aria-sort")).toBe(
     "descending",
   );
-  find({
-    type: HTMLButtonElement,
-    root: headOf({ element, key: "state" }),
-    selector: ".mdmark-filter",
-  }).click();
+  // 検証: 開いたままの絞り込みのドロワーの選択
   const checked = [
     ...element.querySelectorAll<HTMLInputElement>(
       ".mdmark-filter-drawer:not([hidden]) input[type=checkbox]:checked",
@@ -6919,12 +6915,19 @@ test("test_normal_when_rows_assigned_on_cell_edit", async () => {
       const owner = { element, rowKey: "R2", columnKey: "owner" };
       const edits: MdmarkTableCellEditDetail[] = [];
       let data = rows();
-      let places: number[] = [];
+      // 確定と Tab キーによるブラウザのスクロールを含めないよう、行を更新する処理の直前と直後の位置を比べる
+      const places: { before: number[]; after: number[] }[] = [];
       element.addEventListener("mdmark-cell-edit", ({ detail }) => {
         edits.push(detail);
         data = withOwner({ data, key: detail.key, value: detail.value });
-        places = scrollPlaces(element);
+        let before: number[] = [];
+        queueMicrotask(() => {
+          before = scrollPlaces(element);
+        });
         element.rows = data;
+        queueMicrotask(() => {
+          places.push({ before, after: scrollPlaces(element) });
+        });
       });
       element.scrollIntoView({ block: "start" });
       await nextFrames();
@@ -6936,7 +6939,6 @@ test("test_normal_when_rows_assigned_on_cell_edit", async () => {
       expectActive({ target: homeOf({ table, rowKey: "R2" }), label });
       expectOnlyStop({ table, rowKey: "R2" });
       expect(cellOf(owner).textContent, label).toBe("担当1");
-      expect(scrollPlaces(element), label).toEqual(places);
       // 実行: 値を変えて Tab を押す
       await editOwner({ element, rowKey: "R2", value: "担当2" });
       await userEvent.keyboard("{Tab}");
@@ -6944,7 +6946,6 @@ test("test_normal_when_rows_assigned_on_cell_edit", async () => {
       // 検証
       expectActive({ target: actionOf({ table, rowKey: "R2" }), label });
       expect(cellOf(owner).textContent, label).toBe("担当2");
-      expect(scrollPlaces(element), label).toEqual(places);
       // 実行: 値を変えて、表の後ろのボタンを押す
       await editOwner({ element, rowKey: "R2", value: "担当3" });
       await userEvent.click(outside);
@@ -6953,16 +6954,19 @@ test("test_normal_when_rows_assigned_on_cell_edit", async () => {
       expectActive({ target: outside, label });
       expectOnlyStop({ table, rowKey: "R2" });
       expect(cellOf(owner).textContent, label).toBe("担当3");
-      expect(scrollPlaces(element), label).toEqual(places);
       expect(
         edits.map(({ value }) => value),
         label,
       ).toEqual(["担当1", "担当2", "担当3"]);
+      expect(places, label).toHaveLength(3);
+      for (const { before, after } of places) {
+        expect(after, label).toEqual(before);
+      }
       // 実行: 編集中に、同じ内容の rows を代入する
       element.scrollIntoView({ block: "start" });
       await nextFrames();
       await editOwner({ element, rowKey: "R3", value: "編集中" });
-      places = scrollPlaces(element);
+      const placesInEdit = scrollPlaces(element);
       await assign({ element, spec: { rows: structuredClone(data) } });
       // 検証
       expect(element.querySelector("tbody input"), label).toBeNull();
@@ -6971,7 +6975,7 @@ test("test_normal_when_rows_assigned_on_cell_edit", async () => {
       );
       expect(edits, label).toHaveLength(3);
       expectActive({ target: homeOf({ table, rowKey: "R3" }), label });
-      expect(scrollPlaces(element), label).toEqual(places);
+      expect(scrollPlaces(element), label).toEqual(placesInEdit);
     }
   });
 });
@@ -7482,11 +7486,17 @@ test.each([
     const message =
       "行のキー R1 は既にあるため追加できませんでした。別のキーを入力してください。";
     expect(errorText()).toBe(message);
+    // 誤りを出すと入力行を作り直すため、作り直した入力欄が代入の後も残ることを確認する
+    const invalidInput = find({
+      type: HTMLInputElement,
+      root: element,
+      selector: ".mdmark-table-add-key",
+    });
     await replaceSame();
     // 検証
     expect(errorText()).toBe(message);
-    expect(keyInput.value).toBe("R1");
-    expectActive({ target: keyInput, label: "誤りのある行のキーの入力欄" });
+    expect(invalidInput.value).toBe("R1");
+    expectActive({ target: invalidInput, label: "誤りのある行のキーの入力欄" });
   },
 );
 
@@ -7553,7 +7563,9 @@ test("test_normal_when_rows_assigned_with_columns", async () => {
     outside.focus();
     await redraw();
     expectActive({ target: outside, label });
-    // 実行: タイトルの絞り込みを開いて入力し、代入する
+    // 実行: タイトルの絞り込みを開いて入力し、代入する（見出しが画面の外へ出るとドロワーは閉じるため、画面に入れてから開く）
+    element.scrollIntoView({ block: "start" });
+    await nextFrames();
     openFilter({ element, key: "title" });
     await userEvent.keyboard("a");
     const { filters } = defined(element.state);
