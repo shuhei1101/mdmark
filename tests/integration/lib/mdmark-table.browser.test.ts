@@ -623,7 +623,7 @@ test("test_normal_when_cell_edited", async () => {
   ).toBeNull();
 });
 
-// 行追加 を押すと行の追加を送信し、指定し直した行のデータで並べ替えと絞り込みを保って描き直す（正常系（行を追加する））
+// 行追加 を押すと行の追加を送信し、指定し直した行のデータで並べ替えと絞り込みを保って行を更新する（正常系（行を追加する））
 test("test_normal_when_row_added", async () => {
   // 準備
   const element = await placeTable();
@@ -2669,11 +2669,17 @@ test("test_normal_when_table_settings_kept", async () => {
     await pressEyes({ element, presses: [3] });
   }
   const states = elements.map(recordStates);
-  // 実行: rows を 2 回続けて代入し直す
-  for (const element of [...elements, ...elements]) {
-    await assign({ element, spec: { rows: rows() } });
-    // 検証
-    expect(switchState(element)).toEqual(SWITCHABLE);
+  // 実行: columns と rows の同時の代入を 2 回続け、rows のみを代入する
+  for (const element of elements) {
+    const redrawn = (): object => ({
+      columns: definitions(element === byColumn),
+      rows: rows(),
+    });
+    for (const specOf of [redrawn, redrawn, () => ({ rows: rows() })]) {
+      await assign({ element, spec: specOf() });
+      // 検証
+      expect(switchState(element)).toEqual(SWITCHABLE);
+    }
   }
   // 実行: 1 つ目の要素に、ほかのプロパティを順に代入する
   for (const spec of [
@@ -2740,11 +2746,16 @@ test("test_normal_when_table_settings_not_added", async () => {
   await assign({ element: byFeature, spec: { features: {} } });
   // 検証
   expect(switchState(byFeature)).toEqual(NOT_SWITCHABLE);
-  // 実行: 2 つ目と 3 つ目の要素に rows を代入し直す
+  // 実行: 2 つ目と 3 つ目の要素に、columns と rows を同時に代入し、続けて rows のみを代入する
   for (const element of [empty, firstColumn]) {
-    await assign({ element, spec: { rows: rows() } });
-    // 検証
-    expect(switchState(element)).toEqual(NOT_SWITCHABLE);
+    for (const spec of [
+      { columns: columns(), rows: rows() },
+      { rows: rows() },
+    ]) {
+      await assign({ element, spec });
+      // 検証
+      expect(switchState(element)).toEqual(NOT_SWITCHABLE);
+    }
   }
   // 実行: 4 つ目の要素で更新日を表示し、行のキーが重なる rows を代入する
   await pressEyes({ element: invalid, presses: [3] });
@@ -3682,7 +3693,7 @@ test("test_normal_when_rows_replaced_during_filtering", async () => {
   expect(element.querySelector(".mdmark-cell-editing")).toBeNull();
   expect(document.activeElement).toBe(rowOf("K4"));
   expect(edits).not.toHaveBeenCalled();
-  // 実行・検証: 行のフォーカスは、同じキーの行、先頭の行の順に移す
+  // 実行・検証: 行のフォーカスは、同じキーの行、代入の前のどの行のキーも無ければ先頭の行に移す
   await replace(["K5", "K4"]);
   expect(document.activeElement).toBe(rowOf("K4"));
   await replace(["K6", "K7"]);
@@ -4295,136 +4306,111 @@ test("test_normal_when_many_elements_rendered", {
       columns: {},
       count: {},
     };
-    /** 表を並べて初回の描画・描き直し・行の置き換えを実行し、操作ごとの回数と描いた結果を返却する */
-    const drawMany = async (count: number) => {
-      const elements = await placeMany(count);
+    /** `tables` 番目の表を並べ、初回の描画・描き直し・行の置き換えを実行し、操作ごとの回数と描いた結果を返却する */
+    const drawMany = async (tables: number[]) => {
+      const elements = await placeMany(tables.length);
       const states = elements.map(recordStates);
       const assignRows = (revision: number): void => {
-        elements.forEach((...[element, table]) => {
-          element.rows = manyRows({ table, revision });
+        elements.forEach((...[element, index]) => {
+          element.rows = manyRows({ table: defined(tables[index]), revision });
         });
       };
-      const draw = await measureDraw({
-        elements,
-        run: () => {
-          for (const element of elements) {
-            element.columns = manyColumns();
-            element.features = manyFeatures;
-          }
-          assignRows(0);
-        },
+      const assignColumns = (options?: string[]): void => {
+        for (const element of elements) {
+          element.columns = manyColumns(options);
+        }
+      };
+      /** 操作を計測し、描いた結果と、操作の前と同じ `table` の要素が残ったかを返却する */
+      const measure = async (run: () => void) => {
+        const before = elements.map((element) => tablesIn(element)[0]);
+        const counts = await measureDraw({ elements, run });
+        return {
+          counts,
+          texts: elements.map(cellTexts),
+          layouts: elements.map(layoutOf),
+          kept: elements.map(
+            (...[element, index]) => tablesIn(element)[0] === before[index],
+          ),
+        };
+      };
+      const draw = await measure(() => {
+        assignColumns();
+        for (const element of elements) {
+          element.features = manyFeatures;
+        }
+        assignRows(0);
       });
-      const layouts = elements.map(layoutOf);
-      const redraw = await measureDraw({
-        elements,
-        run: () => {
-          assignRows(1);
-        },
+      const redraw = await measure(() => {
+        assignColumns();
+        assignRows(1);
       });
-      const redrawnTexts = elements.map(cellTexts);
-      const redrawnLayouts = elements.map(layoutOf);
+      const replace = await measure(() => {
+        assignRows(2);
+      });
       // 行の処理をアプリに変えて描き、行のみを置き換える
       for (const element of elements) {
         Object.assign(element, {
           rowProcessing: "app",
           totalRows: MANY_TABLE_ROWS,
-          columns: manyColumns(KINDS),
         });
       }
+      assignColumns(KINDS);
       assignRows(0);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await settle();
       await waitForWidths(elements);
-      const tables = elements.map((element) => tablesIn(element)[0]);
-      const replace = await measureDraw({
-        elements,
-        run: () => {
-          assignRows(1);
-        },
-      });
-      return {
-        draw,
-        redraw,
-        replace,
-        layouts,
-        redrawnTexts,
-        redrawnLayouts,
-        replacedTexts: elements.map(cellTexts),
-        replacedLayouts: elements.map(layoutOf),
-        kept: elements.map(
-          (...[element, index]) => tablesIn(element)[0] === tables[index],
-        ),
-        states: states.flat(),
-      };
-    };
-    // 実行
-    const few = await drawMany(FEW_TABLE_COUNT);
-    clearPlaced();
-    const many = await drawMany(MANY_TABLE_COUNT);
-    clearPlaced();
-    // 検証: 時間と回数
-    expect(many.draw.elapsed).toBeLessThanOrEqual(MANY_TABLES_COLUMN_WIDTH_MS);
-    for (const [label, key] of [
-      ["初回の描画", "draw"],
-      ["描き直し", "redraw"],
-      ["行の置き換え", "replace"],
-    ] as const) {
-      expectNotProportional({ many: many[key], few: few[key], label });
-    }
-    // 検証: 代入し直した 9 行を持ち、行の置き換えでは表を作り直さない
-    const expectedTexts = Array.from(
-      { length: MANY_TABLE_COUNT },
-      (...[, table]) => rowTexts(manyRows({ table, revision: 1 })),
-    );
-    expect(many.redrawnTexts).toEqual(expectedTexts);
-    expect(many.replacedTexts).toEqual(expectedTexts);
-    expect(many.kept).toEqual(expectedTexts.map(() => true));
-    expect(many.states).toEqual([]);
-    // 検証: 表ごとの描いた結果は、同じ値の表を 1 つのみ持つページと同じ
-    for (let table = 0; table < MANY_TABLE_COUNT; table += 1) {
-      const [single] = itemsOf({ list: await placeMany(1), count: 1 });
-      const drawSingle = async (spec: object) => {
-        await measureDraw({
-          elements: [single],
-          run: () => {
-            Object.assign(single, spec);
-          },
-        });
-        return layoutOf(single);
-      };
-      const first = await drawSingle({
-        columns: manyColumns(),
-        features: manyFeatures,
-        rows: manyRows({ table, revision: 0 }),
-      });
-      const second = await drawSingle({
-        rows: manyRows({ table, revision: 1 }),
-      });
-      await drawSingle({
-        rowProcessing: "app",
-        totalRows: MANY_TABLE_ROWS,
-        columns: manyColumns(KINDS),
-        rows: manyRows({ table, revision: 0 }),
-      });
-      const third = await drawSingle({
-        rows: manyRows({ table, revision: 1 }),
-      });
-      const label = `${String(table + 1)} 個目の表`;
-      expectSameLayout({
-        actual: defined(many.layouts[table]),
-        expected: first,
-        label,
-      });
-      expectSameLayout({
-        actual: defined(many.redrawnLayouts[table]),
-        expected: second,
-        label,
-      });
-      expectSameLayout({
-        actual: defined(many.replacedLayouts[table]),
-        expected: third,
-        label,
+      const appReplace = await measure(() => {
+        assignRows(1);
       });
       clearPlaced();
+      return { draw, redraw, replace, appReplace, states: states.flat() };
+    };
+    const indexes = (count: number): number[] =>
+      Array.from({ length: count }, (...[, index]) => index);
+    // 実行
+    const few = await drawMany(indexes(FEW_TABLE_COUNT));
+    const many = await drawMany(indexes(MANY_TABLE_COUNT));
+    // 検証: 時間
+    expect(many.draw.counts.elapsed).toBeLessThanOrEqual(
+      MANY_TABLES_COLUMN_WIDTH_MS,
+    );
+    expect(many.states).toEqual([]);
+    // 検証: 回数と、代入し直した 9 行と、表を作り直したか
+    const operations = [
+      { label: "初回の描画", key: "draw", revision: 0, kept: false },
+      { label: "描き直し", key: "redraw", revision: 1, kept: false },
+      { label: "行の置き換え", key: "replace", revision: 2, kept: true },
+      {
+        label: "アプリが行を処理する表の行の置き換え",
+        key: "appReplace",
+        revision: 1,
+        kept: true,
+      },
+    ] as const;
+    for (const { label, key, revision, kept } of operations) {
+      expectNotProportional({
+        many: many[key].counts,
+        few: few[key].counts,
+        label,
+      });
+      expect(many[key].texts, label).toEqual(
+        indexes(MANY_TABLE_COUNT).map((table) =>
+          rowTexts(manyRows({ table, revision })),
+        ),
+      );
+      expect(many[key].kept, label).toEqual(
+        indexes(MANY_TABLE_COUNT).map(() => kept),
+      );
+    }
+    // 検証: 表ごとの描いた結果は、同じ値の表を 1 つのみ持つページと同じ
+    for (const table of indexes(MANY_TABLE_COUNT)) {
+      const single = await drawMany([table]);
+      for (const { label, key } of operations) {
+        expectSameLayout({
+          actual: defined(many[key].layouts[table]),
+          expected: defined(single[key].layouts[0]),
+          label: `${label}の ${String(table + 1)} 個目の表`,
+        });
+      }
     }
   });
 });
@@ -4449,7 +4435,7 @@ test("test_normal_when_many_element_states_restored", {
       state: element.state,
       widths: heads(element).map((head) => head.offsetWidth),
     });
-    /** `tables` 番目の表を並べ、状態を代入した描画と描き直しを実行する */
+    /** `tables` 番目の表を並べ、状態を代入した描画・描き直し・行の置き換えを実行する */
     const restoreMany = async (tables: number[]) => {
       const elements = await placeMany(tables.length);
       const states = elements.map(recordStates);
@@ -4473,12 +4459,30 @@ test("test_normal_when_many_element_states_restored", {
       const redraw = await measureDraw({
         elements,
         run: () => {
+          for (const element of elements) {
+            element.columns = manyColumns();
+          }
           assignRows(1);
         },
       });
       const redrawn = elements.map(resultOf);
+      const replace = await measureDraw({
+        elements,
+        run: () => {
+          assignRows(2);
+        },
+      });
+      const replaced = elements.map(resultOf);
       clearPlaced();
-      return { draw, redraw, drawn, redrawn, states: states.flat() };
+      return {
+        draw,
+        redraw,
+        replace,
+        drawn,
+        redrawn,
+        replaced,
+        states: states.flat(),
+      };
     };
     const indexes = (count: number): number[] =>
       Array.from({ length: count }, (...[, index]) => index);
@@ -4496,9 +4500,18 @@ test("test_normal_when_many_element_states_restored", {
       few: few.redraw,
       label: "描き直し",
     });
+    expectNotProportional({
+      many: many.replace,
+      few: few.replace,
+      label: "行の置き換え",
+    });
     expect(many.states).toEqual([]);
     // 検証: 代入した状態を戻し、同じ値の表を 1 つのみ持つページと同じ結果にする
-    for (const { state } of [...many.drawn, ...many.redrawn]) {
+    for (const { state } of [
+      ...many.drawn,
+      ...many.redrawn,
+      ...many.replaced,
+    ]) {
       expect(state).toMatchObject({
         sort: { key: "value", direction: "desc" },
         filters: { kind: ["数値"] },
@@ -4513,6 +4526,7 @@ test("test_normal_when_many_element_states_restored", {
       const label = `${String(table + 1)} 個目の表`;
       expect(many.drawn[table], label).toEqual(single.drawn[0]);
       expect(many.redrawn[table], label).toEqual(single.redrawn[0]);
+      expect(many.replaced[table], label).toEqual(single.replaced[0]);
     }
   });
 });
@@ -4614,7 +4628,10 @@ test("test_normal_when_other_elements_changed_while_rendering", async () => {
 });
 
 // 一部の要素を描く処理が例外を投げても、ほかの要素を描き終え、例外を通知する（異常系（一部の表の描画が失敗する））
-test("test_error_when_some_elements_fail", async () => {
+test.each([
+  { name: "rows のみ", isRedrawn: false },
+  { name: "columns と rows", isRedrawn: true },
+])("test_error_when_some_elements_fail", async ({ isRedrawn }) => {
   // 準備
   const elements = itemsOf({
     list: [
@@ -4662,6 +4679,9 @@ test("test_error_when_some_elements_fail", async () => {
   window.addEventListener("error", onError);
   try {
     // 実行
+    for (const element of isRedrawn ? elements : []) {
+      element.columns = columns();
+    }
     first.rows = rowsWithOwner(() => "田中");
     second.rows = rowsWithOwner(() => {
       throw checkError;
@@ -5511,9 +5531,9 @@ test("test_normal_when_rows_replaced_in_unpressable_rows", async () => {
   expect(element.querySelector("tbody input")).toBeNull();
   expect(edits).not.toHaveBeenCalled();
   expectFocused(owner);
-  // 実行・検証: 同じキーの行を持たない rows
-  await assign({ element, spec: { rows: appRows("R4", "R5") } });
-  expectFocused({ rowKey: "R4", columnKey: "state" });
+  // 実行・検証: 代入の前のどの行のキーも持たない rows
+  await assign({ element, spec: { rows: appRows("R5", "R1") } });
+  expectFocused({ rowKey: "R5", columnKey: "owner" });
   // 実行・検証: 空の rows
   await assign({ element, spec: { rows: [], totalRows: 0 } });
   expect(document.activeElement).toBe(
@@ -6112,10 +6132,15 @@ const expectFilledAndScrolled = async (table: FilledTable): Promise<void> => {
     expected: rectOf(scroller()).left,
   });
   expect(places()).toEqual(before);
-  // 実行・検証: 同じ行を指定し直す
-  await assign({ element, spec: { rows: fillRows(50) } });
-  await nextFrames();
-  expect(scrollOf(table)).toEqual(FILL_SCROLL);
+  // 実行・検証: 同じ行のみの代入と、同じ内容の列の定義と行の同時の代入
+  for (const spec of [
+    { rows: fillRows(50) },
+    { columns: fillColumns(), rows: fillRows(50) },
+  ]) {
+    await assign({ element, spec });
+    await nextFrames();
+    expect(scrollOf(table)).toEqual(FILL_SCROLL);
+  }
 };
 
 // fill を指定した表を要素の高さに収め、表の中で縦と横にスクロールさせる（正常系（要素の高さに収める））
@@ -6648,3 +6673,937 @@ test.each(FILL_PROCESSINGS)(
     );
   },
 );
+
+/** フォーカスの確認の画面の大きさ（px）。表と後ろのボタンの全体が入り、フォーカスを移してもブラウザがスクロールしない */
+const FOCUS_VIEWPORT = { width: 1280, height: 1000 };
+
+/** フォーカスの確認の表 */
+type FocusTable = {
+  /** 失敗したときに出す、表の種類 */
+  label: string;
+  element: PagedElement;
+  isApp: boolean;
+  isPressable: boolean;
+};
+
+/** 行を処理する側と、行を押せるかの 4 通り */
+const FOCUS_PATTERNS = [
+  { isApp: false, isPressable: true },
+  { isApp: false, isPressable: false },
+  { isApp: true, isPressable: true },
+  { isApp: true, isPressable: false },
+];
+
+/** 操作の列に配置する要素を、行のデータから作る関数 */
+type ActionRender = (args: { row: MdmarkTableRow }) => Node;
+
+/** 文字のボタン */
+const buttonOf = (text: string): HTMLButtonElement => {
+  const button = document.createElement("button");
+  button.textContent = text;
+  return button;
+};
+
+/** 担当の列を編集でき、操作の列を持つ 5 列の定義 */
+const focusColumns = ({
+  isApp,
+  render,
+  overrides = {},
+}: {
+  isApp: boolean;
+  render: ActionRender;
+  overrides?: Parameters<typeof columns>[0];
+}): MdmarkTableColumn[] => [
+  ...columns({
+    state: {
+      filter: {
+        type: "select",
+        ...(isApp ? { options: ["未着手", "進行中", "完了"] } : {}),
+      },
+    },
+    owner: { editable: true },
+    ...overrides,
+  }),
+  { key: "action", title: "操作", render },
+];
+
+/** 行の代入の指定（アプリが行を処理する表には、行の数も指定する） */
+const rowsSpec = ({
+  table,
+  data,
+}: {
+  table: { isApp: boolean };
+  data: MdmarkTableRow[];
+}): { rows: MdmarkTableRow[]; totalRows?: number } => ({
+  rows: data,
+  ...(table.isApp ? { totalRows: data.length } : {}),
+});
+
+/** 4 通りの表を、1 つのページに並べて描く（`createRender` は表ごとに呼ぶ） */
+const placeFocusTables = async ({
+  createRender,
+  overrides,
+  extraFeatures = {},
+  data = rows(),
+}: {
+  createRender: () => ActionRender;
+  overrides?: Parameters<typeof columns>[0];
+  extraFeatures?: MdmarkTableFeatures;
+  data?: MdmarkTableRow[];
+}): Promise<(FocusTable & { redrawSpec: () => object })[]> => {
+  const tables = [];
+  for (const { isApp, isPressable } of FOCUS_PATTERNS) {
+    const element = await placePagedTable();
+    const render = createRender();
+    const redrawSpec = (): object => ({
+      columns: focusColumns({
+        isApp,
+        render,
+        ...(overrides ? { overrides } : {}),
+      }),
+    });
+    await assign({
+      element,
+      spec: {
+        ...redrawSpec(),
+        ...rowsSpec({ table: { isApp }, data }),
+        ...(isApp ? { rowProcessing: "app" } : {}),
+        features: isPressable
+          ? features(extraFeatures)
+          : unpressable(extraFeatures),
+      },
+    });
+    tables.push({
+      label: `${isApp ? "app" : "element"}・行を${isPressable ? "押せる" : "押せない"}表`,
+      element,
+      isApp,
+      isPressable,
+      redrawSpec,
+    });
+  }
+  return tables;
+};
+
+/** 行の本文で Tab の対象になるもの（行を押せる表では行、行を押せない表では担当のセル） */
+const homeOf = ({
+  table,
+  rowKey,
+}: {
+  table: FocusTable;
+  rowKey: string;
+}): HTMLElement => {
+  const cell = cellOf({ element: table.element, rowKey, columnKey: "owner" });
+  return table.isPressable ? defined(cell.closest("tr")) : cell;
+};
+
+/** 行の操作の列の要素の並び */
+const actionsOf = ({
+  element,
+  rowKey,
+}: {
+  element: Element;
+  rowKey: string;
+}): HTMLElement[] => [
+  ...cellOf({
+    element,
+    rowKey,
+    columnKey: "action",
+  }).querySelectorAll<HTMLElement>("a, button, input"),
+];
+
+/** 行の操作の列の最初の要素 */
+const actionOf = ({
+  table,
+  rowKey,
+}: {
+  table: FocusTable;
+  rowKey: string;
+}): HTMLElement => defined(actionsOf({ element: table.element, rowKey })[0]);
+
+/** 表のスクロールする要素 */
+const scrollerOf = (element: Element): HTMLElement =>
+  find({ type: HTMLElement, root: element, selector: ".mdmark-table-scroll" });
+
+/** 要素がフォーカスを持ち、ページにあることを確認する */
+const expectActive = ({
+  target,
+  label,
+}: {
+  target: Element;
+  label: string;
+}): void => {
+  expect(target.isConnected, label).toBe(true);
+  expect(document.activeElement, label).toBe(target);
+};
+
+/** 本文の行かセルが、ただ 1 つの Tab の対象であることを確認する */
+const expectOnlyStop = ({
+  table,
+  rowKey,
+}: {
+  table: FocusTable;
+  rowKey: string;
+}): void => {
+  const stops = focusTargets(table.element);
+  expect(stops, table.label).toHaveLength(1);
+  expect(stops[0], table.label).toBe(homeOf({ table, rowKey }));
+};
+
+/** 担当のセルの編集を始め、値を入力する */
+const editOwner = async ({
+  element,
+  rowKey,
+  value,
+}: {
+  element: Element;
+  rowKey: string;
+  value: string;
+}): Promise<void> => {
+  cellOf({ element, rowKey, columnKey: "owner" }).click();
+  await userEvent.fill(
+    find({
+      type: HTMLInputElement,
+      root: cellOf({ element, rowKey, columnKey: "owner" }),
+      selector: "input",
+    }),
+    value,
+  );
+};
+
+/** 担当の値を変えた行の並び */
+const withOwner = ({
+  data,
+  key,
+  value,
+}: {
+  data: MdmarkTableRow[];
+  key: string;
+  value: string;
+}): MdmarkTableRow[] =>
+  data.map((row) =>
+    row.key === key ? { ...row, values: { ...row.values, owner: value } } : row,
+  );
+
+/** 画面の大きさを変えて実行し、終えたら戻す */
+const withFocusViewport = async (run: () => Promise<void>): Promise<void> => {
+  const original = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(FOCUS_VIEWPORT.width, FOCUS_VIEWPORT.height);
+  try {
+    await run();
+  } finally {
+    window.scrollTo(0, 0);
+    await page.viewport(original.width, original.height);
+  }
+};
+
+/** ページと表のスクロールの位置 */
+const scrollPlaces = (element: Element): number[] => [
+  window.scrollX,
+  window.scrollY,
+  scrollerOf(element).scrollLeft,
+];
+
+// 値を確定するたびに rows を代入し直しても、編集したセルか移った先の要素のフォーカスを保つ（正常系（セルの編集の確定で行を代入し直す））
+test("test_normal_when_rows_assigned_on_cell_edit", async () => {
+  await withFocusViewport(async () => {
+    // 準備
+    const tables = await placeFocusTables({
+      createRender: () => () => buttonOf("確認"),
+    });
+    const outside = placeButton({
+      element: defined(tables.at(-1)).element,
+      place: "after",
+    });
+    for (const table of tables) {
+      const { element, label } = table;
+      const owner = { element, rowKey: "R2", columnKey: "owner" };
+      const edits: MdmarkTableCellEditDetail[] = [];
+      let data = rows();
+      let places: number[] = [];
+      element.addEventListener("mdmark-cell-edit", ({ detail }) => {
+        edits.push(detail);
+        data = withOwner({ data, key: detail.key, value: detail.value });
+        places = scrollPlaces(element);
+        element.rows = data;
+      });
+      element.scrollIntoView({ block: "start" });
+      await nextFrames();
+      // 実行: 値を変えて Enter を押す
+      await editOwner({ element, rowKey: "R2", value: "担当1" });
+      await userEvent.keyboard("{Enter}");
+      await settle();
+      // 検証
+      expectActive({ target: homeOf({ table, rowKey: "R2" }), label });
+      expectOnlyStop({ table, rowKey: "R2" });
+      expect(cellOf(owner).textContent, label).toBe("担当1");
+      expect(scrollPlaces(element), label).toEqual(places);
+      // 実行: 値を変えて Tab を押す
+      await editOwner({ element, rowKey: "R2", value: "担当2" });
+      await userEvent.keyboard("{Tab}");
+      await settle();
+      // 検証
+      expectActive({ target: actionOf({ table, rowKey: "R2" }), label });
+      expect(cellOf(owner).textContent, label).toBe("担当2");
+      expect(scrollPlaces(element), label).toEqual(places);
+      // 実行: 値を変えて、表の後ろのボタンを押す
+      await editOwner({ element, rowKey: "R2", value: "担当3" });
+      await userEvent.click(outside);
+      await settle();
+      // 検証
+      expectActive({ target: outside, label });
+      expectOnlyStop({ table, rowKey: "R2" });
+      expect(cellOf(owner).textContent, label).toBe("担当3");
+      expect(scrollPlaces(element), label).toEqual(places);
+      expect(
+        edits.map(({ value }) => value),
+        label,
+      ).toEqual(["担当1", "担当2", "担当3"]);
+      // 実行: 編集中に、同じ内容の rows を代入する
+      element.scrollIntoView({ block: "start" });
+      await nextFrames();
+      await editOwner({ element, rowKey: "R3", value: "編集中" });
+      places = scrollPlaces(element);
+      await assign({ element, spec: { rows: structuredClone(data) } });
+      // 検証
+      expect(element.querySelector("tbody input"), label).toBeNull();
+      expect(cellOf({ ...owner, rowKey: "R3" }).textContent, label).toBe(
+        "佐藤",
+      );
+      expect(edits, label).toHaveLength(3);
+      expectActive({ target: homeOf({ table, rowKey: "R3" }), label });
+      expect(scrollPlaces(element), label).toEqual(places);
+    }
+  });
+});
+
+/** 名前から操作の列の要素を作る。`詳細` はリンク、`!` で始まる名前は無効のボタン、`img:` は画像の代替の文字のみのボタン、`input:` は名前の無い入力欄、`keep:` は前と同じ要素、ほかはボタン（空の名前を含む） */
+const createNamedRender = (): ActionRender => {
+  const kept = new Map<string, HTMLElement>();
+  const makers: [string, (name: string) => HTMLElement][] = [
+    [
+      "詳細",
+      () => {
+        const link = document.createElement("a");
+        link.href = "#detail";
+        link.textContent = "詳細";
+        return link;
+      },
+    ],
+    [
+      "!",
+      (name) => {
+        const button = buttonOf(name);
+        button.disabled = true;
+        return button;
+      },
+    ],
+    [
+      "img:",
+      (name) => {
+        const button = buttonOf("");
+        const image = document.createElement("img");
+        image.alt = name;
+        button.append(image);
+        return button;
+      },
+    ],
+    ["input:", () => document.createElement("input")],
+    [
+      "keep:",
+      (name) => {
+        const element = kept.get(name) ?? buttonOf(name);
+        kept.set(name, element);
+        return element;
+      },
+    ],
+  ];
+  const elementFor = (name: string): HTMLElement => {
+    const [prefix, make] = makers.find(([start]) => name.startsWith(start)) ?? [
+      "",
+      buttonOf,
+    ];
+    return make(name.slice(prefix.length));
+  };
+  return ({ row }) => {
+    const group = document.createElement("span");
+    const names = row.values["buttons"];
+    group.append(...(Array.isArray(names) ? names : []).map(elementFor));
+    return group;
+  };
+};
+
+/** `R2` の操作の列の要素の名前を指定した 5 行 */
+const rowsWithButtons = (buttons: string[]): MdmarkTableRow[] =>
+  rows().map((row) =>
+    row.key === "R2" ? { ...row, values: { ...row.values, buttons } } : row,
+  );
+
+/** 代入の前の名前とフォーカスを持つ順番、代入の後の名前とフォーカスを持つ順番（`null` は行か担当のセル） */
+const CONTENT_CASES: {
+  before: string[];
+  from: number;
+  after: string[];
+  to: number | null;
+}[] = [
+  { before: ["着手", "削除"], from: 0, after: ["削除", "着手"], to: 1 },
+  { before: ["詳細", "削除"], from: 0, after: ["削除", "詳細"], to: 1 },
+  { before: ["開く", "削除"], from: 0, after: ["閉じる", "削除"], to: 0 },
+  { before: ["着手", "削除"], from: 0, after: ["削除"], to: null },
+  { before: ["着手", "削除"], from: 0, after: ["削除", "復元"], to: null },
+  { before: ["着手", "削除"], from: 0, after: ["!着手", "削除"], to: null },
+  { before: ["削除", "削除"], from: 1, after: ["削除", "削除"], to: 1 },
+  { before: ["img:編集", "img:削除"], from: 0, after: ["img:削除"], to: null },
+  { before: ["", ""], from: 0, after: [""], to: null },
+  { before: ["input:", "input:"], from: 1, after: ["input:", "input:"], to: 1 },
+];
+
+// セルの中の要素のフォーカスを対応する要素へ戻し、別の操作のボタンへ移さない（正常系（セルの中の要素のフォーカスを行の代入の後も保つ））
+test("test_normal_when_cell_content_focus_kept", async () => {
+  // 準備
+  const tables = await placeFocusTables({ createRender: createNamedRender });
+  const clicks = vi.fn();
+  for (const table of tables) {
+    const { element } = table;
+    element.addEventListener("mdmark-row-click", clicks);
+    const contents = (): HTMLElement[] => actionsOf({ element, rowKey: "R2" });
+    for (const { before, from, after, to } of CONTENT_CASES) {
+      const label = `${table.label}: ${before.join("・")} → ${after.join("・")}`;
+      await assign({ element, spec: { rows: rowsWithButtons(before) } });
+      const focused = defined(contents()[from]);
+      focused.focus();
+      expectActive({ target: focused, label });
+      // 実行
+      await assign({ element, spec: { rows: rowsWithButtons(after) } });
+      // 検証
+      expect(contents(), label).toHaveLength(after.length);
+      expectActive({
+        target:
+          to === null
+            ? homeOf({ table, rowKey: "R2" })
+            : defined(contents()[to]),
+        label,
+      });
+    }
+    // 実行・検証: render が代入の前と同じ要素を返却する
+    const kept = ["keep:着手", "削除"];
+    await assign({ element, spec: { rows: rowsWithButtons(kept) } });
+    const same = defined(contents()[0]);
+    same.focus();
+    await assign({ element, spec: { rows: rowsWithButtons(kept) } });
+    expect(contents()[0], table.label).toBe(same);
+    expectActive({ target: same, label: table.label });
+  }
+  expect(clicks).not.toHaveBeenCalled();
+  clearPlaced();
+  // 準備: 編集できる列を持たない、行を押せない表
+  const readOnly = await placeFocusTables({
+    createRender: createNamedRender,
+    overrides: { owner: {} },
+    data: rowsWithButtons(["着手", "削除"]),
+  });
+  for (const { element, label } of readOnly.filter(
+    ({ isPressable }) => !isPressable,
+  )) {
+    defined(actionsOf({ element, rowKey: "R2" })[0]).focus();
+    // 実行
+    await assign({ element, spec: { rows: rowsWithButtons(["削除"]) } });
+    // 検証
+    expectActive({ target: scrollerOf(element), label });
+  }
+});
+
+/** 行のデータの値から、名前に行の値を含む削除のボタンを作る */
+const renderDelete: ActionRender = ({ row }) =>
+  buttonOf(`${String(row.values["title"])}を削除`);
+
+/** キーの行を除いた 5 行 */
+const rowsWithout = (...keys: string[]): MdmarkTableRow[] =>
+  rows().filter(({ key }) => !keys.includes(key));
+
+/** キーの行の値を変えた 5 行 */
+const rowsWith = ({
+  keys,
+  values,
+}: {
+  keys: string[];
+  values: MdmarkTableRow["values"];
+}): MdmarkTableRow[] =>
+  rows().map((row) =>
+    keys.includes(row.key)
+      ? { ...row, values: { ...row.values, ...values } }
+      : row,
+  );
+
+/** フォーカスを持つ要素の種類（操作の列のボタンと、行か担当のセル） */
+const FOCUS_KINDS = [
+  { kind: "ボタン", targetOf: actionOf },
+  { kind: "行かセル", targetOf: homeOf },
+];
+
+// フォーカスを持つ行が表示されなくなると、次の行、無ければ前の行の同じ列の要素へフォーカスを移す（正常系（フォーカスを持つ行が表示されなくなる））
+test("test_normal_when_focused_row_disappears", async () => {
+  const place = () => placeFocusTables({ createRender: () => renderDelete });
+  for (const { kind, targetOf } of FOCUS_KINDS) {
+    /** 行の要素にフォーカスを移し、行を代入して、移った先の行を確認する */
+    const expectMoved = async ({
+      table,
+      from,
+      data,
+      to,
+    }: {
+      table: FocusTable;
+      from: string;
+      data: MdmarkTableRow[];
+      to: string;
+    }): Promise<void> => {
+      targetOf({ table, rowKey: from }).focus();
+      await assign({ element: table.element, spec: rowsSpec({ table, data }) });
+      expectActive({
+        target: targetOf({ table, rowKey: to }),
+        label: `${table.label}の${kind}: ${from} → ${to}`,
+      });
+    };
+    for (const table of await place()) {
+      const { element, label } = table;
+      // 実行・検証: 途中の行、末尾の行の順に除く
+      await expectMoved({
+        table,
+        from: "R2",
+        data: rowsWithout("R2"),
+        to: "R3",
+      });
+      await expectMoved({
+        table,
+        from: "R5",
+        data: rowsWithout("R2", "R5"),
+        to: "R4",
+      });
+      // 実行・検証: 空の行
+      await assign({ element, spec: rowsSpec({ table, data: [] }) });
+      expectActive({ target: scrollerOf(element), label });
+      // 実行・検証: 続く 2 行を同時に除く
+      await assign({ element, spec: rowsSpec({ table, data: rows() }) });
+      await expectMoved({
+        table,
+        from: "R2",
+        data: rowsWithout("R2", "R3"),
+        to: "R4",
+      });
+    }
+    clearPlaced();
+    const byElement = async (): Promise<FocusTable[]> =>
+      (await place()).filter(({ isApp }) => !isApp);
+    for (const table of await byElement()) {
+      // 実行・検証: 状態を絞り込み、フォーカスを持つ行を絞り込みから外す
+      filterState({ element: table.element, value: "進行中" });
+      closePanels();
+      await expectMoved({
+        table,
+        from: "R2",
+        data: rowsWith({ keys: ["R2"], values: { state: "完了" } }),
+        to: "R3",
+      });
+      expect(shownKeys(table.element), table.label).toEqual(["R3"]);
+    }
+    clearPlaced();
+    for (const table of await byElement()) {
+      // 実行・検証: 更新日で並べ替え、フォーカスを持つ行の並びの位置を変える
+      pressUpdatedSort(table.element);
+      expect(shownKeys(table.element), table.label).toEqual(KEYS_BY_UPDATED);
+      await expectMoved({
+        table,
+        from: "R2",
+        data: rowsWith({ keys: ["R2"], values: { updated: "2026-11-01" } }),
+        to: "R2",
+      });
+      expect(shownKeys(table.element), table.label).toEqual([
+        "R5",
+        "R1",
+        "R3",
+        "R4",
+        "R2",
+      ]);
+    }
+    clearPlaced();
+    for (const table of await byElement()) {
+      // 実行・検証: 1 ページ 2 行の表で、1 ページ目の末尾の行を除く
+      await assign({ element: table.element, spec: { pageSize: 2 } });
+      await expectMoved({
+        table,
+        from: "R2",
+        data: rowsWithout("R2"),
+        to: "R3",
+      });
+      expect(pagedKeys(table.element), table.label).toEqual(["R1", "R3"]);
+      expect(pagerText(table.element).page, table.label).toBe("1 / 2");
+    }
+    clearPlaced();
+  }
+  // 検証: 行か担当のセルは、Tab の対象にもなる
+  for (const table of await place()) {
+    const { element } = table;
+    for (const { from, data, to } of [
+      { from: "R2", data: rowsWithout("R2"), to: "R3" },
+      { from: "R5", data: rowsWithout("R2", "R5"), to: "R4" },
+    ]) {
+      homeOf({ table, rowKey: from }).focus();
+      await assign({ element, spec: rowsSpec({ table, data }) });
+      expectOnlyStop({ table, rowKey: to });
+    }
+  }
+  clearPlaced();
+  // 実行・検証: 行を押せない表で、次の行を編集できない
+  for (const table of (await place()).filter(
+    ({ isPressable }) => !isPressable,
+  )) {
+    const { element, label } = table;
+    homeOf({ table, rowKey: "R2" }).focus();
+    const data = rowsWithout("R2").map((row) =>
+      row.key === "R3" ? { ...row, editable: false } : row,
+    );
+    await assign({ element, spec: rowsSpec({ table, data }) });
+    expectActive({ target: homeOf({ table, rowKey: "R4" }), label });
+  }
+});
+
+/** 状態の絞り込みの、開いているドロワーの選択肢 */
+const stateCheckboxes = (element: Element): HTMLInputElement[] => [
+  ...openedDrawer(element).querySelectorAll<HTMLInputElement>(
+    "input[type=checkbox]",
+  ),
+];
+
+/** 状態の絞り込みの選択肢の、値・選択・フォーカス */
+const stateChoices = (element: Element) => {
+  const boxes = stateCheckboxes(element);
+  return {
+    values: boxes.map(({ value }) => value),
+    checked: boxes.filter((box) => box.checked).map(({ value }) => value),
+    focused: boxes
+      .filter((box) => box === document.activeElement)
+      .map(({ value }) => value),
+  };
+};
+
+/** 状態の選択肢にフォーカスを移して押す */
+const chooseState = ({
+  element,
+  value,
+}: {
+  element: Element;
+  value: string;
+}): void => {
+  const box = defined(
+    stateCheckboxes(element).find((input) => input.value === value),
+  );
+  box.focus();
+  box.click();
+};
+
+// rowProcessing を省いた表の行を代入し直しても、開いているドロワー・メニュー・パネル・入力行と、入力中の文字・フォーカスを保つ（正常系（表の操作の途中で行を代入し直す））
+test.each([
+  { name: "行を押せる表", extra: {} },
+  { name: "行を押せない表", extra: { rowpress: { enabled: false } } },
+])(
+  "test_normal_when_rows_assigned_during_table_operation",
+  async ({ extra }) => {
+    // 準備: 全てのタイトルが ab を含む 5 行
+    const element = await placePagedTable();
+    const states = recordStates(element);
+    /** 指定したキーの行の状態を変えた 5 行 */
+    const dataWith = (changed: Record<string, string> = {}): MdmarkTableRow[] =>
+      rows().map(({ key, values }) => ({
+        key,
+        values: {
+          ...values,
+          title: `${String(values["title"])}ab`,
+          state: changed[key] ?? defined(values["state"]),
+        },
+      }));
+    await assign({
+      element,
+      spec: {
+        columns: columns({ title: { filter: { type: "text" } } }),
+        rows: dataWith(),
+        features: features({ add: { keyTitle: "行のキー" }, ...extra }),
+        pageSize: 2,
+      },
+    });
+    const table = tablesIn(element)[0];
+    /** 同じ 5 行を代入し、状態を送信せずに行のみを更新したことを確認する */
+    const replaceSame = async (): Promise<void> => {
+      // 直前の操作の送信を終えてから数える
+      await settle();
+      states.length = 0;
+      await assign({ element, spec: { rows: dataWith() } });
+      expect(states).toEqual([]);
+      expect(tablesIn(element)[0]).toBe(table);
+    };
+    // 実行: 更新日の見出しを押して代入する
+    const sort = find({
+      type: HTMLButtonElement,
+      root: headOf({ element, key: "updated" }),
+      selector: ".mdmark-sort",
+    });
+    sort.focus();
+    sort.click();
+    await replaceSame();
+    // 検証
+    expectActive({ target: sort, label: "見出し" });
+    expect(headOf({ element, key: "updated" }).getAttribute("aria-sort")).toBe(
+      "descending",
+    );
+    expect(shownKeys(element)).toEqual(KEYS_BY_UPDATED);
+    // 実行: タイトルの絞り込みに 1 文字を入力して代入する
+    const titleDrawer = openFilter({ element, key: "title" });
+    const keyword = find({
+      type: HTMLInputElement,
+      root: titleDrawer,
+      selector: "input[type=text]",
+    });
+    keyword.focus();
+    await userEvent.keyboard("a");
+    await replaceSame();
+    // 検証
+    expect(titleDrawer.hidden).toBe(false);
+    expectActive({ target: keyword, label: "キーワードの入力欄" });
+    expect(keyword.value).toBe("a");
+    expect(keyword.selectionStart).toBe(1);
+    await userEvent.keyboard("b");
+    expect(keyword.value).toBe("ab");
+    closePanels();
+    // 実行: 進行中 を選び、R5 の状態を 保留 に変えた行を代入する
+    const stateDrawer = openFilter({ element, key: "state" });
+    chooseState({ element, value: "進行中" });
+    await assign({ element, spec: { rows: dataWith({ R5: "保留" }) } });
+    // 検証
+    expect(stateDrawer.hidden).toBe(false);
+    expect(stateChoices(element)).toEqual({
+      values: ["未着手", "進行中", "完了", "保留"],
+      checked: ["進行中"],
+      focused: ["進行中"],
+    });
+    // 実行・検証: 選んだ値の行を全て別の値に変えると、選択が外れて次の選択肢へ移る
+    await assign({
+      element,
+      spec: { rows: dataWith({ R2: "完了", R3: "完了", R5: "保留" }) },
+    });
+    expect(stateChoices(element)).toEqual({
+      values: ["未着手", "完了", "保留"],
+      checked: [],
+      focused: ["完了"],
+    });
+    // 実行・検証: 末尾の選択肢が無くなると、前の選択肢へ移る
+    chooseState({ element, value: "保留" });
+    await assign({
+      element,
+      spec: { rows: dataWith({ R2: "完了", R3: "完了" }) },
+    });
+    expect(stateChoices(element)).toEqual({
+      values: ["未着手", "完了"],
+      checked: [],
+      focused: ["完了"],
+    });
+    expect(shownKeys(element)).toHaveLength(5);
+    closePanels();
+    // 実行: 次へを押して代入する
+    const next = pagerButton({ element, action: "next" });
+    next.focus();
+    next.click();
+    expect(pagerText(element).page).toBe("2 / 3");
+    await replaceSame();
+    // 検証
+    expectActive({ target: next, label: "次へ" });
+    expect(pagerText(element).page).toBe("2 / 3");
+    // 実行: 表のメニューを開いて代入する
+    find({
+      type: HTMLButtonElement,
+      root: element,
+      selector: "button.mdmark-table-menu",
+    }).click();
+    const menu = find({
+      type: HTMLElement,
+      root: element,
+      selector: ".mdmark-table-menu-panel",
+    });
+    const settingsItem = find({
+      type: HTMLButtonElement,
+      root: menu,
+      selector: '[data-action="settings"]',
+    });
+    settingsItem.focus();
+    await replaceSame();
+    // 検証
+    expect(menu.hidden).toBe(false);
+    expectActive({ target: settingsItem, label: "テーブル設定の項目" });
+    closePanels();
+    // 実行: テーブル設定のパネルで担当の列を隠して代入する
+    const item = openSettings(element);
+    const eye = item({ column: 2, selector: ".mdmark-table-settings-eye" });
+    eye.focus();
+    eye.click();
+    await replaceSame();
+    // 検証
+    expect(
+      find({
+        type: HTMLElement,
+        root: element,
+        selector: ".mdmark-table-settings",
+      }).hidden,
+    ).toBe(false);
+    expectActive({ target: eye, label: "担当の列の表示のボタン" });
+    expect(shownColumnKeys(element)).toEqual(["title", "state", "updated"]);
+    closePanels();
+    // 実行: 行の追加の入力行に行のキーを入力して代入する
+    find({
+      type: HTMLButtonElement,
+      root: element,
+      selector: ".mdmark-table-add-button",
+    }).click();
+    const keyInput = find({
+      type: HTMLInputElement,
+      root: element,
+      selector: ".mdmark-table-add-key",
+    });
+    await userEvent.fill(keyInput, "T-1");
+    await replaceSame();
+    // 検証
+    expectActive({ target: keyInput, label: "行のキーの入力欄" });
+    expect(keyInput.value).toBe("T-1");
+    // 実行: 既にあるキーの誤りを出して代入する
+    await userEvent.fill(keyInput, "R1");
+    await userEvent.keyboard("{Enter}");
+    const errorText = (): string =>
+      find({
+        type: Element,
+        root: element,
+        selector: ".mdmark-table-add-error",
+      }).textContent;
+    const message =
+      "行のキー R1 は既にあるため追加できませんでした。別のキーを入力してください。";
+    expect(errorText()).toBe(message);
+    await replaceSame();
+    // 検証
+    expect(errorText()).toBe(message);
+    expect(keyInput.value).toBe("R1");
+    expectActive({ target: keyInput, label: "誤りのある行のキーの入力欄" });
+  },
+);
+
+// 表を描き直す代入でも本文の要素のフォーカスを戻し、閉じたドロワーなどのフォーカスは開くボタンへ移す（正常系（行とほかの指定を同時に代入し直してもフォーカスを保つ））
+test("test_normal_when_rows_assigned_with_columns", async () => {
+  // 準備
+  const tables = await placeFocusTables({
+    createRender: () => () => buttonOf("確認"),
+    overrides: {
+      title: { filter: { type: "text" } },
+      owner: { editable: true },
+    },
+    extraFeatures: { add: { keyTitle: "行のキー" } },
+  });
+  const outside = placeButton({
+    element: defined(tables.at(-1)).element,
+    place: "after",
+  });
+  for (const table of tables) {
+    const { element, label, redrawSpec } = table;
+    let data = rows();
+    element.addEventListener("mdmark-cell-edit", ({ detail }) => {
+      data = withOwner({ data, key: detail.key, value: detail.value });
+      Object.assign(element, redrawSpec(), { rows: data });
+    });
+    /** 同じ内容の新しい列の定義と行を代入し、表を描き直したことを確認する */
+    const redraw = async (): Promise<void> => {
+      const previous = tablesIn(element)[0];
+      await assign({
+        element,
+        spec: { ...redrawSpec(), rows: structuredClone(data) },
+      });
+      expect(tablesIn(element)[0], label).not.toBe(previous);
+    };
+    const partOf = (selector: string): HTMLElement =>
+      find({ type: HTMLElement, root: element, selector });
+    const updatedSort = (): HTMLElement =>
+      find({
+        type: HTMLElement,
+        root: headOf({ element, key: "updated" }),
+        selector: ".mdmark-sort",
+      });
+    // 実行: 値を変えて Enter を押す
+    await editOwner({ element, rowKey: "R2", value: "担当1" });
+    await userEvent.keyboard("{Enter}");
+    await settle();
+    // 検証
+    expect(
+      cellOf({ element, rowKey: "R2", columnKey: "owner" }).textContent,
+      label,
+    ).toBe("担当1");
+    expectActive({ target: homeOf({ table, rowKey: "R2" }), label });
+    // 実行・検証: 描き直した後の、同じ役割の要素へ戻す
+    for (const targetOf of [
+      () => actionOf({ table, rowKey: "R2" }),
+      updatedSort,
+      () => partOf(".mdmark-table-add-button"),
+    ]) {
+      targetOf().focus();
+      await redraw();
+      expectActive({ target: targetOf(), label });
+    }
+    // 実行・検証: 表の外がフォーカスを持つ間は、フォーカスを移さない
+    outside.focus();
+    await redraw();
+    expectActive({ target: outside, label });
+    // 実行: タイトルの絞り込みを開いて入力し、代入する
+    openFilter({ element, key: "title" });
+    await userEvent.keyboard("a");
+    const { filters } = defined(element.state);
+    const keys = shownKeys(element);
+    expect(filters, label).toHaveProperty("title");
+    await redraw();
+    // 検証
+    expect(
+      element.querySelector(".mdmark-filter-drawer:not([hidden])"),
+      label,
+    ).toBeNull();
+    expectActive({
+      target: find({
+        type: HTMLElement,
+        root: headOf({ element, key: "title" }),
+        selector: ".mdmark-filter",
+      }),
+      label,
+    });
+    expect(element.state?.filters, label).toEqual(filters);
+    expect(shownKeys(element), label).toEqual(keys);
+    // 実行: 行の追加の入力行を開いて代入する
+    partOf(".mdmark-table-add-button").click();
+    partOf(".mdmark-table-add-key").focus();
+    await redraw();
+    // 検証
+    expect(element.querySelector(".mdmark-table-add-input"), label).toBeNull();
+    expectActive({ target: partOf(".mdmark-table-add-button"), label });
+  }
+  clearPlaced();
+  // 準備: rowProcessing が element の表
+  const byElement = (
+    await placeFocusTables({ createRender: () => () => buttonOf("確認") })
+  ).filter(({ isApp }) => !isApp);
+  for (const table of byElement) {
+    const { element, label } = table;
+    homeOf({ table, rowKey: "R2" }).focus();
+    const previous = tablesIn(element)[0];
+    // 実行: 更新日に文字列の配列を持つ行のみを代入する
+    await assign({
+      element,
+      spec: {
+        rows: rowsWith({
+          keys: ["R1"],
+          values: { updated: ["2026-11-20", "2026-11-21"] },
+        }),
+      },
+    });
+    // 検証: 列の扱いが変わるため、表を描き直す
+    expect(tablesIn(element)[0], label).not.toBe(previous);
+    expectActive({ target: homeOf({ table, rowKey: "R2" }), label });
+  }
+});
