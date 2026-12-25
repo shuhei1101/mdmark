@@ -289,6 +289,11 @@ test("test_capture_table_focus_when_control", async () => {
       target: ".mdmark-table-menu-panel button",
     },
     {
+      // 開いている表のメニューの項目を押して、テーブル設定を開く
+      button: '.mdmark-table-menu-item[data-action="settings"]',
+      target: ".mdmark-table-settings button:not(:disabled)",
+    },
+    {
       button: ".mdmark-table-add-button",
       target: ".mdmark-table-add-input input",
     },
@@ -315,10 +320,12 @@ test("test_capture_table_focus_when_control", async () => {
       column: "owner",
     }),
     expect.objectContaining({ kind: "control", selector: next }),
-    expect.objectContaining({
-      kind: "control",
-      selector: "button.mdmark-table-menu",
-    }),
+    ...Array.from({ length: 2 }, () =>
+      expect.objectContaining({
+        kind: "control",
+        selector: "button.mdmark-table-menu",
+      }),
+    ),
     expect.objectContaining({
       kind: "control",
       selector: ".mdmark-table-add-button",
@@ -550,4 +557,53 @@ test("test_restore_table_focus_when_no_place", async () => {
     { isKept: true, stops: ["R2"] },
     { isKept: true, stops: ["R1"] },
   ]);
+});
+
+// 行の数によらず、要素を探す回数を同じにする（正常系）
+test("test_restore_table_focus_when_many_rows", async () => {
+  // 準備
+  const { captureTableFocus, restoreTableFocus } = await loadFocus();
+  /** 最後の行の担当のセルで記録し、`next` の行に置き換えてから戻すまでに、要素を探した回数 */
+  const countQueries = ({
+    count,
+    next,
+  }: {
+    count: number;
+    next: (keys: string[]) => DrawOptions;
+  }) => {
+    const keys = Array.from(
+      { length: count },
+      (...[, index]) => `R${String(index + 1)}`,
+    );
+    const table = drawTable({ keys });
+    table.cellAt({ row: count - 1, column: 1 }).focus();
+    const queries = vi.spyOn(Element.prototype, "querySelectorAll");
+    const record = captureTableFocus(table.wrapper);
+    const captured = queries.mock.calls.length;
+    replaceRows({ table, next: next(keys) });
+    queries.mockClear();
+    restoreTableFocus({ wrapper: table.wrapper, record });
+    const restored = queries.mock.calls.length;
+    queries.mockRestore();
+    const name = focusedName(table.root);
+    table.root.remove();
+    return { queries: [captured, restored], name };
+  };
+  const cases: Array<(keys: string[]) => DrawOptions> = [
+    // 同じ行が残る
+    (keys) => ({ keys }),
+    // 最後の行が無くなり、先頭の行だけを編集できる
+    (keys) => ({
+      keys: keys.slice(0, -1),
+      lockedRows: keys.slice(2).map((...[, index]) => index + 1),
+    }),
+  ];
+  // 実行
+  const few = cases.map((next) => countQueries({ count: 10, next }));
+  const many = cases.map((next) => countQueries({ count: 500, next }));
+  // 検証
+  expect(many.map(({ queries }) => queries)).toEqual(
+    few.map(({ queries }) => queries),
+  );
+  expect(many.map(({ name }) => name)).toEqual(["R500-1", "R1-1"]);
 });

@@ -5622,7 +5622,7 @@ test("test_replace_table_rows_when_restore_focus", async () => {
   expect(calls).toEqual([{ keys: ["R1", "R9"], widths: autoWidths() }]);
   expect(autoWidths()).not.toEqual(before);
   expect(
-    bodyRows(root).filter((row) => row.getAttribute("tabindex") === "0"),
+    bodyRows(root).filter((row) => row.hasAttribute("tabindex")),
   ).toHaveLength(0);
 });
 

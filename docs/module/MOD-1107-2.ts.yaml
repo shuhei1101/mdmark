@@ -90,9 +90,9 @@ functions:
       - name: test_capture_table_focus_when_control
         case: 正常
         summary: 本文の外の要素を、描き直した後に探せるセレクターと列のキーで記録する
-        condition: 操作を付けた表で、担当の見出しの並べ替えのボタン・担当の絞り込みのドロワーの入力欄・次へのボタン・テーブル設定のパネルのボタン・行の追加の入力欄の順にフォーカスを移して呼ぶ
+        condition: 操作を付けた表で、担当の見出しの並べ替えのボタン・担当の絞り込みのドロワーの入力欄・次へのボタン・表のメニューの項目・テーブル設定のパネルのボタン・行の追加の入力欄の順にフォーカスを移して呼ぶ
         mock: なし（ブラウザ）
-        expected: '`selector` が順に `.mdmark-sort`・`.mdmark-filter`・次へのボタン・`button.mdmark-table-menu`・`.mdmark-table-add-button` を指し、始めの 2 つの `column` が `owner`'
+        expected: '`selector` が順に `.mdmark-sort`・`.mdmark-filter`・次へのボタン・`button.mdmark-table-menu`・`button.mdmark-table-menu`・`.mdmark-table-add-button` を指し、始めの 2 つの `column` が `owner`'
       - name: test_capture_table_focus_when_outside
         case: 正常
         summary: 表の外のフォーカスでは場所を記録せず、Tab の対象を記録する
@@ -138,7 +138,7 @@ functions:
       1. `stop` と同じキーの行かセルを表示していれば `tabindex="0"` にする。無ければ、表示している最初の行か編集できるセルにする
       2. `place` が無ければ終える。`control` で、`element` がページにあるか（作り直されていない）、`document.activeElement` が表の中にあれば（`replaceTableRows` が、作り直した絞り込みの候補かドロワーへ既に移している）、フォーカスを移さずに終える
       3. 候補の行を、`nearestKeys` に `place` の行のキー・`order`・`shownRows` のキーを指定した結果と、その後ろに加えた表示している先頭の行にする
-      4. 次の表で移動先を決める。行を押せるかは、今の表の行で判定する（`features` の代入で変わるため）
+      4. 次の表で移動先を決める。編集できるセルは `focusableCellsOf` で 1 回のみ取得して行ごとにまとめ、候補の行を順に調べて見つかった時点で終える（行の数の 2 乗の処理にしない）。行を押せるかは、今の表の行で判定する（`features` の代入で変わるため）
       5. 移動先が無いか、`focus` を呼んだ後も `document.activeElement` が移動先でなければ（隠れている要素など）、`focusTableScroller` で `.mdmark-table-scroll` へ移す。移動先が行かセルなら、それを `tabindex="0"` にする
 
       | `kind` | 移動先 |
@@ -183,6 +183,12 @@ functions:
         condition: 状態の絞り込みのドロワーの候補のチェックボックスで記録し、候補の要素を新規の要素に置き換えて、(a) 同じ値の候補へフォーカスを移してから、(b) フォーカスを移さずに（`document.activeElement` は `body`）呼ぶ
         mock: なし（ブラウザ）
         expected: (a) は移した候補がフォーカスを持ったまま、(b) は状態の絞り込みのボタンがフォーカスを持つ
+      - name: test_restore_table_focus_when_many_rows
+        case: 正常
+        summary: 行の数によらず、要素を探す回数を同じにする
+        condition: 行を押せない 10 行と 500 行の表で、最後の行の担当のセルがフォーカスを持つ状態で記録し、(a) 同じキーの行、(b) 最後の行を除き、先頭の行以外を編集できない行に置き換えてから呼ぶ
+        mock: '`Element.prototype.querySelectorAll` を呼ばれた回数を記録する関数で包む'
+        expected: 記録と復元のそれぞれの回数が、10 行と 500 行で同じ。500 行では、(a) は `R500`、(b) は `R1` の担当のセルがフォーカスを持つ
     callees:
       - MOD-1107-1#functions[nearestKeys]
       - MOD-1107-1#functions[matchingItemIndex]
