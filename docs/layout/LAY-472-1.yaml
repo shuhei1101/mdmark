@@ -1594,12 +1594,13 @@ entries:
             children:
               - type: folder
                 name: media
-                contents: メディアの部品の単体テストが読み込む見本の動画
+                contents: メディアの部品の単体テストと、動画と音声の結合テストが読み込む見本の動画と音声
                 content_types:
                   - test_fixture
                   - library
                 naming:
                   - '{name}.webm'
+                  - '{name}.mp3'
           - type: folder
             name: src
             contents: '`src/` の単体テスト。`src/` と同じフォルダに、1 物理ファイル = 1 テストファイルで配置する'
