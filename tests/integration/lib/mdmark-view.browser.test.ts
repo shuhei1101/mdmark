@@ -1172,6 +1172,25 @@ const renderButtons =
     return content;
   };
 
+/** 描画を 2 回待つ */
+const nextFrames = (): Promise<void> =>
+  new Promise((resolve) => {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    );
+  });
+
+/** 列の幅の計算が終わり、中身の幅が変わらなくなるまで待つ */
+const settleWidth = async (area: () => Element): Promise<void> => {
+  await vi.waitFor(async () => {
+    const before = area().scrollWidth;
+    await nextFrames();
+    expect(area().scrollWidth).toBe(before);
+  });
+};
+
 // items の代入の前後で、カード・カードの中のボタン・切り替えのボタン・表形式の行のフォーカスを保つ（正常系（項目を代入し直してもフォーカスを保つ））
 test("test_normal_when_focus_kept_on_items_assigned_across_browsers", async () => {
   // 準備
@@ -1303,6 +1322,7 @@ test("test_normal_when_focus_kept_on_items_assigned_across_browsers", async () =
     表形式の行: row("T2"),
     並べ替えのボタン: sort,
   })) {
+    await settleWidth(tableScroll);
     await check({
       label,
       from: target,
