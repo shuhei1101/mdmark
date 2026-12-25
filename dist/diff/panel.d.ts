@@ -1,3 +1,4 @@
+import type { MdmarkParamDefinition } from "../diagram/definition.ts";
 import { type DiffSource } from "./source.ts";
 /** 差分のプレビューの前と後の HTML を文書と同じ描き方で描き、配置した要素に文書と同じ操作を付ける関数を返却する関数 */
 export type DiffHtmlRenderer = (html: string) => {
@@ -8,15 +9,17 @@ export type DiffHtmlRenderer = (html: string) => {
 };
 /** 左右に並べる差分の前と後の本文を文書と同じ描き方で描き、配置した要素に文書と同じ操作を付ける関数の組 */
 export type DiffMarkdownRenderer = {
-    /** Markdown を描いた HTML と、文書のマーカーを重ねた機能のオン・オフを返却する */
+    /** Markdown を描いた HTML と、文書のマーカーを重ねた機能のオン・オフと、HTML の中の並びの順の操作できる部品の定義を返却する */
     render: (markdown: string) => {
         html: string;
         features: Record<string, boolean>;
+        paramDefinitions: MdmarkParamDefinition[];
     };
-    /** 配置した要素に、オンの機能の操作を付け、削除する関数を返却する */
+    /** 配置した要素に、オンの機能の操作を操作できる部品の定義で付け、削除する関数を返却する */
     attach: (target: {
         root: HTMLElement;
         features: Record<string, boolean>;
+        paramDefinitions: MdmarkParamDefinition[];
     }) => () => void;
 };
 /** 差分を開いている間に隠す本文の要素と右側の目次に付ける属性。`index.css` が `display: none !important` で隠す */

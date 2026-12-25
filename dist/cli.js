@@ -66864,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.2+develop.36ebd61";
+  return "v0.17.2+develop.6ed976d";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -91179,6 +91179,7 @@ var embeddedToken = ({
 }) => {
   const block2 = new state.Token("html_block", "", 0);
   block2.block = true;
+  block2.map = token.map;
   block2.content = built.html;
   const line = token.map?.[0];
   block2.meta = {
@@ -95596,15 +95597,21 @@ import {
 } from "node:path";
 import { build as build5 } from "esbuild";
 
+// src/shared/own-scope.interact.ts
+var SEPARATE_RANGE_ATTRIBUTE = "data-mdmark-separate-range";
+var SEPARATE_RANGE = `.mdmark-compare, .mdmark-code-preview, [${SEPARATE_RANGE_ATTRIBUTE}]`;
+
+// src/diagram/diagram-resize.interact.ts
+var KEY_STEPS = {
+  ArrowUp: -RESIZE.step,
+  ArrowDown: RESIZE.step
+};
+
 // src/diff/source.ts
 var isDiffRevision = objectOf({
   required: { id: isString, at: isString },
   optional: { label: orUndefined(isString), author: orUndefined(isString) }
 });
-
-// src/shared/own-scope.interact.ts
-var SEPARATE_RANGE_ATTRIBUTE = "data-mdmark-separate-range";
-var SEPARATE_RANGE = `.mdmark-compare, .mdmark-code-preview, [${SEPARATE_RANGE_ATTRIBUTE}]`;
 
 // src/diff/revision-picker.part.ts
 var DATE_FORMAT = new Intl.DateTimeFormat("ja-JP", {
@@ -95618,12 +95625,6 @@ var DATE_FORMAT = new Intl.DateTimeFormat("ja-JP", {
 
 // src/tree/tree.interact.ts
 var measureContext = typeof document === "undefined" ? void 0 : document.createElement("canvas").getContext("2d");
-
-// src/diagram/diagram-resize.interact.ts
-var KEY_STEPS = {
-  ArrowUp: -RESIZE.step,
-  ArrowDown: RESIZE.step
-};
 
 // src/media/media-resize.interact.ts
 var MEDIA_RESIZE = { step: 32, minWidth: 160, dragThreshold: 4 };
