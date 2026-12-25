@@ -212,6 +212,39 @@ scenarios:
       - 右側の目次の見出し B・C・D の項目に変更のマーカーがあり、見出し A の項目には無い
       - 変更のマーカーの付いた項目は、読み上げで項目の名前に続けて `変更` と読み取られる
     test: test_normal_when_fixed_side_toc_marked
+  - name: 正常シナリオ（操作できる部品を比較元から削除した）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 比較元の Markdown
+        description: 線の式が異なる操作できる部品 A・B（どちらもスライダー 1 つ。範囲 0〜10、既定 5）を持つ文書
+      - name: 描く Markdown
+        description: 比較元から部品 A を削除した文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 要素・Markdown・比較元の Markdown を指定して描かせる
+        M-->>P: 削除した部品 A を差し込んだ文書
+        P-->>U: 文書を表示
+        U->>M: 部品 B のスライダーを 7 に動かす
+        M-->>U: 部品 B の式と 7 で再描画した部品 B
+        U->>M: 削除した部品 A のスライダーを 7 に動かす
+        M-->>U: 部品 A の式と 7 で再描画した部品 A
+      ```
+
+      <!-- /map -->
+    expected:
+      - 部品 A が、比較元での位置に削除のブロックとして出る
+      - 部品 B のグラフが、部品 B の式の線で、変更後の値 7 に再描画される
+      - 削除した部品 A のグラフが、部品 A の式の線で、変更後の値 7 に再描画される
+    test: test_normal_when_param_deleted
 lead: 利用側のページが、描く Markdown と一緒に比較元の Markdown を文字列で `mount` に指定し、本文の中で比較元から追加・変更したブロックと削除したブロックの位置を差分のブロックで強調する。`update` で本文と比較元を差し替える。
 primary_actor: mdmark を使用するアプリのページ
 stakeholders:
@@ -223,7 +256,7 @@ trigger: 利用側のページが、比較元の Markdown を持った状態で�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
   - 描く先の要素がページにある
-success_guarantee: 比較元から追加・変更したブロックは追加の色、削除したブロックは本文のその位置に削除の色で出る。右側の目次では、比較元から変わったブロックを持つセクションの項目に変更のマーカーが付く。比較元を省くか `null` にしたときは強調の無い文書を描く。
+success_guarantee: 比較元から追加・変更したブロックは追加の色、削除したブロックは本文のその位置に削除の色で出る。右側の目次では、比較元から変わったブロックを持つセクションの項目に変更のマーカーが付く。操作できる部品は、削除したブロックの中の部品も含めて、部品ごとに自分の定義で再描画される。比較元を省くか `null` にしたときは強調の無い文書を描く。
 minimal_guarantee: 比較元が文字列でも `null` でもないときは、何も描かずに `TypeError` を投げる。
 notes:
   取り出し元との関係: '`diffSource` と比較元を両方渡したときは、本文の中の強調に比較元を使用し、取り出し元はリビジョンを選ぶ差分の UI だけに使用する。`diffMode: blocks` と比較元を両方渡したときも、取り出し元からリビジョンを読み込まずに比較元で強調する。'
@@ -233,3 +266,4 @@ tags:
     main: true
   - name: topic:比較元
   - name: action:強調
+  - name: topic:部品
