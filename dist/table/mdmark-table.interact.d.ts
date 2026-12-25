@@ -33,7 +33,8 @@ export type TableRowHandlers = {
     addInput?: {
         id: string;
         keyTitle: string;
-        fields: Array<{
+        /** 入力行に欄を配置する列（入力行を開く時にのみ呼ぶ） */
+        fields: () => Array<{
             key: string;
             title: string;
         }>;

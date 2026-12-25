@@ -168,15 +168,21 @@ export declare const toInternalState: ({ state, columns, emPx, }: {
     columns: MdmarkTableColumn[];
     emPx: number;
 }) => TableState;
+/** 描いていた表から記録した状態に、その表に無かった列の `hidden`・`pinned` の指定を加える（`state` は書き換えない） */
+export declare const withAddedColumns: ({ state, columns, }: {
+    state: TableState;
+    columns: MdmarkTableColumn[];
+}) => TableState;
 /** `captureTableState` の `TableState` を、全てのキーを持つ `MdmarkTableState` にする（幅は小数第 2 位で丸めた em） */
 export declare const toPublicState: ({ state, emPx, }: {
     state: TableState;
     emPx: number;
 }) => Required<MdmarkTableState>;
-/** 確認済みの指定を `renderTable` の引数にする。`pinned`（戻す状態のピン止めする列のキー）を指定すると、列の定義の `pinned` の代わりにその列だけを留める */
-export declare const toTableOptions: ({ spec, pinned, pageSize, rowProcessing, totalRows, }: {
+/** 確認済みの指定を `renderTable` の引数にする。`pinned`（戻す状態のピン止めする列のキー）を指定すると、列の定義の `pinned` の代わりにその列だけを留める。`hidden`（戻す状態の隠す列のキー）を指定すると、列の定義の `hidden` の代わりにその列のみを隠す */
+export declare const toTableOptions: ({ spec, pinned, hidden, pageSize, rowProcessing, totalRows, }: {
     spec: TableSpec;
     pinned?: string[] | undefined;
+    hidden?: string[] | undefined;
     /** 1 ページの行数（省くと区切らない） */
     pageSize?: number | undefined;
     /** 並べ替え・絞り込み・ページ分けの担当（省くと `element`） */
