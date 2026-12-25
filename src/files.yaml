@@ -371,6 +371,18 @@ files:
     related:
       - to: MOD-1074-1
         type: implements
+  - path: table/mdmark-table-focus.logic.ts
+    description: モジュール構成『ライブラリ本体 / 表』のうち「フォーカスを戻す行の順と、セルの中の対応する要素の判定」を受け持ち、`<mdmark-table>` の行の代入の後のフォーカスの移動先を変える際に参照する。
+    tags: [topic:表, topic:フォーカス]
+    related:
+      - to: MOD-1107-1
+        type: implements
+  - path: table/mdmark-table-focus.interact.ts
+    description: モジュール構成『ライブラリ本体 / 表』のうち「`<mdmark-table>` の行の代入と描き直しの前後のフォーカスの記録と復元」を受け持ち、記録する場所と戻し方を変える際に参照する。
+    tags: [topic:dom, topic:表, topic:フォーカス]
+    related:
+      - to: MOD-1107-2
+        type: implements
   - path: table/mdmark-table.element.ts
     description: モジュール構成『ライブラリ本体 / 表』のうち「カスタム要素 `<mdmark-table>` のプロパティ・描画・描き直し・イベントの送信・登録」を受け持ち、`<mdmark-table>` の振る舞いを変える際に参照する。
     tags: [topic:dom, topic:イベント, topic:表, topic:api]

@@ -14,6 +14,7 @@ import { watchResize } from "../shared/resize-watch.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
 import { cellValue, visibleText } from "../shared/text.interact.ts";
 import type { MdmarkTableRowProcessing } from "./mdmark-table.logic.ts";
+import { nearestKeys } from "./mdmark-table-focus.logic.ts";
 import {
   bottomHeadCells,
   columnWidthLimit,
@@ -50,6 +51,7 @@ import {
   orderFilterCandidates,
   PIN_UNPINNED_SUFFIX,
   renderCopyPanel,
+  renderFilterOptions,
   renderNarrowHiddenNote,
   renderTableMenu,
   renderTableMenuButtonContent,
@@ -1646,6 +1648,22 @@ const attachTable = function* ({
   applyMerges();
 
   // ─── 見出しのボタンとドロワー ───
+  /** 列の select の絞り込みの候補（アプリが行を処理する表は、行の値を参照せず列の定義の候補を全て出す） */
+  const candidatesOf = (column: number): string[] =>
+    isApp
+      ? (filterOptions.get(column) ?? [])
+      : orderFilterCandidates({
+          values: [
+            ...new Set(
+              originalRows.flatMap((row) =>
+                arrayColumns.has(column)
+                  ? arrayCellValues(cellAt({ row, column }))
+                  : [cellText({ row, column })],
+              ),
+            ),
+          ],
+          options: filterOptions.get(column),
+        });
   const drawers = insertHeadTools({
     wrapper,
     id,
@@ -1658,22 +1676,7 @@ const attachTable = function* ({
       noSort,
     },
     pinMode,
-    // アプリが行を処理する表は、行の値を参照せず列の定義の候補を全て出す
-    valuesOf: (column) =>
-      isApp
-        ? (filterOptions.get(column) ?? [])
-        : orderFilterCandidates({
-            values: [
-              ...new Set(
-                originalRows.flatMap((row) =>
-                  arrayColumns.has(column)
-                    ? arrayCellValues(cellAt({ row, column }))
-                    : [cellText({ row, column })],
-                ),
-              ),
-            ],
-            options: filterOptions.get(column),
-          }),
+    valuesOf: candidatesOf,
   });
   // 絞り込み・並べ替えで列の幅が変わらないよう、描いたときの幅を最小の幅にする（本文の幅に広げる前の幅で測る）
   yield* fixMinWidths({ table, headCells });
@@ -3111,7 +3114,90 @@ const attachTable = function* ({
     originalRows = bodyRows(table);
     dressRows();
   };
-  /** 本文の行と全体の件数だけを置き換える（アプリが行を処理する表だけに登録する） */
+  /** フォーカスを持っていた候補か、最も近い候補か、候補が無ければドロワーへフォーカスを移す */
+  const focusCandidate = ({
+    drawer,
+    value,
+    before,
+  }: {
+    drawer: HTMLElement;
+    value: string;
+    before: string[];
+  }): void => {
+    const inputs = [
+      ...drawer.querySelectorAll<HTMLInputElement>(
+        ".mdmark-filter-options li:not([hidden]) input",
+      ),
+    ];
+    const [nearest] = nearestKeys({
+      key: value,
+      before,
+      after: inputs.map((input) => input.value),
+    });
+    const target = inputs.find((input) => input.value === nearest);
+    if (!target) {
+      drawer.tabIndex = -1;
+    }
+    (target ?? drawer).focus({ preventScroll: true });
+  };
+  /** 並びが変わった候補の一覧を、選択と検索欄の文字による表示を保って作り直す */
+  const redrawCandidates = ({
+    drawer,
+    column,
+  }: {
+    drawer: HTMLElement;
+    column: number;
+  }): void => {
+    const list = drawer.querySelector<HTMLElement>(".mdmark-filter-options");
+    if (!list) {
+      return;
+    }
+    const inputs = [...list.querySelectorAll<HTMLInputElement>("input")];
+    const before = inputs.map((input) => input.value);
+    const candidates = candidatesOf(column);
+    if (JSON.stringify(candidates) === JSON.stringify(before)) {
+      return;
+    }
+    const focused = inputs.find((input) => input === document.activeElement);
+    list.innerHTML = renderFilterOptions({
+      candidates,
+      checked: inputs
+        .filter((input) => input.checked)
+        .map((input) => input.value),
+    });
+    narrowOptions({
+      drawer,
+      query:
+        drawer.querySelector<HTMLInputElement>(".mdmark-filter-search")
+          ?.value ?? "",
+    });
+    if (focused) {
+      focusCandidate({ drawer, value: focused.value, before });
+    }
+  };
+  /** 置き換えた行に、今の並べ替えと絞り込みを適用する */
+  const arrangeRows = (): void => {
+    if (isApp) {
+      markEmpty(collectFilters());
+      return;
+    }
+    for (const [column, drawer] of drawers) {
+      redrawCandidates({ drawer, column });
+    }
+    const sorted = headCells.find((cell) => cell.hasAttribute("aria-sort"));
+    if (sorted) {
+      sortRows({
+        column: columnOf(sorted),
+        direction:
+          sorted.getAttribute("aria-sort") === "ascending"
+            ? "ascending"
+            : "descending",
+      });
+    }
+    const values = collectFilters();
+    empty.hidden = filterRows(values) > 0 || values.length === 0;
+  };
+  /** 本文の行と全体の件数だけを置き換える */
   const replaceRows = function* ({
     rowsHtml,
     totalRows: total,
@@ -3122,24 +3208,18 @@ const attachTable = function* ({
     const { scrollLeft, scrollTop } = scroller;
     yield "write";
     const page = paging.current();
-    const focused = focusedRowIn(tbody);
-    totalRows = total;
+    if (isApp) {
+      totalRows = total;
+    }
     swapRows(rowsHtml);
-    markEmpty(collectFilters());
+    // 並べ替えと絞り込みは、差し替えたセルの値を参照する
+    beforeMeasure?.();
+    arrangeRows();
     paging.apply(page);
     updateSummary();
-    beforeMeasure?.();
     yield* widthControls.remeasure();
     yield* refreshPinSteps();
-    if (restoreFocus) {
-      restoreFocus();
-    } else if (focused) {
-      focusReplacedRow({
-        rows: originalRows,
-        key: focused.dataset["key"],
-        scroller,
-      });
-    }
+    restoreFocus?.();
     yield "read";
     const moved = scroller.scrollLeft !== scrollLeft;
     const movedTop =
@@ -3153,9 +3233,11 @@ const attachTable = function* ({
     } else if (movedTop) {
       scroller.scrollTop = scrollTop;
     }
-    pageControls.get(wrapper)?.notifyClamped(page);
+    if (hasPager && paging.current() !== page) {
+      notifyState();
+    }
   };
-  registerRowReplacer({ wrapper, isApp, replaceRows });
+  rowReplacers.set(wrapper, replaceRows);
 };
 
 /** 表 1 つを付け、取り除く関数を返却する。途中で例外が起きたら、付けた分を取り除いてから投げる */
@@ -3968,37 +4050,12 @@ type ReplaceRowsOptions = {
   wrapper: HTMLElement;
   /** `renderTable` の本文の行と同じ構造の `tr` の HTML */
   rowsHtml: string;
-  /** 全てのページの行の数 */
+  /** 全てのページの行の数（アプリが行を処理する表のみ参照する） */
   totalRows: number;
-  /** 行を入れた後・列の幅を測る前に呼ぶ（セルの中身を差し替える） */
+  /** 行を入れた後・並べ替えの前に呼ぶ（セルの中身を差し替える） */
   beforeMeasure?: (() => void) | undefined;
-  /** 行へフォーカスを移す代わりに呼ぶ（行を押せない表のセルへフォーカスを戻す） */
+  /** 列の幅を決めた後に呼ぶ（本文のフォーカスを戻す） */
   restoreFocus?: (() => void) | undefined;
-};
-
-/** フォーカスを持つ本文の行（中の要素が持つ場合を含む。無ければ `undefined`） */
-const focusedRowIn = (
-  tbody: HTMLTableSectionElement | undefined,
-): HTMLTableRowElement | undefined => {
-  const active = document.activeElement;
-  return (tbody?.contains(active) && active?.closest("tr")) || undefined;
-};
-
-/** アプリが行を処理する表だけ、行を置き換える関数を登録する */
-const registerRowReplacer = ({
-  wrapper,
-  isApp,
-  replaceRows,
-}: {
-  wrapper: HTMLElement;
-  isApp: boolean;
-  replaceRows: (
-    options: Omit<ReplaceRowsOptions, "wrapper">,
-  ) => LayoutSteps<void>;
-}): void => {
-  if (isApp) {
-    rowReplacers.set(wrapper, replaceRows);
-  }
 };
 
 /** 表を包む横にスクロールする要素へ、スクロールせずにフォーカスを移す（`tabindex` が無ければ `-1` を付ける） */
@@ -4009,31 +4066,7 @@ export const focusTableScroller = (scroller: HTMLElement): void => {
   scroller.focus({ preventScroll: true });
 };
 
-/** 置き換えた行のうち同じ行のキーの行へ、無ければ先頭の行へ、1 行も無ければ表を包む要素へフォーカスを移す */
-const focusReplacedRow = ({
-  rows,
-  key,
-  scroller,
-}: {
-  rows: HTMLTableRowElement[];
-  key: string | undefined;
-  scroller: HTMLElement;
-}): void => {
-  const target =
-    rows.find((row) => key !== undefined && row.dataset["key"] === key) ??
-    rows[0];
-  if (target) {
-    // 1 つの行だけを Tab の対象にする
-    for (const row of rows) {
-      row.tabIndex = row === target ? 0 : -1;
-    }
-    target.focus({ preventScroll: true });
-    return;
-  }
-  focusTableScroller(scroller);
-};
-
-/** アプリが行を処理する表の本文の行と全体の件数だけを置き換え、開いているドロワー・メニュー・入力欄・横のスクロールの位置を保つ。工程に区切った処理で、戻り値は置き換えたか（`app` で付けた表でなければ `false`） */
+/** `<mdmark-table>` の表の本文の行だけを置き換え、開いているドロワー・メニュー・入力欄・並べ替え・絞り込み・横のスクロールの位置を保つ。工程に区切った処理で、戻り値は置き換えたか（操作を付けていない表では `false`） */
 export const replaceTableRows = function* ({
   wrapper,
   ...options

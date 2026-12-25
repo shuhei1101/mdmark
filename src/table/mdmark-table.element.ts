@@ -16,6 +16,7 @@ import {
 import {
   checkNewRowKey,
   checkTableSpec,
+  hasSameColumnTools,
   type MdmarkTableColumn,
   type MdmarkTableEditCaret,
   type MdmarkTableFeatures,
@@ -30,10 +31,13 @@ import {
   withAddedColumns,
 } from "./mdmark-table.logic.ts";
 import {
-  captureCellFocus,
   focusableCellsOf,
   setFocusCell,
 } from "./mdmark-table-cells.interact.ts";
+import {
+  captureTableFocus,
+  restoreTableFocus,
+} from "./mdmark-table-focus.interact.ts";
 import {
   attachTablesSteps,
   captureTableState,
@@ -168,8 +172,10 @@ export class MdmarkTableElement extends BaseElement {
   #rowProcessing: MdmarkTableRowProcessing | undefined;
   #totalRows: number | undefined;
   #fill: boolean | undefined;
-  /** 前の描画の後に、行と全体の件数のほかを代入したか（アプリが行を処理する表で、行だけを置き換えるかの判定に使用する） */
+  /** 前の描画の後に、行と全体の件数のほかを代入したか（行だけを置き換えるかの判定に使用する） */
   #structureChanged = true;
+  /** 描いている表の部品の引数（行だけを置き換えられるかの判定に使用する。通知ブロックでは `undefined`） */
+  #renderedOptions: TableOptions | undefined;
   /** 描いている途中でページから外れたか */
   #left = false;
   /** 描いた表が、隠した列があることにより `columns` の機能を付けた表か */
@@ -405,8 +411,8 @@ export class MdmarkTableElement extends BaseElement {
       totalRows: this.#totalRows,
       fill: this.#fill,
     });
-    const wrapper = this.#replaceable();
-    if (issue === undefined && wrapper) {
+    const wrapper = this.#replaceable(issue === undefined);
+    if (wrapper) {
       yield* this.#replaceRows(wrapper);
       return;
     }
@@ -422,8 +428,10 @@ export class MdmarkTableElement extends BaseElement {
     if (this.#isSuperseded()) {
       return;
     }
+    const restoreFocus = this.#captureFocus(issue === undefined);
     this.#detach?.();
     this.#detach = undefined;
+    this.#renderedOptions = undefined;
     this.toggleAttribute(
       "data-fill",
       issue === undefined && this.#fill === true,
@@ -442,7 +450,24 @@ export class MdmarkTableElement extends BaseElement {
     }
     yield* this.#drawTable({ state, previousPage, keepsColumnsFeature });
     yield "write";
+    restoreFocus();
     this.#restoreFillScroll(fillScroll);
+  }
+
+  /** 描き直す前の表の編集中のセルを取り消してフォーカスの場所を記録し、描いた後に戻す関数を返却する（前の表が無いか、指定に誤りがあれば何もしない） */
+  #captureFocus(valid: boolean): () => void {
+    const previous = this.querySelector<HTMLElement>(".mdmark-table");
+    if (!valid || !previous) {
+      return () => {};
+    }
+    cancelTableEdit({ wrapper: previous });
+    const record = captureTableFocus(previous);
+    return () => {
+      const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
+      if (wrapper) {
+        restoreTableFocus({ wrapper, record });
+      }
+    };
   }
 
   /** `fill` を続ける描き直しの、スクロールの位置と表示している行の状態を記録する（`pageSize` を指定し直した場合は、行が替わったものとして扱う） */
@@ -509,6 +534,7 @@ export class MdmarkTableElement extends BaseElement {
       state,
       keepsColumnsFeature,
     });
+    this.#renderedOptions = options;
     this.#keepsColumnsFeature =
       keepsColumnsFeature ||
       (options.features.includes("columns") && hidesColumns(options));
@@ -591,15 +617,24 @@ export class MdmarkTableElement extends BaseElement {
     });
   }
 
-  /** アプリが行を処理する表で、行と全体の件数だけが代入し直されていれば、作り直さずに行を置き換える表の囲みを返却する */
-  #replaceable(): HTMLElement | undefined {
+  /** 行と全体の件数だけが代入し直され、列の操作の構成が変わらなければ、作り直さずに行を置き換える表の囲みを返却する */
+  #replaceable(valid: boolean): HTMLElement | undefined {
     const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
-    return this.#rowProcessing !== "app" ||
+    if (
+      !valid ||
       this.#structureChanged ||
       !this.#detach ||
+      !this.#renderedOptions ||
       !wrapper
-      ? undefined
-      : wrapper;
+    ) {
+      return undefined;
+    }
+    const isSame = hasSameColumnTools({
+      before: this.#renderedOptions,
+      after: this.#tableOptions({ spec: this.#spec() }),
+      rowProcessing: this.#rowProcessing,
+    });
+    return isSame ? wrapper : undefined;
   }
 
   /** 表を作り直さずに、本文の行と全体の件数を置き換える */
@@ -609,7 +644,7 @@ export class MdmarkTableElement extends BaseElement {
       return;
     }
     cancelTableEdit({ wrapper });
-    const restoreFocus = captureCellFocus(wrapper);
+    const record = captureTableFocus(wrapper);
     const spec = this.#spec();
     const template = document.createElement("template");
     template.innerHTML = renderPlainTable(this.#tableOptions({ spec }));
@@ -620,7 +655,9 @@ export class MdmarkTableElement extends BaseElement {
       beforeMeasure: () => {
         applyCellRenderers({ wrapper, spec });
       },
-      restoreFocus,
+      restoreFocus: () => {
+        restoreTableFocus({ wrapper, record });
+      },
     });
   }
 

@@ -401,6 +401,25 @@ const renderDateFields = (value: Partial<FilterValue>): string => {
   return `<div class="mdmark-filter-range"><label class="mdmark-filter-field">開始日<input type="date" value="${escapeHtml(value.from ?? "")}"></label><label class="mdmark-filter-field">終了日<input type="date" value="${escapeHtml(value.to ?? "")}"></label></div>`;
 };
 
+/** `select` の絞り込みの候補の値を、チェックボックスを持つ `li` の並びの HTML にして返却する */
+export const renderFilterOptions = ({
+  candidates,
+  checked,
+}: {
+  /** 候補の値の並び */
+  candidates: string[];
+  /** 選んでいる値 */
+  checked: string[];
+}): string => {
+  const chosen = new Set(checked);
+  return candidates
+    .map(
+      (candidate) =>
+        `<li><label><input type="checkbox" value="${escapeHtml(candidate)}"${chosen.has(candidate) ? " checked" : ""}>${escapeHtml(candidate)}</label></li>`,
+    )
+    .join("");
+};
+
 /** 候補の値の絞り込みの検索欄とチェックボックスを作る */
 const renderValueFields = ({
   value,
@@ -409,13 +428,10 @@ const renderValueFields = ({
   candidates: string[];
   value: Partial<FilterValue>;
 }): string => {
-  const checked = new Set(value.values ?? []);
-  const items = candidates
-    .map(
-      (candidate) =>
-        `<li><label><input type="checkbox" value="${escapeHtml(candidate)}"${checked.has(candidate) ? " checked" : ""}>${escapeHtml(candidate)}</label></li>`,
-    )
-    .join("");
+  const items = renderFilterOptions({
+    candidates,
+    checked: value.values ?? [],
+  });
   return `<label class="mdmark-filter-field">候補を検索<input class="mdmark-filter-search" type="search"></label><ul class="mdmark-filter-options">${items}</ul><p class="mdmark-filter-none" hidden>一致する候補がありません</p>`;
 };
 
