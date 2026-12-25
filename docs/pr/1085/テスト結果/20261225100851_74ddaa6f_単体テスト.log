@@ -1,0 +1,80 @@
+# 追加した 2 件のみを、修正の前に手元で実行した Red
+$ npx vitest run --project unit-browser tests/unit/src/media/media-load.interact.browser.test.ts -t {テスト名の一部}
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-media-lazy-media-players
+
+ ❯ |unit-browser (chromium)| tests/unit/src/media/media-load.interact.browser.test.ts (16 tests | 1 failed | 15 skipped) 501ms
+   × test_attach_media_loads_when_waiting_returned_visible 500ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/media/media-load.interact.browser.test.ts > test_attach_media_loads_when_waiting_returned_visible
+AssertionError: expected [ 2, 3, 3 ] to deeply equal [ 1, 2, 3 ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/media-load.interact.browser.test.ts/test_attach_media_loads_when_waiting_returned_visible.png
+
+- Expected
++ Received
+
+  [
+-   1,
+    2,
++   3,
+    3,
+  ]
+
+ ❯ tests/unit/src/media/media-load.interact.browser.test.ts:592:18
+    590|   });
+    591|   // 検証
+    592|   expect(counts).toEqual([1, 2, 3]);
+       |                  ^
+    593| });
+    594|
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=6a804f3b:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  10:08:35
+   Duration  1.67s (tests 54%, import 34%, worker 12%)
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-media-lazy-media-players
+
+ ❯ |unit-browser (chromium)| tests/unit/src/media/media-load.interact.browser.test.ts (16 tests | 1 failed | 15 skipped) 536ms
+   × test_attach_media_loads_when_src_changed_before_restored 534ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/media/media-load.interact.browser.test.ts > test_attach_media_loads_when_src_changed_before_restored
+AssertionError: expected 1 to be 1.5 // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/media-load.interact.browser.test.ts/test_attach_media_loads_when_src_changed_before_restored.png
+
+- Expected
++ Received
+
+- 1.5
++ 1
+
+ ❯ tests/unit/src/media/media-load.interact.browser.test.ts:623:30
+    621|   await settle();
+    622|   expect(media.getAttribute("src")).toBe(SHORT_WEBM);
+    623|   expect(media.playbackRate).toBe(1.5);
+       |                              ^
+    624| });
+    625|
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=6a804f3b:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  10:08:34
+   Duration  1.82s (tests 54%, import 34%, worker 12%)
+
