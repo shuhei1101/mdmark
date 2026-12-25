@@ -1412,3 +1412,34 @@ export const toTableOptions = ({
         }),
   };
 };
+
+/** 行の値から決まる列の操作の構成を比べる文字列（アプリが行を処理する表は、行の値が影響しない長文の列を含めない） */
+const columnToolsKey = ({
+  options,
+  rowProcessing,
+}: {
+  options: TableOptions;
+  rowProcessing: MdmarkTableRowProcessing | undefined;
+}): string =>
+  JSON.stringify([
+    options.noSort ?? [],
+    (options.filters ?? []).map(({ column, kind }) => [column, kind]),
+    options.arrayColumns ?? [],
+    rowProcessing === "app" ? [] : (options.long ?? []),
+  ]);
+
+/** 2 つの表の部品の引数で、行の値から決まる列の操作が同じかを返却する */
+export const hasSameColumnTools = ({
+  before,
+  after,
+  rowProcessing,
+}: {
+  /** 描いている表の引数 */
+  before: TableOptions;
+  /** 代入された行の引数 */
+  after: TableOptions;
+  /** 行の処理の担当 */
+  rowProcessing: MdmarkTableRowProcessing | undefined;
+}): boolean =>
+  columnToolsKey({ options: before, rowProcessing }) ===
+  columnToolsKey({ options: after, rowProcessing });

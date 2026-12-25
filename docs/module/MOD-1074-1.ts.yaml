@@ -312,47 +312,6 @@ functions:
         item: constraints[行を押せない表の行を画面に出す]
         type: requires
         when: 関数 `showTableRow` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行を押せない表の行を画面に出す」を守っているかを確認する。
-  - name: captureCellFocus
-    title: 行を置き換える前にセルのフォーカスを記録する
-    container: src/table/mdmark-table-cells.interact.ts
-    kind: 関数
-    scope: internal
-    summary: 行を押せない表の本文がフォーカスを持つ場合に、行を置き換えた後にフォーカスを戻す関数を返却する
-    description: '`replaceTableRows` の `restoreFocus` に指定する。戻す際は、横のスクロールの位置を保つためスクロールしない'
-    args:
-      - name: wrapper
-        type: HTMLElement
-        required: true
-        description: '`renderTable` が描いた `div.mdmark-table`'
-    returns:
-      type: (() => void) | undefined
-      description: フォーカスを戻す関数。行を押せる表と、本文の外にフォーカスがある場合は `undefined`
-    process: |-
-      1. `document.activeElement` を含む本文のセルを探し、行の `data-key` と、同じ列にある最下段の見出しの `data-column-key` を記録する。セルが無いか、行が `mdmark-row-pressable` を持てば `undefined` を返却する
-      2. 返却した関数は、`focusableCellsOf` のうち行と列のキーが同じセル、無ければ最初のセルを `setFocusCell` に指定し、`focus({ preventScroll: true })` を呼ぶ。セルが無ければ `focusTableScroller` を呼ぶ
-    unit_tests:
-      - name: test_capture_cell_focus
-        case: 正常
-        summary: 同じ行と列のセル、最初のセル、スクロールする要素の順にフォーカスを戻す
-        condition: 状態と担当の列を編集できる、行を押せない表で、`R2` の担当のセルがフォーカスを持つ状態で呼ぶ。`tbody` の行を、(a) `R2` を含む行、(b) `R2` を含まない行、(c) 空の行に置き換えてから、返却した関数を呼ぶ
-        mock: なし（ブラウザ）
-        expected: (a) `R2` の担当のセル、(b) 先頭の行の状態のセル、(c) `div.mdmark-table-scroll` がフォーカスを持つ。(a)・(b) は、そのセルのみが `tabindex="0"`
-      - name: test_capture_cell_focus_when_outside
-        case: 正常
-        summary: 本文の外のフォーカスと、行を押せる表では undefined にする
-        condition: 見出しの並べ替えのボタンがフォーカスを持つ、行を押せない表と、行がフォーカスを持つ、行を押せる表で呼ぶ
-        mock: なし（ブラウザ）
-        expected: どちらも `undefined`
-    callees:
-      - '#functions[focusableCellsOf]'
-      - '#functions[setFocusCell]'
-      - MOD-472-228#functions[focusTableScroller]
-      - MOD-472-228#functions[columnKeyAt]
-    refs:
-      - to: IF-793-1
-        item: constraints[行を代入し直したときの表示の維持]
-        type: requires
-        when: 関数 `captureCellFocus` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行を代入し直したときの表示の維持」を守っているかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
@@ -364,9 +323,7 @@ notes:
     | `revealCell` | スクロール・scrollIntoView・隠れる・reveal | `focusRowByKey` の `scrollIntoView`・`revealTarget`（`table.interact.ts`） | 別に新規作成する。候補は、留めた見出し行とピン止めの列が覆う範囲を除かない |
     | `focusTableCell` | フォーカス・focus | `focusRowByKey` | 別に新規作成する。候補は行のキーで行を探してページを移す処理を持つ |
     | `showTableRow` | 行・画面・show・reveal | `revealTableRow`（`table.interact.ts`） | 別に新規作成する。候補は行のページへ移るのみで、スクロールしない。ページの移動には候補を使用する |
-    | `captureCellFocus` | フォーカス・戻す・capture・restore | `focusedRowIn`・`focusReplacedRow`（`table.interact.ts` の内部の関数） | 別に新規作成する。候補は行のキーのみで戻し、行に `tabindex` を付ける |
     | `editableCellsOf`・`scrollerOf`・`focusScroller`（内部の関数） | 編集できる・scroll・フォーカス | `focusTableScroller`（`table.interact.ts`） | 別に新規作成する。候補は要素を受けてフォーカスのみを移し、`div.mdmark-table` からの取得を持たない。`focusScroller` は候補を呼ぶ |
-    | `cellKeysOf`（内部の関数） | 列のキー・columnKey・key | `headOf`（`mdmark-table.interact.ts` の内部の関数）・`columnKeyAt`（`table.interact.ts`） | 列のキーの取得には `columnKeyAt` を使用する。行のキーと列のキーを組にする処理は、別に新規作成する。`headOf` は列名も取得し、参照すると 2 つのファイルが互いに参照し合う |
     | `isSameRow`・`isSameColumn`（内部の関数）、`ARROW_MOVES`・`EDGE_MOVES`（内部の定数） | 矢印・Arrow・Home・End・同じ行 | `onRowKey`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。候補は上下のキーのみを処理する |
     | CSS 変数 `--mdmark-table-head-height` | 見出し行・高さ・head・height | `--mdmark-sticky-head-max`・`--mdmark-sticky-head-shift` | 別に新規作成する。候補は見出し行を動かす量で、高さを表さない |
 tags:

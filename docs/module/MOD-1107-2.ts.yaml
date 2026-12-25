@@ -1,0 +1,222 @@
+id: MOD-1107-2
+visibility: internal
+title: ライブラリ本体 / 表 / mdmark-table-focus.interact.ts
+lead: '`<mdmark-table>` の行の代入と描き直しの前にフォーカスの場所を記録し、後に対応する要素へ戻す処理を受け持ち、記録する場所と戻し方を変える際に参照する。'
+data_models:
+  - name: TableFocusPlace
+    title: フォーカスの場所
+    container: src/table/mdmark-table-focus.interact.ts
+    usecase: 表をカスタム要素で描く
+    role: 値
+    summary: 表の中でフォーカスを持つ要素の場所。`kind` で判別する union
+    description: '`row` は `{ kind, row }`、`cell` は `{ kind, row, column }`、`content` は `{ kind, row, column, element, items, index }`、`control` は `{ kind, element, selector, column? }`'
+    properties:
+      - name: kind
+        type: '"row" | "cell" | "content" | "control"'
+        description: '`row` は行を押せる表の行、`cell` は行を押せない表の編集できるセル、`content` は本文のセルの中の要素、`control` は本文の外の要素'
+      - name: row
+        type: string
+        description: 行のキー。`row`・`cell`・`content` が持つ
+      - name: column
+        type: string | undefined
+        description: 列のキー。`cell`・`content` と、見出しと絞り込みのドロワーの `control` が持つ
+      - name: element
+        type: HTMLElement
+        description: フォーカスを持つ要素。`content`・`control` が持つ
+      - name: items
+        type: FocusItem[]
+        description: '`content` のセルの中の、フォーカスできる要素の並び'
+      - name: index
+        type: number
+        description: '`items` のうち `element` の位置'
+      - name: selector
+        type: string
+        description: '`control` が描き直された後に、同じ役割の要素か、閉じたものを開くボタンを探すセレクター'
+  - name: TableFocusRecord
+    title: フォーカスの記録
+    container: src/table/mdmark-table-focus.interact.ts
+    usecase: 表をカスタム要素で描く
+    role: 値
+    summary: 行の代入と描き直しの前に記録する、行の並び・Tab の対象・フォーカスの場所
+    properties:
+      - name: order
+        type: string[]
+        description: 絞り込みで隠れていない行のキーの、今の表示の順。今のページの外の行を含む
+      - name: stop
+        type: '{ row: string; column?: string } | undefined'
+        description: '`tabindex="0"` の行か、編集できるセルの行と列のキー'
+      - name: place
+        type: TableFocusPlace | undefined
+        description: フォーカスの場所。表の中の要素がフォーカスを持たなければ `undefined`
+functions:
+  - name: captureTableFocus
+    title: フォーカスの場所を記録する
+    container: src/table/mdmark-table-focus.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 表の行の並びと Tab の対象と、フォーカスを持つ要素の場所を記録する
+    description: 編集中のセルは、呼ぶ前に `cancelTableEdit` で取り消す（入力欄が持つフォーカスは、その行かセルへ移っている）。レイアウトの値は取得しない
+    args:
+      - name: wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+    returns:
+      type: TableFocusRecord
+      description: 記録
+    process: |-
+      1. `keyedRows` のうち `hidden` を持たない行の `data-key` を `order` にする。`tabindex="0"` の押せる行か、`focusableCellsOf` のうち `tabindex="0"` のセルの行と列のキーを `stop` にする
+      2. `focusTargetIn(wrapper)` が要素を返却しなければ、`place` を `undefined` にする
+      3. 要素が押せる行そのものなら `row`、本文の行の編集できるセルそのものなら `cell`、本文のセルの中の要素なら `content` にする。`content` は、セルの中のフォーカスできる要素（`a[href]`・`button`・`input`・`select`・`textarea`・`summary`・`[contenteditable]`・`[tabindex]` のうち、`:disabled` でなく `tabIndex` が 0 以上の要素）のタグ名と名前を `items` にする
+      4. それ以外は `control` にし、次の表で `selector` と `column` を決める
+      5. 名前は、`aria-labelledby` が指す要素の文字、`aria-label`、中の文字と `img` の `alt`、`title` の順に、前後の空白を除いて空でない最初の値にする
+
+      | 要素のある場所 | `selector` | `column` |
+      | --- | --- | --- |
+      | 見出しの並べ替え・絞り込み・ピン止めのボタン、列の幅のつまみ | その要素の class（`.mdmark-sort`・`.mdmark-filter`・`.mdmark-pin`・`.mdmark-col-resize`） | 見出しの `data-column-key` |
+      | 絞り込みのドロワーの中 | `.mdmark-filter` | ドロワーの `data-column` の列のキー |
+      | ページの操作 | `.mdmark-table-pager-button[data-action="{前へか次へ}"]` | なし |
+      | 表のメニューのボタン・表のメニュー・テーブル設定のパネル・コピーのパネルの中 | `button.mdmark-table-menu` | なし |
+      | 行追加のボタン・入力行の中 | `.mdmark-table-add-button` | なし |
+      | `table` | `table` | なし |
+      | それ以外 | `.mdmark-table-scroll` | なし |
+    unit_tests:
+      - name: test_capture_table_focus_when_body
+        case: 正常
+        summary: 行・編集できるセル・セルの中の要素を見分けて記録する
+        condition: 担当が編集できる列で、操作の列に `aria-label` が `編集` のボタンと、`alt` が `削除` の `img` のみのボタンを持つ表。行を押せる表の `R2` の行、行を押せない表の `R2` の担当のセル、`R2` の 2 つ目のボタンの順にフォーカスを移して呼ぶ。`R4` の行は `hidden`、`R5` の行は `is-page-hidden` にする
+        mock: なし（ブラウザ）
+        expected: '`place` が、行は `kind` が `row` で `R2`、セルは `cell` で `R2` と `owner`、ボタンは `content` で `items` の名前が `編集`・`削除`、`index` が `1`。`order` は `R1`・`R2`・`R3`・`R5`'
+      - name: test_capture_table_focus_when_control
+        case: 正常
+        summary: 本文の外の要素を、描き直した後に探せるセレクターと列のキーで記録する
+        condition: 操作を付けた表で、担当の見出しの並べ替えのボタン・担当の絞り込みのドロワーの入力欄・次へのボタン・表のメニューの項目・テーブル設定のパネルのボタン・行の追加の入力欄の順にフォーカスを移して呼ぶ
+        mock: なし（ブラウザ）
+        expected: '`selector` が順に `.mdmark-sort`・`.mdmark-filter`・次へのボタン・`button.mdmark-table-menu`・`button.mdmark-table-menu`・`.mdmark-table-add-button` を指し、始めの 2 つの `column` が `owner`'
+      - name: test_capture_table_focus_when_outside
+        case: 正常
+        summary: 表の外のフォーカスでは場所を記録せず、Tab の対象を記録する
+        condition: 行を押せない表で `R2` の担当のセルを `tabindex="0"` にし、表の外のボタンがフォーカスを持つ状態で呼ぶ
+        mock: なし（ブラウザ）
+        expected: '`place` が `undefined`、`stop` が `R2` と `owner`'
+    callees:
+      - MOD-793-2#functions[focusTargetIn]
+      - MOD-1074-1#functions[focusableCellsOf]
+      - MOD-472-228#functions[columnKeyAt]
+      - MOD-793-2#functions[keyedRows]
+      - MOD-793-2#functions[isPressable]
+    refs:
+      - to: IF-793-1
+        item: constraints[セルの中の対応する要素]
+        type: requires
+        when: 関数 `captureTableFocus` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「セルの中の対応する要素」の、フォーカスできる要素と名前の決まりを守っているかを確認する。
+  - name: restoreTableFocus
+    title: 記録した場所へフォーカスを戻す
+    container: src/table/mdmark-table-focus.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 行の代入か描き直しの後に、記録に対応する要素へフォーカスを移し、Tab の対象を 1 つにする
+    description: '行のセルの中身の差し替え・並べ替え・絞り込み・ページ分けを終えた後に呼ぶ。`focus({ preventScroll: true })` で移し、スクロールしない'
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; record: TableFocusRecord }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
+        type: HTMLElement
+        required: true
+        description: 行を代入した後か、描き直した後の `div.mdmark-table`
+      - name: params.record
+        type: TableFocusRecord
+        required: true
+        description: '`captureTableFocus` の返却値'
+    returns:
+      type: void
+      description: '-'
+    side_effects: 行か編集できるセルの `tabindex` を書き換え、フォーカスを移す
+    process: |-
+      1. `stop` と同じキーの行かセルを表示していれば `tabindex="0"` にする。無ければ、表示している最初の行か編集できるセルにする
+      2. `place` が無ければ終える。`control` で、`element` がページにあるか（作り直されていない）、`document.activeElement` が表の中にあれば（`replaceTableRows` が、作り直した絞り込みの候補かドロワーへ既に移している）、フォーカスを移さずに終える
+      3. 候補の行を、`nearestKeys` に `place` の行のキー・`order`・`shownRows` のキーを指定した結果と、その後ろに加えた表示している先頭の行にする
+      4. 次の表で移動先を決める。編集できるセルは `focusableCellsOf` で 1 回のみ取得して行ごとにまとめ、候補の行を順に調べて見つかった時点で終える（行の数の 2 乗の処理にしない）。行を押せるかは、今の表の行で判定する（`features` の代入で変わるため）
+      5. 移動先が無いか、`focus` を呼んだ後も `document.activeElement` が移動先でなければ（隠れている要素など）、`focusTableScroller` で `.mdmark-table-scroll` へ移す。移動先が行かセルなら、それを `tabindex="0"` にする
+
+      | `kind` | 移動先 |
+      | --- | --- |
+      | `row`・`cell` | 行を押せる表では最初の候補の行。行を押せない表では、候補の行を順に調べて最初に見つかった同じ列の編集できるセル、無ければ表示している最初の編集できるセル |
+      | `content` | 最初の候補の行の同じ列のセルに `element` があれば `element`、無ければ `matchingItemIndex` の位置の要素。どちらも無ければ、行を押せる表ではその行、行を押せない表では同じ列の編集できるセル、その行の最初の編集できるセルの順 |
+      | `control` | `column` があればその列の見出しの中、無ければ表の中の `selector` の要素 |
+    unit_tests:
+      - name: test_restore_table_focus_when_row_or_cell
+        case: 正常
+        summary: 同じ行、次の行、前の行、先頭の行の順に、行か同じ列のセルへ戻す
+        condition: 5 行の表の `R2` の行（行を押せる表）と `R2` の担当のセル（行を押せない表）のそれぞれで記録し、`tbody` の行を、(a) `R1`〜`R5`、(b) `R2` を除いた 4 行、(c) `R1` のみ、(d) `X1`・`X2`、(e) 空の行に置き換えてから呼ぶ。行を押せない表では、(f) `R2` を除き、`R3` を編集できない行にした回も行う
+        mock: なし（ブラウザ）
+        expected: (a) `R2`、(b) `R3`、(c) `R1`、(d) `X1` の行か担当のセル、(e) `.mdmark-table-scroll`、(f) `R4` の担当のセルがフォーカスを持つ。(e) 以外は、その行かセルのみが `tabindex="0"`
+      - name: test_restore_table_focus_when_content
+        case: 正常
+        summary: 対応する要素へ戻し、無ければその行の行かセルへ移す
+        condition: '`R2` の操作の列の `着手` のボタンで記録し、(a) `R2` のボタンの並びを `削除`・`着手`、(b) `R2` のボタンを `削除` のみ、(c) `R2` を除いた行にしてから呼ぶ。行を押せる表・行を押せない表・編集できる列を持たない行を押せない表の 3 つで行う'
+        mock: なし（ブラウザ）
+        expected: (a) は `R2` の `着手`、(c) は `R3` の `着手`。(b) は順に `R2` の行・`R2` の担当のセル・`.mdmark-table-scroll`
+      - name: test_restore_table_focus_when_same_element
+        case: 正常
+        summary: 代入の前と同じ要素がセルの中にあれば、名前によらずその要素へ戻す
+        condition: '`R2` のセルの中のボタンで記録し、行を置き換えた後に、同じボタンの要素の文字を変えて `R2` の同じ列のセルへ入れてから呼ぶ'
+        mock: なし（ブラウザ）
+        expected: その要素がフォーカスを持つ
+      - name: test_restore_table_focus_when_control
+        case: 正常
+        summary: 本文の外の要素は、残っていれば変えず、描き直されていれば同じ役割の要素へ戻す
+        condition: 担当の見出しの並べ替えのボタンと、担当の絞り込みのドロワーの入力欄のそれぞれで記録し、(a) 表をそのままにする、(b) 表を描き直す、(c) 担当の列の無い表に描き直す
+        mock: なし（ブラウザ）
+        expected: (a) は同じ要素がフォーカスを持つ。(b) は新規の担当の見出しの並べ替えのボタンと絞り込みのボタン、(c) は `.mdmark-table-scroll`
+      - name: test_restore_table_focus_when_no_place
+        case: 正常
+        summary: 表の外のフォーカスは移さず、Tab の対象を同じキーのセルに保つ
+        condition: '`R2` の担当のセルが `tabindex="0"` で、表の外のボタンがフォーカスを持つ状態で記録し、行を同じキーの行に置き換えて呼ぶ。続けて、`R2` を除いた行で同じことをする'
+        mock: なし（ブラウザ）
+        expected: どちらも表の外のボタンがフォーカスを持つ。1 回目は `R2` の担当のセル、2 回目は表示している最初の編集できるセルのみが `tabindex="0"`
+      - name: test_restore_table_focus_when_control_replaced
+        case: 正常
+        summary: 記録した要素が作り直されていても、表の中の要素が既にフォーカスを持てば移さない
+        condition: 状態の絞り込みのドロワーの候補のチェックボックスで記録し、候補の要素を新規の要素に置き換えて、(a) 同じ値の候補へフォーカスを移してから、(b) フォーカスを移さずに（`document.activeElement` は `body`）呼ぶ
+        mock: なし（ブラウザ）
+        expected: (a) は移した候補がフォーカスを持ったまま、(b) は状態の絞り込みのボタンがフォーカスを持つ
+      - name: test_restore_table_focus_when_many_rows
+        case: 正常
+        summary: 行の数によらず、要素を探す回数を同じにする
+        condition: 行を押せない 10 行と 500 行の表で、最後の行の担当のセルがフォーカスを持つ状態で記録し、(a) 同じキーの行、(b) 最後の行を除き、先頭の行以外を編集できない行に置き換えてから呼ぶ
+        mock: '`Element.prototype.querySelectorAll` を呼ばれた回数を記録する関数で包む'
+        expected: 記録と復元のそれぞれの回数が、10 行と 500 行で同じ。500 行では、(a) は `R500`、(b) は `R1` の担当のセルがフォーカスを持つ
+    callees:
+      - MOD-1107-1#functions[nearestKeys]
+      - MOD-1107-1#functions[matchingItemIndex]
+      - MOD-1074-1#functions[focusableCellsOf]
+      - MOD-1074-1#functions[setFocusCell]
+      - MOD-472-228#functions[focusTableScroller]
+      - MOD-793-2#functions[shownRows]
+      - MOD-793-2#functions[isPressable]
+      - MOD-793-2#functions[setFocusRow]
+      - MOD-472-228#functions[columnKeyAt]
+    refs:
+      - to: IF-793-1
+        item: constraints[行の代入と描き直しの後のフォーカス]
+        type: requires
+        when: 関数 `restoreTableFocus` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「行の代入と描き直しの後のフォーカス」の移動先を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `mdmark-table-focus.interact.ts` | フォーカス・戻す・記録・focus・capture・restore | `mdmark-table-cells.interact.ts`・`mdmark-table.interact.ts` | 別に新規作成する。候補は行を押せない表のセルと、行とセルの操作を受け持つ。フォーカスの復元は、行・セル・セルの中の要素・見出しの全てを対象にする |
+    | `captureTableFocus`・`restoreTableFocus` | フォーカス・戻す・capture・restore | `captureCellFocus`（`mdmark-table-cells.interact.ts`）・`focusedRowIn`・`focusReplacedRow`（`table.interact.ts` の内部の関数） | 別に新規作成し、候補の 3 つを削除する。候補は行か編集できるセルの一方のみを対象にし、同じ行が無い場合の移動先が新規の決まりと異なる |
+    | `TableFocusRecord`・`TableFocusPlace` | 記録・場所・record・place | `TableState`（`table.interact.ts`） | 別に新規作成する。候補はアプリに公開する状態の元で、フォーカスを持たない |
+    | セルの中のフォーカスできる要素の一覧と名前の取得（内部の関数） | フォーカスできる・focusable・名前・aria-label・accessible | `INTERACTIVE`（`mdmark-table.interact.ts` の内部の定数） | 別に新規作成する。候補は押しても行の押下にしない要素のセレクターで、`label` を含み、`tabindex` を持つ要素を含まない |
+tags:
+  - name: topic:表
+    main: true
+  - name: topic:フォーカス
+  - name: topic:dom
+  - name: action:操作
+test_files:
+  - tests/unit/src/table/mdmark-table-focus.interact.browser.test.ts

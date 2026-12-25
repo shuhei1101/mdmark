@@ -2072,6 +2072,34 @@ test("test_order_filter_candidates_when_no_options", async () => {
   expect(ordered).toEqual(["b", "a"]);
 });
 
+// 候補を並びの順に描き、選んでいる値のみに checked を付ける（正常系）
+test("test_render_filter_options", async () => {
+  // 準備
+  const { renderFilterOptions } = await loadTable();
+  // 実行
+  const html = renderFilterOptions({
+    candidates: ["未着手", "<b>", "完了"],
+    checked: ["完了", "保留"],
+  });
+  // 検証
+  const items = html.match(/<li>[\s\S]*?<\/li>/g) ?? [];
+  expect(items.map((item) => plainText(item))).toEqual([
+    "未着手",
+    "<b>",
+    "完了",
+  ]);
+  expect(items.map((item) => /value="([^"]*)"/.exec(item)?.[1])).toEqual([
+    "未着手",
+    "&lt;b&gt;",
+    "完了",
+  ]);
+  expect(items.map((item) => item.includes(" checked"))).toEqual([
+    false,
+    false,
+    true,
+  ]);
+});
+
 // 値ごとの並べ替えの順を囲みに写し、描いた直後の並びを番号の順にする（正常系）
 test("test_render_table_when_sort_order", async () => {
   // 準備: 部品設計の SortOrderDescending・SortOrderAscending

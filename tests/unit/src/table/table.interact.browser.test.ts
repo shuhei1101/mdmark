@@ -5560,79 +5560,310 @@ test("test_replace_table_rows", async () => {
   expect(onStateChange).not.toHaveBeenCalled();
 });
 
-// 行のフォーカスを移し、全体の件数が減ったら最後のページに合わせて 1 回通知する（正常系）
-test("test_replace_table_rows_when_focus_and_clamp", async () => {
+// 全体の件数が減ったら最後のページに合わせて 1 回通知する（正常系）
+test("test_replace_table_rows_when_page_clamped", async () => {
   // 準備
   const { captureTableState, replaceTableRows, restoreTableState } =
     await loadRowReplacer();
-  const row = (key: string): string[] => [key, "完了", "2026-11-20", "備考"];
-  const { root, wrapper, onStateChange } = await appTable({
-    rows: [row("R5")],
-  });
+  const rows = [["R5", "完了", "2026-11-20", "備考"]];
+  const { root, wrapper, onStateChange } = await appTable({ rows });
   restoreTableState({
     wrapper,
     state: { ...captureTableState(wrapper), page: 3 },
   });
-  const focusFirst = (): void => {
-    const [first] = bodyRows(root);
-    if (first) {
-      first.tabIndex = 0;
-      first.focus();
-    }
-  };
-  focusFirst();
-  // 実行・検証: 同じキーの行へ移す
-  replaceTableRows({
-    wrapper,
-    rowsHtml: await appRowsHtml([row("R4"), row("R5")]),
-    totalRows: 5,
+  const rowsHtml = await appRowsHtml(rows);
+  // 実行
+  const results = [5, 3].map((totalRows) => {
+    replaceTableRows({ wrapper, rowsHtml, totalRows });
+    return [pagerPage(root), onStateChange.mock.calls.length];
   });
-  expect(document.activeElement).toBe(rowOf({ root, title: "R5" }));
-  // 実行・検証: 無ければ先頭の行へ移す
-  replaceTableRows({
-    wrapper,
-    rowsHtml: await appRowsHtml([row("R6"), row("R7")]),
-    totalRows: 5,
-  });
-  expect(document.activeElement).toBe(rowOf({ root, title: "R6" }));
-  expect(onStateChange).not.toHaveBeenCalled();
-  // 実行・検証: 0 行なら表を包む要素へ移し、最後のページに合わせる
-  replaceTableRows({ wrapper, rowsHtml: "", totalRows: 3 });
-  expect(document.activeElement).toBe(
-    root.querySelector(".mdmark-table-scroll"),
-  );
-  expect(pagerPage(root)).toBe("2 / 2");
-  expect(onStateChange).toHaveBeenCalledTimes(1);
+  // 検証
+  expect(results).toEqual([
+    ["3 / 3", 0],
+    ["2 / 2", 1],
+  ]);
 });
 
-// restoreFocus があれば、行に tabindex とフォーカスを付けずに呼ぶ（正常系）
+// 列の幅を決めた後に restoreFocus を 1 回呼び、行に tabindex を付けない（正常系）
 test("test_replace_table_rows_when_restore_focus", async () => {
   // 準備
+  addStyles();
   const { replaceTableRows } = await loadRowReplacer();
   const unpressable = { pressable: false, editable: [3] };
   const { root, wrapper } = await appTable({ extra: unpressable });
-  defined(root.querySelector<HTMLElement>("tbody td[tabindex]")).focus();
-  const calls: string[][] = [];
+  setRootWidth({ root, width: 1200 });
+  await nextFrames();
+  /** 自動で決めた列の幅 */
+  const autoWidths = (): string[] =>
+    [...root.querySelectorAll<HTMLElement>("thead th")].map((head) =>
+      head.style.getPropertyValue("--mdmark-auto-width"),
+    );
+  const before = autoWidths();
+  const calls: Array<{ keys: string[]; widths: string[] }> = [];
   // 実行
   replaceTableRows({
     wrapper,
     rowsHtml: await appRowsHtmlOf({
       rows: [
-        ["R1", "完了", "2026-11-20", "備考"],
+        ["R1", "完了", "2026-11-20", wide(20)],
         ["R9", "完了", "2026-11-20", "備考"],
       ],
       extra: unpressable,
     }),
     totalRows: 5,
     restoreFocus: () => {
-      calls.push(bodyRows(root).map((row) => row.dataset["key"] ?? ""));
+      calls.push({
+        keys: bodyRows(root).map((row) => row.dataset["key"] ?? ""),
+        widths: autoWidths(),
+      });
     },
   });
   // 検証
-  expect(calls).toEqual([["R1", "R9"]]);
+  expect(calls).toEqual([{ keys: ["R1", "R9"], widths: autoWidths() }]);
+  expect(autoWidths()).not.toEqual(before);
   expect(
     bodyRows(root).filter((row) => row.hasAttribute("tabindex")),
   ).toHaveLength(0);
+});
+
+/** 表示している本文の行のキー */
+const visibleKeys = (root: HTMLElement): string[] =>
+  bodyRows(root)
+    .filter((row) => !row.hidden && !row.classList.contains("is-page-hidden"))
+    .map((row) => row.dataset["key"] ?? "");
+
+/** 状態の列の絞り込みのドロワーを開いて返却する */
+const openStateDrawer = (root: HTMLElement): HTMLElement => {
+  findButton({
+    root,
+    selector: 'th[data-column-key="state"] button.mdmark-filter',
+  }).click();
+  return elementOf({
+    value: root.querySelector(".mdmark-filter-drawer:not([hidden])"),
+    type: HTMLElement,
+  });
+};
+
+// 表の部品が行を処理する表は、置き換えた行に今の並べ替えと絞り込みとページを適用する（正常系）
+test("test_replace_table_rows_when_element", async () => {
+  // 準備
+  const { replaceTableRows } = await loadRowReplacer();
+  const row = (...[key, state, updated]: [string, string, string]) => [
+    key,
+    state,
+    updated,
+    "備考",
+  ];
+  const { root, wrapper, onStateChange } = await appTable({
+    processing: "element",
+    total: 6,
+    rows: [
+      row("A1", "進行中", "2026-11-01"),
+      row("A2", "進行中", "2026-11-02"),
+      row("A3", "進行中", "2026-11-03"),
+      row("A4", "完了", "2026-11-04"),
+      row("A5", "完了", "2026-11-05"),
+      row("A6", "完了", "2026-11-06"),
+    ],
+  });
+  const sort = findButton({
+    root,
+    selector: 'th[data-column-key="updated"] .mdmark-sort',
+  });
+  sort.click();
+  sort.click();
+  findCheckbox({ drawer: openStateDrawer(root), text: "進行中" }).click();
+  findButton({
+    root,
+    selector: '.mdmark-table-pager-button[data-action="next"]',
+  }).click();
+  const kept = () => [
+    root.querySelector("table"),
+    ...root.querySelectorAll("thead th, .mdmark-filter-drawer"),
+  ];
+  const elements = kept();
+  onStateChange.mockClear();
+  const dates = new Map([
+    ["B1", "2026-11-04"],
+    ["B3", "2026-11-01"],
+    ["B4", "2026-11-03"],
+    ["B6", "2026-11-02"],
+  ]);
+  // 実行
+  replaceTableRows({
+    wrapper,
+    rowsHtml: await appRowsHtml([
+      row("B1", "進行中", "-"),
+      row("B2", "完了", "-"),
+      row("B3", "進行中", "-"),
+      row("B4", "進行中", "-"),
+      row("B5", "完了", "-"),
+      row("B6", "進行中", "-"),
+    ]),
+    totalRows: 0,
+    beforeMeasure: () => {
+      for (const tr of bodyRows(root)) {
+        const cell = defined(tr.cells[2]);
+        cell.dataset["value"] = dates.get(tr.dataset["key"] ?? "") ?? "";
+      }
+    },
+  });
+  // 検証
+  expect(visibleKeys(root)).toEqual(["B4", "B1"]);
+  expect(pagerPage(root)).toBe("2 / 2");
+  expect(countText(root)).toBe("4 / 6 件を表示");
+  expect(onStateChange).not.toHaveBeenCalled();
+  // 実行
+  replaceTableRows({
+    wrapper,
+    rowsHtml: await appRowsHtml([
+      row("C1", "完了", "2026-11-01"),
+      row("C2", "進行中", "2026-11-02"),
+    ]),
+    totalRows: 0,
+  });
+  // 検証
+  expect(visibleKeys(root)).toEqual(["C2"]);
+  expect(pagerPage(root)).toBe("1 / 1");
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+  expect(kept()).toEqual(elements);
+  expect(
+    kept().every((...[element, index]) => element === elements[index]),
+  ).toBe(true);
+});
+
+/** 状態の値だけが違う行 */
+const stateRows = (states: string[]): string[][] =>
+  states.map((state) => [`行${state}`, state, "2026-11-20", "備考"]);
+
+/** 値の候補の並びを指定しない、状態の絞り込み */
+const stateFilter = { filters: [{ column: 1, kind: "select" }] };
+
+/** 候補のチェックボックス */
+const candidatesOf = (drawer: HTMLElement): HTMLInputElement[] => [
+  ...drawer.querySelectorAll<HTMLInputElement>(".mdmark-filter-options input"),
+];
+
+// select の候補を新規の行から作り直し、選択・スクロール・フォーカスを保つ（正常系）
+test("test_replace_table_rows_when_candidates_changed", async () => {
+  // 準備
+  addStyles();
+  const { replaceTableRows } = await loadRowReplacer();
+  const states = Array.from(
+    { length: 20 },
+    (...[, index]) => `状態${String(index + 1).padStart(2, "0")}`,
+  );
+  const added = [...states, "状態21"];
+  /** 3 番目と 5 番目を選び、5 番目がフォーカスを持つ状態から、値を 1 つ加えた行に置き換える */
+  const createAdded = async () => {
+    const { root, wrapper } = await appTable({
+      processing: "element",
+      rows: stateRows(states),
+      extra: stateFilter,
+    });
+    const drawer = openStateDrawer(root);
+    const [, , third, , fifth] = candidatesOf(drawer);
+    third?.click();
+    fifth?.click();
+    fifth?.focus({ preventScroll: true });
+    drawer.scrollTop = 40;
+    const replaceWith = async (values: string[]) => {
+      replaceTableRows({
+        wrapper,
+        rowsHtml: await appRowsHtmlOf({
+          rows: stateRows(values),
+          extra: stateFilter,
+        }),
+        totalRows: 0,
+      });
+      const active = document.activeElement;
+      return {
+        candidates: candidatesOf(drawer).map(({ value }) => value),
+        checked: candidatesOf(drawer)
+          .filter((input) => input.checked)
+          .map(({ value }) => value),
+        focused:
+          active instanceof HTMLInputElement
+            ? active.value
+            : active === drawer && drawer.tabIndex === -1
+              ? "ドロワー"
+              : "ほか",
+        scrollTop: drawer.scrollTop,
+      };
+    };
+    const first = await replaceWith(added);
+    return { first, replaceWith };
+  };
+  // 実行・検証: 値を加える
+  const kept = await createAdded();
+  expect(kept.first).toEqual({
+    candidates: added,
+    checked: ["状態03", "状態05"],
+    focused: "状態05",
+    scrollTop: 40,
+  });
+  // 実行・検証: フォーカスを持つ値を除く
+  expect(
+    await kept.replaceWith(added.filter((state) => state !== "状態05")),
+  ).toMatchObject({ checked: ["状態03"], focused: "状態06", scrollTop: 40 });
+  // 実行・検証: 後ろの値も無くなる
+  const tail = await createAdded();
+  expect(await tail.replaceWith(states.slice(0, 4))).toMatchObject({
+    checked: ["状態03"],
+    focused: "状態04",
+  });
+  // 実行・検証: 候補が無くなる
+  const none = await createAdded();
+  expect(await none.replaceWith([])).toMatchObject({
+    candidates: [],
+    checked: [],
+    focused: "ドロワー",
+  });
+});
+
+// 候補の並びが変わらなければ、候補の要素を作り直さない（正常系）
+test("test_replace_table_rows_when_candidates_same", async () => {
+  // 準備
+  const { replaceTableRows } = await loadRowReplacer();
+  const states = ["未着手", "進行中", "完了"];
+  const { root, wrapper } = await appTable({
+    processing: "element",
+    rows: stateRows(states),
+    extra: stateFilter,
+  });
+  const drawer = openStateDrawer(root);
+  const search = elementOf({
+    value: drawer.querySelector(".mdmark-filter-search"),
+    type: HTMLInputElement,
+  });
+  search.focus();
+  search.value = "中";
+  search.dispatchEvent(new Event("input", { bubbles: true }));
+  const before = candidatesOf(drawer);
+  const hiddenItems = () =>
+    candidatesOf(drawer).map((input) => input.closest("li")?.hidden);
+  const hidden = hiddenItems();
+  // 実行
+  const replaced = replaceTableRows({
+    wrapper,
+    rowsHtml: await appRowsHtmlOf({
+      rows: stateRows([...states, "進行中"]),
+      extra: stateFilter,
+    }),
+    totalRows: 0,
+  });
+  // 検証
+  expect(replaced).toBe(true);
+  expect(bodyRows(root)).toHaveLength(4);
+  const after = candidatesOf(drawer);
+  expect(after).toHaveLength(3);
+  expect(after.every((...[input, index]) => input === before[index])).toBe(
+    true,
+  );
+  expect(document.activeElement).toBe(search);
+  expect(search.value).toBe("中");
+  expect(hidden).toEqual([true, false, true]);
+  expect(hiddenItems()).toEqual(hidden);
 });
 
 // 最下段の見出しの列のキーを、今の並びの位置で返却する（正常系）
@@ -5671,21 +5902,31 @@ test("test_focus_table_scroller", async () => {
   ]);
 });
 
-// app で付けていない表は置き換えない（異常系）
-test("test_replace_table_rows_when_not_app", async () => {
+// 操作を付けていない表は置き換えない（異常系）
+test("test_replace_table_rows_when_not_attached", async () => {
   // 準備
   const { replaceTableRows } = await loadRowReplacer();
-  const { root, wrapper } = await appTable({ processing: "element" });
-  const before = columnTexts({ root, column: 0 });
+  const { renderPlainTable, renderTable } = await import(
+    "../../../../src/table/table.part.ts"
+  );
+  const options = appTableOptions({
+    rows: [["R1", "完了", "2026-11-20", "備考"]],
+  });
+  const root = createRootFromHtml(
+    renderTable({ ...options, body: renderPlainTable(options) }),
+  );
   // 実行
   const replaced = replaceTableRows({
-    wrapper,
+    wrapper: elementOf({
+      value: root.querySelector(".mdmark-table"),
+      type: HTMLElement,
+    }),
     rowsHtml: await appRowsHtml([["R9", "完了", "2026-11-20", "備考"]]),
     totalRows: 1,
   });
   // 検証
   expect(replaced).toBe(false);
-  expect(columnTexts({ root, column: 0 })).toEqual(before);
+  expect(columnTexts({ root, column: 0 })).toEqual(["R1"]);
 });
 
 // セルの中身を差し替えてから列の幅を測り直す（正常系）

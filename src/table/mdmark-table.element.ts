@@ -16,6 +16,7 @@ import {
 import {
   checkNewRowKey,
   checkTableSpec,
+  hasSameColumnTools,
   type MdmarkTableColumn,
   type MdmarkTableEditCaret,
   type MdmarkTableFeatures,
@@ -30,10 +31,13 @@ import {
   withAddedColumns,
 } from "./mdmark-table.logic.ts";
 import {
-  captureCellFocus,
   focusableCellsOf,
   setFocusCell,
 } from "./mdmark-table-cells.interact.ts";
+import {
+  captureTableFocus,
+  restoreTableFocus,
+} from "./mdmark-table-focus.interact.ts";
 import {
   attachTablesSteps,
   captureTableState,
@@ -92,6 +96,13 @@ type ScrollPosition = { selector: string; top: number; left: number };
 
 /** `fill` の描き直しの前の、スクロールの位置と、表示していた行を決める状態 */
 type FillScroll = { positions: ScrollPosition[]; rowsKey: string };
+
+/** 作り直さずに行を置き換える表の囲みと、代入された行の指定と表の部品の引数 */
+type RowReplacement = {
+  wrapper: HTMLElement;
+  spec: TableSpec;
+  options: TableOptions;
+};
 
 /** 表示する行を決める状態（並べ替え・絞り込み・今のページ）を比べる文字列 */
 const rowsKeyOf = (wrapper: HTMLElement): string => {
@@ -168,8 +179,10 @@ export class MdmarkTableElement extends BaseElement {
   #rowProcessing: MdmarkTableRowProcessing | undefined;
   #totalRows: number | undefined;
   #fill: boolean | undefined;
-  /** 前の描画の後に、行と全体の件数のほかを代入したか（アプリが行を処理する表で、行だけを置き換えるかの判定に使用する） */
+  /** 前の描画の後に、行と全体の件数のほかを代入したか（行だけを置き換えるかの判定に使用する） */
   #structureChanged = true;
+  /** 描いている表の部品の引数（行だけを置き換えられるかの判定に使用する。通知ブロックでは `undefined`） */
+  #renderedOptions: TableOptions | undefined;
   /** 描いている途中でページから外れたか */
   #left = false;
   /** 描いた表が、隠した列があることにより `columns` の機能を付けた表か */
@@ -405,9 +418,9 @@ export class MdmarkTableElement extends BaseElement {
       totalRows: this.#totalRows,
       fill: this.#fill,
     });
-    const wrapper = this.#replaceable();
-    if (issue === undefined && wrapper) {
-      yield* this.#replaceRows(wrapper);
+    const replacement = this.#replacementOf(issue === undefined);
+    if (replacement) {
+      yield* this.#replaceRows(replacement);
       return;
     }
     const { state, previousPage } = this.#stateToApply({
@@ -422,8 +435,10 @@ export class MdmarkTableElement extends BaseElement {
     if (this.#isSuperseded()) {
       return;
     }
+    const restoreFocus = this.#captureFocus(issue === undefined);
     this.#detach?.();
     this.#detach = undefined;
+    this.#renderedOptions = undefined;
     this.toggleAttribute(
       "data-fill",
       issue === undefined && this.#fill === true,
@@ -442,7 +457,24 @@ export class MdmarkTableElement extends BaseElement {
     }
     yield* this.#drawTable({ state, previousPage, keepsColumnsFeature });
     yield "write";
+    restoreFocus();
     this.#restoreFillScroll(fillScroll);
+  }
+
+  /** 描き直す前の表の編集中のセルを取り消してフォーカスの場所を記録し、描いた後に戻す関数を返却する（前の表が無いか、指定に誤りがあれば何もしない） */
+  #captureFocus(valid: boolean): () => void {
+    const previous = this.querySelector<HTMLElement>(".mdmark-table");
+    if (!valid || !previous) {
+      return () => {};
+    }
+    cancelTableEdit({ wrapper: previous });
+    const record = captureTableFocus(previous);
+    return () => {
+      const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
+      if (wrapper) {
+        restoreTableFocus({ wrapper, record });
+      }
+    };
   }
 
   /** `fill` を続ける描き直しの、スクロールの位置と表示している行の状態を記録する（`pageSize` を指定し直した場合は、行が替わったものとして扱う） */
@@ -509,6 +541,7 @@ export class MdmarkTableElement extends BaseElement {
       state,
       keepsColumnsFeature,
     });
+    this.#renderedOptions = options;
     this.#keepsColumnsFeature =
       keepsColumnsFeature ||
       (options.features.includes("columns") && hidesColumns(options));
@@ -591,28 +624,38 @@ export class MdmarkTableElement extends BaseElement {
     });
   }
 
-  /** アプリが行を処理する表で、行と全体の件数だけが代入し直されていれば、作り直さずに行を置き換える表の囲みを返却する */
-  #replaceable(): HTMLElement | undefined {
+  /** 行と全体の件数だけが代入し直され、列の操作の構成が変わらなければ、作り直さずに行を置き換える表の囲みと、その行の指定を返却する */
+  #replacementOf(valid: boolean): RowReplacement | undefined {
     const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
-    return this.#rowProcessing !== "app" ||
+    if (
+      !valid ||
       this.#structureChanged ||
       !this.#detach ||
+      !this.#renderedOptions ||
       !wrapper
-      ? undefined
-      : wrapper;
+    ) {
+      return undefined;
+    }
+    const spec = this.#spec();
+    const options = this.#tableOptions({ spec });
+    const isSame = hasSameColumnTools({
+      before: this.#renderedOptions,
+      after: options,
+      rowProcessing: this.#rowProcessing,
+    });
+    return isSame ? { wrapper, spec, options } : undefined;
   }
 
   /** 表を作り直さずに、本文の行と全体の件数を置き換える */
-  *#replaceRows(wrapper: HTMLElement): LayoutSteps<void> {
+  *#replaceRows({ wrapper, spec, options }: RowReplacement): LayoutSteps<void> {
     yield "write";
     if (this.#isSuperseded()) {
       return;
     }
     cancelTableEdit({ wrapper });
-    const restoreFocus = captureCellFocus(wrapper);
-    const spec = this.#spec();
+    const record = captureTableFocus(wrapper);
     const template = document.createElement("template");
-    template.innerHTML = renderPlainTable(this.#tableOptions({ spec }));
+    template.innerHTML = renderPlainTable(options);
     yield* replaceTableRows({
       wrapper,
       rowsHtml: template.content.querySelector("tbody")?.innerHTML ?? "",
@@ -620,7 +663,9 @@ export class MdmarkTableElement extends BaseElement {
       beforeMeasure: () => {
         applyCellRenderers({ wrapper, spec });
       },
-      restoreFocus,
+      restoreFocus: () => {
+        restoreTableFocus({ wrapper, record });
+      },
     });
   }
 

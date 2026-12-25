@@ -64,7 +64,7 @@ functions:
 
       `rowProcessing` が `app` のとき（`<mdmark-table>` のアプリが行を処理する表。インターフェース定義『表をカスタム要素で描く』の制約「アプリが行を処理する表」）は、並べ替え・絞り込み・ページの操作で本文の行を並べ替えず、`hidden`・`is-page-hidden` を付けない。操作では `aria-sort`・絞り込みの選択・今のページの表示のみを更新して `onStateChange` を 1 回呼ぶ（並べ替えと絞り込みは 1 ページ目に戻す）。件数・範囲・全ページ数は `tablePageRange` に `totalRows` を行の数として指定して決め、表のメニューの件数は `{totalRows} 件` にする。select の絞り込みの候補は、行の値を参照せず `data-filter-options` の値を全てその順で出す。`restoreTableState` と `replaceTableRows` で今のページが全ページ数を超えた場合は、最後のページに合わせて `onStateChange` を 1 回呼ぶ。`app` の表でページを合わせた通知はこの 2 か所のみが行い、呼ぶ側（`<mdmark-table>`）は送信しない。
 
-      `rowProcessing` が `app` の表は、行を代入し直す関数を `div.mdmark-table` をキーにした `WeakMap` に記録し、`replaceTableRows` が使用する。
+      行を代入し直す関数を `div.mdmark-table` をキーにした `WeakMap` に記録し、`replaceTableRows` が使用する。
 
       表ごとに付ける処理は `LayoutSteps` にし、`attachTablesSteps` が `root` の中の全ての表の処理を `joinLayoutSteps` で書き込みと読み取りにまとめる。この関数は、まとめた処理を `runLayoutSteps` で最後まで進める。1 つの工程では書き込みと読み取りのどちらか一方のみを実行し、レイアウトの計算の回数を表の数に比例させない。
 
@@ -837,29 +837,28 @@ functions:
         type: requires
         when: 関数 `revealTableRow` を変えるときに、インターフェース定義『表をカスタム要素で描く』のフロー「正常系（別のページの行へフォーカスを移す）」の手順と期待値を満たすかを確認する。
   - name: replaceTableRows
-    title: アプリが行を処理する表の行を代入し直す
+    title: 表の本文の行を代入し直す
     container: src/table/table.interact.ts
     kind: 関数
     scope: internal
-    summary: '`rowProcessing` が `app` の `div.mdmark-table` の本文の行と全体の件数のみを置き換え、開いているドロワー・メニュー・パネル・入力行・フォーカス・横のスクロールの位置を保つ'
+    summary: '`<mdmark-table>` の `div.mdmark-table` の本文の行のみを置き換え、開いているドロワー・メニュー・パネル・入力行・並べ替え・絞り込み・横のスクロールの位置を保つ'
     description: |-
-      `attachTables` が `rowProcessing: "app"` で付けた囲みに記録した関数を呼ぶ（記録が無ければ、何もせずに `false` を返却する）。
-      本文の `tbody` の行を `rowsHtml` の行に置き換え、件数・範囲・ページの操作・表のメニューの件数を `totalRows` で書き換える。見出し・ドロワー・表のメニュー・テーブル設定のパネル・行の追加の入力行・ページの操作の要素は作り直さない。
-      `tbody` の要素は残し、子の行のみを置き換える。置き換えた後、列の表示と並び・狭い幅で隠す列・ピン止めを新規の行のセルにも適用し、`beforeMeasure` を呼んで（セルの中身を差し替える処理）から、`attachAutoColumnWidths` の `remeasure` で `is-resized` でない列の幅を新規の行から決め直す。
-      処理は工程に区切る（置き換える前の `scrollLeft`・`scrollTop` の取得 → 行の置き換え → `remeasure` の工程 → 留める列の計測と書き込み → 今の `scrollLeft`・`scrollTop` の取得 → フォーカス・`scrollLeft`・`scrollTop`・通知）。
-      横のスクロールの位置は、置き換える前の `scrollLeft` と違う場合のみ入れ直し、表の幅が縮んで届かなければ右端に合わせる。
-      縦のスクロールの位置は、`isFillScroller` が真の表のみ、同じ条件で入れ直し、表の高さが縮んで届かなければ下端に合わせる。最後のページに合わせて今のページが変わった場合は、入れ直さずに `resetFillScroll` で先頭へ戻す。
-      行か行の中の要素がフォーカスを持っていた場合は（編集中のセルは、呼ぶ前の `cancelTableEdit` がその行へフォーカスを移している）、同じ `data-key` の行へ、無ければ先頭の行へ、0 行なら表を包む要素へフォーカスを移す。`restoreFocus` があれば、この処理の代わりに、同じ工程で `restoreFocus` を呼ぶ。
-      `totalRows` で今のページが全ページ数を超えた場合は、最後のページに合わせて `onStateChange` を 1 回呼ぶ。それ以外では呼ばない
+      `attachTables` が囲みに記録した関数を呼ぶ（操作を付けていない囲みでは、何もせずに `false` を返却する）。呼ぶのは `<mdmark-table>` のみで、行の詳細・階層・集計・縦の結合を持つ表は対象にしない。
+
+      本文の `tbody` の要素は残し、子の行を `rowsHtml` の行に置き換える。見出し・ドロワー・表のメニュー・テーブル設定のパネル・行の追加の入力行・ページの操作の要素は作り直さない。置き換えた後、列の表示と並び・狭い幅で隠す列・ピン止めを新規の行のセルにも適用する。
+
+      本文の中のフォーカスは `restoreFocus` が戻す。この関数は、行とセルに `tabindex` を付けない。
+
+      今のページが全ページ数を超えた場合は、最後のページに合わせて `onStateChange` を 1 回呼ぶ。それ以外では呼ばない。
     args:
       - name: params
         type: '{ wrapper: HTMLElement; rowsHtml: string; totalRows: number; beforeMeasure?: () => void; restoreFocus?: () => void }'
         required: true
-        description: 表の囲み、`renderTable` の本文の行と同じ構造の `tr` の HTML、全体の件数、行を入れた後・幅を測る前に呼ぶ関数（`<mdmark-table>` は `applyCellRenderers` を呼ぶ）、行のフォーカスを移す処理の代わりに呼ぶ関数（`<mdmark-table>` は、行を押せない表で `captureCellFocus` の返却値を指定する）
+        description: 表の囲み、`renderTable` の本文の行と同じ構造の `tr` の HTML、全体の件数（`app` の表のみ参照する）、行を入れた後・並べ替えの前に呼ぶ関数（`<mdmark-table>` は `applyCellRenderers` を呼ぶ）、列の幅を決めた後に本文のフォーカスを戻す関数（`<mdmark-table>` は `restoreTableFocus` を呼ぶ）
     returns:
       type: LayoutSteps<boolean>
-      description: 工程に区切った処理。戻り値は置き換えたか（`app` で付けた表でなければ `false`）
-    side_effects: 表の本文の行・件数・ページの操作・列の幅を書き換える
+      description: 工程に区切った処理。戻り値は置き換えたか（操作を付けていない囲みでは `false`）
+    side_effects: 表の本文の行・絞り込みの候補・件数・ページの操作・列の幅を書き換える
     refs:
       - to: IF-793-1
         item: constraints[行を代入し直したときの表示の維持]
@@ -876,18 +875,6 @@ functions:
         condition: '`rowProcessing: "app"`・`totalRows: 40` で付けたはみ出す表で、文字の絞り込みのドロワーを開いて入力欄に 1 文字を入れ、`scrollLeft` を 120 にしてから、2 行の `rowsHtml` と `totalRows: 12` で呼ぶ'
         mock: '`onStateChange` を記録する関数'
         expected: '`true` を返却し、本文が 2 行で、件数の範囲が `12 件中 1〜2 件`。ドロワーの要素と入力欄の要素が呼ぶ前と同じで、入力欄がフォーカスと値と `selectionStart` を保ち、`scrollLeft` が 120。`onStateChange` は呼ばれない'
-      - name: test_replace_table_rows_when_focus_and_clamp
-        case: 正常
-        summary: 行のフォーカスを移し、全体の件数が減ったら最後のページに合わせて 1 回通知する
-        condition: '3 ページ目を開いた `pageSize: 2` の `app` の表で、`R5` の行がフォーカスを持つ状態から、(a) `R5` を含む行・(b) `R5` を含まない行・(c) 空の行と `totalRows: 3` を順に置き換える'
-        mock: '`onStateChange` を記録する関数'
-        expected: (a) `R5` の行、(b) 先頭の行、(c) 表を包む要素がフォーカスを持つ。(c) で今のページが 2 になり、`onStateChange` が 1 回呼ばれる
-      - name: test_replace_table_rows_when_not_app
-        case: 異常
-        summary: '`app` で付けていない表は置き換えない'
-        condition: '`rowProcessing` を省いて付けた表で呼ぶ'
-        mock: なし
-        expected: '`false` を返却し、本文の行が変わらない'
       - name: test_replace_table_rows_when_measured_after_render
         case: 正常
         summary: セルの中身を差し替えてから列の幅を測り直す
@@ -900,12 +887,6 @@ functions:
         condition: ピン止めした列を持つ `app` の表を 2 個配置した場合と 6 個配置した場合に、全ての表の行を置き換える処理を `runLayoutSteps` に指定する。CDP の `Performance.getMetrics` の `LayoutCount` を、進める前後で取得する
         mock: なし
         expected: 増えた回数が 2 個と 6 個で同じ。6 個の表の列ごとの `offsetWidth` が、1 個ずつ置き換えた場合と同じ
-      - name: test_replace_table_rows_when_restore_focus
-        case: 正常
-        summary: restoreFocus があれば、行に tabindex とフォーカスを付けずに呼ぶ
-        condition: 担当の列を編集できる、行を押せない `app` の表で、`R1` の担当のセルがフォーカスを持つ状態から、`R1` を含む行と `restoreFocus` で呼ぶ
-        mock: '`restoreFocus` は、呼ばれた回数と、呼ばれた時点の本文の行のキーを記録する'
-        expected: '`restoreFocus` が 1 回呼ばれ、記録したキーが置き換えた後の行のキー。どの行も `tabindex` を持たない'
       - name: test_replace_table_rows_when_filled
         case: 正常
         summary: 収めた表で、行を置き換えた後も縦と横の位置を保つ
@@ -918,10 +899,64 @@ functions:
         condition: '`test_replace_table_rows_when_filled` の表を 1 ページ 20 行の 2 ページ目にし、`scrollTop` を 100 にしてから、20 行の `rowsHtml` と `totalRows: 20` で呼ぶ'
         mock: '`onStateChange` を記録する関数'
         expected: '`scrollTop` が 0 で、`onStateChange` が 1 回'
+      - name: test_replace_table_rows_when_page_clamped
+        case: 正常
+        summary: 全体の件数が減ったら最後のページに合わせて 1 回通知する
+        condition: '3 ページ目を開いた `pageSize: 2`・`totalRows: 5` の `app` の表で、1 行の `rowsHtml` と、(a) `totalRows: 5`、(b) `totalRows: 3` を順に指定して呼ぶ'
+        mock: '`onStateChange` を記録する関数'
+        expected: (a) は今のページが 3 のままで `onStateChange` が呼ばれない。(b) は今のページが 2 になり、`onStateChange` が 1 回呼ばれる
+      - name: test_replace_table_rows_when_not_attached
+        case: 異常
+        summary: 操作を付けていない表は置き換えない
+        condition: '`renderTable` で描き、`attachTables` を呼ばない表で呼ぶ'
+        mock: なし
+        expected: '`false` を返却し、本文の行が変わらない'
+      - name: test_replace_table_rows_when_restore_focus
+        case: 正常
+        summary: 列の幅を決めた後に restoreFocus を 1 回呼び、行に tabindex を付けない
+        condition: 担当の列を編集できる、行を押せない `app` の表で、`R1` を含む行と `restoreFocus` で呼ぶ
+        mock: '`restoreFocus` は、呼ばれた回数と、呼ばれた時点の本文の行のキーと、列の `--mdmark-auto-width` を記録する'
+        expected: '`restoreFocus` が 1 回呼ばれ、記録したキーが置き換えた後の行のキーで、記録した幅が呼び終えた後の幅と同じ。どの行も `tabindex` を持たない'
+      - name: test_replace_table_rows_when_element
+        case: 正常
+        summary: 表の部品が行を処理する表は、置き換えた行に今の並べ替えと絞り込みとページを適用する
+        condition: '`rowProcessing` を省いた `data-page-size` が 2 の 6 行の表で、更新日を昇順にし、状態を `進行中` に絞り込んで 2 ページ目を開く。`進行中` の 4 行と `完了` の 2 行を更新日の順でない並びで持つ `rowsHtml` と、更新日のセルに `data-value` を付ける `beforeMeasure` で呼び、続けて `進行中` が 1 行のみの `rowsHtml` で呼ぶ'
+        mock: '`onStateChange` を記録する関数'
+        expected: 1 回目は `進行中` の行が `data-value` の昇順に並び、2 ページ目の 2 行のみを表示して、`onStateChange` は呼ばれない。2 回目は 1 ページ目に `進行中` の 1 行を表示し、`onStateChange` が 1 回呼ばれる。どちらも `table`・見出し・ドロワーの要素が呼ぶ前と同じ
+      - name: test_replace_table_rows_when_candidates_changed
+        case: 正常
+        summary: select の候補を新規の行から作り直し、選択・スクロール・フォーカスを保つ
+        condition: 状態の値が 20 種類の表で状態のドロワーを開き、3 番目と 5 番目の値を選び、ドロワーの `scrollTop` を 40 にして、5 番目のチェックボックスがフォーカスを持つ状態から、(a) 値を 1 つ加えた行、(b) 5 番目の値を除いた行、(c) 1 番目から 4 番目の値のみの行、(d) 0 行で呼ぶ。(b)〜(d) は (a) の後の状態から始める
+        mock: なし（ブラウザ）
+        expected: (a) は 2 つの選択と `scrollTop` を保ち、5 番目の値のチェックボックスがフォーカスを持つ。(b) は 3 番目の選択のみが残り、6 番目の値がフォーカスを持つ。(c) は 4 番目の値、(d) は `tabindex="-1"` のドロワーがフォーカスを持つ
+      - name: test_replace_table_rows_when_candidates_same
+        case: 正常
+        summary: 候補の並びが変わらなければ、候補の要素を作り直さない
+        condition: 状態のドロワーを開いて候補の検索欄に 1 文字を入れ、状態の値の種類と順が同じ行で呼ぶ
+        mock: なし（ブラウザ）
+        expected: 候補のチェックボックスの要素が呼ぶ前と同じで、検索欄がフォーカスと文字を保ち、検索で隠した候補は隠れたまま
     callees:
-      - '#functions[focusTableScroller]'
+      - MOD-1107-1#functions[nearestKeys]
+      - MOD-472-315#functions[orderFilterCandidates]
+      - MOD-472-315#functions[renderFilterOptions]
       - MOD-1088-1#functions[isFillScroller]
       - MOD-1088-1#functions[resetFillScroll]
+    process: |-
+      1. 読み取りの工程で、置き換える前の `scrollLeft`・`scrollTop` を取得する
+      2. 書き込みの工程で、本文の行を `rowsHtml` の行に置き換え、`beforeMeasure` を呼ぶ（並べ替えと絞り込みが、差し替えたセルの `data-value` を使用するため、先に呼ぶ）
+      3. 同じ工程で、次の表の処理をする
+      4. `attachAutoColumnWidths` の `remeasure` の工程で `is-resized` でない列の幅を新規の行から決め直し、留める列の計測と書き込みの工程を進める
+      5. 書き込みの工程で `restoreFocus` を呼び、読み取りの工程で今の `scrollLeft`・`scrollTop` を取得する
+      6. 書き込みの工程で、`scrollLeft` は置き換える前と違う場合のみ入れ直す（表の幅が縮んで届かなければ右端に合わせる）。`scrollTop` は `isFillScroller` が真の表のみ、同じ条件で入れ直す（届かなければ下端に合わせる）。最後のページに合わせて今のページが変わった場合は、縦を入れ直さずに `resetFillScroll` で先頭へ戻す
+      7. 今のページが変わっていれば `onStateChange` を 1 回呼ぶ
+
+      | 処理 | `rowProcessing` が `app` | `app` 以外 |
+      | --- | --- | --- |
+      | select の絞り込みの候補 | 変えない | 新規の行の値から `orderFilterCandidates` で決め、並びが変わった場合のみ `renderFilterOptions` で候補の要素を置き換える。残る値の選択・候補の検索欄の文字による表示・ドロワーの `scrollTop` を保ち、無くなった値の選択は解除する |
+      | 候補のチェックボックスが持つフォーカス | 変えない | `nearestKeys` の最初の値の候補、無ければドロワーへ、`focus({ preventScroll: true })` で移す。ドロワーは `tabindex` を持たないため、移す前に `tabindex="-1"` を付ける |
+      | 並べ替え・絞り込み | しない | 今の `aria-sort` と絞り込みの値を新規の行に適用する（`resetPage` は呼ばない） |
+      | ページ | `totalRows` で全ページ数を決め、今のページを保つ | 絞り込みの後の行の数で全ページ数を決め、今のページを保つ |
+      | 件数・範囲・表のメニューの件数 | `totalRows` で書き換える | 本文の行の数と絞り込みの後の行の数で書き換える |
   - name: columnHeadsOf
     title: 列ごとの見出しのセルを返却する
     container: src/table/table.interact.ts
@@ -1201,6 +1236,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `attachTablesSteps`・`restoreTableStateSteps` | 付ける・戻す・工程・steps・まとめる | `attachTables`・`restoreTableState`（このファイル）・`attachZoomSteps`（`zoom.interact.ts`） | 既存を分ける。処理の内容は変えず、工程に区切った処理と、最後まで進める関数に分ける。`attachZoom` と `attachZoomSteps` の分け方に合わせる |
+    | `replaceTableRows` の対象の追加と、候補の作り直し（内部の処理） | 行・代入・replace・候補・candidate・values | `replaceTableRows`・`valuesOf`（`insertHeadTools` の引数）・`applyFilters`・`sortRows` | 既存の `replaceTableRows` を広げ、候補の値は `valuesOf` の関数を取り出して 2 か所で使用する。行を置き換える知識は 1 つのため、別の関数にしない |
     | `columnKeyAt` | 列のキー・columnKey・見出し | `keyOf`・`keyedHeads`（このファイルの内部の関数）・`headOf`（`mdmark-table.interact.ts` の内部の関数） | 既存を広げる。見出しから列のキーを取得する処理が 3 か所目になるため、`keyOf` と `keyedHeads` を使用する関数を公開し、ほかの 2 つのファイルから呼ぶ |
     | `currentPageOf` | ページ・page・今のページ | `captureTableState`（このファイル） | 既存を分ける。`captureTableState` のページの読み取りを関数にし、列の幅を測らずにページのみを参照できるようにする |
     | 状態を戻す間にためる並び（内部の `WeakMap`） | ためる・queue・restoring・まとめる | `restoringTables`（このファイル） | 別に新規作成する。`restoringTables` は通知を止めるための集まりで、処理の並びを持たない |

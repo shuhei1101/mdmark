@@ -1,0 +1,87 @@
+# lint（1d0b178d）。テスト実行方法の TL-8 の検査を並行して実行し、検査ごとの出力を順に並べた。違反は無い。設計書の検証の「テスト関数がありません」の 5 件は、作成前の結合テスト
+
+$ npm run lint
+
+> lint
+> biome check .
+
+tests/unit/src/map/band.browser.test.ts:51:15 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    49 │           step === undefined
+    50 │             ? undefined
+  > 51 │             : steps.findIndex((item) => item === step),
+       │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    52 │         ),
+    53 │       onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     49  49 │             step === undefined
+     50  50 │               ? undefined
+     51     │ - ············:·steps.findIndex((item)·=>·item·===·step),
+         51 │ + ············:·steps.indexOf(step),
+     52  52 │           ),
+     53  53 │         onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1132 files in 2s. No fixes applied.
+Found 1 info.
+終了の状態: 0
+
+$ npm run lint:eslint
+
+> lint:eslint
+> node scripts/eslint.ts
+
+終了の状態: 0
+
+$ npm run typecheck
+
+> typecheck
+> tsc --noEmit
+
+終了の状態: 0
+
+$ npm --prefix vscode run typecheck
+
+> mdmark-vscode@0.4.3 typecheck
+> tsc --noEmit
+
+終了の状態: 0
+
+$ npm run lint:py
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+All checks passed!
+141 files already formatted
+終了の状態: 0
+
+$ npm run typecheck:py
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+終了の状態: 0
+
+$ actionlint
+終了の状態: 0
+
+$ workflow の uses: のバージョンの実在の検査（テスト実行方法の TL-8 のコマンド）
+確認済み: actions/cache@v4
+確認済み: actions/checkout@v4
+確認済み: actions/setup-node@v4
+確認済み: actions/upload-artifact@v4
+
+$ PYTHONPATH="$AI_MONITOR_HOME/src" uv run --project "$AI_MONITOR_HOME" python -m ai_monitor.design_docs validate --root . --format json
+docs/interface/IF-793-1.ts.yaml flows[正常系（セルの中の要素のフォーカスを行の代入の後も保つ）].test: テスト関数がありません: test_normal_when_cell_content_focus_kept
+docs/interface/IF-793-1.ts.yaml flows[正常系（セルの編集の確定で行を代入し直す）].test: テスト関数がありません: test_normal_when_rows_assigned_on_cell_edit
+docs/interface/IF-793-1.ts.yaml flows[正常系（フォーカスを持つ行が表示されなくなる）].test: テスト関数がありません: test_normal_when_focused_row_disappears
+docs/interface/IF-793-1.ts.yaml flows[正常系（行とほかの指定を同時に代入し直してもフォーカスを保つ）].test: テスト関数がありません: test_normal_when_rows_assigned_with_columns
+docs/interface/IF-793-1.ts.yaml flows[正常系（表の操作の途中で行を代入し直す）].test: テスト関数がありません: test_normal_when_rows_assigned_during_table_operation

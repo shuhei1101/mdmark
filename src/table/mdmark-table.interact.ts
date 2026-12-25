@@ -96,12 +96,12 @@ const restoreCell = ({ cell, before }: Editing): void => {
 };
 
 /** 行のキーを持つ本文の行 */
-const keyedRows = (wrapper: HTMLElement): HTMLTableRowElement[] => [
+export const keyedRows = (wrapper: HTMLElement): HTMLTableRowElement[] => [
   ...wrapper.querySelectorAll<HTMLTableRowElement>("tbody tr[data-key]"),
 ];
 
 /** 押せる行か */
-const isPressable = (row: Element | null): boolean =>
+export const isPressable = (row: Element | null): boolean =>
   row?.classList.contains("mdmark-row-pressable") ?? false;
 
 /** 要素が、行を押せない表の編集できるセルか */
@@ -113,13 +113,13 @@ const isFocusableCell = (
   !isPressable(target.parentElement);
 
 /** 表示している本文の行（絞り込みで隠れた行と今のページの外の行を除く） */
-const shownRows = (wrapper: HTMLElement): HTMLTableRowElement[] =>
+export const shownRows = (wrapper: HTMLElement): HTMLTableRowElement[] =>
   keyedRows(wrapper).filter(
     (row) => !row.hidden && !row.classList.contains("is-page-hidden"),
   );
 
 /** `tabindex="0"` にする行を 1 つにする */
-const setFocusRow = ({
+export const setFocusRow = ({
   wrapper,
   target,
 }: {
@@ -215,6 +215,31 @@ const headOf = ({
     key: columnKeyAt({ wrapper, position: column }),
     label: label.trim(),
   };
+};
+
+/** フォーカスが移る途中の、移る先の要素（どの表へ移る場合も参照するため、ページで 1 つにする） */
+let movingTarget: EventTarget | null = null;
+
+/** フォーカスが外れるたびに、移る先の要素を次のタスクまで記録する */
+const recordMovingTarget = (event: FocusEvent): void => {
+  const target = event.relatedTarget;
+  movingTarget = target;
+  setTimeout(() => {
+    if (movingTarget === target) {
+      movingTarget = null;
+    }
+  });
+};
+
+/** 表の中でフォーカスを持つ要素か、フォーカスが移る途中の移る先の要素を返却する（表の中に無ければ `undefined`） */
+export const focusTargetIn = (
+  wrapper: HTMLElement,
+): HTMLElement | undefined => {
+  const active = document.activeElement;
+  const target = active === document.body ? movingTarget : active;
+  return target instanceof HTMLElement && wrapper.contains(target)
+    ? target
+    : undefined;
 };
 
 /** 編集中のセルを通知せずに取り消し、取り消したかを返却する関数（`div.mdmark-table` ごと） */
@@ -631,6 +656,11 @@ export const attachTableRows = ({
     }
   };
 
+  /** 移る先の要素を記録する（ほかの表の受け取りと別に解除できるよう、表ごとの関数にする） */
+  const onDocumentBlur = (event: FocusEvent): void => {
+    recordMovingTarget(event);
+  };
+
   const onFocusout = (event: FocusEvent): void => {
     if (!editing || event.target !== editing.input) {
       return;
@@ -669,6 +699,7 @@ export const attachTableRows = ({
   wrapper.addEventListener("keydown", onKeydown);
   wrapper.addEventListener("focusout", onFocusout);
   wrapper.addEventListener("focusin", onFocusin);
+  document.addEventListener("blur", onDocumentBlur, { capture: true });
   if (!hasPressableRows) {
     document.addEventListener("keydown", onDocumentKeydown, { capture: true });
   }
@@ -678,6 +709,7 @@ export const attachTableRows = ({
     wrapper.removeEventListener("keydown", onKeydown);
     wrapper.removeEventListener("focusout", onFocusout);
     wrapper.removeEventListener("focusin", onFocusin);
+    document.removeEventListener("blur", onDocumentBlur, { capture: true });
     document.removeEventListener("keydown", onDocumentKeydown, {
       capture: true,
     });

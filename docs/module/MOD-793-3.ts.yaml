@@ -131,7 +131,7 @@ classes:
         type: boolean
         access: private
         default: 'true'
-        description: 前の描画の後に `columns`・`features`・`editCaret`・`pageSize`・`rowProcessing`・`state` のどれかを代入したか。`rows`・`totalRows` の代入では変えない。`disconnectedCallback` でも `true` にする。`app` の表で行のみを置き換えるかの判定に使用する
+        description: 前の描画の後に `columns`・`features`・`editCaret`・`pageSize`・`rowProcessing`・`state` のどれかを代入したか。`rows`・`totalRows` の代入では変えない。`disconnectedCallback` でも `true` にする。行のみを置き換えるかの判定に使用する
       - name: left
         type: boolean
         access: private
@@ -150,6 +150,10 @@ classes:
         access: private
         default: 'false'
         description: 描いた表が、隠した列があることにより `columns` の機能を付けた表か。表を描くたびに決め直し、`state` を読み取った値と `mdmark-table-state` には含めない
+      - name: renderedOptions
+        type: TableOptions | undefined
+        access: private
+        description: 描いている表の `toTableOptions` の結果。`rows`・`totalRows` のみの代入で、行のみを置き換えられるかの判定（`hasSameColumnTools`）に使用する。通知ブロックを描いた場合は `undefined` にする
     methods:
       - name: connectedCallback
         title: ページに入った
@@ -203,14 +207,14 @@ classes:
         side_effects: 要素の中身を書き換え、操作を付ける。`mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add` を送信する関数をつなぐ
         process: |-
           1. `pending` を `false` にして読み取りの工程へ進み、要素がページに無いか `columns`・`rows` のどちらかが `undefined` なら何もしない
-          2. `assignedState` があれば `toInternalState({ state: assignedState, columns, emPx })` を、無ければ前の表の `captureTableState(wrapper)` を `withAddedColumns` に指定した結果を戻す状態にする（前の表に無かった列のみ、列の定義の `hidden`・`pinned` を加える）。`checkTableSpec` が誤りを返却した場合は、`columns` が配列でないことがあるため、`toInternalState` と `withAddedColumns` を呼ばない。3 の `checkTableSpec` の確認とここまでを、同じ読み取りの工程で実行する。書き込みの工程へ進み、`pending` が `true`（ほかの要素を描く間に代入し直された）か、要素がページに無ければ終える（代入された値は次の描画で使用する）。続けて `detach` を呼ぶ。`emPx` は要素の `font-size` の px。前の表から戻すときはその `page` を前のページとして記録し、`pageSize` が `renderedPageSize` と違えば戻す状態の `page` を `1` にする
+          2. `assignedState` があれば `toInternalState({ state: assignedState, columns, emPx })` を、無ければ前の表の `captureTableState(wrapper)` を `withAddedColumns` に指定した結果を戻す状態にする（前の表に無かった列のみ、列の定義の `hidden`・`pinned` を加える）。`checkTableSpec` が誤りを返却した場合は、`columns` が配列でないことがあるため、`toInternalState` と `withAddedColumns` を呼ばない。3 の `checkTableSpec` の確認とここまでを、同じ読み取りの工程で実行する。書き込みの工程へ進み、`pending` が `true`（ほかの要素を描く間に代入し直された）か、要素がページに無ければ終える（代入された値は次の描画で使用する）。前の表があり 3 の誤りが無い場合は、`detach` を呼ぶ前に、`cancelTableEdit` で編集中のセルを通知せずに取り消してから `captureTableFocus` を呼ぶ。続けて `detach` を呼ぶ。`emPx` は要素の `font-size` の px。前の表から戻すときはその `page` を前のページとして記録し、`pageSize` が `renderedPageSize` と違えば戻す状態の `page` を `1` にする
              1. 要素が前の描画で `data-fill` を持ち、`fill` が `true` の場合は、要素の直下の `.mdmark` と `.mdmark-table-scroll` のスクロールの位置と、前の表の並べ替え・絞り込み・今のページ（`captureTableState` の `sort`・`filters`・`page`）も、同じ読み取りの工程で記録する
              2. 書き込みの工程で `detach` を呼んだ後に、`fill` が `true` の場合は要素に `data-fill` を付け、それ以外は取り除く（手順 3 で通知ブロックにする場合も取り除く）
              3. 前の表があれば、`keepsColumnsFeature` が `true` か、前の表の `captureTableState` の `hidden` が 1 列以上かを、同じ読み取りの工程で引き継ぐ値にする（`assignedState` がある場合も同じ）。前の表が無ければ `false` にする
-          2-2. `rowProcessing` が `app` で、`structureChanged` が `false` で、`assignedState` が無く、`detach` があり（操作を付けたままの表）、`checkTableSpec` が誤りを返却しない場合に限り（`rows`・`totalRows` のみを代入し直した）、`detach` を呼ばずに部分更新する。`cancelTableEdit` で編集中のセルを通知せずに取り消し、`toTableOptions` の結果で `renderPlainTable` を呼び、その `tbody` の中身の HTML と `totalRows` と、`applyCellRenderers` を呼ぶ `beforeMeasure` で `replaceTableRows` の工程を進めて終える。`cancelTableEdit` の後に呼んだ `captureCellFocus` が関数を返却すれば、`restoreFocus` に指定する（行を押せない表のセルへフォーカスを戻す）。書き込みの工程へ進んだ際の `pending` とページにあるかの確認は、2 と同じ
+          2-2. `structureChanged` が `false` で、`assignedState` が無く、`detach` があり（操作を付けたままの表）、`checkTableSpec` が誤りを返却せず、`renderedOptions` と今の `toTableOptions` の結果を指定した `hasSameColumnTools` が `true` の場合に限り（`rows`・`totalRows` のみを代入し直した）、`detach` を呼ばずに部分更新する。`cancelTableEdit` で編集中のセルを通知せずに取り消し、判定に使用した `toTableOptions` の結果で（もう一度呼ばない） `renderPlainTable` を呼び、その `tbody` の中身の HTML と `totalRows` と、`applyCellRenderers` を呼ぶ `beforeMeasure` で `replaceTableRows` の工程を進めて終える。`cancelTableEdit` の後に `captureTableFocus` を呼び、その記録で `restoreTableFocus` を呼ぶ関数を `restoreFocus` に指定する。書き込みの工程へ進んだ際の `pending` とページにあるかの確認は、2 と同じ
           3. `checkTableSpec`（`editCaret`・`pageSize`・`rowProcessing`・`totalRows`・`fill` も指定する）が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice({ name: issue.path, source: "table-data", reason: issue.reason })` にして終える
           4. `edits` を重ねた行のデータと戻す状態の `pinned`・`hidden`（戻す状態が無ければ指定しない）と `pageSize`（`null` は指定しない）と `rowProcessing`・`totalRows` で `toTableOptions` を呼ぶ。引き継ぐ値（手順 2）が `true` か、戻す状態があり結果の `hide` が 1 列以上の場合は、結果の `features` に `columns` が無ければ加える。`keepsColumnsFeature` は、引き継ぐ値が `true` か、加えた後の結果が `features` の `columns` と 1 列以上の `hide` を持つ場合に `true`、それ以外は `false` にする。続けて、要素の中を `div.mdmark` の中の `renderTable({ ...options, body: renderPlainTable(options) })` にする（記法の表と同じく、操作を付ける前の表を囲みの中に配置する）
-          5. 4 の前に、`assignedState` を `renderingState` に移して `undefined`、`renderedPageSize` を今の `pageSize`、`structureChanged` と `left` を `false` にする（描く間に代入された値を次の描画で使用するため）。`applyCellRenderers` を呼び、`attachTablesSteps`（`pinMode` は `each`、`narrowTarget` は要素自身、`rowProcessing`・`totalRows` は要素の値。列の幅の自動の計算とつまみも付く）・`attachTableRows`・`attachTablePrint` を付け、戻す状態を `restoreTableStateSteps({ wrapper, state })` で戻した後に `attachStickyRowsSteps` を付ける（状態を戻して変わった表の高さで、留める位置を測る）。状態を戻した場合は、`attachStickyRowsSteps` の前に、`focusableCellsOf` の最初のセルを `setFocusCell` に指定する（行を押せない表で、並べ替えと列の並びを戻した後の、表示している最初の編集できるセルを `tabindex="0"` にする。行を押せる表では、`focusableCellsOf` が空のため何もしない）。付けるたびに、解除する関数を `detach` に加える。全て付け終えたら `renderingState` を `undefined` にする。描く間に要素がページから取り除かれていれば（`left` が `true`）、`detach` を呼んで終える。`rowProcessing` が `app` でない表は、前の表から戻したとき、`currentPageOf(wrapper)` が前のページと違えば `mdmark-table-state` を 1 回送信する（`assignedState` で描いたときは送信しない）。`app` の表はこの送信をせず、ページを合わせた通知は `attachTables` の `onStateChange` のみが行う（`assignedState` で描いた場合も含む）。`attachTables` の `onStateChange` は、`toPublicState({ state: captureTableState(wrapper), emPx })` を `detail` にした `mdmark-table-state` を `bubbles`・`composed` で送信する
+          5. 4 の `toTableOptions` の結果を `renderedOptions` に入れる。4 の前に、`assignedState` を `renderingState` に移して `undefined`、`renderedPageSize` を今の `pageSize`、`structureChanged` と `left` を `false` にする（描く間に代入された値を次の描画で使用するため）。`applyCellRenderers` を呼び、`attachTablesSteps`（`pinMode` は `each`、`narrowTarget` は要素自身、`rowProcessing`・`totalRows` は要素の値。列の幅の自動の計算とつまみも付く）・`attachTableRows`・`attachTablePrint` を付け、戻す状態を `restoreTableStateSteps({ wrapper, state })` で戻した後に `attachStickyRowsSteps` を付ける（状態を戻して変わった表の高さで、留める位置を測る）。状態を戻した場合は、`attachStickyRowsSteps` の前に、`focusableCellsOf` の最初のセルを `setFocusCell` に指定する（前の表がある場合は、後の `restoreTableFocus` が前と同じキーのセルに変える。行を押せない表で、並べ替えと列の並びを戻した後の、表示している最初の編集できるセルを `tabindex="0"` にする。行を押せる表では、`focusableCellsOf` が空のため何もしない）。手順 2 でフォーカスを記録した場合は、`attachStickyRowsSteps` の後の書き込みの工程で `restoreTableFocus` を呼ぶ（5-2 の前）。付けるたびに、解除する関数を `detach` に加える。全て付け終えたら `renderingState` を `undefined` にする。描く間に要素がページから取り除かれていれば（`left` が `true`）、`detach` を呼んで終える。`rowProcessing` が `app` でない表は、前の表から戻したとき、`currentPageOf(wrapper)` が前のページと違えば `mdmark-table-state` を 1 回送信する（`assignedState` で描いたときは送信しない）。`app` の表はこの送信をせず、ページを合わせた通知は `attachTables` の `onStateChange` のみが行う（`assignedState` で描いた場合も含む）。`attachTables` の `onStateChange` は、`toPublicState({ state: captureTableState(wrapper), emPx })` を `detail` にした `mdmark-table-state` を `bubbles`・`composed` で送信する
           5-2. 手順 2 でスクロールの位置を記録した場合は、`attachStickyRowsSteps` の後の書き込みの工程で、アニメーションを付けずに戻す。記録した並べ替え・絞り込み・今のページのどれかが描いた後の表と違うか、`pageSize` が前の描画と違う場合は、`.mdmark-table-scroll` の縦の位置のみを戻さずに先頭のままにする
           6. `attachTableRows` に指定する通知先は、描いた時点の `spec` を閉じ込めず、呼ぶたびに要素の今の `columns`・`rows`（`edits` を重ねた行）と `features` から行・値・`checkNewRowKey` の `rows` を参照する。`features.add.keyTitle` があれば `attachTableRows` に `addInput` を指定する。`addInput.fields` は、呼ばれた時点の `captureTableState(wrapper)` の `hidden` に無く `addInput` が `false` でない列のキーと列名を、`columns` の順に並べて返却する関数にする（幅で隠れている列は `hidden` に含まれないため、欄を配置する）。`onSubmit` は `checkNewRowKey`（`emptyKeyMessage`・`duplicateKeyMessage` は `features.add` の値）が誤りの文言を返却したら `error`、`validateKey` が例外を投げたら `console.error` に出して `kept`、誤りが無ければ `cancelable` の `mdmark-row-add`（`detail` は `{ key, values }`）を送信して取り消されたら `kept`、取り消されなければ `added` を返却する。`attachTableRows` の通知先は、`mdmark-row-click`・`mdmark-row-add`（`keyTitle` を持たないときは `detail` が空のオブジェクト）を `bubbles`・`composed` の `CustomEvent` で送信し、`mdmark-cell-edit` を `cancelable` も付けて送信して `dispatchEvent` の戻り値を返却する。`true` のときは `edits` に入れる。`editCaretOf` は表示している列の番号の `columns[].editCaret`、無ければ `editCaret`、無ければ `select` を返却する
         unit_tests:
@@ -228,10 +232,10 @@ classes:
             expected: 代入が例外を投げず、1 回目の後はタイトル `この表を表示できません` の通知ブロックで本文に `<code>rows</code>`、2 回目の後は `table` があり通知ブロックが無い
           - name: test_render_now_when_rows_reassigned
             case: 正常
-            summary: 行のデータを代入し直すと並べ替えと絞り込みを保って描き直す
-            condition: 更新日で並べ替え、状態を `進行中` に絞り込んでから、行を 1 つ加えた `rows` を代入する
-            mock: なし（ブラウザ）
-            expected: 更新日の `th` が `aria-sort` を持ち、状態が `進行中` の行だけが表示され、加えた行も並びの位置にある
+            summary: 行のデータのみを代入し直すと、表を作り直さず、並べ替えと絞り込みを適用した行に置き換える
+            condition: 更新日で並べ替え、状態を `進行中` に絞り込んでから、行を 1 つ加えた `rows` を代入する。続けて、同じ `columns` と `rows` を同時に代入する
+            mock: '`renderTable` を呼ばれた回数を記録する関数で包む'
+            expected: どちらの後も、更新日の `th` が `aria-sort` を持ち、状態が `進行中` の行のみが表示され、加えた行も並びの位置にある。`renderTable` は `rows` のみの代入では呼ばれず、`columns` を含む代入で 1 回呼ばれる
           - name: test_render_now_when_cell_edit_cancelled
             case: 正常
             summary: アプリが preventDefault すると前の値に戻す
@@ -363,13 +367,13 @@ classes:
             summary: 行を押せない表の行を代入し直すと、同じ行と列のセルへフォーカスを戻す
             condition: '`features: { rowpress: { enabled: false } }` の `app` の表で、表の直前のボタンから Tab キーで入って `R2` の `owner` のセルへ矢印キーで移り、ページを離れた位置までスクロールしてから、`R2` を含む行を代入し直す。続けて、`R2` の `owner` のセルを編集し始め、`R2` を含まない行を代入し直す'
             mock: '`mdmark-cell-edit` を記録する関数'
-            expected: 1 回目は `R2` の `owner` のセルがフォーカスを持ち、`scrollY` が代入する前と同じ。2 回目は表示している最初の編集できるセルがフォーカスを持つ。どの行も `tabindex` を持たず、`mdmark-cell-edit` は届かない
+            expected: 1 回目は `R2` の `owner` のセルがフォーカスを持ち、`scrollY` が代入する前と同じ。2 回目は、前の並びで `R2` に最も近い次の行の `owner` のセルがフォーカスを持つ。どの行も `tabindex` を持たず、`mdmark-cell-edit` は届かない
           - name: test_render_now_when_unpressable_state_restored
             case: 正常
-            summary: 並べ替えと列の並びを戻して描いた行を押せない表は、表示している最初の編集できるセルを tabindex=0 にする
+            summary: 状態を戻して描いた行を押せない表は、最初の編集できるセルか、描き直す前と同じキーのセルを tabindex=0 にする
             condition: '`state` と `owner` が編集できる列で、`features: { rowpress: { enabled: false }, reorder: {} }` の表に、(a) `state` の昇順の並べ替え、(b) `owner` を `state` の前にする列の並びを `state` に代入して描く。(c) 状態を代入せずに描き、`state` の見出しを 2 回押して昇順にしてから、`features` を代入し直す'
             mock: なし
-            expected: どれも `tabindex="0"` のセルが 1 つのみで、文書の順で最初の編集できるセル。(a)・(c) の先頭の行は `R1` でなく、(b) の最初の編集できるセルは `owner` の列
+            expected: どれも `tabindex="0"` のセルが 1 つのみ。(a)・(b) は文書の順で最初の編集できるセル、(c) は描き直す前と同じ `R1` の `state` のセル。(a)・(c) の先頭の行は `R1` でなく、(b) の最初の編集できるセルは `owner` の列
           - name: test_render_now_when_fill
             case: 正常
             summary: fill で要素に data-fill を付け、表を要素の高さに収める
@@ -379,7 +383,7 @@ classes:
           - name: test_render_now_when_fill_redrawn
             case: 正常
             summary: fill の描き直しで、縦と横のスクロールの位置を保つ
-            condition: '`fill: true` の縦と横にはみ出す表を、`scrollTop` を 100、`scrollLeft` を 50 にしてから、`rows` を代入し直す。続けて、縦にはみ出す 8 行の `rows` を代入する'
+            condition: '`fill: true` の縦と横にはみ出す表を、`scrollTop` を 100、`scrollLeft` を 50 にしてから、同じ `columns` と `rows` を代入し直す。続けて、`columns` と、縦にはみ出す 8 行の `rows` を代入する'
             mock: なし（ブラウザ。`src/index.css` を適用する）
             expected: 1 回目は `scrollTop` が 100、`scrollLeft` が 50。2 回目は `scrollTop` が 100 と下端の位置の小さい方
           - name: test_render_now_when_fill_state_changed
@@ -421,19 +425,19 @@ classes:
           - name: test_render_now_when_columns_feature_kept
             case: 正常
             summary: 隠した列があることにより付けたテーブル設定を、全ての列を表示した後の描き直しで保つ
-            condition: '`features` の無い 4 列に `state` の `{ hidden: ["updated"] }` を代入して描き、テーブル設定で `updated` を表示する。`rows` を 2 回、`{ count: {} }` の `features`、`{ hidden: [] }` と `{ sort: { key: "title", direction: "asc" } }` の `state` を順に代入し、ページから取り除いて戻す。別の要素は `updated` が `hidden: true` の 4 列で描き、`updated` を表示してから `hidden` の無い `columns` を代入する'
+            condition: '`features` の無い 4 列に `state` の `{ hidden: ["updated"] }` を代入して描き、テーブル設定で `updated` を表示する。`columns` を 2 回、`{ count: {} }` の `features`、`{ hidden: [] }` と `{ sort: { key: "title", direction: "asc" } }` の `state` を順に代入し、ページから取り除いて戻す。別の要素は `updated` が `hidden: true` の 4 列で描き、`updated` を表示してから `hidden` の無い `columns` を代入する'
             mock: なし（ブラウザ）
             expected: どの時点でも `button.mdmark-table-settings-eye` が 4 個で、4 列全てが表示される。最後にテーブル設定で `owner` を隠せる
           - name: test_render_now_when_columns_feature_not_added
             case: 正常
             summary: 列を隠していない表と、前の表が無い表には、テーブル設定を付けない
-            condition: '要素ごとに、最初に `{ hidden: [] }` の `state`、`{ hidden: ["title"] }` の `state`（`title` は先頭の列）、`{ columns: {} }` の `features` で描く。前の 2 つは `rows` を代入し直し、3 つ目は列を隠して表示した後に空の `features` を代入する。4 つ目は `{ hidden: ["updated"] }` の `state` で描き、`updated` を表示してから、行のキーが重なる `rows`、始めの `rows` を順に代入する'
+            condition: '要素ごとに、最初に `{ hidden: [] }` の `state`、`{ hidden: ["title"] }` の `state`（`title` は先頭の列）、`{ columns: {} }` の `features` で描く。前の 2 つは `columns` を代入し直し、3 つ目は列を隠して表示した後に空の `features` を代入する。4 つ目は `{ hidden: ["updated"] }` の `state` で描き、`updated` を表示してから、行のキーが重なる `rows`、始めの `rows` を順に代入する'
             mock: なし（ブラウザ）
             expected: 前の 2 つは描いた直後も、代入の後はどの要素も `button.mdmark-table-settings-eye` が 0 個で、4 列全てが表示される
           - name: test_render_now_when_columns_feature_disabled
             case: 正常
             summary: '`features.columns` の `enabled` が `false` でも、`state` で隠した表はテーブル設定を保つ'
-            condition: '`features` が `{ columns: { enabled: false } }` の 2 つの要素。1 つ目は `{ hidden: ["updated"] }` の `state` で描き、`updated` を表示してから `rows` を代入し直す。2 つ目は `updated` が `hidden: true` の 4 列を、`state` を代入せずに描く'
+            condition: '`features` が `{ columns: { enabled: false } }` の 2 つの要素。1 つ目は `{ hidden: ["updated"] }` の `state` で描き、`updated` を表示してから `columns` を代入し直す。2 つ目は `updated` が `hidden: true` の 4 列を、`state` を代入せずに描く'
             mock: なし（ブラウザ）
             expected: 1 つ目はどの時点でも `button.mdmark-table-settings-eye` が 4 個。2 つ目は 0 個で、4 列全てが表示される
           - name: test_render_now_when_columns_feature_kept_after_user_hide
@@ -442,6 +446,36 @@ classes:
             condition: '`{ columns: {} }` の `features` で描いた 4 列のテーブル設定で `owner` を隠し、同じマイクロタスクで空の `features` と `{ hidden: [] }` の `state` を代入する'
             mock: なし（ブラウザ）
             expected: 4 列全てが表示され、`button.mdmark-table-settings-eye` が 4 個
+          - name: test_render_now_when_rows_change_column_tools
+            case: 正常
+            summary: 行の値により列の操作の構成が変わる場合は、rows のみの代入でも表を描き直す
+            condition: '短い文字の行と `filter: {}` を持つ担当の列で描き、担当の値が文字列の配列の行を代入する。続けて、同じ構成になる別の値の行を代入する'
+            mock: '`renderTable` を呼ばれた回数を記録する関数で包む'
+            expected: 1 回目は `renderTable` が 1 回呼ばれ、担当の絞り込みのドロワーに「全てを含む」の切り替えがある。2 回目は呼ばれない
+          - name: test_render_now_when_focus_kept_on_rows
+            case: 正常
+            summary: rowProcessing と行を押せるかの 4 通りで、rows の代入の後も同じ行と列の要素がフォーカスを持つ
+            condition: '`rowProcessing` が `element`・`app`、行を押せる・押せないの 4 通りの表で、`render` が描いた `R2` のボタンと、行を押せる表では `R2` の行、押せない表では `R2` の `owner` のセルのそれぞれにフォーカスを移し、同じキーの行を代入し直す'
+            mock: なし（ブラウザ）
+            expected: どの組み合わせも、`R2` の同じ列のボタン・`R2` の行・`R2` の `owner` のセルがフォーカスを持つ。`document.activeElement` が `body` にならず、`mdmark-row-click`・`mdmark-cell-edit` は届かない
+          - name: test_render_now_when_focus_kept_on_redraw
+            case: 正常
+            summary: 描き直しの後に、同じ行・見出し・閉じたドロワーを開くボタンへフォーカスを戻す
+            condition: '`element` の表で、(a) `R2` のボタン、(b) `owner` の見出しの並べ替えのボタン、(c) 開いた `owner` の絞り込みのドロワーの入力欄がフォーカスを持つ状態から、`columns` と `rows` を同時に代入する。(d) 表の外のボタンがフォーカスを持つ状態から代入する'
+            mock: なし（ブラウザ）
+            expected: (a) `R2` の同じ列のボタン、(b) `owner` の見出しの並べ替えのボタン、(c) `owner` の絞り込みのボタン、(d) 表の外のボタンがフォーカスを持つ
+          - name: test_render_now_when_rows_assigned_on_tab
+            case: 正常
+            summary: Tab で編集を確定した受け取りの中で行を代入しても、移る先の要素がフォーカスを持つ
+            condition: '`owner` のセルを編集して値を変え、実際の Tab キーで同じ行のボタンへ移る。`mdmark-cell-edit` の受け取りの中で、変えた値の `rows` を代入する。`rows` のみの代入と、`columns` も同時の代入のそれぞれで行う'
+            mock: なし（ブラウザ）
+            expected: どちらも同じ行のボタンがフォーカスを持ち、変えた値を描く。`mdmark-cell-edit` は 1 回届く
+          - name: test_render_now_when_rows_change_candidates
+            case: 正常
+            summary: rows の代入で絞り込みの候補が変わっても、フォーカスを絞り込みのボタンへ移さない
+            condition: 状態の列に `select` の絞り込みを持つ `element` の表でドロワーを開き、`進行中` の候補のチェックボックスがフォーカスを持つ状態から、(a) 状態に `保留` を加えた行、(b) `進行中` を除いた行、(c) 0 行の `rows` を順に代入する
+            mock: なし（ブラウザ）
+            expected: (a) は `進行中` の候補、(b) は代入の前の並びで `進行中` に最も近い次の値（無ければ前の値）の候補、(c) はドロワーがフォーカスを持つ。どの時点でもドロワーは開いたままで、`document.activeElement` は `body` でも絞り込みのボタンでもない
         callees:
           - MOD-793-1#functions[checkTableSpec]
           - MOD-793-1#functions[toTableOptions]
@@ -456,10 +490,13 @@ classes:
           - MOD-472-228#functions[currentPageOf]
           - MOD-472-228#functions[replaceTableRows]
           - MOD-472-221#functions[attachStickyRowsSteps]
-          - MOD-1074-1#functions[captureCellFocus]
           - MOD-1074-1#functions[focusableCellsOf]
           - MOD-1074-1#functions[setFocusCell]
           - MOD-793-1#functions[withAddedColumns]
+          - MOD-1107-2#functions[captureTableFocus]
+          - MOD-1107-2#functions[restoreTableFocus]
+          - MOD-793-1#functions[hasSameColumnTools]
+          - MOD-793-2#functions[cancelTableEdit]
         refs:
           - to: IF-793-1
             item: constraints[描くとき]
@@ -485,6 +522,14 @@ classes:
             item: constraints[列の表示の切り替えを付ける条件]
             type: requires
             when: メソッド `renderNow` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「列の表示の切り替えを付ける条件」を守っているかを確認する。
+          - to: IF-793-1
+            item: constraints[行の代入と描き直しの後のフォーカス]
+            type: requires
+            when: メソッド `renderNow` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「行の代入と描き直しの後のフォーカス」を守っているかを確認する。
+          - to: IF-793-1
+            item: constraints[行を代入し直したときの表示の維持]
+            type: requires
+            when: メソッド `renderNow` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「行を代入し直したときの表示の維持」が定める、行の置き換えと描き直しの条件を守っているかを確認する。
       - name: focusRow
         title: 行へフォーカスを移す
         kind: メソッド
@@ -626,13 +671,13 @@ functions:
       - name: test_render_reserved_when_many_elements
         case: 正常
         summary: 要素の数によらず、レイアウトの計算の回数を同じにする
-        condition: 4 列・3 行の要素を 2 個配置した場合と 6 個配置した場合に、同じマイクロタスクで `columns`・`rows` と、列の幅・ピン止めを持つ `state` を代入し、続けて `rows` を代入し直す。CDP の `Performance.getMetrics` の `LayoutCount` を、代入の前と描いた後で取得する
+        condition: 4 列・3 行の要素を 2 個配置した場合と 6 個配置した場合に、同じマイクロタスクで `columns`・`rows` と、列の幅・ピン止めを持つ `state` を代入し、続けて `rows` のみを代入し直し、最後に `columns` を代入し直す。CDP の `Performance.getMetrics` の `LayoutCount` を、代入の前と描いた後で取得する
         mock: なし
-        expected: 初回の描画と描き直しのそれぞれで、増えた回数が 2 個と 6 個で同じ
+        expected: 初回の描画・行の置き換え・描き直しのそれぞれで、増えた回数が 2 個と 6 個で同じ
       - name: test_render_reserved_when_failed_between_steps
         case: 異常
         summary: 工程の途中で例外が起きた要素だけを片付け、ほかの要素を描き終える
-        condition: 描いた 3 つの要素の `rows` を同じマイクロタスクで代入し直す
+        condition: 描いた 3 つの要素の `columns` と `rows` を同じマイクロタスクで代入し直す
         mock: 代入し直す前に、`HTMLElement.prototype` の `offsetWidth` を、対象が 2 つ目の要素の中の `th` の場合のみ例外を投げる getter に差し替え（描き直しで新規作成されるセルでも例外が起きる）、テストの終了後に戻す。`window` の `error` イベントを記録する
         expected: 1 つ目と 3 つ目は代入し直した行を描き、2 つ目は子の要素が無い。`error` イベントが 1 回届き、`error` が投げた例外と同じ
       - name: test_render_reserved_when_assigned_while_rendering
@@ -657,6 +702,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `renderedOptions`（プロパティ） | 前の描画・rendered・options・構成 | `renderedPageSize`・`structureChanged`（このファイル） | 別に新規作成する。`renderedPageSize` は 1 つの値、`structureChanged` は代入の有無の記録で、行の値から決まる列の操作の変化を判定できない |
     | `reserveRender`・`renderReserved` | 予約・まとめる・reserve・schedule・queueMicrotask | `scheduleRender`（このファイルと、ほかのカスタム要素）・`guardRangeSteps`（`src/map/index.ts`） | 別に新規作成する。`scheduleRender` は 1 つの要素の代入をまとめる予約で、要素をまたぐ予約の一覧を持たない。`guardRangeSteps` は、図の範囲を元のコードブロックに戻す処理と、図の失敗の一覧に結び付いている |
     | `keepsColumnsFeature`（プロパティ） | 機能・保つ・隠した列・keep・feature・hidden | `withColumnsFeature`（このファイルの内部の関数）・`structureChanged`（このファイル）・`TableState`（`table.interact.ts`） | 別に新規作成し、機能を加える処理は `withColumnsFeature` の条件を広げる。`structureChanged` は代入の有無の判定で、付けた理由を持たない。`TableState` はアプリに公開する状態の元で、記録を含めると公開の値が変わる |
     | `keepsColumnsFeatureOf`（非公開のメソッド）・`hidesColumns`（内部の関数） | 隠した列・引き継ぐ・hide・hidden・keep | `stateToApply`（このファイル）・`restoreHidden`（`table.interact.ts` の内部の関数） | 別に新規作成する。`stateToApply` は戻す状態を決め、表に付ける機能を扱わない。`restoreHidden` は列を隠す操作で、隠す列があるかの判定を持たない |
