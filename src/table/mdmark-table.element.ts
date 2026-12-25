@@ -27,6 +27,7 @@ import {
   toInternalState,
   toPublicState,
   toTableOptions,
+  withAddedColumns,
 } from "./mdmark-table.logic.ts";
 import {
   captureCellFocus,
@@ -315,7 +316,7 @@ export class MdmarkTableElement extends BaseElement {
     reserveRender(this);
   }
 
-  /** 描いた後に当てる状態。代入した `state` があれば内部の状態にし、無ければ描いていた表の状態を記録する（`pageSize` を指定し直したときは 1 ページ目にする）。描いていた表から記録したときは、そのページを `previousPage` に添える */
+  /** 描いた後に当てる状態。代入した `state` があれば内部の状態にし、無ければ描いていた表の状態を記録して、その表に無かった列の定義を加える（`pageSize` を指定し直したときは 1 ページ目にする）。描いていた表から記録したときは、そのページを `previousPage` に添える */
   #stateToApply({
     columns,
     valid,
@@ -336,7 +337,11 @@ export class MdmarkTableElement extends BaseElement {
     if (!previous) {
       return { state: undefined };
     }
-    const state = captureTableState(previous);
+    const captured = captureTableState(previous);
+    // 誤りのある指定では、`columns` が配列とは限らない
+    const state = valid
+      ? withAddedColumns({ state: captured, columns })
+      : captured;
     return {
       state:
         this.#pageSize === this.#renderedPageSize
@@ -479,7 +484,11 @@ export class MdmarkTableElement extends BaseElement {
     this.#left = false;
     const spec = this.#spec();
     const options = withColumnsFeature({
-      options: this.#tableOptions({ spec, pinned: state?.pinned }),
+      options: this.#tableOptions({
+        spec,
+        pinned: state?.pinned,
+        hidden: state?.hidden,
+      }),
       state,
     });
     const root = this.#container(
@@ -545,13 +554,16 @@ export class MdmarkTableElement extends BaseElement {
   #tableOptions({
     spec,
     pinned,
+    hidden,
   }: {
     spec: TableSpec;
     pinned?: string[] | undefined;
+    hidden?: string[] | undefined;
   }): TableOptions {
     return toTableOptions({
       spec,
       pinned,
+      hidden,
       pageSize: this.#pageSize ?? undefined,
       rowProcessing: this.#rowProcessing,
       totalRows: this.#totalRows,
@@ -661,7 +673,13 @@ export class MdmarkTableElement extends BaseElement {
     return {
       id: `${TABLE_ELEMENT_NAME}-add-${String(++addInputCounter)}`,
       keyTitle: add.keyTitle,
-      fields: shownFields(this.#columns ?? []),
+      fields: () => {
+        const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
+        return shownFields({
+          columns: this.#columns ?? [],
+          hidden: wrapper ? captureTableState(wrapper).hidden : [],
+        });
+      },
       onSubmit: ({
         key,
         values,
@@ -780,12 +798,19 @@ export class MdmarkTableElement extends BaseElement {
   }
 }
 
-/** 表示している列のうち、行の追加の入力行に欄を配置する列のキーと列名 */
-const shownFields = (
-  columns: MdmarkTableColumn[],
-): Array<{ key: string; title: string }> =>
+/** 隠していない列のうち、行の追加の入力行に欄を配置する列のキーと列名 */
+const shownFields = ({
+  columns,
+  hidden,
+}: {
+  columns: MdmarkTableColumn[];
+  /** 隠している列のキー */
+  hidden: string[];
+}): Array<{ key: string; title: string }> =>
   columns
-    .filter((column) => column.hidden !== true && column.addInput !== false)
+    .filter(
+      (column) => !hidden.includes(column.key) && column.addInput !== false,
+    )
     .map((column) => ({ key: column.key, title: column.title }));
 
 /** 登録先に `mdmark-table` が登録されていなければ `MdmarkTableElement` を登録する */

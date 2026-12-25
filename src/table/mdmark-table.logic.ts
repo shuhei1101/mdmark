@@ -1039,6 +1039,24 @@ export const toInternalState = ({
   };
 };
 
+/** 描いていた表から記録した状態に、その表に無かった列の `hidden`・`pinned` の指定を加える（`state` は書き換えない） */
+export const withAddedColumns = ({
+  state,
+  columns,
+}: {
+  state: TableState;
+  columns: MdmarkTableColumn[];
+}): TableState => {
+  const added = columns.filter((column) => !state.order.includes(column.key));
+  const keysOf = (name: "hidden" | "pinned"): string[] =>
+    added.filter((column) => column[name] === true).map((column) => column.key);
+  return {
+    ...state,
+    hidden: [...state.hidden, ...keysOf("hidden")],
+    pinned: [...state.pinned, ...keysOf("pinned")],
+  };
+};
+
 /** 操作の状態の絞り込みの値を、公開の絞り込みの値にする */
 const toPublicFilter = (
   value: TableState["filters"][number]["value"],
@@ -1271,16 +1289,18 @@ const noSortOf = ({
   ].sort((...[a, b]) => a - b);
 };
 
-/** 確認済みの指定を `renderTable` の引数にする。`pinned`（戻す状態のピン止めする列のキー）を指定すると、列の定義の `pinned` の代わりにその列だけを留める */
+/** 確認済みの指定を `renderTable` の引数にする。`pinned`（戻す状態のピン止めする列のキー）を指定すると、列の定義の `pinned` の代わりにその列だけを留める。`hidden`（戻す状態の隠す列のキー）を指定すると、列の定義の `hidden` の代わりにその列のみを隠す */
 export const toTableOptions = ({
   spec,
   pinned,
+  hidden,
   pageSize,
   rowProcessing,
   totalRows,
 }: {
   spec: TableSpec;
   pinned?: string[] | undefined;
+  hidden?: string[] | undefined;
   /** 1 ページの行数（省くと区切らない） */
   pageSize?: number | undefined;
   /** 並べ替え・絞り込み・ページ分けの担当（省くと `element`） */
@@ -1338,7 +1358,11 @@ export const toTableOptions = ({
     ...(isApp ? {} : sortOrderOptionsOf({ columns, features })),
     ...narrowOptionsOf(columns),
     ...(pin.length > 0 ? { pin } : {}),
-    hide: positionsOf({ columns, match: (column) => column.hidden === true }),
+    // 先頭の列は隠せない
+    hide: positionsOf({
+      columns,
+      match: (column) => hidden?.includes(column.key) ?? column.hidden === true,
+    }).filter((index) => index > 0),
     widthRanges: columns.flatMap((...[column, index]) =>
       column.width &&
       (column.width.min !== undefined || column.width.max !== undefined)
