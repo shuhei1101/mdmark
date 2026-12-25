@@ -4298,12 +4298,12 @@ test("test_fill_add_input_phone", async () => {
   // 準備・実行
   const page = await open({ id: "fill-add-input-phone", viewport: PHONE });
   // 表を縮める下限の高さは、描いた後に計算して入れるため、入るまで待つ
-  await page.waitForFunction(
-    () =>
-      document
-        .querySelector<HTMLElement>(".mdmark-table-scroll")
-        ?.style.getPropertyValue("--mdmark-table-fill-min") !== "",
-  );
+  await page.waitForFunction(() => {
+    const scroller = document.querySelector<HTMLElement>(
+      ".mdmark-table-scroll",
+    );
+    return scroller?.style.getPropertyValue("--mdmark-table-fill-min");
+  });
   // 検証
   const area = await page
     .locator("mdmark-table[data-fill] > .mdmark")
