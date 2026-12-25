@@ -1,0 +1,28 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: 保存した表の状態で隠した列を利用者が全て表示した後に、アプリが行のデータや列の定義を指定し直しても、利用者はテーブル設定で列を再び隠せる
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 一覧を探して編集し、開き直した際に表の状態を戻す流れは変わらない。描き直しの処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-793-2.yaml
+docs:
+  - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
+    new: false
+    change: '「表の状態を保存して戻す」に、`state.hidden` で列を隠した表は全ての列を表示した後の描き直しでもテーブル設定を保つことと、全ての列を表示した状態の復元でもテーブル設定が要る場合は `features` に `{ columns: {} }` を指定することを記載する'
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 「表の状態」に、テーブル設定を付ける条件と、描き直しで保つ条件を記載する
+    status: todo
+scope_out:
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none
+  - item: aituber で、列の定義に `hidden` を指定しない回避策を元に戻すこと
+    reason: 利用側のリポジトリの作業で、回避策のままでも動作する
+    plan: none
