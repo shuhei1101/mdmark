@@ -14,11 +14,15 @@ docs:
   - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
     new: false
     change: '`state.hidden` を記載した場合は列の定義の `hidden` を使用しないこと、描き直しで加わった列は列の定義で隠すかを決定すること、描いた後に列の表示を変える場合は `state.hidden` を代入することと、入力行に欄を配置する列の決定に合わせた説明を記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T06:50:22.885618+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: '`columns[].hidden`・`state.hidden` の説明と「表の状態」に、列の表示の優先順位と、描き直しで加わった列の扱いと、描いた後に列の表示を変える場合は `state.hidden` を代入することを記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T06:50:22.885618+00:00'
 scope_out:
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: タグを打つ際に release の作業で記載する
