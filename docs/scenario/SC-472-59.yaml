@@ -644,6 +644,11 @@ scenarios:
       - 文書の後ろの段落を読んでいる間に、同じ Markdown と、段落を加えて文書が高くなる Markdown のどちらに差し替えても、図を描き終えた後も、その段落の画面上の位置が変わらない
       - 'ページのスクロールと、`overflow: auto` の区画のスクロールで、結果が同じになる'
     test: test_normal_when_updated_while_reading
+    refs:
+      - to: SC-797-2
+        item: scenarios[正常シナリオ（図を指定し直しても読んでいる位置を保つ）]
+        type: change_together
+        when: 図を描き直した後のスクロールの位置の期待値を変える際に、文書の差し替えとカスタム要素の期待値を合わせる。
 lead: 利用側のページが、要素と Markdown と設定を mdmark に指定し、ブラウザで文書を描く。描いた後に本文だけを差し替えたり、片付けたりできる。
 primary_actor: mdmark を使用するアプリのページ
 stakeholders:
