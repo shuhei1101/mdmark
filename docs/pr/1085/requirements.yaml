@@ -71,3 +71,6 @@ scope_out:
   - item: MindStella が、表示中の文書と関係しない記録とコメントの変更でも本文を作り直す動作の修正
     reason: 利用側（MindStella）の動作のため、shuhei1101/mindstella#1054 で起票した
     plan: none
+  - item: 部品設計『動画と音声』（CMP-472-36）の、動画の幅の保存先の記載の修正
+    reason: IF-472-35 の制約「文書のキーで状態を保つ」と異なる記載だが、今回の要望に含まれない
+    plan: '#1089'

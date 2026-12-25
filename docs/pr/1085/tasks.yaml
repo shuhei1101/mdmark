@@ -69,7 +69,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T15:19:04.009429+00:00'
   - process: 部品設計
-    status: todo
+    status: skipped
+    reason: CMP-472-36 のままで要件を満たせる。部品（`renderMedia`）が返却する HTML・引数・状態・外観は変わらず、読み込みの時機は `mount` が変更する
+    updated_by: planner
+    updated_at: '2026-12-25T00:40:14.824696+00:00'
   - process: 画面設計
     status: skipped
     note: SCR-472-4。PoC 検証の結果で、UI 項目を変えない案を選んだ場合は対象外にする
@@ -77,7 +80,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T17:16:04.235599+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T00:40:14.824696+00:00'
   - process: ドキュメント修正
     status: todo
   - process: 単体テスト作成
