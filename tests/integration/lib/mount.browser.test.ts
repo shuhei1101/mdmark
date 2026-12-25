@@ -19627,8 +19627,8 @@ test("test_normal_when_media_operated_in_side_by_side_across_browsers", async ()
   const el = createElement();
   el.style.width = "1280px";
   const contents = {
-    r1: `文書を描きます。\n\n${operatedMarkdown(source)}`,
-    r2: `差分を描きます。\n\n${operatedMarkdown(source)}`,
+    r1: `# ガイド\n\n## 手順\n\n文書を描きます。\n\n${operatedMarkdown(source)}`,
+    r2: `# ガイド\n\n## 手順\n\n差分を描きます。\n\n${operatedMarkdown(source)}`,
   };
   await mountTracked({
     el,
