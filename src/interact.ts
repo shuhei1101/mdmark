@@ -15,6 +15,7 @@ import { attachTermTips } from "./knowledge/term.interact.ts";
 import { attachWideToggles } from "./layout/wide.interact.ts";
 import { attachGifs } from "./media/gif.interact.ts";
 import { attachLightbox } from "./media/lightbox.interact.ts";
+import { attachMediaLoads } from "./media/media-load.interact.ts";
 import { attachMediaModal } from "./media/media-modal.interact.ts";
 import { attachMediaRatios } from "./media/media-ratio.interact.ts";
 import { attachMediaResizes } from "./media/media-resize.interact.ts";
@@ -178,7 +179,7 @@ const attachBlocks = (context: InteractionContext): Array<() => void> => {
   return detachers;
 };
 
-/** 画像の拡大・画像と動画の縦横の比・再生のダイアログ・動画のリサイズハンドルを付ける */
+/** 画像の拡大・画像と動画の縦横の比・再生のダイアログ・動画のリサイズハンドル・動画と音声の近づいた時の読み込みを付ける */
 const attachImagesAndVideos = (
   context: InteractionContext,
 ): Array<() => void> => {
@@ -197,6 +198,8 @@ const attachImagesAndVideos = (
     if (features["media-resize"] === true) {
       detachers.push(attachMediaResizes({ root, widths: context.mediaWidths }));
     }
+    // リサイズハンドルの入れ物への移動を終えてから、近づいたかの監視を始める
+    detachers.push(attachMediaLoads({ root }));
   }
   return detachers;
 };
@@ -233,7 +236,7 @@ const attachMedia = (context: InteractionContext): Array<() => void> => {
   return detachers;
 };
 
-/** 機能がオンの記法だけ（セクションと行の詳細・表・タブの順に）操作を付け、`table` がオンなら表の見出し行と集計の行を留める処理を、`code` がオンならコードブロックのコピーを付け、`tree` がオンならファイルツリーの開閉とコピーを付け、`footnotes` がオンなら脚注のツールチップと一覧への移動を付け、`diagrams` がオンなら図と操作できる部品の操作を付け、`glossary` か `backlinks` がオンなら用語のツールチップの操作を付け、`html` がオンなら埋め込んだ HTML の幅の操作を（`hints` もオンならヒントの操作も）付け、`lightbox` がオンなら画像の拡大を、`gif` がオンならその後に GIF の止める・再生するボタンを付け、`media` がオンなら再生のボタンで開く再生のダイアログを付け、`csv` がオンなら CSV の表と元の CSV の切り替えを、`wide` がオンなら wide の範囲の幅の切り替えを付け、`compare` がオンなら 2 つの文を比べる範囲の見せ方の切り替えを付け、まとめて削除する関数を返却する */
+/** 機能がオンの記法だけ（セクションと行の詳細・表・タブの順に）操作を付け、`table` がオンなら表の見出し行と集計の行を留める処理を、`code` がオンならコードブロックのコピーを付け、`tree` がオンならファイルツリーの開閉とコピーを付け、`footnotes` がオンなら脚注のツールチップと一覧への移動を付け、`diagrams` がオンなら図と操作できる部品の操作を付け、`glossary` か `backlinks` がオンなら用語のツールチップの操作を付け、`html` がオンなら埋め込んだ HTML の幅の操作を（`hints` もオンならヒントの操作も）付け、`lightbox` がオンなら画像の拡大を、`gif` がオンならその後に GIF の止める・再生するボタンを付け、`media` がオンなら再生のボタンで開く再生のダイアログと動画・音声の近づいた時の読み込みを付け、`csv` がオンなら CSV の表と元の CSV の切り替えを、`wide` がオンなら wide の範囲の幅の切り替えを付け、`compare` がオンなら 2 つの文を比べる範囲の見せ方の切り替えを付け、まとめて削除する関数を返却する */
 export const attachInteractions = ({
   root,
   features,

@@ -32,6 +32,7 @@ import {
   type PureMarkdownResult,
   toPureMarkdown,
 } from "./markdown/pure-markdown.ts";
+import { deferMediaLoads } from "./media/media-load.interact.ts";
 import { attachMermaid } from "./mermaid.ts";
 import { attachParts, type PartsHandle } from "./mount-parts.ts";
 import { attachPrint } from "./print.ts";
@@ -447,6 +448,14 @@ const createStoredStates = ({
   return states;
 };
 
+/** 本文の HTML を、要素に入れる前の中身にする。文書へ入れた時に動画と音声の読み込みが始まらないようにする */
+const contentOf = (html: string): DocumentFragment => {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  deferMediaLoads(template.content);
+  return template.content;
+};
+
 /** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay` が合わないときは、何も描かずに `TypeError` を投げる */
 export const mount = ({
   el,
@@ -476,7 +485,7 @@ export const mount = ({
     let rendered: MdmarkRendered;
     if (markdown === undefined) {
       rendered = defined(opts.rendered);
-      el.innerHTML = rendered.html;
+      el.replaceChildren(contentOf(rendered.html));
     } else {
       const painted = renderMarkdown({ markdown });
       paint({ rendered: painted, markdown, from });
@@ -645,7 +654,7 @@ export const mount = ({
   }): void => {
     const { rendered, markdown, from } = target;
     if (from === undefined) {
-      el.innerHTML = rendered.html;
+      el.replaceChildren(contentOf(rendered.html));
       return;
     }
     // 比べる中身はフロントマターの折りたたみを持つよう、機能 frontmatter だけをオンにして描く
@@ -653,15 +662,15 @@ export const mount = ({
       ...config,
       features: { ...config.features, frontmatter: true },
     };
-    el.replaceChildren(
-      drawColoredBlocks({
-        after: markdown,
-        before: from,
-        render: (source) =>
-          renderMarkdown({ markdown: source, drawn: withFrontmatter }).html,
-        frontmatter: rendered.features["frontmatter"] === true,
-      }),
-    );
+    const colored = drawColoredBlocks({
+      after: markdown,
+      before: from,
+      render: (source) =>
+        renderMarkdown({ markdown: source, drawn: withFrontmatter }).html,
+      frontmatter: rendered.features["frontmatter"] === true,
+    });
+    deferMediaLoads(colored);
+    el.replaceChildren(colored);
   };
   /** この描画の設定のテーマと明暗を要素に適用する。右側の目次の出し方が変わったら、目次の状態を戻す */
   const applyAppearance = (drawn: ResolvedConfig): void => {
