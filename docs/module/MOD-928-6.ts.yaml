@@ -10,8 +10,10 @@ functions:
     container: src/shared/own-scope.interact.ts
     kind: 関数
     scope: internal
-    summary: 要素の親から外へ最初に出る比べる範囲（`.mdmark-compare`）が無いか、`root` そのものか、`root` の中に無ければ `root` に付ける操作の対象にする
-    description: 比べる範囲は描き直した中身へ `attachInteractions` を呼び直して自分で操作を付けるため、外側の `root` に付ける操作の対象から範囲の中身を除く。範囲の要素そのものは外側の `root` の対象にする
+    summary: 要素の親から外へ最初に出る、自分で操作を付ける範囲（`SEPARATE_RANGE`）が無いか、`root` そのものか、`root` の中に無ければ `root` に付ける操作の対象にする
+    description: |-
+      比べる範囲は描き直した中身へ `attachInteractions` を呼び直して自分で操作を付け、コードブロックの描いた結果は入れ子の `mount` が操作を付けるため、外側の `root` に付ける操作の対象から範囲の中身を除く。範囲の要素そのものは外側の `root` の対象にする。
+      入れ子の `mount` の `root` は、描いた結果の要素（`.mdmark-code-preview`）そのもののため、描いた結果の中身は入れ子の `mount` の操作の対象になる
     args:
       - name: params
         type: '{ root: Element; element: Element }'
@@ -35,6 +37,12 @@ functions:
         condition: '`root` の中に段落と `.mdmark-compare` を持ち、範囲の中に `.mdmark-compare-body` とその中の段落を持つ要素'
         mock: Chromium の `document`
         expected: '`root` に対して外の段落と `.mdmark-compare` が `true`、範囲の中の段落が `false`。`.mdmark-compare-body` に対して範囲の中の段落が `true`'
+      - name: test_owns_element_when_code_preview
+        case: 正常
+        summary: コードブロックの描いた結果の中身を、描いた結果の mount のみの対象にする
+        condition: '`root` の中に `.mdmark-code-preview` を持ち、その中に段落と、段落を持つ `.mdmark-compare` と、段落を持つ入れ子の `.mdmark-code-preview` を配置した要素'
+        mock: Chromium の `document`
+        expected: '`root` に対して外側の `.mdmark-code-preview` が `true`、その中の段落が全て `false`。外側の `.mdmark-code-preview` に対して直下の段落が `true`、`.mdmark-compare` と入れ子の `.mdmark-code-preview` の中の段落が `false`。入れ子の `.mdmark-code-preview` に対して、その中の段落が `true`'
   - name: ownedElements
     title: 操作の対象の要素を選ぶ
     container: src/shared/own-scope.interact.ts
@@ -66,7 +74,24 @@ functions:
         condition: 範囲の外と中に `pre > code` を 1 つずつ持つ要素で `pre > code` を選ぶ
         mock: Chromium の `document`
         expected: 範囲の外の `code` だけの配列
+      - name: test_owned_elements_when_code_preview
+        case: 正常
+        summary: コードブロックの描いた結果の中身の要素を除いて選ぶ
+        condition: '`.mdmark-code-preview` の外と中に `pre > code` を 1 つずつ持つ要素で `pre > code` を選ぶ。`root` を `.mdmark-code-preview` にした場合も確認する'
+        mock: Chromium の `document`
+        expected: 外の要素を `root` にすると外の `code` のみ、`.mdmark-code-preview` を `root` にすると中の `code` のみの配列
 tags:
   - name: topic:dom
   - name: topic:差分
   - name: action:操作
+constants:
+  - name: SEPARATE_RANGE
+    title: 自分で操作を付ける範囲
+    container: src/shared/own-scope.interact.ts
+    summary: 外側の `root` に付ける操作の対象から中身を除く範囲のセレクタ。2 つの文を比べる範囲と、言語 markdown のコードブロックの描いた結果
+    value: '".mdmark-compare, .mdmark-code-preview"'
+    refs:
+      - to: IF-472-35
+        item: constraints[言語 markdown のコードブロックの描いた結果]
+        type: requires
+        when: 定数 `SEPARATE_RANGE` を変える際に、インターフェース定義『文書を描く』の制約「言語 markdown のコードブロックの描いた結果」の、操作を 1 回のみ処理する決まりを守っているかを確認する。

@@ -1,0 +1,63 @@
+id: MOD-1093-1
+visibility: internal
+title: ライブラリ本体 / 画像と動画 / media-autoplay.logic.ts
+lead: 利用側の再生の開始の指定を呼び、動画・音声の再生を始めるかを決める処理を受け持ち、再生の開始の指定の戻り値や例外の扱いを変える際に参照する。
+test_files:
+  - tests/unit/src/media/media-autoplay.logic.test.ts
+functions:
+  - name: shouldAutoplay
+    title: 再生を始めるかを決める
+    container: src/media/media-autoplay.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 再生の開始の指定（`mount` の `mediaAutoplay`）を 1 回呼び、再生を始めるかを返却する
+    description: |-
+      戻り値が `false` の場合と例外を投げた場合のみ `false` を返却する。指定が無い場合と、それ以外の戻り値（`undefined` を含む）の場合は `true` を返却する。
+      例外は受け止めて `console.error("[mdmark] 再生の開始の指定が例外を投げました", "mediaAutoplay", error)` に出し、呼ぶ側へ送出しない
+    side_effects: '`mediaAutoplay` を呼ぶ。例外を `console.error` に出す'
+    args:
+      - name: mediaAutoplay
+        type: (() => boolean) | undefined
+        required: true
+        description: 再生を始めるかを返却する、利用側の関数。指定が無い場合は `undefined`
+    returns:
+      type: boolean
+      description: 再生を始めるなら `true`
+    refs:
+      - to: IF-472-35
+        item: constraints[動画と音声の再生のダイアログ]
+        type: requires
+        when: 関数 `shouldAutoplay` を変える際に、インターフェース定義『文書を描く』の制約「動画と音声の再生のダイアログ」の戻り値と例外の扱いを守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[動画と音声の読み込みの時機]
+        type: requires
+        when: 関数 `shouldAutoplay` を変える際に、インターフェース定義『文書を描く』の制約「動画と音声の読み込みの時機」の戻り値と例外の扱いを守っているかを確認する。
+    unit_tests:
+      - name: test_should_autoplay
+        case: 正常
+        summary: 指定が無い場合と、`false` 以外を返却した場合は始める
+        condition: '`undefined`・`true` を返却する関数・何も返却しない関数'
+        mock: 関数は呼ばれた回数を記録する
+        expected: どれも `true`。関数はそれぞれ 1 回呼ばれる
+      - name: test_should_autoplay_when_off
+        case: 正常
+        summary: '`false` を返却した場合は始めない'
+        condition: '`false` を返却する関数'
+        mock: '`console.error` を、呼ばれた回数を記録する関数に差し替える'
+        expected: '`false`。`console.error` は 0 回'
+      - name: test_should_autoplay_when_throws
+        case: 異常
+        summary: 例外を投げた場合は始めず、console.error に出す
+        condition: '`Error("boom")` を投げる関数'
+        mock: '`console.error` を、引数を記録する関数に差し替える'
+        expected: 例外が出ずに `false`。`console.error` が 1 回呼ばれ、引数に `mediaAutoplay` と元のエラーを含む
+notes:
+  再利用と新規作成の判定: |
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `shouldAutoplay`（`media-autoplay.logic.ts`） | autoplay・再生の開始・自動再生・例外を受け止める・利用側の関数 | `media-modal.interact.ts` の公開しない関数 `shouldAutoplay` と、`table.interact.ts` の `onColumnsChange` の例外の受け止め・`layout-steps.logic.ts` の例外の受け止め | 既存を広げる。`media-modal.interact.ts` の関数と意味が同じため、このファイルへ移し、再生のダイアログと本文の自動再生の両方が使用する。`media-load.interact.ts` から `media-modal.interact.ts` を読み込む構成は、本文の読み込みがダイアログの描画に依存するため採らない。ほかの候補は、戻り値で動作を決めない |
+tags:
+  - name: topic:動画
+    main: true
+  - name: topic:音声
+  - name: action:再生
