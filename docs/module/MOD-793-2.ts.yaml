@@ -27,8 +27,8 @@ data_models:
         type: '({ key, column }: { key: string; column: number }) => MdmarkTableValue'
         description: 編集する前の値。`rows` を指定し直してから初めて編集するセルは指定された型のまま、同じ `rows` のまま 2 回目以降に編集するセルは前回確定した文字列（`MdmarkTableElement` の `edits` の値）
       - name: addInput
-        type: '{ id: string; keyTitle: string; fields: Array<{ key: string; title: string }>; onSubmit: (input: { key: string; values: Record<string, string> }) => TableRowAddResult } | undefined'
-        description: '`features.add.keyTitle` を持つときだけ。あると「行追加」は `onRowAdd` を呼ばずに入力行を開き、「追加」か Enter で `onSubmit` を呼ぶ。`fields` は表示している列のうち、入力行に欄を配置する列（`columns[].addInput` が `false` でない列）のキーと列名。`onSubmit` の `values` は `fields` の列のキーだけを持つ'
+        type: '{ id: string; keyTitle: string; fields: () => Array<{ key: string; title: string }>; onSubmit: (input: { key: string; values: Record<string, string> }) => TableRowAddResult } | undefined'
+        description: '`features.add.keyTitle` を持つときだけ。あると「行追加」は `onRowAdd` を呼ばずに入力行を開き、「追加」か Enter で `onSubmit` を呼ぶ。`fields` は、呼ばれた時点で表示している列のうち、入力行に欄を配置する列（`columns[].addInput` が `false` でない列）のキーと列名を返却する。入力行を開く時にのみ呼ぶ。`onSubmit` の `values` は、開いた時に `fields` が返却した列のキーだけを持つ'
       - name: editCaretOf
         type: '(column: number) => MdmarkTableEditCaret'
         description: 列の番号の入力位置。`<mdmark-table>` が `columns[].editCaret`、無ければ要素の `editCaret`（既定 `select`）を返却する関数を指定する
@@ -72,14 +72,14 @@ functions:
     process: |-
       0. 編集中のセルを通知せずに記録した中身へ戻す関数を、`wrapper` をキーにした公開しない `WeakMap` に記録し（`cancelTableEdit` が使用する）、戻り値の関数で削除する。`handlers` の関数は呼ぶたびに呼ぶ側の今の行を参照するものを指定する（本文の行を置き換えても付け直さないため）
       1. 表示している本文の行（`hidden` と `mdmark-table-empty` を除く）の最初の行を `tabindex="0"`、ほかを `-1` にする。並べ替え・絞り込みで `tabindex="0"` の行が隠れたら、表示している最初の行へ移す（`tbody` の `MutationObserver`）。表示している行からは class `is-page-hidden` の行（今のページの外の行）も除き、`MutationObserver` は `hidden` と `class` の変化を受ける。行を押せない表では、行に `tabindex` を付けず、付けた時点と `MutationObserver` の両方で `keepFocusCell` を呼ぶ
-      2. `click` は、押した要素が表の中の `button`・`input`・`a`・`select`・`textarea` の中なら何もしない。`mdmark-cell-editable` のセルなら編集を始め、それ以外の本文の行のセルならその行を `tabindex="0"` にして `onRowClick(data-key)` を呼ぶ（行を押せない表では、編集中のセルを確定するのみ）。`行追加` のボタンなら、`addInput` があれば表の下に `renderAddInput` の入力行を開いて行のキーの入力欄へフォーカスを移し、無ければ `onRowAdd()` を呼ぶ
+      2. `click` は、押した要素が表の中の `button`・`input`・`a`・`select`・`textarea` の中なら何もしない。`mdmark-cell-editable` のセルなら編集を始め、それ以外の本文の行のセルならその行を `tabindex="0"` にして `onRowClick(data-key)` を呼ぶ（行を押せない表では、編集中のセルを確定するのみ）。`行追加` のボタンなら、`addInput` があれば `addInput.fields()` を呼んで欄の列を記録し、表の下に `renderAddInput` の入力行を開いて行のキーの入力欄へフォーカスを移し、無ければ `onRowAdd()` を呼ぶ
       3. 行の `keydown` は、↑・↓ で表示している前・次の行を `tabindex="0"` にし、内部の関数 `focusTableRow` でフォーカスを移す（端では動かない）。`focusTableRow` は、行の `focus({ preventScroll: true })`・`updateStickyHeights(row)`・`scrollIntoView({ block: "nearest", inline: "nearest" })` を順に呼び、行の全体を、留めた見出し行に隠れない位置に出す。Enter で `onRowClick`、F2 で行の中の最初の `mdmark-cell-editable` のセルの編集を始める（無ければ何もしない）。どれも `preventDefault` する
       3-2. 行を押せない表の編集できるセルの `keydown` は、`cellAfterKey` がセルを返却したら `focusTableCell` でそのセルへ移り、修飾キーの無い Enter・F2 ならそのセルの編集を始める。どちらも `preventDefault` する。セルの中のリンクなどが受けたキーは処理しない
       3-3. 行を押せない表の編集できるセルが、Tab キーで移ったフォーカスの `focusin` を受けた場合のみ、`revealCell` を呼ぶ（Tab キーで入ったセルが、留めた見出し行と列に隠れるのを防ぐ）。Tab キーで移ったかは、`document` の `keydown`（キャプチャ）で Tab キー（Shift+Tab を含む）を受けた時に記録し、`setTimeout` の次のタスクで解除して判定する。`:focus-visible` は、キーで操作した後にスクリプトで移したフォーカスにも該当するため使用しない。ポインターの押下と、行を代入し直した後のフォーカスの復元では、スクロールしない
       4. 編集を始めるときは、ほかのセルを編集していれば確定してから、セルの中身を記録して `renderCellEditor` の HTML に置き換え、入力欄にフォーカスを移して `placeCaret` で入力位置を配置する（押して始めたときは `click` の `clientX`・`clientY` と押した前のセルの文字の位置、F2 のときは位置を指定しない）。入力欄の値は `cellText(valueOf(key, column))`。入力欄の名前の行番号は、行を押せるかによらず、表示している本文の行での位置から求める。行を押せない表では、編集を始めたセルを `setFocusCell` に指定する
       5. 入力欄の Enter と `focusout`（セルの外へ移るとき）で確定する。値が前の文字と同じなら記録した中身に戻す。違えば `onCellEdit({ key, column: columnKey, oldValue, value })` を呼び、`true` ならセルの `data-value` と文字を入力欄の値にして `renderCell` を呼び、`false` なら記録した中身に戻す。Enter のときは `focusTableRow` で行へフォーカスを戻す（行を押せない表では、編集したセルを `focusTableCell` に指定する）。`focusout` での確定では、フォーカスを戻さない
       6. 入力欄の Esc は記録した中身に戻して、`focusTableRow` で行へフォーカスを戻す（行を押せない表では、編集したセルを `focusTableCell` に指定する）。入力欄の `keydown` は行まで伝えない
-      7. 入力行の「追加」と入力欄の Enter は、行のキーと `fields` の列のキーごとの入力欄の文字で `addInput.onSubmit` を呼ぶ。`error` は入力行を `message` を誤りにした `renderAddInput` で描き直し（入力した値とフォーカスを保つ）、`kept` は誤りを削除して残し、`added` は入力行を除いて「行追加」のボタンを戻す。「キャンセル」と入力行の中の Esc は `onSubmit` を呼ばずに入力行を除き、「行追加」のボタンへフォーカスを戻す
+      7. 入力行の「追加」と入力欄の Enter は、行のキーと、開いた時に記録した列のキーごとの入力欄の文字で `addInput.onSubmit` を呼ぶ。`error` は入力行を `message` を誤りにした `renderAddInput` で描き直し（欄の列は記録したままで、入力した値とフォーカスを保つ）、`kept` は誤りを削除して残し、`added` は入力行を除いて「行追加」のボタンを戻す。「キャンセル」と入力行の中の Esc は `onSubmit` を呼ばずに入力行を除き、「行追加」のボタンへフォーカスを戻す
     unit_tests:
       - name: test_attach_table_rows_when_row_clicked
         case: 正常
@@ -207,6 +207,12 @@ functions:
         condition: '`--mdmark-sticky-top` が `40px` で、画面より縦に長く、横にもはみ出す、行を押せる 60 行の表に `attachStickyRows` を付け、`scrollLeft` を 30 にする。30 行目が見出し行のすぐ下に来る位置で、30 行目から ↑ を 5 回、続けて ↓ を 30 回押す。別の行で F2 を押し、行が見出し行に隠れる位置までスクロールしてから Esc を押す'
         mock: なし（ブラウザ）
         expected: どの操作の後も、フォーカスを持つ行の上端が見出し行の下端以上、下端が画面の下端以下（差は 1px 以内）で、`scrollLeft` が 30 のまま
+      - name: test_attach_table_rows_when_add_fields_changed
+        case: 正常
+        summary: 入力行の欄の列は開いた時に決め、開いている間は変えない
+        condition: '`fields` が 1 回目は `title`・`updated`、2 回目は `title`・`owner` を返却する。`onSubmit` が 1 回目 `{ kind: "error", message: "誤り" }`、2 回目 `{ kind: "added" }` を返却する。「行追加」を押し、更新日に `2026-12-01` を入れて「追加」を 2 回押し、もう一度「行追加」を押す'
+        mock: '`fields`・`onSubmit` は呼ばれた回数と引数を記録する'
+        expected: '`fields` は入力行を開くたびに 1 回のみ呼ばれる。誤りを出した後も欄が `title`・`updated` のままで値が残り、`onSubmit` の `values` が 2 回とも `{ title: "", updated: "2026-12-01" }`。2 回目に開いた入力行の欄は `title`・`owner`'
     callees:
       - MOD-472-315#functions[renderCellEditor]
       - MOD-793-1#functions[cellText]

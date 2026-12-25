@@ -4,6 +4,7 @@ import type {
   MdmarkTableFeatures,
   MdmarkTableRow,
 } from "../../../../src/table/mdmark-table.logic.ts";
+import type { TableState } from "../../../../src/table/table.interact.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { valueAt } from "../../../value-at.ts";
 
@@ -932,6 +933,69 @@ test("test_to_table_options_when_state_pinned", async () => {
   // 検証
   expect(owned.pin).toEqual([2]);
   expect(none).not.toHaveProperty("pin");
+});
+
+// hidden を指定すると列の定義の hidden より優先する（正常系）
+test("test_to_table_options_when_state_hidden", async () => {
+  // 準備
+  const { toTableOptions } = await loadLogic();
+  const [title, state, owner, updated] = columns();
+  const spec: Parameters<typeof toTableOptions>[0]["spec"] = {
+    columns: [
+      defined(title),
+      defined(state),
+      defined(owner),
+      { ...defined(updated), hidden: true },
+    ],
+    rows: rows(),
+    features: undefined,
+  };
+  // 実行
+  const results = [["owner"], [], ["title", "owner"]].map((hidden) =>
+    toTableOptions({ spec, hidden }),
+  );
+  // 検証
+  expect(results.map((options) => options.hide)).toEqual([[2], [], [2]]);
+  for (const options of results) {
+    expect(options.features).toContain("columns");
+  }
+});
+
+// 加わった列の hidden と pinned のみを状態に加える（正常系）
+test("test_with_added_columns", async () => {
+  // 準備
+  const { withAddedColumns } = await loadLogic();
+  const [title, state, owner, updated] = columns();
+  const captured = (): TableState => ({
+    sort: { key: "updated", direction: "descending" },
+    filters: [],
+    hidden: ["owner"],
+    order: ["title", "state", "owner", "updated"],
+    widths: [{ key: "title", width: 160 }],
+    pinned: [],
+    page: 2,
+  });
+  const before = captured();
+  // 実行
+  const result = withAddedColumns({
+    state: before,
+    columns: [
+      { ...defined(title), pinned: true },
+      { ...defined(state), hidden: true },
+      defined(owner),
+      defined(updated),
+      { key: "priority", title: "優先度", hidden: true },
+      { key: "due", title: "期限", pinned: true },
+      { key: "memo", title: "メモ" },
+    ],
+  });
+  // 検証
+  expect(result).toEqual({
+    ...captured(),
+    hidden: ["owner", "priority"],
+    pinned: ["due"],
+  });
+  expect(before).toEqual(captured());
 });
 
 // 1 以上の整数でない pageSize を誤りにし、省いた値と null は誤りにしない（異常系）

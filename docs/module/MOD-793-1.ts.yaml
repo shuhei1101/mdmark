@@ -379,9 +379,9 @@ functions:
     summary: 確認済みの指定を `renderTable` の引数にする
     args:
       - name: options
-        type: '{ spec: TableSpec; pinned?: string[]; pageSize?: number; rowProcessing?: "element" | "app"; totalRows?: number }'
+        type: '{ spec: TableSpec; pinned?: string[]; hidden?: string[]; pageSize?: number; rowProcessing?: "element" | "app"; totalRows?: number }'
         required: true
-        description: '確認済みの指定と、ピン止めする列のキー（戻す状態の `pinned`。無ければ列の定義の `pinned`）と 1 ページの行数（要素の `pageSize`。`null` は省く）と、行の処理の担当（省くと `element`）と、`app` の表の全体の件数'
+        description: '確認済みの指定と、ピン止めする列のキー（戻す状態の `pinned`。無ければ列の定義の `pinned`）と、最初から隠す列のキー（戻す状態の `hidden`。無ければ列の定義の `hidden`）と 1 ページの行数（要素の `pageSize`。`null` は省く）と、行の処理の担当（省くと `element`）と、`app` の表の全体の件数'
     returns:
       type: TableOptions
       description: 表の部品の引数
@@ -389,7 +389,7 @@ functions:
       1. `kind` を `data` にし、`features` を種類 `data` の既定（`sort`・`pin`・`filter`・`resize`）に、`spec.features` の `enabled` が `false` でないキー（`add`・`rowpress` を除く）を加え、`enabled` が `false` のキーを削除した並びにする。`pinned` の列があれば `pin`、`filter` の列があれば `filter`、`hidden` の列があれば `columns` を加える
       2. `columns` を列名をエスケープした HTML、`columnKeys` を `columns[].key`、`rows` を `cellHtml` の HTML、`rowKeys` を `rows[].key` にする。値が文字列の配列の行を 1 つでも持つ列の位置を `arrayColumns` に入れ、`arrayValues` を行ごとに `arrayColumns` の列の位置をキーにしたその行の値の配列（値が配列でない行は、空でなければ値を文字にした 1 要素の配列、`null`・空の文字は空の配列）にする
       2-2. `rowClasses` を `rows[].className`（無ければ空の文字）、`cellClasses` を `rows[].cellClassNames` の列のキーを列の位置にした `{ row, column, className }`（無い列のキーは除く）、`lockedRows` を `rows[].editable` が `false` の行の位置にする
-      3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` を指定したときはそのキーの列だけ、指定しないときは列の定義の `pinned` の列。空の配列ならどの列も留めない）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`kind` が `select` の列は `filter.options` があれば `filters` の `options` に入れ、`text`・`date` の列は入れない。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める。`features` に `sort` があるときは、`sortable` が `false` の列を `noSort` に加える（重なりを除き、列の位置の順）。`features` に `sort` があるときは、`sortOrder` を持つ列の組を列の位置をキーにして `sortOrder` に入れる（`noSort` の列は `renderTable` が除く。空ならキーを持たない）。`narrowHide` を `hideMaxWidth` の列の `{ column, maxWidth }`、`valignTop` を `verticalAlign` が `top` の列の位置にする（どちらも空ならキーを持たない）。`state.sort` が `sortable` が `false` の列を指すときは、その列に並べ替えのボタンが無いため `restoreTableState` が並べ替えず、読み取る `state` の `sort` は `null` になる
+      3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` を指定したときはそのキーの列だけ、指定しないときは列の定義の `pinned` の列。空の配列ならどの列も留めない）・`hide`（`hidden` を指定した場合はそのキーの列のみ、指定しない場合は列の定義の `hidden` の列。どちらも先頭の列は除く）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`kind` が `select` の列は `filter.options` があれば `filters` の `options` に入れ、`text`・`date` の列は入れない。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める。`features` に `sort` があるときは、`sortable` が `false` の列を `noSort` に加える（重なりを除き、列の位置の順）。`features` に `sort` があるときは、`sortOrder` を持つ列の組を列の位置をキーにして `sortOrder` に入れる（`noSort` の列は `renderTable` が除く。空ならキーを持たない）。`narrowHide` を `hideMaxWidth` の列の `{ column, maxWidth }`、`valignTop` を `verticalAlign` が `top` の列の位置にする（どちらも空ならキーを持たない）。`state.sort` が `sortable` が `false` の列を指すときは、その列に並べ替えのボタンが無いため `restoreTableState` が並べ替えず、読み取る `state` の `sort` は `null` になる
       4. `pressable` を `spec.features.rowpress` の `enabled` が `false` でないか、`addRow` を `spec.features.add` がオブジェクトかで入れる
       4-2. `rowProcessing` が `app` の表は、`filters` の `type` を省いた列を `filter.options` があれば `select`、無ければ `text` にし、`arrayColumns` を `multiValue` が `true` の列の位置のみにし、`sortOrder` を写さない。`element` の表の `arrayColumns` は、2 の配列の値の行を持つ列に `multiValue` が `true` の列を加える
       5. `pageSize` があれば `pager` を `{ page: 1, pageSize, total: rows.length }`（`app` の表は `total` を `totalRows`）にする（描いた直後は絞り込みが無いため、`rows.length` が絞り込みを適用した後の行の数になる。絞り込み・今のページは `attachTables` と `restoreTableState` が適用し、`total` を書き換える）。`rows` には区切る前の全ての行を入れる
@@ -466,6 +466,12 @@ functions:
         condition: '`features` が無し・`{ rowpress: {} }`・`{ rowpress: { enabled: true } }`・`{ rowpress: { enabled: false } }`'
         mock: なし
         expected: '`pressable` が順に `true`・`true`・`true`・`false`。どれも `features` に `rowpress` を含まない'
+      - name: test_to_table_options_when_state_hidden
+        case: 正常
+        summary: hidden を指定すると列の定義の hidden より優先する
+        condition: '`updated` が `hidden: true` の正常系の 4 列で、`hidden` に `["owner"]`、`[]`、`["title", "owner"]` を順に指定する'
+        mock: なし
+        expected: '`hide` が順に `[2]`・`[]`・`[2]`。どの場合も `features` が `columns` を持つ'
     callees:
       - MOD-472-313#functions[escapeHtml]
     refs:
@@ -694,6 +700,39 @@ functions:
         item: notes[配列の値のチップ]
         type: requires
         when: 関数 `cellHtml` を変えるときに、部品設計『表』の補足「配列の値のチップ」が定める外観と動作を満たすかを確認する。
+  - name: withAddedColumns
+    title: 加わった列の定義を戻す状態に加える
+    container: src/table/mdmark-table.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 描いていた表から記録した状態に、その表に無かった列の `hidden`・`pinned` の指定を加える
+    args:
+      - name: options
+        type: '{ state: TableState; columns: MdmarkTableColumn[] }'
+        required: true
+        description: '`captureTableState` が返却した状態と、確認済みの列の定義'
+    returns:
+      type: TableState
+      description: 加えた状態（`state` は書き換えない）
+    process: |-
+      1. `columns` のうち、`key` が `state.order` に無い列を加わった列にする（`state.order` は描いていた表の全ての列のキーを持つ）
+      2. 加わった列のうち、`hidden` が `true` のキーを `state.hidden` の末尾、`pinned` が `true` のキーを `state.pinned` の末尾に `columns` の順で加える。描いていた表にあった列は、列の定義を参照しない
+    unit_tests:
+      - name: test_with_added_columns
+        case: 正常
+        summary: 加わった列の hidden と pinned のみを状態に加える
+        condition: '`order` が正常系の 4 列、`hidden` が `["owner"]`、`pinned` が `[]` の状態と、`title` が `pinned: true`・`state` が `hidden: true` の 4 列に、`hidden: true` の `priority`・`pinned: true` の `due`・どちらも持たない `memo` を加えた列の定義'
+        mock: なし
+        expected: '`hidden` が `["owner", "priority"]`、`pinned` が `["due"]` で、ほかのキーは指定した状態と同じ。指定した状態は変わらない'
+    refs:
+      - to: IF-793-1
+        item: constraints[描き直し]
+        type: requires
+        when: 関数 `withAddedColumns` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「描き直し」を守っているかを確認する。
+      - to: MOD-472-228
+        item: functions[captureTableState]
+        type: references
+        when: 関数 `withAddedColumns` を変える際に、モジュール構成『table.interact.ts』の関数 `captureTableState` が返却する `order` が、全ての列のキーを持つかを確認する。
 tags:
   - name: topic:表
     main: true
@@ -744,6 +783,7 @@ notes:
     | `MdmarkTableAddFeature` の `emptyKeyMessage`・`duplicateKeyMessage` | 文言・message・キー・誤り | `EMPTY_ROW_KEY_MESSAGE`・`validateKey` | 既存を広げる。`checkNewRowKey` の検査の順は変えず、返却する文言だけを指定で差し替える。`validateKey` は空・重なるキーの後に呼ぶため、代わりにならない |
     | `MdmarkTableColumn` の `sortOrder` | sort・並べ替え・順・order・sortable | `sortable`・表の部品の `sortOrder` | 別に新規作成する。`sortable` は列の並べ替えの可否で、値ごとの番号の組と意味が違う。値の型は表の部品の `sortOrder` の列 1 つ分と同じにし、`toTableOptions` で列の位置をキーにして指定する |
     | `cellHtml` | セル・HTML・チップ | `cellText`・`renderTypeCell`（`table.part.ts`、型の値ごとの `span.mdmark-type-chip`） | `cellText` は既存を使用する（配列でない値）。配列のチップは別に新規作成する。`renderTypeCell` は階層の表の `a \| b` の型名を分ける処理で、入力も class も意味が違う |
+    | `withAddedColumns` | 加わる・列・状態・混ぜる・added・merge・missing | `toInternalState`（このファイル）・`withColumnsFeature`（`mdmark-table.element.ts` の内部の関数） | 別に新規作成する。`toInternalState` は公開の状態を受け、省いたキーを全ての列の定義で補う。候補は記録した内部の状態を受け、加わった列のみ補う。`withColumnsFeature` は機能の並びのみを変える |
     | `fillIssue`（内部の関数） | 確認・真偽値・boolean・issue | `editAndPageIssue`・`rowProcessingIssue`（このファイルの内部の関数） | 別に新規作成する。候補は編集・ページ・行の処理の指定を確認し、`fill` と関わる値を持たない |
 enums:
   - name: MdmarkTableEditCaret
