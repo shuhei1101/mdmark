@@ -1,0 +1,217 @@
+id: MOD-1085-1
+visibility: internal
+title: ライブラリ本体 / 画像と動画 / media-load.interact.ts
+lead: 本文の動画と音声を画面に近づいた時に読み込み、文書から取り除かれた時に解放する処理を受け持ち、動画と音声の読み込みの時機と解放の仕方を変える際に参照する。
+tags:
+  - name: topic:動画
+    main: true
+  - name: topic:音声
+  - name: topic:dom
+  - name: topic:スクロール
+  - name: action:読み込み
+  - name: action:再生
+constants:
+  - name: MEDIA_LOAD_MARGIN
+    title: 読み込みを始める余裕
+    container: src/media/media-load.interact.ts
+    summary: 画面とスクロールする領域の上下に広げる 1 画面分の余裕。`IntersectionObserver` の `rootMargin` と `scrollMargin` に指定する
+    value: '"100% 0px"'
+    refs:
+      - to: IF-472-35
+        item: constraints[動画と音声の読み込みの時機]
+        type: requires
+        when: 定数 `MEDIA_LOAD_MARGIN` を変える際に、インターフェース定義『文書を描く』の制約「動画と音声の読み込みの時機」の範囲と一致するかを確認する。
+  - name: PENDING_AUTOPLAY_ATTRIBUTE
+    title: 自動再生を待つ状態を表す属性
+    container: src/media/media-load.interact.ts
+    summary: '`autoplay` を取り除いた動画・音声に付け、初めて画面に入った時に取り除く属性。2 つの文を比べる範囲が HTML の文字列から描き直しても残るよう、要素の属性で持つ'
+    value: '"data-autoplay-pending"'
+data_models:
+  - name: ReleasedMedia
+    title: 解放した動画・音声の記録
+    container: src/media/media-load.interact.ts
+    summary: 入れ直した時に戻す値
+    properties:
+      - name: src
+        type: string
+        description: 解放する前の `src` の属性の値
+      - name: time
+        type: number
+        description: 解放する前の再生位置（秒）
+      - name: rate
+        type: number
+        description: 解放する前の再生の速度
+functions:
+  - name: deferMediaLoads
+    title: 動画と音声の読み込みを遅らせる
+    container: src/media/media-load.interact.ts
+    kind: 関数
+    usecase: 画像・動画・音声を配置する
+    scope: internal
+    summary: 文書へ入れる前の本文の、再生バーを持つ動画・音声を `preload="none"` にし、`autoplay` を取り除く
+    description: |-
+      対象は `figure.mdmark-media` の中の `video`・`audio`。2 つの文を比べる範囲の中も含める。
+      `autoplay` を持つ要素は、`autoplay` を取り除いて `PENDING_AUTOPLAY_ATTRIBUTE` を付ける。
+      `src` を含むほかの属性は変えない。
+    side_effects: 要素の属性を書き換える
+    args:
+      - name: root
+        type: ParentNode
+        required: true
+        description: 文書へ入れる前の本文（`template` の中身）
+    returns:
+      type: void
+      description: '-'
+    unit_tests:
+      - name: test_defer_media_loads
+        case: 正常
+        summary: 動画と音声の読み込みと自動再生を止め、ほかの属性を変えない
+        condition: '`template` の中身に、`autoplay muted loop poster` を持つ動画の図・音声の図・2 つの文を比べる範囲の中の動画の図・図の外の `video` を配置して呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 3 つの図の要素が `preload="none"` を持ち `autoplay` を持たない。1 つ目のみが `data-autoplay-pending` を持ち、`src`・`muted`・`loop`・`poster` は変わらない。図の外の `video` は変わらない
+    refs:
+      - to: IF-472-35
+        item: constraints[動画と音声の読み込みの時機]
+        type: requires
+        when: 関数 `deferMediaLoads` を変える際に、インターフェース定義『文書を描く』の制約「動画と音声の読み込みの時機」を守っているかを確認する。
+  - name: attachMediaLoads
+    title: 近づいた時の読み込みと、取り除かれた時の解放を付ける
+    container: src/media/media-load.interact.ts
+    kind: 関数
+    usecase: 画像・動画・音声を配置する
+    scope: internal
+    summary: '`root` の中の再生バーを持つ動画・音声を、近づいた時に読み込み、文書から取り除かれた時に解放する'
+    description: |-
+      対象は `ownedElements` で選ぶ `figure.mdmark-media` の `video`・`audio`。
+
+      監視と記録は、ページで 1 つをモジュールの中に持ち、全ての `mount` で共有する。`destroy` の後も解放を続けるため、返却した関数では記録を消さない。
+
+      | 持つもの | 役割 |
+      | --- | --- |
+      | 近づいたかの `IntersectionObserver` | `rootMargin`・`scrollMargin` に `MEDIA_LOAD_MARGIN` を指定する。最初に付けた時に作る |
+      | 画面に入ったかの `IntersectionObserver` | 余裕を指定しない。`PENDING_AUTOPLAY_ATTRIBUTE` を持つ要素のみを監視する |
+      | 読み込みを始めた要素の `Set` | 文書から取り除かれたかを確認する対象 |
+      | 解放を待つ要素の並び | 1 フレームに 1 個ずつ取り出す |
+      | `ReleasedMedia` の `WeakMap` | 要素ごとの、戻す値 |
+      | `MutationObserver` | 読み込みを始めた要素か、解放を待つ要素がある間のみ、`childList`・`subtree` を監視する |
+    side_effects: 要素の `preload`・`autoplay`・`src` を書き換え、`load()`・`play()` を呼ぶ。読み込みを始めた要素がある間、文書と Shadow Root の子孫の追加・削除を監視する
+    args:
+      - name: options
+        type: '{ root: HTMLElement }'
+        required: true
+        description: 描いた文書の根
+    returns:
+      type: () => void
+      description: まだ近づいていない要素と、まだ画面に入っていない要素の監視を解除する関数
+    process: |-
+      1. 対象の要素を、近づいたかの監視に加える。`PENDING_AUTOPLAY_ATTRIBUTE` を持つ要素は、画面に入ったかの監視にも加える
+      2. 要素が近づいたら、近づいたかの監視から外して読み込みを始める
+         - 読み込みを始めた要素の `Set` に加え、要素の `getRootNode()` と、それが Shadow Root ならホストの `getRootNode()` を文書に届くまで、`MutationObserver` で監視する
+         - `preload` を `metadata` にする
+         - `ReleasedMedia` があり、要素が `src` を持たなければ、`src` を戻す。`loadedmetadata` を受けたら、再生位置と再生の速度を戻し、`ReleasedMedia` を削除する
+         - `ReleasedMedia` があり、要素が `src` を持つ場合（利用側が設定した場合）は、`ReleasedMedia` を削除するのみにする
+      3. `PENDING_AUTOPLAY_ATTRIBUTE` を持つ要素が画面に入ったら、画面に入ったかの監視から外す。手順 2 がまだなら先に実行し、`PENDING_AUTOPLAY_ATTRIBUTE` を取り除いて `autoplay` を付け、`play()` を呼ぶ。`play()` の失敗は無視する（ブラウザが自動再生を許可しない場合と、読み込む前に取り除かれた場合があり、読者は再生バーから再生できるため）
+      4. `MutationObserver` の通知 1 回につき、`Set` の要素の `isConnected` を 1 度ずつ確認し、偽の要素を `Set` から解放を待つ並びへ移す。`src` を持たない要素は、その場で `preload` を `none` にする（順番を待つ間に利用側が設定した `src` を読み込ませないため）
+      5. 解放を待つ並びがある間、`requestAnimationFrame` ごとに先頭から取り出す
+         - `isConnected` が真なら `Set` へ戻し、同じフレームで次を取り出す
+         - 偽なら 1 個を解放し、残りは次のフレームに回す
+      6. 解放は次の順に行う
+         - `src` を持てば、`ReleasedMedia` に `src`・`currentTime`・`playbackRate` を記録する。`loadedmetadata` を待っている `ReleasedMedia` があり、`src` が同じなら、上書きしない（戻す前の再生位置を失わせないため）
+         - `src` と `autoplay` を取り除き、`preload` を `none` にする。`src` を持っていた場合のみ `load()` を呼ぶ
+         - 要素を近づいたかの監視に加える。`PENDING_AUTOPLAY_ATTRIBUTE` を持てば、画面に入ったかの監視にも加える（文書へ戻った時に、手順 2・3 を実行するため）
+      7. `Set` と解放を待つ並びがどちらも空になったら、`MutationObserver` を切る
+    callees:
+      - MOD-928-6#functions[ownedElements]
+    unit_tests:
+      - name: test_attach_media_loads
+        case: 正常
+        summary: 近い動画のみを読み込み、離れた動画と隠れた動画は開くまで読み込まない
+        condition: '画面の高さ 600px で、先頭・上端から 1000px・上端から 5000px・`display: none` の要素の中に、`preload="none"` の動画の図を 1 つずつ配置して付ける。続けて、隠れた要素を表示して画面に入れる'
+        mock: なし（ブラウザ）
+        expected: 付けた後、先頭と 1000px の `preload` が `metadata`、ほかの 2 つが `none`。表示した後、隠れていた動画の `preload` が `metadata`
+      - name: test_attach_media_loads_when_scroll_area
+        case: 正常
+        summary: スクロールする領域の中では、領域の見える範囲から 1 画面分を余裕にする
+        condition: 高さ 300px のスクロールする要素の中の、上端から 500px と 2000px の位置に動画の図を配置して付ける
+        mock: なし（ブラウザ）
+        expected: 500px の `preload` が `metadata`、2000px が `none`
+      - name: test_attach_media_loads_when_autoplay
+        case: 正常
+        summary: 自動再生の動画を、初めて画面に入った時に再生する
+        condition: '`data-autoplay-pending` を持つ動画の図を、画面の下端から 200px 下に配置して付け、画面に入れてから外へ出し、もう一度入れる'
+        mock: '`HTMLMediaElement.prototype.play` を、呼ばれた回数を記録して `NotAllowedError` で失敗する関数に差し替える'
+        expected: 付けた後は `play` が 0 回で `autoplay` を持たない。入れた後は 1 回で、`autoplay` を持ち、`data-autoplay-pending` を持たない。もう一度入れても 1 回のままで、未処理の失敗が無い
+      - name: test_attach_media_loads_when_removed
+        case: 正常
+        summary: 取り除かれた動画と音声を、1 フレームに 1 個ずつ解放する
+        condition: 読み込みを始めた動画・音声 64 個の `root` を、返却した関数を呼ばずに文書から取り除き、フレームを 1 つずつ進める。取り除く前に、文書の別の場所へ要素を 1 つ追加する
+        mock: '`requestAnimationFrame` を、テストが進める関数に差し替える。`isConnected` を、要素ごとに参照された回数を記録するゲッターに差し替える'
+        expected: 追加の通知 1 回で、`isConnected` の参照が要素ごとに 1 回。フレームを 1 つ進めるごとに `src` を持たない要素が 1 個ずつ増え、64 フレームで全てになり、`preload` が `none`、`readyState` が 0
+      - name: test_attach_media_loads_when_moved
+        case: 正常
+        summary: 移動した動画と、順番を待つ間に戻った動画を解放しない
+        condition: 読み込みを始めた動画 2 つのうち、1 つ目を同じ処理の中で別の要素へ移す。2 つ目は取り除き、フレームを進める前に戻す。その後に 2 つ目をもう一度取り除き、フレームを進める
+        mock: '`requestAnimationFrame` を、テストが進める関数に差し替える'
+        expected: 移した後と戻した後は、どちらも `src` を持つ。もう一度取り除いた後は、2 つ目が `src` を持たない
+      - name: test_attach_media_loads_when_reinserted
+        case: 正常
+        summary: 入れ直した動画を、止めたまま同じ再生位置と速度に戻す
+        condition: '`autoplay` で再生した 30 秒の動画を 20 秒・1.5 倍の速度にして取り除き、解放した後に画面の中へ入れ直す。`loadedmetadata` の前にもう一度取り除いて解放し、入れ直す場合も確認する'
+        mock: 動画は手元の応答で返却する
+        expected: どちらも、`src` が元の値、`currentTime` が 20（差が 0.5 以内）、`playbackRate` が 1.5 で、`autoplay` を持たず `paused` が `true`
+      - name: test_attach_media_loads_when_pending_autoplay_reinserted
+        case: 正常
+        summary: 画面に入る前に取り除いた自動再生の動画は、入れ直して画面に入った時に再生する
+        condition: '`data-autoplay-pending` を持つ動画を、画面の外の近い位置で読み込みを始めてから取り除き、解放した後に画面の中へ入れ直す'
+        mock: '`play` を、呼ばれた回数を記録する関数に差し替える'
+        expected: 入れ直す前は 0 回、入れ直した後は 1 回
+      - name: test_attach_media_loads_when_src_missing
+        case: 正常
+        summary: '`src` が無い時に取り除いた動画は、後から設定した `src` を読み込まない'
+        condition: 読み込みを始めた動画の `src` を取り除いてから要素を取り除き、フレームを進める前に別の `src` を設定する。その後にフレームを進め、画面の中へ入れ直す
+        mock: '`requestAnimationFrame` を、テストが進める関数に差し替える'
+        expected: 取り除いた直後の通知の後、`preload` が `none`。入れ直した後、`src` が後から設定した値で、`preload` が `metadata`
+      - name: test_attach_media_loads_when_src_replaced_after_release
+        case: 正常
+        summary: 解放した後に設定された `src` を優先し、再生位置を戻さない
+        condition: 再生位置を 20 秒にした動画を取り除いて解放し、別の `src` を設定してから画面の中へ入れ直す
+        mock: 動画は手元の応答で返却する
+        expected: '`src` が設定した値で、読み込んだ後の `currentTime` が 0'
+      - name: test_attach_media_loads_when_shadow_root
+        case: 正常
+        summary: Shadow Root の中からの除去と、ホストごとの除去で解放する
+        condition: 入れ子の Shadow Root の中に、読み込みを始めた動画を 2 つ配置する。1 つ目は Shadow Root の中から取り除き、2 つ目は外側のホストごと取り除く
+        mock: なし（ブラウザ）
+        expected: どちらも `src` を持たない
+      - name: test_attach_media_loads_when_detached
+        case: 正常
+        summary: 解除の後は近づいても読み込まず、読み込みを始めた動画の解放は続ける
+        condition: 先頭と、上端から 5000px の位置に動画の図を配置して付け、返却した関数を呼ぶ。5000px の動画を画面に入れてから、`root` を取り除く
+        mock: なし（ブラウザ）
+        expected: 5000px の動画の `preload` が `none` のまま。取り除いた後、先頭の動画が `src` を持たない
+    refs:
+      - to: IF-472-35
+        item: constraints[動画と音声の読み込みの時機]
+        type: requires
+        when: 関数 `attachMediaLoads` を変える際に、インターフェース定義『文書を描く』の制約「動画と音声の読み込みの時機」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[取り除いた動画と音声の解放]
+        type: requires
+        when: 関数 `attachMediaLoads` を変える際に、インターフェース定義『文書を描く』の制約「取り除いた動画と音声の解放」を守っているかを確認する。
+      - to: NFR-472-1
+        item: requirements[取り除いた動画と音声を解放する 1 回の処理の時間]
+        type: requires
+        when: 関数 `attachMediaLoads` の解放と確認の回数を変える際に、非機能要件の件数と上限に収まるかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `deferMediaLoads`・`attachMediaLoads`・`ReleasedMedia` | 読み込み・load・preload・lazy・遅延・解放・release・IntersectionObserver・MutationObserver | 右側の目次と差分のミニマップの `IntersectionObserver`、`back-to-top.interact.ts` と `mermaid.ts` の `MutationObserver`、`media-modal.interact.ts` の閉じた時の停止 | 別に新規作成する。候補は、見出しの位置・ボタンの配置・配色の変化を確認する処理で、動画と音声の読み込みを扱わない。`media-modal.interact.ts` は、開いている間のみ要素を持つダイアログを対象にする |
+    | `MEDIA_LOAD_MARGIN` | 余裕・margin・rootMargin | 無し | 新規作成する |
+    | `PENDING_AUTOPLAY_ATTRIBUTE` | autoplay・自動再生 | 再生のボタンの `data-media-autoplay`（`media-modal.part.ts`） | 別に新規作成する。候補は、ダイアログで再生する時の指定を持つ属性で、待っている状態を表さない |
+  型: |-
+    `scrollMargin` は、TypeScript の `IntersectionObserverInit` に無い場合、`IntersectionObserverInit & { scrollMargin?: string }` の型で指定する。
+    持たないブラウザは、知らない指定として無視する。
+  検出できない移動: |-
+    読み込みを始めた後に、別の Shadow Root の中へホストごと移された要素は、その Shadow Root の中からの除去の通知を受け取らない。
+    文書か、監視している Shadow Root で次に子孫が変わった時の確認で解放する。

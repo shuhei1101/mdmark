@@ -434,6 +434,8 @@ items:
   summary: ライブラリ本体 / 画像と動画 / media-resize.interact.ts
 - page: MOD-855-1.ts.yaml
   summary: ライブラリ本体 / 画像と動画 / media-ratio.interact.ts
+- page: MOD-1085-1.ts.yaml
+  summary: ライブラリ本体 / 画像と動画 / media-load.interact.ts
 - page: MOD-843-1.ts.yaml
   summary: ライブラリ本体 / 記法の共通 / document-state.logic.ts
 - page: MOD-915-1.ts.yaml

@@ -25,7 +25,7 @@ functions:
       | `html` | `attachEmbeddedHtml`。さらに `hints` がオンなら `div.mdmark-html` ごとに `attachDiagramTips` |
       | `lightbox` | `attachLightbox` |
       | `gif` | `attachLightbox` の後に `attachGifs`（GIF の包みが拡大のボタンを含むため） |
-      | `media` | `attachMediaModal`（`mediaAutoplay` を指定する） |
+      | `media` | `attachMediaModal`（`mediaAutoplay` を指定する）。`attachMediaResizes` の後に `attachMediaLoads`（入れ物への移動を終えてから、近づいたかの監視を始めるため） |
       | `images` か `media` | `attachMediaRatios` |
       | `media` と `media-resize` | `attachMediaResizes`（`widths` は引数の `mediaWidths`） |
 
@@ -66,6 +66,7 @@ functions:
       - MOD-898-2#functions[wrapTableCodes]
       - MOD-928-5#functions[attachCompare]
       - MOD-928-6#functions[ownedElements]
+      - MOD-1085-1#functions[attachMediaLoads]
     unit_tests:
       - name: test_attach_interactions
         case: 正常
@@ -145,6 +146,18 @@ functions:
         condition: '`<!-- compare -->` の 1 つ目の文に `<!-- code: {"fold": [1]} -->` の 3 行の `yaml` のコードブロックを持つ範囲を描いた要素に、全ての機能がオンで付け、1 行目の開閉のボタンを押す'
         mock: なし
         expected: 1 行目の開閉のボタンが 1 つで、範囲の中の `mdmark-code-meta` が 1 つ。押す前は 2・3 行目が `hidden` を持ち、押した後は `hidden` を持つ行が無い
+      - name: test_attach_interactions_when_media_loads
+        case: 正常
+        summary: 動画と音声がオンなら、近づいた時の読み込みを付ける
+        condition: '`preload="none"` の動画の図を画面の中に描いた要素に、`media` がオンの場合とオフの場合で付ける。オンは、`media-resize` がオンとオフの両方で確認する'
+        mock: なし
+        expected: '`media` がオンなら、どちらも `preload` が `metadata`。オフなら `none` のまま'
+      - name: test_attach_interactions_when_compare_has_media
+        case: 正常
+        summary: 比べる範囲の中の動画を、描き直した後も読み込む
+        condition: 両方の文に `{autoplay}` の動画を持つ 2 つの文を比べる範囲を、`deferMediaLoads` に経由して描いた要素に付け、見せ方を横並びに切り替える
+        mock: なし
+        expected: 切り替えた後に表示している 2 つの動画が、`preload="metadata"` と `autoplay` を持つ
 lead: '描いた文書への記法の操作の付与を受け持ち、描いた文書での読者の操作を追加・変更するときに参照する。'
 tags:
   - name: action:操作

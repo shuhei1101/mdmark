@@ -15749,7 +15749,7 @@ flows:
         item: scenarios[正常シナリオ（近づくか開くまで動画と音声を読み込まない）]
         type: references
         when: フロー「正常系（近づくか開くまで動画と音声を読み込まない）」を変えるときに、シナリオ『画像・動画・音声を配置する』の同じ名前のシナリオの手順と期待値に一致するかを確認する。
-    test: test_normal_when_media_loaded_on_approach
+    test: test_normal_when_media_loaded_on_approach_across_browsers
   - name: 正常系（スクロールする領域の中の動画を近づいた時に読み込む）
     summary: 利用側のスクロールする領域の中に描いた文書で、領域の見える範囲の 1 画面分外にある動画を読み込み、それより遠い動画を読み込まない
     setup:
@@ -15786,6 +15786,7 @@ flows:
         description: 正常系と同じ。画面は 1280x800
       - name: 自動再生の動画を持つ Markdown
         description: 2 つ目の中身に `![自動再生](auto.mp4){autoplay}` を持つタブ、画面の下端から画面の高さの半分ほど下の位置に `![次の自動再生](near.mp4){autoplay}`、画面の高さの 5 倍を超える段落の後ろに `![末尾の自動再生](bottom.mp4){autoplay}` を持つ文書
+        notes: 動画の大きさは 320×180
       - name: Mock
         description: 動画は手元の応答で返却し、応答した URL を記録する。`play` のイベントを動画ごとに数える
     flow: |-
@@ -15855,7 +15856,7 @@ flows:
         item: scenarios[正常シナリオ（本文を作り直した後に前の動画と音声を残さない）]
         type: references
         when: フロー「正常系（片付けずに取り除いた本文の動画と音声を解放する）」を変えるときに、シナリオ『画像・動画・音声を配置する』の「正常シナリオ（本文を作り直した後に前の動画と音声を残さない）」の手順と期待値に一致するかを確認する。
-    test: test_normal_when_media_released_without_destroy
+    test: test_normal_when_media_released_without_destroy_across_browsers
   - name: 正常系（差し替えと片付けで動画を解放する）
     summary: '`update` で差し替えた本文の動画、`destroy` で取り除いた動画、Shadow Root のホストごと取り除いた動画、読み込みの途中で取り除いた動画を解放する'
     setup:
@@ -18217,7 +18218,7 @@ constraints:
     notes: Firefox は、端に近い要素へフォーカスが移ると、端に合わせずに大きくスクロールする。WebKit は、Tab キーで文字の入力欄へ移る場合に `scroll-margin` を適用しないため、CSS の余白のみでは満たせない。余白の指定方法はモジュール構成設計。見出しに `<br>` がある場合に離れるのは、見出しを 1 行にする処理の前に移るため
   - item: 動画と音声の読み込みの時機
     constraint: |-
-      `media` がオンのとき、本文の再生バーを持つ動画・音声（`figure.mdmark-media` の `video`・`audio`）を、文書へ入れる前に `preload="none"` にし、`autoplay` を取り除く。
+      `media` がオンのとき、本文の再生バーを持つ動画・音声（`figure.mdmark-media` の `video`・`audio`）を、文書へ入れる前に `preload="none"` にし、`autoplay` を取り除く（取り除いたものには、初めて画面に入るまで `data-autoplay-pending` を付ける）。
       `src` を含むほかの属性は、`render` の出力のまま変えない（URL にクエリを追加しない）。
 
       | 契機 | 動作 |

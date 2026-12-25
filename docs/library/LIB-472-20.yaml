@@ -35,13 +35,13 @@ upstream: microsoft/playwright
 verification:
   state: 済
   date: '2026-10-13'
-  detail: '`page.route()` で jsDelivr の URL への要求を横取りして手元の `dist/` を返却し、ページの HTML も同じ仕組みで返却して、公開関数と `--mdmark-version` を確認した。Chromium と Firefox で pass。WebKit は OS のライブラリ（libgtk-4 など）が無く起動できず、入れるには sudo が要るため E2E の対象から除外した'
+  detail: '`page.route()` で jsDelivr の URL への要求を横取りして手元の `dist/` を返却し、ページの HTML も同じ仕組みで返却して、公開関数と `--mdmark-version` を確認した。Chromium と Firefox で pass。WebKit は OS のライブラリ（libgtk-4 など）が無く起動できず、入れるには sudo が要るため E2E の対象から除外した。OS のライブラリがある端末では、WebKit 27.2 が起動し、動画と音声の読み込みを確認できた（2026-12-25）'
 license: Apache-2.0（商用利用可）
 docs_url: https://playwright.dev/docs/api/class-page
 install: |-
   ```bash
   npm i -D -E playwright@1.64.0
-  npx playwright install chromium
+  npx playwright install chromium webkit
   ```
 tags:
   - name: tool:playwright
