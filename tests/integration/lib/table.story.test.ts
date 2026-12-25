@@ -79,8 +79,16 @@ const frameColor = (page: Page): Promise<string> => {
     .evaluate((el) => getComputedStyle(el).borderTopColor);
 };
 
+/** preview が列の幅を中身から決めて表に入れるまで待つ（決めた後は、表の右端と行の高さが動かない） */
+const waitForAutoWidths = (page: Page): Promise<void> => {
+  return page
+    .locator(".mdmark-table table[data-auto-width]")
+    .waitFor({ state: "attached" });
+};
+
 /** 表の見えている右端（表と、表を包む要素の右端のうち左のほう）から 10px 内側（右の角の丸みと、右端のセルの文字の間）の x と、表の下端の y を返却する */
-const tableBottom = (page: Page): Promise<{ x: number; y: number }> => {
+const tableBottom = async (page: Page): Promise<{ x: number; y: number }> => {
+  await waitForAutoWidths(page);
   return page.locator(".mdmark-table table").evaluate((el) => {
     const rect = el.getBoundingClientRect();
     const scroller = el.parentElement?.getBoundingClientRect();
@@ -152,6 +160,7 @@ const rightEdgeWidths = async ({
   page: Page;
   rows: string[];
 }): Promise<number[]> => {
+  await waitForAutoWidths(page);
   const widths: number[] = [];
   for (const row of rows) {
     widths.push(await rightEdgeWidth({ page, row }));
@@ -3521,6 +3530,7 @@ const labeledTexts = (
 test("test_print_stacked", async () => {
   // 準備・実行
   const page = await openPrinted({ id: "print-stacked" });
+  await waitForAutoWidths(page);
   // 検証
   await expect
     .poll(async () => (await printedTable(page)).display)
@@ -3592,6 +3602,7 @@ test("test_print_fits", async () => {
 test("test_print_stacked_mixed", async () => {
   // 準備・実行
   const page = await openPrinted({ id: "print-stacked-mixed" });
+  await waitForAutoWidths(page);
   await expect
     .poll(async () => (await printedTable(page)).display)
     .toBe("block");
@@ -3621,6 +3632,7 @@ test("test_print_stacked_mixed", async () => {
 test("test_print_stacked_empty", async () => {
   // 準備・実行
   const page = await openPrinted({ id: "print-stacked-empty" });
+  await waitForAutoWidths(page);
   await expect
     .poll(async () => (await printedTable(page)).display)
     .toBe("block");
