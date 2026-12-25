@@ -251,7 +251,7 @@ test("test_restore_view_focus_when_content", async () => {
   ]);
 });
 
-// 表形式の行とビューの切り替えのボタンへ戻す（正常系）
+// 表形式の行とビューの切り替えのボタンへ戻し、表を表示しなくなったらボードへ移す（正常系）
 test("test_restore_view_focus_when_table", async () => {
   // 準備
   const { captureViewFocus, restoreViewFocus } = await loadFocus();
@@ -278,6 +278,11 @@ test("test_restore_view_focus_when_table", async () => {
     rowOf({ root, key: "c" }),
     switchOf({ root, mode: "table" }),
   ]);
+  // 実行
+  const board = await drawItems({ viewSwitch: false });
+  restoreViewFocus({ root: board, record: defined(records[0]) });
+  // 検証
+  expect(document.activeElement).toBe(find({ root: board, selector: BOARD }));
 });
 
 // 要素の外のフォーカスは移さず、Tab の対象のカードを保つ（正常系）
