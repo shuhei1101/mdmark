@@ -31,10 +31,11 @@ export const paramMarkdown = (target: {
   base: number;
 }): string => wrapDirective({ directive: "param", json: paramText(target) });
 
-/** 要素の中の操作できる部品を、文書の順に返却する */
-export const paramsOf = (root: ParentNode): HTMLElement[] => [
-  ...root.querySelectorAll<HTMLElement>(".mdmark-param"),
-];
+/** 要素の中の操作できる部品を、文書の順に返却する（2 つの文を比べる範囲が隠して持つ、描く前の文の中の部品は除く） */
+export const paramsOf = (root: ParentNode): HTMLElement[] =>
+  [...root.querySelectorAll<HTMLElement>(".mdmark-param")].filter(
+    (param) => param.closest(".mdmark-compare-text[hidden]") === null,
+  );
 
 /** 操作できる部品のタイトル */
 export const paramTitle = (param: HTMLElement): string =>

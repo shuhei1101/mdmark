@@ -134,10 +134,10 @@ test("test_attach_params_when_indexed", async () => {
   ];
   const { root } = createRoot(targets.map(paramMarkdown).join("\n"));
   tagParams({ root });
-  const [first, second] = [
-    valueAt({ list: paramsOf(root), index: 0 }),
-    valueAt({ list: paramsOf(root), index: 1 }),
-  ];
+  const [first, second] = paramsOf(root);
+  if (first === undefined || second === undefined) {
+    throw new Error("操作できる部品が 2 つ無い");
+  }
   first.before(second);
   detachers.push(
     attachParams({
