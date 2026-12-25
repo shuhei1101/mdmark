@@ -260,6 +260,11 @@ classes:
         type: number | undefined
         access: public
         description: 箇所へ移るボタンの中の選んだ文字を出す最大の行数。代入すると `scheduleRender` を呼ぶ
+      - name: startsEditing
+        type: boolean
+        access: private
+        default: 'false'
+        description: 修正のボタンで修正を始めた描画か。`textarea` へフォーカスを移したら `false` に戻す
     methods:
       - name: connectedCallback
         title: ページに入った

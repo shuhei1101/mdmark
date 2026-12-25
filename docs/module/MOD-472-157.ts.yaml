@@ -35,11 +35,6 @@ data_models:
         type: '(record: CommentFocusRecord) => void'
         description: 記録に対応するマーカーかブロックへフォーカスを戻す
 constants:
-  - name: COMMENT_BLOCKS
-    title: コメントを付けられるブロック
-    container: src/comments/index.ts
-    summary: 選んだ文字の開始と終了が同じ 1 つに入っていればボタンを出すブロック
-    value: '"p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote"'
   - name: COMMENT_EXCLUDED
     title: コメントを付けない場所
     container: src/comments/index.ts

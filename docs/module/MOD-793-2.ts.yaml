@@ -86,7 +86,7 @@ functions:
       description: 受け取りを解除し、編集中のセルを取り消す関数。押した操作の確定を待っている編集は、取り消さずに `settle` で確定する
     side_effects: '`wrapper` に `click`・`keydown`・`focusout` を、行を押せない表と、付けた時点で行が無い表では `document` にも `keydown` を、どの表でも `document` に `blur`（キャプチャ）を付け（どれも戻り値の関数で解除する）、編集中のみ `window` で押下を受け、行の `tabindex` とセルの中身を書き換える'
     process: |-
-      0. 編集中のセルを通知せずに記録した中身へ戻す関数を、`wrapper` をキーにした公開しない `WeakMap` に記録し（`cancelTableEdit` が使用する）、戻り値の関数で削除する。`handlers` の関数は呼ぶたびに呼ぶ側の今の行を参照するものを指定する（本文の行を置き換えても付け直さないため）
+      0. 編集中のセルを通知せずに記録した中身へ戻す関数・編集中のセルの場所を返却する関数・指定した場所の編集を始める関数を、`wrapper` をキーにした公開しない `WeakMap` に記録し（`cancelTableEdit`・`editedCellIn`・`resumeCellEdit` が使用する）、戻り値の関数で削除する。`handlers` の関数は呼ぶたびに呼ぶ側の今の行を参照するものを指定する（本文の行を置き換えても付け直さないため）
       0-2. `document` の `blur`（キャプチャ）を受けるたびに、`relatedTarget`（フォーカスが移る先の要素）を公開しない変数 1 つに記録し、`setTimeout` の次のタスクで削除する（`focusTargetIn` が使用する）。記録は表ごとでなくページで 1 つにする（別の表へ移る場合も、移る先の表が参照するため）
       1. 表示している本文の行（`hidden` と `mdmark-table-empty` を除く）の最初の行を `tabindex="0"`、ほかを `-1` にする。並べ替え・絞り込みで `tabindex="0"` の行が隠れたら、表示している最初の行へ移す（`tbody` の `MutationObserver`）。表示している行からは class `is-page-hidden` の行（今のページの外の行）も除き、`MutationObserver` は `hidden` と `class` の変化を受ける。行を押せない表では、行に `tabindex` を付けず、付けた時点と `MutationObserver` の両方で `keepFocusCell` を呼ぶ
       2. `click` は、押した要素が表の中の `button`・`input`・`a`・`select`・`textarea` の中なら何もしない。`mdmark-cell-editable` のセルなら編集を始め、それ以外の本文の行のセルならその行を `tabindex="0"` にして `onRowClick(data-key)` を呼ぶ（行を押せない表では、編集中のセルを確定するのみ）。`行追加` のボタンなら、`addInput` があれば `addInput.fields()` を呼んで欄の列を記録し、表の下に `renderAddInput` の入力行を開いて行のキーの入力欄へフォーカスを移し、無ければ `onRowAdd()` を呼ぶ

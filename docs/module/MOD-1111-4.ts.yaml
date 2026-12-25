@@ -99,7 +99,7 @@ functions:
     process: |-
       1. `table` の記録と今の表があれば、`restoreTableFocus` を呼ぶ（表の中の要素がフォーカスを持たない場合も、Tab の対象の行を戻す）
       2. `stop` と同じキーのカード、無ければ先頭のカードのみを `tabindex="0"` にする
-      3. `place` が無いか `table` なら終える
+      3. `place` が無いか、`table` で、手順 1 で表の中の要素へ移せていれば終える（ビューの切り替えのボタンが無くなり、表を表示しなくなった場合は続ける）
       4. `card` は、`nearestKeys` に `key`・`order`・今のカードのキーを指定した結果と先頭のカードを順に並べる。`content` があれば、最初の候補のカードの中の `contentIn` の要素を先頭に加える。`control` は `selector` の要素を候補にする
       5. ボードを最後の候補にして `focusFirst` を呼ぶ（`focusFirst` は表示していないビューの要素を飛ばす）。どの候補にも移せなければ、表示している表の `.mdmark-table-scroll` を指定して `focusTableScroller` を呼ぶ（`tabindex` を持たない要素のため、`focusFirst` では移せない）。カードかカードの中の要素へ移したら、そのカードのみを `tabindex="0"` にする
     callees:
@@ -123,10 +123,10 @@ functions:
         expected: 順に、`b` の `削除`・`c` の `削除`・`b` のカードがフォーカスを持つ
       - name: test_restore_view_focus_when_table
         case: 正常
-        summary: 表形式の行とビューの切り替えのボタンへ戻す
-        condition: 表形式の 2 行目と、表形式へ切り替えるボタンをそれぞれ記録し、2 行目の項目を除いた項目に描き直して表形式を出してから呼ぶ
+        summary: 表形式の行とビューの切り替えのボタンへ戻し、表を表示しなくなったらボードへ移す
+        condition: 表形式の 2 行目と、表形式へ切り替えるボタンをそれぞれ記録し、2 行目の項目を除いた項目に描き直して表形式を出してから呼ぶ。続けて、2 行目の記録で、切り替えのボタンを出さずにボードを表示する指定に描き直して呼ぶ
         mock: なし（ブラウザ）
-        expected: 順に、次の行・同じ切り替えのボタンがフォーカスを持つ
+        expected: 順に、次の行・同じ切り替えのボタン・ボードがフォーカスを持つ
       - name: test_restore_view_focus_when_no_place
         case: 正常
         summary: 要素の外のフォーカスは移さず、Tab の対象のカードを保つ
