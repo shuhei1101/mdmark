@@ -1,4 +1,4 @@
-import { afterEach, expect, inject, test, vi } from "vitest";
+import { afterEach, expect, inject, onTestFinished, test, vi } from "vitest";
 import { cdp, page, userEvent } from "vitest/browser";
 import type { MdmarkCommentStore } from "../../../src/comments/spec.ts";
 import type * as IndexModule from "../../../src/index.ts";
@@ -19219,6 +19219,464 @@ test("test_normal_when_media_src_replaced", async () => {
   // 検証
   expect(await source.responded()).toEqual(["first.webm?v=1", "last.webm?v=1"]);
 });
+
+/** 動画と音声の `play` のイベントを、ファイル名ごとに数える。`play` を呼んだファイル名も記録する */
+const recordPlays = () => {
+  const events: string[] = [];
+  const calls: string[] = [];
+  /** 動画か音声のファイル名（解放した後は空） */
+  const fileOf = (media: HTMLMediaElement): string =>
+    media.getAttribute("src")?.split("/").at(-1) ?? "";
+  const originalPlay: unknown = Reflect.get(HTMLMediaElement.prototype, "play");
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    calls.push(fileOf(this));
+    const result: unknown =
+      typeof originalPlay === "function"
+        ? Reflect.apply(originalPlay, this, [])
+        : undefined;
+    return result instanceof Promise
+      ? result.then(() => undefined)
+      : Promise.resolve();
+  });
+  // `play` のイベントは親へ伝わらないため、文書でキャプチャーの段階に受ける
+  const controller = new AbortController();
+  document.addEventListener(
+    "play",
+    ({ target }) => {
+      if (target instanceof HTMLMediaElement) {
+        events.push(fileOf(target));
+      }
+    },
+    { capture: true, signal: controller.signal },
+  );
+  onTestFinished(() => {
+    controller.abort();
+  });
+  return { events, calls };
+};
+
+/** 動画か音声が再生を始めるまで待つ */
+const waitMediaPlaying = (media: HTMLMediaElement): Promise<void> =>
+  vi.waitFor(
+    () => {
+      expect(media.paused).toBe(false);
+    },
+    { timeout: MEDIA_WAIT_MS },
+  );
+
+/** 関数を呼んだ回数が `count` になるまで待つ */
+const waitAsked = ({
+  asked,
+  count,
+}: {
+  asked: () => boolean;
+  count: number;
+}): Promise<void> =>
+  vi.waitFor(
+    () => {
+      expect(asked).toHaveBeenCalledTimes(count);
+    },
+    { timeout: MEDIA_WAIT_MS },
+  );
+
+// `mediaAutoplay` の戻り値が `false` の間に画面に入った自動再生の動画を、戻り値が変わった後も止めたままにする（正常系（再生を始めない指定で自動再生の動画を画面に入れる））
+test("test_normal_when_body_autoplay_off_across_browsers", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const plays = recordPlays();
+  const el = createElement();
+  const spacer = createElement();
+  let allow = false;
+  const mediaAutoplay = vi.fn(() => allow);
+  await mountTracked({
+    el,
+    opts: {
+      markdown: [
+        MEDIA_TALL_PARAGRAPHS,
+        `![止める動画](${source.url("long-stop.webm")}){autoplay}`,
+        MEDIA_TALL_PARAGRAPHS,
+        `![始める動画](${source.url("long-start.webm")}){autoplay}`,
+      ].join("\n\n"),
+      mediaAutoplay,
+    },
+  });
+  const stop = mediaNamed({ el, file: "long-stop.webm" });
+  const start = mediaNamed({ el, file: "long-start.webm" });
+  /** 指定を 1 回のみ呼び、読み込んだ動画を止めたままにしていることを確認する */
+  const expectStopped = async (): Promise<void> => {
+    await waitMediaLoaded([stop]);
+    await settleMedia();
+    expect(stop.paused).toBe(true);
+    expect(plays.events).toEqual([]);
+    expect(mediaAutoplay).toHaveBeenCalledTimes(1);
+  };
+  // 検証: 描いた直後は呼ばない
+  await settleMedia();
+  expect(mediaAutoplay).not.toHaveBeenCalled();
+  // 実行・検証: 画面に入れる
+  scrollToMedia(stop);
+  await expectStopped();
+  expect(plays.calls).toEqual([]);
+  expect(stop.hasAttribute("autoplay")).toBe(false);
+  expect(stop.hasAttribute("data-autoplay-pending")).toBe(false);
+  expect(stop.hasAttribute("controls")).toBe(true);
+  // 実行・検証: 始める指定に変え、先頭へ戻ってもう一度画面に入れる
+  allow = true;
+  window.scrollTo(0, 0);
+  await settleMedia();
+  scrollToMedia(stop);
+  await expectStopped();
+  // 実行・検証: 取り除いて解放した後に入れ直し、画面に入れる
+  el.remove();
+  await waitMediaReleased([stop]);
+  spacer.before(el);
+  scrollToMedia(stop);
+  await expectStopped();
+  // 実行・検証: 読者の操作と同じく再生する
+  await stop.play();
+  expect(stop.paused).toBe(false);
+  // 実行・検証: まだ画面に入っていない動画を画面に入れる
+  scrollToMedia(start);
+  await waitMediaPlaying(start);
+  expect(start.hasAttribute("autoplay")).toBe(true);
+  expect(mediaAutoplay).toHaveBeenCalledTimes(2);
+}, 60_000);
+
+// `update` で描き直した自動再生の動画ごとに `mediaAutoplay` をもう一度呼び、その時点の戻り値に従う（正常系（再生を始めない指定で止めた動画を描き直す））
+test("test_normal_when_body_autoplay_redrawn_across_browsers", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const plays = recordPlays();
+  const el = createElement();
+  const markdown = `![自動再生](${source.url("long-auto.webm")}){autoplay}`;
+  let allow = false;
+  const mediaAutoplay = vi.fn(() => allow);
+  const handle = await mountTracked({ el, opts: { markdown, mediaAutoplay } });
+  await waitAsked({ asked: mediaAutoplay, count: 1 });
+  const first = mediaNamed({ el, file: "long-auto.webm" });
+  // 実行
+  handle.update({ markdown });
+  // 検証
+  await waitAsked({ asked: mediaAutoplay, count: 2 });
+  const second = mediaNamed({ el, file: "long-auto.webm" });
+  expect(second).not.toBe(first);
+  await waitMediaLoaded([second]);
+  await settleMedia();
+  expect(second.paused).toBe(true);
+  expect(plays.events).toEqual([]);
+  expect(mediaAutoplay).toHaveBeenCalledTimes(2);
+  // 実行
+  allow = true;
+  handle.update({ markdown });
+  // 検証
+  await waitMediaPlaying(mediaNamed({ el, file: "long-auto.webm" }));
+  expect(mediaAutoplay).toHaveBeenCalledTimes(3);
+}, 60_000);
+
+// 同じページの 2 つの `mount` の動画に、それぞれの `mediaAutoplay` を適用し、`destroy` で解放した動画にも同じ関数を適用する（正常系（指定の異なる 2 つの mount の自動再生の動画））
+test("test_normal_when_body_autoplay_differs_by_mount_across_browsers", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const plays = recordPlays();
+  const row = createElement();
+  row.style.display = "flex";
+  const stopped = createElement();
+  const started = createElement();
+  for (const el of [stopped, started]) {
+    el.style.width = "600px";
+    row.append(el);
+  }
+  const refuse = vi.fn(() => false);
+  const accept = vi.fn(() => true);
+  // 実行
+  const handle = await mountTracked({
+    el: stopped,
+    opts: {
+      markdown: [
+        `![A の先頭](${source.url("long-a.webm")}){autoplay}`,
+        '<!-- html -->\n\n```html\n<div style="height: 900px"></div>\n```\n\n<!-- /html -->',
+        `![A の次](${source.url("long-near.webm")}){autoplay}`,
+      ].join("\n\n"),
+      mediaAutoplay: refuse,
+    },
+  });
+  await mountTracked({
+    el: started,
+    opts: {
+      markdown: `![B の先頭](${source.url("long-b.webm")}){autoplay}`,
+      mediaAutoplay: accept,
+    },
+  });
+  const a = mediaNamed({ el: stopped, file: "long-a.webm" });
+  const near = mediaNamed({ el: stopped, file: "long-near.webm" });
+  const b = mediaNamed({ el: started, file: "long-b.webm" });
+  // 検証: 準備した位置が、画面の外で、1 画面分の範囲の中にある
+  await waitMediaLoaded([a, near, b]);
+  expect(near.getBoundingClientRect().top).toBeGreaterThan(800);
+  expect(near.getBoundingClientRect().top).toBeLessThan(1_600);
+  // 検証
+  await waitMediaPlaying(b);
+  await settleMedia();
+  expect(a.paused).toBe(true);
+  expect(refuse).toHaveBeenCalledTimes(1);
+  expect(accept).toHaveBeenCalledTimes(1);
+  // 実行: 片付けて解放した後に、画面に入っていなかった動画を画面の中へ入れ直す
+  const figure = near.closest("figure");
+  handle.destroy();
+  await waitMediaReleased([a, near]);
+  if (figure === null) {
+    throw new Error("動画の図が無い");
+  }
+  stopped.append(figure);
+  // 検証
+  await waitMediaLoaded([near]);
+  await waitAsked({ asked: refuse, count: 2 });
+  await settleMedia();
+  expect(near.paused).toBe(true);
+  expect(refuse).toHaveBeenCalledTimes(2);
+  expect(accept).toHaveBeenCalledTimes(1);
+  expect(plays.events).toEqual(["long-b.webm"]);
+}, 60_000);
+
+// 自動再生の動画が画面に入った時に `mediaAutoplay` が例外を投げると、止めたままにして console.error に出し、ほかの動画の処理を続ける（異常系（本文の自動再生で再生の開始の指定が例外を投げる））
+test("test_error_when_body_autoplay_throws_across_browsers", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const plays = recordPlays();
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  const uncaught: unknown[] = [];
+  const onError = (event: ErrorEvent): void => {
+    uncaught.push(event.error);
+  };
+  window.addEventListener("error", onError);
+  onTestFinished(() => {
+    window.removeEventListener("error", onError);
+  });
+  const error = new Error("boom");
+  const mediaAutoplay = vi
+    .fn(() => true)
+    .mockImplementationOnce(() => {
+      throw error;
+    });
+  const el = createElement();
+  // 実行
+  await mountTracked({
+    el,
+    opts: {
+      markdown: [
+        `![1 つ目](${source.url("long-one.webm")}){autoplay}`,
+        `![2 つ目](${source.url("long-two.webm")}){autoplay}`,
+      ].join("\n\n"),
+      mediaAutoplay,
+    },
+  });
+  // 検証
+  const list = [
+    mediaNamed({ el, file: "long-one.webm" }),
+    mediaNamed({ el, file: "long-two.webm" }),
+  ];
+  await waitMediaLoaded(list);
+  await vi.waitFor(
+    () => {
+      expect(list.filter((media) => !media.paused)).toHaveLength(1);
+    },
+    { timeout: MEDIA_WAIT_MS },
+  );
+  await settleMedia();
+  const paused = list.filter((media) => media.paused);
+  expect(paused).toHaveLength(1);
+  expect(paused[0]?.hasAttribute("autoplay")).toBe(false);
+  expect(plays.events).toHaveLength(1);
+  expect(paused[0]?.getAttribute("src")).not.toContain(plays.events[0]);
+  expect(spy).toHaveBeenCalledTimes(1);
+  expect(loggedText(spy)).toContain("mediaAutoplay");
+  expect(spy.mock.calls.flat()).toContain(error);
+  expect(uncaught).toEqual([]);
+}, 60_000);
+
+/** 自動再生の動画・再生のボタン・画像・`ts` のコードブロックの Markdown */
+const operatedMarkdown = (
+  source: ReturnType<typeof createMediaSource>,
+): string =>
+  [
+    `![自動再生](${source.url("long-auto.webm")}){autoplay}`,
+    `![操作の様子](${source.url("long-demo.webm")}){modal}`,
+    `![グラフ](${MEDIA_SAMPLE_URL("small.png")})`,
+    "```ts\nconst a = 1;\n```",
+  ].join("\n\n");
+
+/** 文字を記録して 50 ミリ秒後に解決する `writeText` に差し替える。すぐに解決すると、2 つ目の処理の前にボタンが差し替わり、二重の書き込みを検出できない */
+const stubSlowClipboard = () => {
+  const writeText = vi.fn<(text: string) => Promise<void>>(
+    () =>
+      new Promise((resolve) => {
+        setTimeout(resolve, 50);
+      }),
+  );
+  stubClipboard(writeText);
+  return writeText;
+};
+
+/** `scope` の中の再生のボタン・画像・コピーのボタンを順に 1 回ずつ操作し、開くダイアログが 1 つで、書き込みが 1 回であることを確認する */
+const expectOperatedOnce = async ({
+  scope,
+  mediaAutoplay,
+  asked,
+}: {
+  scope: Element;
+  mediaAutoplay: () => boolean;
+  /** 再生のボタンを押した後の、`mediaAutoplay` を呼んだ回数 */
+  asked: number;
+}): Promise<void> => {
+  const writeText = stubSlowClipboard();
+  /** ボタンを押して開いたダイアログを確認し、Esc で閉じて、フォーカスがボタンへ戻ることを確認する */
+  const expectOneDialog = async ({
+    selector,
+    verify,
+  }: {
+    selector: string;
+    verify: (dialog: Element) => Promise<void> | void;
+  }): Promise<void> => {
+    const opener = find({ type: HTMLButtonElement, el: scope, selector });
+    await userEvent.click(opener);
+    const dialogs = document.querySelectorAll("dialog[open]");
+    expect(dialogs).toHaveLength(1);
+    await verify(defined(dialogs[0]));
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => {
+      expect(document.querySelector("dialog[open]")).toBeNull();
+    });
+    expect(document.activeElement).toBe(opener);
+  };
+  await expectOneDialog({
+    selector: "button.mdmark-media-open",
+    verify: async (dialog) => {
+      const demo = mediaNamed({ el: dialog, file: "long-demo.webm" });
+      await settleMedia();
+      expect(demo.hasAttribute("autoplay")).toBe(false);
+      expect(demo.paused).toBe(true);
+    },
+  });
+  expect(mediaAutoplay).toHaveBeenCalledTimes(asked);
+  await expectOneDialog({
+    selector: "button.mdmark-image-open",
+    verify: async (dialog) => {
+      const image = find({
+        type: HTMLImageElement,
+        el: dialog,
+        selector: "img",
+      });
+      expect(image.src).toBe(MEDIA_SAMPLE_URL("small.png"));
+      await waitImageLoaded(image);
+      expect(image.checkVisibility()).toBe(true);
+    },
+  });
+  await userEvent.click(
+    find({
+      type: HTMLElement,
+      el: scope,
+      selector: "button.mdmark-code-copy",
+    }),
+  );
+  await settleMedia();
+  expect(writeText).toHaveBeenCalledTimes(1);
+  expect(firstCopiedText(writeText).trimEnd()).toBe("const a = 1;");
+};
+
+// 言語 markdown のコードブロックの描いた結果の中でも `mediaAutoplay` を適用し、1 回の操作を 1 回のみ処理する（正常系（描いた結果の中の動画・画像・コピーのボタンを操作する））
+test("test_normal_when_media_operated_in_preview_across_browsers", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const plays = recordPlays();
+  const mediaAutoplay = vi.fn(() => false);
+  const el = createElement();
+  await mountTracked({
+    el,
+    opts: {
+      markdown: `\`\`\`\`markdown\n${operatedMarkdown(source)}\n\`\`\`\`\n`,
+      mediaAutoplay,
+    },
+  });
+  const preview = find({ type: Element, el, selector: ".mdmark-code-preview" });
+  // 検証: 自動再生の動画を止めたまま読み込む
+  const auto = mediaNamed({ el: preview, file: "long-auto.webm" });
+  await waitMediaLoaded([auto]);
+  await waitAsked({ asked: mediaAutoplay, count: 1 });
+  await settleMedia();
+  expect(auto.paused).toBe(true);
+  expect(plays.events).toEqual([]);
+  // 実行・検証: 再生のボタン・画像・コピーのボタンを押す
+  await expectOperatedOnce({ scope: preview, mediaAutoplay, asked: 2 });
+  expect(plays.events).toEqual([]);
+}, 60_000);
+
+// 左右に並べる差分の本文にも `mediaAutoplay` を適用し、1 回の操作を 1 回のみ処理する（正常系（左右に並べる差分の中の動画・画像・コピーのボタンを操作する））
+test("test_normal_when_media_operated_in_side_by_side_across_browsers", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const plays = recordPlays();
+  const mediaAutoplay = vi.fn(() => false);
+  const el = createElement();
+  el.style.width = "1280px";
+  const contents = {
+    r1: `文書を描きます。\n\n${operatedMarkdown(source)}`,
+    r2: `差分を描きます。\n\n${operatedMarkdown(source)}`,
+  };
+  await mountTracked({
+    el,
+    opts: {
+      markdown: contents.r2,
+      docId: "guide",
+      diffSource: createBlocksSource({ contents }),
+      diffMode: "side-by-side",
+      diffControls: false,
+      mediaAutoplay,
+    },
+  });
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-diff-pair")).not.toBeNull();
+  });
+  const [before, after] = itemsOf({
+    list: [...el.querySelectorAll("section.mdmark-diff-pair-col")],
+    count: 2,
+  });
+  // 検証: 前の列と後の列の自動再生の動画を止めたまま読み込む
+  const autos = [before, after].map((column) =>
+    mediaNamed({ el: column, file: "long-auto.webm" }),
+  );
+  await waitMediaLoaded(autos);
+  await waitAsked({ asked: mediaAutoplay, count: 2 });
+  await settleMedia();
+  expect(autos.map((media) => media.paused)).toEqual([true, true]);
+  expect(mediaAutoplay).toHaveBeenCalledTimes(2);
+  // 実行・検証: 後の列の再生のボタン・画像・コピーのボタンを押す
+  await expectOperatedOnce({ scope: after, mediaAutoplay, asked: 3 });
+  // 実行: 幅を狭くし、狭い幅の並びの動画を画面に入れる
+  el.style.width = "600px";
+  const stacked = mediaNamed({
+    el: find({ type: Element, el, selector: ".mdmark-diff-pair-stacked" }),
+    file: "long-auto.webm",
+  });
+  await vi.waitFor(() => {
+    expect(stacked.checkVisibility()).toBe(true);
+  });
+  scrollToMedia(stacked);
+  // 検証
+  await waitAsked({ asked: mediaAutoplay, count: 4 });
+  await waitMediaLoaded([stacked]);
+  await settleMedia();
+  expect(stacked.paused).toBe(true);
+  expect(mediaAutoplay).toHaveBeenCalledTimes(4);
+  expect(plays.events).toEqual([]);
+}, 60_000);
 
 /** 列名と 3 行の表を、`<!-- table: {"kind": "data"} -->` で囲んだ Markdown にする */
 const dataTableMarkdown = (columns: string[]): string => {
