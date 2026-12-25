@@ -16066,7 +16066,7 @@ flows:
         item: scenarios[正常シナリオ（利用側が自動再生を始めない指定をした）]
         type: references
         when: フロー「正常系（再生を始めない指定で自動再生の動画を画面に入れる）」を変えるときに、シナリオ『画像・動画・音声を配置する』の「正常シナリオ（利用側が自動再生を始めない指定をした）」の手順と期待値に一致するかを確認する。
-    test: test_normal_when_body_autoplay_off
+    test: test_normal_when_body_autoplay_off_across_browsers
   - name: 正常系（再生を始めない指定で止めた動画を描き直す）
     summary: '`update` で描き直した `autoplay` の動画ごとに `mediaAutoplay` をもう一度呼び、その時点の戻り値に従う'
     setup:
@@ -16104,7 +16104,7 @@ flows:
     expected:
       - 1 回目の `update` の後、描き直した動画の `readyState` が 1 以上で `paused` が `true`。`play` のイベントの数が 0 で、`mediaAutoplay` を呼んだ回数が 2
       - '`allow` を `true` にした後の `update` の後、描き直した動画の `paused` が `false` で、`mediaAutoplay` を呼んだ回数が 3'
-    test: test_normal_when_body_autoplay_redrawn
+    test: test_normal_when_body_autoplay_redrawn_across_browsers
   - name: 正常系（指定の異なる 2 つの mount の自動再生の動画）
     summary: 同じページの 2 つの `mount` の動画に、それぞれの `mediaAutoplay` を適用し、`destroy` で解放した動画にも同じ関数を適用する
     setup:
@@ -16148,7 +16148,7 @@ flows:
       - 描いた後、`a.mp4` の `readyState` が 1 以上で `paused` が `true`、`b.mp4` の `paused` が `false`。`mediaAutoplay` を呼んだ回数は、要素 A と要素 B の関数がどちらも 1
       - '`near.mp4` を入れ直した後、`near.mp4` の `readyState` が 1 以上で `paused` が `true`。要素 A の関数を呼んだ回数が 2、要素 B の関数を呼んだ回数が 1 のまま'
       - '`a.mp4` と `near.mp4` の `play` のイベントの数が 0'
-    test: test_normal_when_body_autoplay_differs_by_mount
+    test: test_normal_when_body_autoplay_differs_by_mount_across_browsers
   - name: 異常系（本文の自動再生で再生の開始の指定が例外を投げる）
     summary: '`autoplay` の動画が画面に入った時に `mediaAutoplay` が例外を投げた場合は、動画を止めたままにして `console.error` に出し、ほかの動画の処理を続ける'
     setup:
@@ -16182,7 +16182,7 @@ flows:
       - 2 つの動画の `readyState` が 1 以上で、1 つは `autoplay` を持たず `paused` が `true` で `play` のイベントが無く、もう 1 つは `paused` が `false`
       - '`console.error` が 1 回呼ばれ、引数に `mediaAutoplay` と元のエラーを含む'
       - '`window` の `error` イベントが出ない'
-    test: test_error_when_body_autoplay_throws
+    test: test_error_when_body_autoplay_throws_across_browsers
   - name: 正常系（描いた結果の中の動画・画像・コピーのボタンを操作する）
     summary: 言語 markdown のコードブロックの描いた結果の中でも `mediaAutoplay` を適用し、1 回の操作を 1 回のみ処理する
     setup:
@@ -16230,7 +16230,7 @@ flows:
         item: scenarios[正常シナリオ（描いた結果の中の動画と画像）]
         type: references
         when: フロー「正常系（描いた結果の中の動画・画像・コピーのボタンを操作する）」を変えるときに、シナリオ『markdownのコードブロックを描いた結果と見比べる』の「正常シナリオ（描いた結果の中の動画と画像）」の手順と期待値に一致するかを確認する。
-    test: test_normal_when_media_operated_in_preview
+    test: test_normal_when_media_operated_in_preview_across_browsers
   - name: 正常系（左右に並べる差分の中の動画・画像・コピーのボタンを操作する）
     summary: 左右に並べる差分の本文にも `mediaAutoplay` を適用し、1 回の操作を 1 回のみ処理する
     setup:
@@ -16284,7 +16284,7 @@ flows:
         item: scenarios[正常シナリオ（左右に並べた本文の中の動画と画像）]
         type: references
         when: フロー「正常系（左右に並べる差分の中の動画・画像・コピーのボタンを操作する）」を変えるときに、シナリオ『文書の差分を確認する』の「正常シナリオ（左右に並べた本文の中の動画と画像）」の手順と期待値に一致するかを確認する。
-    test: test_normal_when_media_operated_in_side_by_side
+    test: test_normal_when_media_operated_in_side_by_side_across_browsers
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
