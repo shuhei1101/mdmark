@@ -1,0 +1,4 @@
+scope_out:
+  - item: 全てのストーリーの共通の待ち（openStory）への、列の幅の確定の待ちの追加
+    reason: 属性 data-auto-width の付かない表を含むストーリーが 9 件あり、時間切れになるため対応しない
+    plan: none
