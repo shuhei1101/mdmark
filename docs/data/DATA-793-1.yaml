@@ -31,7 +31,7 @@ fields:
   - key: columns[].hidden
     title: 最初から隠す
     type: bool
-    description: 描いた直後に列を隠す。`columns` の機能（列の表示・非表示）が付く。`state` を指定せずに描き直す場合は、描いていた表に無かった列にのみ適用し、描いていた表にあった列は今の表示を保つ。描いた後に列の表示を変える場合は `state.hidden` を指定する
+    description: 描いた直後に列を隠す。`columns` の機能（列の表示・非表示）が付く。`state` を指定しない最初の描画で `features.columns` の `enabled` が `false` の場合は、機能が付かず、列も隠さない。`state` を指定せずに描き直す場合は、描いていた表に無かった列にのみ適用し、描いていた表にあった列は今の表示を保つ。描いた後に列の表示を変える場合は `state.hidden` を指定する
     example: 'true'
   - key: columns[].filter
     title: 絞り込み

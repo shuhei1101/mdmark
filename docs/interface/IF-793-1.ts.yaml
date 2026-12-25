@@ -2167,7 +2167,7 @@ flows:
         T-->>A: mdmark-table-state（hidden: 空）
         A->>T: 全ての要素に同じ rows を 2 回続けて代入し直す
         T->>A: 目のアイコンを持つ 4 列の表
-        A->>T: 1 つ目の要素に features・pageSize・columns・読み取った state を順に代入する
+        A->>T: 1 つ目の要素に features・pageSize・columns・読み取った state・sort のみの state を順に代入する
         T->>A: 目のアイコンを持つ 4 列の表
         A->>T: 1 つ目の要素をページから取り除き、ページへ戻す
         T->>A: 目のアイコンを持つ 4 列の表
@@ -2181,7 +2181,7 @@ flows:
     expected:
       - 描いた直後、どの要素も見出しとセルがタイトル・状態・担当の 3 列で、テーブル設定の目のアイコン（`button.mdmark-table-settings-eye`）が 4 個
       - '`rows` の 1 回目の代入の後も 2 回目の代入の後も、どの要素も見出しとセルが 4 列、目のアイコンが 4 個で、`state` を読み取った値の `hidden` が `[]`'
-      - '1 つ目の要素は、`features` の `{ "count": {} }`、`pageSize` の `3`、`hidden` を持たない同じ 4 列の `columns`、読み取った `state` のそれぞれを代入した後と、ページへ戻した後のどの時点でも、見出しとセルが 4 列で目のアイコンが 4 個'
+      - '1 つ目の要素は、`features` の `{ "count": {} }`、`pageSize` の `3`、`hidden` を持たない同じ 4 列の `columns`、読み取った `state`、`state` の `{ sort: { key: "updated", direction: "desc" } }` のそれぞれを代入した後と、ページへ戻した後のどの時点でも、見出しとセルが 4 列で目のアイコンが 4 個'
       - 2 つ目の要素は、`hidden` を持たない `columns` を代入した後も、見出しとセルが 4 列で目のアイコンが 4 個
       - 代入とページへ戻す操作では `mdmark-table-state` は届かない
       - 最後に担当を隠すと、どの要素も担当の列が隠れ、`mdmark-table-state` が 1 回ずつ届いて `detail.hidden` が `["owner"]`
@@ -2199,7 +2199,7 @@ flows:
       - name: 列の定義と行のデータ
         description: 正常系の 4 列と 5 行。`hidden` を持つ列は無い
       - name: 要素ごとの指定
-        description: '1 つ目の要素は `features` を `{ "columns": {} }` にする。2 つ目の要素に `state` の `{ hidden: [] }`、3 つ目の要素に `{ hidden: ["title"] }`、4 つ目の要素に `{ hidden: ["updated"] }` を代入する'
+        description: '1 つ目の要素は `features` を `{ "columns": {} }` にする。2 つ目の要素に `state` の `{ hidden: [] }`、3 つ目の要素に `{ hidden: ["title"] }`、4 つ目の要素に `{ hidden: ["updated"] }` を代入する。2 つ目〜4 つ目の要素に `features` は指定しない'
         notes: '`title` は先頭の列のため隠れない'
       - name: 誤りのある `rows`
         description: 同じ行のキーを 2 行に持つ行のデータ
@@ -2764,12 +2764,12 @@ constraints:
 
       - `features.columns` を指定し、`enabled` が `false` でない
       - `columns[].hidden` が `true` の列を持ち、`features.columns` の `enabled` が `false` でない
-      - 代入した `state` か、描き直す前の表から引き継いだ状態により、1 列以上を隠す（先頭の列のキーと無い列のキーは数えない）
+      - 代入した `state` か、描き直す前の表から引き継いだ状態（描き直しで加わった `columns[].hidden` の列を含む）により、1 列以上を隠す（先頭の列のキーと無い列のキーは数えない）
       - 描き直す前の表が、隠した列があることにより `columns` の機能を付けた表である
 
-      隠した列があることにより付けた表は、描いた時点で 1 列以上を隠し、`columns` の機能を持つ表と、その表から続けて描き直した表を指す。描いた後に利用者が隠した列は、隠したまま描き直した時点で数える。
+      隠した列があることにより付けた表は、描いた時点で 1 列以上を隠し、`columns` の機能を持つ表と、その表から続けて描き直した表を指す。描いた後に利用者が隠した列は、描き直す直前の表で隠れていれば数える（`hidden` が空の配列の `state` を代入して描き直す場合も含む）。
       3 つ目と 4 つ目の条件は、`features.columns` の `enabled` が `false` でも適用し、`state` の代入の有無によらない。
-      描き直す前の表が無い描画（最初の描画と、誤りの通知ブロックを出した後の描画）では、4 つ目の条件を適用しない。そのため、`hidden` が空の配列の `state` を最初に代入したのみでは付けない。全ての列を表示した状態を復元する場合も付けるときは、`features` に `{ columns: {} }` を指定する。
+      描き直す前の表が無い描画（最初の描画と、誤りの通知ブロックを出した後の描画）では、4 つ目の条件を適用しない。そのため、`hidden` が空の配列の `state` を最初に代入したのみでは付けない。同じく、`state` を代入しない最初の描画で `features.columns` の `enabled` が `false` の場合は付けず、`columns[].hidden` が `true` の列も隠さない。全ての列を表示した状態の復元でも付ける場合は、`features` に `{ columns: {} }` を指定する。
     notes: '`state` を読み取った値と `mdmark-table-state` は、列を隠したことが無い表でも空の `hidden` を持つため、空の配列は付ける理由にしない'
 refs:
   - to: DATA-793-1
