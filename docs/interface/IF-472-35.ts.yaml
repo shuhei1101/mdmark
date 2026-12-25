@@ -15780,12 +15780,12 @@ flows:
       - 区画をスクロールした後、3000px の位置の動画の `readyState` が 1 以上
     test: test_normal_when_media_loaded_in_scroll_area
   - name: 正常系（自動再生の動画を画面に入った時に再生する）
-    summary: '`autoplay` の動画を、画面に入るまで読み込みも再生もせず、入った時に再生を始める'
+    summary: '`autoplay` の動画を、画面に入るまで再生せず、入った時に再生を始める。再生した後に取り除いて入れ直した動画は、止めたままにする'
     setup:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。画面は 1280x800
       - name: 自動再生の動画を持つ Markdown
-        description: 2 つ目の中身に `![自動再生](auto.mp4){autoplay}` を持つタブと、画面の高さの 5 倍を超える段落の後ろに `![末尾の自動再生](bottom.mp4){autoplay}` を持つ文書
+        description: 2 つ目の中身に `![自動再生](auto.mp4){autoplay}` を持つタブ、画面の下端から画面の高さの半分ほど下の位置に `![次の自動再生](near.mp4){autoplay}`、画面の高さの 5 倍を超える段落の後ろに `![末尾の自動再生](bottom.mp4){autoplay}` を持つ文書
       - name: Mock
         description: 動画は手元の応答で返却し、応答した URL を記録する。`play` のイベントを動画ごとに数える
     flow: |-
@@ -15796,17 +15796,25 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         P->>M: mount({ el, markdown })
-        M->>P: autoplay を持たない動画を描く
+        M->>P: autoplay を持たない動画を描き、near.mp4 を読み込む
         P->>M: 2 つ目のタブを選ぶ
-        M->>P: autoplay を戻し、auto.mp4 を再生する
+        M->>P: autoplay を戻して play() を呼び、auto.mp4 を再生する
+        P->>P: el を文書から取り除く
+        M->>M: autoplay を取り除き、auto.mp4 と near.mp4 を解放する
+        P->>P: el を文書へ入れ直す
+        M-->>P: auto.mp4 と near.mp4 を止めたまま読み込む
+        P->>P: near.mp4 までスクロールする
+        M->>P: near.mp4 を再生する
         P->>P: 末尾までスクロールする
-        M->>P: autoplay を戻し、bottom.mp4 を再生する
+        M->>P: bottom.mp4 を再生する
       ```
 
       <!-- /map -->
     expected:
-      - 描いた後、どちらの動画も `autoplay` を持たず、応答した URL と `play` のイベントが無い
-      - タブを選んだ後、`auto.mp4` が `autoplay`・`muted` を持ち、`paused` が `false` で、`bottom.mp4` は応答した URL に無い
+      - 描いた後、どの動画も `autoplay` を持たず、`play` のイベントが無い。応答した URL は `near.mp4` のみ
+      - タブを選んだ後、`auto.mp4` が `autoplay`・`muted` を持ち、`paused` が `false` で、`near.mp4` と `bottom.mp4` の `play` のイベントが無い
+      - 入れ直した後、`auto.mp4` の `readyState` が 1 以上で、`autoplay` を持たず、`paused` が `true` のまま、`play` のイベントが増えない
+      - '`near.mp4` までスクロールした後、`near.mp4` の `paused` が `false`（入れ直す前に画面に入っていないため、初めて入った時に再生する）'
       - 末尾までスクロールした後、`bottom.mp4` の `paused` が `false`
     test: test_normal_when_autoplay_started_in_view
   - name: 正常系（片付けずに取り除いた本文の動画と音声を解放する）
@@ -15849,14 +15857,14 @@ flows:
         when: フロー「正常系（片付けずに取り除いた本文の動画と音声を解放する）」を変えるときに、シナリオ『画像・動画・音声を配置する』の「正常シナリオ（本文を作り直した後に前の動画と音声を残さない）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_media_released_without_destroy
   - name: 正常系（差し替えと片付けで動画を解放する）
-    summary: '`update` で差し替えた本文の動画と、`destroy` で取り除いた動画を解放する'
+    summary: '`update` で差し替えた本文の動画、`destroy` で取り除いた動画、Shadow Root のホストごと取り除いた動画、読み込みの途中で取り除いた動画を解放する'
     setup:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。描く先の `div` を 2 つ持つ。1 つは文書に、もう 1 つは文書の要素の Shadow Root の中に配置する
       - name: 動画の Markdown
         description: 動画だけの段落を持つ文書と、段落のみを持つ文書
       - name: Mock
-        description: 動画は手元の応答で返却する
+        description: 動画は手元の応答で返却する。読み込みの途中の動画は、テストが合図するまで応答を返さない
     flow: |-
       <!-- map -->
 
@@ -15864,7 +15872,7 @@ flows:
       sequenceDiagram
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: 2 つの要素へ mount({ el, markdown })
+        P->>M: 文書の要素と Shadow Root の中の要素へ mount({ el, markdown })
         M->>P: 動画を描いて読み込む
         P->>M: update({ markdown: 段落のみの文書 })
         M->>M: 前の本文の動画を解放する
@@ -15872,12 +15880,20 @@ flows:
         M->>P: 動画を描いて読み込む
         P->>M: destroy()
         M->>M: 動画を解放する
+        P->>M: Shadow Root の中の要素へ mount({ el, markdown })
+        P->>P: Shadow Root のホストを取り除く
+        M->>M: 動画を解放する
+        P->>M: 文書の要素へ、応答を遅らせる動画の文書を mount({ el, markdown })
+        P->>P: 応答を待っている間に要素を取り除く
+        M->>M: 動画を解放する
       ```
 
       <!-- /map -->
     expected:
       - 文書の要素と Shadow Root の中の要素のどちらでも、`update` の後に、前の本文の動画が `src` を持たず、`readyState` が 0
       - どちらの要素でも、`destroy` の後に、2 回目に描いた動画が `src` を持たず、`readyState` が 0
+      - '`destroy` を呼ばずに Shadow Root のホストを取り除いた後、その中の動画が `src` を持たず、`readyState` が 0'
+      - 応答を待っている間に取り除いた動画が `src` を持たず、応答を返した後も `readyState` が 0 のまま
     test: test_normal_when_media_released_on_update_and_destroy
   - name: 正常系（移動した動画を解放せず、入れ直した動画を戻す）
     summary: 文書の中で移動した動画の読み込みと再生位置を保ち、取り除いてから入れ直した動画を同じ再生位置に戻す
@@ -18208,35 +18224,39 @@ constraints:
       | --- | --- |
       | 画面の上下 1 画面分の範囲に入った（スクロールする領域の中では、その領域の見える範囲の上下 1 画面分） | `preload` を `metadata` に変更し、その時点の `src` を読み込む |
       | 閉じたタブ・折りたたみ・セクションの中や、`display: none` の要素の中にある | 表示されて範囲に入るまで、ファイルを要求しない |
-      | `autoplay` を記載した動画・音声が初めて画面に入った | `autoplay` を戻して再生を始める。ブラウザが再生を拒否した場合は、例外も警告も出さずに止めたままにする |
+      | `autoplay` を記載した動画・音声が初めて画面に入った | `autoplay` を戻し、`play()` を呼んで再生を始める。ブラウザが再生を拒否した場合は、例外も警告も出さずに止めたままにする |
       | 読み込みを始めた後に画面から離れた | 読み込みと再生の状態を変えない |
       | 利用側が `src` を変更・削除した | 範囲に入る前なら要求しない。範囲に入った後に設定した `src` は、設定した時点で読み込む |
 
       縦横の比の取得（制約「動画と画像の高さの上限」）とリサイズハンドルは、読み込みが後になっても、今と同じ大きさにする。
       再生のボタンと再生のダイアログには適用しない。`mediaAutoplay` は再生のダイアログのみに適用し、本文の `autoplay` には使用しない
     notes: |-
-      1 画面分は、Space・PageDown の 1 回のスクロールで次に表示される範囲を、表示の前に読み込み始めるための値。スクロールする領域の中の範囲は `IntersectionObserver` の `scrollMargin` で広げる（Chrome 120・Firefox 141・Safari 26 から）。持たないブラウザでは、領域の見える範囲に入った時点で読み込む。
+      1 画面分は、Space・PageDown の 1 回のスクロールで次に表示される範囲を、表示の前に読み込み始めるための値。スクロールする領域の中の範囲は `IntersectionObserver` の `scrollMargin` で広げる（Chrome 120・Firefox 141・Safari 26 から）。持たないブラウザでは、領域の見える範囲に入った時点で読み込む。`iframe` の中で描いた場合（VS Code のプレビューを含む）は、ブラウザによって `rootMargin` が適用されず、画面に入った時点で読み込む。
 
-      `autoplay` を残すと、`preload="none"` でも、閉じた中の動画を含めて描いた時点で要求する（Chromium・WebKit・Firefox で計測）。
+      `autoplay` を残すと、`preload="none"` でも、閉じた中の動画を含めて描いた時点で要求する（Chromium・WebKit・Firefox で計測）。読み込み済みの動画は、`autoplay` を戻すのみでは Chromium と WebKit で再生が始まらないため、`play()` も呼ぶ。
 
       動画の大きさは読み込むまで分からないため、確保しない。範囲に入った時点で高さが変わる
   - item: 取り除いた動画と音声の解放
     constraint: |-
-      制約「動画と音声の読み込みの時機」で読み込みを始めた動画・音声が、文書から取り除かれたら、読み込みを解放する（`src` を取り除き、`preload` を `none` にして `load()` を呼ぶ）。
+      制約「動画と音声の読み込みの時機」で読み込みを始めた動画・音声が、文書から取り除かれたら、読み込みを解放する（`src` と `autoplay` を取り除き、`preload` を `none` にして `load()` を呼ぶ）。
       利用側が `destroy` を呼ばずに要素ごと取り除いた場合と、`update`・`destroy`・同じ要素への 2 回目の `mount` で取り除いた場合の、どちらも対象にする。
 
       - 取り除く時点で画面内にあったもの・スクロールで離れたもの・閉じた中のもの・読み込みの途中のものを、全て解放する
       - 1 フレームに 1 個ずつ解放する。順番を待つ間に文書へ戻ったものは解放しない
+      - 文書の子孫の変更の通知 1 回につき、記録した動画・音声が文書にあるかを 1 個 1 度ずつ確認する。記録するのは読み込みを始めたもののみで、解放したものは記録から除く
       - 文書の中での移動（リサイズハンドルの入れ物への移動を含む）では解放しない
       - 画面から離れたのみのものは解放しない
       - Shadow DOM の中で描いた場合は、Shadow Root の中からの除去と、ホストごとの除去のどちらでも解放する
       - 取り除いた時点で `src` が無いものは、`preload` を `none` に戻すのみにし、後から利用側が `src` を設定しても、文書へ戻って範囲に入るまで読み込まない
 
-      解放した要素が文書へ戻り、制約「動画と音声の読み込みの時機」の範囲に入ったら、解放する前の `src` を読み込み、再生位置と再生の速度を戻す。再生は始めない（`autoplay` で再生していたものも、止めたままにする）。解放した後に利用側が `src` を設定した場合は、その `src` を読み込み、再生位置を戻さない
+      解放した要素が文書へ戻り、制約「動画と音声の読み込みの時機」の範囲に入ったら、解放する前の `src` を読み込み、再生位置と再生の速度を戻す。再生は始めない（`autoplay` で再生していたものも、止めたままにする）。取り除く前に 1 度も画面に入っていない `autoplay` の動画・音声は、入れ直した後に初めて画面に入った時点で再生を始める。解放した後に利用側が `src` を設定した場合は、その `src` を読み込み、再生位置を戻さない
     notes: |-
       32 個をまとめて解放すると、WebKit（Linux 用）で 689〜888ms 画面が止まる。1 個の最長は 66ms だったため、1 フレームに 1 個ずつにする。
 
+      `autoplay` を残すと、入れ直した後の読み込みで再生が始まる（Chromium・WebKit・Firefox で計測）。
+
       取り除いた要素を利用側が参照し続けても、読み込んだデータを残さない。解放した要素は弱い参照で持ち、利用側が参照しなくなった要素の破棄を妨げない
+    decided_by: NFR-472-1#requirements[取り除いた動画と音声を解放する 1 回の処理の時間]
 test_file: tests/integration/lib/mount.browser.test.ts
 tags:
   - name: action:描画
