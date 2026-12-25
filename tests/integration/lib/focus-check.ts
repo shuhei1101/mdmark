@@ -61,11 +61,11 @@ export type FocusCase = {
   to: () => Element;
   /** 描き直しで置き換わる要素（置き換わるまで待つ） */
   replaced: () => Element;
-  /** 横のスクロールの位置を保つ要素 */
+  /** 横のスクロールの位置を保つ要素。代入の前に右端までスクロールする */
   scroller?: () => Element | null;
 };
 
-/** 要素へフォーカスを移して画面の外へスクロールし、代入して描き直した後に、対応する要素がフォーカスを持ち、スクロールの位置が変わらないことを確認する */
+/** 要素へフォーカスを移して画面の外へスクロールし（`scroller` は右端まで）、代入して描き直した後に、対応する要素がフォーカスを持ち、スクロールの位置が変わらないことを確認する */
 export const expectFocusAfter = async ({
   label,
   from,
@@ -80,6 +80,11 @@ export const expectFocusAfter = async ({
     expect(document.activeElement, `${label}（代入の前）`).toBe(target);
   }
   window.scrollTo(0, SCROLL_TOP);
+  const area = scroller();
+  if (area) {
+    area.scrollLeft = area.scrollWidth;
+    expect(area.scrollLeft, `${label}（右端）`).toBeGreaterThan(0);
+  }
   const places = scrollPlaces(scroller());
   const before = replaced();
   // 実行

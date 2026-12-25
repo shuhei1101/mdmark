@@ -841,6 +841,7 @@ test("test_normal_when_focus_kept_on_comments_assigned_across_browsers", async (
       to: target,
     });
     await settleMarks(marks);
+    expect(document.activeElement, label).toBe(target());
   }
   // 実行・検証: 無くなったコメント
   await check({

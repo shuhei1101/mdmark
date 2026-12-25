@@ -1202,17 +1202,18 @@ test("test_normal_when_focus_kept_on_items_assigned_across_browsers", async () =
     at(`.mdmark-view-card[data-key="${key}"] .finish`);
   const row = (key: string) => at(`.mdmark-view-table tr[data-key="${key}"]`);
   const board = at(".mdmark-view-board");
+  const boardArea = () => element.querySelector(".mdmark-view-board");
   const check = (
     focusCase: Omit<FocusCase, "assign" | "replaced"> & { spec: object },
   ): Promise<void> => {
     const { spec, ...rest } = focusCase;
     return expectFocusAfter({
+      scroller: boardArea,
       ...rest,
       assign: () => {
         Object.assign(element, spec);
       },
       replaced: at(".mdmark-view"),
-      scroller: () => element.querySelector(".mdmark-view-board"),
     });
   };
   const same = { items: focusItems() };
@@ -1292,20 +1293,30 @@ test("test_normal_when_focus_kept_on_items_assigned_across_browsers", async () =
     spec: same,
     to: () => outside,
   });
-  // 実行・検証: 表形式
+  // 実行・検証: 表形式（表が横にはみ出す幅にする）
+  element.style.display = "block";
+  element.style.width = "200px";
   showTable(element);
+  const tableScroll = at(".mdmark-table-scroll");
   const sort = at(".mdmark-view-table thead .mdmark-sort");
   for (const [label, target] of Object.entries({
     表形式の行: row("T2"),
     並べ替えのボタン: sort,
   })) {
-    await check({ label, from: target, spec: same, to: target });
+    await check({
+      label,
+      from: target,
+      spec: same,
+      to: target,
+      scroller: tableScroll,
+    });
   }
   await check({
     label: "表形式の 0 件",
     from: row("T2"),
     spec: { items: [] },
-    to: at(".mdmark-table-scroll"),
+    to: tableScroll,
+    scroller: () => null,
   });
   expect(clicks).toEqual([]);
 });

@@ -737,6 +737,36 @@ test("test_render_now_when_fill_redrawn", async () => {
   expect(orderBefore).not.toEqual(longItems().map(({ key }) => key));
 });
 
+// fill を指定しない描き直しでも、ボードと表の横のスクロールの位置を保つ（正常系）
+test("test_render_now_when_scrolled_redrawn", async () => {
+  // 準備
+  await loadElement();
+  const element = createSizedView();
+  const longItems = () =>
+    manyItems().map(({ key, values }) => ({
+      key,
+      values: { ...values, 備考: "x".repeat(120) },
+    }));
+  element.columns = [...columns(), "備考"];
+  element.items = longItems();
+  element.group = "状態";
+  await flush();
+  const area = (selector: string) => partOf({ element, selector });
+  // 実行（ボード）
+  area(".mdmark-view-board").scrollTo(60, 0);
+  element.items = longItems();
+  await flush();
+  const boardLeft = area(".mdmark-view-board").scrollLeft;
+  // 実行（表形式）
+  switchToTable(element);
+  area(".mdmark-view-table .mdmark-table-scroll").scrollTo(40, 0);
+  element.items = longItems();
+  await flush();
+  // 検証
+  expect(boardLeft).toBe(60);
+  expect(area(".mdmark-view-table .mdmark-table-scroll").scrollLeft).toBe(40);
+});
+
 // 真偽値でない fill は通知ブロックにし、data-fill を取り除く（異常系）
 test("test_render_now_when_fill_invalid", async () => {
   // 準備
