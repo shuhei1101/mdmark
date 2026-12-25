@@ -2526,7 +2526,7 @@ constraints:
     constraint: |-
       利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページが変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない（制約「ページで区切る」と制約「アプリが行を処理する表」の今のページの変化を除く）。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する。
       `pinned` を持つ `state` を代入したときは、ピン止めの列を `state.pinned` だけで決め（空の配列はどの列もピン止めしない）、`columns[].pinned` を参照しない。`state` を代入していないときと、代入した `state` が `pinned` を持たないときは、`columns[].pinned` が `true` の列をピン止めする。
-      `hidden` を持つ `state` を代入した場合は、隠す列を `state.hidden` のみで決め（空の配列はどの列も隠さない）、`columns[].hidden` を参照しない。最初の描画で `state` を代入していない場合と、代入した `state` が `hidden` を持たない場合は、`columns[].hidden` が `true` の列を隠す。`columns[].hidden` が `true` の列を持つ表は、全ての列を表示している間もテーブル設定を保つ。
+      `hidden` を持つ `state` を代入した場合は、隠す列を `state.hidden` のみで決め（空の配列はどの列も隠さない。先頭の列のキーは無視する）、`columns[].hidden` を参照しない。最初の描画で `state` を代入していない場合と、代入した `state` が `hidden` を持たない場合は、`columns[].hidden` が `true` の列を隠す。`columns[].hidden` が `true` の列を持つ表は、全ての列を表示している間もテーブル設定を保つ。
       `state` を代入せずに描き直す場合は、制約「描き直し」に従う
   - item: 配列の値の列
     constraint: 値が文字列の配列のセルは、`columns[].render` を持たない列では値ごとに class `mdmark-cell-chip` の `span` を並べる。絞り込みの値の候補と照合（どれかを含む・全てを含む）は、`columns[].render` の有無に依らず `rows[].values` の配列の値を 1 つずつにして行う。絞り込みのドロワーに、押した状態（`aria-pressed`）を持つ「どれかを含む」「全てを含む」のボタンの組を出す

@@ -26,3 +26,6 @@ scope_out:
   - item: aituber で、列の定義に `hidden` を指定しない回避策を元に戻すこと
     reason: 利用側のリポジトリの作業で、回避策のままでも動作する
     plan: none
+  - item: 列の定義に `hidden` が無く `features.columns` も無い表で、`state.hidden` のみで隠した列を全て表示して描き直すと、テーブル設定が消えて列を隠せなくなること
+    reason: '今回の要望は、列の定義に `hidden: true` を持つ表の列の表示。この事象の修正には、保存した状態の `hidden` が空の場合の扱いと `features.columns` との優先順位の決定が別に要る'
+    plan: '#1096'
