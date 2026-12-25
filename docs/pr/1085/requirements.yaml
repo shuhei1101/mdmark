@@ -53,11 +53,20 @@ docs:
   - page: docs/guide/記載する/画像と動画を配置する.md
     new: false
     change: 動画と音声を読み込む時機（画面に近づくまでと、閉じたタブ・折りたたみの中では読み込まない）を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T00:50:30.657618+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: 設計書の変更後に `npm run docs:reference` で再生成する（差分がある場合）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T00:50:30.657618+00:00'
+  - page: docs/guide/書き方/記法.mark.md
+    change: 動画と音声の `autoplay` の説明を、初めて画面に入った時の再生に変更し、読み込みの時機への参照を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T00:50:42.352891+00:00'
 scope_out:
   - item: 再生のボタン（`{modal}`・`{thumbnail}` と表のセルの中の動画・音声）の変更
     reason: 開くまでプレーヤーを作らず、ファイルも要求しないため、不具合の対象に該当しない
