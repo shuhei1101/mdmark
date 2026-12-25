@@ -58,7 +58,7 @@ states:
       - name: sort
         value: '{"column":2,"direction":"descending"}'
   - name: FilterSelectOpen
-    description: 値を選ぶドロワーを開いた（候補の検索欄とチェックボックス）
+    description: 値を選ぶドロワーを開いた（候補の検索欄とチェックボックス）。候補は、`label` と `input` のどちらの上でもカーソルが `pointer` になる
     args:
       - name: kind
         value: data
@@ -434,7 +434,7 @@ states:
       - name: totals
         value: '[{"column":1,"calc":"sum"},{"column":2,"calc":"avg"}]'
   - name: TotalsMenuOpen
-    description: 表のメニューの中の集計のメニュー（`表示する集計`）を開いた。`合計`・`平均`・`件数` のチェックボックスに全てチェックが入っている
+    description: 表のメニューの中の集計のメニュー（`表示する集計`）を開いた。`合計`・`平均`・`件数` のチェックボックスに全てチェックが入っている。計算は、`label` と `input` のどちらの上でもカーソルが `pointer` になる
     args:
       - name: kind
         value: data
@@ -3018,6 +3018,7 @@ notes:
     `widths` を指定した列がある場合、列の幅は指定が無いものとして上の順で決め、`menuSpace` は指定した幅で描いた表がはみ出すかで決める。
     つまみのドラッグ中は `menuSpace` を変えず、離した後に決める。
     描画と表を囲む要素の幅の変更を除く契機で `menuSpace` が `false` になった場合は、最も右の見えている列が見出しの中身とボタンの余白より狭ければ、その列のみを収まる幅まで広げる。
+  チェックボックスのカーソル: 絞り込みの候補と集計の計算には、`disabled` になる状態が無いため、押せない場合のカーソルは指定しない
 tags:
   - name: topic:テーブル
     main: true

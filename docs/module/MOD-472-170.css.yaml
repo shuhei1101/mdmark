@@ -639,6 +639,12 @@ styles:
       - class_name: '@media print mdmark-table[data-fill]'
         target: 要素の高さに収めた表の印刷
         value: '`height: auto`・`max-height: none` を `!important` で適用する。`@media print mdmark-view[data-fill]` と同じ規則にまとめる'
+      - class_name: .mdmark-comment-list-check と中の input
+        target: コメントの一覧のチェックボックス
+        value: '`label` と `input` の両方に `cursor: pointer` を指定する（`input` は `label` の値を引き継がない）。`label` の大きさ（32px 四方）は変えない'
+      - class_name: .mdmark-filter-options と .mdmark-totals-options の label と input
+        target: 絞り込みの候補と集計の計算のチェックボックス
+        value: '`label` と `input` の両方に `cursor: pointer` を指定する'
     refs:
       - to: SCR-472-4
         type: requires
@@ -659,10 +665,13 @@ styles:
         item: args[quoteLines]
         type: requires
         when: スタイル `index` を変えるときに、部品設計『コメントの一覧』の引数 `quoteLines` が定める外観と動作を満たすかを確認する。
-      - to: CMP-472-61
-        item: notes
+      - to: CMP-834-1
+        item: states[Default]
         type: requires
-        when: スタイル `index` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
+        when: スタイル `index` を変えるときに、部品設計『コメントの一覧』の状態 `Default` が定める外観と動作を満たすかを確認する。
+      - to: CMP-472-61
+        type: requires
+        when: スタイル `index` を変えるときに、部品設計『表』の状態と補足が定める外観と動作を満たすかを確認する。
 lead: '描いた文書と記法の CSS を受け持ち、配布物の CSS のエントリーポイントを変えるときに参照する。'
 tags:
   - name: topic:api

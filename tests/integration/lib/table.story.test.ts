@@ -306,6 +306,21 @@ test("test_sort_order_ascending", async () => {
   ]);
 });
 
+/** 要素の中のチェックボックスごとの、囲む label と input のカーソル */
+const checkboxCursors = (
+  root: Locator,
+): Promise<Array<{ label: string; input: string }>> => {
+  return root.locator("input[type='checkbox']").evaluateAll((inputs) =>
+    inputs.map((input) => {
+      const label = input.closest("label");
+      return {
+        label: label ? getComputedStyle(label).cursor : "",
+        input: getComputedStyle(input).cursor,
+      };
+    }),
+  );
+};
+
 // 値を選ぶドロワーを開くと、候補の検索欄とチェックボックスが出る（FilterSelectOpen）
 test("test_filter_select_open", async () => {
   // 準備・実行
@@ -319,6 +334,9 @@ test("test_filter_select_open", async () => {
   );
   await expect(drawer.locator("input[type='checkbox']").count()).resolves.toBe(
     3,
+  );
+  await expect(checkboxCursors(drawer)).resolves.toEqual(
+    Array.from({ length: 3 }, () => ({ label: "pointer", input: "pointer" })),
   );
   await expect(
     drawer.locator(".mdmark-filter-clear").innerText(),
@@ -1161,6 +1179,9 @@ test("test_totals_menu_open", async () => {
     { value: "avg", checked: true, label: "平均" },
     { value: "count", checked: true, label: "件数" },
   ]);
+  await expect(checkboxCursors(menu)).resolves.toEqual(
+    Array.from({ length: 3 }, () => ({ label: "pointer", input: "pointer" })),
+  );
   await expect(
     page
       .locator('button.mdmark-table-menu-item[data-action="totals"]')
@@ -4226,6 +4247,12 @@ test("test_fill", async () => {
     id: "fill",
     viewport: { width: 800, height: 600 },
   });
+  // ピン止めの位置は、ストーリーが描いた後に付くのを待つ
+  await page.waitForFunction(
+    () =>
+      document.querySelector<HTMLElement>("tbody td.is-pinned-col")?.style
+        .left === "0px",
+  );
   // 検証
   const fill = await measureFill(page);
   expect(fill.height).toBe(FILL_HEIGHT);
