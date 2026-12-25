@@ -184,8 +184,8 @@ files:
     description: mermaid の見本を作成するスクリプトが描いた、mermaid の図のストーリーの見本の SVG（flowchart-link）で、このストーリーや、mermaid のバージョンを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:図]
   - path: integration/fixtures-plugin.ts
-    description: 結合テストが使用する外部ライブラリと拡張のモジュールの代役を受け持ち、結合テストの準備や確認方法を変える際に参照する。
-    tags: [topic:結合テスト, tool:vitest, topic:拡張, topic:モック]
+    description: 結合テストが使用する外部ライブラリと拡張のモジュールの代役と、動画と音声の応答の記録を受け持ち、結合テストの準備や確認方法を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:拡張, topic:モック, topic:動画, topic:音声]
   - path: integration/global-setup.ts
     description: ブラウザの結合テストが読み込む配布物を一時フォルダにビルドする処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:バンドル]
@@ -198,6 +198,9 @@ files:
   - path: integration/scrollbar-setup.ts
     description: スクロールバーを表示するブラウザの結合テストのプロジェクトで、幅を占めるスクロールバーが要るテストだけを動かす処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:スクロール]
+  - path: integration/webkit-setup.ts
+    description: WebKit の結合テストのプロジェクトで、ブラウザで動作が違う処理を確かめるテストのみを動かす処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:ブラウザ]
   - path: integration/part-modules.ts
     description: ブラウザの結合テストが、描くときに読み込む部品のモジュール（map・view・comments）を準備で先に読み込む処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest]

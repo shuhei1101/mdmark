@@ -2,12 +2,13 @@
 name: test
 
 on:
-  # develop のキャッシュを作る: 依存を固定したファイルが変わった push と、3 日ごとの定期の起動
+  # develop のキャッシュを作る: 依存を固定したファイルか、キャッシュのキーを記載したこのファイルが変わった push と、3 日ごとの定期の起動
   push:
     branches: [develop]
     paths:
       - package-lock.json
       - vscode/package-lock.json
+      - .github/workflows/test.yml
   schedule:
     - cron: "0 18 */3 * *"
   workflow_dispatch:
@@ -79,7 +80,7 @@ jobs:
             node_modules
             vscode/node_modules
             ~/.cache/ms-playwright
-          key: test-deps-${{ runner.os }}-${{ hashFiles('package-lock.json', 'vscode/package-lock.json') }}
+          key: test-deps-chromium-webkit-${{ runner.os }}-${{ hashFiles('package-lock.json', 'vscode/package-lock.json') }}
 
       # 単体テストの tests/unit/vscode/ も vscode/src/ を読み込むため、両方の層で vscode/ の依存も入れる
       - name: 依存をインストールする
@@ -88,14 +89,14 @@ jobs:
           npm ci
           npm --prefix vscode ci
 
-      - name: Chromium をインストールする
+      - name: ブラウザをインストールする
         if: steps.restore.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
 
       # OS のライブラリはランナーのシステムのフォルダに入るため、キャッシュせずに入れる
-      - name: Chromium の OS のライブラリを入れる
+      - name: ブラウザの OS のライブラリを入れる
         if: steps.restore.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: npx playwright install-deps chromium webkit
 
       # tmux と systemctl --user が無いと Claude Code プラグインの結合テストが skip になる
       - name: 結合テストの道具を用意する
@@ -201,7 +202,7 @@ jobs:
             node_modules
             vscode/node_modules
             ~/.cache/ms-playwright
-          key: test-deps-${{ runner.os }}-${{ hashFiles('package-lock.json', 'vscode/package-lock.json') }}
+          key: test-deps-chromium-webkit-${{ runner.os }}-${{ hashFiles('package-lock.json', 'vscode/package-lock.json') }}
 
       - name: Node をインストールする
         if: steps.restore.outputs.cache-hit != 'true'
@@ -231,12 +232,12 @@ jobs:
           EOF
           sudo apt-get update
 
-      - name: 依存と Chromium を入れる
+      - name: 依存とブラウザを入れる
         if: steps.restore.outputs.cache-hit != 'true'
         run: |
           npm ci
           npm --prefix vscode ci
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
 
       - name: キャッシュを保存する
         if: steps.restore.outputs.cache-hit != 'true'
