@@ -2,7 +2,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-67.yaml
     impact: changed
-    detail: 閉じたタブと折りたたみの中の動画と音声は、読者が開くまで読み込まない。動画と音声の多い文書でも、スクロールとタブの切り替えが滞らない
+    detail: 画面から遠い動画と音声、閉じたタブと折りたたみの中の動画と音声は、読者が近づくか開くまで読み込まない。ページが本文を作り直しても、前の本文の動画と音声が残らず、入れ直した本文は同じ再生位置から再生できる
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-805-1.yaml

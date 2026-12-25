@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-24T15:19:04.009429+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T00:15:12.063709+00:00'
   - process: モック作成
     status: skipped
     note: 枠の外観。PoC 検証の結果で、外観を変えない案を選んだ場合は対象外にする
