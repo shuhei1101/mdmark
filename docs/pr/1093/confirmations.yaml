@@ -9,3 +9,8 @@ confirmations:
     decided_by: thumbs_up
     approver: shuhei1101
     thread: https://github.com/shuhei1101/mdmark/pull/1093#discussion_r5052718030
+  - topic: 左右に並べる差分で起きる同じ不具合の修正も、この作業の要件に加えてよいか
+    decision: 要件に加え、この作業で修正する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1093#discussion_r5053329037
