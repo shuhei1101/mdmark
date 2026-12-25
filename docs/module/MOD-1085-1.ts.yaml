@@ -104,17 +104,17 @@ functions:
         description: 描いた文書の根
     returns:
       type: () => void
-      description: まだ近づいていない要素と、まだ画面に入っていない要素の監視を解除する関数。解放した要素は、文書へ戻った時に読み込めるよう監視を続ける
+      description: まだ近づいていない要素と、まだ画面に入っていない要素の監視を解除する関数。`ReleasedMedia` がある要素は、文書へ戻った時に読み込めるよう監視を続ける
     process: |-
       1. 対象の要素を、近づいたかの監視に加える。`PENDING_AUTOPLAY_ATTRIBUTE` を持つ要素は、画面に入ったかの監視にも加える
       2. 要素が近づいた通知を受けたら、`isConnected` を確認する。偽なら読み込みを始めず、近づいたかの監視から外してもう一度加える（通知は交差の計算の後に届くため、取り除かれた要素の通知を受ける場合がある。加え直すのは、すぐに文書へ戻った場合も通知を受けるため）。真なら、近づいたかの監視から外して読み込みを始める
          - 読み込みを始めた要素の `Set` に加え、要素の `getRootNode()` と、それが Shadow Root ならホストの `getRootNode()` を文書に届くまで、`MutationObserver` で監視する
          - `preload` を `metadata` にする
-         - `ReleasedMedia` があり、要素が `src` を持たなければ、`src` を戻す。`loadedmetadata` を受けたら、再生位置と再生の速度を戻し、`ReleasedMedia` を削除する
+         - `ReleasedMedia` があり、要素が `src` を持たなければ、`src` を戻す。`loadedmetadata` を受けたら、再生位置と再生の速度を戻し、`ReleasedMedia` を削除する。待つ間に解放し直して `ReleasedMedia` が別の記録に変わっていれば、前の記録では何もしない
          - `ReleasedMedia` があり、要素が `src` を持つ場合（利用側が設定した場合）は、`ReleasedMedia` を削除するのみにする
       3. `PENDING_AUTOPLAY_ATTRIBUTE` を持つ要素が画面に入った通知を受けたら、`isConnected` を確認し、偽なら手順 2 と同じく、画面に入ったかの監視に加え直すのみにする。真なら、画面に入ったかの監視から外す。手順 2 がまだなら先に実行し、`PENDING_AUTOPLAY_ATTRIBUTE` を取り除いて `autoplay` を付け、`play()` を呼ぶ。`play()` の失敗は無視する（ブラウザが自動再生を許可しない場合と、読み込む前に取り除かれた場合があり、読者は再生バーから再生できるため）
       4. `MutationObserver` の通知 1 回につき、`Set` の要素の `isConnected` を 1 度ずつ確認し、偽の要素を `Set` から解放を待つ並びへ移す。`src` を持たない要素は、その場で `preload` を `none` にする（順番を待つ間に利用側が設定した `src` を読み込ませないため）
-      5. 解放を待つ並びがある間、`requestAnimationFrame` ごとに先頭から取り出す
+      5. 解放を待つ並びがある間、`requestAnimationFrame` ごとに先頭から取り出す。フレームの予約は 1 つのみにし、予約の有無を真偽値で持つ（予約の間に、手順 3 で並びが空になる場合があるため）
          - `isConnected` が真なら `Set` へ戻し、同じフレームで次を取り出す。手順 4 で `preload` を `none` にした要素は、`Set` へ戻さずに近づいたかの監視へ加える（近ければ、手順 2 で読み込みを始める）
          - 偽なら 1 個を解放し、残りは次のフレームに回す
       6. 解放は次の順に行う
@@ -203,6 +203,18 @@ functions:
         condition: 先頭と、上端から 5000px の位置に動画の図を配置して付け、返却した関数を呼ぶ。5000px の動画を画面に入れてから、`root` を取り除く
         mock: なし（ブラウザ）
         expected: 5000px の動画の `preload` が `none` のまま。取り除いた後、先頭の動画が `src` を持たない
+      - name: test_attach_media_loads_when_waiting_returned_visible
+        case: 正常
+        summary: 順番を待つ動画が画面に入って並びが空になっても、1 フレームに 1 個ずつ解放する
+        condition: 読み込みを始めた動画 3 つを配置する。`data-autoplay-pending` を持つ別の動画を、画面の外の近い位置で読み込みを始めてから取り除き、フレームを進める前に画面の中へ戻す。画面に入った通知の後に 3 つを取り除き、フレームを 1 つずつ進める
+        mock: '`requestAnimationFrame` を、テストが進める関数に差し替える。`play` を、呼ばれた回数を記録する関数に差し替える'
+        expected: '`src` を持たない動画が、フレームごとに 1 個・2 個・3 個になる'
+      - name: test_attach_media_loads_when_src_changed_before_restored
+        case: 正常
+        summary: 戻す前に `src` を変えて取り除き直した動画は、変えた後の記録で戻す
+        condition: 解放した動画を画面の中へ入れ直し、`src` が戻った直後に、別の `src` と 1.5 倍の速度に変えて取り除く。解放した後にもう一度入れ直す
+        mock: 動画は手元の応答で返却する
+        expected: '`src` が変えた後の値で、`playbackRate` が 1.5'
     refs:
       - to: IF-472-35
         item: constraints[動画と音声の読み込みの時機]
