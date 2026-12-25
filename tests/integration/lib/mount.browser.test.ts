@@ -19837,8 +19837,8 @@ const shownPairs = (el: Element): string[] =>
     find({ type: Element, el, selector: `.${name}` }).checkVisibility(),
   );
 
-/** 内側の幅 `width` の要素に左右に並べる差分を描き、表示されている並びの class の一覧を返却する */
-const pairsAtWidth = async ({
+/** 内側の幅 `width` の要素に左右に並べる差分を描き、描いた要素を返却する */
+const mountPairs = async ({
   width,
   contents,
   opts = {},
@@ -19846,7 +19846,7 @@ const pairsAtWidth = async ({
   width: number;
   contents: { r1: string; r2: string };
   opts?: Partial<Omit<Parameters<Built["mount"]>[0], "el">>;
-}): Promise<string[]> => {
+}): Promise<HTMLElement> => {
   const el = createElement();
   el.style.width = `${String(width)}px`;
   await mountTracked({
@@ -19863,7 +19863,7 @@ const pairsAtWidth = async ({
   await vi.waitFor(() => {
     expect(el.querySelector(".mdmark-diff-pair")).not.toBeNull();
   });
-  return shownPairs(el);
+  return el;
 };
 
 // 右側の目次を持たない文書でも、内側の幅が 48rem 未満の場合に狭い幅の並びへ切り替え、描く先の要素の幅を縮めない（正常系（右側の目次を持たない文書を左右に並べる））
@@ -19888,7 +19888,7 @@ test("test_normal_when_side_by_side_without_side_toc_across_browsers", async () 
       [1200, pair],
     ] as const) {
       expect(
-        await pairsAtWidth({ width, ...target }),
+        shownPairs(await mountPairs({ width, ...target })),
         `${name}: ${String(width)}px`,
       ).toEqual(expected);
     }
@@ -19898,17 +19898,23 @@ test("test_normal_when_side_by_side_without_side_toc_across_browsers", async () 
     [768, stacked],
     [1200, pair],
   ] as const) {
-    expect(
-      await pairsAtWidth({
-        width,
-        contents: headless,
-        opts: {
-          config: { features: { comments: true } },
-          commentStore: createCommentStore(),
-        },
-      }),
-      `コメントの余白の列: ${String(width)}px`,
-    ).toEqual(expected);
+    const el = await mountPairs({
+      width,
+      contents: headless,
+      opts: {
+        config: { features: { comments: true } },
+        commentStore: createCommentStore(),
+      },
+    });
+    // 余白の列はコメントの読み込みの後に配置されるため、列の配置と幅の反映を待つ
+    await vi.waitFor(() => {
+      expect(
+        el.querySelector(":scope > .mdmark-comment-margin"),
+      ).not.toBeNull();
+      expect(shownPairs(el), `コメントの余白の列: ${String(width)}px`).toEqual(
+        expected,
+      );
+    });
   }
   // 実行: 幅を中身で決める場所で「変更表示」を押す
   const flex = createElement();
