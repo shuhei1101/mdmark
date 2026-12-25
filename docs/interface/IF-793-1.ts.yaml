@@ -2245,9 +2245,9 @@ flows:
     summary: '`mdmark-cell-edit` の受け取りの中で `rows` を代入し直しても、編集したセルか、フォーカスを移した先の要素のフォーカスを保つ'
     setup:
       - name: 配布物を読み込んだページ
-        description: '正常系と同じページに、`<mdmark-table>` を 4 つ持つ。`rowProcessing` の `element`・`app` と、`features.rowpress` の指定なし・`{ enabled: false }` を組み合わせる。`mdmark-cell-edit` を受けて、変更後の値を入れた新しい配列を `rows` に代入する。表の後ろに `button` を 1 つ持つ'
+        description: '正常系と同じページに、`<mdmark-table>` を 4 つ持つ。`rowProcessing` の `element`・`app` と、`features.rowpress` の指定なし・`{ enabled: false }` を組み合わせる。`mdmark-cell-edit` を受けて、変更後の値を入れた新しい配列を `rows` に代入する。最後の表の後ろに `button` を 1 つ持つ。画面の大きさは 1280×1000px'
       - name: 列の定義と行のデータ
-        description: '正常系と同じ 5 行。`owner` の列を `editable: true` にし、末尾に、文字 `確認` の `button` を返却する `render` を持つ `action` の列を加える。`app` の表は `totalRows: 5`'
+        description: '正常系と同じ 5 行。`owner` の列を `editable: true` にし、末尾に、文字 `確認` の `button` を返却する `render` を持つ `action` の列を加える。`app` の表は `totalRows: 5` とし、`state` の絞り込みに `options` を指定する'
         notes: 行のキーは上から `R1`〜`R5`
       - name: Mock
         description: 正常系と同じ
@@ -2288,7 +2288,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系（セルの編集の確定で行を代入し直す）と同じ 4 つの `<mdmark-table>` を持つ
       - name: 列の定義と行のデータ
-        description: 正常系（セルの編集の確定で行を代入し直す）と同じ。`action` の列の `render` は、行の値 `buttons` に並べた名前の要素を返却する。名前が `詳細` の要素は `a`、ほかは `button`、`!` で始まる名前は無効のボタンにする
+        description: 正常系（セルの編集の確定で行を代入し直す）と同じ。`action` の列の `render` は、行の値 `buttons` に並べた名前の要素を返却する。名前が `詳細` の要素は `a`、ほかは `button`、`!` で始まる名前は無効のボタンにする。`img` の `alt` のみで名前を付けたボタン・名前の無いボタン・名前の無い入力欄・代入の前と同じ要素も、名前の指定で返却する
         notes: 代入の前と後の `buttons` の組は、期待値に記載する
       - name: Mock
         description: 正常系と同じ
@@ -2359,8 +2359,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: '正常系と同じ。`rowProcessing` を省いた `<mdmark-table>` を 2 つ持ち、2 つ目に `features.rowpress` の `{ enabled: false }` を加える。`features` に `add: { keyTitle: "行のキー" }` を加え、`pageSize: 2` を指定する。`mdmark-table-state` を配列に記録する'
       - name: 列の定義と行のデータ
-        description: '正常系と同じ 4 列と 5 行。`title` に `filter: { type: "text" }` を付ける。代入し直す `rows` は、同じ 5 行と、`R5` の状態を新しい値 `保留` に変えた 5 行の 2 通り'
-        notes: 同じ 5 行と 2 通り目で、列の並べ替えのボタンの有無と絞り込みの種類は変わらない。文字の絞り込みで入力する 2 文字は、全てのタイトルに含まれる
+        description: '正常系と同じ 4 列と、タイトルの末尾に `ab` を加えた 5 行。`title` に `filter: { type: "text" }` を付ける。代入し直す `rows` は、同じ 5 行と、`R5` の状態を新しい値 `保留` に変えた 5 行の 2 通り。選択肢が無くなる確認でのみ、選んだ値の行を別の値に変えた 5 行を代入する'
+        notes: 同じ 5 行と 2 通り目で、列の並べ替えのボタンの有無と絞り込みの種類は変わらない。文字の絞り込みで入力する 2 文字（`ab`）は、全てのタイトルに含まれる
       - name: Mock
         description: 正常系と同じ
     flow: |-
