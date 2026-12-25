@@ -115,14 +115,14 @@ type ReplaceRowsOptions = {
     wrapper: HTMLElement;
     /** `renderTable` の本文の行と同じ構造の `tr` の HTML */
     rowsHtml: string;
-    /** 全てのページの行の数 */
+    /** 全てのページの行の数（アプリが行を処理する表のみ参照する） */
     totalRows: number;
-    /** 行を入れた後・列の幅を測る前に呼ぶ（セルの中身を差し替える） */
+    /** 行を入れた後・並べ替えの前に呼ぶ（セルの中身を差し替える） */
     beforeMeasure?: (() => void) | undefined;
-    /** 行へフォーカスを移す代わりに呼ぶ（行を押せない表のセルへフォーカスを戻す） */
+    /** 列の幅を決めた後に呼ぶ（本文のフォーカスを戻す） */
     restoreFocus?: (() => void) | undefined;
 };
 /** 表を包む横にスクロールする要素へ、スクロールせずにフォーカスを移す（`tabindex` が無ければ `-1` を付ける） */
 export declare const focusTableScroller: (scroller: HTMLElement) => void;
-/** アプリが行を処理する表の本文の行と全体の件数だけを置き換え、開いているドロワー・メニュー・入力欄・横のスクロールの位置を保つ。工程に区切った処理で、戻り値は置き換えたか（`app` で付けた表でなければ `false`） */
+/** `<mdmark-table>` の表の本文の行だけを置き換え、開いているドロワー・メニュー・入力欄・並べ替え・絞り込み・横のスクロールの位置を保つ。工程に区切った処理で、戻り値は置き換えたか（操作を付けていない表では `false`） */
 export declare const replaceTableRows: ({ wrapper, ...options }: ReplaceRowsOptions) => LayoutSteps<boolean>;

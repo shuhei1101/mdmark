@@ -190,3 +190,12 @@ export declare const toTableOptions: ({ spec, pinned, hidden, pageSize, rowProce
     /** アプリが行を処理する表の、全てのページの行の数 */
     totalRows?: number | undefined;
 }) => TableOptions;
+/** 2 つの表の部品の引数で、行の値から決まる列の操作が同じかを返却する */
+export declare const hasSameColumnTools: ({ before, after, rowProcessing, }: {
+    /** 描いている表の引数 */
+    before: TableOptions;
+    /** 代入された行の引数 */
+    after: TableOptions;
+    /** 行の処理の担当 */
+    rowProcessing: MdmarkTableRowProcessing | undefined;
+}) => boolean;

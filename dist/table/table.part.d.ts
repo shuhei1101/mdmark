@@ -309,6 +309,13 @@ export declare const renderFilterMatch: ({ match: matchOption, label, }: {
     label: string;
     match: "any" | "all";
 }) => string;
+/** `select` の絞り込みの候補の値を、チェックボックスを持つ `li` の並びの HTML にして返却する */
+export declare const renderFilterOptions: ({ candidates, checked, }: {
+    /** 候補の値の並び */
+    candidates: string[];
+    /** 選んでいる値 */
+    checked: string[];
+}) => string;
 /** 表の見えている幅に収まらず留まっていない列のピン止めのボタンの名前に付ける文言 */
 export declare const PIN_UNPINNED_SUFFIX = "\uFF08\u8868\u306E\u5E45\u306B\u53CE\u307E\u3089\u306A\u3044\u305F\u3081\u7559\u307E\u3063\u3066\u3044\u307E\u305B\u3093\uFF09";
 /** ピン止めのボタンの名前（`aria-label`）を返却する。留まっていない列は `PIN_UNPINNED_SUFFIX` を付ける */

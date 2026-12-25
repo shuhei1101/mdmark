@@ -51,6 +51,19 @@ export type TableRowAddResult = {
     kind: "error" | "kept" | "added";
     message?: string | undefined;
 };
+/** 行のキーを持つ本文の行 */
+export declare const keyedRows: (wrapper: HTMLElement) => HTMLTableRowElement[];
+/** 押せる行か */
+export declare const isPressable: (row: Element | null) => boolean;
+/** 表示している本文の行（絞り込みで隠れた行と今のページの外の行を除く） */
+export declare const shownRows: (wrapper: HTMLElement) => HTMLTableRowElement[];
+/** `tabindex="0"` にする行を 1 つにする */
+export declare const setFocusRow: ({ wrapper, target, }: {
+    wrapper: HTMLElement;
+    target: HTMLTableRowElement;
+}) => void;
+/** 表の中でフォーカスを持つ要素か、フォーカスが移る途中の移る先の要素を返却する（表の中に無ければ `undefined`） */
+export declare const focusTargetIn: (wrapper: HTMLElement) => HTMLElement | undefined;
 /** `attachTableRows` を付けた表の編集中のセルを、編集を通知せずに前の中身へ戻す。取り消したかを返却する */
 export declare const cancelTableEdit: ({ wrapper, }: {
     wrapper: HTMLElement;

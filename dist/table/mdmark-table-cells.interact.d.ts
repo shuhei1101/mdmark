@@ -30,6 +30,4 @@ export declare const showTableRow: ({ wrapper, row, }: {
     wrapper: HTMLElement;
     row: HTMLTableRowElement;
 }) => void;
-/** 行を押せない表の本文がフォーカスを持つ場合に、行を置き換えた後に同じ行と列のセルへフォーカスを戻す関数を返却する */
-export declare const captureCellFocus: (wrapper: HTMLElement) => (() => void) | undefined;
 export {};

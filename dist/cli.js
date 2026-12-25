@@ -66864,7 +66864,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.2+develop.6ed976d";
+  return "v0.17.2+develop.517db1c";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -79508,14 +79508,23 @@ var renderFilterMatch = ({
 var renderDateFields = (value) => {
   return `<div class="mdmark-filter-range"><label class="mdmark-filter-field">\u958B\u59CB\u65E5<input type="date" value="${escapeHtml2(value.from ?? "")}"></label><label class="mdmark-filter-field">\u7D42\u4E86\u65E5<input type="date" value="${escapeHtml2(value.to ?? "")}"></label></div>`;
 };
+var renderFilterOptions = ({
+  candidates,
+  checked
+}) => {
+  const chosen = new Set(checked);
+  return candidates.map(
+    (candidate) => `<li><label><input type="checkbox" value="${escapeHtml2(candidate)}"${chosen.has(candidate) ? " checked" : ""}>${escapeHtml2(candidate)}</label></li>`
+  ).join("");
+};
 var renderValueFields = ({
   value,
   candidates
 }) => {
-  const checked = new Set(value.values ?? []);
-  const items = candidates.map(
-    (candidate) => `<li><label><input type="checkbox" value="${escapeHtml2(candidate)}"${checked.has(candidate) ? " checked" : ""}>${escapeHtml2(candidate)}</label></li>`
-  ).join("");
+  const items = renderFilterOptions({
+    candidates,
+    checked: value.values ?? []
+  });
   return `<label class="mdmark-filter-field">\u5019\u88DC\u3092\u691C\u7D22<input class="mdmark-filter-search" type="search"></label><ul class="mdmark-filter-options">${items}</ul><p class="mdmark-filter-none" hidden>\u4E00\u81F4\u3059\u308B\u5019\u88DC\u304C\u3042\u308A\u307E\u305B\u3093</p>`;
 };
 var PIN_UNPINNED_SUFFIX = "\uFF08\u8868\u306E\u5E45\u306B\u53CE\u307E\u3089\u306A\u3044\u305F\u3081\u7559\u307E\u3063\u3066\u3044\u307E\u305B\u3093\uFF09";
