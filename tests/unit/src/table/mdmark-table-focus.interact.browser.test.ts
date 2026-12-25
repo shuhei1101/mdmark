@@ -320,12 +320,14 @@ test("test_capture_table_focus_when_control", async () => {
       column: "owner",
     }),
     expect.objectContaining({ kind: "control", selector: next }),
-    ...Array.from({ length: 2 }, () =>
-      expect.objectContaining({
-        kind: "control",
-        selector: "button.mdmark-table-menu",
-      }),
-    ),
+    expect.objectContaining({
+      kind: "control",
+      selector: "button.mdmark-table-menu",
+    }),
+    expect.objectContaining({
+      kind: "control",
+      selector: "button.mdmark-table-menu",
+    }),
     expect.objectContaining({
       kind: "control",
       selector: ".mdmark-table-add-button",
