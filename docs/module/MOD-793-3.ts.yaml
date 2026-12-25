@@ -659,6 +659,7 @@ notes:
     | --- | --- | --- | --- |
     | `reserveRender`・`renderReserved` | 予約・まとめる・reserve・schedule・queueMicrotask | `scheduleRender`（このファイルと、ほかのカスタム要素）・`guardRangeSteps`（`src/map/index.ts`） | 別に新規作成する。`scheduleRender` は 1 つの要素の代入をまとめる予約で、要素をまたぐ予約の一覧を持たない。`guardRangeSteps` は、図の範囲を元のコードブロックに戻す処理と、図の失敗の一覧に結び付いている |
     | `keepsColumnsFeature`（プロパティ） | 機能・保つ・隠した列・keep・feature・hidden | `withColumnsFeature`（このファイルの内部の関数）・`structureChanged`（このファイル）・`TableState`（`table.interact.ts`） | 別に新規作成し、機能を加える処理は `withColumnsFeature` の条件を広げる。`structureChanged` は代入の有無の判定で、付けた理由を持たない。`TableState` はアプリに公開する状態の元で、記録を含めると公開の値が変わる |
+    | `keepsColumnsFeatureOf`（非公開のメソッド）・`hidesColumns`（内部の関数） | 隠した列・引き継ぐ・hide・hidden・keep | `stateToApply`（このファイル）・`restoreHidden`（`table.interact.ts` の内部の関数） | 別に新規作成する。`stateToApply` は戻す状態を決め、表に付ける機能を扱わない。`restoreHidden` は列を隠す操作で、隠す列があるかの判定を持たない |
     | `discard`（メソッド） | 空・解除・失敗・clear | `disconnectedCallback`（このファイル） | 別に新規作成する。`disconnectedCallback` は要素の中身を残す |
     | `MdmarkTableRowAddDetail` | イベントの値・detail・行の追加 | `MdmarkTableRowClickDetail` | 別に新規作成する。行の押下は行のキーだけを持ち、入力欄の値を持たない |
     | `focusRow`（メソッド） | 行・フォーカス | `focusRowByKey`（`mdmark-table.interact.ts`） | 既存を使用する。要素のメソッドは描いた表を指定して呼ぶだけにする |
