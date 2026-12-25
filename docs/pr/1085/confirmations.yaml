@@ -1,0 +1,26 @@
+confirmations:
+  - topic: iPad の実機で、動画と音声の多い文書の重さを計測するか
+    decision: '案 A: iPad で計測する（推奨案）47 回の計測の結果を全て受信した'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5047867465
+  - topic: iPad の実機で、MindStella での比較と本文の作り直しの計測（2 回目）をするか
+    decision: '案 A: iPad で 2 回目の計測をする（推奨案）。回答の時点で計測は未実施'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5048136363
+  - topic: 2 回目の計測の結果が届いていないが、計測するか
+    decision: '案 B: 計測をやめ、本文の作り直しでプレーヤーが増えることを原因とみなして進める'
+    decided_by: reply
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5048162675
+  - topic: マージの判定を、取り除いた本文に残る読み込み済みのプレーヤーの数に変更し、iPad での確認をマージの後にするか
+    decision: '案 B: マージの判定は自動テストで行う。iPad での専用の確認はせず、普段の使用で重さが残っていた場合に利用者が Issue で知らせる'
+    decided_by: reply
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5048617004
+  - topic: 表示中の文書と関係しない変更でも本文を作り直す動作について、MindStella へ起票するか
+    decision: '案 A: 起票する（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1085#discussion_r5048617553

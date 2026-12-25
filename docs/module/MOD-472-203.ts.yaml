@@ -176,7 +176,7 @@ functions:
       3. 描く世代を 0、片付けたマーカーを `false`、操作を削除する関数・右側の目次を削除する関数・先頭へ戻るボタンを削除する関数を無しにし、右側の目次の状態（`SideTocState`）を `{ open: false, pinned: false }` で作り、セクションの開閉の記録（`SectionStates`）と部品の開閉の記録（`PartStates`）を空の `Map` で作る。`documentKey` が空でない文字列なら、`window.sessionStorage`（参照で例外になるときは `console.warn` に出して `null`）から `documentStateKey`（`location.pathname` と `documentKey`）の状態を `readDocumentState` で読み込み、`createDocumentStates` で作った 7 つの記録をこの 2 つの記録と組の無いタブの選択の記録・表の並べ替えと絞り込みの記録・図の状態の記録・図の高さの記録・動画の幅の記録にする。`createDocumentStates` がまとめて呼ぶ `onChange` で、片付けたマーカーが `false` なら `documentStateOf` の状態を `writeDocumentState`（`limit` は `DOCUMENT_STATE_LIMIT`）で記載する（`destroy` は片付けたマーカーを `true` にしてから記録を空にするため、空にした記録を記載しない）。`documentKey` が無いか空の文字列・文字列でないときは sessionStorage を読み込みも記載もせず、図の状態の記録・図の高さの記録・動画の幅の記録を空の `Map` で作る（`update` の間だけ保ち、`mount` をまたいで保たない）
       4. 文書を描く。描くたびに次の処理をする
          - 世代を 1 進め、前の操作を削除する関数・右側の目次を削除する関数・先頭へ戻るボタンを削除する関数があれば呼ぶ
-         - 本文の HTML と機能のオン・オフを得て（文書を描く。`opts` の `index`・`docId`・`references`・`aliases` を指定する）、戻りの `page` を既定を適用した設定に重ねてこの描画の設定にする（ページの設定を重ねる）。`el` の中を本文の HTML に置き換え、`el` に `ROOT_CLASS` を付け、`COLOR_THEME_ATTRIBUTE` にこの描画の設定の `colorTheme` を付ける。`COLOR_SCHEME_CLASSES` の 2 つの class を削除してから、この描画の設定の `colorScheme` が `light`・`dark` ならその class を付ける
+         - 本文の HTML と機能のオン・オフを得て（文書を描く。`opts` の `index`・`docId`・`references`・`aliases` を指定する）、戻りの `page` を既定を適用した設定に重ねてこの描画の設定にする（ページの設定を重ねる）。本文の HTML を `template` に入れ、動画と音声の読み込みを遅らせてから（動画と音声の読み込みを遅らせる。`rendered` を指定した場合と、下の色分けした本文の中身を配置する場合も同じ）、`el` の中をその中身に置き換え、`el` に `ROOT_CLASS` を付け、`COLOR_THEME_ATTRIBUTE` にこの描画の設定の `colorTheme` を付ける。`COLOR_SCHEME_CLASSES` の 2 つの class を削除してから、この描画の設定の `colorScheme` が `light`・`dark` ならその class を付ける
          - 機能のオン・オフを記録する
          - 機能の `side-toc` がオンなら右側の目次を付け（右側の目次を付ける。この描画の設定の `sideToc.mode`・機能の `sections`・手順 3 の状態を指定する。前の描画と `sideToc.mode` が違うときは、指定する前に手順 3 の状態を `{ open: false, pinned: false }` に戻す）、削除する関数を記録する。以降の記法の操作・外部ライブラリ・色分け・部品・差分に描いた要素として指定するのは、戻りの `content`（本文の列。右側の目次を付けないときは `el`）
          - 比較元があって本文と違うときは、本文の HTML を `el` に配置する前に、本文と比較元の Markdown を、機能 `frontmatter` だけをオンにした同じ引数で描いた `template` の中身を、元の機能 `frontmatter` のオン・オフ（`frontmatter`）と一緒に `colorDiffBlocks` に経由し、本文の中身を `el` に配置する（下の `blocks` の色分けと同じ）
@@ -223,6 +223,7 @@ functions:
       - MOD-843-1#functions[createDocumentStates]
       - MOD-843-1#functions[documentStateOf]
       - MOD-1016-2#functions[attachTablePrint]
+      - MOD-1085-1#functions[deferMediaLoads]
     refs:
       - to: IF-472-35
         type: requires
@@ -600,6 +601,12 @@ functions:
         condition: 2 つの文を比べる範囲の両方の文に、24 列の表と、閉じた `details` の中の 24 列の表を持つ文書を描き、同じ文書で `update` を呼んだ後に `beforeprint`・`afterprint` を送信する
         mock: なし
         expected: '`beforeprint` の後、範囲の中の全ての `details` が `open` を持ち、範囲の中の全ての表が `data-print-width` を持つ。`afterprint` の後は、どちらも持たない'
+      - name: test_mount_when_media_deferred
+        case: 正常
+        summary: どの描き方でも、離れた動画の読み込みを遅らせる
+        condition: 画面の高さの 5 倍を超える段落の後ろに `![操作](demo.mp4){autoplay}` を持つ文書を、`markdown` のみ・`baseMarkdown` に別の本文を指定・`rendered` を指定・`update` の 4 通りで描く
+        mock: なし
+        expected: どの場合も、`video` が `preload="none"` で `autoplay` を持たず、`src` が `demo.mp4`
   - name: checkBaseMarkdown
     title: 比較元を検める
     container: src/mount.ts

@@ -155,7 +155,7 @@ files:
     visibility: public
     category: 使用方法
     description: 画像の属性・キャプション・ライトボックス・ギャラリー・動画・GIF・音声・アセットの配置場所の手順を説明し、画像や動画を文書に配置するときに参照する。
-    tags: [topic:画像, topic:動画, topic:音声, topic:構文, topic:ガイド]
+    tags: [topic:画像, topic:動画, topic:音声, topic:構文, topic:ガイド, action:読み込み]
   - path: 記載する/図と表に番号を付ける.md
     id: guide-write-figure-numbers
     name: 図と表に番号を付ける

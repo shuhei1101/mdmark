@@ -1430,6 +1430,49 @@ test("test_mount_when_media_autoplay", async () => {
   expect(played).toBe(0);
 });
 
+// どの描き方でも、離れた動画の読み込みを遅らせる（正常系）
+test("test_mount_when_media_deferred", async () => {
+  // 準備
+  const markdown = [
+    ...Array.from({ length: 400 }, () => "段落"),
+    "![操作](demo.mp4){autoplay}",
+  ].join("\n\n");
+  const { renderForMount } = await loadMount();
+  /** 描いた動画の、読み込みと自動再生の属性 */
+  const stateOf = (el: HTMLElement) => {
+    const video = el.querySelector("figure.mdmark-media video");
+    return {
+      preload: video?.getAttribute("preload"),
+      autoplay: video?.hasAttribute("autoplay"),
+      src: video?.getAttribute("src"),
+    };
+  };
+  const plain = createElement();
+  const colored = createElement();
+  const rendered = createElement();
+  const updated = createElement();
+  // 実行
+  await mountTracked({ el: plain, opts: { markdown } });
+  await mountTracked({
+    el: colored,
+    opts: { markdown, baseMarkdown: "前の本文\n" },
+  });
+  await mountTracked({
+    el: rendered,
+    opts: await renderForMount({ markdown }),
+  });
+  const handle = await mountTracked({ el: updated, opts: { markdown: "a" } });
+  handle.update({ markdown });
+  // 検証
+  for (const el of [plain, colored, rendered, updated]) {
+    expect(stateOf(el)).toEqual({
+      preload: "none",
+      autoplay: false,
+      src: "demo.mp4",
+    });
+  }
+});
+
 // 読み込みと保存の関数の update・remove が関数でないと投げる（異常系）
 test("test_mount_when_comment_store_edit_invalid", async () => {
   // 準備

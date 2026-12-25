@@ -1,0 +1,15 @@
+テストのキャッシュの確認:
+  説明: 'マージの push で起動する `.github/workflows/test.yml` のジョブ `cache` が、WebKit を含む新規のキーのキャッシュを `develop` に作るのを待ち、`develop` で同じ workflow を `layer=unit` で起動して、キャッシュを復元した場合の step（`npx playwright install-deps chromium webkit`）が成功するかを確認する。作業ブランチでは、どちらも起動できないため、マージの後に確認する。GitHub Actions の実行の記録のみが増え、変更する設定とデータは無いため、切り戻しは無い。確認のスクリプトは、単体テストの実行の完了を最大 660 秒待つため、コマンドの待ちの上限を 780 秒にする（実行のスクリプトは最大 240 秒で、300 秒に収まる）'
+  タグ: [CI, キャッシュ]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: テストのキャッシュの確認/疎通確認.py
+  実行: テストのキャッシュの確認/実行.py
+  確認: テストのキャッシュの確認/確認.py
+  切り戻し: null
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: '`gh cache list --ref refs/heads/develop` に `test-deps-chromium-webkit-Linux-` で始まるキーがあり、それを作ったジョブ `cache` が成功している。その後に `develop` で手動で起動した `test.yml` の実行で、`依存をインストールする` と `ブラウザをインストールする` が `skipped`、`ブラウザの OS のライブラリを入れる` が `success` で、ジョブ `test` が成功している'
+  確認の範囲: 目的の全て
+  状態: skipped

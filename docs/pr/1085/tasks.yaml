@@ -1,0 +1,102 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-24T15:19:04.009429+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 対象の設計書（SC-472-67・IF-472-34・IF-472-35・CMP-472-36・MOD-472-330）は既にある
+    updated_by: planner
+    updated_at: '2026-12-24T15:19:04.009429+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めの依頼ではない
+    updated_by: planner
+    updated_at: '2026-12-24T15:19:04.009429+00:00'
+  - process: PoC 検証
+    status: done
+    note: iPad の Safari での原因の計測。実機の操作は利用者へ依頼する
+    updated_by: planner
+    updated_at: '2026-12-24T17:16:04.235599+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: ユースケースの連鎖は変わらない
+    updated_by: planner
+    updated_at: '2026-12-24T15:19:04.009429+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: デザイン方針（docs/design-policy.md）があり、外観の方向を変えない（判定フローチャート『モック要否』の Q4 YES）
+    updated_by: planner
+    updated_at: '2026-12-24T15:19:04.009429+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の追加・削除と画面遷移の変更が無い（判定フローチャート『モック要否』の Q2 NO）
+    updated_by: planner
+    updated_at: '2026-12-24T15:19:04.009429+00:00'
+  - process: 単一ユースケース設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T00:15:12.063709+00:00'
+  - process: モック作成
+    status: skipped
+    note: 枠の外観。PoC 検証の結果で、外観を変えない案を選んだ場合は対象外にする
+    reason: 案 C では外観が変わらない（判定フローチャート『モック要否』の Q1 NO）
+    updated_by: planner
+    updated_at: '2026-12-24T17:16:04.235599+00:00'
+  - process: データ設計
+    status: skipped
+    reason: データの構造は変わらない
+    updated_by: planner
+    updated_at: '2026-12-24T15:19:04.009429+00:00'
+  - process: インターフェース定義設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T00:28:04.392949+00:00'
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP サーバーを扱わない
+    updated_by: planner
+    updated_at: '2026-12-24T15:19:04.009429+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM を呼ばない
+    updated_by: planner
+    updated_at: '2026-12-24T15:19:04.009429+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM を呼ばない
+    updated_by: planner
+    updated_at: '2026-12-24T15:19:04.009429+00:00'
+  - process: 部品設計
+    status: skipped
+    reason: CMP-472-36 のままで要件を満たせる。部品（`renderMedia`）が返却する HTML・引数・状態・外観は変わらず、読み込みの時機は `mount` が変更する
+    updated_by: planner
+    updated_at: '2026-12-25T00:40:14.824696+00:00'
+  - process: 画面設計
+    status: skipped
+    note: SCR-472-4。PoC 検証の結果で、UI 項目を変えない案を選んだ場合は対象外にする
+    reason: 案 C では UI 項目と操作が変わらない（判定フローチャート『画面設計要否』の Q2 NO）
+    updated_by: planner
+    updated_at: '2026-12-24T17:16:04.235599+00:00'
+  - process: モジュール構成設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T00:40:14.824696+00:00'
+  - process: ドキュメント修正
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T00:50:24.682642+00:00'
+  - process: 単体テスト作成
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T01:02:21.585291+00:00'
+  - process: 実装
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T01:02:21.585291+00:00'
+  - process: 結合テスト作成
+    status: done
+    note: WebKit の結合テストを実行した後に、CMD-472-1 の環境構築の `verification` を更新する。`.github/workflows/test.yml` の変更は、作業ブランチのランナーで確認する
+    updated_by: planner
+    updated_at: '2026-12-25T01:58:27.749501+00:00'

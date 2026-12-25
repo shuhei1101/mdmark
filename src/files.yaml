@@ -1393,6 +1393,12 @@ files:
     related:
       - to: MOD-801-2
         type: implements
+  - path: media/media-load.interact.ts
+    description: 「本文の動画と音声を画面に近づいた時に読み込み、文書から取り除かれた時に解放する処理」を受け持ち、動画と音声の読み込みの時機と解放の仕方を変える際に参照する。
+    tags: [topic:dom, topic:動画, topic:音声]
+    related:
+      - to: MOD-1085-1
+        type: implements
   - path: media/media-ratio.interact.ts
     description: 「幅を記載した画像と動画の縦横の比を図に入れ、幅の指定と高さの上限の両方に収める処理」を受け持ち、描いた文書での画像と動画の大きさを変える際に参照する。
     tags: [topic:dom, topic:動画, topic:画像]

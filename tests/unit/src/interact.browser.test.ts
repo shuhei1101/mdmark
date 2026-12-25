@@ -1,9 +1,13 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { resolveConfig } from "../../../src/config.ts";
+import type * as MediaLoadModule from "../../../src/media/media-load.interact.ts";
+import { renderDocument } from "../../../src/render/index.ts";
 import type { PartStates } from "../../../src/shared/part-states.interact.ts";
 import type { TableSortFilterStates } from "../../../src/table/table.interact.ts";
 import { wrapHtml } from "../helpers/charts.ts";
-import { createRoot, removeRoots } from "../helpers/dom.ts";
+import { createRoot, createRootFromHtml, removeRoots } from "../helpers/dom.ts";
 import { INTERACTION_SETTINGS } from "../helpers/interact.ts";
+import { loadSource } from "../helpers/lazy.ts";
 
 /** 操作を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadInteract = () => import("../../../src/interact.ts");
@@ -460,6 +464,89 @@ test("test_attach_interactions_when_media_ratio", async () => {
   for (const figure of off.root.querySelectorAll<HTMLElement>("figure")) {
     expect(figure.style.getPropertyValue("--mdmark-media-ratio")).toBe("");
   }
+});
+
+// 動画と音声がオンなら、近づいた時の読み込みを付ける（正常系）
+test("test_attach_interactions_when_media_loads", async () => {
+  // 準備
+  const { attachInteractions } = await loadInteract();
+  const createVideo = (features: Record<string, boolean>) => {
+    const created = createRoot("![操作](demo.mp4)\n");
+    const video = created.root.querySelector("video");
+    video?.setAttribute("preload", "none");
+    detachers.push(
+      attachInteractions({
+        root: created.root,
+        features: { ...created.features, ...features },
+        ...INTERACTION_SETTINGS,
+        placement: "top",
+      }),
+    );
+    return video;
+  };
+  // 実行
+  const resizable = createVideo({ media: true, "media-resize": true });
+  const fixed = createVideo({ media: true, "media-resize": false });
+  const off = createVideo({ media: false });
+  // 検証
+  await vi.waitFor(() => {
+    expect(resizable?.getAttribute("preload")).toBe("metadata");
+    expect(fixed?.getAttribute("preload")).toBe("metadata");
+  });
+  expect(off?.getAttribute("preload")).toBe("none");
+});
+
+// 比べる範囲の中の動画を、描き直した後も読み込む（正常系）
+test("test_attach_interactions_when_compare_has_media", async () => {
+  // 準備
+  const { attachInteractions } = await loadInteract();
+  const { deferMediaLoads } = await loadSource(
+    import.meta.glob<typeof MediaLoadModule>(
+      "../../../src/media/media-load.interact.ts",
+    ),
+  );
+  // 見せ方の切り替えは元の行番号で文を対応させるため、行番号を持つ HTML を描く
+  const { html, features } = renderDocument({
+    markdown: [
+      "<!-- compare -->",
+      "",
+      "### 変更前",
+      "",
+      "![前](before.mp4){autoplay}",
+      "",
+      "### 変更後",
+      "",
+      "![後](after.mp4){autoplay}",
+      "",
+      "<!-- /compare -->",
+      "",
+    ].join("\n"),
+    config: resolveConfig({}),
+  });
+  const root = createRootFromHtml(html);
+  root.style.width = "1280px";
+  deferMediaLoads(root);
+  detachers.push(
+    attachInteractions({
+      root,
+      features,
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+    }),
+  );
+  // 実行
+  [...root.querySelectorAll<HTMLButtonElement>("button")]
+    .find((button) => button.textContent.trim() === "横並び")
+    ?.click();
+  // 検証
+  await vi.waitFor(() => {
+    const videos = [...root.querySelectorAll(".mdmark-diff-pair video")];
+    expect(videos).toHaveLength(2);
+    for (const video of videos) {
+      expect(video.getAttribute("preload")).toBe("metadata");
+      expect(video.hasAttribute("autoplay")).toBe(true);
+    }
+  });
 });
 
 // タブの選択と表の並べ替えの記録を各部品の操作へ指定する（正常系）

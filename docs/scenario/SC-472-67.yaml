@@ -566,6 +566,117 @@ scenarios:
     test: test_normal_when_media_reloaded_after_operations
     notes:
       再現の手順: '#845 の話し合いのフォルダの資料（`docs/A-26.mark.md`）の操作の手順（コメントのパネルを開く = 描く先の要素の幅を 0 にする、別のページへ移って戻る = 別の文書を描いて戻す）を、mdmark の中で観測できる操作に置き換えた'
+  - name: 正常シナリオ（近づくか開くまで動画と音声を読み込まない）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: 画面の大きさは 1280×800
+      - name: 動画と音声の多い Markdown
+        description: '先頭に動画 `![先頭](top.mp4)`、その後ろに 2 つの中身を持つタブの範囲（2 つ目の中身に `![タブの動画](tab.mp4)`・`![タブの音声](tab.mp3)`・`![自動再生](auto.mp4){autoplay}`）、`<!-- details: {"title": "補足"} -->` の範囲に `![補足の動画](details.mp4)`、見出し `## 付録` の `<!-- section: {"open": false} -->` のセクションに `![付録の動画](section.mp4)`、その後ろの同じ階層の見出し `## 本編` の下に、画面の高さの 5 倍を超える段落と、末尾の `![末尾](bottom.mp4)` を持つ文書'
+        notes: 動画の大きさは 320×180 にし、タブの中身の全体が画面に収まるようにする。ファイルごとに要求の有無を見分けるため、全て別の URL にする。`## 本編` は、`bottom.mp4` が閉じたセクションに入らないようにするために配置する
+      - name: Mock
+        description: 正常シナリオと同じ。動画・音声は手元の応答で返却し、要求された URL を応答の側で記録する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 再生バー付きの video と audio を描き、画面に近い動画のみを読み込む
+        P-->>U: 文書を表示
+        U->>P: 2 つ目のタブを開く
+        M->>M: 表示された動画と音声を読み込む
+        P-->>U: 再生できる動画と音声
+        U->>P: 折りたたみとセクションを開く
+        P-->>U: 再生できる動画
+        U->>P: 文書の末尾までスクロールする
+        P-->>U: 再生できる末尾の動画
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた後、`top.mp4` が読み込まれて `readyState` が 1 以上になり、ほかの 6 つのファイルは要求されていない
+      - タブを開いた後、`tab.mp4`・`tab.mp3`・`auto.mp4` の `readyState` が 1 以上になり、`details.mp4`・`section.mp4`・`bottom.mp4` は要求されていない
+      - '`auto.mp4` は、タブを開くまで再生が始まらず、開いた後に操作なしで `currentTime` が進む'
+      - 折りたたみとセクションを開いた後、`details.mp4` と `section.mp4` の `readyState` が 1 以上になり、`bottom.mp4` は要求されていない
+      - 末尾までスクロールした後、`bottom.mp4` の `readyState` が 1 以上になる
+      - 開いた動画と音声の再生を押すと、`currentTime` が進む
+      - 記載の警告が出ていない
+    test: test_normal_when_media_loaded_on_approach
+  - name: 正常シナリオ（本文を作り直した後に前の動画と音声を残さない）
+    setup:
+      - name: 本文を作り直すページ
+        description: 正常シナリオと同じ。別の要素に描いてから前の要素と入れ替える操作を、片付け（`destroy`）を呼ばずに 3 回繰り返す
+        notes: 取り除いた要素の動画と音声は、状態を確認するためにページから参照できるようにする
+      - name: 動画と音声の Markdown
+        description: 先頭に `![先頭](top.mp4)`、2 つの中身を持つタブの範囲の 2 つ目の中身に `![タブの動画](tab.mp4)`・`![タブの音声](tab.mp3)`、画面の高さの 5 倍を超える段落、末尾に `![末尾](bottom.mp4)` を持つ文書
+      - name: Mock
+        description: 正常シナリオと同じ。動画・音声は手元の応答で返却する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        P-->>U: 文書を表示
+        loop 3 回
+          U->>P: 2 つ目のタブを開き、動画と音声が読み込まれてから最初のタブに戻す
+          U->>P: 末尾までスクロールし、末尾の動画が読み込まれるまで待つ
+          P->>M: 別の要素に同じ Markdown を描かせる
+          P->>P: 前の要素を片付けずに取り除く
+          M->>M: 取り除かれた動画と音声の読み込みを解放する
+          P-->>U: 作り直した文書を表示
+        end
+        U->>P: 先頭の動画の再生を押す
+        P-->>U: 動画を再生
+      ```
+
+      <!-- /map -->
+    expected:
+      - 3 回とも、取り除く直前に、`top.mp4`（スクロールで離れたもの）・`tab.mp4` と `tab.mp3`（閉じたタブの中のもの）・`bottom.mp4`（画面内のもの）の全ての `readyState` が 1 以上
+      - 3 回とも、取り除いた後に、その 4 つの `readyState` が全て 0 になる
+      - 最後に描いた文書の先頭の動画の再生を押すと、`currentTime` が進む
+      - 動画と音声の要求に失敗の応答が無い
+    test: test_normal_when_body_recreated_without_destroy
+  - name: 正常シナリオ（取り除いた本文を入れ直す）
+    setup:
+      - name: 本文を取り除いて入れ直すページ
+        description: 正常シナリオと同じ。描いた要素を文書から取り除き、動画の `readyState` が 0 になった後に、同じ要素を元の場所へ入れ直す
+      - name: 動画の Markdown
+        description: 正常シナリオ（再生位置を前後に移す）と同じ文書
+      - name: Mock
+        description: 正常シナリオ（再生位置を前後に移す）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        P-->>U: 文書を表示
+        U->>P: 動画を 20 秒の位置まで進めて一時停止する
+        P->>P: 描いた要素を取り除く
+        M->>M: 動画の読み込みを解放する
+        P->>P: 同じ要素を入れ直す
+        M->>M: 動画をもう一度読み込み、再生位置を戻す
+        P-->>U: 20 秒の位置で止まった動画
+        U->>P: 再生を押す
+        P-->>U: 20 秒の位置から再生
+      ```
+
+      <!-- /map -->
+    expected:
+      - 入れ直した後、動画の `readyState` が 1 以上になり、`currentTime` が 19〜21 秒で、再生は始まっていない
+      - 再生を押すと、その位置から `currentTime` が進む
+    test: test_normal_when_removed_body_reinserted
 lead: 文書の作成者が、画像の後ろの属性でサイズと配置を指定し、title をキャプションにし、ギャラリーのマーカーで画像を格子に並べ、テーマごとに出す画像を分け、動画・音声・GIF を画像と同じ記載方法で配置すると、mdmark がそれぞれ図・格子・再生バー・止める・再生するボタンで描く。
 primary_actor: 文書の作成者
 stakeholders:
@@ -575,7 +686,7 @@ trigger: 利用側のページが、画像・動画・音声を持つ文書を�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
   - 画像の属性・ギャラリー・動画・音声・GIF の機能がオン（既定）
-success_guarantee: 属性のとおりの幅と配置で画像が描かれ、title がキャプションになる。ギャラリーは指定した列の格子に並ぶ。動画と音声は再生バー付きで描かれ、再生バーを持つ動画と本文の画像は画面の高さに対する割合に収まり、`{width=…}` を指定しなければ元の大きさより引き延ばされない。GIF は止める・再生するボタンを持つ。GitHub では画像とリンクとして読み込める。
+success_guarantee: 属性のとおりの幅と配置で画像が描かれ、title がキャプションになる。ギャラリーは指定した列の格子に並ぶ。動画と音声は再生バー付きで描かれ、再生バーを持つ動画と本文の画像は画面の高さに対する割合に収まり、`{width=…}` を指定しなければ元の大きさより引き延ばされない。画面から遠い動画と音声、閉じたタブと折りたたみの中の動画と音声は、読者が近づくか開くまでファイルを読み込まない。ページが本文を取り除くと、その動画と音声の読み込みを解放し、同じ要素を入れ直すと同じ再生位置から再生できる。GIF は止める・再生するボタンを持つ。GitHub では画像とリンクとして読み込める。
 minimal_guarantee: 読み込めない属性は記載の警告で通知し、読み込めた属性だけを適用して描く。
 test_file: tests/e2e/単一ユースケース/画像・動画・音声を配置する.spec.ts
 tags:
@@ -583,3 +694,5 @@ tags:
     main: true
   - name: topic:動画
   - name: topic:音声
+  - name: action:読み込み
+  - name: action:再生

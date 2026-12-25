@@ -13,7 +13,9 @@ import type {
 import { leafHeight } from "../../../src/map/layout.ts";
 import { iconSvg } from "../../../src/shared/icons.part.ts";
 import {
+  arrayOf,
   defined,
+  isNumber,
   isRecord,
   isString,
   objectOf,
@@ -311,7 +313,10 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
   Reflect.deleteProperty(navigator, "clipboard");
-  history.replaceState(null, "", location.pathname);
+  // WebKit は `replaceState` を 10 秒に 100 回までに制限するため、テストが URL か状態を変えた場合だけ戻す
+  if (location.search + location.hash !== "" || history.state !== null) {
+    history.replaceState(null, "", location.pathname);
+  }
 });
 
 // 要素の中に Markdown を HTML として描く（正常系）
@@ -18675,6 +18680,544 @@ test("test_normal_when_video_resize_disabled", async () => {
     el2.querySelector("figure.mdmark-image .mdmark-media-resize"),
   ).toBeNull();
   expect(el3.querySelector(".mdmark-media-resize")).toBeNull();
+});
+
+/** 動画と音声の見本の配信の記録（応答したファイルと、待たせている応答の数） */
+const isMediaLog = objectOf({
+  required: { responded: arrayOf(isString), held: isNumber },
+});
+
+/** 動画と音声の見本を、応答したファイルを記録しながら配る場所。名前ごとに記録を分ける */
+const createMediaSource = () => {
+  const name = crypto.randomUUID();
+  return {
+    /** ファイルの URL。`long-` で始まる名前は 30 秒、ほかは 1 秒。`held-` で始まる名前は `send` を呼ぶまで応答を待たせる */
+    url: (file: string): string =>
+      `${location.origin}/fixtures/media/${name}/${file}`,
+    /** 応答したファイル（クエリを含む）を並べ替えて返却する */
+    responded: async (): Promise<string[]> => {
+      const response = await fetch(`/fixtures/media-log/${name}`);
+      const log = checked({ value: await response.json(), is: isMediaLog });
+      return log.responded.sort();
+    },
+    /** 待たせている応答の数 */
+    heldCount: async (): Promise<number> => {
+      const response = await fetch(`/fixtures/media-log/${name}`);
+      return checked({ value: await response.json(), is: isMediaLog }).held;
+    },
+    /** 待たせている応答を返す */
+    send: async (): Promise<void> => {
+      await fetch(`/fixtures/media-send/${name}`);
+    },
+  };
+};
+
+/** 動画と音声の読み込みと解放を待つ上限（ミリ秒） */
+const MEDIA_WAIT_MS = 10_000;
+
+/** 要求しないことを確認する前に待つ時間（ミリ秒） */
+const MEDIA_SETTLE_MS = 500;
+
+/** 通知と要求が終わるまで待つ */
+const settleMedia = (): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, MEDIA_SETTLE_MS);
+  });
+
+/** 画面の高さの 5 倍を超える段落の Markdown */
+const MEDIA_TALL_PARAGRAPHS = Array.from({ length: 200 }, () => "段落").join(
+  "\n\n",
+);
+
+/** ファイル名が `file` の動画か音声 */
+const mediaNamed = ({
+  el,
+  file,
+}: {
+  el: ParentNode;
+  file: string;
+}): HTMLMediaElement => {
+  const media = [...el.querySelectorAll<HTMLMediaElement>("video, audio")].find(
+    (item) => item.getAttribute("src")?.split("?")[0]?.endsWith(`/${file}`),
+  );
+  if (media === undefined) {
+    throw new Error(`動画と音声が無い: ${file}`);
+  }
+  return media;
+};
+
+/** 全ての動画と音声がメタデータを読み込むまで待つ */
+const waitMediaLoaded = (list: HTMLMediaElement[]): Promise<void> =>
+  vi.waitFor(
+    () => {
+      for (const media of list) {
+        expect(media.readyState).toBeGreaterThanOrEqual(1);
+      }
+    },
+    { timeout: MEDIA_WAIT_MS },
+  );
+
+/** 全ての動画と音声が解放されるまで待つ */
+const waitMediaReleased = (list: HTMLMediaElement[]): Promise<void> =>
+  vi.waitFor(
+    () => {
+      for (const media of list) {
+        expect(media.hasAttribute("src")).toBe(false);
+        expect(media.readyState).toBe(0);
+      }
+    },
+    { timeout: MEDIA_WAIT_MS },
+  );
+
+/** 文書の `index` 番目のタブを選ぶ */
+const selectTab = ({ el, index }: { el: Element; index: number }): void => {
+  const tab = el.querySelectorAll<HTMLElement>('[role="tab"]')[index];
+  if (tab === undefined) {
+    throw new Error(`タブが無い: ${String(index)}`);
+  }
+  tab.click();
+};
+
+/** 動画か音声の中央まで画面をスクロールする */
+const scrollToMedia = (media: HTMLMediaElement): void => {
+  media.scrollIntoView({ block: "center", behavior: "instant" });
+};
+
+/** 2 つ目の中身に `lines` を持つタブの Markdown */
+const mediaTabs = (lines: string[]): string =>
+  [
+    "<!-- tabs -->",
+    "### 一つ目",
+    "一つ目の中身",
+    "### 二つ目",
+    ...lines,
+    "<!-- /tabs -->",
+  ].join("\n\n");
+
+// 描いた直後は画面に近い動画のみを読み込み、開いた時とスクロールした時に、その中の動画と音声を読み込む（正常系（近づくか開くまで動画と音声を読み込まない））
+test("test_normal_when_media_loaded_on_approach_across_browsers", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const el = createElement();
+  const markdown = [
+    `![先頭](${source.url("first.webm")})`,
+    mediaTabs([
+      `![タブの動画](${source.url("tab.webm")})`,
+      `![タブの音声](${source.url("tab.mp3")})`,
+    ]),
+    '<!-- details: {"title": "詳細"} -->',
+    `![詳細の動画](${source.url("details.webm")})`,
+    "<!-- /details -->",
+    "## 閉じた見出し",
+    '<!-- section: {"open": false} -->',
+    `![見出しの動画](${source.url("section.webm")})`,
+    "## 続き",
+    MEDIA_TALL_PARAGRAPHS,
+    `![末尾](${source.url("last.webm")})`,
+  ].join("\n\n");
+  // 実行
+  await mountTracked({ el, opts: { markdown } });
+  const first = mediaNamed({ el, file: "first.webm" });
+  await waitMediaLoaded([first]);
+  await settleMedia();
+  // 検証
+  expect(await source.responded()).toEqual(["first.webm"]);
+  const rest = [
+    "tab.webm",
+    "tab.mp3",
+    "details.webm",
+    "section.webm",
+    "last.webm",
+  ].map((file) => mediaNamed({ el, file }));
+  expect(rest.map((media) => media.getAttribute("preload"))).toEqual(
+    rest.map(() => "none"),
+  );
+  // 実行: タブを選ぶ
+  selectTab({ el, index: 1 });
+  // 検証
+  await waitMediaLoaded([
+    mediaNamed({ el, file: "tab.webm" }),
+    mediaNamed({ el, file: "tab.mp3" }),
+  ]);
+  await settleMedia();
+  expect(await source.responded()).toEqual([
+    "first.webm",
+    "tab.mp3",
+    "tab.webm",
+  ]);
+  // 実行: details とセクションを開き、中の動画を画面に入れる
+  find({ type: HTMLElement, el, selector: "summary" }).click();
+  find({
+    type: HTMLButtonElement,
+    el,
+    selector: '.mdmark-section-toggle[aria-expanded="false"]',
+  }).click();
+  const details = mediaNamed({ el, file: "details.webm" });
+  const section = mediaNamed({ el, file: "section.webm" });
+  scrollToMedia(details);
+  await waitMediaLoaded([details]);
+  scrollToMedia(section);
+  await waitMediaLoaded([section]);
+  await settleMedia();
+  // 検証
+  expect(await source.responded()).toEqual([
+    "details.webm",
+    "first.webm",
+    "section.webm",
+    "tab.mp3",
+    "tab.webm",
+  ]);
+  // 実行: 末尾までスクロールする
+  const last = mediaNamed({ el, file: "last.webm" });
+  scrollToMedia(last);
+  // 検証
+  await waitMediaLoaded([last]);
+  expect(await source.responded()).toEqual([
+    "details.webm",
+    "first.webm",
+    "last.webm",
+    "section.webm",
+    "tab.mp3",
+    "tab.webm",
+  ]);
+  expect(first.getAttribute("src")).toBe(source.url("first.webm"));
+  expect(first.readyState).toBeGreaterThanOrEqual(1);
+}, 60_000);
+
+// 利用側のスクロールする領域の中では、見える範囲の 1 画面分外までの動画を読み込む（正常系（スクロールする領域の中の動画を近づいた時に読み込む））
+test("test_normal_when_media_loaded_in_scroll_area", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const area = createElement();
+  area.style.cssText = "height: 400px; overflow-y: auto";
+  const el = document.createElement("div");
+  area.append(el);
+  // 段落 1 つ分の高さを測り、動画を配置する位置から段落の数を決める
+  const probe = await mountTracked({ el, opts: { markdown: "a\n\nb\n\nc" } });
+  const [top, next] = itemsOf({ list: el.querySelectorAll("p"), count: 3 }).map(
+    (paragraph) => paragraph.getBoundingClientRect().top,
+  );
+  const pitch = defined(next) - defined(top);
+  probe.destroy();
+  const paragraphs = (height: number): string =>
+    Array.from({ length: Math.round(height / pitch) }, () => "段落").join(
+      "\n\n",
+    );
+  // 実行
+  await mountTracked({
+    el,
+    opts: {
+      markdown: [
+        paragraphs(700),
+        `![近い動画](${source.url("near.webm")})`,
+        paragraphs(2_300),
+        `![遠い動画](${source.url("far.webm")})`,
+      ].join("\n\n"),
+    },
+  });
+  const near = mediaNamed({ el, file: "near.webm" });
+  const far = mediaNamed({ el, file: "far.webm" });
+  const areaTop = area.getBoundingClientRect().top;
+  // 検証: 準備した位置が、見える範囲の外で、1 画面分の範囲の中と外にある
+  const nearTop = near.getBoundingClientRect().top - areaTop;
+  expect(nearTop).toBeGreaterThan(400);
+  expect(nearTop).toBeLessThan(800);
+  expect(far.getBoundingClientRect().top - areaTop).toBeGreaterThan(2_000);
+  // 検証
+  await waitMediaLoaded([near]);
+  await settleMedia();
+  expect(await source.responded()).toEqual(["near.webm"]);
+  // 実行
+  area.scrollTop = area.scrollHeight;
+  // 検証
+  await waitMediaLoaded([far]);
+});
+
+// 自動再生の動画を、画面に入るまで再生せず、再生した後に入れ直した動画は止めたままにする（正常系（自動再生の動画を画面に入った時に再生する））
+test("test_normal_when_autoplay_started_in_view", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const el = createElement();
+  const spacer = createElement();
+  await mountTracked({
+    el,
+    opts: {
+      markdown: [
+        mediaTabs([`![自動再生](${source.url("long-auto.webm")}){autoplay}`]),
+        '<!-- html -->\n\n```html\n<div style="height: 1000px"></div>\n```\n\n<!-- /html -->',
+        `![次の自動再生](${source.url("long-near.webm")}){autoplay}`,
+        MEDIA_TALL_PARAGRAPHS,
+        `![末尾の自動再生](${source.url("long-bottom.webm")}){autoplay}`,
+      ].join("\n\n"),
+    },
+  });
+  const auto = mediaNamed({ el, file: "long-auto.webm" });
+  const near = mediaNamed({ el, file: "long-near.webm" });
+  const bottom = mediaNamed({ el, file: "long-bottom.webm" });
+  const all = [auto, near, bottom];
+  const plays = new Map(all.map((media) => [media, 0]));
+  for (const media of all) {
+    media.addEventListener("play", () => {
+      plays.set(media, (plays.get(media) ?? 0) + 1);
+    });
+  }
+  const playCounts = (): Array<number | undefined> =>
+    all.map((media) => plays.get(media));
+  // 検証: 準備した位置が、画面の外で、1 画面分の範囲の中にある
+  expect(near.getBoundingClientRect().top).toBeGreaterThan(800);
+  expect(near.getBoundingClientRect().top).toBeLessThan(1_600);
+  // 検証
+  await waitMediaLoaded([near]);
+  await settleMedia();
+  expect(all.map((media) => media.hasAttribute("autoplay"))).toEqual([
+    false,
+    false,
+    false,
+  ]);
+  expect(playCounts()).toEqual([0, 0, 0]);
+  expect(await source.responded()).toEqual(["long-near.webm"]);
+  // 実行: タブを選ぶ（中の動画の分、後ろの動画は画面から離れる）
+  selectTab({ el, index: 1 });
+  // 検証
+  await vi.waitFor(
+    () => {
+      expect(auto.paused).toBe(false);
+    },
+    { timeout: MEDIA_WAIT_MS },
+  );
+  expect(auto.hasAttribute("autoplay")).toBe(true);
+  expect(auto.hasAttribute("muted")).toBe(true);
+  expect(playCounts()).toEqual([1, 0, 0]);
+  // 実行: 取り除いて解放した後に入れ直す
+  el.remove();
+  await waitMediaReleased([auto, near]);
+  spacer.before(el);
+  // 検証
+  await waitMediaLoaded([auto]);
+  await settleMedia();
+  expect(auto.hasAttribute("autoplay")).toBe(false);
+  expect(auto.paused).toBe(true);
+  expect(playCounts()).toEqual([1, 0, 0]);
+  for (const media of [near, bottom]) {
+    // 実行
+    scrollToMedia(media);
+    // 検証
+    await vi.waitFor(
+      () => {
+        expect(media.paused).toBe(false);
+      },
+      { timeout: MEDIA_WAIT_MS },
+    );
+  }
+  expect(playCounts()).toEqual([1, 1, 1]);
+}, 60_000);
+
+// `destroy` を呼ばずに本文を 24 回作り直しても、取り除いた本文に読み込み済みの動画と音声が残らない（正常系（片付けずに取り除いた本文の動画と音声を解放する））
+test("test_normal_when_media_released_without_destroy_across_browsers", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const host = createElement();
+  const markdown = [
+    `![先頭](${source.url("first.webm")})`,
+    mediaTabs([
+      `![タブの動画](${source.url("tab.webm")})`,
+      `![タブの音声](${source.url("tab.mp3")})`,
+    ]),
+    MEDIA_TALL_PARAGRAPHS,
+    `![末尾](${source.url("last.webm")})`,
+  ].join("\n\n");
+  /** 新規の要素に描いてから、前の要素と入れ替える */
+  const replaceBody = async (): Promise<HTMLElement> => {
+    const next = document.createElement("div");
+    await mountTracked({ el: next, opts: { markdown } });
+    host.replaceChildren(next);
+    return next;
+  };
+  const removed: HTMLMediaElement[] = [];
+  let current = await replaceBody();
+  // 実行
+  for (let round = 0; round < 24; round++) {
+    const list = ["first.webm", "tab.webm", "tab.mp3", "last.webm"].map(
+      (file) => mediaNamed({ el: current, file }),
+    );
+    const [first, tabVideo, tabAudio, last] = itemsOf({ list, count: 4 });
+    scrollToMedia(first);
+    selectTab({ el: current, index: 1 });
+    await waitMediaLoaded([first, tabVideo, tabAudio]);
+    selectTab({ el: current, index: 0 });
+    scrollToMedia(last);
+    await waitMediaLoaded([last]);
+    // 検証: 取り除く直前に、全て読み込んでいる
+    for (const media of list) {
+      expect(media.readyState).toBeGreaterThanOrEqual(1);
+    }
+    removed.push(...list);
+    current = await replaceBody();
+  }
+  // 検証
+  expect(removed).toHaveLength(24 * 4);
+  await waitMediaReleased(removed);
+  const shown = mediaNamed({ el: current, file: "first.webm" });
+  expect(shown.getAttribute("src")).toBe(source.url("first.webm"));
+  scrollToMedia(shown);
+  shown.muted = true;
+  await shown.play();
+  await vi.waitFor(
+    () => {
+      expect(shown.currentTime).toBeGreaterThan(0);
+    },
+    { timeout: MEDIA_WAIT_MS },
+  );
+}, 120_000);
+
+// `update`・`destroy`・Shadow Root のホストの除去・読み込みの途中の除去で、動画を解放する（正常系（差し替えと片付けで動画を解放する））
+test("test_normal_when_media_released_on_update_and_destroy", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const markdown = `![動画](${source.url("a.webm")})`;
+  const plain = createElement();
+  const host = createElement();
+  const shadowed = document.createElement("div");
+  host.attachShadow({ mode: "open" }).append(shadowed);
+  for (const el of [plain, shadowed]) {
+    const handle = await mountTracked({ el, opts: { markdown } });
+    const before = mediaNamed({ el, file: "a.webm" });
+    await waitMediaLoaded([before]);
+    // 実行・検証: 差し替える
+    handle.update({ markdown: "段落" });
+    await waitMediaReleased([before]);
+    // 実行・検証: もう一度描いてから片付ける
+    handle.update({ markdown });
+    const after = mediaNamed({ el, file: "a.webm" });
+    await waitMediaLoaded([after]);
+    handle.destroy();
+    await waitMediaReleased([after]);
+  }
+  // 実行・検証: Shadow Root のホストを取り除く
+  await mountTracked({ el: shadowed, opts: { markdown } });
+  const inShadow = mediaNamed({ el: shadowed, file: "a.webm" });
+  await waitMediaLoaded([inShadow]);
+  host.remove();
+  await waitMediaReleased([inShadow]);
+  // 実行・検証: 応答を待っている間に取り除く
+  const waiting = createElement();
+  await mountTracked({
+    el: waiting,
+    opts: { markdown: `![動画](${source.url("held-b.webm")})` },
+  });
+  const held = mediaNamed({ el: waiting, file: "held-b.webm" });
+  await vi.waitFor(
+    async () => {
+      expect(await source.heldCount()).toBeGreaterThan(0);
+    },
+    { timeout: MEDIA_WAIT_MS },
+  );
+  waiting.remove();
+  await waitMediaReleased([held]);
+  await source.send();
+  await settleMedia();
+  expect(held.hasAttribute("src")).toBe(false);
+  expect(held.readyState).toBe(0);
+}, 60_000);
+
+// 文書の中で移動した動画を解放せず、取り除いてから入れ直した動画を同じ再生位置に戻す（正常系（移動した動画を解放せず、入れ直した動画を戻す））
+test("test_normal_when_media_moved_and_reinserted", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const url = source.url("long-a.webm");
+  const el = createElement();
+  const other = createElement();
+  await mountTracked({ el, opts: { markdown: `![動画](${url})` } });
+  const video = mediaNamed({ el, file: "long-a.webm" });
+  await waitMediaLoaded([video]);
+  video.playbackRate = 1.5;
+  video.currentTime = 20;
+  await vi.waitFor(
+    () => {
+      expect(video.seeking).toBe(false);
+    },
+    { timeout: MEDIA_WAIT_MS },
+  );
+  // 実行: 別の要素の中へ移す
+  other.append(el);
+  await settleMedia();
+  // 検証
+  expect(video.readyState).toBeGreaterThanOrEqual(1);
+  expect(Math.abs(video.currentTime - 20)).toBeLessThanOrEqual(0.5);
+  // 実行・検証: 取り除く
+  el.remove();
+  await waitMediaReleased([video]);
+  // 実行・検証: 入れ直す
+  other.append(el);
+  await waitMediaLoaded([video]);
+  await vi.waitFor(
+    () => {
+      expect(Math.abs(video.currentTime - 20)).toBeLessThanOrEqual(0.5);
+    },
+    { timeout: MEDIA_WAIT_MS },
+  );
+  expect(video.getAttribute("src")).toBe(url);
+  expect(video.playbackRate).toBe(1.5);
+  expect(video.paused).toBe(true);
+});
+
+// 利用側が取り除いてから設定した `src` を近づいた時に読み込み、取り除いた後に設定した `src` を読み込まない（正常系（利用側が動画の URL を変更する））
+test("test_normal_when_media_src_replaced", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const source = createMediaSource();
+  const markdown = [
+    `![先頭](${source.url("first.webm")})`,
+    MEDIA_TALL_PARAGRAPHS,
+    `![末尾](${source.url("last.webm")})`,
+  ].join("\n\n");
+  /** 描いた直後に全ての動画の `src` を取り除き、後から `query` を付けた URL を設定する関数を返却する */
+  const mountWithoutSrc = async (el: HTMLElement) => {
+    await mountTracked({ el, opts: { markdown } });
+    const list = [...el.querySelectorAll("video")];
+    const urls = list.map((video) => video.getAttribute("src") ?? "");
+    for (const video of list) {
+      video.removeAttribute("src");
+    }
+    return (query: string): void => {
+      for (const [index, video] of list.entries()) {
+        video.setAttribute("src", `${defined(urls[index])}?${query}`);
+      }
+    };
+  };
+  const el = createElement();
+  // 実行: 近づいた通知が届いた後に URL を設定する
+  const setUrls = await mountWithoutSrc(el);
+  await settleMedia();
+  setUrls("v=1");
+  // 検証
+  await waitMediaLoaded([mediaNamed({ el, file: "first.webm" })]);
+  await settleMedia();
+  expect(await source.responded()).toEqual(["first.webm?v=1"]);
+  // 実行: 末尾までスクロールする
+  const last = mediaNamed({ el, file: "last.webm" });
+  scrollToMedia(last);
+  // 検証
+  await waitMediaLoaded([last]);
+  // 実行: 別の要素に描いて取り除いてから、URL を設定する
+  window.scrollTo(0, 0);
+  const other = document.createElement("div");
+  elements.push(other);
+  document.body.prepend(other);
+  const setOtherUrls = await mountWithoutSrc(other);
+  await settleMedia();
+  other.remove();
+  await settleMedia();
+  setOtherUrls("v=2");
+  await settleMedia();
+  // 検証
+  expect(await source.responded()).toEqual(["first.webm?v=1", "last.webm?v=1"]);
 });
 
 /** 列名と 3 行の表を、`<!-- table: {"kind": "data"} -->` で囲んだ Markdown にする */
