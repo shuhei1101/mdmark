@@ -168,3 +168,5 @@ tags:
   - name: topic:dom
   - name: action:操作
 id: MOD-1111-1
+test_files:
+  - tests/unit/src/shared/focus-target.interact.browser.test.ts

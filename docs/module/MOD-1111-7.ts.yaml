@@ -53,7 +53,7 @@ functions:
       | `mouseup`・`dragend` | `setTimeout` の次のタスク。同じ押下の `click` が先に発生していれば、確定済みのため何もしない |
       | `window` の `blur`・`contextmenu`・次の `mousedown`・`keydown` | 受けた時点 |
 
-      4. フォーカスが入力欄に残ったまま `mouseup` か `dragend` を受けたら、押している状態のみを解き、編集を続ける
+      4. フォーカスが入力欄に残ったまま（待つ状態になる前に）`mouseup`・`dragend`・`keydown`・`window` の `blur`・`contextmenu` のどれかを受けたら、押している状態のみを解き、編集を続ける。続けて Tab キーで移る場合は、`defer` が `false` を返却し、フォーカスが外れた時点で確定する
       5. `settle` は、待つ状態なら手順 3 と同じく確定する
     unit_tests:
       - name: test_watch_cell_press_when_clicked
@@ -80,6 +80,12 @@ functions:
         condition: (a) 押さずに `defer` を呼ぶ、(b) 副ボタンの `mousedown` の後に呼ぶ、(c) 入力欄の中の `mousedown` の後に呼ぶ、(d) `stop` の後にセルの外を押して呼ぶ
         mock: '`commit` は呼ばれた回数を記録する'
         expected: どれも `false` を返却し、`commit` は呼ばれない
+      - name: test_watch_cell_press_when_focus_kept
+        case: 正常
+        summary: フォーカスが入力欄に残った押下は、離したことが届かなくても次のイベントで押している状態を解く
+        condition: '`mousedown` を `preventDefault` するボタンを押し、`mouseup` を発生させずに、(a) Tab キー、(b) `window` の `blur`、(c) `contextmenu` を発生させてから `defer` を呼ぶ'
+        mock: '`commit` は呼ばれた回数を記録する'
+        expected: どれも `defer` が `false` を返却し、`commit` は呼ばれない
     refs:
       - to: IF-793-1
         item: constraints[セルの編集中の押下]
@@ -136,3 +142,5 @@ tags:
   - name: topic:dom
   - name: action:操作
 id: MOD-1111-7
+test_files:
+  - tests/unit/src/table/mdmark-table-press.interact.browser.test.ts

@@ -156,3 +156,5 @@ tags:
   - name: topic:dom
   - name: action:操作
 id: MOD-1111-6
+test_files:
+  - tests/unit/src/comments/mdmark-comment-list-focus.interact.browser.test.ts

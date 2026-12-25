@@ -134,3 +134,5 @@ tags:
   - name: topic:dom
   - name: action:操作
 id: MOD-1111-2
+test_files:
+  - tests/unit/src/diagram/diagram-focus.interact.browser.test.ts

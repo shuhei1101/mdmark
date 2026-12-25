@@ -48,6 +48,7 @@ notes:
     ├── part-modules.ts      # 部品のモジュールのファイル名・読み込みの差し替え・1 回だけ読み込む loadPartModule（dist/index.js）
     ├── mount-parts.ts       # 公開関数 mountView・mountComments と、mount が呼ぶ attachParts（dist/index.js）
     ├── views/
+    │   ├── mdmark-view-focus.interact.ts # `<mdmark-view>` のカードと表形式のフォーカスの記録と復元（dist/index.js）
     │   ├── view.syntax.ts   # ビューのマーカーの囲み（dist/index.js）
     │   ├── spec.ts          # 公開の型 MdmarkViewOptions・MdmarkViewHandle、使用できるアイコンと既定の対応、引数の検査（dist/index.js）
     │   ├── index.ts         # dist/view.js のエントリーポイント。drawView・attachView
@@ -55,6 +56,8 @@ notes:
     │   └── {部品}.part.stories.ts # 部品設計の states ごとのストーリー
     └── comments/
         ├── spec.ts          # 公開の型 MdmarkComment・MdmarkCommentDraft・MdmarkCommentStore・MdmarkCommentsHandle、引数とコメントの構造の検査（dist/index.js）
+        ├── comment-focus.interact.ts # コメントの付け直しの前後のフォーカスの記録と復元（dist/comments.js）
+        ├── mdmark-comment-list-focus.interact.ts # `<mdmark-comment-list>` のフォーカスの記録と復元（dist/index.js）
         ├── anchor.ts        # 選んだ範囲から下書きを作る・本文の文字から箇所を探す（dist/comments.js）
         ├── bubble.ts        # 吹き出しのコメントの修正と削除の操作（dist/comments.js）
         ├── margin.ts        # 本文の列の右の余白の列に、箇所の行の高さで余白のマーカーを配置する（dist/comments.js）

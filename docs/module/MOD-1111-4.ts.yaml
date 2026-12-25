@@ -101,12 +101,13 @@ functions:
       2. `stop` と同じキーのカード、無ければ先頭のカードのみを `tabindex="0"` にする
       3. `place` が無いか `table` なら終える
       4. `card` は、`nearestKeys` に `key`・`order`・今のカードのキーを指定した結果と先頭のカードを順に並べる。`content` があれば、最初の候補のカードの中の `contentIn` の要素を先頭に加える。`control` は `selector` の要素を候補にする
-      5. 表示しているビューのボードか `.mdmark-table-scroll` を最後の候補にして `focusFirst` を呼ぶ（`focusFirst` は表示していないビューの要素を飛ばす）。カードかカードの中の要素へ移したら、そのカードのみを `tabindex="0"` にする
+      5. ボードを最後の候補にして `focusFirst` を呼ぶ（`focusFirst` は表示していないビューの要素を飛ばす）。どの候補にも移せなければ、表示している表の `.mdmark-table-scroll` を指定して `focusTableScroller` を呼ぶ（`tabindex` を持たない要素のため、`focusFirst` では移せない）。カードかカードの中の要素へ移したら、そのカードのみを `tabindex="0"` にする
     callees:
       - MOD-1107-1#functions[nearestKeys]
       - MOD-1107-2#functions[restoreTableFocus]
       - MOD-1111-1#functions[contentIn]
       - MOD-1111-1#functions[focusFirst]
+      - MOD-472-228#functions[focusTableScroller]
     unit_tests:
       - name: test_restore_view_focus_when_card
         case: 正常
@@ -132,6 +133,12 @@ functions:
         condition: '`b` のカードが `tabindex="0"` で、要素の外のボタンがフォーカスを持つ状態で記録し、同じ項目に描き直して呼ぶ'
         mock: なし（ブラウザ）
         expected: 外のボタンがフォーカスを持ち、`b` のカードのみが `tabindex="0"`
+      - name: test_restore_view_focus_when_board_removed
+        case: 正常
+        summary: ボードが無くなったら、表のスクロールする要素へ移す
+        condition: ボードの `b` のカードと、ボードへ切り替えるボタンをそれぞれ記録し、`group` を省いた、切り替えのボタンを出さない指定に描き直して呼ぶ
+        mock: なし（ブラウザ）
+        expected: どちらも `.mdmark-table-scroll` が `tabindex="-1"` を持ち、フォーカスを持つ。`document.activeElement` が `body` にならない
     refs:
       - to: IF-797-1
         item: constraints[描き直しの後のフォーカス]
@@ -150,3 +157,5 @@ tags:
   - name: topic:dom
   - name: action:操作
 id: MOD-1111-4
+test_files:
+  - tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts

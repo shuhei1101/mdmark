@@ -151,3 +151,5 @@ tags:
   - name: topic:dom
   - name: action:操作
 id: MOD-1111-3
+test_files:
+  - tests/unit/src/map/mdmark-map-focus.interact.browser.test.ts

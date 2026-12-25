@@ -50,7 +50,7 @@ classes:
       - name: focusRecord
         type: MapFocusRecord | undefined
         access: private
-        description: mermaid の図を描き終えるのを待つ間に保つ、フォーカスの記録。戻した後と、指定の誤りで通知ブロックを描いた後と、ページから取り除いた後に `undefined` にする
+        description: mermaid の図を描き終えるのを待つ間に保つ、フォーカスの記録。最後の描画を終えたら、フォーカスを戻したかどうかによらず `undefined` にする。通知ブロックを描いた後と、ページから取り除いた後も `undefined` にする
     methods:
       - name: renderNow
         title: 描く
@@ -63,11 +63,11 @@ classes:
           1. 要素がページに無いか `source` が `undefined` なら何もしない
           1-2. `options.fill` が `true` のときは要素に `data-fill` を付け、それ以外は削除する（手順 2 で通知ブロックにするときも削除する）。`attachDiagrams` は、一番近い `mdmark-map` の要素が `data-fill` を持つ図の枠だけを要素の高さいっぱいに描く
           2. `source` が文字列でない、`options` が `title`・`focus`・`before`・`raw`・`wheelZoom`・`fill`・`unsupported` のほかのキーを持つとき、`before` が文字列でない、`raw`・`wheelZoom`・`fill` が真偽値でない、`unsupported` が `notice`・`mermaid` でないときは、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`name` は誤りの指定の名前（`source`・`options.{キー}`）、`reason` は誤りの内容と修正方法）にして終える
-          2-2. `options.unsupported` が `mermaid` で `source` の 1 行目の図の種類が map の描く種類でなければ、`source` を言語 `mermaid` のコードブロックにした Markdown を `render` して要素の中の `div.mdmark` に入れ、`mount` の mermaid の図と同じ操作を付けて終える（`mdmark-node-click` は送信しない）。前の中身を置き換える前に `captureMapFocus` の返却値を `focusRecord` に入れ（返却値が無く `isFocusLost` が真なら、待っている前の描画の `focusRecord` を保つ）、`attachMermaid` の `ready` の後に、この描画が最後の描画で `isFocusLost` が真なら `restoreMapFocus` を呼ぶ
+          2-2. `options.unsupported` が `mermaid` で `source` の 1 行目の図の種類が map の描く種類でなければ、`source` を言語 `mermaid` のコードブロックにした Markdown を `render` して要素の中の `div.mdmark` に入れ、`mount` の mermaid の図と同じ操作を付けて終える（`mdmark-node-click` は送信しない）。前の中身を置き換える前に `captureMapFocus` の返却値を `focusRecord` に入れ（返却値が無く `isFocusLost` が真なら、待っている前の描画の `focusRecord` を保ち、`isFocusLost` が偽なら `undefined` にする）、`attachMermaid` の `ready` の後に、この描画が最後の描画なら、`isFocusLost` が真の場合に `restoreMapFocus` を呼び、呼んだかどうかと `ready` の成否によらず `focusRecord` を `undefined` にする
           3. `<!-- map: {options の title・focus} -->`・Mermaid のコードブロック・`<!-- map-data: {data} -->`・`<!-- /map -->` の Markdown を `render` し、記載の警告が map の種類や補足の誤りを持つときは、手順 2 と同じ `renderNotice`（`name` は `source` か `data`、`reason` は記載の警告の最初の内容）にして終える。埋める前に、`options` と `data` は `JSON.stringify` の結果の `--` の 2 つ目の `-` を JSON の Unicode エスケープで記載し（`--` は文字列の中にだけ現れ、数値の符号は変えない）（`ER-472-2` の HTML コメントの決まり）、`source` は中の最も長い ``` の連続より 1 つ長い ``` のフェンスで囲む
           4. 中へ入ったグループと開閉を記録する
           5. `loadPartModule({ name: "map" })` で読み込み、手順 2-2 と同じくフォーカスの場所を記録してから `detach` を呼び、要素の中の `div.mdmark` に HTML を入れて `attachMap({ root, config, hooks: { onNodeClick, before, raw, wheelZoom, onLocate } })` を呼ぶ。`before`・`raw`・`wheelZoom` は `options` の値。`onNodeClick` は `mdmark-node-click` を `bubbles`・`composed` の `CustomEvent` で送信する
-          6. 記録した状態を同じ ID について戻し、フォーカスの記録があれば、`onLocate` で受けた関数を `locate` に指定して `restoreMapFocus` を呼ぶ
+          6. 記録した状態を同じ ID について戻し、フォーカスの記録があれば、`onLocate` で受けた関数を `locate` に指定して `restoreMapFocus` を呼び、`focusRecord` を `undefined` にする。手順 2・3 と、モジュールを読み込めずに通知ブロックを描く場合も `undefined` にする
         unit_tests:
           - name: test_render_now
             case: 正常
@@ -135,6 +135,12 @@ classes:
             condition: '`unsupported` が `mermaid` の `pie` の図で倍率のボタンにフォーカスし、(a) 同じ `source` を代入して描き終えるのを待つ、(b) 代入した後、描き終える前に要素の外のボタンへ移す、(c) 描き終える前にもう一度代入する'
             mock: mermaid のモジュールは、`setPartModuleLoader` で決めた svg を返却する代役を指定する
             expected: (a) と (c) は新しい倍率のボタン、(b) は外のボタンがフォーカスを持つ
+          - name: test_render_now_when_mermaid_focus_left
+            case: 正常
+            summary: 待つ間に別の要素へ移した後は、前の記録を次の代入で使用しない
+            condition: '`pie` の図の倍率のボタンにフォーカスして `source` を代入し、描き終える前に要素の外のボタンへ移す。(a) 描き終えた後、(b) 描き終える前にもう一度代入した後に、外のボタンの `blur()` を呼んでどの要素もフォーカスを持たない状態にし、`source` を代入して描き終えるのを待つ。(c) mermaid のモジュールの読み込みに失敗した後に、同じくフォーカスの無い状態で代入する'
+            mock: mermaid のモジュールは、決めた svg を返却する代役を指定する。(c) の 1 回目は読み込みを失敗させる
+            expected: どれも、描き終えた後の `document.activeElement` が `body`
         callees:
           - MOD-472-212#functions[render]
           - MOD-472-159#functions[loadPartModule]

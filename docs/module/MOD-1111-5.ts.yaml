@@ -132,3 +132,5 @@ tags:
   - name: topic:dom
   - name: action:操作
 id: MOD-1111-5
+test_files:
+  - tests/unit/src/comments/comment-focus.interact.browser.test.ts
