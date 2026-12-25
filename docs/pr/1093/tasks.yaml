@@ -52,12 +52,12 @@ tasks:
     status: todo
   - process: エージェント・MCP サーバー設計
     status: skipped
-    reason: エージェント・MCP サーバーを扱わない
+    reason: 変更はブラウザで呼ぶ公開関数 `mount` の引数の適用範囲で、新規のインターフェースを追加しない（判定フローチャート『機能を呼ぶインターフェースの選び方』の MCP ツールに該当しない）。既存の MCP サーバーのツール・引数も変わらない
     updated_by: planner
     updated_at: '2026-12-25T03:42:10.324476+00:00'
   - process: エージェントフロー・LLM 呼び出し設計
     status: skipped
-    reason: LLM を呼ばない
+    reason: エージェントに手順を指定せず、LLM も呼ばない（判定フローチャート『機能を呼ぶインターフェースの選び方』の最初の質問が NO）
     updated_by: planner
     updated_at: '2026-12-25T03:42:10.324476+00:00'
   - process: 精度評価設計

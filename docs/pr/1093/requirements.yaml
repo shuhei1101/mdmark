@@ -84,7 +84,7 @@ scope_out:
     reason: '`mediaAutoplay` は再生を始めるかのみを決める指定で、再生中の停止は利用側が受け持つため対応しない'
     plan: none
   - item: iPad の実機での、録音中に再生が始まらないことの確認
-    reason: 利用側（MindStella）が、対応後の配布物で shuhei1101/mindstella#1060 で確認する
+    reason: 再生を始めないことは、`play` のイベントが 0 回であることを結合テスト（Chromium・WebKit）で確認する。録音中の動作は、利用側（MindStella）が shuhei1101/mindstella#1060 の結合テストで確認するため、実機では確認しない
     plan: none
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: タグを打つ際に release の作業で記載する
