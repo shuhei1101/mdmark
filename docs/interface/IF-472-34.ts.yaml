@@ -4386,7 +4386,7 @@ constraints:
       `width` の属性を持たない `video` の `figure` は、ページの設定のマーカーの `media.width`、無ければ `config.media.width` の値を `style="--mdmark-image-width: {値}"` に入れる（どちらも無いか値が `100%` のときは `style` を付けない）。`width` の属性を持つ動画はその幅を優先する。音声と再生のボタンには適用しない。
 
       `media` がオフのときは、今のとおり画像として描く'
-    notes: '`mdmark-media-print` は印刷のときだけ CSS で出す。プレビューで再生できない形式は VS Code 拡張機能が通知する'
+    notes: '`mdmark-media-print` は印刷のときだけ CSS で出す。`mount` は、この文字列を文書へ入れる前に `preload` と `autoplay` を変更し、近づいた時に読み込む（インターフェース定義『文書を描く』の制約「動画と音声の読み込みの時機」）。`mount` を使用しない表示では、この文字列のまま読み込んで再生できる。プレビューで再生できない形式は VS Code 拡張機能が通知する'
   - item: GIF
     constraint: '`src` の拡張子が `gif` の画像の `img` に `data-gif` を付ける。止める・再生するボタンは `mount` が付ける'
   - item: リンクと添付のカード
