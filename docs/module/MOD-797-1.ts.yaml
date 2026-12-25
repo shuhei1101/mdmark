@@ -182,7 +182,7 @@ classes:
           2. `items` が配列でないか `items[].key` が文字列でないか重なるとき、`renderCard` が `undefined` でも関数でもないとき、`selected` が `undefined` でも文字列でもないとき、`checkViewOptions` が `TypeError` を投げたとき、または `checkViewElementOptions` が誤りを返却したときは、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
           3. `loadPartModule({ name: "view" })` でモジュールを読み込む。読み込めなければ、文書のビューのマーカーと同じ読み込めない旨の通知ブロックにして終える
           4. 前の描画があれば表示しているビュー・並べ替え・絞り込みと、`captureViewFocus` でフォーカスの場所を記録し、`detach` を呼ぶ
-             1. 要素が前の描画で `data-fill` を持ち、`fill` が `true` の場合は、`SCROLL_AREAS` の要素ごとの縦と横のスクロールの位置も記録する
+             1. `fill` の指定によらず、`SCROLL_AREAS` の要素ごとの縦と横のスクロールの位置も記録する
              2. `fill` が `true` の場合は要素に `data-fill` を付け、それ以外は取り除く（手順 2・3 で通知ブロックにする場合も取り除く）
           5. `drawView({ el: this, opts: { columns, items: items の values, group, default, filter, icons, sortOrder }, hooks: { keys: items の key, onItemClick, renderCard, selected, order, columnEmptyText, viewSwitch, filterDrawer, stacked, dragScroll } })` を呼ぶ。`stacked` は `stackMaxWidth` が数で、要素の幅がそれ以下のとき `true` にする。`onItemClick` は `mdmark-item-click` を `bubbles`・`composed` の `CustomEvent` で送信する
              1. `fill` が `true` の場合は、要素に `attachStickyRows` を呼び、表の見出し行と集計の行を留める（表を包む要素が縦にはみ出す場合は、その上端と下端）。`detach` は、この片付けを `drawView` の戻り値より先に呼ぶ
@@ -272,6 +272,12 @@ classes:
             condition: ボードの 2 枚目のカードにフォーカスし、`items` を代入する。別の回で、部品のモジュールの読み込みを待つ間に要素の外のボタンへ移す
             mock: 2 回目は `setPartModuleLoader` で読み込みを遅らせる
             expected: 1 回目は同じキーの新しいカード、2 回目は外のボタンがフォーカスを持つ。`mdmark-item-click` は届かない
+          - name: test_render_now_when_scrolled_redrawn
+            case: 正常
+            summary: fill を指定しない描き直しでも、ボードと表の横のスクロールの位置を保つ
+            condition: '`fill` を指定しないボードを横にスクロールして `items` を代入し直す。表形式でも同じ操作をする'
+            mock: なし（ブラウザ。`src/index.css` を適用する）
+            expected: ボードと、表を包む要素の `scrollLeft` が代入の前と同じになる
         callees:
           - MOD-472-154#functions[checkViewOptions]
           - MOD-472-159#functions[loadPartModule]
@@ -391,5 +397,5 @@ constants:
   - name: SCROLL_AREAS
     title: スクロールの位置を保つ要素
     container: src/views/mdmark-view.element.ts
-    summary: '`fill` の描き直しでスクロールの位置を記録して戻す要素のセレクター。ボード・表の区画（表を縮めても収まらない場合のみスクロールする）・表を包む縦と横のスクロールの要素'
+    summary: '描き直しでスクロールの位置を記録して戻す要素のセレクター。ボード・表の区画（表を縮めても収まらない場合のみスクロールする）・表を包む縦と横のスクロールの要素'
     value: '[".mdmark-view-board", ".mdmark-view-table", ".mdmark-view-table .mdmark-table-scroll"]'

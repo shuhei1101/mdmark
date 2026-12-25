@@ -463,7 +463,7 @@ flows:
       - フォーカスを持つ `削除` を返却しない `renderCard` に変えて代入すると、同じ項目のカードがフォーカスを持ち、`完了にする` はフォーカスを持たない
       - キーが全て異なる `items` を代入すると先頭のカード、空の `items` を代入すると `.mdmark-view-board` がフォーカスを持つ。表形式で空の `items` を代入すると `.mdmark-table-scroll` がフォーカスを持つ
       - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない
-      - どの代入の前後でも、`scrollX`・`scrollY` とボードの `scrollLeft` が変わらず、`mdmark-item-click` は届かない
+      - どの代入の前後でも、`scrollX`・`scrollY` と、右端までスクロールしたボードの `scrollLeft` が変わらず、`mdmark-item-click` は届かない。横にはみ出す表形式の表を右端までスクロールし、同じ内容の `items` を代入しても、`.mdmark-table-scroll` の `scrollLeft` が変わらない
     test: test_normal_when_focus_kept_on_items_assigned_across_browsers
 idempotent: true
 side_effects: 要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
@@ -613,7 +613,7 @@ constraints:
   - item: 項目の押下
     constraint: ボードの項目と表形式の行を押すか、フォーカスして Enter を押すと `mdmark-item-click` を送信する。ボタン・入力欄・リンクを押したときと、背景のドラッグでスクロールしたときは送信しない。文書のビューのマーカーと `mountView` で描いたビューは、項目を押せるようにしない
   - item: 描き直し
-    constraint: プロパティを代入し直すと描き直す。表示しているビュー・並べ替え・絞り込みは、同じ列名について保つ
+    constraint: プロパティを代入し直すと描き直す。表示しているビュー・並べ替え・絞り込みは、同じ列名について保つ。`fill` の指定によらず、ボードと表形式の表の横のスクロールの位置も保ち、描き直した幅で前の位置に届かない場合は右端に合わせる
   - item: 片付け
     constraint: 要素をページから取り除くと `mountView` の片付けと同じく `document` の受け取りを解除する。ページへ戻すと、保持しているプロパティで描き直す
   - item: 対応ブラウザ
