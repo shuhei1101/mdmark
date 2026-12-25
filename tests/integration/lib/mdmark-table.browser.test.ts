@@ -8075,6 +8075,12 @@ const checkTouchScroll = async (table: PressTable): Promise<void> => {
   await vi.waitFor(() => {
     expect(window.scrollY).toBeGreaterThan(top);
   });
+  // 指を離した後の慣性のスクロールが終わるまで待つ（続くタップが、スクロールを止める操作になるため）
+  await vi.waitFor(async () => {
+    const before = window.scrollY;
+    await nextFrames();
+    expect(window.scrollY).toBe(before);
+  });
   await settlePress();
   expectEditing(table);
   expect(document.activeElement).toBe(ownerInput({ element, rowKey: "R2" }));

@@ -2419,6 +2419,59 @@ test("test_reserve_render_when_cell_press_pending", async () => {
   }
 });
 
+// 確定を待つ間に代入した行に、確定した編集の値を重ねない（正常系）
+test("test_render_reserved_when_rows_assigned_during_press", async () => {
+  // 準備
+  await loadElement();
+  /** 担当の編集中にボタンを押したまま `assign` を呼び、離した後の担当の表示と、続けて描き直した後の表示 */
+  const pressWith = async (assign: (element: TableElement) => void) => {
+    const element = createTable();
+    element.columns = columns();
+    element.rows = rows();
+    await flush();
+    const button = addOutsideButton({ root: element, place: "after" });
+    const edits: string[] = [];
+    element.addEventListener("mdmark-cell-edit", ({ detail }) => {
+      edits.push(detail.value);
+    });
+    const cell = ownerCell({ element, row: 0 });
+    cell.click();
+    defined(cell.querySelector("input")).value = "田中";
+    // 実行
+    await holdMouse(button);
+    assign(element);
+    await releaseMouse(button);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const shown = ownerCell({ element, row: 0 }).textContent;
+    element.columns = columns();
+    await flush();
+    const redrawn = ownerCell({ element, row: 0 }).textContent;
+    element.remove();
+    button.remove();
+    return { edits, shown, redrawn };
+  };
+  const assignedRows = () =>
+    rows().map((row) => ({ ...row, values: { ...row.values, owner: "代入" } }));
+  const results = [
+    await pressWith((element) => {
+      element.rows = assignedRows();
+    }),
+    await pressWith((element) => {
+      element.columns = columns();
+      element.rows = assignedRows();
+    }),
+    await pressWith((element) => {
+      element.columns = columns();
+    }),
+  ];
+  // 検証: rows を代入しなければ、確定した値を保つ
+  expect(results).toEqual([
+    { edits: ["田中"], shown: "代入", redrawn: "代入" },
+    { edits: ["田中"], shown: "代入", redrawn: "代入" },
+    { edits: ["田中"], shown: "田中", redrawn: "田中" },
+  ]);
+});
+
 // 待った後の描画では、押して始めた編集を続ける（正常系）
 test("test_render_reserved_when_edit_resumed", async () => {
   // 準備
