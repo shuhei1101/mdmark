@@ -499,6 +499,12 @@ files:
     related:
       - to: MOD-472-219
         type: implements
+  - path: table/table-fill.interact.ts
+    description: モジュール構成『ライブラリ本体 / 表』のうち「要素の高さに収めた表の判定・スクロールバーの幅・縮めても残す高さ・縦の位置を先頭へ戻す処理」を受け持ち、`fill` を指定した表のスクロールを変える際に参照する。
+    tags: [topic:dom, topic:テーブル, topic:スクロール, topic:レイアウト, topic:高さ, topic:幅]
+    related:
+      - to: MOD-1088-1
+        type: implements
   - path: table/table-sticky.interact.ts
     description: モジュール構成『ライブラリ本体 / 表』のうち「表の見出し行と集計の行を画面の端に留める」を受け持ち、描いた文書での読者の操作を変える際に参照する。
     tags: [topic:dom, topic:イベント]

@@ -11,6 +11,7 @@ import type {
 import { defined, isRecord } from "../../../src/shared/narrow.logic.ts";
 import { checked, itemsOf } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
+import { scrollbarWidth } from "../scrollbar.ts";
 import {
   dataRows,
   expectFits,
@@ -188,6 +189,7 @@ const assign = async ({
     state?: unknown;
     rowProcessing?: unknown;
     totalRows?: unknown;
+    fill?: unknown;
   };
 }): Promise<void> => {
   Object.assign(element, spec);
@@ -763,7 +765,12 @@ test("test_normal_when_cell_content_replaced", async () => {
 test("test_error_when_data_invalid", async () => {
   // 準備
   const invalid: Array<{
-    spec: { columns: unknown; rows: unknown; features?: unknown };
+    spec: {
+      columns: unknown;
+      rows: unknown;
+      features?: unknown;
+      fill?: unknown;
+    };
     name: string;
   }> = [
     { spec: { columns: columns(), rows: "R1" }, name: "rows" },
@@ -793,6 +800,7 @@ test("test_error_when_data_invalid", async () => {
       },
       name: "features.rowpress.enabled",
     },
+    { spec: { columns: columns(), rows: rows(), fill: "yes" }, name: "fill" },
   ];
   for (const { spec, name } of invalid) {
     const element = await placeTable();
@@ -818,7 +826,12 @@ test("test_error_when_data_invalid", async () => {
     // 実行・検証: 正しい指定を代入し直すと表を描く
     await assign({
       element,
-      spec: { columns: columns(), rows: rows(), features: {} },
+      spec: {
+        columns: columns(),
+        rows: rows(),
+        features: {},
+        fill: undefined,
+      },
     });
     expect(element.querySelector(".mdmark-notice")).toBeNull();
     expect(element.querySelector("table")).not.toBeNull();
@@ -1437,12 +1450,16 @@ const overflowsAt = async ({
   return scroller.scrollWidth > scroller.clientWidth;
 };
 
-/** 境目の幅 W（表がはみ出さなくなる最小の要素の幅）を、はみ出す狭い幅とはみ出さない広い幅の間を二分して探す */
-const findBoundary = async (
-  overflows: (width: number) => Promise<boolean>,
-): Promise<number> => {
+/** 境目の幅 W（表がはみ出さなくなる最小の要素の幅）を、はみ出す狭い幅とはみ出さない広い幅 `widest` の間を二分して探す */
+const findBoundary = async ({
+  overflows,
+  widest = WIDE_WIDTH,
+}: {
+  overflows: (width: number) => Promise<boolean>;
+  widest?: number;
+}): Promise<number> => {
   let low = NARROW_WIDTH;
-  let high = WIDE_WIDTH;
+  let high = widest;
   while (high - low > 1) {
     const middle = Math.floor((low + high) / 2);
     if (await overflows(middle)) {
@@ -1587,7 +1604,7 @@ test("test_normal_when_input_cells_rendered", async () => {
       await overflows(WIDE_WIDTH),
       `${table.name} ${String(WIDE_WIDTH)}px`,
     ).toBe(false);
-    const boundary = await findBoundary(overflows);
+    const boundary = await findBoundary({ overflows });
     // 検証: W−1 でははみ出してピン止めのボタンが出て、W・W+1 でははみ出さずボタンが隠れる（W が境目の幅）
     expect(await overflows(boundary - 1), `${table.name} W−1`).toBe(true);
     expect(pinsShown(), `${table.name} W−1 のボタン`).toBe(true);
@@ -5090,10 +5107,13 @@ type ClearRange = { top: number; bottom: number };
 /** 行を押せる 60 行の表と、スクロールする場所の操作 */
 type PressableTable = {
   element: PagedElement;
-  rowOf: (row: number) => HTMLTableRowElement;
+  /** フォーカスを受ける行（行を押せない表では、行の編集できるセル） */
+  rowOf: (row: number) => HTMLElement;
   inputOf: (row: number) => HTMLInputElement;
   scroller: HTMLElement;
   range: () => ClearRange;
+  /** 移った行を、見出し行の下端からさらに離す距離（px）。この範囲に見えている行へ移ると、範囲の外までスクロールする */
+  headGap: number;
   scrollTop: () => number;
   scrollBy: (amount: number) => Promise<void>;
 };
@@ -5173,6 +5193,7 @@ const placePressableTable = async ({
         area?.getBoundingClientRect().bottom ??
         document.documentElement.clientHeight,
     }),
+    headGap: 0,
     scrollTop: () => area?.scrollTop ?? window.scrollY,
     scrollBy: async (amount) => {
       (area ?? window).scrollBy(0, amount);
@@ -5201,7 +5222,7 @@ const expectClearOfHead = async ({
   });
 };
 
-/** 矢印キーで `from` 行目から `to` 行目まで 1 行ずつ移り、移るたびに位置を確認する。全体が見えていた行へ移る場合は、スクロールしないことも確認する */
+/** 矢印キーで `from` 行目から `to` 行目まで 1 行ずつ移り、移るたびに位置を確認する。全体が、見出し行の下端から `headGap` より下に見えていた行へ移る場合は、スクロールしないことも確認する */
 const pressArrows = async ({
   table,
   from,
@@ -5218,7 +5239,8 @@ const pressArrows = async ({
     const rect = target.getBoundingClientRect();
     const range = table.range();
     const wasVisible =
-      rect.top >= range.top + 1 && rect.bottom <= range.bottom - 1;
+      rect.top >= range.top + table.headGap + 1 &&
+      rect.bottom <= range.bottom - 1;
     const scrolled = table.scrollTop();
     await userEvent.keyboard(key);
     await expectClearOfHead({
@@ -5517,3 +5539,680 @@ test("test_error_when_some_elements_resize_fails", async () => {
     await page.viewport(original.width, original.height);
   }
 }, 60_000);
+
+/** 要素の高さに収める確認の要素の高さ（px） */
+const FILL_HEIGHT = 400;
+/** 要素の高さに収める確認の、表の中をスクロールする位置（px） */
+const FILL_SCROLL = { left: 300, top: 700 };
+
+/** 幅 800px に収まらない 12 列（先頭の列をピン止めし、状態の列で絞り込める） */
+const fillColumns = (
+  overrides: Parameters<typeof columns>[0] = {},
+): MdmarkTableColumn[] =>
+  [
+    ...columns({
+      state: { filter: { type: "select", options: ["進行中", "完了"] } },
+      ...overrides,
+    }),
+    ...Array.from({ length: 8 }, (...[, index]) => ({
+      key: `c${String(index + 5)}`,
+      title: `列${String(index + 5)}`,
+    })),
+  ].map((column) => ({ width: { min: 10 }, ...column }));
+
+/** `R1` からの連番の行（5 行ごとに 2 行の状態が `進行中`、ほかは `完了`） */
+const fillRows = (count: number): MdmarkTableRow[] =>
+  Array.from({ length: count }, (...[, index]) => ({
+    key: `R${String(index + 1)}`,
+    values: Object.fromEntries(
+      fillColumns().map(({ key }) => [
+        key,
+        key === "state"
+          ? defined(["進行中", "進行中", "完了", "完了", "完了"][index % 5])
+          : `値 ${String(index + 1)}`,
+      ]),
+    ),
+  }));
+
+/** 要素の高さに収める確認の指定（1 ページ 50 行） */
+const fillSpec = (count: number) => ({
+  columns: fillColumns(),
+  rows: fillRows(count),
+  features: { add: {}, count: {} } satisfies MdmarkTableFeatures,
+  pageSize: 50,
+});
+
+/** 配置した表の要素と、描き直しても今の部品を返却する関数 */
+type FilledTable = {
+  element: PagedElement;
+  part: (selector: string) => HTMLElement;
+  scroller: () => HTMLElement;
+};
+
+/** 高さ `height`（省くと指定しない）の要素に、`--mdmark-sticky-top: 48px` を適用した表を描く */
+const placeFilled = async ({
+  spec,
+  height,
+  width = TABLE_WIDTH,
+}: {
+  spec: Parameters<typeof assign>[0]["spec"];
+  height?: number;
+  width?: number;
+}): Promise<FilledTable> => {
+  const element = checked({
+    value: await placeTable({ display: false }),
+    is: isPagedElement,
+  });
+  element.style.width = `${String(width)}px`;
+  if (height !== undefined) {
+    element.style.height = `${String(height)}px`;
+  }
+  element.style.setProperty("--mdmark-sticky-top", "48px");
+  await assign({ element, spec });
+  await nextFrames();
+  const part = (selector: string): HTMLElement =>
+    find({ type: HTMLElement, root: element, selector });
+  return { element, part, scroller: () => part(".mdmark-table-scroll") };
+};
+
+/** 要素の画面の中の矩形 */
+const rectOf = (element: Element): DOMRect => element.getBoundingClientRect();
+
+/** 2 つの位置の差が 1px 以内 */
+const expectClose = ({
+  actual,
+  expected,
+  label = "",
+}: {
+  actual: number;
+  expected: number;
+  label?: string;
+}): void => {
+  expect(Math.abs(actual - expected), label).toBeLessThanOrEqual(1);
+};
+
+/** 表の中を縦に 700px、横に 300px スクロールする */
+const scrollFilled = async (table: FilledTable): Promise<void> => {
+  table.scroller().scrollTo(FILL_SCROLL);
+  await nextFrames();
+  expect(scrollOf(table)).toEqual(FILL_SCROLL);
+};
+
+/** 表の中のスクロールの位置 */
+const scrollOf = (table: FilledTable): { left: number; top: number } => {
+  const { scrollLeft, scrollTop } = table.scroller();
+  return { left: scrollLeft, top: scrollTop };
+};
+
+/** 行を処理する側ごとの指定（`<mdmark-table>` が処理する表と、アプリが処理する表） */
+const FILL_PROCESSINGS = [
+  { name: "element", processing: {} },
+  { name: "app", processing: { rowProcessing: "app", totalRows: 100 } },
+] as const;
+
+/** 高さを指定した要素に収めた表で、スクロールしても見出し行・ピン止めの列・表の外の操作が留まり、行を指定し直しても位置を保つことを確認する */
+const expectFilledAndScrolled = async (table: FilledTable): Promise<void> => {
+  const { element, part, scroller } = table;
+  // 検証: 要素の高さに収まり、表の中で縦と横にはみ出す
+  const outside = [".mdmark-table-add-button", ".mdmark-table-pager"];
+  for (const selector of [".mdmark-table-scroll", ...outside]) {
+    expect(rectOf(part(selector)).bottom, selector).toBeLessThanOrEqual(
+      rectOf(element).bottom + 1,
+    );
+  }
+  expect(scroller().scrollHeight).toBeGreaterThan(scroller().clientHeight);
+  expect(scroller().scrollWidth).toBeGreaterThan(scroller().clientWidth);
+  // 実行
+  const places = (): number[][] =>
+    ["button.mdmark-table-menu", ...outside].map((selector) => {
+      const { left, top } = rectOf(part(selector));
+      return [left, top];
+    });
+  const before = places();
+  await scrollFilled(table);
+  // 検証: 見出し行とピン止めの列が留まり、表の外の操作が動かない
+  expectClose({
+    actual: rectOf(headOf({ element, key: "state" })).top,
+    expected: rectOf(scroller()).top,
+  });
+  expectClose({
+    actual: rectOf(cellOf({ element, rowKey: "R20", columnKey: "title" })).left,
+    expected: rectOf(scroller()).left,
+  });
+  expect(places()).toEqual(before);
+  // 実行・検証: 同じ行を指定し直す
+  await assign({ element, spec: { rows: fillRows(50) } });
+  await nextFrames();
+  expect(scrollOf(table)).toEqual(FILL_SCROLL);
+};
+
+// fill を指定した表を要素の高さに収め、表の中で縦と横にスクロールさせる（正常系（要素の高さに収める））
+test("test_normal_when_filled", async () => {
+  for (const { processing } of FILL_PROCESSINGS) {
+    // 準備・実行・検証: 50 行の表
+    const table = await placeFilled({
+      height: FILL_HEIGHT,
+      spec: { ...fillSpec(50), ...processing, fill: true },
+    });
+    await expectFilledAndScrolled(table);
+    // 実行・検証: fill を false にすると、中身の高さまで伸びる
+    await assign({ element: table.element, spec: { fill: false } });
+    await nextFrames();
+    const scroller = table.scroller();
+    expect(scroller.offsetHeight).toBeGreaterThan(FILL_HEIGHT);
+    expect(scroller.scrollHeight).toBeLessThanOrEqual(scroller.clientHeight);
+    table.element.parentElement?.remove();
+  }
+  // 準備・実行: 3 行の表を、高さを決めた要素と、fill も高さも持たない要素に描く
+  const few = await placeFilled({
+    height: FILL_HEIGHT,
+    spec: { ...fillSpec(3), fill: true },
+  });
+  const plainFew = await placeFilled({ spec: fillSpec(3) });
+  // 検証: 縦にはみ出さず、「行追加」のボタンが同じ位置に出る
+  expect(few.scroller().scrollHeight).toBeLessThanOrEqual(
+    few.scroller().clientHeight,
+  );
+  const [addTop, plainAddTop] = [few, plainFew].map(
+    ({ element, part }) =>
+      rectOf(part(".mdmark-table-add-button")).top - rectOf(element).top,
+  );
+  expectClose({ actual: defined(addTop), expected: defined(plainAddTop) });
+  // 準備・実行: 高さを決めない要素に、10 行の表を fill の有無で描く
+  const spec = { columns: fillColumns(), rows: fillRows(10) };
+  const free = await placeFilled({ spec: { ...spec, fill: true } });
+  const plain = await placeFilled({ spec });
+  const spacer = document.createElement("div");
+  spacer.style.height = "3000px";
+  document.body.append(spacer);
+  placed.push(spacer);
+  // 検証: 高さが同じで、ページのスクロールで見出し行が画面の上端から 48px に留まる
+  expectClose({
+    actual: free.element.offsetHeight,
+    expected: plain.element.offsetHeight,
+  });
+  try {
+    for (const { element, scroller } of [free, plain]) {
+      window.scrollBy(0, rectOf(scroller()).top + 60);
+      await nextFrames();
+      expectClose({ actual: rectOf(scroller()).top, expected: -60 });
+      expectClose({
+        actual: rectOf(headOf({ element, key: "state" })).top,
+        expected: 48,
+      });
+    }
+  } finally {
+    window.scrollTo(0, 0);
+  }
+});
+
+/** 高さ 48px の固定ヘッダーと上下の余白を持つページに、入力欄の列と編集できる列を持つ、要素の高さに収めた 50 行の表を配置する */
+const placeFilledPressable = async (
+  isPressable: boolean,
+): Promise<PressableTable> => {
+  const header = document.createElement("div");
+  header.style.cssText = "position: fixed; inset: 0 0 auto; height: 48px";
+  document.body.append(header);
+  placed.push(header);
+  const table = await placeFilled({
+    height: FILL_HEIGHT,
+    spec: {
+      ...fillSpec(50),
+      columns: [
+        ...fillColumns({ owner: { editable: true } }),
+        {
+          key: "memo",
+          title: "メモ",
+          render: () => {
+            const input = document.createElement("input");
+            input.type = "text";
+            return input;
+          },
+        },
+      ],
+      features: {
+        add: {},
+        count: {},
+        ...(isPressable ? {} : { rowpress: { enabled: false } }),
+      },
+      fill: true,
+    },
+  });
+  const { element, scroller } = table;
+  defined(element.parentElement).style.padding = "300px 0 2000px";
+  await nextFrames();
+  const cell = ({ row, columnKey }: { row: number; columnKey: string }) =>
+    cellOf({ element, rowKey: `R${String(row)}`, columnKey });
+  return {
+    element,
+    rowOf: (row) => {
+      const target = cell({ row, columnKey: "owner" });
+      return isPressable ? defined(target.closest("tr")) : target;
+    },
+    inputOf: (row) =>
+      find({
+        type: HTMLInputElement,
+        root: cell({ row, columnKey: "memo" }),
+        selector: "input",
+      }),
+    scroller: scroller(),
+    range: () => ({
+      top: Math.max(
+        rectOf(headOf({ element, key: "title" })).bottom,
+        rectOf(header).bottom,
+      ),
+      bottom: Math.min(
+        rectOf(scroller()).top + scroller().clientTop + scroller().clientHeight,
+        document.documentElement.clientHeight,
+      ),
+    }),
+    // 収めた表でも、移った行との余白に `--mdmark-sticky-top` を含める
+    headGap: PRESSABLE_STICKY_TOP,
+    scrollTop: () => scroller().scrollTop,
+    scrollBy: async (amount) => {
+      scroller().scrollBy(0, amount);
+      await nextFrames();
+    },
+  };
+};
+
+/** 行の上端が、留めた見出し行と固定ヘッダーの下端より下にあることを確認する（フォーカスは確認しない） */
+const expectRowBelowHead = async ({
+  table,
+  row,
+}: {
+  table: PressableTable;
+  row: number;
+}): Promise<void> => {
+  await vi.waitFor(() => {
+    expect(rectOf(table.rowOf(row)).top, String(row)).toBeGreaterThanOrEqual(
+      table.range().top - 1,
+    );
+    expect(rectOf(table.rowOf(row)).bottom, String(row)).toBeLessThanOrEqual(
+      table.range().bottom + 1,
+    );
+  });
+};
+
+// 要素の高さに収めた表で、キー・focusRow・編集の終了で移った行と入力欄を、留めた見出し行と固定ヘッダーに隠さない（正常系（要素の高さに収めた表で見出し行に隠さずに移る））
+test.each([{ isPressable: true }, { isPressable: false }])(
+  "test_normal_when_filled_focus_clear_of_sticky (行を押せる: $isPressable)",
+  async ({ isPressable }) => {
+    const original = { width: window.innerWidth, height: window.innerHeight };
+    await page.viewport(1280, 800);
+    try {
+      // 準備
+      window.scrollTo(0, 0);
+      const table = await placeFilledPressable(isPressable);
+      table.rowOf(50).focus();
+      await nextFrames();
+      // 実行・検証: 50 行目から ↑ を 30 回押す
+      await pressArrows({ table, from: 50, to: 20 });
+      // 実行・検証: focusRow で 10 行目へ移る（行を押せない表ではフォーカスを移さない）
+      table.element.focusRow("R10");
+      await nextFrames();
+      await expectRowBelowHead({ table, row: 10 });
+      expect(document.activeElement).toBe(table.rowOf(isPressable ? 10 : 20));
+      table.rowOf(10).focus();
+      await nextFrames();
+      // 実行・検証: 編集を Esc と Enter で終える
+      await endEditBehindHead({ table, key: "{Escape}" });
+      await endEditBehindHead({ table, key: "{Enter}" });
+      // 実行・検証: 40 行目の入力欄から、見出し行の後ろの 39 行目の入力欄へ移る
+      const input = table.inputOf(40);
+      input.scrollIntoView({ block: "center", inline: "center" });
+      input.focus({ preventScroll: true });
+      await nextFrames();
+      await table.scrollBy(rectOf(table.rowOf(40)).top - table.range().top - 2);
+      expect(rectOf(table.inputOf(39)).top).toBeLessThan(table.range().top - 1);
+      await userEvent.tab({ shift: true });
+      await expectClearOfHead({
+        table,
+        target: table.inputOf(39),
+        label: "Shift + Tab",
+      });
+      // 実行・検証: 要素の上端が画面の上へ 100px 出るまでページをスクロールし、focusRow で 5 行目へ移る
+      window.scrollBy(0, rectOf(table.element).top + 100);
+      await nextFrames();
+      expectClose({ actual: rectOf(table.element).top, expected: -100 });
+      table.element.focusRow("R5");
+      await nextFrames();
+      await expectRowBelowHead({ table, row: 5 });
+    } finally {
+      window.scrollTo(0, 0);
+      await page.viewport(original.width, original.height);
+    }
+  },
+  60_000,
+);
+
+// 印刷では要素の高さの制限を解除し、描いている行を全て、後ろの内容と重ねずに出す（正常系（要素の高さに収めた表を印刷する））
+test("test_normal_when_filled_table_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const table = await placeFilled({
+      height: FILL_HEIGHT,
+      spec: { ...fillSpec(50), fill: true },
+    });
+    const { element, scroller } = table;
+    const after = defined(element.nextElementSibling);
+    await scrollFilled(table);
+    // 実行
+    window.dispatchEvent(new Event("beforeprint"));
+    await showPaper(718);
+    // 検証
+    await vi.waitFor(() => {
+      expect(element.offsetHeight).toBeGreaterThan(FILL_HEIGHT);
+      expect(scroller().scrollHeight).toBeLessThanOrEqual(
+        scroller().clientHeight,
+      );
+    });
+    const printed = bodyRows(element).filter((row) => rectOf(row).height > 0);
+    expect(printed).toHaveLength(50);
+    expect(rectOf(defined(printed.at(-1))).bottom).toBeLessThanOrEqual(
+      rectOf(element).bottom + 1,
+    );
+    expect(rectOf(after).top).toBeGreaterThanOrEqual(rectOf(element).bottom);
+    // 実行
+    await showScreen(1280);
+    window.dispatchEvent(new Event("afterprint"));
+    // 検証
+    await vi.waitFor(() => {
+      expect(element.offsetHeight).toBe(FILL_HEIGHT);
+      expect(scroller().scrollHeight).toBeGreaterThan(scroller().clientHeight);
+    });
+  });
+});
+
+/** 要素の大きさを変え、1 秒以内にページの別のボタンの押下に反応し、どの列の自動の幅も 2 回以上変わらないことを確認する */
+const resizeOnce = async ({
+  element,
+  label,
+  resize,
+}: {
+  element: HTMLElement;
+  label: string;
+  resize: () => void;
+}): Promise<void> => {
+  const outside = placeButton({ element, place: "before" });
+  const pressed = vi.fn();
+  outside.addEventListener("click", pressed);
+  const widths = (): string[] =>
+    heads(element).map((head) =>
+      head.style.getPropertyValue("--mdmark-auto-width"),
+    );
+  let last = widths();
+  const changes = last.map(() => 0);
+  const observer = new MutationObserver(() => {
+    const next = widths();
+    for (const [column, value] of next.entries()) {
+      changes[column] =
+        (changes[column] ?? 0) + (value === last[column] ? 0 : 1);
+    }
+    last = next;
+  });
+  observer.observe(element, {
+    attributes: true,
+    attributeFilter: ["style"],
+    subtree: true,
+  });
+  // 実行
+  const started = performance.now();
+  resize();
+  await nextFrames();
+  outside.click();
+  const elapsed = performance.now() - started;
+  await nextFrames();
+  observer.disconnect();
+  outside.remove();
+  // 検証
+  expect(pressed, label).toHaveBeenCalledTimes(1);
+  expect(elapsed, label).toBeLessThan(1000);
+  expect(Math.max(...changes), label).toBeLessThanOrEqual(1);
+};
+
+// 縦のスクロールバーが幅を占める場合も、境目の幅と高さで列の幅の計算を繰り返さず、収まる表に横のスクロールを出さない（正常系（要素の高さに収めた表を境目の幅で描く））
+// スクロールバーを表示する結合テストのプロジェクト（integration-browser-scrollbar）だけで動かす
+test.runIf(scrollbarWidth() > 0)(
+  "test_normal_when_filled_table_at_boundary_widths_with_scrollbar",
+  async () => {
+    // 準備
+    const { element, scroller, part } = await placeFilled({
+      height: FILL_HEIGHT,
+      width: NARROW_WIDTH,
+      spec: {
+        columns: [
+          { key: "title", title: "タイトル" },
+          { key: "state", title: "状態" },
+        ],
+        rows: Array.from({ length: 40 }, (...[, index]) => ({
+          key: `R${String(index + 1)}`,
+          values: { title: "あ".repeat(120), state: "進行中" },
+        })),
+        fill: true,
+      },
+    });
+    const bar = (): number => scroller().offsetWidth - scroller().clientWidth;
+    const overflows = (width: number): Promise<boolean> =>
+      overflowsAt({ element, scroller: scroller(), width });
+    const isCapped = async (width: number): Promise<boolean> => {
+      await overflows(width);
+      return headOf({ element, key: "title" }).classList.contains("is-capped");
+    };
+    expect(await overflows(NARROW_WIDTH)).toBe(true);
+    const widest = 2200;
+    const uncapped = await findBoundary({ overflows: isCapped, widest });
+    const fitting = await findBoundary({ overflows, widest });
+    expect(await isCapped(uncapped)).toBe(false);
+    expect(await overflows(fitting)).toBe(false);
+    // 実行・検証: 要素の幅を順に変える
+    const widths = [
+      ...Array.from({ length: 36 }, (...[, index]) => 300 + index * 20),
+      ...[uncapped, fitting].flatMap((width) => [width - 1, width, width + 1]),
+    ];
+    for (const width of widths) {
+      const label = `幅 ${String(width)}px（W1=${String(uncapped)}・W2=${String(fitting)}）`;
+      await resizeOnce({
+        element,
+        label,
+        resize: () => {
+          element.style.width = `${String(width)}px`;
+        },
+      });
+      expect(bar(), label).toBeGreaterThan(0);
+      expect(scroller().scrollWidth > scroller().clientWidth, label).toBe(
+        width < fitting,
+      );
+    }
+    // 準備: スクロールバーの幅を除くと折り返しが増える最小の幅 W3 と、スクロールバーが無い場合の要素の高さ
+    const tableHeight = (): number => part("table").offsetHeight;
+    const wrapsMore = async (width: number): Promise<boolean> => {
+      element.style.width = `${String(width)}px`;
+      element.style.height = "";
+      await nextFrames();
+      const natural = tableHeight();
+      element.style.height = `${String(FILL_HEIGHT)}px`;
+      await nextFrames();
+      return tableHeight() > natural;
+    };
+    let wrapping = fitting;
+    while (!(await wrapsMore(wrapping)) && wrapping < uncapped) {
+      wrapping += 1;
+    }
+    expect(await wrapsMore(wrapping)).toBe(true);
+    element.style.height = "";
+    await nextFrames();
+    const natural = rectOf(element).height;
+    // 実行・検証: 要素の高さを、行の高さの合計とその ±1px に変える
+    for (const height of [natural + 1, natural, natural - 1, natural]) {
+      const label = `幅 ${String(wrapping)}px・高さ ${String(height)}px（合計 ${String(natural)}px）`;
+      await resizeOnce({
+        element,
+        label,
+        resize: () => {
+          element.style.height = `${String(height)}px`;
+        },
+      });
+      expect(bar() > 0, label).toBe(height < natural);
+      expect(scroller().scrollWidth, label).toBeLessThanOrEqual(
+        scroller().clientWidth,
+      );
+    }
+  },
+  60_000,
+);
+
+// 行の追加の入力行が要素の高さを超える場合は、要素の中身全体を縦にスクロールさせる（正常系（要素の高さに収めた表で行の追加の入力行を開く））
+test("test_normal_when_filled_add_input_opened", async () => {
+  // 準備
+  const { element, part, scroller } = await placeFilled({
+    height: FILL_HEIGHT,
+    width: 390,
+    spec: {
+      ...fillSpec(50),
+      features: { add: { keyTitle: "行のキー" } },
+      fill: true,
+    },
+  });
+  const root = part(":scope > .mdmark");
+  const after = defined(element.nextElementSibling);
+  const afterTop = rectOf(after).top;
+  const expectInside = (target: Element): void => {
+    expect(rectOf(target).top).toBeGreaterThanOrEqual(rectOf(element).top - 1);
+    expect(rectOf(target).bottom).toBeLessThanOrEqual(
+      rectOf(element).bottom + 1,
+    );
+  };
+  // 実行
+  part(".mdmark-table-add-button").click();
+  await nextFrames();
+  // 検証: 要素の高さと後ろの段落の位置が変わらず、見出し行と本文の 1 行が見える
+  expect(part(".mdmark-table-add-input").offsetHeight).toBeGreaterThan(
+    FILL_HEIGHT,
+  );
+  expect(element.offsetHeight).toBe(FILL_HEIGHT);
+  expect(rectOf(after).top).toBe(afterTop);
+  expect(scroller().scrollTop).toBe(0);
+  expect(rectOf(part("thead")).top).toBeGreaterThanOrEqual(
+    rectOf(scroller()).top - 1,
+  );
+  expect(rectOf(defined(bodyRows(element)[0])).bottom).toBeLessThanOrEqual(
+    rectOf(scroller()).top + scroller().clientTop + scroller().clientHeight + 1,
+  );
+  // 実行・検証: スクロールすると、「追加」のボタンとページの操作の全体が要素の中に入る
+  part(".mdmark-table-add-submit").scrollIntoView({ block: "nearest" });
+  await nextFrames();
+  expectInside(part(".mdmark-table-add-submit"));
+  root.scrollTop = root.scrollHeight;
+  await nextFrames();
+  expectInside(part(".mdmark-table-pager"));
+  // 実行・検証: 入力行を閉じる
+  part(".mdmark-table-add-cancel").click();
+  await nextFrames();
+  expect(root.scrollHeight).toBeLessThanOrEqual(root.clientHeight);
+  expect(rectOf(part(".mdmark-table-pager")).bottom).toBeLessThanOrEqual(
+    rectOf(element).bottom + 1,
+  );
+  window.scrollTo(0, 0);
+});
+
+// ページ・並べ替え・絞り込みを変えると、縦のスクロールの位置を先頭へ戻し、横の位置を保つ（正常系（要素の高さに収めた表で行を替える））
+test.each(FILL_PROCESSINGS)(
+  "test_normal_when_filled_rows_switched ($name)",
+  async ({ name, processing }) => {
+    // 準備
+    const isApp = name === "app";
+    const all = fillRows(100);
+    const table = await placeFilled({
+      height: FILL_HEIGHT,
+      spec: {
+        ...fillSpec(100),
+        rows: isApp ? all.slice(0, 50) : all,
+        ...processing,
+        fill: true,
+      },
+    });
+    const { element } = table;
+    const expectTop = (label: string): void => {
+      expect(scrollOf(table), label).toEqual({
+        left: FILL_SCROLL.left,
+        top: 0,
+      });
+    };
+    const operations = [
+      {
+        label: "次へ",
+        operate: () => {
+          pagerButton({ element, action: "next" }).click();
+        },
+        next: { rows: all.slice(50), totalRows: 100 },
+      },
+      {
+        label: "並べ替え",
+        operate: () => {
+          find({
+            type: HTMLButtonElement,
+            root: headOf({ element, key: "title" }),
+            selector: ".mdmark-sort",
+          }).click();
+        },
+        next: { rows: all.slice(0, 50), totalRows: 100 },
+      },
+      {
+        label: "絞り込み",
+        operate: () => {
+          filterState({ element, value: "進行中" });
+        },
+        next: {
+          rows: all.filter(({ values }) => values["state"] === "進行中"),
+          totalRows: 40,
+        },
+      },
+    ];
+    for (const { label, operate, next } of operations) {
+      await scrollFilled(table);
+      // 実行
+      operate();
+      await nextFrames();
+      // 検証
+      expectTop(label);
+      if (isApp) {
+        await assign({ element, spec: next });
+        await nextFrames();
+        expectTop(`${label}・行の指定`);
+      }
+      expect(pagedKeys(element), label).toHaveLength(next.rows.length);
+    }
+    if (isApp) {
+      return;
+    }
+    // 準備: 絞り込みを解除し、別のページの行を選ぶ
+    find({
+      type: HTMLButtonElement,
+      root: openedDrawer(element),
+      selector: ".mdmark-filter-clear",
+    }).click();
+    await nextFrames();
+    const shown = pagedKeys(element);
+    const target = defined(
+      all.filter(({ key }) => !shown.includes(key)).at(-1),
+    );
+    // 実行
+    element.focusRow(target.key);
+    await nextFrames();
+    // 検証: 移動先の行の全体が、見出し行に隠れずに見える
+    expect(pagedKeys(element)).toContain(target.key);
+    const row = rectOf(
+      defined(
+        bodyRows(element).find(({ dataset }) => dataset["key"] === target.key),
+      ),
+    );
+    const scroller = table.scroller();
+    expect(row.top).toBeGreaterThanOrEqual(
+      rectOf(headOf({ element, key: "title" })).bottom - 1,
+    );
+    expect(row.bottom).toBeLessThanOrEqual(
+      rectOf(scroller).top + scroller.clientTop + scroller.clientHeight + 1,
+    );
+  },
+);

@@ -172,7 +172,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。`<mdmark-table>` の後ろに文字 `後ろの段落` の `p` を持つ
       - name: 誤った指定
-        description: '`rows` に文字列を指定するもの、`columns` に `title` が `担当` の列を 2 つ指定するもの、`features` に `total: {}` を指定するもの、`features` に `rowpress: false` を指定するもの、`features` に `rowpress: { enabled: "false" }` を指定するものの 5 通り'
+        description: '`rows` に文字列を指定するもの、`columns` に `title` が `担当` の列を 2 つ指定するもの、`features` に `total: {}` を指定するもの、`features` に `rowpress: false` を指定するもの、`features` に `rowpress: { enabled: "false" }` を指定するもの、`fill` に文字列 `"yes"` を指定するものの 6 通り'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -182,16 +182,16 @@ flows:
       sequenceDiagram
         participant A as アプリの画面
         participant T as mdmark-table
-        A->>T: 誤った columns・rows・features を指定する
+        A->>T: 誤った columns・rows・features・fill を指定する
         T->>T: 指定を確認する
         T->>A: 要素の中に通知ブロック
       ```
 
       <!-- /map -->
     expected:
-      - 5 通りとも、プロパティの代入が例外を投げない
+      - 6 通りとも、プロパティの代入が例外を投げない
       - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この表を表示できません`
-      - 本文が、誤った指定の名前（`rows`・`columns[1].title`・`features.total`・`features.rowpress`・`features.rowpress.enabled`）を `code` 要素で持つ
+      - 本文が、誤った指定の名前（`rows`・`columns[1].title`・`features.total`・`features.rowpress`・`features.rowpress.enabled`・`fill`）を `code` 要素で持つ
       - 要素の中に `table` が無く、後ろの段落が表示されている
       - 正しい指定を代入し直すと、通知ブロックが消えて表が描かれる
     test: test_error_when_data_invalid
@@ -1799,6 +1799,225 @@ flows:
         item: constraints[複数の表をまとめて描く]
         type: references
         when: フロー「異常系（一部の表の再計算が失敗する）」を変える際に、制約「複数の表をまとめて描く」に従っているかを確認する。
+  - name: 正常系（要素の高さに収める）
+    summary: '`fill` が `true` の場合、表を要素の高さに収め、表の中で縦と横にスクロールさせる'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。幅 800px の要素を 5 つ配置し、`--mdmark-sticky-top: 48px` を適用する。1 つ目は CSS で高さ 400px にして `fill` を `true` にする。2 つ目は 1 つ目と同じ指定で 3 行、3 つ目は `fill` を `true` にして高さを指定しない要素、4 つ目は `fill` も高さも持たない要素、5 つ目は `fill` を除いて 2 つ目と同じ指定で高さを指定しない要素にする'
+        notes: Chromium で走らせる。Firefox と WebKit は結合テストのブラウザに無く、計測で確認する。1 つ目は、`rowProcessing` を省いた場合と `app` の場合の 2 通り
+      - name: 列の定義と行のデータ
+        description: '12 列と 50 行。先頭の列は `pinned: true`。`features` は `{ "add": {}, "count": {} }`、`pageSize` は `50`。3 つ目と 4 つ目は、`features` と `pageSize` を持たない同じ 10 行にする'
+        notes: 12 列の最小の幅の合計は 800px に、50 行は 400px に収まらない。`app` の場合は `totalRows` を `100` にする
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: fill を指定する
+        T->>A: 要素の高さに収まった表
+        A->>T: 表の中を縦に 700px、横に 300px スクロールする
+        T->>A: 上端に留まった見出し行と、左端に留まった先頭の列
+        A->>T: 同じ rows を指定し直す
+        T->>A: スクロールの位置を保った表
+        A->>T: fill を false にする
+        T->>A: 中身の高さまで伸びた表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目は、`.mdmark-table-scroll`・「行追加」のボタン・ページの操作の下端が、どれも要素の下端を越えない。`.mdmark-table-scroll` の `scrollHeight` が `clientHeight` より、`scrollWidth` が `clientWidth` より大きい
+      - スクロールした後、見出し行の上端が `.mdmark-table-scroll` の上端と、先頭の列のセルの左端が `.mdmark-table-scroll` の左端と一致する（差は 1px 以内）。表のメニューのボタン・「行追加」のボタン・ページの操作の位置は、スクロールの前と同じ
+      - '`rows` を指定し直しても、`.mdmark-table-scroll` の `scrollTop` と `scrollLeft` が変わらない。`rowProcessing` を省いた場合と `app` の場合の両方で同じ'
+      - 2 つ目は、`.mdmark-table-scroll` が縦にはみ出さず、要素の上端から「行追加」のボタンの上端までの距離が、5 つ目と同じ（差は 1px 以内）
+      - 3 つ目の高さは 4 つ目と同じ。ページをスクロールすると、どちらの見出し行も画面の上端から 48px の位置に留まる
+      - '`fill` を `false` にすると、1 つ目の `.mdmark-table-scroll` の高さが 400px より大きくなり、縦にはみ出さない'
+    test: test_normal_when_filled
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（表を要素の高さに収める）]
+        type: references
+        when: フロー「正常系（要素の高さに収める）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（表を要素の高さに収める）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（要素の高さに収めた表で見出し行に隠さずに移る）
+    summary: 要素の高さに収めた表で、キー・`focusRow(key)`・編集の終了で移った行と入力欄を、留めた見出し行とページの固定ヘッダーに隠さない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（要素の高さに収める）の 1 つ目の要素と同じ。画面の上端に高さ 48px の固定ヘッダーを持ち、要素の上に 300px、下に 2000px の余白を取る。画面は 1280x800
+        notes: Chromium で走らせる。Firefox と WebKit は計測で確認する。行を押せる表と、`features.rowpress` の `enabled` が `false` の表の 2 通り
+      - name: 列の定義と行のデータ
+        description: '正常系（要素の高さに収める）と同じ列の定義に、`render` で `input type="text"` を返却する列を加え、1 列を `editable: true` にする。50 行'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 50 行目から ↑ を 30 回押す
+        T->>A: 移るたびに見出し行の下に見える行
+        A->>T: focusRow で 10 行目へ移る
+        T->>A: 見出し行の下に見える 10 行目
+        A->>T: 10 行目の編集を始め、行が見出し行の後ろに入るまでスクロールして Esc を押す
+        T->>A: 見出し行の下に見える 10 行目
+        A->>T: 40 行目の入力欄から Shift + Tab を押し、前の行の入力欄へ移る
+        T->>A: 見出し行の下に見える入力欄
+        A->>T: 要素の上端が画面の上端より 100px 上に出るまでページをスクロールし、focusRow で 5 行目へ移る
+        T->>A: 固定ヘッダーの下に見える 5 行目
+      ```
+
+      <!-- /map -->
+    expected:
+      - ↑ のどの 1 回の後も、行を押せる表ではフォーカスを持つ行、行を押せない表ではフォーカスを持つセルの上端が、見出し行の下端以上（下側）にある（差は 1px 以内）
+      - '`focusRow` の後と、編集を Esc と Enter で終えた後は、10 行目の上端が見出し行の下端以上（下側）にある（差は 1px 以内）'
+      - Shift + Tab キーで移った入力欄の上端が、見出し行の下端以上（下側）にある（差は 1px 以内）
+      - ページをスクロールした後の `focusRow` では、5 行目の上端が、見出し行の下端と固定ヘッダーの下端（48px）のどちらに対しても下側にある（差は 1px 以内）
+    test: test_normal_when_filled_focus_clear_of_sticky
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（表を要素の高さに収める）]
+        type: references
+        when: フロー「正常系（要素の高さに収めた表で見出し行に隠さずに移る）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（表を要素の高さに収める）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（要素の高さに収めた表を印刷する）
+    summary: 印刷では要素の高さの制限を解除し、描いている行を全て、後ろの内容と重ねずに出す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（要素の高さに収める）の 1 つ目の要素の後ろに、文字 `後ろの段落` の `p` を持つ
+      - name: 列の定義と行のデータ
+        description: 正常系（要素の高さに収める）と同じ
+      - name: Mock
+        description: 印刷は、正常系（列の多い表を印刷する）と同じ方法で代える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 表の中を縦に 700px スクロールする
+        A->>T: beforeprint と、印刷の media と紙の幅
+        T->>A: 中身の高さまで伸びた表
+        A->>T: afterprint
+        T->>A: 要素の高さに収まった表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 印刷の表示では、要素の高さが 400px より大きく、50 行の全てが `.mdmark-table-scroll` に切られずに出て、50 行目の下端が要素の下端を越えない
+      - '`後ろの段落` の上端が、要素の下端より下にある'
+      - 印刷の表示を終えると、要素の高さが 400px に戻り、`.mdmark-table-scroll` が縦にはみ出す
+    test: test_normal_when_filled_table_printed
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（表を要素の高さに収める）]
+        type: references
+        when: フロー「正常系（要素の高さに収めた表を印刷する）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（表を要素の高さに収める）」の期待値に一致するかを確認する。
+  - name: 正常系（要素の高さに収めた表を境目の幅で描く）
+    summary: 縦のスクロールバーが幅を占める場合も、収まる表に横のスクロールを出さず、境目の幅で列の幅の計算を繰り返さない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。CSS で高さ 400px にし、`fill` を `true` にした要素の幅を、300px から 1000px まで 20px ずつと、境目の幅 W1・W2 とそれぞれの ±1px へ順に変える。続けて、要素の幅を W3 にし、要素の高さを、縦のスクロールバーが無い幅で描いた場合の行の高さの合計と、その ±1px へ順に変える
+        notes: スクロールバーを隠さない Chromium で走らせる（縦のスクロールバーが 15px を占める）。W1 は上限を適用しなくても表が収まる最小の要素の幅、W2 は上限を適用すると表が収まる最小の要素の幅で、どちらも、縦のスクロールバーがある状態で描いた表から求める。W3 は、スクロールバーの 15px を除くと折り返しが増えて行が高くなる、W2 以上で最小の要素の幅。スクロールバーの有無のどちらでも横のスクロールが出ない
+      - name: 列の定義と行のデータ
+        description: タイトル（全角 120 文字の文）・状態の 2 列と 40 行
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: fill を指定する
+        T->>A: 要素の高さに収まった表
+        A->>T: 要素の幅を順に変える
+        T->>A: 幅ごとに 1 回の計算で列の幅を決めた表
+        A->>T: 要素の高さを、行の高さの合計とその ±1px にする
+        T->>A: 高さごとに 1 回の計算で列の幅を決めた表
+      ```
+
+      <!-- /map -->
+    expected:
+      - どの幅と高さでも、変えてから 1 秒以内にページの別のボタンの押下に反応し、どの列の幅も 2 回以上変わらない
+      - 2 列の最小の幅の合計が、縦のスクロールバーを除いた幅に収まる要素の幅では、`.mdmark-table-scroll` の `scrollWidth` が `clientWidth` と等しい
+      - 要素の高さが行の高さの合計以上の場合は、縦のスクロールバーが出ず、合計より 1px 低い場合は出る。どちらの場合も、横のスクロールが出ない
+    test: test_normal_when_filled_table_at_boundary_widths_with_scrollbar
+  - name: 正常系（要素の高さに収めた表で行の追加の入力行を開く）
+    summary: 行の追加の入力行が要素の高さを超える場合は、要素の中身全体を縦にスクロールさせ、入力行のボタンとページの操作に到達できる
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。CSS で幅 390px・高さ 400px にして `fill` を `true` にした要素の後ろに、文字 `後ろの段落` の `p` を持つ
+      - name: 列の定義と行のデータ
+        description: '12 列と 50 行。`features` は `{ "add": { "keyTitle": "行のキー" } }`、`pageSize` は `50`'
+        notes: 幅 390px では入力行の欄が縦に並び、入力行のみで 400px を超える
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 「行追加」を押す
+        T->>A: 縮めた表と、要素の中で縦にスクロールできる入力行
+        A->>T: 「追加」のボタンまでスクロールする
+        T->>A: 要素の中に見える「追加」のボタン
+        A->>T: 「キャンセル」を押す
+        T->>A: 要素の高さに収まった表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 入力行を開いた後も、要素の高さは 400px のままで、`後ろの段落` の位置が変わらない
+      - '`.mdmark-table-scroll` の中に、見出し行と本文の 1 行の全体が見えている'
+      - スクロールすると、「追加」のボタンとページの操作の全体が、要素の上端と下端の間に入る
+      - 入力行を閉じると、要素の中身全体の縦のスクロールが無くなり、ページの操作の下端が要素の下端を越えない
+    test: test_normal_when_filled_add_input_opened
+  - name: 正常系（要素の高さに収めた表で行を替える）
+    summary: ページ・並べ替え・絞り込みを変えると、縦のスクロールの位置を先頭へ戻し、横の位置を保つ
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（要素の高さに収める）の 1 つ目の要素と同じ。`mdmark-table-state` を受けて、`rowProcessing` が `app` の場合は、次のページの行を `rows` に指定し直す
+        notes: '`rowProcessing` を省いた場合と `app` の場合の 2 通り'
+      - name: 列の定義と行のデータ
+        description: '正常系（要素の高さに収める）と同じ列の定義と 100 行。1 列に `filter: { type: "select", options: [...] }` を付け、`pageSize` は `50`'
+        notes: 絞り込みで選ぶ値の行は 40 件で、400px に収まらない
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 表の中を縦に 700px、横に 300px スクロールし、次へを押す
+        T->>A: 2 ページ目の先頭の行
+        A->>T: 縦に 700px スクロールし、見出しを押して並べ替える
+        T->>A: 並べ替えた先頭の行
+        A->>T: 縦に 700px スクロールし、絞り込みの値を選ぶ
+        T->>A: 絞り込んだ先頭の行
+        A->>T: focusRow で別のページの行へ移る
+        T->>A: 見出し行の下に見える移動先の行
+      ```
+
+      <!-- /map -->
+    expected:
+      - 次へ・並べ替え・絞り込みのどの操作の後も、`.mdmark-table-scroll` の `scrollTop` が `0` で、`scrollLeft` は操作の前と同じ
+      - '`rowProcessing` が `app` の場合は、操作の後に `rows` を指定し直しても、`scrollTop` が `0` のまま'
+      - '`rowProcessing` を省いた場合の `focusRow` の後は、移動先の行の全体が見出し行に隠れずに見えている'
+    test: test_normal_when_filled_rows_switched
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（表を要素の高さに収める）]
+        type: references
+        when: フロー「正常系（要素の高さに収めた表で行を替える）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（表を要素の高さに収める）」の期待値に一致するかを確認する。
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -2066,6 +2285,13 @@ request:
     default: '`true`'
     description: '`false` の表は、行を押せない表にする（制約「行を押せない表」）'
     example: 'false'
+  - name: fill
+    type: boolean
+    required: false
+    default: '`false`'
+    location: argument
+    description: '`true` の場合、表を要素の高さに収め、表の中で縦と横にスクロールさせる（要素のプロパティ。制約「要素の高さに収める」）。キーと意味はデータ『表のカスタム要素の指定』の `fill`'
+    example: 'true'
 request_example: |-
   ```json
   {
@@ -2121,7 +2347,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して表を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、`features` の機能の値がオブジェクトでないか `enabled` が真偽値でない、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
+    condition: '`columns` が配列でないか空、`fill` が真偽値でない、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、`features` の機能の値がオブジェクトでないか `enabled` が真偽値でない、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
   - name: 描く処理が投げた例外（`window` の `error` イベント）
     condition: 指定の確認か表を描く処理が例外を投げる（値を読み取ると例外を投げる getter を持つ行など）
@@ -2283,6 +2509,33 @@ constraints:
 
       表の中のリンク・ボタン・入力欄へ、Tab キーと Shift + Tab キーで移る場合は、行を押せるかによらず、インターフェース定義『文書を描く』の制約「表の中の移動先を隠さない」に従う
     notes: '`<mdmark-table>` は集計の行を持たないため、下側はスクロールする場所の下端に合わせる'
+  - item: 要素の高さに収める
+    constraint: |-
+      `fill` が `true` の場合のみ、表を要素の高さに収め、表を包む要素（`.mdmark-table-scroll`）の中で縦と横にスクロールさせる。横スクロールバーは `.mdmark-table-scroll` の下端に出る。
+      「行追加」のボタン・行の追加の入力行・ページの操作は縮めずに要素の高さの中に残し、`.mdmark-table-scroll` のみを縮める。
+      `.mdmark-table-scroll` は、見出し行と本文の 1 行が見える高さより縮めない（行の高さの合計がこの高さより低い表は、行の高さの合計）。行の追加の入力行を開いた場合など、ここまで縮めても要素の高さに収まらない場合のみ、要素の中身全体を要素の中で縦にスクロールさせ、後ろの内容に重ねない。
+      行が少なく要素の高さに収まる場合は、`.mdmark-table-scroll` を行の高さより伸ばさない。
+      要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。
+
+      見出し行を留める位置は、`.mdmark-table-scroll` が縦にはみ出しているかで決め、表と要素の大きさが変わった場合に再判定する。
+
+      | `.mdmark-table-scroll` の縦のはみ出し | 見出し行 | 表のメニューのボタン |
+      | --- | --- | --- |
+      | ある | `.mdmark-table-scroll` の上端に留める。`--mdmark-sticky-top` のずれは適用しない | ずらさない |
+      | 無い | 省いた場合と同じ位置に留める | 省いた場合と同じ位置に留める |
+
+      ピン止めした列は、縦にスクロールしても左端に留まる。
+      制約「行を押せる表のフォーカスの位置」と「行を押せない表のフォーカスの位置」の、移った行とセルを隠さない余白には、`--mdmark-sticky-top` のずれを含める。このため、見出し行の下端からこのずれの範囲にある行とセルへ移った場合は、全体が見えていても、その範囲の外までスクロールする。
+
+      列の幅は、縦のスクロールバーの幅を除いた幅で決め、全ての列が収まる表に横のスクロールを出さない。スクロールバーが無い幅で決めた列の幅で、行が要素の高さに収まる場合は、縦のスクロールバーを出さない幅に決める。
+
+      描き直しと行の代入のし直しの後も、縦と横のスクロールの位置を保つ。表が縮んで前の位置に届かない場合は、下端と右端に合わせる。
+      今のページ・並べ替え・絞り込みのどれかが変わった場合は、`rowProcessing` によらず、変わった時点で縦の位置を先頭へ戻し、横の位置は保つ。利用者の操作で変わった場合と、`state`・`pageSize` の代入で変わった場合の両方に適用する。`focusRow(key)` で別のページの行へ移る場合は、先頭へ戻した後に、その行が見える位置までスクロールする。
+      `fill` を代入し直すと描き直す
+    notes: 余白にずれを含めるのは、表の上部がページの固定ヘッダーの後ろに入った状態で `focusRow(key)` を呼ぶと、ページもスクロールし、含めないと移った行がヘッダーに隠れるため
+  - item: 要素の高さに収めた表の印刷
+    constraint: 印刷では、`fill` が `true` の要素の高さと高さの上限を、アプリの CSS の指定によらず解除し、`.mdmark-table-scroll` の縦のスクロールをやめて、描いている行を全て出す。後ろの内容とは重ならない。表の幅は制約「印刷の表の幅」に従う
+    notes: 解除の方法と対象は、インターフェース定義『ビューをカスタム要素で描く』の制約「要素の高さに収めたビューの印刷」と同じ
 refs:
   - to: DATA-793-1
     type: requires
@@ -2294,6 +2547,10 @@ refs:
   - to: IF-472-30
     type: references
     when: この設計書を変えるときに、インターフェース定義『ビューを描く』と、共通の入出力と制約が矛盾しないかを確認する。
+  - to: IF-797-1
+    item: constraints[要素の高さに収める]
+    type: change_together
+    when: 制約「要素の高さに収める」を変える際に、インターフェース定義『ビューをカスタム要素で描く』の `fill` の表形式と動作が一致するかを確認する。
 decisions:
   - D-869
 test_file: tests/integration/lib/mdmark-table.browser.test.ts

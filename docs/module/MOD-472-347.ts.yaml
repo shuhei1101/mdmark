@@ -4,6 +4,7 @@ title: ライブラリ本体 / 表 / table-width.interact.ts
 lead: 表を描いた直後と表の見える幅が変わったときに、列ごとの中身の幅を測り、部品設計『表』の注記「列の幅」のとおりに列の幅を決めて入れる。
 test_files:
   - tests/unit/src/table/table-width.interact.browser.test.ts
+  - tests/unit/src/table/table-width.interact.scrollbar.browser.test.ts
 constants:
   - name: MEASURE_ROWS
     title: 列の幅を測る行の数
@@ -123,7 +124,7 @@ functions:
     container: src/table/table-width.interact.ts
     kind: 関数
     scope: internal
-    summary: 測った幅から表の列の幅を決め、見出しのセルと表の CSS 変数に入れる。`ResizeObserver` は表を囲む要素の幅だけを確認し、前回の計算の幅と違うときだけ再計算する（列の幅を入れた後の表の幅の変化とピン止めのボタンの出し入れでは再計算しない）
+    summary: 測った幅から表の列の幅を決め、見出しのセルと表の CSS 変数に入れる。`ResizeObserver` は表を囲む要素の幅だけを確認し、前回の計算の幅と違うときだけ再計算する（要素の高さに収めた表は、縦のスクロールバーの有無が変わった場合も再計算する。列の幅を入れた後の表の幅の変化とピン止めのボタンの出し入れでは再計算しない）
     description: |-
       `measureColumns` で測った幅を `columnBounds`・`distributeColumnWidths` に指定して列の幅を決め、見出しのセルの `--mdmark-auto-width`（外側の幅）と表の `--mdmark-auto-table-width` に入れ、表に `data-auto-width` を付ける。
       入れた幅より広く描かれた列（見出しのボタンの幅など）は、描かれた幅を最小の幅にして 1 回だけ再配分する。
@@ -147,6 +148,7 @@ functions:
       列の幅を決めるときは、`head` を見出しの下限にした最小の幅の合計が `available` に収まればその下限を使用する。収まらず、`headBare` を下限にすれば収まるときは `headBare` を下限にし、描いたピン止めのボタンを先に `hidden` にする（表が収まるとボタンは出ないため）。どちらでも収まらなければ `head` を下限にする。この判定も、`is-resized` の列をつまみで指定した幅でなく `columnBounds` の値で数える。
       そのため見出しの最小の幅は描いたボタンの有無で変わらず、ピン止めのボタンの出し入れでは測り直さず、列の幅も再計算しない（`MutationObserver` は付けない）。
       囲みを `ResizeObserver` で見、内側の幅が前と変わったときだけ再計算する（高さだけの変化・並べ替え・絞り込み・列の表示の切り替えでは再計算しない）。
+      `isFillScroller` が真の表は、縦のスクロールバーの幅を除いて列の幅を決める（補足「要素の高さに収めた表の幅」）。
       戻り値の `columnsChanged` は、列の表示か並びを変えた後に呼び、再計測せず、表示している列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅の合計にする。
       後から表示した列は、前に決めた幅があればその幅、無ければその時点で測って `columnBounds` の `min`（`is-resized` の列は `offsetWidth`）を入れる。測った列を加えた幅の合計が `available` を超える場合は、`min` が `cap` を超える `cappable` の列を `capped` の列と同じく上限まで狭める。
       戻り値の `refresh` は、列の幅のつまみで幅を入れた後と戻した後に呼び、再計測せず、ほかの列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅（`is-resized` の列はインラインの `width` に余白と罫線を追加した外側の幅）の合計にする（つまみで戻した列は、今の見える幅で決めた幅指定なしの幅に戻る）。
@@ -177,6 +179,9 @@ functions:
       - MOD-472-218#functions[distributeColumnWidths]
       - MOD-1004-1#functions[runLayoutSteps]
       - MOD-1081-1#functions[watchResize]
+      - MOD-1088-1#functions[isFillScroller]
+      - MOD-1088-1#functions[fillMinHeightSteps]
+      - MOD-1088-1#functions[fillScrollbarWidth]
     unit_tests:
       - name: test_attach_auto_column_widths
         case: 正常
@@ -370,6 +375,41 @@ functions:
         condition: '`test_attach_auto_column_widths` の 6 列の表を、幅 1280px の要素に 2 個並べた場合と 6 個並べた場合に付け、通知を待った後に、要素の幅を 700px に変えて通知を待つ。CDP の `Performance.getMetrics` の `LayoutCount` を、幅を変える前と待った後で取得する'
         mock: なし
         expected: 増えた回数が 2 個と 6 個で同じ。6 個の表の列ごとの `offsetWidth` が、1 個のみを同じ幅へ変えた場合と同じ
+      - name: test_attach_auto_column_widths_when_filled
+        case: 正常
+        summary: 収めた表の列の幅を、縦のスクロールバーを除いた幅に収める
+        condition: 幅 600px・高さ 240px の `data-fill` を持つ `mdmark-table` の、全角 40 文字の列と全角 120 文字の列を持つ 20 行の表に付ける
+        mock: なし
+        expected: 包む要素の `scrollHeight` が `clientHeight` より大きく、`scrollWidth` が `clientWidth` と同じ
+        notes: '`src/index.css` を適用し、幅を占めるスクロールバーを表示するプロジェクト `unit-browser-scrollbar` で実行する'
+      - name: test_attach_auto_column_widths_when_filled_height_changed
+        case: 正常
+        summary: 要素の高さの変化でスクロールバーの有無が変わると、列の幅を決め直す
+        condition: '`test_attach_auto_column_widths_when_filled` の表で、要素の高さを 4000px に変えて 2 フレーム待ち、240px に戻して 2 フレーム待つ。比べる表として、`data-fill` を持たない同じ幅の表にも付ける'
+        mock: なし
+        expected: 4000px では、縦のスクロールバーが無く、列ごとの `offsetWidth` が比べる表と同じ。240px に戻した後は、変える前と同じ
+        notes: '`src/index.css` を適用し、幅を占めるスクロールバーを表示するプロジェクト `unit-browser-scrollbar` で実行する'
+      - name: test_attach_auto_column_widths_when_filled_at_boundary
+        case: 正常
+        summary: スクロールバーの無い幅で行が収まる境目では、スクロールバーを出さない幅に決めて往復しない
+        condition: '`data-fill` を持たない幅 600px の表に付けて、表の高さと列ごとの `offsetWidth` を記録する。同じ行の `data-fill` を持つ `mdmark-table` の高さを、包む要素の高さが記録した表の高さと一致する値にし、4000px から変えた場合と 240px から変えた場合の後に、列の幅を 5 フレーム記録する'
+        mock: なし
+        expected: どちらも縦のスクロールバーが無く、列ごとの `offsetWidth` が記録した値と同じ。通知を受けた後の 5 フレームで、列の幅が変わらない
+        notes: '`src/index.css` を適用し、幅を占めるスクロールバーを表示するプロジェクト `unit-browser-scrollbar` で実行する'
+      - name: test_attach_auto_column_widths_when_filled_resized
+        case: 正常
+        summary: つまみのドラッグ中は、行の高さが変わってもほかの列の幅を変えない
+        condition: '`test_attach_auto_column_widths_when_filled` の表で、`menuSpaceFixed` が `true` を返却する間に、1 列目を `is-resized` にして幅を 80px に狭め、2 フレーム待つ'
+        mock: '`menuSpaceFixed` を `true` を返却する関数にする'
+        expected: 2 列目の `--mdmark-auto-width` が、狭める前と同じ
+        notes: '`src/index.css` を適用し、幅を占めるスクロールバーを表示するプロジェクト `unit-browser-scrollbar` で実行する'
+      - name: test_attach_auto_column_widths_when_many_filled
+        case: 正常
+        summary: 多数の収めた表の高さが同時に変わっても、レイアウトの計算の回数を同じにする
+        condition: '`test_attach_auto_column_widths_when_filled` の表を 2 個並べた場合と 6 個並べた場合に付け、通知を待った後に、全ての要素の高さを同時に 4000px に変えて通知を待つ。CDP の `Performance.getMetrics` の `LayoutCount` を、高さを変える前と待った後で取得する'
+        mock: なし
+        expected: 増えた回数が 2 個と 6 個で同じ
+        notes: '`src/index.css` を適用し、幅を占めるスクロールバーを表示するプロジェクト `unit-browser-scrollbar` で実行する'
   - name: cellOfColumn
     title: 元の列の位置のセルを返却する
     container: src/table/table-width.interact.ts
@@ -401,6 +441,10 @@ refs:
     item: notes
     type: requires
     when: この設計書を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
+  - to: IF-793-1
+    item: constraints[要素の高さに収める]
+    type: requires
+    when: この設計書を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」の、列の幅の決まりを守っているかを確認する。
 tags:
   - name: action:操作
     main: true
@@ -421,6 +465,9 @@ notes:
     | 場所の有無の決定（内部の関数）と `menuColumn`・`menuSpaceFixed` | 場所・余白・はみ出す・menu・overflow | `table.interact.ts` の `placeMenuSpace`（余白の列の付け直し）・`isOverflowing`（描いた幅でのはみ出しの判定）、`fittingBounds`（ボタンを除いた幅の判定） | `placeMenuSpace` はこのファイルへ移す。余白が列の幅の計算に入り、はみ出しの判定と書き込みを同じ工程にするため。`isOverflowing` は場所を取った後の幅で判定するため使用しない。はみ出しの計算は `distributeColumnWidths` を使用する |
     | 定数 `TABLE_MENU_SPACE` | 32・幅・menu | CSS のボタンの幅 24px | 別に新規作成する。24px は見出しに重ねる場合の押せる幅で、場所の幅と意味が違う |
     | 定数 `MENU_SPACE_ATTRIBUTE` | 属性・attribute・menu-space | `AUTO_WIDTH_ATTRIBUTE`（このファイル。幅を決めた表に付ける属性） | 別に新規作成する。示す状態が違う。書き込みと位置の計測の 2 つのファイルが同じ名前を使用するため、定数にして公開する |
+    | `decideSteps`（内部の関数） | 幅・決める・decide・apply | `applySteps`（このファイルの内部の関数） | 既存を分ける。測った値から列の幅を決めて書き込む処理を、スクロールバーの幅を除いて決め直す場合にも使用するため |
+    | `decideFillSteps`（内部の関数） | fill・スクロールバー・決め直す | `redistributeWidened`（このファイルの内部の関数） | 別に新規作成する。候補は描かれた幅で分け直す処理で、表が使用できる幅を変えない。`decideSteps` を使用する |
+    | `recordFillSteps`・`isFillChanged`（内部の関数） | 記録・変わる・changed・record・高さ | `lastWidth`（このファイルの変数） | 別に新規作成する。候補は内側の幅の変化のみを判定し、スクロールバーの有無と高さを持たない |
   表のメニューのボタンの場所: |-
     `menuColumn` が列（ボタンの列）を返却する表は、列の幅を決める工程で場所の有無も決める。
     「余白」は、見出しのセルの `mdmark-th-menu-space` の有無による右の余白の差で、付ける際に全ての見出しのセルで取得する。
@@ -452,3 +499,25 @@ notes:
 
     `ResizeObserver` は囲みを見、内側の幅が前の計算と同じなら何もしない。内側の幅は、場所の有無と表の幅で変わらない。
     折りたたむ表は、`details` の `toggle` で開いた際に、列の幅を計算せず `onApply` と `onDecided` のみを進める（閉じている間に測ったボタンの位置・ピン止め・つまみの値を合わせるため）。
+  要素の高さに収めた表の幅: |-
+    `isFillScroller` が真の表は、`fill` を指定しない表と同じ手順に、次の工程を加えて列の幅を決める。
+
+    1. スクロールバーが無いものとして、内側の幅の全体で列の幅を決めて書き込む
+    2. `fillMinHeightSteps` を進めてから、`fillScrollbarWidth` を読み取る
+    3. 0 より大きければ、内側の幅からその幅を引いて、列の幅をもう一度決めて書き込む。0 なら 1 の幅のままにする
+    4. `onApply`・`onDecided` の工程を 1 回進めた後に、スクロールバーの幅・包む要素の `offsetHeight`・表の `offsetHeight` を記録する
+
+    列を狭めると行の高さは低くならないため、3 の後もスクロールバーは残る。
+    どの再計算も 1 から始め、前の結果に依存させないため、境目の幅でも 2 つの幅の間を往復しない。
+
+    2 と 3 は、`remeasure` と `redistribute` でも進める。
+    `refresh` と `columnsChanged` は列の幅を決め直さず、内側の幅から、記録したスクロールバーの幅を引いて使用し、終えた後に 4 の記録のみを更新する。
+
+    包む要素と表は、`watchResize` の `width` で監視する。通知では、次のどちらかの場合のみ決め直す。`menuSpaceFixed` が `true` の間（つまみのドラッグ中）と、内側の幅が 0 の場合は決め直さない。
+
+    | 記録したスクロールバーの幅 | 決め直す条件 |
+    | --- | --- |
+    | 0 | 今のスクロールバーの幅が 0 より大きい |
+    | 0 より大きい | 今のスクロールバーの幅・包む要素の `offsetHeight`・表の `offsetHeight` のどれかが記録と違う |
+
+    内側の幅が前の計算と同じかは、スクロールバーの幅を引く前の値で比べる。

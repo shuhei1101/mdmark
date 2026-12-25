@@ -1841,7 +1841,7 @@
     }
   }
 
-  /* 高さに収めたビューのカスタム要素（fill）: 要素からボードと表の区画までを縦の flex にし、区画の中でスクロールさせる。印刷では収めない */
+  /* 高さに収めたビューのカスタム要素（fill）: 要素からボードと表の区画までを縦の flex にし、ボードと表の中でスクロールさせる。印刷では収めない */
   @media not print {
     mdmark-view[data-fill],
     mdmark-view[data-fill] > .mdmark,
@@ -1873,18 +1873,77 @@
         }
       }
 
-      /* 見出し行と集計の行は、区画の上端と下端に留める */
+      /* 表の区画: 中の表を縮め、それでも収まらない場合だけ区画をスクロールさせる */
       .mdmark-view-table {
-        --mdmark-sticky-top: 0px;
-
         overflow-y: auto;
+
+        &:not([hidden]) {
+          display: flex;
+          flex-direction: column;
+        }
       }
+    }
+
+    /* 高さに収めた表のカスタム要素（fill）: 要素から表の囲みまでを縦の flex にし、表を包む要素だけを縮める。それでも収まらない場合だけ中身全体をスクロールさせる */
+    mdmark-table[data-fill],
+    mdmark-table[data-fill] > .mdmark {
+      display: flex;
+      flex-direction: column;
+    }
+
+    mdmark-table[data-fill] > .mdmark {
+      flex: 0 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    mdmark-table[data-fill] > .mdmark > .mdmark-table,
+    mdmark-view[data-fill]
+      > .mdmark
+      > .mdmark-view
+      > .mdmark-view-table
+      > .mdmark-table {
+      display: flex;
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: flex-start;
+      min-height: 0;
+
+      > * {
+        flex: none;
+      }
+
+      > .mdmark-table-pager {
+        align-self: stretch;
+      }
+
+      /* 見出し行と本文の 1 行が見える高さ（処理が測って入れる）より縮めず、行の高さより伸ばさない */
+      > .mdmark-table-scroll {
+        flex: 0 1 auto;
+        min-height: var(--mdmark-table-fill-min, 0px);
+        overflow: auto;
+      }
+    }
+
+    /* 表を包む要素の中で縦にスクロールする表: 見出し行と集計の行を、行のまとまりごとに包む要素の上端と下端に留める */
+    [data-mdmark-sticky="self"] > table > :is(thead, tfoot) {
+      position: sticky;
+      z-index: 3;
+    }
+
+    [data-mdmark-sticky="self"] > table > thead {
+      inset-block-start: 0;
+    }
+
+    [data-mdmark-sticky="self"] > table > tfoot {
+      inset-block-end: 0;
     }
   }
 
-  /* 高さに収めたビューの印刷: 利用側の CSS が決めた要素の高さを解除し、全ての項目を出す */
+  /* 高さに収めたビューと表の印刷: 利用側の CSS が決めた要素の高さを解除し、全ての項目と行を出す */
   @media print {
-    mdmark-view[data-fill] {
+    mdmark-view[data-fill],
+    mdmark-table[data-fill] {
       display: block;
       /* biome-ignore lint/complexity/noImportantStyles: 層の外の利用側の CSS の指定より強くする */
       height: auto !important;

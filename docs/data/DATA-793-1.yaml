@@ -243,6 +243,11 @@ fields:
     type: bool
     description: '`false` の表は、行を押せない表にする。省くと `true`'
     example: 'false'
+  - key: fill
+    title: 要素の高さいっぱいの表示
+    type: bool
+    description: '`true` の場合、表を要素の高さに収め、はみ出した行と列を表の中で縦・横にスクロールさせる。「行追加」のボタンとページの操作は要素の高さの中に残し、表の部分のみを縮める。行の追加の入力行を開いた場合など、表を縮めても収まらない場合は、要素の中身全体を縦にスクロールさせる。行が少なく要素の高さに収まる場合は、行の高さに合わせる。要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。印刷では高さを制限しない。真偽値でない値は受け付けず、表の場所に誤りの通知を出す。省くと `false`（中身の高さまで伸び、縦はページか、表を囲む区画のスクロールで参照する）'
+    example: 'true'
 lifecycle:
   - key: （全体）
     growth: '`<mdmark-table>` 1 つに 1 件'
@@ -264,6 +269,7 @@ usage:
       - pageSize
       - rowProcessing
       - totalRows
+      - fill
 notes:
   セルの中身の差し替え: セルの中身の描き方（スロットか描画の関数）は、データでなく JavaScript の関数や要素になるため、インターフェース定義設計で決める。`rowProcessing` が `element` の表の並べ替えと絞り込みは、差し替えた中身でなく `rows[].values` の値で動く
   行のキーの検査: 行の追加の入力行で入力した行のキーの検査（`validateKey`）は、データでなく JavaScript の関数になるため、インターフェース定義設計で決める
@@ -282,3 +288,5 @@ tags:
   - name: topic:ページネーション
   - name: topic:状態
   - name: tool:javascript
+  - name: topic:スクロール
+  - name: topic:レイアウト

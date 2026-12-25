@@ -4180,3 +4180,124 @@ test("test_paged_phone", async () => {
     expect(Math.round(lines)).toBe(1);
   }
 });
+
+/** 高さに収めた表のストーリーを包む要素の高さ（px） */
+const FILL_HEIGHT = 320;
+
+/** 高さに収めた表の、要素・表を包む要素・表の外の操作の位置と、縦と横にはみ出した長さ */
+const measureFill = (
+  page: Page,
+): Promise<{
+  height: number;
+  outside: number[];
+  hiddenHeight: number;
+  hiddenWidth: number;
+  scrollerBottom: number;
+  addTop: number;
+}> =>
+  page.evaluate(() => {
+    const host = document.querySelector<HTMLElement>("mdmark-table[data-fill]");
+    const scroller = host?.querySelector<HTMLElement>(".mdmark-table-scroll");
+    if (!host || !scroller) {
+      throw new Error("高さに収めた表が無い");
+    }
+    const { bottom } = host.getBoundingClientRect();
+    return {
+      height: host.offsetHeight,
+      outside: [
+        scroller,
+        ...host.querySelectorAll(
+          ".mdmark-table-add-button, .mdmark-table-pager",
+        ),
+      ].map((part) => part.getBoundingClientRect().bottom - bottom),
+      hiddenHeight: scroller.scrollHeight - scroller.clientHeight,
+      hiddenWidth: scroller.scrollWidth - scroller.clientWidth,
+      scrollerBottom: scroller.getBoundingClientRect().bottom,
+      addTop:
+        host.querySelector(".mdmark-table-add-button")?.getBoundingClientRect()
+          .top ?? Number.NaN,
+    };
+  });
+
+// 要素の高さに収めた表は、表の中で縦と横にスクロールし、見出し行とピン止めの列が留まり、表の外の操作が要素の中に残る（Fill）
+test("test_fill", async () => {
+  // 準備・実行
+  const page = await open({
+    id: "fill",
+    viewport: { width: 800, height: 600 },
+  });
+  // 検証
+  const fill = await measureFill(page);
+  expect(fill.height).toBe(FILL_HEIGHT);
+  expect(fill.outside).toHaveLength(3);
+  expect(Math.max(...fill.outside)).toBeLessThanOrEqual(1);
+  expect(fill.hiddenHeight).toBeGreaterThan(0);
+  expect(fill.hiddenWidth).toBeGreaterThan(0);
+  // 検証: スクロールしても、見出し行が表の上端に、先頭の列が左端に留まる
+  const offsets = await page
+    .locator(".mdmark-table-scroll")
+    .evaluate((scroller) => {
+      scroller.scrollTo(100, 100);
+      const box = scroller.getBoundingClientRect();
+      const rect = (selector: string): DOMRect | undefined =>
+        scroller.querySelector(selector)?.getBoundingClientRect();
+      return {
+        top: (rect("thead")?.top ?? Number.NaN) - box.top,
+        left: (rect("tbody td")?.left ?? Number.NaN) - box.left,
+      };
+    });
+  expect(Math.abs(offsets.top)).toBeLessThanOrEqual(1);
+  expect(Math.abs(offsets.left)).toBeLessThanOrEqual(1);
+});
+
+// 要素の高さより行が少ない表は、縦にスクロールせず、「行追加」のボタンが最後の行のすぐ下に出る（FillFewRows）
+test("test_fill_few_rows", async () => {
+  // 準備・実行
+  const page = await open({
+    id: "fill-few-rows",
+    viewport: { width: 800, height: 600 },
+  });
+  // 検証
+  const fill = await measureFill(page);
+  expect(fill.height).toBe(FILL_HEIGHT);
+  expect(fill.hiddenHeight).toBeLessThanOrEqual(0);
+  expect(fill.hiddenWidth).toBeGreaterThan(0);
+  expect(fill.addTop).toBeGreaterThanOrEqual(fill.scrollerBottom);
+  expect(fill.addTop - fill.scrollerBottom).toBeLessThan(40);
+});
+
+// 入力行が要素の高さに収まらない場合は、見出し行と本文の 1 行を残し、表と入力行の全体が要素の中で縦にスクロールする（FillAddInputPhone）
+test("test_fill_add_input_phone", async () => {
+  // 準備・実行
+  const page = await open({ id: "fill-add-input-phone", viewport: PHONE });
+  // 検証
+  const area = await page
+    .locator("mdmark-table[data-fill] > .mdmark")
+    .evaluate((root) => {
+      const scroller = root.querySelector(".mdmark-table-scroll");
+      const row = root.querySelector("tbody tr");
+      const input = root.querySelector(".mdmark-table-add-input");
+      if (!scroller || !row || !input) {
+        throw new Error("入力行を開いた表が無い");
+      }
+      const visibleBottom =
+        scroller.getBoundingClientRect().top +
+        scroller.clientTop +
+        scroller.clientHeight;
+      const rowOver = row.getBoundingClientRect().bottom - visibleBottom;
+      const hidden = root.scrollHeight - root.clientHeight;
+      root.scrollTop = root.scrollHeight;
+      return {
+        rowOver,
+        hidden,
+        inputOver:
+          input.getBoundingClientRect().bottom -
+          root.getBoundingClientRect().bottom,
+      };
+    });
+  expect(area.rowOver).toBeLessThanOrEqual(1);
+  expect(area.hidden).toBeGreaterThan(0);
+  expect(area.inputOver).toBeLessThanOrEqual(1);
+  const fill = await measureFill(page);
+  expect(fill.height).toBe(FILL_HEIGHT);
+});

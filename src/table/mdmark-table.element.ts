@@ -79,7 +79,24 @@ const PROPERTIES = [
   "pageSize",
   "rowProcessing",
   "totalRows",
+  "fill",
 ] as const;
+
+/** `fill` の描き直しでスクロールの位置を保つ要素: 表を縮めても収まらない場合の中身全体と、表を包む要素 */
+const FILL_ROOT_SELECTOR = ":scope > .mdmark";
+const FILL_TABLE_SELECTOR = ".mdmark-table-scroll";
+
+/** 描き直しの前後で保つ、要素 1 つのスクロールの位置 */
+type ScrollPosition = { selector: string; top: number; left: number };
+
+/** `fill` の描き直しの前の、スクロールの位置と、表示していた行を決める状態 */
+type FillScroll = { positions: ScrollPosition[]; rowsKey: string };
+
+/** 表示する行を決める状態（並べ替え・絞り込み・今のページ）を比べる文字列 */
+const rowsKeyOf = (wrapper: HTMLElement): string => {
+  const { sort, filters, page } = captureTableState(wrapper);
+  return JSON.stringify([sort, filters, page]);
+};
 
 /** 編集した値の上書きのキー */
 const editKey = ({ row, column }: { row: string; column: string }): string =>
@@ -149,6 +166,7 @@ export class MdmarkTableElement extends BaseElement {
   #renderedPageSize: number | null | undefined;
   #rowProcessing: MdmarkTableRowProcessing | undefined;
   #totalRows: number | undefined;
+  #fill: boolean | undefined;
   /** 前の描画の後に、行と全体の件数のほかを代入したか（アプリが行を処理する表で、行だけを置き換えるかの判定に使用する） */
   #structureChanged = true;
   /** 描いている途中でページから外れたか */
@@ -174,6 +192,16 @@ export class MdmarkTableElement extends BaseElement {
   set totalRows(value: number | undefined) {
     this.#totalRows = value;
     this.scheduleRender();
+  }
+
+  /** 表を要素の高さに収め、表の中で縦と横にスクロールさせるか（既定 `false`） */
+  get fill(): boolean | undefined {
+    return this.#fill;
+  }
+
+  set fill(value: boolean | undefined) {
+    this.#fill = value;
+    this.#changeStructure();
   }
 
   /** 1 ページの行数。`undefined`・`null` は区切らない */
@@ -359,6 +387,7 @@ export class MdmarkTableElement extends BaseElement {
       pageSize: this.#pageSize,
       rowProcessing: this.#rowProcessing,
       totalRows: this.#totalRows,
+      fill: this.#fill,
     });
     const wrapper = this.#replaceable();
     if (issue === undefined && wrapper) {
@@ -369,12 +398,17 @@ export class MdmarkTableElement extends BaseElement {
       columns: this.#columns,
       valid: issue === undefined,
     });
+    const fillScroll = this.#captureFillScroll();
     yield "write";
     if (this.#isSuperseded()) {
       return;
     }
     this.#detach?.();
     this.#detach = undefined;
+    this.toggleAttribute(
+      "data-fill",
+      issue === undefined && this.#fill === true,
+    );
     if (issue) {
       this.replaceChildren(
         this.#container(
@@ -388,6 +422,45 @@ export class MdmarkTableElement extends BaseElement {
       return;
     }
     yield* this.#drawTable({ state, previousPage });
+    yield "write";
+    this.#restoreFillScroll(fillScroll);
+  }
+
+  /** `fill` を続ける描き直しの、スクロールの位置と表示している行の状態を記録する（`pageSize` を指定し直した場合は、行が替わったものとして扱う） */
+  #captureFillScroll(): FillScroll | undefined {
+    const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
+    if (!wrapper || this.#fill !== true || !this.hasAttribute("data-fill")) {
+      return undefined;
+    }
+    const positions = [FILL_ROOT_SELECTOR, FILL_TABLE_SELECTOR].flatMap(
+      (selector) => {
+        const area = this.querySelector<HTMLElement>(selector);
+        return area
+          ? [{ selector, top: area.scrollTop, left: area.scrollLeft }]
+          : [];
+      },
+    );
+    return {
+      positions,
+      rowsKey:
+        this.#pageSize === this.#renderedPageSize ? rowsKeyOf(wrapper) : "",
+    };
+  }
+
+  /** 記録したスクロールの位置を戻す。並べ替え・絞り込み・今のページが変わった表は、縦を先頭のままにする */
+  #restoreFillScroll(scroll: FillScroll | undefined): void {
+    const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
+    if (!scroll || !wrapper) {
+      return;
+    }
+    const isSameRows = rowsKeyOf(wrapper) === scroll.rowsKey;
+    for (const { selector, top, left } of scroll.positions) {
+      this.querySelector<HTMLElement>(selector)?.scrollTo({
+        top: selector === FILL_TABLE_SELECTOR && !isSameRows ? 0 : top,
+        left,
+        behavior: "instant",
+      });
+    }
   }
 
   /** 要素の中に表を描いて操作を付け、状態を戻す */

@@ -9,6 +9,11 @@ import {
   type DistributedColumn,
   distributeColumnWidths,
 } from "./table.logic.ts";
+import {
+  fillMinHeightSteps,
+  fillScrollbarWidth,
+  isFillScroller,
+} from "./table-fill.interact.ts";
 
 /** 列の幅を決めるときに測る本文の行の数の上限。表の先頭から数える */
 export const MEASURE_ROWS = 200;
@@ -580,6 +585,9 @@ export const attachAutoColumnWidths = function* ({
   // 上限まで狭めた列の、元の列の位置ごとの狭める前の最小の幅（px）
   const uncapped = new Map<number, number>();
   let lastWidth: number | undefined;
+  // 要素の高さに収めた表の、列の幅を決めたときの縦のスクロールバーの幅と、包む要素と表の高さ（px）
+  let scrollbar = 0;
+  let fillHeights = { scroller: 0, table: 0 };
   // 折りたたむ表の折りたたみ
   const fold =
     scroller.parentElement !== wrapper &&
@@ -591,6 +599,32 @@ export const attachAutoColumnWidths = function* ({
   const innerWidth = (): number => {
     const outer = wrapper.clientWidth;
     return outer === 0 || fold === undefined ? outer : outer - paddingOf(fold);
+  };
+
+  /** 要素の高さに収めた表の、縦のスクロールバーの幅と、包む要素と表の高さを記録する（収めない表は何もしない） */
+  const recordFillSteps = function* (): LayoutSteps<void> {
+    if (!isFillScroller(scroller)) {
+      return;
+    }
+    yield "read";
+    scrollbar = fillScrollbarWidth(scroller);
+    fillHeights = {
+      scroller: scroller.offsetHeight,
+      table: table.offsetHeight,
+    };
+  };
+
+  /** 要素の高さに収めた表で、縦のスクロールバーの有無が変わったか、スクロールバーを出さずに収まる可能性のある高さの変化があったか */
+  const isFillChanged = (): boolean => {
+    if (!isFillScroller(scroller) || menuSpaceFixed?.() === true) {
+      return false;
+    }
+    return (
+      fillScrollbarWidth(scroller) !== scrollbar ||
+      (scrollbar > 0 &&
+        (scroller.offsetHeight !== fillHeights.scroller ||
+          table.offsetHeight !== fillHeights.table))
+    );
   };
 
   /** 表のメニューのボタンの余白を取る列（ボタンの無い表は `undefined`） */
@@ -1041,11 +1075,11 @@ export const attachAutoColumnWidths = function* ({
     writeContentWidths({ columns, bounds: plan.bounds });
   };
 
-  /** 表が使用できる幅と、表の左右の枠線の幅を測る */
-  const measureSpace = (): TableSpace => {
+  /** 表が使用できる幅（縦のスクロールバーの幅 `bar` を除く）と、表の左右の枠線の幅を測る */
+  const measureSpace = (bar: number): TableSpace => {
     const style = getComputedStyle(table);
     return {
-      inner: innerWidth(),
+      inner: Math.max(0, innerWidth() - bar),
       border:
         Number.parseFloat(style.borderLeftWidth) +
         Number.parseFloat(style.borderRightWidth),
@@ -1106,22 +1140,10 @@ export const attachAutoColumnWidths = function* ({
     }
   };
 
-  /** 表示している列を測った値で列の幅を決めて入れる。入れた幅より広く描かれた列（見出しのボタンの幅など）は、描かれた幅を最小の幅にして分け直す。表のメニューのボタンの場所は、場所を取らない幅で計算した表がはみ出すかで、列の幅と一緒に決める */
-  const applySteps = function* (): LayoutSteps<void> {
-    yield "read";
-    const menu = menuTarget();
-    const space = measureSpace();
-    if (space.inner === 0) {
-      if (menu) {
-        yield "write";
-        writeMenuSpace({ menu, reserved: false });
-      }
-      return;
-    }
-    const resized = measureResized();
-    const columns = yield* shownMeasures();
+  /** 測った値で列の幅を決めて入れる。入れた幅より広く描かれた列（見出しのボタンの幅など）は、描かれた幅を最小の幅にして分け直す。表のメニューのボタンの場所は、場所を取らない幅で計算した表がはみ出すかで、列の幅と一緒に決める */
+  const decideSteps = function* (inputs: PlanInputs): LayoutSteps<void> {
+    const { menu } = inputs;
     yield "write";
-    const inputs = { space, columns, menu, resized };
     const plain = planOf({ ...inputs, reserved: false });
     const used =
       menu && plain.overflow ? planOf({ ...inputs, reserved: true }) : plain;
@@ -1133,6 +1155,42 @@ export const attachAutoColumnWidths = function* ({
       yield "write";
       redistributeWidened({ ...inputs, drawn, reserved: used.reserved });
     }
+  };
+
+  /** 要素の高さに収めた表が縦のスクロールバーを出したら、その幅を除いて列の幅を決め直す（収めない表は何もしない） */
+  const decideFillSteps = function* ({
+    menu,
+    columns,
+  }: Pick<PlanInputs, "menu" | "columns">): LayoutSteps<void> {
+    if (!isFillScroller(scroller)) {
+      return;
+    }
+    yield* fillMinHeightSteps({ table, scroller });
+    yield "read";
+    const bar = fillScrollbarWidth(scroller);
+    if (bar > 0) {
+      const space = measureSpace(bar);
+      const resized = measureResized();
+      yield* decideSteps({ space, columns, menu, resized });
+    }
+  };
+
+  /** 表示している列を測り、スクロールバーの無い幅で列の幅を決めてから、要素の高さに収めた表のスクロールバーの幅を除く */
+  const applySteps = function* (): LayoutSteps<void> {
+    yield "read";
+    const menu = menuTarget();
+    const space = measureSpace(0);
+    if (space.inner === 0) {
+      if (menu) {
+        yield "write";
+        writeMenuSpace({ menu, reserved: false });
+      }
+      return;
+    }
+    const resized = measureResized();
+    const columns = yield* shownMeasures();
+    yield* decideSteps({ space, columns, menu, resized });
+    yield* decideFillSteps({ menu, columns });
     lastWidth = space.inner;
     if (onApply) {
       yield* onApply();
@@ -1140,6 +1198,7 @@ export const attachAutoColumnWidths = function* ({
     if (onDecided) {
       yield* onDecided();
     }
+    yield* recordFillSteps();
   };
 
   /** 前に幅を決めていない列を、最小の幅にする。表が見える幅を超えるなら 1 列の幅の上限まで狭める */
@@ -1197,7 +1256,7 @@ export const attachAutoColumnWidths = function* ({
     const columns = yield* shownMeasures();
     yield "read";
     const menu = menuTarget();
-    const space = measureSpace();
+    const space = measureSpace(scrollbar);
     const resized = measureResized();
     yield "write";
     assignFresh({ space, columns, menu, resized });
@@ -1220,6 +1279,7 @@ export const attachAutoColumnWidths = function* ({
     if (onApply) {
       yield* onApply();
     }
+    yield* recordFillSteps();
   };
 
   /** 列の幅のつまみで幅を変えた後と戻した後に呼ぶ。まだ幅を決めていない表は決める */
@@ -1244,16 +1304,16 @@ export const attachAutoColumnWidths = function* ({
     yield* applySteps();
   };
 
-  /** 内側の幅が前の計算と違うときだけ、列の幅を決め直す */
+  /** 内側の幅が前の計算と違うか、要素の高さに収めた表の縦のスクロールバーに関わる高さが変わったときだけ、列の幅を決め直す */
   const resizeSteps = function* (): LayoutSteps<void> {
     yield "read";
     const width = innerWidth();
-    if (width === 0 || width === lastWidth) {
+    if (width === 0 || (width === lastWidth && !isFillChanged())) {
       return;
     }
     yield* applySteps();
   };
-  let release: (() => void) | undefined;
+  const releases: Array<() => void> = [];
   let folded = fold?.open === false;
   /** 折りたたみを開いたとき、閉じている間に測ったボタンの位置・ピン止め・つまみの値を合わせる（列の幅は変えない） */
   const onToggle = (): void => {
@@ -1266,7 +1326,9 @@ export const attachAutoColumnWidths = function* ({
     }
   };
   const detach = (): void => {
-    release?.();
+    for (const release of releases.splice(0)) {
+      release();
+    }
     fold?.removeEventListener("toggle", onToggle);
     uncapped.clear();
     markCapped();
@@ -1285,11 +1347,12 @@ export const attachAutoColumnWidths = function* ({
     }
   };
   try {
-    release = watchResize({
-      target: wrapper,
-      phase: "width",
-      update: () => [resizeSteps()],
-    });
+    const update = () => [resizeSteps()];
+    for (const target of isFillScroller(scroller)
+      ? [wrapper, scroller, table]
+      : [wrapper]) {
+      releases.push(watchResize({ target, phase: "width", update }));
+    }
     fold?.addEventListener("toggle", onToggle);
     yield* applySteps();
   } catch (error) {

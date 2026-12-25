@@ -456,7 +456,7 @@ test("test_drag_scroll", async () => {
   expect(state.card).not.toBe("grab");
 });
 
-/** ストーリーを包む要素と、表示しているボードか表の区画の、下端の位置とはみ出した長さ */
+/** ストーリーを包む要素と、表示しているボードか表を包む要素の、下端の位置とはみ出した長さ */
 const measureFill = (
   page: Page,
 ): Promise<{
@@ -469,9 +469,9 @@ const measureFill = (
     const host = document.querySelector<HTMLElement>("mdmark-view[data-fill]");
     const area = [
       ...document.querySelectorAll<HTMLElement>(
-        ".mdmark-view-board, .mdmark-view-table",
+        ".mdmark-view-board, .mdmark-view-table .mdmark-table-scroll",
       ),
-    ].find((element) => !element.hidden);
+    ].find((element) => element.getClientRects().length > 0);
     if (!host || !area) {
       throw new Error("高さに収めたビューが無い");
     }
@@ -537,6 +537,19 @@ test("test_fill_table", async () => {
   expect(fill.height).toBe(240);
   expect(fill.over).toBeLessThanOrEqual(1);
   expect(fill.hiddenHeight).toBeGreaterThan(0);
+  expect(fill.hiddenWidth).toBeGreaterThan(0);
+  // 検証: 表の中をスクロールしても、見出し行が表の上端に留まる
+  const headOffset = await page
+    .locator(".mdmark-view-table .mdmark-table-scroll")
+    .evaluate((scroller) => {
+      scroller.scrollTo(100, 100);
+      const head = scroller.querySelector("thead");
+      return (
+        (head?.getBoundingClientRect().top ?? Number.NaN) -
+        scroller.getBoundingClientRect().top
+      );
+    });
+  expect(Math.abs(headOffset)).toBeLessThanOrEqual(1);
 });
 
 // 表形式の表が、状態の列の位置と値ごとの並べ替えの順を持つ（TableSortOrder）

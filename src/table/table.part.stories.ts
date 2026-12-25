@@ -1811,3 +1811,70 @@ export const TableMenuSpaceFits: Story = {
     frameWidth: "560px",
   },
 };
+
+/** 幅 800px の画面: 要素の高さに収めた表の横のはみ出しを確認するストーリーに使用する */
+const WIDE_VIEWPORT = {
+  parameters: {
+    server: { id: "table" },
+    viewport: {
+      options: {
+        wide: {
+          name: "800x600",
+          styles: { width: "800px", height: "600px" },
+          type: "desktop",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "wide", isRotated: false } },
+};
+
+export const Fill: Story = {
+  name: "Fill",
+  ...WIDE_VIEWPORT,
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","count"]',
+    columns:
+      '["タイトル","状態","担当","開始日","期限","対象のシステム","バージョン","見積もり","作業時間","確認した人"]',
+    rows: '[["項目 1","未着手","佐藤","2026-12-01","2026-12-15","ライブラリ本体","v0.17.2","1 pt","1 時間","鈴木"],["項目 2","進行中","鈴木","2026-12-02","2026-12-16","ライブラリ本体","v0.17.2","2 pt","2 時間","高橋"],["項目 3","保留","高橋","2026-12-03","2026-12-17","ライブラリ本体","v0.17.2","3 pt","3 時間","佐藤"],["項目 4","完了","佐藤","2026-12-04","2026-12-18","ライブラリ本体","v0.17.2","4 pt","4 時間","鈴木"],["項目 5","未着手","鈴木","2026-12-05","2026-12-19","ライブラリ本体","v0.17.2","5 pt","1 時間","高橋"],["項目 6","進行中","高橋","2026-12-06","2026-12-20","ライブラリ本体","v0.17.2","1 pt","2 時間","佐藤"],["項目 7","保留","佐藤","2026-12-07","2026-12-21","ライブラリ本体","v0.17.2","2 pt","3 時間","鈴木"],["項目 8","完了","鈴木","2026-12-08","2026-12-22","ライブラリ本体","v0.17.2","3 pt","4 時間","高橋"]]',
+    overflow: "true",
+    pinned: "[0]",
+    addRow: "true",
+    pager: '{"page":1,"pageSize":8,"total":20}',
+    fill: "true",
+  },
+};
+
+export const FillFewRows: Story = {
+  name: "FillFewRows",
+  ...WIDE_VIEWPORT,
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","count"]',
+    columns:
+      '["タイトル","状態","担当","開始日","期限","対象のシステム","バージョン","見積もり","作業時間","確認した人"]',
+    rows: '[["項目 1","未着手","佐藤","2026-12-01","2026-12-15","ライブラリ本体","v0.17.2","1 pt","1 時間","鈴木"],["項目 2","進行中","鈴木","2026-12-02","2026-12-16","ライブラリ本体","v0.17.2","2 pt","2 時間","高橋"]]',
+    overflow: "true",
+    pinned: "[0]",
+    addRow: "true",
+    fill: "true",
+  },
+};
+
+export const FillAddInputPhone: Story = {
+  name: "FillAddInputPhone",
+  ...PHONE_VIEWPORT,
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: '[["設計","未着手","佐藤","2026-11-20"],["実装","進行中","鈴木","2026-11-22"],["結合テスト","未着手","高橋","2026-11-24"],["マージ","未着手","佐藤","2026-11-26"]]',
+    rowKeys: '["t-1","t-2","t-3","t-4"]',
+    overflow: "true",
+    addRow: "true",
+    addInput:
+      '{"id":"story-add","keyTitle":"行のキー","key":"t-6","fields":[{"label":"タイトル","value":"列の幅を決める"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""}],"error":""}',
+    fill: "true",
+  },
+};

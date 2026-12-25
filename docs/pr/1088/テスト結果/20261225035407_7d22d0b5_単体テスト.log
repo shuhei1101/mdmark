@@ -1,0 +1,56 @@
+# 単体テスト（commit: 7d22d0b5）
+$ npx vitest run --project 'unit*' --reporter=verbose tests/unit/scripts/reference-pages.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-table-fill-element-height
+
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_load_design_documents 166ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_reference_pages 7ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_reference_pages_when_guides 1ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_reference_pages_when_internal_text 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_reference_pages_up_to_date 1169ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_reference_pages_when_same_as_missing 1ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section 1ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_cli 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_omits_internal 1ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_effects 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_omits_effects 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_unknown_effect 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_limits 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_unknown_constraint 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_same_as 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_data 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_table 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_unknown_key 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_constraints 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_reload 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_unknown_reload 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_unknown_note 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_css_variable_section 1ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_css_variable_section_when_value_missing 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_constraint_section 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_constraint_section_when_unknown_item 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references_when_internal 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references_ignores_code 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references_when_constraint 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references_when_same_name 1ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references_when_same_name_constraint 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references_when_ambiguous 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_find_uncovered_sources 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_find_uncovered_sources_when_covered 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_find_uncovered_sources_when_stale 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_read_limit_when_missing 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_table 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_table_when_many_rows 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_table_drops_empty_column 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_table_when_block_in_cell 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_main 14ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_main_when_problems 11ms
+
+ Test Files  1 passed (1)
+      Tests  44 passed (44)
+   Start at  03:54:08
+   Duration  1.50s (tests 98%, import 1%, transform 1%)
+
+終了の状態: 0

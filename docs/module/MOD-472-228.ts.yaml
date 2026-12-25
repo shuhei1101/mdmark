@@ -107,6 +107,7 @@ functions:
       区切るたびに、ページの操作の範囲・`{今} / {全}`・視覚的に隠した文字・`data-page`・前へと次への `aria-disabled` を書き換える（ボタンの要素は置き換えず、フォーカスを保つ）。
       `aria-disabled` が `true` でない前へ・次への `click` は今のページを 1 つ前・後ろにしてもう一度区切り、`onStateChange` を呼ぶ。
       絞り込み・並べ替えを適用したときは 1 ページ目に戻す（`onStateChange` はその操作の 1 回だけ）。
+      今のページ・並べ替え・絞り込みを変える処理は、`rowProcessing` によらず、変えた時点で `resetFillScroll` を呼ぶ（要素の高さに収めた表の縦の位置を先頭へ戻す）。
       ページを変える関数を `div.mdmark-table` をキーにした `WeakMap` に記録し、`restoreTableState`・`revealTableRow` が使用する。
       階層の表（`data-tree`）は区切らない。
     args:
@@ -149,6 +150,7 @@ functions:
       - MOD-1004-1#functions[runLayoutSteps]
       - MOD-472-218#functions[leftMergeSpans]
       - MOD-1081-1#functions[watchResize]
+      - MOD-1088-1#functions[resetFillScroll]
     unit_tests:
       - name: test_attach_tables_when_sorted
         case: 正常
@@ -588,6 +590,18 @@ functions:
         condition: 表のメニューと `reorder` を持つはみ出さない表の、最後の列を先頭へ動かす
         mock: なし（ブラウザ）
         expected: 並べ替えた後に最も右になった列の見出しのセルのみが `mdmark-th-menu-space` を持つ
+      - name: test_attach_tables_when_filled_rows_switched
+        case: 正常
+        summary: 収めた表で、ページ・並べ替え・絞り込みを変えた時点で縦の位置のみを先頭へ戻す
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の、縦と横にはみ出す 40 行の表を、1 ページ 20 行で付ける。`scrollTop` を 100、`scrollLeft` を 50 にしてから、次へ・見出しの並べ替え・値の絞り込みを 1 つずつ操作し、操作のたびに位置を入れ直す。`rowProcessing` が `element` と `app` の 2 通り
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: どの操作の直後も `scrollTop` が 0、`scrollLeft` が 50
+      - name: test_attach_tables_when_filled_pinned
+        case: 正常
+        summary: 収めた表で、ピン止めの操作では縦の位置を変えない
+        condition: '`test_attach_tables_when_filled_rows_switched` の表で、`scrollTop` を 100 にしてから、見出しのピン止めのボタンを押す'
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: '`scrollTop` が 100'
     refs:
       - to: IF-472-35
         item: constraints[列の表示の通知]
@@ -717,6 +731,7 @@ functions:
     summary: 表のメニューのボタンを持つ囲む要素に、ボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を CSS 変数で入れる
     description: |-
       囲む要素の `--mdmark-table-menu-top` に、表の `offsetTop` と `thead` の `offsetTop` に見出し行とボタンの高さの差の半分を加えた値（0 未満は 0）を、`--mdmark-table-menu-end` に、囲む要素の `clientWidth` から表を包む要素の `offsetLeft` と表の `offsetWidth`・表を包む要素の `clientWidth` の小さい方の和を引いた値（0 未満は 0）を px で入れる。`offsetTop` を使用するため、見出し行を留めるずれ（`transform`）は数えない。
+      `overflowsFill` が真の表では、`thead` を `position: sticky` で留めるため、`thead` の `offsetTop` がスクロールの量で変わる。この場合は、表と `thead` の `offsetTop` の和の代わりに、表を包む要素の `offsetTop` と上の枠線の幅の和を、`data-menu-space` の有無によらず使用する。
 
       囲む要素が `data-menu-space` を持つ場合は、`--mdmark-table-menu-top` に表の上端（表と `thead` の `offsetTop` の和）、`--mdmark-table-menu-height` に、表の上の枠線の幅と見出し行の高さの和（枠線と見出し行の下線をボタンへ続けるため）、`--mdmark-table-menu-end` に、囲む要素の `clientWidth` から場所の右端（表を包む要素の `offsetLeft`・`offsetWidth` と `TABLE_MENU_SPACE` の和）を引いた値（0 未満は 0）を入れる。持たない場合は `--mdmark-table-menu-height` を取り除く。
 
@@ -743,6 +758,14 @@ functions:
         condition: 表のメニューを持つ表の囲みに、`data-menu-space` を付けて呼び、取り除いて呼ぶ。開いた `details.mdmark-table-details` の中の表でも同じ操作をする
         mock: なし（ブラウザ）
         expected: 付けた場合は `--mdmark-table-menu-top` が表の上端、`--mdmark-table-menu-height` が表の上端から見出し行の下端までの高さ、`--mdmark-table-menu-end` が 0px（折りたたむ表では `details` の右の枠線と余白の幅）で、ボタンの左端が表を包む要素の右端と一致する。取り除いた場合は `--mdmark-table-menu-height` が無く、ボタンの縦の中央が見出し行の縦の中央と一致する
+      - name: test_place_table_menu_button_when_filled_scrolled
+        case: 正常
+        summary: 収めた表を縦にスクロールした状態で呼んでも、ボタンの位置を変えない
+        condition: 高さ 240px の `data-fill` を持つ `mdmark-table` の、表のメニューを持つ本文 20 行の表に、`attachStickyRows` を付けて呼ぶ。表を包む要素を縦に 200px スクロールして、もう一度呼ぶ。囲みが `data-menu-space` を持つ場合と持たない場合の 2 通り
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: どちらも、`--mdmark-table-menu-top` がスクロールの前と同じ。スクロールの後のボタンの縦の中央が、見出し行の縦の中央と 1px 以内で一致する
+    callees:
+      - MOD-1088-1#functions[overflowsFill]
   - name: placeOpenTablePanels
     title: 開いた表のメニューとパネルの位置を合わせる
     container: src/table/table.interact.ts
@@ -823,8 +846,9 @@ functions:
       `attachTables` が `rowProcessing: "app"` で付けた囲みに記録した関数を呼ぶ（記録が無ければ、何もせずに `false` を返却する）。
       本文の `tbody` の行を `rowsHtml` の行に置き換え、件数・範囲・ページの操作・表のメニューの件数を `totalRows` で書き換える。見出し・ドロワー・表のメニュー・テーブル設定のパネル・行の追加の入力行・ページの操作の要素は作り直さない。
       `tbody` の要素は残し、子の行のみを置き換える。置き換えた後、列の表示と並び・狭い幅で隠す列・ピン止めを新規の行のセルにも適用し、`beforeMeasure` を呼んで（セルの中身を差し替える処理）から、`attachAutoColumnWidths` の `remeasure` で `is-resized` でない列の幅を新規の行から決め直す。
-      処理は工程に区切る（置き換える前の `scrollLeft` の取得 → 行の置き換え → `remeasure` の工程 → 留める列の計測と書き込み → 今の `scrollLeft` の取得 → フォーカス・`scrollLeft`・通知）。
+      処理は工程に区切る（置き換える前の `scrollLeft`・`scrollTop` の取得 → 行の置き換え → `remeasure` の工程 → 留める列の計測と書き込み → 今の `scrollLeft`・`scrollTop` の取得 → フォーカス・`scrollLeft`・`scrollTop`・通知）。
       横のスクロールの位置は、置き換える前の `scrollLeft` と違う場合のみ入れ直し、表の幅が縮んで届かなければ右端に合わせる。
+      縦のスクロールの位置は、`isFillScroller` が真の表のみ、同じ条件で入れ直し、表の高さが縮んで届かなければ下端に合わせる。最後のページに合わせて今のページが変わった場合は、入れ直さずに `resetFillScroll` で先頭へ戻す。
       行か行の中の要素がフォーカスを持っていた場合は（編集中のセルは、呼ぶ前の `cancelTableEdit` がその行へフォーカスを移している）、同じ `data-key` の行へ、無ければ先頭の行へ、0 行なら表を包む要素へフォーカスを移す。`restoreFocus` があれば、この処理の代わりに、同じ工程で `restoreFocus` を呼ぶ。
       `totalRows` で今のページが全ページ数を超えた場合は、最後のページに合わせて `onStateChange` を 1 回呼ぶ。それ以外では呼ばない
     args:
@@ -882,8 +906,22 @@ functions:
         condition: 担当の列を編集できる、行を押せない `app` の表で、`R1` の担当のセルがフォーカスを持つ状態から、`R1` を含む行と `restoreFocus` で呼ぶ
         mock: '`restoreFocus` は、呼ばれた回数と、呼ばれた時点の本文の行のキーを記録する'
         expected: '`restoreFocus` が 1 回呼ばれ、記録したキーが置き換えた後の行のキー。どの行も `tabindex` を持たない'
+      - name: test_replace_table_rows_when_filled
+        case: 正常
+        summary: 収めた表で、行を置き換えた後も縦と横の位置を保つ
+        condition: '高さ 240px の `data-fill` を持つ `mdmark-table` に、`rowProcessing: "app"`・`totalRows: 40` で付けた縦と横にはみ出す 20 行の表で、`scrollTop` を 100、`scrollLeft` を 50 にする。20 行の `rowsHtml` と `totalRows: 40` で呼び、続けて縦にはみ出す 8 行の `rowsHtml` で呼ぶ'
+        mock: なし（ブラウザ。`src/index.css` を適用する）
+        expected: 1 回目は `scrollTop` が 100、`scrollLeft` が 50。2 回目は、`scrollTop` が 100 と下端の位置の小さい方
+      - name: test_replace_table_rows_when_filled_page_clamped
+        case: 正常
+        summary: 収めた表で、最後のページに合わせた場合は縦の位置を先頭へ戻す
+        condition: '`test_replace_table_rows_when_filled` の表を 1 ページ 20 行の 2 ページ目にし、`scrollTop` を 100 にしてから、20 行の `rowsHtml` と `totalRows: 20` で呼ぶ'
+        mock: '`onStateChange` を記録する関数'
+        expected: '`scrollTop` が 0 で、`onStateChange` が 1 回'
     callees:
       - '#functions[focusTableScroller]'
+      - MOD-1088-1#functions[isFillScroller]
+      - MOD-1088-1#functions[resetFillScroll]
   - name: columnHeadsOf
     title: 列ごとの見出しのセルを返却する
     container: src/table/table.interact.ts
@@ -1175,3 +1213,4 @@ notes:
     | `is-page-hidden`（今のページの外の行の class） | 隠す・hidden・ページ・page | 絞り込みの `hidden`・狭い幅の `is-narrow-hidden` | 別に新規作成する。`hidden` は件数・集計・コピーが絞り込みの結果として数えるため、ページの外の行に使用すると区切る前の行で数えられない。`is-narrow-hidden` は列のセルに付く狭い幅の列の隠し方 |
     | `revealTableRow`・ページを変える関数の `WeakMap` | 行へ移る・reveal・scroll・ページ | 行へのリンクの `revealTarget`・`restoreTableState` の操作と同じ処理で戻す方法（`pressKey`） | 別に新規作成する。`revealTarget` は絞り込みを解除して行を強調する処理で、絞り込みで隠れた行で何もしない `focusRow` と振る舞いが違う。前へ・次へを繰り返し押して戻す方法は、戻すページの数だけ区切る処理が走るため、ページをそのまま変える関数を記録する |
     | `layoutSteps`・`measurePins`・`applyPins`・`refreshPins`・`showPins`・`showColumns`・`measureMenuButton`・`writeMenuButton`・`visibleRange`・`drawPinnedEdges`（内部の関数） | measure・apply・refresh・show・write・pin・取得・書き込み | `pinColumns`・`updatePinVisibility`・`markPinnedEdges`・`applyColumns`・`placeTableMenuButton` | 既存を分ける。見つかった関数の処理を取得と書き込みに分け、全ての表でまとめて進められるようにする。新規の処理は持たない |
+    | `headTopOf`（内部の関数） | 見出し行・上端・top・offsetTop | `measureMenuButton`（このファイルの内部の関数） | 既存を分ける。収めた表の判定を加えると、`measureMenuButton` の複雑度が上限を超えるため |

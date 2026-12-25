@@ -27,6 +27,9 @@ export declare class MdmarkTableElement extends BaseElement {
     /** アプリが行を処理する表の、絞り込んだ後の全てのページの行の数 */
     get totalRows(): number | undefined;
     set totalRows(value: number | undefined);
+    /** 表を要素の高さに収め、表の中で縦と横にスクロールさせるか（既定 `false`） */
+    get fill(): boolean | undefined;
+    set fill(value: boolean | undefined);
     /** 1 ページの行数。`undefined`・`null` は区切らない */
     get pageSize(): number | null | undefined;
     set pageSize(value: number | null | undefined);

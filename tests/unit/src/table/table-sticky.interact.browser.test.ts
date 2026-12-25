@@ -13,6 +13,12 @@ import {
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
+import {
+  createFilledTable,
+  filledRows,
+  removeFilledTables,
+  wideColumns,
+} from "../../helpers/filled-table.ts";
 import { countLayouts, runSteps } from "../../helpers/layout-steps.ts";
 import { nextFrames } from "../../helpers/long-table.ts";
 import {
@@ -124,6 +130,7 @@ afterEach(() => {
   }
   removeOutsideButtons();
   removeRoots();
+  removeFilledTables();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   window.scrollTo(0, 0);
@@ -966,4 +973,160 @@ test("test_attach_sticky_rows_when_nested_range_changed", async () => {
   // 実行・検証: 削除する
   detach();
   expect(names()).toEqual(["", ""]);
+});
+
+/** 高さと行の数を指定した、`mdmark-table` の中の表 */
+const filledTable = ({
+  rows,
+  ...options
+}: {
+  rows: number;
+  height?: number;
+  fill?: boolean;
+}) => {
+  const columns = wideColumns({ count: 2 });
+  return createFilledTable({
+    columns,
+    rows: filledRows({ count: rows, columns }),
+    ...options,
+  });
+};
+
+/** 要素の上端の、画面の中の位置 */
+const topOf = (element: Element | null): number =>
+  defined(element).getBoundingClientRect().top;
+
+// 収めた表が縦にはみ出す場合は、包む要素の上端に留め、ずらす値を入れない（正常系）
+test.each([true, false])(
+  "test_attach_sticky_rows_steps_when_filled (CSS.supports: %s)",
+  async (supports) => {
+    // 準備
+    addStyles();
+    vi.spyOn(CSS, "supports").mockReturnValue(supports);
+    const { attachStickyRowsSteps } = await loadSticky();
+    const { attachTables } = await loadTables();
+    const { host, root, wrapper, scroller, table } = filledTable({
+      rows: 20,
+      height: 240,
+    });
+    host.style.setProperty("--mdmark-sticky-top", "48px");
+    detachers.push(attachTables({ root }));
+    const button = root.querySelector("button.mdmark-table-menu");
+    // 実行
+    detachers.push(runSteps(attachStickyRowsSteps(root)));
+    const before = topOf(button);
+    scroller.scrollTop = 200;
+    await nextFrames();
+    // 検証
+    expect(scroller.scrollTop).toBe(200);
+    expect(scroller.getAttribute("data-mdmark-sticky")).toBe("self");
+    expect(wrapper.getAttribute("data-mdmark-sticky-menu")).toBe("self");
+    for (const name of ["head-shift", "head-max"]) {
+      expect(stickyVar({ root, name: `--mdmark-sticky-${name}` })).toBe("");
+    }
+    expect(
+      Math.abs(topOf(headCell(root)) - topOf(scroller)),
+    ).toBeLessThanOrEqual(1);
+    expect(topOf(button)).toBe(before);
+    expect(table.style.getPropertyValue("--mdmark-table-head-height")).toBe(
+      `${String(defined(table.tHead).getBoundingClientRect().height)}px`,
+    );
+  },
+);
+
+// 要素の高さの変化で、留め方を再判定する（正常系）
+test("test_attach_sticky_rows_steps_when_fill_height_changed", async () => {
+  // 準備
+  addStyles();
+  vi.spyOn(CSS, "supports").mockReturnValue(false);
+  const { attachStickyRowsSteps } = await loadSticky();
+  const { root, setHeight } = filledTable({ rows: 20, height: 240 });
+  detachers.push(runSteps(attachStickyRowsSteps(root)));
+  const modes = [stickyMode(root)];
+  // 実行
+  for (const height of [2000, 240]) {
+    setHeight(height);
+    await nextFrames();
+    modes.push(stickyMode(root));
+  }
+  // 検証
+  expect(modes).toEqual(["self", "script", "self"]);
+  expect(stickyVar({ root, name: "--mdmark-sticky-head-shift" })).toBe("");
+});
+
+// 収めた表が縦にはみ出さない場合は、ページのスクロールで見出し行を留める（正常系）
+test.each([true, false])(
+  "test_attach_sticky_rows_steps_when_filled_few_rows (CSS.supports: %s)",
+  async (supports) => {
+    // 準備
+    addStyles();
+    vi.spyOn(CSS, "supports").mockReturnValue(supports);
+    const { attachStickyRowsSteps } = await loadSticky();
+    const tables = [
+      filledTable({ rows: 5, height: 400 }),
+      filledTable({ rows: 5, fill: false }),
+    ];
+    const spacer = document.createElement("div");
+    spacer.style.height = "3000px";
+    document.body.append(spacer);
+    for (const { root } of tables) {
+      detachers.push(runSteps(attachStickyRowsSteps(root)));
+    }
+    await nextFrames();
+    for (const { root, scroller } of tables) {
+      // 実行
+      window.scrollBy(0, topOf(scroller) + 40);
+      await nextFrames();
+      // 検証
+      expect(topOf(scroller)).toBeCloseTo(-40, 0);
+      expect(stickyMode(root)).not.toBe("self");
+      expect(Math.abs(topOf(headCell(root)))).toBeLessThanOrEqual(1);
+    }
+    spacer.remove();
+  },
+);
+
+// 収めた表を解除すると、留め方の属性と縮めても残す高さを取り除く（正常系）
+test("test_attach_sticky_rows_steps_when_filled_detached", async () => {
+  // 準備
+  addStyles();
+  const { attachStickyRowsSteps } = await loadSticky();
+  const { root, scroller } = filledTable({ rows: 20, height: 240 });
+  const marks = () => [
+    scroller.getAttribute("data-mdmark-sticky") ?? "",
+    scroller.style.getPropertyValue("--mdmark-table-fill-min"),
+  ];
+  const detach = runSteps(attachStickyRowsSteps(root));
+  const before = marks();
+  // 実行
+  detach();
+  // 検証
+  expect(before).not.toContain("");
+  expect(marks()).toEqual(["", ""]);
+});
+
+// 表を縮めても収まらなくなっても、通知を次のフレームに残さない（正常系）
+test("test_attach_sticky_rows_steps_when_filled_area_overflows", async () => {
+  // 準備
+  addStyles();
+  const { attachStickyRowsSteps } = await loadSticky();
+  const { root, wrapper } = filledTable({ rows: 20, height: 240 });
+  detachers.push(runSteps(attachStickyRowsSteps(root)));
+  await nextFrames();
+  const messages: string[] = [];
+  const onError = (event: ErrorEvent): void => {
+    messages.push(event.message);
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  window.addEventListener("error", onError, { capture: true });
+  const input = document.createElement("div");
+  input.style.cssText = "width: 100px; height: 600px";
+  // 実行
+  wrapper.append(input);
+  await nextFrames(3);
+  window.removeEventListener("error", onError, { capture: true });
+  // 検証
+  expect(root.scrollHeight).toBeGreaterThan(root.clientHeight);
+  expect(messages).toEqual([]);
 });

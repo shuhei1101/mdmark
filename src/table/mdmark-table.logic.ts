@@ -890,6 +890,15 @@ const editAndPageIssue = ({
       });
 };
 
+/** 表を要素の高さに収める指定の誤り */
+const fillIssue = (fill: unknown): TableSpecIssue | undefined =>
+  fill === undefined || typeof fill === "boolean"
+    ? undefined
+    : issueOf({
+        path: "fill",
+        reason: " に `true` か `false` を指定してください。",
+      });
+
 /** `columns`・`rows`・`features` を確認し、最初に見つけた誤りを返却する（誤りが無ければ `undefined`） */
 export const checkTableSpec = (spec: {
   columns: unknown;
@@ -900,13 +909,15 @@ export const checkTableSpec = (spec: {
   pageSize?: unknown;
   rowProcessing?: unknown;
   totalRows?: unknown;
+  fill?: unknown;
 }): TableSpecIssue | undefined =>
   columnsIssue(spec.columns) ??
   rowsIssue(spec.rows) ??
   featuresIssue(spec.features) ??
   checkTableState(spec.state) ??
   editAndPageIssue(spec) ??
-  rowProcessingIssue(spec);
+  rowProcessingIssue(spec) ??
+  fillIssue(spec.fill);
 
 /** 行の値をセルに出す文字にする（文字列の配列は `, ` でつなぐ） */
 export const cellText = (
