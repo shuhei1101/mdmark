@@ -1280,3 +1280,63 @@ test("test_attach_comments_when_focused_in_table", async () => {
     );
   });
 });
+
+// 吹き出しと入力欄のフォーカスを記録し、付け直した後のマーカーとブロックへ戻す（正常系）
+test("test_attach_comments_when_focus_restored", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  /** `open` で開いた枠のフォーカスを記録して解除し、同じコメントで付け直して戻した後の、本文の要素 */
+  const reattach = async (
+    open: (root: HTMLElement) => Promise<unknown>,
+  ): Promise<HTMLElement> => {
+    const root = createRoot();
+    const options = { root, store: createStore([LOADED]), docId: DOC_ID };
+    const before = await attachComments(options);
+    await open(root);
+    const record = before.captureFocus();
+    before.detach();
+    window.getSelection()?.removeAllRanges();
+    const after = await attachComments(options);
+    detachers.push(after.detach);
+    // 実行
+    if (record) {
+      after.restoreFocus(record);
+    }
+    return root;
+  };
+  /** マーカーを押して吹き出しを開く */
+  const openBubble = (root: HTMLElement): Promise<void> => {
+    root.querySelector<HTMLElement>("mark.mdmark-comment-mark")?.click();
+    expect(document.activeElement?.matches(".mdmark-comment-bubble")).toBe(
+      true,
+    );
+    return Promise.resolve();
+  };
+  /** マーカーの後ろの文字を選んで入力欄を開く */
+  const openQuoteForm = async (root: HTMLElement): Promise<void> => {
+    const rest = document.createRange();
+    const node = root.querySelector("p")?.lastChild;
+    if (!node) {
+      throw new Error("選ぶ文字が無い");
+    }
+    rest.selectNodeContents(node);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(rest);
+    document.dispatchEvent(new Event("selectionchange"));
+    await vi.waitFor(() => {
+      expect(visibleButton()).toBeDefined();
+    });
+    visibleButton()?.click();
+    expect(document.activeElement?.localName).toBe("textarea");
+  };
+  const bubble = await reattach(openBubble);
+  // 検証
+  expect(document.activeElement).toBe(
+    bubble.querySelector("mark.mdmark-comment-mark"),
+  );
+  expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
+  const form = await reattach(openQuoteForm);
+  expect(document.activeElement).toBe(form.querySelector("p"));
+  expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+});

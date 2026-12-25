@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import type * as MdmarkGraphElementModule from "../../../../src/diagram/mdmark-graph.element.ts";
 import { chartDefinitionOf } from "../../../definitions.ts";
 import { unchecked } from "../../../unchecked.ts";
@@ -174,4 +175,81 @@ test("test_define_graph_elements", async () => {
     "mdmark-param-graph",
     MdmarkParamGraphElement,
   );
+});
+
+/** 1 つ目の系列のグラフの項目 */
+const chartItems = (element: HTMLElement): SVGElement[] => [
+  ...element.querySelectorAll<SVGElement>(
+    'figure g[data-series="1"] [data-tip-owner^="item:"]',
+  ),
+];
+
+// 描き直しの後に、対応する項目へフォーカスを戻し、全画面のモーダルを閉じる（正常系）
+test("test_render_now_when_focused", async () => {
+  // 準備
+  await loadElement();
+  const element = createElement("mdmark-graph");
+  const redraw = async () => {
+    element.definition = chartDefinitionOf(REPLY_TIME_TEXT);
+    await flush();
+  };
+  await redraw();
+  const before = chartItems(element)[1];
+  before?.focus();
+  // 実行
+  await redraw();
+  // 検証
+  expect(before?.isConnected).toBe(false);
+  expect(document.activeElement).toBe(chartItems(element)[1]);
+  // 実行: 全画面のモーダルを開いて代入する
+  element.querySelector<HTMLButtonElement>('[data-tool="fullscreen"]')?.click();
+  expect(document.querySelector("dialog[open]")).not.toBeNull();
+  await redraw();
+  // 検証
+  expect(document.querySelector("dialog")).toBeNull();
+  expect(document.activeElement).toBe(
+    element.querySelector('[data-tool="more"]'),
+  );
+  // 実行: 要素の外がフォーカスを持つ
+  const outside = document.createElement("button");
+  document.body.append(outside);
+  elements.push(outside);
+  outside.focus();
+  await redraw();
+  // 検証
+  expect(document.activeElement).toBe(outside);
+});
+
+// スライダーを動かすたびに代入しても、スライダーがフォーカスを保つ（正常系）
+test("test_render_now_when_param_focused", async () => {
+  // 準備
+  await loadElement();
+  const element = createElement("mdmark-param-graph");
+  const definitionAt = (value: number) => {
+    const definition = rateDefinition();
+    return {
+      ...definition,
+      knob: { ...recordAt({ value: definition, path: ["knob"] }), value },
+    };
+  };
+  const changes: number[] = [];
+  element.addEventListener("mdmark-param-change", (event) => {
+    const { value } = (event as CustomEvent<{ value: number }>).detail;
+    changes.push(value);
+    element.definition = definitionAt(value);
+  });
+  element.definition = definitionAt(5);
+  await flush();
+  const slider = () =>
+    element.querySelector<HTMLInputElement>('input[type="range"]');
+  slider()?.focus();
+  // 実行
+  for (let count = 0; count < 3; count += 1) {
+    await userEvent.keyboard("{ArrowRight}");
+    await flush();
+  }
+  // 検証
+  expect(document.activeElement).toBe(slider());
+  expect(slider()?.value).toBe("8");
+  expect(changes).toEqual([6, 7, 8]);
 });

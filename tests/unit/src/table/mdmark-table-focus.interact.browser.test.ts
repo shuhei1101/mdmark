@@ -259,11 +259,13 @@ test("test_capture_table_focus_when_body", async () => {
       kind: "content",
       row: "R2",
       column: "action",
-      items: [
-        { tag: "button", name: "編集" },
-        { tag: "button", name: "削除" },
-      ],
-      index: 1,
+      content: expect.objectContaining({
+        items: [
+          { tag: "button", name: "編集" },
+          { tag: "button", name: "削除" },
+        ],
+        index: 1,
+      }),
     }),
   ]);
   expect(orders).toEqual(

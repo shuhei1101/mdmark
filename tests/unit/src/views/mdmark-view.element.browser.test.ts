@@ -760,3 +760,53 @@ test("test_render_now_when_fill_invalid", async () => {
   expect(notice).toContain("<code>fill</code>");
   expect(element.hasAttribute("data-fill")).toBe(false);
 });
+
+// 描き直す直前のフォーカスを、描いた後に戻す（正常系）
+test("test_render_now_when_focused", async () => {
+  // 準備
+  await loadElement();
+  const element = createView();
+  element.columns = columns();
+  element.items = items();
+  element.group = "状態";
+  await flush();
+  const clicks = vi.fn();
+  element.addEventListener("mdmark-item-click", clicks);
+  const card = () =>
+    element.querySelector<HTMLElement>('.mdmark-view-card[data-key="T2"]');
+  const before = card();
+  before?.focus();
+  // 実行
+  element.items = items();
+  await flush();
+  // 検証
+  expect(before?.isConnected).toBe(false);
+  expect(document.activeElement).toBe(card());
+  // 準備: 部品のモジュールの読み込みを遅らせる
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
+  let release = (): void => {};
+  setPartModuleLoader({
+    name: "view",
+    loader: () =>
+      new Promise((resolve) => {
+        release = () => {
+          resolve(loadViews());
+        };
+      }),
+  });
+  const outside = document.createElement("button");
+  document.body.append(outside);
+  elements.push(outside);
+  const drawn = card();
+  // 実行: 読み込みを待つ間に、要素の外へ移す
+  element.items = items();
+  await Promise.resolve();
+  outside.focus();
+  release();
+  await flush();
+  // 検証
+  expect(drawn?.isConnected).toBe(false);
+  expect(document.activeElement).toBe(outside);
+  expect(clicks).not.toHaveBeenCalled();
+});

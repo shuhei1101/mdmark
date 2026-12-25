@@ -8,6 +8,7 @@ import { recordAt } from "../../../value-at.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { filledRows, wideColumns } from "../../helpers/filled-table.ts";
 import { countLayouts } from "../../helpers/layout-steps.ts";
+import { holdMouse, pressMouse, releaseMouse } from "../../helpers/mouse.ts";
 import {
   addOutsideButton,
   removeOutsideButtons,
@@ -2323,4 +2324,151 @@ test("test_render_now_when_rows_change_candidates", async () => {
     { focused: "完了", isOpen: true },
     { focused: "ドロワー", isOpen: true },
   ]);
+});
+
+/** `<mdmark-table>` の本文の行の担当のセル */
+const ownerCell = ({
+  element,
+  row,
+}: {
+  element: HTMLElement;
+  row: number;
+}): HTMLTableCellElement => defined(bodyRows(element)[row]?.cells[2]);
+
+/** 担当のセルの入力欄の値（入力欄が無ければ `undefined`） */
+const editorValues = (element: HTMLElement): Array<string | undefined> =>
+  bodyRows(element).map((row) => row.cells[2]?.querySelector("input")?.value);
+
+/** 描いた回数を数える（表を作り直した回数と、本文の行を置き換えた回数の合計） */
+const countDraws = (element: HTMLElement) => {
+  const records: MutationRecord[] = [];
+  const watch = new MutationObserver((list) => records.push(...list));
+  watch.observe(element, { childList: true, subtree: true });
+  return {
+    take: (): number => {
+      records.push(...watch.takeRecords());
+      const draws = records
+        .splice(0)
+        .filter(
+          (record) =>
+            record.addedNodes.length > 0 &&
+            (record.target === element ||
+              record.target instanceof HTMLTableSectionElement),
+        );
+      return draws.length;
+    },
+    stop: () => {
+      watch.disconnect();
+    },
+  };
+};
+
+// 押した操作の処理が終わるまで、全ての表の描画を待つ（正常系）
+test("test_reserve_render_when_cell_press_pending", async () => {
+  // 準備
+  await loadElement();
+  const first = createTable();
+  const second = createTable();
+  for (const element of [first, second]) {
+    element.columns = columns();
+    element.rows = rows();
+  }
+  await flush();
+  const button = addOutsideButton({ root: second, place: "after" });
+  const counters = [countDraws(first), countDraws(second)];
+  const takeDraws = () => counters.map((counter) => counter.take());
+  /** 担当の値を全て `owner` にした行 */
+  const rowsOf = (owner: string) =>
+    rows().map((row) => ({ ...row, values: { ...row.values, owner } }));
+  const draws: number[][] = [];
+  first.addEventListener("mdmark-cell-edit", () => {
+    first.rows = rowsOf("編集");
+  });
+  button.addEventListener("click", () => {
+    first.rows = rowsOf("押下");
+    second.rows = rowsOf("押下");
+    queueMicrotask(() => {
+      draws.push(takeDraws());
+    });
+  });
+  const cell = ownerCell({ element: first, row: 0 });
+  cell.click();
+  defined(cell.querySelector("input")).value = "田中";
+  takeDraws();
+  // 実行
+  await holdMouse(button);
+  draws.push(takeDraws());
+  await releaseMouse(button);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  // 検証: click の処理が終わるまで描かず、次のタスクで 1 回ずつ描く
+  draws.push(takeDraws());
+  expect(draws).toEqual([
+    [0, 0],
+    [0, 0],
+    [1, 1],
+  ]);
+  for (const element of [first, second]) {
+    expect(ownerCell({ element, row: 0 }).textContent).toBe("押下");
+  }
+  // 実行・検証: その後の代入は、次のマイクロタスクで描く
+  second.rows = rowsOf("最後");
+  await Promise.resolve();
+  expect(ownerCell({ element: second, row: 0 }).textContent).toBe("最後");
+  for (const counter of counters) {
+    counter.stop();
+  }
+});
+
+// 待った後の描画では、押して始めた編集を続ける（正常系）
+test("test_render_reserved_when_edit_resumed", async () => {
+  // 準備
+  await loadElement();
+  /** `R1` の担当を編集してから `R2` の担当を押し、編集のイベントで `assign` を呼んだ後の、入力欄の値と編集のイベントの数 */
+  const pressNextCell = async (assign: (element: TableElement) => void) => {
+    const element = createTable();
+    element.columns = columns();
+    element.rows = rows();
+    await flush();
+    let edits = 0;
+    element.addEventListener("mdmark-cell-edit", () => {
+      edits += 1;
+      assign(element);
+    });
+    const cell = ownerCell({ element, row: 0 });
+    cell.click();
+    defined(cell.querySelector("input")).value = "田中";
+    // 実行
+    await pressMouse(ownerCell({ element, row: 1 }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const values = editorValues(element);
+    const isFocused =
+      document.activeElement === element.querySelector("tbody input");
+    element.remove();
+    return { edits, values, isFocused };
+  };
+  const nextRows = () =>
+    rows().map((row) => ({
+      ...row,
+      values: { ...row.values, owner: `${row.key} の担当` },
+    }));
+  const rowsOnly = await pressNextCell((element) => {
+    element.rows = nextRows();
+  });
+  const redrawn = await pressNextCell((element) => {
+    element.columns = columns();
+    element.rows = nextRows();
+  });
+  const removed = await pressNextCell((element) => {
+    element.rows = nextRows().filter(({ key }) => key !== "R2");
+  });
+  // 検証
+  const resumed = {
+    edits: 1,
+    values: [undefined, "R2 の担当", undefined, undefined, undefined],
+    isFocused: true,
+  };
+  expect(rowsOnly).toEqual(resumed);
+  expect(redrawn).toEqual(resumed);
+  expect(removed.edits).toBe(1);
+  expect(removed.values).toEqual([undefined, undefined, undefined, undefined]);
 });

@@ -1,5 +1,6 @@
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { FOCUS_MS } from "../../../../src/map/band.ts";
+import type { MapFlowHandle } from "../../../../src/map/flow-view.ts";
 import type * as LayoutModule from "../../../../src/map/layout.ts";
 import type { MapState } from "../../../../src/map/state.ts";
 import {
@@ -49,7 +50,10 @@ const loadLayout = () => import("../../../../src/map/layout.ts");
 const loadSpec = () => import("../../../../src/map/spec.ts");
 const loadConfig = () => import("../../../../src/config.ts");
 
-const handles: Array<{ destroy: () => void }> = [];
+const handles: Array<{
+  destroy: () => void;
+  locate?: MapFlowHandle["locate"];
+}> = [];
 
 afterEach(() => {
   for (const handle of handles.splice(0)) handle.destroy();
@@ -1490,4 +1494,40 @@ test("test_attach_map_flow_when_height_changed_in_walk", async () => {
   // 検証
   expect(saved().height).toBe(Number.parseFloat(changed));
   expect(saved().entered).toBeUndefined();
+});
+
+// 描いているか、閉じたグループの中か、入ったグループの外かを返却する（正常系）
+test("test_attach_map_flow_when_located", async () => {
+  // 準備
+  const mermaid = `flowchart LR
+  a --> c
+  subgraph g1 [外]
+    subgraph g2 [内]
+      c
+    end
+  end
+`;
+  const root = await setUp({ mermaid });
+  const handle = defined(handles.at(-1));
+  /** `a`・`c`・`x` の場所 */
+  const places = () => ["a", "c", "x"].map((id) => handle.locate?.(id));
+  // 実行
+  const opened = places();
+  for (const id of ["g2", "g1"]) {
+    root.querySelector<HTMLElement>(`[data-group-toggle="${id}"]`)?.click();
+  }
+  const closed = places();
+  root.querySelector<HTMLElement>('[data-group-toggle="g1"]')?.click();
+  root.querySelector<HTMLElement>('[data-group-toggle="g2"]')?.click();
+  root.querySelector<HTMLElement>('[data-group-enter="g1"]')?.click();
+  const entered = places();
+  // 検証
+  const unknown = { kind: "unknown" };
+  expect(opened).toEqual([{ kind: "shown" }, { kind: "shown" }, unknown]);
+  expect(closed).toEqual([
+    { kind: "shown" },
+    { kind: "inside", group: "g1" },
+    unknown,
+  ]);
+  expect(entered).toEqual([{ kind: "outside" }, { kind: "shown" }, unknown]);
 });

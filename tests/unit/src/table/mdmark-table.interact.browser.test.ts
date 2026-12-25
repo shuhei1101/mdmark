@@ -9,6 +9,7 @@ import {
   removeRoots,
 } from "../../helpers/dom.ts";
 import { headBottomOf, nextFrames } from "../../helpers/long-table.ts";
+import { holdMouse, pressMouse, releaseMouse } from "../../helpers/mouse.ts";
 import {
   addOutsideButton,
   createUnpressableTable,
@@ -1512,4 +1513,151 @@ test("test_focus_target_in_when_moving", async () => {
   expect(inside.targets).toEqual([document.body, inside.inner]);
   expect(outside.targets).toEqual([document.body, undefined]);
   expect([inside.after, outside.after]).toEqual([undefined, undefined]);
+});
+
+/** 編集中に押す要素 */
+type PressTarget = "cell" | "inside" | "outside" | "row";
+
+/** `R2` の担当を編集して `田中` を入れてから `target` を実際のマウスで押し、通知した順と、押したセルの入力欄を返却する */
+const pressDuringEdit = async ({
+  pressable,
+  target,
+}: {
+  pressable: boolean;
+  target: PressTarget;
+}): Promise<{ calls: string[]; edited: HTMLInputElement | null }> => {
+  const { attachTableRows } = await loadRows();
+  const { root, wrapper, cellAt, rowAt } = createUnpressableTable({
+    pressable,
+  });
+  const calls: string[] = [];
+  const inside = document.createElement("button");
+  inside.textContent = "着手";
+  cellAt({ row: 0, column: 1 }).replaceChildren(inside);
+  const outside = addOutsideButton({ root, place: "after" });
+  for (const button of [inside, outside]) {
+    button.addEventListener("click", () => {
+      calls.push("click");
+    });
+  }
+  detachers.push(
+    attachTableRows({
+      wrapper,
+      handlers: {
+        ...createHandlers(),
+        onCellEdit: ({ key, value }) => {
+          calls.push(`edit ${key} ${value}`);
+          return true;
+        },
+        onRowClick: (key) => {
+          calls.push(`row ${key}`);
+        },
+      },
+    }),
+  );
+  const edited = cellAt({ row: 1, column: 2 });
+  await pressMouse(edited);
+  inputIn(edited).value = "田中";
+  const other = cellAt({ row: 2, column: 2 });
+  // 実行
+  await pressMouse(
+    { cell: other, inside, outside, row: defined(rowAt(2).cells[0]) }[target],
+  );
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  return { calls, edited: other.querySelector("input") };
+};
+
+// 編集中にほかの要素を押すと、確定を 1 回通知してから、押した操作を実行する（正常系）
+test("test_attach_table_rows_when_pressed_during_edit", async () => {
+  // 準備
+  addStyles();
+  for (const pressable of [true, false]) {
+    // 実行
+    const cell = await pressDuringEdit({ pressable, target: "cell" });
+    // 検証
+    expect(cell.calls).toEqual(["edit R2 田中"]);
+    expect(cell.edited).not.toBeNull();
+    expect(document.activeElement).toBe(cell.edited);
+    for (const target of ["inside", "outside"] as const) {
+      const { calls } = await pressDuringEdit({ pressable, target });
+      expect(calls).toEqual(["edit R2 田中", "click"]);
+    }
+  }
+  // 実行
+  const row = await pressDuringEdit({ pressable: true, target: "row" });
+  // 検証
+  expect(row.calls).toEqual(["edit R2 田中", "row R3"]);
+});
+
+// 押している間に解除すると、確定してから解除する（正常系）
+test("test_attach_table_rows_when_detached_during_press", async () => {
+  // 準備
+  addStyles();
+  const { attachTableRows } = await loadRows();
+  const { root, wrapper, cellAt } = createUnpressableTable();
+  const handlers = createHandlers();
+  const button = addOutsideButton({ root, place: "after" });
+  const detach = attachTableRows({ wrapper, handlers });
+  const cell = cellAt({ row: 1, column: 2 });
+  cell.click();
+  inputIn(cell).value = "田中";
+  await holdMouse(button);
+  expect(handlers.onCellEdit).not.toHaveBeenCalled();
+  // 実行
+  detach();
+  const detached = handlers.onCellEdit.mock.calls.length;
+  await releaseMouse(button);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  // 検証
+  expect(detached).toBe(1);
+  expect(handlers.onCellEdit).toHaveBeenCalledTimes(1);
+});
+
+// 編集中のセルの行と列のキーを返却し、編集していなければ undefined にする（正常系）
+test("test_edited_cell_in", async () => {
+  // 準備
+  const { attachTableRows, editedCellIn } = await loadRows();
+  const { wrapper, cellAt } = createUnpressableTable();
+  detachers.push(attachTableRows({ wrapper, handlers: createHandlers() }));
+  const cell = cellAt({ row: 1, column: 2 });
+  // 実行
+  cell.click();
+  const editing = editedCellIn(wrapper);
+  press({ target: inputIn(cell), key: "Escape" });
+  const cancelled = editedCellIn(wrapper);
+  // 検証
+  expect(editing).toMatchObject({ row: "R2", column: "owner" });
+  expect(cancelled).toBeUndefined();
+});
+
+// 同じキーのセルの編集を、新しい値で続ける（正常系）
+test("test_resume_cell_edit", async () => {
+  // 準備
+  const { attachTableRows, resumeCellEdit } = await loadRows();
+  const cases = [{ count: 3 }, { count: 1 }, { count: 3, lockedRows: [1] }].map(
+    (options) => {
+      const { wrapper } = createUnpressableTable(options);
+      const handlers = {
+        ...createHandlers(),
+        valueOf: () => "佐藤",
+      };
+      detachers.push(attachTableRows({ wrapper, handlers }));
+      // 実行
+      resumeCellEdit({
+        wrapper,
+        edit: { row: "R2", column: "owner", offset: 0 },
+      });
+      return { input: wrapper.querySelector("input"), handlers };
+    },
+  );
+  // 検証
+  expect(cases.map(({ input }) => input?.value)).toEqual([
+    "佐藤",
+    undefined,
+    undefined,
+  ]);
+  expect(document.activeElement).toBe(cases[0]?.input);
+  for (const { handlers } of cases) {
+    expect(handlers.onCellEdit).not.toHaveBeenCalled();
+  }
 });

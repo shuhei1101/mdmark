@@ -31,10 +31,15 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  const { clearPartModules, partModuleLoaders, setPartModuleLoader } =
-    await loadPartModules();
+  const {
+    clearPartModules,
+    mermaidByLoader,
+    partModuleLoaders,
+    setPartModuleLoader,
+  } = await loadPartModules();
   clearPartModules();
   partModuleLoaders.clear();
+  mermaidByLoader.clear();
   setPartModuleLoader({ name: "map", loader: loadMap });
 });
 
@@ -382,3 +387,238 @@ test(
   },
   MERMAID_WAIT_MS * 2 + 5_000,
 );
+
+/** マイクロタスクと次の描画を終えるまで待つ */
+const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+/** 要素の外に配置した、フォーカスを持つボタン */
+const focusOutside = (): HTMLButtonElement => {
+  const button = document.createElement("button");
+  document.body.append(button);
+  elements.push(button);
+  button.focus();
+  return button;
+};
+
+/** `a` → `b` → `c` の線を持ち、`b` を `g1` の中に配置した構成図 */
+const GROUPED_SOURCE =
+  "flowchart LR\n  a --> b\n  b --> c\n  subgraph g1 [中]\n    b\n  end\n";
+
+// 描き直しの後に、対応するノードへフォーカスを戻す（正常系）
+test("test_render_now_when_focused", async () => {
+  // 準備
+  await loadElement();
+  const hitOf = (id: string) => `[data-node="${id}"] .mdmark-diagram-node-hit`;
+  /** `b` のノードにフォーカスし、`assign` の後にフォーカスを持つ要素が `selector` の要素かを返却する */
+  const redraw = async ({
+    assign,
+    selector,
+  }: {
+    assign: (element: MapElement) => void;
+    selector: string;
+  }): Promise<{ isFocused: boolean; clicks: number }> => {
+    const element = createMap();
+    element.source = GROUPED_SOURCE;
+    await settled(element);
+    let clicks = 0;
+    element.addEventListener("mdmark-node-click", () => {
+      clicks += 1;
+    });
+    const before = element.querySelector<HTMLElement>(hitOf("b"));
+    before?.focus();
+    expect(document.activeElement).toBe(before);
+    // 実行
+    assign(element);
+    await vi.waitFor(() => {
+      expect(before?.isConnected).toBe(false);
+    });
+    await flush();
+    const target = element.querySelector(selector);
+    return {
+      isFocused: target !== null && document.activeElement === target,
+      clicks,
+    };
+  };
+  const results = [
+    await redraw({
+      assign: (element) => {
+        element.source = GROUPED_SOURCE;
+      },
+      selector: hitOf("b"),
+    }),
+    await redraw({
+      assign: (element) => {
+        element.source = "flowchart LR\n  a --> c\n";
+      },
+      selector: hitOf("c"),
+    }),
+    await redraw({
+      assign: (element) => {
+        element.data = { version: 1, layout: { g1: { collapsed: true } } };
+      },
+      selector: '.map-closed-group[data-group="g1"] .map-group-title',
+    }),
+  ];
+  // 検証
+  expect(results).toEqual(
+    Array.from({ length: 3 }, () => ({ isFocused: true, clicks: 0 })),
+  );
+});
+
+/** mermaid が描く種類の図 */
+const PIE = 'pie\n  "設計" : 3\n  "実装" : 5\n';
+
+/** 決めた svg を返却する mermaid の代役。`hold` を呼んだ後の描画は、返却した関数を呼ぶまで終わらせない */
+const stubMermaid = () => {
+  const waiting: Array<() => void> = [];
+  let isHeld = false;
+  const module = {
+    default: {
+      initialize: () => {},
+      render: async () => {
+        if (isHeld) {
+          await new Promise<void>((resolve) => {
+            waiting.push(resolve);
+          });
+        }
+        return {
+          svg: '<svg viewBox="0 0 100 50" width="100" height="50"><rect width="100" height="50"></rect></svg>',
+        };
+      },
+    },
+  };
+  return {
+    module,
+    hold: () => {
+      isHeld = true;
+      return () => {
+        isHeld = false;
+        for (const finish of waiting.splice(0)) {
+          finish();
+        }
+      };
+    },
+  };
+};
+
+/** 図の倍率のボタン */
+const zoomButton = (element: HTMLElement) =>
+  element.querySelector<HTMLButtonElement>('[data-tool="fit"]');
+
+/** mermaid の代役で `pie` の図を描き、倍率のボタンにフォーカスした要素 */
+const drawFocusedPie = async () => {
+  await loadElement();
+  const { mermaidByLoader, setPartModuleLoader } = await loadPartModules();
+  mermaidByLoader.clear();
+  const stub = stubMermaid();
+  setPartModuleLoader({
+    name: "mermaid",
+    loader: () => Promise.resolve(stub.module),
+  });
+  const element = createMap();
+  element.source = PIE;
+  element.options = { unsupported: "mermaid" };
+  await vi.waitFor(() => {
+    expect(zoomButton(element)).not.toBeNull();
+  });
+  await flush();
+  zoomButton(element)?.focus();
+  expect(document.activeElement).toBe(zoomButton(element));
+  /** 描き終えるまで待つ */
+  const drawn = async () => {
+    await vi.waitFor(() => {
+      expect(zoomButton(element)).not.toBeNull();
+    });
+    await flush();
+  };
+  return { element, stub, drawn };
+};
+
+// mermaid の図を描き終えた後に戻し、待つ間に移したフォーカスは変えない（正常系）
+test("test_render_now_when_mermaid_focused", async () => {
+  // 準備
+  const { element, stub, drawn } = await drawFocusedPie();
+  const before = zoomButton(element);
+  // 実行
+  element.source = PIE;
+  await flush();
+  await drawn();
+  // 検証
+  expect(before?.isConnected).toBe(false);
+  expect(document.activeElement).toBe(zoomButton(element));
+  // 実行: 描き終える前にもう一度代入する
+  const release = stub.hold();
+  element.source = PIE;
+  await flush();
+  expect(zoomButton(element)).toBeNull();
+  element.source = PIE;
+  await flush();
+  release();
+  await drawn();
+  // 検証
+  expect(document.activeElement).toBe(zoomButton(element));
+  // 実行: 描き終える前に要素の外へ移す
+  const finish = stub.hold();
+  element.source = PIE;
+  await flush();
+  const outside = focusOutside();
+  finish();
+  await drawn();
+  // 検証
+  expect(document.activeElement).toBe(outside);
+});
+
+// 待つ間に別の要素へ移した後は、前の記録を次の代入で使用しない（正常系）
+test("test_render_now_when_mermaid_focus_left", async () => {
+  for (const isReassigned of [false, true]) {
+    // 準備
+    const { element, stub, drawn } = await drawFocusedPie();
+    const release = stub.hold();
+    element.source = PIE;
+    await flush();
+    const outside = focusOutside();
+    if (isReassigned) {
+      element.source = PIE;
+      await flush();
+    } else {
+      release();
+      await drawn();
+    }
+    outside.blur();
+    // 実行
+    element.source = PIE;
+    await flush();
+    release();
+    await drawn();
+    // 検証
+    expect(document.activeElement).toBe(document.body);
+    element.remove();
+  }
+  // 準備: mermaid のモジュールの読み込みに失敗する
+  const { element, stub, drawn } = await drawFocusedPie();
+  const { mermaidByLoader, setPartModuleLoader } = await loadPartModules();
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  mermaidByLoader.clear();
+  setPartModuleLoader({
+    name: "mermaid",
+    loader: () => Promise.reject(new Error("読み込めません")),
+  });
+  element.source = PIE;
+  await vi.waitFor(() => {
+    expect(error).toHaveBeenCalled();
+  });
+  await flush();
+  mermaidByLoader.clear();
+  setPartModuleLoader({
+    name: "mermaid",
+    loader: () => Promise.resolve(stub.module),
+  });
+  expect(document.activeElement).toBe(document.body);
+  // 実行
+  element.source = PIE;
+  await flush();
+  await drawn();
+  // 検証
+  expect(document.activeElement).toBe(document.body);
+  vi.restoreAllMocks();
+});
