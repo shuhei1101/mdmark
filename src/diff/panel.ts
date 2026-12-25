@@ -1,5 +1,7 @@
+import { deferMediaLoads } from "../media/media-load.interact.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
+import { SEPARATE_RANGE_ATTRIBUTE } from "../shared/own-scope.interact.ts";
 import { pairSideBySide } from "./blocks.ts";
 import { computeDiff, type DiffBlock } from "./compute.ts";
 import { renderDiffLines } from "./diff-lines.part.ts";
@@ -210,6 +212,7 @@ export const attachDiff = ({
     const sideOf = (markdown: string) => {
       const template = document.createElement("template");
       template.innerHTML = render(markdown);
+      deferMediaLoads(template.content);
       return { root: template.content, markdown };
     };
     const rows = pairSideBySide({
@@ -246,6 +249,8 @@ export const attachDiff = ({
     for (const layout of result.querySelectorAll<HTMLElement>(
       ".mdmark-diff-pair, .mdmark-diff-pair-stacked",
     )) {
+      // 本文に付けた操作と二重に処理させない
+      layout.setAttribute(SEPARATE_RANGE_ATTRIBUTE, "");
       detachPreviews.push(attach(layout));
     }
   };

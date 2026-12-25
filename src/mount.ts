@@ -99,7 +99,7 @@ export type MountOptions = {
   baseMarkdown?: string | null;
   /** `+columns` の表で列の表示を切り替えるたびに呼ぶ */
   onColumnsChange?: ((event: MdmarkColumnsChange) => void) | undefined;
-  /** 再生のボタンで再生のダイアログを開くたびに呼び、再生を始めるかを返却する関数。`false` を返すか例外を投げると、再生を始めずに開く。省くと開いたら再生を始める */
+  /** 再生のボタンで再生のダイアログを開くたびと、本文の `autoplay` の動画・音声が初めて画面に入った時に呼び、再生を始めるかを返却する関数。`false` を返却するか例外を投げると、再生を始めない。省くと再生を始める */
   mediaAutoplay?: (() => boolean) | undefined;
   /** 取り込む文書の表。キーは描く文書のフォルダからのパス。省くと include のマーカーを取り込み先が無い警告にする */
   includes?: Record<string, string>;
@@ -197,6 +197,7 @@ const createDiffHtmlRenderer = ({
           codeWrap: config.code.wrap,
           longColumnMin: config.table.longColumnMin,
           columnMaxRatio: config.table.columnMaxRatio,
+          mediaAutoplay: opts.mediaAutoplay,
         }),
     };
   };
@@ -229,6 +230,7 @@ const previewOptionsOf = ({
   aliases,
   icons,
   resolveIdLink,
+  mediaAutoplay,
 }: MountOptions): Omit<MountOptions, "markdown" | "config" | "includes"> => {
   return {
     ...(index ? { index } : {}),
@@ -236,6 +238,7 @@ const previewOptionsOf = ({
     ...(aliases ? { aliases } : {}),
     ...(icons ? { icons } : {}),
     ...(resolveIdLink ? { resolveIdLink } : {}),
+    ...(mediaAutoplay ? { mediaAutoplay } : {}),
   };
 };
 
