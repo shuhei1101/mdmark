@@ -815,9 +815,7 @@ test("test_default_fits", async () => {
     2,
   );
   // 検証: 幅を指定していない表も、描いた後に列の幅が決まる
-  await page
-    .locator(".mdmark-table table[data-auto-width]")
-    .waitFor({ state: "attached" });
+  await waitForAutoWidths(page);
 });
 
 // plain の種類は、機能を付けず、縦の罫線と面を削除する（Plain）
