@@ -20,11 +20,15 @@ docs:
   - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
     new: false
     change: 行を指定し直した後にフォーカスを保つ要素と、操作していた行が無くなった場合の移動先を記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T13:54:41.982071+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T13:54:41.982071+00:00'
 scope_out:
   - item: '`<mdmark-view>`・`<mdmark-map>`・`<mdmark-graph>`・`<mdmark-param-graph>` で、データの代入後にフォーカスが `document.body` へ落ちること'
     reason: 要望は `<mdmark-table>` のみを対象にする。描き直しの処理が要素ごとに別で、今回の変更が無くても同じ内容で成り立つ
