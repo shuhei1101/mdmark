@@ -103,6 +103,8 @@ functions:
       - MOD-793-2#functions[focusTargetIn]
       - MOD-1074-1#functions[focusableCellsOf]
       - MOD-472-228#functions[columnKeyAt]
+      - MOD-793-2#functions[keyedRows]
+      - MOD-793-2#functions[isPressable]
     refs:
       - to: IF-793-1
         item: constraints[セルの中の対応する要素]
@@ -134,7 +136,7 @@ functions:
     side_effects: 行か編集できるセルの `tabindex` を書き換え、フォーカスを移す
     process: |-
       1. `stop` と同じキーの行かセルを表示していれば `tabindex="0"` にする。無ければ、表示している最初の行か編集できるセルにする
-      2. `place` が無ければ終える。`control` の `element` がページにあれば（作り直されていない）、フォーカスを移さずに終える
+      2. `place` が無ければ終える。`control` で、`element` がページにあるか（作り直されていない）、`document.activeElement` が表の中にあれば（`replaceTableRows` が、作り直した絞り込みの候補かドロワーへ既に移している）、フォーカスを移さずに終える
       3. 候補の行を、`nearestKeys` に `place` の行のキー・`order`・`shownRows` のキーを指定した結果と、その後ろに加えた表示している先頭の行にする
       4. 次の表で移動先を決める。行を押せるかは、今の表の行で判定する（`features` の代入で変わるため）
       5. 移動先が無いか、`focus` を呼んだ後も `document.activeElement` が移動先でなければ（隠れている要素など）、`focusTableScroller` で `.mdmark-table-scroll` へ移す。移動先が行かセルなら、それを `tabindex="0"` にする
@@ -175,12 +177,22 @@ functions:
         condition: '`R2` の担当のセルが `tabindex="0"` で、表の外のボタンがフォーカスを持つ状態で記録し、行を同じキーの行に置き換えて呼ぶ。続けて、`R2` を除いた行で同じことをする'
         mock: なし（ブラウザ）
         expected: どちらも表の外のボタンがフォーカスを持つ。1 回目は `R2` の担当のセル、2 回目は表示している最初の編集できるセルのみが `tabindex="0"`
+      - name: test_restore_table_focus_when_control_replaced
+        case: 正常
+        summary: 記録した要素が作り直されていても、表の中の要素が既にフォーカスを持てば移さない
+        condition: 状態の絞り込みのドロワーの候補のチェックボックスで記録し、候補の要素を新規の要素に置き換えて、(a) 同じ値の候補へフォーカスを移してから、(b) フォーカスを移さずに（`document.activeElement` は `body`）呼ぶ
+        mock: なし（ブラウザ）
+        expected: (a) は移した候補がフォーカスを持ったまま、(b) は状態の絞り込みのボタンがフォーカスを持つ
     callees:
       - MOD-1107-1#functions[nearestKeys]
       - MOD-1107-1#functions[matchingItemIndex]
       - MOD-1074-1#functions[focusableCellsOf]
       - MOD-1074-1#functions[setFocusCell]
       - MOD-472-228#functions[focusTableScroller]
+      - MOD-793-2#functions[shownRows]
+      - MOD-793-2#functions[isPressable]
+      - MOD-793-2#functions[setFocusRow]
+      - MOD-472-228#functions[columnKeyAt]
     refs:
       - to: IF-793-1
         item: constraints[行の代入と描き直しの後のフォーカス]

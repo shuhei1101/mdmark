@@ -505,6 +505,102 @@ functions:
         item: constraints[行の代入と描き直しの後のフォーカス]
         type: requires
         when: 関数 `focusTargetIn` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「行の代入と描き直しの後のフォーカス」の、フォーカスが移る途中の代入の扱いを守っているかを確認する。
+  - name: keyedRows
+    title: 行のキーを持つ本文の行を返却する
+    container: src/table/mdmark-table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`tbody` の行のうち `data-key` を持つ行を、文書の順で返却する'
+    description: 絞り込みで隠れた行と、今のページの外の行を含む。一致する行が無い場合の行は `data-key` を持たないため含まない
+    args:
+      - name: wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+    returns:
+      type: HTMLTableRowElement[]
+      description: 行の並び。無ければ空の配列
+    unit_tests:
+      - name: test_keyed_rows
+        case: 正常
+        summary: 隠れた行を含め、行のキーを持つ行のみを返却する
+        condition: '`R1`〜`R4` と `data-key` の無い行を持つ表で、`R2` を `hidden`、`R3` を `is-page-hidden` にして呼ぶ'
+        mock: なし（ブラウザ）
+        expected: '`R1`・`R2`・`R3`・`R4` の順の行'
+  - name: shownRows
+    title: 表示している本文の行を返却する
+    container: src/table/mdmark-table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`keyedRows` のうち、絞り込みで隠れた行（`hidden`）と今のページの外の行（`is-page-hidden`）を除いて返却する'
+    args:
+      - name: wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+    returns:
+      type: HTMLTableRowElement[]
+      description: 文書の順の行の並び。無ければ空の配列
+    unit_tests:
+      - name: test_shown_rows
+        case: 正常
+        summary: 絞り込みで隠れた行と今のページの外の行を除く
+        condition: '`R1`〜`R4` の表で、`R2` を `hidden`、`R3` を `is-page-hidden` にして呼ぶ。続けて、全ての行を `hidden` にして呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 1 回目は `R1`・`R4`、2 回目は空の配列
+    callees:
+      - '#functions[keyedRows]'
+  - name: isPressable
+    title: 押せる行かを判定する
+    container: src/table/mdmark-table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 要素が class `mdmark-row-pressable` を持つかを返却する
+    args:
+      - name: row
+        type: Element | null
+        required: true
+        description: 判定する行
+    returns:
+      type: boolean
+      description: 押せる行なら `true`。`null` は `false`
+    unit_tests:
+      - name: test_is_pressable
+        case: 正常
+        summary: class を持つ行のみを押せる行と判定する
+        condition: (a) `mdmark-row-pressable` を持つ行、(b) 持たない行、(c) `null` で呼ぶ
+        mock: なし（ブラウザ）
+        expected: (a) は `true`、(b)・(c) は `false`
+  - name: setFocusRow
+    title: Tab の対象の行を 1 つにする
+    container: src/table/mdmark-table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 指定した行を `tabindex="0"`、ほかの押せる行を `tabindex="-1"` にする
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; target: HTMLTableRowElement }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
+        type: HTMLElement
+        required: true
+        description: '`renderTable` が描いた `div.mdmark-table`'
+      - name: params.target
+        type: HTMLTableRowElement
+        required: true
+        description: Tab の対象にする行
+    returns:
+      type: void
+      description: '-'
+    side_effects: 押せる行の `tabindex` を書き換える。フォーカスは移さない
+    unit_tests:
+      - name: test_set_focus_row
+        case: 正常
+        summary: 指定した行のみを Tab の対象にし、フォーカスを移さない
+        condition: 行を押せる 3 行の表で、`R1` が `tabindex="0"`、表の外のボタンがフォーカスを持つ状態から、`R3` を指定して呼ぶ
+        mock: なし（ブラウザ）
+        expected: '`R3` のみが `tabindex="0"`、`R1`・`R2` は `tabindex="-1"`。表の外のボタンがフォーカスを持つ'
 tags:
   - name: topic:表
     main: true

@@ -470,6 +470,12 @@ classes:
             condition: '`owner` のセルを編集して値を変え、実際の Tab キーで同じ行のボタンへ移る。`mdmark-cell-edit` の受け取りの中で、変えた値の `rows` を代入する。`rows` のみの代入と、`columns` も同時の代入のそれぞれで行う'
             mock: なし（ブラウザ）
             expected: どちらも同じ行のボタンがフォーカスを持ち、変えた値を描く。`mdmark-cell-edit` は 1 回届く
+          - name: test_render_now_when_rows_change_candidates
+            case: 正常
+            summary: rows の代入で絞り込みの候補が変わっても、フォーカスを絞り込みのボタンへ移さない
+            condition: 状態の列に `select` の絞り込みを持つ `element` の表でドロワーを開き、`進行中` の候補のチェックボックスがフォーカスを持つ状態から、(a) 状態に `保留` を加えた行、(b) `進行中` を除いた行、(c) 0 行の `rows` を順に代入する
+            mock: なし（ブラウザ）
+            expected: (a) は `進行中` の候補、(b) は代入の前の並びで `進行中` に最も近い次の値（無ければ前の値）の候補、(c) はドロワーがフォーカスを持つ。どの時点でもドロワーは開いたままで、`document.activeElement` は `body` でも絞り込みのボタンでもない
         callees:
           - MOD-793-1#functions[checkTableSpec]
           - MOD-793-1#functions[toTableOptions]
