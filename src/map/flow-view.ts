@@ -3,6 +3,7 @@ import {
   type AttachModal,
   attachDiagramSteps,
   DIAGRAM_REDRAW_EVENT,
+  type DiagramHeightRecord,
 } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
@@ -68,6 +69,7 @@ import type { MapArgs, MapKind, MapLine } from "./spec.ts";
 import {
   emptyMapState,
   type MapState,
+  mapHeightRecord,
   mapStatesOr,
   readMapState,
   writeMapState,
@@ -649,6 +651,7 @@ const mountFlowFrameSteps = function* ({
     body: () => Parameters<typeof renderDiagramFrame>[0]["body"];
     listItems: Parameters<typeof attachMapList>[0]["options"]["items"];
     placement: TooltipPlacement;
+    heightRecord: DiagramHeightRecord;
     attachModal: AttachModal;
   };
 }): LayoutSteps<ReturnType<typeof mountModalFrame>> {
@@ -672,6 +675,7 @@ const mountFlowFrameSteps = function* ({
     root: range,
     figure,
     placement: context.placement,
+    heightRecord: context.heightRecord,
     attachModal: context.attachModal,
   });
   return {
@@ -1425,6 +1429,7 @@ export const attachMapFlow = function* ({
           kindLabel: (id) => kindLabelOf({ chart, target: { id, kinds } }),
         }),
       placement: config.tooltips.diagramPlacement,
+      heightRecord: mapHeightRecord({ index, states }),
       attachModal,
     },
   });

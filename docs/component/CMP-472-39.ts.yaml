@@ -453,11 +453,16 @@ css_properties:
     syntax: none | <shadow>
     description: 表示するノードの線（`box-shadow` の値）。既定値は `:root` に配置せず `var()` のフォールバックで持ち、描く先の要素で変えた `--mdmark-color-border` に追従する。利用側は枠を持つ面で `none` を指定して線を削除する。操作できる部品の中は mdmark が `none` にし、全画面のモーダルの中はこの値を受け継がず既定の線で描く
 persisted_state:
-  - what: 表示する枠の高さ
+  - what: 表示する枠の高さ（`kind` が `map` の図を除く）
     store: session_storage
-    key: mdmark-diagram-height:{pathname}#{図の通し番号}:{題名}
-    save_on: リサイズハンドルのドラッグ・↑・↓・ダブルクリックで高さを変えたとき
-    restore_on: 同じタブで同じページを描き直したとき（再読み込みを含む）
+    key: 文書のキーの状態の図の高さ（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」。`{図の通し番号}:{題名}` ごと。通し番号は `kind` が `map` の図を数えない）
+    save_on: '`documentKey` を指定した文書で、リサイズハンドルのドラッグ・↑・↓・ダブルクリックで高さを変えたとき'
+    restore_on: 同じタブで同じ `documentKey` の文書の同じ番号・同じ題名の図を描いたとき（再読み込みを含む）。`documentKey` を省いたときは保たない
+  - what: '`kind` が `map` の図の表示する枠の高さ'
+    store: session_storage
+    key: 文書のキーの状態の map の図（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」。図の番号ごと）
+    save_on: '`documentKey` を指定した文書で、リサイズハンドルのドラッグ・↑・↓・ダブルクリックで高さを変えたとき'
+    restore_on: 同じタブで同じ `documentKey` の文書の同じ番号の図を描いたとき（再読み込みを含む）。`documentKey` を省いたときは保たない
 accessibility:
   rules:
     - タイトルは `figcaption` で、表示する枠は `role="group"`・`aria-roledescription="図"`・`aria-labelledby`（タイトル）・`aria-keyshortcuts="+ - 0 ArrowLeft ArrowUp ArrowDown ArrowRight"`・`tabindex="0"` を持ち、フォーカスの枠を見せる

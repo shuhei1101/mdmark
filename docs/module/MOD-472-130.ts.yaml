@@ -163,6 +163,7 @@ functions:
       - MOD-1004-1#data_models[LayoutSteps]
       - MOD-1004-1#functions[runLayoutSteps]
       - MOD-472-183#functions[attachDiagramSteps]
+      - MOD-472-129#functions[mapHeightRecord]
     args:
       - name: params
         type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; onWalk?: () => void; extension?: MapFlowExtension; resolveIdLink?: ResolveIdLink } }'
@@ -197,7 +198,7 @@ functions:
       description: 付け終えると、強調を外から適用する関数・表示する枠を外からスクロールする関数と片付ける関数を返却する処理
     process: |-
       1. `parseFlowchart`（`extension` があれば `extension.chart`）・`parseMapData` で読み取り、`extension.kinds`・`extension.lines` を設定の `map.kinds`・`map.lines` に重ね、印に `title` が無ければ `extension.title` を図の枠のタイトルにし、`readMapState`（印の `focus` と、補足の `layout` の `collapsed` が `true` の ID を指定する）で状態を読み取る
-      2. 名前の幅を測る関数を作る。範囲の要素の計算値の `font-family` と `LABEL_METRICS.nameSize`・標準の太さ（400）のフォントで、canvas の 2D の文脈の `measureText` で 1 行の幅を測り、同じ文字の列の幅は覚えて再利用する。この関数を `layoutMap` の `measureText` と `extension.overrides` の `measureText` に指定する。`document.fonts` があれば、`document.fonts.ready` の後に覚えた文字の列の幅を再計測し、幅が 1 つでも変わっていれば測った大きさを捨てて「配置する」を再実行する（書体を読み込み終える前は代わりの書体で測るため。描く前に読み込み終えていれば幅は変わらず、再配置しない）。`destroy` の後に `ready` が解決したときは再配置しない。上書きには、説明のマーカーを持つグループの `titleAside` に 26 を加え、ノードの種類（`classes` のうち重ねた `map.kinds` にある最初の種類）の形状が `pill` のノードに `padLeft`（`LABEL_METRICS.padPill`）を加える。`extension.overrides` に補足の `layout` と状態の `positions`・`attachments`（`ends` に重ねる）を重ねた上書きで、次の「配置する」をする。`layoutMap` で配置し、`extension.rewire` があれば線を再計算し、`spreadWireEnds` で同じ辺の線の端を並べ（全ての図の種類）、`separateWires` で同じ区間の線を並べる。`crowded` が 0 より大きければ、`spread` を `crowded` にして配置・再計算・並べる処理を 1 回だけ再実行する（`crowded` は通り道に足りない幅なので、広げた通り道の中ほどに束が収まる）。この手順の開閉と手順 3 の「配置し直す」は、この「配置する」を再実行することを指す。`renderDiagramFrame`（種類 `map`・`wide`・`tools`）と `renderMapFlow`（`extension.render` があればそちら。補足の `notes` と、`parseFlowchart` の `links` を `mapLinkProblems`（`idLinks` は `resolve` と `resolveIdLink`）で確認した `allowed`、`readMapAnnotations` で読み込んだ要素ごとの注記の `annotations`、`hints` は `config.features.hints`）で描き、描くたびに `linkAnnotationOwners` で持ち主の `id` を一覧の戻るリンクに合わせる。再描画して図の中身の大きさが変わったら（グループに入る・出る、開閉、再計測、書体の読み込み後の再配置）、表示する枠の `zoomControlOf` の `resize` に大きさを指定し、倍率の文字を保つ。図のツールチップの操作は `attachDiagramSteps`（`placement` は `config.tooltips.diagramPlacement`）で付ける。`data-node-toggle` のボタンを押すと、その ID の `collapsed` を切り替え、測った大きさを捨てて再配置する
+      2. 名前の幅を測る関数を作る。範囲の要素の計算値の `font-family` と `LABEL_METRICS.nameSize`・標準の太さ（400）のフォントで、canvas の 2D の文脈の `measureText` で 1 行の幅を測り、同じ文字の列の幅は覚えて再利用する。この関数を `layoutMap` の `measureText` と `extension.overrides` の `measureText` に指定する。`document.fonts` があれば、`document.fonts.ready` の後に覚えた文字の列の幅を再計測し、幅が 1 つでも変わっていれば測った大きさを捨てて「配置する」を再実行する（書体を読み込み終える前は代わりの書体で測るため。描く前に読み込み終えていれば幅は変わらず、再配置しない）。`destroy` の後に `ready` が解決したときは再配置しない。上書きには、説明のマーカーを持つグループの `titleAside` に 26 を加え、ノードの種類（`classes` のうち重ねた `map.kinds` にある最初の種類）の形状が `pill` のノードに `padLeft`（`LABEL_METRICS.padPill`）を加える。`extension.overrides` に補足の `layout` と状態の `positions`・`attachments`（`ends` に重ねる）を重ねた上書きで、次の「配置する」をする。`layoutMap` で配置し、`extension.rewire` があれば線を再計算し、`spreadWireEnds` で同じ辺の線の端を並べ（全ての図の種類）、`separateWires` で同じ区間の線を並べる。`crowded` が 0 より大きければ、`spread` を `crowded` にして配置・再計算・並べる処理を 1 回だけ再実行する（`crowded` は通り道に足りない幅なので、広げた通り道の中ほどに束が収まる）。この手順の開閉と手順 3 の「配置し直す」は、この「配置する」を再実行することを指す。`renderDiagramFrame`（種類 `map`・`wide`・`tools`）と `renderMapFlow`（`extension.render` があればそちら。補足の `notes` と、`parseFlowchart` の `links` を `mapLinkProblems`（`idLinks` は `resolve` と `resolveIdLink`）で確認した `allowed`、`readMapAnnotations` で読み込んだ要素ごとの注記の `annotations`、`hints` は `config.features.hints`）で描き、描くたびに `linkAnnotationOwners` で持ち主の `id` を一覧の戻るリンクに合わせる。再描画して図の中身の大きさが変わったら（グループに入る・出る、開閉、再計測、書体の読み込み後の再配置）、表示する枠の `zoomControlOf` の `resize` に大きさを指定し、倍率の文字を保つ。図のツールチップの操作は `attachDiagramSteps`（`placement` は `config.tooltips.diagramPlacement`、`heightRecord` は図の番号と状態の記録を指定した `mapHeightRecord` の戻り値）で付ける。`data-node-toggle` のボタンを押すと、その ID の `collapsed` を切り替え、測った大きさを捨てて再配置する
       3. ノードと閉じたグループ（`.map-closed-group[data-group]`）の中身を測り、中身が入る高さ（絶対配置でなく、`display` が `none` でない子要素の、最初の子要素の上端から `margin-top` を引いた位置から、最後の子要素の下端に `margin-bottom` を加えた位置までの高さに、上下の余白と上下の枠線を加えた高さ）が、ノードの高さを 1px より大きく越えるノードを、越えた分を高さに加えた `size` にして再配置する。ノードは、名前の文字の範囲の高さを行の高さで割って描いた行数を数え（名前の要素は、ER 図などでノードに合わせて伸びるため使用しない）、`layoutMap` の `lines` の数より多ければ、今の高さ・`leafHeight` に描いた行数を指定した高さ・越えた分を加えた高さのうち、最も大きい高さにする（見積もりは 1 文字ごとに折り返し、描いた名前は文節と単語の切れ目で折り返すため）。今の高さとの差が 1px 以内なら再配置しない。中身を上寄せにするノードも上下の中央に配置するノードも、1 回の再計測で中身が上下の余白の内側に入る。開いたグループのタイトル（`.map-group-title`）は、改行の有無によらず、文字の範囲の高さを行の高さで割って描いた行の数を数え、配置の `titleHeight` に使用した行の数と違えば（多い場合と少ない場合の両方）、その数を上書きの `titleLines` に指定して再配置する。`titleHeight` が `MAP_LAYOUT.groupTitle` のタイトルは、使用した行の数を 1 とする。折り返したタイトルは右端に空ける幅の分だけ狭くなり、行の数が増えることがあるため、測った数が配置の数と一致するまで、計測と再配置を 3 回を上限に繰り返す（見積もりとの違いと、幅が狭くなった後の行の数の増加の 2 回に、1 回の余裕を加えた値）。測った行の数は、ノードの大きさと同じく開閉と書体の読み込みで捨てる。以降はノードの大きさを `ResizeObserver` で見て同じく再配置する
       4. 補足の `walkthroughs`（`extension.walkthroughs` があればそちら）を `attachBand`（モードは `extension.bandMode`、無ければ `walkthrough`。単位は `extension.bandUnit`）の手順にする。選択を写す際に押せる要素へ付ける名前は、描いた名前を `toSingleLineLabel` で 1 行にした文字にする。手順へ移るたびに `onWalk` を呼び、`onStep` で `resumeFollow` と手順の `nodes` の `follow` を呼んで図を移し、停止で案内を始めたときに中へ入っていたグループと倍率に戻す。手順の `nodes` のうち閉じたグループの中のノードはそのグループに、`edges` のうち描いていない線（閉じたグループへの線にまとめた線）は、両端を同じく付け替えた描いた線に置き換えて、強調とデータの印を適用する
       5. 構成図の `styles`（線の番号は記載順の線の ID に置き換える）を `renderMapFlow` に指定し、`collapsed` を補足の `layout` の `collapsed` と同じく最初の閉じたグループに加える。範囲の外の map の図も範囲の中と同じく適用する
@@ -410,6 +411,18 @@ functions:
         condition: 見積もりが 1 行で描くと 2 行のタイトルと、見積もりが 2 行で描くと 1 行のタイトル
         mock: 名前の幅を測る canvas の `measureText`
         expected: 配置の行の数が描いた行の数と一致し、計測と再配置が 3 回以下で終わる
+      - name: test_attach_map_flow_when_height_restored
+        case: 正常
+        summary: 変えた高さを、開閉の後にもう一度付けても保つ
+        condition: グループ `lib` を持つ構成図の範囲を、空の `Map` の `states` を指定して付ける。リサイズハンドルにフォーカスして `ArrowDown` を 2 回押し、`lib` を閉じ、`destroy` の後に同じ `states` でもう一度付ける。別に、新しい空の `Map` で付ける
+        mock: なし（ブラウザ）
+        expected: 同じ `states` では、表示する枠の `style.height` が変えた高さと同じで、`lib` が閉じている。新しい `Map` では、表示する枠の高さが最初に開いた直後と同じ
+      - name: test_attach_map_flow_when_height_changed_in_walk
+        case: 正常
+        summary: 案内の間に高さを変えても、案内で中へ入ったグループを保たない
+        condition: '`enter` に `place` を持つ案内の手順へ進み、リサイズハンドルにフォーカスして `ArrowDown` を押す'
+        mock: なし（ブラウザ）
+        expected: 状態の記録の図の番号の値の `height` が変えた高さで、`entered` が無い
     notes:
       計画した変更・書き出し・一覧の表示: '補足の `changes`（`parseMapData` と `collectMapProblems` で使用できない値・種類・キーを除いたもの）を `renderMapFlow` の `changes` に指定する。ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図は `extension` を通して同じ経路を通る。`renderDiagramFrame` に `exportable: true`・`listable: true` を指定し、`attachMapList` を `flowListItems`（今の図・`notes`・`changes`・種類の名前）で付け、片付ける関数を `destroy` で呼ぶ。描き直しても一覧の表示の状態は保たない'
   - name: drawnTextLines

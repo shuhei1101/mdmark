@@ -34,7 +34,7 @@ data_models:
         description: 参加者の並び順
       - name: height
         type: number | undefined
-        description: 表示する枠の高さ
+        description: 表示する枠の高さ。図を付けたときに状態の記録にあった値で、読者が変えた高さは `mapHeightRecord` が状態の記録へ直接入れる
       - name: groupSizes
         type: 'Record<string, { w: number; h: number }>'
         description: 角で大きさを変えたグループの幅と高さ
@@ -134,7 +134,7 @@ functions:
     container: src/map/state.ts
     usecase: 図のグループの中へ入る・開閉する
     role: 処理
-    summary: 状態の記録の図の番号の鍵に状態を入れ、`url_state` が `true` なら中へ入ったグループ・ブロックを `history.replaceState` でクエリ文字列に書き込む（無ければキーを削除する）。`scope` が `modal`（全画面のモーダルの図）のときは、元の図と共有する `collapsed`・`positions`・`wireShifts`・`attachments`・`groupSizes` だけを、状態の記録にある元の図の状態に重ねて入れ、`entered`・`selected`・`order`・`height` とクエリ文字列は変えない。記録へは `structuredClone` で複製して入れ、後から図の状態を変えても記録が変わらない
+    summary: 状態の記録の図の番号の鍵に状態を入れ、`url_state` が `true` なら中へ入ったグループ・ブロックを `history.replaceState` でクエリ文字列に書き込む（無ければキーを削除する）。`scope` が `modal`（全画面のモーダルの図）のときは、元の図と共有する `collapsed`・`positions`・`wireShifts`・`attachments`・`groupSizes` だけを、状態の記録にある元の図の状態に重ねて入れ、`entered`・`selected`・`order`・`height` とクエリ文字列は変えない。`height` は `scope` によらず状態の記録にある値を保ち、図の状態が持つ値で上書きしない。記録へは `structuredClone` で複製して入れ、後から図の状態を変えても記録が変わらない
     scope: public
     side_effects: 状態の記録と `history` の今の項目の URL を書き換える（状態の記録を sessionStorage に記載するかは `mount` が決める）
     args:
@@ -176,10 +176,74 @@ functions:
         condition: '`collapsed: [read]` の `state` を書き、書いた後に `state.collapsed` に `lib` を足す'
         mock: '`history`'
         expected: '状態の記録の `collapsed` が `[read]` のまま'
+      - name: test_write_map_state_when_height_saved
+        case: 正常
+        summary: 保った高さを図の状態の値で上書きしない
+        condition: '状態の記録に `height: 420` があり、`collapsed: [read]`・`height: undefined` の `state` を書く'
+        mock: '`history`'
+        expected: 状態の記録の `collapsed` が `[read]` で、`height` が `420` のまま
+  - name: mapHeightRecord
+    title: 図の高さの読み書きを作る
+    kind: 関数
+    container: src/map/state.ts
+    usecase: 図を拡大・縮小・移動する
+    role: 処理
+    summary: 状態の記録の図の番号の値から保った高さを読み込み、変えた高さを同じ値の `height` に入れる `DiagramHeightRecord` を返却する（構成図・シーケンス図・マインドマップ・軸と格子の配置の図が `attachDiagramSteps` に指定する）
+    description: |-
+      - `kept` は、図の番号の値の `height` が数値ならその値、無いか数値でなければ `undefined`
+      - `save` は、図の番号の値の `height` のみを書き換え、ほかの状態とクエリ文字列は変えない。案内の間に高さを変えても、案内で中へ入ったグループを状態の記録に入れない
+      - `save` は、記録にある値を直接書き換えず、`height` を重ねた値を状態の記録の `set` で入れる。文書のキーの状態は、記録の `set`・`delete`・`clear` を呼んだ場合のみ sessionStorage へ記載されるため
+      - 図の番号で区別するため、同じ題名の図が 2 つ以上あっても高さが混ざらない
+    scope: public
+    side_effects: '`save` を呼ぶと状態の記録を書き換える（状態の記録を sessionStorage に記載するかは `mount` が決める）'
+    args:
+      - name: options
+        type: '{ index: number; states: Map<string, Partial<MapState>> }'
+        required: true
+        description: 図の番号・状態の記録（鍵は図の番号の文字）
+    returns:
+      type: DiagramHeightRecord
+      description: 保った高さと、変えた高さを入れる関数
+    callees:
+      - MOD-472-183#data_models[DiagramHeightRecord]
+    unit_tests:
+      - name: test_map_height_record
+        case: 正常
+        summary: 変えた高さのみを入れ、もう一度作ると読み込む
+        condition: '状態の記録の `1` に `collapsed: [read]`・`entered: read` があり、`index: 1` で作った `save` に `420` を指定してから、同じ状態の記録でもう一度作る'
+        mock: 状態の記録の `set` の呼び出しを記録する
+        expected: 1 回目の `kept` が `undefined`、2 回目の `kept` が `420`。`save` で状態の記録の `set` が 1 回呼ばれる。状態の記録の `collapsed` が `[read]`・`entered` が `read` のまま
+      - name: test_map_height_record_when_other_index
+        case: 正常
+        summary: 図の番号ごとに分ける
+        condition: 同じ状態の記録で `index` を `1` と `2` にして作り、`save` に `420` と `500` を指定してから、それぞれもう一度作る
+        mock: なし
+        expected: '`kept` が `1` は `420`、`2` は `500`'
+      - name: test_map_height_record_when_only_height
+        case: 正常
+        summary: 高さのみを保った図は、補足で最初に閉じるグループを閉じる
+        condition: '空の `Map` の状態の記録で `save` に `420` を指定し、`readMapState` に `collapsed: [store]` を指定する'
+        mock: なし
+        expected: '`readMapState` の `collapsed` が `[store]`、`height` が `420`'
+      - name: test_map_height_record_when_not_number
+        case: 正常
+        summary: 数値でない高さを使用しない
+        condition: 状態の記録の `1` の `height` が文字の `"420"`
+        mock: なし
+        expected: '`kept` が `undefined`'
+    refs:
+      - to: IF-472-35
+        item: constraints[図の高さのリサイズハンドル]
+        type: requires
+        when: 関数 `mapHeightRecord` を変える際に、インターフェース定義『文書を描く』の制約「図の高さのリサイズハンドル」を守っているかを確認する。
 lead: 'map の図の状態（中へ入ったグループ・開閉）の保持と復元を受け持ち、図の状態の保ち方を変えるときに参照する。'
 notes:
   状態を保つ部品の追加先: |-
     図の状態に項目を加えるときは `MapState` と `readMapState` の読み取りに加える。保存先は `mount` が渡す状態の記録で、sessionStorage のキーをここで作らない。図のほかの部品に状態を加えるときは、モジュール構成『document-state.logic.ts』の追加先に従う
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `mapHeightRecord` | 高さ・保つ・height・heights・save・Record | `writeMapState`（このファイル）・`diagramHeightKey`（`diagram-resize.interact.ts`）と `DocumentStates` の `diagramHeights` | 別に新規作成する。`writeMapState` は図の状態の全体とクエリ文字列を書き、高さのみを書くには分岐用の引数が増える。`diagramHeights` の鍵は通し番号と題名で、後から描かれる map の図は通し番号を持たないため、同じ題名の図を区別できない |
 tags:
   - name: topic:map
     main: true

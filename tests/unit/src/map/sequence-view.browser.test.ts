@@ -6,7 +6,13 @@ import {
   removeRoots,
 } from "../../helpers/dom.ts";
 import { runSteps } from "../../helpers/layout-steps.ts";
-import { CONFIG, mapRange, SEQUENCE } from "../../helpers/map.ts";
+import {
+  CONFIG,
+  enlargeMap,
+  mapRange,
+  mapViewportOf,
+  SEQUENCE,
+} from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
 /** シーケンス図を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -530,4 +536,36 @@ test("test_attach_map_sequence_when_line_breaks", async () => {
   expect(band.join(" ")).toContain("元の一 元の二");
   expect(band.join(" ")).toContain("先の一 先の二");
   for (const text of band) expect(text.split("\n")[0]).not.toContain("<br>");
+});
+
+// 変えた高さを、開閉の後にもう一度付けても保つ（正常系）
+test("test_attach_map_sequence_when_height_restored", async () => {
+  // 準備
+  addStyles();
+  /** 付けた図を片付け、同じ範囲をもう一度付ける */
+  const attachAgain = async () => {
+    for (const handle of handles.splice(0)) handle.destroy();
+    removeRoots();
+    return setUp();
+  };
+  const first = await attachAgain();
+  const initial = mapViewportOf(first).clientHeight;
+  // 実行
+  const changed = enlargeMap(first);
+  first.querySelector<HTMLButtonElement>('[data-fragment-toggle="2"]')?.click();
+  const again = await attachAgain();
+  // 検証
+  expect(Number.parseFloat(changed)).toBeGreaterThan(initial);
+  expect(mapViewportOf(again).style.height).toBe(changed);
+  expect(saved().collapsed).toEqual(["2"]);
+  expect(
+    again
+      .querySelector('[data-fragment-toggle="2"]')
+      ?.getAttribute("aria-expanded"),
+  ).toBe("false");
+  // 実行: 新規の記録で付ける
+  states.clear();
+  const plain = await attachAgain();
+  // 検証
+  expect(mapViewportOf(plain).clientHeight).toBe(initial);
 });

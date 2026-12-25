@@ -18,7 +18,14 @@ import {
   removeRoots,
 } from "../../helpers/dom.ts";
 import { runSteps } from "../../helpers/layout-steps.ts";
-import { CONFIG, DATA, FLOW, mapRange } from "../../helpers/map.ts";
+import {
+  CONFIG,
+  DATA,
+  enlargeMap,
+  FLOW,
+  mapRange,
+  mapViewportOf,
+} from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
 // 配置と並べる処理の呼び出しを数えられるようにする（既定は実際の処理を呼ぶ）
@@ -1438,4 +1445,49 @@ test("test_attach_map_flow_when_title_estimate_differs", async () => {
     expect(vi.mocked(layoutMap).mock.calls.length).toBeLessThanOrEqual(4);
     measure.mockRestore();
   }
+});
+
+// 変えた高さを、開閉の後にもう一度付けても保つ（正常系）
+test("test_attach_map_flow_when_height_restored", async () => {
+  // 準備
+  addStyles();
+  /** 付けた図を片付け、同じ範囲をもう一度付ける */
+  const attachAgain = async () => {
+    for (const handle of handles.splice(0)) handle.destroy();
+    removeRoots();
+    return setUp();
+  };
+  const first = await attachAgain();
+  const initial = mapViewportOf(first).clientHeight;
+  // 実行
+  const changed = enlargeMap(first);
+  first.querySelector<HTMLButtonElement>('[data-group-toggle="lib"]')?.click();
+  const again = await attachAgain();
+  // 検証
+  expect(Number.parseFloat(changed)).toBeGreaterThan(initial);
+  expect(mapViewportOf(again).style.height).toBe(changed);
+  expect(
+    again.querySelector('.map-closed-group[data-group="lib"]'),
+  ).not.toBeNull();
+  // 実行: 新規の記録で付ける
+  states.clear();
+  const plain = await attachAgain();
+  // 検証
+  expect(mapViewportOf(plain).clientHeight).toBe(initial);
+});
+
+// 案内の間に高さを変えても、案内で中へ入ったグループを保たない（正常系）
+test("test_attach_map_flow_when_height_changed_in_walk", async () => {
+  // 準備: 「配置」の中へ入る手順へ進む
+  addStyles();
+  const root = await setUp();
+  root.querySelectorAll<HTMLElement>(".map-band-seg")[2]?.click();
+  expect(root.querySelector(".map-group-title.is-current")?.textContent).toBe(
+    "配置",
+  );
+  // 実行
+  const changed = enlargeMap(root);
+  // 検証
+  expect(saved().height).toBe(Number.parseFloat(changed));
+  expect(saved().entered).toBeUndefined();
 });

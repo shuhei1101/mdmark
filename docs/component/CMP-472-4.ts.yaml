@@ -114,7 +114,7 @@ events:
   - name: ブロックの中だけを描く
     when: ブロックのタブの名前のボタンを押す
     value: ブロックの番号
-    description: '`mount` が `entered` をそのブロックにして再描画し、クエリ文字列と sessionStorage に保つ'
+    description: '`mount` が `entered` をそのブロックにして再描画し、クエリ文字列と、`documentKey` を指定した文書では文書のキーの状態に保つ'
   - name: 参加者を選ぶ
     when: 参加者の箱の名前の文字の外を押すか、箱にフォーカスして Enter か Space を押す。メッセージの線を押す
     value: 参加者の ID（線は送り手と受け手）
@@ -122,17 +122,17 @@ events:
   - name: 並べ替える
     when: 参加者の箱を名前の文字の外からドラッグする。箱にフォーカスして Alt + 左右の矢印キーを押す（1 列ずつ）
     value: 参加者の ID と移す先の位置
-    description: '`mount` が `order` を変えて再描画し、sessionStorage に保つ'
+    description: '`mount` が `order` を変えて再描画し、`documentKey` を指定した文書では文書のキーの状態に保つ'
 uses:
   - component: CMP-472-8#
     how: ブロックのタブの開閉の山形
 persisted_state:
   - what: 開閉・入ったグループかブロック・選択・ノードの位置・線のずれ・線の付く辺・参加者の並び・表示する枠の高さ・グループの大きさ
     store: session_storage
-    key: mdmark-map:{pathname}{まとめた HTML の文書の経路}#{図の番号}
-    save_on: 図の状態を変えたとき
-    restore_on: 同じタブで同じページの同じ番号の図を描いたとき（再読み込みを含む）
-    precedence: 入ったグループかブロックは、クエリ文字列 `map-{図の番号}`・sessionStorage・マーカーの `focus` の順に優先し、`url_state` が真なら `history.replaceState` でクエリ文字列に書き戻す
+    key: 文書のキーの状態の map の図（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」。図の番号ごと）
+    save_on: '`documentKey` を指定した文書で、図の状態を変えたとき'
+    restore_on: 同じタブで同じ `documentKey` の文書の同じ番号の図を描いたとき（再読み込みを含む）。`documentKey` を省いたときは保たない
+    precedence: 入ったグループかブロックは、クエリ文字列 `map-{図の番号}`・文書のキーの状態・マーカーの `focus` の順に優先し、`url_state` が真なら `history.replaceState` でクエリ文字列に書き戻す
 accessibility:
   rules:
     - ブロックの開閉のボタンは `aria-expanded` と `aria-label="{種類}「{名前}」を開く"`（開いているときは `閉じる`）を持つ。タブの名前のボタンは `aria-label="{種類}「{名前}」の中だけを確認する"` を持つ
@@ -164,7 +164,7 @@ tags:
 notes:
   ポインターの強調: |-
     - 参加者の箱（`div.map-participant`。名前の文字と種類の行の上を含む）かライフラインの判定の線にポインターを合わせている間、その参加者を `selected` の 1 人にしたときと同じ要素に `map-dim` を付け、その参加者のメッセージの線にデータの印を流す。ポインターが箱とライフラインの外へ出たら解く
-    - `selected`・sessionStorage は変えず、`mount` へ通知しない
+    - `selected`・文書のキーの状態は変えず、`mount` へ通知しない
     - 参加者を選んでいる間・再生している間は出さない（メッセージの線のポインターと同じ）
     - 箱を押すか Esc で選択を解いた直後は、ポインターがその箱・ライフラインの外へ出るまで出さない
     - `pointerType` が `touch` のポインターと、並べ替えのドラッグの間は出さない
