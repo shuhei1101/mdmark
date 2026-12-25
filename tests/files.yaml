@@ -2922,9 +2922,6 @@ files:
     related:
       - to: src/diagram/diagram-resize.interact.ts
         type: tests
-  - path: unit/helpers/media/short.mp3
-    description: 結合テストの代役の配信が返却する 1 秒の音声の見本で、動画と音声の読み込みと解放を確認するテストの準備を変える際に参照する。
-    tags: [topic:結合テスト, topic:音声]
   - path: unit/src/media/media-autoplay.logic.test.ts
     description: 「再生の開始の指定を呼び、再生を始めるかを決める処理」を確認する単体テストで、media-autoplay.logic.ts を変えた際に、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:動画, topic:音声]
