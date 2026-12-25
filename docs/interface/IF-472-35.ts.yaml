@@ -16045,6 +16045,7 @@ flows:
         P->>P: 先頭へ戻り、stop.mp4 までスクロールする
         M-->>P: 止めたままにする
         P->>P: el を文書から取り除き、解放の後に入れ直す
+        P->>P: stop.mp4 までスクロールする
         M-->>P: stop.mp4 を止めたまま読み込む
         P->>P: 再生バーの再生と同じく stop.mp4 の play() を呼ぶ
         P->>P: start.mp4 までスクロールする
@@ -16057,7 +16058,7 @@ flows:
     expected:
       - 描いた直後は、`mediaAutoplay` を呼んだ回数が 0
       - '`stop.mp4` が画面に入った後、`readyState` が 1 以上で、`autoplay` と `data-autoplay-pending` を持たず、`controls` を持ち、`paused` が `true`。`play` を呼んだ回数と `play` のイベントの数がどちらも 0 で、`mediaAutoplay` を呼んだ回数が 1'
-      - '`allow` を `true` にしてもう一度画面に入れた後と、入れ直した後も、`stop.mp4` の `readyState` が 1 以上で `paused` が `true`。`play` のイベントの数が 0 のまま、`mediaAutoplay` を呼んだ回数が 1 のまま'
+      - '`allow` を `true` にしてもう一度画面に入れた後と、入れ直して画面に入れた後も、`stop.mp4` の `readyState` が 1 以上で `paused` が `true`。`play` のイベントの数が 0 のまま、`mediaAutoplay` を呼んだ回数が 1 のまま'
       - ページが `play()` を呼ぶと、`stop.mp4` の `paused` が `false` になる
       - '`start.mp4` が画面に入った後、`autoplay` を持ち、`paused` が `false` で、`mediaAutoplay` を呼んだ回数が 2'
     refs:
