@@ -1,9 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { resolveConfig } from "../../../src/config.ts";
 import type * as MediaLoadModule from "../../../src/media/media-load.interact.ts";
+import { renderDocument } from "../../../src/render/index.ts";
 import type { PartStates } from "../../../src/shared/part-states.interact.ts";
 import type { TableSortFilterStates } from "../../../src/table/table.interact.ts";
 import { wrapHtml } from "../helpers/charts.ts";
-import { createRoot, removeRoots } from "../helpers/dom.ts";
+import { createRoot, createRootFromHtml, removeRoots } from "../helpers/dom.ts";
 import { INTERACTION_SETTINGS } from "../helpers/interact.ts";
 import { loadSource } from "../helpers/lazy.ts";
 
@@ -503,8 +505,9 @@ test("test_attach_interactions_when_compare_has_media", async () => {
       "../../../src/media/media-load.interact.ts",
     ),
   );
-  const { root, features } = createRoot(
-    [
+  // 見せ方の切り替えは元の行番号で文を対応させるため、行番号を持つ HTML を描く
+  const { html, features } = renderDocument({
+    markdown: [
       "<!-- compare -->",
       "",
       "### 変更前",
@@ -518,7 +521,9 @@ test("test_attach_interactions_when_compare_has_media", async () => {
       "<!-- /compare -->",
       "",
     ].join("\n"),
-  );
+    config: resolveConfig({}),
+  });
+  const root = createRootFromHtml(html);
   root.style.width = "1280px";
   deferMediaLoads(root);
   detachers.push(
@@ -535,9 +540,7 @@ test("test_attach_interactions_when_compare_has_media", async () => {
     ?.click();
   // 検証
   await vi.waitFor(() => {
-    const videos = [...root.querySelectorAll("video")].filter((video) =>
-      video.checkVisibility(),
-    );
+    const videos = [...root.querySelectorAll(".mdmark-diff-pair video")];
     expect(videos).toHaveLength(2);
     for (const video of videos) {
       expect(video.getAttribute("preload")).toBe("metadata");

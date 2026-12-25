@@ -1432,7 +1432,10 @@ test("test_mount_when_media_autoplay", async () => {
 // どの描き方でも、離れた動画の読み込みを遅らせる（正常系）
 test("test_mount_when_media_deferred", async () => {
   // 準備
-  const markdown = `<div style="height:600vh"></div>\n\n![操作](demo.mp4){autoplay}\n`;
+  const markdown = [
+    ...Array.from({ length: 400 }, () => "段落"),
+    "![操作](demo.mp4){autoplay}",
+  ].join("\n\n");
   const { renderForMount } = await loadMount();
   /** 描いた動画の、読み込みと自動再生の属性 */
   const stateOf = (el: HTMLElement) => {

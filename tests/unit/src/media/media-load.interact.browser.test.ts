@@ -25,12 +25,30 @@ const PENDING_AUTOPLAY = "data-autoplay-pending";
 const detachers: Array<() => void> = [];
 const elements: HTMLElement[] = [];
 
+/** 範囲に入った通知を届ける直前に呼ぶ処理 */
+let beforeNotify: (() => void) | undefined;
+
+// 監視はページで 1 つを共有するため、実装が作る前に、通知の直前へ処理を挟める `IntersectionObserver` にする
+const RealObserver = window.IntersectionObserver;
+window.IntersectionObserver = class extends RealObserver {
+  constructor(
+    ...[callback, options]: ConstructorParameters<typeof IntersectionObserver>
+  ) {
+    super((...[entries, observer]) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        beforeNotify?.();
+      }
+      callback(entries, observer);
+    }, options);
+  }
+};
+
 beforeEach(async () => {
   await page.viewport(VIEWPORT.width, VIEWPORT.height);
 });
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  beforeNotify = undefined;
   vi.restoreAllMocks();
   for (const detach of detachers.splice(0)) {
     detach();
@@ -169,24 +187,16 @@ test("test_defer_media_loads", async () => {
   // 実行
   deferMediaLoads(template.content);
   // 検証
-  const [first, second, third, outside] = mediaIn(template.content);
-  for (const media of [first, second, third]) {
-    expect(media?.getAttribute("preload")).toBe("none");
-    expect(media?.hasAttribute("autoplay")).toBe(false);
-  }
-  expect(
-    mediaIn(template.content).map((media) =>
-      media.hasAttribute(PENDING_AUTOPLAY),
-    ),
-  ).toEqual([true, false, false, false]);
-  expect(first?.getAttribute("src")).toBe("a.mp4");
-  expect(first?.hasAttribute("muted")).toBe(true);
-  expect(first?.hasAttribute("loop")).toBe(true);
-  expect(first?.getAttribute("poster")).toBe("a.png");
-  expect(second?.getAttribute("src")).toBe("b.mp3");
-  expect(third?.getAttribute("src")).toBe("c.mp4");
-  expect(outside?.getAttribute("preload")).toBe("metadata");
-  expect(outside?.hasAttribute("autoplay")).toBe(true);
+  /** 属性の値を文書の順に返却する */
+  const valuesOf = (name: string): Array<string | null> =>
+    mediaIn(template.content).map((media) => media.getAttribute(name));
+  expect(valuesOf("preload")).toEqual(["none", "none", "none", "metadata"]);
+  expect(valuesOf("autoplay")).toEqual([null, null, null, ""]);
+  expect(valuesOf(PENDING_AUTOPLAY)).toEqual(["", null, null, null]);
+  expect(valuesOf("src")).toEqual(["a.mp4", "b.mp3", "c.mp4", "d.mp4"]);
+  expect(valuesOf("muted")).toEqual(["", null, null, null]);
+  expect(valuesOf("loop")).toEqual(["", null, null, null]);
+  expect(valuesOf("poster")).toEqual(["a.png", null, null, null]);
 });
 
 // 近い動画のみを読み込み、離れた動画と隠れた動画は開くまで読み込まない（正常系）
@@ -291,7 +301,7 @@ test("test_attach_media_loads_when_removed", async () => {
   // 準備
   const count = 64;
   const root = createRootFromHtml(
-    Array.from({ length: count }, (_, index) =>
+    Array.from({ length: count }, (...[, index]) =>
       figureHtml({ kind: index % 2 === 0 ? "video" : "audio", top: 0 }),
     ).join(""),
   );
@@ -331,7 +341,7 @@ test("test_attach_media_loads_when_removed", async () => {
     counts.push(released());
   }
   expect(counts).toEqual(
-    Array.from({ length: count }, (_, index) => index + 1),
+    Array.from({ length: count }, (...[, index]) => index + 1),
   );
   for (const item of media) {
     expect(item.getAttribute("preload")).toBe("none");
@@ -503,30 +513,11 @@ test("test_attach_media_loads_when_src_missing_and_returned", async () => {
 
 // 近づいた通知を受ける前に取り除いた動画の読み込みを始めず、入れ直すと読み込む（正常系）
 test("test_attach_media_loads_when_removed_before_notified", async () => {
-  // 準備: 通知を届ける直前に要素を取り除ける `IntersectionObserver` にする
+  // 準備
   const play = stubPlay();
-  const RealObserver = window.IntersectionObserver;
-  let beforeNotify: (() => void) | undefined;
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class extends RealObserver {
-      constructor(
-        callback: IntersectionObserverCallback,
-        options?: IntersectionObserverInit,
-      ) {
-        super((entries, observer) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            beforeNotify?.();
-          }
-          callback(entries, observer);
-        }, options);
-      }
-    },
-  );
   // 入れ直すのが、次の交差の計算の前の場合と後の場合
   for (const returnsAtOnce of [true, false]) {
     play.mockClear();
-    vi.resetModules();
     const root = createRootFromHtml(
       figureHtml({ attributes: `${PENDING_AUTOPLAY} muted` }),
     );
