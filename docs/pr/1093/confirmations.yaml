@@ -4,3 +4,8 @@ confirmations:
     decided_by: thumbs_up
     approver: shuhei1101
     thread: https://github.com/shuhei1101/mdmark/pull/1093#discussion_r5052357300
+  - topic: コピーが 2 回書き込まれる不具合の修正を、この作業の要件に加えてよいか
+    decision: 要件に加え、書き込みが 1 回であることを結合テストで確認する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1093#discussion_r5052718030
