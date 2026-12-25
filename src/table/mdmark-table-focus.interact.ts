@@ -2,6 +2,7 @@ import {
   captureContent,
   contentIn,
   type FocusContent,
+  focusFirst,
 } from "../shared/focus-target.interact.ts";
 import { nearestKeys } from "../shared/focus-target.logic.ts";
 import {
@@ -409,8 +410,7 @@ export const restoreTableFocus = ({
     return;
   }
   const target = targetOf({ wrapper, place, order });
-  target?.focus({ preventScroll: true });
-  if (target && document.activeElement === target) {
+  if (target && focusFirst([target])) {
     setStop({ wrapper, target });
     return;
   }

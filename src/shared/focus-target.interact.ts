@@ -121,6 +121,8 @@ export const focusFirst = (
   targets: Iterable<FocusableElement | null | undefined>,
 ): FocusableElement | undefined => {
   for (const target of targets) {
+    // WebKit は、挿入した直後の入力欄へレイアウトの計算の前にフォーカスを移すと、`preventScroll` でも次の描画でスクロールする
+    target?.getBoundingClientRect();
     target?.focus({ preventScroll: true });
     if (target && document.activeElement === target) {
       return target;

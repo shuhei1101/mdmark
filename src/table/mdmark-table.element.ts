@@ -199,6 +199,8 @@ export class MdmarkTableElement extends BaseElement {
   #pending = false;
   #detach: (() => void) | undefined;
   #edits = new Map<string, string>();
+  /** 代入されて、まだ描いていない行があるか（描く前に確定した編集の値を、代入された行に重ねない） */
+  #hasUndrawnRows = false;
   /** 代入されて、まだ表に当てていない表の状態 */
   #assignedState: MdmarkTableState | undefined;
   #editCaret: MdmarkTableEditCaret | undefined;
@@ -287,6 +289,7 @@ export class MdmarkTableElement extends BaseElement {
   set rows(value: MdmarkTableRow[] | undefined) {
     this.#rows = value;
     this.#edits.clear();
+    this.#hasUndrawnRows = true;
     this.scheduleRender();
   }
 
@@ -559,6 +562,7 @@ export class MdmarkTableElement extends BaseElement {
     this.#assignedState = undefined;
     this.#renderedPageSize = this.#pageSize;
     this.#structureChanged = false;
+    this.#hasUndrawnRows = false;
     this.#left = false;
     const spec = this.#spec();
     const options = withColumnsFeature({
@@ -681,6 +685,7 @@ export class MdmarkTableElement extends BaseElement {
     if (this.#isSuperseded()) {
       return;
     }
+    this.#hasUndrawnRows = false;
     cancelTableEdit({ wrapper });
     const record = captureTableFocus(wrapper);
     const template = document.createElement("template");
@@ -847,7 +852,7 @@ export class MdmarkTableElement extends BaseElement {
             cancelable: true,
           }),
         );
-        if (accepted) {
+        if (accepted && !this.#hasUndrawnRows) {
           this.#edits.set(
             editKey({ row: detail.key, column: detail.column }),
             detail.value,
