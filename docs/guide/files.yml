@@ -100,7 +100,7 @@ files:
     visibility: public
     category: 使用方法
     description: 配布物を読み込んだページで `mount` を呼び、要素の中に Markdown を描く手順を説明し、利用側のページで文書を描くときに参照する。
-    tags: [topic:セットアップ手順, topic:api, action:描画]
+    tags: [topic:セットアップ手順, topic:api, topic:改行, topic:見出し, action:描画]
   - path: 導入/バージョンを上げる.md
     id: guide-install-upgrade
     name: バージョンを上げる
