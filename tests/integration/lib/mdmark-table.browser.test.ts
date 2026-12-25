@@ -8045,11 +8045,14 @@ const checkInterruptedPresses = async (table: PressTable): Promise<void> => {
   }
 };
 
+/** 指を離す前に止めておく時間（ms）。慣性が付かない長さ */
+const FINGER_REST_MS = 200;
+
 /** 余白を指で動かしてスクロールしても編集を続け、続けたタップで確定することを確認する（指の動きは CDP で送信するため、Chromium のみ） */
 const checkTouchScroll = async (table: PressTable): Promise<void> => {
   const { element, log, save } = table;
   await table.reset();
-  element.scrollIntoView({ block: "start" });
+  save.scrollIntoView({ block: "center" });
   startOwnerEdit({ element, value: "変更後" });
   const top = window.scrollY;
   const x = window.innerWidth / 2;
@@ -8067,6 +8070,12 @@ const checkTouchScroll = async (table: PressTable): Promise<void> => {
       touchPoints: finger(from - distance),
     });
   }
+  // 指を止めてから離し、慣性のスクロールで `保存` が画面の外へ出ないようにする
+  await new Promise((resolve) => setTimeout(resolve, FINGER_REST_MS));
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: finger(from - 100),
+  });
   await session.send("Input.dispatchTouchEvent", {
     type: "touchEnd",
     touchPoints: [],
@@ -8075,7 +8084,7 @@ const checkTouchScroll = async (table: PressTable): Promise<void> => {
   await vi.waitFor(() => {
     expect(window.scrollY).toBeGreaterThan(top);
   });
-  // 指を離した後の慣性のスクロールが終わるまで待つ（続くタップが、スクロールを止める操作になるため）
+  // スクロールが終わるまで待つ（続くタップが、スクロールを止める操作になるため）
   await vi.waitFor(async () => {
     const before = window.scrollY;
     await nextFrames();
