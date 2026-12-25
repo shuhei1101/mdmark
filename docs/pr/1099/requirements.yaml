@@ -24,3 +24,4 @@ scope_out:
   - item: 操作できる部品のスライダー（`input[type="range"]`）のカーソル
     reason: 押して選ぶ要素ではなくドラッグで値を変える要素で、要望の対象に含まれない
     plan: none
+docs: []
