@@ -6,7 +6,14 @@ import {
   objectOf,
 } from "../../../src/shared/narrow.logic.ts";
 import { checked } from "../../checked.ts";
+import { unchecked } from "../../unchecked.ts";
 import { preloadParts } from "../part-modules.ts";
+import {
+  expectFocusAfter,
+  type FocusCase,
+  placeAfter,
+  selectIn,
+} from "./focus-check.ts";
 
 /** map の図のカスタム要素のプロパティ */
 type MapElement = HTMLElement & {
@@ -705,4 +712,175 @@ test(
     }
   },
   MERMAID_WAIT_MS + 20_000,
+);
+
+/** ノード `a`・`b` と、グループ `g1` の中の `c`。`a` から `b` への線が 2 本と、`b` から `c` への線が 1 本 */
+const FOCUS_SOURCE = `flowchart LR
+  a
+  b
+  subgraph g1 [中]
+    c
+  end
+  a --> b
+  a --> b
+  b --> c
+`;
+
+/** 結合テストの開発サーバーが配る mermaid のモジュール */
+const MERMAID_FIXTURE = "/fixtures/mermaid/focus/mermaid.esm.min.mjs";
+
+/** 配布物の公開関数 `setPartModuleLoader` */
+type LoaderModule = {
+  setPartModuleLoader: (options: {
+    name: "mermaid";
+    loader: () => Promise<Record<string, unknown>>;
+  }) => void;
+};
+
+// source・data の代入の前後で、ノード・線・グループ・図の枠の操作の要素のフォーカスを保つ（正常系（図のデータを代入し直してもフォーカスを保つ））
+test(
+  "test_normal_when_focus_kept_on_source_assigned_across_browsers",
+  async () => {
+    // 準備
+    await loadBuilt();
+    const element = place(
+      document.createElement("mdmark-map") satisfies MapElement,
+    );
+    const outside = placeAfter(element);
+    const clicks: string[] = [];
+    element.addEventListener("mdmark-node-click", (event) => {
+      clicks.push(event.detail.id);
+    });
+    const data = { version: 1, notes: { a: { text: "始めに実行する" } } };
+    Object.assign(element, { source: FOCUS_SOURCE, data });
+    await settled(element);
+    const at = selectIn(element);
+    const node = (id: string) =>
+      at(`[data-node="${id}"] .mdmark-diagram-node-hit`);
+    const wire = (id: string) =>
+      at(`.map-wire-hit[data-wire="${id}"] [tabindex]`);
+    const toggle = (id: string) =>
+      at(`.map-group[data-group="${id}"] .map-disclosure`);
+    const tool = (name: string) => at(`[data-tool="${name}"]`);
+    const viewport = at(".mdmark-diagram-viewport");
+    const check = (
+      focusCase: Omit<FocusCase, "assign" | "replaced"> & { spec?: object },
+    ): Promise<void> => {
+      const { spec = { source: FOCUS_SOURCE, data }, ...rest } = focusCase;
+      return expectFocusAfter({
+        ...rest,
+        assign: () => {
+          Object.assign(element, spec);
+        },
+        replaced: at("figure.mdmark-diagram"),
+      });
+    };
+    // 実行・検証: 同じ内容
+    for (const [label, target] of Object.entries({
+      説明のボタン: at('[data-node="a"] .mdmark-diagram-info'),
+      線: wire("a->b#2"),
+      開閉のボタン: toggle("g1"),
+      倍率のボタン: tool("fit"),
+      表示する枠: viewport,
+      リサイズハンドル: at(".mdmark-diagram-resize"),
+      ノード: node("b"),
+    })) {
+      await check({ label, from: target, to: target });
+    }
+    expect(clicks).toEqual([]);
+    await userEvent.keyboard("{Enter}");
+    expect(clicks).toEqual(["b"]);
+    clicks.length = 0;
+    // 実行・検証: 無くなったノード
+    await check({
+      label: "b を除く",
+      from: node("b"),
+      spec: {
+        source: "flowchart LR\n  a\n  subgraph g1 [中]\n    c\n  end\n",
+      },
+      to: node("c"),
+    });
+    await check({
+      label: "c を除く",
+      spec: { source: "flowchart LR\n  a\n" },
+      to: node("a"),
+    });
+    await check({
+      label: "ノードが無い",
+      spec: { source: "flowchart LR\n" },
+      to: viewport,
+    });
+    // 実行・検証: 無くなった線
+    await check({
+      label: "元に戻す",
+      from: () => outside,
+      to: () => outside,
+    });
+    await check({
+      label: "b --> c を除く",
+      from: wire("b->c"),
+      spec: { source: FOCUS_SOURCE.replace("  b --> c\n", "") },
+      to: wire("a->b#2"),
+    });
+    await check({
+      label: "線が無い",
+      spec: { source: FOCUS_SOURCE.replaceAll(/^.*-->.*\n/gm, "") },
+      to: viewport,
+    });
+    // 実行・検証: 閉じたグループの中のノードと、無くなったグループ
+    await check({
+      label: "g1 を閉じる",
+      from: node("c"),
+      spec: {
+        source: FOCUS_SOURCE,
+        data: { ...data, layout: { g1: { collapsed: true } } },
+      },
+      to: at('.map-closed-group[data-group="g1"] .map-group-title'),
+    });
+    await check({ label: "g1 を開く", from: () => outside, to: () => outside });
+    await check({
+      label: "g2 を残す",
+      from: toggle("g1"),
+      spec: {
+        source: "flowchart LR\n  a\n  subgraph g2 [外]\n    b\n  end\n",
+      },
+      to: toggle("g2"),
+    });
+    await check({
+      label: "グループが無い",
+      spec: { source: "flowchart LR\n  a\n" },
+      to: viewport,
+    });
+    // 実行・検証: パネルを開いた間のみ出るボタン
+    press(tool("more")());
+    await check({ label: "拡大", from: tool("in"), to: tool("more") });
+    // 実行・検証: mermaid で描く種類
+    const { setPartModuleLoader } = unchecked<LoaderModule>(await built);
+    setPartModuleLoader({
+      name: "mermaid",
+      loader: () => import(/* @vite-ignore */ MERMAID_FIXTURE),
+    });
+    const pie = {
+      source: 'pie\n  "設計" : 3\n  "実装" : 5\n',
+      data: undefined,
+      options: { unsupported: "mermaid" },
+    };
+    Object.assign(element, pie);
+    await vi.waitFor(
+      () => {
+        expect(
+          element.querySelector('figure[data-diagram="mermaid"]'),
+        ).not.toBeNull();
+      },
+      { timeout: MERMAID_WAIT_MS },
+    );
+    await check({
+      label: "mermaid の倍率のボタン",
+      from: tool("fit"),
+      spec: pie,
+      to: tool("fit"),
+    });
+    expect(clicks).toEqual([]);
+  },
+  MERMAID_WAIT_MS * 2,
 );

@@ -4,6 +4,7 @@ import { defineConfig } from "vitest/config";
 import manifest from "./package.json" with { type: "json" };
 import { clearGitLocalEnv } from "./tests/git-env.ts";
 import { fixturesPlugin } from "./tests/integration/fixtures-plugin.ts";
+import { pointerCommands } from "./tests/integration/pointer-commands.ts";
 
 /** Webview の部品（vscode/）とテストの道具（直下）が同じものを使用する依存 */
 const WEBVIEW_DEPENDENCIES = [
@@ -18,7 +19,12 @@ const WEBVIEW_DEPENDENCIES = [
   "class-variance-authority",
 ];
 
-/** 結合テストが同時に実行するファイルの数（CPU 数の半分。ほかの作業と重なってもメモリを使い切らない）。Vitest は同じ groupOrder のプロジェクトに同じ maxWorkers を求め、Node のプール（integration-node・integration-storybook）とブラウザのプール（integration-browser・integration-browser-touch・integration-browser-scrollbar・integration-browser-webkit）のそれぞれの上限にする */
+/** ブラウザで動作が違う処理を確かめるテストを持つ、カスタム要素の結合テスト */
+const ACROSS_BROWSERS_ELEMENT_TESTS = [
+  "tests/integration/lib/mdmark-*.browser.test.ts",
+];
+
+/** 結合テストが同時に実行するファイルの数（CPU 数の半分。ほかの作業と重なってもメモリを使い切らない）。Vitest は同じ groupOrder のプロジェクトに同じ maxWorkers を求め、Node のプール（integration-node・integration-storybook）とブラウザのプール（integration-browser・integration-browser-touch・integration-browser-scrollbar・integration-browser-webkit・integration-browser-tap）のそれぞれの上限にする */
 const INTEGRATION_MAX_WORKERS = Math.max(
   1,
   Math.floor(availableParallelism() / 2),
@@ -140,6 +146,7 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright(),
+            commands: pointerCommands,
             instances: [{ browser: "chromium" }],
           },
         },
@@ -190,16 +197,41 @@ export default defineConfig({
         plugins: [fixturesPlugin()],
         test: {
           name: "integration-browser-webkit",
-          include: ["tests/integration/lib/mount.browser.test.ts"],
+          include: [
+            "tests/integration/lib/mount.browser.test.ts",
+            ...ACROSS_BROWSERS_ELEMENT_TESTS,
+          ],
           globalSetup: ["tests/integration/global-setup.ts"],
-          setupFiles: ["tests/integration/webkit-setup.ts"],
+          setupFiles: ["tests/integration/across-browsers-setup.ts"],
           maxWorkers: INTEGRATION_MAX_WORKERS,
           sequence: { groupOrder: INTEGRATION_GROUP_ORDER },
           browser: {
             enabled: true,
             headless: true,
             provider: playwright(),
+            commands: pointerCommands,
             instances: [{ browser: "webkit" }],
+          },
+        },
+      },
+      {
+        // 表のセルの編集中の押下を、タップでも確かめる（`hasTouch` を受けたテストは、マウスの代わりにタップする）
+        server: { fs: { allow: [tmpdir(), "."] } },
+        plugins: [fixturesPlugin()],
+        test: {
+          name: "integration-browser-tap",
+          provide: { hasTouch: true },
+          include: ["tests/integration/lib/mdmark-table.browser.test.ts"],
+          globalSetup: ["tests/integration/global-setup.ts"],
+          setupFiles: ["tests/integration/across-browsers-setup.ts"],
+          maxWorkers: INTEGRATION_MAX_WORKERS,
+          sequence: { groupOrder: INTEGRATION_GROUP_ORDER },
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({ contextOptions: { hasTouch: true } }),
+            commands: pointerCommands,
+            instances: [{ browser: "chromium" }, { browser: "webkit" }],
           },
         },
       },

@@ -198,9 +198,15 @@ files:
   - path: integration/scrollbar-setup.ts
     description: スクロールバーを表示するブラウザの結合テストのプロジェクトで、幅を占めるスクロールバーが要るテストだけを動かす処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:スクロール]
-  - path: integration/webkit-setup.ts
-    description: WebKit の結合テストのプロジェクトで、ブラウザで動作が違う処理を確かめるテストのみを動かす処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
+  - path: integration/across-browsers-setup.ts
+    description: WebKit とタップの結合テストのプロジェクトで、ブラウザで動作が違う処理を確かめるテストのみを動かす処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ]
+  - path: integration/pointer-commands.ts
+    description: 結合テストの画面から呼ぶ、本物のマウスとタップを Playwright で送信する処理を受け持ち、Chromium と WebKit で送信する操作を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:イベント]
+  - path: integration/pointer.ts
+    description: 結合テストで、本物のマウスで要素を押す・離す処理と、プロジェクトごとにマウスとタップを切り替える処理を受け持ち、押下を確認する結合テストの準備を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:イベント]
   - path: integration/part-modules.ts
     description: ブラウザの結合テストが、描くときに読み込む部品のモジュール（map・view・comments）を準備で先に読み込む処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest]
@@ -479,6 +485,9 @@ files:
   - path: integration/lib/print-tables.ts
     description: 印刷の表の結合テストが使用する文書・紙の幅への切り替え・表が紙の幅に収まるかの確認を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:印刷, topic:テーブル, topic:フィクスチャ]
+  - path: integration/lib/focus-check.ts
+    description: カスタム要素の結合テストで、データの代入の前後のフォーカスとスクロールの位置を確認する処理を受け持ち、フォーカスを確認する結合テストの準備や確認方法を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:dom, topic:フォーカス]
   - path: integration/lib/resized-tables.ts
     description: 多数の表の大きさが同時に変わる場合の結合テストが使用する、表の状態の取得と比較・レイアウトの計算の回数の計測・再計算を失敗させる差し替えを受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:テーブル, topic:レイアウト, topic:幅, topic:フィクスチャ]
@@ -3411,6 +3420,9 @@ files:
     related:
       - to: src/compare/compare.interact.ts
         type: tests
+  - path: page-point.ts
+    description: ブラウザで実行するテストで、テストの画面の座標を、テストを実行するページの座標にする処理を受け持ち、本物のマウスや指の操作を送信する準備を変える際に参照する。
+    tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:dom]
   - path: checked.ts
     description: テストで受けた例外・サーバーのポート・配列の要素の数を、期待した型かを確認して返却する処理を受け持ち、テストの値の確認方法を変える際に参照する。
     tags: [tool:vitest, tool:typescript, topic:検査]

@@ -1,4 +1,10 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
+import {
+  expectFocusAfter,
+  type FocusCase,
+  placeAfter,
+  selectIn,
+} from "./focus-check.ts";
 
 /** グラフのカスタム要素のプロパティ */
 type GraphElement = HTMLElement & { definition?: unknown };
@@ -130,4 +136,93 @@ test("test_error_when_definition_invalid", async () => {
       "後ろの段落",
     );
   }
+});
+
+/** 系列を 2 つにした、折れ線のグラフの定義 */
+const twoSeriesDefinition = (count: number): Record<string, unknown> => ({
+  ...lineDefinition(count),
+  series: ["計画", "実績"].map((...[name, offset]) => ({
+    name,
+    points: Array.from({ length: count }, (...[, index]) => index + offset + 2),
+  })),
+});
+
+// definition の代入の前後で、図の枠の操作の要素とグラフの項目のフォーカスを保つ（正常系（定義を代入し直してもフォーカスを保つ））
+test("test_normal_when_focus_kept_on_definition_assigned_across_browsers", async () => {
+  // 準備
+  await loadBuilt();
+  const element = place<GraphElement>(document.createElement("mdmark-graph"));
+  const outside = placeAfter(element);
+  element.definition = twoSeriesDefinition(5);
+  await vi.waitFor(() => {
+    expect(element.querySelector("figure.mdmark-diagram")).not.toBeNull();
+  });
+  const at = selectIn(element);
+  const tool = (name: string) => at(`[data-tool="${name}"]`);
+  /** 系列のグラフの項目（`position` は `Array.prototype.at` の位置） */
+  const item =
+    ({ series, position }: { series: number; position: number }) =>
+    (): SVGElement => {
+      const found = [
+        ...element.querySelectorAll<SVGElement>(
+          `g[data-series="${String(series)}"] [data-tip-owner^="item:"]`,
+        ),
+      ].at(position);
+      if (!found) {
+        throw new Error("グラフの項目が無い");
+      }
+      return found;
+    };
+  const check = (
+    focusCase: Omit<FocusCase, "assign" | "replaced"> & {
+      definition?: unknown;
+    },
+  ): Promise<void> => {
+    const { definition = twoSeriesDefinition(5), ...rest } = focusCase;
+    return expectFocusAfter({
+      ...rest,
+      assign: () => {
+        element.definition = definition;
+      },
+      replaced: at("figure.mdmark-diagram"),
+    });
+  };
+  // 実行・検証: 同じ内容
+  for (const [label, target] of Object.entries({
+    倍率のボタン: tool("fit"),
+    パネルを開くボタン: tool("more"),
+    表示する枠: at(".mdmark-diagram-viewport"),
+    リサイズハンドル: at(".mdmark-diagram-resize"),
+    グラフの項目: item({ series: 1, position: 2 }),
+  })) {
+    await check({ label, from: target, to: target });
+  }
+  // 実行・検証: パネルを開いた間のみ出るボタン
+  const press = (name: string): void => {
+    tool(name)().dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  };
+  press("more");
+  await check({ label: "拡大", from: tool("in"), to: tool("more") });
+  expect(tool("more")().getAttribute("aria-expanded")).toBe("false");
+  // 実行・検証: 全画面のモーダル
+  press("more");
+  press("fullscreen");
+  expect(document.querySelector("dialog[open]")).not.toBeNull();
+  await check({ label: "全画面", to: tool("more") });
+  expect(document.querySelector("dialog")).toBeNull();
+  // 実行・検証: 減った項目と系列
+  await check({
+    label: "項目を減らす",
+    from: item({ series: 2, position: -1 }),
+    definition: twoSeriesDefinition(4),
+    to: item({ series: 2, position: 3 }),
+  });
+  await check({
+    label: "系列を減らす",
+    from: item({ series: 2, position: 1 }),
+    definition: lineDefinition(4),
+    to: item({ series: 1, position: 1 }),
+  });
+  // 実行・検証: 要素の外
+  await check({ label: "要素の外", from: () => outside, to: () => outside });
 });

@@ -1,5 +1,5 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
-import { cdp, page, userEvent } from "vitest/browser";
+import { cdp, page, server, userEvent } from "vitest/browser";
 import type {
   MdmarkTableCellEditDetail,
   MdmarkTableColumn,
@@ -10,7 +10,15 @@ import type {
 } from "../../../src/index.ts";
 import { defined, isRecord } from "../../../src/shared/narrow.logic.ts";
 import { checked, itemsOf } from "../../checked.ts";
+import { toPagePoint } from "../../page-point.ts";
 import { unchecked } from "../../unchecked.ts";
+import {
+  hasTouch,
+  holdMouse,
+  moveMouseTo,
+  pressCenter,
+  releaseMouse,
+} from "../pointer.ts";
 import { scrollbarWidth } from "../scrollbar.ts";
 import {
   dataRows,
@@ -7619,3 +7627,486 @@ test("test_normal_when_rows_assigned_with_columns", async () => {
     expectActive({ target: homeOf({ table, rowKey: "R2" }), label });
   }
 });
+
+/** 届いた順の記録（`edit` はセルの編集、`row` は行の押下、`state` は表の状態の変化、`click` はボタンとリンク） */
+type PressLog = string[];
+
+/** 編集中の押下を確認する表 */
+type PressTable = FocusTable & {
+  log: PressLog;
+  save: HTMLButtonElement;
+  /** 今の行のデータ */
+  data: () => MdmarkTableRow[];
+  /** セルの編集の受け取りの中で呼ぶ処理を差し替える */
+  setOnEdit: (run: (next: MdmarkTableRow[]) => void) => void;
+  /** 行のデータを始めの内容に戻し、記録を空にする */
+  reset: () => Promise<void>;
+  /** 列の定義（呼ぶたびに同じ内容の新しい値を作る） */
+  redrawSpec: () => object;
+};
+
+/** 4 通りの表と、それぞれの後ろの `保存` のボタンを配置し、届いたイベントを記録する */
+const placePressTables = async (): Promise<PressTable[]> => {
+  const logs = new Map<string, PressLog>();
+  const tables = await placeFocusTables({
+    data: shortRows(),
+    createRender: () => {
+      const log: PressLog = [];
+      logs.set(String(logs.size), log);
+      return ({ row }) => {
+        const button = buttonOf("確認");
+        const link = document.createElement("a");
+        link.href = "#detail";
+        link.textContent = "詳細";
+        for (const target of [button, link]) {
+          target.addEventListener("click", (event) => {
+            event.preventDefault();
+            log.push(`click ${row.key}`);
+          });
+        }
+        const group = document.createElement("span");
+        group.append(button, " ", link);
+        return group;
+      };
+    },
+  });
+  return tables.map((...[table, index]) => {
+    const { element } = table;
+    const log = defined(logs.get(String(index)));
+    const save = placeButton({ element, place: "after" });
+    save.textContent = "保存";
+    save.addEventListener("click", () => {
+      log.push("click 保存");
+    });
+    let data = shortRows();
+    let onEdit: (next: MdmarkTableRow[]) => void = () => {};
+    element.addEventListener("mdmark-cell-edit", ({ detail }) => {
+      log.push(`edit ${detail.key} ${detail.value}`);
+      data = withOwner({ data, key: detail.key, value: detail.value });
+      onEdit(data);
+    });
+    element.addEventListener("mdmark-row-click", ({ detail }) => {
+      log.push(`row ${detail.key}`);
+    });
+    element.addEventListener("mdmark-table-state", () => {
+      log.push("state");
+    });
+    return {
+      ...table,
+      log,
+      save,
+      data: () => data,
+      setOnEdit: (run) => {
+        onEdit = run;
+      },
+      reset: async () => {
+        data = shortRows();
+        await assign({ element, spec: rowsSpec({ table, data }) });
+        log.length = 0;
+      },
+    };
+  });
+};
+
+/** 値を確定する受け取りの中で代入するもの */
+const PRESS_ASSIGNS = ["rows", "columns", "none"] as const;
+
+/** 編集中に押す要素。`logged` は、セルの編集の後に届く記録 */
+type PressTarget = {
+  name: string;
+  find: (table: PressTable) => HTMLElement;
+  logged: (table: PressTable) => string[];
+  /** 押した要素か、対応する要素がフォーカスを持つか */
+  keepsFocus: boolean;
+};
+
+/** 行の確認のボタンか詳細のリンク */
+const pressAction = ({
+  rowKey,
+  position,
+}: {
+  rowKey: string;
+  position: number;
+}): PressTarget => ({
+  name: `${rowKey} の${position === 0 ? "ボタン" : "リンク"}`,
+  find: ({ element }) => defined(actionsOf({ element, rowKey })[position]),
+  logged: () => [`click ${rowKey}`],
+  keepsFocus: true,
+});
+
+const PRESS_TARGETS: PressTarget[] = [
+  ...["R1", "R2", "R3"].map((rowKey) => pressAction({ rowKey, position: 0 })),
+  pressAction({ rowKey: "R3", position: 1 }),
+  {
+    name: "保存",
+    find: ({ save }) => save,
+    logged: () => ["click 保存"],
+    keepsFocus: true,
+  },
+  {
+    name: "R4 の担当",
+    find: ({ element }) =>
+      cellOf({ element, rowKey: "R4", columnKey: "owner" }),
+    logged: () => [],
+    keepsFocus: false,
+  },
+  {
+    name: "R4 のタイトル",
+    find: ({ element }) =>
+      cellOf({ element, rowKey: "R4", columnKey: "title" }),
+    logged: ({ isPressable }) => (isPressable ? ["row R4"] : []),
+    keepsFocus: false,
+  },
+  {
+    name: "更新日の見出し",
+    find: ({ element }) =>
+      find({
+        type: HTMLButtonElement,
+        root: headOf({ element, key: "updated" }),
+        selector: ".mdmark-sort",
+      }),
+    logged: () => ["state"],
+    keepsFocus: true,
+  },
+];
+
+/** 担当のセルの入力欄（無ければ `null`） */
+const ownerInput = ({
+  element,
+  rowKey,
+}: {
+  element: Element;
+  rowKey: string;
+}): HTMLInputElement | null =>
+  cellOf({ element, rowKey, columnKey: "owner" }).querySelector("input");
+
+/** 押した操作の処理と、待った後の描画を終えるまで待つ */
+const settlePress = (): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, 20));
+
+/** `R2` の担当の編集を始め、`value` があれば入力する */
+const startOwnerEdit = ({
+  element,
+  value,
+}: {
+  element: Element;
+  value: string | undefined;
+}): void => {
+  cellOf({ element, rowKey: "R2", columnKey: "owner" }).click();
+  const input = defined(ownerInput({ element, rowKey: "R2" }));
+  if (value !== undefined) {
+    input.value = value;
+  }
+};
+
+/** `R2` の担当を編集してから 1 つの要素を押し、記録・フォーカス・セルの表示を確認する */
+const checkPress = async ({
+  table,
+  target,
+  assigned,
+  value,
+}: {
+  table: PressTable;
+  target: PressTarget;
+  assigned: (typeof PRESS_ASSIGNS)[number];
+  value: string | undefined;
+}): Promise<void> => {
+  const { element, log } = table;
+  const label = `${table.label}・${target.name}・${assigned}・${value === undefined ? "変えない" : "変える"}`;
+  // 準備
+  table.setOnEdit((data) => {
+    if (assigned !== "none") {
+      Object.assign(element, {
+        ...rowsSpec({ table, data }),
+        ...(assigned === "columns" ? table.redrawSpec() : {}),
+      });
+    }
+  });
+  await table.reset();
+  const sorted = headOf({ element, key: "updated" }).ariaSort;
+  startOwnerEdit({ element, value });
+  // 実行
+  await pressCenter(target.find(table));
+  await settlePress();
+  // 検証
+  expect(log, label).toEqual([
+    ...(value === undefined ? [] : [`edit R2 ${value}`]),
+    ...target.logged(table),
+  ]);
+  expect(ownerInput({ element, rowKey: "R2" }), label).toBeNull();
+  expect(
+    cellOf({ element, rowKey: "R2", columnKey: "owner" }).textContent,
+    label,
+  ).toBe(value ?? "鈴木");
+  if (target.keepsFocus) {
+    expectActive({ target: target.find(table), label });
+  }
+  if (target.name === "更新日の見出し") {
+    expect(headOf({ element, key: "updated" }).ariaSort, label).not.toBe(
+      sorted,
+    );
+  }
+  if (target.name === "R4 の担当") {
+    // 実行: 続けて、押したセルの値を変えて確定する
+    const input = defined(ownerInput({ element, rowKey: "R4" }));
+    expectActive({ target: input, label });
+    expect(input.value, label).toBe("田中");
+    log.length = 0;
+    input.value = "続けた値";
+    await userEvent.keyboard("{Enter}");
+    await settlePress();
+    // 検証
+    expect(log, label).toEqual(["edit R4 続けた値"]);
+  }
+};
+
+/** 編集中の押下の確認の上限（ms）。192 通りの押下を、1 通り 0.1 秒の実測の 5 倍まで待つ */
+const PRESS_TIMEOUT_MS = 96_000;
+
+// 編集中にほかの要素を押すと、編集を送信してから、押した操作を 1 回で実行する（正常系（セルの編集中にほかの要素を押す））
+test(
+  "test_normal_when_element_pressed_during_cell_edit_across_browsers",
+  async () => {
+    await withFocusViewport(async () => {
+      // 準備
+      const tables = await placePressTables();
+      for (const table of tables) {
+        table.element.scrollIntoView({ block: "start" });
+        await nextFrames();
+        for (const assigned of PRESS_ASSIGNS) {
+          for (const target of PRESS_TARGETS) {
+            // 実行・検証
+            await checkPress({ table, target, assigned, value: "変更後" });
+            await checkPress({ table, target, assigned, value: undefined });
+          }
+        }
+      }
+      // 準備: 別の表のセルを押す
+      const [first, second] = tables;
+      const from = defined(first);
+      const to = defined(second);
+      for (const table of [from, to]) {
+        table.setOnEdit((data) => {
+          Object.assign(table.element, rowsSpec({ table, data }));
+        });
+        await table.reset();
+      }
+      from.element.scrollIntoView({ block: "start" });
+      await nextFrames();
+      startOwnerEdit({ element: from.element, value: "変更後" });
+      // 実行
+      await pressCenter(
+        cellOf({ element: to.element, rowKey: "R4", columnKey: "owner" }),
+      );
+      await settlePress();
+      // 検証
+      expect(from.log).toEqual(["edit R2 変更後"]);
+      expect(to.log).toEqual([]);
+      expectActive({
+        target: defined(ownerInput({ element: to.element, rowKey: "R4" })),
+        label: "別の表",
+      });
+      // 準備: 押したセルの行が無くなる
+      await userEvent.keyboard("{Escape}");
+      await from.reset();
+      from.setOnEdit((data) => {
+        const rest = data.filter(({ key }) => key !== "R4");
+        Object.assign(from.element, rowsSpec({ table: from, data: rest }));
+      });
+      startOwnerEdit({ element: from.element, value: "変更後" });
+      const { errors, stop } = recordErrors();
+      // 実行
+      await pressCenter(
+        cellOf({ element: from.element, rowKey: "R4", columnKey: "owner" }),
+      );
+      await settlePress();
+      stop();
+      // 検証
+      expect(errors).toEqual([]);
+      expect(from.log).toEqual(["edit R2 変更後"]);
+      expect(from.element.querySelector("tbody input")).toBeNull();
+      expect(shownKeys(from.element)).not.toContain("R4");
+    });
+  },
+  PRESS_TIMEOUT_MS,
+);
+
+/** 押している間に発生して、押下を終えるイベント */
+const PRESS_INTERRUPTIONS: Record<string, () => Event> = {
+  blur: () => new FocusEvent("blur"),
+  contextmenu: () => new MouseEvent("contextmenu", { bubbles: true }),
+  keydown: () => new KeyboardEvent("keydown", { key: "a", bubbles: true }),
+  mousedown: () => new MouseEvent("mousedown", { bubbles: true }),
+};
+
+/** 押している間に代入する、`R2` の担当が `代入した値` の行 */
+const assignedRows = (): MdmarkTableRow[] =>
+  withOwner({ data: shortRows(), key: "R2", value: "代入した値" });
+
+/** `R2` の担当の表示 */
+const ownerText = (element: Element): string =>
+  cellOf({ element, rowKey: "R2", columnKey: "owner" }).textContent;
+
+/** 編集中の値と入力欄が残り、編集を送信していないことを確認する */
+const expectEditing = ({ element, log, label }: PressTable): void => {
+  expect(ownerInput({ element, rowKey: "R2" })?.value, label).toBe("変更後");
+  expect(log, label).toEqual([]);
+};
+
+/** `click` にならないマウスの押下を確認する */
+const checkReleasedPresses = async (table: PressTable): Promise<void> => {
+  const { element, log, save, label } = table;
+  const edited = "edit R2 変更後";
+  const start = async (): Promise<void> => {
+    await table.reset();
+    startOwnerEdit({ element, value: "変更後" });
+  };
+  // 実行・検証: 外で離す
+  await start();
+  await holdMouse({ target: save });
+  await settlePress();
+  expectEditing(table);
+  await moveMouseTo(headOf({ element, key: "title" }));
+  await releaseMouse();
+  await settlePress();
+  expect(log, label).toEqual([edited]);
+  // 実行・検証: 押している間に代入する
+  await start();
+  await holdMouse({ target: save });
+  await assign({ element, spec: rowsSpec({ table, data: assignedRows() }) });
+  expectEditing(table);
+  await releaseMouse();
+  await settlePress();
+  expect(log, label).toEqual([edited, "click 保存"]);
+  expect(ownerText(element), label).toBe("代入した値");
+  // 実行・検証: リンクをドラッグする
+  await start();
+  await holdMouse({
+    target: defined(actionsOf({ element, rowKey: "R3" })[1]),
+  });
+  await moveMouseTo(save);
+  await releaseMouse();
+  await vi.waitFor(() => {
+    expect(log, label).toEqual([edited]);
+  });
+  // 実行・検証: 副ボタン
+  await start();
+  await holdMouse({ target: save, button: "right" });
+  expect(log, label).toEqual([edited]);
+  await releaseMouse("right");
+  await settlePress();
+  expect(log, label).toEqual([edited]);
+};
+
+/** 離したことが届く前に終わる押下を確認する */
+const checkInterruptedPresses = async (table: PressTable): Promise<void> => {
+  const { element, log, save, label } = table;
+  const edited = "edit R2 変更後";
+  for (const [name, createEvent] of Object.entries(PRESS_INTERRUPTIONS)) {
+    // 準備
+    await table.reset();
+    startOwnerEdit({ element, value: "変更後" });
+    await holdMouse({ target: save });
+    await assign({ element, spec: rowsSpec({ table, data: assignedRows() }) });
+    expectEditing(table);
+    // 実行
+    (name === "blur" ? window : save).dispatchEvent(createEvent());
+    // 検証
+    expect(log, `${label}・${name}`).toEqual([edited]);
+    await settlePress();
+    expect(ownerText(element), `${label}・${name}`).toBe("代入した値");
+    await moveMouseTo(headOf({ element, key: "title" }));
+    await releaseMouse();
+    await settlePress();
+    expect(log, `${label}・${name}`).toEqual([edited]);
+  }
+  for (const isAssigned of [false, true]) {
+    // 準備
+    await table.reset();
+    startOwnerEdit({ element, value: "変更後" });
+    await holdMouse({ target: save });
+    if (isAssigned) {
+      await assign({
+        element,
+        spec: rowsSpec({ table, data: assignedRows() }),
+      });
+    }
+    // 実行: ページから取り除く
+    element.remove();
+    // 検証
+    expect(log, label).toEqual([edited]);
+    await releaseMouse();
+    save.before(element);
+    await settlePress();
+    expect(ownerText(element), label).toBe(
+      isAssigned ? "代入した値" : "変更後",
+    );
+    expect(log.filter((entry) => entry === edited)).toHaveLength(1);
+  }
+};
+
+/** 余白を指で動かしてスクロールしても編集を続け、続けたタップで確定することを確認する（指の動きは CDP で送信するため、Chromium のみ） */
+const checkTouchScroll = async (table: PressTable): Promise<void> => {
+  const { element, log, save } = table;
+  await table.reset();
+  element.scrollIntoView({ block: "start" });
+  startOwnerEdit({ element, value: "変更後" });
+  const top = window.scrollY;
+  const x = window.innerWidth / 2;
+  const from = window.innerHeight - 50;
+  const finger = (y: number) => [{ ...toPagePoint({ x, y }), id: 0 }];
+  // 実行
+  const session = cdp();
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: finger(from),
+  });
+  for (const distance of [20, 40, 60, 80, 100]) {
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: finger(from - distance),
+    });
+  }
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  // 検証
+  await vi.waitFor(() => {
+    expect(window.scrollY).toBeGreaterThan(top);
+  });
+  await settlePress();
+  expectEditing(table);
+  expect(document.activeElement).toBe(ownerInput({ element, rowKey: "R2" }));
+  // 実行
+  await pressCenter(save);
+  await settlePress();
+  // 検証
+  expect(log).toEqual(["edit R2 変更後", "click 保存"]);
+};
+
+// 押下が click にならないときは、フォーカスが外れていれば 1 回だけ確定し、残っていれば編集を続ける（正常系（セルの編集中の押下が click にならない））
+test(
+  "test_normal_when_press_ends_without_click_across_browsers",
+  async () => {
+    await withFocusViewport(async () => {
+      // 準備
+      const tables = await placePressTables();
+      const spacer = document.createElement("div");
+      spacer.style.height = "3000px";
+      document.body.append(spacer);
+      placed.push(spacer);
+      for (const table of tables) {
+        table.element.scrollIntoView({ block: "start" });
+        await nextFrames();
+        // 実行・検証
+        await checkReleasedPresses(table);
+        await checkInterruptedPresses(table);
+      }
+      if (hasTouch() && server.browser === "chromium") {
+        await checkTouchScroll(defined(tables.at(-1)));
+      }
+    });
+  },
+  PRESS_TIMEOUT_MS,
+);
