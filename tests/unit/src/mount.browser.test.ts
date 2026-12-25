@@ -1538,6 +1538,70 @@ test("test_mount_when_side_by_side_media", async () => {
   expect(await countCopies(after)).toBe(1);
 });
 
+// 設定でオフの機能を本文のマーカーでオンにした場合も、左右に並べる差分の中で操作できる（正常系）
+test("test_mount_when_side_by_side_feature_marker", async () => {
+  // 準備
+  addStyles();
+  await widenViewport();
+  const played: HTMLMediaElement[] = [];
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    played.push(this);
+    return Promise.resolve();
+  });
+  const el = createElement();
+  el.style.width = "1280px";
+  const contentOf = (word: string): string =>
+    `<!-- features: {"media": true} -->\n\n${word}の段落\n\n${MEDIA_MARKDOWN}`;
+  const contents: Record<string, string> = {
+    r1: contentOf("前"),
+    r2: contentOf("後"),
+  };
+  // 実行
+  await mountTracked({
+    el,
+    opts: {
+      markdown: contentOf("後"),
+      config: { features: { media: false } },
+      docId: "guide",
+      diffMode: "side-by-side",
+      diffControls: false,
+      diffSource: {
+        revisions: () =>
+          Promise.resolve([
+            { id: "r2", at: "2026-10-19T07:40:00Z" },
+            { id: "r1", at: "2026-10-18T00:12:00Z" },
+          ]),
+        content: ({ revisionId }) =>
+          Promise.resolve(contents[revisionId] ?? ""),
+      },
+    },
+  });
+  // 検証: 前の列と後の列の動画が、読み込みと再生を始める
+  /** 前の列と後の列の、自動再生の動画 */
+  const videosOf = () => [
+    ...el.querySelectorAll<HTMLVideoElement>(
+      '.mdmark-diff-pair-col video[src="auto.mp4"]',
+    ),
+  ];
+  await vi.waitFor(() => {
+    expect(videosOf()).toHaveLength(2);
+    expect(new Set(played)).toEqual(new Set(videosOf()));
+  });
+  expect(played).toHaveLength(2);
+  for (const video of videosOf()) {
+    expect(video.getAttribute("preload")).toBe("metadata");
+    expect(video.hasAttribute("autoplay")).toBe(true);
+  }
+  // 実行・検証: 後の列の再生のボタンを押す
+  const after = el.querySelectorAll(".mdmark-diff-pair-col")[1];
+  if (after === undefined) {
+    throw new Error("後の列が無い");
+  }
+  expect(await countMediaDialogs(after)).toBe(1);
+});
+
 // どの描き方でも、離れた動画の読み込みを遅らせる（正常系）
 test("test_mount_when_media_deferred", async () => {
   // 準備

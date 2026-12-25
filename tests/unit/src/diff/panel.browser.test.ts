@@ -1,5 +1,8 @@
 import { afterEach, expect, test, vi } from "vitest";
-import type { DiffHtmlRenderer } from "../../../../src/diff/panel.ts";
+import type {
+  DiffHtmlRenderer,
+  DiffMarkdownRenderer,
+} from "../../../../src/diff/panel.ts";
 import type { DiffRevision, DiffSource } from "../../../../src/diff/source.ts";
 import {
   createRoot as createDocumentRoot,
@@ -589,6 +592,12 @@ const fakeRenderMarkdown = (markdown: string): string =>
     )
     .join("");
 
+/** `fakeRenderMarkdown` で描き、操作を付けない関数の組 */
+const fakeMarkdownRenderer: DiffMarkdownRenderer = {
+  render: (markdown) => ({ html: fakeRenderMarkdown(markdown), features: {} }),
+  attach: () => () => {},
+};
+
 // controls が false なら、ボタンと選択を配置せずに配置した時点で差分を描く（正常系）
 test("test_attach_diff_when_controls_hidden", async () => {
   // 準備
@@ -601,7 +610,7 @@ test("test_attach_diff_when_controls_hidden", async () => {
     source,
     docId: "guide",
     renderHtml: (html) => ({ html, attach: () => () => {} }),
-    renderMarkdown: fakeRenderMarkdown,
+    markdownRenderer: fakeMarkdownRenderer,
     controls: false,
   });
   detaches.push(detach);
@@ -631,7 +640,7 @@ test("test_attach_diff_when_side_by_side", async () => {
     source,
     docId: "guide",
     renderHtml: (html) => ({ html, attach: () => () => {} }),
-    renderMarkdown: fakeRenderMarkdown,
+    markdownRenderer: fakeMarkdownRenderer,
     controls: false,
     layout: "side-by-side",
   });
@@ -694,17 +703,20 @@ test("test_attach_diff_when_side_by_side_media", async () => {
       root,
       source,
       docId: "guide",
-      renderHtml: (html) => ({
-        html,
-        attach: (layout) => {
+      renderHtml: (html) => ({ html, attach: () => () => {} }),
+      markdownRenderer: {
+        render: (markdown) => ({
+          html: renderMarkdown(markdown),
+          features: { media: true },
+        }),
+        attach: ({ root: layout }) => {
           attached.push({
             name: layout.className,
             separate: layout.hasAttribute("data-mdmark-separate-range"),
           });
           return () => {};
         },
-      }),
-      renderMarkdown,
+      },
       controls: false,
       layout: "side-by-side",
     }),
@@ -726,4 +738,52 @@ test("test_attach_diff_when_side_by_side_media", async () => {
     { name: "mdmark-diff-pair", separate: true },
     { name: "mdmark-diff-pair-stacked", separate: true },
   ]);
+});
+
+// 並べた 2 つの本文のどちらかでオンの機能で、操作を付ける（正常系）
+test("test_attach_diff_when_side_by_side_features_differ", async () => {
+  // 準備
+  const root = createRoot();
+  const featuresOf: Record<string, Record<string, boolean>> = {
+    前: { media: true, tabs: false, code: false },
+    後: { media: false, tabs: false, code: true },
+  };
+  const source = createSource({
+    override: {
+      content: ({ revisionId }) =>
+        Promise.resolve(revisionId === "r2" ? "後" : "前"),
+    },
+    revisions: REVISIONS.slice(1),
+  });
+  const attached: { name: string; features: Record<string, boolean> }[] = [];
+  const { attachDiff } = await loadPanel();
+  // 実行
+  detaches.push(
+    attachDiff({
+      root,
+      source,
+      docId: "guide",
+      renderHtml: (html) => ({ html, attach: () => () => {} }),
+      markdownRenderer: {
+        render: (markdown) => ({
+          html: fakeRenderMarkdown(markdown),
+          features: featuresOf[markdown] ?? {},
+        }),
+        attach: ({ root: layout, features }) => {
+          attached.push({ name: layout.className, features });
+          return () => {};
+        },
+      },
+      controls: false,
+      layout: "side-by-side",
+    }),
+  );
+  // 検証
+  const features = { media: true, tabs: false, code: true };
+  await vi.waitFor(() => {
+    expect(attached).toEqual([
+      { name: "mdmark-diff-pair", features },
+      { name: "mdmark-diff-pair-stacked", features },
+    ]);
+  });
 });
