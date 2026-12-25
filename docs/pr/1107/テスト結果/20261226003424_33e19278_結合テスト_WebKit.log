@@ -1,0 +1,164 @@
+# 追加した結合テストと、行を代入し直す既存の結合テストの WebKit での実行（33e19278。src と tests は HEAD と同じ）
+# integration-browser-webkit のプロジェクトの対象を mdmark-table.browser.test.ts に変えた一時の設定（コミットしていない）で実行した
+$ npx vitest run --config {一時の設定} --project integration-browser-webkit -t 'test_normal_when_(rows_assigned|cell_content_focus|focused_row|rows_replaced)' --reporter=verbose
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-keep-focus-on-rows-assign
+
+12:34:11 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lLwJE8/dist/index.js
+94 |  `);return t.at(-1)===""&&t.pop(),t},yC=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+95 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+96 |  ...=="function",PG=e=>typeof e=="function",NG;var FG=e=>import(e),XC=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+97 |  ${n}
+98 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lLwJE8/dist/index.js
+12:34:11 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lLwJE8/dist/index.js
+94 |  `);return t.at(-1)===""&&t.pop(),t},yC=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+95 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+96 |  ...3066\u3044\u307E\u3059\u3002</p></div>',VG;var GG=e=>import(e),JG=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+97 |  ${n}
+98 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lLwJE8/dist/index.js
+12:34:11 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lLwJE8/dist/index.js
+97 |  ${n}
+98 |  });
+99 |  ...l});m&&d.push(m)}return i8(d)};var l8="1.59.0",eA=e=>import(e),tA=e=>fetch(e,{method:"HEAD"}),$d=e=>`https://cdn.j...
+   |                                                                 ^
+100|  `):t.textContent.replace(/\n$/,"")},lh=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=ul({...
+101|  `)return;let E=document.createElement("span");return E.className="mdmark-code-break",T.replaceWith(E),E.append(T),E})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lLwJE8/dist/index.js
+12:34:11 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lLwJE8/dist/index.js
+107 |  `," ")),segmenter:n,engine:r}),a=AA(e),l=AA(t),d=f=>EA({list:e,item:o[f],number:a+f}),c=f=>EA({list:t,item:s[f],numbe...
+108 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+109 |  ...erse())C()}};var ZY="data-mdmark-drawn",Zh;var QY=e=>import(e),w0=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+110 |  `)[0]?.trim()??"",wX=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+111 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lLwJE8/dist/index.js
+12:34:11 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lLwJE8/dist/index.js
+107 |  `," ")),segmenter:n,engine:r}),a=AA(e),l=AA(t),d=f=>EA({list:e,item:o[f],number:a+f}),c=f=>EA({list:t,item:s[f],numbe...
+108 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+109 |  ...].every(n=>typeof t[n]=="function"),v0=new Map,oX=e=>import(e),C0=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+110 |  `)[0]?.trim()??"",wX=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+111 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lLwJE8/dist/index.js
+12:34:11 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lLwJE8/dist/index.js
+107 |  `," ")),segmenter:n,engine:r}),a=AA(e),l=AA(t),d=f=>EA({list:e,item:o[f],number:a+f}),c=f=>EA({list:t,item:s[f],numbe...
+108 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+109 |  ...-theme-light",R0;var $0=Promise.resolve(),rb=0,cX=e=>import(e),ob=e=>Y(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+110 |  `)[0]?.trim()??"",wX=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bod...
+111 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lLwJE8/dist/index.js
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_row_clicked
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_cell_edited
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_row_added
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_cell_content_replaced
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_error_when_data_invalid
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_sort_order_specified
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_error_when_sort_order_invalid
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_row_options_given
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_row_focused
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_row_added_with_key
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_state_restored
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_array_values_given
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_input_cells_rendered
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_columns_hidden_by_width
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_column_sort_disabled
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_cells_aligned_top
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_row_add_skips_columns
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_edit_caret_pointer
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_key_messages_given
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_array_column_rendered
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_state_pinned_overrides_column
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_state_hidden_overrides_column
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_shown_columns_kept
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_table_settings_kept
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_table_settings_not_added
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_row_add_follows_shown_columns
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_paged
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_page_restored
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_row_on_other_page_focused
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_pager_narrow
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_error_when_page_size_invalid
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_rows_processed_by_app
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_total_decreased
+ ✓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_rows_replaced_during_filtering 1637ms
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_app_filter_returns_no_rows
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_error_when_total_invalid
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_error_when_app_spec_incomplete
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_app_page_restored_beyond_last
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_many_columns_table_printed
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_resized_table_width_restored
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_many_elements_rendered
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_many_element_states_restored
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_other_elements_changed_while_rendering
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_error_when_some_elements_fail
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_error_when_some_elements_fail
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_table_menu_clear_of_heads
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_closed_table_opened
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_rows_not_pressable
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_cell_edited_in_unpressable_rows
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_focus_cell_hidden_in_unpressable_rows
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_unpressable_row_revealed
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_unpressable_focus_clear_of_sticky
+ ✓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_rows_replaced_in_unpressable_rows 100ms
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_pressable_focus_clear_of_sticky (page, 800 px)
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_pressable_focus_clear_of_sticky (scroller, 800 px)
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_pressable_focus_clear_of_sticky (page, 400 px)
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_pressable_focus_clear_of_sticky (scroller, 400 px)
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_many_elements_resized
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_error_when_some_elements_resize_fails
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_filled
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_filled_focus_clear_of_sticky (行を押せる: true)
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_filled_focus_clear_of_sticky (行を押せる: false)
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_filled_table_printed
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_filled_table_at_boundary_widths_with_scrollbar
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_filled_add_input_opened
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_filled_rows_switched (element)
+ ↓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_filled_rows_switched (app)
+ ✓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_rows_assigned_on_cell_edit 1179ms
+ ✓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_cell_content_focus_kept 1186ms
+ ✓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_focused_row_disappears 2065ms
+ ✓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_rows_assigned_during_table_operation 185ms
+ ✓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_rows_assigned_during_table_operation 181ms
+ ✓ |integration-browser-webkit (webkit)| tests/integration/lib/mdmark-table.browser.test.ts > test_normal_when_rows_assigned_with_columns 1335ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed | 66 skipped (74)
+   Start at  00:34:04
+   Duration  15.03s (tests 98%, worker 1%)
+
