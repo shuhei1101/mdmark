@@ -433,7 +433,7 @@ flows:
     summary: '`items` の代入の前後で、カード・カードの中のボタン・切り替えのボタン・表形式の行のフォーカスを保ち、項目が無くなれば次・前の項目へ移す'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じページに、`<mdmark-view>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-item-click` を配列に記録する
+        description: 正常系と同じページに、`<mdmark-view>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-item-click` を配列に記録する。`html` の `overflow-anchor` を `none` にし、要素の高さの変化に合わせてブラウザがスクロールの位置を調整しないようにする
       - name: 列名と項目
         description: '`タイトル`・`状態`・`担当` の 3 列と 5 件（キーは `T1`〜`T5`）。`T1`〜`T4` の状態は `未着手`、`T5` は `完了`。`renderCard` は、`button` の `完了にする`・`削除` を返却する。`group` は `状態`、`order` は `未着手`・`完了`、`filter` は `{ "担当": "select" }`'
       - name: Mock

@@ -259,7 +259,7 @@ flows:
     summary: '`comments` の代入の前後でマーカーのフォーカスを保ち、コメントが無くなれば次・前のコメントのマーカーへ移す'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ配布物を読み込み、`導入の手順を整える。設定を確認する。` の `p` と、アプリの `button` を中に持つ `<mdmark-comments>` を 1 つと、その後ろに `button` を 1 つ持つページ。`editable`・`removable` は `true`
+        description: 正常系と同じ配布物を読み込み、`導入の手順を整える。設定を確認する。` の `p` と、アプリの `button` を中に持つ `<mdmark-comments>` を 1 つと、その後ろに `button` を 1 つ持つページ。`editable`・`removable` は `true`。`html` の `overflow-anchor` を `none` にし、要素の高さの変化に合わせてブラウザがスクロールの位置を調整しないようにする
       - name: コメントのデータ
         description: '本文に出る順に、`c-1`（`quote`: `導入`）・`c-2`（`手順`）・`c-3`（`設定`）の 3 件'
       - name: Mock

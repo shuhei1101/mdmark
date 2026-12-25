@@ -136,7 +136,7 @@ functions:
       2. `place` が無ければ終える。`control` で、`element` がページにあるか（作り直されていない）、`document.activeElement` が表の中にあれば（`replaceTableRows` が、作り直した絞り込みの候補かドロワーへ既に移している）、フォーカスを移さずに終える
       3. 候補の行を、`nearestKeys` に `place` の行のキー・`order`・`shownRows` のキーを指定した結果と、その後ろに加えた表示している先頭の行にする
       4. 次の表で移動先を決める。編集できるセルは `focusableCellsOf` で 1 回のみ取得して行ごとにまとめ、候補の行を順に調べて見つかった時点で終える（行の数の 2 乗の処理にしない）。行を押せるかは、今の表の行で判定する（`features` の代入で変わるため）
-      5. 移動先が無いか、`focus` を呼んだ後も `document.activeElement` が移動先でなければ（隠れている要素など）、`focusTableScroller` で `.mdmark-table-scroll` へ移す。移動先が行かセルなら、それを `tabindex="0"` にする
+      5. 移動先を `focusFirst` に指定する。移動先が無いか、フォーカスを受けなければ（隠れている要素など）、`focusTableScroller` で `.mdmark-table-scroll` へ移す。移動先が行かセルなら、それを `tabindex="0"` にする
 
       | `kind` | 移動先 |
       | --- | --- |
@@ -196,6 +196,7 @@ functions:
       - MOD-793-2#functions[setFocusRow]
       - MOD-472-228#functions[columnKeyAt]
       - MOD-1111-1#functions[contentIn]
+      - MOD-1111-1#functions[focusFirst]
     refs:
       - to: IF-793-1
         item: constraints[行の代入と描き直しの後のフォーカス]

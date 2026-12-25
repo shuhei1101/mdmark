@@ -66,7 +66,7 @@ flows:
     summary: '`definition` の代入の前後で、図の枠の操作の要素のフォーカスを保つ'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じページに、`<mdmark-graph>` を 1 つと、その後ろに `button` を 1 つ持つ
+        description: 正常系と同じページに、`<mdmark-graph>` を 1 つと、その後ろに `button` を 1 つ持つ。`html` の `overflow-anchor` を `none` にし、要素の高さの変化に合わせてブラウザがスクロールの位置を調整しないようにする
       - name: グラフの定義
         description: 正常系と同じ定義に系列を加えて 2 つにした定義と、そこから項目を 1 つ減らした定義・系列を 1 つに減らした定義
       - name: Mock

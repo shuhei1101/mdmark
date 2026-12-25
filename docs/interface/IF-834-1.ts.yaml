@@ -231,7 +231,7 @@ flows:
     summary: '`comments` の代入の前後で、行のボタンのフォーカスを保ち、行が無くなれば次・前の行の同じ種類のボタンへ移す'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じページに、`<mdmark-comment-list>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-comment-delete` を受けて、その `id` を除いた `comments` を代入する
+        description: 正常系と同じページに、`<mdmark-comment-list>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-comment-delete` を受けて、その `id` を除いた `comments` を代入する。`html` の `overflow-anchor` を `none` にし、要素の高さの変化に合わせてブラウザがスクロールの位置を調整しないようにする
       - name: コメントと操作
         description: 正常系と同じ 3 件（`c-1`・`c-2` が導入の手順、`c-3` が設定）と `actions`。`renderRowFooter` は、`button`（文字 `箇所を解除`）を返却する
       - name: Mock

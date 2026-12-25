@@ -137,7 +137,7 @@ functions:
     kind: 関数
     scope: internal
     summary: '候補の順に `focus({ preventScroll: true })` を呼び、フォーカスを持った最初の要素を返却する'
-    description: 隠れている要素と `disabled` の要素はフォーカスを受けないため、次の候補へ進む。表示しているかの判定は行わない
+    description: 隠れている要素と `disabled` の要素はフォーカスを受けないため、次の候補へ進む。表示しているかの判定は行わない。`focus` の前に `getBoundingClientRect` を呼び、レイアウトを計算させる（WebKit は、挿入した直後の入力欄へ計算の前にフォーカスを移すと、`preventScroll` でも次の描画でその要素までスクロールする）
     args:
       - name: targets
         type: Iterable<FocusableElement | null | undefined>

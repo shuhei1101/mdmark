@@ -64,7 +64,7 @@ flows:
     summary: '`mdmark-param-change` を受けて `definition` を代入し直しても、スライダーのフォーカスを保ち、矢印キーの操作を続けられる'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じページに、`<mdmark-param-graph>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-param-change` を受けて `detail` を配列に記録し、`knob.value` を `detail.value` にした `definition` を代入する
+        description: 正常系と同じページに、`<mdmark-param-graph>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-param-change` を受けて `detail` を配列に記録し、`knob.value` を `detail.value` にした `definition` を代入する。`html` の `overflow-anchor` を `none` にし、要素の高さの変化に合わせてブラウザがスクロールの位置を調整しないようにする
       - name: 操作できる部品の定義
         description: 正常系と同じ
       - name: Mock

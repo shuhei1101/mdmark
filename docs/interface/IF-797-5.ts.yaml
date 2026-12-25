@@ -184,7 +184,7 @@ flows:
     summary: '`source` の代入の前後で、ノード・線・図の枠の操作の要素のフォーカスを保ち、無くなれば次・前のノードか線へ移す'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じページに、`<mdmark-map>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-node-click` を配列に記録する
+        description: 正常系と同じページに、`<mdmark-map>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-node-click` を配列に記録する。`html` の `overflow-anchor` を `none` にし、要素の高さの変化に合わせてブラウザがスクロールの位置を調整しないようにする
       - name: 図のデータ
         description: ノード `a`・`b`・`c` をこの順に持ち、線 `a --> b` を 2 本と `b --> c` を 1 本持つ `flowchart LR`。`c` はグループ `g1` の中に配置する。`a` に説明を付けた補足を指定する
       - name: Mock
