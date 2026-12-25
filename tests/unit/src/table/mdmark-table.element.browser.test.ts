@@ -619,6 +619,164 @@ test("test_render_now_when_add_input_skipped", async () => {
   ]);
 });
 
+/** 指定した列に `hidden: true` を加えた 4 列の列の定義 */
+const columnsWithHidden = (hidden: string[]) =>
+  columns().map((column) => ({
+    ...column,
+    ...(hidden.includes(column.key) ? { hidden: true } : {}),
+  }));
+
+/** 表示している列のキー（今の並び） */
+const shownColumns = (element: HTMLElement): string[] =>
+  [...element.querySelectorAll<HTMLTableCellElement>("thead th")]
+    .filter((head) => !head.hidden)
+    .map((head) => head.dataset["columnKey"] ?? "");
+
+/** テーブル設定の目のアイコンで、列の表示を切り替える */
+const toggleColumn = ({
+  element,
+  title,
+}: {
+  element: HTMLElement;
+  title: string;
+}): void => {
+  const eye = [
+    ...element.querySelectorAll<HTMLButtonElement>(
+      ".mdmark-table-settings-eye",
+    ),
+  ].find((button) =>
+    button.getAttribute("aria-label")?.startsWith(`「${title}」`),
+  );
+  if (!eye) {
+    throw new Error(`${title} の目のアイコンがありません`);
+  }
+  eye.click();
+};
+
+/** 読み取った表の状態の、隠した列とピン止めの列 */
+const columnState = (
+  element: StatefulTable,
+): { hidden: unknown; pinned: unknown } => ({
+  hidden: recordAt({ value: element.state, path: [] })["hidden"],
+  pinned: recordAt({ value: element.state, path: [] })["pinned"],
+});
+
+// 代入した state の hidden を列の定義の hidden より優先する（正常系）
+test("test_render_now_when_state_hidden_assigned", async () => {
+  // 準備
+  await loadElement();
+  const element: StatefulTable = createTable();
+  const details: unknown[] = [];
+  element.addEventListener("mdmark-table-state", (event) => {
+    details.push((event as CustomEvent).detail);
+  });
+  element.columns = columnsWithHidden(["owner", "updated"]);
+  element.rows = rows();
+  await flush();
+  // 実行
+  const results = [];
+  for (const state of [{ hidden: ["owner"] }, {}, { hidden: [] }]) {
+    element.state = state;
+    await flush();
+    results.push({
+      shown: shownColumns(element),
+      hidden: columnState(element).hidden,
+    });
+  }
+  const eventsByAssign = details.length;
+  toggleColumn({ element, title: "状態" });
+  // 検証
+  expect(results).toEqual([
+    { shown: ["title", "state", "updated"], hidden: ["owner"] },
+    { shown: ["title", "state"], hidden: ["owner", "updated"] },
+    { shown: ["title", "state", "owner", "updated"], hidden: [] },
+  ]);
+  expect(eventsByAssign).toBe(0);
+  expect(details).toHaveLength(1);
+  expect(recordAt({ value: details[0], path: [] })["hidden"]).toEqual([
+    "state",
+  ]);
+});
+
+// 描き直しで列の表示を保ち、加わった列のみ列の定義に従う（正常系）
+test("test_render_now_when_columns_added", async () => {
+  // 準備
+  await loadElement();
+  const element: StatefulTable = createTable();
+  element.columns = columnsWithHidden(["updated"]);
+  element.rows = rows();
+  await flush();
+  toggleColumn({ element, title: "更新日" });
+  toggleColumn({ element, title: "担当" });
+  // 実行: 行のデータの代入し直し
+  element.rows = rows();
+  await flush();
+  const afterRows = columnState(element).hidden;
+  // 実行: 列の定義の代入し直し
+  element.columns = [
+    ...columnsWithHidden(["state", "updated"]),
+    { key: "priority", title: "優先度", hidden: true },
+    { key: "due", title: "期限", pinned: true },
+  ];
+  await flush();
+  // 検証
+  expect(afterRows).toEqual(["owner"]);
+  expect(columnState(element).hidden).toEqual(["owner", "priority"]);
+  expect(columnState(element).pinned).toContain("due");
+  expect(shownColumns(element)).toEqual(["title", "state", "updated", "due"]);
+});
+
+// 表を描いた後の誤った columns は、例外を投げずに通知ブロックにする（異常系）
+test("test_render_now_when_columns_invalid_after_render", async () => {
+  // 準備
+  await loadElement();
+  const element = createTable();
+  element.columns = columns();
+  element.rows = rows();
+  await flush();
+  const { errors, stop } = recordErrors();
+  // 実行
+  const notices: string[] = [];
+  for (const invalid of ["title", [...columns(), null]]) {
+    element.columns = invalid;
+    await flush();
+    notices.push(element.querySelector(".mdmark-notice")?.innerHTML ?? "");
+    element.columns = columns();
+    await flush();
+  }
+  stop();
+  // 検証
+  expect(notices).toHaveLength(2);
+  for (const notice of notices) {
+    expect(notice).toContain("この表を表示できません");
+  }
+  expect(errors).toEqual([]);
+  expect(element.querySelector("table")).not.toBeNull();
+  expect(element.querySelector(".mdmark-notice")).toBeNull();
+});
+
+// 入力行の欄は、開いた時点で隠していない列になる（正常系）
+test("test_render_now_when_add_input_follows_hidden", async () => {
+  // 準備
+  await loadElement();
+  const element = createKeyedTable(() => null);
+  element.columns = columnsWithHidden(["updated"]).map((column) =>
+    column.key === "state" ? { ...column, hideMaxWidth: 2000 } : column,
+  );
+  await flush();
+  toggleColumn({ element, title: "更新日" });
+  toggleColumn({ element, title: "担当" });
+  // 実行
+  element.querySelector<HTMLButtonElement>(".mdmark-table-add-button")?.click();
+  // 検証
+  const labels = [
+    ...element.querySelectorAll<HTMLInputElement>(
+      ".mdmark-table-add-input input.mdmark-table-add-value",
+    ),
+  ].map((input) => input.closest("label")?.textContent.trim() ?? "");
+  expect(labels).toEqual(["タイトル", "状態", "更新日"]);
+});
+
 // validateKey の例外では確定せず console.error に出す（異常系）
 test("test_render_now_when_validate_key_throws", async () => {
   // 準備
