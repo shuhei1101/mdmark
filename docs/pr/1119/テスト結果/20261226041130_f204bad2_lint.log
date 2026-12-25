@@ -1,0 +1,113 @@
+テスト実行方法（TP-472-1）の lint 層の全件を、検査ごとに分けて同時に実行した。commit: f204bad2
+
+==== 1 ====
+$ npm run lint
+
+> lint
+> biome check .
+
+tests/unit/src/map/band.browser.test.ts:51:15 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    49 │           step === undefined
+    50 │             ? undefined
+  > 51 │             : steps.findIndex((item) => item === step),
+       │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    52 │         ),
+    53 │       onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     49  49 │             step === undefined
+     50  50 │               ? undefined
+     51     │ - ············:·steps.findIndex((item)·=>·item·===·step),
+         51 │ + ············:·steps.indexOf(step),
+     52  52 │           ),
+     53  53 │         onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1151 files in 1994ms. No fixes applied.
+Found 1 info.
+exit 0
+
+==== 2 ====
+$ npm run lint:eslint
+
+> lint:eslint
+> node scripts/eslint.ts
+
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 323 packages, and audited 324 packages in 36s
+
+138 packages are looking for funding
+  run `npm fund` for details
+
+10 vulnerabilities (9 moderate, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+exit 0
+
+==== 3 ====
+$ npm run typecheck
+
+> typecheck
+> tsc --noEmit
+
+exit 0
+
+==== 4 ====
+$ npm --prefix vscode run typecheck
+
+> mdmark-vscode@0.4.3 typecheck
+> tsc --noEmit
+
+exit 0
+
+==== 5 ====
+$ npm run lint:py
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+Using CPython 3.14.3
+Creating virtual environment at: .venv
+Installed 5 packages in 291ms
+All checks passed!
+141 files already formatted
+exit 0
+
+==== 6 ====
+$ npm run typecheck:py
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+exit 0
+
+==== 7 ====
+$ actionlint
+exit 0
+
+==== 8 ====
+$ uses: の実在の検査（gh api）
+ok actions/cache@v4
+ok actions/checkout@v4
+ok actions/setup-node@v4
+ok actions/upload-artifact@v4
+exit 0
+
+==== 9 ====
+$ design_docs validate
+設計書の検証: 違反なし
+exit 0
