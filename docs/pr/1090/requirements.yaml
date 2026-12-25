@@ -32,6 +32,8 @@ use_cases:
 docs:
   - page: docs/guide/API.mark.md
     new: false
-    change: 設計書の変更後に npm run docs:reference で再生成し、差分があれば取り込む
-    status: todo
+    change: 設計書の変更後に npm run docs:reference で再生成し、差分が無いことを確認した
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T01:17:25.396941+00:00'
 scope_out: []
