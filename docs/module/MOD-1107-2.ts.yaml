@@ -9,7 +9,7 @@ data_models:
     usecase: 表をカスタム要素で描く
     role: 値
     summary: 表の中でフォーカスを持つ要素の場所。`kind` で判別する union
-    description: '`row` は `{ kind, row }`、`cell` は `{ kind, row, column }`、`content` は `{ kind, row, column, element, items, index }`、`control` は `{ kind, element, selector, column? }`'
+    description: '`row` は `{ kind, row }`、`cell` は `{ kind, row, column }`、`content` は `{ kind, row, column, content }`、`control` は `{ kind, element, selector, column? }`'
     properties:
       - name: kind
         type: '"row" | "cell" | "content" | "control"'
@@ -22,16 +22,13 @@ data_models:
         description: 列のキー。`cell`・`content` と、見出しと絞り込みのドロワーの `control` が持つ
       - name: element
         type: HTMLElement
-        description: フォーカスを持つ要素。`content`・`control` が持つ
-      - name: items
-        type: FocusItem[]
-        description: '`content` のセルの中の、フォーカスできる要素の並び'
-      - name: index
-        type: number
-        description: '`items` のうち `element` の位置'
+        description: フォーカスを持つ要素。`control` が持つ
       - name: selector
         type: string
         description: '`control` が描き直された後に、同じ役割の要素か、閉じたものを開くボタンを探すセレクター'
+      - name: content
+        type: FocusContent
+        description: 本文のセルの中の要素の場所。`content` が持つ
   - name: TableFocusRecord
     title: フォーカスの記録
     container: src/table/mdmark-table-focus.interact.ts
@@ -67,9 +64,8 @@ functions:
     process: |-
       1. `keyedRows` のうち `hidden` を持たない行の `data-key` を `order` にする。`tabindex="0"` の押せる行か、`focusableCellsOf` のうち `tabindex="0"` のセルの行と列のキーを `stop` にする
       2. `focusTargetIn(wrapper)` が要素を返却しなければ、`place` を `undefined` にする
-      3. 要素が押せる行そのものなら `row`、本文の行の編集できるセルそのものなら `cell`、本文のセルの中の要素なら `content` にする。`content` は、セルの中のフォーカスできる要素（`a[href]`・`button`・`input`・`select`・`textarea`・`summary`・`[contenteditable]`・`[tabindex]` のうち、`:disabled` でなく `tabIndex` が 0 以上の要素）のタグ名と名前を `items` にする
+      3. 要素が押せる行そのものなら `row`、本文の行の編集できるセルそのものなら `cell`、本文のセルの中の要素なら `content` にする。`content` は、セルを範囲にした `captureContent` の返却値を記録する
       4. それ以外は `control` にし、次の表で `selector` と `column` を決める
-      5. 名前は、`aria-labelledby` が指す要素の文字、`aria-label`、中の文字と `img` の `alt`、`title` の順に、前後の空白を除いて空でない最初の値にする
 
       | 要素のある場所 | `selector` | `column` |
       | --- | --- | --- |
@@ -86,7 +82,7 @@ functions:
         summary: 行・編集できるセル・セルの中の要素を見分けて記録する
         condition: 担当が編集できる列で、操作の列に `aria-label` が `編集` のボタンと、`alt` が `削除` の `img` のみのボタンを持つ表。行を押せる表の `R2` の行、行を押せない表の `R2` の担当のセル、`R2` の 2 つ目のボタンの順にフォーカスを移して呼ぶ。`R4` の行は `hidden`、`R5` の行は `is-page-hidden` にする
         mock: なし（ブラウザ）
-        expected: '`place` が、行は `kind` が `row` で `R2`、セルは `cell` で `R2` と `owner`、ボタンは `content` で `items` の名前が `編集`・`削除`、`index` が `1`。`order` は `R1`・`R2`・`R3`・`R5`'
+        expected: '`place` が、行は `kind` が `row` で `R2`、セルは `cell` で `R2` と `owner`、ボタンは `content` で、`content.items` の名前が `編集`・`削除`、`index` が `1`。`order` は `R1`・`R2`・`R3`・`R5`'
       - name: test_capture_table_focus_when_control
         case: 正常
         summary: 本文の外の要素を、描き直した後に探せるセレクターと列のキーで記録する
@@ -105,6 +101,7 @@ functions:
       - MOD-472-228#functions[columnKeyAt]
       - MOD-793-2#functions[keyedRows]
       - MOD-793-2#functions[isPressable]
+      - MOD-1111-1#functions[captureContent]
     refs:
       - to: IF-793-1
         item: constraints[セルの中の対応する要素]
@@ -144,7 +141,7 @@ functions:
       | `kind` | 移動先 |
       | --- | --- |
       | `row`・`cell` | 行を押せる表では最初の候補の行。行を押せない表では、候補の行を順に調べて最初に見つかった同じ列の編集できるセル、無ければ表示している最初の編集できるセル |
-      | `content` | 最初の候補の行の同じ列のセルに `element` があれば `element`、無ければ `matchingItemIndex` の位置の要素。どちらも無ければ、行を押せる表ではその行、行を押せない表では同じ列の編集できるセル、その行の最初の編集できるセルの順 |
+      | `content` | 最初の候補の行の同じ列のセルの中の `contentIn` の要素。無ければ、行を押せる表ではその行、行を押せない表では同じ列の編集できるセル、その行の最初の編集できるセルの順 |
       | `control` | `column` があればその列の見出しの中、無ければ表の中の `selector` の要素 |
     unit_tests:
       - name: test_restore_table_focus_when_row_or_cell
@@ -191,7 +188,6 @@ functions:
         expected: 記録と復元のそれぞれの回数が、10 行と 500 行で同じ。500 行では、(a) は `R500`、(b) は `R1` の担当のセルがフォーカスを持つ
     callees:
       - MOD-1107-1#functions[nearestKeys]
-      - MOD-1107-1#functions[matchingItemIndex]
       - MOD-1074-1#functions[focusableCellsOf]
       - MOD-1074-1#functions[setFocusCell]
       - MOD-472-228#functions[focusTableScroller]
@@ -199,6 +195,7 @@ functions:
       - MOD-793-2#functions[isPressable]
       - MOD-793-2#functions[setFocusRow]
       - MOD-472-228#functions[columnKeyAt]
+      - MOD-1111-1#functions[contentIn]
     refs:
       - to: IF-793-1
         item: constraints[行の代入と描き直しの後のフォーカス]
@@ -211,7 +208,6 @@ notes:
     | `mdmark-table-focus.interact.ts` | フォーカス・戻す・記録・focus・capture・restore | `mdmark-table-cells.interact.ts`・`mdmark-table.interact.ts` | 別に新規作成する。候補は行を押せない表のセルと、行とセルの操作を受け持つ。フォーカスの復元は、行・セル・セルの中の要素・見出しの全てを対象にする |
     | `captureTableFocus`・`restoreTableFocus` | フォーカス・戻す・capture・restore | `captureCellFocus`（`mdmark-table-cells.interact.ts`）・`focusedRowIn`・`focusReplacedRow`（`table.interact.ts` の内部の関数） | 別に新規作成し、候補の 3 つを削除する。候補は行か編集できるセルの一方のみを対象にし、同じ行が無い場合の移動先が新規の決まりと異なる |
     | `TableFocusRecord`・`TableFocusPlace` | 記録・場所・record・place | `TableState`（`table.interact.ts`） | 別に新規作成する。候補はアプリに公開する状態の元で、フォーカスを持たない |
-    | セルの中のフォーカスできる要素の一覧と名前の取得（内部の関数） | フォーカスできる・focusable・名前・aria-label・accessible | `INTERACTIVE`（`mdmark-table.interact.ts` の内部の定数） | 別に新規作成する。候補は押しても行の押下にしない要素のセレクターで、`label` を含み、`tabindex` を持つ要素を含まない |
 tags:
   - name: topic:表
     main: true

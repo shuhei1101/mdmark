@@ -1,0 +1,136 @@
+visibility: internal
+title: ライブラリ本体 / 図 / diagram-focus.interact.ts
+lead: 図の枠・グラフの項目・操作できる部品のスライダーのフォーカスの場所を、カスタム要素が描き直す前に記録し、後に対応する要素へ戻す処理を受け持ち、図の中のフォーカスの移動先を変える際に参照する。
+data_models:
+  - name: DiagramFocusRecord
+    title: 図の中のフォーカスの記録
+    container: src/diagram/diagram-focus.interact.ts
+    usecase: 部品をカスタム要素で描く
+    role: 値
+    summary: 図の中でフォーカスを持つ要素の場所。`kind` で判別する union
+    description: '`item` は `{ kind, series, item }`、`control` は `{ kind, selector }`'
+    properties:
+      - name: kind
+        type: '"item" | "control"'
+        description: '`item` はグラフの項目、`control` は図の枠とスライダーの要素'
+      - name: series
+        type: number
+        description: 項目を持つ系列の番号（`data-series`）。`item` が持つ
+      - name: item
+        type: number
+        description: 同じ系列の項目の中の順番（0 始まり）。`item` が持つ
+      - name: selector
+        type: string
+        description: 描き直した後に同じ役割の要素を探すセレクター。`control` が持つ
+functions:
+  - name: captureDiagramFocus
+    title: 図の中のフォーカスの場所を記録する
+    container: src/diagram/diagram-focus.interact.ts
+    kind: 関数
+    scope: internal
+    summary: グラフの項目か、図の枠とスライダーの要素のうち、フォーカスを持つ要素の場所を記録する
+    args:
+      - name: root
+        type: HTMLElement
+        required: true
+        description: カスタム要素。全画面のモーダルを開いている間は、モーダルを中に含む
+    returns:
+      type: DiagramFocusRecord | undefined
+      description: 記録。要素の中の要素がフォーカスを持たなければ `undefined`
+    process: |-
+      図の枠の操作を解除する前に呼ぶ（解除すると全画面のモーダルが閉じ、フォーカスが移るため）。`focusedElementIn(root)` の要素を、次の表の上から順に判定する。
+
+      | 要素のある場所 | 記録 |
+      | --- | --- |
+      | 全画面のモーダル（`dialog`）の中 | `selector` が全画面のボタン（`[data-tool="fullscreen"]`） |
+      | グラフの項目（`[data-tip-owner^="item:"]`） | `series` は最も近い `[data-series]` の番号、`item` は同じ番号の項目を文書の順に並べた中の順番 |
+      | スライダー | `.mdmark-param input[type="range"]` |
+      | 値のコピーのボタン・JSON | `.mdmark-param-copy` |
+      | リサイズハンドル | `.mdmark-diagram-resize` |
+      | 図のパネルのボタン | `[data-tool="{名前}"]` |
+      | 書き出しのパネル | `[data-tool="export"]` |
+      | それ以外 | `.mdmark-diagram-viewport` |
+    callees:
+      - MOD-1111-1#functions[focusedElementIn]
+    unit_tests:
+      - name: test_capture_diagram_focus_when_item
+        case: 正常
+        summary: グラフの項目を、系列の番号と項目の順番で記録する
+        condition: 2 系列・3 点の折れ線グラフと、3 項目の円グラフを `attachDiagrams` で付け、それぞれ 2 つ目の系列の最後の項目にフォーカスして呼ぶ
+        mock: なし（ブラウザ）
+        expected: 折れ線は `series` が `2`・`item` が `2`、円は `series` が `2`・`item` が `0`
+      - name: test_capture_diagram_focus_when_control
+        case: 正常
+        summary: 図の枠とスライダーの要素を、描き直した後に探せるセレクターで記録する
+        condition: 操作できる部品で、スライダー・値のコピーのボタン・リサイズハンドル・倍率のボタン・表示する枠・全画面のモーダルの閉じるボタンの順にフォーカスを移して呼ぶ。続けて、要素の外のボタンへ移して呼ぶ
+        mock: なし（ブラウザ）
+        expected: 順に、スライダー・コピーのボタン・リサイズハンドル・倍率のボタン・表示する枠・全画面のボタンを指すセレクター。外のボタンでは `undefined`
+    refs:
+      - to: IF-797-3
+        item: constraints[描き直しの後のフォーカス]
+        type: requires
+        when: 関数 `captureDiagramFocus` を変える際に、インターフェース定義『グラフをカスタム要素で描く』の制約「描き直しの後のフォーカス」の要素の分け方を守っているかを確認する。
+  - name: restoreDiagramFocus
+    title: 図の中の対応する要素へフォーカスを戻す
+    container: src/diagram/diagram-focus.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 記録に対応する項目か要素、パネルを開くボタン、図を表示する枠の順に、フォーカスを受ける最初の要素へ移す
+    args:
+      - name: params
+        type: '{ root: HTMLElement; record: DiagramFocusRecord }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
+        type: HTMLElement
+        required: true
+        description: 描き直した後のカスタム要素
+      - name: params.record
+        type: DiagramFocusRecord
+        required: true
+        description: '`captureDiagramFocus` の返却値'
+    returns:
+      type: void
+      description: '-'
+    side_effects: フォーカスを移す。スクロールの位置と図の位置は変えない
+    process: |-
+      1. `item` は、系列の番号の候補を `nearestKeys` で並べる（`before` は記録した番号と今の番号を合わせた小さい順、`after` は今の番号）。候補の系列ごとに、同じ順番の項目、無ければその系列の最後の項目を候補にする
+      2. `control` は、`selector` の要素を候補にする。図のパネルのボタンなら、パネルを開くボタン（`[data-tool="more"]`）を次の候補にする（パネルを閉じている間は、開いた間のみ出るボタンが隠れてフォーカスを受けない）
+      3. 図を表示する枠を最後の候補にして、`focusFirst` を呼ぶ
+    callees:
+      - MOD-1107-1#functions[nearestKeys]
+      - MOD-1111-1#functions[focusFirst]
+    unit_tests:
+      - name: test_restore_diagram_focus_when_item
+        case: 正常
+        summary: 同じ項目、系列の最後の項目、後の系列、前の系列、表示する枠の順に戻す
+        condition: 3 系列・3 点の折れ線グラフの 2 系列目の 3 点目を記録し、(a) 同じ定義、(b) 2 点に減らした定義、(c) 2 系列目に項目の無い図、(d) 1 系列のみの定義、(e) 項目の無い図に描き直して呼ぶ
+        mock: なし（ブラウザ）
+        expected: (a) 2 系列目の 3 点目、(b) 2 系列目の 2 点目、(c) 3 系列目の 3 点目、(d) 1 系列目の 3 点目、(e) 図を表示する枠がフォーカスを持つ
+      - name: test_restore_diagram_focus_when_control
+        case: 正常
+        summary: 同じ役割の要素へ戻し、隠れたボタンはパネルを開くボタンへ移す
+        condition: リサイズハンドル・倍率のボタン・パネルを開いた間のみ出る拡大のボタン・全画面のボタンの記録で、描き直した図に呼ぶ。続けて、リサイズハンドルを持たない図に、リサイズハンドルの記録で呼ぶ
+        mock: なし（ブラウザ）
+        expected: 順に、リサイズハンドル・倍率のボタン・パネルを開くボタン・パネルを開くボタン・図を表示する枠がフォーカスを持つ
+    refs:
+      - to: IF-797-3
+        item: constraints[描き直しの後のフォーカス]
+        type: requires
+        when: 関数 `restoreDiagramFocus` を変える際に、インターフェース定義『グラフをカスタム要素で描く』の制約「描き直しの後のフォーカス」の移動先を守っているかを確認する。
+      - to: IF-797-4
+        item: constraints[描き直しの後のフォーカス]
+        type: requires
+        when: 関数 `restoreDiagramFocus` を変える際に、インターフェース定義『操作できる部品をカスタム要素で描く』の制約「描き直しの後のフォーカス」の移動先を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `captureDiagramFocus`・`restoreDiagramFocus` | 図・フォーカス・戻す・capture・restore | `openDiagramDialog`（`diagram.interact.ts`）・`captureTableFocus`（`mdmark-table-focus.interact.ts`） | 別に新規作成する。候補は、モーダルを閉じた後に開いたボタンへ戻す処理と、表の行とセルの場所の記録で、描き直した図の対応する要素を特定しない |
+tags:
+  - name: topic:図
+    main: true
+  - name: topic:フォーカス
+  - name: topic:dom
+  - name: action:操作
+id: MOD-1111-2

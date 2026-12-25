@@ -27,7 +27,7 @@ notes:
     ├── mdmark-table.interact.ts   # `<mdmark-table>` の行の押下・行のフォーカス・セルの編集・行の追加・セルの中身の差し替え
     ├── mdmark-table-cells.interact.ts  # 行を押せない `<mdmark-table>` の編集できるセルのフォーカス・矢印キーの移動先・画面に出すスクロール
     ├── mdmark-table-focus.interact.ts  # `<mdmark-table>` の行の代入と描き直しの前後のフォーカスの記録と復元
-    ├── mdmark-table-focus.logic.ts     # フォーカスを戻す行の順と、セルの中の対応する要素の判定（DOM を使用しない）
+    ├── mdmark-table-press.interact.ts  # `<mdmark-table>` のセルの編集中に入力欄の外を押した場合の、確定の時点と描画の待ち
     ├── mdmark-table.logic.ts      # `<mdmark-table>` の指定の確認と表の部品の引数への変換（DOM を使用しない）
     ├── table-cells.logic.ts       # 表の `^^`・`<<` のセルの結合の計画（トークンを使用しない）
     ├── table-tree.logic.ts        # キーのパスの分け方・階層の行の計画・YAML の見本の行のパス・階層の絞り込み（render と操作が使用する。DOM もトークンも使用しない）

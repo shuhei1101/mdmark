@@ -172,7 +172,7 @@ classes:
       - name: disconnectedCallback
         title: ページから取り除かれた
         kind: メソッド
-        summary: '`structureChanged` と `left` を `true` にし、`detach` を呼んで `document` の受け取りと `ResizeObserver` を解除する。要素の中身とプロパティは残す'
+        summary: '`structureChanged` と `left` を `true` にし、`detach` を呼んで `document` の受け取りと `ResizeObserver` を解除する。押した操作の確定を待っている編集は、`detach` が確定し、取り除いた要素から `mdmark-cell-edit` を送信する。要素の中身とプロパティは残す'
         returns:
           type: void
           description: '-'
@@ -627,7 +627,7 @@ functions:
     container: src/table/mdmark-table.element.ts
     kind: 関数
     scope: internal
-    summary: 予約の一覧に要素を加え、一覧が空だった場合は `renderReserved` を `queueMicrotask` で 1 回予約する
+    summary: 予約の一覧に要素を加え、一覧が空だった場合は `renderReserved` を `queueMicrotask` で 1 回予約する。押した操作の処理が終わるのを待っている間は、`afterCellPress` で予約する
     description: 予約の一覧は、モジュールに 1 つ持つ `Set<MdmarkTableElement>`。描く順は、加えた順になる
     args:
       - name: element
@@ -650,6 +650,20 @@ functions:
         condition: 描き終えた要素 B を持つページで、要素 A の `render` の 1 回目の呼び出しが B の `rows` を代入し直すようにして A を描く。A の描画を予約した直後に予約したマイクロタスクと、その中で予約した次のマイクロタスクで、B の行を記録する
         mock: なし
         expected: 1 つ目の記録は代入し直す前の行、2 つ目の記録は代入し直した行
+      - name: test_reserve_render_when_cell_press_pending
+        case: 正常
+        summary: 押した操作の処理が終わるまで、全ての表の描画を待つ
+        condition: 2 つの `<mdmark-table>` の 1 つ目のセルを編集し、表の外のボタンを押す。`mdmark-cell-edit` の受け取りで 1 つ目の `rows`、ボタンの `click` の処理で両方の `rows` を代入する
+        mock: なし（ブラウザ。描いた回数を `MutationObserver` で数える）
+        expected: '`click` の処理が終わるまでどちらの表も描き直されず、次のタスクで最後の値を 1 回ずつ描く。その後の代入は次のマイクロタスクで描く'
+    callees:
+      - MOD-1111-7#functions[isCellPressPending]
+      - MOD-1111-7#functions[afterCellPress]
+    refs:
+      - to: IF-793-1
+        item: constraints[セルの編集中の押下]
+        type: requires
+        when: 関数 `reserveRender` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「セルの編集中の押下」の、描画を待つ決まりを守っているかを確認する。
   - name: renderReserved
     title: 予約した要素をまとめて描く
     container: src/table/mdmark-table.element.ts
@@ -658,6 +672,7 @@ functions:
     summary: 予約の一覧を取り出して空にし、全ての要素の `renderNow` の処理を `runLayoutSteps` でまとめて進める
     description: |-
       要素ごとの処理は、`guardSteps` で包んでから指定する。例外を投げた要素は `discard` で片付け、ほかの要素の処理を続ける。
+      `afterCellPress` で予約した描画では、描き始める前に、要素ごとに `editedCellIn` で編集中のセルを記録し、全ての要素を描き終えた後に `resumeCellEdit` で編集を続ける（描く処理が、編集中のセルを取り消すため）。
       受け止めた例外は、全ての要素を描き終えた後に、起きた順に 1 件ずつ `reportError` で `window` の `error` イベントにする。
       一覧は描き始める前に空にするため、描く間に予約された要素は、次のマイクロタスクで描く。
     returns:
@@ -667,6 +682,8 @@ functions:
     callees:
       - MOD-1004-1#functions[runLayoutSteps]
       - MOD-1004-1#functions[guardSteps]
+      - MOD-793-2#functions[editedCellIn]
+      - MOD-793-2#functions[resumeCellEdit]
     unit_tests:
       - name: test_render_reserved_when_many_elements
         case: 正常
@@ -686,6 +703,12 @@ functions:
         condition: 2 つの要素を同じマイクロタスクで予約し、1 つ目の `render` の 1 回目の呼び出しで、2 つ目の `rows` を代入し直す
         mock: '`renderTable` を呼ばれた回数を記録する関数で包む'
         expected: 2 つ目の要素の `renderTable` は代入し直した行で 1 回だけ呼ばれ、代入し直した行を描く
+      - name: test_render_reserved_when_edit_resumed
+        case: 正常
+        summary: 待った後の描画では、押して始めた編集を続ける
+        condition: '`R1` の担当のセルを編集し、`R2` の担当のセルを押す。`mdmark-cell-edit` の受け取りで、(a) `rows` のみ、(b) `columns` と `rows`、(c) `R2` を除いた `rows` を代入する'
+        mock: なし（ブラウザ）
+        expected: (a) と (b) は `R2` の担当のセルの入力欄がフォーカスを持ち、値が代入した値。(c) は入力欄が無い。`mdmark-cell-edit` は 1 回だけ届く
     refs:
       - to: IF-793-1
         item: constraints[複数の表をまとめて描く]

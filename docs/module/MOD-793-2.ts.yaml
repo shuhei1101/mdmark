@@ -45,6 +45,22 @@ data_models:
       - name: message
         type: string | undefined
         description: '`kind` が `error` のときの誤りの文言'
+  - name: TableCellEdit
+    title: 編集中のセルの場所
+    container: src/table/mdmark-table.interact.ts
+    usecase: 表をカスタム要素で描く
+    role: 値
+    summary: 描き直した後に編集を続けるための、編集中のセルの行と列のキーと入力位置
+    properties:
+      - name: row
+        type: string
+        description: 行のキー
+      - name: column
+        type: string
+        description: 列のキー
+      - name: offset
+        type: number
+        description: 入力欄の `selectionStart`。編集を始めるときの入力位置が `pointer` の列で使用する
 functions:
   - name: attachTableRows
     title: 行とセルの操作を付ける
@@ -67,8 +83,8 @@ functions:
         description: 通知先
     returns:
       type: () => void
-      description: 受け取りを解除し、編集中のセルを取り消す関数
-    side_effects: '`wrapper` に `click`・`keydown`・`focusout` を、行を押せない表と、付けた時点で行が無い表では `document` にも `keydown` を、どの表でも `document` に `blur`（キャプチャ）を付け（どれも戻り値の関数で解除する）、行の `tabindex` とセルの中身を書き換える'
+      description: 受け取りを解除し、編集中のセルを取り消す関数。押した操作の確定を待っている編集は、取り消さずに `settle` で確定する
+    side_effects: '`wrapper` に `click`・`keydown`・`focusout` を、行を押せない表と、付けた時点で行が無い表では `document` にも `keydown` を、どの表でも `document` に `blur`（キャプチャ）を付け（どれも戻り値の関数で解除する）、編集中のみ `window` で押下を受け、行の `tabindex` とセルの中身を書き換える'
     process: |-
       0. 編集中のセルを通知せずに記録した中身へ戻す関数を、`wrapper` をキーにした公開しない `WeakMap` に記録し（`cancelTableEdit` が使用する）、戻り値の関数で削除する。`handlers` の関数は呼ぶたびに呼ぶ側の今の行を参照するものを指定する（本文の行を置き換えても付け直さないため）
       0-2. `document` の `blur`（キャプチャ）を受けるたびに、`relatedTarget`（フォーカスが移る先の要素）を公開しない変数 1 つに記録し、`setTimeout` の次のタスクで削除する（`focusTargetIn` が使用する）。記録は表ごとでなくページで 1 つにする（別の表へ移る場合も、移る先の表が参照するため）
@@ -78,7 +94,7 @@ functions:
       3-2. 行を押せない表の編集できるセルの `keydown` は、`cellAfterKey` がセルを返却したら `focusTableCell` でそのセルへ移り、修飾キーの無い Enter・F2 ならそのセルの編集を始める。どちらも `preventDefault` する。セルの中のリンクなどが受けたキーは処理しない
       3-3. 行を押せない表の編集できるセルが、Tab キーで移ったフォーカスの `focusin` を受けた場合のみ、`revealCell` を呼ぶ（Tab キーで入ったセルが、留めた見出し行と列に隠れるのを防ぐ）。Tab キーで移ったかは、`document` の `keydown`（キャプチャ）で Tab キー（Shift+Tab を含む）を受けた時に記録し、`setTimeout` の次のタスクで解除して判定する。`:focus-visible` は、キーで操作した後にスクリプトで移したフォーカスにも該当するため使用しない。ポインターの押下と、行を代入し直した後のフォーカスの復元では、スクロールしない
       4. 編集を始めるときは、ほかのセルを編集していれば確定してから、セルの中身を記録して `renderCellEditor` の HTML に置き換え、入力欄にフォーカスを移して `placeCaret` で入力位置を配置する（押して始めたときは `click` の `clientX`・`clientY` と押した前のセルの文字の位置、F2 のときは位置を指定しない）。入力欄の値は `cellText(valueOf(key, column))`。入力欄の名前の行番号は、行を押せるかによらず、表示している本文の行での位置から求める。行を押せない表では、編集を始めたセルを `setFocusCell` に指定する
-      5. 入力欄の Enter と `focusout`（セルの外へ移るとき）で確定する。値が前の文字と同じなら記録した中身に戻す。違えば `onCellEdit({ key, column: columnKey, oldValue, value })` を呼び、`true` ならセルの `data-value` と文字を入力欄の値にして `renderCell` を呼び、`false` なら記録した中身に戻す。Enter のときは `focusTableRow` で行へフォーカスを戻す（行を押せない表では、編集したセルを `focusTableCell` に指定する）。`focusout` での確定では、フォーカスを戻さない
+      5. 入力欄の Enter と `focusout`（セルの外へ移るとき）で確定する。編集を始めてから終えるまで `watchCellPress` で押下を監視し、`focusout` の時点で `defer` が `true` を返却したら、その時点では確定せず、監視が呼ぶ時点で 1 回だけ確定する。値が前の文字と同じなら記録した中身に戻す。違えば `onCellEdit({ key, column: columnKey, oldValue, value })` を呼び、`true` ならセルの `data-value` と文字を入力欄の値にして `renderCell` を呼び、`false` なら記録した中身に戻す。Enter のときは `focusTableRow` で行へフォーカスを戻す（行を押せない表では、編集したセルを `focusTableCell` に指定する）。`focusout` での確定では、フォーカスを戻さない
       6. 入力欄の Esc は記録した中身に戻して、`focusTableRow` で行へフォーカスを戻す（行を押せない表では、編集したセルを `focusTableCell` に指定する）。入力欄の `keydown` は行まで伝えない
       7. 入力行の「追加」と入力欄の Enter は、行のキーと、開いた時に記録した列のキーごとの入力欄の文字で `addInput.onSubmit` を呼ぶ。`error` は入力行を `message` を誤りにした `renderAddInput` で描き直し（欄の列は記録したままで、入力した値とフォーカスを保つ）、`kept` は誤りを削除して残し、`added` は入力行を除いて「行追加」のボタンを戻す。「キャンセル」と入力行の中の Esc は `onSubmit` を呼ばずに入力行を除き、「行追加」のボタンへフォーカスを戻す
     unit_tests:
@@ -214,6 +230,18 @@ functions:
         condition: '`fields` が 1 回目は `title`・`updated`、2 回目は `title`・`owner` を返却する。`onSubmit` が 1 回目 `{ kind: "error", message: "誤り" }`、2 回目 `{ kind: "added" }` を返却する。「行追加」を押し、更新日に `2026-12-01` を入れて「追加」を 2 回押し、もう一度「行追加」を押す'
         mock: '`fields`・`onSubmit` は呼ばれた回数と引数を記録する'
         expected: '`fields` は入力行を開くたびに 1 回のみ呼ばれる。誤りを出した後も欄が `title`・`updated` のままで値が残り、`onSubmit` の `values` が 2 回とも `{ title: "", updated: "2026-12-01" }`。2 回目に開いた入力行の欄は `title`・`owner`'
+      - name: test_attach_table_rows_when_pressed_during_edit
+        case: 正常
+        summary: 編集中にほかの要素を押すと、確定を 1 回通知してから、押した操作を実行する
+        condition: 行を押せる表と行を押せない表のそれぞれで `R2` の担当のセルを編集して `田中` を入れ、(a) 別の行の編集できるセル、(b) 表の中のボタン、(c) 表の外のボタン、(d) 行を押せる表の別の行を、実際のマウスで押す
+        mock: '`onCellEdit` は引数を記録して `true` を返却する。`onRowClick` とボタンの `click` の処理は呼ばれた順を記録する'
+        expected: どれも `onCellEdit` が 1 回だけ、押した操作より先に呼ばれる。(a) は押したセルの入力欄が開き、(b) と (c) は `click` の処理、(d) は `onRowClick` が 1 回呼ばれる
+      - name: test_attach_table_rows_when_detached_during_press
+        case: 正常
+        summary: 押している間に解除すると、確定してから解除する
+        condition: '`R2` の担当のセルを編集して `田中` を入れ、表の外のボタンの上で押したまま（離さずに）、解除する関数を呼ぶ。続けて離す'
+        mock: '`onCellEdit` は呼ばれた回数を記録して `true` を返却する'
+        expected: 解除した時点で `onCellEdit` が 1 回呼ばれ、離した後も増えない
     callees:
       - MOD-472-315#functions[renderCellEditor]
       - MOD-793-1#functions[cellText]
@@ -224,6 +252,7 @@ functions:
       - MOD-1074-1#functions[revealCell]
       - MOD-472-228#functions[columnKeyAt]
       - MOD-1079-1#functions[updateStickyHeights]
+      - MOD-1111-7#functions[watchCellPress]
     refs:
       - to: IF-793-1
         item: constraints[行の押下]
@@ -245,6 +274,10 @@ functions:
         item: constraints[行を押せない表のセルのキー操作]
         type: requires
         when: 関数 `attachTableRows` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「行を押せない表のセルのキー操作」を守っているかを確認する。
+      - to: IF-793-1
+        item: constraints[セルの編集中の押下]
+        type: requires
+        when: 関数 `attachTableRows` を変えるときに、インターフェース定義『表をカスタム要素で描く』の制約「セルの編集中の押下」を守っているかを確認する。
   - name: applyCellRenderers
     title: セルの中身を差し替える
     container: src/table/mdmark-table.interact.ts
@@ -601,6 +634,66 @@ functions:
         condition: 行を押せる 3 行の表で、`R1` が `tabindex="0"`、表の外のボタンがフォーカスを持つ状態から、`R3` を指定して呼ぶ
         mock: なし（ブラウザ）
         expected: '`R3` のみが `tabindex="0"`、`R1`・`R2` は `tabindex="-1"`。表の外のボタンがフォーカスを持つ'
+  - name: editedCellIn
+    title: 編集中のセルの場所を返却する
+    container: src/table/mdmark-table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`attachTableRows` を付けた表の編集中のセルの、行と列のキーと入力位置を返却する'
+    description: '`attachTableRows` が、`div.mdmark-table` をキーにした公開しない `WeakMap` に記録した関数を呼ぶ'
+    args:
+      - name: wrapper
+        type: HTMLElement
+        required: true
+        description: '`attachTableRows` を付けた `div.mdmark-table`'
+    returns:
+      type: TableCellEdit | undefined
+      description: 編集中のセルの場所。編集中のセルが無ければ `undefined`
+    unit_tests:
+      - name: test_edited_cell_in
+        case: 正常
+        summary: 編集中のセルの行と列のキーを返却し、編集していなければ undefined にする
+        condition: '`R2` の担当のセルを押して呼び、Esc の後にもう一度呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 1 回目は `row` が `R2`・`column` が `owner`、2 回目は `undefined`
+  - name: resumeCellEdit
+    title: 描き直した表で編集を続ける
+    container: src/table/mdmark-table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 同じ行のキー・同じ列の編集できるセルで編集を始め、入力位置を戻す
+    description: 入力欄の値は、描き直した後のセルの値にする。`onCellEdit` を呼ばない
+    args:
+      - name: params
+        type: '{ wrapper: HTMLElement; edit: TableCellEdit }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
+        type: HTMLElement
+        required: true
+        description: 描き直した後の `div.mdmark-table`
+      - name: params.edit
+        type: TableCellEdit
+        required: true
+        description: '`editedCellIn` の返却値'
+    returns:
+      type: void
+      description: '-'
+    side_effects: セルの中身を入力欄に置き換え、フォーカスを移す。そのセルが無いか、表示していないか、編集できなければ何もしない
+    unit_tests:
+      - name: test_resume_cell_edit
+        case: 正常
+        summary: 同じキーのセルの編集を、新しい値で続ける
+        condition: '`R2` の `owner` を指定し、(a) `R2` の値が `佐藤` の表、(b) `R2` の無い表、(c) `R2` を編集できない表で呼ぶ'
+        mock: '`onCellEdit` は呼ばれた回数を記録する。`valueOf` は表の値を返却する'
+        expected: (a) は `R2` の担当のセルの入力欄が `佐藤` でフォーカスを持つ。(b) と (c) は入力欄が無い。`onCellEdit` は呼ばれない
+    callees:
+      - '#functions[placeCaret]'
+    refs:
+      - to: IF-793-1
+        item: constraints[セルの編集中の押下]
+        type: requires
+        when: 関数 `resumeCellEdit` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「セルの編集中の押下」の、押したセルの編集を続ける決まりを守っているかを確認する。
 tags:
   - name: topic:表
     main: true
@@ -612,6 +705,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `focusTargetIn`と、移る先の要素の記録（内部の変数） | 移る先・フォーカス・relatedTarget・activeElement・isTabbing | `isTabbing`（`attachTableRows` の内部の変数）・`onFocusout`（同） | 別に新規作成する。`isTabbing` は Tab キーで移ったかの判定のみで、移る先を持たない。`onFocusout` は編集の確定の判定にのみ `relatedTarget` を使用する |
+    | `editedCellIn`・`resumeCellEdit`・`TableCellEdit` | 編集・続ける・再開・取り消す・resume | `cancelTableEdit`・`TableFocusPlace`（`mdmark-table-focus.interact.ts`） | 別に新規作成する。`cancelTableEdit` は編集を終える処理で、`TableFocusPlace` は編集を取り消した後の行かセルの場所のみを持ち、編集を始めない。入力位置の配置は `placeCaret` を使用する |
     | `TableRowAddResult` | 結果・確定・戻り値 | `onCellEdit` の戻り値（`boolean`） | 別に新規作成する。誤り・残す・閉じるの 3 つを分けるため、真偽値では表せない |
     | `keyedRows`・`shownRows`・`isPressable`・`setFocusRow` の公開（`mdmark-table-focus.interact.ts` が使用する） | 行・表示・押せる・tabindex | このファイルの内部の関数 | 既存を使用する。処理は変えず、同じ処理を 2 つのファイルに持たないよう export する |
     | `keyedRows`・`isPressable`・`isFocusableCell`・`setFocusTarget`・`focusEdited`（内部の関数） | 押せる・pressable・フォーカス・行・セル | `setFocusRow`（内部の関数）・`setFocusCell`・`focusTableCell`（`mdmark-table-cells.interact.ts`） | 別に新規作成する。候補は行かセルの一方のみを対象にし、行を押せるかで対象を選ばない。選んだ後の処理には候補を使用する |

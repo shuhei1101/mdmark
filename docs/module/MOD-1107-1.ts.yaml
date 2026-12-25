@@ -1,12 +1,12 @@
 id: MOD-1107-1
 visibility: internal
-title: ライブラリ本体 / 表 / mdmark-table-focus.logic.ts
-lead: '`<mdmark-table>` の行の代入と描き直しの後にフォーカスを戻す先の決め方を、DOM を使用せずに受け持ち、候補の行の順とセルの中の対応する要素の条件を変える際に参照する。'
+title: ライブラリ本体 / 記法の共通 / focus-target.logic.ts
+lead: 'カスタム要素が中身を描き直した後にフォーカスを戻す先の決め方を、DOM を使用せずに受け持ち、候補の順と対応する要素の条件を変える際に参照する。'
 data_models:
   - name: FocusItem
-    title: セルの中のフォーカスできる要素の情報
-    container: src/table/mdmark-table-focus.logic.ts
-    usecase: 表をカスタム要素で描く
+    title: 範囲の中のフォーカスできる要素の情報
+    container: src/shared/focus-target.logic.ts
+    usecase: 共通
     role: 値
     summary: 対応する要素を決めるための、要素 1 つのタグ名と名前
     properties:
@@ -19,11 +19,11 @@ data_models:
 functions:
   - name: nearestKeys
     title: 近い順のキーを返却する
-    container: src/table/mdmark-table-focus.logic.ts
+    container: src/shared/focus-target.logic.ts
     kind: 関数
     scope: internal
     summary: 前の並びのうち今も残るキーを、同じキー・後ろの近い順・前の近い順に並べて返却する
-    description: 行のキーと、`select` の絞り込みの選択肢の値の両方に使用する。前の並びに `key` が無い場合は、今の並びに `key` があればそれのみを返却する
+    description: 表の行・絞り込みの選択肢・ビューのカード・グラフの系列・map のノードと線・コメントのキーに使用する。前の並びに `key` が無い場合は、今の並びに `key` があればそれのみを返却する
     args:
       - name: params
         type: '{ key: string; before: string[]; after: string[] }'
@@ -32,7 +32,7 @@ functions:
       - name: params.key
         type: string
         required: true
-        description: フォーカスを持っていた行か選択肢のキー
+        description: フォーカスを持っていた項目のキー
       - name: params.before
         type: string[]
         required: true
@@ -64,10 +64,10 @@ functions:
         when: 関数 `nearestKeys` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「行の代入と描き直しの後のフォーカス」の候補の行の順を守っているかを確認する。
   - name: matchingItemIndex
     title: 対応する要素の位置を返却する
-    container: src/table/mdmark-table-focus.logic.ts
+    container: src/shared/focus-target.logic.ts
     kind: 関数
     scope: internal
-    summary: 前のセルの要素の並びと今のセルの要素の並びから、フォーカスを戻す要素の位置を決める
+    summary: 前の範囲の要素の並びと今の範囲の要素の並びから、フォーカスを戻す要素の位置を決める
     args:
       - name: params
         type: '{ before: FocusItem[]; index: number; after: FocusItem[] }'
@@ -76,7 +76,7 @@ functions:
       - name: params.before
         type: FocusItem[]
         required: true
-        description: 前のセルのフォーカスできる要素の並び
+        description: 前の範囲のフォーカスできる要素の並び
       - name: params.index
         type: number
         required: true
@@ -84,7 +84,7 @@ functions:
       - name: params.after
         type: FocusItem[]
         required: true
-        description: 今のセルのフォーカスできる要素の並び
+        description: 今の範囲のフォーカスできる要素の並び
     returns:
       type: number | undefined
       description: '`after` での位置。対応する要素が無ければ `undefined`'
@@ -121,13 +121,12 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
-    | `mdmark-table-focus.logic.ts` | フォーカス・候補・focus・logic | `mdmark-table.logic.ts`・`table.logic.ts` | 別に新規作成する。候補は指定の確認と、表の値の計算を受け持ち、フォーカスの移動先を扱わない |
+    | `focus-target.logic.ts` | フォーカス・候補・focus・logic | `mdmark-table.logic.ts`・`table.logic.ts` | 別に新規作成する。候補は指定の確認と、表の値の計算を受け持ち、フォーカスの移動先を扱わない |
     | `nearestKeys` | 近い・次・前・nearest・next・neighbor | `showTableRow`（`mdmark-table-cells.interact.ts`）・`neighborOf`（`table-settings.interact.ts` の内部の関数） | 別に新規作成する。候補は今の DOM の並びで隣を選び、前の並びから残ったキーを選ぶ処理を持たない |
     | `matchingItemIndex`・`FocusItem` | 対応・同じ要素・match・名前 | `moveFocusOnRemoved`（`mdmark-comment-list.element.ts`） | 別に新規作成する。候補は決まった class のボタンへ移し、利用側が描いた要素を特定しない |
 tags:
-  - name: topic:表
-    main: true
   - name: topic:フォーカス
+    main: true
   - name: action:操作
 test_files:
-  - tests/unit/src/table/mdmark-table-focus.logic.test.ts
+  - tests/unit/src/shared/focus-target.logic.test.ts

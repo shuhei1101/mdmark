@@ -53,8 +53,8 @@ classes:
         process: |-
           1. 要素がページに無いか `definition` が `undefined` なら何もしない
           2. `readDefinition({ directive: "chart", blocks: [JSON.stringify(definition)] })` が `ok: false` なら、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`name` は `definition`、`reason` は `problems` の最初の文。`problems` は読み込めない箇所を文で持ち、パスを別に持たない）にして終える
-          3. 前の図の枠の高さ（表示する枠の `style.height`）と拡大の倍率（`zoomControlOf(表示する枠)?.ratio()`）を記録し、`detach` を呼ぶ
-          4. `chart` のマーカーの範囲の Markdown を `render` して要素の中の `div.mdmark` に入れ、`attachDiagrams` を付け、記録した高さを戻し、倍率は新しい表示する枠の `zoomControlOf(表示する枠)?.setRatio(記録した比)` で戻す
+          3. 前の図の枠の高さ（表示する枠の `style.height`）と拡大の倍率（`zoomControlOf(表示する枠)?.ratio()`）と、`captureDiagramFocus` でフォーカスの場所を記録し、`detach` を呼ぶ
+          4. `chart` のマーカーの範囲の Markdown を `render` して要素の中の `div.mdmark` に入れ、`attachDiagrams` を付け、記録した高さを戻し、倍率は新しい表示する枠の `zoomControlOf(表示する枠)?.setRatio(記録した比)` で戻し、記録があれば `restoreDiagramFocus` を呼ぶ
         unit_tests:
           - name: test_render_now
             case: 正常
@@ -74,12 +74,20 @@ classes:
             condition: 描いた後に拡大を 2 回押し、項目を 1 つ加えた定義を代入する
             mock: なし（ブラウザ）
             expected: 描き直した図の枠の倍率の文字が、代入する前と同じ
+          - name: test_render_now_when_focused
+            case: 正常
+            summary: 描き直しの後に、対応する項目へフォーカスを戻し、全画面のモーダルを閉じる
+            condition: (a) 2 つ目の項目にフォーカスし、(b) 全画面のモーダルを開いて、同じ定義を代入する。(c) 要素の外のボタンにフォーカスして代入する
+            mock: なし（ブラウザ）
+            expected: (a) は 2 つ目の項目、(b) はモーダルが無くパネルを開くボタン、(c) は外のボタンがフォーカスを持つ
         callees:
           - MOD-472-171#functions[readDefinition]
           - MOD-472-212#functions[render]
           - MOD-472-183#functions[attachDiagrams]
           - MOD-472-310#functions[renderNotice]
           - MOD-472-177#functions[zoomControlOf]
+          - MOD-1111-2#functions[captureDiagramFocus]
+          - MOD-1111-2#functions[restoreDiagramFocus]
         refs:
           - to: IF-797-3
             item: constraints[描く先]
@@ -89,6 +97,10 @@ classes:
             item: exceptions
             type: requires
             when: メソッド `renderNow` を変えるときに、インターフェース定義『グラフをカスタム要素で描く』の例外の条件とメッセージに合うかを確認する。
+          - to: IF-797-3
+            item: constraints[描き直しの後のフォーカス]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『グラフをカスタム要素で描く』の制約「描き直しの後のフォーカス」を守っているかを確認する。
     refs:
       - to: IF-797-3
         type: requires
@@ -122,6 +134,12 @@ classes:
             condition: '`key` が `rate` で 0〜10 の定義。スライダーを 8 にして `input` を発生させる'
             mock: なし
             expected: '`mdmark-param-change` が `{ key: "rate", value: 8 }` で 1 回届く。`definition` を代入したときは届かない'
+          - name: test_render_now_when_param_focused
+            case: 正常
+            summary: スライダーを動かすたびに代入しても、スライダーがフォーカスを保つ
+            condition: '`mdmark-param-change` の受け取りで、`knob.value` を受けた値にした `definition` を代入し、スライダーで → を 3 回押す'
+            mock: なし（ブラウザ）
+            expected: スライダーがフォーカスを持ち、値が 3 段進む。`mdmark-param-change` は 3 回だけ届く
         callees:
           - MOD-472-185#functions[attachParams]
         refs:
@@ -169,3 +187,4 @@ tags:
   - name: topic:図
   - name: topic:api
   - name: topic:イベント
+  - name: topic:フォーカス

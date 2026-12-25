@@ -28,6 +28,12 @@ data_models:
       - name: focus
         type: '(id: string) => void'
         description: その `id` のコメントのマーカーへ移って強調する
+      - name: captureFocus
+        type: () => CommentFocusRecord | undefined
+        description: マーカー・吹き出し・入力欄・ボタンのフォーカスの場所を記録する。`detach` より先に呼ぶ
+      - name: restoreFocus
+        type: '(record: CommentFocusRecord) => void'
+        description: 記録に対応するマーカーかブロックへフォーカスを戻す
 constants:
   - name: COMMENT_BLOCKS
     title: コメントを付けられるブロック
@@ -106,6 +112,8 @@ functions:
       16. 外側の押下は `attachOutsidePress` で受け取り、手順 13 の `detach` で解除する。`state` は、入力欄では保存を待つ間が `busy`・本文が空白のみでなければ `dirty`・ほかは `clean`、吹き出しでは `attachCommentActions` の `state()` にする。`close` はフォーカスを戻さずに閉じ、`confirmLeave` は破棄の確認を出す
 
       17. 再読み込みで残した吹き出しは、編集中・処理中のコメントを持つマーカー、無ければ同じ吹き出しのほかのコメントを持つマーカーに対応付け、位置の基準・`aria-expanded`・閉じた後のフォーカスの戻し先をそのマーカーにして、`sync` にそのマーカーのコメントを指定する。対応付けるマーカーが無ければ、吹き出しを今の位置に留め、閉じた後は、マーカーを含んでいたブロック（マーカーを付け直す前に記録する）に `tabindex="-1"` を付けて `focus({ preventScroll: true })` する（外側の押下で閉じた場合を除く）。`onEmpty` を受けたら同じく閉じる
+
+      18. `captureFocus` は、記録したマーカーとコメント・開いている入力欄か吹き出し・コメントのボタンと選んだ箇所のボタン・入力欄を開いた範囲を指定して `captureCommentFocus` を呼ぶ。`restoreFocus` は、今のマーカーとコメントを指定して `restoreCommentFocus` を呼ぶ
     unit_tests:
       - name: test_attach_comments_when_loaded
         case: 正常
@@ -305,6 +313,12 @@ functions:
         condition: '`display: none` の要素の中の、`attachStickyRows` を付けた 60 行の表の 30 行目にコメントを付ける。ページを末尾までスクロールし、`focus` を呼ぶ'
         mock: '`reveal` は要素を表示する関数'
         expected: マーカーがフォーカスを持ち、マーカーの上端が見出し行の下端以上（差は 1px 以内）
+      - name: test_attach_comments_when_focus_restored
+        case: 正常
+        summary: 吹き出しと入力欄のフォーカスを記録し、付け直した後のマーカーとブロックへ戻す
+        condition: (a) `c-1` の吹き出しを開いた状態、(b) 文字を選んで入力欄を開いた状態で `captureFocus` を呼んでから `detach` し、同じコメントで付け直して `restoreFocus` を呼ぶ
+        mock: '`store.load` は同じコメントを返却する'
+        expected: (a) は `c-1` のマーカー、(b) は選んだ文字を含むブロックがフォーカスを持ち、吹き出しと入力欄が無い
     refs:
       - to: IF-472-35
         item: constraints[コメントの操作]
@@ -341,6 +355,8 @@ functions:
       - MOD-1051-2#functions[attachOutsidePress]
       - MOD-472-164#functions[attachCommentActions]
       - MOD-1079-1#functions[updateStickyHeights]
+      - MOD-1111-5#functions[captureCommentFocus]
+      - MOD-1111-5#functions[restoreCommentFocus]
   - name: placePopover
     title: 枠を箇所に配置する
     container: src/comments/index.ts
@@ -370,6 +386,7 @@ tags:
   - name: topic:ビュー
     main: true
   - name: topic:コメント
+  - name: topic:フォーカス
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

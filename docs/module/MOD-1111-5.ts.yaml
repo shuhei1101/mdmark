@@ -1,0 +1,134 @@
+visibility: internal
+title: ライブラリ本体 / ビューとコメント / comment-focus.interact.ts
+lead: コメントの操作を付け直す前にマーカー・吹き出し・入力欄のフォーカスの場所を記録し、後に対応するマーカーかブロックへ戻す処理を受け持ち、付け直しの後のフォーカスの移動先を変える際に参照する。
+data_models:
+  - name: CommentFocusRecord
+    title: コメントのフォーカスの記録
+    container: src/comments/comment-focus.interact.ts
+    usecase: 部品をカスタム要素で描く
+    role: 値
+    summary: 付け直しの前に記録する、マーカーのコメントの並びとフォーカスの場所
+    properties:
+      - name: ids
+        type: string[]
+        description: フォーカスを戻すマーカーのコメントの `id`。入力欄・コメントのボタン・選んだ箇所のボタンがフォーカスを持つ場合は空の配列
+      - name: order
+        type: string[]
+        description: 全てのマーカーのコメントの `id` を、本文に出る順に重なりなく並べた配列
+      - name: block
+        type: HTMLElement | undefined
+        description: マーカーか選んだ文字を含むブロック（`COMMENT_BLOCKS`）
+functions:
+  - name: captureCommentFocus
+    title: コメントのフォーカスの場所を記録する
+    container: src/comments/comment-focus.interact.ts
+    kind: 関数
+    scope: internal
+    summary: マーカー・吹き出し・入力欄・ボタンのどれかがフォーカスを持てば、対応するマーカーのコメントかブロックを記録する
+    args:
+      - name: params
+        type: '{ marked: ReadonlyMap<HTMLElement, MdmarkComment[]>; popover?: { element: HTMLElement; mark?: HTMLElement }; controls: HTMLElement[]; quoted?: Range }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.marked
+        type: ReadonlyMap<HTMLElement, MdmarkComment[]>
+        required: true
+        description: マーカーと、付いたコメント
+      - name: params.popover
+        type: '{ element: HTMLElement; mark?: HTMLElement }'
+        required: false
+        description: 開いている入力欄か吹き出し。`mark` は吹き出しを開いたマーカー
+      - name: params.controls
+        type: HTMLElement[]
+        required: true
+        description: コメントのボタンと、選んだ箇所のボタンの並び
+      - name: params.quoted
+        type: Range
+        required: false
+        description: 入力欄を開いた範囲か、今選んでいる範囲
+    returns:
+      type: CommentFocusRecord | undefined
+      description: 記録。どれもフォーカスを持たなければ `undefined`（アプリの本文の要素と、要素の外の要素を含む）
+    unit_tests:
+      - name: test_capture_comment_focus
+        case: 正常
+        summary: マーカー・吹き出し・入力欄のフォーカスを記録し、本文の要素のフォーカスは記録しない
+        condition: '`c-1`・`c-2` のマーカーを持つ本文で、`c-1` のマーカー・`c-1` の吹き出しの中のボタン・入力欄の `textarea`・コメントのボタン・本文のリンクの順にフォーカスを移して呼ぶ'
+        mock: なし（ブラウザ）
+        expected: '`ids` が順に `c-1`・`c-1`・空・空で、`block` はどれも箇所を含む `p`。本文のリンクでは `undefined`'
+    refs:
+      - to: IF-797-2
+        item: constraints[付け直しの後のフォーカス]
+        type: requires
+        when: 関数 `captureCommentFocus` を変える際に、インターフェース定義『コメントをカスタム要素で付ける』の制約「付け直しの後のフォーカス」の要素の分け方を守っているかを確認する。
+  - name: restoreCommentFocus
+    title: 対応するマーカーかブロックへフォーカスを戻す
+    container: src/comments/comment-focus.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 同じコメント、次、前、先頭のマーカーの順に移し、マーカーが無ければブロック、ブロックも無ければ要素へ移す
+    args:
+      - name: params
+        type: '{ root: HTMLElement; marked: ReadonlyMap<HTMLElement, MdmarkComment[]>; record: CommentFocusRecord }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
+        type: HTMLElement
+        required: true
+        description: カスタム要素
+      - name: params.marked
+        type: ReadonlyMap<HTMLElement, MdmarkComment[]>
+        required: true
+        description: 付け直した後のマーカーと、付いたコメント
+      - name: params.record
+        type: CommentFocusRecord
+        required: true
+        description: '`captureCommentFocus` の返却値'
+    returns:
+      type: void
+      description: '-'
+    side_effects: フォーカスを移す。ブロックか要素へ移す場合は `tabindex="-1"` を付ける。吹き出しは開かない
+    process: |-
+      1. `isFocusLost` が偽なら、待つ間に利用者が別の要素へ移したため、何もしない
+      2. `ids` があれば、`ids` の順、`nearestKeys` に `ids` の最初の `id`・`order`・今のマーカーのコメントの `id` を指定した結果の順に、その `id` を持つ最初のマーカーを探す。無ければ本文の先頭のマーカーにして移す
+      3. `ids` が空か、マーカーが 1 つも無ければ、`block` が `root` の中にあれば `block`、無ければ `root` に `tabindex="-1"` を付けて移す
+    callees:
+      - MOD-1107-1#functions[nearestKeys]
+      - MOD-1111-1#functions[isFocusLost]
+      - MOD-1111-1#functions[focusFirst]
+    unit_tests:
+      - name: test_restore_comment_focus_when_mark
+        case: 正常
+        summary: 同じコメント、次、前、先頭のマーカーの順に戻す
+        condition: '`c-1`・`c-2`・`c-3` のマーカーの `c-2` を記録し、(a) 同じ 3 件、(b) `c-1`・`c-3`、(c) `c-1` のみ、(d) `x-1`・`x-2` のみを付け直して呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 順に、`c-2`・`c-3`・`c-1`・`x-1` のマーカーがフォーカスを持ち、吹き出しが無い
+      - name: test_restore_comment_focus_when_no_mark
+        case: 正常
+        summary: マーカーが無ければブロックへ、ブロックが無ければ要素へ移す
+        condition: '`c-1` のマーカーと、選んだ文字の入力欄をそれぞれ記録し、(a) コメントを 0 件にする、(b) 0 件にして、箇所を含む `p` を本文から除いて呼ぶ'
+        mock: なし（ブラウザ）
+        expected: どちらの記録も、(a) は箇所を含む `p`、(b) は要素自身が `tabindex="-1"` を持ち、フォーカスを持つ
+      - name: test_restore_comment_focus_when_moved
+        case: 正常
+        summary: 待つ間に別の要素へ移ったフォーカスは変えない
+        condition: '`c-1` のマーカーを記録し、マーカーを除いてから要素の外のボタンへフォーカスを移して呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 外のボタンがフォーカスを持つ
+    refs:
+      - to: IF-797-2
+        item: constraints[付け直しの後のフォーカス]
+        type: requires
+        when: 関数 `restoreCommentFocus` を変える際に、インターフェース定義『コメントをカスタム要素で付ける』の制約「付け直しの後のフォーカス」の移動先を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `captureCommentFocus`・`restoreCommentFocus` | マーカー・フォーカス・戻す・再読み込み・focusBlock | `keptBubble`・`rebindBubble`・`focusBlock`（`comments/index.ts` の内部の関数） | 別に新規作成する。`keptBubble`・`rebindBubble` は、残した吹き出しを付け直したマーカーに対応付ける処理で、無くなったマーカーの次と前へ移さない。ブロックへ移す処理は、`focusBlock` をこのファイルへ移して使用する |
+tags:
+  - name: topic:コメント
+    main: true
+  - name: topic:フォーカス
+  - name: topic:dom
+  - name: action:操作
+id: MOD-1111-5

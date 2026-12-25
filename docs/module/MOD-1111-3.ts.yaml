@@ -1,0 +1,153 @@
+visibility: internal
+title: ライブラリ本体 / map / 描画と操作 / mdmark-map-focus.interact.ts
+lead: '`<mdmark-map>` の描き直しの前にノード・線・グループのフォーカスの場所を記録し、後に対応する要素へ戻す処理を受け持ち、map の図の中のフォーカスの移動先を変える際に参照する。'
+data_models:
+  - name: MapFocusPlace
+    title: map の図の中のフォーカスの場所
+    container: src/map/mdmark-map-focus.interact.ts
+    usecase: 部品をカスタム要素で描く
+    role: 値
+    summary: map の図の中でフォーカスを持つ要素の場所。`kind` で判別する union
+    description: '`node`・`group` は `{ kind, id, part, index }`、`wire` は `{ kind, id }`、`diagram` は `{ kind, record }`、`other` は `{ kind, part }`'
+    properties:
+      - name: kind
+        type: '"node" | "group" | "wire" | "diagram" | "other"'
+        description: '`diagram` は図の枠・図のパネル・全画面のモーダルの中、`other` は案内の帯・一覧・Raw の表示など'
+      - name: id
+        type: string
+        description: ノードかグループの ID、または線の ID（両端のノードの ID と、同じ両端の線の中の順番で決まる）
+      - name: part
+        type: string
+        description: 要素の種類のセレクター（タグ名・最初の class・`data-band`・`data-dir`・`data-id`）
+      - name: index
+        type: number
+        description: ノードかグループの中の、同じ `part` の要素の中の順番
+      - name: record
+        type: DiagramFocusRecord
+        description: '`captureDiagramFocus` の返却値'
+  - name: MapFocusRecord
+    title: map の図のフォーカスの記録
+    container: src/map/mdmark-map-focus.interact.ts
+    usecase: 部品をカスタム要素で描く
+    role: 値
+    summary: 描き直しの前に記録する、描いた順の並びとフォーカスの場所
+    properties:
+      - name: order
+        type: string[]
+        description: '`place` と同じ種類（ノード・グループ・線）の ID の、描いた順の並び。それ以外の種類では空の配列'
+      - name: place
+        type: MapFocusPlace
+        description: フォーカスの場所
+functions:
+  - name: captureMapFocus
+    title: map の図の中のフォーカスの場所を記録する
+    container: src/map/mdmark-map-focus.interact.ts
+    kind: 関数
+    scope: internal
+    summary: フォーカスを持つ要素が属するノード・線・グループか、図の枠の要素の場所を記録する
+    args:
+      - name: root
+        type: HTMLElement
+        required: true
+        description: カスタム要素
+    returns:
+      type: MapFocusRecord | undefined
+      description: 記録。要素の中の要素がフォーカスを持たなければ `undefined`
+    process: |-
+      描いた図の操作を解除する前に呼ぶ。要素を、次の表の上から順に判定する。
+
+      | 要素のある場所 | `kind` |
+      | --- | --- |
+      | 全画面のモーダルの中・図のパネル・書き出しのパネル・リサイズハンドル・図を表示する枠そのもの | `diagram` |
+      | `[data-node]` の中 | `node` |
+      | `.map-wire-hit[data-wire]` か、その中 | `wire` |
+      | `.map-group[data-group]`・`.map-closed-group[data-group]` の中 | `group` |
+      | それ以外 | `other` |
+    callees:
+      - MOD-1111-1#functions[focusedElementIn]
+      - MOD-1111-2#functions[captureDiagramFocus]
+    unit_tests:
+      - name: test_capture_map_focus
+        case: 正常
+        summary: ノード・線・グループ・図の枠・それ以外を見分けて記録する
+        condition: 説明のボタンを持つノード・同じ両端の 2 本の線・グループを持つ構成図で、ノードの説明のボタン・2 本目の線・グループの開閉のボタン・倍率のボタン・案内の帯の次へのボタンの順にフォーカスを移して呼ぶ
+        mock: なし（ブラウザ）
+        expected: '`kind` が順に `node`・`wire`・`group`・`diagram`・`other`。`id` はノードの ID・`a->b#2`・グループの ID で、`order` は同じ種類の ID の描いた順'
+    refs:
+      - to: IF-797-5
+        item: constraints[描き直しの後のフォーカス]
+        type: requires
+        when: 関数 `captureMapFocus` を変える際に、インターフェース定義『map の図をカスタム要素で描く』の制約「描き直しの後のフォーカス」の要素の分け方を守っているかを確認する。
+  - name: restoreMapFocus
+    title: map の図の対応する要素へフォーカスを戻す
+    container: src/map/mdmark-map-focus.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 同じもの、次、前、先頭の順に、フォーカスを受ける最初の要素へ移し、無ければ図を表示する枠へ移す
+    args:
+      - name: params
+        type: '{ root: HTMLElement; record: MapFocusRecord; locate?: LocateMapItem }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
+        type: HTMLElement
+        required: true
+        description: 描き直した後のカスタム要素
+      - name: params.record
+        type: MapFocusRecord
+        required: true
+        description: '`captureMapFocus` の返却値'
+      - name: params.locate
+        type: LocateMapItem
+        required: false
+        description: '`MapFlowHandle` の `locate`。構成図の上に描かない種類と、mermaid で描いた図では省く'
+    returns:
+      type: void
+      description: '-'
+    side_effects: フォーカスを移す。スクロールの位置と図の位置は変えず、`mdmark-node-click` を送信しない
+    process: |-
+      1. `diagram` は `restoreDiagramFocus` を呼んで終える。`other` は `part` の最初の要素と、図を表示する枠を候補にする
+      2. `node`・`group` で同じ ID の要素を描いておらず、`locate(id)` が `inside` を返却したら、その閉じたグループのタイトルのボタンを候補にし、`outside` を返却したら図を表示する枠のみを候補にする
+      3. それ以外は、`nearestKeys` に `id`・`order`・今の図に描いた同じ種類の ID を指定した結果と、描いた先頭のものを順に並べる。`node` は、同じ `part` の `index` 番目の要素、無ければノードを覆う押せる要素（`.mdmark-diagram-node-hit`・`.mdmark-diagram-node-link`）を候補にする。`group` は同じ `part` の要素、`wire` は線の中の `[tabindex]` の要素を候補にする
+      4. 図を表示する枠を最後の候補にして、`focusFirst` を呼ぶ
+    callees:
+      - MOD-1107-1#functions[nearestKeys]
+      - MOD-1111-1#functions[focusFirst]
+      - MOD-1111-2#functions[restoreDiagramFocus]
+    unit_tests:
+      - name: test_restore_map_focus_when_node
+        case: 正常
+        summary: 同じノード、次、前の順に、同じ種類の要素かノードへ戻す
+        condition: '`a`・`b`・`c` のノードを持つ構成図で、`b` の説明のボタンを記録し、(a) 同じ図、(b) `b` の説明の無い図、(c) `b` を除いた、`c` が説明を持つ図、(d) `a` のみの図、(e) ノードの無い図に描き直して呼ぶ'
+        mock: なし（ブラウザ）
+        expected: (a) `b` の説明のボタン、(b) `b` のノード、(c) `c` の説明のボタン、(d) `a` のノード、(e) 図を表示する枠がフォーカスを持つ
+      - name: test_restore_map_focus_when_hidden_node
+        case: 正常
+        summary: 閉じたグループの中のノードは閉じたグループへ、入ったグループの外のノードは表示する枠へ移す
+        condition: グループ `g1` の中の `c` を記録し、(a) `g1` を閉じた図で `locate` が `inside` と `g1`、(b) 別のグループへ入った図で `locate` が `outside` を返却する
+        mock: '`locate` は決めた値を返却する'
+        expected: (a) `g1` のタイトルのボタン、(b) 図を表示する枠がフォーカスを持つ
+      - name: test_restore_map_focus_when_wire_or_group
+        case: 正常
+        summary: 線とグループを、同じもの、次、前の順に戻す
+        condition: '`a->b`・`a->b#2`・`b->c` の線の `b->c` と、`g1`・`g2` の `g1` の開閉のボタンをそれぞれ記録し、(a) 同じ図、(b) 記録したものを除いた図、(c) 線とグループの無い図に描き直して呼ぶ'
+        mock: なし（ブラウザ）
+        expected: (a) 同じ線と `g1` の開閉のボタン、(b) `a->b#2` の線と `g2` の開閉のボタン、(c) 図を表示する枠がフォーカスを持つ
+    refs:
+      - to: IF-797-5
+        item: constraints[描き直しの後のフォーカス]
+        type: requires
+        when: 関数 `restoreMapFocus` を変える際に、インターフェース定義『map の図をカスタム要素で描く』の制約「描き直しの後のフォーカス」の移動先を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `captureMapFocus`・`restoreMapFocus` | フォーカス・ノード・線・グループ・keyTarget・selector | `keyTargetOf`（`flow-view.ts` の内部の関数） | 別に新規作成する。候補は、キーで動かす要素を同じ図の描き直しの後に探す処理で、ノードの中のボタンと、無くなったものの次と前を扱わない |
+  配布ファイル: '`<mdmark-map>` のカスタム要素と同じく `dist/index.js` にまとめる'
+tags:
+  - name: topic:map
+    main: true
+  - name: topic:フォーカス
+  - name: topic:dom
+  - name: action:操作
+id: MOD-1111-3

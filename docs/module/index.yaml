@@ -162,6 +162,10 @@ items:
   summary: ライブラリ本体 / 見出しとセクション / back-to-top.interact.ts
 - page: MOD-472-232.ts.yaml
   summary: ライブラリ本体 / 記法の共通 / clipboard.interact.ts
+- page: MOD-1107-1.ts.yaml
+  summary: ライブラリ本体 / 記法の共通 / focus-target.logic.ts
+- page: MOD-1111-1.ts.yaml
+  summary: ライブラリ本体 / 記法の共通 / focus-target.interact.ts
 - page: MOD-472-233.ts.yaml
   summary: ライブラリ本体 / コードブロック / code-block.interact.ts
 - page: MOD-472-368.ts.yaml
@@ -220,22 +224,32 @@ items:
   summary: ライブラリ本体 / 表 / mdmark-table.interact.ts
 - page: MOD-1074-1.ts.yaml
   summary: ライブラリ本体 / 表 / mdmark-table-cells.interact.ts
-- page: MOD-1107-1.ts.yaml
-  summary: ライブラリ本体 / 表 / mdmark-table-focus.logic.ts
 - page: MOD-1107-2.ts.yaml
   summary: ライブラリ本体 / 表 / mdmark-table-focus.interact.ts
+- page: MOD-1111-7.ts.yaml
+  summary: ライブラリ本体 / 表 / mdmark-table-press.interact.ts
 - page: MOD-793-3.ts.yaml
   summary: ライブラリ本体 / 表 / mdmark-table.element.ts
 - page: MOD-797-1.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / mdmark-view.element.ts
+- page: MOD-1111-4.ts.yaml
+  summary: ライブラリ本体 / ビューとコメント / mdmark-view-focus.interact.ts
 - page: MOD-797-2.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / mdmark-comments.element.ts
+- page: MOD-1111-5.ts.yaml
+  summary: ライブラリ本体 / ビューとコメント / comment-focus.interact.ts
 - page: MOD-834-2.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / mdmark-comment-list.element.ts
+- page: MOD-1111-6.ts.yaml
+  summary: ライブラリ本体 / ビューとコメント / mdmark-comment-list-focus.interact.ts
 - page: MOD-797-3.ts.yaml
   summary: ライブラリ本体 / 図 / mdmark-graph.element.ts
+- page: MOD-1111-2.ts.yaml
+  summary: ライブラリ本体 / 図 / diagram-focus.interact.ts
 - page: MOD-797-4.ts.yaml
   summary: ライブラリ本体 / map / 描画と操作 / mdmark-map.element.ts
+- page: MOD-1111-3.ts.yaml
+  summary: ライブラリ本体 / map / 描画と操作 / mdmark-map-focus.interact.ts
 - page: MOD-472-220.ts.yaml
   summary: ライブラリ本体 / タブ / tabs.interact.ts
 - page: MOD-472-266.ts.yaml
