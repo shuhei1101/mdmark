@@ -1649,7 +1649,7 @@ scenarios:
       - name: 図を描くページ
         description: 正常シナリオと同じ
       - name: 長いラベルの線を持つ map の Markdown
-        description: 次の図を 1 つずつ map の範囲に持つ文書。どの図も、段の間隔より長い日本語 10〜20 文字のラベルの線を 2 本以上持つ
+        description: 次の図を 1 つずつ map の範囲に持つ文書。最後の図を除き、どの図も、段の間隔より長い日本語 10〜20 文字のラベルの線を 2 本以上持つ
         notes: '`flowchart` は同じ中身の `LR` と `TB` の 2 つで、1 つのノードから 3 つのノードへ出る線・グループの中のノードと外のノードをつなぐ線・同じ 2 つのノードを往復する線・`<br>` の改行をラベルに持つ線・2 文字のラベルの線を含む。ほかに、`direction LR` の `stateDiagram-v2`（状態 3 つ）・`C4Context`（要素 4 つと関係 5 本）・`direction LR` の `erDiagram`（テーブル 3 つと関連 2 本）を持つ。最後に、補足の `layout` の座標で 2 つのノード `p`・`q` を 16px の間隔で左右に隣り合わせて固定し、その間に日本語 20 文字のラベルの線 `p --> q` を引いた `flowchart LR` を持つ'
       - name: Mock
         description: 正常シナリオと同じ

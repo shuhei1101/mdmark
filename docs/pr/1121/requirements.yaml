@@ -132,19 +132,27 @@ docs:
   - page: docs/guide/導入/文書を描く.md
     new: false
     change: '`mount` ごとに、1 つの改行を `<br>` として描く指定と、見出しに `id` を付けず URL の `#` へ移動しない指定の使用方法を記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T19:57:39.618322+00:00'
   - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
     new: false
     change: '`<mdmark-map>` のデータを指定し直した後に保つ状態と、`collapsed`・`focus` を変えて指定し直した場合の扱いを記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T19:57:39.618322+00:00'
   - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
     new: false
     change: 線のラベルの配置の記載を、ノードとほかのラベルを避ける配置と、置き場所が無いラベルをツールチップに出す動作に合わせる。グループに所属するノードの決まりを、図の種類ごとに記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T19:57:39.618322+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T19:57:39.618322+00:00'
 scope_out:
   - item: コメントの本文と用語のツールチップの説明を Markdown として描く
     reason: 要望に含まれない。改行と見出しの指定（#1117）を前提にする後続の Issue で対応する
