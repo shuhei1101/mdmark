@@ -1,0 +1,16 @@
+confirmations:
+  - topic: ダイアログが 2 つ開く不具合の修正を、この作業に含めてよいか
+    decision: この作業に含めて修正する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1093#discussion_r5052357300
+  - topic: コピーが 2 回書き込まれる不具合の修正を、この作業の要件に加えてよいか
+    decision: 要件に加え、書き込みが 1 回であることを結合テストで確認する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1093#discussion_r5052718030
+  - topic: 左右に並べる差分で起きる同じ不具合の修正も、この作業の要件に加えてよいか
+    decision: 要件に加え、この作業で修正する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1093#discussion_r5053329037

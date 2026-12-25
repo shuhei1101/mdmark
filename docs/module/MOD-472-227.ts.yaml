@@ -25,7 +25,7 @@ functions:
       | `html` | `attachEmbeddedHtml`。さらに `hints` がオンなら `div.mdmark-html` ごとに `attachDiagramTips` |
       | `lightbox` | `attachLightbox` |
       | `gif` | `attachLightbox` の後に `attachGifs`（GIF の包みが拡大のボタンを含むため） |
-      | `media` | `attachMediaModal`（`mediaAutoplay` を指定する）。`attachMediaResizes` の後に `attachMediaLoads`（入れ物への移動を終えてから、近づいたかの監視を始めるため） |
+      | `media` | `attachMediaModal`（`mediaAutoplay` を指定する）。`attachMediaResizes` の後に `attachMediaLoads`（`mediaAutoplay` を指定する。入れ物への移動を終えてから、近づいたかの監視を始めるため） |
       | `images` か `media` | `attachMediaRatios` |
       | `media` と `media-resize` | `attachMediaResizes`（`widths` は引数の `mediaWidths`） |
 
@@ -36,14 +36,14 @@ functions:
       `tabStates` を指定したときは `attachTabs` に `states`、`tableStates` を指定したときは `attachTables` に `sortFilterStates` として指定する。
       `diagramHeights` は `attachDiagrams` に `heights` として指定する（`diagramHeights`・`mediaWidths` を省くと、付けるたびに空の `Map` にする）
 
-      各関数は、`root` の中の比べる範囲（`.mdmark-compare`）の中身の要素を、要素を選ぶときもイベントを受けるときも対象から除く（`ownedElements`・`ownsElement`）。
-      `attachCompare` の `attach` は、描き直した中身を `root` にして `attachInteractions` を呼び直す。
+      各関数は、`root` の中の、自分で操作を付ける範囲（`SEPARATE_RANGE`。比べる範囲・言語 markdown のコードブロックの描いた結果・左右に並べる差分の並び）の中身の要素を、要素を選ぶときもイベントを受けるときも対象から除く（`ownedElements`・`ownsElement`）。
+      `attachCompare` の `attach` は、描き直した中身を `root` にして `attachInteractions` を呼び直す（`mediaAutoplay` は同じ関数を指定する）。
       呼び直すときは `revealHash`・`followHash` を `false` にし、`sectionStates`・`partStates`・`tabStates`・`tableStates`・`diagramHeights`・`mediaWidths` を指定しない（記録の鍵が文書の部品の鍵と重なるため）
     args:
       - name: options
         type: '{ root: HTMLElement; features: Record<string, boolean>; placement: TooltipPlacement; diagramPlacement: TooltipPlacement; pinMode: TablePinMode; pinDefault: boolean; codeWrap: boolean; longColumnMin?: number; columnMaxRatio?: number; onColumnsChange?: (event: MdmarkColumnsChange) => void; mediaAutoplay?: () => boolean; sectionStates?: SectionStates; partStates?: PartStates; tabStates?: TabStates; tableStates?: TableSortFilterStates; diagramHeights?: Map<string, number>; mediaWidths?: Map<string, number>; revealHash?: boolean; followHash?: boolean }'
         required: true
-        description: 描いた要素と文書で決定した機能のオン・オフと、既定を適用した設定のツールチップを出す場所（本文の `placement` と図の `diagramPlacement`）と、`attachTables` に指定する表のピン止めの動き（既定を適用した設定の `table.pin`）と描いた直後に既定の列を留めるか（既定を適用した設定の `table.pinDefault`）とコードブロックを折り返すか（既定を適用した設定の `code.wrap`）と長文の列の最小の幅（既定を適用した設定の `table.longColumnMin`）と 1 列の幅の上限を決める割合（既定を適用した設定の `table.columnMaxRatio`）と列の表示の通知（`mount` の `onColumnsChange`。`MdmarkColumnsChange` は `src/mount.ts` から型だけを読み込む）と、再生の開始の指定（`mount` の `mediaAutoplay`。省くと開いたら再生を始める）と、`attachSections` に `states` として指定するセクションの開閉の記録（`SectionStates` は `src/section/section.interact.ts` から型だけを読み込む）と、部品の開閉の記録（`partStates`。`PartStates` は `src/shared/part-states.interact.ts` から型だけを読み込む。省くと記録しない）と、組の無いタブの選択の記録（`tabStates`。`TabStates` は `src/tabs/tabs.interact.ts` から型だけを読み込む）と、表の並べ替えと絞り込みの記録（`tableStates`。`TableSortFilterStates` は `src/table/table.interact.ts` から型だけを読み込む）と、付けたときに URL の `#ID` で開くか（`revealHash`。既定 `true`）と、URL の `#ID` を追うか（`followHash`。`attachSections`・`attachTables`・`attachTabs` に指定する。既定 `true`）
+        description: 描いた要素と文書で決定した機能のオン・オフと、既定を適用した設定のツールチップを出す場所（本文の `placement` と図の `diagramPlacement`）と、`attachTables` に指定する表のピン止めの動き（既定を適用した設定の `table.pin`）と描いた直後に既定の列を留めるか（既定を適用した設定の `table.pinDefault`）とコードブロックを折り返すか（既定を適用した設定の `code.wrap`）と長文の列の最小の幅（既定を適用した設定の `table.longColumnMin`）と 1 列の幅の上限を決める割合（既定を適用した設定の `table.columnMaxRatio`）と列の表示の通知（`mount` の `onColumnsChange`。`MdmarkColumnsChange` は `src/mount.ts` から型だけを読み込む）と、再生の開始の指定（`mount` の `mediaAutoplay`。省くと、再生のダイアログを開いた時と、本文の `autoplay` の動画・音声が初めて画面に入った時に再生を始める）と、`attachSections` に `states` として指定するセクションの開閉の記録（`SectionStates` は `src/section/section.interact.ts` から型だけを読み込む）と、部品の開閉の記録（`partStates`。`PartStates` は `src/shared/part-states.interact.ts` から型だけを読み込む。省くと記録しない）と、組の無いタブの選択の記録（`tabStates`。`TabStates` は `src/tabs/tabs.interact.ts` から型だけを読み込む）と、表の並べ替えと絞り込みの記録（`tableStates`。`TableSortFilterStates` は `src/table/table.interact.ts` から型だけを読み込む）と、付けたときに URL の `#ID` で開くか（`revealHash`。既定 `true`）と、URL の `#ID` を追うか（`followHash`。`attachSections`・`attachTables`・`attachTabs` に指定する。既定 `true`）
     returns:
       type: () => void
       description: 付けた操作を削除する関数
@@ -158,6 +158,18 @@ functions:
         condition: 両方の文に `{autoplay}` の動画を持つ 2 つの文を比べる範囲を、`deferMediaLoads` に経由して描いた要素に付け、見せ方を横並びに切り替える
         mock: なし
         expected: 切り替えた後に表示している 2 つの動画が、`preload="metadata"` と `autoplay` を持つ
+      - name: test_attach_interactions_when_body_autoplay_off
+        case: 正常
+        summary: 再生の開始の指定を、本文と比べる範囲の自動再生へ指定する
+        condition: '`{autoplay}` の動画 1 つと、両方の文に `{autoplay}` の動画を持つ 2 つの文を比べる範囲（見せ方はタブ）を、`deferMediaLoads` に経由して画面の中に描いた要素に、`media`・`compare`・`tabs` がオンで `false` を返却する `mediaAutoplay` を指定して付ける。続けて、見せ方を横並びに切り替える'
+        mock: '`mediaAutoplay` は呼ばれた回数を記録する。`HTMLMediaElement.prototype.play` を、呼ばれた回数を記録する関数に差し替える'
+        expected: 付けた後は `mediaAutoplay` が 2 回（本文の動画と、選んだタブの動画）、切り替えた後は 4 回（描き直した 2 つの動画を加える）呼ばれる。どちらの時点でも、表示している動画が `preload="metadata"` で `autoplay` と `data-autoplay-pending` を持たず、`play` が 0 回
+      - name: test_attach_interactions_when_compare_side_by_side_operated
+        case: 正常
+        summary: 比べる範囲の横並びの中身の操作を、1 回のみ処理する
+        condition: '`mode` が `side-by-side` の比べる範囲の両方の文に、再生のボタン・画像・言語 `ts` のコードブロックを持つ要素に、全ての機能がオンで付ける。左の列の再生のボタンを押して閉じ、画像を押して閉じ、コピーのボタンを押す'
+        mock: '`navigator.clipboard.writeText` を、呼ばれた回数を記録し、50 ミリ秒後に解決する関数に差し替える'
+        expected: 再生のボタンと画像を押した後の `dialog[open]` はどちらも 1 つで、`writeText` が 1 回呼ばれる
 lead: '描いた文書への記法の操作の付与を受け持ち、描いた文書での読者の操作を追加・変更するときに参照する。'
 tags:
   - name: action:操作

@@ -785,6 +785,12 @@ files:
   - path: unit/helpers/clipboard.ts
     description: 単体テストで navigator.clipboard を差し替えて戻す処理を受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:クリップボード, topic:モック]
+  - path: unit/helpers/operate-once.ts
+    description: 単体テストで、再生のボタン・画像・コードブロックのコピーのボタンを 1 回押し、開いたダイアログの数とクリップボードへ書き込んだ回数を数える処理を受け持ち、操作の二重の処理を確認する単体テストの準備を変える際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:ダイアログ, topic:クリップボード]
+  - path: unit/helpers/viewport.ts
+    description: 単体テストで、テストが終わるまで画面を横に並べた 2 列が収まる大きさにする処理を受け持ち、左右に並べる表示を確認する単体テストの準備を変える際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom]
   - path: unit/helpers/core-rules.ts
     description: 単体テストで、マーカーを取得して機能を重ねた後に選んだコアルールだけを適用した markdown-it の解析器でトークンを作る処理を受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, tool:markdown-it]
@@ -2916,6 +2922,12 @@ files:
   - path: unit/helpers/media/short.mp3
     description: 結合テストの代役の配信が返却する 1 秒の音声の見本で、動画と音声の読み込みと解放を確認するテストの準備を変える際に参照する。
     tags: [topic:結合テスト, topic:音声]
+  - path: unit/src/media/media-autoplay.logic.test.ts
+    description: 「再生の開始の指定を呼び、再生を始めるかを決める処理」を確認する単体テストで、media-autoplay.logic.ts を変えた際に、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:動画, topic:音声]
+    related:
+      - to: src/media/media-autoplay.logic.ts
+        type: tests
   - path: unit/src/media/media-load.interact.browser.test.ts
     description: 「動画と音声の、近づいた時の読み込みと取り除かれた時の解放」を確認するブラウザで実行する単体テストで、media-load.interact.ts を変えた際に、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:動画, topic:音声]

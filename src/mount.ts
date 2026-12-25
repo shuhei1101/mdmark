@@ -9,6 +9,7 @@ import {
   type ResolvedConfig,
   resolveConfig,
 } from "./config.ts";
+import type { MdmarkParamDefinition } from "./diagram/definition.ts";
 import { colorDiffBlocks, loadDiffPair } from "./diff/blocks.ts";
 import {
   attachDiff,
@@ -99,7 +100,7 @@ export type MountOptions = {
   baseMarkdown?: string | null;
   /** `+columns` の表で列の表示を切り替えるたびに呼ぶ */
   onColumnsChange?: ((event: MdmarkColumnsChange) => void) | undefined;
-  /** 再生のボタンで再生のダイアログを開くたびに呼び、再生を始めるかを返却する関数。`false` を返すか例外を投げると、再生を始めずに開く。省くと開いたら再生を始める */
+  /** 再生のボタンで再生のダイアログを開くたびと、本文の `autoplay` の動画・音声が初めて画面に入った時に呼び、再生を始めるかを返却する関数。`false` を返却するか例外を投げると、再生を始めない。省くと再生を始める */
   mediaAutoplay?: (() => boolean) | undefined;
   /** 取り込む文書の表。キーは描く文書のフォルダからのパス。省くと include のマーカーを取り込み先が無い警告にする */
   includes?: Record<string, string>;
@@ -154,6 +155,34 @@ const mounted = new WeakMap<HTMLElement, MountHandle>();
 /** `mount` の通し番号（mermaid の `render` の id を、ページの中で重ねない） */
 let mountCount = 0;
 
+/** 差分の中に配置した要素に、文書と同じ設定で記法の操作を付け、削除する関数を返却する */
+const attachDiffInteractions = ({
+  root,
+  features,
+  paramDefinitions,
+  config,
+  opts,
+}: {
+  root: HTMLElement;
+  features: Record<string, boolean>;
+  paramDefinitions?: MdmarkParamDefinition[];
+  config: ResolvedConfig;
+  opts: MountOptions;
+}): (() => void) =>
+  attachInteractions({
+    root,
+    features,
+    paramDefinitions,
+    placement: config.tooltips.placement,
+    diagramPlacement: config.tooltips.diagramPlacement,
+    pinMode: config.table.pin,
+    pinDefault: config.table.pinDefault,
+    codeWrap: config.code.wrap,
+    longColumnMin: config.table.longColumnMin,
+    columnMaxRatio: config.table.columnMaxRatio,
+    mediaAutoplay: opts.mediaAutoplay,
+  });
+
 /** 差分のプレビューに出す埋め込んだ HTML の範囲を、文書に描くときと同じ描き方で描く関数を作る: 範囲の HTML を `html` のコードブロックに入れ `<!-- html -->` で囲んだ Markdown を文書を描く処理に経由し、得た枠の中身と、配置した要素にその描画の機能のオン・オフと操作できる部品の定義で記法の操作を付ける関数を返却する。`html` の機能がオフのときは枠が無く、空の文字と何もしない関数を返却する */
 const createDiffHtmlRenderer = ({
   config,
@@ -186,17 +215,12 @@ const createDiffHtmlRenderer = ({
     return {
       html: template.content.querySelector(".mdmark-html")?.innerHTML ?? "",
       attach: (root) =>
-        attachInteractions({
+        attachDiffInteractions({
           root,
           features: rendered.features,
           paramDefinitions: rendered.paramDefinitions,
-          placement: config.tooltips.placement,
-          diagramPlacement: config.tooltips.diagramPlacement,
-          pinMode: config.table.pin,
-          pinDefault: config.table.pinDefault,
-          codeWrap: config.code.wrap,
-          longColumnMin: config.table.longColumnMin,
-          columnMaxRatio: config.table.columnMaxRatio,
+          config,
+          opts,
         }),
     };
   };
@@ -229,6 +253,7 @@ const previewOptionsOf = ({
   aliases,
   icons,
   resolveIdLink,
+  mediaAutoplay,
 }: MountOptions): Omit<MountOptions, "markdown" | "config" | "includes"> => {
   return {
     ...(index ? { index } : {}),
@@ -236,6 +261,7 @@ const previewOptionsOf = ({
     ...(aliases ? { aliases } : {}),
     ...(icons ? { icons } : {}),
     ...(resolveIdLink ? { resolveIdLink } : {}),
+    ...(mediaAutoplay ? { mediaAutoplay } : {}),
   };
 };
 
@@ -848,7 +874,11 @@ export const mount = ({
         open: diffMode === "open",
         controls: opts.diffControls !== false,
         layout: diffMode === "side-by-side" ? "side-by-side" : "lines",
-        renderMarkdown: (markdown) => renderMarkdown({ markdown }).html,
+        markdownRenderer: {
+          render: (markdown) => renderMarkdown({ markdown }),
+          attach: (target) =>
+            attachDiffInteractions({ ...target, config, opts }),
+        },
       });
       return;
     }

@@ -1087,7 +1087,7 @@ terms:
   description: '`<mdmark-comments>` の `selectionActions` で利用側が指定し、本文の文字を選んだときにコメントのボタンの右に並べるボタン。押すと選んだ文字とその前後をイベント `mdmark-selection-action` で通知する'
 - id: media-autoplay
   name: 再生の開始の指定
-  description: '`mount` の `mediaAutoplay`。再生のボタンで再生のダイアログを開くたびに呼ぶ関数で、戻り値が `false` のときは動画・音声の再生を始めずに開く。指定しないときは開いたら再生を始める'
+  description: '`mount` の `mediaAutoplay`。再生のボタンで再生のダイアログを開くたびと、本文の `autoplay` の動画・音声が初めて画面に入った時に呼ぶ関数で、戻り値が `false` のときは動画・音声の再生を始めない。指定しないときは再生を始める'
   aliases:
   - mediaAutoplay
   - 再生を始めない指定

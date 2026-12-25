@@ -6370,6 +6370,24 @@ files:
   tags:
   - topic:pr
   - pr:1090
+- path: 1093/README.md
+  name: 'PR #1093 目次と概要'
+  description: 'PR #1093「本文の自動再生とコードブロックを描いた結果にも `mediaAutoplay` を適用し、描いた結果の中のダイアログが 2 つ開く不具合を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1093
+- path: 1093/ライブラリ本体.mark.md
+  name: 'PR #1093 ライブラリ本体の計画書'
+  description: 'PR #1093「本文の自動再生とコードブロックを描いた結果にも `mediaAutoplay` を適用し、描いた結果の中のダイアログが 2 つ開く不具合を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1093
+- path: 1093/要件.mark.md
+  name: 'PR #1093 要件と変更箇所の由来'
+  description: 'PR #1093「本文の自動再生とコードブロックを描いた結果にも `mediaAutoplay` を適用し、描いた結果の中のダイアログが 2 つ開く不具合を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1093
 - path: 1095/README.md
   name: 'PR #1095 目次と概要'
   description: 'PR #1095「`<mdmark-table>` で、`state.hidden` と描き直す前の列の表示を、列の定義の `hidden: true` より優先する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'

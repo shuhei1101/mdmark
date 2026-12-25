@@ -1,5 +1,7 @@
+import { deferMediaLoads } from "../media/media-load.interact.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
+import { SEPARATE_RANGE_ATTRIBUTE } from "../shared/own-scope.interact.ts";
 import { pairSideBySide } from "./blocks.ts";
 import { computeDiff, type DiffBlock } from "./compute.ts";
 import { renderDiffLines } from "./diff-lines.part.ts";
@@ -23,6 +25,20 @@ export type DiffHtmlRenderer = (html: string) => {
   html: string;
   /** 配置した要素に図の拡大・ツールチップ・操作できる部品などの操作を付け、削除する関数を返却する */
   attach: (root: HTMLElement) => () => void;
+};
+
+/** 左右に並べる差分の前と後の本文を文書と同じ描き方で描き、配置した要素に文書と同じ操作を付ける関数の組 */
+export type DiffMarkdownRenderer = {
+  /** Markdown を描いた HTML と、文書のマーカーを重ねた機能のオン・オフを返却する */
+  render: (markdown: string) => {
+    html: string;
+    features: Record<string, boolean>;
+  };
+  /** 配置した要素に、オンの機能の操作を付け、削除する関数を返却する */
+  attach: (target: {
+    root: HTMLElement;
+    features: Record<string, boolean>;
+  }) => () => void;
 };
 
 /** プレビューの前と後の、描いた中身に操作を付ける関数 */
@@ -138,6 +154,21 @@ const scopedValue = ({
   return undefined;
 };
 
+/** 2 つの本文のどちらかでオンの機能をオンにした、機能のオン・オフ */
+const mergeFeatures = ({
+  before,
+  after,
+}: {
+  before: Record<string, boolean>;
+  after: Record<string, boolean>;
+}): Record<string, boolean> =>
+  Object.fromEntries(
+    Object.keys({ ...before, ...after }).map((name) => [
+      name,
+      before[name] === true || after[name] === true,
+    ]),
+  );
+
 /** 埋め込んだ HTML の範囲の塊の前と後を、今の描画で描く。描いた中身に置き換えたブロックと、範囲ごとの操作を付ける関数を返却する */
 const renderBlocks = ({
   blocks,
@@ -176,7 +207,7 @@ export const attachDiff = ({
   renderHtml,
   hideWith = [],
   controls = true,
-  renderMarkdown,
+  markdownRenderer,
   open: openOption,
   layout: layoutOption,
 }: {
@@ -194,27 +225,31 @@ export const attachDiff = ({
   open?: boolean;
   /** 「変更表示」のボタンとリビジョンの選択を配置するか（既定 `true`。`false` のときは配置せず、配置した時点で開く） */
   controls?: boolean;
-  /** 差分の出し方（既定 `lines`。`side-by-side` は `renderMarkdown` を指定したときだけ左右に並べる） */
+  /** 差分の出し方（既定 `lines`。`side-by-side` は `markdownRenderer` を指定したときだけ左右に並べる） */
   layout?: "lines" | "side-by-side";
-  /** 前と後の本文を文書と同じ描き方で描いた HTML を返却する関数 */
-  renderMarkdown?: (markdown: string) => string;
+  /** 左右に並べる前と後の本文を文書と同じ描き方で描き、操作を付ける関数の組 */
+  markdownRenderer?: DiffMarkdownRenderer;
 }): (() => void) => {
   /** 前と後を文書と同じ描き方で描いて向かい合う行にし、左右に並べる差分を描く（ミニマップと数の文は付けない） */
   const renderSideBySide = (target: {
     texts: [string, string];
     pair: [DiffRevision, DiffRevision];
     result: HTMLElement;
-    render: (markdown: string) => string;
+    renderer: DiffMarkdownRenderer;
   }): void => {
-    const { texts, pair, result, render } = target;
+    const { texts, pair, result, renderer } = target;
     const sideOf = (markdown: string) => {
       const template = document.createElement("template");
-      template.innerHTML = render(markdown);
-      return { root: template.content, markdown };
+      const { html, features } = renderer.render(markdown);
+      template.innerHTML = html;
+      deferMediaLoads(template.content);
+      return { root: template.content, markdown, features };
     };
+    const before = sideOf(texts[0]);
+    const after = sideOf(texts[1]);
     const rows = pairSideBySide({
-      before: sideOf(texts[0]),
-      after: sideOf(texts[1]),
+      before,
+      after,
       segmenter: createSegmenter(),
     });
     if (rows.every((row) => row.kind === "same")) {
@@ -242,16 +277,21 @@ export const attachDiff = ({
     if (stacked !== null) {
       scopeIds({ root: stacked, prefix: `${panelId}-stacked-` });
     }
-    const { attach } = renderHtml("");
+    const features = mergeFeatures({
+      before: before.features,
+      after: after.features,
+    });
     for (const layout of result.querySelectorAll<HTMLElement>(
       ".mdmark-diff-pair, .mdmark-diff-pair-stacked",
     )) {
-      detachPreviews.push(attach(layout));
+      // 本文に付けた操作と二重に処理させない
+      layout.setAttribute(SEPARATE_RANGE_ATTRIBUTE, "");
+      detachPreviews.push(renderer.attach({ root: layout, features }));
     }
   };
   const openAtStart = openOption === true || !controls;
   const sideBySide =
-    layoutOption === "side-by-side" && renderMarkdown !== undefined;
+    layoutOption === "side-by-side" && markdownRenderer !== undefined;
   serial += 1;
   const panelId = `${ID_PREFIX}${String(serial)}`;
   const bar = parseElement(renderDiffToggle({ controls: panelId }));
@@ -393,7 +433,7 @@ export const attachDiff = ({
         texts: [defined(texts[0]), defined(texts[1])],
         pair,
         result,
-        render: renderMarkdown,
+        renderer: markdownRenderer,
       });
       return;
     }

@@ -32,7 +32,7 @@ functions:
     scope: internal
     summary: 各 `mdmark-tabs` にタブの並びを配置し、タブを選ぶ操作を付ける
     description: |-
-      `root` の中の比べる範囲の中身を除いた各 `mdmark-tabs`（`ownedElements`）に `attachTabGroup` を付け、頭にタブの並びを配置し、中身を `role="tabpanel"` にする。
+      `root` の中の、自分で操作を付ける範囲（`SEPARATE_RANGE`）の中身を除いた各 `mdmark-tabs`（`ownedElements`）に `attachTabGroup` を付け、頭にタブの並びを配置し、中身を `role="tabpanel"` にする。
       `data-group` を持つものは `loadTabChoice` のタブ名のタブ、無ければ 1 つ目を選ぶ。
       `data-group` を持たないものは、`states` を指定したとき、`partKey`（種類 `tabs`）の鍵の記録の `marker` が今のタブ名の並びの `JSON.stringify` と同じで、記録のタブ名が並びにあればそのタブを選ぶ（それ以外は 1 つ目）。読者が押すかキーで選ぶたびに、その鍵へ `{ name, marker }` を書き込む。
       中身の選び方を `tabPanelSelectors` に登録する。

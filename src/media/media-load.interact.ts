@@ -1,4 +1,5 @@
 import { ownedElements } from "../shared/own-scope.interact.ts";
+import { shouldAutoplay } from "./media-autoplay.logic.ts";
 
 // 読み込みを始める余裕（画面とスクロールする領域の上下に 1 画面分）
 const MEDIA_LOAD_MARGIN = "100% 0px";
@@ -35,6 +36,8 @@ const loaded = new Set<HTMLMediaElement>();
 const waiting = new Set<HTMLMediaElement>();
 // 解放した要素の、入れ直した時に戻す値
 const releasedMedia = new WeakMap<HTMLMediaElement, ReleasedMedia>();
+// 自動再生を待つ要素の、再生の開始の指定。監視を共有しても、要素を描いた文書の指定を呼ぶ
+const autoplayOptions = new WeakMap<HTMLMediaElement, () => boolean>();
 // 次のフレームの解放を予約しているか（`waiting` は予約の間に空になることがあるため、件数では判定しない）
 let releaseScheduled = false;
 
@@ -188,9 +191,12 @@ const queueRemoved = (observers: MediaObservers): void => {
   scheduleRelease(observers);
 };
 
-/** 待っていた自動再生を始める */
+/** 待っていた自動再生を始める。再生の開始の指定が始めないと決めた要素は、止めたままにする */
 const startAutoplay = (media: HTMLMediaElement): void => {
   media.removeAttribute(PENDING_AUTOPLAY_ATTRIBUTE);
+  if (!shouldAutoplay(autoplayOptions.get(media))) {
+    return;
+  }
   media.setAttribute("autoplay", "");
   media.play().catch(() => {
     // ブラウザが自動再生を許可しない場合と、読み込む前に取り除かれた場合は、読者が再生バーから再生する
@@ -262,9 +268,12 @@ export const deferMediaLoads = (root: ParentNode): void => {
 /** `root` の中の再生バーを持つ動画・音声を、画面に近づいた時に読み込み、文書から取り除かれた時に解放する。まだ近づいていない要素と、まだ画面に入っていない要素の監視を解除する関数を返却する（読み込みを始めた要素の解放は続ける） */
 export const attachMediaLoads = ({
   root,
+  mediaAutoplay,
 }: {
   /** 描いた文書の根 */
   root: HTMLElement;
+  /** 自動再生の動画・音声が初めて画面に入った時に呼び、再生を始めるかを返却する（省くと始める） */
+  mediaAutoplay?: (() => boolean) | undefined;
 }): (() => void) => {
   sharedObservers ??= createObservers();
   const { near, visible } = sharedObservers;
@@ -276,6 +285,9 @@ export const attachMediaLoads = ({
     near.observe(media);
     if (media.hasAttribute(PENDING_AUTOPLAY_ATTRIBUTE)) {
       visible.observe(media);
+      if (mediaAutoplay !== undefined) {
+        autoplayOptions.set(media, mediaAutoplay);
+      }
     }
   }
   return () => {

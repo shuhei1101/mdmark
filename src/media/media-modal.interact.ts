@@ -1,4 +1,5 @@
 import { ownsElement } from "../shared/own-scope.interact.ts";
+import { shouldAutoplay } from "./media-autoplay.logic.ts";
 import { renderMediaModal } from "./media-modal.part.ts";
 
 // 再生のボタン
@@ -55,25 +56,6 @@ const modalHtmlOf = ({
     loop: dataset["mediaLoop"] !== undefined,
     autoplay,
   });
-};
-
-/** 再生の開始の指定を呼び、再生を始めるかを返却する。指定が無ければ始める。`false` を返したときと例外を投げたときは始めない */
-const shouldAutoplay = (
-  mediaAutoplay: (() => boolean) | undefined,
-): boolean => {
-  if (mediaAutoplay === undefined) {
-    return true;
-  }
-  try {
-    return mediaAutoplay();
-  } catch (error) {
-    console.error(
-      "[mdmark] 再生の開始の指定が例外を投げました",
-      "mediaAutoplay",
-      error,
-    );
-    return false;
-  }
 };
 
 /** 再生のボタンを押すと再生のダイアログを開いて再生し（`mediaAutoplay` が `false` を返すか例外を投げたときは再生を始めずに開き）、閉じたら再生を止めて削除する。受け取りを解除する関数を返却する */

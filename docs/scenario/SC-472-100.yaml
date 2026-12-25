@@ -8,7 +8,7 @@ trigger: 読者が、言語が markdown のコードブロックの中身を描�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
   - コードブロックの機能（`code`）がオン（既定）
-success_guarantee: 言語が `markdown`・`md` のコードブロックだけに Raw のボタンが出る。描いた直後は中身を描いた結果で（code のマーカーで指定したコードブロックは元の Markdown で）、Raw のボタンを押すと元の Markdown が出て、もう一度押すと描いた結果に戻る。どちらの表示でも、コピーボタンは元の Markdown をコピーする。
+success_guarantee: 言語が `markdown`・`md` のコードブロックだけに Raw のボタンが出る。描いた直後は中身を描いた結果で（code のマーカーで指定したコードブロックは元の Markdown で）、Raw のボタンを押すと元の Markdown が出て、もう一度押すと描いた結果に戻る。どちらの表示でも、コピーボタンは元の Markdown をコピーする。描いた結果の中の動画・音声・画像では、本文と同じ操作と、利用側のページの再生を始めない指定が有効になる。
 minimal_guarantee: 描いた結果を出せないときも、元の Markdown の表示とコピーボタンは今のとおり使用できる。
 scenarios:
   - name: 正常シナリオ
@@ -98,9 +98,46 @@ scenarios:
       - 言語のラベル・コピーボタン・Raw のボタンが出ていない
       - コードブロックが記載した Markdown のまま出ている
     test: test_normal_when_feature_off
+  - name: 正常シナリオ（描いた結果の中の動画と画像）
+    setup:
+      - name: 再生を始めない指定をするページ
+        description: 正常シナリオと同じページで、`mount` に動画・音声の再生を始めない指定をして描く
+      - name: 動画と画像を記載したコードブロックを持つ Markdown
+        description: '`![自動再生](auto.mp4){autoplay}`・`![操作の様子](demo.mp4){modal}`・`![グラフ](chart.png)` をそれぞれ 1 つの段落で記載した、言語 `markdown` のコードブロック 1 つを配置した文書'
+        notes: コードブロックの外に、動画と画像を配置しない
+      - name: Mock
+        description: 正常シナリオと同じ。動画と画像は手元の応答で返却する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant D as 描いた文書
+        U->>D: 文書を開き、描いた結果の中の自動再生の動画を画面に入れる
+        D-->>U: 止まった動画
+        U->>D: 描いた結果の中の再生のボタンを押す
+        D-->>U: 動画を再生せずに出す全画面のダイアログ
+        U->>D: Esc を押す
+        D-->>U: ダイアログを閉じた文書
+        U->>D: 描いた結果の中の画像を押す
+        D-->>U: 画像を拡大した全画面のダイアログ
+        U->>D: Esc を押す
+        D-->>U: ダイアログを閉じた文書
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`auto.mp4` の動画が画面に入った後、`auto.mp4` の `readyState` が 1 以上になり、`currentTime` が 0 のままで、`play` のイベントが 1 回も出ない'
+      - 再生のボタンを 1 回押すと、開いているダイアログが 1 つで、`demo.mp4` の動画の `play` のイベントが 1 回も出ない
+      - 画像を 1 回押すと、開いているダイアログが 1 つで、`chart.png` が表示されている
+      - どちらのダイアログも、Esc を 1 回押すと閉じて、開いているダイアログが無くなり、フォーカスが押したボタンか画像へ戻る
+    test: test_normal_when_media_in_preview
 tags:
   - name: topic:コードブロック
     main: true
   - name: topic:markdown
   - name: action:切り替え
   - name: action:描画
+  - name: topic:動画
+  - name: topic:画像

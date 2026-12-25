@@ -1,7 +1,10 @@
-/** 描き直した中身へ自分で操作を付ける範囲（2 つの文を比べる範囲） */
-const SEPARATE_RANGE = ".mdmark-compare";
+/** 中身へ自分で操作を付ける範囲を表す属性。操作を付ける側が、操作を付ける前に、その `root` にする要素へ付ける */
+export const SEPARATE_RANGE_ATTRIBUTE = "data-mdmark-separate-range";
 
-/** 要素が `root` に付ける操作の対象か。`root` の中の比べる範囲の中身は、その範囲が操作を付けるため対象にしない */
+/** 中身へ自分で操作を付ける範囲（2 つの文を比べる範囲・コードブロックの描いた結果・属性を持つ要素） */
+const SEPARATE_RANGE = `.mdmark-compare, .mdmark-code-preview, [${SEPARATE_RANGE_ATTRIBUTE}]`;
+
+/** 要素が `root` に付ける操作の対象か。`root` の中の、自分で操作を付ける範囲の中身は対象にしない */
 export const ownsElement = ({
   root,
   element,
