@@ -27,6 +27,9 @@ functions:
       `ts` と `js` を両方持つ範囲と同じ言語を 2 つ持つ範囲は記載の警告を差し込み、`template` を配置しない。
       `html-scripts` がオフのときは `css`・`ts`・`js` の `fence` を範囲の `html_block` の後ろにそのまま残す。
 
+      置き換えた `html_block` は、開きのマーカーのトークンの `map`（元の行の範囲）を引き継ぐ。
+      `markSourceLines` が根の要素に `data-source-line` を付け、差分のブロックの色分けと左右に並べる差分が、範囲を 1 つのブロックとして扱う。
+
       `html` がオフのときは何もしない（マーカーは `dropMarks` が取り除く）。
 
       置き換える HTML は次の順で作る。
@@ -111,6 +114,12 @@ functions:
         condition: '`features` を指定しない。範囲は上と同じ'
         mock: なし
         expected: '`div.mdmark-html` に `style`・`template` が無く、範囲の後ろに `<pre><code class="language-css">` と `<pre><code class="language-ts">`'
+      - name: test_build_embedded_html_when_source_line
+        case: 正常
+        summary: 範囲の根の要素に、開きのマーカーの行番号を付ける
+        condition: 段落と空行の後の、Markdown の 3 行目から始まる `<!-- html -->` の範囲
+        mock: なし
+        expected: '`div.mdmark-html` が `data-source-line="2"` を持つ'
     refs:
       - to: MOD-472-214
         item: functions[sanitizeEmbedded]
