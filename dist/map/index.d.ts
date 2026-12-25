@@ -1,6 +1,7 @@
 import type { ResolvedConfig } from "../config.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
 import { type MdmarkIconNode } from "../shared/icon-node.logic.ts";
+import { type LocateMapItem } from "./flow-view.ts";
 import type { MapState } from "./state.ts";
 export { attachMapFlow } from "./flow-view.ts";
 export { attachMapSequence } from "./sequence-view.ts";
@@ -22,6 +23,8 @@ export type MapHooks = {
     states?: Map<string, Partial<MapState>> | undefined;
     /** 図を描く処理が例外を投げた範囲ごとに、全ての図を付けた後に 1 回呼ぶ。省くと、付けた操作を全て解除してから最初の例外を投げ直す（map の図のカスタム要素） */
     onError?: ((error: unknown) => void) | undefined;
+    /** map の図のカスタム要素だけが指定する。構成図の上に描く種類の図を付けた後に、ノードかグループの場所を返却する関数を指定して 1 回呼ぶ */
+    onLocate?: ((locate: LocateMapItem) => void) | undefined;
 };
 /** 変更前と今の Mermaid の差分（`unavailable` は差分を出せない理由） */
 export type MapSourceDiff = {

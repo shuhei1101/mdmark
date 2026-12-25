@@ -28,7 +28,7 @@ declare abstract class DiagramElement<Definition> extends BaseElement {
     disconnectedCallback(): void;
     /** 描画を次のマイクロタスクに 1 回だけ予約する */
     scheduleRender(): void;
-    /** 定義を確認し、誤りがあれば通知ブロックを、無ければ図の枠と図の部品を描く */
+    /** 定義を確認し、誤りがあれば通知ブロックを、無ければ図の枠と図の部品を描いてフォーカスを戻す */
     renderNow(): void;
     /** 図の部品に固有の操作を付け、解除する関数を返却する */
     protected abstract attachPart(args: {

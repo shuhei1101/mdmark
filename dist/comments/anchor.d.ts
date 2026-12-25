@@ -3,6 +3,8 @@ import type { MdmarkComment, MdmarkCommentDraft } from "./spec.ts";
 export declare const CONTEXT_CHARS = 32;
 /** コメントを付けない場所: この中の選びにはボタンを出さない */
 export declare const COMMENT_EXCLUDED = "input, textarea, pre, code, .mdmark-view-switch, .mdmark-view-board, .mdmark-filter-drawer, .mdmark-comment-mark, .mdmark-comment-popover, .mdmark-comment-add, .mdmark-comment-orphans";
+/** 選んだ文字の始まりと終わりが同じ 1 つに入っていればコメントを付けられるブロック */
+export declare const COMMENT_BLOCKS = "p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote";
 /** 本文の文字と、文字のセクションごとの始まりの位置 */
 export type CommentText = {
     /** 文字のセクションをつないだ本文の文字 */

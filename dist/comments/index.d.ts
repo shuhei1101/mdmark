@@ -1,3 +1,4 @@
+import { type CommentFocusRecord } from "./comment-focus.interact.ts";
 import { type MdmarkCommentDraft, type MdmarkCommentStore, type MdmarkSelectionAction } from "./spec.ts";
 /** `attachComments` の Promise の値 */
 export type CommentsController = {
@@ -7,6 +8,10 @@ export type CommentsController = {
     reload: () => Promise<void>;
     /** その `id` のコメントのマーカーへ移って強調する */
     focus: (id: string) => void;
+    /** マーカー・吹き出し・入力欄・ボタンのフォーカスの場所を記録する。`detach` より先に呼ぶ */
+    captureFocus: () => CommentFocusRecord | undefined;
+    /** 記録に対応するマーカーかブロックへフォーカスを戻す */
+    restoreFocus: (record: CommentFocusRecord) => void;
 };
 /** コメントの部品のモジュール（`dist/comments.js`）が export する関数 */
 export type CommentsPartModule = {

@@ -1,4 +1,4 @@
-import { type FocusItem } from "./mdmark-table-focus.logic.ts";
+import { type FocusContent } from "../shared/focus-target.interact.ts";
 /** 表の中でフォーカスを持つ要素の場所 */
 export type TableFocusPlace = 
 /** 行を押せる表の行 */
@@ -17,11 +17,8 @@ export type TableFocusPlace =
     kind: "content";
     row: string;
     column: string;
-    element: HTMLElement;
-    /** セルの中のフォーカスできる要素の並び */
-    items: FocusItem[];
-    /** `items` のうち `element` の位置 */
-    index: number;
+    /** セルの中の場所 */
+    content: FocusContent;
 }
 /** 本文の外の要素 */
  | {

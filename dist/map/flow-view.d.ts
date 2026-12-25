@@ -9,8 +9,31 @@ import type { MapArgs, MapKind, MapLine } from "./spec.ts";
 import { type MapState } from "./state.ts";
 /** 強調するときに map-dim を付ける要素のセレクター（ノード・線・ラベル・ライフライン） */
 export declare const DIM_SELECTOR = ".mdmark-diagram-node, .mdmark-diagram-wire, .mdmark-diagram-label, .mdmark-diagram-lifeline";
+/** ノードとグループの、今の図での場所 */
+export type MapItemPlace = 
+/** 描いている */
+{
+    kind: "shown";
+}
+/** 閉じたグループの中にある（`group` は、描いている最も外の閉じたグループの ID） */
+ | {
+    kind: "inside";
+    group: string;
+}
+/** 中へ入ったグループの外にあり、描いていない */
+ | {
+    kind: "outside";
+}
+/** 図のデータに無い */
+ | {
+    kind: "unknown";
+};
+/** ノードかグループの ID から、今の図での場所を返却する関数 */
+export type LocateMapItem = (id: string) => MapItemPlace;
 /** attachMapFlow の戻り値 */
 export type MapFlowHandle = {
+    /** ノードかグループの、今の図での場所を返却する */
+    locate: LocateMapItem;
     /** 外から強調を当てる（シーケンス図の再生） */
     focus: (target: {
         nodes: string[];

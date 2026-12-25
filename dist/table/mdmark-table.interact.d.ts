@@ -51,6 +51,15 @@ export type TableRowAddResult = {
     kind: "error" | "kept" | "added";
     message?: string | undefined;
 };
+/** 描き直した後に編集を続けるための、編集中のセルの場所 */
+export type TableCellEdit = {
+    /** 行のキー */
+    row: string;
+    /** 列のキー */
+    column: string;
+    /** 入力欄の入力位置 */
+    offset: number;
+};
 /** 行のキーを持つ本文の行 */
 export declare const keyedRows: (wrapper: HTMLElement) => HTMLTableRowElement[];
 /** 押せる行か */
@@ -68,7 +77,14 @@ export declare const focusTargetIn: (wrapper: HTMLElement) => HTMLElement | unde
 export declare const cancelTableEdit: ({ wrapper, }: {
     wrapper: HTMLElement;
 }) => boolean;
-/** 行とセルの操作を付け、受け取りを解除して編集中のセルを取り消す関数を返却する */
+/** `attachTableRows` を付けた表の編集中のセルの、行と列のキーと入力位置 */
+export declare const editedCellIn: (wrapper: HTMLElement) => TableCellEdit | undefined;
+/** 描き直した表で、同じ行のキー・同じ列のセルの編集を今の値で始め、入力位置を戻す。そのセルが無いか、表示していないか、編集できなければ何もしない */
+export declare const resumeCellEdit: ({ wrapper, edit, }: {
+    wrapper: HTMLElement;
+    edit: TableCellEdit;
+}) => void;
+/** 行とセルの操作を付け、受け取りを解除して編集中のセルを取り消す（押した操作の確定を待っていれば確定する）関数を返却する */
 export declare const attachTableRows: ({ wrapper, handlers, }: {
     wrapper: HTMLElement;
     handlers: TableRowHandlers;
