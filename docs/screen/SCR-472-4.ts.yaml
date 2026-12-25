@@ -788,6 +788,8 @@ elements:
         value: 外へ戻る（中だけを描いていないときは押せない）・全て開く・全て閉じる・参加者の並び順と選択を元に戻す（選んだか並べ替えたときだけ押せる）
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
         value: docs/component/CMP-472-4.ts#
@@ -829,6 +831,8 @@ elements:
         value: 要素「map の構成図」と同じ（全て開く・全て閉じるはテーブルの列と分類の両方）
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
         value: docs/component/CMP-531-1.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態）
@@ -870,6 +874,8 @@ elements:
         value: 要素「map の構成図」と同じ
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
         value: docs/component/CMP-531-2.ts#
@@ -911,6 +917,8 @@ elements:
         value: 要素「map の構成図」と同じ（全て開く・全て閉じるはクラスのメンバーと namespace の両方）
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
         value: docs/component/CMP-596-1.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態）
@@ -952,6 +960,8 @@ elements:
         value: 要素「map の構成図」と同じ
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
         value: docs/component/CMP-596-2.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態）
@@ -993,6 +1003,8 @@ elements:
         value: 要素「map の構成図」と同じ
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
         value: docs/component/CMP-596-3.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態）
@@ -2710,6 +2722,8 @@ elements:
         value: 要素「map の構成図」と同じ（全て開く・全て閉じるは 1 レイヤー目の子を持つ枝、「配置と選択を元に戻す」は選んだときだけ押せる）
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
         value: docs/component/CMP-649-1.ts#（`collapsed`・`selected` は文書のキーの状態（`documentKey` を指定した場合）。キーは項目の ID か表示する文字で、同じ文字の項目だけ `n{番号}`）
@@ -2747,6 +2761,8 @@ elements:
         value: 要素「map の構成図」と同じ（全て開く・全て閉じるは section か入れ子のブロックを持つとき、「配置と選択を元に戻す」は選んだときだけ押せる）
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
         value: docs/component/CMP-653-1.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態。section のキーは名前で、同じ名前の section だけ `s{番号}`）
