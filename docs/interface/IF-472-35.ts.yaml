@@ -16407,6 +16407,9 @@ flows:
         notes: '`diffMode` は `side-by-side`、`diffControls` は `false`'
       - name: 右側の目次を持たない 2 つの文書の取り出し元
         description: 見出しの無い文書と、見出しを持ち設定で機能 `side-toc` をオフにした文書。どちらも `r1` から `r2` で段落の単語を 1 つ書き換えた本文を返却する `DiffSource`
+      - name: コメントの余白の列を持つ文書の取り出し元
+        description: 見出しが無く、`r1` から `r2` で段落の単語を 1 つ書き換えた本文を返却する `DiffSource`。機能 `comments` をオンにし、コメントを 1 件も返却しない `commentStore` を指定して描く
+        notes: 描く先の要素の内側の幅は 768px・1200px の 2 通り
       - name: 幅を中身で決める場所
         description: '`display: flex` の要素の項目として配置した描く先の要素。見出しの無い文書を、`diffControls` を省いて描く'
       - name: Mock
@@ -16420,6 +16423,8 @@ flows:
         participant M as mdmark
         P->>M: 内側の幅ごとに mount({ el, markdown, docId, diffSource, diffMode: "side-by-side", diffControls: false })
         M-->>P: 768px 未満は狭い幅の並び、768px 以上は左右の列
+        P->>M: 内側の幅ごとに mount({ el, markdown, docId, diffSource, commentStore, diffMode: "side-by-side", diffControls: false })
+        M-->>P: 768px は狭い幅の並び、1200px は左右の列
         P->>M: 幅を中身で決める場所の el に mount({ el, markdown, docId, diffSource, diffMode: "side-by-side" })
         P->>M: 「変更表示」を押す
         M-->>P: 描く先の要素の幅を縮めずに出した狭い幅の並び
@@ -16428,6 +16433,7 @@ flows:
       <!-- /map -->
     expected:
       - 2 つの文書とも、内側の幅が 600px・767px の場合は `div.mdmark-diff-pair-stacked` のみが表示され、768px・1200px の場合は `div.mdmark-diff-pair` のみが表示される
+      - コメントの余白の列を持つ文書は、内側の幅が 768px の場合は `div.mdmark-diff-pair-stacked` のみが表示され、1200px の場合は `div.mdmark-diff-pair` のみが表示される
       - 幅を中身で決める場所では、「変更表示」を押した後の描く先の要素の内側の幅が「変更表示」のボタンの幅以上で、`div.mdmark-diff-pair-stacked` のみが表示される
     refs:
       - to: SC-472-55
