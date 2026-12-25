@@ -13,11 +13,11 @@ use_cases:
 docs:
   - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
     new: false
-    change: '`state.hidden` を記載した場合は列の定義の `hidden` を使用しないこと、描き直しで加わった列は列の定義で隠すかを決定することと、入力行に欄を配置する列の決定に合わせた説明を記載する'
+    change: '`state.hidden` を記載した場合は列の定義の `hidden` を使用しないこと、描き直しで加わった列は列の定義で隠すかを決定すること、描いた後に列の表示を変える場合は `state.hidden` を代入することと、入力行に欄を配置する列の決定に合わせた説明を記載する'
     status: todo
   - page: docs/guide/API.mark.md
     new: false
-    change: '`columns[].hidden`・`state.hidden` の説明と「表の状態」に、列の表示の優先順位と、描き直しで加わった列の扱いを記載する'
+    change: '`columns[].hidden`・`state.hidden` の説明と「表の状態」に、列の表示の優先順位と、描き直しで加わった列の扱いと、描いた後に列の表示を変える場合は `state.hidden` を代入することを記載する'
     status: todo
 scope_out:
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
