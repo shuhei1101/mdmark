@@ -2,7 +2,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-793-2.yaml
     impact: changed
-    detail: 最初から隠す列を、アプリが保存した表の状態で表示した状態に戻せる。利用者が表示した列は、アプリが行のデータや列の定義を指定し直しても表示したままになる
+    detail: 最初から隠す列を、アプリが保存した表の状態で表示した状態に戻せる。利用者が表示した列は、アプリが行のデータや列の定義を指定し直しても表示したままになる。行の追加の入力行には、表示している列の欄が並ぶ
     depends_on: []
   - kind: composite
     scenario: docs/scenario/SC-793-1.yaml
