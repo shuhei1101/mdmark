@@ -1,0 +1,43 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: アプリがビュー・コメント・コメントの一覧・グラフ・操作できる部品・map の図のデータを指定し直しても、利用者が操作していた項目・ノード・ボタンなどからキーボードの操作を続けられる。操作していた項目が無くなった場合は、次の項目、無ければ前の項目、どちらも無ければ要素の中の親から続けられる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: セルの編集中にほかのボタン・リンク・セル・行をポインターで押すと、編集が確定し、押した操作も 1 回で実行される。マウスとタッチで同じ動作になる
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: ビューで項目を探し、コメントを付け、図で確認する流れは変わらない。データを指定し直した後の処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-797-2.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 一覧を探して編集し、保存する流れは変わらない。セルの編集を確定する処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-793-2.yaml
+docs:
+  - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
+    new: false
+    change: データを指定し直した後にフォーカスを保つ要素と、操作していた項目が無くなった場合の移動先を、カスタム要素ごとに記載する
+    status: todo
+  - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
+    new: false
+    change: セルの編集中にほかの要素を押すと、編集を確定してから、押した操作を実行することと、イベントが届く順番を記載する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
+    status: todo
+scope_out:
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none
+  - item: 文書のマーカーで描いたビュー・コメント・図と、`mountView`・`mountComments` で描いた部品のフォーカスの保持
+    reason: 要望はカスタム要素へのデータの代入のみを対象にする。`mount` の `update`・`reloadComments` の後にフォーカスが落ちるかは計測していない
+    plan: none
