@@ -198,7 +198,7 @@ classes:
         side_effects: 要素の中身を書き換え、操作を付ける。`mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add` を送信する関数をつなぐ
         process: |-
           1. `pending` を `false` にして読み取りの工程へ進み、要素がページに無いか `columns`・`rows` のどちらかが `undefined` なら何もしない
-          2. `assignedState` があれば `toInternalState({ state: assignedState, columns, emPx })` を、無ければ前の表の `captureTableState(wrapper)` を `withAddedColumns` に指定した結果を戻す状態にする（前の表に無かった列のみ、列の定義の `hidden`・`pinned` を加える）。3 の `checkTableSpec` の確認とここまでを、同じ読み取りの工程で実行する。書き込みの工程へ進み、`pending` が `true`（ほかの要素を描く間に代入し直された）か、要素がページに無ければ終える（代入された値は次の描画で使用する）。続けて `detach` を呼ぶ。`emPx` は要素の `font-size` の px。前の表から戻すときはその `page` を前のページとして記録し、`pageSize` が `renderedPageSize` と違えば戻す状態の `page` を `1` にする
+          2. `assignedState` があれば `toInternalState({ state: assignedState, columns, emPx })` を、無ければ前の表の `captureTableState(wrapper)` を `withAddedColumns` に指定した結果を戻す状態にする（前の表に無かった列のみ、列の定義の `hidden`・`pinned` を加える）。`checkTableSpec` が誤りを返却した場合は、`columns` が配列でないことがあるため、`toInternalState` と `withAddedColumns` を呼ばない。3 の `checkTableSpec` の確認とここまでを、同じ読み取りの工程で実行する。書き込みの工程へ進み、`pending` が `true`（ほかの要素を描く間に代入し直された）か、要素がページに無ければ終える（代入された値は次の描画で使用する）。続けて `detach` を呼ぶ。`emPx` は要素の `font-size` の px。前の表から戻すときはその `page` を前のページとして記録し、`pageSize` が `renderedPageSize` と違えば戻す状態の `page` を `1` にする
              1. 要素が前の描画で `data-fill` を持ち、`fill` が `true` の場合は、要素の直下の `.mdmark` と `.mdmark-table-scroll` のスクロールの位置と、前の表の並べ替え・絞り込み・今のページ（`captureTableState` の `sort`・`filters`・`page`）も、同じ読み取りの工程で記録する
              2. 書き込みの工程で `detach` を呼んだ後に、`fill` が `true` の場合は要素に `data-fill` を付け、それ以外は取り除く（手順 3 で通知ブロックにする場合も取り除く）
           2-2. `rowProcessing` が `app` で、`structureChanged` が `false` で、`assignedState` が無く、`detach` があり（操作を付けたままの表）、`checkTableSpec` が誤りを返却しない場合に限り（`rows`・`totalRows` のみを代入し直した）、`detach` を呼ばずに部分更新する。`cancelTableEdit` で編集中のセルを通知せずに取り消し、`toTableOptions` の結果で `renderPlainTable` を呼び、その `tbody` の中身の HTML と `totalRows` と、`applyCellRenderers` を呼ぶ `beforeMeasure` で `replaceTableRows` の工程を進めて終える。`cancelTableEdit` の後に呼んだ `captureCellFocus` が関数を返却すれば、`restoreFocus` に指定する（行を押せない表のセルへフォーカスを戻す）。書き込みの工程へ進んだ際の `pending` とページにあるかの確認は、2 と同じ
@@ -406,6 +406,12 @@ classes:
             condition: '`updated` が `hidden: true`、`state` が `hideMaxWidth: 2000` の 4 列で、`features.add.keyTitle` を持つ。テーブル設定で `updated` を表示して `owner` を隠し、「行追加」を押す'
             mock: なし（ブラウザ）
             expected: 入力行の `input.mdmark-table-add-value` のラベルが順に `タイトル`・`状態`・`更新日`
+          - name: test_render_now_when_columns_invalid_after_render
+            case: 異常
+            summary: 表を描いた後の誤った columns は、例外を投げずに通知ブロックにする
+            condition: 4 列の表を描いた後に、`columns` へ文字列、`null` を含む配列、正しい 4 列を順に代入する。`null` を含む配列の前には、正しい 4 列で表を描き直す
+            mock: '`window` の `error` イベントを記録する'
+            expected: 誤った代入の後はどちらもタイトル `この表を表示できません` の通知ブロックがあり、`error` イベントは届かない。正しい `columns` の後は `table` があり通知ブロックが無い
         callees:
           - MOD-793-1#functions[checkTableSpec]
           - MOD-793-1#functions[toTableOptions]
