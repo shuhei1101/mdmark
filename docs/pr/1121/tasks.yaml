@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-25T19:33:13.113472+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T19:36:21.552388+00:00'
   - process: モック作成
     status: skipped
     reason: 変わる見た目は map の線のラベルの位置と段の間隔で、ラベルを重ねないこと・置き場所が無いラベルをツールチップに出すこと・図の枠より広い図を横にスクロールすることが、要望と既存の期待値（SC-472-8）で決定している（判定フローチャート『モック要否』の Q3 NO）
