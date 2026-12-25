@@ -4022,6 +4022,30 @@ flows:
       - 3 回目の HTML の見出しが `id` と `mdmark-anchor` を持たず、`mdmark-toc` が無く、見出しの文字に `{#detail}` が残らない。`mdmark-section-body` が `data-section-key` の `section-概要`・`section-detail` を持つ
       - 4 回目の HTML が 1 回目と同じ
     test: test_normal_when_breaks_and_heading_ids_specified
+  - name: 異常系（改行と見出しの ID の指定が真偽値でない・TypeError）
+    summary: '`breaks`・`headingIds` に真偽値でない値を指定すると、TypeError を投げる'
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 誤った指定
+        description: '`breaks: "true"` と `headingIds: 0` の 2 通り'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown, breaks: "true" })
+        M-->>C: TypeError
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 通りとも `render` が `TypeError` を投げ、メッセージに誤った指定の名前（`breaks` か `headingIds`）を含む
+    test: test_error_when_breaks_or_heading_ids_not_boolean
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
@@ -4101,12 +4125,14 @@ request:
     default: '`false`'
     location: argument
     description: '`true` のとき、1 つの改行を `<br />` にする（制約「1 つの改行」）'
+    constraints: 真偽値。それ以外は `TypeError`
   - name: headingIds
     type: boolean
     required: false
     default: '`true`'
     location: argument
     description: '`false` のとき、見出しの `id` とアンカーを出力しない（制約「見出しの ID とアンカー」「目次」「セクション」）'
+    constraints: 真偽値。それ以外は `TypeError`
 response:
   - name: '-'
     type: string
@@ -4116,7 +4142,10 @@ response_notes: |-
   閉じたセクション・選んでいないタブ・ツールチップ・被参照の一覧の中身も文字列に含むため、スクリプトを動かさない環境でも読み込める。並べ替え・タブの切り替え・開閉などの操作は `mount` が付ける。
 exceptions:
   - name: なし（正常終了）
-    condition: 常に HTML 文字列を返却する。未知のマーカーと許可していない要素・属性は落とす
+    condition: '`breaks`・`headingIds` の指定が正しければ、常に HTML 文字列を返却する。未知のマーカーと許可していない要素・属性は落とす'
+  - name: TypeError
+    condition: '`breaks` か `headingIds` を真偽値でない値で指定する'
+    notes: メッセージに誤った指定の名前を含める
 constraints:
   - item: マーカーの書式
     constraint: '1 か所に付けるマーカーは `<!-- {名前}: {引数} -->`、範囲を持つマーカーは `<!-- {名前}: {引数} -->` 〜 `<!-- /{名前} -->`。
@@ -4703,10 +4732,10 @@ constraints:
     constraint: DOM を使用せず、ブラウザと Node の両方で動く。Node では `dist/index.js` を `import()` で読み込んで呼ぶ
   - item: 1 つの改行
     constraint: |-
-      `breaks` が `true` のとき、段落・項目・引用・表のセルの外の行内の文字の 1 つの改行を `<br />` と改行の文字にする。次の改行は `<br />` にしない。
+      `breaks` が `true` のとき、表のセルを除く、段落・項目・引用などの行内の文字の 1 つの改行を `<br />` と改行の文字にする。次の改行は `<br />` にしない。
 
       - 直前が `<br>`（`<br/>`・`<br />`）か、行末の空白 2 つ・`\` による改行
-      - 段落の外へ取り出す動画・音声の直前か直後。前後に文字があるときは、取り出した動画・音声を挟む 2 つの改行を 1 つの `<br />` にする
+      - 段落の外へ取り出す動画・音声の直前か直後。前後に文字があるときは、間に続く動画・音声の数によらず、前の文字と後の文字の間の改行を 1 つの `<br />` にまとめる
 
       記法の読み取り（注意書きの 1 行目・マーカー・脚注の定義など）と、コードブロックの中は変えない。1 回の呼び出しの指定は、次の呼び出しに残らない
 test_file: tests/integration/lib/render.test.ts
