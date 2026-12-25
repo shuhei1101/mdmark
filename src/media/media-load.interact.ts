@@ -35,6 +35,8 @@ const loaded = new Set<HTMLMediaElement>();
 const waiting = new Set<HTMLMediaElement>();
 // 解放した要素の、入れ直した時に戻す値
 const releasedMedia = new WeakMap<HTMLMediaElement, ReleasedMedia>();
+// 次のフレームの解放を予約しているか（`waiting` は予約の間に空になることがあるため、件数では判定しない）
+let releaseScheduled = false;
 
 /** 監視に加え直し、今の状態の通知をもう一度受ける */
 const observeAgain = ({
@@ -61,15 +63,16 @@ const restore = (media: HTMLMediaElement): void => {
   media.addEventListener(
     "loadedmetadata",
     () => {
+      // 読み込みを待つ間に解放し直した場合は、新しい記録で戻す
+      if (releasedMedia.get(media) !== released) {
+        return;
+      }
+      releasedMedia.delete(media);
       // 読み込みを待つ間に、利用側が別の `src` を設定した場合は戻さない
-      if (
-        releasedMedia.get(media) === released &&
-        media.getAttribute("src") === released.src
-      ) {
+      if (media.getAttribute("src") === released.src) {
         media.currentTime = released.time;
         media.playbackRate = released.rate;
       }
-      releasedMedia.delete(media);
     },
     { once: true },
   );
@@ -137,6 +140,18 @@ const release = ({
   }
 };
 
+/** 次のフレームの解放を予約する。予約は 1 つのみにする */
+const scheduleRelease = (observers: MediaObservers): void => {
+  if (releaseScheduled || waiting.size === 0) {
+    return;
+  }
+  releaseScheduled = true;
+  requestAnimationFrame(() => {
+    releaseScheduled = false;
+    releaseNext(observers);
+  });
+};
+
 /** 解放を待つ要素を 1 個解放し、残りを次のフレームに回す。待つ間に文書へ戻った要素は解放しない */
 const releaseNext = (observers: MediaObservers): void => {
   for (const media of waiting) {
@@ -151,18 +166,14 @@ const releaseNext = (observers: MediaObservers): void => {
       track({ observers, media });
     }
   }
-  if (waiting.size > 0) {
-    requestAnimationFrame(() => {
-      releaseNext(observers);
-    });
-  } else if (loaded.size === 0) {
+  scheduleRelease(observers);
+  if (waiting.size === 0 && loaded.size === 0) {
     observers.removal.disconnect();
   }
 };
 
 /** 読み込みを始めた要素のうち、文書から取り除かれたものを解放の順番に入れる */
 const queueRemoved = (observers: MediaObservers): void => {
-  const before = waiting.size;
   for (const media of loaded) {
     if (media.isConnected) {
       continue;
@@ -174,12 +185,7 @@ const queueRemoved = (observers: MediaObservers): void => {
       media.setAttribute("preload", "none");
     }
   }
-  // 待っている要素が既にあれば、次のフレームの解放は決まっている
-  if (before === 0 && waiting.size > before) {
-    requestAnimationFrame(() => {
-      releaseNext(observers);
-    });
-  }
+  scheduleRelease(observers);
 };
 
 /** 待っていた自動再生を始める */
