@@ -10,6 +10,7 @@ import {
   resolveConfig,
 } from "./config.ts";
 import type { MdmarkParamDefinition } from "./diagram/definition.ts";
+import { tagParams } from "./diagram/param.interact.ts";
 import { colorDiffBlocks, loadDiffPair } from "./diff/blocks.ts";
 import {
   attachDiff,
@@ -304,7 +305,7 @@ const parseElement = (html: string): HTMLElement => {
   return template.content.firstElementChild as HTMLElement;
 };
 
-/** 後と前の文書を、機能 `frontmatter` だけをオンにした同じ引数で描き、前の文書と比べて追加と削除の色を適用した後の文書の中身にする */
+/** 後と前の文書を、機能 `frontmatter` だけをオンにした同じ引数で描き、前の文書と比べて追加と削除の色を適用した後の文書の中身と、その中の操作できる部品の番号が指す定義の並びを返却する */
 const drawColoredBlocks = ({
   render,
   after,
@@ -315,22 +316,35 @@ const drawColoredBlocks = ({
   after: string;
   /** 前の Markdown */
   before: string;
-  /** Markdown を、機能 `frontmatter` だけをオンにした同じ引数で描いた HTML にする関数 */
-  render: (markdown: string) => string;
+  /** Markdown を、機能 `frontmatter` だけをオンにした同じ引数で描く関数 */
+  render: (
+    markdown: string,
+  ) => Pick<RenderedDocument, "html" | "paramDefinitions">;
   /** 元の機能 `frontmatter` のオン・オフ */
   frontmatter: boolean;
-}): DocumentFragment => {
-  const afterTemplate = document.createElement("template");
-  afterTemplate.innerHTML = render(after);
-  const beforeTemplate = document.createElement("template");
-  beforeTemplate.innerHTML = render(before);
+}): {
+  content: DocumentFragment;
+  paramDefinitions: MdmarkParamDefinition[];
+} => {
+  // 後の文書へ差し込んだ部品も自分の定義を参照できるよう、前と後の定義をつないだ並びの番号を付ける
+  const paramDefinitions: MdmarkParamDefinition[] = [];
+  const contentOfSide = (markdown: string): DocumentFragment => {
+    const template = document.createElement("template");
+    const rendered = render(markdown);
+    template.innerHTML = rendered.html;
+    tagParams({ root: template.content, offset: paramDefinitions.length });
+    paramDefinitions.push(...rendered.paramDefinitions);
+    return template.content;
+  };
+  const beforeContent = contentOfSide(before);
+  const afterContent = contentOfSide(after);
   colorDiffBlocks({
-    before: { root: beforeTemplate.content, markdown: before },
-    after: { root: afterTemplate.content, markdown: after },
+    before: { root: beforeContent, markdown: before },
+    after: { root: afterContent, markdown: after },
     segmenter: createSegmenter(),
     frontmatter,
   });
-  return afterTemplate.content;
+  return { content: afterContent, paramDefinitions };
 };
 
 /** 描いた結果の入れ子の `mount` が描く先の要素。URL の `#ID` を追わず、外の文書の開いた位置を動かさない */
@@ -509,12 +523,14 @@ export const mount = ({
         : (coloredFrom ??
           (base !== undefined && base !== markdown ? base : undefined));
     let rendered: MdmarkRendered;
+    let paramDefinitions: MdmarkParamDefinition[];
     if (markdown === undefined) {
       rendered = defined(opts.rendered);
+      paramDefinitions = rendered.paramDefinitions;
       el.replaceChildren(contentOf(rendered.html));
     } else {
       const painted = renderMarkdown({ markdown });
-      paint({ rendered: painted, markdown, from });
+      paramDefinitions = paint({ rendered: painted, markdown, from });
       rendered = painted;
     }
     // 文書の page のマーカーを、既定を適用した設定に重ねてこの描画の設定にする
@@ -525,7 +541,7 @@ export const mount = ({
     detachers.interactions = attachInteractions({
       root: body,
       features,
-      paramDefinitions: rendered.paramDefinitions,
+      paramDefinitions,
       placement: config.tooltips.placement,
       diagramPlacement: config.tooltips.diagramPlacement,
       pinMode: config.table.pin,
@@ -672,31 +688,32 @@ export const mount = ({
       resolveIdLink: opts.resolveIdLink,
       path: opts.path,
     });
-  /** 描いた HTML を要素に入れる。`from` があれば、前の Markdown と比べて色分けする */
+  /** 描いた HTML を要素に入れ、中の操作できる部品の定義を返却する。`from` があれば、前の Markdown と比べて色分けする */
   const paint = (target: {
     rendered: RenderedDocument;
     markdown: string;
     from: string | undefined;
-  }): void => {
+  }): MdmarkParamDefinition[] => {
     const { rendered, markdown, from } = target;
     if (from === undefined) {
       el.replaceChildren(contentOf(rendered.html));
-      return;
+      return rendered.paramDefinitions;
     }
     // 比べる中身はフロントマターの折りたたみを持つよう、機能 frontmatter だけをオンにして描く
     const withFrontmatter: ResolvedConfig = {
       ...config,
       features: { ...config.features, frontmatter: true },
     };
-    const colored = drawColoredBlocks({
+    const { content, paramDefinitions } = drawColoredBlocks({
       after: markdown,
       before: from,
       render: (source) =>
-        renderMarkdown({ markdown: source, drawn: withFrontmatter }).html,
+        renderMarkdown({ markdown: source, drawn: withFrontmatter }),
       frontmatter: rendered.features["frontmatter"] === true,
     });
-    deferMediaLoads(colored);
-    el.replaceChildren(colored);
+    deferMediaLoads(content);
+    el.replaceChildren(content);
+    return paramDefinitions;
   };
   /** この描画の設定のテーマと明暗を要素に適用する。右側の目次の出し方が変わったら、目次の状態を戻す */
   const applyAppearance = (drawn: ResolvedConfig): void => {

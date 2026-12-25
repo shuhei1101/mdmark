@@ -132,7 +132,23 @@ const attachParam = ({
   };
 };
 
-/** `root` の中の操作できる部品ごとに、スライダーの値でグラフを再描画する操作と、今の値を写す操作を付ける。`definitions` は `div.mdmark-param` の並びと同じ順。付けた操作を削除する関数を返却する */
+/** `element` の中の操作できる部品に、`root` の中の順に `offset` を加算した番号を `data-param-index` で付ける。部品を並べ替える・複製する・別の文書に差し込む前に呼び、`attachParams` が部品ごとに自分の定義を参照できるようにする。付いている番号は変えない */
+export const tagParams = ({
+  root,
+  element = root,
+  offset = 0,
+}: {
+  root: ParentNode;
+  element?: ParentNode;
+  offset?: number;
+}): void => {
+  const params = [...root.querySelectorAll<HTMLElement>(".mdmark-param")];
+  for (const param of element.querySelectorAll<HTMLElement>(".mdmark-param")) {
+    param.dataset["paramIndex"] ??= String(params.indexOf(param) + offset);
+  }
+};
+
+/** `root` の中の操作できる部品ごとに、スライダーの値でグラフを再描画する操作と、今の値を写す操作を付ける。`data-param-index` を持つ部品はその番号の、持たない部品は `div.mdmark-param` の並びの順の `definitions` を参照する。付けた操作を削除する関数を返却する */
 export const attachParams = ({
   root,
   definitions,

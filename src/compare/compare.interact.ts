@@ -1,3 +1,4 @@
+import { tagParams } from "../diagram/param.interact.ts";
 import { createSegmenter, scopeIds } from "../diff/panel.ts";
 import { attachTabGroup } from "../tabs/tabs.interact.ts";
 import {
@@ -129,20 +130,6 @@ const elementOf = (html: string): HTMLElement => {
     throw new Error("2 つの文を比べる範囲を描けません");
   }
   return element;
-};
-
-/** 範囲の中の操作できる部品に、`root` の中の順を `data-param-index` で残す。描き直した部品も、`root` に指定した部品の定義を同じ順で参照する */
-const tagParams = ({
-  root,
-  element,
-}: {
-  root: HTMLElement;
-  element: HTMLElement;
-}): void => {
-  const params = [...root.querySelectorAll<HTMLElement>(".mdmark-param")];
-  for (const param of element.querySelectorAll<HTMLElement>(".mdmark-param")) {
-    param.dataset["paramIndex"] ??= String(params.indexOf(param));
-  }
 };
 
 /** 描き直した範囲の中身に操作を付け、削除する関数を返却する。タブの見せ方は範囲のタブの組だけに切り替えを付けてタブの並びをバーの左へ移し、中身へは文ごとに操作を付ける */
