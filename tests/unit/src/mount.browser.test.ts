@@ -16,6 +16,7 @@ import { INQUIRY_COUNT_TEXT, wrapHtml } from "../helpers/charts.ts";
 import { restoreClipboard, stubClipboard } from "../helpers/clipboard.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../helpers/diagrams.ts";
 import { addStyles } from "../helpers/dom.ts";
+import { enlargeMap, mapViewportOf } from "../helpers/map.ts";
 import { settlePart } from "../helpers/part-modules.ts";
 
 /** 描く処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -2360,7 +2361,8 @@ const waitParts = async (el: HTMLElement): Promise<void> => {
 /** map の図の lib を閉じ、mermaid の図の高さと動画の幅をキーで変えて、変えた後の値を返す */
 const operateMapState = async (
   el: HTMLElement,
-): Promise<{ height: string; width: string }> => {
+): Promise<{ height: string; mapHeight: string; width: string }> => {
+  const mapHeight = enlargeMap(el);
   el.querySelector<HTMLButtonElement>(
     '[data-group-toggle="lib"][aria-expanded="true"]',
   )?.click();
@@ -2382,6 +2384,7 @@ const operateMapState = async (
       el.querySelector<HTMLElement>(
         'figure.mdmark-diagram[data-diagram="mermaid"] .mdmark-diagram-viewport',
       )?.style.height ?? "",
+    mapHeight,
     width:
       el
         .querySelector<HTMLElement>("figure.mdmark-media")
@@ -2414,6 +2417,7 @@ test(
     expect(
       el.querySelector('.map-closed-group[data-group="lib"]'),
     ).not.toBeNull();
+    expect(mapViewportOf(el).style.height).toBe(changed.mapHeight);
     expect(changed.height).not.toBe("");
     expect(
       el.querySelector<HTMLElement>(
@@ -2438,6 +2442,7 @@ test(
     const other = createElement();
     const second = await mountTracked({ el: other, opts: plain });
     await waitParts(other);
+    const initial = mapViewportOf(other).clientHeight;
     await operateMapState(other);
     second.destroy();
     // 実行
@@ -2447,12 +2452,13 @@ test(
     expect(
       other.querySelector('.map-closed-group[data-group="lib"]'),
     ).toBeNull();
+    expect(mapViewportOf(other).clientHeight).toBe(initial);
     expect(sessionStorage.length).toBe(0);
   },
   MERMAID_WAIT_MS * 4,
 );
 
-// 文書のキーを省いても update では図の開閉を保つ（正常系）
+// 文書のキーを省いても update では図の開閉と高さを保つ（正常系）
 test("test_mount_when_update_keeps_map_without_document_key", async () => {
   // 準備
   sessionStorage.clear();
@@ -2466,6 +2472,7 @@ test("test_mount_when_update_keeps_map_without_document_key", async () => {
       el.querySelector('[data-group-toggle="lib"][aria-expanded="true"]'),
     ).not.toBeNull();
   });
+  const changed = enlargeMap(el);
   el.querySelector<HTMLButtonElement>(
     '[data-group-toggle="lib"][aria-expanded="true"]',
   )?.click();
@@ -2482,6 +2489,7 @@ test("test_mount_when_update_keeps_map_without_document_key", async () => {
       el.querySelector('.map-closed-group[data-group="lib"]'),
     ).not.toBeNull();
   });
+  expect(mapViewportOf(el).style.height).toBe(changed);
   expect(sessionStorage.length).toBe(0);
 });
 

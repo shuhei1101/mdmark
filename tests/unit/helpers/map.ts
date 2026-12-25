@@ -909,3 +909,27 @@ export const ER_SUBGRAPH_DATA = `{
   "groups": {"記録": {"title": "記録", "tables": ["支払い", "入金"]}}
 }
 `;
+
+/** 最初の map の図の表示する枠 */
+export const mapViewportOf = (root: ParentNode): HTMLElement => {
+  const viewport = root.querySelector<HTMLElement>(
+    'figure.mdmark-diagram[data-diagram="map"] .mdmark-diagram-viewport',
+  );
+  if (viewport === null) throw new Error("map の図の表示する枠が無い");
+  return viewport;
+};
+
+/** 最初の map の図のリサイズハンドルにフォーカスして ↓ を 2 回押し、変えた後の表示する枠の `style.height` を返却する */
+export const enlargeMap = (root: ParentNode): string => {
+  const handle = root.querySelector<HTMLElement>(
+    'figure.mdmark-diagram[data-diagram="map"] .mdmark-diagram-resize',
+  );
+  if (handle === null) throw new Error("map の図のリサイズハンドルが無い");
+  handle.focus();
+  for (let count = 0; count < 2; count += 1) {
+    handle.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+    );
+  }
+  return mapViewportOf(root).style.height;
+};

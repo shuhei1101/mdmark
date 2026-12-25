@@ -1020,6 +1020,7 @@ test("test_attach_diagram_steps_when_many", async () => {
             root,
             figure: root.querySelector("figure.mdmark-diagram") as HTMLElement,
             placement: "bottom",
+            heightRecord: { kept: undefined, save: () => {} },
           }),
         ),
       ),
@@ -1040,4 +1041,40 @@ test("test_attach_diagram_steps_when_many", async () => {
     const top = heads?.getBoundingClientRect().top ?? Number.NaN;
     expect(Math.abs(top - topOf(index))).toBeLessThanOrEqual(1);
   }
+});
+
+// 指定した高さで開き、変えた高さを通知する（正常系）
+test("test_attach_diagram_steps_when_height_record", async () => {
+  // 準備
+  const { attachDiagramSteps } = await loadDiagrams();
+  const attach = (kept: number | undefined) => {
+    const root = createSizedRoot({ size: { width: 500, height: 1600 } });
+    const save = vi.fn<(height: number) => void>();
+    detachers.push(
+      ...runLayoutSteps([
+        attachDiagramSteps({
+          root,
+          figure: root.querySelector("figure.mdmark-diagram") as HTMLElement,
+          placement: "bottom",
+          heightRecord: { kept, save },
+        }),
+      ]),
+    );
+    return { root, save };
+  };
+  // 実行: 保った高さで付ける
+  const kept = attach(420);
+  // 検証
+  expect(viewportOf(kept.root).style.height).toBe("420px");
+  expect(kept.save).not.toHaveBeenCalled();
+  // 実行: ↓ を押す
+  handleOf(kept.root).focus();
+  await userEvent.keyboard("{ArrowDown}");
+  // 検証
+  expect(kept.save.mock.calls).toEqual([[452]]);
+  // 実行: 保った高さが無い
+  const initial = attach(undefined);
+  // 検証: 既定の上限（36rem = 576px）で開く
+  expect(viewportOf(initial.root).clientHeight).toBe(576);
+  expect(initial.save).not.toHaveBeenCalled();
 });
