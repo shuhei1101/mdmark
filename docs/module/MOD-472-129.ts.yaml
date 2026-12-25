@@ -192,6 +192,7 @@ functions:
     description: |-
       - `kept` は、図の番号の値の `height` が数値ならその値、無いか数値でなければ `undefined`
       - `save` は、図の番号の値の `height` のみを書き換え、ほかの状態とクエリ文字列は変えない。案内の間に高さを変えても、案内で中へ入ったグループを状態の記録に入れない
+      - `save` は、記録にある値を直接書き換えず、`height` を重ねた値を状態の記録の `set` で入れる。文書のキーの状態は、記録の `set`・`delete`・`clear` を呼んだ場合のみ sessionStorage へ記載されるため
       - 図の番号で区別するため、同じ題名の図が 2 つ以上あっても高さが混ざらない
     scope: public
     side_effects: '`save` を呼ぶと状態の記録を書き換える（状態の記録を sessionStorage に記載するかは `mount` が決める）'
@@ -210,8 +211,8 @@ functions:
         case: 正常
         summary: 変えた高さのみを入れ、もう一度作ると読み込む
         condition: '状態の記録の `1` に `collapsed: [read]`・`entered: read` があり、`index: 1` で作った `save` に `420` を指定してから、同じ状態の記録でもう一度作る'
-        mock: なし
-        expected: 1 回目の `kept` が `undefined`、2 回目の `kept` が `420`。状態の記録の `collapsed` が `[read]`・`entered` が `read` のまま
+        mock: 状態の記録の `set` の呼び出しを記録する
+        expected: 1 回目の `kept` が `undefined`、2 回目の `kept` が `420`。`save` で状態の記録の `set` が 1 回呼ばれる。状態の記録の `collapsed` が `[read]`・`entered` が `read` のまま
       - name: test_map_height_record_when_other_index
         case: 正常
         summary: 図の番号ごとに分ける
