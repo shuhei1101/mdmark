@@ -313,7 +313,10 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
   Reflect.deleteProperty(navigator, "clipboard");
-  history.replaceState(null, "", location.pathname);
+  // WebKit は `replaceState` を 10 秒に 100 回までに制限するため、テストが URL か状態を変えた場合だけ戻す
+  if (location.search + location.hash !== "" || history.state !== null) {
+    history.replaceState(null, "", location.pathname);
+  }
 });
 
 // 要素の中に Markdown を HTML として描く（正常系）
