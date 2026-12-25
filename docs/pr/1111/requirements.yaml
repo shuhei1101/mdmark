@@ -7,7 +7,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-793-2.yaml
     impact: changed
-    detail: セルの編集中にほかのボタン・リンク・セル・行をポインターで押すと、編集が確定し、押した操作も 1 回で実行される。マウスとタッチで同じ動作になる
+    detail: セルの編集中にほかのボタン（見出しの並べ替えのボタンを含む）・リンク・セル・行をポインターで押すと、編集が確定し、押した操作も 1 回で実行される。確定を受けてアプリが行や列の定義を指定し直す場合も、マウスとタッチで同じ動作になる
     depends_on: []
   - kind: composite
     scenario: docs/scenario/SC-797-1.yaml
