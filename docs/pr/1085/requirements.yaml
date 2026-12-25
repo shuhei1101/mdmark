@@ -68,3 +68,6 @@ scope_out:
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: タグを打つ際に release の作業で記載する
     plan: none
+  - item: MindStella が、表示中の文書と関係しない記録とコメントの変更でも本文を作り直す動作の修正
+    reason: 利用側（MindStella）の動作のため、shuhei1101/mindstella#1054 で起票した
+    plan: none
