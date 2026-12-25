@@ -17,7 +17,13 @@ import { restoreClipboard, stubClipboard } from "../helpers/clipboard.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../helpers/diagrams.ts";
 import { addStyles } from "../helpers/dom.ts";
 import { enlargeMap, mapViewportOf } from "../helpers/map.ts";
+import {
+  countCopies,
+  countImageDialogs,
+  countMediaDialogs,
+} from "../helpers/operate-once.ts";
 import { settlePart } from "../helpers/part-modules.ts";
+import { widenViewport } from "../helpers/viewport.ts";
 
 /** 描く処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMount = () => import("../../../src/mount.ts");
@@ -94,6 +100,7 @@ const sendBeforePrint = (): void => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  restoreClipboard();
   for (const handle of handles.splice(0)) {
     handle.destroy();
   }
@@ -1428,6 +1435,107 @@ test("test_mount_when_media_autoplay", async () => {
   expect(video).not.toBeNull();
   expect(video?.hasAttribute("autoplay")).toBe(false);
   expect(played).toBe(0);
+});
+
+/** 自動再生の動画・再生のボタン・画像・コードブロックを持つ本文 */
+const MEDIA_MARKDOWN = [
+  "![自動再生](auto.mp4){autoplay width=80}",
+  "",
+  "![操作の様子](demo.mp4){modal}",
+  "",
+  "![グラフ](chart.png)",
+  "",
+  "```ts",
+  "const a = 1;",
+  "```",
+  "",
+].join("\n");
+
+/** `play` を、呼ばれた回数を記録する関数に差し替える */
+const stubPlay = () =>
+  vi
+    .spyOn(HTMLMediaElement.prototype, "play")
+    .mockImplementation(() => Promise.resolve());
+
+// 描いた結果の中にも再生の開始の指定を適用し、1 回の操作を 1 回のみ処理する（正常系）
+test("test_mount_when_markdown_preview_media", async () => {
+  // 準備
+  addStyles();
+  const play = stubPlay();
+  const mediaAutoplay = vi.fn(() => false);
+  const el = createElement();
+  await mountTracked({
+    el,
+    opts: {
+      markdown: `\`\`\`\`markdown\n${MEDIA_MARKDOWN}\`\`\`\`\n`,
+      mediaAutoplay,
+    },
+  });
+  const preview = el.querySelector<HTMLElement>(".mdmark-code-preview");
+  if (preview === null) {
+    throw new Error("描いた結果が無い");
+  }
+  // 実行・検証: 自動再生の動画が画面に入る
+  preview.querySelector('video[src="auto.mp4"]')?.scrollIntoView();
+  await vi.waitFor(() => {
+    expect(mediaAutoplay).toHaveBeenCalledTimes(1);
+  });
+  expect(play).not.toHaveBeenCalled();
+  // 実行・検証: 再生のボタン・画像・コピーのボタンを押す
+  expect(await countMediaDialogs(preview)).toBe(1);
+  expect(mediaAutoplay).toHaveBeenCalledTimes(2);
+  expect(play).not.toHaveBeenCalled();
+  expect(await countImageDialogs(preview)).toBe(1);
+  expect(await countCopies(preview)).toBe(1);
+});
+
+// 左右に並べる差分の中にも再生の開始の指定を適用し、1 回の操作を 1 回のみ処理する（正常系）
+test("test_mount_when_side_by_side_media", async () => {
+  // 準備
+  addStyles();
+  await widenViewport();
+  const play = stubPlay();
+  const mediaAutoplay = vi.fn(() => false);
+  const el = createElement();
+  el.style.width = "1280px";
+  const contents: Record<string, string> = {
+    r1: `前の段落\n\n${MEDIA_MARKDOWN}`,
+    r2: `後の段落\n\n${MEDIA_MARKDOWN}`,
+  };
+  await mountTracked({
+    el,
+    opts: {
+      markdown: "本文",
+      docId: "guide",
+      diffMode: "side-by-side",
+      diffControls: false,
+      mediaAutoplay,
+      diffSource: {
+        revisions: () =>
+          Promise.resolve([
+            { id: "r2", at: "2026-10-19T07:40:00Z" },
+            { id: "r1", at: "2026-10-18T00:12:00Z" },
+          ]),
+        content: ({ revisionId }) =>
+          Promise.resolve(contents[revisionId] ?? ""),
+      },
+    },
+  });
+  // 実行・検証: 前の列と後の列の自動再生の動画が画面に入る
+  await vi.waitFor(() => {
+    expect(mediaAutoplay).toHaveBeenCalledTimes(2);
+  });
+  expect(play).not.toHaveBeenCalled();
+  const after = el.querySelectorAll(".mdmark-diff-pair-col")[1];
+  if (after === undefined) {
+    throw new Error("後の列が無い");
+  }
+  // 実行・検証: 再生のボタン・画像・コピーのボタンを押す
+  expect(await countMediaDialogs(after)).toBe(1);
+  expect(mediaAutoplay).toHaveBeenCalledTimes(3);
+  expect(play).not.toHaveBeenCalled();
+  expect(await countImageDialogs(after)).toBe(1);
+  expect(await countCopies(after)).toBe(1);
 });
 
 // どの描き方でも、離れた動画の読み込みを遅らせる（正常系）

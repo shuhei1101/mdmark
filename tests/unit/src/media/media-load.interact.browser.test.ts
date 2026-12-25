@@ -108,9 +108,12 @@ const preloadsOf = (root: ParentNode): Array<string | null> =>
   mediaIn(root).map((media) => media.getAttribute("preload"));
 
 /** 読み込みと解放を付け、後始末のために戻り値を記録する */
-const attachTracked = async (root: HTMLElement): Promise<() => void> => {
+const attachTracked = async (
+  root: HTMLElement,
+  mediaAutoplay?: () => boolean,
+): Promise<() => void> => {
   const { attachMediaLoads } = await loadMediaLoad();
-  const detach = attachMediaLoads({ root });
+  const detach = attachMediaLoads({ root, mediaAutoplay });
   detachers.push(detach);
   return detach;
 };
@@ -463,6 +466,136 @@ test("test_attach_media_loads_when_pending_autoplay_reinserted", async () => {
   await waitForLoads([media]);
   await settle();
   expect(play).toHaveBeenCalledTimes(1);
+});
+
+// 再生の開始の指定が `false` を返却した動画を、読み込むのみで止めたままにする（正常系）
+test("test_attach_media_loads_when_autoplay_off", async () => {
+  // 準備
+  const play = stubPlay();
+  let allow = false;
+  const mediaAutoplay = vi.fn(() => allow);
+  const root = createRootFromHtml(
+    tallHtml({
+      height: 5_000,
+      content: figureHtml({
+        top: VIEWPORT.height + 200,
+        attributes: `${PENDING_AUTOPLAY} muted`,
+      }),
+    }),
+  );
+  const media = firstMedia(root);
+  /** 指定を 1 回のみ呼び、読み込んだ動画を止めたままにしていることを確認する */
+  const expectStopped = (): void => {
+    expect(mediaAutoplay).toHaveBeenCalledTimes(1);
+    expect(play).not.toHaveBeenCalled();
+    expect(media.getAttribute("preload")).toBe("metadata");
+    expect(media.hasAttribute("autoplay")).toBe(false);
+    expect(media.hasAttribute(PENDING_AUTOPLAY)).toBe(false);
+  };
+  // 実行・検証: 近づいただけでは呼ばない
+  await attachTracked(root, mediaAutoplay);
+  await settle();
+  expect(mediaAutoplay).not.toHaveBeenCalled();
+  // 実行・検証: 画面に入れる
+  window.scrollTo(0, 500);
+  await settle();
+  expectStopped();
+  // 実行・検証: 始める指定に変え、外へ出してもう一度入れる
+  allow = true;
+  window.scrollTo(0, 0);
+  await settle();
+  window.scrollTo(0, 500);
+  await settle();
+  expectStopped();
+  // 実行・検証: 解放した後に画面の中へ入れ直す
+  root.remove();
+  await waitForRelease(media);
+  media.closest("figure")?.style.setProperty("top", "0");
+  document.body.append(root);
+  window.scrollTo(0, 0);
+  await waitForLoads([media]);
+  await settle();
+  expectStopped();
+});
+
+// 再生の開始の指定が例外を投げた動画を止めたままにし、ほかの動画の処理を続ける（異常系）
+test("test_attach_media_loads_when_autoplay_throws", async () => {
+  // 準備
+  const play = stubPlay();
+  const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+  const error = new Error("boom");
+  const mediaAutoplay = vi
+    .fn(() => true)
+    .mockImplementationOnce(() => {
+      throw error;
+    });
+  const attributes = `${PENDING_AUTOPLAY} muted`;
+  const root = createRootFromHtml(
+    figureHtml({ attributes }) + figureHtml({ attributes }),
+  );
+  // 実行
+  await attachTracked(root, mediaAutoplay);
+  await settle();
+  // 検証
+  const media = mediaIn(root);
+  expect(preloadsOf(root)).toEqual(["metadata", "metadata"]);
+  expect(media.filter((item) => item.hasAttribute(PENDING_AUTOPLAY))).toEqual(
+    [],
+  );
+  expect(media.filter((item) => item.hasAttribute("autoplay"))).toHaveLength(1);
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(logged).toHaveBeenCalledTimes(1);
+  expect(logged.mock.calls[0]).toContain("mediaAutoplay");
+  expect(logged.mock.calls[0]).toContain(error);
+});
+
+// 要素を描いた `mount` の再生の開始の指定を呼び、解除して入れ直した後も同じ関数を呼ぶ（正常系）
+test("test_attach_media_loads_when_autoplay_differs_by_root", async () => {
+  // 準備
+  const played: HTMLMediaElement[] = [];
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    played.push(this);
+    return Promise.resolve();
+  });
+  const attributes = `${PENDING_AUTOPLAY} muted`;
+  const stopped = createRootFromHtml(
+    tallHtml({
+      height: 100,
+      content:
+        figureHtml({ top: 0, attributes }) +
+        figureHtml({ top: VIEWPORT.height + 200, attributes }),
+    }),
+  );
+  const started = createRootFromHtml(figureHtml({ attributes }));
+  const refuse = vi.fn(() => false);
+  const allow = vi.fn(() => true);
+  // 実行
+  const detach = await attachTracked(stopped, refuse);
+  await attachTracked(started, allow);
+  await waitForLoads([...mediaIn(stopped), ...mediaIn(started)]);
+  await settle();
+  // 検証
+  expect(refuse).toHaveBeenCalledTimes(1);
+  expect(allow).toHaveBeenCalledTimes(1);
+  expect(played).toEqual(mediaIn(started));
+  // 実行: 解放して解除した後に、近い位置の動画を画面の中へ入れ直す
+  const near = mediaIn(stopped)[1];
+  if (near === undefined) {
+    throw new Error("動画がありません");
+  }
+  stopped.remove();
+  await waitForRelease(near);
+  detach();
+  near.closest("figure")?.style.setProperty("top", "0");
+  document.body.append(stopped);
+  await waitForLoads([near]);
+  await settle();
+  // 検証
+  expect(refuse).toHaveBeenCalledTimes(2);
+  expect(allow).toHaveBeenCalledTimes(1);
+  expect(played).toEqual(mediaIn(started));
 });
 
 // `src` が無い時に取り除いた動画は、後から設定した `src` を読み込まない（正常系）

@@ -5,9 +5,21 @@ import { renderDocument } from "../../../src/render/index.ts";
 import type { PartStates } from "../../../src/shared/part-states.interact.ts";
 import type { TableSortFilterStates } from "../../../src/table/table.interact.ts";
 import { wrapHtml } from "../helpers/charts.ts";
-import { createRoot, createRootFromHtml, removeRoots } from "../helpers/dom.ts";
+import { restoreClipboard } from "../helpers/clipboard.ts";
+import {
+  addStyles,
+  createRoot,
+  createRootFromHtml,
+  removeRoots,
+} from "../helpers/dom.ts";
 import { INTERACTION_SETTINGS } from "../helpers/interact.ts";
 import { loadSource } from "../helpers/lazy.ts";
+import {
+  countCopies,
+  countImageDialogs,
+  countMediaDialogs,
+} from "../helpers/operate-once.ts";
+import { widenViewport } from "../helpers/viewport.ts";
 
 /** 操作を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadInteract = () => import("../../../src/interact.ts");
@@ -19,6 +31,7 @@ afterEach(() => {
     detach();
   }
   removeRoots();
+  restoreClipboard();
   vi.restoreAllMocks();
   history.replaceState(null, "", location.pathname);
 });
@@ -674,4 +687,133 @@ test("test_attach_interactions_when_compare_has_code_fold", async () => {
   ).toHaveLength(1);
   expect(folded).toEqual([2, 3]);
   expect(hidden()).toEqual([]);
+});
+
+// 再生の開始の指定を、本文と比べる範囲の自動再生へ指定する（正常系）
+test("test_attach_interactions_when_body_autoplay_off", async () => {
+  // 準備
+  const { attachInteractions } = await loadInteract();
+  const { deferMediaLoads } = await loadSource(
+    import.meta.glob<typeof MediaLoadModule>(
+      "../../../src/media/media-load.interact.ts",
+    ),
+  );
+  const play = vi
+    .spyOn(HTMLMediaElement.prototype, "play")
+    .mockImplementation(() => Promise.resolve());
+  const mediaAutoplay = vi.fn(() => false);
+  // 見せ方の切り替えは元の行番号で文を対応させるため、行番号を持つ HTML を描く
+  const { html, features } = renderDocument({
+    markdown: [
+      "![本文](body.mp4){autoplay width=80}",
+      "",
+      "<!-- compare -->",
+      "",
+      "### 変更前",
+      "",
+      "![前](before.mp4){autoplay width=80}",
+      "",
+      "### 変更後",
+      "",
+      "![後](after.mp4){autoplay width=80}",
+      "",
+      "<!-- /compare -->",
+      "",
+    ].join("\n"),
+    config: resolveConfig({}),
+  });
+  addStyles();
+  await widenViewport();
+  const root = createRootFromHtml(html);
+  deferMediaLoads(root);
+  /** 表示している動画を、読み込むのみで止めたままにしていることを確認する */
+  const expectStopped = (count: number): void => {
+    const shown = [
+      ...root.querySelectorAll<HTMLVideoElement>("figure.mdmark-media video"),
+    ].filter((video) => video.checkVisibility());
+    expect(shown).toHaveLength(count);
+    for (const video of shown) {
+      expect(video.getAttribute("preload")).toBe("metadata");
+      expect(video.hasAttribute("autoplay")).toBe(false);
+      expect(video.hasAttribute("data-autoplay-pending")).toBe(false);
+    }
+    expect(play).not.toHaveBeenCalled();
+  };
+  // 実行
+  detachers.push(
+    attachInteractions({
+      root,
+      features: { ...features, media: true, compare: true, tabs: true },
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+      mediaAutoplay,
+    }),
+  );
+  // 検証: 本文の動画と、選んだタブの動画
+  await vi.waitFor(() => {
+    expect(mediaAutoplay).toHaveBeenCalledTimes(2);
+  });
+  expectStopped(2);
+  // 実行
+  [...root.querySelectorAll<HTMLButtonElement>("button")]
+    .find((button) => button.textContent.trim() === "横並び")
+    ?.click();
+  // 検証: 描き直した 2 つの動画を加える
+  await vi.waitFor(() => {
+    expect(mediaAutoplay).toHaveBeenCalledTimes(4);
+  });
+  expectStopped(3);
+});
+
+// 比べる範囲の横並びの中身の操作を、1 回のみ処理する（正常系）
+test("test_attach_interactions_when_compare_side_by_side_operated", async () => {
+  // 準備
+  const { attachInteractions } = await loadInteract();
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() =>
+    Promise.resolve(),
+  );
+  /** 再生のボタン・画像・コードブロックを持つ文 */
+  const contentOf = (code: string): string[] => [
+    "![操作の様子](demo.mp4){modal}",
+    "",
+    "![グラフ](chart.png)",
+    "",
+    "```ts",
+    code,
+    "```",
+    "",
+  ];
+  const { html, features } = renderDocument({
+    markdown: [
+      '<!-- compare: {"mode": "side-by-side"} -->',
+      "",
+      "### 変更前",
+      "",
+      ...contentOf("const a = 1;"),
+      "### 変更後",
+      "",
+      ...contentOf("const a = 2;"),
+      "<!-- /compare -->",
+      "",
+    ].join("\n"),
+    config: resolveConfig({}),
+  });
+  await widenViewport();
+  const root = createRootFromHtml(html);
+  detachers.push(
+    attachInteractions({
+      root,
+      features,
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+    }),
+  );
+  const column = root.querySelector(".mdmark-diff-pair-col");
+  if (column === null) {
+    throw new Error("左の列が無い");
+  }
+  // 実行・検証
+  expect(await countMediaDialogs(column)).toBe(1);
+  expect(await countImageDialogs(column)).toBe(1);
+  expect(await countCopies(column)).toBe(1);
 });

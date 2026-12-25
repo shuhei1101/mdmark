@@ -671,3 +671,59 @@ test("test_attach_diff_when_side_by_side", async () => {
   );
   expect(new Set(allIds).size).toBe(allIds.length);
 });
+
+// 左右に並べる本文の動画の読み込みと自動再生を遅らせ、自分で操作を付ける範囲にする（正常系）
+test("test_attach_diff_when_side_by_side_media", async () => {
+  // 準備
+  const root = createRoot();
+  const source = createSource({
+    override: {
+      content: ({ revisionId }) =>
+        Promise.resolve(`${revisionId === "r2" ? "後" : "前"}の段落\n動画`),
+    },
+    revisions: REVISIONS.slice(1),
+  });
+  /** 1 行目を段落、2 行目を自動再生の動画の図にする偽物の描き方 */
+  const renderMarkdown = (markdown: string): string =>
+    `<p data-source-line="0">${markdown.split("\n")[0] ?? ""}</p><figure class="mdmark-figure mdmark-media" data-source-line="1"><video src="a.mp4" controls autoplay muted preload="metadata"></video></figure>`;
+  const attached: { name: string; separate: boolean }[] = [];
+  const { attachDiff } = await loadPanel();
+  // 実行
+  detaches.push(
+    attachDiff({
+      root,
+      source,
+      docId: "guide",
+      renderHtml: (html) => ({
+        html,
+        attach: (layout) => {
+          attached.push({
+            name: layout.className,
+            separate: layout.hasAttribute("data-mdmark-separate-range"),
+          });
+          return () => {};
+        },
+      }),
+      renderMarkdown,
+      controls: false,
+      layout: "side-by-side",
+    }),
+  );
+  await vi.waitFor(() => {
+    expect(root.querySelector("div.mdmark-diff-pair")).not.toBeNull();
+  });
+  // 検証
+  expect(root.querySelectorAll("div.mdmark-diff-pair video")).toHaveLength(2);
+  expect(
+    root.querySelectorAll("div.mdmark-diff-pair-stacked video"),
+  ).toHaveLength(1);
+  for (const video of root.querySelectorAll("video")) {
+    expect(video.getAttribute("preload")).toBe("none");
+    expect(video.hasAttribute("data-autoplay-pending")).toBe(true);
+    expect(video.hasAttribute("autoplay")).toBe(false);
+  }
+  expect(attached).toEqual([
+    { name: "mdmark-diff-pair", separate: true },
+    { name: "mdmark-diff-pair-stacked", separate: true },
+  ]);
+});
