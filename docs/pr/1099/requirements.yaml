@@ -1,0 +1,26 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: none
+    detail: コメントの一覧でコメントを選ぶ操作と結果は変わらない。押せる場所でポインターの形状が変わるのみ
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: none
+    detail: 表の絞り込みの候補と、表示する集計を選ぶ操作と結果は変わらない。押せる場所でポインターの形状が変わるのみ
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: none
+    detail: アプリの画面の表で絞り込みの候補を選ぶ操作と結果は変わらない。押せる場所でポインターの形状が変わるのみ
+    depends_on: []
+scope_out:
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none
+  - item: 本文のタスクリストのチェックボックスのカーソル
+    reason: 表示のみで操作できない（`disabled`）ため、`pointer` にしない
+    plan: none
+  - item: 操作できる部品のスライダー（`input[type="range"]`）のカーソル
+    reason: 押して選ぶ要素ではなくドラッグで値を変える要素で、要望の対象に含まれない
+    plan: none
