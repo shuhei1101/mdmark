@@ -1500,7 +1500,7 @@ test("test_attach_map_flow_when_height_changed_in_walk", async () => {
 test("test_attach_map_flow_when_located", async () => {
   // 準備
   const mermaid = `flowchart LR
-  a --> c
+  a
   subgraph g1 [外]
     subgraph g2 [内]
       c

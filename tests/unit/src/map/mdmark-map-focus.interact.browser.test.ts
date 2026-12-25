@@ -108,15 +108,15 @@ const VIEWPORT = ".mdmark-diagram-viewport";
 
 /** 線 3 本とグループ 2 つの構成図の行 */
 const GROUPED = [
-  "a --> b",
-  "a --> b",
-  "b --> c",
   "subgraph g1 [前]",
   "a",
   "end",
   "subgraph g2 [後]",
   "c",
   "end",
+  "a --> b",
+  "a --> b",
+  "b --> c",
 ];
 
 // ノード・線・グループ・図の枠・それ以外を見分けて記録する（正常系）
@@ -208,7 +208,7 @@ test("test_restore_map_focus_when_node", async () => {
 test("test_restore_map_focus_when_hidden_node", async () => {
   // 準備
   const { captureMapFocus, restoreMapFocus } = await loadFocus();
-  const lines = ["a --> c", "subgraph g1 [後]", "c", "end"];
+  const lines = ["subgraph g1 [後]", "c", "end", "a --> c"];
   const before = await drawMap({ lines });
   focusOn({ root: before, selector: hitOf("c") });
   const record = defined(captureMapFocus(before));
@@ -254,7 +254,7 @@ test("test_restore_map_focus_when_wire_or_group", async () => {
   });
   const same = await drawMap({ lines: GROUPED });
   const removed = await drawMap({
-    lines: ["a --> b", "a --> b", "subgraph g2 [後]", "c", "end"],
+    lines: ["subgraph g2 [後]", "c", "end", "a --> b", "a --> b"],
   });
   const plain = await drawMap({ lines: ["a"] });
   const cases = [

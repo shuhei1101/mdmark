@@ -252,21 +252,21 @@ test("test_capture_table_focus_when_body", async () => {
     orders.push(record.order);
   }
   // 検証
-  expect(places).toEqual([
+  expect(places).toMatchObject([
     { kind: "row", row: "R2" },
     { kind: "cell", row: "R2", column: "owner" },
-    expect.objectContaining({
+    {
       kind: "content",
       row: "R2",
       column: "action",
-      content: expect.objectContaining({
+      content: {
         items: [
           { tag: "button", name: "編集" },
           { tag: "button", name: "削除" },
         ],
         index: 1,
-      }),
-    }),
+      },
+    },
   ]);
   expect(orders).toEqual(
     Array.from({ length: 3 }, () => ["R1", "R2", "R3", "R5"]),

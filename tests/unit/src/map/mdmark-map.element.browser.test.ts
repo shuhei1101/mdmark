@@ -402,7 +402,7 @@ const focusOutside = (): HTMLButtonElement => {
 
 /** `a` → `b` → `c` の線を持ち、`b` を `g1` の中に配置した構成図 */
 const GROUPED_SOURCE =
-  "flowchart LR\n  a --> b\n  b --> c\n  subgraph g1 [中]\n    b\n  end\n";
+  "flowchart LR\n  subgraph g1 [中]\n    b\n  end\n  a --> b\n  b --> c\n";
 
 // 描き直しの後に、対応するノードへフォーカスを戻す（正常系）
 test("test_render_now_when_focused", async () => {

@@ -1518,14 +1518,14 @@ test("test_focus_target_in_when_moving", async () => {
 /** 編集中に押す要素 */
 type PressTarget = "cell" | "inside" | "outside" | "row";
 
-/** `R2` の担当を編集して `田中` を入れてから `target` を実際のマウスで押し、通知した順と、押したセルの入力欄を返却する */
+/** `R2` の担当を編集して `田中` を入れてから `target` を実際のマウスで押し、通知した順と、`R3` の担当の入力欄がフォーカスを持つかを返却する（表は画面の中に 1 つずつ配置する） */
 const pressDuringEdit = async ({
   pressable,
   target,
 }: {
   pressable: boolean;
   target: PressTarget;
-}): Promise<{ calls: string[]; edited: HTMLInputElement | null }> => {
+}): Promise<{ calls: string[]; isEditing: boolean }> => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper, cellAt, rowAt } = createUnpressableTable({
     pressable,
@@ -1564,7 +1564,12 @@ const pressDuringEdit = async ({
     { cell: other, inside, outside, row: defined(rowAt(2).cells[0]) }[target],
   );
   await new Promise((resolve) => setTimeout(resolve, 10));
-  return { calls, edited: other.querySelector("input") };
+  const input = other.querySelector("input");
+  const isEditing = input !== null && document.activeElement === input;
+  detachers.pop()?.();
+  removeOutsideButtons();
+  removeRoots();
+  return { calls, isEditing };
 };
 
 // 編集中にほかの要素を押すと、確定を 1 回通知してから、押した操作を実行する（正常系）
@@ -1576,8 +1581,7 @@ test("test_attach_table_rows_when_pressed_during_edit", async () => {
     const cell = await pressDuringEdit({ pressable, target: "cell" });
     // 検証
     expect(cell.calls).toEqual(["edit R2 田中"]);
-    expect(cell.edited).not.toBeNull();
-    expect(document.activeElement).toBe(cell.edited);
+    expect(cell.isEditing).toBe(true);
     for (const target of ["inside", "outside"] as const) {
       const { calls } = await pressDuringEdit({ pressable, target });
       expect(calls).toEqual(["edit R2 田中", "click"]);

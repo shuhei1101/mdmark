@@ -180,6 +180,7 @@ test("test_capture_diagram_focus_when_control", async () => {
   // 実行・検証: 全画面のモーダルの閉じるボタン
   const fullscreen = find({ root, selector: '[data-tool="fullscreen"]' });
   fullscreen.click();
+  find({ root, selector: 'dialog [data-tool="more"]' }).click();
   focusOn({ root, selector: 'dialog [data-tool="close"]' });
   expect(captured()).toBe(fullscreen);
   // 実行・検証: 要素の外
