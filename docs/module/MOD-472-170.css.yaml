@@ -665,14 +665,13 @@ styles:
         item: args[quoteLines]
         type: requires
         when: スタイル `index` を変えるときに、部品設計『コメントの一覧』の引数 `quoteLines` が定める外観と動作を満たすかを確認する。
-      - to: CMP-472-61
-        item: notes
-        type: requires
-        when: スタイル `index` を変えるときに、部品設計『表』の補足が定める外観と動作を満たすかを確認する。
       - to: CMP-834-1
         item: states[Default]
         type: requires
-        when: スタイル `index` を変える際に、部品設計『コメントの一覧』の状態 `Default` が定める外観と動作を満たすかを確認する。
+        when: スタイル `index` を変えるときに、部品設計『コメントの一覧』の状態 `Default` が定める外観と動作を満たすかを確認する。
+      - to: CMP-472-61
+        type: requires
+        when: スタイル `index` を変えるときに、部品設計『表』の状態と補足が定める外観と動作を満たすかを確認する。
 lead: '描いた文書と記法の CSS を受け持ち、配布物の CSS のエントリーポイントを変えるときに参照する。'
 tags:
   - name: topic:api
