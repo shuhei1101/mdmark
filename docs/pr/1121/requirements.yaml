@@ -68,6 +68,66 @@ use_cases:
     detail: ビューで項目を探し、図で値と構成を確認する流れは変わらない。図のデータを指定し直した後の処理が変わるため、回帰を確認する
     depends_on:
       - docs/scenario/SC-797-2.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-14.yaml
+    impact: run_only
+    detail: エディタとプレビューが同じ箇所まで動く動作は変わらない。本文を差し替える間のスクロールの位置の処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-55.yaml
+    impact: run_only
+    detail: 2 つのリビジョンの差分の表示は変わらない。差分の本文を描く際に文書の指定を引き継ぐ処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-63.yaml
+    impact: run_only
+    detail: 比較元から変えた箇所の強調は変わらない。比較元の本文を描く際に文書の指定を引き継ぐ処理と、差し替える間のスクロールの位置の処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: mermaid のコードブロックを図にする動作は変わらない。図の読み取りと線のラベルの配置が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-18.yaml
+    impact: run_only
+    detail: 構成図の上でメッセージを再生する操作は変わらない。構成図の線のラベルの配置が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-40.yaml
+    impact: run_only
+    detail: 図の要素の説明をツールチップで確認する操作は変わらない。ラベルを描く線と描かない線の決め方が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-41.yaml
+    impact: run_only
+    detail: 案内の手順で図を辿る操作は変わらない。図の配置とグループの所属が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-42.yaml
+    impact: run_only
+    detail: 図の拡大・縮小・移動の操作は変わらない。左右に並べる図の幅が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-477-2.yaml
+    impact: run_only
+    detail: 座標で記載した図を map へ移して描く流れは変わらない。移した後の図の配置が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-616-1.yaml
+    impact: run_only
+    detail: 部品の定義で記載した ER 図を map へ移して描く流れは変わらない。移した後の関連のラベルの配置が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
 docs:
   - page: docs/guide/導入/文書を描く.md
     new: false

@@ -1650,7 +1650,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 長いラベルの線を持つ map の Markdown
         description: 次の図を 1 つずつ map の範囲に持つ文書。どの図も、段の間隔より長い日本語 10〜20 文字のラベルの線を 2 本以上持つ
-        notes: '`flowchart` は同じ中身の `LR` と `TB` の 2 つで、1 つのノードから 3 つのノードへ出る線・グループの中のノードと外のノードをつなぐ線・同じ 2 つのノードを往復する線・`<br>` の改行をラベルに持つ線・2 文字のラベルの線を含む。ほかに、`direction LR` の `stateDiagram-v2`（状態 3 つ）・`C4Context`（要素 4 つと関係 5 本）・`direction LR` の `erDiagram`（テーブル 3 つと関連 2 本）を持つ'
+        notes: '`flowchart` は同じ中身の `LR` と `TB` の 2 つで、1 つのノードから 3 つのノードへ出る線・グループの中のノードと外のノードをつなぐ線・同じ 2 つのノードを往復する線・`<br>` の改行をラベルに持つ線・2 文字のラベルの線を含む。ほかに、`direction LR` の `stateDiagram-v2`（状態 3 つ）・`C4Context`（要素 4 つと関係 5 本）・`direction LR` の `erDiagram`（テーブル 3 つと関連 2 本）を持つ。最後に、補足の `layout` の座標で 2 つのノード `p`・`q` を 16px の間隔で左右に隣り合わせて固定し、その間に日本語 20 文字のラベルの線 `p --> q` を引いた `flowchart LR` を持つ'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1667,6 +1667,10 @@ scenarios:
         P-->>U: 文書を表示
         U->>M: flowchart のノードをドラッグで動かす
         M-->>U: 動かした後の線に合わせて配置したラベル
+        U->>M: flowchart の線の区間をドラッグで動かす
+        M-->>U: 動かした後の線に合わせて配置したラベル
+        U->>M: flowchart のグループの中へ入り、戻る
+        M-->>U: 中へ入った図の線に合わせて配置したラベル
         U->>M: flowchart のグループを閉じる
         M-->>U: 閉じた後の線に合わせて配置したラベル
       ```
@@ -1675,8 +1679,8 @@ scenarios:
     expected:
       - どの図も、描いた線のラベルの矩形が、ノードの矩形とも、ほかの線のラベルの矩形とも重ならない
       - 2 文字のラベルは、`LR` と `TB` のどちらの図でも描かれる
-      - 構成図・状態遷移図・C4 図で、置き場所が無く描かれないラベルは、その線にポインターを重ねるとツールチップに出る
-      - ノードをドラッグで動かした後と、グループを閉じた後も、描いたラベルの矩形がノードとほかのラベルの矩形に重ならない
+      - 隣り合わせて固定した `p --> q` の線のラベルは描かれず、その線にポインターを重ねるとツールチップに出る
+      - ノードをドラッグで動かした後、線の区間をドラッグで動かした後、グループの中へ入った後、グループを閉じた後のどれでも、描いたラベルの矩形がノードとほかのラベルの矩形に重ならない
     test: test_normal_when_wire_labels_clear
   - name: 正常シナリオ（グループより先に記載した要素がグループに入る）
     setup:
@@ -1684,7 +1688,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: グループより先に要素を記載した map の Markdown
         description: 線・関係・関連・遷移の文で要素の ID を先に記載し、後のグループの中に同じ ID を記載した図を、1 つずつ map の範囲に持つ文書
-        notes: '`flowchart` は、`a --> b` の後の `subgraph g1` の中に ID だけの `b` を記載し、その後のグループの外に `a --> b[B]` を記載する。続く `subgraph g2` の中に別のグループの ID の `g3` を記載し、その後に、ノード `c` を持つ `subgraph g3` を記載する。`erDiagram` は関連の後の `subgraph`、`classDiagram` は関係の後の `namespace`、`stateDiagram-v2` は遷移の後の入れ子の状態の中に、同じ ID を記載する。`C4Context` は、境界の外に記載した要素と同じ別名の要素を、後の境界の中にもう一度記載する'
+        notes: '`flowchart` は、`a --> b` の後の `subgraph g1` の中に ID だけの `b` を記載し、その後のグループの外に `a --> b[B]` を記載する。続く `subgraph g2` の中に別のグループの ID の `g3` を記載し、その後に、ノード `c` を持つ `subgraph g3` を記載する。`erDiagram` は関連の後の `subgraph`、`classDiagram` は関係の後の `namespace` の中に、同じ ID を記載する。`stateDiagram-v2` は、`a --> b` の後の入れ子の状態 `s1` の中に遷移の文 `b --> c` を記載し、その後の `s1` の外に ID だけの行 `c` を記載する。`C4Context` は、境界の外に記載した要素と同じ別名の要素を、後の境界の中にもう一度記載する'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1705,9 +1709,10 @@ scenarios:
     expected:
       - '`flowchart` の `b` のノードが、`g1` のグループの中に 1 つだけ、名前 `B` で描かれる'
       - '`flowchart` の `g3` のグループが `g2` のグループの中に描かれ、`g3` を名前に持つノードが無い'
-      - '`erDiagram` のテーブル・`classDiagram` のクラス・`stateDiagram-v2` の状態が、後に記載したグループの中に 1 つずつ描かれる'
+      - '`erDiagram` のテーブル・`classDiagram` のクラスが、後に記載したグループの中に 1 つずつ描かれる'
+      - '`stateDiagram-v2` の `b` と `c` が、`s1` の中に 1 つずつ描かれ、`s1` の外に描かれない'
       - '`C4Context` の 2 回記載した要素が、境界の中に 1 つだけ描かれる'
-      - 書き方の警告が出ない
+      - 記載の警告が出ない
     test: test_normal_when_members_listed_after_wires
 tags:
   - name: topic:map
