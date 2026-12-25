@@ -22,6 +22,7 @@ import type { MapArgs } from "./spec.ts";
 import {
   emptyMapState,
   type MapState,
+  mapHeightRecord,
   mapStatesOr,
   readMapState,
   writeMapState,
@@ -508,6 +509,7 @@ export const attachMapSequence = function* ({
     root: range,
     figure,
     placement: config.tooltips.diagramPlacement,
+    heightRecord: mapHeightRecord({ index, states }),
   });
   const save = () => {
     writeMapState({

@@ -35199,6 +35199,138 @@ test("test_normal_when_document_key_restores_states", async () => {
   sessionStorage.clear();
 });
 
+/** 高さを変える map の図の順（同じ `title` の構成図とシーケンス図・マインドマップ・ガントチャート）に並べた Markdown */
+const MAP_HEIGHTS_MARKDOWN = [
+  mapRange({ args: '{"title": "構成"}', mermaid: MAP_FLOW, data: MAP_DATA }),
+  mapRange({
+    args: '{"title": "構成"}',
+    mermaid: MAP_SEQUENCE,
+    data: '{"version": 1}',
+  }),
+  MAP_MINDMAP_MARKDOWN,
+  axisGridRange({ mermaid: MAP_GANTT, data: MAP_GANTT_DATA }),
+].join("\n");
+
+/** `MAP_HEIGHTS_MARKDOWN` の図ごとの、リサイズハンドルで ↓ を押す回数と、閉じるボタン（グループ・ブロック・項目・section） */
+const MAP_HEIGHT_CHANGES = [
+  { presses: 1, toggle: '[data-group-toggle="lib"]' },
+  { presses: 2, toggle: '[data-fragment-toggle="2"]' },
+  { presses: 3, toggle: '[data-mindmap-toggle="体制"]' },
+  { presses: 4, toggle: '[data-map-section-toggle="公開"]' },
+];
+
+// map の図の表示する枠の高さを、opts.documentKey を指定すると図ごとに保ち、もう一度 mount しても変えた高さで描く。省くと保たない（正常系（map の図の高さを文書のキーで戻す））
+test("test_normal_when_map_diagram_height_restored", async () => {
+  // 準備
+  sessionStorage.clear();
+  clearMapQuery();
+  const el = createElement();
+  el.style.width = "600px";
+  const plain = {
+    markdown: MAP_HEIGHTS_MARKDOWN,
+    config: { map: MAP_CONFIG },
+  };
+  const keyed = { ...plain, documentKey: "a" };
+  /** 描いた 4 つの図（描き終えるまで待つ） */
+  const drawnFigures = async (): Promise<HTMLElement[]> =>
+    await vi.waitFor(
+      () => {
+        const figures = [
+          ...el.querySelectorAll<HTMLElement>(
+            'figure.mdmark-diagram[data-diagram="map"]',
+          ),
+        ];
+        expect(figures).toHaveLength(MAP_HEIGHT_CHANGES.length);
+        for (const figure of figures) {
+          expect(viewportHeight(figure)).toBeGreaterThan(0);
+        }
+        return figures;
+      },
+      { timeout: MAP_WAIT_MS },
+    );
+  const heights = async (): Promise<number[]> =>
+    (await drawnFigures()).map(viewportHeight);
+  /** 図ごとに違う回数 ↓ を押し、変えた後の高さを返却する */
+  const enlarge = async (): Promise<number[]> => {
+    for (const [index, { presses }] of MAP_HEIGHT_CHANGES.entries()) {
+      find({
+        type: HTMLElement,
+        el: defined((await drawnFigures())[index]),
+        selector: ".mdmark-diagram-resize",
+      }).focus();
+      await userEvent.keyboard("{ArrowDown}".repeat(presses));
+    }
+    return await heights();
+  };
+  const expandedStates = async (): Promise<Array<string | null>> =>
+    (await drawnFigures()).map((...[root, index]) =>
+      toggleExpandedOf({
+        root,
+        selector: defined(MAP_HEIGHT_CHANGES[index]).toggle,
+      }),
+    );
+  /** 高さが図ごとに一致する（差は 1px 以内） */
+  const expectHeights = ({
+    actual,
+    expected,
+  }: {
+    actual: number[];
+    expected: number[];
+  }): void => {
+    expect(actual).toHaveLength(expected.length);
+    for (const [index, height] of actual.entries()) {
+      expect(
+        Math.abs(height - defined(expected[index])),
+        `${String(index + 1)} つ目の図の高さ`,
+      ).toBeLessThanOrEqual(1);
+    }
+  };
+  await mountTracked({ el, opts: keyed });
+  const opened = await heights();
+  const enlarged = opened.map(
+    (...[height, index]) =>
+      height + defined(MAP_HEIGHT_CHANGES[index]).presses * 32,
+  );
+  // 実行・検証: ↓ を押した回数だけ、図ごとに高くなる
+  const changed = await enlarge();
+  expectHeights({ actual: changed, expected: enlarged });
+  // 実行: 4 つの図をそれぞれ閉じる
+  expect(await expandedStates()).toEqual(["true", "true", "true", "true"]);
+  for (const [index, { toggle }] of MAP_HEIGHT_CHANGES.entries()) {
+    find({
+      type: HTMLButtonElement,
+      el: defined((await drawnFigures())[index]),
+      selector: toggle,
+    }).click();
+  }
+  await vi.waitFor(async () => {
+    expect(await expandedStates()).toEqual([
+      "false",
+      "false",
+      "false",
+      "false",
+    ]);
+  });
+  // 実行・検証: 同じキーでもう一度描くと、変えた高さと閉じた状態で描く
+  handles.pop()?.destroy();
+  await mountTracked({ el, opts: keyed });
+  expectHeights({ actual: await heights(), expected: changed });
+  expect(await expandedStates()).toEqual(["false", "false", "false", "false"]);
+  // 実行・検証: sessionStorage を空にし、キーを省いて描くと、開いた直後の高さで描く
+  sessionStorage.clear();
+  handles.pop()?.destroy();
+  await mountTracked({ el, opts: plain });
+  expectHeights({ actual: await heights(), expected: opened });
+  // 実行・検証: キーを省いて高さを変えても、もう一度描くと開いた直後の高さに戻る
+  expectHeights({ actual: await enlarge(), expected: enlarged });
+  handles.pop()?.destroy();
+  await mountTracked({ el, opts: plain });
+  expectHeights({ actual: await heights(), expected: opened });
+  expect(
+    Object.keys(sessionStorage).filter((key) => key.startsWith("mdmark-")),
+  ).toEqual([]);
+});
+
 // sessionStorage を読み書きできなくても、opts.documentKey を指定した mount が例外を投げずに描く（正常系）
 test("test_normal_when_document_key_storage_unavailable", async () => {
   // 準備

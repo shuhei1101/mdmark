@@ -608,7 +608,7 @@ elements:
       - name: resizable
         value: 機能 `diagram-resize` がオンか
       - name: height
-        value: sessionStorage に保ったその図の高さ（無ければ指定しない）
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
         value: マーカーの名前に合う部品（`chart` は docs/component/CMP-472-13.ts#）
@@ -681,7 +681,7 @@ elements:
       - name: resizable
         value: 機能 `diagram-resize` がオンか
       - name: height
-        value: sessionStorage に保ったその図の高さ（無ければ指定しない）
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
         value: docs/component/CMP-472-6.ts#（`svg` は今の配色で描いた SVG、`printSvg` は暗い配色のときだけ明るい配色で描いた SVG）
@@ -727,10 +727,10 @@ elements:
       - name: resizable
         value: 機能 `diagram-resize` がオンか
       - name: height
-        value: sessionStorage に保ったその図の高さ（無ければ指定しない）
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
-        value: docs/component/CMP-472-5.ts#（`layout` は Mermaid と補足から自動配置した結果、`collapsed`・`entered`・`selected`・位置は sessionStorage とクエリ文字列 `map-{図の番号}` の状態）
+        value: docs/component/CMP-472-5.ts#（`layout` は Mermaid と補足から自動配置した結果、`collapsed`・`entered`・`selected`・位置は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態）
     position: 描く先の要素
     description: map の範囲の `flowchart` を自動配置して描いた構成図。置き場所の幅いっぱいに広げ、倍率 1 で出す。図の枠の下に要素「map の案内の帯」を配置する
     visible_when: '`map` がオンで、map の範囲に `flowchart` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
@@ -788,6 +788,8 @@ elements:
         value: 外へ戻る（中だけを描いていないときは押せない）・全て開く・全て閉じる・参加者の並び順と選択を元に戻す（選んだか並べ替えたときだけ押せる）
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
         value: docs/component/CMP-472-4.ts#
@@ -829,9 +831,11 @@ elements:
         value: 要素「map の構成図」と同じ（全て開く・全て閉じるはテーブルの列と分類の両方）
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
-        value: docs/component/CMP-531-1.ts#（`collapsed`・`entered`・`selected` は sessionStorage とクエリ文字列 `map-{図の番号}` の状態）
+        value: docs/component/CMP-531-1.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態）
     position: 描く先の要素
     description: map の範囲の `erDiagram` を、列の行を持つテーブルのノードと、分類・`subgraph` のグループにして自動配置した ER 図。補足に `walkthroughs` があれば、図の枠の下に要素「map の案内の帯」を配置する
     visible_when: '`map` がオンで、map の範囲に `erDiagram` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
@@ -870,6 +874,8 @@ elements:
         value: 要素「map の構成図」と同じ
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
         value: docs/component/CMP-531-2.ts#
@@ -911,9 +917,11 @@ elements:
         value: 要素「map の構成図」と同じ（全て開く・全て閉じるはクラスのメンバーと namespace の両方）
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
-        value: docs/component/CMP-596-1.ts#（`collapsed`・`entered`・`selected` は sessionStorage とクエリ文字列 `map-{図の番号}` の状態）
+        value: docs/component/CMP-596-1.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態）
     position: 描く先の要素
     description: map の範囲の `classDiagram` を、属性とメソッドの区画を持つクラスのノードと namespace のグループにして自動配置したクラス図。補足に `walkthroughs` があれば、図の枠の下に要素「map の案内の帯」を配置する
     visible_when: '`map` がオンで、map の範囲に `classDiagram` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
@@ -952,9 +960,11 @@ elements:
         value: 要素「map の構成図」と同じ
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
-        value: docs/component/CMP-596-2.ts#（`collapsed`・`entered`・`selected` は sessionStorage とクエリ文字列 `map-{図の番号}` の状態）
+        value: docs/component/CMP-596-2.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態）
     position: 描く先の要素
     description: map の範囲の `architecture-beta` を、アイコンを持つ service のノード・group のグループ・junction の点にして自動配置したアーキテクチャ図。補足に `walkthroughs` があれば、図の枠の下に要素「map の案内の帯」を配置する
     visible_when: '`map` がオンで、map の範囲に `architecture-beta` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
@@ -993,9 +1003,11 @@ elements:
         value: 要素「map の構成図」と同じ
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
-        value: docs/component/CMP-596-3.ts#（`collapsed`・`entered`・`selected` は sessionStorage とクエリ文字列 `map-{図の番号}` の状態）
+        value: docs/component/CMP-596-3.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態）
     position: 描く先の要素
     description: map の範囲の `C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` を、種類の行と説明を持つ要素のノードと、破線の境界・実線の配置先のノードのグループにして自動配置した C4 図。補足に `walkthroughs` があれば、図の枠の下に要素「map の案内の帯」を配置する。`C4Dynamic` は、`walkthroughs` が無ければ関係の再生として配置する
     visible_when: '`map` がオンで、map の範囲に `C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
@@ -2130,7 +2142,7 @@ elements:
       - name: caption
         value: 画像の title
       - name: width
-        value: 属性の `width=`。無ければ動画はページの設定のマーカーか設定の `media.width`（`100%` のときは指定しない）。リサイズハンドルで変えた幅が sessionStorage にあればその幅
+        value: 属性の `width=`。無ければ動画はページの設定のマーカーか設定の `media.width`（`100%` のときは指定しない）。リサイズハンドルで変えた幅が文書のキーの状態（`documentKey` を指定した場合）にあればその幅
       - name: poster
         value: 属性の `poster=`
       - name: autoplay
@@ -2710,9 +2722,11 @@ elements:
         value: 要素「map の構成図」と同じ（全て開く・全て閉じるは 1 レイヤー目の子を持つ枝、「配置と選択を元に戻す」は選んだときだけ押せる）
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
-        value: docs/component/CMP-649-1.ts#（`collapsed`・`entered`・`selected` は sessionStorage とクエリ文字列 `map-{図の番号}` の状態。キーは項目の ID か表示する文字で、同じ文字の項目だけ `n{番号}`）
+        value: docs/component/CMP-649-1.ts#（`collapsed`・`selected` は文書のキーの状態（`documentKey` を指定した場合）。キーは項目の ID か表示する文字で、同じ文字の項目だけ `n{番号}`）
     position: 描く先の要素
     description: map の範囲と範囲の外の `mindmap` を、根を中央に配置して枝を左右の外へ広げる木の配置にしたマインドマップ。補足に `walkthroughs` があれば、図の枠の下に要素「map の案内の帯」を配置する
     visible_when: '`map` がオンで、map の範囲に `mindmap` の mermaid のブロックがあるとき。範囲の外の `mindmap` のコードブロックは、`::icon()` の行と `:::` のクラスを持たないとき'
@@ -2747,9 +2761,11 @@ elements:
         value: 要素「map の構成図」と同じ（全て開く・全て閉じるは section か入れ子のブロックを持つとき、「配置と選択を元に戻す」は選んだときだけ押せる）
       - name: resizable
         value: 機能 `diagram-resize` がオンか
+      - name: height
+        value: 文書のキーの状態（`documentKey` を指定した場合）に保ったその図の高さ（無ければ指定しない）
     slots:
       - name: default
-        value: docs/component/CMP-653-1.ts#（`collapsed`・`entered`・`selected` は sessionStorage とクエリ文字列 `map-{図の番号}` の状態。section のキーは名前で、同じ名前の section だけ `s{番号}`）
+        value: docs/component/CMP-653-1.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態。section のキーは名前で、同じ名前の section だけ `s{番号}`）
     position: 描く先の要素
     description: map の範囲と範囲の外の `gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` を、日付の軸・記載順の軸・`columns` の格子に沿って配置した図。Git グラフの、補足の `notes` で説明か注記を持つブランチは、ブランチ名の右の外側に説明のマーカーを配置する。収まらないブランチ名・タグ・見出し・閉じた項目の名前は省略する（収め方は部品設計『mapの軸と格子の配置の図』）。ガントチャート・タイムライン・Git グラフ・ジャーニーは、図の枠の下に要素「map の案内の帯」を配置する（補足に `walkthroughs` が無ければ再生）
     visible_when: '`map` がオンで、map の範囲に 5 種類の mermaid のブロックがあるとき。範囲の外の 5 種類のコードブロックも同じ'

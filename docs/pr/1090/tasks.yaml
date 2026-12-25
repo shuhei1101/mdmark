@@ -1,0 +1,100 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-25T00:53:55.480638+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 変更対象の設計書が全てあるため対象外
+    updated_by: planner
+    updated_at: '2026-12-25T00:53:55.480638+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めの依頼ではない
+    updated_by: planner
+    updated_at: '2026-12-25T00:53:55.480638+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 未検証の技術機構に依存しない（既にある状態の記録を使用する）
+    updated_by: planner
+    updated_at: '2026-12-25T00:53:55.480638+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 不具合の修正で、ユースケースの連鎖は変わらない
+    updated_by: planner
+    updated_at: '2026-12-25T00:53:55.480638+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: '判定フローチャート『モック要否』: 画面の見た目が変わらない'
+    updated_by: planner
+    updated_at: '2026-12-25T00:53:55.480638+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: '判定フローチャート『モック要否』: 画面の見た目が変わらない'
+    updated_by: planner
+    updated_at: '2026-12-25T00:53:55.480638+00:00'
+  - process: 単一ユースケース設計
+    status: skipped
+    reason: シナリオ『図を拡大・縮小・移動する』が、documentKey を指定した map の図の高さを再読み込みの後も保つことを記載済み
+    updated_by: planner
+    updated_at: '2026-12-25T00:53:55.480638+00:00'
+  - process: モック作成
+    status: skipped
+    reason: '判定フローチャート『モック要否』: 画面の見た目が変わらない'
+    updated_by: planner
+    updated_at: '2026-12-25T00:53:55.480638+00:00'
+  - process: データ設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T01:02:26.961484+00:00'
+    note: DATA-472-24 と、同じキーを持つ ER-477-18 の focus の記載のみを今の仕様に合わせた。状態の記録の構造は変わらない
+  - process: インターフェース定義設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T00:56:33.090928+00:00'
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェントと MCP サーバーのツールを変更しない
+    updated_by: planner
+    updated_at: '2026-12-25T00:53:55.480638+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: エージェントフローと LLM 呼び出しを変更しない
+    updated_by: planner
+    updated_at: '2026-12-25T00:53:55.480638+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM・意思決定モデルを使用するノードが無い
+    updated_by: planner
+    updated_at: '2026-12-25T00:53:55.480638+00:00'
+  - process: 部品設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T01:05:46.651578+00:00'
+  - process: 画面設計
+    status: done
+    note: UI 項目と操作は変わらない（判定フローチャート『画面設計要否』は「作らない」）。既存の SCR-472-4 の保存先の記載のみを今の仕様に合わせる
+    updated_by: planner
+    updated_at: '2026-12-25T01:05:46.651578+00:00'
+  - process: モジュール構成設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T01:14:06.217388+00:00'
+  - process: ドキュメント修正
+    status: done
+    note: docs:reference の再生成（docs/guide/API.mark.md）
+    updated_by: planner
+    updated_at: '2026-12-25T01:17:26.379375+00:00'
+  - process: 単体テスト作成
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T01:24:31.174656+00:00'
+  - process: 実装
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T01:24:31.174656+00:00'
+  - process: 結合テスト作成
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T01:44:48.068382+00:00'

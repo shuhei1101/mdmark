@@ -10,6 +10,13 @@ export declare const renumberIds: ({ scope, from, to, }: {
     from: string;
     to: string;
 }) => void;
+/** 図 1 つの保った高さと、変えた高さを保つ関数。保つ先は指定する側が決める */
+export type DiagramHeightRecord = {
+    /** 図を付けたときに適用する保った高さ（px）。無ければ `undefined` */
+    kept: number | undefined;
+    /** リサイズハンドルで高さを変えるたびに、変えた高さ（px の整数）で呼ぶ */
+    save: (height: number) => void;
+};
 /** 全画面のモーダルに複製した図（modal）に、元の図（source）の部品の操作を付け直し、解除する関数を返す */
 export type AttachModal = (args: {
     modal: HTMLElement;
@@ -27,13 +34,15 @@ export declare const openDiagramDialog: ({ figure, opener, placement, attachModa
     attachModal?: AttachModal | undefined;
 }) => (() => void);
 /** `root` の中の図 1 つに、`attachDiagrams` と同じ操作を付ける処理を、書き込みと読み取りの工程に区切って返却する。付け終えると、付けた操作と監視を解除し、開いている全画面を閉じる関数を返却する */
-export declare const attachDiagramSteps: ({ root, figure, placement, attachModal, }: {
+export declare const attachDiagramSteps: ({ root, figure, placement, heightRecord, attachModal, }: {
     /** 図の範囲の要素 */
     root: HTMLElement;
     /** 付ける図 */
     figure: HTMLElement;
     /** 図のツールチップを先に出す側（`attachDiagramTips` と `openDiagramDialog` へ指定する） */
     placement: TooltipPlacement;
+    /** リサイズハンドルで変えた高さの読み書き */
+    heightRecord: DiagramHeightRecord;
     /** 全画面のモーダルに複製した図へ部品の操作を付け直す関数（`openDiagramDialog` へ指定する） */
     attachModal?: AttachModal;
 }) => LayoutSteps<() => void>;

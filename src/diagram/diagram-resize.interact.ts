@@ -19,12 +19,11 @@ export const diagramHeightKey = ({
   title: string;
 }): string => `${String(index)}:${title}`;
 
-/** リサイズハンドルのドラッグと上下キーで表示する枠の高さを変え、ダブルクリックで今の倍率の図の全体が収まる高さにし、変えた高さを保つ。付けたときに保った高さを当て、その高さと操作を削除する関数を返却する処理を、書き込みと読み取りの工程に区切って返却する */
+/** リサイズハンドルのドラッグと上下キーで表示する枠の高さを変え、ダブルクリックで今の倍率の図の全体が収まる高さにし、変えた高さを通知する。付けたときに保った高さを当て、その高さと操作を削除する関数を返却する処理を、書き込みと読み取りの工程に区切って返却する */
 export const attachDiagramResize = function* ({
   viewport,
   handle,
-  key,
-  heights,
+  kept,
   fit: fitHeight,
   onResize,
 }: {
@@ -32,10 +31,8 @@ export const attachDiagramResize = function* ({
   viewport: HTMLElement;
   /** リサイズハンドル */
   handle: HTMLElement;
-  /** 高さを保つ鍵（`diagramHeightKey`） */
-  key: string;
-  /** 文書の図の高さの記録 */
-  heights: Map<string, number>;
+  /** 保った高さ（無ければ `undefined`） */
+  kept: number | undefined;
   /** 今の倍率の図の全体が収まる高さを返却する */
   fit: () => number;
   /** 高さを変えたときに、変えた高さで呼ぶ */
@@ -61,12 +58,11 @@ export const attachDiagramResize = function* ({
     handle.setAttribute("aria-valuetext", `${String(Math.round(height))}px`);
   };
 
-  /** 高さを範囲に収めて当て、保って通知する */
+  /** 高さを範囲に収めて当て、通知する */
   const setHeight = (height: number): void => {
     const next = clampDiagramHeight(height);
     viewport.style.height = `${String(next)}px`;
     updateValues({ height: next, fit: fitHeight() });
-    heights.set(key, Math.round(next));
     onResize(next);
   };
 
@@ -140,7 +136,6 @@ export const attachDiagramResize = function* ({
   );
 
   // 保った高さは、操作で変えるときと同じく範囲に収めて適用する
-  const kept = heights.get(key);
   const restored = kept === undefined ? null : clampDiagramHeight(kept);
   if (restored !== null) {
     viewport.style.height = `${String(restored)}px`;

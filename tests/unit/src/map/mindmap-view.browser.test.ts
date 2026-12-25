@@ -10,11 +10,13 @@ import {
 } from "../../helpers/dom.ts";
 import { countLayouts, runSteps } from "../../helpers/layout-steps.ts";
 import {
+  enlargeMap,
   MINDMAP,
   MINDMAP_DATA,
   MINDMAP_LAYOUT_DATA,
   MINDMAP_WALK_DATA,
   mapRange,
+  mapViewportOf,
 } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
@@ -487,4 +489,33 @@ test("test_attach_map_mindmap_when_many_items", async () => {
   const many = await attachItems(20);
   // 検証
   expect(many - few).toBeLessThan(16);
+});
+
+// 変えた高さを、開閉の後にもう一度付けても保つ（正常系）
+test("test_attach_map_mindmap_when_height_restored", async () => {
+  // 準備
+  addStyles();
+  /** 付けた図を片付け、同じ範囲をもう一度付ける */
+  const attachAgain = async () => {
+    for (const handle of handles.splice(0)) handle.destroy();
+    removeRoots();
+    return setUp();
+  };
+  const first = await attachAgain();
+  const initial = mapViewportOf(first).clientHeight;
+  // 実行
+  const changed = enlargeMap(first);
+  first
+    .querySelector<HTMLButtonElement>('[data-mindmap-toggle="体制"]')
+    ?.click();
+  const again = await attachAgain();
+  // 検証
+  expect(Number.parseFloat(changed)).toBeGreaterThan(initial);
+  expect(mapViewportOf(again).style.height).toBe(changed);
+  expect(toggleOf({ root: again, key: "体制" })?.ariaExpanded).toBe("false");
+  // 実行: 新規の記録で付ける
+  states.clear();
+  const plain = await attachAgain();
+  // 検証
+  expect(mapViewportOf(plain).clientHeight).toBe(initial);
 });

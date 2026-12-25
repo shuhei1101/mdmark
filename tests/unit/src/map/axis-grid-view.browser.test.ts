@@ -12,6 +12,7 @@ import {
   BLOCK,
   BLOCK_DATA,
   BLOCK_LAYOUT_DATA,
+  enlargeMap,
   GANTT,
   GANTT_DATA,
   GANTT_LAYOUT_DATA,
@@ -20,6 +21,7 @@ import {
   JOURNEY,
   JOURNEY_DATA,
   mapRange,
+  mapViewportOf,
   TIMELINE,
   TIMELINE_DATA,
 } from "../../helpers/map.ts";
@@ -795,4 +797,36 @@ test("test_attach_map_axis_grid_when_info_focused_redrawn", async () => {
     expect(after).not.toBe(before);
     expect(document.activeElement).toBe(after);
   }
+});
+
+// 変えた高さを、開閉の後にもう一度付けても保つ（正常系）
+test("test_attach_map_axis_grid_when_height_restored", async () => {
+  // 準備
+  addStyles();
+  /** 付けた図を片付け、同じ範囲をもう一度付ける */
+  const attachAgain = async () => {
+    for (const handle of handles.splice(0)) handle.destroy();
+    removeRoots();
+    return setUp([{ mermaid: GANTT, data: GANTT_DATA }]);
+  };
+  const first = await attachAgain();
+  const initial = mapViewportOf(first).clientHeight;
+  // 実行
+  const changed = enlargeMap(first);
+  first
+    .querySelector<HTMLButtonElement>('[data-map-section-toggle="開発"]')
+    ?.click();
+  const again = await attachAgain();
+  // 検証
+  expect(Number.parseFloat(changed)).toBeGreaterThan(initial);
+  expect(mapViewportOf(again).style.height).toBe(changed);
+  expect(
+    again.querySelector<HTMLButtonElement>('[data-map-section-toggle="開発"]')
+      ?.ariaExpanded,
+  ).toBe("false");
+  // 実行: 新規の記録で付ける
+  states.clear();
+  const plain = await attachAgain();
+  // 検証
+  expect(mapViewportOf(plain).clientHeight).toBe(initial);
 });

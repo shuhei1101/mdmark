@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { unchecked } from "../../../unchecked.ts";
 
 /** 図の状態の読み書きを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -361,4 +361,88 @@ test("test_write_map_state_when_state_changed_after", async () => {
   state.collapsed.push("lib");
   // 検証
   expect(states.get(KEY)?.["collapsed"]).toEqual(["read"]);
+});
+
+// 保った高さを図の状態の値で上書きしない（正常系）
+test("test_write_map_state_when_height_saved", async () => {
+  // 準備
+  const { emptyMapState, writeMapState } = await loadState();
+  const states = stored({ height: 420 });
+  const { history } = recordingHistory();
+  // 実行
+  writeMapState({
+    index: 1,
+    state: { ...emptyMapState(), collapsed: ["read"], height: undefined },
+    urlState: false,
+    states,
+    history,
+    location: at(""),
+  });
+  // 検証
+  expect(states.get(KEY)?.["collapsed"]).toEqual(["read"]);
+  expect(states.get(KEY)?.["height"]).toBe(420);
+});
+
+// 変えた高さのみを入れ、もう一度作ると読み込む（正常系）
+test("test_map_height_record", async () => {
+  // 準備
+  const { mapHeightRecord } = await loadState();
+  const states = stored({ collapsed: ["read"], entered: "read" });
+  const set = vi.spyOn(states, "set");
+  const first = mapHeightRecord({ index: 1, states });
+  // 実行
+  first.save(420);
+  // 検証
+  expect(first.kept).toBeUndefined();
+  expect(set).toHaveBeenCalledTimes(1);
+  expect(mapHeightRecord({ index: 1, states }).kept).toBe(420);
+  expect(states.get(KEY)?.["collapsed"]).toEqual(["read"]);
+  expect(states.get(KEY)?.["entered"]).toBe("read");
+});
+
+// 図の番号ごとに分ける（正常系）
+test("test_map_height_record_when_other_index", async () => {
+  // 準備
+  const { mapHeightRecord } = await loadState();
+  const states = empty();
+  // 実行
+  mapHeightRecord({ index: 1, states }).save(420);
+  mapHeightRecord({ index: 2, states }).save(500);
+  // 検証
+  expect(mapHeightRecord({ index: 1, states }).kept).toBe(420);
+  expect(mapHeightRecord({ index: 2, states }).kept).toBe(500);
+});
+
+// 高さのみを保った図は、補足で最初に閉じるグループを閉じる（正常系）
+test("test_map_height_record_when_only_height", async () => {
+  // 準備
+  const { mapHeightRecord, readMapState } = await loadState();
+  const states = empty();
+  // 実行
+  mapHeightRecord({ index: 1, states }).save(420);
+  const state = readMapState({
+    index: 1,
+    ids: IDS,
+    urlState: false,
+    focus: undefined,
+    collapsed: ["store"],
+    states,
+    location: at(""),
+  });
+  // 検証
+  expect(state.collapsed).toEqual(["store"]);
+  expect(state.height).toBe(420);
+});
+
+// 数値でない高さを使用しない（正常系）
+test("test_map_height_record_when_not_number", async () => {
+  // 準備
+  const { mapHeightRecord } = await loadState();
+  // 実行
+  const record = mapHeightRecord({
+    index: 1,
+    states: stored({ height: "420" }),
+  });
+  // 検証
+  expect(record.kept).toBeUndefined();
 });

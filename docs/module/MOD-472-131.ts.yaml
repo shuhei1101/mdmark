@@ -41,6 +41,7 @@ functions:
       - MOD-1037-1#functions[toSingleLineLabel]
       - MOD-1004-1#data_models[LayoutSteps]
       - MOD-472-183#functions[attachDiagramSteps]
+      - MOD-472-129#functions[mapHeightRecord]
     args:
       - name: params
         type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; onStep?: (message: number | undefined) => void; follow?: (message: number) => void } }'
@@ -74,7 +75,7 @@ functions:
       type: LayoutSteps<MapSequenceHandle>
       description: 付け終えると、再生の強調を外から受け取る関数と片付ける関数を返却する処理
     process: |-
-      1. `parseSequence`・`parseMapData` で読み取り、`readMapState` で状態を読み取って `sequenceRows` で表示する行を決め、`renderMapSequence`（`sequenceRows` の `headRows`、`readMapAnnotations` で読み込んだメッセージの番号ごとの注記の `annotations`、`hints` は `config.features.hints`）で描き、描くたびに `linkAnnotationOwners` で持ち主の `id` を一覧の戻るリンクに合わせる。図のツールチップの操作は `attachDiagramSteps`（`placement` は `config.tooltips.diagramPlacement`）で付ける。付ける処理は `LayoutSteps` で、図の枠の HTML の書き込み → `attachDiagramSteps` の工程 → `attachBand` の工程に区切る
+      1. `parseSequence`・`parseMapData` で読み取り、`readMapState` で状態を読み取って `sequenceRows` で表示する行を決め、`renderMapSequence`（`sequenceRows` の `headRows`、`readMapAnnotations` で読み込んだメッセージの番号ごとの注記の `annotations`、`hints` は `config.features.hints`）で描き、描くたびに `linkAnnotationOwners` で持ち主の `id` を一覧の戻るリンクに合わせる。図のツールチップの操作は `attachDiagramSteps`（`placement` は `config.tooltips.diagramPlacement`、`heightRecord` は図の番号と状態の記録を指定した `mapHeightRecord` の戻り値）で付ける。付ける処理は `LayoutSteps` で、図の枠の HTML の書き込み → `attachDiagramSteps` の工程 → `attachBand` の工程に区切る
       2. 表示する行のメッセージを `attachBand`（モード `playback`）の手順にする。手順の説明の参加者の名前は `toSingleLineLabel` で 1 行にする。開閉・中だけを描くで表示するメッセージが変わったら `update` で手順を差し替え、再生していれば `onStep(undefined)` を呼ぶ。`attachBand` の `onStep` で、シーケンス図の図を今のメッセージの線へ `createFollow` の `reveal` で移し、`follow` に手順のメッセージの番号を指定する
       3. 参加者の箱の名前の文字の外を押すと選び、4px 動かすと並べ替えのドラッグにして、移す先の列に縦の線（`.map-insert-line`）を出し、離した位置に最も近い列へ移す。ドラッグの直後の押した扱いは選ばない。`pointercancel` では並び順を変えず、縦の線と箱の移動を戻して、`window` の `pointermove`・`pointerup`・`pointercancel` の受け取りを削除する
       4. 参加者の箱の押せる要素（`span.mdmark-diagram-node-hit`）にフォーカスして Enter か Space を押すとその参加者を選び、Alt + 左右の矢印キーで 1 列ずつ移して、再描画した後に移した参加者の押せる要素へフォーカスを戻す（中だけを描いているときは移さない）
@@ -176,6 +177,12 @@ functions:
         condition: 2 行の名前の参加者の間の 2 行のメッセージまで再生を進める
         mock: なし
         expected: 帯のタイトルと説明の 1 行目の改行の位置が空白
+      - name: test_attach_map_sequence_when_height_restored
+        case: 正常
+        summary: 変えた高さを、開閉の後にもう一度付けても保つ
+        condition: 複合フラグメント `alt` を持つシーケンス図の範囲を、空の `Map` の `states` を指定して付ける。リサイズハンドルにフォーカスして `ArrowDown` を 2 回押し、`alt` のブロックを閉じ、`destroy` の後に同じ `states` でもう一度付ける。別に、新しい空の `Map` で付ける
+        mock: なし（ブラウザ）
+        expected: 同じ `states` では、表示する枠の `style.height` が変えた高さと同じで、`alt` のブロックが閉じている。新しい `Map` では、表示する枠の高さが最初に開いた直後と同じ
     notes:
       書き出し・一覧の表示: '`renderDiagramFrame` に `exportable: true`・`listable: true` を指定し、`attachMapList` を `sequenceListItems`（今のシーケンス図）で付け、片付ける関数を片付けのときに呼ぶ'
 lead: 'map のシーケンス図の描画と操作を受け持ち、シーケンス図の描画と操作を変えるときに参照する。'

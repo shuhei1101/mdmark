@@ -1,0 +1,39 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-42.yaml
+    impact: run_only
+    detail: シナリオの記載は変わらない。変えた図の高さが再読み込みの後も保たれるようになるため、確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: run_only
+    detail: 図のグループの開閉と中へ入る操作は変わらない。図の状態の保存を変えるため、開閉の状態の保持の回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描く流れは変わらない。別の文書へ移って戻った後の状態の保持の回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: run_only
+    detail: 図の描き方は変わらない。全ての種類の図の操作の付け方を変えるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-805-1.yaml
+    impact: none
+    detail: 動画の大きさの保持は正しく動作しており、設計書の記載のみを変更する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-13.yaml
+    impact: run_only
+    detail: 文書を行き来する操作は変わらない。図の状態の保存を変えるため、文書ごとに図の状態が分かれることの回帰を確認する
+    depends_on: []
+docs:
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に npm run docs:reference で再生成し、差分が無いことを確認した
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T01:17:25.396941+00:00'
+scope_out: []

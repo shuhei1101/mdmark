@@ -46,6 +46,7 @@ import type { MapArgs } from "./spec.ts";
 import {
   emptyMapState,
   type MapState,
+  mapHeightRecord,
   mapStatesOr,
   readMapState,
   writeMapState,
@@ -715,6 +716,7 @@ export const attachMapAxisGrid = function* ({
     root: range,
     figure,
     placement: config.tooltips.diagramPlacement,
+    heightRecord: mapHeightRecord({ index, states }),
   });
   /** 今の状態で配置して描き直す処理 */
   const drawSteps = function* (): LayoutSteps<void> {
