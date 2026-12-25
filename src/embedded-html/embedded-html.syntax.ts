@@ -527,6 +527,7 @@ const embeddedToken = ({
 }): Token => {
   const block = new state.Token("html_block", "", 0);
   block.block = true;
+  block.map = token.map;
   block.content = built.html;
   const line = token.map?.[0];
   block.meta = {

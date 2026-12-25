@@ -22,6 +22,15 @@ import {
   countImageDialogs,
   countMediaDialogs,
 } from "../helpers/operate-once.ts";
+import {
+  drawnParam,
+  paramMarkdown,
+  paramOutput,
+  paramsOf,
+  paramText,
+  paramTitle,
+  setParam,
+} from "../helpers/params.ts";
 import { settlePart } from "../helpers/part-modules.ts";
 import { widenViewport } from "../helpers/viewport.ts";
 
@@ -2838,4 +2847,146 @@ test("test_mount_when_updated_compare_printed", async () => {
   // 検証
   expect(opened()).not.toContain(true);
   expect(printWidths(el).filter((width) => width !== undefined)).toEqual([]);
+});
+
+/** `<!-- html -->` の範囲の中に操作できる部品を記載した文書を作る */
+const htmlParamMarkdown = (target: { title: string; base: number }): string =>
+  wrapHtml({ html: `<mdmark-param>\n${paramText(target)}\n</mdmark-param>` });
+
+/** リビジョンの本文を返却する、差分の指定 */
+const diffOptionsOf = (contents: { r1: string; r2: string }) => ({
+  markdown: contents.r2,
+  docId: "guide",
+  diffSource: {
+    revisions: () => Promise.resolve(DIFF_REVISIONS),
+    content: ({ revisionId }: { revisionId: string }) =>
+      Promise.resolve(revisionId === "r1" ? contents.r1 : contents.r2),
+  },
+});
+
+/** 要素の中の部品のスライダーを順に 7 にし、部品ごとに、タイトルとグラフが描いている値と `base` を返却する。動かす前の部品の今の値が既定のままかも確認する */
+const operateParams = (root: ParentNode) =>
+  paramsOf(root).map((param) => {
+    expect(paramOutput(param)).toBe("5");
+    setParam({ param, value: 7 });
+    expect(paramOutput(param)).toBe("7");
+    return { title: paramTitle(param), ...drawnParam(param) };
+  });
+
+// 左右に並べる差分の中の操作できる部品を、その部品を描いた本文の定義で再描画する（正常系）
+test("test_mount_when_side_by_side_param", async () => {
+  // 準備: 部品 D は、2 つの文を比べる範囲の 1 つ目の文の中に記載する
+  const contentOf = (base: number): string =>
+    [
+      paramMarkdown({ title: "A", base }),
+      "変えない段落",
+      "",
+      paramMarkdown({ title: "B", base: 30 }),
+      htmlParamMarkdown({ title: "C", base: 40 }),
+      "<!-- compare -->",
+      "",
+      "### 現状",
+      "",
+      paramMarkdown({ title: "D", base: 50 }),
+      "### 今後",
+      "",
+      "部品の無い文",
+      "",
+      "<!-- /compare -->",
+      "",
+    ].join("\n");
+  const el = createElement();
+  // 実行
+  await mountTracked({
+    el,
+    opts: {
+      ...diffOptionsOf({ r1: contentOf(10), r2: contentOf(20) }),
+      diffMode: "side-by-side",
+      diffControls: false,
+    },
+  });
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-diff-pair")).not.toBeNull();
+  });
+  const layouts = [
+    ...el.querySelectorAll(".mdmark-diff-pair-col, .mdmark-diff-pair-stacked"),
+  ];
+  // 検証: 前の列・後の列・狭い幅の並び
+  const shared = [
+    { title: "B", value: 7, base: 30 },
+    { title: "C", value: 7, base: 40 },
+    { title: "D", value: 7, base: 50 },
+  ];
+  const before = { title: "A", value: 7, base: 10 };
+  const after = { title: "A", value: 7, base: 20 };
+  expect(layouts.map(operateParams)).toEqual([
+    [before, ...shared],
+    [after, ...shared],
+    [before, after, ...shared],
+  ]);
+});
+
+/** 差し込んだ削除したブロックの中の部品のタイトル */
+const deletedParams = (el: HTMLElement): string[] =>
+  [...el.querySelectorAll('.mdmark-diff-block[data-kind="del"]')]
+    .flatMap(paramsOf)
+    .map(paramTitle);
+
+// ブロックの色分けで、削除したブロックの中の部品と残した部品を、それぞれ自分の定義で再描画する（正常系）
+test("test_mount_when_diff_blocks_param", async () => {
+  // 準備
+  const kept = [
+    "変えない段落",
+    "",
+    paramMarkdown({ title: "B", base: 30 }),
+    "もう 1 つの段落",
+    "",
+    htmlParamMarkdown({ title: "C", base: 40 }),
+  ].join("\n");
+  const el = createElement();
+  // 実行
+  await mountTracked({
+    el,
+    opts: {
+      ...diffOptionsOf({
+        r1: `${paramMarkdown({ title: "A", base: 10 })}\n${kept}`,
+        r2: kept,
+      }),
+      diffMode: "blocks",
+    },
+  });
+  await vi.waitFor(() => {
+    expect(deletedParams(el)).toEqual(["A"]);
+  });
+  // 検証
+  expect(operateParams(el)).toEqual([
+    { title: "A", value: 7, base: 10 },
+    { title: "B", value: 7, base: 30 },
+    { title: "C", value: 7, base: 40 },
+  ]);
+});
+
+// 比較元と比べた本文の部品と、比較元を解除した本文の部品を、自分の定義で再描画する（正常系）
+test("test_mount_when_base_markdown_param", async () => {
+  // 準備
+  const markdown = `変えない段落\n\n${paramMarkdown({ title: "B", base: 60 })}`;
+  const baseMarkdown = [
+    paramMarkdown({ title: "A", base: 10 }),
+    "変えない段落",
+    "",
+    paramMarkdown({ title: "B", base: 30 }),
+  ].join("\n");
+  const el = createElement();
+  // 実行
+  const handle = await mountTracked({ el, opts: { markdown, baseMarkdown } });
+  // 検証
+  expect(deletedParams(el)).toEqual(["A"]);
+  expect(operateParams(el)).toEqual([
+    { title: "A", value: 7, base: 10 },
+    { title: "B", value: 7, base: 60 },
+  ]);
+  // 実行
+  handle.update({ markdown, baseMarkdown: null });
+  // 検証
+  expect(operateParams(el)).toEqual([{ title: "B", value: 7, base: 60 }]);
 });

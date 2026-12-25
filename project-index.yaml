@@ -347,7 +347,7 @@ documents:
   - id: tests
     title: テスト
     paths: [tests/files.yaml]
-    exclude: ["*.webm", "*.png"]
+    exclude: ["*.webm", "*.png", "*.mp3"]
     records: files
     body_file: path
     schema:

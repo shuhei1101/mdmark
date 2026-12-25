@@ -94,6 +94,15 @@ import {
   MAP_LINE_BREAKS,
   MINDMAP_LINE_BREAKS_DATA,
 } from "../../unit/helpers/map-line-breaks.ts";
+import {
+  drawnParam,
+  paramMarkdown,
+  paramOutput,
+  paramsOf,
+  paramText,
+  paramTitle,
+  setParam,
+} from "../../unit/helpers/params.ts";
 import { recordAt } from "../../value-at.ts";
 import { toRgb } from "../colors.ts";
 import {
@@ -19677,6 +19686,266 @@ test("test_normal_when_media_operated_in_side_by_side_across_browsers", async ()
   expect(mediaAutoplay).toHaveBeenCalledTimes(4);
   expect(plays.events).toEqual([]);
 }, 60_000);
+
+/** 操作できる部品 A・B と、埋め込んだ HTML の範囲の中の部品 C を、段落を挟んで持つ文書。部品 A の点のみを `base` で変える */
+const sideParamsMarkdown = (base: number): string =>
+  [
+    paramMarkdown({ title: "A", base }),
+    "変えない段落",
+    "",
+    paramMarkdown({ title: "B", base: 30 }),
+    wrapHtml({
+      html: `<mdmark-param>\n${paramText({ title: "C", base: 40 })}\n</mdmark-param>`,
+    }),
+  ].join("\n");
+
+/** 操作できる部品 B のみを持つ文書 */
+const ONLY_B_MARKDOWN = `変えない段落\n\n${paramMarkdown({ title: "B", base: 30 })}`;
+
+/** 操作できる部品 A・B を、段落を挟んで持つ文書 */
+const BOTH_PARAMS_MARKDOWN = `${paramMarkdown({ title: "A", base: 10 })}\n${ONLY_B_MARKDOWN}`;
+
+/** 操作できる部品のスライダーを 7 にし、タイトルと、画面に出している値と、描いた今の値の系列を返却する */
+const moveParam = (param: HTMLElement) => {
+  setParam({ param, value: 7 });
+  return {
+    title: paramTitle(param),
+    output: paramOutput(param),
+    ...drawnParam(param),
+  };
+};
+
+/** `moveParam` で動かした部品 `title` が、自分の定義の `7` の点で描かれた結果 */
+const movedParam = (target: { title: string; base: number }) => ({
+  ...target,
+  output: "7",
+  value: 7,
+});
+
+// 左右に並べる差分の中の操作できる部品を、その部品を描いた本文の定義で再描画する（正常系（左右に並べる差分の中の操作できる部品））
+test("test_normal_when_param_in_side_by_side_across_browsers", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const el = createElement();
+  el.style.width = "1200px";
+  const contents = { r1: sideParamsMarkdown(10), r2: sideParamsMarkdown(20) };
+  await mountTracked({
+    el,
+    opts: {
+      markdown: contents.r2,
+      docId: "guide",
+      diffSource: createBlocksSource({ contents }),
+      diffMode: "side-by-side",
+      diffControls: false,
+    },
+  });
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-diff-pair")).not.toBeNull();
+  });
+  const [before, after] = itemsOf({
+    list: [...el.querySelectorAll("section.mdmark-diff-pair-col")],
+    count: 2,
+  });
+  const [beforeA] = itemsOf({ list: paramsOf(before), count: 3 });
+  const afterParams = itemsOf({ list: paramsOf(after), count: 3 });
+  // 実行・検証: 前の列の部品 A を動かしても、後の列の部品 A は変わらない
+  expect(moveParam(beforeA)).toEqual(movedParam({ title: "A", base: 10 }));
+  expect(paramOutput(afterParams[0])).toBe("5");
+  // 実行・検証: 後の列の部品 A・B・C を動かす
+  expect(afterParams.map(moveParam)).toEqual([
+    movedParam({ title: "A", base: 20 }),
+    movedParam({ title: "B", base: 30 }),
+    movedParam({ title: "C", base: 40 }),
+  ]);
+  // 実行・検証: 幅を狭くし、狭い幅の並びの前と後の部品 A・部品 B を動かす
+  el.style.width = "600px";
+  const stacked = find({
+    type: HTMLElement,
+    el,
+    selector: ".mdmark-diff-pair-stacked",
+  });
+  await vi.waitFor(() => {
+    expect(stacked.checkVisibility()).toBe(true);
+  });
+  const [stackedBeforeA, stackedAfterA, stackedB] = itemsOf({
+    list: paramsOf(stacked),
+    count: 4,
+  });
+  expect([stackedBeforeA, stackedAfterA, stackedB].map(moveParam)).toEqual([
+    movedParam({ title: "A", base: 10 }),
+    movedParam({ title: "A", base: 20 }),
+    movedParam({ title: "B", base: 30 }),
+  ]);
+});
+
+// `diffMode: "blocks"` で、削除した部品を前の本文の定義、残した部品を後の本文の定義で再描画する（正常系（ブロックの色分けで操作できる部品を削除する））
+test("test_normal_when_param_deleted_in_blocks", async () => {
+  // 準備
+  const el = createElement();
+  await mountTracked({
+    el,
+    opts: {
+      markdown: ONLY_B_MARKDOWN,
+      docId: "guide",
+      diffSource: createBlocksSource({
+        contents: { r1: BOTH_PARAMS_MARKDOWN, r2: ONLY_B_MARKDOWN },
+      }),
+      diffMode: "blocks",
+    },
+  });
+  await vi.waitFor(() => {
+    expect(paramsOf(el)).toHaveLength(2);
+  });
+  const [deleted, kept] = itemsOf({ list: paramsOf(el), count: 2 });
+  // 検証: 部品 A が削除の色のブロックの中にある
+  expect(deleted.closest('.mdmark-diff-block[data-kind="del"]')).not.toBeNull();
+  // 実行・検証
+  expect(moveParam(kept)).toEqual(movedParam({ title: "B", base: 30 }));
+  expect(moveParam(deleted)).toEqual(movedParam({ title: "A", base: 10 }));
+});
+
+// `baseMarkdown` で色分けした本文と、比較元を解除した本文の部品を、部品ごとに自分の定義で再描画する（正常系（比較元から操作できる部品を削除する））
+test("test_normal_when_param_deleted_from_base", async () => {
+  // 準備
+  const el = createElement();
+  const handle = await mountTracked({
+    el,
+    opts: { markdown: ONLY_B_MARKDOWN, baseMarkdown: BOTH_PARAMS_MARKDOWN },
+  });
+  // 実行・検証: 比較元と比べた本文の部品 A・B を動かす
+  expect(itemsOf({ list: paramsOf(el), count: 2 }).map(moveParam)).toEqual([
+    movedParam({ title: "A", base: 10 }),
+    movedParam({ title: "B", base: 30 }),
+  ]);
+  // 実行: 比較元を解除する
+  handle.update({ markdown: ONLY_B_MARKDOWN, baseMarkdown: null });
+  // 検証: 部品 B のみを持ち、部品 B の定義で再描画する
+  expect(itemsOf({ list: paramsOf(el), count: 1 }).map(moveParam)).toEqual([
+    movedParam({ title: "B", base: 30 }),
+  ]);
+});
+
+/** 段落の単語を 1 つ書き換えた 2 つのリビジョンの本文を作る */
+const changedWordContents = (head = "") => ({
+  r1: `${head}文書を描きます。\n`,
+  r2: `${head}差分を描きます。\n`,
+});
+
+/** 要素の中の左右に並べる差分のうち、表示されている並びの class の一覧 */
+const shownPairs = (el: Element): string[] =>
+  ["mdmark-diff-pair", "mdmark-diff-pair-stacked"].filter((name) =>
+    find({ type: Element, el, selector: `.${name}` }).checkVisibility(),
+  );
+
+/** 内側の幅 `width` の要素に左右に並べる差分を描き、描いた要素を返却する */
+const mountPairs = async ({
+  width,
+  contents,
+  opts = {},
+}: {
+  width: number;
+  contents: { r1: string; r2: string };
+  opts?: Partial<Omit<Parameters<Built["mount"]>[0], "el">>;
+}): Promise<HTMLElement> => {
+  const el = createElement();
+  el.style.width = `${String(width)}px`;
+  await mountTracked({
+    el,
+    opts: {
+      markdown: contents.r2,
+      docId: "guide",
+      diffSource: createBlocksSource({ contents }),
+      diffMode: "side-by-side",
+      diffControls: false,
+      ...opts,
+    },
+  });
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-diff-pair")).not.toBeNull();
+  });
+  return el;
+};
+
+// 右側の目次を持たない文書でも、内側の幅が 48rem 未満の場合に狭い幅の並びへ切り替え、描く先の要素の幅を縮めない（正常系（右側の目次を持たない文書を左右に並べる））
+test("test_normal_when_side_by_side_without_side_toc_across_browsers", async () => {
+  // 準備
+  await page.viewport(1280, 800);
+  const stacked = ["mdmark-diff-pair-stacked"];
+  const pair = ["mdmark-diff-pair"];
+  const headless = changedWordContents();
+  // 実行・検証: 見出しの無い文書と、`side-toc` をオフにした文書
+  for (const [name, target] of Object.entries({
+    見出しなし: { contents: headless },
+    "side-toc オフ": {
+      contents: changedWordContents("# ガイド\n\n## 手順\n\n"),
+      opts: { config: { features: { "side-toc": false } } },
+    },
+  })) {
+    for (const [width, expected] of [
+      [600, stacked],
+      [767, stacked],
+      [768, pair],
+      [1200, pair],
+    ] as const) {
+      expect(
+        shownPairs(await mountPairs({ width, ...target })),
+        `${name}: ${String(width)}px`,
+      ).toEqual(expected);
+    }
+  }
+  // 実行・検証: コメントの余白の列を持つ文書
+  for (const [width, expected] of [
+    [768, stacked],
+    [1200, pair],
+  ] as const) {
+    const el = await mountPairs({
+      width,
+      contents: headless,
+      opts: {
+        config: { features: { comments: true } },
+        commentStore: createCommentStore(),
+      },
+    });
+    // 余白の列はコメントの読み込みの後に配置されるため、列の配置と幅の反映を待つ
+    await vi.waitFor(() => {
+      expect(
+        el.querySelector(":scope > .mdmark-comment-margin"),
+      ).not.toBeNull();
+      expect(shownPairs(el), `コメントの余白の列: ${String(width)}px`).toEqual(
+        expected,
+      );
+    });
+  }
+  // 実行: 幅を中身で決める場所で「変更表示」を押す
+  const flex = createElement();
+  flex.style.display = "flex";
+  const el = document.createElement("div");
+  flex.append(el);
+  await mountTracked({
+    el,
+    opts: {
+      markdown: headless.r2,
+      docId: "guide",
+      diffSource: createBlocksSource({ contents: headless }),
+      diffMode: "side-by-side",
+    },
+  });
+  const button = diffToggle(el);
+  button.click();
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-diff-pair")).not.toBeNull();
+  });
+  // 検証: 小数の丸めの差は、1px 未満まで許容する
+  const { paddingLeft, paddingRight } = getComputedStyle(el);
+  const innerWidth =
+    el.getBoundingClientRect().width -
+    Number.parseFloat(paddingLeft) -
+    Number.parseFloat(paddingRight);
+  expect(Math.ceil(innerWidth)).toBeGreaterThanOrEqual(
+    Math.floor(button.getBoundingClientRect().width),
+  );
+  expect(shownPairs(el)).toEqual(stacked);
+});
 
 /** 列名と 3 行の表を、`<!-- table: {"kind": "data"} -->` で囲んだ Markdown にする */
 const dataTableMarkdown = (columns: string[]): string => {

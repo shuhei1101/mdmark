@@ -52,9 +52,65 @@ functions:
         condition: 写すボタンを押す
         mock: '`navigator.clipboard.writeText` を `NotAllowedError` で拒まれる関数に差し替える'
         expected: '`pre` が `hidden` を持たず、文字が写すはずだった JSON で、例外が外に出ない'
+      - name: test_attach_params_when_indexed
+        case: 正常
+        summary: data-param-index の順の定義を参照する
+        condition: 値ごとの点が異なる部品 A・B を描き、`tagParams` で番号を付けてから B・A の順に並べ替えた要素。`definitions` は A・B の順。両方のスライダーを 8 にして `input` を送信する
+        mock: なし
+        expected: A のグラフの今の値の系列が A の `table` の `8` の点、B のグラフが B の `table` の `8` の点で描かれる
+  - name: tagParams
+    title: 操作できる部品に定義の番号を付ける
+    container: src/diagram/param.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 操作できる部品に、`root` の中の順に `offset` を加算した番号を `data-param-index` で付ける。部品を並べ替える・複製する・別の文書に差し込む前に呼び、`attachParams` が部品ごとに自分の定義を参照できるようにする
+    description: |-
+      `element` の中の `.mdmark-param` ごとに、`root` の中の `.mdmark-param` の並びの順（0 始まり）に `offset` を加算した値を `data-param-index` に付ける。
+      `data-param-index` を既に持つ部品の値は変えない
+    side_effects: '`element` の中の `.mdmark-param` に `data-param-index` を付ける'
+    args:
+      - name: params
+        type: '{ root: ParentNode; element?: ParentNode; offset?: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
+        type: ParentNode
+        required: true
+        description: 順を数える範囲。描いた要素か、描いた HTML を入れた `template` の中身
+      - name: params.element
+        type: ParentNode
+        required: false
+        default: '`root`'
+        description: 番号を付ける範囲。`root` の中の要素
+      - name: params.offset
+        type: number
+        required: false
+        default: '0'
+        description: 順に加算する数。2 つの文書の定義をつないだ並びを使用する場合に、後につないだ文書の番号を、前につないだ定義の数だけずらす
+    returns:
+      type: void
+      description: 何も返却しない
+    unit_tests:
+      - name: test_tag_params
+        case: 正常
+        summary: 並びの順に offset を加算した番号を付け、付いている番号を変えない
+        condition: 部品を 3 つ持つ `template` の中身。2 つ目は `data-param-index="9"` を持つ。`offset` は 2
+        mock: なし
+        expected: '`data-param-index` が順に `2`・`9`・`4`'
+      - name: test_tag_params_when_element
+        case: 正常
+        summary: element を指定すると、その中の部品のみに root の中の順で番号を付ける
+        condition: 部品 1 つの後に、部品を 1 つ持つ `div` がある要素。`element` はその `div`
+        mock: なし
+        expected: '`div` の中の部品の `data-param-index` が `1` で、外の部品は持たない'
 lead: '操作できる部品の値の変更とコピーの操作を受け持ち、操作できる部品の操作を変えるときに参照する。'
 tags:
   - name: topic:図
     main: true
   - name: tool:svg
   - name: action:コピー
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `tagParams`（部品に定義の番号を付ける） | `tagParams`・`data-param-index`・`paramIndex`・部品の順・部品に番号 | `src/compare/compare.interact.ts` の `tagParams`（2 つの文を比べる範囲の中の部品に、`root` の中の順を付ける。公開しない関数） | 既存を広げる。番号の付け方は `attachParams` の参照の決まりと同じ知識のため、`attachParams` と同じファイルへ移し、`offset` を加えて、2 つの文を比べる範囲・左右に並べる差分・ブロックの色分けで共用する |

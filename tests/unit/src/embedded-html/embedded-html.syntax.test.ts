@@ -1,7 +1,9 @@
 import MarkdownIt from "markdown-it";
 import { expect, test } from "vitest";
+import { resolveConfig } from "../../../../src/config.ts";
 import type { MdmarkAlias } from "../../../../src/knowledge/aliases.ts";
 import type { MdmarkIndex } from "../../../../src/knowledge/index-shape.ts";
+import { renderDocument } from "../../../../src/render/index.ts";
 import { INQUIRY_COUNT_TEXT, wrapHtml } from "../../helpers/charts.ts";
 import { STRENGTH_TEXT } from "../../helpers/diagrams.ts";
 import { createEnv } from "../../helpers/env.ts";
@@ -44,6 +46,21 @@ test("test_build_embedded_html", () => {
   ).toHaveLength(1);
   expect(html).toContain("&lt;p&gt;範囲の外&lt;/p&gt;");
   expect(html).not.toContain("<!--");
+});
+
+// 範囲の根の要素に、開きのマーカーの行番号を付ける（正常系）
+test("test_build_embedded_html_when_source_line", () => {
+  // 準備
+  const markdown = `前の段落\n\n${wrapHtml({ html: "<p>こんにちは</p>" })}`;
+  // 実行: `renderDoc` は元の行番号の属性を除くため、使用しない
+  const { html } = renderDocument({
+    markdown,
+    config: resolveConfig({}),
+  });
+  // 検証
+  expect(findTag({ html, needle: 'class="mdmark-html"' })).toContain(
+    'data-source-line="2"',
+  );
 });
 
 // 中の custom element を図の部品にする（正常系）

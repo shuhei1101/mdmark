@@ -1,0 +1,90 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-55.yaml
+    impact: changed
+    detail: 左右に並べた本文と、描いた結果の上で色分けした本文の中でも、操作できる部品の値を変えると、部品ごとに自分のグラフが変わる。右側の目次が付かない文書でも、狭い幅では前と後が上下に並ぶ
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-63.yaml
+    impact: changed
+    detail: 比較元から部品を削除した文書でも、操作できる部品の値を変えると、部品ごとに自分のグラフが変わる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-51.yaml
+    impact: run_only
+    detail: 本文の操作できる部品の値の変更とコピーは変わらない。部品と定義の対応付けが変わるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-47.yaml
+    impact: run_only
+    detail: 差分の取り出し元の指定は変わらない。左右に並べる差分の描き方が変わるため、回帰を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-92.yaml
+    impact: run_only
+    detail: 取り出し元を指定して差分を確認する流れは変わらない。差分の中の部品の操作が変わるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-45.yaml
+    impact: run_only
+    detail: 埋め込んだ HTML の前と後の切り替えは変わらない。部品と定義の対応付けが変わるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-48.yaml
+    impact: run_only
+    detail: 差分ビューの変更をプレビューで確認する操作は変わらない。描いた結果の上での色分けを使用するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-928-1.yaml
+    impact: run_only
+    detail: 2 つの文を比べる操作は変わらない。左右の並びの外観と、部品と定義の対応付けを共有するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: run_only
+    detail: 右側の目次の出し方は変わらない。幅の判定の規則を共有するため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描く流れは変わらない。差分を指定した文書を描く処理が変わるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 文書を印刷する操作は変わらない。幅の判定の規則が、印刷する幅でも目次が付かない文書の差分に適用されるため、回帰を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-93.yaml
+    impact: run_only
+    detail: 固有の部品で文書を描いて操作する流れは変わらない。操作できる部品と定義の対応付けが変わるため、回帰を確認する
+    depends_on: []
+docs:
+  - page: docs/guide/導入/差分を表示する.md
+    new: false
+    change: 左右に並べる差分が上下の並びに切り替わる幅の説明を、設計で決定した幅の測り方に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T10:54:20.204526+00:00'
+  - page: docs/guide/コアコンセプト/差分を表示する仕組み.md
+    new: false
+    change: 左右に並べる差分が上下の並びに切り替わる幅の説明を、設計で決定した幅の測り方に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T10:54:20.204526+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 設計書の変更後に `npm run docs:reference` で再生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T10:54:20.204526+00:00'
+scope_out:
+  - item: 右側の目次を持つ文書を、幅を中身で決める場所に描いた場合に要素の幅が縮む動作の変更
+    reason: 既存の動作で、今回の要望は目次が付かない文書の並びの切り替えに限る。描く先の要素に幅を指定すれば縮まないため対応しない
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none
+  - item: project-index の警告の文言（1 行のみを除いた場合にも、ファイルを読み込めないと表示する）の修正
+    reason: project-index のリポジトリの表示で、mdmark の変更では修正できない。行の削除と除外の設定で、mdmark の警告は出なくなるため対応しない
+    plan: none

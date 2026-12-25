@@ -43,7 +43,7 @@ functions:
       4. リビジョンが 1 つなら `renderDiffMessage({ kind: "single" })` を出して終わる。2 つ以上なら、前に 2 番目・後に 1 番目を選んでリビジョンの選択（`renderRevisionPicker`。`controls` が `false` なら配置しない）を配置し、手順 5 をする。前をもう一度選んだら後の選べない項目を修正し、後が前以前なら前の 1 つ新しいリビジョンに移す。もう一度選ぶたびに手順 5 をする
       5. 選んだ 2 つの `source.content({ docId, revisionId })` を並んで待ち（再選択の世代を進め、更新前の待ちの結果は描かない）、待ちの間は手順 3 と同じタイマーで、`LOADING_DELAY_MS` を過ぎたら行の場所を `renderDiffMessage({ kind: "loading" })` にして数の文とミニマップを削除し、`SPINNER_DELAY_MS` を過ぎたら `spinner: true` に替える。拒否か文字列でないものがあれば、選択を残して行の場所を `renderNotice({ name: 取り出せなかったリビジョンの説明, source: "diff-content" })` にし、数の文とミニマップを削除する
          - `[error]` 本文を取り出せない（`content`・`docId`・リビジョンの `id`・元のエラーか合わなかった値を並べる）
-      6. `layout` が `side-by-side` なら、前と後を `markdownRenderer` の `render` で描き、それぞれの HTML を `template` に入れて `deferMediaLoads` で動画と音声の読み込みと自動再生を遅らせてから、`pairSideBySide` で向かい合う行にして、`renderDiffSideBySide`（`idPrefix` は場所の `id`）を行の場所に配置し、広い幅の前の列・後の列（`section.mdmark-diff-pair-col`。列の中で別のセルを指す参照もそろえる）ごとに `scopeIds`（`prefix` は `{場所の id}-before-`・`{場所の id}-after-`）、狭い幅の並びの中身に `scopeIds`（`prefix` は `{場所の id}-stacked-`）を付けて、隠した本文と `id` を重ならせず、広い幅と狭い幅の並びの要素ごとに、`SEPARATE_RANGE_ATTRIBUTE` を付けてから（本文に付けた操作と二重に処理させないため）、`markdownRenderer` の `attach` で操作を付けて削除する関数を記録する。`attach` に指定する `features` は、前と後の本文のどちらかでオンの機能をオンにする（リビジョンの間で `features` のマーカーが変わっても、並べた両方の本文を操作できるようにするため）。行が全て `same` なら `renderDiffMessage({ kind: "same" })` を出す。ミニマップと数の文は付けない。`lines` なら手順 7 をする
+      6. `layout` が `side-by-side` なら、前と後を `markdownRenderer` の `render` で描き、それぞれの HTML を `template` に入れて `deferMediaLoads` で動画と音声の読み込みと自動再生を遅らせ、`tagParams` で操作できる部品に定義の番号を付けてから（後の本文の `offset` は、前の本文の `paramDefinitions` の数）、`pairSideBySide` で向かい合う行にして、`renderDiffSideBySide`（`idPrefix` は場所の `id`）を行の場所に配置し、広い幅の前の列・後の列（`section.mdmark-diff-pair-col`。列の中で別のセルを指す参照もそろえる）ごとに `scopeIds`（`prefix` は `{場所の id}-before-`・`{場所の id}-after-`）、狭い幅の並びの中身に `scopeIds`（`prefix` は `{場所の id}-stacked-`）を付けて、隠した本文と `id` を重ならせず、広い幅と狭い幅の並びの要素ごとに、`SEPARATE_RANGE_ATTRIBUTE` を付けてから（本文に付けた操作と二重に処理させないため）、`markdownRenderer` の `attach` で操作を付けて削除する関数を記録する。`attach` に指定する `features` は、前と後の本文のどちらかでオンの機能をオンにする（リビジョンの間で `features` のマーカーが変わっても、並べた両方の本文を操作できるようにするため）。`paramDefinitions` は、前の本文の定義の後に後の本文の定義をつないだ並びにする（前の列・後の列・狭い幅の並びの部品が、`data-param-index` で自分の定義を参照する）。行が全て `same` なら `renderDiffMessage({ kind: "same" })` を出す。ミニマップと数の文は付けない。`lines` なら手順 7 をする
       7. `computeDiff` で比べる（`segmenter` は `Intl.Segmenter` があれば `ja`・`word` で作る）。数がどちらも 0 なら `renderDiffMessage({ kind: "same" })` を出す。そうでなければ `renderDiffLines` で行を描き（`html` の塊の `before`・`after` は `renderHtml` を経由する）、配置した前と後のプレビューの中身ごとに `scopeIds` で `id` に側ごとの頭（`{場所の id}-{範囲の番号}-{before か after}-`）を付けてから `renderHtml` の `attach` で操作を付け、削除する関数を記録する（再描画する・閉じる・削除するときに呼ぶ）。数の文を書き換え、埋め込んだ HTML の見方のボタンに受け取りを付け、`attachMinimap` でミニマップを付ける
       8. 削除する関数は、世代を進め、待ちのタイマー・受け取り・ミニマップを削除し、配置したボタンと場所を取り除いて付けた `DIFF_HIDDEN_ATTRIBUTE` を削除する
     unit_tests:
@@ -137,6 +137,12 @@ functions:
         condition: '`layout: "side-by-side"`・`controls: false`。前と後の本文で、描いた結果の `features` が異なる（前は `media` がオン・`tabs` と `code` がオフ、後は `code` がオン・`media` と `tabs` がオフ）'
         mock: '`markdownRenderer` の `render` は、本文ごとに決めた `features` と段落の HTML を返却する偽物。`attach` は、指定された `features` を記録する'
         expected: '`attach` が 2 つの並びの要素で 1 回ずつ呼ばれ、どちらの `features` も `media` と `code` がオン、`tabs` がオフ'
+      - name: test_attach_diff_when_side_by_side_param
+        case: 正常
+        summary: 左右に並べる本文の操作できる部品に、前と後の定義をつないだ並びの番号を付ける
+        condition: '`layout: "side-by-side"`・`controls: false`。前の本文は部品を 2 つ、後の本文は部品を 1 つ持ち、`r2` は `r1` の段落の単語を 1 つ書き換えた本文'
+        mock: '`markdownRenderer` の `render` は、本文ごとに決めた数の部品の HTML と `paramDefinitions` を返却する偽物。`attach` は、指定された `paramDefinitions` を記録する'
+        expected: 前の列の部品の `data-param-index` が `0`・`1`、後の列の部品が `2`。`attach` が 2 つの並びの要素で 1 回ずつ呼ばれ、どちらの `paramDefinitions` も、前の本文の 2 件の後に後の本文の 1 件が続く
     callees:
       - 'MOD-472-191#functions[pairSideBySide]'
       - 'MOD-472-372#functions[renderDiffSideBySide]'
@@ -150,6 +156,7 @@ functions:
       - MOD-472-310#functions[renderNotice]
       - '#functions[scopeIds]'
       - MOD-1085-1#functions[deferMediaLoads]
+      - MOD-472-185#functions[tagParams]
     refs:
       - to: IF-472-35
         item: constraints[差分を開く UI]
@@ -224,11 +231,11 @@ data_models:
     summary: 左右に並べる差分の前と後の本文を文書と同じ描き方で描き、配置した要素に文書と同じ操作を付ける関数の組。実体は `mount` が作り、単体テストで差し替える
     properties:
       - name: render
-        type: '(markdown: string) => { html: string; features: Record<string, boolean> }'
-        description: Markdown を描いた HTML と、文書のマーカーを重ねた機能のオン・オフを返却する関数
+        type: '(markdown: string) => { html: string; features: Record<string, boolean>; paramDefinitions: MdmarkParamDefinition[] }'
+        description: Markdown を描いた HTML と、文書のマーカーを重ねた機能のオン・オフと、HTML の中の並びの順の操作できる部品の定義を返却する関数
       - name: attach
-        type: '(target: { root: HTMLElement; features: Record<string, boolean> }) => () => void'
-        description: 配置した要素 `root` に、`features` でオンの機能の操作を付け、削除する関数を返却する関数
+        type: '(target: { root: HTMLElement; features: Record<string, boolean>; paramDefinitions: MdmarkParamDefinition[] }) => () => void'
+        description: 配置した要素 `root` に、`features` でオンの機能の操作を、`paramDefinitions` の操作できる部品の定義で付け、削除する関数を返却する関数
 notes:
   再利用と新規作成の判定: |
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

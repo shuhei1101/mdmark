@@ -1,3 +1,5 @@
+import type { MdmarkParamDefinition } from "../diagram/definition.ts";
+import { tagParams } from "../diagram/param.interact.ts";
 import { deferMediaLoads } from "../media/media-load.interact.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
@@ -29,15 +31,17 @@ export type DiffHtmlRenderer = (html: string) => {
 
 /** 左右に並べる差分の前と後の本文を文書と同じ描き方で描き、配置した要素に文書と同じ操作を付ける関数の組 */
 export type DiffMarkdownRenderer = {
-  /** Markdown を描いた HTML と、文書のマーカーを重ねた機能のオン・オフを返却する */
+  /** Markdown を描いた HTML と、文書のマーカーを重ねた機能のオン・オフと、HTML の中の並びの順の操作できる部品の定義を返却する */
   render: (markdown: string) => {
     html: string;
     features: Record<string, boolean>;
+    paramDefinitions: MdmarkParamDefinition[];
   };
-  /** 配置した要素に、オンの機能の操作を付け、削除する関数を返却する */
+  /** 配置した要素に、オンの機能の操作を操作できる部品の定義で付け、削除する関数を返却する */
   attach: (target: {
     root: HTMLElement;
     features: Record<string, boolean>;
+    paramDefinitions: MdmarkParamDefinition[];
   }) => () => void;
 };
 
@@ -238,12 +242,16 @@ export const attachDiff = ({
     renderer: DiffMarkdownRenderer;
   }): void => {
     const { texts, pair, result, renderer } = target;
+    // 列と狭い幅の並びへ複製した部品も自分の定義を参照できるよう、前と後の定義をつないだ並びの番号を付ける
+    const paramDefinitions: MdmarkParamDefinition[] = [];
     const sideOf = (markdown: string) => {
       const template = document.createElement("template");
-      const { html, features } = renderer.render(markdown);
-      template.innerHTML = html;
+      const rendered = renderer.render(markdown);
+      template.innerHTML = rendered.html;
       deferMediaLoads(template.content);
-      return { root: template.content, markdown, features };
+      tagParams({ root: template.content, offset: paramDefinitions.length });
+      paramDefinitions.push(...rendered.paramDefinitions);
+      return { root: template.content, markdown, features: rendered.features };
     };
     const before = sideOf(texts[0]);
     const after = sideOf(texts[1]);
@@ -286,7 +294,9 @@ export const attachDiff = ({
     )) {
       // 本文に付けた操作と二重に処理させない
       layout.setAttribute(SEPARATE_RANGE_ATTRIBUTE, "");
-      detachPreviews.push(renderer.attach({ root: layout, features }));
+      detachPreviews.push(
+        renderer.attach({ root: layout, features, paramDefinitions }),
+      );
     }
   };
   const openAtStart = openOption === true || !controls;

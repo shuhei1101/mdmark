@@ -7227,6 +7227,11 @@
       }
     }
 
+    /* 右側の目次を持たない文書: 左右に並べる差分の出し方を、差分の場所の幅で切り替える。描く先の要素はコンテナーにしない（幅を中身で決める場所で、要素の幅が縮むため） */
+    &:not([data-mdmark-side-toc]) .mdmark-diff {
+      container-name: mdmark;
+    }
+
     /* 前と後のリビジョンを選ぶ欄: 横に並べ、狭い幅では縦に並べる */
     .mdmark-diff-picker {
       display: flex;
