@@ -429,7 +429,7 @@ classes:
             summary: 列を隠していない表と、前の表が無い表には、テーブル設定を付けない
             condition: '要素ごとに、最初に `{ hidden: [] }` の `state`、`{ hidden: ["title"] }` の `state`（`title` は先頭の列）、`{ columns: {} }` の `features` で描く。前の 2 つは `rows` を代入し直し、3 つ目は列を隠して表示した後に空の `features` を代入する。4 つ目は `{ hidden: ["updated"] }` の `state` で描き、`updated` を表示してから、行のキーが重なる `rows`、始めの `rows` を順に代入する'
             mock: なし（ブラウザ）
-            expected: 代入の後はどの要素も `button.mdmark-table-settings-eye` が 0 個で、4 列全てが表示される
+            expected: 前の 2 つは描いた直後も、代入の後はどの要素も `button.mdmark-table-settings-eye` が 0 個で、4 列全てが表示される
           - name: test_render_now_when_columns_feature_disabled
             case: 正常
             summary: '`features.columns` の `enabled` が `false` でも、`state` で隠した表はテーブル設定を保つ'
