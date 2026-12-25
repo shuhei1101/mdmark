@@ -16238,7 +16238,7 @@ flows:
         description: 正常系と同じ。描く先の要素の幅は 1280px で、最後に 600px へ変える
         notes: '`diffMode` は `side-by-side`、`diffControls` は `false`'
       - name: 動画・画像・コードを持つ 2 つのリビジョンの取り出し元
-        description: '`![自動再生](auto.mp4){autoplay}`・`![操作の様子](demo.mp4){modal}`・`![グラフ](chart.png)`・言語 `ts` のコードブロックを持ち、`r1` から `r2` で段落の単語を 1 つ書き換えた本文を返却する `DiffSource`'
+        description: '見出し `# ガイド`・`## 手順` と、`![自動再生](auto.mp4){autoplay}`・`![操作の様子](demo.mp4){modal}`・`![グラフ](chart.png)`・言語 `ts` のコードブロックを持ち、`r1` から `r2` で段落の単語を 1 つ書き換えた本文を返却する `DiffSource`'
       - name: 再生の開始の指定
         description: '`false` を返却する関数を `mediaAutoplay` に指定する'
         notes: 関数を呼んだ回数と、`play` のイベントを数える
