@@ -374,7 +374,7 @@ const createAddHandlers = (
     addInput: {
       id: "t-add",
       keyTitle: "行のキー",
-      fields: [
+      fields: () => [
         { key: "title", title: "タイトル" },
         { key: "state", title: "状態" },
         { key: "owner", title: "担当" },
@@ -501,6 +501,80 @@ test("test_attach_table_rows_when_add_input", async () => {
   // 検証
   expect(root.querySelector(".mdmark-table-add-input")).toBeNull();
   expect(root.querySelector(".mdmark-table-add-button")).not.toBeNull();
+});
+
+/** 入力行の列の入力欄の、ラベルと値 */
+const addFields = (root: HTMLElement): Array<[string, string]> =>
+  [
+    ...root.querySelectorAll<HTMLInputElement>(
+      ".mdmark-table-add-input input.mdmark-table-add-value",
+    ),
+  ].map((input) => [
+    input.closest("label")?.textContent.trim() ?? "",
+    input.value,
+  ]);
+
+// 入力行の欄の列は開いた時に決め、開いている間は変えない（正常系）
+test("test_attach_table_rows_when_add_fields_changed", async () => {
+  // 準備
+  const { attachTableRows } = await loadRows();
+  const { root, wrapper } = await createTable();
+  const handlers = createAddHandlers([
+    { kind: "error", message: "誤り" },
+    { kind: "added" },
+  ]);
+  const title = { key: "title", title: "タイトル" };
+  const fields = vi
+    .fn<() => Array<{ key: string; title: string }>>()
+    .mockReturnValueOnce([title, { key: "updated", title: "更新日" }])
+    .mockReturnValue([title, { key: "owner", title: "担当" }]);
+  detachers.push(
+    attachTableRows({
+      wrapper,
+      handlers: { ...handlers, addInput: { ...handlers.addInput, fields } },
+    }),
+  );
+  const submit = (): void => {
+    addInputPart({
+      type: HTMLButtonElement,
+      root,
+      selector: '[data-add-action="submit"]',
+    }).click();
+  };
+  // 実行: 1 回目（誤り）
+  addButton(root).click();
+  typeInto({
+    input: addInputPart({
+      type: HTMLInputElement,
+      root,
+      selector: 'input[data-field="1"]',
+    }),
+    value: "2026-12-01",
+  });
+  submit();
+  const afterError = addFields(root);
+  // 実行: 2 回目（閉じる）
+  submit();
+  const callsWhileOpen = fields.mock.calls.length;
+  // 実行: もう一度開く
+  addButton(root).click();
+  // 検証
+  expect(afterError).toEqual([
+    ["タイトル", ""],
+    ["更新日", "2026-12-01"],
+  ]);
+  expect(
+    handlers.addInput.onSubmit.mock.calls.map(([input]) => input.values),
+  ).toEqual([
+    { title: "", updated: "2026-12-01" },
+    { title: "", updated: "2026-12-01" },
+  ]);
+  expect(callsWhileOpen).toBe(1);
+  expect(fields).toHaveBeenCalledTimes(2);
+  expect(addFields(root)).toEqual([
+    ["タイトル", ""],
+    ["担当", ""],
+  ]);
 });
 
 // キャンセルと Esc は送信せずに閉じ、行追加のボタンへフォーカスを戻す（正常系）

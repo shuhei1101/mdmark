@@ -2433,6 +2433,438 @@ test("test_normal_when_state_pinned_overrides_column", async () => {
   expect(states).toEqual([]);
 });
 
+/** 表の状態を読み取れる要素 */
+type StatefulTable = TableElement & { state?: MdmarkTableState };
+
+/** 次のマイクロタスクで描き終えるまで待つ */
+const settle = (): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, 0));
+
+/** 見出しに出している列のキーと、本文の行ごとに出しているセルの数（重なりを除く）、読み取った状態の隠した列 */
+const shownState = (element: StatefulTable) => ({
+  heads: shownColumnKeys(element),
+  cells: [
+    ...new Set(
+      bodyRows(element).map(
+        (row) => [...row.cells].filter((cell) => !cell.hidden).length,
+      ),
+    ),
+  ],
+  hidden: element.state?.hidden,
+});
+
+// columns[].hidden で描いた直後に列を隠し、state.hidden を代入するとその値のみで隠す列を決める（正常系（表の状態の列の表示を列の定義より優先する））
+test("test_normal_when_state_hidden_overrides_column", async () => {
+  // 準備
+  const element: StatefulTable = await placeTable();
+  const states = recordStates(element);
+  // 実行
+  await assign({
+    element,
+    spec: {
+      columns: columns({ owner: { hidden: true }, updated: { hidden: true } }),
+      rows: rows(),
+    },
+  });
+  // 検証: 列の定義のとおり 2 列を隠す
+  const byDefinition = {
+    heads: ["title", "state"],
+    cells: [2],
+    hidden: ["owner", "updated"],
+  };
+  expect(shownState(element)).toEqual(byDefinition);
+  // 実行: 担当の列のみの state を代入する
+  await assign({ element, spec: { state: { hidden: ["owner"] } } });
+  // 検証
+  expect(shownState(element)).toEqual({
+    heads: ["title", "state", "updated"],
+    cells: [3],
+    hidden: ["owner"],
+  });
+  // 実行: hidden を持たない state を代入する
+  await assign({
+    element,
+    spec: { state: { sort: { key: "updated", direction: "desc" } } },
+  });
+  // 検証
+  expect(shownState(element)).toEqual(byDefinition);
+  expect(shownKeys(element)).toEqual(["R2", "R5", "R1", "R3", "R4"]);
+  // 実行: 空の配列の state を代入する
+  await assign({ element, spec: { state: { hidden: [] } } });
+  // 検証
+  expect(shownState(element)).toEqual({
+    heads: ["title", "state", "owner", "updated"],
+    cells: [4],
+    hidden: [],
+  });
+  expect(states).toEqual([]);
+  // 実行: テーブル設定で状態の列を隠す
+  openSettings(element)({
+    column: 1,
+    selector: ".mdmark-table-settings-eye",
+  }).click();
+  await settle();
+  // 検証
+  expect(states.map(({ hidden }) => hidden)).toEqual([["state"]]);
+});
+
+/** 表示する列が 3 列の場合も表が横にはみ出し、ピン止めのボタンが出る要素の幅（px） */
+const PINNABLE_WIDTH = 400;
+
+/** 表を描いて列の表示とピン止めを変え、`rows` と `columns` を代入し直して、保つ列と加わった列を確認する（`processing` は行の処理の担当の指定） */
+const expectColumnsKept = async (processing: {
+  rowProcessing?: string;
+  totalRows?: number;
+}): Promise<void> => {
+  // 準備
+  const element: StatefulTable = await placeTable();
+  element.style.width = `${String(PINNABLE_WIDTH)}px`;
+  const definitions = (stateHidden: boolean): MdmarkTableColumn[] => [
+    { key: "title", title: "タイトル", pinned: true },
+    { key: "state", title: "状態", hidden: stateHidden },
+    { key: "owner", title: "担当" },
+    { key: "updated", title: "更新日", hidden: true },
+  ];
+  const data = (): MdmarkTableRow[] =>
+    rows().map((row) => ({
+      ...row,
+      values: { ...row.values, priority: "高", due: "2026-12-31" },
+    }));
+  const pressedKeys = (): string[] =>
+    shownColumnKeys(element).filter(
+      (key) =>
+        headOf({ element, key })
+          .querySelector(".mdmark-pin")
+          ?.getAttribute("aria-pressed") === "true",
+    );
+  await assign({
+    element,
+    spec: { columns: definitions(false), rows: data(), ...processing },
+  });
+  expect(shownColumnKeys(element)).toEqual(["title", "state", "owner"]);
+  // 実行: 更新日を表示し、担当を隠し、タイトルのピン止めを解除する
+  const item = openSettings(element);
+  item({ column: 3, selector: ".mdmark-table-settings-eye" }).click();
+  item({ column: 2, selector: ".mdmark-table-settings-eye" }).click();
+  const titlePin = find({
+    type: HTMLButtonElement,
+    root: headOf({ element, key: "title" }),
+    selector: ".mdmark-pin",
+  });
+  expect(titlePin.checkVisibility()).toBe(true);
+  titlePin.click();
+  await settle();
+  const states = recordStates(element);
+  // 実行: rows を代入し直す
+  await assign({ element, spec: { rows: data() } });
+  // 検証
+  expect(shownState(element)).toEqual({
+    heads: ["title", "state", "updated"],
+    cells: [3],
+    hidden: ["owner"],
+  });
+  expect(element.state?.pinned).toEqual([]);
+  // 実行: 状態を hidden に変え、優先度と期限を加えた columns を代入し直す
+  await assign({
+    element,
+    spec: {
+      columns: [
+        ...definitions(true),
+        { key: "priority", title: "優先度", hidden: true },
+        { key: "due", title: "期限", pinned: true },
+      ],
+    },
+  });
+  // 検証: 描いていた状態の列は出たままで、加わった列は列の定義のとおりになる
+  expect(shownState(element)).toEqual({
+    heads: ["title", "state", "updated", "due"],
+    cells: [4],
+    hidden: ["owner", "priority"],
+  });
+  expect(pressedKeys()).toEqual(["due"]);
+  expect(element.state?.pinned).toEqual(["due"]);
+  expect(states).toEqual([]);
+};
+
+// state を代入せずに rows・columns を代入し直すと、描いていた列の表示とピン止めを保ち、加わった列のみ列の定義で決める（正常系（描き直しで列の表示を保つ））
+test("test_normal_when_shown_columns_kept", async () => {
+  await expectColumnsKept({});
+  await expectColumnsKept({ rowProcessing: "app", totalRows: 5 });
+});
+
+/** `shownState` と、テーブル設定の目のアイコンの数 */
+const switchState = (element: StatefulTable) => ({
+  ...shownState(element),
+  eyes: element.querySelectorAll("button.mdmark-table-settings-eye").length,
+});
+
+/** 4 列を全て表示し、目のアイコンを持つ表 */
+const SWITCHABLE = {
+  heads: ["title", "state", "owner", "updated"],
+  cells: [4],
+  hidden: [],
+  eyes: 4,
+};
+
+/** 4 列を全て表示し、目のアイコンを持たない表 */
+const NOT_SWITCHABLE = { ...SWITCHABLE, eyes: 0 };
+
+/** 表を配置して、指定を代入して描く */
+const placeAssigned = async (
+  spec: Parameters<typeof assign>[0]["spec"],
+): Promise<StatefulTable> => {
+  const element: StatefulTable = await placeTable();
+  await assign({ element, spec: { rows: rows(), ...spec } });
+  return element;
+};
+
+/** テーブル設定を開き、記載した順の列の位置の目のアイコンを押す */
+const pressEyes = async ({
+  element,
+  presses,
+}: {
+  element: Element;
+  presses: number[];
+}): Promise<void> => {
+  const item = openSettings(element);
+  for (const column of presses) {
+    item({ column, selector: ".mdmark-table-settings-eye" }).click();
+  }
+  await settle();
+};
+
+// 隠した列があることにより付けたテーブル設定の目のアイコンを、全ての列を表示した後に描き直しても保つ（正常系（全ての列を表示した後の描き直しで列の表示の切り替えを保つ））
+test("test_normal_when_table_settings_kept", async () => {
+  // 準備
+  const definitions = (updatedHidden = false): MdmarkTableColumn[] =>
+    columns({ updated: updatedHidden ? { hidden: true } : {} }).map(
+      ({ filter: _filter, ...column }) => column,
+    );
+  const state = { hidden: ["updated"] };
+  const byState = await placeAssigned({ columns: definitions(), state });
+  const byColumn = await placeAssigned({ columns: definitions(true) });
+  const disabled = await placeAssigned({
+    columns: definitions(),
+    state,
+    features: { columns: { enabled: false } },
+  });
+  const app = await placeAssigned({
+    columns: definitions(),
+    state,
+    rowProcessing: "app",
+    totalRows: 5,
+  });
+  const elements = [byState, byColumn, disabled, app];
+  // 検証: 更新日を隠した 3 列の表が、目のアイコンを持つ
+  for (const element of elements) {
+    expect(switchState(element)).toEqual({
+      heads: ["title", "state", "owner"],
+      cells: [3],
+      hidden: ["updated"],
+      eyes: 4,
+    });
+  }
+  // 実行: 更新日を表示する
+  for (const element of elements) {
+    await pressEyes({ element, presses: [3] });
+  }
+  const states = elements.map(recordStates);
+  // 実行: rows を 2 回続けて代入し直す
+  for (const element of [...elements, ...elements]) {
+    await assign({ element, spec: { rows: rows() } });
+    // 検証
+    expect(switchState(element)).toEqual(SWITCHABLE);
+  }
+  // 実行: 1 つ目の要素に、ほかのプロパティを順に代入する
+  for (const spec of [
+    () => ({ features: { count: {} } }),
+    () => ({ pageSize: 3 }),
+    () => ({ columns: definitions() }),
+    () => ({ state: byState.state }),
+    () => ({ state: { sort: { key: "updated", direction: "desc" } } }),
+  ]) {
+    await assign({ element: byState, spec: spec() });
+    // 検証
+    expect(switchState(byState)).toEqual(SWITCHABLE);
+  }
+  // 実行: 1 つ目の要素をページから取り除き、ページへ戻す
+  const parent = defined(byState.parentElement);
+  byState.remove();
+  await settle();
+  parent.prepend(byState);
+  await settle();
+  // 検証
+  expect(switchState(byState)).toEqual(SWITCHABLE);
+  // 実行: 2 つ目の要素に hidden を持たない columns を代入する
+  await assign({ element: byColumn, spec: { columns: definitions() } });
+  // 検証
+  expect(switchState(byColumn)).toEqual(SWITCHABLE);
+  expect(states).toEqual([[], [], [], []]);
+  // 実行: 担当を隠す
+  for (const element of elements) {
+    await pressEyes({ element, presses: [2] });
+    // 検証
+    expect(shownColumnKeys(element)).toEqual(["title", "state", "updated"]);
+  }
+  expect(
+    states.map((received) => received.map(({ hidden }) => hidden)),
+  ).toEqual(elements.map(() => [["owner"]]));
+});
+
+// 隠した列があることにより付けた表でない場合と、描き直す前の表が無い場合は、テーブル設定の目のアイコンを付けない（正常系（列の表示の切り替えを付けない表の描き直し））
+test("test_normal_when_table_settings_not_added", async () => {
+  // 準備
+  const byFeature = await placeAssigned({
+    columns: columns(),
+    features: { columns: {} },
+  });
+  const empty = await placeAssigned({
+    columns: columns(),
+    state: { hidden: [] },
+  });
+  const firstColumn = await placeAssigned({
+    columns: columns(),
+    state: { hidden: ["title"] },
+  });
+  const invalid = await placeAssigned({
+    columns: columns(),
+    state: { hidden: ["updated"] },
+  });
+  // 検証
+  expect(switchState(byFeature)).toEqual(SWITCHABLE);
+  expect(switchState(empty)).toEqual(NOT_SWITCHABLE);
+  expect(switchState(firstColumn)).toEqual(NOT_SWITCHABLE);
+  expect(switchState(invalid).eyes).toBe(4);
+  // 実行: 1 つ目の要素で更新日を隠してもう一度表示し、空の features を代入する
+  await pressEyes({ element: byFeature, presses: [3, 3] });
+  await assign({ element: byFeature, spec: { features: {} } });
+  // 検証
+  expect(switchState(byFeature)).toEqual(NOT_SWITCHABLE);
+  // 実行: 2 つ目と 3 つ目の要素に rows を代入し直す
+  for (const element of [empty, firstColumn]) {
+    await assign({ element, spec: { rows: rows() } });
+    // 検証
+    expect(switchState(element)).toEqual(NOT_SWITCHABLE);
+  }
+  // 実行: 4 つ目の要素で更新日を表示し、行のキーが重なる rows を代入する
+  await pressEyes({ element: invalid, presses: [3] });
+  const [first] = rows();
+  await assign({ element: invalid, spec: { rows: [first, first] } });
+  // 検証
+  expect(invalid.querySelector(".mdmark-notice")).not.toBeNull();
+  expect(invalid.querySelector("table")).toBeNull();
+  // 実行: 始めの rows を代入する
+  await assign({ element: invalid, spec: { rows: rows() } });
+  // 検証
+  expect(switchState(invalid)).toEqual(NOT_SWITCHABLE);
+});
+
+// 行の追加の入力行に、開いた時点で表示している列の欄を配置し、開いている間は欄を保つ（正常系（表示している列の入力欄で行を追加する））
+test("test_normal_when_row_add_follows_shown_columns", async () => {
+  // 準備: 状態の列は、しきい値が要素の幅より大きいため常に幅で隠れる
+  const element = await placeTable();
+  const details: MdmarkTableRowAddDetail[] = [];
+  element.addEventListener("mdmark-row-add", (event) => {
+    details.push(event.detail);
+  });
+  const validated: Array<Record<string, string>> = [];
+  await assign({
+    element,
+    spec: {
+      columns: columns({
+        state: { hideMaxWidth: 2000 },
+        updated: { hidden: true },
+      }),
+      rows: rows().map((...[row, index]) => ({
+        ...row,
+        key: `T-${String(index + 1)}`,
+      })),
+      features: {
+        add: {
+          keyTitle: "行のキー",
+          validateKey: ({ values }: { values: Record<string, string> }) => {
+            validated.push(values);
+            return null;
+          },
+        },
+      },
+    },
+  });
+  await vi.waitFor(() => {
+    expect(visibleColumnKeys(element)).toEqual(["title", "owner"]);
+  });
+  const fields = (): Array<[string, string]> =>
+    [
+      ...element.querySelectorAll<HTMLInputElement>(
+        "input.mdmark-table-add-value",
+      ),
+    ].map((input) => [
+      input.closest("label")?.childNodes[0]?.textContent?.trim() ?? "",
+      input.value,
+    ]);
+  const click = (selector: string): void => {
+    find({ type: HTMLButtonElement, root: element, selector }).click();
+  };
+  const item = openSettings(element);
+  const toggle = (column: number): void => {
+    item({ column, selector: ".mdmark-table-settings-eye" }).click();
+  };
+  // 実行: 更新日を表示し、担当を隠して、行追加 を押す
+  toggle(3);
+  toggle(2);
+  click(".mdmark-table-add-button");
+  await settle();
+  // 検証: 幅で隠れている状態の欄を持ち、担当の欄を持たない
+  expect(fields()).toEqual([
+    ["タイトル", ""],
+    ["状態", ""],
+    ["更新日", ""],
+  ]);
+  // 実行: 値を入れてから、担当を表示して更新日を隠す
+  await userEvent.fill(
+    find({
+      type: HTMLInputElement,
+      root: element,
+      selector: ".mdmark-table-add-key",
+    }),
+    "T-6",
+  );
+  await userEvent.fill(
+    find({
+      type: HTMLInputElement,
+      root: element,
+      selector: '.mdmark-table-add-value[data-field="2"]',
+    }),
+    "2026-12-01",
+  );
+  toggle(2);
+  toggle(3);
+  await settle();
+  // 検証: 列の表示は変わり、欄と入力中の値は変わらない
+  expect(shownColumnKeys(element)).toEqual(["title", "state", "owner"]);
+  expect(fields()).toEqual([
+    ["タイトル", ""],
+    ["状態", ""],
+    ["更新日", "2026-12-01"],
+  ]);
+  // 実行: 確定する
+  click(".mdmark-table-add-submit");
+  await settle();
+  // 検証
+  const values = { title: "", state: "", updated: "2026-12-01" };
+  expect(details).toEqual([{ key: "T-6", values }]);
+  expect(validated).toEqual([values]);
+  // 実行: もう一度 行追加 を押す
+  click(".mdmark-table-add-button");
+  await settle();
+  // 検証
+  expect(fields().map(([label]) => label)).toEqual([
+    "タイトル",
+    "状態",
+    "担当",
+  ]);
+});
+
 /** ページで区切る表のプロパティ */
 type PagedElement = TableElement & {
   pageSize?: unknown;

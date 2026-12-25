@@ -6388,3 +6388,39 @@ files:
   tags:
   - topic:pr
   - pr:1093
+- path: 1095/README.md
+  name: 'PR #1095 目次と概要'
+  description: 'PR #1095「`<mdmark-table>` で、`state.hidden` と描き直す前の列の表示を、列の定義の `hidden: true` より優先する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1095
+- path: 1095/ライブラリ本体.mark.md
+  name: 'PR #1095 ライブラリ本体の計画書'
+  description: 'PR #1095「`<mdmark-table>` で、`state.hidden` と描き直す前の列の表示を、列の定義の `hidden: true` より優先する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1095
+- path: 1095/要件.mark.md
+  name: 'PR #1095 要件と変更箇所の由来'
+  description: 'PR #1095「`<mdmark-table>` で、`state.hidden` と描き直す前の列の表示を、列の定義の `hidden: true` より優先する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1095
+- path: 1097/README.md
+  name: 'PR #1097 目次と概要'
+  description: 'PR #1097「`<mdmark-table>` で、`state.hidden` のみで隠した列を全て表示した後に描き直しても、テーブル設定を保つ」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1097
+- path: 1097/ライブラリ本体.mark.md
+  name: 'PR #1097 ライブラリ本体の計画書'
+  description: 'PR #1097「`<mdmark-table>` で、`state.hidden` のみで隠した列を全て表示した後に描き直しても、テーブル設定を保つ」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1097
+- path: 1097/要件.mark.md
+  name: 'PR #1097 要件と変更箇所の由来'
+  description: 'PR #1097「`<mdmark-table>` で、`state.hidden` のみで隠した列を全て表示した後に描き直しても、テーブル設定を保つ」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1097

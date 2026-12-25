@@ -1,0 +1,35 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: 最初から隠す列を、アプリが保存した表の状態で表示した状態に戻せる。利用者が表示した列は、アプリが行のデータや列の定義を指定し直しても表示したままになる。行の追加の入力行には、表示している列の欄が並ぶ
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 一覧を探して編集し、開き直した際に表の状態を戻す流れは変わらない。表の状態を戻す処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-793-2.yaml
+docs:
+  - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
+    new: false
+    change: '`state.hidden` を記載した場合は列の定義の `hidden` を使用しないこと、描き直しで加わった列は列の定義で隠すかを決定すること、描いた後に列の表示を変える場合は `state.hidden` を代入することと、入力行に欄を配置する列の決定に合わせた説明を記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T06:50:22.885618+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: '`columns[].hidden`・`state.hidden` の説明と「表の状態」に、列の表示の優先順位と、描き直しで加わった列の扱いと、描いた後に列の表示を変える場合は `state.hidden` を代入することを記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T06:50:22.885618+00:00'
+scope_out:
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none
+  - item: aituber で、列の定義に `hidden` を指定しない回避策を元に戻すこと
+    reason: 利用側のリポジトリの作業で、回避策のままでも動作する
+    plan: none
+  - item: 列の定義に `hidden` が無く `features.columns` も無い表で、`state.hidden` のみで隠した列を全て表示して描き直すと、テーブル設定が消えて列を隠せなくなること
+    reason: '今回の要望は、列の定義に `hidden: true` を持つ表の列の表示。この事象の修正には、保存した状態の `hidden` が空の場合の扱いと `features.columns` との優先順位の決定が別に要る'
+    plan: '#1096'

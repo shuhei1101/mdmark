@@ -2077,7 +2077,7 @@ mdmark の中の拡張の登録表に追加する。同じページの以降の 
 | `columns[].key` | 必須 | `string` |  | 列のキー。`rows[].values` から値を参照し、イベントの `column` にする | `owner` |
 | `columns[].title` | 必須 | `string` |  | 列の見出しの文字 | 担当 |
 | `columns[].pinned` | 任意 | `boolean` | `false` | 描いた直後にピン止めする。`state.pinned` を代入したときは参照しない |  |
-| `columns[].hidden` | 任意 | `boolean` | `false` | 描いた直後に列を隠す<br>先頭の列には指定できない |  |
+| `columns[].hidden` | 任意 | `boolean` | `false` | 描いた直後に列を隠す。`state.hidden` を代入した場合は参照しない<br>先頭の列には指定できない<br>描いた後に列の表示を変える場合は `state.hidden` を代入する（[描き直し](./API.mark.md#描き直し)） |  |
 | `columns[].filter` | 任意 | `{ type?: "select" \| "text" \| "date"; match?: "any" \| "all"; options?: string[] }` | なし（絞り込みを付けない） | この列に絞り込みを付ける。`{}` は種類を省いた絞り込み |  |
 | `columns[].filter.type` | 任意 | `"select" \| "text" \| "date"` | なし（`filter` を持てば、表のマーカーの設定の `columns.{列名}.filter.type` と同じ決め方。`rowProcessing` が `app` の表では、`columns[].filter.options` を持てば `select`、持たなければ `text`） | 絞り込みの種類。`filter` を持つ列に絞り込みのボタンを付ける |  |
 | `columns[].width` | 任意 | `{ mode?: string; min?: number; max?: number }` | なし（自動で計算する） | 列の幅。キーと意味は表のマーカーの設定の `columns.{列名}.width` |  |
@@ -2098,7 +2098,7 @@ mdmark の中の拡張の登録表に追加する。同じページの以降の 
 | `columns[].hideMaxWidth` | 任意 | `number` | なし（どの幅でも隠さない） | 要素（`<mdmark-table>`）の幅がこの値（px）以下のとき、その列の見出しとセルを隠す<br>1 以上の整数。先頭の列には指定できない | `767` |
 | `columns[].sortable` | 任意 | `boolean` | `true` | `false` の列は、並べ替えの機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない |  |
 | `columns[].verticalAlign` | 任意 | `"top" \| "middle"` | `"middle"` | その列のセルの中身の縦の位置。`top` は行の上端、`middle` は行の高さの中央 |  |
-| `columns[].addInput` | 任意 | `boolean` | `true` | `false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、`mdmark-row-add` の `detail.values` にその列のキーを含めない<br>`features.add.keyTitle` を持たない表では入力行を開かないため、振る舞いを変えない |  |
+| `columns[].addInput` | 任意 | `boolean` | `true` | `false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、`mdmark-row-add` の `detail.values` にその列のキーを含めない。`true` の列の扱いは、[行の追加で入力欄を出さない列](./API.mark.md#行の追加で入力欄を出さない列)に従う<br>`features.add.keyTitle` を持たない表では入力行を開かないため、振る舞いを変えない |  |
 | `editCaret` | 任意 | `"select" \| "pointer"` | `"select"` | 編集できるセルで編集を始めたときの入力位置（要素のプロパティ）。`select` は値を全て選び、`pointer` はセルを押した位置の文字の間に入力位置を配置する |  |
 | `columns[].editCaret` | 任意 | `"select" \| "pointer"` | なし（`editCaret` に従う） | その列で編集を始めたときの入力位置。値と意味は `editCaret` と同じで、`editCaret` より優先する |  |
 | `features.add.emptyKeyMessage` | 任意 | `string` | なし（部品の文言） | `features.add.keyTitle` を持つとき、行のキーが空のときに部品の文言の代わりに出す文言。文字のまま出す | ID を入力してください |
@@ -2184,7 +2184,7 @@ Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ�
 
 #### 描き直し
 
-`columns`・`rows`・`features` を代入し直すと描き直す。並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止め・今のページは、同じ `columns[].key` の列について保つ。編集中のセルは取り消す。`rowProcessing` が `app` の表の `rows`・`totalRows` の代入は、[行を代入し直したときの表示の維持](./API.mark.md#行を代入し直したときの表示の維持)に従う
+`columns`・`rows`・`features` を代入し直すと描き直す。並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止め・今のページは、同じ `columns[].key` の列について保つ。保つ列の表示とピン止めには `columns[].hidden`・`columns[].pinned` の値を変えても適用せず、描いていた表に無かった列にのみ適用する。編集中のセルは取り消す。`rowProcessing` が `app` の表の `rows`・`totalRows` の代入は、[行を代入し直したときの表示の維持](./API.mark.md#行を代入し直したときの表示の維持)に従う
 
 #### 行の押下
 
@@ -2237,7 +2237,9 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 #### 表の状態
 
 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページが変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない（[ページで区切る](./API.mark.md#ページで区切る)と[アプリが行を処理する表](./API.mark.md#アプリが行を処理する表)の今のページの変化を除く）。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する。
-`pinned` を持つ `state` を代入したときは、ピン止めの列を `state.pinned` だけで決め（空の配列はどの列もピン止めしない）、`columns[].pinned` を参照しない。`state` を代入していないときと、代入した `state` が `pinned` を持たないときは、`columns[].pinned` が `true` の列をピン止めする
+`pinned` を持つ `state` を代入したときは、ピン止めの列を `state.pinned` だけで決め（空の配列はどの列もピン止めしない）、`columns[].pinned` を参照しない。`state` を代入していないときと、代入した `state` が `pinned` を持たないときは、`columns[].pinned` が `true` の列をピン止めする。
+`hidden` を持つ `state` を代入した場合は、隠す列を `state.hidden` のみで決め（空の配列はどの列も隠さない。先頭の列のキーは無視する）、`columns[].hidden` を参照しない。最初の描画で `state` を代入していない場合と、代入した `state` が `hidden` を持たない場合は、`columns[].hidden` が `true` の列を隠す。列を隠す操作を付けるかは、[列の表示の切り替えを付ける条件](./API.mark.md#列の表示の切り替えを付ける条件)に従う。
+`state` を代入せずに描き直す場合は、[描き直し](./API.mark.md#描き直し)に従う
 
 #### 配列の値の列
 
@@ -2257,7 +2259,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 行の追加で入力欄を出さない列
 
-`columns[].addInput` が `false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず（他の列の欄は `columns` の順のまま詰めて並べる）、`mdmark-row-add` の `detail.values` と `features.add.validateKey` の `values` にその列のキーを含めない
+`columns[].addInput` が `false` の列と、入力行を開いた時点の `state.hidden` にある列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず（他の列の欄は `columns` の順のまま詰めて並べる）、`mdmark-row-add` の `detail.values` と `features.add.validateKey` の `values` にその列のキーを含めない。`columns[].hideMaxWidth` で隠れている列は、欄を配置してキーも含める。入力行を開いている間に列の表示を変えても、欄・入力中の値・確定時に含めるキーは、開いた時点のままにする
 
 #### 編集を始めるときの入力位置
 
@@ -2399,6 +2401,19 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 印刷では、`fill` が `true` の要素の高さと高さの上限を、アプリの CSS の指定によらず解除し、`.mdmark-table-scroll` の縦のスクロールをやめて、描いている行を全て出す。後ろの内容とは重ならない。表の幅は[印刷の表の幅](./API.mark.md#印刷の表の幅)に従う
 
+#### 列の表示の切り替えを付ける条件
+
+次のどれかに該当する表に、`columns` の機能（テーブル設定の目のアイコン）を付ける。
+
+- `features.columns` を指定し、`enabled` が `false` でない
+- `columns[].hidden` が `true` の列を持ち、`features.columns` の `enabled` が `false` でない
+- 代入した `state` か、描き直す前の表から引き継いだ状態（描き直しで加わった `columns[].hidden` の列を含む）により、1 列以上を隠す（先頭の列のキーと無い列のキーは数えない）
+- 描き直す前の表が、隠した列があることにより `columns` の機能を付けた表である
+
+隠した列があることにより付けた表は、描いた時点で 1 列以上を隠し、`columns` の機能を持つ表と、その表から続けて描き直した表を指す。描いた後に利用者が隠した列は、描き直す直前の表で隠れていれば数える（`hidden` が空の配列の `state` を代入して描き直す場合も含む）。
+3 つ目と 4 つ目の条件は、`features.columns` の `enabled` が `false` でも適用し、`state` の代入の有無によらない。
+描き直す前の表が無い描画（最初の描画と、誤りの通知ブロックを出した後の描画と、描く処理が例外を投げた後の描画）では、4 つ目の条件を適用しない。そのため、`hidden` が空の配列の `state` を最初に代入したのみでは付けない。同じく、`state` を代入しない最初の描画で `features.columns` の `enabled` が `false` の場合は付けず、`columns[].hidden` が `true` の列も隠さない。全ての列を表示した状態の復元でも付ける場合は、`features` に `{ columns: {} }` を指定する。
+
 ### 副作用
 
 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
@@ -2416,8 +2431,8 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `columns[]` | 必須 | `array` | 列の定義。配列の順が、描いた直後の列の順。要素は 1 つ以上 |
 | `columns[].key` | 必須 | `string` | 行のデータからその列の値を参照するキー。イベントで列を特定する値にもする |
 | `columns[].title` | 必須 | `string` | 列の見出しに出す文字。文字のまま出し、HTML として解釈しない |
-| `columns[].pinned` | 任意 | `bool` | 描いた直後にピン止めする。`pin` の機能が付く。意味は表のマーカーの設定の `columns.{列名}.pinned` と同じ |
-| `columns[].hidden` | 任意 | `bool` | 描いた直後に列を隠す。`columns` の機能（列の表示・非表示）が付く |
+| `columns[].pinned` | 任意 | `bool` | 描いた直後にピン止めする。`pin` の機能が付く。意味は表のマーカーの設定の `columns.{列名}.pinned` と同じ。`state` を指定せずに描き直す場合は、描いていた表に無かった列にのみ適用し、描いていた表にあった列は今のピン止めを保つ |
+| `columns[].hidden` | 任意 | `bool` | 描いた直後に列を隠す。`columns` の機能（列の表示・非表示）が付く。`state` を指定しない最初の描画で `features.columns` の `enabled` が `false` の場合は、機能が付かず、列も隠さない。`state` を指定せずに描き直す場合は、描いていた表に無かった列にのみ適用し、描いていた表にあった列は今の表示を保つ。描いた後に列の表示を変える場合は `state.hidden` を指定する |
 | `columns[].filter` | 任意 | `object` | この列に絞り込みを付ける。`filter` の機能が付く |
 | `columns[].filter.type` | 任意 | `enum` | `select`（値を選ぶ）/ `text`（文字で絞る）/ `date`（日付の範囲）。省くと、表のマーカーの設定の `columns.{列名}.filter.type` と同じ決め方で決める。`rowProcessing` が `app` の表で省くと、`columns[].filter.options` を持つ列は `select`、持たない列は `text` にする |
 | `columns[].filter.match` | 任意 | `enum` | 値が文字列の配列の列で、描いた直後の絞り込みの方法。`any`（選んだ値のどれかを含む行）/ `all`（選んだ値を全て含む行）。利用者は絞り込みのドロワーで切り替えられる。省くと `any` |
@@ -2426,7 +2441,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `rows[]` | 必須 | `array` | 行のデータ。配列の順が、並べ替えていないときの行の順。空の配列は空の表を描く。`rowProcessing` が `app` の表では、アプリが並べ替え・絞り込み・ページ分けを済ませた 1 ページ分の行のみを指定する |
 | `rows[].key` | 必須 | `string` | 行を特定する値。行の押下・セルの編集のイベントでアプリへ通知し、行のデータを指定し直したときに同じ行を見分ける |
 | `rows[].values` | 必須 | `object` | `columns[].key` をキーにした値の組。値は文字列・数値・`null`・文字列の配列のどれかで、文字にして出し HTML として解釈しない。文字列の配列は、値ごとのチップにして並べる。文字列の配列の列は、並べ替えでは値を `, ` でつないだ文字列で比べ（`columns[].sortOrder` を持つ列は `columns[].sortOrder` のとおりに比べる）、`columns[].editable` が `true` でも編集を始めず、`columns[].filter.type` に `text`・`date` を指定しても `select` として絞り込む。`null` と列のキーが無い値は空のセルにする。並べ替えと絞り込みはこの値で動き、数値は数値のまま比べる。セルの編集のイベントは、前の値を指定された型のまま、確定した値を入力欄の文字列で通知する |
-| `features` | 任意 | `object` | 種類 `data` の機能に追加する・削除する機能。受け付けるキーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`（行の追加）・`rowpress`（行の押下）で、`add`・`rowpress` を除くキーの意味は表のマーカーの設定の `features` と同じ。`total`・`copy`・`rowlink` と知らないキーは受け付けず、表の場所に誤りの通知を出す。列の定義に記載した機能は、記載しなくても付く |
+| `features` | 任意 | `object` | 種類 `data` の機能に追加する・削除する機能。受け付けるキーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`（行の追加）・`rowpress`（行の押下）で、`add`・`rowpress` を除くキーの意味は表のマーカーの設定の `features` と同じ。`total`・`copy`・`rowlink` と知らないキーは受け付けず、表の場所に誤りの通知を出す。列の定義に記載した機能は、記載しなくても付く。隠した列があることにより付いた `columns` の機能は、全ての列を表示した後も、同じ要素を描き直す間は保つ |
 | `features.add` | 任意 | `object` | キーを記載すると、表の下の左端に「行追加」のボタンを配置する。押すと行の追加のイベントを通知し、行はアプリが行のデータに追加する |
 | `rows[].editable` | 任意 | `bool` | `false` の行は、`columns[].editable` が `true` の列のセルでも編集を始めず、編集できるセルの目印を出さない。省くと `true` |
 | `rows[].className` | 任意 | `string` | 行の要素に付ける class。空白で区切って複数を指定できる。見た目はアプリの CSS が決める |
@@ -2438,13 +2453,13 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `state.sort.direction` | 必須 | `enum` | `asc`（昇順）/ `desc`（降順） |
 | `state.filters` | 任意 | `object` | `columns[].key` をキーにした、列ごとの絞り込みの値。`columns[].filter` を持たない列のキーは無視する。値の構造は絞り込みの種類ごとに次のとおり（`select` は選んだ値の配列、`text` は文字列、`date` は `from`・`to` の組。値が文字列の配列の列は `values`（選んだ値の配列）と `match` の組） |
 | `state.pinned` | 任意 | `array` | ピン止めしている列の `columns[].key` の並び。記載したときは、この並びだけでピン止めの列を決め、`columns[].pinned` を参照しない（空の配列はどの列もピン止めしない） |
-| `state.hidden` | 任意 | `array` | 隠している列の `columns[].key` の並び |
+| `state.hidden` | 任意 | `array` | 隠している列の `columns[].key` の並び。記載した場合は、この並びのみで隠す列を決め、`columns[].hidden` を参照しない（空の配列はどの列も隠さない）。列を隠すと、`features` に記載しなくても、`features.columns` の `enabled` が `false` でも、`columns` の機能が付く。空の配列のみでは付かない |
 | `state.order` | 任意 | `array` | 列の `columns[].key` を今の並びの順にした配列。並びに無い列は末尾に `columns[]` の順で並べる |
 | `state.widths` | 任意 | `object` | `columns[].key` をキーにした、利用者が変えた列の幅（`em`。表のマーカーの設定の `columns.{列名}.width` と同じ単位）。変えていない列は含めない |
 | `columns[].hideMaxWidth` | 任意 | `int` | 要素（`<mdmark-table>`）の幅がこの値（px）以下のとき、その列の見出しとセルを隠す。幅がしきい値を超えるともう一度出す。幅で隠した列は `state.hidden` に含めない。1 以上の整数。`columns[].hidden` と同じく、先頭の列には指定できない。省くとどの幅でも隠さない |
 | `columns[].sortable` | 任意 | `bool` | `false` の列は、`sort` の機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない。`state.sort.key` がこの列を指すときは、並べ替えていない状態として扱う（誤りの通知を出さない）。省くと `true`。`rowProcessing` が `app` の表では、長文の列にも並べ替えのボタンを出し、この値が `false` の列のみ出さない |
 | `columns[].verticalAlign` | 任意 | `enum` | その列のセルの中身の縦の位置。`top`（行の上端）/ `middle`（行の高さの中央）。見出しのセルには適用しない。省くと `middle` |
-| `columns[].addInput` | 任意 | `bool` | `false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、行の追加のイベントで通知する値にその列のキーを含めない。`features.add` を持たない表では参照しない。省くと `true` |
+| `columns[].addInput` | 任意 | `bool` | `false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、行の追加のイベントで通知する値にその列のキーを含めない。`true` の列も、入力行を開いた時点の `state.hidden` にある列は同じ扱いにする（`columns[].hideMaxWidth` で隠れている列は欄を配置する）。`features.add` を持たない表では参照しない。省くと `true` |
 | `editCaret` | 任意 | `enum` | 編集できるセルで編集を始めたときの入力位置。`select`（値を全て選ぶ）/ `pointer`（セルを押した位置の文字の間。値の右の余白を押したときと、キーで編集を始めたときは末尾）。`columns[].editCaret` を指定した列はそちらを優先する。省くと `select` |
 | `columns[].editCaret` | 任意 | `enum` | その列で編集を始めたときの入力位置。値と意味は `editCaret` と同じ。省くと `editCaret` に従う |
 | `features.add.emptyKeyMessage` | 任意 | `string` | 行の追加で行のキーが空のときに、部品の文言の代わりに出す文言。文字のまま出し、HTML として解釈しない。省くと部品の文言 |

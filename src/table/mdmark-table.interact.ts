@@ -59,7 +59,8 @@ export type TableRowHandlers = {
     | {
         id: string;
         keyTitle: string;
-        fields: Array<{ key: string; title: string }>;
+        /** 入力行に欄を配置する列（入力行を開く時にのみ呼ぶ） */
+        fields: () => Array<{ key: string; title: string }>;
         onSubmit: (input: {
           key: string;
           values: Record<string, string>;
@@ -352,6 +353,11 @@ export const attachTableRows = ({
     placeCaret({ input, mode, ...(offset === undefined ? {} : { offset }) });
   };
 
+  /** 入力行を開いた時の、欄を配置した列 */
+  let addFields: ReturnType<
+    NonNullable<TableRowHandlers["addInput"]>["fields"]
+  > = [];
+
   /** 開いている入力行（無ければ `null`） */
   const addInputOf = (): HTMLElement | null =>
     wrapper.querySelector<HTMLElement>(".mdmark-table-add-input");
@@ -378,7 +384,7 @@ export const attachTableRows = ({
       id: config.id,
       keyTitle: config.keyTitle,
       key,
-      fields: config.fields.map((...[field, index]) => ({
+      fields: addFields.map((...[field, index]) => ({
         label: field.title,
         value: values[index] ?? "",
       })),
@@ -446,7 +452,7 @@ export const attachTableRows = ({
     const result = config.onSubmit({
       key: state.key,
       values: Object.fromEntries(
-        config.fields.map((...[field, index]) => [
+        addFields.map((...[field, index]) => [
           field.key,
           state.values[index] ?? "",
         ]),
@@ -466,6 +472,7 @@ export const attachTableRows = ({
   const onAddClick = (target: Element): boolean => {
     if (target.closest(".mdmark-table-add-button")) {
       if (handlers.addInput) {
+        addFields = handlers.addInput.fields();
         drawAddInput({ key: "", values: [], error: "", focus: "key" });
       } else {
         handlers.onRowAdd();
