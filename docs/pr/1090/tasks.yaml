@@ -45,10 +45,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-25T00:53:55.480638+00:00'
   - process: データ設計
-    status: skipped
-    reason: 状態の記録の構造は変わらない（height のキーは既にある）
+    status: done
     updated_by: planner
-    updated_at: '2026-12-25T00:53:55.480638+00:00'
+    updated_at: '2026-12-25T01:02:26.961484+00:00'
+    note: DATA-472-24 と、同じキーを持つ ER-477-18 の focus の記載のみを今の仕様に合わせた。状態の記録の構造は変わらない
   - process: インターフェース定義設計
     status: done
     updated_by: planner

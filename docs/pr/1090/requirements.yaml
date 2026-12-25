@@ -24,6 +24,11 @@ use_cases:
     impact: none
     detail: 動画の大きさの保持は正しく動作しており、設計書の記載のみを変更する
     depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-13.yaml
+    impact: run_only
+    detail: 文書を行き来する操作は変わらない。図の状態の保存を変えるため、文書ごとに図の状態が分かれることの回帰を確認する
+    depends_on: []
 docs:
   - page: docs/guide/API.mark.md
     new: false
