@@ -23,6 +23,10 @@ const ROW_CONTROLS = {
 /** 行の要素の種類 */
 type RowControl = keyof typeof ROW_CONTROLS;
 
+/** 行の要素の種類の名前か */
+const isRowControl = (name: string): name is RowControl =>
+  Object.hasOwn(ROW_CONTROLS, name);
+
 /** スロットの種類 */
 const SLOT_NAMES = ["lead", "body", "footer"] as const;
 type SlotName = (typeof SLOT_NAMES)[number];
@@ -94,17 +98,9 @@ const rowPlaceOf = ({
   if (slot) {
     return slot;
   }
-  const controls: RowControl[] = [
-    "check",
-    "main",
-    "edit",
-    "delete",
-    "restore",
-    "editor",
-    "save",
-    "cancel",
-  ];
-  const control = controls.find((name) => element.matches(ROW_CONTROLS[name]));
+  const control = Object.keys(ROW_CONTROLS)
+    .filter(isRowControl)
+    .find((name) => element.matches(ROW_CONTROLS[name]));
   return control && { kind: "row", id, control };
 };
 

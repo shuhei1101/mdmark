@@ -97,21 +97,25 @@ export const restoreCommentFocus = ({
   if (!isFocusLost()) {
     return;
   }
-  const marks = inDocumentOrder(marked);
+  /** コメントの `id` から、本文で最初に出るマーカーへの対応 */
+  const markOf = new Map<string, HTMLElement>();
+  for (const [mark, comments] of inDocumentOrder(marked)) {
+    for (const { id } of comments) {
+      if (!markOf.has(id)) {
+        markOf.set(id, mark);
+      }
+    }
+  }
   const [key] = ids;
-  if (key !== undefined && marks.length > 0) {
+  if (key !== undefined) {
     const nearest = nearestKeys({
       key,
       before: order,
-      after: marks.flatMap(([, comments]) => comments.map(({ id }) => id)),
+      after: [...markOf.keys()],
     });
-    const targets = [...ids, ...nearest].map(
-      (id) =>
-        marks.find(([, comments]) =>
-          comments.some((comment) => comment.id === id),
-        )?.[0],
-    );
-    if (focusFirst([...targets, marks[0]?.[0]])) {
+    const [first] = markOf.values();
+    const targets = [...ids, ...nearest].map((id) => markOf.get(id));
+    if (focusFirst([...targets, first])) {
       return;
     }
   }
