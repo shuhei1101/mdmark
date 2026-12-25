@@ -2018,6 +2018,131 @@ flows:
         item: scenarios[正常シナリオ（表を要素の高さに収める）]
         type: references
         when: フロー「正常系（要素の高さに収めた表で行を替える）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（表を要素の高さに収める）」の期待値に一致するかを確認する。
+  - name: 正常系（表の状態の列の表示を列の定義より優先する）
+    summary: '`columns[].hidden` で描いた直後に列を隠し、`state.hidden` を代入するとその値のみで隠す列を決める'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`mdmark-table-state` を受けて `detail` を配列に記録する
+      - name: 列の定義と行のデータ
+        description: '正常系の 4 列で、`owner` と `updated` に `hidden: true` を指定する。`features` は指定しない。行のデータは正常系と同じ'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: hidden を持つ columns と rows を指定する
+        T->>A: タイトル・状態の 2 列の表
+        A->>T: hidden が担当の列のみの state を代入する
+        T->>A: 担当の列のみを隠した表
+        A->>T: hidden を持たず sort のみを持つ state を代入する
+        T->>A: タイトル・状態の 2 列を並べ替えた表
+        A->>T: hidden が空の配列の state を代入する
+        T->>A: 4 列の表
+        A->>T: テーブル設定で状態の列を隠す
+        T-->>A: mdmark-table-state（hidden: state）
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後、見出しとセルがタイトル・状態の 2 列で、`state` を読み取った値の `hidden` が `["owner", "updated"]`
+      - '`{ hidden: ["owner"] }` を代入すると、見出しとセルがタイトル・状態・更新日の 3 列で、読み取った値の `hidden` が `["owner"]`'
+      - '`{ sort: { key: "updated", direction: "desc" } }` を代入すると、見出しとセルがタイトル・状態の 2 列で、行が更新日の降順に並び、読み取った値の `hidden` が `["owner", "updated"]`'
+      - '`{ hidden: [] }` を代入すると、見出しとセルが 4 列で、読み取った値の `hidden` が `[]`'
+      - どの代入でも `mdmark-table-state` は届かない
+      - その後にテーブル設定で状態の列を隠すと、`mdmark-table-state` が 1 回届き、`detail.hidden` が `["state"]`
+    test: test_normal_when_state_hidden_overrides_column
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（表の状態の列の表示を列の定義より優先する）]
+        type: references
+        when: フロー「正常系（表の状態の列の表示を列の定義より優先する）」を変える際に、シナリオ『表をカスタム要素で描く』の同じ名前のシナリオの手順と期待値に一致するかを確認する。
+  - name: 正常系（描き直しで列の表示を保つ）
+    summary: '`state` を代入せずに `rows`・`columns` を代入し直すと、描いていた列の表示とピン止めを保ち、加わった列のみ列の定義で決める'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ配布物を読み込み、幅 400px の `<mdmark-table>` を 2 つ持つページ。2 つ目の要素は `rowProcessing` を `app`、`totalRows` を `5` にする。`mdmark-table-state` を受けて `detail` を要素ごとの配列に記録する
+        notes: 400px は、表示する列が 3 列の場合も表が横にはみ出し、ピン止めのボタンが出る幅
+      - name: 列の定義と行のデータ
+        description: '正常系の 4 列（`title` は `pinned: true`。`state` の `filter` は除く）で、`updated` に `hidden: true` を指定する。行のデータは、正常系に `priority`（優先度）と `due`（期限）の値を加えた 5 行'
+      - name: 代入し直す `columns`
+        description: '始めの 4 列の `state` を `hidden: true` に変え、`hidden: true` の `priority` と `pinned: true` の `due` を末尾に加えた 6 列'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: hidden と pinned を持つ columns と rows を指定する
+        T->>A: タイトル・状態・担当の 3 列の表
+        A->>T: テーブル設定で更新日を表示し、担当を隠し、タイトルのピン止めを解除する
+        T-->>A: mdmark-table-state
+        A->>T: 同じ rows を代入し直す
+        T->>A: 列の表示とピン止めが変わらない表
+        A->>T: 状態を hidden に変え、優先度と期限を加えた columns を代入し直す
+        T->>A: 期限が加わった表
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`rows` を代入し直した後、どちらの要素も見出しとセルがタイトル・状態・更新日の 3 列で、`state` を読み取った値の `hidden` が `["owner"]`、`pinned` が `[]`'
+      - '`columns` を代入し直した後、どちらの要素も見出しとセルがタイトル・状態・更新日・期限の 4 列で、読み取った値の `hidden` が `["owner", "priority"]`'
+      - 描いていた `state` の列は、`hidden` を `true` に変えても出たまま
+      - 加わった期限の列のピン止めのボタンのみの `aria-pressed` が `true` で、読み取った値の `pinned` が `["due"]`
+      - '`rows`・`columns` の代入では `mdmark-table-state` は届かない'
+    test: test_normal_when_shown_columns_kept
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（列の定義と行を指定し直しても列の表示を保つ）]
+        type: references
+        when: フロー「正常系（描き直しで列の表示を保つ）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（列の定義と行を指定し直しても列の表示を保つ）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（表示している列の入力欄で行を追加する）
+    summary: 行の追加の入力行に、開いた時点で表示している列の欄を配置し、開いている間は欄を保つ
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`features` は `{ "add": { "keyTitle": "行のキー" } }` で、`validateKey` は受け取った `values` を配列に記録して `null` を返却する。`mdmark-row-add` を受けて `detail` を配列に記録する'
+      - name: 列の定義と行のデータ
+        description: '正常系の 4 列で、`updated` に `hidden: true`、`state` に `hideMaxWidth: 2000` を指定する。行のキーは上から `T-1`〜`T-5`'
+        notes: '`state` の列は、しきい値が要素の幅より大きいため常に幅で隠れる'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: テーブル設定で更新日を表示し、担当を隠す
+        A->>T: 行追加 を押す
+        T->>A: タイトル・状態・更新日の欄を持つ入力行
+        A->>T: T-6 と更新日 2026-12-01 を入れる
+        A->>T: テーブル設定で担当を表示し、更新日を隠す
+        T->>A: 欄と入力中の値が変わらない入力行
+        A->>T: 追加 を押す
+        T-->>A: mdmark-row-add（key: T-6・values）
+        A->>T: もう一度 行追加 を押す
+        T->>A: タイトル・状態・担当の欄を持つ入力行
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目に開いた入力行の列の入力欄（`input.mdmark-table-add-value`）のラベルが、順に `タイトル`・`状態`・`更新日`。幅で隠れている状態の欄を持ち、担当の欄を持たない
+      - 入力行を開いたまま担当を表示して更新日を隠しても、欄のラベルと入力中の値が変わらない
+      - '「追加」を押すと `mdmark-row-add` が 1 回届き、`detail.values` が `{ title: "", state: "", updated: "2026-12-01" }`。`validateKey` が受け取った `values` も同じ'
+      - もう一度開いた入力行の列の入力欄のラベルが、順に `タイトル`・`状態`・`担当`
+    test: test_normal_when_row_add_follows_shown_columns
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（表示している列の入力欄で行を追加する）]
+        type: references
+        when: フロー「正常系（表示している列の入力欄で行を追加する）」を変える際に、シナリオ『表をカスタム要素で描く』の同じ名前のシナリオの手順と期待値に一致するかを確認する。
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -2054,8 +2179,9 @@ request:
     required: false
     default: '`false`'
     location: argument
-    description: 描いた直後に列を隠す
+    description: 描いた直後に列を隠す。`state.hidden` を代入した場合は参照しない
     constraints: 先頭の列には指定できない
+    notes: 描いた後に列の表示を変える場合は `state.hidden` を代入する（制約「描き直し」）
   - name: columns[].filter
     type: '{ type?: "select" | "text" | "date"; match?: "any" | "all"; options?: string[] }'
     required: false
@@ -2193,7 +2319,7 @@ request:
     required: false
     default: '`true`'
     location: argument
-    description: '`false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、`mdmark-row-add` の `detail.values` にその列のキーを含めない'
+    description: '`false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、`mdmark-row-add` の `detail.values` にその列のキーを含めない。`true` の列の扱いは、制約「行の追加で入力欄を出さない列」に従う'
     notes: '`features.add.keyTitle` を持たない表では入力行を開かないため、振る舞いを変えない'
   - name: editCaret
     type: '"select" | "pointer"'
@@ -2369,7 +2495,7 @@ constraints:
   - item: 値の出し方
     constraint: 列名と行の値は文字として出し、HTML として解釈しない。数値は `String(value)` で出し、並べ替えでは数値どうしを数の大きさで比べる
   - item: 描き直し
-    constraint: '`columns`・`rows`・`features` を代入し直すと描き直す。並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止め・今のページは、同じ `columns[].key` の列について保つ。編集中のセルは取り消す。`rowProcessing` が `app` の表の `rows`・`totalRows` の代入は、制約「行を代入し直したときの表示の維持」に従う'
+    constraint: '`columns`・`rows`・`features` を代入し直すと描き直す。並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止め・今のページは、同じ `columns[].key` の列について保つ。保つ列の表示とピン止めには `columns[].hidden`・`columns[].pinned` の値を変えても適用せず、描いていた表に無かった列にのみ適用する。編集中のセルは取り消す。`rowProcessing` が `app` の表の `rows`・`totalRows` の代入は、制約「行を代入し直したときの表示の維持」に従う'
   - item: 行の押下
     constraint: 編集できない列のセルを押すと `mdmark-row-click` を送信する。表の中のボタン・入力欄・リンクを押したときは送信しない。行は 1 つだけを `tabindex="0"`（ほかは `-1`）にし、↑・↓ で表示している行（`pageSize` を持つ表では今のページの行）の間でフォーカスを移し、Enter で `mdmark-row-click` を送信する。`features.rowpress` の `enabled` が `false` の表は、制約「行を押せない表」に従う
   - item: セルの編集
@@ -2399,7 +2525,9 @@ constraints:
   - item: 表の状態
     constraint: |-
       利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページが変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない（制約「ページで区切る」と制約「アプリが行を処理する表」の今のページの変化を除く）。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する。
-      `pinned` を持つ `state` を代入したときは、ピン止めの列を `state.pinned` だけで決め（空の配列はどの列もピン止めしない）、`columns[].pinned` を参照しない。`state` を代入していないときと、代入した `state` が `pinned` を持たないときは、`columns[].pinned` が `true` の列をピン止めする
+      `pinned` を持つ `state` を代入したときは、ピン止めの列を `state.pinned` だけで決め（空の配列はどの列もピン止めしない）、`columns[].pinned` を参照しない。`state` を代入していないときと、代入した `state` が `pinned` を持たないときは、`columns[].pinned` が `true` の列をピン止めする。
+      `hidden` を持つ `state` を代入した場合は、隠す列を `state.hidden` のみで決め（空の配列はどの列も隠さない）、`columns[].hidden` を参照しない。最初の描画で `state` を代入していない場合と、代入した `state` が `hidden` を持たない場合は、`columns[].hidden` が `true` の列を隠す。`columns[].hidden` が `true` の列を持つ表は、全ての列を表示している間もテーブル設定を保つ。
+      `state` を代入せずに描き直す場合は、制約「描き直し」に従う
   - item: 配列の値の列
     constraint: 値が文字列の配列のセルは、`columns[].render` を持たない列では値ごとに class `mdmark-cell-chip` の `span` を並べる。絞り込みの値の候補と照合（どれかを含む・全てを含む）は、`columns[].render` の有無に依らず `rows[].values` の配列の値を 1 つずつにして行う。絞り込みのドロワーに、押した状態（`aria-pressed`）を持つ「どれかを含む」「全てを含む」のボタンの組を出す
   - item: 狭い幅で隠す列
@@ -2410,7 +2538,7 @@ constraints:
   - item: セルの縦の位置
     constraint: '`columns[].verticalAlign` が `top` の列は、本文の行のセルの中身を行の上端に配置する。見出しのセルと行の追加の入力行には適用しない。並べ替え・絞り込み・列の並びの変更の後も同じ列のセルに適用したままにする'
   - item: 行の追加で入力欄を出さない列
-    constraint: '`columns[].addInput` が `false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず（他の列の欄は `columns` の順のまま詰めて並べる）、`mdmark-row-add` の `detail.values` と `features.add.validateKey` の `values` にその列のキーを含めない'
+    constraint: '`columns[].addInput` が `false` の列と、入力行を開いた時点の `state.hidden` にある列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず（他の列の欄は `columns` の順のまま詰めて並べる）、`mdmark-row-add` の `detail.values` と `features.add.validateKey` の `values` にその列のキーを含めない。`columns[].hideMaxWidth` で隠れている列は、欄を配置してキーも含める。入力行を開いている間に列の表示を変えても、欄・入力中の値・確定時に含めるキーは、開いた時点のままにする'
   - item: 編集を始めるときの入力位置
     constraint: 列の `columns[].editCaret`、無ければ `editCaret` が `pointer` のときは、セルを押した位置を `document.caretPositionFromPoint`（無いブラウザは `document.caretRangeFromPoint`）で入力欄の文字の位置に変え、`setSelectionRange` でその位置に入力位置を配置する。値の右の余白を押したとき・位置を求められないとき・F2 で編集を始めたときは末尾に配置する。`select` のときは値を全て選ぶ
   - item: キーの誤りの文言
