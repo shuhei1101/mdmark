@@ -1,0 +1,6 @@
+confirmations:
+  - topic: ダイアログが 2 つ開く不具合の修正を、この作業に含めてよいか
+    decision: この作業に含めて修正する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1093#discussion_r5052357300

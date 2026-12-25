@@ -16016,6 +16016,220 @@ flows:
       - 末尾までスクロールした後、末尾の動画の `readyState` が 1 以上
       - 応答した URL に、`?v=2` を付けた URL が無い
     test: test_normal_when_media_src_replaced
+  - name: 正常系（再生を始めない指定で自動再生の動画を画面に入れる）
+    summary: '`mediaAutoplay` の戻り値が `false` の間に画面に入った `autoplay` の動画を、読み込むのみで再生せず、戻り値が `true` に変わった後も止めたままにする'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。画面は 1280x800
+      - name: 自動再生の動画を 2 つ持つ Markdown
+        description: '`![止める動画](stop.mp4){autoplay}` と `![始める動画](start.mp4){autoplay}` を、それぞれの前に画面の高さの 5 倍を超える段落を配置して並べた文書'
+        notes: 動画の大きさは 320×180
+      - name: 再生の開始の指定
+        description: ページの変数 `allow` を返却する関数を `mediaAutoplay` に指定する。`allow` の初期値は `false`
+        notes: 関数を呼んだ回数を記録する。`play` を呼んだ回数と `play` のイベントは、動画ごとに数える
+      - name: Mock
+        description: 差し替える依存は無い（動画は手元の応答で返却する）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown, mediaAutoplay: () => allow })
+        P->>P: stop.mp4 までスクロールする
+        M->>P: mediaAutoplay() を呼ぶ
+        P-->>M: false
+        M-->>P: stop.mp4 を止めたまま読み込む
+        P->>P: allow を true にする
+        P->>P: 先頭へ戻り、stop.mp4 までスクロールする
+        M-->>P: 止めたままにする
+        P->>P: el を文書から取り除き、解放の後に入れ直す
+        M-->>P: stop.mp4 を止めたまま読み込む
+        P->>P: 再生バーの再生と同じく stop.mp4 の play() を呼ぶ
+        P->>P: start.mp4 までスクロールする
+        M->>P: mediaAutoplay() を呼ぶ
+        P-->>M: true
+        M-->>P: start.mp4 を再生する
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後は、`mediaAutoplay` を呼んだ回数が 0
+      - '`stop.mp4` が画面に入った後、`readyState` が 1 以上で、`autoplay` と `data-autoplay-pending` を持たず、`controls` を持ち、`paused` が `true`。`play` を呼んだ回数と `play` のイベントの数がどちらも 0 で、`mediaAutoplay` を呼んだ回数が 1'
+      - '`allow` を `true` にしてもう一度画面に入れた後と、入れ直した後も、`stop.mp4` の `readyState` が 1 以上で `paused` が `true`。`play` のイベントの数が 0 のまま、`mediaAutoplay` を呼んだ回数が 1 のまま'
+      - ページが `play()` を呼ぶと、`stop.mp4` の `paused` が `false` になる
+      - '`start.mp4` が画面に入った後、`autoplay` を持ち、`paused` が `false` で、`mediaAutoplay` を呼んだ回数が 2'
+    refs:
+      - to: SC-472-67
+        item: scenarios[正常シナリオ（利用側が自動再生を始めない指定をした）]
+        type: references
+        when: フロー「正常系（再生を始めない指定で自動再生の動画を画面に入れる）」を変えるときに、シナリオ『画像・動画・音声を配置する』の「正常シナリオ（利用側が自動再生を始めない指定をした）」の手順と期待値に一致するかを確認する。
+    test: test_normal_when_body_autoplay_off
+  - name: 正常系（再生を始めない指定で止めた動画を描き直す）
+    summary: '`update` で描き直した `autoplay` の動画ごとに `mediaAutoplay` をもう一度呼び、その時点の戻り値に従う'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。画面は 1280x800
+      - name: 自動再生の動画の Markdown
+        description: '`![自動再生](auto.mp4){autoplay}` のみを持つ文書'
+      - name: 再生の開始の指定
+        description: 正常系（再生を始めない指定で自動再生の動画を画面に入れる）と同じ
+      - name: Mock
+        description: 差し替える依存は無い（動画は手元の応答で返却する）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown, mediaAutoplay: () => allow })
+        M->>P: mediaAutoplay() を呼ぶ
+        P-->>M: false
+        M-->>P: 動画を止めたままにする
+        P->>M: 同じ Markdown で update を呼ぶ
+        M->>P: 描き直した動画で mediaAutoplay() を呼ぶ
+        P-->>M: false
+        M-->>P: 描き直した動画を止めたままにする
+        P->>P: allow を true にする
+        P->>M: 同じ Markdown で update を呼ぶ
+        M->>P: 描き直した動画で mediaAutoplay() を呼ぶ
+        P-->>M: true
+        M-->>P: 描き直した動画を再生する
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目の `update` の後、描き直した動画の `readyState` が 1 以上で `paused` が `true`。`play` のイベントの数が 0 で、`mediaAutoplay` を呼んだ回数が 2
+      - '`allow` を `true` にした後の `update` の後、描き直した動画の `paused` が `false` で、`mediaAutoplay` を呼んだ回数が 3'
+    test: test_normal_when_body_autoplay_redrawn
+  - name: 正常系（指定の異なる 2 つの mount の自動再生の動画）
+    summary: 同じページの 2 つの `mount` の動画に、それぞれの `mediaAutoplay` を適用し、`destroy` で解放した動画にも同じ関数を適用する
+    setup:
+      - name: 要素を 2 つ持つページ
+        description: 配布物を読み込み、幅 600px の要素 A と要素 B を横に並べる。画面は 1280x800
+      - name: 要素 A の Markdown
+        description: 先頭に `![A の先頭](a.mp4){autoplay}`、画面の下端から画面の高さの半分ほど下の位置に `![A の次](near.mp4){autoplay}` を持つ文書
+        notes: 動画の大きさは 320×180
+      - name: 要素 B の Markdown
+        description: 先頭に `![B の先頭](b.mp4){autoplay}` を持つ文書
+      - name: 再生の開始の指定
+        description: 要素 A には `false`、要素 B には `true` を返却する関数を指定する
+        notes: 呼んだ回数を関数ごとに記録する。`play` のイベントは動画ごとに数える
+      - name: Mock
+        description: 差し替える依存は無い（動画は手元の応答で返却する）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 要素 A に mount する
+        P->>M: 要素 B に mount する
+        M->>P: 要素 A の mediaAutoplay() を呼ぶ
+        P-->>M: false
+        M-->>P: a.mp4 を止めたままにする
+        M->>P: 要素 B の mediaAutoplay() を呼ぶ
+        P-->>M: true
+        M-->>P: b.mp4 を再生する
+        P->>M: 要素 A の destroy を呼ぶ
+        M->>M: a.mp4 と near.mp4 を解放する
+        P->>P: near.mp4 の要素を画面の中に入れ直す
+        M->>P: 要素 A の mediaAutoplay() を呼ぶ
+        P-->>M: false
+        M-->>P: near.mp4 を止めたまま読み込む
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた後、`a.mp4` の `readyState` が 1 以上で `paused` が `true`、`b.mp4` の `paused` が `false`。`mediaAutoplay` を呼んだ回数は、要素 A と要素 B の関数がどちらも 1
+      - '`near.mp4` を入れ直した後、`near.mp4` の `readyState` が 1 以上で `paused` が `true`。要素 A の関数を呼んだ回数が 2、要素 B の関数を呼んだ回数が 1 のまま'
+      - '`a.mp4` と `near.mp4` の `play` のイベントの数が 0'
+    test: test_normal_when_body_autoplay_differs_by_mount
+  - name: 異常系（本文の自動再生で再生の開始の指定が例外を投げる）
+    summary: '`autoplay` の動画が画面に入った時に `mediaAutoplay` が例外を投げた場合は、動画を止めたままにして `console.error` に出し、ほかの動画の処理を続ける'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。画面は 1280x800
+      - name: 自動再生の動画を 2 つ持つ Markdown
+        description: '`![1 つ目](one.mp4){autoplay}` と `![2 つ目](two.mp4){autoplay}` を並べ、両方が描いた直後の画面に入る文書'
+        notes: 動画の大きさは 320×180
+      - name: 再生の開始の指定
+        description: 1 回目に呼ばれた時は `Error("boom")` を投げ、2 回目に呼ばれた時は `true` を返却する関数を `mediaAutoplay` に指定する
+      - name: Mock
+        description: '`console.error` を、引数を記録する関数に差し替える'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown, mediaAutoplay })
+        M->>P: mediaAutoplay() を呼ぶ
+        P-->>M: Error("boom") を投げる
+        M-->>P: 1 つの動画を止めたままにし、console.error に出す
+        M->>P: mediaAutoplay() を呼ぶ
+        P-->>M: true
+        M-->>P: もう 1 つの動画を再生する
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 つの動画の `readyState` が 1 以上で、1 つは `autoplay` を持たず `paused` が `true` で `play` のイベントが無く、もう 1 つは `paused` が `false`
+      - '`console.error` が 1 回呼ばれ、引数に `mediaAutoplay` と元のエラーを含む'
+      - '`window` の `error` イベントが出ない'
+    test: test_error_when_body_autoplay_throws
+  - name: 正常系（描いた結果の中の動画・画像・コピーのボタンを操作する）
+    summary: 言語 markdown のコードブロックの描いた結果の中でも `mediaAutoplay` を適用し、1 回の操作を 1 回のみ処理する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。画面は 1280x800
+      - name: 動画・画像・コードを記載したコードブロックを持つ Markdown
+        description: '`![自動再生](auto.mp4){autoplay}`・`![操作の様子](demo.mp4){modal}`・`![グラフ](chart.png)`・言語 `ts` のコードブロックを記載した、言語 `markdown` のコードブロック 1 つのみを持つ文書'
+      - name: 再生の開始の指定
+        description: '`false` を返却する関数を `mediaAutoplay` に指定する'
+        notes: 関数を呼んだ回数と、`play` のイベントを動画ごとに数える
+      - name: Mock
+        description: '`navigator.clipboard.writeText` を、指定された文字を記録して解決する関数に差し替える。動画と画像は手元の応答で返却する'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown, mediaAutoplay })
+        M->>P: auto.mp4 で mediaAutoplay() を呼ぶ
+        P-->>M: false
+        M-->>P: auto.mp4 を止めたままにする
+        P->>M: 描いた結果の中の再生のボタンを押す
+        M->>P: mediaAutoplay() を呼ぶ
+        P-->>M: false
+        M-->>P: 再生を始めずにダイアログを 1 つ開く
+        P->>M: Esc を押す
+        P->>M: 描いた結果の中の画像を押す
+        M-->>P: ライトボックスを 1 つ開く
+        P->>M: Esc を押す
+        P->>M: 描いた結果の中の ts のコードブロックのコピーのボタンを押す
+        M->>M: コードをクリップボードへ 1 回書き込む
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた後、`auto.mp4` の `readyState` が 1 以上で `paused` が `true`、`play` のイベントの数が 0
+      - 再生のボタンを押した後、`dialog[open]` が 1 つで、その中の `demo.mp4` が `autoplay` を持たず、`play` のイベントの数が 0。`mediaAutoplay` を呼んだ回数が 2
+      - 画像を押した後、`dialog[open]` が 1 つで、`chart.png` が表示されている
+      - どちらのダイアログも、Esc の後に `dialog[open]` が無く、`document.activeElement` が押したボタン
+      - コピーのボタンを押した後、`writeText` を呼んだ回数が 1 で、書き込んだ文字が `ts` のコードブロックの中身
+    refs:
+      - to: SC-472-100
+        item: scenarios[正常シナリオ（描いた結果の中の動画と画像）]
+        type: references
+        when: フロー「正常系（描いた結果の中の動画・画像・コピーのボタンを操作する）」を変えるときに、シナリオ『markdownのコードブロックを描いた結果と見比べる』の「正常シナリオ（描いた結果の中の動画と画像）」の手順と期待値に一致するかを確認する。
+    test: test_normal_when_media_operated_in_preview
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -16458,11 +16672,11 @@ request:
   - name: mediaAutoplay
     type: () => boolean
     required: false
-    default: なし（開いたら再生を始める）
+    default: なし（再生を始める）
     location: argument
-    description: 再生のボタンで再生のダイアログを開くたびに呼び、再生を始めるかを返却する関数。戻り値が `false` のときは、再生を始めずに開く
+    description: 動画・音声の再生を始めるかを返却する関数。再生のボタンで再生のダイアログを開くたびと、本文の `autoplay` の動画・音声が初めて画面に入った時に呼ぶ。戻り値が `false` のときは、再生を始めない
     constraints: 関数。それ以外は `TypeError`
-    notes: 描いた時点ではなく、ボタンを押すたびに呼ぶ。利用側は文書をもう一度描かずに、関数の戻り値を切り替えられる。振る舞いは制約「動画と音声の再生のダイアログ」
+    notes: 描いた時点では呼ばない。利用側は文書をもう一度描かずに、関数の戻り値を切り替えられる。言語 markdown のコードブロックの描いた結果の中にも適用する。振る舞いは制約「動画と音声の再生のダイアログ」「動画と音声の読み込みの時機」
   - name: config.table.column_max_ratio
     type: number
     required: false
@@ -16579,7 +16793,7 @@ exceptions:
     notes: 何も描かずに投げる。メッセージに `mediaAutoplay` を含める
   - name: なし（再生の開始の指定が例外を投げる）
     condition: '`mediaAutoplay` が例外を投げる'
-    notes: 再生を始めずにダイアログを開き、`mediaAutoplay` と元のエラーを `console.error` に出す
+    notes: 再生を始めず（再生のダイアログは開き、本文の動画・音声は止めたままにする）、`mediaAutoplay` と元のエラーを `console.error` に出す
   - name: なし（表の再計算が例外を投げる）
     condition: 描いた後に表の幅か表示が変わった場合の、列の幅・ピン止め・表のメニューのボタンの位置・見出し行と集計の行を留める位置の再計算が例外を投げる
     notes: 描いた表と操作を残し、ほかの表の再計算を続ける。例外は `window` の `error` イベントで通知する。次に表の幅か表示が変わった時に、もう一度再計算する
@@ -17790,6 +18004,8 @@ constraints:
       - 描いた結果の見出しは、右側の目次・見出しの番号・被参照・コメントの箇所に入れず、`id` に `mdmark-preview-{n}-` を頭に付けて外の文書の `id` と重ねない（`{n}` は文書の頭からの通し番号）
       - コピーのボタンは、どちらの表示でも元の Markdown を書き込む
       - 描いた結果の中の言語 markdown のコードブロックにも同じ切り替えを付ける
+      - 外の文書の `mediaAutoplay` を、描いた結果の中の本文の `autoplay` と再生のダイアログにも適用する
+      - 描いた結果の中の部品の操作は、描いた結果に付けた操作のみが 1 回処理し、外の文書に付けた操作では処理しない（再生のボタンか画像を 1 回押すと開くダイアログは 1 つ、コピーのボタンを 1 回押すとクリップボードへ書き込む回数は 1 回）
       - 描くときに例外が出たら、`pre` を出したままにし、Raw のボタンを配置しない
       - `update` でもう一度付け、`destroy` で取り除く
     notes: 外観はモック `docs/mock/components/markdown-preview/`。描く中身に mdmark の記法を含めるのはユーザーと決めた（確認ログ）。印刷の見え方とボタンのスクリーンリーダー向けの名前は部品設計『コードブロック』
@@ -18271,17 +18487,26 @@ constraints:
       | 画面の上下 1 画面分の範囲に入った（スクロールする領域の中では、その領域の見える範囲の上下 1 画面分） | `preload` を `metadata` に変更し、その時点の `src` を読み込む |
       | 閉じたタブ・折りたたみ・セクションの中や、`display: none` の要素の中にある | 表示されて範囲に入るまで、ファイルを要求しない |
       | `autoplay` を記載した動画・音声が初めて画面に入った | `autoplay` を戻し、`play()` を呼んで再生を始める。ブラウザが再生を拒否した場合は、例外も警告も出さずに止めたままにする |
+      | `autoplay` を記載した動画・音声が初めて画面に入った時に、`mediaAutoplay` が `false` を返却するか例外を投げた | `autoplay` を戻さず、`play()` も呼ばずに止めたままにする（`play` のイベントを出さない）。例外は `mediaAutoplay` と元のエラーを `console.error` に出す。読み込みは再生を始めるときと同じ時機に行い、再生バーからは再生できる |
       | 読み込みを始めた後に画面から離れた | 読み込みと再生の状態を変えない |
       | 利用側が `src` を変更・削除した | 範囲に入る前なら要求しない。範囲に入った後に設定した `src` は、設定した時点で読み込む |
 
       縦横の比の取得（制約「動画と画像の高さの上限」）とリサイズハンドルは、読み込みが後になっても、今と同じ大きさにする。
-      再生のボタンと再生のダイアログには適用しない。`mediaAutoplay` は再生のダイアログのみに適用し、本文の `autoplay` には使用しない
+      再生のボタンと再生のダイアログには適用しない。
+
+      `mediaAutoplay` は、`autoplay` を記載した動画・音声 1 個につき、初めて画面に入った時に 1 回呼ぶ。
+
+      - 呼ぶのは、その動画・音声を描いた `mount` に指定した関数にする。同じページに指定の異なる `mount` があっても、互いに影響しない。`destroy` で解放した後に文書へ入れ直したものにも、同じ関数を呼ぶ
+      - 止めたものは、後で戻り値が `true` に変わっても、画面に入り直しても、自動では再生を始めない
+      - `update` と同じ要素への 2 回目の `mount` で描き直した動画・音声は、別の動画・音声として扱い、初めて画面に入った時にもう一度呼ぶ
     notes: |-
       1 画面分は、Space・PageDown の 1 回のスクロールで次に表示される範囲を、表示の前に読み込み始めるための値。スクロールする領域の中の範囲は `IntersectionObserver` の `scrollMargin` で広げる（Chrome 120・Firefox 141・Safari 26 から）。持たないブラウザでは、領域の見える範囲に入った時点で読み込む。`iframe` の中で描いた場合（VS Code のプレビューを含む）は、ブラウザによって `rootMargin` が適用されず、画面に入った時点で読み込む。
 
       `autoplay` を残すと、`preload="none"` でも、閉じた中の動画を含めて描いた時点で要求する（Chromium・WebKit・Firefox で計測）。読み込み済みの動画は、`autoplay` を戻すのみでは Chromium と WebKit で再生が始まらないため、`play()` も呼ぶ。
 
-      動画の大きさは読み込むまで分からないため、確保しない。範囲に入った時点で高さが変わる
+      動画の大きさは読み込むまで分からないため、確保しない。範囲に入った時点で高さが変わる。
+
+      描き直した動画・音声に前の結果を引き継がないのは、本文が変わると前後の対応を決められないため。利用側は、再生を始めさせない間 `false` を返却し続ければ、描き直しても再生は始まらない
   - item: 取り除いた動画と音声の解放
     constraint: |-
       制約「動画と音声の読み込みの時機」で読み込みを始めた動画・音声が、文書から取り除かれたら、読み込みを解放する（`src` と `autoplay` を取り除き、`preload` を `none` にして `load()` を呼ぶ）。
@@ -18295,7 +18520,7 @@ constraints:
       - Shadow DOM の中で描いた場合は、Shadow Root の中からの除去と、ホストごとの除去のどちらでも解放する
       - 取り除いた時点で `src` が無いものは、`preload` を `none` に戻すのみにし、後から利用側が `src` を設定しても、文書へ戻って範囲に入るまで読み込まない
 
-      解放した要素が文書へ戻り、制約「動画と音声の読み込みの時機」の範囲に入ったら、解放する前の `src` を読み込み、再生位置と再生の速度を戻す。再生は始めない（`autoplay` で再生していたものも、止めたままにする）。取り除く前に 1 度も画面に入っていない `autoplay` の動画・音声は、入れ直した後に初めて画面に入った時点で再生を始める。解放した後に利用側が `src` を設定した場合は、その `src` を読み込み、再生位置を戻さない
+      解放した要素が文書へ戻り、制約「動画と音声の読み込みの時機」の範囲に入ったら、解放する前の `src` を読み込み、再生位置と再生の速度を戻す。再生は始めない（`autoplay` で再生していたものも、止めたままにする）。`mediaAutoplay` で止めたものも、入れ直した後に再生を始めない。取り除く前に 1 度も画面に入っていない `autoplay` の動画・音声は、入れ直した後に初めて画面に入った時点で、`mediaAutoplay` の結果に従って再生を始める。解放した後に利用側が `src` を設定した場合は、その `src` を読み込み、再生位置を戻さない
     notes: |-
       32 個をまとめて解放すると、WebKit（Linux 用）で 689〜888ms 画面が止まる。1 個の最長は 66ms だったため、1 フレームに 1 個ずつにする。
 
