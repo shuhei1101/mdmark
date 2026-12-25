@@ -2472,7 +2472,7 @@ flows:
       - 値を変えずに押すと、`mdmark-cell-edit` は届かず、押した操作の記録のみが 1 件になる
       - どの場合も、`R2` の担当のセルから入力欄が無くなり、値を変えた場合は変更後の値が出る
       - '1 つ目の表の `R2` の担当の値を変えて、2 つ目の表の `R4` の担当のセルを押すと、1 つ目の表の `mdmark-cell-edit` が 1 回届き、2 つ目の表のそのセルが入力欄になってフォーカスを持つ。`mdmark-cell-edit` の受け取りの中で、`R4` を除いた `rows` を代入して `R4` の担当のセルを押すと、入力欄が残らず、例外も出ない'
-    test: test_normal_when_element_pressed_during_cell_edit
+    test: test_normal_when_element_pressed_during_cell_edit_across_browsers
   - name: 正常系（セルの編集中の押下が click にならない）
     summary: 押したまま外で離した場合などは、フォーカスが外れていれば離した後に 1 回だけ確定し、フォーカスが残っていれば編集を続ける
     setup:
@@ -2507,7 +2507,7 @@ flows:
       - '`R3` の `詳細` のリンクを押してドラッグすると、`mdmark-cell-edit` が 1 回届き、リンクの `click` は届かない。`保存` を押したまま表をページから取り除くと、取り除いた `<mdmark-table>` に付けた受け取りへ `mdmark-cell-edit` が 1 回届き、ページへ戻すと確定した値か、代入した `rows` の値が出る'
       - マウスの副ボタンで `保存` を押すと、押した時点で `mdmark-cell-edit` が 1 回届く。`保存` を押したまま、`window` の `blur`・`contextmenu`・`keydown`・次の `mousedown` のどれが発生した場合も、その時点で `mdmark-cell-edit` が 1 回届き、押している間に代入した `rows` が出る。その後に離しても、`mdmark-cell-edit` は届かない
       - Chromium で、余白を指で動かしてページをスクロールすると、入力欄が値とフォーカスを保ち、`mdmark-cell-edit` は届かない。続けて `保存` をタップすると、`mdmark-cell-edit`・`click` の順に 1 回ずつ届く
-    test: test_normal_when_press_ends_without_click
+    test: test_normal_when_press_ends_without_click_across_browsers
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。セルの編集中のみ、入力欄の外の押下を判定するため、ページの `mousedown`・`mouseup`・`click`・`dragend`・`contextmenu`・`keydown` と、`window` の `blur` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:

@@ -215,7 +215,7 @@ flows:
       - パネルを開いた間のみ出るボタンがフォーカスを持つ場合は、代入の後にパネルを開くボタンがフォーカスを持つ
       - '`options.unsupported` が `mermaid` の `pie` の図で倍率のボタンがフォーカスを持つ場合は、同じ内容を代入して描き終えた後に、倍率のボタンがフォーカスを持つ'
       - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない。どの代入でも `mdmark-node-click` は届かず、`scrollY` が変わらない
-    test: test_normal_when_focus_kept_on_source_assigned
+    test: test_normal_when_focus_kept_on_source_assigned_across_browsers
 idempotent: true
 side_effects: 要素の中身を書き換え、map の図の操作を付ける。初めて描くときに map の部品のモジュール（`dist/map.js`）を読み込む。要素から `mdmark-node-click` を送信する。指定された文字列とオブジェクトは書き換えない
 callers:

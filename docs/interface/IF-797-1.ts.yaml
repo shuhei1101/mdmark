@@ -12,7 +12,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、`<mdmark-view>` を 1 つ持つページ
       - name: 列名と項目
-        description: '`タイトル`・`状態`・`担当` の 3 列と 5 件（キーは `T1`〜`T5`、状態は 3 種）。`group` は `状態`、`filter` は `{ "担当": "select" }`'
+        description: '`タイトル`・`状態`・`担当` の 3 列と 5 件（キーは `T1`〜`T5`、状態は 3 種）。`group` は `状態`、`order` は `未着手`・`完了`、`filter` は `{ "担当": "select" }`'
         notes: 1 件目のタイトルは `<script>alert(1)</script>設計`
       - name: Mock
         description: 差し替える依存は無い（手元で配信した配布物をブラウザで読み込む）
@@ -435,7 +435,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じページに、`<mdmark-view>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-item-click` を配列に記録する
       - name: 列名と項目
-        description: '`タイトル`・`状態`・`担当` の 3 列と 5 件（キーは `T1`〜`T5`）。`T1`〜`T4` の状態は `未着手`、`T5` は `完了`。`renderCard` は、`button` の `完了にする`・`削除` を返却する。`group` は `状態`、`filter` は `{ "担当": "select" }`'
+        description: '`タイトル`・`状態`・`担当` の 3 列と 5 件（キーは `T1`〜`T5`）。`T1`〜`T4` の状態は `未着手`、`T5` は `完了`。`renderCard` は、`button` の `完了にする`・`削除` を返却する。`group` は `状態`、`order` は `未着手`・`完了`、`filter` は `{ "担当": "select" }`'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -464,7 +464,7 @@ flows:
       - キーが全て異なる `items` を代入すると先頭のカード、空の `items` を代入すると `.mdmark-view-board` がフォーカスを持つ。表形式で空の `items` を代入すると `.mdmark-table-scroll` がフォーカスを持つ
       - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない
       - どの代入の前後でも、`scrollX`・`scrollY` とボードの `scrollLeft` が変わらず、`mdmark-item-click` は届かない
-    test: test_normal_when_focus_kept_on_items_assigned
+    test: test_normal_when_focus_kept_on_items_assigned_across_browsers
 idempotent: true
 side_effects: 要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
 callers:

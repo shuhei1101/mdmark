@@ -90,7 +90,7 @@ flows:
       - 同じ内容の `definition` を代入すると、値のコピーのボタンと、グラフの倍率のボタンのうち、フォーカスを持っていた要素に対応する要素がフォーカスを持つ
       - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない
       - 代入のみでは `mdmark-param-change` は届かない
-    test: test_normal_when_slider_operated_across_definition_assigned
+    test: test_normal_when_slider_operated_across_definition_assigned_across_browsers
 idempotent: true
 side_effects: 要素の中身を書き換え、スライダーと今の値を写す操作を付ける。要素から `mdmark-param-change` を送信する。指定された定義は書き換えない
 callers:

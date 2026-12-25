@@ -289,7 +289,7 @@ flows:
       - 新規のコメントの入力欄がフォーカスを持つ場合は、代入の後に入力欄が無くなり、選んだ文字を含む `p` がフォーカスを持つ
       - 要素の中のアプリの `button` と、要素の後ろの `button` のどちらがフォーカスを持つ場合も、代入の後にフォーカスは移らない
       - どの代入の前後でも、`scrollY` が変わらない
-    test: test_normal_when_focus_kept_on_comments_assigned
+    test: test_normal_when_focus_kept_on_comments_assigned_across_browsers
 idempotent: true
 side_effects: 要素の中の本文にコメントのマーカー・ボタン・入力欄・吹き出しを配置し、`document` の選択を受け取る。初めて付けるときにコメントの部品のモジュール（`dist/comments.js`）を読み込む。要素から `mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote`・`mdmark-selection-action` を送信する。`selectionActions` に配布物がまとめていないアイコンの名前があると、行内のアイコンと同じく Lucide のモジュールを読み込む。保存はしない
 callers:

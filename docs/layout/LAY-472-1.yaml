@@ -1729,6 +1729,9 @@ entries:
               - vscode
             naming:
               - '{part}.story.test.ts'
+      - type: file
+        name: page-point.ts
+        contents: テストの画面の座標を、テストを実行するページの座標にする関数
   - type: folder
     name: tools
     contents: ルートの依存と分けて入れる開発の道具

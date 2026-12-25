@@ -265,7 +265,7 @@ flows:
       - '`c-2` の修正中の入力欄がフォーカスを持つ間に代入すると、入力欄が無くなり、`c-2` の修正のボタンがフォーカスを持つ'
       - 選択が 0 件になる `selected` を代入すると、押せなくなった操作のボタンの代わりに「すべて選択」がフォーカスを持つ
       - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない。どの代入の前後でも `scrollY` が変わらない
-    test: test_normal_when_focus_kept_on_comments_assigned
+    test: test_normal_when_focus_kept_on_comments_assigned_across_browsers
 idempotent: true
 side_effects: 要素の中身を書き換え、一覧の操作を要素の中に付ける。要素から `mdmark-comments-select`・`mdmark-comments-action`・`mdmark-comment-locate`・`mdmark-comment-edit`・`mdmark-comment-delete`・`mdmark-comment-edit-request`・`mdmark-comment-restore` を送信する。保存はしない。指定された配列とオブジェクトは書き換えない
 callers:
