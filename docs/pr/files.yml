@@ -6388,3 +6388,9 @@ files:
   tags:
   - topic:pr
   - pr:1095
+- path: 1097/README.md
+  name: 'PR #1097 目次と概要'
+  description: 'PR #1097「`<mdmark-table>` で、`state.hidden` のみで隠した列を全て表示した後に描き直しても、テーブル設定を保つ」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:1097
