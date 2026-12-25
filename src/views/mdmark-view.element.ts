@@ -59,7 +59,7 @@ const PROPERTIES = [
   "fill",
 ] as const;
 
-/** `fill` の描き直しでスクロールの位置を保つ要素: ボード・表の区画・表を包む横のスクロールの要素 */
+/** 描き直しでスクロールの位置を保つ要素: ボード・表の区画・表を包む横のスクロールの要素 */
 const SCROLL_AREAS = [
   ".mdmark-view-board",
   ".mdmark-view-table",
@@ -72,7 +72,7 @@ type ViewState = {
   mode?: string;
   /** 表形式の並べ替え・絞り込み */
   table?: TableState;
-  /** `fill` のときの、`SCROLL_AREAS` の要素のスクロールの位置 */
+  /** `SCROLL_AREAS` の要素のスクロールの位置 */
   scrolls?: Array<{ selector: string; top: number; left: number }>;
 };
 
@@ -584,7 +584,7 @@ export class MdmarkViewElement extends BaseElement {
     this.replaceChildren(root);
   }
 
-  /** 表示しているビューと、表形式の並べ替え・絞り込みと、`fill` を続けるときのスクロールの位置を記録する */
+  /** 表示しているビューと、表形式の並べ替え・絞り込みと、スクロールの位置を記録する */
   #captureState(): ViewState {
     const view = this.querySelector<HTMLElement>(".mdmark-view");
     if (!view) {
@@ -599,9 +599,7 @@ export class MdmarkViewElement extends BaseElement {
     return {
       ...(mode === undefined ? {} : { mode }),
       ...(table ? { table: captureTableState(table) } : {}),
-      ...(this.#fill === true && this.hasAttribute("data-fill")
-        ? { scrolls: this.#captureScrolls() }
-        : {}),
+      scrolls: this.#captureScrolls(),
     };
   }
 
