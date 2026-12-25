@@ -1,0 +1,1 @@
+# `<mdmark-table>` で、`state.hidden` と描き直す前の列の表示を、列の定義の `hidden: true` より優先する
