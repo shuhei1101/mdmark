@@ -47,3 +47,6 @@ scope_out:
   - item: 文書のマーカーで描いたビュー・コメント・図と、`mountView`・`mountComments` で描いた部品のフォーカスの保持
     reason: 要望はカスタム要素へのデータの代入のみを対象にする。`mount` の `update`・`reloadComments` の後にフォーカスが落ちるかは計測していない
     plan: none
+  - item: '`<mdmark-map>` のデータを代入し直した後の、グループの開閉の保持'
+    reason: 要望は代入後のフォーカスのみを対象にする。IF-797-5 の制約「描き直し」と実装の食い違いで、今回の変更の前からある
+    plan: '#1113'
