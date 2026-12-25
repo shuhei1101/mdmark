@@ -107,16 +107,19 @@ const firstMedia = (root: ParentNode): HTMLMediaElement => {
 const preloadsOf = (root: ParentNode): Array<string | null> =>
   mediaIn(root).map((media) => media.getAttribute("preload"));
 
-/** 読み込みと解放を付け、後始末のために戻り値を記録する */
-const attachTracked = async (
-  root: HTMLElement,
-  mediaAutoplay?: () => boolean,
+/** 再生の開始の指定とともに読み込みと解放を付け、後始末のために戻り値を記録する */
+const attachWithAutoplay = async (
+  options: Parameters<typeof MediaLoadModule.attachMediaLoads>[0],
 ): Promise<() => void> => {
   const { attachMediaLoads } = await loadMediaLoad();
-  const detach = attachMediaLoads({ root, mediaAutoplay });
+  const detach = attachMediaLoads(options);
   detachers.push(detach);
   return detach;
 };
+
+/** 読み込みと解放を付け、後始末のために戻り値を記録する */
+const attachTracked = (root: HTMLElement): Promise<() => void> =>
+  attachWithAutoplay({ root });
 
 /** 交差と変更の通知が届くまで待つ */
 const settle = (): Promise<void> =>
@@ -493,7 +496,7 @@ test("test_attach_media_loads_when_autoplay_off", async () => {
     expect(media.hasAttribute(PENDING_AUTOPLAY)).toBe(false);
   };
   // 実行・検証: 近づいただけでは呼ばない
-  await attachTracked(root, mediaAutoplay);
+  await attachWithAutoplay({ root, mediaAutoplay });
   await settle();
   expect(mediaAutoplay).not.toHaveBeenCalled();
   // 実行・検証: 画面に入れる
@@ -534,7 +537,7 @@ test("test_attach_media_loads_when_autoplay_throws", async () => {
     figureHtml({ attributes }) + figureHtml({ attributes }),
   );
   // 実行
-  await attachTracked(root, mediaAutoplay);
+  await attachWithAutoplay({ root, mediaAutoplay });
   await settle();
   // 検証
   const media = mediaIn(root);
@@ -572,8 +575,11 @@ test("test_attach_media_loads_when_autoplay_differs_by_root", async () => {
   const refuse = vi.fn(() => false);
   const allow = vi.fn(() => true);
   // 実行
-  const detach = await attachTracked(stopped, refuse);
-  await attachTracked(started, allow);
+  const detach = await attachWithAutoplay({
+    root: stopped,
+    mediaAutoplay: refuse,
+  });
+  await attachWithAutoplay({ root: started, mediaAutoplay: allow });
   await waitForLoads([...mediaIn(stopped), ...mediaIn(started)]);
   await settle();
   // 検証
