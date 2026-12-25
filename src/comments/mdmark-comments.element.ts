@@ -6,10 +6,12 @@ import {
   missingIconMessage,
 } from "../inline-icons.ts";
 import { loadPartModule } from "../part-modules.ts";
+import { isFocusLost } from "../shared/focus-target.interact.ts";
 import { iconNodeSvg } from "../shared/icon-node.logic.ts";
 import { bundledIconNode } from "../shared/icons.part.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import { renderSyntaxWarning } from "../shared/syntax-warning.part.ts";
+import type { CommentFocusRecord } from "./comment-focus.interact.ts";
 import type { CommentsController } from "./index.ts";
 import {
   checkSelectionActions,
@@ -204,6 +206,8 @@ export class MdmarkCommentsElement extends BaseElement {
   #notices: HTMLElement[] = [];
   /** 付け直しの番号。部品のモジュールを待つ間に次の付け直しが始まったら、前の付け直しをやめる */
   #attaches = 0;
+  /** 付け直しを待つ間に保つ、フォーカスの記録 */
+  #focusRecord: CommentFocusRecord | undefined;
 
   /** 付いたコメント */
   get comments(): MdmarkComment[] | undefined {
@@ -282,6 +286,7 @@ export class MdmarkCommentsElement extends BaseElement {
     this.#attaches += 1;
     this.#controller?.detach();
     this.#controller = undefined;
+    this.#focusRecord = undefined;
   }
 
   /** 付け直しを次のマイクロタスクに 1 回だけ予約する */
@@ -312,8 +317,7 @@ export class MdmarkCommentsElement extends BaseElement {
       notice.remove();
     }
     this.#notices = [];
-    this.#controller?.detach();
-    this.#controller = undefined;
+    this.#detachForAttach();
     const issue = checkComments({
       comments: this.#comments,
       editable: this.#editable,
@@ -333,6 +337,7 @@ export class MdmarkCommentsElement extends BaseElement {
     }
     const actions = this.#checkSelectionActions();
     if (issue) {
+      this.#focusRecord = undefined;
       return;
     }
     const resolved = resolveActionIcons({ actions });
@@ -347,14 +352,28 @@ export class MdmarkCommentsElement extends BaseElement {
         }
       }),
     ]);
-    if (!controller) {
-      return;
-    }
     if (!this.#isCurrentAttach(attach)) {
-      controller.detach();
+      controller?.detach();
       return;
     }
+    const record = this.#focusRecord;
+    this.#focusRecord = undefined;
     this.#controller = controller;
+    if (record) {
+      controller?.restoreFocus(record);
+    }
+  }
+
+  /** フォーカスの場所を記録してから、前に付けた操作を解除する */
+  #detachForAttach(): void {
+    if (this.#controller) {
+      this.#focusRecord = this.#controller.captureFocus();
+      this.#controller.detach();
+      this.#controller = undefined;
+    } else if (!isFocusLost()) {
+      // 付け直しを待つ間に、利用者が別の要素へフォーカスを移した
+      this.#focusRecord = undefined;
+    }
   }
 
   /** `selectionActions` を確認し、誤りがあれば通知ブロックを配置して、正しい指定の要素を返却する */

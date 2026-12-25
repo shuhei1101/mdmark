@@ -92,6 +92,7 @@ notes:
         ├── axis-grid-view.ts  # 軸と格子の配置の図を描いて操作を付ける（dist/map.js）
         ├── drag.ts            # ノード・グループ・線の区間のドラッグ（dist/map.js）
         ├── band.ts            # 案内と再生の進め方（dist/map.js）
+        ├── mdmark-map-focus.interact.ts # `<mdmark-map>` のノード・線・グループのフォーカスの記録と復元（dist/index.js）
         ├── index.ts           # dist/map.js のエントリーポイント。attachMap
         ├── convert.ts         # 廃止した flow・sequence の範囲を map の範囲へ書き換える（移行の手順のスクリプトがまとめて読み込む）
         ├── map.part.ts        # 部品『mapの構成図』『mapのシーケンス図』『mapのER図』『mapの状態遷移図』『mapのクラス図』『mapのアーキテクチャ図』『mapのC4図』『mapのマインドマップ』『mapの軸と格子の配置の図』『案内の帯』の HTML（dist/map.js）

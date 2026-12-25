@@ -198,9 +198,15 @@ files:
   - path: integration/scrollbar-setup.ts
     description: スクロールバーを表示するブラウザの結合テストのプロジェクトで、幅を占めるスクロールバーが要るテストだけを動かす処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:スクロール]
-  - path: integration/webkit-setup.ts
-    description: WebKit の結合テストのプロジェクトで、ブラウザで動作が違う処理を確かめるテストのみを動かす処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
+  - path: integration/across-browsers-setup.ts
+    description: WebKit とタップの結合テストのプロジェクトで、ブラウザで動作が違う処理を確かめるテストのみを動かす処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ]
+  - path: integration/pointer-commands.ts
+    description: 結合テストの画面から呼ぶ、本物のマウスとタップを Playwright で送信する処理を受け持ち、Chromium と WebKit で送信する操作を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:イベント]
+  - path: integration/pointer.ts
+    description: 結合テストで、本物のマウスで要素を押す・離す処理と、プロジェクトごとにマウスとタップを切り替える処理を受け持ち、押下を確認する結合テストの準備を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:イベント]
   - path: integration/part-modules.ts
     description: ブラウザの結合テストが、描くときに読み込む部品のモジュール（map・view・comments）を準備で先に読み込む処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest]
@@ -479,6 +485,9 @@ files:
   - path: integration/lib/print-tables.ts
     description: 印刷の表の結合テストが使用する文書・紙の幅への切り替え・表が紙の幅に収まるかの確認を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:印刷, topic:テーブル, topic:フィクスチャ]
+  - path: integration/lib/focus-check.ts
+    description: カスタム要素の結合テストで、データの代入の前後のフォーカスとスクロールの位置を確認する処理を受け持ち、フォーカスを確認する結合テストの準備や確認方法を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:dom, topic:フォーカス]
   - path: integration/lib/resized-tables.ts
     description: 多数の表の大きさが同時に変わる場合の結合テストが使用する、表の状態の取得と比較・レイアウトの計算の回数の計測・再計算を失敗させる差し替えを受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:テーブル, topic:レイアウト, topic:幅, topic:フィクスチャ]
@@ -788,6 +797,9 @@ files:
   - path: unit/helpers/operate-once.ts
     description: 単体テストで、再生のボタン・画像・コードブロックのコピーのボタンを 1 回押し、開いたダイアログの数とクリップボードへ書き込んだ回数を数える処理を受け持ち、操作の二重の処理を確認する単体テストの準備を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:ダイアログ, topic:クリップボード]
+  - path: unit/helpers/mouse.ts
+    description: 単体テストで、本物のマウスの左ボタンを要素の中央で押す・離す処理を受け持ち、押している間の動きを確認する単体テストの準備を変える際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]
   - path: unit/helpers/viewport.ts
     description: 単体テストで、テストが終わるまで画面を横に並べた 2 列が収まる大きさにする処理を受け持ち、左右に並べる表示を確認する単体テストの準備を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom]
@@ -1254,11 +1266,53 @@ files:
     related:
       - to: src/table/mdmark-table-cells.interact.ts
         type: tests
-  - path: unit/src/table/mdmark-table-focus.logic.test.ts
-    description: 「フォーカスを戻す行の順と、セルの中の対応する要素の判定」を確認するNode で実行する単体テストで、mdmark-table-focus.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
-    tags: [topic:単体テスト, tool:vitest, topic:表, topic:フォーカス]
+  - path: unit/src/shared/focus-target.logic.test.ts
+    description: 「フォーカスを戻す候補の順と、範囲の中の対応する要素の判定」を確認する Node で実行する単体テストで、focus-target.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:フォーカス]
     related:
-      - to: src/table/mdmark-table-focus.logic.ts
+      - to: src/shared/focus-target.logic.ts
+        type: tests
+  - path: unit/src/shared/focus-target.interact.browser.test.ts
+    description: 「フォーカスを持つ要素の取得・対応する要素の特定・フォーカスの移動」を確認するブラウザで実行する単体テストで、focus-target.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:フォーカス]
+    related:
+      - to: src/shared/focus-target.interact.ts
+        type: tests
+  - path: unit/src/diagram/diagram-focus.interact.browser.test.ts
+    description: 「図の描き直しの前後のフォーカスの記録と復元」を確認するブラウザで実行する単体テストで、diagram-focus.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:図, topic:フォーカス]
+    related:
+      - to: src/diagram/diagram-focus.interact.ts
+        type: tests
+  - path: unit/src/map/mdmark-map-focus.interact.browser.test.ts
+    description: 「map の図の描き直しの前後のフォーカスの記録と復元」を確認するブラウザで実行する単体テストで、mdmark-map-focus.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:map, topic:フォーカス]
+    related:
+      - to: src/map/mdmark-map-focus.interact.ts
+        type: tests
+  - path: unit/src/views/mdmark-view-focus.interact.browser.test.ts
+    description: 「ビューの描き直しの前後のフォーカスの記録と復元」を確認するブラウザで実行する単体テストで、mdmark-view-focus.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:ビュー, topic:フォーカス]
+    related:
+      - to: src/views/mdmark-view-focus.interact.ts
+        type: tests
+  - path: unit/src/comments/comment-focus.interact.browser.test.ts
+    description: 「コメントの付け直しの前後のフォーカスの記録と復元」を確認するブラウザで実行する単体テストで、comment-focus.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:コメント, topic:フォーカス]
+    related:
+      - to: src/comments/comment-focus.interact.ts
+        type: tests
+  - path: unit/src/comments/mdmark-comment-list-focus.interact.browser.test.ts
+    description: 「コメントの一覧の描き直しの前後のフォーカスの記録と復元」を確認するブラウザで実行する単体テストで、mdmark-comment-list-focus.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:コメント, topic:フォーカス]
+    related:
+      - to: src/comments/mdmark-comment-list-focus.interact.ts
+        type: tests
+  - path: unit/src/table/mdmark-table-press.interact.browser.test.ts
+    description: 「セルの編集中に入力欄の外を押したときの確定と描画の待ち」を確認するブラウザで実行する単体テストで、mdmark-table-press.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:表, topic:イベント]
+    related:
+      - to: src/table/mdmark-table-press.interact.ts
         type: tests
   - path: unit/src/table/mdmark-table-focus.interact.browser.test.ts
     description: 「行の代入と描き直しの前後のフォーカスの記録と復元」を確認するブラウザで実行する単体テストで、mdmark-table-focus.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -3366,6 +3420,9 @@ files:
     related:
       - to: src/compare/compare.interact.ts
         type: tests
+  - path: page-point.ts
+    description: ブラウザで実行するテストで、テストの画面の座標を、テストを実行するページの座標にする処理を受け持ち、本物のマウスや指の操作を送信する準備を変える際に参照する。
+    tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:dom]
   - path: checked.ts
     description: テストで受けた例外・サーバーのポート・配列の要素の数を、期待した型かを確認して返却する処理を受け持ち、テストの値の確認方法を変える際に参照する。
     tags: [tool:vitest, tool:typescript, topic:検査]

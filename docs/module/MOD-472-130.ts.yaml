@@ -26,6 +26,9 @@ data_models:
       - name: resumeFollow
         type: () => void
         description: 読者が触って止めた移動を再開する（`createFollow` の `resume`）
+      - name: locate
+        type: LocateMapItem
+        description: ノードかグループの ID の、今の図での場所を返却する
   - name: MapFlowExtension
     title: 構成図の種類ごとの差し込み
     container: src/map/flow-view.ts
@@ -81,6 +84,26 @@ data_models:
       - name: packetDirection
         type: '((wireId: string) => "forward" | "backward") | undefined'
         description: 線ごとのデータの印の向き（ER 図は関連の両端の多重度で決める）。無ければ線の元から先（`both` の線は両向き）
+  - name: LocateMapItem
+    title: ノードとグループの場所を返却する関数
+    container: src/map/flow-view.ts
+    usecase: 部品をカスタム要素で描く
+    role: 関数型
+    summary: 'ノードかグループの ID を受け、今の図での場所を返却する関数の型。`(id: string) => MapItemPlace`'
+  - name: MapItemPlace
+    title: ノードとグループの場所
+    container: src/map/flow-view.ts
+    usecase: 部品をカスタム要素で描く
+    role: 値
+    summary: 今の図での場所。`kind` で判別する union
+    description: '`inside` は `{ kind, group }`、ほかは `{ kind }`'
+    properties:
+      - name: kind
+        type: '"shown" | "inside" | "outside" | "unknown"'
+        description: '`shown` は描いている、`inside` は閉じたグループの中にある、`outside` は中へ入ったグループの外にあり描いていない、`unknown` は図のデータに無い'
+      - name: group
+        type: string
+        description: 描いている、最も外の閉じたグループの ID。`inside` が持つ
 constants:
   - name: DIM_SELECTOR
     title: 薄くする対象
@@ -423,6 +446,12 @@ functions:
         condition: '`enter` に `place` を持つ案内の手順へ進み、リサイズハンドルにフォーカスして `ArrowDown` を押す'
         mock: なし（ブラウザ）
         expected: 状態の記録の図の番号の値の `height` が変えた高さで、`entered` が無い
+      - name: test_attach_map_flow_when_located
+        case: 正常
+        summary: 描いているか、閉じたグループの中か、入ったグループの外かを返却する
+        condition: '`a` と、入れ子のグループ `g1` > `g2` の中の `c` を持つ構成図で、(a) 全て開いた状態、(b) `g1` と `g2` を閉じた状態、(c) `g1` の中へ入った状態にし、`a`・`c`・`x` を指定して `locate` を呼ぶ'
+        mock: なし（ブラウザ）
+        expected: (a) は `a` と `c` が `shown`、(b) は `c` が `inside` で `group` が `g1`、(c) は `a` が `outside`・`c` が `shown`。`x` は常に `unknown`
     notes:
       計画した変更・書き出し・一覧の表示: '補足の `changes`（`parseMapData` と `collectMapProblems` で使用できない値・種類・キーを除いたもの）を `renderMapFlow` の `changes` に指定する。ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図は `extension` を通して同じ経路を通る。`renderDiagramFrame` に `exportable: true`・`listable: true` を指定し、`attachMapList` を `flowListItems`（今の図・`notes`・`changes`・種類の名前）で付け、片付ける関数を `destroy` で呼ぶ。描き直しても一覧の表示の状態は保たない'
   - name: drawnTextLines

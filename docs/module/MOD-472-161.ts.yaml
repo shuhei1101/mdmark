@@ -9,6 +9,11 @@ constants:
     container: src/comments/anchor.ts
     summary: 下書きの `prefix`・`suffix` に取る文字の上限
     value: '32'
+  - name: COMMENT_BLOCKS
+    title: コメントを付けられるブロック
+    container: src/comments/anchor.ts
+    summary: 選んだ文字の開始と終了が同じ 1 つに入っていればボタンを出すブロック。`attachComments` と `captureCommentFocus` が使用する
+    value: '"p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote"'
 functions:
   - name: draftFromRange
     title: 選んだ範囲から下書きを作る

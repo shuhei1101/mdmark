@@ -23,7 +23,11 @@ import { attachMapClass } from "./class-view.ts";
 import { parseMapData } from "./data.ts";
 import { attachMapEr } from "./er-view.ts";
 import { attachMapExport } from "./export.ts";
-import { attachMapFlow, type MapFlowHandle } from "./flow-view.ts";
+import {
+  attachMapFlow,
+  type LocateMapItem,
+  type MapFlowHandle,
+} from "./flow-view.ts";
 import { parseFlowchart } from "./flowchart.ts";
 import { MAP_DEFAULT_ICON } from "./icon-names.ts";
 import { attachMapMindmap } from "./mindmap-view.ts";
@@ -108,6 +112,8 @@ type AttachContext = {
   resolveIdLink: ResolveIdLink | undefined;
   /** 構成図のノードの押下で呼ぶ、map の図のカスタム要素の関数 */
   onNodeClick: ((id: string) => void) | undefined;
+  /** 付けた構成図の `locate` を指定して呼ぶ、map の図のカスタム要素の関数 */
+  onLocate: ((locate: LocateMapItem) => void) | undefined;
   /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
   states: Map<string, Partial<MapState>>;
   /** 図の枠に加える表示の指定 */
@@ -277,12 +283,15 @@ const attachKindSteps = function* ({
       options: { args, states },
     })).destroy;
   const attach = FLOW_BASED[kind];
-  if (attach)
-    return (yield* attach({
+  if (attach) {
+    const handle = yield* attach({
       range,
       config,
       options: { args, resolveIdLink, states },
-    })).destroy;
+    });
+    context.onLocate?.(handle.locate);
+    return handle.destroy;
+  }
   return yield* attachFlowSteps({ context, target });
 };
 
@@ -382,6 +391,7 @@ const attachFlowSteps = function* ({
       },
     },
   });
+  context.onLocate?.(handle.locate);
   context.flows.set(number, handle);
   context.flowIds.set(
     number,
@@ -484,6 +494,8 @@ export type MapHooks = {
   states?: Map<string, Partial<MapState>> | undefined;
   /** 図を描く処理が例外を投げた範囲ごとに、全ての図を付けた後に 1 回呼ぶ。省くと、付けた操作を全て解除してから最初の例外を投げ直す（map の図のカスタム要素） */
   onError?: ((error: unknown) => void) | undefined;
+  /** map の図のカスタム要素だけが指定する。構成図の上に描く種類の図を付けた後に、ノードかグループの場所を返却する関数を指定して 1 回呼ぶ */
+  onLocate?: ((locate: LocateMapItem) => void) | undefined;
 };
 
 /** 変更前と今の Mermaid の差分（`unavailable` は差分を出せない理由） */
@@ -752,6 +764,7 @@ export const attachMap = ({
     flowIds: new Map(),
     resolveIdLink: hooks.resolveIdLink,
     onNodeClick: hooks.onNodeClick,
+    onLocate: hooks.onLocate,
     states: hooks.states ?? new Map<string, Partial<MapState>>(),
     frame: {
       before: hooks.before,

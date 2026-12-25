@@ -1,6 +1,11 @@
 import { isRecord } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import { renderCommentList } from "./comment-list.part.ts";
+import {
+  type CommentListFocusRecord,
+  captureCommentListFocus,
+  restoreCommentListFocus,
+} from "./mdmark-comment-list-focus.interact.ts";
 
 /** 要素のイベントの名前 `K` の `detail` の型 */
 type EventDetail<K extends keyof HTMLElementEventMap> =
@@ -328,9 +333,9 @@ export class MdmarkCommentListElement extends BaseElement {
   #renderRowFooter: MdmarkCommentListRenderRow | undefined;
   #renderBody: MdmarkCommentListRenderBody | undefined;
   #quoteLines: number | undefined;
-  /** 前の描画で元に戻す行にした `id` */
-  #renderedRemoved = new Set<string>();
   #editing: { id: string; value: string } | undefined;
+  /** 修正のボタンで修正を始めた描画か */
+  #startsEditing = false;
   #savedBodies = new Map<string, string>();
   #pending = false;
   #detach: (() => void) | undefined;
@@ -533,10 +538,8 @@ export class MdmarkCommentListElement extends BaseElement {
       );
       return;
     }
-    const focus = this.#focusedTarget();
-    const focusedRow = this.#focusedRow();
-    const removed = new Set(this.#removed);
-    if (this.#editing && removed.has(this.#editing.id)) {
+    const focusRecord = captureCommentListFocus(this);
+    if (this.#editing && this.#removed.includes(this.#editing.id)) {
       this.#editing = undefined;
     }
     const html = renderCommentList({
@@ -560,42 +563,23 @@ export class MdmarkCommentListElement extends BaseElement {
       quoteLines: this.#quoteLines,
     });
     this.replaceChildren(this.#container(html));
-    this.#restoreControls(focus);
-    this.#moveFocusOnRemoved({ id: focusedRow, removed });
+    for (const box of this.querySelectorAll<HTMLInputElement>(
+      "input[data-indeterminate]",
+    )) {
+      box.indeterminate = true;
+    }
     this.fillSlots();
-    this.#renderedRemoved = removed;
+    this.#restoreFocus(focusRecord);
   }
 
-  /** フォーカスを持つ行が元に戻す行に変わったら「元に戻す」へ、元の行に戻ったら削除のボタンへフォーカスを移す */
-  #moveFocusOnRemoved({
-    id,
-    removed,
-  }: {
-    id: string | undefined;
-    removed: Set<string>;
-  }): void {
-    if (id === undefined) {
-      return;
+  /** 修正のボタンで修正を始めた描画では入力欄へ、それ以外は記録に対応する要素へフォーカスを移す */
+  #restoreFocus(record: CommentListFocusRecord | undefined): void {
+    if (this.#startsEditing) {
+      this.#startsEditing = false;
+      this.querySelector<HTMLTextAreaElement>(EDITOR_SELECTOR)?.focus();
+    } else if (record) {
+      restoreCommentListFocus({ root: this, record });
     }
-    const escaped = CSS.escape(id);
-    if (!this.#renderedRemoved.has(id) && removed.has(id)) {
-      this.querySelector<HTMLElement>(
-        `button[data-restore="${escaped}"]`,
-      )?.focus();
-    } else if (this.#renderedRemoved.has(id) && !removed.has(id)) {
-      this.querySelector<HTMLElement>(
-        `button[data-item-action="delete"][data-id="${escaped}"]`,
-      )?.focus();
-    }
-  }
-
-  /** フォーカスを持つ行の `id`（無ければ `undefined`） */
-  #focusedRow(): string | undefined {
-    const active = document.activeElement;
-    if (!(active instanceof HTMLElement) || !this.contains(active)) {
-      return undefined;
-    }
-    return active.closest<HTMLElement>("li[data-id]")?.dataset["id"];
   }
 
   /** 行の頭・本文・本文の下の場所ごとに描き方の関数を呼び、返却値を入れる */
@@ -669,20 +653,6 @@ export class MdmarkCommentListElement extends BaseElement {
     }
   }
 
-  /** 描き直した後に、途中の状態のチェックボックスと、修正中の入力欄か描く前のフォーカスを戻す */
-  #restoreControls(focus: string | undefined): void {
-    for (const box of this.querySelectorAll<HTMLInputElement>(
-      "input[data-indeterminate]",
-    )) {
-      box.indeterminate = true;
-    }
-    if (this.#editing) {
-      this.querySelector<HTMLTextAreaElement>(EDITOR_SELECTOR)?.focus();
-    } else if (focus) {
-      this.querySelector<HTMLElement>(focus)?.focus();
-    }
-  }
-
   /** 押した要素の種類で、箇所への移動・操作・修正の開始・保存・取り消し・削除を実行する */
   handleClick(event: MouseEvent): void {
     const target = event.target instanceof Element ? event.target : null;
@@ -748,6 +718,7 @@ export class MdmarkCommentListElement extends BaseElement {
       });
     } else if (kind === "edit") {
       this.#editing = { id, value: this.#bodyOf(item) };
+      this.#startsEditing = true;
       this.renderNow();
     } else if (kind === "save") {
       this.#save(item);
@@ -863,37 +834,6 @@ export class MdmarkCommentListElement extends BaseElement {
         cancelable,
       }),
     );
-  }
-
-  /** 今フォーカスを持つ要素を、描き直した後に探せる selector にする（無ければ `undefined`） */
-  #focusedTarget(): string | undefined {
-    const active = document.activeElement;
-    if (!(active instanceof HTMLElement) || !this.contains(active)) {
-      return undefined;
-    }
-    const tag = active.tagName.toLowerCase();
-    for (const name of [
-      "data-id",
-      "data-action",
-      "data-select-all",
-      "data-item-action",
-      "data-restore",
-    ]) {
-      if (active.hasAttribute(name)) {
-        const extra =
-          name === "data-item-action" && active.dataset["id"] !== undefined
-            ? `[data-id="${CSS.escape(active.dataset["id"])}"]`
-            : "";
-        const value = active.getAttribute(name) ?? "";
-        const classSelector = active.classList.contains(
-          "mdmark-comment-list-main",
-        )
-          ? ".mdmark-comment-list-main"
-          : "";
-        return `${tag}${classSelector}[${name}${value === "" ? "" : `="${CSS.escape(value)}"`}]${extra}`;
-      }
-    }
-    return undefined;
   }
 
   /** class `mdmark` の要素に HTML を入れて返却する */

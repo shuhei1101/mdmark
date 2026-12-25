@@ -1,0 +1,146 @@
+visibility: internal
+title: ライブラリ本体 / 表 / mdmark-table-press.interact.ts
+lead: '`<mdmark-table>` のセルの編集中に入力欄の外を押した場合の、編集を確定する時点と、押した操作の処理が終わるまで描画を待つ処理を受け持ち、確定の時点と待ちを終える条件を変える際に参照する。'
+data_models:
+  - name: CellPressWatch
+    title: 編集中の押下の監視
+    container: src/table/mdmark-table-press.interact.ts
+    usecase: 表をカスタム要素で描く
+    role: 値
+    summary: '`watchCellPress` の返却値'
+    properties:
+      - name: defer
+        type: () => boolean
+        description: 入力欄の外を押している間なら、確定を待つ状態にして `true` を返却する。押していなければ `false`
+      - name: settle
+        type: () => void
+        description: 確定を待っていれば、その場で確定する（要素をページから取り除いた場合に使用する）
+      - name: stop
+        type: () => void
+        description: 受け取りを解除する。待ちの終わりの予約は残す
+functions:
+  - name: watchCellPress
+    title: 編集中の押下を監視する
+    container: src/table/mdmark-table-press.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 編集を始めてから終えるまで `window` で押下を受け、押した要素の処理より前か、押下が終わった後に 1 回だけ確定する
+    args:
+      - name: params
+        type: '{ cell: HTMLElement; commit: () => void }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.cell
+        type: HTMLElement
+        required: true
+        description: 編集中のセル
+      - name: params.commit
+        type: () => void
+        required: true
+        description: 編集を確定する関数
+    returns:
+      type: CellPressWatch
+      description: 監視
+    side_effects: '`window` に `mousedown`・`click`・`mouseup`・`dragend`・`keydown`・`contextmenu`・`blur` をキャプチャで付ける。確定を待つ状態は、ページで 1 つの公開しない変数に持つ'
+    process: |-
+      1. 主ボタンの `mousedown` で、押した要素が `cell` の外なら、押している状態にする。タップの `mousedown` も同じに扱う
+      2. `defer` は、押している状態なら待つ状態にする。`focusout` を受けた `attachTableRows` が、確定する代わりに呼ぶ
+      3. 待つ状態で、次のイベントのどれかを受けたら `commit` を呼び、`setTimeout` の次のタスクで待つ状態を解いて、`afterCellPress` で予約した処理を 1 回ずつ呼ぶ
+
+      | 受けるイベント | 確定する時点 |
+      | --- | --- |
+      | `click` | 受けた時点。`window` のキャプチャのため、押した要素の `click` の処理より前になる |
+      | `mouseup`・`dragend` | `setTimeout` の次のタスク。同じ押下の `click` が先に発生していれば、確定済みのため何もしない |
+      | `window` の `blur`・`contextmenu`・次の `mousedown`・`keydown` | 受けた時点 |
+
+      4. フォーカスが入力欄に残ったまま（待つ状態になる前に）`mouseup`・`dragend`・`keydown`・`window` の `blur`・`contextmenu` のどれかを受けたら、押している状態のみを解き、編集を続ける。続けて Tab キーで移る場合は、`defer` が `false` を返却し、フォーカスが外れた時点で確定する
+      5. `settle` は、待つ状態なら手順 3 と同じく確定する
+    unit_tests:
+      - name: test_watch_cell_press_when_clicked
+        case: 正常
+        summary: 押した要素の click の処理より前に 1 回だけ確定する
+        condition: 入力欄を持つセルを監視し、`focusout` で `defer` を呼ぶ。セルの外のボタンを実際のマウスで押す
+        mock: '`commit` とボタンの `click` の処理は、呼ばれた順を記録する'
+        expected: '`mousedown` の後は呼ばれておらず、離した後に `commit`・`click` の順に 1 回ずつ呼ばれる'
+      - name: test_watch_cell_press_when_released_outside
+        case: 正常
+        summary: click が発生しない押下は、離した後に確定する
+        condition: ボタンの上で押し、ボタンの外で離す
+        mock: '`commit` は呼ばれた回数を記録する'
+        expected: 離した後の次のタスクで `commit` が 1 回呼ばれ、ボタンの `click` は発生しない
+      - name: test_watch_cell_press_when_interrupted
+        case: 正常
+        summary: 離したことが届かない押下は、次のイベントで確定する
+        condition: セルの外で押した後に、(a) `window` の `blur`、(b) `contextmenu`、(c) `keydown`、(d) 次の `mousedown` を発生させる。(e) `settle` を呼ぶ
+        mock: '`commit` は呼ばれた回数を記録する'
+        expected: どれも、そのイベントの処理より前に `commit` が 1 回だけ呼ばれ、続けて `click` を発生させても増えない
+      - name: test_watch_cell_press_when_not_pressed
+        case: 正常
+        summary: 押していない間・副ボタン・セルの中の押下では待たない
+        condition: (a) 押さずに `defer` を呼ぶ、(b) 副ボタンの `mousedown` の後に呼ぶ、(c) 入力欄の中の `mousedown` の後に呼ぶ、(d) `stop` の後にセルの外を押して呼ぶ
+        mock: '`commit` は呼ばれた回数を記録する'
+        expected: どれも `false` を返却し、`commit` は呼ばれない
+      - name: test_watch_cell_press_when_focus_kept
+        case: 正常
+        summary: フォーカスが入力欄に残った押下は、離したことが届かなくても次のイベントで押している状態を解く
+        condition: '`mousedown` を `preventDefault` するボタンを押し、`mouseup` を発生させずに、(a) Tab キー、(b) `window` の `blur`、(c) `contextmenu` を発生させてから `defer` を呼ぶ'
+        mock: '`commit` は呼ばれた回数を記録する'
+        expected: どれも `defer` が `false` を返却し、`commit` は呼ばれない
+    refs:
+      - to: IF-793-1
+        item: constraints[セルの編集中の押下]
+        type: requires
+        when: 関数 `watchCellPress` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「セルの編集中の押下」の確定の時点を守っているかを確認する。
+  - name: isCellPressPending
+    title: 押した操作の処理が終わるのを待っているかを返却する
+    container: src/table/mdmark-table-press.interact.ts
+    kind: 関数
+    scope: internal
+    summary: どれかの表で、フォーカスが外れてから、押した操作の処理が終わった後の次のタスクまでの間なら `true` を返却する
+    returns:
+      type: boolean
+      description: 待っているか
+    unit_tests:
+      - name: test_is_cell_press_pending
+        case: 正常
+        summary: フォーカスが外れてから、click の処理の後の次のタスクまで true にする
+        condition: セルの外のボタンを押して離し、(a) 押す前、(b) `defer` の後、(c) `click` の処理の中、(d) その中で予約したマイクロタスク、(e) 次のタスクの後に呼ぶ
+        mock: なし（ブラウザ）
+        expected: 順に、`false`・`true`・`true`・`true`・`false`
+  - name: afterCellPress
+    title: 押した操作の処理が終わった後に処理を呼ぶ
+    container: src/table/mdmark-table-press.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 待つ状態を解いた時点で 1 回だけ呼ぶ処理を予約する
+    description: '`isCellPressPending` が `true` の間のみ呼ぶ'
+    args:
+      - name: run
+        type: () => void
+        required: true
+        description: 呼ぶ処理
+    returns:
+      type: void
+      description: '-'
+    unit_tests:
+      - name: test_after_cell_press
+        case: 正常
+        summary: click の処理が終わった後に、予約した順に 1 回ずつ呼ぶ
+        condition: '`click` の処理の中で 2 つの処理を予約する'
+        mock: 処理と `click` の処理は、呼ばれた順を記録する
+        expected: '`click` の処理の後に、予約した順に 1 回ずつ呼ばれ、呼ばれた時点の `isCellPressPending` は `false`'
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `watchCellPress` | 押下・外側・pointerdown・mousedown・確定・待つ | `attachOutsidePress`（`comments/outside-press.ts`）・`recordMovingTarget`（`mdmark-table.interact.ts` の内部の関数） | 別に新規作成する。`attachOutsidePress` は、外側の押下で吹き出しを閉じる処理で、押した要素の `click` の前に確定する時点と、描画を待つ状態を持たない。`recordMovingTarget` は、移る先の要素のみを次のタスクまで記録する |
+    | `isCellPressPending`・`afterCellPress` | 予約・待つ・pending・reserve | `reserveRender`（`mdmark-table.element.ts`） | 別に新規作成する。`reserveRender` は次のマイクロタスクで描く予約で、押下の終わりを扱わない。待つ間は、この 2 つを `reserveRender` が使用する |
+tags:
+  - name: topic:表
+    main: true
+  - name: topic:イベント
+  - name: topic:dom
+  - name: action:操作
+id: MOD-1111-7
+test_files:
+  - tests/unit/src/table/mdmark-table-press.interact.browser.test.ts

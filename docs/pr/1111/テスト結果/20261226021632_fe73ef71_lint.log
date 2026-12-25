@@ -1,0 +1,306 @@
+対象の commit: fe73ef71（テストコードのみ）
+違反は、全て実装のファイル・関数が無いことによる型の違反。それ以外の違反は無い
+
+$ npm run lint
+tests/unit/src/map/band.browser.test.ts:51:15 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    49 │           step === undefined
+    50 │             ? undefined
+  > 51 │             : steps.findIndex((item) => item === step),
+       │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    52 │         ),
+    53 │       onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     49  49 │             step === undefined
+     50  50 │               ? undefined
+     51     │ - ············:·steps.findIndex((item)·=>·item·===·step),
+         51 │ + ············:·steps.indexOf(step),
+     52  52 │           ),
+     53  53 │         onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1140 files in 1915ms. No fixes applied.
+Found 1 info.
+$ npm run lint:eslint
+
+/tmp/mdmark-1111/red/tests/unit/src/comments/comment-focus.interact.browser.test.ts
+   82:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  123:5   error  Unsafe return of a value of type error            @typescript-eslint/no-unsafe-return
+  123:12  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  139:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  149:11  error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  149:28  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  151:5   error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  151:66  error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  162:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  175:7   error  Unsafe return of a value of type error            @typescript-eslint/no-unsafe-return
+  175:22  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  181:11  error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  181:20  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  188:5   error  Unsafe return of a value of type error            @typescript-eslint/no-unsafe-return
+  199:11  error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  205:5   error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  205:47  error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  216:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  219:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  219:26  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  224:3   error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  224:45  error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+
+/tmp/mdmark-1111/red/tests/unit/src/comments/index.browser.test.ts
+  1296:11  error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  1296:20  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  1303:7   error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+
+/tmp/mdmark-1111/red/tests/unit/src/comments/mdmark-comment-list-focus.interact.browser.test.ts
+  126:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  140:5   error  Unsafe return of a value of type error                         @typescript-eslint/no-unsafe-return
+  140:12  error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  143:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  143:19  error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  145:34  error  Unsafe return of a value of type error                         @typescript-eslint/no-unsafe-return
+  145:42  error  Unsafe member access .place on a type that cannot be resolved  @typescript-eslint/no-unsafe-member-access
+  155:20  error  Unsafe member access .order on a type that cannot be resolved  @typescript-eslint/no-unsafe-member-access
+  163:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  170:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  170:26  error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  180:5   error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  180:37  error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  188:3   error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  188:42  error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  198:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  207:3   error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  209:5   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  209:21  error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  217:3   error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  219:5   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  219:21  error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  233:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  238:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  238:26  error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  248:5   error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  248:37  error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  257:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  260:9   error  Unsafe array destructuring of an `any` array value             @typescript-eslint/no-unsafe-assignment
+  262:5   error  Unsafe return of a value of type error                         @typescript-eslint/no-unsafe-return
+  262:20  error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  268:19  error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  269:20  error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  270:19  error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  271:20  error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  272:23  error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  276:5   error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  276:37  error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+
+/tmp/mdmark-1111/red/tests/unit/src/diagram/diagram-focus.interact.browser.test.ts
+  141:9   error  Unsafe assignment of an error typed value                         @typescript-eslint/no-unsafe-assignment
+  147:5   error  Unsafe return of a value of type error                            @typescript-eslint/no-unsafe-return
+  147:12  error  Unsafe call of a type that could not be resolved                  @typescript-eslint/no-unsafe-call
+  159:9   error  Unsafe assignment of an error typed value                         @typescript-eslint/no-unsafe-assignment
+  163:11  error  Unsafe assignment of an error typed value                         @typescript-eslint/no-unsafe-assignment
+  163:20  error  Unsafe call of a type that could not be resolved                  @typescript-eslint/no-unsafe-call
+  164:5   error  Unsafe return of a value of type error                            @typescript-eslint/no-unsafe-return
+  164:20  error  Unsafe member access .kind on a type that cannot be resolved      @typescript-eslint/no-unsafe-member-access
+  165:35  error  Unsafe member access .selector on a type that cannot be resolved  @typescript-eslint/no-unsafe-member-access
+  191:10  error  Unsafe call of a type that could not be resolved                  @typescript-eslint/no-unsafe-call
+  197:9   error  Unsafe assignment of an error typed value                         @typescript-eslint/no-unsafe-assignment
+  200:9   error  Unsafe assignment of an error typed value                         @typescript-eslint/no-unsafe-assignment
+  200:26  error  Unsafe call of a type that could not be resolved                  @typescript-eslint/no-unsafe-call
+  219:5   error  Unsafe call of a type that could not be resolved                  @typescript-eslint/no-unsafe-call
+  219:33  error  Unsafe assignment of an error typed value                         @typescript-eslint/no-unsafe-assignment
+  225:3   error  Unsafe call of a type that could not be resolved                  @typescript-eslint/no-unsafe-call
+  225:38  error  Unsafe assignment of an error typed value                         @typescript-eslint/no-unsafe-assignment
+  235:9   error  Unsafe assignment of an error typed value                         @typescript-eslint/no-unsafe-assignment
+  249:11  error  Unsafe assignment of an error typed value                         @typescript-eslint/no-unsafe-assignment
+  249:28  error  Unsafe call of a type that could not be resolved                  @typescript-eslint/no-unsafe-call
+  253:5   error  Unsafe call of a type that could not be resolved                  @typescript-eslint/no-unsafe-call
+  253:33  error  Unsafe assignment of an error typed value                         @typescript-eslint/no-unsafe-assignment
+  260:9   error  Unsafe assignment of an error typed value                         @typescript-eslint/no-unsafe-assignment
+  260:26  error  Unsafe call of a type that could not be resolved                  @typescript-eslint/no-unsafe-call
+  263:3   error  Unsafe call of a type that could not be resolved                  @typescript-eslint/no-unsafe-call
+  263:31  error  Unsafe assignment of an error typed value                         @typescript-eslint/no-unsafe-assignment
+
+/tmp/mdmark-1111/red/tests/unit/src/map/flow-view.browser.test.ts
+  1513:24  error  Unsafe return of a value of type `any[]`          @typescript-eslint/no-unsafe-return
+  1513:52  error  Unsafe return of a value of type error            @typescript-eslint/no-unsafe-return
+  1513:52  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+
+/tmp/mdmark-1111/red/tests/unit/src/map/mdmark-map-focus.interact.browser.test.ts
+  125:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  153:5   error  Unsafe return of a value of type error                         @typescript-eslint/no-unsafe-return
+  153:12  error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  156:34  error  Unsafe return of a value of type error                         @typescript-eslint/no-unsafe-return
+  156:42  error  Unsafe member access .place on a type that cannot be resolved  @typescript-eslint/no-unsafe-member-access
+  163:46  error  Unsafe return of a value of type error                         @typescript-eslint/no-unsafe-return
+  163:54  error  Unsafe member access .place on a type that cannot be resolved  @typescript-eslint/no-unsafe-member-access
+  168:34  error  Unsafe return of a value of type error                         @typescript-eslint/no-unsafe-return
+  168:42  error  Unsafe member access .order on a type that cannot be resolved  @typescript-eslint/no-unsafe-member-access
+  180:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  184:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  184:26  error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  201:5   error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  201:29  error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  210:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  214:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  214:26  error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  220:3   error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  222:5   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  235:3   error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  237:5   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  249:9   error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+  253:5   error  Unsafe return of a value of type error                         @typescript-eslint/no-unsafe-return
+  253:20  error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  268:7   error  Unsafe call of a type that could not be resolved               @typescript-eslint/no-unsafe-call
+  268:31  error  Unsafe assignment of an error typed value                      @typescript-eslint/no-unsafe-assignment
+
+/tmp/mdmark-1111/red/tests/unit/src/shared/focus-target.interact.browser.test.ts
+   37:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+   52:7   error  Unsafe return of a value of type error            @typescript-eslint/no-unsafe-return
+   52:14  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+   62:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+   67:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+   67:18  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+   69:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+   69:17  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+   77:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+   83:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+   83:19  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+   99:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  107:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  107:19  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  115:5   error  Unsafe return of a value of type error            @typescript-eslint/no-unsafe-return
+  115:5   error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  115:23  error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  129:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  136:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  136:17  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  142:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  142:16  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+
+/tmp/mdmark-1111/red/tests/unit/src/shared/focus-target.logic.test.ts
+   20:9   error  Unsafe assignment of an error typed value                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unsafe-assignment
+   31:5   error  Unsafe return of a value of type error                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unsafe-return
+   31:5   error  Unsafe call of a type that could not be resolved                                                                                                                                                                                                                                                                                @typescript-eslint/no-unsafe-call
+   46:9   error  Unsafe assignment of an error typed value                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unsafe-assignment
+   52:20  error  Unsafe return of a value of type error                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unsafe-return
+   52:20  error  Unsafe call of a type that could not be resolved                                                                                                                                                                                                                                                                                @typescript-eslint/no-unsafe-call
+   60:9   error  Unsafe assignment of an error typed value                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unsafe-assignment
+   76:9   error  Unsafe argument of type error typed assigned to a parameter of type `(value: { before: { tag: string; name: string; }[]; index: number; after: { tag: string; name: string; }[]; }, index: number, array: { before: { tag: string; name: string; }[]; index: number; after: { tag: string; name: string; }[]; }[]) => unknown`  @typescript-eslint/no-unsafe-argument
+   84:9   error  Unsafe assignment of an error typed value                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unsafe-assignment
+  102:9   error  Unsafe argument of type error typed assigned to a parameter of type `(value: { before: { tag: string; name: string; }[]; index: number; after: { tag: string; name: string; }[]; }, index: number, array: { before: { tag: string; name: string; }[]; index: number; after: { tag: string; name: string; }[]; }[]) => unknown`  @typescript-eslint/no-unsafe-argument
+  110:9   error  Unsafe assignment of an error typed value                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unsafe-assignment
+  123:9   error  Unsafe argument of type error typed assigned to a parameter of type `(value: { before: { tag: string; name: string; }[]; index: number; after: { tag: string; name: string; }[]; }, index: number, array: { before: { tag: string; name: string; }[]; index: number; after: { tag: string; name: string; }[]; }[]) => unknown`  @typescript-eslint/no-unsafe-argument
+
+/tmp/mdmark-1111/red/tests/unit/src/table/mdmark-table-focus.interact.browser.test.ts
+  262:7  error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+
+/tmp/mdmark-1111/red/tests/unit/src/table/mdmark-table-press.interact.browser.test.ts
+   32:9   error  Unsafe assignment of an error typed value                                         @typescript-eslint/no-unsafe-assignment
+   55:9   error  Unsafe assignment of an error typed value                                         @typescript-eslint/no-unsafe-assignment
+   55:17  error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+   56:14  error  Unsafe argument of type error typed assigned to a parameter of type `() => void`  @typescript-eslint/no-unsafe-argument
+   56:20  error  Unsafe member access .stop on a type that cannot be resolved                      @typescript-eslint/no-unsafe-member-access
+   59:19  error  Unsafe argument of type error typed assigned to a parameter of type `boolean`     @typescript-eslint/no-unsafe-argument
+   59:19  error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+   59:25  error  Unsafe member access .defer on a type that cannot be resolved                     @typescript-eslint/no-unsafe-member-access
+   62:12  error  Unsafe assignment of an error typed value                                         @typescript-eslint/no-unsafe-assignment
+  146:5   error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  146:19  error  Unsafe member access .stop on a type that cannot be resolved                      @typescript-eslint/no-unsafe-member-access
+  168:7   error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  168:13  error  Unsafe member access .settle on a type that cannot be resolved                    @typescript-eslint/no-unsafe-member-access
+  190:7   error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  190:13  error  Unsafe member access .stop on a type that cannot be resolved                      @typescript-eslint/no-unsafe-member-access
+  198:11  error  Unsafe assignment of an error typed value                                         @typescript-eslint/no-unsafe-assignment
+  198:22  error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  198:36  error  Unsafe member access .defer on a type that cannot be resolved                     @typescript-eslint/no-unsafe-member-access
+  203:5   error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  203:19  error  Unsafe member access .stop on a type that cannot be resolved                      @typescript-eslint/no-unsafe-member-access
+  212:13  error  Unsafe object destructuring of a property with an error typed value               @typescript-eslint/no-unsafe-assignment
+  220:11  error  Unsafe assignment of an error typed value                                         @typescript-eslint/no-unsafe-assignment
+  220:22  error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  220:28  error  Unsafe member access .defer on a type that cannot be resolved                     @typescript-eslint/no-unsafe-member-access
+  226:5   error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  226:11  error  Unsafe member access .stop on a type that cannot be resolved                      @typescript-eslint/no-unsafe-member-access
+  234:9   error  Unsafe assignment of an error typed value                                         @typescript-eslint/no-unsafe-assignment
+  236:20  error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  238:18  error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  240:20  error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  245:16  error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  248:16  error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  256:9   error  Unsafe assignment of an error typed value                                         @typescript-eslint/no-unsafe-assignment
+  261:7   error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+  263:23  error  Unsafe argument of type error typed assigned to a parameter of type `boolean`     @typescript-eslint/no-unsafe-argument
+  263:23  error  Unsafe call of a type that could not be resolved                                  @typescript-eslint/no-unsafe-call
+
+/tmp/mdmark-1111/red/tests/unit/src/table/mdmark-table.interact.browser.test.ts
+  1625:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  1625:19  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  1627:9   error  Unsafe assignment of an error typed value         @typescript-eslint/no-unsafe-assignment
+  1627:21  error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  1646:7   error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+
+/tmp/mdmark-1111/red/tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts
+  159:9   error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  166:5   error  Unsafe return of a value of type error                           @typescript-eslint/no-unsafe-return
+  166:12  error  Unsafe call of a type that could not be resolved                 @typescript-eslint/no-unsafe-call
+  177:20  error  Unsafe member access .order on a type that cannot be resolved    @typescript-eslint/no-unsafe-member-access
+  178:19  error  Unsafe spread of an `any` value in an array                      @typescript-eslint/no-unsafe-assignment
+  178:29  error  Unsafe spread of an `any` value in an array                      @typescript-eslint/no-unsafe-assignment
+  178:57  error  Unsafe return of a value of type error                           @typescript-eslint/no-unsafe-return
+  179:32  error  Unsafe return of a value of type error                           @typescript-eslint/no-unsafe-return
+  179:39  error  Unsafe member access .kind on a type that cannot be resolved     @typescript-eslint/no-unsafe-member-access
+  186:9   error  Unsafe array destructuring of an `any` array value               @typescript-eslint/no-unsafe-assignment
+  188:16  error  Unsafe member access .kind on a type that cannot be resolved     @typescript-eslint/no-unsafe-member-access
+  188:39  error  Unsafe member access .content on a type that cannot be resolved  @typescript-eslint/no-unsafe-member-access
+  198:9   error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  201:9   error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  201:18  error  Unsafe call of a type that could not be resolved                 @typescript-eslint/no-unsafe-call
+  214:5   error  Unsafe call of a type that could not be resolved                 @typescript-eslint/no-unsafe-call
+  214:30  error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  221:3   error  Unsafe call of a type that could not be resolved                 @typescript-eslint/no-unsafe-call
+  221:35  error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  229:9   error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  232:9   error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  232:18  error  Unsafe call of a type that could not be resolved                 @typescript-eslint/no-unsafe-call
+  243:5   error  Unsafe call of a type that could not be resolved                 @typescript-eslint/no-unsafe-call
+  243:30  error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  257:9   error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  265:5   error  Unsafe return of a value of type error                           @typescript-eslint/no-unsafe-return
+  265:12  error  Unsafe call of a type that could not be resolved                 @typescript-eslint/no-unsafe-call
+  273:5   error  Unsafe call of a type that could not be resolved                 @typescript-eslint/no-unsafe-call
+  273:30  error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  286:9   error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  292:9   error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  292:18  error  Unsafe call of a type that could not be resolved                 @typescript-eslint/no-unsafe-call
+  295:3   error  Unsafe call of a type that could not be resolved                 @typescript-eslint/no-unsafe-call
+  295:28  error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  304:9   error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+  311:5   error  Unsafe return of a value of type error                           @typescript-eslint/no-unsafe-return
+  311:12  error  Unsafe call of a type that could not be resolved                 @typescript-eslint/no-unsafe-call
+  317:5   error  Unsafe call of a type that could not be resolved                 @typescript-eslint/no-unsafe-call
+  317:30  error  Unsafe assignment of an error typed value                        @typescript-eslint/no-unsafe-assignment
+
+✖ 233 problems (233 errors, 0 warnings)
+
+$ npm run typecheck
+tests/unit/src/comments/comment-focus.interact.browser.test.ts(2,42): error TS2307: Cannot find module '../../../../src/comments/comment-focus.interact.ts' or its corresponding type declarations.
+tests/unit/src/comments/index.browser.test.ts(1296,27): error TS2339: Property 'captureFocus' does not exist on type 'CommentsController'.
+tests/unit/src/comments/index.browser.test.ts(1303,13): error TS2339: Property 'restoreFocus' does not exist on type 'CommentsController'.
+tests/unit/src/comments/mdmark-comment-list-focus.interact.browser.test.ts(2,46): error TS2307: Cannot find module '../../../../src/comments/mdmark-comment-list-focus.interact.ts' or its corresponding type declarations.
+tests/unit/src/diagram/diagram-focus.interact.browser.test.ts(2,42): error TS2307: Cannot find module '../../../../src/diagram/diagram-focus.interact.ts' or its corresponding type declarations.
+tests/unit/src/map/flow-view.browser.test.ts(55,26): error TS2339: Property 'locate' does not exist on type 'MapFlowHandle'.
+tests/unit/src/map/index.browser.test.ts(857,18): error TS2353: Object literal may only specify known properties, and 'onLocate' does not exist in type 'MapHooks'.
+tests/unit/src/map/mdmark-map-focus.interact.browser.test.ts(2,38): error TS2307: Cannot find module '../../../../src/map/mdmark-map-focus.interact.ts' or its corresponding type declarations.
+tests/unit/src/shared/focus-target.interact.browser.test.ts(2,49): error TS2307: Cannot find module '../../../../src/shared/focus-target.interact.ts' or its corresponding type declarations.
+tests/unit/src/shared/focus-target.logic.test.ts(2,46): error TS2307: Cannot find module '../../../../src/shared/focus-target.logic.ts' or its corresponding type declarations.
+tests/unit/src/table/mdmark-table-press.interact.browser.test.ts(2,40): error TS2307: Cannot find module '../../../../src/table/mdmark-table-press.interact.ts' or its corresponding type declarations.
+tests/unit/src/table/mdmark-table.interact.browser.test.ts(1619,28): error TS2339: Property 'editedCellIn' does not exist on type 'typeof import("/tmp/mdmark-1111/red/src/table/mdmark-table.interact")'.
+tests/unit/src/table/mdmark-table.interact.browser.test.ts(1636,28): error TS2339: Property 'resumeCellEdit' does not exist on type 'typeof import("/tmp/mdmark-1111/red/src/table/mdmark-table.interact")'.
+tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts(3,39): error TS2307: Cannot find module '../../../../src/views/mdmark-view-focus.interact.ts' or its corresponding type declarations.
+$ npm --prefix vscode run typecheck

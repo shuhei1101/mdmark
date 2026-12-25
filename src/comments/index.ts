@@ -1,5 +1,6 @@
 import { updateStickyHeights } from "../shared/sticky-heights.interact.ts";
 import {
+  COMMENT_BLOCKS,
   COMMENT_EXCLUDED,
   commentText,
   draftFromRange,
@@ -16,6 +17,12 @@ import {
   renderCommentOrphans,
   renderSelectionActions,
 } from "./comment.part.ts";
+import {
+  type CommentFocusRecord,
+  captureCommentFocus,
+  focusBlock,
+  restoreCommentFocus,
+} from "./comment-focus.interact.ts";
 import { attachMarginMarkers } from "./margin.ts";
 import { attachOutsidePress } from "./outside-press.ts";
 import {
@@ -41,6 +48,10 @@ export type CommentsController = {
   reload: () => Promise<void>;
   /** その `id` のコメントのマーカーへ移って強調する */
   focus: (id: string) => void;
+  /** マーカー・吹き出し・入力欄・ボタンのフォーカスの場所を記録する。`detach` より先に呼ぶ */
+  captureFocus: () => CommentFocusRecord | undefined;
+  /** 記録に対応するマーカーかブロックへフォーカスを戻す */
+  restoreFocus: (record: CommentFocusRecord) => void;
 };
 
 /** コメントの部品のモジュール（`dist/comments.js`）が export する関数 */
@@ -69,9 +80,6 @@ export type CommentQuoteHandler = (
 export type SelectionActionHandler = (
   detail: Omit<MdmarkCommentDraft, "body"> & { id: string },
 ) => void;
-
-/** 選んだ文字の始まりと終わりが同じ 1 つに入っていればボタンを出すブロック */
-const COMMENT_BLOCKS = "p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote";
 
 /** 入力欄を開いている間の選んだ文字に適用する Custom Highlight の名前（CSS の `::highlight()` と統一する） */
 const PENDING_HIGHLIGHT = "mdmark-comment-pending";
@@ -144,12 +152,6 @@ type OpenPopover = {
   returnFocus: () => void;
   /** 入力欄の保存を待っているか */
   saving: boolean;
-};
-
-/** 要素をフォーカスできるようにして、スクロールせずにフォーカスを移す */
-const focusBlock = (block: HTMLElement | null | undefined): void => {
-  block?.setAttribute("tabindex", "-1");
-  block?.focus({ preventScroll: true });
 };
 
 /** 今の選びの範囲と、その範囲にコメントを付けられるブロック。選びが無い・空・付けられないときは無い */
@@ -253,6 +255,8 @@ type SelectionActionRow = {
   setHidden: (hidden: boolean) => void;
   /** 並びの中のボタンにフォーカスがあるか */
   focused: () => boolean;
+  /** 並びのボタン */
+  buttons: () => HTMLElement[];
   /** 並びをコメントのボタンの直後に配置する（Tab の順をボタンの直後にする） */
   insertAfter: (button: HTMLElement) => void;
   /** 並びをコメントのボタンの右か下に配置する */
@@ -270,6 +274,7 @@ type SelectionActionRow = {
 const NO_SELECTION_ACTION_ROW: SelectionActionRow = {
   setHidden: () => {},
   focused: () => false,
+  buttons: () => [],
   insertAfter: () => {},
   place: () => {},
   listen: () => {},
@@ -337,6 +342,7 @@ const createSelectionActionRow = (
       row.hidden = hidden;
     },
     focused: () => row.contains(document.activeElement),
+    buttons: () => [...row.querySelectorAll<HTMLElement>("button")],
     insertAfter: (button) => {
       button.after(row);
     },
@@ -1086,6 +1092,22 @@ export const attachComments = async ({
     }
   };
 
+  /** マーカー・開いている入力欄か吹き出し・ボタンのフォーカスの場所を記録する */
+  const captureFocus = (): CommentFocusRecord | undefined =>
+    captureCommentFocus({
+      marked,
+      popover: open && {
+        element: open.element,
+        ...(open.kind === "bubble" ? { mark: open.returnTo } : {}),
+      },
+      controls: [addButton, ...actionRow.buttons()],
+      quoted: pending,
+    });
+  /** 記録に対応する、今のマーカーかブロックへフォーカスを戻す */
+  const restoreFocus = (record: CommentFocusRecord): void => {
+    restoreCommentFocus({ root, marked, record });
+  };
+
   /** 受け取りを解除し、配置した要素とマーカーを取り除く */
   const detach = (): void => {
     if (destroyed) {
@@ -1117,5 +1139,5 @@ export const attachComments = async ({
 
   // 付け終える前に選んだ文字にも、selectionchange を待たずにボタンを出す
   syncButton();
-  return { detach, reload, focus };
+  return { detach, reload, focus, captureFocus, restoreFocus };
 };

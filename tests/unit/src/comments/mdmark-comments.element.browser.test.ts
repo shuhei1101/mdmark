@@ -606,3 +606,131 @@ test("test_attach_now_when_selection_action_icon_missing", async () => {
   expect(button?.querySelector("svg")).toBeNull();
   vi.restoreAllMocks();
 });
+
+/** 読み込みを終えるまで待つ選んだ箇所のアイコン（配布物にまとめていない名前） */
+const WAITING_ACTION = { id: "ask", label: "AI に質問", icon: "sailboat" };
+
+/** 選んだ箇所のアイコンの読み込みを、返却した関数を呼ぶまで終わらせない */
+const holdIcons = (): (() => void) => {
+  const waiting: Array<() => void> = [];
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(window, "fetch").mockImplementation(
+    () =>
+      new Promise((...[, reject]) => {
+        waiting.push(() => {
+          reject(new TypeError("Failed to fetch"));
+        });
+      }),
+  );
+  return () => {
+    for (const finish of waiting.splice(0)) {
+      finish();
+    }
+  };
+};
+
+/** `導入の手順` と `整える` に付いた 2 件のコメント */
+const twoComments = () => [
+  comment(),
+  { id: "c-2", quote: "整える", prefix: "を", suffix: "。", body: "確認" },
+];
+
+/** コメントのマーカー */
+const marksIn = (element: HTMLElement): HTMLElement[] => [
+  ...element.querySelectorAll<HTMLElement>("mark.mdmark-comment-mark"),
+];
+
+/** 付け直しを終えて、マーカーが `count` 個になるまで待つ */
+const waitMarks = async ({
+  element,
+  count,
+}: {
+  element: HTMLElement;
+  count: number;
+}): Promise<void> => {
+  await vi.waitFor(() => {
+    expect(marksIn(element)).toHaveLength(count);
+  });
+  await flush();
+};
+
+/** 要素の外に配置した、フォーカスを持つボタン */
+const focusOutside = (): HTMLButtonElement => {
+  const button = document.createElement("button");
+  document.body.append(button);
+  elements.push(button);
+  button.focus();
+  return button;
+};
+
+// 付け直しの後に、対応するマーカーへフォーカスを戻す（正常系）
+test("test_attach_now_when_focused", async () => {
+  // 準備
+  await loadElement();
+  const element = createComments();
+  element.comments = twoComments();
+  await waitMarks({ element, count: 2 });
+  const [first] = marksIn(element);
+  first?.focus();
+  // 実行
+  element.comments = twoComments();
+  await flush();
+  await waitMarks({ element, count: 2 });
+  // 検証
+  expect(first?.isConnected).toBe(false);
+  expect(document.activeElement).toBe(marksIn(element)[0]);
+  // 実行: 読み込みを終える前に、続けて 2 回代入する
+  const release = holdIcons();
+  element.selectionActions = [WAITING_ACTION];
+  element.comments = twoComments();
+  await flush();
+  expect(marksIn(element)).toHaveLength(0);
+  element.comments = twoComments();
+  await flush();
+  release();
+  await waitMarks({ element, count: 2 });
+  // 検証
+  expect(document.activeElement).toBe(marksIn(element)[0]);
+  // 実行: フォーカスを持つマーカーのコメントを除く
+  element.selectionActions = undefined;
+  element.comments = twoComments().slice(1);
+  await flush();
+  await waitMarks({ element, count: 1 });
+  // 検証
+  expect(document.activeElement).toBe(marksIn(element)[0]);
+  vi.restoreAllMocks();
+});
+
+// 待つ間に別の要素へ移した後は、前の記録を次の代入で使用しない（正常系）
+test("test_attach_now_when_focus_left", async () => {
+  // 準備
+  await loadElement();
+  for (const isReassigned of [false, true]) {
+    const element = createComments();
+    element.comments = twoComments();
+    await waitMarks({ element, count: 2 });
+    marksIn(element)[0]?.focus();
+    const release = holdIcons();
+    element.selectionActions = [WAITING_ACTION];
+    await flush();
+    const outside = focusOutside();
+    if (isReassigned) {
+      element.comments = twoComments();
+      await flush();
+    } else {
+      release();
+      await waitMarks({ element, count: 2 });
+      expect(document.activeElement).toBe(outside);
+    }
+    outside.blur();
+    // 実行
+    element.comments = twoComments();
+    await flush();
+    release();
+    await waitMarks({ element, count: 2 });
+    // 検証
+    expect(document.activeElement).toBe(document.body);
+    vi.restoreAllMocks();
+    element.remove();
+  }
+});

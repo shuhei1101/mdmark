@@ -289,7 +289,7 @@ files:
     visibility: public
     category: 使用方法
     description: アプリの画面にビュー・コメント・グラフ・map の図などのカスタム要素を配置し、プロパティでデータを指定して描き、操作をイベントで受け取る手順を説明し、アプリの画面のデータを mdmark の部品で表示するときに参照する。
-    tags: [topic:部品, topic:ビュー, topic:コメント, topic:グラフ, topic:map, topic:api, topic:イベント, topic:カスタマイズ, topic:ガイド, topic:ボタン, action:選択, topic:高さ, topic:スクロール]
+    tags: [topic:部品, topic:ビュー, topic:コメント, topic:グラフ, topic:map, topic:api, topic:イベント, topic:カスタマイズ, topic:ガイド, topic:ボタン, action:選択, topic:高さ, topic:スクロール, topic:フォーカス]
   - path: カスタマイズ/印刷する.mark.md
     id: guide-customize-print
     name: 印刷する

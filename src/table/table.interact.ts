@@ -1,6 +1,7 @@
 import type { TablePinMode } from "../config.ts";
 import type { MdmarkColumnsChange } from "../mount.ts";
 import { COPIED_NOTICE_MS, copyText } from "../shared/clipboard.interact.ts";
+import { nearestKeys } from "../shared/focus-target.logic.ts";
 import { iconSvg } from "../shared/icons.part.ts";
 import {
   joinLayoutSteps,
@@ -14,7 +15,6 @@ import { watchResize } from "../shared/resize-watch.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
 import { cellValue, visibleText } from "../shared/text.interact.ts";
 import type { MdmarkTableRowProcessing } from "./mdmark-table.logic.ts";
-import { nearestKeys } from "./mdmark-table-focus.logic.ts";
 import {
   bottomHeadCells,
   columnWidthLimit,

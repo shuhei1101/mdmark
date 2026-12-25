@@ -256,14 +256,15 @@ classes:
         type: MdmarkCommentListRenderBody | undefined
         access: public
         description: 行の本文の代わりに描く中身を返却する関数。代入すると `scheduleRender` を呼ぶ
-      - name: renderedRemoved
-        type: Set<string>
-        access: private
-        description: 前の描画で元に戻す行にした `id`。フォーカスを「元に戻す」・削除のボタンへ移すかの判定に使用する
       - name: quoteLines
         type: number | undefined
         access: public
         description: 箇所へ移るボタンの中の選んだ文字を出す最大の行数。代入すると `scheduleRender` を呼ぶ
+      - name: startsEditing
+        type: boolean
+        access: private
+        default: 'false'
+        description: 修正のボタンで修正を始めた描画か。`textarea` へフォーカスを移したら `false` に戻す
     methods:
       - name: connectedCallback
         title: ページに入った
@@ -318,10 +319,10 @@ classes:
         process: |-
           1. `pending` を `false` にし、要素がページに無いか `comments` が `undefined` なら何もしない
           2. `checkCommentList` が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
-          3. 今フォーカスを持つ要素の `data-id`・`data-action`・`data-select-all`・`data-restore` とその種類と、フォーカスを持つ行の `id` を記録する
+          3. `captureCommentListFocus` でフォーカスの場所を記録する
           4. `body` を `savedBodies` にあればその値で上書きし、`createdAt` を `Intl.DateTimeFormat`（`dateStyle: "short"`・`timeStyle: "short"`）で書式にした `createdAtText` を加え、`renderCommentList({ comments, selected, actions, editing, emptyText, id, unanchoredTitle, removed, leadSlots, bodySlots, footerSlots, quoteLines })` を `div.mdmark` に入れる。`leadSlots`・`bodySlots`・`footerSlots` は `renderRowLead`・`renderBody`・`renderRowFooter` を持つときに `true`。`editing` の行が `removed` に入ったら `editing` を除く。`id` は要素ごとの通し番号の `mdmark-comment-list-{番号}`
-          5. `data-indeterminate` のチェックボックスを `indeterminate` にし、記録したフォーカスを同じ `data-*` の要素へ戻す。`editing` があれば `textarea` へフォーカスを移す。記録した行が前の描画で元に戻す行でなく今は元に戻す行なら、その行の「元に戻す」へ、前の描画で元に戻す行で今は戻った行なら、その行の削除のボタンへフォーカスを移す
-          6. `fillSlots` を呼び、描いた `removed` を `renderedRemoved` に記録する
+          5. `data-indeterminate` のチェックボックスを `indeterminate` にし、`fillSlots` を呼ぶ
+          6. 修正のボタンで修正を始めた描画では `textarea` へフォーカスを移し、それ以外は、記録があれば `restoreCommentListFocus` を呼ぶ
         unit_tests:
           - name: test_render_now
             case: 正常
@@ -359,9 +360,17 @@ classes:
             condition: IF-834-1 の正常系（場所と切った引用）の指定を代入し、続けて `location` を除いた `comments` と `quoteLines` に `undefined` を代入する
             mock: なし（ブラウザ）
             expected: 1 回目は `div.mdmark-comment-list` が `has-quote-lines` を持ち、`c-1` の選んだ文字の高さが 2 行分で `textContent` が全文。`c-1`・`c-2`・`c-4` は `span.mdmark-comment-list-location` を持ち、`c-3` は持たない。2 回目はどの行も `span.mdmark-comment-list-location` を持たず、`has-quote-lines` が無い
+          - name: test_render_now_when_focused
+            case: 正常
+            summary: 無くなった行の次の行へフォーカスを戻し、要素の外のフォーカスは修正中でも移さない
+            condition: (a) `c-1` の削除のボタンにフォーカスし、`c-1` を除いた `comments` を代入する。(b) `c-2` を修正中にして要素の外のボタンへ移し、`removed` を代入する
+            mock: なし（ブラウザ）
+            expected: (a) は次の行の削除のボタン、(b) は外のボタンがフォーカスを持ち、`c-2` の `textarea` が残る
         callees:
           - MOD-834-1#functions[renderCommentList]
           - MOD-472-310#functions[renderNotice]
+          - MOD-1111-6#functions[captureCommentListFocus]
+          - MOD-1111-6#functions[restoreCommentListFocus]
         refs:
           - to: IF-834-1
             item: constraints[描くとき]
@@ -375,6 +384,10 @@ classes:
             item: exceptions
             type: requires
             when: メソッド `renderNow` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の例外の条件とメッセージに合うかを確認する。
+          - to: IF-834-1
+            item: constraints[描き直しの後のフォーカス]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『コメントの一覧をカスタム要素で描く』の制約「描き直しの後のフォーカス」を守っているかを確認する。
       - name: handleClick
         title: 押下を処理する
         kind: メソッド
@@ -633,3 +646,4 @@ tags:
   - name: topic:api
   - name: topic:イベント
   - name: action:描画
+  - name: topic:フォーカス

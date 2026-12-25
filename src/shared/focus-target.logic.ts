@@ -1,4 +1,4 @@
-/** セルの中のフォーカスできる要素の情報 */
+/** 範囲の中のフォーカスできる要素の情報 */
 export type FocusItem = {
   /** 小文字のタグ名 */
   tag: string;
@@ -50,7 +50,7 @@ const sameItemIndex = ({
   return matches.length === 1 ? matches[0] : matches[order];
 };
 
-/** 前のセルの要素の並びと今のセルの要素の並びから、フォーカスを戻す要素の位置を決める。対応する要素が無ければ `undefined` */
+/** 前の範囲の要素の並びと今の範囲の要素の並びから、フォーカスを戻す要素の位置を決める。対応する要素が無ければ `undefined` */
 export const matchingItemIndex = ({
   before,
   index,
@@ -75,7 +75,7 @@ export const matchingItemIndex = ({
   if (before.length !== after.length || candidate?.tag !== item.tag) {
     return undefined;
   }
-  // 前のセルの別の順番にある要素は、別の操作の要素とみなす
+  // 前の範囲の別の順番にある要素は、別の操作の要素とみなす
   const isOther =
     candidate.name !== "" &&
     before.some(

@@ -1,0 +1,172 @@
+visibility: internal
+title: ライブラリ本体 / 記法の共通 / focus-target.interact.ts
+lead: カスタム要素が中身を描き直す前後に、フォーカスを持つ要素の取得・対応する要素の特定・フォーカスの移動を受け持ち、部品の種類によらない判定と移動の方法を変える際に参照する。
+data_models:
+  - name: FocusableElement
+    title: フォーカスを受ける要素
+    container: src/shared/focus-target.interact.ts
+    usecase: 共通
+    role: 値
+    summary: '`HTMLElement` か `SVGElement`。グラフの項目と map の線は SVG の要素がフォーカスを受ける'
+  - name: FocusContent
+    title: 範囲の中のフォーカスの場所
+    container: src/shared/focus-target.interact.ts
+    usecase: 共通
+    role: 値
+    summary: 利用側が描いた範囲（表のセル・ビューのカード・コメントの一覧のスロット）の中で、フォーカスを持つ要素の場所
+    properties:
+      - name: element
+        type: HTMLElement
+        description: フォーカスを持つ要素
+      - name: items
+        type: FocusItem[]
+        description: 範囲の中のフォーカスできる要素の並び
+      - name: index
+        type: number
+        description: '`items` のうち `element` の位置'
+functions:
+  - name: focusedElementIn
+    title: 範囲の中でフォーカスを持つ要素を返却する
+    container: src/shared/focus-target.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`document.activeElement` が範囲の中にあれば返却する'
+    args:
+      - name: root
+        type: Element
+        required: true
+        description: 範囲の要素
+    returns:
+      type: FocusableElement | undefined
+      description: 範囲の外の要素か、範囲そのものがフォーカスを持つ場合は `undefined`
+    unit_tests:
+      - name: test_focused_element_in
+        case: 正常
+        summary: 範囲の中の HTML と SVG の要素のみを返却する
+        condition: 範囲の中のボタン・`tabindex="0"` の `circle`・範囲の外のボタンの順にフォーカスを移して呼ぶ
+        mock: なし（ブラウザ）
+        expected: 順に、ボタン・`circle`・`undefined`
+  - name: isFocusLost
+    title: フォーカスを持つ要素が無いかを返却する
+    container: src/shared/focus-target.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`document.activeElement` が `body` か `null` なら `true` にする'
+    description: 非同期で描く要素が、待つ間に利用者が別の要素へフォーカスを移したかの判定に使用する。フォーカスを持つ要素をページから取り除くと、`document.activeElement` は `body` になる
+    returns:
+      type: boolean
+      description: どの要素もフォーカスを持たないか
+    unit_tests:
+      - name: test_is_focus_lost
+        case: 正常
+        summary: フォーカスを持つ要素を取り除いた後のみ true にする
+        condition: ボタンにフォーカスを移して呼び、ボタンを取り除いてもう一度呼ぶ
+        mock: なし（ブラウザ）
+        expected: 1 回目は `false`、2 回目は `true`
+  - name: captureContent
+    title: 範囲の中のフォーカスの場所を記録する
+    container: src/shared/focus-target.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 範囲の中のフォーカスできる要素のタグ名と名前の並びと、フォーカスを持つ要素の位置を記録する
+    args:
+      - name: params
+        type: '{ area: HTMLElement; element: HTMLElement }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.area
+        type: HTMLElement
+        required: true
+        description: 範囲の要素
+      - name: params.element
+        type: HTMLElement
+        required: true
+        description: 範囲の中でフォーカスを持つ要素
+    returns:
+      type: FocusContent
+      description: 記録
+    process: |-
+      1. `a[href]`・`button`・`input`・`select`・`textarea`・`summary`・`[contenteditable]`・`[tabindex]` のうち、`:disabled` でなく `tabIndex` が 0 以上の要素を並べる（編集できる要素は、`tabindex` 属性が無ければ `tabIndex` によらず含む）
+      2. 名前は、`aria-labelledby` が指す要素の文字、`aria-label`、中の文字と `img` の `alt`、`title` の順に、前後の空白を除いて空でない最初の値にする
+    unit_tests:
+      - name: test_capture_content
+        case: 正常
+        summary: フォーカスできる要素のみを、名前の決まりの順で記録する
+        condition: '`aria-label` が `編集` のボタン・`disabled` のボタン・`alt` が `削除` の `img` のみのボタン・`title` が `開く` のリンクを持つ範囲で、3 つ目のボタンを指定して呼ぶ'
+        mock: なし（ブラウザ）
+        expected: '`items` が `button` の `編集`・`button` の `削除`・`a` の `開く`、`index` が `1`'
+    refs:
+      - to: IF-793-1
+        item: constraints[セルの中の対応する要素]
+        type: requires
+        when: 関数 `captureContent` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「セルの中の対応する要素」の、フォーカスできる要素と名前の決まりを守っているかを確認する。
+  - name: contentIn
+    title: 範囲の中の対応する要素を返却する
+    container: src/shared/focus-target.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 記録した要素が範囲の中にあればその要素を、無ければ `matchingItemIndex` の位置の要素を返却する
+    args:
+      - name: params
+        type: '{ area: HTMLElement | undefined; content: FocusContent }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.area
+        type: HTMLElement | undefined
+        required: true
+        description: 描き直した後の範囲。無ければ `undefined`
+      - name: params.content
+        type: FocusContent
+        required: true
+        description: '`captureContent` の返却値'
+    returns:
+      type: HTMLElement | undefined
+      description: 対応する要素。無ければ `undefined`
+    unit_tests:
+      - name: test_content_in
+        case: 正常
+        summary: 同じ要素、対応する要素の順に返却し、無ければ undefined にする
+        condition: '`着手`・`削除` のボタンの `着手` の記録で、範囲が (a) 同じ要素の文字を変えて入れた範囲、(b) `削除`・`着手` の新規のボタン、(c) `削除` のみ、(d) `undefined`'
+        mock: なし（ブラウザ）
+        expected: (a) 記録した要素、(b) 2 つ目のボタン、(c) と (d) は `undefined`
+    callees:
+      - MOD-1107-1#functions[matchingItemIndex]
+  - name: focusFirst
+    title: 移せる最初の候補へフォーカスを移す
+    container: src/shared/focus-target.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '候補の順に `focus({ preventScroll: true })` を呼び、フォーカスを持った最初の要素を返却する'
+    description: 隠れている要素と `disabled` の要素はフォーカスを受けないため、次の候補へ進む。表示しているかの判定は行わない。`focus` の前に `getBoundingClientRect` を呼び、レイアウトを計算させる（WebKit は、挿入した直後の入力欄へ計算の前にフォーカスを移すと、`preventScroll` でも次の描画でその要素までスクロールする）
+    args:
+      - name: targets
+        type: Iterable<FocusableElement | null | undefined>
+        required: true
+        description: 候補の並び。`null`・`undefined` は飛ばす
+    returns:
+      type: FocusableElement | undefined
+      description: フォーカスを持った要素。どの候補も受けなければ `undefined`
+    side_effects: フォーカスを移す。スクロールの位置は変えない
+    unit_tests:
+      - name: test_focus_first
+        case: 正常
+        summary: 受けない候補を飛ばし、スクロールせずに最初の候補へ移す
+        condition: '`undefined`・`display: none` のボタン・`disabled` のボタン・画面の外のボタン・画面の中のボタンを順に指定する。別の回で始めの 3 つのみを指定する'
+        mock: なし（ブラウザ）
+        expected: 1 回目は画面の外のボタンがフォーカスを持って返却され、`scrollY` が変わらない。2 回目は `undefined`
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `captureContent`・`contentIn` | フォーカスできる・対応する・名前・focusable・accessible | `mdmark-table-focus.interact.ts` の内部の関数（`contentsOf`・`itemOf`・`nameOf`・`isTabbable`） | 既存を使用する。内部の関数をこのファイルへ移し、表・ビュー・コメントの一覧で使用する |
+    | `focusedElementIn` | フォーカスを持つ・activeElement | `focusTargetIn`（`mdmark-table.interact.ts`）・`focusedTarget`・`focusedRow`（`mdmark-comment-list.element.ts`） | 別に新規作成する。`focusTargetIn` は、表の `focusout` の途中の移る先の記録を参照する。コメントの一覧の 2 つは、この関数で置き換える |
+    | `isFocusLost` | フォーカス・無い・body | なし | 新規作成する |
+    | `focusFirst` | フォーカスを移す・候補・preventScroll | `focusBlock`（`comments/index.ts`）・`focusTableScroller`（`table.interact.ts`） | 別に新規作成する。候補は 1 つの要素に `tabindex` を付けて移し、受けない要素を飛ばして次へ進まない |
+tags:
+  - name: topic:フォーカス
+    main: true
+  - name: topic:dom
+  - name: action:操作
+id: MOD-1111-1
+test_files:
+  - tests/unit/src/shared/focus-target.interact.browser.test.ts

@@ -2,9 +2,16 @@ import { resolveConfig } from "../config.ts";
 import { attachMermaid } from "../mermaid.ts";
 import { loadPartModule } from "../part-modules.ts";
 import { collectWarnings, render } from "../render/index.ts";
+import { isFocusLost } from "../shared/focus-target.interact.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
+import type { LocateMapItem } from "./flow-view.ts";
 import type { MapHooks } from "./index.ts";
+import {
+  captureMapFocus,
+  type MapFocusRecord,
+  restoreMapFocus,
+} from "./mdmark-map-focus.interact.ts";
 import { mapKindOf } from "./structure.ts";
 
 /** ノードの押下のイベントの値 */
@@ -187,6 +194,8 @@ export class MdmarkMapElement extends BaseElement {
   #detach: (() => void) | undefined;
   /** 描画の番号。部品のモジュールを待つ間に次の描画が始まったら、前の描画をやめる */
   #renders = 0;
+  /** mermaid の図を描き終えるのを待つ間に保つ、フォーカスの記録 */
+  #focusRecord: MapFocusRecord | undefined;
 
   /** Mermaid */
   get source(): string | undefined {
@@ -235,6 +244,7 @@ export class MdmarkMapElement extends BaseElement {
     this.#renders += 1;
     this.#detach?.();
     this.#detach = undefined;
+    this.#focusRecord = undefined;
   }
 
   /** 描画を次のマイクロタスクに 1 回だけ予約する */
@@ -274,14 +284,36 @@ export class MdmarkMapElement extends BaseElement {
     if (!module || !this.#isCurrentRender(renderId)) {
       return;
     }
+    this.#captureFocus();
     this.#detach?.();
     const root = this.#container(render({ markdown }));
     this.replaceChildren(root);
+    let locate: LocateMapItem | undefined;
     this.#detach = module.attachMap({
       root,
       config: resolveConfig({}),
-      hooks: this.#mapHooks(),
+      hooks: this.#mapHooks((locateItem) => {
+        locate = locateItem;
+      }),
     });
+    this.#restoreFocus(locate);
+  }
+
+  /** 描き直す直前のフォーカスの場所を記録する。前の描画を終える前で、どの要素もフォーカスを持たなければ、前の記録を保つ */
+  #captureFocus(): void {
+    const record = captureMapFocus(this);
+    if (record || !isFocusLost()) {
+      this.#focusRecord = record;
+    }
+  }
+
+  /** 待つ間に別の要素へ移っていなければ、記録に対応する要素へフォーカスを戻し、記録を消す */
+  #restoreFocus(locate?: LocateMapItem): void {
+    const record = this.#focusRecord;
+    this.#focusRecord = undefined;
+    if (record && isFocusLost()) {
+      restoreMapFocus({ root: this, record, locate });
+    }
   }
 
   /** 高さいっぱいの図は attachDiagrams が一番近い mdmark-map の要素の `data-fill` で決める（通知ブロックにするときは付けない） */
@@ -311,6 +343,7 @@ export class MdmarkMapElement extends BaseElement {
     } catch {
       this.#detach?.();
       this.#detach = undefined;
+      this.#focusRecord = undefined;
       this.replaceChildren(
         this.#container(renderNotice({ name: "map", source: "part" })),
       );
@@ -318,9 +351,10 @@ export class MdmarkMapElement extends BaseElement {
     }
   }
 
-  /** `attachMap` に指定する変更前・Raw・ホイールの指定と、ノードの押下の送信 */
-  #mapHooks(): MapHooks {
+  /** `attachMap` に指定する変更前・Raw・ホイールの指定と、ノードの押下の送信と、ノードの場所を返却する関数の受け取り */
+  #mapHooks(onLocate: MapHooks["onLocate"]): MapHooks {
     return {
+      onLocate,
       before: this.#options?.before,
       raw: this.#options?.raw,
       wheelZoom: this.#options?.wheelZoom,
@@ -344,6 +378,7 @@ export class MdmarkMapElement extends BaseElement {
     source: string;
     renderId: number;
   }): void {
+    this.#captureFocus();
     this.#detach?.();
     const config = resolveConfig({});
     const root = this.#container(render({ markdown: fencedMermaid(source) }));
@@ -359,6 +394,11 @@ export class MdmarkMapElement extends BaseElement {
       placement: config.tooltips.diagramPlacement,
     });
     this.#detach = attached.detach;
+    void attached.ready.finally(() => {
+      if (this.#isCurrentRender(renderId)) {
+        this.#restoreFocus();
+      }
+    });
   }
 
   /** 指定を確認して map の範囲の Markdown を返却する。誤りがあれば通知ブロックにして `undefined` を返却する */
@@ -388,6 +428,7 @@ export class MdmarkMapElement extends BaseElement {
   #showNotice(issue: MapIssue): void {
     this.#detach?.();
     this.#detach = undefined;
+    this.#focusRecord = undefined;
     this.replaceChildren(
       this.#container(
         renderNotice({

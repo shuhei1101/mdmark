@@ -11,6 +11,10 @@ import {
   readDefinition,
 } from "./definition.ts";
 import { attachDiagrams } from "./diagram.interact.ts";
+import {
+  captureDiagramFocus,
+  restoreDiagramFocus,
+} from "./diagram-focus.interact.ts";
 import { attachParams } from "./param.interact.ts";
 
 /** 値の変更のイベントの値 */
@@ -109,7 +113,7 @@ abstract class DiagramElement<Definition> extends BaseElement {
     });
   }
 
-  /** 定義を確認し、誤りがあれば通知ブロックを、無ければ図の枠と図の部品を描く */
+  /** 定義を確認し、誤りがあれば通知ブロックを、無ければ図の枠と図の部品を描いてフォーカスを戻す */
   renderNow(): void {
     this.#pending = false;
     if (!this.isConnected || this.#definition === undefined) {
@@ -136,7 +140,11 @@ abstract class DiagramElement<Definition> extends BaseElement {
     }
     const { definition } = result;
     if (definition !== undefined && this.isOwnDefinition(definition)) {
+      const focusRecord = captureDiagramFocus(this);
       this.#draw({ json, definition });
+      if (focusRecord) {
+        restoreDiagramFocus({ root: this, record: focusRecord });
+      }
     }
   }
 

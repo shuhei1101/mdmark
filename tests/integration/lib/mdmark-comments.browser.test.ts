@@ -9,6 +9,12 @@ import type {
   MdmarkSelectionActionDetail,
 } from "../../../src/index.ts";
 import { preloadParts } from "../part-modules.ts";
+import {
+  expectFocusAfter,
+  type FocusCase,
+  placeAfter,
+  selectIn,
+} from "./focus-check.ts";
 
 /** コメントのカスタム要素のプロパティ */
 type CommentsElement = HTMLElement & {
@@ -707,4 +713,148 @@ test("test_error_when_selection_actions_invalid", async () => {
     expect(visibleActions()).toHaveLength(1);
   });
   expect(visibleActions()[0]?.getAttribute("aria-label")).toBe("AI に質問");
+});
+
+/** 本文に出る順の 3 件のコメント */
+const focusComments = (...ids: string[]): MdmarkComment[] =>
+  [
+    { id: "c-1", quote: "導入", prefix: "", suffix: "の手順" },
+    { id: "c-2", quote: "手順", prefix: "導入の", suffix: "を整える" },
+    { id: "c-3", quote: "設定", prefix: "整える。", suffix: "を確認する" },
+  ]
+    .filter(({ id }) => ids.length === 0 || ids.includes(id))
+    .map((comment) => ({ ...comment, body: "コメント" }));
+
+/** マーカーを付け終えるまで待つ */
+const settleMarks = async (marks: () => HTMLElement[]): Promise<void> => {
+  await vi.waitFor(() => {
+    expect(marks()).toHaveLength(3);
+  });
+};
+
+// comments の代入の前後でマーカーのフォーカスを保ち、無くなれば次・前のマーカーへ移す（正常系（コメントを代入し直してもフォーカスを保つ））
+test("test_normal_when_focus_kept_on_comments_assigned_across_browsers", async () => {
+  // 準備
+  const element = await createComments();
+  element.innerHTML =
+    "<p>導入の手順を整える。設定を確認する。</p><button>アプリ</button>";
+  const outside = placeAfter(element);
+  element.editable = true;
+  element.removable = true;
+  element.comments = focusComments();
+  const marks = () => [
+    ...element.querySelectorAll<HTMLElement>("mark.mdmark-comment-mark"),
+  ];
+  await vi.waitFor(() => {
+    expect(marks()).toHaveLength(3);
+  });
+  /** 文字が `text` のマーカーを参照する */
+  const markOf = (text: string) => (): HTMLElement =>
+    must({
+      value: marks().find((candidate) => candidate.textContent === text),
+      what: `${text} のマーカー`,
+    });
+  const paragraph = must({
+    value: element.querySelector("p"),
+    what: "段落",
+  });
+  const check = (
+    focusCase: Omit<FocusCase, "assign" | "replaced"> & {
+      comments: MdmarkComment[];
+    },
+  ): Promise<void> => {
+    const { comments, ...rest } = focusCase;
+    return expectFocusAfter({
+      ...rest,
+      assign: () => {
+        element.comments = comments;
+      },
+      replaced: () => must({ value: marks()[0], what: "マーカー" }),
+    });
+  };
+  // 実行・検証: 同じ内容
+  await check({
+    label: "同じ内容",
+    from: markOf("手順"),
+    comments: focusComments(),
+    to: markOf("手順"),
+  });
+  expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
+  await userEvent.keyboard("{Enter}");
+  expect(bubble().textContent).toContain("手順");
+  // 実行・検証: 吹き出しの中の要素
+  for (const [label, open] of [
+    ["閉じるボタン", () => {}],
+    [
+      "編集欄",
+      () => {
+        clickIn({ root: bubble(), selector: '[data-action="edit"]' });
+      },
+    ],
+  ] as const) {
+    if (document.querySelector(".mdmark-comment-bubble") === null) {
+      markOf("手順")().click();
+    }
+    open();
+    const selector = label === "編集欄" ? "textarea" : ".mdmark-comment-close";
+    await check({
+      label,
+      from: selectIn(bubble())(selector),
+      comments: focusComments(),
+      to: markOf("手順"),
+    });
+    expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
+  }
+  // 実行・検証: 新規のコメントの入力欄
+  const plain = must({
+    value: [...paragraph.childNodes].find((node) =>
+      node.textContent?.includes("を整える"),
+    ),
+    what: "マーカーの無い文字",
+  });
+  const range = document.createRange();
+  range.selectNodeContents(plain);
+  window.getSelection()?.removeAllRanges();
+  window.getSelection()?.addRange(range);
+  document.dispatchEvent(new Event("selectionchange"));
+  await vi.waitFor(() => {
+    expect(visibleButton()).toBeDefined();
+  });
+  visibleButton()?.click();
+  await check({
+    label: "入力欄",
+    from: selectIn(document)(".mdmark-comment-form textarea"),
+    comments: focusComments(),
+    to: () => paragraph,
+  });
+  expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+  // 実行・検証: アプリの要素
+  for (const [label, button] of [
+    ["要素の中のボタン", element.querySelector("button")],
+    ["要素の後ろのボタン", outside],
+  ] as const) {
+    const target = () => must({ value: button, what: label });
+    await check({
+      label,
+      from: target,
+      comments: focusComments(),
+      to: target,
+    });
+    await settleMarks(marks);
+    expect(document.activeElement, label).toBe(target());
+  }
+  // 実行・検証: 無くなったコメント
+  await check({
+    label: "c-2 を除く",
+    from: markOf("手順"),
+    comments: focusComments("c-1", "c-3"),
+    to: markOf("設定"),
+  });
+  await check({
+    label: "c-3 を除く",
+    comments: focusComments("c-1"),
+    to: markOf("導入"),
+  });
+  await check({ label: "0 件", comments: [], to: () => paragraph });
+  expect(paragraph.getAttribute("tabindex")).toBe("-1");
 });

@@ -12,6 +12,12 @@ import type {
   MdmarkCommentsSelectDetail,
 } from "../../../src/index.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import {
+  expectFocusAfter,
+  type FocusCase,
+  placeAfter,
+  selectIn,
+} from "./focus-check.ts";
 
 /** コメントの一覧のカスタム要素のプロパティ */
 type CommentListElement = HTMLElement & {
@@ -1006,4 +1012,100 @@ test("test_error_when_data_invalid", async () => {
     });
     expect(element.querySelector(".mdmark-comment-list")).not.toBeNull();
   }
+});
+
+// comments の代入の前後で行の要素のフォーカスを保ち、行が無くなれば次・前の行の同じ種類の要素へ移す（正常系（コメントを代入し直してもフォーカスを保つ））
+test("test_normal_when_focus_kept_on_comments_assigned_across_browsers", async () => {
+  // 準備
+  const element = await placeList();
+  const outside = placeAfter(element);
+  await assign({
+    element,
+    spec: {
+      comments: comments(),
+      actions: actions(),
+      selected: ["c-1"],
+      renderRowFooter: () => {
+        const button = document.createElement("button");
+        button.textContent = "箇所を解除";
+        return button;
+      },
+    },
+  });
+  const at = selectIn(element);
+  const itemOf = ({ id, action }: { id: string; action: string }) =>
+    at(`button[data-item-action="${action}"][data-id="${id}"]`);
+  const check = (id: string) =>
+    at(`.mdmark-comment-list-items input[type=checkbox][data-id="${id}"]`);
+  const all = at("input[data-select-all]");
+  const list = at(".mdmark-comment-list");
+  const expectAfter = (
+    focusCase: Omit<FocusCase, "assign" | "replaced"> & { spec: object },
+  ): Promise<void> => {
+    const { spec, ...rest } = focusCase;
+    return expectFocusAfter({
+      ...rest,
+      assign: () => {
+        Object.assign(element, spec);
+      },
+      replaced: list,
+    });
+  };
+  const same = { comments: comments() };
+  // 実行・検証: 同じ内容
+  for (const [label, target] of Object.entries({
+    チェックボックス: check("c-2"),
+    中身: at('.mdmark-comment-list-main[data-id="c-2"]'),
+    修正: itemOf({ id: "c-2", action: "edit" }),
+    削除: itemOf({ id: "c-2", action: "delete" }),
+    箇所を解除: at('.mdmark-comment-list-footer[data-id="c-2"] button'),
+    すべて選択: all,
+    要素の外: () => outside,
+  })) {
+    await expectAfter({ label, from: target, spec: same, to: target });
+  }
+  // 実行・検証: チェックボックスの行が無くなる
+  await expectAfter({
+    label: "チェックボックスの c-2 を除く",
+    from: check("c-2"),
+    spec: { comments: comments().filter(({ id }) => id !== "c-2") },
+    to: check("c-3"),
+  });
+  // 実行・検証: 修正中の入力欄
+  await assign({ element, spec: same });
+  await vi.waitFor(() => {
+    itemOf({ id: "c-2", action: "edit" })();
+  });
+  itemOf({ id: "c-2", action: "edit" })().dispatchEvent(
+    new MouseEvent("click", { bubbles: true }),
+  );
+  await expectAfter({
+    label: "修正中の入力欄",
+    from: at("textarea"),
+    spec: same,
+    to: itemOf({ id: "c-2", action: "edit" }),
+  });
+  expect(element.querySelector("textarea")).toBeNull();
+  // 実行・検証: 押せなくなった操作のボタン
+  await expectAfter({
+    label: "選択が 0 件",
+    from: at('button[data-action="copy"]'),
+    spec: { selected: [] },
+    to: all,
+  });
+  // 実行・検証: 続けて削除する
+  let data = comments();
+  element.addEventListener("mdmark-comment-delete", ({ detail }) => {
+    data = data.filter(({ id }) => id !== detail.id);
+    element.comments = data;
+  });
+  const deleteOf = (id: string) => itemOf({ id, action: "delete" });
+  deleteOf("c-2")().focus();
+  for (const next of [deleteOf("c-3"), deleteOf("c-1"), list]) {
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(next());
+    });
+  }
+  expect(data).toEqual([]);
 });

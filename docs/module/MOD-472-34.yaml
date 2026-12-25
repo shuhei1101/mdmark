@@ -21,6 +21,7 @@ notes:
     ├── mermaid.part.ts            # 部品『mermaid の図』の renderMermaidDiagram
     ├── param.part.ts              # 操作できる部品
     ├── {部品}.part.stories.ts       # 部品設計の states ごとのストーリー（上の部品ごとに 1 つ）
+    ├── diagram-focus.interact.ts  # 図の枠・グラフの項目・スライダーのフォーカスの記録と復元（カスタム要素が使用する）
     ├── diagram-resize.interact.ts # 表示する枠の高さを変えるリサイズハンドルと高さの保持
     ├── diagram-tips.interact.ts   # 図のツールチップ
     ├── diagram.interact.ts        # 拡大・縮小・移動・全画面

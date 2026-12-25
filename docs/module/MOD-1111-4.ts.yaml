@@ -1,0 +1,161 @@
+visibility: internal
+title: ライブラリ本体 / ビューとコメント / mdmark-view-focus.interact.ts
+lead: '`<mdmark-view>` の描き直しの前にボードのカードと表形式の行のフォーカスの場所を記録し、後に対応する要素へ戻す処理を受け持ち、ビューの中のフォーカスの移動先を変える際に参照する。'
+data_models:
+  - name: ViewFocusPlace
+    title: ビューの中のフォーカスの場所
+    container: src/views/mdmark-view-focus.interact.ts
+    usecase: 部品をカスタム要素で描く
+    role: 値
+    summary: ビューの中でフォーカスを持つ要素の場所。`kind` で判別する union
+    description: '`card` は `{ kind, key, content? }`、`control` は `{ kind, selector }`、`table` は `{ kind }`'
+    properties:
+      - name: kind
+        type: '"card" | "control" | "table"'
+        description: '`control` はビューの切り替えのボタンとボード、`table` は表形式の表の中の要素（場所は `ViewFocusRecord` の `table` が持つ）'
+      - name: key
+        type: string
+        description: カードの項目のキー
+      - name: content
+        type: FocusContent | undefined
+        description: カードの中の要素がフォーカスを持つ場合の場所
+      - name: selector
+        type: string
+        description: 描き直した後に同じ役割の要素を探すセレクター
+  - name: ViewFocusRecord
+    title: ビューのフォーカスの記録
+    container: src/views/mdmark-view-focus.interact.ts
+    usecase: 部品をカスタム要素で描く
+    role: 値
+    summary: 描き直しの前に記録する、カードの並び・Tab の対象・表の記録・フォーカスの場所
+    properties:
+      - name: order
+        type: string[]
+        description: ボードのカードのキーの、左の列から順に、列の中は上からの並び
+      - name: stop
+        type: string | undefined
+        description: '`tabindex="0"` のカードのキー'
+      - name: table
+        type: TableFocusRecord | undefined
+        description: 表形式の表の `captureTableFocus` の返却値。表が無ければ `undefined`
+      - name: place
+        type: ViewFocusPlace | undefined
+        description: フォーカスの場所。要素の中の要素がフォーカスを持たなければ `undefined`
+functions:
+  - name: captureViewFocus
+    title: ビューの中のフォーカスの場所を記録する
+    container: src/views/mdmark-view-focus.interact.ts
+    kind: 関数
+    scope: internal
+    summary: カードの並びと Tab の対象と、フォーカスを持つ要素の場所を記録する
+    args:
+      - name: root
+        type: HTMLElement
+        required: true
+        description: カスタム要素
+    returns:
+      type: ViewFocusRecord
+      description: 記録
+    callees:
+      - MOD-1111-1#functions[focusedElementIn]
+      - MOD-1111-1#functions[captureContent]
+      - MOD-1107-2#functions[captureTableFocus]
+    unit_tests:
+      - name: test_capture_view_focus
+        case: 正常
+        summary: カード・カードの中のボタン・切り替えのボタン・表の行を見分けて記録する
+        condition: 2 列・3 件のボードで、2 枚目のカード・その中のボタン・表形式へ切り替えるボタンの順にフォーカスを移して呼び、表形式にして 2 行目へ移して呼ぶ。最後に要素の外のボタンへ移して呼ぶ
+        mock: なし（ブラウザ）
+        expected: '`order` が左の列から上から順。`place` が順に、`card` でキーのみ・`card` で `content` を持つ・`control`・`table`・`undefined`'
+    refs:
+      - to: IF-797-1
+        item: constraints[描き直しの後のフォーカス]
+        type: requires
+        when: 関数 `captureViewFocus` を変える際に、インターフェース定義『ビューをカスタム要素で描く』の制約「描き直しの後のフォーカス」の要素の分け方を守っているかを確認する。
+  - name: restoreViewFocus
+    title: ビューの対応する要素へフォーカスを戻す
+    container: src/views/mdmark-view-focus.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 記録に対応するカード・カードの中の要素・切り替えのボタン・表の行へフォーカスを移し、Tab の対象のカードを 1 つにする
+    description: 表示しているビュー・並べ替え・絞り込み・スクロールの位置を戻した後に呼ぶ
+    args:
+      - name: params
+        type: '{ root: HTMLElement; record: ViewFocusRecord }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
+        type: HTMLElement
+        required: true
+        description: 描き直した後のカスタム要素
+      - name: params.record
+        type: ViewFocusRecord
+        required: true
+        description: '`captureViewFocus` の返却値'
+    returns:
+      type: void
+      description: '-'
+    side_effects: カードと表の行の `tabindex` を書き換え、フォーカスを移す。`mdmark-item-click` を送信しない
+    process: |-
+      1. `table` の記録と今の表があれば、`restoreTableFocus` を呼ぶ（表の中の要素がフォーカスを持たない場合も、Tab の対象の行を戻す）
+      2. `stop` と同じキーのカード、無ければ先頭のカードのみを `tabindex="0"` にする
+      3. `place` が無いか、`table` で、手順 1 で表の中の要素へ移せていれば終える（ビューの切り替えのボタンが無くなり、表を表示しなくなった場合は続ける）
+      4. `card` は、`nearestKeys` に `key`・`order`・今のカードのキーを指定した結果と先頭のカードを順に並べる。`content` があれば、最初の候補のカードの中の `contentIn` の要素を先頭に加える。`control` は `selector` の要素を候補にする
+      5. ボードを最後の候補にして `focusFirst` を呼ぶ（`focusFirst` は表示していないビューの要素を飛ばす）。どの候補にも移せなければ、表示している表の `.mdmark-table-scroll` を指定して `focusTableScroller` を呼ぶ（`tabindex` を持たない要素のため、`focusFirst` では移せない）。カードかカードの中の要素へ移したら、そのカードのみを `tabindex="0"` にする
+    callees:
+      - MOD-1107-1#functions[nearestKeys]
+      - MOD-1107-2#functions[restoreTableFocus]
+      - MOD-1111-1#functions[contentIn]
+      - MOD-1111-1#functions[focusFirst]
+      - MOD-472-228#functions[focusTableScroller]
+    unit_tests:
+      - name: test_restore_view_focus_when_card
+        case: 正常
+        summary: 同じカード、次、前の順に戻し、Tab の対象を 1 つにする
+        condition: 左の列に `a`・`b`、右の列に `c` を持つボードの `b` を記録し、(a) `b` を右の列へ移した項目、(b) `b` を除いた項目、(c) `a` のみ、(d) 0 件に描き直して呼ぶ
+        mock: なし（ブラウザ）
+        expected: 順に、`b`・`c`・`a` のカード・ボードがフォーカスを持つ。(d) 以外は、そのカードのみが `tabindex="0"`
+      - name: test_restore_view_focus_when_content
+        case: 正常
+        summary: カードの中の対応する要素へ戻し、無ければそのカードへ移す
+        condition: '`renderCard` が `開く`・`削除` のボタンを返却するボードの `b` の `削除` を記録し、(a) 同じ項目、(b) `b` を除いた項目、(c) `b` のカードが `開く` のみを持つ描き方に描き直して呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 順に、`b` の `削除`・`c` の `削除`・`b` のカードがフォーカスを持つ
+      - name: test_restore_view_focus_when_table
+        case: 正常
+        summary: 表形式の行とビューの切り替えのボタンへ戻し、表を表示しなくなったらボードへ移す
+        condition: 表形式の 2 行目と、表形式へ切り替えるボタンをそれぞれ記録し、2 行目の項目を除いた項目に描き直して表形式を出してから呼ぶ。続けて、2 行目の記録で、切り替えのボタンを出さずにボードを表示する指定に描き直して呼ぶ
+        mock: なし（ブラウザ）
+        expected: 順に、次の行・同じ切り替えのボタン・ボードがフォーカスを持つ
+      - name: test_restore_view_focus_when_no_place
+        case: 正常
+        summary: 要素の外のフォーカスは移さず、Tab の対象のカードを保つ
+        condition: '`b` のカードが `tabindex="0"` で、要素の外のボタンがフォーカスを持つ状態で記録し、同じ項目に描き直して呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 外のボタンがフォーカスを持ち、`b` のカードのみが `tabindex="0"`
+      - name: test_restore_view_focus_when_board_removed
+        case: 正常
+        summary: ボードが無くなったら、表のスクロールする要素へ移す
+        condition: ボードの `b` のカードと、ボードへ切り替えるボタンをそれぞれ記録し、`group` を省いた、切り替えのボタンを出さない指定に描き直して呼ぶ
+        mock: なし（ブラウザ）
+        expected: どちらも `.mdmark-table-scroll` が `tabindex="-1"` を持ち、フォーカスを持つ。`document.activeElement` が `body` にならない
+    refs:
+      - to: IF-797-1
+        item: constraints[描き直しの後のフォーカス]
+        type: requires
+        when: 関数 `restoreViewFocus` を変える際に、インターフェース定義『ビューをカスタム要素で描く』の制約「描き直しの後のフォーカス」の移動先を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `captureViewFocus`・`restoreViewFocus` のボードの処理 | カード・フォーカス・tabindex・矢印キー | `attachBoardItems`・`nextCard`（`views/index.ts` の内部の関数） | 別に新規作成する。候補は矢印キーで今のカードの隣へ移る処理で、描き直した後の対応するカードを探さない |
+    | 表形式の行・見出し・ドロワーの処理 | 表・フォーカス・capture・restore | `captureTableFocus`・`restoreTableFocus`（`mdmark-table-focus.interact.ts`） | 既存を使用する。表形式の表は、行を押せる `<mdmark-table>` と同じ `attachTableRows` を付けている |
+tags:
+  - name: topic:ビュー
+    main: true
+  - name: topic:フォーカス
+  - name: topic:dom
+  - name: action:操作
+id: MOD-1111-4
+test_files:
+  - tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts

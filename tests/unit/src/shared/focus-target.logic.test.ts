@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
-import type * as TableFocusLogicModule from "../../../../src/table/mdmark-table-focus.logic.ts";
+import type * as FocusTargetLogicModule from "../../../../src/shared/focus-target.logic.ts";
 
 /** フォーカスを戻す先の決め方を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadFocusLogic = (): Promise<typeof TableFocusLogicModule> =>
+const loadFocusLogic = (): Promise<typeof FocusTargetLogicModule> =>
   import(
     /* @vite-ignore */ new URL(
-      "../../../../src/table/mdmark-table-focus.logic.ts",
+      "../../../../src/shared/focus-target.logic.ts",
       import.meta.url,
     ).href
   );

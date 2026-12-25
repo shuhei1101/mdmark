@@ -125,6 +125,10 @@ classes:
         type: MdmarkSelectionAction[] | undefined
         access: public
         description: 選んだ箇所のボタン。代入すると `scheduleAttach` を呼ぶ
+      - name: focusRecord
+        type: CommentFocusRecord | undefined
+        access: private
+        description: 付け直しを待つ間に保つ、フォーカスの記録。最後の付け直しを終えたら、フォーカスを戻したかどうかによらず `undefined` にする。通知ブロックを配置して終えた後と、ページから取り除いた後も `undefined` にする
     methods:
       - name: attachNow
         title: 付ける
@@ -136,10 +140,11 @@ classes:
         side_effects: 本文にマーカー・ボタン・入力欄・吹き出しを配置する。`mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote`・`mdmark-selection-action` を送信する。選んだ箇所のボタンのまとめていないアイコンの名前は、Lucide のモジュールを読み込む
         process: |-
           1. 要素がページに無いか `comments` が `undefined` なら何もしない
-          2. 前の通知ブロックと記載の警告を取り除き、`controller` があれば `destroy` を呼ぶ
+          2. 前の通知ブロックと記載の警告を取り除き、`controller` があれば、`captureFocus` の返却値を `focusRecord` に入れてから `detach` を呼ぶ（`controller` が無い間は、`isFocusLost` が真なら待っている前の付け直しの `focusRecord` を保ち、偽なら `undefined` にする）
           3. `comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が `undefined` でも文字列でもないときは、要素の先頭に `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）の通知ブロックを配置する
           4. `selectionActions` が `undefined` でなければ `checkSelectionActions` で確認し、`error` があれば手順 3 の通知ブロックの後ろ（無ければ要素の先頭）に `renderNotice({ name: error, source: "selection-actions" })` の通知ブロックを配置する。手順 3 で通知ブロックを配置したときはここで終える
           5. `loadPartModule({ name: "comments" })` でのモジュールの読み込みと、`checkSelectionActions` の `actions` を指定した `resolveActionIcons` を並べて待つ。`missing` の名前ごとに、通知ブロックの後ろ（無ければ要素の先頭）に `renderSyntaxWarning({ mark: "selectionActions[{位置}].icon", message: missingIconMessage(名前) })` の記載の警告を配置する。続けて `attachComments({ root: this, store, docId: "element", closeOnEvent: true, matchIgnore, selectionActions, onSelectionAction })` を呼ぶ。`store.load` は `comments` を返却し、`store.save`・`update`（`editable` のときだけ持つ）・`remove`（`removable` のときだけ持つ）はそれぞれのイベントを `bubbles`・`composed` の `CustomEvent` で送信する。`externalForm` が `true` のときは `onQuote` に、受け取った `{ quote, prefix, suffix }` を `detail` にした `mdmark-comment-quote` を同じく送信する関数を指定する。`selectionActions` には `resolveActionIcons` の `buttons` を指定し（空なら指定しない）、`onSelectionAction` には、受け取った `{ id, quote, prefix, suffix }` を `detail` にした `mdmark-selection-action` を同じく送信する関数を指定する
+          6. 付け終えた時点でこの付け直しが最後の付け直しで、`focusRecord` があれば、`controller` の `restoreFocus` に指定する。戻したかどうかと、モジュールの読み込みの成否によらず `focusRecord` を `undefined` にする
         unit_tests:
           - name: test_attach_now
             case: 正常
@@ -213,6 +218,18 @@ classes:
             condition: '`selectionActions` の `icon` が `no-such-icon` の 1 件'
             mock: '`resolveActionIcons` の Lucide のモジュールの読み込みを失敗させ、`HEAD` を 404 にする'
             expected: 先頭に `selectionActions[0].icon` の記載の警告があり、ボタンの中身が `A` で svg を持たない
+          - name: test_attach_now_when_focused
+            case: 正常
+            summary: 付け直しの後に、対応するマーカーへフォーカスを戻す
+            condition: 2 件のマーカーの 1 つ目にフォーカスし、(a) 同じ `comments`、(b) 1 件目を除いた `comments`、(c) 読み込みを終える前に続けて 2 回の `comments` を代入する
+            mock: (c) は `resolveActionIcons` の Lucide のモジュールの読み込みを遅らせる
+            expected: (a) と (c) は同じコメントのマーカー、(b) は 2 件目のマーカーがフォーカスを持つ
+          - name: test_attach_now_when_focus_left
+            case: 正常
+            summary: 待つ間に別の要素へ移した後は、前の記録を次の代入で使用しない
+            condition: マーカーにフォーカスして `comments` を代入し、付け終える前に要素の外のボタンへ移す。(a) 付け終えた後、(b) 付け終える前にもう一度代入した後に、外のボタンの `blur()` を呼んでどの要素もフォーカスを持たない状態にし、`comments` を代入する
+            mock: '`resolveActionIcons` の Lucide のモジュールの読み込みを遅らせる'
+            expected: どちらも、付け終えた後の `document.activeElement` が `body`
         callees:
           - MOD-472-155#functions[checkCommentOptions]
           - MOD-472-159#functions[loadPartModule]
@@ -239,6 +256,10 @@ classes:
             item: constraints[選んだ箇所のボタン]
             type: requires
             when: メソッド `attachNow` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の制約「選んだ箇所のボタン」を守っているかを確認する。
+          - to: IF-797-2
+            item: constraints[付け直しの後のフォーカス]
+            type: requires
+            when: メソッド `attachNow` を変えるときに、インターフェース定義『コメントをカスタム要素で付ける』の制約「付け直しの後のフォーカス」を守っているかを確認する。
       - name: disconnectedCallback
         title: ページから取り除かれた
         kind: メソッド
@@ -339,6 +360,7 @@ tags:
     main: true
   - name: topic:api
   - name: topic:イベント
+  - name: topic:フォーカス
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

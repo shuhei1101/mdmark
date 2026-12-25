@@ -1,0 +1,58 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: アプリがビュー・コメント・コメントの一覧・グラフ・操作できる部品・map の図のデータを指定し直しても、利用者が操作していた項目・ノード・ボタンなどからキーボードの操作を続けられる。操作していた項目が無くなった場合は、次の項目、無ければ前の項目から続けられる。前の項目が 1 つも残らず新規の項目がある場合は先頭の項目、項目が 0 件の場合のみ要素の中の親から続けられる。項目の中のボタンを操作していた場合は、移動先の項目の対応するボタンから続けられる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: セルの編集中にほかのボタン（見出しの並べ替えのボタンを含む）・リンク・セル・行をポインターで押すと、編集が確定し、押した操作も 1 回で実行される。確定を受けてアプリが行や列の定義を指定し直す場合も、マウスとタッチで同じ動作になる
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: ビューで項目を探し、コメントを付け、図で確認する流れは変わらない。データを指定し直した後の処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-797-2.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 一覧を探して編集し、保存する流れは変わらない。セルの編集を確定する処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-793-2.yaml
+docs:
+  - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
+    new: false
+    change: データを指定し直した後にフォーカスを保つ要素と、操作していた項目が無くなった場合の移動先を、カスタム要素ごとに記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T16:09:30.878053+00:00'
+  - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
+    new: false
+    change: セルの編集中にほかの要素を押すと、編集を確定してから、押した操作を実行することと、イベントが届く順番を記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T16:09:30.878053+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T16:09:30.878053+00:00'
+scope_out:
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none
+  - item: 文書のマーカーで描いたビュー・コメント・図と、`mountView`・`mountComments` で描いた部品のフォーカスの保持
+    reason: 要望はカスタム要素へのデータの代入のみを対象にする。`mount` の `update`・`reloadComments` の後にフォーカスが落ちるかは計測していない
+    plan: none
+  - item: '`<mdmark-map>` のデータを代入し直した後の、グループの開閉の保持'
+    reason: 要望は代入後のフォーカスのみを対象にする。IF-797-5 の制約「描き直し」と実装の食い違いで、今回の変更の前からある
+    plan: '#1113'
+  - item: map の構成図で、線の文で先に出たノードを後の `subgraph` に記載した場合の、グループへの所属
+    reason: 要望はデータの代入後のフォーカスと、セルの編集中の押下のみを対象にする。mermaid 本体との食い違いで、今回の変更の前からある
+    plan: '#1114'
+  - item: WebKit で、画面より上にあるカスタム要素へデータを代入した場合の、ページの縦スクロールの位置の保持
+    reason: 要望はデータの代入後のフォーカスと、セルの編集中の押下のみを対象にする。フォーカスを移さない場合も発生し、ブラウザのスクロールアンカーを無効にすると発生しない
+    plan: '#1115'

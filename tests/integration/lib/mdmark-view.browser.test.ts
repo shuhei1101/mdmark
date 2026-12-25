@@ -2,6 +2,12 @@ import { afterEach, expect, inject, test, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
 import type { MdmarkViewItem } from "../../../src/index.ts";
 import { preloadParts } from "../part-modules.ts";
+import {
+  expectFocusAfter,
+  type FocusCase,
+  placeAfter,
+  selectIn,
+} from "./focus-check.ts";
 
 /** ビューのカスタム要素のプロパティ */
 type ViewElement = HTMLElement & {
@@ -1127,4 +1133,210 @@ test("test_normal_when_filled_view_printed", async () => {
       expect(element.offsetHeight).toBe(400);
     });
   }
+});
+
+/** フォーカスの確認の 5 件。`T5` と `done` の項目の状態は完了、ほかは未着手 */
+const focusItems = ({
+  without = [],
+  done = [],
+}: {
+  /** 除く項目のキー */
+  without?: string[];
+  /** 完了にする項目のキー */
+  done?: string[];
+} = {}): MdmarkViewItem[] =>
+  ["T1", "T2", "T3", "T4", "T5"]
+    .filter((key) => !without.includes(key))
+    .map((key) => ({
+      key,
+      values: {
+        タイトル: `${key} のタイトル`,
+        状態: key === "T5" || done.includes(key) ? "完了" : "未着手",
+        担当: "佐藤",
+      },
+    }));
+
+/** 文字のボタンを並べるカードの中身の描き方 */
+const renderButtons =
+  (...labels: string[]) =>
+  (): Node => {
+    const content = document.createElement("div");
+    content.append(
+      ...labels.map((label) => {
+        const button = document.createElement("button");
+        button.className = label === "削除" ? "remove" : "finish";
+        button.textContent = label;
+        return button;
+      }),
+    );
+    return content;
+  };
+
+/** 描画を 2 回待つ */
+const nextFrames = (): Promise<void> =>
+  new Promise((resolve) => {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    );
+  });
+
+/** 列の幅の計算が終わり、中身の幅が変わらなくなるまで待つ */
+const settleWidth = async (area: () => Element): Promise<void> => {
+  await vi.waitFor(async () => {
+    const before = area().scrollWidth;
+    await nextFrames();
+    expect(area().scrollWidth).toBe(before);
+  });
+};
+
+// items の代入の前後で、カード・カードの中のボタン・切り替えのボタン・表形式の行のフォーカスを保つ（正常系（項目を代入し直してもフォーカスを保つ））
+test("test_normal_when_focus_kept_on_items_assigned_across_browsers", async () => {
+  // 準備
+  await loadBuilt();
+  const element: ViewElement & { order?: unknown; renderCard?: unknown } =
+    place(document.createElement("mdmark-view"));
+  const outside = placeAfter(element);
+  const clicks: string[] = [];
+  element.addEventListener("mdmark-item-click", ({ detail }) => {
+    clicks.push(detail.key);
+  });
+  Object.assign(element, {
+    columns: ["タイトル", "状態", "担当"],
+    items: focusItems(),
+    group: "状態",
+    order: ["未着手", "完了"],
+    filter: { 担当: "select" },
+    renderCard: renderButtons("完了にする", "削除"),
+  });
+  await vi.waitFor(() => {
+    expect(element.querySelector(".mdmark-view")).not.toBeNull();
+  });
+  const at = selectIn(element);
+  const card = (key: string) => at(`.mdmark-view-card[data-key="${key}"]`);
+  const removeOf = (key: string) =>
+    at(`.mdmark-view-card[data-key="${key}"] .remove`);
+  const finishOf = (key: string) =>
+    at(`.mdmark-view-card[data-key="${key}"] .finish`);
+  const row = (key: string) => at(`.mdmark-view-table tr[data-key="${key}"]`);
+  const board = at(".mdmark-view-board");
+  const boardArea = () => element.querySelector(".mdmark-view-board");
+  const check = (
+    focusCase: Omit<FocusCase, "assign" | "replaced"> & { spec: object },
+  ): Promise<void> => {
+    const { spec, ...rest } = focusCase;
+    return expectFocusAfter({
+      scroller: boardArea,
+      ...rest,
+      assign: () => {
+        Object.assign(element, spec);
+      },
+      replaced: at(".mdmark-view"),
+    });
+  };
+  const same = { items: focusItems() };
+  // 実行・検証: 同じ内容
+  const boardSwitch = at('.mdmark-view-switch-item[data-mode="board"]');
+  for (const [label, target] of Object.entries({
+    カード: card("T2"),
+    カードの中のボタン: finishOf("T2"),
+    切り替えのボタン: boardSwitch,
+    ボード: board,
+  })) {
+    await check({ label, from: target, spec: same, to: target });
+  }
+  // 実行・検証: 別の列へ移った項目と、無くなった項目
+  await check({
+    label: "T1 を完了にする",
+    from: finishOf("T1"),
+    spec: { items: focusItems({ done: ["T1"] }) },
+    to: finishOf("T1"),
+  });
+  expect(
+    [...element.querySelectorAll(".mdmark-view-column")].map(
+      (column) => column.querySelectorAll(".mdmark-view-card").length,
+    ),
+  ).toEqual([3, 2]);
+  for (const [name, target] of [
+    ["削除", removeOf],
+    ["カード", card],
+  ] as const) {
+    Object.assign(element, { items: focusItems({ done: ["T1"] }) });
+    await vi.waitFor(() => {
+      card("T2")();
+    });
+    for (const [removed, next] of [
+      [["T2"], "T3"],
+      [["T2", "T4"], "T1"],
+      [["T2", "T4", "T5"], "T1"],
+    ] as const) {
+      await check({
+        label: `${name}: ${removed.join("・")} を除く`,
+        from: target(removed.at(-1) ?? ""),
+        spec: { items: focusItems({ done: ["T1"], without: [...removed] }) },
+        to: target(next),
+      });
+      if (name === "カード") {
+        expect(card(next)().getAttribute("tabindex")).toBe("0");
+      }
+    }
+  }
+  // 実行・検証: フォーカスを持つボタンが無くなる
+  await check({
+    label: "同じ内容に戻す",
+    from: removeOf("T3"),
+    spec: same,
+    to: removeOf("T3"),
+  });
+  await check({
+    label: "削除を返却しない",
+    spec: { renderCard: renderButtons("完了にする") },
+    to: card("T3"),
+  });
+  // 実行・検証: 全て異なるキーと、0 件
+  const replacedItems = focusItems().map((item) => ({
+    ...item,
+    key: `X-${item.key}`,
+  }));
+  await check({
+    label: "全て異なるキー",
+    spec: { items: replacedItems },
+    to: card("X-T1"),
+  });
+  await check({ label: "0 件", spec: { items: [] }, to: board });
+  // 実行・検証: 要素の外
+  await check({
+    label: "要素の外",
+    from: () => outside,
+    spec: same,
+    to: () => outside,
+  });
+  // 実行・検証: 表形式（表が横にはみ出す幅にする）
+  element.style.display = "block";
+  element.style.width = "200px";
+  showTable(element);
+  const tableScroll = at(".mdmark-table-scroll");
+  const sort = at(".mdmark-view-table thead .mdmark-sort");
+  for (const [label, target] of Object.entries({
+    表形式の行: row("T2"),
+    並べ替えのボタン: sort,
+  })) {
+    await settleWidth(tableScroll);
+    await check({
+      label,
+      from: target,
+      spec: same,
+      to: target,
+      scroller: tableScroll,
+    });
+  }
+  await check({
+    label: "表形式の 0 件",
+    from: row("T2"),
+    spec: { items: [] },
+    to: tableScroll,
+    scroller: () => null,
+  });
+  expect(clicks).toEqual([]);
 });

@@ -2,6 +2,7 @@ import { afterEach, expect, inject, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import type { MdmarkParamChangeDetail } from "../../../src/index.ts";
 import { recordAt } from "../../value-at.ts";
+import { expectFocusAfter, placeAfter, selectIn } from "./focus-check.ts";
 
 /** 操作できる部品のカスタム要素のプロパティ */
 type ParamElement = HTMLElement & { definition?: unknown };
@@ -139,4 +140,62 @@ test("test_error_when_definition_invalid", async () => {
   expect(element.parentElement?.querySelector(".after")?.textContent).toBe(
     "後ろの段落",
   );
+});
+
+// 値の変更を受けて definition を代入し直しても、スライダーのフォーカスを保ち、矢印キーの操作を続けられる（正常系（定義を代入し直してもスライダーの操作を続ける））
+test("test_normal_when_slider_operated_across_definition_assigned_across_browsers", async () => {
+  // 準備
+  const { element, changes } = await drawParam();
+  const outside = placeAfter(element);
+  const definitionAt = (value: number): Record<string, unknown> => {
+    const definition = rateDefinition();
+    const knob = recordAt({ value: definition, path: ["knob"] });
+    return { ...definition, knob: { ...knob, value } };
+  };
+  element.addEventListener("mdmark-param-change", ({ detail }) => {
+    element.definition = definitionAt(detail.value);
+  });
+  const at = selectIn(element);
+  const slider = (): HTMLInputElement => {
+    const input = element.querySelector<HTMLInputElement>(
+      'input[type="range"]',
+    );
+    if (!input) {
+      throw new Error("スライダーが無い");
+    }
+    return input;
+  };
+  const first = slider();
+  first.focus();
+  // 実行
+  for (const value of ["6", "7"]) {
+    await userEvent.keyboard("{ArrowRight}");
+    // 検証
+    await vi.waitFor(() => {
+      expect(slider().value).toBe(value);
+    });
+    expect(document.activeElement).toBe(slider());
+  }
+  expect(first.isConnected).toBe(false);
+  expect(changes).toEqual([
+    { key: "rate", value: 6 },
+    { key: "rate", value: 7 },
+  ]);
+  // 実行・検証: 同じ内容の代入と、要素の外
+  for (const [label, target] of Object.entries({
+    コピーのボタン: at(".mdmark-param-copy"),
+    倍率のボタン: at('[data-tool="fit"]'),
+    要素の外: () => outside,
+  })) {
+    await expectFocusAfter({
+      label,
+      from: target,
+      assign: () => {
+        element.definition = definitionAt(7);
+      },
+      to: target,
+      replaced: slider,
+    });
+  }
+  expect(changes).toHaveLength(2);
 });

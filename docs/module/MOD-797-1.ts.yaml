@@ -181,12 +181,12 @@ classes:
           1. `pending` を `false` にし、要素がページに無いか `columns`・`items` のどちらかが `undefined` なら何もしない
           2. `items` が配列でないか `items[].key` が文字列でないか重なるとき、`renderCard` が `undefined` でも関数でもないとき、`selected` が `undefined` でも文字列でもないとき、`checkViewOptions` が `TypeError` を投げたとき、または `checkViewElementOptions` が誤りを返却したときは、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
           3. `loadPartModule({ name: "view" })` でモジュールを読み込む。読み込めなければ、文書のビューのマーカーと同じ読み込めない旨の通知ブロックにして終える
-          4. 前の描画があれば表示しているビュー・並べ替え・絞り込みを記録し、`detach` を呼ぶ
-             1. 要素が前の描画で `data-fill` を持ち、`fill` が `true` の場合は、`SCROLL_AREAS` の要素ごとの縦と横のスクロールの位置も記録する
+          4. 前の描画があれば表示しているビュー・並べ替え・絞り込みと、`captureViewFocus` でフォーカスの場所を記録し、`detach` を呼ぶ
+             1. `fill` の指定によらず、`SCROLL_AREAS` の要素ごとの縦と横のスクロールの位置も記録する
              2. `fill` が `true` の場合は要素に `data-fill` を付け、それ以外は取り除く（手順 2・3 で通知ブロックにする場合も取り除く）
           5. `drawView({ el: this, opts: { columns, items: items の values, group, default, filter, icons, sortOrder }, hooks: { keys: items の key, onItemClick, renderCard, selected, order, columnEmptyText, viewSwitch, filterDrawer, stacked, dragScroll } })` を呼ぶ。`stacked` は `stackMaxWidth` が数で、要素の幅がそれ以下のとき `true` にする。`onItemClick` は `mdmark-item-click` を `bubbles`・`composed` の `CustomEvent` で送信する
              1. `fill` が `true` の場合は、要素に `attachStickyRows` を呼び、表の見出し行と集計の行を留める（表を包む要素が縦にはみ出す場合は、その上端と下端）。`detach` は、この片付けを `drawView` の戻り値より先に呼ぶ
-          6. 記録した状態を、同じ列名について戻す。スクロールの位置は、ビュー・並べ替え・絞り込みを戻した後に戻す
+          6. 記録した状態を、同じ列名について戻す。スクロールの位置は、ビュー・並べ替え・絞り込みを戻した後に戻し、最後に `restoreViewFocus` を呼ぶ
         unit_tests:
           - name: test_render_now
             case: 正常
@@ -266,6 +266,18 @@ classes:
             condition: '`fill: true` で描いた後に、`fill` に文字列 `yes` を代入する'
             mock: なし
             expected: 代入が例外を投げず、本文に `<code>fill</code>` を持つ通知ブロックになり、要素が `data-fill` を持たない
+          - name: test_render_now_when_focused
+            case: 正常
+            summary: 描き直す直前のフォーカスを、描いた後に戻す
+            condition: ボードの 2 枚目のカードにフォーカスし、`items` を代入する。別の回で、部品のモジュールの読み込みを待つ間に要素の外のボタンへ移す
+            mock: 2 回目は `setPartModuleLoader` で読み込みを遅らせる
+            expected: 1 回目は同じキーの新しいカード、2 回目は外のボタンがフォーカスを持つ。`mdmark-item-click` は届かない
+          - name: test_render_now_when_scrolled_redrawn
+            case: 正常
+            summary: fill を指定しない描き直しでも、ボードと表の横のスクロールの位置を保つ
+            condition: '`fill` を指定しないボードを横にスクロールして `items` を代入し直す。表形式でも同じ操作をする'
+            mock: なし（ブラウザ。`src/index.css` を適用する）
+            expected: ボードと、表を包む要素の `scrollLeft` が代入の前と同じになる
         callees:
           - MOD-472-154#functions[checkViewOptions]
           - MOD-472-159#functions[loadPartModule]
@@ -273,6 +285,8 @@ classes:
           - MOD-472-310#functions[renderNotice]
           - MOD-472-154#functions[checkViewElementOptions]
           - MOD-472-221#functions[attachStickyRows]
+          - MOD-1111-4#functions[captureViewFocus]
+          - MOD-1111-4#functions[restoreViewFocus]
         refs:
           - to: IF-797-1
             item: constraints[描くとき]
@@ -290,6 +304,10 @@ classes:
             item: constraints[要素の高さに収める]
             type: requires
             when: メソッド `renderNow` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「要素の高さに収める」を守っているかを確認する。
+          - to: IF-797-1
+            item: constraints[描き直しの後のフォーカス]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「描き直しの後のフォーカス」を守っているかを確認する。
       - name: applyStacked
         title: 縦に並べるかを再判定する
         kind: メソッド
@@ -349,6 +367,7 @@ tags:
   - name: topic:イベント
   - name: action:描画
   - name: topic:スクロール
+  - name: topic:フォーカス
 function_types:
   - name: MdmarkViewRenderCard
     title: カードの中身の描き方
@@ -378,5 +397,5 @@ constants:
   - name: SCROLL_AREAS
     title: スクロールの位置を保つ要素
     container: src/views/mdmark-view.element.ts
-    summary: '`fill` の描き直しでスクロールの位置を記録して戻す要素のセレクター。ボード・表の区画（表を縮めても収まらない場合のみスクロールする）・表を包む縦と横のスクロールの要素'
+    summary: '描き直しでスクロールの位置を記録して戻す要素のセレクター。ボード・表の区画（表を縮めても収まらない場合のみスクロールする）・表を包む縦と横のスクロールの要素'
     value: '[".mdmark-view-board", ".mdmark-view-table", ".mdmark-view-table .mdmark-table-scroll"]'

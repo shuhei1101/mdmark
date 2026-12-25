@@ -837,3 +837,28 @@ test.each([
   // 検証
   expect(eight - two, kind).toBeLessThan(6);
 });
+
+// 構成図の上に描く種類でのみ、ノードの場所を返却する関数を指定して呼ぶ（正常系）
+test("test_attach_map_when_on_locate", async () => {
+  // 準備
+  const { attachMap } = await loadMap();
+  const { resolveConfig } = await loadConfig();
+  const results = [FLOW, MINDMAP].map((mermaid) => {
+    const root = createRootFromHtml(
+      renderDoc({ markdown: mapRange({ mermaid }) }).html,
+    );
+    const onLocate =
+      vi.fn<(locate: (id: string) => { kind: string }) => void>();
+    // 実行
+    detachers.push(
+      attachMap({
+        root,
+        config: resolveConfig({ config: { map: CONFIG } }),
+        hooks: { onLocate },
+      }),
+    );
+    return onLocate.mock.calls.map(([locate]) => locate("mount"));
+  });
+  // 検証
+  expect(results).toEqual([[{ kind: "shown" }], []]);
+});

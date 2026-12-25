@@ -1074,3 +1074,34 @@ test("test_check_comment_list_when_location_invalid", async () => {
     "quoteLines",
   ]);
 });
+
+// 無くなった行の次の行へフォーカスを戻し、要素の外のフォーカスは修正中でも移さない（正常系）
+test("test_render_now_when_focused", async () => {
+  // 準備
+  const element = await drawnList();
+  const button = ({ action, id }: { action: string; id: string }) =>
+    defined(
+      element.querySelector<HTMLButtonElement>(
+        `button[data-item-action="${action}"][data-id="${id}"]`,
+      ),
+    );
+  button({ action: "delete", id: "c-1" }).focus();
+  // 実行
+  element.comments = comments().slice(1);
+  await flush();
+  // 検証
+  expect(document.activeElement).toBe(button({ action: "delete", id: "c-2" }));
+  // 準備
+  button({ action: "edit", id: "c-2" }).click();
+  const outside = document.createElement("button");
+  document.body.append(outside);
+  elements.push(outside);
+  outside.focus();
+  // 実行
+  Object.assign(element, { removed: ["c-3"] });
+  await flush();
+  // 検証
+  expect(element.querySelector('button[data-restore="c-3"]')).not.toBeNull();
+  expect(document.activeElement).toBe(outside);
+  expect(element.querySelector('textarea[data-id="c-2"]')).not.toBeNull();
+});

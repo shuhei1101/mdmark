@@ -1,4 +1,11 @@
 import {
+  captureContent,
+  contentIn,
+  type FocusContent,
+  focusFirst,
+} from "../shared/focus-target.interact.ts";
+import { nearestKeys } from "../shared/focus-target.logic.ts";
+import {
   focusTargetIn,
   isPressable,
   keyedRows,
@@ -9,11 +16,6 @@ import {
   focusableCellsOf,
   setFocusCell,
 } from "./mdmark-table-cells.interact.ts";
-import {
-  type FocusItem,
-  matchingItemIndex,
-  nearestKeys,
-} from "./mdmark-table-focus.logic.ts";
 import { columnKeyAt, focusTableScroller } from "./table.interact.ts";
 
 /** 表の中でフォーカスを持つ要素の場所 */
@@ -27,11 +29,8 @@ export type TableFocusPlace =
       kind: "content";
       row: string;
       column: string;
-      element: HTMLElement;
-      /** セルの中のフォーカスできる要素の並び */
-      items: FocusItem[];
-      /** `items` のうち `element` の位置 */
-      index: number;
+      /** セルの中の場所 */
+      content: FocusContent;
     }
   /** 本文の外の要素 */
   | {
@@ -52,10 +51,6 @@ export type TableFocusRecord = {
   /** フォーカスの場所（表の中の要素がフォーカスを持たなければ `undefined`） */
   place: TableFocusPlace | undefined;
 };
-
-/** フォーカスできる要素の候補 */
-const FOCUSABLE =
-  "a[href], button, input, select, textarea, summary, [contenteditable], [tabindex]";
 
 /** 本文のセル */
 const BODY_CELL = "tbody tr[data-key] > :is(td, th)";
@@ -94,49 +89,6 @@ const cellKeysOf = ({
 }): { row: string; column: string } => ({
   row: cell.closest("tr")?.dataset["key"] ?? "",
   column: columnKeyAt({ wrapper, position: cell.cellIndex }),
-});
-
-/** 要素の中の文字と画像の代替の文字 */
-const innerTextOf = (node: Node): string => {
-  if (node instanceof HTMLImageElement) {
-    return node.alt;
-  }
-  return node instanceof Text
-    ? node.data
-    : [...node.childNodes].map(innerTextOf).join("");
-};
-
-/** 要素の読み上げ用の名前（無ければ空の文字） */
-const nameOf = (element: HTMLElement): string => {
-  const labels = (element.getAttribute("aria-labelledby") ?? "")
-    .split(/\s+/)
-    .flatMap((id) => document.getElementById(id) ?? []);
-  return (
-    [
-      labels.map(innerTextOf).join(" "),
-      element.getAttribute("aria-label") ?? "",
-      innerTextOf(element),
-      element.title,
-    ]
-      .map((name) => name.trim())
-      .find((name) => name !== "") ?? ""
-  );
-};
-
-/** Tab キーで移れる要素か（編集できる要素の `tabIndex` は、属性が無ければ負になるブラウザがある） */
-const isTabbable = (element: HTMLElement): boolean =>
-  !element.matches(":disabled") &&
-  (element.tabIndex >= 0 ||
-    (element.isContentEditable && !element.hasAttribute("tabindex")));
-
-/** セルの中のフォーカスできる要素 */
-const contentsOf = (cell: HTMLElement): HTMLElement[] =>
-  [...cell.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isTabbable);
-
-/** 要素のタグ名と名前 */
-const itemOf = (element: HTMLElement): FocusItem => ({
-  tag: element.localName,
-  name: nameOf(element),
 });
 
 /** 見出しのセルの列のキー */
@@ -202,13 +154,10 @@ const placeOf = ({
   if (element === cell) {
     return { kind: "cell", ...keys };
   }
-  const contents = contentsOf(cell);
   return {
     kind: "content",
     ...keys,
-    element,
-    items: contents.map(itemOf),
-    index: contents.indexOf(element),
+    content: captureContent({ area: cell, element }),
   };
 };
 
@@ -388,19 +337,9 @@ const contentTarget = ({
   if (!row) {
     return undefined;
   }
-  const { column, element, items, index } = place;
-  const cell = cellIn({ wrapper, row, column });
-  if (cell?.contains(element)) {
-    return element;
-  }
-  const contents = cell ? contentsOf(cell) : [];
-  const matched = matchingItemIndex({
-    before: items,
-    index,
-    after: contents.map(itemOf),
-  });
+  const { column, content } = place;
   return (
-    (matched === undefined ? undefined : contents[matched]) ??
+    contentIn({ area: cellIn({ wrapper, row, column }), content }) ??
     (isPressable(row)
       ? row
       : cellOfSameColumn({
@@ -471,8 +410,7 @@ export const restoreTableFocus = ({
     return;
   }
   const target = targetOf({ wrapper, place, order });
-  target?.focus({ preventScroll: true });
-  if (target && document.activeElement === target) {
+  if (target && focusFirst([target])) {
     setStop({ wrapper, target });
     return;
   }
