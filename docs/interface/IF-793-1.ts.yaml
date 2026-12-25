@@ -2143,6 +2143,100 @@ flows:
         item: scenarios[正常シナリオ（表示している列の入力欄で行を追加する）]
         type: references
         when: フロー「正常系（表示している列の入力欄で行を追加する）」を変える際に、シナリオ『表をカスタム要素で描く』の同じ名前のシナリオの手順と期待値に一致するかを確認する。
+  - name: 正常系（全ての列を表示した後の描き直しで列の表示の切り替えを保つ）
+    summary: 隠した列があることにより付けたテーブル設定の目のアイコンを、全ての列を表示した後に描き直しても保つ
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ配布物を読み込み、`<mdmark-table>` を 4 つ持つページ。`mdmark-table-state` を受けて `detail` を要素ごとの配列に記録する
+      - name: 列の定義と行のデータ
+        description: '正常系の 4 列（`state` の `filter` は除く）と 5 行。2 つ目の要素のみ、`updated` に `hidden: true` を指定する'
+      - name: 要素ごとの指定
+        description: '1 つ目・3 つ目・4 つ目の要素に `state` の `{ hidden: ["updated"] }` を代入する。3 つ目の要素は `features` を `{ "columns": { "enabled": false } }`、4 つ目の要素は `rowProcessing` を `app`、`totalRows` を `5` にする。1 つ目・2 つ目・4 つ目の要素に `features` は指定しない'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 更新日を隠す指定で 4 つの表を描く
+        T->>A: 目のアイコンを持つ 3 列の表
+        A->>T: 全ての要素のテーブル設定で更新日を表示する
+        T-->>A: mdmark-table-state（hidden: 空）
+        A->>T: 全ての要素に同じ rows を 2 回続けて代入し直す
+        T->>A: 目のアイコンを持つ 4 列の表
+        A->>T: 1 つ目の要素に features・pageSize・columns・読み取った state を順に代入する
+        T->>A: 目のアイコンを持つ 4 列の表
+        A->>T: 1 つ目の要素をページから取り除き、ページへ戻す
+        T->>A: 目のアイコンを持つ 4 列の表
+        A->>T: 2 つ目の要素に hidden を持たない columns を代入する
+        T->>A: 目のアイコンを持つ 4 列の表
+        A->>T: 全ての要素のテーブル設定で担当を隠す
+        T-->>A: mdmark-table-state（hidden: owner）
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後、どの要素も見出しとセルがタイトル・状態・担当の 3 列で、テーブル設定の目のアイコン（`button.mdmark-table-settings-eye`）が 4 個
+      - '`rows` の 1 回目の代入の後も 2 回目の代入の後も、どの要素も見出しとセルが 4 列、目のアイコンが 4 個で、`state` を読み取った値の `hidden` が `[]`'
+      - '1 つ目の要素は、`features` の `{ "count": {} }`、`pageSize` の `3`、`hidden` を持たない同じ 4 列の `columns`、読み取った `state` のそれぞれを代入した後と、ページへ戻した後のどの時点でも、見出しとセルが 4 列で目のアイコンが 4 個'
+      - 2 つ目の要素は、`hidden` を持たない `columns` を代入した後も、見出しとセルが 4 列で目のアイコンが 4 個
+      - 代入とページへ戻す操作では `mdmark-table-state` は届かない
+      - 最後に担当を隠すと、どの要素も担当の列が隠れ、`mdmark-table-state` が 1 回ずつ届いて `detail.hidden` が `["owner"]`
+    test: test_normal_when_table_settings_kept
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（全ての列を表示した後に描き直してもテーブル設定を保つ）]
+        type: references
+        when: フロー「正常系（全ての列を表示した後の描き直しで列の表示の切り替えを保つ）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（全ての列を表示した後に描き直してもテーブル設定を保つ）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（列の表示の切り替えを付けない表の描き直し）
+    summary: 隠した列があることにより付けた表でない場合と、描き直す前の表が無い場合は、テーブル設定の目のアイコンを付けない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ配布物を読み込み、`<mdmark-table>` を 4 つ持つページ
+      - name: 列の定義と行のデータ
+        description: 正常系の 4 列と 5 行。`hidden` を持つ列は無い
+      - name: 要素ごとの指定
+        description: '1 つ目の要素は `features` を `{ "columns": {} }` にする。2 つ目の要素に `state` の `{ hidden: [] }`、3 つ目の要素に `{ hidden: ["title"] }`、4 つ目の要素に `{ hidden: ["updated"] }` を代入する'
+        notes: '`title` は先頭の列のため隠れない'
+      - name: 誤りのある `rows`
+        description: 同じ行のキーを 2 行に持つ行のデータ
+      - name: Mock
+        description: 正常系と同じ
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 要素ごとの指定で 4 つの表を描く
+        T->>A: 1 つ目と 4 つ目のみが目のアイコンを持つ表
+        A->>T: 1 つ目の要素のテーブル設定で更新日を隠し、もう一度表示する
+        A->>T: 1 つ目の要素に空の features を代入する
+        T->>A: 目のアイコンの無い表
+        A->>T: 2 つ目と 3 つ目の要素に同じ rows を代入し直す
+        T->>A: 目のアイコンの無い表
+        A->>T: 4 つ目の要素のテーブル設定で更新日を表示し、誤りのある rows を代入する
+        T->>A: 誤りの通知ブロック
+        A->>T: 4 つ目の要素に始めの rows を代入する
+        T->>A: 目のアイコンの無い 4 列の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後、目のアイコンが 1 つ目と 4 つ目の要素に 4 個、2 つ目と 3 つ目の要素に 0 個で、1 つ目〜3 つ目の要素は見出しとセルが 4 列
+      - 1 つ目の要素は、空の `features` を代入した後に、見出しとセルが 4 列で目のアイコンが 0 個
+      - 2 つ目と 3 つ目の要素は、`rows` を代入し直した後も、見出しとセルが 4 列で目のアイコンが 0 個
+      - 4 つ目の要素は、誤りのある `rows` で通知ブロックを出し、始めの `rows` を代入した後に、見出しとセルが 4 列で目のアイコンが 0 個
+    test: test_normal_when_table_settings_not_added
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（全ての列を表示した後に描き直してもテーブル設定を保つ）]
+        type: references
+        when: フロー「正常系（列の表示の切り替えを付けない表の描き直し）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（全ての列を表示した後に描き直してもテーブル設定を保つ）」の、テーブル設定を持たない表の期待値に一致するかを確認する。
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -2526,7 +2620,7 @@ constraints:
     constraint: |-
       利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページが変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない（制約「ページで区切る」と制約「アプリが行を処理する表」の今のページの変化を除く）。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する。
       `pinned` を持つ `state` を代入したときは、ピン止めの列を `state.pinned` だけで決め（空の配列はどの列もピン止めしない）、`columns[].pinned` を参照しない。`state` を代入していないときと、代入した `state` が `pinned` を持たないときは、`columns[].pinned` が `true` の列をピン止めする。
-      `hidden` を持つ `state` を代入した場合は、隠す列を `state.hidden` のみで決め（空の配列はどの列も隠さない。先頭の列のキーは無視する）、`columns[].hidden` を参照しない。最初の描画で `state` を代入していない場合と、代入した `state` が `hidden` を持たない場合は、`columns[].hidden` が `true` の列を隠す。`columns[].hidden` が `true` の列を持つ表は、全ての列を表示している間もテーブル設定を保つ。
+      `hidden` を持つ `state` を代入した場合は、隠す列を `state.hidden` のみで決め（空の配列はどの列も隠さない。先頭の列のキーは無視する）、`columns[].hidden` を参照しない。最初の描画で `state` を代入していない場合と、代入した `state` が `hidden` を持たない場合は、`columns[].hidden` が `true` の列を隠す。列を隠す操作を付けるかは、制約「列の表示の切り替えを付ける条件」に従う。
       `state` を代入せずに描き直す場合は、制約「描き直し」に従う
   - item: 配列の値の列
     constraint: 値が文字列の配列のセルは、`columns[].render` を持たない列では値ごとに class `mdmark-cell-chip` の `span` を並べる。絞り込みの値の候補と照合（どれかを含む・全てを含む）は、`columns[].render` の有無に依らず `rows[].values` の配列の値を 1 つずつにして行う。絞り込みのドロワーに、押した状態（`aria-pressed`）を持つ「どれかを含む」「全てを含む」のボタンの組を出す
@@ -2664,6 +2758,19 @@ constraints:
   - item: 要素の高さに収めた表の印刷
     constraint: 印刷では、`fill` が `true` の要素の高さと高さの上限を、アプリの CSS の指定によらず解除し、`.mdmark-table-scroll` の縦のスクロールをやめて、描いている行を全て出す。後ろの内容とは重ならない。表の幅は制約「印刷の表の幅」に従う
     notes: 解除の方法と対象は、インターフェース定義『ビューをカスタム要素で描く』の制約「要素の高さに収めたビューの印刷」と同じ
+  - item: 列の表示の切り替えを付ける条件
+    constraint: |-
+      次のどれかに該当する表に、`columns` の機能（テーブル設定の目のアイコン）を付ける。
+
+      - `features.columns` を指定し、`enabled` が `false` でない
+      - `columns[].hidden` が `true` の列を持ち、`features.columns` の `enabled` が `false` でない
+      - 代入した `state` か、描き直す前の表から引き継いだ状態により、1 列以上を隠す（先頭の列のキーと無い列のキーは数えない）
+      - 描き直す前の表が、隠した列があることにより `columns` の機能を付けた表である
+
+      隠した列があることにより付けた表は、描いた時点で 1 列以上を隠し、`columns` の機能を持つ表と、その表から続けて描き直した表を指す。描いた後に利用者が隠した列は、隠したまま描き直した時点で数える。
+      3 つ目と 4 つ目の条件は、`features.columns` の `enabled` が `false` でも適用し、`state` の代入の有無によらない。
+      描き直す前の表が無い描画（最初の描画と、誤りの通知ブロックを出した後の描画）では、4 つ目の条件を適用しない。そのため、`hidden` が空の配列の `state` を最初に代入したのみでは付けない。全ての列を表示した状態を復元する場合も付けるときは、`features` に `{ columns: {} }` を指定する。
+    notes: '`state` を読み取った値と `mdmark-table-state` は、列を隠したことが無い表でも空の `hidden` を持つため、空の配列は付ける理由にしない'
 refs:
   - to: DATA-793-1
     type: requires

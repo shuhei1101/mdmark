@@ -141,7 +141,7 @@ fields:
   - key: state.hidden
     title: 隠した列
     type: array
-    description: 隠している列の `columns[].key` の並び。記載した場合は、この並びのみで隠す列を決め、`columns[].hidden` を参照しない（空の配列はどの列も隠さない）。列を隠すと、`features` に記載しなくても `columns` の機能が付く
+    description: 隠している列の `columns[].key` の並び。記載した場合は、この並びのみで隠す列を決め、`columns[].hidden` を参照しない（空の配列はどの列も隠さない）。列を隠すと、`features` に記載しなくても、`features.columns` の `enabled` が `false` でも、`columns` の機能が付く。空の配列のみでは付かない
     example: '["updated"]'
   - key: state.order
     title: 列の並び
