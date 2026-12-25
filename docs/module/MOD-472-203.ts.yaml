@@ -555,15 +555,15 @@ functions:
       - name: test_mount_when_document_key_restores_map_and_sizes
         case: 正常
         summary: 文書のキーで map の図・図の高さ・動画の幅を戻す
-        condition: グループ `lib` を持つ map の構成図・等倍の高さが上限を超える mermaid の図・再生バーを持つ動画を持つ文書を `documentKey` `guide.md` で描き、`lib` を閉じ、図のリサイズハンドルで高さを 500px にし、動画の幅を 400px にしてから `destroy` し、同じ要素に同じ文書を同じ `documentKey` で描く。別に、`documentKey` を省いて同じ操作をしてもう一度描く
+        condition: グループ `lib` を持つ map の構成図・等倍の高さが上限を超える mermaid の図・再生バーを持つ動画を持つ文書を `documentKey` `guide.md` で描き、`lib` を閉じ、map の構成図と mermaid の図の高さをリサイズハンドルで変え、動画の幅を 400px にしてから `destroy` し、同じ要素に同じ文書を同じ `documentKey` で描く。別に、`documentKey` を省いて同じ操作をしてもう一度描く
         mock: sessionStorage を空にしておく
-        expected: 前者は 2 回目の描画で `lib` が閉じ、図の表示する枠の高さが 500px、動画の `--mdmark-image-width` が `400px` で、sessionStorage に `mdmark-map:`・`mdmark-diagram-height:`・`mdmark-media-width:` で始まるキーが無く、`mdmark-document-state:` で始まるキーが 1 つある。後者は 2 回目の描画が開いた直後の状態で、sessionStorage が空
+        expected: 前者は 2 回目の描画で `lib` が閉じ、map の構成図と mermaid の図の表示する枠の高さがそれぞれ変えた高さ、動画の `--mdmark-image-width` が `400px` で、sessionStorage に `mdmark-map:`・`mdmark-diagram-height:`・`mdmark-media-width:` で始まるキーが無く、`mdmark-document-state:` で始まるキーが 1 つある。後者は 2 回目の描画が開いた直後の状態で、sessionStorage が空
       - name: test_mount_when_update_keeps_map_without_document_key
         case: 正常
-        summary: 文書のキーを省いても update では図の開閉を保つ
-        condition: '`documentKey` を省いて map の構成図を持つ文書を描き、`lib` を閉じてから同じ Markdown で `update` する'
+        summary: 文書のキーを省いても update では図の開閉と高さを保つ
+        condition: '`documentKey` を省いて map の構成図を持つ文書を描き、リサイズハンドルで高さを変え、`lib` を閉じてから同じ Markdown で `update` する'
         mock: sessionStorage を空にしておく
-        expected: '`update` の後も `lib` が閉じていて、sessionStorage が空'
+        expected: '`update` の後も `lib` が閉じていて、表示する枠の高さが変えた高さで、sessionStorage が空'
       - name: test_mount_when_document_key_storage_unavailable
         case: 異常
         summary: sessionStorage を使用できなければ状態を保たずに描く

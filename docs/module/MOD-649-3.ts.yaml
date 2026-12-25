@@ -37,6 +37,7 @@ functions:
       - MOD-1004-1#data_models[LayoutSteps]
       - MOD-1004-1#functions[runLayoutSteps]
       - MOD-472-183#functions[attachDiagramSteps]
+      - MOD-472-129#functions[mapHeightRecord]
     args:
       - name: params
         type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; states?: Map<string, Partial<MapState>> } }'
@@ -60,7 +61,7 @@ functions:
     process: |-
       1. `parseMindmap`・`parseMapData` で参照し、補足の `notes`・`layout`・`walkthroughs` の `nodes`・マーカーの引数の `focus` のキーを `mindmapItemOf` で項目の `stateKey` にする。`ambiguous`・`missing` のキーはどの項目にも適用しない。`layout` は `color` と `collapsed` だけを使用し、`walkthroughs` の `enter` は使用しない
       2. `readMapState` に、`ids` に全ての項目の `stateKey`、`collapsed` に `layout` の `collapsed` が `true` の `stateKey`、`urlState` に `false`、`focus` に `undefined` を指定して状態を参照し、戻り値の `entered` を捨てて `undefined` にする（クエリの `map-n` と記録の `entered` を使用しない）。引数の `focus` の項目があれば、その祖先を `collapsed` から除外し、最初の描画でその状態を `writeMapState` に書いて開閉の状態として保つ。状態を書くときは常に `writeMapState` に `urlState: false` を指定し、書く状態の `entered` を `undefined` にする
-      3. `layoutMindmap`（`arrange` は引数の `arrange`。無ければ `tidy`）で配置し、`renderMapMindmap`（`readMapAnnotations` の注記、`hints` は `config.features.hints`）を部品『図の枠』（種類 `map`・凡例無し・`wide`・`fitMin` 1）に入れる。ツールのボタンは「全ての枝を開く」・「全ての枝を閉じる」・「配置と選択を元に戻す」（選んだときだけ押せる）。図のツールチップと拡大と縮小・ドラッグでのスクロールは `attachDiagramSteps` で付け、描くたびに `linkAnnotationOwners` で注記の持ち主を合わせる。項目にはドラッグの操作を付けない（項目の上のドラッグは図の枠の中のスクロールになる）
+      3. `layoutMindmap`（`arrange` は引数の `arrange`。無ければ `tidy`）で配置し、`renderMapMindmap`（`readMapAnnotations` の注記、`hints` は `config.features.hints`）を部品『図の枠』（種類 `map`・凡例無し・`wide`・`fitMin` 1）に入れる。ツールのボタンは「全ての枝を開く」・「全ての枝を閉じる」・「配置と選択を元に戻す」（選んだときだけ押せる）。図のツールチップと拡大と縮小・ドラッグでのスクロールは `attachDiagramSteps`（`heightRecord` は図の番号と状態の記録を指定した `mapHeightRecord` の戻り値）で付け、描くたびに `linkAnnotationOwners` で注記の持ち主を合わせる。項目にはドラッグの操作を付けない（項目の上のドラッグは図の枠の中のスクロールになる）
       4. 描いた項目の大きさ（配置の幅を解除した中身の幅。`getBoundingClientRect` の小数の幅と高さを図の拡大率（描く先の `getBoundingClientRect().width` を `offsetWidth` で割った値。1 との差が 0.001 未満か 0 なら 1）で割ってから切り上げた値で、四捨五入した幅で名前が折り返らず、拡大・縮小した図でも図の中の大きさで測る。丸は幅と高さの大きいほうの正方形）を測り、`layoutMindmap` に指定した大きさと違う項目があれば、測った大きさで再配置して再描画する。最初に描いたときは、引数の `focus` の項目があればその項目が、無ければ根が表示する枠に入るように表示する枠の中をスクロールする。根は、`tidy` なら `scrollLeft` を 0 にして縦だけ根の中心を表示する枠の中央に合わせ、`radial` なら根の中心を表示する枠の中央に合わせる
       5. 項目の開閉のボタン（`data-mindmap-toggle`）で `collapsed` を切り替える。「全ての枝を閉じる」は、構成図の入れ子のグループと同じく、子を持つ全ての項目（根を除く）を閉じる
       6. 項目の押せる要素か名前の文字（`.mdmark-diagram-node-name`）を押すと、その項目だけを `selected` にする（選んだ項目を押すと選択を解除する）。名前の文字の `click` は、その時点の文字の選択（`getSelection()` の文字列）が空のときだけ選ぶ（ドラッグで文字を選んだときは選ばない）。説明のマーカー・開閉のボタンでは選ばない。押せる要素にフォーカスして Enter か Space でも選ぶ。Esc は、選んでいれば選択を解除する
@@ -146,6 +147,12 @@ functions:
         condition: 項目が 4 つのマインドマップと、項目が 20 個のマインドマップを、それぞれ `runLayoutSteps` で付ける
         mock: なし（回数は CDP の `Performance.getMetrics` の `LayoutCount` で数える）
         expected: 増えたレイアウトの計算の回数の差が、項目の数の差（16）より少ない
+      - name: test_attach_map_mindmap_when_height_restored
+        case: 正常
+        summary: 変えた高さを、開閉の後にもう一度付けても保つ
+        condition: モックの `MINDMAP` の範囲を、空の `Map` の `states` を指定して付ける。リサイズハンドルにフォーカスして `ArrowDown` を 2 回押し、「体制」を閉じ、`destroy` の後に同じ `states` でもう一度付ける。別に、新しい空の `Map` で付ける
+        mock: なし（ブラウザ）
+        expected: 同じ `states` では、表示する枠の `style.height` が変えた高さと同じで、「体制」が閉じている。新しい `Map` では、表示する枠の高さが最初に開いた直後と同じ
     refs:
       - to: IF-472-35
         item: constraints[map のマインドマップ]

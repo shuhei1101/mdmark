@@ -44,8 +44,8 @@ functions:
 
       全画面のボタンでは `openDiagramDialog` に `attachModal` を指定する（map の図が全画面のモーダルの図に操作を付け直す）。
       図ごとに `attachDiagramTips` を付け、`attachZoom` の `onPanStart` でその `closeOpen` を呼ぶ。
-      `div.mdmark-diagram-resize` を持つ図には `attachDiagramResize` を付け、高さを変えたら `attachZoom` の `refit()` を呼ぶ。
-      `attachDiagramResize` のキーは `diagramHeightKey` に `location.pathname`・`root` の中の `figure.mdmark-diagram` の順・題名を指定する。
+      `div.mdmark-diagram-resize` を持つ図には `attachDiagramResize` を付け、高さを変えたら `DiagramHeightRecord` の `save` と `attachZoom` の `refit()` を呼ぶ。
+      `DiagramHeightRecord` は、`heights` の、`diagramHeightKey` に `root` の中の `figure.mdmark-diagram` の順と題名を指定した鍵の値から作る。
       保った高さがあればその高さで開く。
 
       シーケンス図の参加者の行（`.mdmark-diagram-seq-heads`）は、表示する枠の `scroll` と、文書の中の図では表示する枠をスクロールさせる場所（`scrollParent`）の `scroll` で位置を決める。
@@ -329,11 +329,13 @@ functions:
 
       スクロール・画面の大きさの変化・倍率の操作で呼ぶ場合は、同じ工程を `runLayoutSteps` で最後まで進める。
       全画面のモーダルの図も同じ処理で付ける。
+
+      リサイズハンドルで変えた高さは `heightRecord` で読み書きする。省けない引数にし、保つ先の指定が漏れると型の検査で分かるようにする。
     args:
       - name: options
-        type: '{ root: HTMLElement; figure: HTMLElement; placement: TooltipPlacement; attachModal?: AttachModal }'
+        type: '{ root: HTMLElement; figure: HTMLElement; placement: TooltipPlacement; heightRecord: DiagramHeightRecord; attachModal?: AttachModal }'
         required: true
-        description: 図の範囲の要素・付ける図・図のツールチップを先に出す側・全画面のモーダルに複製した図へ部品の操作を付け直す関数
+        description: 図の範囲の要素・付ける図・図のツールチップを先に出す側・高さの読み書き（map の図は `mapHeightRecord` で作る）・全画面のモーダルに複製した図へ部品の操作を付け直す関数
     returns:
       type: LayoutSteps<() => void>
       description: 付け終えると、付けた操作と監視を解除して開いている全画面を閉じる関数を返却する処理
@@ -344,6 +346,7 @@ functions:
       - MOD-472-177#functions[attachZoomSteps]
       - MOD-472-179#functions[attachDiagramResize]
       - '#functions[openDiagramDialog]'
+      - '#data_models[DiagramHeightRecord]'
     unit_tests:
       - name: test_attach_diagram_steps_when_many
         case: 正常
@@ -351,6 +354,12 @@ functions:
         condition: 参加者の行を持つ map の図の枠を 2 件と 6 件配置し、`--mdmark-sticky-top` を図ごとに `48px` と `2em` で交互に適用して、それぞれの処理を `runLayoutSteps` でまとめて進める。その後、図ごとに途中までスクロールする
         mock: なし（回数は CDP の `Performance.getMetrics` の `LayoutCount` で数える）
         expected: 2 件の場合と 6 件の場合で、付けるときに増えたレイアウトの計算の回数が同じ。スクロールした後の参加者の行の上端が、図ごとの留める位置（±1px）にある
+      - name: test_attach_diagram_steps_when_height_record
+        case: 正常
+        summary: 指定した高さで開き、変えた高さを通知する
+        condition: 幅 600px の要素に幅 500・高さ 1600 の図。`heightRecord` の `kept` が `420` で付け、リサイズハンドルにフォーカスして `ArrowDown` を押す。別に、`kept` が `undefined` で付ける
+        mock: '`heightRecord` の `save` の呼び出しを記録する'
+        expected: '`420` では表示する枠の高さが `420px`、`ArrowDown` の後に `save` が `452` で 1 回呼ばれる。`undefined` では開いた直後の高さが `heightRecord` を使用しない高さ（`--mdmark-diagram-max-height` の上限）で、`save` が呼ばれない'
     refs:
       - to: IF-472-35
         item: constraints[map の図をまとめて描く]
@@ -360,6 +369,10 @@ functions:
         item: constraints[シーケンス図の参加者の行を留める]
         type: requires
         when: 関数 `attachDiagramSteps` を変えるときに、インターフェース定義『文書を描く』の制約「シーケンス図の参加者の行を留める」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[図の高さのリサイズハンドル]
+        type: requires
+        when: 関数 `attachDiagramSteps` を変える際に、インターフェース定義『文書を描く』の制約「図の高さのリサイズハンドル」を守っているかを確認する。
 lead: '図の拡大・縮小・移動・全画面の操作の付与を受け持ち、図の表示の操作を変えるときに参照する。'
 tags:
   - name: topic:図
@@ -375,4 +388,19 @@ notes:
     | `attachFigureSteps`・`attachBrokenImages`（内部の関数） | 図の操作・付ける・ツールチップ・全画面のボタン・読み込めない画像 | `attachDiagrams` の中の、図 1 つに付ける処理と画像を削除する処理 | `attachDiagrams` の処理を移し、`attachDiagrams` と `attachDiagramSteps` の両方から使用する |
     | `attachWheelZoom`（内部の関数） | wheel・ホイール・拡大 | `attachZoom` の `wheelToScroller`（ホイールを文書かスクロールする祖先へ指定する） | 別に新規作成する。`attachZoom` のホイールは倍率を変えない約束で、`data-wheel-zoom` の図だけ倍率を変える処理は持たない。倍率の変更は `attachZoom` が返却する操作の `ratio`・`setRatio` を使用し、倍率の範囲を拡大・縮小のボタンとそろえる |
     | `attachDiagramSteps` | 図の操作・付ける・工程・LayoutSteps | `attachDiagrams`（同じファイル） | 図 1 つに付ける処理は `attachDiagrams` と同じ知識のため、内部の 1 つの処理にまとめて両方から使用する。`attachDiagrams` は `root` の中の全ての図を最後まで進めて片付ける関数を返却し、文書の全ての図をまとめる map の図からは途中で止められないため、工程を返却する関数を分ける |
+    | `DiagramHeightRecord` | 高さ・保つ・height・heights・kept・save・Record | `attachDiagrams` の `heights`（`Map<string, number>`） | 別に新規作成する。`heights` は鍵ごとの数値の記録で、図の番号ごとの状態の中に高さを持つ map の図の記録を指定できない。図 1 つの読み書きに分け、`attachDiagrams` も同じ型を `heights` から作って使用する |
     | `attachRawToggle`（内部の関数） | Raw・mdmark-code-raw・切り替え | コードブロックの Raw のボタン（`code-preview.interact.ts`）・表の元の CSV の切り替え（`table.interact.ts`） | 別に新規作成する。どちらも中身の要素の差し替えが部品ごとに違い、図の枠の表示する枠の `pre` と大きさのノードの `hidden` の切り替えには使用できない。ボタンの外観は `renderCodeRaw` を使用する |
+data_models:
+  - name: DiagramHeightRecord
+    title: 図の高さの読み書き
+    container: src/diagram/diagram.interact.ts
+    usecase: 図を拡大・縮小・移動する
+    role: データモデル
+    summary: 図 1 つの保った高さと、変えた高さを保つ関数。保つ先は指定する側が決める
+    properties:
+      - name: kept
+        type: number | undefined
+        description: 図を付けたときに適用する保った高さ（px）。無ければ `undefined`
+      - name: save
+        type: '(height: number) => void'
+        description: リサイズハンドルで高さを変えるたびに、変えた高さ（px の整数）で呼ぶ関数
