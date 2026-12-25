@@ -2910,6 +2910,12 @@ files:
     related:
       - to: src/diagram/diagram-resize.interact.ts
         type: tests
+  - path: unit/src/media/media-load.interact.browser.test.ts
+    description: 「動画と音声の、近づいた時の読み込みと取り除かれた時の解放」を確認するブラウザで実行する単体テストで、media-load.interact.ts を変えた際に、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:動画, topic:音声]
+    related:
+      - to: src/media/media-load.interact.ts
+        type: tests
   - path: unit/src/media/media-ratio.interact.browser.test.ts
     description: 「幅を記載した画像と動画の縦横の比」を確認するブラウザで実行する単体テストで、media-ratio.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:動画, topic:画像]
