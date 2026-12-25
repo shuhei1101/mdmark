@@ -16285,6 +16285,160 @@ flows:
         type: references
         when: フロー「正常系（左右に並べる差分の中の動画・画像・コピーのボタンを操作する）」を変えるときに、シナリオ『文書の差分を確認する』の「正常シナリオ（左右に並べた本文の中の動画と画像）」の手順と期待値に一致するかを確認する。
     test: test_normal_when_media_operated_in_side_by_side_across_browsers
+  - name: 正常系（左右に並べる差分の中の操作できる部品）
+    summary: 左右に並べる差分の中の操作できる部品を、その部品を描いた本文の定義で再描画する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。描く先の要素の内側の幅は 1200px で、最後に 600px へ変える
+        notes: '`diffMode` は `side-by-side`、`diffControls` は `false`'
+      - name: 操作できる部品を持つ 2 つのリビジョンの取り出し元
+        description: 値ごとの点が全て異なる操作できる部品 A・B（どちらも範囲 0〜10・既定 5 のスライダー 1 つ）と、`<!-- html -->` の範囲の中の部品 C を持ち、`r1` から `r2` で部品 A の点を書き換えた本文を返却する `DiffSource`
+      - name: Mock
+        description: 取り出し元はページの中でメモリーから返却する。外部の依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown, docId, diffSource, diffMode: "side-by-side", diffControls: false })
+        M-->>P: 前と後の本文を左右に並べた差分
+        P->>M: 前の列の部品 A のスライダーを 7 にする
+        M-->>P: r1 の部品 A の点で再描画したグラフ
+        P->>M: 後の列の部品 A・B・C のスライダーを 7 にする
+        M-->>P: r2 の部品ごとの点で再描画したグラフ
+        P->>P: el の内側の幅を 600px にする
+        P->>M: 狭い幅の並びの前と後の部品 A・部品 B のスライダーを 7 にする
+        M-->>P: 部品ごとの点で再描画したグラフ
+      ```
+
+      <!-- /map -->
+    expected:
+      - 前の列の部品 A の `output` の文字が `7` で、グラフの今の値の系列の点が `r1` の部品 A の `table` の `7` の点
+      - 後の列の部品 A・B・C の今の値の系列の点が、それぞれ `r2` の自分の `table` の `7` の点
+      - 前の列の部品 A を動かした後、後の列の部品 A の `output` の文字は `5` のまま
+      - 狭い幅の並びの前の部品 A の点が `r1` の `7` の点、後の部品 A の点が `r2` の `7` の点、変えていない部品 B の点が自分の `7` の点
+    refs:
+      - to: SC-472-55
+        item: scenarios[正常シナリオ（左右に並べた本文の中の操作できる部品）]
+        type: references
+        when: フロー「正常系（左右に並べる差分の中の操作できる部品）」を変えるときに、シナリオ『文書の差分を確認する』の「正常シナリオ（左右に並べた本文の中の操作できる部品）」の手順と期待値に一致するかを確認する。
+    test: test_normal_when_param_in_side_by_side_across_browsers
+  - name: 正常系（ブロックの色分けで操作できる部品を削除する）
+    summary: '`diffMode: "blocks"` で、削除したブロックの中の操作できる部品を前の本文の定義、残した部品を後の本文の定義で再描画する'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+        notes: '`diffMode` は `blocks`'
+      - name: 操作できる部品を削除した 2 つのリビジョンの取り出し元
+        description: 値ごとの点が全て異なる操作できる部品 A・B（どちらも範囲 0〜10・既定 5 のスライダー 1 つ）を段落を挟んで持つ `r1` と、部品 A を削除した `r2` を返却する `DiffSource`
+      - name: Mock
+        description: 取り出し元はページの中でメモリーから返却する。外部の依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown, docId, diffSource, diffMode: "blocks" })
+        M-->>P: 削除した部品 A を差し込んだ本文
+        P->>M: 部品 B のスライダーを 7 にする
+        M-->>P: 部品 B の点で再描画したグラフ
+        P->>M: 削除した部品 A のスライダーを 7 にする
+        M-->>P: 部品 A の点で再描画したグラフ
+      ```
+
+      <!-- /map -->
+    expected:
+      - 部品 A が `data-kind="del"` の差分のブロックの中にある
+      - 部品 B の今の値の系列の点が、部品 B の `table` の `7` の点
+      - 削除した部品 A の今の値の系列の点が、部品 A の `table` の `7` の点
+    refs:
+      - to: SC-472-55
+        item: scenarios[正常シナリオ（描いた結果の上で色分けした本文の中の操作できる部品）]
+        type: references
+        when: フロー「正常系（ブロックの色分けで操作できる部品を削除する）」を変えるときに、シナリオ『文書の差分を確認する』の「正常シナリオ（描いた結果の上で色分けした本文の中の操作できる部品）」の手順と期待値に一致するかを確認する。
+    test: test_normal_when_param_deleted_in_blocks
+  - name: 正常系（比較元から操作できる部品を削除する）
+    summary: '`baseMarkdown` で色分けした本文と、`update` で比較元を解除した本文の操作できる部品を、部品ごとに自分の定義で再描画する'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`diffSource` は指定しない
+      - name: 比較元の Markdown
+        description: 値ごとの点が全て異なる操作できる部品 A・B（どちらも範囲 0〜10・既定 5 のスライダー 1 つ）を段落を挟んで持つ文書
+      - name: 描く Markdown
+        description: 比較元から部品 A を削除した文書
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown, baseMarkdown })
+        M-->>P: 削除した部品 A を差し込んだ本文
+        P->>M: 削除した部品 A と部品 B のスライダーを 7 にする
+        M-->>P: 部品ごとの点で再描画したグラフ
+        P->>M: update({ markdown, baseMarkdown: null })
+        M-->>P: 部品 B のみの本文
+        P->>M: 部品 B のスライダーを 7 にする
+        M-->>P: 部品 B の点で再描画したグラフ
+      ```
+
+      <!-- /map -->
+    expected:
+      - 比較元と比べた本文で、部品 A の今の値の系列の点が部品 A の `table` の `7` の点、部品 B の点が部品 B の `table` の `7` の点
+      - '`update` の後の本文は部品 B のみを持ち、部品 B の今の値の系列の点が部品 B の `table` の `7` の点'
+    refs:
+      - to: SC-472-63
+        item: scenarios[正常シナリオ（操作できる部品を比較元から削除した）]
+        type: references
+        when: フロー「正常系（比較元から操作できる部品を削除する）」を変えるときに、シナリオ『比較元のMarkdownを指定して変更を強調する』の「正常シナリオ（操作できる部品を比較元から削除した）」の手順と期待値に一致するかを確認する。
+    test: test_normal_when_param_deleted_from_base
+  - name: 正常系（右側の目次を持たない文書を左右に並べる）
+    summary: 右側の目次を持たない文書でも、描く先の要素の内側の幅が 48rem 未満の場合に狭い幅の並びへ切り替え、描く先の要素の幅を縮めない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。描く先の要素の内側の幅は 600px・767px・768px・1200px の 4 通り
+        notes: '`diffMode` は `side-by-side`、`diffControls` は `false`'
+      - name: 右側の目次を持たない 2 つの文書の取り出し元
+        description: 見出しの無い文書と、見出しを持ち設定で機能 `side-toc` をオフにした文書。どちらも `r1` から `r2` で段落の単語を 1 つ書き換えた本文を返却する `DiffSource`
+      - name: 幅を中身で決める場所
+        description: '`display: flex` の要素の項目として配置した描く先の要素。見出しの無い文書を、`diffControls` を省いて描く'
+      - name: Mock
+        description: 取り出し元はページの中でメモリーから返却する。外部の依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 内側の幅ごとに mount({ el, markdown, docId, diffSource, diffMode: "side-by-side", diffControls: false })
+        M-->>P: 768px 未満は狭い幅の並び、768px 以上は左右の列
+        P->>M: 幅を中身で決める場所の el に mount({ el, markdown, docId, diffSource, diffMode: "side-by-side" })
+        P->>M: 「変更表示」を押す
+        M-->>P: 描く先の要素の幅を縮めずに出した狭い幅の並び
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 つの文書とも、内側の幅が 600px・767px の場合は `div.mdmark-diff-pair-stacked` のみが表示され、768px・1200px の場合は `div.mdmark-diff-pair` のみが表示される
+      - 幅を中身で決める場所では、「変更表示」を押した後の描く先の要素の内側の幅が「変更表示」のボタンの幅以上で、`div.mdmark-diff-pair-stacked` のみが表示される
+    refs:
+      - to: SC-472-55
+        item: scenarios[正常シナリオ（見出しの無い文書を狭い幅で左右に並べる）]
+        type: references
+        when: フロー「正常系（右側の目次を持たない文書を左右に並べる）」を変えるときに、シナリオ『文書の差分を確認する』の「正常シナリオ（見出しの無い文書を狭い幅で左右に並べる）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-55
+        item: scenarios[正常シナリオ（右側の目次をオフにした文書を狭い幅で左右に並べる）]
+        type: references
+        when: フロー「正常系（右側の目次を持たない文書を左右に並べる）」を変えるときに、シナリオ『文書の差分を確認する』の「正常シナリオ（右側の目次をオフにした文書を狭い幅で左右に並べる）」の手順と期待値に一致するかを確認する。
+    test: test_normal_when_side_by_side_without_side_toc_across_browsers
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -17450,7 +17604,8 @@ constraints:
       リストはいちばん外の項目（`li`）、表は `tbody` の行（`tr`）を 1 つのブロックにする。
       ブロックの行の範囲は `data-source-line` から次のブロックの `data-source-line` の前まで。
       制約「差分の計算」の行の比べで、後のブロックの範囲に空白だけでない追加した行があるか、同じ行のブロックの境目が動いた（前の 1 つのブロックの途中の行が後のブロックの開始の行になった・前のブロックの開始の行が後のブロックの途中の行になった。空行で段落を分けた・つないだ）ときは、境目が動いた後のブロックに追加の色を適用する。
-      前のブロックで範囲の空白だけでない行が全て削除した行のものは削除の候補にし、制約「書き換えと入れ替えの見分け」で削除したブロックを決める
+      前のブロックで範囲の空白だけでない行が全て削除した行のものは削除の候補にし、制約「書き換えと入れ替えの見分け」で削除したブロックを決める。
+      操作できる部品（埋め込んだ HTML と 2 つの文を比べる範囲の中の部品を含む）は、削除したブロックの中の部品を前の Markdown の定義、それ以外の部品を後の Markdown の定義で再描画する
     notes: 確認ログの色分けの描き方（B）とリストと表の単位（A）。`sections` は既定でオンで、見出しの後ろは `mdmark-section-body` に入る（`src/section/section.syntax.ts` の `wrapSections`）。セクションの開閉・右側の目次・アンカーは普通の描き方のまま使用する
   - item: 比較元の Markdown
     constraint: '`baseMarkdown` が文字列のとき、取り出し元を呼ばずに、前を `baseMarkdown`、後を `markdown` として制約「描いた文書のブロックの色分け」のとおり本文を描く。`diffSource` も指定したときは、本文の中の色分けに比較元を使用し、取り出し元は差分を開く UI（`diffMode` が `button`・`open`）にだけ使用する。`diffMode` が `blocks` のときは取り出し元の `revisions`・`content` を呼ばない。`update` で比較元を差し替えたときと、比較元のまま本文を差し替えたときは、色分けをもう一度計算する'
@@ -18158,9 +18313,13 @@ constraints:
 
       48rem 未満のときは左右に並べず、変えたブロックだけ前（削除の色）の下に後（追加の色）を縦に並べ、それぞれの直前に `前: {label}`・`後: {label}` の小さい見出しを配置し、変えていないブロックは 1 回だけ出す。この並びは左右の列と別の 1 列の要素で描き、読み上げとフォーカスの順を見た目の順と同じにする。
 
+      48rem と比べる幅は、描く先の要素の余白（`padding`）を除いた内側の幅にする。右側の目次を持たない文書では、差分の場所の幅で判定する（描く先の要素の内側の幅と等しく、コメントの余白の列を持つ文書ではその列と間隔の分だけ狭い）。右側の目次の有無によらず切り替え、切り替えの判定のために描く先の要素の幅を変えない。
+
       右側の目次・用語の下線・コメントは差分の場所の中に付けず、差分の場所を片付けるとき（もう一度押す・`update`・`destroy`）に描いた図などの受け取りも解除する。
 
       動画と音声の読み込みの時機と `mediaAutoplay` は、並べた本文にも `mount` の本文と同じく適用する。並べた本文の中の部品の操作は、並びに付けた操作のみが 1 回処理し、外の文書に付けた操作では処理しない（再生のボタンか画像を 1 回押すと開くダイアログは 1 つ、コピーのボタンを 1 回押すとクリップボードへ書き込む回数は 1 回）。操作を付ける機能は、並べた 2 つの本文のどちらかでオンの機能にする（設定でオフの機能も、本文の `features` のマーカーがオンにしていれば操作できる）。
+
+      並べた本文の中の操作できる部品（埋め込んだ HTML と 2 つの文を比べる範囲の中の部品を含む）は、前の列・後の列・狭い幅の並びのどれでも、その部品を描いた本文の定義で再描画する。
 
       リビジョンの選び方、リビジョンが 1 つのときと取り出し元が失敗したときの文面は、差分の行と同じ
     notes: 狭い幅の見せ方と広い幅の 1 つのスクロールはモック作成の確認ログの決定。外観はモック `docs/mock/components/diff-side-by-side/`。列の行を合わせる構造は部品設計
