@@ -552,6 +552,77 @@ test("test_attach_media_loads_when_removed_before_notified", async () => {
   }
 });
 
+// 順番を待つ動画が画面に入って待ちが空になっても、1 フレームに 1 個ずつ解放する（正常系）
+test("test_attach_media_loads_when_waiting_returned_visible", async () => {
+  // 準備
+  stubPlay();
+  const others = createRootFromHtml(figureHtml() + figureHtml() + figureHtml());
+  await attachTracked(others);
+  const media = mediaIn(others);
+  await waitForLoads(media);
+  const root = createRootFromHtml(
+    tallHtml({
+      height: 3_000,
+      content: figureHtml({
+        top: VIEWPORT.height + 200,
+        attributes: `${PENDING_AUTOPLAY} muted`,
+      }),
+    }),
+  );
+  const pending = firstMedia(root);
+  await attachTracked(root);
+  await waitForLoads([pending]);
+  const nextFrame = stubFrames();
+  // 取り除いて順番に入れた後、フレームを進める前に画面の中へ戻す
+  root.remove();
+  await Promise.resolve();
+  pending.closest("figure")?.style.setProperty("top", "0");
+  document.body.prepend(root);
+  await vi.waitFor(() => {
+    expect(pending.hasAttribute("autoplay")).toBe(true);
+  });
+  // 実行
+  others.remove();
+  await settle();
+  const counts = media.map(() => {
+    nextFrame();
+    return media.filter((item) => !item.hasAttribute("src")).length;
+  });
+  // 検証
+  expect(counts).toEqual([1, 2, 3]);
+});
+
+// 戻す前に `src` を変えて取り除き直した動画は、変えた後の記録で戻す（正常系）
+test("test_attach_media_loads_when_src_changed_before_restored", async () => {
+  // 準備
+  const root = createRootFromHtml(figureHtml({ src: LONG_WEBM }));
+  const media = firstMedia(root);
+  await attachTracked(root);
+  await waitForLoads([media]);
+  root.remove();
+  await waitForRelease(media);
+  // 実行: `src` が戻った直後に、読み込みを待たずに別の `src` と速度へ変えて取り除く
+  const changed = new Promise<void>((resolve) => {
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      media.setAttribute("src", SHORT_WEBM);
+      media.playbackRate = 1.5;
+      root.remove();
+      resolve();
+    });
+    observer.observe(media, { attributeFilter: ["src"] });
+  });
+  document.body.append(root);
+  await changed;
+  await waitForRelease(media);
+  document.body.append(root);
+  // 検証
+  await waitForLoads([media]);
+  await settle();
+  expect(media.getAttribute("src")).toBe(SHORT_WEBM);
+  expect(media.playbackRate).toBe(1.5);
+});
+
 // 解放した後に設定された `src` を優先し、再生位置を戻さない（正常系）
 test("test_attach_media_loads_when_src_replaced_after_release", async () => {
   // 準備
