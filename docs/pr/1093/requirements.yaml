@@ -110,3 +110,6 @@ scope_out:
   - item: 埋め込んだ HTML（`<!-- html -->` の範囲）に直接記載した `<video autoplay>`・`<audio autoplay>` の自動再生の制御
     reason: '`mediaAutoplay` と読み込みの時機の対象は、記法が描く再生バーを持つ動画・音声（`figure.mdmark-media`）で、IF-472-35 の制約どおり、作成者が HTML に直接記載した要素の属性は変えないため対応しない'
     plan: none
+  - item: project-index が `tests/files.yaml` を読み込めず、テストの行が全て検索結果から除かれる不具合（`unit/helpers/media/short.mp3` の行）の修正
+    reason: 規約『ドキュメント管理』の、検索の対象からの除外は `documents[].exclude` に記載する決まりから外れている。#1085 で追加された行によるもので、今回の要望に含まれない
+    plan: '#1100'
