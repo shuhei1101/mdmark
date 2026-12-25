@@ -17,7 +17,7 @@ docs:
     status: todo
   - page: docs/guide/API.mark.md
     new: false
-    change: 「表の状態」に、テーブル設定を付ける条件と、描き直しで保つ条件を記載する
+    change: 「表の状態」に、テーブル設定を付ける条件と、描き直しで保つ条件を記載する。直接編集せず、設計書の修正の後に `npm run docs:reference` で生成し直す
     status: todo
 scope_out:
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
