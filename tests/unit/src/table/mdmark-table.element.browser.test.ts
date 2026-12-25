@@ -272,7 +272,7 @@ test("test_render_now_when_invalid", async () => {
   expect(element.querySelector(".mdmark-notice")).toBeNull();
 });
 
-// 行のデータを代入し直すと並べ替えと絞り込みを保って描き直す（正常系）
+// 行のデータのみを代入し直すと、表を作り直さず、並べ替えと絞り込みを適用した行に置き換える（正常系）
 test("test_render_now_when_rows_reassigned", async () => {
   // 準備
   await loadElement();
@@ -282,8 +282,7 @@ test("test_render_now_when_rows_reassigned", async () => {
   await flush();
   sortButton({ element, column: 3 }).click();
   filterState({ element, value: "進行中" });
-  // 実行
-  element.rows = [
+  const reassigned = [
     ...rows(),
     {
       key: "R6",
@@ -295,12 +294,25 @@ test("test_render_now_when_rows_reassigned", async () => {
       },
     },
   ];
+  /** 今の並べ替えと、表示している行と、表を作った回数 */
+  const measure = () => ({
+    sort: element.querySelectorAll("thead th")[3]?.getAttribute("aria-sort"),
+    keys: shownKeys(element),
+    drawn: vi.mocked(renderTable).mock.calls.length,
+  });
+  vi.mocked(renderTable).mockClear();
+  // 実行
+  element.rows = reassigned;
   await flush();
+  const replaced = measure();
+  element.columns = columns();
+  element.rows = reassigned;
+  await flush();
+  const redrawn = measure();
   // 検証
-  expect(
-    element.querySelectorAll("thead th")[3]?.getAttribute("aria-sort"),
-  ).toBe("descending");
-  expect(shownKeys(element)).toEqual(["R6", "R2", "R3"]);
+  const shown = { sort: "descending", keys: ["R6", "R2", "R3"] };
+  expect(replaced).toEqual({ ...shown, drawn: 0 });
+  expect(redrawn).toEqual({ ...shown, drawn: 1 });
 });
 
 // アプリが preventDefault すると前の値に戻す（正常系）
@@ -766,8 +778,8 @@ test("test_render_now_when_columns_feature_kept", async () => {
   // 実行
   const results = [];
   for (const properties of [
-    { rows: rows() },
-    { rows: rows() },
+    { columns: columns() },
+    { columns: columns() },
     { features: { count: {} } },
     { state: { hidden: [] } },
     { state: { sort: { key: "title", direction: "asc" } } },
@@ -801,8 +813,8 @@ test("test_render_now_when_columns_feature_not_added", async () => {
   const invalid = await renderedTable({ state: { hidden: ["updated"] } });
   const rendered = [empty, firstColumn].map(switchState);
   // 実行
-  empty.rows = rows();
-  firstColumn.rows = rows();
+  empty.columns = columns();
+  firstColumn.columns = columns();
   toggleColumn({ element: byFeature, title: "担当" });
   toggleColumn({ element: byFeature, title: "担当" });
   byFeature.features = {};
@@ -832,7 +844,7 @@ test("test_render_now_when_columns_feature_disabled", async () => {
   const eyesBefore = switchState(byState).eyes;
   toggleColumn({ element: byState, title: "更新日" });
   // 実行
-  byState.rows = rows();
+  byState.columns = columns();
   await flush();
   const byColumn = await renderedTable({
     features,
@@ -1336,7 +1348,7 @@ test("test_render_now_when_rowpress_disabled", async () => {
   expect(clicks).toEqual([{ key: "R1" }]);
 });
 
-// 並べ替えと列の並びを戻して描いた行を押せない表は、表示している最初の編集できるセルを tabindex=0 にする（正常系）
+// 状態を戻して描いた行を押せない表は、最初の編集できるセルか、描き直す前と同じキーのセルを tabindex=0 にする（正常系）
 test("test_render_now_when_unpressable_state_restored", async () => {
   // 準備
   await loadElement();
@@ -1387,11 +1399,14 @@ test("test_render_now_when_unpressable_state_restored", async () => {
   expect(
     ordered.querySelector("tbody .mdmark-cell-editable")?.textContent,
   ).toBe(rows()[0]?.values.owner);
-  for (const element of [sorted, ordered, redrawn]) {
+  for (const element of [sorted, ordered]) {
     const { current, first } = focusCells(element);
     expect(current).toHaveLength(1);
     expect(current[0]).toBe(first[0]);
   }
+  expect(focusCells(redrawn).current).toEqual([
+    redrawn.querySelector('tr[data-key="R1"] .mdmark-cell-editable'),
+  ]);
 });
 
 // 行を押せない表の行を代入し直すと、同じ行と列のセルへフォーカスを戻す（正常系）
@@ -1425,14 +1440,17 @@ test("test_render_now_when_app_rows_replaced_with_cell_focus", async () => {
   expect(document.activeElement).toBe(ownerOf(1));
   expect(bodyRows(element)[1]?.dataset["key"]).toBe("R2");
   expect(window.scrollY).toBe(before);
-  // 実行
+  // 実行: 編集中の R2 を除き、前の並びで次の R4 を 2 行目に残す
+  element.pageSize = 3;
+  element.rows = ["R3", "R2", "R4"].map((key) => appRow({ key }));
+  await flush();
   ownerOf(1)?.click();
   const editing = ownerOf(1)?.querySelector("input");
-  element.rows = [appRow({ key: "R7" }), appRow({ key: "R8" })];
+  element.rows = [appRow({ key: "R3" }), appRow({ key: "R4" })];
   await flush();
   // 検証
   expect(editing).toBeInstanceOf(HTMLInputElement);
-  expect(document.activeElement).toBe(ownerOf(0));
+  expect(document.activeElement).toBe(ownerOf(1));
   expect(element.querySelectorAll("tbody tr[tabindex]")).toHaveLength(0);
   expect(edits).toEqual([]);
 });
@@ -1803,7 +1821,7 @@ test("test_reserve_render_when_reserved_while_rendering", async () => {
 test("test_render_reserved_when_many_elements", async () => {
   // 準備
   await loadElement();
-  /** 列の幅とピン止めの状態を持つ要素を並べて描き、描き直して、それぞれの回数を返却する */
+  /** 列の幅とピン止めの状態を持つ要素を並べて描き、行を置き換え、描き直して、それぞれの回数を返却する */
   const drawMany = async (count: number) => {
     const tables = Array.from(
       { length: count },
@@ -1818,9 +1836,15 @@ test("test_render_reserved_when_many_elements", async () => {
       }
       await settle();
     });
-    const again = await countLayouts(async () => {
+    const replaced = await countLayouts(async () => {
       for (const element of tables) {
         element.rows = rows().slice(1, 4);
+      }
+      await settle();
+    });
+    const redrawn = await countLayouts(async () => {
+      for (const element of tables) {
+        element.columns = columns();
       }
       await settle();
     });
@@ -1828,7 +1852,10 @@ test("test_render_reserved_when_many_elements", async () => {
     for (const element of tables) {
       element.remove();
     }
-    return { layouts: [first.layouts, again.layouts], keys };
+    return {
+      layouts: [first.layouts, replaced.layouts, redrawn.layouts],
+      keys,
+    };
   };
   // 実行
   const two = await drawMany(2);
@@ -1851,6 +1878,7 @@ test("test_render_reserved_when_failed_between_steps", async () => {
   });
   // 実行
   for (const element of tables) {
+    element.columns = columns();
     element.rows = rows().slice(0, 2);
   }
   await settle();
@@ -1953,11 +1981,15 @@ test("test_render_now_when_fill", async () => {
 // fill の描き直しで、縦と横のスクロールの位置を保つ（正常系）
 test("test_render_now_when_fill_redrawn", async () => {
   // 準備
-  const { assignRows, scroller, scrolled } = await createFilled({ count: 20 });
+  const { element, assignRows, scroller, scrolled } = await createFilled({
+    count: 20,
+  });
   scroller().scrollTo(50, 100);
   // 実行
+  element.columns = filledColumns();
   await assignRows(20);
   const same = scrolled();
+  element.columns = filledColumns();
   await assignRows(8);
   // 検証
   const end = scroller().scrollHeight - scroller().clientHeight;
@@ -2010,4 +2042,285 @@ test("test_render_now_when_fill_invalid", async () => {
     "<code>fill</code>",
   );
   expect(element.hasAttribute("data-fill")).toBe(false);
+});
+
+/** 担当の列を編集でき、操作の列に着手と削除のボタンを描く列の定義 */
+const actionColumns = () => [
+  { key: "title", title: "タイトル" },
+  { key: "owner", title: "担当", editable: true },
+  {
+    key: "action",
+    title: "操作",
+    render: () => {
+      const actions = document.createElement("span");
+      actions.append(
+        ...["着手", "削除"].map((label) => {
+          const button = document.createElement("button");
+          button.textContent = label;
+          return button;
+        }),
+      );
+      return actions;
+    },
+  },
+];
+
+/** タイトルと担当の値を持つ 3 行の行のデータ（`owner` は `R2` の担当） */
+const actionRows = (owner = "佐藤") =>
+  ["R1", "R2", "R3"].map((key) => ({
+    key,
+    values: {
+      title: key,
+      owner: key === "R2" ? owner : "佐藤",
+      action: null,
+    },
+  }));
+
+/** 操作の列を持つ表を描く */
+const createActionTable = async ({
+  processing,
+  pressable,
+}: {
+  processing: "element" | "app";
+  pressable: boolean;
+}) => {
+  await loadElement();
+  const element: AppTable = createTable();
+  element.rowProcessing = processing;
+  element.totalRows = 3;
+  element.columns = actionColumns();
+  element.rows = actionRows();
+  element.features = pressable ? {} : { rowpress: { enabled: false } };
+  await flush();
+  return element;
+};
+
+/** `R2` の行・担当のセル・着手のボタン */
+const secondRowOf = (element: HTMLElement) => {
+  const row = defined(bodyRows(element)[1]);
+  return {
+    row,
+    cell: defined(row.cells[1]),
+    button: elementOf({
+      value: row.querySelector("button"),
+      type: HTMLButtonElement,
+    }),
+  };
+};
+
+// 行の値により列の操作の構成が変わる場合は、rows のみの代入でも表を描き直す（正常系）
+test("test_render_now_when_rows_change_column_tools", async () => {
+  // 準備
+  await loadElement();
+  const element = createTable();
+  element.columns = [
+    { key: "title", title: "タイトル" },
+    { key: "owner", title: "担当", filter: {} },
+  ];
+  const ownerRows = (owner: string | string[]) => [
+    { key: "R1", values: { title: "設計", owner } },
+  ];
+  element.rows = ownerRows("佐藤");
+  await flush();
+  // 実行
+  const drawn = [];
+  for (const owner of [
+    ["佐藤", "鈴木"],
+    ["田中", "鈴木"],
+  ]) {
+    vi.mocked(renderTable).mockClear();
+    element.rows = ownerRows(owner);
+    await flush();
+    drawn.push(vi.mocked(renderTable).mock.calls.length);
+  }
+  // 検証
+  expect(drawn).toEqual([1, 0]);
+  expect(
+    element.querySelector('.mdmark-filter-drawer [data-match="all"]')
+      ?.textContent,
+  ).toContain("全てを含む");
+});
+
+// rowProcessing と行を押せるかの 4 通りで、rows の代入の後も同じ行と列の要素がフォーカスを持つ（正常系）
+test.each([
+  { processing: "element", pressable: true },
+  { processing: "element", pressable: false },
+  { processing: "app", pressable: true },
+  { processing: "app", pressable: false },
+] as const)(
+  "test_render_now_when_focus_kept_on_rows ($processing, pressable: $pressable)",
+  async ({ processing, pressable }) => {
+    // 準備
+    const element = await createActionTable({ processing, pressable });
+    const events = vi.fn();
+    element.addEventListener("mdmark-row-click", events);
+    element.addEventListener("mdmark-cell-edit", events);
+    for (const kind of ["button", pressable ? "row" : "cell"] as const) {
+      const before = secondRowOf(element)[kind];
+      before.focus();
+      expect(document.activeElement).toBe(before);
+      // 実行
+      element.rows = actionRows("鈴木");
+      await flush();
+      // 検証
+      expect(before.isConnected).toBe(false);
+      expect(document.activeElement).toBe(secondRowOf(element)[kind]);
+    }
+    expect(events).not.toHaveBeenCalled();
+  },
+);
+
+// 描き直しの後に、同じ行・見出し・閉じたドロワーを開くボタンへフォーカスを戻す（正常系）
+test("test_render_now_when_focus_kept_on_redraw", async () => {
+  // 準備
+  const element = await createActionTable({
+    processing: "element",
+    pressable: true,
+  });
+  /** 担当の列を文字で絞り込む列の定義 */
+  const filteredColumns = () =>
+    actionColumns().map((column) =>
+      column.key === "owner"
+        ? { ...column, filter: { type: "text" as const } }
+        : column,
+    );
+  element.columns = filteredColumns();
+  await flush();
+  const inHead = (selector: string) =>
+    elementOf({
+      value: element.querySelector(`th[data-column-key="owner"] ${selector}`),
+      type: HTMLElement,
+    });
+  const outside = addOutsideButton({ root: element, place: "after" });
+  const cases = [
+    {
+      focus: () => {
+        secondRowOf(element).button.focus();
+      },
+      expected: () => secondRowOf(element).button,
+    },
+    {
+      focus: () => {
+        inHead(".mdmark-sort").focus();
+      },
+      expected: () => inHead(".mdmark-sort"),
+    },
+    {
+      // 開くと、ドロワーの最初の入力欄へフォーカスが移る
+      focus: () => {
+        inHead(".mdmark-filter").click();
+      },
+      expected: () => inHead(".mdmark-filter"),
+    },
+    {
+      focus: () => {
+        outside.focus();
+      },
+      expected: () => outside,
+    },
+  ];
+  for (const { focus, expected } of cases) {
+    focus();
+    const before = document.activeElement;
+    // 実行
+    element.columns = filteredColumns();
+    element.rows = actionRows();
+    await flush();
+    // 検証
+    expect(before).not.toBe(document.body);
+    expect(document.activeElement).toBe(expected());
+  }
+});
+
+// Tab で編集を確定した受け取りの中で行を代入しても、移る先の要素がフォーカスを持つ（正常系）
+test.each([
+  { redraws: false, pressable: true },
+  { redraws: false, pressable: false },
+  { redraws: true, pressable: true },
+  { redraws: true, pressable: false },
+])(
+  "test_render_now_when_rows_assigned_on_tab (redraws: $redraws, pressable: $pressable)",
+  async ({ redraws, pressable }) => {
+    // 準備
+    const element = await createActionTable({
+      processing: "element",
+      pressable,
+    });
+    const edits: unknown[] = [];
+    element.addEventListener("mdmark-cell-edit", (event) => {
+      const { value } = (event as CustomEvent<{ value: string }>).detail;
+      edits.push(value);
+      if (redraws) {
+        element.columns = actionColumns();
+      }
+      element.rows = actionRows(value);
+    });
+    const { cell, row } = secondRowOf(element);
+    cell.click();
+    elementOf({
+      value: cell.querySelector("input"),
+      type: HTMLInputElement,
+    }).value = "田中";
+    // 実行
+    await userEvent.keyboard("{Tab}");
+    await flush();
+    // 検証
+    const after = secondRowOf(element);
+    expect(row.isConnected).toBe(false);
+    expect(document.activeElement).toBe(after.button);
+    expect(after.cell.textContent).toBe("田中");
+    expect(edits).toEqual(["田中"]);
+  },
+);
+
+// rows の代入で絞り込みの候補が変わっても、フォーカスを絞り込みのボタンへ移さない（正常系）
+test("test_render_now_when_rows_change_candidates", async () => {
+  // 準備
+  await loadElement();
+  const element = createTable();
+  element.columns = columns();
+  element.rows = rows();
+  await flush();
+  element.querySelector<HTMLButtonElement>(".mdmark-filter")?.click();
+  const drawer = elementOf({
+    value: element.querySelector(".mdmark-filter-drawer:not([hidden])"),
+    type: HTMLElement,
+  });
+  const candidate = drawer.querySelector<HTMLInputElement>(
+    'input[value="進行中"]',
+  );
+  candidate?.focus();
+  /** 状態を指定した行のデータ */
+  const rowsOfStates = (states: string[]) =>
+    states.map((...[state, index]) => ({
+      key: `S${String(index)}`,
+      values: { title: "設計", state, owner: "佐藤", updated: "2026-11-20" },
+    }));
+  // 実行
+  const results = [];
+  for (const states of [
+    ["未着手", "進行中", "完了", "保留"],
+    ["未着手", "完了", "保留"],
+    [],
+  ]) {
+    element.rows = rowsOfStates(states);
+    await flush();
+    const active = document.activeElement;
+    results.push({
+      focused:
+        active instanceof HTMLInputElement
+          ? active.value
+          : active === drawer
+            ? "ドロワー"
+            : "ほか",
+      isOpen: !drawer.hidden && drawer.isConnected,
+    });
+  }
+  // 検証
+  expect(candidate).not.toBeNull();
+  expect(results).toEqual([
+    { focused: "進行中", isOpen: true },
+    { focused: "完了", isOpen: true },
+    { focused: "ドロワー", isOpen: true },
+  ]);
 });

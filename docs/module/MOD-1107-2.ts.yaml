@@ -212,3 +212,5 @@ tags:
   - name: topic:フォーカス
   - name: topic:dom
   - name: action:操作
+test_files:
+  - tests/unit/src/table/mdmark-table-focus.interact.browser.test.ts

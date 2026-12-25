@@ -1232,3 +1232,83 @@ test("test_check_table_spec_when_fill_invalid", async () => {
   // 検証
   expect(paths).toEqual(["fill", "fill"]);
 });
+
+/** 列の操作の構成を比べる、1 行の行のデータ */
+const toolRows = (values: Record<string, string | string[]> = {}) => [
+  {
+    key: "R1",
+    values: {
+      title: "設計",
+      state: "未着手",
+      owner: "佐藤",
+      updated: "2026-11-20",
+      ...values,
+    },
+  },
+];
+
+/** 長文とみなす値 */
+const LONG_TEXT = "長い説明の文が続く。".repeat(20);
+
+// 行の値のみが変わる場合は同じ、列の操作が変わる場合は違うと判定する（正常系）
+test("test_has_same_column_tools", async () => {
+  // 準備
+  const { hasSameColumnTools, toTableOptions } = await loadLogic();
+  const plain = columns();
+  const filtered = columns().map((column) =>
+    column.key === "owner" ? { ...column, filter: {} } : column,
+  );
+  const unsortable = columns().map((column) =>
+    column.key === "owner" ? { ...column, sortable: false } : column,
+  );
+  const cases = [
+    { columns: plain, next: toolRows({ owner: "鈴木" }) },
+    { columns: plain, next: [] },
+    { columns: plain, next: toolRows({ owner: ["佐藤", "鈴木"] }) },
+    { columns: filtered, next: toolRows({ owner: LONG_TEXT }) },
+    { columns: unsortable, next: toolRows({ owner: LONG_TEXT }) },
+  ];
+  // 実行
+  const results = cases.map(({ columns: definitions, next }) => {
+    const [before, after] = [toolRows(), next].map((data) =>
+      toTableOptions({
+        spec: { columns: definitions, rows: data, features: undefined },
+      }),
+    );
+    return hasSameColumnTools({
+      before: defined(before),
+      after: defined(after),
+      rowProcessing: undefined,
+    });
+  });
+  // 検証
+  expect(results).toEqual([true, true, false, false, false]);
+});
+
+// アプリが行を処理する表は、行の値によらず同じと判定する（正常系）
+test("test_has_same_column_tools_when_app", async () => {
+  // 準備
+  const { hasSameColumnTools, toTableOptions } = await loadLogic();
+  const [before, after] = [toolRows(), toolRows({ owner: LONG_TEXT })].map(
+    (data) =>
+      toTableOptions({
+        spec: {
+          columns: columns().map((column) =>
+            column.key === "owner" ? { ...column, filter: {} } : column,
+          ),
+          rows: data,
+          features: undefined,
+        },
+        rowProcessing: "app",
+        totalRows: 1,
+      }),
+  );
+  // 実行
+  const result = hasSameColumnTools({
+    before: defined(before),
+    after: defined(after),
+    rowProcessing: "app",
+  });
+  // 検証
+  expect(result).toBe(true);
+});

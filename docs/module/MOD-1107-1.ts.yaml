@@ -129,3 +129,5 @@ tags:
     main: true
   - name: topic:フォーカス
   - name: action:操作
+test_files:
+  - tests/unit/src/table/mdmark-table-focus.logic.test.ts

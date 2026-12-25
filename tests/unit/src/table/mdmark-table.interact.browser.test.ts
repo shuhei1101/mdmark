@@ -1,5 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
+import { elementOf } from "../../../checked.ts";
 import { unchecked } from "../../../unchecked.ts";
 import {
   addStyles,
@@ -1381,4 +1383,133 @@ test("test_focus_row_by_key_when_head_stuck", async () => {
   focusRowByKey({ wrapper, key: "T-5" });
   await nextFrames();
   expect(window.scrollY).toBe(scrollY);
+});
+
+/** `R1`〜`R4` の行と、行のキーの無い行を持つ表（`R2` は絞り込みで隠れ、`R3` は今のページの外） */
+const createPartlyHiddenTable = () => {
+  const table = createUnpressableTable({ count: 4 });
+  table.rowAt(1).hidden = true;
+  table.rowAt(2).classList.add("is-page-hidden");
+  table.rowAt(3).after(document.createElement("tr"));
+  return table;
+};
+
+// 隠れた行を含め、行のキーを持つ行のみを返却する（正常系）
+test("test_keyed_rows", async () => {
+  // 準備
+  const { keyedRows } = await loadRows();
+  const { wrapper, rowAt } = createPartlyHiddenTable();
+  // 実行
+  const rows = keyedRows(wrapper);
+  // 検証
+  expect(rows).toEqual([0, 1, 2, 3].map(rowAt));
+});
+
+// 絞り込みで隠れた行と今のページの外の行を除く（正常系）
+test("test_shown_rows", async () => {
+  // 準備
+  const { shownRows } = await loadRows();
+  const { wrapper, rowAt } = createPartlyHiddenTable();
+  // 実行
+  const some = shownRows(wrapper);
+  for (const row of [0, 1, 2, 3]) {
+    rowAt(row).hidden = true;
+  }
+  const none = shownRows(wrapper);
+  // 検証
+  expect(some).toEqual([rowAt(0), rowAt(3)]);
+  expect(none).toEqual([]);
+});
+
+// class を持つ行のみを押せる行と判定する（正常系）
+test("test_is_pressable", async () => {
+  // 準備
+  const { isPressable } = await loadRows();
+  const pressable = createUnpressableTable({ pressable: true }).rowAt(0);
+  const unpressable = createUnpressableTable().rowAt(0);
+  // 実行
+  const results = [pressable, unpressable, null].map(isPressable);
+  // 検証
+  expect(results).toEqual([true, false, false]);
+});
+
+// 指定した行のみを Tab の対象にし、フォーカスを移さない（正常系）
+test("test_set_focus_row", async () => {
+  // 準備
+  const { setFocusRow } = await loadRows();
+  const { root, wrapper, rowAt } = createUnpressableTable({ pressable: true });
+  rowAt(0).tabIndex = 0;
+  const button = addOutsideButton({ root, place: "after" });
+  button.focus();
+  // 実行
+  setFocusRow({ wrapper, target: rowAt(2) });
+  // 検証
+  expect([0, 1, 2].map((row) => rowAt(row).tabIndex)).toEqual([-1, -1, 0]);
+  expect(document.activeElement).toBe(button);
+});
+
+// フォーカスを持つ要素を返却し、表の外なら undefined にする（正常系）
+test("test_focus_target_in", async () => {
+  // 準備
+  const { attachTableRows, focusTargetIn } = await loadRows();
+  const { root, wrapper } = await createTable();
+  detachers.push(attachTableRows({ wrapper, handlers: createHandlers() }));
+  const button = addOutsideButton({ root, place: "after" });
+  const row = defined(bodyRows(root)[1]);
+  // 実行
+  row.focus();
+  const inside = focusTargetIn(wrapper);
+  button.focus();
+  const outside = focusTargetIn(wrapper);
+  // 検証
+  expect(inside).toBe(row);
+  expect(outside).toBeUndefined();
+});
+
+// フォーカスが移る途中は、移る先の要素を返却する（正常系）
+test("test_focus_target_in_when_moving", async () => {
+  // 準備
+  const { attachTableRows, focusTargetIn } = await loadRows();
+  /** 最後の行の担当を編集し、Tab キーで移る途中の対象と、移った後の対象を返却する */
+  const moveByTab = async (hasButton: boolean) => {
+    const { root, wrapper, cellAt } = createUnpressableTable();
+    const inner = document.createElement("button");
+    inner.textContent = "行の中";
+    if (hasButton) {
+      cellAt({ row: 2, column: 2 }).after(document.createElement("td"));
+      cellAt({ row: 2, column: 3 }).append(inner);
+    }
+    const outer = addOutsideButton({ root, place: "after" });
+    const targets: unknown[] = [];
+    detachers.push(
+      attachTableRows({
+        wrapper,
+        handlers: {
+          ...createHandlers(),
+          onCellEdit: () => {
+            queueMicrotask(() => {
+              targets.push(document.activeElement, focusTargetIn(wrapper));
+            });
+            return true;
+          },
+        },
+      }),
+    );
+    const cell = cellAt({ row: 2, column: 2 });
+    cell.click();
+    inputIn(cell).value = "田中";
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(hasButton ? inner : outer);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    elementOf({ value: document.activeElement, type: HTMLElement }).blur();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return { targets, after: focusTargetIn(wrapper), inner };
+  };
+  // 実行
+  const inside = await moveByTab(true);
+  const outside = await moveByTab(false);
+  // 検証: 移る途中は、どの要素もフォーカスを持たない
+  expect(inside.targets).toEqual([document.body, inside.inner]);
+  expect(outside.targets).toEqual([document.body, undefined]);
+  expect([inside.after, outside.after]).toEqual([undefined, undefined]);
 });

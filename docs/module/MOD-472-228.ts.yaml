@@ -926,7 +926,7 @@ functions:
       - name: test_replace_table_rows_when_candidates_changed
         case: 正常
         summary: select の候補を新規の行から作り直し、選択・スクロール・フォーカスを保つ
-        condition: 状態の値が 20 種類の表で状態のドロワーを開き、3 番目と 5 番目の値を選び、一覧の `scrollTop` を 40 にして、5 番目のチェックボックスがフォーカスを持つ状態から、(a) 値を 1 つ加えた行、(b) 5 番目の値を除いた行、(c) 1 番目から 4 番目の値のみの行、(d) 0 行で呼ぶ。(b)〜(d) は (a) の後の状態から始める
+        condition: 状態の値が 20 種類の表で状態のドロワーを開き、3 番目と 5 番目の値を選び、ドロワーの `scrollTop` を 40 にして、5 番目のチェックボックスがフォーカスを持つ状態から、(a) 値を 1 つ加えた行、(b) 5 番目の値を除いた行、(c) 1 番目から 4 番目の値のみの行、(d) 0 行で呼ぶ。(b)〜(d) は (a) の後の状態から始める
         mock: なし（ブラウザ）
         expected: (a) は 2 つの選択と `scrollTop` を保ち、5 番目の値のチェックボックスがフォーカスを持つ。(b) は 3 番目の選択のみが残り、6 番目の値がフォーカスを持つ。(c) は 4 番目の値、(d) は `tabindex="-1"` のドロワーがフォーカスを持つ
       - name: test_replace_table_rows_when_candidates_same
@@ -952,7 +952,7 @@ functions:
 
       | 処理 | `rowProcessing` が `app` | `app` 以外 |
       | --- | --- | --- |
-      | select の絞り込みの候補 | 変えない | 新規の行の値から `orderFilterCandidates` で決め、並びが変わった場合のみ `renderFilterOptions` で候補の要素を置き換える。残る値の選択・候補の検索欄の文字による表示・一覧の `scrollTop` を保ち、無くなった値の選択は解除する |
+      | select の絞り込みの候補 | 変えない | 新規の行の値から `orderFilterCandidates` で決め、並びが変わった場合のみ `renderFilterOptions` で候補の要素を置き換える。残る値の選択・候補の検索欄の文字による表示・ドロワーの `scrollTop` を保ち、無くなった値の選択は解除する |
       | 候補のチェックボックスが持つフォーカス | 変えない | `nearestKeys` の最初の値の候補、無ければドロワーへ、`focus({ preventScroll: true })` で移す。ドロワーは `tabindex` を持たないため、移す前に `tabindex="-1"` を付ける |
       | 並べ替え・絞り込み | しない | 今の `aria-sort` と絞り込みの値を新規の行に適用する（`resetPage` は呼ばない） |
       | ページ | `totalRows` で全ページ数を決め、今のページを保つ | 絞り込みの後の行の数で全ページ数を決め、今のページを保つ |

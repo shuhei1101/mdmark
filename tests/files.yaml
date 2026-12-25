@@ -1254,6 +1254,18 @@ files:
     related:
       - to: src/table/mdmark-table-cells.interact.ts
         type: tests
+  - path: unit/src/table/mdmark-table-focus.logic.test.ts
+    description: 「フォーカスを戻す行の順と、セルの中の対応する要素の判定」を確認するNode で実行する単体テストで、mdmark-table-focus.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:表, topic:フォーカス]
+    related:
+      - to: src/table/mdmark-table-focus.logic.ts
+        type: tests
+  - path: unit/src/table/mdmark-table-focus.interact.browser.test.ts
+    description: 「行の代入と描き直しの前後のフォーカスの記録と復元」を確認するブラウザで実行する単体テストで、mdmark-table-focus.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:表, topic:フォーカス]
+    related:
+      - to: src/table/mdmark-table-focus.interact.ts
+        type: tests
   - path: unit/src/table/mdmark-table.element.browser.test.ts
     description: 「表のカスタム要素」を確認するブラウザで実行する単体テストで、mdmark-table.element.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:表]
