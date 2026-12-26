@@ -1189,6 +1189,40 @@ flows:
         item: constraints[印刷の表の幅]
         type: requires
         when: フロー「正常系（列の多い表を印刷する）」を変えるときに、インターフェース定義『文書を描く』の制約「印刷の表の幅」に従っているかを確認する。
+  - name: 正常系（印刷の媒体に切り替えた後に列の多い表を印刷する）
+    summary: '印刷の媒体に切り替えた後に `beforeprint` が発生しても、画面の媒体で発生した場合と同じ並びで紙の幅に収める'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系（列の多い表を印刷する）と同じ'
+      - name: 列の定義と行のデータ
+        description: '9 列と 3 行。列名は `列一の名前` からの連番の日本語、値は 7 文字の日本語と数字'
+        notes: '必要な幅は 718px に収まらない'
+      - name: Mock
+        description: '`beforeprint` を送信した後に媒体を `print`、画面の幅を 718px にする順と、媒体と幅を変えた後に `beforeprint` を送信する順の 2 通りで代える'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: columns・rows を指定する
+        A->>A: 印刷の media と紙の幅にする
+        A->>T: beforeprint
+        T->>T: 表の必要な幅を測定する
+        T-->>A: 行ごとの「列名: 値」の段の並び
+      ```
+
+      <!-- /map -->
+    expected:
+      - '2 通りの順で、`data-print-width` の値が等しい'
+      - 'どちらの順でも、`table` の右端が表を包む要素の右端以下（差が 1px 以内）で、`thead` が表示されず、1 行目の 1 つ目と 2 つ目の `td` の上端が同じ'
+    test: test_normal_when_table_printed_after_media_switched_across_browsers
+    refs:
+      - to: IF-472-35
+        item: 'constraints[印刷の表の幅]'
+        type: requires
+        when: 'フロー「正常系（印刷の媒体に切り替えた後に列の多い表を印刷する）」を変えるときに、インターフェース定義『文書を描く』の制約「印刷の表の幅」に従っているかを確認する。'
   - name: 正常系（見える幅を戻した後もほかの列の幅を保つ）
     summary: つまみで列を広げた表の見える幅を変えて戻した後も、ほかの列の幅を操作の直後と同じにする
     setup:

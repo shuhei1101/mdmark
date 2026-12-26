@@ -71,7 +71,7 @@ fields:
   - key: boardColumns.{列の値}
     title: 列の指定
     type: object
-    description: その列の指定の組。持たない指定は、省いた場合の表示にする
+    description: その列の指定の組。持たない指定は、省いた場合の表示にする。知らないキーを持つ組は受け付けず、要素の場所に誤りの通知を出す
     example: '{"count": 1234}'
   - key: boardColumns.{列の値}.count
     title: 列の見出しの件数
