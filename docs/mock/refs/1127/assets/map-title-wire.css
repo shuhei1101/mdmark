@@ -1,0 +1,14 @@
+/* #1127 のモック: 線が通る 1 行のグループのタイトルの規則。配布物の CSS の後に読み込む */
+#catalog[data-plan="a"],
+#catalog[data-plan="b"] {
+  /* タイトルの行を、線の押せる範囲より前面に配置する */
+  & .map-group:not(.map-closed-group) > .map-group-head { z-index: 1; }
+  /* 1 文字のタイトルでも、押せる範囲を 24px 四方にする */
+  & .map-group-title { min-width: 24px; }
+}
+
+/* 案 A: 2 行以上のタイトルと同じ色を文字の後ろに敷く */
+#catalog[data-plan="a"] .map-group-title:not(.is-multiline) {
+  --map-title-face: var(--map-fill, color-mix(in srgb, var(--mdmark-color-surface) 50%, transparent));
+  background: linear-gradient(var(--map-title-face) 0 0) var(--mdmark-color-bg-opaque);
+}
