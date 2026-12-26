@@ -141,6 +141,8 @@ export type RenderEnv = {
   mdmarkAnnotations?: AnnotationState | undefined;
   /** 用語の意味と文書の説明を描く関数（`descriptionDrawerOf` が初めて使用するときに入れ、本文・埋め込んだ HTML・map の範囲で共有する） */
   drawDescription?: DrawDescription | undefined;
+  /** `sanitize` を適用せずに保留した説明の HTML（`termsRule` が追加し、`renderDocument` が `sanitize` の後に戻す） */
+  heldHtml?: string[] | undefined;
   /** ヒントのツールチップの数（`id` の通し番号） */
   hintCount?: number;
   /** ビューの記載の警告の数（`id` の通し番号） */

@@ -13,6 +13,7 @@ import { fileTitle } from "../knowledge/paths.ts";
 import type { MdmarkReferences } from "../knowledge/references.ts";
 import type { MdmarkIconNode } from "../shared/icon-node.logic.ts";
 import { isBoolean } from "../shared/narrow.logic.ts";
+import { restoreHeld } from "../shared/own.logic.ts";
 import type { CollectedWarning } from "../shared/syntax-warning.syntax.ts";
 import { createParser, type RenderEnv } from "./parser.ts";
 import { type ResolveIdLink, sanitize } from "./sanitize.ts";
@@ -149,7 +150,15 @@ export const renderDocument = ({
   if (content !== undefined && endLine !== undefined) {
     env.frontmatter = { content, endLine };
   }
-  const html = sanitize({ html: parser.render(body, env), nonce: env.nonce });
+  const checked = sanitize({
+    html: parser.render(body, env),
+    nonce: env.nonce,
+  });
+  const html = restoreHeld({
+    html: checked,
+    held: env.heldHtml ?? [],
+    nonce: env.nonce,
+  });
   return { html, ...renderedOf(env) };
 };
 

@@ -1,6 +1,6 @@
 import type { StateCore, Token } from "markdown-it";
 import { outsideFootnoteDefinitions } from "../footnote/footnote.syntax.ts";
-import { markOwn } from "../shared/own.logic.ts";
+import { holdHtml, markOwn } from "../shared/own.logic.ts";
 import { envOf } from "../shared/tokens.syntax.ts";
 import type { MdmarkAlias } from "./aliases.ts";
 import {
@@ -76,6 +76,9 @@ const tipDrawer =
             source: meaning.source,
           },
     );
+
+/** 描いた説明の HTML を受け取り、代わりに出す文字列を返却する関数 */
+export type HoldHtml = (html: string) => string;
 
 /** 文字の中で辞書の単語が該当した場所 */
 type FoundWord = ReturnType<typeof findWords>[number];
@@ -198,6 +201,31 @@ const tipOf = ({
   return meaningTip({ found, term, context });
 };
 
+/** 部品『Markdownの値』の HTML の頭 */
+const VALUE_HEAD = '<span class="mdmark-value">';
+
+/** ツールチップの中の、部品『Markdownの値』で描いた説明を、描いた順に `hold` の返却値へ置き換える */
+const holdValues = ({
+  html,
+  values,
+  hold,
+}: {
+  html: string;
+  values: string[];
+  hold: HoldHtml;
+}): string => {
+  let rest = html;
+  let done = "";
+  for (const value of values) {
+    const at = value.startsWith(VALUE_HEAD) ? rest.indexOf(value) : -1;
+    if (at >= 0) {
+      done += rest.slice(0, at) + hold(value);
+      rest = rest.slice(at + value.length);
+    }
+  }
+  return done + rest;
+};
+
 /** 文字を辞書の単語で区切る。同じ用語・文書は `seen` にあれば付けず、付けたら `seen` に追加する。ツールチップの `id` は `nextTipId` が決める。単語が 1 つも該当しなければ文字 1 つだけを返却する */
 export const termSegments = ({
   text,
@@ -207,6 +235,7 @@ export const termSegments = ({
   seen,
   nextTipId,
   draw,
+  hold = (html) => html,
 }: {
   /** 照合する文字 */
   text: string;
@@ -222,13 +251,21 @@ export const termSegments = ({
   nonce: string;
   /** 意味と説明を描く関数 */
   draw: DrawDescription;
+  /** 描いた説明の HTML を、許可の検査から外して保留する関数。省くとそのまま出す */
+  hold?: HoldHtml | undefined;
 }): TermSegment[] => {
   const segments: TermSegment[] = [];
   let cursor = 0;
   for (const found of findWords({ text, words: matchWords(dictionary) })) {
+    const values: string[] = [];
+    const drawValue: DrawDescription = (value) => {
+      const drawn = draw(value);
+      values.push(drawn);
+      return drawn;
+    };
     const html = tipOf({
       found,
-      context: { text, dictionary, ownPath, seen, nextTipId, draw },
+      context: { text, dictionary, ownPath, seen, nextTipId, draw: drawValue },
     });
     if (html === undefined) {
       continue;
@@ -236,7 +273,10 @@ export const termSegments = ({
     if (found.start > cursor) {
       segments.push({ kind: "text", content: text.slice(cursor, found.start) });
     }
-    segments.push({ kind: "tip", html: markOwn({ html, nonce }) });
+    segments.push({
+      kind: "tip",
+      html: markOwn({ html: holdValues({ html, values, hold }), nonce }),
+    });
     cursor = found.end;
   }
   if (cursor < text.length || segments.length === 0) {
@@ -278,6 +318,10 @@ export const termsRule = (state: StateCore): void => {
     return `${TIP_ID_PREFIX}${String(tipNumber)}`;
   };
 
+  env.heldHtml ??= [];
+  const held = env.heldHtml;
+  const hold: HoldHtml = (html) => holdHtml({ html, held, nonce: env.nonce });
+
   // 脚注の定義の中身には用語の下線を付けない
   forEachInline({
     tokens: outsideFootnoteDefinitions(state.tokens),
@@ -302,6 +346,7 @@ export const termsRule = (state: StateCore): void => {
           nextTipId,
           nonce: env.nonce,
           draw: descriptionDrawerOf(env),
+          hold,
         });
         if (segments.every((segment) => segment.kind === "text")) {
           rebuilt.push(child);

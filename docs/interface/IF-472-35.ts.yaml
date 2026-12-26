@@ -16752,7 +16752,7 @@ flows:
         description: 正常系と同じ
       - name: Markdown の説明を持つ索引とエイリアス
         description: 用語 `ワークスペース`（`avoid` に `作業場`）の意味・別名 `手引き` を持つ文書の `description`・`term` のエイリアス `レビュー` の `description` に同じ値を記載し、用語 `マーカー` に記号を持たない意味を、用語 `索引` に記号を持たない 1,000 文字の意味を記載したもの
-        notes: 値は `**重要**な \`docs/\` と[例](https://example.com/)\n\n- マーカー\n- 2 件目\n\n<script>window.injected = 1</script>\n\n<img src="x" onerror="window.injected = 1">`
+        notes: 値は `**重要**な \`docs/\` と[例](https://example.com/)\n\n- マーカー\n- 2 件目\n\n<script>window.mdmarkInjected = 1</script>\n\n<img src="x" onerror="window.mdmarkInjected = 1">`
       - name: Markdown
         description: 4 つの単語が、段落・箇条書きの項目・並べ替えとコピーの機能を持つ表のセルに、別のセクションごとに出て、最後の段落に `マーカー` と `索引` が出る文書
       - name: Mock
@@ -16779,7 +16779,7 @@ flows:
       - 段落・項目・表のセルのどこでも、4 つの単語のツールチップの中に太字の `重要`・コードの `docs/`・2 項目の箇条書きがあり、単語の後ろの文字が元の段落・項目・セルの中に続く
       - 単語から Tab で `例` のリンクへフォーカスが移り、ツールチップが出たままになる。Esc でツールチップが消え、フォーカスが単語に戻る
       - 説明の中の `マーカー` が class `mdmark-term` の要素でない
-      - ツールチップの中に `script`・`img` の要素が無く、`<script>` が文字のまま出て、`window.injected` が無い
+      - ツールチップの中に `script`・`img` の要素が無く、`<script>` が文字のまま出て、`window.mdmarkInjected` が無い
       - 表の並べ替えの順とコピーした文字に、ツールチップの中の文字が入らない
       - '`マーカー` のツールチップの意味の文字が、索引に記載した文字と同じ'
       - '`索引` からの Tab でツールチップの枠へフォーカスが移り、下矢印キーで枠の中がスクロールする。Esc でツールチップが消え、フォーカスが単語に戻り、枠の `tabindex` が無くなる'
@@ -16833,7 +16833,7 @@ flows:
         description: 正常系（コメントを付ける）と同じ
       - name: コメントの読み込みと保存の関数
         description: '`load` が、`テーマの変数` に付いた `c1` と、本文に無い文字に付いた `c2` を返却し、`update`・`remove` が受けた引数を記録する'
-        notes: 本文はどちらも `**重要** \`npm test\` を実行する\n[手順](https://example.com/) を確認する\n\n- 1 件目\n- 2 件目\n\n<script>window.injected = 1</script>`
+        notes: 本文はどちらも `**重要** \`npm test\` を実行する\n[手順](https://example.com/) を確認する\n\n- 1 件目\n- 2 件目\n\n<script>window.mdmarkInjected = 1</script>`
       - name: Mock
         description: 正常系（コメントを付ける）と同じ
     flow: |-
@@ -16858,7 +16858,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - 吹き出しと一覧の本文に、太字の `重要`・コードの `npm test`・`手順` のリンク・2 項目の箇条書きがあり、`<script>` が文字のまま出て、`window.injected` が無い
+      - 吹き出しと一覧の本文に、太字の `重要`・コードの `npm test`・`手順` のリンク・2 項目の箇条書きがあり、`<script>` が文字のまま出て、`window.mdmarkInjected` が無い
       - 段落の 2 行目が次の行に出て、2 つの行の間に空行が無い
       - 「編集」を押した入力欄の値が、`load` が返却した本文と同じ。保存すると `update` の `body` が入力欄の値と同じになる
       - '`reloadComments` の後の「編集」の入力欄の値が、`load` が返却した最後の本文と同じ'

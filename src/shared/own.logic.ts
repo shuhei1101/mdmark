@@ -19,3 +19,44 @@ export const markOwn = ({
 export const splitSlots = (html: string): string[] => {
   return html.split(SLOT_MARKER);
 };
+
+/** 保留した HTML の番号を囲む文字列。`nonce` を含むため、文書や索引に記載した文字では作れない */
+const heldMarker = (nonce: string): string =>
+  `\u0000mdmark-held-${nonce}\u0000`;
+
+/** 許可の検査が要らない HTML を `held` に保留し、検査の後に `restoreHeld` が戻す位置のマーカーを返却する */
+export const holdHtml = ({
+  html,
+  held,
+  nonce,
+}: {
+  /** 保留する HTML。文字をエスケープし、リンク先を検査したもののみを指定する */
+  html: string;
+  /** 保留した HTML の並び。末尾に追加する */
+  held: string[];
+  /** 描くごとに作るマーカーの値 */
+  nonce: string;
+}): string => {
+  const marker = heldMarker(nonce);
+  held.push(html);
+  return `${marker}${String(held.length - 1)}${marker}`;
+};
+
+/** `holdHtml` のマーカーを、保留した HTML に戻す */
+export const restoreHeld = ({
+  html,
+  held,
+  nonce,
+}: {
+  html: string;
+  held: readonly string[];
+  nonce: string;
+}): string =>
+  held.length === 0
+    ? html
+    : html
+        .split(heldMarker(nonce))
+        .map((...[part, index]) =>
+          index % 2 === 1 ? (held[Number(part)] ?? "") : part,
+        )
+        .join("");
