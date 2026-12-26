@@ -92,6 +92,24 @@ const settle = ({
   else target.style.setProperty("overflow-anchor", value, priority);
 };
 
+/** `redraw` を呼び、その間にブラウザが詰めたスクロールの位置を `keep` に加える */
+const countLost = <T>({
+  target,
+  keep,
+  redraw,
+}: {
+  target: HTMLElement;
+  keep: ReadingKeep;
+  redraw: () => T;
+}): T => {
+  const before = target.scrollTop;
+  try {
+    return redraw();
+  } finally {
+    keep.lost += before - target.scrollTop;
+  }
+};
+
 /** `redraw` を呼び、要素の下端が動いた分をスクロールの位置に加えて、読んでいる箇所の画面上の位置を保つ。`timing` が `sync` なら直後、`frame` なら次の画面の更新の直前に補正する */
 export const keepReadingPosition = ({
   element,
@@ -114,17 +132,29 @@ export const keepReadingPosition = ({
     });
     keep.bottoms.set(element, now - moved);
   }
-  const before = target.scrollTop;
   try {
-    redraw();
+    countLost({ target, keep, redraw });
   } finally {
-    keep.lost += before - target.scrollTop;
     if (keep.frame === undefined && timing === "frame")
       keep.frame = requestAnimationFrame(() => {
         settle({ target, keep });
       });
     else if (keep.frame === undefined) settle({ target, keep });
   }
+};
+
+/** `keepReadingPosition` の後の、補正を待つ間に続けて描く処理を呼び、その間に詰められたスクロールの位置も補正に含める。待つ補正が無ければ、そのまま呼ぶ */
+export const continueReadingPosition = <T>({
+  element,
+  redraw,
+}: {
+  element: HTMLElement;
+  redraw: () => T;
+}): T => {
+  if (keeps.size === 0) return redraw();
+  const { target } = findScrollContainer(element);
+  const keep = keeps.get(target);
+  return keep ? countLost({ target, keep, redraw }) : redraw();
 };
 
 /** 片付ける要素を、補正を待つ記録から取り除く。`overflow-anchor` は、予約した補正が元の値へ戻す */

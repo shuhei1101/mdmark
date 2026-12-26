@@ -822,7 +822,7 @@ const isClearOf = ({ rect, avoid }: { rect: Rect; avoid: Rect[] }): boolean =>
       other.y + other.h <= rect.y,
   );
 
-/** `start` に最も近い、`avoid` の矩形のどれにも重ならない矩形の位置（`axis` の座標）。`allows` を満たす位置に無ければ undefined */
+/** 今の位置に最も近い、`avoid` の矩形のどれにも重ならない矩形の位置（`axis` の座標）。`allows` を満たす位置に無ければ undefined */
 const nearestClear = ({
   rect,
   axis,
@@ -847,23 +847,58 @@ const nearestClear = ({
   );
   return [
     start,
-    ...near
-      .flatMap((other) => [other[axis] - rect[size], other[axis] + other[size]])
-      .filter(allows),
+    ...near.flatMap((other) => [
+      other[axis] - rect[size],
+      other[axis] + other[size],
+    ]),
   ]
+    .filter(allows)
     .sort((...[a, b]) => Math.abs(a - start) - Math.abs(b - start))
     .find((at) => isClearOf({ rect: { ...rect, [axis]: at }, avoid: near }));
 };
 
-/** 区間の中ほどの矩形を区間に沿って動かし、`avoid` の矩形のどれにも重ならない最も近い位置の矩形を返却する。区間の中に無ければ undefined */
+/** 位置の計算の誤差（px） */
+const PLACE_TOLERANCE = 0.01;
+
+/** 矩形が図の中に収まるか */
+const isInside = ({
+  rect,
+  size,
+}: {
+  rect: Rect;
+  size: { width: number; height: number };
+}): boolean =>
+  rect.x >= 0 &&
+  rect.y >= 0 &&
+  rect.x + rect.w <= size.width + PLACE_TOLERANCE &&
+  rect.y + rect.h <= size.height + PLACE_TOLERANCE;
+
+/** 図の端を越える矩形を、`axis` の向きに図の端まで戻す */
+const moveInside = ({
+  rect,
+  axis,
+  size,
+}: {
+  rect: Rect;
+  axis: "x" | "y";
+  size: { width: number; height: number };
+}): Rect => {
+  const end = axis === "x" ? size.width - rect.w : size.height - rect.h;
+  return { ...rect, [axis]: Math.max(0, Math.min(rect[axis], end)) };
+};
+
+/** 区間の中ほどの矩形を区間に沿って動かし、`avoid` の矩形のどれにも重ならない最も近い位置の矩形を返却する。`within` があれば、図の中に収まる位置のみを使用する。区間の中に無ければ undefined */
 const slideAlong = ({
   segment,
   rect,
   avoid,
+  within,
 }: {
   segment: WireSegment;
   rect: Rect;
   avoid: Rect[];
+  /** 図の大きさ（図の外へはみ出してよい場合は undefined） */
+  within: { width: number; height: number } | undefined;
 }): Rect | undefined => {
   const vertical = segment.from[0] === segment.to[0];
   const axis = vertical ? "y" : "x";
@@ -873,11 +908,19 @@ const slideAlong = ({
   const inset = size > segment.length ? 0 : size / 2;
   const low = Math.min(segment.from[at], segment.to[at]) + inset;
   const high = Math.max(segment.from[at], segment.to[at]) - inset;
+  const isAllowed = (value: number): boolean => {
+    const center = value + size / 2;
+    return (
+      center >= low - PLACE_TOLERANCE &&
+      center <= high + PLACE_TOLERANCE &&
+      (!within || isInside({ rect: { ...rect, [axis]: value }, size: within }))
+    );
+  };
   const found = nearestClear({
-    rect,
+    rect: within ? moveInside({ rect, axis, size: within }) : rect,
     axis,
     avoid,
-    allows: (value) => value + size / 2 >= low && value + size / 2 <= high,
+    allows: isAllowed,
   });
   return found === undefined ? undefined : { ...rect, [axis]: found };
 };
@@ -915,19 +958,6 @@ const besidePlaces = ({
   };
 };
 
-/** 矩形が図の中に収まるか */
-const isInside = ({
-  rect,
-  size,
-}: {
-  rect: Rect;
-  size: { width: number; height: number };
-}): boolean =>
-  rect.x >= 0 &&
-  rect.y >= 0 &&
-  rect.x + rect.w <= size.width &&
-  rect.y + rect.h <= size.height;
-
 /** 線のラベルの置き場所。区間を長い順に参照し、図の中に収まる重ならない位置が無ければ、線の横と、その反対側を同じ順に参照する。それも無ければ、図の外へはみ出す位置を参照し、どこにも無ければ undefined */
 const placeWireLabel = ({
   points,
@@ -964,8 +994,9 @@ const placeWireLabel = ({
       segment,
       rect: rectAround({ at: place.at, size: wireLabelSize(text) }),
       avoid,
+      within: bounded ? size : undefined,
     });
-    if (rect && (!bounded || isInside({ rect, size })))
+    if (rect)
       return {
         at: [rect.x + rect.w / 2, rect.y + rect.h / 2],
         beside: place.beside,
@@ -3496,8 +3527,13 @@ const placeErLabel = ({
   for (const { segment, opposite, bounded } of candidates) {
     const mark = erLabelOn({ segment, label, opposite });
     const rect = erMarkRect(mark);
-    const found = slideAlong({ segment, rect, avoid });
-    if (found && (!bounded || isInside({ rect: found, size })))
+    const found = slideAlong({
+      segment,
+      rect,
+      avoid,
+      within: bounded ? size : undefined,
+    });
+    if (found)
       return {
         ...mark,
         at: [mark.at[0] + found.x - rect.x, mark.at[1] + found.y - rect.y],
