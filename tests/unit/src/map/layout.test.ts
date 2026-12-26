@@ -1674,4 +1674,7 @@ test("test_wire_label_width", async () => {
   // 実行・検証
   expect(wireLabelWidth(longLabel(20))).toBe(254);
   expect(wireLabelWidth(`${longLabel(3)}\n${longLabel(5)}`)).toBe(74);
+  // 文字の幅の見積もりが小数になるラベルも、整数の幅にする
+  for (const label of ["mermaid", "HTML", "layout の上書き"])
+    expect(Number.isInteger(wireLabelWidth(label)), label).toBe(true);
 });
