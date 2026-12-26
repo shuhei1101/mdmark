@@ -43,6 +43,10 @@ states:
     description: 状態の名前と説明・遷移のラベル・ノート・入れ子の状態のタイトルに改行を持つ。どれも 2 行で、ノードとノートは行数の高さになり、遷移のラベルが状態に重ならない
     notes:
       定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `stateDiagram-v2`
+  - name: WireLabelsClear
+    description: '`direction LR` の状態遷移図で、遷移が日本語 10〜20 文字のラベルを持ち、同じ状態への遷移を 1 つ含む。隣り合う段の間がラベルの幅に合わせて広がり、全てのラベルが、状態にもほかのラベルにも重ならずに見える'
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `stateDiagram-v2` に、同じ状態への遷移を 1 つ加えた図
 lead: map の `stateDiagram-v2`・`stateDiagram` を、状態をノード、入れ子の状態をグループにして構成図の部品の上に描く。開始・終了・分岐の形状、同じ状態への遷移の線、ノートのノード、入れ子の状態の開始・終了の補いを持つ。
 args:
   - name: layout
@@ -57,7 +61,7 @@ args:
     type: array
     required: false
     default: '[]'
-    description: 同じ状態への遷移（`{ wire, node, label }`）。状態の右の辺から出て上を回り、上の辺へ戻る線とラベルを描く（要素はオブジェクト）
+    description: 同じ状態への遷移（`{ wire, node, label }`）。状態の右の辺から出て上を回り、上の辺へ戻る線とラベルを描く。ラベルは、線の上の区間のすぐ上に、ほかの遷移のラベルより先に配置する。ほかの状態か先に配置したラベルに重なる場合は、上の区間に沿って最も近い重ならない位置へ左右にずらし、置き場所が無ければ描かずに押せる帯のツールチップへ出す（要素はオブジェクト）
   - name: collapsed
     type: array
     required: false
@@ -121,6 +125,10 @@ refs:
     item: constraints[map の状態遷移図]
     type: references
     when: インターフェース定義『文書を描く』の制約「map の状態遷移図」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[map の線のラベルの置き場所]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の線のラベルの置き場所」を変えるときに、この部品の外観と挙動を突き合わせる。
 test_file: tests/integration/lib/map-state.story.test.ts
 tags:
   - name: topic:map

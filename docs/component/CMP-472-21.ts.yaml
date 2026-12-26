@@ -65,6 +65,19 @@ states:
         value: はじめに
       - name: title
         value: はじめに
+  - name: WithoutHeadingId
+    description: 見出しに ID を付けないセクション。見出しが `id` を持たず、見出しを指してもアンカーが出ない。開閉のボタンとマーカーの外観は Open と同じ
+    args:
+      - name: level
+        value: '2'
+      - name: id
+        value: 概要
+      - name: title
+        value: 概要
+      - name: headingIds
+        value: 'false'
+      - name: bodyId
+        value: mdmark-section-1
 lead: h1〜h4 の見出しと、次の同じか上の階層の見出しまでの中身。見出しに ID へのアンカーと、中身を開閉するボタンを付ける。
 args:
   - name: level
@@ -75,7 +88,7 @@ args:
   - name: id
     type: string
     required: true
-    description: 見出しの ID。中身の `id` を `section-{id}` にする
+    description: 見出しの ID。中身の `id` を `section-{id}` にする。`headingIds` が `false` の場合は、中身の `data-section-key` のみに使用する
   - name: title
     type: string
     required: true
@@ -94,13 +107,24 @@ args:
     type: boolean
     required: false
     default: 'true'
-    description: 見出しに ID へのアンカーを付けるか（`anchors` の機能）
+    description: 見出しに ID へのアンカーを付けるか（`anchors` の機能）。`headingIds` が `false` の場合は付けない
+  - name: headingIds
+    type: boolean
+    required: false
+    default: 'true'
+    description: 見出しに `id` を付けるか。`false` の場合は、`anchor` によらずアンカーも付けず、中身は `id` の代わりに `data-section-key="section-{id}"` を持つ
+  - name: bodyId
+    type: string
+    required: false
+    default: なし（中身に `id` を付けない）
+    enabled_when: '`headingIds` が `false` の場合'
+    description: 中身の `id`。`mount` がページの中で一意な値を通し番号で指定し、開閉のボタンの `aria-controls` で指す。`render` は省く
 slots:
   - name: default
     description: セクションの中身の HTML
 events:
   - name: 開閉する
-    when: 開閉のボタンを押す、セクションの中を指す URL の `#ID` で開く、またはページ内検索が閉じた中身に該当する
+    when: 開閉のボタンを押す、セクションの中を指す URL の `#ID` で開く（`headingIds` が `false` の文書を除く）、またはページ内検索が閉じた中身に該当する
     value: ボタンの `aria-expanded`
     description: '`mount` が中身の `hidden` を付与・解除する。`documentKey` を指定した `mount` では、開閉した状態を sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
   - name: 入れ子をまとめて開閉する
@@ -137,8 +161,18 @@ refs:
     item: constraints[文書のキーで状態を保つ]
     type: references
     when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[1 つの改行と見出しの ID の指定]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「1 つの改行と見出しの ID の指定」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<h{level} class="mdmark-heading" id="{id}"><button class="mdmark-section-toggle" type="button" aria-expanded="{open}" aria-controls="section-{id}">{title}</button><a class="mdmark-anchor" href="#{id}" aria-label="「{見出しの文字}」へのリンク"></a></h{level}><div class="mdmark-section-body" id="section-{id}" data-section="{open なら open、そうでなければ closed}">{中身}</div>`。`toggle` が `false` のときは `button` を配置せず見出しの文字をそのまま出す。モックは `docs/mock/components/section/`'
+  HTML: '`<h{level} class="mdmark-heading" id="{id}"><button class="mdmark-section-toggle" type="button" aria-expanded="{open}" aria-controls="section-{id}">{title}</button><a class="mdmark-anchor" href="#{id}" aria-label="「{見出しの文字}」へのリンク"></a></h{level}><div class="mdmark-section-body" id="section-{id}" data-section="{open なら open、そうでなければ closed}">{中身}</div>`。`toggle` が `false` のときは `button` を配置せず見出しの文字をそのまま出す。`headingIds` が `false` の場合は、見出しの `id` と `mdmark-anchor` を出さず、中身の `id` を `data-section-key` にし、`bodyId` があれば中身の `id` と `aria-controls` をその値にする。モックは `docs/mock/components/section/`'
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 引数 `headingIds`（見出しに `id` を付けるか） | 見出しの ID・アンカー・anchor | 引数 `anchor`（アンカーのみを付けない） | 役割が似るが、`anchor` は `id` を残す機能 `anchors` の指定で意味が違うため、別に新規作成する。名前は `mount`・`render` の引数に合わせる |
+    | 引数 `bodyId`（中身の `id`） | 中身の ID・section-・aria-controls | 引数 `id` から作る `section-{id}` | 見出しの ID から作る値はページの中で重なるため使用できず、別に新規作成する |
+    | 状態 WithoutHeadingId | アンカー・見出し・ストーリー | 状態 Open・Unmounted | `id` とアンカーを持たない状態が無いため、別に新規作成する |
 tags:
   - name: topic:セクション
     main: true

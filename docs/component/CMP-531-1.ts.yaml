@@ -62,6 +62,14 @@ states:
         value: '["外の枠"]'
     notes:
       定義: インターフェース定義『文書を描く』の正常系（map の ER 図の subgraph のグループを閉じる）の `erDiagram`。「外の枠」はテーブル 1 つと、テーブル 2 つを持つ「中の枠」を持つ
+  - name: WireLabelsClear
+    description: '`direction LR` の ER 図で、関連が日本語 10〜20 文字のラベルを持つ。隣り合う段の間がラベルの幅に合わせて広がり、全てのラベルが、テーブル・多重度の文字・ほかのラベルのどれにも重ならずに見える'
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `erDiagram`
+  - name: WireLabelInTooltip
+    description: 16px の間隔で隣り合わせて固定した 2 つのテーブルの間の関連。日本語 20 文字のラベルの置き場所が無いため、関連の線と多重度のみが見え、線の押せる帯がラベルのツールチップの持ち主になる
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の、置き場所が無いラベルを持つ `erDiagram`
 lead: map の `erDiagram` を、テーブルを列の行を持つノード、補足の `groups` の分類を入れ子のグループにして、構成図の部品の上に描く。関連の端を列の行の高さへ付け替え、両端の多重度とラベル、列の開閉、2 つのテーブルの経路の強調と行が増える関連のマーカーを持つ。
 args:
   - name: layout
@@ -100,7 +108,7 @@ args:
     type: array
     required: false
     default: '[]'
-    description: 2 つ選んだときに、経路を 1 の側から多の側へたどる関連（`{ wire, from, to }`）。関連の両端を除いた最も長い区間の中ほどの、ラベルの反対側に `button.map-er-fanout`（「×n」）を配置する（要素はオブジェクト）
+    description: 2 つ選んだときに、経路を 1 の側から多の側へたどる関連（`{ wire, from, to }`）。関連の両端を除いた最も長い区間の中ほどの、ラベルの反対側に `button.map-er-fanout`（「×n」）を、描いたラベルと多重度の文字に重ならない位置に配置する。ラベルの位置は変えない（要素はオブジェクト）
   - name: focus
     type: object
     required: false
@@ -116,6 +124,11 @@ args:
     required: false
     default: なし（下線を付けない）
     description: 用語から意味への対応。テーブル名と列の名前の中の用語を `span.mdmark-term` にする
+  - name: layout.wires[].label
+    type: string
+    required: false
+    default: なし（ラベルを描かない）
+    description: 関連のラベル。全ての関連の多重度を配置した後に、関連を記載した順に置き場所を決める。両端の区間を除いた区間を長い順に、次に両端の区間を長い順に参照し、縦の区間は線の右、横の区間は線の上で、区間の中ほどに最も近い、重ならない位置に描く。重ねない対象は、部品設計『mapの構成図』の補足『線のラベルの置き場所』の対象と多重度の文字で、置き場所が無いラベルの扱いも同じ
 events:
   - name: 列を開閉する
     when: テーブル名の行の開閉のボタンを押す（全て開く・全て閉じるはテーブルと分類の両方）
@@ -157,6 +170,10 @@ refs:
     item: constraints[map の ER 図]
     type: references
     when: インターフェース定義『文書を描く』の制約「map の ER 図」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[map の線のラベルの置き場所]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の線のラベルの置き場所」を変えるときに、この部品の外観と挙動を突き合わせる。
 test_file: tests/integration/lib/map-er.story.test.ts
 tags:
   - name: topic:map

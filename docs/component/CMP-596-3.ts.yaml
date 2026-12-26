@@ -71,7 +71,7 @@ states:
     notes:
       定義: モックの `DYNAMIC`・`DYNAMIC_DATA`
   - name: DynamicPlayingBiRel
-    description: '`C4Dynamic` の 5 本目の `BiRel` を再生している。データの印を線の両方へ流し、重なりで隠れていたラベル「5: 結果を確かめる」を線の中ほどに出す'
+    description: '`C4Dynamic` の 5 本目の `BiRel` を再生している。データの印を線の両方へ流し、ラベル「5: 結果を確かめる」が見える'
     args:
       - name: collapsed
         value: '["store"]'
@@ -89,6 +89,10 @@ states:
     description: '`C4Deployment` の配置先の名前と技術に改行を持つ。タイトルが 3 行（技術の名前を囲む括弧を含む）で、その下に中の要素が重ならずに並ぶ'
     notes:
       定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `C4Deployment`
+  - name: WireLabelsClear
+    description: 要素 4 つと関係 5 本の `C4Context` で、関係が日本語 10〜20 文字のラベルを持つ。全てのラベルが、要素にもほかのラベルにも重ならずに見える
+    notes:
+      定義: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `C4Context`
 lead: map の `C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` を、要素を種類の行・名前・説明を持つノード、境界を破線のグループ、配置先のノードを実線のグループにして構成図の部品の上に描き、外部の要素を灰色の面と種類の行で描き分ける。
 args:
   - name: layout
@@ -139,7 +143,7 @@ args:
     type: object
     required: false
     default: なし（薄くしない）
-    description: 案内・再生・線のホバーで強調する要素と関係。構成図の部品と同じ。C4Dynamic の関係の再生では、再生している関係の線と両端の要素（閉じた境界の中の要素はその境界）を強調し、同じ 2 つの要素の間のほかの線も薄くする。その関係のラベルがほかのラベルとの重なりで隠れていたときは、線の中ほどに出し、重なる薄くしたラベルを隠す
+    description: 案内・再生・線のホバーで強調する要素と関係。構成図の部品と同じ。C4Dynamic の関係の再生では、再生している関係の線と両端の要素（閉じた境界の中の要素はその境界）を強調し、同じ 2 つの要素の間のほかの線も薄くする。その関係のラベルを、置き場所が無く描いていない場合は、再生している間のみ線の中ほどに出し、重なる薄くしたラベルを隠す
   - name: packets
     type: array
     required: false
@@ -183,6 +187,10 @@ refs:
     item: constraints[map の C4 図]
     type: references
     when: インターフェース定義『文書を描く』の制約「map の C4 図」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[map の線のラベルの置き場所]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の線のラベルの置き場所」を変えるときに、この部品の外観と挙動を突き合わせる。
 test_file: tests/integration/lib/map-c4.story.test.ts
 tags:
   - name: topic:map
