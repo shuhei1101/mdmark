@@ -205,6 +205,57 @@ test("test_keep_reading_position_when_shrunk", async () => {
   expect(Math.abs(topOf(paragraph) - before)).toBeLessThanOrEqual(1);
 });
 
+// 補正を待つ間に続けて描く処理の途中で、スクロールの位置が詰められた分を戻す（正常系）
+test("test_continue_reading_position", async () => {
+  // 準備（段落の後ろは画面の高さだけにし、ページの末尾の近くを読む）
+  const { continueReadingPosition, keepReadingPosition } =
+    await loadReadingPosition();
+  const { elements, paragraph } = setUp({
+    heights: [800],
+    room: window.innerHeight,
+  });
+  const [element] = elements;
+  if (!element) throw new Error("要素が無い");
+  const before = topOf(paragraph);
+  const redraw = (): string => {
+    const top = window.scrollY;
+    resize({ element, height: 0 });
+    expect(window.scrollY).toBeLessThan(top);
+    resize({ element, height: 800 });
+    return "描いた結果";
+  };
+  // 実行
+  keepReadingPosition({ element, timing: "frame", redraw: () => {} });
+  await Promise.resolve();
+  expect(continueReadingPosition({ element, redraw })).toBe("描いた結果");
+  await nextPaint();
+  // 検証
+  expect(Math.abs(topOf(paragraph) - before)).toBeLessThanOrEqual(1);
+});
+
+// 待つ補正が無ければ、処理を呼ぶのみで、スクロールの位置と overflow-anchor を変えない（正常系）
+test("test_continue_reading_position_when_not_waiting", async () => {
+  // 準備
+  const { continueReadingPosition } = await loadReadingPosition();
+  const { elements } = setUp({ heights: [300] });
+  const [element] = elements;
+  if (!element) throw new Error("要素が無い");
+  const before = window.scrollY;
+  // 実行
+  const result = continueReadingPosition({
+    element,
+    redraw: () => {
+      resize({ element, height: 500 });
+      return 1;
+    },
+  });
+  // 検証
+  expect(result).toBe(1);
+  expect(pageAnchor()).toBe("");
+  await nextPaint();
+  expect(window.scrollY).toBe(before);
+});
+
 // 補正を待つ間に読者がスクロールした分を保つ（正常系）
 test("test_keep_reading_position_when_user_scrolled", async () => {
   // 準備

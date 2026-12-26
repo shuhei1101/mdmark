@@ -4433,6 +4433,36 @@ test.each([
   expect(place.at[1]).toBe(100);
 });
 
+// 図の端を越えるラベルを、反対側へ移さずに、区間に沿って図の中へずらす（正常系）
+test("test_place_wire_labels_when_slid_inside_layout", async () => {
+  // 準備（左端の近くの横の線と、線より長い幅 122px のラベル）
+  const { placeWireLabels } = await loadParts();
+  // 実行
+  const placed = placeWireLabels({
+    layout: {
+      width: 300,
+      height: 200,
+      nodes: [],
+      groups: [],
+      wires: [
+        plainWire({
+          id: "w",
+          points: [
+            [4, 100],
+            [104, 100],
+          ],
+          label: wideLabel(9),
+        }),
+      ],
+    },
+  });
+  // 検証（左端が図の端に接し、いつもの側の線の上にある）
+  const place = defined(placed.get("w"));
+  expect(place.beside).toBe(true);
+  expect(place.rect.x).toBe(0);
+  expect(place.at[1]).toBeLessThan(100);
+});
+
 // 置き場所が無い線を入れない（正常系）
 test("test_place_wire_labels_when_unplaced", async () => {
   // 準備
