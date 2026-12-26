@@ -337,10 +337,12 @@ test("test_normal_when_syntax", async () => {
   expect(html).not.toMatch(/\shidden[\s>=]/);
   expect(html).not.toContain("<h3");
   expect(html).toContain('<div class="markdown-alert markdown-alert-warning">');
-  expect(html).toContain('<p class="markdown-alert-title">警告</p>');
+  expect(html).toContain(
+    '<p class="markdown-alert-title"><span class="mdmark-label-text">警告</span></p>',
+  );
   expect(html).not.toContain("[!WARNING]");
   expect(html).toContain(
-    '<details class="markdown-alert markdown-alert-note"><summary class="markdown-alert-title">補足</summary>',
+    '<details class="markdown-alert markdown-alert-note"><summary class="markdown-alert-title"><span class="mdmark-label-text">補足</span></summary>',
   );
   expect(html).toContain('<ol class="mdmark-steps">');
   expect(html).toContain('<div class="mdmark-tree"');
@@ -3113,10 +3115,10 @@ test("test_normal_when_callout_titled_and_nested", async () => {
   const html = render({ markdown });
   // 検証
   expect(html).toContain(
-    '<div class="markdown-alert markdown-alert-tip"><p class="markdown-alert-title"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</p><p>タイトルを付けた本文</p>',
+    '<div class="markdown-alert markdown-alert-tip"><p class="markdown-alert-title"><span class="mdmark-label-text"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</span></p><p>タイトルを付けた本文</p>',
   );
   expect(html).toMatch(
-    /<details class="markdown-alert markdown-alert-note" open><summary[^>]*>[\s\S]*?詳細<\/summary><p>開いて描く本文<\/p>/,
+    /<details class="markdown-alert markdown-alert-note" open><summary[^>]*>[\s\S]*?詳細<\/span><\/summary><p>開いて描く本文<\/p>/,
   );
   const warning = html.slice(html.indexOf("markdown-alert-warning"));
   expect(warning).toMatch(

@@ -45071,9 +45071,9 @@ const TIP_MARKDOWN = [
   "- マーカー",
   "- 2 件目",
   "",
-  "<script>window.injected = 1</script>",
+  "<script>window.mdmarkInjected = 1</script>",
   "",
-  '<img src="x" onerror="window.injected = 1">',
+  '<img src="x" onerror="window.mdmarkInjected = 1">',
 ].join("\n");
 
 /** 単語の文字が `text` の、下線の付いた要素を全て返却する */
@@ -45196,7 +45196,7 @@ test("test_normal_when_markdown_description", async () => {
       expect(tip.querySelectorAll(".mdmark-value-item"), word).toHaveLength(2);
       expect(tip.querySelector("script, img"), word).toBeNull();
       expect(tip.textContent, word).toContain(
-        "<script>window.injected = 1</script>",
+        "<script>window.mdmarkInjected = 1</script>",
       );
       expect(tip.querySelector(".mdmark-term"), word).toBeNull();
       const place = defined(term.closest("p, li, td"));
@@ -45219,7 +45219,7 @@ test("test_normal_when_markdown_description", async () => {
     expect(isOpen(tip), word).toBe(false);
     expect(document.activeElement, word).toBe(term);
   }
-  expect("injected" in window).toBe(false);
+  expect("mdmarkInjected" in window).toBe(false);
   // 実行・検証: 並べ替えとコピーに、ツールチップの中の文字を使用しない
   const table = find({ type: HTMLElement, el, selector: ".mdmark-table" });
   const sort = find({
@@ -45386,7 +45386,7 @@ test("test_normal_when_comment_markdown_body", async () => {
     "- 1 件目",
     "- 2 件目",
     "",
-    "<script>window.injected = 1</script>",
+    "<script>window.mdmarkInjected = 1</script>",
   ].join("\n");
   const plain = "記号を持たない本文\n2 行目";
   const store = createEditableStore([]);
@@ -45422,7 +45422,9 @@ test("test_normal_when_comment_markdown_body", async () => {
     );
     expect(shown.querySelectorAll('[role="listitem"]')).toHaveLength(2);
     expect(shown.querySelector("script")).toBeNull();
-    expect(shown.textContent).toContain("<script>window.injected = 1</script>");
+    expect(shown.textContent).toContain(
+      "<script>window.mdmarkInjected = 1</script>",
+    );
     const paragraph = find({
       type: HTMLElement,
       el: shown,
@@ -45436,7 +45438,7 @@ test("test_normal_when_comment_markdown_body", async () => {
   openCommentBubble(commentMark({ el, text: "テーマの変数" }));
   expectDrawn(commentItem("c1"));
   expectDrawn(el.querySelector(".mdmark-comment-orphans"));
-  expect("injected" in window).toBe(false);
+  expect("mdmarkInjected" in window).toBe(false);
   expect(
     defined(commentItem("c3")).querySelector<HTMLElement>(
       ".mdmark-comment-body",
