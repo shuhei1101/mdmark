@@ -77,7 +77,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-25T19:33:13.113472+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T03:50:00.055153+00:00'
   - process: ドキュメント修正
     status: todo
     note: '`requirements.yaml` の `docs` のページ。`docs/guide/API.mark.md` は `npm run docs:reference` で再生成する'
