@@ -23,7 +23,7 @@ data_models:
         description: 描き直した要素ごとの、最初の描き直しの前の下端の位置（スクロールする場所の中身の先頭からの px）
       - name: lost
         type: number
-        description: 描き直しの処理ごとの、`redraw` の前のスクロールの位置から後の位置を引いた値の和（px。詰められた分は正の値）。中身が一時的に短くなり、ブラウザがスクロールの位置を詰めた分を戻すのに使用する
+        description: 描き直しの処理（`continueReadingPosition` で続けて描く処理を含む）ごとの、`redraw` の前のスクロールの位置から後の位置を引いた値の和（px。詰められた分は正の値）。中身が一時的に短くなり、ブラウザがスクロールの位置を詰めた分を戻すのに使用する
       - name: frame
         type: number | undefined
         description: 補正を予約した `requestAnimationFrame` の ID。予約していなければ `undefined`
@@ -159,6 +159,52 @@ functions:
         item: constraints[再描画の間の表示位置]
         type: requires
         when: 関数 `dropReadingPosition` を変える際に、インターフェース定義『文書を描く』の制約「再描画の間の表示位置」を守っているかを確認する。
+  - name: continueReadingPosition
+    title: 補正を待つ間に続けて描く
+    container: src/shared/reading-position.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`keepReadingPosition` の `frame` の補正を待つ間に続けて描く処理を呼び、その間に詰められたスクロールの位置も補正に含める。`update` の後に付く map の図とビューが使用する'
+    args:
+      - name: params
+        type: '{ element: HTMLElement; redraw: () => T }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.element
+        type: HTMLElement
+        required: true
+        description: 続けて描く要素。スクロールする場所を決めるために使用し、描き直した要素の一覧には加えない
+      - name: params.redraw
+        type: () => T
+        required: true
+        description: 続けて描く関数
+    returns:
+      type: T
+      description: '`redraw` の戻り値。`redraw` が投げた例外は、そのまま投げる'
+    process: |-
+      1. `keeps` に、`findScrollContainer(element)` のスクロールする場所の記録が無ければ、`redraw` を呼んで返却する。`overflow-anchor` もスクロールの位置も変えない
+      2. 記録があれば、`redraw` の前のスクロールの位置から後の位置を引いた値を `lost` に加える。補正は、予約済みの補正が 1 回で適用する
+    description: map の図を付ける間に図の高さが一時的に 0 になり、WebKit がその時点でスクロールの位置を詰める。`update` の同期の描画が終わった後に起きるため、`keepReadingPosition` の `redraw` の前後の比較には含まれない
+    callees:
+      - MOD-472-234#functions[findScrollContainer]
+    unit_tests:
+      - name: test_continue_reading_position
+        case: 正常
+        summary: 補正を待つ間に続けて描く処理の途中で、スクロールの位置が詰められた分を戻す
+        condition: ページの末尾の近くを読み、`frame` の `keepReadingPosition` の後のマイクロタスクで呼ぶ。`redraw` は、上の要素を空にしてスクロールの位置を参照した後に、元の高さへ戻す
+        mock: なし（ブラウザ）
+        expected: '`redraw` の戻り値を返却する。次の画面の更新の後に、段落の画面上の位置の差が 1px 以内'
+      - name: test_continue_reading_position_when_not_waiting
+        case: 正常
+        summary: 待つ補正が無ければ、処理を呼ぶのみにする
+        condition: '`keepReadingPosition` を呼ばずに、上の要素を 200px 高くする `redraw` で呼ぶ'
+        mock: なし（ブラウザ）
+        expected: '`redraw` の戻り値を返却する。`overflow-anchor` は空のままで、次の画面の更新の後もスクロールの位置が変わらない'
+    refs:
+      - to: IF-472-35
+        item: constraints[再描画の間の表示位置]
+        type: requires
+        when: 関数 `continueReadingPosition` を変える際に、インターフェース定義『文書を描く』の制約「再描画の間の表示位置」を守っているかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

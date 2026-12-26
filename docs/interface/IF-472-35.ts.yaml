@@ -16455,7 +16455,7 @@ flows:
       - name: 指定
         description: '1 つ目は `breaks: true`、続けて描く 2 つ目は `breaks` を省く'
       - name: Mock
-        description: 動画と音声の要求は空の応答に差し替える
+        description: 差し替える依存は無い。動画と音声のファイルは配信せず、要求は失敗する
     flow: |-
       <!-- map -->
 
