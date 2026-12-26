@@ -871,3 +871,68 @@ test("test_attach_sections_when_without_id", async () => {
   expect(again.toggle.getAttribute("aria-expanded")).toBe("false");
   expect(again.body.getAttribute("hidden")).toBe("until-found");
 });
+
+/** `cell` を先頭のセルに持ち、その行に詳細を付けた表 */
+const detailTable = ({ cell, mark = "" }: { cell: string; mark?: string }) =>
+  [
+    ...(mark === "" ? [] : [mark, ""]),
+    "| 名前 | 値 |",
+    "| --- | --- |",
+    `| ${cell} | 1 |`,
+    "",
+    ...(mark === "" ? [] : ["<!-- /table -->", ""]),
+    '<!-- row-detail: {"at": 1} -->',
+    "",
+    "詳細の段落",
+    "",
+    "<!-- /row-detail -->",
+    "",
+  ].join("\n");
+
+/** 要素の直下の要素の class */
+const childClasses = (element: Element | null): string[] =>
+  [...(element?.children ?? [])].map((child) => child.className);
+
+// 装飾を持つ見出しと先頭のセルの文字を 1 つの要素で包み、削除すると元に戻す（正常系）
+test("test_attach_sections_when_inline_markup", async () => {
+  // 準備
+  const { attachSections } = await loadSections();
+  const text = "前の**太字**と`code`の後";
+  const { root } = createRoot(`## ${text}\n\n${detailTable({ cell: text })}`);
+  const before = root.innerHTML;
+  // 実行
+  const detach = attachSections({ root, sections: true, rowDetails: true });
+  // 検証
+  const button = root.querySelector(".mdmark-section-toggle");
+  expect(childClasses(button)).toEqual(["mdmark-label-text"]);
+  expect(button?.childNodes).toHaveLength(1);
+  const head = root.querySelector(".mdmark-row-head");
+  expect(childClasses(head)).toEqual([
+    "mdmark-row-toggle",
+    "mdmark-label-text",
+  ]);
+  expect(head?.childNodes).toHaveLength(2);
+  detach();
+  expect(root.innerHTML).toBe(before);
+});
+
+// 行へのリンクを持つセルを二重に包まない（正常系）
+test("test_attach_sections_when_row_link_cell", async () => {
+  // 準備
+  const { attachSections } = await loadSections();
+  const { root } = createRoot(
+    detailTable({
+      cell: "前の**太字**",
+      mark: '<!-- table: {"features": {"rowlink": {}}} -->',
+    }),
+  );
+  // 実行
+  detachers.push(attachSections({ root, sections: true, rowDetails: true }));
+  // 検証
+  const head = root.querySelector(".mdmark-row-head");
+  expect(head?.querySelectorAll(".mdmark-label-text")).toHaveLength(1);
+  expect(childClasses(head)).toEqual([
+    "mdmark-row-toggle",
+    "mdmark-row-link-cell",
+  ]);
+});

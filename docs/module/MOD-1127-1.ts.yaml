@@ -1,0 +1,134 @@
+id: MOD-1127-1
+visibility: internal
+title: ライブラリ本体 / Markdown の値 / markdown-value.part.ts
+lead: 用語の意味・文書の説明・エイリアスの説明・コメントの本文を、範囲を絞った Markdown で描く部品の HTML を受け持ち、値に使用できる記法と出力する要素を変える際に参照する。
+function_types:
+  - name: ResolveValueHref
+    title: 値のリンク先を決める関数
+    container: src/markdown-value/markdown-value.part.ts
+    usecase: 共通
+    role: 契約
+    summary: 記載したリンク先から、出力するリンク先を返却する。リンクにしない場合は `undefined` を返却する
+    args:
+      - name: href
+        type: string
+        required: true
+        description: markdown-it が符号化したリンク先
+    returns:
+      type: string | undefined
+      description: 出力するリンク先。許可の検査（`isAllowedUrl`）は `renderMarkdownValue` がこの後に適用する
+    implementations:
+      - target: MOD-1127-3#functions[createDescriptionDrawer]
+        notes: 用語と文書の説明。値の出所ごとの基準で相対パスを変換する
+      - target: MOD-1127-4#functions[createCommentBodyDrawer]
+        notes: コメントの本文。`id:` のみを解決する
+functions:
+  - name: renderMarkdownValue
+    title: Markdownの値を描く
+    container: src/markdown-value/markdown-value.part.ts
+    usecase: 共通
+    kind: 関数
+    scope: public
+    summary: 部品設計『Markdownの値』の HTML を返却する。行内の要素のみで組むため、段落・リストの項目・表のセルの中に配置できる
+    description: |-
+      解析器は初回の呼び出しで 1 つ作り、以降は再利用する。設定は次のとおり。
+
+      | 設定 | 値 |
+      | --- | --- |
+      | `html` | `false`（タグを文字のまま出す） |
+      | `linkify` | `true`。`fuzzyLink`・`fuzzyEmail`・`fuzzyIP` は `false`（`http://` と `https://` で始まる URL のみをリンクにする） |
+      | 無効にする規則 | `table`・`code`（字下げのコードブロック）・`hr`・`reference`・`html_block`・`heading`・`lheading`・`entity`・`html_inline`・`image`・`strikethrough` |
+      | 追加する行内の規則 | `[` の直前の `!` から始まる画像の記載を、記載した文字のトークン（種類は `mdmark_value_text`）にする（`image` を無効にするのみでは `!` とリンクに分かれ、種類を `text` にすると `linkify` が中の URL をリンクにするため） |
+
+      文字は全て `escapeHtml` でエスケープし、markdown-it の描画は使用しない。値に許可の無い HTML が入らないため、`sanitize` を適用しない場所（吹き出し）にもそのまま配置できる
+    args:
+      - name: options
+        type: '{ markdown: string; breaks?: boolean; interactive?: boolean; resolveHref?: ResolveValueHref }'
+        required: true
+        description: 部品設計の引数（`breaks` の既定は `false`、`interactive` の既定は `true`）
+    returns:
+      type: string
+      description: '`span.mdmark-value` の HTML。空白のみの値では空の文字列'
+    process: |-
+      1. `markdown` を解析器でトークンにする
+      2. ブロックのトークンを順に、部品設計の「出力の構造」の要素にする。項目が 1 つの段落のみを持つ場合（`hidden` の段落）は、`span.mdmark-value-block` を作らず項目の直下に配置する。番号付きリストの番号は、`start` から 1 ずつ増やす
+      3. コードブロックは、言語名を出さず、末尾の改行を 1 つ除いた文字を `VALUE_CODE_ATTRIBUTES` を持つ `span.mdmark-value-code` の中の `code` に入れる（`interactive` が `false` の場合は属性を付けない）
+      4. 行内のトークンを、`strong`・`em`・`code`・`a`・`br`・文字にする。段落の中の改行は、`breaks` が `true` なら `br`、`false` なら空白にする
+      5. リンクは、`resolveHref`（省いた場合は記載した値）の返却値が `isAllowedUrl` を通る場合のみ `a`（`href` と、記載があれば `title`）にし、通らない場合と `interactive` が `false` の場合は中の文字と装飾のみにする
+    callees:
+      - MOD-472-214#functions[isAllowedUrl]
+      - MOD-1127-2#constants[VALUE_CODE_ATTRIBUTES]
+    unit_tests:
+      - name: test_render_markdown_value
+        case: 正常
+        summary: 部品設計の状態ごとの構造を返却する
+        condition: 部品設計『Markdownの値』の Default・Blocks・Nested の `markdown`
+        mock: なし
+        expected: 要素が `span`・`strong`・`em`・`code`・`a`・`br` のみ。Blocks の項目の `data-marker` が `3.`・`4.`。Nested の内側の `role="list"` が外側の `role="listitem"` の中にある
+      - name: test_render_markdown_value_when_breaks
+        case: 正常
+        summary: 段落の中の改行を、引数で空白か改行にする
+        condition: 2 行の段落を `breaks` の `false`・`true` で描き、行末の空白 2 つと `\` の改行も描く
+        mock: なし
+        expected: '`false` は空白、`true` は `<br>`。行末の空白 2 つと `\` は、どちらでも `<br>`'
+      - name: test_render_markdown_value_when_unsupported
+        case: 正常
+        summary: 範囲外の記法と HTML を記載した文字のまま出す
+        condition: 見出し（`#` と下線の記法）・表・区切り線・画像（相対パスと `https://` の URL）・取り消し線・参照リンクの定義・脚注の参照・`- [ ] 項目`・`<!-- toc -->`・`<b>x</b>`・`&amp;`・4 文字の字下げを持つ値
+        mock: なし
+        expected: タグを除いて文字参照を戻した文字に、記載した記号が全てある（`- [ ] 項目` は箇条書きの項目になり、`[ ]` が文字で残る）。`img`・`del`・`b` の要素が無く、画像の URL がリンクにならず、字下げした行がコードブロックでない
+      - name: test_render_markdown_value_when_link
+        case: 正常
+        summary: 許可するリンク先のみをリンクにする
+        condition: '`[a](https://example.com "タイトル")`・`<https://example.com>`・`https://example.com`・`[b](./x.md)`・`[c](id:X)`・`[d](javascript:alert(1))`・`www.example.com`'
+        mock: なし
+        expected: 初めの 4 つが `a` で、1 つ目が `title` を持つ。`c` は文字、`d` と `www.example.com` は記載した文字のまま
+      - name: test_render_markdown_value_when_resolve_href
+        case: 正常
+        summary: 関数が返却したリンク先を検査してから出す
+        condition: '`resolveHref` が、`id:A` に `/docs/a`、`id:B` に `undefined`、`id:C` に `javascript:alert(1)` を返却する'
+        mock: なし
+        expected: '`id:A` のみ `href="/docs/a"` のリンクで、`id:B` と `id:C` は中の文字のみ'
+      - name: test_render_markdown_value_when_not_interactive
+        case: 正常
+        summary: フォーカスを受ける要素を出さない
+        condition: '太字を含むリンクとコードブロックを持つ値を `interactive: false` で描く'
+        mock: なし
+        expected: '`a` と `tabindex`・`role="group"` が無く、リンクの中の `strong` が残る'
+      - name: test_render_markdown_value_when_escaped
+        case: 正常
+        summary: 文字・コード・リンク先・タイトルをエスケープする
+        condition: 文字と行内のコードとコードブロックに `<script>`、リンク先とタイトルに `"` を持つ値
+        mock: なし
+        expected: '`<script` が無く、属性の値の `"` が `&quot;`'
+      - name: test_render_markdown_value_when_empty
+        case: 正常
+        summary: 空の値では何も出さない
+        condition: 空文字と空白のみの値
+        mock: なし
+        expected: どちらも空の文字列
+    refs:
+      - to: CMP-1127-1
+        type: requires
+        when: 関数 `renderMarkdownValue` を変える際に、部品設計『Markdownの値』が定める外観と動作を満たすかを確認する。
+      - to: IF-472-34
+        item: constraints[説明とコメントの本文の描画]
+        type: requires
+        when: 関数 `renderMarkdownValue` を変える際に、インターフェース定義『文書をHTML文字列にする』の制約「説明とコメントの本文の描画」を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `renderMarkdownValue` | Markdown・説明・値・render・inline | `render`・`renderDocument`（文書の描画）、`src/layout/details.syntax.ts` の `titleParser`（1 行の見出しを `renderInline` で描く）、`mdmark-style` の `inline-marks.ts` | 別に新規作成する。`render` は文書の記法の全てを解釈してブロックの要素を出力する。`titleParser` は行内のみで、リストとコードブロックを扱わない。`inline-marks.ts` は端末の表示の区切りを返却する |
+    | 値の解析器 | MarkdownIt・parser | `createParser`・用語集の表の解析器（`references.ts`） | 別に新規作成する。有効にする規則が違い、同じ解析器では範囲外の記法を文字のまま残せない |
+    | `ResolveValueHref` | リンク先・resolve・href | `ResolveIdLink`（`id:` のみを利用側が解決する関数） | 別に新規作成する。相対パスの基準の解決を含み、`ResolveIdLink` を中で使用する |
+  依存の向き: '`dist/comments.js` と `dist/map.js` にはこのファイルを含めない。コメントは描く関数を受け取り、map は描いた HTML を受け取る。`src/comments/index.ts` と `src/map/` から import しない'
+tags:
+  - name: topic:markdown
+    main: true
+  - name: topic:部品
+  - name: topic:用語
+  - name: topic:コメント
+  - name: action:描画
+test_files:
+  - tests/unit/src/markdown-value/markdown-value.part.test.ts

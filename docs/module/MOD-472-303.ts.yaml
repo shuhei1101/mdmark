@@ -20,7 +20,7 @@ functions:
       | --- | --- |
       | `data-map-args` | 印の引数を `parseMapArgs` で読み取った `normalized`（知らないキーは警告にせず落とす） |
       | `pre.mdmark-map-data` の中身 | 補足のマーカーの引数の文字（`map-data:` の後ろから `-->` の前まで）を JSON のまま入れる |
-      | `data-map-terms` | `glossary` がオンのとき、`buildDictionary` の辞書で範囲の Mermaid と補足の文字を `findWords` で照合し、意味を持つ用語（エイリアスを除く）を、文字に出たままの用語から意味への JSON にしたもの（該当が無ければ付けない） |
+      | `data-map-terms` | `glossary` がオンのとき、`buildDictionary` の辞書で範囲の Mermaid と補足の文字を `findWords` で照合し、意味を持つ用語（エイリアスを除く）を、文字に出たままの用語から、`descriptionDrawerOf` の関数で描いた意味の HTML への JSON にしたもの（意味の出所は辞書の `source`。JSON の文字列を属性の値としてエスケープする）（該当が無ければ付けない） |
       | `data-map-annotations` | 補足の `notes.{ID}.annotations` が、`collectAnnotations` が番号を振った注記を参照する範囲で、参照する注記のうち定義のある ID から番号への JSON （補足が注記を参照する範囲は、定義のある ID が無くても `{}` で付ける。注記の機能がオフの文書と、補足が注記を参照しない範囲には付けない） |
 
       図の番号は文書の中の map の範囲の順に 1 から振る（描かない範囲も数える）。
@@ -43,6 +43,8 @@ functions:
       - MOD-589-1#functions[collectMapStructure]
       - MOD-589-1#functions[plainMapSourceOf]
       - MOD-472-144#functions[mermaidKindName]
+      - MOD-472-257#functions[buildDictionary]
+      - MOD-1127-3#functions[descriptionDrawerOf]
     unit_tests:
       - name: test_build_map_ranges
         case: 正常
@@ -73,7 +75,7 @@ functions:
         summary: 用語
         condition: 索引に意味を持つ用語 `補足` と意味の無い用語 `図` を持ち、Mermaid のノードの名前が「補足の検査」の範囲
         mock: なし
-        expected: '`data-map-terms` が `{"補足": "{意味}"}` で、`図` を含まない。`glossary` をオフにすると `data-map-terms` が無い'
+        expected: '`data-map-terms` を JSON として読み込むと、`補足` の値が意味を `renderMarkdownValue` で描いた HTML と等しく、`図` を含まない。`glossary` をオフにすると `data-map-terms` が無い'
       - name: test_build_map_ranges_when_annotations
         case: 正常
         summary: 補足が参照する注記の番号を範囲に入れる
@@ -104,6 +106,12 @@ functions:
         condition: 'flowchart のコードブロックを、`features: -map` と `features: -mermaid` の文書で描く'
         mock: なし
         expected: '`-map` では `data-mdmark-mermaid` を持つコードブロック、`-mermaid` では `data-mdmark-mermaid` も `data-map-plain` も持たないコードブロック'
+      - name: test_build_map_ranges_when_term_sources
+        case: 正常
+        summary: 用語の意味のリンク先を、描く文書からの値にする
+        condition: 意味に `[例](./x.md)` を持つ索引の用語と、記法を持たない意味 `- <b>` を持つ用語集の表の用語が、`docs/guide.md` の範囲に出る
+        mock: なし
+        expected: 1 つ目の HTML の `href` が `../x.md`、2 つ目が `- &lt;b&gt;`
 lead: 'map の範囲の組み立てを受け持ち、map の範囲の出力を変えるときに参照する。'
 tags:
   - name: topic:map

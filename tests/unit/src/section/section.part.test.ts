@@ -96,3 +96,20 @@ test("test_render_section_when_without_heading_id", async () => {
     findTag({ html: unmounted, needle: "mdmark-section-body" }),
   ).not.toContain(" id=");
 });
+
+// 装飾を持つ見出しの中身を 1 つの要素で包む（正常系）
+test("test_render_section_when_inline_markup", async () => {
+  // 準備
+  const { renderSection } = await loadSection();
+  const title = "前の<strong>太字</strong>と<code>code</code>の後";
+  const props = { level: 2, id: "s", title, body: "<p>中身</p>" } as const;
+  // 実行
+  const toggled = renderSection(props);
+  const plain = renderSection({ ...props, toggle: false });
+  // 検証
+  expect(innerHtml({ html: toggled, needle: "mdmark-section-toggle" })).toBe(
+    `<span class="mdmark-label-text">${title}</span>`,
+  );
+  expect(plain).not.toContain("mdmark-label-text");
+  expect(plain).toContain(title);
+});

@@ -699,6 +699,30 @@
           "description": "`mdmark check` が、拡張子が `.md` で `.mark.md` でない文書が mdmark の記法を含むとき、拡張子を `.mark.md` に変えるよう提案するか。既存の文書の拡張子を移すまで `false` にして止められる。",
           "type": "boolean",
           "default": true
+        },
+        "map": {
+          "title": "map の範囲の点検",
+          "description": "`map` の範囲の点検の設定。",
+          "type": "object",
+          "properties": {
+            "idLinks": {
+              "title": "ノードの id: のリンク先の点検",
+              "description": "`id:` で始まるノードのリンク先の点検の設定。",
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "title": "id: のリンク先の扱い",
+                  "description": "`skip` は点検しない。`warn` は、`resolveIdLink` を指定せずに描いた場合と同じ警告を `map_invalid_value` のずれにする。",
+                  "type": "string",
+                  "enum": [
+                    "skip",
+                    "warn"
+                  ],
+                  "default": "skip"
+                }
+              }
+            }
+          }
         }
       }
     },

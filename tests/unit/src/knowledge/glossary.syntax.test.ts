@@ -406,3 +406,26 @@ test("test_alias_glossary_tokens_when_mixed", async () => {
   expect(tokens.some((token) => token.type === "table_open")).toBe(true);
   expect(warning).toContain("term");
 });
+
+// 記法を持つ意味のみに、記法を保った意味を持たせる（正常系）
+test("test_read_glossary_rows_when_meaning_markup", async () => {
+  // 準備
+  const { readGlossaryRows } = await loadGlossary();
+  const tokens = await tableTokens([
+    "| 印 |  | **HTML** で記載する |",
+    "| 表 |  | HTML で記載する |",
+  ]);
+  // 実行
+  const { rows } = readGlossaryRows({
+    options: { term: { column: "用語" }, meaning: { column: "意味" } },
+    tokens,
+    docId: "cur",
+  });
+  // 検証
+  expect(rows[0]?.entry).toMatchObject({
+    meaning: "HTML で記載する",
+    meaningMarkdown: "**HTML** で記載する",
+  });
+  expect(rows[1]?.entry.meaning).toBe("HTML で記載する");
+  expect(rows[1]?.entry).not.toHaveProperty("meaningMarkdown");
+});

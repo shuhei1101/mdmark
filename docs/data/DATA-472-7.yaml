@@ -30,7 +30,7 @@ fields:
   - key: description
     title: 説明
     type: string
-    description: ツールチップの説明。`term`・`doc` では必須
+    description: ツールチップの説明。索引の用語の意味（`terms[].meaning`）と同じ記法を Markdown として表示する。`term`・`doc` では必須
     example: ライブラリ本体の単体テストを実行する
   - key: related
     title: 関連

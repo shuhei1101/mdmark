@@ -1305,6 +1305,98 @@ flows:
         item: scenarios[正常シナリオ（Git グラフの適用しない指定と図に無い項目を指す focus がある）]
         type: references
         when: フロー「正常系（Git グラフの適用しない指定と図に無い項目を指す focus がある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（Git グラフの適用しない指定と図に無い項目を指す focus がある）」の手順と期待値に一致するかを確認する。
+  - name: '正常系（map の id: のリンク先を警告にする）'
+    summary: 設定の `check.map.idLinks.mode` が `warn` の場合、map の `id:` のリンク先を `map_invalid_value` のずれにする
+    setup:
+      - name: 'id: のリンク先を警告にするフォルダ'
+        description: '設定に `check.map.idLinks.mode: warn` を記載し、`build.include` が該当する `docs/a.mark.md` だけを持つフォルダ'
+        notes: '`docs/a.mark.md` は、`click A "id:SC-1"`・`click B "https://example.com/"`・`click C "javascript:alert(1)"` の行を持つ `flowchart` と、`link D "id:SC-2"` の行を持つ `classDiagram` の map の範囲、本文の `[手順](id:SC-3)`、map の範囲に入れない `flowchart` の `click E "id:SC-4"` の行を持つ'
+      - name: Mock
+        description: 差し替える依存は無い。点検はブラウザを使用しない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        W->>C: mdmark check
+        C->>C: 設定を読み込み、map の範囲の id: のリンク先も点検する
+        C-->>W: ずれ 3 行・終了コード 1
+        W->>C: 設定を skip にして mdmark check
+        C-->>W: C のずれ 1 行・終了コード 1
+      ```
+
+      <!-- /map -->
+    expected:
+      - 終了コードが 1 で、`A`・`C`・`D` の行を指す `map_invalid_value` のずれが 1 つずつあり、最後の行が `ずれ 3 件`
+      - '`A` と `D` の内容が、`resolveIdLink` を指定しない `mount` で同じ文書を描いた記載の警告の項目と同じ文'
+      - '`B`・本文のリンク・map の範囲に入れない `E` を指す行が無い'
+      - 設定を `skip` にすると、設定を省いた場合と同じく `C` の 1 行のみになる
+      - 設定・索引・文書が変わっていない
+    test: test_normal_when_map_id_link_warned
+    refs:
+      - to: SC-472-78
+        item: 'scenarios[正常シナリオ（map の id: のリンク先を警告にする）]'
+        type: references
+        when: 'フロー「正常系（map の id: のリンク先を警告にする）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（map の id: のリンク先を警告にする）」の手順と期待値に一致するかを確認する。'
+  - name: '正常系（文字列と YAML のキーの map の id: のリンク先を警告にする）'
+    summary: '`--text` と `--file`・`--key` の点検にも `check.map.idLinks.mode` を適用する'
+    setup:
+      - name: 作業のフォルダ
+        description: '正常系（文字列の記法を点検する）と同じフォルダの設定に `check.map.idLinks.mode: warn` を記載したもの'
+      - name: 'id: のリンク先を持つ Markdown'
+        description: '`click A "id:SC-1"` の行を持つ `flowchart` の map の範囲 1 つの文字列と、同じ文字列を `items[0].body` に持つ `records.yaml`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        W->>C: mdmark check --text {Markdown}
+        C-->>W: A のずれ 1 行・終了コード 1
+        W->>C: mdmark check --file records.yaml --key items[0].body
+        C-->>W: A のずれ 1 行・終了コード 1
+      ```
+
+      <!-- /map -->
+    expected:
+      - どちらの点検も終了コードが 1 で、`map_invalid_value` のずれが 1 件、内容に `A` と `id:SC-1` がある
+      - 設定から `check.map` を除くと、どちらの点検も `ずれ 0 件` で終了コードが 0
+      - '`records.yaml` が変わっていない'
+    test: test_normal_when_text_map_id_link_warned
+    refs:
+      - to: SC-472-52
+        item: 'scenarios[正常シナリオ（map の id: のリンク先を警告にする）]'
+        type: references
+        when: 'フロー「正常系（文字列と YAML のキーの map の id: のリンク先を警告にする）」を変えるときに、シナリオ『文字列とYAMLのキーの記法を点検する』の「正常シナリオ（map の id: のリンク先を警告にする）」の手順と期待値に一致するかを確認する。'
+  - name: '正常系（map の id: のリンク先の点検の設定に誤りがある）'
+    summary: '`check.map.idLinks.mode` の知らない値と、オブジェクトでない `check.map`・`check.map.idLinks` を `schema` のずれにする'
+    setup:
+      - name: 設定の誤りを持つフォルダ
+        description: '正常系（map の id: のリンク先を警告にする）のフォルダの設定を、`mode: error`・`map: warn`・`idLinks: warn` に変えた 3 通り'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        W->>C: mdmark check
+        C->>C: 設定の構造を点検し、誤りのある指定を使用せずに文書を点検する
+        C-->>W: schema のずれを含む一覧・終了コード 1
+      ```
+
+      <!-- /map -->
+    expected:
+      - 3 通りとも、設定ファイルの `check.map.idLinks.mode`・`check.map`・`check.map.idLinks` を指す `schema` のずれが 1 件ずつ出て、内容に記載できる値がある
+      - '`id:` のリンク先は既定の `skip` と同じくずれにならない'
+    test: test_normal_when_map_id_link_mode_invalid
 lead: 文書の作成者が、設定ファイルの構造・索引と文書のずれ（`checkIndex`）・`build` の対象の有無・文書の本文にある知らないマーカー・文書が指す見つからないファイル・文書の図の部品の定義を点検し、ファイル・場所・種類・内容の一覧を受け取る。`--text` か `--file` と `--key` を指定したときは、設定と索引の点検の代わりに、指定した Markdown を描いたときの記載の警告と図の定義のずれを同じ一覧で受け取る。点検は設定・索引・文書を書き換えない。
 idempotent: true
 side_effects: なし（設定・索引・文書を書き換えない）
@@ -1482,7 +1574,7 @@ constraints:
 
       内容は書き方の警告の項目と同じ文。
 
-      flowchart の `click` と classDiagram の `click`・`link` の `id:` で始まるリンク先は、`resolveIdLink` が利用側にあるためずれにしない。
+      flowchart の `click` と classDiagram の `click`・`link` の `id:` で始まるリンク先は、`resolveIdLink` が利用側にあるため、既定（設定の `check.map.idLinks.mode` が `skip`）ではずれにしない。`warn` の場合は、`resolveIdLink` を指定しない `mount` が出す記載の警告と同じ文の `map_invalid_value` のずれにする。`--text`・`--file` の点検にも同じ設定を適用する。
 
 
       配置は点検しない。

@@ -1,0 +1,70 @@
+/* #1127 のモック: コメントの本文と用語の説明を Markdown で描いたときの規則。配布物の CSS の後に読み込む */
+.mock-value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  /* ブロックの間隔: 文書の本文より詰める */
+  & :where(p, ul, ol, pre, blockquote) { margin: 0; }
+  & > * + * { margin-block-start: 0.4em; }
+
+  /* 箇条書き: コメントの一覧の項目の線と余白を、本文の中の項目へ適用しない */
+  & :is(ul, ol) { display: block; padding-inline-start: 1.4em; }
+  & ul { list-style: disc; }
+  & ul ul { list-style: circle; }
+  & ol { list-style: decimal; }
+  & li { padding: 0; border: 0; border-radius: 0; }
+  & li + li { margin-block-start: 0.15em; padding-block-start: 0; border-block-start: 0; }
+  & li > :where(ul, ol) { margin-block-start: 0.15em; }
+
+  & a {
+    color: var(--mdmark-color-link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    &:focus-visible { outline: 2px solid var(--mdmark-color-link); outline-offset: 1px; }
+  }
+
+  & code {
+    padding: 0.1em 0.35em;
+    border-radius: calc(var(--mdmark-radius) / 2);
+    background: var(--mdmark-color-surface);
+    font-family: var(--mdmark-font-mono);
+    font-size: 0.9em;
+  }
+
+  /* コードブロックの帯: 幅の狭い枠では出さない */
+  & .mdmark-code-bar { display: none; }
+
+  /* コードブロック: 枠の幅を超える行は、枠の中で横にスクロールする */
+  & pre {
+    padding: 0.4em 0.6em;
+    border: 0;
+    border-radius: var(--mdmark-radius);
+    background: var(--mdmark-color-surface);
+    line-height: 1.5;
+    overflow-x: auto;
+
+    &:focus-visible { outline: 2px solid var(--mdmark-color-link); outline-offset: 1px; }
+    & code { padding: 0; background: none; overflow-wrap: normal; white-space: pre; }
+  }
+
+  & blockquote {
+    padding: 0.3em 0.6em;
+    border-radius: var(--mdmark-radius);
+    background: var(--mdmark-color-surface);
+    color: var(--mdmark-color-muted);
+  }
+}
+
+/* 吹き出しの見本: 画面に固定せず、カタログの中に並べる */
+.mock-bubble .mdmark-comment-popover { position: static; width: min(22rem, 100%); }
+
+/* 文書の末尾の一覧の見本: 見出しの上の余白を除く */
+.mdmark-comment-orphans > h3 { margin: 0; }
+
+/* ツールチップの見本: 単語の下に開き、開いた高さを確保する */
+.mock-tip { padding: 8px 0; }
+.mock-tip:last-child { margin-block-end: 48px; }
+.mock-tip.mdmark { background: none; }
+/* 狭い幅でも、単語の行のすぐ下に配置する */
+.mock-tip .mdmark-term-wrap.is-open .mdmark-term-tip { inset-block: auto; }

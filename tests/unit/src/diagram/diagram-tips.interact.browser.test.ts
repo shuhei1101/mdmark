@@ -645,3 +645,108 @@ test("test_attach_diagram_tips_when_full_text_scrolled_out", async () => {
     owner.getBoundingClientRect().top,
   );
 });
+
+/** リンク 2 つを持つ意味の用語のノードと、後ろのボタンを持つ図に操作を付ける */
+const attachTermFigure = async () => {
+  const { attachDiagramTips } = await loadTips();
+  const root = createRootFromHtml(
+    `${renderDiagramFrame({
+      frame: { kind: "map", title: "用語", legend: [], id: "terms" },
+      body: renderFlow({
+        definition: {
+          width: 260,
+          height: 120,
+          nodes: [
+            {
+              id: "a",
+              name: "{{補足}}",
+              x: 24,
+              y: 24,
+              w: 180,
+              h: 72,
+              style: {},
+            },
+          ],
+          wires: [],
+        },
+        id: "terms",
+        options: {
+          hints: true,
+          lookup: () =>
+            '<span class="mdmark-value"><a href="#x">1</a><a href="#y">2</a></span>',
+        },
+      }),
+    })}<button type="button" data-after>後ろ</button>`,
+  );
+  const figure = root.querySelector<HTMLElement>("figure.mdmark-diagram");
+  const term = root.querySelector<HTMLElement>(".mdmark-term");
+  const tip = root.querySelector<HTMLElement>(
+    '.mdmark-diagram-tip[data-tip-for^="term:"]',
+  );
+  if (!figure || !term || !tip) {
+    throw new Error("用語のツールチップが無い");
+  }
+  const { detach } = attachDiagramTips({ figure, placement: "top" });
+  detachers.push(detach);
+  return { root, term, tip, links: [...tip.querySelectorAll("a")] };
+};
+
+// 用語から意味の中のリンクへ移り、用語の次の移動先へ抜ける（正常系）
+test("test_attach_diagram_tips_when_tabbed_into_term", async () => {
+  // 準備
+  const { term, tip, links } = await attachTermFigure();
+  term.focus();
+  // 用語の次に Tab で移る要素を、ツールチップの無い順で記録する
+  const next = [
+    ...document.querySelectorAll<HTMLElement>("button, a[href], [tabindex]"),
+  ].filter(
+    (element) =>
+      element.tabIndex >= 0 &&
+      element.checkVisibility() &&
+      !tip.contains(element) &&
+      (term.compareDocumentPosition(element) &
+        Node.DOCUMENT_POSITION_FOLLOWING) !==
+        0,
+  )[0];
+  // 実行・検証
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(links[0]);
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(tip.hidden).toBe(false);
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(links[1]);
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(next);
+  // 実行・検証: 戻る操作
+  term.focus();
+  await userEvent.keyboard("{Tab}");
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  expect(document.activeElement).toBe(term);
+  await userEvent.keyboard("{Tab}");
+  await userEvent.keyboard("{Escape}");
+  expect(document.activeElement).toBe(term);
+  expect(tip.hidden).toBe(true);
+});
+
+// 移動先の無いツールチップでは Tab の動きを変えない（正常系）
+test("test_attach_diagram_tips_when_tip_without_target", async () => {
+  // 準備
+  const { attachDiagramTips } = await loadTips();
+  const figure = createFigure();
+  const { detach } = attachDiagramTips({ figure, placement: "top" });
+  detachers.push(detach);
+  const owner = tipOwner(figure);
+  owner.focus();
+  const event = new KeyboardEvent("keydown", {
+    key: "Tab",
+    bubbles: true,
+    cancelable: true,
+  });
+  // 実行
+  owner.dispatchEvent(event);
+  await userEvent.keyboard("{Tab}");
+  // 検証
+  expect(event.defaultPrevented).toBe(false);
+  expect(document.activeElement).not.toBe(owner);
+  expect(tipOf(owner).contains(document.activeElement)).toBe(false);
+});

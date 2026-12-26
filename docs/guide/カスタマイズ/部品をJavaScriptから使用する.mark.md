@@ -162,6 +162,7 @@ const handle = await mountComments({
 読み込みと保存の関数の構造と、読者の操作は [ビューとコメントを使用する](../記載する/ビューとコメントを使用する.mark.md#コメントを付けられるようにする) と同じです。
 呼んだ時点で `load` を 1 回呼び、返ったコメントの箇所をマーカーで包んでから解決します。
 マーカーは要素の文字を変えません。
+コメントの本文は Markdown として表示します（[意味と概要で使用できる記法](../書き方/索引.mark.md#意味と概要で使用できる記法)）。
 コメントのボタン・入力欄・吹き出しは `document.body` に配置します。
 戻り値は `Promise<{ destroy }>`です。
 型 `MdmarkCommentStore`・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkCommentsHandle` は、型定義 `dist/index.d.ts` に書き出して配布物と一緒に配ります。
@@ -265,7 +266,8 @@ document.querySelector("#tasks").childElementCount
 
 `mountComments` を呼んだ要素の中の文字を選ぶと、「コメント」のボタンが出ます。
 本文を記載して保存すると、`save` が `{ docId, comment }` で 1 回呼ばれ、選んだ文字が class `mdmark-comment-mark` のマーカーで包まれます。
-マーカーから開いた吹き出しの本文は、HTML として解釈されず文字のまま出ます。
+マーカーから開いた吹き出しに、本文の強調やリンクが Markdown として表示されます。
+本文に記載した HTML は解釈されず、文字のまま出ます。
 
 #### 埋めた配布物から部品を読み込んでいる
 

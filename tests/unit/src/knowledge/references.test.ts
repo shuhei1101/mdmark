@@ -396,3 +396,39 @@ test("test_resolve_doc_title_when_no_heading", async () => {
   // 検証
   expect(title).toBe("guide");
 });
+
+// 文字のみの意味を変えず、記法を保った意味を別のキーに入れる（正常系）
+test("test_collect_references_when_meaning_markup", async () => {
+  // 準備
+  const { collectReferences } = await loadReferences();
+  const { renderMarkdownValue } = await import(
+    "../../../../src/markdown-value/markdown-value.part.ts"
+  );
+  // 実行
+  const { glossary } = collectReferences({
+    index: {
+      schema: 2,
+      docs: [{ id: "glossary", path: "glossary.md", title: "用語集" }],
+    },
+    documents: {
+      "glossary.md": glossaryDocument([
+        ["マーカー", "**HTML**で記載する `a \\| b`<br>2 行目の <b>補足</b>"],
+        ["範囲", "- &lt;name&gt; の文"],
+        ["引数", "- &lt;name&gt; は **指定** ~~前~~<br>1. 次<br>"],
+      ]),
+    },
+  });
+  // 検証
+  const [mark, range, arg] = glossary;
+  expect(mark?.meaning).toBe("HTMLで記載する a | b2 行目の 補足");
+  expect(mark?.meaningMarkdown).toBe(
+    "**HTML**で記載する `a | b`\\\n2 行目の 補足",
+  );
+  expect(range?.meaning).toBe("- <name> の文");
+  expect(range).not.toHaveProperty("meaningMarkdown");
+  const html = renderMarkdownValue({ markdown: arg?.meaningMarkdown ?? "" });
+  expect(html).toContain("<strong>指定</strong>");
+  expect(html).toContain("<br>1. 次");
+  expect(html).not.toContain('role="list"');
+  expect(html).not.toContain("\\");
+});

@@ -122,6 +122,9 @@ overview:
     - from: aimon
       to: users
       label: 追従 Issue
+    - from: npm
+      to: writer
+      label: CLI
   frame:
     label: mdmark
     nodes:
@@ -137,7 +140,7 @@ subsystems:
     scope: lib
     role: Markdown の表示に使用する JavaScript と CSS をビルドして配り、同じバージョンの CLI で文書を 1 枚の HTML に書き出す
     runtime: TypeScript 7
-    runs_on: 利用側のページを開いたブラウザ（`mount`・`render`）と、利用側の Node の処理（`render`）と、文書の作成者の手元の Node 24（CLI の `dist/cli.js`。`npx github:shuhei1101/mdmark#v{バージョン}` で入れ、実行時の依存の yaml と esbuild を `dependencies` から読み込む。`mdmark serve` は 127.0.0.1 で Claude Code プラグインの MCP サーバーとして常駐する）
+    runs_on: 利用側のページを開いたブラウザ（`mount`・`render`）と、利用側の Node の処理（`render`）と、文書の作成者の手元の Node 24（CLI の `dist/cli.js`。`npx github:shuhei1101/mdmark#v{バージョン}` か npm のパッケージ `@shuhei_nishikawa/mdmark@{バージョン}` で入れ、実行時の依存の yaml と esbuild を `dependencies` から読み込む。`mdmark serve` は 127.0.0.1 で Claude Code プラグインの MCP サーバーとして常駐する）
   - name: VS Code 拡張機能
     scope: vscode
     role: VS Code で開いている Markdown を、jsDelivr から読み込んだ配布物の `mount` で Webview に描き、HTML に書き出す。mdmark の配布物は同梱しない
@@ -253,7 +256,7 @@ external_systems:
     notes:
       事前確認: 否。mdmark の処理は dev-docs を呼ばない。E2E は一時フォルダの端末の設定で起動した dev-docs で確認する
   - name: npm の registry
-    purpose: バージョンのタグと develop の配布物を、配布物のみのパッケージ `@shuhei_nishikawa/mdmark` として公開する。利用側と VS Code 拡張機能（`mdmark.version` が `latest`・`develop` の場合）は `dist-tags.latest`・`dist-tags.develop` で最新のバージョンを決め、jsDelivr の npm の URL で読み込む
+    purpose: バージョンのタグと develop の配布物と、CLI が実行時に読み込むファイルを、パッケージ `@shuhei_nishikawa/mdmark` として公開する。文書の作成者は、パッケージを取得するのみで CLI を起動できる。利用側と VS Code 拡張機能（`mdmark.version` が `latest`・`develop` の場合）は `dist-tags.latest`・`dist-tags.develop` で最新のバージョンを決め、jsDelivr の npm の URL で読み込む
     direction: 双方向
     protocol: HTTPS（`npm publish`。認証は GitHub Actions の trusted publishing、最初の公開のみトークン）
     detail: API-950-1#
@@ -277,7 +280,7 @@ notes:
     | 場所 | 役割 | 利用側への届き方 |
     | --- | --- | --- |
     | `src/` | TypeScript と CSS の本体 | ビルドして `dist/` |
-    | `dist/` | 配布物の JavaScript と CSS、CLI の `cli.js`（develop への push のワークフローが `--develop` でビルドして develop へ commit し、スプリントの区切りの develop・release・hotfix ではタグのバージョンで commit する。作業 PR では commit しない） | npm のパッケージ `@shuhei_nishikawa/mdmark`（`dist/` と `LICENSE` のみ）として公開し、jsDelivr から npm の完全なバージョン（既定）か、GitHub の `develop`・バージョンのタグを指定した URL で読み込む。CLI は `npx github:shuhei1101/mdmark#develop` か `#v{バージョン}` で入れる |
+    | `dist/` | 配布物の JavaScript と CSS、CLI の `cli.js`（develop への push のワークフローが `--develop` でビルドして develop へ commit し、スプリントの区切りの develop・release・hotfix ではタグのバージョンで commit する。作業 PR では commit しない） | npm のパッケージ `@shuhei_nishikawa/mdmark`（`dist/`・`LICENSE` と、CLI が実行時に読み込む `templates/`・`content/prompts/`・`docs/guide/変更履歴.mark.md`・`migrations/`）として公開し、jsDelivr から npm の完全なバージョン（既定）か、GitHub の `develop`・バージョンのタグを指定した URL で読み込む。CLI は `npx github:shuhei1101/mdmark#develop` か `#v{バージョン}` か、npm のパッケージで入れる |
     | `scripts/` | 開発のスクリプト（ビルド） | 届けない |
     | `tests/` | 単体・結合・E2E のテスト | 届けない |
     | `templates/` | 利用側へ配置する雛形（設定・`theme.css`・索引・拡張の雛形・差分のアダプターのサンプル） | CLI の `init` が配置する |

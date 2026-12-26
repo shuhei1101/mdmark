@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import { type Browser, chromium, type Page } from "playwright";
+import { type Browser, chromium, type Locator, type Page } from "playwright";
 import { expect, inject, onTestFinished } from "vitest";
 import { toRgb } from "./colors.ts";
 import { CONNECT_TIMEOUT_MS } from "./storybook-setup.ts";
@@ -514,3 +514,45 @@ export const expectLabelInTooltip = async ({
   const tips = await page.locator('[role="tooltip"]').allTextContents();
   expect(tips.filter((tip) => tip.startsWith(label))).toHaveLength(1);
 };
+
+/** 要素の中の文字の行の数と、装飾の要素の 1 行ごとの最大の高さと文字の行の高さを読む。続けて行内のコードを除く装飾を取り除き、文字のみの場合の行の数も読む */
+export const inlineMarkupLines = (
+  target: Locator,
+): Promise<{
+  marked: number;
+  plain: number;
+  tallest: number;
+  lineHeight: number;
+}> =>
+  target.evaluate((element) => {
+    const countLines = (): number => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const boxes = [...range.getClientRects()]
+        .filter(({ width }) => width > 0)
+        .sort((...[a, b]) => a.bottom - b.bottom);
+      // 行内のコードは文字の大きさが違うため、縦に重なる矩形を 1 行と数える
+      let bottom = Number.NEGATIVE_INFINITY;
+      return boxes.filter((box) => {
+        const starts = (box.top + box.bottom) / 2 > bottom;
+        if (starts) bottom = box.bottom;
+        return starts;
+      }).length;
+    };
+    const marked = countLines();
+    const heights = [
+      ...element.querySelectorAll("strong, code, a, mark"),
+    ].flatMap((part) => [...part.getClientRects()].map(({ height }) => height));
+    const lineHeight = Number.parseFloat(getComputedStyle(element).lineHeight);
+    // 行内のコードは余白の分だけ幅が広いため、比べる側にも残す
+    for (const part of element.querySelectorAll("strong, a, mark")) {
+      part.replaceWith(...part.childNodes);
+    }
+    element.normalize();
+    return {
+      marked,
+      plain: countLines(),
+      tallest: Math.max(...heights),
+      lineHeight,
+    };
+  });

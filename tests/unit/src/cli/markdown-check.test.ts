@@ -268,3 +268,26 @@ test("test_check_markdown_source_when_legacy_mark", async () => {
     expect(issue.message).toContain("mdmark upgrade");
   }
 });
+
+// 文字列の点検にも map の id: のリンク先の設定を適用する（正常系）
+test("test_check_markdown_source_when_map_id_links", async () => {
+  // 準備
+  const { checkMarkdownSource } = await loadMarkdownCheck();
+  const { mapRange } = await import("../../helpers/map.ts");
+  const text = mapRange({
+    mermaid: 'flowchart LR\n  A --> B\n  click A "id:SC-1"\n',
+  });
+  const warned = await createConfigDir({
+    "mdmark.config.yaml": "check:\n  map:\n    idLinks:\n      mode: warn\n",
+  });
+  const plain = await createConfigDir();
+  // 実行
+  const issues = await checkMarkdownSource({ cwd: warned, text, importCode });
+  // 検証
+  expect(issues.map(({ kind }) => kind)).toEqual(["map_invalid_value"]);
+  expect(issues[0]?.message).toContain("A");
+  expect(issues[0]?.message).toContain("id:SC-1");
+  expect(await checkMarkdownSource({ cwd: plain, text, importCode })).toEqual(
+    [],
+  );
+});

@@ -1878,3 +1878,16 @@ export const FillAddInputPhone: Story = {
     fill: "true",
   },
 };
+
+export const InlineMarkup: Story = {
+  name: "InlineMarkup",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","rowlink"]',
+    columns:
+      '["機能の<mark class=\\"mdmark-comment-mark\\">名前</mark>と説明","更新日"]',
+    rows: '[["表の<strong>列の並べ替え</strong>と<code>絞り込み</code>を<a href=\\"https://example.com/\\">付ける</a><mark class=\\"mdmark-comment-mark\\">機能</mark>","2026-10-01"],["表の列の並べ替えと絞り込みを付ける機能","2026-10-10"]]',
+    rowIds: '["inline","plain"]',
+  },
+};

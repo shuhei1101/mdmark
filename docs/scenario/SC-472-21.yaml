@@ -426,6 +426,44 @@ scenarios:
       - もう一度描いた文書 A で、`概要` の開閉のボタンの `aria-expanded` が `false`、`補足` が `true` で、`注意` の段落が表示されている
       - もう一度描いた文書 A で、2 行目の行の詳細が閉じている
     test: test_normal_when_document_switched_and_returned
+  - name: 正常シナリオ（見出しと先頭のセルの一部に装飾とコメントを付ける）
+    setup:
+      - name: mdmark を読み込むページ
+        description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
+        notes: 画面と描く先の要素の幅は 390px
+      - name: 折り返す見出しと先頭のセルを持つ Markdown
+        description: 390px の幅で 2 行以上に折り返す h1〜h4 の見出しと、折り返す長さの先頭のセルを持つ表と、その行の `row-detail` の範囲を持つ文書
+        notes: 同じ文字の見出しとセルを、装飾なし・太字・リンク・インラインコードで並べる。装飾は、文字列の先頭・途中・末尾の 5 文字に 1 つずつ付ける
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、装飾なしの見出しと先頭のセルの、先頭・途中・末尾の 5 文字に付いたコメントを返却する手元の関数
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M-->>P: 装飾とコメントのマーカーを文の中に並べて描く
+        P-->>U: 折り返した見出しと表を表示
+        U->>P: 見出しと行の開閉を押す
+        P-->>U: セクションを閉じ、行の詳細を表示
+        P->>M: 片付けさせる
+        M-->>P: 開閉のボタンを除いた見出しとセル
+      ```
+
+      <!-- /map -->
+    expected:
+      - コメントを付けた見出しと先頭のセルの、行の数と各行の文字が、コメントを付けない場合と同じ
+      - 太字・リンク・インラインコード・コメントのマーカーが前後の文字と同じ行に続いて並び、付けた文字の各行の高さが 1 行の高さを超えない
+      - 開閉のボタンのマーカーと見出しのアンカーの位置が、装飾の無い見出しと同じ
+      - 見出しの開閉を押すとセクションが閉じ、先頭のセルの開閉を押すと行の詳細が表示される
+      - 右側の目次の見出しの文字が、装飾の無い見出しと同じ
+      - '`mount` の `destroy` を呼んだ後、見出しとセルの中の要素の並びが、開閉のボタンを付ける前と同じ'
+    test: test_normal_when_inline_markup_in_heading
 lead: '読者が、見出し（h1〜h4）のセクションと、表の行の下に出す行の詳細を開閉し、全てのセクションや入れ子のセクションをまとめて開閉する。文書の作成者は見出しの直後の `<!-- section: {"open": false} -->` でセクションを閉じた状態で始め、表の後の `<!-- row-detail: {"at": 行の位置} -->` 〜 `<!-- /row-detail -->` で行の詳細を記載する。'
 primary_actor: 読者
 stakeholders:
@@ -447,3 +485,6 @@ tags:
     main: true
   - name: topic:行
   - name: action:開閉
+  - name: topic:見出し
+  - name: topic:折り返し
+  - name: topic:コメント

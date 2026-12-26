@@ -25,6 +25,17 @@ states:
         value: table
       - name: open
         value: 'true'
+  - name: InlineMarkup
+    description: 太字・行内のコード・リンク・コメントのマーカーを途中に持つ長い先頭のセル。装飾の無いセルと同じ位置で折り返す
+    args:
+      - name: row
+        value: '1'
+      - name: columns
+        value: '3'
+      - name: label
+        value: 表の列の並べ替えと絞り込みを付ける機能
+      - name: cell
+        value: 表の<strong>列の並べ替え</strong>と<code>絞り込み</code>を<a href="https://example.com/">付ける</a><mark class="mdmark-comment-mark">機能</mark>
 lead: '表の直後の `<!-- row-detail: {"at": 行の位置} -->` の中身を、その行の下に開閉して出す行。詳細を持つ行の先頭のセルに開閉のボタンを配置する。'
 args:
   - name: row
@@ -49,6 +60,11 @@ args:
     required: false
     default: 'true'
     description: 開閉のボタンを付けるか（`render` は `false` で出し、`mount` が付ける）
+  - name: cell
+    type: string
+    required: false
+    default: '`label` の文字'
+    description: 行の先頭のセルの中身の HTML
 slots:
   - name: default
     description: 詳細の中身の HTML
@@ -74,7 +90,8 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「セクションと行の詳細の開閉」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: 詳細の行は `<tr class="mdmark-row-detail" data-row="{row}"><td colspan="{columns}">{中身}</td></tr>`。`toggle` のときは行の先頭のセルを `<span class="mdmark-row-head"><button class="mdmark-row-toggle" type="button" aria-expanded="{open}" aria-controls="…" aria-label="「{label}」の詳細"></button>{セルの中身}</span>` にし、閉じた詳細の行に `hidden` を付ける。モックは `docs/mock/components/row-detail/`
+  HTML: 詳細の行は `<tr class="mdmark-row-detail" data-row="{row}"><td colspan="{columns}">{中身}</td></tr>`。`toggle` のときは行の先頭のセルを `<span class="mdmark-row-head"><button class="mdmark-row-toggle" type="button" aria-expanded="{open}" aria-controls="…" aria-label="「{label}」の詳細"></button><span class="mdmark-label-text">{セルの中身}</span></span>` にし、閉じた詳細の行に `hidden` を付ける。モックは `docs/mock/components/row-detail/`
+  先頭のセルの文字の要素: '`mdmark-row-head` は `display: flex` のため、セルの中身を `span.mdmark-label-text` の 1 つの項目にまとめる。行へのリンクを持つセルは、既にある `span.mdmark-label-text` を使用し、二重に包まない'
 tags:
   - name: topic:行
     main: true

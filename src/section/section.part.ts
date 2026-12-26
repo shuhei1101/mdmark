@@ -21,7 +21,7 @@ const headingContent = ({
     return title;
   }
   const controls = bodyId === undefined ? "" : ` aria-controls="${bodyId}"`;
-  return `<button class="mdmark-section-toggle" type="button" aria-expanded="${String(open)}"${controls}>${title}</button>`;
+  return `<button class="mdmark-section-toggle" type="button" aria-expanded="${String(open)}"${controls}><span class="mdmark-label-text">${title}</span></button>`;
 };
 
 /** 中身の開閉の属性。開閉のボタンを付けない中身は、閉じていても隠さない */

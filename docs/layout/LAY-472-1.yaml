@@ -1466,6 +1466,17 @@ entries:
         naming:
           - '{module}.ts'
           - '{module}.tsx'
+      - type: folder
+        name: markdown-value
+        contents: 用語の意味・文書の説明・コメントの本文を、範囲を絞った Markdown で描く部品と、描いた HTML の判定
+        content_types:
+          - code
+          - story
+          - library
+        naming:
+          - '{name}.part.ts'
+          - '{name}.part.stories.ts'
+          - '{name}.logic.ts'
   - type: folder
     name: templates
     contents: mdmark init が配置する雛形

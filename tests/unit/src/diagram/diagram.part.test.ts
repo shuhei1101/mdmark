@@ -1020,3 +1020,39 @@ test("test_render_diagram_tip_when_unlabeled", async () => {
     meanings: ["説明"],
   });
 });
+
+// 意味の HTML をそのまま出し、リンクの有無で役割を変える（正常系）
+test("test_render_text_when_term_markdown", async () => {
+  // 準備
+  const { createTips, renderText } = await loadDiagram();
+  const plain = '<span class="mdmark-value"><strong>JSON</strong></span>';
+  const linked =
+    '<span class="mdmark-value"><a href="https://example.com/">例</a></span>';
+  const tips = createTips("t");
+  // 実行
+  const html = renderText({
+    text: "{{補足}}と{{索引}}",
+    context: {
+      tips,
+      lookup: (word) => ({ 補足: plain, 索引: linked })[word],
+      found: { terms: false },
+    },
+  });
+  // 検証
+  const plainTip = outerHtml({ html: tips.html(), needle: "t-tip-1" });
+  const linkedTip = outerHtml({ html: tips.html(), needle: "t-tip-2" });
+  expect(plainTip).toContain(plain);
+  expect(linkedTip).toContain(linked);
+  expect(findTag({ html: plainTip, needle: "t-tip-1" })).toContain(
+    'role="tooltip"',
+  );
+  const linkedTag = findTag({ html: linkedTip, needle: "t-tip-2" });
+  expect(linkedTag).toContain('role="group"');
+  expect(linkedTag).toContain('aria-label="「索引」の用語"');
+  expect(findTag({ html, needle: "term:補足" })).toContain(
+    'aria-describedby="t-tip-1"',
+  );
+  expect(findTag({ html, needle: "term:索引" })).toContain(
+    'aria-details="t-tip-2"',
+  );
+});

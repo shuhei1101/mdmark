@@ -862,6 +862,39 @@ flows:
       - 標準エラーに `outside.md` と、設定ファイルのフォルダの外にあることと、何も書き換えていないことが出る
       - 設定・索引・文書と `outside.md` が変わっておらず、`work/.mdmark/backup/` にコピーが無い
     test: test_error_when_document_outside_config_dir
+  - name: '正常系（map の id: のリンク先を警告にする設定がある）'
+    summary: '`check.map.idLinks.mode` が `warn` でも、`id:` のリンク先を適用後の点検のずれにせずにバージョンを書き換える'
+    setup:
+      - name: 手元のバージョンが古いフォルダ
+        description: '正常系のフォルダの設定に `check.map.idLinks.mode: warn` を記載し、文書 1 つに `click A "id:SC-1"` の行を持つ `flowchart` の map の範囲を記載したもの'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        participant F as フォルダ
+        W->>C: mdmark upgrade
+        C->>F: コピーを取り、v0.4.0・v0.5.0 の手順を適用する
+        C->>C: 点検（id: のリンク先はずれにしない）
+        C->>F: 設定の version を v0.5.0 にする
+        C-->>W: 手順・変更履歴・コピーの場所・終了コード 0
+      ```
+
+      <!-- /map -->
+    expected:
+      - 終了コードが 0 で、設定の `version` が `v0.5.0`、`check.map.idLinks.mode` が `warn` のまま
+      - 設定と文書に `v0.4.0`・`v0.5.0` の手順が適用され、コピーから戻っていない
+      - 同じフォルダで実行した `mdmark check` に、`A` を指す `map_invalid_value` のずれが 1 件出る
+    test: test_normal_when_map_id_link_warned
+    refs:
+      - to: SC-472-27
+        item: 'scenarios[正常シナリオ（map の id: のリンク先を警告にする設定がある）]'
+        type: references
+        when: 'フロー「正常系（map の id: のリンク先を警告にする設定がある）」を変えるときに、シナリオ『バージョンを上げる』の「正常シナリオ（map の id: のリンク先を警告にする設定がある）」の手順と期待値に一致するかを確認する。'
 lead: 文書の作成者が、設定の手元のバージョンから呼んだ CLI のバージョンまでの移行の手順をバージョンの順に設定・索引・文書へ適用し、`mdmark check` と同じ点検が通ったら設定の `version` を呼んだ CLI のバージョンにする。適用する前にコピーを取り、失敗したらコピーから戻す。
 idempotent: true
 side_effects: 設定・索引・文書を書き換え、設定ファイルのあるフォルダの `.mdmark/backup/{日時}/` にコピーを配置する。`--plan` は何も書き換えない
@@ -1008,7 +1041,7 @@ constraints:
     constraint: '`node {スクリプト} --config {設定ファイルの絶対パス}` を設定ファイルのあるフォルダで実行し、終了コード 0 以外を失敗にする。スクリプトが標準出力に書き込んだ行は、適用した手順の行の下に字下げして標準出力へ出し、失敗したときに標準エラーへ書き込んだ行は失敗の理由の後ろに標準エラーへ出す。スクリプトの拡張子は `.js` か `.mjs`。待ち時間は制限なし'
     notes: スクリプトは同じバージョンの mdmark の開発者が記載し、利用者が Ctrl-C で止められる。`npx` が入れたパッケージは `node_modules` の下にあり、Node はそこの `.ts` の型を落とさない（`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`）ため `.ts` は受けない
   - item: 点検
-    constraint: 全ての手順を適用した後に、`mdmark check` と同じ点検（呼んだ CLI の構造）を実行する。文書の本文の知らないマーカー（`unknown_mark`）と今の書き方のマーカー（`legacy_mark`。書き換えない記載は移行の報告に挙げる）と、移行の報告に挙げた廃止した図の範囲（`retired_diagram`）は点検しない。図の定義の点検（`diagram_invalid`）は実行する。ずれが 0 件のときだけバージョンを書き換える
+    constraint: 全ての手順を適用した後に、`mdmark check` と同じ点検（呼んだ CLI の構造）を実行する。文書の本文の知らないマーカー（`unknown_mark`）と今の書き方のマーカー（`legacy_mark`。書き換えない記載は移行の報告に挙げる）と、移行の報告に挙げた廃止した図の範囲（`retired_diagram`）は点検しない。設定の `check.map.idLinks.mode` は適用せず、`skip` と同じく map の `id:` のリンク先をずれにしない（移行と関係の無いずれで、バージョンを上げられなくなることを防ぐため）。図の定義の点検（`diagram_invalid`）は実行する。ずれが 0 件のときだけバージョンを書き換える
     decided_by: IF-472-39#
   - item: 文書のマーカーの移行
     constraint: 'マーカーの設定を JSON のオブジェクトで記載するバージョンの移行の手順は、`files` が `[documents]` の `call` の手順 1 つで、制約「文書」の文書のマーカーのうち、名前の後ろが `{` で始まらない記法のマーカーの引数を、ER 図『マーカーの設定の共通の決まり』の「今の引数との対応」の表で JSON のオブジェクトに書き換える。
@@ -1087,3 +1120,4 @@ tags:
     main: true
   - name: topic:移行
   - name: topic:cli
+  - name: topic:map

@@ -1137,6 +1137,39 @@ scenarios:
         item: scenarios[正常シナリオ（図を持つ文書を差し替えても読んでいる位置を保つ）]
         type: change_together
         when: 図を描き直した後のスクロールの位置の期待値を変える際に、カスタム要素と文書の差し替えの期待値を合わせる。
+  - name: 正常シナリオ（Markdown のコメントを読む・編集する）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（コメントを編集・削除する）と同じ
+      - name: コメントのデータ
+        description: '`導入の手順` に付いた ID `c-1` のコメント 1 件'
+        notes: 本文は `**3 つ**にする\n\n- [例](https://example.com/)`
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant C as mdmark-comments
+        A->>C: コメントの配列をプロパティで指定する
+        U->>C: マーカーから吹き出しを開く
+        C-->>U: Markdown の表示の本文
+        U->>C: 編集を押し、末尾に文字を追加して確定する
+        C-->>A: 編集のイベント（c-1・記号を含む本文）
+        A->>C: 本文を書き換えた配列を指定し直す
+        C-->>U: 新しい本文の Markdown の表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 吹き出しの本文に、太字の `3 つ` と、`href` が `https://example.com/` のリンクを持つ箇条書きが出る
+      - 編集の入力欄の値が、アプリが指定した本文と 1 文字も違わない
+      - 編集のイベントの本文が、確定したときの入力欄の値と同じ
+      - アプリが配列を指定し直した後にもう一度編集を開くと、入力欄の値が、指定し直した本文と 1 文字も違わない
+    test: test_normal_when_comment_markdown_body
 tags:
   - name: topic:部品
     main: true
@@ -1156,3 +1189,4 @@ tags:
   - name: topic:map
   - name: topic:状態
   - name: action:開閉
+  - name: topic:markdown

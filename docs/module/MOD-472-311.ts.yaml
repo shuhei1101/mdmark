@@ -40,9 +40,60 @@ functions:
         condition: '`<div class="a"><p>x &lt;y&gt;</p></div>` と nonce `n1`'
         mock: なし
         expected: '`<div data-mdmark-own="n1" class="a"><p data-mdmark-own="n1">x &lt;y&gt;</p></div>`'
+  - name: holdHtml
+    title: 許可の検査が要らない HTML を保留する
+    container: src/shared/own.logic.ts
+    kind: 関数
+    scope: internal
+    summary: HTML を `held` の末尾に追加し、`restoreHeld` が戻す位置のマーカーを返却する
+    description: マーカーは制御文字と `nonce` と `held` の番号で作る。文書に記載した制御文字は markdown-it が置き換え、`nonce` は描くごとの乱数のため、文書と索引に記載した文字では作れない。指定する HTML は、文字をエスケープし、リンク先を検査したもの（部品『Markdownの値』の出力）のみにする
+    args:
+      - name: params
+        type: '{ html: string; held: string[]; nonce: string }'
+        required: true
+        description: 保留する HTML・保留した HTML の並び・描くごとに作るマーカーの値
+    side_effects: '`held` に追加する'
+    returns:
+      type: string
+      description: 保留した位置のマーカー
+    unit_tests:
+      - name: test_hold_html
+        summary: 保留した HTML を、検査の後に番号の位置へ戻す
+        case: 正常
+        condition: '`<b>1</b>` と、置換の特殊文字を含む `<i>$&</i>` を順に保留し、逆の順に配置した本文を `restoreHeld` で戻す'
+        mock: なし
+        expected: 戻す前の本文に `<b>`・`<i>` が無く、戻した本文が配置した順の HTML を持つ
+  - name: restoreHeld
+    title: 保留した HTML を戻す
+    container: src/shared/own.logic.ts
+    kind: 関数
+    scope: internal
+    summary: '`holdHtml` のマーカーを、保留した HTML に戻す'
+    args:
+      - name: params
+        type: '{ html: string; held: readonly string[]; nonce: string }'
+        required: true
+        description: '`sanitize` を適用した HTML・保留した HTML の並び・描くごとに作るマーカーの値'
+    returns:
+      type: string
+      description: 保留した HTML を戻した HTML。保留が無ければ `html` のまま
+    unit_tests:
+      - name: test_restore_held_when_not_held
+        summary: 値の異なるマーカーと、保留が無い HTML はそのまま返却する
+        case: 正常
+        condition: '`nonce` の異なるマーカーを持つ HTML と、`held` が空の HTML'
+        mock: なし
+        expected: どちらも指定した HTML のまま
 lead: 'mdmark が出した要素へのマーカーの付与を受け持ち、部品の要素の見分け方を変えるときに参照する。'
 tags:
   - name: topic:部品
     main: true
   - name: tool:html
   - name: action:付与
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `holdHtml`・`restoreHeld` | 保留・預ける・戻す・hold・restore・placeholder・`\u0000`・nonce | `embedded-html.syntax.ts` の `EMBED_PART_TAG` の要素と `restoreParts`（図の部品を預けて、記載した HTML の検査の後に戻す） | 別に新規作成し、既存の処理も置き換えない。記載した HTML の検査（`sanitizeEmbedded`）は文字を用語の照合に指定するため、預けた位置を文字ではなく要素で示す必要があり、記載した人が似せて記載した要素を取り除く役割も持つ。また `restoreParts` は番号ごとに HTML の全体を検索するため、数百件になる説明には適さない |
+    | 同上 | 同上 | 同じファイルの `SLOT_MARKER`・`splitSlots`、`section.syntax.ts` の `TITLE_MARKER`（部品の HTML を中身の位置で分ける） | 別に新規作成する。どちらも `sanitize` の前に HTML を分けて使用し終える固定の文字列で、`sanitize` の後まで残さず、番号と `nonce` を持たない |
+    | 同上 | 同上 | `viewer/bundle.ts` の `restoreAssets`（Markdown の画像のキーを `data:` URL に替える） | 別に新規作成する。対象が描く前の Markdown で、キーは書き出しの時点で決まり、文書の文字と区別するための `nonce` を持たない |

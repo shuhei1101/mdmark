@@ -6,7 +6,7 @@ constants:
   - name: npmPublishWorkflow
     title: タグの公開のワークフロー
     container: .github/workflows/npm-publish.yml
-    summary: '`ubuntu-latest` で、既定のブランチの取得 → Node 24 と npm 11.5.1 以上 → `node scripts/npm-package.ts check-target` →（`test_registry` が `none` でない場合）`node scripts/fake-npm-registry.ts` をバックグラウンドで起動し、`$RUNNER_TEMP/test-registry.npmrc` に `//127.0.0.1:{port}/:_authToken=dummy` を記載する → `git archive {tag} dist` で一時フォルダへ取り出し → `node scripts/npm-package.ts prepare --channel release --check-only` → `node scripts/npm-package.ts prepare --channel release` →（`published=false` の場合）`node scripts/npm-package.ts publish --dir {out} --tag {dist_tag} --registry {registry}`（`result=already_published` も成功とする） → 失敗の通知 → 成果物のアップロードを実行する'
+    summary: '`ubuntu-latest` で、既定のブランチの取得 → Node 24 と npm 11.5.1 以上 → `node scripts/npm-package.ts check-target` →（`test_registry` が `none` でない場合）`node scripts/fake-npm-registry.ts` をバックグラウンドで起動し、`$RUNNER_TEMP/test-registry.npmrc` に `//127.0.0.1:{port}/:_authToken=dummy` を記載する → `git archive {tag}` で、`dist` と、`node scripts/npm-package.ts runtime-paths` のパスのうちタグにあるもの（`git cat-file -e` で確認する）を一時フォルダへ取り出し → `node scripts/npm-package.ts prepare --channel release --check-only` → `node scripts/npm-package.ts prepare --channel release --source {一時フォルダ}`（`cli=`・`missing=` の行がログに残る） →（`published=false` の場合）`node scripts/npm-package.ts publish --dir {out} --tag {dist_tag} --registry {registry}`（`result=already_published` も成功とする） → 失敗の通知 → 成果物のアップロードを実行する'
     entries:
       - key: on
         value: "`push.tags: ['v[0-9]+.[0-9]+.[0-9]+']` と `workflow_dispatch.inputs`（`tag`・`version`・`failure_label`・`test_registry`・`seed_versions`）"
@@ -18,6 +18,8 @@ constants:
         value: '`test_registry` が `none` の場合のみ、`NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}` を公開の step に指定する。`none` でない場合は、公開の step の `NPM_CONFIG_USERCONFIG` を step「テスト用の registry を起動する」が記載した `$RUNNER_TEMP/test-registry.npmrc` にし、本物のトークンを指定しない（npm の CLI は公開先の認証情報が無いと要求の前に `ENEEDAUTH` で失敗する）。IF-805-1 の develop の公開も同じ手順を使用する。入力は step の `env` で受ける'
       - key: step の名前
         value: インターフェース定義のフローのノードと同じ（既定のブランチを取得する・Node と npm を入れる・公開先とタグを検証する・テスト用の registry を起動する・タグの dist を取り出す・バージョンを照合する・公開済みかを確認する・公開用のパッケージを作って公開する・失敗の Issue を起票するかコメントする・テスト用の registry の中身を上げる）。「バージョンを照合する」は `prepare --check-only`、「公開済みかを確認する」は `prepare` を呼ぶ
+      - key: タグの dist を取り出す
+        value: タグに無いパスを `git archive` に指定すると失敗するため、あるパスのみを指定する。`dist` が無いタグは、今のとおり step を失敗にする。パスの一覧は既定のブランチのスクリプトが持ち、workflow には記載しない
     refs:
       - to: IF-950-1
         type: requires

@@ -24,6 +24,17 @@ functions:
       同時に開くのは 1 つ。
       `beforeprint` で閉じる。
 
+      ツールチップの中に `contentsOf` の要素（用語の意味のリンクとコードブロック）がある場合は、開いている間の `keydown` でフォーカスを移す。ツールチップは図の枠線の内側の末尾にあり、DOM の順が持ち主の直後でないため。
+
+      | フォーカスの場所 | キー | 動作 |
+      | --- | --- | --- |
+      | 持ち主 | Tab | 最初の要素へ移す |
+      | 最後の要素 | Tab | 持ち主へフォーカスを戻し、既定の動きを止めない（ブラウザが、持ち主の次の移動先へ移す） |
+      | 最初の要素 | Shift + Tab | 持ち主へ移す |
+      | ツールチップの中 | Esc | 持ち主へ移して閉じる |
+
+      中にフォーカスがある間は閉じない。
+
       配置する側は `chooseTipSide`（持ち主の上端・下端、ノードのマーカーはノードの上端・下端。`gap` は `TIP_GAP_PX`）で決める。
       横は持ち主の左端に合わせて画面の端から `VIEWPORT_MARGIN_PX` の内に収める。
 
@@ -142,6 +153,20 @@ functions:
         condition: '`data-tip-full` を持つ持ち主にフォーカスし、表示する枠の外まで横にスクロールしてから戻す'
         mock: なし（Chromium）
         expected: 外にある間は `visibility` が `hidden`、戻すと見えて持ち主の上にある
+      - name: test_attach_diagram_tips_when_tabbed_into_term
+        case: 正常
+        summary: 用語から意味の中のリンクへ移り、用語の次の移動先へ抜ける
+        condition: リンク 2 つを持つ意味の用語と、後ろのボタンを持つ図で、用語にフォーカスして Tab を 3 回押す。別に、用語から Tab・Shift + Tab と、Tab・Esc
+        mock: なし（ブラウザのキーの操作）
+        expected: 1 つ目のリンク → 2 つ目のリンク → 後ろのボタンの順に移り、リンクにある間は 150 ミリ秒の後もツールチップが出たまま。Shift + Tab と Esc では用語へ戻り、Esc では閉じる
+      - name: test_attach_diagram_tips_when_tip_without_target
+        case: 正常
+        summary: 移動先の無いツールチップでは Tab の動きを変えない
+        condition: 文字のみの説明を持つ持ち主にフォーカスして Tab を押す
+        mock: なし（ブラウザのキーの操作）
+        expected: 持ち主の次の移動先へ移り、`keydown` の `defaultPrevented` が `false`
+    callees:
+      - MOD-1111-1#functions[contentsOf]
 lead: '図のツールチップの操作の付与を受け持ち、図のツールチップの開き方を変えるときに参照する。'
 tags:
   - name: topic:図

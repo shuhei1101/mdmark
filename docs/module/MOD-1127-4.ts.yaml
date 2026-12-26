@@ -1,0 +1,50 @@
+id: MOD-1127-4
+visibility: internal
+title: ライブラリ本体 / ビューとコメント / comment-body.ts
+lead: コメントの本文を Markdown で描く関数の作成を受け持ち、コメントの本文の改行とリンク先の扱いを変える際に参照する。
+functions:
+  - name: createCommentBodyDrawer
+    title: コメントの本文を描く関数を作る
+    container: src/comments/comment-body.ts
+    usecase: 共通
+    kind: 関数
+    scope: internal
+    summary: '`renderMarkdownValue` に `breaks: true` と、`id:` のリンク先のみを解決する `resolveHref` を指定する `DrawCommentBody` を返却する'
+    description: '`mountComments`・`attachParts`・`<mdmark-comments>`・部品の描画のサーバーが、`attachComments` と吹き出しの部品に指定する関数を作るために使用する。相対パスは記載した値のままにする'
+    args:
+      - name: options
+        type: '{ resolveIdLink?: ResolveIdLink }'
+        required: false
+        default: '`{}`'
+        description: '`id:` のリンク先を URL に変える利用側の関数。省くと、`id:` のリンクは文字のみになる'
+    returns:
+      type: DrawCommentBody
+      description: 本文の文字から HTML を返却する関数
+    callees:
+      - MOD-1127-1#functions[renderMarkdownValue]
+      - MOD-472-214#functions[resolveIdHref]
+    unit_tests:
+      - name: test_create_comment_body_drawer
+        case: 正常
+        summary: 改行を保ち、`id:` のみを解決する
+        condition: '`1 行目\n[a](id:A) [b](./b.md)` を、`resolveIdLink` がある場合と無い場合に描く'
+        mock: なし
+        expected: どちらも `<br>` があり、`b` の `href` が `./b.md`。`a` は、ある場合のみ関数の URL のリンク
+    refs:
+      - to: IF-472-34
+        item: constraints[説明とコメントの本文の描画]
+        type: requires
+        when: 関数 `createCommentBodyDrawer` を変える際に、インターフェース定義『文書をHTML文字列にする』の制約「説明とコメントの本文の描画」を守っているかを確認する。
+notes:
+  依存の向き: '`src/comments/index.ts`（`dist/comments.js` のエントリーポイント）から import しない。`dist/comments.js` に Markdown の処理を含めないため、`dist/index.js` に含まれる呼び出し元が作って指定する'
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `createCommentBodyDrawer` | コメント・本文・body・draw・renderBody | `<mdmark-comment-list>` の `renderBody`（利用側が指定する関数） | 別に新規作成する。`renderBody` は利用側の描画を受け取る契約で、既定の描画を持たない |
+tags:
+  - name: topic:コメント
+    main: true
+  - name: topic:markdown
+  - name: action:描画
+test_files:
+  - tests/unit/src/comments/comment-body.test.ts

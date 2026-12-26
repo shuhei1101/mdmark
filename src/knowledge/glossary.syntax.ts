@@ -14,6 +14,7 @@ import {
   textOf,
 } from "../shared/tokens.syntax.ts";
 import { type MdmarkAlias, usableAliases } from "./aliases.ts";
+import { meaningMarkdownOf } from "./meaning-markdown.ts";
 import type { MdmarkGlossaryEntry } from "./references.ts";
 
 /** 用語集の表の 1 行から読み込んだ用語と、その行の文書の中の行番号（1 から） */
@@ -33,10 +34,16 @@ const splitCell = (cell: string): string[] => {
     .filter(Boolean);
 };
 
+/** 本文のセルの文字と、行内のトークン（空のセルは持たない） */
+type ReadCell = { text: string; inline: Token | undefined };
+
+/** 本文の行のセルと行番号 */
+type ReadRow = { cells: ReadCell[]; line: number };
+
 /** 表のトークンから読み込んだ、見出しのセルの文字と本文の行 */
 type ReadTable = {
   columns: string[];
-  rows: Array<{ cells: string[]; line: number }>;
+  rows: ReadRow[];
 };
 
 /** 表を読み進める途中の状態 */
@@ -44,7 +51,7 @@ type TableReader = {
   tables: ReadTable[];
   table: ReadTable | undefined;
   inHead: boolean;
-  row: { cells: string[]; line: number } | undefined;
+  row: ReadRow | undefined;
 };
 
 /** 表・見出し・行の開閉のトークンを読む。開閉のトークンでなければ `false` */
@@ -77,7 +84,7 @@ const readStructure = ({
   }
 };
 
-/** 見出しのセルの文字を列に、本文のセルの文字を行に追加する */
+/** 見出しのセルの文字を列に、本文のセルの文字と行内のトークンを行に追加する */
 const readCell = ({
   reader,
   token,
@@ -94,11 +101,11 @@ const readCell = ({
   if (token.type === "th_open") {
     reader.table?.columns.push(text);
   } else {
-    reader.row?.cells.push(text);
+    reader.row?.cells.push({ text, inline });
   }
 };
 
-/** トークンの並びの中の表を、見出しのセルの文字と本文の行（セルの文字と行番号）に読み込む */
+/** トークンの並びの中の表を、見出しのセルの文字と本文の行（セルの文字・行内のトークンと行番号）に読み込む */
 const readTables = (tokens: Token[]): ReadTable[] => {
   const reader: TableReader = {
     tables: [],
@@ -175,27 +182,33 @@ const tableRows = ({
   positions: Record<string, number>;
   docId: string;
 }): GlossaryRow[] => {
-  const cellOf = ({
+  const cellAt = ({
     cells,
     argName,
   }: {
-    cells: string[];
+    cells: ReadCell[];
     argName: string;
-  }): string => cells[positions[argName] ?? -1] ?? "";
+  }): ReadCell | undefined => cells[positions[argName] ?? -1];
   return table.rows.flatMap((row): GlossaryRow[] => {
-    const term = cellOf({ cells: row.cells, argName: "term" });
-    const meaning = cellOf({ cells: row.cells, argName: "meaning" });
+    const textAt = (argName: string): string =>
+      cellAt({ cells: row.cells, argName })?.text ?? "";
+    const term = textAt("term");
+    const meaning = textAt("meaning");
     if (term === "" || meaning === "") {
       return [];
     }
+    const inline = cellAt({ cells: row.cells, argName: "meaning" })?.inline;
+    const meaningMarkdown =
+      inline === undefined ? undefined : meaningMarkdownOf({ inline, meaning });
     return [
       {
         entry: {
           term,
-          aliases: splitCell(cellOf({ cells: row.cells, argName: "aliases" })),
+          aliases: splitCell(textAt("aliases")),
           meaning,
+          ...(meaningMarkdown === undefined ? {} : { meaningMarkdown }),
           docId,
-          avoid: splitCell(cellOf({ cells: row.cells, argName: "avoid" })),
+          avoid: splitCell(textAt("avoid")),
         },
         line: row.line,
       },

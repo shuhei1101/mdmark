@@ -1522,7 +1522,7 @@ const titleHeightOf = async ({
 test("test_group_title_height", async () => {
   // 準備
   const titles = [
-    "受付の窓口を担当する",
+    "受付の窓口の担当",
     "受付の窓口を担当する部署の長い名前の一覧",
     "注文を受け付ける\nサブシステム",
     "一\n二\n三",
@@ -1552,6 +1552,18 @@ test("test_group_title_height_when_measured", async () => {
   const height = await titleHeightOf({ title: "受付\n窓口", lines: 3 });
   // 検証
   expect(height).toBe(66);
+});
+
+// グループを動かす範囲に重なる長さのタイトルを 2 行にする（正常系）
+test("test_group_title_height_when_drag_inset_short", async () => {
+  // 準備・実行（幅 168px から 72px を引いた 96px と等しい幅と、126px に収まり 96px を超える幅）
+  const heights = await Promise.all(
+    ["受付の窓口の担当", "受付の窓口を担当する"].map((title) =>
+      titleHeightOf({ title }),
+    ),
+  );
+  // 検証
+  expect(heights).toEqual([36, 48]);
 });
 
 // 1 行と 3 行の線のラベルの高さ（正常系）

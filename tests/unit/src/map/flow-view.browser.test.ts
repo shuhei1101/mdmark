@@ -1373,7 +1373,7 @@ test("test_attach_map_flow_when_group_title_lines_measured", async () => {
   }
 });
 
-/** グループのタイトルの行の高さ・描いたタイトルの行の数・`is-multiline` を持つか */
+/** グループのタイトルの行の高さ・描いたタイトルの行の数・文字の下端 */
 const titleOf = ({ root, id }: { root: HTMLElement; id: string }) => {
   const group = root.querySelector(`[data-group="${id}"]`) as HTMLElement;
   const range = document.createRange();
@@ -1387,10 +1387,6 @@ const titleOf = ({ root, id }: { root: HTMLElement; id: string }) => {
     ),
     lines: Math.round(text.height / 18),
     bottom: text.bottom,
-    multiline:
-      group
-        .querySelector(".map-group-head")
-        ?.classList.contains("is-multiline") ?? false,
   };
 };
 
@@ -1412,13 +1408,11 @@ test("test_attach_map_flow_when_long_title_measured", async () => {
   const long = titleOf({ root, id: "g" });
   expect(long.lines).toBeGreaterThanOrEqual(2);
   expect(long.height).toBe(12 + 18 * long.lines);
-  expect(long.multiline).toBe(true);
   expect(
     root.querySelector('[data-node="a"]')?.getBoundingClientRect().top,
   ).toBeGreaterThan(long.bottom);
   const short = titleOf({ root, id: "h" });
   expect(short.height).toBe(36);
-  expect(short.multiline).toBe(false);
 });
 
 // 見積もりと描いた行の数が違うタイトルを、上限の回数までに合わせる（正常系）
@@ -1677,4 +1671,102 @@ test("test_attach_map_flow_when_label_moved", async () => {
   );
   // 検証
   expect(overlappedLabels(root)).toEqual([]);
+});
+
+/** 要素の内側の、四隅に近い 4 点と中央 */
+const innerPoints = (element: Element): Array<[number, number]> => {
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  const [l, r, t, b] = [left + 3, right - 3, top + 3, bottom - 3];
+  return [
+    [l, t],
+    [r, t],
+    [l, b],
+    [r, b],
+    [(l + r) / 2, (t + b) / 2],
+  ];
+};
+
+// 線が通る 1 行のタイトルの行の要素を全て押せるようにする（正常系）
+test("test_attach_map_flow_when_wire_crosses_title", async () => {
+  // 準備・実行
+  const wired = await setUpMeasured(
+    [
+      "flowchart LR",
+      "  start[受付] --> check[検査]",
+      "  start --> reject[差し戻し]",
+      "  start --> urgent[至急]",
+      "  subgraph inner[内側]",
+      "    store[(保存)] --> done[完了]",
+      "    done --> store",
+      "  end",
+      "  check --> store",
+      "  urgent --> done",
+      "  done --> notice[通知先]",
+    ].join("\n"),
+  );
+  const widths = await setUpMeasured(
+    [
+      "flowchart LR",
+      "  subgraph s[短]",
+      "    a[A]",
+      "  end",
+      `  subgraph l[${"長".repeat(9)}]`,
+      "    b[B]",
+      "  end",
+    ].join("\n"),
+  );
+  // 検証
+  for (const { root } of [wired, widths]) {
+    for (const group of root.querySelectorAll<HTMLElement>(
+      ".map-group:not(.map-closed-group)",
+    )) {
+      const head = group.querySelector(".map-group-head") as HTMLElement;
+      for (const target of head.children) {
+        target.scrollIntoView({ block: "center", inline: "center" });
+        for (const [x, y] of innerPoints(target)) {
+          expect(target.contains(document.elementFromPoint(x, y))).toBe(true);
+        }
+      }
+      const title = head
+        .querySelector(".map-group-title")
+        ?.getBoundingClientRect();
+      expect(title?.width).toBeGreaterThanOrEqual(24);
+      expect(title?.height).toBeGreaterThanOrEqual(24);
+      expect(
+        group.getBoundingClientRect().right -
+          head.getBoundingClientRect().right,
+      ).toBeGreaterThanOrEqual(24);
+    }
+  }
+  expect(titleOf({ root: widths.root, id: "l" }).lines).toBe(2);
+});
+
+// 値の要素を残し、出力しない要素を取り除く（正常系）
+test("test_terms_of", async () => {
+  // 準備
+  const { termsOf } = await loadFlowView();
+  const { renderMarkdownValue } = await import(
+    "../../../../src/markdown-value/markdown-value.part.ts"
+  );
+  const value = renderMarkdownValue({
+    markdown: '**"値"** の [例](https://example.com/)\\\n次の行',
+  });
+  const range = document.createElement("div");
+  range.dataset["mapTerms"] = JSON.stringify({
+    a: value,
+    b: "<img src=x onerror=alert(1)>",
+    c: 1,
+  });
+  // 実行
+  const terms = termsOf(range);
+  // 検証
+  const innerOf = (html: string | undefined): string => {
+    const host = document.createElement("div");
+    host.innerHTML = html ?? "";
+    return host.innerHTML;
+  };
+  expect(innerOf(terms?.["a"])).toBe(innerOf(value));
+  expect(terms?.["b"]).toBe("");
+  expect(terms).not.toHaveProperty("c");
+  expect(termsOf(document.createElement("div"))).toBeUndefined();
 });

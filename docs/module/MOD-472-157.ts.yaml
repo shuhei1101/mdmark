@@ -11,7 +11,7 @@ data_models:
     summary: '`dist/comments.js` が export する関数'
     properties:
       - name: attachComments
-        type: '(options: { root: HTMLElement; store: MdmarkCommentStore; docId: string; reveal?: (element: HTMLElement) => void; margin?: boolean; closeOnEvent?: boolean; onQuote?: (draft: { quote: string; prefix: string; suffix: string }) => void; matchIgnore?: string; selectionActions?: Array<MdmarkSelectionAction & { svg?: string }>; onSelectionAction?: (detail: { id: string; quote: string; prefix: string; suffix: string }) => void }) => Promise<CommentsController>'
+        type: '(options: { root: HTMLElement; store: MdmarkCommentStore; docId: string; drawBody: DrawCommentBody; reveal?: (element: HTMLElement) => void; margin?: boolean; closeOnEvent?: boolean; onQuote?: (draft: { quote: string; prefix: string; suffix: string }) => void; matchIgnore?: string; selectionActions?: Array<MdmarkSelectionAction & { svg?: string }>; onSelectionAction?: (detail: { id: string; quote: string; prefix: string; suffix: string }) => void }) => Promise<CommentsController>'
         description: '`mountComments` と `mount` が呼ぶ'
   - name: CommentsController
     title: 付けたコメントの操作
@@ -81,9 +81,9 @@ functions:
     side_effects: '`root` の中の文字をマーカーで包み、ボタン・一覧を配置し、`document` と `window` に受け取りを付ける。`store.load`・`store.save`・`store.update`・`store.remove` を呼ぶ'
     args:
       - name: options
-        type: '{ root: HTMLElement; store: MdmarkCommentStore; docId: string; reveal?: (element: HTMLElement) => void; margin?: boolean; closeOnEvent?: boolean; onQuote?: (draft: { quote: string; prefix: string; suffix: string }) => void; matchIgnore?: string; selectionActions?: Array<MdmarkSelectionAction & { svg?: string }>; onSelectionAction?: (detail: { id: string; quote: string; prefix: string; suffix: string }) => void }'
+        type: '{ root: HTMLElement; store: MdmarkCommentStore; docId: string; drawBody: DrawCommentBody; reveal?: (element: HTMLElement) => void; margin?: boolean; closeOnEvent?: boolean; onQuote?: (draft: { quote: string; prefix: string; suffix: string }) => void; matchIgnore?: string; selectionActions?: Array<MdmarkSelectionAction & { svg?: string }>; onSelectionAction?: (detail: { id: string; quote: string; prefix: string; suffix: string }) => void }'
         required: true
-        description: 範囲の要素・読み込みと保存の関数・対象の ID・マーカーを囲む閉じたセクションと行の詳細を開く関数（`mount` は `openEnclosing` を指定する。`mountComments` は指定しない）・余白のマーカーを配置するか（`mount` だけが `true` を指定する。既定は `false`）・保存・修正・削除の関数の戻り値を待たずに閉じるか（コメントのカスタム要素だけが `true` を指定する。既定は `false`）・ボタンを押したときに入力欄を開かずに選んだ箇所を受け取る関数（`externalForm` のコメントのカスタム要素だけが指定する）・比べる前に空白のほかに除外する文字（`mountComments` とコメントのカスタム要素が利用側が指定した値を指定する。省くと除外しない）・コメントのボタンの直後に並べる選んだ箇所のボタン（`svg` は探したアイコン。コメントのカスタム要素だけが指定する）・選んだ箇所のボタンを押したときに、ボタンの `id` と選んだ箇所を受け取る関数
+        description: 範囲の要素・読み込みと保存の関数・対象の ID・本文を描く関数（`renderCommentBubble`・`renderCommentOrphans`・`attachCommentActions` に指定する。`dist/comments.js` は Markdown の処理を持たないため、呼び出し元が必ず指定する）・マーカーを囲む閉じたセクションと行の詳細を開く関数（`mount` は `openEnclosing` を指定する。`mountComments` は指定しない）・余白のマーカーを配置するか（`mount` だけが `true` を指定する。既定は `false`）・保存・修正・削除の関数の戻り値を待たずに閉じるか（コメントのカスタム要素だけが `true` を指定する。既定は `false`）・ボタンを押したときに入力欄を開かずに選んだ箇所を受け取る関数（`externalForm` のコメントのカスタム要素だけが指定する）・比べる前に空白のほかに除外する文字（`mountComments` とコメントのカスタム要素が利用側が指定した値を指定する。省くと除外しない）・コメントのボタンの直後に並べる選んだ箇所のボタン（`svg` は探したアイコン。コメントのカスタム要素だけが指定する）・選んだ箇所のボタンを押したときに、ボタンの `id` と選んだ箇所を受け取る関数
     returns:
       type: Promise<CommentsController>
       description: 削除する関数と、再読み込みする・マーカーへ移る関数
@@ -314,6 +314,12 @@ functions:
         condition: (a) `c-1` の吹き出しを開いた状態、(b) 文字を選んで入力欄を開いた状態で `captureFocus` を呼んでから `detach` し、同じコメントで付け直して `restoreFocus` を呼ぶ
         mock: '`store.load` は同じコメントを返却する'
         expected: (a) は `c-1` のマーカー、(b) は選んだ文字を含むブロックがフォーカスを持ち、吹き出しと入力欄が無い
+      - name: test_attach_comments_when_body_drawn
+        case: 正常
+        summary: 吹き出しと箇所が見つからないコメントの一覧の本文を、指定した関数で描く
+        condition: 箇所が見つかるコメントと見つからないコメントを 1 件ずつ持ち、マーカーを押して吹き出しを開く。編集中に別のコメントの本文を変えて `reload` を呼ぶ
+        mock: '`drawBody` は引数を記録し、`<em>` で包んだ文字を返却する。`store` はメモリーで返却する'
+        expected: 吹き出しと一覧の本文が `drawBody` の HTML で、`reload` の後は変わった本文で呼ばれる
     refs:
       - to: IF-472-35
         item: constraints[コメントの操作]

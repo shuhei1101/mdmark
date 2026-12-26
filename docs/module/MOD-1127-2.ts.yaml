@@ -1,0 +1,76 @@
+id: MOD-1127-2
+visibility: internal
+title: ライブラリ本体 / Markdown の値 / value-html.logic.ts
+lead: 部品『Markdownの値』の HTML に対する、フォーカスを受ける要素の判定と除去を受け持ち、値を配置する部品の役割の決め方を変える際に参照する。
+constants:
+  - name: VALUE_CODE_ATTRIBUTES
+    title: コードブロックのフォーカスの属性
+    container: src/markdown-value/value-html.logic.ts
+    usecase: 共通
+    summary: 値のコードブロックを、キーボードで横にスクロールできるようにする属性。`renderMarkdownValue` が付ける
+    value: "' tabindex=\"0\" role=\"group\" aria-label=\"コード\"'"
+functions:
+  - name: hasValueFocusTarget
+    title: 値がフォーカスを受ける要素を持つか
+    container: src/markdown-value/value-html.logic.ts
+    usecase: 共通
+    kind: 関数
+    scope: public
+    summary: 値の HTML が、リンク（`a`）かコードブロック（`mdmark-value-code`）を持てば `true` を返却する。ツールチップを `role="tooltip"` と `role="group"` のどちらにするかを決めるために使用する
+    args:
+      - name: html
+        type: string
+        required: true
+        description: '`renderMarkdownValue` の出力か、`sanitizeValueHtml` を適用した HTML。文字はエスケープ済みのため、開始タグの照合のみで判定する'
+    returns:
+      type: boolean
+      description: フォーカスを受ける要素を持つか
+    unit_tests:
+      - name: test_has_value_focus_target
+        case: 正常
+        summary: リンクかコードブロックを持つ値のみを true にする
+        condition: リンクを持つ値・コードブロックを持つ値・行内のコードのみの値・文字に `<a href>` を記載した値の、`renderMarkdownValue` の出力
+        mock: なし
+        expected: 順に `true`・`true`・`false`・`false`
+  - name: withoutValueFocus
+    title: 値からフォーカスを受ける要素を取り除く
+    container: src/markdown-value/value-html.logic.ts
+    usecase: 共通
+    kind: 関数
+    scope: public
+    summary: '`a` を中の文字と装飾に置き換え、コードブロックの `tabindex`・`role`・`aria-label` を取り除く。結果は、同じ値を `interactive: false` で描いた出力と同じになる'
+    args:
+      - name: html
+        type: string
+        required: true
+        description: '`hasValueFocusTarget` と同じ'
+    returns:
+      type: string
+      description: フォーカスを受ける要素を持たない HTML
+    unit_tests:
+      - name: test_without_value_focus
+        case: 正常
+        summary: '`interactive: false` の出力と同じにする'
+        condition: 部品設計『Markdownの値』の Default・Blocks・Long の `markdown` を既定の指定で描いた HTML と、それに `sanitizeValueHtml` を適用した HTML
+        mock: なし
+        expected: 'どちらも、同じ値を `interactive: false` で描いた出力と等しい。`sanitizeValueHtml` を適用した HTML は、関数 `sanitizeValueHtml` の単体テストと同じく表記をそろえて比べる'
+refs:
+  - to: CMP-1127-1
+    type: requires
+    when: 値のコードブロックの属性か、フォーカスを受ける要素の判定を変える際に、部品設計『Markdownの値』の引数 `interactive` とアクセシビリティの決まりを満たすかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `hasValueFocusTarget` | フォーカスできる・focusable・tabbable | `focus-target.interact.ts` の `contentsOf` | 別に新規作成する。`contentsOf` は DOM の要素を対象にし、Node で HTML 文字列を組む時点では使用できない |
+    | `withoutValueFocus` | 取り除く・リンク・文字・strip | `section.part.ts` の `plainText`（全てのタグを除く）・`text.interact.ts` の `removeHiddenText`（DOM） | 別に新規作成する。強調とリストの要素を残し、リンクと属性のみを取り除く |
+    | `VALUE_CODE_ATTRIBUTES` | コード・aria-label・tabindex | コードブロックの部品の `aria-label`（言語名を含む） | 別に新規作成する。言語名を持たない |
+  依存を持たない理由: '`dist/map.js` と `term-tip.part.ts` が使用するため、markdown-it と sanitize-html を import しない別のファイルにする'
+tags:
+  - name: topic:markdown
+    main: true
+  - name: topic:部品
+  - name: topic:フォーカス
+  - name: action:判定
+test_files:
+  - tests/unit/src/markdown-value/value-html.logic.test.ts

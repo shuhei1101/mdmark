@@ -349,7 +349,7 @@ categories:
       git push origin v{バージョン}
       ```
 
-      `v{バージョン}` のタグを push すると、GitHub Actions の `npm-publish.yml` がタグの `dist/` と既定のブランチの `LICENSE` を npm のパッケージ `@shuhei_nishikawa/mdmark` の `{バージョン}` として公開する。
+      `v{バージョン}` のタグを push すると、GitHub Actions の `npm-publish.yml` が、タグの `dist/` と CLI が実行時に読み込むファイルと、既定のブランチの `LICENSE` を npm のパッケージ `@shuhei_nishikawa/mdmark` の `{バージョン}` として公開する。CLI が読み込むファイルか依存のバージョンがそろわないタグは、`dist/` と `LICENSE` のみで公開する（そのバージョンの npm のパッケージからは CLI を起動できない）。
       失敗した場合は `確認:task-planner` の Issue が起票される。修正した後と、タグの push で公開していないタグを公開する場合は、手動で起動する。複数のタグは、前の実行が終わってから次を起動する（続けて起動すると、待っている実行が取り消される）。
 
       ```bash
@@ -362,7 +362,7 @@ categories:
       npm view @shuhei_nishikawa/mdmark dist-tags versions --json
       ```
 
-      develop へ push すると、GitHub Actions の `develop-dist.yml` が `npm run build -- --develop` で `dist/`・`plugin/` の生成物を再作成し、差分があれば develop へ commit して、変わった配布ファイルの jsDelivr の `@develop` のキャッシュを削除する（手順 5 の commit の後も同じ）。続けて、npm に `{X.Y.Z}-develop.g{短縮 SHA}` が無ければ、生成物に差分が無い実行でも dist-tag `develop` で公開する。
+      develop へ push すると、GitHub Actions の `develop-dist.yml` が `npm run build -- --develop` で `dist/`・`plugin/` の生成物を再作成し、差分があれば develop へ commit して、変わった配布ファイルの jsDelivr の `@develop` のキャッシュを削除する（手順 5 の commit の後も同じ）。続けて、npm に `{X.Y.Z}-develop.g{短縮 SHA}` が無ければ、生成物に差分が無い実行でも dist-tag `develop` で公開する。CLI が実行時に読み込むファイルか依存のバージョンがそろわなければ、公開せずに失敗にする。
       失敗したときは `確認:task-planner` の Issue が起票される。修正した後は、develop への push を待たずに手動で起動する。
 
       ```bash

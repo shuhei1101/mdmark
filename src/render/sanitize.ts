@@ -795,3 +795,44 @@ export const sanitize = ({
     },
   });
 };
+
+/** 部品『Markdownの値』が出力する class の頭 */
+const VALUE_CLASS_PATTERN = /^mdmark-value(?:-|$)/;
+
+/** 部品『Markdownの値』の `span` が持つ、値の決まっている属性 */
+const VALUE_SPAN_ATTRIBUTES: Record<string, readonly string[]> = {
+  role: ["list", "listitem", "blockquote", "group"],
+  tabindex: ["0"],
+};
+
+/** 部品『Markdownの値』が出力する要素・class・属性のみを残す。属性の文字列で受け取った値の HTML を、描く側で配置する前に適用する */
+export const sanitizeValueHtml = (html: string): string => {
+  return sanitizeHtml(html, {
+    allowedTags: ["span", "strong", "em", "code", "a", "br"],
+    allowedAttributes: {
+      span: ["class", "data-marker", "aria-label", "role", "tabindex"],
+      a: ["href", "title"],
+    },
+    allowedClasses: { span: [VALUE_CLASS_PATTERN] },
+    transformTags: {
+      // 使用できない値の属性は、値を空にせず属性ごと取り除く
+      span: (...[tagName, attribs]) => ({
+        tagName,
+        attribs: Object.fromEntries(
+          Object.entries(attribs).filter(
+            ([name, value]) =>
+              VALUE_SPAN_ATTRIBUTES[name]?.includes(value) !== false,
+          ),
+        ),
+      }),
+      a: (...[tagName, attribs]) => ({
+        tagName,
+        attribs: Object.fromEntries(
+          Object.entries(attribs).filter(
+            ([name, value]) => name !== "href" || isAllowedUrl(value),
+          ),
+        ),
+      }),
+    },
+  });
+};

@@ -57,6 +57,7 @@ test("test_build_dictionary", async () => {
   expect(dictionary.terms.get("マーク")).toEqual({
     id: "glossary:g1:マーク",
     meaning: "g1 のマーク",
+    source: { kind: "glossary", docId: "g1" },
   });
   expect(dictionary.words).toEqual(["マーク", "印"]);
 });
@@ -98,6 +99,7 @@ test("test_build_dictionary_when_notation_differs", async () => {
   expect(dictionary.terms.get("mcp")).toEqual({
     id: "mcp",
     meaning: "索引の意味",
+    source: { kind: "index" },
   });
   expect(dictionary.term("Ｍｃｐ")).toEqual({
     id: "mcp",
@@ -179,6 +181,7 @@ test("test_build_dictionary_avoided", async () => {
         id: "ws",
         term: "ワークスペース",
         meaning: "話し合いの記録を置くフォルダ",
+        source: { kind: "index" },
       },
     ],
   ]);
@@ -254,16 +257,23 @@ test("test_build_dictionary_avoided_from_glossary", async () => {
   // 検証
   // `作業場` は索引の `フォルダ`、`ワーク場` は索引の `docs` で先の `glossary` の表の `ワークスペース`、`草稿` は描く文書の表の `下書き`
   expect(Object.fromEntries(dictionary.avoided)).toEqual({
-    作業場: { id: "folder", term: "フォルダ", meaning: "置き場所" },
+    作業場: {
+      id: "folder",
+      term: "フォルダ",
+      meaning: "置き場所",
+      source: { kind: "index" },
+    },
     ワーク場: {
       id: "glossary:glossary:ワークスペース",
       term: "ワークスペース",
       meaning: "作業の置き場所",
+      source: { kind: "glossary", docId: "glossary" },
     },
     草稿: {
       id: "glossary:guide:下書き",
       term: "下書き",
       meaning: "書きかけの文書",
+      source: { kind: "glossary", docId: "guide" },
     },
   });
   expect(dictionary.avoided.size).toBe(3);
@@ -392,6 +402,7 @@ test("test_build_dictionary_when_aliases", async () => {
   expect(dictionary.terms.get("印")).toEqual({
     id: "index-mark",
     meaning: "索引の意味",
+    source: { kind: "index" },
   });
   // エイリアスが描く文書の表より先で、名前と別名の両方の単語から参照できる
   for (const word of ["単体テスト", "ユニットテスト"]) {
@@ -450,16 +461,23 @@ test("test_build_dictionary_avoided_from_aliases", async () => {
   // 検証
   // 同じ `作業場` は索引の用語が先で、`作業所` の代わりの用語は意味を持たない
   expect(Object.fromEntries(dictionary.avoided)).toEqual({
-    作業場: { id: "folder", term: "フォルダ", meaning: "置き場所" },
+    作業場: {
+      id: "folder",
+      term: "フォルダ",
+      meaning: "置き場所",
+      source: { kind: "index" },
+    },
     作業所: {
       id: "alias:workplace",
       term: "ワークスペース",
+      source: { kind: "alias" },
       alias: objectContaining({ id: "workplace" }),
     },
     査読会: {
       id: "alias:review",
       term: "レビュー",
       meaning: "変更を別の人が確かめること",
+      source: { kind: "alias" },
       alias: objectContaining({ id: "review" }),
     },
   });
@@ -625,4 +643,61 @@ test("test_word_starts_without_intl_segmenter_when_fullwidth", async () => {
     // 検証
     expect(starts).toEqual([0, 4, 5, 6]);
   });
+});
+
+// 用語とやめた言い方に、意味の出所と記法を保った意味を持たせる（正常系）
+test("test_build_dictionary_when_sources", async () => {
+  // 準備
+  const { buildDictionary } = await loadDictionary();
+  // 実行
+  const dictionary = buildDictionary({
+    index: {
+      schema: 2,
+      docs: [{ id: "glossary", path: "glossary.md", title: "用語集" }],
+      terms: [{ id: "a", term: "A", meaning: "意味 a", avoid: ["旧a"] }],
+    },
+    ownGlossary: [],
+    aliases: [
+      {
+        id: "b",
+        alias_type: "term",
+        name: "B",
+        aliases: [],
+        description: "意味 b",
+        avoid: ["旧b"],
+      },
+    ],
+    references: {
+      backlinks: {},
+      glossary: [
+        {
+          term: "C",
+          aliases: [],
+          meaning: "意味 c",
+          meaningMarkdown: "**意味** c",
+          docId: "glossary",
+          avoid: ["旧c"],
+        },
+      ],
+    },
+    features: { ...DEFAULT_FEATURES },
+  });
+  // 検証
+  const sources = [
+    { kind: "index" },
+    { kind: "alias" },
+    { kind: "glossary", docId: "glossary" },
+  ];
+  const terms = ["a", "b", "c"].map((word) => dictionary.terms.get(word));
+  const avoided = ["旧a", "旧b", "旧c"].map((word) =>
+    dictionary.avoided.get(word),
+  );
+  for (const values of [terms, avoided]) {
+    expect(values.map((value) => value?.source)).toEqual(sources);
+    expect(values.map((value) => value?.meaningMarkdown)).toEqual([
+      undefined,
+      undefined,
+      "**意味** c",
+    ]);
+  }
 });

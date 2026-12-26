@@ -35,6 +35,7 @@ import { buildInlineIcons } from "../inline/inline-icon.syntax.ts";
 import { buildKbds } from "../inline/kbd.syntax.ts";
 import { buildTextColors } from "../inline/text-color.syntax.ts";
 import { backlinksRule } from "../knowledge/backlinks.syntax.ts";
+import type { DrawDescription } from "../knowledge/description.ts";
 import { glossaryRule } from "../knowledge/glossary.syntax.ts";
 import type { MdmarkIndex } from "../knowledge/index-shape.ts";
 import type {
@@ -138,6 +139,10 @@ export type RenderEnv = {
   mdmarkFootnotes?: FootnoteState | undefined;
   /** 読み込んだ注記の定義と参照（定義の block のルールが作り、機能がオフなら `collectAnnotations` が削除する） */
   mdmarkAnnotations?: AnnotationState | undefined;
+  /** 用語の意味と文書の説明を描く関数（`descriptionDrawerOf` が初めて使用するときに入れ、本文・埋め込んだ HTML・map の範囲で共有する） */
+  drawDescription?: DrawDescription | undefined;
+  /** `sanitize` を適用せずに保留した説明の HTML（`termsRule` が追加し、`renderDocument` が `sanitize` の後に戻す） */
+  heldHtml?: string[] | undefined;
   /** ヒントのツールチップの数（`id` の通し番号） */
   hintCount?: number;
   /** ビューの記載の警告の数（`id` の通し番号） */

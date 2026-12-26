@@ -92,7 +92,7 @@ functions:
         condition: '`checkCommentOptions` が投げる（同期）'
     process: |-
       1. `checkCommentOptions(options)` を呼ぶ（投げたらそのまま同期で投げる）
-      2. `loadPartModule({ name: "comments" })` を待ち、`module.attachComments({ root: el, store, docId, matchIgnore })` が返却した `CommentsController` の `detach` を、2 回目以降は何もしない `destroy` に包んで解決する
+      2. `loadPartModule({ name: "comments" })` を待ち、`module.attachComments({ root: el, store, docId, drawBody: createCommentBodyDrawer(), matchIgnore })` が返却した `CommentsController` の `detach` を、2 回目以降は何もしない `destroy` に包んで解決する
       3. 読み込めないときは `el` を書き換えず、`load` を呼ばずに元のエラーで reject する
     unit_tests:
       - name: test_mount_comments
@@ -100,7 +100,7 @@ functions:
         summary: モジュールの attachComments を呼んで destroy を返却する
         condition: '`store` と `docId: "panel-setup"`'
         mock: '`importModule` は、引数を記録して削除する関数で解決する `attachComments` を持つモジュールを返却する'
-        expected: '`attachComments` が `{ root: el, store, docId }` で呼ばれる。`destroy` で削除する関数が 1 回呼ばれる'
+        expected: '`attachComments` が `root: el`・`store`・`docId` と、`**a**` を `strong` の HTML にする `drawBody` で呼ばれる。`destroy` で削除する関数が 1 回呼ばれる'
       - name: test_mount_comments_when_invalid
         case: 異常
         summary: 読み込みと保存の関数が無いと同期で投げる
@@ -118,11 +118,14 @@ functions:
         summary: matchIgnore を attachComments へ指定する
         condition: '`store`・`docId: "panel-setup"`・`matchIgnore: "「」"`'
         mock: '`importModule` は、引数を記録して削除する関数で解決する `attachComments` を持つモジュールを返却する'
-        expected: '`attachComments` が `{ root: el, store, docId, matchIgnore: "「」" }` で呼ばれる'
+        expected: '`attachComments` の引数の `matchIgnore` が `「」`'
     refs:
       - to: IF-472-27
         type: requires
         when: 関数 `mountComments` を変えるときに、インターフェース定義『コメントを付ける』の入出力と制約を満たすかを確認する。
+    callees:
+      - MOD-472-159#functions[loadPartModule]
+      - MOD-1127-4#functions[createCommentBodyDrawer]
   - name: attachParts
     title: 描いた文書に部品を付ける
     container: src/mount-parts.ts
@@ -133,13 +136,13 @@ functions:
       - name: options
         type: '{ root: HTMLElement; features: Record<string, boolean>; commentStore?: MdmarkCommentStore; docId?: string; isCurrent: () => boolean; warned: { missingStore: boolean }; config?: ResolvedConfig; resolveIdLink?: ResolveIdLink; icons?: Record<string, MdmarkIconNode>; mapStates?: Map<string, Partial<MapState>> }'
         required: true
-        description: 描いた要素・文書で決定した機能・`mount` の `commentStore` と `docId`・描いた文書がまだ今のものか・`mount` ごとに記録する、読み込みと保存の関数が無いことを出したか・既定を適用した設定（map の図が使用する）・`mount` の `resolveIdLink`（`attachMap` の `hooks.resolveIdLink` に指定する）・`mount` の `icons`（`attachMap` の `hooks.icons` に指定する）・図の状態の記録（`DocumentStates` の `mapStates`。`attachMap` の `hooks.states` に指定する。省くと `attachMap` が空の記録を作る）
+        description: 描いた要素・文書で決定した機能・`mount` の `commentStore` と `docId`・描いた文書がまだ今のものか・`mount` ごとに記録する、読み込みと保存の関数が無いことを出したか・既定を適用した設定（map の図が使用する）・`mount` の `resolveIdLink`（`attachMap` の `hooks.resolveIdLink` と、コメントの本文を描く関数に指定する）・`mount` の `icons`（`attachMap` の `hooks.icons` に指定する）・図の状態の記録（`DocumentStates` の `mapStates`。`attachMap` の `hooks.states` に指定する。省くと `attachMap` が空の記録を作る）
     returns:
       type: PartsHandle
       description: 付けた部品を削除する関数と、付けたコメントを再読み込みする・マーカーへ移る関数
     process: |-
       1. `features.views` がオンで `root` に `div.mdmark-view` があれば `loadPartModule({ name: "view" })` を待ち、`isCurrent()` で削除していなければ、`div.mdmark-view` ごとに `continueReadingPosition` の中で `attachView` を呼んで削除する関数を記録する
-      2. `features.comments` がオンで `commentStore` と `docId` があれば `loadPartModule({ name: "comments" })` を待ち、`isCurrent()` で削除していなければ `attachComments({ root, store: commentStore, docId, reveal: openEnclosing, margin: true })` を待って `CommentsController` を記録する（待つ間に削除したら、得た `detach` をすぐ呼ぶ）。この待ちの Promise（読み込めない・削除したときは `undefined` で解決する）も記録する。`features.comments` がオンで `commentStore` を指定していなければ、モジュールを読み込まず、コメントの機能に読み込みと保存の関数が要ることを `console.error` に出す（`mount` ごとに 1 回。`mount` が指定する `warned` で記録する）
+      2. `features.comments` がオンで `commentStore` と `docId` があれば `loadPartModule({ name: "comments" })` を待ち、`isCurrent()` で削除していなければ `attachComments({ root, store: commentStore, docId, drawBody: createCommentBodyDrawer({ resolveIdLink }), reveal: openEnclosing, margin: true })` を待って `CommentsController` を記録する（待つ間に削除したら、得た `detach` をすぐ呼ぶ）。この待ちの Promise（読み込めない・削除したときは `undefined` で解決する）も記録する。`features.comments` がオンで `commentStore` を指定していなければ、モジュールを読み込まず、コメントの機能に読み込みと保存の関数が要ることを `console.error` に出す（`mount` ごとに 1 回。`mount` が指定する `warned` で記録する）
       3. `features.map` がオンで `root` に `div.mdmark-map` があれば `loadPartModule({ name: "map" })` を待ち、`isCurrent()` で削除していなければ `continueReadingPosition` の中で `attachMap({ root, config, hooks: { resolveIdLink, icons, states: mapStates, onError } })` を呼んで削除する関数を記録する。`onError` は、手順 4 の `map` を読み込めないときと同じ通知ブロックを、コードブロックの残る範囲に配置し、図を描けないことと例外を `console.error` に図ごとに 1 回出す
       4. 読み込めないときは付けずに、部品の名前（`view`・`comments`・`map`）・URL・元のエラーを `console.error` に 1 回出す（ページの中で部品ごとに 1 回）。ビューのマーカーの場所は `render` の表のまま残す。`map` を読み込めないときは、`isCurrent()` で削除していなければ、`root` の中の `div.mdmark-map` ごとに、中のコードブロック（`div.mdmark-code`。`code` の機能がオフなら `pre`）の前に `renderNotice({ name: "map", figure: true, source: "part" })` の通知ブロックを配置し、コードブロックはそのまま残す
       5. `reloadComments` は、コメントの待ちの Promise を記録していなければ解決した Promise を返却する。記録していれば待ち、`CommentsController` を得て削除していなければその `reload()` を返却し、それ以外は解決する。`focusComment(id)` は、`CommentsController` を記録していて削除していなければその `focus(id)` を呼ぶ
@@ -211,6 +214,12 @@ functions:
         condition: '`div.mdmark-code` を持つ `div.mdmark-map` 2 つ、`map: true`'
         mock: '`importModule` は、1 つ目の範囲を `figure` に置き換え、`hooks.onError` を例外と一緒に 1 回呼び、呼ばれたかを記録する削除する関数を返却する `attachMap` を持つモジュールを返却する。`console.error` を記録する'
         expected: 2 つ目の範囲のみに、`div.mdmark-code` の直前にタイトル `この図を表示できません` の通知ブロックがある。`console.error` が例外を引数に含めて 1 回呼ばれる。`detach` で削除する関数が呼ばれる
+      - name: test_attach_parts_when_comment_body_id_link
+        case: 正常
+        summary: コメントの本文の `id:` のリンクを利用側の関数で解決する
+        condition: '`comments: true`・`commentStore`・`docId`・`resolveIdLink` で呼び、`attachComments` が受け取った `drawBody` に `[a](id:A)` を指定する'
+        mock: '`importModule` は、引数を記録する `attachComments` を持つモジュールを返却する。`resolveIdLink` は `/docs/a` を返却する'
+        expected: '`href="/docs/a"` のリンクを持つ HTML を返却する'
     refs:
       - to: IF-472-35
         item: exceptions[なし（ビュー・コメントの部品のモジュールを読み込めない）]

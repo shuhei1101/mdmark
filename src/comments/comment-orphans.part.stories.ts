@@ -23,3 +23,13 @@ export const Empty: Story = {
   parameters: { server: { id: "comment-orphans" } },
   args: { comments: "[]", id: "story-orphans" },
 };
+
+export const MarkdownBody: Story = {
+  name: "MarkdownBody",
+  parameters: { server: { id: "comment-orphans" } },
+  args: {
+    comments:
+      '[{"quote":"テーマの変数","body":"**変数の名前**を一覧にしてほしい。\\n\\n- 色は `--mdmark-color-text`\\n- 詳細は [テーマの一覧](https://example.com/theme)"}]',
+    id: "story-orphans",
+  },
+};

@@ -16,6 +16,8 @@ functions:
       コード・リンク・見出し・用語集の表・脚注の定義の囲み（`outsideFootnoteDefinitions` で除く）の中は照合しない。
       テキストのトークンを単語の前後のテキストと、単語の位置の `html_inline`（`renderTermTip` の HTML）に分ける。
       下線の単語は辞書の単語ではなく、テキストの一致した範囲の本文の表記のまま出す。
+      意味と説明は、`descriptionDrawerOf` の関数に、意味は辞書の `source` と `meaningMarkdown`、関連文書の `description` は `index` の出所を付けて描く。下線を付けない用語の説明は描かない。
+      描いた説明の HTML は `holdHtml` で `env.heldHtml` に保留し、`renderDocument` が `sanitize` の後に戻す。部品『Markdownの値』が文字のエスケープとリンク先の検査を済ませており、説明の要素を `sanitize` で再び解析すると、用語の多い文書で描く時間の上限を超えるため。
       ツールチップの `id` は文書の中の通し番号で `mdmark-term-{番号}` にする（ページで一意にするのは `attachTermTips`）。
       やめた言い方は、`words` の後ろに `avoided` の単語を追加した並びで照合する（同じ長さなら用語の単語・別名と文書の別名が先に該当する）。
       該当した単語は用語 → やめた言い方 → 文書の別名の順に引き、やめた言い方なら `renderTermTip` に `replacement` を指定する（文書の別名と同じ単語でも、関連文書を出さずにやめた言い方にする。点検の `findAvoidedTerms` と統一する）。
@@ -32,11 +34,11 @@ functions:
       type: void
       description: トークンの並びと `env` を書き換える
     callees:
-      - 'MOD-472-257#functions[buildDictionary]'
-      - 'MOD-472-257#functions[findWords]'
-      - 'MOD-472-262#functions[relativeHref]'
-      - 'MOD-472-261#functions[renderTermTip]'
+      - MOD-472-257#functions[buildDictionary]
+      - '#functions[termSegments]'
+      - MOD-1127-3#functions[descriptionDrawerOf]
       - MOD-472-274#functions[outsideFootnoteDefinitions]
+      - MOD-472-311#functions[holdHtml]
     unit_tests:
       - name: test_terms_rule
         case: 正常
@@ -122,8 +124,62 @@ functions:
         condition: '`test_terms_rule_aliases` と同じ入力に `<!-- features: {"glossary": false} -->`'
         mock: なし
         expected: '`mdmark-term-wrap` の要素が無い'
+      - name: test_terms_rule_when_markdown_meaning
+        case: 正常
+        summary: 説明の Markdown が `sanitize` の後も残り、説明の中の用語に下線を付けない
+        condition: 意味が `**重要**な [例](https://example.com/) と マーカー\n\n- 1 件目` の用語 `索引` と、用語 `マーカー` を持つ索引で、`索引` が段落に出る文書を `render` で描く
+        mock: なし
+        expected: ツールチップの中に `strong`・`a`・`role="list"` があり、`mdmark-term` の要素が 1 つのみで、`p`・`ul`・`li` が無い
+  - name: termSegments
+    title: 文字を用語で区切る
+    container: src/knowledge/term.syntax.ts
+    kind: 関数
+    scope: internal
+    summary: 文字を `findWords` で辞書の単語と照合し、該当した単語を `renderTermTip` の HTML、ほかを文字のままの区切りにして返却する。`termsRule` と `buildEmbeddedHtml` が使用する
+    args:
+      - name: options
+        type: '{ text: string; dictionary: Dictionary; nonce: string; ownPath: string | undefined; seen: SeenTerms; nextTipId: () => string; draw: DrawDescription; hold?: HoldHtml }'
+        required: true
+        description: 照合する文字・辞書・mdmark が出した要素のマーカーの値・描く文書の索引のパス・既に下線を付けた用語と文書・次のツールチップの `id` を返却する関数・説明を描く関数・描いた説明の HTML を受け取って代わりに出す文字列を返却する関数（`hold`。省くと説明の HTML をそのまま出す）
+    returns:
+      type: TermSegment[]
+      description: 文字の区切りと、ツールチップの HTML の区切りの並び
+    process: |-
+      1. `findWords` の一致ごとに、用語 → やめた言い方 → 文書の別名の順に参照する。`seen` にあるものは文字のまま残す
+      2. `renderTermTip` に、`draw` へ出所を付けて渡す `drawValue` を指定する。`meaning` は一致した用語か代わりの用語かエイリアスの `source`・`meaningMarkdown`、`doc` は `{ kind: "index" }` にする
+      3. `draw` が返却した部品『Markdownの値』の HTML（文字のみの意味を除く）を、描いた順に `hold` の返却値へ置き換える
+      4. HTML の全ての開始タグに `markOwn` でマーカーの値を付ける
+    callees:
+      - MOD-472-257#functions[findWords]
+      - MOD-472-262#functions[relativeHref]
+      - MOD-472-261#functions[renderTermTip]
+      - MOD-472-311#functions[markOwn]
+    unit_tests:
+      - name: test_term_segments_when_sources
+        case: 正常
+        summary: 値ごとの出所を付けて描く
+        condition: 索引の用語・用語集の表の用語（`meaningMarkdown` あり）・用語集の表の用語のやめた言い方・エイリアス・`description` を持つ文書の別名が 1 回ずつ出る文字
+        mock: '`draw` は引数を記録し、固定の HTML を返却する'
+        expected: 5 回の引数の `source` が順に `index`・`glossary`・`glossary`・`alias`・`index` で、用語集の表の 2 つが `markdown` を持つ
+      - name: test_term_segments_when_not_underlined
+        case: 正常
+        summary: 下線を付けない用語の説明を描かない
+        condition: '`seen` にある用語と、辞書にあるが文字に出ない用語'
+        mock: '`draw` は呼ばれた回数を記録する'
+        expected: '`draw` が呼ばれず、区切りが文字 1 つのみ'
+      - name: test_term_segments_when_held
+        summary: 描いた説明のみを保留し、文字のみの意味とツールチップの要素は残す
+        case: 正常
+        condition: 索引の用語・文字のみの意味を持つ用語集の表の用語・エイリアスが 1 回ずつ出る文字
+        mock: '`draw` は出所により部品『Markdownの値』の HTML か文字を返却し、`hold` は引数を記録して固定の文字を返却する'
+        expected: '`hold` が部品『Markdownの値』の HTML で 2 回呼ばれ、その位置に固定の文字が出る。文字のみの意味と、`data-mdmark-own` を持つツールチップの要素は残る'
 lead: '本文の用語と文書の別名に下線を付けるコアルールを受け持ち、用語の下線の付け方を変えるときに参照する。'
 tags:
   - name: topic:索引
     main: true
   - name: topic:用語
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `HoldHtml`（`termSegments` の `hold` の型） | hold・html・(html: string) => string・draw | `DrawTipValue`・`DrawDescription`（値と出所から HTML を作る関数の型） | 別に新規作成する。描いた後の HTML を受け取り、代わりに出す文字列を返却するため、引数と意味が違う |

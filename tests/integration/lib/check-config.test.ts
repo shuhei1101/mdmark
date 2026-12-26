@@ -24,11 +24,13 @@ import {
   git,
   linesOf,
   runCli,
+  useBrowser,
   useTempDirs,
   writeFiles,
 } from "../cli.ts";
 
 const createTempDir = useTempDirs();
+const browser = useBrowser(createTempDir);
 
 // 雛形が配置する設定の build.out の行
 const OUT_LINE = "  out: dist/docs.html\n";
@@ -2381,3 +2383,179 @@ test("test_normal_when_map_git_graph_options_and_focus_drift", async () => {
   expect(driftsIn(5)).toEqual([]);
   expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
 });
+
+/** `id:` のリンク先を警告にする設定の行 */
+const ID_LINKS_WARN = [
+  "check:",
+  "  map:",
+  "    idLinks:",
+  "      mode: warn",
+  "",
+].join("\n");
+
+/** map の範囲の構成図とクラス図・本文・範囲に入れない構成図に、`id:` のリンク先を持つ文書 */
+const ID_LINK_LINES = [
+  "# A",
+  "",
+  "[手順](id:SC-3)",
+  "",
+  ...mapLines({
+    mermaid: [
+      "flowchart LR",
+      "  A[仕様] --> B[実装]",
+      "  B --> C[公開]",
+      '  click A "id:SC-1"',
+      '  click B "https://example.com/"',
+      '  click C "javascript:alert(1)"',
+    ],
+  }),
+  "",
+  ...mapLines({
+    mermaid: ["classDiagram", "  class D", '  link D "id:SC-2"'],
+  }),
+  "",
+  "```mermaid",
+  "flowchart LR",
+  "  E[範囲の外]",
+  '  click E "id:SC-4"',
+  "```",
+  "",
+];
+
+/** 文書の中の、`text` を含む行の番号（1 から） */
+const lineNumberOf = (text: string): number =>
+  ID_LINK_LINES.findIndex((line) => line.includes(text)) + 1;
+
+// 設定を warn にすると、map の id: のリンク先を、mount の記載の警告と同じ文のずれにする（正常系（map の id: のリンク先を警告にする））
+test("test_normal_when_map_id_link_warned", async () => {
+  // 準備
+  const dir = await createMapDir({ a: ID_LINK_LINES, config: ID_LINKS_WARN });
+  const before = await snapshotFiles({ dir, paths: MAP_FILES });
+  // 実行
+  const warned = await runCli({ args: ["check"], cwd: dir });
+  // 検証
+  expect(warned.code).toBe(1);
+  const lines = linesOf(warned.stdout);
+  const messageAt = (text: string): string => {
+    const head = `docs/a.mark.md:${String(lineNumberOf(text))}: map_invalid_value: `;
+    const found = lines.filter((line) => line.startsWith(head));
+    expect(found, text).toHaveLength(1);
+    return defined(found[0]).slice(head.length);
+  };
+  const messages = ["click A", "click C", "link D"].map(messageAt);
+  expect(lines).toHaveLength(4);
+  expect(lines.at(-1)).toBe("ずれ 3 件");
+  expect(await snapshotFiles({ dir, paths: MAP_FILES })).toEqual(before);
+  // 検証: resolveIdLink を指定しない描画の、記載の警告の項目と同じ文
+  await runCli({
+    args: ["export", "docs/a.mark.md", "--out", "a.html"],
+    cwd: dir,
+  });
+  const { page } = await browser.openHtml({ htmlFile: join(dir, "a.html") });
+  // 書き出した HTML では class の名前が変わるため、役割で指す
+  const warnings = page.locator('[role="note"]');
+  await expect.poll(() => warnings.count(), { timeout: 20_000 }).toBe(2);
+  const shown = (await warnings.allTextContents()).join("").replace(/\s+/g, "");
+  for (const message of messages) {
+    expect(shown).toContain(message.replace(/\s+/g, ""));
+  }
+  // 実行・検証: skip は、設定を省いた場合と同じ
+  const config = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
+  const outputs = [];
+  for (const text of [
+    config.replace("mode: warn", "mode: skip"),
+    config.replace(ID_LINKS_WARN, ""),
+  ]) {
+    await writeFiles({ root: dir, files: { "mdmark.config.yaml": text } });
+    outputs.push(await runCli({ args: ["check"], cwd: dir }));
+  }
+  expect(outputs[0]).toEqual(outputs[1]);
+  expect(outputs[0]?.code).toBe(1);
+  const skipped = linesOf(outputs[0]?.stdout ?? "");
+  expect(skipped).toHaveLength(2);
+  expect(skipped[0]).toMatch(
+    new RegExp(
+      `^docs/a\\.mark\\.md:${String(lineNumberOf("click C"))}: map_invalid_value: .* C: javascript:alert\\(1\\)$`,
+    ),
+  );
+  expect(skipped[1]).toBe("ずれ 1 件");
+});
+
+// 文字列と YAML のキーの点検にも、id: のリンク先の設定を適用する（正常系（文字列と YAML のキーの map の id: のリンク先を警告にする））
+test("test_normal_when_text_map_id_link_warned", async () => {
+  // 準備
+  const dir = await createTempDir();
+  await runCli({ args: ["init", dir], cwd: dir });
+  const base = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
+  const body = mapLines({
+    mermaid: ["flowchart LR", "  A[仕様]", '  click A "id:SC-1"'],
+  });
+  const records = [
+    "items:",
+    "  - body: |",
+    ...body.map((line) => (line === "" ? "" : `      ${line}`)),
+    "",
+  ].join("\n");
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": `${base}${ID_LINKS_WARN}`,
+      "records.yaml": records,
+    },
+  });
+  const checkBoth = () =>
+    Promise.all([
+      runCli({ args: ["check", "--text", body.join("\n")], cwd: dir }),
+      runCli({
+        args: ["check", "--file", "records.yaml", "--key", "items[0].body"],
+        cwd: dir,
+      }),
+    ]);
+  // 実行
+  const warned = await checkBoth();
+  await writeFiles({ root: dir, files: { "mdmark.config.yaml": base } });
+  const skipped = await checkBoth();
+  // 検証
+  for (const { code, stdout } of warned) {
+    expect(code).toBe(1);
+    const lines = linesOf(stdout);
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatch(/: map_invalid_value: .*A.*id:SC-1/);
+    expect(lines[1]).toBe("ずれ 1 件");
+  }
+  for (const { code, stdout } of skipped) {
+    expect(code).toBe(0);
+    expect(linesOf(stdout)).toEqual(["ずれ 0 件"]);
+  }
+  await expect(readFile(join(dir, "records.yaml"), "utf8")).resolves.toBe(
+    records,
+  );
+});
+
+// id: のリンク先の設定の誤りを schema のずれにし、既定の skip で点検する（正常系（map の id: のリンク先の点検の設定に誤りがある））
+test.each([
+  {
+    config: ID_LINKS_WARN.replace("mode: warn", "mode: error"),
+    where: "check.map.idLinks.mode",
+  },
+  { config: "check:\n  map: warn\n", where: "check.map" },
+  { config: "check:\n  map:\n    idLinks: warn\n", where: "check.map.idLinks" },
+])(
+  "test_normal_when_map_id_link_mode_invalid[$where]",
+  async ({ config, where }) => {
+    // 準備
+    const dir = await createMapDir({ a: ID_LINK_LINES, config });
+    // 実行
+    const result = await runCli({ args: ["check"], cwd: dir });
+    // 検証
+    expect(result.code).toBe(1);
+    const lines = linesOf(result.stdout);
+    const schema = lines.filter((line) => line.includes(": schema: "));
+    expect(schema).toHaveLength(1);
+    expect(schema[0]).toContain(`mdmark.config.yaml:${where}: schema: `);
+    for (const value of ["`skip`", "`warn`"]) {
+      expect(schema[0]).toContain(value);
+    }
+    expect(result.stdout).not.toContain("id:SC-");
+  },
+);

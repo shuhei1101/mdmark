@@ -992,3 +992,31 @@ test("test_validate_config_when_mdmark_config_keys_invalid", async () => {
     expect(where === key || where.startsWith(`${key}.`), key).toBe(true);
   }
 });
+
+// 記載できる値でない check.map を schema のずれにし、設定から落とす（異常系）
+test("test_validate_config_when_check_map_invalid", async () => {
+  // 準備
+  const { validateConfig } = await loadModule();
+  const validate = (map: unknown) =>
+    validateConfig({
+      raw: { check: { ignore: ["a"], map } },
+      file: "mdmark.config.yaml",
+    });
+  // 実行・検証
+  for (const [map, where] of [
+    [{ idLinks: { mode: "error" } }, "check.map.idLinks.mode"],
+    ["warn", "check.map"],
+    [{ idLinks: "warn" }, "check.map.idLinks"],
+  ] as const) {
+    const { issues, config } = validate(map);
+    expect(issues.map((issue) => [issue.kind, issue.where])).toEqual([
+      ["schema", where],
+    ]);
+    expect(issues[0]?.message).toContain("skip");
+    expect(issues[0]?.message).toContain("warn");
+    expect(config.check).toEqual({ ignore: ["a"] });
+  }
+  const valid = validate({ idLinks: { mode: "warn" } });
+  expect(valid.issues).toEqual([]);
+  expect(valid.config.check?.map?.idLinks?.mode).toBe("warn");
+});

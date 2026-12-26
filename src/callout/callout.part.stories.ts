@@ -6,6 +6,19 @@ export default meta;
 /** ストーリー: 描画のインターフェース（`parameters.server.id`）の部品を `args` で描く */
 type Story = StoryObj<Record<string, unknown>>;
 
+/** 390x844 の画面の指定 */
+const PHONE_VIEWPORT = {
+  viewport: {
+    options: {
+      phone: {
+        name: "390x844",
+        styles: { width: "390px", height: "844px" },
+        type: "mobile",
+      },
+    },
+  },
+};
+
 export const Note: Story = {
   name: "Note",
   parameters: { server: { id: "callout" } },
@@ -79,4 +92,27 @@ export const Nested: Story = {
   name: "Nested",
   parameters: { server: { id: "callout" } },
   args: { kind: "warning", title: "バージョンを上げる前に", nested: true },
+};
+
+export const TitleInlineMarkup: Story = {
+  name: "TitleInlineMarkup",
+  parameters: { server: { id: "callout" }, ...PHONE_VIEWPORT },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  args: {
+    kind: "warning",
+    title:
+      'バージョンを<strong>上げる前</strong>に<code>設定</code>と<a href="https://example.com/">変更履歴</a>を確認し、<mark class="mdmark-comment-mark">動かない機能</mark>が無いかを調べる',
+  },
+};
+
+export const CollapsedTitleInlineMarkup: Story = {
+  name: "CollapsedTitleInlineMarkup",
+  parameters: { server: { id: "callout" }, ...PHONE_VIEWPORT },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  args: {
+    kind: "warning",
+    collapsed: true,
+    title:
+      'バージョンを<strong>上げる前</strong>に<code>設定</code>と<a href="https://example.com/">変更履歴</a>を確認し、<mark class="mdmark-comment-mark">動かない機能</mark>が無いかを調べる',
+  },
 };

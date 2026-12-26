@@ -84,6 +84,12 @@ data_models:
       - name: headingIds
         type: boolean | undefined
         description: 見出しの `id` とアンカーを出力するか（`renderDocument` が入れる。省くと `true`）。`assignHeadingIds`・`wrapSections`・`buildToc`・`dropHeadingIds` が読み込む
+      - name: drawDescription
+        type: DrawDescription | undefined
+        description: 用語の意味と文書の説明を描く関数。`descriptionDrawerOf` が初回に入れ、`termsRule`・`buildEmbeddedHtml`・`buildMapRanges` が同じ関数を使用する（同じ値を 1 回の描画で 1 回のみ描くため）
+      - name: heldHtml
+        type: string[] | undefined
+        description: '`sanitize` を適用せずに保留した説明の HTML。`termsRule` が `holdHtml` で追加し、`renderDocument` が `sanitize` の後に `restoreHeld` で戻す'
   - name: FoundMark
     title: 取得したマーカー
     container: src/render/parser.ts

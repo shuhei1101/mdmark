@@ -343,7 +343,7 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4
     decided_by: NFR-472-1#requirements[対応ブラウザ]
   - item: CLI の配布物
-    constraint: '`dist/cli.js` は Node 24 を target にし、先頭に `#!/usr/bin/env node` を配置する。esbuild と YAML を読み込むライブラリはまとめず、`package.json` の `dependencies` から読み込む。`mdmark serve` が使用する MCP の SDK はまとめ、まとめた依存のライセンスを `dist/THIRD_PARTY_LICENSES.txt` に並べる。`package.json` の `bin` の `mdmark` が `dist/cli.js` を指す'
+    constraint: '`dist/cli.js` は Node 24 を target にし、先頭に `#!/usr/bin/env node` を配置する。esbuild と YAML を読み込むライブラリはまとめず、`package.json` の `dependencies` から読み込む（まとめない依存の一覧は 1 つの定数にし、npm の公開用のパッケージの依存の宣言も同じ定数から作る）。`mdmark serve` が使用する MCP の SDK はまとめ、まとめた依存のライセンスを `dist/THIRD_PARTY_LICENSES.txt` に並べる。`package.json` の `bin` の `mdmark` が `dist/cli.js` を指す'
     decided_by: NFR-472-1#requirements[CLI が動く Node のバージョン]
     notes: 書き出しに埋める `dist/index.css`・`dist/viewer.js`・`dist/viewer.css` は、同じバージョンのものを `dist/cli.js` と同じフォルダから読み込む。`dist/viewer.js` はライブラリ本体を含めてまとめる
   - item: 移行の手順の点検
@@ -365,7 +365,7 @@ constraints:
     decided_by: CMD-472-1#
   - item: 移行の手順の配布
     constraint: '`migrations/`・`schemas/mdmark.steps.schema.json`・`docs/guide/変更履歴.mark.md` は `dist/` に写さず、バージョンのタグのパッケージから `dist/cli.js` がパッケージの直下を基準に読み込む'
-    notes: '`package.json` は `files` を持たず、パッケージには `.gitignore` に該当しないファイルが入る。入ることは E2E（バージョンを上げる）で確認する'
+    notes: '`package.json` は `files` を持たず、パッケージには `.gitignore` に該当しないファイルが入る。入ることは E2E（バージョンを上げる）で確認する。npm の公開用のパッケージに入れる範囲は、インターフェース定義『配布物をnpmへ公開する』の制約「CLI が実行時に読み込むファイル」が決める'
   - item: Claude Code プラグインの配布物
     constraint: '`dist/` を書き込んだ後に、まとめたフック `plugin/scripts/pre-tool-use.js`（Node 24）とまとめた依存の `plugin/THIRD_PARTY_LICENSES.txt` を書き込む。`plugin/.claude-plugin/plugin.json` には `version` を記載せず、Claude Code が commit の短縮 SHA をプラグインのバージョンにする。MCP サーバーとガイドのページは `plugin/` にまとめない。失敗したときは `dist/` と同じくプラグインの生成物も残さない'
     notes: '`plugin/` の定義（`.mcp.json`・`hooks/hooks.json`・`plugin.json`）は書き換えない'

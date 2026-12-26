@@ -1,5 +1,6 @@
 import { renderCodeRaw } from "../code-block/code-block.part.ts";
 import { noteOwnerId } from "../footnote/footnote.part.ts";
+import { hasValueFocusTarget } from "../markdown-value/value-html.logic.ts";
 import { isColorName } from "../shared/colors.logic.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconNodeSvg } from "../shared/icon-node.logic.ts";
@@ -124,15 +125,15 @@ export type DiagramPart = DiagramBody & {
   terms: boolean;
 };
 
-/** 用語から意味を参照する関数。意味が無い用語は `undefined` */
+/** 用語から描いた意味の HTML を参照する関数。意味が無い用語は `undefined` */
 export type TermLookup = (word: string) => string | undefined;
 
 /** ツールチップの引数 */
 export type DiagramTip = {
   /** ツールチップの `id` */
   id: string;
-  /** 線の詳細か、文だけか（ノード・グループの説明・埋め込んだ HTML の `data-hint`）か、グラフの項目か */
-  kind: "wire" | "hint" | "item";
+  /** 線の詳細か、文だけか（ノード・グループの説明・埋め込んだ HTML の `data-hint`）か、グラフの項目か、用語か */
+  kind: "wire" | "hint" | "item" | "term";
   /** 持ち主の名前。ツールチップのタイトルに出す */
   label: string;
   /** グラフの項目の値の文（`item` のとき） */
@@ -143,6 +144,8 @@ export type DiagramTip = {
   unlabeled?: boolean | undefined;
   /** ノード・グループの説明か `data-hint` の文 */
   hint?: string | undefined;
+  /** 用語の描いた意味の HTML（`term` のとき）。エスケープしない */
+  meaning?: string | undefined;
   /** 持ち主を参照する名前（線の `id`・`node:{ノードの id}`・`term:{単語}`）。省くとタイトル */
   owner?: string;
   /** 開いているか */
@@ -242,6 +245,21 @@ const wireTipSection = ({
   return `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading">${escapeHtml(tip.label)}</span>${meaning}</span>`;
 };
 
+/** 用語のツールチップ。意味は描いた HTML なのでエスケープせず、中へ Tab で移れるときは名前を持つまとまりにする */
+const renderDefinitionTip = ({
+  tip,
+  parts: { owner, hidden, notes },
+}: {
+  tip: DiagramTip;
+  parts: { owner: string; hidden: string; notes: string };
+}): string => {
+  const meaning = tip.meaning ?? "";
+  const role = hasValueFocusTarget(meaning)
+    ? `role="group" aria-label="「${escapeHtml(tip.label)}」の用語"`
+    : 'role="tooltip"';
+  return `<div class="mdmark-diagram-tip" id="${escapeHtml(tip.id)}" ${role} data-tip-for="${owner}"${hidden}><span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading">用語</span><span class="mdmark-term-tip-meaning">${meaning}</span></span>${notes}</div>`;
+};
+
 /** 図のツールチップを描く。見出しの改行は空白にする。文だけの `hint` は、行内の要素の後ろにも配置できるよう `span` で出す */
 export const renderDiagramTip = (source: DiagramTip): string => {
   const tip = { ...source, label: toSingleLineLabel(source.label) };
@@ -251,6 +269,9 @@ export const renderDiagramTip = (source: DiagramTip): string => {
   const parts = { owner, hidden, notes };
   if (tip.kind === "hint") {
     return renderHintTip({ tip, parts });
+  }
+  if (tip.kind === "term") {
+    return renderDefinitionTip({ tip, parts });
   }
   const section = wireTipSection({ tip, notes });
   return `<div class="mdmark-diagram-tip" id="${escapeHtml(tip.id)}" role="tooltip" data-tip-for="${owner}"${hidden}>${section}${notes}</div>`;
@@ -303,13 +324,12 @@ export const renderText = ({
       }
       found.terms = true;
       const owner = `term:${piece}`;
-      const id = tips.add({
-        kind: "wire",
-        label: "用語",
-        tip: meaning,
-        owner,
-      });
-      return `<span class="mdmark-term" tabindex="0" aria-describedby="${id}" data-tip-owner="${escapeHtml(owner)}">${escapeHtml(piece)}</span>`;
+      const id = tips.add({ kind: "term", label: piece, meaning, owner });
+      // 中へ移れるツールチップは説明として読み上げると長いため、詳細として指す
+      const reference = hasValueFocusTarget(meaning)
+        ? "aria-details"
+        : "aria-describedby";
+      return `<span class="mdmark-term" tabindex="0" ${reference}="${id}" data-tip-owner="${escapeHtml(owner)}">${escapeHtml(piece)}</span>`;
     })
     .join("");
 };

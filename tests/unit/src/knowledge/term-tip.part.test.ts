@@ -1,6 +1,6 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { MdmarkAlias } from "../../../../src/knowledge/aliases.ts";
-import { findTag } from "../../helpers/html.ts";
+import { findTag, innerHtml } from "../../helpers/html.ts";
 
 /** 用語のツールチップの部品を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadTermTip = () => import("../../../../src/knowledge/term-tip.part.ts");
@@ -436,4 +436,107 @@ test("test_render_term_tip_copy", async () => {
     expect(html).toContain(labels[position] ?? "");
     expect(html).toContain("<svg");
   });
+});
+
+/** 部品設計『用語のツールチップ』の Markdown の状態の引数 */
+const MARKDOWN_STATES = {
+  MarkdownMeaning: {
+    text: "ワークスペース",
+    id: "tip-markdown",
+    meaning: [
+      "話し合いの**記録**を配置するフォルダ。",
+      "",
+      "- 設定は `workspace.yaml`",
+      "- 記録は `threads/`",
+      "",
+      "作成方法は [ワークスペースの作成](https://example.com/workspace) を参照。",
+    ].join("\n"),
+  },
+  MarkdownDocs: {
+    text: "公開関数",
+    id: "tip-markdown-docs",
+    docs: [
+      {
+        title: "API",
+        href: "../api.md",
+        description: "`mount` などの**公開関数**と引数の一覧",
+      },
+    ],
+  },
+  MarkdownAvoided: {
+    text: "作業場",
+    id: "tip-markdown-avoided",
+    replacement: {
+      term: "ワークスペース",
+      meaning:
+        "話し合いの**記録**を配置するフォルダ。[作成方法](https://example.com/workspace)",
+    },
+  },
+  MarkdownAlias: {
+    text: "査読",
+    id: "tip-markdown-alias",
+    alias: {
+      id: "review",
+      alias_type: "term",
+      name: "レビュー",
+      aliases: ["査読"],
+      description:
+        "変更を**別の人**が確認すること。[手順](https://example.com/review)",
+    } satisfies MdmarkAlias,
+  },
+};
+
+// 意味・説明・代わりの用語の意味・エイリアスの説明を Markdown で描く（正常系）
+test("test_render_term_tip_markdown", async () => {
+  // 準備
+  const { renderTermTip } = await loadTermTip();
+  // 実行・検証: どれも値の中に強調がある
+  for (const props of Object.values(MARKDOWN_STATES)) {
+    const html = renderTermTip(props);
+    expect(innerHtml({ html, needle: 'class="mdmark-value"' })).toContain(
+      "<strong>",
+    );
+  }
+  // 実行・検証: リンクを持つものは、中へ移れる role="group" にする
+  for (const [props, label] of [
+    [MARKDOWN_STATES.MarkdownMeaning, "「ワークスペース」の用語"],
+    [MARKDOWN_STATES.MarkdownAvoided, "「作業場」の代わりの用語"],
+    [MARKDOWN_STATES.MarkdownAlias, "「査読」の用語"],
+  ] as const) {
+    const html = renderTermTip(props);
+    const tip = findTag({ html, needle: `id="${props.id}"` });
+    expect(tip).toContain('role="group"');
+    expect(tip).toContain(`aria-label="${label}"`);
+    const term = findTag({ html, needle: 'tabindex="0"' });
+    expect(term).toContain(`aria-details="${props.id}"`);
+    expect(term).toContain(`aria-describedby="${props.id}-meaning"`);
+    expect(findTag({ html, needle: `id="${props.id}-meaning"` })).toContain(
+      "mdmark-term-tip-meaning",
+    );
+  }
+});
+
+// 指定した関数で値を描く（正常系）
+test("test_render_term_tip_draw_value", async () => {
+  // 準備
+  const { renderTermTip } = await loadTermTip();
+  const drawValue = vi.fn(
+    ({ value }: { value: string; slot: "meaning" | "doc" }) =>
+      `<span>${value}</span>`,
+  );
+  // 実行
+  const html = renderTermTip({
+    text: "索引",
+    id: "tip-draw",
+    meaning: "意味",
+    docs: [{ title: "API", href: "api.md", description: "説明" }],
+    drawValue,
+  });
+  // 検証
+  expect(drawValue.mock.calls).toEqual([
+    [{ value: "意味", slot: "meaning" }],
+    [{ value: "説明", slot: "doc" }],
+  ]);
+  expect(html).toContain("<span>意味</span>");
+  expect(html).toContain("<span>説明</span>");
 });

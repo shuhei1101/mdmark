@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { escapeHtml } from "../../../../src/shared/escape.logic.ts";
 import {
   findTag,
   findTags,
@@ -113,7 +114,10 @@ test("test_render_comment_mark_when_focused", async () => {
   );
 });
 
-// 本文を文字のまま並べる（正常系）
+/** 本文をエスケープして `em` で包む、本文を描く関数の代役 */
+const drawBody = (body: string): string => `<em>${escapeHtml(body)}</em>`;
+
+// 本文を指定した関数で描いて並べる（正常系）
 test("test_render_comment_bubble", async () => {
   // 準備
   const { renderCommentBubble } = await loadComment();
@@ -121,14 +125,18 @@ test("test_render_comment_bubble", async () => {
   const html = renderCommentBubble({
     quote: "手順",
     bodies: ["a", "<b>x</b>"],
+    drawBody,
   });
   // 検証
   expect(matches({ text: html, pattern: /<li\b/g })).toHaveLength(2);
   const bodies = matches({
     text: html,
-    pattern: /mdmark-comment-body">[^<]*/g,
-  }).map((body) => body.replace('mdmark-comment-body">', ""));
-  expect(bodies).toEqual(["a", "&lt;b&gt;x&lt;/b&gt;"]);
+    pattern: /<div class="mdmark-comment-body">[\s\S]*?<\/div>/g,
+  });
+  expect(bodies).toEqual([
+    '<div class="mdmark-comment-body"><em>a</em></div>',
+    '<div class="mdmark-comment-body"><em>&lt;b&gt;x&lt;/b&gt;</em></div>',
+  ]);
   expect(html).not.toContain("<b>");
   expect(html).not.toContain("mdmark-comment-icon-button");
 });
@@ -141,6 +149,7 @@ test("test_render_comment_bubble_when_editable", async () => {
   const html = renderCommentBubble({
     quote: "手順",
     bodies: ["a"],
+    drawBody,
     ids: ["c1"],
     canEdit: true,
     canRemove: true,
@@ -167,6 +176,7 @@ test("test_render_comment_item_when_editing", async () => {
   const render = (state: "idle" | "saving" | "empty" | "failed"): string =>
     renderCommentItem({
       body: "元の本文",
+      drawBody,
       id: "c1",
       canEdit: true,
       canRemove: true,
@@ -215,6 +225,7 @@ test("test_render_comment_item_when_confirming", async () => {
   const render = (state: "idle" | "removing" | "failed"): string =>
     renderCommentItem({
       body: "元の本文",
+      drawBody,
       id: "c1",
       canEdit: true,
       canRemove: true,
@@ -250,7 +261,12 @@ test("test_render_comment_item_when_remove_only", async () => {
   // 準備
   const { renderCommentItem } = await loadComment();
   // 実行
-  const html = renderCommentItem({ body: "本文", id: "c1", canRemove: true });
+  const html = renderCommentItem({
+    body: "本文",
+    drawBody,
+    id: "c1",
+    canRemove: true,
+  });
   // 検証
   const buttons = findTags({ html, needle: "mdmark-comment-icon-button" });
   expect(buttons).toHaveLength(1);
@@ -262,9 +278,28 @@ test("test_render_comment_orphans_when_empty", async () => {
   // 準備
   const { renderCommentOrphans } = await loadComment();
   // 実行
-  const html = renderCommentOrphans({ comments: [], id: "o1" });
+  const html = renderCommentOrphans({ comments: [], id: "o1", drawBody });
   // 検証
   expect(html).toBe("");
+});
+
+// 本文を指定した関数で描き、選んだ文字をエスケープする（正常系）
+test("test_render_comment_orphans", async () => {
+  // 準備
+  const { renderCommentOrphans } = await loadComment();
+  // 実行
+  const html = renderCommentOrphans({
+    comments: [{ quote: "<b>x</b>", body: "**a**" }],
+    id: "o1",
+    drawBody,
+  });
+  // 検証
+  expect(innerHtml({ html, needle: "mdmark-comment-body" })).toBe(
+    "<em>**a**</em>",
+  );
+  expect(innerHtml({ html, needle: "mdmark-comment-quote" })).toContain(
+    "&lt;b&gt;x&lt;/b&gt;",
+  );
 });
 
 // スクリーンリーダー向けの名前に選んだ文字をエスケープして入れる（正常系）

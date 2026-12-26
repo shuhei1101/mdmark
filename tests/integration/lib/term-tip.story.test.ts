@@ -592,3 +592,111 @@ test("test_alias_avoid", async () => {
   ).resolves.toBe("wavy");
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
+
+// リンクを持つ意味のツールチップは role="group" になり、単語の次の Tab でリンクへ移る（MarkdownMeaning）
+test("test_markdown_meaning", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-termtip--markdown-meaning",
+  });
+  // 検証
+  const tip = page.locator(".mdmark-term-tip");
+  await expect(tip.getAttribute("role")).resolves.toBe("group");
+  await expect(tip.getAttribute("aria-label")).resolves.toBe(
+    "「ワークスペース」の用語",
+  );
+  await expect(tip.locator("strong").innerText()).resolves.toBe("記録");
+  await expect(tip.locator('[role="listitem"]').count()).resolves.toBe(2);
+  const term = page.locator(".mdmark-term");
+  await expect(term.getAttribute("aria-details")).resolves.toBe(
+    await tip.getAttribute("id"),
+  );
+  await expect(term.getAttribute("aria-describedby")).resolves.toBe(
+    await tip.locator(".mdmark-term-tip-meaning").getAttribute("id"),
+  );
+  await term.focus();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.evaluate(() => document.activeElement?.getAttribute("href")),
+  ).resolves.toBe("https://example.com/workspace");
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// コードブロックを、ツールチップの幅の中で横にスクロールさせる（MarkdownBlocks）
+test("test_markdown_blocks", async () => {
+  // 準備・実行
+  const page = await holder.openStory({ id: "parts-termtip--markdown-blocks" });
+  // 検証
+  const layout = await page.evaluate(() => {
+    const code = document.querySelector(".mdmark-value-code");
+    const frame = document.querySelector(".mdmark-term-tip-frame");
+    if (!code || !frame) {
+      throw new Error("コードブロックか枠が無い");
+    }
+    return {
+      scrolls: code.scrollWidth > code.clientWidth,
+      inside:
+        code.getBoundingClientRect().right <=
+        frame.getBoundingClientRect().right,
+      frameOverflows: frame.scrollWidth > frame.clientWidth,
+    };
+  });
+  expect(layout).toEqual({
+    scrolls: true,
+    inside: true,
+    frameOverflows: false,
+  });
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 関連文書の説明の強調と行内のコードを描く（MarkdownDocs）
+test("test_markdown_docs", async () => {
+  // 準備・実行
+  const page = await holder.openStory({ id: "parts-termtip--markdown-docs" });
+  // 検証
+  const description = page.locator(".mdmark-term-tip-doc-desc");
+  await expect(description.locator("code").innerText()).resolves.toBe("mount");
+  await expect(description.locator("strong").innerText()).resolves.toBe(
+    "公開関数",
+  );
+  await expect(description.innerText()).resolves.toBe(
+    "mount などの公開関数と引数の一覧",
+  );
+});
+
+// リンクを持つ代わりの用語の意味は、波線の下線のまま role="group" にする（MarkdownAvoided）
+test("test_markdown_avoided", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-termtip--markdown-avoided",
+  });
+  // 検証
+  const tip = page.locator(".mdmark-term-tip");
+  await expect(tip.getAttribute("role")).resolves.toBe("group");
+  await expect(tip.getAttribute("aria-label")).resolves.toBe(
+    "「作業場」の代わりの用語",
+  );
+  await expect(tip.locator("strong").innerText()).resolves.toBe("記録");
+  await expect(tip.locator("a").getAttribute("href")).resolves.toBe(
+    "https://example.com/workspace",
+  );
+  await expect(
+    page
+      .locator(".mdmark-term")
+      .evaluate((term) => getComputedStyle(term).textDecorationStyle),
+  ).resolves.toBe("wavy");
+});
+
+// リンクを持つ term のエイリアスの説明を描く（MarkdownAlias）
+test("test_markdown_alias", async () => {
+  // 準備・実行
+  const page = await holder.openStory({ id: "parts-termtip--markdown-alias" });
+  // 検証
+  const tip = page.locator(".mdmark-term-tip");
+  await expect(tip.getAttribute("role")).resolves.toBe("group");
+  await expect(tip.getAttribute("aria-label")).resolves.toBe("「査読」の用語");
+  await expect(tip.locator("strong").innerText()).resolves.toBe("別の人");
+  await expect(tip.locator("a").getAttribute("href")).resolves.toBe(
+    "https://example.com/review",
+  );
+});

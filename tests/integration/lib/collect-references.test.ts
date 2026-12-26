@@ -1,10 +1,13 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkIndex, MdmarkReferences } from "../../../src/index.ts";
+import { itemsOf } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
+import { innerHtml, plainText } from "../../unit/helpers/html.ts";
 
-type Built = {
+type Built = Pick<typeof IndexModule, "render"> & {
   collectReferences: (input: {
     index: MdmarkIndex;
     documents: Record<string, string>;
@@ -252,4 +255,63 @@ test("test_normal_when_frontmatter_metadata", async () => {
   expect(Object.keys(references.backlinks)).not.toContain("draft.md");
   expect(index).toEqual(indexBefore);
   expect(documents).toEqual(documentsBefore);
+});
+
+// 文字のみの意味を変えずに、記法を保った意味を別のキーに入れる（正常系（意味の列に記法を持つ用語集の表））
+test("test_normal_when_glossary_meaning_markup", async () => {
+  // 準備
+  const { collectReferences, render } = await loadBuilt();
+  const index: MdmarkIndex = {
+    schema: 2,
+    docs: [
+      ...INDEX.docs,
+      { id: "glossary", path: "用語集.md", title: "用語集" },
+    ],
+  };
+  const documents = {
+    ...DOCUMENTS,
+    "用語集.md": [
+      '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->',
+      "",
+      "| 用語 | 意味 |",
+      "| --- | --- |",
+      "| マーカー | **HTML**で記載する `a \\| b`<br>2 行目の <b>補足</b> |",
+      "| 範囲 | - &lt;name&gt; の文 |",
+      "| 引数 | - &lt;name&gt; は **指定** ~~前~~<br>1. 次<br> |",
+      "",
+      "<!-- /glossary -->",
+      "",
+    ].join("\n"),
+  };
+  // 実行
+  const references = collectReferences({ index, documents });
+  // 検証
+  const [marker, range, argument] = itemsOf({
+    list: references.glossary,
+    count: 3,
+  });
+  expect(marker.meaning).toBe("HTMLで記載する a | b2 行目の 補足");
+  expect(marker.meaningMarkdown).toBe(
+    "**HTML**で記載する `a | b`\\\n2 行目の 補足",
+  );
+  expect(range.meaning).toBe("- <name> の文");
+  expect(Object.keys(range)).not.toContain("meaningMarkdown");
+  // 検証: 記法を保った意味を描くと、打ち消した記号が文字のまま出る
+  expect(argument.meaningMarkdown).toBeDefined();
+  const html = render({
+    markdown: "引数を指定する。\n",
+    index,
+    docId: "guide",
+    references,
+  });
+  const shown = innerHtml({ html, needle: 'class="mdmark-term-tip-meaning"' });
+  const lines = shown
+    .split(/<br\s*\/?>/)
+    .map((line) => plainText(line).trim().replace(/\s+/g, " "));
+  expect(lines).toEqual(["- <name> は 指定 前", "1. 次"]);
+  expect(shown.match(/<strong>[^<]*<\/strong>/g)).toEqual([
+    "<strong>指定</strong>",
+  ]);
+  expect(shown).not.toContain('role="list"');
+  expect(shown).not.toContain("\\");
 });

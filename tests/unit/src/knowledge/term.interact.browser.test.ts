@@ -507,3 +507,57 @@ test("test_attach_term_tips_when_footnote_open_in_same_cell", async () => {
   expect(sup.classList.contains("is-open")).toBe(true);
   expect(cell.classList.contains("is-tip-open")).toBe(true);
 });
+
+// 移れる先の無い長いツールチップの枠を、開いている間のみフォーカスできるようにする（正常系）
+test("test_attach_term_tips_when_long_text", async () => {
+  // 準備
+  const { attachTermTips } = await loadTerms();
+  const { renderTermTip } = await loadTermTip();
+  const long = "長い説明".repeat(250);
+  const meanings = [long, "短い説明", `${long}[例](https://example.com/)`];
+  const root = createRootFromHtml(
+    meanings
+      .map(
+        (...[meaning, index]) =>
+          `<p>${renderTermTip({ text: `用語${String(index)}`, id: `t${String(index)}`, meaning })}</p>`,
+      )
+      .join(""),
+  );
+  detachers.push(attachTermTips({ root, placement: "bottom" }));
+  const wraps = [...root.querySelectorAll<HTMLElement>(".mdmark-term-wrap")];
+  const partsOf = (wrap: HTMLElement) => {
+    const term = wrap.querySelector<HTMLElement>(".mdmark-term");
+    const frame = wrap.querySelector<HTMLElement>(".mdmark-term-tip-frame");
+    if (!term || !frame) {
+      throw new Error("単語か枠が無い");
+    }
+    return { term, frame };
+  };
+  // 実行・検証: 開いている間の枠
+  for (const [index, wrap] of wraps.entries()) {
+    const { term, frame } = partsOf(wrap);
+    term.focus();
+    expect(frame.getAttribute("tabindex")).toBe(index === 0 ? "0" : null);
+    expect(frame.getAttribute("aria-label")).toBe(
+      index === 0 ? "「用語0」の説明" : null,
+    );
+    press("Escape");
+    expect(frame.hasAttribute("tabindex")).toBe(false);
+    term.blur();
+    wrap.classList.remove("is-dismissed");
+  }
+  // 実行・検証: 枠からの Esc
+  const [first] = wraps;
+  if (!first) {
+    throw new Error("用語が無い");
+  }
+  const { term, frame } = partsOf(first);
+  term.focus();
+  frame.focus();
+  expect(document.activeElement).toBe(frame);
+  press("Escape");
+  expect(document.activeElement).toBe(term);
+  for (const name of ["tabindex", "role", "aria-label"]) {
+    expect(frame.hasAttribute(name)).toBe(false);
+  }
+});

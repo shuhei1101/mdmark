@@ -27,7 +27,7 @@ fields:
   - key: description
     title: 概要
     type: string
-    description: 1 文の概要。ツールチップの関連文書に出す。索引に無ければフロントマターの `description`
+    description: 1 文の概要。ツールチップの関連文書に、索引の用語の意味（`terms[].meaning`）と同じ記法を Markdown として表示する。索引に無ければフロントマターの `description`
     example: 全体の構成と依存の向き
   - key: aliases
     title: 別名

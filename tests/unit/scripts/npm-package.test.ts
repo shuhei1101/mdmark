@@ -7,7 +7,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import type { RunCommand } from "../../../scripts/npm-package.ts";
 
@@ -209,47 +209,140 @@ test("test_pick_release_dist_tag_when_smaller", async () => {
   expect(tag).toBe("previous");
 });
 
-// dist と LICENSE と最小の package.json を配置する（正常系）
+/** 配布物・`LICENSE`・CLI が読み込むファイルと依存の宣言を持つフォルダと、空の書き出し先を作る */
+const createPackageSource = async () => {
+  const root = await makeTempDir();
+  const sourceDir = join(root, "source");
+  const files = {
+    "dist/index.js": "export {};\n",
+    "dist/index.css": ':root{--mdmark-version:"v0.0.2"}\n',
+    "dist/map/part.js": "export {};\n",
+    LICENSE: "MIT License\n",
+    "templates/config.yaml": "version: v0.0.2\n",
+    "content/prompts/mcp/check.yaml": "name: check\n",
+    "docs/guide/変更履歴.mark.md": "# 変更履歴\n",
+    "docs/guide/API.mark.md": "# API\n",
+    "migrations/v0.0.2/steps.yaml": "steps: []\n",
+    "package.json": JSON.stringify({
+      dependencies: { yaml: "2.9.0", esbuild: "0.28.0", lucide: "1.0.0" },
+      scripts: { build: "x" },
+    }),
+  };
+  for (const [path, content] of Object.entries(files)) {
+    await mkdir(dirname(join(sourceDir, path)), { recursive: true });
+    await writeFile(join(sourceDir, path), content);
+  }
+  const outDir = join(root, "out");
+  await mkdir(outDir);
+  return {
+    sourceDir,
+    outDir,
+    options: {
+      distDir: join(sourceDir, "dist"),
+      sourceDir,
+      licensePath: join(sourceDir, "LICENSE"),
+      version: "0.0.2",
+      outDir,
+    },
+  };
+};
+
+/** 書き出した `package.json` を読み込む */
+const readManifest = async (outDir: string): Promise<unknown> =>
+  JSON.parse(await readFile(join(outDir, "package.json"), "utf8"));
+
+// dist と CLI が読み込むファイルと LICENSE を配置し、CLI を起動できる package.json を書き出す（正常系）
 test("test_write_publish_package", async () => {
   // 準備
   const { writePublishPackage } = await loadPackage();
-  const root = await makeTempDir();
-  const distDir = join(root, "dist");
-  await mkdir(join(distDir, "map"), { recursive: true });
-  await writeFile(join(distDir, "index.js"), "export {};\n");
-  await writeFile(
-    join(distDir, "index.css"),
-    ':root{--mdmark-version:"v0.0.2"}\n',
-  );
-  await writeFile(join(distDir, "map", "part.js"), "export {};\n");
-  const licensePath = join(root, "LICENSE");
-  await writeFile(licensePath, "MIT License\n");
-  const outDir = join(root, "out");
-  await mkdir(outDir);
+  const { outDir, options } = await createPackageSource();
   // 実行
-  writePublishPackage({ distDir, licensePath, version: "0.0.2", outDir });
+  const result = writePublishPackage(options);
   // 検証
-  expect(await listFiles(outDir)).toEqual([
-    "LICENSE",
-    join("dist", "index.css"),
-    join("dist", "index.js"),
-    join("dist", "map", "part.js"),
-    "package.json",
-  ]);
-  const manifest: unknown = JSON.parse(
-    await readFile(join(outDir, "package.json"), "utf8"),
+  expect(result).toEqual({ cli: true, missing: [] });
+  expect(await listFiles(outDir)).toEqual(
+    [
+      "LICENSE",
+      "content/prompts/mcp/check.yaml",
+      "dist/index.css",
+      "dist/index.js",
+      "dist/map/part.js",
+      "docs/guide/変更履歴.mark.md",
+      "migrations/v0.0.2/steps.yaml",
+      "package.json",
+      "templates/config.yaml",
+    ].sort(),
   );
+  const manifest = await readManifest(outDir);
   expect(manifest).toMatchObject({
     name: "@shuhei_nishikawa/mdmark",
     publishConfig: { access: "public" },
     version: "0.0.2",
     license: "MIT",
-    files: ["dist", "LICENSE"],
+    type: "module",
+    bin: { mdmark: "dist/cli.js" },
+    files: [
+      "dist",
+      "LICENSE",
+      "templates",
+      "content/prompts",
+      "docs/guide/変更履歴.mark.md",
+      "migrations",
+    ],
   });
   expect(manifest).toHaveProperty("repository");
-  expect(manifest).not.toHaveProperty("dependencies");
-  expect(manifest).not.toHaveProperty("bin");
+  expect(manifest).toHaveProperty("dependencies", {
+    yaml: "2.9.0",
+    esbuild: "0.28.0",
+  });
   expect(manifest).not.toHaveProperty("scripts");
+});
+
+// CLI の起動に要るものが無い場合は、dist と LICENSE のみのパッケージにする（正常系）
+test("test_write_publish_package_when_runtime_missing", async () => {
+  // 準備
+  const { writePublishPackage } = await loadPackage();
+  const cases: Array<{
+    remove: (sourceDir: string) => Promise<void>;
+    missing: string[];
+  }> = [
+    {
+      remove: (dir) => rm(join(dir, "content"), { recursive: true }),
+      missing: ["content/prompts"],
+    },
+    {
+      remove: (dir) =>
+        writeFile(
+          join(dir, "package.json"),
+          JSON.stringify({ dependencies: { esbuild: "0.28.0" } }),
+        ),
+      missing: ["dependencies.yaml"],
+    },
+    {
+      remove: (dir) => rm(join(dir, "package.json")),
+      missing: ["dependencies.yaml", "dependencies.esbuild"],
+    },
+  ];
+  for (const { remove, missing } of cases) {
+    const { sourceDir, outDir, options } = await createPackageSource();
+    await remove(sourceDir);
+    // 実行
+    const result = writePublishPackage(options);
+    // 検証
+    expect(result).toEqual({ cli: false, missing });
+    expect(await listFiles(outDir)).toEqual([
+      "LICENSE",
+      "dist/index.css",
+      "dist/index.js",
+      "dist/map/part.js",
+      "package.json",
+    ]);
+    const manifest = await readManifest(outDir);
+    expect(manifest).toHaveProperty("files", ["dist", "LICENSE"]);
+    for (const key of ["type", "bin", "dependencies"]) {
+      expect(manifest).not.toHaveProperty(key);
+    }
+  }
 });
 
 /** `npm publish` の結果を返却するコマンドの代役を作る */

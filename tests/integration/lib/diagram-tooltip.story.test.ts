@@ -238,3 +238,42 @@ test("test_wire_label_with_annotation", async () => {
   );
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
+
+// リンクを持つ意味の用語は role="group" のツールチップを開き、次の Tab で中のリンクへ移る（TermMarkdown）
+test("test_term_markdown", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-diagramtooltip--term-markdown",
+    viewport: { width: 1200, height: 600 },
+  });
+  // 検証
+  const tip = page.locator('.mdmark-diagram-tip[role="group"]:not([hidden])');
+  await tip.waitFor();
+  await expect(tip.getAttribute("aria-label")).resolves.toBe("「補足」の用語");
+  await expect(tip.locator("strong").innerText()).resolves.toBe("JSON");
+  const term = page.locator(".mdmark-term[tabindex]");
+  await expect(term.getAttribute("aria-details")).resolves.toBe(
+    await tip.getAttribute("id"),
+  );
+  await term.focus();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.evaluate(() => document.activeElement?.getAttribute("href")),
+  ).resolves.toBe("https://example.com/");
+  await expect(tip.isVisible()).resolves.toBe(true);
+});
+
+// 説明の末尾の「{用語}：{意味}」の行に太字を出し、リンクを文字のみにする（HintWithTermMarkdown）
+test("test_hint_with_term_markdown", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-diagramtooltip--hint-with-term-markdown",
+    viewport: { width: 1200, height: 600 },
+  });
+  // 検証
+  const line = page.locator('[role="tooltip"]:not([hidden]) .map-tip-term');
+  await line.waitFor();
+  await expect(line.innerText()).resolves.toBe("補足：JSON の値。例");
+  await expect(line.locator("strong").innerText()).resolves.toBe("JSON");
+  await expect(line.locator("a, [tabindex]").count()).resolves.toBe(0);
+});

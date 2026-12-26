@@ -525,6 +525,126 @@ scenarios:
       - 本文を差し替えた後も、`focus` のグループの中に入らず、全体の図が描かれている
       - 差し替えた後に `focus` のグループの中へ入る操作をすると、そのグループの中に入った図と戻るボタンが出る
     test: test_normal_when_updated_after_leaving_initial_focus
+  - name: 正常シナリオ（線がグループのタイトルの行を通る）
+    setup:
+      - name: 図を描いたページ
+        description: 線がグループの 1 行のタイトルの行を通る map の図を、種類と向きごとに 1 つずつ描いたページ。画面幅は 1600px と 390px
+        notes: '図のソースは、このシナリオの補足『図のソース』のとおり。どの図も、修正前の配布物で線がボタンに重なることを確認済み。`flowchart` の `LR` は、補足の `notes` の `inner` に説明を記載する'
+      - name: タイトルの長さの違うグループ
+        description: 1 文字のタイトルのグループと、グループの幅に 1 行で収まるが、右にグループを動かす範囲が残らない長さのタイトルのグループを持つ `flowchart` を描いたページ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant D as map の図
+        U->>D: 線が重なる位置で、グループの開閉のボタンを押す
+        D-->>U: グループを 1 つのノードに閉じる
+        U->>D: 開くボタンを押す
+        D-->>U: グループを開き、元の配置に戻す
+        U->>D: 線が重なる位置で、グループのタイトルを押す
+        D-->>U: グループの中だけを再配置する
+        U->>D: 戻るボタンを押す
+        D-->>U: 全体の図に戻す
+        U->>D: タイトルの行の外で線を押す
+        D-->>U: 線を選んで強調する
+      ```
+
+      <!-- /map -->
+    expected:
+      - どの図のどの画面幅でも、開閉のボタンとタイトルのボタンの、丸い角の外側を除く全ての位置でポインターを受けるのがそのボタンで、線ではない
+      - 説明を持つグループの説明のマーカーも、全ての位置でポインターを受ける
+      - 線が重なる位置で開閉のボタンを押すとグループが閉じ、タイトルを押すと中へ入る。どちらの操作でも線は選ばれない
+      - 1 文字のタイトルのボタンの幅と高さが 24px 以上
+      - 右にグループを動かす範囲が残らない長さのタイトルは 2 行に折り返して全文が出て、右にグループを動かす範囲が残り、ドラッグでグループが動く
+      - どの図も、axe の `target-size` の検出が 0 件。グループの中へ入った図でも 0 件
+      - タイトルの行の外で線を押すと、線と両端のノードのほかが薄くなる
+    test: test_normal_when_wire_crosses_title
+    notes:
+      図のソース: |-
+        `flowchart` は次のソースを使用し、1 行目の向きを `LR`・`RL`・`TB`・`BT` に変える。
+
+        ```text
+        flowchart LR
+          start[受付] --> check[検査]
+          start --> reject[差し戻し]
+          start --> urgent[至急]
+          subgraph inner[内側]
+            store[(保存)] --> done[完了]
+            done --> store
+          end
+          check --> store
+          urgent --> done
+          done --> notice[通知先]
+        ```
+
+        入れ子のグループは、同じソースの `subgraph inner[内側]` 〜 `end` を `subgraph outer[外側]` 〜 `end` で囲み、`LR` と `TB` で描く。
+        `LR` では線が `outer` の開閉のボタンに、`TB` では `inner` の 2 つのボタンに重なる。
+
+        ```text
+        stateDiagram-v2
+          direction LR
+          start --> check
+          start --> reject
+          start --> urgent
+          state inner {
+            store --> done
+            done --> store
+          }
+          check --> store
+          urgent --> done
+          done --> notice
+        ```
+
+        ```text
+        classDiagram
+          Start --> Check
+          Start --> Reject
+          Start --> Urgent
+          namespace inner {
+            class Store
+            class Done
+          }
+          Store --> Done
+          Check --> Store
+          Urgent --> Done
+          Done --> Notice
+        ```
+
+        ```text
+        erDiagram
+          START ||--o{ CHECK : a
+          START ||--o{ REJECT : b
+          START ||--o{ URGENT : c
+          subgraph inner [内側]
+            STORE
+            DONE
+          end
+          STORE ||--o{ DONE : d
+          CHECK ||--o{ STORE : e
+          URGENT ||--o{ DONE : f
+          DONE ||--o{ NOTICE : g
+        ```
+      修正前の計測: |-
+        修正前の配布物の Chromium と WebKit で、画面幅 1600px と 390px のどちらも、次の割合になる。
+        値は、ボタンの中でポインターを受ける面積の割合（Chromium）。
+
+        <!-- table: {"kind": "data"} -->
+
+        | 図 | 開閉のボタン | タイトルのボタン |
+        | --- | --- | --- |
+        | `flowchart` の `LR`・`RL` | 62% | 62% |
+        | `flowchart` の `TB`・`BT` | 45% | 45% |
+        | 入れ子の `LR` の `outer` | 45% | 99% |
+        | 入れ子の `TB` の `inner` | 45% | 45% |
+        | `stateDiagram-v2` | 62% | 62% |
+        | `classDiagram` | 70% | 100% |
+        | `erDiagram` | 46% | 67% |
+
+        <!-- /table -->
 tags:
   - name: topic:map
     main: true
@@ -532,3 +652,5 @@ tags:
   - name: action:開閉
   - name: topic:er図
   - name: topic:状態
+  - name: topic:ボタン
+  - name: topic:アクセシビリティ

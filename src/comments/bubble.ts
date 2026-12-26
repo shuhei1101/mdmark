@@ -1,6 +1,7 @@
 import {
   type CommentFormState,
   type CommentRemoveState,
+  type DrawCommentBody,
   renderCommentItem,
 } from "./comment.part.ts";
 import type { MdmarkComment, MdmarkCommentStore } from "./spec.ts";
@@ -46,6 +47,8 @@ export type CommentActions = {
 /** 開いた吹き出しのコメントごとの「編集」「削除」に、入力欄・削除の確認と `store.update`・`store.remove` の呼び出しを付け、開いている入力欄か削除の確認を扱う関数を返却する */
 export const attachCommentActions = ({
   bubble,
+  comments,
+  drawBody,
   store,
   docId,
   isActive,
@@ -57,6 +60,10 @@ export const attachCommentActions = ({
 }: {
   /** `renderCommentBubble` で開いた吹き出し */
   bubble: HTMLElement;
+  /** 吹き出しに出したコメント */
+  comments: MdmarkComment[];
+  /** 本文を描く関数 */
+  drawBody: DrawCommentBody;
   /** 読み込みと保存の関数 */
   store: MdmarkCommentStore;
   /** 対象の ID */
@@ -74,6 +81,8 @@ export const attachCommentActions = ({
   /** 修正・削除の関数の戻り値を待たずに編集欄・削除の確認を閉じ、本文の表示を変えないか（既定 `false`） */
   closeOnEvent?: boolean;
 }): CommentActions => {
+  // 描いた要素の文字からは Markdown の記号が失われるため、入力した文字のままの本文をコメントの `id` ごとに保持する
+  let bodies = new Map(comments.map(({ id, body }) => [id, body]));
   /** 修正の関数の戻り値を待ち、修正できたら本文の表示に戻し、できなければ編集欄に失敗を出す */
   const waitEdit = async ({
     current,
@@ -124,6 +133,7 @@ export const attachCommentActions = ({
       removeItem(current.id);
       return;
     }
+    bodies.set(current.id, body);
     onUpdated({ id: current.id, body });
     redraw({ id: current.id, props: { body } })
       ?.querySelector<HTMLElement>('[data-action="edit"]')
@@ -199,7 +209,7 @@ export const attachCommentActions = ({
       return undefined;
     }
     const next = elementFrom(
-      renderCommentItem({ id, canEdit, canRemove, ...props }),
+      renderCommentItem({ id, drawBody, canEdit, canRemove, ...props }),
     );
     item.replaceWith(next);
     return next;
@@ -246,8 +256,7 @@ export const attachCommentActions = ({
   /** そのコメントを入力欄に替える */
   const openEdit = (id: string): void => {
     if (!canLeave()) return;
-    const body =
-      itemOf(id)?.querySelector(".mdmark-comment-body")?.textContent ?? "";
+    const body = bodies.get(id) ?? "";
     close();
     fieldCounter += 1;
     open = {
@@ -384,8 +393,7 @@ export const attachCommentActions = ({
   /** そのコメントの下に削除の確認を出す */
   const openConfirm = (id: string): void => {
     if (!canLeave()) return;
-    const body =
-      itemOf(id)?.querySelector(".mdmark-comment-body")?.textContent ?? "";
+    const body = bodies.get(id) ?? "";
     close();
     open = {
       kind: "confirm",
@@ -450,22 +458,25 @@ export const attachCommentActions = ({
 
   // ─── 再読み込み ───
   /** 開いているコメントの `li` を残して、ほかの `li` を読み込んだコメントに描き直す */
-  const sync = (comments: MdmarkComment[]): void => {
+  const sync = (loaded: MdmarkComment[]): void => {
     const list = bubble.querySelector(".mdmark-comment-list");
     if (!list) return;
+    bodies = new Map(loaded.map(({ id, body }) => [id, body]));
     const kept = open ? itemOf(open.id) : null;
-    const at = comments.findIndex(({ id }) => id === open?.id);
+    const at = loaded.findIndex(({ id }) => id === open?.id);
     if (open) {
       open.missing = at < 0;
-      open.body = comments[at]?.body ?? open.body;
+      open.body = loaded[at]?.body ?? open.body;
     }
     // 無くなったコメントは、今の並びの位置に残す
     const position =
       at < 0 ? (kept ? [...list.children].indexOf(kept) : 0) : at;
-    const others = comments.map((...[{ id, body }, index]) =>
+    const others = loaded.map((...[{ id, body }, index]) =>
       index === at
         ? undefined
-        : elementFrom(renderCommentItem({ id, body, canEdit, canRemove })),
+        : elementFrom(
+            renderCommentItem({ id, body, drawBody, canEdit, canRemove }),
+          ),
     );
     for (const item of [...list.children]) if (item !== kept) item.remove();
     // 編集中の `li` を動かすと入力とフォーカスが失われるため、前後に入れる

@@ -95,3 +95,19 @@ export const WireLabelWithAnnotation: Story = {
     open: true,
   },
 };
+
+export const TermMarkdown: Story = {
+  name: "TermMarkdown",
+  parameters: { server: { id: "diagram-tooltip" } },
+  args: {
+    termMarkdown: "term",
+  },
+};
+
+export const HintWithTermMarkdown: Story = {
+  name: "HintWithTermMarkdown",
+  parameters: { server: { id: "diagram-tooltip" } },
+  args: {
+    termMarkdown: "hint",
+  },
+};

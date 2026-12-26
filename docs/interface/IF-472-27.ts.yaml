@@ -243,6 +243,44 @@ flows:
       - 2 つ目の要素では 2 件ともマーカーを持たず、見つからないコメントの一覧に出る
       - どちらの `el` も文字は変わらない
     test: test_normal_when_match_ignored
+  - name: 正常系（Markdown のコメントの本文）
+    summary: 吹き出しと、箇所が見つからないコメントの一覧に、`mount` のコメントと同じ Markdown の表示で本文を出す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。同じ段落を `mount` で描く要素も 1 つ持つ
+      - name: コメントの読み込みと保存の関数
+        description: '`load` が、`導入の手順` に付いたコメントと、要素に無い文字 `古い手順` に付いたコメントを返却する。`mountComments` と `mount` の両方に指定する'
+        notes: 本文はどちらも `**3 つ**にする <b>x</b>\n\n- [例](https://example.com/)`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant S as 読み込みと保存の関数
+        P->>M: mountComments({ el, store, docId })
+        M->>S: load({ docId })
+        S-->>M: コメント 2 件
+        M->>P: マーカーと、箇所が見つからないコメントの一覧
+        P->>M: マーカーを押す
+        M->>P: Markdown の本文の吹き出し
+        P->>M: destroy()
+      ```
+
+      <!-- /map -->
+    expected:
+      - 吹き出しと一覧の本文に、太字の `3 つ` と、`例` のリンクを持つ箇条書きがあり、`<b>x</b>` が文字のまま出る
+      - 吹き出しと一覧の本文の要素の HTML が、`mount` で描いた文書の同じコメントと同じ
+      - '`destroy` の後、吹き出しと一覧が無い'
+    test: test_normal_when_comment_markdown_body
+    refs:
+      - to: SC-472-81
+        item: scenarios[正常シナリオ（Markdown のコメントを読む）]
+        type: references
+        when: フロー「正常系（Markdown のコメントの本文）」を変えるときに、シナリオ『部品をJavaScriptから使用する』の「正常シナリオ（Markdown のコメントを読む）」の手順と期待値に一致するかを確認する。
 lead: 利用側のページが、自分で記載した要素とコメントの読み込みと保存の関数を指定し、要素の中の選んだ箇所にコメントを付けられるようにする。文書のコメントと同じ外観と操作になる。
 idempotent: false
 side_effects: '`store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーの要素で包む（`el` の文字は変えない）。`document` の `selectionchange` を受け取り、コメントのボタンを選んだ文字のブロックの直後（表のセルのときはセルを含む表の直後）に、入力欄・吹き出しを `document.body` に配置する。保存で `store.save`、`store` が持つときは吹き出しの修正で `store.update`・削除で `store.remove` を呼ぶ'
@@ -302,7 +340,7 @@ exceptions:
     notes: '`el` を書き換えず、`load` を呼ばずに、Promise を元のエラーで reject する'
 constraints:
   - item: コメントの操作
-    constraint: インターフェース定義『文書を描く』の制約の「コメントの操作」「コメントの箇所」「コメントの修正と削除」と同じ要素と操作にする。範囲は `el` の中
+    constraint: インターフェース定義『文書を描く』の制約の「コメントの操作」「コメントの箇所」「コメントの修正と削除」と同じ要素と操作にする。範囲は `el` の中。本文は `mount` のコメントと同じ Markdown の表示にする。`resolveIdLink` を受け取らないため、本文の `id:` のリンク先は許可しないリンク先として扱う
     notes: docs/interface/IF-472-35.ts
   - item: 部品のモジュールの読み込み
     constraint: コメントの部品のモジュールは、初めて `mountComments` を呼んだときか、`mount` でコメントの機能がオンになったときに 1 回だけ読み込む
@@ -316,3 +354,4 @@ tags:
   - name: topic:コメント
     main: true
   - name: topic:api
+  - name: topic:markdown

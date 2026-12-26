@@ -178,7 +178,7 @@ functions:
       - name: params.options.lookup
         type: TermLookup
         required: false
-        description: ノードの名前の中の用語の意味を参照する関数。省くと単語だけを出す
+        description: ノードの名前の中の用語の意味の HTML を参照する関数。省くと単語だけを出す
       - name: params.options.annotations
         type: '{ items: Record<string, Array<{ number: number; html: string }>>; ownerPrefix: string }'
         required: false
@@ -258,9 +258,9 @@ functions:
     summary: 部品設計『図のツールチップ』の中身。`role="tooltip"` と `hidden` を持つ
     args:
       - name: tip
-        type: '{ id: string; kind: "wire" | "hint" | "item" | "merged"; label: string; value?: string; tip?: string; unlabeled?: boolean; hint?: string; annotations?: Array<{ number: number; html: string }> }'
+        type: '{ id: string; kind: "wire" | "hint" | "item" | "merged" | "term"; label: string; value?: string; tip?: string; unlabeled?: boolean; hint?: string; meaning?: string; annotations?: Array<{ number: number; html: string }> }'
         required: true
-        description: 部品設計の引数。`item` は見出しに `label`、本文に `value` を出す。`unlabeled` が `true` の `wire` は、`tip` が無くても見出しに `label` を出し、`tip` が無ければ本文の要素を作らない。`annotations` があれば、どの `kind` でも末尾に注記ごとの `span.mdmark-term-tip-section`（見出し `span.mdmark-term-tip-heading.mdmark-note-tip-heading` の `注記 {number}` と本文。`html` は描いた HTML なのでエスケープしない）を追加する
+        description: 部品設計の引数。`term` は、見出し `用語` と、描いた意味の HTML（`meaning`。エスケープしない）を出す。`label` は用語の単語で、`meaning` が `hasValueFocusTarget` を満たす場合は、`role="group"`・`aria-label`（`「{label}」の用語`）にする。`item` は見出しに `label`、本文に `value` を出す。`unlabeled` が `true` の `wire` は、`tip` が無くても見出しに `label` を出し、`tip` が無ければ本文の要素を作らない。`annotations` があれば、どの `kind` でも末尾に注記ごとの `span.mdmark-term-tip-section`（見出し `span.mdmark-term-tip-heading.mdmark-note-tip-heading` の `注記 {number}` と本文。`html` は描いた HTML なのでエスケープしない）を追加する
     returns:
       type: string
       description: ツールチップの HTML
@@ -298,6 +298,33 @@ functions:
     description: 見出し（`label`）の改行の文字は、`toSingleLineLabel` で空白にする
     callees:
       - MOD-1037-1#functions[toSingleLineLabel]
+      - MOD-1127-2#functions[hasValueFocusTarget]
+  - name: renderText
+    title: 名前の中の用語に下線を付ける
+    container: src/diagram/diagram.part.ts
+    kind: 関数
+    scope: public
+    summary: '文字の中の `{{単語}}` を、意味を持つ用語なら `span.mdmark-term` と `kind: term` のツールチップにし、ほかは単語のみにして、エスケープした HTML を返却する'
+    description: 用語は `tabindex="0"` と、ツールチップを指す属性を持つ。属性は、意味が `hasValueFocusTarget` を満たせば `aria-details`、満たさなければ `aria-describedby` にする
+    args:
+      - name: options
+        type: '{ text: string; context: { tips: TipList; lookup: TermLookup | undefined; found: { terms: boolean } } }'
+        required: true
+        description: 文字と、ツールチップの入れ物・用語から意味の HTML を参照する関数・用語があったかの記録
+    returns:
+      type: string
+      description: 下線を付けた HTML
+    side_effects: '`tips` にツールチップを加え、用語があれば `found.terms` を `true` にする'
+    callees:
+      - '#functions[renderDiagramTip]'
+      - MOD-1127-2#functions[hasValueFocusTarget]
+    unit_tests:
+      - name: test_render_text_when_term_markdown
+        case: 正常
+        summary: 意味の HTML をそのまま出し、リンクの有無で役割を変える
+        condition: 意味が `<span class="mdmark-value"><strong>JSON</strong></span>` の用語と、`a` を含む意味の用語
+        mock: なし
+        expected: どちらも意味の要素がエスケープされずに入る。1 つ目は `role="tooltip"` と `aria-describedby`、2 つ目は `role="group"`・`aria-label="「{単語}」の用語"` と `aria-details`
 lead: '図の表示ブロック・構成図のノードと線・グラフ・図のツールチップ・凡例の描画を受け持ち、図の部品の描き方を変えるときに参照する。'
 tags:
   - name: topic:図

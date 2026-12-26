@@ -2491,6 +2491,46 @@ files:
     visibility: internal
     description: '編集できるセルのフォーカスの輪郭の規則を持ち、行を押せない表のモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:テーブル, topic:フォーカス]
+  - path: components/comment-markdown/index.html
+    visibility: internal
+    description: '部品『コメントの吹き出し』『箇所が見つからないコメントの一覧』のモック: 本文を Markdown で描いた表示を状態ごとに並べ、コメントの本文の外観を変える際に参照する。'
+    tags: [topic:モック, topic:コメント, topic:markdown]
+  - path: components/term-tooltip-markdown/index.html
+    visibility: internal
+    description: '部品『用語のツールチップ』のモック: 意味と説明を Markdown で描いた表示を区分ごとに並べ、ツールチップの本文の外観を変える際に参照する。'
+    tags: [topic:モック, topic:用語, topic:ツールチップ, topic:markdown]
+  - path: components/map-title-wire/index.html
+    visibility: internal
+    description: '部品『mapの構成図』のモック: 線が通る 1 行のグループのタイトルで、線を隠す案と見せる案を図の種類ごとに並べ、タイトルと線の重なりの表示を決める際に参照する。'
+    tags: [topic:モック, topic:図]
+  - path: refs/1127/index.md
+    visibility: internal
+    description: 'コメント・用語のツールチップ・グループのタイトルのモックへのリンクを並べ、3 つの部品のモックを開く際に参照する。'
+    tags: [topic:モック, topic:コメント, topic:用語, topic:図]
+  - path: refs/1127/assets/scene.js
+    visibility: internal
+    description: '表示・データの量・配色を URL から読み取り、値を Markdown で描く関数を持ち、3 つのモックの場面の切り替えを変える際に参照する。'
+    tags: [topic:モック, topic:markdown]
+  - path: refs/1127/assets/markdown-value.css
+    visibility: internal
+    description: 'コメントの本文と用語の説明に適用する Markdown のブロックの規則を持ち、2 つのモックの外観を変える際に参照する。'
+    tags: [topic:モック, topic:markdown, tool:css]
+  - path: refs/1127/assets/comment-markdown.js
+    visibility: internal
+    description: 'コメントの吹き出しと一覧の HTML を状態ごとに作成し、コメントのモックの見本を変える際に参照する。'
+    tags: [topic:モック, topic:コメント]
+  - path: refs/1127/assets/term-tooltip-markdown.js
+    visibility: internal
+    description: '用語のツールチップの HTML を区分ごとに作成し、ツールチップのモックの見本を変える際に参照する。'
+    tags: [topic:モック, topic:用語, topic:ツールチップ]
+  - path: refs/1127/assets/map-title-wire.js
+    visibility: internal
+    description: '配布物の mount で線がタイトルを通る図を種類ごとに描き、グループのタイトルのモックの見本を変える際に参照する。'
+    tags: [topic:モック, topic:図]
+  - path: refs/1127/assets/map-title-wire.css
+    visibility: internal
+    description: 'グループのタイトルの重なり順・幅・背景を案ごとに持ち、グループのタイトルのモックの外観を変える際に参照する。'
+    tags: [topic:モック, topic:図, tool:css]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

@@ -38,7 +38,7 @@ fields:
     title: コメントの本文
     type: string
     required: true
-    description: 利用者が記載した本文。文字のまま出し、HTML として解釈しない
+    description: 利用者が記載した本文。入力した文字のまま持ち、編集欄にも同じ文字を入れる。表示では、索引の用語の意味（`terms[].meaning`）と同じ記法を Markdown として表示する。改行は保ち、記載した HTML は文字のまま出す
     example: 手順の数を 3 にする
   - key: editable
     title: 編集できる

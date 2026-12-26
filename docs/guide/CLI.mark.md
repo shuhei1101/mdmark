@@ -7,6 +7,8 @@
 どのコマンドも `npx github:shuhei1101/mdmark#v{バージョン} {コマンド}` で呼ぶ。
 `{バージョン}` は使用するバージョンの `{MAJOR}.{MINOR}.{PATCH}`。
 develop の最新を使用するときは、`v{バージョン}` の代わりに `develop` を指定する（`npx github:shuhei1101/mdmark#develop {コマンド}`）。
+npm のパッケージを取得してある場合は、`npx --no -- mdmark {コマンド}` でも呼べる（[`npm install` で取得する](./導入/配布物を読み込む.md#npm-install-で取得する)）。
+CLI を含まないバージョンの npm のパッケージでは起動しないため、`npx github:shuhei1101/mdmark#v{バージョン}` で呼ぶ。
 `npx github:shuhei1101/mdmark#{参照} --version` は、呼んだ CLI に埋めたバージョンを出す（develop のビルドは `v{MAJOR}.{MINOR}.{PATCH}+develop.{短縮 SHA}`）。
 Node 24 以降で動く。
 `export`・`export-markdown`・`build`・`check` は、端末の設定と、`--config` で指した設定ファイルか今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねて読み込む（[設定を重ねて読み込む仕組み](./コアコンセプト/設定を重ねて読み込む仕組み.mark.md)）。
@@ -645,7 +647,7 @@ include のマーカーの取り込み先が無い警告（ファイル・見出
 Mermaid の読み取れない行・閉じの無いブロック・範囲の中の mermaid のブロックと補足の数の誤り・描けない図の種類は `map_invalid`、補足が指す Mermaid に無いノード・線・グループの ID（軸と格子の配置の図は、どの項目の ID・表示する文字・commit の記載順の `c{番号}`・section の名前・ブランチ名にも一致しないキー）と、マインドマップと Git グラフを除く軸と格子の配置の図で、図のどの項目にも一致しないマーカーの引数の `focus`（内容に、名前を修正するか `focus` を削除する修正の方法）は `map_unknown_ref`、マインドマップと軸と格子の配置の図で ID を持たない 2 つ以上の項目が同じ文字を持つか 2 つ以上の section が同じ名前を持ち、補足のキーと印の `focus` がその文字・名前のものは `map_ambiguous_ref`（内容に、その項目に ID を記載して ID で指すか、section の名前を分ける修正の方法）、補足の `notes.{ID}.annotations` が指す定義の無い注記の ID は `annotation_undefined`、補足の知らないキーと印の JSON のオブジェクトの知らないキーは `map_unknown_key`、印の廃止したキー `play`・`interval` は `map_retired_key`（内容に廃止したキーと `mdmark upgrade` で削除できる旨）、補足のスキーマに合わない値・シーケンス図とマインドマップと軸と格子の配置の図の補足の `changes`（内容に使用できる図の種類）・ER 図の列とクラス図のメンバーを指す `changes` のキー・マインドマップと軸と格子の配置の図に適用しない `layout` のキー（`color`・`collapsed` のほか）・マインドマップの `walkthroughs` の `enter`（内容に、マインドマップでは中へ入る手順を適用しない旨と手順から `enter` を削除する修正の方法）・Git グラフの `layout` の `collapsed` と `walkthroughs` の `enter` とマーカーの引数の `focus`（内容に、Git グラフでは適用しない旨とその指定を削除する修正の方法。`enter` と `focus` は、一致する項目の有無によらずこの 1 件のみにする）・Git グラフで commit を 1 つも持たないブランチを指す補足のキー（内容に、図に描かれない旨と、commit を記載するかキーを削除する修正の方法）・印の `arrange` の知らない値（内容に選べる値 `tidy`・`radial`）とマインドマップでない図の印の `arrange`（内容に、マインドマップだけに適用する旨とマーカーから削除する修正の方法）・許可しないノードのリンク先・HTML コメントの中にそのまま記載した `--` を含む値（JSON の Unicode エスケープで記載した `--` は含めない）・JSON として読み取れない印の引数・型の合わない印の値は `map_invalid_value`、Mermaid のクラスが設定の `map.kinds` に無いノードは `map_unknown_class`、補足の `layout` の `line` の名前が設定の `map.lines` に無い線は `map_unknown_line`、flowchart の `@{ icon }` と architecture-beta の service・group のアイコンに記載した外部のアイコン集の名前のうち、Lucide のアイコンに対応付けられないものは `map_unknown_icon`（内容に、対応表にある名前を記載する修正方法）にする（設定に `map` が無いときも同じ）。
 ファイルは文書の相対パス、場所は Mermaid の行は文書の行、補足の箇所は補足の中の行を文書の行へ置き換えた行、そのほかは map の開きのマーカーの行の番号（1 から）。
 内容は書き方の警告の項目と同じ文。
-flowchart の `click` と classDiagram の `click`・`link` の `id:` で始まるリンク先は、`resolveIdLink` が利用側にあるためずれにしない。
+flowchart の `click` と classDiagram の `click`・`link` の `id:` で始まるリンク先は、`resolveIdLink` が利用側にあるため、既定（設定の `check.map.idLinks.mode` が `skip`）ではずれにしない。`warn` の場合は、`resolveIdLink` を指定しない `mount` が出す記載の警告と同じ文の `map_invalid_value` のずれにする。`--text`・`--file` の点検にも同じ設定を適用する。
 
 配置は点検しない。
 文書の `<!-- features: {"map": false} -->` の文書は点検しない。
@@ -785,7 +787,7 @@ npx github:shuhei1101/mdmark#v{目標のバージョン} upgrade [--plan] [--yes
 
 #### 点検
 
-全ての手順を適用した後に、`mdmark check` と同じ点検（呼んだ CLI の構造）を実行する。文書の本文の知らないマーカー（`unknown_mark`）と今の書き方のマーカー（`legacy_mark`。書き換えない記載は移行の報告に挙げる）と、移行の報告に挙げた廃止した図の範囲（`retired_diagram`）は点検しない。図の定義の点検（`diagram_invalid`）は実行する。ずれが 0 件のときだけバージョンを書き換える
+全ての手順を適用した後に、`mdmark check` と同じ点検（呼んだ CLI の構造）を実行する。文書の本文の知らないマーカー（`unknown_mark`）と今の書き方のマーカー（`legacy_mark`。書き換えない記載は移行の報告に挙げる）と、移行の報告に挙げた廃止した図の範囲（`retired_diagram`）は点検しない。設定の `check.map.idLinks.mode` は適用せず、`skip` と同じく map の `id:` のリンク先をずれにしない（移行と関係の無いずれで、バージョンを上げられなくなることを防ぐため）。図の定義の点検（`diagram_invalid`）は実行する。ずれが 0 件のときだけバージョンを書き換える
 
 #### 文書のマーカーの移行
 

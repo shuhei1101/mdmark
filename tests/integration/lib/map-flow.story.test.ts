@@ -1573,3 +1573,63 @@ test("test_wire_label_in_tooltip", async () => {
     label: "読み取った記法の結果を配置の計算へ渡す処理",
   });
 });
+
+/** 開いたグループの、タイトルの行の中の要素のうち、内側の点でポインターを受けない要素と、タイトルの大きさと右に残る幅 */
+const titleRowsOf = (page: Page) =>
+  page.locator(".map-group:not(.map-closed-group)").evaluateAll((groups) =>
+    groups.map((group) => {
+      const head = group.querySelector(".map-group-head");
+      const title = group.querySelector(".map-group-title");
+      if (!head || !title) {
+        throw new Error("タイトルの行が無い");
+      }
+      const covered = [...head.children].filter((element) => {
+        const box = element.getBoundingClientRect();
+        // 丸い角の外側を除く
+        const xs = [box.left + 4, box.left + box.width / 2, box.right - 4];
+        const ys = [box.top + 4, box.top + box.height / 2, box.bottom - 4];
+        return xs.some((x) =>
+          ys.some((y) => !element.contains(document.elementFromPoint(x, y))),
+        );
+      });
+      const box = title.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      return {
+        covered: covered.map((element) => element.className),
+        width: box.width,
+        height: box.height,
+        rest: group.getBoundingClientRect().right - box.right,
+        lines: new Set([...range.getClientRects()].map(({ top }) => top)).size,
+      };
+    }),
+  );
+
+// 線が 1 行のタイトルの行を通っても、開閉のボタン・タイトル・説明のマーカーの全体が前面にある（WireCrossesTitle）
+test("test_wire_crosses_title", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "wire-crosses-title" });
+  // 検証
+  await expect(
+    page.locator(".map-group-head .mdmark-diagram-info").count(),
+  ).resolves.toBe(1);
+  const [inner] = itemsOf({ list: await titleRowsOf(page), count: 1 });
+  expect(inner.covered).toEqual([]);
+  expect(inner.lines).toBe(1);
+  await expect(targetSizeViolations(page)).resolves.toEqual([]);
+});
+
+// 1 文字のタイトルを 24px 四方以上にし、動かす範囲が残らない長さのタイトルを 2 行に折り返す（GroupTitleWidths）
+test("test_group_title_widths", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "group-title-widths" });
+  // 検証
+  const rows = itemsOf({ list: await titleRowsOf(page), count: 2 });
+  for (const row of rows) {
+    expect(row.covered).toEqual([]);
+    expect(row.width).toBeGreaterThanOrEqual(24);
+    expect(row.height).toBeGreaterThanOrEqual(24);
+    expect(row.rest).toBeGreaterThanOrEqual(24);
+  }
+  expect(rows.map(({ lines }) => lines)).toEqual([1, 2]);
+});

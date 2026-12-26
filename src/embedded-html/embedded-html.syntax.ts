@@ -15,6 +15,7 @@ import {
 import { renderHintMarkup } from "../diagram/hint.part.ts";
 import { renderParam } from "../diagram/param.part.ts";
 import type { WarningItem } from "../extensions.ts";
+import { descriptionDrawerOf } from "../knowledge/description.ts";
 import { buildDictionary } from "../knowledge/dictionary.ts";
 import { type SeenTerms, termSegments } from "../knowledge/term.syntax.ts";
 import type { Mark } from "../render/marks.ts";
@@ -427,6 +428,7 @@ const termsFilter = (state: StateCore): ((text: string) => string) => {
       seen,
       nextTipId,
       nonce: env.nonce,
+      draw: descriptionDrawerOf(env),
     })
       .map((segment) =>
         segment.kind === "text" ? escapeHtml(segment.content) : segment.html,

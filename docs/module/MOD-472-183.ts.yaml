@@ -283,15 +283,15 @@ functions:
       description: なし
     process: |-
       1. `scope` と中の要素の `id` のうち `{from}-` で始まるものを `{to}-` で始まる値にする
-      2. `aria-describedby`・`aria-labelledby`・`aria-controls`・`for` の値の中の同じ頭の `id` を付け替える
+      2. `aria-describedby`・`aria-details`・`aria-labelledby`・`aria-controls`・`for` の値の中の同じ頭の `id` を付け替える
       3. 線の矢じりと端の記号の参照（`marker-start`・`marker-end`）と塗りの模様の参照（`fill`）の `url(#{from}-…)` を `url(#{to}-…)` にする
     unit_tests:
       - name: test_renumber_ids
         case: 正常
         summary: id と、それを指す属性・矢じりと端の記号の参照を付け替える
-        condition: '`id` が `map-1-head-0`・`map-1-head-0-from-circle` の `marker` と、`marker-start` に `url(#map-1-head-0-from-circle)`・`marker-end` に `url(#map-1-head-0)` を持つ `path`、`aria-describedby` に `map-1-tip-0` を持つ要素を持つ図を、`from` が `map-1`・`to` が `map-1-modal` で付け替える'
+        condition: '`id` が `map-1-head-0`・`map-1-head-0-from-circle` の `marker` と、`marker-start` に `url(#map-1-head-0-from-circle)`・`marker-end` に `url(#map-1-head-0)` を持つ `path`、`aria-describedby` に `map-1-tip-0`・`aria-details` に `map-1-term-tip-1` を持つ要素を持つ図を、`from` が `map-1`・`to` が `map-1-modal` で付け替える'
         mock: なし
-        expected: '`marker` の `id` が `map-1-modal-head-0`・`map-1-modal-head-0-from-circle`、`path` の `marker-start` が `url(#map-1-modal-head-0-from-circle)`・`marker-end` が `url(#map-1-modal-head-0)`、`aria-describedby` が `map-1-modal-tip-0`'
+        expected: '`marker` の `id` が `map-1-modal-head-0`・`map-1-modal-head-0-from-circle`、`path` の `marker-start` が `url(#map-1-modal-head-0-from-circle)`・`marker-end` が `url(#map-1-modal-head-0)`、`aria-describedby` が `map-1-modal-tip-0`、`aria-details` が `map-1-modal-term-tip-1`'
   - name: attachFill
     title: 高さいっぱいの図にする
     kind: 関数

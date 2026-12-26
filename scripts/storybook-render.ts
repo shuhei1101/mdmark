@@ -39,6 +39,7 @@ import {
   renderCommentOrphans,
   renderSelectionActions,
 } from "../src/comments/comment.part.ts";
+import { createCommentBodyDrawer } from "../src/comments/comment-body.ts";
 import {
   type CommentListEntry,
   renderCommentList,
@@ -171,6 +172,7 @@ import {
   statePartInputs,
   stateToFlowchart,
 } from "../src/map/state-diagram.ts";
+import { renderMarkdownValue } from "../src/markdown-value/markdown-value.part.ts";
 import { renderGallery } from "../src/media/gallery.part.ts";
 import { renderGif } from "../src/media/gif.part.ts";
 import { renderImageFigure } from "../src/media/image.part.ts";
@@ -2286,6 +2288,30 @@ const mapStoryListItems = (list: unknown): MapListItem[] => {
   });
 };
 
+/** 線がグループのタイトルの行を通る構成図（シナリオ『図のグループの中へ入る・開閉する』の図のソース） */
+const MAP_FLOW_WIRE_CROSSES_TITLE = `flowchart LR
+  start[受付] --> check[検査]
+  start --> reject[差し戻し]
+  start --> urgent[至急]
+  subgraph inner[内側]
+    store[(保存)] --> done[完了]
+    done --> store
+  end
+  check --> store
+  urgent --> done
+  done --> notice[通知先]
+`;
+
+/** 1 文字のタイトルのグループと、グループを動かす範囲に重なる長さのタイトルのグループ */
+const MAP_FLOW_TITLE_WIDTHS = `flowchart LR
+  subgraph short[短]
+    a[最初の処理]
+  end
+  subgraph long[受付の窓口の各工程]
+    b[次の処理]
+  end
+`;
+
 /** 構成図のストーリーの見本（`changes` があれば計画した変更の見本、無ければ引数 `source` で選ぶ） */
 const mapFlowStorySource = ({
   source,
@@ -2316,6 +2342,8 @@ const mapFlowStorySource = ({
     route: MAP_FLOW_ROUTE,
     headless: MAP_HEADLESS_FLOW,
     "long-title": LONG_TEXT_MAPS.flowchart(LONG_NAME),
+    "wire-crosses-title": MAP_FLOW_WIRE_CROSSES_TITLE,
+    "group-title-widths": MAP_FLOW_TITLE_WIDTHS,
   };
   return sources[String(source)] ?? MAP_FLOW;
 };
@@ -2784,6 +2812,52 @@ const mapFlowStoryData = (args: PartArgs): string => {
     : MAP_DATA;
 };
 
+/** 列名の一部のコメントのマーカーを、並べ替えのボタンの文字に付ける。表の部品は列名を文字のみで描き、マーカーは描いた後にコメントの処理が付けるため */
+const markStoryColumns = ({
+  html,
+  columns,
+}: {
+  html: string;
+  columns: readonly string[];
+}): string =>
+  columns
+    .filter((column) => column.includes("<mark"))
+    .reduce(
+      (...[drawn, column]) =>
+        drawn.replace(
+          `<span class="mdmark-label-text">${column.replace(/<[^>]*>/g, "")}</span>`,
+          `<span class="mdmark-label-text">${column}</span>`,
+        ),
+      html,
+    );
+
+/** 補足を持たない構成図のストーリーの見本（範囲の外の純粋な Mermaid と同じ） */
+const PLAIN_FLOW_SOURCES = [
+  "plain",
+  "styled",
+  "wire-ends",
+  "icons-shapes",
+  "decision",
+  "headless",
+  "long-title",
+  "wire-crosses-title",
+  "group-title-widths",
+];
+
+/** 構成図のストーリーの説明（見本の補足の説明に、引数の説明を重ねる） */
+const mapFlowStoryNotes = ({
+  args,
+  data,
+}: {
+  args: PartArgs;
+  data: ReturnType<typeof parseMapData>["data"];
+}): Record<string, string> => ({
+  ...(PLAIN_FLOW_SOURCES.includes(textArg(args["source"]))
+    ? {}
+    : noteTexts(data.notes)),
+  ...jsonObject({ value: args["notes"], is: recordOf(isString) }),
+});
+
 /** 部品『mapの構成図』の 1 つの図の枠 */
 const mapFlowStory = (args: PartArgs): string => {
   const entered =
@@ -2828,21 +2902,8 @@ const mapFlowStory = (args: PartArgs): string => {
       layout,
       kinds: MAP_CONFIG.kinds,
       lines: mapFlowStoryLines(args),
-      // 範囲の外の純粋な Mermaid は補足を持たない
-      notes: [
-        "plain",
-        "styled",
-        "wire-ends",
-        "icons-shapes",
-        "decision",
-        "headless",
-        "long-title",
-      ].includes(textArg(args["source"]))
-        ? {}
-        : {
-            ...noteTexts(data.notes),
-            ...jsonObject({ value: args["notes"], is: recordOf(isString) }),
-          },
+      notes: mapFlowStoryNotes({ args, data }),
+      terms: jsonObject({ value: args["terms"], is: recordOf(isString) }),
       links: jsonObject({ value: args["links"], is: recordOf(isString) }),
       hints: hintsOf(args["hints"]),
       collapsed,
@@ -3018,6 +3079,23 @@ const routeAfterDrag = (layout: MapLayout): MapLayout["wires"] => {
   }).wires;
 };
 
+/** 用語の意味の Markdown の見本 */
+const MAP_TERM_MARKDOWN = "**JSON** の値。[例](https://example.com/)";
+
+/** Markdown の意味を持つ用語のツールチップのストーリー: 構成図のノードの名前の用語（`term`）か、用語を含む説明のマーカー（`hint`）にフォーカスして開く */
+const termMarkdownTipStory = (target: unknown): string =>
+  mapFlowStory({
+    terms: { 補足: renderMarkdownValue({ markdown: MAP_TERM_MARKDOWN }) },
+    ...(target === "hint" ? { notes: { data: "補足のキーを検査する" } } : {}),
+  }) +
+  storyMarker({
+    args: {},
+    focus:
+      target === "hint"
+        ? "[data-node=data] .mdmark-diagram-info"
+        : ".mdmark-term",
+  });
+
 /** ノードのマーカー・線のラベル・用語のツールチップのストーリー */
 const plainTipStory = ({
   args,
@@ -3044,9 +3122,11 @@ const plainTipStory = ({
     args["term"] === true
       ? renderDiagramTip({
           id: "story-tip",
-          kind: "wire",
-          label: "用語",
-          tip: SAMPLE_TERMS["意思決定モデル"] ?? "",
+          kind: "term",
+          label: "意思決定モデル",
+          meaning: renderMarkdownValue({
+            markdown: SAMPLE_TERMS["意思決定モデル"] ?? "",
+          }),
           open,
         })
       : renderDiagramTip({
@@ -3916,7 +3996,13 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       options.rowClasses !== undefined || options.cellClasses !== undefined
         ? STORY_ROW_CLASS_STYLE
         : "";
-    const html = style + warnings.join("") + renderTable(options);
+    const html =
+      style +
+      warnings.join("") +
+      markStoryColumns({
+        html: renderTable(options),
+        columns: options.columns ?? [],
+      });
     return args["fill"] === true
       ? fillElementHost({
           tag: "mdmark-table",
@@ -3994,6 +4080,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     renderCommentBubble({
       quote: textArg(args["quote"] ?? ""),
       bodies: storyValue({ value: args["bodies"], is: arrayOf(isString) }),
+      drawBody: createCommentBodyDrawer(),
       canEdit: args["canEdit"] === true,
       canRemove: args["canRemove"] === true,
       editIndex:
@@ -4043,6 +4130,13 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         ),
       }),
       id: textArg(args["id"] ?? ""),
+      drawBody: createCommentBodyDrawer(),
+    }),
+  "markdown-value": (args) =>
+    renderMarkdownValue({
+      markdown: textArg(args["markdown"] ?? ""),
+      breaks: optionalFlag(args["breaks"]),
+      interactive: optionalFlag(args["interactive"]),
     }),
   callout: (args) =>
     renderCallout({
@@ -4402,7 +4496,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       open: optionalFlag(args["open"]),
       body: bodyOf({ args, sample: SAMPLE_BODY }),
     });
-    const head = `<td><span class="mdmark-row-head">${toggle}${textArg(args["label"])}</span></td>`;
+    const cell = textArg(args["cell"] ?? args["label"]);
+    const head = `<td><span class="mdmark-row-head">${toggle}<span class="mdmark-label-text">${cell}</span></span></td>`;
     const cells = Array.from({ length: columns - 1 }, () => "<td>値</td>");
     return `<table><tbody><tr>${head}${cells.join("")}</tr>${row}</tbody></table>`;
   },
@@ -4464,6 +4559,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   "diagram-tooltip": (args) => {
     const open = args["open"] === true;
+    if (args["termMarkdown"] !== undefined) {
+      return termMarkdownTipStory(args["termMarkdown"]);
+    }
     if (args["annotations"] !== undefined) {
       return annotatedTipStory({ args, open });
     }
@@ -4667,6 +4765,15 @@ const QUERY_PART_RENDERERS: Record<
   "mermaid-diagram": renderMermaidPart,
 };
 
+/** 問い合わせの引数を、部品の引数に読み込む。Markdown の値は、数や JSON に読み取れる文字でも文字列のままにする */
+const partArgsOf = (params: URLSearchParams): PartArgs =>
+  Object.fromEntries(
+    [...params].map(([key, value]) => [
+      key,
+      key === "markdown" ? value : decodeValue(value),
+    ]),
+  );
+
 /** ストーリーの `server.id` の部品を、問い合わせの引数で描き、描く先の要素（class `mdmark`）で包んで返却する。知らない部品は `undefined` */
 export const renderPart = ({
   component,
@@ -4689,10 +4796,7 @@ export const renderPart = ({
   if (!renderer) {
     return undefined;
   }
-  const args: PartArgs = {};
-  for (const [key, value] of params) {
-    args[key] = decodeValue(value);
-  }
+  const args = partArgsOf(params);
   // `scheme` が `dark` のストーリーは暗い配色で、`frameWidth` を持つストーリーはその幅の要素で包んで描く（描く先の要素の幅を超えない）
   const className =
     args["scheme"] === "dark" ? "mdmark mdmark-theme-dark" : "mdmark";

@@ -205,6 +205,9 @@ test("test_render_part_when_comment_popover", async () => {
   // 準備
   const { renderPart } = await loadRender();
   const { renderCommentBubble } = await loadComment();
+  const { createCommentBodyDrawer } = await import(
+    "../../../src/comments/comment-body.ts"
+  );
   const params = new URLSearchParams({
     quote: "テーマの変数",
     bodies: JSON.stringify(["本文"]),
@@ -213,7 +216,7 @@ test("test_render_part_when_comment_popover", async () => {
   const html = renderPart({ component: "comment-bubble", params });
   // 検証
   expect(html).toBe(
-    `<div class="mdmark"><style>.mdmark-comment-add,.mdmark-comment-popover{position:static;max-width:100%}</style>${renderCommentBubble({ quote: "テーマの変数", bodies: ["本文"] })}</div>`,
+    `<div class="mdmark"><style>.mdmark-comment-add,.mdmark-comment-popover{position:static;max-width:100%}</style>${renderCommentBubble({ quote: "テーマの変数", bodies: ["本文"], drawBody: createCommentBodyDrawer() })}</div>`,
   );
 });
 
@@ -408,4 +411,25 @@ test("test_render_part_when_table_fill", async () => {
     `<div class="mdmark"><mdmark-table data-fill style="height: 320px">${plain ?? ""}</mdmark-table></div>`,
   );
   expect(plain).not.toContain("mdmark-table data-fill");
+});
+
+// Markdown の値を引数どおりに描く（正常系）
+test("test_render_part_when_markdown_value", async () => {
+  // 準備
+  const { renderPart } = await loadRender();
+  const { renderMarkdownValue } = await import(
+    "../../../src/markdown-value/markdown-value.part.ts"
+  );
+  const render = (params: string): string | undefined =>
+    renderPart({
+      component: "markdown-value",
+      params: new URLSearchParams(params),
+    });
+  // 実行・検証
+  expect(render("markdown=**a**&interactive=false")).toBe(
+    `<div class="mdmark">${renderMarkdownValue({ markdown: "**a**", interactive: false })}</div>`,
+  );
+  expect(render("markdown=1")).toBe(
+    `<div class="mdmark">${renderMarkdownValue({ markdown: "1" })}</div>`,
+  );
 });

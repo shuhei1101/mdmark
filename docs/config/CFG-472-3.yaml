@@ -1511,6 +1511,29 @@ settings:
         table:
           column_max_ratio: 0.9
         ```
+  - key: check.map.idLinks.mode
+    title: 'map の id: のリンク先の点検'
+    file: mdmark.config.yaml
+    type: '"skip" | "warn"'
+    required: false
+    default: skip
+    description: '`mdmark check` が、map の範囲の `flowchart` の `click` と `classDiagram` の `link`・`click` に記載した `id:` のリンク先を扱う方法。`skip` はずれにしない。`warn` は、`resolveIdLink` を指定しない `mount` が出す記載の警告と同じ文を `map_invalid_value` のずれにし、ほかのずれと同じく終了コードを 0 以外にする。`resolveIdLink` を指定しない利用側が、リンクにならない `id:` を点検で検出する場合に `warn` にする。`mount`・`render`・`export`・`build` はこのキーを読み込まない'
+    missing: ずれにしない
+    reload: reload
+    allowed: '`skip` か `warn`。ほかの値と、オブジェクトでない `check.map`・`check.map.idLinks` は、`mdmark check` で `schema` のずれにする'
+    refs:
+      - to: IF-472-39
+        type: references
+        when: 設定 `check.map.idLinks.mode` を変えるときに、インターフェース定義『設定と索引を点検する』での扱いに矛盾しないかを確認する。
+    notes:
+      補足: 設定を読み込む全ての点検（`--config`・`--text`・`--file` と `--key`・MCP の `check`）に適用する。`mdmark upgrade` が適用後に実行する点検では、このずれを失敗に数えない。本文の `[名前](id:...)` と、map の範囲の外の mermaid の図は対象にしない。
+      記載例: |-
+        ```yaml
+        check:
+          map:
+            idLinks:
+              mode: warn
+        ```
 refs:
   - to: IF-472-35
     type: references

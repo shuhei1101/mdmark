@@ -347,6 +347,36 @@ scenarios:
       - 罫線を読み取れる文字列では、ずれの行が無く、終了コードが 0
       - 読み取れない行を持つ文字列では、ずれの行が 1 つあり、内容が同じ文字列を描いたときの記載の警告と同じで、読み込めない行の行番号を記載している。終了コードが 0 以外
     test: test_normal_when_tree_lines_without_tree_language
+  - name: '正常シナリオ（map の id: のリンク先を警告にする）'
+    setup:
+      - name: 作業のフォルダ
+        description: 正常シナリオと同じフォルダの `mdmark.config.yaml` に、map の `id:` のリンク先を警告にする設定を記載したもの
+      - name: 'id: のリンク先を持つ Markdown'
+        description: '`click A "id:SC-1"` の行を持つ flowchart の map の範囲 1 つの文字列と、同じ文字列を `items[0].body` のキーに持つ `records.yaml`'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        W->>C: mdmark check（Markdown の文字列）
+        C-->>W: ノード A を指すずれ 1 件・終了コード 0 以外
+        W->>C: mdmark check（records.yaml・items[0].body）
+        C-->>W: ノード A を指すずれ 1 件・終了コード 0 以外
+        W->>W: 設定から指定を削除する
+        W->>C: mdmark check（Markdown の文字列）
+        C-->>W: ずれ 0 件・終了コード 0
+      ```
+
+      <!-- /map -->
+    expected:
+      - 指定がある間は、文字列とキーのどちらの点検も、ノード A を指す `map_invalid_value` のずれが 1 件で、終了コードが 0 以外
+      - 指定を削除した後は、標準出力が `ずれ 0 件` の 1 行で、終了コードが 0
+      - '`records.yaml` が変わっていない'
+    test: test_normal_when_map_id_link_warned
 lead: |-
   文書の作成者が `mdmark check` に Markdown の文字列、またはファイルと YAML のキーを指定し、描いたときの記載の警告と同じ内容をずれの一覧で受け取る。
   YAML のキーの中に Markdown を書き込むツール（dev-docs・MindStella）も、書き込みのたびに同じ点検を呼ぶ。
@@ -376,3 +406,4 @@ tags:
     main: true
   - name: action:点検
   - name: tool:yaml
+  - name: topic:map

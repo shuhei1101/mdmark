@@ -15,7 +15,7 @@ data_models:
         description: 文書の `id` から、その文書を参照している文書の `id` の並び
       - name: glossary
         type: MdmarkGlossaryEntry[]
-        description: 各文書の用語集の表から入れた用語（`term`・`aliases`・`meaning`・`docId`・`avoid`）
+        description: 各文書の用語集の表から入れた用語（`term`・`aliases`・`meaning`・`meaningMarkdown`・`docId`・`avoid`）
       - name: docs
         type: MdmarkIndexDoc[] | undefined
         description: 索引の文書をフロントマターの値で補い、索引に無い文書を加えた並び（どの文書も `title` を持つ）。`collectReferences` は常に入れる。利用側が組み立てた参照の表で無いときは、`renderDocument` は `index` の `docs` を使用する
@@ -33,13 +33,16 @@ data_models:
         description: 別名
       - name: meaning
         type: string
-        description: 意味
+        description: 意味の列の文字（記法を除いたもの）
       - name: docId
         type: string
         description: 表を持つ文書の `id`
       - name: avoid
         type: string[] | undefined
         description: やめた言い方の列を「、」「,」で区切ったもの。やめた言い方の列が無いときは空。`collectReferences`・`readGlossaryRows` は常に入れる。利用側が組み立てた参照の表で無いときは、やめた言い方を持たない用語として扱う
+      - name: meaningMarkdown
+        type: string | undefined
+        description: 意味の列の記法を保った Markdown。`readGlossaryRows` が `meaningMarkdownOf` で作る。保つ記法が無いセルの用語は、このキーを持たない。利用側が組み立てた参照の表で無い場合も同じく、`meaning` を文字のまま出す
   - name: FrontmatterMetadata
     title: フロントマターのメタデータ
     container: src/knowledge/references.ts
@@ -123,6 +126,12 @@ functions:
         condition: 上と同じ索引・文書で `frontmatter` を省く
         mock: なし
         expected: '`backlinks` に `note.md` のキーが無く、`docs` が索引の文書だけ'
+      - name: test_collect_references_when_meaning_markup
+        case: 正常
+        summary: 文字のみの意味を変えず、記法を保った意味を別のキーに入れる
+        condition: インターフェース定義『参照の表を作る』の「正常系（意味の列に記法を持つ用語集の表）」の索引と文書
+        mock: なし
+        expected: 同じフローの期待値と等しい
     refs:
       - to: IF-472-31
         type: requires

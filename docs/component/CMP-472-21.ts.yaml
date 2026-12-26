@@ -78,6 +78,16 @@ states:
         value: 'false'
       - name: bodyId
         value: mdmark-section-1
+  - name: InlineMarkup
+    description: 太字・行内のコード・リンク・コメントのマーカーを途中に持つ長い見出し。装飾の無い見出しと同じ位置で折り返し、開閉のマーカーとアンカーの位置も同じ
+    viewport: mobile
+    args:
+      - name: level
+        value: '2'
+      - name: id
+        value: inline
+      - name: title
+        value: とても長い<strong>見出し</strong>で<code>文書</code>の幅を<a href="https://example.com/">超えて</a>折り返すときの<mark class="mdmark-comment-mark">開閉のマーカー</mark>とアンカーの位置を確認する
 lead: h1〜h4 の見出しと、次の同じか上の階層の見出しまでの中身。見出しに ID へのアンカーと、中身を開閉するボタンを付ける。
 args:
   - name: level
@@ -166,13 +176,14 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「1 つの改行と見出しの ID の指定」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<h{level} class="mdmark-heading" id="{id}"><button class="mdmark-section-toggle" type="button" aria-expanded="{open}" aria-controls="section-{id}">{title}</button><a class="mdmark-anchor" href="#{id}" aria-label="「{見出しの文字}」へのリンク"></a></h{level}><div class="mdmark-section-body" id="section-{id}" data-section="{open なら open、そうでなければ closed}">{中身}</div>`。`toggle` が `false` のときは `button` を配置せず見出しの文字をそのまま出す。`headingIds` が `false` の場合は、見出しの `id` と `mdmark-anchor` を出さず、中身の `id` を `data-section-key` にし、`bodyId` があれば中身の `id` と `aria-controls` をその値にする。モックは `docs/mock/components/section/`'
+  HTML: '`<h{level} class="mdmark-heading" id="{id}"><button class="mdmark-section-toggle" type="button" aria-expanded="{open}" aria-controls="section-{id}"><span class="mdmark-label-text">{title}</span></button><a class="mdmark-anchor" href="#{id}" aria-label="「{見出しの文字}」へのリンク"></a></h{level}><div class="mdmark-section-body" id="section-{id}" data-section="{open なら open、そうでなければ closed}">{中身}</div>`。`toggle` が `false` のときは `button` を配置せず見出しの文字をそのまま出す（`mdmark-label-text` も配置しない）。`headingIds` が `false` の場合は、見出しの `id` と `mdmark-anchor` を出さず、中身の `id` を `data-section-key` にし、`bodyId` があれば中身の `id` と `aria-controls` をその値にする。モックは `docs/mock/components/section/`'
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | 引数 `headingIds`（見出しに `id` を付けるか） | 見出しの ID・アンカー・anchor | 引数 `anchor`（アンカーのみを付けない） | 役割が似るが、`anchor` は `id` を残す機能 `anchors` の指定で意味が違うため、別に新規作成する。名前は `mount`・`render` の引数に合わせる |
     | 引数 `bodyId`（中身の `id`） | 中身の ID・section-・aria-controls | 引数 `id` から作る `section-{id}` | 見出しの ID から作る値はページの中で重なるため使用できず、別に新規作成する |
     | 状態 WithoutHeadingId | アンカー・見出し・ストーリー | 状態 Open・Unmounted | `id` とアンカーを持たない状態が無いため、別に新規作成する |
+  見出しの文字の要素: '開閉のボタンは `display: flex` のため、直下の文字と装飾の要素がそれぞれ別の項目になり、文の中で折り返せない。文字を `span.mdmark-label-text` の 1 つの項目にまとめ、`min-width: 0` で枠の幅に合わせて折り返す。項目の間隔（`gap`）は、開閉のマーカーと文字の間のみに適用する'
 tags:
   - name: topic:セクション
     main: true

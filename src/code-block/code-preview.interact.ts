@@ -28,6 +28,7 @@ const ID_REFERENCE_ATTRIBUTES = [
   "aria-controls",
   "aria-labelledby",
   "aria-describedby",
+  "aria-details",
   "for",
 ] as const;
 

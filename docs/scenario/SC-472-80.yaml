@@ -725,6 +725,58 @@ scenarios:
         item: scenarios[正常シナリオ（コメントの箇所へ移る）]
         type: references
         when: シナリオ「正常シナリオ（表の中のコメントの箇所へ移る）」を変えるときに、シナリオ「正常シナリオ（コメントの箇所へ移る）」の期待値に矛盾しないかを確認する。
+  - name: 正常シナリオ（Markdown のコメントを読む・修正する）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、`テーマの変数` に付いた `id` が `c1` のコメントと、本文に無い文字 `古い見出し` に付いた `id` が `c2` のコメントを返却し、`update`・`remove` で受けた引数を記録して配列を書き換える手元の関数
+      - name: Markdown のコメントの本文
+        description: '`c1`・`c2` とも、強調・インラインコード・リンク・箇条書きと、1 つの改行で区切った 2 行の段落と、`script` の要素を持つ本文'
+        notes: '`**重要** \`npm test\` を実行する\n[手順](https://example.com/) を確認する\n\n- 1 件目\n- 2 件目\n\n<script>window.injected = 1</script>`'
+      - name: 段落を持つ Markdown
+        description: 正常シナリオと同じ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant S as 読み込みと保存の関数
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M->>S: コメントを読み込む
+        S-->>M: コメント 2 件
+        M-->>P: マーカーを付けた文書と、箇所が見つからないコメントの一覧
+        U->>P: テーマの変数のマーカーを押す
+        P-->>U: Markdown の表示の本文を持つ吹き出し
+        U->>P: 「編集」を押す
+        P-->>U: 入力した文字のままの本文の入力欄
+        U->>P: 末尾に文字を追加して保存する
+        M->>S: update（c1・記号を含む本文）
+        S-->>M: 保存した
+        M-->>P: 書き換えた本文の Markdown の表示
+        P->>M: reloadComments を呼ぶ
+        U->>P: 「編集」を押し、取り消す
+        P-->>U: Markdown の表示の本文
+        U->>P: 「削除」を押す
+        P-->>U: Markdown の表示の本文と、削除の確認
+      ```
+
+      <!-- /map -->
+    expected:
+      - 吹き出しと、箇所が見つからないコメントの一覧のどちらも、本文に太字の `重要`・コードの `npm test`・`href` が `https://example.com/` のリンク・2 項目の箇条書きがあり、`**` とバッククォートの記号が出ていない
+      - 段落の 2 行目が 1 行目の次の行に出て、2 つの行の間に空行が無い
+      - '`<script>` は文字のまま出て、`window.injected` が無い'
+      - 「編集」を押すと、入力欄の値が、読み込んだ本文と 1 文字も違わない
+      - 保存を押すと、`update` が受けた `body` が入力欄の値と同じで、吹き出しに書き換えた本文の Markdown の表示が出る
+      - '`reloadComments` の後にもう一度「編集」を押すと、入力欄の値が、保存した本文と 1 文字も違わない'
+      - 編集を取り消した後と、削除の確認を出している間も、本文が Markdown の表示のまま
+      - 本文の中のリンクへ Tab でフォーカスが移る
+    test: test_normal_when_markdown_body
 lead: 読者が、描いた文書の本文の文字を選んでコメントを付け、付いた箇所のマーカーからコメントを開く。コメントは利用側が `mount` に指定した読み込みと保存の関数で残る。
 primary_actor: 読者
 stakeholders:
@@ -736,7 +788,7 @@ trigger: 読者が、文書の中の気になった箇所に意見を残した�
 preconditions:
   - ページが `mount` で文書を描き、コメントの読み込みと保存の関数を指定している
   - コメントの機能（`comments`）がオン（既定はオフ）
-success_guarantee: 選んだ文字と前後の文字・コメントの本文が読み込みと保存の関数へ渡り、選んだ箇所にマーカーが付く。本文を再描画した後も、同じ文字の箇所にもう一度マーカーが付く。読み込みと保存の関数が `update`・`remove` を持つときは吹き出しからコメントを修正・削除でき、利用側は `reloadComments` でマーカーを再読み込みし、`focusComment` でコメントの箇所へ移れる。本文の右の余白に、マーカーのある行の高さで余白のマーカーが出て、押すとそのマーカーのコメントへ移る。
+success_guarantee: 選んだ文字と前後の文字・コメントの本文が読み込みと保存の関数へ渡り、選んだ箇所にマーカーが付く。コメントの本文は Markdown の表示で出て、保存と修正の関数には入力した文字のまま渡る。本文を再描画した後も、同じ文字の箇所にもう一度マーカーが付く。読み込みと保存の関数が `update`・`remove` を持つときは吹き出しからコメントを修正・削除でき、利用側は `reloadComments` でマーカーを再読み込みし、`focusComment` でコメントの箇所へ移れる。本文の右の余白に、マーカーのある行の高さで余白のマーカーが出て、押すとそのマーカーのコメントへ移る。
 minimal_guarantee: コメントを保存できないときは、記載したコメントを削除せずに通知し、文書の残りは今のとおり読み込める。
 test_file: tests/e2e/単一ユースケース/選んだ箇所にコメントする.spec.ts
 tags:
@@ -751,3 +803,4 @@ tags:
   - name: topic:マーカー
   - name: topic:テーブル
   - name: topic:フォーカス
+  - name: topic:markdown

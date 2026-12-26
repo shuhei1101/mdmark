@@ -158,9 +158,68 @@ functions:
         condition: '`使い方/guide.md`・`a.mark.md`・`.env`・`README`'
         mock: なし
         expected: '`guide`・`a.mark`・`.env`・`README`'
+  - name: rebaseHref
+    title: 別の文書を基準に記載したリンク先を、描く文書からの値に変換する
+    container: src/knowledge/paths.ts
+    kind: 関数
+    scope: internal
+    summary: '`basePath` のフォルダを基準に記載した相対パスを、`ownPath` の文書からの相対パスにする。`?`・`#` 以降はそのまま付ける'
+    description: 索引のフォルダの外へ出るパス（`../README.md`）も変換する。`resolveLink` は索引の文書を参照するための関数で、索引の外を `undefined` にするため使用しない。符号化は変えない
+    args:
+      - name: params
+        type: '{ href: string; basePath: string | undefined; ownPath: string | undefined }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.href
+        type: string
+        required: true
+        description: 記載したリンク先
+      - name: params.basePath
+        type: string | undefined
+        required: true
+        description: 値を持つ文書の `path`。`undefined` は索引のファイルを基準にする
+      - name: params.ownPath
+        type: string | undefined
+        required: true
+        description: 描く文書の `path`。`undefined` の場合は、索引のファイルからのパスになる
+    returns:
+      type: string
+      description: 描く文書からのリンク先
+    process: |-
+      1. スキームを持つ URL か `/` で始まるパス、または `basePath` と `ownPath` が同じ文書を指す場合は、`href` をそのまま返却する
+      2. `href` を、最初の `?` か `#` の前のパスと、それ以降に分ける
+      3. パスが空の場合、`basePath` があればその文書のパスを使用し、無ければ `href` をそのまま返却する
+      4. パスを `basePath` のフォルダ（無ければ索引のフォルダ）とつなぎ、`.` と `..` を解く。索引のフォルダより上へ出る `..` は先頭に残す
+      5. `relativeHref` の結果に、手順 2 で分けた後半を付けて返却する。パスが `/` で終わる場合は、末尾の `/` を残す
+    callees:
+      - '#functions[relativeHref]'
+    unit_tests:
+      - name: test_rebase_href
+        case: 正常
+        summary: 基準の文書と描く文書のフォルダの違いを補う
+        condition: '`ownPath` が `docs/guide.md` で、`basePath` が `undefined`・`ref/glossary.md`、`href` が `./steps.md?v=1#top`・`../README.md`・`img/`'
+        mock: なし
+        expected: '`undefined` では `../steps.md?v=1#top`・`../../README.md`・`../img/`、`ref/glossary.md` では `../ref/steps.md?v=1#top`・`../README.md`・`../ref/img/`'
+      - name: test_rebase_href_when_hash_only
+        case: 正常
+        summary: '`#` のみのリンク先に基準の文書のパスを補う'
+        condition: '`href` が `#top` で、`basePath` が `undefined`・描く文書と同じ・`ref/glossary.md`'
+        mock: なし
+        expected: 順に `#top`・`#top`・`../ref/glossary.md#top`
+      - name: test_rebase_href_when_absolute
+        case: 正常
+        summary: URL と `/` で始まるパスを変えない
+        condition: '`href` が `https://example.com/a`・`mailto:a@example.com`・`/a.md`・`//example.com/a`'
+        mock: なし
+        expected: どれも `href` のまま
 lead: '索引のパスの正規化・リンクの解決・相対パスの作成を受け持ち、索引のパスの扱いを変えるときに参照する。'
 tags:
   - name: topic:索引
     main: true
   - name: topic:用語
   - name: action:作成
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `rebaseHref` | 相対パス・基準・リンク先・relative・resolve | `resolveLink`（索引の文書のパスにする）・`relativeHref`（索引のパスから相対パスを作る）・`glossary.syntax.ts` の内部の関数 `relativeFrom`・`detailHref` | `relativeHref` を使用し、記載した文書のフォルダとつなぐ処理のみを新規作成する。`resolveLink` は `?`・`#` 以降を捨て、索引の外のパスを返却しない。`detailHref` は設定ファイルのフォルダを基準にし、基準の文書を受け取らない |

@@ -40,7 +40,7 @@ functions:
     container: src/map/class-diagram.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: '`classDiagram` の Mermaid を、クラス・メンバー・関係・`namespace`・ノートと読み取れない行の項目に読み取り、`click {クラス} href "{URL}"`（`href` は省ける）と `link {クラス} "{URL}"` の行をクラスの ID からリンク先への `links` に読み取る'
+    summary: '`classDiagram` の Mermaid を、クラス・メンバー・関係・`namespace`・ノートと読み取れない行の項目に読み取り、`click {クラス} href "{URL}"`（`href` は省ける）と `link {クラス} "{URL}"` の行を、クラスの ID からリンク先への `links` と、ソースの行（0 から）への `linkLines` に読み取る'
     scope: public
     args:
       - name: source
@@ -80,7 +80,7 @@ functions:
         summary: click と link の行をリンク先にする
         condition: '`click 図面 href "./drawing.md"`・`click 円 "https://example.com"`・`link 線 "./line.md"` の行を持つ classDiagram'
         mock: なし
-        expected: '`links` が `{"図面":"./drawing.md","円":"https://example.com","線":"./line.md"}` で、読み取れない行の項目が無い'
+        expected: '`links` が `{"図面":"./drawing.md","円":"https://example.com","線":"./line.md"}`、`linkLines` が `{"図面":4,"円":5,"線":6}` で、読み取れない行の項目が無い'
       - name: test_parse_class_diagram_when_member_generics
         case: 正常
         summary: メンバーの型の `~`

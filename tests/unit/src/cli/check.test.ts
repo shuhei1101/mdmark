@@ -1079,6 +1079,7 @@ test("test_check_maps", async () => {
   const issues = checkMaps({
     documents: [{ path: "docs/a.md", markdown }],
     config: resolveConfig({}),
+    idLinks: { mode: "skip" },
   });
   // 検証
   expect(issues.map((issue) => issue.kind).sort()).toEqual([
@@ -1106,6 +1107,7 @@ test("test_check_maps_when_map_disabled", async () => {
   const issues = checkMaps({
     documents: [{ path: "a.md", markdown }],
     config: resolveConfig({}),
+    idLinks: { mode: "skip" },
   });
   // 検証
   expect(issues).toEqual([]);
@@ -1334,4 +1336,122 @@ test("test_check_glossary_alias_rows", async () => {
   }
   expect(issues[0]?.message).toContain("glossary-terms");
   expect(issues[1]?.message).toContain("off-terms");
+});
+
+/** `id:` のリンク先を持つ map の範囲・本文・範囲の外の図の文書 */
+const idLinkDocument = async (): Promise<string> => {
+  const { mapRange } = await import("../../helpers/map.ts");
+  return [
+    "# A",
+    "",
+    mapRange({
+      mermaid: [
+        "flowchart LR",
+        "  A --> B",
+        "  B --> C",
+        '  click A "id:SC-1"',
+        '  click B "https://example.com/"',
+        '  click C "javascript:alert(1)"',
+        "",
+      ].join("\n"),
+    }),
+    mapRange({
+      mermaid: ["classDiagram", "  class D", '  link D "id:SC-2"', ""].join(
+        "\n",
+      ),
+    }),
+    "[手順](id:SC-3)",
+    "",
+    "```mermaid",
+    "flowchart LR",
+    "  E",
+    '  click E "id:SC-4"',
+    "```",
+    "",
+  ].join("\n");
+};
+
+// id: のリンク先を、描いた場合の記載の警告と同じ文のずれにする（正常系）
+test("test_check_maps_when_id_links_warned", async () => {
+  // 準備
+  const { checkMaps } = await loadCheck();
+  const { resolveConfig } = await import("../../../../src/config.ts");
+  const markdown = await idLinkDocument();
+  const lines = markdown.split("\n");
+  const check = (idLinks: Parameters<typeof checkMaps>[0]["idLinks"]) =>
+    checkMaps({
+      documents: [{ path: "a.md", markdown }],
+      config: resolveConfig({}),
+      idLinks,
+    });
+  /** ずれが指す行の文字 */
+  const linesOf = (issues: ReturnType<typeof check>): string[] =>
+    issues.map(({ where }) => (lines[Number(where) - 1] ?? "").trim());
+  // 実行
+  const warned = check({ mode: "resolve", resolveIdLink: undefined });
+  const skipped = check({ mode: "skip" });
+  // 検証
+  expect(new Set(warned.map(({ kind }) => kind))).toEqual(
+    new Set(["map_invalid_value"]),
+  );
+  expect(linesOf(warned)).toEqual([
+    'click A "id:SC-1"',
+    'click C "javascript:alert(1)"',
+    'link D "id:SC-2"',
+  ]);
+  expect(linesOf(skipped)).toEqual(['click C "javascript:alert(1)"']);
+});
+
+// warn の場合のみ、関数の無い resolve にする（正常系）
+test("test_map_id_links_of", async () => {
+  // 準備
+  const { mapIdLinksOf } = await loadCheck();
+  // 実行
+  const results = [
+    {},
+    { check: { map: { idLinks: { mode: "skip" as const } } } },
+    { check: { map: { idLinks: { mode: "warn" as const } } } },
+  ].map((config) => mapIdLinksOf(config));
+  // 検証
+  expect(results).toEqual([
+    { mode: "skip" },
+    { mode: "skip" },
+    { mode: "resolve", resolveIdLink: undefined },
+  ]);
+});
+
+// mapIdLinks: false では、設定が warn でも id: のリンク先をずれにしない（正常系）
+test("test_collect_check_issues_when_map_id_links_off", async () => {
+  // 準備
+  const { collectCheckIssues } = await loadCheck();
+  const { mapRange } = await import("../../helpers/map.ts");
+  const dir = await createTempDir();
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["docs/*.md"]',
+        "  out: dist/docs.html",
+        "check:",
+        "  map:",
+        "    idLinks:",
+        "      mode: warn",
+        "",
+      ].join("\n"),
+      "docs/a.mark.md": mapRange({
+        mermaid: 'flowchart LR\n  A --> B\n  click A "id:SC-1"\n',
+      }),
+    },
+  });
+  const path = join(dir, "mdmark.config.yaml");
+  // 実行
+  const normal = await collectCheckIssues({ path });
+  const off = await collectCheckIssues({
+    path,
+    options: { mapIdLinks: false },
+  });
+  // 検証
+  expect(normal.map(({ kind }) => kind)).toEqual(["map_invalid_value"]);
+  expect(off).toEqual([]);
 });

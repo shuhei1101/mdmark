@@ -379,3 +379,74 @@ test("test_normal_when_annotations", async () => {
   const tool = tools.find((item) => item.name === "check");
   expect(tool?.annotations).toEqual({ readOnlyHint: true });
 });
+
+// 作業のフォルダの設定で map の id: のリンク先を警告にし、CLI と同じずれを返却する（正常系（map の id: のリンク先を警告にする））
+test("test_normal_when_map_id_link_warned", async () => {
+  // 準備
+  const dir = await createTempDir();
+  const files = {
+    "mdmark.config.yaml": [
+      "index: index.yaml",
+      "build:",
+      '  include: ["docs/*.md"]',
+      "  out: dist/docs.html",
+      "check:",
+      "  map:",
+      "    idLinks:",
+      "      mode: warn",
+      "",
+    ].join("\n"),
+    "index.yaml": [
+      "schema: 2",
+      "docs:",
+      "  - id: a",
+      "    path: docs/a.mark.md",
+      "    title: A",
+      "",
+    ].join("\n"),
+    "docs/a.mark.md": [
+      "# A",
+      "",
+      "<!-- map -->",
+      "",
+      "```mermaid",
+      "flowchart LR",
+      "  A[仕様] --> C[公開]",
+      '  click A "id:SC-1"',
+      '  click C "javascript:alert(1)"',
+      "```",
+      "",
+      "<!-- /map -->",
+      "",
+      "<!-- map -->",
+      "",
+      "```mermaid",
+      "classDiagram",
+      "  class D",
+      '  link D "id:SC-2"',
+      "```",
+      "",
+      "<!-- /map -->",
+      "",
+    ].join("\n"),
+  };
+  await writeFiles({ root: dir, files });
+  const before = await snapshot({ dir, paths: Object.keys(files) });
+  const client = await connectHttp({ projectDir: dir });
+  // 実行
+  const result = await callTool({ client, name: "check", args: {} });
+  const cli = await runCli({ args: ["check"], cwd: dir });
+  // 検証
+  expect(result.isError).toBe(false);
+  const issues = issuesOf(result.texts[0]);
+  expect(issues.map(({ kind }) => kind)).toEqual([
+    "map_invalid_value",
+    "map_invalid_value",
+    "map_invalid_value",
+  ]);
+  expect(issues.map(toLine)).toEqual(linesOf(cli.stdout).slice(0, -1));
+  const messages = issues.map(({ message }) => message).join("\n");
+  expect(messages).toContain("id:SC-1");
+  expect(messages).toContain("id:SC-2");
+  expect(await snapshot({ dir, paths: Object.keys(files) })).toEqual(before);
+});

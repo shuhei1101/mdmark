@@ -706,6 +706,16 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
     {
       kind: "settings",
       layout: "each",
+      heading: "map の id のリンク先の点検",
+      guides: ["書き出す/点検する.mark.md"],
+      label: "`check.map.idLinks.mode`",
+      summary: "`mdmark check` が map の `id:` のリンク先をずれにするか",
+      source: "CFG-472-3",
+      keys: ["check.map.idLinks.mode"],
+    },
+    {
+      kind: "settings",
+      layout: "each",
       heading: "手元のバージョン",
       guides: ["導入/バージョンを上げる.md"],
       label: "`version`",
@@ -1104,6 +1114,8 @@ const CLI_PAGE: ReferencePage = {
 どのコマンドも \`npx github:shuhei1101/mdmark#v{バージョン} {コマンド}\` で呼ぶ。
 \`{バージョン}\` は使用するバージョンの \`{MAJOR}.{MINOR}.{PATCH}\`。
 develop の最新を使用するときは、\`v{バージョン}\` の代わりに \`develop\` を指定する（\`npx github:shuhei1101/mdmark#develop {コマンド}\`）。
+npm のパッケージを取得してある場合は、\`npx --no -- mdmark {コマンド}\` でも呼べる（[\`npm install\` で取得する](./導入/配布物を読み込む.md#npm-install-で取得する)）。
+CLI を含まないバージョンの npm のパッケージでは起動しないため、\`npx github:shuhei1101/mdmark#v{バージョン}\` で呼ぶ。
 \`npx github:shuhei1101/mdmark#{参照} --version\` は、呼んだ CLI に埋めたバージョンを出す（develop のビルドは \`v{MAJOR}.{MINOR}.{PATCH}+develop.{短縮 SHA}\`）。
 Node 24 以降で動く。
 \`export\`・\`export-markdown\`・\`build\`・\`check\` は、端末の設定と、\`--config\` で指した設定ファイルか今のフォルダから上のフォルダの \`mdmark.config.yaml\` を重ねて読み込む（[設定を重ねて読み込む仕組み](./コアコンセプト/設定を重ねて読み込む仕組み.mark.md)）。

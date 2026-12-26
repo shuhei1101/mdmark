@@ -1,6 +1,10 @@
 import type * as PlaywrightModule from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { createBrowserHolder, pageOverflows } from "../story.ts";
+import {
+  createBrowserHolder,
+  inlineMarkupLines,
+  pageOverflows,
+} from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -132,4 +136,17 @@ test("test_without_heading_id", async () => {
   );
   await expect(body.isVisible()).resolves.toBe(true);
   await expect(markTransform(page)).resolves.toBe("none");
+});
+
+// 装飾とコメントのマーカーを持つ長い見出しを、装飾の無い見出しと同じ行の数で折り返す（InlineMarkup）
+test("test_inline_markup", async () => {
+  // 準備・実行
+  const page = await holder.openStory({ id: "parts-section--inline-markup" });
+  // 検証
+  const lines = await inlineMarkupLines(
+    page.locator(".mdmark-heading .mdmark-label-text").first(),
+  );
+  expect(lines.marked).toBe(lines.plain);
+  expect(lines.tallest).toBeLessThanOrEqual(lines.lineHeight + 1);
+  await expect(pageOverflows(page)).resolves.toBe(false);
 });

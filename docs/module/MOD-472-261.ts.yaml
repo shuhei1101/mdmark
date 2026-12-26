@@ -33,6 +33,9 @@ functions:
     summary: 単語・`id`・意味・関連文書から、部品設計『用語のツールチップ』の単語とツールチップの組の HTML（`mdmark-term-wrap` の中に単語と、その直後のツールチップ）を返却する
     description: |-
       意味だけのときは `role="tooltip"`、関連文書があるときは `role="group"` にする。
+      意味・関連文書の説明・代わりの用語の意味・エイリアスの `description` は、`drawValue` が返却した HTML を入れる。
+      意味か説明の HTML が `hasValueFocusTarget` を満たすときも `role="group"` にし、`aria-label` は、関連文書があれば今の名前、無ければ `「{text}」の用語`・`「{text}」の代わりの用語`・`「{text}」の{ALIAS_HEADINGS の見出し}` にする。
+      `role="group"` のときは、単語の `aria-details` がツールチップ、`aria-describedby` が意味か説明の要素（`{id}-meaning`）を指す。
       ツールチップの中身（区分）は、ツールチップの直下の枠 `mdmark-term-tip-frame` に入れる。
       区分には意味だけのときも見出し（`用語`・`関連文書`）を付ける（モック `docs/mock/components/term-tooltip/` のとおり）。
       `hidden` は付けず、開閉は CSS（`:hover`・`:focus-within`）と `attachTermTips` が付ける class が決める。
@@ -44,12 +47,12 @@ functions:
       コマンドとリンクにした URL を持つツールチップは `role="group"` と `aria-label`（`「{text}」のコマンド`・`「{text}」の URL`）にして単語の `aria-details` で指し、説明があれば単語の `aria-describedby` で説明の要素を指す。
       ほかの種類は `role="tooltip"` で単語の `aria-describedby` がツールチップを指す。
       `below` が `true` のときは `mdmark-term-wrap` に `is-below` を付ける（ストーリーが下に開いた外観を出すため。`render` は指定しない）。
-      文字はエスケープする
+      `drawValue` が返却した HTML を除き、文字はエスケープする
     args:
       - name: props
-        type: '{ text: string; id: string; meaning?: string; docs?: { title: string; href: string; description?: string }[]; replacement?: { term: string; meaning?: string }; alias?: MdmarkAlias; copy?: "idle" | "copied" | "failed"; below?: boolean }'
+        type: '{ text: string; id: string; meaning?: string; docs?: { title: string; href: string; description?: string }[]; replacement?: { term: string; meaning?: string }; alias?: MdmarkAlias; copy?: "idle" | "copied" | "failed"; below?: boolean; drawValue?: DrawTipValue }'
         required: true
-        description: 部品設計の引数
+        description: 部品設計の引数。`drawValue` を省くと `renderMarkdownValue` の既定の指定で描く
     returns:
       type: string
       description: 単語とツールチップの組の HTML
@@ -108,12 +111,26 @@ functions:
         condition: 部品設計『用語のツールチップ』の `AliasAvoid` の引数
         mock: なし
         expected: 見出し `代わりの用語` と `ワークスペース` があり、`mdmark-term-tip-meaning` が無い
+      - name: test_render_term_tip_markdown
+        case: 正常
+        summary: 意味・説明・代わりの用語の意味・エイリアスの説明を Markdown で描く
+        condition: 部品設計『用語のツールチップ』の `MarkdownMeaning`・`MarkdownDocs`・`MarkdownAvoided`・`MarkdownAlias` の引数
+        mock: なし
+        expected: どれも `mdmark-value` の中に `strong` がある。リンクを持つ 3 つは `role="group"` で、`aria-label` が順に `「ワークスペース」の用語`・`「作業場」の代わりの用語`・`「査読」の用語`、単語の `aria-details` がツールチップ、`aria-describedby` が意味の要素を指す
+      - name: test_render_term_tip_draw_value
+        case: 正常
+        summary: 指定した関数で値を描く
+        condition: 意味と、`description` を持つ関連文書 1 つに、`drawValue` を指定する
+        mock: '`drawValue` は引数を記録し、`<span>{value}</span>` を返却する'
+        expected: '`{ value: 意味, slot: "meaning" }` と `{ value: 説明, slot: "doc" }` で 1 回ずつ呼ばれ、返却した HTML がそのまま入る'
     refs:
       - to: CMP-472-53
         type: requires
         when: 関数 `renderTermTip` を変えるときに、部品設計『用語のツールチップ』が定める外観と動作を満たすかを確認する。
     callees:
       - '#functions[renderTermTipCopy]'
+      - MOD-1127-1#functions[renderMarkdownValue]
+      - MOD-1127-2#functions[hasValueFocusTarget]
   - name: renderTermTipCopy
     title: コマンドのコピーのボタンの中身を返却する
     container: src/knowledge/term-tip.part.ts
@@ -142,3 +159,22 @@ tags:
     main: true
   - name: topic:用語
   - name: action:描画
+function_types:
+  - name: DrawTipValue
+    title: ツールチップの値を描く関数
+    container: src/knowledge/term-tip.part.ts
+    role: 契約
+    summary: 意味か説明の文字から HTML を返却する
+    args:
+      - name: options
+        type: '{ value: string; slot: "meaning" | "doc" }'
+        required: true
+        description: 描く文字と、その値の場所（`doc` は関連文書の `description`、ほかは `meaning`）。場所は、`termSegments` が出所の違う値に別の基準を適用するために使用する
+    returns:
+      type: string
+      description: 部品『Markdownの値』の HTML か、エスケープした文字
+    implementations:
+      - target: MOD-1127-1#functions[renderMarkdownValue]
+        notes: '`drawValue` を省いた場合（ストーリー）'
+      - target: MOD-1127-3#functions[createDescriptionDrawer]
+        notes: '`render`・`mount`。`termSegments` が用語ごとの出所を付けて呼ぶ'

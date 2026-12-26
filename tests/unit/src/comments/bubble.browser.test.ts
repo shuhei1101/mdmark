@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type * as BubbleModule from "../../../../src/comments/bubble.ts";
 import type { MdmarkCommentStore } from "../../../../src/comments/spec.ts";
+import { escapeHtml } from "../../../../src/shared/escape.logic.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 吹き出しのコメントの修正と削除の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -13,6 +14,9 @@ const loadBubble = () =>
 const loadParts = () => import("../../../../src/comments/comment.part.ts");
 
 const DOC_ID = "panel-setup";
+
+/** 本文をエスケープして出す、本文を描く関数の代役 */
+const plainBody = (body: string): string => escapeHtml(body);
 
 const bubbles: HTMLElement[] = [];
 
@@ -36,12 +40,15 @@ const setup = async ({
   isActive,
   discards = true,
   bodies = ["一つ目", "二つ目"],
+  drawBody = plainBody,
 }: {
   store?: ReturnType<typeof createStore>;
   isActive?: () => boolean;
   /** 破棄の確認で OK を選ぶか */
   discards?: boolean;
   bodies?: string[];
+  /** 本文を描く関数 */
+  drawBody?: (body: string) => string;
 } = {}) => {
   const { attachCommentActions } = await loadBubble();
   const { renderCommentBubble } = await loadParts();
@@ -49,6 +56,7 @@ const setup = async ({
   template.innerHTML = renderCommentBubble({
     quote: "手順",
     bodies,
+    drawBody,
     ids: bodies.map((...[, index]) => `c${String(index + 1)}`),
     canEdit: true,
     canRemove: true,
@@ -63,6 +71,14 @@ const setup = async ({
   const onEmpty = vi.fn();
   const actions = attachCommentActions({
     bubble,
+    comments: bodies.map((...[body, index]) => ({
+      id: `c${String(index + 1)}`,
+      quote: "手順",
+      prefix: "",
+      suffix: "",
+      body,
+    })),
+    drawBody,
     store,
     docId: DOC_ID,
     isActive: isActive ?? (() => true),
@@ -483,4 +499,70 @@ test("test_attach_comment_actions_when_synced_missing_while_removing", async () 
   await vi.waitFor(() => {
     expect(onEmpty).toHaveBeenCalledTimes(1);
   });
+});
+
+// 編集欄に記号を含む入力した文字を入れ、表示は指定した関数で描く（正常系）
+test("test_attach_comment_actions_when_markdown_body", async () => {
+  // 準備
+  const source = "**a**\n- b";
+  const drawBody = (body: string): string =>
+    `<strong>${escapeHtml(body.replaceAll("*", ""))}</strong>`;
+  const { bubble, store, onUpdated } = await setup({
+    bodies: [source],
+    drawBody,
+  });
+  const press = (action: string): void => {
+    find({
+      parent: items(bubble)[0],
+      selector: `[data-action="${action}"]`,
+    }).click();
+  };
+  const shown = (): string =>
+    find({ parent: items(bubble)[0], selector: ".mdmark-comment-body" })
+      .innerHTML;
+  // 実行・検証: 1 回目の編集
+  press("edit");
+  expect(field(items(bubble)[0]).value).toBe(source);
+  type({ item: items(bubble)[0], body: `${source} c` });
+  find({ parent: items(bubble)[0], selector: 'button[type="submit"]' }).click();
+  await vi.waitFor(() => {
+    expect(onUpdated).toHaveBeenCalledTimes(1);
+  });
+  expect(store.update).toHaveBeenCalledWith({
+    docId: DOC_ID,
+    id: "c1",
+    body: `${source} c`,
+  });
+  // 実行・検証: 2 回目の編集とキャンセル
+  press("edit");
+  expect(field(items(bubble)[0]).value).toBe(`${source} c`);
+  press("cancel-edit");
+  expect(shown()).toBe(drawBody(`${source} c`));
+  // 実行・検証: 削除の確認
+  press("remove");
+  expect(shown()).toBe(drawBody(`${source} c`));
+});
+
+// 本文の中のリンクの押下では何も開かない（正常系）
+test("test_attach_comment_actions_when_link_clicked", async () => {
+  // 準備
+  const { bubble } = await setup({
+    bodies: ["本文"],
+    drawBody: () => '<a href="https://example.com/">例</a>',
+  });
+  let prevented: boolean | undefined;
+  document.body.addEventListener(
+    "click",
+    (event) => {
+      prevented = event.defaultPrevented;
+      event.preventDefault();
+    },
+    { once: true },
+  );
+  // 実行
+  find({ parent: items(bubble)[0], selector: "a" }).click();
+  // 検証
+  expect(prevented).toBe(false);
+  expect(bubble.querySelector("textarea")).toBeNull();
+  expect(bubble.querySelector('[data-action="confirm-remove"]')).toBeNull();
 });

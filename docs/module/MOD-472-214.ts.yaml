@@ -331,6 +331,46 @@ functions:
         condition: '`id:SC-` で始まる値を `https://docs.example.com/{id: の後ろ}` に、`id:bad` を `javascript:alert(1)` に変え、`id:boom` で例外を投げ、ほかは `undefined` を返却する関数で、`id:SC-1#scenarios[正常シナリオ]`・`id:bad`・`id:boom`・`id:unknown` と、関数が無いときの `id:SC-1`'
         mock: なし
         expected: 1 つ目だけ `https://docs.example.com/SC-1#scenarios[正常シナリオ]`、ほかは `undefined`。例外が外へ出ない
+  - name: sanitizeValueHtml
+    title: Markdownの値のHTMLを検査する
+    container: src/render/sanitize.ts
+    kind: 関数
+    scope: internal
+    summary: 部品『Markdownの値』が出力する要素・class・属性のみを残す。属性の文字列で受け取った値の HTML を、描く側で配置する前に適用する
+    description: |-
+      `sanitize` は、mdmark が出した要素には図の部品と範囲の `style` を含む広い許可を適用し、ほかの要素からは `role` と記法の class を取り除くため、値の HTML にはどちらの扱いも使用できない。
+
+      | 対象 | 残すもの |
+      | --- | --- |
+      | 要素 | `span`・`strong`・`em`・`code`・`a`・`br` |
+      | class | `mdmark-value` と `mdmark-value-` で始まるもの |
+      | `span` の属性 | `role`（`list`・`listitem`・`blockquote`・`group`）・`data-marker`・`aria-label`・`tabindex`（値は `0`） |
+      | `a` の属性 | `title` と、`isAllowedUrl` を満たす `href`（満たさない場合は `href` を取り除く） |
+
+      ほかの要素は、`script`・`style` を中身ごと、残りをタグのみ取り除く
+    args:
+      - name: html
+        type: string
+        required: true
+        description: 値の HTML
+    returns:
+      type: string
+      description: 検査した HTML。`renderMarkdownValue` の出力は、要素・属性・文字が変わらない。sanitize-html の出力のため、`<br>` は `<br />`、文字の `&quot;`・`&#39;` は `"`・`'` の表記になる
+    callees:
+      - '#functions[isAllowedUrl]'
+    unit_tests:
+      - name: test_sanitize_value_html
+        case: 正常
+        summary: 部品の出力を変えない
+        condition: 部品設計『Markdownの値』の全ての状態の出力と、`"`・`'` を文字とリンクのタイトルに持つ値の出力
+        mock: なし
+        expected: 入力と出力の両方で `<br />` を `<br>`、`&quot;` を `"`、`&#39;` を `'` にそろえると等しい
+      - name: test_sanitize_value_html_when_unsafe
+        case: 正常
+        summary: 部品が出力しない要素と属性を取り除く
+        condition: '`<script>`・`<style>`・`<img onerror>`・`<svg>`・`<span class="mdmark-map" id="x" onclick="x" style="color:red" role="dialog" tabindex="5">`・`<a href="javascript:x">`'
+        mock: なし
+        expected: '`script`・`style`・`img`・`svg` の要素が無く、`span` が属性を持たず、`a` が `href` を持たない'
 lead: 'sanitize-html の設定と許可していない要素の除去を受け持ち、描いた文書に残す要素と属性を変えるときに参照する。'
 tags:
   - name: tool:sanitize-html
@@ -340,3 +380,8 @@ tags:
   - name: action:描画
   - name: topic:部品
   - name: topic:画像
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `sanitizeValueHtml` | sanitize・許可・検査・落とす | `sanitize`・`sanitizeEmbedded` | 別に新規作成する。`sanitize` にマーカーの値を付けて指定すると、図の部品と `style` の要素まで許可する。`sanitizeEmbedded` は記法の class と `role` を取り除く。URL の判定は `isAllowedUrl` を使用する |

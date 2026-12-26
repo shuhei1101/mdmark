@@ -91,7 +91,7 @@ args:
     type: object
     required: false
     default: なし（下線を付けない）
-    description: 用語から意味への対応。状態の名前とノートの文の中の用語を `span.mdmark-term` にする
+    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）。状態の名前とノートの文の中の用語を `span.mdmark-term` にする
   - name: layout.nodes[].style
     type: object
     required: false

@@ -1,6 +1,7 @@
 import type { StateCore, Token } from "markdown-it";
 import type { WarningItem } from "../extensions.ts";
 import { mapNoteAnnotations } from "../footnote/annotations.syntax.ts";
+import { descriptionDrawerOf } from "../knowledge/description.ts";
 import { buildDictionary, findWords } from "../knowledge/dictionary.ts";
 import { mermaidKindName, splitMermaidTitle } from "../mermaid-source.ts";
 import { outermostRanges, pairRanges } from "../shared/blocks.syntax.ts";
@@ -31,7 +32,7 @@ const isMermaid = (token: Token) =>
 /** 補足のマーカーの引数（`map-data:` の後ろから `-->` の前まで）の JSON の文字 */
 const dataOf = (rest: string | undefined): string => (rest ?? "").trim();
 
-/** `glossary` がオンのとき、文字に出る意味を持つ用語（エイリアスと文書の別名を除く）を、文字に出たままの用語から意味への対応にする関数 */
+/** `glossary` がオンのとき、文字に出る意味を持つ用語（エイリアスと文書の別名を除く）を、文字に出たままの用語から描いた意味の HTML への対応にする関数 */
 const termsFinder = (
   state: StateCore,
 ): ((text: string) => Record<string, string>) | undefined => {
@@ -46,13 +47,18 @@ const termsFinder = (
     features: env.features,
   });
   if (dictionary.words.length === 0) return undefined;
+  const draw = descriptionDrawerOf(env);
   return (text) => {
     const terms: Record<string, string> = {};
     for (const found of findWords({ text, words: dictionary.words })) {
       const term = dictionary.terms.get(found.word);
       if (term === undefined || term.alias !== undefined || term.meaning === "")
         continue;
-      terms[text.slice(found.start, found.end)] = term.meaning;
+      terms[text.slice(found.start, found.end)] = draw({
+        text: term.meaning,
+        markdown: term.meaningMarkdown,
+        source: term.source,
+      });
     }
     return terms;
   };

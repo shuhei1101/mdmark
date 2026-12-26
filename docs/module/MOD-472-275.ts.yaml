@@ -15,7 +15,7 @@ functions:
     container: src/callout/callout.part.ts
     kind: 関数
     scope: internal
-    summary: '部品設計『注意書き』の HTML を返却する。`title` を指定すると、タイトルを `<span class="mdmark-visually-hidden">{種類の名前}: </span>{title}` にする'
+    summary: '部品設計『注意書き』の HTML を返却する。`title` を指定すると、タイトルを `<span class="mdmark-visually-hidden">{種類の名前}: </span>{title}` にする。タイトルの文字は、1 つの `span.mdmark-label-text` で包む'
     args:
       - name: options
         type: '{ kind: CalloutKind; collapsed?: boolean; open?: boolean; title?: string; body: string }'
@@ -30,19 +30,19 @@ functions:
         summary: 種類の class とタイトルを出す
         condition: '`kind: warning`'
         mock: なし
-        expected: '`<div class="markdown-alert markdown-alert-warning"><p class="markdown-alert-title">警告</p>`'
+        expected: '`<div class="markdown-alert markdown-alert-warning"><p class="markdown-alert-title"><span class="mdmark-label-text">警告</span></p>`'
       - name: test_render_callout_when_collapsed
         case: 正常
         summary: 折り畳みは details にする
         condition: '`kind: note`、`collapsed: true`'
         mock: なし
-        expected: '`<details class="markdown-alert markdown-alert-note"><summary class="markdown-alert-title">補足</summary>`'
+        expected: '`<details class="markdown-alert markdown-alert-note"><summary class="markdown-alert-title"><span class="mdmark-label-text">補足</span></summary>`'
       - name: test_render_callout_when_titled
         case: 正常
         summary: タイトルの頭にスクリーンリーダー向けの種類の名前を配置する
         condition: '`kind` が `tip`、`title` が `設定を先に確認する`'
         mock: なし
-        expected: '`<p class="markdown-alert-title"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</p>`'
+        expected: '`<p class="markdown-alert-title"><span class="mdmark-label-text"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</span></p>`'
       - name: test_render_callout_when_open
         case: 正常
         summary: 開いた状態の折り畳みにする

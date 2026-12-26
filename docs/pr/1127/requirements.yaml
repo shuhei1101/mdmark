@@ -1,0 +1,363 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: changed
+    detail: 線がグループのタイトルの行を通る図でも、読者が開閉ボタンと中へ入るボタンの全体を押せる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: changed
+    detail: 線とラベルが通っても、1 行のグループのタイトルとラベルの文字を読める
+    depends_on:
+      - docs/scenario/SC-472-39.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-21.yaml
+    impact: changed
+    detail: 見出しと、行の詳細を持つ行の先頭セルの一部に装飾やコメントを付けても、付けない場合と同じ位置で折り返して読める
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-64.yaml
+    impact: changed
+    detail: 注意書きのタイトルの一部に装飾やコメントを付けても、付けない場合と同じ位置で折り返して読める
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: changed
+    detail: 行へのリンクを持つ先頭セルの一部に装飾やコメントを付けても、付けない場合と同じ位置で折り返して読める
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-80.yaml
+    impact: changed
+    detail: コメントの吹き出しと、箇所が見つからないコメントの一覧で、本文を Markdown の表示で読める。編集すると、入力した文字のままの本文から修正できる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-81.yaml
+    impact: changed
+    detail: 利用側の要素に付けたコメントの本文も、文書のコメントと同じ Markdown の表示で読める
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: アプリの画面のコメントの本文も、文書のコメントと同じ Markdown の表示で読める。保存・編集で通知する本文は、入力した文字のまま変わらない
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-65.yaml
+    impact: changed
+    detail: 用語・文書の別名・代わりの用語・エイリアスの説明を Markdown の表示で読め、説明の中のリンクへキーボードで移動できる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-72.yaml
+    impact: changed
+    detail: 用語集の表の意味の列に記載した強調・リンクなどが、同じ文書とほかの文書のツールチップに表示される
+    depends_on:
+      - docs/scenario/SC-472-65.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-78.yaml
+    impact: changed
+    detail: 文書の作成者が設定で選ぶと、map の図の ID で始まるリンク先もずれとして受け取れる。選ばない場合の結果は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-52.yaml
+    impact: changed
+    detail: Markdown の文字列とファイルのキーの点検でも、同じ設定で map の図の ID で始まるリンク先をずれとして受け取れる
+    depends_on:
+      - docs/scenario/SC-472-78.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-3.yaml
+    impact: changed
+    detail: Claude Code から呼ぶ点検でも、同じ設定で map の図の ID で始まるリンク先をずれとして受け取れる
+    depends_on:
+      - docs/scenario/SC-472-78.yaml
+  - kind: single
+    scenario: docs/scenario/SC-950-1.yaml
+    impact: changed
+    detail: 公開するパッケージに、CLI の起動方法・依存と、CLI が読み込むファイルを含める
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-805-2.yaml
+    impact: changed
+    detail: develop のプレリリースにも、CLI の起動方法・依存と、CLI が読み込むファイルを含める
+    depends_on:
+      - docs/scenario/SC-950-1.yaml
+  - kind: single
+    scenario: docs/scenario/SC-1127-1.yaml
+    impact: new
+    detail: 文書の作成者が、npm のパッケージを取得するのみで CLI を起動し、全てのコマンドを実行する
+    depends_on:
+      - docs/scenario/SC-950-1.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-5.yaml
+    impact: run_only
+    detail: GitHub の参照から CLI を入れて起動する流れは変わらない。CLI の配布物の扱いが変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-1127-1.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-28.yaml
+    impact: run_only
+    detail: 利用側のページが配布物を URL で読み込む流れは変わらない。公開するパッケージの中身が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-950-1.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-27.yaml
+    impact: changed
+    detail: map の図の ID で始まるリンク先をずれにする設定があるフォルダでも、そのずれのみでは変更を戻さずに、バージョンを上げられる
+    depends_on:
+      - docs/scenario/SC-472-78.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: run_only
+    detail: 目次と見出しのアンカーからの移動は変わらない。見出しの構造が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-21.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 印刷の表示は変わらない。見出し・注意書き・表の構造が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-21.yaml
+      - docs/scenario/SC-472-64.yaml
+      - docs/scenario/SC-472-73.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-57.yaml
+    impact: run_only
+    detail: 画面を持たずに文書を HTML にする流れは変わらない。注意書き・表・ツールチップの構造が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-64.yaml
+      - docs/scenario/SC-472-65.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-60.yaml
+    impact: run_only
+    detail: 本文に出た用語と文書の参照の一覧は変わらない。用語集の表の意味の持ち方が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-72.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-75.yaml
+    impact: run_only
+    detail: 関連文書と被参照の一覧は変わらない。関連文書の説明の表示が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-65.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-76.yaml
+    impact: run_only
+    detail: 複数の文書を 1 枚にまとめる流れは変わらない。ほかの文書の用語の意味の引き継ぎが変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-72.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-55.yaml
+    impact: run_only
+    detail: 2 つのリビジョンの差分の表示は変わらない。差分のブロックに包まれた見出しの構造が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-21.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-40.yaml
+    impact: run_only
+    detail: 図の要素の説明をツールチップで確認する操作は変わらない。用語の説明の描画と、タイトルの行の重なり順が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+      - docs/scenario/SC-472-65.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: mermaid のコードブロックを図にする動作は変わらない。グループのタイトルの表示が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-41.yaml
+    impact: run_only
+    detail: 案内の手順で図を辿る操作は変わらない。グループのタイトルの行の重なり順が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: run_only
+    detail: 表のカスタム要素の表示と操作は変わらない。表の先頭セルの構造が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-73.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-472-87.yaml
+    impact: run_only
+    detail: 図を記載し、辿って読み取る流れは変わらない。グループのボタンの押せる範囲が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+      - docs/scenario/SC-472-39.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-472-90.yaml
+    impact: run_only
+    detail: ビューで探してコメントを付ける流れは変わらない。コメントの表示が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: 項目を確認してコメントを付ける流れは変わらない。コメントの表示が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-797-2.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-472-89.yaml
+    impact: run_only
+    detail: チャートとヒントと用語を読み取る流れは変わらない。用語の説明の表示が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-65.yaml
+docs:
+  - page: docs/guide/記載する/ビューとコメントを使用する.mark.md
+    new: false
+    change: コメントの本文で使用できる Markdown の記法と、編集欄には入力した文字のまま入ることを記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/記載する/索引と用語集を記載する.mark.md
+    new: false
+    change: 用語の意味・文書の説明・エイリアスの説明で使用できる Markdown の記法を記載し、用語集の表の「意味の列の文字」の記載を合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/カスタマイズ/部品をJavaScriptから使用する.mark.md
+    new: false
+    change: '`mountComments` のコメントの本文を Markdown として描くことを記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
+    new: false
+    change: '`<mdmark-comments>` のコメントの本文を Markdown として描くことを記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/CLI.mark.md
+    new: false
+    change: npm のパッケージからの CLI の起動方法を追加し、`check` の `id:` のリンク先の記載に設定を追加する。設計書の変更後に再生成する箇所は `npm run docs:reference` で再生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/設定.mark.md
+    new: false
+    change: '`check` に追加するキーを、`npm run docs:reference` で再生成する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/MCP.mark.md
+    new: false
+    change: '`check` のずれの記載を、インターフェース定義の変更後に `npm run docs:reference` で再生成する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/書き出す/点検する.mark.md
+    new: false
+    change: map の `id:` のリンク先を警告にする設定の使用方法を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
+    new: false
+    change: 「`mdmark check` は `id:` のリンク先をずれにしません」の記載に、警告にする設定を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/導入/配布物を読み込む.md
+    new: false
+    change: npm のパッケージが CLI と依存を含むことと、`npm install` で取得する量を記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/architecture/ARCH-472-1.yaml
+    new: false
+    change: ライブラリ本体の `runs_on` と npm の registry の経路に、npm のパッケージからの CLI の起動を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T07:35:20.247783+00:00'
+  - page: docs/config/CFG-472-3.yaml
+    new: false
+    change: 設定の `check` に、map の `id:` のリンク先を警告にするキーを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T07:15:22.408014+00:00'
+  - page: docs/dev-command/CMD-472-1.yaml
+    new: false
+    change: npm への公開の説明に、CLI が実行時に読み込むファイルをパッケージに含めることを追加する。公開用のパッケージを作るコマンドの引数が変わる場合に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/test-procedure/TP-472-1.yaml
+    new: false
+    change: 公開用のパッケージを `npm pack` と `npm install` で取得して CLI を起動するテストの実行方法を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T10:19:18.792116+00:00'
+  - page: docs/guide/書き方/索引.mark.md
+    new: false
+    change: 「タイトル・意味・概要は Markdown として解析せず」の記載を、意味と概要は Markdown として表示し、タイトルは今までどおり文字として出す内容に変更する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/コアコンセプト/文書を描く仕組み.md
+    new: false
+    change: 「索引のタイトル・意味・概要は Markdown として解析せず」の記載を、意味と概要は Markdown として表示し、タイトルは今までどおり文字として出す内容に変更する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/導入/バージョンを上げる.md
+    new: false
+    change: 適用後の点検と失敗時の記載に、`check.map.idLinks.mode` が `warn` の場合の `id:` のリンク先のずれを、`upgrade` の失敗に数えないことを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/guide/コアコンセプト/バージョンを上げる仕組み.md
+    new: false
+    change: 「ずれが 0 件のときだけ」と「点検のずれがあると」の記載に、`check.map.idLinks.mode` が `warn` の場合の `id:` のリンク先のずれを数えないことを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:34:59.033020+00:00'
+  - page: docs/nonfunctional/NFR-472-1.yaml
+    new: false
+    change: 用語の多い文書で説明を描く時間の上限（NFR-19）を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T07:45:09.280554+00:00'
+  - page: docs/layout/LAY-472-1.yaml
+    new: false
+    change: '`src/` の配下に、範囲を絞った Markdown を描く部品のフォルダ `markdown-value` を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:28:41.977517+00:00'
+  - page: docs/guide/書き方/記法.mark.md
+    new: false
+    change: 用語集の表の意味の列の記法が、ツールチップにも表示されることを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:35:04.909824+00:00'
+scope_out:
+  - item: '`<mdmark-comment-list>` の本文の表示'
+    reason: 利用側が描画を指定する `renderBody` を既に持つ
+    plan: none
+  - item: map の線の経路をグループのタイトルの行から避ける変更
+    reason: 上から入る線がタイトルの行を縦に横切るため単独では解消せず、既存の図の配置も変わる
+    plan: none
+  - item: 本文の `[名前](id:...)` と、map の範囲の外の mermaid の図の `id:` のリンク先の点検
+    reason: 描いた結果に警告が出ないため、点検の対象にしない
+    plan: none
+  - item: ルートの `package.json` の依存 7 件を全て公開用のパッケージに宣言すること
+    reason: CLI が実行時に読み込む外部の依存は `yaml` と `esbuild` のみで、取得の量が 21MB から 64MB に増える
+    plan: none
+  - item: 公開済みのバージョンへの `bin` と依存の追加
+    reason: npm は公開済みのバージョンを同じ番号で再公開できない
+    plan: none
+  - item: GitHub の参照から CLI を起動するコマンドを記載しているガイドの、npm の起動方法への置き換え
+    reason: GitHub の参照からの起動は変わらず使用できる。npm からの起動は『CLI』に記載する
+    plan: none
+  - item: MindStella の `mdmark_cli.py` の `CLI_DEPENDENCIES`（依存の固定の処理）の削除と、`id:` のリンク先の点検の設定の追加
+    reason: MindStella のリポジトリの変更で、今回の変更を含むバージョンの公開を前提にする後続になる
+    plan: shuhei1101/mindstella#1068
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none
+  - item: 行へのリンクの空の枠・開閉ボタンの中のリンク・コメントのマーカーのコントラスト不足
+    reason: develop でも起きる不具合で、今回の要望に含まれない。非機能要件のアクセシビリティ（WCAG 2.2 AA）に届かない
+    plan: '#1129'

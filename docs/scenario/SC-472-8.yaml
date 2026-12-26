@@ -1714,6 +1714,51 @@ scenarios:
       - '`C4Context` の 2 回記載した要素が、境界の中に 1 つだけ描かれる'
       - 記載の警告が出ない
     test: test_normal_when_members_listed_after_wires
+  - name: 正常シナリオ（線のラベルをグループの 1 行のタイトルに重ねずに描く）
+    setup:
+      - name: 図を描くページ
+        description: 正常シナリオと同じ
+      - name: タイトルの行の近くにラベルを持つ map の Markdown
+        description: 外のノードからグループの中のノードへ、ラベルを持つ線を引いた `flowchart LR` と `flowchart TB` を 1 つずつ map の範囲に持つ文書
+        notes: 図のソースは、このシナリオの補足『図のソース』のとおり。どちらの図も、修正前の配布物の Chromium と WebKit で、`検査の結果` のラベルが `内側` のタイトルの行に重なることを確認済み
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: グループのタイトルの行に重ならない位置へ、線のラベルを配置する
+        M-->>P: 線のラベルとグループのタイトルを持つ図
+        P-->>U: 文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - どちらの図も、`検査の結果` のラベルが描かれ、ラベルの矩形が、グループのタイトルの行の矩形ともノードの矩形とも重ならない
+      - グループのタイトル `内側` の文字の全体が表示されている
+    test: test_normal_when_wire_label_near_title
+    notes:
+      図のソース: |-
+        1 行目の向きを `LR` と `TB` に変えて使用する。
+
+        ```text
+        flowchart LR
+          start[受付] --> check[検査]
+          start --> reject[差し戻し]
+          start --> urgent[至急]
+          subgraph inner[内側]
+            store[(保存)] --> done[完了]
+            done --> store
+          end
+          check -->|検査の結果| store
+          urgent --> done
+          done --> notice[通知先]
+        ```
 tags:
   - name: topic:map
     main: true

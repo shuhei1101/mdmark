@@ -45,6 +45,7 @@ import {
 } from "../../unit/helpers/map.ts";
 import { stripSourceLine } from "../../unit/helpers/source-line.ts";
 import { recordAt, valueAt } from "../../value-at.ts";
+import { useBrowser, useTempDirs, writeFiles } from "../cli.ts";
 import {
   ALIAS_EXPECTED_HTML,
   ALIAS_MARKDOWN,
@@ -66,6 +67,9 @@ import {
 } from "./required-trees.ts";
 
 type Built = Pick<typeof IndexModule, "render" | "registerExtension">;
+
+const createTempDir = useTempDirs();
+const browser = useBrowser(createTempDir);
 
 /** ビルドした配布物を Node で読み込む */
 const loadBuilt = async (): Promise<Built> => {
@@ -333,10 +337,12 @@ test("test_normal_when_syntax", async () => {
   expect(html).not.toMatch(/\shidden[\s>=]/);
   expect(html).not.toContain("<h3");
   expect(html).toContain('<div class="markdown-alert markdown-alert-warning">');
-  expect(html).toContain('<p class="markdown-alert-title">警告</p>');
+  expect(html).toContain(
+    '<p class="markdown-alert-title"><span class="mdmark-label-text">警告</span></p>',
+  );
   expect(html).not.toContain("[!WARNING]");
   expect(html).toContain(
-    '<details class="markdown-alert markdown-alert-note"><summary class="markdown-alert-title">補足</summary>',
+    '<details class="markdown-alert markdown-alert-note"><summary class="markdown-alert-title"><span class="mdmark-label-text">補足</span></summary>',
   );
   expect(html).toContain('<ol class="mdmark-steps">');
   expect(html).toContain('<div class="mdmark-tree"');
@@ -3109,10 +3115,10 @@ test("test_normal_when_callout_titled_and_nested", async () => {
   const html = render({ markdown });
   // 検証
   expect(html).toContain(
-    '<div class="markdown-alert markdown-alert-tip"><p class="markdown-alert-title"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</p><p>タイトルを付けた本文</p>',
+    '<div class="markdown-alert markdown-alert-tip"><p class="markdown-alert-title"><span class="mdmark-label-text"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</span></p><p>タイトルを付けた本文</p>',
   );
   expect(html).toMatch(
-    /<details class="markdown-alert markdown-alert-note" open><summary[^>]*>[\s\S]*?詳細<\/summary><p>開いて描く本文<\/p>/,
+    /<details class="markdown-alert markdown-alert-note" open><summary[^>]*>[\s\S]*?詳細<\/span><\/summary><p>開いて描く本文<\/p>/,
   );
   const warning = html.slice(html.indexOf("markdown-alert-warning"));
   expect(warning).toMatch(
@@ -6261,5 +6267,225 @@ test("test_error_when_breaks_or_heading_ids_not_boolean", async () => {
     // 実行・検証
     expect(() => render(options), name).toThrow(TypeError);
     expect(() => render(options), name).toThrow(name);
+  }
+});
+
+/** 用語の意味・文書の説明・エイリアスの説明に記載する、同じ Markdown の値 */
+const DESCRIPTION_MARKDOWN = [
+  "**重要**な `docs/` と[手順](./steps.md)",
+  "2 行目 <name>",
+  "",
+  "- 1 件目",
+  "- 2 件目",
+  "",
+  "# 見出し",
+  "",
+  "![図](a.png) &amp; [実行](javascript:alert(1))",
+].join("\n");
+
+/** HTML の中の、ツールチップの要素の中身を、現れた順に返却する */
+const tipBodies = (html: string): string[] =>
+  findTags({ html, needle: 'class="mdmark-term-tip"' }).map((needle) =>
+    innerHtml({ html, needle }),
+  );
+
+// 用語・関連文書・代わりの用語・エイリアスの説明を、行内の要素のみで組んだ Markdown の表示にする（正常系（Markdown の説明））
+test("test_normal_when_markdown_description", async () => {
+  // 準備
+  const render = await loadRender();
+  const words = ["ワークスペース", "作業場", "手引き", "レビュー"];
+  const markdown = words
+    .map((word) => `## ${word}の節\n\n前の文字、${word}の後ろの文字。\n`)
+    .join("\n")
+    .replace(/^## .*$/gm, "## 節");
+  // 実行
+  const html = render({
+    markdown,
+    index: {
+      schema: 2,
+      docs: [
+        { id: "guide", path: "docs/guide.md", title: "使用方法" },
+        {
+          id: "api",
+          path: "api.md",
+          title: "API",
+          aliases: ["手引き"],
+          description: DESCRIPTION_MARKDOWN,
+        },
+      ],
+      terms: [
+        {
+          id: "ws",
+          term: "ワークスペース",
+          avoid: ["作業場"],
+          meaning: DESCRIPTION_MARKDOWN,
+        },
+      ],
+    },
+    docId: "guide",
+    aliases: [
+      {
+        alias_type: "term",
+        id: "review",
+        name: "レビュー",
+        aliases: [],
+        description: DESCRIPTION_MARKDOWN,
+      },
+    ],
+  });
+  // 検証
+  const tips = itemsOf({ list: tipBodies(html), count: 4 });
+  const steps = ["../steps.md", "../steps.md", "../steps.md", "./steps.md"];
+  for (const [index, tip] of tips.entries()) {
+    const word = words[index];
+    expect(tip, word).toContain("<strong>重要</strong>");
+    expect(tip, word).toContain("<code>docs/</code>");
+    const list = innerHtml({ html: tip, needle: 'class="mdmark-value-list"' });
+    expect(findTags({ html: list, needle: 'role="listitem"' })).toHaveLength(2);
+    expect(tip, word).toContain(`<a href="${String(steps[index])}">手順</a>`);
+    const text = plainText(tip);
+    expect(text, word).toContain("手順 2 行目 <name>");
+    for (const literal of ["# 見出し", "![図](a.png)", "&amp;"]) {
+      expect(text, word).toContain(literal);
+    }
+    expect(tip, word).not.toMatch(/href="javascript:/i);
+    expect(tip, word).not.toMatch(
+      /<(?:p|ul|ol|li|pre|blockquote|div|img)[\s>]/,
+    );
+  }
+  // 検証: ブラウザの解析器で読み込んでも、ツールチップが単語と同じ段落の中に残る
+  const dir = await createTempDir();
+  await writeFiles({ root: dir, files: { "a.html": html } });
+  const { page } = await browser.openHtml({ htmlFile: join(dir, "a.html") });
+  const paragraphs = await page.evaluate(() =>
+    [...document.querySelectorAll(".mdmark-term")].map((term) => {
+      const paragraph = term.closest("p");
+      const tip = term.nextElementSibling;
+      return {
+        contained: tip !== null && paragraph?.contains(tip) === true,
+        last: paragraph?.lastChild?.textContent,
+      };
+    }),
+  );
+  expect(paragraphs).toEqual(
+    words.map(() => ({ contained: true, last: "の後ろの文字。" })),
+  );
+});
+
+// 注意書きのタイトルと、行へのリンクを持つ先頭のセルの文字を、1 つの要素で包む（正常系（装飾を持つ注意書きのタイトルと先頭のセル））
+test("test_normal_when_label_text_wrapped", async () => {
+  // 準備
+  const render = await loadRender();
+  const text = "前の**太字**と`code`と[リンク](a.md)の後";
+  const drawn =
+    '前の<strong>太字</strong>と<code>code</code>と<a href="a.md">リンク</a>の後';
+  // 実行
+  const html = render({
+    markdown: [
+      `> [!NOTE] ${text}`,
+      "> 本文",
+      "",
+      `> [!NOTE]- ${text}`,
+      "> 本文",
+      "",
+      '<!-- table: {"features": {"rowlink": {}}} -->',
+      "",
+      "| 名前 | 値 |",
+      "| --- | --- |",
+      `| ${text} | 1 |`,
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n"),
+  });
+  // 検証
+  const titles = matches({
+    text: html,
+    pattern:
+      /<(p|summary) class="markdown-alert-title">[\s\S]*?<\/(?:p|summary)>/g,
+  });
+  expect(titles).toHaveLength(2);
+  for (const title of titles) {
+    expect(title).toMatch(
+      /^<\w+ class="markdown-alert-title"><span class="mdmark-label-text">[\s\S]*<\/span><\/\w+>$/,
+    );
+    expect(innerHtml({ html: title, needle: "mdmark-label-text" })).toBe(
+      `<span class="mdmark-visually-hidden">補足: </span>${drawn}`,
+    );
+  }
+  const cell = innerHtml({ html, needle: 'class="mdmark-row-link-cell"' });
+  expect(cell).toMatch(
+    /^<span class="mdmark-label-text">[\s\S]*<\/span><a class="mdmark-row-anchor"/,
+  );
+  expect(innerHtml({ html: cell, needle: "mdmark-label-text" })).toBe(drawn);
+  expect(findTag({ html, needle: "<tr id=" })).toContain(
+    'id="前の太字とcodeとリンクの後"',
+  );
+  expect(findTag({ html, needle: "mdmark-row-anchor" })).toContain(
+    'aria-label="「前の太字とcodeとリンクの後」の行へのリンク"',
+  );
+});
+
+// 用語の説明を描く時間の上限（ミリ秒。非機能要件『用語の多い文書で説明を描く時間』）
+const DESCRIPTIONS_LIMIT_MS = 70;
+// 1 つの文書に出す用語の数（同じ非機能要件の件数）
+const DESCRIPTION_COUNT = 676;
+
+/** 5〜20 文字のかなと漢字の後ろに連番を付けた単語 */
+const manyWords = Array.from({ length: DESCRIPTION_COUNT }, (...[, index]) => {
+  const letters = "用語説明表示文書のかなと漢字を並べた長い単語";
+  return `${letters.slice(0, 5 + (index % 16))}${String(index).padStart(3, "0")}`;
+});
+
+/** 連番ごとに異なる、全ての記法を持つ意味 */
+const manyMeaning = (index: number): string =>
+  [
+    `**太字 ${String(index)}** と \`code\` と [例](https://example.com/${String(index)})`,
+    "",
+    "- 1 つ目",
+    "- 2 つ目",
+    "",
+    "> 引用",
+    "",
+    "```",
+    "npm test",
+    "```",
+  ].join("\n");
+
+// 676 件の用語の Markdown の意味を、非機能要件の上限の中で描く（正常系（多くの用語の説明を描く））
+test("test_normal_when_many_descriptions", async () => {
+  // 準備
+  const render = await loadRawRender();
+  const markdown = manyWords.map((word) => `${word}を使用する。`).join("\n\n");
+  const indexOf = (meaningOf: (index: number) => string): MdmarkIndex => ({
+    schema: 2,
+    docs: [],
+    terms: manyWords.map((...[term, index]) => ({
+      id: `t${String(index)}`,
+      term,
+      meaning: meaningOf(index),
+    })),
+  });
+  const written = indexOf(manyMeaning);
+  const plain = indexOf(() => "説明");
+  const timeOf = (index: MdmarkIndex): number => {
+    const start = performance.now();
+    render({ markdown, index });
+    return performance.now() - start;
+  };
+  // 実行: 初回を除き、続けて 5 回ずつ測る
+  const html = render({ markdown, index: written });
+  render({ markdown, index: plain });
+  const fastestOf = (index: MdmarkIndex): number =>
+    Math.min(...Array.from({ length: 5 }, () => timeOf(index)));
+  const writtenTime = fastestOf(written);
+  const plainTime = fastestOf(plain);
+  // 検証: それぞれの最小の差
+  expect(writtenTime - plainTime).toBeLessThanOrEqual(DESCRIPTIONS_LIMIT_MS);
+  const tips = tipBodies(html);
+  expect(tips).toHaveLength(DESCRIPTION_COUNT);
+  for (const [index, tip] of tips.entries()) {
+    expect(tip).toContain(`<strong>太字 ${String(index)}</strong>`);
+    expect(tip).toContain('role="list"');
   }
 });

@@ -17,6 +17,7 @@ import {
   type TipList,
 } from "../diagram/diagram.part.ts";
 import { NOTE_OWNER_PREFIX, noteOwnerId } from "../footnote/footnote.part.ts";
+import { withoutValueFocus } from "../markdown-value/value-html.logic.ts";
 import { isColorName } from "../shared/colors.logic.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconNodeSvg } from "../shared/icon-node.logic.ts";
@@ -131,7 +132,7 @@ const polyline = (points: Array<[number, number]>) => ({
 /** 部品『mapの構成図』の引数 */
 export type MapFlowArgs = {
   layout: MapLayout;
-  /** 用語から意味（`data-map-terms`）。ノードの名前の中の用語に下線を付ける */
+  /** 用語から描いた意味の HTML（`data-map-terms`）。ノードの名前の中の用語に下線を付ける */
   terms?: Record<string, string> | undefined;
   /** 設定の map.kinds（Mermaid のクラスごとのノードの種類） */
   kinds: Record<string, MapKind>;
@@ -308,21 +309,17 @@ const disclosure = ({
 const groupTitle = ({
   group,
   current,
-  multiline = false,
   ownerId,
 }: {
   group: { id: string; title: string };
   current: boolean;
-  /** 2 行以上のタイトルか */
-  multiline?: boolean;
   ownerId?: string | undefined;
 }): string => {
   const { id, title } = group;
   const owner = ownerId === undefined ? "" : ` id="${escapeHtml(ownerId)}"`;
-  const lines = multiline ? " is-multiline" : "";
   return current
-    ? `<span class="map-group-title is-current${lines}"${owner}${ownerId === undefined ? "" : ' tabindex="-1"'}>${escapeHtml(title)}</span>`
-    : `<button class="map-group-title${lines}" type="button"${owner} data-group-enter="${escapeHtml(id)}" aria-label="${escapeHtml(`${toSingleLineLabel(title)}の中へ入る`)}" title="中へ入る">${escapeHtml(title)}</button>`;
+    ? `<span class="map-group-title is-current"${owner}${ownerId === undefined ? "" : ' tabindex="-1"'}>${escapeHtml(title)}</span>`
+    : `<button class="map-group-title" type="button"${owner} data-group-enter="${escapeHtml(id)}" aria-label="${escapeHtml(`${toSingleLineLabel(title)}の中へ入る`)}" title="中へ入る">${escapeHtml(title)}</button>`;
 };
 
 /** `hints` がオフのとき、注記を持つ要素の持ち主の `id`（オンか注記を持たなければ `undefined`） */
@@ -551,7 +548,7 @@ const markTerms = ({
   return out;
 };
 
-/** ツールチップの説明の文（逃がした HTML）の中の用語を、フォーカスを持たない下線にし、末尾に「{用語}：{意味}」の行を並べる */
+/** ツールチップの説明の文（逃がした HTML）の中の用語を、フォーカスを持たない下線にし、末尾に「{用語}：{意味}」の行を並べる。説明のツールチップは中へ移れないため、意味はフォーカスを受ける要素を除いた HTML にする */
 const markTipTerms = ({
   tips,
   terms,
@@ -586,7 +583,7 @@ const markTipTerms = ({
       const lines = used
         .map(
           (word) =>
-            `<span class="mdmark-term-tip-meaning map-tip-term"><span class="mdmark-term">${escapeHtml(word)}</span>：${escapeHtml(terms?.[word] ?? "")}</span>`,
+            `<span class="mdmark-term-tip-meaning map-tip-term"><span class="mdmark-term">${escapeHtml(word)}</span>：${withoutValueFocus(terms?.[word] ?? "")}</span>`,
         )
         .join("");
       return `<span class="mdmark-term-tip-meaning">${out}</span>${lines}`;
@@ -601,7 +598,7 @@ type TermMarker = {
   tips: TipList;
 };
 
-/** `terms`（用語から意味）の下線を付ける関数と、そのツールチップ */
+/** `terms`（用語から描いた意味の HTML）の下線を付ける関数と、そのツールチップ */
 const termMarker = ({
   terms,
   id,
@@ -1085,10 +1082,10 @@ const flowWire = ({
   };
 };
 
-/** 開いたグループの、2 行以上のタイトルの行の矩形 */
+/** 開いたグループの、タイトルの行の矩形 */
 const titleRows = (layout: MapLayout): Rect[] =>
   layout.groups
-    .filter((group) => !group.collapsed && isTallTitle(group))
+    .filter((group) => !group.collapsed)
     .map(({ x, y, w, titleHeight }) => ({ x, y, w, h: titleHeight }));
 
 /** 線の Mermaid の色（`linkStyle {番号}` を `linkStyle default` に重ねる。計画した変更を持つ線は変更の色を優先する） */
@@ -1444,10 +1441,6 @@ type GroupMark = (args: { id: string; title: string }) => string;
 /** 構成図のグループ 1 つ */
 type MapGroup = MapLayout["groups"][number];
 
-/** 2 行以上のタイトルの行か */
-const isTallTitle = ({ titleHeight }: MapGroup): boolean =>
-  titleHeight > MAP_LAYOUT.groupTitle;
-
 /** 開いたグループの面とタイトルの行。グループは外側から順に、線とノードの下に重ねる */
 const renderOpenGroups = ({
   args,
@@ -1483,12 +1476,11 @@ const renderOpenGroup = ({
   const current = group.id === args.entered;
   // 中へ入ったグループと薄く残したグループのほかは、タイトルの行の帯をドラッグして動かせる
   const movable = !current && !group.faded;
-  const multiline = isTallTitle(group);
   const classes = `map-group${group.faded ? " map-faded" : ""}${current ? " is-entered" : ""}${movable ? " map-movable" : ""}${args.dragging === group.id ? " is-dragging" : ""}`;
   const bar = movable
     ? `<div class="map-group-bar" data-drag-owner tabindex="0" role="button" aria-label="${escapeHtml(`${toSingleLineLabel(group.title)}を動かす`)}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" title="ドラッグでグループを動かす"></div>`
     : "";
-  return `<div class="${classes}" data-group="${escapeHtml(group.id)}" style="left:${String(group.x)}px;top:${String(group.y)}px;width:${String(group.w)}px;height:${String(group.h)}px;--map-group-title-height:${String(group.titleHeight)}px${groupTint({ args, id: group.id })}">${bar}<div class="map-group-head${multiline ? " is-multiline" : ""}" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: true })}${groupTitle({ group, current, multiline, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark({ id: group.id, title: group.title })}</div>${movable ? groupFrame(group.title) : ""}</div>`;
+  return `<div class="${classes}" data-group="${escapeHtml(group.id)}" style="left:${String(group.x)}px;top:${String(group.y)}px;width:${String(group.w)}px;height:${String(group.h)}px;--map-group-title-height:${String(group.titleHeight)}px${groupTint({ args, id: group.id })}">${bar}<div class="map-group-head" data-drag-owner>${disclosure({ id: group.id, title: group.title, expanded: true })}${groupTitle({ group, current, ownerId: plainOwnerId({ args, elementId: group.id }) })}${groupMark({ id: group.id, title: group.title })}</div>${movable ? groupFrame(group.title) : ""}</div>`;
 };
 
 /** 閉じたグループの名前の後ろの文字（無ければ「ノード {数} 件」） */
@@ -2056,7 +2048,7 @@ export const renderMapBand = ({
 /** 部品『mapのシーケンス図』の引数 */
 export type MapSequenceArgs = {
   sequence: Sequence;
-  /** 用語から意味（`data-map-terms`）。参加者の名前・メッセージの文・ノートの文の中の用語に下線を付ける */
+  /** 用語から描いた意味の HTML（`data-map-terms`）。参加者の名前・メッセージの文・ノートの文の中の用語に下線を付ける */
   terms?: Record<string, string> | undefined;
   /** 補足の notes（記載の順に 1 からのメッセージの番号から説明）。説明を持つメッセージの線にツールチップを付ける */
   notes?: Record<string, string> | undefined;

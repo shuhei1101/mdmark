@@ -4046,6 +4046,109 @@ flows:
     expected:
       - 2 通りとも `render` が `TypeError` を投げ、メッセージに誤った指定の名前（`breaks` か `headingIds`）を含む
     test: test_error_when_breaks_or_heading_ids_not_boolean
+  - name: 正常系（Markdown の説明）
+    summary: 用語の意味・関連文書の `description`・代わりの用語の意味・エイリアスの `description` を、行内の要素のみで組んだ Markdown の表示にする
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: Markdown の説明を持つ索引とエイリアス
+        description: 描く文書 `guide`（`docs/guide.md`）と、別名 `手引き` を持つ文書 `api`（`api.md`）を持ち、用語 `ワークスペース`（`avoid` に `作業場`）の意味と `api` の `description` に同じ値を記載した索引と、同じ値を `description` に持つ `term` のエイリアス `レビュー`
+        notes: 値は `**重要**な \`docs/\` と[手順](./steps.md)\n2 行目 <name>\n\n- 1 件目\n- 2 件目\n\n# 見出し\n\n![図](a.png) &amp; [実行](javascript:alert(1))`
+      - name: Markdown
+        description: '`ワークスペース`・`作業場`・`手引き`・`レビュー` が、別のセクションの段落に 1 回ずつ出る文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown, index, docId, aliases })
+        M->>M: 該当した単語の説明を Markdown として描く
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 4 つのツールチップの説明のどれにも、`strong` の `重要`・`code` の `docs/`・`role="list"` の中の `role="listitem"` 2 つがある
+      - '`手順` のリンクの `href` が、索引の意味と `description` では `../steps.md`、エイリアスでは `./steps.md`'
+      - '`2 行目 <name>` が前の行に空白で続き、`<name>`・`# 見出し`・`![図](a.png)`・`&amp;` が記載した文字のまま出て、`href` が `javascript:` で始まるリンクが無い'
+      - 4 つのツールチップの中に、`p`・`ul`・`ol`・`li`・`pre`・`blockquote`・`div`・`img` の要素が無い
+      - HTML 文字列をブラウザの解析器で読み込むと、ツールチップの要素が単語と同じ段落の中にあり、単語の後ろの文字が同じ段落に続く
+    test: test_normal_when_markdown_description
+    refs:
+      - to: SC-472-65
+        item: scenarios[正常シナリオ（Markdown の説明を読む）]
+        type: references
+        when: フロー「正常系（Markdown の説明）」を変えるときに、シナリオ『用語の意味をツールチップで確認する』の「正常シナリオ（Markdown の説明を読む）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（装飾を持つ注意書きのタイトルと先頭のセル）
+    summary: 注意書きのタイトルと行へのリンクを持つ先頭のセルの文字を、1 つの要素で包む
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 装飾を持つ Markdown
+        description: タイトルが `前の**太字**と\`code\`と[リンク](a.md)の後` の `[!NOTE]` と `[!NOTE]-` の注意書きと、先頭のセルが同じ文字の `rowlink` の表を持つ文書
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown })
+        M->>M: タイトルと先頭のセルの文字を 1 つの要素で包む
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 つの注意書きのどちらも、`markdown-alert-title` の直下で文字を持つ要素が `span.mdmark-label-text` 1 つのみで、その中に `strong`・`code`・`a` と前後の文字が記載の順にある
+      - 表の先頭のセルの直下が、`span.mdmark-label-text` と `a.mdmark-row-anchor` の 2 つで、行の `id` と行へのリンクの名前が、包む前と同じ文字から作られる
+    test: test_normal_when_label_text_wrapped
+    refs:
+      - to: SC-472-64
+        item: scenarios[正常シナリオ（タイトルの一部に装飾とコメントを付ける）]
+        type: references
+        when: フロー「正常系（装飾を持つ注意書きのタイトルと先頭のセル）」を変えるときに、シナリオ『注意書きを記載する』の「正常シナリオ（タイトルの一部に装飾とコメントを付ける）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（行へのリンクを持つセルの一部に装飾とコメントを付ける）]
+        type: references
+        when: フロー「正常系（装飾を持つ注意書きのタイトルと先頭のセル）」を変えるときに、シナリオ『表を操作する』の「正常シナリオ（行へのリンクを持つセルの一部に装飾とコメントを付ける）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（多くの用語の説明を描く）
+    summary: Markdown の意味を持つ用語 676 件が 1 つの文書に出ても、非機能要件『用語の多い文書で説明を描く時間』の上限の中で説明を描く
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 用語の多い文書
+        description: 5〜20 文字のかなと漢字の後ろに連番を付けた単語 676 件が、段落に 1 回ずつ出る文書
+      - name: 2 つの索引
+        description: 676 件の単語を用語に持ち、意味が連番ごとに異なる Markdown の索引と、全ての意味が記号の無い同じ単語 `説明` の索引
+        notes: Markdown の意味は、強調・行内のコード・リンクを持つ 1 行と、2 項目の箇条書き・引用・1 行のコードブロック
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown, index: 記号の無い意味, docId })
+        M-->>C: HTML 文字列
+        C->>M: render({ markdown, index: Markdown の意味, docId })
+        M->>M: 676 件の意味を Markdown として描く
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 つの `render` の時間の差が、非機能要件『用語の多い文書で説明を描く時間』の上限以内
+      - Markdown の意味の索引では、676 件のツールチップのそれぞれに、その連番の太字と箇条書きがある
+    test: test_normal_when_many_descriptions
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
@@ -4239,7 +4342,7 @@ constraints:
       表のマーカーで囲まない表の `^^`・`<<` は文字のまま出す。
       セルの `rowspan`・`colspan`・`scope`・`hidden` は記法が出したセルだけが持つ
   - item: 注意書き
-    constraint: '1 行目が `[!NOTE]`・`[!TIP]`・`[!IMPORTANT]`・`[!WARNING]`・`[!CAUTION]` の引用を、`<div class="markdown-alert markdown-alert-{種類の小文字}">` とタイトル `<p class="markdown-alert-title">{補足・ヒント・重要・警告・注意}</p>` にし、種類の文字を本文から除外する。末尾に `-` を付けた種類は `<details class="markdown-alert markdown-alert-{種類}">` と `<summary class="markdown-alert-title">` にし、`+` を付けた種類は同じ `details` に `open` を付ける。種類（と `-`・`+`）の後ろに文字があれば、タイトルの文字をその文字にし、タイトルの頭に `<span class="mdmark-visually-hidden">{補足・ヒント・重要・警告・注意}: </span>` を配置する。注意書きの本文の中の引用も同じ規則で注意書きにする（入れ子）。知らない種類は `note` として出す'
+    constraint: '1 行目が `[!NOTE]`・`[!TIP]`・`[!IMPORTANT]`・`[!WARNING]`・`[!CAUTION]` の引用を、`<div class="markdown-alert markdown-alert-{種類の小文字}">` とタイトル `<p class="markdown-alert-title">{補足・ヒント・重要・警告・注意}</p>` にし、種類の文字を本文から除外する。末尾に `-` を付けた種類は `<details class="markdown-alert markdown-alert-{種類}">` と `<summary class="markdown-alert-title">` にし、`+` を付けた種類は同じ `details` に `open` を付ける。種類（と `-`・`+`）の後ろに文字があれば、タイトルの文字をその文字にし、タイトルの頭に `<span class="mdmark-visually-hidden">{補足・ヒント・重要・警告・注意}: </span>` を配置する。注意書きの本文の中の引用も同じ規則で注意書きにする（入れ子）。知らない種類は `note` として出す。タイトルの文字（種類の `mdmark-visually-hidden` を含む）は 1 つの `<span class="mdmark-label-text">` で包み、装飾の要素をタイトルの直下に配置しない'
   - item: タブ
     constraint: '`<!-- tabs -->` の範囲を `<div class="mdmark-tabs">` で囲み、範囲で最初に出る見出しの階層で区切った中身ごとに `<div class="mdmark-tab-panel">` に入れる。
 
@@ -4342,7 +4445,7 @@ constraints:
     constraint: '`hints` がオンのとき、埋め込んだ HTML の中の `data-hint` を持つ要素に、ツールチップの中身を `<span class="mdmark-hint-tip" role="tooltip" id="mdmark-hint-{n}" hidden>` で配置する（`{n}` は文書の頭からの通し番号）。`data-hint` の要素は、行内の要素（`span`・`a`・`abbr`・`b`・`strong`・`em`・`i`・`code`・`small`・`mark`・`sub`・`sup`・`time`・`kbd`・`q`・`s`・`u`）なら class `mdmark-hint-inline`・`tabindex="0"`・`aria-describedby` を付け、それ以外のブロックの要素は class `mdmark-hint-block` を付けて最後の子に `<button type="button" class="mdmark-hint-mark" aria-label="説明" aria-describedby="mdmark-hint-{n}">` を追加する。`hints` がオフのときは、`data-hint` の属性と ER 図のテーブルと列の説明のツールチップの中身とマーカーを出さない（テーブルと列の名前は出す）。`data-hint` の値は Markdown として解析せず、文字として出す'
     notes: マーカーのアイコンは CSS で付ける。開く操作は `mount`
   - item: 表の行の ID とリンク
-    constraint: '`rowlink` の表の本文の各行に、先頭のセルの文字（タグを除いたもの）から見出しの ID と同じ規則で作った `id` を付ける。見出しの ID を先に決め、行の ID が文書の中の見出し・前の行の ID と重なれば `-1`・`-2` を付ける。先頭のセルの文字から ID が作れないときは `row` を元にする。先頭のセルの中身の後ろに `<a class="mdmark-row-anchor" href="#{ID}" aria-label="「{先頭のセルの文字}」の行へのリンク">` を配置する'
+    constraint: '`rowlink` の表の本文の各行に、先頭のセルの文字（タグを除いたもの）から見出しの ID と同じ規則で作った `id` を付ける。見出しの ID を先に決め、行の ID が文書の中の見出し・前の行の ID と重なれば `-1`・`-2` を付ける。先頭のセルの文字から ID が作れないときは `row` を元にする。先頭のセルの中身を 1 つの `<span class="mdmark-label-text">` で包み、その後ろに `<a class="mdmark-row-anchor" href="#{ID}" aria-label="「{先頭のセルの文字}」の行へのリンク">` を配置する'
     notes: ID の作り方は確認ログの決定（行を追加しても、前に共有したリンクが同じ行を指す）
   - item: ビューのマーカー
     constraint: '`<!-- view: {JSON のオブジェクト} -->` 〜 `<!-- /view -->` の範囲を class `mdmark-view` の `div` にし、マーカーの引数を読み込んだ指定を `data-view` に JSON（`group` は `board.group.column` の列の位置か `null`、`mode` は `initial` の `board`・`table`、`boardDisabled` は `board.group.column` の列が表に無いときの記載の警告の `id` か空、`icons` は読み込めた `board.values.{値}.icon` の対応）で持たせ、中に範囲の表を記法の表と同じ構造（`columns.{列名}.filter` は表の `data-filter`、長文の列と `columns.{列名}.sort` は表のマーカーと同じく表の `data-no-sort`、`columns.{列名}.sort_order` は表のマーカーと同じく表の `data-sort-order`）で残す。ボードと切り替えは `mount` が作るため、`render` の出力だけを読み込む表示では表のまま読み込める。記載方法の誤りは記載の警告にし、`views` がオフのときは `mdmark-view` を作らず表だけを出す'
@@ -4687,7 +4790,7 @@ constraints:
 
       範囲は `<div class="mdmark-map" data-map="{図の番号}" data-map-kind="{図の種類}" data-map-args="{引数}">` にし（`{引数}` は印の JSON のオブジェクトから知っているキーだけを残し、空白なしの JSON にした文字）、中に Mermaid のソースのコードブロック（制約『コードブロック』のとおり。`data-mdmark-mermaid` と色分けの属性を付けない）と、補足の JSON の文字（マーカーの名前の後ろから `-->` の前まで）を持つ `<pre class="mdmark-map-data" hidden>` を配置する。
 
-      機能 `glossary` がオンで、範囲の Mermaid と補足の文字に索引か用語集の表の用語（意味を持つもの。エイリアスと文書の別名は除く）があれば、`div.mdmark-map` に `data-map-terms`（文字に出たままの用語から意味への JSON のオブジェクト）を付ける。
+      機能 `glossary` がオンで、範囲の Mermaid と補足の文字に索引か用語集の表の用語（意味を持つもの。エイリアスと文書の別名は除く）があれば、`div.mdmark-map` に `data-map-terms`（文字に出たままの用語から、制約「説明とコメントの本文の描画」のとおりに描いた意味の HTML への JSON のオブジェクト）を付ける。リンク先は描く文書を基準にした値で、記法を持たない用語集の表の意味は、文字をエスケープした HTML になる。
 
       図の番号は文書の中の map の範囲の順で 1 から。
 
@@ -4738,6 +4841,26 @@ constraints:
       - 段落の外へ取り出す動画・音声の直前か直後。前後に文字があるときは、間に続く動画・音声の数によらず、前の文字と後の文字の間の改行を 1 つの `<br />` にまとめる
 
       記法の読み取り（注意書きの 1 行目・マーカー・脚注の定義など）と、コードブロックの中は変えない。1 回の呼び出しの指定は、次の呼び出しに残らない
+  - item: 説明とコメントの本文の描画
+    constraint: |-
+      用語の意味・代わりの用語の意味・関連文書の `description`・エイリアスの `description` と、コメントの本文は、同じ処理で Markdown から HTML にする。
+
+      | 記載したもの | 扱い |
+      | --- | --- |
+      | 強調・箇条書き・番号付きリスト・行内のコード・リンク（`[文字](URL)`・`<URL>`・`http://` か `https://` で始まる URL）・段落・引用・` ``` ` で囲むコードブロック | Markdown として描く |
+      | 見出し・表・画像・区切り線・取り消し線・参照リンク・脚注・注記・タスクリスト・mdmark のマーカーと記法・HTML のタグ・文字参照（`&amp;` など） | 記載した文字のまま出す |
+
+      - 段落の中の 1 つの改行は、説明では空白にし、コメントの本文では改行にする。行末の空白 2 つか `\` による改行は、どちらでも改行にする
+      - 字下げした行は、コードブロックにせず段落にする
+      - コードブロックは、言語名とコピーのボタンの帯・色分け・行のマーカーを付けない
+      - リンクは制約「URL のスキーム」と同じ許可の検査にかける。`id:` のリンク先は `resolveIdLink` が返却した URL にし、関数が無い場合は本文と同じく許可しないリンク先として扱う
+      - 相対パスのリンク先は、索引の意味と `description` では索引のファイル、用語集の表の意味では表を持つ文書を基準に解き、描く文書を基準にした相対パスにする。エイリアスの `description` とコメントの本文は、記載した値のままにする
+      - `#見出し` のみのリンク先は、用語集の表の意味では、表を持つ文書のパスを補ってから同じ規則で解く（描く文書の表の場合は変えない）。ほかの値は基準にする文書を持たないため、記載した値のままにする
+      - 同じ値は、1 回の `render`・`mount`・`update` の中で 1 回のみ HTML にし、結果を再利用する（同じ用語にセクションごとに下線が付くため）。下線を付けない用語の説明は描かない
+      - 中の文字に出た用語と文書の別名は照合しない
+      - 用語集の表の意味は、記法を保った値（インターフェース定義『参照の表を作る』の `glossary[].meaningMarkdown`）があればそれを、無ければ `meaning` を文字のまま出す
+      - ツールチップの中は、段落・リストの項目・表のセルの中に配置しても HTML の解析で構造が崩れないように、行内の要素（`span`・`strong`・`em`・`code`・`a`・`br`）のみで組む。箇条書きと引用は `role` で伝える
+    notes: 要素の構造と `role` は部品設計で決める。説明を描く時間の上限は、非機能要件『用語の多い文書で説明を描く時間』に従う。`<mdmark-comment-list>` の本文は対象にしない（利用側が `renderBody` で描く）
 test_file: tests/integration/lib/render.test.ts
 tags:
   - name: topic:api
@@ -4747,3 +4870,5 @@ tags:
   - name: topic:画像
   - name: topic:改行
   - name: topic:見出し
+  - name: topic:markdown
+  - name: topic:コメント

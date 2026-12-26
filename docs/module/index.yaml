@@ -74,6 +74,10 @@ items:
   summary: ライブラリ本体 / CLI / figure-svg.ts
 - page: MOD-472-361.ts.yaml
   summary: ライブラリ本体 / 純粋な Markdown / pure-markdown.ts
+- page: MOD-1127-1.ts.yaml
+  summary: ライブラリ本体 / Markdown の値 / markdown-value.part.ts
+- page: MOD-1127-2.ts.yaml
+  summary: ライブラリ本体 / Markdown の値 / value-html.logic.ts
 - page: MOD-472-362.ts.yaml
   summary: ライブラリ本体 / 純粋な Markdown / pure-blocks.logic.ts
 - page: MOD-472-363.ts.yaml
@@ -112,6 +116,8 @@ items:
   summary: ライブラリ本体 / ビューとコメント / anchor.ts
 - page: MOD-472-164.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / bubble.ts
+- page: MOD-1127-4.ts.yaml
+  summary: ライブラリ本体 / ビューとコメント / comment-body.ts
 - page: MOD-1051-2.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / outside-press.ts
 - page: MOD-472-157.ts.yaml
@@ -276,6 +282,10 @@ items:
   summary: ライブラリ本体 / 索引と用語 / matches.ts
 - page: MOD-472-262.ts.yaml
   summary: ライブラリ本体 / 索引と用語 / paths.ts
+- page: MOD-1127-3.ts.yaml
+  summary: ライブラリ本体 / 索引と用語 / description.ts
+- page: MOD-1127-5.ts.yaml
+  summary: ライブラリ本体 / 索引と用語 / meaning-markdown.ts
 - page: MOD-472-267.ts.yaml
   summary: ライブラリ本体 / 索引と用語 / positions.ts
 - page: MOD-472-255.ts.yaml

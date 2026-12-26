@@ -38,6 +38,7 @@ import {
   type CliResult,
   GREET_SOURCE,
   linesOf,
+  runCli,
   TEST_LIB_SOURCE,
   useTempDirs,
   writeFiles,
@@ -1597,4 +1598,50 @@ test("test_error_when_document_outside_config_dir", async () => {
   await expectUntouched({ dir });
   expect(await readFile(join(dir, "docs", "index.yaml"), "utf8")).toBe(index);
   expect(await readFile(join(root, "outside.md"), "utf8")).toBe(outside);
+});
+
+// id: のリンク先を警告にする設定があっても、適用後の点検のずれにせずにバージョンを書き換える（正常系（map の id: のリンク先を警告にする設定がある））
+test("test_normal_when_map_id_link_warned", async () => {
+  // 準備
+  const pkg = packageOf("v0.5.0");
+  await setMigrations({ pkg, files: migrationFiles() });
+  const dir = await createWork(
+    `${OLD_CONFIG}check:\n  map:\n    idLinks:\n      mode: warn\n`,
+  );
+  const map = [
+    "<!-- map -->",
+    "",
+    "```mermaid",
+    "flowchart LR",
+    "  A[仕様]",
+    '  click A "id:SC-1"',
+    "```",
+    "",
+    "<!-- /map -->",
+    "",
+  ].join("\n");
+  await writeFiles({
+    root: dir,
+    files: { "docs/a.md": `${WORK_FILES["docs/a.md"]}\n${map}` },
+  });
+  // 実行
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
+  // 検証
+  expect(result.code).toBe(0);
+  const work = await readWork(dir);
+  const config: unknown = parse(work.config);
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.5.0");
+  expect(valueAt({ value: config, path: ["renamed"] })).toBe(1);
+  expect(
+    valueAt({ value: config, path: ["check", "map", "idLinks", "mode"] }),
+  ).toBe("warn");
+  expect(work.a).toBe(`# A\n\n<!-- callout -->\n\n${map}`);
+  expect(work.b).toBe("# B\n\n<!-- callout -->\n");
+  // 実行・検証: 同じフォルダの点検では、id: のリンク先がずれになる
+  const check = await runCli({ args: ["check"], cwd: dir });
+  const found = linesOf(check.stdout).filter((line) =>
+    line.includes(": map_invalid_value: "),
+  );
+  expect(found).toHaveLength(1);
+  expect(found[0]).toContain("A: id:SC-1");
 });

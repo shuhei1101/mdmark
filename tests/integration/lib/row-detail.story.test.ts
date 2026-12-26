@@ -1,5 +1,9 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { createBrowserHolder } from "../story.ts";
+import {
+  createBrowserHolder,
+  inlineMarkupLines,
+  pageOverflows,
+} from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -49,4 +53,17 @@ test("test_open", async () => {
   });
   expect(layout.below).toBe(true);
   expect(layout.sameWidth).toBe(true);
+});
+
+// 装飾とコメントのマーカーを持つ先頭のセルを、装飾の無いセルと同じ行の数で折り返す（InlineMarkup）
+test("test_inline_markup", async () => {
+  // 準備・実行
+  const page = await holder.openStory({ id: "parts-rowdetail--inline-markup" });
+  // 検証
+  const lines = await inlineMarkupLines(
+    page.locator("tbody td .mdmark-label-text").first(),
+  );
+  expect(lines.marked).toBe(lines.plain);
+  expect(lines.tallest).toBeLessThanOrEqual(lines.lineHeight + 1);
+  await expect(pageOverflows(page)).resolves.toBe(false);
 });

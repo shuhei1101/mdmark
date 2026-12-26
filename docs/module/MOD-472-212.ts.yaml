@@ -62,7 +62,7 @@ functions:
     container: src/render/index.ts
     kind: 関数
     scope: public
-    summary: 描くごとに `nonce` を作って `env` に入れ、解析器で Markdown を HTML にし、`sanitize` をかけ、コアルールが決めた `env.features` と、`env.warnings` に集めた記載の警告と一緒に返却する
+    summary: 描くごとに `nonce` を作って `env` に入れ、解析器で Markdown を HTML にし、`sanitize` をかけ、保留した説明の HTML を `restoreHeld` で戻し、コアルールが決めた `env.features` と、`env.warnings` に集めた記載の警告と一緒に返却する
     description: '`render` と `mount` が共通で使用する。`references.docs` があれば `normalizeIndex` で検査した索引の `docs` をそれに替え（索引が無いときも `docs` だけの索引にする）、`title` の無い文書は拡張子を落としたファイル名で補ってから `env.index` に入れる。`docId` は替えた後の `docs` で確認する。解析の前に `splitFrontmatter` で文書の先頭のフロントマターを空白にした Markdown を解析器に指定し、フロントマターの中身と閉じる行の位置を `env.frontmatter` に入れる（表示はコアルールの `insertFrontmatter` が差し込む）。解析器はモジュールで 1 つだけ作り（`createParser` を初めて使用するときに呼ぶ）、呼び出しごとの値は `env` で指定する。`nonce` は `crypto.getRandomValues` の 16 バイトを 16 進にしたもので、`sanitize` が出力から除外するため、同じ入力には同じ文字列を返却する'
     args:
       - name: options
@@ -78,6 +78,7 @@ functions:
       - MOD-472-217#functions[splitFrontmatter]
       - MOD-472-305#functions[resolveFeatures]
       - MOD-472-254#functions[normalizeIndex]
+      - MOD-472-311#functions[restoreHeld]
     unit_tests:
       - name: test_render_document_when_frontmatter
         case: 正常
@@ -139,6 +140,12 @@ functions:
         condition: '`<!-- toc -->`・`# 手引き`・`## 詳細 {#detail}`・`##### 細目`・引用の中の見出し・見出しで区切ったタブを持つ文書を、`headingIds: false`、続けて指定なしで描く。`sections` がオフの場合も描く'
         mock: なし
         expected: 1 回目は `h1`〜`h6` に `id` が無く、`mdmark-anchor`・`mdmark-toc`・`{#detail}` が無い。`mdmark-section-body` が `id` を持たず `data-section-key` の `section-手引き`・`section-detail` を持ち、タブが組み立てられる。2 回目は指定しない場合の HTML と同じ
+      - name: test_render_document_when_descriptions_held
+        summary: 説明は検査の後に戻し、文書と索引に記載した保留のマーカーの文字は説明に置き換えない
+        case: 正常
+        condition: 保留のマーカーに似せた文字と `<script>` を持つ本文と、同じ文字・`onerror` を持つ `<img>`・`javascript:` のリンクを意味に持つ用語
+        mock: なし
+        expected: 意味の `strong` が 1 つで、`<img>` は文字のまま出る。`<script`・`<img`・`javascript:` の `href`・`data-mdmark-own` が無く、似せた文字は本文と意味に文字のまま残る
   - name: collectWarnings
     title: 記載の警告を取り出す
     container: src/render/index.ts

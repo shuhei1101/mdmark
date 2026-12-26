@@ -123,7 +123,7 @@ args:
     type: object
     required: false
     default: なし（下線を付けない）
-    description: 用語から意味への対応。テーブル名と列の名前の中の用語を `span.mdmark-term` にする
+    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）。テーブル名と列の名前の中の用語を `span.mdmark-term` にする
   - name: layout.wires[].label
     type: string
     required: false

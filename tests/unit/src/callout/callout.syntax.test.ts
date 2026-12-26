@@ -48,7 +48,7 @@ test("test_build_callouts", () => {
   for (const [, lower, title] of kinds) {
     expect(html).toContain(`markdown-alert-${String(lower)}`);
     expect(html).toContain(
-      `<p class="markdown-alert-title">${String(title)}</p>`,
+      `<p class="markdown-alert-title"><span class="mdmark-label-text">${String(title)}</span></p>`,
     );
   }
   expect(html).not.toContain("[!");
@@ -89,7 +89,7 @@ test("test_build_callouts_when_titled_and_nested", () => {
   const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
-    '<p class="markdown-alert-title"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</p>',
+    '<p class="markdown-alert-title"><span class="mdmark-label-text"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</span></p>',
   );
   expect(html).toContain(
     '<details class="markdown-alert markdown-alert-note" open>',

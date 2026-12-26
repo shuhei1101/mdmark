@@ -17,7 +17,7 @@ preconditions:
   - リポジトリに npm へパッケージ `@shuhei_nishikawa/mdmark` を公開する認証が登録されている
   - タグの commit の `dist/` が、そのタグのバージョンでビルドした配布物になっている
   - リポジトリに `確認:task-planner` のラベルがある
-success_guarantee: registry の `@shuhei_nishikawa/mdmark` に、タグの `v` を除いたバージョンがあり、その中身はタグの commit の `dist/` と、workflow を動かした既定のブランチの `LICENSE` のみで、`dist/` の中の相対パスはリポジトリと同じ。公開したバージョンが registry のバージョンの中で semver で最も大きい場合は `dist-tags.latest` がそのバージョンになり、小さい場合は `dist-tags.latest` が変わらない。`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/{ファイル}` がタグの commit の `dist/{ファイル}` を返却する。
+success_guarantee: registry の `@shuhei_nishikawa/mdmark` に、タグの `v` を除いたバージョンがあり、その中身はタグの commit の `dist/` と CLI が実行時に読み込むファイル、workflow を動かした既定のブランチの `LICENSE`、CLI の起動方法と依存を宣言した `package.json` のみで、`dist/` の中の相対パスはリポジトリと同じ。CLI が実行時に読み込むファイルがそろわないタグの場合は、`dist/`・`LICENSE` と、CLI の起動方法と依存を宣言しない `package.json` のみになる。公開したバージョンが registry のバージョンの中で semver で最も大きい場合は `dist-tags.latest` がそのバージョンになり、小さい場合は `dist-tags.latest` が変わらない。`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/{ファイル}` がタグの commit の `dist/{ファイル}` を返却する。
 minimal_guarantee: 公開が失敗した場合は、registry に中身の欠けたバージョンも、タグと違うバージョンも残らず、`dist-tags.latest` も変わらない。失敗した実行の URL を持つ `確認:task-planner` の Issue が 1 件のみ open になる。
 scenarios:
   - name: 正常シナリオ
@@ -38,7 +38,7 @@ scenarios:
         participant R as npm の registry
         participant C as jsDelivr
         D->>GA: テスト用のタグと registry を指定して workflow を手動で起動する
-        GA->>GA: タグの dist/ と既定のブランチの LICENSE から公開用のパッケージを作る
+        GA->>GA: タグの dist/ と CLI が読み込むファイル、既定のブランチの LICENSE から公開用のパッケージを作る
         GA->>R: バージョン {X.Y.Z} を公開する
         R-->>GA: 公開を受け付ける
         GA->>R: dist-tag latest を {X.Y.Z} にする
@@ -49,14 +49,15 @@ scenarios:
       <!-- /map -->
     expected:
       - テスト用の registry の `@shuhei_nishikawa/mdmark` にタグのバージョンがあり、`dist-tags.latest` がそのバージョン
-      - 公開したバージョンのファイルの一覧が、タグの commit の `dist/` のファイルと、既定のブランチの `LICENSE` と `package.json` のみ
+      - 公開したバージョンのファイルの一覧が、タグの commit の `dist/` のファイルと CLI が実行時に読み込むファイル、既定のブランチの `LICENSE`、`package.json` のみ
+      - 公開したバージョンの `package.json` が、CLI の起動方法（`bin` の `mdmark`）と、タグの commit の `package.json` と同じバージョンの `yaml`・`esbuild` の依存を持ち、ほかの依存を持たない
       - '`@shuhei_nishikawa/mdmark@{バージョン}/dist/index.js` が、タグの commit の `dist/index.js` と同じ内容を返却する'
       - 失敗の Issue は起票されない
     test: test_normal
   - name: 正常シナリオ（既存のタグを手動で公開する）
     setup:
       - name: 既存のタグ
-        description: テスト用の registry に無い、`dist-tags.latest` のバージョンより小さいバージョンのテスト用のタグ。`LICENSE` を持たない commit（`v0.8.0` 以前と同じ状態）に打つ
+        description: テスト用の registry に無い、`dist-tags.latest` のバージョンより小さいバージョンのテスト用のタグ。`LICENSE` と `content/` を持たない commit（`v0.8.0` 以前と同じ状態）に打つ
       - name: Mock
         description: 正常シナリオと同じテスト用の registry
         notes: workflow を、公開するタグを入力にして手動で起動する
@@ -69,7 +70,7 @@ scenarios:
         participant GA as GitHub Actions
         participant R as npm の registry
         D->>GA: 既存のタグを指定して workflow を手動で起動する
-        GA->>GA: 指定したタグの dist/ と既定のブランチの LICENSE から公開用のパッケージを作る
+        GA->>GA: CLI が読み込むファイルがそろわないため、指定したタグの dist/ と既定のブランチの LICENSE のみから公開用のパッケージを作る
         GA->>R: タグのバージョンを公開する
         R-->>GA: 公開を受け付ける
         GA-->>D: dist-tag latest は動かさずに成功で終える
@@ -80,6 +81,7 @@ scenarios:
       - テスト用の registry に、指定したタグのバージョンがある
       - '`dist-tags.latest` が、起動の前と同じバージョンのまま'
       - 失敗の Issue は起票されない
+      - 公開したバージョンのファイルの一覧が、タグの commit の `dist/` のファイル、既定のブランチの `LICENSE`、`package.json` のみで、`package.json` が `bin` と依存を持たない
     test: test_normal_when_existing_tag_dispatched
   - name: 正常シナリオ（同じバージョンが公開済み）
     setup:
@@ -209,3 +211,4 @@ tags:
   - name: tool:npm
   - name: topic:バージョン
   - name: topic:通知
+  - name: topic:cli

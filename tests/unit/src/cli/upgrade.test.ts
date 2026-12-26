@@ -960,3 +960,36 @@ test("test_collect_script_documents_when_include_matches_folder", async () => {
     "docs/sub/c.md",
   ]);
 });
+
+// map の id: のリンク先の警告を失敗に数えない（正常系）
+test("test_run_upgrade_when_map_id_links_warned", async () => {
+  // 準備
+  const { runUpgrade } = await loadModule();
+  const { mapRange } = await import("../../helpers/map.ts");
+  const fixture = await createFixture({
+    config: `${OLD_CONFIG}check:\n  map:\n    idLinks:\n      mode: warn\n`,
+  });
+  await writeFiles({
+    root: fixture.work,
+    files: {
+      "docs/a.md": `# A\n\n${mapRange({ mermaid: 'flowchart LR\n  A --> B\n  click A "id:SC-1"\n' })}`,
+    },
+  });
+  const { io } = createIo(fixture.work);
+  // 実行
+  const code = await runUpgrade({
+    options: {
+      plan: false,
+      yes: false,
+      packageDir: fixture.packageDir,
+      cliVersion: "v0.5.0",
+      now: NOW,
+    },
+    io,
+    ask: failingAsk,
+  });
+  // 検証
+  expect(code).toBe(0);
+  const config: unknown = parse(await fixture.read("mdmark.config.yaml"));
+  expect(valueAt({ value: config, path: ["version"] })).toBe("v0.5.0");
+});

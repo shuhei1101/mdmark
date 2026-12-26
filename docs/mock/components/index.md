@@ -20,6 +20,7 @@
 | [comment](./comment/index.html) | 選んだ箇所のマーカー・文字を選んだときのコメントのボタン・入力欄と保存できない通知し・吹き出しと吹き出しの編集・削除・削除の確認、箇所へ移ったマーカー、箇所が見つからないコメントの一覧 |
 | [comment-margin-marker](./comment-margin-marker/index.html) | 本文の右の余白に、コメントの箇所の行の高さで配置する余白のマーカー（同じ行の箇所・吹き出しを開いている箇所・閉じた中の箇所・配置場所の案） |
 | [comment-marker-overflow](./comment-marker-overflow/index.html) | 件数を出さず、余白の無い文書でも本文の右へはみ出さない余白のマーカー（変更の前後・広い幅・狭い幅・右側の目次の有無・押せる範囲・データの量の場面） |
+| [comment-markdown](./comment-markdown/index.html) | 本文を Markdown で描いたコメントの吹き出し・削除の確認・編集欄と、箇所が見つからないコメントの一覧（変更の前後・文字のまま出す HTML と見出しと表・データの量の場面） |
 | [comment-selection-actions](./comment-selection-actions/index.html) | `<mdmark-comments>` の文字を選んだときにコメントのボタンの直後に並べる、利用側が指定したアイコンだけのボタン（指定なし・1 件・3 件・ポインター・フォーカス・長い名前・多い・上限を超える・指定の誤り） |
 | [csv-table](./csv-table/index.html) | 言語 `csv` のコードブロックを描いた表と、右端の RAW のボタンで元の CSV に切り替えた状態・マーカーの無い csv・列の数がそろわない記載の警告 |
 | [details-range](./details-range/index.html) | `details` のマーカーで囲んだ範囲の折りたたみ（閉じた・開いた・長いタイトル）と、閉じのマーカーが無い記載の警告 |
@@ -95,6 +96,7 @@
 | [table-menu-overflow](./table-menu-overflow/index.html) | 横にはみ出す表の、表のメニューのボタンの場所を、全ての行の右に取る案と見出し行の右端のみに取る案（横のスクロール・留めた列・隠した列・収まる表・`<mdmark-table>`・データの量の場面） |
 | [tabs](./tabs/index.html) | 見出しの文字をタブ名にしたタブと、URL の ID が指す見出しを持つタブを選ぶ処理、閉じたタブ・`title=` のタイトル、入れ子のタブ・太字のタブ名・入れ子の閉じが足りない記載の警告 |
 | [term-tooltip](./term-tooltip/index.html) | 用語と文書の別名の破線の下線・やめた言い方の波線の下線と、ポインター・フォーカスで開く用語・関連文書・代わりの用語のツールチップと、エイリアスの種類ごとのツールチップ・コマンドのコピーのボタン |
+| [term-tooltip-markdown](./term-tooltip-markdown/index.html) | 意味と説明を Markdown で描いた用語・関連文書・代わりの用語・エイリアスのツールチップ（変更の前後・データの量の場面） |
 | [toc](./toc/index.html) | 見出しを階層どおりに入れ子にした目次と、描いた文書の右側の目次（hover の右端の線・ピン止め、fixed のサイドバー、今いるセクションのハイライト、狭い幅の帯） |
 | [tree-lines-warning](./tree-lines-warning/index.html) | 罫線のフォルダ構成を言語が tree でないコードブロックに記載したときの記載の警告（言語 text・言語なし・罫線の行が 1 行だけ・警告を止めた・狭い幅） |
 | [view](./view/index.html) | マーカーの表の行を列の値ごとに並べたボードと表のビュー、切り替え・列の見出しのアイコン・表の列の絞り込み |
@@ -105,6 +107,7 @@
 | [mdmark-view](./mdmark-view/index.html) | ビューのカスタム要素の、アプリが描くカードの中身と選択中の項目・長い値・狭い幅・列の並びと 0 件の列・切り替えと絞り込みを出さない指定・狭い幅の縦の並び・背景のドラッグ |
 | [mdmark-map](./mdmark-map/index.html) | map の図のカスタム要素の、差分の色と凡例・Raw の記法・描かない種類の図の代わりの表示と通知・狭い幅 |
 | [map-long-text](./map-long-text/index.html) | map の図の改行を持たない長い文字の収め方の案 A・B（グループのタイトル・Git グラフのブランチ名とタグ・section と入れ子のブロックの見出し・切れ目の無い英数字・短い文字・ダーク） |
+| [map-title-wire](./map-title-wire/index.html) | 線が通る 1 行のグループのタイトルで線を隠す案 A と見せる案 B（図の種類ごと・入れ子・1 文字のタイトル・データの量の場面） |
 | [comment-close](./comment-close/index.html) | コメントの入力欄と編集欄の閉じ方の案 A・B（外側の押下・破棄の確認・閉じた後のフォーカス・保存を待つ間） |
 
 <!-- /table -->

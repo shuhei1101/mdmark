@@ -34,6 +34,9 @@ functions:
 
       `comment-button`・`comment-form`・`comment-bubble` は、`document.body` に `position: fixed` で配置する部品を描く先の要素の中に描くため、部品の HTML の前に `.mdmark-comment-add,.mdmark-comment-popover{position:static;max-width:100%}` の `style` を付ける（`max-width` は、描く先の要素の `padding` の内側に枠の幅を収める）。
 
+      `markdown-value` は、`renderMarkdownValue` に `markdown`・`breaks`・`interactive` を指定する（`markdown` は JSON として読み込まず、常に文字列のままにする）。`comment-bubble` と `comment-orphans` には、`createCommentBodyDrawer()` を `drawBody` に指定する。
+
+
       `selection-actions` は、`actions` の要素ごとに `storyIconSvg(icon)` で探した svg を `svg` に入れ（見つからなければ入れない）、`renderCommentButton()` と `renderSelectionActions({ actions, wrapped })` を `gap: 4px` の flex の `div` に並べる（`wrapped` が `true` のときは縦、それ以外は横）。前に `.mdmark-comment-add,.mdmark-selection-actions{position:static}` の `style` を付ける
 
 
@@ -92,6 +95,8 @@ functions:
       - MOD-472-163#functions[renderSelectionActions]
       - MOD-472-163#functions[renderCommentMarker]
       - '#functions[storyIconSvg]'
+      - MOD-1127-1#functions[renderMarkdownValue]
+      - MOD-1127-4#functions[createCommentBodyDrawer]
     unit_tests:
       - name: test_render_part_when_notice
         case: 正常
@@ -140,7 +145,7 @@ functions:
         summary: コメントの吹き出しを、描く先の要素の内側に収める `style` を付けて描く
         condition: '`component` が `comment-bubble`、`params` が `quote=テーマの変数&bodies=["本文"]`'
         mock: なし
-        expected: '`<div class="mdmark">` で包んだ、`<style>.mdmark-comment-add,.mdmark-comment-popover{position:static;max-width:100%}</style>` に続く `renderCommentBubble({ quote: "テーマの変数", bodies: ["本文"] })`'
+        expected: '`<div class="mdmark">` で包んだ、`<style>.mdmark-comment-add,.mdmark-comment-popover{position:static;max-width:100%}</style>` に続く `renderCommentBubble({ quote: "テーマの変数", bodies: ["本文"], drawBody: createCommentBodyDrawer() })`'
       - name: test_render_part_when_mermaid_diagram
         case: 正常
         summary: 見本の SVG のファイルを読み込み、図の枠で包んで描く
@@ -165,6 +170,12 @@ functions:
         condition: '`component` が `table` で、`params` の `fill` が `true` の場合と、`fill` が無い場合'
         mock: なし
         expected: '`true` は、描く先の要素の中が `<mdmark-table data-fill style="height: 320px"><div class="mdmark">` で始まり、その中の表の HTML が `fill` の無い場合と同じ。`fill` が無い場合は `mdmark-table` を持たない'
+      - name: test_render_part_when_markdown_value
+        case: 正常
+        summary: Markdown の値を引数どおりに描く
+        condition: '`component` が `markdown-value`、`params` が `markdown=**a**&interactive=false`。もう 1 つは `markdown=1`'
+        mock: なし
+        expected: '`<div class="mdmark">` で包んだ `renderMarkdownValue({ markdown: "**a**", interactive: false })` と、文字列の `1` を描いた HTML'
   - name: createRenderServer
     title: 描画のインターフェースを作る
     container: scripts/storybook-render.ts

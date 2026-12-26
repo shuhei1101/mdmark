@@ -284,7 +284,11 @@ const classIds = ({
   );
   found.linkProblems.push(
     ...shiftProblems({
-      items: mapLinkProblems({ links: diagram.links, idLinks }).problems,
+      items: mapLinkProblems({
+        links: diagram.links,
+        idLinks,
+        lines: diagram.linkLines,
+      }).problems,
       offset: line,
     }),
   );

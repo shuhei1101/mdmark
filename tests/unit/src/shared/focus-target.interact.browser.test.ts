@@ -143,3 +143,19 @@ test("test_focus_first", async () => {
   // 検証
   expect(none).toBeUndefined();
 });
+
+// Tab キーで移れる要素のみを返却する（正常系）
+test("test_contents_of", async () => {
+  // 準備
+  const { contentsOf } = await loadFocus();
+  const root = createRootFromHtml(
+    '<a href="#x">リンク</a><button type="button" disabled>無効</button><span tabindex="-1">外</span><span tabindex="0">中</span>文字',
+  );
+  // 実行
+  const contents = contentsOf(root);
+  // 検証
+  expect(contents.map((element) => element.textContent)).toEqual([
+    "リンク",
+    "中",
+  ]);
+});

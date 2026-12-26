@@ -74,6 +74,8 @@ export type ClassDiagram = {
   notes: ClassNote[];
   /** `click`・`link` の行のクラスの ID からリンク先 */
   links: Record<string, string>;
+  /** `click`・`link` の行のクラスの ID から、ソースの行（0 から） */
+  linkLines: Record<string, number>;
   /** `readMermaidStyles` が読み取ったクラスの色 */
   styles: MermaidStyles;
   problems: MapProblem[];
@@ -493,6 +495,17 @@ export const parseClassDiagram = (source: string): ClassDiagram => {
   };
   const problems: MapProblem[] = [];
   const links: Record<string, string> = {};
+  const linkLines: Record<string, number> = {};
+  const addLink = ({
+    link: [, , id = "", href = ""],
+    line,
+  }: {
+    link: RegExpExecArray;
+    line: number;
+  }): void => {
+    links[id] = href;
+    linkLines[id] = line;
+  };
   for (const [line, raw] of joinQuotedNotes(source.split("\n")).entries()) {
     const text = raw
       .replace(/%%.*$/, "")
@@ -511,7 +524,7 @@ export const parseClassDiagram = (source: string): ClassDiagram => {
     }
     const link = LINK_RE.exec(text);
     if (link) {
-      links[link[2] ?? ""] = link[3] ?? "";
+      addLink({ link, line });
       continue;
     }
     if (IGNORED_RE.test(text)) continue;
@@ -526,6 +539,7 @@ export const parseClassDiagram = (source: string): ClassDiagram => {
     relations: reading.relations,
     notes: reading.notes,
     links,
+    linkLines,
     styles: readMermaidStyles({
       lines: source.split("\n").slice(1),
       classTarget: "cssClass",
