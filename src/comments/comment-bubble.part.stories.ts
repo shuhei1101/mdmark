@@ -139,3 +139,27 @@ export const RemoveFailed: Story = {
     removeState: "failed",
   },
 };
+
+export const MarkdownBody: Story = {
+  name: "MarkdownBody",
+  parameters: { server: { id: "comment-bubble" } },
+  args: {
+    quote: "テーマの変数",
+    bodies:
+      '["**変数の名前**を一覧にしてほしい。\\nダークの値も同じ表に並べてください。\\n\\n- 色は `--mdmark-color-text`\\n- 角丸は `--mdmark-radius`\\n  - 既定は 4px\\n\\n詳細は [テーマの一覧](https://example.com/theme) を参照。","1. 設定を開く\\n2. 値を変える\\n\\n> 既定の値は変えない。\\n\\n```css\\n.mdmark { --mdmark-radius: 6px; --mdmark-color-link: #0f766e; }\\n```"]',
+    canEdit: true,
+    canRemove: true,
+  },
+};
+
+export const MarkdownEditing: Story = {
+  name: "MarkdownEditing",
+  parameters: { server: { id: "comment-bubble" } },
+  args: {
+    quote: "テーマの変数",
+    bodies:
+      '["**変数の名前**を一覧にしてほしい。\\n\\n- 色は `--mdmark-color-text`"]',
+    canEdit: true,
+    editIndex: 0,
+  },
+};

@@ -219,3 +219,20 @@ export const WireLabelInTooltip: Story = {
   parameters: { server: { id: "map-flow" } },
   args: { source: "unplaced-label" },
 };
+
+export const WireCrossesTitle: Story = {
+  name: "WireCrossesTitle",
+  parameters: { server: { id: "map-flow" } },
+  args: {
+    source: "wire-crosses-title",
+    notes: '{"inner": "保存と完了の工程"}',
+  },
+};
+
+export const GroupTitleWidths: Story = {
+  name: "GroupTitleWidths",
+  parameters: { server: { id: "map-flow" } },
+  args: {
+    source: "group-title-widths",
+  },
+};

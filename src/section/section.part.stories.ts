@@ -6,6 +6,19 @@ export default meta;
 /** ストーリー: 描画のインターフェース（`parameters.server.id`）の部品を `args` で描く */
 type Story = StoryObj<Record<string, unknown>>;
 
+/** 390x844 の画面の指定 */
+const PHONE_VIEWPORT = {
+  viewport: {
+    options: {
+      phone: {
+        name: "390x844",
+        styles: { width: "390px", height: "844px" },
+        type: "mobile",
+      },
+    },
+  },
+};
+
 export const Open: Story = {
   name: "Open",
   parameters: { server: { id: "section" } },
@@ -56,5 +69,17 @@ export const WithoutHeadingId: Story = {
     title: "概要",
     headingIds: false,
     bodyId: "mdmark-section-1",
+  },
+};
+
+export const InlineMarkup: Story = {
+  name: "InlineMarkup",
+  parameters: { server: { id: "section" }, ...PHONE_VIEWPORT },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  args: {
+    level: 2,
+    id: "inline",
+    title:
+      'とても長い<strong>見出し</strong>で<code>文書</code>の幅を<a href="https://example.com/">超えて</a>折り返すときの<mark class="mdmark-comment-mark">開閉のマーカー</mark>とアンカーの位置を確認する',
   },
 };

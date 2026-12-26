@@ -913,6 +913,12 @@ files:
         type: implements
       - to: CMP-472-23
         type: implements
+  - path: markdown-value/markdown-value.part.stories.ts
+    description: 部品設計『Markdownの値』の状態ごとの Storybook のストーリーを並べ、部品の状態を追加・変更する際に参照する。
+    tags: [topic:ストーリー, tool:storybook, topic:部品, topic:markdown]
+    related:
+      - to: CMP-1127-1
+        type: implements
   - path: callout/callout.part.stories.ts
     description: 部品設計『注意書き』の状態ごとの Storybook のストーリーを並べ、部品の状態を追加・変更する際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:部品, topic:注意書き]

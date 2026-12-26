@@ -266,3 +266,62 @@ export const AliasAvoid: Story = {
     open: true,
   },
 };
+
+export const MarkdownMeaning: Story = {
+  name: "MarkdownMeaning",
+  parameters: { server: { id: "term-tip" } },
+  args: {
+    text: "ワークスペース",
+    id: "tip-markdown",
+    meaning:
+      "話し合いの**記録**を配置するフォルダ。\n\n- 設定は `workspace.yaml`\n- 記録は `threads/`\n\n作成方法は [ワークスペースの作成](https://example.com/workspace) を参照。",
+    open: true,
+  },
+};
+
+export const MarkdownBlocks: Story = {
+  name: "MarkdownBlocks",
+  parameters: { server: { id: "term-tip" } },
+  args: {
+    text: "ワークスペース",
+    id: "tip-markdown-blocks",
+    meaning:
+      "次の順で作成する。\n\n1. フォルダを作る\n2. 設定を配置する\n\n> 名前は後から変更できない。\n\n```bash\nnpx mdmark init --config docs/mdmark.config.yaml --out dist/handbook\n```",
+    open: true,
+  },
+};
+
+export const MarkdownDocs: Story = {
+  name: "MarkdownDocs",
+  parameters: { server: { id: "term-tip" } },
+  args: {
+    text: "公開関数",
+    id: "tip-markdown-docs",
+    docs: '[{"title":"API","href":"../api.md","description":"`mount` などの**公開関数**と引数の一覧"}]',
+    open: true,
+  },
+};
+
+export const MarkdownAvoided: Story = {
+  name: "MarkdownAvoided",
+  parameters: { server: { id: "term-tip" } },
+  args: {
+    text: "作業場",
+    id: "tip-markdown-avoided",
+    replacement:
+      '{"term":"ワークスペース","meaning":"話し合いの**記録**を配置するフォルダ。[作成方法](https://example.com/workspace)"}',
+    open: true,
+  },
+};
+
+export const MarkdownAlias: Story = {
+  name: "MarkdownAlias",
+  parameters: { server: { id: "term-tip" } },
+  args: {
+    text: "査読",
+    id: "tip-markdown-alias",
+    alias:
+      '{"alias_type":"term","id":"review","name":"レビュー","aliases":["査読"],"description":"変更を**別の人**が確認すること。[手順](https://example.com/review)"}',
+    open: true,
+  },
+};
