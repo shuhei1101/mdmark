@@ -178,3 +178,8 @@ tags:
   - name: topic:索引
     main: true
   - name: topic:用語
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `HoldHtml`（`termSegments` の `hold` の型） | hold・html・(html: string) => string・draw | `DrawTipValue`・`DrawDescription`（値と出所から HTML を作る関数の型） | 別に新規作成する。描いた後の HTML を受け取り、代わりに出す文字列を返却するため、引数と意味が違う |

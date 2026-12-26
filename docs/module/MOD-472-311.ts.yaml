@@ -90,3 +90,10 @@ tags:
     main: true
   - name: tool:html
   - name: action:付与
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `holdHtml`・`restoreHeld` | 保留・預ける・戻す・hold・restore・placeholder・`\u0000`・nonce | `embedded-html.syntax.ts` の `EMBED_PART_TAG` の要素と `restoreParts`（図の部品を預けて、記載した HTML の検査の後に戻す） | 別に新規作成し、既存の処理も置き換えない。記載した HTML の検査（`sanitizeEmbedded`）は文字を用語の照合に指定するため、預けた位置を文字ではなく要素で示す必要があり、記載した人が似せて記載した要素を取り除く役割も持つ。また `restoreParts` は番号ごとに HTML の全体を検索するため、数百件になる説明には適さない |
+    | 同上 | 同上 | 同じファイルの `SLOT_MARKER`・`splitSlots`、`section.syntax.ts` の `TITLE_MARKER`（部品の HTML を中身の位置で分ける） | 別に新規作成する。どちらも `sanitize` の前に HTML を分けて使用し終える固定の文字列で、`sanitize` の後まで残さず、番号と `nonce` を持たない |
+    | 同上 | 同上 | `viewer/bundle.ts` の `restoreAssets`（Markdown の画像のキーを `data:` URL に替える） | 別に新規作成する。対象が描く前の Markdown で、キーは書き出しの時点で決まり、文書の文字と区別するための `nonce` を持たない |
