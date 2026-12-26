@@ -361,11 +361,12 @@ export const groupTitleHeight = ({
 /** 線のラベルの文字の大きさと、左右の余白と枠線の幅の和 */
 const WIRE_LABEL = { size: 12, inset: 14 } as const;
 
-/** 線のラベルの、最も広い行の幅の見積もり（px） */
+/** 線のラベルの、最も広い行の幅の見積もり（px）。段の間に使用しても要素の座標が整数のままになるよう、切り上げる */
 export const wireLabelWidth = (text: string): number =>
-  (textWidth({ text, measure: estimateTextWidth }) * WIRE_LABEL.size) /
-    LABEL_METRICS.nameSize +
-  WIRE_LABEL.inset;
+  Math.ceil(
+    (textWidth({ text, measure: estimateTextWidth }) * WIRE_LABEL.size) /
+      LABEL_METRICS.nameSize,
+  ) + WIRE_LABEL.inset;
 
 /** 線のラベルの札の高さ（ラベルは改行の文字の位置のみで改行する） */
 export const wireLabelHeight = (text: string): number =>
