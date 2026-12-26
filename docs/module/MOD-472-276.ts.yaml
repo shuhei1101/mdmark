@@ -55,7 +55,7 @@ functions:
       | `fold` | 最初から畳む行 |
       | `wrap` | 折り返すか |
       | `raw` | 既定で元の Markdown を出すか（`true` だけを出す指定にし、ほかは `false`） |
-      | `tree_warning` | 言語が `tree` でない罫線のフォルダ構成をファイルツリーで描くか（`false` だけを描かない指定にし、ほかは `true`） |
+      | `tree_warning` | 言語なしか `text`・`plaintext`・`txt` の罫線のフォルダ構成をファイルツリーで描くか（`false` だけを描かない指定にし、ほかは `true`） |
 
       `highlight`・`fold` の要素は行の番号か行の範囲（`from`〜`to`。`to` を省くと `from` の 1 行）で、`lines.start` から数えた行の番号として読み取り、コードブロックの行に無い番号と `from` より小さい `to` は適用せずに警告にする
     args:
@@ -65,7 +65,7 @@ functions:
         description: '`options` はマーカーの設定、`lineCount` はマーカーを削除した後のコードブロックの行の数'
     returns:
       type: '{ title: string; lineNumbers: boolean; lineStart: number; highlights: Set<number>; folds: Set<number>; wrap: boolean; raw: boolean; treeWarning: boolean; warnings: WarningItem[] }'
-      description: タイトル（無ければ空）・行番号を出すか・最初の行の番号・強調する行と最初から畳む行の位置（1 から）・折り返すか・既定で元の Markdown を出すか・言語が `tree` でない罫線のフォルダ構成をファイルツリーで描くか・読み込めなかった指定
+      description: タイトル（無ければ空）・行番号を出すか・最初の行の番号・強調する行と最初から畳む行の位置（1 から）・折り返すか・既定で元の Markdown を出すか・言語なしか `text`・`plaintext`・`txt` の罫線のフォルダ構成をファイルツリーで描くか・読み込めなかった指定
     unit_tests:
       - name: test_read_code_spec
         case: 正常
@@ -182,7 +182,7 @@ functions:
       - 後ろが `fence` でない `code` のマーカーの場所（`code` がオンのときだけ）
 
       言語 `tree`・図の部品・埋め込んだ HTML のコードブロックは、先のコアルールが最初の単語との一致で `fence` でなくしているため該当しない。
-      罫線のフォルダ構成を持つ言語が `tree` でないコードブロックも、先のコアルールがファイルツリーにしているため該当しない。
+      罫線のフォルダ構成を持つ言語なしか `text`・`plaintext`・`txt` のコードブロックも、先のコアルールがファイルツリーにしているため該当しない。
       `tree:src` のように `:ファイル名` を付けたものはここで普通のコードブロックとして描く
     args:
       - name: state

@@ -111,6 +111,8 @@ functions:
       2. 読み取り: `table` の `getBoundingClientRect().width` を切り上げる
       3. 書き込み: class `is-print-measuring` を取り除く
 
+      印刷の媒体で呼ばれても画面の媒体と同じ幅になるよう、`src/index.css` の `@media print` の表の規則は、class `is-print-measuring` の要素の中に適用しない。
+
       折り返す列の class `is-print-break` は、呼び出し側が先に付ける。
     args:
       - name: table
@@ -148,6 +150,12 @@ functions:
         condition: 列の幅を自動で決めた 3 列の表
         mock: なし
         expected: 測る前と後で、表を包む要素の class と、列ごとの `th` の `offsetWidth` が同じ
+      - name: test_measure_print_width_when_print_media
+        case: 正常
+        summary: 印刷の媒体で測っても、画面の媒体で測った幅と同じにする
+        condition: 3 列の表・9 列の表・強調と行内のコードとバッジとリンクを持つ表・集計の行と行見出しを持つ表・長文の列（`is-print-break`）を持つ表を、画面の幅 1280px と 390px で、画面の媒体と印刷の媒体で測る
+        mock: なし（ブラウザ。印刷の媒体は CDP の `Emulation.setEmulatedMedia` で切り替える）
+        expected: どの表も、画面の幅ごとに、2 つの媒体の幅が等しい
     refs:
       - to: CMP-472-61
         item: notes
