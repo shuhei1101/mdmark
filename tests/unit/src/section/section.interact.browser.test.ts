@@ -899,13 +899,19 @@ test("test_attach_sections_when_inline_markup", async () => {
   const { attachSections } = await loadSections();
   const text = "前の**太字**と`code`の後";
   const { root } = createRoot(`## ${text}\n\n${detailTable({ cell: text })}`);
-  const before = root.innerHTML;
+  const heading = defined(root.querySelector("h2"));
+  const cell = defined(root.querySelector("tbody td"));
+  const before = [heading.outerHTML, cell.outerHTML];
   // 実行
   const detach = attachSections({ root, sections: true, rowDetails: true });
   // 検証
-  const button = root.querySelector(".mdmark-section-toggle");
-  expect(childClasses(button)).toEqual(["mdmark-label-text"]);
-  expect(button?.childNodes).toHaveLength(1);
+  expect(childClasses(heading)).toEqual([
+    "mdmark-label-text",
+    "mdmark-section-toggle",
+    "mdmark-anchor",
+  ]);
+  expect(heading.childNodes).toHaveLength(3);
+  expect(heading.querySelector("button")?.childNodes).toHaveLength(0);
   const head = root.querySelector(".mdmark-row-head");
   expect(childClasses(head)).toEqual([
     "mdmark-row-toggle",
@@ -913,7 +919,30 @@ test("test_attach_sections_when_inline_markup", async () => {
   ]);
   expect(head?.childNodes).toHaveLength(2);
   detach();
-  expect(root.innerHTML).toBe(before);
+  expect([heading.outerHTML, cell.outerHTML]).toEqual(before);
+});
+
+// 見出しの文字に一意な id を付け、見出しとボタンの名前にする（正常系）
+test("test_attach_sections_when_label_ids", async () => {
+  // 準備
+  const { attachSections } = await loadSections();
+  const roots = [createRoot("## A").root, createRoot("## A").root];
+  // 実行
+  for (const root of roots) {
+    detachers.push(attachSections({ root, sections: true, rowDetails: true }));
+  }
+  // 検証
+  const ids = roots.map((root) => {
+    const heading = defined(root.querySelector("h2"));
+    const { id } = defined(heading.querySelector(".mdmark-label-text"));
+    expect(id).not.toBe("");
+    expect(heading.getAttribute("aria-labelledby")).toBe(id);
+    expect(
+      heading.querySelector("button")?.getAttribute("aria-labelledby"),
+    ).toBe(id);
+    return id;
+  });
+  expect(new Set(ids).size).toBe(2);
 });
 
 // 行へのリンクを持つセルを二重に包まない（正常系）

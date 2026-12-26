@@ -66,10 +66,10 @@ test("test_build_steps_when_collapsed", () => {
   const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
-    '<details class="mdmark-collapsible"><summary>手順（2 ステップ）</summary><ol class="mdmark-steps">',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">手順（2 ステップ）</span></p><details class="mdmark-collapsible"><summary aria-label="手順（2 ステップ）"></summary><div class="mdmark-fold-body"><ol class="mdmark-steps">',
   );
   expect(html).toContain(
-    '<details class="mdmark-collapsible" open><summary>準備</summary>',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">準備</span></p><details class="mdmark-collapsible" open><summary aria-label="準備"></summary><div class="mdmark-fold-body">',
   );
   expect(html).not.toContain("mdmark-syntax-warning");
 });

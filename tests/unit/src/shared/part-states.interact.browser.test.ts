@@ -155,7 +155,7 @@ test("test_record_open", async () => {
 /** 閉じた details の範囲と、開いた折りたたみの注意書きを並べた HTML */
 const DETAILS_HTML =
   '<details class="mdmark-collapsible"><summary>手順</summary><p>手順の段落</p></details>' +
-  '<details class="markdown-alert markdown-alert-note" open><summary class="markdown-alert-title">詳細</summary><p>詳細の段落</p></details>';
+  '<details class="mdmark-alert-details" open><summary>詳細</summary><p>詳細の段落</p></details>';
 
 // 押した開閉を記録し、もう一度付けると記録の開閉で始める（正常系）
 test("test_attach_details_states", async () => {

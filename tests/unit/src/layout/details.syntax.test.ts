@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { findTag, innerHtml } from "../../helpers/html.ts";
+import { innerHtml } from "../../helpers/html.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
 /** details の範囲の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -26,11 +26,18 @@ test("test_build_details_ranges", () => {
   const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
-    '<details class="mdmark-collapsible"><summary>補足</summary>',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">補足</span></p><details class="mdmark-collapsible"><summary aria-label="補足"></summary><div class="mdmark-fold-body">',
   );
-  expect(findTag({ html, needle: 'mdmark-collapsible" open' })).toBeDefined();
-  expect(html).toContain("<summary>実行の例</summary>");
-  expect(innerHtml({ html, needle: "mdmark-collapsible" })).toContain("中身 A");
+  expect(html).toContain(
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">実行の例</span></p><details class="mdmark-collapsible" open><summary aria-label="実行の例"></summary><div class="mdmark-fold-body">',
+  );
+  const [first, second] = html.split('<div class="mdmark-fold">').slice(1);
+  expect(
+    innerHtml({ html: first ?? "", needle: "mdmark-fold-body" }),
+  ).toContain("中身 A");
+  expect(
+    innerHtml({ html: second ?? "", needle: "mdmark-fold-body" }),
+  ).toContain("中身 B");
 });
 
 // 閉じのマーカーが無いと囲まずに警告する（異常系）
