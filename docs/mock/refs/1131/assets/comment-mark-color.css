@@ -12,7 +12,7 @@ body[data-plan="a"] .mdmark-comment-mark[data-focused] {
   outline-offset: 1px;
 }
 
-/* 案 B: 移った箇所の背景と線は今のままにし、強調している間のみ文字を本文の色にする */
+/* 案 B: 移った箇所の背景と線は今のままにし、移った箇所の文字を本文の色にする */
 body[data-plan="b"] .mdmark-comment-mark[data-focused] {
   color: var(--mdmark-color-text);
 }
