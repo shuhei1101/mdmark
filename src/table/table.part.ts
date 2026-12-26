@@ -584,7 +584,7 @@ const renderColumnTitle = (parts: {
   const { options, escapedLabel } = parts;
   const sortable = options.sortable ?? true;
   return options.features.includes("sort") && sortable
-    ? `<button class="mdmark-sort" type="button">${escapedLabel}</button>`
+    ? `<button class="mdmark-sort" type="button"><span class="mdmark-label-text">${escapedLabel}</span></button>`
     : `<span class="mdmark-th-label">${escapedLabel}</span>`;
 };
 
@@ -1619,7 +1619,7 @@ export const renderRowLink = ({
         ? `${iconSvg("circle-alert")}リンクをコピーできませんでした`
         : "";
   const state = notice === undefined ? "" : ` data-state="${notice}"`;
-  return `<span class="mdmark-row-link-cell">${content}<a class="mdmark-row-anchor" href="#${escapeHtml(id)}" aria-label="「${escapeHtml(label)}」の行へのリンク">${iconSvg("link")}</a><span class="mdmark-row-link-notice" role="status"${state}>${message}</span></span>`;
+  return `<span class="mdmark-row-link-cell"><span class="mdmark-label-text">${content}</span><a class="mdmark-row-anchor" href="#${escapeHtml(id)}" aria-label="「${escapeHtml(label)}」の行へのリンク">${iconSvg("link")}</a><span class="mdmark-row-link-notice" role="status"${state}>${message}</span></span>`;
 };
 
 /** 真偽値のセルの中身の HTML を返却する。`true` は ✓ のアイコン、`false` はスクリーンリーダー向けの `いいえ` */

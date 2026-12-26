@@ -1470,6 +1470,11 @@ test("test_attach_comments_when_body_drawn", async () => {
   ]);
   // 実行・検証: 編集中に別のコメントの本文を変えて再読み込みする
   bubble?.querySelector<HTMLElement>('[data-action="edit"]')?.click();
+  const field = bubble?.querySelector("textarea");
+  if (!field) {
+    throw new Error("本文の欄が無い");
+  }
+  field.value = "書き換えた本文";
   stored = [LOADED, { ...second, body: "変わった本文" }, ORPHAN];
   await controller.reload();
   expect(draw).toHaveBeenCalledWith("変わった本文");

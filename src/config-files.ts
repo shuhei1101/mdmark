@@ -48,6 +48,11 @@ export type CheckConfig = {
   ignore?: string[];
   /** 記法を含む純粋な `.md` に、拡張子を `.mark.md` に変えるよう提案するか（省略時は提案する） */
   suggestMarkExtension?: boolean;
+  /** map の範囲の点検 */
+  map?: {
+    /** `id:` で始まるノードのリンク先（`skip` は点検せず、`warn` は利用側の関数を指定せずに描いた場合と同じ警告を出す。省略時は `skip`） */
+    idLinks?: { mode?: "skip" | "warn" };
+  };
 };
 
 /** 値が文字列だけの並びか */
@@ -814,7 +819,42 @@ const isValidMermaid = ({
   return true;
 };
 
-/** 設定の `check` を検める。オブジェクトでなければ `schema` のずれにして `undefined` を返却し、`ignore` はマーカーの名前の書式に合う値だけを残し、真偽値でない `suggestMarkExtension` を落とす */
+/** 設定の `check.map` の、読み込めない値の場所と修正方法。読み込める場合は `undefined` */
+const findCheckMapProblem = (
+  map: unknown,
+): { where: string; message: string } | undefined => {
+  const usage = "`idLinks.mode` に `skip` か `warn` を指定してください。";
+  if (map === undefined) {
+    return undefined;
+  }
+  if (!isRecord(map)) {
+    return {
+      where: "check.map",
+      message: `\`check.map\` はキーと値で記載し、${usage}`,
+    };
+  }
+  const idLinks = map["idLinks"];
+  if (idLinks === undefined) {
+    return undefined;
+  }
+  if (!isRecord(idLinks)) {
+    return {
+      where: "check.map.idLinks",
+      message:
+        "`check.map.idLinks` はキーと値で記載し、`mode` に `skip` か `warn` を指定してください。",
+    };
+  }
+  const mode = idLinks["mode"];
+  return mode === undefined || mode === "skip" || mode === "warn"
+    ? undefined
+    : {
+        where: "check.map.idLinks.mode",
+        message:
+          "`check.map.idLinks.mode` は `skip` か `warn` で記載してください。",
+      };
+};
+
+/** 設定の `check` を検める。オブジェクトでなければ `schema` のずれにして `undefined` を返却し、`ignore` はマーカーの名前の書式に合う値だけを残し、真偽値でない `suggestMarkExtension` と、読み込めない `map` を落とす */
 const validateCheck = ({
   value,
   file,
@@ -848,6 +888,13 @@ const validateCheck = ({
     );
     const rest = { ...value };
     delete rest["suggestMarkExtension"];
+    return validateCheck({ value: rest, file, issues });
+  }
+  const mapProblem = findCheckMapProblem(value["map"]);
+  if (mapProblem) {
+    issues.push(schemaIssue({ file, ...mapProblem }));
+    const rest = { ...value };
+    delete rest["map"];
     return validateCheck({ value: rest, file, issues });
   }
   if (value["ignore"] === undefined) {

@@ -1,5 +1,6 @@
 import type { TooltipPlacement } from "../config.ts";
 import { COPIED_NOTICE_MS, copyText } from "../shared/clipboard.interact.ts";
+import { contentsOf } from "../shared/focus-target.interact.ts";
 import { ownedElements, ownsElement } from "../shared/own-scope.interact.ts";
 import { chooseTipSide } from "../shared/placement.logic.ts";
 import {
@@ -136,6 +137,33 @@ const place = ({
   tip.style.left = `${String(Math.max(left, VIEWPORT_MARGIN_PX))}px`;
 };
 
+/** 長い枠をフォーカスできるようにする属性 */
+const FRAME_ATTRIBUTES = ["tabindex", "role", "aria-label"];
+
+/** 縦にスクロールする枠の中に移れる要素が無ければ、キーボードでスクロールできるよう枠をフォーカスできるようにする */
+const openFrame = (wrap: HTMLElement): void => {
+  const frame = wrap.querySelector<HTMLElement>(".mdmark-term-tip-frame");
+  if (
+    !frame ||
+    frame.scrollHeight <= frame.clientHeight ||
+    contentsOf(frame).length > 0
+  ) {
+    return;
+  }
+  const word = wrap.querySelector(".mdmark-term")?.textContent ?? "";
+  frame.setAttribute("tabindex", "0");
+  frame.setAttribute("role", "group");
+  frame.setAttribute("aria-label", `「${word}」の説明`);
+};
+
+/** 枠をフォーカスできるようにした属性を取り除く */
+const closeFrame = (wrap: HTMLElement): void => {
+  const frame = wrap.querySelector(".mdmark-term-tip-frame");
+  for (const name of FRAME_ATTRIBUTES) {
+    frame?.removeAttribute(name);
+  }
+};
+
 /** ツールチップの配置した位置を削除する */
 const clearPlace = (wrap: HTMLElement): void => {
   const tip = wrap.querySelector<HTMLElement>(".mdmark-term-tip");
@@ -188,6 +216,7 @@ export const attachTermTips = ({
   const close = (wrap: HTMLElement): void => {
     clearTimeout(timers.get(wrap));
     wrap.classList.remove(OPEN_CLASS, BELOW_CLASS);
+    closeFrame(wrap);
     clearPlace(wrap);
     unmarkTipCell(wrap);
   };
@@ -205,6 +234,7 @@ export const attachTermTips = ({
     wrap.classList.add(OPEN_CLASS);
     markTipCell(wrap);
     place({ wrap, placement });
+    openFrame(wrap);
   };
   /** ポインターもフォーカスも単語とツールチップを離れたら、少し待って閉じる */
   const closeLater = (wrap: HTMLElement): void => {

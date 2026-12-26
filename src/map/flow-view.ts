@@ -6,7 +6,7 @@ import {
   type DiagramHeightRecord,
 } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
-import type { ResolveIdLink } from "../render/sanitize.ts";
+import { type ResolveIdLink, sanitizeValueHtml } from "../render/sanitize.ts";
 import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
 import {
   type LayoutSteps,
@@ -404,13 +404,19 @@ const textRecordOf = (value: unknown): Record<string, string> =>
       )
     : {};
 
-/** 範囲の `data-map-terms`（用語から意味の JSON）。無ければ undefined */
+/** 範囲の `data-map-terms`（用語から描いた意味の HTML の JSON）を読み込む。HTML のまま配置するため、値の要素の他は取り除く。無ければ undefined */
 export const termsOf = (
   range: HTMLElement,
-): Record<string, string> | undefined =>
-  range.dataset["mapTerms"] === undefined
-    ? undefined
-    : textRecordOf(JSON.parse(range.dataset["mapTerms"]));
+): Record<string, string> | undefined => {
+  const json = range.dataset["mapTerms"];
+  if (json === undefined) return undefined;
+  return Object.fromEntries(
+    Object.entries(textRecordOf(JSON.parse(json))).map(([word, meaning]) => [
+      word,
+      sanitizeValueHtml(meaning),
+    ]),
+  );
+};
 
 /** 図の枠の図のツールチップを差し替え、ツールチップの操作を付け直させる */
 export const replaceTips = ({

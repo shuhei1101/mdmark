@@ -110,7 +110,15 @@ jobs:
             echo "REGISTRY=https://registry.npmjs.org/" >> "$GITHUB_ENV"
           fi
           mkdir -p "$RUNNER_TEMP/tag"
-          git archive "refs/tags/${TAG}" dist | tar -x -C "$RUNNER_TEMP/tag"
+          # CLI が実行時に読み込むパスは、タグにあるもののみを取り出す（無いタグは dist のみのパッケージになる）
+          node scripts/npm-package.ts runtime-paths > runtime-paths.txt
+          paths=(dist)
+          while IFS= read -r path; do
+            if git cat-file -e "refs/tags/${TAG}:${path}" 2>/dev/null; then
+              paths+=("$path")
+            fi
+          done < runtime-paths.txt
+          git archive "refs/tags/${TAG}" -- "${paths[@]}" | tar -x -C "$RUNNER_TEMP/tag"
       - name: バージョンを照合する
         id: verify
         run: node scripts/npm-package.ts prepare --channel release --dist "$RUNNER_TEMP/tag/dist" --version "$VERSION" --check-only
@@ -119,7 +127,7 @@ jobs:
         run: |
           out="$RUNNER_TEMP/npm-package"
           rm -rf "$out" && mkdir -p "$out"
-          node scripts/npm-package.ts prepare --channel release --dist "$RUNNER_TEMP/tag/dist" --license LICENSE --out "$out" --registry "$REGISTRY" --version "$VERSION" | tee npm-prepare.txt
+          node scripts/npm-package.ts prepare --channel release --dist "$RUNNER_TEMP/tag/dist" --source "$RUNNER_TEMP/tag" --license LICENSE --out "$out" --registry "$REGISTRY" --version "$VERSION" | tee npm-prepare.txt
           grep -E '^(dist_tag|published)=' npm-prepare.txt >> "$GITHUB_OUTPUT"
       - name: 公開用のパッケージを作って公開する
         id: publish

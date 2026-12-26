@@ -1144,7 +1144,6 @@ test("test_check_compares", async () => {
   const issues = checkCompares({
     documents: [{ path: "docs/a.md", markdown }],
     config: resolveConfig({}),
-    idLinks: { mode: "skip" },
   });
   // 検証
   expect(issues).toHaveLength(1);
@@ -1171,7 +1170,6 @@ test("test_check_compares_when_disabled", async () => {
   const issues = checkCompares({
     documents: [{ path: "a.md", markdown }],
     config: resolveConfig({}),
-    idLinks: { mode: "skip" },
   });
   // 検証
   expect(issues).toEqual([]);

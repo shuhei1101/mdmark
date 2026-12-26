@@ -23,6 +23,7 @@ import {
 import {
   BROWSER_TARGETS,
   bundleDefines,
+  CLI_EXTERNALS,
   listBundledPackages,
   NODE_BANNER,
   NODE_TARGET,
@@ -52,8 +53,6 @@ const RETIRED_DIAGRAMS_ENTRY = [
   'export { loadExtensionDirectives } from "./src/cli/check.ts";',
   'export { loadConfig } from "./src/cli/config.ts";',
 ].join("\n");
-// CLI の実行時の依存: まとめずに `package.json` の `dependencies` から読み込む
-const CLI_EXTERNALS = ["yaml", "esbuild"];
 // バージョンを指定する引数の名前
 const VERSION_OPTION = "--version";
 // develop のビルドとしてビルドメタデータを添える引数の名前

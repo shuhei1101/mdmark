@@ -13,6 +13,8 @@ export const NODE_BANNER = [
   'import { createRequire as __createRequire } from "node:module";',
   "const require = __createRequire(import.meta.url);",
 ].join("\n");
+/** `dist/cli.js` にまとめず、パッケージの `dependencies` から読み込む依存の名前 */
+export const CLI_EXTERNALS = ["yaml", "esbuild"];
 /** `package.json` の `version`・`license` を持つか */
 const isPackageLicense = objectOf({
   required: { version: isString, license: isString },

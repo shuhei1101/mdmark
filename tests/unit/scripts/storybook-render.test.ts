@@ -420,7 +420,7 @@ test("test_render_part_when_markdown_value", async () => {
   const { renderMarkdownValue } = await import(
     "../../../src/markdown-value/markdown-value.part.ts"
   );
-  const render = (params: string): string =>
+  const render = (params: string): string | undefined =>
     renderPart({
       component: "markdown-value",
       params: new URLSearchParams(params),

@@ -122,6 +122,8 @@ jobs:
       # 本物の npm へは develop のみを公開し、テスト用のブランチは test_registry を指定した場合のみ公開する
       - name: npm へ公開する
         id: publish
+        # prepare の失敗を tee が隠さないよう、pipefail が有効な bash で実行する
+        shell: bash
         if: success() && (env.TEST_REGISTRY != 'none' || env.REF == 'develop')
         env:
           NODE_AUTH_TOKEN: ${{ (inputs.test_registry || 'none') == 'none' && secrets.NPM_TOKEN || '' }}
@@ -139,7 +141,7 @@ jobs:
           fi
           out="$RUNNER_TEMP/npm-package"
           rm -rf "$out" && mkdir -p "$out"
-          node scripts/npm-package.ts prepare --channel develop --dist dist --license LICENSE --out "$out" --registry "$registry" | tee npm-prepare.txt
+          node scripts/npm-package.ts prepare --channel develop --dist dist --source . --license LICENSE --out "$out" --registry "$registry" | tee npm-prepare.txt
           version=$(sed -n 's/^version=//p' npm-prepare.txt)
           echo "$version" > npm-version.txt
           echo "version=${version}" >> "$GITHUB_OUTPUT"

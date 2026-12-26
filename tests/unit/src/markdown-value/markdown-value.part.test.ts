@@ -46,8 +46,8 @@ test("test_render_markdown_value", async () => {
   );
   const outer = innerHtml({ html: nested, needle: 'role="list"' });
   const items = outer.split(/(?=<span class="mdmark-value-item")/);
-  expect(items[2]).toContain('role="listitem"');
-  expect(items[2]).toContain('role="list"');
+  expect(items[1]).toContain('role="listitem"');
+  expect(items[1]).toContain('role="list"');
 });
 
 // 段落の中の改行を、引数で空白か改行にする（正常系）

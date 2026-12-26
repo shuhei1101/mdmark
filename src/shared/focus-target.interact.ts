@@ -66,8 +66,8 @@ const isTabbable = (element: HTMLElement): boolean =>
   (element.tabIndex >= 0 ||
     (element.isContentEditable && !element.hasAttribute("tabindex")));
 
-/** 範囲の中のフォーカスできる要素 */
-const contentsOf = (area: HTMLElement): HTMLElement[] =>
+/** 範囲の中の、Tab キーで移れる要素を文書の順に返却する */
+export const contentsOf = (area: HTMLElement): HTMLElement[] =>
   [...area.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isTabbable);
 
 /** 要素のタグ名と名前 */

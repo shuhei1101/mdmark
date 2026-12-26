@@ -156,6 +156,7 @@ test("test_parse_class_diagram_when_links", async () => {
     円: "https://example.com",
     線: "./line.md",
   });
+  expect(diagram.linkLines).toEqual({ 図面: 4, 円: 5, 線: 6 });
   expect(diagram.problems).toEqual([]);
 });
 

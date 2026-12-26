@@ -1,6 +1,7 @@
 import type { Token } from "markdown-it";
 import { defined } from "../shared/narrow.logic.ts";
 import { type MdmarkAlias, usableAliases } from "./aliases.ts";
+import type { DescriptionSource } from "./description.ts";
 import type { MdmarkIndex, MdmarkIndexDoc } from "./index-shape.ts";
 import type { MdmarkGlossaryEntry, MdmarkReferences } from "./references.ts";
 
@@ -20,13 +21,33 @@ export type Dictionary = {
   /** 照合する単語。`normalizeWord` で正規化した単語を、長い単語から並べる */
   words: string[];
   /** 正規化した単語から、優先の順（索引の `terms` → エイリアス（指定した並び） → 描く文書の表 → ほかの文書の表）で選んだ用語。エイリアスは `id` を `alias:{エイリアスの id}`、`meaning` を `description`（無ければ空文字）にし、`alias` にそのエイリアスを持つ */
-  terms: Map<string, { id: string; meaning: string; alias?: MdmarkAlias }>;
+  terms: Map<
+    string,
+    {
+      id: string;
+      meaning: string;
+      /** 用語集の表の用語の、記法を保った意味 */
+      meaningMarkdown?: string | undefined;
+      /** 意味の出所 */
+      source: DescriptionSource;
+      alias?: MdmarkAlias;
+    }
+  >;
   /** 正規化した単語から、その単語を `aliases` に持つ文書（索引の `docs` の順） */
   docs: Map<string, MdmarkIndexDoc[]>;
   /** 正規化したやめた言い方から代わりの用語（`glossary` がオンのとき、索引の `terms[].avoid`、エイリアスの `avoid` の種類の `name`・`aliases` と `term` の種類の `avoid`、用語集の表の用語の `avoid` から。同じ言い方は索引の `terms`、エイリアスの並び、索引の `docs` の順の文書の表の順で先の用語）。`avoid` の種類は `term` を `replacement` にして `meaning` を持たず、`term` の種類は `term` を名前、`meaning` を `description` にする。エイリアスの代わりの用語は `id` を `alias:{エイリアスの id}` にし、`alias` にそのエイリアスを持つ。用語の単語・別名と同じ単語は入れない。`words` には入れず、照合でやめた言い方を利用側だけが `words` に追加する */
   avoided: Map<
     string,
-    { id: string; term: string; meaning?: string; alias?: MdmarkAlias }
+    {
+      id: string;
+      term: string;
+      meaning?: string;
+      /** 用語集の表の用語の、記法を保った意味 */
+      meaningMarkdown?: string | undefined;
+      /** 代わりの用語の意味の出所 */
+      source: DescriptionSource;
+      alias?: MdmarkAlias;
+    }
   >;
   /** 正規化した単語から、索引・用語集の表・文書の `aliases` に記載した表記。`words` と `avoided` の単語を持ち、同じ正規化の単語は `terms`・`avoided` と同じ優先の順で先の表記 */
   written: Map<string, string>;
@@ -99,6 +120,17 @@ const addAvoided = ({
 const glossaryId = (entry: MdmarkGlossaryEntry): string =>
   `glossary:${entry.docId}:${entry.term}`;
 
+/** 用語集の表の用語の意味（記法を保った意味は、あるときだけ持つ）と出所 */
+const glossaryMeaning = (
+  entry: MdmarkGlossaryEntry,
+): Pick<TermValue, "meaning" | "meaningMarkdown" | "source"> => ({
+  meaning: entry.meaning,
+  ...(entry.meaningMarkdown === undefined
+    ? {}
+    : { meaningMarkdown: entry.meaningMarkdown }),
+  source: { kind: "glossary", docId: entry.docId },
+});
+
 /** 索引の `docs` の文書の位置（無い文書は最後） */
 const docOrder = (index: MdmarkIndex | undefined): ((id: string) => number) => {
   return (id) => {
@@ -128,6 +160,7 @@ const addAllTerms = ({
       value: {
         id: term.id,
         meaning: term.meaning,
+        source: { kind: "index" },
       },
     });
   }
@@ -139,6 +172,7 @@ const addAllTerms = ({
         value: {
           id: `alias:${alias.id}`,
           meaning: alias.description ?? "",
+          source: { kind: "alias" },
           alias,
         },
       });
@@ -150,7 +184,7 @@ const addAllTerms = ({
       words: [entry.term, ...entry.aliases],
       value: {
         id: glossaryId(entry),
-        meaning: entry.meaning,
+        ...glossaryMeaning(entry),
       },
     });
   }
@@ -172,6 +206,7 @@ const addAliasAvoided = ({
         value: {
           id: `alias:${alias.id}`,
           term: alias.replacement ?? "",
+          source: { kind: "alias" },
           alias,
         },
       });
@@ -183,6 +218,7 @@ const addAliasAvoided = ({
           id: `alias:${alias.id}`,
           term: alias.name,
           meaning: alias.description ?? "",
+          source: { kind: "alias" },
           alias,
         },
       });
@@ -211,6 +247,7 @@ const addAllAvoided = ({
         id: term.id,
         term: term.term,
         meaning: term.meaning,
+        source: { kind: "index" },
       },
     });
   }
@@ -223,7 +260,7 @@ const addAllAvoided = ({
       value: {
         id: glossaryId(entry),
         term: entry.term,
-        meaning: entry.meaning,
+        ...glossaryMeaning(entry),
       },
     });
   }

@@ -45,7 +45,11 @@ const setUp = async ({
       mode: "walkthrough",
       steps,
       apply: (step) =>
-        applied.push(step === undefined ? undefined : steps.indexOf(step)),
+        applied.push(
+          step === undefined
+            ? undefined
+            : steps.findIndex((item) => item === step),
+        ),
       onStep: ({ index }) => stepped.push(index),
     }),
   );

@@ -18,6 +18,7 @@ import {
   checkMaps,
   checkUnknownMarks,
   loadExtensionDirectives,
+  mapIdLinksOf,
 } from "./check.ts";
 import {
   type CliConfig,
@@ -360,6 +361,7 @@ export const checkMarkdownSource = async ({
   const maps = checkMaps({
     documents: document,
     config: resolveConfig({ config }),
+    idLinks: mapIdLinksOf(config),
   });
   const unknownMarks = checkUnknownMarks({
     documents: document,

@@ -192,6 +192,12 @@ files:
     related:
       - to: MOD-472-164
         type: implements
+  - path: comments/comment-body.ts
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「コメントの本文を Markdown で描く関数を作る」を受け持ち、コメントの本文の改行やリンクの扱いを変える際に参照する。
+    tags: [topic:ビュー, topic:コメント]
+    related:
+      - to: MOD-1127-4
+        type: implements
   - path: comments/index.ts
     description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「コメントの配布物の入口。attachComments」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
@@ -643,6 +649,12 @@ files:
     related:
       - to: MOD-472-256
         type: implements
+  - path: knowledge/description.ts
+    description: モジュール構成『ライブラリ本体 / 索引と用語』のうち「用語の意味と文書の説明を、出所の基準でリンク先を決めて描く」を受け持ち、説明のリンクの基準を変える際に参照する。
+    tags: [topic:索引, topic:用語]
+    related:
+      - to: MOD-1127-3
+        type: implements
   - path: knowledge/dictionary.ts
     description: モジュール構成『ライブラリ本体 / 索引と用語』のうち「用語と文書の別名の辞書・単語の正規化・単語の区切りでの照合」を受け持ち、索引・用語・被参照の扱いを変える際に参照する。
     tags: [topic:索引, topic:用語]
@@ -660,6 +672,12 @@ files:
     tags: [topic:索引, topic:用語]
     related:
       - to: MOD-472-258
+        type: implements
+  - path: knowledge/meaning-markdown.ts
+    description: モジュール構成『ライブラリ本体 / 索引と用語』のうち「用語集の表の意味のセルから、記法を保った Markdown を作る」を受け持ち、用語集の表の意味で保つ記法を変える際に参照する。
+    tags: [topic:索引, topic:用語]
+    related:
+      - to: MOD-1127-5
         type: implements
   - path: knowledge/paths.ts
     description: モジュール構成『ライブラリ本体 / 索引と用語』のうち「索引のパスの正規化・リンクの解決・相対パス」を受け持ち、索引・用語・被参照の扱いを変える際に参照する。
@@ -684,6 +702,18 @@ files:
     tags: [topic:dom, topic:markdown]
     related:
       - to: MOD-472-204
+        type: implements
+  - path: markdown-value/markdown-value.part.ts
+    description: モジュール構成『ライブラリ本体 / Markdown の値』のうち「用語の意味・説明・コメントの本文を、範囲を絞った Markdown で描く」を受け持ち、値で使用できる記法や出力の構造を変える際に参照する。
+    tags: [topic:部品, topic:markdown]
+    related:
+      - to: MOD-1127-1
+        type: implements
+  - path: markdown-value/value-html.logic.ts
+    description: モジュール構成『ライブラリ本体 / Markdown の値』のうち「値の HTML のフォーカスを受ける要素の判定と除去」を受け持ち、ツールチップの役割の決め方を変える際に参照する。
+    tags: [topic:部品, topic:markdown]
+    related:
+      - to: MOD-1127-2
         type: implements
   - path: markdown/pure-blocks.logic.ts
     description: モジュール構成『ライブラリ本体 / 純粋な Markdown』のうち、文書のブロックへの分け方と記法ごとのブロックの変換を受け持ち、記法の書き出しの形を変える際に参照する。

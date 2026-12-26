@@ -4,6 +4,11 @@ import { markOwn } from "../shared/own.logic.ts";
 import { envOf } from "../shared/tokens.syntax.ts";
 import type { MdmarkAlias } from "./aliases.ts";
 import {
+  type DescriptionSource,
+  type DrawDescription,
+  descriptionDrawerOf,
+} from "./description.ts";
+import {
   buildDictionary,
   type Dictionary,
   findWords,
@@ -11,7 +16,7 @@ import {
   matchableChildren,
 } from "./dictionary.ts";
 import { fileTitle, relativeHref } from "./paths.ts";
-import { renderTermTip } from "./term-tip.part.ts";
+import { type DrawTipValue, renderTermTip } from "./term-tip.part.ts";
 
 /** 用語のツールチップの `id` の頭 */
 const TIP_ID_PREFIX = "mdmark-term-";
@@ -42,7 +47,35 @@ type TipContext = {
   ownPath: string | undefined;
   seen: SeenTerms;
   nextTipId: () => string;
+  draw: DrawDescription;
 };
+
+/** 用語の意味の、記法を保った値と出所 */
+type MeaningSource = {
+  meaningMarkdown?: string | undefined;
+  source: DescriptionSource;
+};
+
+/** 用語の意味には用語の出所を、関連文書の説明には索引の出所を付けて描く関数を作る */
+const tipDrawer =
+  ({
+    draw,
+    meaning,
+  }: {
+    draw: DrawDescription;
+    /** 意味の出所（意味を持たない関連文書だけのツールチップでは `undefined`） */
+    meaning: MeaningSource | undefined;
+  }): DrawTipValue =>
+  ({ value, slot }) =>
+    draw(
+      slot === "doc" || meaning === undefined
+        ? { text: value, source: { kind: "index" } }
+        : {
+            text: value,
+            markdown: meaning.meaningMarkdown,
+            source: meaning.source,
+          },
+    );
 
 /** 文字の中で辞書の単語が該当した場所 */
 type FoundWord = ReturnType<typeof findWords>[number];
@@ -54,10 +87,13 @@ const avoidedTip = ({
   context,
 }: {
   found: FoundWord;
-  replacement: { term: string; meaning?: string | undefined };
+  replacement: MeaningSource & {
+    term: string;
+    meaning?: string | undefined;
+  };
   context: TipContext;
 }): string | undefined => {
-  const { text, seen, nextTipId } = context;
+  const { text, seen, nextTipId, draw } = context;
   if (seen.avoided.has(found.word)) {
     return undefined;
   }
@@ -71,6 +107,7 @@ const avoidedTip = ({
         ? {}
         : { meaning: replacement.meaning }),
     },
+    drawValue: tipDrawer({ draw, meaning: replacement }),
   });
 };
 
@@ -84,7 +121,7 @@ const aliasTip = ({
   term: { id: string; alias: MdmarkAlias };
   context: TipContext;
 }): string | undefined => {
-  const { text, seen, nextTipId } = context;
+  const { text, seen, nextTipId, draw } = context;
   if (seen.terms.has(term.id)) {
     return undefined;
   }
@@ -93,6 +130,7 @@ const aliasTip = ({
     text: text.slice(found.start, found.end),
     id: nextTipId(),
     alias: term.alias,
+    drawValue: tipDrawer({ draw, meaning: { source: { kind: "alias" } } }),
   });
 };
 
@@ -103,10 +141,10 @@ const meaningTip = ({
   context,
 }: {
   found: FoundWord;
-  term: { id: string; meaning: string } | undefined;
+  term: (MeaningSource & { id: string; meaning: string }) | undefined;
   context: TipContext;
 }): string | undefined => {
-  const { text, dictionary, ownPath, seen, nextTipId } = context;
+  const { text, dictionary, ownPath, seen, nextTipId, draw } = context;
   const activeTerm =
     term !== undefined && !seen.terms.has(term.id) ? term : undefined;
   const docs = (dictionary.docs.get(found.word) ?? []).filter(
@@ -132,6 +170,7 @@ const meaningTip = ({
         ? {}
         : { description: doc.description }),
     })),
+    drawValue: tipDrawer({ draw, meaning: activeTerm }),
   });
 };
 
@@ -167,6 +206,7 @@ export const termSegments = ({
   ownPath,
   seen,
   nextTipId,
+  draw,
 }: {
   /** 照合する文字 */
   text: string;
@@ -180,13 +220,15 @@ export const termSegments = ({
   nextTipId: () => string;
   /** mdmark が出した要素のマーカーの値 */
   nonce: string;
+  /** 意味と説明を描く関数 */
+  draw: DrawDescription;
 }): TermSegment[] => {
   const segments: TermSegment[] = [];
   let cursor = 0;
   for (const found of findWords({ text, words: matchWords(dictionary) })) {
     const html = tipOf({
       found,
-      context: { text, dictionary, ownPath, seen, nextTipId },
+      context: { text, dictionary, ownPath, seen, nextTipId, draw },
     });
     if (html === undefined) {
       continue;
@@ -259,6 +301,7 @@ export const termsRule = (state: StateCore): void => {
           seen,
           nextTipId,
           nonce: env.nonce,
+          draw: descriptionDrawerOf(env),
         });
         if (segments.every((segment) => segment.kind === "text")) {
           rebuilt.push(child);

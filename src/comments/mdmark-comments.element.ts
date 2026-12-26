@@ -11,6 +11,7 @@ import { iconNodeSvg } from "../shared/icon-node.logic.ts";
 import { bundledIconNode } from "../shared/icons.part.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import { renderSyntaxWarning } from "../shared/syntax-warning.part.ts";
+import { createCommentBodyDrawer } from "./comment-body.ts";
 import type { CommentFocusRecord } from "./comment-focus.interact.ts";
 import type { CommentsController } from "./index.ts";
 import {
@@ -419,6 +420,7 @@ export class MdmarkCommentsElement extends BaseElement {
         root: this,
         store: this.#store(comments),
         docId: ELEMENT_DOC_ID,
+        drawBody: createCommentBodyDrawer(),
         closeOnEvent: true,
         ...(this.#matchIgnore === undefined
           ? {}

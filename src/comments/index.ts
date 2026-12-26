@@ -10,6 +10,7 @@ import { attachCommentActions, type CommentActions } from "./bubble.ts";
 import {
   COMMENT_HINT_ID,
   COMMENT_MESSAGES,
+  type DrawCommentBody,
   renderCommentBubble,
   renderCommentButton,
   renderCommentForm,
@@ -61,6 +62,7 @@ export type CommentsPartModule = {
     root: HTMLElement;
     store: MdmarkCommentStore;
     docId: string;
+    drawBody: DrawCommentBody;
     reveal?: (element: HTMLElement) => void;
     margin?: boolean;
     closeOnEvent?: boolean;
@@ -372,6 +374,7 @@ export const attachComments = async ({
   root,
   store,
   docId,
+  drawBody,
   reveal,
   margin = false,
   closeOnEvent = false,
@@ -386,6 +389,8 @@ export const attachComments = async ({
   store: MdmarkCommentStore;
   /** 対象の ID */
   docId: string;
+  /** 本文を描く関数 */
+  drawBody: DrawCommentBody;
   /** マーカーを囲む閉じたセクションと行の詳細を開く */
   reveal?: (element: HTMLElement) => void;
   /** 余白のマーカーを配置するか（既定 `false`） */
@@ -578,6 +583,7 @@ export const attachComments = async ({
     const list = renderCommentOrphans({
       comments: orphans,
       id: `mdmark-comment-orphans-${String(popoverCounter)}`,
+      drawBody,
     });
     if (list) {
       root.append(elementFrom(list));
@@ -832,6 +838,7 @@ export const attachComments = async ({
       renderCommentBubble({
         quote: list[0]?.quote ?? mark.textContent,
         bodies: list.map((comment) => comment.body),
+        drawBody,
         ids: list.map((comment) => comment.id),
         ...can,
       }),
@@ -868,6 +875,8 @@ export const attachComments = async ({
     if (canEdit || canRemove) {
       actions = attachCommentActions({
         bubble,
+        comments: marked.get(mark) ?? [],
+        drawBody,
         store,
         docId,
         isActive: () => !destroyed,

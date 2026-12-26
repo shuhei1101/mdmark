@@ -54,14 +54,14 @@ export const MAP_LAYOUT = {
   imageHeight: 28,
   /** 画像と名前の行の間 */
   imageGap: 4,
-  /** 2 行以上のグループのタイトルの 1 行の高さ（CSS の `.map-group-title.is-multiline` の `line-height`）と、行の外の上下の余白の和 */
+  /** グループのタイトルの 1 行の高さ（CSS の `.map-group-title` の `line-height`）と、行の外の上下の余白の和 */
   groupTitleLine: 18,
   groupTitlePad: 12,
   /** グループのタイトルの文字の大きさ */
   groupTitleSize: 12,
   /** グループの幅のうち、タイトルの文字の外の幅（左右の枠線 2・左の余白 6・開閉のボタン 24・間 2・タイトルのボタンの余白 8） */
   groupTitleInset: 42,
-  /** 折り返すタイトルの右に残す、グループを動かす範囲の幅（CSS の `.map-group-head.is-multiline` の `right`） */
+  /** タイトルの右に残す、グループを動かす範囲の幅（CSS の `.map-group > .map-group-head` の `right`） */
   groupTitleDragInset: 30,
   /** 1 行の線のラベルの高さと、2 行目からの 1 行の高さ（文字 11px × 行の高さ 1.5） */
   wireLabel: 20,
@@ -305,7 +305,7 @@ export const brokenLineCount = ({
 }): number =>
   text.includes("\n") ? splitLines({ text, width, measure }).length : 1;
 
-/** 描く前に見積もる、グループのタイトルの行の数。1 行に収まるタイトルは右端まで使用し、折り返すタイトルはグループを動かす範囲を右に残した幅で折り返す */
+/** 描く前に見積もる、グループのタイトルの行の数。グループを動かす範囲を右に残した幅で折り返す */
 const estimatedTitleLines = ({
   title,
   width,
@@ -317,16 +317,12 @@ const estimatedTitleLines = ({
   measure: MeasureText;
 }): number => {
   const { groupTitleDragInset, groupTitleSize } = MAP_LAYOUT;
-  const linesIn = (limit: number): number =>
-    splitLines({
-      text: title,
-      width: limit,
-      measure: (text) =>
-        (measure(text) * groupTitleSize) / LABEL_METRICS.nameSize,
-    }).length;
-  return linesIn(width) === 1
-    ? 1
-    : linesIn(Math.max(width - groupTitleDragInset, groupTitleSize));
+  return splitLines({
+    text: title,
+    width: Math.max(width - groupTitleDragInset, groupTitleSize),
+    measure: (text) =>
+      (measure(text) * groupTitleSize) / LABEL_METRICS.nameSize,
+  }).length;
 };
 
 /** グループのタイトルの行の高さ。`lines` は描いて測った行の数（測る前は、グループの幅から見積もる） */

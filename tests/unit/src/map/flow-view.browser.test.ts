@@ -1717,12 +1717,12 @@ test("test_attach_map_flow_when_wire_crosses_title", async () => {
   );
   // 検証
   for (const { root } of [wired, widths]) {
-    root.scrollIntoView();
     for (const group of root.querySelectorAll<HTMLElement>(
       ".map-group:not(.map-closed-group)",
     )) {
       const head = group.querySelector(".map-group-head") as HTMLElement;
       for (const target of head.children) {
+        target.scrollIntoView({ block: "center", inline: "center" });
         for (const [x, y] of innerPoints(target)) {
           expect(target.contains(document.elementFromPoint(x, y))).toBe(true);
         }

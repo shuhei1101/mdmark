@@ -27,8 +27,10 @@ export type MdmarkGlossaryEntry = {
   term: string;
   /** 別名の列を「、」「,」で区切ったもの。別名の列が無いときは空 */
   aliases: string[];
-  /** 意味の列の文字 */
+  /** 意味の列の文字（記法を除いたもの） */
   meaning: string;
+  /** 意味の列の、強調・行内のコード・リンク・改行を保った Markdown。保つ記法が無い用語は持たない。無い用語は `meaning` を文字のまま出す */
+  meaningMarkdown?: string | undefined;
   /** 表を持つ文書の `id` */
   docId: string;
   /** やめた言い方の列を「、」「,」で区切ったもの。やめた言い方の列が無いときは空。利用側が組み立てた参照の表で無いときは、やめた言い方を持たない用語として扱う */

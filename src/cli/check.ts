@@ -31,6 +31,7 @@ import {
   normalizePath,
 } from "../knowledge/paths.ts";
 import { checkMapConfig, collectMapProblems } from "../map/check.ts";
+import type { MapIdLinks } from "../map/flowchart.ts";
 import { lucideIconNames } from "../map/lucide-names.ts";
 import { PACKET_FILLS, PACKET_PALETTES } from "../map/packet.ts";
 import type { MapProblem } from "../map/spec.ts";
@@ -902,13 +903,22 @@ const findMapRanges = (
   return ranges;
 };
 
+/** 設定の `check.map.idLinks.mode` から、点検での `id:` のリンク先の扱いを決める。`warn` は、利用側の関数を指定せずに描いた場合と同じ警告を出す */
+export const mapIdLinksOf = (config: Pick<CliConfig, "check">): MapIdLinks =>
+  config.check?.map?.idLinks?.mode === "warn"
+    ? { mode: "resolve", resolveIdLink: undefined }
+    : { mode: "skip" };
+
 /** 文書ごとに map の範囲を読み、`collectMapProblems` の項目を 1 つにつき 1 件のずれにする。`features: -map` の文書は点検しない */
 export const checkMaps = ({
   documents,
   config,
+  idLinks,
 }: {
   documents: Array<{ path: string; markdown: string }>;
   config: ResolvedConfig;
+  /** `id:` で始まるノードのリンク先の扱い */
+  idLinks: MapIdLinks;
 }): CheckIssue[] => {
   const issues: CheckIssue[] = [];
   for (const document of documents) {
@@ -926,7 +936,7 @@ export const checkMaps = ({
         config: config.map,
         options: {
           includeUnknownKeys: true,
-          idLinks: { mode: "skip" },
+          idLinks,
           lucideNames: lucideIconNames(),
         },
       })) {
@@ -1089,7 +1099,7 @@ export const checkIncludes = async ({
     .map(({ line: _line, ...issue }) => issue);
 };
 
-/** 端末の設定と上のフォルダの設定ファイルを重ねて読み込み、重ねた設定ファイルのそれぞれと端末の設定の構造・設定が指すファイル・`build` の対象・`checkIndex`・文書の本文の知らないマーカー・取り込み先・図の部品の定義のずれをこの並びで返却する。`unknownMarks` が `false` なら、拡張を読み込まず、知らないマーカーを点検しない。`base` があり設定に `index` があれば、`change_together` の修正漏れも確認する。`explicit` のときは `path` と端末の設定だけを重ねる */
+/** 端末の設定と上のフォルダの設定ファイルを重ねて読み込み、重ねた設定ファイルのそれぞれと端末の設定の構造・設定が指すファイル・`build` の対象・`checkIndex`・文書の本文の知らないマーカー・取り込み先・図の部品の定義のずれをこの並びで返却する。`unknownMarks` が `false` なら、拡張を読み込まず、知らないマーカーを点検しない。`mapIdLinks` が `false` なら、設定の `check.map.idLinks.mode` を適用しない。`base` があり設定に `index` があれば、`change_together` の修正漏れも確認する。`explicit` のときは `path` と端末の設定だけを重ねる */
 export const collectCheckIssues = async ({
   path,
   options = {},
@@ -1097,6 +1107,7 @@ export const collectCheckIssues = async ({
   path: string;
   options?: {
     unknownMarks?: boolean;
+    mapIdLinks?: boolean;
     base?: string;
     cwd?: string;
     explicit?: boolean;
@@ -1164,7 +1175,12 @@ export const collectCheckIssues = async ({
     documents,
     directives: extensions.directives,
   }).filter((issue) => checkMarks || issue.kind !== "retired_diagram");
-  const maps = checkMaps({ documents, config: resolveConfig({ config }) });
+  const maps = checkMaps({
+    documents,
+    config: resolveConfig({ config }),
+    idLinks:
+      options.mapIdLinks === false ? { mode: "skip" } : mapIdLinksOf(config),
+  });
   const compares = checkCompares({
     documents,
     config: resolveConfig({ config }),

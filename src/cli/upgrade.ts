@@ -491,7 +491,7 @@ const applyVersions = async ({
   }
 };
 
-/** 適用した後の点検のずれ。移行の報告に挙げた今の書き方のマーカーは、点検の失敗に数えない */
+/** 適用した後の点検のずれ。移行の報告に挙げた今の書き方のマーカーは、点検の失敗に数えない。移行で直せない `id:` のリンク先も点検しない */
 const upgradeIssues = async ({
   configPath,
   settings,
@@ -504,7 +504,7 @@ const upgradeIssues = async ({
   }
   const issues = await collectCheckIssues({
     path: configPath,
-    options: { unknownMarks: false },
+    options: { unknownMarks: false, mapIdLinks: false },
   });
   return issues.filter((issue) => issue.kind !== "legacy_mark");
 };

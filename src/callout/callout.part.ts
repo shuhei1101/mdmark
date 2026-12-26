@@ -38,10 +38,12 @@ export const renderCallout = ({
   /** 本文の HTML（`SLOT_MARKER` を指定できる） */
   body: string;
 }): string => {
-  const title =
+  const label =
     titleOption === undefined
       ? CALLOUT_TITLES[kind]
       : `<span class="mdmark-visually-hidden">${CALLOUT_TITLES[kind]}: </span>${titleOption}`;
+  // アイコンと並べても文の中で折り返すよう、文字を 1 つの要素にまとめる
+  const title = `<span class="mdmark-label-text">${label}</span>`;
   const classes = `markdown-alert markdown-alert-${kind}`;
   if (collapsed) {
     return `<details class="${classes}"${open ? " open" : ""}><summary class="markdown-alert-title">${title}</summary>${body}</details>`;

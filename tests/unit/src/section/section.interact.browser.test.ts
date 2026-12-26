@@ -898,7 +898,7 @@ test("test_attach_sections_when_inline_markup", async () => {
   // 準備
   const { attachSections } = await loadSections();
   const text = "前の**太字**と`code`の後";
-  const root = createRoot(`## ${text}\n\n${detailTable({ cell: text })}`);
+  const { root } = createRoot(`## ${text}\n\n${detailTable({ cell: text })}`);
   const before = root.innerHTML;
   // 実行
   const detach = attachSections({ root, sections: true, rowDetails: true });
@@ -920,7 +920,7 @@ test("test_attach_sections_when_inline_markup", async () => {
 test("test_attach_sections_when_row_link_cell", async () => {
   // 準備
   const { attachSections } = await loadSections();
-  const root = createRoot(
+  const { root } = createRoot(
     detailTable({
       cell: "前の**太字**",
       mark: '<!-- table: {"features": {"rowlink": {}}} -->',

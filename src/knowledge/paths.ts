@@ -94,3 +94,51 @@ export const relativeHref = ({
 export const isMarkMarkdown = (path: string): boolean => {
   return path.endsWith(MARK_MARKDOWN_SUFFIX);
 };
+
+/** `.` を除き、`..` を手前の要素と打ち消す。索引のフォルダより上へ出る `..` は先頭に残す */
+const resolveSegments = (segments: string[]): string[] => {
+  const resolved: string[] = [];
+  for (const segment of segments) {
+    if (segment === "" || segment === ".") {
+      continue;
+    }
+    const last = resolved.at(-1);
+    if (segment === ".." && last !== undefined && last !== "..") {
+      resolved.pop();
+    } else {
+      resolved.push(segment);
+    }
+  }
+  return resolved;
+};
+
+/** `basePath` の文書（無ければ索引のファイル）を基準に記載したリンク先を、`ownPath` の文書からのリンク先にする。URL と `/` で始まるパスは変えず、`?`・`#` 以降はそのまま付ける */
+export const rebaseHref = ({
+  href,
+  basePath,
+  ownPath,
+}: {
+  href: string;
+  basePath: string | undefined;
+  ownPath: string | undefined;
+}): string => {
+  const sameDocument =
+    basePath !== undefined &&
+    ownPath !== undefined &&
+    normalizePath(basePath) === normalizePath(ownPath);
+  if (href.startsWith("/") || SCHEME_PATTERN.test(href) || sameDocument) {
+    return href;
+  }
+  const split = href.search(/[?#]/);
+  const target = split === -1 ? href : href.slice(0, split);
+  const rest = split === -1 ? "" : href.slice(split);
+  if (target === "") {
+    return basePath === undefined
+      ? href
+      : `${relativeHref({ fromPath: ownPath, toPath: basePath })}${rest}`;
+  }
+  const base = basePath === undefined ? [] : directoryOf(basePath);
+  const toPath = resolveSegments([...base, ...target.split("/")]).join("/");
+  const slash = target.endsWith("/") ? "/" : "";
+  return `${relativeHref({ fromPath: ownPath, toPath })}${slash}${rest}`;
+};

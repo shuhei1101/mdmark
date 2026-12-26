@@ -1,3 +1,4 @@
+import { createCommentBodyDrawer } from "./comments/comment-body.ts";
 import type { CommentsController } from "./comments/index.ts";
 import {
   checkCommentOptions,
@@ -139,6 +140,7 @@ export const mountComments = ({
         root: el,
         store: opts.store,
         docId: opts.docId,
+        drawBody: createCommentBodyDrawer(),
         ...(opts.matchIgnore === undefined
           ? {}
           : { matchIgnore: opts.matchIgnore }),
@@ -324,6 +326,7 @@ export const attachParts = ({
             root,
             store: commentStore,
             docId,
+            drawBody: createCommentBodyDrawer({ resolveIdLink }),
             reveal: openEnclosing,
             margin: true,
           });

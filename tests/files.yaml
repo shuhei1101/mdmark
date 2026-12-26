@@ -1029,6 +1029,18 @@ files:
     related:
       - to: src/cli/figure-svg.ts
         type: tests
+  - path: unit/src/markdown-value/markdown-value.part.test.ts
+    description: 「用語の意味・説明・コメントの本文を、範囲を絞った Markdown で描く」を確認する単体テストで、markdown-value.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:部品, topic:markdown]
+    related:
+      - to: src/markdown-value/markdown-value.part.ts
+        type: tests
+  - path: unit/src/markdown-value/value-html.logic.test.ts
+    description: 「値の HTML のフォーカスを受ける要素の判定と除去」を確認する単体テストで、value-html.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:部品, topic:markdown]
+    related:
+      - to: src/markdown-value/value-html.logic.ts
+        type: tests
   - path: unit/src/markdown/pure-markdown.test.ts
     description: 「toPureMarkdown」を確認する単体テストで、pure-markdown.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:書き出し, topic:markdown]
@@ -1130,6 +1142,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/comments/anchor.ts
+        type: tests
+  - path: unit/src/comments/comment-body.test.ts
+    description: 「コメントの本文を Markdown で描く関数を作る」を確認する単体テストで、comment-body.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
+    related:
+      - to: src/comments/comment-body.ts
         type: tests
   - path: unit/src/comments/index.browser.test.ts
     description: 「コメントの配布物の入口。attachComments」を確認するブラウザで実行する単体テストで、index.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -1509,6 +1527,12 @@ files:
     related:
       - to: src/knowledge/check.ts
         type: tests
+  - path: unit/src/knowledge/description.test.ts
+    description: 「用語の意味と文書の説明を、出所の基準でリンク先を決めて描く」を確認する単体テストで、description.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
+    related:
+      - to: src/knowledge/description.ts
+        type: tests
   - path: unit/src/knowledge/dictionary.browser.test.ts
     description: 「用語と文書の別名の辞書・単語の正規化・単語の区切りでの照合」を確認するブラウザで実行する単体テストで、dictionary.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
@@ -1532,6 +1556,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
     related:
       - to: src/knowledge/matches.ts
+        type: tests
+  - path: unit/src/knowledge/meaning-markdown.test.ts
+    description: 「用語集の表の意味のセルから、記法を保った Markdown を作る」を確認する単体テストで、meaning-markdown.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:索引, topic:用語]
+    related:
+      - to: src/knowledge/meaning-markdown.ts
         type: tests
   - path: unit/src/knowledge/paths.test.ts
     description: 「索引のパスの正規化・リンクの解決・相対パス」を確認する単体テストで、paths.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -2502,6 +2532,9 @@ files:
     related:
       - to: tests/migrations-dir.ts
         type: tests
+  - path: unit/helpers/markdown-values.ts
+    description: 単体テストが使用する、部品『Markdownの値』の状態ごとの値と、HTML の表記の違いを統一する関数を受け持ち、値の描画の確認方法を変える際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:部品, topic:markdown, topic:フィクスチャ]
   - path: unit/helpers/map.ts
     description: 単体テストが使用する、map の見本の Mermaid（構成図とシーケンス図）・補足の YAML・設定の map と、範囲の Markdown の組み立てを受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:フィクスチャ]

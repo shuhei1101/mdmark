@@ -73,6 +73,17 @@ const ensureBodyId = (body: HTMLElement): (() => void) => {
   };
 };
 
+/** 文字をまとめる要素の class */
+const LABEL_TEXT_CLASS = "mdmark-label-text";
+
+/** 開閉のボタンと並べても文の中で折り返すよう、子のノードを文字をまとめる要素 1 つで包む */
+const wrapLabelText = (nodes: ChildNode[]): HTMLElement => {
+  const label = document.createElement("span");
+  label.className = LABEL_TEXT_CLASS;
+  label.append(...nodes);
+  return label;
+};
+
 /** セクションの見出し 1 つを開閉のボタンにし、閉じたセクションの中身を隠す。記録があり、マーカーが記録したときと同じなら記録の開閉で始め、開閉を変えるたびに記録へ書く。削除する関数を返却する */
 const attachSection = ({
   heading,
@@ -90,7 +101,10 @@ const attachSection = ({
   const dropBodyId = ensureBodyId(body);
   const key = sectionKeyOf(body);
   button.setAttribute("aria-controls", body.id);
-  button.append(...[...heading.childNodes].filter((node) => node !== anchor));
+  const label = wrapLabelText(
+    [...heading.childNodes].filter((node) => node !== anchor),
+  );
+  button.append(label);
   heading.prepend(button);
   const marker = body.dataset["section"] ?? "open";
   /** 読者が変えた開閉を記録へ書く */
@@ -146,7 +160,7 @@ const attachSection = ({
   body.addEventListener("beforematch", onBeforeMatch);
   return () => {
     body.removeEventListener("beforematch", onBeforeMatch);
-    heading.prepend(...button.childNodes);
+    heading.prepend(...label.childNodes);
     button.remove();
     body.removeAttribute("hidden");
     dropBodyId();
@@ -263,14 +277,24 @@ const detailOwners = (
   return owners;
 };
 
-/** 先頭のセルの中身を、開閉のボタンと中身を並べた `span` に包む */
+/** 先頭のセルの中身が、既に文字をまとめる要素で包んであるか */
+const hasLabelText = (cell: HTMLTableCellElement): boolean =>
+  cell.querySelector(
+    `:scope > .${LABEL_TEXT_CLASS}, :scope > .mdmark-row-link-cell`,
+  ) !== null;
+
+/** 先頭のセルの中身を、開閉のボタンと中身を並べた `span` に包む。`content` は、戻すときにセルの直下へ配置するノード */
 const wrapRowHead = ({
   cell,
   details,
 }: {
   cell: HTMLTableCellElement;
   details: HTMLTableRowElement[];
-}): { head: HTMLElement; button: HTMLButtonElement } => {
+}): {
+  head: HTMLElement;
+  button: HTMLButtonElement;
+  content: ChildNode[];
+} => {
   const label = visibleText(cell);
   const head = document.createElement("span");
   head.className = "mdmark-row-head";
@@ -283,9 +307,11 @@ const wrapRowHead = ({
     details.map((detail) => detail.id).join(" "),
   );
   button.setAttribute("aria-label", `「${label}」の詳細`);
-  head.append(button, ...cell.childNodes);
+  const wrapped = hasLabelText(cell);
+  const content = [...cell.childNodes];
+  head.append(button, ...(wrapped ? content : [wrapLabelText(content)]));
   cell.append(head);
-  return { head, button };
+  return { head, button, content };
 };
 
 /** 行の詳細の開閉の記録の鍵。記録しないときは `undefined`。表ごとの鍵は `tableKeys` に使い回す */
@@ -324,7 +350,7 @@ const attachRowDetail = ({
   key: string | undefined;
   partStates: PartStates | undefined;
 }): (() => void) => {
-  const { head, button } = wrapRowHead({ cell, details });
+  const { head, button, content } = wrapRowHead({ cell, details });
   /** 詳細の行を開閉し、ボタンの `aria-expanded` に写す */
   const setOpen = (open: boolean): void => {
     button.setAttribute("aria-expanded", String(open));
@@ -345,7 +371,7 @@ const attachRowDetail = ({
   };
   button.addEventListener("click", onClick);
   return () => {
-    cell.append(...[...head.childNodes].filter((node) => node !== button));
+    cell.append(...content);
     head.remove();
     for (const detail of details) {
       detail.hidden = false;

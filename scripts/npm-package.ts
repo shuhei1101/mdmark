@@ -1,5 +1,11 @@
 import { spawn } from "node:child_process";
-import { copyFileSync, cpSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import {
@@ -11,6 +17,7 @@ import {
   VERSION_PATTERN,
 } from "../src/cli/versions.ts";
 import { isRecord } from "../src/shared/narrow.logic.ts";
+import { CLI_EXTERNALS } from "./bundle.ts";
 
 /** 使用する dist-tag */
 export const DIST_TAGS = {
@@ -18,6 +25,14 @@ export const DIST_TAGS = {
   previous: "previous",
   develop: "develop",
 } as const;
+
+/** `dist/cli.js` がパッケージの直下を基準に読み込むフォルダとファイル。公開用のパッケージに同じ相対パスで配置する */
+export const CLI_RUNTIME_PATHS = [
+  "templates",
+  "content/prompts",
+  "docs/guide/変更履歴.mark.md",
+  "migrations",
+];
 
 /** 公開用の `package.json` の `repository` */
 const REPOSITORY = {
@@ -151,33 +166,70 @@ export const pickReleaseDistTag = ({
   return isLargest ? DIST_TAGS.latest : DIST_TAGS.previous;
 };
 
-/** 公開用のパッケージを `outDir` に作る */
+/** `sourceDir` の `package.json` から、CLI がまとめずに読み込む依存のバージョンを返却する（無い依存は含めない） */
+const readCliDependencies = (sourceDir: string): Record<string, string> => {
+  const path = join(sourceDir, "package.json");
+  if (!existsSync(path)) {
+    return {};
+  }
+  const manifest: unknown = JSON.parse(readFileSync(path, "utf8"));
+  const dependencies = isRecord(manifest)
+    ? manifest["dependencies"]
+    : undefined;
+  return Object.fromEntries(
+    CLI_EXTERNALS.flatMap((name): Array<[string, string]> => {
+      const version = isRecord(dependencies) ? dependencies[name] : undefined;
+      return typeof version === "string" ? [[name, version]] : [];
+    }),
+  );
+};
+
+/** 公開用のパッケージを `outDir` に作り、CLI を起動できるパッケージにしたかと、無いものの名前を返却する。CLI の起動に要るものがそろわない場合は、`dist/` と `LICENSE` のみにする */
 export const writePublishPackage = ({
   distDir,
+  sourceDir,
   licensePath,
   version,
   outDir,
 }: {
   distDir: string;
+  /** `CLI_RUNTIME_PATHS` と `package.json` を持つフォルダ */
+  sourceDir: string;
   licensePath: string;
   version: string;
   outDir: string;
-}): void => {
+}): { cli: boolean; missing: string[] } => {
+  const dependencies = readCliDependencies(sourceDir);
+  const missing = [
+    ...CLI_RUNTIME_PATHS.filter((path) => !existsSync(join(sourceDir, path))),
+    ...CLI_EXTERNALS.filter((name) => dependencies[name] === undefined).map(
+      (name) => `dependencies.${name}`,
+    ),
+  ];
+  const cli = missing.length === 0;
+  const runtimePaths = cli ? CLI_RUNTIME_PATHS : [];
   cpSync(distDir, join(outDir, "dist"), { recursive: true });
   copyFileSync(licensePath, join(outDir, "LICENSE"));
+  for (const path of runtimePaths) {
+    cpSync(join(sourceDir, path), join(outDir, path), { recursive: true });
+  }
   const manifest = {
     name: NPM_PACKAGE_NAME,
     version,
     license: "MIT",
     repository: REPOSITORY,
-    files: ["dist", "LICENSE"],
+    files: ["dist", "LICENSE", ...runtimePaths],
     // scoped のパッケージは既定で非公開の扱いのため、`npm publish` の引数に依らず公開にする
     publishConfig: { access: "public" },
+    ...(cli
+      ? { type: "module", bin: { mdmark: "dist/cli.js" }, dependencies }
+      : {}),
   };
   writeFileSync(
     join(outDir, "package.json"),
     `${JSON.stringify(manifest, null, 2)}\n`,
   );
+  return { cli, missing };
 };
 
 /** 公開用のパッケージを公開し、公開したか公開済みだったかを返却する。そのほかの失敗は出力を含む `Error` を投げる */
@@ -388,6 +440,35 @@ const runCheckTarget = (argv: readonly string[]): number => {
   return 0;
 };
 
+/** `runtime-paths` を実行する */
+const runRuntimePaths = (): number => {
+  for (const path of [...CLI_RUNTIME_PATHS, "package.json"]) {
+    console.log(path);
+  }
+  return 0;
+};
+
+/** 公開用のパッケージに CLI を含めたかを出力し、続けてよいかを返却する。develop は、CLI の起動に要るものが無ければ失敗にする */
+const reportCli = ({
+  channel,
+  cli,
+  missing,
+}: {
+  channel: "release" | "develop";
+  cli: boolean;
+  missing: readonly string[];
+}): boolean => {
+  console.log(`cli=${String(cli)}`);
+  for (const name of missing) {
+    console.log(`missing=${name}`);
+  }
+  if (cli || channel === "release") {
+    return true;
+  }
+  console.error(`CLI の起動に要るものがありません: ${missing.join("・")}`);
+  return false;
+};
+
 /** `prepare` を実行する */
 const runPrepare = async (argv: readonly string[]): Promise<number> => {
   const { values } = parseArgs({
@@ -395,6 +476,7 @@ const runPrepare = async (argv: readonly string[]): Promise<number> => {
     options: {
       channel: { type: "string" },
       dist: { type: "string" },
+      source: { type: "string" },
       license: { type: "string" },
       out: { type: "string" },
       registry: { type: "string" },
@@ -440,12 +522,16 @@ const runPrepare = async (argv: readonly string[]): Promise<number> => {
     channel === "develop"
       ? DIST_TAGS.develop
       : pickReleaseDistTag({ version, publishedVersions });
-  writePublishPackage({
+  const { cli, missing } = writePublishPackage({
     distDir,
+    sourceDir: required({ values, name: "source" }),
     licensePath: required({ values, name: "license" }),
     version,
     outDir: required({ values, name: "out" }),
   });
+  if (!reportCli({ channel, cli, missing })) {
+    return 1;
+  }
   console.log(`dist_tag=${distTag}`);
   console.log("published=false");
   return 0;
@@ -530,6 +616,9 @@ const main = async (argv: readonly string[]): Promise<number> => {
   if (command === "check-target") {
     return runCheckTarget(rest);
   }
+  if (command === "runtime-paths") {
+    return runRuntimePaths();
+  }
   if (command === "prepare") {
     return runPrepare(rest);
   }
@@ -543,7 +632,7 @@ const main = async (argv: readonly string[]): Promise<number> => {
     return runSiteVersion(rest);
   }
   console.error(
-    `サブコマンドは check-target・prepare・publish・wait-visible・site-version のどれかです: ${String(command)}`,
+    `サブコマンドは check-target・runtime-paths・prepare・publish・wait-visible・site-version のどれかです: ${String(command)}`,
   );
   return 1;
 };

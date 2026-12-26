@@ -61,7 +61,7 @@ functions:
          | `walkthroughs` の `enter` | キーを照らさず、手順ごとに `map_invalid_value` を 1 件（適用しない旨と、`enter` を削除する修正の方法を添える） |
          | マーカーの引数の `focus` | キーを照らさず、`map_invalid_value` を 1 件（適用しない旨と、`focus` を削除する修正の方法を添える） |
          | `axisGridItemOf` が `branch` で、`gitBranchCommits` が空のキー | キーごとに `map_invalid_value`（図に描かれない旨と、そのブランチに commit を記載するかキーを削除する修正の方法を添える） |
-      6. `flowchart` とクラス図（`parseClassDiagram`）の `links` を `mapLinkProblems`（`idLinks` は引数の `idLinks`）で確認し、許可しないリンク先を `map_invalid_value` にする
+      6. `flowchart` とクラス図（`parseClassDiagram`）の `links` を `mapLinkProblems`（`idLinks` は引数の `idLinks`、`lines` は `linkLines`）で確認し、許可しないリンク先を `map_invalid_value` にする
       7. ノードのクラスが `config.kinds` に無いものを `map_unknown_class`、`layout` の `line` が `config.lines` に無いものを `map_unknown_line` にする（同じ名前は 1 件）
       8. `flowchart` のノードの `icon` と、アーキテクチャ図の service・group のアイコンのうち、`lucideIconOf`（`lucideNames` に `lucideIconNames()` を指定する）の `known` が `false` の名前を `map_unknown_icon` にする（同じ名前は 1 件。`:` を含む名前は対応表にある名前、含まない名前は Lucide のアイコンの名前を記載する修正方法を添える）
     unit_tests:

@@ -44,6 +44,18 @@ export type CommentRemoveState = "idle" | "removing" | "failed";
 /** 吹き出しの本文の欄の通知を指す `id` の頭の既定 */
 const EDIT_FIELD_ID = "mdmark-comment-edit";
 
+/** 入力した文字のままの本文から HTML を返却する関数。`dist/comments.js` は Markdown の処理を持たないため、呼ぶ側が指定する */
+export type DrawCommentBody = (body: string) => string;
+
+/** コメントの本文の要素。値はブロックを持つため、段落でなく `div` に入れる */
+const renderBody = ({
+  body,
+  drawBody,
+}: {
+  body: string;
+  drawBody: DrawCommentBody;
+}): string => `<div class="mdmark-comment-body">${drawBody(body)}</div>`;
+
 /** 「コメント」のボタンの HTML を返却する */
 export const renderCommentButton = (): string => {
   const icon = iconSvgOf(iconNodeBody(MessageSquarePlus));
@@ -180,6 +192,7 @@ const renderIconButtons = ({
 /** 吹き出しのコメント 1 件の `li` の HTML を、本文の表示・入力欄・削除の確認のどれかで返却する */
 export const renderCommentItem = ({
   body,
+  drawBody,
   id,
   canEdit = false,
   canRemove = false,
@@ -188,6 +201,8 @@ export const renderCommentItem = ({
 }: {
   /** コメントの本文 */
   body: string;
+  /** 本文を描く関数 */
+  drawBody: DrawCommentBody;
   /** コメントの `id` */
   id?: string | undefined;
   /** 「編集」を配置するか */
@@ -206,7 +221,7 @@ export const renderCommentItem = ({
   if (edit) {
     return renderEditItem({ edit, idAttribute });
   }
-  const text = `<p class="mdmark-comment-body">${escapeHtml(body)}</p>`;
+  const text = renderBody({ body, drawBody });
   if (confirm) {
     return renderConfirmItem({ text, state: confirm.state, idAttribute });
   }
@@ -220,6 +235,7 @@ export const renderCommentItem = ({
 export const renderCommentBubble = ({
   quote,
   bodies,
+  drawBody,
   ids,
   canEdit,
   canRemove,
@@ -234,6 +250,8 @@ export const renderCommentBubble = ({
   quote: string;
   /** 付いたコメントの本文（保存した順） */
   bodies: string[];
+  /** 本文を描く関数 */
+  drawBody: DrawCommentBody;
   /** コメントの `id`（`bodies` と同じ順） */
   ids?: string[];
   /** 「編集」を配置するか */
@@ -258,6 +276,7 @@ export const renderCommentBubble = ({
     .map((...[body, index]) =>
       renderCommentItem({
         body,
+        drawBody,
         id: ids?.[index],
         canEdit,
         canRemove,
@@ -280,11 +299,14 @@ export const renderCommentBubble = ({
 export const renderCommentOrphans = ({
   comments,
   id,
+  drawBody,
 }: {
   /** 箇所が見つからないコメント */
   comments: Array<{ quote: string; body: string }>;
   /** タイトルの `id` */
   id: string;
+  /** 本文を描く関数 */
+  drawBody: DrawCommentBody;
 }): string => {
   if (comments.length === 0) {
     return "";
@@ -292,7 +314,7 @@ export const renderCommentOrphans = ({
   const items = comments
     .map(
       ({ quote, body }) =>
-        `<li><p class="mdmark-comment-quote">「${escapeHtml(quote)}」へのコメント</p><p class="mdmark-comment-body">${escapeHtml(body)}</p></li>`,
+        `<li><p class="mdmark-comment-quote">「${escapeHtml(quote)}」へのコメント</p>${renderBody({ body, drawBody })}</li>`,
     )
     .join("");
   const label = escapeHtml(id);

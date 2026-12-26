@@ -39,6 +39,7 @@ import {
   renderCommentOrphans,
   renderSelectionActions,
 } from "../src/comments/comment.part.ts";
+import { createCommentBodyDrawer } from "../src/comments/comment-body.ts";
 import {
   type CommentListEntry,
   renderCommentList,
@@ -171,6 +172,7 @@ import {
   statePartInputs,
   stateToFlowchart,
 } from "../src/map/state-diagram.ts";
+import { renderMarkdownValue } from "../src/markdown-value/markdown-value.part.ts";
 import { renderGallery } from "../src/media/gallery.part.ts";
 import { renderGif } from "../src/media/gif.part.ts";
 import { renderImageFigure } from "../src/media/image.part.ts";
@@ -3994,6 +3996,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     renderCommentBubble({
       quote: textArg(args["quote"] ?? ""),
       bodies: storyValue({ value: args["bodies"], is: arrayOf(isString) }),
+      drawBody: createCommentBodyDrawer(),
       canEdit: args["canEdit"] === true,
       canRemove: args["canRemove"] === true,
       editIndex:
@@ -4043,6 +4046,13 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         ),
       }),
       id: textArg(args["id"] ?? ""),
+      drawBody: createCommentBodyDrawer(),
+    }),
+  "markdown-value": (args) =>
+    renderMarkdownValue({
+      markdown: textArg(args["markdown"] ?? ""),
+      breaks: optionalFlag(args["breaks"]),
+      interactive: optionalFlag(args["interactive"]),
     }),
   callout: (args) =>
     renderCallout({

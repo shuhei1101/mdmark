@@ -652,6 +652,9 @@ styles:
       - class_name: .mdmark-label-text
         target: 開閉のボタン・注意書きのタイトル・行へのリンクのセル・行の詳細のセル・並べ替えのボタンの文字をまとめる要素
         value: '`min-width: 0`。flex の 1 つの項目にし、中の装飾とコメントのマーカーを文の中で折り返す。`display` は指定しない（flex でない印刷の規則では行内のままにする）'
+      - class_name: .map-tip-term > .mdmark-value > .mdmark-value-block:first-child
+        target: 図の説明のツールチップの末尾の「{用語}：{意味}」の行
+        value: '`display: inline`。意味の最初の段落を、用語と同じ行から始める'
     refs:
       - to: SCR-472-4
         type: requires

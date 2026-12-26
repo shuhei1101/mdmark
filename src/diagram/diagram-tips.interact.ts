@@ -1,4 +1,5 @@
 import type { TooltipPlacement } from "../config.ts";
+import { contentsOf } from "../shared/focus-target.interact.ts";
 import { chooseTipSide } from "../shared/placement.logic.ts";
 
 // ポインターが持ち主とツールチップの間を移る間、閉じるのを待つ時間（ミリ秒）
@@ -234,7 +235,10 @@ export const attachDiagramTips = ({
     closeTimer = setTimeout(() => {
       const tip = current === undefined ? undefined : tips.get(current);
       const anchor = current === undefined ? null : anchorOf(current);
-      if (tip?.matches(":hover") || anchor?.matches(":hover, :focus")) {
+      if (
+        tip?.matches(":hover, :focus-within") ||
+        anchor?.matches(":hover, :focus")
+      ) {
         return;
       }
       close();
@@ -341,12 +345,49 @@ export const attachDiagramTips = ({
       },
     );
     tip.addEventListener("pointerleave", closeLater, { signal });
+    tip.addEventListener("focusout", closeLater, { signal });
   }
 
-  /** Esc: 開いているツールチップを閉じる。フォーカスは持ち主に残す */
-  const onKeydown = (event: KeyboardEvent): void => {
-    if (event.key === "Escape" && current !== undefined) {
+  /** 開いているツールチップの中の要素へ、持ち主の直後にあるように Tab キーで出入りする。ツールチップは図の枠線の内側の末尾にあり、DOM の順が持ち主の直後でないため */
+  const moveFocus = ({
+    event,
+    owner,
+  }: {
+    event: KeyboardEvent;
+    owner: string;
+  }): void => {
+    const tip = tips.get(owner);
+    const anchor = anchorOf(owner);
+    const targets = tip ? contentsOf(tip) : [];
+    const first = targets[0];
+    if (!anchor || !first) {
+      return;
+    }
+    const active = document.activeElement;
+    if (active === anchor && !event.shiftKey) {
       event.preventDefault();
+      first.focus();
+    } else if (active === first && event.shiftKey) {
+      event.preventDefault();
+      anchor.focus();
+    } else if (active === targets.at(-1) && !event.shiftKey) {
+      // 既定の動きは止めず、持ち主の次の移動先へブラウザに移させる
+      anchor.focus();
+    }
+  };
+
+  /** Esc: 開いているツールチップを閉じる。フォーカスは持ち主に残し、ツールチップの中にあったときは持ち主へ戻す。Tab: ツールチップの中へ出入りする */
+  const onKeydown = (event: KeyboardEvent): void => {
+    if (current === undefined) {
+      return;
+    }
+    if (event.key === "Tab") {
+      moveFocus({ event, owner: current });
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      if (tips.get(current)?.contains(document.activeElement)) {
+        anchorOf(current)?.focus();
+      }
       close();
     }
   };
