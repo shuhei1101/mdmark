@@ -72,19 +72,27 @@ docs:
   - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
     new: false
     change: '`boardColumns` の `footer`・`count` の指定方法と、`@media not print` の中の `position: sticky` で列の末尾の要素を下端に留める手順（媒体を限定しない場合は印刷で項目に重なることを含む）、代入後のフォーカスを記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T17:57:32.442339+00:00'
   - page: docs/guide/記載する/本文を部品で組む.mark.md
     new: false
     change: '自動でファイルツリーにする言語の記載を動作に合わせ、見本の 4 か所から `tree_warning: false` を削除する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T17:57:32.442339+00:00'
   - page: docs/guide/書き方/記法.mark.md
     new: false
     change: '自動でファイルツリーにする言語と `tree_warning` の説明を動作に合わせ、見本の 1 か所から `tree_warning: false` を削除する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T17:57:32.442339+00:00'
   - page: docs/guide/用語集.yaml
     new: false
     change: 用語「ファイルツリー」の説明の、対象の言語を動作に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T17:57:32.442339+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: インターフェース定義の変更後に `npm run docs:reference` で再生成する

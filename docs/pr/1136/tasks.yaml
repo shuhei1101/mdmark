@@ -84,8 +84,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-26T17:48:36.856787+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: '`docs/guide/API.mark.md` は、インターフェース定義の変更後に再生成する'
+    updated_by: planner
+    updated_at: '2026-12-26T17:57:33.419496+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装
