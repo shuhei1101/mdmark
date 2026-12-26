@@ -248,7 +248,9 @@ docs:
   - page: docs/architecture/ARCH-472-1.yaml
     new: false
     change: ライブラリ本体の `runs_on` と npm の registry の経路に、npm のパッケージからの CLI の起動を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T07:35:20.247783+00:00'
   - page: docs/config/CFG-472-3.yaml
     new: false
     change: 設定の `check` に、map の `id:` のリンク先を警告にするキーを追加する
