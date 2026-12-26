@@ -20594,54 +20594,58 @@ const scriptRange = ({
 const RANGE_WARNING_WAIT_MS = 37_000;
 
 // 既定のエクスポートが関数でない範囲と例外を投げる範囲と構文エラーの範囲の前に記載の警告を配置し、ほかは描く（異常系）
-test("test_error_when_range_script_invalid", async () => {
-  // 準備
-  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-  const el = createElement();
-  const error = new Error("範囲の失敗");
-  Reflect.set(window, "__mdmarkRangeError", error);
-  const markdown = [
-    scriptRange({ lang: "ts", code: "export default 1 as number;" }),
-    scriptRange({
-      lang: "js",
-      code: "export default () => { throw window.__mdmarkRangeError; };",
-    }),
-    scriptRange({ lang: "js", code: "export default (root) => {" }),
-    "後ろの段落",
-    "",
-  ].join("\n");
-  // 実行
-  await mountTracked({
-    el,
-    opts: { markdown, config: rangeScriptConfig("invalid") },
-  });
-  // 検証
-  const scopes = [...el.querySelectorAll<HTMLElement>("div.mdmark-html")];
-  await vi.waitFor(
-    () => {
-      expect(el.querySelectorAll(".mdmark-syntax-warning")).toHaveLength(3);
-    },
-    { timeout: RANGE_WARNING_WAIT_MS },
-  );
-  const warningOf = (scope: HTMLElement | undefined) =>
-    scope?.previousElementSibling?.classList.contains("mdmark-syntax-warning")
-      ? scope.previousElementSibling.textContent
-      : "";
-  expect(warningOf(scopes[0])).toContain("export default");
-  expect(warningOf(scopes[1])).toContain("例外を投げた");
-  expect(warningOf(scopes[2])).toContain("構文エラー");
-  for (const scope of scopes) {
-    expect(scope.querySelector(".box")?.textContent).toBe("ノード");
-  }
-  expect(paragraphTexts(el)).toContain("後ろの段落");
-  expect(
-    spy.mock.calls.some(
-      (call) =>
-        String(call[0]).includes("範囲のスクリプト 1") && call[1] === error,
-    ),
-  ).toBe(true);
-  Reflect.deleteProperty(window, "__mdmarkRangeError");
-});
+test(
+  "test_error_when_range_script_invalid",
+  async () => {
+    // 準備
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const el = createElement();
+    const error = new Error("範囲の失敗");
+    Reflect.set(window, "__mdmarkRangeError", error);
+    const markdown = [
+      scriptRange({ lang: "ts", code: "export default 1 as number;" }),
+      scriptRange({
+        lang: "js",
+        code: "export default () => { throw window.__mdmarkRangeError; };",
+      }),
+      scriptRange({ lang: "js", code: "export default (root) => {" }),
+      "後ろの段落",
+      "",
+    ].join("\n");
+    // 実行
+    await mountTracked({
+      el,
+      opts: { markdown, config: rangeScriptConfig("invalid") },
+    });
+    // 検証
+    const scopes = [...el.querySelectorAll<HTMLElement>("div.mdmark-html")];
+    await vi.waitFor(
+      () => {
+        expect(el.querySelectorAll(".mdmark-syntax-warning")).toHaveLength(3);
+      },
+      { timeout: RANGE_WARNING_WAIT_MS },
+    );
+    const warningOf = (scope: HTMLElement | undefined) =>
+      scope?.previousElementSibling?.classList.contains("mdmark-syntax-warning")
+        ? scope.previousElementSibling.textContent
+        : "";
+    expect(warningOf(scopes[0])).toContain("export default");
+    expect(warningOf(scopes[1])).toContain("例外を投げた");
+    expect(warningOf(scopes[2])).toContain("構文エラー");
+    for (const scope of scopes) {
+      expect(scope.querySelector(".box")?.textContent).toBe("ノード");
+    }
+    expect(paragraphTexts(el)).toContain("後ろの段落");
+    expect(
+      spy.mock.calls.some(
+        (call) =>
+          String(call[0]).includes("範囲のスクリプト 1") && call[1] === error,
+      ),
+    ).toBe(true);
+    Reflect.deleteProperty(window, "__mdmarkRangeError");
+  },
+  RANGE_WARNING_WAIT_MS + 30_000,
+);
 
 // 変換のライブラリを読み込めないとき、ts・js の範囲に通知ブロックを配置し、範囲の html・css と本文は描く（異常系）
 test("test_error_when_transpiler_unavailable", async () => {
