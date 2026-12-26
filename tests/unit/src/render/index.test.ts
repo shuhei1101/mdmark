@@ -344,3 +344,84 @@ test("test_render_document_with_path", async () => {
   expect(html).toContain("<table");
   expect(html).toContain('href="a.md"');
 });
+
+// 見出しの ID・アンカー・目次を出さず、セクションの鍵を出す（正常系）
+test("test_render_document_when_heading_ids_off", async () => {
+  // 準備
+  const { renderDocument } = await loadRender();
+  const { resolveConfig } = await import("../../../../src/config.ts");
+  const markdown = [
+    "<!-- toc -->",
+    "",
+    "# 手引き",
+    "",
+    "## 詳細 {#detail}",
+    "",
+    "##### 細目",
+    "",
+    "> ## 引用の見出し",
+    "",
+    "<!-- tabs -->",
+    "",
+    "### macOS",
+    "",
+    "a",
+    "",
+    "### Windows",
+    "",
+    "b",
+    "",
+    "<!-- /tabs -->",
+    "",
+  ].join("\n");
+  const htmlOf = ({
+    sections = true,
+    ...options
+  }: {
+    sections?: boolean;
+    headingIds?: boolean;
+  }) =>
+    renderDocument({
+      markdown,
+      config: resolveConfig({ config: { features: { sections } } }),
+      ...options,
+    }).html;
+  // 実行
+  const hidden = htmlOf({ headingIds: false });
+  const flat = htmlOf({ headingIds: false, sections: false });
+  // 検証
+  for (const html of [hidden, flat]) {
+    expect(html).not.toMatch(/<h[1-6][^>]* id=/);
+    expect(html).not.toContain("mdmark-anchor");
+    expect(html).not.toContain("mdmark-toc");
+    expect(html).not.toContain("{#detail}");
+    expect(html).toContain("mdmark-tabs");
+  }
+  expect(hidden).toContain('data-section-key="section-手引き"');
+  expect(hidden).toContain('data-section-key="section-detail"');
+  expect(hidden).not.toMatch(/mdmark-section-body"[^>]* id=/);
+  // 実行・検証（指定しない場合と同じ HTML）
+  const stable = (html: string) => html.replace(/ data-source-line="\d+"/g, "");
+  expect(stable(htmlOf({ headingIds: true }))).toBe(stable(htmlOf({})));
+  expect(htmlOf({})).toContain('id="section-detail"');
+});
+
+// 真偽値でない指定で投げる（異常系）
+test.each([
+  { name: "breaks", options: { breaks: "true" } },
+  { name: "headingIds", options: { headingIds: 0 } },
+  { name: "headingIds", options: { headingIds: null } },
+])("test_check_render_flags ($name)", async ({ name, options }) => {
+  // 準備
+  const { checkRenderFlags } = await loadRender();
+  // 実行・検証
+  const check = () => {
+    checkRenderFlags(options);
+  };
+  expect(check).toThrow(TypeError);
+  expect(check).toThrow(name);
+  expect(() => {
+    checkRenderFlags({ breaks: undefined, headingIds: false });
+    checkRenderFlags({ breaks: true });
+  }).not.toThrow();
+});

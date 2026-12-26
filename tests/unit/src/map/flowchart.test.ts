@@ -516,3 +516,125 @@ test("test_parse_flowchart_when_headless_edges", async () => {
   expect(edge("A->H")?.length).toBe(2);
   expect(edge("A->I")?.ends).toEqual({ to: "circle" });
 });
+
+/** 読み取ったノードの `parent`（ノードが無ければ `"無し"`） */
+const parentIn = ({
+  chart,
+  id,
+}: {
+  chart: {
+    nodes: Array<{ id: string; parent: string | undefined }>;
+  };
+  id: string;
+}): string | undefined => {
+  const node = chart.nodes.find((item) => item.id === id);
+  return node === undefined ? "無し" : node.parent;
+};
+
+// 線の文で先に出たノードも、後の subgraph に入れる（正常系）
+test("test_parse_flowchart_when_member_after_edge", async () => {
+  // 準備
+  const { parseFlowchart } = await loadFlowchart();
+  // 実行
+  const chart = parseFlowchart(
+    [
+      "flowchart TB",
+      "  a --> b",
+      "  subgraph g1",
+      "    b",
+      "  end",
+      "  subgraph g2",
+      "    c --> a",
+      "  end",
+      "  b[名前]",
+    ].join("\n"),
+  );
+  // 検証
+  expect(chart.problems).toEqual([]);
+  expect(chart.nodes.find((node) => node.id === "b")).toMatchObject({
+    parent: "g1",
+    label: "名前",
+  });
+  expect(parentIn({ chart, id: "a" })).toBe("g2");
+  expect(parentIn({ chart, id: "c" })).toBe("g2");
+});
+
+// 先に閉じたグループに入れる（正常系）
+test("test_parse_flowchart_when_member_in_two_groups", async () => {
+  // 準備
+  const { parseFlowchart } = await loadFlowchart();
+  // 実行
+  const siblings = parseFlowchart(
+    "flowchart TB\n  subgraph g1\n    b\n  end\n  subgraph g2\n    b\n  end\n",
+  );
+  const nested = parseFlowchart(
+    "flowchart TB\n  subgraph g1\n    b\n    subgraph g2\n      b\n    end\n  end\n",
+  );
+  // 検証
+  expect(parentIn({ chart: siblings, id: "b" })).toBe("g1");
+  expect(parentIn({ chart: nested, id: "b" })).toBe("g2");
+});
+
+// グループの ID をノードにせず、記載したグループの中に入れ子にする（正常系）
+test("test_parse_flowchart_when_group_id_referred", async () => {
+  // 準備
+  const { parseFlowchart } = await loadFlowchart();
+  // 実行
+  const chart = parseFlowchart(
+    [
+      "flowchart TB",
+      "  a --> g3",
+      "  subgraph g2",
+      "    g3",
+      "  end",
+      "  subgraph g3",
+      "    c",
+      "  end",
+    ].join("\n"),
+  );
+  // 検証
+  expect(parentIn({ chart, id: "g3" })).toBe("無し");
+  expect(chart.groups.find((group) => group.id === "g3")?.parent).toBe("g2");
+  expect(chart.edges.map((edge) => edge.id)).toEqual(["a->g3"]);
+});
+
+// 互いを含むグループと、自分の ID を持つグループは、どれも外に配置する（正常系）
+test("test_parse_flowchart_when_groups_circular", async () => {
+  // 準備
+  const { parseFlowchart } = await loadFlowchart();
+  // 実行
+  const chart = parseFlowchart(
+    [
+      "flowchart TB",
+      "  subgraph a",
+      "    b",
+      "  end",
+      "  subgraph b",
+      "    a",
+      "  end",
+      "  subgraph c",
+      "    c",
+      "  end",
+    ].join("\n"),
+  );
+  // 検証
+  expect(chart.groups.map(({ id, parent }) => [id, parent])).toEqual([
+    ["a", undefined],
+    ["b", undefined],
+    ["c", undefined],
+  ]);
+});
+
+// 入るグループが未定の要素だけを入れる（正常系）
+test("test_claim_members", async () => {
+  // 準備
+  const { claimMembers } = await loadFlowchart();
+  const owners = new Map([["b", "g1"]]);
+  // 実行
+  claimMembers({ owners, group: "g2", members: ["b", "c", "g2"] });
+  // 検証
+  expect([...owners]).toEqual([
+    ["b", "g1"],
+    ["c", "g2"],
+  ]);
+});

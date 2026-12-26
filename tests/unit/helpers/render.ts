@@ -22,12 +22,24 @@ export const renderDoc = ({
   markdown,
   features = {},
   indexOptions = {},
+  breaks,
+  headingIds,
 }: {
   markdown: string;
   features?: Record<string, boolean>;
   indexOptions?: IndexOptions;
+  /** 1 つの改行を `<br />` として描くか（`render` の `breaks`） */
+  breaks?: boolean;
+  /** 見出しの ID を出力するか（`render` の `headingIds`） */
+  headingIds?: boolean;
 }): ReturnType<typeof renderDocument> => {
   const config = resolveConfig({ config: { features } });
-  const rendered = renderDocument({ markdown, config, ...indexOptions });
+  const rendered = renderDocument({
+    markdown,
+    config,
+    breaks,
+    headingIds,
+    ...indexOptions,
+  });
   return { ...rendered, html: stripSourceLine(rendered.html) };
 };

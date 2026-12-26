@@ -347,3 +347,64 @@ test("test_resolve_id_links_when_encoded_characters", async () => {
   expect(received).toEqual(["id:SC-1#scenarios[正常シナリオ]"]);
   expect(html).toContain('href="https://docs.example.com/SC-1#scenarios');
 });
+
+/** 記法の機能を既定にした解析器で、1 つの改行の指定を付けて HTML にする */
+const parseBreaks = async ({
+  markdown,
+  breaks,
+}: {
+  markdown: string;
+  breaks?: boolean;
+}): Promise<string> => {
+  const { createParser } = await loadParser();
+  const env = createEnv(breaks === undefined ? {} : { breaks });
+  return stripSourceLine(createParser().render(markdown, env));
+};
+
+/** HTML の中の `<br>` の数 */
+const breakCount = (html: string): number => html.match(/<br\b/g)?.length ?? 0;
+
+// env の指定で、1 つの改行を br にする（正常系）
+test.each([
+  { name: "段落", markdown: "一行目\n二行目\n" },
+  { name: "項目", markdown: "- 一行目\n  二行目\n" },
+  { name: "引用", markdown: "> 一行目\n> 二行目\n" },
+  { name: "注意書き", markdown: "> [!NOTE]\n> 一行目\n> 二行目\n" },
+  { name: "脚注", markdown: "本文^[一行目\n二行目]\n" },
+])("test_create_parser_when_breaks ($name)", async ({ name, markdown }) => {
+  // 準備・実行
+  const enabled = await parseBreaks({ markdown, breaks: true });
+  const omitted = await parseBreaks({ markdown });
+  // 検証（脚注は、ツールチップと一覧の 2 か所に描く）
+  expect(breakCount(enabled)).toBe(name === "脚注" ? 2 : 1);
+  expect(breakCount(omitted)).toBe(0);
+  if (name === "注意書き") {
+    const title = /<[^>]*markdown-alert-title[^>]*>[\s\S]*?<\/p>/;
+    expect(enabled).toContain("markdown-alert-note");
+    expect(title.exec(enabled)?.[0]).toBe(title.exec(omitted)?.[0]);
+  }
+});
+
+// 改行を重ねる位置では br を追加しない（正常系）
+test.each([
+  { name: "br の後", markdown: "一行目<br>\n二行目\n", count: 1 },
+  { name: "閉じた br の後", markdown: "一行目<br/>\n二行目\n", count: 1 },
+  { name: "空白 2 つ", markdown: "一行目  \n二行目\n", count: 1 },
+  { name: "バックスラッシュ", markdown: "一行目\\\n二行目\n", count: 1 },
+  {
+    name: "動画と音声を挟む",
+    markdown: "前の行\n![動画](a.mp4)\n![音声](a.mp3)\n後の行\n",
+    count: 1,
+  },
+  { name: "動画の前だけ", markdown: "前の行\n![動画](a.mp4)\n", count: 0 },
+  { name: "動画の後だけ", markdown: "![動画](a.mp4)\n後の行\n", count: 0 },
+  { name: "コードブロック", markdown: "```text\n一\n二\n```\n", count: 0 },
+])(
+  "test_create_parser_when_breaks_not_added ($name)",
+  async ({ markdown, count }) => {
+    // 準備・実行
+    const html = await parseBreaks({ markdown, breaks: true });
+    // 検証
+    expect(breakCount(html)).toBe(count);
+  },
+);

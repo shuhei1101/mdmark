@@ -829,3 +829,45 @@ test("test_reveal_target_when_row_detail", async () => {
     ).toBeLessThanOrEqual(1);
   });
 });
+
+// ID の無いセクションの中身に操作の間のみ ID を付け、鍵で開閉を記録する（正常系）
+test("test_attach_sections_when_without_id", async () => {
+  // 準備
+  const { attachSections } = await loadSections();
+  const { renderDoc } = await import("../../helpers/render.ts");
+  const { createRootFromHtml } = await import("../../helpers/dom.ts");
+  const { html } = renderDoc({ markdown: "## A\n\n本文\n", headingIds: false });
+  const attach = (states: SectionStates) => {
+    const root = createRootFromHtml(html);
+    const detach = attachSections({
+      root,
+      sections: true,
+      rowDetails: false,
+      states,
+    });
+    detachers.push(detach);
+    return {
+      detach,
+      body: root.querySelector(".mdmark-section-body") as HTMLElement,
+      toggle: root.querySelector(".mdmark-section-toggle") as HTMLElement,
+    };
+  };
+  const states: SectionStates = new Map();
+  // 実行
+  const first = attach(states);
+  const second = attach(new Map());
+  // 検証
+  expect(first.body.id).toMatch(/^mdmark-section-\d+$/);
+  expect(second.body.id).not.toBe(first.body.id);
+  for (const { body, toggle } of [first, second])
+    expect(toggle.getAttribute("aria-controls")).toBe(body.id);
+  // 実行・検証（閉じてから削除する）
+  first.toggle.click();
+  first.detach();
+  expect(first.body.hasAttribute("id")).toBe(false);
+  expect(states.get("section-a")).toMatchObject({ open: false });
+  // 実行・検証（同じ記録でもう一度付ける）
+  const again = attach(states);
+  expect(again.toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(again.body.getAttribute("hidden")).toBe("until-found");
+});

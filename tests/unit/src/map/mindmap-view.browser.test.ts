@@ -519,3 +519,36 @@ test("test_attach_map_mindmap_when_height_restored", async () => {
   // 検証
   expect(mapViewportOf(plain).clientHeight).toBe(initial);
 });
+
+// 付け直しても、focus の祖先を読者が閉じた状態を保つ（正常系）
+test("test_attach_map_mindmap_when_reattached", async () => {
+  // 準備（根の下の「予算」の中の「課題」へ focus する）
+  const mermaid = [
+    "mindmap",
+    "  根",
+    "    予算",
+    "      課題",
+    "    日程",
+    "      会議",
+  ].join("\n");
+  const attach = (focus: string) =>
+    setUp({
+      data: '{"version": 1}',
+      options: { mermaid, args: JSON.stringify({ focus }) },
+    });
+  const first = await attach("課題");
+  expect(itemOf({ root: first, key: "課題" })).not.toBeNull();
+  toggleOf({ root: first, key: "予算" })?.click();
+  expect(itemOf({ root: first, key: "課題" })).toBeNull();
+  handles.pop()?.destroy();
+  // 実行・検証（同じ focus）
+  const same = await attach("課題");
+  expect(itemOf({ root: same, key: "課題" })).toBeNull();
+  toggleOf({ root: same, key: "日程" })?.click();
+  expect(itemOf({ root: same, key: "会議" })).toBeNull();
+  handles.pop()?.destroy();
+  // 実行・検証（別の枝の focus）
+  const changed = await attach("会議");
+  expect(itemOf({ root: changed, key: "会議" })).not.toBeNull();
+  expect(itemOf({ root: changed, key: "課題" })).toBeNull();
+});

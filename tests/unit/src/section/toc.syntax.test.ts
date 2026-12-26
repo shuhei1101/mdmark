@@ -28,3 +28,16 @@ test("test_build_toc", () => {
   expect(toc).not.toContain("細目");
   expect(html.indexOf("mdmark-toc")).toBeLessThan(html.indexOf('id="導入"'));
 });
+
+// 見出しの ID を出さない文書では目次を出さない（正常系）
+test("test_build_toc_when_heading_ids_off", () => {
+  // 準備・実行
+  const { html } = renderDoc({
+    markdown: "<!-- toc -->\n\n## 導入\n\n本文\n",
+    headingIds: false,
+  });
+  // 検証
+  expect(html).not.toContain("mdmark-toc");
+  expect(html).not.toContain("<!--");
+  expect(html).toContain("導入");
+});

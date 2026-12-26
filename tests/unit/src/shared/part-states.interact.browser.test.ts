@@ -264,3 +264,37 @@ test("test_attach_details_states_when_table_collapse", async () => {
   expect(root.querySelector<HTMLDetailsElement>("details")?.open).toBe(true);
   expect([...states.keys()]).toEqual(["details||0"]);
 });
+
+// ID の代わりに鍵を持つセクションでも、同じ鍵を作る（正常系）
+test.each([
+  { name: "ID なし", attributes: "" },
+  { name: "ID あり", attributes: ' id="mdmark-section-1"' },
+])("test_part_key_when_section_without_id ($name)", async ({ attributes }) => {
+  // 準備
+  const { partKey } = await loadPartStates();
+  const root = createRootFromHtml(
+    `<div class="mdmark-section-body"${attributes} data-section-key="section-a">${TREE_HTML}</div>`,
+  );
+  // 実行
+  const key = partKey({
+    root,
+    part: root.querySelector(".mdmark-tree") as HTMLElement,
+    kind: "tree",
+  });
+  // 検証
+  expect(key).toBe("tree|section-a|0");
+});
+
+// data-section-key を id より優先する（正常系）
+test("test_section_key_of", async () => {
+  // 準備
+  const { sectionKeyOf } = await loadPartStates();
+  const plain = document.createElement("div");
+  plain.id = "section-a";
+  const keyed = document.createElement("div");
+  keyed.id = "mdmark-section-1";
+  keyed.dataset["sectionKey"] = "section-b";
+  // 実行・検証
+  expect(sectionKeyOf(plain)).toBe("section-a");
+  expect(sectionKeyOf(keyed)).toBe("section-b");
+});

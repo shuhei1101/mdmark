@@ -1,4 +1,6 @@
+import MarkdownIt from "markdown-it";
 import { expect, test } from "vitest";
+import { createEnv } from "../../helpers/env.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
 /** 見出しの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -141,4 +143,62 @@ test("test_split_heading_name_when_unreadable", async () => {
     { text: "A {#a b}" },
     { text: "A{#a}" },
   ]);
+});
+
+/** 記法を加えない解析器で読み取った、コアルールの状態 */
+const headingState = ({
+  markdown,
+  headingIds,
+}: {
+  markdown: string;
+  headingIds: boolean | undefined;
+}) => {
+  const env = createEnv({
+    features: { anchors: true },
+    ...(headingIds === undefined ? {} : { headingIds }),
+  });
+  const parser = new MarkdownIt();
+  const state = new parser.core.State("", parser, env);
+  state.tokens = parser.parse(markdown, env);
+  return { state, env };
+};
+
+// 見出しの ID を保ったまま、アンカーを付けない（正常系）
+test("test_assign_heading_ids_when_heading_ids_off", async () => {
+  // 準備
+  const { assignHeadingIds } = await loadHeadings();
+  const markdown = "## メモ {#memo}\n";
+  const { state, env } = headingState({ markdown, headingIds: false });
+  const usual = headingState({ markdown, headingIds: undefined });
+  // 実行
+  assignHeadingIds(state);
+  assignHeadingIds(usual.state);
+  // 検証
+  const open = state.tokens.find((token) => token.type === "heading_open");
+  expect(open?.attrGet("id")).toBe("memo");
+  expect(env.headings).toEqual([{ level: 2, id: "memo", text: "メモ" }]);
+  const contentsOf = (tokens: typeof state.tokens) =>
+    tokens.flatMap((token) => token.children ?? []).map((item) => item.content);
+  expect(contentsOf(state.tokens)).toEqual(["メモ"]);
+  expect(contentsOf(usual.state.tokens)[1]).toContain("mdmark-anchor");
+});
+
+// 指定した場合のみ、残った見出しの ID を取り除く（正常系）
+test("test_drop_heading_ids", async () => {
+  // 準備
+  const { assignHeadingIds, dropHeadingIds } = await loadHeadings();
+  const idsAfter = async (headingIds: boolean | undefined) => {
+    const { state } = headingState({
+      markdown: "##### 細目\n\n> ## 引用の見出し\n",
+      headingIds,
+    });
+    assignHeadingIds(state);
+    dropHeadingIds(state);
+    return state.tokens
+      .filter((token) => token.type === "heading_open")
+      .map((token) => token.attrGet("id"));
+  };
+  // 実行・検証
+  expect(await idsAfter(false)).toEqual([null, null]);
+  expect(await idsAfter(undefined)).toEqual(["細目", "引用の見出し"]);
 });

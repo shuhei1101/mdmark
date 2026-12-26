@@ -1,8 +1,22 @@
-import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest";
 import type * as MdmarkMapElementModule from "../../../../src/map/mdmark-map.element.ts";
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
+import {
+  appendReading,
+  pageAnchor,
+  readAt,
+  topOf,
+} from "../../helpers/reading.ts";
 
 /** map の図のカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadElement = () =>
@@ -622,3 +636,183 @@ test("test_render_now_when_mermaid_focus_left", async () => {
   expect(document.activeElement).toBe(document.body);
   vi.restoreAllMocks();
 });
+
+/** 入れ子のグループを持つ構成図 */
+const GROUPED = [
+  "flowchart LR",
+  "  subgraph lib[ライブラリ]",
+  "    a[入口] --> b[出口]",
+  "  end",
+  "  subgraph place[置き場所]",
+  "    c[棚] --> d[箱]",
+  "  end",
+  "  b --> c",
+].join("\n");
+
+/** 描画の予約と、部品のモジュールの読み込みの続きが終わるまで待つ */
+const redrawn = async (element: HTMLElement): Promise<void> => {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await settled(element);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+};
+
+/** 図の中の、閉じたグループと、外へ戻るボタンを押せるか */
+const viewOf = (element: HTMLElement) => ({
+  closed: [...element.querySelectorAll<HTMLElement>(".map-closed-group")].map(
+    (group) => group.dataset["group"],
+  ),
+  entered:
+    element.querySelector<HTMLButtonElement>('[data-tool="back"]')?.disabled ===
+    false,
+});
+
+/** 図の中のボタンを、名前で押す */
+const clickNamed = ({
+  element,
+  name,
+}: {
+  element: HTMLElement;
+  name: string;
+}): void => {
+  element
+    .querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)
+    ?.click();
+};
+
+// 代入と、要素を取り除いて戻した後も図の状態を保つ（正常系）
+test("test_render_now_when_state_kept", async () => {
+  // 準備（ライブラリを閉じ、置き場所の中へ入る）
+  await loadElement();
+  const element = createMap();
+  element.source = GROUPED;
+  await redrawn(element);
+  clickNamed({ element, name: "ライブラリを閉じる" });
+  clickNamed({ element, name: "置き場所の中へ入る" });
+  const before = viewOf(element);
+  const { search } = location;
+  expect(before).toEqual({ closed: expect.any(Array), entered: true });
+  const changes: Array<() => void> = [
+    () => {
+      element.data = { version: 1, notes: { a: { text: "説明" } } };
+    },
+    () => {
+      element.source = `${GROUPED}\n  d --> e[追加]`;
+    },
+    () => {
+      element.options = { title: "題名" };
+    },
+    () => {
+      element.remove();
+      document.body.append(element);
+    },
+  ];
+  for (const change of changes) {
+    // 実行
+    change();
+    await redrawn(element);
+    // 検証
+    expect(viewOf(element).entered).toBe(true);
+    expect(location.search).toBe(search);
+  }
+  clickNamed({ element, name: "外へ戻る" });
+  expect(viewOf(element)).toEqual({ closed: ["lib"], entered: false });
+});
+
+// 図の種類が変わったら状態を捨て、通知ブロックを経て同じ種類に戻ったら保つ（正常系）
+test("test_render_now_when_kind_changed", async () => {
+  // 準備
+  await loadElement();
+  const element = createMap();
+  element.source = GROUPED;
+  await redrawn(element);
+  clickNamed({ element, name: "ライブラリを閉じる" });
+  // 実行・検証（通知ブロックを経る）
+  element.options = unchecked({ unknown: true });
+  await redrawn(element);
+  expect(element.querySelector(".mdmark-notice")).not.toBeNull();
+  element.options = undefined;
+  await redrawn(element);
+  expect(viewOf(element).closed).toEqual(["lib"]);
+  // 実行・検証（別の種類を経る）
+  element.source =
+    "stateDiagram-v2\n  state lib {\n    a --> b\n  }\n  lib --> c\n";
+  await redrawn(element);
+  expect(viewOf(element).closed).toEqual([]);
+  element.source = GROUPED;
+  await redrawn(element);
+  expect(viewOf(element).closed).toEqual([]);
+});
+
+// 要素どうしと URL に影響しない（正常系）
+test("test_render_now_when_two_elements", async () => {
+  // 準備
+  await loadElement();
+  const { pathname, search } = location;
+  onTestFinished(() => {
+    history.replaceState(null, "", `${pathname}${search}`);
+  });
+  history.replaceState(null, "", `${pathname}?map-1=lib`);
+  const replace = vi.spyOn(history, "replaceState");
+  onTestFinished(() => {
+    replace.mockRestore();
+  });
+  const [first, second] = [createMap(), createMap()];
+  first.source = GROUPED;
+  second.source = GROUPED;
+  await redrawn(first);
+  await redrawn(second);
+  expect([viewOf(first).entered, viewOf(second).entered]).toEqual([
+    false,
+    false,
+  ]);
+  // 実行
+  clickNamed({ element: first, name: "置き場所の中へ入る" });
+  second.source = `${GROUPED}\n`;
+  await redrawn(second);
+  // 検証
+  expect([viewOf(first).entered, viewOf(second).entered]).toEqual([
+    true,
+    false,
+  ]);
+  expect(replace).not.toHaveBeenCalled();
+  expect(location.search).toBe("?map-1=lib");
+});
+
+// 描き直しても、要素より後ろの段落の位置を保つ（正常系）
+test.each(["", "block"])(
+  "test_render_now_when_reading_below (display: %s)",
+  async (display) => {
+    // 準備
+    await loadElement();
+    const element = createMap();
+    element.style.display = display;
+    element.source = SOURCE;
+    await redrawn(element);
+    const { paragraph, remove } = appendReading({ parent: document.body });
+    onTestFinished(() => {
+      remove();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+    readAt(paragraph);
+    const before = topOf(paragraph);
+    const changes: Array<() => void> = [
+      () => {
+        element.source = SOURCE;
+      },
+      () => {
+        element.source = `${SOURCE}  ui --> x[追加 1]\n  ui --> y[追加 2]\n`;
+      },
+      () => {
+        element.options = unchecked({ unknown: true });
+      },
+    ];
+    for (const change of changes) {
+      // 実行
+      change();
+      await redrawn(element);
+      // 検証
+      expect(Math.abs(topOf(paragraph) - before)).toBeLessThanOrEqual(1);
+      expect(pageAnchor()).toBe("");
+    }
+  },
+);

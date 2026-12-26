@@ -517,3 +517,33 @@ test("test_class_part_inputs_when_name_line_breaks", async () => {
       (overrides["B"]?.size?.h ?? Number.NaN),
   ).toBe(18);
 });
+
+// 関係の後の namespace に記載したクラスを、最後に記載した namespace に入れる（正常系）
+test("test_parse_class_diagram_when_namespace_after_relation", async () => {
+  // 準備
+  const { parseClassDiagram } = await loadClass();
+  // 実行
+  const diagram = parseClassDiagram(
+    [
+      "classDiagram",
+      "  A --> B",
+      "  namespace n1 {",
+      "    class A",
+      "  }",
+      "  namespace n2 {",
+      "    class A",
+      "    class B {",
+      "      +x",
+      "    }",
+      "  }",
+      '  class A["名前"]',
+    ].join("\n"),
+  );
+  // 検証
+  expect(diagram.problems).toEqual([]);
+  expect(diagram.classes.map(({ id, namespace }) => [id, namespace])).toEqual([
+    ["A", "n2"],
+    ["B", "n2"],
+  ]);
+  expect(diagram.classes[0]?.label).toBe("名前");
+});
