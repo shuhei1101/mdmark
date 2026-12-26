@@ -259,7 +259,7 @@ docs:
     updated_at: '2026-12-26T07:15:22.408014+00:00'
   - page: docs/dev-command/CMD-472-1.yaml
     new: false
-    change: 公開用のパッケージを作るコマンドの引数が変わる場合に合わせる
+    change: npm への公開の説明に、CLI が実行時に読み込むファイルをパッケージに含めることを追加する。公開用のパッケージを作るコマンドの引数が変わる場合に合わせる
     status: todo
   - page: docs/test-procedure/TP-472-1.yaml
     new: false
