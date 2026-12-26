@@ -3260,11 +3260,14 @@ const fillStoryColumnFooters = ({
     /(<div class="mdmark-view-column-footer" data-column="[^"]*">)(<\/div>)/g,
     '$1<div class="story-pager"><button type="button">前へ</button><span>1 / 25 ページ</span><button type="button">次へ</button></div>$2',
   );
-  return filled === html
-    ? html
-    : STORY_COLUMN_FOOTER_STYLE +
-        (sticky ? STORY_COLUMN_FOOTER_STICKY_STYLE : "") +
-        filled;
+  const style =
+    STORY_COLUMN_FOOTER_STYLE +
+    (sticky ? STORY_COLUMN_FOOTER_STICKY_STYLE : "");
+  // ビューの前に配置すると、ビューが最初の子でなくなって上の余白が付くため、最初の見本の要素の前に配置する
+  return filled.replace(
+    '<div class="story-pager">',
+    `${style}<div class="story-pager">`,
+  );
 };
 
 /** ストーリーの引数から、コメントの一覧の部品の引数を作る */
