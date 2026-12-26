@@ -25,3 +25,15 @@ export const Focused: Story = {
   parameters: { server: { id: "comment-mark" } },
   args: { text: "テーマの変数", focused: "true" },
 };
+
+export const OnCalloutTitle: Story = {
+  name: "OnCalloutTitle",
+  parameters: { server: { id: "comment-mark" } },
+  args: { text: "動かない機能", callout: "warning" },
+};
+
+export const FocusedOnCalloutTitle: Story = {
+  name: "FocusedOnCalloutTitle",
+  parameters: { server: { id: "comment-mark" } },
+  args: { text: "動かない機能", callout: "warning", focused: "true" },
+};

@@ -3805,7 +3805,7 @@ setPartModuleLoader({ name: "map", loader: () => Promise.resolve(map) });
 | `--mdmark-color-diff-add-bg` | `#e1ede2` | `#1e2b24` | 差分の追加した行の背景と、コードの行のマーカーの追加した行の背景 |
 | `--mdmark-color-diff-add-word` | `#a9ccaf` | `#2f5c3e` | 差分の追加した行で変わった単語の背景 |
 | `--mdmark-color-diff-add-sign` | `#15803d` | `#4ade80` | 追加した行の行頭の `+` と、ミニマップの追加した行のマーカーの色。コードの行のマーカーの追加した行の行頭の `+` と左端の線にも使用する |
-| `--mdmark-color-comment-bg` | `#f2effe` | `#25222d` | コメントのマーカーと余白のマーカーの背景色、入力欄を開いている間の選んだ文字の背景色 |
+| `--mdmark-color-comment-bg` | `#f5f3fe` | `#25222d` | コメントのマーカーと余白のマーカーの背景色、入力欄を開いている間の選んだ文字の背景色 |
 | `--mdmark-color-comment-line` | `#6d28d9` | `#c4a7ff` | コメントのマーカーの下線と全周の線、移ったコメントのマーカーの背景に混ぜる色、余白のマーカーの線と文字、入力欄を開いている間の選んだ文字の下線 |
 | `--mdmark-color-error` | `#b91c1c` | `#f87171` | コメントの入力欄の通知の文字とアイコン、誤りのある本文の欄の枠の色。コードブロックのエラーの行の左端の線と行頭の `×` の色 |
 | `--mdmark-color-accent-blue-bg` | `#cce2fe` | `#1a314e` | 色の名前 `blue` の面の薄い色。強調した列・色を付けた行・バッジの背景 |
