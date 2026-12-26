@@ -317,10 +317,17 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
         message: "閉じたセクションの見出しが見えている先頭に来ない",
       },
     });
-    const expanded = async (): Promise<string | undefined> =>
-      (await inspect({ selector: "button.mdmark-section-toggle" })).find(
-        (item) => item.text.includes(`セクション ${String(CLOSED_SECTION)}`),
+    const expanded = async (): Promise<string | undefined> => {
+      const label = (
+        await inspect({ selector: ".mdmark-heading > .mdmark-label-text" })
+      ).find((item) =>
+        item.text.includes(`セクション ${String(CLOSED_SECTION)}`),
+      );
+      assert.ok(label);
+      return (await inspect({ selector: "button.mdmark-section-toggle" })).find(
+        (item) => item.attributes["aria-labelledby"] === label.attributes["id"],
       )?.attributes["aria-expanded"];
+    };
     assert.strictEqual(await expanded(), "false");
     // 実行: 3 つ目の段落に文字を入力する
     const rendered = renders(record).length;

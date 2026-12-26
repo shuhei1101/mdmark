@@ -419,40 +419,59 @@ type Axe = {
   run: (...args: [context: Element, options: object]) => Promise<AxeResult>;
 };
 
-/** ページに axe-core を読み込み、図の中身（`.mdmark-diagram-stage`）の target-size の違反の要素（`target` のセレクタ）を返却する */
-export const targetSizeViolations = async (page: Page): Promise<string[]> => {
+/** ページに axe-core を読み込み、`selector` の要素の中の、`rule` の違反の要素（`target` のセレクタと説明）を返却する */
+export const axeViolationsIn = async ({
+  page,
+  selector,
+  rule,
+}: {
+  page: Page;
+  selector: string;
+  rule: string;
+}): Promise<string[]> => {
   const path = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
   await page.addScriptTag({ path });
-  return page.evaluate(async () => {
-    const axe: unknown = Reflect.get(window, "axe");
-    const isAxe = (value: unknown): value is Axe =>
-      typeof value === "object" &&
-      value !== null &&
-      typeof Reflect.get(value, "run") === "function";
-    if (!isAxe(axe)) throw new Error("axe-core が読み込まれていない");
-    const stage = document.querySelector(".mdmark-diagram-stage");
-    if (!stage) throw new Error("図の中身が無い");
-    /** 検査する。Storybook の a11y の検査が同じ axe を実行中なら、終わるまで最大 10 秒待つ */
-    const check = async (left: number): Promise<AxeResult> => {
-      try {
-        return await axe.run(stage, {
-          runOnly: { type: "rule", values: ["target-size"] },
-        });
-      } catch (error) {
-        if (left === 0 || !String(error).includes("already running"))
-          throw error;
-        await new Promise((resolve) => setTimeout(resolve, 100));
-        return check(left - 1);
-      }
-    };
-    const result = await check(100);
-    return result.violations.flatMap((violation) =>
-      violation.nodes.map(
-        (node) => `${node.target.join(" ")} ${node.failureSummary ?? ""}`,
-      ),
-    );
-  });
+  return page.evaluate(
+    async (target) => {
+      const axe: unknown = Reflect.get(window, "axe");
+      const isAxe = (value: unknown): value is Axe =>
+        typeof value === "object" &&
+        value !== null &&
+        typeof Reflect.get(value, "run") === "function";
+      if (!isAxe(axe)) throw new Error("axe-core が読み込まれていない");
+      const root = document.querySelector(target.selector);
+      if (!root) throw new Error(`要素が無い: ${target.selector}`);
+      /** 検査する。Storybook の a11y の検査が同じ axe を実行中なら、終わるまで最大 10 秒待つ */
+      const check = async (left: number): Promise<AxeResult> => {
+        try {
+          return await axe.run(root, {
+            runOnly: { type: "rule", values: [target.rule] },
+          });
+        } catch (error) {
+          if (left === 0 || !String(error).includes("already running"))
+            throw error;
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          return check(left - 1);
+        }
+      };
+      const result = await check(100);
+      return result.violations.flatMap((violation) =>
+        violation.nodes.map(
+          (node) => `${node.target.join(" ")} ${node.failureSummary ?? ""}`,
+        ),
+      );
+    },
+    { selector, rule },
+  );
 };
+
+/** 図の中身（`.mdmark-diagram-stage`）の target-size の違反の要素を返却する */
+export const targetSizeViolations = (page: Page): Promise<string[]> =>
+  axeViolationsIn({
+    page,
+    selector: ".mdmark-diagram-stage",
+    rule: "target-size",
+  });
 
 /** 線のラベルが、ノード・多重度の文字・ほかのラベルと 1px を超えて重なる組の名前と、描いたラベルの数。`except` に該当する文字のラベルは、ノードとの重なりを数えない */
 export const wireLabelOverlaps = ({

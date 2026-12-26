@@ -1,3 +1,4 @@
+import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import {
   createBrowserHolder,
@@ -77,23 +78,35 @@ test("test_warning", () =>
 test("test_caution", () =>
   expectKind({ id: "caution", kind: "caution", title: "注意" }));
 
+/** 折り畳みの注意書きの中身の開閉と、中身とタイトルが見えているかを返却する */
+const foldState = async (
+  page: Page,
+): Promise<{ open: boolean; title: boolean; body: boolean }> => ({
+  open: await page
+    .locator("details.mdmark-alert-details")
+    .evaluate((details) => (details as HTMLDetailsElement).open),
+  title: await page.locator(".markdown-alert-title").isVisible(),
+  body: await page.locator(".mdmark-fold-body > p").first().isVisible(),
+});
+
 // 閉じた注意書きは、タイトルだけが出て、タイトルの末尾に開閉のマーカーがある（Collapsed）
 test("test_collapsed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-callout--collapsed" });
   // 検証
-  const alert = page.locator("details.markdown-alert");
-  await expect(
-    alert.evaluate((el) => (el as HTMLDetailsElement).open),
-  ).resolves.toBe(false);
-  await expect(
-    page.locator("summary.markdown-alert-title").isVisible(),
-  ).resolves.toBe(true);
-  await expect(alert.locator("p").isVisible()).resolves.toBe(false);
+  await expect(foldState(page)).resolves.toEqual({
+    open: false,
+    title: true,
+    body: false,
+  });
   const mark = await page
-    .locator("summary.markdown-alert-title")
-    .evaluate((element) => getComputedStyle(element, "::after").maskImage);
-  expect(mark).toContain("data:image/svg+xml");
+    .locator(".markdown-alert-title")
+    .evaluate((element) => {
+      const { maskImage, visibility } = getComputedStyle(element, "::after");
+      return { maskImage, visibility };
+    });
+  expect(mark.maskImage).toContain("data:image/svg+xml");
+  expect(mark.visibility).toBe("visible");
 });
 
 // 閉じた注意書きを開くと、本文が出る（CollapsedOpened）
@@ -103,11 +116,11 @@ test("test_collapsed_opened", async () => {
     id: "parts-callout--collapsed-opened",
   });
   // 検証
-  const alert = page.locator("details.markdown-alert");
-  await expect(
-    alert.evaluate((el) => (el as HTMLDetailsElement).open),
-  ).resolves.toBe(true);
-  await expect(alert.locator("p").isVisible()).resolves.toBe(true);
+  await expect(foldState(page)).resolves.toEqual({
+    open: true,
+    title: true,
+    body: true,
+  });
 });
 
 // 本文に複数の段落とコードブロックを持っても、枠の中に収まる（Long）
@@ -158,35 +171,45 @@ test("test_titled_collapsed", async () => {
     id: "parts-callout--titled-collapsed",
   });
   // 検証
-  const alert = page.locator("details.markdown-alert-warning");
+  await expect(foldState(page)).resolves.toEqual({
+    open: false,
+    title: true,
+    body: false,
+  });
+  const title = page.locator(".markdown-alert-warning > .markdown-alert-title");
+  await expect(title.textContent()).resolves.toBe("警告: 古いバージョンの設定");
   await expect(
-    alert.evaluate((el) => (el as HTMLDetailsElement).open),
-  ).resolves.toBe(false);
-  await expect(
-    alert.locator("summary.markdown-alert-title").textContent(),
-  ).resolves.toBe("警告: 古いバージョンの設定");
-  await expect(
-    alert.locator("summary .mdmark-visually-hidden").textContent(),
+    title.locator(".mdmark-visually-hidden").textContent(),
   ).resolves.toBe("警告: ");
-  await expect(alert.locator("p").isVisible()).resolves.toBe(false);
+  await expect(
+    page.locator("summary").getAttribute("aria-label"),
+  ).resolves.toBe("警告: 古いバージョンの設定");
 });
 
 // `+` の折り畳みは開いた状態で描き、タイトルを押すと閉じる（OpenPlus）
 test("test_open_plus", async () => {
   // 準備
   const page = await holder.openStory({ id: "parts-callout--open-plus" });
-  const alert = page.locator("details.markdown-alert-warning");
   // 検証: 開いた状態
-  await expect(
-    alert.evaluate((el) => (el as HTMLDetailsElement).open),
-  ).resolves.toBe(true);
-  await expect(alert.locator("p").isVisible()).resolves.toBe(true);
-  // 実行: タイトルを押す
-  await alert.locator("summary").click();
+  await expect(foldState(page)).resolves.toEqual({
+    open: true,
+    title: true,
+    body: true,
+  });
+  // 実行: タイトルの文字の中央を押す
+  const box = await page
+    .locator(".markdown-alert-title .mdmark-label-text")
+    .boundingBox();
+  if (!box) {
+    throw new Error("タイトルの位置が無い");
+  }
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   // 検証: 閉じる
-  await expect(
-    alert.evaluate((el) => (el as HTMLDetailsElement).open),
-  ).resolves.toBe(false);
+  await expect(foldState(page)).resolves.toEqual({
+    open: false,
+    title: true,
+    body: false,
+  });
 });
 
 // 入れ子の注意書きは、外側の本文の中に同じ外観の枠で収まる（Nested）
@@ -240,7 +263,7 @@ test("test_collapsed_title_inline_markup", async () => {
   });
   // 検証
   const mark = await page
-    .locator("summary.markdown-alert-title")
+    .locator(".markdown-alert-title")
     .evaluate((element) => {
       const text = element.querySelector(".mdmark-label-text");
       return {
@@ -252,6 +275,10 @@ test("test_collapsed_title_inline_markup", async () => {
     });
   expect(mark.image).toContain("data:image/svg+xml");
   expect(mark.gap).toBeGreaterThan(8);
+  await expect(
+    page.locator(".mdmark-label-text :is(a, mark)").count(),
+  ).resolves.toBe(2);
+  await expect(page.locator("summary > *").count()).resolves.toBe(0);
   const lines = await inlineMarkupLines(
     page.locator(".markdown-alert-title > .mdmark-label-text").first(),
   );

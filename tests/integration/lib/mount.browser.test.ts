@@ -1,5 +1,6 @@
 import { afterEach, expect, inject, onTestFinished, test, vi } from "vitest";
 import { cdp, page, userEvent } from "vitest/browser";
+import { draftFromRange } from "../../../src/comments/anchor.ts";
 import type { MdmarkCommentStore } from "../../../src/comments/spec.ts";
 import type * as IndexModule from "../../../src/index.ts";
 import type {
@@ -3528,7 +3529,8 @@ test("test_normal_when_parts_kept_on_update", async () => {
     const found = [
       ...el.querySelectorAll<HTMLDetailsElement>("details.mdmark-collapsible"),
     ].find(
-      (details) => details.querySelector("summary")?.textContent === title,
+      (details) =>
+        details.querySelector("summary")?.getAttribute("aria-label") === title,
     );
     if (!found) {
       throw new Error(`details が無い: ${title}`);
@@ -3580,7 +3582,11 @@ test("test_normal_when_parts_kept_on_update", async () => {
   }).click();
   await clickSummary(collapsible("手順"));
   await clickSummary(
-    find({ type: HTMLDetailsElement, el, selector: "details.markdown-alert" }),
+    find({
+      type: HTMLDetailsElement,
+      el,
+      selector: "details.mdmark-alert-details",
+    }),
   );
   await clickSummary(collapsible("注意"));
   await clickSummary(collapsible("注意"));
@@ -3607,8 +3613,11 @@ test("test_normal_when_parts_kept_on_update", async () => {
   ).toBe(false);
   expect(collapsible("手順").open).toBe(true);
   expect(
-    find({ type: HTMLDetailsElement, el, selector: "details.markdown-alert" })
-      .open,
+    find({
+      type: HTMLDetailsElement,
+      el,
+      selector: "details.mdmark-alert-details",
+    }).open,
   ).toBe(false);
   expect(folderToggle("src/").getAttribute("aria-expanded")).toBe("false");
   expect(codeToggle(2).getAttribute("aria-expanded")).toBe("true");
@@ -3625,8 +3634,11 @@ test("test_normal_when_parts_kept_on_update", async () => {
   ).toBe(true);
   expect(collapsible("手順").open).toBe(false);
   expect(
-    find({ type: HTMLDetailsElement, el, selector: "details.markdown-alert" })
-      .open,
+    find({
+      type: HTMLDetailsElement,
+      el,
+      selector: "details.mdmark-alert-details",
+    }).open,
   ).toBe(true);
   expect(folderToggle("src/").getAttribute("aria-expanded")).toBe("true");
   expect(codeToggle(2).getAttribute("aria-expanded")).toBe("false");
@@ -3826,7 +3838,7 @@ test("test_normal_when_printed_with_syntax", async () => {
   });
   const details = [
     ...el.querySelectorAll<HTMLDetailsElement>(
-      "details.mdmark-table-details, details.markdown-alert",
+      "details.mdmark-table-details, details.mdmark-alert-details",
     ),
   ];
   expect(details).toHaveLength(2);
@@ -11196,10 +11208,12 @@ test("test_normal_when_folded_tabs_and_steps_opened", async () => {
   expect(tabsFold.open).toBe(false);
   expect(stepsFold.open).toBe(false);
   expect(
-    find({ type: Element, el: tabsFold, selector: "summary" }).textContent,
+    tabsFold.closest(".mdmark-fold")?.querySelector(".mdmark-fold-title")
+      ?.textContent,
   ).toBe("タブ（uv・pip）");
   expect(
-    find({ type: Element, el: stepsFold, selector: "summary" }).textContent,
+    stepsFold.closest(".mdmark-fold")?.querySelector(".mdmark-fold-title")
+      ?.textContent,
   ).toBe("準備");
   expect(
     isVisible(
@@ -15268,12 +15282,12 @@ test("test_normal_when_code_folds_printed", async () => {
   const outer = find({
     type: HTMLDetailsElement,
     el,
-    selector: "details.markdown-alert-note",
+    selector: ".markdown-alert-note > details",
   });
   const inner = find({
     type: HTMLDetailsElement,
     el,
-    selector: "details.markdown-alert-tip",
+    selector: ".markdown-alert-tip > details",
   });
   expect(lines[2]?.hidden).toBe(true);
   expect(inner.open).toBe(false);
@@ -34662,7 +34676,7 @@ test("test_normal_when_rendered", async () => {
   // 検証
   const content = (el: HTMLElement) =>
     (el.querySelector(".mdmark-content")?.innerHTML ?? "")
-      .replaceAll(/(mdmark-(?:table|tabs|term))-\d+/g, "$1-n")
+      .replaceAll(/(mdmark-(?:table|tabs|term|heading-label))-\d+/g, "$1-n")
       .replace(/<div[^>]*data-mdmark-slot[\s\S]*$/, "");
   expect(content(fromRendered)).toBe(content(fromMarkdown));
   // 1 回目は降順、2 回目は昇順に並べ替える
@@ -41393,12 +41407,12 @@ const expectMenuBesideTable = (wrapper: HTMLElement): void => {
   scroller.scrollLeft = 0;
 };
 
-/** 折りたたむ表の、折りたたみの枠線と余白を除いた内側の左右の端 */
+/** 折りたたむ表の、折り畳みの中身の余白を除いた内側の左右の端 */
 const foldInside = (wrapper: HTMLElement): { left: number; right: number } => {
   const fold = find({
-    type: HTMLDetailsElement,
+    type: HTMLElement,
     el: wrapper,
-    selector: ":scope > details",
+    selector: ":scope > .mdmark-fold > details > .mdmark-fold-body",
   });
   const style = getComputedStyle(fold);
   const rect = rectOf(fold);
@@ -44303,7 +44317,8 @@ test("test_normal_when_heading_ids_disabled", async () => {
   const toggle = () =>
     defined(
       [...el.querySelectorAll<HTMLElement>(".mdmark-section-toggle")].find(
-        (button) => button.textContent.includes("詳細"),
+        ({ parentElement }) =>
+          parentElement?.textContent.includes("詳細") === true,
       ),
     );
   const expectStill = (label: string): void => {
@@ -45645,7 +45660,9 @@ const labelMarkdown = (kind: string): string => {
 /** 文書の中の、折り返す文字を包む要素（場所の順） */
 const labelsOf = (el: Element): HTMLElement[] => {
   const labels = [
-    ...el.querySelectorAll<HTMLElement>(".mdmark-content .mdmark-label-text"),
+    ...el.querySelectorAll<HTMLElement>(
+      ".mdmark-content :is(.mdmark-label-text, .mdmark-th-label)",
+    ),
   ];
   return Array.from({ length: LABEL_COUNT }, (...[, place]) =>
     defined(
@@ -45809,7 +45826,11 @@ test("test_normal_when_inline_markup_in_labels_across_browsers", async () => {
   row.click();
   expect(isShown(marked.el.querySelector("tr.mdmark-row-detail"))).toBe(true);
   const sorted = defined(labelsOf(marked.el)[8]);
-  defined(sorted.closest<HTMLElement>("button.mdmark-sort")).click();
+  find({
+    type: HTMLButtonElement,
+    el: defined(sorted.closest("th")),
+    selector: "button.mdmark-sort",
+  }).click();
   expect(sorted.closest("th")?.getAttribute("aria-sort")).toBe("descending");
   // 実行・検証: destroy の後は、render の出力と同じ並びに戻る
   const labelHosts = (root: Element): Element[] => [
@@ -45837,6 +45858,676 @@ test("test_normal_when_inline_markup_in_labels_across_browsers", async () => {
   });
   expect(structure(hosts)).toEqual(structure(labelHosts(expected)));
 }, 60_000);
+
+/** 390px の幅で 2 行以上に折り返す文字。途中の「{name}の目印」にコメントを付け、`middle` に記法を配置する */
+const toggleText = ({
+  name,
+  middle = "",
+}: {
+  name: string;
+  middle?: string;
+}): string =>
+  `先頭の文字と${name}の目印と${middle}途中の文字を持ち、狭い幅の画面で二行以上に折り返す長さの最後の文字`;
+
+/** リンクと脚注の参照 */
+const LINK_AND_NOTE = "[リンク](#末尾)[^1]と";
+
+/** コメントを付ける文字の名前（文書に出る順） */
+const TOGGLE_NAMES = [
+  "見出し",
+  "警告",
+  "範囲",
+  "表",
+  "列",
+  "タブ",
+  "手順",
+  "比較",
+];
+
+/** 途中にリンクとコメントを持つ、開閉か並べ替えをする文字を並べた文書 */
+const TOGGLES_MARKDOWN = [
+  `## ${toggleText({ name: "見出し", middle: LINK_AND_NOTE })}`,
+  "",
+  "段落",
+  "",
+  "### 入れ子",
+  "",
+  "入れ子の段落",
+  "",
+  "## 折り畳み",
+  "",
+  `> [!WARNING]- ${toggleText({ name: "警告", middle: LINK_AND_NOTE })}`,
+  "> 本文",
+  "",
+  `<!-- details: {"title": "${toggleText({ name: "範囲", middle: "[リンク](#末尾)と" })}"} -->`,
+  "",
+  "中身",
+  "",
+  "<!-- /details -->",
+  "",
+  `<!-- table: {"kind": "data", "collapse": {"open": true, "title": "${toggleText({ name: "表" })}"}} -->`,
+  "",
+  "| 先頭と列の目印と末尾 | 値 |",
+  "| --- | --- |",
+  "| a | 1 |",
+  "| b | 2 |",
+  "",
+  "<!-- /table -->",
+  "",
+  `<!-- tabs: {"collapse": {"title": "${toggleText({ name: "タブ" })}"}} -->`,
+  "",
+  "### 甲",
+  "",
+  "甲の中身",
+  "",
+  "### 乙",
+  "",
+  "乙の中身",
+  "",
+  "<!-- /tabs -->",
+  "",
+  `<!-- steps: {"collapse": {"title": "${toggleText({ name: "手順" })}"}} -->`,
+  "",
+  "1. 一つ目",
+  "2. 二つ目",
+  "",
+  "<!-- /steps -->",
+  "",
+  `<!-- compare: {"collapse": {"title": "${toggleText({ name: "比較" })}"}} -->`,
+  "",
+  "### 変更前",
+  "",
+  "前の文",
+  "",
+  "### 変更後",
+  "",
+  "後の文",
+  "",
+  "<!-- /compare -->",
+  "",
+  "## 末尾",
+  "",
+  "[^1]: 脚注の中身",
+  "",
+].join("\n");
+
+/** 開閉か並べ替えをする文字の要素と、押下を受けるボタンか `summary` と、今の状態 */
+type TogglePart = {
+  name: string;
+  mark: HTMLElement;
+  label: HTMLElement;
+  toggle: HTMLElement;
+  state: () => string;
+};
+
+/** コメントを付けた文字から、開閉か並べ替えの部品を参照する */
+const togglePartOf = ({
+  el,
+  name,
+}: {
+  el: HTMLElement;
+  name: string;
+}): TogglePart => {
+  const mark = commentMark({ el, text: `${name}の目印` });
+  const label = defined(
+    mark.closest<HTMLElement>(".mdmark-label-text, .mdmark-th-label"),
+  );
+  const fold = label.closest(".mdmark-fold-title")?.parentElement;
+  const toggle = defined(
+    fold
+      ? fold.querySelector<HTMLElement>(":scope > details > summary")
+      : label.parentElement?.querySelector<HTMLElement>(
+          ":scope > :is(.mdmark-section-toggle, .mdmark-sort)",
+        ),
+  );
+  return {
+    name,
+    mark,
+    label,
+    toggle,
+    state: () =>
+      [
+        toggle.getAttribute("aria-expanded"),
+        toggle.parentElement instanceof HTMLDetailsElement &&
+          toggle.parentElement.open,
+        toggle.closest("th")?.getAttribute("aria-sort"),
+      ].join(" "),
+  };
+};
+
+/** 文字の要素の最初か最後の行の中の、リンク・脚注の参照・マーカーを除く文字を押す */
+const pressLabelText = async ({
+  part: { label, toggle },
+  line,
+  shift = false,
+}: {
+  part: TogglePart;
+  line: "first" | "last";
+  shift?: boolean;
+}): Promise<void> => {
+  label.scrollIntoView({ block: "center" });
+  await nextFrames();
+  const boxes: DOMRect[] = [];
+  const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (
+      node.parentElement?.closest(
+        "a, mark, .mdmark-fn-ref, .mdmark-visually-hidden",
+      )
+    )
+      continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    boxes.push(...[...range.getClientRects()].filter(({ width }) => width > 8));
+  }
+  const box = defined(line === "first" ? boxes[0] : boxes.at(-1));
+  const outer = toggle.getBoundingClientRect();
+  await userEvent.click(toggle, {
+    position: {
+      x: box.left + box.width / 2 - outer.left,
+      y: box.top + box.height / 2 - outer.top,
+    },
+    ...(shift ? { modifiers: ["Shift"] } : {}),
+  });
+};
+
+/** 文字の中の最初の操作できる要素から Tab キーで移り、ボタンか `summary` までにフォーカスを受けた要素を返却する */
+const focusedBeforeToggle = async ({
+  label,
+  toggle,
+}: TogglePart): Promise<Element[]> => {
+  defined(
+    label.querySelector<HTMLElement>("a[href], .mdmark-comment-mark"),
+  ).focus();
+  const visited: Element[] = [];
+  while (document.activeElement !== toggle && visited.length < 10) {
+    visited.push(defined(document.activeElement));
+    await userEvent.tab();
+  }
+  expect(document.activeElement).toBe(toggle);
+  return visited;
+};
+
+/** 開閉のボタンに入れたリンクとマーカー、名前の無いボタンの違反 */
+const nestedControlViolations = async (el: Element): Promise<string[]> => {
+  const { default: axe } = await import("axe-core");
+  const result = await axe.run(el, {
+    runOnly: ["nested-interactive", "button-name", "summary-name"],
+  });
+  return result.violations.flatMap(({ id, nodes }) =>
+    nodes.map(({ target }) => `${id} ${target.join(" ")}`),
+  );
+};
+
+// 見出し・折り畳みのタイトル・列名の中のリンクとコメントのマーカーを、開閉と並べ替えとは別に操作する（正常系（見出しとタイトルの中のリンクとコメントを個別に操作する））
+test("test_normal_when_links_and_comments_beside_toggles_across_browsers", async () => {
+  // 準備
+  onTestFinished(() => {
+    history.replaceState(null, "", location.pathname + location.search);
+  });
+  const { render } = await loadBuilt();
+  const config = { features: { comments: true } };
+  const el = createElement();
+  el.style.width = "390px";
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: TOGGLES_MARKDOWN,
+      config,
+      docId: "guide",
+      commentStore: createCommentStore(
+        TOGGLE_NAMES.map((name) =>
+          quoteComment({ id: name, quote: `${name}の目印` }),
+        ),
+      ),
+    },
+  });
+  await vi.waitFor(() => {
+    expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(
+      TOGGLE_NAMES.length,
+    );
+  });
+  const parts = TOGGLE_NAMES.map((name) => togglePartOf({ el, name }));
+  // 検証: 描いた直後
+  await expect(nestedControlViolations(el)).resolves.toEqual([]);
+  for (const part of parts) {
+    const { name, mark, label, toggle, state } = part;
+    // 検証: 列名のほかは、2 行以上に折り返している
+    const { lineHeight } = getComputedStyle(label);
+    expect(
+      label.getBoundingClientRect().height >
+        Number.parseFloat(lineHeight) * 1.5,
+      name,
+    ).toBe(name !== "列");
+    // 実行・検証: マーカーは吹き出しのみを開く
+    const before = state();
+    await userEvent.click(mark);
+    expect(
+      document.querySelector(".mdmark-comment-bubble"),
+      name,
+    ).not.toBeNull();
+    expect(state(), name).toBe(before);
+    await userEvent.keyboard("{Escape}");
+    expect(document.querySelector(".mdmark-comment-bubble"), name).toBeNull();
+    // 実行・検証: リンクは開閉せずに移る
+    const link = label.querySelector<HTMLElement>('a[href="#末尾"]');
+    if (link) {
+      history.replaceState(null, "", location.pathname + location.search);
+      await userEvent.click(link);
+      expect(decodedHash(), name).toBe("#末尾");
+      expect(state(), name).toBe(before);
+    }
+    // 実行・検証: Tab キーは、文字の中のリンク・脚注の参照・マーカーの後にボタンか summary へ移る
+    const visited = await focusedBeforeToggle(part);
+    expect(
+      visited.every((element) => label.contains(element)),
+      name,
+    ).toBe(true);
+    expect(
+      visited.filter((element) =>
+        element.matches('a[href="#末尾"], .mdmark-fn-link, mark'),
+      ),
+      name,
+    ).toEqual([
+      ...label.querySelectorAll('a[href="#末尾"], .mdmark-fn-link, mark'),
+    ]);
+    // 実行・検証: Enter と Space
+    for (const key of ["{Enter}", " "]) {
+      const previous = state();
+      toggle.focus();
+      await userEvent.keyboard(key);
+      expect(state(), `${name} ${key}`).not.toBe(previous);
+    }
+    // 実行・検証: リンクとマーカーを除く文字の、最初の行と最後の行
+    for (const line of ["first", "last"] as const) {
+      const previous = state();
+      await pressLabelText({ part, line });
+      expect(state(), `${name} ${line}`).not.toBe(previous);
+    }
+  }
+  // 実行・検証: 見出しの文字を Shift を押しながら押すと、入れ子のセクションも同じ状態になる
+  const head = defined(parts[0]);
+  const nested = find({
+    type: HTMLElement,
+    el,
+    selector: "h3 .mdmark-section-toggle",
+  });
+  for (const expanded of ["false", "true"]) {
+    await pressLabelText({ part: head, line: "first", shift: true });
+    expect(head.toggle.getAttribute("aria-expanded")).toBe(expanded);
+    expect(nested.getAttribute("aria-expanded")).toBe(expanded);
+  }
+  // 検証: 見出しとボタンの名前は、見出しの文字の要素を指す
+  const heading = defined(head.label.closest<HTMLElement>("h2"));
+  expect(head.label.id).not.toBe("");
+  expect(document.querySelectorAll(`[id="${head.label.id}"]`)).toHaveLength(1);
+  for (const named of [heading, head.toggle]) {
+    expect(named.getAttribute("aria-labelledby")).toBe(head.label.id);
+  }
+  // 実行・検証: 全てを開いた後
+  for (const details of el.querySelectorAll("details")) {
+    details.open = true;
+  }
+  await nextFrames();
+  await expect(nestedControlViolations(el)).resolves.toEqual([]);
+  // 実行・検証: destroy の後の見出しは、render の出力と同じ
+  handle.destroy();
+  const expected = document.createElement("div");
+  expected.innerHTML = render({
+    markdown: TOGGLES_MARKDOWN,
+    config,
+    docId: "guide",
+  });
+  const attributesOf = (root: Element): string[] =>
+    [root, ...root.querySelectorAll("*")].map(
+      (item) =>
+        `${item.tagName} ${[...item.attributes]
+          .map(({ name, value }) => `${name}=${value}`)
+          .sort()
+          .join(" ")}`,
+    );
+  const original = defined(expected.querySelector("h2"));
+  expect(attributesOf(heading)).toEqual(attributesOf(original));
+  expect(heading.textContent).toBe(original.textContent);
+}, 60_000);
+
+/** タブ名と同じ文字を途中に持つ段落と、2 か所の「目印」と、脚注を持つ文書 */
+const BUTTON_TEXT_MARKDOWN = [
+  "<!-- tabs -->",
+  "",
+  "### macOS",
+  "",
+  "一つ目の中身",
+  "",
+  "### Windows",
+  "",
+  "二つ目の中身",
+  "",
+  "<!-- /tabs -->",
+  "",
+  "目印の段落は、途中に macOS の文字を持つ[^1]。",
+  "",
+  "もう 1 つの目印の段落。",
+  "",
+  "[^1]: 脚注の中身",
+  "",
+].join("\n");
+
+// ボタン・summary・表示しないタブ名の文字にはコメントのマーカーを付けず、残りの候補に付けるか、見つからないコメントとして扱う（正常系（ボタンの文字に該当したコメント））
+test("test_normal_when_comment_matches_button_text", async () => {
+  // 準備: タブの範囲の文字を prefix に持つコメントの前後の文字は、選んだ範囲から取る
+  const config = { features: { comments: true } };
+  const source = createElement();
+  await mountTracked({
+    el: source,
+    opts: { markdown: BUTTON_TEXT_MARKDOWN, config },
+  });
+  const content = find({
+    type: HTMLElement,
+    el: source,
+    selector: ".mdmark-content",
+  });
+  const range = document.createRange();
+  const text = defined(
+    [...content.querySelectorAll("p")].find(({ textContent }) =>
+      textContent.startsWith("目印"),
+    )?.firstChild,
+  );
+  range.setStart(text, 0);
+  range.setEnd(text, 2);
+  const afterTabs = {
+    id: "after",
+    ...draftFromRange({ root: content, range, body: "タブの後ろ" }),
+  };
+  expect(afterTabs.prefix).toContain("二つ目の中身");
+  const el = createElement();
+  // 実行
+  await mountTracked({
+    el,
+    opts: {
+      markdown: BUTTON_TEXT_MARKDOWN,
+      config,
+      docId: "guide",
+      commentStore: createCommentStore([
+        {
+          ...quoteComment({ id: "mac", quote: "macOS" }),
+          prefix: "一致しない前",
+          suffix: "一致しない後",
+        },
+        quoteComment({ id: "windows", quote: "Windows" }),
+        quoteComment({ id: "notes", quote: "脚注（1 件）" }),
+        afterTabs,
+      ]),
+    },
+  });
+  // 検証
+  await vi.waitFor(() => {
+    expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(2);
+  });
+  expect(
+    el.querySelector(":is(button, summary, .mdmark-tab-title) mark"),
+  ).toBeNull();
+  const paragraph = defined(
+    [...el.querySelectorAll("p")].find(({ textContent }) =>
+      textContent.startsWith("目印"),
+    ),
+  );
+  for (const quote of ["macOS", "目印"]) {
+    expect(paragraph.contains(commentMark({ el, text: quote })), quote).toBe(
+      true,
+    );
+  }
+  const orphans = find({
+    type: HTMLElement,
+    el,
+    selector: ".mdmark-comment-orphans",
+  }).textContent;
+  expect(orphans).toContain("Windows");
+  expect(orphans).toContain("脚注（1 件）");
+  expect(orphans).not.toContain("macOS");
+  await expect(nestedControlViolations(el)).resolves.toEqual([]);
+});
+
+/** 色のプリセットの名前 */
+const PRESET_COLORS = [
+  "blue",
+  "red",
+  "green",
+  "yellow",
+  "orange",
+  "purple",
+  "gray",
+];
+
+/** 注意書きの種類 */
+const ALERT_KINDS = ["NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"];
+
+/** 色の付いた文字の、コメントを付ける部分 */
+const COLORED_QUOTES = [
+  ...ALERT_KINDS.map((kind) => `${kind}の題`),
+  "参照先の題",
+  "引用の題",
+  ...PRESET_COLORS.map((color) => `${color}の題`),
+  "見出しの題",
+  "段落の題",
+];
+
+/** 色の付いた文字を種類ごとに並べた文書 */
+const COLORED_TEXT_MARKDOWN = [
+  "## 前の見出しの題の後",
+  "",
+  "前の段落の題の後",
+  "",
+  ...ALERT_KINDS.flatMap((kind) => [
+    `> [!${kind}] 前の${kind}の題の後`,
+    "> 本文",
+    "",
+  ]),
+  "[前の参照先の題の後](https://example.com/)と文字",
+  "",
+  "> 前の引用の題の後",
+  "",
+  ...PRESET_COLORS.flatMap((color) => [
+    `[前の${color}の題の後]{color=${color}}`,
+    "",
+  ]),
+].join("\n");
+
+/** 要素の中の color-contrast の違反 */
+const contrastViolations = async (el: Element): Promise<string[]> => {
+  const { default: axe } = await import("axe-core");
+  const result = await axe.run(el, { runOnly: ["color-contrast"] });
+  return result.violations.flatMap(({ nodes }) =>
+    nodes.map(({ html, failureSummary }) => `${html} ${failureSummary ?? ""}`),
+  );
+};
+
+// 選べるテーマの明るい配色と暗い配色で、色の付いた文字のコメントのマーカーと、移った後のマーカーの文字のコントラストが足りる（正常系（コメントのマーカーの文字の配色））
+test("test_normal_when_comment_marks_on_colored_text", async () => {
+  for (const colorTheme of [
+    "dev-swiss",
+    "theme-paper",
+    "theme-slate",
+    "theme-contrast",
+  ])
+    for (const colorScheme of ["light", "dark"] as const) {
+      const label = `${colorTheme} ${colorScheme}`;
+      // 準備・実行
+      const el = createElement();
+      const handle = await mountTracked({
+        el,
+        opts: {
+          markdown: COLORED_TEXT_MARKDOWN,
+          config: { colorTheme, colorScheme, features: { comments: true } },
+          docId: "guide",
+          commentStore: createCommentStore(
+            COLORED_QUOTES.map((quote) => quoteComment({ id: quote, quote })),
+          ),
+        },
+      });
+      await vi.waitFor(() => {
+        expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(
+          COLORED_QUOTES.length,
+        );
+      });
+      // 検証: 描いた直後
+      expect(await contrastViolations(el), label).toEqual([]);
+      const colorOf = (element: Element): string =>
+        getComputedStyle(element).color;
+      const bodyColor = colorOf(
+        defined(commentMark({ el, text: "段落の題" }).parentElement),
+      );
+      const marks = COLORED_QUOTES.map((text) => commentMark({ el, text }));
+      const colors = marks.map(colorOf);
+      for (const [index, quote] of COLORED_QUOTES.entries()) {
+        // 実行・検証: コメントへ移る
+        handle.focusComment(quote);
+        const mark = defined(marks[index]);
+        await vi.waitFor(() => {
+          expect(colorOf(mark), `${label} ${quote}`).toBe(bodyColor);
+        });
+        expect(await contrastViolations(mark), `${label} ${quote}`).toEqual([]);
+        // 検証: ほかのマーカーの文字は元の色に戻る
+        expect(
+          marks.map(colorOf).filter((...[color, at]) => color !== colors[at])
+            .length,
+          `${label} ${quote}`,
+        ).toBeLessThanOrEqual(1);
+      }
+      handle.destroy();
+      el.remove();
+    }
+}, 60_000);
+
+/** 行へのリンクの表の、行ごとのリンクのマーカーの不透明度 */
+const rowAnchorOpacities = (el: Element): string[] =>
+  [...el.querySelectorAll(".mdmark-row-anchor")].map(
+    (anchor) => getComputedStyle(anchor).opacity,
+  );
+
+/** 行へのリンクの表の、行ごとの通知の幅と高さ */
+const rowNoticeSizes = (el: Element): number[][] =>
+  [...el.querySelectorAll('.mdmark-row-link-notice[role="status"]')].map(
+    (notice) => {
+      const { width, height } = notice.getBoundingClientRect();
+      return [width, height];
+    },
+  );
+
+/** 3 行とも、空の通知の幅と高さ */
+const EMPTY_NOTICES = [
+  [0, 0],
+  [0, 0],
+  [0, 0],
+];
+
+// 通知の枠線はコピーの結果がある間のみ、行へのリンクのマーカーは指した行・フォーカスした行・指している行のみに出す（正常系（行へのリンクとコピーの通知の表示））
+test("test_normal_when_row_link_notice_hidden_until_copied_across_browsers", async () => {
+  // 準備
+  const resetHash = (): void => {
+    history.replaceState(null, "", location.pathname + location.search);
+  };
+  onTestFinished(async () => {
+    resetHash();
+    await userEvent.unhover(document.body);
+  });
+  for (const { copy, message } of [
+    { copy: () => Promise.resolve(), message: "リンクをコピーしました" },
+    {
+      copy: () => Promise.reject(new DOMException("denied", "NotAllowedError")),
+      message: "リンクをコピーできませんでした",
+    },
+  ]) {
+    resetHash();
+    stubClipboard(copy);
+    const el = createElement();
+    const outside = document.createElement("button");
+    outside.textContent = "表の外";
+    el.before(outside);
+    await mountTracked({ el, opts: { markdown: ROW_LINK_MARKDOWN } });
+    await userEvent.hover(outside);
+    // 検証: 描いた直後
+    expect(rowNoticeSizes(el)).toEqual(EMPTY_NOTICES);
+    await vi.waitFor(() => {
+      expect(rowAnchorOpacities(el)).toEqual(["0", "0", "0"]);
+    });
+    // 実行・検証: 1 行目を指す
+    const [first, second, third] = itemsOf({
+      list: [...el.querySelectorAll<HTMLElement>("tbody tr[id]")],
+      count: 3,
+    });
+    await userEvent.hover(first);
+    await vi.waitFor(() => {
+      expect(rowAnchorOpacities(el)).toEqual(["1", "0", "0"]);
+    });
+    await userEvent.hover(outside);
+    // 実行・検証: 3 行目のリンクにフォーカスする
+    outside.focus();
+    await vi.waitFor(() => {
+      expect(rowAnchorOpacities(el)).toEqual(["0", "0", "0"]);
+    });
+    find({
+      type: HTMLElement,
+      el: third,
+      selector: ".mdmark-row-anchor",
+    }).focus();
+    await vi.waitFor(() => {
+      expect(rowAnchorOpacities(el)).toEqual(["0", "0", "1"]);
+    });
+    outside.focus();
+    // 実行: 2 行目を指し、行へのリンクを押す
+    await userEvent.hover(second);
+    await userEvent.click(
+      find({ type: HTMLElement, el: second, selector: ".mdmark-row-anchor" }),
+    );
+    // 検証: 2 行目のみに通知の枠線が出て、ポインターを離してもマーカーが残る
+    const notice = find({
+      type: HTMLElement,
+      el: second,
+      selector: ".mdmark-row-link-notice",
+    });
+    await vi.waitFor(() => {
+      expect(notice.textContent).toBe(message);
+    });
+    expect(getComputedStyle(notice).borderTopWidth).toBe("1px");
+    await userEvent.hover(outside);
+    expect(rowNoticeSizes(el).map(([width = 0]) => width > 0)).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(rowAnchorOpacities(el)).toEqual(["0", "1", "0"]);
+    // 検証: 2 秒後に通知が空に戻り、指している行のマーカーは残る
+    await vi.waitFor(
+      () => {
+        expect(rowNoticeSizes(el)).toEqual(EMPTY_NOTICES);
+      },
+      { timeout: 4000 },
+    );
+    expect(second.hasAttribute("data-target")).toBe(true);
+    expect(rowAnchorOpacities(el)).toEqual(["0", "1", "0"]);
+    outside.remove();
+    el.remove();
+  }
+}, 30_000);
+
+// タッチの端末では、通知が無い間も、全ての行へのリンクのマーカーを薄く出す（正常系（行へのリンクとコピーの通知の表示））
+// タッチの点がある結合テストのプロジェクト（integration-browser-touch）だけで動かす
+test.runIf(navigator.maxTouchPoints > 0)(
+  "test_normal_when_row_link_shown_by_touch",
+  async () => {
+    // 準備
+    expect(matchMedia("(hover: none)").matches).toBe(true);
+    const el = createElement();
+    // 実行
+    await mountTracked({ el, opts: { markdown: ROW_LINK_MARKDOWN } });
+    // 検証
+    expect(rowNoticeSizes(el)).toEqual(EMPTY_NOTICES);
+    await vi.waitFor(() => {
+      expect(rowAnchorOpacities(el)).toEqual(["0.6", "0.6", "0.6"]);
+    });
+  },
+);
 
 /** 線がグループの 1 行のタイトルの行を通る構成図 */
 const crossingFlow = ({

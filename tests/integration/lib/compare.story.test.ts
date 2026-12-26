@@ -405,7 +405,7 @@ test("test_closed", async () => {
     const details = document.querySelector("details.mdmark-collapsible");
     return {
       open: details?.hasAttribute("open"),
-      summary: details?.querySelector("summary")?.textContent,
+      title: document.querySelector(".mdmark-fold-title")?.textContent,
       barVisible:
         document.querySelector(".mdmark-compare-bar")?.checkVisibility() ??
         false,
@@ -413,7 +413,7 @@ test("test_closed", async () => {
   });
   expect(state).toEqual({
     open: false,
-    summary: "比較（変更前・変更後）",
+    title: "比較（変更前・変更後）",
     barVisible: false,
   });
 });
@@ -425,7 +425,7 @@ test("test_open_title", async () => {
   // 検証
   const state = await page.evaluate(() => {
     const details = document.querySelector("details.mdmark-collapsible");
-    const summary = details?.querySelector("summary");
+    const title = document.querySelector(".mdmark-fold-title");
     const modes = document.querySelector(".mdmark-compare-modes");
     const box = (element: Element | null | undefined) =>
       element?.getBoundingClientRect() ?? new DOMRect();
@@ -433,15 +433,15 @@ test("test_open_title", async () => {
       element?.checkVisibility() === true;
     return {
       open: details?.hasAttribute("open"),
-      summary: summary?.textContent,
-      below: box(summary).bottom <= box(modes).top,
+      title: title?.textContent,
+      below: box(title).bottom <= box(modes).top,
       modesVisible: visible(modes),
       tablistVisible: visible(document.querySelector('[role="tablist"]')),
     };
   });
   expect(state).toEqual({
     open: true,
-    summary: "設定の読み込み",
+    title: "設定の読み込み",
     below: true,
     modesVisible: true,
     tablistVisible: true,

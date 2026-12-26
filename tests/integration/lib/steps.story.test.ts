@@ -71,7 +71,7 @@ test("test_closed", async () => {
   await expect(
     details.evaluate((el) => (el as HTMLDetailsElement).open),
   ).resolves.toBe(false);
-  await expect(details.locator("summary").innerText()).resolves.toBe(
+  await expect(page.locator(".mdmark-fold-title").innerText()).resolves.toBe(
     "手順（3 ステップ）",
   );
   await expect(page.locator("ol.mdmark-steps").isVisible()).resolves.toBe(
@@ -88,7 +88,9 @@ test("test_open_title", async () => {
   await expect(
     details.evaluate((el) => (el as HTMLDetailsElement).open),
   ).resolves.toBe(true);
-  await expect(details.locator("summary").innerText()).resolves.toBe("準備");
+  await expect(page.locator(".mdmark-fold-title").innerText()).resolves.toBe(
+    "準備",
+  );
   const steps = page.locator("ol.mdmark-steps");
   await expect(steps.isVisible()).resolves.toBe(true);
   await expect(steps.locator("> li").count()).resolves.toBe(3);

@@ -846,7 +846,7 @@ test("test_closed", async () => {
   await expect(
     details.evaluate((el) => (el as HTMLDetailsElement).open),
   ).resolves.toBe(false);
-  await expect(details.locator("summary").innerText()).resolves.toBe(
+  await expect(page.locator(".mdmark-fold-title").innerText()).resolves.toBe(
     "表（1 行）",
   );
   await expect(details.locator("table").isVisible()).resolves.toBe(false);
@@ -861,7 +861,7 @@ test("test_closed_title", async () => {
   await expect(
     details.evaluate((el) => (el as HTMLDetailsElement).open),
   ).resolves.toBe(false);
-  await expect(details.locator("summary").innerText()).resolves.toBe(
+  await expect(page.locator(".mdmark-fold-title").innerText()).resolves.toBe(
     "リリースの一覧",
   );
   await expect(details.locator("table").isVisible()).resolves.toBe(false);
@@ -876,7 +876,7 @@ test("test_open_title", async () => {
   await expect(
     details.evaluate((el) => (el as HTMLDetailsElement).open),
   ).resolves.toBe(true);
-  await expect(details.locator("summary").innerText()).resolves.toBe(
+  await expect(page.locator(".mdmark-fold-title").innerText()).resolves.toBe(
     "リリースの一覧",
   );
   await expect(details.locator("table").isVisible()).resolves.toBe(true);
@@ -1130,6 +1130,26 @@ test("test_row_link_target", async () => {
     page.locator("tr[data-target]").getAttribute("id"),
   ).resolves.toBe("みかん");
   await expect(page.locator("tr[data-target]").count()).resolves.toBe(1);
+  // 検証: リンクのマーカーは指している行のみに出て、どの行にも通知の枠線が出ない
+  await expect(
+    page
+      .locator(".mdmark-row-anchor")
+      .evaluateAll((anchors) =>
+        anchors.map((anchor) => getComputedStyle(anchor).opacity),
+      ),
+  ).resolves.toEqual(["0", "1", "0"]);
+  await expect(
+    page.locator(".mdmark-row-link-notice").evaluateAll((notices) =>
+      notices.map((notice) => {
+        const { width, height } = notice.getBoundingClientRect();
+        return [width, height];
+      }),
+    ),
+  ).resolves.toEqual([
+    [0, 0],
+    [0, 0],
+    [0, 0],
+  ]);
 });
 
 // 5 つの機能を全て付けた表を出す（AllFeatures）
@@ -4353,7 +4373,7 @@ test("test_inline_markup", async () => {
   const page = await holder.openStory({ id: "parts-table--inline-markup" });
   // 検証
   const gaps = await page
-    .locator("thead .mdmark-label-text")
+    .locator("thead .mdmark-th-label")
     .first()
     .evaluate((label) => {
       const boxes = [...label.childNodes].map((node) => {
@@ -4369,6 +4389,10 @@ test("test_inline_markup", async () => {
   for (const gap of gaps) {
     expect(Math.abs(gap)).toBeLessThan(1);
   }
+  await expect(
+    page.locator("thead mark.mdmark-comment-mark").count(),
+  ).resolves.toBe(1);
+  await expect(page.locator("thead button mark").count()).resolves.toBe(0);
   const lines = await inlineMarkupLines(
     page.locator("tbody .mdmark-label-text").first(),
   );
