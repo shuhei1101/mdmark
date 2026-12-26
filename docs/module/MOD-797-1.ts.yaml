@@ -127,7 +127,7 @@ classes:
         access: public
         description: '`true` でボードと表形式の表を要素の高さに収め、中でスクロールさせる。代入すると `scheduleRender` を呼ぶ。`drawView` には指定せず、要素の `data-fill` で CSS を適用する'
       - name: boardColumns
-        type: Record<string, MdmarkViewBoardColumn> | undefined
+        type: Record<string, MdmarkViewBoardColumn | undefined> | undefined
         access: public
         description: ボードの列ごとの、見出しの件数と末尾の要素。代入すると `scheduleRender` を呼ぶ
     methods:

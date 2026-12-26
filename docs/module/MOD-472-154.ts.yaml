@@ -87,7 +87,7 @@ data_models:
         type: boolean | undefined
         description: '`true` でボードと表形式の表を要素の高さに収め、中でスクロールさせる'
       - name: boardColumns
-        type: Record<string, MdmarkViewBoardColumn> | undefined
+        type: Record<string, MdmarkViewBoardColumn | undefined> | undefined
         description: 列の値 → 列の見出しの件数と、列の末尾に配置する要素
     refs:
       - to: IF-797-1

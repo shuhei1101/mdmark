@@ -51,6 +51,7 @@ functions:
     kind: 関数
     scope: internal
     summary: カードの並びと Tab の対象と、フォーカスを持つ要素の場所を記録する
+    description: フォーカスを持つ要素が `div.mdmark-view-column-footer` の中かを、表・カードの中かより先に判定する。末尾の要素の中に配置した表やカードを、このビューのものとして記録しないため
     args:
       - name: root
         type: HTMLElement
@@ -73,9 +74,9 @@ functions:
       - name: test_capture_view_focus_when_column_footer
         case: 正常
         summary: 列の末尾の要素の中のフォーカスを、要素そのもので記録する
-        condition: '`div.mdmark-view-column-footer` の中の、`tabindex` を持つ要素と、その中のボタンの順にフォーカスを移して呼ぶ'
+        condition: '`div.mdmark-view-column-footer` の中の、`tabindex` を持つ要素と、その中のボタンと、その中に配置した別の `mdmark-view` のカードの順にフォーカスを移して呼ぶ'
         mock: なし（ブラウザ）
-        expected: '`place` が `kind` `footer` で、`element` が順に、その要素とボタン'
+        expected: '`place` が `kind` `footer` で、`element` が順に、その要素・ボタン・カード'
     refs:
       - to: IF-797-1
         item: constraints[描き直しの後のフォーカス]

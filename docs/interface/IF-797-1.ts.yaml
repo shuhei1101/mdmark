@@ -704,7 +704,7 @@ request:
     description: ボードの列の値をキーにした、項目が 0 件の列の中に出す文言（要素のプロパティ）。文字のまま出す
     example: '{"進行中": "この工程の項目はありません。"}'
   - name: boardColumns
-    type: Record<string, MdmarkViewBoardColumn>
+    type: Record<string, MdmarkViewBoardColumn | undefined>
     required: false
     default: なし（件数は項目の数にし、末尾の要素を配置しない）
     location: argument

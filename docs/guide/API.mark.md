@@ -2702,7 +2702,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `selected` | 任意 | `string` | なし（選択中の項目を出さない） | 選択中の項目の `items[].key`（要素のプロパティ）。ボードのそのカードと表形式のその行を選択中として出す。無いキーは選択中の項目を出さない | `T2` |
 | `order` | 任意 | `string[]` | なし（項目の出現順で列を作り、0 件の列を出さない） | ボードの列にする `group` の列の値の並び（要素のプロパティ）。配列の順に列を並べ、項目が 0 件の値も列として出す。配列に無い値の項目は、配列の列の後ろに出現順で列を作る | ["未着手", "進行中", "完了"] |
 | `columnEmptyText` | 任意 | `Record<string, string>` | なし（0 件の列に文言を出さない） | ボードの列の値をキーにした、項目が 0 件の列の中に出す文言（要素のプロパティ）。文字のまま出す | {"進行中": "この工程の項目はありません。"} |
-| `boardColumns` | 任意 | `Record<string, MdmarkViewBoardColumn>` | なし（件数は項目の数にし、末尾の要素を配置しない） | ボードの列の値をキーにした、列ごとの指定（要素のプロパティ）<br>[ビューのカスタム要素の指定](./API.mark.md#プロパティの構造-1)の `boardColumns` | { "未着手": { count: 1234, footer: pager } } |
+| `boardColumns` | 任意 | `Record<string, MdmarkViewBoardColumn \| undefined>` | なし（件数は項目の数にし、末尾の要素を配置しない） | ボードの列の値をキーにした、列ごとの指定（要素のプロパティ）<br>[ビューのカスタム要素の指定](./API.mark.md#プロパティの構造-1)の `boardColumns` | { "未着手": { count: 1234, footer: pager } } |
 | boardColumns.{列の値}.count | 任意 | `number` | なし（`items` のその列の項目の数） | 列の見出しに出す件数<br>0 以上の整数 | `1234` |
 | boardColumns.{列の値}.footer | 任意 | `HTMLElement` | なし（配置しない） | 列の、カードの一覧か 0 件の表示の後に配置する要素<br>1 つの要素を 2 つ以上の列に指定しない<br>`DocumentFragment` は、配置すると中身が移って空になり、描き直しで配置し直せないため受け付けない |  |
 | `viewSwitch` | 任意 | `boolean` | `true` | `false` のとき「ボード・表」の切り替えを出さず、`default` のビューだけを出す（要素のプロパティ） |  |
