@@ -142,4 +142,4 @@ entries:
   - version: next
     schema: mdmark.config.schema.json
     sha256: 540d9f65b2c926db7a9e27f0ee1a32056ecc7e3a6bb9d0665dc3f1c2ce679cce
-    reason: check に省いてよい map.idLinks.mode を足しただけで、省いた場合は今までと同じく id: のリンク先を点検せず、古い設定もそのまま新しい Schema に合う
+    reason: check に省いてよい map.idLinks.mode を足しただけで、省いた場合は今までと同じくノードの文書 ID のリンク先を点検せず、古い設定もそのまま新しい Schema に合う
