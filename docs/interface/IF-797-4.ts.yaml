@@ -64,7 +64,7 @@ flows:
     summary: '`mdmark-param-change` を受けて `definition` を代入し直しても、スライダーのフォーカスを保ち、矢印キーの操作を続けられる'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じページに、`<mdmark-param-graph>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-param-change` を受けて `detail` を配列に記録し、`knob.value` を `detail.value` にした `definition` を代入する
+        description: 正常系と同じページに、`<mdmark-param-graph>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-param-change` を受けて `detail` を配列に記録し、`knob.value` を `detail.value` にした `definition` を代入する。`html` の `overflow-anchor` を `none` にし、要素の高さの変化に合わせてブラウザがスクロールの位置を調整しないようにする
       - name: 操作できる部品の定義
         description: 正常系と同じ
       - name: Mock
@@ -90,6 +90,7 @@ flows:
       - 同じ内容の `definition` を代入すると、値のコピーのボタンと、グラフの倍率のボタンのうち、フォーカスを持っていた要素に対応する要素がフォーカスを持つ
       - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない
       - 代入のみでは `mdmark-param-change` は届かない
+      - 同じ内容の `definition` の代入の前後で、要素の後ろのボタンの画面上の位置の差が 1px 以内
     test: test_normal_when_slider_operated_across_definition_assigned_across_browsers
   - name: 正常系（定義を代入し直しても読んでいる位置を保つ）
     summary: 画面より上にある要素へ `definition` を代入しても、読んでいる段落の画面上の位置を保つ

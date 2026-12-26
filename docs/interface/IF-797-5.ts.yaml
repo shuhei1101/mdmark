@@ -184,7 +184,7 @@ flows:
     summary: '`source` の代入の前後で、ノード・線・図の枠の操作の要素のフォーカスを保ち、無くなれば次・前のノードか線へ移す'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じページに、`<mdmark-map>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-node-click` を配列に記録する
+        description: 正常系と同じページに、`<mdmark-map>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-node-click` を配列に記録する。`html` の `overflow-anchor` を `none` にし、要素の高さの変化に合わせてブラウザがスクロールの位置を調整しないようにする
       - name: 図のデータ
         description: ノード `a`・`b`・`c` をこの順に持ち、線 `a --> b` を 2 本と `b --> c` を 1 本持つ `flowchart LR`。`c` はグループ `g1` の中に配置する。`a` に説明を付けた補足を指定する
       - name: Mock
@@ -214,7 +214,8 @@ flows:
       - '`c` のノードがフォーカスを持ち、補足の `layout` の `collapsed` で `g1` を閉じる `data` を代入すると、閉じた `g1` のノードがフォーカスを持つ。`g1` の開閉のボタンがフォーカスを持ち、`g1` を除いて別のグループ `g2` を残した `source` を代入すると `g2` の開閉のボタン、グループの無い `source` を代入すると `.mdmark-diagram-viewport` がフォーカスを持つ'
       - パネルを開いた間のみ出るボタンがフォーカスを持つ場合は、代入の後にパネルを開くボタンがフォーカスを持つ
       - '`options.unsupported` が `mermaid` の `pie` の図で倍率のボタンがフォーカスを持つ場合は、同じ内容を代入して描き終えた後に、倍率のボタンがフォーカスを持つ'
-      - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない。どの代入でも `mdmark-node-click` は届かず、`scrollY` が変わらない
+      - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない。どの代入でも `mdmark-node-click` は届かない
+      - どの代入の前後でも、要素の後ろのボタンの画面上の位置の差が 1px 以内。画面の更新の後に描き終える、`options.unsupported` が `mermaid` の `pie` の図は除く
     test: test_normal_when_focus_kept_on_source_assigned_across_browsers
   - name: 正常系（図のデータを代入し直しても状態を保つ）
     summary: 開閉・中へ入ったグループ・動かした位置などを、図の種類によらず、代入と取り除いて戻した後も要素ごとに保つ
