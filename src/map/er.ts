@@ -269,6 +269,16 @@ const closeSubgraph = (reading: ErReading): void => {
   });
 };
 
+/** 開いたままの `subgraph` を内側から閉じ、テーブルを入る `subgraph` に入れて、`subgraph` の ID を返却する */
+const settleSubgraphs = (reading: ErReading): Set<string> => {
+  const groupIds = new Set(reading.groups.map((group) => group.id));
+  while (reading.stack.length > 0) closeSubgraph(reading);
+  for (const [name, owner] of reading.owners)
+    if (!groupIds.has(name))
+      reading.groups.find((group) => group.id === owner)?.tables.push(name);
+  return groupIds;
+};
+
 /** テーブルを返却する（無ければ作る）。`subgraph` の中の記載なら、その `subgraph` に記録する */
 const tableOf = ({
   reading,
@@ -418,11 +428,7 @@ export const parseErDiagram = (source: string): ErDiagram => {
     });
   }
   // 後ろの行の `subgraph` の ID を指していた関連のテーブルも除く
-  const groupIds = new Set(reading.groups.map((group) => group.id));
-  while (reading.stack.length > 0) closeSubgraph(reading);
-  for (const [name, owner] of reading.owners)
-    if (!groupIds.has(name))
-      reading.groups.find((group) => group.id === owner)?.tables.push(name);
+  const groupIds = settleSubgraphs(reading);
   return {
     tables: [...reading.tables.values()].filter(
       (table) => !groupIds.has(table.name),

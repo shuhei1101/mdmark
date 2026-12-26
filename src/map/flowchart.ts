@@ -738,6 +738,20 @@ const isCircular = ({
   return false;
 };
 
+/** グループを、入るグループの中に入れ子にする（互いを含むグループは、どのグループにも入れない） */
+const nestGroups = ({
+  groups,
+  owners,
+}: {
+  groups: FlowGroup[];
+  owners: ReadonlyMap<string, string>;
+}): void => {
+  for (const group of groups)
+    group.parent = isCircular({ id: group.id, owners })
+      ? undefined
+      : owners.get(group.id);
+};
+
 /** parseFlowchart の戻り値（Mermaid の色と閉じて始めるグループを必ず持つ） */
 export type ParsedFlowchart = Flowchart & {
   styles: MermaidStyles;
@@ -952,10 +966,7 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
     });
   }
   while (stack.length > 0) closeGroup();
-  for (const group of groups)
-    group.parent = isCircular({ id: group.id, owners })
-      ? undefined
-      : owners.get(group.id);
+  nestGroups({ groups, owners });
   return {
     direction,
     nodes: [...nodes.values()]

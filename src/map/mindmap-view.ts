@@ -357,7 +357,7 @@ export const attachMapMindmap = function* ({
       ? undefined
       : stateKeyOf({ mindmap, key: args.focus });
   const spec: MapSpec = {
-    ...(focusKey === undefined ? {} : { focus: focusKey }),
+    focus: focusKey,
     collapsed: layout.collapsed,
   };
   const ids = new Set(mindmap.items.map((item) => item.stateKey));

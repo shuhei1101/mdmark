@@ -2054,17 +2054,32 @@ const C4_SAMPLES: Record<string, { mermaid: string; data: string }> = {
   },
 };
 
+/** C4Dynamic の関係を 1 本再生しているときの、その関係の線 */
+const playedC4Edge = ({
+  diagram,
+  chart,
+  wires = [],
+}: {
+  diagram: ReturnType<typeof parseC4>;
+  chart: ReturnType<typeof c4ToFlowchart>["chart"];
+  wires: string[] | undefined;
+}) =>
+  diagram.kind === "C4Dynamic" && wires.length === 1
+    ? chart.edges.find((edge) => edge.id === wires[0])
+    : undefined;
+
 /** 図の中身の末尾に再生中のラベルを加え、重なる線のラベルに `hidden` 属性を付ける */
 const withPlayingLabel = ({
   part,
   playing,
 }: {
   part: { html: string; tips: string };
-  playing: { html: string; hidden: string[] };
+  /** 再生中のラベル（ラベルを描いた線では undefined） */
+  playing: { html: string; hidden: string[] } | undefined;
 }): { html: string; tips: string } => ({
   ...part,
   html:
-    playing.hidden.reduce(
+    (playing?.hidden ?? []).reduce(
       (...[html, wire]) =>
         html.replace(
           new RegExp(
@@ -2073,7 +2088,7 @@ const withPlayingLabel = ({
           "$1 hidden",
         ),
       part.html,
-    ) + playing.html,
+    ) + (playing?.html ?? ""),
 });
 
 /** 案内の帯のストーリーの再生の単位（引数に無いか知らない値なら message） */
@@ -3608,21 +3623,19 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       reversed,
     });
     // C4Dynamic の関係を 1 本再生しているときは、描いていないラベルを線の中ほどに出す（mount の attachMapC4 と同じ）
-    const played =
-      diagram.kind === "C4Dynamic" && focus?.wires.length === 1
-        ? chart.edges.find((edge) => edge.id === focus.wires[0])
-        : undefined;
-    const playing =
-      played === undefined
-        ? undefined
-        : renderMapC4PlayingLabel({
+    const played = playedC4Edge({ diagram, chart, wires: focus?.wires });
+    return mapFrame({
+      title: diagram.title ?? "",
+      part: withPlayingLabel({
+        part,
+        playing:
+          played &&
+          renderMapC4PlayingLabel({
             layout,
             wire: drawnWire(played.id),
             label: played.label ?? "",
-          });
-    return mapFrame({
-      title: diagram.title ?? "",
-      part: playing === undefined ? part : withPlayingLabel({ part, playing }),
+          }),
+      }),
       frame: layout,
     });
   },

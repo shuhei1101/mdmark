@@ -1097,6 +1097,23 @@ const flowWireTip = ({
   ].join("\n");
 };
 
+/** 置き場所が無く、図に描いていないラベル（描いた線と、ラベルの無い線は undefined） */
+const hiddenLabelOf = ({
+  args,
+  wire,
+  shown,
+}: {
+  args: MapFlowArgs;
+  /** renderFlow に渡す線 */
+  wire: MdmarkDiagramWire;
+  /** 配置の線 */
+  shown: MapWire;
+}): string | undefined => {
+  const drawn =
+    wire.label !== undefined || args.drawnLabels?.has(wire.id) === true;
+  return drawn ? undefined : wireLabelOf(shown);
+};
+
 /** ラベルを描かない線の説明とまとめた元の線・注記だけを持つ線・置き場所が無いラベルの線の、線の押せる帯を持ち主にしたツールチップと、ツールチップを持つ線 */
 const flowWireTips = ({
   args,
@@ -1113,26 +1130,22 @@ const flowWireTips = ({
   const tipped = new Set<string>();
   const shownWires = new Map(args.layout.wires.map((wire) => [wire.id, wire]));
   for (const wire of wires) {
-    const notes = args.annotations?.[wire.id];
-    const shown = shownWires.get(wire.id);
-    const text = shown && wireLabelOf(shown);
-    // 図に描いていないラベルは、説明と注記の有無によらずツールチップに出す
-    const unlabeled =
-      text !== undefined &&
-      wire.label === undefined &&
-      args.drawnLabels?.has(wire.id) !== true;
-    if (!unlabeled && wire.tip === undefined && !notes?.length) continue;
     // ラベルと説明を持つ線は、ラベルのツールチップが説明と注記を出し、押せる帯は持ち主にしない
     if (wire.label !== undefined && wire.tip !== undefined) continue;
+    const annotations = args.annotations?.[wire.id];
+    const shown = shownWires.get(wire.id);
+    if (!shown) continue;
+    const hidden = hiddenLabelOf({ args, wire, shown });
+    const described = wire.tip !== undefined || Boolean(annotations?.length);
+    if (hidden === undefined && !described) continue;
     tipped.add(wire.id);
-    const name = shown === undefined ? wire.id : wireName(shown);
     tips.add({
       kind: "wire",
-      label: unlabeled ? text : name,
-      unlabeled,
+      label: hidden ?? wireName(shown),
+      unlabeled: hidden !== undefined,
       tip: wire.tip,
       owner: wire.id,
-      annotations: notes,
+      annotations,
     });
   }
   return { tips, tipped };
@@ -3426,6 +3439,36 @@ const erLabelSegments = (points: Point[]): WireSegment[] => {
   ];
 };
 
+/** 区間の中ほどに置く関連のラベル。縦の区間は線の右、横の区間は線の上に離し、`opposite` なら反対側に離す */
+const erLabelOn = ({
+  segment: { from, to },
+  label,
+  opposite,
+}: {
+  segment: WireSegment;
+  label: { wire: string; value: string };
+  opposite: boolean;
+}): ErMark => {
+  const lines = label.value.split("\n").length;
+  const [x, y] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+  if (from[0] === to[0])
+    return {
+      ...label,
+      at: [
+        x + (opposite ? -8 : 8),
+        y + 4 + ((lines - 1) * MAP_ER.labelLine) / 2,
+      ],
+      className: "map-er-label",
+      anchor: opposite ? "end" : "start",
+    };
+  return {
+    ...label,
+    at: [x, y + (opposite ? 4 + lines * MAP_ER.labelLine : -8)],
+    className: "map-er-label",
+    anchor: "middle",
+  };
+};
+
 /** 関連のラベルを、線の縦の区間なら右、横の区間なら上に離して、`avoid` に重ならない位置に配置する。どの区間にも無ければ、図の中に収まる範囲で反対側を同じ順に参照し、それも無ければ undefined */
 const placeErLabel = ({
   points,
@@ -3439,27 +3482,12 @@ const placeErLabel = ({
   /** 図の大きさ */
   size: { width: number; height: number };
 }): ErMark | undefined => {
-  const lines = label.value.split("\n").length;
   const segments = erLabelSegments(points);
   const candidates = [false, true].flatMap((opposite) =>
     segments.map((segment) => ({ segment, opposite })),
   );
   for (const { segment, opposite } of candidates) {
-    const { from, to } = segment;
-    const vertical = from[0] === to[0];
-    const [x, y] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
-    const below = 4 + lines * MAP_ER.labelLine;
-    const mark: ErMark = {
-      ...label,
-      at: vertical
-        ? [
-            x + (opposite ? -8 : 8),
-            y + 4 + ((lines - 1) * MAP_ER.labelLine) / 2,
-          ]
-        : [x, y + (opposite ? below : -8)],
-      className: "map-er-label",
-      anchor: vertical ? (opposite ? "end" : "start") : "middle",
-    };
+    const mark = erLabelOn({ segment, label, opposite });
     const rect = erMarkRect(mark);
     const found = slideAlong({ segment, rect, avoid });
     if (found && (!opposite || isInside({ rect: found, size })))

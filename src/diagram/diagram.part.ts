@@ -222,6 +222,26 @@ const renderHintTip = ({
   return `<span class="mdmark-diagram-tip mdmark-hint-tip" id="${escapeHtml(tip.id)}" role="tooltip" data-tip-for="${owner}"${hidden}>${described}${notes}</span>`;
 };
 
+/** 線の詳細か項目の値の区分。線の詳細を持たず注記だけを持つ線では、注記の区分だけを出すため空にする。図に描いていないラベルは、詳細が無くても見出しに出す */
+const wireTipSection = ({
+  tip,
+  notes,
+}: {
+  tip: DiagramTip;
+  notes: string;
+}): string => {
+  const text = (tip.kind === "item" ? tip.value : tip.tip) ?? "";
+  const unlabeled = tip.unlabeled === true;
+  if (text === "" && notes !== "" && !unlabeled) {
+    return "";
+  }
+  const meaning =
+    text === "" && unlabeled
+      ? ""
+      : `<span class="mdmark-term-tip-meaning">${escapeHtml(text)}</span>`;
+  return `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading">${escapeHtml(tip.label)}</span>${meaning}</span>`;
+};
+
 /** 図のツールチップを描く。見出しの改行は空白にする。文だけの `hint` は、行内の要素の後ろにも配置できるよう `span` で出す */
 export const renderDiagramTip = (source: DiagramTip): string => {
   const tip = { ...source, label: toSingleLineLabel(source.label) };
@@ -232,17 +252,7 @@ export const renderDiagramTip = (source: DiagramTip): string => {
   if (tip.kind === "hint") {
     return renderHintTip({ tip, parts });
   }
-  const text = (tip.kind === "item" ? tip.value : tip.tip) ?? "";
-  // 線の詳細を持たず注記だけを持つ線は、線の詳細の区分の代わりに注記の区分だけを出す
-  const unlabeled = tip.unlabeled === true;
-  const meaning =
-    unlabeled && text === ""
-      ? ""
-      : `<span class="mdmark-term-tip-meaning">${escapeHtml(text)}</span>`;
-  const section =
-    text === "" && notes !== "" && !unlabeled
-      ? ""
-      : `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading">${escapeHtml(tip.label)}</span>${meaning}</span>`;
+  const section = wireTipSection({ tip, notes });
   return `<div class="mdmark-diagram-tip" id="${escapeHtml(tip.id)}" role="tooltip" data-tip-for="${owner}"${hidden}>${section}${notes}</div>`;
 };
 

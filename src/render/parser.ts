@@ -58,7 +58,7 @@ import {
   type CollectedWarning,
   collectWarningsRule,
 } from "../shared/syntax-warning.syntax.ts";
-import { envOf } from "../shared/tokens.syntax.ts";
+import { envOf, renderEnvOf } from "../shared/tokens.syntax.ts";
 import { buildSteps } from "../steps/steps.syntax.ts";
 import { buildCsvTables } from "../table/csv.syntax.ts";
 import { attachRowDetails } from "../table/row-detail.syntax.ts";
@@ -529,8 +529,10 @@ export const createParser = (): MarkdownItParser => {
   // 1 つの改行: 出力の際に決め、`softbreak` を読み取りに使用する記法を変えない
   parser.renderer.rules["softbreak"] = (...args) => {
     const [tokens, index, , env] = args;
-    const breaks = (env as Partial<RenderEnv> | undefined)?.breaks === true;
-    return breaks && isBreakPosition({ tokens, index }) ? "<br />\n" : "\n";
+    const { breaks } = renderEnvOf(env);
+    return breaks === true && isBreakPosition({ tokens, index })
+      ? "<br />\n"
+      : "\n";
   };
   // コードブロック: `pre` にスクリーンリーダー向けの名前と tabindex を付ける
   const renderFence = parser.renderer.rules["fence"];

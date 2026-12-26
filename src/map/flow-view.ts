@@ -1294,7 +1294,7 @@ export const attachMapFlow = function* ({
     ...chart.groups.map((group) => group.id),
   ]);
   const spec: MapSpec = {
-    ...(args.focus === undefined ? {} : { focus: args.focus }),
+    focus: args.focus,
     collapsed: initialCollapsed({ data, chart }),
   };
   applyMapSpec({

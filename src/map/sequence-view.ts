@@ -396,7 +396,7 @@ export const attachMapSequence = function* ({
     ...sequence.fragments.map((...[, at]) => String(at)),
   ]);
   const spec: MapSpec = {
-    ...(args.focus === undefined ? {} : { focus: args.focus }),
+    focus: args.focus,
     collapsed: [],
   };
   applyMapSpec({

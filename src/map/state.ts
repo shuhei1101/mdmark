@@ -206,6 +206,59 @@ const collapsedBySpec = ({
   return [...next];
 };
 
+/** 変わった focus で、記録の中へ入った状態にする ID（変えなければ `undefined`）。変わった focus が既知の ID なら、その ID。再描画で focus を省いたときは、読者が操作せず前の focus の中にいる図だけ、前の focus */
+const enteredBySpec = ({
+  stored,
+  specs,
+  ids,
+  redrawn,
+}: {
+  stored: Partial<MapState>;
+  specs: { before: MapSpec; now: MapSpec };
+  ids: ReadonlySet<string>;
+  redrawn: boolean;
+}): string | undefined => {
+  const { before, now } = specs;
+  if (now.focus === before.focus) return undefined;
+  if (now.focus !== undefined)
+    return ids.has(now.focus) ? now.focus : undefined;
+  const operated = stored.entered !== undefined || stored.left === true;
+  if (!redrawn || operated || before.focus === undefined) return undefined;
+  return ids.has(before.focus) ? before.focus : undefined;
+};
+
+/** 変わった指定を記録に反映した値（変える所が無ければ `next` は `undefined`）と、中へ入る ID */
+const respecified = ({
+  stored,
+  specs,
+  ids,
+  redrawn,
+}: {
+  stored: Partial<MapState>;
+  specs: { before: MapSpec; now: MapSpec };
+  ids: ReadonlySet<string>;
+  redrawn: boolean;
+}): { entered: string | undefined; next: Partial<MapState> | undefined } => {
+  const entered = enteredBySpec({ stored, specs, ids, redrawn });
+  const collapsed =
+    stored.collapsed &&
+    collapsedBySpec({ collapsed: stored.collapsed, specs, ids });
+  const outdated =
+    stored.spec !== undefined && !isSameSpec({ a: stored.spec, b: specs.now });
+  if (entered === undefined && !collapsed && !outdated)
+    return { entered, next: undefined };
+  const { left, ...kept } = stored;
+  return {
+    entered,
+    next: {
+      ...kept,
+      ...(entered === undefined ? { left } : { entered }),
+      ...(collapsed ? { collapsed } : {}),
+      spec: specs.now,
+    },
+  };
+};
+
 /** 前に描いた指定（同じ記録での再描画）か、記録に保った指定（同じ文書の描き始め）を返却し、今の指定を最後に描いた指定にする */
 const takeBeforeSpec = ({
   states,
@@ -246,42 +299,17 @@ export const applyMapSpec = ({
   const key = String(index);
   const { before, redrawn } = takeBeforeSpec({ states, key, spec });
   if (!before) return { focusChanged: true };
-  const stored = states.get(key) ?? {};
-  const known = (id: string | undefined): id is string =>
-    id !== undefined && ids.has(id);
   const focusChanged = spec.focus !== before.focus;
-  const next: Partial<MapState> = { ...stored };
-  let changed =
-    stored.spec !== undefined && !isSameSpec({ a: stored.spec, b: spec });
-  const collapsed =
-    stored.collapsed &&
-    collapsedBySpec({
-      collapsed: stored.collapsed,
-      specs: { before, now: spec },
-      ids,
-    });
-  if (collapsed) {
-    next.collapsed = collapsed;
-    changed = true;
-  }
-  if (focusChanged && known(spec.focus)) {
-    next.entered = spec.focus;
-    delete next.left;
-    changed = true;
-    if (redrawn && urlState)
-      writeEnteredQuery({ index, entered: spec.focus, location, history });
-  } else if (
-    redrawn &&
-    spec.focus === undefined &&
-    known(before.focus) &&
-    stored.entered === undefined &&
-    stored.left !== true
-  ) {
-    // 読者が操作せず focus の中にいる図では、focus を省いても今の見せ方を保つ
-    next.entered = before.focus;
-    changed = true;
-  }
-  if (changed) states.set(key, structuredClone({ ...next, spec }));
+  const { entered, next } = respecified({
+    stored: states.get(key) ?? {},
+    specs: { before, now: spec },
+    ids,
+    redrawn,
+  });
+  // readMapState がクエリ文字列を先に参照するため、再描画で入る ID はクエリ文字列にも書く
+  if (entered !== undefined && entered === spec.focus && redrawn && urlState)
+    writeEnteredQuery({ index, entered, location, history });
+  if (next) states.set(key, structuredClone(next));
   return { focusChanged };
 };
 

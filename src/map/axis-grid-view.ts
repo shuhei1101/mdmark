@@ -667,7 +667,7 @@ export const attachMapAxisGrid = function* ({
       ? undefined
       : stateKeyOf({ grid, key: args.focus });
   const spec: MapSpec = {
-    ...(focusKey === undefined ? {} : { focus: focusKey }),
+    focus: focusKey,
     collapsed: layout.collapsed,
   };
   const ids = knownIds(grid);
