@@ -4178,6 +4178,7 @@ flows:
       - リンクと脚注の参照が、タイトルの `span.mdmark-label-text` の中にあり、`summary` の中に無い
       - 注意書きと details の範囲のうち、`[!NOTE]+` の `details` のみが `open` を持つ
       - フロントマターの表示は、`details.mdmark-frontmatter` の直下の `summary` が `フロントマター` の文字を持つ
+      - '`[!NOTE]+` の注意書きの `summary` の `aria-label` が、脚注の番号とツールチップの文字を含まない'
     refs:
       - to: SC-472-64
         item: scenarios[正常シナリオ（折りたたみのタイトルの中のリンクとコメントを操作する）]

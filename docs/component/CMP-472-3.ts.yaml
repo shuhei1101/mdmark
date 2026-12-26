@@ -73,8 +73,8 @@ accessibility:
   rules:
     - '`details` と `summary` の既定の開閉の操作（Enter・Space）と開閉の状態のスクリーンリーダーを使用する'
     - '`summary` は子を持たず、`aria-label` にタイトルの文字を持つ。タグと、脚注と注記の参照（番号とツールチップ）は除く'
-    - タイトルの中のリンク・脚注と注記の参照・用語の下線・コメントのマーカーは `summary` の外にあり、`summary` より先にフォーカスを受ける
-    - '`summary` がフォーカスを受けている間は、タイトルの行をリンクの色の輪郭で囲む'
+    - タイトルの中のリンク・脚注と注記の参照・コメントのマーカーは `summary` の外にあり、`summary` より先にフォーカスを受ける
+    - '`summary` がフォーカスを受けている間は、タイトルの行をリンクの色の輪郭で囲む。`:has()` に対応しないブラウザでは、折り畳みの全体を囲む'
 refs:
   - to: IF-472-34
     item: constraints[details の範囲]
@@ -89,11 +89,13 @@ notes:
   押下を受ける配置: |-
     `summary` を外側の `div` の全面に広げ（`position: absolute; inset: 0`）、中身を `position: relative` でその手前に出す。中身が覆わないタイトルの行のみが、押下で開閉する。
 
-    - タイトルは `pointer-events: none` にする。中のリンク・脚注と注記の参照・用語の下線・コメントのマーカーは、`pointer-events: auto` と `z-index: 1` で `summary` より手前に出す
+    - タイトルは `pointer-events: none` にする。中のリンク・脚注と注記の参照・コメントのマーカーは、`pointer-events: auto` と `z-index: 1` で `summary` より手前に出す
     - 外側の `div` は余白を持たず、枠の内側の余白と、タイトルと中身の間隔を、タイトルと中身の `padding` で取る。中身の周りを押しても閉じない
     - 中身に `z-index` を付けない。中のツールチップは、後ろに並ぶ折り畳みより手前に出る
-    - 開閉のマーカーはタイトルが持つ。`details` の既定と同じ三角（`disclosure-closed`・`disclosure-open`）を行の頭に出し、注意書きは末尾の山形のアイコンを使用する
-    - マーカーの向きと輪郭は、`:has()` で `details` の `open` と `summary` のフォーカスから決める
+    - 開閉のマーカーは `summary` が持ち、向きは `details[open]` で決める。三角は `summary` の既定のマーカーを使用し、注意書きは末尾の山形のアイコンを疑似要素で出す。`summary` の `padding` をタイトルとそろえ、タイトルの最初の行に合わせる
+    - タイトルは、マーカーと同じ幅の場所を空ける。三角の場所は、同じ種類の透明なマーカーで取る
+    - フォーカスの輪郭は、`summary` 自身に付ける
+    - `:has()` に対応するブラウザでは（`@supports selector(:has(*))`）、輪郭をタイトルの行のみに付け、注意書きの山形のアイコンをタイトルの行の縦の中央に出す
     - 印刷では開閉のマーカーを出さない
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
@@ -106,6 +108,10 @@ tags:
   - name: action:開閉
 events:
   - name: 開閉する
-    when: 'タイトルの行（リンク・脚注と注記の参照・用語の下線・コメントのマーカーを除く）を押すか、`summary` にフォーカスして Enter・Space を押す'
+    when: 'タイトルの行（リンク・脚注と注記の参照・コメントのマーカーを除く）を押すか、`summary` にフォーカスして Enter・Space を押す'
     value: '`details` の `open`'
     description: '`documentKey` を指定した `mount` では、開閉した状態を sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）。タブ・ステップの `collapse` の折りたたみも同じ'
+css_properties:
+  - name: --mdmark-color-link
+    syntax: <color>
+    description: '`summary` がフォーカスを受けている間の輪郭の色'
