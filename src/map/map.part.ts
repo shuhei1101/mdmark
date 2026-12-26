@@ -43,12 +43,11 @@ import type { MapChange } from "./data.ts";
 import type { FlowArrow } from "./flowchart.ts";
 import { lucideIconOf, MAP_DECISION_ICON } from "./icon-names.ts";
 import {
-  estimateTextWidth,
-  LABEL_METRICS,
   MAP_LAYOUT,
   type MapLayout,
   textWidth,
   wireLabelHeight,
+  wireLabelWidth,
 } from "./layout.ts";
 import {
   type MermaidNodeStyle,
@@ -172,6 +171,10 @@ export type MapFlowArgs = {
   styles?: MapMermaidStyles | undefined;
   /** 設定の map.packets（無いときは `{ fill: "tinted", palette: "accent" }`） */
   packetStyle?: PacketStyle | undefined;
+  /** 線のラベルを重ねない矩形のうち、図の種類が先に配置したもの */
+  reserved?: Rect[] | undefined;
+  /** 図の種類の部品がラベルを描いた線の ID。指定した場合、renderMapFlow はラベルを描かず、この中に無い線のラベルをツールチップに出す */
+  drawnLabels?: ReadonlySet<string> | undefined;
 };
 
 /** renderMapFlow に渡す Mermaid の色（`readMermaidStyles` の戻り値の、線の番号を線の ID に置き換えたもの） */
@@ -755,14 +758,8 @@ const flowNodeStyle = ({
   };
 };
 
-/** 線の横に置くラベルと線の間（px）、ラベルの左右の余白と枠線の幅（px） */
-const LABEL_BESIDE = { gap: 6, inset: 14 } as const;
-
-/** ラベルの最も広い行の幅の見積もり（px。12px の文字） */
-const labelWidth = (text: string): number =>
-  (textWidth({ text, measure: estimateTextWidth }) * 12) /
-    LABEL_METRICS.nameSize +
-  LABEL_BESIDE.inset;
+/** 線の横に置くラベルと線の間（px） */
+const LABEL_BESIDE_GAP = 6;
 
 /** 線の区間 1 つ */
 type WireSegment = { from: Point; to: Point; length: number };
@@ -789,14 +786,14 @@ const labelPlaceOn = ({
   segment: WireSegment;
   text: string;
 }): LabelPlace => {
-  const width = labelWidth(text);
+  const width = wireLabelWidth(text);
   const [x, y] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
   if (width <= length) return { at: [x, y], beside: false };
   return {
     at:
       from[1] === to[1]
-        ? [x, y - LABEL_BESIDE.gap - wireLabelHeight(text) / 2]
-        : [x + LABEL_BESIDE.gap + width / 2, y],
+        ? [x, y - LABEL_BESIDE_GAP - wireLabelHeight(text) / 2]
+        : [x + LABEL_BESIDE_GAP + width / 2, y],
     beside: true,
   };
 };
@@ -825,55 +822,210 @@ const isClearOf = ({ rect, avoid }: { rect: Rect; avoid: Rect[] }): boolean =>
       other.y + other.h <= rect.y,
   );
 
-/** ラベルの中心を区間に沿って動かし、`avoid` の矩形のどれにも重ならない最も近い位置を返却する。区間の中に無ければ undefined */
-const slideLabel = ({
+/** `start` に最も近い、`avoid` の矩形のどれにも重ならない矩形の位置（`axis` の座標）。`allows` を満たす位置に無ければ undefined */
+const nearestClear = ({
+  rect,
+  axis,
+  avoid,
+  allows,
+}: {
+  /** 動かす前の矩形 */
+  rect: Rect;
+  axis: "x" | "y";
+  avoid: Rect[];
+  allows: (at: number) => boolean;
+}): number | undefined => {
+  const start = rect[axis];
+  const size = axis === "x" ? "w" : "h";
+  const [cross, depth] =
+    axis === "x" ? (["y", "h"] as const) : (["x", "w"] as const);
+  // 動かす向きと直交する向きで離れた矩形には、どこへ動かしても重ならない
+  const near = avoid.filter(
+    (other) =>
+      rect[cross] < other[cross] + other[depth] &&
+      other[cross] < rect[cross] + rect[depth],
+  );
+  return [
+    start,
+    ...near
+      .flatMap((other) => [other[axis] - rect[size], other[axis] + other[size]])
+      .filter(allows),
+  ]
+    .sort((...[a, b]) => Math.abs(a - start) - Math.abs(b - start))
+    .find((at) => isClearOf({ rect: { ...rect, [axis]: at }, avoid: near }));
+};
+
+/** 区間の中ほどの矩形を区間に沿って動かし、`avoid` の矩形のどれにも重ならない最も近い位置の矩形を返却する。区間の中に無ければ undefined */
+const slideAlong = ({
   segment,
-  text,
+  rect,
   avoid,
 }: {
   segment: WireSegment;
-  text: string;
+  rect: Rect;
   avoid: Rect[];
-}): LabelPlace | undefined => {
-  const place = labelPlaceOn({ segment, text });
-  const size = { w: labelWidth(text), h: wireLabelHeight(text) };
-  const free = ([x, y]: [number, number]): boolean =>
-    isClearOf({
-      rect: { x: x - size.w / 2, y: y - size.h / 2, ...size },
-      avoid,
-    });
+}): Rect | undefined => {
   const vertical = segment.from[0] === segment.to[0];
-  const axis = vertical ? 1 : 0;
-  const half = (vertical ? size.h : size.w) / 2;
-  // 線の横に離したラベルは区間より長いため、中心だけを区間の中に収める
-  const inset = place.beside ? 0 : half;
-  const low = Math.min(segment.from[axis], segment.to[axis]) + inset;
-  const high = Math.max(segment.from[axis], segment.to[axis]) - inset;
-  const middle = place.at[axis];
-  const [at] = [
-    middle,
-    ...avoid.flatMap((rect) =>
-      vertical
-        ? [rect.y - half, rect.y + rect.h + half]
-        : [rect.x - half, rect.x + rect.w + half],
-    ),
-  ]
-    .filter((value) => value === middle || (value >= low && value <= high))
-    .sort((...[a, b]) => Math.abs(a - middle) - Math.abs(b - middle))
-    .map((value): [number, number] =>
-      vertical ? [place.at[0], value] : [value, place.at[1]],
-    )
-    .filter(free);
-  return at && { at, beside: place.beside };
+  const axis = vertical ? "y" : "x";
+  const at = vertical ? 1 : 0;
+  const size = vertical ? rect.h : rect.w;
+  // 区間より長い矩形は、中心だけを区間の中に収める
+  const inset = size > segment.length ? 0 : size / 2;
+  const low = Math.min(segment.from[at], segment.to[at]) + inset;
+  const high = Math.max(segment.from[at], segment.to[at]) - inset;
+  const found = nearestClear({
+    rect,
+    axis,
+    avoid,
+    allows: (value) => value + size / 2 >= low && value + size / 2 <= high,
+  });
+  return found === undefined ? undefined : { ...rect, [axis]: found };
 };
 
-/** renderFlow に渡す線（まとめた線のラベルは出さない） */
+/** 中心と大きさの矩形 */
+const rectAround = ({
+  at: [x, y],
+  size: { w, h },
+}: {
+  at: Point;
+  size: { w: number; h: number };
+}): Rect => ({ x: x - w / 2, y: y - h / 2, w, h });
+
+/** 線のラベルの札の大きさの見積もり */
+const wireLabelSize = (text: string): { w: number; h: number } => ({
+  w: wireLabelWidth(text),
+  h: wireLabelHeight(text),
+});
+
+/** 区間の横に離したラベルの中心。`first` は横の区間なら上・縦の区間なら右、`second` はその反対側 */
+const besidePlaces = ({
+  segment: { from, to },
+  text,
+}: {
+  segment: WireSegment;
+  text: string;
+}): { first: LabelPlace; second: LabelPlace } => {
+  const { w, h } = wireLabelSize(text);
+  const [x, y] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+  const horizontal = from[1] === to[1];
+  const gap = LABEL_BESIDE_GAP + (horizontal ? h : w) / 2;
+  return {
+    first: { at: horizontal ? [x, y - gap] : [x + gap, y], beside: true },
+    second: { at: horizontal ? [x, y + gap] : [x - gap, y], beside: true },
+  };
+};
+
+/** 矩形が図の中に収まるか */
+const isInside = ({
+  rect,
+  size,
+}: {
+  rect: Rect;
+  size: { width: number; height: number };
+}): boolean =>
+  rect.x >= 0 &&
+  rect.y >= 0 &&
+  rect.x + rect.w <= size.width &&
+  rect.y + rect.h <= size.height;
+
+/** 線のラベルの置き場所。区間を長い順に参照し、全ての区間で重なる場合のみ、図の中に収まる範囲で、線の横と、その反対側を同じ順に参照する。どこにも無ければ undefined */
+const placeWireLabel = ({
+  points,
+  text,
+  avoid,
+  size,
+}: {
+  points: Point[];
+  text: string;
+  avoid: Rect[];
+  /** 図の大きさ */
+  size: { width: number; height: number };
+}): PlacedWireLabel | undefined => {
+  const segments = wireSegments(joinStraight(points));
+  const sides = segments.map((segment) => ({
+    segment,
+    ...besidePlaces({ segment, text }),
+  }));
+  const candidates = [
+    ...segments.map((segment) => ({
+      segment,
+      place: labelPlaceOn({ segment, text }),
+      bounded: false,
+    })),
+    ...sides.flatMap(({ segment, first, second }) => [
+      { segment, place: first, bounded: true },
+      { segment, place: second, bounded: true },
+    ]),
+  ];
+  for (const { segment, place, bounded } of candidates) {
+    const rect = slideAlong({
+      segment,
+      rect: rectAround({ at: place.at, size: wireLabelSize(text) }),
+      avoid,
+    });
+    if (rect && (!bounded || isInside({ rect, size })))
+      return {
+        at: [rect.x + rect.w / 2, rect.y + rect.h / 2],
+        beside: place.beside,
+        rect,
+      };
+  }
+  return undefined;
+};
+
+/** 配置した線のラベル（`rect` はラベルの札の矩形） */
+type PlacedWireLabel = LabelPlace & { rect: Rect };
+
+/** 図に出すラベルを持つ線のラベル（まとめた線と、ラベルの無い線は undefined） */
+const wireLabelOf = (wire: MapWire): string | undefined =>
+  wire.merged !== undefined || wire.label === "" ? undefined : wire.label;
+
+/** ラベルを重ねない、ノード・閉じたグループ・2 行以上のタイトルの行の矩形 */
+const labelObstacles = (layout: MapLayout): Rect[] => [
+  ...layout.nodes.map(({ x, y, w, h }) => ({ x, y, w, h })),
+  ...layout.groups
+    .filter((group) => group.collapsed)
+    .map(({ x, y, w, h }) => ({ x, y, w, h })),
+  ...titleRows(layout),
+];
+
+/** 線を記載した順に、ノード・先に配置したラベル・2 行以上のタイトルの行に重ならないラベルの置き場所を決める。置き場所が無い線は入れない */
+export const placeWireLabels = ({
+  layout,
+  reserved = [],
+}: {
+  layout: MapLayout;
+  /** 図の種類が先に配置した矩形 */
+  reserved?: Rect[] | undefined;
+}): Map<string, PlacedWireLabel> => {
+  const avoid = [...labelObstacles(layout), ...reserved];
+  const placed = new Map<string, PlacedWireLabel>();
+  for (const wire of layout.wires) {
+    const text = wireLabelOf(wire);
+    if (text === undefined) continue;
+    const place = placeWireLabel({
+      points: wire.points,
+      text,
+      avoid,
+      size: layout,
+    });
+    if (!place) continue;
+    placed.set(wire.id, place);
+    avoid.push(place.rect);
+  }
+  return placed;
+};
+
+/** renderFlow に渡す線（置き場所を決めたラベルだけを出す） */
 const flowWire = ({
   args,
   wire,
+  place,
 }: {
   args: MapFlowArgs;
   wire: MapWire;
+  /** ラベルの置き場所（描かないラベルは undefined） */
+  place: PlacedWireLabel | undefined;
 }): MdmarkDiagramWire => {
   const line = wireLineOf({ args, wire }) ?? {};
   const tip = flowWireTip({ args, wire });
@@ -882,13 +1034,13 @@ const flowWire = ({
     from: wire.from,
     to: wire.to,
     points: wire.points,
-    ...(wire.merged === undefined && wire.label !== undefined
-      ? flowLabel({
-          points: wire.points,
+    ...(place === undefined || wire.label === undefined
+      ? {}
+      : {
           label: wire.label,
-          avoid: titleRows(args.layout),
-        })
-      : {}),
+          labelAt: place.at,
+          ...(place.beside ? { beside: true } : {}),
+        }),
     ...(tip === "" ? {} : { tip }),
     style: {
       ...line,
@@ -905,27 +1057,6 @@ const titleRows = (layout: MapLayout): Rect[] =>
   layout.groups
     .filter((group) => !group.collapsed && isTallTitle(group))
     .map(({ x, y, w, titleHeight }) => ({ x, y, w, h: titleHeight }));
-
-/** 線のラベルと位置。線より長いラベルは線の横に離し、`avoid` に重なるラベルは、線の区間を長い順に参照して重ならない位置へずらす */
-const flowLabel = ({
-  points,
-  label,
-  avoid,
-}: {
-  points: Point[];
-  label: string;
-  avoid: Rect[];
-}): Pick<MdmarkDiagramWire, "label" | "labelAt" | "beside"> => {
-  const segments = wireSegments(points);
-  const [longest] = segments;
-  if (!longest) return { label };
-  let place: LabelPlace | undefined;
-  for (const segment of segments)
-    place ??= slideLabel({ segment, text: label, avoid });
-  const { at, beside } =
-    place ?? labelPlaceOn({ segment: longest, text: label });
-  return { label, labelAt: at, ...(beside ? { beside } : {}) };
-};
 
 /** 線の Mermaid の色（`linkStyle {番号}` を `linkStyle default` に重ねる。計画した変更を持つ線は変更の色を優先する） */
 const wirePaint = ({
@@ -966,7 +1097,7 @@ const flowWireTip = ({
   ].join("\n");
 };
 
-/** ラベルを持たない線の説明とまとめた元の線、注記だけを持つ線の、線の押せる帯を持ち主にしたツールチップと、ツールチップを持つ線 */
+/** ラベルを描かない線の説明とまとめた元の線・注記だけを持つ線・置き場所が無いラベルの線の、線の押せる帯を持ち主にしたツールチップと、ツールチップを持つ線 */
 const flowWireTips = ({
   args,
   mapId,
@@ -980,16 +1111,25 @@ const flowWireTips = ({
 }): { tips: TipList; tipped: Set<string> } => {
   const tips = createTips(`${mapId}-wire`);
   const tipped = new Set<string>();
+  const shownWires = new Map(args.layout.wires.map((wire) => [wire.id, wire]));
   for (const wire of wires) {
     const notes = args.annotations?.[wire.id];
-    if (wire.tip === undefined && !notes?.length) continue;
+    const shown = shownWires.get(wire.id);
+    const text = shown && wireLabelOf(shown);
+    // 図に描いていないラベルは、説明と注記の有無によらずツールチップに出す
+    const unlabeled =
+      text !== undefined &&
+      wire.label === undefined &&
+      args.drawnLabels?.has(wire.id) !== true;
+    if (!unlabeled && wire.tip === undefined && !notes?.length) continue;
     // ラベルと説明を持つ線は、ラベルのツールチップが説明と注記を出し、押せる帯は持ち主にしない
     if (wire.label !== undefined && wire.tip !== undefined) continue;
     tipped.add(wire.id);
-    const shown = args.layout.wires.find((item) => item.id === wire.id);
+    const name = shown === undefined ? wire.id : wireName(shown);
     tips.add({
       kind: "wire",
-      label: shown === undefined ? wire.id : wireName(shown),
+      label: unlabeled ? text : name,
+      unlabeled,
       tip: wire.tip,
       owner: wire.id,
       annotations: notes,
@@ -1437,6 +1577,8 @@ export const renderMapFlow = ({
   keep,
   changes,
   styles,
+  reserved,
+  drawnLabels,
 }: MapFlowArgs): MapPart => {
   const mapId = idArg ?? DEFAULT_MAP_ID;
   const hints = hintsArg !== false;
@@ -1467,6 +1609,7 @@ export const renderMapFlow = ({
         keep,
         changes,
         styles,
+        drawnLabels,
       }
     : {
         layout,
@@ -1491,11 +1634,18 @@ export const renderMapFlow = ({
         keep,
         changes,
         styles,
+        drawnLabels,
         notes: undefined,
         annotations: undefined,
       };
   const names = flowNamesOf(layout);
-  const wires = layout.wires.map((wire) => flowWire({ args: tipArgs, wire }));
+  const places =
+    drawnLabels === undefined
+      ? placeWireLabels({ layout, reserved })
+      : undefined;
+  const wires = layout.wires.map((wire) =>
+    flowWire({ args: tipArgs, wire, place: places?.get(wire.id) }),
+  );
   const definition: MdmarkFlowDefinition = {
     width: layout.width,
     height: layout.height,
@@ -3265,7 +3415,63 @@ type ErMark = {
   anchor: "start" | "middle" | "end";
 };
 
-/** 関連の両端の多重度と、両端を除いた最も長い区間の中ほどのラベルの置き場所 */
+/** 関連の線の区間を、両端を除いた区間・両端の区間の順に、それぞれ長い順に返却する */
+const erLabelSegments = (points: Point[]): WireSegment[] => {
+  if (points.length < 4) return wireSegments(points);
+  return [
+    ...wireSegments(points.slice(1, -1)),
+    ...[points.slice(0, 2), points.slice(-2)]
+      .flatMap(wireSegments)
+      .sort((...[a, b]) => b.length - a.length),
+  ];
+};
+
+/** 関連のラベルを、線の縦の区間なら右、横の区間なら上に離して、`avoid` に重ならない位置に配置する。どの区間にも無ければ、図の中に収まる範囲で反対側を同じ順に参照し、それも無ければ undefined */
+const placeErLabel = ({
+  points,
+  label,
+  avoid,
+  size,
+}: {
+  points: Point[];
+  label: { wire: string; value: string };
+  avoid: Rect[];
+  /** 図の大きさ */
+  size: { width: number; height: number };
+}): ErMark | undefined => {
+  const lines = label.value.split("\n").length;
+  const segments = erLabelSegments(points);
+  const candidates = [false, true].flatMap((opposite) =>
+    segments.map((segment) => ({ segment, opposite })),
+  );
+  for (const { segment, opposite } of candidates) {
+    const { from, to } = segment;
+    const vertical = from[0] === to[0];
+    const [x, y] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+    const below = 4 + lines * MAP_ER.labelLine;
+    const mark: ErMark = {
+      ...label,
+      at: vertical
+        ? [
+            x + (opposite ? -8 : 8),
+            y + 4 + ((lines - 1) * MAP_ER.labelLine) / 2,
+          ]
+        : [x, y + (opposite ? below : -8)],
+      className: "map-er-label",
+      anchor: vertical ? (opposite ? "end" : "start") : "middle",
+    };
+    const rect = erMarkRect(mark);
+    const found = slideAlong({ segment, rect, avoid });
+    if (found && (!opposite || isInside({ rect: found, size })))
+      return {
+        ...mark,
+        at: [mark.at[0] + found.x - rect.x, mark.at[1] + found.y - rect.y],
+      };
+  }
+  return undefined;
+};
+
+/** 全ての関連の両端の多重度を配置した後に、ラベルを、テーブル・多重度・先に配置したラベル・2 行以上のタイトルの行に重ならない位置に配置する。置き場所が無いラベルは含まない */
 const placeErMarks = ({
   layout,
   relations,
@@ -3276,11 +3482,11 @@ const placeErMarks = ({
   const byId = new Map(relations.map((item) => [item.id, item]));
   const marks: ErMark[] = [];
   const cardinalities: PlacedText[] = [];
-  const labels: PlacedText[] = [];
-  for (const wire of layout.wires) {
+  const shown = layout.wires.flatMap((wire) => {
     const relation = byId.get(wire.id);
-    const points: Point[] = wire.points;
-    if (!relation || points.length < 2) continue;
+    return relation && wire.points.length >= 2 ? [{ wire, relation }] : [];
+  });
+  for (const { wire, relation } of shown) {
     for (const [[x, y], [nx], value] of erEnds({ wire, relation })) {
       const { at, right } = placeCardinality({
         placed: cardinalities,
@@ -3299,23 +3505,19 @@ const placeErMarks = ({
         anchor: right ? "start" : "end",
       });
     }
+  }
+  const avoid = [...labelObstacles(layout), ...marks.map(erMarkRect)];
+  for (const { wire, relation } of shown) {
     if (relation.label === undefined) continue;
-    const place = erMarkOf(points);
-    const at = placeLabel({
-      placed: labels,
-      label: {
-        at: place.label,
-        vertical: place.vertical,
-        text: relation.label,
-      },
+    const mark = placeErLabel({
+      points: wire.points,
+      label: { wire: wire.id, value: relation.label },
+      avoid,
+      size: layout,
     });
-    marks.push({
-      wire: wire.id,
-      at,
-      value: relation.label,
-      className: "map-er-label",
-      anchor: place.vertical ? "start" : "middle",
-    });
+    if (!mark) continue;
+    marks.push(mark);
+    avoid.push(erMarkRect(mark));
   }
   return marks;
 };
@@ -3517,6 +3719,11 @@ export const renderMapErDiagram = ({
     lines,
     nodeParts,
     keep,
+    drawnLabels: new Set(
+      placeErMarks({ layout, relations })
+        .filter((mark) => mark.className === "map-er-label")
+        .map((mark) => mark.wire),
+    ),
   });
   const kept = keptOf({
     id: idArg,
@@ -3575,6 +3782,10 @@ export type MapStateLoopArgs = {
   y: number;
   width: number;
   label: string | undefined;
+  /** ラベルの左端と最後の行の位置（描かないラベルは undefined） */
+  labelAt: [number, number] | undefined;
+  /** 描かないラベルを出すツールチップの id（無ければ undefined） */
+  tipId: string | undefined;
   /** 再生でその遷移の手順か */
   active: boolean;
   dim: boolean;
@@ -3598,6 +3809,8 @@ export const renderMapState = ({
   active,
   dim,
   label: labelArg,
+  labelAt,
+  tipId,
   x: xArg,
   width,
   y: yArg,
@@ -3612,12 +3825,15 @@ export const renderMapState = ({
     .join("");
   const classes = `map-state-loop${active ? " is-active" : ""}${dim ? " map-dim" : ""}`;
   const name = `${toSingleLineLabel(labelArg ?? "")}（同じ状態への遷移）`;
-  const labelX = xArg + width / 2 + 8;
   const label =
-    labelArg === undefined
+    labelArg === undefined || labelAt === undefined
       ? ""
-      : `<text class="map-state-loop-label${dim ? " map-dim" : ""}" x="${String(labelX)}" y="${String(firstBaseline({ text: labelArg, last: yArg - 26 }))}">${svgTextLines({ text: labelArg, x: labelX })}</text>`;
-  return `<g data-loop="${escapeHtml(wire)}"><path class="${classes}" data-wire="${escapeHtml(wire)}" d="${d}"></path><path class="map-wire-hit" data-wire="${escapeHtml(wire)}" tabindex="0" role="button" aria-label="${escapeHtml(name)}" d="${d}"></path>${label}</g>`;
+      : `<text class="map-state-loop-label${dim ? " map-dim" : ""}" x="${String(labelAt[0])}" y="${String(firstBaseline({ text: labelArg, last: labelAt[1] }))}">${svgTextLines({ text: labelArg, x: labelAt[0] })}</text>`;
+  const tip =
+    tipId === undefined
+      ? ""
+      : ` aria-describedby="${escapeHtml(tipId)}" data-tip-owner="${escapeHtml(wire)}"`;
+  return `<g data-loop="${escapeHtml(wire)}"><path class="${classes}" data-wire="${escapeHtml(wire)}" d="${d}"></path><path class="map-wire-hit" data-wire="${escapeHtml(wire)}" tabindex="0" role="button" aria-label="${escapeHtml(name)}"${tip} d="${d}"></path>${label}</g>`;
 };
 
 /** 部品『mapの状態遷移図』のノードの寸法（px）。`loopSpace` は同じ状態への遷移を持つ状態の上に空ける高さ */
@@ -3639,37 +3855,105 @@ export type MapStateLoop = {
   label: string | undefined;
 };
 
-/** 同じ状態への遷移の SVG。`active` は再生でその遷移の手順、`dim` は薄くする遷移の ID */
+/** 同じ状態への遷移のラベルの矩形を、線の上の区間のすぐ上から、区間に沿って左右にずらして `avoid` に重ならない位置に置く。区間と左右に重なる範囲に無ければ undefined */
+const placeLoopLabel = ({
+  node,
+  label,
+  avoid,
+}: {
+  node: Rect;
+  label: string;
+  avoid: Rect[];
+}): Rect | undefined => {
+  const [left, right] = [node.x + node.w / 2, node.x + node.w + 20];
+  const w = longestLine(label) * MAP_ER.labelChar;
+  const h = label.split("\n").length * MAP_ER.labelLine;
+  const rect = { x: left + 8, y: node.y - 26 - h, w, h };
+  const x = nearestClear({
+    rect,
+    axis: "x",
+    avoid,
+    allows: (at) => at < right && at + w > left,
+  });
+  return x === undefined ? undefined : { ...rect, x };
+};
+
+/** 同じ状態への遷移の SVG と、置き場所が無いラベルのツールチップと、配置したラベルの矩形。`active` は再生でその遷移の手順、`dim` は薄くする遷移の ID */
 export const renderMapStateLoops = ({
-  loops: loopsArg,
+  loops,
   layout,
   active,
   dim,
+  id,
+  notes,
+  annotations,
+  hints = true,
 }: {
   layout: MapLayout;
   loops: MapStateLoop[];
   active: ReadonlySet<string>;
   dim: ReadonlySet<string>;
-}): string => {
-  const loops = loopsArg
+  /** ツールチップの id の頭 */
+  id: string;
+  notes?: MapFlowArgs["notes"];
+  annotations?: MapFlowArgs["annotations"];
+  /** 説明と注記をツールチップに出すか */
+  hints?: boolean | undefined;
+}): MapPart & { labels: Rect[] } => {
+  const tips = createTips(`${id}-loop`);
+  const avoid = labelObstacles(layout);
+  const labels: Rect[] = [];
+  /** ラベルの矩形。置き場所が無ければ、ツールチップに出して id を返却する */
+  const labelOf = ({
+    node,
+    loop,
+  }: {
+    node: Rect;
+    loop: MapStateLoop;
+  }): { rect?: Rect; tipId?: string } => {
+    const { label, wire } = loop;
+    if (label === undefined) return {};
+    const rect = placeLoopLabel({ node, label, avoid: [...avoid, ...labels] });
+    if (rect) {
+      labels.push(rect);
+      return { rect };
+    }
+    return {
+      tipId: tips.add({
+        kind: "wire",
+        label,
+        unlabeled: true,
+        tip: hints ? notes?.[wire] : undefined,
+        owner: wire,
+        annotations: hints ? annotations?.[wire] : undefined,
+      }),
+    };
+  };
+  const html = loops
     .flatMap((loop) => {
       const node = layout.nodes.find((item) => item.id === loop.node);
-      return node
-        ? [
-            renderMapState({
-              wire: loop.wire,
-              x: node.x,
-              y: node.y,
-              width: node.w,
-              label: loop.label,
-              active: active.has(loop.wire),
-              dim: dim.has(loop.wire),
-            }),
-          ]
-        : [];
+      if (!node) return [];
+      const { rect, tipId } = labelOf({ node, loop });
+      return [
+        renderMapState({
+          wire: loop.wire,
+          x: node.x,
+          y: node.y,
+          width: node.w,
+          label: loop.label,
+          labelAt: rect && [rect.x, rect.y + rect.h],
+          tipId,
+          active: active.has(loop.wire),
+          dim: dim.has(loop.wire),
+        }),
+      ];
     })
     .join("");
-  return `<svg class="map-state-loops" width="${String(layout.width)}" height="${String(layout.height)}">${loops}</svg>`;
+  return {
+    html: `<svg class="map-state-loops" width="${String(layout.width)}" height="${String(layout.height)}">${html}</svg>`,
+    tips: tips.html(),
+    labels,
+  };
 };
 
 /** 部品『mapの状態遷移図』の引数 */
@@ -3726,6 +4010,21 @@ export const renderMapStateDiagram = ({
   styles,
   packetStyle,
 }: MapStateArgs): MapPart => {
+  const focus = focusArg === undefined ? undefined : new Set(focusArg.wires);
+  const loops = renderMapStateLoops({
+    layout,
+    loops: loopsArg,
+    active: focus ?? new Set(),
+    dim: mapStateLoopDim({
+      loops: loopsArg,
+      selected: new Set(selected),
+      focus,
+    }),
+    id: id ?? DEFAULT_MAP_ID,
+    notes,
+    annotations,
+    hints,
+  });
   const flow = renderMapFlow({
     focus: focusArg,
     layout,
@@ -3751,19 +4050,60 @@ export const renderMapStateDiagram = ({
     changes,
     styles,
     packetStyle,
+    reserved: loops.labels,
   });
-  const focus = focusArg === undefined ? undefined : new Set(focusArg.wires);
-  const loops = renderMapStateLoops({
-    layout,
-    loops: loopsArg,
-    active: focus ?? new Set(),
-    dim: mapStateLoopDim({
-      loops: loopsArg,
-      selected: new Set(selected),
-      focus,
-    }),
-  });
-  return { html: `${flow.html}${loops}`, tips: flow.tips };
+  return {
+    html: `${flow.html}${loops.html}`,
+    tips: `${flow.tips}${loops.tips}`,
+  };
+};
+
+/** 線の点の並びを、長さの半分の位置までたどった点 */
+const middleOf = (points: Point[]): Point => {
+  const steps = points
+    .slice(1)
+    .map((...[to, index]): [Point, Point] => [
+      defined(points[index]) satisfies Point,
+      to,
+    ]);
+  const lengthOf = ([a, b]: [Point, Point]): number =>
+    Math.hypot(b[0] - a[0], b[1] - a[1]);
+  let rest = steps.reduce((...[sum, step]) => sum + lengthOf(step), 0) / 2;
+  for (const [a, b] of steps) {
+    const length = lengthOf([a, b]);
+    if (length > 0 && rest <= length)
+      return [
+        a[0] + ((b[0] - a[0]) * rest) / length,
+        a[1] + ((b[1] - a[1]) * rest) / length,
+      ];
+    rest -= length;
+  }
+  return defined(points[0]) satisfies Point;
+};
+
+/** 再生している関係のラベルを描いていない線の、線の中ほどへ出すラベルの HTML と、重なるため隠すラベルの線の ID。線が無いか、ラベルを描いた線では undefined */
+export const renderMapC4PlayingLabel = ({
+  layout,
+  wire: id,
+  label,
+}: {
+  layout: MapLayout;
+  /** 描いた線の ID（閉じた境界へまとめた線を含む） */
+  wire: string;
+  label: string;
+}): { html: string; hidden: string[] } | undefined => {
+  const wire = layout.wires.find((item) => item.id === id);
+  if (!wire || wire.points.length < 2) return undefined;
+  const places = placeWireLabels({ layout });
+  if (places.has(id)) return undefined;
+  const at = middleOf(wire.points);
+  const rect = rectAround({ at, size: wireLabelSize(label) });
+  return {
+    html: `<span class="mdmark-diagram-label map-c4-playing-label" data-wire="${escapeHtml(id)}" style="left:${String(at[0])}px;top:${String(at[1])}px">${escapeHtml(label)}</span>`,
+    hidden: [...places].flatMap(([other, place]) =>
+      isClearOf({ rect, avoid: [place.rect] }) ? [] : [other],
+    ),
+  };
 };
 
 /** 部品『mapのクラス図』のクラスのノードの寸法（px）。メンバーの行は、名前の行の下から同じ高さで並ぶ */

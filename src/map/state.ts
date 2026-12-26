@@ -4,6 +4,14 @@ import type { MapSide } from "./data.ts";
 
 export type { MapSide } from "./data.ts";
 
+/** 図の最初の見せ方の指定 */
+export type MapSpec = {
+  /** 最初に入るグループの指定（省いた場合は持たない） */
+  focus?: string | undefined;
+  /** 最初から閉じる ID */
+  collapsed: string[];
+};
+
 /** 図ごとに保つ状態 */
 export type MapState = {
   collapsed: string[];
@@ -21,10 +29,20 @@ export type MapState = {
   height: number | undefined;
   /** 角で大きさを変えたグループの幅と高さ */
   groupSizes: Record<string, { w: number; h: number }>;
+  /** 状態を保った時点の指定。状態の記録のみが持つ */
+  spec?: MapSpec | undefined;
+  /** 読者が外へ戻った状態か。状態の記録のみが持つ */
+  left?: boolean | undefined;
 };
 
 /** クエリ文字列のキーの頭（`map-{図の番号}`） */
 export const MAP_QUERY_PREFIX = "map-";
+
+/** 状態の記録ごとの、図の番号から最後に描いた指定。値があれば、同じ `mount` か要素での再描画と分かる */
+const drawnSpecs = new WeakMap<
+  Map<string, Partial<MapState>>,
+  Map<string, MapSpec>
+>();
 
 /** 指定した図の状態の記録。省いたときは付けるたびに空の記録を作る */
 export const mapStatesOr = (
@@ -50,7 +68,7 @@ const objectOr = <V>(
   value: Record<string, V> | undefined,
 ): Record<string, V> => (isRecord(value) ? value : {});
 
-/** クエリ文字列 → 文書の状態の記録 → マーカーの focus の順に入るグループかブロックを決め、ほかの状態を記録から読む */
+/** クエリ文字列 → 文書の状態の記録 → マーカーの focus の順に入るグループかブロックを決め、ほかの状態を記録から読む。読者が外へ戻った記録では focus を使用しない */
 export const readMapState = ({
   states,
   index,
@@ -83,7 +101,11 @@ export const readMapState = ({
         `${MAP_QUERY_PREFIX}${String(index)}`,
       )
     : null;
-  const entered = [query ?? undefined, stored.entered, focus].find(known);
+  const entered = [
+    query ?? undefined,
+    stored.entered,
+    stored.left === true ? undefined : focus,
+  ].find(known);
   return {
     ...emptyMapState(),
     collapsed: Array.isArray(stored.collapsed)
@@ -130,18 +152,154 @@ const SHARED_KEYS = [
   "groupSizes",
 ] as const satisfies ReadonlyArray<keyof MapState>;
 
-/** 文書の状態の記録に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない。height は記録にある値を保つ */
+/** 中へ入ったグループかブロックを、history.replaceState でクエリ文字列に書く（無ければキーを削除する） */
+const writeEnteredQuery = ({
+  index,
+  entered,
+  location,
+  history,
+}: {
+  index: number;
+  entered: string | undefined;
+  history: Pick<History, "replaceState" | "state">;
+  location: Pick<Location, "pathname" | "search" | "hash">;
+}): void => {
+  const params = new URLSearchParams(location.search);
+  const query = `${MAP_QUERY_PREFIX}${String(index)}`;
+  if (entered === undefined) params.delete(query);
+  else params.set(query, entered);
+  const search = params.toString();
+  const next = `${location.pathname}${search === "" ? "" : `?${search}`}${location.hash}`;
+  const current = `${location.pathname}${location.search}${location.hash}`;
+  if (next !== current) history.replaceState(history.state, "", next);
+};
+
+/** 2 つの指定の、片方だけが閉じる ID */
+const changedIds = ({ a, b }: { a: MapSpec; b: MapSpec }): string[] => [
+  ...a.collapsed.filter((id) => !b.collapsed.includes(id)),
+  ...b.collapsed.filter((id) => !a.collapsed.includes(id)),
+];
+
+/** 2 つの指定が同じか（閉じる ID の並びの順は問わない） */
+const isSameSpec = ({ a, b }: { a: MapSpec; b: MapSpec }): boolean =>
+  a.focus === b.focus && changedIds({ a, b }).length === 0;
+
+/** 閉じる指定が変わった既知の ID だけを今の指定に合わせた開閉。変わった ID が無ければ `undefined` */
+const collapsedBySpec = ({
+  collapsed,
+  specs,
+  ids,
+}: {
+  collapsed: string[];
+  specs: { before: MapSpec; now: MapSpec };
+  ids: ReadonlySet<string>;
+}): string[] | undefined => {
+  const changed = changedIds({ a: specs.before, b: specs.now }).filter((id) =>
+    ids.has(id),
+  );
+  if (changed.length === 0) return undefined;
+  const next = new Set(collapsed);
+  for (const id of changed) {
+    if (specs.now.collapsed.includes(id)) next.add(id);
+    else next.delete(id);
+  }
+  return [...next];
+};
+
+/** 前に描いた指定（同じ記録での再描画）か、記録に保った指定（同じ文書の描き始め）を返却し、今の指定を最後に描いた指定にする */
+const takeBeforeSpec = ({
+  states,
+  key,
+  spec,
+}: {
+  states: Map<string, Partial<MapState>>;
+  key: string;
+  spec: MapSpec;
+}): { before: MapSpec | undefined; redrawn: boolean } => {
+  const drawn = drawnSpecs.get(states) ?? new Map<string, MapSpec>();
+  drawnSpecs.set(states, drawn);
+  const before = drawn.get(key);
+  drawn.set(key, structuredClone(spec));
+  if (before) return { before, redrawn: true };
+  return { before: states.get(key)?.spec, redrawn: false };
+};
+
+/** 前の描画から変わった focus と閉じる指定を状態の記録に反映し、focus を適用する描画かを返却する。readMapState の前に呼ぶ */
+export const applyMapSpec = ({
+  index,
+  spec,
+  ids,
+  urlState,
+  states,
+  history,
+  location,
+}: {
+  index: number;
+  spec: MapSpec;
+  ids: ReadonlySet<string>;
+  urlState: boolean;
+  /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
+  states: Map<string, Partial<MapState>>;
+  history: Pick<History, "replaceState" | "state">;
+  location: Pick<Location, "pathname" | "search" | "hash">;
+}): { focusChanged: boolean } => {
+  const key = String(index);
+  const { before, redrawn } = takeBeforeSpec({ states, key, spec });
+  if (!before) return { focusChanged: true };
+  const stored = states.get(key) ?? {};
+  const known = (id: string | undefined): id is string =>
+    id !== undefined && ids.has(id);
+  const focusChanged = spec.focus !== before.focus;
+  const next: Partial<MapState> = { ...stored };
+  let changed =
+    stored.spec !== undefined && !isSameSpec({ a: stored.spec, b: spec });
+  const collapsed =
+    stored.collapsed &&
+    collapsedBySpec({
+      collapsed: stored.collapsed,
+      specs: { before, now: spec },
+      ids,
+    });
+  if (collapsed) {
+    next.collapsed = collapsed;
+    changed = true;
+  }
+  if (focusChanged && known(spec.focus)) {
+    next.entered = spec.focus;
+    delete next.left;
+    changed = true;
+    if (redrawn && urlState)
+      writeEnteredQuery({ index, entered: spec.focus, location, history });
+  } else if (
+    redrawn &&
+    spec.focus === undefined &&
+    known(before.focus) &&
+    stored.entered === undefined &&
+    stored.left !== true
+  ) {
+    // 読者が操作せず focus の中にいる図では、focus を省いても今の見せ方を保つ
+    next.entered = before.focus;
+    changed = true;
+  }
+  if (changed) states.set(key, structuredClone({ ...next, spec }));
+  return { focusChanged };
+};
+
+/** 文書の状態の記録に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない。height は記録にある値を保つ。今の指定と、読者が外へ戻った状態かを一緒に入れる */
 export const writeMapState = ({
   index,
   scope,
   states,
   state,
+  spec,
   urlState,
   location,
   history,
 }: {
   index: number;
   state: MapState;
+  /** 今の指定（`applyMapSpec` に指定したもの） */
+  spec: MapSpec;
   urlState: boolean;
   /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
   states: Map<string, Partial<MapState>>;
@@ -156,17 +314,16 @@ export const writeMapState = ({
     ? {
         ...stored,
         ...Object.fromEntries(SHARED_KEYS.map((name) => [name, state[name]])),
+        spec: stored?.spec ?? spec,
       }
-    : { ...state, height: stored?.height };
+    : {
+        ...state,
+        height: stored?.height,
+        spec,
+        ...(state.entered === undefined ? { left: true } : {}),
+      };
   // 複製して書き、図の状態を後から変えても記録が変わらないようにする
   states.set(key, structuredClone(value));
   if (!urlState || modal) return;
-  const params = new URLSearchParams(location.search);
-  const query = `${MAP_QUERY_PREFIX}${String(index)}`;
-  if (state.entered === undefined) params.delete(query);
-  else params.set(query, state.entered);
-  const search = params.toString();
-  const next = `${location.pathname}${search === "" ? "" : `?${search}`}${location.hash}`;
-  const current = `${location.pathname}${location.search}${location.hash}`;
-  if (next !== current) history.replaceState(history.state, "", next);
+  writeEnteredQuery({ index, entered: state.entered, location, history });
 };

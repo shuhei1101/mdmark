@@ -66,6 +66,8 @@ export const MAP_LAYOUT = {
   /** 1 行の線のラベルの高さと、2 行目からの 1 行の高さ（文字 11px × 行の高さ 1.5） */
   wireLabel: 20,
   wireLabelLine: 16.5,
+  /** 左右に並べる図の段の間を広げるときの、線のラベルの幅の上限（全角 20 文字のラベルが収まる幅） */
+  wireLabelMax: 260,
 };
 
 /** 見せ方（中へ入る・閉じる） */
@@ -355,6 +357,15 @@ export const groupTitleHeight = ({
     ? groupTitle
     : Math.max(groupTitle, groupTitlePad + groupTitleLine * count);
 };
+
+/** 線のラベルの文字の大きさと、左右の余白と枠線の幅の和 */
+const WIRE_LABEL = { size: 12, inset: 14 } as const;
+
+/** 線のラベルの、最も広い行の幅の見積もり（px） */
+export const wireLabelWidth = (text: string): number =>
+  (textWidth({ text, measure: estimateTextWidth }) * WIRE_LABEL.size) /
+    LABEL_METRICS.nameSize +
+  WIRE_LABEL.inset;
 
 /** 線のラベルの札の高さ（ラベルは改行の文字の位置のみで改行する） */
 export const wireLabelHeight = (text: string): number =>
@@ -853,6 +864,9 @@ const assignRanks = ({
   return rank;
 };
 
+/** 段の間を広げるラベルを持つ線（`width` はラベルの幅の見積もり） */
+type LabeledLink = { from: string; to: string; width: number };
+
 /** 箱を配置するときに引く値 */
 type BoxContext = {
   links: Array<RankLink>;
@@ -863,17 +877,13 @@ type BoxContext = {
   spread: number;
   /** 線のラベルの高さの最大（ラベルが無ければ 0） */
   labelHeight: number;
+  /** 左右に並べる箱の段の間を広げるラベルを持つ線 */
+  labeled: LabeledLink[];
   measureText: MeasureText;
 };
 
-/** 子孫の線を、箱の直下の子どうしの線に持ち上げる */
-const liftLinks = ({
-  box,
-  links,
-}: {
-  box: ViewBox;
-  links: Array<RankLink>;
-}): Array<RankLink> => {
+/** 箱の中の要素の ID から、それを含む箱の直下の子の ID */
+const childOwners = (box: ViewBox): Map<string, string> => {
   const owner = new Map<string, string>();
   const collect = ({ item, top }: { item: ViewItem; top: string }): void => {
     owner.set(item.id, top);
@@ -886,6 +896,49 @@ const liftLinks = ({
   for (const child of box.children) {
     collect({ item: child, top: child.id });
   }
+  return owner;
+};
+
+/** 段ごとの、次の段との間に収めるラベルの幅の最大（隣り合う段の子をつなぐ線のラベルだけを見る。上限は `MAP_LAYOUT.wireLabelMax`） */
+const labelRoomsOf = ({
+  box,
+  rows,
+  labeled,
+}: {
+  box: ViewBox;
+  rows: string[][];
+  labeled: LabeledLink[];
+}): number[] => {
+  const rooms = rows.map(() => 0);
+  if (labeled.length === 0) return rooms;
+  const owner = childOwners(box);
+  const rowOf = new Map(
+    rows.flatMap((...[row, index]) =>
+      row.map((id): [string, number] => [id, index]),
+    ),
+  );
+  for (const { from, to, width } of labeled) {
+    const a = rowOf.get(owner.get(from) ?? "");
+    const b = rowOf.get(owner.get(to) ?? "");
+    if (a === undefined || b === undefined || Math.abs(a - b) !== 1) continue;
+    const at = Math.min(a, b);
+    rooms[at] = Math.max(
+      rooms[at] ?? 0,
+      Math.min(width, MAP_LAYOUT.wireLabelMax),
+    );
+  }
+  return rooms;
+};
+
+/** 子孫の線を、箱の直下の子どうしの線に持ち上げる */
+const liftLinks = ({
+  box,
+  links,
+}: {
+  box: ViewBox;
+  links: Array<RankLink>;
+}): Array<RankLink> => {
+  const owner = childOwners(box);
   const lifted: Array<RankLink> = [];
   for (const [from, to, length] of links) {
     const a = owner.get(from);
@@ -1016,16 +1069,18 @@ const placeRows = ({
     overrides: Record<string, MapOverride>;
     vertical: boolean;
     spread: number;
-    labelHeight: number;
+    /** 段ごとの、次の段との間に収めるラベルの大きさ（上から下は高さ、左から右は幅） */
+    labelRooms: number[];
   };
 }): Local[] => {
   const { rows, overrides, vertical, spread } = context;
   const gapItem = MAP_LAYOUT.gapItem + spread;
-  // 上から下へ並べる段の間は、線のラベルと、その上下の離れが収まる高さにする
-  const labelRoom = vertical
-    ? context.labelHeight + MAP_LAYOUT.clearance * 2
-    : 0;
-  const gapRank = Math.max(MAP_LAYOUT.gapRank, labelRoom) + spread;
+  /** 次の段との間。線のラベルと、その前後の離れが収まる大きさにする */
+  const gapAfter = (index: number): number =>
+    Math.max(
+      MAP_LAYOUT.gapRank,
+      (context.labelRooms[index] ?? 0) + MAP_LAYOUT.clearance * 2,
+    ) + spread;
   const byId = new Map(box.children.map((child) => [child.id, child]));
   const main = (item: ViewItem): number => (vertical ? item.h : item.w);
   const cross = (item: ViewItem): number => (vertical ? item.w : item.h);
@@ -1053,7 +1108,7 @@ const placeRows = ({
       locals.push({ item, ...p });
       at += cross(item) + gapItem;
     }
-    along += depth + gapRank;
+    along += depth + gapAfter(index);
   });
   return locals;
 };
@@ -1225,8 +1280,7 @@ const layoutBox = ({
       layoutBox({ box: child, context });
     }
   }
-  const { links, overrides, placed, spread, labelHeight, measureText } =
-    context;
+  const { links, overrides, placed, spread, measureText } = context;
   const lifted = liftLinks({ box, links });
   const rows = rankRows({
     ids: box.children.map((child) => child.id),
@@ -1234,9 +1288,12 @@ const layoutBox = ({
   });
   orderRows({ rows, context: { lifted, overrides } });
   const vertical = box.direction === "TB";
+  const labelRooms = vertical
+    ? rows.map(() => context.labelHeight)
+    : labelRoomsOf({ box, rows, labeled: context.labeled });
   const locals = placeRows({
     box,
-    context: { rows, overrides, vertical, spread, labelHeight },
+    context: { rows, overrides, vertical, spread, labelRooms },
   });
   pinLocals({ locals, context: { overrides, vertical } });
   storeBox({
@@ -2096,11 +2153,19 @@ export const layoutMap = ({
     nodeFit: "height" | "width";
     /** 段の中の間と段の間に足す幅（separateWires の crowded） */
     spread?: number | undefined;
+    /** 左右に並べる箱の段の間を、線のラベルの幅に合わせて広げるか（省くと広げる） */
+    labelGap?: boolean | undefined;
     /** 名前の 1 行の幅を測る関数（ブラウザは描くフォントで測り、DOM を持たない呼び出しは estimateTextWidth） */
     measureText: MeasureText;
   };
 }): MapLayout => {
-  const { overrides, nodeFit, spread = 0, measureText } = options;
+  const {
+    overrides,
+    nodeFit,
+    spread = 0,
+    labelGap = true,
+    measureText,
+  } = options;
   const maxWidth =
     nodeFit === "width" ? MAP_LAYOUT.maxWidthWide : MAP_LAYOUT.maxWidth;
   const { root, edges } = buildView({
@@ -2131,9 +2196,26 @@ export const layoutMap = ({
       label === undefined || label === "" ? 0 : wireLabelHeight(label),
     ),
   );
+  const labeled = labelGap
+    ? edges.flatMap((edge): LabeledLink[] => {
+        const { from, to, label, merged } = edge;
+        if (merged !== undefined || label === undefined || label === "")
+          return [];
+        if (edgeById.get(edge.id)?.invisible) return [];
+        return [{ from, to, width: wireLabelWidth(label) }];
+      })
+    : [];
   layoutBox({
     box: root,
-    context: { links, overrides, placed, spread, labelHeight, measureText },
+    context: {
+      links,
+      overrides,
+      placed,
+      spread,
+      labelHeight,
+      labeled,
+      measureText,
+    },
   });
   const leaves: InnerLeaf[] = [];
   const boxes: Array<PlacedGroup> = [];

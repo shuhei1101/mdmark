@@ -106,7 +106,7 @@ const dropDuplicatedNames = (entries: HeadingEntry[]): HeadingEntry[] => {
   return duplicated;
 };
 
-/** 脚注の定義の外の全ての見出しに ID（`{#名前}` を記載した見出しは名前）を付け、`anchors` がオンなら見出しの文字の後にアンカーを追加し、見出しを `env.headings` に記録する */
+/** 脚注の定義の外の全ての見出しに ID（`{#名前}` を記載した見出しは名前）を付け、`anchors` がオンで見出しの ID を出す文書なら見出しの文字の後にアンカーを追加し、見出しを `env.headings` に記録する */
 export const assignHeadingIds = (state: StateCore): void => {
   const env = envOf(state);
   const entries = collectHeadings(state);
@@ -122,7 +122,7 @@ export const assignHeadingIds = (state: StateCore): void => {
     open.attrSet("id", id);
     open.attrSet("data-mdmark-own", env.nonce);
     env.headings.push({ level: Number(open.tag.slice(1)), id, text });
-    if (featureOn({ state, name: "anchors" })) {
+    if (env.headingIds !== false && featureOn({ state, name: "anchors" })) {
       const anchor = new state.Token("html_inline", "", 0);
       anchor.content = markOwn({
         html: `<a class="mdmark-anchor" href="#${escapeHtml(id)}" aria-label="「${escapeHtml(text)}」へのリンク"></a>`,
@@ -142,5 +142,17 @@ export const assignHeadingIds = (state: StateCore): void => {
         source: entry.open,
       },
     });
+  }
+};
+
+/** 見出しの ID を出さない文書なら、残っている全ての見出しから ID を取り除く。タブ・セクション・目次が見出しの ID を使用した後に実行する */
+export const dropHeadingIds = (state: StateCore): void => {
+  if (envOf(state).headingIds !== false) {
+    return;
+  }
+  for (const token of state.tokens) {
+    if (token.type === "heading_open") {
+      token.attrs = token.attrs?.filter(([name]) => name !== "id") ?? null;
+    }
   }
 };

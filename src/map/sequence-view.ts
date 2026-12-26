@@ -20,7 +20,9 @@ import { parseSequence, SEQ_ARROW_STYLES, type Sequence } from "./sequence.ts";
 import { sequenceRows } from "./sequence-rows.ts";
 import type { MapArgs } from "./spec.ts";
 import {
+  applyMapSpec,
   emptyMapState,
+  type MapSpec,
   type MapState,
   mapHeightRecord,
   mapStatesOr,
@@ -393,14 +395,27 @@ export const attachMapSequence = function* ({
     ...initialOrder,
     ...sequence.fragments.map((...[, at]) => String(at)),
   ]);
+  const spec: MapSpec = {
+    ...(args.focus === undefined ? {} : { focus: args.focus }),
+    collapsed: [],
+  };
+  applyMapSpec({
+    index,
+    spec,
+    ids,
+    urlState: config.map.url_state,
+    states,
+    history,
+    location,
+  });
   let state: MapState = {
     ...emptyMapState(),
     ...readMapState({
       index,
       ids,
       urlState: config.map.url_state,
-      focus: args.focus,
-      collapsed: [],
+      focus: spec.focus,
+      collapsed: spec.collapsed,
       states,
       location,
     }),
@@ -515,6 +530,7 @@ export const attachMapSequence = function* ({
     writeMapState({
       index,
       state,
+      spec,
       urlState: config.map.url_state,
       states,
       history,

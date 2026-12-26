@@ -1,6 +1,7 @@
 import { resolveConfig } from "../config.ts";
 import { render } from "../render/index.ts";
 import { renderNotice } from "../shared/notice.part.ts";
+import { keepReadingPosition } from "../shared/reading-position.interact.ts";
 import { zoomControlOf } from "../shared/zoom.interact.ts";
 import {
   type DiagramDirective,
@@ -125,27 +126,33 @@ abstract class DiagramElement<Definition> extends BaseElement {
       blocks: [json],
     });
     if (!result.ok) {
-      this.#detach?.();
-      this.#detach = undefined;
-      this.replaceChildren(
-        this.#container(
-          renderNotice({
-            name: "definition",
-            source: "data",
-            reason: `を読み込めません。${result.problems[0] ?? ""}`,
-          }),
-        ),
-      );
+      const notice = renderNotice({
+        name: "definition",
+        source: "data",
+        reason: `を読み込めません。${result.problems[0] ?? ""}`,
+      });
+      this.#replace(() => {
+        this.#detach?.();
+        this.#detach = undefined;
+        this.replaceChildren(this.#container(notice));
+      });
       return;
     }
     const { definition } = result;
     if (definition !== undefined && this.isOwnDefinition(definition)) {
-      const focusRecord = captureDiagramFocus(this);
-      this.#draw({ json, definition });
-      if (focusRecord) {
-        restoreDiagramFocus({ root: this, record: focusRecord });
-      }
+      this.#replace(() => {
+        const focusRecord = captureDiagramFocus(this);
+        this.#draw({ json, definition });
+        if (focusRecord) {
+          restoreDiagramFocus({ root: this, record: focusRecord });
+        }
+      });
     }
+  }
+
+  /** 要素の中身を、読んでいる箇所の表示位置を保って置き換える */
+  #replace(redraw: () => void): void {
+    keepReadingPosition({ element: this, timing: "sync", redraw });
   }
 
   /** 図の枠と図の部品を描いて操作を付け、前の図の枠の高さと拡大の倍率を戻す */

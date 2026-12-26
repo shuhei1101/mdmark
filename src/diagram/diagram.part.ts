@@ -139,6 +139,8 @@ export type DiagramTip = {
   value?: string;
   /** 線の詳細 */
   tip?: string | undefined;
+  /** 図に描いていないラベルを `label` に持つ線か。`tip` が無くても見出しに出す */
+  unlabeled?: boolean | undefined;
   /** ノード・グループの説明か `data-hint` の文 */
   hint?: string | undefined;
   /** 持ち主を参照する名前（線の `id`・`node:{ノードの id}`・`term:{単語}`）。省くとタイトル */
@@ -232,10 +234,15 @@ export const renderDiagramTip = (source: DiagramTip): string => {
   }
   const text = (tip.kind === "item" ? tip.value : tip.tip) ?? "";
   // 線の詳細を持たず注記だけを持つ線は、線の詳細の区分の代わりに注記の区分だけを出す
-  const section =
-    text === "" && notes !== ""
+  const unlabeled = tip.unlabeled === true;
+  const meaning =
+    unlabeled && text === ""
       ? ""
-      : `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading">${escapeHtml(tip.label)}</span><span class="mdmark-term-tip-meaning">${escapeHtml(text)}</span></span>`;
+      : `<span class="mdmark-term-tip-meaning">${escapeHtml(text)}</span>`;
+  const section =
+    text === "" && notes !== "" && !unlabeled
+      ? ""
+      : `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading">${escapeHtml(tip.label)}</span>${meaning}</span>`;
   return `<div class="mdmark-diagram-tip" id="${escapeHtml(tip.id)}" role="tooltip" data-tip-for="${owner}"${hidden}>${section}${notes}</div>`;
 };
 

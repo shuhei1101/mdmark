@@ -5,6 +5,7 @@ import { collectWarnings, render } from "../render/index.ts";
 import { isFocusLost } from "../shared/focus-target.interact.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
+import { keepReadingPosition } from "../shared/reading-position.interact.ts";
 import type { LocateMapItem } from "./flow-view.ts";
 import type { MapHooks } from "./index.ts";
 import {
@@ -12,6 +13,7 @@ import {
   type MapFocusRecord,
   restoreMapFocus,
 } from "./mdmark-map-focus.interact.ts";
+import type { MapState } from "./state.ts";
 import { mapKindOf } from "./structure.ts";
 
 /** ノードの押下のイベントの値 */
@@ -196,6 +198,10 @@ export class MdmarkMapElement extends BaseElement {
   #renders = 0;
   /** mermaid の図を描き終えるのを待つ間に保つ、フォーカスの記録 */
   #focusRecord: MapFocusRecord | undefined;
+  /** 図の状態の記録。代入と、要素を取り除いて戻した後も保つ */
+  #states = new Map<string, Partial<MapState>>();
+  /** 最後に描いた map の図の種類。通知ブロックと mermaid の図では変えない */
+  #drawnKind: ReturnType<typeof mapKindOf>;
 
   /** Mermaid */
   get source(): string | undefined {
@@ -284,19 +290,32 @@ export class MdmarkMapElement extends BaseElement {
     if (!module || !this.#isCurrentRender(renderId)) {
       return;
     }
-    this.#captureFocus();
-    this.#detach?.();
-    const root = this.#container(render({ markdown }));
-    this.replaceChildren(root);
-    let locate: LocateMapItem | undefined;
-    this.#detach = module.attachMap({
-      root,
-      config: resolveConfig({}),
-      hooks: this.#mapHooks((locateItem) => {
-        locate = locateItem;
-      }),
+    const kind = mapKindOf(this.#source);
+    if (kind !== this.#drawnKind) {
+      this.#states = new Map();
+      this.#drawnKind = kind;
+    }
+    this.#replace(() => {
+      this.#captureFocus();
+      this.#detach?.();
+      const root = this.#container(render({ markdown }));
+      this.replaceChildren(root);
+      let locate: LocateMapItem | undefined;
+      this.#detach = module.attachMap({
+        root,
+        // 中へ入ったグループを URL から読まず、書き込みもしない
+        config: resolveConfig({ config: { map: { url_state: false } } }),
+        hooks: this.#mapHooks((locateItem) => {
+          locate = locateItem;
+        }),
+      });
+      this.#restoreFocus(locate);
     });
-    this.#restoreFocus(locate);
+  }
+
+  /** 要素の中身を、読んでいる箇所の表示位置を保って置き換える */
+  #replace(redraw: () => void): void {
+    keepReadingPosition({ element: this, timing: "sync", redraw });
   }
 
   /** 描き直す直前のフォーカスの場所を記録する。前の描画を終える前で、どの要素もフォーカスを持たなければ、前の記録を保つ */
@@ -341,12 +360,7 @@ export class MdmarkMapElement extends BaseElement {
     try {
       return (await loadPartModule({ name: "map" })).module;
     } catch {
-      this.#detach?.();
-      this.#detach = undefined;
-      this.#focusRecord = undefined;
-      this.replaceChildren(
-        this.#container(renderNotice({ name: "map", source: "part" })),
-      );
+      this.#drawNotice(renderNotice({ name: "map", source: "part" }));
       return undefined;
     }
   }
@@ -355,6 +369,7 @@ export class MdmarkMapElement extends BaseElement {
   #mapHooks(onLocate: MapHooks["onLocate"]): MapHooks {
     return {
       onLocate,
+      states: this.#states,
       before: this.#options?.before,
       raw: this.#options?.raw,
       wheelZoom: this.#options?.wheelZoom,
@@ -378,26 +393,29 @@ export class MdmarkMapElement extends BaseElement {
     source: string;
     renderId: number;
   }): void {
-    this.#captureFocus();
-    this.#detach?.();
     const config = resolveConfig({});
     const root = this.#container(render({ markdown: fencedMermaid(source) }));
-    this.replaceChildren(root);
     mermaidCounter += 1;
-    const attached = attachMermaid({
-      root,
-      scope: this,
-      config,
-      mountId: mermaidCounter,
-      isCurrent: () => this.#isCurrentRender(renderId),
-      modules: new Map(),
-      placement: config.tooltips.diagramPlacement,
-    });
-    this.#detach = attached.detach;
-    void attached.ready.finally(() => {
-      if (this.#isCurrentRender(renderId)) {
-        this.#restoreFocus();
-      }
+    const mountId = mermaidCounter;
+    this.#replace(() => {
+      this.#captureFocus();
+      this.#detach?.();
+      this.replaceChildren(root);
+      const attached = attachMermaid({
+        root,
+        scope: this,
+        config,
+        mountId,
+        isCurrent: () => this.#isCurrentRender(renderId),
+        modules: new Map(),
+        placement: config.tooltips.diagramPlacement,
+      });
+      this.#detach = attached.detach;
+      void attached.ready.finally(() => {
+        if (this.#isCurrentRender(renderId)) {
+          this.#restoreFocus();
+        }
+      });
     });
   }
 
@@ -426,18 +444,23 @@ export class MdmarkMapElement extends BaseElement {
 
   /** 要素の中を、指定の誤りの通知ブロックにする */
   #showNotice(issue: MapIssue): void {
-    this.#detach?.();
-    this.#detach = undefined;
-    this.#focusRecord = undefined;
-    this.replaceChildren(
-      this.#container(
-        renderNotice({
-          name: issue.name,
-          source: "data",
-          reason: issue.reason,
-        }),
-      ),
+    this.#drawNotice(
+      renderNotice({
+        name: issue.name,
+        source: "data",
+        reason: issue.reason,
+      }),
     );
+  }
+
+  /** 要素の中を通知ブロックの HTML にし、フォーカスの記録を消す */
+  #drawNotice(html: string): void {
+    this.#replace(() => {
+      this.#detach?.();
+      this.#detach = undefined;
+      this.#focusRecord = undefined;
+      this.replaceChildren(this.#container(html));
+    });
   }
 
   /** class `mdmark` の要素に HTML を入れて返却する */
