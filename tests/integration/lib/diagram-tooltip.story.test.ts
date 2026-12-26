@@ -202,3 +202,39 @@ test("test_merged", async () => {
   ]);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
+
+// 図に描かない線のラベルを開いた状態は、見出しのラベルのみを出す（WireLabelOnly）
+test("test_wire_label_only", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-diagramtooltip--wire-label-only",
+  });
+  // 検証
+  const tip = page.locator('[role="tooltip"]');
+  await expect(tip.isVisible()).resolves.toBe(true);
+  const heading = tip.locator(".mdmark-term-tip-heading");
+  await expect(heading.count()).resolves.toBe(1);
+  await expect(tip.textContent()).resolves.toBe(await heading.textContent());
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 図に描かない線のラベルを注記のみの線で開いた状態は、見出しのラベルの後ろに注記を並べる（WireLabelWithAnnotation）
+test("test_wire_label_with_annotation", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-diagramtooltip--wire-label-with-annotation",
+  });
+  // 検証
+  const tip = page.locator('[role="tooltip"]');
+  await expect(tip.isVisible()).resolves.toBe(true);
+  const headings = await tip
+    .locator(".mdmark-term-tip-heading")
+    .allTextContents();
+  expect(headings).toHaveLength(2);
+  expect(headings[0]).not.toContain("注記");
+  expect(headings[1]).toBe("注記 1");
+  await expect(tip.innerText()).resolves.toContain(
+    "条件を満たさないときは次の工程へ進む。",
+  );
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});

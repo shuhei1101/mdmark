@@ -46,3 +46,15 @@ export const Level1: Story = {
   parameters: { server: { id: "section" } },
   args: { level: 1, id: "はじめに", title: "はじめに" },
 };
+
+export const WithoutHeadingId: Story = {
+  name: "WithoutHeadingId",
+  parameters: { server: { id: "section" } },
+  args: {
+    level: 2,
+    id: "概要",
+    title: "概要",
+    headingIds: false,
+    bodyId: "mdmark-section-1",
+  },
+};

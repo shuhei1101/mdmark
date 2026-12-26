@@ -61,6 +61,7 @@ functions:
       1. 1 行目の図の種類を `kind` にし、行ごとに、`title {文}`・境界の関数（`Enterprise_Boundary`・`System_Boundary`・`Container_Boundary`・`Boundary`）と配置先のノードの関数（`Deployment_Node`・`Node`・`Node_L`・`Node_R`）と `{`・要素の関数（`Person`・`System`・`SystemDb`・`SystemQueue`・`Container`・`ContainerDb`・`ContainerQueue`・`Component`・`ComponentDb`・`ComponentQueue` とその `_Ext`）・関係の関数（`Rel`・`BiRel`・`RelIndex`・`Rel_U`・`Rel_D`・`Rel_L`・`Rel_R` と長い名前）・`}`・`%%`・空の行に分けて読み取る
       2. 関数の引数は `"…"` と識別子をカンマで分けて読み取り、要素は別名・名前・（コンテナ・コンポーネントは技術・）説明、配置先のノードは別名・名前・種類、関係は元・先・ラベル・技術の順にする。`RelIndex` は第 1 引数を捨てて残りを関係と同じに読み取る。`C4Dynamic` の関係に記載順の `index` を振る
          - 読み取れない行・閉じの無い境界と配置先のノード・その図の種類で使用しない関数は `map_invalid` の項目にしてスキップする
+         - 同じ別名の要素を 2 回以上記載した場合は 1 つにまとめ、初めの並びの位置のまま、場所（境界か外）と内容を最後の記載にする
       3. 要素の名前・説明、境界と配置先のノードの名前・種類、要素の技術は `toMultilineLabel`、関係のラベルと技術は `toWireLabel` で改行にし、`title` は `toSingleLineLabel` で空白にする
     unit_tests:
       - name: test_parse_c4_context
@@ -105,6 +106,12 @@ functions:
         condition: '`title 図の一<br>図の二`・`System_Boundary(b, "境界の一<br>境界の二") {`・`Container(a, "名前の一<br>名前の二", "技術の一<br>技術の二", "説明の一<br>説明の二")`・`Rel(a, c, "関係の一<br>関係の二", "技術の一<br>技術の二")` を持つ `C4Container`'
         mock: なし
         expected: '`title` が `図の一 図の二`、ほかの文字が 2 行で、`problems` が空'
+      - name: test_parse_c4_when_element_repeated
+        case: 正常
+        summary: 同じ別名の要素を 1 つにまとめ、最後の記載の場所と内容にする
+        condition: (a) 外の `System(a, "外")`、境界 `b1` の中の `System(a, "一")`、境界 `b2` の中の `System_Ext(a, "二", "説明")`、(b) 境界の中の `System(c, "中")` の後に、外の `System(c, "外")`
+        mock: なし
+        expected: '`a` が 1 つで `parent` が `b2`・`external` が `true`・名前が `二`。`c` が 1 つで `parent` が無く名前が `外`'
     callees:
       - MOD-1037-1#functions[toMultilineLabel]
       - MOD-1037-1#functions[toWireLabel]

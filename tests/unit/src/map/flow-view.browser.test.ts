@@ -1531,3 +1531,150 @@ test("test_attach_map_flow_when_located", async () => {
   ]);
   expect(entered).toEqual([{ kind: "outside" }, { kind: "shown" }, unknown]);
 });
+
+/** 記録を共有して、同じ番号の図を付け直す */
+const createReattach = async () => {
+  const { attachMapFlow } = await loadFlowView();
+  const { parseMapArgs } = await loadSpec();
+  const { resolveConfig } = await loadConfig();
+  const kept = new Map<string, Partial<MapState>>();
+  let before: { destroy: () => void } | undefined;
+  return ({ focus, data }: { focus: string; data: string }) => {
+    before?.destroy();
+    const root = createRootFromHtml(
+      renderDoc({ markdown: mapRange({ mermaid: FLOW, data }) }).html,
+    );
+    before = runSteps(
+      attachMapFlow({
+        range: root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement,
+        config: resolveConfig({ config: { map: CONFIG } }),
+        options: {
+          args: parseMapArgs(JSON.stringify({ focus })).args,
+          states: kept,
+        },
+      }),
+    );
+    handles.push(before);
+    const press = (selector: string) =>
+      root.querySelector<HTMLButtonElement>(selector)?.click();
+    return {
+      root,
+      leave: () => {
+        for (let count = 0; count < 5; count += 1) press('[data-tool="back"]');
+      },
+      open: (title: string) => press(`button[aria-label="${title}を開く"]`),
+      closed: () =>
+        [...root.querySelectorAll<HTMLElement>(".map-closed-group")].map(
+          (group) => group.dataset["group"],
+        ),
+      outside: () =>
+        root.querySelector<HTMLButtonElement>('[data-tool="back"]')
+          ?.disabled === true,
+    };
+  };
+};
+
+/** 閉じて始めるグループを持つ補足 */
+const collapsedData = (ids: string[]): string =>
+  JSON.stringify({
+    version: 1,
+    layout: Object.fromEntries(ids.map((id) => [id, { collapsed: true }])),
+  });
+
+// 付け直した時に、変わった指定のみを適用する（正常系）
+test("test_attach_map_flow_when_spec_changed", async () => {
+  // 準備（外へ戻って store を開く）
+  const attach = await createReattach();
+  const first = attach({ focus: "read", data: collapsedData(["store"]) });
+  expect(first.outside()).toBe(false);
+  first.leave();
+  first.open("データ");
+  expect([first.outside(), first.closed()]).toEqual([true, []]);
+  // 実行・検証（同じ範囲）
+  const same = attach({ focus: "read", data: collapsedData(["store"]) });
+  expect([same.outside(), same.closed()]).toEqual([true, []]);
+  // 実行・検証（閉じる指定が増えた範囲）
+  const folded = attach({
+    focus: "read",
+    data: collapsedData(["store", "place"]),
+  });
+  expect([folded.outside(), folded.closed()]).toEqual([true, ["place"]]);
+  // 実行・検証（focus が変わった範囲）
+  const entered = attach({
+    focus: "lib",
+    data: collapsedData(["store", "place"]),
+  });
+  expect(entered.outside()).toBe(false);
+  expect(location.search).toBe("?map-1=lib");
+});
+
+/** 描いたラベルとノードの矩形が、1px を超えて重なる組 */
+const overlappedLabels = (root: HTMLElement): string[] => {
+  const nodes = [
+    ...root.querySelectorAll<HTMLElement>(".mdmark-diagram-node[data-node]"),
+  ];
+  return [
+    ...root.querySelectorAll<HTMLElement>(".mdmark-diagram-label"),
+  ].flatMap((label) => {
+    const a = label.getBoundingClientRect();
+    return nodes.flatMap((node) => {
+      const b = node.getBoundingClientRect();
+      const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      return width > 1 && height > 1
+        ? [
+            `${String(label.dataset["wire"])} と ${String(node.dataset["node"])}`,
+          ]
+        : [];
+    });
+  });
+};
+
+// 動かした後もラベルをノードに重ねない（正常系）
+test("test_attach_map_flow_when_label_moved", async () => {
+  // 準備
+  addStyles();
+  const root = await setUp({
+    mermaid: [
+      "flowchart TB",
+      "  a[送信元] -->|検査した補足を渡す| b[送信先]",
+      "  c[動かすノード]",
+      "",
+    ].join("\n"),
+  });
+  const labelOf = () =>
+    root.querySelector<HTMLElement>(".mdmark-diagram-label");
+  const nodeOf = (id: string) =>
+    root.querySelector<HTMLElement>(
+      `[data-node="${id}"] .mdmark-diagram-node-hit`,
+    ) as HTMLElement;
+  expect(labelOf()).not.toBeNull();
+  // 実行（線の途中の横へ、ノードを近づける）
+  for (let count = 0; count < 20; count += 1) {
+    const label = labelOf()?.getBoundingClientRect();
+    const node = nodeOf("c").getBoundingClientRect();
+    if (!label) break;
+    const key =
+      node.top + node.height / 2 < label.top + label.height / 2 - 12
+        ? "ArrowDown"
+        : "ArrowLeft";
+    nodeOf("c").dispatchEvent(
+      new KeyboardEvent("keydown", { key, altKey: true, bubbles: true }),
+    );
+    // 検証
+    expect(overlappedLabels(root)).toEqual([]);
+  }
+  // 実行（線の区間を動かす）
+  const segment = root.querySelector<SVGElement>(
+    '.map-wire-hit[data-wire="a->b"] .map-wire-hit-segment',
+  ) as SVGElement;
+  segment.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "ArrowRight",
+      altKey: true,
+      bubbles: true,
+    }),
+  );
+  // 検証
+  expect(overlappedLabels(root)).toEqual([]);
+});

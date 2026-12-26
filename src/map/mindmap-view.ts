@@ -24,7 +24,9 @@ import { type Mindmap, mindmapItemOf, parseMindmap } from "./mindmap.ts";
 import { layoutMindmap, type MindmapLayout } from "./mindmap-layout.ts";
 import type { MapArgs, MapMindmapArrange } from "./spec.ts";
 import {
+  applyMapSpec,
   emptyMapState,
+  type MapSpec,
   type MapState,
   mapHeightRecord,
   mapStatesOr,
@@ -350,22 +352,39 @@ export const attachMapMindmap = function* ({
     hints: config.features["hints"] === true,
     arrange: args.arrange ?? markDefaults("map").arrange,
   };
-  // クエリの map-n と記録の entered は使用しない
-  const read = readMapState({
-    index,
-    ids: new Set(mindmap.items.map((item) => item.stateKey)),
-    urlState: false,
-    focus: undefined,
-    collapsed: layout.collapsed,
-    states,
-    location,
-  });
   const focusKey =
     args.focus === undefined
       ? undefined
       : stateKeyOf({ mindmap, key: args.focus });
+  const spec: MapSpec = {
+    focus: focusKey,
+    collapsed: layout.collapsed,
+  };
+  const ids = new Set(mindmap.items.map((item) => item.stateKey));
+  const { focusChanged } = applyMapSpec({
+    index,
+    spec,
+    ids,
+    urlState: false,
+    states,
+    history,
+    location,
+  });
+  // クエリの map-n と記録の entered は使用しない
+  const read = readMapState({
+    index,
+    ids,
+    urlState: false,
+    focus: undefined,
+    collapsed: spec.collapsed,
+    states,
+    location,
+  });
+  // focus の祖先を開くのは、focus が前の描画から変わったときだけにし、読者が閉じた状態を保つ
   const opened = new Set(
-    focusKey === undefined ? [] : ancestorKeysOf({ mindmap, key: focusKey }),
+    focusKey === undefined || !focusChanged
+      ? []
+      : ancestorKeysOf({ mindmap, key: focusKey }),
   );
   let state: MapState = {
     ...emptyMapState(),
@@ -378,6 +397,7 @@ export const attachMapMindmap = function* ({
     writeMapState({
       index,
       state: { ...state, entered: undefined },
+      spec,
       urlState: false,
       states,
       history,

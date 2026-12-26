@@ -11,10 +11,12 @@ import {
   type Box,
   createBrowserHolder,
   expectCountBelowTitle,
+  expectLabelInTooltip,
   overlaps,
   pageOverflows,
   targetSizeViolations,
   textContrastsOf,
+  wireLabelOverlaps,
 } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -632,4 +634,26 @@ test("test_packet_direction", async () => {
     { wire: "r1", from: "顧客", to: "注文" },
     { wire: "r2", from: "注文", to: "明細" },
   ]);
+});
+
+// 関連の長いラベルを、テーブル・多重度・ほかのラベルに重ねずに描く（WireLabelsClear）
+test("test_wire_labels_clear", async () => {
+  // 準備・実行
+  const page = await openEr({ id: "wire-labels-clear" });
+  // 検証
+  await expect(wireLabelOverlaps({ page })).resolves.toEqual({
+    count: 4,
+    hits: [],
+  });
+});
+
+// 置き場所が無い関連のラベルを描かず、ツールチップに出す（WireLabelInTooltip）
+test("test_wire_label_in_tooltip", async () => {
+  // 準備・実行
+  const page = await openEr({ id: "wire-label-in-tooltip" });
+  // 検証
+  await expectLabelInTooltip({
+    page,
+    label: "一人の顧客が期間を決めず何度も注文を行う",
+  });
 });

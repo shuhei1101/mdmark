@@ -62,6 +62,12 @@ data_models:
       - name: packetStyle
         type: PacketStyle | undefined
         description: '設定の `map.packets`（`{ fill, palette }`。無いときは `{ fill: "tinted", palette: "accent" }`）'
+      - name: reserved
+        type: Rect[] | undefined
+        description: 線のラベルを重ねない矩形のうち、図の種類が先に配置したもの（状態遷移図の、同じ状態への遷移のラベル）
+      - name: drawnLabels
+        type: ReadonlySet<string> | undefined
+        description: 図の種類の部品がラベルを描いた線の ID（ER 図）。指定した場合、`renderMapFlow` はどのラベルも描かず、ラベルを持つ線のうちこの中に無い線のみ、ツールチップにラベルを出す。この中にある線は、説明か注記を持てば、`renderMapFlow` がラベルを描かない線として押せる帯をツールチップの持ち主にする（ラベルが `aria-hidden` の SVG の文字で、持ち主になれないため）
   - name: MapSequenceArgs
     title: mapのシーケンス図の引数
     container: src/map/map.part.ts
@@ -332,6 +338,7 @@ functions:
       ノードと線を押す場所はフォーカスできるボタンにする。
 
       説明（`notes` の `tip`）とラベルを持つ線は、描いたラベル（`span.mdmark-diagram-label.has-tip`）だけをツールチップの持ち主にし、線の押せる帯（`g.map-wire-hit`）には `data-tip-owner` を付けない。ラベルを持たない線と、ラベルの置き場所が無くラベルを描かない線と、注記だけを持つ線は、押せる帯を持ち主にする。
+      ラベルは `placeWireLabels` が決めた位置に描く。ラベルの置き場所が無い線のツールチップは、`label` をラベル、`unlabeled` を `true` にし、`hints` が `false` でも作る（説明と注記は指定しない）。
       リンク先を持たず形状が開始・終了・分岐でないノードは、ノードの `div` に `tabindex`・`role` を付けず、ノードの `div` の先頭にノードの全体を覆う `span.mdmark-diagram-node-hit` を入れる。
 
       | `span.mdmark-diagram-node-hit` の属性 | 値 |
@@ -390,6 +397,7 @@ functions:
       - MOD-472-370#functions[renderPackets]
       - MOD-472-141#functions[wireLabelHeight]
       - MOD-1037-1#functions[toSingleLineLabel]
+      - '#functions[placeWireLabels]'
     args:
       - name: args
         type: MapFlowArgs
@@ -573,6 +581,18 @@ functions:
         condition: 外から中へ入る縦の線の中央が、2 行のタイトルの行に重なる配置と、1 行のタイトルの行に重なる配置
         mock: なし
         expected: 2 行の場合はラベルの矩形がタイトルの行に重ならず線の上にある。1 行の場合は今の位置
+      - name: test_render_map_flow_when_label_unplaced
+        case: 正常
+        summary: 置き場所が無いラベルを描かず、線の押せる帯のツールチップに出す
+        condition: '16px の間隔で並ぶ 2 つのノードの間に日本語 20 文字のラベルの線を持つ配置で、線が (a) 説明を持つ、(b) 注記のみを持つ、(c) どちらも持たない。(a) は `hints: false` でも描く'
+        mock: なし
+        expected: 'どれも `span.mdmark-diagram-label` が無く、押せる帯が `data-tip-owner` を持つ。ツールチップの見出しがラベルで、(a) は本文が説明、(b) は注記の区分がある、(c) は見出しのみ。`hints: false` の (a) は見出しのみ'
+      - name: test_render_map_flow_when_labels_clear
+        case: 正常
+        summary: ラベルをノードとほかのラベルに重ねない
+        condition: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `LR` と `TB` の `flowchart` を配置する
+        mock: なし
+        expected: ラベルを持つ線の数だけ `span.mdmark-diagram-label` があり、`wireLabelWidth` と `wireLabelHeight` の矩形が、どのノードともほかのラベルとも重ならない
   - name: renderMapSequence
     title: mapのシーケンス図のHTML
     kind: 関数
@@ -658,7 +678,7 @@ functions:
     role: 処理
     summary: 部品設計『mapのER図』。テーブルのノードに列の行と関連の多重度・ラベルを重ねて描く
     description: |-
-      `renderMapFlow` のテーブルのノードに `renderMapEr` の列の行と開閉のボタンを入れ、`renderMapErMarks` の多重度とラベル、`renderMapErFanouts` の行が増える関連のマーカーを重ねる。`heads` の値を、`nodeParts` の `nameRow` と `renderMapEr` の `head` に指定する。
+      `renderMapFlow` のテーブルのノードに `renderMapEr` の列の行と開閉のボタンを入れ、`renderMapErMarks` の多重度とラベル、`renderMapErFanouts` の行が増える関連のマーカーを重ねる。`placeErMarks` が配置したラベルの関連の ID を、`renderMapFlow` の `drawnLabels` に指定する。`heads` の値を、`nodeParts` の `nameRow` と `renderMapEr` の `head` に指定する。
       関連の線は設定の線の種類によらず矢じりを持たず（`..` は破線）、テーブルを 1 つ選んだときはその関連と相手のテーブルを `keep` で残す
     scope: public
     args:
@@ -694,6 +714,20 @@ functions:
         condition: 「注文」のノードの `label` が `注文の一\n注文の二`（`\n` は改行の文字）・`heads` が 54・`terms` に `注文`。「顧客」は改行を持たない
         mock: なし
         expected: 「注文」のノードが class `map-multiline-name` と `--map-name-row:54px` を持ち、「顧客」のノードは class を持たない
+      - name: test_render_map_er_diagram_when_labels_clear
+        case: 正常
+        summary: 関連のラベルをテーブル・多重度・ほかのラベルに重ねず、置き場所が無ければツールチップに出す
+        condition: (a) `direction LR` で日本語 10〜20 文字のラベルの関連を持つ `erDiagram`、(b) 16px の間隔で並ぶ 2 つのテーブルの間に日本語 20 文字のラベルの関連を持つ配置
+        mock: なし
+        expected: (a) は関連の数だけ `map-er-label` があり、どの矩形とも重ならない。(b) は `map-er-label` が無く、押せる帯のツールチップの見出しがラベル
+      - name: test_render_map_er_diagram_when_labeled_relation_has_note
+        case: 正常
+        summary: ラベルを描いた関連の説明と注記を、押せる帯のツールチップに出す
+        condition: 'ラベルの置き場所がある関連が、(a) 説明、(b) 注記のみ、(c) 説明と注記を持つ。(a) は `hints: false` でも描く'
+        mock: なし
+        expected: 'どれも `map-er-label` があり、押せる帯が `data-tip-owner` を持つ。ツールチップに (a) は説明、(b) は注記、(c) は両方が出る。`hints: false` ではツールチップが無い'
+    callees:
+      - '#functions[placeErMarks]'
   - name: rewireMapEr
     title: ER図の関連の端の付け替え
     kind: 関数
@@ -739,7 +773,7 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: 関連の両端の多重度と、両端を除いた最も長い区間の中ほどのラベルの `svg.map-er-marks`。文字は `data-wire-mark` に関連の ID を持ち、先に配置した多重度と重なる多重度はノードから離れる向きへ、先に配置したラベルと重なるラベルは 1 行分ずつ下へずらす
+    summary: 関連の両端の多重度と、ラベルの `svg.map-er-marks`。文字は `data-wire-mark` に関連の ID を持ち、先に配置した多重度と重なる多重度はノードから離れる向きへ、ラベルは `placeErMarks` が決めた位置に描く。置き場所が無いラベルは描かない
     scope: public
     args:
       - name: args
@@ -749,7 +783,7 @@ functions:
     returns:
       type: string
       description: SVG の HTML
-    description: ラベルは `svgTextLines` で 1 行ずつ並べる。重なりの判定の矩形は、幅を最も長い行の文字数 × `MAP_ER.labelChar`、高さを行の数 × `MAP_ER.labelLine` にする。横の区間のラベルは最後の行を今の位置に合わせて上へ伸ばし、縦の区間のラベルは行の並びの中央を今の位置に合わせる
+    description: ラベルは `svgTextLines` で 1 行ずつ並べる。重なりの判定の矩形は、幅を最も長い行の文字数 × `MAP_ER.labelChar`、高さを行の数 × `MAP_ER.labelLine` にする。横の区間のラベルは最後の行を線の 8px 上に合わせて上へ伸ばし、縦の区間のラベルは行の並びの中央を今の位置に合わせる
     callees:
       - '#functions[svgTextLines]'
     unit_tests:
@@ -791,7 +825,7 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: 部品設計『mapの状態遷移図』。`shapes` を指定した `renderMapFlow` に、`renderMapStateLoops` の同じ状態への遷移を重ねる
+    summary: 部品設計『mapの状態遷移図』。`shapes` を指定した `renderMapFlow` に、`renderMapStateLoops` の同じ状態への遷移を重ねる。同じ状態への遷移のラベルの矩形を、`renderMapFlow` の `reserved` に指定する。`notes`・`annotations`・`hints` を `renderMapStateLoops` にも指定する
     scope: public
     args:
       - name: args
@@ -808,22 +842,28 @@ functions:
         condition: モックの `STATE` を `statePartInputs` の上書きで配置する
         mock: なし
         expected: '`start_root` が `data-shape="start"` と `aria-label="開始"` を持ち `tabindex` を持たず、`data-shape="choice"` のノードがあり、ノートのノードの種類の行が「ノート」で、同じ状態への遷移の `g` が `loops` の数だけある'
+      - name: test_render_map_state_diagram_when_loop_label
+        case: 正常
+        summary: 同じ状態への遷移のラベルを先に配置し、ほかのラベルを重ねない
+        condition: '(a) 同じ状態への遷移のラベルのすぐ上を通る線がラベルを持つ、(b) 入れ子の状態の 2 行のタイトルのすぐ下の状態が、同じ状態への遷移のラベルを持つ、(c) 左右のどちらにも置き場所が無い。(c) は、遷移が説明と注記を持たない・説明と注記を持つ・説明と注記を持ち `hints: false` の 3 通り'
+        mock: なし
+        expected: (a) は 2 つのラベルが重ならない。(b) はラベルがタイトルの行と重ならない。(c) は `map-state-loop-label` が無く、押せる帯が `aria-describedby` でラベルのツールチップを指す。説明と注記を持つ場合は本文が説明で注記の区分があり、ほかの 2 通りは見出しのみ
   - name: renderMapStateLoops
     title: 同じ状態への遷移の層のHTML
     kind: 関数
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: 同じ状態への遷移ごとの `renderMapState` を並べた `svg.map-state-loops`
+    summary: 同じ状態への遷移ごとの `renderMapState` を並べた `svg.map-state-loops` と、置き場所が無いラベルのツールチップ。ラベルは、線の上の区間のすぐ上の位置から、ノード・2 行以上のタイトルの行・先に配置した同じ状態への遷移のラベルに重ならない最も近い位置へ、上の区間に沿って左右にずらす。上の区間と左右に重なる範囲に置き場所が無ければ、ラベルを描かず、`renderMapFlow` の置き場所が無いラベルと同じ規則のツールチップ（見出しがラベル、本文が説明、その後ろに注記。`hints` が `false` なら見出しのみ）を作る
     scope: public
     args:
       - name: args
-        type: '{ layout: MapLayout; loops: MapStateLoop[]; active: ReadonlySet<string>; dim: ReadonlySet<string> }'
+        type: '{ layout: MapLayout; loops: MapStateLoop[]; active: ReadonlySet<string>; dim: ReadonlySet<string>; id: string; notes?: MapFlowArgs["notes"]; annotations?: MapFlowArgs["annotations"]; hints?: boolean }'
         required: true
-        description: 配置の結果・同じ状態への遷移・再生で今の遷移・薄くする遷移
+        description: 配置の結果・同じ状態への遷移・再生で今の遷移・薄くする遷移・ツールチップの id の頭・線の ID（`t{番号}`）ごとの説明と注記・ヒントを出すか（省くと `true`）
     returns:
-      type: string
-      description: SVG の HTML
+      type: 'MapPart & { labels: Rect[] }'
+      description: SVG の HTML と、ツールチップの HTML と、配置したラベルの矩形
   - name: renderMapEr
     title: mapのER図の列の行のHTML
     kind: 関数
@@ -884,7 +924,7 @@ functions:
     scope: public
     args:
       - name: loop
-        type: '{ wire: string; x: number; y: number; width: number; label: string | undefined; active: boolean; dim: boolean }'
+        type: '{ wire: string; x: number; y: number; width: number; label: string | undefined; labelAt: [number, number] | undefined; tipId: string | undefined; active: boolean; dim: boolean }'
         required: true
         description: 遷移の ID と、状態のノードの位置と幅、ラベル、強調するか・薄くするか
     returns:
@@ -1513,6 +1553,143 @@ functions:
         condition: 1 行と 2 行のラベルの同じ状態への遷移
         mock: なし
         expected: 1 行は `tspan` を持たず、2 行は `tspan` が 2 つで最後の行の位置が 1 行のラベルと同じ。`aria-label` の改行の位置が空白
+  - name: placeWireLabels
+    title: 線のラベルの置き場所を決める
+    kind: 関数
+    container: src/map/map.part.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: 線を記載した順に、ノード・先に配置したラベル・2 行以上のタイトルの行に重ならない置き場所を決める
+    args:
+      - name: args
+        type: '{ layout: MapLayout; reserved?: Rect[] }'
+        required: true
+        description: 配置の結果（読者が動かした線の区間を適用したもの）と、先に配置した矩形
+    returns:
+      type: 'Map<string, { at: [number, number]; beside: boolean; rect: Rect }>'
+      description: 線の ID から、ラベルの中心・線の横に離すか・ラベルの矩形。置き場所が無い線と、ラベルを持たない線（閉じたグループへまとめた線を含む）は入れない
+    process: |-
+      1. 重ねない矩形を、ノード（閉じたグループと薄く残したノードを含む）・開いたグループの 2 行以上のタイトルの行・`reserved` から作る
+      2. ラベルを持つ線ごとに、区間を長い順に参照し、区間の中ほどに最も近い、重ならない位置を探す。ラベルが区間より長い場合は、横の区間は線の上、縦の区間は線の右に離す。まっすぐ続く区間は 1 つにつないでから参照する。区間の中ほどのラベルが図の端を越える場合は、区間に沿って図の中へずらした位置を参照する。図の中に収まる位置が全ての区間に無い場合のみ、線から離した位置を、横の区間は上・下、縦の区間は右・左の順に探し、図の中に収まる位置を使用する。それも無い場合のみ、図の外へはみ出す位置を初めと同じ順に探す
+      3. 見つかった位置の矩形を重ねない矩形に加え、次の線へ進む
+    callees:
+      - MOD-472-141#functions[wireLabelWidth]
+      - MOD-472-141#functions[wireLabelHeight]
+    unit_tests:
+      - name: test_place_wire_labels
+        case: 正常
+        summary: 最も長い区間が塞がっていれば、次に長い区間へ配置する
+        condition: 3 つの区間を持つ線で、最も長い区間のどの位置でもノードに重なるラベル
+        mock: なし
+        expected: 2 番目に長い区間の、中ほどに最も近い重ならない位置
+      - name: test_place_wire_labels_when_same_segment
+        case: 正常
+        summary: 先の線のラベルを動かさず、後の線のラベルをずらす
+        condition: 往復する 2 本の線が 16px の間隔で並び、どちらも日本語 10 文字のラベルを持つ。片方だけがラベルを持つ場合とも比べる
+        mock: なし
+        expected: 先の線のラベルの位置が、片方だけの場合と同じ。2 つの矩形が重ならない
+      - name: test_place_wire_labels_when_unplaced
+        case: 正常
+        summary: 置き場所が無い線を入れない
+        condition: 16px の間隔で並ぶ 2 つのノードの間の、日本語 20 文字のラベルの線
+        mock: なし
+        expected: 返却した `Map` にその線の ID が無い
+      - name: test_place_wire_labels_when_opposite_side
+        case: 正常
+        summary: 線の上に配置できない往復の線のラベルを、線の反対側に配置する
+        condition: 16px の間隔で往復する 2 本の線が、線とほぼ同じ長さのラベルを持つ。図の高さが、2 本目の線の下にラベルが収まる場合と収まらない場合
+        mock: なし
+        expected: 収まる場合は、1 本目は線の上に重なり、2 本目は線の 6px 下に離れる。収まらない場合は、2 本目が無い
+      - name: test_place_wire_labels_when_outside_layout
+        case: 正常
+        summary: 図の外へはみ出す側より、図の中に収まる反対側を先に使用する
+        condition: 図の右端の近くの縦の線が、線より長いラベルを持つ。線の左が空いている場合と、ノードで塞がっている場合
+        mock: なし
+        expected: 空いている場合は線の左、塞がっている場合は線の右に 6px 離れる
+      - name: test_place_wire_labels_when_slid_inside_layout
+        case: 正常
+        summary: 図の端を越えるラベルを、反対側へ移さずに、区間に沿って図の中へずらす
+        condition: 図の左端の近くの横の線が、線より長いラベルを持つ
+        mock: なし
+        expected: ラベルの左端が図の左端に接し、線の上にある
+    refs:
+      - to: IF-472-35
+        item: constraints[map の線のラベルの置き場所]
+        type: requires
+        when: 関数 `placeWireLabels` を変える際に、インターフェース定義『文書を描く』の制約「map の線のラベルの置き場所」を守っているかを確認する。
+  - name: placeErMarks
+    title: ER図の多重度とラベルの置き場所を決める
+    kind: 関数
+    container: src/map/map.part.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: internal
+    summary: 全ての関連の多重度を配置した後に、関連のラベルを、テーブル・多重度・先に配置したラベル・2 行以上のタイトルの行に重ならない位置に配置する。`renderMapErMarks`・`renderMapErFanouts`・`renderMapErDiagram` が同じ結果を使用する
+    args:
+      - name: args
+        type: '{ layout: MapLayout; relations: MapErRelation[] }'
+        required: true
+        description: 配置の結果と関連
+    returns:
+      type: ErMark[]
+      description: 多重度とラベルの文字と位置。置き場所が無いラベルは含まない
+    process: |-
+      1. 多重度を今の決まり（先の多重度と重なればノードから離れる向きへずらす）で、全ての関連の分を配置する
+      2. ラベルを持つ関連ごとに、両端の区間を除いた区間を長い順に、次に両端の区間を長い順に参照し、区間の中ほどに最も近い重ならない位置に配置する。縦の区間は線の右、横の区間は線の上に離す。区間の中ほどのラベルが図の端を越える場合は、区間に沿って図の中へずらした位置を参照する。図の中に収まる位置がどの区間にも無ければ、図の中に収まる範囲で、反対側（縦の区間は左、横の区間は下）を同じ順に参照する。それも無い場合のみ、図の外へはみ出す位置を参照する
+    unit_tests:
+      - name: test_place_er_marks_when_end_segment
+        case: 正常
+        summary: 両端の区間は、中の区間に置き場所が無い場合のみ使用する
+        condition: 両端の区間が中の区間より長い関連で、(a) 中の区間が空いている、(b) 中の区間がテーブルで塞がっている
+        mock: なし
+        expected: (a) は中の区間、(b) は端の区間にラベルがあり、どちらも多重度の文字と重ならない
+      - name: test_place_er_marks_when_outside_layout
+        case: 正常
+        summary: 図の外へはみ出す右より、図の中に収まる左を先に使用する
+        condition: 中の区間が、図の右端の近くの縦の線である関連がラベルを持つ
+        mock: なし
+        expected: ラベルが線の左に 8px 離れ、上下が区間の中に収まる
+    refs:
+      - to: IF-472-35
+        item: constraints[map の線のラベルの置き場所]
+        type: requires
+        when: 関数 `placeErMarks` を変える際に、インターフェース定義『文書を描く』の制約「map の線のラベルの置き場所」を守っているかを確認する。
+  - name: renderMapC4PlayingLabel
+    title: 再生している関係のラベルのHTML
+    kind: 関数
+    container: src/map/map.part.ts
+    usecase: 図を巡回する
+    role: 処理
+    scope: public
+    summary: ラベルを描いていない線を再生している間に、線の中ほどへ出すラベルの HTML と、そのラベルに重なるため隠すラベルの線の ID を返却する。`attachMapC4` と、ストーリーを描く `storybook-render.ts` の `map-c4` が使用する
+    args:
+      - name: args
+        type: '{ layout: MapLayout; wire: string; label: string }'
+        required: true
+        description: 配置の結果（読者が動かした線の区間を適用したもの）・描いた線の ID（閉じた境界へまとめた線を含む）・関係のラベル
+    returns:
+      type: '{ html: string; hidden: string[] } | undefined'
+      description: '`span.mdmark-diagram-label.map-c4-playing-label[data-wire]` の HTML と、隠すラベルの線の ID。線が無いか、`placeWireLabels` が置き場所を決めた線では `undefined`'
+    process: |-
+      1. 線の点の並びを、長さの半分の位置までたどった点をラベルの中心にする
+      2. `wireLabelWidth`・`wireLabelHeight` の矩形と、`placeWireLabels` のほかの線の矩形が重なる線の ID を `hidden` にする
+    callees:
+      - '#functions[placeWireLabels]'
+      - MOD-472-141#functions[wireLabelWidth]
+      - MOD-472-141#functions[wireLabelHeight]
+    unit_tests:
+      - name: test_render_map_c4_playing_label
+        case: 正常
+        summary: 描いていないラベルを線の中ほどに出し、重なるラベルを隠す対象にする
+        condition: (a) 閉じた境界へまとめた線、(b) 置き場所が無いラベルの線と、その中ほどに重なるラベルを持つ別の線、(c) ラベルを描いた線
+        mock: なし
+        expected: (a) と (b) は中心が線の長さの半分の位置で、(b) の `hidden` が別の線の ID の 1 つ。(c) は `undefined`
+    refs:
+      - to: CMP-596-3
+        item: args[focus]
+        type: requires
+        when: 関数 `renderMapC4PlayingLabel` を変える際に、部品設計『mapのC4図』の引数 `focus` の、再生中のラベルの扱いを満たすかを確認する。
 lead: 'map の構成図・シーケンス図・案内のバーの HTML を受け持ち、map の部品が返却する HTML を変えるときに参照する。'
 tags:
   - name: topic:map
@@ -1523,10 +1700,15 @@ tags:
   - name: action:描画
   - name: topic:マインドマップ
   - name: topic:ボタン
+  - name: topic:線
+  - name: topic:ラベル
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `placeWireLabels` | ラベル・置き場所・重なり・place・overlap・avoid | このファイルの `labelPlaceOn`・`besideLabelAt`・`slideLabel`（1 本の線のラベルの位置）・`classLabelPlace`（クラス図） | 別途新規作成する。1 本ごとの位置を決める既存の関数を使用し、線の順に全てのラベルの重なりを避ける処理を追加する。`classLabelPlace` は空けた場所に配置する別の規則のため、まとめない |
+    | `placeErMarks` | 多重度・ラベル・place・marks | このファイルの内部の関数 `placeErMarks`・`placeLabel` | 既存を広げる。重ねない対象にテーブルとタイトルの行を加え、全ての多重度の後にラベルを配置する |
+    | `renderMapC4PlayingLabel` | 再生・ラベル・中ほど・playing・middle | `c4-view.ts` の `showPlayingLabel`・`unlabeledWireOf`・`clearPlayingLabel`（画面の要素の位置から求める） | 既存の計算をこのファイルへ移し、HTML を返却する関数にする。ストーリーのサーバーに DOM が無いため。`clearPlayingLabel` は `c4-view.ts` に残す |
     | `button.map-mindmap-toggle`（項目の中の開閉のボタン） | 開閉・toggle・disclosure・chevron | 構成図のグループの `button.map-disclosure`・ER 図の `map-er-toggle`・クラス図の `map-class-toggle` | 既存を使用する。アイコンは `map-disclosure` と同じ `iconSvg(expanded ? "chevron-down" : "chevron-right")` を呼ぶ。ボタンの要素は、項目の枠線の内側に配置して枝の色を引き継ぐため、`data-mindmap-toggle` と class を別に持つ |
     | `MapAxisGridArgs` の `truncated` | 省略・全文・truncat・ellipsis | 無し（省略は CSS のみで、全文の持ち主を受け取る引数が無い） | 別途新規作成する。全文のツールチップは既存の `hint` を使用する |
     | タイトルの行を避ける線のラベルの位置 | ラベル・避ける・avoid・place | クラス図の `classLabelPlace`（`avoid` の矩形を避ける）・`besideLabelAt` | `classLabelPlace` の矩形の重なりの判定を使用し、線の上をずらす処理のみを新規作成する。クラス図は線の横へ配置するため、位置の決め方が違う |

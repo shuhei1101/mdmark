@@ -311,3 +311,35 @@ test("test_attach_map_class_when_long_members", async () => {
     expect(overlaps({ a: box, b: node.getBoundingClientRect() })).toBe(false);
   }
 });
+
+// 長いラベルでも段の間を変えない（正常系）
+test("test_attach_map_class_when_label_gap", async () => {
+  // 準備・実行
+  const gapWith = async (label: string) => {
+    const root = await setUp({
+      mermaid: `classDiagram\n  direction LR\n  A --> B : ${label}\n`,
+      data: '{"version": 1}',
+    });
+    const leftOf = (id: string) =>
+      Number.parseFloat(nodeOf({ root, id }).style.left);
+    const width = Number.parseFloat(nodeOf({ root, id: "A" }).style.width);
+    return leftOf("B") - leftOf("A") - width;
+  };
+  const { classPartInputs, parseClassDiagram } = await import(
+    "../../../../src/map/class-diagram.ts"
+  );
+  const { estimateTextWidth } = await import("../../../../src/map/layout.ts");
+  const label = "線".repeat(20);
+  const { overrides } = classPartInputs({
+    diagram: parseClassDiagram(`classDiagram\n  A --> B : ${label}\n`),
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 220,
+      measureText: estimateTextWidth,
+    },
+  });
+  const aside = (overrides["A"]?.aside ?? 0) + (overrides["B"]?.aside ?? 0);
+  // 検証
+  expect(await gapWith(label)).toBeCloseTo(64 + aside, 0);
+});

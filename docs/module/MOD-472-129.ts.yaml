@@ -38,6 +38,25 @@ data_models:
       - name: groupSizes
         type: 'Record<string, { w: number; h: number }>'
         description: 角で大きさを変えたグループの幅と高さ
+      - name: spec
+        type: MapSpec | undefined
+        description: 状態を保った時点の指定。状態の記録のみが持つ。開閉か中へ入ったグループを記録する場合は、常に一緒に入れる
+      - name: left
+        type: boolean | undefined
+        description: 読者が外へ戻った状態か。状態の記録のみが持ち、外へ戻った場合に `true` にし、グループの中へ入ると取り除く
+  - name: MapSpec
+    title: 図の最初の見せ方の指定
+    container: src/map/state.ts
+    usecase: 図のグループの中へ入る・開閉する
+    role: 値
+    summary: 文書かカスタム要素の指定のうち、前の描画と比べて変わったかを判定するもの
+    properties:
+      - name: focus
+        type: string | undefined
+        description: 最初に入るグループの指定（マーカーの `focus`・`<mdmark-map>` の `options.focus`）。省いた場合は持たない
+      - name: collapsed
+        type: string[]
+        description: '最初から閉じる ID（補足の `layout` の `collapsed` と Mermaid の `view: collapsed`）'
 constants:
   - name: MAP_QUERY_PREFIX
     title: クエリ文字列のキーの頭
@@ -46,6 +65,13 @@ constants:
     role: 定数
     summary: クエリ文字列のキーの頭（`map-{図の番号}`）
     value: '"map-"'
+  - name: drawnSpecs
+    title: 前の描画の指定の記録
+    container: src/map/state.ts
+    usecase: 図のグループの中へ入る・開閉する
+    role: 定数
+    summary: 状態の記録の `Map` から、図の番号ごとの最後に描いた `MapSpec` を参照する（export しない）。状態の記録の `Map` は `mount` か `<mdmark-map>` の要素ごとに 1 つのため、値があれば同じ `mount` か要素での再描画と分かる。sessionStorage には保存しない
+    value: new WeakMap<Map<string, Partial<MapState>>, Map<string, MapSpec>>()
 functions:
   - name: mapStatesOr
     title: 図の状態の記録を決める
@@ -69,7 +95,7 @@ functions:
     container: src/map/state.ts
     usecase: 図のグループの中へ入る・開閉する
     role: 処理
-    summary: クエリ文字列（`url_state` が `true` のとき）→ 状態の記録 → 印の `focus` の順に、最初に入るグループかブロックを決め、ほかの状態を状態の記録の図の番号の値から読み取り、知らない ID・番号を捨てる。状態の記録に開閉の状態が無いときは、補足の `layout` の `collapsed` が `true` のグループを閉じる。記録の値は `structuredClone` で複製して読み、図の状態と記録が同じオブジェクトを共有しない
+    summary: クエリ文字列（`url_state` が `true` のとき）→ 状態の記録 → 印の `focus` の順に、最初に入るグループかブロックを決め、ほかの状態を状態の記録の図の番号の値から読み取り、知らない ID・番号を捨てる。記録の `left` が `true` の場合（読者が外へ戻った場合）は、`focus` を使用しない。状態の記録に開閉の状態が無いときは、補足の `layout` の `collapsed` が `true` のグループを閉じる。記録の値は `structuredClone` で複製して読み、図の状態と記録が同じオブジェクトを共有しない
     scope: public
     args:
       - name: options
@@ -128,20 +154,26 @@ functions:
         condition: '状態の記録の `collapsed: [read]`・`positions: { lib: { x: 1, y: 2 } }` を読み、返った値の `collapsed` に `lib` を足し、`positions.lib.x` を 99 にする'
         mock: なし
         expected: '状態の記録の `collapsed` が `[read]`、`positions.lib` が `{ x: 1, y: 2 }` のまま'
+      - name: test_read_map_state_when_left
+        case: 正常
+        summary: 外へ戻った状態では focus に入らない
+        condition: '`focus: read` で、状態の記録が `spec: { focus: "read", collapsed: [] }` を持ち、(a) `left` が `true`、(b) `entered` が図に無い ID、(c) `entered` と `left` のどちらも持たない'
+        mock: なし
+        expected: (a) は `entered` が無い。(b) と (c) は `entered` が `read`
   - name: writeMapState
     title: 状態を保つ
     kind: 関数
     container: src/map/state.ts
     usecase: 図のグループの中へ入る・開閉する
     role: 処理
-    summary: 状態の記録の図の番号の鍵に状態を入れ、`url_state` が `true` なら中へ入ったグループ・ブロックを `history.replaceState` でクエリ文字列に書き込む（無ければキーを削除する）。`scope` が `modal`（全画面のモーダルの図）のときは、元の図と共有する `collapsed`・`positions`・`wireShifts`・`attachments`・`groupSizes` だけを、状態の記録にある元の図の状態に重ねて入れ、`entered`・`selected`・`order`・`height` とクエリ文字列は変えない。`height` は `scope` によらず状態の記録にある値を保ち、図の状態が持つ値で上書きしない。記録へは `structuredClone` で複製して入れ、後から図の状態を変えても記録が変わらない
+    summary: 状態の記録の図の番号の鍵に状態を入れ、`url_state` が `true` なら中へ入ったグループ・ブロックを `history.replaceState` でクエリ文字列に書き込む（無ければキーを削除する）。`scope` が `modal`（全画面のモーダルの図）のときは、元の図と共有する `collapsed`・`positions`・`wireShifts`・`attachments`・`groupSizes` だけを、状態の記録にある元の図の状態に重ねて入れ、`entered`・`selected`・`order`・`height` とクエリ文字列は変えない。`spec` には今の指定を入れる。`page` で `entered` が無い場合は `left` を `true` にし、`entered` がある場合は `left` を取り除く。`modal` の場合は記録の `left` と `spec` を保ち、`spec` が無ければ今の指定を入れる。`height` は `scope` によらず状態の記録にある値を保ち、図の状態が持つ値で上書きしない。記録へは `structuredClone` で複製して入れ、後から図の状態を変えても記録が変わらない
     scope: public
     side_effects: 状態の記録と `history` の今の項目の URL を書き換える（状態の記録を sessionStorage に記載するかは `mount` が決める）
     args:
       - name: options
-        type: '{ index: number; state: MapState; urlState: boolean; states: Map<string, Partial<MapState>>; history: History; location: Location; scope?: "page" | "modal" }'
+        type: '{ index: number; state: MapState; spec: MapSpec; urlState: boolean; states: Map<string, Partial<MapState>>; history: History; location: Location; scope?: "page" | "modal" }'
         required: true
-        description: 図の番号・状態・設定・状態の記録
+        description: 図の番号・状態・今の指定・設定・状態の記録
     returns:
       type: void
       description: なし
@@ -182,6 +214,12 @@ functions:
         condition: '状態の記録に `height: 420` があり、`collapsed: [read]`・`height: undefined` の `state` を書く'
         mock: '`history`'
         expected: 状態の記録の `collapsed` が `[read]` で、`height` が `420` のまま
+      - name: test_write_map_state_when_spec
+        case: 正常
+        summary: 今の指定を一緒に保つ
+        condition: '`entered: undefined`・`spec: { focus: "read", collapsed: ["store"] }` を書く。続けて `scope: modal` で別の `spec` を指定して書き、`entered: "lib"` を書く。別に、空の記録に `scope: modal` で書く'
+        mock: '`history`'
+        expected: 1 回目と 2 回目の後は、状態の記録の `spec` が 1 回目に指定した値で `left` が `true`。3 回目の後は `left` が無い。空の記録に書いた後は、`spec` が指定した値で `left` と `entered` が無い
   - name: mapHeightRecord
     title: 図の高さの読み書きを作る
     kind: 関数
@@ -236,6 +274,87 @@ functions:
         item: constraints[図の高さのリサイズハンドル]
         type: requires
         when: 関数 `mapHeightRecord` を変える際に、インターフェース定義『文書を描く』の制約「図の高さのリサイズハンドル」を守っているかを確認する。
+  - name: applyMapSpec
+    title: 変わった指定を状態の記録に反映する
+    kind: 関数
+    container: src/map/state.ts
+    usecase: 図のグループの中へ入る・開閉する
+    role: 処理
+    summary: 前の描画から変わった `focus` と閉じる指定を状態の記録に反映し、`focus` を適用する描画かを返却する。`readMapState` の前に呼ぶ。読者が図を操作していない場合も、同じ `mount` か要素での前の描画の指定と比べる
+    scope: public
+    args:
+      - name: options
+        type: '{ index: number; spec: MapSpec; ids: Set<string>; urlState: boolean; states: Map<string, Partial<MapState>>; history: History; location: Location }'
+        required: true
+        description: 図の番号・今の指定・知っている ID・設定・状態の記録
+    returns:
+      type: '{ focusChanged: boolean }'
+      description: 前の指定が無い図か、`focus` が前の描画から別の値に変わった図では `true`
+    side_effects: '`drawnSpecs` に今の指定を入れる。指定が変わった場合に、状態の記録と `history` の今の項目の URL を書き換える'
+    process: |-
+      1. 前の指定を決め、`drawnSpecs` に今の指定を入れる。前の指定は、`drawnSpecs` に同じ `states` と図の番号の値があればその値（再描画）、無ければ状態の記録の `spec`（同じ `documentKey` で描き始めた場合）。どちらも無ければ、ここで終える（`readMapState` が今の指定で始める）
+      2. 状態の記録が `collapsed` を持つ場合、`spec.collapsed` を前の値と比べ、片方のみにある知っている ID の開閉を、今の指定に合わせる。両方にある ID と、どちらにも無い ID の開閉は変えない
+      3. `focus` が前の値と違い、知っている ID なら、状態の記録の `entered` をその ID にし、`left` を取り除く。再描画で `urlState` が `true` なら、クエリ文字列の `map-{図の番号}` もその ID に書き換える（`readMapState` がクエリ文字列を先に参照するため）。再描画でない場合は、開いた URL を優先するため、クエリ文字列を書き換えない
+      4. 再描画で今の `focus` を省き、前の `focus` が知っている ID で、状態の記録が `entered` と `left` のどちらも持たない場合（読者が操作せず `focus` の中にいる場合）、状態の記録の `entered` を前の `focus` にする。ほかの場合に `focus` を省いたときは、`entered` を変えない
+      5. 手順 2〜4 で値を変えたか、状態の記録が `spec` を持ち今の指定と違う場合は、今の `spec` と一緒に状態の記録の `set` で入れる（次に同じ `documentKey` で描き始めた時に、変わった指定を検出するため）
+    unit_tests:
+      - name: test_apply_map_spec_when_unchanged
+        case: 正常
+        summary: 指定が同じなら記録を変えない
+        condition: '記録が `collapsed: []`・`spec: { focus: "read", collapsed: ["store"] }` で、同じ指定を渡す'
+        mock: 記録の `set` と `history.replaceState` の呼び出しを記録する
+        expected: どちらも呼ばれず、`focusChanged` が `false`
+      - name: test_apply_map_spec_when_collapsed_changed
+        case: 正常
+        summary: 変わった ID のみ、指定の開閉にする
+        condition: '記録が `collapsed: ["lib", "store"]`・`spec.collapsed: ["store"]` で、今の指定が `["place", "added"]`（`added` は新規の ID）'
+        mock: なし
+        expected: '`collapsed` が `lib`・`place`・`added` の 3 つで、`spec.collapsed` が今の指定'
+      - name: test_apply_map_spec_when_focus_changed
+        case: 正常
+        summary: 再描画で変わった focus に入り、クエリ文字列を書き換える
+        condition: '同じ `states` で `focus: "read"` を適用した後、記録が `entered: "lib"`・`spec.focus: "read"`、URL が `?map-1=lib` の状態で、`focus` を `place` にする。`urlState` が `true` と `false` の 2 通り'
+        mock: '`history`'
+        expected: '`entered` が `place` で `focusChanged` が `true`。`urlState` が `true` の場合のみ URL が `?map-1=place`'
+      - name: test_apply_map_spec_when_not_operated
+        case: 正常
+        summary: 読者が操作していない図でも、再描画で変わった focus をクエリ文字列より優先する
+        condition: '空の記録と URL の `?map-1=lib` で、`focus: "read"`、続けて同じ `states` で (a) 同じ指定、(b) `focus: "place"` を適用し、それぞれの後に `readMapState` を呼ぶ'
+        mock: '`history`'
+        expected: (a) は `entered` が `lib` で URL が変わらない。(b) は `entered` が `place` で URL が `?map-1=place`。(a) の後は記録が空のまま、(b) の後は記録の `spec.focus` が `place`
+      - name: test_apply_map_spec_when_restored
+        case: 正常
+        summary: 保存した状態で描き始めた場合は、クエリ文字列を書き換えない
+        condition: '別の `states` に、記録の `entered: "lib"`・`spec.focus: "read"` を入れ、`focus: "place"` を適用する。URL が `?map-1=lib` と、クエリ文字列なしの 2 通り'
+        mock: '`history`'
+        expected: 記録の `entered` が `place` で、`replaceState` が呼ばれない。続く `readMapState` の `entered` は、順に `lib`・`place`
+      - name: test_apply_map_spec_when_focus_omitted
+        case: 正常
+        summary: 省いた値に変わった場合は今の状態を保ち、同じ focus をもう一度指定すると入る
+        condition: '(a) 記録が `left: true`・`spec.focus: "read"`、(b) 空の記録で `focus: "read"` を適用した後の、それぞれで `focus` を `undefined`、続けて `read` にする'
+        mock: '`history`'
+        expected: (a) の 1 回目は `entered` が無く `spec` が `focus` を持たず、2 回目は `entered` が `read` で `left` が無い。(b) はどちらの後も `entered` が `read`
+      - name: test_apply_map_spec_when_not_saved
+        case: 正常
+        summary: 前の指定が無い図では、記録に何も書かない
+        condition: 初めて使用する `states` で、空の記録と、`height` のみを持つ記録
+        mock: 記録の `set` の呼び出しを記録する
+        expected: '`set` が呼ばれず、`focusChanged` が `true`'
+      - name: test_apply_map_spec_when_restored_after_update
+        case: 正常
+        summary: 操作していない図の記録でも、別の `mount` で描き始めた時に変わった指定を反映する
+        condition: '(a) 空の記録で `focus: "read"`、続けて `focus: "place"` を適用した記録、(b) 空の記録で `focus: "read"`、続けて `focus` を省いて適用した記録、(c) 空の記録に、`writeMapState` の `scope: modal` で `collapsed: ["store"]` と `spec.collapsed: []` を書いた記録を、それぞれ別の `states` に移す。(a) と (b) は `focus: "lib"`、(c) は `spec.collapsed: ["place"]` を適用する'
+        mock: '`history`'
+        expected: (a) と (b) は記録の `entered` が `lib`。(c) は `collapsed` が `store`・`place` の 2 つ
+    refs:
+      - to: IF-472-35
+        item: constraints[map の状態の保存]
+        type: requires
+        when: 関数 `applyMapSpec` を変える際に、インターフェース定義『文書を描く』の制約「map の状態の保存」を守っているかを確認する。
+      - to: IF-797-5
+        item: constraints[図の状態の保持]
+        type: requires
+        when: 関数 `applyMapSpec` を変える際に、インターフェース定義『map の図をカスタム要素で描く』の制約「図の状態の保持」を守っているかを確認する。
 lead: 'map の図の状態（中へ入ったグループ・開閉）の保持と復元を受け持ち、図の状態の保ち方を変えるときに参照する。'
 notes:
   状態を保つ部品の追加先: |-
@@ -243,6 +362,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `MapSpec`・`drawnSpecs`・`applyMapSpec` | 指定・変わった・比較・spec・changed・focus・collapsed | `readMapState`（記録と `focus` から最初の状態を決める）・`mdmark-map.element.ts` の `checkSpec`（指定の誤りの確認） | 別途新規作成する。前の描画の指定と比べる既存は無い。`readMapState` は記録を書き換えない関数のため、書き換える処理を分ける |
     | `mapHeightRecord` | 高さ・保つ・height・heights・save・Record | `writeMapState`（このファイル）・`diagramHeightKey`（`diagram-resize.interact.ts`）と `DocumentStates` の `diagramHeights` | 別に新規作成する。`writeMapState` は図の状態の全体とクエリ文字列を書き、高さのみを書くには分岐用の引数が増える。`diagramHeights` の鍵は通し番号と題名で、後から描かれる map の図は通し番号を持たないため、同じ題名の図を区別できない |
 tags:
   - name: topic:map

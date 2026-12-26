@@ -268,3 +268,36 @@ test("test_c4_to_flowchart_when_line_breaks", async () => {
   ]);
   expect(container.overrides["b"]?.titleSuffix).toBe("［Software System］");
 });
+
+// 同じ別名の要素を 1 つにまとめ、最後の記載の場所と内容にする（正常系）
+test("test_parse_c4_when_element_repeated", async () => {
+  // 準備
+  const { parseC4 } = await loadC4();
+  // 実行
+  const diagram = parseC4(
+    [
+      "C4Context",
+      '  System(a, "外")',
+      '  System_Boundary(b1, "一つ目") {',
+      '    System(a, "一")',
+      '    System(c, "中")',
+      "  }",
+      '  System_Boundary(b2, "二つ目") {',
+      '    System_Ext(a, "二", "説明")',
+      "  }",
+      '  System(c, "外")',
+    ].join("\n"),
+  );
+  // 検証
+  expect(diagram.problems).toEqual([]);
+  expect(diagram.elements).toHaveLength(2);
+  expect(diagram.elements[0]).toMatchObject({
+    id: "a",
+    label: "二",
+    description: "説明",
+    external: true,
+    parent: "b2",
+  });
+  expect(diagram.elements[1]).toMatchObject({ id: "c", label: "外" });
+  expect(diagram.elements[1]?.parent).toBeUndefined();
+});

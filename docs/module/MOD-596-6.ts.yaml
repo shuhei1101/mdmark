@@ -21,6 +21,7 @@ functions:
       - MOD-472-133#functions[renderMapC4Diagram]
       - MOD-472-139#functions[parseMapData]
       - MOD-1004-1#data_models[LayoutSteps]
+      - MOD-472-133#functions[renderMapC4PlayingLabel]
     args:
       - name: params
         type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; resolveIdLink?: ResolveIdLink } }'
@@ -48,7 +49,7 @@ functions:
       4. `extension.selectionOf` で、要素を 1 つ選べば `neighborKept` の関係と相手、2 つ選べば `shortestPathKept` の経路を残す
       5. `extension.collapsedTag` で、閉じた境界と配置先のノードに、中（入れ子の配置先のノードの中を含む）の要素の数の「要素 {数} 件」を返却する
       6. 図が `C4Dynamic` で、`parseMapData` で読み取った補足が `walkthroughs` を持たなければ、線にした関係を番号の順の手順（`title` は「{番号}: {元の要素} → {先の要素}：{ラベル}」で `BiRel` は `↔`、`text` は補足の `r{番号}` の説明、`nodes` は元と先の要素、`edges` はその関係）にして `extension.walkthroughs` に指定し、`bandMode` を `playback`、`bandUnit` を `relation` にする。`walkthroughs` を持つ図とほかの種類の図は、手順を指定しない
-      7. `extension.afterRender` で、再生している関係の線のラベルの要素（`.mdmark-diagram-label[data-wire]`）が無ければ（閉じた境界への線にまとめてラベルを描いていない）、描いた線の中ほどにその関係のラベル（`c4ToFlowchart` の線の `label`）を出し、その矩形と重なる `map-dim` のラベルを隠す。手順を止めたら、出したラベルを解除して隠したラベルを戻す
+      7. `extension.afterRender` で、再生している関係を描いた線（閉じた境界へまとめた線を含む）とその関係のラベル（`c4ToFlowchart` の線の `label`）を `renderMapC4PlayingLabel` に指定し、返却した HTML を図に入れ、`hidden` の線のラベルを隠す。ラベルを描いた線では何も出さない。手順を止めたら、出したラベルを解除して隠したラベルを戻す
     unit_tests:
       - name: test_attach_map_c4
         case: 正常

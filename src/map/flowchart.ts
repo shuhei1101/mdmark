@@ -706,6 +706,52 @@ const unreadable = ({
   };
 };
 
+/** グループを閉じるときに、中に記載した要素のうち、入るグループが未定のものを、そのグループに入れる（先に閉じたグループを優先する。グループ自身の ID は入れない） */
+export const claimMembers = ({
+  owners,
+  group,
+  members,
+}: {
+  owners: Map<string, string>;
+  group: string;
+  members: Iterable<string>;
+}): void => {
+  for (const member of members)
+    if (member !== group && !owners.has(member)) owners.set(member, group);
+};
+
+/** 親をたどって自分に戻るグループか */
+const isCircular = ({
+  id,
+  owners,
+}: {
+  id: string;
+  owners: ReadonlyMap<string, string>;
+}): boolean => {
+  const passed = new Set<string>();
+  let at = owners.get(id);
+  while (at !== undefined && !passed.has(at)) {
+    if (at === id) return true;
+    passed.add(at);
+    at = owners.get(at);
+  }
+  return false;
+};
+
+/** グループを、入るグループの中に入れ子にする（互いを含むグループは、どのグループにも入れない） */
+const nestGroups = ({
+  groups,
+  owners,
+}: {
+  groups: FlowGroup[];
+  owners: ReadonlyMap<string, string>;
+}): void => {
+  for (const group of groups)
+    group.parent = isCircular({ id: group.id, owners })
+      ? undefined
+      : owners.get(group.id);
+};
+
 /** parseFlowchart の戻り値（Mermaid の色と閉じて始めるグループを必ず持つ） */
 export type ParsedFlowchart = Flowchart & {
   styles: MermaidStyles;
@@ -729,20 +775,21 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
   const links: Record<string, string> = {};
   const linkLines: Record<string, number> = {};
   const problems: MapProblem[] = [];
-  const stack: FlowGroup[] = [];
+  const stack: Array<{ group: FlowGroup; members: Set<string> }> = [];
+  /** 要素の ID から、入るグループの ID */
+  const owners = new Map<string, string>();
   const groupIds = new Set<string>();
   const edgeIds = new Map<string, number>();
   const collapsed: string[] = [];
 
   const touch = (ref: NodeRef): void => {
+    stack.at(-1)?.members.add(ref.id);
     if (groupIds.has(ref.id)) return;
-    const parent = stack.at(-1)?.id;
     const existing = nodes.get(ref.id);
     if (existing) {
       if (ref.label !== undefined) {
         existing.label = ref.label;
         existing.shape = ref.shape ?? existing.shape;
-        existing.parent = parent;
         Object.assign(existing, pictureOf(ref));
       }
       existing.classes.push(
@@ -755,7 +802,7 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
       label: ref.label ?? ref.id,
       shape: ref.shape ?? "rect",
       classes: [...ref.classes],
-      parent,
+      parent: undefined,
       ...pictureOf(ref),
     });
   };
@@ -785,18 +832,30 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
     const group: FlowGroup = {
       id: subgraph[1],
       title: decodeEntities(toMultilineLabel(subgraph[2] ?? subgraph[1])),
-      parent: stack.at(-1)?.id,
+      parent: undefined,
       direction: undefined,
     };
+    stack.at(-1)?.members.add(group.id);
     groups.push(group);
     groupIds.add(group.id);
-    stack.push(group);
+    stack.push({ group, members: new Set() });
+    return true;
+  };
+  /** 最も内側のグループを閉じて、入る要素を決める。開いたグループが無ければ `false` */
+  const closeGroup = (): boolean => {
+    const closed = stack.pop();
+    if (!closed) return false;
+    claimMembers({
+      owners,
+      group: closed.group.id,
+      members: closed.members,
+    });
     return true;
   };
   /** `end` の行なら、グループを閉じる（開いたグループが無ければ項目を足す） */
   const readEnd = ({ text, line }: { text: string; line: number }): boolean => {
     if (text !== "end") return false;
-    if (!stack.pop())
+    if (!closeGroup())
       problems.push({
         kind: "map_invalid",
         line,
@@ -814,7 +873,7 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
   }): boolean => {
     const dir = /^direction\s+(\w+)$/.exec(text);
     if (!dir?.[1]) return false;
-    const current = stack.at(-1);
+    const current = stack.at(-1)?.group;
     const value = toDirection(dir[1]);
     if (current && value) current.direction = value;
     else problems.push(unreadable({ line: at.line, raw: at.raw }));
@@ -900,15 +959,19 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
     }
     addStatement(statement);
   });
-  for (const group of stack) {
+  for (const { group } of stack) {
     problems.push({
       kind: "map_invalid",
       message: `\`subgraph ${group.id}\` に閉じの \`end\` がありません。最後の行で閉じたものとして描いています。`,
     });
   }
+  while (stack.length > 0) closeGroup();
+  nestGroups({ groups, owners });
   return {
     direction,
-    nodes: [...nodes.values()],
+    nodes: [...nodes.values()]
+      .filter((node) => !groupIds.has(node.id))
+      .map((node) => ({ ...node, parent: owners.get(node.id) })),
     groups,
     edges,
     links,

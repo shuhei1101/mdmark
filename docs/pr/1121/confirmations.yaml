@@ -1,0 +1,7 @@
+confirmations:
+  - topic: '`<mdmark-map>` で中へ入ったグループを、ページの URL に保存しない変更を実施してよいか'
+    decision: '案 A: URL に保存しない（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: e569d953272b4bb378fa6f8a1701161aa9f3b6f3
+    thread: https://github.com/shuhei1101/mdmark/pull/1121#discussion_r5056919014

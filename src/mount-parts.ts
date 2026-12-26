@@ -11,6 +11,7 @@ import type { ResolveIdLink } from "./render/sanitize.ts";
 import { openEnclosing } from "./section/section.interact.ts";
 import type { MdmarkIconNode } from "./shared/icon-node.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
+import { continueReadingPosition } from "./shared/reading-position.interact.ts";
 import {
   checkViewOptions,
   type MdmarkViewHandle,
@@ -258,7 +259,12 @@ export const attachParts = ({
         for (const view of root.querySelectorAll<HTMLElement>(
           "div.mdmark-view",
         )) {
-          detachers.push(module.attachView(view));
+          detachers.push(
+            continueReadingPosition({
+              element: root,
+              redraw: () => module.attachView(view),
+            }),
+          );
         }
       })
       .catch((error: unknown) => {
@@ -274,18 +280,22 @@ export const attachParts = ({
       .then(({ module }) => {
         if (active())
           detachers.push(
-            module.attachMap({
-              root,
-              config,
-              hooks: {
-                resolveIdLink,
-                icons,
-                states: mapStates,
-                onError: (error) => {
-                  placeMapNotices(root);
-                  console.error("[mdmark] map の図を描けません", error);
-                },
-              },
+            continueReadingPosition({
+              element: root,
+              redraw: () =>
+                module.attachMap({
+                  root,
+                  config,
+                  hooks: {
+                    resolveIdLink,
+                    icons,
+                    states: mapStates,
+                    onError: (error) => {
+                      placeMapNotices(root);
+                      console.error("[mdmark] map の図を描けません", error);
+                    },
+                  },
+                }),
             }),
           );
       })

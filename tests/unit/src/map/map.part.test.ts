@@ -10,6 +10,7 @@ import {
   plainText,
 } from "../../helpers/html.ts";
 import { CONFIG, FLOW, SEQUENCE } from "../../helpers/map.ts";
+import { labeledFlow } from "../../helpers/map-wire-labels.ts";
 
 /** map の部品の HTML を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadParts = () => import("../../../../src/map/map.part.ts");
@@ -1204,6 +1205,8 @@ test("test_render_map_state", async () => {
     y: 50,
     width: 120,
     label: "保存する",
+    labelAt: [168, 24],
+    tipId: undefined,
     active: false,
     dim: false,
   });
@@ -3065,7 +3068,10 @@ test("test_render_map_flow_when_long_label", async () => {
     findTags({ html, needle: "mdmark-diagram-label" }).find((tag) =>
       tag.includes(`data-wire="${wire.replace(/>/g, "&gt;")}"`),
     ) ?? "";
-  expect(labelOf({ html: across, wire: "a->b" })).toContain("data-beside");
+  // 左右に並べる図は、段の間がラベルの幅まで広がるため、線の上に重ねる
+  const wide = labelOf({ html: across, wire: "a->b" });
+  expect(wide).not.toBe("");
+  expect(wide).not.toContain("data-beside");
   expect(labelOf({ html: across, wire: "b->c" })).not.toContain("data-beside");
   expect(labelOf({ html: down, wire: "a->b" })).toContain("data-beside");
 });
@@ -3316,10 +3322,12 @@ test("test_render_map_flow_when_beside_label_lines", async () => {
     id,
     label,
     right,
+    y,
   }: {
     id: string;
     label: string;
     right: number;
+    y: number;
   }) => ({
     id,
     from: "A",
@@ -3327,8 +3335,8 @@ test("test_render_map_flow_when_beside_label_lines", async () => {
     label,
     merged: undefined,
     points: [
-      [100, 100],
-      [right, 100],
+      [100, y],
+      [right, y],
     ] satisfies Array<[number, number]>,
   });
   // 実行
@@ -3339,8 +3347,8 @@ test("test_render_map_flow_when_beside_label_lines", async () => {
       nodes: [],
       groups: [],
       wires: [
-        wire({ id: "long", label: "線より長い行\n短い行", right: 160 }),
-        wire({ id: "short", label: "短い一行\n短い二行", right: 200 }),
+        wire({ id: "long", label: "線より長い行\n短い行", right: 160, y: 100 }),
+        wire({ id: "short", label: "短い一行\n短い二行", right: 200, y: 200 }),
       ],
     },
     kinds: {},
@@ -3851,6 +3859,8 @@ test("test_render_map_state_when_label_lines", async () => {
       y: 80,
       width: 120,
       label,
+      labelAt: [168, 54],
+      tipId: undefined,
       active: false,
       dim: false,
     });
@@ -4206,4 +4216,822 @@ test("test_render_map_axis_grid_when_branch_focused", async () => {
   expect(dimmed(focused.html)).toContain("main");
   expect(dimmed(focused.html)).not.toContain("feat");
   expect(focused.html).not.toContain('aria-pressed="true"');
+});
+
+/** 矩形（左上の位置と大きさ） */
+type Area = { x: number; y: number; w: number; h: number };
+
+/** 2 つの矩形が重なるか（辺が接するだけは重ならない） */
+const areasOverlap = ({ a, b }: { a: Area; b: Area }): boolean =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/** 全角の文字を `count` 個並べたラベル */
+const wideLabel = (count: number): string => "線".repeat(count);
+
+/** ラベルの配置を確認するノード */
+const plainNode = ({ id, ...area }: Area & { id: string }) => ({
+  id,
+  ...area,
+  lines: [id],
+  faded: false,
+  ancestors: [],
+});
+
+/** ラベルの配置を確認する線 */
+const plainWire = ({
+  id,
+  points,
+  label,
+  from = "a",
+  to = "b",
+}: {
+  id: string;
+  points: Array<[number, number]>;
+  label: string | undefined;
+  from?: string;
+  to?: string;
+}) => ({ id, from, to, label, merged: undefined, points });
+
+/** 16px の間隔で並ぶ 2 つのノードの間に、`label` の線 `w` を持つ配置 */
+const tightLayout = (label: string) => ({
+  width: 400,
+  height: 200,
+  nodes: [
+    plainNode({ id: "a", x: 0, y: 0, w: 192, h: 200 }),
+    plainNode({ id: "b", x: 208, y: 0, w: 192, h: 200 }),
+  ],
+  groups: [],
+  wires: [
+    plainWire({
+      id: "w",
+      points: [
+        [192, 100],
+        [208, 100],
+      ],
+      label,
+    }),
+  ],
+});
+
+/** 図の部品に共通の、選択などの無い引数 */
+const BARE_ARGS = {
+  kinds: {},
+  lines: {},
+  collapsed: [],
+  entered: undefined,
+  selected: [],
+  focus: undefined,
+  packets: [],
+  dragging: undefined,
+};
+
+/** 線の持ち主のツールチップ（無ければ空） */
+const tipFor = ({ tips, owner }: { tips: string; owner: string }): string =>
+  tips
+    .split('<div class="mdmark-diagram-tip"')
+    .find((tip) => tip.includes(`data-tip-for="${owner}"`)) ?? "";
+
+/** ツールチップの見出しと、注記のほかの本文 */
+const tipTexts = (tip: string) => ({
+  headings: [
+    ...tip.matchAll(/class="mdmark-term-tip-heading[^>]*>([^<]*)</g),
+  ].map((match) => match[1]),
+  meanings: [
+    ...tip.matchAll(/<span class="mdmark-term-tip-meaning">([^<]*)</g),
+  ].map((match) => match[1]),
+});
+
+// 最も長い区間が塞がっていれば、次に長い区間へ配置する（正常系）
+test("test_place_wire_labels", async () => {
+  // 準備（長さ 300・200・100 の区間。1 番目に長い区間はノードの中を通る）
+  const { placeWireLabels } = await loadParts();
+  const label = wideLabel(5);
+  // 実行
+  const placed = placeWireLabels({
+    layout: {
+      width: 600,
+      height: 600,
+      nodes: [plainNode({ id: "c", x: 0, y: 150, w: 400, h: 100 })],
+      groups: [],
+      wires: [
+        plainWire({
+          id: "w",
+          points: [
+            [50, 0],
+            [50, 200],
+            [350, 200],
+            [350, 300],
+          ],
+          label,
+        }),
+      ],
+    },
+  });
+  // 検証（縦の区間の中ほど (50, 100) が、ノードにもほかのラベルにも重ならない）
+  expect(placed.get("w")).toMatchObject({ at: [50, 100], beside: false });
+});
+
+// 先の線のラベルを動かさず、後の線のラベルをずらす（正常系）
+test("test_place_wire_labels_when_same_segment", async () => {
+  // 準備
+  const { placeWireLabels } = await loadParts();
+  const wire = ({ id, y }: { id: string; y: number }) =>
+    plainWire({
+      id,
+      points: [
+        [0, y],
+        [600, y],
+      ],
+      label: wideLabel(10),
+    });
+  const layoutOf = (wires: Array<ReturnType<typeof plainWire>>) => ({
+    width: 600,
+    height: 200,
+    nodes: [],
+    groups: [],
+    wires,
+  });
+  // 実行
+  const alone = placeWireLabels({
+    layout: layoutOf([wire({ id: "w1", y: 100 })]),
+  });
+  const both = placeWireLabels({
+    layout: layoutOf([wire({ id: "w1", y: 100 }), wire({ id: "w2", y: 116 })]),
+  });
+  // 検証
+  const first = defined(both.get("w1"));
+  const second = defined(both.get("w2"));
+  expect(first).toEqual(alone.get("w1"));
+  expect(areasOverlap({ a: first.rect, b: second.rect })).toBe(false);
+  expect(second.at[1]).toBe(116);
+});
+
+// 線の上に配置できない往復の線のラベルを、線の反対側に配置する（正常系）
+test("test_place_wire_labels_when_opposite_side", async () => {
+  // 準備（ラベルの幅とほぼ同じ長さの、16px の間隔の往復の線）
+  const { placeWireLabels } = await loadParts();
+  const wire = ({ id, y }: { id: string; y: number }) =>
+    plainWire({
+      id,
+      points: [
+        [120, y],
+        [190, y],
+        [260, y],
+      ],
+      label: wideLabel(8),
+    });
+  const layoutOf = (height: number) => ({
+    width: 380,
+    height,
+    nodes: [
+      plainNode({ id: "a", x: 0, y: 24, w: 120, h: 62 }),
+      plainNode({ id: "b", x: 260, y: 24, w: 120, h: 62 }),
+    ],
+    groups: [],
+    wires: [wire({ id: "w1", y: 47 }), wire({ id: "w2", y: 63 })],
+  });
+  // 実行
+  const placed = placeWireLabels({ layout: layoutOf(110) });
+  const low = placeWireLabels({ layout: layoutOf(86) });
+  // 検証（1 本目は線の上に重ね、2 本目は線の 6px 下に離す。図の外へ出る場合は配置しない）
+  expect(placed.get("w1")).toMatchObject({ at: [190, 47], beside: false });
+  expect(placed.get("w2")).toMatchObject({ at: [190, 79], beside: true });
+  expect(low.has("w2")).toBe(false);
+});
+
+// 図の外へはみ出す側より、図の中に収まる反対側を先に使用する（正常系）
+test.each([
+  { name: "左が空いている", left: false },
+  { name: "左が塞がっている", left: true },
+])("test_place_wire_labels_when_outside_layout ($name)", async ({ left }) => {
+  // 準備（図の右端の近くの縦の線と、線より長い幅 122px のラベル）
+  const { placeWireLabels } = await loadParts();
+  const label = wideLabel(9);
+  // 実行
+  const placed = placeWireLabels({
+    layout: {
+      width: 300,
+      height: 200,
+      nodes: left ? [plainNode({ id: "c", x: 0, y: 40, w: 240, h: 120 })] : [],
+      groups: [],
+      wires: [
+        plainWire({
+          id: "w",
+          points: [
+            [251, 50],
+            [251, 150],
+          ],
+          label,
+        }),
+      ],
+    },
+  });
+  // 検証（左が塞がっていれば、図の外へはみ出す右に配置する）
+  const place = defined(placed.get("w"));
+  expect(place.beside).toBe(true);
+  expect(place.at[0]).toBeCloseTo(left ? 251 + 6 + 61 : 251 - 6 - 61);
+  expect(place.at[1]).toBe(100);
+});
+
+// 図の端を越えるラベルを、反対側へ移さずに、区間に沿って図の中へずらす（正常系）
+test("test_place_wire_labels_when_slid_inside_layout", async () => {
+  // 準備（左端の近くの横の線と、線より長い幅 122px のラベル）
+  const { placeWireLabels } = await loadParts();
+  // 実行
+  const placed = placeWireLabels({
+    layout: {
+      width: 300,
+      height: 200,
+      nodes: [],
+      groups: [],
+      wires: [
+        plainWire({
+          id: "w",
+          points: [
+            [4, 100],
+            [104, 100],
+          ],
+          label: wideLabel(9),
+        }),
+      ],
+    },
+  });
+  // 検証（左端が図の端に接し、いつもの側の線の上にある）
+  const place = defined(placed.get("w"));
+  expect(place.beside).toBe(true);
+  expect(place.rect.x).toBe(0);
+  expect(place.at[1]).toBeLessThan(100);
+});
+
+// 置き場所が無い線を入れない（正常系）
+test("test_place_wire_labels_when_unplaced", async () => {
+  // 準備
+  const { placeWireLabels } = await loadParts();
+  // 実行
+  const placed = placeWireLabels({ layout: tightLayout(wideLabel(20)) });
+  // 検証
+  expect(placed.has("w")).toBe(false);
+});
+
+// 置き場所が無いラベルを描かず、線の押せる帯のツールチップに出す（正常系）
+test.each([
+  {
+    name: "説明",
+    extra: { notes: { w: "補足の説明" } },
+    headings: [wideLabel(20)],
+    meanings: ["補足の説明"],
+  },
+  {
+    name: "注記のみ",
+    extra: { annotations: { w: [{ number: 1, html: "確認する" }] } },
+    headings: [wideLabel(20), "注記 1"],
+    meanings: undefined,
+  },
+  { name: "どちらも無い", extra: {}, headings: [wideLabel(20)], meanings: [] },
+  {
+    name: "ヒントがオフ",
+    extra: { notes: { w: "補足の説明" }, hints: false },
+    headings: [wideLabel(20)],
+    meanings: [],
+  },
+])(
+  "test_render_map_flow_when_label_unplaced ($name)",
+  async ({ extra, headings, meanings }) => {
+    // 準備
+    const { renderMapFlow } = await loadParts();
+    // 実行
+    const part = renderMapFlow({
+      ...BARE_ARGS,
+      layout: tightLayout(wideLabel(20)),
+      ...extra,
+    });
+    // 検証
+    expect(part.html).not.toContain("mdmark-diagram-label");
+    expect(
+      matches({
+        text: part.html,
+        pattern: /<rect class="map-wire-hit-segment"[^>]*data-tip-owner="w"/g,
+      }),
+    ).toHaveLength(1);
+    const texts = tipTexts(tipFor({ tips: part.tips, owner: "w" }));
+    expect(texts.headings).toEqual(headings);
+    if (meanings !== undefined) expect(texts.meanings).toEqual(meanings);
+  },
+);
+
+// ラベルをノードとほかのラベルに重ねない（正常系）
+test.each(["LR", "TB"] as const)(
+  "test_render_map_flow_when_labels_clear (%s)",
+  async (direction) => {
+    // 準備
+    const { renderMapFlow } = await loadParts();
+    const {
+      estimateTextWidth,
+      layoutMap,
+      separateWires,
+      spreadWireEnds,
+      wireLabelHeight,
+      wireLabelWidth,
+    } = await loadLayout();
+    const { parseFlowchart } = await loadFlowchart();
+    const placed = layoutMap({
+      chart: parseFlowchart(labeledFlow(direction)),
+      view: { collapsed: [] },
+      options: {
+        overrides: {},
+        nodeFit: "height",
+        measureText: estimateTextWidth,
+      },
+    });
+    // 画面と同じく、同じ辺の線の端と、同じ区間の線を並べる
+    const ported = { ...placed, wires: spreadWireEnds(placed) };
+    const layout = { ...ported, wires: separateWires(ported).wires };
+    // 実行
+    const { html } = renderMapFlow({ ...BARE_ARGS, layout });
+    // 検証
+    const labels = layout.wires.map((wire): Area & { id: string } => {
+      const tag =
+        findTags({ html, needle: "mdmark-diagram-label" }).find((item) =>
+          item.includes(`data-wire="${wire.id.replaceAll(">", "&gt;")}"`),
+        ) ?? "";
+      const at = /left:([-\d.]+)px;top:([-\d.]+)px/.exec(tag);
+      expect(at, wire.id).not.toBeNull();
+      const text = wire.label ?? "";
+      const [w, h] = [wireLabelWidth(text), wireLabelHeight(text)];
+      // 線の横に離したラベルも、中心の位置で描く
+      return {
+        id: wire.id,
+        x: Number(at?.[1]) - w / 2,
+        y: Number(at?.[2]) - h / 2,
+        w,
+        h,
+      };
+    });
+    expect(labels).toHaveLength(8);
+    for (const [index, label] of labels.entries())
+      for (const other of [...layout.nodes, ...labels.slice(index + 1)])
+        expect(
+          areasOverlap({ a: label, b: other }),
+          `${label.id} と ${other.id}`,
+        ).toBe(false);
+  },
+);
+
+/** `erDiagram` の本文を、画面と同じ手順で配置した引数 */
+const erArgsOf = async (source: string) => {
+  const { erOverrides, erPartRelations, erToFlowchart, parseErDiagram } =
+    await import("../../../../src/map/er.ts");
+  const { estimateTextWidth, layoutMap } = await loadLayout();
+  const { rewireMapEr } = await loadParts();
+  const er = parseErDiagram(source);
+  const relations = erPartRelations(er);
+  const tables = er.tables.map((table) => ({
+    name: table.name,
+    columns: table.columns,
+    notes: {},
+  }));
+  const placed = layoutMap({
+    chart: erToFlowchart({ er, groups: {} }),
+    view: { collapsed: [] },
+    options: {
+      overrides: erOverrides({
+        er,
+        collapsed: new Set(),
+        measureText: estimateTextWidth,
+      }).overrides,
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
+  return {
+    relations,
+    tables,
+    layout: {
+      ...placed,
+      wires: rewireMapEr({ layout: placed, tables, relations, collapsed: [] }),
+    },
+  };
+};
+
+/** 16px の間隔で並ぶ 2 つのテーブルの間に、`label` の関連 `r1` を持つ配置 */
+const tightEr = (label: string) => {
+  const { width, height, nodes, groups } = tightLayout(label);
+  return {
+    tables: [
+      { name: "a", columns: [], notes: {} },
+      { name: "b", columns: [], notes: {} },
+    ],
+    relations: [{ ...erRelation({ id: "r1", from: "a", to: "b" }), label }],
+    layout: {
+      width,
+      height,
+      nodes,
+      groups,
+      wires: [
+        plainWire({
+          id: "r1",
+          points: [
+            [192, 100],
+            [208, 100],
+          ],
+          label,
+        }),
+      ],
+    },
+  };
+};
+
+// 関連のラベルを、テーブル・多重度・ほかのラベルに重ねず、置き場所が無ければツールチップに出す（正常系）
+test("test_render_map_er_diagram_when_labels_clear", async () => {
+  // 準備
+  const { renderMapErDiagram, renderMapErMarks } = await loadParts();
+  const clear = await erArgsOf(
+    [
+      "erDiagram",
+      "  direction LR",
+      `  顧客 ||--o{ 注文 : "一人の顧客が何度も注文を行う"`,
+      `  注文 ||--|{ 明細 : "注文は一つ以上の明細の行を必ず持つ"`,
+      `  商品 ||--o{ 明細 : "明細の行が商品を参照する"`,
+      `  注文 ||--o| 支払い : "注文の支払いは一度だけ行う"`,
+    ].join("\n"),
+  );
+  const label = wideLabel(20);
+  // 実行
+  const part = renderMapErDiagram({
+    ...BARE_ARGS,
+    ...clear,
+    id: "er",
+    fanouts: [],
+  });
+  const tight = renderMapErDiagram({
+    ...BARE_ARGS,
+    ...tightEr(label),
+    id: "er",
+    fanouts: [],
+  });
+  // 検証
+  expect(
+    matches({ text: part.html, pattern: /class="map-er-label"/g }),
+  ).toHaveLength(4);
+  const boxes = await erTextBoxes(
+    renderMapErMarks({
+      layout: clear.layout,
+      relations: clear.relations,
+      dim: new Set(),
+    }),
+  );
+  const tables = clear.layout.nodes.map((node) => ({
+    name: node.id,
+    left: node.x,
+    right: node.x + node.w,
+    top: node.y,
+    bottom: node.y + node.h,
+  }));
+  for (const box of boxes.filter((item) =>
+    item.name.startsWith("map-er-label"),
+  ))
+    for (const other of [...tables, ...boxes].filter((item) => item !== box))
+      expect(apart({ a: box, b: other }), `${box.name} と ${other.name}`).toBe(
+        true,
+      );
+  expect(tight.html).not.toContain('class="map-er-label"');
+  expect(tight.html).toMatch(
+    /<rect class="map-wire-hit-segment"[^>]*data-tip-owner="r1"/,
+  );
+  expect(tipTexts(tipFor({ tips: tight.tips, owner: "r1" })).headings).toEqual([
+    label,
+  ]);
+});
+
+// ラベルを描いた関連の説明と注記を、押せる帯のツールチップに出す（正常系）
+test("test_render_map_er_diagram_when_labeled_relation_has_note", async () => {
+  // 準備
+  const { renderMapErDiagram } = await loadParts();
+  const args = await erArgsOf('erDiagram\n  顧客 ||--o{ 注文 : "注文する"\n');
+  const annotations = { r1: [{ number: 1, html: "確認する" }] };
+  const notes = { r1: "関連の説明" };
+  const drawn = (extra: object) => {
+    const part = renderMapErDiagram({
+      ...BARE_ARGS,
+      ...args,
+      id: "er",
+      fanouts: [],
+      ...extra,
+    });
+    return {
+      label: part.html.includes('class="map-er-label"'),
+      owner: part.html.includes('data-tip-owner="r1"'),
+      tip: tipFor({ tips: part.tips, owner: "r1" }),
+    };
+  };
+  // 実行・検証
+  const noted = drawn({ notes });
+  expect([noted.label, noted.owner]).toEqual([true, true]);
+  expect(tipTexts(noted.tip).meanings).toEqual(["関連の説明"]);
+  const annotated = drawn({ annotations });
+  expect([annotated.label, annotated.owner]).toEqual([true, true]);
+  expect(annotated.tip).toContain("確認する");
+  const both = drawn({ notes, annotations });
+  expect(both.tip).toContain("関連の説明");
+  expect(both.tip).toContain("確認する");
+  const off = drawn({ notes, hints: false });
+  expect([off.label, off.owner, off.tip]).toEqual([true, false, ""]);
+});
+
+// 両端の区間は、中の区間に置き場所が無い場合のみ使用する（正常系）
+test.each([
+  { name: "空いている", blocked: false },
+  { name: "塞がっている", blocked: true },
+])("test_place_er_marks_when_end_segment ($name)", async ({ blocked }) => {
+  // 準備（両端の区間が 400・300、中の区間が 120）
+  const { renderMapErMarks } = await loadParts();
+  const relation = {
+    ...erRelation({ id: "r1", from: "A", to: "B" }),
+    label: "関連の名前",
+  };
+  // 実行
+  const svg = renderMapErMarks({
+    layout: {
+      width: 1000,
+      height: 400,
+      nodes: [
+        erNode({ id: "A", x: 0, y: 80 }),
+        erNode({ id: "B", x: 800, y: 200 }),
+        // 中の区間の右を、端から端まで塞ぐ
+        ...(blocked
+          ? [{ ...erNode({ id: "C", x: 501, y: 102 }), w: 200, h: 116 }]
+          : []),
+      ],
+      groups: [],
+      wires: [
+        erWire({
+          id: "r1",
+          from: "A",
+          to: "B",
+          points: [
+            [100, 100],
+            [500, 100],
+            [500, 220],
+            [800, 220],
+          ],
+        }),
+      ],
+    },
+    relations: [relation],
+    dim: new Set(),
+  });
+  // 検証
+  const boxes = await erTextBoxes(svg);
+  const label = defined(
+    boxes.find((box) => box.name.startsWith("map-er-label")),
+  );
+  if (blocked) expect(label.bottom).toBeLessThanOrEqual(100);
+  else {
+    expect(label.left).toBeGreaterThan(500);
+    expect(label.top).toBeGreaterThanOrEqual(100);
+    expect(label.bottom).toBeLessThanOrEqual(220);
+  }
+  for (const other of boxes.filter((box) => box !== label))
+    expect(apart({ a: label, b: other })).toBe(true);
+});
+
+// 図の外へはみ出す右より、図の中に収まる左を先に使用する（正常系）
+test("test_place_er_marks_when_outside_layout", async () => {
+  // 準備（中の区間が、図の右端から 20px の縦の線）
+  const { renderMapErMarks } = await loadParts();
+  // 実行
+  const svg = renderMapErMarks({
+    layout: {
+      width: 420,
+      height: 400,
+      nodes: [
+        erNode({ id: "A", x: 280, y: 80 }),
+        erNode({ id: "B", x: 280, y: 300 }),
+      ],
+      groups: [],
+      wires: [
+        erWire({
+          id: "r1",
+          from: "A",
+          to: "B",
+          points: [
+            [380, 100],
+            [400, 100],
+            [400, 320],
+            [380, 320],
+          ],
+        }),
+      ],
+    },
+    relations: [
+      { ...erRelation({ id: "r1", from: "A", to: "B" }), label: "関連の名前" },
+    ],
+    dim: new Set(),
+  });
+  // 検証
+  const label = defined(
+    (await erTextBoxes(svg)).find((box) => box.name.startsWith("map-er-label")),
+  );
+  expect(svg).toMatch(/class="map-er-label"[^>]*x="392"[^>]*text-anchor="end"/);
+  expect(label.top).toBeGreaterThan(100);
+  expect(label.bottom).toBeLessThan(320);
+});
+
+/** 同じ状態への遷移を 1 つ持つ配置（状態 `s` は (200, 100) の 120×40） */
+const loopArgs = ({
+  nodes = [],
+  groups = [],
+  wires = [],
+  label = "もう一度試す",
+}: {
+  nodes?: Array<ReturnType<typeof plainNode>>;
+  groups?: Array<Area & { id: string; title: string; titleHeight: number }>;
+  wires?: Array<ReturnType<typeof plainWire>>;
+  label?: string;
+}) => ({
+  ...BARE_ARGS,
+  id: "map-1",
+  layout: {
+    width: 600,
+    height: 400,
+    nodes: [plainNode({ id: "s", x: 200, y: 100, w: 120, h: 40 }), ...nodes],
+    groups: groups.map((group) => ({
+      ...group,
+      ancestors: [],
+      collapsed: false,
+      faded: false,
+    })),
+    wires,
+  },
+  shapes: {},
+  loops: [{ wire: "t1", node: "s", label }],
+});
+
+/** 描いた同じ状態への遷移のラベルの矩形（文字の幅と高さの見積もり） */
+const loopLabelArea = async (html: string): Promise<Area | undefined> => {
+  const { MAP_ER } = await loadParts();
+  const match =
+    /<text class="map-state-loop-label[^>]*x="([-\d.]+)" y="([-\d.]+)">([^<]*)</.exec(
+      html,
+    );
+  if (!match) return undefined;
+  return {
+    x: Number(match[1]),
+    y: Number(match[2]) - MAP_ER.labelLine,
+    w: (match[3] ?? "").length * MAP_ER.labelChar,
+    h: MAP_ER.labelLine,
+  };
+};
+
+// 同じ状態への遷移のラベルを先に配置し、ほかのラベルを重ねない（正常系）
+test("test_render_map_state_diagram_when_loop_label", async () => {
+  // 準備
+  const { renderMapStateDiagram } = await loadParts();
+  const { wireLabelHeight, wireLabelWidth } = await loadLayout();
+  const crossing = wideLabel(8);
+  // 実行・検証（ラベルのすぐ上を通る線がラベルを持つ）
+  const near = renderMapStateDiagram(
+    loopArgs({
+      wires: [
+        plainWire({
+          id: "t2",
+          points: [
+            [0, 62],
+            [600, 62],
+          ],
+          label: crossing,
+        }),
+      ],
+    }),
+  );
+  const loop = defined(await loopLabelArea(near.html));
+  const tag = findTag({ html: near.html, needle: "mdmark-diagram-label" });
+  const at = /left:([-\d.]+)px;top:([-\d.]+)px/.exec(tag);
+  const [w, h] = [wireLabelWidth(crossing), wireLabelHeight(crossing)];
+  expect(
+    areasOverlap({
+      a: loop,
+      b: { x: Number(at?.[1]) - w / 2, y: Number(at?.[2]) - h / 2, w, h },
+    }),
+  ).toBe(false);
+  // 実行・検証（2 行のタイトルのすぐ下の状態。左側は空いている）
+  const title = { x: 262, y: 40, w: 300, h: 300 };
+  const titled = renderMapStateDiagram(
+    loopArgs({
+      groups: [{ id: "g", title: "一行目\n二行目", titleHeight: 48, ...title }],
+    }),
+  );
+  expect(
+    areasOverlap({
+      a: defined(await loopLabelArea(titled.html)),
+      b: { ...title, h: 48 },
+    }),
+  ).toBe(false);
+});
+
+// 同じ状態への遷移のラベルの置き場所が無ければ、ツールチップに出す（正常系）
+test.each([
+  { name: "説明なし", extra: {}, meanings: [], annotated: false },
+  {
+    name: "説明と注記",
+    extra: {
+      notes: { t1: "三回まで試す" },
+      annotations: { t1: [{ number: 1, html: "確認する" }] },
+    },
+    meanings: ["三回まで試す"],
+    annotated: true,
+  },
+  {
+    name: "ヒントがオフ",
+    extra: {
+      notes: { t1: "三回まで試す" },
+      annotations: { t1: [{ number: 1, html: "確認する" }] },
+      hints: false,
+    },
+    meanings: [],
+    annotated: false,
+  },
+])(
+  "test_render_map_state_diagram_when_loop_label_unplaced ($name)",
+  async ({ extra, meanings, annotated }) => {
+    // 準備（状態の上を、左右の端まで塞ぐ）
+    const { renderMapStateDiagram } = await loadParts();
+    const args = loopArgs({
+      nodes: [plainNode({ id: "wall", x: 0, y: 40, w: 600, h: 40 })],
+    });
+    // 実行
+    const part = renderMapStateDiagram({ ...args, ...extra });
+    // 検証
+    expect(part.html).not.toContain("map-state-loop-label");
+    const loop = /<g data-loop="t1">[\s\S]*?<\/g>/.exec(part.html)?.[0] ?? "";
+    const id = /class="map-wire-hit"[^>]*aria-describedby="([^"]+)"/.exec(
+      loop,
+    )?.[1];
+    expect(id).toBeDefined();
+    expect(loop).toContain('data-tip-owner="t1"');
+    const tip = tipFor({ tips: part.tips, owner: "t1" });
+    expect(tip).toContain(`id="${String(id)}"`);
+    const texts = tipTexts(tip);
+    expect(texts.headings[0]).toBe("もう一度試す");
+    expect(tip.includes("確認する")).toBe(annotated);
+    if (!annotated) expect(texts.meanings).toEqual(meanings);
+    else expect(texts.meanings).toContain("三回まで試す");
+  },
+);
+
+// 描いていないラベルを線の中ほどに出し、重なるラベルを隠す対象にする（正常系）
+test("test_render_map_c4_playing_label", async () => {
+  // 準備
+  const { renderMapC4PlayingLabel } = await loadParts();
+  const tight = tightLayout(wideLabel(20));
+  const merged = {
+    ...plainWire({
+      id: "m",
+      points: [
+        [0, 300],
+        [100, 300],
+        [100, 400],
+      ],
+      label: undefined,
+    }),
+    merged: [
+      { from: "a", to: "b", label: "一", fromLabel: "a", toLabel: "b" },
+      { from: "a", to: "c", label: "二", fromLabel: "a", toLabel: "c" },
+    ],
+  };
+  // 別の線のラベルは、置き場所が無い線の中ほど (200, 100) の下に重なる
+  const other = plainWire({
+    id: "other",
+    points: [
+      [200, 205],
+      [200, 245],
+    ],
+    label: "二字",
+  });
+  const layout = {
+    ...tight,
+    height: 420,
+    wires: [...tight.wires, merged, other],
+  };
+  const tall = `${wideLabel(20)}${"\n行".repeat(16)}`;
+  // 実行
+  const closed = renderMapC4PlayingLabel({
+    layout,
+    wire: "m",
+    label: "まとめた関係",
+  });
+  const unplaced = renderMapC4PlayingLabel({ layout, wire: "w", label: tall });
+  const placed = renderMapC4PlayingLabel({
+    layout,
+    wire: "other",
+    label: "二字",
+  });
+  // 検証
+  expect(closed?.html).toContain("map-c4-playing-label");
+  expect(closed?.html).toContain('data-wire="m"');
+  expect(closed?.html).toContain("left:100px;top:300px");
+  expect(closed?.hidden).toEqual([]);
+  expect(unplaced?.html).toContain("left:200px;top:100px");
+  expect(unplaced?.hidden).toEqual(["other"]);
+  expect(placed).toBeUndefined();
 });

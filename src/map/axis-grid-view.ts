@@ -44,7 +44,9 @@ import {
 } from "./map.part.ts";
 import type { MapArgs } from "./spec.ts";
 import {
+  applyMapSpec,
   emptyMapState,
+  type MapSpec,
   type MapState,
   mapHeightRecord,
   mapStatesOr,
@@ -660,17 +662,32 @@ export const attachMapAxisGrid = function* ({
     hints: config.features["hints"] === true,
     today: (options.today ?? localToday)(),
   };
+  const focusKey =
+    args.focus === undefined || grid.kind === "gitGraph"
+      ? undefined
+      : stateKeyOf({ grid, key: args.focus });
+  const spec: MapSpec = {
+    focus: focusKey,
+    collapsed: layout.collapsed,
+  };
+  const ids = knownIds(grid);
+  applyMapSpec({
+    index,
+    spec,
+    ids,
+    urlState: config.map.url_state,
+    states,
+    history,
+    location,
+  });
   let state: MapState = {
     ...emptyMapState(),
     ...readMapState({
       index,
-      ids: knownIds(grid),
+      ids,
       urlState: config.map.url_state,
-      focus:
-        args.focus === undefined || grid.kind === "gitGraph"
-          ? undefined
-          : stateKeyOf({ grid, key: args.focus }),
-      collapsed: layout.collapsed,
+      focus: spec.focus,
+      collapsed: spec.collapsed,
       states,
       location,
     }),
@@ -813,6 +830,7 @@ export const attachMapAxisGrid = function* ({
     writeMapState({
       index,
       state,
+      spec,
       urlState: config.map.url_state,
       states,
       history,

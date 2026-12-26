@@ -541,6 +541,12 @@ files:
     related:
       - to: MOD-472-234
         type: implements
+  - path: shared/reading-position.interact.ts
+    description: 要素の中身を描き直す間に、読んでいる箇所の画面上の位置を保つ処理を受け持ち、描き直しの前後のスクロールの補正を変える際に参照する。
+    tags: [topic:スクロール, topic:dom, action:描画, topic:位置, action:補正]
+    related:
+      - to: MOD-1121-1
+        type: implements
   - path: section/section.interact.ts
     description: 'モジュール構成『ライブラリ本体 / 見出しとセクション』のうち「セクションと行の詳細の開閉、Shift で入れ子をまとめて開閉、すべて開閉、URL の #ID で開く」を受け持ち、描いた文書での読者の操作を変える際に参照する。'
     tags: [topic:dom, topic:イベント, topic:セクション]

@@ -3988,6 +3988,64 @@ flows:
         item: constraints[map の範囲]
         type: requires
         when: フロー「正常系（範囲の外の map の図のタイトルの改行）」を変えるときに、制約「map の範囲」に従っているかを確認する。
+  - name: 正常系（1 つの改行と見出しの ID を指定する）
+    summary: '`breaks` と `headingIds` の指定で、改行と見出しの出力を呼び出しごとに切り替える'
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 改行と見出しを持つ Markdown
+        description: 先頭に `<!-- toc -->`、`## 概要` と 2 行の段落、`## 詳細 {#detail}` と、行末に `<br>` を記載した 2 行の段落を持つ文書
+      - name: 指定
+        description: '順に、指定なし・`breaks: true`・`headingIds: false`・指定なし'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown })
+        M-->>C: HTML 文字列
+        C->>M: render({ markdown, breaks: true })
+        M-->>C: 1 つの改行を br にした HTML 文字列
+        C->>M: render({ markdown, headingIds: false })
+        M-->>C: 見出しに id の無い HTML 文字列
+        C->>M: render({ markdown })
+        M-->>C: 1 回目と同じ HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 回目の HTML が、段落ごとに `<br />` を 1 つずつ持ち、見出しの `id` は 1 回目と同じ
+      - 3 回目の HTML の見出しが `id` と `mdmark-anchor` を持たず、`mdmark-toc` が無く、見出しの文字に `{#detail}` が残らない。`mdmark-section-body` が `data-section-key` の `section-概要`・`section-detail` を持つ
+      - 4 回目の HTML が 1 回目と同じ
+    test: test_normal_when_breaks_and_heading_ids_specified
+  - name: 異常系（改行と見出しの ID の指定が真偽値でない・TypeError）
+    summary: '`breaks`・`headingIds` に真偽値でない値を指定すると、TypeError を投げる'
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 誤った指定
+        description: '`breaks: "true"` と `headingIds: 0` の 2 通り'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown, breaks: "true" })
+        M-->>C: TypeError
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 通りとも `render` が `TypeError` を投げ、メッセージに誤った指定の名前（`breaks` か `headingIds`）を含む
+    test: test_error_when_breaks_or_heading_ids_not_boolean
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
@@ -4061,6 +4119,20 @@ request:
     location: argument
     description: 描く文書の、設定ファイルのフォルダからの相対パス（区切りは `/`）。エイリアスの行から描く用語集の表の `詳細` の列のリンク先を、描く文書からの相対パスに解くのに使用する
     example: docs/guide/用語集.mark.md
+  - name: breaks
+    type: boolean
+    required: false
+    default: '`false`'
+    location: argument
+    description: '`true` のとき、1 つの改行を `<br />` にする（制約「1 つの改行」）'
+    constraints: 真偽値。それ以外は `TypeError`
+  - name: headingIds
+    type: boolean
+    required: false
+    default: '`true`'
+    location: argument
+    description: '`false` のとき、見出しの `id` とアンカーを出力しない（制約「見出しの ID とアンカー」「目次」「セクション」）'
+    constraints: 真偽値。それ以外は `TypeError`
 response:
   - name: '-'
     type: string
@@ -4070,7 +4142,10 @@ response_notes: |-
   閉じたセクション・選んでいないタブ・ツールチップ・被参照の一覧の中身も文字列に含むため、スクリプトを動かさない環境でも読み込める。並べ替え・タブの切り替え・開閉などの操作は `mount` が付ける。
 exceptions:
   - name: なし（正常終了）
-    condition: 常に HTML 文字列を返却する。未知のマーカーと許可していない要素・属性は落とす
+    condition: '`breaks`・`headingIds` の指定が正しければ、常に HTML 文字列を返却する。未知のマーカーと許可していない要素・属性は落とす'
+  - name: TypeError
+    condition: '`breaks` か `headingIds` を真偽値でない値で指定する'
+    notes: メッセージに誤った指定の名前を含める
 constraints:
   - item: マーカーの書式
     constraint: '1 か所に付けるマーカーは `<!-- {名前}: {引数} -->`、範囲を持つマーカーは `<!-- {名前}: {引数} -->` 〜 `<!-- /{名前} -->`。
@@ -4188,11 +4263,11 @@ constraints:
     constraint: '`code` がオンのとき、言語が `tree` でない普通のコードブロック（言語なし・`text`・`plaintext` などの言語。言語 `tree` のファイルツリー・図の部品の範囲の `json`・埋め込んだ HTML の範囲の `html`・mermaid・CSV の表・map の範囲のコードブロックは除く）のうち、行頭の空白と罫線の縦線（`│`・`|`）の後に `├── `・`└── `・`|-- `・`` `-- `` が続く行を 2 行以上持つものを、制約『ステップ・ファイルツリー・バッジ』の言語 `tree` のコードブロックと同じ読み取りで `<div class="mdmark-tree">` にする。記載した言語を `div.mdmark-tree` の属性 `data-tree-language` に持たせる（言語なしは空の値）。罫線を読み取れない行を持つものは、言語 `tree` のコードブロックと同じ記載の警告を 1 つだけ配置し、記載した言語のコードブロックのまま描く。直前の `<!-- code: {JSON のオブジェクト} -->` の `tree_warning` が `false` のコードブロックはファイルツリーにせず、記載の警告を配置せずに記載した言語のまま描く'
     notes: '外観はモック `docs/mock/components/file-tree-plain-lines/`。確認ログ『言語が tree でない罫線を描いたファイルツリーの帯のラベル』『罫線のまま見せる指定 tree_warning: false の扱い』'
   - item: 見出しの ID とアンカー
-    constraint: 全ての見出しに GitHub と同じ規則の `id` を付ける（小文字にし、英数字・`-`・`_`・空白と英字以外の文字のほかを落とし、空白を `-` にする。同じ ID の 2 つ目から `-1`・`-2` を付ける）。見出しの文字の末尾に空白を挟んで `{#名前}`（名前は空白と `}` を含まない 1 文字以上）を記載した見出しは、名前をそのまま `id` にし、`{#名前}` を見出しの文字から除く（アンカーの `aria-label`・目次・右側の目次の文字も除いた文字にする）。名前の `id` は文字から作る `id` より先に決め、文字から作る `id` が名前と重なるときは並び順に依らず文字の側に `-1`・`-2` を付ける（記載の警告は出さない）。2 つ以上の見出しが同じ名前を持つときは、最初の見出しだけが名前の `id` を持ち、2 つ目からは文字から作る `id` を付け、その見出しの直前に記載の警告（名前がほかの見出しと重なることと、別の名前にする修正の方法）を配置する。名前が空の `{#}` と、空白か `}` を含むものは名前として読まず、見出しの文字のまま残す。見出しの ID は機能に関わらず付ける。`anchors` がオンのとき、見出しの中に `<a class="mdmark-anchor" href="#{ID}" aria-label="「{見出しの文字}」へのリンク">` を追加する
+    constraint: 全ての見出しに GitHub と同じ規則の `id` を付ける（小文字にし、英数字・`-`・`_`・空白と英字以外の文字のほかを落とし、空白を `-` にする。同じ ID の 2 つ目から `-1`・`-2` を付ける）。見出しの文字の末尾に空白を挟んで `{#名前}`（名前は空白と `}` を含まない 1 文字以上）を記載した見出しは、名前をそのまま `id` にし、`{#名前}` を見出しの文字から除く（アンカーの `aria-label`・目次・右側の目次の文字も除いた文字にする）。名前の `id` は文字から作る `id` より先に決め、文字から作る `id` が名前と重なるときは並び順に依らず文字の側に `-1`・`-2` を付ける（記載の警告は出さない）。2 つ以上の見出しが同じ名前を持つときは、最初の見出しだけが名前の `id` を持ち、2 つ目からは文字から作る `id` を付け、その見出しの直前に記載の警告（名前がほかの見出しと重なることと、別の名前にする修正の方法）を配置する。名前が空の `{#}` と、空白か `}` を含むものは名前として読まず、見出しの文字のまま残す。見出しの ID は機能に関わらず付ける。`headingIds` が `false` のときだけ、見出しの `id` とアンカーを出力しない（取り込みの `heading` と、タブ名にした見出しの扱いは変えない）。`anchors` がオンのとき、見出しの中に `<a class="mdmark-anchor" href="#{ID}" aria-label="「{見出しの文字}」へのリンク">` を追加する
   - item: 目次
-    constraint: '`<!-- toc -->` の場所に `<nav class="mdmark-toc" aria-label="目次">` とタイトル `<p class="mdmark-toc-title">目次</p>` を配置し、文書の h2〜h3 を階層どおりに入れ子にした `ul` の、各見出しの `#{ID}` へのリンクを並べる'
+    constraint: '`<!-- toc -->` の場所に `<nav class="mdmark-toc" aria-label="目次">` とタイトル `<p class="mdmark-toc-title">目次</p>` を配置し、文書の h2〜h3 を階層どおりに入れ子にした `ul` の、各見出しの `#{ID}` へのリンクを並べる。`headingIds` が `false` のときは、リンクの先が無いため何も出さない'
   - item: セクション
-    constraint: '`sections` がオンのとき、h1〜h4 の見出しに class `mdmark-heading` を付け、見出しの後ろから次の同じか上の階層の見出しの前までを `<div class="mdmark-section-body" id="section-{見出しの ID}" data-section="{open か closed}">` で囲む。見出しの直後の `<!-- section: {"open": false} -->` は `closed`、それ以外は `open`。中身は隠さずに出す（開閉は `mount` が付ける）'
+    constraint: '`sections` がオンのとき、h1〜h4 の見出しに class `mdmark-heading` を付け、見出しの後ろから次の同じか上の階層の見出しの前までを `<div class="mdmark-section-body" id="section-{見出しの ID}" data-section="{open か closed}">` で囲む。見出しの直後の `<!-- section: {"open": false} -->` は `closed`、それ以外は `open`。中身は隠さずに出す（開閉は `mount` が付ける）。`headingIds` が `false` のときは、`mdmark-section-body` の `id` の代わりに `data-section-key="section-{見出しの ID}"` を付ける'
   - item: 行の詳細
     constraint: '表の直後の `<!-- row-detail: {"at": 行の位置} -->` 〜 `<!-- /row-detail -->` の中身を、表の行の位置（見出し行を除いて 1 から）の行の直後に `<tr class="mdmark-row-detail" data-row="{行の位置}"><td colspan="{列の数}">…</td></tr>` で入れる。中身は隠さずに出す（開閉は `mount` が付ける）'
   - item: 図と表の番号
@@ -4655,6 +4730,14 @@ constraints:
     notes: その場に出すものの既定（ラベルのボタン）と属性 `thumbnail`・属性の名前 `modal` は確認ログの決定。箇条書きの中と文の途中の動画は、属性が無ければ制約「動画と音声」のとおり
   - item: 実行する環境
     constraint: DOM を使用せず、ブラウザと Node の両方で動く。Node では `dist/index.js` を `import()` で読み込んで呼ぶ
+  - item: 1 つの改行
+    constraint: |-
+      `breaks` が `true` のとき、表のセルを除く、段落・項目・引用などの行内の文字の 1 つの改行を `<br />` と改行の文字にする。次の改行は `<br />` にしない。
+
+      - 直前が `<br>`（`<br/>`・`<br />`）か、行末の空白 2 つ・`\` による改行
+      - 段落の外へ取り出す動画・音声の直前か直後。前後に文字があるときは、間に続く動画・音声の数によらず、前の文字と後の文字の間の改行を 1 つの `<br />` にまとめる
+
+      記法の読み取り（注意書きの 1 行目・マーカー・脚注の定義など）と、コードブロックの中は変えない。1 回の呼び出しの指定は、次の呼び出しに残らない
 test_file: tests/integration/lib/render.test.ts
 tags:
   - name: topic:api
@@ -4662,3 +4745,5 @@ tags:
   - name: tool:html
   - name: action:描画
   - name: topic:画像
+  - name: topic:改行
+  - name: topic:見出し

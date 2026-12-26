@@ -164,9 +164,13 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     const top = stack.at(-1);
     return top?.region?.id ?? top?.composite.id;
   };
+  /** 状態を返却する（無ければ作る）。入れ子の状態の中の記載なら、先に出た状態もその中へ移す */
   const ensure = (id: string): StateNode => {
     const found = states.get(id);
-    if (found) return found;
+    if (found) {
+      found.parent = scope() ?? found.parent;
+      return found;
+    }
     const state: StateNode = { id, label: id, kind: "state", parent: scope() };
     states.set(id, state);
     return state;
@@ -311,11 +315,11 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     });
     return true;
   };
-  /** 状態の宣言の行なら、入れ子の中の状態の宣言は、外で先に出た状態もその入れ子の状態の中へ移す */
+  /** 状態の宣言の行なら、状態を足す */
   const readDeclare = ({ text }: { text: string }): boolean => {
     const declared = DECLARE_RE.exec(text);
     if (!declared?.[1]) return false;
-    ensure(declared[1]).parent = scope();
+    ensure(declared[1]);
     return true;
   };
   /** 行の読み方（先に当たった読み方で読む。`}` は入れ子の状態を閉じる） */

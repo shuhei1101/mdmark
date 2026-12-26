@@ -7,7 +7,7 @@ primary_actor: 読者
 trigger: 読者が、大きい構成図の 1 つのグループを詳しく確認したくなる、またはグループの中を隠して全体を確認したくなる
 preconditions:
   - 文書に map の構成図が描かれている（『Mermaidと補足で図を描く』）
-success_guarantee: 中へ入るとグループの中だけが再配置され、外は薄く残り、戻るボタンと Esc で 1 段ずつ外へ戻れる。閉じたグループへの線は 1 本にまとまり、説明を持つ元の線はポインターを重ねるとツールチップに出る。開閉と中へ入った状態は、利用側のページが `documentKey` を指定して描いたとき、同じタブの中でページを再読み込みしても保つ。開閉は、利用側のページが本文を再描画しても保つ。
+success_guarantee: 中へ入るとグループの中だけが再配置され、外は薄く残り、戻るボタンと Esc で 1 段ずつ外へ戻れる。閉じたグループへの線は 1 本にまとまり、説明を持つ元の線はポインターを重ねるとツールチップに出る。開閉と中へ入った状態は、利用側のページが `documentKey` を指定して描いたとき、同じタブの中でページを再読み込みしても保つ。開閉と、最初に入るグループから外へ戻った状態は、利用側のページが本文を再描画しても保つ。
 minimal_guarantee: 戻る・開くと、元の図と同じ配置に戻る。
 scenarios:
   - name: 正常シナリオ
@@ -133,6 +133,7 @@ scenarios:
       - 開いたときに、指定のグループの中に入った図と戻るボタンが出る
       - 戻るボタンで全体へ戻ると、正常シナリオの全体の図と同じ配置になる
       - 別のグループの中へ入ってからページを再読み込みすると、`focus` ではなく保った状態のグループの中から描く
+      - 戻るボタンで全体へ戻ってからページを再読み込みすると、`focus` のグループの中に入らず、全体の図を描く
     test: test_normal_when_initial_focus
   - name: 正常シナリオ（クエリ文字列に保たない設定と、まとめた HTML の文書の切り替え）
     setup:
@@ -494,9 +495,40 @@ scenarios:
       - 閉じた「外の枠」に、「中の枠」のテーブルを含む「テーブル 3 件」と出る
       - 閉じた分類「記録」に「テーブル 2 件」と出る
     test: test_normal_when_er_subgraph_collapsed
+  - name: 正常シナリオ（最初に入るグループの外へ戻った後に再描画する）
+    setup:
+      - name: 図を描くページ
+        description: 『Mermaidと補足で図を描く』の正常シナリオと同じ
+        notes: '`mount` の戻り値の `update` で、本文を差し替えて再描画する。`documentKey` は指定しない'
+      - name: 最初の見せ方を持つ map の Markdown
+        description: 正常シナリオ（印の引数で最初に入る）と同じ文書と、その文書の map の範囲の外の段落の文字だけを変えた文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant D as map の図
+        P->>D: 設定と Markdown を指定して描かせる
+        D-->>U: 指定のグループに入った図
+        U->>D: 戻るボタンを押す
+        D-->>U: 全体の図
+        P->>D: 段落を変えた Markdown に差し替える
+        D-->>U: 全体の図
+      ```
+
+      <!-- /map -->
+    expected:
+      - 本文を差し替えた後も、`focus` のグループの中に入らず、全体の図が描かれている
+      - 差し替えた後に `focus` のグループの中へ入る操作をすると、そのグループの中に入った図と戻るボタンが出る
+    test: test_normal_when_updated_after_leaving_initial_focus
 tags:
   - name: topic:map
     main: true
   - name: topic:グループ
   - name: action:開閉
   - name: topic:er図
+  - name: topic:状態

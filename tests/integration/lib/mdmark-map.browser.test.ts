@@ -14,6 +14,7 @@ import {
   placeAfter,
   selectIn,
 } from "./focus-check.ts";
+import { expectElementReadingKept } from "./reading-check.ts";
 
 /** map の図のカスタム要素のプロパティ */
 type MapElement = HTMLElement & {
@@ -768,6 +769,7 @@ test(
     ): Promise<void> => {
       const { spec = { source: FOCUS_SOURCE, data }, ...rest } = focusCase;
       return expectFocusAfter({
+        vertical: () => outside.getBoundingClientRect().top,
         ...rest,
         assign: () => {
           Object.assign(element, spec);
@@ -879,8 +881,350 @@ test(
       from: tool("fit"),
       spec: pie,
       to: tool("fit"),
+      // 画面の更新の後に描き終える図の高さの変化は、ブラウザの表示位置の調整に任せる
+      vertical: null,
     });
     expect(clicks).toEqual([]);
   },
   MERMAID_WAIT_MS * 2,
 );
+
+/** グループ `g1`・`g2` と、グループの外の `e` を持つ構成図。`extra` は `g1` の外に加える行 */
+const keptSource = (extra = ""): string => `flowchart LR
+  subgraph g1 [受付の処理]
+    a --> b
+  end
+  subgraph g2 [保存の処理]
+    c --> d
+  end
+  b --> c
+  d --> e
+${extra}`;
+
+/** `g2` を閉じる補足 */
+const keptData = (): object => ({
+  version: 1,
+  layout: { g2: { collapsed: true } },
+});
+
+/** 図の種類ごとの、開閉できる項目を持つ Mermaid と、項目を 1 つ加えた Mermaid */
+const TOGGLED_KINDS: Array<{ kind: string; source: string; added: string }> = [
+  {
+    kind: "classDiagram",
+    source:
+      "classDiagram\n  class 注文 {\n    +int id\n    +送る()\n  }\n  class 明細 {\n    +int 数\n  }\n  注文 --> 明細\n",
+    added: "  class 商品 {\n    +int 値段\n  }\n",
+  },
+  {
+    kind: "erDiagram",
+    source:
+      "erDiagram\n  顧客 {\n    int id PK\n    string 名前\n  }\n  注文 {\n    int id PK\n  }\n  顧客 ||--o{ 注文 : 送る\n",
+    added: "  商品 {\n    int id PK\n  }\n",
+  },
+  {
+    kind: "sequenceDiagram",
+    source:
+      "sequenceDiagram\n  participant A as 画面\n  participant B as 受付\n  loop 届くごと\n    A->>B: 送る\n    B-->>A: 返却する\n  end\n",
+    added: "  A->>B: 終える\n",
+  },
+  {
+    kind: "mindmap",
+    source: "mindmap\n  root((論点))\n    費用\n      人件費\n    期間\n",
+    added: "    品質\n",
+  },
+  {
+    kind: "gantt",
+    source:
+      "gantt\n  dateFormat YYYY-MM-DD\n  section 設計\n  調べる :a1, 2026-10-01, 3d\n  決める :a2, after a1, 2d\n  section 実装\n  作る :b1, after a2, 5d\n",
+    added: "  確認する :b2, after b1, 2d\n",
+  },
+  {
+    kind: "stateDiagram-v2",
+    source:
+      "stateDiagram-v2\n  [*] --> s1\n  state s1 {\n    a --> b\n  }\n  s1 --> 完了\n",
+    added: "  完了 --> 控え\n",
+  },
+];
+
+/** 図の中の要素を 1 つ参照する */
+const inFigure = ({
+  root,
+  selector,
+}: {
+  root: ParentNode;
+  selector: string;
+}): HTMLElement =>
+  must({
+    value: root.querySelector<HTMLElement>(selector),
+    what: `${selector} の要素`,
+  });
+
+/** 開閉のボタン（図の種類ごとに属性が違う） */
+const TOGGLES =
+  "[data-group-toggle], [data-fragment-toggle], [data-node-toggle], [data-mindmap-toggle], [data-map-section-toggle]";
+
+/** 開閉のボタンが、開いた状態か */
+const isGroupOpen = ({ root, id }: { root: ParentNode; id: string }): boolean =>
+  inFigure({ root, selector: `[data-group-toggle="${id}"]` }).getAttribute(
+    "aria-expanded",
+  ) === "true";
+
+/** 開閉のボタンを押す */
+const toggleGroup = ({ root, id }: { root: ParentNode; id: string }): void => {
+  inFigure({ root, selector: `[data-group-toggle="${id}"]` }).click();
+};
+
+/** グループの中へ入る */
+const enterGroup = ({ root, id }: { root: ParentNode; id: string }): void => {
+  inFigure({ root, selector: `[data-group-enter="${id}"]` }).click();
+};
+
+/** 外へ戻る */
+const leaveGroup = (root: ParentNode): void => {
+  inFigure({ root, selector: '[data-tool="back"]' }).click();
+};
+
+/** 中へ入ったグループのタイトル（全体の図なら undefined） */
+const enteredTitle = (root: ParentNode): string | undefined =>
+  root.querySelector(".map-group-title.is-current")?.textContent;
+
+/** 代入して、図を描き直すまで待つ */
+const assignMap = async ({
+  element,
+  values,
+}: {
+  element: MapElement;
+  values: Pick<MapElement, "source" | "data" | "options">;
+}): Promise<void> => {
+  const before = element.firstElementChild;
+  Object.assign(element, values);
+  await vi.waitFor(() => {
+    expect(element.firstElementChild).not.toBe(before);
+  });
+  await settled(element);
+};
+
+/** 値を代入した `<mdmark-map>` を配置し、図を描き終えるまで待つ */
+const placeMap = async (
+  values: Pick<MapElement, "source" | "data" | "options">,
+): Promise<MapElement> => {
+  const element: MapElement = place(document.createElement("mdmark-map"));
+  Object.assign(element, values);
+  await settled(element);
+  return element;
+};
+
+/** 配布物の公開関数 `mount` */
+type MountModule = {
+  mount: (options: { el: HTMLElement; markdown: string }) => {
+    destroy: () => void;
+  };
+};
+
+// source・data・options の代入と、要素を取り除いて戻した後に、開閉・位置・選択・枠の高さ・中へ入ったグループを要素ごとに保つ（正常系（図のデータを代入し直しても状態を保つ））
+test("test_normal_when_state_kept_on_assign_across_browsers", async () => {
+  // 準備
+  await loadBuilt();
+  const element = await placeMap({ source: keptSource(), data: keptData() });
+  const other = await placeMap({ source: keptSource(), data: keptData() });
+  const node = () => inFigure({ root: element, selector: '[data-node="e"]' });
+  // 実行: g1 を閉じ、g2 を開き、ノードを動かして選び、枠の高さを変える
+  toggleGroup({ root: element, id: "g1" });
+  toggleGroup({ root: element, id: "g2" });
+  const box = node().getBoundingClientRect();
+  const from = {
+    bubbles: true,
+    pointerId: 1,
+    button: 0,
+    clientX: box.x + 4,
+    clientY: box.y + 4,
+  };
+  const to = { ...from, clientY: from.clientY + 40 };
+  const topBefore = node().offsetTop;
+  node().dispatchEvent(new PointerEvent("pointerdown", from));
+  window.dispatchEvent(new PointerEvent("pointermove", to));
+  window.dispatchEvent(new PointerEvent("pointerup", to));
+  await new Promise((resolve) => setTimeout(resolve));
+  press(inFigure({ root: element, selector: '[data-node="e"]' }));
+  const handle = inFigure({
+    root: element,
+    selector: ".mdmark-diagram-resize",
+  });
+  const heightBefore = viewportIn(element).clientHeight;
+  handle.focus();
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+  const state = () => ({
+    g1: isGroupOpen({ root: element, id: "g1" }),
+    g2: isGroupOpen({ root: element, id: "g2" }),
+    top: node().offsetTop,
+    selected: [
+      ...element.querySelectorAll<HTMLElement>("[data-node][data-selected]"),
+    ].map((item) => item.dataset["node"]),
+    height: viewportIn(element).clientHeight,
+  });
+  const kept = state();
+  expect(kept).toMatchObject({ g1: false, g2: true, selected: ["e"] });
+  expect(kept.top).toBeGreaterThan(topBefore);
+  expect(kept.height).toBeGreaterThan(heightBefore);
+  // 実行・検証: 4 通りの代入
+  for (const [label, values] of Object.entries({
+    同じsource: { source: keptSource() },
+    項目を加えたsource: { source: keptSource("  e --> f\n") },
+    同じdata: { data: keptData() },
+    同じoptions: { options: {} },
+  })) {
+    await assignMap({ element, values });
+    expect(state(), label).toEqual(kept);
+  }
+  // 実行・検証: 取り除いて戻す
+  const parent = must({ value: element.parentElement, what: "親の要素" });
+  const drawn = element.firstElementChild;
+  element.remove();
+  parent.prepend(element);
+  await vi.waitFor(() => {
+    expect(element.firstElementChild).not.toBe(drawn);
+  });
+  expect(state()).toEqual(kept);
+  // 実行・検証: ほかの種類の図
+  for (const { kind, source, added } of TOGGLED_KINDS) {
+    const figure = await placeMap({ source });
+    const toggle = () => inFigure({ root: figure, selector: TOGGLES });
+    expect(toggle().getAttribute("aria-expanded"), kind).toBe("true");
+    toggle().click();
+    expect(toggle().getAttribute("aria-expanded"), kind).toBe("false");
+    for (const next of [source, `${source}${added}`]) {
+      await assignMap({ element: figure, values: { source: next } });
+      expect(toggle().getAttribute("aria-expanded"), kind).toBe("false");
+    }
+  }
+  // 実行: 文書の図は g1、1 つ目の要素は g2 の中へ入る
+  const doc = place(document.createElement("div"));
+  const { mount } = unchecked<MountModule>(await built);
+  const mounted = mount({
+    el: doc,
+    markdown: `<!-- map -->\n\n\`\`\`mermaid\n${keptSource()}\`\`\`\n\n<!-- /map -->\n`,
+  });
+  try {
+    await settled(doc);
+    enterGroup({ root: doc, id: "g1" });
+    enterGroup({ root: element, id: "g2" });
+    await assignMap({ element, values: { source: keptSource() } });
+    await assignMap({ element: other, values: { source: keptSource() } });
+    // 検証
+    expect(enteredTitle(element)).toBe("保存の処理");
+    expect(enteredTitle(other)).toBeUndefined();
+    expect(enteredTitle(doc)).toBe("受付の処理");
+    expect(new URLSearchParams(location.search).get("map-1")).toBe("g1");
+  } finally {
+    mounted.destroy();
+    history.replaceState(null, "", location.pathname);
+  }
+}, 60_000);
+
+// 変わった開閉と focus の指定は指定のとおりにし、変わらない指定は利用者の操作を保つ（正常系（開閉と focus の指定・図の種類を変えて代入する））
+test("test_normal_when_initial_options_changed_across_browsers", async () => {
+  // 準備
+  await loadBuilt();
+  const element = await placeMap({
+    source: keptSource(),
+    options: { focus: "g1" },
+  });
+  const open = (id: string) => isGroupOpen({ root: element, id });
+  expect(enteredTitle(element)).toBe("受付の処理");
+  // 実行・検証: 同じ focus と、変えた focus
+  leaveGroup(element);
+  await assignMap({ element, values: { options: { focus: "g1" } } });
+  expect(enteredTitle(element)).toBeUndefined();
+  await assignMap({ element, values: { options: { focus: "g2" } } });
+  expect(enteredTitle(element)).toBe("保存の処理");
+  // 実行・検証: g2 を閉じる補足
+  leaveGroup(element);
+  toggleGroup({ root: element, id: "g1" });
+  await assignMap({ element, values: { data: keptData() } });
+  expect([open("g1"), open("g2")]).toEqual([false, false]);
+  toggleGroup({ root: element, id: "g2" });
+  await assignMap({ element, values: { data: keptData() } });
+  expect([open("g1"), open("g2")]).toEqual([false, true]);
+  // 実行・検証: 補足で閉じる新規のグループ
+  await assignMap({
+    element,
+    values: {
+      source: keptSource("  subgraph g3 [通知の処理]\n    f\n  end\n"),
+      data: {
+        version: 1,
+        layout: { g2: { collapsed: true }, g3: { collapsed: true } },
+      },
+    },
+  });
+  expect([open("g1"), open("g2"), open("g3")]).toEqual([false, true, false]);
+  // 実行・検証: 同じ ID のグループを持つほかの種類の図
+  await assignMap({
+    element,
+    values: {
+      source:
+        "stateDiagram-v2\n  state g1 {\n    a --> b\n  }\n  state g2 {\n    c --> d\n  }\n  g1 --> g2\n",
+      data: undefined,
+      options: undefined,
+    },
+  });
+  expect([open("g1"), open("g2")]).toEqual([true, true]);
+  // 実行・検証: 通知ブロックを挟んで元へ戻す
+  await assignMap({ element, values: { source: keptSource() } });
+  toggleGroup({ root: element, id: "g1" });
+  await assignMap({
+    element,
+    values: { source: 'pie title 内訳\n  "A" : 1\n' },
+  });
+  expect(element.querySelector(".mdmark-notice")).not.toBeNull();
+  await assignMap({ element, values: { source: keptSource() } });
+  expect([open("g1"), open("g2")]).toEqual([false, true]);
+});
+
+/** ノード 4 つの縦に並べる構成図 */
+const COLUMN_SOURCE = "flowchart TB\n  a --> b\n  b --> c\n  c --> d\n";
+
+// source・data・options の代入の前後で、要素より後ろの読んでいる段落の画面上の位置を保つ（正常系（図のデータを代入し直しても読んでいる位置を保つ））
+test("test_normal_when_reading_position_kept_across_browsers", async () => {
+  // 準備
+  await loadBuilt();
+  const kinds = TOGGLED_KINDS.filter(({ kind }) =>
+    ["gantt", "erDiagram", "sequenceDiagram"].includes(kind),
+  );
+  const cases = [
+    {
+      source: COLUMN_SOURCE,
+      assigns: [
+        { label: "同じ source", values: { source: COLUMN_SOURCE } },
+        { label: "同じ data", values: { data: { version: 1 } } },
+        { label: "同じ options", values: { options: {} } },
+        {
+          label: "ノードを加えた source",
+          taller: true,
+          values: {
+            source: `${COLUMN_SOURCE}  d --> e\n  e --> f\n  f --> g\n`,
+          },
+        },
+      ],
+    },
+    ...kinds.map(({ kind, source }) => ({
+      source,
+      assigns: [{ label: `同じ ${kind}`, values: { source } }],
+    })),
+  ];
+  // 実行・検証
+  for (const { source, assigns } of cases) {
+    await expectElementReadingKept({
+      create: () => {
+        const element: MapElement = document.createElement("mdmark-map");
+        Object.assign(element, { source });
+        return { element, drawn: () => settled(element) };
+      },
+      assigns: assigns.map(({ values, ...rest }) => ({
+        ...rest,
+        assign: (element) => {
+          Object.assign(element, values);
+        },
+      })),
+    });
+  }
+}, 120_000);

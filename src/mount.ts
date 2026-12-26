@@ -38,7 +38,7 @@ import { deferMediaLoads } from "./media/media-load.interact.ts";
 import { attachMermaid } from "./mermaid.ts";
 import { attachParts, type PartsHandle } from "./mount-parts.ts";
 import { attachPrint } from "./print.ts";
-import { renderDocument } from "./render/index.ts";
+import { checkRenderFlags, renderDocument } from "./render/index.ts";
 import type { ResolveIdLink } from "./render/sanitize.ts";
 import { attachBackToTop } from "./section/back-to-top.interact.ts";
 import type { SectionStates } from "./section/section.interact.ts";
@@ -59,6 +59,10 @@ import type { MdmarkIconNode } from "./shared/icon-node.logic.ts";
 import { defined } from "./shared/narrow.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import type { PartStates } from "./shared/part-states.interact.ts";
+import {
+  dropReadingPosition,
+  keepReadingPosition,
+} from "./shared/reading-position.interact.ts";
 import { attachTablePrint } from "./table/table-print.interact.ts";
 
 /** `mount` の `rendered` に指定する、`renderDocument` の戻り値のうち `mount` が使用する項目 */
@@ -109,6 +113,10 @@ export type MountOptions = {
   icons?: Record<string, MdmarkIconNode>;
   /** `id:` で始まるリンク先（`id:` を含む値）を開く URL に変える関数。本文のリンクと map のノードのリンクに使用する。省くと、`id:` のリンク先を許可しないリンク先として扱う */
   resolveIdLink?: ResolveIdLink | undefined;
+  /** 1 つの改行を `<br />` として描くか（既定 `false`） */
+  breaks?: boolean | undefined;
+  /** 見出しの `id` とアンカーを出し、URL の `#ID` を追うか（既定 `true`）。`false` のときは本文の目次も出さない。`rendered` の HTML は書き換えない */
+  headingIds?: boolean | undefined;
 };
 
 /** `onColumnsChange` が受け取る列の表示 */
@@ -182,6 +190,7 @@ const attachDiffInteractions = ({
     longColumnMin: config.table.longColumnMin,
     columnMaxRatio: config.table.columnMaxRatio,
     mediaAutoplay: opts.mediaAutoplay,
+    followHash: opts.headingIds !== false,
   });
 
 /** 差分のプレビューに出す埋め込んだ HTML の範囲を、文書に描くときと同じ描き方で描く関数を作る: 範囲の HTML を `html` のコードブロックに入れ `<!-- html -->` で囲んだ Markdown を文書を描く処理に経由し、得た枠の中身と、配置した要素にその描画の機能のオン・オフと操作できる部品の定義で記法の操作を付ける関数を返却する。`html` の機能がオフのときは枠が無く、空の文字と何もしない関数を返却する */
@@ -210,6 +219,8 @@ const createDiffHtmlRenderer = ({
       docId: opts.docId,
       references: opts.references,
       aliases: opts.aliases,
+      breaks: opts.breaks,
+      headingIds: opts.headingIds,
     });
     const template = document.createElement("template");
     template.innerHTML = rendered.html;
@@ -255,6 +266,8 @@ const previewOptionsOf = ({
   icons,
   resolveIdLink,
   mediaAutoplay,
+  breaks,
+  headingIds,
 }: MountOptions): Omit<MountOptions, "markdown" | "config" | "includes"> => {
   return {
     ...(index ? { index } : {}),
@@ -263,6 +276,8 @@ const previewOptionsOf = ({
     ...(icons ? { icons } : {}),
     ...(resolveIdLink ? { resolveIdLink } : {}),
     ...(mediaAutoplay ? { mediaAutoplay } : {}),
+    breaks,
+    headingIds,
   };
 };
 
@@ -496,13 +511,27 @@ const contentOf = (html: string): DocumentFragment => {
   return template.content;
 };
 
-/** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay` が合わないときは、何も描かずに `TypeError` を投げる */
+/** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay`・`breaks`・`headingIds` が合わないときは、何も描かずに `TypeError` を投げる */
 export const mount = ({
   el,
   ...opts
 }: MountOptions & { el: HTMLElement }): MountHandle => {
+  /** 文書を描く。`update` から始まった描画では、読んでいる箇所の表示位置を保つ */
+  const draw = (target: Parameters<typeof drawDocument>[0]): void => {
+    if (target.fromUpdate !== true) {
+      drawDocument(target);
+      return;
+    }
+    keepReadingPosition({
+      element: el,
+      timing: "frame",
+      redraw: () => {
+        drawDocument(target);
+      },
+    });
+  };
   /** 文書を描く。`markdown` が無いときは `rendered` を描く。`coloredFrom` は `blocks` で色分けするときの前の Markdown（`markdown` が後）、`fromUpdate` は `update` から始まった描画か */
-  const draw = ({
+  const drawDocument = ({
     markdown,
     coloredFrom,
     fromUpdate = false,
@@ -557,7 +586,7 @@ export const mount = ({
       diagramHeights: mountStates.diagramHeights,
       mediaWidths: mountStates.mediaWidths,
       revealHash: !fromUpdate,
-      followHash: !previewTargets.has(el),
+      followHash: !previewTargets.has(el) && opts.headingIds !== false,
     });
     startLoading({ body, rendered, drawn, isCurrent });
     const attached = attachParts({
@@ -623,6 +652,7 @@ export const mount = ({
   }
   checkBaseMarkdown(opts.baseMarkdown);
   checkCallbacks(opts);
+  checkRenderFlags(opts);
   // 比較元の Markdown（無ければ色分けしない）
   let base = opts.baseMarkdown ?? undefined;
   // 取り込む文書の表（`update` で差し替える）
@@ -687,6 +717,8 @@ export const mount = ({
       icons: opts.icons,
       resolveIdLink: opts.resolveIdLink,
       path: opts.path,
+      breaks: opts.breaks,
+      headingIds: opts.headingIds,
     });
   /** 描いた HTML を要素に入れ、中の操作できる部品の定義を返却する。`from` があれば、前の Markdown と比べて色分けする */
   const paint = (target: {
@@ -936,6 +968,7 @@ export const mount = ({
         return;
       }
       mountStates.flush();
+      dropReadingPosition(el);
       destroyed = true;
       sectionStates.clear();
       partStates.clear();

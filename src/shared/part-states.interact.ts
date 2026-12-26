@@ -20,7 +20,11 @@ export const PART_SELECTORS = {
 /** 部品の種類 */
 export type PartKind = keyof typeof PART_SELECTORS;
 
-/** 要素を囲む最も内側のセクションの中身の `id`（`root` の中に無ければ空の文字列） */
+/** セクションの中身の、開閉の記録の鍵（`data-section-key`。無ければ `id`） */
+export const sectionKeyOf = (body: HTMLElement): string =>
+  body.dataset["sectionKey"] ?? body.id;
+
+/** 要素を囲む最も内側のセクションの中身の鍵（`root` の中に無ければ空の文字列） */
 const sectionIdOf = ({
   root,
   element,
@@ -31,10 +35,10 @@ const sectionIdOf = ({
   const body = element.parentElement?.closest<HTMLElement>(
     ".mdmark-section-body",
   );
-  return body && root.contains(body) ? body.id : "";
+  return body && root.contains(body) ? sectionKeyOf(body) : "";
 };
 
-/** 部品を囲むセクションの `id` と、そのセクションの中の同じ種類の部品の何番目かで、記録の鍵を作る */
+/** 部品を囲むセクションの鍵と、そのセクションの中の同じ種類の部品の何番目かで、記録の鍵を作る */
 export const partKey = ({
   root,
   part,

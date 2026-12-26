@@ -5,12 +5,13 @@ import {
 } from "../shared/label-lines.logic.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import type { MapGroup } from "./data.ts";
-import type {
-  Direction,
-  Flowchart,
-  FlowEdge,
-  FlowGroup,
-  FlowNode,
+import {
+  claimMembers,
+  type Direction,
+  type Flowchart,
+  type FlowEdge,
+  type FlowGroup,
+  type FlowNode,
 } from "./flowchart.ts";
 import {
   brokenLineCount,
@@ -249,13 +250,36 @@ type ErReading = {
   relations: ErRelation[];
   problems: MapProblem[];
   groups: ErGroup[];
-  /** 開いている `subgraph` の並び（外から） */
-  stack: ErGroup[];
+  /** 開いている `subgraph` と、その中に直接記載したテーブルの名前の並び（外から） */
+  stack: Array<{ group: ErGroup; members: Set<string> }>;
+  /** テーブルの名前から、入る `subgraph` の ID */
+  owners: Map<string, string>;
   direction: Direction | undefined;
   current: OpenTable | undefined;
 };
 
-/** テーブルを返却する（無ければ今の `subgraph` の中に作る） */
+/** 最も内側の `subgraph` を閉じて、入るテーブルを決める */
+const closeSubgraph = (reading: ErReading): void => {
+  const closed = reading.stack.pop();
+  if (!closed) return;
+  claimMembers({
+    owners: reading.owners,
+    group: closed.group.id,
+    members: closed.members,
+  });
+};
+
+/** 開いたままの `subgraph` を内側から閉じ、テーブルを入る `subgraph` に入れて、`subgraph` の ID を返却する */
+const settleSubgraphs = (reading: ErReading): Set<string> => {
+  const groupIds = new Set(reading.groups.map((group) => group.id));
+  while (reading.stack.length > 0) closeSubgraph(reading);
+  for (const [name, owner] of reading.owners)
+    if (!groupIds.has(name))
+      reading.groups.find((group) => group.id === owner)?.tables.push(name);
+  return groupIds;
+};
+
+/** テーブルを返却する（無ければ作る）。`subgraph` の中の記載なら、その `subgraph` に記録する */
 const tableOf = ({
   reading,
   name,
@@ -263,11 +287,11 @@ const tableOf = ({
   reading: ErReading;
   name: string;
 }): ErTable => {
+  reading.stack.at(-1)?.members.add(name);
   const found = reading.tables.get(name);
   if (found) return found;
   const table: ErTable = { name, columns: [] };
   reading.tables.set(name, table);
-  reading.stack.at(-1)?.tables.push(name);
   return table;
 };
 
@@ -285,12 +309,12 @@ const readSubgraph = ({
   const group: ErGroup = {
     id,
     title: toMultilineLabel(subgraph[3]?.trim() ?? id),
-    parent: reading.stack.at(-1)?.id,
+    parent: reading.stack.at(-1)?.group.id,
     direction: undefined,
     tables: [],
   };
   reading.groups.push(group);
-  reading.stack.push(group);
+  reading.stack.push({ group, members: new Set() });
   return true;
 };
 
@@ -303,13 +327,13 @@ const readEndOrDirection = ({
   text: string;
 }): boolean => {
   if (text === "end" && reading.stack.length > 0) {
-    reading.stack.pop();
+    closeSubgraph(reading);
     return true;
   }
   const dir = DIRECTION_RE.exec(text);
   if (!dir?.[1]) return false;
   const value: Direction = dir[1] === "LR" || dir[1] === "RL" ? "LR" : "TB";
-  const current = reading.stack.at(-1);
+  const current = reading.stack.at(-1)?.group;
   if (current) current.direction = value;
   else reading.direction = value;
   return true;
@@ -375,6 +399,7 @@ export const parseErDiagram = (source: string): ErDiagram => {
     problems: [],
     groups: [],
     stack: [],
+    owners: new Map(),
     direction: undefined,
     current: undefined,
   };
@@ -403,7 +428,7 @@ export const parseErDiagram = (source: string): ErDiagram => {
     });
   }
   // 後ろの行の `subgraph` の ID を指していた関連のテーブルも除く
-  const groupIds = new Set(reading.groups.map((group) => group.id));
+  const groupIds = settleSubgraphs(reading);
   return {
     tables: [...reading.tables.values()].filter(
       (table) => !groupIds.has(table.name),
@@ -563,7 +588,7 @@ export const erToFlowchart = ({
     to: relation.to,
     arrow: relation.dashed ? "-.->" : "---",
     both: false,
-    label: undefined,
+    label: relation.label,
   }));
   return {
     direction: er.direction ?? "LR",

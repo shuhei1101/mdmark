@@ -61,6 +61,8 @@ export const attachMapClass = ({
       extension: {
         chart,
         kinds: MAP_CLASS_KINDS,
+        // ラベルの置き場所は、classPartInputs がクラスの左右に空ける
+        labelGap: false,
         overrides: (view) => {
           widths = view.widths;
           measureText = view.measureText;

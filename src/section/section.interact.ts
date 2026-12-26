@@ -3,6 +3,7 @@ import {
   type PartStates,
   partKey,
   recordOpen,
+  sectionKeyOf,
   startOpen,
 } from "../shared/part-states.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
@@ -13,7 +14,7 @@ import { revealTabTarget } from "../tabs/tabs.interact.ts";
 /** セクションの開閉を切り替える関数 */
 type SetOpen = (open: boolean) => void;
 
-/** 読者が開閉したセクションの開閉を、セクションの中身の `id` から引く記録。`marker` は記録したときの中身の `data-section` の値 */
+/** 読者が開閉したセクションの開閉を、セクションの中身の鍵（`sectionKeyOf`）から引く記録。`marker` は記録したときの中身の `data-section` の値 */
 export type SectionStates = Map<string, { open: boolean; marker: string }>;
 
 /** セクションの開閉の関数の記録。`attachSections` が操作を付けたセクションの中身から、そのセクションを開くか閉じる関数を参照する。削除する関数が取り除く */
@@ -57,6 +58,21 @@ const bodyOf = (heading: HTMLElement): HTMLElement | null => {
     : null;
 };
 
+/** `id` の無いセクションの中身に付ける `id` の通し番号 */
+let bodyCount = 0;
+
+/** セクションの中身に `id` が無ければ、ページで一意な `id` を付ける。付けた `id` を外す関数を返却する */
+const ensureBodyId = (body: HTMLElement): (() => void) => {
+  if (body.id !== "") {
+    return () => undefined;
+  }
+  bodyCount += 1;
+  body.id = `mdmark-section-${String(bodyCount)}`;
+  return () => {
+    body.removeAttribute("id");
+  };
+};
+
 /** セクションの見出し 1 つを開閉のボタンにし、閉じたセクションの中身を隠す。記録があり、マーカーが記録したときと同じなら記録の開閉で始め、開閉を変えるたびに記録へ書く。削除する関数を返却する */
 const attachSection = ({
   heading,
@@ -71,13 +87,15 @@ const attachSection = ({
   const button = document.createElement("button");
   button.className = "mdmark-section-toggle";
   button.type = "button";
+  const dropBodyId = ensureBodyId(body);
+  const key = sectionKeyOf(body);
   button.setAttribute("aria-controls", body.id);
   button.append(...[...heading.childNodes].filter((node) => node !== anchor));
   heading.prepend(button);
   const marker = body.dataset["section"] ?? "open";
   /** 読者が変えた開閉を記録へ書く */
   const remember = (open: boolean): void => {
-    states?.set(body.id, { open, marker });
+    states?.set(key, { open, marker });
   };
   /** ボタンと中身を開閉の状態にする */
   const show = (open: boolean): void => {
@@ -94,7 +112,7 @@ const attachSection = ({
   };
   sectionSetters.set(body, setOpen);
   headingBodies.set(heading, body);
-  const saved = states?.get(body.id);
+  const saved = states?.get(key);
   show(saved?.marker === marker ? saved.open : marker !== "closed");
   /** そのセクションを今と逆の状態にし、中の入れ子の全てのセクションを同じ状態にする */
   const toggleNested = (): void => {
@@ -131,6 +149,7 @@ const attachSection = ({
     heading.prepend(...button.childNodes);
     button.remove();
     body.removeAttribute("hidden");
+    dropBodyId();
     sectionSetters.delete(body);
     headingBodies.delete(heading);
   };

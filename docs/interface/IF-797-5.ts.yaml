@@ -214,8 +214,118 @@ flows:
       - '`c` のノードがフォーカスを持ち、補足の `layout` の `collapsed` で `g1` を閉じる `data` を代入すると、閉じた `g1` のノードがフォーカスを持つ。`g1` の開閉のボタンがフォーカスを持ち、`g1` を除いて別のグループ `g2` を残した `source` を代入すると `g2` の開閉のボタン、グループの無い `source` を代入すると `.mdmark-diagram-viewport` がフォーカスを持つ'
       - パネルを開いた間のみ出るボタンがフォーカスを持つ場合は、代入の後にパネルを開くボタンがフォーカスを持つ
       - '`options.unsupported` が `mermaid` の `pie` の図で倍率のボタンがフォーカスを持つ場合は、同じ内容を代入して描き終えた後に、倍率のボタンがフォーカスを持つ'
-      - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない。どの代入でも `mdmark-node-click` は届かず、`scrollY` が変わらない
+      - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない。どの代入でも `mdmark-node-click` は届かない
+      - どの代入の前後でも、要素の後ろのボタンの画面上の位置の差が 1px 以内。画面の更新の後に描き終える、`options.unsupported` が `mermaid` の `pie` の図は除く
     test: test_normal_when_focus_kept_on_source_assigned_across_browsers
+  - name: 正常系（図のデータを代入し直しても状態を保つ）
+    summary: 開閉・中へ入ったグループ・動かした位置などを、図の種類によらず、代入と取り除いて戻した後も要素ごとに保つ
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じページに、`<mdmark-map>` を 2 つと、同じグループを持つ map の範囲の文書を `mount` で描いた要素を 1 つ持つ。クエリ文字列は空
+        notes: WebKit と Chromium で開く
+      - name: 図のデータ
+        description: グループ `g1`・`g2` を持つ `flowchart LR` と、補足で `g2` を閉じる指定。ほかに、`classDiagram`（クラス）・`erDiagram`（テーブル）・`sequenceDiagram`（ブロック）・`mindmap`（項目）・`gantt`（section）・`stateDiagram-v2`（入れ子の状態）
+      - name: 代入するデータ
+        description: 同じ内容の `source`、ID を残して項目を 1 つ加えた `source`、同じ内容の `data`、同じ内容の `options` の 4 通り
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant M as 1 つ目の mdmark-map
+        participant N as 2 つ目の mdmark-map
+        participant D as mount で描いた文書
+        U->>M: g1 を閉じ、g2 を開き、ノードを動かす
+        A->>M: 4 通りのデータを順に代入する
+        M-->>U: 同じ状態の図
+        A->>M: 要素を取り除いて戻す
+        M-->>U: 同じ状態の図
+        U->>D: 文書の図で g1 の中へ入る
+        U->>M: g2 の中へ入る
+        A->>M: 同じ内容の source を代入する
+        M-->>U: g2 の中に入った図
+        A->>N: 同じ内容の source を代入する
+        N-->>U: 全体の図
+      ```
+
+      <!-- /map -->
+    expected:
+      - 4 通りの代入のどれの後も、`g1` は閉じ、`g2` は開いたまま。動かしたノードの位置・選択・変えた図の枠の高さも変わらない
+      - 要素をページから取り除いて戻した後も、同じ状態
+      - ほかの 6 種類の図でも、閉じた項目が、同じ内容の `source` と項目を加えた `source` の代入の後も閉じたまま
+      - 1 つ目の要素は `g2` の中に入ったまま、2 つ目の要素は全体の図のまま、文書の図は `g1` の中に入ったまま。クエリ文字列の `map-1` は、文書の図が入った `g1` のまま
+    test: test_normal_when_state_kept_on_assign_across_browsers
+  - name: 正常系（開閉と focus の指定・図の種類を変えて代入する）
+    summary: 指定が変わったグループは指定のとおりにし、変わらない指定は利用者の操作を保つ
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じページに、`<mdmark-map>` を 1 つ持つ
+      - name: 図のデータ
+        description: 'グループ `g1`・`g2` を持つ `flowchart LR`。`options` は `{ "focus": "g1" }`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant M as mdmark-map
+        A->>M: source と focus: g1 を指定する
+        M-->>U: g1 の中に入った図
+        U->>M: 戻るボタンを押す
+        A->>M: 同じ内容の options を代入する
+        M-->>U: 全体の図
+        A->>M: focus: g2 の options を代入する
+        M-->>U: g2 の中に入った図
+        U->>M: 外へ戻り、g1 を閉じる
+        A->>M: g2 を閉じる補足を代入する
+        M-->>U: g1 と g2 が閉じた図
+      ```
+
+      <!-- /map -->
+    expected:
+      - 外へ戻った後に同じ `focus` の `options` を代入すると、全体の図のまま。`focus` を `g2` に変えると、`g2` の中に入る
+      - '`g2` を閉じる補足を代入すると、`g2` が閉じ、利用者が閉じた `g1` も閉じたまま。続けて `g2` を開き、同じ補足を代入しても、`g2` は開いたまま'
+      - 補足で閉じる新規のグループ `g3` を加えると、`g3` が閉じた図になる
+      - '`source` を同じ ID のグループを持つ `stateDiagram-v2` に変えると、全てのグループが開いた図になる'
+      - '`flowchart` で `g1` を閉じた後に、読み込めない `source` を代入して通知ブロックにし、元の `source` へ戻すと、`g1` が閉じた図になる'
+    test: test_normal_when_initial_options_changed_across_browsers
+  - name: 正常系（図のデータを代入し直しても読んでいる位置を保つ）
+    summary: 画面より上にある要素へプロパティを代入しても、読んでいる段落の画面上の位置を保つ
+    setup:
+      - name: 配布物を読み込んだページ
+        description: インターフェース定義『グラフをカスタム要素で描く』の正常系（定義を代入し直しても読んでいる位置を保つ）と同じ。要素は `<mdmark-map>`
+        notes: WebKit と Chromium で開く。`overflow-anchor` はどの要素にも指定しない
+      - name: 図のデータ
+        description: ノード 4 つの `flowchart TB` と、ノードを 3 つ加えて高くなる `source`。`gantt`・`erDiagram`・`sequenceDiagram` は同じ内容の代入のみ
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant M as mdmark-map
+        U->>A: 位置 1500 までスクロールする
+        A->>M: 同じ内容の source・data・options を 1 つずつ代入する
+        M-->>U: 同じ位置に、読んでいた段落
+        A->>M: ノードを加えた source を代入する
+        M-->>U: 同じ位置に、読んでいた段落
+      ```
+
+      <!-- /map -->
+    expected:
+      - どの代入でも、代入の前後の段落の上端の位置の差が 1px 以内
+      - 位置 40 までスクロールし、要素が画面の中にある間に同じ内容を代入しても、スクロールの位置が 40 のまま
+    test: test_normal_when_reading_position_kept_across_browsers
 idempotent: true
 side_effects: 要素の中身を書き換え、map の図の操作を付ける。初めて描くときに map の部品のモジュール（`dist/map.js`）を読み込む。要素から `mdmark-node-click` を送信する。指定された文字列とオブジェクトは書き換えない
 callers:
@@ -296,9 +406,9 @@ constraints:
   - item: ノードの押下
     constraint: ノードを押すか、フォーカスして Enter を押すと、今の選択と強調に加えて `mdmark-node-click` を送信する。文書の map の範囲で描いた図は送信しない
   - item: 描き直し
-    constraint: プロパティを代入し直すと描き直す。中へ入ったグループと開閉は、同じ ID について保つ
+    constraint: プロパティを代入し直すと描き直す。中へ入ったグループと開閉は、同じ ID について保つ。保つ状態と例外は、制約「図の状態の保持」のとおり
   - item: 片付け
-    constraint: 要素をページから取り除くと `document` の受け取りを解除する。ページへ戻すと、保持しているプロパティで描き直す
+    constraint: 要素をページから取り除くと `document` の受け取りを解除する。ページへ戻すと、保持しているプロパティと図の状態で描き直す
   - item: 対応ブラウザ
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
@@ -336,6 +446,32 @@ constraints:
       同じ ID のノードが図のデータに残っていて、閉じたグループの中にある場合は、その閉じたグループのノードへ、中へ入ったグループの外にある場合は、図を表示する枠へフォーカスを移す。この扱いは、構成図の上に描く種類（`flowchart`・`erDiagram`・`stateDiagram-v2`・`classDiagram`・`architecture-beta`・C4 の図）のみとし、ほかの種類で描かれなくなった項目は、無くなった項目として扱う。閉じたグループの中に入って描かれなくなった線は、無くなった線として扱う。
       該当する要素が無い場合（ノードが 0 件の図・線が 1 本も無い図・グループが 1 つも無い図を含む）は、図を表示する枠（`.mdmark-diagram-viewport`）へフォーカスを移す
     notes: ノードが 0 件の Mermaid は、通知ブロックにならず、図を表示する枠を描く。指定の誤りで通知ブロックを描く場合は、フォーカスを戻さない
+  - item: 図の状態の保持
+    constraint: |-
+      利用者が変えた図の状態（開閉・中へ入ったグループ・選択・動かしたノードとグループの位置・動かした線の区間・参加者の並び順・グループの大きさ・図の枠の高さ）を要素ごとに持ち、プロパティの代入と、要素をページから取り除いて戻した後も保つ。`source` の図の種類によらず同じにする。
+
+      <!-- table: {"kind": "data"} -->
+
+      | 場合 | 扱い |
+      | --- | --- |
+      | 同じ ID のノード・グループ・線・ブロックが残っている | 状態を保つ |
+      | ID が無くなった | その ID の状態を捨てる |
+      | 最初から閉じる指定（補足の `layout` の `collapsed` と、Mermaid の `view: collapsed`）が、前の描画から変わった ID | 変わった指定の開閉にする。新規の ID も指定のとおりにする |
+      | `options.focus` が前の描画から変わった | 新しい `focus` に入る。省いた値に変わった場合は、今の状態を保つ |
+      | `options.focus` のグループから利用者が外へ戻った | 同じ `focus` の間は、代入の後も外のままにする |
+      | `source` の図の種類が変わった | 全ての状態を捨て、初めて描く場合と同じにする |
+      | 通知ブロックか mermaid の図を経て、前と同じ種類の図へ戻った | 前の map の図の状態を保つ |
+
+      <!-- /table -->
+
+      シーケンス図のブロックは、記載順の番号を ID とする。
+      中へ入ったグループは、ページの URL のクエリ文字列から読み取らず、書き込みもしない
+    decided_by: SC-797-2#scenarios[正常シナリオ（map の図を指定し直しても開閉と入ったグループを保つ）]
+    notes: URL のクエリ文字列はアプリのもので、`mount` で描いた文書の図のキー（`map-{図の番号}`）とも重なるため使用しない
+  - item: 描き直しの間の表示位置
+    constraint: プロパティの代入による描き直しで、インターフェース定義『グラフをカスタム要素で描く』の制約「描き直しの間の表示位置」と同じにする。部品のモジュールの読み込みを待つ間は、前の図と表示位置を変えない
+    decided_by: SC-797-2#scenarios[正常シナリオ（図を指定し直しても読んでいる位置を保つ）]
+    notes: '`options.unsupported` が `mermaid` の図は、画面の更新の後に描き終える高さの変化を、ブラウザの表示位置の調整に任せる'
 refs:
   - to: DATA-797-4
     type: requires
@@ -354,3 +490,5 @@ tags:
   - name: topic:api
   - name: topic:イベント
   - name: topic:フォーカス
+  - name: topic:状態
+  - name: topic:スクロール

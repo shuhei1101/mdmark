@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import type { MapSpec, MapState } from "../../../../src/map/state.ts";
 import { unchecked } from "../../../unchecked.ts";
 
 /** 図の状態の読み書きを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -191,6 +192,7 @@ test("test_write_map_state", async () => {
   // 実行
   writeMapState({
     index: 1,
+    spec: { collapsed: [] },
     state,
     urlState: true,
     states,
@@ -224,6 +226,7 @@ test("test_write_map_state_when_url_state_off", async () => {
   // 実行
   writeMapState({
     index: 1,
+    spec: { collapsed: [] },
     state,
     urlState: false,
     states,
@@ -255,6 +258,7 @@ test("test_write_map_state_when_left", async () => {
   // 実行
   writeMapState({
     index: 1,
+    spec: { collapsed: [] },
     state,
     urlState: true,
     states,
@@ -289,6 +293,7 @@ test("test_write_map_state_when_modal", async () => {
   // 実行
   writeMapState({
     index: 1,
+    spec: { collapsed: [] },
     state,
     urlState: true,
     states,
@@ -351,6 +356,7 @@ test("test_write_map_state_when_state_changed_after", async () => {
   };
   writeMapState({
     index: 1,
+    spec: { collapsed: [] },
     state,
     urlState: false,
     states,
@@ -372,6 +378,7 @@ test("test_write_map_state_when_height_saved", async () => {
   // 実行
   writeMapState({
     index: 1,
+    spec: { collapsed: [] },
     state: { ...emptyMapState(), collapsed: ["read"], height: undefined },
     urlState: false,
     states,
@@ -445,4 +452,320 @@ test("test_map_height_record_when_not_number", async () => {
   });
   // 検証
   expect(record.kept).toBeUndefined();
+});
+
+// 外へ戻った状態では focus に入らない（正常系）
+test("test_read_map_state_when_left", async () => {
+  // 準備
+  const { readMapState } = await loadState();
+  const spec = { focus: "read", collapsed: [] };
+  const enteredOf = (record: object) =>
+    readMapState({
+      index: 1,
+      ids: IDS,
+      urlState: true,
+      focus: "read",
+      collapsed: [],
+      states: stored({ spec, ...record }),
+      location: at(""),
+    }).entered;
+  // 実行・検証
+  expect(enteredOf({ left: true })).toBeUndefined();
+  expect(enteredOf({ entered: "ghost" })).toBe("read");
+  expect(enteredOf({})).toBe("read");
+});
+
+// 今の指定と、外へ戻った状態かを一緒に保つ（正常系）
+test("test_write_map_state_when_spec", async () => {
+  // 準備
+  const { emptyMapState, writeMapState } = await loadState();
+  const states = empty();
+  const { history } = recordingHistory();
+  const first = { focus: "read", collapsed: ["store"] };
+  const other = { focus: "place", collapsed: [] };
+  const write = ({
+    target,
+    ...options
+  }: {
+    target: States;
+    spec: MapSpec;
+    entered: string | undefined;
+    scope?: "modal";
+  }) => {
+    const { entered, ...rest } = options;
+    writeMapState({
+      index: 1,
+      state: { ...emptyMapState(), entered },
+      urlState: false,
+      states: target,
+      history,
+      location: at(""),
+      ...rest,
+    });
+    return target.get(KEY);
+  };
+  // 実行・検証（外へ戻った状態を書く）
+  expect(
+    write({ target: states, spec: first, entered: undefined }),
+  ).toMatchObject({ spec: first, left: true });
+  // 実行・検証（全画面の図は、元の図の指定と外へ戻った状態を保つ）
+  expect(
+    write({ target: states, spec: other, entered: undefined, scope: "modal" }),
+  ).toMatchObject({ spec: first, left: true });
+  // 実行・検証（中へ入った状態を書く）
+  const entered = write({ target: states, spec: first, entered: "lib" });
+  expect(entered).toMatchObject({ spec: first, entered: "lib" });
+  expect(entered?.["left"]).toBeUndefined();
+  // 実行・検証（空の記録に全画面の図の状態を書く）
+  const modal = write({
+    target: empty(),
+    spec: other,
+    entered: undefined,
+    scope: "modal",
+  });
+  expect(modal?.["spec"]).toEqual(other);
+  expect(modal?.["left"]).toBeUndefined();
+  expect(modal?.["entered"]).toBeUndefined();
+});
+
+/** 図の番号 1 に、変わった指定を反映する */
+const applySpec = async ({
+  states,
+  spec,
+  search = "",
+  urlState = true,
+}: {
+  states: Map<string, Partial<MapState>>;
+  spec: MapSpec;
+  search?: string;
+  urlState?: boolean;
+}) => {
+  const { applyMapSpec, readMapState } = await loadState();
+  const { history, calls } = recordingHistory();
+  const result = applyMapSpec({
+    index: 1,
+    spec,
+    ids: new Set([...IDS, "added"]),
+    urlState,
+    states,
+    history,
+    location: at(search),
+  });
+  const url = calls.at(-1);
+  return {
+    ...result,
+    url,
+    record: states.get(KEY),
+    // 書き換えた後の URL で読み取った、入るグループ
+    entered: readMapState({
+      index: 1,
+      ids: IDS,
+      urlState,
+      focus: spec.focus,
+      collapsed: spec.collapsed,
+      states,
+      location: at(url === undefined ? search : url.replace("/a.html", "")),
+    }).entered,
+  };
+};
+
+// 指定が同じなら記録を変えない（正常系）
+test("test_apply_map_spec_when_unchanged", async () => {
+  // 準備
+  const spec = { focus: "read", collapsed: ["store"] };
+  const states = stored({ collapsed: [], entered: "read", spec });
+  const set = vi.spyOn(states, "set");
+  // 実行
+  const { focusChanged, url } = await applySpec({
+    states,
+    spec: { focus: "read", collapsed: ["store"] },
+  });
+  // 検証
+  expect(set).not.toHaveBeenCalled();
+  expect(url).toBeUndefined();
+  expect(focusChanged).toBe(false);
+});
+
+// 変わった ID のみ、指定の開閉にする（正常系）
+test("test_apply_map_spec_when_collapsed_changed", async () => {
+  // 準備
+  const states = stored({
+    collapsed: ["lib", "store"],
+    entered: "read",
+    spec: { collapsed: ["store"] },
+  });
+  const spec = { collapsed: ["place", "added"] };
+  // 実行
+  const { record } = await applySpec({ states, spec });
+  // 検証
+  expect(new Set(record?.collapsed)).toEqual(
+    new Set(["lib", "place", "added"]),
+  );
+  expect(record?.spec).toEqual(spec);
+});
+
+// 再描画で変わった focus に入り、クエリ文字列を書き換える（正常系）
+test.each([
+  { urlState: true, url: "/a.html?map-1=place" },
+  { urlState: false, url: undefined },
+])(
+  "test_apply_map_spec_when_focus_changed ($urlState)",
+  async ({ urlState, url }) => {
+    // 準備
+    const states: Map<string, Partial<MapState>> = new Map();
+    await applySpec({
+      states,
+      spec: { focus: "read", collapsed: [] },
+      urlState,
+    });
+    states.set(KEY, {
+      entered: "lib",
+      collapsed: [],
+      spec: { focus: "read", collapsed: [] },
+    });
+    // 実行
+    const result = await applySpec({
+      states,
+      spec: { focus: "place", collapsed: [] },
+      search: "?map-1=lib",
+      urlState,
+    });
+    // 検証
+    expect(result.record?.entered).toBe("place");
+    expect(result.focusChanged).toBe(true);
+    expect(result.url).toBe(url);
+  },
+);
+
+// 読者が操作していない図でも、再描画で変わった focus をクエリ文字列より優先する（正常系）
+test("test_apply_map_spec_when_not_operated", async () => {
+  // 準備
+  const states: Map<string, Partial<MapState>> = new Map();
+  const search = "?map-1=lib";
+  const spec = { focus: "read", collapsed: [] };
+  await applySpec({ states, spec, search });
+  // 実行・検証（同じ指定）
+  const same = await applySpec({ states, spec, search });
+  expect(same.entered).toBe("lib");
+  expect(same.url).toBeUndefined();
+  expect(states.size).toBe(0);
+  // 実行・検証（変わった focus）
+  const changed = await applySpec({
+    states,
+    spec: { focus: "place", collapsed: [] },
+    search,
+  });
+  expect(changed.entered).toBe("place");
+  expect(changed.url).toBe("/a.html?map-1=place");
+  expect(changed.record?.spec?.focus).toBe("place");
+});
+
+// 保存した状態で描き始めた場合は、クエリ文字列を書き換えない（正常系）
+test.each([
+  { search: "?map-1=lib", entered: "lib" },
+  { search: "", entered: "place" },
+])(
+  "test_apply_map_spec_when_restored ($search)",
+  async ({ search, entered }) => {
+    // 準備
+    const states = stored({
+      entered: "lib",
+      collapsed: [],
+      spec: { focus: "read", collapsed: [] },
+    });
+    // 実行
+    const result = await applySpec({
+      states,
+      spec: { focus: "place", collapsed: [] },
+      search,
+    });
+    // 検証
+    expect(result.record?.entered).toBe("place");
+    expect(result.url).toBeUndefined();
+    expect(result.entered).toBe(entered);
+  },
+);
+
+// 省いた値に変わった場合は今の状態を保ち、同じ focus をもう一度指定すると入る（正常系）
+test("test_apply_map_spec_when_focus_omitted", async () => {
+  // 準備（外へ戻った図と、操作していない図）
+  const read = { focus: "read", collapsed: [] };
+  const omitted = { collapsed: [] };
+  const left: Map<string, Partial<MapState>> = stored({
+    left: true,
+    collapsed: [],
+    spec: read,
+  });
+  const untouched: Map<string, Partial<MapState>> = new Map();
+  await applySpec({ states: left, spec: read });
+  await applySpec({ states: untouched, spec: read });
+  // 実行・検証（外へ戻った図）
+  const stayed = await applySpec({ states: left, spec: omitted });
+  expect(stayed.record?.entered).toBeUndefined();
+  expect(stayed.record?.spec?.focus).toBeUndefined();
+  const entered = await applySpec({ states: left, spec: read });
+  expect(entered.record?.entered).toBe("read");
+  expect(entered.record?.left).toBeUndefined();
+  // 実行・検証（操作していない図）
+  const kept = await applySpec({ states: untouched, spec: omitted });
+  expect(kept.entered).toBe("read");
+  const again = await applySpec({ states: untouched, spec: read });
+  expect(again.entered).toBe("read");
+});
+
+// 前の指定が無い図では、記録に何も書かない（正常系）
+test.each([
+  { name: "空の記録", states: () => empty() },
+  { name: "高さだけの記録", states: () => stored({ height: 320 }) },
+])("test_apply_map_spec_when_not_saved ($name)", async ({ states }) => {
+  // 準備
+  const target = states();
+  const set = vi.spyOn(target, "set");
+  // 実行
+  const { focusChanged } = await applySpec({
+    states: target,
+    spec: { focus: "read", collapsed: ["store"] },
+  });
+  // 検証
+  expect(set).not.toHaveBeenCalled();
+  expect(focusChanged).toBe(true);
+});
+
+// 操作していない図の記録でも、別の mount で描き始めた時に変わった指定を反映する（正常系）
+test("test_apply_map_spec_when_restored_after_update", async () => {
+  // 準備
+  const { emptyMapState, writeMapState } = await loadState();
+  const read = { focus: "read", collapsed: [] };
+  const lib = { focus: "lib", collapsed: [] };
+  const recordAfter = async (specs: MapSpec[]) => {
+    const states: Map<string, Partial<MapState>> = new Map();
+    for (const spec of specs) await applySpec({ states, spec });
+    return new Map(states);
+  };
+  const changed = await recordAfter([read, { focus: "place", collapsed: [] }]);
+  const omitted = await recordAfter([read, { collapsed: [] }]);
+  const folded: Map<string, Partial<MapState>> = new Map();
+  writeMapState({
+    index: 1,
+    spec: { collapsed: [] },
+    state: { ...emptyMapState(), collapsed: ["store"] },
+    urlState: false,
+    states: folded,
+    history: recordingHistory().history,
+    location: at(""),
+    scope: "modal",
+  });
+  // 実行
+  const results = [
+    await applySpec({ states: changed, spec: lib }),
+    await applySpec({ states: omitted, spec: lib }),
+    await applySpec({
+      states: new Map(folded),
+      spec: { collapsed: ["place"] },
+    }),
+  ];
+  // 検証
+  expect(results[0]?.record?.entered).toBe("lib");
+  expect(results[1]?.record?.entered).toBe("lib");
+  expect(results[2]?.record?.collapsed).toEqual(["store", "place"]);
 });

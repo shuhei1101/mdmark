@@ -14,6 +14,7 @@ import {
   contrastRatio,
   createBrowserHolder,
   expectCountBelowTitle,
+  expectLabelInTooltip,
   expectTargetSize,
   mapWireOverlaps,
   overlaps,
@@ -21,6 +22,7 @@ import {
   resolveColorIn,
   targetSizeViolations,
   textContrastsOf,
+  wireLabelOverlaps,
 } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -1134,14 +1136,22 @@ test("test_long_wire_label", async () => {
         };
       }),
     );
-  expect(besides.map((item) => item.wire).sort()).toEqual(["a->b", "b->d"]);
+  expect(besides.map((item) => item.wire).sort()).toEqual(["a->b", "d->e"]);
   const across = besides.find((item) => item.wire === "a->b");
   // 横の線: ラベルの下端が線より上
   expect(across?.box.bottom).toBeLessThanOrEqual(across?.line?.top ?? 0);
+  const down = besides.find((item) => item.wire === "d->e");
+  // 縦の線: ラベルの左端が線より右
+  expect(down?.box.left).toBeGreaterThanOrEqual(
+    down?.line?.right ?? Number.POSITIVE_INFINITY,
+  );
   const short = await page
-    .locator('.mdmark-diagram-label[data-wire="b->c"]')
+    .locator('.mdmark-diagram-label[data-wire="a->c"]')
     .getAttribute("data-beside");
   expect(short).toBeNull();
+  await expect(wireLabelOverlaps({ page })).resolves.toMatchObject({
+    hits: [],
+  });
 });
 
 // L 字の線の縦の区間を右上のノードの右端より右へ動かした線が、そのノードの右の辺へ回り込む（WireRouteAfterDrag）
@@ -1525,4 +1535,41 @@ test("test_group_resized", async () => {
     expect(rect.bottom - button.bottom).toBeLessThanOrEqual(2);
     expect(button.right - button.left).toBeGreaterThanOrEqual(24);
   }
+});
+
+// 長いラベルを、ノードにもほかのラベルにも重ねずに描き、2 文字のラベルのみの段の間は広げない（WireLabelsClear）
+test("test_wire_labels_clear", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "wire-labels-clear" });
+  // 検証
+  await expect(wireLabelOverlaps({ page })).resolves.toEqual({
+    count: 8,
+    hits: [],
+  });
+  const gap = await page.evaluate(() => {
+    const left = document
+      .querySelector('.map-group[data-group="inner"]')
+      ?.getBoundingClientRect().right;
+    const right = document
+      .querySelector('.mdmark-diagram-node[data-node="notice"]')
+      ?.getBoundingClientRect().left;
+    const stage = document.querySelector<HTMLElement>(".mdmark-diagram-stage");
+    if (left === undefined || right === undefined || !stage)
+      throw new Error("グループかノードが無い");
+    return (
+      ((right - left) * stage.offsetWidth) / stage.getBoundingClientRect().width
+    );
+  });
+  expect(gap).toBeCloseTo(64, 0);
+});
+
+// 置き場所が無いラベルを描かず、線の押せる帯のツールチップに、ラベルと補足の説明を出す（WireLabelInTooltip）
+test("test_wire_label_in_tooltip", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "wire-label-in-tooltip" });
+  // 検証
+  await expectLabelInTooltip({
+    page,
+    label: "読み取った記法の結果を配置の計算へ渡す処理",
+  });
 });

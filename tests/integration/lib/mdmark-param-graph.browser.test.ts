@@ -3,6 +3,7 @@ import { userEvent } from "vitest/browser";
 import type { MdmarkParamChangeDetail } from "../../../src/index.ts";
 import { recordAt } from "../../value-at.ts";
 import { expectFocusAfter, placeAfter, selectIn } from "./focus-check.ts";
+import { expectElementReadingKept } from "./reading-check.ts";
 
 /** 操作できる部品のカスタム要素のプロパティ */
 type ParamElement = HTMLElement & { definition?: unknown };
@@ -195,7 +196,49 @@ test("test_normal_when_slider_operated_across_definition_assigned_across_browser
       },
       to: target,
       replaced: slider,
+      vertical: () => outside.getBoundingClientRect().top,
     });
   }
   expect(changes).toHaveLength(2);
 });
+
+// definition の代入の前後で、要素より後ろの読んでいる段落の画面上の位置を保つ（正常系（定義を代入し直しても読んでいる位置を保つ））
+test("test_normal_when_reading_position_kept_across_browsers", async () => {
+  // 準備
+  await loadBuilt();
+  // 実行・検証
+  await expectElementReadingKept({
+    create: () => {
+      const element: ParamElement =
+        document.createElement("mdmark-param-graph");
+      element.definition = rateDefinition();
+      return {
+        element,
+        drawn: () =>
+          vi.waitFor(() => {
+            expect(element.querySelector('input[type="range"]')).not.toBeNull();
+          }),
+      };
+    },
+    assigns: [
+      {
+        label: "同じ内容",
+        assign: (element) => {
+          Object.assign(element, { definition: rateDefinition() });
+        },
+      },
+      {
+        label: "折り返すタイトル",
+        taller: true,
+        assign: (element) => {
+          Object.assign(element, {
+            definition: {
+              ...rateDefinition(),
+              title: "折り返す長さのタイトル。".repeat(12),
+            },
+          });
+        },
+      },
+    ],
+  });
+}, 60_000);

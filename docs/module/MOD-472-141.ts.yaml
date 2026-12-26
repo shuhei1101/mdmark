@@ -185,6 +185,9 @@ constants:
       - key: groupTitleDragInset
         value: '30'
         description: 2 行以上のグループのタイトルの右に空ける幅（`src/index.css` の `.map-group-head` の `right` と合わせる。グループを動かす範囲 24px 以上を残す）
+      - key: wireLabelMax
+        value: '260'
+        description: 左右に並べる図で、段の間を広げる計算に使用する線のラベルの幅の上限（日本語 20 文字のラベルの幅 254px が収まる値）
   - name: MERMAID_ONLY_SHAPES
     title: 形状で描く Mermaid の形状
     container: src/map/layout.ts
@@ -210,9 +213,10 @@ functions:
       - '#functions[groupTitleHeight]'
       - '#functions[wireLabelHeight]'
       - MOD-1037-1#functions[toSingleLineLabel]
+      - '#functions[wireLabelWidth]'
     args:
       - name: params
-        type: '{ chart: Flowchart; view: MapView; options: { overrides: Record<string, MapOverride>; nodeFit: "height" | "width"; spread?: number; measureText: (text: string) => number } }'
+        type: '{ chart: Flowchart; view: MapView; options: { overrides: Record<string, MapOverride>; nodeFit: "height" | "width"; spread?: number; labelGap?: boolean; measureText: (text: string) => number } }'
         required: true
         description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
       - name: params.chart
@@ -224,7 +228,7 @@ functions:
         required: true
         description: 見せ方
       - name: params.options
-        type: '{ overrides: Record<string, MapOverride>; nodeFit: "height" | "width"; spread?: number; measureText: (text: string) => number }'
+        type: '{ overrides: Record<string, MapOverride>; nodeFit: "height" | "width"; spread?: number; labelGap?: boolean; measureText: (text: string) => number }'
         required: true
         description: ID ごとの上書きと、ノードの大きさの合わせ方と、名前の幅の測り方
       - name: params.options.overrides
@@ -243,12 +247,16 @@ functions:
         type: '(text: string) => number'
         required: true
         description: ノードの名前の文字（`LABEL_METRICS.nameSize`・太字）の 1 行の幅（px）を返却する関数。ブラウザで描く `attachMapFlow` は描くフォントで測る関数、DOM を持たない呼び出し（部品の描画のサーバー・単体テスト）は `estimateTextWidth` を指定する
+      - name: params.options.labelGap
+        type: boolean | undefined
+        required: false
+        description: 左右に並べる箱の段の間を、線のラベルの幅に合わせて広げるか。省くと `true`。ラベルを自分で配置するクラス図は `false` を指定する
     returns:
       type: MapLayout
       description: 配置の結果
     process: |-
       1. 見せ方で表示する木を作る。中へ入ったグループの外は `faded` で残し、閉じたグループは 1 つのノードにして（中へ入ったグループの外に薄く残すグループを含む。大きさは、タイトルを `toSingleLineLabel` で 1 行にした文字から決める）、そこへの線を同じ相手ごとに 1 本にまとめて元の線を `merged` に持つ。上書きの `size` を持たない葉は、上書きの `width` を持てばその幅、持たなければ `measureText` で測った名前の幅（`textWidth`）に左の余白（上書きの `padLeft`、無ければ `LABEL_METRICS.padX`）・右の余白 `LABEL_METRICS.padRight`・左右の枠線（`LABEL_METRICS.border` × 2）を加えた幅（小数は切り上げる）を `MAP_LAYOUT.minWidth` から上限（`nodeFit` が `height` なら `maxWidth`、`width` なら `maxWidthWide`）までに収めた幅にし、その幅から左右の余白と枠線を引いた幅で、名前を `measureText` で測って行に分けた（`splitLines`）行の数の `leafHeight` を高さにする（画像を持つ葉は `MAP_LAYOUT.imageHeight` と `MAP_LAYOUT.imageGap` を加える。分岐の葉も同じ幅と高さにする）。上書きの `size` を持つ葉は、その大きさにし、同じ幅で名前を行に分ける（表示する木を作る）
-      2. 内側のグループから順に、子孫の線を直下の子どうしの線に持ち上げ、`rankless` の線を除き、閉路の戻りを解除した最長路で段を決め、重心の 4 回の掃引で段の中の並びを決め、上書きの `align`・`order`・`justify`・`pos` を適用して大きさを決める。段の中の間と段の間には `spread` を追加する。上から下へ並べる箱の段の間は、`gapRank` と、図の線のラベルの `wireLabelHeight` の最大に `clearance` × 2 を加えた高さの、大きいほうにする（1 行と 2 行のラベルでは `gapRank` のまま）。グループの中身は、`groupPad` と `groupTitleHeight` の分下げて配置し、高さを `PlacedGroup` の `titleHeight` に入れる（閉じたグループは `groupTitle`）。タイトルの行の高さは、中身から箱の幅を決めた後に計算する。上書きの `titleLines`（描いて測った行の数）があれば、計算した行の数の代わりに使用する。線の `length` が 2 以上の線は、先のノードを元のノードから `length` 段離して段を決める。`invisible` の線は段と並びを決めるのに使用し、線の経路を引かず `wires` に含めない。アーキテクチャ図の `align` は、並べた ID を同じ段（`row`）か同じ列（`column`）にそろえる上書きにする。閉じたグループの葉の高さは、見積もりの高さと `groupTitle` + `closedCount` + 余白 上下 6px + `closedBorder` の大きいほうにする（グループの中を配置する）
+      2. 内側のグループから順に、子孫の線を直下の子どうしの線に持ち上げ、`rankless` の線を除き、閉路の戻りを解除した最長路で段を決め、重心の 4 回の掃引で段の中の並びを決め、上書きの `align`・`order`・`justify`・`pos` を適用して大きさを決める。段の中の間と段の間には `spread` を追加する。上から下へ並べる箱の段の間は、`gapRank` と、図の線のラベルの `wireLabelHeight` の最大に `clearance` × 2 を加えた高さの、大きいほうにする（1 行と 2 行のラベルでは `gapRank` のまま）。左から右へ並べる箱では、`labelGap` が `false` でなければ、隣り合う段ごとに、その 2 つの段の子をつなぐ線（向きによらない。見えない線と、閉じたグループへまとめた線を除く）のラベルの `wireLabelWidth` の最大（`wireLabelMax` を上限にする）に `clearance` × 2 を加えた幅と `gapRank` の、大きいほうにする。グループの中身は、`groupPad` と `groupTitleHeight` の分下げて配置し、高さを `PlacedGroup` の `titleHeight` に入れる（閉じたグループは `groupTitle`）。タイトルの行の高さは、中身から箱の幅を決めた後に計算する。上書きの `titleLines`（描いて測った行の数）があれば、計算した行の数の代わりに使用する。線の `length` が 2 以上の線は、先のノードを元のノードから `length` 段離して段を決める。`invisible` の線は段と並びを決めるのに使用し、線の経路を引かず `wires` に含めない。アーキテクチャ図の `align` は、並べた ID を同じ段（`row`）か同じ列（`column`）にそろえる上書きにする。閉じたグループの葉の高さは、見積もりの高さと `groupTitle` + `closedCount` + 余白 上下 6px + `closedBorder` の大きいほうにする（グループの中を配置する）
       3. 外側から座標を追加して図の座標にし、線の経路を引く。線の端が開いたグループの ID（Mermaid の `subgraph` を指す線）なら、そのグループの枠につなぐ（線の経路を引く）
     unit_tests:
       - name: test_layout_map_when_length_and_invisible
@@ -407,6 +415,24 @@ functions:
         condition: 2 行のタイトルのグループに、`titleLines` の 3 を指定する
         mock: なし
         expected: '`titleHeight` が 66 で、中のノードが 18 下がる'
+      - name: test_layout_map_when_label_gap
+        case: 正常
+        summary: 左右に並べる図の段の間を、ラベルの幅に合わせて広げる
+        condition: '`flowchart LR` で `a -->|日本語 20 文字| b`・`b -->|2 文字| c`・`a -->|30 文字| d`（`d` は `b` と同じ段）の構成図を配置する。同じ図を `labelGap: false` でも配置する'
+        mock: なし
+        expected: '`a` と `b` の間が 260 + 24px、`b` と `c` の間が 64px。`labelGap: false` ではどちらも 64px'
+      - name: test_layout_map_when_label_gap_in_groups
+        case: 正常
+        summary: グループをまたぐ線のラベルは、両端を含むグループどうしの間を広げる
+        condition: '`flowchart LR` で、`subgraph g1` の中の `a` から `subgraph g2` の中の `b` へ、日本語 15 文字のラベルの線を引く。段を 2 つ離れた線にも同じラベルを付ける'
+        mock: なし
+        expected: '`g1` と `g2` の間がラベルの幅 + 24px。2 つ離れた線のラベルでは段の間が変わらない'
+      - name: test_layout_map_when_label_gap_vertical
+        case: 正常
+        summary: 上下に並べる図の段の間は、ラベルの幅で変えない
+        condition: '`flowchart TB` で日本語 20 文字のラベルの線'
+        mock: なし
+        expected: 段の間が 64px
   - name: routeWires
     title: 線の経路を引く
     kind: 関数
@@ -800,16 +826,46 @@ functions:
         condition: 1 行と 3 行のラベル
         mock: なし
         expected: 20 と 53
+  - name: wireLabelWidth
+    title: 線のラベルの幅を見積もる
+    kind: 関数
+    container: src/map/layout.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: 最も広い行の文字の幅（12px の文字）を整数に切り上げ、左右の余白と枠線の 14px を加えた幅を返却する。整数にするのは、段の間に使用しても、ノードとグループの座標に小数が入らないようにするため。段の間の計算と、ラベルの配置の両方で使用する
+    args:
+      - name: text
+        type: string
+        required: true
+        description: ラベルの文字（改行の文字を含んでよい）
+    returns:
+      type: number
+      description: 幅（px）
+    callees:
+      - '#functions[textWidth]'
+      - '#functions[estimateTextWidth]'
+    unit_tests:
+      - name: test_wire_label_width
+        case: 正常
+        summary: 最も広い行の幅にする
+        condition: 日本語 20 文字のラベルと、日本語 3 文字と 5 文字の 2 行のラベルと、文字の幅の見積もりが小数になる半角の英字のラベル
+        mock: なし
+        expected: '`254` と `74`。英字のラベルは整数'
 lead: '入れ子のグループの自動配置と線の経路を受け持ち、構成図の配置を変えるときに参照する。'
 tags:
   - name: topic:map
     main: true
   - name: topic:図
   - name: action:配置
+  - name: topic:ラベル
+  - name: topic:線
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `wireLabelWidth` | ラベル・幅・labelWidth・textWidth | `map.part.ts` の内部の関数 `labelWidth` | 既存をこのファイルへ移す。段の間の計算と、ラベルの配置が同じ幅を使用する |
+    | `MAP_LAYOUT.wireLabelMax` | ラベル・幅・上限・max | `MAP_LAYOUT.gapRank`（段の間の最小）・`wireLabelHeight`（上下に並べる図の高さ） | 別途新規作成する。幅の上限を持つ既存の値は無い |
     | `MAP_LAYOUT.groupTitleDragInset` | グループ・タイトル・右の余白・inset | `groupTitleInset`（タイトルの文字の外の幅） | 別途新規作成する。`groupTitleInset` は全てのタイトルに適用し、2 行以上のタイトルのみに適用する幅と意味が違う |
     | `brokenLineCount` | 行の数・折り返し・lines・splitLines・drawnNameLines | `splitLines`（行に分ける）・`flow-view.ts` の `drawnNameLines`（描いた行を数える） | `splitLines` を使用し、改行を持たない文字を 1 行と数える決まりのみを持つ関数を別途新規作成する。呼ぶ側が複数あるため、決まりを 1 か所にまとめる |
     | `groupTitleHeight` | グループ・タイトル・高さ・groupTitle | `MAP_LAYOUT.groupTitle`（固定の 36px）・`leafHeight`（種類の行を含むノードの高さ） | 別途新規作成する。固定の値は改行を持たないタイトルの高さとして使用する |

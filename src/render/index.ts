@@ -12,6 +12,7 @@ import { type MdmarkIndex, normalizeIndex } from "../knowledge/index-shape.ts";
 import { fileTitle } from "../knowledge/paths.ts";
 import type { MdmarkReferences } from "../knowledge/references.ts";
 import type { MdmarkIconNode } from "../shared/icon-node.logic.ts";
+import { isBoolean } from "../shared/narrow.logic.ts";
 import type { CollectedWarning } from "../shared/syntax-warning.syntax.ts";
 import { createParser, type RenderEnv } from "./parser.ts";
 import { type ResolveIdLink, sanitize } from "./sanitize.ts";
@@ -80,6 +81,8 @@ export const renderDocument = ({
   icons,
   resolveIdLink,
   path,
+  breaks = false,
+  headingIds = true,
   markdown,
 }: {
   /** Markdown */
@@ -102,6 +105,10 @@ export const renderDocument = ({
   resolveIdLink?: ResolveIdLink | undefined;
   /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
   path?: string | undefined;
+  /** 1 つの改行を `<br />` にするか（既定 `false`） */
+  breaks?: boolean | undefined;
+  /** 見出しの ID とアンカーを出すか（既定 `true`） */
+  headingIds?: boolean | undefined;
 }): RenderedDocument => {
   parser ??= createParser();
   const index = indexOf({
@@ -121,6 +128,8 @@ export const renderDocument = ({
     featureOptions: [],
     markNotes: [],
     features: {},
+    breaks,
+    headingIds,
     headings: [],
     nonce: createNonce(),
     index,
@@ -168,7 +177,22 @@ export const collectWarnings = ({
   return renderDocument({ markdown, config: resolved }).warnings;
 };
 
-/** 画面を持たずに Markdown を本文の HTML 文字列にする */
+/** `breaks`・`headingIds` が指定されて真偽値でないときに、その名前を含む `TypeError` を投げる */
+export const checkRenderFlags = ({
+  breaks,
+  headingIds,
+}: {
+  breaks?: unknown;
+  headingIds?: unknown;
+}): void => {
+  for (const [name, value] of Object.entries({ breaks, headingIds })) {
+    if (value !== undefined && !isBoolean(value)) {
+      throw new TypeError(`${name} は真偽値で指定してください`);
+    }
+  }
+};
+
+/** 画面を持たずに Markdown を本文の HTML 文字列にする。`breaks`・`headingIds` が真偽値でないときは `TypeError` を投げる */
 export const render = ({
   markdown,
   ...opts
@@ -189,7 +213,12 @@ export const render = ({
   resolveIdLink?: ResolveIdLink | undefined;
   /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
   path?: string;
+  /** 1 つの改行を `<br />` にするか（既定 `false`） */
+  breaks?: boolean | undefined;
+  /** 見出しの ID とアンカーを出すか（既定 `true`） */
+  headingIds?: boolean | undefined;
 }): string => {
+  checkRenderFlags(opts);
   const config = resolveConfig({ config: opts.config });
   return renderDocument({
     markdown,
@@ -202,5 +231,7 @@ export const render = ({
     icons: opts.icons,
     resolveIdLink: opts.resolveIdLink,
     path: opts.path,
+    breaks: opts.breaks,
+    headingIds: opts.headingIds,
   }).html;
 };

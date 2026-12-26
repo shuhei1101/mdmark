@@ -549,6 +549,108 @@ scenarios:
       - セクションの開閉が動き、ページに捕捉されない例外が出ていない
       - もう一度描いた文書 A で、開いたセクションが閉じている
     test: test_error_when_state_storage_unavailable
+  - name: 正常シナリオ（1 つの改行を改行として描く）
+    setup:
+      - name: 文書を 2 つ描くページ
+        description: バージョンを固定した URL で配布物を読み込み、同じ Markdown を、1 つの改行を改行として描く指定を付けた要素と、省いた要素に描く HTML
+      - name: 改行を持つ Markdown
+        description: 2 行の段落、2 行の項目と引用と入れ子の箇条書きを持つ箇条書き、行末に `<br>` を記載した 2 行、行末に空白 2 つを配置した 2 行、文字・動画・文字の 3 行、続けた 2 つの動画の 2 行、音声の次の行に文字を記載した 2 行を、それぞれ空行で区切って持つ文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 改行の指定と Markdown を指定して描かせる
+        P->>M: 同じ Markdown を、指定を省いて描かせる
+        M-->>P: 記載した位置で改行した文書と、改行しない文書
+        P-->>U: 2 つの文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 指定を付けた文書では、段落・箇条書きの項目・項目の中の引用と入れ子の項目の文字が、記載した位置で改行して表示される
+      - 指定を付けた文書では、行末に `<br>` を記載した行と、行末に空白 2 つを配置した行の後の改行が、1 つずつになる
+      - 指定を付けた文書では、動画の前後の文字の間と、続けた 2 つの動画の間に、空の行も空の段落も出ない
+      - 指定を付けた文書では、音声の次の行の文字の段落の先頭に、空の行が出ない
+      - 指定を省いた文書では、段落の 2 行が 1 つの行につながって表示される
+    test: test_normal_when_line_breaks_kept
+  - name: 正常シナリオ（見出しに ID を付けずに描く）
+    setup:
+      - name: 文書を 2 つ描くページ
+        description: 指定を省いて本文の文書を描く要素と、縦にスクロールする区画の中で、見出しに ID を付けない指定をしてコメントの文書を描く要素を持つ HTML。URL の末尾に `#概要` を付けて開く
+      - name: 同じ見出しを持つ 2 つの Markdown
+        description: どちらも、画面より長い段落の後に `## 概要` と `## 詳細` の見出しと段落を持つ文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        U->>P: #概要 付きの URL を開く
+        P->>M: 本文の Markdown を指定して描かせる
+        P->>M: 見出しに ID を付けない指定と、コメントの Markdown を指定して描かせる
+        M-->>P: 本文の「概要」の見出しへ移る
+        P-->>U: 本文の「概要」と、先頭のままのコメント
+        U->>P: URL の #ID を #詳細 に変える
+        P-->>U: 本文の「詳細」と、先頭のままのコメント
+        P->>M: コメントの Markdown を差し替える
+        P-->>U: 先頭のままのコメント
+      ```
+
+      <!-- /map -->
+    expected:
+      - ページの中で ID `概要` を持つ要素が、本文の文書の見出しだけになる
+      - コメントの文書の見出しに、アンカーのリンクが無い
+      - 描いた直後と、URL の `#ID` を変えた後の両方で、本文の文書の見出しが画面に入り、コメントの文書の区画のスクロールの位置が 0 のまま変わらない
+      - コメントの文書を差し替えても、区画のスクロールの位置が 0 のまま変わらない
+    test: test_normal_when_heading_ids_omitted
+  - name: 正常シナリオ（図を持つ文書を差し替えても読んでいる位置を保つ）
+    setup:
+      - name: 文書を描いたページ
+        description: '図を持つ文書を描いた要素の後ろに、画面の高さの 3 倍を超える段落を並べた HTML。ページのスクロールで表示するものと、`overflow: auto` の区画の中に同じ中身を配置したものの 2 通り'
+        notes: WebKit と Chromium で開く。ページは、どの要素にも `overflow-anchor` を指定しない
+      - name: 図を持つ Markdown
+        description: グラフ・操作できる部品・map の図の後ろに、画面の高さを超える段落を並べた文書と、その文書の先頭に段落を 5 つ加えた文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        U->>P: 文書の図より下の段落までスクロールする
+        P->>M: 同じ Markdown に差し替える
+        M-->>U: 画面上の同じ位置に、読んでいた段落
+        U->>P: 文書の後ろの段落までスクロールする
+        P->>M: 同じ Markdown に差し替える
+        M-->>U: 画面上の同じ位置に、読んでいた段落
+        P->>M: 段落を加えた Markdown に差し替える
+        M-->>U: 画面上の同じ位置に、読んでいた段落
+      ```
+
+      <!-- /map -->
+    expected:
+      - 文書の中の段落を読んでいる間に同じ Markdown に差し替えると、図を描き終えた後も、その段落の画面上の位置が変わらない
+      - 文書の後ろの段落を読んでいる間に、同じ Markdown と、段落を加えて文書が高くなる Markdown のどちらに差し替えても、図を描き終えた後も、その段落の画面上の位置が変わらない
+      - 'ページのスクロールと、`overflow: auto` の区画のスクロールで、結果が同じになる'
+    test: test_normal_when_updated_while_reading
+    refs:
+      - to: SC-797-2
+        item: scenarios[正常シナリオ（図を指定し直しても読んでいる位置を保つ）]
+        type: change_together
+        when: 図を描き直した後のスクロールの位置の期待値を変える際に、文書の差し替えとカスタム要素の期待値を合わせる。
 lead: 利用側のページが、要素と Markdown と設定を mdmark に指定し、ブラウザで文書を描く。描いた後に本文だけを差し替えたり、片付けたりできる。
 primary_actor: mdmark を使用するアプリのページ
 stakeholders:
@@ -569,3 +671,6 @@ tags:
   - name: topic:api
   - name: topic:文書
   - name: topic:状態
+  - name: topic:改行
+  - name: topic:見出し
+  - name: topic:スクロール

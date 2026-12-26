@@ -13,7 +13,9 @@ response:
     description: 本文の HTML 文字列
 exceptions:
   - name: なし（正常終了）
-    condition: 常に HTML 文字列を返却する
+    condition: '`breaks`・`headingIds` の指定が正しければ、常に HTML 文字列を返却する'
+  - name: TypeError
+    condition: インターフェース定義『文書をHTML文字列にする』と同じ
 constraints:
   - item: 実行環境による違い
     constraint: ブラウザと Node のどちらでも同じ文字列を返却する。DOM に頼らない

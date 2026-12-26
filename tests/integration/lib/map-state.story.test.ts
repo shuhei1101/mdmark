@@ -15,6 +15,7 @@ import {
   overlaps,
   pageOverflows,
   textContrastsOf,
+  wireLabelOverlaps,
 } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -402,4 +403,15 @@ test("test_line_breaks", async () => {
   await expectLineTexts({ kind: "state", reader });
   await expectNoBreakTags({ label: "state", reader });
   await expectFlowApart({ kind: "state", reader });
+});
+
+// 同じ状態への遷移を含む長いラベルを、状態にもほかのラベルにも重ねずに描く（WireLabelsClear）
+test("test_wire_labels_clear", async () => {
+  // 準備・実行
+  const page = await openState({ id: "wire-labels-clear" });
+  // 検証
+  await expect(wireLabelOverlaps({ page })).resolves.toEqual({
+    count: 5,
+    hits: [],
+  });
 });

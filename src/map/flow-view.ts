@@ -67,7 +67,9 @@ import {
 } from "./map.part.ts";
 import type { MapArgs, MapKind, MapLine } from "./spec.ts";
 import {
+  applyMapSpec,
   emptyMapState,
+  type MapSpec,
   type MapState,
   mapHeightRecord,
   mapStatesOr,
@@ -158,6 +160,8 @@ export type MapFlowExtension = {
   selectable?: ((id: string) => boolean) | undefined;
   /** 線ごとのデータの印の向き（undefined なら線の元から先。both の線は両向き） */
   packetDirection?: ((wireId: string) => "forward" | "backward") | undefined;
+  /** 左右に並べる箱の段の間を、線のラベルの幅に合わせて広げるか（省くと広げる） */
+  labelGap?: boolean | undefined;
 };
 
 /** 全画面のモーダルに複製した図と、元の図で読み取った定義 */
@@ -1179,7 +1183,8 @@ export const attachMapFlow = function* ({
     if (reset) reset.disabled = resetDisabled(state);
     extension?.afterRender?.({
       figure,
-      layout,
+      // 読者が動かした線の区間を適用した、描いた図と同じ配置を渡す
+      layout: { ...layout, wires: applyWireShifts({ layout, state }).wires },
       view: {
         selected,
         step: currentStep,
@@ -1288,14 +1293,27 @@ export const attachMapFlow = function* ({
     ...chart.nodes.map((node) => node.id),
     ...chart.groups.map((group) => group.id),
   ]);
+  const spec: MapSpec = {
+    focus: args.focus,
+    collapsed: initialCollapsed({ data, chart }),
+  };
+  applyMapSpec({
+    index,
+    spec,
+    ids,
+    urlState: config.map.url_state,
+    states,
+    history,
+    location,
+  });
   let state: MapState = {
     ...emptyMapState(),
     ...readMapState({
       index,
       ids,
       urlState: config.map.url_state,
-      focus: args.focus,
-      collapsed: initialCollapsed({ data, chart }),
+      focus: spec.focus,
+      collapsed: spec.collapsed,
       states,
       location,
     }),
@@ -1357,6 +1375,7 @@ export const attachMapFlow = function* ({
         }),
         nodeFit: config.map.node_fit,
         spread,
+        labelGap: extension?.labelGap,
         measureText,
       },
     });
@@ -1492,6 +1511,7 @@ export const attachMapFlow = function* ({
     writeMapState({
       index,
       state,
+      spec,
       urlState: config.map.url_state,
       states,
       history,

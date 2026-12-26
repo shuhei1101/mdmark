@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import type * as MdmarkGraphElementModule from "../../../../src/diagram/mdmark-graph.element.ts";
 import { chartDefinitionOf } from "../../../definitions.ts";
@@ -11,6 +11,12 @@ import {
 } from "../../helpers/diagrams.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
+import {
+  appendReading,
+  pageAnchor,
+  readAt,
+  topOf,
+} from "../../helpers/reading.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
 /** グラフと操作できる部品のカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -253,3 +259,38 @@ test("test_render_now_when_param_focused", async () => {
   expect(slider()?.value).toBe("8");
   expect(changes).toEqual([6, 7, 8]);
 });
+
+// 描き直しても、要素より後ろの段落の位置を保つ（正常系）
+test.each([
+  { name: "mdmark-graph", display: "" },
+  { name: "mdmark-graph", display: "block" },
+  { name: "mdmark-param-graph", display: "" },
+  { name: "mdmark-param-graph", display: "block" },
+] as const)(
+  "test_render_now_when_reading_below ($name $display)",
+  async ({ name, display }) => {
+    // 準備
+    await loadElement();
+    const element = createElement(name);
+    element.style.display = display;
+    const definition: unknown =
+      name === "mdmark-graph" ? JSON.parse(REPLY_TIME_TEXT) : rateDefinition();
+    element.definition = definition;
+    await flush();
+    const { paragraph, remove } = appendReading({ parent: document.body });
+    onTestFinished(() => {
+      remove();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+    readAt(paragraph);
+    const before = topOf(paragraph);
+    for (const next of [structuredClone(definition), { unknown: true }]) {
+      // 実行
+      element.definition = next;
+      await flush();
+      // 検証
+      expect(Math.abs(topOf(paragraph) - before)).toBeLessThanOrEqual(1);
+      expect(pageAnchor()).toBe("");
+    }
+  },
+);

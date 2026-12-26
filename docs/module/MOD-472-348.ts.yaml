@@ -22,7 +22,7 @@ functions:
     container: src/shared/part-states.interact.ts
     kind: 関数
     scope: internal
-    summary: '`part` を囲む最も内側の `mdmark-section-body` の `id`（`root` の中に無ければ空の文字列）と、そのセクションの中で `PART_SELECTORS[kind]` に該当する部品のうち、囲む最も内側の `mdmark-section-body` が同じものの中の何番目か（0 から。文書の順）を `{kind}|{セクションの id}|{何番目か}` にし、`inner` を指定したときは後ろに `|{inner}` を付けて返却する'
+    summary: '`part` を囲む最も内側の `mdmark-section-body` の鍵（`sectionKeyOf`。`root` の中に無ければ空の文字列）と、そのセクションの中で `PART_SELECTORS[kind]` に該当する部品のうち、囲む最も内側の `mdmark-section-body` が同じものの中の何番目か（0 から。文書の順）を `{kind}|{セクションの id}|{何番目か}` にし、`inner` を指定したときは後ろに `|{inner}` を付けて返却する'
     args:
       - name: options
         type: '{ root: HTMLElement; part: Element; kind: keyof typeof PART_SELECTORS; inner?: string }'
@@ -44,6 +44,14 @@ functions:
         condition: '`section-a` の中に `div.mdmark-tree`、`section-a` の中の `section-a-1` の中に `div.mdmark-tree`、その後ろの `section-a` の直下に `div.mdmark-tree` を配置し、3 つ目を種類 `tree` で引く'
         mock: なし
         expected: '`tree|section-a|1`'
+      - name: test_part_key_when_section_without_id
+        case: 正常
+        summary: '`id` を持たないセクションでも、同じ鍵を作る'
+        condition: '`id` の代わりに `data-section-key` の `section-a` を持つ `mdmark-section-body` の中の `div.mdmark-tree`。中身に `id` の `mdmark-section-1` を付けた場合も確認する'
+        mock: なし
+        expected: どちらも `tree|section-a|0`
+    callees:
+      - '#functions[sectionKeyOf]'
   - name: startOpen
     title: 部品の要素を始める開閉を決める
     container: src/shared/part-states.interact.ts
@@ -146,6 +154,32 @@ functions:
         condition: '見出しより前に閉じた `details.mdmark-collapsible.mdmark-frontmatter`、その後ろに閉じた `details.mdmark-collapsible` を配置して空の `states` で付け、フロントマターの `summary` を押してから削除し、同じ HTML を再描画した要素に同じ `states` でもう一度付ける'
         mock: なし
         expected: '2 回目に付けた後、フロントマターが `open` を持ち、`details.mdmark-collapsible` が `open` を持たない。`states` の鍵が `frontmatter||0` だけ'
+  - name: sectionKeyOf
+    title: セクションの中身の鍵を返却する
+    container: src/shared/part-states.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`data-section-key` があればその値、無ければ `id` を返却する。`partKey` と `attachSections` が、開閉の記録の鍵に使用する'
+    args:
+      - name: body
+        type: HTMLElement
+        required: true
+        description: セクションの中身（`mdmark-section-body`）
+    returns:
+      type: string
+      description: 鍵（`section-{見出しの ID}`）
+    unit_tests:
+      - name: test_section_key_of
+        case: 正常
+        summary: '`data-section-key` を `id` より優先する'
+        condition: '`id` のみを持つ中身と、`id` と `data-section-key` の両方を持つ中身'
+        mock: なし
+        expected: 1 つ目は `id`、2 つ目は `data-section-key` の値
+    refs:
+      - to: IF-472-35
+        item: constraints[セクションと行の詳細の開閉]
+        type: requires
+        when: 関数 `sectionKeyOf` を変える際に、インターフェース定義『文書を描く』の制約「セクションと行の詳細の開閉」を守っているかを確認する。
 data_models:
   - name: PartStates
     title: 部品の開閉の記録
@@ -167,3 +201,9 @@ tags:
   - name: action:描画
   - name: action:開閉
   - name: action:復元
+  - name: topic:セクション
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `sectionKeyOf` | セクション・鍵・key・section | `partKey`（このファイル。部品の鍵）・`section.interact.ts` の `rowDetailKey`（行の詳細の鍵） | 別途新規作成する。セクションの鍵は中身の `id` を直接参照しており、関数が無い。`partKey` と `attachSections` の両方が使用する |

@@ -41,7 +41,7 @@ data_models:
         description: '`mount` の `icons`（書き出した HTML に埋めたアイコンの形状）。まとめていない名前の map の図のアイコンを先にここから探す'
       - name: states
         type: Map<string, Partial<MapState>> | undefined
-        description: '`mount` が指定する、図の状態の記録（`DocumentStates` の `mapStates`。`documentKey` を省いた `mount` は保たない記録を指定する）。省くと `attachMap` ごとに空の `Map` を作る（map の図のカスタム要素）'
+        description: '`mount` が指定する、図の状態の記録（`DocumentStates` の `mapStates`。`documentKey` を省いた `mount` は保たない記録を指定する）。map の図のカスタム要素は、要素ごとの記録を指定する。省くと `attachMap` ごとに空の `Map` を作る'
       - name: onError
         type: '((error: unknown) => void) | undefined'
         description: 図を描く処理が例外を投げた範囲ごとに、全ての図を付けた後に 1 回呼ぶ関数。省くと、付けた操作を全て解除してから、最初の例外を投げ直す（map の図のカスタム要素）

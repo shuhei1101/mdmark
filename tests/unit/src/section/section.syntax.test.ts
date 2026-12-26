@@ -136,3 +136,21 @@ test("test_wrap_sections_when_unknown_key", () => {
   expect(warnings.map((warning) => warning.kind)).toEqual(["unknown_mark_arg"]);
   expect(warnings[0]?.message).toContain("state");
 });
+
+// 見出しの ID の代わりに、セクションの鍵を出す（正常系）
+test("test_wrap_sections_when_heading_ids_off", () => {
+  // 準備・実行
+  const { html } = renderDoc({
+    markdown: "## A\n\n本文A\n\n### B\n\n本文B\n",
+    headingIds: false,
+  });
+  // 検証
+  for (const name of ["h2", "h3"])
+    expect(html).toMatch(new RegExp(`<${name} class="mdmark-heading"[^>]*>`));
+  expect(html).not.toMatch(/<h[23][^>]* id=/);
+  const bodies = findTags({ html, needle: "mdmark-section-body" });
+  expect(
+    bodies.map((tag) => /data-section-key="([^"]*)"/.exec(tag)?.[1]),
+  ).toEqual(["section-a", "section-b"]);
+  for (const tag of bodies) expect(tag).not.toMatch(/ id=/);
+});

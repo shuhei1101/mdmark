@@ -1562,3 +1562,119 @@ test("test_wire_label_height", async () => {
   expect(wireLabelHeight("一")).toBe(20);
   expect(wireLabelHeight("一\n二\n三")).toBe(53);
 });
+
+/** 配置の中の 2 つの要素の、横の間 */
+const horizontalGap = ({
+  layout,
+  from,
+  to,
+}: {
+  layout: {
+    nodes: Array<Rect & { id: string }>;
+    groups: Array<Rect & { id: string }>;
+  };
+  from: string;
+  to: string;
+}): number => {
+  const items = [...layout.nodes, ...layout.groups];
+  const left = defined(items.find((item) => item.id === from));
+  const right = defined(items.find((item) => item.id === to));
+  return right.x - (left.x + left.w);
+};
+
+/** 日本語の `count` 文字のラベル */
+const longLabel = (count: number): string => "線".repeat(count);
+
+// 左右に並べる図の段の間を、ラベルの幅に合わせて広げる（正常系）
+test("test_layout_map_when_label_gap", async () => {
+  // 準備（幅がそろうよう、名前の文字数を同じにする）
+  const { estimateTextWidth, layoutMap } = await loadLayout();
+  const { parseFlowchart } = await loadFlowchart();
+  const chart = parseFlowchart(
+    [
+      "flowchart LR",
+      `  a -->|${longLabel(20)}| b`,
+      "  b -->|二字| c",
+      `  a -->|${longLabel(30)}| d`,
+    ].join("\n"),
+  );
+  const laidWith = (options: { labelGap?: boolean }) =>
+    layoutMap({
+      chart,
+      view: { collapsed: [] },
+      options: {
+        overrides: {},
+        nodeFit: "height",
+        measureText: estimateTextWidth,
+        ...options,
+      },
+    });
+  // 実行
+  const wide = laidWith({});
+  const narrow = laidWith({ labelGap: false });
+  // 検証
+  expect(horizontalGap({ layout: wide, from: "a", to: "b" })).toBe(260 + 24);
+  expect(horizontalGap({ layout: wide, from: "b", to: "c" })).toBe(64);
+  expect(horizontalGap({ layout: narrow, from: "a", to: "b" })).toBe(64);
+  expect(horizontalGap({ layout: narrow, from: "b", to: "c" })).toBe(64);
+});
+
+// グループをまたぐ線のラベルは、両端を含むグループどうしの間を広げる（正常系）
+test("test_layout_map_when_label_gap_in_groups", async () => {
+  // 準備
+  const { wireLabelWidth } = await loadLayout();
+  const label = longLabel(15);
+  const lines = [
+    "flowchart LR",
+    "  subgraph g1",
+    "    a",
+    "  end",
+    "  subgraph g2",
+    "    b",
+    "  end",
+  ];
+  // 実行
+  const crossing = await laid({
+    setup: { source: [...lines, `  a -->|${label}| b`].join("\n") },
+  });
+  const distant = await laid({
+    setup: {
+      source: [
+        "flowchart LR",
+        "  a --> b",
+        "  b --> c",
+        `  a -->|${label}| c`,
+      ].join("\n"),
+    },
+  });
+  // 検証
+  expect(horizontalGap({ layout: crossing, from: "g1", to: "g2" })).toBe(
+    wireLabelWidth(label) + 24,
+  );
+  expect(horizontalGap({ layout: distant, from: "a", to: "b" })).toBe(64);
+  expect(horizontalGap({ layout: distant, from: "b", to: "c" })).toBe(64);
+});
+
+// 上下に並べる図の段の間は、ラベルの幅で変えない（正常系）
+test("test_layout_map_when_label_gap_vertical", async () => {
+  // 準備・実行
+  const layout = await laid({
+    setup: { source: `flowchart TB\n  a -->|${longLabel(20)}| b\n` },
+  });
+  // 検証
+  const a = defined(layout.nodes.find((node) => node.id === "a"));
+  const b = defined(layout.nodes.find((node) => node.id === "b"));
+  expect(b.y - (a.y + a.h)).toBe(64);
+});
+
+// 線のラベルの幅は、最も広い行の幅にする（正常系）
+test("test_wire_label_width", async () => {
+  // 準備
+  const { wireLabelWidth } = await loadLayout();
+  // 実行・検証
+  expect(wireLabelWidth(longLabel(20))).toBe(254);
+  expect(wireLabelWidth(`${longLabel(3)}\n${longLabel(5)}`)).toBe(74);
+  // 文字の幅の見積もりが小数になるラベルも、整数の幅にする
+  for (const label of ["mermaid", "HTML", "layout の上書き"])
+    expect(Number.isInteger(wireLabelWidth(label)), label).toBe(true);
+});

@@ -312,7 +312,7 @@ const readBoundary = ({
   return true;
 };
 
-/** 要素の関数なら要素を足す。読めた行なら `true` */
+/** 要素の関数なら要素を足す（同じ別名の要素があれば置き換える）。読めた行なら `true` */
 const readElement = ({
   reading,
   call,
@@ -325,14 +325,17 @@ const readElement = ({
   const [id, label] = call.values;
   if (kind === undefined || id === undefined || !ALIAS_RE.test(id))
     return false;
-  reading.diagram.elements.push({
+  const { elements } = reading.diagram;
+  const before = elements.findIndex((element) => element.id === id);
+  // 同じ別名の要素は 1 つにまとめ、並びの位置は最初の記載、場所と内容は最後の記載にする
+  elements[before === -1 ? elements.length : before] = {
     id,
     label: toMultilineLabel(label ?? id),
     ...detailsOf({ kind, values: call.values }),
     kind,
     external,
     parent: reading.stack.at(-1)?.boundary.id,
-  });
+  };
   return true;
 };
 

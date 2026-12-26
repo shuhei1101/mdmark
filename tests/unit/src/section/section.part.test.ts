@@ -65,3 +65,34 @@ test("test_render_section_when_h1", async () => {
     'data-section="open"',
   );
 });
+
+// 見出しの ID とアンカーを出さず、中身に鍵を出す（正常系）
+test("test_render_section_when_without_heading_id", async () => {
+  // 準備
+  const { renderSection } = await loadSection();
+  const args = {
+    level: 2,
+    id: "概要",
+    title: "概要",
+    headingIds: false,
+    body: "<p>中身</p>",
+  } as const;
+  // 実行
+  const attached = renderSection({ ...args, bodyId: "mdmark-section-1" });
+  const unmounted = renderSection({ ...args, toggle: false });
+  // 検証
+  for (const html of [attached, unmounted]) {
+    expect(findTag({ html, needle: "mdmark-heading" })).not.toContain(" id=");
+    expect(html).not.toContain("mdmark-anchor");
+    expect(findTag({ html, needle: "mdmark-section-body" })).toContain(
+      'data-section-key="section-概要"',
+    );
+  }
+  expect(findTag({ html: attached, needle: "mdmark-section-body" })).toContain(
+    ' id="mdmark-section-1"',
+  );
+  expect(attached).toContain('aria-controls="mdmark-section-1"');
+  expect(
+    findTag({ html: unmounted, needle: "mdmark-section-body" }),
+  ).not.toContain(" id=");
+});

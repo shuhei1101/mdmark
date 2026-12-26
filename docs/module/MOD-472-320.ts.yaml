@@ -12,7 +12,7 @@ functions:
     summary: 部品設計『セクション』の HTML を返却する。`toggle` が `false` のときは開閉のボタンを配置せず中身を隠さない
     args:
       - name: options
-        type: '{ level: 1 | 2 | 3 | 4; id: string; title: string; open?: boolean; toggle?: boolean; anchor?: boolean; body: string }'
+        type: '{ level: 1 | 2 | 3 | 4; id: string; title: string; open?: boolean; toggle?: boolean; anchor?: boolean; headingIds?: boolean; bodyId?: string; body: string }'
         required: true
         description: 部品設計の引数と中身の HTML（`SLOT_MARKER` を指定できる）
     returns:
@@ -37,6 +37,12 @@ functions:
         condition: '`level: 1`、`open: true`、`toggle: true`'
         mock: なし
         expected: '`<h1 id="{id}"` の中に `mdmark-section-toggle` のボタンが `aria-expanded="true"` であり、中身が `data-section="open"`'
+      - name: test_render_section_when_without_heading_id
+        case: 正常
+        summary: 見出しの ID とアンカーを出さず、中身に鍵を出す
+        condition: '部品設計の WithoutHeadingId の引数と、`toggle: false` で `bodyId` を省いた引数'
+        mock: なし
+        expected: どちらも見出しに `id` と `mdmark-anchor` が無く、中身が `data-section-key="section-概要"` を持つ。1 つ目は中身の `id` と `aria-controls` が `mdmark-section-1`、2 つ目は中身に `id` が無い
 lead: 'セクションの部品が返却する HTML を受け持ち、セクションの外観を変えるときに参照する。'
 tags:
   - name: topic:セクション

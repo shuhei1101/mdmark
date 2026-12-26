@@ -146,3 +146,41 @@ test("test_state_part_inputs_when_loop_label_lines", async () => {
   expect(overrides["s1"]?.above).toBe(56);
   expect(overrides["s2"]?.above).toBe(72);
 });
+
+// 遷移で先に出た状態も後の入れ子の状態に入れ、外の記載では変えない（正常系）
+test("test_parse_state_diagram_when_composite_after_transition", async () => {
+  // 準備
+  const { parseStateDiagram } = await loadState();
+  // 実行
+  const diagram = parseStateDiagram(
+    [
+      "stateDiagram-v2",
+      "  a --> b",
+      "  state s1 {",
+      "    b --> c",
+      "  }",
+      "  c",
+      "  state s2 {",
+      "    b --> d",
+      '    state "名前" as a',
+      "  }",
+      "  state s3 {",
+      "    e",
+      "    --",
+      "    c",
+      "  }",
+      "  c",
+    ].join("\n"),
+  );
+  // 検証
+  expect(diagram.problems).toEqual([]);
+  expect(
+    Object.fromEntries(diagram.states.map(({ id, parent }) => [id, parent])),
+  ).toEqual({
+    a: "s2",
+    b: "s2",
+    c: "s3__region2",
+    d: "s2",
+    e: "s3__region1",
+  });
+});

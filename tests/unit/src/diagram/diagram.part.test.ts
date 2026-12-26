@@ -984,3 +984,39 @@ test("test_render_flow_when_name_line_breaks", async () => {
   expect(tips).toContain("線の一 線の二");
   expect(tips).not.toContain("\n");
 });
+
+// 図に描いていないラベルを、説明と注記の有無によらず見出しに出す（正常系）
+test("test_render_diagram_tip_when_unlabeled", async () => {
+  // 準備
+  const { renderDiagramTip } = await loadDiagram();
+  const tipOf = (options: {
+    tip?: string;
+    annotations?: Array<{ number: number; html: string }>;
+  }) => {
+    const html = renderDiagramTip({
+      id: "tip-1",
+      kind: "wire",
+      label: "補足を渡す",
+      unlabeled: true,
+      ...options,
+    });
+    return {
+      headings: matches({
+        text: html,
+        pattern: /class="mdmark-term-tip-heading[^>]*>[^<]*/g,
+      }).map((text) => text.replace(/^[^>]*>/, "")),
+      meanings: matches({
+        text: html,
+        pattern: /class="mdmark-term-tip-meaning[^>]*>[^<]*/g,
+      }).map((text) => text.replace(/^[^>]*>/, "")),
+    };
+  };
+  const annotations = [{ number: 1, html: "確認する" }];
+  // 実行・検証
+  expect(tipOf({})).toEqual({ headings: ["補足を渡す"], meanings: [] });
+  expect(tipOf({ annotations }).headings).toEqual(["補足を渡す", "注記 1"]);
+  expect(tipOf({ tip: "説明" })).toEqual({
+    headings: ["補足を渡す"],
+    meanings: ["説明"],
+  });
+});

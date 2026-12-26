@@ -318,3 +318,44 @@ test("test_er_overrides_when_name_line_breaks", async () => {
       (overrides["b"]?.size?.h ?? Number.NaN),
   ).toBe(18);
 });
+
+// 関連の後の subgraph に記載したテーブルを、先に閉じた subgraph に入れる（正常系）
+test("test_parse_er_diagram_when_subgraph_after_relation", async () => {
+  // 準備
+  const { parseErDiagram } = await loadEr();
+  // 実行
+  const er = parseErDiagram(
+    [
+      "erDiagram",
+      "  A ||--o{ B : r",
+      "  subgraph g1",
+      "    A",
+      "  end",
+      "  subgraph g2",
+      "    A ||--|| C : s",
+      "  end",
+    ].join("\n"),
+  );
+  // 検証
+  expect(er.problems).toEqual([]);
+  expect(er.groups.map(({ id, tables }) => [id, tables])).toEqual([
+    ["g1", ["A"]],
+    ["g2", ["C"]],
+  ]);
+});
+
+// 関連のラベルを線に写す（正常系）
+test("test_er_to_flowchart_when_labels", async () => {
+  // 準備
+  const { erToFlowchart, parseErDiagram } = await loadEr();
+  const er = parseErDiagram(
+    'erDiagram\n  A ||--o{ B : "注文する"\n  B ||--|| C : ""\n',
+  );
+  // 実行
+  const chart = erToFlowchart({ er, groups: {} });
+  // 検証
+  expect(chart.edges.map(({ id, label }) => [id, label])).toEqual([
+    ["r1", "注文する"],
+    ["r2", undefined],
+  ]);
+});

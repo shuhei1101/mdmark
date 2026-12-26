@@ -3,6 +3,7 @@ import type { Mark } from "../render/marks.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import { SLOT_MARKER } from "../shared/own.logic.ts";
 import {
+  envOf,
   featureOn,
   markOf,
   ownBlock,
@@ -90,6 +91,7 @@ const openSection = ({
         : markDefaults("section").open,
     toggle: false,
     anchor: false,
+    headingIds: envOf(writer.state).headingIds !== false,
     body: SLOT_MARKER,
   });
   const [head = "", rest = ""] = html.split(TITLE_MARKER);

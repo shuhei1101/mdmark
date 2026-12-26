@@ -61,3 +61,9 @@ export const LineBreaks: Story = {
   parameters: { server: { id: "map-state" } },
   args: { sample: "line-breaks" },
 };
+
+export const WireLabelsClear: Story = {
+  name: "WireLabelsClear",
+  parameters: { server: { id: "map-state" } },
+  args: { sample: "wire-labels" },
+};

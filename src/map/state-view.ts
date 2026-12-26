@@ -5,6 +5,8 @@ import { defined } from "../shared/narrow.logic.ts";
 import { type MapStep, parseMapData } from "./data.ts";
 import { attachMapFlow, type MapFlowHandle } from "./flow-view.ts";
 import {
+  DEFAULT_MAP_ID,
+  type MapFlowArgs,
   mapStateLoopDim,
   renderMapStateDiagram,
   renderMapStateLoops,
@@ -85,6 +87,8 @@ export const attachMapState = ({
         if (at === composite) return true;
       return false;
     }).length;
+  /** 最後に描いた構成図の部品の引数。描き直す遷移のツールチップの id を、図を描いたときと同じにする */
+  let drawn: MapFlowArgs | undefined;
   return attachMapFlow({
     range,
     config,
@@ -104,8 +108,10 @@ export const attachMapState = ({
           composites.has(group)
             ? `状態 ${String(statesUnder(group))} 件`
             : undefined,
-        render: (flowArgs) =>
-          renderMapStateDiagram({ ...flowArgs, shapes, loops }),
+        render: (flowArgs) => {
+          drawn = flowArgs;
+          return renderMapStateDiagram({ ...flowArgs, shapes, loops });
+        },
         selectionOf: (selected) => {
           const picked = [...selected].filter(
             (id) => kinds.get(id) === "state",
@@ -127,7 +133,7 @@ export const attachMapState = ({
         },
         afterRender: ({ figure, layout, view }) => {
           const old = figure.querySelector(".map-state-loops");
-          if (!old) return;
+          if (!old || !drawn) return;
           const step =
             view.step === undefined ? undefined : walkthroughs?.[view.step];
           const focus =
@@ -137,7 +143,11 @@ export const attachMapState = ({
             loops,
             active: focus ?? new Set(),
             dim: mapStateLoopDim({ loops, selected: view.selected, focus }),
-          });
+            id: drawn.id ?? DEFAULT_MAP_ID,
+            notes: drawn.notes,
+            annotations: drawn.annotations,
+            hints: drawn.hints,
+          }).html;
         },
       },
     },

@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import type { MdmarkMarkArgs } from "../../../src/extensions.ts";
 import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
@@ -32,6 +32,13 @@ import {
   setParam,
 } from "../helpers/params.ts";
 import { settlePart } from "../helpers/part-modules.ts";
+import {
+  appendReading,
+  nextPaint,
+  pageAnchor,
+  readAt,
+  topOf,
+} from "../helpers/reading.ts";
 import { widenViewport } from "../helpers/viewport.ts";
 
 /** 描く処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -2989,4 +2996,340 @@ test("test_mount_when_base_markdown_param", async () => {
   handle.update({ markdown, baseMarkdown: null });
   // 検証
   expect(operateParams(el)).toEqual([{ title: "B", value: 7, base: 60 }]);
+});
+
+// 改行の指定を update の後も適用する（正常系）
+test("test_mount_when_breaks_updated", async () => {
+  // 準備
+  const el = createElement();
+  // 実行・検証
+  const handle = await mountTracked({
+    el,
+    opts: { markdown: "一行目\n二行目\n", breaks: true },
+  });
+  expect(el.querySelectorAll("p br")).toHaveLength(1);
+  handle.update({ markdown: "三行目\n四行目\n" });
+  expect(el.querySelector("p")?.textContent).toContain("三行目");
+  expect(el.querySelectorAll("p br")).toHaveLength(1);
+});
+
+/** 閉じたセクションの中に見出しを持つ文書 */
+const CLOSED_SECTION = [
+  "## 詳細",
+  "",
+  '<!-- section: {"open": false} -->',
+  "",
+  "### 手順",
+  "",
+  "本文",
+  "",
+].join("\n");
+
+/** `#手順` を開いた状態で、移動の呼び出しを記録する */
+const openAtHash = () => {
+  history.replaceState(null, "", `${location.pathname}#手順`);
+  return vi
+    .spyOn(Element.prototype, "scrollIntoView")
+    .mockImplementation(() => {});
+};
+
+/** セクション「詳細」が閉じているか */
+const isDetailClosed = (el: HTMLElement): boolean =>
+  el.querySelector(".mdmark-section-body")?.hasAttribute("hidden") === true;
+
+// 見出しの ID を付けず、# を追わず、右側の目次を付けない（正常系）
+test("test_mount_when_heading_ids_off", async () => {
+  // 準備
+  const scroll = openAtHash();
+  const el = createElement();
+  const check = () => {
+    expect(el.querySelector(":is(h1, h2, h3)[id]")).toBeNull();
+    expect(isDetailClosed(el)).toBe(true);
+    expect(scroll).not.toHaveBeenCalled();
+    expect(el.querySelector(".mdmark-side-toc")).toBeNull();
+  };
+  // 実行・検証
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: CLOSED_SECTION,
+      config: { "side-toc": { mode: "hover" } },
+      headingIds: false,
+    },
+  });
+  check();
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+  check();
+  handle.update({ markdown: CLOSED_SECTION });
+  check();
+});
+
+// 描いた結果の HTML は書き換えず、# を追わない扱いのみを適用する（正常系）
+test("test_mount_when_rendered_with_heading_ids_off", async () => {
+  // 準備
+  const { renderDocument } = await import("../../../src/render/index.ts");
+  const { resolveConfig } = await import("../../../src/config.ts");
+  const scroll = openAtHash();
+  const config = { "side-toc": { mode: "hover" } } as const;
+  const rendered = renderDocument({
+    markdown: CLOSED_SECTION,
+    config: resolveConfig({ config }),
+  });
+  const el = createElement();
+  // 実行
+  await mountTracked({
+    el,
+    opts: { markdown: "", config, rendered, headingIds: false },
+  });
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+  // 検証
+  expect(el.querySelector('h3[id="手順"]')).not.toBeNull();
+  expect(el.querySelector(".mdmark-side-toc")).not.toBeNull();
+  expect(isDetailClosed(el)).toBe(true);
+  expect(scroll).not.toHaveBeenCalled();
+});
+
+// 改行と見出しの ID の指定を、描いた結果・比較元・左右に並べる差分に引き継ぐ（正常系）
+test("test_mount_when_render_flags_inherited", async () => {
+  // 準備
+  const document_ = (word: string) => `## 見出し\n\n${word}\n二行目\n`;
+  const flags = { breaks: true, headingIds: false };
+  const check = ({ parts, count }: { parts: Element[]; count: number }) => {
+    expect(parts).toHaveLength(count);
+    for (const part of parts) {
+      expect(part.querySelector("p br")).not.toBeNull();
+      expect(part.querySelectorAll("p br")).toHaveLength(
+        part.querySelectorAll("p").length,
+      );
+      expect(part.querySelector("h2")).not.toBeNull();
+      expect(part.querySelector("h2[id]")).toBeNull();
+    }
+  };
+  // 実行・検証（言語 markdown のコードブロック）
+  const preview = createElement();
+  await mountTracked({
+    el: preview,
+    opts: {
+      markdown: `\`\`\`markdown\n${document_("一行目")}\`\`\`\n`,
+      ...flags,
+    },
+  });
+  check({
+    parts: [...preview.querySelectorAll(".mdmark-code-preview")],
+    count: 1,
+  });
+  // 実行・検証（比較元と比べた色分け）
+  const compared = createElement();
+  await mountTracked({
+    el: compared,
+    opts: {
+      markdown: document_("変えた行"),
+      baseMarkdown: document_("一行目"),
+      ...flags,
+    },
+  });
+  check({ parts: [compared], count: 1 });
+  // 実行・検証（左右に並べる差分）
+  const paired = createElement();
+  paired.style.width = "1280px";
+  const contents: Record<string, string> = {
+    r1: document_("一行目"),
+    r2: document_("変えた行"),
+  };
+  await mountTracked({
+    el: paired,
+    opts: {
+      markdown: document_("変えた行"),
+      docId: "guide",
+      diffMode: "side-by-side",
+      diffControls: false,
+      diffSource: {
+        revisions: () =>
+          Promise.resolve([
+            { id: "r2", at: "2026-10-19T07:40:00Z" },
+            { id: "r1", at: "2026-10-18T00:12:00Z" },
+          ]),
+        content: ({ revisionId }) =>
+          Promise.resolve(contents[revisionId] ?? ""),
+      },
+      ...flags,
+    },
+  });
+  await vi.waitFor(() => {
+    expect(paired.querySelectorAll(".mdmark-diff-pair-col p")).toHaveLength(2);
+  });
+  check({
+    parts: [...paired.querySelectorAll(".mdmark-diff-pair-col")],
+    count: 2,
+  });
+});
+
+// 左右に並べる差分の中でも、headingIds が false なら # を追わない（正常系）
+test.each([
+  { name: "false", headingIds: false, followed: false },
+  { name: "省く", headingIds: undefined, followed: true },
+])(
+  "test_mount_when_side_by_side_hash_with_heading_ids ($name)",
+  async ({ headingIds, followed }) => {
+    // 準備（閉じた行の詳細を持つ 2 つのリビジョン）
+    const document_ = (word: string) =>
+      [
+        "| 名前 | 値 |",
+        "| --- | --- |",
+        "| a | 1 |",
+        "",
+        '<!-- row-detail: {"at": 1} -->',
+        "",
+        "詳細の段落",
+        "",
+        "<!-- /row-detail -->",
+        "",
+        word,
+        "",
+      ].join("\n");
+    const contents: Record<string, string> = {
+      r1: document_("前の本文"),
+      r2: document_("後の本文"),
+    };
+    const el = createElement();
+    el.style.width = "1280px";
+    await mountTracked({
+      el,
+      opts: {
+        markdown: document_("後の本文"),
+        docId: "guide",
+        diffMode: "side-by-side",
+        diffControls: false,
+        diffSource: {
+          revisions: () => Promise.resolve(DIFF_REVISIONS),
+          content: ({ revisionId }) =>
+            Promise.resolve(contents[revisionId] ?? ""),
+        },
+        headingIds,
+      },
+    });
+    await vi.waitFor(() => {
+      expect(
+        el.querySelectorAll(".mdmark-diff-pair-col .mdmark-row-toggle"),
+      ).toHaveLength(2);
+    });
+    const rows = [
+      ...el.querySelectorAll<HTMLElement>(
+        ".mdmark-diff-pair-col tr.mdmark-row-detail",
+      ),
+    ];
+    const isOpen = (row: HTMLElement) => !row.hidden;
+    const target = rows[1]?.id ?? "";
+    expect(target).not.toBe("");
+    expect(rows.some(isOpen)).toBe(false);
+    // 実行
+    history.replaceState(null, "", `${location.pathname}#${target}`);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    // 検証
+    expect(rows.some(isOpen)).toBe(followed);
+  },
+);
+
+// 真偽値でない指定では、前の描画を残して投げる（異常系）
+test.each([
+  { name: "breaks", options: { breaks: "true" } },
+  { name: "headingIds", options: { headingIds: 0 } },
+])(
+  "test_mount_when_render_flags_invalid ($name)",
+  async ({ name, options }) => {
+    // 準備
+    const { mount } = await loadMount();
+    const el = createElement();
+    await mountTracked({ el, opts: { markdown: "# 前の文書" } });
+    // 実行
+    const again = () =>
+      mount({
+        el,
+        markdown: "# 次の文書",
+        ...unchecked<MountOptions>(options),
+      });
+    // 検証
+    expect(again).toThrow(TypeError);
+    expect(again).toThrow(name);
+    expect(el.querySelector("h1")?.textContent).toBe("前の文書");
+  },
+);
+
+/** 段落とノードの数を指定した map の図の文書 */
+const mapDocument = (nodes: number): string =>
+  [
+    "図の前の段落",
+    "",
+    "<!-- map -->",
+    "",
+    "```mermaid",
+    "flowchart TB",
+    ...Array.from(
+      { length: nodes },
+      (...[, index]) => `  n${String(index)} --> n${String(index + 1)}`,
+    ),
+    "```",
+    "",
+    "<!-- /map -->",
+    "",
+  ].join("\n");
+
+/** map の図を描いた文書の後ろの段落を、画面の上端で読んでいる状態にする */
+const readBelowMap = async () => {
+  addStyles();
+  const { loadPartModule, setPartModuleLoader } = await import(
+    "../../../src/part-modules.ts"
+  );
+  setPartModuleLoader({
+    name: "map",
+    loader: () => import("../../../src/map/index.ts"),
+  });
+  await loadPartModule({ name: "map" });
+  const el = createElement();
+  const handle = await mountTracked({ el, opts: { markdown: mapDocument(2) } });
+  await settlePart("map");
+  await vi.waitFor(() => {
+    expect(el.querySelector("figure.mdmark-diagram")).not.toBeNull();
+  });
+  const { paragraph, remove } = appendReading({ parent: document.body });
+  onTestFinished(() => {
+    remove();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  readAt(paragraph);
+  return { el, handle, paragraph, before: topOf(paragraph) };
+};
+
+// update で再描画しても、読んでいる段落の位置を保つ（正常系）
+test.each([
+  { name: "同じ本文", updates: [2] },
+  { name: "高くなる本文", updates: [5] },
+  { name: "続けて 2 回", updates: [2, 5] },
+])("test_mount_when_updated_reading_below ($name)", async ({ updates }) => {
+  // 準備
+  const { el, handle, paragraph, before } = await readBelowMap();
+  // 実行
+  for (const nodes of updates) handle.update({ markdown: mapDocument(nodes) });
+  await nextPaint();
+  // 検証
+  expect(el.querySelector("figure.mdmark-diagram")).not.toBeNull();
+  expect(Math.abs(topOf(paragraph) - before)).toBeLessThanOrEqual(1);
+  expect(pageAnchor()).toBe("");
+});
+
+// update の直後に片付けても、overflow-anchor を戻し、片付けた高さの分を補正しない（正常系）
+test("test_mount_when_destroyed_after_update", async () => {
+  // 準備
+  const { handle } = await readBelowMap();
+  const scroll = vi.spyOn(document.documentElement, "scrollTo");
+  // 実行
+  handle.update({ markdown: mapDocument(2) });
+  handle.destroy();
+  const before = window.scrollY;
+  await nextPaint();
+  // 検証
+  expect(pageAnchor()).toBe("");
+  expect(window.scrollY).toBe(before);
+  for (const [options] of scroll.mock.calls)
+    expect(options).toMatchObject({ top: before });
 });

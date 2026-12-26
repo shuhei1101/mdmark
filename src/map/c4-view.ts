@@ -12,7 +12,7 @@ import {
 } from "./flow-view.ts";
 import type { Flowchart } from "./flowchart.ts";
 import type { MapLayout } from "./layout.ts";
-import { renderMapC4Diagram } from "./map.part.ts";
+import { renderMapC4Diagram, renderMapC4PlayingLabel } from "./map.part.ts";
 import type { MapArgs } from "./spec.ts";
 import type { MapState } from "./state.ts";
 
@@ -58,8 +58,8 @@ const clearPlayingLabel = (figure: HTMLElement) => {
   }
 };
 
-/** 再生している関係を描いた線（閉じた境界への線にまとめた線を含む）。薄くしている間とラベルを描いた線は undefined */
-const unlabeledWireOf = ({
+/** 再生している関係を描いた線（閉じた境界への線にまとめた線を含む）の ID。薄くしている間は undefined */
+const drawnWireOf = ({
   figure,
   layout,
   playing,
@@ -67,7 +67,7 @@ const unlabeledWireOf = ({
   figure: HTMLElement;
   layout: MapLayout;
   playing: { relation: string; from: string; to: string };
-}): SVGPathElement | undefined => {
+}): string | undefined => {
   const drawn =
     layout.wires.find((wire) => wire.id === playing.relation) ??
     layout.wires.find((wire) =>
@@ -76,41 +76,13 @@ const unlabeledWireOf = ({
       ),
     );
   if (drawn === undefined) return undefined;
-  const id = CSS.escape(drawn.id);
-  const wire = figure.querySelector<SVGPathElement>(
-    `.mdmark-diagram-wire[data-wire="${id}"]`,
+  const wire = figure.querySelector(
+    `.mdmark-diagram-wire[data-wire="${CSS.escape(drawn.id)}"]`,
   );
-  if (!wire || wire.classList.contains("map-dim")) return undefined;
-  const labeled = figure.querySelector(
-    `.mdmark-diagram-label[data-wire="${id}"]`,
-  );
-  return labeled ? undefined : wire;
+  return !wire || wire.classList.contains("map-dim") ? undefined : drawn.id;
 };
 
-/** 矩形と重なる薄くしたラベルを隠す */
-const hideOverlapped = ({
-  figure,
-  box,
-}: {
-  figure: HTMLElement;
-  box: DOMRect;
-}) => {
-  for (const other of figure.querySelectorAll<HTMLElement>(
-    ".mdmark-diagram-label.map-dim",
-  )) {
-    const rect = other.getBoundingClientRect();
-    const apart =
-      rect.right < box.left ||
-      rect.left > box.right ||
-      rect.bottom < box.top ||
-      rect.top > box.bottom;
-    if (apart) continue;
-    other.hidden = true;
-    other.setAttribute(HIDDEN_BY_PLAYING, "");
-  }
-};
-
-/** 再生している関係の線のラベルが描かれていなければ、線の中ほどに出し、重なる薄くしたラベルを隠す */
+/** 再生している関係の線のラベルが描かれていなければ、線の中ほどに出し、重なるラベルを隠す */
 const showPlayingLabel = ({
   figure,
   layout,
@@ -124,18 +96,24 @@ const showPlayingLabel = ({
 }) => {
   clearPlayingLabel(figure);
   if (playing === undefined) return;
-  const wire = unlabeledWireOf({ figure, layout, playing });
+  const wire = drawnWireOf({ figure, layout, playing });
   const stage = figure.querySelector(".mdmark-diagram-stage");
-  if (!wire || !stage) return;
-  const point = wire.getPointAtLength(wire.getTotalLength() / 2);
-  const shown = document.createElement("span");
-  shown.className = `mdmark-diagram-label ${PLAYING_LABEL}`;
-  shown.dataset["wire"] = wire.getAttribute("data-wire") ?? "";
-  shown.textContent = playing.label;
-  shown.style.left = `${String(point.x)}px`;
-  shown.style.top = `${String(point.y)}px`;
-  stage.append(shown);
-  hideOverlapped({ figure, box: shown.getBoundingClientRect() });
+  if (wire === undefined || !stage) return;
+  const shown = renderMapC4PlayingLabel({
+    layout,
+    wire,
+    label: playing.label,
+  });
+  if (!shown) return;
+  for (const id of shown.hidden) {
+    const other = figure.querySelector<HTMLElement>(
+      `.mdmark-diagram-label[data-wire="${CSS.escape(id)}"]`,
+    );
+    if (!other) continue;
+    other.hidden = true;
+    other.setAttribute(HIDDEN_BY_PLAYING, "");
+  }
+  stage.insertAdjacentHTML("beforeend", shown.html);
 };
 
 /** C4 の 5 種類の図を構成図の入力にし、構成図と同じ配置と操作に、要素の説明・境界の破線の枠と種類・外部の要素の描き分けと、`C4Dynamic` の関係の再生を追加する */

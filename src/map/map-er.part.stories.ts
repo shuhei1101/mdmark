@@ -79,3 +79,15 @@ export const SubgraphCollapsed: Story = {
   parameters: { server: { id: "map-er" } },
   args: { sample: "subgraph", collapsed: '["外の枠"]' },
 };
+
+export const WireLabelsClear: Story = {
+  name: "WireLabelsClear",
+  parameters: { server: { id: "map-er" } },
+  args: { sample: "wire-labels" },
+};
+
+export const WireLabelInTooltip: Story = {
+  name: "WireLabelInTooltip",
+  parameters: { server: { id: "map-er" } },
+  args: { sample: "unplaced-label" },
+};

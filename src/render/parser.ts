@@ -49,7 +49,7 @@ import { buildWideRanges } from "../layout/wide.syntax.ts";
 import { buildMapRanges } from "../map/map.syntax.ts";
 import { buildGallery } from "../media/gallery.syntax.ts";
 import { buildImageFigures, readImages } from "../media/image.syntax.ts";
-import { assignHeadingIds } from "../section/heading.syntax.ts";
+import { assignHeadingIds, dropHeadingIds } from "../section/heading.syntax.ts";
 import { wrapSections } from "../section/section.syntax.ts";
 import { buildToc } from "../section/toc.syntax.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
@@ -58,7 +58,7 @@ import {
   type CollectedWarning,
   collectWarningsRule,
 } from "../shared/syntax-warning.syntax.ts";
-import { envOf } from "../shared/tokens.syntax.ts";
+import { envOf, renderEnvOf } from "../shared/tokens.syntax.ts";
 import { buildSteps } from "../steps/steps.syntax.ts";
 import { buildCsvTables } from "../table/csv.syntax.ts";
 import { attachRowDetails } from "../table/row-detail.syntax.ts";
@@ -104,6 +104,10 @@ export type RenderEnv = {
   mediaWidth?: string | undefined;
   /** 既定を適用した設定の `media.max-height`（`renderDocument` が入れる。`buildImageFigures` が `page.mediaMaxHeight` が無いときに使用する。既定の `80%` のときは `undefined`） */
   mediaMaxHeight?: string | undefined;
+  /** 1 つの改行を `<br />` にするか（`renderDocument` が入れる） */
+  breaks?: boolean | undefined;
+  /** 見出しの ID とアンカーを出すか（`renderDocument` が入れる。省くと出す） */
+  headingIds?: boolean | undefined;
   /** 見出しの ID と文字 */
   headings: Array<{ level: number; id: string; text: string }>;
   /** 描くごとに作る、mdmark が出した要素のマーカーの値 */
@@ -406,6 +410,39 @@ const resolveIdLinks = (state: StateCore): void => {
   }
 };
 
+/** 改行として描くトークンか */
+const isLineBreak = (token: Token): boolean =>
+  token.type === "softbreak" ||
+  token.type === "hardbreak" ||
+  (token.type === "html_inline" && /^<br\s*\/?>$/i.test(token.content.trim()));
+
+/** 行内の中身を持つトークンか（空白だけの文字・要素の開始と終了・何も出さないマーカーは中身に数えない） */
+const hasInlineContent = (token: Token): boolean =>
+  token.nesting === 0 &&
+  token.type !== MARK_TOKEN &&
+  !(
+    (token.type === "text" || token.type === "html_inline") &&
+    token.content.trim() === ""
+  );
+
+/** 1 つの改行を `<br />` にする位置か（前と後ろに中身があり、直前が改行でない位置） */
+const isBreakPosition = ({
+  tokens,
+  index,
+}: {
+  tokens: Token[];
+  index: number;
+}): boolean => {
+  const shown = (token: Token) =>
+    hasInlineContent(token) && !isLineBreak(token);
+  const previous = tokens.slice(0, index).reverse().find(hasInlineContent);
+  return (
+    previous !== undefined &&
+    !isLineBreak(previous) &&
+    tokens.slice(index + 1).some(shown)
+  );
+};
+
 /** `html: true`・`linkify: true` の解析器に、追加するコアルールを登録して返却する */
 export const createParser = (): MarkdownItParser => {
   const parser = new MarkdownIt(PARSER_OPTIONS);
@@ -415,7 +452,7 @@ export const createParser = (): MarkdownItParser => {
   const validateLink = parser.validateLink.bind(parser);
   parser.validateLink = (url) =>
     validateLink(url) || DATA_IMAGE_PATTERN.test(url);
-  // マーカー → 機能の重ね合わせ → 取り込み → フロントマターの表示 → 蛍光ペン（`useHighlight` が取り込みの後に追加する）→ 脚注の機能のオン・オフ → 注記の番号と機能のオン・オフ → 記法（アイコン → 見出し → 用語集の表 → 行の詳細 → ビュー → CSV の表 → 表 → タブ → ステップ → 注意書き → ファイルツリー → バッジ → キー → 本文の文字の色 → 図の部品 → 埋め込んだ HTML → map の範囲 → コードブロックの飾り → 画像の属性と種類 → 図表の番号 → ギャラリー → 画像と動画と音声の図 → カード → 段組み → details の範囲 → wide の範囲 → 改ページ → 用語の下線 → セクション → 目次 → 脚注の一覧 → 注記の一覧 → 関連文書の一覧）→ タスクリスト → www の自動リンク → 本文の id: のリンク先 → 残ったマーカー → 元の行番号 → 脚注の定義の取り出し → 注記の定義の取り出し
+  // マーカー → 機能の重ね合わせ → 取り込み → フロントマターの表示 → 蛍光ペン（`useHighlight` が取り込みの後に追加する）→ 脚注の機能のオン・オフ → 注記の番号と機能のオン・オフ → 記法（アイコン → 見出し → 用語集の表 → 行の詳細 → ビュー → CSV の表 → 表 → タブ → ステップ → 注意書き → ファイルツリー → バッジ → キー → 本文の文字の色 → 図の部品 → 埋め込んだ HTML → map の範囲 → コードブロックの飾り → 画像の属性と種類 → 図表の番号 → ギャラリー → 画像と動画と音声の図 → カード → 段組み → details の範囲 → wide の範囲 → 改ページ → 用語の下線 → セクション → 目次 → 脚注の一覧 → 注記の一覧 → 関連文書の一覧）→ タスクリスト → www の自動リンク → 本文の id: のリンク先 → 残ったマーカー → 元の行番号 → 脚注の定義の取り出し → 注記の定義の取り出し → 見出しの ID を除く
   const rules: Array<[string, (state: StateCore) => void]> = [
     ["mdmark_take_marks", takeMarks],
     ["mdmark_resolve_features", resolveDocumentFeatures],
@@ -473,6 +510,8 @@ export const createParser = (): MarkdownItParser => {
     ["mdmark_mark_source_lines", markSourceLines],
     ["mdmark_take_footnote_definitions", takeFootnoteDefinitions],
     ["mdmark_take_annotation_definitions", takeAnnotationDefinitions],
+    // 見出しの ID を使用する記法と、定義の取り出しの後に配置する
+    ["mdmark_drop_heading_ids", dropHeadingIds],
     ["mdmark_collect_warnings", collectWarningsRule],
   ];
   for (const [name, rule] of rules) {
@@ -487,6 +526,14 @@ export const createParser = (): MarkdownItParser => {
   // 取り消し線: markdown-it の `<s>` を GitHub と同じ `<del>` にする
   parser.renderer.rules["s_open"] = () => "<del>";
   parser.renderer.rules["s_close"] = () => "</del>";
+  // 1 つの改行: 出力の際に決め、`softbreak` を読み取りに使用する記法を変えない
+  parser.renderer.rules["softbreak"] = (...args) => {
+    const [tokens, index, , env] = args;
+    const { breaks } = renderEnvOf(env);
+    return breaks === true && isBreakPosition({ tokens, index })
+      ? "<br />\n"
+      : "\n";
+  };
   // コードブロック: `pre` にスクリーンリーダー向けの名前と tabindex を付ける
   const renderFence = parser.renderer.rules["fence"];
   parser.renderer.rules["fence"] = (...args) => {

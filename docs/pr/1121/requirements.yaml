@@ -1,0 +1,177 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: changed
+    detail: 線のラベルが、図の向きと種類によらず、ノードにもほかのラベルにも重ならずに読める。ノードが、記載の順番によらず mermaid と同じグループの中に描かれる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: changed
+    detail: 最初に入るグループを指定した図で、読者がグループの外へ戻った後に本文が差し替わっても、外のまま表示される
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: changed
+    detail: 利用側のページが、文書ごとに、1 つの改行を改行として描く指定と、見出しに ID を付けず URL の見出しへ移動しない指定を使用できる。図を持つ文書の本文を差し替えても、読んでいる箇所の画面上の位置が変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: アプリが map の図のデータを指定し直しても、利用者が開閉したグループと中へ入ったグループが保たれ、ほかの図の操作の影響を受けない。グラフ・操作できる部品・map の図のデータを指定し直しても、読んでいる箇所の画面上の位置が変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: run_only
+    detail: 指定を省いた文書の目次・アンカー・URL からの移動は変わらない。見出しの ID を付ける処理と移動の処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-21.yaml
+    impact: run_only
+    detail: 指定を省いた文書のセクションの開閉は変わらない。見出しの ID を使用する処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-23.yaml
+    impact: run_only
+    detail: 指定を省いた文書の、URL からタブの中の見出しへの移動は変わらない。移動の処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-57.yaml
+    impact: run_only
+    detail: 指定を省いた場合の HTML 文字列は変わらない。改行と見出しの出力の処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-100.yaml
+    impact: run_only
+    detail: 描いた結果と元の Markdown を見比べる操作は変わらない。外の文書の指定を引き継ぐ処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-77.yaml
+    impact: run_only
+    detail: 記載した内容をプレビューに映す流れは変わらない。本文を差し替える間のスクロールの位置の処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-472-87.yaml
+    impact: run_only
+    detail: 図を記載し、辿って読み取る流れは変わらない。図の読み取りと配置が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+      - docs/scenario/SC-472-39.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: ビューで項目を探し、図で値と構成を確認する流れは変わらない。図のデータを指定し直した後の処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-797-2.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-14.yaml
+    impact: run_only
+    detail: エディタとプレビューが同じ箇所まで動く動作は変わらない。本文を差し替える間のスクロールの位置の処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-55.yaml
+    impact: run_only
+    detail: 2 つのリビジョンの差分の表示は変わらない。差分の本文を描く際に文書の指定を引き継ぐ処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-63.yaml
+    impact: run_only
+    detail: 比較元から変えた箇所の強調は変わらない。比較元の本文を描く際に文書の指定を引き継ぐ処理と、差し替える間のスクロールの位置の処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: mermaid のコードブロックを図にする動作は変わらない。図の読み取りと線のラベルの配置が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-18.yaml
+    impact: run_only
+    detail: 構成図の上でメッセージを再生する操作は変わらない。構成図の線のラベルの配置が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-40.yaml
+    impact: run_only
+    detail: 図の要素の説明をツールチップで確認する操作は変わらない。ラベルを描く線と描かない線の決め方が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-41.yaml
+    impact: run_only
+    detail: 案内の手順で図を辿る操作は変わらない。図の配置とグループの所属が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-42.yaml
+    impact: run_only
+    detail: 図の拡大・縮小・移動の操作は変わらない。左右に並べる図の幅が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-477-2.yaml
+    impact: run_only
+    detail: 座標で記載した図を map へ移して描く流れは変わらない。移した後の図の配置が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-616-1.yaml
+    impact: run_only
+    detail: 部品の定義で記載した ER 図を map へ移して描く流れは変わらない。移した後の関連のラベルの配置が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+docs:
+  - page: docs/guide/導入/文書を描く.md
+    new: false
+    change: '`mount` ごとに、1 つの改行を `<br>` として描く指定と、見出しに `id` を付けず URL の `#` へ移動しない指定の使用方法を記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T19:57:39.618322+00:00'
+  - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
+    new: false
+    change: '`<mdmark-map>` のデータを指定し直した後に保つ状態と、`collapsed`・`focus` を変えて指定し直した場合の扱いを記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T19:57:39.618322+00:00'
+  - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
+    new: false
+    change: 線のラベルの配置の記載を、ノードとほかのラベルを避ける配置と、置き場所が無いラベルをツールチップに出す動作に合わせる。グループに所属するノードの決まりを、図の種類ごとに記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T19:57:39.618322+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-25T19:57:39.618322+00:00'
+scope_out:
+  - item: コメントの本文と用語のツールチップの説明を Markdown として描く
+    reason: 要望に含まれない。改行と見出しの指定（#1117）を前提にする後続の Issue で対応する
+    plan: '#1118'
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none
+  - item: クラス図の線のラベルの配置
+    reason: 計測で重ならず、ノードを避ける処理を既に持つ
+    plan: none
+  - item: '`architecture-beta` と `block-beta` の所属の読み取り'
+    reason: 計測で mermaid 本体と同じ所属になる
+    plan: none
+  - item: グループが互いを含む記載（循環）を mermaid 本体に合わせる
+    reason: 'どちらのグループも外に描く今の動作を保つと、計画の #1114 の行で決定している'
+    plan: none
+  - item: 同じ文書の中で、読んでいる段落より上の内容の高さが変わる `update` での位置の保持
+    reason: Chromium でも段落がずれる動作で、要望は WebKit のみで発生するずれを対象にする
+    plan: none
+  - item: グループのタイトルの行を通る線の押せる帯が、開閉と中へ入るボタンに重なり、押せる範囲が 24px から 16px に減る（axe の `target-size`）
+    reason: develop の 2ea29a68 でも同じ位置関係で検出される既にある動作で、線の経路と押せる帯は今回の要望に含まれない
+    plan: '#1125'

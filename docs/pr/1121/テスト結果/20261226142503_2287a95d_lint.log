@@ -1,0 +1,74 @@
+==== 回したコマンド（2287a95d） ====
+(rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; npm run lint:py || rc=1; npm run typecheck:py || rc=1; actionlint || rc=1
+  # サブパス（actions/cache/restore の restore）を除いた後に重複を除き、同じ action への参照を 1 回にする
+  for u in $(grep -hoE '^[[:space:]-]*uses:[[:space:]]*[^[:space:]#]+' .github/workflows/*.y*ml | sed -E "s/^[[:space:]-]*uses:[[:space:]]*//; s/[\"']//g" | grep -vE '^(\./|docker://)' | sed -E 's#^([^/]+/[^/@]+)[^@]*@#\1@#' | sort -u); do
+    err=$(gh api "repos/${u%@*}/commits/${u##*@}" --silent 2>&1) || { rc=1; case "$err" in
+      # 404 は、リポジトリを参照する権限が無い場合にも返る
+      *"(HTTP 404)"* | *"(HTTP 422)"*) echo "uses のバージョンが GitHub にありません: $u: $err" ;;
+      *) echo "uses のバージョンを確認できません: $u: $err" ;;
+    esac; }
+  done
+  out=$(PYTHONPATH="$AI_MONITOR_HOME/src" uv run --project "$AI_MONITOR_HOME" python -m ai_monitor.design_docs validate --root . --format json); status=$?
+  # 終了コード 0 は違反なし、1 は違反あり。実行の失敗でも 1 になるため、出力が JSON として読み取れない場合も失敗にする
+  { [ "$status" -le 1 ] && printf '%s' "$out" | jq -rs '
+    (.[0].problems // error("設計書の検証の出力を読み取れません"))
+    | map(select((.kind == "test" and (.reason | startswith("テスト関数がありません: "))) | not))
+    | (.[] | "\(.file) \(.item_path): \(.reason)"),
+      (if length == 0 then "設計書の検証: 違反なし" else "設計書の検証: 違反 \(length) 件\n" | halt_error(1) end)
+  '; } || rc=1
+  exit $rc)
+
+==== 出力 ====
+
+> lint
+> biome check .
+
+tests/unit/src/map/band.browser.test.ts:51:15 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    49 │           step === undefined
+    50 │             ? undefined
+  > 51 │             : steps.findIndex((item) => item === step),
+       │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    52 │         ),
+    53 │       onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     49  49 │             step === undefined
+     50  50 │               ? undefined
+     51     │ - ············:·steps.findIndex((item)·=>·item·===·step),
+         51 │ + ············:·steps.indexOf(step),
+     52  52 │           ),
+     53  53 │         onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1156 files in 1238ms. No fixes applied.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+
+> typecheck
+> tsc --noEmit
+
+
+> mdmark-vscode@0.4.3 typecheck
+> tsc --noEmit
+
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+All checks passed!
+141 files already formatted
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+設計書の検証: 違反なし

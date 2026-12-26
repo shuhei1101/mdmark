@@ -1,4 +1,4 @@
-import { expect, vi } from "vitest";
+import { expect, onTestFinished, vi } from "vitest";
 
 /** フォーカスを受ける要素 */
 type Focusable = HTMLElement | SVGElement;
@@ -32,23 +32,20 @@ export const selectIn =
       label: selector,
     });
 
-/** 要素の後ろに、ボタンと、ページをスクロールできる余白を配置し、ボタンを返却する。要素の高さの変化に合わせてブラウザが位置を調整しないよう、ページのスクロールアンカーを無効にする */
+/** 要素の後ろに、ボタンと、ページをスクロールできる余白を配置し、ボタンを返却する。要素の高さの変化に合わせてブラウザが位置を調整しないよう、ページのスクロールアンカーをテストの終わりまで無効にする */
 export const placeAfter = (element: Element): HTMLButtonElement => {
   const button = document.createElement("button");
   button.textContent = "要素の後ろ";
   const spacer = document.createElement("div");
   spacer.style.height = `${String(SPACER_HEIGHT)}px`;
   element.after(button, spacer);
-  document.documentElement.style.overflowAnchor = "none";
+  const { style } = document.documentElement;
+  style.setProperty("overflow-anchor", "none");
+  onTestFinished(() => {
+    style.removeProperty("overflow-anchor");
+  });
   return button;
 };
-
-/** ページと、保つ対象の要素のスクロールの位置 */
-const scrollPlaces = (scroller: Element | null): number[] => [
-  window.scrollX,
-  window.scrollY,
-  scroller?.scrollLeft ?? 0,
-];
 
 /** 代入の前後のフォーカスの確認 */
 export type FocusCase = {
@@ -64,6 +61,8 @@ export type FocusCase = {
   replaced: () => Element;
   /** 横のスクロールの位置を保つ要素。代入の前に右端までスクロールする */
   scroller?: () => Element | null;
+  /** 代入の前後で変わらない縦の位置（省くと、ページのスクロールの位置）。要素の高さの変化に合わせてスクロールの位置を補正する部品では、要素の後ろの要素の画面上の位置にする。`null` なら確認しない */
+  vertical?: (() => number) | null;
 };
 
 /** 要素へフォーカスを移して画面の外へスクロールし（`scroller` は右端まで）、代入して描き直した後に、対応する要素がフォーカスを持ち、スクロールの位置が変わらないことを確認する */
@@ -74,6 +73,7 @@ export const expectFocusAfter = async ({
   to,
   replaced,
   scroller = () => null,
+  vertical = () => window.scrollY,
 }: FocusCase): Promise<void> => {
   if (from) {
     const target = from();
@@ -86,7 +86,12 @@ export const expectFocusAfter = async ({
     area.scrollLeft = area.scrollWidth;
     expect(area.scrollLeft, `${label}（右端）`).toBeGreaterThan(0);
   }
-  const places = scrollPlaces(scroller());
+  const places = () => ({
+    x: window.scrollX,
+    y: vertical?.() ?? 0,
+    scroller: scroller()?.scrollLeft ?? 0,
+  });
+  const placesBefore = places();
   const before = replaced();
   // 実行
   assign();
@@ -96,6 +101,14 @@ export const expectFocusAfter = async ({
     expect(document.activeElement, label).toBe(to());
   });
   expect(document.activeElement?.isConnected, label).toBe(true);
-  expect(scrollPlaces(scroller()), `${label}（スクロール）`).toEqual(places);
+  const placesAfter = places();
+  expect(placesAfter, `${label}（スクロール）`).toMatchObject({
+    x: placesBefore.x,
+    scroller: placesBefore.scroller,
+  });
+  expect(
+    Math.abs(placesAfter.y - placesBefore.y),
+    `${label}（縦の位置）`,
+  ).toBeLessThanOrEqual(1);
   window.scrollTo(0, 0);
 };

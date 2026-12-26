@@ -299,6 +299,18 @@ const readInside = ({
 const cardinalityLabel = (text: string | undefined): string | undefined =>
   text === undefined ? undefined : toSingleLineLabel(text);
 
+/** `class` の行のクラスを返却する。`namespace` の中の行なら、先に出たクラスもその `namespace` の中へ移す */
+const declareClass = (args: {
+  reading: ClassReading;
+  raw: string;
+  generic: string | undefined;
+}): ClassItem => {
+  const item = ensureClass(args);
+  const space = args.reading.spaces.at(-1);
+  if (space) item.namespace = space.id;
+  return item;
+};
+
 /** 関係の行なら、関係を足す */
 const readRelation = ({
   reading,
@@ -396,7 +408,7 @@ const READERS: Array<
   ({ reading, text, line }) => {
     const match = CLASS_OPEN_RE.exec(text);
     if (!match?.[1]) return false;
-    const item = ensureClass({ reading, raw: match[1], generic: match[2] });
+    const item = declareClass({ reading, raw: match[1], generic: match[2] });
     applyClassTail({ item, tail: { label: match[3], annotation: match[4] } });
     reading.open = { item, line };
     return true;
@@ -405,7 +417,7 @@ const READERS: Array<
     const match = CLASS_RE.exec(text);
     if (!match?.[1]) return false;
     applyClassTail({
-      item: ensureClass({ reading, raw: match[1], generic: match[2] }),
+      item: declareClass({ reading, raw: match[1], generic: match[2] }),
       tail: {
         label: match[3],
         annotation: match[4],
