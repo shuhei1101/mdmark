@@ -547,6 +547,10 @@ elements:
     overflow:
       type: wrap
       unbounded: true
+    markdown: render
+    count_limit:
+      type: wrap
+      max_count: 1
   - name: 用語集の表
     id: glossary-table
     kind: table
@@ -1529,7 +1533,7 @@ elements:
       - name: drawBody
         value: 部品『Markdownの値』を、`breaks` を `true`、`id:` のリンク先を `resolveIdLink` で解く指定で描く関数
     position: コメントの吹き出し
-    description: タイトル `「{マーカーの文字}」へのコメント`・閉じるボタン・コメントの本文の並び。本文は部品『Markdownの値』の表示で出し、中のリンクを開ける。読み込みと保存の関数が `update`・`remove` を持つときは、コメントごとの本文の右上に「編集」「削除」のアイコンのボタンを配置する。マーカーの下（収まらなければ上）に開き、スクロールと幅の変化に付いていく
+    description: タイトル `「{マーカーの文字}」へのコメント`・閉じるボタン・コメントの本文の並び。本文は部品『Markdownの値』の表示で出し、中のリンクを開ける。編集中のコメントの入力欄は、入力した文字のまま出す（`raw` に該当する）。読み込みと保存の関数が `update`・`remove` を持つときは、コメントごとの本文の右上に「編集」「削除」のアイコンのボタンを配置する。マーカーの下（収まらなければ上）に開き、スクロールと幅の変化に付いていく
     io: input
     visible_when: マーカーを押してから閉じるまで
     target: 文書を描く.request.commentStore（「保存」で `update` の `body`、確認の「削除」で `remove`）
@@ -1559,6 +1563,10 @@ elements:
     overflow:
       type: wrap
       unbounded: true
+    markdown: render
+    count_limit:
+      type: wrap
+      max_count: 1
   - name: 箇所が見つからないコメントの一覧
     id: comment-orphans
     kind: list
@@ -1591,6 +1599,10 @@ elements:
     overflow:
       type: wrap
       unbounded: true
+    markdown: render
+    count_limit:
+      type: wrap
+      max_count: 1
   - name: 余白のマーカー
     id: comment-marker
     kind: button

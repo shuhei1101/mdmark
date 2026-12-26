@@ -201,3 +201,4 @@ notes:
     | --- | --- | --- | --- |
     | 引数 `unlabeled`（線のラベルを図に描いていないか） | ラベル・見出し・注記のみ・label | 引数 `label`（持ち主の名前）・`tip` | `label` は必須で、`tip` の有無では注記のみを持つ線の見出しを決められないため、別に新規作成する |
     | 状態 WireLabelOnly・WireLabelWithAnnotation | 線・注記・ラベル | 状態 Wire・AnnotationOnlyWire | 役割が似るが、見出しのみの表示と、見出しと注記の並びを見せる状態が無いため、別に新規作成する |
+  用語の意味の行: 説明のツールチップの末尾の「{用語}：{意味}」の行は、`data-map-terms` の HTML から作る。`dist/map.js` は Markdown を受け取らないため描き直さず、`a` を中の文字に置き換え、コードブロックの `tabindex`・`role`・`aria-label` を取り除く。結果は、部品『Markdownの値』の `interactive` を `false` にした出力と同じになる
