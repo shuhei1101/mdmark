@@ -1331,6 +1331,12 @@ files:
     related:
       - to: src/views/mdmark-view-focus.interact.ts
         type: tests
+  - path: unit/src/views/view-scope.interact.browser.test.ts
+    description: 「ビューの操作の対象にする要素の範囲」を確認するブラウザで実行する単体テストで、view-scope.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:ビュー]
+    related:
+      - to: src/views/view-scope.interact.ts
+        type: tests
   - path: unit/src/comments/comment-focus.interact.browser.test.ts
     description: 「コメントの付け直しの前後のフォーカスの記録と復元」を確認するブラウザで実行する単体テストで、comment-focus.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:コメント, topic:フォーカス]
