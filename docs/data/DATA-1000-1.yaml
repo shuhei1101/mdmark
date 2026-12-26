@@ -194,7 +194,7 @@ fields:
   - key: --mdmark-color-text
     title: 本文の色
     type: string
-    description: 本文の文字と、コメントの入力欄の「コメントを保存」のボタンの背景と線
+    description: 本文の文字、`focusComment` で移ったコメントのマーカーの文字、コメントの入力欄の「コメントを保存」のボタンの背景と線
   - key: --mdmark-color-heading
     title: 見出しの色
     type: string

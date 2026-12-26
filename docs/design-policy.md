@@ -45,7 +45,7 @@ mdmark が描く文書の既定の外観に経由するデザインの方向性
 | 面と線 | コード・引用・表の見出し行の面、枠と罫線 | `--mdmark-color-surface` / `--mdmark-color-border` | mindstella の本文の表（`--surface-2` / `--border-soft`）と同じ明るさの差 |
 | 表の見出し行 | マーカーの付いた表の留まる見出し行の面 | `--mdmark-color-table-head` | `--mdmark-color-surface` と同じ値 |
 | 状態色 | 通知ブロック・記載の警告・やめた言い方のマーカーだけ | `--mdmark-color-notice-bg` / `--mdmark-color-notice-border` / `--mdmark-color-notice-text` | 記載の警告は線とタイトルのアイコンだけに使用し、地を塗らない。やめた言い方のマーカーは `--mdmark-color-avoided-underline` の既定に線の色を使用し、波線の形状でも示す |
-| コメントのマーカー | コメントが付いた本文の文字の地と下線、入力欄を開いている間の選んだ文字 | `--mdmark-color-comment-bg` / `--mdmark-color-comment-line` | 地の色と下線で示し、色だけに頼らない |
+| コメントのマーカー | コメントが付いた本文の文字の地と下線、入力欄を開いている間の選んだ文字 | `--mdmark-color-comment-bg` / `--mdmark-color-comment-line` | 地の色と下線で示し、色だけに頼らない。コメントの一覧などから移った箇所は、地を濃くして全周を線で囲み、文字を `--mdmark-color-text` にする |
 | 入力欄の誤り | コメントの入力欄の通知の文字とアイコン、誤りのある本文の欄の枠、コードブロックのエラーの行の左端の線・行頭の文字・地 | `--mdmark-color-error` | 通知はアイコンと文でも示す。エラーの行の地はこの色を地に 12% 混ぜ、行頭の `×` でも示す |
 | 種類の色 | 注意書きの面・線・タイトル・アイコンと、コードブロックの警告の行の左端の線・行頭の文字・地（`-warning` だけ）だけ | `--mdmark-color-callout-note` / `-tip` / `-important` / `-warning` / `-caution` | 面は種類の色を地に 7%、線は 40% 混ぜる。タイトルの文字とアイコンでも種類を示す。警告の行の地は `-warning` を地に 14% 混ぜ、行頭の `!` でも示す |
 | 図の層・ノードの種類 | 図の層の背景、ノードの枠・アイコン | `--mdmark-color-diagram-llm` / `-dm` / `-script` / `-mcp` / `-data` / `-external` | 層の背景はノードの色を `--mdmark-diagram-lane-tint` でうっすら敷く。ノードの種類は色に加えてアイコンと種類の名前でも示す |
