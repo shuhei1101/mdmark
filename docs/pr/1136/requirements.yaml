@@ -88,7 +88,9 @@ docs:
   - page: docs/guide/API.mark.md
     new: false
     change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T17:30:14.217176+00:00'
 scope_out:
   - item: ページを切り替えた後に、列の先頭へスクロールする動作
     reason: ページ分けは利用側の機能で、mindstella が実装する

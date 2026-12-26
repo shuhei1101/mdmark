@@ -50,8 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-26T17:23:26.892456+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
     note: '`boardColumns`、ファイルツリーにする言語、印刷の媒体での測定を記載する'
+    updated_by: planner
+    updated_at: '2026-12-26T17:30:13.461865+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: MCP のツール・引数・使用する場面と、説明文の YAML（content/prompts/mcp/mdmark/）を変えない
