@@ -777,6 +777,73 @@ scenarios:
       - 編集を取り消した後と、削除の確認を出している間も、本文が Markdown の表示のまま
       - 本文の中のリンクへ Tab でフォーカスが移る
     test: test_normal_when_markdown_body
+  - name: 正常シナリオ（色の付いた文字にコメントが付いている）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ。`mount` の戻り値の `focusComment` を呼べる
+        notes: 選べる全てのテーマを、明るい配色と暗い配色で 1 回ずつ描く
+      - name: 色の付いた文字を持つ Markdown
+        description: 本文の文字・見出し・リンク・控えめな色の引用・5 種の注意書きのタイトル・全ての色のプリセットを付けた文字を持つ文書
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、それぞれの文字の途中に 1 件ずつ付いたコメントを返却する手元の関数
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M-->>P: 色の付いた文字にマーカーを付けた文書を描く
+        P-->>U: マーカーの付いた文字を表示
+        P->>M: focusComment を全てのコメントの id で順に呼ぶ
+        M-->>P: 移ったマーカーを強調した文書
+        P-->>U: 強調したマーカーの文字を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 通常のマーカーと強調したマーカーの両方で、中の文字と背景のコントラスト比が 4.5 以上
+      - 通常のマーカーが背景と下線の両方で示され、強調したマーカーが全周の線でほかのマーカーと見分けられる
+      - axe が `color-contrast` を検出しない
+    test: test_normal_when_comment_on_colored_text
+  - name: 正常シナリオ（ボタンの文字と同じ文字にコメントが付いている）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 操作の部品を持つ Markdown
+        description: '`docs/` のフォルダを持つファイルツリー、compare の範囲、脚注の参照と定義を 1 つずつ持ち、ファイルツリーの後ろに段落 `docs/ に資料を配置する。` を持つ文書'
+        notes: '`横並び` の文字は compare の見せ方のボタン、`1 件` の文字は脚注の一覧の見出しのみにある'
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、`docs/`・`横並び`・`1 件` に付いた 3 件のコメントを返却する手元の関数
+        notes: '`prefix`・`suffix` とも空の文字'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M->>M: ボタンと開閉の見出しの中の箇所を飛ばして、次の候補を探す
+        M-->>P: 段落にマーカーを付けた文書と、箇所が見つからないコメントの一覧を描く
+        U->>P: フォルダ・見せ方のボタン・脚注の一覧の見出しを押す
+        P-->>U: フォルダを閉じ、見せ方を切り替え、脚注の一覧を開く
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`docs/` のコメントのマーカーは、フォルダの名前でなく段落に付く'
+      - '`横並び`・`1 件` のコメントは、箇所が見つからないコメントの一覧に出る'
+      - ボタンと開閉の見出しの中にコメントのマーカーが無く、押した場合の動作がコメントの無い文書と同じ
+      - axe が `nested-interactive` を検出しない
+    test: test_normal_when_comment_on_control_text
 lead: 読者が、描いた文書の本文の文字を選んでコメントを付け、付いた箇所のマーカーからコメントを開く。コメントは利用側が `mount` に指定した読み込みと保存の関数で残る。
 primary_actor: 読者
 stakeholders:
@@ -804,3 +871,4 @@ tags:
   - name: topic:テーブル
   - name: topic:フォーカス
   - name: topic:markdown
+  - name: topic:色

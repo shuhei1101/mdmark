@@ -1,0 +1,23 @@
+/* #1131 のモック: コメントのマーカーの色の案。配布物の CSS（mdmark の層）の後に適用する */
+
+/* 案 A・B: 既定のテーマの明るい配色の背景を、どの文字の色でも 4.5:1 以上になる明るさにする（ほかのテーマと暗い配色は今の値で満たす） */
+:root:has(body:is([data-plan="a"], [data-plan="b"])[data-theme="dev-swiss"][data-scheme="light"]) {
+  --mdmark-color-comment-bg: #f5f3fe;
+}
+
+/* 案 A: 移った箇所の背景を通常のマーカーと同じにし、全周の線を 3px にして示す。文字との間を 1px に詰め、線の外側の端を今と同じ位置にして隣の文字に重ねない */
+body[data-plan="a"] .mdmark-comment-mark[data-focused] {
+  background: var(--mdmark-color-comment-bg);
+  outline-width: 3px;
+  outline-offset: 1px;
+}
+
+/* 案 B: 移った箇所の背景と線は今のままにし、移った箇所の文字を本文の色にする */
+body[data-plan="b"] .mdmark-comment-mark[data-focused] {
+  color: var(--mdmark-color-text);
+}
+
+/* 文書の面 */
+#doc {
+  padding: 16px;
+}

@@ -2531,6 +2531,22 @@ files:
     visibility: internal
     description: 'グループのタイトルの重なり順・幅・背景を案ごとに持ち、グループのタイトルのモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図, tool:css]
+  - path: components/comment-mark-color/index.html
+    visibility: internal
+    description: '部品『コメントのマーカー』のモック: 色の付いた文字の通常のマーカーと移った箇所のマーカーを案ごとに並べ、マーカーの配色を決める際に参照する。'
+    tags: [topic:モック, topic:コメント, topic:マーカー, topic:色]
+  - path: refs/1131/index.md
+    visibility: internal
+    description: 'コメントのマーカーの色のモックへのリンクを案とデータの量ごとに並べ、モックを開く際に参照する。'
+    tags: [topic:モック, topic:コメント, topic:色]
+  - path: refs/1131/assets/comment-mark-color.js
+    visibility: internal
+    description: '配布物の mount で色の付いた文字にコメントを付けた文書を場面ごとに描き、コメントのマーカーのモックの見本を変える際に参照する。'
+    tags: [topic:モック, topic:コメント, topic:色]
+  - path: refs/1131/assets/comment-mark-color.css
+    visibility: internal
+    description: 'コメントのマーカーの背景・線・文字の色を案ごとに持ち、コメントのマーカーのモックの配色を変える際に参照する。'
+    tags: [topic:モック, topic:コメント, topic:色, tool:css]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

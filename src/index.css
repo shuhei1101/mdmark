@@ -80,7 +80,7 @@
     --mdmark-color-diff-add-bg: #e1ede2;
     --mdmark-color-diff-add-word: #a9ccaf;
     --mdmark-color-diff-add-sign: #15803d;
-    --mdmark-color-comment-bg: #f2effe;
+    --mdmark-color-comment-bg: #f5f3fe;
     --mdmark-color-comment-line: #6d28d9;
     --mdmark-color-file-text: #1d4ed8;
     --mdmark-color-file-code: #6d28d9;
@@ -385,7 +385,7 @@
       --mdmark-color-diff-add-bg: #e1ede2;
       --mdmark-color-diff-add-word: #a9ccaf;
       --mdmark-color-diff-add-sign: #15803d;
-      --mdmark-color-comment-bg: #f2effe;
+      --mdmark-color-comment-bg: #f5f3fe;
       --mdmark-color-comment-line: #6d28d9;
       --mdmark-color-file-text: #1d4ed8;
       --mdmark-color-file-code: #6d28d9;
@@ -1509,7 +1509,7 @@
     }
 
     /* リストの項目・引用・折り畳みの中のブロック同士の間隔 */
-    :where(li, blockquote, details) > * + * {
+    :where(li, blockquote, details, .mdmark-fold-body) > * + * {
       margin-block-start: calc(var(--mdmark-space) / 2);
     }
 
@@ -1765,6 +1765,77 @@
       padding: 0.55em 0.9em;
       border: 1px solid var(--mdmark-color-border);
       border-radius: var(--mdmark-radius);
+    }
+
+    /* 折り畳みの枠: タイトルと中身を囲む。余白は、中身の周りの押下で閉じないよう、タイトルと中身の内側に取る */
+    .mdmark-fold {
+      --mdmark-fold-pad-block: 0.55em;
+      --mdmark-fold-pad-inline: 0.9em;
+      position: relative;
+      border: 1px solid var(--mdmark-color-border);
+      border-radius: var(--mdmark-radius);
+
+      > details {
+        padding: 0;
+        border: 0;
+      }
+
+      /* 開閉のボタン: 枠の全面に広げ、手前の中身が覆わないタイトルの行の押下を受ける */
+      > details > summary {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        list-style-position: inside;
+      }
+    }
+
+    /* 折り畳みのタイトルと開閉のボタン: 開閉のマーカーがタイトルの最初の行に重なるよう、余白をそろえる */
+    .mdmark-fold-title,
+    .mdmark-fold > details > summary {
+      padding: var(--mdmark-fold-pad-block) var(--mdmark-fold-pad-inline);
+    }
+
+    /* 折り畳みのタイトル: 押下は後ろの開閉のボタンが受ける。開閉のマーカーの場所を、透明なマーカーで空ける */
+    .mdmark-fold-title {
+      display: list-item;
+      font-weight: 600;
+      list-style-type: disclosure-closed;
+      list-style-position: inside;
+      pointer-events: none;
+
+      &::marker {
+        color: transparent;
+      }
+    }
+
+    /* 折り畳みの中身: 開閉のボタンの手前に出す。タイトルの文字との間を、タイトルの下の余白と合わせてブロックの間隔の半分にする */
+    .mdmark-fold-body {
+      --mdmark-fold-gap: calc(
+        var(--mdmark-space) /
+        2 -
+        var(--mdmark-fold-pad-block)
+      );
+      position: relative;
+      margin-block-start: min(0px, var(--mdmark-fold-gap));
+      padding: max(0px, var(--mdmark-fold-gap)) var(--mdmark-fold-pad-inline)
+        var(--mdmark-fold-pad-block);
+    }
+
+    /* 見出し・列名・折り畳みのタイトルの文字の中の操作できる要素: 重ねたボタンの手前に出し、開閉と並べ替えとは別に押せるようにする */
+    :is(
+        .mdmark-fold-title,
+        .mdmark-heading[aria-labelledby] > .mdmark-label-text,
+        .mdmark-th-label
+      ) :is(a, .mdmark-fn-ref, .mdmark-comment-mark) {
+      position: relative;
+      z-index: 1;
+      pointer-events: auto;
+    }
+
+    /* 開いたツールチップを持つ参照: 後ろに並ぶ操作できる要素の手前に出す */
+    :is(.mdmark-fold-title, .mdmark-heading, .mdmark-th-label)
+      .mdmark-fn-ref:is(:hover, :focus-within, .is-open) {
+      z-index: 10;
     }
 
     /* 折り畳みの見出し */
@@ -2139,24 +2210,45 @@
 
     /* 見出しのセルの中身: 列名（並べ替えのボタン）と、絞り込み・ピン止めのボタンを横に並べる */
     .mdmark-th {
-      display: flex;
-      gap: 0.35em;
+      display: grid;
+      grid-auto-columns: auto;
+      column-gap: 0.35em;
       align-items: center;
       justify-content: space-between;
+    }
+
+    /* 列名: 並べ替えのボタンを重ねるときは、押下をボタンが受け、後ろに向きのアイコンの場所を空ける */
+    .mdmark-th-label {
+      grid-area: 1 / 1;
+      min-width: 0;
+
+      &.is-sortable {
+        padding-inline-end: 1.35em;
+        font-weight: 600;
+        pointer-events: none;
+      }
+
+      &:has(+ .mdmark-sort:hover) {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
     }
 
     /* 見出しのセルの操作のまとまり: 絞り込みとピン止めのボタンを詰めて並べる */
     .mdmark-th-tools {
       display: inline-flex;
+      grid-area: 1 / 2;
       gap: 0.15em;
       align-items: center;
     }
 
-    /* 並べ替えのボタン: 列名そのものを押せるようにし、向きのアイコンを後ろに配置する */
+    /* 並べ替えのボタン: 列名に重ねて文字を押せるようにし、向きのアイコンを後ろに配置する */
     .mdmark-sort {
-      display: inline-flex;
-      gap: 0.35em;
+      display: flex;
+      grid-area: 1 / 1;
       align-items: center;
+      align-self: stretch;
+      justify-content: flex-end;
       margin: -0.2em -0.35em;
       padding: 0.2em 0.35em;
       border: 0;
@@ -2167,11 +2259,6 @@
       font-weight: 600;
       text-align: start;
       cursor: pointer;
-
-      &:hover {
-        text-decoration: underline;
-        text-underline-offset: 0.2em;
-      }
 
       &:focus-visible {
         outline: 2px solid var(--mdmark-color-link);
@@ -2676,18 +2763,21 @@
     }
 
     /* 折りたたむ表の表のメニューのボタン: 折りたたみの中身に付く上の余白を付けず、見出し行と位置を揃える */
-    details.mdmark-table-details > button.mdmark-table-menu {
+    .mdmark-table-details > .mdmark-fold-body > button.mdmark-table-menu {
       margin-block: 0;
     }
 
     /* はみ出す表: スクロールする要素を狭めて右に 32px の場所を取り（幅は表の幅を決める処理の TABLE_MENU_SPACE と合わせる）、表のメニューのボタンを見出し行の続きとして配置する。行の詳細の中の表には適用しない */
     .mdmark-table[data-menu-space] {
-      > .mdmark-table-details {
+      > .mdmark-fold {
         width: 100%;
       }
 
       > .mdmark-table-scroll:not([hidden]),
-      > .mdmark-table-details > .mdmark-table-scroll:not([hidden]) {
+      > .mdmark-fold
+        > .mdmark-table-details
+        > .mdmark-fold-body
+        > .mdmark-table-scroll:not([hidden]) {
         border-start-end-radius: 0;
 
         @media not print {
@@ -2701,7 +2791,10 @@
       }
 
       > button.mdmark-table-menu,
-      > .mdmark-table-details > button.mdmark-table-menu {
+      > .mdmark-fold
+        > .mdmark-table-details
+        > .mdmark-fold-body
+        > button.mdmark-table-menu {
         inset-inline-end: var(--mdmark-table-menu-end, 0px);
         width: 32px;
         height: var(--mdmark-table-menu-height, 24px);
@@ -2939,7 +3032,9 @@
         button.mdmark-table-menu:where(
             [data-mdmark-sticky-menu="timeline"] > button,
             [data-mdmark-sticky-menu="timeline"]
-              > details.mdmark-table-details
+              > .mdmark-fold
+              > details
+              > .mdmark-fold-body
               > button
           ) {
           animation: mdmark-table-head linear both;
@@ -2996,7 +3091,9 @@
       button.mdmark-table-menu:where(
         [data-mdmark-sticky-menu="script"] > button,
         [data-mdmark-sticky-menu="script"]
-          > details.mdmark-table-details
+          > .mdmark-fold
+          > details
+          > .mdmark-fold-body
           > button
       ) {
       transform: translateY(var(--mdmark-sticky-head-shift, 0px));
@@ -3261,14 +3358,18 @@
       display: inline-flex;
       gap: 0.3em;
       align-items: center;
-      padding: 0.1em 0.5em;
-      border: 1px solid var(--mdmark-color-border);
-      border-radius: calc(var(--mdmark-radius) - 2px);
-      background: var(--mdmark-color-bg-opaque);
       color: var(--mdmark-color-text);
       font-size: 0.8em;
       font-weight: 400;
       white-space: nowrap;
+
+      /* 結果を出している間だけ札にする: 結果が無い間は空の枠線を出さない */
+      &[data-state] {
+        padding: 0.1em 0.5em;
+        border: 1px solid var(--mdmark-color-border);
+        border-radius: calc(var(--mdmark-radius) - 2px);
+        background: var(--mdmark-color-bg-opaque);
+      }
 
       /* コピーした: 成功の色のアイコン */
       &[data-state="copied"] .mdmark-diagram-icon {
@@ -3282,7 +3383,8 @@
     }
 
     /* 通知を出している行: リンクのマーカーを出したままにする */
-    .mdmark-row-link-cell:has(.mdmark-row-link-notice) .mdmark-row-anchor {
+    .mdmark-row-link-cell:has(.mdmark-row-link-notice[data-state])
+      .mdmark-row-anchor {
       opacity: 1;
     }
 
@@ -3445,27 +3547,15 @@
       white-space: nowrap;
     }
 
-    /* 閉じた表の折り畳み: 表の最小の幅で広がらず、描く先の幅に収めて中の表を横スクロールさせる */
-    .mdmark-table-details {
+    /* 折り畳み: 中身の最小の幅で広がらず、描く先の幅に収めて中の表を横スクロールさせる */
+    :is(.mdmark-fold, .mdmark-frontmatter) {
       box-sizing: border-box;
       min-width: 0;
       max-width: 100%;
     }
 
-    /* 開いた閉じた表の見出し: 中の表との間を空ける */
-    .mdmark-table-details[open] > summary {
-      margin-block-end: calc(var(--mdmark-space) / 2);
-    }
-
-    /* タブ・ステップの折り畳み: 閉じた表と同じく、中身の最小の幅で広がらず描く先の幅に収める */
-    .mdmark-collapsible {
-      box-sizing: border-box;
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    /* 開いた折り畳みの見出し: 中身との間を空ける */
-    .mdmark-collapsible[open] > summary {
+    /* 開いたフロントマターの表示の見出し: 中身との間を空ける */
+    .mdmark-frontmatter[open] > summary {
       margin-block-end: calc(var(--mdmark-space) / 2);
     }
 
@@ -3575,35 +3665,79 @@
       line-height: 1.5;
     }
 
-    /* 閉じた注意書きのタイトル: 開閉のマーカーを後ろに配置し、タイトルの行全体を押せるようにする */
-    details.markdown-alert > summary.markdown-alert-title {
+    /* 折り畳みの注意書き: 枠の余白をタイトルと中身の内側に取る */
+    .markdown-alert.mdmark-fold {
+      --mdmark-fold-pad-block: calc(var(--mdmark-space) * 0.6);
+      --mdmark-fold-pad-inline: var(--mdmark-space);
+      padding: 0;
+    }
+
+    .markdown-alert.mdmark-fold > .mdmark-fold-title {
+      padding: var(--mdmark-fold-pad-block) var(--mdmark-fold-pad-inline);
+    }
+
+    /* 折り畳みの注意書きの開閉のボタン: 開閉のマーカーを、タイトルの最初の行の末尾に出す */
+    .mdmark-alert-details > summary {
+      display: flex;
+      justify-content: flex-end;
       list-style: none;
-      cursor: pointer;
+      line-height: 1.5;
 
       &::-webkit-details-marker {
         display: none;
       }
+    }
 
-      &:focus-visible {
+    /* 開閉のマーカーと、タイトルに空けるその場所。閉じているときは右向き */
+    .markdown-alert.mdmark-fold > .mdmark-fold-title::after,
+    .mdmark-alert-details > summary::after {
+      margin-inline-start: auto;
+      color: var(--mdmark-color-muted);
+      transform: rotate(-90deg);
+    }
+
+    .mdmark-alert-details > summary::after {
+      margin-block-start: 0.25em;
+    }
+
+    .markdown-alert.mdmark-fold > .mdmark-fold-title::after {
+      visibility: hidden;
+    }
+
+    /* 開いた注意書きの開閉のマーカー: 下向き */
+    .mdmark-alert-details[open] > summary::after {
+      transform: none;
+    }
+
+    /* `:has()` に対応するブラウザ: フォーカスの輪郭をタイトルの行だけに付け、注意書きの開閉のマーカーをタイトルの行の縦の中央に出す */
+    @supports selector(:has(*)) {
+      .mdmark-fold > details > summary:focus-visible {
+        outline: none;
+      }
+
+      .mdmark-fold:has(> details > summary:focus-visible) > .mdmark-fold-title {
+        border-radius: inherit;
         outline: 2px solid var(--mdmark-color-link);
         outline-offset: 2px;
       }
 
-      /* 開閉のマーカー: 閉じているときは右向き */
-      &::after {
-        margin-inline-start: auto;
-        color: var(--mdmark-color-muted);
-        transform: rotate(-90deg);
+      .mdmark-fold > .mdmark-alert-details > summary::after {
+        content: none;
+      }
+
+      .markdown-alert.mdmark-fold > .mdmark-fold-title::after {
+        visibility: visible;
+      }
+
+      .markdown-alert.mdmark-fold:has(> details[open])
+        > .mdmark-fold-title::after {
+        transform: none;
       }
     }
 
-    /* 開いた注意書きの開閉のマーカー: 下向き */
-    details.markdown-alert[open] > summary::after {
-      transform: none;
-    }
-
     /* 注意書きの本文: タイトルとの間を詰め、本文の色で読み込ませる */
-    .markdown-alert > :not(.markdown-alert-title) {
+    .markdown-alert > :not(.markdown-alert-title),
+    .mdmark-alert-details > .mdmark-fold-body {
       color: var(--mdmark-color-text);
     }
 
@@ -4380,11 +4514,35 @@
       align-items: center;
     }
 
-    /* セクションの開閉のボタン: 見出しの文字そのものを押せるようにし、開閉のマーカーを後ろに配置する */
+    /* 開閉のボタンを付けた見出し: ボタンを文字と同じ列に重ね、見出しの前の記号とアンカーをその左右の列に配置する */
+    .mdmark-heading[aria-labelledby] {
+      display: grid;
+      grid-template-columns: auto minmax(0, max-content) auto;
+      justify-content: start;
+
+      &::before {
+        grid-area: 1 / 1;
+      }
+
+      > .mdmark-anchor {
+        grid-area: 1 / 3;
+      }
+
+      /* 見出しの文字: 押下は重ねたボタンが受ける。後ろに開閉のマーカーの場所を空ける */
+      > .mdmark-label-text {
+        grid-area: 1 / 2;
+        padding-inline-end: 1.35em;
+        pointer-events: none;
+      }
+    }
+
+    /* セクションの開閉のボタン: 見出しの文字に重ねて文字を押せるようにし、開閉のマーカーを後ろに配置する */
     .mdmark-section-toggle {
-      display: inline-flex;
-      gap: 0.35em;
+      display: flex;
+      grid-area: 1 / 2;
       align-items: center;
+      align-self: stretch;
+      justify-content: flex-end;
       margin: 0;
       padding: 0;
       border: 0;
@@ -4532,7 +4690,8 @@
     .mdmark-section-toggle::after,
     .mdmark-tree-name::before,
     .markdown-alert-title::before,
-    details.markdown-alert > summary::after,
+    .markdown-alert.mdmark-fold > .mdmark-fold-title::after,
+    .mdmark-alert-details > summary::after,
     .mdmark-syntax-warning-title::before,
     .mdmark-code-title::before {
       display: inline-block;
@@ -4589,7 +4748,8 @@
     /* 開閉のマーカー（行の詳細・セクション・注意書き）: 下向きの山形 */
     .mdmark-row-toggle::before,
     .mdmark-section-toggle::after,
-    details.markdown-alert > summary::after {
+    .markdown-alert.mdmark-fold > .mdmark-fold-title::after,
+    .mdmark-alert-details > summary::after {
       --mdmark-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     }
 
@@ -4878,7 +5038,8 @@
       /* 紙では押せない操作のマーカー（並べ替えの向き・セクションと注意書きの開閉）: 出さない */
       .mdmark-sort::after,
       .mdmark-section-toggle::after,
-      details.markdown-alert > summary::after {
+      .markdown-alert.mdmark-fold > .mdmark-fold-title::after,
+      .mdmark-alert-details > summary::after {
         display: none;
       }
 
@@ -4948,8 +5109,9 @@
       }
 
       /* 閉じた表・閉じた注意書き・タブとステップの折り畳みの見出し: 開閉のマーカーを削除する */
-      :is(.mdmark-table-details, .mdmark-collapsible, details.markdown-alert)
-        > summary {
+      .mdmark-fold-title,
+      .mdmark-fold > details > summary,
+      .mdmark-frontmatter > summary {
         list-style: none;
       }
 
@@ -8273,8 +8435,14 @@
         var(--mdmark-color-comment-line) 22%,
         var(--mdmark-color-bg)
       );
+      color: var(--mdmark-color-text);
       outline: 2px solid var(--mdmark-color-comment-line);
       outline-offset: 2px;
+
+      /* 中のリンクと色を付けた文字も、濃くした地の上で読めるよう本文の色にする */
+      * {
+        color: inherit;
+      }
     }
   }
 

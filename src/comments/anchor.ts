@@ -16,17 +16,26 @@ const TEXT_EXCLUDED = COMMENT_EXCLUDED.split(", ")
   .filter((selector) => selector !== ".mdmark-comment-mark")
   .join(", ");
 
+/** コメントの箇所にしない場所。操作できる要素の中と画面に表示しないタブ名にマーカーを配置すると、マーカーを個別に操作できない */
+const UNMARKABLE = "button, summary, .mdmark-tab-title";
+
+/** 本文の文字の中の範囲 */
+type TextRange = { start: number; end: number };
+
 /** 本文の文字と、文字のセクションごとの始まりの位置 */
 export type CommentText = {
   /** 文字のセクションをつないだ本文の文字 */
   text: string;
   /** 文字のセクションと、`text` の中の始まりの位置 */
   nodes: Array<{ node: Text; start: number }>;
+  /** `text` の中の、箇所にしない範囲 */
+  blocked: TextRange[];
 };
 
 /** `root` の中の、`TEXT_EXCLUDED` に入らない文字のセクションを順に集め、つないだ文字とセクションごとの始まりの位置を返却する */
 export const commentText = (root: HTMLElement): CommentText => {
   const nodes: CommentText["nodes"] = [];
+  const blocked: TextRange[] = [];
   let text = "";
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
@@ -36,9 +45,14 @@ export const commentText = (root: HTMLElement): CommentText => {
       continue;
     }
     nodes.push({ node: node as Text, start: text.length });
+    const start = text.length;
     text += node.textContent ?? "";
+    const holder = node.parentElement?.closest(UNMARKABLE);
+    if (holder && root.contains(holder)) {
+      blocked.push({ start, end: text.length });
+    }
   }
-  return { text, nodes };
+  return { text, nodes, blocked };
 };
 
 /** 範囲の端（要素の中の位置を含む）を、本文の文字の中の位置にする */
@@ -133,19 +147,25 @@ const occurrences = ({
   return positions;
 };
 
-/** コメント 1 つの `quote` の始まりの位置を探す。前後の文字を含めて一致する最初の位置、無ければ `quote` が 1 か所だけ一致する位置。見つからなければ `undefined` */
+/** コメント 1 つの `quote` の始まりの位置を探す。箇所にできる候補のうち、前後の文字を含めて一致する最初の位置、無ければ `quote` が 1 か所だけ一致する位置。見つからなければ `undefined` */
 const findStart = ({
   text,
   comment,
+  allowed,
 }: {
   text: string;
   comment: MdmarkComment;
+  /** `quote` の始まりの位置が、箇所にできる候補か */
+  allowed: (start: number) => boolean;
 }): number | undefined => {
-  const full = text.indexOf(comment.prefix + comment.quote + comment.suffix);
-  if (full >= 0) {
-    return full + comment.prefix.length;
+  const { prefix, quote, suffix } = comment;
+  const full = occurrences({ text, quote: prefix + quote + suffix })
+    .map((position) => position + prefix.length)
+    .find(allowed);
+  if (full !== undefined) {
+    return full;
   }
-  const only = occurrences({ text, quote: comment.quote });
+  const only = occurrences({ text, quote }).filter(allowed);
   return only.length === 1 ? only[0] : undefined;
 };
 
@@ -180,15 +200,25 @@ const findRange = ({
   text,
   comment,
   match,
+  blocked,
 }: {
   text: string;
   comment: MdmarkComment;
+  blocked: TextRange[];
   match:
     | { ignore: string; stripped: { text: string; positions: number[] } }
     | undefined;
 }): { start: number; end: number } | undefined => {
+  /** 箇所にしない範囲と 1 文字も重ならないか */
+  const isFree = (range: TextRange): boolean =>
+    blocked.every(({ start, end }) => range.end <= start || end <= range.start);
   if (match === undefined) {
-    const start = findStart({ text, comment });
+    const start = findStart({
+      text,
+      comment,
+      allowed: (position) =>
+        isFree({ start: position, end: position + comment.quote.length }),
+    });
     return start === undefined
       ? undefined
       : { start, end: start + comment.quote.length };
@@ -201,18 +231,20 @@ const findRange = ({
     quote: strip(comment.quote),
     suffix: strip(comment.suffix),
   };
+  /** 除いた文字の中の始まりの位置を、除く前の範囲に戻す */
+  const rangeAt = (start: number): TextRange => ({
+    start: stripped.positions[start] ?? 0,
+    end: (stripped.positions[start + target.quote.length - 1] ?? 0) + 1,
+  });
   const start =
     target.quote === ""
       ? undefined
-      : findStart({ text: stripped.text, comment: target });
-  if (start === undefined) {
-    return undefined;
-  }
-  const end = start + target.quote.length;
-  return {
-    start: stripped.positions[start] ?? 0,
-    end: (stripped.positions[end - 1] ?? 0) + 1,
-  };
+      : findStart({
+          text: stripped.text,
+          comment: target,
+          allowed: (position) => isFree(rangeAt(position)),
+        });
+  return start === undefined ? undefined : rangeAt(start);
 };
 
 /** 本文の文字の中で、コメントごとに箇所を探し、同じ箇所のコメントをまとめ、見つからないものを分ける */
@@ -220,9 +252,12 @@ export const locateComments = ({
   text,
   comments,
   matchIgnore,
+  blocked = [],
 }: {
   /** 本文の文字 */
   text: string;
+  /** 箇所にしない範囲（`commentText` の `blocked`）。省くと、全ての文字を箇所にできる */
+  blocked?: TextRange[] | undefined;
   /** 読み込んだコメント */
   comments: MdmarkComment[];
   /** 比べる前に、空白のほかに除外する文字。省くと除外しない */
@@ -238,7 +273,7 @@ export const locateComments = ({
           stripped: stripForMatch({ text, ignore: matchIgnore }),
         };
   for (const comment of comments) {
-    const range = findRange({ text, comment, match });
+    const range = findRange({ text, comment, match, blocked });
     if (range === undefined) {
       orphans.push(comment);
       continue;

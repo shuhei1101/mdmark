@@ -20,12 +20,12 @@ const loadTables = () => import("../../../../src/table/table.interact.ts");
 const hiddenOf = (element: Element | null | undefined) =>
   element ? element.hasAttribute("hidden") : undefined;
 
-// 表のメニューの「元の CSV を表示」と「表で表示」で表と元の CSV を入れ替える（正常系）
-test("test_attach_csv_raw", async () => {
+/** 表を元の CSV に切り替え、表に戻すまでを確かめる */
+const expectCsvToggles = async (markdown: string): Promise<void> => {
   // 準備
   const { attachTables } = await loadTables();
   const { attachCsvRaw } = await loadCsvRaw();
-  const { root } = createRoot("```csv\n名前,値\na,1\n```\n");
+  const { root } = createRoot(markdown);
   detachers.push(attachTables({ root }), attachCsvRaw(root));
   const menuButton = root.querySelector<HTMLButtonElement>(
     "button.mdmark-table-menu",
@@ -57,4 +57,19 @@ test("test_attach_csv_raw", async () => {
   expect(hiddenOf(raw)).toBe(true);
   expect(hiddenOf(toggle)).toBe(true);
   expect(document.activeElement).toBe(menuButton);
+};
+
+/** CSV の表の文書 */
+const CSV_MARKDOWN = "```csv\n名前,値\na,1\n```\n";
+
+// 表のメニューの「元の CSV を表示」と「表で表示」で表と元の CSV を入れ替える（正常系）
+test("test_attach_csv_raw", async () => {
+  await expectCsvToggles(CSV_MARKDOWN);
+});
+
+// 折りたたむ CSV の表も、元の CSV と入れ替える（正常系）
+test("test_attach_csv_raw_when_collapse", async () => {
+  await expectCsvToggles(
+    `<!-- table: {"collapse": {"open": true}} -->\n\n${CSV_MARKDOWN}\n<!-- /table -->\n`,
+  );
 });

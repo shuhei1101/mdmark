@@ -178,10 +178,10 @@ flows:
       <!-- /map -->
     expected:
       - '`<nav class="mdmark-toc" aria-label="目次">` の中に `#補足` へのリンクがある'
-      - 表が `<div class="mdmark-table" data-kind="data" data-features="sort pin filter resize" data-filter="0:select">` の中の `<details class="mdmark-table-details">` に入り、`details` が `open` を持たず、`<summary>表（3 行）</summary>` を持つ
+      - 表が `<div class="mdmark-table" data-kind="data" data-features="sort pin filter resize" data-filter="0:select">` の中の `<details class="mdmark-table-details">` に入り、`details` が `open` を持たず、タイトルが `表（3 行）`
       - タブの範囲が `<div class="mdmark-tabs" data-group="os">` になり、`macOS`・`Windows` の `<p class="mdmark-tab-title">` を持つ `<div class="mdmark-tab-panel">` が 2 つあり、どちらも `hidden` を持たない。`<h3` の `macOS` が無い
       - '`[!WARNING]` の引用が `<div class="markdown-alert markdown-alert-warning">` とタイトル `警告` になり、文字列に `[!WARNING]` が無い'
-      - '`[!NOTE]-` の引用が `<details class="markdown-alert markdown-alert-note">` と `<summary class="markdown-alert-title">補足</summary>` になる'
+      - '`[!NOTE]-` の引用が、`<div class="markdown-alert markdown-alert-note mdmark-fold">` の中の、文字が `補足` の `p.markdown-alert-title` と、`open` を持たない `details` になる'
       - ステップの範囲の `ol` が class `mdmark-steps` を持つ
       - ファイルツリーが `<div class="mdmark-tree">` の中の `<ul class="mdmark-tree-list" aria-label="ファイルツリー">` になり、`src/` が `mdmark-tree-folder`、`index.ts` が `data-file-icon="file-code"` を持つ `mdmark-tree-file` の `li` になる。`src/` の下の `ul` は `hidden` を持たない
       - '`<span class="mdmark-badge">v1</span>` があり、文字列に `badge:` が無い'
@@ -1185,12 +1185,12 @@ flows:
 
       <!-- /map -->
     expected:
-      - 1 つ目の表が `<details class="mdmark-table-details">` に入り、`open` を持たず、`<summary>表（3 行）</summary>` を持つ
-      - 2 つ目の表の `details` が `open` を持ち、`<summary>リリースの一覧</summary>` を持つ
-      - 1 つ目のタブが `<details class="mdmark-collapsible">` の中の `<div class="mdmark-tabs">` になり、`details` が `open` を持たず、`<summary>タブ（uv・pip）</summary>` を持つ
-      - 2 つ目のタブの `details` が `open` を持ち、`<summary>入れ方</summary>` を持つ
-      - 1 つ目のステップが `<details class="mdmark-collapsible">` の中の `<ol class="mdmark-steps">` になり、`details` が `open` を持たず、`<summary>手順（2 ステップ）</summary>` を持つ
-      - 2 つ目のステップの `details` が `open` を持ち、`<summary>準備</summary>` を持つ
+      - 1 つ目の表が `<details class="mdmark-table-details">` に入り、`open` を持たず、タイトルが `表（3 行）`
+      - 2 つ目の表の `details` が `open` を持ち、タイトルが `リリースの一覧`
+      - 1 つ目のタブが `<details class="mdmark-collapsible">` の中の `<div class="mdmark-tabs">` になり、`details` が `open` を持たず、タイトルが `タブ（uv・pip）`
+      - 2 つ目のタブの `details` が `open` を持ち、タイトルが `入れ方`
+      - 1 つ目のステップが `<details class="mdmark-collapsible">` の中の `<ol class="mdmark-steps">` になり、`details` が `open` を持たず、タイトルが `手順（2 ステップ）`
+      - 2 つ目のステップの `details` が `open` を持ち、タイトルが `準備`
       - 文字列に `mdmark-syntax-warning` が無い
     test: test_normal_when_syntax_folded
   - name: 正常系（ファイルツリーの注釈と項目）
@@ -1256,7 +1256,7 @@ flows:
       - タブの範囲の前の警告の本文に、`collapse` には `open`・`title` を持つオブジェクトを記載することがあり、タブが `details` に入らない
       - 1 つ目のステップの前の警告の本文に、`collapse.open` には真偽を記載することがあり、ステップが `open` を持たない `<details class="mdmark-collapsible">` に入る
       - 2 つ目のステップの前に記載の警告が無く（知らないキー `fold` は無視する）、`<ol class="mdmark-steps">` が `details` に入らない
-      - 3 つ目のステップの前に記載の警告が無く、ステップが `open` を持たない `<details class="mdmark-collapsible">` に入り、`<summary>準備</summary>` を持つ
+      - 3 つ目のステップの前に記載の警告が無く、ステップが `open` を持たない `<details class="mdmark-collapsible">` に入り、タイトルが `準備`
       - ツリーの前の警告の本文に `depth` の `deep` と、記載できる値 `"all"`・1 以上の整数があり、`<div class="mdmark-tree">` が `data-open` を持たない
     test: test_normal_when_fold_and_tree_errors
   - name: 正常系（名前の色）
@@ -1633,7 +1633,7 @@ flows:
       <!-- /map -->
     expected:
       - '1 つ目が `<div class="markdown-alert markdown-alert-tip">` で、タイトルの `p.markdown-alert-title` が `<span class="mdmark-visually-hidden">ヒント: </span>` と `設定を先に確認する` を持つ'
-      - 2 つ目が `open` を持つ `<details class="markdown-alert markdown-alert-note">` で、`summary` が `詳細` を持つ
+      - 2 つ目が `<div class="markdown-alert markdown-alert-note mdmark-fold">` で、中の `details` が `open` を持ち、タイトルの `p.markdown-alert-title` が `詳細` を持つ
       - '`markdown-alert-warning` の枠の中に `markdown-alert-tip` の枠があり、それぞれに本文の段落がある'
       - 文字列に `[!TIP]`・`[!NOTE]`・`[!WARNING]` が無い
     test: test_normal_when_callout_titled_and_nested
@@ -2520,7 +2520,7 @@ flows:
       <!-- /map -->
     expected:
       - '`<div class="mdmark-layout-columns" data-count="2">` の中に `<div class="mdmark-layout-column">` が 2 つある'
-      - '`<details class="mdmark-collapsible"><summary>補足の手順</summary>` があり `open` を持たず、`実行の例` の `details` が `open` を持つ。`summary` の文字に `open` が無い'
+      - 'タイトルが `補足の手順` の `<details class="mdmark-collapsible">` が `open` を持たず、`実行の例` の `details` が `open` を持つ。タイトルの文字に `open` が無い'
       - '`補足の手順` が `h1`〜`h6` と目次に無い'
       - '`<div class="mdmark-pagebreak" aria-hidden="true"></div>` がある'
       - '`<div class="mdmark-wide-range" data-state="wide">` と `<div class="mdmark-wide-range" data-state="narrow">` の中に表がある'
@@ -3141,7 +3141,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - 2 つの文字列が同じで、表が `data-total="1:sum"` を持ち、`<summary>明細</summary>` の `details` に入る
+      - 2 つの文字列が同じで、表が `data-total="1:sum"` を持ち、タイトルが `明細` の折り畳みに入る
       - 文字列に `"kind"`・`<!--` が無い
     test: test_normal_when_multiline_mark_args
     refs:
@@ -3174,9 +3174,9 @@ flows:
       <!-- /map -->
     expected:
       - '`<div class="mdmark-syntax-warning" role="note">` が 3 つある'
-      - 1 つ目の details の前の警告の本文に読み取れない位置と理由があり、範囲が `<summary>詳細</summary>` の `open` を持たない `details` に入る
+      - 1 つ目の details の前の警告の本文に読み取れない位置と理由があり、範囲が、`詳細` をタイトルに持つ `open` を持たない `details` に入る
       - 画像が `mdmark-figure` の番号を持たず、その前の警告の本文に `id` には文字列を記載することがある
-      - 3 つ目の details の前の警告の本文に `-->` での記載方法があり、範囲が `<summary>詳細</summary>` の `details` に入り、本文に ` b"} -->` の文字がある
+      - 3 つ目の details の前の警告の本文に `-->` での記載方法があり、範囲が、`詳細` をタイトルに持つ `details` に入り、本文に ` b"} -->` の文字がある
     test: test_normal_when_mark_args_not_json
     refs:
       - to: SC-472-59
@@ -3762,8 +3762,8 @@ flows:
 
       <!-- /map -->
     expected:
-      - 1 つ目の範囲が `<details class="mdmark-collapsible">` の中の `div.mdmark-compare` になり、`details` が `open` を持たず、`<summary>比較（変更前・変更後）</summary>` を持つ
-      - 2 つ目の範囲の `details` が `open` を持ち、`<summary>設定の読み込み</summary>` を持つ
+      - 1 つ目の範囲が `<details class="mdmark-collapsible">` の中の `div.mdmark-compare` になり、`details` が `open` を持たず、タイトルが `比較（変更前・変更後）`
+      - 2 つ目の範囲の `details` が `open` を持ち、タイトルが `設定の読み込み`
       - 文字列に `mdmark-syntax-warning` が無い
     test: test_normal_when_compare_folded
   - name: 正常系（2 つの文を比べる範囲の記載の誤り）
@@ -4149,6 +4149,86 @@ flows:
       - 2 つの `render` の時間の差が、非機能要件『用語の多い文書で説明を描く時間』の上限以内
       - Markdown の意味の索引では、676 件のツールチップのそれぞれに、その連番の太字と箇条書きがある
     test: test_normal_when_many_descriptions
+  - name: 正常系（折り畳みのタイトルの中のリンク）
+    test: test_normal_when_fold_title_has_link
+    summary: リンクを持つタイトルの折り畳みを、`summary` の中に操作できる要素を持たない HTML にする
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: リンクを持つタイトルの Markdown
+        description: タイトルが `前の[リンク](a.md)の後` の `[!WARNING]-` の注意書きと details の範囲、タイトルに脚注の参照を持つ `[!NOTE]+` の注意書き、`collapse.title` を指定した表・タブ・ステップ・compare の範囲、フロントマターを持ち、機能 `frontmatter` をオンにした文書
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown })
+        M->>M: タイトルを details の前に配置し、タグを除いた文字を summary の名前にする
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - フロントマターの表示を除く全ての折り畳みが、`div.mdmark-fold` の直下に、タイトルの `p` と `details` をこの順に持つ
+      - 'その `summary` が子を持たず、`aria-label` が、details の範囲では `前のリンクの後`、`[!WARNING]-` の注意書きでは `警告: 前のリンクの後`'
+      - リンクと脚注の参照が、タイトルの `span.mdmark-label-text` の中にあり、`summary` の中に無い
+      - 注意書きと details の範囲のうち、`[!NOTE]+` の `details` のみが `open` を持つ
+      - フロントマターの表示は、`details.mdmark-frontmatter` の直下の `summary` が `フロントマター` の文字を持つ
+      - '`[!NOTE]+` の注意書きの `summary` の `aria-label` が、脚注の番号とツールチップの文字を含まない'
+    refs:
+      - to: SC-472-64
+        item: scenarios[正常シナリオ（折りたたみのタイトルの中のリンクとコメントを操作する）]
+        type: references
+        when: フロー「正常系（折り畳みのタイトルの中のリンク）」を変える際に、シナリオ『注意書きを記載する』の「正常シナリオ（折りたたみのタイトルの中のリンクとコメントを操作する）」の手順と期待値に一致するかを確認する。
+      - to: SC-472-21
+        item: scenarios[正常シナリオ（details の範囲のタイトルの中のリンクとコメントを操作する）]
+        type: references
+        when: フロー「正常系（折り畳みのタイトルの中のリンク）」を変える際に、シナリオ『セクションと行の詳細を開閉する』の「正常シナリオ（details の範囲のタイトルの中のリンクとコメントを操作する）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（JavaScript が無いページで折り畳みを開閉する）
+    test: test_normal_when_fold_toggled_without_javascript_across_browsers
+    summary: JavaScript を実行しないページでも、タイトルの行を押して折り畳みを開閉できる
+    setup:
+      - name: JavaScript を無効にしたページ
+        description: '`render` の出力をクラス `mdmark` の要素に入れ、`dist/index.css` を読み込んだ HTML。描く先の要素の幅は 390px'
+        notes: Chromium と WebKit で走らせる
+      - name: 折り畳みを持つ Markdown
+        description: '`[!WARNING]-` の注意書き・details の範囲・`collapse` に入れた表を 1 つずつ持つ文書。タイトルはどれも 390px の幅で 2 行以上に折り返す長さで、注意書きと details の範囲はリンクを途中に持つ'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        participant P as JavaScript が無いページ
+        C->>M: render({ markdown })
+        M-->>C: HTML 文字列
+        C->>P: HTML と CSS を配置する
+        C->>P: タイトルの最初の行を押す
+        P-->>C: 中身を表示する
+        C->>P: タイトルの最後の行を押す
+        P-->>C: 中身を隠す
+        C->>P: タイトルの中のリンクを押す
+        P-->>C: 閉じたまま、リンクの先へ移る
+      ```
+
+      <!-- /map -->
+    expected:
+      - 閉じている間も、どの折り畳みもタイトルの全ての行が表示され、中身が表示されない
+      - どの折り畳みも、タイトルの最初の行を押すと開き、最後の行を押すと閉じる
+      - 開いた中身を押しても閉じない
+      - タイトルの中のリンクを押すと、URL の `#` が変わり、`open` が変わらない
+      - '`summary` にフォーカスして Enter か Space を押すと開閉する'
+    refs:
+      - to: SC-472-57
+        type: references
+        when: フロー「正常系（JavaScript が無いページで折り畳みを開閉する）」を変える際に、画面を持たずに文書を HTML にするシナリオの流れと食い違わないかを確認する。
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
@@ -4323,7 +4403,7 @@ constraints:
       `sort` の機能を持つ表は、`columns.{列名}.sort_order` を記載した列（`data-no-sort` の列を除く）の位置をキー、前後の空白を除いた値と番号の組を値にした JSON のオブジェクトを `data-sort-order` に写す（`{"1": {"未着手": 1, "完了": 4}}`）。写す列が無い表には `data-sort-order` を付けない。
       `columns.{列名}.sort_order` がオブジェクトでないか、整数でない番号を 1 つでも持つときは、その列を `data-sort-order` に写さず、表の前に `columns.{列名}.sort_order` と修正方法（値をキー、整数の番号を値にしたオブジェクトにする）を記載した記載の警告を配置する。
       ビューのマーカーの範囲の表も同じ規則で写す（`columns.{列名}.sort`・`columns.{列名}.sort_order` はビューのマーカーの引数から読み取り、`columns.{列名}.sort_order` の記載の警告はビューの範囲の上に配置する。制約「ビューのマーカー」）。
-      `collapse` は表を `<details class="mdmark-table-details">` と `<summary>{collapse.title、省くと 表を開く}</summary>` に入れ、`collapse.open` が `true` なら `details` に `open` を付ける。
+      `collapse` は表を制約「折り畳みの構造」の `<details class="mdmark-table-details">`（タイトルは `collapse.title`、省くと `表を開く`）に入れ、`collapse.open` が `true` なら `details` に `open` を付ける。
       `features` で追加できる機能に `count`・`columns`・`total`・`copy`・`rowlink`・`reorder` があり、どの種類の既定にも入らない。
       `columns.{列名}.hidden` の `true` は、先頭を除く列の位置を `data-hide="{位置} …"` に写す。
       `columns.{列名}.total[].calc` は、列の位置と計算（`sum`・`avg`・`count`）を `data-total="{位置}:{計算} …"` に写す。
@@ -4342,7 +4422,7 @@ constraints:
       表のマーカーで囲まない表の `^^`・`<<` は文字のまま出す。
       セルの `rowspan`・`colspan`・`scope`・`hidden` は記法が出したセルだけが持つ
   - item: 注意書き
-    constraint: '1 行目が `[!NOTE]`・`[!TIP]`・`[!IMPORTANT]`・`[!WARNING]`・`[!CAUTION]` の引用を、`<div class="markdown-alert markdown-alert-{種類の小文字}">` とタイトル `<p class="markdown-alert-title">{補足・ヒント・重要・警告・注意}</p>` にし、種類の文字を本文から除外する。末尾に `-` を付けた種類は `<details class="markdown-alert markdown-alert-{種類}">` と `<summary class="markdown-alert-title">` にし、`+` を付けた種類は同じ `details` に `open` を付ける。種類（と `-`・`+`）の後ろに文字があれば、タイトルの文字をその文字にし、タイトルの頭に `<span class="mdmark-visually-hidden">{補足・ヒント・重要・警告・注意}: </span>` を配置する。注意書きの本文の中の引用も同じ規則で注意書きにする（入れ子）。知らない種類は `note` として出す。タイトルの文字（種類の `mdmark-visually-hidden` を含む）は 1 つの `<span class="mdmark-label-text">` で包み、装飾の要素をタイトルの直下に配置しない'
+    constraint: '1 行目が `[!NOTE]`・`[!TIP]`・`[!IMPORTANT]`・`[!WARNING]`・`[!CAUTION]` の引用を、`<div class="markdown-alert markdown-alert-{種類の小文字}">` とタイトル `<p class="markdown-alert-title">{補足・ヒント・重要・警告・注意}</p>` にし、種類の文字を本文から除外する。末尾に `-` を付けた種類は制約「折り畳みの構造」の折り畳みにする（外側の `div` は `markdown-alert markdown-alert-{種類} mdmark-fold`、タイトルの `p` は `markdown-alert-title mdmark-fold-title`、`details` は `mdmark-alert-details` の class を持つ）。`+` を付けた種類は同じ `details` に `open` を付ける。種類（と `-`・`+`）の後ろに文字があれば、タイトルの文字をその文字にし、タイトルの頭に `<span class="mdmark-visually-hidden">{補足・ヒント・重要・警告・注意}: </span>` を配置する。注意書きの本文の中の引用も同じ規則で注意書きにする（入れ子）。知らない種類は `note` として出す。タイトルの文字（種類の `mdmark-visually-hidden` を含む）は 1 つの `<span class="mdmark-label-text">` で包み、装飾の要素をタイトルの直下に配置しない'
   - item: タブ
     constraint: '`<!-- tabs -->` の範囲を `<div class="mdmark-tabs">` で囲み、範囲で最初に出る見出しの階層で区切った中身ごとに `<div class="mdmark-tab-panel">` に入れる。
 
@@ -4706,13 +4786,13 @@ constraints:
       `columns` がオフのときはマーカーを取り除き、中身を順に出す'
     notes: class は表の列のメニューの `.mdmark-columns-*` と分ける。外観はモック `docs/mock/components/columns/`
   - item: details の範囲
-    constraint: '`details` がオンのとき、`<!-- details: {"title": "タイトル"} -->` 〜 `<!-- /details -->` を `<details class="mdmark-collapsible">` と `<summary>{タイトル}</summary>` にし、中身を `summary` の後ろに配置する。
+    constraint: '`details` がオンのとき、`<!-- details: {"title": "タイトル"} -->` 〜 `<!-- /details -->` を、制約「折り畳みの構造」の `<details class="mdmark-collapsible">` の折り畳みにする。
 
       `open` が `true` のときは `details` に `open` を付ける（`<!-- details: {"title": "実行の例", "open": true} -->`）。
 
       タイトルは行内の Markdown として描き、空のときは `詳細` にする。
 
-      `summary` は見出しにせず、制約「セクション」と「目次」の対象にしない。
+      タイトルは見出しにせず、制約「セクション」と「目次」の対象にしない。
 
       閉じのマーカーの無い範囲は、マーカーの場所に記載の警告（閉じのマーカー `<!-- /details -->` が無いこと）を配置し、中身を折りたたまずに出す。
 
@@ -4780,7 +4860,7 @@ constraints:
       閉じる行が無ければフロントマターとして扱わない。
       除外した範囲は、段落・見出し・目次・用語の下線・記載の警告の対象にしない。
       後ろのブロックの `data-source-line` は、元の Markdown の行番号のままにする。
-      機能 `frontmatter`（既定 `false`）がオンのときだけ、本文の先頭に `<details class="mdmark-collapsible mdmark-frontmatter">`（`open` を持たない。制約「details の範囲」と同じ折りたたみ）を配置し、`<summary>` の文字を `フロントマター` にし、中にフロントマターの中身（開く行と閉じる行を除いた行）を制約「コードブロック」と同じ言語 `yaml` のコードブロックとして描く（コードブロックの `data-source-line` はフロントマターの 2 行目の行番号）。
+      機能 `frontmatter`（既定 `false`）がオンのときだけ、本文の先頭に `<details class="mdmark-collapsible mdmark-frontmatter">`（`open` を持たない。外観は制約「details の範囲」の折りたたみと同じ）を配置し、`<summary>` の文字を `フロントマター` にし、中にフロントマターの中身（開く行と閉じる行を除いた行）を制約「コードブロック」と同じ言語 `yaml` のコードブロックとして描く（コードブロックの `data-source-line` はフロントマターの 2 行目の行番号）。
       中身が空の行だけのフロントマターは、オンでも表示を配置しない。
       機能のオン・オフは、フロントマターの後ろの `features` のマーカーでも上書きできる。
       取り込む Markdown（制約「取り込み」）の先頭のフロントマターは、機能によらず除外して表示を配置しない。
@@ -4861,6 +4941,27 @@ constraints:
       - 用語集の表の意味は、記法を保った値（インターフェース定義『参照の表を作る』の `glossary[].meaningMarkdown`）があればそれを、無ければ `meaning` を文字のまま出す
       - ツールチップの中は、段落・リストの項目・表のセルの中に配置しても HTML の解析で構造が崩れないように、行内の要素（`span`・`strong`・`em`・`code`・`a`・`br`）のみで組む。箇条書きと引用は `role` で伝える
     notes: 要素の構造と `role` は部品設計で決める。説明を描く時間の上限は、非機能要件『用語の多い文書で説明を描く時間』に従う。`<mdmark-comment-list>` の本文は対象にしない（利用側が `renderBody` で描く）
+  - item: 折り畳みの構造
+    constraint: |-
+      折り畳み（表・タブ・ステップ・2 つの文を比べる範囲の `collapse`、details の範囲、末尾に `-`・`+` を付けた注意書き）は、タイトルと `details` を並べ、次の構造にする。
+
+      ```html
+      <div class="mdmark-fold">
+        <p class="mdmark-fold-title"><span class="mdmark-label-text">{タイトル}</span></p>
+        <details class="{種類ごとの class}">
+          <summary aria-label="{タイトルの文字}"></summary>
+          <div class="mdmark-fold-body">{中身}</div>
+        </details>
+      </div>
+      ```
+
+      - `summary` は子を持たず、`aria-label` に、タイトルからタグと、脚注と注記の参照を除いた文字（注意書きの `警告: ` などの種類の名前と、画像の `alt` を含む）を持つ
+      - タイトルの中のリンク・脚注の参照と、`mount` が後から付けるコメントのマーカーは、`summary` の外に配置する
+      - JavaScript が無い場合も、タイトルの行（リンクなどの操作できる要素を除く）を押すと開閉する。閉じている間も、タイトルは表示する
+      - タイトルの文字の上からのドラッグでは、文字を選択できない
+      - `data-source-line` は、外側の `div` に付ける
+      - 文書の作成者が生の HTML で記載した `details` と `summary`、フロントマターの表示、脚注と注記の一覧は対象にせず、`summary` の中に文字を配置する
+    notes: '`summary` は操作できる要素のため、中にリンクかマーカーを配置すると、個別に操作できない（WCAG 2.2 の達成基準 4.1.2、axe の `nested-interactive`）。押下を `summary` で受ける配置は、部品設計『details の範囲』に記載する'
 test_file: tests/integration/lib/render.test.ts
 tags:
   - name: topic:api

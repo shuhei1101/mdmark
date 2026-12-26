@@ -2284,7 +2284,7 @@ const expectVisibleWidth = ({
   ).toBeLessThanOrEqual(1);
 };
 
-// 折りたたむ表は、折りたたみの枠線と余白を除いた幅で列の幅と場所を決める（正常系）
+// 折りたたむ表は、折り畳みの枠線と、中身の余白を除いた幅で列の幅と場所を決める（正常系）
 test("test_attach_auto_column_widths_when_collapse", async () => {
   const samples = [
     { values: Array.from({ length: 12 }, () => "ab"), overflows: true },
@@ -2310,12 +2310,14 @@ test("test_attach_auto_column_widths_when_collapse", async () => {
       onApply,
       onDecided,
     });
+    const box = defined(closed.wrapper.querySelector(":scope > .mdmark-fold"));
     const details = defined(
-      closed.wrapper.querySelector<HTMLDetailsElement>(
+      box.querySelector<HTMLDetailsElement>(
         ":scope > details.mdmark-table-details",
       ),
     );
-    const inner = 600 - horizontalInset(details);
+    const body = defined(details.querySelector(":scope > .mdmark-fold-body"));
+    const inner = 600 - horizontalInset(box) - horizontalInset(body);
     const plain = await attachMenu({
       markdown: collapseTable({ values }),
       width: () => inner,

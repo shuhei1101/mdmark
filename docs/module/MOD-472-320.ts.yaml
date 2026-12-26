@@ -9,7 +9,7 @@ functions:
     container: src/section/section.part.ts
     kind: 関数
     scope: internal
-    summary: 部品設計『セクション』の HTML を返却する。`toggle` が `false` のときは開閉のボタンを配置せず中身を隠さない。ボタンの中の見出しの中身は 1 つの `span.mdmark-label-text` で包む
+    summary: 部品設計『セクション』の HTML を返却する。`toggle` が `false` のときは開閉のボタンを配置せず中身を隠さない。開閉のボタンを配置する場合は、見出しの中身を 1 つの `span.mdmark-label-text` で包んでボタンの前に配置し、見出しとボタンの `aria-labelledby` で指す。文字の要素の `id` は `{中身の id}-label` にする
     args:
       - name: options
         type: '{ level: 1 | 2 | 3 | 4; id: string; title: string; open?: boolean; toggle?: boolean; anchor?: boolean; headingIds?: boolean; bodyId?: string; body: string }'
@@ -45,10 +45,10 @@ functions:
         expected: どちらも見出しに `id` と `mdmark-anchor` が無く、中身が `data-section-key="section-概要"` を持つ。1 つ目は中身の `id` と `aria-controls` が `mdmark-section-1`、2 つ目は中身に `id` が無い
       - name: test_render_section_when_inline_markup
         case: 正常
-        summary: 装飾を持つ見出しの中身を 1 つの要素で包む
+        summary: 装飾を持つ見出しの中身を 1 つの要素で包み、ボタンの外に配置する
         condition: '部品設計『セクション』の InlineMarkup の引数と、同じ `title` で `toggle: false`'
         mock: なし
-        expected: 1 つ目はボタンの直下が `span.mdmark-label-text` 1 つのみで、中身が `title` と等しい。2 つ目は `mdmark-label-text` を持たない
+        expected: 1 つ目は見出しの直下が `span.mdmark-label-text`・子を持たないボタン・アンカーの順で、`span` の中身が `title` と等しく、見出しとボタンの `aria-labelledby` が `span` の `id` と一致する。2 つ目は `mdmark-label-text` と `aria-labelledby` を持たない
 lead: 'セクションの部品が返却する HTML を受け持ち、セクションの外観を変えるときに参照する。'
 tags:
   - name: topic:セクション

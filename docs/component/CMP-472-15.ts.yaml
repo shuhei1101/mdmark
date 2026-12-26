@@ -23,6 +23,22 @@ states:
         value: テーマの変数
       - name: focused
         value: 'true'
+  - name: OnCalloutTitle
+    description: 警告の注意書きのタイトルの中のマーカー。文字は種類の色のまま、背景とのコントラストが 4.5 以上
+    args:
+      - name: text
+        value: 動かない機能
+    notes:
+      配置: 部品『注意書き』の `kind` が `warning` のタイトルの途中に配置する
+  - name: FocusedOnCalloutTitle
+    description: 警告の注意書きのタイトルの中の、強調しているマーカー。文字が本文の色になり、濃くした背景とのコントラストが 4.5 以上
+    args:
+      - name: text
+        value: 動かない機能
+      - name: focused
+        value: 'true'
+    notes:
+      配置: OnCalloutTitle と同じ
 lead: コメントが付いた本文の文字を包むマーカー。本文の文字は変えず、押すと付いたコメントの吹き出しを開く。HTML 文字列を返却する。
 args:
   - name: text
@@ -36,7 +52,7 @@ args:
   - name: focused
     type: boolean
     default: 'false'
-    description: '`focusComment` で移ったマーカーか。`true` なら `data-focused` を付け、背景色を `--mdmark-color-comment-line` を 22% 混ぜた色に濃くし、2px の `--mdmark-color-comment-line` の線で全周を囲む（線と文字の間は 2px）'
+    description: '`focusComment` で移ったマーカーか。`true` なら `data-focused` を付け、背景色を `--mdmark-color-comment-line` を 22% 混ぜた色に濃くし、中の文字（リンクを含む）を `--mdmark-color-text` の色にし、2px の `--mdmark-color-comment-line` の線で全周を囲む（線と文字の間は 2px）'
 events:
   - name: 吹き出しを開く
     when: マーカーを押すか、フォーカスして Enter・Space を押す
@@ -49,6 +65,9 @@ css_properties:
   - name: --mdmark-color-comment-line
     syntax: <color>
     description: マーカーの下線の色
+  - name: --mdmark-color-text
+    syntax: <color>
+    description: 強調しているマーカーの中の文字の色
 accessibility:
   rules:
     - '`mark` に `tabindex="0"`・`role="button"`・`aria-haspopup="dialog"`・`aria-expanded` を付ける'
@@ -56,6 +75,8 @@ accessibility:
     - マーカーは背景色と下線で示し、色だけに頼らない
     - 強調は全周の線でも示し、背景色だけに頼らない。吹き出しを開いているマーカー（`aria-expanded="true"`）の線より目立たせる
     - 表の中のマーカーがキーボードの操作か `focusComment` でフォーカスを受けた場合は、マーカーの全体を、留めた見出し行と集計の行に隠さずに見せる
+    - マーカーの文字は、選べる全てのテーマの明るい配色と暗い配色で、背景とのコントラストを 4.5 以上にする
+    - マーカーは、ボタンと `summary` の中に配置しない
 refs:
   - to: IF-472-35
     item: constraints[コメントの操作]
@@ -74,7 +95,7 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「表の中の移動先を隠さない」を変える際に、表の中のマーカーの見え方を突き合わせる。
 notes:
-  HTML: '`<mark class="mdmark-comment-mark" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" aria-describedby="mdmark-comment-hint">{text}</mark>`。モックは `docs/mock/components/comment/`'
+  HTML: '`<mark class="mdmark-comment-mark" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" aria-describedby="mdmark-comment-hint">{text}</mark>`。モックは `docs/mock/components/comment/` と、色の `docs/mock/components/comment-mark-color/`（採用は案 B）'
   印刷: 背景色を削除し、下線だけを残す
 test_file: tests/integration/lib/comment-mark.story.test.ts
 tags:

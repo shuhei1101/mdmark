@@ -1,5 +1,7 @@
 import type { StateCore } from "markdown-it";
 import { expect, test } from "vitest";
+import { useFootnotes } from "../../../../src/footnote/footnote.syntax.ts";
+import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { parseWithRules } from "../../helpers/core-rules.ts";
 import { innerHtml } from "../../helpers/html.ts";
 import { renderDoc } from "../../helpers/render.ts";
@@ -8,12 +10,17 @@ import { renderDoc } from "../../helpers/render.ts";
 const loadCallouts = () => import("../../../../src/callout/callout.syntax.ts");
 
 /** Markdown を解析した状態と、引用の開きのトークンの位置 */
-const quoteStates = (
-  markdown: string,
-): { state: StateCore; opens: number[] } => {
+const quoteStates = ({
+  markdown,
+  plugins = [],
+}: Pick<Parameters<typeof parseWithRules>[0], "markdown" | "plugins">): {
+  state: StateCore;
+  opens: number[];
+} => {
   let captured: StateCore | undefined;
   parseWithRules({
     markdown,
+    plugins,
     rules: [
       (state) => {
         captured = state;
@@ -61,9 +68,12 @@ test("test_build_callouts_when_collapsed_or_unknown", () => {
   // 実行
   const { html } = renderDoc({ markdown });
   // 検証
-  expect(html).toContain(
-    '<details class="markdown-alert markdown-alert-warning">',
-  );
+  expect(
+    innerHtml({
+      html,
+      needle: 'class="markdown-alert markdown-alert-warning mdmark-fold"',
+    }),
+  ).toContain('<details class="mdmark-alert-details">');
   expect(html).toContain("markdown-alert-note");
   expect(html).not.toContain("markdown-alert-faq");
 });
@@ -91,11 +101,8 @@ test("test_build_callouts_when_titled_and_nested", () => {
   expect(html).toContain(
     '<p class="markdown-alert-title"><span class="mdmark-label-text"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</span></p>',
   );
-  expect(html).toContain(
-    '<details class="markdown-alert markdown-alert-note" open>',
-  );
-  expect(innerHtml({ html, needle: "markdown-alert-note" })).toMatch(
-    /<summary[^>]*>.*詳細.*<\/summary>/,
+  expect(innerHtml({ html, needle: "markdown-alert-note" })).toContain(
+    '<details class="mdmark-alert-details" open><summary aria-label="補足: 詳細"></summary>',
   );
   const warning = innerHtml({ html, needle: "markdown-alert-warning" });
   expect(warning).toContain("警告の本文");
@@ -124,7 +131,7 @@ test("test_read_callout", async () => {
     "> 本文",
     "",
   ].join("\n");
-  const { state, opens } = quoteStates(markdown);
+  const { state, opens } = quoteStates({ markdown });
   // 実行
   const read = opens.map((openIndex) =>
     readCallout({ state, tokens: state.tokens, openIndex }),
@@ -150,12 +157,28 @@ test("test_read_callout", async () => {
   expect(read[3]).toMatchObject({ kind: "note" });
 });
 
+// タイトルの文字に画像の代わりの文字を含め、脚注の参照を含めない（正常系）
+test("test_read_callout_when_footnote_and_image_in_title", async () => {
+  // 準備
+  const { readCallout } = await loadCallouts();
+  const { state, opens } = quoteStates({
+    markdown:
+      "> [!NOTE]- 前の[リンク](a.md) ![図](x.png)[^1]\n> 本文\n\n[^1]: 中身\n",
+    plugins: [useFootnotes],
+  });
+  const openIndex = defined(opens[0]);
+  // 実行
+  const read = readCallout({ state, tokens: state.tokens, openIndex });
+  // 検証
+  expect(read?.titleText).toBe("前のリンク 図");
+});
+
 // 1 行目が種類で始まらない引用は注意書きにしない（正常系）
 test("test_read_callout_when_not_callout", async () => {
   // 準備
   const { readCallout } = await loadCallouts();
   const markdown = "> メモ [!TIP]\n> 本文\n\n> [!TIP]x\n> 本文\n";
-  const { state, opens } = quoteStates(markdown);
+  const { state, opens } = quoteStates({ markdown });
   // 実行
   const read = opens.map((openIndex) =>
     readCallout({ state, tokens: state.tokens, openIndex }),

@@ -69,7 +69,7 @@ functions:
         summary: closed のタブをタブ名の見出しの折り畳みに入れる
         condition: '`<!-- tabs: {"collapse": {"open": false}} -->` で `### uv`・`### pip` を囲んだ範囲'
         mock: なし
-        expected: '`open` を持たない `<details class="mdmark-collapsible"><summary>タブ（uv・pip）</summary>` の中に `mdmark-tabs` があり、記載の警告が無い'
+        expected: 'タイトルが `タブ（uv・pip）` の `div.mdmark-fold` の、`open` を持たない `details` の中に `mdmark-tabs` があり、記載の警告が無い'
       - name: test_build_tabs_when_nested
         case: 正常
         summary: 入れ子のタブを外側の中身の中のタブにする

@@ -30,7 +30,7 @@ functions:
         summary: 折り畳みの見出しを項目の数か title にする
         condition: '部品設計の `Closed`（3 項目、`collapse: closed`）と `OpenTitle`（`collapse: open`、`title: 準備`）'
         mock: なし
-        expected: 1 つ目が `<details class="mdmark-collapsible"><summary>手順（3 ステップ）</summary><ol class="mdmark-steps">` で始まり、2 つ目が `<details class="mdmark-collapsible" open><summary>準備</summary>` で始まる
+        expected: 1 つ目が、タイトルが `手順（3 ステップ）` の `div.mdmark-fold` で、中身に `ol.mdmark-steps` を持つ。2 つ目は、タイトルが `準備` で、`details` が `open` を持つ
     callees:
       - 'MOD-472-325#functions[renderCollapsible]'
 lead: 'ステップの部品が返却する HTML を受け持ち、ステップの外観を変えるときに参照する。'

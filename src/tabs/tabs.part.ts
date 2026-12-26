@@ -70,7 +70,7 @@ export const renderTabs = ({
     return tabs;
   }
   return renderCollapsible({
-    title: title ?? `タブ（${titles.map(plainText).join("・")}）`,
+    title: escapeHtml(title ?? `タブ（${titles.map(plainText).join("・")}）`),
     open: collapse === "open",
     body: tabs,
   });

@@ -1,4 +1,5 @@
 import { renderCollapsible } from "../shared/collapsible.part.ts";
+import { escapeHtml } from "../shared/escape.logic.ts";
 
 /** ステップの HTML を返却する。`start` が 1 のときは属性を省く。`collapse` が `closed`・`open` なら、折り畳みに入れる */
 export const renderSteps = ({
@@ -22,7 +23,7 @@ export const renderSteps = ({
     return list;
   }
   return renderCollapsible({
-    title: title ?? `手順（${String(items.length)} ステップ）`,
+    title: escapeHtml(title ?? `手順（${String(items.length)} ステップ）`),
     open: collapse === "open",
     body: list,
   });

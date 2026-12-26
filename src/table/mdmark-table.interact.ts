@@ -224,7 +224,7 @@ const headOf = ({
     "thead tr:last-child th",
   )[column];
   const label =
-    head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent ??
+    head?.querySelector(".mdmark-th-label")?.textContent ??
     head?.textContent ??
     "";
   return {

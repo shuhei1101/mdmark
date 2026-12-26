@@ -2222,11 +2222,14 @@ test("test_mount_with_rendered", async () => {
     });
     await mountTracked({ el: fromRendered, opts: { rendered, pureMarkdown } });
     // 検証
-    // 表とタブの要素の id はページの中の通し番号を持つため、番号を除いて比べる
+    // 表・タブ・見出しの文字の要素の id はページの中の通し番号を持つため、番号を除いて比べる
     const content = (el: HTMLElement) =>
       el
         .querySelector(".mdmark-content")
-        ?.innerHTML.replaceAll(/(mdmark-(?:table|tabs))-\d+/g, "$1-n");
+        ?.innerHTML.replaceAll(
+          /(mdmark-(?:table|tabs|heading-label))-\d+/g,
+          "$1-n",
+        );
     expect(content(fromRendered)).toBeDefined();
     expect(content(fromRendered)).toBe(content(fromMarkdown));
     expect(fromRendered.classList.contains("mdmark-theme-dark")).toBe(true);

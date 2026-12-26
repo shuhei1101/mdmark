@@ -632,7 +632,7 @@ functions:
     container: src/table/table.interact.ts
     kind: 関数
     scope: internal
-    summary: '`attachTables` を付けた `div.mdmark-table` から、並べ替え・絞り込み（配列の値の列は `match` を含む）・列の表示と順・列の幅・ピン止め・今のページ（`div.mdmark-table-pager` の `data-page`。無ければ `1`）を `TableState` にする。`data-column-key` を持たない列は見出しの列名（並べ替えのボタン `button.mdmark-sort` か `span.mdmark-th-label`）の文字（前後の空白を除いたもの）を列のキーにし、どちらも空の列は記録しない'
+    summary: '`attachTables` を付けた `div.mdmark-table` から、並べ替え・絞り込み（配列の値の列は `match` を含む）・列の表示と順・列の幅・ピン止め・今のページ（`div.mdmark-table-pager` の `data-page`。無ければ `1`）を `TableState` にする。`data-column-key` を持たない列は見出しの列名（`span.mdmark-th-label`）の文字（前後の空白を除いたもの）を列のキーにし、どちらも空の列は記録しない'
     args:
       - name: wrapper
         type: HTMLElement
@@ -730,10 +730,12 @@ functions:
     scope: internal
     summary: 表のメニューのボタンを持つ囲む要素に、ボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を CSS 変数で入れる
     description: |-
-      囲む要素の `--mdmark-table-menu-top` に、表の `offsetTop` と `thead` の `offsetTop` に見出し行とボタンの高さの差の半分を加えた値（0 未満は 0）を、`--mdmark-table-menu-end` に、囲む要素の `clientWidth` から表を包む要素の `offsetLeft` と表の `offsetWidth`・表を包む要素の `clientWidth` の小さい方の和を引いた値（0 未満は 0）を px で入れる。`offsetTop` を使用するため、見出し行を留めるずれ（`transform`）は数えない。
+      位置の基準は、ボタンの `offsetParent`（折りたたむ表では `div.mdmark-fold-body`、それ以外は囲む要素。`null` なら囲む要素）にする。以降の `clientWidth` は、この基準の要素の値。
+
+      囲む要素の `--mdmark-table-menu-top` に、表の `offsetTop` と `thead` の `offsetTop` に見出し行とボタンの高さの差の半分を加えた値（0 未満は 0）を、`--mdmark-table-menu-end` に、基準の要素の `clientWidth` から表を包む要素の `offsetLeft` と表の `offsetWidth`・表を包む要素の `clientWidth` の小さい方の和を引いた値（0 未満は 0）を px で入れる。`offsetTop` を使用するため、見出し行を留めるずれ（`transform`）は数えない。
       `overflowsFill` が真の表では、`thead` を `position: sticky` で留めるため、`thead` の `offsetTop` がスクロールの量で変わる。この場合は、表と `thead` の `offsetTop` の和の代わりに、表を包む要素の `offsetTop` と上の枠線の幅の和を、`data-menu-space` の有無によらず使用する。
 
-      囲む要素が `data-menu-space` を持つ場合は、`--mdmark-table-menu-top` に表の上端（表と `thead` の `offsetTop` の和）、`--mdmark-table-menu-height` に、表の上の枠線の幅と見出し行の高さの和（枠線と見出し行の下線をボタンへ続けるため）、`--mdmark-table-menu-end` に、囲む要素の `clientWidth` から場所の右端（表を包む要素の `offsetLeft`・`offsetWidth` と `TABLE_MENU_SPACE` の和）を引いた値（0 未満は 0）を入れる。持たない場合は `--mdmark-table-menu-height` を取り除く。
+      囲む要素が `data-menu-space` を持つ場合は、`--mdmark-table-menu-top` に表の上端（表と `thead` の `offsetTop` の和）、`--mdmark-table-menu-height` に、表の上の枠線の幅と見出し行の高さの和（枠線と見出し行の下線をボタンへ続けるため）、`--mdmark-table-menu-end` に、基準の要素の `clientWidth` から場所の右端（表を包む要素の `offsetLeft`・`offsetWidth` と `TABLE_MENU_SPACE` の和）を引いた値（0 未満は 0）を入れる。持たない場合は `--mdmark-table-menu-height` を取り除く。
 
       | 呼び出し元 | 呼ぶとき |
       | --- | --- |
@@ -757,7 +759,7 @@ functions:
         summary: 場所の有無で、ボタンの縦の位置と高さを変える
         condition: 表のメニューを持つ表の囲みに、`data-menu-space` を付けて呼び、取り除いて呼ぶ。開いた `details.mdmark-table-details` の中の表でも同じ操作をする
         mock: なし（ブラウザ）
-        expected: 付けた場合は `--mdmark-table-menu-top` が表の上端、`--mdmark-table-menu-height` が表の上端から見出し行の下端までの高さ、`--mdmark-table-menu-end` が 0px（折りたたむ表では `details` の右の枠線と余白の幅）で、ボタンの左端が表を包む要素の右端と一致する。取り除いた場合は `--mdmark-table-menu-height` が無く、ボタンの縦の中央が見出し行の縦の中央と一致する
+        expected: 付けた場合は `--mdmark-table-menu-top` が表の上端、`--mdmark-table-menu-height` が表の上端から見出し行の下端までの高さ、`--mdmark-table-menu-end` が 0px（折りたたむ表では `div.mdmark-fold-body` の右の余白の幅）で、ボタンの左端が表を包む要素の右端と一致する。取り除いた場合は `--mdmark-table-menu-height` が無く、ボタンの縦の中央が見出し行の縦の中央と一致する
       - name: test_place_table_menu_button_when_filled_scrolled
         case: 正常
         summary: 収めた表を縦にスクロールした状態で呼んでも、ボタンの位置を変えない

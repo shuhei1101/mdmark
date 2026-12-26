@@ -59,7 +59,7 @@ styles:
           留め方は、表ごとの留める要素（`attachStickyRows` が属性を付ける、表を包む `.mdmark-table-scroll` か `table`）の `data-mdmark-sticky` で分ける。留める規則は `.mdmark` の `&` を起点にせず `[data-mdmark-sticky]` を起点にし、`mount` の本文の列（`.mdmark-content`）の中でも、表の部品で包まない表にも適用する。`[data-mdmark-sticky]` の中の見出し行と集計の行のセルは、表の部品と同じく `position: relative`・`z-index: 3` と見出し行の面の色を持つ。`timeline` は `@supports (animation-timeline: view()) and (animation-range: 0% 100%)` の中で `view-timeline`（inset は `var(--mdmark-sticky-top, 0px) 0px`）と `--mdmark-sticky-head-start`・`-head-max`・`-foot-max`・`-foot-end` の `animation-range` で動かし（集計の行のアニメーションの名前は `var(--mdmark-sticky-foot-animation, mdmark-table-foot)` にし、中身が同じ `@keyframes` の `mdmark-table-foot` と `mdmark-table-foot-again` を持つ）、`script` は `--mdmark-sticky-head-shift`・`-foot-shift` の `transform: translateY()` で動かす。
 
 
-          動かす規則（`timeline` と `script` の見出し行・集計の行・表のメニューのボタン）は、行の詳細の中の表に適用しないよう、留める要素の表自身のセルとボタンのみに限る。セルは `:where([data-mdmark-sticky] > table > thead > tr > th, table[data-mdmark-sticky] > thead > tr > th)`（集計の行は `tfoot`・`td`）、ボタンは `:where([data-mdmark-sticky-menu] > button, [data-mdmark-sticky-menu] > details.mdmark-table-details > button)` を今のセレクタに加える（属性には留め方の値を付ける）。`:where()` に入れて詳細度を上げず、`@media print` と閉じた `details` の規則が優先される状態を保つ。
+          動かす規則（`timeline` と `script` の見出し行・集計の行・表のメニューのボタン）は、行の詳細の中の表に適用しないよう、留める要素の表自身のセルとボタンのみに限る。セルは `:where([data-mdmark-sticky] > table > thead > tr > th, table[data-mdmark-sticky] > thead > tr > th)`（集計の行は `tfoot`・`td`）、ボタンは `:where([data-mdmark-sticky-menu] > button, [data-mdmark-sticky-menu] > .mdmark-fold > .mdmark-table-details > .mdmark-fold-body > button)` を今のセレクタに加える（属性には留め方の値を付ける）。`:where()` に入れて詳細度を上げず、`@media print` と閉じた `details` の規則が優先される状態を保つ。
 
 
           閉じた `details` の中では、`timeline` の見出し行・集計の行・表のメニューのボタンに `animation: none` を適用する（同じ `@supports` の中の、動かす規則の後ろ）。開いた時点でアニメーションが開始されるため、閉じている間の進み具合が残らない。閉じた `details` の中かは、動かす要素に付けた `:is(details:not([open]) *)` で判定し、`.mdmark` の中の `details`・`.mdmark` を囲む利用側の `details`・`.mdmark-table` の中の折りたたみのどれにも該当させる。
@@ -433,14 +433,14 @@ styles:
 
           表のメニューのボタンは表を囲む要素に `position: absolute` で重ね、見出し行の縦の中央で、表の見えている右端から列の幅のつまみの幅（24px）と 0.125rem だけ左に配置する（見出し行の縦の中央と表の見えている右端は、描く処理が囲む要素の `--mdmark-table-menu-top`・`--mdmark-table-menu-end` に入れる。`z-index` は留めた見出し行より上）。幅・高さとも 24px 以上で、留めた見出し行と同じだけ `translate` で下へずらす（`script` は囲む要素の `--mdmark-sticky-head-shift`、`timeline` は見出し行と同じアニメーション）。`.mdmark-th-menu-space` の `th` はボタンの幅の分の右の余白を取る。
 
-          囲みが `data-menu-space` を持つ表は、`docs/mock/components/table-menu-overflow/` の案 A のとおり、次の規則にする。表を包む要素とボタンの規則は、囲みの直下と、囲みの直下の `details.mdmark-table-details` の直下（どちらも `>`）に限り、行の詳細の中の表に適用しない。
+          囲みが `data-menu-space` を持つ表は、`docs/mock/components/table-menu-overflow/` の案 A のとおり、次の規則にする。表を包む要素とボタンの規則は、囲みの直下と、囲みの直下の折り畳みの中身（`> .mdmark-fold > .mdmark-table-details > .mdmark-fold-body >`）の直下に限り、行の詳細の中の表に適用しない。
 
           | 対象 | 規則 |
           | --- | --- |
           | `div.mdmark-table-scroll`（`hidden` を持つ場合を除く） | `width: calc(100% - 32px)`（`table-width.interact.ts` の `TABLE_MENU_SPACE` と合わせる）。中の表と合わせて、右上の角を丸めない |
           | `button.mdmark-table-menu` | 囲みの右端から `--mdmark-table-menu-end` の位置に、幅 32px・高さ `--mdmark-table-menu-height` で配置する。面は見出し行の色、枠線は `--mdmark-color-border` の 1px で左を描かず、右上の角のみを丸める。フォーカスの枠線はボタンの内側に描く |
           | ボタンの中の `.mdmark-table-tool-badge` | 場所の外と見出し行の上に出ない位置にする |
-          | 囲みの直下の `details.mdmark-table-details` | `width: 100%`（場所を取った表が収まる場合に、`details` が表の幅まで縮むと、表を包む要素がさらに 32px 狭くなるため） |
+          | 囲みの直下の `div.mdmark-fold` | `width: 100%`（場所を取った表が収まる場合に、`div.mdmark-fold` が表の幅まで縮むと、表を包む要素がさらに 32px 狭くなるため） |
           | 印刷の媒体の `div.mdmark-table-scroll` | `width: 100%` |
 
           表のメニューはボタンの下に右端をそろえて開き、テーブル設定のパネルより手前に描く（`z-index: 50`）。ボタンをずらす規則は、`attachStickyRows` が囲む要素に付けた `data-mdmark-sticky-menu` の値で分ける。表のメニュー（中の `.mdmark-table-submenu` を含む）とテーブル設定のパネル（`.mdmark-table-settings`）は `position: fixed` で、描く処理がずらした後のボタンの位置から配置するため、`translate` でずらさずに見出し行を留めている間もボタンの直下に開く。件数と項目の間に線を引き、項目はアイコンと文字の高さ 32px 以上の行にする。`.mdmark-table-submenu` は表のメニューの中の項目の下に字下げして並べる。
@@ -650,11 +650,35 @@ styles:
         value: 部品設計『Markdownの値』の外観と印刷の規則。吹き出しは `document.body` に配置するため、`.mdmark` の外側でも適用する。`.mdmark` の中の `code`・`a` の規則より詳細度を高くして、どちらの場所でも同じ外観にする。値はモック `docs/mock/components/comment-markdown/`・`docs/mock/components/term-tooltip-markdown/` から取る
         notes: '`.mdmark-comment-body` の `white-space: pre-wrap` は、本文を文字のまま出す `<mdmark-comment-list>` が使用するため残す。`.mdmark-value` の `white-space: normal` が中身の空白の扱いを決める'
       - class_name: .mdmark-label-text
-        target: 開閉のボタン・注意書きのタイトル・行へのリンクのセル・行の詳細のセル・並べ替えのボタンの文字をまとめる要素
-        value: '`min-width: 0`。flex の 1 つの項目にし、中の装飾とコメントのマーカーを文の中で折り返す。`display` は指定しない（flex でない印刷の規則では行内のままにする）'
+        target: 見出し・注意書きと折り畳みのタイトル・行へのリンクのセル・行の詳細のセルの文字をまとめる要素
+        value: '`min-width: 0`。flex・grid の 1 つの項目にし、中の装飾とコメントのマーカーを文の中で折り返す。`display` は指定しない（flex でない印刷の規則では行内のままにする）'
       - class_name: .map-tip-term > .mdmark-value > .mdmark-value-block:first-child
         target: 図の説明のツールチップの末尾の「{用語}：{意味}」の行
         value: '`display: inline`。意味の最初の段落を、用語と同じ行から始める'
+      - class_name: .mdmark .mdmark-fold・.mdmark-fold-title・.mdmark-fold-body
+        target: 折り畳みの枠・タイトル・中身と、`summary`（開閉のボタン）
+        value: |-
+          枠が `position: relative` と枠線を持ち、直下の `details` は枠線と余白を持たない。余白は枠の内部の変数 `--mdmark-fold-pad-block`（既定 0.55em）・`--mdmark-fold-pad-inline`（既定 0.9em）で持ち、タイトル・`summary`・中身の `padding` に使用する。注意書きは 2 つの変数を `calc(var(--mdmark-space) * 0.6)` と `var(--mdmark-space)` にする
+
+          | 要素 | 規則 |
+          | --- | --- |
+          | `summary` | `position: absolute; inset: 0`。三角は `list-style-position: inside` の既定のマーカー |
+          | タイトル | `pointer-events: none`・`display: list-item`。`list-style` は `inside disc`、その後ろに `inside disclosure-closed` を記載し（`disclosure-closed` に対応しないブラウザ向け）、`::marker` を透明にして場所のみを取る |
+          | 中身 | `position: relative`。タイトルの文字との間を `var(--mdmark-space) / 2` にするため、その値からタイトルの下の余白を引いた値が、正なら上の `padding`、負なら上の `margin` にする |
+
+          注意書きの山形は `summary::after` に出し、タイトルの `::after` は `visibility: hidden` で場所のみを取る。`@supports selector(:has(*))` の中で、山形をタイトルの `::after` に、フォーカスの輪郭をタイトルに移す。印刷では三角と山形を出さない
+      - class_name: .mdmark .mdmark-heading[aria-labelledby]・.mdmark-section-toggle・.mdmark-th・.mdmark-th-label・.mdmark-sort
+        target: 開閉のボタンを持つ見出しと、並べ替えのボタンを持つ列名
+        value: '文字の要素とボタンを grid の同じ場所に重ねる。文字の要素は `pointer-events: none` で、後ろにアイコンの場所（1em と 0.35em）を `padding-inline-end` で空ける。ボタンは `align-self: stretch` で広げ、アイコンを右端に出す。見出しの列は `auto minmax(0, max-content) auto`（`::before` の記号・文字とボタン・アンカー）。開閉のボタンを持たない見出し（`aria-labelledby` が無い）は、今の flex のままにする。列名の規則は `is-sortable` を持つ列名にのみ適用する'
+      - class_name: .mdmark :is(.mdmark-fold-title, .mdmark-heading[aria-labelledby] > .mdmark-label-text, .mdmark-th-label) :is(a, .mdmark-fn-ref, .mdmark-comment-mark)
+        target: 見出し・列名・折り畳みのタイトルの文字の中の操作できる要素
+        value: '`position: relative; z-index: 1; pointer-events: auto`。注記の参照は `mdmark-fn-ref` を持つため、同じ規則に該当する。ツールチップを開いている参照は `z-index: 10` にし、後ろに並ぶ要素より手前に出す'
+      - class_name: .mdmark .mdmark-row-link-notice[data-state]
+        target: 行の URL の通知
+        value: 枠線・余白・角丸・背景を、`data-state` を持つ間のみ適用する。行へのリンクのマーカーを出したままにする `:has()` の規則も、`data-state` を持つ通知に限る
+      - class_name: .mdmark-comment-mark（配色）
+        target: コメントのマーカー
+        value: '`--mdmark-color-comment-bg` の `dev-swiss` の明るい配色の既定を `#f5f3fe` にする。`[data-focused]` とその中の要素の文字は `--mdmark-color-text` の色にする。値は `docs/mock/components/comment-mark-color/` の案 B'
     refs:
       - to: SCR-472-4
         type: requires

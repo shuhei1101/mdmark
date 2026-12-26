@@ -318,12 +318,12 @@ test("test_render_compare_when_collapsed", async () => {
   // 検証
   expect(
     closed.startsWith(
-      '<details class="mdmark-collapsible"><summary>比較（変更前・変更後）</summary>',
+      '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">比較（変更前・変更後）</span></p><details class="mdmark-collapsible"><summary aria-label="比較（変更前・変更後）"></summary><div class="mdmark-fold-body">',
     ),
   ).toBe(true);
   expect(
     open.startsWith(
-      '<details class="mdmark-collapsible" open><summary>設定の読み込み</summary>',
+      '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">設定の読み込み</span></p><details class="mdmark-collapsible" open><summary aria-label="設定の読み込み"></summary><div class="mdmark-fold-body">',
     ),
   ).toBe(true);
 });

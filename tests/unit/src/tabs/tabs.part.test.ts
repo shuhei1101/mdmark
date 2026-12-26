@@ -85,12 +85,12 @@ test("test_render_tabs_when_collapsed", async () => {
   // 検証
   expect(
     closed.startsWith(
-      '<details class="mdmark-collapsible"><summary>タブ（uv・pip）</summary><div class="mdmark-tabs"',
+      '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">タブ（uv・pip）</span></p><details class="mdmark-collapsible"><summary aria-label="タブ（uv・pip）"></summary><div class="mdmark-fold-body"><div class="mdmark-tabs"',
     ),
   ).toBe(true);
   expect(
     opened.startsWith(
-      '<details class="mdmark-collapsible" open><summary>入れ方</summary>',
+      '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">入れ方</span></p><details class="mdmark-collapsible" open><summary aria-label="入れ方"></summary><div class="mdmark-fold-body">',
     ),
   ).toBe(true);
 });
@@ -116,7 +116,9 @@ test("test_render_tabs_when_strong_title", async () => {
   expect(html).toContain(
     '<p class="mdmark-tab-title"><strong>案 A</strong> SVG のまま</p>',
   );
-  expect(html).toContain("<summary>タブ（案 A SVG のまま・案 B）</summary>");
+  expect(html).toContain(
+    '<summary aria-label="タブ（案 A SVG のまま・案 B）"></summary>',
+  );
   expect(html).not.toContain("&lt;strong&gt;");
 });
 

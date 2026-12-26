@@ -53,7 +53,7 @@ functions:
         summary: closed の範囲を名前の見出しの折り畳みに入れる
         condition: '`<!-- compare: {"collapse": {"open": false}} -->` で `### 変更前`・`### 変更後` を囲んだ範囲'
         mock: なし
-        expected: '`open` を持たない `<details class="mdmark-collapsible"><summary>比較（変更前・変更後）</summary>` の中に `mdmark-compare` がある'
+        expected: 'タイトルが `比較（変更前・変更後）` の `div.mdmark-fold` の、`open` を持たない `details` の中に `mdmark-compare` がある'
       - name: test_build_compare_when_sources
         case: 正常
         summary: 文ごとに中身の Markdown と開始の行を部品へ指定する

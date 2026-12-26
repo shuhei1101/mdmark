@@ -67,7 +67,7 @@ test("test_render_table_when_closed", async () => {
   });
   // 検証
   expect(html).toContain(
-    '<details class="mdmark-table-details"><summary>表（3 行）</summary>',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">表（3 行）</span></p><details class="mdmark-table-details"><summary aria-label="表（3 行）"></summary><div class="mdmark-fold-body">',
   );
   expect(findTag({ html, needle: "<details" })).not.toMatch(/\sopen\b/);
 });
@@ -525,9 +525,13 @@ test("test_render_table_tools", async () => {
     filter: { kind: "select", values: ["りんご", "みかん"] },
   });
   // 検証
-  expect(innerHtml({ html: header, needle: "mdmark-sort" })).toBe(
-    '<span class="mdmark-label-text">名前</span>',
+  expect(header).toContain(
+    '<span class="mdmark-th-label is-sortable">名前</span>',
   );
+  expect(findTag({ html: header, needle: "mdmark-sort" })).toContain(
+    'aria-label="名前"',
+  );
+  expect(innerHtml({ html: header, needle: "mdmark-sort" })).toBe("");
   expect(
     findTag({ html: header, needle: 'aria-label="「名前」で絞り込む"' }),
   ).toContain("mdmark-filter");
@@ -792,9 +796,10 @@ test("test_render_table_when_title", async () => {
   });
   // 検証
   expect(opened).toContain(
-    '<details class="mdmark-table-details" open><summary>リリースの一覧</summary>',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">リリースの一覧</span></p><details class="mdmark-table-details" open><summary aria-label="リリースの一覧"></summary><div class="mdmark-fold-body">',
   );
-  expect(escaped).toContain("<summary>a&lt;b</summary>");
+  expect(escaped).toContain('<span class="mdmark-label-text">a&lt;b</span>');
+  expect(escaped).toContain('<summary aria-label="a&lt;b"></summary>');
 });
 
 // 長文の列と列の幅の範囲を囲みに写し、自動の列の幅を入れる（正常系）
