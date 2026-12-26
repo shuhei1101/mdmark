@@ -287,6 +287,12 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-26T07:45:09.280554+00:00'
+  - page: docs/layout/LAY-472-1.yaml
+    new: false
+    change: '`src/` の配下に、範囲を絞った Markdown を描く部品のフォルダ `markdown-value` を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T08:28:41.977517+00:00'
 scope_out:
   - item: '`<mdmark-comment-list>` の本文の表示'
     reason: 利用側が描画を指定する `renderBody` を既に持つ
