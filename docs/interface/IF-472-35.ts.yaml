@@ -17192,6 +17192,43 @@ flows:
         item: scenarios[正常シナリオ（行へのリンクを必要な場合のみ表示する）]
         type: references
         when: フロー「正常系（行へのリンクとコピーの通知の表示）」を変える際に、シナリオ『表を操作する』の「正常シナリオ（行へのリンクを必要な場合のみ表示する）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（見出しと列名を印刷する）
+    summary: 印刷では、出さない開閉と並べ替えのマーカーの場所を空けない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（文字数の多い表を印刷する）と同じ
+      - name: 見出しと表を持つ Markdown
+        description: '見出し `## 概要`、`<!-- table: {"kind": "data"} -->` で囲んだ 3 列 2 行の表、同じ中身の `<!-- table: {"kind": "data", "features": {"sort": {"enabled": false}}} -->` で囲んだ表、同じ中身の `"collapse": {"open": true, "title": "表の一覧"}` を持つ表を、この順に持つ文書。3 列目の列名は、中身より長い `説明の列の長い名前`'
+      - name: Mock
+        description: 正常系（文字数の多い表を印刷する）と同じ
+        notes: 紙の幅は 718px
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: beforeprint
+        M->>M: 表ごとの必要な幅を測定する
+        P->>P: 印刷の media と紙の幅にする
+        M-->>P: マーカーの場所を空けない見出しと列名
+      ```
+
+      <!-- /map -->
+    expected:
+      - 印刷の前は、`.mdmark-heading > .mdmark-label-text` と `.mdmark-th-label.is-sortable` の `padding-inline-end` の計算値が 0px より大きい
+      - '`beforeprint` の後、並べ替えできる表と並べ替えできない表の `data-print-width` の差が 1 以内'
+      - 718px の印刷の媒体では、全ての `.mdmark-heading > .mdmark-label-text` と `.mdmark-th-label.is-sortable` の `padding-inline-end` の計算値が `0px`
+      - 718px の印刷の媒体では、並べ替えできる表と並べ替えできない表の列の幅の差が、列ごとに 1px 以内
+      - 718px の印刷の媒体では、全ての `.mdmark-th-label` の右端が、その `th` の右端以下
+    test: test_normal_when_heading_and_column_labels_printed
+    refs:
+      - to: SC-472-58
+        item: scenarios[正常シナリオ（表の機能を印刷に出す）]
+        type: references
+        when: フロー「正常系（見出しと列名を印刷する）」を変える際に、シナリオ『文書を印刷する』の「正常シナリオ（表の機能を印刷に出す）」の手順と期待値に一致するかを確認する。
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。

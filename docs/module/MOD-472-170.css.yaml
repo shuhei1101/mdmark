@@ -563,7 +563,7 @@ styles:
         target: 印刷に必要な幅を測る間の表
         value: |-
           `beforeprint` の時点は画面の媒体のため、印刷の表の組みと同じ条件を画面に適用する。`table` を `table-layout: auto`・`width: min-content`、セルを余白 `0.35em 0.5em`・`white-space: nowrap`・最小の幅なしにし、`is-print-break` のセルの幅を `10em` にする。
-          印刷で出さない操作・並べ替えの向きのアイコン・行の詳細の行・通知の行を `display: none` にする。
+          印刷で出さない操作・並べ替えの向きのアイコン・行の詳細の行・通知の行を `display: none` にし、`.mdmark-th-label.is-sortable` の `padding-inline-end` を `0` にする。
           セルの幅と最小の幅は、つまみが入れたインラインの幅に勝つため `!important` で適用する
         notes: 印刷の余白・最小の幅を変えるときは、上の「印刷の表の幅と折り返し」の行と値を合わせる
       - class_name: .mdmark-type-badge[data-type]
@@ -669,7 +669,7 @@ styles:
           注意書きの山形は `summary::after` に出し、タイトルの `::after` は `visibility: hidden` で場所のみを取る。`@supports selector(:has(*))` の中で、山形をタイトルの `::after` に、フォーカスの輪郭をタイトルに移す。印刷では三角と山形を出さない
       - class_name: .mdmark .mdmark-heading[aria-labelledby]・.mdmark-section-toggle・.mdmark-th・.mdmark-th-label・.mdmark-sort
         target: 開閉のボタンを持つ見出しと、並べ替えのボタンを持つ列名
-        value: '文字の要素とボタンを grid の同じ場所に重ねる。文字の要素は `pointer-events: none` で、後ろにアイコンの場所（1em と 0.35em）を `padding-inline-end` で空ける。ボタンは `align-self: stretch` で広げ、アイコンを右端に出す。見出しの列は `auto minmax(0, max-content) auto`（`::before` の記号・文字とボタン・アンカー）。開閉のボタンを持たない見出し（`aria-labelledby` が無い）は、今の flex のままにする。列名の規則は `is-sortable` を持つ列名にのみ適用する'
+        value: '文字の要素とボタンを grid の同じ場所に重ねる。文字の要素は `pointer-events: none` で、後ろにアイコンの場所（1em と 0.35em）を `padding-inline-end` で空ける。印刷ではアイコンを出さないため、`padding-inline-end` を `0` にする。ボタンは `align-self: stretch` で広げ、アイコンを右端に出す。見出しの列は `auto minmax(0, max-content) auto`（`::before` の記号・文字とボタン・アンカー）。開閉のボタンを持たない見出し（`aria-labelledby` が無い）は、今の flex のままにする。列名の規則は `is-sortable` を持つ列名にのみ適用する。列名に `min-width: 0` を付けず、折り返さない列名が隣の列に重ならないようにする'
       - class_name: .mdmark :is(.mdmark-fold-title, .mdmark-heading[aria-labelledby] > .mdmark-label-text, .mdmark-th-label) :is(a, .mdmark-fn-ref, .mdmark-comment-mark)
         target: 見出し・列名・折り畳みのタイトルの文字の中の操作できる要素
         value: '`position: relative; z-index: 1; pointer-events: auto`。注記の参照は `mdmark-fn-ref` を持つため、同じ規則に該当する。ツールチップを開いている参照は `z-index: 10` にし、後ろに並ぶ要素より手前に出す'
