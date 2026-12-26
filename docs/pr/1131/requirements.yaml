@@ -1,0 +1,143 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: changed
+    detail: 行へのリンクは、行を指したとき・フォーカスしたとき・リンクの先の行でのみ表示され、空の枠線が出ない。コメントを付けた列名でも、並べ替えとコメントを別々に操作できる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-21.yaml
+    impact: changed
+    detail: 見出しと details の範囲のタイトルで、リンク・脚注・コメントと開閉を、別々にキーボードで操作できる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-64.yaml
+    impact: changed
+    detail: 折り畳む注意書きのタイトルで、リンク・脚注・コメントと開閉を、別々にキーボードで操作できる。全種類のタイトルで、コメントを付けた文字を読める
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-80.yaml
+    impact: changed
+    detail: 色の付いた文字にコメントを付けても、通常時と、コメントの箇所へ移ったときの両方で、全てのテーマで文字を読める。見出し・タイトル・列名のコメントを、開閉や並べ替えを起こさずに開ける
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-23.yaml
+    impact: changed
+    detail: タブ名と同じ文字にコメントがあっても、タブの切り替えの操作が変わらない。タブの折り畳みのタイトルで、コメントと開閉を別々に操作できる
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-20.yaml
+    impact: following
+    detail: ステップの折り畳みのタイトルで、コメントと開閉を別々に操作できる
+    depends_on:
+      - docs/scenario/SC-472-23.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: run_only
+    detail: 目次と見出しのアンカーからの移動は変わらない。見出しの構造が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-21.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 印刷の表示は変わらない。見出し・折り畳み・表の構造が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-21.yaml
+      - docs/scenario/SC-472-64.yaml
+      - docs/scenario/SC-472-73.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-57.yaml
+    impact: run_only
+    detail: 画面を持たずに文書を HTML にする流れは変わらない。折り畳みの構造が変わるため、開閉できることを含めて回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-64.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-55.yaml
+    impact: run_only
+    detail: 2 つのリビジョンの差分の表示は変わらない。差分のブロックに包まれた見出しの構造が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-21.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-63.yaml
+    impact: run_only
+    detail: 比較元からの変更の強調は変わらない。色分けした見出しと注意書きの構造が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-21.yaml
+      - docs/scenario/SC-472-64.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書の描画・差し替え・片付けの流れは変わらない。見出しの構造が変わるため、片付けた後の構造を含めて回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-21.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-81.yaml
+    impact: run_only
+    detail: 利用側の要素にコメントを付ける操作は変わらない。マーカーの色が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: アプリの画面でコメントを付ける操作は変わらない。マーカーの色が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: run_only
+    detail: アプリの画面の表の表示と操作は変わらない。列名の構造が変わるため、並べ替えを含めて回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-73.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-472-90.yaml
+    impact: run_only
+    detail: ビューで探してコメントを付ける流れは変わらない。コメントの表示が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: 項目を確認してコメントを付ける流れは変わらない。コメントの表示が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-797-2.yaml
+docs:
+  - page: docs/guide/書き方/記法.mark.md
+    new: false
+    change: 「見出しの文字は開閉のボタンになります」を、開閉ボタンと、リンク・脚注・コメントを別々に操作できる内容に変更する。注意書きと details の範囲のタイトル、行へのリンクの表示の条件も合わせる
+    status: todo
+  - page: docs/guide/記載する/本文を部品で組む.mark.md
+    new: false
+    change: セクション・折り畳む注意書き・details の範囲で、タイトルの中のリンクを押した場合の動作を記載する
+    status: todo
+  - page: docs/guide/記載する/表に機能を付ける.md
+    new: false
+    change: 行へのリンクが表示される条件（行を指したとき・フォーカスしたとき・リンクの先の行）を記載する
+    status: todo
+  - page: docs/guide/記載する/ビューとコメントを使用する.mark.md
+    new: false
+    change: 見出し・タイトル・列名に付いたコメントの開き方と、タブ名をコメントの対象にしないことを記載する
+    status: todo
+  - page: docs/guide/カスタマイズ/テーマを上書きする.md
+    new: false
+    change: コメントのマーカーの背景と、移った箇所の強調の色の記載を、決定した配色に合わせる
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
+    status: todo
+scope_out:
+  - item: 利用側が自分で記載したボタンや `summary` の中のコメントのマーカーの入れ子
+    reason: '`mountComments` と `<mdmark-comments>` で囲む要素の構造は利用側が決定し、mdmark は変更できない'
+    plan: none
+  - item: コメントを付けていない文字のコントラスト
+    reason: 要望に含まれず、判断コメントの計測でも、注意書きのタイトルの検出はコメントのマーカーの背景がある箇所のみだった
+    plan: none
+  - item: 利用側のリポジトリの CSS・テストの変更
+    reason: 参照されている構造（`.mdmark-heading` の直下の `.mdmark-section-toggle` など）を保つため、変更が要らない
+    plan: none
+  - item: MCP の常駐サーバー（mdmark-mcp）の再起動
+    reason: 終了の条件は配布物で満たし、MCP のツールの動作は変わらない。HTML への書き出しには、次に起動した時点の配布物から反映される
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none
