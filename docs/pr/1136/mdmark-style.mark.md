@@ -33,4 +33,10 @@
 
 ## テスト結果
 
-なし
+### 単体
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [tests/unit/src/mdmark-style/blocks.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/unit/src/mdmark-style/blocks.test.ts) | 全実行 | 変更 | ✓ | `テスト結果/20261227032009_86588fb5_単体テスト.log` |
+
+結合テストの実行範囲は、[ライブラリ本体の計画書](./ライブラリ本体.mark.md) の表にまとめて記載する。
