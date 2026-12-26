@@ -166,7 +166,7 @@ scope_out:
     reason: 要望に含まれず、判断コメントの計測でも、注意書きのタイトルの検出はコメントのマーカーの背景がある箇所のみだった
     plan: none
   - item: 利用側のリポジトリの CSS・テストの変更
-    reason: 参照されている構造（`.mdmark-heading` の直下の `.mdmark-section-toggle` など）を保つため、変更が要らない
+    reason: 開閉のボタンと `details.mdmark-collapsible > summary` の参照は変更が要らない。並べ替えのボタンの文字を参照する ai-monitor の結合テストは変更が要るが、今回の変更を含むバージョンへ更新する際に実施する
     plan: none
   - item: MCP の常駐サーバー（mdmark-mcp）の再起動
     reason: 終了の条件は配布物で満たし、MCP のツールの動作は変わらない。HTML への書き出しには、次に起動した時点の配布物から反映される
