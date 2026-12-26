@@ -558,3 +558,23 @@ test("test_split_blocks_when_details_without_title", async () => {
   // 検証
   expect(blocks).toMatchObject([{ kind: "fold", fold: { title: "詳細" } }]);
 });
+
+// ほかの言語のコードブロックは、罫線の行を持ってもコードブロックにする（正常系）
+test("test_split_blocks_when_tree_lines_in_other_language", async () => {
+  // 準備
+  const { splitBlocks } = await loadBlocks();
+  const tree = ["mdmark/", "├── src/", "│   └── index.ts", "└── README.md"];
+  const others = ["markdown", "MD", "python", "console"];
+  const plain = ["", "TEXT", "text:a.txt"];
+  const text = [...others, ...plain]
+    .flatMap((language) => [`\`\`\`${language}`, ...tree, "```", ""])
+    .join("\n");
+  // 実行
+  const blocks = splitBlocks({ text, parts: ALL_PARTS });
+  // 検証
+  expect(blocks.map((block) => block.kind)).toEqual([
+    ...others.map(() => "code"),
+    ...plain.map(() => "tree"),
+  ]);
+  expect(blocks.slice(0, 4).map((block) => block.code?.lang)).toEqual(others);
+});

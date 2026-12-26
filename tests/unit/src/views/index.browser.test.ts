@@ -778,3 +778,307 @@ test("test_draw_view_when_printed", async () => {
   expect(printed).toBe(false);
   expect(document.adoptedStyleSheets).toHaveLength(count);
 });
+
+/** 中にボタンを持つ、アプリの列の末尾の要素 */
+const pagerOf = (label = "次へ"): HTMLElement => {
+  const pager = document.createElement("div");
+  pager.className = "app-pager";
+  pager.style.padding = "8px";
+  pager.innerHTML = `<span>1 / 25 ページ</span><button type="button">${label}</button>`;
+  return pager;
+};
+
+/** 要素の中の、`selector` に該当する最初の要素 */
+const findIn = ({
+  root,
+  selector,
+}: {
+  root: ParentNode;
+  selector: string;
+}): HTMLElement => {
+  const found = root.querySelector<HTMLElement>(selector);
+  if (!found) {
+    throw new Error(`要素が無い: ${selector}`);
+  }
+  return found;
+};
+
+/** 列の末尾の要素の差し込む場所を、列の値で探すセレクター */
+const footerSlot = (value: string): string =>
+  `.mdmark-view-column-footer[data-column="${value}"]`;
+
+// 列ごとの件数と末尾の要素を出し、要素の中の操作で項目の押下を通知しない（正常系）
+test("test_draw_view_when_board_columns", async () => {
+  // 準備
+  const { drawView } = await loadViews();
+  const el = createHost();
+  const clicked: string[] = [];
+  const pager = pagerOf();
+  const button = findIn({ root: pager, selector: "button" });
+  // 実行
+  const detach = drawView({
+    el,
+    opts: { columns: COLUMNS, items: ITEMS, group: "状態" },
+    hooks: {
+      keys: KEYS,
+      onItemClick: (key: string) => clicked.push(key),
+      dragScroll: true,
+      boardColumns: {
+        未着手: { count: 1234, footer: pager },
+        完了: { count: 0 },
+        進行中: undefined,
+      },
+    } satisfies Parameters<typeof drawView>[0]["hooks"],
+  });
+  const counts = [...el.querySelectorAll(".mdmark-view-column-count")].map(
+    (count) => count.textContent,
+  );
+  const slots = [...el.querySelectorAll(".mdmark-view-column-footer")];
+  const placed = slots[0]?.parentElement?.lastElementChild === slots[0];
+  button.focus();
+  button.click();
+  for (const key of ["ArrowDown", "ArrowRight", "Enter"]) {
+    button.dispatchEvent(
+      new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+    );
+  }
+  const focused = document.activeElement;
+  // 検証
+  expect(columnNames(el)).toEqual(["未着手", "進行中", "完了"]);
+  expect(counts).toEqual(["1,234", "2", "0"]);
+  expect(slots).toHaveLength(1);
+  expect(slots[0]?.firstChild).toBe(pager);
+  expect(placed).toBe(true);
+  expect(clicked).toEqual([]);
+  expect(focused).toBe(button);
+  // 実行・検証: 削除しても、アプリの要素の中身を残す
+  detach();
+  expect(pager.querySelector("button")).toBe(button);
+});
+
+// 列の末尾の要素の文字と余白から始めた動きはドラッグにしない（正常系）
+test("test_attach_board_drag_scroll_when_column_footer", async () => {
+  // 準備
+  const { attachBoardDragScroll } = await loadViews();
+  const pager = pagerOf();
+  const el = await wideBoard({
+    boardColumns: { "工程 1": { footer: pager } },
+  });
+  const board = findIn({ root: el, selector: ".mdmark-view-board" });
+  const handle = attachBoardDragScroll(board);
+  detachers.push(handle.detach);
+  // 実行・検証
+  expect(board.contains(pager)).toBe(true);
+  for (const target of [findIn({ root: pager, selector: "span" }), pager]) {
+    dragLeft({ target, dx: 120 });
+    expect(board.scrollLeft).toBe(0);
+    expect(board.hasAttribute("data-dragging")).toBe(false);
+    expect(handle.wasDragged()).toBe(false);
+  }
+});
+
+/** 末尾の要素の差し込む場所を持つビューを、表形式も含めて返却する */
+const footerView = async (mode: "board" | "table"): Promise<HTMLElement> => {
+  const { renderView } = await import("../../../../src/views/view.part.ts");
+  return createHost(
+    `<div class="mdmark">${renderView({
+      columns: COLUMNS,
+      items: ITEMS.map((item) =>
+        COLUMNS.map((column) => textAt({ value: item, path: [column] })),
+      ),
+      group: "状態",
+      mode,
+      boardColumns: { 未着手: { footer: true }, 完了: { footer: true } },
+      id: "test-view",
+    } satisfies Parameters<typeof renderView>[0])}</div>`,
+  );
+};
+
+// 列ごとの要素を、複製せずに入れる（正常系）
+test("test_fill_column_footers", async () => {
+  // 準備
+  const { fillColumnFooters } = await loadViews();
+  const view = await footerView("board");
+  const nested = pagerOf();
+  const inner = document.createElement("div");
+  inner.className = "mdmark-view-column-footer";
+  inner.dataset["column"] = "完了";
+  nested.append(inner);
+  const last = pagerOf("最後へ");
+  const before = [nested.outerHTML, last.outerHTML];
+  // 実行
+  fillColumnFooters({
+    view,
+    boardColumns: {
+      未着手: { footer: nested },
+      進行中: undefined,
+      完了: { footer: last },
+    },
+  });
+  // 検証
+  expect([
+    ...findIn({ root: view, selector: footerSlot("未着手") }).childNodes,
+  ]).toEqual([nested]);
+  const slots = [...view.querySelectorAll(footerSlot("完了"))];
+  expect(slots.map((slot) => slot.firstChild)).toEqual([null, last]);
+  expect([nested.outerHTML, last.outerHTML]).toEqual(before);
+});
+
+// 末尾の要素の中の表に、ビューの表の操作と見出し行の固定を付けない（正常系）
+test("test_fill_column_footers_when_table_in_footer", async () => {
+  // 準備
+  const { fillColumnFooters } = await loadViews();
+  const { attachTables } = await import(
+    "../../../../src/table/table.interact.ts"
+  );
+  const { attachStickyRows } = await import(
+    "../../../../src/table/table-sticky.interact.ts"
+  );
+  const { addStyles } = await import("../../helpers/dom.ts");
+  addStyles();
+  const view = await footerView("table");
+  const table = findIn({
+    root: view,
+    selector: ".mdmark-view-table .mdmark-table",
+  });
+  const footer = pagerOf();
+  footer.append(table.cloneNode(true));
+  // 実行
+  fillColumnFooters({ view, boardColumns: { 未着手: { footer } } });
+  const before = { footer: footer.outerHTML, table: table.outerHTML };
+  detachers.push(attachTables({ root: view }));
+  const operated = table.outerHTML;
+  detachers.push(attachStickyRows(view));
+  // 検証
+  expect(footer.outerHTML).toBe(before.footer);
+  expect(operated).not.toBe(before.table);
+  expect(table.querySelector("[data-mdmark-sticky]")).not.toBeNull();
+});
+
+/** ビューのボードと表形式の要素。`root` の中に別のビューがあれば、その要素も含む */
+const areasIn = (root: HTMLElement): HTMLElement[] => [
+  ...root.querySelectorAll<HTMLElement>(
+    ".mdmark-view-board, .mdmark-view-table",
+  ),
+];
+
+/** 外側のビューのボードと表形式の要素（中のビューの要素を除く） */
+const ownAreas = ({
+  outer,
+  inner,
+}: {
+  outer: HTMLElement;
+  inner: HTMLElement;
+}): HTMLElement[] => areasIn(outer).filter((area) => !inner.contains(area));
+
+/** ボードと表形式の `hidden` */
+const hiddenAreas = (
+  areas: HTMLElement[],
+): Record<"board" | "table", HTMLElement["hidden"] | undefined> => {
+  const hiddenOf = (name: string): HTMLElement["hidden"] | undefined =>
+    areas.find((area) => area.classList.contains(name))?.hidden;
+  return {
+    board: hiddenOf("mdmark-view-board"),
+    table: hiddenOf("mdmark-view-table"),
+  };
+};
+
+// 末尾の要素の中の別のビューと、外側のビューの操作と表示を分ける（正常系）
+test("test_draw_view_when_view_in_footer", async () => {
+  // 準備
+  const { drawView, selectViewItem } = await loadViews();
+  const { addStyles } = await import("../../helpers/dom.ts");
+  addStyles();
+  const outer = createHost();
+  const footer = document.createElement("div");
+  const inner = document.createElement("div");
+  inner.style.width = "300px";
+  footer.append(inner);
+  const clicked: string[] = [];
+  /** 押した項目を、ビューの名前を付けて記録する指定 */
+  const hooksOf = (name: string) => ({
+    onItemClick: (key: string) => clicked.push(`${name}:${key}`),
+    dragScroll: true,
+  });
+  detachers.push(
+    drawView({
+      el: inner,
+      opts: { columns: COLUMNS, items: WIDE_ITEMS, group: "状態" },
+      hooks: {
+        ...hooksOf("inner"),
+        keys: ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"],
+        selected: "T1",
+      },
+    }),
+  );
+  // 実行
+  detachers.push(
+    drawView({
+      el: outer,
+      opts: { columns: COLUMNS, items: ITEMS, group: "状態" },
+      hooks: {
+        ...hooksOf("outer"),
+        keys: KEYS,
+        boardColumns: { 完了: { footer } },
+      } satisfies Parameters<typeof drawView>[0]["hooks"],
+    }),
+  );
+  const board = findIn({ root: inner, selector: ".mdmark-view-board" });
+  const card = boardCard({ el: inner, key: "T1" });
+  card.click();
+  card.focus();
+  card.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+  );
+  const pressed = [...clicked];
+  // 実行: 外側のビューの選択と切り替え
+  selectViewItem({ el: outer, key: "T2" });
+  const selected = [...inner.querySelectorAll('[aria-current="true"]')];
+  switchButton({ root: outer, mode: "table" }).click();
+  const whenTable = {
+    outer: hiddenAreas(ownAreas({ outer, inner })),
+    inner: hiddenAreas(areasIn(inner)),
+  };
+  const innerPressed = switchButton({
+    root: inner,
+    mode: "board",
+  }).getAttribute("aria-pressed");
+  switchButton({ root: outer, mode: "board" }).click();
+  dragLeft({ target: columnBackground(inner), dx: 120 });
+  // 検証
+  expect(pressed).toEqual(["inner:T1", "inner:T1"]);
+  expect(selected).toEqual([card]);
+  expect(whenTable).toEqual({
+    outer: { board: true, table: false },
+    inner: { board: false, table: true },
+  });
+  expect(innerPressed).toBe("true");
+  expect(board.scrollLeft).toBe(120);
+});
+
+// 末尾の要素の中の別のビューの切り替えを、切り替えの無い外側のビューに適用しない（正常系）
+test("test_draw_view_when_view_in_footer_without_switch", async () => {
+  // 準備
+  const { drawView } = await loadViews();
+  const outer = createHost();
+  const footer = document.createElement("div");
+  const inner = document.createElement("div");
+  footer.append(inner);
+  const opts = { columns: COLUMNS, items: ITEMS, group: "状態" };
+  detachers.push(drawView({ el: inner, opts }));
+  detachers.push(
+    drawView({
+      el: outer,
+      opts,
+      hooks: { viewSwitch: false, boardColumns: { 完了: { footer } } },
+    }),
+  );
+  // 実行
+  switchButton({ root: inner, mode: "table" }).click();
+  // 検証
+  expect(hiddenAreas(areasIn(inner))).toEqual({ board: true, table: false });
+  expect(hiddenAreas(ownAreas({ outer, inner }))).toEqual({
+    board: false,
+    table: true,
+  });
+});

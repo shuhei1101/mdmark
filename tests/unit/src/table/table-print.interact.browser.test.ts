@@ -562,3 +562,78 @@ test("test_attach_table_print_when_tree_filtered", async () => {
     [true, "none"],
   ]);
 });
+
+/** 印刷の媒体での測定を確認する表（短い値・9 列・飾りを持つ値・集計の行・長文の列） */
+const MEDIA_TABLES = [
+  tableOf({ columns: SMALL_COLUMNS, rows: SMALL_ROWS }),
+  tableOf({
+    columns: Array.from({ length: 9 }, () => "列の名前"),
+    rows: [Array.from({ length: 9 }, () => "値の文字の列")],
+  }),
+  tableOf({
+    columns: ["飾り", "リンク", "バッジ"],
+    rows: [
+      [
+        "**強い文字** と `code-value`",
+        "[資料](https://example.com/a)",
+        "`badge:新規の機能` の値",
+      ],
+    ],
+  }),
+  tableOf({
+    columns: ["名前の列", "数", "状態の列"],
+    rows: [
+      ["項目の名前", "1200", "進行中の値"],
+      ["項目 2", "3400", "完了"],
+    ],
+    mark: '{"kind": "data", "header": {"columns": 1}, "columns": {"数": {"total": [{"calc": "sum"}]}}}',
+  }),
+  tableOf({
+    columns: ["No", "説明"],
+    rows: [["1 番目の値", "とても長い文".repeat(20)]],
+  }),
+];
+
+// 印刷の媒体で測っても、画面の媒体で測った幅と同じにする（正常系）
+test("test_measure_print_width_when_print_media", async () => {
+  // 準備
+  const tables = MEDIA_TABLES.map((markdown) =>
+    firstTable(createOperated(markdown)),
+  );
+  // 折り返す列には、印刷の前の処理と同じ判定で class を付ける
+  const { printBreakColumns } = await loadPrint();
+  for (const { table, wrapper } of tables) {
+    const columnCount = defined(table.tHead?.rows[0]).cells.length;
+    const breaks = printBreakColumns({ table, wrapper, columnCount });
+    for (const row of table.rows) {
+      for (const index of breaks) {
+        row.cells[index]?.classList.add("is-print-break");
+      }
+    }
+  }
+  const size = { width: window.innerWidth, height: window.innerHeight };
+  /** 指定した媒体で全ての表を測る */
+  const measureIn = async (media: "" | "print"): Promise<number[]> => {
+    await cdp().send("Emulation.setEmulatedMedia", { media });
+    const widths = [];
+    for (const { table } of tables) {
+      widths.push(await measure(table));
+    }
+    return widths;
+  };
+  // 実行
+  const results = [];
+  for (const width of [1280, 390]) {
+    await page.viewport(width, 800);
+    results.push({
+      screen: await measureIn(""),
+      print: await measureIn("print"),
+    });
+  }
+  await cdp().send("Emulation.setEmulatedMedia", { media: "" });
+  await page.viewport(size.width, size.height);
+  // 検証
+  for (const { screen, print } of results) {
+    expect(print).toEqual(screen);
+  }
+});

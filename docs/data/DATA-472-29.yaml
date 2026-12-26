@@ -37,7 +37,7 @@ fields:
   - key: tree_warning
     title: 罫線のフォルダ構成をファイルツリーで描く
     type: bool
-    description: 罫線の行を 2 行以上持つ言語が `tree` でないコードブロックを、ファイルツリーで描くか。`false` で記載した言語のコードブロックのまま描く（罫線の例をそのまま見せるとき）。省くと `true`
+    description: 罫線の行を 2 行以上持つ、言語なしか言語 `text`・`plaintext`・`txt`（大文字と小文字を区別しない）のコードブロックを、ファイルツリーで描くか。ほかの言語では読み込まない。`false` で記載した言語のコードブロックのまま描く（罫線の例をそのまま見せるとき）。省くと `true`
     example: 'false'
   - key: raw
     title: 既定で元の Markdown を出す
@@ -49,3 +49,8 @@ refs:
     item: tables[code]
     type: references
     when: この設計書を変えるときに、ER 図『コードブロックの飾りのマーカーの設定』のテーブル「code」と、同じ意味のキーの名前・型が一致するかを確認する。
+tags:
+  - name: topic:コードブロック
+    main: true
+  - name: topic:マーカー
+  - name: topic:ファイルツリー

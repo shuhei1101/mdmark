@@ -465,6 +465,162 @@ flows:
       - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない
       - どの代入の前後でも、`scrollX`・`scrollY` と、右端までスクロールしたボードの `scrollLeft` が変わらず、`mdmark-item-click` は届かない。横にはみ出す表形式の表を右端までスクロールし、同じ内容の `items` を代入しても、`.mdmark-table-scroll` の `scrollLeft` が変わらない
     test: test_normal_when_focus_kept_on_items_assigned_across_browsers
+  - name: 正常系（ボードの列ごとに件数と末尾の要素を指定する）
+    summary: '`boardColumns` の `count` を列の見出しに、`footer` の要素を列の末尾に出し、要素の中の操作で項目の押下とスクロールを起こさない'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する。要素の幅は、3 つの列がはみ出す 400px で、同じ項目で `boardColumns` を持たない 2 つ目の要素も配置する'
+      - name: 列名と項目
+        description: '正常系（列の並びと 0 件の列）と同じ列名と、`未着手` 3 件・`完了` 1 件。`order` は `["未着手", "進行中", "完了"]`、`dragScroll` は `true`、`columnEmptyText` は `{ "進行中": "項目はありません。" }`'
+        notes: '`boardColumns` は `{ "未着手": { count: 1234, footer: A }, "進行中": { count: 0, footer: B }, "完了": { count: undefined, footer: C }, "保留": { count: 5, footer: D } }`。A〜D は、文字 `ページ` の `span` と `button` を持つ別々の `div`。`保留` は `order` にも `items` にも無い'
+      - name: Mock
+        description: '正常系と同じ'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: boardColumns を指定する
+        V->>A: 件数と末尾の要素を持つ 3 列のボード
+        A->>V: A のボタンを押す・フォーカスして Enter を押す
+        V-->>A: ボタンの click のみ（mdmark-item-click を送信しない）
+        A->>V: A の文字を押して左へ 80px 動かす
+        V->>A: スクロールの位置が変わらないボード
+        A->>V: 表形式に切り替え、ボードに戻す
+        V->>A: 同じ A〜C を持つボード
+      ```
+
+      <!-- /map -->
+    expected:
+      - '列の見出しの件数が、`未着手` は `1,234`、`進行中` は `0`、`完了` は `1`'
+      - '`未着手`・`完了` の列では `ul.mdmark-view-cards` の後、`進行中` の列では `p.mdmark-view-column-empty` の後に、指定した要素そのもの（`===` で一致）がある。`保留` の列は無く、D は文書に無い'
+      - 'A の `button` をクリックしても、フォーカスして Enter を押しても、`button` の `click` が 1 回ずつ届き、`mdmark-item-click` は届かない'
+      - 'A の `span` と余白のどちらから左へ 80px 動かしても、ボードの `scrollLeft` が変わらない。カードの外の列の背景から動かすと、今と同じくスクロールする'
+      - '表形式では A〜C が表示されず、ボードに戻すと同じ要素が表示される。2 つの切り替えのどちらでも `mdmark-item-click` は届かない'
+      - '`boardColumns` のみを、A と B の列を入れ替えた値に代入し直すと、それぞれの要素が新しい列の末尾に移る。省いた値（`undefined`）を代入すると、件数が項目の数に戻り、末尾の要素が無くなる'
+      - '2 つ目の要素の `innerHTML` が、`boardColumns` を追加する前の描画と同じ構造で、末尾の要素の差し込む場所を持たない'
+    test: test_normal_when_board_columns_specified_across_browsers
+    refs:
+      - to: SC-797-2
+        item: 'scenarios[正常シナリオ（ボードの列の末尾に要素を配置する）]'
+        type: references
+        when: 'フロー「正常系（ボードの列ごとに件数と末尾の要素を指定する）」を変えるときに、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（ボードの列の末尾に要素を配置する）」の手順と期待値に一致するかを確認する。'
+  - name: 正常系（列の末尾の要素を要素の高さに収めたボードの下端に留める）
+    summary: '`fill` が `true` のボードで、アプリの CSS の `position: sticky` を持つ末尾の要素が、横と縦の並びのどちらでもボードの下端に留まり、印刷では項目に重ならない'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。CSS で高さ 400px・幅 800px にし、`fill` を `true`、`stackMaxWidth` を `767` にした要素を配置する。要素の幅を 600px に変えられる'
+        notes: 'アプリの CSS は `@media not print { .app-footer { position: sticky; bottom: 0 } }`'
+      - name: 列名と項目
+        description: '`未着手` 40 件・`完了` 2 件。`order` は `["未着手", "進行中", "完了"]`。3 つの列に、高さ 40px で class `app-footer` の別々の要素を `footer` に指定する'
+        notes: 'ボードの高さは約 304px。`未着手` の列は収まらず、`進行中`・`完了` の列は末尾の要素を含めて収まる'
+      - name: Mock
+        description: '正常系と同じ。印刷は、媒体を `print` にすることで代える'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: fill・boardColumns を指定する
+        V->>A: 下端に末尾の要素が留まったボード
+        A->>V: ボードを縦に 300px スクロールする
+        V->>A: 留まったままの未着手の末尾の要素
+        A->>V: 要素の幅を 600px にする
+        V->>A: 縦に並べ、画面に入った列の末尾の要素が留まったボード
+        A->>A: 印刷の media にする
+        V->>A: 中身の高さまで伸びたボード
+      ```
+
+      <!-- /map -->
+    expected:
+      - '幅 800px で、スクロールする前と 300px スクロールした後のどちらも、`未着手` の末尾の要素の下端が、ボードの内側の下端（下の余白を除く）と一致する（差は 1px 以内）'
+      - '幅 800px で、`進行中` の末尾の要素の上端は 0 件の表示の下端より下、`完了` の末尾の要素の上端は最後のカードの下端より下にあり、間隔がカードどうしの間隔と同じ（差は 1px 以内）'
+      - '幅 600px で、`未着手` の列の途中を表示している間、その末尾の要素の下端がボードの内側の下端と一致し、最後まで縦にスクロールすると `完了` の末尾の要素が最後のカードの下にある'
+      - '印刷の media では、3 つの末尾の要素が表示され、`未着手`・`完了` の末尾の要素の上端が最後のカードの下端より下にある'
+    test: test_normal_when_board_column_footer_sticky_across_browsers
+    refs:
+      - to: SC-797-2
+        item: 'scenarios[正常シナリオ（ボードの列の末尾に要素を配置する）]'
+        type: references
+        when: 'フロー「正常系（列の末尾の要素を要素の高さに収めたボードの下端に留める）」を変えるときに、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（ボードの列の末尾に要素を配置する）」の手順と期待値に一致するかを確認する。'
+  - name: 正常系（項目を代入し直しても列の末尾の要素とフォーカスを保つ）
+    summary: '`items` などの代入の前後で、末尾の要素を作り直さず、イベント・React の portal の中身・中のフォーカスを保つ'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する。`<mdmark-view>` の後ろに `button` を 1 つ持つ'
+      - name: 列名と項目
+        description: '`未着手` 40 件・`完了` 1 件、`fill` は `true`。`未着手` の `footer` は、`click` の回数を数える `button`・文字 `abc` を入れた `input`・React の portal で描いた `button`（状態に押した回数を持つ）を持つ要素、`完了` の `footer` は `button` を 1 つ持つ要素'
+      - name: Mock
+        description: '正常系と同じ'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: 末尾の要素のボタンにフォーカスを移し、別の 40 件の items を代入する
+        V->>A: 新しい項目と、フォーカスを持つ同じボタン
+        A->>V: ボタンを押す
+        V-->>A: 登録済みの click
+        A->>V: フォーカスを持つ要素を除いた boardColumns を代入する
+        V->>A: ボードにフォーカス
+      ```
+
+      <!-- /map -->
+    expected:
+      - '別の `items` を代入した後、末尾の要素とその中の 3 つの要素が、代入の前と同じ要素（`===` で一致）で、文書の中にある'
+      - '代入の前にフォーカスを持っていた `button`・`input`・portal の `button` のそれぞれが、代入の後も `document.activeElement` になる。`input` の値は `abc` のまま'
+      - '代入の後に `button` を押すと、登録済みの処理が 1 回だけ呼ばれる。portal の `button` を押すと、押した回数が代入の前の値から 1 増える'
+      - '`未着手` と `完了` の `footer` を入れ替えて代入しても、フォーカスを持っていた `button` がフォーカスを持つ'
+      - 'フォーカスを持つ要素を含む `footer` を除いて `boardColumns` を代入すると、`.mdmark-view-board` がフォーカスを持つ'
+      - '要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない'
+      - 'どの代入の前後でも、`scrollY` とボードの `scrollTop`・`scrollLeft` が変わらず、`mdmark-item-click` は届かない'
+      - '要素をページから取り除いて戻すと、同じ末尾の要素を持つボードが描かれる'
+    test: test_normal_when_board_column_footer_kept_on_assigned_across_browsers
+    refs:
+      - to: SC-797-2
+        item: 'scenarios[正常シナリオ（ボードの列の末尾に要素を配置する）]'
+        type: references
+        when: 'フロー「正常系（項目を代入し直しても列の末尾の要素とフォーカスを保つ）」を変えるときに、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（ボードの列の末尾に要素を配置する）」の手順と期待値に一致するかを確認する。'
+  - name: 異常系（ボードの列ごとの指定の誤り）
+    summary: '`boardColumns` の誤りは、例外を投げずに要素の中へ通知ブロックを配置する'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`<mdmark-view>` の後ろに文字 `後ろの段落` の `p` を持つ'
+      - name: 誤った指定
+        description: '`boardColumns` に、配列を指定するもの、`{ "未着手": 5 }`、`{ "未着手": { count: -1 } }`、`{ "未着手": { count: 1.5 } }`、`{ "未着手": { count: "3" } }`、`{ "未着手": { footer: "文字" } }`、`{ "未着手": { footer: DocumentFragment } }`、`{ "未着手": { counts: 3 } }`、同じ要素を `未着手` と `完了` の `footer` に指定するものの 9 通り'
+      - name: Mock
+        description: '正常系と同じ'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: 誤った boardColumns を代入する
+        V->>V: 指定を確認する
+        V->>A: 要素の中に通知ブロック
+        A->>V: 正しい boardColumns を代入する
+        V->>A: ボード
+      ```
+
+      <!-- /map -->
+    expected:
+      - '9 通りとも、プロパティの代入が例外を投げず、要素の中にタイトル `この箇所を表示できません` の通知ブロックがある'
+      - '通知ブロックの本文の `code` 要素が、順に `boardColumns`・`boardColumns.未着手`・`boardColumns.未着手.count`（3 通り）・`boardColumns.未着手.footer`（2 通り）・`boardColumns.未着手.counts`・`boardColumns.完了.footer`'
+      - '後ろの段落が表示されている。正しい指定を代入し直すと、通知ブロックが消えてボードが描かれる'
+    test: test_error_when_board_columns_invalid
+    refs:
+      - to: SC-797-2
+        item: 'scenarios[異常シナリオ（ボードの列の末尾の要素と件数の誤り）]'
+        type: references
+        when: 'フロー「異常系（ボードの列ごとの指定の誤り）」を変えるときに、シナリオ『部品をカスタム要素で描く』の「異常シナリオ（ボードの列の末尾の要素と件数の誤り）」の手順と期待値に一致するかを確認する。'
 idempotent: true
 side_effects: 要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -547,6 +703,30 @@ request:
     location: argument
     description: ボードの列の値をキーにした、項目が 0 件の列の中に出す文言（要素のプロパティ）。文字のまま出す
     example: '{"進行中": "この工程の項目はありません。"}'
+  - name: boardColumns
+    type: Record<string, MdmarkViewBoardColumn | undefined>
+    required: false
+    default: なし（件数は項目の数にし、末尾の要素を配置しない）
+    location: argument
+    description: ボードの列の値をキーにした、列ごとの指定（要素のプロパティ）
+    notes: データ『ビューのカスタム要素の指定』の `boardColumns`
+    example: '{ "未着手": { count: 1234, footer: pager } }'
+  - name: boardColumns.{列の値}.count
+    type: number
+    required: false
+    default: なし（`items` のその列の項目の数）
+    location: argument
+    description: 列の見出しに出す件数
+    constraints: 0 以上の整数
+    example: '1234'
+  - name: boardColumns.{列の値}.footer
+    type: HTMLElement
+    required: false
+    default: なし（配置しない）
+    location: argument
+    description: 列の、カードの一覧か 0 件の表示の後に配置する要素
+    constraints: 1 つの要素を 2 つ以上の列に指定しない
+    notes: '`DocumentFragment` は、配置すると中身が移って空になり、描き直しで配置し直せないため受け付けない'
   - name: viewSwitch
     type: boolean
     required: false
@@ -597,7 +777,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認してビューを描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`stackMaxWidth` が 1 以上の整数でない'
+    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`boardColumns` か列ごとの指定がオブジェクトでない、列ごとの指定が `count`・`footer` のほかのキーを持つ、`count` が 0 以上の整数でない、`footer` が `HTMLElement` でないかほかの列と同じ要素（列ごとの指定と `count`・`footer` の値が `undefined` の場合は、省いた場合と同じ）、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`stackMaxWidth` が 1 以上の整数でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
   - name: なし（通知ブロック・モジュールを読み込めない）
     condition: ビューの部品のモジュールを読み込めない
@@ -620,7 +800,7 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkViewRenderCard`。`HTMLElementTagNameMap` は `mdmark-view` を、`HTMLElementEventMap` は `mdmark-item-click` を持つ'
+    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkViewRenderCard`・`MdmarkViewBoardColumn`。`HTMLElementTagNameMap` は `mdmark-view` を、`HTMLElementEventMap` は `mdmark-item-click` を持つ'
   - item: カードの中身の差し替え
     constraint: '`renderCard` を持つときは、カードの中身だけを返却した値にする。カードの中のボタン・入力欄・リンクを押しても `mdmark-item-click` を送信しない。`renderCard` が例外を投げたか `Node`・文字列でない値を返却したときは、そのカードを今と同じ中身で描き、元のエラーを `console.error` に出す'
   - item: 選択中の項目
@@ -629,12 +809,24 @@ constraints:
     constraint: '`order` を持つときは、`order` の値の列を配列の順に並べ、項目が 0 件の値も見出し（件数 `0`）を持つ列として出す。`order` に無い値の項目は、その後ろに項目の出現順で列を作る。`order` に同じ値が 2 回あるときは最初の位置に 1 つだけ出す。表形式の行の並びには適用しない'
   - item: 0 件の列の文言
     constraint: 項目が 0 件の列に、`columnEmptyText` のその値の文言を文字のまま出す。キーの無い列は 0 件でも文言を出さない。項目のある列には出さない
+  - item: ボードの列の件数
+    constraint: '`boardColumns` のその列の `count` があれば、列の見出しに、カードの数の代わりに `count` を今と同じ桁区切り（`1,234`）で出す。カードの数と比べず、カードを増減しない。`order` にも `items` にも無い値の指定は使用せず、列を作らない'
+  - item: ボードの列の末尾の要素
+    constraint: |-
+      `boardColumns` のその列の `footer` があれば、列の、カードの一覧か 0 件の表示の後に、指定された要素そのものを配置する。複製せず、描き直しでも同じ要素を配置する。
+
+      - 要素の属性・class・スタイルは変えない。外観と `position` はアプリの CSS が決める
+      - 要素の包含ブロックを列の全体にし、`fill` が `true` の場合に、アプリの CSS の `position: sticky` でボードのスクロールする範囲の下端に留められるようにする
+      - 要素の中で始まった押下・キー操作・ドラッグでは、`mdmark-item-click` を送信せず、ボードのキー操作もドラッグでのスクロールもしない。イベントの伝わり方は変えない
+      - 表形式では表示しない。印刷では、画面でボードを表示している場合に表示する。表示しない場合は、アプリの CSS で隠す
+      - `footer` を持たない列には、差し込む場所を出力しない
+    notes: '印刷ではボードがスクロールしなくなり、`position: sticky` の基準がページの表示領域に変わる。アプリは `@media not print` の中で指定する。描き直しでは、要素をいったんページから取り除いて配置し直すため、要素の中のスクロールの位置と、ページへ戻すと描き直すカスタム要素（`<mdmark-view>` など）の表示の状態は保たない'
   - item: 切り替えと絞り込みを出さない
     constraint: '`viewSwitch` が `false` のときは「ボード・表」の切り替えを出さず、`default` のビューだけを描く。`filterDrawer` が `false` のときは絞り込みのボタンとドロワーを出さず、`filter` の指定で絞り込まない。どちらも代入し直すと描き直し、表示しているビュー・並べ替えを保つ'
   - item: 縦に並べる
     constraint: 要素の幅が `stackMaxWidth` 以下の間は、ボードの列を縦に 1 列に並べ、ボードとページに横のスクロールを出さない。要素の幅が変わるたびに判定し直し、しきい値を超えると横の並びに戻す。表示しているビュー・並べ替え・絞り込み・選択中の項目・フォーカスを保つ。幅は要素自身の幅で判定し、ビューポートの幅は使用しない
   - item: 背景のドラッグ
-    constraint: '`dragScroll` が `true` のとき、ボードの列の背景と列の見出しをポインターで押し、押した位置から `DRAG_THRESHOLD`（4px）を超えて動かすと、動かした分だけボードを横にスクロールし、ドラッグ中は文字を選ばせない。カード・ボタン・入力欄・リンクの上で押したときはスクロールしない。超えて動かしたときは、離してもカードの `mdmark-item-click` を送信しない。マウスと同じくペン・タッチでも動き、縦にスクロールできるページの縦の移動は妨げない'
+    constraint: '`dragScroll` が `true` のとき、ボードの列の背景と列の見出しをポインターで押し、押した位置から `DRAG_THRESHOLD`（4px）を超えて動かすと、動かした分だけボードを横にスクロールし、ドラッグ中は文字を選ばせない。カード・ボタン・入力欄・リンクと、列の末尾の要素の全体の上で押したときはスクロールしない。超えて動かしたときは、離してもカードの `mdmark-item-click` を送信しない。マウスと同じくペン・タッチでも動き、縦にスクロールできるページの縦の移動は妨げない'
   - item: 要素の高さに収める
     constraint: |-
       `fill` が `true` の場合のみ、要素をブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にし、切り替えのボタンを除いた残りの高さをボードか表形式の区画に使用させる。
@@ -656,6 +848,7 @@ constraints:
       | ボードのカード | 候補の項目のうち、最初の項目のカード |
       | `renderCard` が返却した中身のボタン・リンクなど | 最初の候補の項目のカードの中の対応する要素。無ければそのカード |
       | ビューの切り替えのボタン・ボード | 同じ要素 |
+      | `boardColumns` の `footer` の要素か、その中の要素 | フォーカスを持っていた要素そのもの。描き直した後のボードに無いか、フォーカスを受け取れない場合はボード |
       | 表形式の行・見出しのボタン・絞り込みのドロワーの中の要素 | インターフェース定義『表をカスタム要素で描く』の制約「行の代入と描き直しの後のフォーカス」の、行を押せる表を描き直す場合と同じ |
 
       候補の項目は、次の順に並べる。前の表示の順は、ボードの左の列から順に、列の中は上から順とし、列の末尾の項目の次は、右の列の先頭の項目とする。

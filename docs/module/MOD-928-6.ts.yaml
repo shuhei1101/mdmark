@@ -101,7 +101,7 @@ constants:
   - name: SEPARATE_RANGE
     title: 自分で操作を付ける範囲
     container: src/shared/own-scope.interact.ts
-    summary: 外側の `root` に付ける操作の対象から中身を除く範囲のセレクタ。2 つの文を比べる範囲と、言語 markdown のコードブロックの描いた結果と、`SEPARATE_RANGE_ATTRIBUTE` を持つ要素（左右に並べる差分の広い幅・狭い幅の並び）
+    summary: 外側の `root` に付ける操作の対象から中身を除く範囲のセレクタ。2 つの文を比べる範囲と、言語 markdown のコードブロックの描いた結果と、`SEPARATE_RANGE_ATTRIBUTE` を持つ要素（左右に並べる差分の広い幅・狭い幅の並びと、ボードの列の末尾の要素の差し込む場所）
     value: '`.mdmark-compare, .mdmark-code-preview, [${SEPARATE_RANGE_ATTRIBUTE}]`'
     refs:
       - to: IF-472-35
@@ -115,7 +115,7 @@ constants:
   - name: SEPARATE_RANGE_ATTRIBUTE
     title: 自分で操作を付ける範囲を表す属性
     container: src/shared/own-scope.interact.ts
-    summary: 中身へ `attachInteractions` を呼ぶ側が、操作を付ける前に、その `root` にする要素へ付ける属性。`attachDiff` が、左右に並べる差分の並びに付ける
+    summary: 中身を外側の `root` に付ける操作の対象から除外する要素へ、外側の操作を付ける前に付ける属性。`attachDiff` が、中身へ `attachInteractions` を呼ぶ前に、左右に並べる差分の並びに付ける。`fillColumnFooters` が、アプリの要素を入れる前に、ボードの列の末尾の要素の差し込む場所に付ける
     value: '"data-mdmark-separate-range"'
 notes:
   再利用と新規作成の判定: |

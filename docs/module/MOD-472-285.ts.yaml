@@ -157,12 +157,12 @@ functions:
     container: src/tree/tree.syntax.ts
     kind: 関数
     scope: internal
-    summary: コアルール。`code` と `tree` がオンのとき、罫線の行を `PLAIN_TREE_MIN_LINES` 以上持つ言語が `tree` でない `fence` を部品『ファイルツリー』にする
+    summary: コアルール。`code` と `tree` がオンのとき、罫線の行を `PLAIN_TREE_MIN_LINES` 以上持つ、`PLAIN_TREE_LANGUAGES` の言語の `fence` を部品『ファイルツリー』にする
     description: |-
       map の範囲の組み立ての後、コードブロックの飾りの前に配置する（`mdmark_build_plain_file_trees`）。
       残っている `fence` のうち、次の全てに当てはまるものを対象にする。
 
-      - 情報文字列の最初の単語が `PLAIN_TREE_EXCLUDED_LANGUAGES` に無い（`ts:app.ts` は `:` の前の `ts` で照らす）
+      - 情報文字列の言語（`splitInfoString`。`text:a.txt` は `:` の前の `text`）が `isPlainTreeLanguage` を満たす
       - `MAP_SOURCE_META` を持たない
       - `countTreeLines` が `PLAIN_TREE_MIN_LINES` 以上
       - 直前のトークンが `code` のマーカーなら、`readCodeSpec` の `treeWarning` が `true`
@@ -183,6 +183,7 @@ functions:
       - MOD-472-276#functions[splitInfoString]
       - MOD-472-213#functions[pushWarning]
       - MOD-472-269#functions[renderTree]
+      - '#functions[isPlainTreeLanguage]'
     unit_tests:
       - name: test_build_plain_file_trees
         case: 正常
@@ -202,11 +203,43 @@ functions:
         condition: '罫線の行を 3 行持つ言語 `mermaid`・`csv` のコードブロックと、`MAP_SOURCE_META` を持つ `fence`、`<!-- features: {"code": false} -->` の文書の言語 `text` のコードブロック'
         mock: なし
         expected: どれも `fence` のままで、前に警告が無い
+      - name: test_build_plain_file_trees_when_other_language
+        case: 正常
+        summary: ほかの言語のコードブロックは、罫線の行を持ってもファイルツリーにせず、警告も出さない
+        condition: 罫線の行を 3 行持つ言語 `markdown`・`md`・`MD`・`python`・`console` のコードブロック、3 行目が 2 階層深い言語 `markdown` のコードブロック、罫線の行を 3 行持つ言語 `TEXT` のコードブロック
+        mock: なし
+        expected: '`TEXT` のみが `data-tree-language="TEXT"` の `<div class="mdmark-tree"`。ほかは `fence` のままで、前に警告が無い'
     refs:
       - to: IF-472-34
         item: constraints[罫線のフォルダ構成のファイルツリー]
         type: requires
         when: 関数 `buildPlainFileTrees` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
+  - name: isPlainTreeLanguage
+    title: 罫線をファイルツリーにする言語か
+    container: src/tree/tree.syntax.ts
+    kind: 関数
+    scope: public
+    summary: 言語を小文字にして `PLAIN_TREE_LANGUAGES` に含まれるかを返却する
+    args:
+      - name: language
+        type: string
+        required: true
+        description: '`splitInfoString` の言語（言語なしは空の文字）'
+    returns:
+      type: boolean
+      description: 含まれるなら `true`
+    unit_tests:
+      - name: test_is_plain_tree_language
+        case: 正常
+        summary: 言語なしと text・plaintext・txt のみを、大文字と小文字を区別せずに真にする
+        condition: 空の文字・`text`・`plaintext`・`txt`・`TEXT` と、`tree`・`markdown`・`md`・`mdx`・`python`・`console`・`mermaid`・`csv`・`text2`
+        mock: なし
+        expected: 前の 5 つが `true`、後ろの 9 つが `false`
+    refs:
+      - to: IF-472-34
+        item: constraints[罫線のフォルダ構成のファイルツリー]
+        type: requires
+        when: 関数 `isPlainTreeLanguage` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
 lead: '罫線のツリーの読み取りとファイルツリーのマーカーを受け持ち、ファイルツリーの記法を変えるときに参照する。'
 tags:
   - name: topic:ツリー
@@ -229,20 +262,26 @@ constants:
   - name: PLAIN_TREE_MIN_LINES
     title: ファイルツリーにする罫線の行の数
     container: src/tree/tree.syntax.ts
-    summary: '`TREE_LINE_PATTERN` に該当する行がこの数以上ある言語が `tree` でないコードブロックをファイルツリーにする。1 行だけの罫線は説明の中の例としてコードブロックのまま描く'
+    summary: '`TREE_LINE_PATTERN` に該当する行がこの数以上ある、`PLAIN_TREE_LANGUAGES` の言語のコードブロックをファイルツリーにする。1 行だけの罫線は説明の中の例としてコードブロックのまま描く'
     value: '2'
     refs:
       - to: IF-472-34
         item: constraints[罫線のフォルダ構成のファイルツリー]
         type: requires
         when: 定数 `PLAIN_TREE_MIN_LINES` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
-  - name: PLAIN_TREE_EXCLUDED_LANGUAGES
-    title: 罫線をファイルツリーにしない言語
+  - name: PLAIN_TREE_LANGUAGES
+    title: 罫線をファイルツリーにする言語
     container: src/tree/tree.syntax.ts
-    summary: 罫線の行を持ってもファイルツリーにしないコードブロックの言語（情報文字列の最初の単語）。`mermaid`・`csv`。言語 `tree`・図の部品・埋め込んだ HTML・map の範囲のコードブロックは、先のコアルールが `fence` でなくしているか `MAP_SOURCE_META` を付けているため、ここに並べない
-    value: '["mermaid", "csv"]'
+    summary: 罫線の行を `PLAIN_TREE_MIN_LINES` 以上持つ場合にファイルツリーにするコードブロックの言語（小文字）。空の文字は言語なし。ほかの言語は、コードの中の罫線の文字としてコードブロックのまま描く
+    value: '["", "text", "plaintext", "txt"]'
     refs:
       - to: IF-472-34
         item: constraints[罫線のフォルダ構成のファイルツリー]
         type: requires
-        when: 定数 `PLAIN_TREE_EXCLUDED_LANGUAGES` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
+        when: 定数 `PLAIN_TREE_LANGUAGES` を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「罫線のフォルダ構成のファイルツリー」を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `PLAIN_TREE_LANGUAGES` | 言語・ツリー・text・plaintext・languages | `PLAIN_TREE_EXCLUDED_LANGUAGES`（同じファイル）・`SYNTAX_LANGUAGES`（色分けの言語） | 別に新規作成し、`PLAIN_TREE_EXCLUDED_LANGUAGES` を取り除く。除く言語の一覧は、対象の言語の一覧と意味が逆になる。色分けの言語は、`text` を持たず意味が違う |
+    | `isPlainTreeLanguage` | 言語・判定・ツリー・小文字 | `isPlainTree`（`tree.syntax.ts` と `mdmark-style/blocks.ts` の内部の関数） | 別に新規作成し、2 つの `isPlainTree` から呼ぶ。小文字にして比べる処理を 1 か所にまとめる。`isPlainTree` は、トークンと部品のオン・オフも判定するため、統合しない |

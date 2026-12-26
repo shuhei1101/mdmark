@@ -32,7 +32,7 @@ functions:
     side_effects: '`el` の中を書き換え、表の絞り込みのドロワーを開いている間 `document` の受け取りを付ける'
     args:
       - name: params
-        type: '{ el: HTMLElement; opts: MdmarkViewOptions; hooks?: { keys?: string[]; onItemClick?: (key: string) => void; renderCard?: MdmarkViewRenderCard; selected?: string; order?: string[]; columnEmptyText?: Record<string, string>; viewSwitch?: boolean; filterDrawer?: boolean; stacked?: boolean; dragScroll?: boolean } }'
+        type: '{ el: HTMLElement; opts: MdmarkViewOptions; hooks?: { keys?: string[]; onItemClick?: (key: string) => void; renderCard?: MdmarkViewRenderCard; selected?: string; order?: string[]; columnEmptyText?: Record<string, string>; boardColumns?: Record<string, MdmarkViewBoardColumn | undefined>; viewSwitch?: boolean; filterDrawer?: boolean; stacked?: boolean; dragScroll?: boolean } }'
         required: true
         description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
       - name: params.el
@@ -44,16 +44,17 @@ functions:
         required: true
         description: 検めた指定
       - name: params.hooks
-        type: '{ keys?: string[]; onItemClick?: (key: string) => void; renderCard?: MdmarkViewRenderCard; selected?: string; order?: string[]; columnEmptyText?: Record<string, string>; viewSwitch?: boolean; filterDrawer?: boolean; stacked?: boolean; dragScroll?: boolean }'
+        type: '{ keys?: string[]; onItemClick?: (key: string) => void; renderCard?: MdmarkViewRenderCard; selected?: string; order?: string[]; columnEmptyText?: Record<string, string>; boardColumns?: Record<string, MdmarkViewBoardColumn | undefined>; viewSwitch?: boolean; filterDrawer?: boolean; stacked?: boolean; dragScroll?: boolean }'
         required: false
-        description: ビューのカスタム要素だけが指定する。`keys` を `renderView` の `keys` に指定し、項目を押すと `onItemClick` を呼ぶ。`renderCard` があれば `renderView` の `cardSlots` を `true` にして `fillCardSlots` でカードの中身を入れ、`selected` を `renderView` の `selected` に指定する。`order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stacked`・`dragScroll` は `renderView` にそのまま指定する。`mountView` は指定しない
+        description: ビューのカスタム要素だけが指定する。`keys` を `renderView` の `keys` に指定し、項目を押すと `onItemClick` を呼ぶ。`renderCard` があれば `renderView` の `cardSlots` を `true` にして `fillCardSlots` でカードの中身を入れ、`selected` を `renderView` の `selected` に指定する。`order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stacked`・`dragScroll` は `renderView` にそのまま指定する。`boardColumns` は、`footer` を要素の有無の真偽値に替えて `renderView` に指定し、`fillColumnFooters` で要素を入れる。値が `undefined` の列と、`undefined` の `count`・`footer` は、省いた場合と同じく `renderView` に指定しない。`mountView` は指定しない
     returns:
       type: () => void
       description: 操作を削除し、`el` の中を空にする関数
     process: |-
       1. 項目を `columns` の並びの値の配列にする（キーが無ければ空の文字）
       2. `el` の中を空にし、class `mdmark` の `div` を配置して、その中に `renderView`（`mode` は `default`、無ければ `group` があれば `board`、`filters` は `filter` の列の位置と種類、`icons` は `icons`、`sortOrder` は `sortOrder`、`id` はモジュールの通し番号）を入れる
-      3. `attachTables` で表の並べ替えと絞り込みを付け、`attachTablePrint` で印刷の表の幅を決める受け取りを付け、`attachSwitch` で切り替えを付ける。`hooks.keys` があれば `renderView` に `keys` を指定し、ボードの項目と表形式の行の押下・Enter（ボタン・入力欄・リンクを除く）と部品設計のキー操作で `hooks.onItemClick(data-key)` を呼ぶ
+      2a. `hooks.boardColumns` があれば、`fillColumnFooters` で列の末尾の要素を入れる
+      3. `attachTables` で表の並べ替えと絞り込みを付け、`attachTablePrint` で印刷の表の幅を決める受け取りを付け、`attachSwitch` で切り替えを付ける。`hooks.keys` があれば `renderView` に `keys` を指定し、ボードの項目と表形式の行の押下・Enter（ボタン・入力欄・リンクを除く）と部品設計のキー操作で `hooks.onItemClick(data-key)` を呼ぶ。列の末尾の要素の中の操作（`isInColumnFooter`）では呼ばず、項目・行・切り替えのボタンは `viewElements` で探す（アプリが末尾の要素の中に配置した別のビューを対象にしないため）
       3a. `hooks.dragScroll` が `true` ならボードに `attachBoardDragScroll` を付け、ドラッグで動かした直後の `click` では `hooks.onItemClick` を呼ばない
       4. 削除する関数は、全て（`attachBoardDragScroll` を含む）を削除して `el` の中を空にする
     unit_tests:
@@ -111,6 +112,24 @@ functions:
         condition: '`default: "table"` で描いて `beforeprint`・`afterprint` を送信し、削除する関数を呼んだ後に `beforeprint` を送信する'
         mock: なし
         expected: 1 回目の `beforeprint` の後、表が `data-print-width` を持ち、`afterprint` の後は持たない。削除した後は `adoptedStyleSheets` が増えない
+      - name: test_draw_view_when_board_columns
+        case: 正常
+        summary: 列ごとの件数と末尾の要素を出し、要素の中の操作で項目の押下を通知しない
+        condition: '`hooks` に `keys`・`onItemClick`・`dragScroll: true` と、`未着手` に `count: 1234` と `button` を持つ `footer`、`完了` に `count: 0` のみ、`進行中` に `undefined` の `boardColumns` を指定し、`footer` の中の `button` を押し、`button` で矢印キーを押す。続けて削除する関数を呼ぶ'
+        mock: '`onItemClick` を記録する関数'
+        expected: 見出しの件数が `1,234` と `0` で、`進行中` は項目の数。`footer` の要素そのものが `未着手` の列の末尾にあり、`完了`・`進行中` の列に差し込む場所が無い。`onItemClick` は呼ばれず、`button` がフォーカスを持ったまま。削除した後も `footer` の要素の中身が残る
+      - name: test_draw_view_when_view_in_footer
+        case: 正常
+        summary: 末尾の要素の中の別のビューと、外側のビューの操作と表示を分ける
+        condition: '横にはみ出す別のビューを `footer` に配置し、どちらにも `onItemClick` と `dragScroll: true` を指定する。中のビューのカードを押し、Enter を押し、外側のビューの選択と切り替えを変え、中のビューの列の背景を 120px ドラッグする'
+        mock: '`onItemClick` をビューの名前つきで記録する関数'
+        expected: カードの押下と Enter は中のビューの `onItemClick` のみに届く。中のビューの選択中のカードと、切り替えのボタンの `aria-pressed` は変わらない。外側を表形式にすると、外側は表が出てボードが `hidden`、中のビューはボードが出たままで表が `hidden`。中のボードの `scrollLeft` が 120 増える
+      - name: test_draw_view_when_view_in_footer_without_switch
+        case: 正常
+        summary: 末尾の要素の中の別のビューの切り替えを、切り替えの無い外側のビューに適用しない
+        condition: '切り替えを持つ別のビューを描いて `footer` に配置し、外側は `viewSwitch: false` で描く。中の「表」を押す'
+        mock: なし
+        expected: 中のビューは表が出てボードが `hidden`。外側のビューはボードが出たままで、表は `hidden`
     refs:
       - to: IF-472-30
         item: constraints[描くビュー]
@@ -119,6 +138,10 @@ functions:
       - to: CMP-472-25
         type: requires
         when: 関数 `drawView` を変えるときに、部品設計『ビュー』が定める外観と動作を満たすかを確認する。
+    callees:
+      - '#functions[fillColumnFooters]'
+      - MOD-1136-1#functions[isInColumnFooter]
+      - MOD-1136-1#functions[viewElements]
   - name: attachView
     title: マーカーのビューに付ける
     container: src/views/index.ts
@@ -160,7 +183,7 @@ functions:
   - name: attachSwitch
     title: 切り替えを付ける
     container: src/views/index.ts
-    summary: 切り替えのボタンを押すとボードと表形式を出し分け、`aria-pressed` を修正する
+    summary: 切り替えのボタンを押すとボードと表形式を出し分け、`aria-pressed` を修正する。ボード・表形式・切り替えの要素は `viewElements` で探す（列の末尾の要素の中の別のビューを対象にしないため）
     kind: 関数
     scope: internal
     args:
@@ -175,6 +198,8 @@ functions:
       1. `mode` で `.mdmark-view-board` と `.mdmark-view-table` の `hidden` と、ボタンの `aria-pressed` を記載する
       2. `.mdmark-view-switch` の `click` を受け、押したボタンの `data-mode` で手順 1 をする（`disabled` のボタンは押せない）
     unit_tests: []
+    callees:
+      - MOD-1136-1#functions[viewElements]
   - name: fillCardSlots
     title: カードの中身を入れる
     container: src/views/index.ts
@@ -221,7 +246,7 @@ functions:
     container: src/views/index.ts
     kind: 関数
     scope: public
-    summary: 描いたビューのカードの `aria-current` と表形式の行の `aria-selected` を、`key` の項目だけ `true` にし、ほかを取り除く
+    summary: 描いたビューのカードの `aria-current` と表形式の行の `aria-selected` を、`key` の項目だけ `true` にし、ほかを取り除く。列の末尾の要素の中の別のビューは変えない（`viewElements`）
     args:
       - name: params
         type: '{ el: HTMLElement; key: string | undefined }'
@@ -251,6 +276,8 @@ functions:
         item: constraints[選択中の項目]
         type: requires
         when: 関数 `selectViewItem` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「選択中の項目」を守っているかを確認する。
+    callees:
+      - MOD-1136-1#functions[viewElements]
   - name: attachBoardDragScroll
     title: ボードの背景のドラッグで横にスクロールする
     container: src/views/index.ts
@@ -267,7 +294,7 @@ functions:
       description: 受け取りを解除する関数と、直前の押下で `DRAG_THRESHOLD` を超えて動かしたかを返却する関数
     side_effects: '`board` に `pointerdown`・`pointermove`・`pointerup`・`pointercancel` を付け、`scrollLeft` と `data-dragging` を書き換える'
     process: |-
-      1. `pointerdown` が主ボタンで、押した要素がカード（`li`）・`button`・`input`・`a`・`select`・`textarea` の中でなければ、押した `clientX`・`clientY` と `scrollLeft` を記録する
+      1. `pointerdown` が主ボタンで、押した要素がカード（`li`）・`button`・`input`・`a`・`select`・`textarea` の中でなく、`board` の列の末尾の要素の中（`isInColumnFooter`）でもなければ、押した `clientX`・`clientY` と `scrollLeft` を記録する
       2. `pointermove` で押した位置からの横の移動が `DRAG_THRESHOLD`（`zoom.interact.ts`）を超えたら、`setPointerCapture` して `data-dragging` を付け、以降は `scrollLeft` を記録した値から横の移動の分だけ減らした値にして `preventDefault` する（文字を選ばせない）。縦の移動が横より先に超えたときはその押下をドラッグにしない（ページの縦のスクロールを妨げない）
       3. `pointerup`・`pointercancel` で記録と `data-dragging` を除く。超えて動かしたときは `wasDragged` が次の `click` まで `true` を返却する
     unit_tests:
@@ -277,6 +304,12 @@ functions:
         condition: 横にはみ出すボードで、列の背景を 3px と 120px 動かし、カードの上で 120px 動かす。マウスとタッチの `pointerType` で確認する
         mock: なし（ブラウザ）
         expected: 3px は `scrollLeft` が変わらず `wasDragged` が `false`。120px は `scrollLeft` が 120 増え、動かしている間は `data-dragging` を持ち、`wasDragged` が `true`。カードの上では変わらない
+      - name: test_attach_board_drag_scroll_when_column_footer
+        case: 正常
+        summary: 列の末尾の要素の文字と余白から始めた動きはドラッグにしない
+        condition: 横にはみ出すボードで、`div.mdmark-view-column-footer` の中の要素の文字と余白の上を、それぞれ 120px 動かす
+        mock: なし（ブラウザ）
+        expected: '`scrollLeft` が変わらず、`data-dragging` を持たず、`wasDragged` が `false`'
     refs:
       - to: IF-797-1
         item: constraints[背景のドラッグ]
@@ -284,6 +317,7 @@ functions:
         when: 関数 `attachBoardDragScroll` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「背景のドラッグ」を守っているかを確認する。
     callees:
       - MOD-472-177#constants[DRAG_THRESHOLD]
+      - MOD-1136-1#functions[isInColumnFooter]
   - name: setViewStacked
     title: ボードを縦に並べるかを切り替える
     container: src/views/index.ts
@@ -318,6 +352,49 @@ functions:
         item: constraints[縦に並べる]
         type: requires
         when: 関数 `setViewStacked` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「縦に並べる」を守っているかを確認する。
+  - name: fillColumnFooters
+    title: 列の末尾の要素を入れる
+    container: src/views/index.ts
+    kind: 関数
+    scope: internal
+    summary: ボードの `div.mdmark-view-column-footer` ごとに、`boardColumns` のその列の `footer` の要素を入れる
+    args:
+      - name: options
+        type: '{ view: HTMLElement; boardColumns: Record<string, MdmarkViewBoardColumn | undefined> }'
+        required: true
+        description: ビューの要素と、列ごとの指定
+    returns:
+      type: void
+      description: '-'
+    side_effects: '`footer` の要素を、今の親から `div.mdmark-view-column-footer` の中へ移し、`div.mdmark-view-column-footer` に `SEPARATE_RANGE_ATTRIBUTE` を付ける。要素の属性・class・スタイルは変えない'
+    process: |-
+      1. `div.mdmark-view-column-footer` を全て集めてから、1 つずつ `data-column` で `boardColumns` の `footer` を検索する（入れた要素の中の同じ class の要素を対象にしないため、先に集める）
+      2. 差し込む場所に `SEPARATE_RANGE_ATTRIBUTE` を付ける（アプリが末尾の要素の中に配置した表に、ビューの `attachTables` と `attachStickyRows` の操作を付けないため）
+      3. `footer` の要素を、複製せずに `replaceChildren` で入れる
+    unit_tests:
+      - name: test_fill_column_footers
+        case: 正常
+        summary: 列ごとの要素を、複製せずに入れる
+        condition: '`未着手`・`完了` が `footer` を持ち、`進行中` が持たないボード。`未着手` の要素は、中に class `mdmark-view-column-footer` の `div` を持ち、`style` と class を持つ'
+        mock: なし（ブラウザ）
+        expected: 2 つの差し込む場所の子が、指定した要素そのもの（`===`）で、`outerHTML` が入れる前と同じ
+      - name: test_fill_column_footers_when_table_in_footer
+        case: 正常
+        summary: 末尾の要素の中の表に、ビューの表の操作と見出し行の固定を付けない
+        condition: '`footer` の要素が `div.mdmark-table` の表を持ち、入れた後に、ビューの要素へ `attachTables` と `attachStickyRows` を付ける'
+        mock: なし（ブラウザ）
+        expected: '`footer` の要素の `outerHTML` が入れる前と同じ。ビューの表形式の表には、並べ替えのボタンと見出し行の固定が付く'
+    refs:
+      - to: IF-797-1
+        item: constraints[ボードの列の末尾の要素]
+        type: requires
+        when: 関数 `fillColumnFooters` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「ボードの列の末尾の要素」を守っているかを確認する。
+      - to: CMP-472-25
+        item: slots[column_footer]
+        type: requires
+        when: 関数 `fillColumnFooters` を変えるときに、部品設計『ビュー』のスロット `column_footer` が定める外観と動作を満たすかを確認する。
+    callees:
+      - MOD-928-6#constants[SEPARATE_RANGE_ATTRIBUTE]
 lead: 'ビューの部品のモジュールのエントリーポイントを受け持ち、ビューの描き方を変えるときに参照する。'
 tags:
   - name: topic:ビュー
@@ -328,4 +405,6 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `fillCardSlots` | 中身・差し替え・render | `applyCellRenderers`・`renderCellContent`（`mdmark-table.interact.ts`） | 別に新規作成する。似た処理はこの 2 か所で、共通化する 3 か所目ではない。引数（セルと列の値・カードと項目）と失敗したときの既定の中身が違う |
+    | `fillColumnFooters` | 差し込む・入れる・fill・slot・footer | `fillCardSlots`（同じファイル） | 別に新規作成する。指定された要素をそのまま入れるのみで、描き方の関数の呼び出しと、失敗した場合の既定の中身を持たない |
+    | 末尾の要素の中を操作の対象から除外する処理 | 範囲・除外・own・separate | `SEPARATE_RANGE_ATTRIBUTE`・`ownsElement`（`src/shared/own-scope.interact.ts`） | 既存を使用する。中身へ別に操作を付ける範囲と意味が同じで、`attachTables` と `attachStickyRows` の両方が既に判定に使用している |
     | `selectViewItem` | 選択・selected・aria-selected | 階層の表の行の選択（`table-tree.interact.ts`） | 別に新規作成する。階層の表の選択は読者の操作でパスを選ぶ処理で、利用側がキーを指定する選択と意味が違う |

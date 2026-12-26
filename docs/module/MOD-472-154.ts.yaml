@@ -86,6 +86,9 @@ data_models:
       - name: fill
         type: boolean | undefined
         description: '`true` でボードと表形式の表を要素の高さに収め、中でスクロールさせる'
+      - name: boardColumns
+        type: Record<string, MdmarkViewBoardColumn | undefined> | undefined
+        description: 列の値 → 列の見出しの件数と、列の末尾に配置する要素
     refs:
       - to: IF-797-1
         item: request[order]
@@ -118,6 +121,28 @@ data_models:
         item: request[fill]
         type: requires
         when: 型 `ViewElementOptions` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の入力 `fill` と、名前・型・必須の指定が一致するかを確認する。
+  - name: MdmarkViewBoardColumn
+    title: ボードの列の指定
+    container: src/views/spec.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`boardColumns` の値。ボードの列 1 つの指定の組'
+    description: '`dist/index.d.ts` から公開する。列ごとの指定を追加する場合は、この型のプロパティにする'
+    properties:
+      - name: count
+        type: number | undefined
+        description: 列の見出しに出す件数。0 以上の整数
+      - name: footer
+        type: HTMLElement | undefined
+        description: 列の末尾に配置する要素
+    refs:
+      - to: IF-797-1
+        item: request[boardColumns]
+        type: requires
+        when: 型 `MdmarkViewBoardColumn` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の入力 `boardColumns` の列ごとの指定と、名前・型・必須の指定が一致するかを確認する。
+      - to: DATA-797-1
+        type: requires
+        when: 型 `MdmarkViewBoardColumn` を変えるときに、データの設計書『ビューのカスタム要素の指定』の列ごとの指定と、キーの名前・型・制約が一致するかを確認する。
 constants:
   - name: VIEW_ICON_NAMES
     title: 使用できるアイコン
@@ -174,12 +199,12 @@ functions:
   - name: checkViewElementOptions
     title: ビューのカスタム要素だけの指定を確認する
     container: src/views/spec.ts
-    summary: '`order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll`・`fill` を確認し、最初に見つけた誤りの指定の名前と内容を返却する'
+    summary: '`order`・`columnEmptyText`・`boardColumns`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll`・`fill` を確認し、最初に見つけた誤りの指定の名前と内容を返却する'
     kind: 関数
     scope: internal
     args:
       - name: opts
-        type: '{ order: unknown; columnEmptyText: unknown; viewSwitch: unknown; filterDrawer: unknown; stackMaxWidth: unknown; dragScroll: unknown; fill: unknown }'
+        type: '{ order: unknown; columnEmptyText: unknown; boardColumns: unknown; viewSwitch: unknown; filterDrawer: unknown; stackMaxWidth: unknown; dragScroll: unknown; fill: unknown }'
         required: true
         description: 要素に代入された値
     returns:
@@ -189,8 +214,13 @@ functions:
       次の順に確認し、`order[1]` の形式で `name` に入れる。どれも `undefined` は誤りにしない
       1. `order` は文字列の配列
       2. `columnEmptyText` は配列でないオブジェクトで、値が文字列
-      3. `viewSwitch`・`filterDrawer`・`dragScroll`・`fill` は真偽値
-      4. `stackMaxWidth` は 1 以上の整数（`Number.isInteger`）
+      3. `boardColumns` は配列でないオブジェクト。列の値ごとに次を確認し、`boardColumns.未着手.count` の形式で `name` に入れる
+         1. 列ごとの指定は、`undefined` か、配列でないオブジェクト
+         2. キーは `count`・`footer` のみ
+         3. `count` は 0 以上の整数（`Number.isInteger`）
+         4. `footer` は `HTMLElement`（`HTMLElement` の無い環境では、どの値も誤りにする）で、先に確認した列の `footer` と異なる要素
+      4. `viewSwitch`・`filterDrawer`・`dragScroll`・`fill` は真偽値
+      5. `stackMaxWidth` は 1 以上の整数（`Number.isInteger`）
     unit_tests:
       - name: test_check_view_element_options
         case: 正常
@@ -204,6 +234,24 @@ functions:
         condition: '`order` が `["未着手", 1]`、`columnEmptyText` が配列、`viewSwitch` が文字列、`stackMaxWidth` が `0` と `767.5`、`dragScroll` が `1`、`fill` が `"yes"` の 7 通り'
         mock: なし
         expected: '`name` が `order[1]`・`columnEmptyText`・`viewSwitch`・`stackMaxWidth`・`stackMaxWidth`・`dragScroll`・`fill`'
+      - name: test_check_view_element_options_when_board_columns
+        case: 正常
+        summary: 正しい列ごとの指定と、値が undefined の指定は誤りを返却しない
+        condition: '`boardColumns` が、`{}`、`{ 未着手: { count: 0, footer: A }, 完了: { count: 1234, footer: B } }`、`{ 未着手: undefined }`、`{ 未着手: { count: undefined, footer: undefined } }` の 4 通り。`HTMLElement` を代役のクラスに差し替え、`A`・`B` はその別々のインスタンス'
+        mock: '`HTMLElement` を空のクラスに差し替える'
+        expected: どれも `undefined`
+      - name: test_check_view_element_options_when_board_columns_invalid
+        case: 異常
+        summary: 列ごとの指定の誤りの場所を、列の値とキーで返却する
+        condition: '`boardColumns` が、配列、`{ 未着手: 5 }`、`{ 未着手: { count: -1 } }`、`{ 未着手: { count: 1.5 } }`、`{ 未着手: { count: "3" } }`、`{ 未着手: { footer: "文字" } }`、`{ 未着手: { footer: {} } }`、`{ 未着手: { counts: 3 } }`、同じ要素を `未着手` と `完了` の `footer` に指定した値の 9 通り'
+        mock: '`HTMLElement` を空のクラスに差し替える'
+        expected: '`name` が `boardColumns`・`boardColumns.未着手`・`boardColumns.未着手.count`（3 通り）・`boardColumns.未着手.footer`（2 通り）・`boardColumns.未着手.counts`・`boardColumns.完了.footer`'
+      - name: test_check_view_element_options_when_no_html_element
+        case: 異常
+        summary: HTMLElement の無い環境でも、例外を投げずに誤りを返却する
+        condition: '`HTMLElement` の無い Node で、`boardColumns` に `{ 未着手: { footer: {} } }` を指定する'
+        mock: なし
+        expected: 例外を投げず、`name` が `boardColumns.未着手.footer`
     refs:
       - to: IF-797-1
         item: exceptions
@@ -234,3 +282,5 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `ViewElementOptions`・`checkViewElementOptions` | ビュー・指定・確認・check・options | `MdmarkViewOptions`・`checkViewOptions` | 別に新規作成する。`checkViewOptions` は `mountView` の引数の確認で誤りを `TypeError` で投げるが、要素の指定は例外を投げずに通知ブロックにするため誤りを返却する。`mountView` はこの 6 つを受け付けないため `MdmarkViewOptions` に加えない |
+    | `MdmarkViewBoardColumn` | 列・件数・末尾・column・count・footer | `MdmarkTableColumn`（`mdmark-table.logic.ts`）・`columnEmptyText` | 別に新規作成する。`MdmarkTableColumn` は表の列の定義で、ボードの列の値ごとの指定と意味が違う。`columnEmptyText` は値が文字列の公開済みの対応で、ほかの指定を追加できない |
+    | `boardColumns` の確認 | 確認・check・Issue | 同じファイルの `columnEmptyText` の確認・`isRecord`（`src/shared/narrow.logic.ts`） | `checkViewElementOptions` を広げ、オブジェクトの判定は `isRecord` を使用する |

@@ -4907,9 +4907,9 @@
         overflow-wrap: anywhere;
       }
 
-      /* 表のセルと、その中のコード: 列の最小幅を削除し、単語の切れ目で折り返す */
-      :is(th, td),
-      :is(th, td) code {
+      /* 表のセルと、その中のコード: 列の最小幅を削除し、単語の切れ目で折り返す（印刷に必要な幅を測る間の表は、画面と同じ幅で測るため除く。以下の `is-print-measuring` の条件も同じ） */
+      :is(th, td):where(:not(.is-print-measuring *)),
+      :is(th, td):where(:not(.is-print-measuring *)) code {
         min-width: 0;
         white-space: normal;
         overflow-wrap: break-word;
@@ -5093,8 +5093,11 @@
         }
 
         /* 印刷に必要な幅を測っていない表: 長い単語も紙の幅に収めるため、任意の位置で折り返す */
-        &:not([data-print-width]) :is(th, td),
-        &:not([data-print-width]) :is(th, td) :not(pre, pre *) {
+        &:not([data-print-width]):where(:not(.is-print-measuring > *))
+          :is(th, td),
+        &:not([data-print-width]):where(:not(.is-print-measuring > *))
+          :is(th, td)
+          :not(pre, pre *) {
           white-space: normal;
           overflow-wrap: anywhere;
         }
@@ -5196,7 +5199,7 @@
     }
   }
 
-  /* 印刷に必要な幅を測る間の表: 測る時点は画面の媒体のため、上の印刷の表と同じ余白・折り返し・最小の幅を適用し、印刷で出さない操作と、列と 1 対 1 でない行を除く */
+  /* 印刷に必要な幅を測る間の表: 測る時点の媒体（画面か印刷）によらず、上の印刷の表と同じ余白・折り返し・最小の幅を適用し、印刷で出さない操作と、列と 1 対 1 でない行を除く */
   .mdmark .mdmark-table .mdmark-table-scroll.is-print-measuring > table {
     table-layout: auto;
     width: min-content;
@@ -5256,7 +5259,9 @@
   @media print and (max-width: 40rem) {
     .mdmark {
       /* 表の部品: 表の組みをやめて縦に並べる */
-      :is(table, tbody, tfoot, tr, td, tbody th) {
+      :is(table, tbody, tfoot, tr, td, tbody th):where(
+          :not(.is-print-measuring *)
+        ) {
         display: block;
       }
 
@@ -5266,38 +5271,38 @@
       }
 
       /* 結合で隠したセル: 行ごとに値を読めるよう、結合の始まりのセルと同じ値を出す */
-      :is(td, tbody th).is-print-merged {
+      :is(td, tbody th).is-print-merged:where(:not(.is-print-measuring *)) {
         display: block;
       }
 
       /* 見出し行: 各セルの前に列名を出すので隠す */
-      thead {
+      thead:where(:not(.is-print-measuring *)) {
         display: none;
       }
 
       /* 行: 行ごとに区切り線で分ける */
-      tr {
+      tr:where(:not(.is-print-measuring *)) {
         padding-block: 0.4em;
         border-block-end: 1px solid var(--mdmark-color-border);
       }
 
       /* セル: 罫線を削除し、値の統一を列の配置の class より強い指定で左に戻す */
-      td,
-      td[class],
-      tbody th {
+      td:where(:not(.is-print-measuring *)),
+      td[class]:where(:not(.is-print-measuring *)),
+      tbody th:where(:not(.is-print-measuring *)) {
         padding: 0.15em 0;
         border: 0;
         text-align: start;
       }
 
       /* 列の配置の class を持つ行見出し: 値のセルと同じく左に戻す */
-      tbody th[class] {
+      tbody th[class]:where(:not(.is-print-measuring *)) {
         text-align: start;
       }
 
       /* セルの前の列名（data-label は描くときに見出し行から写す） */
-      td::before,
-      tbody th::before {
+      td:where(:not(.is-print-measuring *))::before,
+      tbody th:where(:not(.is-print-measuring *))::before {
         display: block;
         color: var(--mdmark-color-muted);
         content: attr(data-label);
@@ -5317,12 +5322,12 @@
       }
 
       /* 集計の行: 計算の名前と、値のある列だけを 1 行に並べる */
-      .mdmark-table tfoot {
+      .mdmark-table tfoot:where(:not(.is-print-measuring *)) {
         display: block;
       }
 
       /* 集計の行の 1 行: 名前と値を横に並べ、入りきらなければ折り返す */
-      .mdmark-table tfoot tr {
+      .mdmark-table tfoot tr:where(:not(.is-print-measuring *)) {
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
@@ -5330,7 +5335,9 @@
       }
 
       /* 集計の行のセル（ピン止めした列を含む）: 面の色と線を削除する */
-      .mdmark-table tfoot td:is(*, .is-pinned-col) {
+      .mdmark-table
+        tfoot
+        td:is(*, .is-pinned-col):where(:not(.is-print-measuring *)) {
         display: block;
         border: 0;
         background: none;
@@ -5346,7 +5353,7 @@
             .mdmark-total-value,
             .mdmark-total-unreadable
           )
-        ) {
+        ):where(:not(.is-print-measuring *)) {
         display: none;
       }
 
@@ -8151,6 +8158,11 @@
       .mdmark-view-card {
         cursor: pointer;
       }
+
+      /* 列の末尾の要素: ドラッグを始めないため、掴める指の形状にしない */
+      .mdmark-view-column-footer {
+        cursor: auto;
+      }
     }
 
     /* 項目が 0 件の列: 破線で囲み、文言が空でも枠の高さを保つ */
@@ -8164,6 +8176,11 @@
       font-size: 0.875rem;
       text-align: center;
       overflow-wrap: anywhere;
+    }
+
+    /* 列の末尾の要素の差し込む場所: 箱を持たせず、中の要素の位置の基準を列の全体にする（利用側の `position: sticky` で、スクロールする範囲の下端に留められる） */
+    .mdmark-view-column-footer {
+      display: contents;
     }
 
     /* 長い列の名前: 列の幅で折り返す */
@@ -8763,7 +8780,9 @@
 
   @media print {
     /* Markdown の値のコードブロック: 紙の幅で折り返す */
-    span.mdmark-value .mdmark-value-code code {
+    span.mdmark-value:where(:not(.is-print-measuring *))
+      .mdmark-value-code
+      code {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }

@@ -1,0 +1,102 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存のリポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 対象の設計書が既にあり、棚卸しは不要
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めを依頼する Issue ではない
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: '未検証の技術機構に依存しない。position: sticky の成立と、印刷の規則を打ち消した場合の測定値は、計画の判断で計測済み'
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: ユースケースの連鎖は変わらず、変わる動作は単一ユースケースに記載する
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: デザイン方針（docs/design-policy.md）があり、外観の方向を変えない（判定フローチャート『モック要否』の Q4 YES）
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の追加・削除と、画面遷移の変更が無い（判定フローチャート『モック要否』の Q2 NO）
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: 単一ユースケース設計
+    status: done
+    note: ファイルツリーにする言語の決め方を決定する
+    updated_by: planner
+    updated_at: '2026-12-26T17:13:14.720905+00:00'
+  - process: モック作成
+    status: skipped
+    reason: 列の末尾の要素の位置と件数の表示は要件で決定し、要素の外観は利用側が決める。コードブロックと印刷の表は既にある外観になるため、外観を決める余地が無い（判定フローチャート『モック要否』の Q3 NO）
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: データ設計
+    status: done
+    note: データ設計『ビューのカスタム要素の指定』に件数の指定を追加し、『コードブロックの飾り』の `tree_warning` の説明を修正する
+    updated_by: planner
+    updated_at: '2026-12-26T17:23:26.892456+00:00'
+  - process: インターフェース定義設計
+    status: done
+    note: '`boardColumns`、ファイルツリーにする言語、印刷の媒体での測定を記載する'
+    updated_by: planner
+    updated_at: '2026-12-26T17:30:13.461865+00:00'
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: MCP のツール・引数・使用する場面と、説明文の YAML（content/prompts/mcp/mdmark/）を変えない
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM を呼ばない
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM を呼ばない
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: 部品設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T17:38:05.077813+00:00'
+  - process: 画面設計
+    status: done
+    note: 画面設計『文書』『ClaudeCodeの返答と発言』のファイルツリーの表示条件が変わる（判定フローチャート『画面設計要否』の Q2 YES）
+    updated_by: planner
+    updated_at: '2026-12-26T17:38:05.077813+00:00'
+  - process: モジュール構成設計
+    status: done
+    note: 測定中の表から印刷の規則を除外する方法は、`:where(:not(.is-print-measuring *))` の条件に決定した
+    updated_by: planner
+    updated_at: '2026-12-26T17:48:36.856787+00:00'
+  - process: ドキュメント修正
+    status: done
+    note: '`docs/guide/API.mark.md` は、インターフェース定義の変更後に再生成する'
+    updated_by: planner
+    updated_at: '2026-12-26T17:57:33.419496+00:00'
+  - process: 単体テスト作成
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T18:20:12.120848+00:00'
+  - process: 実装
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T18:20:12.120848+00:00'
+  - process: 結合テスト作成
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T19:10:04.301368+00:00'

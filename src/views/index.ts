@@ -1,11 +1,18 @@
+import { SEPARATE_RANGE_ATTRIBUTE } from "../shared/own-scope.interact.ts";
 import { visibleText } from "../shared/text.interact.ts";
 import { DRAG_THRESHOLD } from "../shared/zoom.interact.ts";
 import { attachTableRows } from "../table/mdmark-table.interact.ts";
 import { attachTables } from "../table/table.interact.ts";
 import { attachTablePrint } from "../table/table-print.interact.ts";
 import type { MdmarkViewRenderCard } from "./mdmark-view.element.ts";
-import { isViewSpec, type MdmarkViewOptions, type ViewSpec } from "./spec.ts";
+import {
+  isViewSpec,
+  type MdmarkViewBoardColumn,
+  type MdmarkViewOptions,
+  type ViewSpec,
+} from "./spec.ts";
 import { renderView, renderViewBoard, renderViewSwitch } from "./view.part.ts";
+import { isInColumnFooter, viewElements } from "./view-scope.interact.ts";
 
 /** ビューの部品のモジュール（`dist/view.js`）が export する関数 */
 export type ViewPartModule = {
@@ -37,6 +44,8 @@ export type ViewHooks = {
   order?: string[] | undefined;
   /** ボードの 0 件の列に出す、値ごとの文言 */
   columnEmptyText?: Record<string, string> | undefined;
+  /** ボードの列の値ごとの、見出しの件数と末尾の要素 */
+  boardColumns?: Record<string, MdmarkViewBoardColumn | undefined> | undefined;
   /** `false` のときはボードと表形式の切り替えを出さない */
   viewSwitch?: boolean | undefined;
   /** `false` のときは表形式の絞り込みを出さない */
@@ -66,9 +75,9 @@ const attachSwitch = ({
   /** 最初のビュー */
   mode: "board" | "table";
 }): (() => void) => {
-  const board = view.querySelector<HTMLElement>(".mdmark-view-board");
-  const table = view.querySelector<HTMLElement>(".mdmark-view-table");
-  const bar = view.querySelector<HTMLElement>(".mdmark-view-switch");
+  const [board] = viewElements({ root: view, selector: ".mdmark-view-board" });
+  const [table] = viewElements({ root: view, selector: ".mdmark-view-table" });
+  const [bar] = viewElements({ root: view, selector: ".mdmark-view-switch" });
   /** 今のビューを出し、もう片方を隠す */
   const show = (mode: string): void => {
     if (board) {
@@ -77,9 +86,10 @@ const attachSwitch = ({
     if (table) {
       table.hidden = mode !== "table";
     }
-    for (const button of view.querySelectorAll<HTMLButtonElement>(
-      ".mdmark-view-switch-item",
-    )) {
+    for (const button of viewElements({
+      root: view,
+      selector: ".mdmark-view-switch-item",
+    })) {
       button.setAttribute(
         "aria-pressed",
         String(button.dataset["mode"] === mode),
@@ -101,7 +111,7 @@ const attachSwitch = ({
 
 /** ボードの押せる項目を、列ごとの並びで返却する */
 const boardColumns = (view: HTMLElement): HTMLElement[][] => {
-  return [...view.querySelectorAll<HTMLElement>(".mdmark-view-cards")].map(
+  return viewElements({ root: view, selector: ".mdmark-view-cards" }).map(
     (list) => [
       ...list.querySelectorAll<HTMLElement>(".mdmark-view-card[data-key]"),
     ],
@@ -141,10 +151,13 @@ const attachBoardItems = ({
   if (!board) {
     return noop;
   }
-  const cardOf = (event: Event): HTMLElement | null =>
-    (event.target as Element).closest<HTMLElement>(
-      ".mdmark-view-card[data-key]",
-    );
+  /** 操作したカード（列の末尾の要素の中のカードは、このビューのものではない） */
+  const cardOf = (event: Event): HTMLElement | null => {
+    const target = event.target as Element;
+    return isInColumnFooter({ root: board, element: target })
+      ? null
+      : target.closest<HTMLElement>(".mdmark-view-card[data-key]");
+  };
   const onClick = (event: MouseEvent): void => {
     const card = cardOf(event);
     if (
@@ -193,9 +206,10 @@ const attachTableItems = ({
   view: HTMLElement;
   onItemClick: (key: string) => void;
 }): (() => void) => {
-  const wrapper = view.querySelector<HTMLElement>(
-    ".mdmark-view-table .mdmark-table",
-  );
+  const [wrapper] = viewElements({
+    root: view,
+    selector: ".mdmark-view-table .mdmark-table",
+  });
   if (!wrapper) {
     return noop;
   }
@@ -210,6 +224,23 @@ const attachTableItems = ({
     },
   });
 };
+
+/** 列ごとの指定を、`renderView` が受け取る、件数と末尾の要素の有無にする（値が `undefined` の列は除く） */
+const boardColumnProps = (
+  boardColumns: Record<string, MdmarkViewBoardColumn | undefined> = {},
+): NonNullable<Parameters<typeof renderView>[0]["boardColumns"]> =>
+  Object.fromEntries(
+    Object.entries(boardColumns).flatMap(([value, column]) =>
+      column === undefined
+        ? []
+        : [
+            [
+              value,
+              { count: column.count, footer: column.footer !== undefined },
+            ],
+          ],
+    ),
+  );
 
 /** ビューの HTML を入れた class `mdmark` の要素。操作が自分で追加する絞り込みのドロワーと一致なしの行は取り除く */
 const viewRoot = ({
@@ -243,6 +274,7 @@ const viewRoot = ({
     selected: hooks.selected,
     order: hooks.order,
     columnEmptyText: hooks.columnEmptyText,
+    boardColumns: boardColumnProps(hooks.boardColumns),
     viewSwitch: hooks.viewSwitch,
     filterDrawer: hooks.filterDrawer,
     stacked: hooks.stacked,
@@ -299,7 +331,12 @@ export const attachBoardDragScroll = (
   };
   const onDown = (event: PointerEvent): void => {
     dragged = false;
-    if (event.button !== 0 || (event.target as Element).closest(DRAG_IGNORE)) {
+    const target = event.target as Element;
+    if (
+      event.button !== 0 ||
+      target.closest(DRAG_IGNORE) ||
+      isInColumnFooter({ root: board, element: target })
+    ) {
       start = undefined;
       return;
     }
@@ -399,6 +436,24 @@ const attachBoard = ({
   };
 };
 
+/** カードと列の末尾の差し込む場所に、利用側の中身を入れる */
+const fillSlots = ({
+  view,
+  opts: { columns, items, group },
+  hooks: { keys, renderCard, boardColumns },
+}: {
+  view: HTMLElement;
+  opts: MdmarkViewOptions;
+  hooks: ViewHooks;
+}): void => {
+  if (renderCard && keys) {
+    fillCardSlots({ view, columns, items, keys, group, renderCard });
+  }
+  if (boardColumns) {
+    fillColumnFooters({ view, boardColumns });
+  }
+};
+
 /** `mountView` の指定から、`el` の中に class `mdmark` の要素を配置してビューを描き、表の操作と切り替えを付ける。`hooks.keys` があれば項目を押せるようにする */
 export const drawView = ({
   el,
@@ -409,20 +464,12 @@ export const drawView = ({
   opts: MdmarkViewOptions;
   hooks?: ViewHooks;
 }): (() => void) => {
-  const { columns, group } = opts;
-  const mode = opts.default ?? (group === undefined ? "table" : "board");
+  const mode = opts.default ?? (opts.group === undefined ? "table" : "board");
   const root = viewRoot({ opts, hooks, mode });
   el.replaceChildren(root);
   const view = root.querySelector<HTMLElement>(".mdmark-view");
-  if (view && hooks.renderCard && hooks.keys) {
-    fillCardSlots({
-      view,
-      columns,
-      items: opts.items,
-      keys: hooks.keys,
-      group,
-      renderCard: hooks.renderCard,
-    });
+  if (view) {
+    fillSlots({ view, opts, hooks });
   }
   const detachTables = attachTables({ root });
   const detachTablePrint = attachTablePrint(root);
@@ -503,6 +550,26 @@ export const fillCardSlots = ({
   }
 };
 
+/** ボードの列の末尾の差し込む場所ごとに、その列の `footer` の要素を、複製せずに入れる。中の表などに、ビューの操作を付けない */
+export const fillColumnFooters = ({
+  view,
+  boardColumns,
+}: {
+  view: HTMLElement;
+  boardColumns: Record<string, MdmarkViewBoardColumn | undefined>;
+}): void => {
+  // 入れた要素の中の同じ class の要素を対象にしないよう、入れる前に全ての場所を集める
+  for (const slot of [
+    ...view.querySelectorAll<HTMLElement>(".mdmark-view-column-footer"),
+  ]) {
+    const footer = boardColumns[slot.dataset["column"] ?? ""]?.footer;
+    if (footer) {
+      slot.setAttribute(SEPARATE_RANGE_ATTRIBUTE, "");
+      slot.replaceChildren(footer);
+    }
+  }
+};
+
 /** 描いたビューのカードの `aria-current` と表形式の行の `aria-selected` を、`key` の項目だけ `true` にする（描き直さない） */
 export const selectViewItem = ({
   el,
@@ -516,7 +583,7 @@ export const selectViewItem = ({
     [".mdmark-view-table tr[data-key]", "aria-selected"],
   ];
   for (const [selector, attribute] of targets) {
-    for (const item of el.querySelectorAll<HTMLElement>(selector)) {
+    for (const item of viewElements({ root: el, selector })) {
       if (key !== undefined && item.dataset["key"] === key) {
         item.setAttribute(attribute, "true");
       } else {

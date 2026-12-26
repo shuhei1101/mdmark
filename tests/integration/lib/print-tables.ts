@@ -1,5 +1,5 @@
 import { expect, vi } from "vitest";
-import { cdp, page } from "vitest/browser";
+import { commands, page } from "vitest/browser";
 import { defined } from "../../../src/shared/narrow.logic.ts";
 
 /** 1px の誤差 */
@@ -85,13 +85,13 @@ export const manyColumnsMarkdown = ({
 
 /** 画面の幅を紙の幅に、媒体を印刷にする */
 export const showPaper = async (width: number): Promise<void> => {
-  await cdp().send("Emulation.setEmulatedMedia", { media: "print" });
+  await commands.emulateMedia("print");
   await page.viewport(width, 800);
 };
 
 /** 画面の幅を `width` に、媒体を画面に戻す */
 export const showScreen = async (width: number): Promise<void> => {
-  await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
+  await commands.emulateMedia(null);
   await page.viewport(width, 800);
 };
 
@@ -102,7 +102,7 @@ export const withPrintPage = async (run: () => Promise<void>) => {
   try {
     await run();
   } finally {
-    await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
+    await commands.emulateMedia(null);
     await page.viewport(original.width, original.height);
   }
 };
@@ -199,5 +199,44 @@ export const rowInnerWidth = (row: Element): number => {
     row.clientWidth -
     Number.parseFloat(style.paddingLeft) -
     Number.parseFloat(style.paddingRight)
+  );
+};
+
+/** 列名が `列一の名前` から、値が 7 文字の日本語と数字の、連番の列（`columns` は 9 以下） */
+const SHORT_VALUE_COLUMNS = [
+  "一",
+  "二",
+  "三",
+  "四",
+  "五",
+  "六",
+  "七",
+  "八",
+  "九",
+].map((number) => `列${number}の名前`);
+
+/** 必要な幅の異なる表の列名と 3 行の値 */
+export const shortValueTable = (
+  columns: number,
+): Pick<TableSource, "columns" | "rows"> => ({
+  columns: SHORT_VALUE_COLUMNS.slice(0, columns),
+  rows: Array.from({ length: 3 }, (...[, row]) =>
+    Array.from(
+      { length: columns },
+      (...[, column]) => `値の文字列${String(row + 1)}${String(column + 1)}`,
+    ),
+  ),
+});
+
+/** 表の右端が、包む要素の右端以下（差が 1px 以内）であることを確認する */
+export const expectRightInside = ({
+  table,
+  area,
+}: {
+  table: HTMLTableElement;
+  area: Element | null;
+}): void => {
+  expect(table.getBoundingClientRect().right).toBeLessThanOrEqual(
+    defined(area ?? undefined).getBoundingClientRect().right + TOLERANCE_PX,
   );
 };

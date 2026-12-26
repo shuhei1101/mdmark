@@ -242,6 +242,8 @@ items:
   summary: ライブラリ本体 / ビューとコメント / mdmark-view.element.ts
 - page: MOD-1111-4.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / mdmark-view-focus.interact.ts
+- page: MOD-1136-1.ts.yaml
+  summary: ライブラリ本体 / ビューとコメント / view-scope.interact.ts
 - page: MOD-797-2.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / mdmark-comments.element.ts
 - page: MOD-1111-5.ts.yaml

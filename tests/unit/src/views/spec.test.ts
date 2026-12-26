@@ -91,6 +91,7 @@ test("test_check_view_options_when_invalid", async () => {
 const NO_ELEMENT_OPTIONS = {
   order: undefined,
   columnEmptyText: undefined,
+  boardColumns: undefined,
   viewSwitch: undefined,
   filterDrawer: undefined,
   stackMaxWidth: undefined,
@@ -143,4 +144,87 @@ test("test_check_view_element_options_when_invalid", async () => {
     const issue = checkViewElementOptions({ ...NO_ELEMENT_OPTIONS, ...opts });
     expect(issue?.name).toBe(name);
   }
+});
+
+// 正しい列ごとの指定と、値が undefined の指定は誤りを返却しない（正常系）
+test("test_check_view_element_options_when_board_columns", async () => {
+  // 準備
+  const { checkViewElementOptions } = await loadSpec();
+  const cases = [
+    {},
+    {
+      未着手: { count: 0, footer: new HTMLElement() },
+      完了: { count: 1234, footer: new HTMLElement() },
+    },
+    { 未着手: undefined },
+    { 未着手: { count: undefined, footer: undefined } },
+  ];
+  // 実行・検証
+  for (const boardColumns of cases) {
+    expect(
+      checkViewElementOptions({ ...NO_ELEMENT_OPTIONS, boardColumns }),
+    ).toBeUndefined();
+  }
+});
+
+// 列ごとの指定の誤りの場所を、列の値とキーで返却する（異常系）
+test("test_check_view_element_options_when_board_columns_invalid", async () => {
+  // 準備
+  const { checkViewElementOptions } = await loadSpec();
+  const shared = new HTMLElement();
+  const cases: Array<{ boardColumns: unknown; name: string }> = [
+    { boardColumns: [{ count: 1 }], name: "boardColumns" },
+    { boardColumns: { 未着手: 5 }, name: "boardColumns.未着手" },
+    {
+      boardColumns: { 未着手: { count: -1 } },
+      name: "boardColumns.未着手.count",
+    },
+    {
+      boardColumns: { 未着手: { count: 1.5 } },
+      name: "boardColumns.未着手.count",
+    },
+    {
+      boardColumns: { 未着手: { count: "3" } },
+      name: "boardColumns.未着手.count",
+    },
+    {
+      boardColumns: { 未着手: { footer: "文字" } },
+      name: "boardColumns.未着手.footer",
+    },
+    {
+      boardColumns: { 未着手: { footer: {} } },
+      name: "boardColumns.未着手.footer",
+    },
+    {
+      boardColumns: { 未着手: { counts: 3 } },
+      name: "boardColumns.未着手.counts",
+    },
+    {
+      boardColumns: { 未着手: { footer: shared }, 完了: { footer: shared } },
+      name: "boardColumns.完了.footer",
+    },
+  ];
+  // 実行・検証
+  for (const { boardColumns, name } of cases) {
+    const issue = checkViewElementOptions({
+      ...NO_ELEMENT_OPTIONS,
+      boardColumns,
+    });
+    expect(issue?.name).toBe(name);
+  }
+});
+
+// HTMLElement の無い環境でも、例外を投げずに誤りを返却する（異常系）
+test("test_check_view_element_options_when_no_html_element", async () => {
+  // 準備
+  vi.unstubAllGlobals();
+  const { checkViewElementOptions } = await loadSpec();
+  // 実行
+  const issue = checkViewElementOptions({
+    ...NO_ELEMENT_OPTIONS,
+    boardColumns: { 未着手: { footer: {} } },
+  });
+  // 検証
+  expect(typeof HTMLElement).toBe("undefined");
+  expect(issue?.name).toBe("boardColumns.未着手.footer");
 });

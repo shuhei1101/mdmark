@@ -133,6 +133,37 @@ scenarios:
       - 画像を 1 回押すと、開いているダイアログが 1 つで、`chart.png` が表示されている
       - どちらのダイアログも、Esc を 1 回押すと閉じて、開いているダイアログが無くなり、フォーカスが押したボタンか画像へ戻る
     test: test_normal_when_media_in_preview
+  - name: 正常シナリオ（ファイルツリーの見本を記載したコードブロック）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: ファイルツリーの見本を記載した Markdown
+        description: 見出し・箇条書き・言語 `tree` のコードブロック（罫線の行が 2 行以上）を記載した、言語 `markdown`・`md`・`MD` のコードブロックを 1 つずつと、中の罫線に上の行より 2 段以上深い行を持つ言語 `markdown` のコードブロック 1 つを配置した文書
+        notes: 外側のコードブロックは 4 つのバッククォートで囲む
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant D as 描いた文書
+        U->>D: 文書を開く
+        D-->>U: 見出しと箇条書きを Markdown で、中の tree のコードブロックをファイルツリーで描いた結果を出す
+        U->>D: Raw のボタンを押す
+        D-->>U: 元の Markdown を出す
+        U->>D: コピーボタンを押す
+        D-->>U: 元の Markdown をコピーする
+      ```
+
+      <!-- /map -->
+    expected:
+      - 言語 `markdown`・`md`・`MD` のコードブロックが、見出し・箇条書きを描いた結果の表示で、中の言語 `tree` のコードブロックのみがファイルツリーになっている
+      - 見出しと箇条書きの文字が、ファイルツリーの項目に入っていない
+      - Raw のボタンを押すと、罫線とバッククォートの行を含む元の Markdown が出る。コピーボタンは、記載した Markdown をコピーする
+      - 中の罫線を読み込めないコードブロックも、Raw のボタンを持ち、見出しを描いた結果の表示になる。記載の警告は、描いた結果の中の `tree` のコードブロックの上にのみ出て、外側のコードブロックの上には出ない
+    test: test_normal_when_tree_in_preview
 tags:
   - name: topic:コードブロック
     main: true
@@ -141,3 +172,4 @@ tags:
   - name: action:描画
   - name: topic:動画
   - name: topic:画像
+  - name: topic:ファイルツリー

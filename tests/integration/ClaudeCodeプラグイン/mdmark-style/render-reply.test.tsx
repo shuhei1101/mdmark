@@ -452,6 +452,29 @@ test("test_normal_when_document_parts", async (...[$, on]) => {
   expect(textProps({ tree: plainTree, text: "ソース" }).dimColor).toBe(true);
   expect(allTexts(plainTree).join("\n")).not.toContain("# ソース");
   await plain.unmount();
+  // 実行: ファイルツリーの見本を記載した言語 markdown のコードブロック
+  const sample = [
+    "# 構成",
+    "",
+    "```tree",
+    "mdmark/",
+    "├── src/ # ソース",
+    "└── README.md # 説明",
+    "```",
+  ];
+  const nested = await mountReply({
+    $,
+    options: { text: ["````markdown", ...sample, "````"].join("\n") },
+  });
+  // 検証: 言語 markdown のコードのまま、記載した文字で描く
+  const lines = await nested.findAll({ type: "Code" });
+  expect(lines.map((node) => node.props.source).join("\n")).toBe(
+    sample.join("\n"),
+  );
+  expect(new Set(lines.map((node) => node.props.language))).toEqual(
+    new Set(["markdown"]),
+  );
+  await nested.unmount();
 });
 
 // 行の詳細の Button を押す（正常系）

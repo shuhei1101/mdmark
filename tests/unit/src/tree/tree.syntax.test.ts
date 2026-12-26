@@ -341,3 +341,50 @@ test("test_build_plain_file_trees_when_excluded", () => {
     expect(html).not.toContain("罫線のフォルダ構成");
   }
 });
+
+// 言語なしと text・plaintext・txt のみを、大文字と小文字を区別せずに真にする（正常系）
+test("test_is_plain_tree_language", async () => {
+  // 準備
+  const { isPlainTreeLanguage } = await loadTree();
+  const plain = ["", "text", "plaintext", "txt", "TEXT"];
+  const others = [
+    "tree",
+    "markdown",
+    "md",
+    "mdx",
+    "python",
+    "console",
+    "mermaid",
+    "csv",
+    "text2",
+  ];
+  // 実行・検証
+  expect(plain.filter((language) => isPlainTreeLanguage(language))).toEqual(
+    plain,
+  );
+  expect(others.filter((language) => isPlainTreeLanguage(language))).toEqual(
+    [],
+  );
+});
+
+// ほかの言語のコードブロックは、罫線の行を持ってもファイルツリーにせず、警告も出さない（正常系）
+test("test_build_plain_file_trees_when_other_language", () => {
+  // 準備
+  const others = ["markdown", "md", "MD", "python", "console"];
+  const markdown = [
+    ...others.flatMap((language) => fence({ language, lines: PLAIN_TREE })),
+    ...fence({ language: "markdown", lines: PLAIN_TOO_DEEP }),
+    ...fence({ language: "TEXT", lines: PLAIN_TREE }),
+  ].join("\n");
+  // 実行
+  const { html } = renderDoc({ markdown });
+  // 検証
+  expect(
+    matches({ text: html, pattern: /<div class="mdmark-tree"/g }),
+  ).toHaveLength(1);
+  expect(html).toContain('data-tree-language="TEXT"');
+  expect(matches({ text: html, pattern: /<pre/g })).toHaveLength(
+    others.length + 1,
+  );
+  expect(html).not.toContain("mdmark-syntax-warning");
+});

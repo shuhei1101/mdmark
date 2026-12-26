@@ -135,6 +135,7 @@ import {
   expectBodyCellsFit,
   expectFits,
   expectNear,
+  expectRightInside,
   expectStacked,
   isLaidOut,
   LONG_TEXT_MARKDOWN,
@@ -143,6 +144,7 @@ import {
   lineCountOf,
   manyColumnsMarkdown,
   rowInnerWidth,
+  shortValueTable,
   showPaper,
   showScreen,
   tableMarkdown,
@@ -47017,4 +47019,218 @@ test("test_normal_when_map_terms_markdown", async () => {
     "- 手順を選ぶ",
   );
   expect(plain.querySelector('[role="list"]')).toBeNull();
+});
+
+/** ファイルツリーの見本を持つ Markdown。`lines` は、言語 tree のコードブロックの罫線の行 */
+const treeSampleSource = (lines: string[]): string =>
+  ["## 構成の見本", "", "- 一覧の項目", "", "```tree", ...lines, "```"].join(
+    "\n",
+  );
+
+// ファイルツリーの見本を記載した言語 markdown のコードブロックを、描いた結果で出し、Raw のボタンとコピーで元の Markdown を返却する（正常系（ファイルツリーの見本を記載した言語 markdown のコードブロックを描いた結果で出す））
+test("test_normal_when_tree_in_markdown_code_previewed_across_browsers", async () => {
+  // 準備
+  const writeText = vi.fn<(text: string) => Promise<void>>(() =>
+    Promise.resolve(),
+  );
+  stubClipboard(writeText);
+  const source = treeSampleSource(["demo/", "├── src/", "└── README.md"]);
+  const skippedSource = treeSampleSource(["demo/", "│   │   └── index.ts"]);
+  const el = createElement();
+  // 実行
+  await mountTracked({
+    el,
+    opts: {
+      markdown: [
+        ["markdown", source],
+        ["md", source],
+        ["MD", source],
+        ["markdown", skippedSource],
+      ]
+        .map(
+          ([language = "", text = ""]) =>
+            `\`\`\`\`${language}\n${text}\n\`\`\`\`\n`,
+        )
+        .join("\n"),
+    },
+  });
+  const blocks = itemsOf({
+    list: [...el.querySelectorAll(".mdmark-code")].filter(
+      (block) => !block.parentElement?.closest(".mdmark-code-preview"),
+    ),
+    count: 4,
+  });
+  // 検証: 描いた結果の中に、見出し・箇条書き・ファイルツリーが 1 つずつある
+  for (const block of blocks.slice(0, 3)) {
+    const { preview, pre, raw, copy } = previewParts(block);
+    expect(isShown(preview)).toBe(true);
+    expect(
+      [...preview.querySelectorAll("h2")].map((heading) => heading.textContent),
+    ).toEqual([expect.stringContaining("構成の見本")]);
+    expect(
+      [...preview.querySelectorAll("li")]
+        .filter((item) => !item.closest(".mdmark-tree"))
+        .map((item) => item.textContent.trim()),
+    ).toEqual(["一覧の項目"]);
+    const trees = [...preview.querySelectorAll(".mdmark-tree")];
+    expect(trees).toHaveLength(1);
+    expect(
+      [...defined(trees[0]).querySelectorAll(".mdmark-tree-name")].map(
+        (name) => name.textContent,
+      ),
+    ).toEqual(["demo/", "src/", "README.md"]);
+    // 実行・検証: 描いた結果と元の Markdown のどちらの表示でも、記載した Markdown をコピーする
+    for (const shown of [preview, pre]) {
+      writeText.mockClear();
+      expect(shown.hidden).toBe(false);
+      copy.click();
+      await vi.waitFor(() => {
+        expect(writeText).toHaveBeenCalledTimes(1);
+      });
+      expect(writeText).toHaveBeenCalledWith(source);
+      raw.click();
+    }
+    // 実行・検証: Raw のボタンで、記号を含む元の Markdown が見える
+    raw.click();
+    expect(isShown(pre)).toBe(true);
+    for (const line of source.split("\n")) {
+      expect(pre.textContent).toContain(line);
+    }
+  }
+  expect(
+    [...el.querySelectorAll(".mdmark-tree")].filter(
+      (tree) => !tree.closest(".mdmark-code-preview"),
+    ),
+  ).toEqual([]);
+  // 検証: 罫線を読み込めない見本も描いた結果になり、警告は描いた結果の中のみに出る
+  const skipped = previewParts(blocks[3]);
+  expect(skipped.preview.querySelector("h2")?.textContent).toContain(
+    "構成の見本",
+  );
+  const warnings = [...el.querySelectorAll(".mdmark-syntax-warning")];
+  expect(warnings).toHaveLength(1);
+  expect(skipped.preview.contains(defined(warnings[0]))).toBe(true);
+});
+
+/** 囲まない表と、表形式で描くビューを含む、幅の異なる 5 つの表の Markdown */
+const mediaSwitchedMarkdown = (): string => {
+  const narrow = shortValueTable(4);
+  const wide = shortValueTable(9);
+  const folded = (title: string): string =>
+    tableMarkdown({
+      mark: JSON.stringify({ kind: "data", collapse: { open: true, title } }),
+      ...narrow,
+    });
+  /** 表のマーカーの範囲を外した、表のみの Markdown */
+  const plain = (source: typeof narrow): string =>
+    tableMarkdown({ mark: DATA_MARK, ...source })
+      .split("\n")
+      .filter((line) => !line.startsWith("<!--"))
+      .join("\n");
+  return [
+    folded("表"),
+    folded("表より長い見出しの文".repeat(8)),
+    plain(narrow),
+    "表の間の段落",
+    plain(wide),
+    '<!-- view: {"board": {"group": {"column": "列一の名前"}}, "initial": "table"} -->',
+    plain(wide),
+    "<!-- /view -->",
+    "",
+  ].join("\n");
+};
+
+// beforeprint が印刷の媒体で発生しても、画面の媒体で発生したときと同じ幅と並びで表を印刷する（正常系（印刷の媒体に切り替えた後に表を印刷する））
+test("test_normal_when_table_printed_after_media_switched_across_browsers", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    await mountTracked({ el, opts: { markdown: mediaSwitchedMarkdown() } });
+    const tables = await waitForColumnWidths(el);
+    expect(tables).toHaveLength(5);
+    const [first, second, third, ...wideTables] = tables;
+    const narrowTables = [first, second, third].map(defined);
+    const headWidths = tables.map(printedHeadWidths);
+    const orders = [
+      async () => {
+        sendPrintEvent("beforeprint");
+        await showPaper(718);
+      },
+      async () => {
+        await showPaper(718);
+        sendPrintEvent("beforeprint");
+      },
+      async () => {
+        await showPaper(390);
+        sendPrintEvent("beforeprint");
+        await page.viewport(718, 800);
+      },
+    ];
+    const measured: Array<{
+      printWidths: Array<string | undefined>;
+      widths: number[];
+    }> = [];
+    for (const print of orders) {
+      // 実行
+      await print();
+      // 検証: 表が、包む要素と折りたたむ表の外側の枠の右端に収まる
+      const folds = tables.flatMap((table) => {
+        const fold = table.closest(".mdmark-fold");
+        return fold ? [{ table, area: fold }] : [];
+      });
+      expect(folds).toHaveLength(2);
+      await vi.waitFor(() => {
+        for (const pair of [
+          ...tables.map((table) => ({ table, area: table.parentElement })),
+          ...folds,
+        ]) {
+          expect(isLaidOut(pair.table)).toBe(true);
+          expectRightInside(pair);
+        }
+      });
+      // 検証: 4 列の表は表の組みのまま折り返さず、9 列の表は「列名: 値」の段に並ぶ
+      for (const table of narrowTables) {
+        expect(getComputedStyle(table).display).toBe("table");
+        for (const cell of table.querySelectorAll("th, td")) {
+          expect(textLineCount(cell), cell.textContent).toBe(1);
+        }
+      }
+      for (const table of wideTables) {
+        expectStacked(table);
+      }
+      measured.push({
+        printWidths: tables.map((table) => table.dataset["printWidth"]),
+        widths: [...tables, ...folds.map(({ area }) => area)].map(
+          (element) => element.getBoundingClientRect().width,
+        ),
+      });
+      // 実行・検証: 印刷の後に、列の幅を戻す
+      await showScreen(1280);
+      sendPrintEvent("afterprint");
+      await vi.waitFor(() => {
+        expect(tables.map(printedHeadWidths)).toEqual(headWidths);
+      });
+      expect(el.querySelector(".is-print-measuring")).toBeNull();
+    }
+    // 検証: 3 通りの順で、必要な幅と表の幅が等しい
+    const [base, ...others] = itemsOf({ list: measured, count: 3 });
+    for (const printWidth of base.printWidths) {
+      expect(printWidth).toBeDefined();
+    }
+    for (const { printWidths, widths } of others) {
+      expect(printWidths).toEqual(base.printWidths);
+      for (const [index, width] of widths.entries()) {
+        expectNear({ actual: width, expected: defined(base.widths[index]) });
+      }
+    }
+    // 実行・検証: beforeprint を送信しないときは、セルの文字を任意の位置で折り返して収める
+    await showPaper(718);
+    for (const table of tables) {
+      expect(table.hasAttribute("data-print-width")).toBe(false);
+      expectRightInside({ table, area: table.parentElement });
+      for (const cell of table.querySelectorAll("th, td")) {
+        expect(getComputedStyle(cell).overflowWrap).toBe("anywhere");
+      }
+    }
+  });
 });

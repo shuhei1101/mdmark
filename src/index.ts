@@ -157,6 +157,7 @@ export type {
   MdmarkViewItemClickDetail,
   MdmarkViewRenderCard,
 } from "./views/mdmark-view.element.ts";
+export type { MdmarkViewBoardColumn } from "./views/spec.ts";
 
 declare global {
   interface HTMLElementTagNameMap {

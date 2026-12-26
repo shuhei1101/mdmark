@@ -1138,6 +1138,17 @@ const isViewArgs = objectOf({
     selected: orUndefined(isString),
     order: orUndefined(arrayOf(isString)),
     columnEmptyText: orUndefined(recordOf(isString)),
+    boardColumns: orUndefined(
+      recordOf(
+        objectOf({
+          required: {},
+          optional: {
+            count: orUndefined(isNumber),
+            footer: orUndefined(isBoolean),
+          },
+        }),
+      ),
+    ),
     viewSwitch: orUndefined(isBoolean),
     filterDrawer: orUndefined(isBoolean),
     stacked: orUndefined(isBoolean),
@@ -3229,6 +3240,36 @@ const fillStoryCards = ({
   );
 };
 
+/** ビューの列の末尾の要素のストーリーの、アプリの見本の要素の外観 */
+const STORY_COLUMN_FOOTER_STYLE =
+  "<style>.story-pager { display: flex; gap: 4px; align-items: center; justify-content: space-between; box-sizing: border-box; min-height: 40px; background: var(--mdmark-color-bg-opaque); font-size: 12px; } .story-pager button { min-height: 32px; padding: 0 8px; border: 1px solid var(--mdmark-color-border); border-radius: 4px; background: transparent; color: var(--mdmark-color-text); font: inherit; }</style>";
+
+/** 高さに収めたボードのストーリーで、見本の要素をボードの下端に留めるアプリの CSS */
+const STORY_COLUMN_FOOTER_STICKY_STYLE =
+  "<style>@media not print { .story-pager { position: sticky; bottom: 0; } }</style>";
+
+/** ビューの列の末尾の要素のストーリーで、空の `div.mdmark-view-column-footer` にアプリの見本の要素を入れる（無ければ何もしない） */
+const fillStoryColumnFooters = ({
+  html,
+  sticky,
+}: {
+  html: string;
+  sticky: boolean;
+}): string => {
+  const filled = html.replace(
+    /(<div class="mdmark-view-column-footer" data-column="[^"]*">)(<\/div>)/g,
+    '$1<div class="story-pager"><button type="button">前へ</button><span>1 / 25 ページ</span><button type="button">次へ</button></div>$2',
+  );
+  const style =
+    STORY_COLUMN_FOOTER_STYLE +
+    (sticky ? STORY_COLUMN_FOOTER_STICKY_STYLE : "");
+  // ビューの前に配置すると、ビューが最初の子でなくなって上の余白が付くため、最初の見本の要素の前に配置する
+  return filled.replace(
+    '<div class="story-pager">',
+    `${style}<div class="story-pager">`,
+  );
+};
+
 /** ストーリーの引数から、コメントの一覧の部品の引数を作る */
 const commentListProps = (
   args: PartArgs,
@@ -4012,7 +4053,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       : html;
   },
   view: (args) => {
-    const view = renderView(storyValue({ value: args, is: isViewArgs }));
+    const view = fillStoryColumnFooters({
+      html: renderView(storyValue({ value: args, is: isViewArgs })),
+      sticky: args["fill"] === true,
+    });
     const html =
       args["cardSlots"] === true
         ? fillStoryCards({

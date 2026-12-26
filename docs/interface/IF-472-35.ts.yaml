@@ -10995,6 +10995,41 @@ flows:
       - どちらの表示でもコピーのボタンで書き込む文字が、コードブロックに記載した Markdown と同じ
       - 描いた結果の中に `aside.mdmark-side-toc`・`button.mdmark-back-to-top`・Markdown のコピーとエクスポートのボタン・被参照の一覧が無く、文書の右側の目次は 1 つだけ
     test: test_normal_when_markdown_code_previewed
+  - name: 正常系（ファイルツリーの見本を記載した言語 markdown のコードブロックを描いた結果で出す）
+    summary: '中に言語 `tree` のコードブロックを持つ言語 markdown・md のコードブロックを、ファイルツリーにせずに描いた結果で出し、中の `tree` のみをファイルツリーにする'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ'
+      - name: ファイルツリーの見本を記載した Markdown
+        description: '見出し・箇条書き・3 つのバッククォートの言語 `tree` のコードブロック（`demo/`・`├── src/`・`└── README.md`）を 4 つのバッククォートで囲んだ、言語 `markdown`・`md`・`MD` のコードブロックと、中の罫線を上の行より 2 階層深くした言語 `markdown` のコードブロックを持つ文書'
+      - name: Mock
+        description: '`navigator.clipboard.writeText` を、指定された文字を記録して解決する関数に差し替える'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        M->>P: 見出し・箇条書きと、中のファイルツリーを描いた結果で出す
+        P->>M: Raw のボタンを押す
+        M->>P: 元の Markdown を出す
+        P->>M: コピーのボタンを押す
+        M->>M: 元の Markdown をクリップボードへ書き込む
+      ```
+
+      <!-- /map -->
+    expected:
+      - '1〜3 つ目のコードブロックの `div.mdmark-code-preview` の中に、見出し・箇条書きと、項目が `demo/`・`src/`・`README.md` の `div.mdmark-tree` が 1 つずつある。`div.mdmark-code-preview` の外に `div.mdmark-tree` が無い'
+      - 'Raw のボタンを押すと、`pre` に、見出しの `#`・バッククォートの行・罫線を含む元の Markdown が見える。コピーのボタンで書き込む文字が、どちらの表示でも、コードブロックに記載した Markdown と同じ'
+      - '4 つ目のコードブロックも Raw のボタンと、見出しを描いた結果を持つ。ファイルツリーの記載の警告は `div.mdmark-code-preview` の中に 1 つのみで、外側のコードブロックの前に無い'
+    test: test_normal_when_tree_in_markdown_code_previewed_across_browsers
+    refs:
+      - to: SC-472-100
+        item: 'scenarios[正常シナリオ（ファイルツリーの見本を記載したコードブロック）]'
+        type: references
+        when: 'フロー「正常系（ファイルツリーの見本を記載した言語 markdown のコードブロックを描いた結果で出す）」を変えるときに、シナリオ『markdownのコードブロックを描いた結果と見比べる』の「正常シナリオ（ファイルツリーの見本を記載したコードブロック）」の手順と期待値に一致するかを確認する。'
   - name: 正常系（code のマーカーで既定を元の Markdown にする）
     summary: code のマーカーの `raw` を持つ言語 markdown のコードブロックを元の Markdown で出し、Raw のボタンで初めて描いた結果を描く
     setup:
@@ -13641,6 +13676,46 @@ flows:
         item: scenarios[正常シナリオ（列の多い表を紙の幅に収める）]
         type: references
         when: フロー「正常系（列の多い表を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（列の多い表を紙の幅に収める）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（印刷の媒体に切り替えた後に表を印刷する）
+    summary: '印刷の媒体に切り替えた後に `beforeprint` が発生しても、画面の媒体で発生した場合と同じ必要な幅を測定し、表を紙の幅に収める'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系（文字数の多い表を印刷する）と同じ'
+      - name: 幅の異なる表を持つ Markdown
+        description: '`<!-- table: {"kind": "data", "collapse": {"open": true, "title": "表"}} -->` で囲んだ 4 列の表、同じ表でタイトルを表より長い文にしたもの、囲まない 4 列の表、囲まない 9 列の表、最初に表形式で描くビューの範囲の 9 列の表を持つ文書'
+        notes: '列名は `列一の名前` からの連番の日本語で、値は 7 文字の日本語と数字。必要な幅は、4 列の表が 718px に収まり、9 列の表が収まらない'
+      - name: Mock
+        description: '印刷は、次の 3 通りの順で代える。(1) `beforeprint` を送信した後に、媒体を `print`、画面の幅を 718px にする。(2) 媒体を `print`、画面の幅を 718px にした後に、`beforeprint` を送信する。(3) 媒体を `print`、画面の幅を 390px にした後に、`beforeprint` を送信し、画面の幅を 718px にする。どの順も、終わりに媒体を `screen`、画面の幅を 1280px に戻して `afterprint` を送信する'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>P: 印刷の media にする
+        P->>M: beforeprint
+        M->>M: 表ごとの必要な幅を測定する
+        M-->>P: 紙の幅に収まった表
+        P->>M: afterprint
+        M-->>P: 印刷の前と同じ列の幅の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - '5 つの表のそれぞれで、`data-print-width` の値が (1)〜(3) で等しい'
+      - '(1)〜(3) のどれでも、5 つの `table` の右端が、表を包む要素の右端以下（差が 1px 以内）で、折りたたむ表では外側の枠（`.mdmark-fold`）の右端以下でもある'
+      - '(1)〜(3) のどれでも、4 列の 3 つの `table` の `display` の計算値が `table` で、全ての `th` と `td` の中身が 1 行。9 列の 2 つの `table` は `thead` が表示されず、1 行目の 1 つ目と 2 つ目の `td` の上端が同じ'
+      - '5 つの表と外側の枠の幅が、(1) と (2)・(1) と (3) で等しい（差が 1px 以内）'
+      - 'どの順でも、`afterprint` の後、列ごとの `th` の `offsetWidth` が印刷の前と同じで、測定中の class が残っていない'
+      - '媒体を `print`、画面の幅を 718px にし、`beforeprint` を送信しない場合は、今と同じく、5 つの表がセルの文字を任意の位置で折り返して、表を包む要素の幅に収まる'
+    test: test_normal_when_table_printed_after_media_switched_across_browsers
+    refs:
+      - to: SC-472-58
+        item: 'scenarios[正常シナリオ（印刷の表示に切り替えた後に表を印刷する）]'
+        type: references
+        when: 'フロー「正常系（印刷の媒体に切り替えた後に表を印刷する）」を変えるときに、シナリオ『文書を印刷する』の「正常シナリオ（印刷の表示に切り替えた後に表を印刷する）」の手順と期待値に一致するかを確認する。'
   - name: 正常系（集計の行・長文の列・行の無い列の多い表を印刷する）
     summary: 段に並べた表で、集計の行は値のある列のみ、長文の列は表の幅いっぱい、行の無い表は列名のみを出す
     setup:
@@ -19278,6 +19353,8 @@ constraints:
       - 32 文字より長い半角の単語か行内のコードを持つ列。任意の位置で折り返す
       - `http` で始まるリンクを持つ列。印刷ではリンクの後ろに URL を併記するため、URL を含めて任意の位置で折り返す
 
+      必要な幅は、`beforeprint` の時点の媒体（画面か印刷）と画面の幅によらず、同じ値にする。印刷の媒体で `beforeprint` が発生した場合（印刷の表示に切り替えてから PDF を作る処理など）も、測定が終わるまでの表に、印刷の折り返しと「列名: 値」の並びを適用しない。
+
       測定した表の表示は、印刷のレイアウトの幅で次のとおりに決める。`beforeprint` の時点では紙の大きさと向きを取得できないため、必要な幅との比較は CSS で行う。
 
       | 幅 | 表示 |
@@ -19720,3 +19797,5 @@ tags:
   - name: topic:ラベル
   - name: topic:位置
   - name: topic:markdown
+  - name: topic:コードブロック
+  - name: topic:ファイルツリー

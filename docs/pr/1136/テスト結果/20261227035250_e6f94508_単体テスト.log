@@ -1,0 +1,404 @@
+$ npx vitest run --project unit-browser tests/unit/src/views
+実行した commit: e6f94508（実装の修正の前。対象は、テストを追加した tests/unit/src/views/）
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-views-board-column-footer-and-render-fixes
+
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view 807ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_filtered 57ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_sort_order 30ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_destroyed 3ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_attach_view 2ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_attach_view_when_board_disabled 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_item_clicked 5ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_card_rendered 4ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_fill_card_slots 2ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_fill_card_slots_when_failed 3ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_select_view_item 13ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_board_options 28ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_drag_scroll 750ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_attach_board_drag_scroll 25ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_set_view_stacked 22ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_printed 23ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_board_columns 7ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_attach_board_drag_scroll_when_column_footer 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_fill_column_footers 4ms
+ × |unit-browser (chromium)| tests/unit/src/views/view-scope.interact.browser.test.ts > test_is_in_column_footer 570ms
+   → 実装のファイルがありません
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_capture_view_focus 565ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_card 56ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_content 27ms
+ × |unit-browser (chromium)| tests/unit/src/views/view-scope.interact.browser.test.ts > test_view_elements 115ms
+   → 実装のファイルがありません
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_connected_callback_when_upgraded 169ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_disconnected_callback 2ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_schedule_render 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now 11ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_invalid 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_item_clicked 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_items_reassigned 48ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_define_view_element 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_card_rendered 5ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_selected_reassigned 5ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_render_card_invalid 7ms
+stderr | tests/unit/src/views/mdmark-view.element.browser.test.ts > test_apply_stacked_when_resized
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_table 12ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_no_place 11ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_board_removed 29ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_capture_view_focus_when_column_footer 12ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_column_footer 9ms
+stderr | tests/unit/src/views/mdmark-view.element.browser.test.ts > test_apply_stacked_when_resized
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_fill_column_footers_when_table_in_footer 65ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_board_options 30ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_element_options_invalid 2ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_apply_stacked_when_resized 74ms
+ × |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_view_in_footer 145ms
+   → expected [ 'inner:T1', 'outer:T1', …(2) ] to deeply equal [ 'inner:T1', 'inner:T1' ]
+ × |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_view_in_footer 139ms
+   → expected { kind: 'footer', …(1) } to match object { kind: 'card', key: 'c' }
+(1 matching property omitted from actual)
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_sort_order 20ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_fill 97ms
+stderr | tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_scrolled_redrawn
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_fill_redrawn 65ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_scrolled_redrawn 60ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_fill_invalid 20ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_focused 10ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_board_columns 12ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_board_columns_invalid 4ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_footer_focused 12ms
+ × |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_view_in_footer 146ms
+   → expected <div …(4)>…(3)</div> to be <li class="mdmark-view-card" …(2)>…(2)</li> // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_view_in_footer
+AssertionError: expected [ 'inner:T1', 'outer:T1', …(2) ] to deeply equal [ 'inner:T1', 'inner:T1' ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_draw_view_when_view_in_footer.png
+
+- Expected
++ Received
+
+  [
+    "inner:T1",
++   "outer:T1",
+    "inner:T1",
++   "outer:T1",
+  ]
+
+ ❯ tests/unit/src/views/index.browser.test.ts:1017:19
+    1015|   dragLeft({ target: columnBackground(inner), dx: 120 });
+    1016|   // 検証
+    1017|   expect(pressed).toEqual(["inner:T1", "inner:T1"]);
+       |                   ^
+    1018|   expect(selected).toEqual([card]);
+    1019|   expect(innerPressed).toBe("true");
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_view_in_footer
+AssertionError: expected { kind: 'footer', …(1) } to match object { kind: 'card', key: 'c' }
+(1 matching property omitted from actual)
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-view-focus.interact.browser.test.ts/test_restore_view_focus_when_view_in_footer.png
+
+- Expected
++ Received
+
+  {
+-   "key": "c",
+-   "kind": "card",
++   "kind": "footer",
+  }
+
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=a32620b6:2540:10
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=a32620b6:2435:14
+ ❯ tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts:420:29
+    418|   restoreViewFocus({ root: outer, record: outerRecord });
+    419|   // 検証
+    420|   expect(innerRecord.place).toMatchObject({ kind: "card", key: "c" });
+       |                             ^
+    421|   expect(outerRecord.place).toEqual({ kind: "footer", element: card });
+    422|   expect(outerRecord.order).toEqual(["a", "b", "c"]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_view_in_footer
+AssertionError: expected <div …(4)>…(3)</div> to be <li class="mdmark-view-card" …(2)>…(2)</li> // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-view.element.browser.test.ts/test_render_now_when_view_in_footer.png
+
+- Expected
++ Received
+
+@@ -1,5 +1,124 @@
++ <div
++   aria-label="ボード"
++   class="mdmark-view-board"
++   role="group"
++   tabindex="0"
++ >
++   <div
++     class="mdmark-view-column"
++   >
++     <p
++       class="mdmark-view-column-head"
++     >
++       <svg
++         aria-hidden="true"
++         class="mdmark-icon"
++         viewBox="0 0 24 24"
++       >
++         <path
++           d="M10.1 2.182a10 10 0 0 1 3.8 0"
++         />
++         <path
++           d="M13.9 21.818a10 10 0 0 1-3.8 0"
++         />
++         <path
++           d="M17.609 3.721a10 10 0 0 1 2.69 2.7"
++         />
++         <path
++           d="M2.182 13.9a10 10 0 0 1 0-3.8"
++         />
++         <path
++           d="M20.279 17.609a10 10 0 0 1-2.7 2.69"
++         />
++         <path
++           d="M21.818 10.1a10 10 0 0 1 0 3.8"
++         />
++         <path
++           d="M3.721 6.391a10 10 0 0 1 2.7-2.69"
++         />
++         <path
++           d="M6.391 20.279a10 10 0 0 1-2.69-2.7"
++         />
++       </svg>
++       <span
++         class="mdmark-view-column-name"
++       >
++         未着手
++       </span>
++       <span
++         class="mdmark-view-column-count"
++       >
++         1
++       </span>
++     </p>
++     <ul
++       aria-label="未着手"
++       class="mdmark-view-cards"
++     >
++       <li
++         class="mdmark-view-card"
++         data-key="T1"
++         tabindex="0"
++       >
++         <p
++           class="mdmark-view-card-title"
++         >
++           設計
++         </p>
++         <dl
++           class="mdmark-view-fields"
++         >
++           <div>
++             <dt>
++               担当
++             </dt>
++             <dd>
++               佐藤
++             </dd>
++           </div>
++         </dl>
++       </li>
++     </ul>
++   </div>
++   <div
++     class="mdmark-view-column"
++   >
++     <p
++       class="mdmark-view-column-head"
++     >
++       <svg
++         aria-hidden="true"
++         class="mdmark-icon"
++         viewBox="0 0 24 24"
++       >
++         <circle
++           cx="12"
++           cy="12"
++           r="1"
++         />
++         <circle
++           cx="12"
++           cy="12"
++           r="10"
++         />
++       </svg>
++       <span
++         class="mdmark-view-column-name"
++       >
++         進行中
++       </span>
++       <span
++         class="mdmark-view-column-count"
++       >
++         1
++       </span>
++     </p>
++     <ul
++       aria-label="進行中"
++       class="mdmark-view-cards"
++     >
+        <li
+          class="mdmark-view-card"
+          data-key="T2"
+          tabindex="-1"
+        >
+@@ -15,9 +134,72 @@
+              <dt>
+                担当
+              </dt>
+              <dd>
+                鈴木
++             </dd>
++           </div>
++         </dl>
++       </li>
++     </ul>
++   </div>
++   <div
++     class="mdmark-view-column"
++   >
++     <p
++       class="mdmark-view-column-head"
++     >
++       <svg
++         aria-hidden="true"
++         class="mdmark-icon"
++         viewBox="0 0 24 24"
++       >
++         <circle
++           cx="12"
++           cy="12"
++           r="10"
++         />
++         <path
++           d="m16 9-5.5 5.5L8 12"
++         />
++       </svg>
++       <span
++         class="mdmark-view-column-name"
++       >
++         完了
++       </span>
++       <span
++         class="mdmark-view-column-count"
++       >
++         1
++       </span>
++     </p>
++     <ul
++       aria-label="完了"
++       class="mdmark-view-cards"
++     >
++       <li
++         class="mdmark-view-card"
++         data-key="T3"
++         tabindex="-1"
++       >
++         <p
++           class="mdmark-view-card-title"
++         >
++           確認
++         </p>
++         <dl
++           class="mdmark-view-fields"
++         >
++           <div>
++             <dt>
++               担当
++             </dt>
++             <dd>
++               田中
+              </dd>
+            </div>
+          </dl>
+        </li>
++     </ul>
++   </div>
++ </div>
+
+ ❯ tests/unit/src/views/mdmark-view.element.browser.test.ts:967:34
+    965|   // 検証
+    966|   expect(card()).not.toBe(before);
+    967|   expect(document.activeElement).toBe(card());
+       |                                  ^
+    968|   // 実行: 中のビューを表形式にして、切り替えの無い外側のビューを描き直す
+    969|   inner.default = "table";
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/view-scope.interact.browser.test.ts > test_is_in_column_footer
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/view-scope.interact.browser.test.ts/test_is_in_column_footer.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadScope tests/unit/src/views/view-scope.interact.browser.test.ts:9:3
+ ❯ tests/unit/src/views/view-scope.interact.browser.test.ts:31:38
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/view-scope.interact.browser.test.ts > test_view_elements
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/view-scope.interact.browser.test.ts/test_view_elements.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadScope tests/unit/src/views/view-scope.interact.browser.test.ts:9:3
+ ❯ tests/unit/src/views/view-scope.interact.browser.test.ts:45:34
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  5 failed | 51 passed (56)
+   Start at  03:48:13
+   Duration  5.07s (tests 46%, import 41%, worker 12%)
+

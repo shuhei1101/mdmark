@@ -1,0 +1,568 @@
+$ npx vitest run --project unit-browser tests/unit/src/views
+実行した commit: 9bb9e5d7（実装の修正の前。対象は、テストを追加した tests/unit/src/views/）
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-views-board-column-footer-and-render-fixes
+
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view 438ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_filtered 18ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_sort_order 9ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_destroyed 4ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_attach_view 4ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_attach_view_when_board_disabled 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_item_clicked 3ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_card_rendered 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_fill_card_slots 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_fill_card_slots_when_failed 12ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_select_view_item 5ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_board_options 8ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/view-scope.interact.browser.test.ts > test_is_in_column_footer 50ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/view-scope.interact.browser.test.ts > test_view_elements 3ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_connected_callback_when_upgraded 69ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_disconnected_callback 2ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_schedule_render 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_drag_scroll 387ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_attach_board_drag_scroll 29ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_set_view_stacked 8ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_printed 49ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_capture_view_focus 394ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_card 48ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_content 25ms
+stderr | tests/unit/src/views/mdmark-view.element.browser.test.ts > test_apply_stacked_when_resized
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now 52ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_invalid 8ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_item_clicked 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_items_reassigned 25ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_define_view_element 1ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_card_rendered 4ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_selected_reassigned 5ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_render_card_invalid 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_board_options 7ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_element_options_invalid 2ms
+stderr | tests/unit/src/views/mdmark-view.element.browser.test.ts > test_apply_stacked_when_resized
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_board_columns 14ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_attach_board_drag_scroll_when_column_footer 21ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_fill_column_footers 18ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_fill_column_footers_when_table_in_footer 20ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_table 18ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_no_place 5ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_board_removed 11ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_capture_view_focus_when_column_footer 5ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_column_footer 8ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_view_in_footer 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_apply_stacked_when_resized 66ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_sort_order 10ms
+ × |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_switch_removed_with_view_in_footer 154ms
+   → expected <button …(4)>…(1)</button> to be <div …(4)>…(2)</div> // Object.is equality
+ × |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_view_in_footer 145ms
+   → expected { outer: { board: true, …(1) }, …(1) } to deeply equal { outer: { board: true, …(1) }, …(1) }
+stderr | tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_scrolled_redrawn
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ × |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_view_in_footer_without_switch 106ms
+   → expected { board: true, table: true } to deeply equal { board: false, table: true }
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_fill 89ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_fill_redrawn 60ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_scrolled_redrawn 31ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_fill_invalid 9ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_focused 8ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_board_columns 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_board_columns_invalid 3ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_footer_focused 6ms
+ ✓ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_view_in_footer 21ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_view_in_footer
+AssertionError: expected { outer: { board: true, …(1) }, …(1) } to deeply equal { outer: { board: true, …(1) }, …(1) }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_draw_view_when_view_in_footer.png
+
+- Expected
++ Received
+
+  {
+    "inner": {
+      "board": false,
+-     "table": true,
++     "table": false,
+    },
+    "outer": {
+      "board": true,
+-     "table": false,
++     "table": true,
+    },
+  }
+
+ ❯ tests/unit/src/views/index.browser.test.ts:1051:21
+    1049|   expect(pressed).toEqual(["inner:T1", "inner:T1"]);
+    1050|   expect(selected).toEqual([card]);
+    1051|   expect(whenTable).toEqual({
+       |                     ^
+    1052|     outer: { board: true, table: false },
+    1053|     inner: { board: false, table: true },
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_view_in_footer_without_switch
+AssertionError: expected { board: true, table: true } to deeply equal { board: false, table: true }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_draw_view_when_view_in_footer_without_switch.png
+
+- Expected
++ Received
+
+  {
+-   "board": false,
++   "board": true,
+    "table": true,
+  }
+
+ ❯ tests/unit/src/views/index.browser.test.ts:1080:51
+    1078|   // 検証
+    1079|   expect(hiddenAreas(areasIn(inner))).toEqual({ board: true, table: fa…
+    1080|   expect(hiddenAreas(ownAreas({ outer, inner }))).toEqual({
+       |                                                   ^
+    1081|     board: false,
+    1082|     table: true,
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts > test_restore_view_focus_when_switch_removed_with_view_in_footer
+AssertionError: expected <button …(4)>…(1)</button> to be <div …(4)>…(2)</div> // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-view-focus.interact.browser.test.ts/test_restore_view_focus_when_switch_removed_with_view_in_footer.png
+
+- Expected
++ Received
+
+@@ -1,86 +1,5 @@
+- <div
+-   aria-label="ボード"
+-   class="mdmark-view-board"
+-   role="group"
+-   tabindex="0"
+- >
+-   <div
+-     class="mdmark-view-column"
+-   >
+-     <p
+-       class="mdmark-view-column-head"
+-     >
+-       <svg
+-         aria-hidden="true"
+-         class="mdmark-icon"
+-         viewBox="0 0 24 24"
+-       >
+-         <circle
+-           cx="12"
+-           cy="12"
+-           r="10"
+-         />
+-       </svg>
+-       <span
+-         class="mdmark-view-column-name"
+-       >
+-         左
+-       </span>
+-       <span
+-         class="mdmark-view-column-count"
+-       >
+-         2
+-       </span>
+-     </p>
+-     <ul
+-       aria-label="左"
+-       class="mdmark-view-cards"
+-     >
+-       <li
+-         class="mdmark-view-card"
+-         data-key="a"
+-         tabindex="0"
+-       >
+-         <p
+-           class="mdmark-view-card-title"
+-         >
+-           a
+-         </p>
+-       </li>
+-       <li
+-         class="mdmark-view-card"
+-         data-key="b"
+-         tabindex="-1"
+-       >
+-         <p
+-           class="mdmark-view-card-title"
+-         >
+-           b
+-         </p>
+-       </li>
+-     </ul>
+-     <div
+-       class="mdmark-view-column-footer"
+-       data-column="左"
+-       data-mdmark-separate-range=""
+-     >
+-       <div>
+-         <div
+-           class="mdmark"
+-         >
+-           <div
+-             class="mdmark"
+-           >
+-             <div
+-               class="mdmark-view"
+-             >
+-               <div
+-                 aria-label="ビューの表示"
+-                 class="mdmark-view-switch"
+-                 role="group"
+-               >
+  <button
+    aria-pressed="true"
+    class="mdmark-view-switch-item"
+    data-mode="board"
+    type="button"
+@@ -106,318 +25,6 @@
+      <path
+        d="M16 7v9"
+      />
+    </svg>
+    ボード
+-                 </button>
+-                 <button
+-                   aria-pressed="false"
+-                   class="mdmark-view-switch-item"
+-                   data-mode="table"
+-                   type="button"
+-                 >
+-                   <svg
+-                     aria-hidden="true"
+-                     class="mdmark-icon"
+-                     viewBox="0 0 24 24"
+-                   >
+-                     <path
+-                       d="M12 3v18"
+-                     />
+-                     <rect
+-                       height="18"
+-                       rx="2"
+-                       width="18"
+-                       x="3"
+-                       y="3"
+-                     />
+-                     <path
+-                       d="M3 9h18"
+-                     />
+-                     <path
+-                       d="M3 15h18"
+-                     />
+-                   </svg>
+-                   表
+  </button>
+-               </div>
+-               <div
+-                 aria-label="ボード"
+-                 class="mdmark-view-board"
+-                 role="group"
+-                 tabindex="0"
+-               >
+-                 <div
+-                   class="mdmark-view-column"
+-                 >
+-                   <p
+-                     class="mdmark-view-column-head"
+-                   >
+-                     <svg
+-                       aria-hidden="true"
+-                       class="mdmark-icon"
+-                       viewBox="0 0 24 24"
+-                     >
+-                       <circle
+-                         cx="12"
+-                         cy="12"
+-                         r="10"
+-                       />
+-                     </svg>
+-                     <span
+-                       class="mdmark-view-column-name"
+-                     >
+-                       左
+-                     </span>
+-                     <span
+-                       class="mdmark-view-column-count"
+-                     >
+-                       2
+-                     </span>
+-                   </p>
+-                   <ul
+-                     aria-label="左"
+-                     class="mdmark-view-cards"
+-                   >
+-                     <li
+-                       class="mdmark-view-card"
+-                       data-key="a"
+-                       tabindex="0"
+-                     >
+-                       <p
+-                         class="mdmark-view-card-title"
+-                       >
+-                         a
+-                       </p>
+-                     </li>
+-                     <li
+-                       class="mdmark-view-card"
+-                       data-key="b"
+-                       tabindex="-1"
+-                     >
+-                       <p
+-                         class="mdmark-view-card-title"
+-                       >
+-                         b
+-                       </p>
+-                     </li>
+-                   </ul>
+-                 </div>
+-                 <div
+-                   class="mdmark-view-column"
+-                 >
+-                   <p
+-                     class="mdmark-view-column-head"
+-                   >
+-                     <svg
+-                       aria-hidden="true"
+-                       class="mdmark-icon"
+-                       viewBox="0 0 24 24"
+-                     >
+-                       <circle
+-                         cx="12"
+-                         cy="12"
+-                         r="10"
+-                       />
+-                     </svg>
+-                     <span
+-                       class="mdmark-view-column-name"
+-                     >
+-                       右
+-                     </span>
+-                     <span
+-                       class="mdmark-view-column-count"
+-                     >
+-                       1
+-                     </span>
+-                   </p>
+-                   <ul
+-                     aria-label="右"
+-                     class="mdmark-view-cards"
+-                   >
+-                     <li
+-                       class="mdmark-view-card"
+-                       data-key="c"
+-                       tabindex="-1"
+-                     >
+-                       <p
+-                         class="mdmark-view-card-title"
+-                       >
+-                         c
+-                       </p>
+-                     </li>
+-                   </ul>
+-                 </div>
+-               </div>
+-               <div
+-                 class="mdmark-view-table"
+-                 hidden=""
+-               >
+-                 <div
+-                   class="mdmark-table"
+-                   data-features="sort"
+-                   data-kind="data"
+-                 >
+-                   <div
+-                     class="mdmark-table-scroll"
+-                   >
+-                     <table
+-                       aria-label="表"
+-                       style=""
+-                       tabindex="0"
+-                     >
+-                       <thead>
+-                         <tr>
+-                           <th
+-                             data-col="0"
+-                             data-column-key="タイトル"
+-                             style="--mdmark-column-min-width: 0px;"
+-                           >
+-                             <span
+-                               class="mdmark-th"
+-                             >
+-                               <span
+-                                 class="mdmark-th-label is-sortable"
+-                               >
+-                                 タイトル
+-                               </span>
+-                               <button
+-                                 aria-label="タイトル"
+-                                 class="mdmark-sort"
+-                                 type="button"
+-                               />
+-                             </span>
+-                           </th>
+-                           <th
+-                             data-col="1"
+-                             data-column-key="状態"
+-                             style="--mdmark-column-min-width: 0px;"
+-                           >
+-                             <span
+-                               class="mdmark-th"
+-                             >
+-                               <span
+-                                 class="mdmark-th-label is-sortable"
+-                               >
+-                                 状態
+-                               </span>
+-                               <button
+-                                 aria-label="状態"
+-                                 class="mdmark-sort"
+-                                 type="button"
+-                               />
+-                             </span>
+-                           </th>
+-                         </tr>
+-                       </thead>
+-                       <tbody>
+-                         <tr
+-                           class="mdmark-row-pressable"
+-                           data-key="a"
+-                           tabindex="0"
+-                         >
+-                           <td
+-                             data-col="0"
+-                             data-label="タイトル"
+-                           >
+-                             a
+-                           </td>
+-                           <td
+-                             data-col="1"
+-                             data-label="状態"
+-                           >
+-                             左
+-                           </td>
+-                         </tr>
+-                         <tr
+-                           class="mdmark-row-pressable"
+-                           data-key="b"
+-                           tabindex="-1"
+-                         >
+-                           <td
+-                             data-col="0"
+-                             data-label="タイトル"
+-                           >
+-                             b
+-                           </td>
+-                           <td
+-                             data-col="1"
+-                             data-label="状態"
+-                           >
+-                             左
+-                           </td>
+-                         </tr>
+-                         <tr
+-                           class="mdmark-row-pressable"
+-                           data-key="c"
+-                           tabindex="-1"
+-                         >
+-                           <td
+-                             data-col="0"
+-                             data-label="タイトル"
+-                           >
+-                             c
+-                           </td>
+-                           <td
+-                             data-col="1"
+-                             data-label="状態"
+-                           >
+-                             右
+-                           </td>
+-                         </tr>
+-                       </tbody>
+-                     </table>
+-                   </div>
+-                 </div>
+-               </div>
+-             </div>
+-           </div>
+-         </div>
+-       </div>
+-     </div>
+-   </div>
+-   <div
+-     class="mdmark-view-column"
+-   >
+-     <p
+-       class="mdmark-view-column-head"
+-     >
+-       <svg
+-         aria-hidden="true"
+-         class="mdmark-icon"
+-         viewBox="0 0 24 24"
+-       >
+-         <circle
+-           cx="12"
+-           cy="12"
+-           r="10"
+-         />
+-       </svg>
+-       <span
+-         class="mdmark-view-column-name"
+-       >
+-         右
+-       </span>
+-       <span
+-         class="mdmark-view-column-count"
+-       >
+-         1
+-       </span>
+-     </p>
+-     <ul
+-       aria-label="右"
+-       class="mdmark-view-cards"
+-     >
+-       <li
+-         class="mdmark-view-card"
+-         data-key="c"
+-         tabindex="-1"
+-       >
+-         <p
+-           class="mdmark-view-card-title"
+-         >
+-           c
+-         </p>
+-       </li>
+-     </ul>
+-   </div>
+- </div>
+
+ ❯ tests/unit/src/views/mdmark-view-focus.interact.browser.test.ts:444:34
+    442|   // 検証
+    443|   expect(record.place).toMatchObject({ kind: "control" });
+    444|   expect(document.activeElement).toBe(
+       |                                  ^
+    445|     outer.querySelector(".mdmark-view-board"),
+    446|   );
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a32620b6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  3 failed | 55 passed (58)
+   Start at  03:49:07
+   Duration  3.02s (tests 43%, import 33%, worker 23%)
+

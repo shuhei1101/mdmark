@@ -16,14 +16,20 @@ export type { TreeNode };
 /** 罫線でフォルダ構成を記載した行。行頭の空白（`tree` コマンドが縦線の後ろに出す NBSP を含む）と縦線の後に、罫線の枝が続く */
 export const TREE_LINE_PATTERN = /^[\t \u00A0│|]*(?:├── |└── |\|-- |`-- )/u;
 
-/** この数以上の罫線の行を持つ言語が `tree` でないコードブロックをファイルツリーにする */
+/** この数以上の罫線の行を持つ、`PLAIN_TREE_LANGUAGES` の言語のコードブロックをファイルツリーにする */
 export const PLAIN_TREE_MIN_LINES = 2;
 
-/** 罫線の行を持ってもファイルツリーにしないコードブロックの言語 */
-export const PLAIN_TREE_EXCLUDED_LANGUAGES: readonly string[] = [
-  "mermaid",
-  "csv",
+/** 罫線の行を持つ場合にファイルツリーにするコードブロックの言語（小文字。空の文字は言語なし） */
+const PLAIN_TREE_LANGUAGES: readonly string[] = [
+  "",
+  "text",
+  "plaintext",
+  "txt",
 ];
+
+/** 罫線の行を持つ場合にファイルツリーにする言語か（大文字と小文字を区別しない） */
+export const isPlainTreeLanguage = (language: string): boolean =>
+  PLAIN_TREE_LANGUAGES.includes(language.toLowerCase());
 
 /** コードブロックの中身の、罫線でフォルダ構成を記載した行の数を返却する */
 export const countTreeLines = (source: string): number =>
@@ -194,7 +200,7 @@ export const buildFileTrees = (state: StateCore): void => {
   state.tokens = out;
 };
 
-/** 言語が `tree` でない `fence` をファイルツリーにする対象か（直前の `code` のマーカーは `previous`） */
+/** `fence` を罫線のファイルツリーにする対象か（直前の `code` のマーカーは `previous`） */
 const isPlainTree = ({
   token,
   previous,
@@ -204,9 +210,7 @@ const isPlainTree = ({
 }): boolean => {
   if (token.type !== "fence" || token.meta?.[MAP_SOURCE_META] === true)
     return false;
-  const { language } = splitInfoString(token.info);
-  if (language === "tree" || PLAIN_TREE_EXCLUDED_LANGUAGES.includes(language))
-    return false;
+  if (!isPlainTreeLanguage(splitInfoString(token.info).language)) return false;
   if (countTreeLines(token.content) < PLAIN_TREE_MIN_LINES) return false;
   if (previous === undefined) return true;
   return readCodeSpec({
@@ -215,7 +219,7 @@ const isPlainTree = ({
   }).treeWarning;
 };
 
-/** `code` と `tree` がオンのとき、罫線の行を `PLAIN_TREE_MIN_LINES` 以上持つ言語が `tree` でない `fence` を部品『ファイルツリー』にする。読み込めなければ警告を 1 つ差し込み、`fence` のまま残す */
+/** `code` と `tree` がオンのとき、罫線の行を `PLAIN_TREE_MIN_LINES` 以上持つ、`PLAIN_TREE_LANGUAGES` の言語の `fence` を部品『ファイルツリー』にする。読み込めなければ警告を 1 つ差し込み、`fence` のまま残す */
 export const buildPlainFileTrees = (state: StateCore): void => {
   if (
     !featureOn({ state, name: "tree" }) ||

@@ -6752,3 +6752,65 @@ test("test_normal_when_fold_toggled_without_javascript_across_browsers", async (
     await expectStaticFolds({ engine, htmlFile: join(dir, "folds.html") });
   }
 });
+
+// 罫線の行を持つほかの言語のコードブロックは文字のまま出し、言語 text・txt・plaintext はファイルツリーにする（正常系（罫線の行を持つほかの言語のコードブロック））
+test("test_normal_when_tree_lines_in_code_language", async () => {
+  // 準備
+  const render = await loadRender();
+  const treeLines = ["demo/", "├── src/", "│   └── index.ts", "└── README.md"];
+  const documentOf = (lines: string[]): string[] => [
+    "# 構成",
+    "",
+    "- 一覧の項目",
+    "",
+    "```tree",
+    ...lines,
+    "```",
+  ];
+  const skipped = documentOf(["demo/", "│   │   └── index.ts"]);
+  const codes = [
+    ...["markdown", "md", "MD", "mdx"].map((language) => ({
+      language,
+      lines: documentOf(treeLines),
+    })),
+    { language: "markdown", lines: skipped },
+    ...["python", "typescript", "bash", "console", "yaml", "html"].map(
+      (language) => ({ language, lines: treeLines }),
+    ),
+  ];
+  const treeLanguages = ["TEXT", "txt", "plaintext"];
+  const markdown = [
+    ...codes,
+    ...treeLanguages.map((language) => ({ language, lines: treeLines })),
+  ]
+    .flatMap(({ language, lines }) => [
+      `\`\`\`\`${language}`,
+      ...lines,
+      "````",
+      "",
+    ])
+    .join("\n");
+  // 実行
+  const html = stripSourceLine(render({ markdown }));
+  // 検証: 記載した言語のラベルと文字を持つコードブロック
+  const blocks = html.split('<div class="mdmark-code"').slice(1);
+  expect(blocks).toHaveLength(codes.length);
+  for (const [index, { language, lines }] of codes.entries()) {
+    const block = blocks[index] ?? "";
+    expect(block).toContain(
+      `<span class="mdmark-code-lang-name" aria-hidden="true">${language}</span>`,
+    );
+    expect(/<code[^>]*>([\s\S]*?)<\/code>/.exec(block)?.[1]).toBe(
+      `${lines.join("\n")}\n`,
+    );
+    expect(block.startsWith(" data-mdmark-markdown"), language).toBe(
+      ["markdown", "md"].includes(language.toLowerCase()),
+    );
+  }
+  // 検証: 言語 text の別名はファイルツリーになり、記載した言語を持つ
+  const trees = html.split('<div class="mdmark-tree"').slice(1);
+  expect(
+    trees.map((tree) => /data-tree-language="([^"]*)"/.exec(tree)?.[1]),
+  ).toEqual(treeLanguages);
+  expect(html).not.toContain("mdmark-syntax-warning");
+});

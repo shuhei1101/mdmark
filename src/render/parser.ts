@@ -489,7 +489,7 @@ export const createParser = (): MarkdownItParser => {
     ["mdmark_build_embedded_html", buildEmbeddedHtml],
     // 範囲の中の mermaid のブロックに印を付けるため、コードブロックの飾りより前に配置する
     ["mdmark_build_map_ranges", buildMapRanges],
-    // 範囲の外と中の mermaid・map の範囲を除いた後、コードブロックの飾りより前に、言語が tree でない罫線のコードブロックをファイルツリーにする
+    // 範囲の外と中の mermaid・map の範囲を除いた後、コードブロックの飾りより前に、言語なしか文字のみの言語の罫線のコードブロックをファイルツリーにする
     ["mdmark_build_plain_file_trees", buildPlainFileTrees],
     ["mdmark_build_code_blocks", buildCodeBlocks],
     ["mdmark_link_tree_examples", linkTreeExamples],

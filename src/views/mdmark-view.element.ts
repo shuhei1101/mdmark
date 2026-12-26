@@ -15,9 +15,11 @@ import {
 import {
   checkViewElementOptions,
   checkViewOptions,
+  type MdmarkViewBoardColumn,
   type MdmarkViewOptions,
   type ViewIconName,
 } from "./spec.ts";
+import { viewElements } from "./view-scope.interact.ts";
 
 /** ビューのカスタム要素の項目 */
 export type MdmarkViewItem = {
@@ -52,6 +54,7 @@ const PROPERTIES = [
   "selected",
   "order",
   "columnEmptyText",
+  "boardColumns",
   "viewSwitch",
   "filterDrawer",
   "stackMaxWidth",
@@ -147,6 +150,7 @@ export class MdmarkViewElement extends BaseElement {
   #selected: string | undefined;
   #order: string[] | undefined;
   #columnEmptyText: Record<string, string> | undefined;
+  #boardColumns: Record<string, MdmarkViewBoardColumn | undefined> | undefined;
   #viewSwitch: boolean | undefined;
   #filterDrawer: boolean | undefined;
   #stackMaxWidth: number | undefined;
@@ -283,6 +287,21 @@ export class MdmarkViewElement extends BaseElement {
     this.scheduleRender();
   }
 
+  /** ボードの列の値ごとの、見出しの件数と末尾の要素 */
+  get boardColumns():
+    | Record<string, MdmarkViewBoardColumn | undefined>
+    | undefined {
+    return this.#boardColumns;
+  }
+
+  set boardColumns(value:
+    | Record<string, MdmarkViewBoardColumn | undefined>
+    | undefined,) {
+    this.#boardColumns = value;
+    this.#stale = true;
+    this.scheduleRender();
+  }
+
   /** `false` のときはボードと表形式の切り替えを出さない */
   get viewSwitch(): boolean | undefined {
     return this.#viewSwitch;
@@ -352,7 +371,7 @@ export class MdmarkViewElement extends BaseElement {
       return;
     }
     const stacked = this.#isStacked();
-    if (!stacked && !this.querySelector(".mdmark-view-board.is-stacked")) {
+    if (!stacked && !this.#find(".mdmark-view-board.is-stacked")) {
       // 縦に並べておらず、並べもしないときは部品のモジュールを呼ばない
       return;
     }
@@ -456,6 +475,7 @@ export class MdmarkViewElement extends BaseElement {
         selected: this.#selected,
         order: this.#order,
         columnEmptyText: this.#columnEmptyText,
+        boardColumns: this.#boardColumns,
         viewSwitch: this.#viewSwitch,
         filterDrawer: this.#filterDrawer,
         stacked: this.#isStacked(),
@@ -542,6 +562,7 @@ export class MdmarkViewElement extends BaseElement {
     const elementIssue = checkViewElementOptions({
       order: this.#order,
       columnEmptyText: this.#columnEmptyText,
+      boardColumns: this.#boardColumns,
       viewSwitch: this.#viewSwitch,
       filterDrawer: this.#filterDrawer,
       stackMaxWidth: this.#stackMaxWidth,
@@ -584,18 +605,19 @@ export class MdmarkViewElement extends BaseElement {
     this.replaceChildren(root);
   }
 
+  /** このビューの中の、`selector` に該当する最初の要素（列の末尾の要素の中の別のビューは除く） */
+  #find(selector: string): HTMLElement | undefined {
+    return viewElements({ root: this, selector })[0];
+  }
+
   /** 表示しているビューと、表形式の並べ替え・絞り込みと、スクロールの位置を記録する */
   #captureState(): ViewState {
-    const view = this.querySelector<HTMLElement>(".mdmark-view");
-    if (!view) {
+    if (!this.#find(".mdmark-view")) {
       return {};
     }
-    const mode = view.querySelector<HTMLElement>(
-      '.mdmark-view-switch-item[aria-pressed="true"]',
-    )?.dataset["mode"];
-    const table = view.querySelector<HTMLElement>(
-      ".mdmark-view-table .mdmark-table",
-    );
+    const mode = this.#find('.mdmark-view-switch-item[aria-pressed="true"]')
+      ?.dataset["mode"];
+    const table = this.#find(".mdmark-view-table .mdmark-table");
     return {
       ...(mode === undefined ? {} : { mode }),
       ...(table ? { table: captureTableState(table) } : {}),
@@ -606,7 +628,7 @@ export class MdmarkViewElement extends BaseElement {
   /** `SCROLL_AREAS` の要素のスクロールの位置 */
   #captureScrolls(): NonNullable<ViewState["scrolls"]> {
     return SCROLL_AREAS.flatMap((selector) => {
-      const area = this.querySelector<HTMLElement>(selector);
+      const area = this.#find(selector);
       return area
         ? [{ selector, top: area.scrollTop, left: area.scrollLeft }]
         : [];
@@ -616,18 +638,16 @@ export class MdmarkViewElement extends BaseElement {
   /** 記録したビューと並べ替え・絞り込みを同じ列名について戻し、続けてスクロールの位置を戻す */
   #restoreState(state: ViewState): void {
     if (state.mode !== undefined) {
-      this.querySelector<HTMLButtonElement>(
+      this.#find(
         `.mdmark-view-switch-item[data-mode="${CSS.escape(state.mode)}"]:not(:disabled)`,
       )?.click();
     }
-    const table = this.querySelector<HTMLElement>(
-      ".mdmark-view-table .mdmark-table",
-    );
+    const table = this.#find(".mdmark-view-table .mdmark-table");
     if (table && state.table) {
       restoreTableState({ wrapper: table, state: state.table });
     }
     for (const { selector, top, left } of state.scrolls ?? []) {
-      this.querySelector<HTMLElement>(selector)?.scrollTo({
+      this.#find(selector)?.scrollTo({
         top,
         left,
         behavior: "instant",

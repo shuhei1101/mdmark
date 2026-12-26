@@ -407,6 +407,12 @@ files:
     related:
       - to: MOD-1111-4
         type: implements
+  - path: views/view-scope.interact.ts
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「ビューの操作の対象にする要素の範囲」を受け持ち、列の末尾の要素の中の扱いを変える際に参照する。
+    tags: [topic:dom, topic:ビュー]
+    related:
+      - to: MOD-1136-1
+        type: implements
   - path: comments/comment-focus.interact.ts
     description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「コメントの付け直しの前後のフォーカスの記録と復元」を受け持ち、付け直しの後のフォーカスの移動先を変える際に参照する。
     tags: [topic:dom, topic:コメント, topic:フォーカス]

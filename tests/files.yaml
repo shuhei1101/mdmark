@@ -204,6 +204,9 @@ files:
   - path: integration/pointer-commands.ts
     description: 結合テストの画面から呼ぶ、本物のマウスとタップを Playwright で送信する処理を受け持ち、Chromium と WebKit で送信する操作を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:イベント]
+  - path: integration/media-commands.ts
+    description: 結合テストの画面から呼ぶ、印刷の媒体への切り替えを Playwright で送信する処理を受け持ち、Chromium と WebKit で切り替える媒体を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:印刷]
   - path: integration/pointer.ts
     description: 結合テストで、本物のマウスで要素を押す・離す処理と、プロジェクトごとにマウスとタップを切り替える処理を受け持ち、押下を確認する結合テストの準備を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:イベント]
@@ -1330,6 +1333,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:ビュー, topic:フォーカス]
     related:
       - to: src/views/mdmark-view-focus.interact.ts
+        type: tests
+  - path: unit/src/views/view-scope.interact.browser.test.ts
+    description: 「ビューの操作の対象にする要素の範囲」を確認するブラウザで実行する単体テストで、view-scope.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:ビュー]
+    related:
+      - to: src/views/view-scope.interact.ts
         type: tests
   - path: unit/src/comments/comment-focus.interact.browser.test.ts
     description: 「コメントの付け直しの前後のフォーカスの記録と復元」を確認するブラウザで実行する単体テストで、comment-focus.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。

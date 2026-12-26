@@ -422,3 +422,90 @@ export const FillTable: Story = {
     id: "story-view",
   },
 };
+
+export const BoardColumnCounts: Story = {
+  name: "BoardColumnCounts",
+  parameters: { server: { id: "view" } },
+  args: {
+    columns: '["タイトル","状態","担当"]',
+    items:
+      '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]',
+    group: "状態",
+    order: '["未着手","進行中","保留"]',
+    boardColumns: '{"未着手":{"count":1234},"保留":{"count":0}}',
+    id: "story-view",
+  },
+};
+
+export const BoardColumnFooters: Story = {
+  name: "BoardColumnFooters",
+  parameters: { server: { id: "view" } },
+  args: {
+    columns: '["タイトル","状態","担当"]',
+    items:
+      '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]',
+    group: "状態",
+    order: '["未着手","進行中","保留"]',
+    boardColumns:
+      '{"未着手":{"count":1234,"footer":true},"進行中":{"footer":true},"保留":{"footer":true}}',
+    dragScroll: "true",
+    id: "story-view",
+  },
+};
+
+export const FillBoardColumnFooters: Story = {
+  name: "FillBoardColumnFooters",
+  parameters: {
+    server: { id: "view" },
+    viewport: {
+      options: {
+        wide: {
+          name: "800x600",
+          styles: { width: "800px", height: "600px" },
+          type: "desktop",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "wide", isRotated: false } },
+  args: {
+    columns: '["タイトル","状態"]',
+    items:
+      '[["項目 1","未着手"],["項目 2","未着手"],["項目 3","未着手"],["項目 4","未着手"],["項目 5","未着手"],["項目 6","未着手"],["項目 7","未着手"],["項目 8","未着手"],["項目 9","進行中"]]',
+    group: "状態",
+    order: '["未着手","進行中","完了"]',
+    boardColumns:
+      '{"未着手":{"count":1234,"footer":true},"進行中":{"footer":true},"完了":{"footer":true}}',
+    fill: "true",
+    id: "story-view",
+  },
+};
+
+export const FillStackedColumnFooters: Story = {
+  name: "FillStackedColumnFooters",
+  parameters: {
+    server: { id: "view" },
+    viewport: {
+      options: {
+        phone: {
+          name: "390x844",
+          styles: { width: "390px", height: "844px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  args: {
+    columns: '["タイトル","状態"]',
+    items:
+      '[["項目 1","未着手"],["項目 2","未着手"],["項目 3","未着手"],["項目 4","未着手"],["項目 5","未着手"],["項目 6","未着手"],["項目 7","未着手"],["項目 8","未着手"],["項目 9","進行中"]]',
+    group: "状態",
+    order: '["未着手","進行中","完了"]',
+    boardColumns:
+      '{"未着手":{"count":1234,"footer":true},"進行中":{"footer":true},"完了":{"footer":true}}',
+    stacked: "true",
+    fill: "true",
+    id: "story-view",
+  },
+};

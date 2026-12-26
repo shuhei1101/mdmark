@@ -2826,7 +2826,7 @@ flows:
       - 5 つ目のコードブロックの前に記載の警告があり、本文に `wrap` の `"yes"` と、`true`・`false` で記載する修正方法があり、その `pre` が `mdmark-code-wrap` を持たない
     test: test_normal_when_wrap
   - name: 正常系（罫線のフォルダ構成の言語が tree でないコードブロック）
-    summary: 罫線の行を 2 行以上持つ言語が `tree` でないコードブロックをファイルツリーにし、`code` のマーカーの `tree_warning` が `false` のコードブロックは記載した言語のまま描く
+    summary: 罫線の行を 2 行以上持つ、言語 `text` と言語の無いコードブロックをファイルツリーにし、`code` のマーカーの `tree_warning` が `false` のコードブロックは記載した言語のまま描く
     setup:
       - name: 配布物を読み込んだ Node の処理
         description: 正常系と同じ
@@ -2842,7 +2842,7 @@ flows:
         participant C as 利用側の処理
         participant M as mdmark
         C->>M: render({ markdown })
-        M->>M: 言語が tree でないコードブロックの罫線の行を数え、2 行以上ならファイルツリーとして読み取る
+        M->>M: 言語 text と言語の無いコードブロックの罫線の行を数え、2 行以上ならファイルツリーとして読み取る
         M-->>C: 罫線のコードブロックをファイルツリーにした HTML 文字列
       ```
 
@@ -2854,6 +2854,40 @@ flows:
       - 5 つ目の前に、読み込めない行の行番号を記載した記載の警告が 1 つだけあり、コードブロックは `language-text` の `pre` のまま
       - 6 つ目の前に `tree_warning` の `"no"` と `true`・`false` で記載する修正方法の記載の警告が 1 つあり、読み取れない値は既定の `true` として扱って `div.mdmark-tree` にする
     test: test_normal_when_tree_lines_without_tree_language
+  - name: 正常系（罫線の行を持つほかの言語のコードブロック）
+    summary: '言語なし・`text`・`plaintext`・`txt` のほかの言語のコードブロックは、罫線の行を 2 行以上持っても、記載した言語のコードブロックのまま返却する'
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: '正常系と同じ'
+      - name: 罫線の行を持つコードの Markdown
+        description: '見出し・箇条書き・3 つのバッククォートの言語 `tree` のコードブロックを 4 つのバッククォートで囲んだ、言語 `markdown`・`md`・`MD`・`mdx` のコードブロック、中の罫線を上の行より 2 階層深くした言語 `markdown` のコードブロック、罫線の行を 3 行持つ言語 `python`・`typescript`・`bash`・`console`・`yaml`・`html` のコードブロック、同じ罫線の言語 `TEXT`・`txt`・`plaintext` のコードブロックを持つ文書'
+        notes: 'どの罫線の行も、行頭か、空白と縦線の後ろから始まる'
+      - name: Mock
+        description: '差し替える依存は無い'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render({ markdown })
+        M->>M: 言語を小文字にし、ファイルツリーにする言語かを判定する
+        M-->>C: ほかの言語はコードブロックのままの HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - '言語 `markdown`・`md`・`MD`・`mdx`・`python`・`typescript`・`bash`・`console`・`yaml`・`html` のコードブロックが、記載した言語のラベルを持つ `div.mdmark-code` で、`code` の文字がコードブロックに記載した文字と同じ'
+      - '`markdown`・`md`・`MD` の `div.mdmark-code` が、描いた結果に切り替えるための属性 `data-mdmark-markdown` を持つ'
+      - '言語 `TEXT`・`txt`・`plaintext` は `div.mdmark-tree` で、`data-tree-language` が記載した文字（`TEXT` など）'
+      - '`div.mdmark-tree` が 3 つのみで、記載の警告が無い'
+    test: test_normal_when_tree_lines_in_code_language
+    refs:
+      - to: SC-472-20
+        item: 'scenarios[正常シナリオ（罫線の行を持つコードを記載した言語のまま描く）]'
+        type: references
+        when: 'フロー「正常系（罫線の行を持つほかの言語のコードブロック）」を変えるときに、シナリオ『ステップ・ファイルツリー・バッジで本文を組む』の「正常シナリオ（罫線の行を持つコードを記載した言語のまま描く）」の手順と期待値に一致するかを確認する。'
   - name: 正常系（mermaid のコードブロック）
     summary: mermaid のコードブロックは図にせず、属性 `data-mdmark-mermaid` を付けたコードブロックとして返却する
     setup:
@@ -4443,7 +4477,7 @@ constraints:
   - item: ステップ・ファイルツリー・バッジ
     constraint: '`<!-- steps -->` の範囲の番号付きリストの `ol` に class `mdmark-steps` を付ける。言語 `tree` のコードブロックを `<div class="mdmark-tree">` の中の `<ul class="mdmark-tree-list" aria-label="ファイルツリー">` の入れ子にし、項目を `<li class="mdmark-tree-folder">`（名前が `/` で終わるか子を持つ）・`<li class="mdmark-tree-file">` と `<span class="mdmark-tree-name">` にする。直前の `<!-- tree: {JSON のオブジェクト} -->` の `wrap` の `true` は、そのツリーの `div.mdmark-tree` に class `mdmark-tree-wrap` を付ける（`depth` と同じオブジェクトに記載できる）。頭が `badge:` の行内のコードを `<span class="mdmark-badge">{頭を削除した文言}</span>` にし、`badge\:` の行内のコードは `\` を削除した `<code>` にする。`badge:` の後ろが空か空白だけの行内のコードはバッジにせず、`<code>` のまま出す'
   - item: 罫線のフォルダ構成のファイルツリー
-    constraint: '`code` がオンのとき、言語が `tree` でない普通のコードブロック（言語なし・`text`・`plaintext` などの言語。言語 `tree` のファイルツリー・図の部品の範囲の `json`・埋め込んだ HTML の範囲の `html`・mermaid・CSV の表・map の範囲のコードブロックは除く）のうち、行頭の空白と罫線の縦線（`│`・`|`）の後に `├── `・`└── `・`|-- `・`` `-- `` が続く行を 2 行以上持つものを、制約『ステップ・ファイルツリー・バッジ』の言語 `tree` のコードブロックと同じ読み取りで `<div class="mdmark-tree">` にする。記載した言語を `div.mdmark-tree` の属性 `data-tree-language` に持たせる（言語なしは空の値）。罫線を読み取れない行を持つものは、言語 `tree` のコードブロックと同じ記載の警告を 1 つだけ配置し、記載した言語のコードブロックのまま描く。直前の `<!-- code: {JSON のオブジェクト} -->` の `tree_warning` が `false` のコードブロックはファイルツリーにせず、記載の警告を配置せずに記載した言語のまま描く'
+    constraint: '`code` がオンのとき、言語なしか言語 `text`・`plaintext`・`txt`（大文字と小文字を区別しない）のコードブロック（map の範囲のコードブロックは除く）のうち、行頭の空白と罫線の縦線（`│`・`|`）の後に `├── `・`└── `・`|-- `・`` `-- `` が続く行を 2 行以上持つものを、制約『ステップ・ファイルツリー・バッジ』の言語 `tree` のコードブロックと同じ読み取りで `<div class="mdmark-tree">` にする。記載した言語を `div.mdmark-tree` の属性 `data-tree-language` に持たせる（言語なしは空の値）。罫線を読み取れない行を持つものは、言語 `tree` のコードブロックと同じ記載の警告を 1 つだけ配置し、記載した言語のコードブロックのまま描く。直前の `<!-- code: {JSON のオブジェクト} -->` の `tree_warning` が `false` のコードブロックはファイルツリーにせず、記載の警告を配置せずに記載した言語のまま描く。ほかの言語のコードブロック（`markdown`・`python`・`bash` など）は、罫線の行を持っても、罫線を読み取らず、記載の警告を配置せずに、記載した言語のコードブロックのまま描く'
     notes: '外観はモック `docs/mock/components/file-tree-plain-lines/`。確認ログ『言語が tree でない罫線を描いたファイルツリーの帯のラベル』『罫線のまま見せる指定 tree_warning: false の扱い』'
   - item: 見出しの ID とアンカー
     constraint: 全ての見出しに GitHub と同じ規則の `id` を付ける（小文字にし、英数字・`-`・`_`・空白と英字以外の文字のほかを落とし、空白を `-` にする。同じ ID の 2 つ目から `-1`・`-2` を付ける）。見出しの文字の末尾に空白を挟んで `{#名前}`（名前は空白と `}` を含まない 1 文字以上）を記載した見出しは、名前をそのまま `id` にし、`{#名前}` を見出しの文字から除く（アンカーの `aria-label`・目次・右側の目次の文字も除いた文字にする）。名前の `id` は文字から作る `id` より先に決め、文字から作る `id` が名前と重なるときは並び順に依らず文字の側に `-1`・`-2` を付ける（記載の警告は出さない）。2 つ以上の見出しが同じ名前を持つときは、最初の見出しだけが名前の `id` を持ち、2 つ目からは文字から作る `id` を付け、その見出しの直前に記載の警告（名前がほかの見出しと重なることと、別の名前にする修正の方法）を配置する。名前が空の `{#}` と、空白か `}` を含むものは名前として読まず、見出しの文字のまま残す。見出しの ID は機能に関わらず付ける。`headingIds` が `false` のときだけ、見出しの `id` とアンカーを出力しない（取り込みの `heading` と、タブ名にした見出しの扱いは変えない）。`anchors` がオンのとき、見出しの中に `<a class="mdmark-anchor" href="#{ID}" aria-label="「{見出しの文字}」へのリンク">` を追加する
@@ -4973,3 +5007,5 @@ tags:
   - name: topic:見出し
   - name: topic:markdown
   - name: topic:コメント
+  - name: topic:コードブロック
+  - name: topic:ファイルツリー

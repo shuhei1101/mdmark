@@ -233,10 +233,19 @@ export const checkViewOptions: (
   }
 };
 
+/** `<mdmark-view>` の `boardColumns` の、ボードの列 1 つの指定 */
+export type MdmarkViewBoardColumn = {
+  /** 列の見出しに、カードの数の代わりに出す件数（0 以上の整数） */
+  count?: number | undefined;
+  /** 列の、カードの一覧か 0 件の表示の後に配置する要素。複製せず、描き直しでも同じ要素を配置する */
+  footer?: HTMLElement | undefined;
+};
+
 /** ビューのカスタム要素だけの指定 */
 type ViewElementOptions = {
   order: unknown;
   columnEmptyText: unknown;
+  boardColumns: unknown;
   viewSwitch: unknown;
   filterDrawer: unknown;
   stackMaxWidth: unknown;
@@ -281,6 +290,94 @@ const columnEmptyTextIssue = (
           "columnEmptyText は group の列の値をキーに、0 件のときの文言を値にしたオブジェクトで指定してください",
       };
 
+/** 0 以上の整数か */
+const isCount = (value: unknown): boolean =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0;
+
+/** 要素か。`HTMLElement` の無い環境（Node）では、どの値も要素にしない */
+const isHtmlElement = (value: unknown): value is HTMLElement =>
+  typeof HTMLElement !== "undefined" && value instanceof HTMLElement;
+
+/** `boardColumns` の列 1 つの指定の誤り。`used` は、先に確認した列の末尾の要素 */
+const boardColumnIssue = ({
+  name,
+  column,
+  used,
+}: {
+  name: string;
+  column: unknown;
+  used: Set<unknown>;
+}): ViewOptionIssue | undefined => {
+  if (column === undefined) {
+    return undefined;
+  }
+  if (!isRecord(column)) {
+    return {
+      name,
+      reason: `${name} は count と footer を持つオブジェクトで指定してください`,
+    };
+  }
+  const { count, footer, ...others } = column;
+  const [unknownKey] = Object.keys(others);
+  if (unknownKey !== undefined) {
+    return {
+      name: `${name}.${unknownKey}`,
+      reason: `${name}.${unknownKey} は指定できません。count と footer を指定してください`,
+    };
+  }
+  if (count !== undefined && !isCount(count)) {
+    return {
+      name: `${name}.count`,
+      reason: `${name}.count は 0 以上の整数で指定してください`,
+    };
+  }
+  if (footer === undefined) {
+    return undefined;
+  }
+  if (!isHtmlElement(footer)) {
+    return {
+      name: `${name}.footer`,
+      reason: `${name}.footer は HTMLElement で指定してください`,
+    };
+  }
+  if (used.has(footer)) {
+    return {
+      name: `${name}.footer`,
+      reason: `${name}.footer がほかの列と同じ要素です。列ごとに別の要素を指定してください`,
+    };
+  }
+  used.add(footer);
+  return undefined;
+};
+
+/** `boardColumns` の誤り */
+const boardColumnsIssue = (
+  boardColumns: unknown,
+): ViewOptionIssue | undefined => {
+  if (boardColumns === undefined) {
+    return undefined;
+  }
+  if (!isRecord(boardColumns)) {
+    return {
+      name: "boardColumns",
+      reason:
+        "boardColumns は group の列の値をキーに、列ごとの指定を値にしたオブジェクトで指定してください",
+    };
+  }
+  const used = new Set<unknown>();
+  for (const [value, column] of Object.entries(boardColumns)) {
+    const issue = boardColumnIssue({
+      name: `boardColumns.${value}`,
+      column,
+      used,
+    });
+    if (issue) {
+      return issue;
+    }
+  }
+  return undefined;
+};
+
 /** `stackMaxWidth` の誤り */
 const stackMaxWidthIssue = (
   stackMaxWidth: unknown,
@@ -295,17 +392,21 @@ const stackMaxWidthIssue = (
         reason: "stackMaxWidth は 1 以上の整数（px）で指定してください",
       };
 
-/** `order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
+/** `order`・`columnEmptyText`・`boardColumns`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll`・`fill` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
 export const checkViewElementOptions = ({
   order,
   columnEmptyText,
+  boardColumns,
   viewSwitch,
   filterDrawer,
   dragScroll,
   fill,
   stackMaxWidth,
 }: ViewElementOptions): ViewOptionIssue | undefined => {
-  const issue = orderIssue(order) ?? columnEmptyTextIssue(columnEmptyText);
+  const issue =
+    orderIssue(order) ??
+    columnEmptyTextIssue(columnEmptyText) ??
+    boardColumnsIssue(boardColumns);
   if (issue) {
     return issue;
   }
