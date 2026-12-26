@@ -290,7 +290,7 @@ scenarios:
         description: 正常シナリオ（ほかの文書の表）と同じ
       - name: 意味の列に記法を持つ用語集の表
         description: '`glossary` の本文に用語 `マーカー`（やめた言い方 `目印`）の行、`guide` の本文に用語 `範囲` の行を持つ用語集の表'
-        notes: 意味はどちらも `**HTML コメント**で記載する \`指定\`（[例](https://example.com/)）`
+        notes: 意味はどちらも `**HTML コメント**で記載する \`指定\`（[例](https://example.com/)）<br>2 行目の <b>補足</b>`
       - name: 描く Markdown
         description: '`guide` の本文。表の後の段落に `マーカー`・`範囲`・`目印` が、別のセクションごとに出る'
       - name: Mock
@@ -316,6 +316,7 @@ scenarios:
     expected:
       - '`マーカー`・`範囲` のツールチップと、`目印` の代わりの用語のツールチップの意味に、太字の `HTML コメント`・コードの `指定`・`href` が `https://example.com/` のリンクが出る'
       - 用語集の表の意味のセルに、同じ太字・コード・リンクが出る
+      - '`マーカー`・`範囲`・`目印` のツールチップの意味は、`2 行目の 補足` が次の行に出て、`<br>`・`<b>` の文字と `b` の要素が無い'
     test: test_normal_when_meaning_has_markup
 lead: '文書の作成者が本文の表を `<!-- glossary: {"term": {"column": "列名"}, "meaning": {"column": "列名"}, "aliases": {"column": "列名"}} -->` 〜 `<!-- /glossary -->` で囲むと、mdmark がその表の用語・意味・別名の列から用語を入れ、本文に出たその単語に意味のツールチップを付ける。'
 primary_actor: 文書の作成者

@@ -19,7 +19,7 @@ fields:
   - key: meaning
     title: 意味の列
     type: object
-    description: 意味の列。セルの記法を保った値を、文字のみの値と別に持つ。ツールチップには、索引の用語の意味（`terms[].meaning`）と同じ記法を Markdown として表示し、照合の結果（`collectMatches`）には文字のみの値を返却する。セルに記載した HTML は、`<br>` を改行にし、ほかのタグはセルの表示と同じく取り除く。`alias_row` が無いとき必須で、`alias_row` と一緒に記載しない
+    description: 意味の列。セルの記法を保った値を、文字のみの値と別に持つ。ツールチップには、索引の用語の意味（`terms[].meaning`）と同じ記法を Markdown として表示し、照合の結果（`collectMatches`）には文字のみの値を返却する。セルに記載した HTML は、`<br>` を改行にし、ほかのタグは取り除き、中の文字のみを残す。`alias_row` が無いとき必須で、`alias_row` と一緒に記載しない
     required: false
     example: '{"column": "意味"}'
   - key: meaning.column
