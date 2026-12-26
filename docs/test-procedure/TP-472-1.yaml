@@ -8,6 +8,21 @@ layers:
   - id: TL-2
     name: E2E テスト
     run_all: 未確定
+    notes:
+      公開用のパッケージから CLI を起動する: |-
+        シナリオ『npmのパッケージを取得してCLIを起動する』は、ビルドした作業ツリーから公開の workflow と同じ処理でパッケージを作り、一時フォルダに取得した CLI で確認する。本物の npm へは公開しない。
+
+        前提: `npm ci` で依存を入れてあり、Node は 24 以降で、npm レジストリへつながる。リポジトリの依存を読み込まないよう、上のフォルダにも `node_modules/` を持たない一時フォルダを使用する。`npm run build` は `dist/` を書き換えるため、確認の後に `git checkout -- dist` で戻す。
+
+        ```bash
+        npm run build -- --develop
+        out=$(mktemp -d) && mkdir "$out/package" "$out/work"
+        node scripts/npm-package.ts prepare --channel develop --dist dist --source . --license LICENSE --out "$out/package" --registry https://registry.npmjs.org/
+        tgz=$(npm pack "$out/package" --pack-destination "$out" --silent)
+        cd "$out/work"
+        npm_config_cache="$out/cache" npm install "$out/$tgz"
+        npx mdmark --version
+        ```
   - id: TL-3
     name: 結合テスト（フロント）
     description: Vitest の `integration-node`（ビルドの起点を子プロセスで実行する・ビルドした配布物を Node で読み込む・Claude Code プラグインの MCP サーバーとフックを実行する）と `integration-browser`（ビルドした配布物を Chromium で読み込む）と `integration-storybook`（部品の描画のインターフェースと Storybook を空きポートで起動し、ストーリーを Playwright で開く。起動に約 40 秒。続けて Chromium を 1 つ起動し、最初のストーリーを開いて Vite が依存をまとめ終えるまで待ち、約 1 分かかる。各ファイルはその Chromium に接続してストーリーを開き、開いたページをテストごとに閉じる）と `integration-browser-touch`（タッチの点がある Chromium のコンテキストで、`mount.browser.test.ts` の名前が `_by_touch` で終わるテストだけを実行する）と `integration-browser-scrollbar`（幅を占めるスクロールバーを表示した Chromium（Playwright の既定の `--hide-scrollbars` を除いて起動する）で、`mdmark-table.browser.test.ts` の名前が `_with_scrollbar` で終わるテストのみを実行する。`integration-browser` では、このテストを飛ばす）と `integration-browser-webkit`（WebKit で、`mount.browser.test.ts` と `mdmark-*.browser.test.ts` の名前が `_across_browsers` で終わるテストのみを実行する。`integration-browser` も、このテストを Chromium で実行する）と `integration-browser-tap`（タッチの点がある Chromium と WebKit のコンテキストで、`mdmark-table.browser.test.ts` の名前が `_across_browsers` で終わるテストのみを、マウスの代わりにタップで実行する）で実行する。同時に実行するファイルの数は、`integration-node`・`integration-storybook` の合計と `integration-browser`・`integration-browser-touch`・`integration-browser-scrollbar`・`integration-browser-webkit`・`integration-browser-tap` のそれぞれで CPU 数の半分（全てのプロジェクトに同じ `maxWorkers`）までにする。VS Code 拡張機能の結合テストは Vitest でなく、補足「VS Code 拡張機能」のコマンドで別に実行する
