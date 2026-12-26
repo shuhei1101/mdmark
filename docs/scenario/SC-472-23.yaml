@@ -598,10 +598,11 @@ scenarios:
       - name: mdmark を読み込むページ
         description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
       - name: 折りたたみのタブを持つ Markdown
-        description: '`<!-- tabs: {"collapse": {"open": true, "title": "入れ方の一覧"}} -->` で `### macOS`・`### Windows` を囲んだ範囲を持ち、`macOS` の中身の段落に `macOS` の文字を含む文書'
+        description: '`<!-- tabs: {"collapse": {"open": true, "title": "入れ方の一覧"}} -->` で `### macOS`・`### Windows` を囲んだ範囲を持つ文書。`macOS` の中身は段落 `手順を確認する。次に手順を実行する。` と段落 `macOS の設定を開く。`、`Windows` の中身は段落 `設定を開く。`'
         notes: '`Windows` の文字は、タブ名のみにある'
       - name: コメントの読み込みと保存の関数
-        description: 読み込みで、`macOS`・`Windows` と、折りたたみの見出しの `一覧` に付いたコメントを返却する手元の関数
+        description: 読み込みで、`macOS`・`Windows`・折りたたみの見出しの `一覧`・段落の 1 つ目の `手順` に付いた 4 件のコメントを返却する手元の関数
+        notes: '`手順` は `prefix` が `入れ方の一覧macOSWindowsmacOS`、`suffix` が `を確認する。`。前のバージョンの配布物で保存した、`prefix` にタブ名を含むコメントに該当する。ほかの 3 件は `prefix`・`suffix` とも空の文字'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -624,7 +625,9 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - タブ名のボタンの中にコメントのマーカーが無く、`macOS` のコメントのマーカーは中身の段落に付く
+      - タブ名のボタンの中と、画面に表示されないタブ名の見出しに、コメントのマーカーが無い
+      - '`macOS` のコメントのマーカーは、段落 `macOS の設定を開く。` に付く'
+      - '`手順` のコメントのマーカーは、段落の 1 つ目の `手順` に付く'
       - '`Windows` のコメントは、箇所が見つからないコメントの一覧に出る'
       - 折りたたみの見出しのマーカーを押すと吹き出しが開き、折りたたみは開いたままになる
       - 折りたたみの見出しのマーカーでない文字を押すと、折りたたみが閉じる

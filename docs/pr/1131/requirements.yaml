@@ -17,7 +17,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-80.yaml
     impact: changed
-    detail: 色の付いた文字にコメントを付けても、通常時と、コメントの箇所へ移ったときの両方で、全てのテーマで文字を読める。見出し・タイトル・列名のコメントを、開閉や並べ替えを起こさずに開ける
+    detail: 色の付いた文字にコメントを付けても、通常時と、コメントの箇所へ移った場合の両方で、全てのテーマで文字を読める。見出し・タイトル・列名のコメントを、開閉や並べ替えを起こさずに開ける。ボタンと一覧の見出しの文字にはマーカーが付かず、同じ文字の本文か、箇所が見つからないコメントの一覧に出る
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-23.yaml
@@ -73,13 +73,13 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-81.yaml
     impact: run_only
-    detail: 利用側の要素にコメントを付ける操作は変わらない。マーカーの色が変わるため、回帰を確認する
+    detail: 利用側の要素にコメントを付ける操作は変わらない。マーカーの色と、ボタンの文字に該当したコメントの扱いが文書のコメントと同じく変わるため、回帰を確認する
     depends_on:
       - docs/scenario/SC-472-80.yaml
   - kind: single
     scenario: docs/scenario/SC-797-2.yaml
     impact: run_only
-    detail: アプリの画面でコメントを付ける操作は変わらない。マーカーの色が変わるため、回帰を確認する
+    detail: アプリの画面でコメントを付ける操作は変わらない。マーカーの色と、ボタンの文字に該当したコメントの扱いが文書のコメントと同じく変わるため、回帰を確認する
     depends_on:
       - docs/scenario/SC-472-80.yaml
   - kind: single
@@ -100,6 +100,32 @@ use_cases:
     detail: 項目を確認してコメントを付ける流れは変わらない。コメントの表示が変わるため、回帰を確認する
     depends_on:
       - docs/scenario/SC-797-2.yaml
+  - kind: single
+    scenario: docs/scenario/SC-928-1.yaml
+    impact: changed
+    detail: compare の範囲の折り畳みのタイトルで、コメントと開閉を別々に操作できる。見せ方のボタンとタブ名の文字にはコメントのマーカーが付かない
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-71.yaml
+    impact: run_only
+    detail: 脚注の番号と一覧の操作は変わらない。一覧の見出しにコメントのマーカーが付かなくなり、見出しと注意書きのタイトルの中の番号の配置が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+      - docs/scenario/SC-472-21.yaml
+      - docs/scenario/SC-472-64.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-96.yaml
+    impact: run_only
+    detail: 注記のマーカーと一覧の操作は変わらない。一覧の見出しにコメントのマーカーが付かなくなるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: run_only
+    detail: 図のグループの開閉と中へ入る操作は変わらない。グループのタイトルにコメントのマーカーが付かなくなるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
 docs:
   - page: docs/guide/書き方/記法.mark.md
     new: false
@@ -115,7 +141,7 @@ docs:
     status: todo
   - page: docs/guide/記載する/ビューとコメントを使用する.mark.md
     new: false
-    change: 見出し・タイトル・列名に付いたコメントの開き方と、タブ名をコメントの対象にしないことを記載する
+    change: 見出し・タイトル・列名に付いたコメントの開き方と、ボタンと一覧の見出しの文字をコメントの対象にしないことを記載する
     status: todo
   - page: docs/guide/カスタマイズ/テーマを上書きする.md
     new: false
@@ -126,9 +152,6 @@ docs:
     change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
     status: todo
 scope_out:
-  - item: 利用側が自分で記載したボタンや `summary` の中のコメントのマーカーの入れ子
-    reason: '`mountComments` と `<mdmark-comments>` で囲む要素の構造は利用側が決定し、mdmark は変更できない'
-    plan: none
   - item: コメントを付けていない文字のコントラスト
     reason: 要望に含まれず、判断コメントの計測でも、注意書きのタイトルの検出はコメントのマーカーの背景がある箇所のみだった
     plan: none
@@ -140,4 +163,7 @@ scope_out:
     plan: none
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: タグを打つ際に release の作業で記載する
+    plan: none
+  - item: 利用側が自分で記載した `summary` の文字に、操作できるコメントのマーカーを付けること
+    reason: '`mountComments` と `<mdmark-comments>` で囲む要素の構造は利用側が決定し、mdmark は変更できない。該当したコメントは、箇所が見つからないコメントとして扱う'
     plan: none
