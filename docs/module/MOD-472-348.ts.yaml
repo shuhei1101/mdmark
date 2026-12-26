@@ -15,7 +15,7 @@ constants:
       | `frontmatter` | class に `mdmark-frontmatter` を加えたフロントマターの折りたたみ。`details` には該当しない |
       | `tabs` | `data-group` を持たないタブ（選んだタブ名を文書のキーで保つ） |
       | `table` | 表を囲む要素（並べ替えと絞り込みを文書のキーで保つ） |
-    value: '`{ "row-detail": "table:has(tr.mdmark-row-detail)", details: "details[class=\"mdmark-collapsible\"], details.mdmark-table-details", callout: "details.markdown-alert", frontmatter: "details.mdmark-frontmatter", tree: "div.mdmark-tree", code: "pre:has([data-fold-lines])", "code-wrap": ".mdmark-code", "table-tree": "div.mdmark-table[data-tree]", tabs: ".mdmark-tabs:not([data-group])", table: "div.mdmark-table" }`'
+    value: '`{ "row-detail": "table:has(tr.mdmark-row-detail)", details: "details[class=\"mdmark-collapsible\"], details.mdmark-table-details", callout: "details.mdmark-alert-details", frontmatter: "details.mdmark-frontmatter", tree: "div.mdmark-tree", code: "pre:has([data-fold-lines])", "code-wrap": ".mdmark-code", "table-tree": "div.mdmark-table[data-tree]", tabs: ".mdmark-tabs:not([data-group])", table: "div.mdmark-table" }`'
 functions:
   - name: partKey
     title: 部品の記録の鍵を作る
@@ -127,9 +127,9 @@ functions:
       - name: test_attach_details_states
         case: 正常
         summary: 押した開閉を記録し、もう一度付けると記録の開閉で始める
-        condition: '閉じた `details.mdmark-collapsible` と開いた `details.markdown-alert` に空の `states` で付け、両方の `summary` を押してから削除し、同じ HTML を再描画した要素に同じ `states` でもう一度付ける'
+        condition: '閉じた `details.mdmark-collapsible` と開いた `details.mdmark-alert-details` に空の `states` で付け、両方の `summary` を押してから削除し、同じ HTML を再描画した要素に同じ `states` でもう一度付ける'
         mock: なし
-        expected: 2 回目に付けた後、`mdmark-collapsible` が `open` を持ち、`markdown-alert` が `open` を持たない
+        expected: 2 回目に付けた後、`mdmark-collapsible` が `open` を持ち、`mdmark-alert-details` が `open` を持たない
       - name: test_attach_details_states_when_not_clicked
         case: 正常
         summary: '`summary` を押さずに変わった開閉は記録しない'

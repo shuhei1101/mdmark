@@ -64,9 +64,12 @@ functions:
         required: true
         description: 範囲の要素
     returns:
-      type: '{ text: string; nodes: Array<{ node: Text; start: number }> }'
-      description: 本文の文字とセクションの位置
-    process: 1. `TreeWalker` で文字のセクションを順に辿り、`COMMENT_EXCLUDED` の中のセクションを飛ばしてつなぐ。マーカー `.mdmark-comment-mark` の中のセクションは飛ばさない（マーカーは本文の文字を変えず、飛ばすとマーカーを付けた後に保存するコメントの前後の文字が欠ける）
+      type: '{ text: string; nodes: Array<{ node: Text; start: number }>; blocked: Array<{ start: number; end: number }> }'
+      description: 本文の文字とセクションの位置と、コメントの箇所にしない範囲（`button`・`summary`・`.mdmark-tab-title` の中の文字の位置）
+    process: |-
+      `button`・`summary`・`.mdmark-tab-title` の中の文字も本文の文字に数え、その範囲を `blocked` に入れる（`prefix`・`suffix` と比べる文字を変えないため）。要素が `root` の外の祖先なら入れない
+
+      1. `TreeWalker` で文字のセクションを順に辿り、`COMMENT_EXCLUDED` の中のセクションを飛ばしてつなぐ。マーカー `.mdmark-comment-mark` の中のセクションは飛ばさない（マーカーは本文の文字を変えず、飛ばすとマーカーを付けた後に保存するコメントの前後の文字が欠ける）
     unit_tests:
       - name: test_comment_text
         case: 正常
@@ -74,6 +77,12 @@ functions:
         condition: 段落・`code`・`.mdmark-view-switch` を持つ要素
         mock: なし
         expected: 段落の文字だけをつないだ文字
+      - name: test_comment_text_when_blocked
+        case: 正常
+        summary: ボタンなどの中の文字を数え、箇所にしない範囲として返却する
+        condition: 段落 `前`・`button` の `開く`・`summary` の `題`・`p.mdmark-tab-title` の `甲`・段落 `後` を持つ要素を、`button` の中に配置する
+        mock: なし
+        expected: '`text` が `前開く題甲後`、`blocked` が `開く`・`題`・`甲` の 3 つの範囲のみ'
   - name: locateComments
     title: コメントの箇所を探す
     container: src/comments/anchor.ts
@@ -82,15 +91,15 @@ functions:
     scope: internal
     args:
       - name: options
-        type: '{ text: string; comments: MdmarkComment[]; matchIgnore?: string }'
+        type: '{ text: string; comments: MdmarkComment[]; matchIgnore?: string; blocked?: Array<{ start: number; end: number }> }'
         required: true
-        description: 本文の文字・読み込んだコメント・比べる前に空白のほかに除外する文字（省くと除外しない）
+        description: 本文の文字・読み込んだコメント・比べる前に空白のほかに除外する文字（省くと除外しない）・箇所にしない範囲（`commentText` の `blocked`。省くと、全ての文字を箇所にできる）
     returns:
       type: '{ anchors: Array<{ start: number; end: number; comments: MdmarkComment[] }>; orphans: MdmarkComment[] }'
       description: 箇所の並び（始まりの順）と見つからないコメント
     process: |-
       1. `matchIgnore` があれば、`stripForMatch` で本文の文字と、コメントごとの `prefix`・`quote`・`suffix` から空白と `matchIgnore` の文字を除外し、手順 2・3 を除外した文字で行う。除外した `quote` が空のコメントは見つからないコメントにする
-      2. `prefix + quote + suffix` が一致する最初の位置があれば、`quote` の開始と終了を箇所にする
+      2. `quote` の範囲が `blocked` と 1 文字でも重なる候補を飛ばす（`matchIgnore` があれば、除外する前の位置に戻して比べる。手順 3 も同じ）。残りの候補の中に、`prefix + quote + suffix` が一致する最初の位置があれば、`quote` の開始と終了を箇所にする
       3. 無ければ `quote` が 1 か所だけ一致すればそこを箇所にし、0 か所か 2 か所以上なら見つからないコメントにする
       4. `matchIgnore` があれば、箇所の開始を `positions[開始]`、終了を `positions[終了 - 1] + 1` にして、除外する前の本文の文字の位置に戻す
       5. 開始と終了が同じ箇所はまとめ（保存の順を保つ）、ほかの箇所と重なる箇所は見つからないコメントにする
@@ -143,6 +152,18 @@ functions:
         condition: 同じ本文で `matchIgnore` を省き、1 件目のコメント
         mock: なし
         expected: '`orphans` に入る'
+      - name: test_locate_comments_when_blocked
+        case: 正常
+        summary: 箇所にしない範囲に重なる候補を飛ばし、残りの候補に付ける
+        condition: '`手順` が 2 か所あり、1 か所目の 1 文字が `blocked` に入る本文。前後の文字が 1 か所目と一致するコメントと、一致しないコメント'
+        mock: なし
+        expected: どちらも 2 か所目の位置
+      - name: test_locate_comments_when_only_blocked
+        case: 正常
+        summary: 候補が箇所にしない範囲のみなら見つからないにする
+        condition: '`手順` が `blocked` の中にのみある本文。`matchIgnore` を省く場合と、`matchIgnore: "「」"` の場合'
+        mock: なし
+        expected: どちらも `orphans` に入る
     refs:
       - to: IF-472-35
         item: constraints[コメントの箇所]

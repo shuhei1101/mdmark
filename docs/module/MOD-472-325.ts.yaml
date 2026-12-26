@@ -7,39 +7,45 @@ functions:
   - name: renderCollapsible
     title: 折り畳みを描く
     container: src/shared/collapsible.part.ts
-    summary: タブとステップを入れる `<details class="mdmark-collapsible">` と、エスケープした見出しの `<summary>` を返却する。`open` のときは `details` に `open` を付ける
+    summary: 部品設計『details の範囲』の HTML を返却する。タイトルを `summary` の外に配置し、`summary` は子を持たずに `aria-label` を持つ。`open` の場合は `details` に `open` を付ける
     kind: 関数
     scope: internal
     args:
       - name: options
-        type: '{ title: string; open: boolean; body: string; className?: string }'
+        type: '{ title: string; label?: string; open: boolean; body: string; detailsClass?: string; boxClass?: string; titleClass?: string }'
         required: true
-        description: 見出しの文字、既定で開くか、中身の HTML（`SLOT_MARKER` を指定できる）、`mdmark-collapsible` の後ろに加える class（省くと加えない）
+        description: タイトルの行内の HTML（エスケープ済み）、`summary` の名前の文字（省くと、タイトルからタグを除いた文字）、既定で開くか、中身の HTML（`SLOT_MARKER` を指定できる）、`details` の class（既定 `mdmark-collapsible`）、外側の `div` とタイトルの `p` に加える class（省くと加えない）
     returns:
       type: string
-      description: '`<details class="mdmark-collapsible"` で始まる HTML'
+      description: '`<div class="mdmark-fold">` で囲んだ、タイトルと `details` の HTML'
     unit_tests:
       - name: test_render_collapsible
         case: 正常
-        summary: 閉じた折り畳みに中身を入れ、見出しをエスケープする
-        condition: '`title: "a<b"`、`open: false`、`body: "<ol></ol>"`'
+        summary: 閉じた折り畳みのタイトルを `summary` の外に配置する
+        condition: '`title: "a&lt;b"`、`open: false`、`body: "<ol></ol>"`'
         mock: なし
-        expected: '`<details class="mdmark-collapsible"><summary>a&lt;b</summary><ol></ol></details>`'
+        expected: '`<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">a&lt;b</span></p><details class="mdmark-collapsible"><summary aria-label="a&lt;b"></summary><div class="mdmark-fold-body"><ol></ol></div></details></div>`'
       - name: test_render_collapsible_when_class_name
         case: 正常
-        summary: 加える class を mdmark-collapsible の後ろに付ける
-        condition: '`title: "フロントマター"`、`open: false`、`body: "<pre></pre>"`、`className: "mdmark-frontmatter"`'
+        summary: 要素ごとの class を付ける
+        condition: '`detailsClass: "mdmark-alert-details"`、`boxClass: "markdown-alert"`、`titleClass: "markdown-alert-title"`'
         mock: なし
-        expected: '`<details class="mdmark-collapsible mdmark-frontmatter"><summary>フロントマター</summary><pre></pre></details>`'
+        expected: 外側の `div` が `markdown-alert mdmark-fold`、`p` が `markdown-alert-title mdmark-fold-title`、`details` が `mdmark-alert-details`
       - name: test_render_collapsible_when_open
         case: 正常
         summary: 開いた折り畳みは open を持つ
         condition: '`title: "準備"`、`open: true`'
         mock: なし
-        expected: '`<details class="mdmark-collapsible" open><summary>準備</summary>` で始まる'
+        expected: '`<details class="mdmark-collapsible" open><summary aria-label="準備">` を持つ'
+      - name: test_render_collapsible_when_inline_markup
+        case: 正常
+        summary: '`summary` の名前を、タグを除いた文字か、指定した文字にする'
+        condition: '`title: "前の<a href=\"a.md\">リンク</a>"` で、`label` を省く場合と `label: "a\"b"` の場合'
+        mock: なし
+        expected: 1 つ目の `aria-label` が `前のリンク`、2 つ目が `a&quot;b`。どちらも `a` が `span.mdmark-label-text` の中にある
     callees:
       - 'MOD-472-313#functions[escapeHtml]'
-lead: 'タブとステップの折り畳みの HTML を受け持ち、折り畳みの外観を変えるときに参照する。'
+lead: '折り畳みの共通の HTML を受け持ち、折り畳みの外観を変えるときに参照する。'
 tags:
   - name: topic:部品
     main: true

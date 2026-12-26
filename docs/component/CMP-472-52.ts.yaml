@@ -126,6 +126,12 @@ args:
     default: 'false'
     enabled_when: '`collapsed` が `true` のとき'
     description: 折り畳みを開いた状態で出すか（末尾に `+` を付けたとき）
+  - name: titleText
+    type: string
+    required: false
+    default: なし（`title` からタグを除いた文字）
+    enabled_when: '`collapsed` が `true` で、`title` を指定した場合'
+    description: 脚注と注記の参照を含まないタイトルの文字。開閉の名前に使用する
 slots:
   - name: default
     description: 注意書きの本文（引用の 2 行目からの Markdown を HTML にしたもの）。入れ子の注意書きも配置できる
@@ -155,4 +161,4 @@ tags:
   - name: topic:部品
 uses:
   - component: CMP-472-3#
-    how: '`collapsed` が `true` の場合の折り畳み。`detailsClass` に `mdmark-alert-details`、`boxClass` に `markdown-alert markdown-alert-{kind}`、`titleClass` に `markdown-alert-title` を指定する'
+    how: '`collapsed` が `true` の場合の折り畳み。`detailsClass` に `mdmark-alert-details`、`boxClass` に `markdown-alert markdown-alert-{kind}`、`titleClass` に `markdown-alert-title`、`label` に `{種類の名前}: {titleText}` を指定する'

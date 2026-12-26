@@ -366,9 +366,9 @@ functions:
       - name: test_attach_auto_column_widths_when_collapse
         case: 正常
         summary: 折りたたむ表は、折りたたみの枠線と余白を除いた幅で列の幅と場所を決める
-        condition: 囲みの直下の `details.mdmark-table-details` の中に、はみ出す表・収まる表・長文の列を持つ表を配置し、開いた状態で付ける場合と、閉じた状態で付けてから開く場合を試す。`menuColumn` がある場合と省く場合の両方で付ける
+        condition: 囲みの直下の `div.mdmark-fold` の、`details.mdmark-table-details` の中身（`div.mdmark-fold-body`）に、はみ出す表・収まる表・長文の列を持つ表を配置し、開いた状態で付ける場合と、閉じた状態で付けてから開く場合を試す。`menuColumn` がある場合と省く場合の両方で付ける
         mock: '`onApply`・`onDecided` を記録する関数'
-        expected: どの表も、折りたたみの内側の幅（囲みの幅から `details` の枠線と余白を引いた幅）で決めた列の幅になり、開いた状態で付けた場合と、閉じた状態で付けて開いた場合の列の幅が同じ。収まる表と長文の列を持つ表は、開いた後に `scrollWidth` が `clientWidth` 以下。`data-menu-space` は `menuColumn` があるはみ出す表のみに付き、表を包む要素の幅が内側の幅より 32px 狭い。閉じた表を開くと、`onApply` と `onDecided` が 1 回ずつ呼ばれ、列の幅は変わらない
+        expected: どの表も、折りたたみの内側の幅（囲みの幅から、`div.mdmark-fold` の枠線と `div.mdmark-fold-body` の余白を引いた幅）で決めた列の幅になり、開いた状態で付けた場合と、閉じた状態で付けて開いた場合の列の幅が同じ。収まる表と長文の列を持つ表は、開いた後に `scrollWidth` が `clientWidth` 以下。`data-menu-space` は `menuColumn` があるはみ出す表のみに付き、表を包む要素の幅が内側の幅より 32px 狭い。閉じた表を開くと、`onApply` と `onDecided` が 1 回ずつ呼ばれ、列の幅は変わらない
       - name: test_attach_auto_column_widths_when_many_resized
         case: 正常
         summary: 多数の表の見える幅が同時に変わっても、レイアウトの計算の回数を同じにする
@@ -471,7 +471,7 @@ notes:
   表のメニューのボタンの場所: |-
     `menuColumn` が列（ボタンの列）を返却する表は、列の幅を決める工程で場所の有無も決める。
     「余白」は、見出しのセルの `mdmark-th-menu-space` の有無による右の余白の差で、付ける際に全ての見出しのセルで取得する。
-    「内側の幅」は、囲みの `clientWidth`。折りたたむ表（表を包む要素の親が `details.mdmark-table-details`）では、その左右の枠線と余白を引いた幅。`details` は収まる表の幅まで縮み、閉じている間は見出しの幅になるため、`details` 自身の幅は使用しない。
+    「内側の幅」は、囲みの `clientWidth`。折りたたむ表（表を包む要素の親が `div.mdmark-fold-body`）では、その左右の余白と、`div.mdmark-fold` の左右の枠線を引いた幅。`div.mdmark-fold` は収まる表の幅まで縮み、閉じている間はタイトルの幅になるため、自身の幅は使用しない。開閉は `div.mdmark-fold-body` を囲む `details` の `toggle` で受ける。
     「表の見える幅」は、内側の幅（場所を取る場合は `TABLE_MENU_SPACE` を引いた幅）で、`cap` と `available` に使用する。表のメニューのボタンを持たない表も同じ。
 
     1. 場所を取らない見える幅と、ボタンの列の見出しの下限と `floor` に余白を加えた幅で、列の幅を計算する

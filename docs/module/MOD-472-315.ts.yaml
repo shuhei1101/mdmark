@@ -83,6 +83,7 @@ functions:
       - '#functions[renderTableMenu]'
       - '#functions[renderRawToggle]'
       - MOD-472-218#functions[compareSortCells]
+      - MOD-472-325#functions[renderCollapsible]
     unit_tests:
       - name: test_render_table
         case: 正常
@@ -95,7 +96,7 @@ functions:
         summary: 閉じた表は折り畳みに入れる
         condition: '`collapse: closed`、`rowCount: 3`'
         mock: なし
-        expected: '`<details class="mdmark-table-details"><summary>表（3 行）</summary>` を持ち、`open` を持たない'
+        expected: 'タイトルが `表（3 行）` の `div.mdmark-fold` の中に `<details class="mdmark-table-details">` を持ち、`open` を持たない'
       - name: test_render_table_when_filtered
         case: 正常
         summary: 適用した絞り込みに合わない行を隠し、一致する行が無ければ通知の行を出す
@@ -143,7 +144,7 @@ functions:
         summary: 開いた折り畳みの見出しを title にし、エスケープする
         condition: '部品設計の `OpenTitle`（`collapse: open`、`title: リリースの一覧`）と、`title: a<b` にしたもの'
         mock: なし
-        expected: 1 つ目が `<details class="mdmark-table-details" open><summary>リリースの一覧</summary>`、2 つ目の `summary` が `a&lt;b`
+        expected: 1 つ目は、タイトルが `リリースの一覧` で `<details class="mdmark-table-details" open>` を持つ。2 つ目は、タイトルと `summary` の `aria-label` が `a&lt;b`
       - name: test_render_table_when_long_columns
         case: 正常
         summary: 長文の列と列の幅の範囲を囲みにコピーし、自動の列の幅を入れる
@@ -313,7 +314,7 @@ functions:
       - name: options
         type: '{ id: string; column: number; label: string; features: string[]; sortable?: boolean; filter?: { kind: "select" | "text" | "date"; values: string[] }; active?: boolean; open?: boolean; value?: FilterValue; pinVisible?: boolean; pinPressed?: boolean; pinUnpinned?: boolean; pinMode?: TablePinMode; width?: number }'
         required: true
-        description: ドロワーの id の頭、列の位置、列名、機能、並べ替えのボタンにするか（既定 `true`。`false` なら `features` に `sort` があっても列名を `span.mdmark-th-label` にする）、絞り込み（`select` は候補の値）、絞り込み中か、ドロワーを開いているか、適用している絞り込み、ピン止めのボタンを出すか（既定 `false`。`mount` が幅を測って決め、Storybook は `overflow` で出す）、ピン止めのボタンを押した状態にするか、ピン止めのボタンを見えている幅に収まらず留まっていない状態にするか（既定 `false`。`true` なら `is-unpinned` を付け、`aria-label` と `title` に `（表の幅に収まらないため留まっていません）` を付ける。`mount` が入れ、Storybook は `unpinned` で入れる）、つまみを描く時点の列の幅（px。`renderTable` が `widths`・`autoWidths` のその列の幅を指定する。`mount` は指定せず、操作を付けた後に `attachColumnResize` が更新する）、ピン止めの動き（省くと `DEFAULT_TABLE_PIN_MODE`。ボタンの `aria-label` は `each` なら `「{列名}」の列をピン止め`、`through` なら `「{列名}」の列までピン止め`）
+        description: ドロワーの id の頭、列の位置、列名、機能、並べ替えのボタンにするか（既定 `true`。列名はどちらも `span.mdmark-th-label` にし、ボタンにする場合は `is-sortable` を加えて、その後ろに子を持たない `button.mdmark-sort` を配置する。`false` なら `features` に `sort` があってもボタンを配置しない）、絞り込み（`select` は候補の値）、絞り込み中か、ドロワーを開いているか、適用している絞り込み、ピン止めのボタンを出すか（既定 `false`。`mount` が幅を測って決め、Storybook は `overflow` で出す）、ピン止めのボタンを押した状態にするか、ピン止めのボタンを見えている幅に収まらず留まっていない状態にするか（既定 `false`。`true` なら `is-unpinned` を付け、`aria-label` と `title` に `（表の幅に収まらないため留まっていません）` を付ける。`mount` が入れ、Storybook は `unpinned` で入れる）、つまみを描く時点の列の幅（px。`renderTable` が `widths`・`autoWidths` のその列の幅を指定する。`mount` は指定せず、操作を付けた後に `attachColumnResize` が更新する）、ピン止めの動き（省くと `DEFAULT_TABLE_PIN_MODE`。ボタンの `aria-label` は `each` なら `「{列名}」の列をピン止め`、`through` なら `「{列名}」の列までピン止め`）
     returns:
       type: '{ header: string; drawer: string }'
       description: 見出しの中身とドロワー（絞り込みが無ければ空）
@@ -326,7 +327,7 @@ functions:
         summary: 値を選ぶドロワーとボタンを返却する
         condition: '`features: [sort, pin, filter]`、`filter: { kind: select, values: ["りんご", "みかん"] }`、列名 `名前`'
         mock: なし
-        expected: '`header` に `mdmark-sort`（中身が `<span class="mdmark-label-text">名前</span>`）・`mdmark-filter`（`aria-label="「名前」で絞り込む"`）・`mdmark-pin`（`hidden`）、`drawer` に `hidden` の `mdmark-filter-drawer`・候補の検索欄・2 つのチェックボックス・`絞り込みを解除`'
+        expected: '`header` に `<span class="mdmark-th-label is-sortable">名前</span>`・`mdmark-sort`（子を持たず、`aria-label` が `名前`）・`mdmark-filter`（`aria-label="「名前」で絞り込む"`）・`mdmark-pin`（`hidden`）、`drawer` に `hidden` の `mdmark-filter-drawer`・候補の検索欄・2 つのチェックボックス・`絞り込みを解除`'
       - name: test_render_table_tools_when_not_sortable
         case: 正常
         summary: sortable が false の列は並べ替えのボタンにせず、ほかのボタンは付ける

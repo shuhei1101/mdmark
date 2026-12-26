@@ -34,6 +34,11 @@ args:
     required: false
     default: なし（`mdmark-fold-title` のみ）
     description: タイトルの `p` に加える class。注意書きは `markdown-alert-title` を指定する
+  - name: label
+    type: string
+    required: false
+    default: なし（`title` からタグを除いた文字）
+    description: '`summary` の `aria-label` の文字。脚注と注記の参照を持つタイトルでは、参照を除いた文字を指定する'
 states:
   - name: Closed
     description: 閉じた状態
