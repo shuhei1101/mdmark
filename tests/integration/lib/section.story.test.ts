@@ -109,3 +109,27 @@ test("test_unmounted", async () => {
   await expect(body.getAttribute("hidden")).resolves.toBeNull();
   await expect(body.isVisible()).resolves.toBe(true);
 });
+
+// 見出しに ID を付けないセクションは、見出しを指してもアンカーが出ず、開閉のボタンが中身の id を指す（WithoutHeadingId）
+test("test_without_heading_id", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-section--without-heading-id",
+  });
+  // 検証
+  const heading = page.locator("h2.mdmark-heading");
+  await expect(heading.getAttribute("id")).resolves.toBeNull();
+  await heading.hover();
+  await expect(page.locator(".mdmark-anchor").count()).resolves.toBe(0);
+  const toggle = page.locator(".mdmark-section-toggle");
+  await expect(toggle.getAttribute("aria-expanded")).resolves.toBe("true");
+  const body = page.locator(".mdmark-section-body");
+  await expect(toggle.getAttribute("aria-controls")).resolves.toBe(
+    await body.getAttribute("id"),
+  );
+  await expect(body.getAttribute("data-section-key")).resolves.toBe(
+    "section-概要",
+  );
+  await expect(body.isVisible()).resolves.toBe(true);
+  await expect(markTransform(page)).resolves.toBe("none");
+});

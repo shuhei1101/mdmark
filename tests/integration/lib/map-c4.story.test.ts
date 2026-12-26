@@ -12,6 +12,7 @@ import {
   expectCountBelowTitle,
   overlaps,
   pageOverflows,
+  wireLabelOverlaps,
 } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -365,4 +366,47 @@ test("test_deployment_line_breaks", async () => {
   await expectLineTexts({ kind: "c4-deployment", reader });
   await expectNoBreakTags({ label: "c4-deployment", reader });
   await expectFlowApart({ kind: "c4-deployment", reader });
+});
+
+// 関係の長いラベルを、要素にもほかのラベルにも重ねずに描く（WireLabelsClear）
+test("test_wire_labels_clear", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "wire-labels-clear" });
+  // 検証
+  await expect(wireLabelOverlaps({ page })).resolves.toEqual({
+    count: 5,
+    hits: [],
+  });
+});
+
+// 置き場所が無くラベルを描かない関係を再生している間、線の中ほどにラベルを出し、重なる薄くしたラベルを隠す（DynamicPlayingUnplacedLabel）
+test("test_dynamic_playing_unplaced_label", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "dynamic-playing-unplaced-label" });
+  // 検証
+  const playing = page.locator(".map-c4-playing-label");
+  await expect(playing.isVisible()).resolves.toBe(true);
+  const label = "入力した注文の内容を検査して受付へ送る";
+  await expect(playing.textContent()).resolves.toContain(label);
+  const [middle, box] = await Promise.all([
+    page
+      .locator('path.mdmark-diagram-wire[data-wire="r1"]')
+      .evaluate((path) => {
+        if (!(path instanceof SVGPathElement)) throw new Error("線でない");
+        const point = path
+          .getPointAtLength(path.getTotalLength() / 2)
+          .matrixTransform(path.getScreenCTM() ?? undefined);
+        return { x: point.x, y: point.y };
+      }),
+    playing.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    }),
+  ]);
+  // 描く線の端は、矢じりの分だけ短い
+  expect(Math.hypot(middle.x - box.x, middle.y - box.y)).toBeLessThanOrEqual(4);
+  await expect(wireLabelOverlaps({ page, except: label })).resolves.toEqual({
+    count: 1,
+    hits: [],
+  });
 });

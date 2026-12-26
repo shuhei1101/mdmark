@@ -488,6 +488,9 @@ files:
   - path: integration/lib/focus-check.ts
     description: カスタム要素の結合テストで、データの代入の前後のフォーカスとスクロールの位置を確認する処理を受け持ち、フォーカスを確認する結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:dom, topic:フォーカス]
+  - path: integration/lib/reading-check.ts
+    description: 結合テストで、要素の後ろに段落を並べ、描き直しの前後の画面の更新ごとに、読んでいる段落の位置と `overflow-anchor` を確認する処理を受け持ち、表示位置を確認する結合テストの準備や確認方法を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:dom, topic:スクロール]
   - path: integration/lib/resized-tables.ts
     description: 多数の表の大きさが同時に変わる場合の結合テストが使用する、表の状態の取得と比較・レイアウトの計算の回数の計測・再計算を失敗させる差し替えを受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:テーブル, topic:レイアウト, topic:幅, topic:フィクスチャ]

@@ -5,6 +5,7 @@ import {
   placeAfter,
   selectIn,
 } from "./focus-check.ts";
+import { expectElementReadingKept } from "./reading-check.ts";
 
 /** グラフのカスタム要素のプロパティ */
 type GraphElement = HTMLElement & { definition?: unknown };
@@ -185,6 +186,7 @@ test("test_normal_when_focus_kept_on_definition_assigned_across_browsers", async
         element.definition = definition;
       },
       replaced: at("figure.mdmark-diagram"),
+      vertical: () => outside.getBoundingClientRect().top,
     });
   };
   // 実行・検証: 同じ内容
@@ -226,3 +228,46 @@ test("test_normal_when_focus_kept_on_definition_assigned_across_browsers", async
   // 実行・検証: 要素の外
   await check({ label: "要素の外", from: () => outside, to: () => outside });
 });
+
+// definition の代入の前後で、要素より後ろの読んでいる段落の画面上の位置を保つ（正常系（定義を代入し直しても読んでいる位置を保つ））
+test("test_normal_when_reading_position_kept_across_browsers", async () => {
+  // 準備
+  await loadBuilt();
+  const definition = lineDefinition(5);
+  // 実行・検証
+  await expectElementReadingKept({
+    create: () => {
+      const element: GraphElement = document.createElement("mdmark-graph");
+      element.definition = definition;
+      return {
+        element,
+        drawn: () =>
+          vi.waitFor(() => {
+            expect(
+              element.querySelector("figure.mdmark-diagram"),
+            ).not.toBeNull();
+          }),
+      };
+    },
+    assigns: [
+      {
+        label: "同じ内容",
+        assign: (element) => {
+          Object.assign(element, { definition: lineDefinition(5) });
+        },
+      },
+      {
+        label: "折り返すタイトル",
+        taller: true,
+        assign: (element) => {
+          Object.assign(element, {
+            definition: {
+              ...definition,
+              title: "折り返す長さのタイトル。".repeat(12),
+            },
+          });
+        },
+      },
+    ],
+  });
+}, 60_000);

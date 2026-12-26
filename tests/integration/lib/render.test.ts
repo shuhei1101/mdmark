@@ -6193,3 +6193,73 @@ test("test_normal_when_plain_map_title_has_line_breaks", async () => {
     '{"title":"図の一 図の二"}',
   ]);
 });
+
+/** 改行と見出しの ID の指定を確認する文書。1 つ目のセクションは改行の無い `<br>` を持たず、2 つ目は行末に `<br>` を持つ */
+const TEXT_OPTIONS_MARKDOWN = [
+  "<!-- toc -->",
+  "",
+  "## 概要",
+  "",
+  "一行目の文字",
+  "二行目の文字",
+  "",
+  "## 詳細 {#detail}",
+  "",
+  "三行目の文字<br>",
+  "四行目の文字",
+  "",
+].join("\n");
+
+// breaks と headingIds の指定で、改行と見出しの出力を呼び出しごとに切り替える（正常系（1 つの改行と見出しの ID を指定する））
+test("test_normal_when_breaks_and_heading_ids_specified", async () => {
+  // 準備
+  const { render } = await loadBuilt();
+  const markdown = TEXT_OPTIONS_MARKDOWN;
+  const breakCounts = (html: string): number[] =>
+    [...html.matchAll(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/g)]
+      .map(([, inner = ""]) => inner)
+      .filter((inner) => inner.includes("行目の文字"))
+      .map((inner) => [...inner.matchAll(/<br\s*\/?>/g)].length);
+  const headingIds = (html: string): string[] =>
+    [...html.matchAll(/<h2[^>]*\sid="([^"]*)"/g)].map(([, id = ""]) => id);
+  // 実行
+  const first = render({ markdown });
+  const broken = render({ markdown, breaks: true });
+  const plain = render({ markdown, headingIds: false });
+  const last = render({ markdown });
+  // 検証
+  expect(headingIds(first)).toEqual(["概要", "detail"]);
+  expect(breakCounts(first)).toEqual([0, 1]);
+  expect(breakCounts(broken)).toEqual([1, 1]);
+  expect(broken).toContain("<br />");
+  expect(headingIds(broken)).toEqual(headingIds(first));
+  expect(plain).toMatch(/<h2[^>]*>/);
+  expect(headingIds(plain)).toEqual([]);
+  expect(plain).not.toContain("mdmark-anchor");
+  expect(plain).not.toContain("mdmark-toc");
+  expect(plain).not.toContain("{#detail}");
+  expect(
+    [...plain.matchAll(/<div class="mdmark-section-body"[^>]*>/g)].map(
+      ([tag]) => /data-section-key="([^"]*)"/.exec(tag)?.[1],
+    ),
+  ).toEqual(["section-概要", "section-detail"]);
+  expect(last).toBe(first);
+});
+
+// breaks と headingIds に真偽値でない値を指定すると、TypeError を投げる（異常系（改行と見出しの ID の指定が真偽値でない・TypeError））
+test("test_error_when_breaks_or_heading_ids_not_boolean", async () => {
+  // 準備
+  const { render } = await loadBuilt();
+  for (const [name, value] of Object.entries({
+    breaks: "true",
+    headingIds: 0,
+  })) {
+    const options = unchecked<Parameters<typeof render>[0]>({
+      markdown: TEXT_OPTIONS_MARKDOWN,
+      [name]: value,
+    });
+    // 実行・検証
+    expect(() => render(options), name).toThrow(TypeError);
+    expect(() => render(options), name).toThrow(name);
+  }
+});

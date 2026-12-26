@@ -453,3 +453,64 @@ export const targetSizeViolations = async (page: Page): Promise<string[]> => {
     );
   });
 };
+
+/** 線のラベルが、ノード・多重度の文字・ほかのラベルと 1px を超えて重なる組の名前と、描いたラベルの数。`except` に該当する文字のラベルは、ノードとの重なりを数えない */
+export const wireLabelOverlaps = ({
+  page,
+  except = "",
+}: {
+  page: Page;
+  except?: string;
+}): Promise<{ count: number; hits: string[] }> =>
+  page.evaluate((excepted) => {
+    const boxesOf = (selector: string) =>
+      [...document.querySelectorAll<HTMLElement>(selector)]
+        .filter((item) => item.checkVisibility({ visibilityProperty: true }))
+        .map((item) => ({
+          name: item.dataset["node"] ?? item.textContent,
+          box: item.getBoundingClientRect(),
+        }));
+    const labels = boxesOf(
+      ".mdmark-diagram-label, .map-er-label, .map-state-loop-label",
+    );
+    const obstacles = boxesOf(
+      ".mdmark-diagram-stage [data-node], .map-er-cardinality",
+    );
+    const hits = labels.flatMap((...[a, index]) =>
+      [
+        ...(excepted !== "" && a.name.includes(excepted) ? [] : obstacles),
+        ...labels.slice(index + 1),
+      ]
+        .filter(
+          (b) =>
+            Math.min(a.box.right, b.box.right) -
+              Math.max(a.box.left, b.box.left) >
+              1 &&
+            Math.min(a.box.bottom, b.box.bottom) -
+              Math.max(a.box.top, b.box.top) >
+              1,
+        )
+        .map((b) => `${a.name} と ${b.name}`),
+    );
+    return { count: labels.length, hits };
+  }, except);
+
+/** ラベルを描かない線の押せる帯が、ラベルで始まるツールチップの持ち主であることを確認する */
+export const expectLabelInTooltip = async ({
+  page,
+  label,
+}: {
+  page: Page;
+  label: string;
+}): Promise<void> => {
+  await expect(wireLabelOverlaps({ page })).resolves.toEqual({
+    count: 0,
+    hits: [],
+  });
+  // ストーリーは操作を付けない HTML のため、閉じたツールチップの中身で確認する
+  await expect(
+    page.locator(".map-wire-hit [data-tip-owner]").count(),
+  ).resolves.toBe(1);
+  const tips = await page.locator('[role="tooltip"]').allTextContents();
+  expect(tips.filter((tip) => tip.startsWith(label))).toHaveLength(1);
+};
