@@ -15,6 +15,7 @@ import {
 import {
   checkViewElementOptions,
   checkViewOptions,
+  type MdmarkViewBoardColumn,
   type MdmarkViewOptions,
   type ViewIconName,
 } from "./spec.ts";
@@ -52,6 +53,7 @@ const PROPERTIES = [
   "selected",
   "order",
   "columnEmptyText",
+  "boardColumns",
   "viewSwitch",
   "filterDrawer",
   "stackMaxWidth",
@@ -147,6 +149,7 @@ export class MdmarkViewElement extends BaseElement {
   #selected: string | undefined;
   #order: string[] | undefined;
   #columnEmptyText: Record<string, string> | undefined;
+  #boardColumns: Record<string, MdmarkViewBoardColumn | undefined> | undefined;
   #viewSwitch: boolean | undefined;
   #filterDrawer: boolean | undefined;
   #stackMaxWidth: number | undefined;
@@ -279,6 +282,21 @@ export class MdmarkViewElement extends BaseElement {
 
   set columnEmptyText(value: Record<string, string> | undefined) {
     this.#columnEmptyText = value;
+    this.#stale = true;
+    this.scheduleRender();
+  }
+
+  /** ボードの列の値ごとの、見出しの件数と末尾の要素 */
+  get boardColumns():
+    | Record<string, MdmarkViewBoardColumn | undefined>
+    | undefined {
+    return this.#boardColumns;
+  }
+
+  set boardColumns(value:
+    | Record<string, MdmarkViewBoardColumn | undefined>
+    | undefined,) {
+    this.#boardColumns = value;
     this.#stale = true;
     this.scheduleRender();
   }
@@ -456,6 +474,7 @@ export class MdmarkViewElement extends BaseElement {
         selected: this.#selected,
         order: this.#order,
         columnEmptyText: this.#columnEmptyText,
+        boardColumns: this.#boardColumns,
         viewSwitch: this.#viewSwitch,
         filterDrawer: this.#filterDrawer,
         stacked: this.#isStacked(),
@@ -542,6 +561,7 @@ export class MdmarkViewElement extends BaseElement {
     const elementIssue = checkViewElementOptions({
       order: this.#order,
       columnEmptyText: this.#columnEmptyText,
+      boardColumns: this.#boardColumns,
       viewSwitch: this.#viewSwitch,
       filterDrawer: this.#filterDrawer,
       stackMaxWidth: this.#stackMaxWidth,

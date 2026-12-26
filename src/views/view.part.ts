@@ -160,6 +160,14 @@ const renderCard = ({
   return `<li class="mdmark-view-card"${pressable}${selectedAttribute}>${content}</li>`;
 };
 
+/** ボードの列 1 つの指定 */
+type ViewBoardColumn = {
+  /** 列の見出しに、項目の数の代わりに出す件数 */
+  count?: number | undefined;
+  /** 列の末尾に、要素を差し込む空の場所を持たせるか */
+  footer?: boolean | undefined;
+};
+
 /** 値ごとの列に項目を並べたボードの HTML を返却する。`group` が列の位置でなければ空のボード */
 export const renderViewBoard = ({
   columns,
@@ -172,6 +180,7 @@ export const renderViewBoard = ({
   selected,
   order = [],
   columnEmptyText = {},
+  boardColumns = {},
   stacked,
   dragScroll,
 }: {
@@ -195,6 +204,8 @@ export const renderViewBoard = ({
   order?: string[] | undefined;
   /** 0 件の列に出す、値ごとの文言 */
   columnEmptyText?: Record<string, string> | undefined;
+  /** 列の値ごとの、見出しに出す件数と、末尾の要素を差し込む場所を持たせるか */
+  boardColumns?: Record<string, ViewBoardColumn> | undefined;
   /** 列を縦に並べるか */
   stacked?: boolean | undefined;
   /** 背景のドラッグで横にスクロールするか */
@@ -243,7 +254,14 @@ export const renderViewBoard = ({
       rows.length === 0
         ? `<p class="mdmark-view-column-empty">${Object.hasOwn(columnEmptyText, value) ? escapeHtml(columnEmptyText[value] ?? "") : ""}</p>`
         : `<ul class="mdmark-view-cards" aria-label="${label}">${cards}</ul>`;
-    return `<div class="mdmark-view-column"><p class="mdmark-view-column-head">${viewIcon(iconName ?? FALLBACK_VALUE_ICON)}<span class="mdmark-view-column-name">${label}</span><span class="mdmark-view-column-count">${rows.length.toLocaleString("ja-JP")}</span></p>${body}</div>`;
+    const column = Object.hasOwn(boardColumns, value)
+      ? boardColumns[value]
+      : undefined;
+    const count = (column?.count ?? rows.length).toLocaleString("ja-JP");
+    const footer = column?.footer
+      ? `<div class="mdmark-view-column-footer" data-column="${label}"></div>`
+      : "";
+    return `<div class="mdmark-view-column"><p class="mdmark-view-column-head">${viewIcon(iconName ?? FALLBACK_VALUE_ICON)}<span class="mdmark-view-column-name">${label}</span><span class="mdmark-view-column-count">${count}</span></p>${body}${footer}</div>`;
   });
   return `${open}${columnsHtml.join("")}</div>`;
 };
@@ -325,6 +343,7 @@ const viewHead = ({
       selected,
       order: props.order,
       columnEmptyText: props.columnEmptyText,
+      boardColumns: props.boardColumns,
       stacked: props.stacked,
       dragScroll: props.dragScroll,
     })
@@ -364,6 +383,7 @@ export const renderView = ({
   cardSlots,
   order,
   columnEmptyText,
+  boardColumns,
   viewSwitch,
   stacked,
   dragScroll,
@@ -398,6 +418,8 @@ export const renderView = ({
   order?: string[] | undefined;
   /** ボードの 0 件の列に出す、値ごとの文言 */
   columnEmptyText?: Record<string, string> | undefined;
+  /** 列の値ごとの、見出しに出す件数と、末尾の要素を差し込む場所を持たせるか */
+  boardColumns?: Record<string, ViewBoardColumn> | undefined;
   /** `false` のときはボードと表形式の切り替えを出さない */
   viewSwitch?: boolean | undefined;
   /** `false` のときは表形式の絞り込みを出さない */
@@ -438,6 +460,7 @@ export const renderView = ({
             cardSlots,
             order,
             columnEmptyText,
+            boardColumns,
             viewSwitch,
             stacked,
             dragScroll,

@@ -18,6 +18,8 @@ import { focusTableScroller } from "../table/table.interact.ts";
 export type ViewFocusPlace =
   /** ボードのカードか、カードの中の要素 */
   | { kind: "card"; key: string; content: FocusContent | undefined }
+  /** 列の末尾の要素か、その中の要素（描き直しでも同じ要素を配置する） */
+  | { kind: "footer"; element: FocusableElement }
   /** ビューの切り替えのボタンとボード（描き直した後に同じ役割の要素を探すセレクター） */
   | { kind: "control"; selector: string }
   /** 表形式の表の中の要素（場所は記録の `table` が持つ） */
@@ -41,6 +43,9 @@ const CARD = ".mdmark-view-card[data-key]";
 /** ボード */
 const BOARD = ".mdmark-view-board";
 
+/** 列の末尾の要素の差し込む場所 */
+const FOOTER = ".mdmark-view-column-footer";
+
 /** 表形式の表の囲み */
 const TABLE = ".mdmark-view-table .mdmark-table";
 
@@ -54,6 +59,10 @@ const keyOf = (card: HTMLElement): string => card.dataset["key"] ?? "";
 
 /** ビューの中の要素の場所 */
 const placeOf = (element: FocusableElement): ViewFocusPlace => {
+  // 末尾の要素の中の表とカードは、このビューのものではないため、先に判定する
+  if (element.closest(FOOTER)) {
+    return { kind: "footer", element };
+  }
   if (element.closest(TABLE)) {
     return { kind: "table" };
   }
@@ -147,10 +156,12 @@ const targetsOf = ({
   root: HTMLElement;
   cards: HTMLElement[];
   record: ViewFocusRecord;
-}): Array<HTMLElement | null | undefined> => {
+}): Array<FocusableElement | null | undefined> => {
   switch (place?.kind) {
     case "card":
       return cardTargets({ cards, order, place });
+    case "footer":
+      return root.contains(place.element) ? [place.element] : [];
     case "control":
       return [root.querySelector<HTMLElement>(place.selector)];
     case "table":
@@ -159,7 +170,7 @@ const targetsOf = ({
   }
 };
 
-/** 記録に対応するカード・カードの中の要素・切り替えのボタン・表の行へフォーカスを移し、Tab の対象のカードを 1 つにする */
+/** 記録に対応するカード・カードの中の要素・列の末尾の要素・切り替えのボタン・表の行へフォーカスを移し、Tab の対象のカードを 1 つにする */
 export const restoreViewFocus = ({
   root,
   record,

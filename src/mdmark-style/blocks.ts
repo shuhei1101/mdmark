@@ -1,13 +1,16 @@
 import type { Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
-import { readCodeSpec } from "../code-block/code-block.syntax.ts";
+import {
+  readCodeSpec,
+  splitInfoString,
+} from "../code-block/code-block.syntax.ts";
 import { DEFAULT_DETAILS_TITLE } from "../layout/details.syntax.ts";
 import { type MarkOptions, readMarkArgs } from "../render/mark-options.ts";
 import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import { parseCsv } from "../table/csv.syntax.ts";
 import {
   countTreeLines,
-  PLAIN_TREE_EXCLUDED_LANGUAGES,
+  isPlainTreeLanguage,
   PLAIN_TREE_MIN_LINES,
   parseTree,
   type TreeNode,
@@ -906,7 +909,7 @@ const partBlockOf = ({
     : undefined;
 };
 
-/** 言語が tree でなくても、罫線の行を持つコードブロックはファイルツリーにする */
+/** 言語なしか文字のみの言語で、罫線の行を持つコードブロックは、ファイルツリーにする */
 const isPlainTree = ({
   plainTree,
   parts,
@@ -921,7 +924,7 @@ const isPlainTree = ({
   plainTree &&
   parts.tree &&
   parts.code &&
-  !PLAIN_TREE_EXCLUDED_LANGUAGES.includes(lang) &&
+  isPlainTreeLanguage(splitInfoString(lang).language) &&
   countTreeLines(source) >= PLAIN_TREE_MIN_LINES;
 
 /** コードブロックの塊 */
