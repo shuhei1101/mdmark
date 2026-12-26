@@ -614,3 +614,42 @@ test("test_term_segments_when_not_underlined", async () => {
   expect(draw).not.toHaveBeenCalled();
   expect(segments).toEqual([{ kind: "text", content: "索引を参照する" }]);
 });
+
+// 描いた説明のみを保留し、文字のみの意味とツールチップの要素は残す（正常系）
+test("test_term_segments_when_held", async () => {
+  // 準備
+  const { termSegments, buildDictionary } = await loadSegments();
+  const value = '<span class="mdmark-value"><strong>描いた値</strong></span>';
+  const draw = vi.fn<DrawDescription>(({ source }) =>
+    source.kind === "glossary" ? "文字のみ" : value,
+  );
+  const hold = vi.fn<(html: string) => string>(() => "【保留】");
+  let count = 0;
+  // 実行
+  const segments = termSegments({
+    text: "索引、表、レビュー",
+    dictionary: buildDictionary(SOURCE_OPTIONS),
+    ownPath: "cur.md",
+    seen: { terms: new Set(), docs: new Set(), avoided: new Set() },
+    nextTipId: () => {
+      count += 1;
+      return `t${String(count)}`;
+    },
+    nonce: "n",
+    draw,
+    hold,
+  });
+  // 検証
+  const tips = segments.flatMap((segment) =>
+    segment.kind === "tip" ? [segment.html] : [],
+  );
+  expect(hold.mock.calls).toEqual([[value], [value]]);
+  expect(tips.map((html) => html.includes("【保留】"))).toEqual([
+    true,
+    false,
+    true,
+  ]);
+  expect(tips[1]).toContain("文字のみ");
+  expect(tips.join("")).not.toContain("mdmark-value");
+  expect(tips[0]).toContain('data-mdmark-own="n"');
+});

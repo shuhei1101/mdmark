@@ -74,6 +74,34 @@ test("test_render_document", async () => {
   expect(rendered.html).not.toContain("<!--");
 });
 
+// 説明は検査の後に戻し、文書と索引に記載した保留のマーカーの文字は説明に置き換えない（正常系）
+test("test_render_document_when_descriptions_held", async () => {
+  // 準備
+  const { renderDocument } = await loadRender();
+  const forged = "\u0000mdmark-held-0\u00000\u0000mdmark-held-0\u0000";
+  // 実行
+  const { html } = renderDocument({
+    markdown: `用語と${forged}<script>alert(1)</script>\n`,
+    config: { ...resolvedConfig(), features: { glossary: true } },
+    index: {
+      schema: 2,
+      docs: [],
+      terms: [
+        {
+          id: "term",
+          term: "用語",
+          meaning: `**強調** ${forged} <img src=x onerror=alert(1)> [悪い例](javascript:alert(1))`,
+        },
+      ],
+    },
+  });
+  // 検証
+  expect(html.match(/<strong>強調<\/strong>/g)).toHaveLength(1);
+  expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
+  expect(html).not.toMatch(/<script|<img|href="javascript:|data-mdmark-own/);
+  expect(html.match(/mdmark-held-0/g)).toHaveLength(4);
+});
+
 // 同じ入力には同じ文字列を返却する（解析器を使い回しても前の呼び出しのマーカーが残らない）（正常系）
 test("test_render_document_when_same_input", async () => {
   // 準備
