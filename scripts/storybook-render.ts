@@ -2812,6 +2812,33 @@ const mapFlowStoryData = (args: PartArgs): string => {
     : MAP_DATA;
 };
 
+/** 補足を持たない構成図のストーリーの見本（範囲の外の純粋な Mermaid と同じ） */
+const PLAIN_FLOW_SOURCES = [
+  "plain",
+  "styled",
+  "wire-ends",
+  "icons-shapes",
+  "decision",
+  "headless",
+  "long-title",
+  "wire-crosses-title",
+  "group-title-widths",
+];
+
+/** 構成図のストーリーの説明（見本の補足の説明に、引数の説明を重ねる） */
+const mapFlowStoryNotes = ({
+  args,
+  data,
+}: {
+  args: PartArgs;
+  data: ReturnType<typeof parseMapData>["data"];
+}): Record<string, string> => ({
+  ...(PLAIN_FLOW_SOURCES.includes(textArg(args["source"]))
+    ? {}
+    : noteTexts(data.notes)),
+  ...jsonObject({ value: args["notes"], is: recordOf(isString) }),
+});
+
 /** 部品『mapの構成図』の 1 つの図の枠 */
 const mapFlowStory = (args: PartArgs): string => {
   const entered =
@@ -2856,23 +2883,7 @@ const mapFlowStory = (args: PartArgs): string => {
       layout,
       kinds: MAP_CONFIG.kinds,
       lines: mapFlowStoryLines(args),
-      // 範囲の外の純粋な Mermaid は補足を持たない
-      notes: [
-        "plain",
-        "styled",
-        "wire-ends",
-        "icons-shapes",
-        "decision",
-        "headless",
-        "long-title",
-        "wire-crosses-title",
-        "group-title-widths",
-      ].includes(textArg(args["source"]))
-        ? (jsonObject({ value: args["notes"], is: recordOf(isString) }) ?? {})
-        : {
-            ...noteTexts(data.notes),
-            ...jsonObject({ value: args["notes"], is: recordOf(isString) }),
-          },
+      notes: mapFlowStoryNotes({ args, data }),
       terms: jsonObject({ value: args["terms"], is: recordOf(isString) }),
       links: jsonObject({ value: args["links"], is: recordOf(isString) }),
       hints: hintsOf(args["hints"]),
@@ -4729,6 +4740,15 @@ const QUERY_PART_RENDERERS: Record<
   "mermaid-diagram": renderMermaidPart,
 };
 
+/** 問い合わせの引数を、部品の引数に読み込む。Markdown の値は、数や JSON に読み取れる文字でも文字列のままにする */
+const partArgsOf = (params: URLSearchParams): PartArgs =>
+  Object.fromEntries(
+    [...params].map(([key, value]) => [
+      key,
+      key === "markdown" ? value : decodeValue(value),
+    ]),
+  );
+
 /** ストーリーの `server.id` の部品を、問い合わせの引数で描き、描く先の要素（class `mdmark`）で包んで返却する。知らない部品は `undefined` */
 export const renderPart = ({
   component,
@@ -4751,11 +4771,7 @@ export const renderPart = ({
   if (!renderer) {
     return undefined;
   }
-  const args: PartArgs = {};
-  for (const [key, value] of params) {
-    // Markdown の値は、数や JSON に読める文字でも文字列のまま描く
-    args[key] = key === "markdown" ? value : decodeValue(value);
-  }
+  const args = partArgsOf(params);
   // `scheme` が `dark` のストーリーは暗い配色で、`frameWidth` を持つストーリーはその幅の要素で包んで描く（描く先の要素の幅を超えない）
   const className =
     args["scheme"] === "dark" ? "mdmark mdmark-theme-dark" : "mdmark";

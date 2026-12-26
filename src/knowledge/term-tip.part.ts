@@ -99,18 +99,10 @@ export const renderTermTip = ({
   if (alias !== undefined && replacement === undefined) {
     return renderAliasTip({ text, id, alias, copy, below, drawValue });
   }
-  if (replacement === undefined && meaning === "" && docs.length === 0) {
-    return word;
+  if (replacement !== undefined) {
+    return renderAvoidedTip({ word, id, replacement, below, drawValue });
   }
-  return renderWordTip({
-    word,
-    id,
-    meaning,
-    docs,
-    replacement,
-    below,
-    drawValue,
-  });
+  return renderWordTip({ word, id, meaning, docs, below, drawValue });
 };
 
 /** 単語とツールチップの組の HTML。`group` は、中へ Tab で移れるツールチップの名前（無ければ、意味だけの `tooltip` にする） */
@@ -145,13 +137,46 @@ const renderTipPair = ({
   return `<span class="${wrapClass}"><span class="mdmark-term${termClass}" tabindex="0"${reference}>${word}</span><span class="mdmark-term-tip" id="${tipId}" ${role}><span class="mdmark-term-tip-frame">${sections}</span></span></span>`;
 };
 
-/** 意味・関連文書か、代わりの用語のツールチップを単語の直後に配置した HTML を返却する */
+/** 代わりの用語のツールチップを、やめた言い方の直後に配置した HTML を返却する */
+const renderAvoidedTip = ({
+  word,
+  id,
+  replacement,
+  below,
+  drawValue,
+}: {
+  word: string;
+  id: string;
+  replacement: { term: string; meaning?: string };
+  below: boolean;
+  drawValue: DrawTipValue;
+}): string => {
+  const html =
+    replacement.meaning === undefined
+      ? undefined
+      : drawValue({ value: replacement.meaning, slot: "meaning" });
+  const group = hasValueFocusTarget(html ?? "");
+  return renderTipPair({
+    word,
+    id,
+    sections: renderReplacementSection({
+      term: replacement.term,
+      html,
+      meaningId: group ? `${escapeHtml(id)}-meaning` : undefined,
+    }),
+    group: group ? `「${word}」の代わりの用語` : undefined,
+    described: true,
+    termClass: " mdmark-term-avoided",
+    below,
+  });
+};
+
+/** 意味・関連文書のツールチップを単語の直後に配置した HTML を返却する。意味も関連文書も無ければ単語のみにする */
 const renderWordTip = ({
   word,
   id,
   meaning,
   docs,
-  replacement,
   below,
   drawValue,
 }: {
@@ -159,46 +184,24 @@ const renderWordTip = ({
   id: string;
   meaning: string;
   docs: TermTipDoc[];
-  replacement: { term: string; meaning?: string } | undefined;
   below: boolean;
   drawValue: DrawTipValue;
 }): string => {
-  const meaningId = `${escapeHtml(id)}-meaning`;
-  if (replacement !== undefined) {
-    const html =
-      replacement.meaning === undefined
-        ? undefined
-        : drawValue({ value: replacement.meaning, slot: "meaning" });
-    const group = hasValueFocusTarget(html ?? "");
-    return renderTipPair({
-      word,
-      id,
-      sections: renderReplacementSection({
-        term: replacement.term,
-        html,
-        meaningId: group ? meaningId : undefined,
-      }),
-      group: group ? `「${word}」の代わりの用語` : undefined,
-      described: true,
-      termClass: " mdmark-term-avoided",
-      below,
-    });
+  if (meaning === "" && docs.length === 0) {
+    return word;
   }
   const html =
     meaning === "" ? "" : drawValue({ value: meaning, slot: "meaning" });
   const group = docs.length > 0 || hasValueFocusTarget(html);
-  const sections = [
+  const meaningId = group ? `${escapeHtml(id)}-meaning` : undefined;
+  const termSection =
     meaning === ""
       ? ""
       : renderSection({
           heading: "用語",
-          body: renderMeaning({
-            html,
-            meaningId: group ? meaningId : undefined,
-          }),
-        }),
-    docs.length > 0 ? renderDocsSection({ docs, drawValue }) : "",
-  ].join("");
+          body: renderMeaning({ html, meaningId }),
+        });
+  const sections = `${termSection}${renderDocsSection({ docs, drawValue })}`;
   return renderTipPair({
     word,
     id,
@@ -266,7 +269,7 @@ const renderReplacementSection = ({
   });
 };
 
-/** 「関連文書」の区分の HTML を返却する */
+/** 「関連文書」の区分の HTML を返却する（文書が無ければ空） */
 const renderDocsSection = ({
   docs,
   drawValue,
@@ -274,6 +277,9 @@ const renderDocsSection = ({
   docs: TermTipDoc[];
   drawValue: DrawTipValue;
 }): string => {
+  if (docs.length === 0) {
+    return "";
+  }
   const items = docs
     .map((doc) => {
       const description = doc.description

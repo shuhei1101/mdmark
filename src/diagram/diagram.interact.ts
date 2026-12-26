@@ -69,6 +69,7 @@ export const renumberIds = ({
   }
   for (const name of [
     "aria-describedby",
+    "aria-details",
     "aria-labelledby",
     "aria-controls",
     "for",

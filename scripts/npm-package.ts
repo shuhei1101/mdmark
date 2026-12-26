@@ -469,6 +469,27 @@ const reportCli = ({
   return false;
 };
 
+/** 配布物のバージョンを公開できない理由。公開できる場合は `undefined` */
+const findVersionProblem = ({
+  channel,
+  cssVersion,
+  values,
+}: {
+  channel: "release" | "develop";
+  cssVersion: string;
+  values: Record<string, unknown>;
+}): string | undefined => {
+  if (channel === "develop") {
+    return isDevelopBuild(cssVersion)
+      ? undefined
+      : `配布物のバージョン ${cssVersion} は develop のビルドではありません`;
+  }
+  const expected = required({ values, name: "version" });
+  return toNpmVersion(cssVersion) === expected
+    ? undefined
+    : `配布物のバージョン ${cssVersion} が v${expected} と合いません`;
+};
+
 /** `prepare` を実行する */
 const runPrepare = async (argv: readonly string[]): Promise<number> => {
   const { values } = parseArgs({
@@ -491,19 +512,9 @@ const runPrepare = async (argv: readonly string[]): Promise<number> => {
   const distDir = required({ values, name: "dist" });
   const cssVersion = readDistVersion(distDir);
   const version = toNpmVersion(cssVersion);
-  if (
-    channel === "release" &&
-    version !== required({ values, name: "version" })
-  ) {
-    console.error(
-      `配布物のバージョン ${cssVersion} が v${String(values.version)} と合いません`,
-    );
-    return 1;
-  }
-  if (channel === "develop" && !isDevelopBuild(cssVersion)) {
-    console.error(
-      `配布物のバージョン ${cssVersion} は develop のビルドではありません`,
-    );
+  const versionProblem = findVersionProblem({ channel, cssVersion, values });
+  if (versionProblem !== undefined) {
+    console.error(versionProblem);
     return 1;
   }
   console.log(`version=${version}`);

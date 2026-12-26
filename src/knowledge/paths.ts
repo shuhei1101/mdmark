@@ -112,6 +112,34 @@ const resolveSegments = (segments: string[]): string[] => {
   return resolved;
 };
 
+/** リンク先を書き換えないか。URL・`/` で始まるパス・同じ文書を基準に記載したリンク先は変えない */
+const keepsHref = ({
+  href,
+  basePath,
+  ownPath,
+}: {
+  href: string;
+  basePath: string | undefined;
+  ownPath: string | undefined;
+}): boolean => {
+  if (href.startsWith("/") || SCHEME_PATTERN.test(href)) {
+    return true;
+  }
+  return (
+    basePath !== undefined &&
+    ownPath !== undefined &&
+    normalizePath(basePath) === normalizePath(ownPath)
+  );
+};
+
+/** リンク先を、パスと、`?`・`#` 以降に分ける */
+const splitHref = (href: string): { target: string; rest: string } => {
+  const split = href.search(/[?#]/);
+  return split === -1
+    ? { target: href, rest: "" }
+    : { target: href.slice(0, split), rest: href.slice(split) };
+};
+
 /** `basePath` の文書（無ければ索引のファイル）を基準に記載したリンク先を、`ownPath` の文書からのリンク先にする。URL と `/` で始まるパスは変えず、`?`・`#` 以降はそのまま付ける */
 export const rebaseHref = ({
   href,
@@ -122,16 +150,10 @@ export const rebaseHref = ({
   basePath: string | undefined;
   ownPath: string | undefined;
 }): string => {
-  const sameDocument =
-    basePath !== undefined &&
-    ownPath !== undefined &&
-    normalizePath(basePath) === normalizePath(ownPath);
-  if (href.startsWith("/") || SCHEME_PATTERN.test(href) || sameDocument) {
+  if (keepsHref({ href, basePath, ownPath })) {
     return href;
   }
-  const split = href.search(/[?#]/);
-  const target = split === -1 ? href : href.slice(0, split);
-  const rest = split === -1 ? "" : href.slice(split);
+  const { target, rest } = splitHref(href);
   if (target === "") {
     return basePath === undefined
       ? href

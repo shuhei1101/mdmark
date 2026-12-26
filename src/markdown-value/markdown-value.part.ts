@@ -157,22 +157,29 @@ const renderCode = ({
   return `<span class="mdmark-value-code"${attributes}><code>${escapeHtml(token.content.replace(/\n$/, ""))}</code></span>`;
 };
 
-/** ブロックのトークンを HTML にする */
-const renderBlocks = ({
-  tokens,
-  options,
-}: {
-  tokens: Token[];
-  options: ValueOptions;
-}): string => {
+/** 中身を持たないブロックのトークンの HTML（リストの開始と終了・項目の開始を除く） */
+const BLOCK_TAGS: Partial<Record<string, string>> = {
+  paragraph_open: '<span class="mdmark-value-block">',
+  paragraph_close: "</span>",
+  blockquote_open: '<span class="mdmark-value-quote" role="blockquote">',
+  blockquote_close: "</span>",
+  list_item_close: "</span>",
+};
+
+/** リストの開始と終了・項目の開始を描く関数を作る。項目の番号を数えるため、開いているリストごとの次の番号を持つ */
+const createListRenderer = (): ((token: Token) => string | undefined) => {
   /** 開いているリストごとの次の番号（箇条書きは `undefined`） */
   const lists: Array<number | undefined> = [];
-  const renderBlock = (token: Token): string => {
+  const renderItem = (): string => {
+    const number = lists.at(-1);
+    if (number === undefined) {
+      return '<span class="mdmark-value-item" role="listitem">';
+    }
+    lists[lists.length - 1] = number + 1;
+    return `<span class="mdmark-value-item" role="listitem" data-marker="${String(number)}.">`;
+  };
+  return (token) => {
     switch (token.type) {
-      case "paragraph_open":
-        return token.hidden ? "" : '<span class="mdmark-value-block">';
-      case "paragraph_close":
-        return token.hidden ? "" : "</span>";
       case "bullet_list_open":
       case "ordered_list_open":
         lists.push(
@@ -183,26 +190,34 @@ const renderBlocks = ({
       case "ordered_list_close":
         lists.pop();
         return "</span>";
-      case "list_item_open": {
-        const number = lists.at(-1);
-        if (number === undefined) {
-          return '<span class="mdmark-value-item" role="listitem">';
-        }
-        lists[lists.length - 1] = number + 1;
-        return `<span class="mdmark-value-item" role="listitem" data-marker="${String(number)}.">`;
-      }
-      case "blockquote_open":
-        return '<span class="mdmark-value-quote" role="blockquote">';
-      case "list_item_close":
-      case "blockquote_close":
-        return "</span>";
-      case "fence":
-        return renderCode({ token, interactive: options.interactive });
-      case "inline":
-        return renderInline({ tokens: token.children ?? [], options });
+      case "list_item_open":
+        return renderItem();
       default:
-        return "";
+        return undefined;
     }
+  };
+};
+
+/** ブロックのトークンを HTML にする */
+const renderBlocks = ({
+  tokens,
+  options,
+}: {
+  tokens: Token[];
+  options: ValueOptions;
+}): string => {
+  const renderList = createListRenderer();
+  const renderBlock = (token: Token): string => {
+    if (token.type === "inline") {
+      return renderInline({ tokens: token.children ?? [], options });
+    }
+    if (token.type === "fence") {
+      return renderCode({ token, interactive: options.interactive });
+    }
+    // 間隔の詰まったリストの項目の段落は、隠したトークンになる
+    return token.hidden
+      ? ""
+      : (renderList(token) ?? BLOCK_TAGS[token.type] ?? "");
   };
   return tokens.map(renderBlock).join("");
 };

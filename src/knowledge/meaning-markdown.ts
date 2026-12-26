@@ -46,52 +46,53 @@ const linkEnd = (open: Token | undefined): string => {
   const titleText = title
     ? ` "${String(title).replace(/["\\]/g, "\\$&")}"`
     : "";
-  return `](<${open?.attrGet("href") ?? ""}>${titleText})`;
+  return `](<${String(open?.attrGet("href") ?? "")}>${titleText})`;
+};
+
+/** 強調の開始と終了のトークンの記号 */
+const EMPHASIS_MARKS: Partial<Record<string, string>> = {
+  strong_open: "**",
+  strong_close: "**",
+  em_open: "*",
+  em_close: "*",
+};
+
+/** 開始のトークンの記載。リンクの終了では、開いているリンクの閉じの記載 */
+const linkMarkdown = ({
+  token,
+  open,
+}: {
+  token: Token;
+  /** 開いているリンク */
+  open: Token | undefined;
+}): string => {
+  if (token.type === "link_open") {
+    return isAutomaticLink(token) ? "" : "[";
+  }
+  return open === undefined || isAutomaticLink(open) ? "" : linkEnd(open);
 };
 
 /** 行内のトークンを、打ち消しと改行を加えた Markdown にする */
 const markdownOf = (tokens: Token[]): string => {
   let markdown = "";
   let link: Token | undefined;
-  let afterBreak = false;
   for (const token of tokens) {
     if (isBreak(token)) {
       markdown += HARD_BREAK;
-      afterBreak = true;
-      continue;
-    }
-    switch (token.type) {
-      case "text": {
-        // 改行の直後の空白は描くと取り除かれ、後ろの記号が行の先頭になるため、先に取り除く
-        const text: string = afterBreak
+    } else if (token.type === "text") {
+      // 改行の直後の空白は描くと取り除かれ、後ろの記号が行の先頭になるため、先に取り除く
+      markdown += escapeSymbols(
+        /\n(?:\*|\[)*$/.test(markdown)
           ? token.content.trimStart()
-          : token.content;
-        markdown += escapeSymbols(text);
-        afterBreak &&= text === "";
-        break;
-      }
-      case "code_inline":
-        markdown += codeOf(token.content);
-        afterBreak = false;
-        break;
-      case "strong_open":
-      case "strong_close":
-        markdown += "**";
-        break;
-      case "em_open":
-      case "em_close":
-        markdown += "*";
-        break;
-      case "link_open":
-        link = isAutomaticLink(token) ? undefined : token;
-        markdown += link === undefined ? "" : "[";
-        break;
-      case "link_close":
-        markdown += link === undefined ? "" : linkEnd(link);
-        link = undefined;
-        break;
-      default:
-        break;
+          : token.content,
+      );
+    } else if (token.type === "code_inline") {
+      markdown += codeOf(token.content);
+    } else if (token.type === "link_open" || token.type === "link_close") {
+      markdown += linkMarkdown({ token, open: link });
+      link = token.type === "link_open" ? token : undefined;
+    } else {
+      markdown += EMPHASIS_MARKS[token.type] ?? "";
     }
   }
   return markdown;

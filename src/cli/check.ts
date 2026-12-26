@@ -909,6 +909,16 @@ export const mapIdLinksOf = (config: Pick<CliConfig, "check">): MapIdLinks =>
     ? { mode: "resolve", resolveIdLink: undefined }
     : { mode: "skip" };
 
+/** `collectCheckIssues` の `mapIdLinks` と設定から、`id:` のリンク先の扱いを決める */
+const checkedIdLinks = ({
+  config,
+  mapIdLinks,
+}: {
+  config: CliConfig;
+  mapIdLinks: boolean | undefined;
+}): MapIdLinks =>
+  mapIdLinks === false ? { mode: "skip" } : mapIdLinksOf(config);
+
 /** 文書ごとに map の範囲を読み、`collectMapProblems` の項目を 1 つにつき 1 件のずれにする。`features: -map` の文書は点検しない */
 export const checkMaps = ({
   documents,
@@ -1178,8 +1188,7 @@ export const collectCheckIssues = async ({
   const maps = checkMaps({
     documents,
     config: resolveConfig({ config }),
-    idLinks:
-      options.mapIdLinks === false ? { mode: "skip" } : mapIdLinksOf(config),
+    idLinks: checkedIdLinks({ config, mapIdLinks: options.mapIdLinks }),
   });
   const compares = checkCompares({
     documents,
