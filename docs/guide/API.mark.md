@@ -2727,7 +2727,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 指定を確認してビューを描く |  |
-| なし（通知ブロック・データの誤り） | `mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`boardColumns` か列ごとの指定がオブジェクトでない、列ごとの指定が `count`・`footer` のほかのキーを持つ、`count` が 0 以上の整数でない、`footer` が `HTMLElement` でないかほかの列と同じ要素、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`stackMaxWidth` が 1 以上の整数でない | プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
+| なし（通知ブロック・データの誤り） | `mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`boardColumns` か列ごとの指定がオブジェクトでない、列ごとの指定が `count`・`footer` のほかのキーを持つ、`count` が 0 以上の整数でない、`footer` が `HTMLElement` でないかほかの列と同じ要素（列ごとの指定と `count`・`footer` の値が `undefined` の場合は、省いた場合と同じ）、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`stackMaxWidth` が 1 以上の整数でない | プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
 | なし（通知ブロック・モジュールを読み込めない） | ビューの部品のモジュールを読み込めない | 文書のビューのマーカーと同じ読み込めない旨の通知ブロックを配置する |
 
 ### 決まり

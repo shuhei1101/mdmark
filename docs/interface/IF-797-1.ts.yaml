@@ -472,7 +472,7 @@ flows:
         description: '正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する。要素の幅は 600px で、同じ項目で `boardColumns` を持たない 2 つ目の要素も配置する'
       - name: 列名と項目
         description: '正常系（列の並びと 0 件の列）と同じ列名と、`未着手` 3 件・`完了` 1 件。`order` は `["未着手", "進行中", "完了"]`、`dragScroll` は `true`、`columnEmptyText` は `{ "進行中": "項目はありません。" }`'
-        notes: '`boardColumns` は `{ "未着手": { count: 1234, footer: A }, "進行中": { count: 0, footer: B }, "完了": { footer: C }, "保留": { count: 5, footer: D } }`。A〜D は、文字 `ページ` の `span` と `button` を持つ別々の `div`。`保留` は `order` にも `items` にも無い'
+        notes: '`boardColumns` は `{ "未着手": { count: 1234, footer: A }, "進行中": { count: 0, footer: B }, "完了": { count: undefined, footer: C }, "保留": { count: 5, footer: D } }`。A〜D は、文字 `ページ` の `span` と `button` を持つ別々の `div`。`保留` は `order` にも `items` にも無い'
       - name: Mock
         description: '正常系と同じ'
     flow: |-
@@ -514,7 +514,8 @@ flows:
         description: '正常系と同じ。CSS で高さ 400px・幅 800px にし、`fill` を `true`、`stackMaxWidth` を `767` にした要素を配置する。要素の幅を 600px に変えられる'
         notes: 'アプリの CSS は `@media not print { .app-footer { position: sticky; bottom: 0 } }`'
       - name: 列名と項目
-        description: '`未着手` 40 件・`完了` 5 件。`order` は `["未着手", "進行中", "完了"]`。3 つの列に、高さ 40px で class `app-footer` の別々の要素を `footer` に指定する'
+        description: '`未着手` 40 件・`完了` 2 件。`order` は `["未着手", "進行中", "完了"]`。3 つの列に、高さ 40px で class `app-footer` の別々の要素を `footer` に指定する'
+        notes: 'ボードの高さは約 304px。`未着手` の列は収まらず、`進行中`・`完了` の列は末尾の要素を含めて収まる'
       - name: Mock
         description: '正常系と同じ。印刷は、媒体を `print` にすることで代える'
     flow: |-
@@ -776,7 +777,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認してビューを描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`boardColumns` か列ごとの指定がオブジェクトでない、列ごとの指定が `count`・`footer` のほかのキーを持つ、`count` が 0 以上の整数でない、`footer` が `HTMLElement` でないかほかの列と同じ要素、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`stackMaxWidth` が 1 以上の整数でない'
+    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`boardColumns` か列ごとの指定がオブジェクトでない、列ごとの指定が `count`・`footer` のほかのキーを持つ、`count` が 0 以上の整数でない、`footer` が `HTMLElement` でないかほかの列と同じ要素（列ごとの指定と `count`・`footer` の値が `undefined` の場合は、省いた場合と同じ）、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`stackMaxWidth` が 1 以上の整数でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
   - name: なし（通知ブロック・モジュールを読み込めない）
     condition: ビューの部品のモジュールを読み込めない
