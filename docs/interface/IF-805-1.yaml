@@ -63,7 +63,7 @@ constraints:
   - item: lint
     constraint: actionlint で検査し、指摘が 0 件
   - item: npm への公開
-    constraint: '`test_registry` が `none` で `ref` が `develop` でない実行は、この step を `skipped` にして公開しない（結論は他の step のまま）。それ以外は、キャッシュの削除の後（差分が無い実行は commit と push の後）、`ref` の先頭の `dist/index.css` の `--mdmark-version`（`v{X.Y.Z}+develop.{短縮 SHA}`）から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョンを作る。公開先の `GET /@shuhei_nishikawa/mdmark` にそのバージョンがあれば公開せずに成功で終え、応答が `404`（パッケージが無い）ならバージョンが無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする。公開で registry が同じバージョンの公開を 403（`You cannot publish over the previously published versions`）で拒否したら、公開が照会に反映される前の公開済みとして成功で終える（インターフェース定義『配布物をnpmへ公開する』の「公開済みの判定」と同じ）。バージョンが無ければインターフェース定義『配布物をnpmへ公開する』と同じ公開用のパッケージを作り、`npm publish --tag develop` で公開する。変換したバージョンが semver として不正なら失敗にする'
+    constraint: '`test_registry` が `none` で `ref` が `develop` でない実行は、この step を `skipped` にして公開しない（結論は他の step のまま）。それ以外は、キャッシュの削除の後（差分が無い実行は commit と push の後）、`ref` の先頭の `dist/index.css` の `--mdmark-version`（`v{X.Y.Z}+develop.{短縮 SHA}`）から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョンを作る。公開先の `GET /@shuhei_nishikawa/mdmark` にそのバージョンがあれば公開せずに成功で終え、応答が `404`（パッケージが無い）ならバージョンが無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする。公開で registry が同じバージョンの公開を 403（`You cannot publish over the previously published versions`）で拒否したら、公開が照会に反映される前の公開済みとして成功で終える（インターフェース定義『配布物をnpmへ公開する』の「公開済みの判定」と同じ）。バージョンが無ければインターフェース定義『配布物をnpmへ公開する』と同じ公開用のパッケージを、タグの代わりに `ref` の先頭の作業ツリーの `dist/`・CLI が実行時に読み込むファイル・`package.json` の依存のバージョンから作り（CLI が実行時に読み込むファイルか依存のバージョンが無い場合は、公開せずに失敗にする）、`npm publish --tag develop` で公開する。変換したバージョンが semver として不正なら失敗にする'
     decided_by: API-950-1#endpoints[PUT /{package}]
     notes: '`g` は、数字のみで先頭が `0` の短縮 SHA でも semver のプレリリースとして有効にするために付ける。配布物のバージョンはビルドした commit の短縮 SHA を持ち、生成物の commit の上で手動で起動しても差分が出るため、前回の公開が失敗した後は手動の起動で新しいバージョンを公開して回復する。テスト用のブランチのビルドを、`test_registry` の指定漏れで本物の npm へ公開しないため、本物の npm への公開は `develop` に限る'
   - item: 認証
@@ -135,6 +135,7 @@ flows:
       - 失敗の Issue が起票されない
       - registry の `dist-tags.develop` が、再作成した配布物の `--mdmark-version` から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョン
       - develop の先頭の `docs/_config.yml` の `mdmark.version` が `dist-tags.develop` と同じバージョンで、他の行は起動の前と同じ
+      - registry のそのバージョンの `package.json` の `bin.mdmark` が `dist/cli.js` で、`dependencies` が develop の `package.json` と同じバージョンの `yaml`・`esbuild` のみ
   - name: 正常系（手動で起動する）
     summary: '`workflow_dispatch` を入力を省いて起動し、develop の配布物を再作成する'
     setup:
@@ -311,3 +312,4 @@ tags:
   - name: tool:jsdelivr
   - name: action:ビルド
   - name: topic:通知
+  - name: topic:cli

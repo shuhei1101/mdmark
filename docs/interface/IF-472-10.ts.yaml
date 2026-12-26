@@ -239,6 +239,36 @@ flows:
     expected:
       - '`check` の `annotations` が `{ readOnlyHint: true }` と等しい'
     test: test_normal_when_annotations
+  - name: '正常系（map の id: のリンク先を警告にする）'
+    summary: 作業のフォルダの設定の `check.map.idLinks.mode` を適用し、CLI と同じずれを返却する
+    setup:
+      - name: 'id: のリンク先を警告にするフォルダ'
+        description: 'インターフェース定義『設定と索引を点検する』の正常系（map の id: のリンク先を警告にする）と同じ'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as Claude Code
+        participant S as MCP サーバー
+        participant F as 作業のフォルダ
+        C->>S: check
+        S->>F: 設定・索引・文書を読み込む
+        S-->>C: issues（3 件）
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`issues` が、同じフォルダで `mdmark check` を実行した場合と同じ 3 件で、`id:` のリンク先を持つノードとクラスのずれを含む'
+      - 設定・索引・文書が変わっていない
+    test: test_normal_when_map_id_link_warned
+    refs:
+      - to: SC-472-3
+        item: 'scenarios[正常シナリオ（map の id: のリンク先を警告にする）]'
+        type: references
+        when: 'フロー「正常系（map の id: のリンク先を警告にする）」を変えるときに、シナリオ『ClaudeCodeから点検と書き出しを呼ぶ』の「正常シナリオ（map の id: のリンク先を警告にする）」の手順と期待値に一致するかを確認する。'
 lead: '`mdmark check` と同じ処理で、設定の構造・索引と文書のずれ・`build` の対象の有無・知らないマーカー・見つからないファイル・include のマーカーの取り込み先・図の部品の定義を点検し、ずれの一覧を返却する。`text` か `file` と `key` を指定したときは、`mdmark check --text`・`--file --key` と同じく、指定した Markdown を描いたときの記載の警告と図の定義のずれを返却する。'
 idempotent: true
 side_effects: なし（設定・索引・文書を書き換えない）

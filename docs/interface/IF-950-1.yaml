@@ -6,7 +6,7 @@ aliases:
 entry:
   kind: trigger
   value: "`.github/workflows/npm-publish.yml`（`push` の `tags: ['v[0-9]+.[0-9]+.[0-9]+']` と、手動の起動 `workflow_dispatch`）"
-lead: バージョンのタグの `dist/` と既定のブランチの `LICENSE` から公開用のパッケージを作り、npm パッケージ `@shuhei_nishikawa/mdmark` のバージョンとして公開する。失敗したら対応を依頼する Issue を起票する。
+lead: バージョンのタグの `dist/` と CLI が実行時に読み込むファイル、既定のブランチの `LICENSE` から公開用のパッケージを作り、npm パッケージ `@shuhei_nishikawa/mdmark` のバージョンとして公開する。失敗したら対応を依頼する Issue を起票する。
 permissions: '`contents: read`・`issues: write`・`id-token: write`'
 idempotent: true
 exclusivity: '全てのタグの実行を直列にし、先に起動した実行が終わるまで待つ（`concurrency` の `group: npm-publish`・`cancel-in-progress: false`）。`dist-tags` を参照してから書き込む判定を、違うタグの実行と競合させない'
@@ -17,7 +17,7 @@ request:
     required: false
     location: argument
     default: なし（`push` での起動はその push のタグ `github.ref_name`）
-    description: 公開するタグ。そのタグの commit の `dist/` を公開する
+    description: 公開するタグ。そのタグの commit の `dist/` と CLI が実行時に読み込むファイルを公開する
     notes: '`on.workflow_dispatch.inputs.tag` の `type: string`。手動の起動で空なら失敗にする。テストは `v[0-9]+.[0-9]+.[0-9]+` に該当しない名前のテスト用のタグ（`e2e-npm-{連番}`）を指定する'
   - name: version
     type: 文字列
@@ -55,11 +55,25 @@ constraints:
   - item: Node と npm
     constraint: Node 24（`actions/setup-node`）。npm は trusted publishing に対応する 11.5.1 以上にする
   - item: 取得
-    constraint: 'workflow を動かした ref（既定のブランチ）を `fetch-depth: 0` で取得し、`LICENSE` と公開のスクリプトはここから使用する。公開する `dist/` は `git archive {tag} dist` で一時フォルダへ取り出す'
+    constraint: 'workflow を動かした ref（既定のブランチ）を `fetch-depth: 0` で取得し、`LICENSE` と公開のスクリプトはここから使用する。公開する `dist/` と、制約「CLI が実行時に読み込むファイル」のパスのうちタグにあるものと、依存のバージョンを参照する `package.json` は、`git archive {tag}` で一時フォルダへ取り出す'
   - item: バージョンの照合
     constraint: 取り出した `dist/index.css` の `--mdmark-version` が `v{version}` と一致しなければ、公開せずに失敗にする。`version` が semver の `{X.Y.Z}` でなければ失敗にする
   - item: 公開用のパッケージ
-    constraint: '一時フォルダに、取り出した `dist/` と既定のブランチの `LICENSE` と、`name: @shuhei_nishikawa/mdmark`・`version`・`license: MIT`・`repository`・`files: [dist, LICENSE]`・`publishConfig: {access: public}` のみを持つ `package.json` を配置する。`dependencies`・`bin`・`scripts` を持たせない'
+    constraint: '一時フォルダに、取り出した `dist/` と CLI が実行時に読み込むファイルをリポジトリと同じ相対パスで、既定のブランチの `LICENSE` を直下へ配置し、次のキーのみを持つ `package.json` を配置する。`scripts` とほかの依存を持たせない。
+
+
+      - `name: @shuhei_nishikawa/mdmark`・`version`・`license: MIT`・`repository`・`publishConfig: {access: public}`
+
+      - `files`: `dist`・`LICENSE` と、制約「CLI が実行時に読み込むファイル」のパス
+
+      - `type: module`（`node_modules/` の外へ展開しても、Node が `dist/cli.js` を ES モジュールとして警告無しで読み込むため）
+
+      - `bin`: `mdmark` が `dist/cli.js` を指す
+
+      - `dependencies`: `dist/cli.js` がまとめずに読み込む依存（`yaml`・`esbuild`。インターフェース定義『配布物をビルドする』の制約「CLI の配布物」の一覧と同じ定数）のみを、タグの `package.json` の `dependencies` と同じバージョンで宣言する
+
+
+      CLI が実行時に読み込むファイルか、宣言する依存のバージョンが 1 つでも無いタグでは、`dist/` と `LICENSE` のみを配置し、`files` を `[dist, LICENSE]` にして、`type`・`bin`・`dependencies` を持たせない（起動できない CLI を宣言しないため）。どちらで作ったかと無いものの名前を、step のログに出す'
     notes: 作るスクリプトの名前と置き場所はモジュール構成で決める。unscoped の `mdmark` は registry が既存の `remark` との類似で拒否するため、ユーザーのスコープで公開する。scoped のパッケージは既定で非公開の扱いになるため、`publishConfig.access` を `public` にして `npm publish` の引数に依らず公開にする
   - item: 公開済みの判定
     constraint: 公開先の `GET /@shuhei_nishikawa/mdmark` に `versions[{version}]` があれば、公開も dist-tag の付け替えもせずに成功で終える。応答が `404`（パッケージが無い）なら、バージョンが無くプレリリースを除いたバージョンも無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする。公開が照会に反映される前は公開済みのバージョンも「無い」と判定されるため、公開で registry が同じバージョンの公開を 403（`npm publish` の出力に `You cannot publish over the previously published versions` を含む）で拒否したら、公開済みとして dist-tag の付け替えをせずに成功で終える。公開を判定するために照会を待たない（最初の公開の前の 404 と反映前の 404 を照会では区別できない）
@@ -82,6 +96,19 @@ constraints:
   - item: 公開先とタグの検証
     constraint: タグの `dist/` を取り出す前に、`test_registry` が `none` で、`tag` が `v{X.Y.Z}` の形式でないか `v{version}` と一致しなければ、取り出しも公開もせずに失敗にする
     notes: テスト用のタグを、`test_registry` の指定漏れで本物の npm へ公開しないため
+  - item: CLI が実行時に読み込むファイル
+    constraint: |-
+      `dist/cli.js` がパッケージの直下を基準に読み込む次の 4 つのパス。一覧は既定のブランチの公開のスクリプトが持ち、フォルダは中の全てのファイルを含める。
+
+      | パス | 読み込むコマンド |
+      | --- | --- |
+      | `templates/` | `init` |
+      | `content/prompts/` | `serve` |
+      | `docs/guide/変更履歴.mark.md` | `upgrade` |
+      | `migrations/` | `upgrade` |
+
+      `schemas/` は `dist/cli.js` に埋め込まれているため含めない
+    notes: フォルダの中を必要なファイルのみに絞り込まないのは、追加したファイルの漏れを防ぐため。圧縮後のパッケージの増加は、`schemas/` を含む計測で 0.34MB（1.86MB → 2.20MB）。一覧と依存の漏れは、シナリオ『npmのパッケージを取得してCLIを起動する』の E2E で検出する
 overall_flow: |-
   <!-- map -->
 
@@ -131,15 +158,16 @@ flows:
     expected:
       - 実行の結論が `success`
       - 成果物 `npm-registry-state` の `dist-tags.latest` が `0.0.2` で、`versions` が `0.0.2` のみ
-      - '`0.0.2` のファイルの一覧が、タグの `dist/` のファイルと `LICENSE`・`package.json` のみ'
+      - '`0.0.2` のファイルの一覧が、タグの `dist/`・`templates/`・`content/prompts/`・`migrations/` のファイルと `docs/guide/変更履歴.mark.md`・`LICENSE`・`package.json` のみ'
       - 失敗の Issue が起票されない
+      - '`0.0.2` の `package.json` の `bin.mdmark` が `dist/cli.js`、`type` が `module` で、`dependencies` がタグの `package.json` と同じバージョンの `yaml`・`esbuild` のみ'
   - name: 正常系（小さいバージョンを公開する）
     summary: registry の最大より小さいバージョンを、`latest` を動かさずに `previous` で公開する
     setup:
       - name: Mock
         description: '`test_registry: accept`・`seed_versions: 0.0.1,0.0.3` にして、テスト用のタグ・`version: 0.0.2`・テスト用のラベルで手動で起動する'
       - name: ブランチ
-        description: '`LICENSE` を持たない commit に、`version` 0.0.2 でビルドした `dist/` を持つテスト用のタグを打つ'
+        description: '`LICENSE` と `content/` を持たない commit に、`version` 0.0.2 でビルドした `dist/` を持つテスト用のタグを打つ'
     flow: |-
       <!-- map -->
 
@@ -155,6 +183,8 @@ flows:
       - 実行の結論が `success`
       - 成果物の `dist-tags.latest` が `0.0.3` のままで、`dist-tags.previous` が `0.0.2`
       - '`0.0.2` のファイルの一覧に、既定のブランチの `LICENSE` がある'
+      - '`0.0.2` のファイルの一覧が、タグの `dist/` のファイルと `LICENSE`・`package.json` のみで、`package.json` が `type`・`bin`・`dependencies` を持たない'
+      - 公開用のパッケージを作る step のログに、無いパスの `content/prompts` がある
   - name: 正常系（公開済み）
     summary: registry に同じバージョンがあれば、公開せずに成功で終える
     setup:
@@ -290,3 +320,4 @@ tags:
   - name: action:配布
   - name: topic:バージョン
   - name: topic:通知
+  - name: topic:cli
