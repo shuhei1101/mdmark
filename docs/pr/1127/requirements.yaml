@@ -271,6 +271,14 @@ docs:
     new: false
     change: 「索引のタイトル・意味・概要は Markdown として解析せず」の記載を、意味と概要は Markdown として表示し、タイトルは今までどおり文字として出す内容に変更する
     status: todo
+  - page: docs/guide/導入/バージョンを上げる.md
+    new: false
+    change: 適用後の点検と失敗時の記載に、`check.map.idLinks.mode` が `warn` の場合の `id:` のリンク先のずれを、`upgrade` の失敗に数えないことを追加する
+    status: todo
+  - page: docs/guide/コアコンセプト/バージョンを上げる仕組み.md
+    new: false
+    change: 「ずれが 0 件のときだけ」と「点検のずれがあると」の記載に、`check.map.idLinks.mode` が `warn` の場合の `id:` のリンク先のずれを数えないことを追加する
+    status: todo
 scope_out:
   - item: '`<mdmark-comment-list>` の本文の表示'
     reason: 利用側が描画を指定する `renderBody` を既に持つ
