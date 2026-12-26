@@ -955,6 +955,34 @@ test("test_fill_column_footers_when_table_in_footer", async () => {
   expect(table.querySelector("[data-mdmark-sticky]")).not.toBeNull();
 });
 
+/** ビューのボードと表形式の要素。`root` の中に別のビューがあれば、その要素も含む */
+const areasIn = (root: HTMLElement): HTMLElement[] => [
+  ...root.querySelectorAll<HTMLElement>(
+    ".mdmark-view-board, .mdmark-view-table",
+  ),
+];
+
+/** 外側のビューのボードと表形式の要素（中のビューの要素を除く） */
+const ownAreas = ({
+  outer,
+  inner,
+}: {
+  outer: HTMLElement;
+  inner: HTMLElement;
+}): HTMLElement[] => areasIn(outer).filter((area) => !inner.contains(area));
+
+/** ボードと表形式の `hidden` */
+const hiddenAreas = (
+  areas: HTMLElement[],
+): Record<"board" | "table", HTMLElement["hidden"] | undefined> => {
+  const hiddenOf = (name: string): HTMLElement["hidden"] | undefined =>
+    areas.find((area) => area.classList.contains(name))?.hidden;
+  return {
+    board: hiddenOf("mdmark-view-board"),
+    table: hiddenOf("mdmark-view-table"),
+  };
+};
+
 // 末尾の要素の中の別のビューと、外側のビューの操作と表示を分ける（正常系）
 test("test_draw_view_when_view_in_footer", async () => {
   // 準備
@@ -1007,6 +1035,10 @@ test("test_draw_view_when_view_in_footer", async () => {
   selectViewItem({ el: outer, key: "T2" });
   const selected = [...inner.querySelectorAll('[aria-current="true"]')];
   switchButton({ root: outer, mode: "table" }).click();
+  const whenTable = {
+    outer: hiddenAreas(ownAreas({ outer, inner })),
+    inner: hiddenAreas(areasIn(inner)),
+  };
   const innerPressed = switchButton({
     root: inner,
     mode: "board",
@@ -1016,6 +1048,37 @@ test("test_draw_view_when_view_in_footer", async () => {
   // 検証
   expect(pressed).toEqual(["inner:T1", "inner:T1"]);
   expect(selected).toEqual([card]);
+  expect(whenTable).toEqual({
+    outer: { board: true, table: false },
+    inner: { board: false, table: true },
+  });
   expect(innerPressed).toBe("true");
   expect(board.scrollLeft).toBe(120);
+});
+
+// 末尾の要素の中の別のビューの切り替えを、切り替えの無い外側のビューに適用しない（正常系）
+test("test_draw_view_when_view_in_footer_without_switch", async () => {
+  // 準備
+  const { drawView } = await loadViews();
+  const outer = createHost();
+  const footer = document.createElement("div");
+  const inner = document.createElement("div");
+  footer.append(inner);
+  const opts = { columns: COLUMNS, items: ITEMS, group: "状態" };
+  detachers.push(drawView({ el: inner, opts }));
+  detachers.push(
+    drawView({
+      el: outer,
+      opts,
+      hooks: { viewSwitch: false, boardColumns: { 完了: { footer } } },
+    }),
+  );
+  // 実行
+  switchButton({ root: inner, mode: "table" }).click();
+  // 検証
+  expect(hiddenAreas(areasIn(inner))).toEqual({ board: true, table: false });
+  expect(hiddenAreas(ownAreas({ outer, inner }))).toEqual({
+    board: false,
+    table: true,
+  });
 });

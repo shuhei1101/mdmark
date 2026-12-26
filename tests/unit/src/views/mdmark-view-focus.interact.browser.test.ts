@@ -423,3 +423,25 @@ test("test_restore_view_focus_when_view_in_footer", async () => {
   expect(document.activeElement).toBe(card);
   expect(stopsOf(inner)).toEqual(["c"]);
 });
+
+// 外側のビューの切り替えが無くなったとき、末尾の要素の中の別のビューの切り替えではなく、外側のボードへ移す（正常系）
+test("test_restore_view_focus_when_switch_removed_with_view_in_footer", async () => {
+  // 準備
+  const { captureViewFocus, restoreViewFocus } = await loadFocus();
+  const footer = document.createElement("div");
+  footer.append(await drawItems());
+  const outer = await drawItems({ boardColumns: { 左: { footer } } });
+  const own = defined(
+    outer.querySelector<HTMLElement>(".mdmark-view-switch-item"),
+  );
+  own.focus();
+  const record = captureViewFocus(outer);
+  // 実行
+  defined(own.closest(".mdmark-view-switch") ?? undefined).remove();
+  restoreViewFocus({ root: outer, record });
+  // 検証
+  expect(record.place).toMatchObject({ kind: "control" });
+  expect(document.activeElement).toBe(
+    outer.querySelector(".mdmark-view-board"),
+  );
+});
