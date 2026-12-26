@@ -281,6 +281,12 @@ docs:
     new: false
     change: 「ずれが 0 件のときだけ」と「点検のずれがあると」の記載に、`check.map.idLinks.mode` が `warn` の場合の `id:` のリンク先のずれを数えないことを追加する
     status: todo
+  - page: docs/nonfunctional/NFR-472-1.yaml
+    new: false
+    change: 用語の多い文書で説明を描く時間の上限（NFR-19）を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T07:45:09.280554+00:00'
 scope_out:
   - item: '`<mdmark-comment-list>` の本文の表示'
     reason: 利用側が描画を指定する `renderBody` を既に持つ

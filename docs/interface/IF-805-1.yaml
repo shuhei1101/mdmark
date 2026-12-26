@@ -253,7 +253,8 @@ flows:
       - 実行の結論が `success`
       - テスト用のブランチの先頭が、起動の前の先頭の commit からビルドした生成物の commit
       - テスト用のラベルの失敗の Issue が起票されない
-      - 成果物 `npm-registry-state` の `dist-tags.develop` が、起動の前の先頭の commit の短縮 SHA を持つ `{X.Y.Z}-develop.g{短縮 SHA}` で、そのバージョンのファイルの一覧が `dist/` のファイルと `LICENSE`・`package.json` のみ
+      - 成果物 `npm-registry-state` の `dist-tags.develop` が、起動の前の先頭の commit の短縮 SHA を持つ `{X.Y.Z}-develop.g{短縮 SHA}` で、そのバージョンのファイルの一覧が `dist/`・`templates/`・`content/prompts/`・`migrations/` のファイルと `docs/guide/変更履歴.mark.md`・`LICENSE`・`package.json` のみ
+      - 成果物 `npm-registry-state` のそのバージョンの `package.json` の `type` が `module`、`bin.mdmark` が `dist/cli.js` で、`dependencies` が起動したブランチの `package.json` と同じバージョンの `yaml`・`esbuild` のみ
   - name: 異常系（npm へ公開できない・failure）
     summary: push した後に npm への公開が拒否され、公開できなかったバージョンを持つ失敗の Issue を起票して失敗で終わる
     setup:
