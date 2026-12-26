@@ -45104,7 +45104,14 @@ test("test_normal_when_markdown_description", async () => {
     Promise.resolve(),
   );
   stubClipboard(writeText);
-  const words = ["ワークスペース", "作業場", "手引き", "レビュー"];
+  // 説明の中のリンクへ移るまでの Tab の回数（文書の別名は、文書のタイトルのリンクが前にある）
+  const terms = [
+    { word: "ワークスペース", tabs: 1 },
+    { word: "作業場", tabs: 1 },
+    { word: "手引き", tabs: 2 },
+    { word: "レビュー", tabs: 1 },
+  ];
+  const words = terms.map(({ word }) => word);
   const longMeaning = "長い意味の文字を並べる。".repeat(84).slice(0, 1000);
   const plainMeaning = "HTML コメントで記載する指定";
   const el = createElement();
@@ -45175,13 +45182,13 @@ test("test_normal_when_markdown_description", async () => {
     },
   });
   // 検証: 段落・項目・セルの中の、4 つの単語のツールチップ
-  for (const word of words) {
-    const terms = termsNamed({ el, text: word });
+  for (const { word, tabs } of terms) {
+    const places = termsNamed({ el, text: word });
     expect(
-      terms.map((term) => term.closest("p, li, td")?.tagName),
+      places.map((term) => term.closest("p, li, td")?.tagName),
       word,
     ).toEqual(["P", "LI", "TD"]);
-    for (const term of terms) {
+    for (const term of places) {
       const tip = tipInWrap(term);
       expect(tip.querySelector("strong")?.textContent, word).toBe("重要");
       expect(tip.querySelector("code")?.textContent, word).toBe("docs/");
@@ -45198,12 +45205,11 @@ test("test_normal_when_markdown_description", async () => {
       ).toMatch(/^の後ろ/);
     }
     // 実行・検証: Tab で中のリンクへ移り、Esc で戻る
-    const term = defined(terms[0]);
+    const term = defined(places[0]);
     const tip = tipInWrap(term);
     term.focus();
     expect(isOpen(tip), word).toBe(true);
-    if (word === "手引き") await userEvent.keyboard("{Tab}");
-    await userEvent.keyboard("{Tab}");
+    await userEvent.keyboard("{Tab}".repeat(tabs));
     expect(document.activeElement?.getAttribute("href"), word).toBe(
       "https://example.com/",
     );
