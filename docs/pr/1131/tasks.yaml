@@ -39,8 +39,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-26T11:49:04.761297+00:00'
   - process: モック作成
-    status: todo
+    status: done
     note: コメントのマーカーの通常時と強調時の色のみ、決定する余地があるためモックを作る（判定フローチャート『モック要否』の Q3 YES）。行へのリンク・見出し・タイトルは、表示の結果が要件で決定しているため作らない
+    updated_by: planner
+    updated_at: '2026-12-26T12:26:43.736111+00:00'
   - process: データ設計
     status: todo
     note: '`--mdmark-color-comment-bg` の既定値を変える場合に、データ設計『テーマの CSS 変数』を更新する。モックで値を変えないと決定した場合は対象外にする'

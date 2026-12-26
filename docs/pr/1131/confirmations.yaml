@@ -1,0 +1,7 @@
+confirmations:
+  - topic: コメントから移った箇所の強調の表示
+    decision: '今の濃い背景と線を残し、移った箇所の文字を本文の色にする。通常のマーカーの背景は、dev-swiss の明るい配色のみ #f5f3fe に変える（推奨案 B）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/1131#discussion_r5060436464
