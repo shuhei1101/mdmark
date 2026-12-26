@@ -2307,7 +2307,7 @@ const MAP_FLOW_TITLE_WIDTHS = `flowchart LR
   subgraph short[短]
     a[最初の処理]
   end
-  subgraph long[受付の窓口の工程]
+  subgraph long[受付の窓口の各工程]
     b[次の処理]
   end
 `;
@@ -2811,6 +2811,25 @@ const mapFlowStoryData = (args: PartArgs): string => {
     ? "{}"
     : MAP_DATA;
 };
+
+/** 列名の一部のコメントのマーカーを、並べ替えのボタンの文字に付ける。表の部品は列名を文字のみで描き、マーカーは描いた後にコメントの処理が付けるため */
+const markStoryColumns = ({
+  html,
+  columns,
+}: {
+  html: string;
+  columns: readonly string[];
+}): string =>
+  columns
+    .filter((column) => column.includes("<mark"))
+    .reduce(
+      (...[drawn, column]) =>
+        drawn.replace(
+          `<span class="mdmark-label-text">${column.replace(/<[^>]*>/g, "")}</span>`,
+          `<span class="mdmark-label-text">${column}</span>`,
+        ),
+      html,
+    );
 
 /** 補足を持たない構成図のストーリーの見本（範囲の外の純粋な Mermaid と同じ） */
 const PLAIN_FLOW_SOURCES = [
@@ -3977,7 +3996,13 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       options.rowClasses !== undefined || options.cellClasses !== undefined
         ? STORY_ROW_CLASS_STYLE
         : "";
-    const html = style + warnings.join("") + renderTable(options);
+    const html =
+      style +
+      warnings.join("") +
+      markStoryColumns({
+        html: renderTable(options),
+        columns: options.columns ?? [],
+      });
     return args["fill"] === true
       ? fillElementHost({
           tag: "mdmark-table",
