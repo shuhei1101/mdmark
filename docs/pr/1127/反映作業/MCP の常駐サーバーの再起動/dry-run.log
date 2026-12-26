@@ -1,0 +1,3 @@
+稼働中のプロセスの判定: ok（更新前か停止中）
+前提確認: failed
+develop の dist/cli.js に変更が入っていません。develop-dist の完了の後に実行してください
