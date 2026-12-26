@@ -21585,6 +21585,17 @@ var readCodeSpec = ({
     warnings
   };
 };
+var splitInfoString = (info) => {
+  const word = info.trim().split(/\s+/)[0] ?? "";
+  const colon = word.indexOf(":");
+  if (colon < 0) {
+    return { language: word, fileName: "" };
+  }
+  if (colon === 0) {
+    return { language: "", fileName: "" };
+  }
+  return { language: word.slice(0, colon), fileName: word.slice(colon + 1) };
+};
 
 // src/layout/details.syntax.ts
 var titleParser = new MarkdownItCallable();
@@ -21713,10 +21724,13 @@ var ICON_BY_EXTENSION = new Map(
 // src/tree/tree.syntax.ts
 var TREE_LINE_PATTERN = /^[\t \u00A0│|]*(?:├── |└── |\|-- |`-- )/u;
 var PLAIN_TREE_MIN_LINES = 2;
-var PLAIN_TREE_EXCLUDED_LANGUAGES = [
-  "mermaid",
-  "csv"
+var PLAIN_TREE_LANGUAGES = [
+  "",
+  "text",
+  "plaintext",
+  "txt"
 ];
+var isPlainTreeLanguage = (language) => PLAIN_TREE_LANGUAGES.includes(language.toLowerCase());
 var countTreeLines = (source) => source.split("\n").filter((line) => TREE_LINE_PATTERN.test(line)).length;
 var INDENT_UNITS = ["\u2502   ", "|   ", "    "];
 var CONNECTORS = ["\u251C\u2500\u2500 ", "\u2514\u2500\u2500 ", "|-- ", "`-- "];
@@ -22361,7 +22375,7 @@ var isPlainTree = ({
   parts,
   lang,
   source
-}) => plainTree && parts.tree && parts.code && !PLAIN_TREE_EXCLUDED_LANGUAGES.includes(lang) && countTreeLines(source) >= PLAIN_TREE_MIN_LINES;
+}) => plainTree && parts.tree && parts.code && isPlainTreeLanguage(splitInfoString(lang).language) && countTreeLines(source) >= PLAIN_TREE_MIN_LINES;
 var handleFence = ({
   state,
   chunk

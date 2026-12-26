@@ -1,5 +1,5 @@
 import type { MdmarkViewRenderCard } from "./mdmark-view.element.ts";
-import { type MdmarkViewOptions } from "./spec.ts";
+import { type MdmarkViewBoardColumn, type MdmarkViewOptions } from "./spec.ts";
 /** ビューの部品のモジュール（`dist/view.js`）が export する関数 */
 export type ViewPartModule = {
     /** `mountView` とビューのカスタム要素が呼ぶ */
@@ -35,6 +35,8 @@ export type ViewHooks = {
     order?: string[] | undefined;
     /** ボードの 0 件の列に出す、値ごとの文言 */
     columnEmptyText?: Record<string, string> | undefined;
+    /** ボードの列の値ごとの、見出しの件数と末尾の要素 */
+    boardColumns?: Record<string, MdmarkViewBoardColumn | undefined> | undefined;
     /** `false` のときはボードと表形式の切り替えを出さない */
     viewSwitch?: boolean | undefined;
     /** `false` のときは表形式の絞り込みを出さない */
@@ -68,6 +70,11 @@ export declare const fillCardSlots: ({ view, columns, items, keys, group, render
     keys: string[];
     group: string | undefined;
     renderCard: MdmarkViewRenderCard;
+}) => void;
+/** ボードの列の末尾の差し込む場所ごとに、その列の `footer` の要素を、複製せずに入れる。中の表などに、ビューの操作を付けない */
+export declare const fillColumnFooters: ({ view, boardColumns, }: {
+    view: HTMLElement;
+    boardColumns: Record<string, MdmarkViewBoardColumn | undefined>;
 }) => void;
 /** 描いたビューのカードの `aria-current` と表形式の行の `aria-selected` を、`key` の項目だけ `true` にする（描き直さない） */
 export declare const selectViewItem: ({ el, key, }: {

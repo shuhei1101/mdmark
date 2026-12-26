@@ -40,6 +40,7 @@ export type { MdmarkMapElement, MdmarkNodeClickDetail, } from "./map/mdmark-map.
 export type { MdmarkTableCellEditDetail, MdmarkTableElement, MdmarkTableRowAddDetail, MdmarkTableRowClickDetail, } from "./table/mdmark-table.element.ts";
 export type { MdmarkTableAddFeature, MdmarkTableColumn, MdmarkTableEditCaret, MdmarkTableFeatures, MdmarkTableRow, MdmarkTableState, MdmarkTableValidateKey, MdmarkTableValue, } from "./table/mdmark-table.logic.ts";
 export type { MdmarkViewElement, MdmarkViewItem, MdmarkViewItemClickDetail, MdmarkViewRenderCard, } from "./views/mdmark-view.element.ts";
+export type { MdmarkViewBoardColumn } from "./views/spec.ts";
 declare global {
     interface HTMLElementTagNameMap {
         "mdmark-table": MdmarkTableElement;

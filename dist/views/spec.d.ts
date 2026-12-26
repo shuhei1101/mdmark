@@ -48,10 +48,18 @@ export declare const isViewIconName: (name: string) => name is ViewIconName;
 export declare const checkViewOptions: (options: unknown) => asserts options is MdmarkViewOptions & {
     el: HTMLElement;
 };
+/** `<mdmark-view>` の `boardColumns` の、ボードの列 1 つの指定 */
+export type MdmarkViewBoardColumn = {
+    /** 列の見出しに、カードの数の代わりに出す件数（0 以上の整数） */
+    count?: number | undefined;
+    /** 列の、カードの一覧か 0 件の表示の後に配置する要素。複製せず、描き直しでも同じ要素を配置する */
+    footer?: HTMLElement | undefined;
+};
 /** ビューのカスタム要素だけの指定 */
 type ViewElementOptions = {
     order: unknown;
     columnEmptyText: unknown;
+    boardColumns: unknown;
     viewSwitch: unknown;
     filterDrawer: unknown;
     stackMaxWidth: unknown;
@@ -63,6 +71,6 @@ type ViewOptionIssue = {
     name: string;
     reason: string;
 };
-/** `order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
-export declare const checkViewElementOptions: ({ order, columnEmptyText, viewSwitch, filterDrawer, dragScroll, fill, stackMaxWidth, }: ViewElementOptions) => ViewOptionIssue | undefined;
+/** `order`・`columnEmptyText`・`boardColumns`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll`・`fill` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
+export declare const checkViewElementOptions: ({ order, columnEmptyText, boardColumns, viewSwitch, filterDrawer, dragScroll, fill, stackMaxWidth, }: ViewElementOptions) => ViewOptionIssue | undefined;
 export {};

@@ -1,5 +1,5 @@
 import type { FilterKind } from "../table/table.logic.ts";
-import { type ViewIconName } from "./spec.ts";
+import { type MdmarkViewBoardColumn, type ViewIconName } from "./spec.ts";
 /** ビューのカスタム要素の項目 */
 export type MdmarkViewItem = {
     /** 項目のキー。`mdmark-item-click` の `key` にする */
@@ -54,6 +54,9 @@ export declare class MdmarkViewElement extends BaseElement {
     /** ボードの 0 件の列に出す、値ごとの文言 */
     get columnEmptyText(): Record<string, string> | undefined;
     set columnEmptyText(value: Record<string, string> | undefined);
+    /** ボードの列の値ごとの、見出しの件数と末尾の要素 */
+    get boardColumns(): Record<string, MdmarkViewBoardColumn | undefined> | undefined;
+    set boardColumns(value: Record<string, MdmarkViewBoardColumn | undefined> | undefined);
     /** `false` のときはボードと表形式の切り替えを出さない */
     get viewSwitch(): boolean | undefined;
     set viewSwitch(value: boolean | undefined);
