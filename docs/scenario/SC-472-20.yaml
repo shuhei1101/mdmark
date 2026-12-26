@@ -687,7 +687,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 罫線の行を持つコードの Markdown
         description: 罫線の行を 2 行以上持つ、言語 `python`（文字列の中）・`typescript`（コメントの中）・`bash`（`tree` コマンドとその出力）・`yaml`（値の中）・`console`（コマンドの出力）のコードブロックと、同じ罫線を持つ言語 `txt`・`plaintext`・`TEXT` のコードブロックを持つ文書
-        notes: '`python` のコードブロックの罫線は、上の行より 2 段以上深い行を持つ'
+        notes: 'どの言語の罫線の行も、行頭か、空白と縦線の後ろから始まる（`typescript` は行頭に `*` を付けないブロックコメント、`yaml` はブロックスカラーの中）。`python` のコードブロックの罫線は、上の行より 2 段以上深い行を持つ'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

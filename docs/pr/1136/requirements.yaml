@@ -71,7 +71,7 @@ use_cases:
 docs:
   - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
     new: false
-    change: '`columnFooters`・`columnCounts` の指定方法と、`position: sticky` で列の末尾の要素を下端に留める手順、代入後のフォーカスを記載する'
+    change: '`columnFooters`・`columnCounts` の指定方法と、`@media not print` の中の `position: sticky` で列の末尾の要素を下端に留める手順（媒体を限定しない場合は印刷で項目に重なることを含む）、代入後のフォーカスを記載する'
     status: todo
   - page: docs/guide/記載する/本文を部品で組む.mark.md
     new: false
