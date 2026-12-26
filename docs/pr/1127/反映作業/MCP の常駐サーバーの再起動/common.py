@@ -20,12 +20,20 @@ sys.dont_write_bytecode = True
 UNIT = "mdmark-mcp"
 MCP_URL = "http://127.0.0.1:8782/mcp"
 REPO = "shuhei1101/mdmark"
+REPO_URL = f"https://github.com/{REPO}.git"
+FETCH_REF = "refs/reflection/pr1127-restart"
+# 常駐サーバーが返却するバージョン（develop の配布物は、ビルド元の commit の短縮 SHA を持つ）
+VERSION_PATTERN = re.compile(r"(?P<tag>v\d+\.\d+\.\d+)(?:\+develop\.(?P<source>[0-9a-f]+))?")
 # 変更を含む配布物の CLI のみが持つ、設定のキーの文字
 CHANGE_MARK = "check.map.idLinks.mode"
 # 切り戻しに使用する、再起動の前に稼働していた commit の記録
 STATE_FILE = Path.home() / ".local/state/mdmark/restart-pr1127.json"
 # 切り戻しが配置する、稼働する commit を固定する unit の上書き
 OVERRIDE_FILE = Path.home() / f".config/systemd/user/{UNIT}.service.d/rollback-pr1127.conf"
+# 稼働中のサーバーの状態
+UPDATED = "更新済み"
+OUTDATED = "更新前"
+NO_RESPONSE = "応答なし"
 READ_TIMEOUT_SECONDS = 30
 # 再起動の停止を待つ上限: systemd の停止の既定の上限（TimeoutStopSec の 90 秒）に余裕を加えた値
 SYSTEMCTL_TIMEOUT_SECONDS = 100
@@ -114,6 +122,22 @@ def is_updated() -> bool:
     return "map_invalid_value" in text
 
 
+def probe() -> str:
+    """稼働中のサーバーの状態を、更新済み・更新前・応答なしのどれかで返却する。"""
+    try:
+        return UPDATED if is_updated() else OUTDATED
+    except urllib.error.URLError, ConnectionError, TimeoutError:
+        # unit が active でも、npx の取得中などで待ち受けていない
+        return NO_RESPONSE
+
+
+def recorded_commit() -> str:
+    """前の実行が記録した、再起動の前に稼働していた commit を返却する（無ければ空文字）。"""
+    if not STATE_FILE.exists():
+        return ""
+    return cast("dict[str, str]", json.loads(STATE_FILE.read_text(encoding="utf-8")))["commit"]
+
+
 def develop_has_change() -> bool:
     """develop の配布物の CLI に、変更が入っているか。"""
     text = command_text(
@@ -129,18 +153,32 @@ def develop_has_change() -> bool:
 
 
 def running_commit() -> str:
-    """稼働中の常駐サーバーを npx が取得した commit を返却する（取得できなければ空文字）。"""
-    control = systemctl("show", UNIT, "--property=ControlGroup", "--value")
-    for pid in Path(f"/sys/fs/cgroup{control}/cgroup.procs").read_text(encoding="utf-8").split():
-        line = Path(f"/proc/{pid}/cmdline").read_bytes().decode().replace("\0", " ")
-        found = re.search(r"(/\S+/_npx/[0-9a-f]+)/node_modules/\.bin/mdmark", line)
-        if found is None:
-            continue
-        lock = (Path(found[1]) / "package-lock.json").read_text(encoding="utf-8")
-        commit = re.search(rf"github\.com/{REPO}\.git#([0-9a-f]{{40}})", lock)
-        if commit is not None:
-            return commit[1]
-    return ""
+    """稼働中のサーバーが返却するバージョンから、その配布物を持つ commit を求める（求められなければ空文字）。
+
+    npx のキャッシュは、ほかのプロセスが同じ参照で起動すると新しい commit に置き換わるため、参照しない。
+    """
+    found = VERSION_PATTERN.fullmatch(server_version())
+    if found is None:
+        return ""
+    # origin/develop を書き換えないよう、作業に固有の ref へ取得する
+    _ = command_text(
+        name="git", args=["fetch", "--quiet", REPO_URL, f"+refs/heads/develop:{FETCH_REF}"]
+    )
+    if found["source"] is None:
+        # タグのバージョンの配布物
+        lines = command_text(name="git", args=["ls-remote", REPO_URL, f"refs/tags/{found['tag']}"])
+        return lines.split("\t")[0]
+    return command_text(
+        name="git",
+        args=[
+            "log",
+            FETCH_REF,
+            "--max-count=1",
+            "--format=%H",
+            "--fixed-strings",
+            f"--grep=develop の配布物を再作成する（{found['source']}）",
+        ],
+    )
 
 
 def restart() -> bool:

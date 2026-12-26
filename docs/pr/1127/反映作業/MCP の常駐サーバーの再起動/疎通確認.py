@@ -4,16 +4,33 @@ import sys
 
 sys.dont_write_bytecode = True
 
-from common import UNIT, develop_has_change, is_updated, running_commit, server_version, systemctl  # noqa: E402
+from common import (  # noqa: E402
+    NO_RESPONSE,
+    UNIT,
+    develop_has_change,
+    probe,
+    recorded_commit,
+    running_commit,
+    server_version,
+    systemctl,
+)
 
 
 def main() -> int:
     """対象ごとの結果の行を出す。"""
-    print(f"systemd の unit: ok（{UNIT} は {systemctl('is-active', UNIT)}）")
-    print(f"MCP の初期化: ok（{server_version()}）")
-    print(f"MCP の check: ok（変更は{'有効' if is_updated() else '未反映'}）")
-    commit = running_commit()
-    print(f"稼働中の commit: {'ok' if commit else 'failed'}（{commit}）")
+    state = systemctl("show", UNIT, "--property=ActiveState", "--value")
+    print(f"systemd の unit: ok（{UNIT} は {state}）")
+    status = probe()
+    if status == NO_RESPONSE:
+        # 前の実行が起動の待ちで打ち切られた後は、記録した commit があれば再実行へ進む
+        commit = recorded_commit()
+        print(
+            f"MCP の応答: {'ok' if commit else 'failed'}（応答なし。前の実行の記録: {commit or 'なし'}）"
+        )
+    else:
+        print(f"MCP の応答: ok（{server_version()}。変更は{status}）")
+        commit = running_commit()
+        print(f"稼働中の commit: {'ok' if commit else 'failed'}（{commit}）")
     if develop_has_change():
         print("develop の配布物: ok")
         return 0 if commit else 1

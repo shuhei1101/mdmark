@@ -6,11 +6,14 @@ import sys
 sys.dont_write_bytecode = True
 
 from common import (  # noqa: E402
+    NO_RESPONSE,
     OVERRIDE_FILE,
     STATE_FILE,
     UNIT,
+    UPDATED,
     develop_has_change,
-    is_updated,
+    probe,
+    recorded_commit,
     restart,
     running_commit,
     systemctl,
@@ -24,10 +27,10 @@ def main(argv: list[str]) -> int:
         print("前提確認: failed")
         return 1
     active = systemctl("show", UNIT, "--property=ActiveState", "--value") == "active"
-    # 前の実行で止まったままの場合は、稼働中の判定を省いて起動へ進む
-    updated = active and is_updated()
-    print(f"稼働中のプロセスの判定: ok（{'更新済み' if updated else '更新前か停止中'}）")
-    if updated:
+    # 停止中か、active でも応答が無い（前の実行が起動の待ちで打ち切られた）場合は、起動へ進む
+    status = probe() if active else NO_RESPONSE
+    print(f"稼働中のプロセスの判定: ok（{status}）")
+    if status == UPDATED:
         print("常駐サーバーの再起動: skipped")
         return 0
     if not develop_has_change():
@@ -36,15 +39,16 @@ def main(argv: list[str]) -> int:
             "develop の dist/cli.js に変更が入っていません。develop-dist の完了の後に実行してください"
         )
         return 1
-    commit = running_commit() if active else ""
-    if active and commit == "":
+    # 応答が無い場合は稼働中の commit を求められないため、前の実行の記録を切り戻し先として残す
+    commit = recorded_commit() if status == NO_RESPONSE else running_commit()
+    if status != NO_RESPONSE and commit == "":
         print("前提確認: failed")
         print("稼働中の commit を取得できないため、切り戻せません")
         return 1
     print("前提確認: ok")
 
     # 計画（--dry-run もここを通る）
-    print(f"再起動する対象: {UNIT}（稼働中の commit: {commit or 'なし'}）")
+    print(f"再起動する対象: {UNIT}（切り戻し先の commit: {commit or 'なし'}）")
     if argv:
         print("常駐サーバーの再起動: changed")
         return 0
