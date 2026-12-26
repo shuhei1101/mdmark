@@ -79,6 +79,7 @@ test("test_render_markdown_value_when_unsupported", async () => {
     "| 項目 | 値 |\n| --- | --- |",
     "***",
     "![図](a.png)",
+    "![図](https://example.com/a.png)",
     "~~取り消し~~",
     "[参照]: https://example.com/",
     "本文[^1]",
@@ -97,6 +98,11 @@ test("test_render_markdown_value_when_unsupported", async () => {
     }
     expect(html).not.toContain("mdmark-value-code");
   }
+  // 画像の記載の中の URL は、リンクにしない
+  const image = renderMarkdownValue({
+    markdown: "![図](https://example.com/a.png)",
+  });
+  expect(tagNames(image)).not.toContain("a");
   // タスクリストは、箇条書きの項目に `[ ]` の文字を残す
   const task = renderMarkdownValue({ markdown: "- [ ] 項目" });
   expect(plainText(task)).toBe("[ ] 項目");
