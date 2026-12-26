@@ -1,4 +1,8 @@
-import MarkdownIt, { type StateCore, type Token } from "markdown-it";
+import MarkdownIt, {
+  type MarkdownIt as MarkdownItParser,
+  type StateCore,
+  type Token,
+} from "markdown-it";
 import {
   resolveDocumentFeatures,
   takeMarks,
@@ -10,12 +14,18 @@ export const parseWithRules = ({
   markdown,
   rules,
   features = {},
+  plugins = [],
 }: {
   markdown: string;
   rules: Array<(state: StateCore) => void>;
   features?: Record<string, boolean>;
+  /** 解析器に追加する記法（脚注など） */
+  plugins?: Array<(parser: MarkdownItParser) => void>;
 }): Token[] => {
   const parser = new MarkdownIt({ html: true, linkify: true });
+  for (const plugin of plugins) {
+    plugin(parser);
+  }
   parser.core.ruler.push("test_take_marks", takeMarks);
   parser.core.ruler.push("test_resolve_features", resolveDocumentFeatures);
   for (const [position, rule] of rules.entries()) {

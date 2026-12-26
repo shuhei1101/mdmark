@@ -106,6 +106,26 @@ test("test_comment_text", async () => {
   expect(text).toBe("段落の文字");
 });
 
+// ボタンなどの中の文字を数え、箇所にしない範囲として返却する（正常系）
+test("test_comment_text_when_blocked", async () => {
+  // 準備
+  const { commentText } = await loadAnchor();
+  const outside = createRoot("<button></button>");
+  const root = document.createElement("div");
+  root.innerHTML =
+    '<p>前</p><button>開く</button><details><summary>題</summary></details><p class="mdmark-tab-title">甲</p><p>後</p>';
+  outside.querySelector("button")?.append(root);
+  // 実行
+  const { text, blocked } = commentText(root);
+  // 検証
+  expect(text).toBe("前開く題甲後");
+  expect(blocked.map(({ start, end }) => text.slice(start, end))).toEqual([
+    "開く",
+    "題",
+    "甲",
+  ]);
+});
+
 /** 「手順」が 2 か所ある本文 */
 const TEXT = "導入の手順を整える。次に実行の手順を確認する。";
 
@@ -207,6 +227,50 @@ test("test_locate_comments_when_same_place", async () => {
     { start: SECOND, end: SECOND + 2, comments: [first, second] },
   ]);
   expect(orphans).toEqual([]);
+});
+
+// 箇所にしない範囲に重なる候補を飛ばし、残りの候補に付ける（正常系）
+test("test_locate_comments_when_blocked", async () => {
+  // 準備
+  const { locateComments } = await loadAnchor();
+  const first = TEXT.indexOf("手順");
+  const matched = comment({ id: "c1", prefix: "導入の", suffix: "を整える。" });
+  const changed = comment({
+    id: "c2",
+    prefix: "書き換わった前",
+    suffix: "書き換わった後",
+  });
+  // 実行
+  const { anchors, orphans } = locateComments({
+    text: TEXT,
+    comments: [matched, changed],
+    blocked: [{ start: first + 1, end: first + 2 }],
+  });
+  // 検証
+  expect(anchors).toEqual([
+    { start: SECOND, end: SECOND + 2, comments: [matched, changed] },
+  ]);
+  expect(orphans).toEqual([]);
+});
+
+// 候補が箇所にしない範囲のみなら見つからないにする（正常系）
+test("test_locate_comments_when_only_blocked", async () => {
+  // 準備
+  const { locateComments } = await loadAnchor();
+  const text = "導入の手順を整える。";
+  const start = text.indexOf("手順");
+  const target = comment({ id: "c1", prefix: "導入の", suffix: "を整える。" });
+  // 実行・検証
+  for (const options of [{}, { matchIgnore: "「」" }]) {
+    const { anchors, orphans } = locateComments({
+      text,
+      comments: [target],
+      blocked: [{ start, end: start + 2 }],
+      ...options,
+    });
+    expect(anchors).toEqual([]);
+    expect(orphans).toEqual([target]);
+  }
 });
 
 /** 2 行目に空白と「」を挟んだ「手順」を持つ本文 */

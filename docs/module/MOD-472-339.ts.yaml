@@ -9,7 +9,7 @@ functions:
     container: src/frontmatter/frontmatter.part.ts
     kind: 関数
     scope: internal
-    summary: 見出し `フロントマター` の閉じた折りたたみ（`renderCollapsible`、class `mdmark-frontmatter` を加える）に、中身の HTML を入れて返却する
+    summary: 見出し `フロントマター` の閉じた折りたたみ（class が `mdmark-collapsible mdmark-frontmatter` の `details`。`renderCollapsible` は使用せず、`summary` の中に見出しの文字を配置する）に、中身の HTML を入れて返却する
     args:
       - name: options
         type: '{ body: string; open?: boolean }'
@@ -18,8 +18,6 @@ functions:
     returns:
       type: string
       description: '`<details class="mdmark-collapsible mdmark-frontmatter">` で始まる HTML'
-    callees:
-      - 'MOD-472-325#functions[renderCollapsible]'
     refs:
       - to: CMP-472-27
         type: requires

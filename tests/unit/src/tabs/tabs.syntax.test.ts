@@ -148,7 +148,7 @@ test("test_build_tabs_when_collapsed", () => {
   const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
-    '<details class="mdmark-collapsible"><summary>タブ（uv・pip）</summary><div class="mdmark-tabs"',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">タブ（uv・pip）</span></p><details class="mdmark-collapsible"><summary aria-label="タブ（uv・pip）"></summary><div class="mdmark-fold-body"><div class="mdmark-tabs"',
   );
   expect(html).not.toContain("mdmark-syntax-warning");
 });

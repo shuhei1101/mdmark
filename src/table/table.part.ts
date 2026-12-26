@@ -1,4 +1,5 @@
 import type { TablePinMode } from "../config.ts";
+import { renderCollapsible } from "../shared/collapsible.part.ts";
 import type { ColorName } from "../shared/colors.logic.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconSvg } from "../shared/icons.part.ts";
@@ -584,7 +585,7 @@ const renderColumnTitle = (parts: {
   const { options, escapedLabel } = parts;
   const sortable = options.sortable ?? true;
   return options.features.includes("sort") && sortable
-    ? `<button class="mdmark-sort" type="button"><span class="mdmark-label-text">${escapedLabel}</span></button>`
+    ? `<span class="mdmark-th-label is-sortable">${escapedLabel}</span><button class="mdmark-sort" type="button" aria-label="${escapedLabel}"></button>`
     : `<span class="mdmark-th-label">${escapedLabel}</span>`;
 };
 
@@ -4348,7 +4349,12 @@ const wrapCollapse = ({
   const title =
     options.title ??
     `表（${String(options.rows?.length ?? options.rowCount ?? 0)} 行）`;
-  return `<details class="mdmark-table-details"${collapse === "open" ? " open" : ""}><summary>${escapeHtml(title)}</summary>${content}</details>`;
+  return renderCollapsible({
+    title: escapeHtml(title),
+    open: collapse === "open",
+    body: content,
+    detailsClass: "mdmark-table-details",
+  });
 };
 
 /** CSV の表: 表の後ろに元の CSV を配置する。帯の右端の RAW のボタンは、表を描いたとき（`body` を指定しないとき）だけ配置し、記法の表には `mount` が付ける */

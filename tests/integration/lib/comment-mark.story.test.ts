@@ -1,6 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { createBrowserHolder } from "../story.ts";
+import { axeViolationsIn, createBrowserHolder } from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -70,4 +70,50 @@ test("test_focused", async () => {
   expect(focused.outline).toBe("solid");
   expect(focused.background).not.toBe(plain.background);
   await expect(underline(page)).resolves.toContain("underline");
+});
+
+/** マーカーの文字の色と、本文・タイトルの文字の色を返却する */
+const markColors = (
+  page: Page,
+): Promise<{ mark: string; title: string; body: string }> =>
+  page.evaluate(() => {
+    const colorOf = (selector: string): string => {
+      const element = document.querySelector(selector);
+      return element ? getComputedStyle(element).color : "";
+    };
+    return {
+      mark: colorOf("mark.mdmark-comment-mark"),
+      title: colorOf(".markdown-alert-title"),
+      body: colorOf(".markdown-alert > p:not(.markdown-alert-title)"),
+    };
+  });
+
+/** axe が color-contrast を検出した要素 */
+const contrastViolations = (page: Page): Promise<string[]> =>
+  axeViolationsIn({
+    page,
+    selector: "#storybook-root",
+    rule: "color-contrast",
+  });
+
+// 注意書きのタイトルの中のマーカーは、種類の色の文字のまま、背景とのコントラストを保つ（OnCalloutTitle）
+test("test_on_callout_title", async () => {
+  // 準備・実行
+  const page = await open("on-callout-title");
+  // 検証
+  const colors = await markColors(page);
+  expect(colors.mark).toBe(colors.title);
+  expect(colors.mark).not.toBe(colors.body);
+  await expect(contrastViolations(page)).resolves.toEqual([]);
+});
+
+// 注意書きのタイトルの中の強調しているマーカーは、文字を本文の色にし、背景とのコントラストを保つ（FocusedOnCalloutTitle）
+test("test_focused_on_callout_title", async () => {
+  // 準備・実行
+  const page = await open("focused-on-callout-title");
+  // 検証
+  const colors = await markColors(page);
+  expect(colors.mark).toBe(colors.body);
+  expect(colors.mark).not.toBe(colors.title);
+  await expect(contrastViolations(page)).resolves.toEqual([]);
 });

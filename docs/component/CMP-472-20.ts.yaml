@@ -58,7 +58,7 @@ args:
     required: false
     default: なし（`手順（{手順の数} ステップ）`）
     enabled_when: '`collapse` が `closed`・`open` のとき'
-    description: 折り畳みの見出し（`collapse.title` の値）。`summary` の文字にする
+    description: 折り畳みの見出し（`collapse.title` の値）。タイトルの文字にする
 css_properties:
   - name: --mdmark-color-border
     syntax: <color>
@@ -73,8 +73,11 @@ refs:
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「ステップ・ファイルツリー・バッジ」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<ol class="mdmark-steps" start="{start}"><li>{項目}</li></ol>`（`start` が 1 のときは属性を省く）。`collapse` が `closed`・`open` のときは `ol` を `<details class="mdmark-collapsible"><summary>{title}</summary>` に入れる（`open` のときは `details` に `open` を付ける）。見出しの外観は表の `mdmark-table-details` と同じ。モックは `docs/mock/components/steps/`'
+  HTML: '`<ol class="mdmark-steps" start="{start}"><li>{項目}</li></ol>`（`start` が 1 のときは属性を省く）。`collapse` が `closed`・`open` のときは `ol` を部品『details の範囲』の折り畳みに入れる。見出しの外観は表の折り畳みと同じ。モックは `docs/mock/components/steps/`'
 tags:
   - name: topic:ステップ
     main: true
   - name: topic:部品
+uses:
+  - component: CMP-472-3#
+    how: '`collapse` が `closed`・`open` の場合の折り畳み。`title` をエスケープして指定し、`html` に `ol` を入れる'

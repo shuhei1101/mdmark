@@ -11,8 +11,11 @@ const headingContent = ({
   toggle,
   open,
   bodyId,
+  labelId,
 }: {
   title: string;
+  /** 見出しの文字の要素の `id` */
+  labelId: string;
   toggle: boolean;
   open: boolean;
   bodyId: string | undefined;
@@ -21,7 +24,7 @@ const headingContent = ({
     return title;
   }
   const controls = bodyId === undefined ? "" : ` aria-controls="${bodyId}"`;
-  return `<button class="mdmark-section-toggle" type="button" aria-expanded="${String(open)}"${controls}><span class="mdmark-label-text">${title}</span></button>`;
+  return `<span class="mdmark-label-text" id="${labelId}">${title}</span><button class="mdmark-section-toggle" type="button" aria-labelledby="${labelId}" aria-expanded="${String(open)}"${controls}></button>`;
 };
 
 /** 中身の開閉の属性。開閉のボタンを付けない中身は、閉じていても隠さない */
@@ -97,9 +100,17 @@ export const renderSection = ({
     headingIds,
     bodyId: bodyId === undefined ? undefined : escapeHtml(bodyId),
   });
-  const heading = headingContent({ title, toggle, open, bodyId: ids.bodyId });
+  const labelId = `${ids.bodyId ?? `section-${escapedId}`}-label`;
+  const heading = headingContent({
+    title,
+    toggle,
+    open,
+    bodyId: ids.bodyId,
+    labelId,
+  });
+  const labelled = toggle ? ` aria-labelledby="${labelId}"` : "";
   const anchorHtml =
     anchor && headingIds ? headingAnchor({ id: escapedId, title }) : "";
   const state = openAttributes({ open, toggle });
-  return `<h${String(level)} class="mdmark-heading"${ids.heading}>${heading}${anchorHtml}</h${String(level)}><div class="mdmark-section-body"${ids.body}${state}>${body}</div>`;
+  return `<h${String(level)} class="mdmark-heading"${ids.heading}${labelled}>${heading}${anchorHtml}</h${String(level)}><div class="mdmark-section-body"${ids.body}${state}>${body}</div>`;
 };

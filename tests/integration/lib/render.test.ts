@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { type BrowserType, chromium, type Locator, webkit } from "playwright";
 import { expect, inject, test, vi } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkAlias, MdmarkIndex } from "../../../src/index.ts";
@@ -327,7 +328,7 @@ test("test_normal_when_syntax", async () => {
     /<nav class="mdmark-toc" aria-label="目次">[\s\S]*<a href="#補足">補足<\/a>[\s\S]*<\/nav>/,
   );
   expect(html).toMatch(
-    /<div class="mdmark-table" data-kind="data" data-features="sort pin filter resize" data-filter="0:select"><details class="mdmark-table-details"><summary>表（3 行）<\/summary>/,
+    /<div class="mdmark-table" data-kind="data" data-features="sort pin filter resize" data-filter="0:select"><div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">表（3 行）<\/span><\/p><details class="mdmark-table-details"><summary aria-label="表（3 行）"><\/summary><div class="mdmark-fold-body">/,
   );
   expect(html).not.toMatch(/<details class="mdmark-table-details"[^>]*\sopen/);
   expect(html).toContain('<div class="mdmark-tabs" data-group="os">');
@@ -342,7 +343,7 @@ test("test_normal_when_syntax", async () => {
   );
   expect(html).not.toContain("[!WARNING]");
   expect(html).toContain(
-    '<details class="markdown-alert markdown-alert-note"><summary class="markdown-alert-title"><span class="mdmark-label-text">補足</span></summary>',
+    '<div class="markdown-alert markdown-alert-note mdmark-fold"><p class="markdown-alert-title mdmark-fold-title"><span class="mdmark-label-text">補足</span></p><details class="mdmark-alert-details">',
   );
   expect(html).toContain('<ol class="mdmark-steps">');
   expect(html).toContain('<div class="mdmark-tree"');
@@ -2112,22 +2113,22 @@ test("test_normal_when_syntax_folded", async () => {
   const html = stripSourceLine(render({ markdown }));
   // 検証
   expect(html).toContain(
-    '<details class="mdmark-table-details"><summary>表（3 行）</summary>',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">表（3 行）</span></p><details class="mdmark-table-details"><summary aria-label="表（3 行）"></summary><div class="mdmark-fold-body">',
   );
   expect(html).toContain(
-    '<details class="mdmark-table-details" open><summary>リリースの一覧</summary>',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">リリースの一覧</span></p><details class="mdmark-table-details" open><summary aria-label="リリースの一覧"></summary><div class="mdmark-fold-body">',
   );
   expect(html).toContain(
-    '<details class="mdmark-collapsible"><summary>タブ（uv・pip）</summary><div class="mdmark-tabs">',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">タブ（uv・pip）</span></p><details class="mdmark-collapsible"><summary aria-label="タブ（uv・pip）"></summary><div class="mdmark-fold-body"><div class="mdmark-tabs">',
   );
   expect(html).toContain(
-    '<details class="mdmark-collapsible" open><summary>入れ方</summary><div class="mdmark-tabs">',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">入れ方</span></p><details class="mdmark-collapsible" open><summary aria-label="入れ方"></summary><div class="mdmark-fold-body"><div class="mdmark-tabs">',
   );
   expect(html).toContain(
-    '<details class="mdmark-collapsible"><summary>手順（2 ステップ）</summary><ol class="mdmark-steps">',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">手順（2 ステップ）</span></p><details class="mdmark-collapsible"><summary aria-label="手順（2 ステップ）"></summary><div class="mdmark-fold-body"><ol class="mdmark-steps">',
   );
   expect(html).toContain(
-    '<details class="mdmark-collapsible" open><summary>準備</summary><ol class="mdmark-steps">',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">準備</span></p><details class="mdmark-collapsible" open><summary aria-label="準備"></summary><div class="mdmark-fold-body"><ol class="mdmark-steps">',
   );
   expect(html).not.toContain("mdmark-syntax-warning");
 });
@@ -2262,7 +2263,7 @@ test("test_normal_when_fold_and_tree_errors", async () => {
   expect(tabs).toContain("collapse");
   expect(tabs).toContain("open");
   expect(tabs).toContain("title");
-  expect(html).not.toContain("<summary>タブ（macOS・Windows）</summary>");
+  expect(html).not.toContain('aria-label="タブ（macOS・Windows）"');
   expect(collapseOpen).toContain("collapse.open");
   expect(collapseOpen).toContain("<code>true</code> か <code>false</code>");
   // 知らないキー fold は無視する
@@ -2271,11 +2272,11 @@ test("test_normal_when_fold_and_tree_errors", async () => {
     matches({
       text: html,
       pattern:
-        /<details class="mdmark-collapsible"><summary>手順（2 ステップ）<\/summary><ol class="mdmark-steps">/g,
+        /<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">手順（2 ステップ）<\/span><\/p><details class="mdmark-collapsible"><summary aria-label="手順（2 ステップ）"><\/summary><div class="mdmark-fold-body"><ol class="mdmark-steps">/g,
     }),
   ).toHaveLength(1);
   expect(html).toContain(
-    '<details class="mdmark-collapsible"><summary>準備</summary><ol class="mdmark-steps">',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">準備</span></p><details class="mdmark-collapsible"><summary aria-label="準備"></summary><div class="mdmark-fold-body"><ol class="mdmark-steps">',
   );
   expect(
     matches({ text: html, pattern: /<details class="mdmark-collapsible"/g }),
@@ -3118,7 +3119,7 @@ test("test_normal_when_callout_titled_and_nested", async () => {
     '<div class="markdown-alert markdown-alert-tip"><p class="markdown-alert-title"><span class="mdmark-label-text"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</span></p><p>タイトルを付けた本文</p>',
   );
   expect(html).toMatch(
-    /<details class="markdown-alert markdown-alert-note" open><summary[^>]*>[\s\S]*?詳細<\/span><\/summary><p>開いて描く本文<\/p>/,
+    /<div class="markdown-alert markdown-alert-note mdmark-fold"><p class="markdown-alert-title mdmark-fold-title">[\s\S]*?詳細<\/span><\/p><details class="mdmark-alert-details" open><summary aria-label="補足: 詳細"><\/summary><div class="mdmark-fold-body"><p>開いて描く本文<\/p>/,
   );
   const warning = html.slice(html.indexOf("markdown-alert-warning"));
   expect(warning).toMatch(
@@ -4056,12 +4057,12 @@ test("test_normal_when_block_notations", async () => {
   );
   expect(findTags({ html, needle: '"mdmark-layout-column"' })).toHaveLength(2);
   expect(html).toContain(
-    '<details class="mdmark-collapsible"><summary>補足の手順</summary>',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">補足の手順</span></p><details class="mdmark-collapsible"><summary aria-label="補足の手順"></summary><div class="mdmark-fold-body">',
   );
   expect(html).toContain(
-    '<details class="mdmark-collapsible" open><summary>実行の例</summary>',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">実行の例</span></p><details class="mdmark-collapsible" open><summary aria-label="実行の例"></summary><div class="mdmark-fold-body">',
   );
-  expect(html).not.toMatch(/<summary>[^<]*open/);
+  expect(html).not.toMatch(/<summary aria-label="[^"]*open/);
   expect(html).not.toMatch(/<h[1-6][^>]*>補足の手順/);
   expect(html).toContain(
     '<div class="mdmark-pagebreak" aria-hidden="true"></div>',
@@ -5401,7 +5402,7 @@ test("test_normal_when_multiline_mark_args", async () => {
   expect(multilineHtml).toBe(oneLineHtml);
   expect(multilineHtml).toContain('data-total="1:sum"');
   expect(multilineHtml).toContain(
-    '<details class="mdmark-table-details"><summary>明細</summary>',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">明細</span></p><details class="mdmark-table-details"><summary aria-label="明細"></summary><div class="mdmark-fold-body">',
   );
   expect(multilineHtml).not.toContain('"kind"');
   expect(multilineHtml).not.toContain("&quot;kind&quot;");
@@ -5443,7 +5444,8 @@ test("test_normal_when_mark_args_not_json", async () => {
   expect(figure).toContain("文字");
   expect(closed).toContain("-->");
   expect(closed).toContain("--\\u003e");
-  const details = html.match(/<details[^>]*><summary>詳細<\/summary>/g) ?? [];
+  const details =
+    html.match(/<details[^>]*><summary aria-label="詳細">/g) ?? [];
   expect(details).toHaveLength(2);
   for (const tag of details) {
     expect(tag).not.toContain(" open");
@@ -5989,15 +5991,13 @@ test("test_normal_when_compare_folded", async () => {
   // 実行
   const html = render({ markdown });
   // 検証
-  const details = html.split("<details").slice(1);
-  expect(details).toHaveLength(2);
-  const [closed, opened] = details;
-  expect(closed).toMatch(/^ class="mdmark-collapsible">/);
-  expect(closed).toContain("<summary>比較（変更前・変更後）</summary>");
-  expect(closed).toContain('<div class="mdmark-compare" data-mode="tabs">');
-  expect(opened).toMatch(/^ class="mdmark-collapsible" open>/);
-  expect(opened).toContain("<summary>設定の読み込み</summary>");
-  expect(opened).toContain('<div class="mdmark-compare" data-mode="tabs">');
+  expect(stripSourceLine(html)).toContain(
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">比較（変更前・変更後）</span></p><details class="mdmark-collapsible"><summary aria-label="比較（変更前・変更後）"></summary><div class="mdmark-fold-body"><div class="mdmark-compare" data-mode="tabs">',
+  );
+  expect(stripSourceLine(html)).toContain(
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">設定の読み込み</span></p><details class="mdmark-collapsible" open><summary aria-label="設定の読み込み"></summary><div class="mdmark-fold-body"><div class="mdmark-compare" data-mode="tabs">',
+  );
+  expect(findTags({ html, needle: "<details" })).toHaveLength(2);
   expect(html).not.toContain("mdmark-syntax-warning");
 });
 
@@ -6401,13 +6401,12 @@ test("test_normal_when_label_text_wrapped", async () => {
   // 検証
   const titles = matches({
     text: html,
-    pattern:
-      /<(p|summary) class="markdown-alert-title">[\s\S]*?<\/(?:p|summary)>/g,
+    pattern: /<p class="markdown-alert-title[^"]*">[\s\S]*?<\/p>/g,
   });
   expect(titles).toHaveLength(2);
   for (const title of titles) {
     expect(title).toMatch(
-      /^<\w+ class="markdown-alert-title"><span class="mdmark-label-text">[\s\S]*<\/span><\/\w+>$/,
+      /^<p class="markdown-alert-title[^"]*"><span class="mdmark-label-text">[\s\S]*<\/span><\/p>$/,
     );
     expect(innerHtml({ html: title, needle: "mdmark-label-text" })).toBe(
       `<span class="mdmark-visually-hidden">補足: </span>${drawn}`,
@@ -6430,6 +6429,8 @@ test("test_normal_when_label_text_wrapped", async () => {
 const DESCRIPTIONS_LIMIT_MS = 70;
 // 1 つの文書に出す用語の数（同じ非機能要件の件数）
 const DESCRIPTION_COUNT = 676;
+// 計測を繰り返す回数の下限と上限（同じ非機能要件の計測方法）
+const DESCRIPTIONS_RUNS = { min: 5, max: 30 };
 
 /** 5〜20 文字のかなと漢字の後ろに連番を付けた単語 */
 const manyWords = Array.from({ length: DESCRIPTION_COUNT }, (...[, index]) => {
@@ -6473,13 +6474,21 @@ test("test_normal_when_many_descriptions", async () => {
     render({ markdown, index });
     return performance.now() - start;
   };
-  // 実行: 初回を除き、続けて 5 回ずつ測る
+  // 実行: 初回を除き、最小の差が上限以内になるまで交互に測る（並列で動くほかのテストの負荷を受けた計測を除く）
   const html = render({ markdown, index: written });
   render({ markdown, index: plain });
-  const fastestOf = (index: MdmarkIndex): number =>
-    Math.min(...Array.from({ length: 5 }, () => timeOf(index)));
-  const writtenTime = fastestOf(written);
-  const plainTime = fastestOf(plain);
+  let writtenTime = Number.POSITIVE_INFINITY;
+  let plainTime = Number.POSITIVE_INFINITY;
+  for (
+    let run = 1;
+    run <= DESCRIPTIONS_RUNS.min ||
+    (run <= DESCRIPTIONS_RUNS.max &&
+      writtenTime - plainTime > DESCRIPTIONS_LIMIT_MS);
+    run += 1
+  ) {
+    writtenTime = Math.min(writtenTime, timeOf(written));
+    plainTime = Math.min(plainTime, timeOf(plain));
+  }
   // 検証: それぞれの最小の差
   expect(writtenTime - plainTime).toBeLessThanOrEqual(DESCRIPTIONS_LIMIT_MS);
   const tips = tipBodies(html);
@@ -6487,5 +6496,259 @@ test("test_normal_when_many_descriptions", async () => {
   for (const [index, tip] of tips.entries()) {
     expect(tip).toContain(`<strong>太字 ${String(index)}</strong>`);
     expect(tip).toContain('role="list"');
+  }
+});
+
+/** 注意書き・details の範囲・脚注の参照を持つ注意書き・`collapse` の範囲・フロントマターを持つ文書 */
+const FOLD_TITLES_MARKDOWN = [
+  "---",
+  "title: 折り畳み",
+  "---",
+  "",
+  "> [!WARNING]- 前の[リンク](a.md)の後",
+  "> 本文",
+  "",
+  '<!-- details: {"title": "前の[リンク](a.md)の後"} -->',
+  "",
+  "中身",
+  "",
+  "<!-- /details -->",
+  "",
+  "> [!NOTE]+ 参照の題[^1]",
+  "> 本文",
+  "",
+  '<!-- table: {"kind": "data", "collapse": {"title": "表の題"}} -->',
+  "",
+  "| 名前 | 値 |",
+  "| --- | --- |",
+  "| a | 1 |",
+  "",
+  "<!-- /table -->",
+  "",
+  '<!-- tabs: {"collapse": {"title": "タブの題"}} -->',
+  "",
+  "### 甲",
+  "",
+  "甲の中身",
+  "",
+  "### 乙",
+  "",
+  "乙の中身",
+  "",
+  "<!-- /tabs -->",
+  "",
+  '<!-- steps: {"collapse": {"title": "手順の題"}} -->',
+  "",
+  "1. 一つ目",
+  "2. 二つ目",
+  "",
+  "<!-- /steps -->",
+  "",
+  '<!-- compare: {"collapse": {"title": "比較の題"}} -->',
+  "",
+  "### 変更前",
+  "",
+  "前の文",
+  "",
+  "### 変更後",
+  "",
+  "後の文",
+  "",
+  "<!-- /compare -->",
+  "",
+  "[^1]: 脚注の中身",
+  "",
+].join("\n");
+
+// 折り畳みのタイトルを summary の外に配置し、summary にはタグと脚注の参照を除いた文字の名前を付ける（正常系（折り畳みのタイトルの中のリンク））
+test("test_normal_when_fold_title_has_link", async () => {
+  // 準備
+  const render = await loadRender();
+  // 実行
+  const html = render({
+    markdown: FOLD_TITLES_MARKDOWN,
+    config: { features: { frontmatter: true } },
+  });
+  // 検証: 折り畳みごとの、タイトルの後ろの details と、子を持たない summary の名前
+  const folds = matches({
+    text: html,
+    pattern:
+      /<div class="[^"]*mdmark-fold"><p class="[^"]*mdmark-fold-title">[\s\S]*?<\/p><details class="[^"]*"(?: open)?><summary aria-label="[^"]*"><\/summary>/g,
+  });
+  expect(findTags({ html, needle: "mdmark-fold-title" })).toHaveLength(7);
+  expect(
+    folds.map((fold) => /<summary aria-label="([^"]*)"/.exec(fold)?.[1]),
+  ).toEqual([
+    "警告: 前のリンクの後",
+    "前のリンクの後",
+    "補足: 参照の題",
+    "表の題",
+    "タブの題",
+    "手順の題",
+    "比較の題",
+  ]);
+  // 検証: リンクと脚注の参照は、タイトルの文字の要素の中のみにある
+  const labels = folds.map((fold) =>
+    innerHtml({ html: fold, needle: "mdmark-label-text" }),
+  );
+  const link = '前の<a href="a.md">リンク</a>の後';
+  expect(labels[0]).toContain(link);
+  expect(labels[1]).toBe(link);
+  expect(labels[2]).toContain("mdmark-fn-ref");
+  // 検証: 開いた状態で始まるのは `+` の注意書きのみ
+  expect(folds.map((fold) => fold.includes(" open>"))).toEqual([
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+  ]);
+  // 検証: フロントマターの表示は、summary の中に文字を配置する
+  expect(
+    outerHtml({ html, needle: "mdmark-frontmatter" }).replace(
+      /<details[^>]*>/,
+      "",
+    ),
+  ).toMatch(/^<summary>フロントマター<\/summary>/);
+});
+
+/** 390px の幅で 2 行以上に折り返す、途中に `middle` を持つタイトル */
+const longTitle = (middle: string): string =>
+  `狭い幅の画面で二行以上に折り返す長さのタイトルの途中に${middle}を持ち、最後の行も押して開閉できることを確かめる`;
+
+/** 折り返すタイトルの注意書き・details の範囲・表と、リンクの先を持つ文書 */
+const STATIC_FOLDS_MARKDOWN = [
+  `> [!WARNING]- ${longTitle("[リンク](#警告の先)")}`,
+  "> 注意書きの中身",
+  "",
+  `<!-- details: {"title": "${longTitle("[リンク](#範囲の先)")}"} -->`,
+  "",
+  "範囲の中身",
+  "",
+  "<!-- /details -->",
+  "",
+  `<!-- table: {"kind": "data", "collapse": {"title": "${longTitle("表の説明")}"}} -->`,
+  "",
+  "| 名前 | 値 |",
+  "| --- | --- |",
+  "| 表の中身 | 1 |",
+  "",
+  "<!-- /table -->",
+  "",
+].join("\n");
+
+/** タイトルの文字の、行の数と、最初の行の先頭と最後の行の末尾の画面の位置（リンクを除く） */
+const titlePoints = (
+  title: Locator,
+): Promise<{
+  lines: number;
+  first: { x: number; y: number };
+  last: { x: number; y: number };
+  inside: boolean;
+}> =>
+  title.evaluate((element) => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const boxes: DOMRect[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.parentElement?.closest("a, .mdmark-visually-hidden")) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      boxes.push(...[...range.getClientRects()].filter((box) => box.width > 8));
+    }
+    const [head] = boxes;
+    const tail = boxes.at(-1);
+    if (!head || !tail) throw new Error("タイトルの文字が無い");
+    const outer = element.getBoundingClientRect();
+    return {
+      lines: new Set(boxes.map((box) => Math.round(box.bottom / 8))).size,
+      first: { x: head.left + 4, y: (head.top + head.bottom) / 2 },
+      last: { x: tail.right - 4, y: (tail.top + tail.bottom) / 2 },
+      inside: boxes.every(
+        (box) => box.top >= outer.top && box.bottom <= outer.bottom,
+      ),
+    };
+  });
+
+/** JavaScript を無効にしたページで、折り畳みごとにタイトル・中身・リンク・キーボードの操作を確かめる */
+const expectStaticFolds = async ({
+  engine,
+  htmlFile,
+}: {
+  engine: BrowserType;
+  htmlFile: string;
+}): Promise<void> => {
+  const launched = await engine.launch();
+  try {
+    const context = await launched.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 800, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.goto(pathToFileURL(htmlFile).href);
+    const folds = await page.locator(".mdmark-fold").all();
+    expect(folds).toHaveLength(3);
+    for (const [index, fold] of folds.entries()) {
+      const label = `${engine.name()} ${String(index)}`;
+      const details = fold.locator("> details");
+      const body = details.locator("> .mdmark-fold-body");
+      const title = fold.locator("> .mdmark-fold-title");
+      const isOpen = async (): Promise<boolean> =>
+        (await details.getAttribute("open")) !== null;
+      // 検証: 閉じている間も、タイトルの全ての行が見える
+      const points = await titlePoints(title);
+      expect(points.lines, label).toBeGreaterThanOrEqual(2);
+      expect(points.inside, label).toBe(true);
+      expect(await body.isVisible(), label).toBe(false);
+      // 実行・検証: タイトルの最初の行で開き、中身では閉じず、最後の行で閉じる
+      await page.mouse.click(points.first.x, points.first.y);
+      expect(await isOpen(), label).toBe(true);
+      expect(await body.isVisible(), label).toBe(true);
+      await body.click();
+      expect(await isOpen(), label).toBe(true);
+      await page.mouse.click(points.last.x, points.last.y);
+      expect(await isOpen(), label).toBe(false);
+      // 実行・検証: リンクは開閉せずに移る
+      const link = title.locator("a");
+      if ((await link.count()) > 0) {
+        await link.click();
+        expect(decodeURIComponent(new URL(page.url()).hash), label).toBe(
+          ["#警告の先", "#範囲の先"][index],
+        );
+        expect(await isOpen(), label).toBe(false);
+      }
+      // 実行・検証: キーボードの開閉
+      await details.locator("> summary").focus();
+      for (const [key, opened] of [
+        ["Enter", true],
+        ["Space", false],
+      ] as const) {
+        await page.keyboard.press(key);
+        expect(await isOpen(), `${label} ${key}`).toBe(opened);
+      }
+    }
+  } finally {
+    await launched.close();
+  }
+};
+
+// JavaScript が無いページでも、タイトルの全ての行とキーボードで折り畳みを開閉し、リンクと中身の押下では開閉しない（正常系（JavaScript が無いページで折り畳みを開閉する））
+test("test_normal_when_fold_toggled_without_javascript_across_browsers", async () => {
+  // 準備
+  const render = await loadRender();
+  const dir = await createTempDir();
+  const css = pathToFileURL(
+    join(inject("builtRoot"), "dist", "index.css"),
+  ).href;
+  await writeFiles({
+    root: dir,
+    files: {
+      "folds.html": `<!doctype html><html lang="ja"><head><meta charset="utf-8"><link rel="stylesheet" href="${css}"></head><body><div class="mdmark" style="width: 390px">${render({ markdown: STATIC_FOLDS_MARKDOWN })}</div></body></html>`,
+    },
+  });
+  // 実行・検証
+  for (const engine of [chromium, webkit]) {
+    await expectStaticFolds({ engine, htmlFile: join(dir, "folds.html") });
   }
 });

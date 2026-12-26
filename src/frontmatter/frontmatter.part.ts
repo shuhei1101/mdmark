@@ -1,5 +1,3 @@
-import { renderCollapsible } from "../shared/collapsible.part.ts";
-
 /** フロントマターの表示の折りたたみの見出し */
 const FRONTMATTER_TITLE = "フロントマター";
 
@@ -13,9 +11,4 @@ export const renderFrontmatter = ({
   /** 開いた状態から始めるか */
   open?: boolean;
 }): string =>
-  renderCollapsible({
-    title: FRONTMATTER_TITLE,
-    open: open ?? false,
-    body,
-    className: "mdmark-frontmatter",
-  });
+  `<details class="mdmark-collapsible mdmark-frontmatter"${open === true ? " open" : ""}><summary>${FRONTMATTER_TITLE}</summary>${body}</details>`;

@@ -82,7 +82,7 @@ test("test_long_title", async () => {
   const page = await holder.openStory({ id: "parts-section--long-title" });
   // 検証
   const overlap = await page.locator(".mdmark-heading").evaluate((heading) => {
-    const text = heading.querySelector(".mdmark-section-toggle");
+    const text = heading.querySelector(".mdmark-label-text");
     const anchor = heading.querySelector(".mdmark-anchor");
     if (!text || !anchor) {
       return true;
@@ -143,6 +143,12 @@ test("test_inline_markup", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-section--inline-markup" });
   // 検証
+  await expect(
+    page.locator(".mdmark-heading :is(.mdmark-label-text a, mark)").count(),
+  ).resolves.toBe(2);
+  await expect(
+    page.locator(".mdmark-section-toggle > *").count(),
+  ).resolves.toBe(0);
   const lines = await inlineMarkupLines(
     page.locator(".mdmark-heading .mdmark-label-text").first(),
   );

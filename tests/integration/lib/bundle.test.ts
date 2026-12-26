@@ -1055,7 +1055,10 @@ test("test_normal_when_back_restore_folds_and_tabs", async () => {
     },
   });
   await waitForTitle({ page, title: "A" });
-  await page.locator("article .zq-section-toggle", { hasText: "導入" }).click();
+  await page
+    .locator("article .zq-heading", { hasText: "導入" })
+    .locator(".zq-section-toggle")
+    .click();
   await page.locator("article details.zq-table-details > summary").click();
   await page.locator("article .zq-tree-toggle").first().click();
   await page.locator("article .zq-tab", { hasText: "二つ目" }).click();

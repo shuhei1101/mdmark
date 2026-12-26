@@ -256,7 +256,7 @@ export const renderCompare = ({
     return compare;
   }
   return renderCollapsible({
-    title: title ?? `比較（${names.map(plainText).join("・")}）`,
+    title: escapeHtml(title ?? `比較（${names.map(plainText).join("・")}）`),
     open: collapse === "open",
     body: compare,
   });

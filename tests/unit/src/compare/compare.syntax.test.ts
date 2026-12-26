@@ -111,7 +111,7 @@ test("test_build_compare_when_collapsed", () => {
   const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
-    '<details class="mdmark-collapsible"><summary>比較（変更前・変更後）</summary><div class="mdmark-compare"',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">比較（変更前・変更後）</span></p><details class="mdmark-collapsible"><summary aria-label="比較（変更前・変更後）"></summary><div class="mdmark-fold-body"><div class="mdmark-compare"',
   );
   expect(html).not.toContain("mdmark-syntax-warning");
 });

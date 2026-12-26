@@ -649,6 +649,38 @@ scenarios:
       - もう一度描いた文書 A で、1 つ目のツリーの `src/` の開閉のボタンの `aria-expanded` が `false`
       - もう一度描いた文書 A で、3 つ目のツリーの `src/` が開き、`parts/` が表示されている
     test: test_normal_when_document_switched_and_returned
+  - name: 正常シナリオ（折りたたみに入れたステップの見出しにコメントがある）
+    setup:
+      - name: mdmark を読み込むページ
+        description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
+      - name: 折りたたみのステップを持つ Markdown
+        description: '`<!-- steps: {"collapse": {"open": false, "title": "準備の手順"}} -->` で 2 項目の番号付きリストを囲んだ文書'
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、折りたたみの見出しの `準備` に付いたコメントを返却する手元の関数
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M-->>P: 折りたたみの見出しにマーカーを付けた、閉じた手順を描く
+        U->>P: 見出しのマーカーを押す
+        P-->>U: 閉じたまま、コメントの吹き出しを表示
+        U->>P: 吹き出しを閉じ、見出しのマーカーでない文字を押す
+        P-->>U: 開いた手順
+      ```
+
+      <!-- /map -->
+    expected:
+      - 見出しのマーカーを押すと吹き出しが開き、手順は表示されない
+      - 見出しのマーカーでない文字を押すと、手順が表示される
+      - axe が `nested-interactive` を検出しない
+    test: test_normal_when_comment_on_steps_summary
 lead: 文書の作成者が、`<!-- steps -->` 〜 `<!-- /steps -->` で囲んだ番号付きリスト・罫線でフォルダ構成を記載したコードブロック・頭に `badge:` を付けた行内のコードを記載すると、mdmark がそれぞれ手順・ファイルツリー・バッジに描く。手順は `closed`・`open` で見出し付きの折りたたみに入れられ、ファイルツリーは `#` の後ろの注釈を列に統一し、読者がフォルダを開閉して元の罫線のテキストをコピーできる。
 primary_actor: 文書の作成者
 stakeholders:
@@ -671,3 +703,4 @@ tags:
   - name: topic:ステップ
   - name: topic:ファイルツリー
   - name: topic:バッジ
+  - name: topic:コメント

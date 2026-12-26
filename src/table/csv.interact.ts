@@ -1,9 +1,17 @@
 import { ownedElements, ownsElement } from "../shared/own-scope.interact.ts";
 import { renderRawToggle } from "./table.part.ts";
 
-// 表と、表を包む横のスクロールの要素
-const TABLE_SELECTOR =
-  ":scope > table, :scope > .mdmark-table-scroll > table, :scope > details > table, :scope > details > .mdmark-table-scroll > table";
+/** 囲みと、折りたたむ表の折り畳みの中身。どちらかの直下に、表か、表を包む横のスクロールの要素がある */
+const TABLE_FRAMES = [
+  ":scope",
+  ":scope > .mdmark-fold > details > .mdmark-fold-body",
+];
+
+/** 囲みの表 */
+const TABLE_SELECTOR = TABLE_FRAMES.flatMap((frame) => [
+  `${frame} > table`,
+  `${frame} > .mdmark-table-scroll > table`,
+]).join(", ");
 
 /** 表と元の CSV を入れ替えるときに隠す・出す要素（表を包む要素があればそれ、無ければ表） */
 const tableBlockOf = (table: Element): HTMLElement => {

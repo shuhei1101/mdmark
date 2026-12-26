@@ -43,7 +43,7 @@ functions:
         summary: 折り畳みのステップを collapse.title か項目の数の見出しの折り畳みに入れる
         condition: '`<!-- steps: {"collapse": {"open": false}} -->` で入れ子の番号付きリストを持つ 2 項目のリスト、`<!-- steps: {"collapse": {"open": true, "title": "準備"}} -->` で 3 項目のリストを囲んだ範囲'
         mock: なし
-        expected: 1 つ目が `open` を持たない `<details class="mdmark-collapsible"><summary>手順（2 ステップ）</summary><ol class="mdmark-steps">`、2 つ目が `<details class="mdmark-collapsible" open><summary>準備</summary>`
+        expected: 1 つ目が、タイトルが `手順（2 ステップ）` の `div.mdmark-fold` で、`open` を持たない `details` の中身に `ol.mdmark-steps` を持つ。2 つ目は、タイトルが `準備` で、`details` が `open` を持つ
       - name: test_build_steps_when_unreadable_options
         case: 異常
         summary: 読み込めない指定は警告にして折り畳まずに手順にする

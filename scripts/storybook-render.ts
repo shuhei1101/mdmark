@@ -2812,7 +2812,7 @@ const mapFlowStoryData = (args: PartArgs): string => {
     : MAP_DATA;
 };
 
-/** 列名の一部のコメントのマーカーを、並べ替えのボタンの文字に付ける。表の部品は列名を文字のみで描き、マーカーは描いた後にコメントの処理が付けるため */
+/** 列名の一部のコメントのマーカーを、並べ替えできる列名の文字に付ける。表の部品は列名を文字のみで描き、マーカーは描いた後にコメントの処理が付けるため */
 const markStoryColumns = ({
   html,
   columns,
@@ -2825,8 +2825,8 @@ const markStoryColumns = ({
     .reduce(
       (...[drawn, column]) =>
         drawn.replace(
-          `<span class="mdmark-label-text">${column.replace(/<[^>]*>/g, "")}</span>`,
-          `<span class="mdmark-label-text">${column}</span>`,
+          `<span class="mdmark-th-label is-sortable">${column.replace(/<[^>]*>/g, "")}</span>`,
+          `<span class="mdmark-th-label is-sortable">${column}</span>`,
         ),
       html,
     );
@@ -4069,12 +4069,24 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       }),
       id: textArg(args["id"] ?? ""),
     }),
-  "comment-mark": (args) =>
-    `<p>本文の<span>${renderCommentMark({
+  "comment-mark": (args) => {
+    const mark = renderCommentMark({
       text: textArg(args["text"] ?? ""),
       expanded: args["expanded"] === true,
       focused: args["focused"] === true,
-    })}</span>を読み込む。</p>`,
+    });
+    // 注意書きのストーリーは、種類の色の文字を持つタイトルの途中に配置する
+    return args["callout"] === undefined
+      ? `<p>本文の<span>${mark}</span>を読み込む。</p>`
+      : renderCallout({
+          kind: storyValue({
+            value: args["callout"],
+            is: oneOf(CALLOUT_KINDS),
+          }),
+          title: `更新の前に${mark}を確認する`,
+          body: SAMPLE_BODY,
+        });
+  },
   "comment-bubble": (args) =>
     STATIC_POPOVER_STYLE +
     renderCommentBubble({

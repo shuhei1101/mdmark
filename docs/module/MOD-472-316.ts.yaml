@@ -48,7 +48,7 @@ functions:
         summary: 折り畳みの見出しをタブ名か title にする
         condition: '部品設計の `Closed`（`titles: [uv, pip]`、`collapse: closed`）と `OpenTitle`（`collapse: open`、`title: 入れ方`）'
         mock: なし
-        expected: 1 つ目が `<details class="mdmark-collapsible"><summary>タブ（uv・pip）</summary><div class="mdmark-tabs"` で始まり、2 つ目が `<details class="mdmark-collapsible" open><summary>入れ方</summary>` で始まる
+        expected: 1 つ目が、タイトルが `タブ（uv・pip）` の `div.mdmark-fold` で、中身に `div.mdmark-tabs` を持つ。2 つ目は、タイトルが `入れ方` で、`details` が `open` を持つ
       - name: test_render_tabs_when_strong_title
         case: 正常
         summary: タブ名の strong をそのまま配置する

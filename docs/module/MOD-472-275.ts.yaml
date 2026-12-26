@@ -15,12 +15,12 @@ functions:
     container: src/callout/callout.part.ts
     kind: 関数
     scope: internal
-    summary: '部品設計『注意書き』の HTML を返却する。`title` を指定すると、タイトルを `<span class="mdmark-visually-hidden">{種類の名前}: </span>{title}` にする。タイトルの文字は、1 つの `span.mdmark-label-text` で包む'
+    summary: '部品設計『注意書き』の HTML を返却する。`title` を指定すると、タイトルを `<span class="mdmark-visually-hidden">{種類の名前}: </span>{title}` にする。タイトルの文字は、1 つの `span.mdmark-label-text` で包む。`collapsed` の場合は、種類ごとの class と、`{種類の名前}: {titleText}` の名前を `renderCollapsible` に指定する（`title` を省くと、名前は種類の名前）'
     args:
       - name: options
-        type: '{ kind: CalloutKind; collapsed?: boolean; open?: boolean; title?: string; body: string }'
+        type: '{ kind: CalloutKind; collapsed?: boolean; open?: boolean; title?: string; titleText?: string; body: string }'
         required: true
-        description: 種類・折り畳み・開閉・タイトルの行内の HTML（エスケープ済み）・本文の HTML（`SLOT_MARKER` を指定できる）
+        description: 種類・折り畳み・開閉・タイトルの行内の HTML（エスケープ済み）・タイトルの文字（脚注と注記の参照を含まない。省くと、`title` からタグを除いた文字）・本文の HTML（`SLOT_MARKER` を指定できる）
     returns:
       type: string
       description: 注意書きの HTML
@@ -33,10 +33,10 @@ functions:
         expected: '`<div class="markdown-alert markdown-alert-warning"><p class="markdown-alert-title"><span class="mdmark-label-text">警告</span></p>`'
       - name: test_render_callout_when_collapsed
         case: 正常
-        summary: 折り畳みは details にする
+        summary: 折り畳みは、種類の class を外側の要素に付ける
         condition: '`kind: note`、`collapsed: true`'
         mock: なし
-        expected: '`<details class="markdown-alert markdown-alert-note"><summary class="markdown-alert-title"><span class="mdmark-label-text">補足</span></summary>`'
+        expected: '`<div class="markdown-alert markdown-alert-note mdmark-fold"><p class="markdown-alert-title mdmark-fold-title"><span class="mdmark-label-text">補足</span></p><details class="mdmark-alert-details"><summary aria-label="補足"></summary>` で始まる'
       - name: test_render_callout_when_titled
         case: 正常
         summary: タイトルの頭にスクリーンリーダー向けの種類の名前を配置する
@@ -48,7 +48,15 @@ functions:
         summary: 開いた状態の折り畳みにする
         condition: '`kind` が `warning`、`collapsed` と `open` が `true`'
         mock: なし
-        expected: '`<details class="markdown-alert markdown-alert-warning" open>`'
+        expected: '`<details class="mdmark-alert-details" open>` を持つ'
+      - name: test_render_callout_when_title_text
+        case: 正常
+        summary: 折り畳みの開閉の名前に、種類の名前とタイトルの文字を使用する
+        condition: '`kind: warning`、`collapsed: true`、`title` が脚注の参照を持つ HTML、`titleText: 古い設定`'
+        mock: なし
+        expected: '`summary` の `aria-label` が `警告: 古い設定` で、脚注の参照が `summary` の外にある'
+    callees:
+      - MOD-472-325#functions[renderCollapsible]
 lead: '注意書きの部品が返却する HTML を受け持ち、注意書きの外観を変えるときに参照する。'
 tags:
   - name: topic:注意書き

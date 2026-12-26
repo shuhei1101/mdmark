@@ -214,7 +214,7 @@ test("test_closed", async () => {
   await expect(
     details.evaluate((el) => (el as HTMLDetailsElement).open),
   ).resolves.toBe(false);
-  await expect(details.locator("summary").innerText()).resolves.toBe(
+  await expect(page.locator(".mdmark-fold-title").innerText()).resolves.toBe(
     "タブ（uv・pip）",
   );
   await expect(page.locator("[role=tablist]").isVisible()).resolves.toBe(false);
@@ -232,7 +232,9 @@ test("test_open_title", async () => {
   await expect(
     details.evaluate((el) => (el as HTMLDetailsElement).open),
   ).resolves.toBe(true);
-  await expect(details.locator("summary").innerText()).resolves.toBe("入れ方");
+  await expect(page.locator(".mdmark-fold-title").innerText()).resolves.toBe(
+    "入れ方",
+  );
   await expect(page.locator("[role=tablist]").isVisible()).resolves.toBe(true);
   await expect(panelHidden(page)).resolves.toEqual([false, true]);
   await expect(tabStates(page)).resolves.toEqual([

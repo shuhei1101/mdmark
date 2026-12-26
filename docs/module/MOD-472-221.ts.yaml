@@ -153,6 +153,12 @@ functions:
         condition: 集計の行を持つ本文 60 行の表の開いた行の詳細に、集計の行を持つ本文 60 行の表を配置して付ける。どちらの表も `.mdmark-table-scroll` で包まず、`overflow` を `visible` にして `timeline` にする。外側の 41 行目から後ろに `hidden` を付けて 2 フレーム待ち、続けて内側の 46 行目から後ろに `hidden` を付けて 2 フレーム待つ。最後に削除する
         mock: 無し（`animation-timeline` を持つブラウザで走らせる）
         expected: 付けた後は、どちらの表の `style` も `--mdmark-sticky-foot-animation` が `mdmark-table-foot`。内側の行を隠した後に、内側の集計の行の `animation-name` の計算値が直前と異なり、セルの下端が画面の下端 ±1px にある。削除した後は、どちらの表もこの値を持たない
+      - name: test_attach_sticky_rows_when_table_menu_folded
+        case: 正常
+        summary: 折りたたむ表でも、表のメニューのボタンが見出し行と一緒に動く
+        condition: 'test_attach_sticky_rows_when_table_menu と同じ表を `collapse: open` にして付け、見出し行の上端が画面の上端より 300px 上になるまでスクロールして 1 フレーム待つ。`CSS.supports` が `false` と `true` の 2 通り。`src/index.css` を適用する'
+        mock: '`CSS.supports`'
+        expected: どちらもボタンの上端と見出し行の上端の差がスクロールの前と同じ（±1px）で、見出し行の上端が画面の上端と一致する（±1px）
     callees:
       - 'MOD-472-371#functions[readStickyTop]'
       - 'MOD-472-218#functions[stickyShift]'

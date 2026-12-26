@@ -19,10 +19,12 @@ functions:
     description: |-
       | 機能 | 付けるもの |
       | --- | --- |
-      | `sections` がオン | セクションの見出し（h1〜h4）を開閉のボタンにして、`data-section="closed"` の中身を `hidden="until-found"` にする |
+      | `sections` がオン | セクションの見出し（h1〜h4）に、文字の後ろに配置する開閉のボタンを付け、`data-section="closed"` の中身を `hidden="until-found"` にする |
       | `row-details` がオン | 詳細を持つ行に開閉のボタンを配置して詳細の行を閉じる |
 
-      開閉のボタンと同じ要素に並べる文字（見出しのアンカーのほかの中身と、詳細を持つ行の先頭のセルの中身）は、1 つの `span.mdmark-label-text` で包む。先頭のセルの直下に `mdmark-label-text` か `mdmark-row-link-cell`（中に `mdmark-label-text` を持つ）があれば、包まない。削除する関数は、包んだ要素を取り除いて元の並びに戻す。
+      見出しは、文字の要素・開閉のボタン・アンカーの順に並べる。文字の要素にページで一意な `mdmark-heading-label-{通し番号}` の `id` を付け、見出しとボタンの `aria-labelledby` から指す。文字の押下は CSS でボタンが受けるため、`click` の受け取りはボタンにのみ付ける。
+
+      開閉のボタンと同じ要素に並べる文字（見出しのアンカーのほかの中身と、詳細を持つ行の先頭のセルの中身）は、1 つの `span.mdmark-label-text` で包む。先頭のセルの直下に `mdmark-label-text` か `mdmark-row-link-cell`（中に `mdmark-label-text` を持つ）があれば、包まない。削除する関数は、包んだ要素と見出しの `aria-labelledby` を取り除いて元の並びに戻す。
 
       見出しが差分のブロック（`div.mdmark-diff-block`）の中にあるときは、そのブロックの次の兄弟の `mdmark-section-body` をセクションの中身にする。
       セクションの開閉の関数を `sectionSetters` に記録する。
@@ -167,13 +169,19 @@ functions:
         summary: 装飾を持つ見出しと先頭のセルの文字を 1 つの要素で包み、削除すると元に戻す
         condition: '`## 前の**太字**と\`code\`の後` と、先頭のセルが同じ文字の詳細を持つ行を `render` で描いて付け、削除する'
         mock: なし
-        expected: 付けた後は、見出しのボタンの直下が `span.mdmark-label-text` 1 つ、`span.mdmark-row-head` の直下が開閉のボタンと `span.mdmark-label-text` の 2 つ。削除した後は `innerHTML` が付ける前と等しい
+        expected: 付けた後は、見出しの直下が `span.mdmark-label-text`・子を持たない開閉のボタン・アンカーの順、`span.mdmark-row-head` の直下が開閉のボタンと `span.mdmark-label-text` の 2 つ。削除した後は、付ける前に参照を取得した見出しとセルの `outerHTML` が付ける前と等しい
       - name: test_attach_sections_when_row_link_cell
         case: 正常
         summary: 行へのリンクを持つセルを二重に包まない
         condition: '`rowlink` の機能と行の詳細を持つ表'
         mock: なし
         expected: 先頭のセルの中の `mdmark-label-text` が 1 つで、`span.mdmark-row-head` の直下が開閉のボタンと `span.mdmark-row-link-cell` の 2 つ
+      - name: test_attach_sections_when_label_ids
+        case: 正常
+        summary: 見出しの文字に一意な `id` を付け、見出しとボタンの名前にする
+        condition: 同じ `## A` を描いた 2 つの要素に付ける
+        mock: なし
+        expected: 2 つの見出しの文字の要素の `id` が違い、それぞれ見出しとボタンの `aria-labelledby` と一致する
     refs:
       - to: MOD-583-17
         item: functions[rowIdFromHash]

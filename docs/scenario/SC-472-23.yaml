@@ -593,6 +593,46 @@ scenarios:
       - もう一度描いた文書 A で、1 つ目の範囲は `npm`、2 つ目の範囲は `yarn` のタブが `aria-selected="true"` で、その中身だけが表示されている
       - localStorage に、`group` の無いタブの選択の記録が無い
     test: test_normal_when_document_switched_and_returned
+  - name: 正常シナリオ（タブ名と折りたたみの見出しの文字にコメントがある）
+    setup:
+      - name: mdmark を読み込むページ
+        description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
+      - name: 折りたたみのタブを持つ Markdown
+        description: '`<!-- tabs: {"collapse": {"open": true, "title": "入れ方の一覧"}} -->` で `### macOS`・`### Windows` を囲んだ範囲を持つ文書。`macOS` の中身は段落 `手順を確認する。次に手順を実行する。` と段落 `macOS の設定を開く。`、`Windows` の中身は段落 `設定を開く。`'
+        notes: '`Windows` の文字は、タブ名のみにある'
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、`macOS`・`Windows`・折りたたみの見出しの `一覧`・段落の 1 つ目の `手順` に付いた 4 件のコメントを返却する手元の関数
+        notes: '`手順` は `prefix` が `入れ方の一覧macOSWindowsmacOS`、`suffix` が `を確認する。`。前のバージョンの配布物で保存した、`prefix` にタブ名を含むコメントに該当する。ほかの 3 件は `prefix`・`suffix` とも空の文字'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M-->>P: 中身の段落と折りたたみの見出しにマーカーを付けたタブを描く
+        U->>P: Windows のタブを押す
+        P-->>U: Windows の中身を表示
+        U->>P: 折りたたみの見出しのマーカーを押す
+        P-->>U: 開いたまま、コメントの吹き出しを表示
+        U->>P: 吹き出しを閉じ、見出しのマーカーでない文字を押す
+        P-->>U: 閉じた折りたたみ
+      ```
+
+      <!-- /map -->
+    expected:
+      - タブ名のボタンの中と、画面に表示されないタブ名の見出しに、コメントのマーカーが無い
+      - '`macOS` のコメントのマーカーは、段落 `macOS の設定を開く。` に付く'
+      - '`手順` のコメントのマーカーは、段落の 1 つ目の `手順` に付く'
+      - '`Windows` のコメントは、箇所が見つからないコメントの一覧に出る'
+      - 折りたたみの見出しのマーカーを押すと吹き出しが開き、折りたたみは開いたままになる
+      - 折りたたみの見出しのマーカーでない文字を押すと、折りたたみが閉じる
+      - axe が `nested-interactive` を検出しない
+    test: test_normal_when_comment_on_tab_name_and_summary
 lead: '文書の作成者が `<!-- tabs -->` 〜 `<!-- /tabs -->` で見出しごとのセクションを囲むと、mdmark が見出しの文字をタブ名にしたタブに描き、読者がタブを切り替えて 1 つの中身を読み込む。`<!-- tabs: {"group": "名前"} -->` で同じ組にしたタブは選択が一致し、選んだタブ名を覚えて再読み込みしても同じタブで開く。`collapse` を記載したタブは、見出し付きの折りたたみに入る。'
 primary_actor: 読者
 stakeholders:
@@ -609,3 +649,4 @@ tags:
   - name: topic:タブ
     main: true
   - name: action:切り替え
+  - name: topic:コメント

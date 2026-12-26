@@ -422,8 +422,14 @@ test.each([false, true])(
 );
 
 /** 折りたたみに入れた、表のメニューのボタンと集計の行を持つ表の文書 */
-const foldedTable = ({ open }: { open: boolean }): string => {
-  return menuTable(5).replace(
+const foldedTable = ({
+  open,
+  rows = 5,
+}: {
+  open: boolean;
+  rows?: number;
+}): string => {
+  return menuTable(rows).replace(
     '"kind": "data", ',
     `"kind": "data", "collapse": {"open": ${String(open)}}, `,
   );
@@ -443,6 +449,39 @@ const stickyOffsets = (root: HTMLElement) => {
     foot: rectOf("tfoot td").bottom - table.bottom,
   };
 };
+
+// 折りたたむ表でも、表のメニューのボタンが見出し行と一緒に動く（正常系）
+test.each([false, true])(
+  "test_attach_sticky_rows_when_table_menu_folded (CSS.supports: %s)",
+  async (supports) => {
+    // 準備
+    addStyles();
+    vi.spyOn(CSS, "supports").mockReturnValue(supports);
+    const { attachStickyRows } = await loadSticky();
+    const { attachTables } = await loadTables();
+    const { root } = createRoot(foldedTable({ open: true, rows: 60 }));
+    expect(root.querySelector(".mdmark-fold-body thead")).not.toBeNull();
+    detachers.push(attachTables({ root }));
+    const head = headCell(root);
+    const button = elementOf({
+      value: root.querySelector("button.mdmark-table-menu"),
+      type: HTMLButtonElement,
+    });
+    const offsetOf = (): number =>
+      button.getBoundingClientRect().top - head.getBoundingClientRect().top;
+    const offset = offsetOf();
+    const headTop = head.getBoundingClientRect().top + window.scrollY;
+    detachers.push(attachStickyRows(root));
+    // 実行: 見出し行の上端が画面の上端より 300px 上になるまでスクロールする
+    window.scrollTo(0, headTop + 300);
+    await nextFrame();
+    // 検証
+    await vi.waitFor(() => {
+      expect(Math.abs(head.getBoundingClientRect().top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(offsetOf() - offset)).toBeLessThanOrEqual(1);
+    });
+  },
+);
 
 // 閉じた折りたたみの中の表を開くと、見出し行・集計の行・表のメニューのボタンが、開いた状態で付けた表と同じ位置にある（正常系）
 test("test_attach_sticky_rows_when_closed_details", async () => {

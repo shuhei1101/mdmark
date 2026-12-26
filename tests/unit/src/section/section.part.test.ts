@@ -107,9 +107,22 @@ test("test_render_section_when_inline_markup", async () => {
   const toggled = renderSection(props);
   const plain = renderSection({ ...props, toggle: false });
   // 検証
-  expect(innerHtml({ html: toggled, needle: "mdmark-section-toggle" })).toBe(
-    `<span class="mdmark-label-text">${title}</span>`,
-  );
+  const label = findTag({ html: toggled, needle: "mdmark-label-text" });
+  const labelId = /\sid="([^"]+)"/.exec(label)?.[1] ?? "";
+  expect(labelId).not.toBe("");
+  expect(innerHtml({ html: toggled, needle: "mdmark-label-text" })).toBe(title);
+  const heading = findTag({ html: toggled, needle: "<h2" });
+  const button = findTag({ html: toggled, needle: "mdmark-section-toggle" });
+  for (const tag of [heading, button]) {
+    expect(tag).toContain(`aria-labelledby="${labelId}"`);
+  }
+  const content = innerHtml({ html: toggled, needle: "<h2" });
+  expect(
+    content.startsWith(
+      `${label}${title}</span>${button}</button><a class="mdmark-anchor"`,
+    ),
+  ).toBe(true);
   expect(plain).not.toContain("mdmark-label-text");
+  expect(plain).not.toContain("aria-labelledby");
   expect(plain).toContain(title);
 });

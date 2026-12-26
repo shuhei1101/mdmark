@@ -48,7 +48,7 @@ functions:
         description: 部品設計の引数と、文ごとの中身の Markdown と開始の行、横並びの列の見出しの `id` の頭（`shown` が `side-by-side` のときに必須）
     returns:
       type: string
-      description: '`<div class="mdmark-compare"` で始まる HTML（折り畳みのときは `<details class="mdmark-collapsible"`）'
+      description: '`<div class="mdmark-compare"` で始まる HTML（折り畳みのときは `<div class="mdmark-fold">`）'
     callees:
       - MOD-472-316#functions[renderTabs]
       - MOD-472-372#functions[renderDiffSideBySide]
@@ -97,7 +97,7 @@ functions:
         summary: 折り畳みの見出しを名前か title にする
         condition: 部品設計の `Closed` と `OpenTitle`
         mock: なし
-        expected: 1 つ目が `<details class="mdmark-collapsible"><summary>比較（変更前・変更後）</summary>` で始まり、2 つ目が `<details class="mdmark-collapsible" open><summary>設定の読み込み</summary>` で始まる
+        expected: 1 つ目は、タイトルが `比較（変更前・変更後）` で、`details` が `open` を持たない。2 つ目は、タイトルが `設定の読み込み` で、`details` が `open` を持つ
       - name: test_render_compare_when_sources
         case: 正常
         summary: 中身の Markdown をエスケープして付ける

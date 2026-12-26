@@ -548,6 +548,24 @@ export type AutoColumnWidths = {
   detach: () => void;
 };
 
+/** 折りたたむ表の `details` と、折り畳みの枠線と中身の余白の幅（px）を返却する関数。折りたたまない表は `undefined` */
+const foldOf = ({
+  wrapper,
+  scroller,
+}: {
+  wrapper: HTMLElement;
+  scroller: HTMLElement;
+}): { details: HTMLDetailsElement; inset: () => number } | undefined => {
+  const body = scroller.parentElement;
+  const details = body?.parentElement;
+  const box = details?.parentElement;
+  return body?.classList.contains("mdmark-fold-body") === true &&
+    details instanceof HTMLDetailsElement &&
+    box?.parentElement === wrapper
+    ? { details, inset: () => paddingOf(box) + paddingOf(body) }
+    : undefined;
+};
+
 /** 列の中身の幅を測って列の幅を決め、見出しのセルと表の CSS 変数に入れる */
 export const attachAutoColumnWidths = function* ({
   table,
@@ -588,17 +606,12 @@ export const attachAutoColumnWidths = function* ({
   // 要素の高さに収めた表の、列の幅を決めたときの縦のスクロールバーの幅と、包む要素と表の高さ（px）
   let scrollbar = 0;
   let fillHeights = { scroller: 0, table: 0 };
-  // 折りたたむ表の折りたたみ
-  const fold =
-    scroller.parentElement !== wrapper &&
-    scroller.parentElement instanceof HTMLDetailsElement
-      ? scroller.parentElement
-      : undefined;
+  const fold = foldOf({ wrapper, scroller });
 
   /** 表のメニューのボタンの場所を取らないときに、表が使用できる幅（px）。折りたたむ表では、囲みの幅から折りたたみの枠線と余白を引く（折りたたみ自身の幅は、中の表の幅と開閉で変わる） */
   const innerWidth = (): number => {
     const outer = wrapper.clientWidth;
-    return outer === 0 || fold === undefined ? outer : outer - paddingOf(fold);
+    return outer === 0 || fold === undefined ? outer : outer - fold.inset();
   };
 
   /** 要素の高さに収めた表の、縦のスクロールバーの幅と、包む要素と表の高さを記録する（収めない表は何もしない） */
@@ -1314,11 +1327,11 @@ export const attachAutoColumnWidths = function* ({
     yield* applySteps();
   };
   const releases: Array<() => void> = [];
-  let folded = fold?.open === false;
+  let folded = fold?.details.open === false;
   /** 折りたたみを開いたとき、閉じている間に測ったボタンの位置・ピン止め・つまみの値を合わせる（列の幅は変えない） */
   const onToggle = (): void => {
-    const opened = folded && fold?.open === true;
-    folded = fold?.open === false;
+    const opened = folded && fold?.details.open === true;
+    folded = fold?.details.open === false;
     if (opened && table.hasAttribute(AUTO_WIDTH_ATTRIBUTE)) {
       runLayoutSteps(
         [onApply, onDecided].flatMap((steps) => (steps ? [steps()] : [])),
@@ -1329,7 +1342,7 @@ export const attachAutoColumnWidths = function* ({
     for (const release of releases.splice(0)) {
       release();
     }
-    fold?.removeEventListener("toggle", onToggle);
+    fold?.details.removeEventListener("toggle", onToggle);
     uncapped.clear();
     markCapped();
     for (const head of headCells) {
@@ -1353,7 +1366,7 @@ export const attachAutoColumnWidths = function* ({
       : [wrapper]) {
       releases.push(watchResize({ target, phase: "width", update }));
     }
-    fold?.addEventListener("toggle", onToggle);
+    fold?.details.addEventListener("toggle", onToggle);
     yield* applySteps();
   } catch (error) {
     detach();

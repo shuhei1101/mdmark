@@ -5871,7 +5871,7 @@ test("test_column_key_at", async () => {
   // 準備
   const { columnKeyAt } = await loadTables();
   const root = createRootFromHtml(
-    '<div class="mdmark-table"><table><thead><tr><th colspan="2">まとめ</th></tr><tr><th data-column-key="owner">担当</th><th><button class="mdmark-sort">状態 </button></th></tr></thead></table></div>',
+    '<div class="mdmark-table"><table><thead><tr><th colspan="2">まとめ</th></tr><tr><th data-column-key="owner">担当</th><th><span class="mdmark-th-label is-sortable">状態 </span><button class="mdmark-sort" aria-label="状態"></button></th></tr></thead></table></div>',
   );
   const wrapper = defined(root.querySelector<HTMLElement>(".mdmark-table"));
   // 実行
@@ -6940,7 +6940,9 @@ test("test_place_table_menu_button", async () => {
     wrapper.setAttribute("data-menu-space", "");
     placeTableMenuButton(wrapper);
     const head = find("thead").getBoundingClientRect();
-    const top = wrapper.getBoundingClientRect().top;
+    // 折りたたむ表では、折り畳みの中身を基準に位置を決める
+    const frame = "collapse" in extra ? find(".mdmark-fold-body") : wrapper;
+    const top = frame.getBoundingClientRect().top;
     const scroller = find(".mdmark-table-scroll").getBoundingClientRect();
     expect(
       Math.abs(Number.parseFloat(variable("top")) - (scroller.top - top)),
@@ -6951,7 +6953,9 @@ test("test_place_table_menu_button", async () => {
       ),
     ).toBeLessThanOrEqual(0.5);
     const outside =
-      wrapper.getBoundingClientRect().right - (scroller.right + 32);
+      frame === wrapper
+        ? 0
+        : Number.parseFloat(getComputedStyle(frame).paddingRight);
     expect(
       Math.abs(Number.parseFloat(variable("end")) - outside),
     ).toBeLessThanOrEqual(1);

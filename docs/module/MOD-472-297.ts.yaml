@@ -9,7 +9,7 @@ functions:
     container: src/layout/details.syntax.ts
     kind: 関数
     scope: internal
-    summary: 'コアルール。`details` がオンなら、`<!-- details: {"title": "…"} -->` 〜 `<!-- /details -->` を `readDetailsOptions` のタイトルと開閉で部品『details の範囲』にする。閉じのマーカーが無いときは警告を差し込んで囲まない。`summary` は見出しのトークンにしない'
+    summary: 'コアルール。`details` がオンなら、`<!-- details: {"title": "…"} -->` 〜 `<!-- /details -->` を `readDetailsOptions` のタイトルと開閉で部品『details の範囲』にする。閉じのマーカーが無いときは警告を差し込んで囲まない。HTML は `renderCollapsible` の出力を `SLOT_MARKER` で分け、範囲の前後に配置する。タイトルは見出しのトークンにしない'
     args:
       - name: state
         type: StateCore
@@ -23,7 +23,7 @@ functions:
       - name: test_build_details_ranges
         case: 正常
         condition: '`<!-- details: {"title": "補足"} -->` と `<!-- details: {"title": "実行の例", "open": true} -->` の範囲'
-        expected: '`<details class="mdmark-collapsible"><summary>補足</summary>` と、`open` を持つ `実行の例` の `details`'
+        expected: 'タイトルが `補足` の `div.mdmark-fold` が `open` を持たない `<details class="mdmark-collapsible">` を持ち、`実行の例` の `details` が `open` を持つ。どちらも、範囲の中身が `div.mdmark-fold-body` の中にある'
         mock: なし
         summary: タイトルと開閉を適用する
       - name: test_build_details_ranges_when_unclosed

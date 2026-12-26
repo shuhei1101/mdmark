@@ -246,7 +246,7 @@ test("test_attach_print_when_code_folded", async () => {
   await attachTracked({ root, isEnabled: () => true });
   const lines = [...root.querySelectorAll<HTMLElement>(".mdmark-code-line")];
   const inner = root.querySelector<HTMLDetailsElement>(
-    "details.markdown-alert-note details.markdown-alert-tip",
+    ".markdown-alert-note .markdown-alert-tip > details",
   );
   // 実行
   window.dispatchEvent(new Event("beforeprint"));

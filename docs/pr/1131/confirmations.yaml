@@ -1,0 +1,25 @@
+confirmations:
+  - topic: コメントから移った箇所の強調の表示
+    decision: '今の濃い背景と線を残し、移った箇所の文字を本文の色にする。通常のマーカーの背景は、dev-swiss の明るい配色のみ #f5f3fe に変える（推奨案 B）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/1131#discussion_r5060436464
+  - topic: 折り畳みのタイトルの文字のドラッグでの選択
+    decision: 選択できなくなることを受け入れる（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: eb585180
+    thread: https://github.com/shuhei1101/mdmark/pull/1131#discussion_r5060567615
+  - topic: 出力する HTML の構造の変更と利用側の互換性
+    decision: 全ての見出し・列名・折り畳みで、文字をボタンの外へ移す。ai-monitor の結合テストは後続の Issue で修正する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: eb585180
+    thread: https://github.com/shuhei1101/mdmark/pull/1131#discussion_r5060568163
+  - topic: 折り返す見出しの、狭い幅の折り返しの位置
+    decision: アンカーを 24px に保ち、狭い幅で折り返しの位置が約 10px 早くなることを例外として受け入れる（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: eb585180
+    thread: https://github.com/shuhei1101/mdmark/pull/1131#discussion_r5060817746

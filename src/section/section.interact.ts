@@ -61,6 +61,9 @@ const bodyOf = (heading: HTMLElement): HTMLElement | null => {
 /** `id` の無いセクションの中身に付ける `id` の通し番号 */
 let bodyCount = 0;
 
+/** 見出しの文字の要素に付ける `id` の通し番号 */
+let labelCount = 0;
+
 /** セクションの中身に `id` が無ければ、ページで一意な `id` を付ける。付けた `id` を外す関数を返却する */
 const ensureBodyId = (body: HTMLElement): (() => void) => {
   if (body.id !== "") {
@@ -84,7 +87,7 @@ const wrapLabelText = (nodes: ChildNode[]): HTMLElement => {
   return label;
 };
 
-/** セクションの見出し 1 つを開閉のボタンにし、閉じたセクションの中身を隠す。記録があり、マーカーが記録したときと同じなら記録の開閉で始め、開閉を変えるたびに記録へ書く。削除する関数を返却する */
+/** セクションの見出し 1 つに、文字の後ろに重ねる開閉のボタンを付け、閉じたセクションの中身を隠す。記録があり、マーカーが記録したときと同じなら記録の開閉で始め、開閉を変えるたびに記録へ書く。削除する関数を返却する */
 const attachSection = ({
   heading,
   body,
@@ -104,8 +107,12 @@ const attachSection = ({
   const label = wrapLabelText(
     [...heading.childNodes].filter((node) => node !== anchor),
   );
-  button.append(label);
-  heading.prepend(button);
+  labelCount += 1;
+  label.id = `mdmark-heading-label-${String(labelCount)}`;
+  // 見出しとボタンの名前にする。文字はボタンの外に配置し、中のリンクとコメントのマーカーを開閉と別に操作できるようにする
+  heading.setAttribute("aria-labelledby", label.id);
+  button.setAttribute("aria-labelledby", label.id);
+  heading.prepend(label, button);
   const marker = body.dataset["section"] ?? "open";
   /** 読者が変えた開閉を記録へ書く */
   const remember = (open: boolean): void => {
@@ -160,8 +167,9 @@ const attachSection = ({
   body.addEventListener("beforematch", onBeforeMatch);
   return () => {
     body.removeEventListener("beforematch", onBeforeMatch);
-    heading.prepend(...label.childNodes);
+    label.replaceWith(...label.childNodes);
     button.remove();
+    heading.removeAttribute("aria-labelledby");
     body.removeAttribute("hidden");
     dropBodyId();
     sectionSetters.delete(body);

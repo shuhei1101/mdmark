@@ -304,10 +304,10 @@ test("test_decorate_tables_when_collapse_title", () => {
   const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
-    '<details class="mdmark-table-details"><summary>表（3 行）</summary>',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">表（3 行）</span></p><details class="mdmark-table-details"><summary aria-label="表（3 行）"></summary><div class="mdmark-fold-body">',
   );
   expect(html).toContain(
-    '<details class="mdmark-table-details" open><summary>リリースの一覧</summary>',
+    '<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">リリースの一覧</span></p><details class="mdmark-table-details" open><summary aria-label="リリースの一覧"></summary><div class="mdmark-fold-body">',
   );
   expect(html).not.toContain("mdmark-syntax-warning");
 });
@@ -348,7 +348,9 @@ test("test_decorate_tables_when_row_detail_has_table", () => {
   expect(
     matches({ text: parentTable, pattern: /data-label="数量"/g }),
   ).toHaveLength(2);
-  expect(parent).toContain("<summary>表（2 行）</summary>");
+  expect(parent).toContain(
+    '<p class="mdmark-fold-title"><span class="mdmark-label-text">表（2 行）</span></p>',
+  );
   expect(findTags({ html: parentTable, needle: 'id="todo"' })).toHaveLength(1);
   expect(findTags({ html: parentTable, needle: 'id="done"' })).toHaveLength(1);
   // 検証: 詳細の行の中の表は既定の種類の囲みに入り、中の表の見出しで列名を付け、行のリンクを持たない

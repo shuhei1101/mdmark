@@ -563,11 +563,12 @@ export const attachComments = async ({
   /** 読み込んだコメントの箇所を探してマーカーをもう一度付け、見つからないものを末尾の一覧に出す */
   const applyMarks = (): void => {
     clearMarks();
-    const { text, nodes } = commentText(root);
+    const { text, nodes, blocked } = commentText(root);
     const { anchors, orphans } = locateComments({
       text,
       comments,
       matchIgnore,
+      blocked,
     });
     // 文字のセクションの位置がずれないよう、後ろの箇所から包む
     for (const anchor of [...anchors].reverse()) {

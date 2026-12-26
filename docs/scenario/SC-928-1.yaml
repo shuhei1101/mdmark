@@ -256,6 +256,38 @@ scenarios:
       - 範囲の上に、`split` を読み込めないことと、記載できる値 `tabs`・`side-by-side`・`inline` を記載した記載の警告がある
       - '`タブ` の見せ方で描かれ、ほかの 2 つの見せ方へ切り替えられる'
     test: test_error_when_unknown_mode
+  - name: 正常シナリオ（折りたたみの見出しにコメントがある）
+    setup:
+      - name: mdmark を読み込むページ
+        description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
+      - name: 折りたたみに入れた compare の範囲を持つ Markdown
+        description: '`<!-- compare: {"collapse": {"open": false, "title": "手順の比較"}} -->` 〜 `<!-- /compare -->` で、正常シナリオと同じ 2 つの見出しと箇条書きを囲んだ文書'
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、折りたたみの見出しの `比較` に付いたコメントを返却する手元の関数
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M-->>P: 折りたたみの見出しにマーカーを付けた、閉じた範囲を描く
+        U->>P: 見出しのマーカーを押す
+        P-->>U: 閉じたまま、コメントの吹き出しを表示
+        U->>P: 吹き出しを閉じ、見出しのマーカーでない文字を押す
+        P-->>U: 開いた 2 つの文
+      ```
+
+      <!-- /map -->
+    expected:
+      - 見出しのマーカーを押すと吹き出しが開き、2 つの文は表示されない
+      - 見出しのマーカーでない文字を押すと、2 つの文が表示される
+      - axe が `nested-interactive` を検出しない
+    test: test_normal_when_comment_on_collapse_summary
 test_file: tests/e2e/単一ユースケース/2つの文を見せ方を切り替えて比べる.spec.ts
 refs:
   - to: SC-472-23
@@ -269,3 +301,4 @@ tags:
     main: true
   - name: topic:タブ
   - name: action:切り替え
+  - name: topic:コメント

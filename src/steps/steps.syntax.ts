@@ -2,6 +2,7 @@ import type { StateCore, Token } from "markdown-it";
 import type { Mark } from "../render/marks.ts";
 import { type CollapseMode, readCollapse } from "../shared/collapse.logic.ts";
 import { renderCollapsible } from "../shared/collapsible.part.ts";
+import { escapeHtml } from "../shared/escape.logic.ts";
 import { defined } from "../shared/narrow.logic.ts";
 import { SLOT_MARKER } from "../shared/own.logic.ts";
 import {
@@ -99,9 +100,10 @@ const buildStepsAt = ({
       candidate.level === list.level,
   );
   const [head = "", tail = ""] = renderCollapsible({
-    title:
+    title: escapeHtml(
       title ??
-      `手順（${String(itemCount({ tokens, listOpen: listStart }))} ステップ）`,
+        `手順（${String(itemCount({ tokens, listOpen: listStart }))} ステップ）`,
+    ),
     open: collapse === "open",
     body: SLOT_MARKER,
   }).split(SLOT_MARKER);
