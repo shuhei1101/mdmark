@@ -11001,7 +11001,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: '正常系と同じ'
       - name: ファイルツリーの見本を記載した Markdown
-        description: '見出し・箇条書き・3 つのバッククォートの言語 `tree` のコードブロック（`├── src/`・`└── README.md`）を 4 つのバッククォートで囲んだ、言語 `markdown`・`md`・`MD` のコードブロックと、中の罫線を上の行より 2 階層深くした言語 `markdown` のコードブロックを持つ文書'
+        description: '見出し・箇条書き・3 つのバッククォートの言語 `tree` のコードブロック（`demo/`・`├── src/`・`└── README.md`）を 4 つのバッククォートで囲んだ、言語 `markdown`・`md`・`MD` のコードブロックと、中の罫線を上の行より 2 階層深くした言語 `markdown` のコードブロックを持つ文書'
       - name: Mock
         description: '`navigator.clipboard.writeText` を、指定された文字を記録して解決する関数に差し替える'
     flow: |-
@@ -11021,7 +11021,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - '1〜3 つ目のコードブロックの `div.mdmark-code-preview` の中に、見出し・箇条書きと、項目が `src/`・`README.md` の `div.mdmark-tree` が 1 つずつある。`div.mdmark-code-preview` の外に `div.mdmark-tree` が無い'
+      - '1〜3 つ目のコードブロックの `div.mdmark-code-preview` の中に、見出し・箇条書きと、項目が `demo/`・`src/`・`README.md` の `div.mdmark-tree` が 1 つずつある。`div.mdmark-code-preview` の外に `div.mdmark-tree` が無い'
       - 'Raw のボタンを押すと、`pre` に、見出しの `#`・バッククォートの行・罫線を含む元の Markdown が見える。コピーのボタンで書き込む文字が、どちらの表示でも、コードブロックに記載した Markdown と同じ'
       - '4 つ目のコードブロックも Raw のボタンと、見出しを描いた結果を持つ。ファイルツリーの記載の警告は `div.mdmark-code-preview` の中に 1 つのみで、外側のコードブロックの前に無い'
     test: test_normal_when_tree_in_markdown_code_previewed_across_browsers

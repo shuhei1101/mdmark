@@ -469,7 +469,7 @@ flows:
     summary: '`boardColumns` の `count` を列の見出しに、`footer` の要素を列の末尾に出し、要素の中の操作で項目の押下とスクロールを起こさない'
     setup:
       - name: 配布物を読み込んだページ
-        description: '正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する。要素の幅は 600px で、同じ項目で `boardColumns` を持たない 2 つ目の要素も配置する'
+        description: '正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する。要素の幅は、3 つの列がはみ出す 400px で、同じ項目で `boardColumns` を持たない 2 つ目の要素も配置する'
       - name: 列名と項目
         description: '正常系（列の並びと 0 件の列）と同じ列名と、`未着手` 3 件・`完了` 1 件。`order` は `["未着手", "進行中", "完了"]`、`dragScroll` は `true`、`columnEmptyText` は `{ "進行中": "項目はありません。" }`'
         notes: '`boardColumns` は `{ "未着手": { count: 1234, footer: A }, "進行中": { count: 0, footer: B }, "完了": { count: undefined, footer: C }, "保留": { count: 5, footer: D } }`。A〜D は、文字 `ページ` の `span` と `button` を持つ別々の `div`。`保留` は `order` にも `items` にも無い'
