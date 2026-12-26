@@ -266,7 +266,8 @@ document.querySelector("#tasks").childElementCount
 
 `mountComments` を呼んだ要素の中の文字を選ぶと、「コメント」のボタンが出ます。
 本文を記載して保存すると、`save` が `{ docId, comment }` で 1 回呼ばれ、選んだ文字が class `mdmark-comment-mark` のマーカーで包まれます。
-マーカーから開いた吹き出しの本文は、HTML として解釈されず文字のまま出ます。
+マーカーから開いた吹き出しに、本文の強調やリンクが Markdown として表示されます。
+本文に記載した HTML は解釈されず、文字のまま出ます。
 
 #### 埋めた配布物から部品を読み込んでいる
 

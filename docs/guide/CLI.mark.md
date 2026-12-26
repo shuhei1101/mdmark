@@ -7,7 +7,7 @@
 どのコマンドも `npx github:shuhei1101/mdmark#v{バージョン} {コマンド}` で呼ぶ。
 `{バージョン}` は使用するバージョンの `{MAJOR}.{MINOR}.{PATCH}`。
 develop の最新を使用するときは、`v{バージョン}` の代わりに `develop` を指定する（`npx github:shuhei1101/mdmark#develop {コマンド}`）。
-npm のパッケージを取得してある場合は、`npx mdmark {コマンド}` でも呼べる（[`npm install` で取得する](./導入/配布物を読み込む.md#npm-install-で取得する)）。
+npm のパッケージを取得してある場合は、`npx --no -- mdmark {コマンド}` でも呼べる（[`npm install` で取得する](./導入/配布物を読み込む.md#npm-install-で取得する)）。
 CLI を含まないバージョンの npm のパッケージでは起動しないため、`npx github:shuhei1101/mdmark#v{バージョン}` で呼ぶ。
 `npx github:shuhei1101/mdmark#{参照} --version` は、呼んだ CLI に埋めたバージョンを出す（develop のビルドは `v{MAJOR}.{MINOR}.{PATCH}+develop.{短縮 SHA}`）。
 Node 24 以降で動く。
