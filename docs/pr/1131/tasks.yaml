@@ -46,7 +46,7 @@ tasks:
     note: '`--mdmark-color-comment-bg` の既定値を変える場合に、データ設計『テーマの CSS 変数』を更新する。モックで値を変えないと決定した場合は対象外にする'
   - process: インターフェース定義設計
     status: todo
-    note: 見出しと折り畳みのタイトルの構造と、操作のためのボタンと一覧の見出しに該当したコメントの扱いを決定する
+    note: 見出しと折り畳みのタイトルの構造を決定する
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: MCP のツール・引数・使用する場面と、説明文の YAML（content/prompts/mcp/mdmark/）を変えない
