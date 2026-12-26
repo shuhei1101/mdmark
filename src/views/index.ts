@@ -426,6 +426,24 @@ const attachBoard = ({
   };
 };
 
+/** カードと列の末尾の差し込む場所に、利用側の中身を入れる */
+const fillSlots = ({
+  view,
+  opts: { columns, items, group },
+  hooks: { keys, renderCard, boardColumns },
+}: {
+  view: HTMLElement;
+  opts: MdmarkViewOptions;
+  hooks: ViewHooks;
+}): void => {
+  if (renderCard && keys) {
+    fillCardSlots({ view, columns, items, keys, group, renderCard });
+  }
+  if (boardColumns) {
+    fillColumnFooters({ view, boardColumns });
+  }
+};
+
 /** `mountView` の指定から、`el` の中に class `mdmark` の要素を配置してビューを描き、表の操作と切り替えを付ける。`hooks.keys` があれば項目を押せるようにする */
 export const drawView = ({
   el,
@@ -436,23 +454,12 @@ export const drawView = ({
   opts: MdmarkViewOptions;
   hooks?: ViewHooks;
 }): (() => void) => {
-  const { columns, group } = opts;
-  const mode = opts.default ?? (group === undefined ? "table" : "board");
+  const mode = opts.default ?? (opts.group === undefined ? "table" : "board");
   const root = viewRoot({ opts, hooks, mode });
   el.replaceChildren(root);
   const view = root.querySelector<HTMLElement>(".mdmark-view");
-  if (view && hooks.renderCard && hooks.keys) {
-    fillCardSlots({
-      view,
-      columns,
-      items: opts.items,
-      keys: hooks.keys,
-      group,
-      renderCard: hooks.renderCard,
-    });
-  }
-  if (view && hooks.boardColumns) {
-    fillColumnFooters({ view, boardColumns: hooks.boardColumns });
+  if (view) {
+    fillSlots({ view, opts, hooks });
   }
   const detachTables = attachTables({ root });
   const detachTablePrint = attachTablePrint(root);

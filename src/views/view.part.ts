@@ -168,6 +168,63 @@ type ViewBoardColumn = {
   footer?: boolean | undefined;
 };
 
+/** ボードの列の見出しの HTML（値のアイコン・値・件数） */
+const columnHead = ({
+  value,
+  count,
+  icons,
+}: {
+  value: string;
+  count: number;
+  icons: Record<string, string>;
+}): string => {
+  const iconName = Object.hasOwn(icons, value)
+    ? icons[value]
+    : Object.hasOwn(DEFAULT_VALUE_ICONS, value)
+      ? DEFAULT_VALUE_ICONS[value]
+      : FALLBACK_VALUE_ICON;
+  return `<p class="mdmark-view-column-head">${viewIcon(iconName ?? FALLBACK_VALUE_ICON)}<span class="mdmark-view-column-name">${escapeHtml(value)}</span><span class="mdmark-view-column-count">${count.toLocaleString("ja-JP")}</span></p>`;
+};
+
+/** 項目が 0 件の列の、文言を持つ枠の HTML */
+const emptyColumn = ({
+  value,
+  columnEmptyText,
+}: {
+  value: string;
+  columnEmptyText: Record<string, string>;
+}): string =>
+  `<p class="mdmark-view-column-empty">${Object.hasOwn(columnEmptyText, value) ? escapeHtml(columnEmptyText[value] ?? "") : ""}</p>`;
+
+/** 列の末尾の要素を差し込む、空の場所の HTML（指定の無い列は空の文字） */
+const columnFooter = ({
+  value,
+  column,
+}: {
+  value: string;
+  column: ViewBoardColumn | undefined;
+}): string =>
+  column?.footer
+    ? `<div class="mdmark-view-column-footer" data-column="${escapeHtml(value)}"></div>`
+    : "";
+
+/** ボードの開始タグ */
+const boardOpenTag = ({
+  stacked,
+  dragScroll,
+  hidden,
+}: {
+  stacked: boolean | undefined;
+  dragScroll: boolean | undefined;
+  hidden: boolean;
+}): string => {
+  const classes = stacked
+    ? "mdmark-view-board is-stacked"
+    : "mdmark-view-board";
+  const drag = dragScroll ? " data-drag-scroll" : "";
+  return `<div class="${classes}" role="group" aria-label="ボード" tabindex="0"${drag}${hidden ? " hidden" : ""}>`;
+};
+
 /** 値ごとの列に項目を並べたボードの HTML を返却する。`group` が列の位置でなければ空のボード */
 export const renderViewBoard = ({
   columns,
@@ -180,7 +237,7 @@ export const renderViewBoard = ({
   selected,
   order = [],
   columnEmptyText = {},
-  boardColumns = {},
+  boardColumns,
   stacked,
   dragScroll,
 }: {
@@ -211,11 +268,7 @@ export const renderViewBoard = ({
   /** 背景のドラッグで横にスクロールするか */
   dragScroll?: boolean | undefined;
 }): string => {
-  const classes = stacked
-    ? "mdmark-view-board is-stacked"
-    : "mdmark-view-board";
-  const drag = dragScroll ? " data-drag-scroll" : "";
-  const open = `<div class="${classes}" role="group" aria-label="ボード" tabindex="0"${drag}${hidden ? " hidden" : ""}>`;
+  const open = boardOpenTag({ stacked, dragScroll, hidden });
   if (group < 0 || group >= columns.length) {
     return `${open}</div>`;
   }
@@ -226,17 +279,11 @@ export const renderViewBoard = ({
   const firstValue = values.find((value) =>
     items.some((row) => (row[group] ?? "") === value),
   );
+  const columnSpecs = new Map(Object.entries(boardColumns ?? {}));
   const columnsHtml = values.map((value) => {
     const indexes = items
       .map((...[row, index]) => ({ row, index }))
       .filter(({ row }) => (row[group] ?? "") === value);
-    const rows = indexes.map(({ row }) => row);
-    const iconName = Object.hasOwn(icons, value)
-      ? icons[value]
-      : Object.hasOwn(DEFAULT_VALUE_ICONS, value)
-        ? DEFAULT_VALUE_ICONS[value]
-        : FALLBACK_VALUE_ICON;
-    const label = escapeHtml(value);
     const cards = indexes
       .map((...[{ row, index }, position]) =>
         renderCard({
@@ -251,17 +298,16 @@ export const renderViewBoard = ({
       )
       .join("");
     const body =
-      rows.length === 0
-        ? `<p class="mdmark-view-column-empty">${Object.hasOwn(columnEmptyText, value) ? escapeHtml(columnEmptyText[value] ?? "") : ""}</p>`
-        : `<ul class="mdmark-view-cards" aria-label="${label}">${cards}</ul>`;
-    const column = Object.hasOwn(boardColumns, value)
-      ? boardColumns[value]
-      : undefined;
-    const count = (column?.count ?? rows.length).toLocaleString("ja-JP");
-    const footer = column?.footer
-      ? `<div class="mdmark-view-column-footer" data-column="${label}"></div>`
-      : "";
-    return `<div class="mdmark-view-column"><p class="mdmark-view-column-head">${viewIcon(iconName ?? FALLBACK_VALUE_ICON)}<span class="mdmark-view-column-name">${label}</span><span class="mdmark-view-column-count">${count}</span></p>${body}${footer}</div>`;
+      indexes.length === 0
+        ? emptyColumn({ value, columnEmptyText })
+        : `<ul class="mdmark-view-cards" aria-label="${escapeHtml(value)}">${cards}</ul>`;
+    const column = columnSpecs.get(value);
+    const head = columnHead({
+      value,
+      count: column?.count ?? indexes.length,
+      icons,
+    });
+    return `<div class="mdmark-view-column">${head}${body}${columnFooter({ value, column })}</div>`;
   });
   return `${open}${columnsHtml.join("")}</div>`;
 };
