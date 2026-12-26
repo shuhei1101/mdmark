@@ -46511,7 +46511,7 @@ test("test_normal_when_row_link_notice_hidden_until_copied_across_browsers", asy
   }
 }, 30_000);
 
-// タッチの端末では、通知が無い間も、全ての行へのリンクのマーカーを薄く出す（正常系（行へのリンクとコピーの通知の表示））
+// タッチの端末では、通知が無い間も、全ての行へのリンクのマーカーを薄く出す（正常系（タッチの端末で行へのリンクを表示する））
 // タッチの点がある結合テストのプロジェクト（integration-browser-touch）だけで動かす
 test.runIf(navigator.maxTouchPoints > 0)(
   "test_normal_when_row_link_shown_by_touch",
