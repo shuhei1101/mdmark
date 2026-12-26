@@ -38,7 +38,7 @@ functions:
       | `html` | `false`（タグを文字のまま出す） |
       | `linkify` | `true`。`fuzzyLink`・`fuzzyEmail`・`fuzzyIP` は `false`（`http://` と `https://` で始まる URL のみをリンクにする） |
       | 無効にする規則 | `table`・`code`（字下げのコードブロック）・`hr`・`reference`・`html_block`・`heading`・`lheading`・`entity`・`html_inline`・`image`・`strikethrough` |
-      | 追加する行内の規則 | `[` の直前の `!` から始まる画像の記載を、記載した文字のトークンにする（`image` を無効にするのみでは `!` とリンクに分かれるため） |
+      | 追加する行内の規則 | `[` の直前の `!` から始まる画像の記載を、記載した文字のトークン（種類は `mdmark_value_text`）にする（`image` を無効にするのみでは `!` とリンクに分かれ、種類を `text` にすると `linkify` が中の URL をリンクにするため） |
 
       文字は全て `escapeHtml` でエスケープし、markdown-it の描画は使用しない。値に許可の無い HTML が入らないため、`sanitize` を適用しない場所（吹き出し）にもそのまま配置できる
     args:
@@ -74,9 +74,9 @@ functions:
       - name: test_render_markdown_value_when_unsupported
         case: 正常
         summary: 範囲外の記法と HTML を記載した文字のまま出す
-        condition: 見出し（`#` と下線の記法）・表・区切り線・画像・取り消し線・参照リンクの定義・脚注の参照・`- [ ] 項目`・`<!-- toc -->`・`<b>x</b>`・`&amp;`・4 文字の字下げを持つ値
+        condition: 見出し（`#` と下線の記法）・表・区切り線・画像（相対パスと `https://` の URL）・取り消し線・参照リンクの定義・脚注の参照・`- [ ] 項目`・`<!-- toc -->`・`<b>x</b>`・`&amp;`・4 文字の字下げを持つ値
         mock: なし
-        expected: タグを除いて文字参照を戻した文字に、記載した記号が全てある（`- [ ] 項目` は箇条書きの項目になり、`[ ]` が文字で残る）。`img`・`del`・`b` の要素が無く、字下げした行がコードブロックでない
+        expected: タグを除いて文字参照を戻した文字に、記載した記号が全てある（`- [ ] 項目` は箇条書きの項目になり、`[ ]` が文字で残る）。`img`・`del`・`b` の要素が無く、画像の URL がリンクにならず、字下げした行がコードブロックでない
       - name: test_render_markdown_value_when_link
         case: 正常
         summary: 許可するリンク先のみをリンクにする

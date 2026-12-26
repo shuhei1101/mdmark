@@ -51,7 +51,8 @@ const valueParser = (): MarkdownItParser => {
         return false;
       }
       if (!silent) {
-        state.push("text", "", 0).content = found;
+        // `text` にすると、後に動く `linkify` が中の URL をリンクにする
+        state.push("mdmark_value_text", "", 0).content = found;
       }
       state.pos += found.length;
       return true;
