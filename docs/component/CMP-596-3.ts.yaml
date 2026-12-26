@@ -60,7 +60,7 @@ states:
     notes:
       定義: モックの `DYNAMIC`・`DYNAMIC_DATA`（`docs/mock/refs/677/assets/c4-dynamic-play.js`）
   - name: DynamicPlayingBoundary
-    description: '`C4Dynamic` の 4 本目の関係を再生している。先の「注文のデータベース」は閉じた境界「注文の保存」の中にあるため、境界を強調する'
+    description: '`C4Dynamic` の 4 本目の関係を再生している。先の「注文のデータベース」は閉じた境界「注文の保存」の中にあるため、境界を強調する。閉じた境界へまとめた線はラベルを描かないため、関係のラベル「4: 注文を保存する [SQL]」を線の中ほどに出す'
     args:
       - name: collapsed
         value: '["store"]'
@@ -93,6 +93,15 @@ states:
     description: 要素 4 つと関係 5 本の `C4Context` で、関係が日本語 10〜20 文字のラベルを持つ。全てのラベルが、要素にもほかのラベルにも重ならずに見える
     notes:
       定義: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `C4Context`
+  - name: DynamicPlayingUnplacedLabel
+    description: '`C4Dynamic` で、置き場所が無くラベルを描かない関係を再生している。その関係のラベルが線の中ほどに見え、重なる薄くしたラベルが隠れる'
+    args:
+      - name: focus
+        value: '{"nodes": ["web", "api"], "wires": ["r1"]}'
+      - name: packets
+        value: '[{"wire": "r1", "direction": "forward"}]'
+    notes:
+      定義: ストーリーの中で記載する Mermaid と補足。`C4Dynamic` の要素「注文の画面」（`web`）と「注文の API」（`api`）を、補足の `layout` の座標で 16px の間隔に固定し、1 本目の関係に日本語 20 文字のラベルを付ける
 lead: map の `C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` を、要素を種類の行・名前・説明を持つノード、境界を破線のグループ、配置先のノードを実線のグループにして構成図の部品の上に描き、外部の要素を灰色の面と種類の行で描き分ける。
 args:
   - name: layout
@@ -143,7 +152,7 @@ args:
     type: object
     required: false
     default: なし（薄くしない）
-    description: 案内・再生・線のホバーで強調する要素と関係。構成図の部品と同じ。C4Dynamic の関係の再生では、再生している関係の線と両端の要素（閉じた境界の中の要素はその境界）を強調し、同じ 2 つの要素の間のほかの線も薄くする。その関係のラベルを、置き場所が無く描いていない場合は、再生している間のみ線の中ほどに出し、重なる薄くしたラベルを隠す
+    description: 案内・再生・線のホバーで強調する要素と関係。構成図の部品と同じ。C4Dynamic の関係の再生では、再生している関係の線と両端の要素（閉じた境界の中の要素はその境界）を強調し、同じ 2 つの要素の間のほかの線も薄くする。その関係のラベルを、置き場所が無いか、閉じた境界へまとめた線のために描いていない場合は、再生している間のみ線の中ほどに出し、重なる薄くしたラベルを隠す
   - name: packets
     type: array
     required: false
@@ -153,7 +162,7 @@ args:
     type: boolean
     required: false
     default: 'true'
-    description: '`false` のとき、要素・境界の説明のマーカーを配置せず、関係の押せる帯に `aria-describedby` を付けない（要素の説明の引数は描く）'
+    description: '`false` のとき、要素・境界の説明のマーカーを配置せず、関係の押せる帯に `aria-describedby` を付けない（置き場所が無いラベルのツールチップを除く。要素の説明の引数は描く）'
   - name: terms
     type: object
     required: false
@@ -197,3 +206,9 @@ tags:
     main: true
   - name: topic:c4
   - name: topic:図
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 状態 WireLabelsClear | 関係のラベル・重なり | 部品設計『mapの構成図』の同じ名前の状態・状態 LineBreaks | 役割が似るが、種類の行と説明を持つ要素の間の配置は C4 の図のみが持つため、別に新規作成する |
+    | 状態 DynamicPlayingUnplacedLabel | 再生・ラベル・線の中ほど | 状態 DynamicPlayingBiRel・DynamicPlayingBoundary | 役割が似るが、置き場所が無いラベルを再生中のみ出す状態が無いため、別に新規作成する |

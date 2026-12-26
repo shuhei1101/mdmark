@@ -180,3 +180,8 @@ tags:
     main: true
   - name: topic:er図
   - name: topic:図
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 状態 WireLabelsClear・WireLabelInTooltip | 関連のラベル・多重度・ツールチップ | 部品設計『mapの構成図』の同じ名前の状態・状態 LineBreaks | 役割が似るが、多重度の文字を含めて重ねない配置は ER 図のみが持つため、別に新規作成する |
