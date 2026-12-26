@@ -44,8 +44,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-26T12:26:43.736111+00:00'
   - process: データ設計
-    status: todo
-    note: '`--mdmark-color-comment-bg` の既定値を変える場合に、データ設計『テーマの CSS 変数』を更新する。モックで値を変えないと決定した場合は対象外にする'
+    status: done
+    note: データ設計『テーマの CSS 変数』の `--mdmark-color-text` に、移ったコメントのマーカーの文字を追加する。`--mdmark-color-comment-bg` の既定値は設計書に欄が無く、`src/index.css` が原本のため実装で変える
+    updated_by: planner
+    updated_at: '2026-12-26T12:27:45.427743+00:00'
   - process: インターフェース定義設計
     status: todo
     note: 見出しと折り畳みのタイトルの構造を決定する

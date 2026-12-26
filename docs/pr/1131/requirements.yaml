@@ -151,6 +151,16 @@ docs:
     new: false
     change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
     status: todo
+  - page: docs/design-policy.md
+    change: 色の役割の『コメントのマーカー』に、移った箇所の示し方（濃い地・全周の線・本文の色の文字）を記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T12:27:53.633674+00:00'
+  - page: docs/mock/assets/style.css
+    change: モックが複写する `--mdmark-color-comment-bg` の値を `#f5f3fe` に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T12:27:53.633674+00:00'
 scope_out:
   - item: コメントを付けていない文字のコントラスト
     reason: 要望に含まれず、判断コメントの計測でも、注意書きのタイトルの検出はコメントのマーカーの背景がある箇所のみだった
