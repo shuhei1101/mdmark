@@ -1714,6 +1714,8 @@ test("test_normal_when_board_column_footer_kept_on_assigned_across_browsers", as
   const { footer, button, presses } = createFooter();
   const input = document.createElement("input");
   input.value = "abc";
+  // 列からはみ出すと、末尾の要素を除いたときにボードの横のスクロールの範囲が変わる
+  input.style.width = "80px";
   const portalArea = document.createElement("div");
   footer.append(input, portalArea);
   const portalButton = await drawPortalButton(portalArea);
