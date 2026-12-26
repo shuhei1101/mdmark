@@ -3067,7 +3067,10 @@ test("test_render_map_flow_when_long_label", async () => {
     findTags({ html, needle: "mdmark-diagram-label" }).find((tag) =>
       tag.includes(`data-wire="${wire.replace(/>/g, "&gt;")}"`),
     ) ?? "";
-  expect(labelOf({ html: across, wire: "a->b" })).toContain("data-beside");
+  // 左右に並べる図は、段の間がラベルの幅まで広がるため、線の上に重ねる
+  const wide = labelOf({ html: across, wire: "a->b" });
+  expect(wide).not.toBe("");
+  expect(wide).not.toContain("data-beside");
   expect(labelOf({ html: across, wire: "b->c" })).not.toContain("data-beside");
   expect(labelOf({ html: down, wire: "a->b" })).toContain("data-beside");
 });
@@ -3318,10 +3321,12 @@ test("test_render_map_flow_when_beside_label_lines", async () => {
     id,
     label,
     right,
+    y,
   }: {
     id: string;
     label: string;
     right: number;
+    y: number;
   }) => ({
     id,
     from: "A",
@@ -3329,8 +3334,8 @@ test("test_render_map_flow_when_beside_label_lines", async () => {
     label,
     merged: undefined,
     points: [
-      [100, 100],
-      [right, 100],
+      [100, y],
+      [right, y],
     ] satisfies Array<[number, number]>,
   });
   // 実行
@@ -3341,8 +3346,8 @@ test("test_render_map_flow_when_beside_label_lines", async () => {
       nodes: [],
       groups: [],
       wires: [
-        wire({ id: "long", label: "線より長い行\n短い行", right: 160 }),
-        wire({ id: "short", label: "短い一行\n短い二行", right: 200 }),
+        wire({ id: "long", label: "線より長い行\n短い行", right: 160, y: 100 }),
+        wire({ id: "short", label: "短い一行\n短い二行", right: 200, y: 200 }),
       ],
     },
     kinds: {},
@@ -4360,6 +4365,39 @@ test("test_place_wire_labels_when_same_segment", async () => {
   expect(second.at[1]).toBe(116);
 });
 
+// 線の上に配置できない往復の線のラベルを、線の反対側に配置する（正常系）
+test("test_place_wire_labels_when_opposite_side", async () => {
+  // 準備（ラベルの幅とほぼ同じ長さの、16px の間隔の往復の線）
+  const { placeWireLabels } = await loadParts();
+  const wire = ({ id, y }: { id: string; y: number }) =>
+    plainWire({
+      id,
+      points: [
+        [120, y],
+        [190, y],
+        [260, y],
+      ],
+      label: wideLabel(8),
+    });
+  const layoutOf = (height: number) => ({
+    width: 380,
+    height,
+    nodes: [
+      plainNode({ id: "a", x: 0, y: 24, w: 120, h: 62 }),
+      plainNode({ id: "b", x: 260, y: 24, w: 120, h: 62 }),
+    ],
+    groups: [],
+    wires: [wire({ id: "w1", y: 47 }), wire({ id: "w2", y: 63 })],
+  });
+  // 実行
+  const placed = placeWireLabels({ layout: layoutOf(110) });
+  const low = placeWireLabels({ layout: layoutOf(86) });
+  // 検証（1 本目は線の上に重ね、2 本目は線の 6px 下に離す。図の外へ出る場合は配置しない）
+  expect(placed.get("w1")).toMatchObject({ at: [190, 47], beside: false });
+  expect(placed.get("w2")).toMatchObject({ at: [190, 79], beside: true });
+  expect(low.has("w2")).toBe(false);
+});
+
 // 置き場所が無い線を入れない（正常系）
 test("test_place_wire_labels_when_unplaced", async () => {
   // 準備
@@ -4424,11 +4462,11 @@ const labeledFlow = (direction: "LR" | "TB"): string =>
     "  start -->|検査を通らない入力の理由を返す| reject[差し戻し]",
     "  start -->|急ぎの依頼だけを先に知らせる| urgent[至急]",
     "  subgraph inner[内側]",
-    "    check -->|合格| store[(保存)]",
-    "    store -->|保存した結果を検査へ戻す| check",
+    "    store[(保存)] -->|合格| done[完了]",
+    "    done -->|保存した結果を検査へ戻す| store",
     "  end",
-    "  store -->|保存した記録を<br>通知の宛先へ送る| notice[通知]",
-    "  urgent -->|担当者の予定を確認して知らせる| notice",
+    "  check -->|保存した記録を<br>通知の宛先へ送る| store",
+    "  urgent -->|担当者の予定を確認して知らせる| done",
   ].join("\n");
 
 // ラベルをノードとほかのラベルに重ねない（正常系）
@@ -4437,10 +4475,16 @@ test.each(["LR", "TB"] as const)(
   async (direction) => {
     // 準備
     const { renderMapFlow } = await loadParts();
-    const { estimateTextWidth, layoutMap, wireLabelHeight, wireLabelWidth } =
-      await loadLayout();
+    const {
+      estimateTextWidth,
+      layoutMap,
+      separateWires,
+      spreadWireEnds,
+      wireLabelHeight,
+      wireLabelWidth,
+    } = await loadLayout();
     const { parseFlowchart } = await loadFlowchart();
-    const layout = layoutMap({
+    const placed = layoutMap({
       chart: parseFlowchart(labeledFlow(direction)),
       view: { collapsed: [] },
       options: {
@@ -4449,6 +4493,9 @@ test.each(["LR", "TB"] as const)(
         measureText: estimateTextWidth,
       },
     });
+    // 画面と同じく、同じ辺の線の端と、同じ区間の線を並べる
+    const ported = { ...placed, wires: spreadWireEnds(placed) };
+    const layout = { ...ported, wires: separateWires(ported).wires };
     // 実行
     const { html } = renderMapFlow({ ...BARE_ARGS, layout });
     // 検証
@@ -4470,7 +4517,7 @@ test.each(["LR", "TB"] as const)(
         h,
       };
     });
-    expect(labels).toHaveLength(8);
+    expect(labels).toHaveLength(7);
     for (const [index, label] of labels.entries())
       for (const other of [...layout.nodes, ...labels.slice(index + 1)])
         expect(
