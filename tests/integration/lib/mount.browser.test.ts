@@ -20590,6 +20590,9 @@ const scriptRange = ({
   ].join("\n");
 };
 
+/** 範囲のスクリプトの警告を待つ上限（ms）。ハングの検知のみが役目のため、ほかのテストと並列に実行したランナーでの、テストの所要時間の最大（3.7 秒）の 10 倍 */
+const RANGE_WARNING_WAIT_MS = 37_000;
+
 // 既定のエクスポートが関数でない範囲と例外を投げる範囲と構文エラーの範囲の前に記載の警告を配置し、ほかは描く（異常系）
 test("test_error_when_range_script_invalid", async () => {
   // 準備
@@ -20614,9 +20617,12 @@ test("test_error_when_range_script_invalid", async () => {
   });
   // 検証
   const scopes = [...el.querySelectorAll<HTMLElement>("div.mdmark-html")];
-  await vi.waitFor(() => {
-    expect(el.querySelectorAll(".mdmark-syntax-warning")).toHaveLength(3);
-  });
+  await vi.waitFor(
+    () => {
+      expect(el.querySelectorAll(".mdmark-syntax-warning")).toHaveLength(3);
+    },
+    { timeout: RANGE_WARNING_WAIT_MS },
+  );
   const warningOf = (scope: HTMLElement | undefined) =>
     scope?.previousElementSibling?.classList.contains("mdmark-syntax-warning")
       ? scope.previousElementSibling.textContent
