@@ -130,23 +130,33 @@ docs:
   - page: docs/guide/書き方/記法.mark.md
     new: false
     change: 「見出しの文字は開閉のボタンになります」を、開閉ボタンと、リンク・脚注・コメントを別々に操作できる内容に変更する。注意書きと details の範囲のタイトル、行へのリンクの表示の条件も合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T14:02:19.789443+00:00'
   - page: docs/guide/記載する/本文を部品で組む.mark.md
     new: false
     change: セクション・折り畳む注意書き・details の範囲で、タイトルの中のリンクを押した場合の動作を記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T14:02:19.789443+00:00'
   - page: docs/guide/記載する/表に機能を付ける.md
     new: false
     change: 行へのリンクが表示される条件（行を指したとき・フォーカスしたとき・リンクの先の行）を記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T14:02:19.789443+00:00'
   - page: docs/guide/記載する/ビューとコメントを使用する.mark.md
     new: false
     change: 見出し・タイトル・列名に付いたコメントの開き方と、ボタンと一覧の見出しの文字をコメントの対象にしないことを記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T14:02:19.789443+00:00'
   - page: docs/guide/カスタマイズ/テーマを上書きする.md
     new: false
     change: コメントのマーカーの背景と、移った箇所の強調の色の記載を、決定した配色に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T14:02:19.789443+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: インターフェース定義の変更後に `npm run docs:reference` で再生成する

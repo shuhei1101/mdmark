@@ -82,8 +82,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-26T13:35:14.394736+00:00'
   - process: ドキュメント修正
-    status: todo
-    note: '`requirements.yaml` の `docs` のページ。`docs/guide/API.mark.md` は `npm run docs:reference` で再生成する'
+    status: done
+    note: '`docs/guide/API.mark.md` は、`--mdmark-color-comment-bg` の既定値を `src/index.css` から生成するため、実装の後に再度生成する'
+    updated_by: planner
+    updated_at: '2026-12-26T14:02:20.839217+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装
