@@ -58,11 +58,13 @@ type DrawOptions = {
   /** ボードで列に分けるか */
   grouped?: boolean;
   viewSwitch?: boolean;
+  /** 列ごとの指定 */
+  boardColumns?: Record<string, { footer: HTMLElement }>;
 };
 
 /** ビューを描く */
 const drawItems = async (options: DrawOptions = {}): Promise<HTMLElement> => {
-  const { labels, grouped = true, viewSwitch } = options;
+  const { labels, grouped = true, viewSwitch, boardColumns } = options;
   const { drawView } = await loadViews();
   const root = createRootFromHtml("");
   const shown = options.items ?? items();
@@ -78,6 +80,7 @@ const drawItems = async (options: DrawOptions = {}): Promise<HTMLElement> => {
         keys: shown.map(({ key }) => key),
         onItemClick: () => {},
         viewSwitch,
+        boardColumns,
         ...(labels === undefined
           ? {}
           : {
@@ -324,6 +327,75 @@ test("test_restore_view_focus_when_board_removed", async () => {
     const scroller = find({ root, selector: ".mdmark-table-scroll" });
     expect(document.activeElement).toBe(scroller);
     expect(scroller.getAttribute("tabindex")).toBe("-1");
+    root.remove();
+  }
+});
+
+/** `tabindex` を持ち、中にボタンと、別のビューのカードを持つ列の末尾の要素 */
+const footerElement = (): {
+  footer: HTMLElement;
+  button: HTMLButtonElement;
+  card: HTMLElement;
+} => {
+  const footer = document.createElement("div");
+  footer.tabIndex = -1;
+  const button = document.createElement("button");
+  button.textContent = "次へ";
+  const card = document.createElement("div");
+  card.className = "mdmark-view-card";
+  card.dataset["key"] = "a";
+  card.tabIndex = -1;
+  footer.append(button, card);
+  return { footer, button, card };
+};
+
+// 列の末尾の要素の中のフォーカスを、要素そのもので記録する（正常系）
+test("test_capture_view_focus_when_column_footer", async () => {
+  // 準備
+  const { captureViewFocus } = await loadFocus();
+  const { footer, button, card } = footerElement();
+  const root = await drawItems({ boardColumns: { 左: { footer } } });
+  // 実行
+  const places = [footer, button, card].map((target) => {
+    target.focus();
+    expect(document.activeElement).toBe(target);
+    return captureViewFocus(root).place;
+  });
+  // 検証
+  expect(places).toEqual([
+    { kind: "footer", element: footer },
+    { kind: "footer", element: button },
+    { kind: "footer", element: card },
+  ]);
+});
+
+// 列の末尾の要素の同じ要素へ戻し、無いか受け取れなければボードへ移す（正常系）
+test("test_restore_view_focus_when_column_footer", async () => {
+  // 準備
+  const { captureViewFocus, restoreViewFocus } = await loadFocus();
+  const { footer, button, card } = footerElement();
+  card.remove();
+  const before = await drawItems({ boardColumns: { 左: { footer } } });
+  cardOf({ root: before, key: "a" }).tabIndex = -1;
+  cardOf({ root: before, key: "b" }).tabIndex = 0;
+  button.focus();
+  const record = captureViewFocus(before);
+  before.remove();
+  const cases = [
+    { boardColumns: { 右: { footer } }, disabled: false, expected: "button" },
+    { boardColumns: {}, disabled: false, expected: BOARD },
+    { boardColumns: { 左: { footer } }, disabled: true, expected: BOARD },
+  ];
+  for (const { boardColumns, disabled, expected } of cases) {
+    button.disabled = disabled;
+    const root = await drawItems({ boardColumns });
+    // 実行
+    restoreViewFocus({ root, record });
+    // 検証
+    expect(document.activeElement).toBe(
+      expected === "button" ? button : find({ root, selector: expected }),
+    );
+    expect(stopsOf(root)).toEqual(["b"]);
     root.remove();
   }
 });

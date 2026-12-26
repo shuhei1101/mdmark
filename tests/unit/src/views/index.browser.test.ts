@@ -778,3 +778,179 @@ test("test_draw_view_when_printed", async () => {
   expect(printed).toBe(false);
   expect(document.adoptedStyleSheets).toHaveLength(count);
 });
+
+/** 中にボタンを持つ、アプリの列の末尾の要素 */
+const pagerOf = (label = "次へ"): HTMLElement => {
+  const pager = document.createElement("div");
+  pager.className = "app-pager";
+  pager.style.padding = "8px";
+  pager.innerHTML = `<span>1 / 25 ページ</span><button type="button">${label}</button>`;
+  return pager;
+};
+
+/** 要素の中の、`selector` に該当する最初の要素 */
+const findIn = ({
+  root,
+  selector,
+}: {
+  root: ParentNode;
+  selector: string;
+}): HTMLElement => {
+  const found = root.querySelector<HTMLElement>(selector);
+  if (!found) {
+    throw new Error(`要素が無い: ${selector}`);
+  }
+  return found;
+};
+
+/** 列の末尾の要素の差し込む場所を、列の値で探すセレクター */
+const footerSlot = (value: string): string =>
+  `.mdmark-view-column-footer[data-column="${value}"]`;
+
+// 列ごとの件数と末尾の要素を出し、要素の中の操作で項目の押下を通知しない（正常系）
+test("test_draw_view_when_board_columns", async () => {
+  // 準備
+  const { drawView } = await loadViews();
+  const el = createHost();
+  const clicked: string[] = [];
+  const pager = pagerOf();
+  const button = findIn({ root: pager, selector: "button" });
+  // 実行
+  const detach = drawView({
+    el,
+    opts: { columns: COLUMNS, items: ITEMS, group: "状態" },
+    hooks: {
+      keys: KEYS,
+      onItemClick: (key: string) => clicked.push(key),
+      dragScroll: true,
+      boardColumns: {
+        未着手: { count: 1234, footer: pager },
+        完了: { count: 0 },
+        進行中: undefined,
+      },
+    } satisfies Parameters<typeof drawView>[0]["hooks"],
+  });
+  const counts = [...el.querySelectorAll(".mdmark-view-column-count")].map(
+    (count) => count.textContent,
+  );
+  const slots = [...el.querySelectorAll(".mdmark-view-column-footer")];
+  const placed = slots[0]?.parentElement?.lastElementChild === slots[0];
+  button.focus();
+  button.click();
+  for (const key of ["ArrowDown", "ArrowRight", "Enter"]) {
+    button.dispatchEvent(
+      new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+    );
+  }
+  const focused = document.activeElement;
+  // 検証
+  expect(columnNames(el)).toEqual(["未着手", "進行中", "完了"]);
+  expect(counts).toEqual(["1,234", "2", "0"]);
+  expect(slots).toHaveLength(1);
+  expect(slots[0]?.firstChild).toBe(pager);
+  expect(placed).toBe(true);
+  expect(clicked).toEqual([]);
+  expect(focused).toBe(button);
+  // 実行・検証: 削除しても、アプリの要素の中身を残す
+  detach();
+  expect(pager.querySelector("button")).toBe(button);
+});
+
+// 列の末尾の要素の文字と余白から始めた動きはドラッグにしない（正常系）
+test("test_attach_board_drag_scroll_when_column_footer", async () => {
+  // 準備
+  const { attachBoardDragScroll } = await loadViews();
+  const pager = pagerOf();
+  const el = await wideBoard({
+    boardColumns: { "工程 1": { footer: pager } },
+  });
+  const board = findIn({ root: el, selector: ".mdmark-view-board" });
+  const handle = attachBoardDragScroll(board);
+  detachers.push(handle.detach);
+  // 実行・検証
+  expect(board.contains(pager)).toBe(true);
+  for (const target of [findIn({ root: pager, selector: "span" }), pager]) {
+    dragLeft({ target, dx: 120 });
+    expect(board.scrollLeft).toBe(0);
+    expect(board.hasAttribute("data-dragging")).toBe(false);
+    expect(handle.wasDragged()).toBe(false);
+  }
+});
+
+/** 末尾の要素の差し込む場所を持つビューを、表形式も含めて返却する */
+const footerView = async (mode: "board" | "table"): Promise<HTMLElement> => {
+  const { renderView } = await import("../../../../src/views/view.part.ts");
+  return createHost(
+    `<div class="mdmark">${renderView({
+      columns: COLUMNS,
+      items: ITEMS.map((item) =>
+        COLUMNS.map((column) => textAt({ value: item, path: [column] })),
+      ),
+      group: "状態",
+      mode,
+      boardColumns: { 未着手: { footer: true }, 完了: { footer: true } },
+      id: "test-view",
+    } satisfies Parameters<typeof renderView>[0])}</div>`,
+  );
+};
+
+// 列ごとの要素を、複製せずに入れる（正常系）
+test("test_fill_column_footers", async () => {
+  // 準備
+  const { fillColumnFooters } = await loadViews();
+  const view = await footerView("board");
+  const nested = pagerOf();
+  const inner = document.createElement("div");
+  inner.className = "mdmark-view-column-footer";
+  inner.dataset["column"] = "完了";
+  nested.append(inner);
+  const last = pagerOf("最後へ");
+  const before = [nested.outerHTML, last.outerHTML];
+  // 実行
+  fillColumnFooters({
+    view,
+    boardColumns: {
+      未着手: { footer: nested },
+      進行中: undefined,
+      完了: { footer: last },
+    },
+  });
+  // 検証
+  expect([
+    ...findIn({ root: view, selector: footerSlot("未着手") }).childNodes,
+  ]).toEqual([nested]);
+  const slots = [...view.querySelectorAll(footerSlot("完了"))];
+  expect(slots.map((slot) => slot.firstChild)).toEqual([null, last]);
+  expect([nested.outerHTML, last.outerHTML]).toEqual(before);
+});
+
+// 末尾の要素の中の表に、ビューの表の操作と見出し行の固定を付けない（正常系）
+test("test_fill_column_footers_when_table_in_footer", async () => {
+  // 準備
+  const { fillColumnFooters } = await loadViews();
+  const { attachTables } = await import(
+    "../../../../src/table/table.interact.ts"
+  );
+  const { attachStickyRows } = await import(
+    "../../../../src/table/table-sticky.interact.ts"
+  );
+  const { addStyles } = await import("../../helpers/dom.ts");
+  addStyles();
+  const view = await footerView("table");
+  const table = findIn({
+    root: view,
+    selector: ".mdmark-view-table .mdmark-table",
+  });
+  const footer = pagerOf();
+  footer.append(table.cloneNode(true));
+  // 実行
+  fillColumnFooters({ view, boardColumns: { 未着手: { footer } } });
+  const before = { footer: footer.outerHTML, table: table.outerHTML };
+  detachers.push(attachTables({ root: view }));
+  const operated = table.outerHTML;
+  detachers.push(attachStickyRows(view));
+  // 検証
+  expect(footer.outerHTML).toBe(before.footer);
+  expect(operated).not.toBe(before.table);
+  expect(table.querySelector("table[data-mdmark-sticky]")).not.toBeNull();
+});

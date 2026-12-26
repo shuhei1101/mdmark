@@ -346,3 +346,84 @@ test("test_render_view_board_when_stacked_and_drag_scroll", async () => {
   expect(plain).not.toContain("is-stacked");
   expect(plain).not.toContain("data-drag-scroll");
 });
+
+/** 末尾の要素の差し込む場所の開始タグ */
+const footerSlots = (html: string): string[] =>
+  matches({
+    text: html,
+    pattern: /<div class="mdmark-view-column-footer"[^>]*><\/div>/g,
+  });
+
+// 指定した件数と、末尾の要素の差し込む場所を列ごとに出す（正常系）
+test("test_render_view_board_when_board_columns", async () => {
+  // 準備
+  const { renderViewBoard } = await loadView();
+  const base = {
+    columns: COLUMNS,
+    items: [
+      ["ビューを描く", "進行中", "佐藤"],
+      ["コメントを保存する", "未着手", "鈴木"],
+      ["表を絞り込む", "未着手", "佐藤"],
+    ],
+    group: 1,
+    icons: {},
+    order: ["未着手", "進行中", "保留"],
+  };
+  type Props = Parameters<typeof renderViewBoard>[0];
+  // 実行
+  const counts = renderViewBoard({
+    ...base,
+    boardColumns: { 未着手: { count: 1234 }, 保留: { count: 0 } },
+  } satisfies Props);
+  const footers = renderViewBoard({
+    ...base,
+    boardColumns: {
+      未着手: { count: 1234, footer: true },
+      保留: { footer: true },
+      中止: { footer: true },
+    },
+  } satisfies Props);
+  const escaped = renderViewBoard({
+    ...base,
+    items: [["値の確認", '"<b>', "佐藤"]],
+    order: [],
+    boardColumns: { '"<b>': { footer: true } },
+  } satisfies Props);
+  // 検証
+  expect(columnCounts(counts)).toEqual(["1,234", "1", "0"]);
+  expect(footerSlots(counts)).toEqual([]);
+  expect(columnNames(footers)).toEqual(["未着手", "進行中", "保留"]);
+  const [todo, doing, hold] = splitColumns(footers);
+  expect(todo).toContain(
+    '</ul><div class="mdmark-view-column-footer" data-column="未着手"></div></div>',
+  );
+  expect(footerSlots(doing ?? "")).toEqual([]);
+  expect(hold).toContain(
+    '</p><div class="mdmark-view-column-footer" data-column="保留"></div></div>',
+  );
+  expect(footerSlots(escaped)).toEqual([
+    '<div class="mdmark-view-column-footer" data-column="&quot;&lt;b&gt;"></div>',
+  ]);
+});
+
+// boardColumns を省くと、HTML を変えない（正常系）
+test("test_render_view_board_when_no_board_columns", async () => {
+  // 準備
+  const { renderViewBoard } = await loadView();
+  const base = {
+    columns: COLUMNS,
+    items: [...ITEMS, ["名前の確認", "constructor", "佐藤"]],
+    group: 1,
+    icons: {},
+  };
+  // 実行
+  const omitted = renderViewBoard(base);
+  const empty = renderViewBoard({
+    ...base,
+    boardColumns: {},
+  } satisfies Parameters<typeof renderViewBoard>[0]);
+  // 検証
+  expect(empty).toBe(omitted);
+  expect(omitted).not.toContain("mdmark-view-column-footer");
+  expect(columnCounts(omitted)).toEqual(["2", "2", "1", "1"]);
+});

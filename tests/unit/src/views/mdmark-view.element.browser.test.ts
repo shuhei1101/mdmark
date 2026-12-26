@@ -425,6 +425,7 @@ type BoardViewElement = ViewElement & {
   filterDrawer?: unknown;
   stackMaxWidth?: unknown;
   dragScroll?: unknown;
+  boardColumns?: unknown;
 };
 
 /** drawView の hooks を記録する代役をビューの部品のモジュールに重ねる */
@@ -838,5 +839,104 @@ test("test_render_now_when_focused", async () => {
   // 検証
   expect(drawn?.isConnected).toBe(false);
   expect(document.activeElement).toBe(outside);
+  expect(clicks).not.toHaveBeenCalled();
+});
+
+/** 中にボタンを持つ、列の末尾の要素 */
+const createFooter = (): { footer: HTMLElement; button: HTMLElement } => {
+  const footer = document.createElement("div");
+  const button = document.createElement("button");
+  button.textContent = "次へ";
+  footer.append(button);
+  return { footer, button };
+};
+
+/** 状態で列に分けたボードを持つ要素 */
+const createBoard = (): BoardViewElement => {
+  const element: BoardViewElement = createView();
+  element.columns = columns();
+  element.items = items();
+  element.group = "状態";
+  return element;
+};
+
+/** 要素が入っている列の見出しの値 */
+const columnOf = (footer: HTMLElement): string | undefined =>
+  footer
+    .closest(".mdmark-view-column")
+    ?.querySelector(".mdmark-view-column-name")?.textContent;
+
+// boardColumns を drawView に指定し、boardColumns のみの代入でも描き直す（正常系）
+test("test_render_now_when_board_columns", async () => {
+  // 準備
+  await loadElement();
+  const calls = await recordDrawView();
+  const element = createBoard();
+  const { footer } = createFooter();
+  const first = { 未着手: { count: 1234, footer } };
+  // 実行
+  element.boardColumns = first;
+  await flush();
+  const firstCalls = calls.length;
+  const firstHooks = calls.at(-1);
+  const firstColumn = columnOf(footer);
+  element.boardColumns = { 完了: { footer } };
+  await flush();
+  // 検証
+  expect(firstHooks?.["boardColumns"]).toEqual(first);
+  expect(firstColumn).toBe("未着手");
+  expect(calls).toHaveLength(firstCalls + 1);
+  expect(element.contains(footer)).toBe(true);
+  expect(columnOf(footer)).toBe("完了");
+});
+
+// 誤った boardColumns は通知ブロックにし、正しい指定で描き直す（異常系）
+test("test_render_now_when_board_columns_invalid", async () => {
+  // 準備
+  await loadElement();
+  const element = createBoard();
+  // 実行
+  const assign = () => {
+    element.boardColumns = { 未着手: { count: -1 } };
+  };
+  expect(assign).not.toThrow();
+  await flush();
+  const notice = element.querySelector(".mdmark-notice")?.innerHTML ?? "";
+  element.boardColumns = { 未着手: { count: 5 } };
+  await flush();
+  // 検証
+  expect(notice).toContain("この箇所を表示できません");
+  expect(notice).toContain("<code>boardColumns.未着手.count</code>");
+  expect(element.querySelector(".mdmark-notice")).toBeNull();
+  expect(element.querySelector(".mdmark-view-column-count")?.textContent).toBe(
+    "5",
+  );
+});
+
+// 列の末尾の要素の中のフォーカスを、描き直しの後に同じ要素へ戻す（正常系）
+test("test_render_now_when_footer_focused", async () => {
+  // 準備
+  await loadElement();
+  const element = createBoard();
+  const { footer, button } = createFooter();
+  element.boardColumns = { 未着手: { footer } };
+  await flush();
+  const clicks = vi.fn();
+  element.addEventListener("mdmark-item-click", clicks);
+  button.focus();
+  const board = element.querySelector(".mdmark-view-board");
+  // 実行
+  element.items = items();
+  await flush();
+  const kept = document.activeElement;
+  const redrawn = element.querySelector(".mdmark-view-board") !== board;
+  element.boardColumns = {};
+  await flush();
+  // 検証
+  expect(redrawn).toBe(true);
+  expect(kept).toBe(button);
+  expect(document.activeElement).toBe(
+    element.querySelector(".mdmark-view-board"),
+  );
   expect(clicks).not.toHaveBeenCalled();
 });
