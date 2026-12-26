@@ -1,0 +1,85 @@
+id: MOD-1136-1
+visibility: internal
+title: ライブラリ本体 / ビューとコメント / view-scope.interact.ts
+lead: ビューの中の要素が、列の末尾の要素の中にあるかの判定と、末尾の要素の中を除いた要素の検索を受け持ち、ビューの操作の対象にする要素の範囲を変える際に参照する。
+test_files:
+  - tests/unit/src/views/view-scope.interact.browser.test.ts
+functions:
+  - name: isInColumnFooter
+    title: 列の末尾の要素の中か
+    container: src/views/view-scope.interact.ts
+    usecase: 部品をカスタム要素で描く
+    kind: 関数
+    scope: internal
+    summary: 要素から外へ最初に出る `div.mdmark-view-column-footer` が、`root` の中にあるかを返却する
+    description: '`root` を含む外側のビューの差し込む場所は数えない。アプリが末尾の要素の中に別の `<mdmark-view>` を配置した場合に、外側のビューは中のビューの全体を対象から除外し、中のビューは自分の要素を対象にする'
+    args:
+      - name: params
+        type: '{ root: Element; element: Element }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
+        type: Element
+        required: true
+        description: ビューの要素か、ビューのボード
+      - name: params.element
+        type: Element
+        required: true
+        description: 確認する要素
+    returns:
+      type: boolean
+      description: '`root` のビューの末尾の要素の中なら `true`'
+    unit_tests:
+      - name: test_is_in_column_footer
+        case: 正常
+        summary: 自分のビューの末尾の要素の中のみを真にする
+        condition: 外側の要素が、段落と差し込む場所を持ち、差し込む場所の中に、段落と差し込む場所を持つ中の要素を配置した構造。`root` を外側の要素と中の要素にして、外側の段落・末尾の要素・中の段落・中の末尾の要素の段落を確認する
+        mock: なし（ブラウザ）
+        expected: 外側の要素では順に `false`・`true`・`true`・`true`、中の要素では `false`・`false`・`false`・`true`
+    refs:
+      - to: IF-797-1
+        item: constraints[ボードの列の末尾の要素]
+        type: requires
+        when: 関数 `isInColumnFooter` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「ボードの列の末尾の要素」の、要素の中の操作の扱いを守っているかを確認する。
+  - name: viewElements
+    title: ビューの要素を探す
+    container: src/views/view-scope.interact.ts
+    usecase: 部品をカスタム要素で描く
+    kind: 関数
+    scope: internal
+    summary: '`root` の中の `selector` に該当する要素のうち、`isInColumnFooter` が偽の要素を文書の順に返却する'
+    args:
+      - name: params
+        type: '{ root: Element; selector: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
+        type: Element
+        required: true
+        description: ビューの要素
+      - name: params.selector
+        type: string
+        required: true
+        description: 探す要素の CSS セレクター
+    returns:
+      type: HTMLElement[]
+      description: 該当する要素
+    callees:
+      - '#functions[isInColumnFooter]'
+    unit_tests:
+      - name: test_view_elements
+        case: 正常
+        summary: 末尾の要素の中を除いて、該当する要素を選ぶ
+        condition: '`test_is_in_column_footer` と同じ構造で、段落を探す'
+        mock: なし（ブラウザ）
+        expected: 外側の要素では外側の段落のみ、中の要素では中の段落のみ
+tags:
+  - name: topic:ビュー
+    main: true
+  - name: topic:dom
+  - name: action:操作
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `isInColumnFooter`・`viewElements` | 範囲・対象・除外・own・scope・footer | `ownsElement`・`ownedElements`（`src/shared/own-scope.interact.ts`） | 別に新規作成する。候補は、コードブロックの描いた結果や 2 つの文を比べる範囲の中も除外する。カードの中身にこれらを配置した場合に、カードの押下と矢印キーの対象から外れるため使用できない |

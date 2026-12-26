@@ -54,7 +54,7 @@ functions:
       1. 項目を `columns` の並びの値の配列にする（キーが無ければ空の文字）
       2. `el` の中を空にし、class `mdmark` の `div` を配置して、その中に `renderView`（`mode` は `default`、無ければ `group` があれば `board`、`filters` は `filter` の列の位置と種類、`icons` は `icons`、`sortOrder` は `sortOrder`、`id` はモジュールの通し番号）を入れる
       2a. `hooks.boardColumns` があれば、`fillColumnFooters` で列の末尾の要素を入れる
-      3. `attachTables` で表の並べ替えと絞り込みを付け、`attachTablePrint` で印刷の表の幅を決める受け取りを付け、`attachSwitch` で切り替えを付ける。`hooks.keys` があれば `renderView` に `keys` を指定し、ボードの項目と表形式の行の押下・Enter（ボタン・入力欄・リンクを除く）と部品設計のキー操作で `hooks.onItemClick(data-key)` を呼ぶ
+      3. `attachTables` で表の並べ替えと絞り込みを付け、`attachTablePrint` で印刷の表の幅を決める受け取りを付け、`attachSwitch` で切り替えを付ける。`hooks.keys` があれば `renderView` に `keys` を指定し、ボードの項目と表形式の行の押下・Enter（ボタン・入力欄・リンクを除く）と部品設計のキー操作で `hooks.onItemClick(data-key)` を呼ぶ。列の末尾の要素の中の操作（`isInColumnFooter`）では呼ばず、項目・行・切り替えのボタンは `viewElements` で探す（アプリが末尾の要素の中に配置した別のビューを対象にしないため）
       3a. `hooks.dragScroll` が `true` ならボードに `attachBoardDragScroll` を付け、ドラッグで動かした直後の `click` では `hooks.onItemClick` を呼ばない
       4. 削除する関数は、全て（`attachBoardDragScroll` を含む）を削除して `el` の中を空にする
     unit_tests:
@@ -118,6 +118,12 @@ functions:
         condition: '`hooks` に `keys`・`onItemClick`・`dragScroll: true` と、`未着手` に `count: 1234` と `button` を持つ `footer`、`完了` に `count: 0` のみ、`進行中` に `undefined` の `boardColumns` を指定し、`footer` の中の `button` を押し、`button` で矢印キーを押す。続けて削除する関数を呼ぶ'
         mock: '`onItemClick` を記録する関数'
         expected: 見出しの件数が `1,234` と `0` で、`進行中` は項目の数。`footer` の要素そのものが `未着手` の列の末尾にあり、`完了`・`進行中` の列に差し込む場所が無い。`onItemClick` は呼ばれず、`button` がフォーカスを持ったまま。削除した後も `footer` の要素の中身が残る
+      - name: test_draw_view_when_view_in_footer
+        case: 正常
+        summary: 末尾の要素の中の別のビューと、外側のビューの操作と表示を分ける
+        condition: '横にはみ出す別のビューを `footer` に配置し、どちらにも `onItemClick` と `dragScroll: true` を指定する。中のビューのカードを押し、Enter を押し、外側のビューの選択と切り替えを変え、中のビューの列の背景を 120px ドラッグする'
+        mock: '`onItemClick` をビューの名前つきで記録する関数'
+        expected: カードの押下と Enter は中のビューの `onItemClick` のみに届く。中のビューの選択中のカードと、切り替えのボタンの `aria-pressed` は変わらない。中のボードの `scrollLeft` が 120 増える
     refs:
       - to: IF-472-30
         item: constraints[描くビュー]
@@ -126,6 +132,10 @@ functions:
       - to: CMP-472-25
         type: requires
         when: 関数 `drawView` を変えるときに、部品設計『ビュー』が定める外観と動作を満たすかを確認する。
+    callees:
+      - '#functions[fillColumnFooters]'
+      - MOD-1136-1#functions[isInColumnFooter]
+      - MOD-1136-1#functions[viewElements]
   - name: attachView
     title: マーカーのビューに付ける
     container: src/views/index.ts
@@ -228,7 +238,7 @@ functions:
     container: src/views/index.ts
     kind: 関数
     scope: public
-    summary: 描いたビューのカードの `aria-current` と表形式の行の `aria-selected` を、`key` の項目だけ `true` にし、ほかを取り除く
+    summary: 描いたビューのカードの `aria-current` と表形式の行の `aria-selected` を、`key` の項目だけ `true` にし、ほかを取り除く。列の末尾の要素の中の別のビューは変えない（`viewElements`）
     args:
       - name: params
         type: '{ el: HTMLElement; key: string | undefined }'
@@ -258,6 +268,8 @@ functions:
         item: constraints[選択中の項目]
         type: requires
         when: 関数 `selectViewItem` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「選択中の項目」を守っているかを確認する。
+    callees:
+      - MOD-1136-1#functions[viewElements]
   - name: attachBoardDragScroll
     title: ボードの背景のドラッグで横にスクロールする
     container: src/views/index.ts
@@ -274,7 +286,7 @@ functions:
       description: 受け取りを解除する関数と、直前の押下で `DRAG_THRESHOLD` を超えて動かしたかを返却する関数
     side_effects: '`board` に `pointerdown`・`pointermove`・`pointerup`・`pointercancel` を付け、`scrollLeft` と `data-dragging` を書き換える'
     process: |-
-      1. `pointerdown` が主ボタンで、押した要素がカード（`li`）・`button`・`input`・`a`・`select`・`textarea`・列の末尾の要素の差し込む場所（`.mdmark-view-column-footer`）の中でなければ、押した `clientX`・`clientY` と `scrollLeft` を記録する
+      1. `pointerdown` が主ボタンで、押した要素がカード（`li`）・`button`・`input`・`a`・`select`・`textarea` の中でなく、`board` の列の末尾の要素の中（`isInColumnFooter`）でもなければ、押した `clientX`・`clientY` と `scrollLeft` を記録する
       2. `pointermove` で押した位置からの横の移動が `DRAG_THRESHOLD`（`zoom.interact.ts`）を超えたら、`setPointerCapture` して `data-dragging` を付け、以降は `scrollLeft` を記録した値から横の移動の分だけ減らした値にして `preventDefault` する（文字を選ばせない）。縦の移動が横より先に超えたときはその押下をドラッグにしない（ページの縦のスクロールを妨げない）
       3. `pointerup`・`pointercancel` で記録と `data-dragging` を除く。超えて動かしたときは `wasDragged` が次の `click` まで `true` を返却する
     unit_tests:
@@ -297,6 +309,7 @@ functions:
         when: 関数 `attachBoardDragScroll` を変えるときに、インターフェース定義『ビューをカスタム要素で描く』の制約「背景のドラッグ」を守っているかを確認する。
     callees:
       - MOD-472-177#constants[DRAG_THRESHOLD]
+      - MOD-1136-1#functions[isInColumnFooter]
   - name: setViewStacked
     title: ボードを縦に並べるかを切り替える
     container: src/views/index.ts

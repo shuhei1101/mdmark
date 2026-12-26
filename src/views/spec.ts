@@ -392,7 +392,7 @@ const stackMaxWidthIssue = (
         reason: "stackMaxWidth は 1 以上の整数（px）で指定してください",
       };
 
-/** `order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
+/** `order`・`columnEmptyText`・`boardColumns`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll`・`fill` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
 export const checkViewElementOptions = ({
   order,
   columnEmptyText,

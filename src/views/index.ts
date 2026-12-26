@@ -12,6 +12,7 @@ import {
   type ViewSpec,
 } from "./spec.ts";
 import { renderView, renderViewBoard, renderViewSwitch } from "./view.part.ts";
+import { isInColumnFooter, viewElements } from "./view-scope.interact.ts";
 
 /** ビューの部品のモジュール（`dist/view.js`）が export する関数 */
 export type ViewPartModule = {
@@ -85,9 +86,10 @@ const attachSwitch = ({
     if (table) {
       table.hidden = mode !== "table";
     }
-    for (const button of view.querySelectorAll<HTMLButtonElement>(
-      ".mdmark-view-switch-item",
-    )) {
+    for (const button of viewElements({
+      root: view,
+      selector: ".mdmark-view-switch-item",
+    })) {
       button.setAttribute(
         "aria-pressed",
         String(button.dataset["mode"] === mode),
@@ -109,7 +111,7 @@ const attachSwitch = ({
 
 /** ボードの押せる項目を、列ごとの並びで返却する */
 const boardColumns = (view: HTMLElement): HTMLElement[][] => {
-  return [...view.querySelectorAll<HTMLElement>(".mdmark-view-cards")].map(
+  return viewElements({ root: view, selector: ".mdmark-view-cards" }).map(
     (list) => [
       ...list.querySelectorAll<HTMLElement>(".mdmark-view-card[data-key]"),
     ],
@@ -149,10 +151,13 @@ const attachBoardItems = ({
   if (!board) {
     return noop;
   }
-  const cardOf = (event: Event): HTMLElement | null =>
-    (event.target as Element).closest<HTMLElement>(
-      ".mdmark-view-card[data-key]",
-    );
+  /** 操作したカード（列の末尾の要素の中のカードは、このビューのものではない） */
+  const cardOf = (event: Event): HTMLElement | null => {
+    const target = event.target as Element;
+    return isInColumnFooter({ root: board, element: target })
+      ? null
+      : target.closest<HTMLElement>(".mdmark-view-card[data-key]");
+  };
   const onClick = (event: MouseEvent): void => {
     const card = cardOf(event);
     if (
@@ -201,9 +206,10 @@ const attachTableItems = ({
   view: HTMLElement;
   onItemClick: (key: string) => void;
 }): (() => void) => {
-  const wrapper = view.querySelector<HTMLElement>(
-    ".mdmark-view-table .mdmark-table",
-  );
+  const [wrapper] = viewElements({
+    root: view,
+    selector: ".mdmark-view-table .mdmark-table",
+  });
   if (!wrapper) {
     return noop;
   }
@@ -303,9 +309,8 @@ const attachItems = ({
     : [];
 };
 
-/** ドラッグを始めない要素（カードと押せる要素と、列の末尾の要素） */
-const DRAG_IGNORE =
-  "li, button, input, a, select, textarea, .mdmark-view-column-footer";
+/** ドラッグを始めない要素（カードと押せる要素） */
+const DRAG_IGNORE = "li, button, input, a, select, textarea";
 
 /** `data-drag-scroll` のボードの列の背景と列の見出しで押したポインターを動かすと、動かした分だけボードを横にスクロールする */
 export const attachBoardDragScroll = (
@@ -326,7 +331,12 @@ export const attachBoardDragScroll = (
   };
   const onDown = (event: PointerEvent): void => {
     dragged = false;
-    if (event.button !== 0 || (event.target as Element).closest(DRAG_IGNORE)) {
+    const target = event.target as Element;
+    if (
+      event.button !== 0 ||
+      target.closest(DRAG_IGNORE) ||
+      isInColumnFooter({ root: board, element: target })
+    ) {
       start = undefined;
       return;
     }
@@ -573,7 +583,7 @@ export const selectViewItem = ({
     [".mdmark-view-table tr[data-key]", "aria-selected"],
   ];
   for (const [selector, attribute] of targets) {
-    for (const item of el.querySelectorAll<HTMLElement>(selector)) {
+    for (const item of viewElements({ root: el, selector })) {
       if (key !== undefined && item.dataset["key"] === key) {
         item.setAttribute(attribute, "true");
       } else {

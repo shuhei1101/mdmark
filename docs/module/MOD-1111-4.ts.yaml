@@ -51,7 +51,7 @@ functions:
     kind: 関数
     scope: internal
     summary: カードの並びと Tab の対象と、フォーカスを持つ要素の場所を記録する
-    description: フォーカスを持つ要素が `div.mdmark-view-column-footer` の中かを、表・カードの中かより先に判定する。末尾の要素の中に配置した表やカードを、このビューのものとして記録しないため
+    description: フォーカスを持つ要素が、このビューの列の末尾の要素の中か（`isInColumnFooter`）を、表・カードの中かより先に判定する。末尾の要素の中に配置した表やカードを、このビューのものとして記録しないため
     args:
       - name: root
         type: HTMLElement
@@ -64,6 +64,8 @@ functions:
       - MOD-1111-1#functions[focusedElementIn]
       - MOD-1111-1#functions[captureContent]
       - MOD-1107-2#functions[captureTableFocus]
+      - MOD-1136-1#functions[isInColumnFooter]
+      - MOD-1136-1#functions[viewElements]
     unit_tests:
       - name: test_capture_view_focus
         case: 正常
@@ -118,6 +120,7 @@ functions:
       - MOD-1111-1#functions[contentIn]
       - MOD-1111-1#functions[focusFirst]
       - MOD-472-228#functions[focusTableScroller]
+      - MOD-1136-1#functions[viewElements]
     unit_tests:
       - name: test_restore_view_focus_when_card
         case: 正常
@@ -155,6 +158,12 @@ functions:
         condition: 列の末尾の要素の中のボタンを記録し、(a) 同じ要素を別の列の末尾に配置した描画、(b) その要素を配置しない描画、(c) ボタンを `disabled` にして配置した描画に描き直して呼ぶ
         mock: なし（ブラウザ）
         expected: 順に、同じボタンの要素・ボード・ボードがフォーカスを持つ。どれも `tabindex="0"` のカードが、前と同じキーの 1 枚のみ
+      - name: test_restore_view_focus_when_view_in_footer
+        case: 正常
+        summary: 末尾の要素の中の別のビューでは自分のカードとして記録し、外側のビューは中のカードを変えない
+        condition: 別のビューを末尾の要素に配置し、中のビューの `c` のカードを Tab の対象にしてフォーカスする。中と外側のビューでそれぞれ記録し、外側の記録を戻す
+        mock: なし（ブラウザ）
+        expected: 中のビューの `place` は `card` で `c`、外側は `footer` でそのカード。外側の `order` は外側のカードのみ。フォーカスは中のカードのままで、中のビューの Tab の対象は `c` のみ
     refs:
       - to: IF-797-1
         item: constraints[描き直しの後のフォーカス]

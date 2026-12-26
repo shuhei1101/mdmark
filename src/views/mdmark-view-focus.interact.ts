@@ -13,6 +13,7 @@ import {
   type TableFocusRecord,
 } from "../table/mdmark-table-focus.interact.ts";
 import { focusTableScroller } from "../table/table.interact.ts";
+import { isInColumnFooter, viewElements } from "./view-scope.interact.ts";
 
 /** ビューの中でフォーカスを持つ要素の場所 */
 export type ViewFocusPlace =
@@ -43,24 +44,30 @@ const CARD = ".mdmark-view-card[data-key]";
 /** ボード */
 const BOARD = ".mdmark-view-board";
 
-/** 列の末尾の要素の差し込む場所 */
-const FOOTER = ".mdmark-view-column-footer";
-
 /** 表形式の表の囲み */
 const TABLE = ".mdmark-view-table .mdmark-table";
 
 /** ボードのカード（左の列から順に、列の中は上から） */
-const cardsIn = (root: HTMLElement): HTMLElement[] => [
-  ...root.querySelectorAll<HTMLElement>(CARD),
-];
+const cardsIn = (root: HTMLElement): HTMLElement[] =>
+  viewElements({ root, selector: CARD });
+
+/** 表形式の表の囲み（無ければ `undefined`） */
+const tableIn = (root: HTMLElement): HTMLElement | undefined =>
+  viewElements({ root, selector: TABLE })[0];
 
 /** カードの項目のキー */
 const keyOf = (card: HTMLElement): string => card.dataset["key"] ?? "";
 
 /** ビューの中の要素の場所 */
-const placeOf = (element: FocusableElement): ViewFocusPlace => {
+const placeOf = ({
+  root,
+  element,
+}: {
+  root: HTMLElement;
+  element: FocusableElement;
+}): ViewFocusPlace => {
   // 末尾の要素の中の表とカードは、このビューのものではないため、先に判定する
-  if (element.closest(FOOTER)) {
+  if (isInColumnFooter({ root, element })) {
     return { kind: "footer", element };
   }
   if (element.closest(TABLE)) {
@@ -89,13 +96,13 @@ const placeOf = (element: FocusableElement): ViewFocusPlace => {
 export const captureViewFocus = (root: HTMLElement): ViewFocusRecord => {
   const cards = cardsIn(root);
   const stop = cards.find((card) => card.tabIndex === 0);
-  const table = root.querySelector<HTMLElement>(TABLE);
+  const table = tableIn(root);
   const element = focusedElementIn(root);
   return {
     order: cards.map(keyOf),
     stop: stop && keyOf(stop),
     table: table ? captureTableFocus(table) : undefined,
-    place: element && placeOf(element),
+    place: element && placeOf({ root, element }),
   };
 };
 
@@ -140,7 +147,7 @@ const cardTargets = ({
 };
 
 /** 表のスクロールする要素へフォーカスを移す */
-const focusTableIn = (table: HTMLElement | null): void => {
+const focusTableIn = (table: HTMLElement | undefined): void => {
   const scroller = table?.querySelector<HTMLElement>(".mdmark-table-scroll");
   if (scroller) {
     focusTableScroller(scroller);
@@ -179,7 +186,7 @@ export const restoreViewFocus = ({
   record: ViewFocusRecord;
 }): void => {
   const { stop, place } = record;
-  const table = root.querySelector<HTMLElement>(TABLE);
+  const table = tableIn(root);
   if (table && record.table) {
     restoreTableFocus({ wrapper: table, record: record.table });
   }
