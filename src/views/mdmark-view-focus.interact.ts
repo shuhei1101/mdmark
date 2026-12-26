@@ -170,7 +170,7 @@ const targetsOf = ({
     case "footer":
       return root.contains(place.element) ? [place.element] : [];
     case "control":
-      return [root.querySelector<HTMLElement>(place.selector)];
+      return viewElements({ root, selector: place.selector });
     case "table":
     case undefined:
       return [];
@@ -201,7 +201,7 @@ export const restoreViewFocus = ({
   }
   const focused = focusFirst([
     ...targetsOf({ root, cards, record }),
-    root.querySelector<HTMLElement>(BOARD),
+    ...viewElements({ root, selector: BOARD }),
   ]);
   if (!focused) {
     focusTableIn(table);

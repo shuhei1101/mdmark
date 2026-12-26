@@ -123,7 +123,13 @@ functions:
         summary: 末尾の要素の中の別のビューと、外側のビューの操作と表示を分ける
         condition: '横にはみ出す別のビューを `footer` に配置し、どちらにも `onItemClick` と `dragScroll: true` を指定する。中のビューのカードを押し、Enter を押し、外側のビューの選択と切り替えを変え、中のビューの列の背景を 120px ドラッグする'
         mock: '`onItemClick` をビューの名前つきで記録する関数'
-        expected: カードの押下と Enter は中のビューの `onItemClick` のみに届く。中のビューの選択中のカードと、切り替えのボタンの `aria-pressed` は変わらない。中のボードの `scrollLeft` が 120 増える
+        expected: カードの押下と Enter は中のビューの `onItemClick` のみに届く。中のビューの選択中のカードと、切り替えのボタンの `aria-pressed` は変わらない。外側を表形式にすると、外側は表が出てボードが `hidden`、中のビューはボードが出たままで表が `hidden`。中のボードの `scrollLeft` が 120 増える
+      - name: test_draw_view_when_view_in_footer_without_switch
+        case: 正常
+        summary: 末尾の要素の中の別のビューの切り替えを、切り替えの無い外側のビューに適用しない
+        condition: '切り替えを持つ別のビューを描いて `footer` に配置し、外側は `viewSwitch: false` で描く。中の「表」を押す'
+        mock: なし
+        expected: 中のビューは表が出てボードが `hidden`。外側のビューはボードが出たままで、表は `hidden`
     refs:
       - to: IF-472-30
         item: constraints[描くビュー]
@@ -177,7 +183,7 @@ functions:
   - name: attachSwitch
     title: 切り替えを付ける
     container: src/views/index.ts
-    summary: 切り替えのボタンを押すとボードと表形式を出し分け、`aria-pressed` を修正する
+    summary: 切り替えのボタンを押すとボードと表形式を出し分け、`aria-pressed` を修正する。ボード・表形式・切り替えの要素は `viewElements` で探す（列の末尾の要素の中の別のビューを対象にしないため）
     kind: 関数
     scope: internal
     args:
@@ -192,6 +198,8 @@ functions:
       1. `mode` で `.mdmark-view-board` と `.mdmark-view-table` の `hidden` と、ボタンの `aria-pressed` を記載する
       2. `.mdmark-view-switch` の `click` を受け、押したボタンの `data-mode` で手順 1 をする（`disabled` のボタンは押せない）
     unit_tests: []
+    callees:
+      - MOD-1136-1#functions[viewElements]
   - name: fillCardSlots
     title: カードの中身を入れる
     container: src/views/index.ts

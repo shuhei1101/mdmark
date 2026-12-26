@@ -164,6 +164,12 @@ functions:
         condition: 別のビューを末尾の要素に配置し、中のビューの `c` のカードを Tab の対象にしてフォーカスする。中と外側のビューでそれぞれ記録し、外側の記録を戻す
         mock: なし（ブラウザ）
         expected: 中のビューの `place` は `card` で `c`、外側は `footer` でそのカード。外側の `order` は外側のカードのみ。フォーカスは中のカードのままで、中のビューの Tab の対象は `c` のみ
+      - name: test_restore_view_focus_when_switch_removed_with_view_in_footer
+        case: 正常
+        summary: 外側のビューの切り替えが無くなったとき、末尾の要素の中の別のビューの切り替えへ移さない
+        condition: 別のビューを末尾の要素に配置し、外側のビューの切り替えのボタンにフォーカスして記録する。外側の切り替えを取り除いて、記録を戻す
+        mock: なし（ブラウザ）
+        expected: '`place` は `control`。外側の `.mdmark-view-board` がフォーカスを持つ'
     refs:
       - to: IF-797-1
         item: constraints[描き直しの後のフォーカス]

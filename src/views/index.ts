@@ -75,9 +75,9 @@ const attachSwitch = ({
   /** 最初のビュー */
   mode: "board" | "table";
 }): (() => void) => {
-  const board = view.querySelector<HTMLElement>(".mdmark-view-board");
-  const table = view.querySelector<HTMLElement>(".mdmark-view-table");
-  const bar = view.querySelector<HTMLElement>(".mdmark-view-switch");
+  const [board] = viewElements({ root: view, selector: ".mdmark-view-board" });
+  const [table] = viewElements({ root: view, selector: ".mdmark-view-table" });
+  const [bar] = viewElements({ root: view, selector: ".mdmark-view-switch" });
   /** 今のビューを出し、もう片方を隠す */
   const show = (mode: string): void => {
     if (board) {
