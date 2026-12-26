@@ -356,3 +356,6 @@ scope_out:
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: タグを打つ際に release の作業で記載する
     plan: none
+  - item: 行へのリンクの空の枠・開閉ボタンの中のリンク・コメントのマーカーのコントラスト不足
+    reason: develop でも起きる不具合で、今回の要望に含まれない。非機能要件のアクセシビリティ（WCAG 2.2 AA）に届かない
+    plan: '#1129'
