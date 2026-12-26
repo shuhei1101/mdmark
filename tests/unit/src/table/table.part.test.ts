@@ -525,7 +525,9 @@ test("test_render_table_tools", async () => {
     filter: { kind: "select", values: ["りんご", "みかん"] },
   });
   // 検証
-  expect(header).toContain("mdmark-sort");
+  expect(innerHtml({ html: header, needle: "mdmark-sort" })).toBe(
+    '<span class="mdmark-label-text">名前</span>',
+  );
   expect(
     findTag({ html: header, needle: 'aria-label="「名前」で絞り込む"' }),
   ).toContain("mdmark-filter");
@@ -2594,4 +2596,24 @@ test("test_render_plain_table_when_unpressable", async () => {
     "1-0",
     "1-2",
   ]);
+});
+
+// 中身を 1 つの要素で包み、リンクと通知を後ろに並べる（正常系）
+test("test_render_row_link", async () => {
+  // 準備
+  const { renderRowLink } = await loadTable();
+  const { SLOT_MARKER } = await loadOwn();
+  const content = "前の<strong>太字</strong>";
+  // 実行
+  const html = renderRowLink({ content, id: "r1", label: "前の太字" });
+  const [head = ""] = renderRowLink({
+    content: SLOT_MARKER,
+    id: "r1",
+    label: "前の太字",
+  }).split(SLOT_MARKER);
+  // 検証
+  expect(innerHtml({ html, needle: "mdmark-row-link-cell" })).toMatch(
+    /^<span class="mdmark-label-text">前の<strong>太字<\/strong><\/span><a class="mdmark-row-anchor"[\s\S]*<\/a><span class="mdmark-row-link-notice"[^>]*><\/span>$/,
+  );
+  expect(head.endsWith('<span class="mdmark-label-text">')).toBe(true);
 });

@@ -219,6 +219,21 @@ test("test_mount_view_when_module_unavailable", async () => {
   expect(loggedText(spy)).toContain(url);
 });
 
+/** 代役の `attachComments` が受け取った、本文を描く関数の結果 */
+const drawnBody = ({
+  recorder,
+  body,
+}: {
+  recorder: Recorder;
+  body: string;
+}): string => {
+  const draw = valueAt({
+    value: recorder.attachComments[0],
+    path: ["drawBody"],
+  });
+  return typeof draw === "function" ? String(draw(body)) : "";
+};
+
 // モジュールの attachComments を呼んで destroy を返却する（正常系）
 test("test_mount_comments", async () => {
   // 準備
@@ -233,11 +248,18 @@ test("test_mount_comments", async () => {
   handle.destroy();
   // 検証
   expect(recorder.attachComments).toHaveLength(1);
-  expect(recorder.attachComments[0]).toEqual({
-    root: el,
-    store,
+  expect(recorder.attachComments[0]).toMatchObject({
     docId: "panel-setup",
   });
+  expect(valueAt({ value: recorder.attachComments[0], path: ["root"] })).toBe(
+    el,
+  );
+  expect(valueAt({ value: recorder.attachComments[0], path: ["store"] })).toBe(
+    store,
+  );
+  expect(drawnBody({ recorder, body: "**a**" })).toContain(
+    "<strong>a</strong>",
+  );
   expect(recorder.attachCommentsDetached).toBe(1);
 });
 
@@ -258,9 +280,9 @@ test("test_mount_comments_when_match_ignore", async () => {
   });
   handle.destroy();
   // 検証
-  expect(recorder.attachComments).toEqual([
-    { root: el, store, docId: "panel-setup", matchIgnore: "「」" },
-  ]);
+  expect(
+    valueAt({ value: recorder.attachComments[0], path: ["matchIgnore"] }),
+  ).toBe("「」");
 });
 
 // 読み込みと保存の関数が無いと同期で投げる（異常系）
@@ -638,4 +660,28 @@ test("test_attach_parts_when_comments_reload_after_detach", async () => {
   await expect(handle.reloadComments()).resolves.toBeUndefined();
   expect(recorder.reload).toBe(0);
   expect(recorder.attachCommentsDetached).toBe(1);
+});
+
+// コメントの本文の id: のリンクを利用側の関数で解決する（正常系）
+test("test_attach_parts_when_comment_body_id_link", async () => {
+  // 準備
+  const { attachParts } = await loadMountParts();
+  const recorder = await resetParts();
+  await useFakeModule("comments");
+  const handle = attachParts({
+    root: createHost("<p>文書</p>"),
+    features: { comments: true },
+    commentStore: createStore(),
+    docId: "panel-setup",
+    isCurrent: () => true,
+    warned: { missingStore: false },
+    resolveIdLink: () => "/docs/a",
+  });
+  // 実行
+  await handle.reloadComments();
+  // 検証
+  expect(drawnBody({ recorder, body: "[a](id:A)" })).toContain(
+    '<a href="/docs/a">a</a>',
+  );
+  handle.detach();
 });

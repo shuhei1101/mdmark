@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type * as IndexModule from "../../../../src/comments/index.ts";
 import type { MdmarkCommentStore } from "../../../../src/comments/spec.ts";
+import { escapeHtml } from "../../../../src/shared/escape.logic.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 import { headBottomOf, nextFrames } from "../../helpers/long-table.ts";
@@ -14,6 +15,9 @@ const loadComments = () =>
 
 const DOC_ID = "panel-setup";
 const BODY = "手順の数を <b>3</b> にする";
+
+/** 本文をエスケープして出す、本文を描く関数の代役 */
+const drawBody = (body: string): string => escapeHtml(body);
 
 const detachers: Array<() => void> = [];
 const roots: HTMLElement[] = [];
@@ -160,7 +164,9 @@ test("test_attach_comments_when_loaded", async () => {
   const root = createRoot();
   const store = createStore([LOADED, ORPHAN]);
   // 実行
-  detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, drawBody })).detach,
+  );
   // 検証
   expect(root.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
     "導入の手順",
@@ -184,6 +190,7 @@ test("test_attach_comments_when_match_ignored", async () => {
   detachers.push(
     (
       await attachComments({
+        drawBody,
         root,
         store,
         docId: DOC_ID,
@@ -205,7 +212,9 @@ test("test_attach_comments_when_saved", async () => {
   const { attachComments } = await loadComments();
   const root = createRoot();
   const store = createStore();
-  detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, drawBody })).detach,
+  );
   const form = await openForm(root);
   type({ form, body: BODY });
   // 実行
@@ -241,7 +250,9 @@ test("test_attach_comments_when_empty_body", async () => {
   const { attachComments } = await loadComments();
   const root = createRoot();
   const store = createStore();
-  detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, drawBody })).detach,
+  );
   const form = await openForm(root);
   // 実行
   submit(form);
@@ -262,7 +273,9 @@ test("test_attach_comments_when_save_rejected", async () => {
   const root = createRoot();
   const store = createStore();
   store.save.mockRejectedValue(new Error("network"));
-  detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, drawBody })).detach,
+  );
   const form = await openForm(root);
   type({ form, body: BODY });
   // 実行
@@ -289,7 +302,9 @@ test("test_attach_comments_when_load_rejected", async () => {
   const store = createStore();
   store.load.mockRejectedValue(new Error("network"));
   // 実行
-  detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, drawBody })).detach,
+  );
   // 検証
   expect(root.querySelector("mark.mdmark-comment-mark")).toBeNull();
   expect(loggedText(spy)).toContain("load");
@@ -309,8 +324,14 @@ test("test_attach_comments_when_discarding", async () => {
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
   const root = createRoot();
   detachers.push(
-    (await attachComments({ root, store: createStore(), docId: DOC_ID }))
-      .detach,
+    (
+      await attachComments({
+        root,
+        store: createStore(),
+        docId: DOC_ID,
+        drawBody,
+      })
+    ).detach,
   );
   const form = await openForm(root);
   type({ form, body: BODY });
@@ -333,8 +354,14 @@ test("test_attach_comments_when_excluded", async () => {
     "<p>導入の手順を整える。</p><pre><code>コードの文字</code></pre>",
   );
   detachers.push(
-    (await attachComments({ root, store: createStore(), docId: DOC_ID }))
-      .detach,
+    (
+      await attachComments({
+        root,
+        store: createStore(),
+        docId: DOC_ID,
+        drawBody,
+      })
+    ).detach,
   );
   const code = root.querySelector("code");
   // 実行
@@ -353,6 +380,7 @@ test("test_attach_comments_when_detached", async () => {
   const root = createRoot();
   const before = root.innerHTML;
   const { detach } = await attachComments({
+    drawBody,
     root,
     store: createStore([LOADED, ORPHAN]),
     docId: DOC_ID,
@@ -438,6 +466,7 @@ test("test_attach_comments_when_store_without_edit", async () => {
   const plainRoot = createRoot();
   const removableRoot = createRoot();
   const plain = await attachComments({
+    drawBody,
     root: plainRoot,
     store: createStore([LOADED]),
     docId: DOC_ID,
@@ -449,6 +478,7 @@ test("test_attach_comments_when_store_without_edit", async () => {
   plain.detach();
   // 実行・検証: remove も持つ
   const removable = await attachComments({
+    drawBody,
     root: removableRoot,
     store: { ...createStore([LOADED]), remove: vi.fn(async () => {}) },
     docId: DOC_ID,
@@ -470,7 +500,9 @@ test("test_attach_comments_when_removed_last", async () => {
     Promise.resolve(),
   );
   const store = { ...createStore([LOADED]), remove };
-  detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, drawBody })).detach,
+  );
   const bubble = openBubble(root);
   // 実行
   bubble.querySelector<HTMLElement>('[data-action="remove"]')?.click();
@@ -494,7 +526,12 @@ test("test_attach_comments_when_reloaded", async () => {
   const root = createRoot(TWO_PARAGRAPHS);
   const store = createStore([LOADED]);
   store.load.mockResolvedValueOnce([LOADED]).mockResolvedValueOnce([SECOND]);
-  const controller = await attachComments({ root, store, docId: DOC_ID });
+  const controller = await attachComments({
+    root,
+    store,
+    docId: DOC_ID,
+    drawBody,
+  });
   detachers.push(controller.detach);
   openBubble(root);
   // 実行
@@ -515,6 +552,7 @@ test("test_attach_comments_when_reloaded_with_margin", async () => {
     .mockResolvedValueOnce([LOADED])
     .mockResolvedValueOnce([LOADED, SECOND]);
   const controller = await attachComments({
+    drawBody,
     root,
     store,
     docId: DOC_ID,
@@ -543,6 +581,7 @@ test("test_attach_comments_when_reloaded_with_form", async () => {
   const { attachComments } = await loadComments();
   const root = createRoot();
   const controller = await attachComments({
+    drawBody,
     root,
     store: createStore(),
     docId: DOC_ID,
@@ -565,7 +604,12 @@ test("test_attach_comments_when_reload_rejected", async () => {
   const root = createRoot();
   const store = createStore([LOADED]);
   const error = new Error("network");
-  const controller = await attachComments({ root, store, docId: DOC_ID });
+  const controller = await attachComments({
+    root,
+    store,
+    docId: DOC_ID,
+    drawBody,
+  });
   detachers.push(controller.detach);
   store.load.mockRejectedValueOnce(error);
   // 実行・検証
@@ -581,7 +625,12 @@ test("test_attach_comments_when_reload_superseded", async () => {
   const { attachComments } = await loadComments();
   const root = createRoot(TWO_PARAGRAPHS);
   const store = createStore();
-  const controller = await attachComments({ root, store, docId: DOC_ID });
+  const controller = await attachComments({
+    root,
+    store,
+    docId: DOC_ID,
+    drawBody,
+  });
   detachers.push(controller.detach);
   const second = deferred<StoredComment[]>();
   const third = deferred<StoredComment[]>();
@@ -601,6 +650,7 @@ test("test_attach_comments_when_reload_superseded", async () => {
   const otherRoot = createRoot();
   const otherStore = createStore();
   const other = await attachComments({
+    drawBody,
     root: otherRoot,
     store: otherStore,
     docId: DOC_ID,
@@ -626,6 +676,7 @@ test("test_attach_comments_when_focused", async () => {
     .spyOn(Element.prototype, "scrollIntoView")
     .mockImplementation(() => {});
   const controller = await attachComments({
+    drawBody,
     root,
     store: createStore([LOADED, SECOND]),
     docId: DOC_ID,
@@ -669,8 +720,14 @@ test("test_attach_comments_when_table_cell_selected", async () => {
   const { attachComments } = await loadComments();
   const root = createRoot(TABLE_HTML);
   detachers.push(
-    (await attachComments({ root, store: createStore(), docId: DOC_ID }))
-      .detach,
+    (
+      await attachComments({
+        root,
+        store: createStore(),
+        docId: DOC_ID,
+        drawBody,
+      })
+    ).detach,
   );
   const table = root.querySelector("table");
   const header = root.querySelector("th");
@@ -726,6 +783,7 @@ test("test_attach_comments_when_root_in_table", async () => {
     throw new Error("表が無い");
   }
   const { detach } = await attachComments({
+    drawBody,
     root,
     store: createStore(),
     docId: DOC_ID,
@@ -755,7 +813,8 @@ test("test_attach_comments_when_quote_handler", async () => {
   const store = createStore();
   const onQuote = vi.fn();
   detachers.push(
-    (await attachComments({ root, store, docId: DOC_ID, onQuote })).detach,
+    (await attachComments({ root, store, docId: DOC_ID, drawBody, onQuote }))
+      .detach,
   );
   const paragraph = root.querySelector("p");
   if (!paragraph) {
@@ -790,7 +849,8 @@ test("test_attach_comments_when_quote_reselected", async () => {
   const store = createStore();
   const onQuote = vi.fn();
   detachers.push(
-    (await attachComments({ root, store, docId: DOC_ID, onQuote })).detach,
+    (await attachComments({ root, store, docId: DOC_ID, drawBody, onQuote }))
+      .detach,
   );
   const paragraph = root.querySelector("p");
   if (!paragraph) {
@@ -859,6 +919,7 @@ const showSelectionActions = async ({
   detachers.push(
     (
       await attachComments({
+        drawBody,
         root,
         store,
         docId: DOC_ID,
@@ -986,6 +1047,7 @@ test("test_attach_comments_when_selected_before_attach", async () => {
   await settle();
   // 実行
   const { detach } = await attachComments({
+    drawBody,
     root,
     store: createStore(),
     docId: DOC_ID,
@@ -1052,8 +1114,14 @@ test("test_attach_comments_when_form_pressed_outside", async () => {
   const root = createRoot();
   const outside = createOutside();
   detachers.push(
-    (await attachComments({ root, store: createStore(), docId: DOC_ID }))
-      .detach,
+    (
+      await attachComments({
+        root,
+        store: createStore(),
+        docId: DOC_ID,
+        drawBody,
+      })
+    ).detach,
   );
   // 実行・検証: 未入力
   await openForm(root);
@@ -1089,7 +1157,9 @@ test("test_attach_comments_when_saving", async () => {
   const pending = deferred<StoredComment>();
   const store = createStore();
   store.save.mockReturnValue(pending.promise);
-  detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, drawBody })).detach,
+  );
   const form = await openForm(root);
   type({ form, body: BODY });
   submit(form);
@@ -1116,7 +1186,9 @@ test("test_attach_comments_when_edit_left_by_marker", async () => {
     ...createStore([LOADED, SECOND]),
     update: vi.fn(() => Promise.resolve()),
   };
-  detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, drawBody })).detach,
+  );
   const { bubble, field } = editFirst(root);
   const other = root.querySelectorAll<HTMLElement>(
     "mark.mdmark-comment-mark",
@@ -1149,7 +1221,12 @@ test("test_attach_comments_when_reloaded_with_edit", async () => {
     ...createStore([LOADED, SAME_PLACE]),
     update: vi.fn(() => Promise.resolve()),
   };
-  const controller = await attachComments({ root, store, docId: DOC_ID });
+  const controller = await attachComments({
+    root,
+    store,
+    docId: DOC_ID,
+    drawBody,
+  });
   detachers.push(controller.detach);
   const { bubble, field } = editFirst(root);
   store.load.mockResolvedValueOnce([
@@ -1183,7 +1260,12 @@ test("test_attach_comments_when_reloaded_without_edited", async () => {
   const root = createRoot();
   const update = vi.fn(() => Promise.resolve());
   const store = { ...createStore([LOADED]), update };
-  const controller = await attachComments({ root, store, docId: DOC_ID });
+  const controller = await attachComments({
+    root,
+    store,
+    docId: DOC_ID,
+    drawBody,
+  });
   detachers.push(controller.detach);
   const { bubble, field } = editFirst(root);
   store.load.mockResolvedValueOnce([]);
@@ -1215,7 +1297,12 @@ test("test_attach_comments_when_reloaded_while_updating", async () => {
     ...createStore([LOADED]),
     update: vi.fn(() => pending.promise),
   };
-  const controller = await attachComments({ root, store, docId: DOC_ID });
+  const controller = await attachComments({
+    root,
+    store,
+    docId: DOC_ID,
+    drawBody,
+  });
   detachers.push(controller.detach);
   const { bubble } = editFirst(root);
   submit(bubble);
@@ -1256,6 +1343,7 @@ test("test_attach_comments_when_focused_in_table", async () => {
   const closed = root.querySelector<HTMLElement>("div");
   detachers.push(attachStickyRows(root));
   const controller = await attachComments({
+    drawBody,
     root,
     store: createStore([LOADED]),
     docId: DOC_ID,
@@ -1290,7 +1378,12 @@ test("test_attach_comments_when_focus_restored", async () => {
     open: (root: HTMLElement) => Promise<unknown>,
   ): Promise<HTMLElement> => {
     const root = createRoot();
-    const options = { root, store: createStore([LOADED]), docId: DOC_ID };
+    const options = {
+      root,
+      store: createStore([LOADED]),
+      docId: DOC_ID,
+      drawBody,
+    };
     const before = await attachComments(options);
     await open(root);
     const record = before.captureFocus();
@@ -1339,4 +1432,48 @@ test("test_attach_comments_when_focus_restored", async () => {
   const form = await reattach(openQuoteForm);
   expect(document.activeElement).toBe(form.querySelector("p"));
   expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+});
+
+// 吹き出しと箇所が見つからないコメントの一覧の本文を、指定した関数で描く（正常系）
+test("test_attach_comments_when_body_drawn", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot();
+  const second: StoredComment = { ...LOADED, id: "c3", body: "2 件目" };
+  let stored = [LOADED, second, ORPHAN];
+  const store = {
+    ...createStore(),
+    load: vi.fn(() => Promise.resolve(stored)),
+    update: vi.fn(() => Promise.resolve()),
+  };
+  const draw = vi.fn((body: string) => `<em>${escapeHtml(body)}</em>`);
+  const controller = await attachComments({
+    root,
+    store,
+    docId: DOC_ID,
+    drawBody: draw,
+  });
+  detachers.push(controller.detach);
+  const bodiesIn = (parent: ParentNode | null): string[] =>
+    [...(parent?.querySelectorAll(".mdmark-comment-body") ?? [])].map(
+      (body) => body.innerHTML,
+    );
+  // 実行・検証
+  root.querySelector<HTMLElement>("mark.mdmark-comment-mark")?.click();
+  const bubble = document.querySelector(".mdmark-comment-bubble");
+  expect(bodiesIn(bubble)).toEqual([
+    `<em>${LOADED.body}</em>`,
+    "<em>2 件目</em>",
+  ]);
+  expect(bodiesIn(root.querySelector(".mdmark-comment-orphans"))).toEqual([
+    `<em>${ORPHAN.body}</em>`,
+  ]);
+  // 実行・検証: 編集中に別のコメントの本文を変えて再読み込みする
+  bubble?.querySelector<HTMLElement>('[data-action="edit"]')?.click();
+  stored = [LOADED, { ...second, body: "変わった本文" }, ORPHAN];
+  await controller.reload();
+  expect(draw).toHaveBeenCalledWith("変わった本文");
+  expect(bodiesIn(document.querySelector(".mdmark-comment-bubble"))).toEqual([
+    "<em>変わった本文</em>",
+  ]);
 });

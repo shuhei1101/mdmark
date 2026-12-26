@@ -2113,11 +2113,11 @@ test("test_render_map_architecture_when_tall_title", async () => {
   });
   // 検証
   for (const id of ["cloud", "app"]) {
-    const head = outerHtml({
-      html: outerHtml({ html, needle: `data-group="${id}"` }),
-      needle: 'class="map-group-head',
-    });
-    expect(head).toContain('class="map-group-head is-multiline"');
+    const group = outerHtml({ html, needle: `data-group="${id}"` });
+    const head = outerHtml({ html: group, needle: 'class="map-group-head' });
+    expect(findTag({ html: group, needle: `data-group="${id}"` })).toContain(
+      "--map-group-title-height:48px",
+    );
     expect(
       matches({ text: head, pattern: /class="map-group-icon"/g }),
     ).toHaveLength(1);
@@ -3294,12 +3294,6 @@ test("test_render_map_flow_when_line_breaks", async () => {
   expect(findTag({ html: group, needle: 'data-group="g"' })).toContain(
     "--map-group-title-height:48px",
   );
-  expect(findTag({ html: group, needle: 'class="map-group-title' })).toMatch(
-    /class="map-group-title[^"]* is-multiline"/,
-  );
-  expect(findTag({ html: group, needle: 'class="map-group-head' })).toMatch(
-    /class="map-group-head is-multiline"/,
-  );
   expect(innerHtml({ html: group, needle: 'class="map-group-title' })).toBe(
     "枠の一\n枠の二",
   );
@@ -3307,7 +3301,6 @@ test("test_render_map_flow_when_line_breaks", async () => {
   expect(innerHtml({ html: closed, needle: 'class="map-group-title' })).toBe(
     "閉の一 閉の二",
   );
-  expect(closed).not.toContain("is-multiline");
   // 検証: 1 行にする文字
   for (const text of accessibleTexts(html)) expect(text).not.toContain("\n");
   expect(tips).toContain("線の一 線の二");
@@ -3985,11 +3978,15 @@ test("test_render_map_flow_when_label_on_title", async () => {
   // 実行
   const two = topOf(48);
   const one = topOf(36);
-  // 検証: 高さ 20px のラベルが、2 行のタイトルの行（90〜138px）を避けて線の上にある
-  expect(two + 10 <= 90 || two - 10 >= 138).toBe(true);
-  expect(two - 10).toBeGreaterThanOrEqual(0);
-  expect(two + 10).toBeLessThanOrEqual(200);
-  expect(one).toBe(100);
+  // 検証: 高さ 20px のラベルが、タイトルの行（2 行は 90〜138px、1 行は 90〜126px）を避けて線の上にある
+  for (const [top, bottom] of [
+    [two, 138],
+    [one, 126],
+  ] as const) {
+    expect(top + 10 <= 90 || top - 10 >= bottom).toBe(true);
+    expect(top - 10).toBeGreaterThanOrEqual(0);
+    expect(top + 10).toBeLessThanOrEqual(200);
+  }
 });
 
 /** `aria-describedby` が指すツールチップの要素 */
@@ -5034,4 +5031,76 @@ test("test_render_map_c4_playing_label", async () => {
   expect(unplaced?.html).toContain("left:200px;top:100px");
   expect(unplaced?.hidden).toEqual(["other"]);
   expect(placed).toBeUndefined();
+});
+
+// 1 行のタイトルの行にも重ねない（正常系）
+test("test_place_wire_labels_when_single_line_title", async () => {
+  // 準備（上端が 80px、タイトルの行の高さが 36px のグループを通る縦の線）
+  const { placeWireLabels } = await loadParts();
+  // 実行
+  const placed = placeWireLabels({
+    layout: {
+      width: 400,
+      height: 300,
+      nodes: [],
+      groups: [
+        {
+          id: "g",
+          title: "枠",
+          x: 100,
+          y: 80,
+          w: 200,
+          h: 200,
+          titleHeight: 36,
+          collapsed: false,
+          faded: false,
+          ancestors: [],
+        },
+      ],
+      wires: [
+        plainWire({
+          id: "w",
+          points: [
+            [200, 0],
+            [200, 200],
+          ],
+          label: "線",
+        }),
+      ],
+    },
+  });
+  // 検証
+  const { rect } = defined(placed.get("w"));
+  expect(rect.y + rect.h <= 80 || rect.y >= 116).toBe(true);
+});
+
+// 用語の意味の HTML を、ツールチップにはそのまま、説明の末尾の行にはリンクを除いて出す（正常系）
+test("test_render_map_flow_when_term_markdown", async () => {
+  // 準備
+  const { renderMapFlow } = await loadParts();
+  const { renderMarkdownValue } = await import(
+    "../../../../src/markdown-value/markdown-value.part.ts"
+  );
+  const meaning = renderMarkdownValue({
+    markdown: "**JSON** の値。[例](https://example.com/)\n\n- 1 件目\n- 2 件目",
+  });
+  const args = await plainFlowArgs("flowchart LR\n  a[補足の検査]\n");
+  // 実行
+  const { tips } = renderMapFlow({
+    ...args,
+    notes: { a: "補足を参照する" },
+    terms: { 補足: meaning },
+  });
+  // 検証: 用語のツールチップ
+  const tip = outerHtml({ html: tips, needle: 'data-tip-for="term:補足"' });
+  expect(tip).toContain(meaning);
+  // 検証: 説明の末尾の行
+  const line = outerHtml({ html: tips, needle: "map-tip-term" });
+  expect(line).toContain("：");
+  expect(line).toContain("<strong>JSON</strong>");
+  expect(line).not.toContain("<a ");
+  expect(line).not.toContain("tabindex");
+  expect(matches({ text: tips, pattern: /<span\b/g })).toHaveLength(
+    matches({ text: tips, pattern: /<\/span>/g }).length,
+  );
 });

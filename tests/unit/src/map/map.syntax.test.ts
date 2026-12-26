@@ -88,9 +88,23 @@ test("test_build_map_ranges_when_disabled", () => {
   expect(html).not.toContain("layout:");
 });
 
+/** 属性の値の文字参照を戻し、用語から意味の JSON を読み込む */
+const termsIn = (attribute: string): unknown =>
+  JSON.parse(
+    attribute
+      .replaceAll("&quot;", '"')
+      .replaceAll("&lt;", "<")
+      .replaceAll("&gt;", ">")
+      .replaceAll("&#39;", "'")
+      .replaceAll("&amp;", "&"),
+  );
+
 // 用語（正常系）
-test("test_build_map_ranges_when_terms", () => {
+test("test_build_map_ranges_when_terms", async () => {
   // 準備
+  const { renderMarkdownValue } = await import(
+    "../../../../src/markdown-value/markdown-value.part.ts"
+  );
   const markdown = mapRange({ mermaid: FLOW, data: DATA });
   const index = {
     schema: 2 as const,
@@ -114,10 +128,9 @@ test("test_build_map_ranges_when_terms", () => {
   // 検証
   const attr =
     on.match(/<div class="mdmark-map"[^>]*data-map-terms="([^"]*)"/)?.[1] ?? "";
-  const terms: unknown = JSON.parse(
-    attr.replaceAll("&quot;", '"').replaceAll("&amp;", "&"),
-  );
-  expect(terms).toEqual({ 補足: "map の範囲の上書きと説明" });
+  expect(termsIn(attr)).toEqual({
+    補足: renderMarkdownValue({ markdown: "map の範囲の上書きと説明" }),
+  });
   expect(off).not.toContain("data-map-terms");
 });
 
@@ -240,4 +253,42 @@ test("test_build_map_ranges_when_plain_features_off", () => {
   expect(mapOff).toContain("data-mdmark-mermaid");
   expect(mermaidOff).not.toContain("data-mdmark-mermaid");
   expect(mermaidOff).not.toContain("data-map-plain");
+});
+
+// 用語の意味のリンク先を、描く文書からの値にする（正常系）
+test("test_build_map_ranges_when_term_sources", () => {
+  // 準備
+  const markdown = mapRange({
+    mermaid: "flowchart LR\n  a[索引] --> b[範囲]\n",
+  });
+  // 実行
+  const { html } = renderDoc({
+    markdown,
+    indexOptions: {
+      index: {
+        schema: 2,
+        docs: [
+          { id: "guide", path: "docs/guide.md", title: "手順" },
+          { id: "glossary", path: "ref/glossary.md", title: "用語集" },
+        ],
+        terms: [{ id: "index", term: "索引", meaning: "[例](./x.md)" }],
+      },
+      docId: "guide",
+      references: {
+        backlinks: {},
+        glossary: [
+          {
+            term: "範囲",
+            aliases: [],
+            meaning: "- <b>",
+            docId: "glossary",
+          },
+        ],
+      },
+    },
+  });
+  // 検証
+  const terms = termsIn(/data-map-terms="([^"]*)"/.exec(html)?.[1] ?? "");
+  expect(terms).toMatchObject({ 範囲: "- &lt;b&gt;" });
+  expect(JSON.stringify(terms)).toContain('href=\\"../x.md\\"');
 });

@@ -626,3 +626,60 @@ test("test_word_starts_without_intl_segmenter_when_fullwidth", async () => {
     expect(starts).toEqual([0, 4, 5, 6]);
   });
 });
+
+// 用語とやめた言い方に、意味の出所と記法を保った意味を持たせる（正常系）
+test("test_build_dictionary_when_sources", async () => {
+  // 準備
+  const { buildDictionary } = await loadDictionary();
+  // 実行
+  const dictionary = buildDictionary({
+    index: {
+      schema: 2,
+      docs: [{ id: "glossary", path: "glossary.md", title: "用語集" }],
+      terms: [{ id: "a", term: "A", meaning: "意味 a", avoid: ["旧a"] }],
+    },
+    ownGlossary: [],
+    aliases: [
+      {
+        id: "b",
+        alias_type: "term",
+        name: "B",
+        aliases: [],
+        description: "意味 b",
+        avoid: ["旧b"],
+      },
+    ],
+    references: {
+      backlinks: {},
+      glossary: [
+        {
+          term: "C",
+          aliases: [],
+          meaning: "意味 c",
+          meaningMarkdown: "**意味** c",
+          docId: "glossary",
+          avoid: ["旧c"],
+        },
+      ],
+    },
+    features: { ...DEFAULT_FEATURES },
+  });
+  // 検証
+  const sources = [
+    { kind: "index" },
+    { kind: "alias" },
+    { kind: "glossary", docId: "glossary" },
+  ];
+  const terms = ["a", "b", "c"].map((word) => dictionary.terms.get(word));
+  const avoided = ["旧a", "旧b", "旧c"].map((word) =>
+    dictionary.avoided.get(word),
+  );
+  for (const values of [terms, avoided]) {
+    expect(values.map((value) => value?.source)).toEqual(sources);
+    expect(values.map((value) => value?.meaningMarkdown)).toEqual([
+      undefined,
+      undefined,
+      "**意味** c",
+    ]);
+  }
+});

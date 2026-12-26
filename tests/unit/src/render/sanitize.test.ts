@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { sameNotation, VALUE_STATES } from "../../helpers/markdown-values.ts";
 
 /** 落とす処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadSanitize = async () => {
@@ -504,4 +505,45 @@ test("test_resolve_id_href", async () => {
     undefined,
   ]);
   expect(withoutFunction).toBeUndefined();
+});
+
+/** 値の検査と、Markdown の値の部品を読み込む（実装が無い間は各テストが個別に失敗する） */
+const loadValueHtml = async () => {
+  const { sanitizeValueHtml } = await import(
+    "../../../../src/render/sanitize.ts"
+  );
+  const { renderMarkdownValue } = await import(
+    "../../../../src/markdown-value/markdown-value.part.ts"
+  );
+  return { sanitizeValueHtml, renderMarkdownValue };
+};
+
+// 部品の出力を変えない（正常系）
+test("test_sanitize_value_html", async () => {
+  // 準備
+  const { sanitizeValueHtml, renderMarkdownValue } = await loadValueHtml();
+  const quoted = {
+    markdown: `"文字" と 'x' と [a](https://example.com '"t"')`,
+  };
+  // 実行・検証
+  for (const props of [...Object.values(VALUE_STATES), quoted]) {
+    const html = renderMarkdownValue(props);
+    expect(sameNotation(sanitizeValueHtml(html))).toBe(sameNotation(html));
+  }
+});
+
+// 部品が出力しない要素と属性を取り除く（正常系）
+test("test_sanitize_value_html_when_unsafe", async () => {
+  // 準備
+  const { sanitizeValueHtml } = await loadValueHtml();
+  // 実行
+  const html = sanitizeValueHtml(
+    [
+      "<script>1</script><style>a{}</style><img src=x onerror=alert(1)><svg></svg>",
+      '<span class="mdmark-map" id="x" onclick="x" style="color:red" role="dialog" tabindex="5">文字</span>',
+      '<a href="javascript:x">リンク</a>',
+    ].join(""),
+  );
+  // 検証
+  expect(html).toBe("<span>文字</span><a>リンク</a>");
 });

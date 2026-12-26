@@ -11,7 +11,7 @@ test("test_render_callout", async () => {
   const html = renderCallout({ kind: "warning", body: "<p>本文</p>" });
   // 検証
   expect(html).toContain(
-    '<div class="markdown-alert markdown-alert-warning"><p class="markdown-alert-title">警告</p>',
+    '<div class="markdown-alert markdown-alert-warning"><p class="markdown-alert-title"><span class="mdmark-label-text">警告</span></p>',
   );
 });
 
@@ -27,7 +27,7 @@ test("test_render_callout_when_collapsed", async () => {
   });
   // 検証
   expect(html).toContain(
-    '<details class="markdown-alert markdown-alert-note"><summary class="markdown-alert-title">補足</summary>',
+    '<details class="markdown-alert markdown-alert-note"><summary class="markdown-alert-title"><span class="mdmark-label-text">補足</span></summary>',
   );
 });
 
@@ -43,7 +43,7 @@ test("test_render_callout_when_titled", async () => {
   });
   // 検証
   expect(html).toContain(
-    '<p class="markdown-alert-title"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</p>',
+    '<p class="markdown-alert-title"><span class="mdmark-label-text"><span class="mdmark-visually-hidden">ヒント: </span>設定を先に確認する</span></p>',
   );
 });
 

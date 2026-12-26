@@ -1,5 +1,6 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { MdmarkAlias } from "../../../../src/knowledge/aliases.ts";
+import type { DrawDescription } from "../../../../src/knowledge/description.ts";
 import type { MdmarkIndex } from "../../../../src/knowledge/index-shape.ts";
 import {
   innerHtml,
@@ -473,4 +474,143 @@ test("test_terms_rule_aliases_when_glossary_off", () => {
   // マーカーが無ければ付く同じ入力で、マーカーがあると付かない
   expect(on.html).toContain("mdmark-term-wrap");
   expect(off.html).not.toContain("mdmark-term-wrap");
+});
+
+// 説明の Markdown が sanitize の後も残り、説明の中の用語に下線を付けない（正常系）
+test("test_terms_rule_when_markdown_meaning", () => {
+  // 準備
+  const index: MdmarkIndex = {
+    schema: 2,
+    docs: [],
+    terms: [
+      {
+        id: "index",
+        term: "索引",
+        meaning:
+          "**重要**な [例](https://example.com/) と マーカー\n\n- 1 件目",
+      },
+      { id: "mark", term: "マーカー", meaning: "指定" },
+    ],
+  };
+  // 実行
+  const { html } = renderDoc({
+    markdown: "索引を参照する。\n",
+    indexOptions: { index },
+  });
+  // 検証
+  const tip = innerHtml({ html, needle: 'class="mdmark-term-tip"' });
+  expect(tip).toContain("<strong>重要</strong>");
+  expect(tip).toContain('<a href="https://example.com/">例</a>');
+  expect(tip).toContain('role="list"');
+  expect(matches({ text: html, pattern: /class="mdmark-term"/g })).toHaveLength(
+    1,
+  );
+  expect(tip).not.toMatch(/<(?:p|ul|li)\b/);
+});
+
+/** 用語の区切りの処理と辞書を読み込む */
+const loadSegments = async () => {
+  const { termSegments } = await import(
+    "../../../../src/knowledge/term.syntax.ts"
+  );
+  const { buildDictionary } = await import(
+    "../../../../src/knowledge/dictionary.ts"
+  );
+  return { termSegments, buildDictionary };
+};
+
+/** 出所の違う用語を 1 つずつ持つ辞書の元 */
+const SOURCE_OPTIONS = {
+  index: {
+    schema: 2,
+    docs: [
+      { id: "cur", path: "cur.md", title: "描く文書" },
+      {
+        id: "api",
+        path: "api.md",
+        title: "API",
+        aliases: ["公開関数"],
+        description: "関数の一覧",
+      },
+    ],
+    terms: [{ id: "index", term: "索引", meaning: "索引の意味" }],
+  } satisfies MdmarkIndex,
+  docId: "cur",
+  ownGlossary: [
+    {
+      term: "表",
+      aliases: [],
+      meaning: "表の意味",
+      meaningMarkdown: "**表**の意味",
+      docId: "cur",
+      avoid: ["テーブル"],
+    },
+  ],
+  aliases: [
+    {
+      id: "review",
+      alias_type: "term",
+      name: "レビュー",
+      aliases: [],
+      description: "確認",
+    } satisfies MdmarkAlias,
+  ],
+  features: { glossary: true, backlinks: true },
+};
+
+// 値ごとの出所を付けて描く（正常系）
+test("test_term_segments_when_sources", async () => {
+  // 準備
+  const { termSegments, buildDictionary } = await loadSegments();
+  const draw = vi.fn<DrawDescription>(() => "<span>描いた値</span>");
+  let count = 0;
+  // 実行
+  termSegments({
+    text: "索引、表、テーブル、レビュー、公開関数",
+    dictionary: buildDictionary(SOURCE_OPTIONS),
+    ownPath: "cur.md",
+    seen: { terms: new Set(), docs: new Set(), avoided: new Set() },
+    nextTipId: () => {
+      count += 1;
+      return `t${String(count)}`;
+    },
+    nonce: "n",
+    draw,
+  });
+  // 検証
+  const values = draw.mock.calls.map(([value]) => value);
+  expect(values.map(({ source }) => source.kind)).toEqual([
+    "index",
+    "glossary",
+    "glossary",
+    "alias",
+    "index",
+  ]);
+  expect(values.map(({ markdown }) => markdown)).toEqual([
+    undefined,
+    "**表**の意味",
+    "**表**の意味",
+    undefined,
+    undefined,
+  ]);
+});
+
+// 下線を付けない用語の説明を描かない（正常系）
+test("test_term_segments_when_not_underlined", async () => {
+  // 準備
+  const { termSegments, buildDictionary } = await loadSegments();
+  const draw = vi.fn<DrawDescription>(() => "");
+  // 実行
+  const segments = termSegments({
+    text: "索引を参照する",
+    dictionary: buildDictionary(SOURCE_OPTIONS),
+    ownPath: "cur.md",
+    seen: { terms: new Set(["index"]), docs: new Set(), avoided: new Set() },
+    nextTipId: () => "t1",
+    nonce: "n",
+    draw,
+  });
+  // 検証
+  expect(draw).not.toHaveBeenCalled();
+  expect(segments).toEqual([{ kind: "text", content: "索引を参照する" }]);
 });

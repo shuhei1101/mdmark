@@ -81,3 +81,56 @@ test("test_file_title", async () => {
   // 検証
   expect(titles).toEqual(["guide", "a.mark", ".env", "README"]);
 });
+
+// 基準の文書と描く文書のフォルダの違いを補う（正常系）
+test("test_rebase_href", async () => {
+  // 準備
+  const { rebaseHref } = await loadPaths();
+  const hrefs = ["./steps.md?v=1#top", "../README.md", "img/"];
+  const rebase = (basePath: string | undefined): string[] =>
+    hrefs.map((href) =>
+      rebaseHref({ href, basePath, ownPath: "docs/guide.md" }),
+    );
+  // 実行・検証
+  expect(rebase(undefined)).toEqual([
+    "../steps.md?v=1#top",
+    "../../README.md",
+    "../img/",
+  ]);
+  expect(rebase("ref/glossary.md")).toEqual([
+    "../ref/steps.md?v=1#top",
+    "../README.md",
+    "../ref/img/",
+  ]);
+});
+
+// # のみのリンク先に基準の文書のパスを補う（正常系）
+test("test_rebase_href_when_hash_only", async () => {
+  // 準備
+  const { rebaseHref } = await loadPaths();
+  // 実行
+  const results = [undefined, "docs/guide.md", "ref/glossary.md"].map(
+    (basePath) =>
+      rebaseHref({ href: "#top", basePath, ownPath: "docs/guide.md" }),
+  );
+  // 検証
+  expect(results).toEqual(["#top", "#top", "../ref/glossary.md#top"]);
+});
+
+// URL と / で始まるパスを変えない（正常系）
+test("test_rebase_href_when_absolute", async () => {
+  // 準備
+  const { rebaseHref } = await loadPaths();
+  const hrefs = [
+    "https://example.com/a",
+    "mailto:a@example.com",
+    "/a.md",
+    "//example.com/a",
+  ];
+  // 実行・検証
+  for (const href of hrefs) {
+    expect(
+      rebaseHref({ href, basePath: "ref/a.md", ownPath: "docs/guide.md" }),
+    ).toBe(href);
+  }
+});

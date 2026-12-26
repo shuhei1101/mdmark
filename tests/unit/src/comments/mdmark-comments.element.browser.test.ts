@@ -734,3 +734,30 @@ test("test_attach_now_when_focus_left", async () => {
     element.remove();
   }
 });
+
+// 本文を Markdown で出し、編集欄とイベントには入力した文字のままの値を使用する（正常系）
+test("test_attach_now_when_markdown_body", async () => {
+  // 準備
+  await loadElement();
+  const body = "**a** [b](id:X)";
+  const element = createComments();
+  element.editable = true;
+  element.comments = [{ ...comment(), body }];
+  await flush();
+  await waitMarks({ element, count: 1 });
+  const edited = vi.fn();
+  element.addEventListener("mdmark-comment-edit", (event) => {
+    edited(unchecked<CustomEvent<{ body: string }>>(event).detail.body);
+  });
+  // 実行・検証
+  marksIn(element)[0]?.click();
+  const bubble = document.querySelector(".mdmark-comment-bubble");
+  const shown = bubble?.querySelector(".mdmark-comment-body");
+  expect(shown?.querySelector("strong")?.textContent).toBe("a");
+  expect(shown?.querySelector("a")).toBeNull();
+  expect(shown?.textContent).toBe("a b");
+  bubble?.querySelector<HTMLElement>('[data-action="edit"]')?.click();
+  expect(bubble?.querySelector("textarea")?.value).toBe(body);
+  bubble?.querySelector<HTMLElement>('button[type="submit"]')?.click();
+  expect(edited).toHaveBeenCalledWith(body);
+});
