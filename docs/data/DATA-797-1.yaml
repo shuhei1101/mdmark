@@ -63,6 +63,21 @@ fields:
     type: object
     description: ボードの列の値をキーにした、項目が 0 件のときに列の中に出す文言の組。文字のまま出し、HTML として解釈しない。無い値の列は 0 件でも文言を出さない
     example: '{"進行中": "この工程の項目はありません。"}'
+  - key: boardColumns
+    title: ボードの列ごとの指定
+    type: object
+    description: ボードの列の値をキーにした、列ごとの指定の組。`order` にも `items[]` にも無い値の指定は使用せず、列も作らない。表形式には使用しない。オブジェクトでない値は受け付けず、要素の場所に誤りの通知を出す。列ごとの指定を追加する場合は、このオブジェクトのキーにする
+    example: '{"未着手": {"count": 1234}}'
+  - key: boardColumns.{列の値}
+    title: 列の指定
+    type: object
+    description: その列の指定の組。持たない指定は、省いた場合の表示にする
+    example: '{"count": 1234}'
+  - key: boardColumns.{列の値}.count
+    title: 列の見出しの件数
+    type: int
+    description: 列の見出しに出す件数。項目の一部のみを `items[]` に指定するアプリが、全体の件数を出す場合に使用する。0 以上の整数で、桁区切りを付けて出す。ほかの値は受け付けず、要素の場所に誤りの通知を出す。省くと `items[]` のその列の項目の数
+    example: '1234'
   - key: viewSwitch
     title: ボード・表の切り替え
     type: bool
@@ -125,6 +140,7 @@ usage:
       - selected
       - order
       - columnEmptyText
+      - boardColumns
       - viewSwitch
       - filterDrawer
       - stackMaxWidth
@@ -137,6 +153,7 @@ refs:
     when: この設計書を変えるときに、データの設計書『表のカスタム要素の指定』と、同じ意味のキーの名前・型が一致するかを確認する。
 notes:
   カードの中身の差し替え: カードの中身の描き方は、データでなく JavaScript の関数になるため、インターフェース定義設計で決める（表のカスタム要素のセルの中身の描き方と同じ考え方）
+  列の末尾の要素: 列の末尾に配置する要素は、データでなく DOM の要素のため、カードの中身の描き方と同じくインターフェース定義設計で `boardColumns.{列の値}` のキーとして決める。
 tags:
   - name: topic:ビュー
     main: true

@@ -1,5 +1,5 @@
 develop の配布物の公開の確認:
-  説明: 'マージの後に workflow `develop-dist` が dist-tag `develop` で npm へ公開したプレリリースを jsDelivr から取得し、`<mdmark-view>` の `columnFooters` と `columnCounts` を含むことを確認する。mindstella の作業 PR（shuhei1101/mindstella#1076）が、この公開を待っている。読み取りのみで、公開は workflow が自動で行う'
+  説明: 'マージの後に workflow `develop-dist` が dist-tag `develop` で npm へ公開したプレリリースを jsDelivr から取得し、`<mdmark-view>` の `boardColumns` を含むことを確認する。mindstella の作業 PR（shuhei1101/mindstella#1076）が、この公開を待っている。読み取りのみで、公開は workflow が自動で行う'
   タグ: [確認, npm]
   実行者: planner
   時期: マージの後
@@ -10,7 +10,7 @@ develop の配布物の公開の確認:
   確認: null
   切り戻し: null
   失敗時: registry か CDN への反映の遅れの場合は 1 回再実行し、2 回連続で失敗したら依頼元へ返却する
-  確認方法: '`npm view @shuhei_nishikawa/mdmark dist-tags.develop` がマージの commit 以降の develop のバージョンを返却し、`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{そのバージョン}/dist/` の `index.js` か、それが読み込む配布物が `columnFooters` と `columnCounts` を含む'
+  確認方法: '`npm view @shuhei_nishikawa/mdmark dist-tags.develop` がマージの commit 以降の develop のバージョンを返却し、`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{そのバージョン}/dist/` の `index.js` か、それが読み込む配布物が `boardColumns` を含む'
   確認の範囲: 目的の全て
   状態: skipped
 MCP の常駐サーバーの再起動:

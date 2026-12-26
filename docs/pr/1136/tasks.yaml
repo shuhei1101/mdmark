@@ -45,11 +45,13 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-26T17:08:46.157682+00:00'
   - process: データ設計
-    status: todo
+    status: done
     note: データ設計『ビューのカスタム要素の指定』に件数の指定を追加し、『コードブロックの飾り』の `tree_warning` の説明を修正する
+    updated_by: planner
+    updated_at: '2026-12-26T17:23:26.892456+00:00'
   - process: インターフェース定義設計
     status: todo
-    note: '`columnFooters`・`columnCounts`、ファイルツリーにする言語、印刷の媒体での測定を記載する'
+    note: '`boardColumns`、ファイルツリーにする言語、印刷の媒体での測定を記載する'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: MCP のツール・引数・使用する場面と、説明文の YAML（content/prompts/mcp/mdmark/）を変えない
