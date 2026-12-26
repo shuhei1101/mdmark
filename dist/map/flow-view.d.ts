@@ -1,5 +1,5 @@
 import type { ResolvedConfig } from "../config.ts";
-import type { ResolveIdLink } from "../render/sanitize.ts";
+import { type ResolveIdLink } from "../render/sanitize.ts";
 import { type LayoutSteps } from "../shared/layout-steps.logic.ts";
 import { type MapData, type MapStep } from "./data.ts";
 import { type Flowchart } from "./flowchart.ts";
@@ -137,7 +137,7 @@ export declare const shortestPathKept: ({ edges, ends, }: {
     nodes: Set<string>;
     wires: Set<string>;
 };
-/** 範囲の `data-map-terms`（用語から意味の JSON）。無ければ undefined */
+/** 範囲の `data-map-terms`（用語から描いた意味の HTML の JSON）を読み込む。HTML のまま配置するため、値の要素の他は取り除く。無ければ undefined */
 export declare const termsOf: (range: HTMLElement) => Record<string, string> | undefined;
 /** 図の枠の図のツールチップを差し替え、ツールチップの操作を付け直させる */
 export declare const replaceTips: ({ figure, tips, }: {

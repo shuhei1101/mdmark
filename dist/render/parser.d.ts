@@ -3,6 +3,7 @@ import type { LibraryEntry, PageSettings } from "../config.ts";
 import type { MdmarkParamDefinition } from "../diagram/definition.ts";
 import { type AnnotationState } from "../footnote/annotations.syntax.ts";
 import { type FootnoteState } from "../footnote/footnote.syntax.ts";
+import type { DrawDescription } from "../knowledge/description.ts";
 import type { MdmarkIndex } from "../knowledge/index-shape.ts";
 import type { MdmarkGlossaryEntry, MdmarkReferences } from "../knowledge/references.ts";
 import type { MdmarkIconNode } from "../shared/icon-node.logic.ts";
@@ -73,6 +74,10 @@ export type RenderEnv = {
     mdmarkFootnotes?: FootnoteState | undefined;
     /** 読み込んだ注記の定義と参照（定義の block のルールが作り、機能がオフなら `collectAnnotations` が削除する） */
     mdmarkAnnotations?: AnnotationState | undefined;
+    /** 用語の意味と文書の説明を描く関数（`descriptionDrawerOf` が初めて使用するときに入れ、本文・埋め込んだ HTML・map の範囲で共有する） */
+    drawDescription?: DrawDescription | undefined;
+    /** `sanitize` を適用せずに保留した説明の HTML（`termsRule` が追加し、`renderDocument` が `sanitize` の後に戻す） */
+    heldHtml?: string[] | undefined;
     /** ヒントのツールチップの数（`id` の通し番号） */
     hintCount?: number;
     /** ビューの記載の警告の数（`id` の通し番号） */

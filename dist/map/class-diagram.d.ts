@@ -50,6 +50,8 @@ export type ClassDiagram = {
     notes: ClassNote[];
     /** `click`・`link` の行のクラスの ID からリンク先 */
     links: Record<string, string>;
+    /** `click`・`link` の行のクラスの ID から、ソースの行（0 から） */
+    linkLines: Record<string, number>;
     /** `readMermaidStyles` が読み取ったクラスの色 */
     styles: MermaidStyles;
     problems: MapProblem[];

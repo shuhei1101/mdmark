@@ -21,6 +21,8 @@ export type CommentClosedKind = keyof typeof CLOSED_LABELS;
 export type CommentFormState = "idle" | "saving" | "empty" | "failed";
 /** 削除の確認の状態 */
 export type CommentRemoveState = "idle" | "removing" | "failed";
+/** 入力した文字のままの本文から HTML を返却する関数。`dist/comments.js` は Markdown の処理を持たないため、呼ぶ側が指定する */
+export type DrawCommentBody = (body: string) => string;
 /** 「コメント」のボタンの HTML を返却する */
 export declare const renderCommentButton: () => string;
 /** コメントを記載して保存する入力欄の HTML を返却する */
@@ -44,9 +46,11 @@ export declare const renderCommentMark: ({ text, expanded, focused, }: {
     focused?: boolean;
 }) => string;
 /** 吹き出しのコメント 1 件の `li` の HTML を、本文の表示・入力欄・削除の確認のどれかで返却する */
-export declare const renderCommentItem: ({ body, id, canEdit, canRemove, edit, confirm, }: {
+export declare const renderCommentItem: ({ body, drawBody, id, canEdit, canRemove, edit, confirm, }: {
     /** コメントの本文 */
     body: string;
+    /** 本文を描く関数 */
+    drawBody: DrawCommentBody;
     /** コメントの `id` */
     id?: string | undefined;
     /** 「編集」を配置するか */
@@ -65,11 +69,13 @@ export declare const renderCommentItem: ({ body, id, canEdit, canRemove, edit, c
     } | undefined;
 }) => string;
 /** マーカーの下に開く、その箇所に付いたコメントの本文を並べた吹き出しの HTML を返却する */
-export declare const renderCommentBubble: ({ quote, bodies, ids, canEdit, canRemove, editIndex, draft, editState, confirmIndex, removeState, id, }: {
+export declare const renderCommentBubble: ({ quote, bodies, drawBody, ids, canEdit, canRemove, editIndex, draft, editState, confirmIndex, removeState, id, }: {
     /** マーカーの文字 */
     quote: string;
     /** 付いたコメントの本文（保存した順） */
     bodies: string[];
+    /** 本文を描く関数 */
+    drawBody: DrawCommentBody;
     /** コメントの `id`（`bodies` と同じ順） */
     ids?: string[];
     /** 「編集」を配置するか */
@@ -90,7 +96,7 @@ export declare const renderCommentBubble: ({ quote, bodies, ids, canEdit, canRem
     id?: string;
 }) => string;
 /** 箇所が見つからないコメントを、選んだ文字と本文の組で並べた一覧の HTML を返却する。空なら空の文字 */
-export declare const renderCommentOrphans: ({ comments, id, }: {
+export declare const renderCommentOrphans: ({ comments, id, drawBody, }: {
     /** 箇所が見つからないコメント */
     comments: Array<{
         quote: string;
@@ -98,6 +104,8 @@ export declare const renderCommentOrphans: ({ comments, id, }: {
     }>;
     /** タイトルの `id` */
     id: string;
+    /** 本文を描く関数 */
+    drawBody: DrawCommentBody;
 }) => string;
 /** 本文の右の余白の列に、コメントの箇所の行の高さで配置するボタンの HTML を返却する */
 export declare const renderCommentMarker: ({ quote, count, current, closed, }: {

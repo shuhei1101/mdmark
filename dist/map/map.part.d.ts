@@ -28,7 +28,7 @@ export declare const colorVar: ({ name, tone, }: {
 /** 部品『mapの構成図』の引数 */
 export type MapFlowArgs = {
     layout: MapLayout;
-    /** 用語から意味（`data-map-terms`）。ノードの名前の中の用語に下線を付ける */
+    /** 用語から描いた意味の HTML（`data-map-terms`）。ノードの名前の中の用語に下線を付ける */
     terms?: Record<string, string> | undefined;
     /** 設定の map.kinds（Mermaid のクラスごとのノードの種類） */
     kinds: Record<string, MapKind>;
@@ -158,7 +158,7 @@ export declare const renderMapBand: ({ index, mode, unit: unitArg, playing, tota
 /** 部品『mapのシーケンス図』の引数 */
 export type MapSequenceArgs = {
     sequence: Sequence;
-    /** 用語から意味（`data-map-terms`）。参加者の名前・メッセージの文・ノートの文の中の用語に下線を付ける */
+    /** 用語から描いた意味の HTML（`data-map-terms`）。参加者の名前・メッセージの文・ノートの文の中の用語に下線を付ける */
     terms?: Record<string, string> | undefined;
     /** 補足の notes（記載の順に 1 からのメッセージの番号から説明）。説明を持つメッセージの線にツールチップを付ける */
     notes?: Record<string, string> | undefined;

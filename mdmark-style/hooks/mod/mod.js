@@ -2949,8 +2949,8 @@ var init_dist3 = __esm({
         this.options = options ?? defaultOptions2;
         this.elementCB = elementCB ?? null;
       }
-      onparserinit(parser2) {
-        this.parser = parser2;
+      onparserinit(parser3) {
+        this.parser = parser3;
       }
       // Resets the handler back to starting state
       onreset() {
@@ -3619,7 +3619,7 @@ function appendChild(parent, child) {
     child.prev = null;
   }
 }
-function append2(element, next) {
+function append(element, next) {
   removeElement(next);
   const { parent } = element;
   const currentNext = element.next;
@@ -3725,7 +3725,7 @@ var init_traversal = __esm({
 var dist_exports3 = {};
 __export(dist_exports3, {
   DocumentPosition: () => DocumentPosition,
-  append: () => append2,
+  append: () => append,
   appendChild: () => appendChild,
   compareDocumentPosition: () => compareDocumentPosition,
   existsOne: () => existsOne,
@@ -4885,7 +4885,7 @@ var require_sanitize_html = __commonJS({
       let skipRawText;
       let addedText = false;
       initializeState();
-      const parser2 = new htmlparser.Parser({
+      const parser3 = new htmlparser.Parser({
         onopentag: function(name, attribs) {
           if (options.onOpenTag) {
             options.onOpenTag(name, attribs);
@@ -4933,7 +4933,7 @@ var require_sanitize_html = __commonJS({
                 skipText = true;
                 skipTextDepth = 1;
                 if (frame.tag.toLowerCase() === "noscript") {
-                  rawTextEnd = findRawTextEnd("noscript", parser2.endIndex + 1);
+                  rawTextEnd = findRawTextEnd("noscript", parser3.endIndex + 1);
                 }
               }
             }
@@ -5298,10 +5298,10 @@ var require_sanitize_html = __commonJS({
           addedText = false;
         }
       }, options.parser);
-      parser2.write(html);
-      parser2.end();
+      parser3.write(html);
+      parser3.end();
       if (options.disallowedTagsMode === "escape" || options.disallowedTagsMode === "recursiveEscape") {
-        const lastParsedIndex = parser2.endIndex;
+        const lastParsedIndex = parser3.endIndex;
         if (lastParsedIndex != null && lastParsedIndex >= 0 && lastParsedIndex < html.length) {
           const unparsed = html.substring(lastParsedIndex);
           result += escapeHtml3(unparsed);
@@ -5322,7 +5322,7 @@ var require_sanitize_html = __commonJS({
         skipRawText = false;
       }
       function updateRawTextRegion() {
-        if (rawTextEnd !== null && parser2.startIndex >= rawTextEnd) {
+        if (rawTextEnd !== null && parser3.startIndex >= rawTextEnd) {
           rawTextEnd = null;
           skipRawText = false;
         }
@@ -12085,10 +12085,10 @@ function parseOptions(options) {
 }
 function parseDocument(source, options = {}) {
   const { lineCounter, prettyErrors } = parseOptions(options);
-  const parser2 = new Parser(lineCounter?.addNewLine);
+  const parser3 = new Parser(lineCounter?.addNewLine);
   const composer = new Composer(options);
   let doc = null;
-  for (const _doc of composer.compose(parser2.parse(source), true, source.length)) {
+  for (const _doc of composer.compose(parser3.parse(source), true, source.length)) {
     if (!doc)
       doc = _doc;
     else if (doc.options.logLevel !== "silent") {
@@ -20102,6 +20102,546 @@ var DEFINITION_CLOSES = {
 var MARK = "\u203B";
 var MARK_CODE = MARK.charCodeAt(0);
 
+// src/render/sanitize.ts
+var import_sanitize_html = __toESM(require_sanitize_html(), 1);
+var KEEP_CLASS_ATTRIBUTE = "data-mdmark-keep-class";
+var SYNTAX_CLASS_PATTERN = /^(?:mdmark-|markdown-alert|has-tip$|has-link$|has-children$|is-virtual$|is-after-ref$)/;
+var DIAGRAM_ONLY_TAGS = /* @__PURE__ */ new Set([
+  "svg",
+  "defs",
+  "marker",
+  "pattern",
+  "g",
+  "path",
+  "rect",
+  "circle",
+  "ellipse",
+  "line",
+  "polyline",
+  "polygon",
+  "text",
+  "button",
+  "output",
+  "label"
+]);
+var DROP_ATTRIBUTE = "data-mdmark-drop";
+var MEDIA_TAGS = /* @__PURE__ */ new Set(["video", "audio"]);
+var SOURCE_LINE_ATTRIBUTE = "data-source-line";
+var DATA_IMAGE_PATTERN = /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=]*(?:#only-(?:light|dark))?$/;
+var DATA_IMAGE_ATTRIBUTES = {
+  img: "src",
+  video: "poster"
+};
+var isForbiddenDataUrl = (url) => url?.startsWith("data:") === true && !DATA_IMAGE_PATTERN.test(url);
+var dropDataUrls = ({
+  tagName,
+  attribs
+}) => {
+  const imageAttribute = Object.hasOwn(DATA_IMAGE_ATTRIBUTES, tagName) ? DATA_IMAGE_ATTRIBUTES[tagName] : void 0;
+  if (imageAttribute !== void 0 && isForbiddenDataUrl(attribs[imageAttribute])) {
+    Reflect.deleteProperty(attribs, imageAttribute);
+  }
+  if (MEDIA_TAGS.has(tagName) && attribs["src"]?.startsWith("data:")) {
+    delete attribs["src"];
+  }
+};
+var isPreOrTable = ({ tagName }) => tagName === "pre" || tagName === "table";
+var ATTRIBUTE_KEEPERS = {
+  // 外部ライブラリのマーカーの場所の `status` だけを残す
+  role: ({ tagName, value }) => tagName === "div" && value === "status",
+  "aria-label": isPreOrTable,
+  tabindex: isPreOrTable,
+  [SOURCE_LINE_ATTRIBUTE]: () => true
+};
+var DIAGRAM_ATTRIBUTES = [
+  "tabindex",
+  "style",
+  "for",
+  "type",
+  "min",
+  "max",
+  "step",
+  "value",
+  "disabled",
+  "datetime",
+  "d",
+  "viewbox",
+  "width",
+  "height",
+  "x",
+  "y",
+  "x1",
+  "y1",
+  "x2",
+  "y2",
+  "cx",
+  "cy",
+  "r",
+  "rx",
+  "ry",
+  "points",
+  "fill",
+  "stroke",
+  "stroke-width",
+  "stroke-dasharray",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "marker-end",
+  "markerwidth",
+  "markerheight",
+  "markerunits",
+  "patternunits",
+  "refx",
+  "refy",
+  "orient",
+  "transform",
+  "text-anchor"
+];
+var DIAGRAM_ATTRIBUTE_SET = new Set(DIAGRAM_ATTRIBUTES);
+var SANITIZE_OPTIONS = {
+  allowedTags: [
+    ...import_sanitize_html.default.defaults.allowedTags,
+    "img",
+    "del",
+    "details",
+    "summary",
+    "input",
+    "nav",
+    "figure",
+    "figcaption",
+    "style",
+    "template",
+    ...MEDIA_TAGS,
+    ...DIAGRAM_ONLY_TAGS
+  ],
+  allowedAttributes: {
+    "*": [
+      "id",
+      "role",
+      "aria-*",
+      "data-*",
+      "hidden",
+      "colspan",
+      "rowspan",
+      "scope",
+      ...DIAGRAM_ATTRIBUTES
+    ],
+    a: ["href", "title"],
+    img: ["src", "alt", "title"],
+    // ER 図の列のマーカーの名前（文書に記載した `abbr` の `title` は `dropSyntaxAttributes` が落とす）
+    abbr: ["title"],
+    details: ["open"],
+    input: ["type", "disabled", "checked"],
+    pre: ["tabindex"],
+    table: ["tabindex"],
+    span: ["tabindex"],
+    video: [
+      "src",
+      "controls",
+      "autoplay",
+      "muted",
+      "loop",
+      "playsinline",
+      "preload",
+      "poster"
+    ],
+    audio: ["src", "controls", "autoplay", "muted", "loop", "preload"]
+  },
+  // 図の部品の要素以外から取り除く要素は、マーカーを付けた要素を中身ごと削除する
+  exclusiveFilter: (frame) => frame.attribs[DROP_ATTRIBUTE] !== void 0,
+  // 記法の class は、mdmark が出した要素だけが持つ（生の HTML のものは `transformTags` が先に落とす）
+  allowedClasses: {
+    "*": [
+      "mdmark-*",
+      "markdown-alert*",
+      "has-tip",
+      "has-link",
+      "has-children",
+      "is-virtual",
+      "is-after-ref"
+    ],
+    code: ["language-*"],
+    li: ["task-list-item"]
+  },
+  allowedSchemes: ["http", "https", "mailto"],
+  // 画像の `src` と動画の `poster` は `data:` URL も許す（残す構造は `transformTags` が絞る）
+  allowedSchemesByTag: {
+    img: ["http", "https", "data"],
+    video: ["http", "https", "data"],
+    audio: ["http", "https", "data"]
+  },
+  // postcss を呼ばない。`style` 属性は許可せず、列の配置だけを class に移す
+  parseStyleAttributes: false,
+  // 範囲の `style` は mdmark が根の要素の中に限って出したものだけを残す（文書に記載したものは `transformTags` が落とす）
+  allowVulnerableTags: true,
+  // 値の無い `hidden`（CSV の表の元の CSV）を残す。文書に記載した `hidden` は `dropSyntaxAttributes` が先に落とす
+  nonBooleanAttributes: import_sanitize_html.default.defaults.nonBooleanAttributes.filter(
+    (name) => name !== "hidden"
+  )
+};
+var CONTROL_OR_SPACE_MAX = 32;
+var isAllowedUrl = (url) => {
+  const trimmed = Array.from(url).filter((char) => char.charCodeAt(0) > CONTROL_OR_SPACE_MAX).join("");
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(trimmed)?.[1];
+  if (scheme === void 0) {
+    return true;
+  }
+  const allowed = SANITIZE_OPTIONS.allowedSchemes;
+  return Array.isArray(allowed) && allowed.includes(scheme.toLowerCase());
+};
+var EMBED_STYLES = (() => {
+  const length = String.raw`-?(?:\d+|\d*\.\d+)(?:px|rem|em|%|ch|pt|fr)?`;
+  const unsigned = String.raw`(?:\d+|\d*\.\d+)(?:px|rem|em|%|ch|pt|fr)?`;
+  const keyword = "[a-z]+(?:-[a-z]+)*";
+  const color = String.raw`#[0-9a-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\(\s*[0-9.%\s,/-]+\)|var\(--mdmark-[a-z0-9-]+\)`;
+  const fn = String.raw`(?:repeat|minmax)\([a-z0-9\s,.%-]*\)`;
+  const words = (tokens) => new RegExp(`^(?:${tokens})(?:\\s+(?:${tokens}))*$`, "i");
+  return [
+    {
+      name: /^display$/,
+      value: /^(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|none)$/i
+    },
+    {
+      name: /^(?:flex(?:-(?:direction|wrap|grow|shrink|basis))?|align-items|justify-content|align-self)$/,
+      value: words(`${keyword}|${length}`)
+    },
+    {
+      name: /^(?:grid-template-columns|grid-template-rows|grid-column|grid-row|gap|row-gap|column-gap)$/,
+      value: words(`${keyword}|${length}|${fn}`)
+    },
+    {
+      name: /^(?:margin|padding)(?:-[a-z-]+)?$/,
+      value: words(`${unsigned}|auto`)
+    },
+    {
+      name: /^border(?:-(?!image)[a-z-]+)?$/,
+      value: words(`${length}|${color}`)
+    },
+    {
+      name: /^(?:width|max-width|min-width|height)$/,
+      value: words(`${length}|${keyword}`)
+    },
+    { name: /^(?:color|background-color)$/, value: words(color) },
+    {
+      name: /^(?:font-size|font-weight|text-align)$/,
+      value: words(`${length}|${keyword}`)
+    }
+  ];
+})();
+var EMBED_STYLE_FORBIDDEN = /\/\*|["'\\]|url\(|expression\(|\d\s*(?:dvw|dvh|svw|svh|lvw|lvh|vmin|vmax|vw|vh)\b/i;
+var filterEmbeddedStyle = (style) => {
+  const kept = [];
+  for (const declaration of style.split(";")) {
+    const colon = declaration.indexOf(":");
+    if (colon < 0) {
+      continue;
+    }
+    const name = declaration.slice(0, colon).trim().toLowerCase();
+    const value = declaration.slice(colon + 1).trim().replace(/\s+/g, " ");
+    if (value !== "" && !EMBED_STYLE_FORBIDDEN.test(value) && EMBED_STYLES.some(
+      (entry) => entry.name.test(name) && entry.value.test(value)
+    )) {
+      kept.push(`${name}:${value}`);
+    }
+  }
+  return kept.join(";");
+};
+var EMBED_PART_TAG = "mdmark-part";
+var EMBED_PART_ATTRIBUTE = "data-part";
+var TEXT_FILTER_SKIP_TAGS = /* @__PURE__ */ new Set([
+  "a",
+  "code",
+  "pre",
+  "button",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6"
+]);
+var EMBEDDED_NON_TEXT_TAGS = [
+  "script",
+  "style",
+  "textarea",
+  "option",
+  "xmp"
+];
+var EMBEDDED_OPTIONS = {
+  ...SANITIZE_OPTIONS,
+  allowedTags: [...SANITIZE_OPTIONS.allowedTags, "button", EMBED_PART_TAG],
+  allowedAttributes: {
+    "*": ["data-hint", "style", "colspan", DROP_ATTRIBUTE],
+    a: ["href", "title"],
+    img: ["src", "alt", "title"],
+    details: ["open"],
+    input: ["type", "disabled", "checked"],
+    button: ["type"],
+    [EMBED_PART_TAG]: [EMBED_PART_ATTRIBUTE]
+  },
+  allowedClasses: {},
+  nonTextTags: EMBEDDED_NON_TEXT_TAGS
+};
+var sanitizeEmbedded = ({
+  html,
+  onText,
+  keepClasses = false
+}) => {
+  return (0, import_sanitize_html.default)(html, {
+    ...EMBEDDED_OPTIONS,
+    ...keepClasses ? {
+      allowedAttributes: {
+        ...EMBEDDED_OPTIONS.allowedAttributes,
+        "*": [
+          ...EMBEDDED_OPTIONS.allowedAttributes["*"],
+          "class",
+          KEEP_CLASS_ATTRIBUTE
+        ]
+      },
+      allowedClasses: void 0
+    } : {},
+    textFilter: (...[text2, tagName]) => TEXT_FILTER_SKIP_TAGS.has(tagName) ? text2 : onText(text2),
+    transformTags: {
+      "*": (...[tagName, attribs]) => {
+        if (tagName === "input") {
+          return { tagName, attribs: embeddedCheckbox(attribs) };
+        }
+        const next = { ...attribs };
+        const style = filterEmbeddedStyle(attribs["style"] ?? "");
+        if (style === "") {
+          delete next["style"];
+        } else {
+          next["style"] = style;
+        }
+        if (tagName === "button") {
+          next["type"] = "button";
+        }
+        Reflect.deleteProperty(next, KEEP_CLASS_ATTRIBUTE);
+        if (keepClasses) {
+          keepAuthorClasses(next);
+        }
+        dropDataUrls({ tagName, attribs: next });
+        if (DIAGRAM_ONLY_TAGS.has(tagName) && tagName !== "button") {
+          next[DROP_ATTRIBUTE] = "1";
+        }
+        return { tagName, attribs: next };
+      }
+    }
+  });
+};
+var embeddedCheckbox = (attribs) => {
+  const checkbox = { type: "checkbox", disabled: "" };
+  if (attribs["checked"] !== void 0) {
+    checkbox["checked"] = "";
+  }
+  return checkbox;
+};
+var keepAuthorClasses = (next) => {
+  if (next["class"] === void 0) {
+    return;
+  }
+  const classes = next["class"].split(/\s+/).filter((name) => name !== "" && !SYNTAX_CLASS_PATTERN.test(name));
+  if (classes.length > 0) {
+    next["class"] = classes.join(" ");
+    next[KEEP_CLASS_ATTRIBUTE] = "";
+  } else {
+    delete next["class"];
+  }
+};
+
+// src/markdown-value/value-html.logic.ts
+var VALUE_CODE_ATTRIBUTES = ' tabindex="0" role="group" aria-label="\u30B3\u30FC\u30C9"';
+
+// src/markdown-value/markdown-value.part.ts
+var DISABLED_RULES = [
+  "table",
+  "code",
+  "hr",
+  "reference",
+  "html_block",
+  "heading",
+  "lheading",
+  "entity",
+  "html_inline",
+  "image",
+  "strikethrough"
+];
+var IMAGE_PATTERN = /!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])?/y;
+var parser;
+var valueParser = () => {
+  if (parser !== void 0) {
+    return parser;
+  }
+  const created = new MarkdownItCallable({ html: false, linkify: true });
+  created.linkify.set({
+    fuzzyLink: false,
+    fuzzyEmail: false,
+    fuzzyIP: false
+  });
+  created.disable(DISABLED_RULES);
+  created.inline.ruler.before(
+    "link",
+    "mdmark_value_image",
+    (...[state, silent]) => {
+      IMAGE_PATTERN.lastIndex = state.pos;
+      const found = IMAGE_PATTERN.exec(state.src)?.[0];
+      if (found === void 0) {
+        return false;
+      }
+      if (!silent) {
+        state.push("mdmark_value_text", "", 0).content = found;
+      }
+      state.pos += found.length;
+      return true;
+    }
+  );
+  parser = created;
+  return created;
+};
+var simpleInline = ({
+  token,
+  breaks
+}) => {
+  switch (token.type) {
+    case "strong_open":
+    case "em_open":
+      return `<${token.tag}>`;
+    case "strong_close":
+    case "em_close":
+      return `</${token.tag}>`;
+    case "code_inline":
+      return `<code>${escapeHtml2(token.content)}</code>`;
+    case "hardbreak":
+      return "<br>";
+    case "softbreak":
+      return breaks ? "<br>" : " ";
+    default:
+      return escapeHtml2(token.content);
+  }
+};
+var linkTag = ({
+  token,
+  options
+}) => {
+  if (!options.interactive) {
+    return void 0;
+  }
+  const href = options.resolveHref(String(token.attrGet("href") ?? ""));
+  if (href === void 0 || !isAllowedUrl(href)) {
+    return void 0;
+  }
+  const title = token.attrGet("title");
+  const titleAttribute = title ? ` title="${escapeHtml2(String(title))}"` : "";
+  return `<a href="${escapeHtml2(href)}"${titleAttribute}>`;
+};
+var renderInline2 = ({
+  tokens,
+  options
+}) => {
+  let html = "";
+  let linked = false;
+  for (const token of tokens) {
+    if (token.type === "link_open") {
+      const tag = linkTag({ token, options });
+      linked = tag !== void 0;
+      html += tag ?? "";
+    } else if (token.type === "link_close") {
+      html += linked ? "</a>" : "";
+    } else {
+      html += simpleInline({ token, breaks: options.breaks });
+    }
+  }
+  return html;
+};
+var startNumber = (token) => {
+  const start = token.attrGet("start");
+  return start === null ? 1 : Number(start);
+};
+var renderCode = ({
+  token,
+  interactive
+}) => {
+  const attributes = interactive ? VALUE_CODE_ATTRIBUTES : "";
+  return `<span class="mdmark-value-code"${attributes}><code>${escapeHtml2(token.content.replace(/\n$/, ""))}</code></span>`;
+};
+var BLOCK_TAGS = {
+  paragraph_open: '<span class="mdmark-value-block">',
+  paragraph_close: "</span>",
+  blockquote_open: '<span class="mdmark-value-quote" role="blockquote">',
+  blockquote_close: "</span>",
+  list_item_close: "</span>"
+};
+var createListRenderer = () => {
+  const lists = [];
+  const renderItem = () => {
+    const number = lists.at(-1);
+    if (number === void 0) {
+      return '<span class="mdmark-value-item" role="listitem">';
+    }
+    lists[lists.length - 1] = number + 1;
+    return `<span class="mdmark-value-item" role="listitem" data-marker="${String(number)}.">`;
+  };
+  return (token) => {
+    switch (token.type) {
+      case "bullet_list_open":
+      case "ordered_list_open":
+        lists.push(
+          token.type === "ordered_list_open" ? startNumber(token) : void 0
+        );
+        return '<span class="mdmark-value-list" role="list">';
+      case "bullet_list_close":
+      case "ordered_list_close":
+        lists.pop();
+        return "</span>";
+      case "list_item_open":
+        return renderItem();
+      default:
+        return void 0;
+    }
+  };
+};
+var renderBlocks = ({
+  tokens,
+  options
+}) => {
+  const renderList = createListRenderer();
+  const renderBlock2 = (token) => {
+    if (token.type === "inline") {
+      return renderInline2({ tokens: token.children ?? [], options });
+    }
+    if (token.type === "fence") {
+      return renderCode({ token, interactive: options.interactive });
+    }
+    return token.hidden ? "" : renderList(token) ?? BLOCK_TAGS[token.type] ?? "";
+  };
+  return tokens.map(renderBlock2).join("");
+};
+var renderMarkdownValue = ({
+  markdown,
+  breaks = false,
+  interactive = true,
+  resolveHref = (href) => href
+}) => {
+  if (markdown.trim() === "") {
+    return "";
+  }
+  const html = renderBlocks({
+    tokens: valueParser().parse(markdown, {}),
+    options: { breaks, interactive, resolveHref }
+  });
+  return `<span class="mdmark-value">${html}</span>`;
+};
+
+// src/knowledge/paths.ts
+var normalizePath = (path) => {
+  return path.split("/").filter((segment) => segment !== "" && segment !== ".").join("/");
+};
+var fileTitle = (path) => {
+  const name = normalizePath(path).split("/").at(-1) ?? "";
+  const dot = name.lastIndexOf(".");
+  return dot > 0 ? name.slice(0, dot) : name;
+};
+
 // src/knowledge/aliases.ts
 var ALIAS_TYPES = [
   "term",
@@ -20311,7 +20851,7 @@ var isDetail = (value) => {
   return isRecord(value) && isFilled(value["title"]) && isFilled(value["href"]);
 };
 var SCHEME = /^[a-z][a-z0-9+.-]*:/i;
-var normalizePath = (path) => {
+var normalizePath2 = (path) => {
   const parts = [];
   for (const part of path.split("/")) {
     if (part === "" || part === ".") {
@@ -20341,7 +20881,7 @@ var readAliasDetails = ({
     const path = hash === -1 ? href : href.slice(0, hash);
     const anchor = hash === -1 ? "" : href.slice(hash);
     const joined = folder === "" ? path : `${folder}/${path}`;
-    return { title, href: `${normalizePath(joined)}${anchor}` };
+    return { title, href: `${normalizePath2(joined)}${anchor}` };
   });
   return details.length > 0 ? details : void 0;
 };
@@ -20631,6 +21171,11 @@ var addAvoided = ({
   }
 };
 var glossaryId = (entry) => `glossary:${entry.docId}:${entry.term}`;
+var glossaryMeaning = (entry) => ({
+  meaning: entry.meaning,
+  ...entry.meaningMarkdown === void 0 ? {} : { meaningMarkdown: entry.meaningMarkdown },
+  source: { kind: "glossary", docId: entry.docId }
+});
 var docOrder = (index) => {
   return (id) => {
     const position = index?.docs.findIndex((doc) => doc.id === id) ?? -1;
@@ -20648,7 +21193,8 @@ var addAllTerms = ({
       words: [term.term, ...term.aliases ?? []],
       value: {
         id: term.id,
-        meaning: term.meaning
+        meaning: term.meaning,
+        source: { kind: "index" }
       }
     });
   }
@@ -20660,6 +21206,7 @@ var addAllTerms = ({
         value: {
           id: `alias:${alias.id}`,
           meaning: alias.description ?? "",
+          source: { kind: "alias" },
           alias
         }
       });
@@ -20671,7 +21218,7 @@ var addAllTerms = ({
       words: [entry.term, ...entry.aliases],
       value: {
         id: glossaryId(entry),
-        meaning: entry.meaning
+        ...glossaryMeaning(entry)
       }
     });
   }
@@ -20688,6 +21235,7 @@ var addAliasAvoided = ({
         value: {
           id: `alias:${alias.id}`,
           term: alias.replacement ?? "",
+          source: { kind: "alias" },
           alias
         }
       });
@@ -20699,6 +21247,7 @@ var addAliasAvoided = ({
           id: `alias:${alias.id}`,
           term: alias.name,
           meaning: alias.description ?? "",
+          source: { kind: "alias" },
           alias
         }
       });
@@ -20717,7 +21266,8 @@ var addAllAvoided = ({
       value: {
         id: term.id,
         term: term.term,
-        meaning: term.meaning
+        meaning: term.meaning,
+        source: { kind: "index" }
       }
     });
   }
@@ -20730,7 +21280,7 @@ var addAllAvoided = ({
       value: {
         id: glossaryId(entry),
         term: entry.term,
-        meaning: entry.meaning
+        ...glossaryMeaning(entry)
       }
     });
   }
@@ -22399,7 +22949,7 @@ var splitKeys = (text2) => {
 var CODE_SPAN = /(`+)([\s\S]*?[^`])\1(?!`)/g;
 var TEXT_MARK = /\[([^\]]*)\]\{color=([^}]*)\}|==(?!\s)([^=]*[^=\s])==(?:\{color=([^}]*)\})?/g;
 var HIGHLIGHT_COLOR = "yellow";
-var append = ({
+var append2 = ({
   segments,
   segment
 }) => {
@@ -22438,7 +22988,7 @@ var textSegments = ({
 }) => {
   let from = 0;
   for (const match of text2.matchAll(TEXT_MARK)) {
-    append({
+    append2({
       segments,
       segment: {
         kind: "text",
@@ -22449,12 +22999,12 @@ var textSegments = ({
     const start = offset + match.index;
     const [, colored, colorName, highlighted, highlightName] = match;
     if (colored !== void 0) {
-      append({
+      append2({
         segments,
         segment: colorName !== void 0 && isColorName(colorName) ? { kind: "color", text: colored, color: colorName, start } : { kind: "text", text: colored, start }
       });
     } else {
-      append({
+      append2({
         segments,
         segment: {
           kind: "highlight",
@@ -22466,7 +23016,7 @@ var textSegments = ({
     }
     from = match.index + match[0].length;
   }
-  append({
+  append2({
     segments,
     segment: {
       kind: "text",
@@ -22484,7 +23034,7 @@ var splitInlineMarks = (line) => {
       text: line.slice(from, match.index),
       offset: from
     });
-    append({
+    append2({
       segments,
       segment: codeSegment({
         raw: match[0],
@@ -22832,353 +23382,6 @@ var jsonFences = (tokens) => {
 };
 var isRetiredDiagram = (name) => {
   return oneOf(RETIRED_DIAGRAM_DIRECTIVES)(name);
-};
-
-// src/knowledge/paths.ts
-var normalizePath2 = (path) => {
-  return path.split("/").filter((segment) => segment !== "" && segment !== ".").join("/");
-};
-var fileTitle = (path) => {
-  const name = normalizePath2(path).split("/").at(-1) ?? "";
-  const dot = name.lastIndexOf(".");
-  return dot > 0 ? name.slice(0, dot) : name;
-};
-
-// src/render/sanitize.ts
-var import_sanitize_html = __toESM(require_sanitize_html(), 1);
-var KEEP_CLASS_ATTRIBUTE = "data-mdmark-keep-class";
-var SYNTAX_CLASS_PATTERN = /^(?:mdmark-|markdown-alert|has-tip$|has-link$|has-children$|is-virtual$|is-after-ref$)/;
-var DIAGRAM_ONLY_TAGS = /* @__PURE__ */ new Set([
-  "svg",
-  "defs",
-  "marker",
-  "pattern",
-  "g",
-  "path",
-  "rect",
-  "circle",
-  "ellipse",
-  "line",
-  "polyline",
-  "polygon",
-  "text",
-  "button",
-  "output",
-  "label"
-]);
-var DROP_ATTRIBUTE = "data-mdmark-drop";
-var MEDIA_TAGS = /* @__PURE__ */ new Set(["video", "audio"]);
-var SOURCE_LINE_ATTRIBUTE = "data-source-line";
-var DATA_IMAGE_PATTERN = /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=]*(?:#only-(?:light|dark))?$/;
-var DATA_IMAGE_ATTRIBUTES = {
-  img: "src",
-  video: "poster"
-};
-var isForbiddenDataUrl = (url) => url?.startsWith("data:") === true && !DATA_IMAGE_PATTERN.test(url);
-var dropDataUrls = ({
-  tagName,
-  attribs
-}) => {
-  const imageAttribute = Object.hasOwn(DATA_IMAGE_ATTRIBUTES, tagName) ? DATA_IMAGE_ATTRIBUTES[tagName] : void 0;
-  if (imageAttribute !== void 0 && isForbiddenDataUrl(attribs[imageAttribute])) {
-    Reflect.deleteProperty(attribs, imageAttribute);
-  }
-  if (MEDIA_TAGS.has(tagName) && attribs["src"]?.startsWith("data:")) {
-    delete attribs["src"];
-  }
-};
-var isPreOrTable = ({ tagName }) => tagName === "pre" || tagName === "table";
-var ATTRIBUTE_KEEPERS = {
-  // 外部ライブラリのマーカーの場所の `status` だけを残す
-  role: ({ tagName, value }) => tagName === "div" && value === "status",
-  "aria-label": isPreOrTable,
-  tabindex: isPreOrTable,
-  [SOURCE_LINE_ATTRIBUTE]: () => true
-};
-var DIAGRAM_ATTRIBUTES = [
-  "tabindex",
-  "style",
-  "for",
-  "type",
-  "min",
-  "max",
-  "step",
-  "value",
-  "disabled",
-  "datetime",
-  "d",
-  "viewbox",
-  "width",
-  "height",
-  "x",
-  "y",
-  "x1",
-  "y1",
-  "x2",
-  "y2",
-  "cx",
-  "cy",
-  "r",
-  "rx",
-  "ry",
-  "points",
-  "fill",
-  "stroke",
-  "stroke-width",
-  "stroke-dasharray",
-  "stroke-linecap",
-  "stroke-linejoin",
-  "marker-end",
-  "markerwidth",
-  "markerheight",
-  "markerunits",
-  "patternunits",
-  "refx",
-  "refy",
-  "orient",
-  "transform",
-  "text-anchor"
-];
-var DIAGRAM_ATTRIBUTE_SET = new Set(DIAGRAM_ATTRIBUTES);
-var SANITIZE_OPTIONS = {
-  allowedTags: [
-    ...import_sanitize_html.default.defaults.allowedTags,
-    "img",
-    "del",
-    "details",
-    "summary",
-    "input",
-    "nav",
-    "figure",
-    "figcaption",
-    "style",
-    "template",
-    ...MEDIA_TAGS,
-    ...DIAGRAM_ONLY_TAGS
-  ],
-  allowedAttributes: {
-    "*": [
-      "id",
-      "role",
-      "aria-*",
-      "data-*",
-      "hidden",
-      "colspan",
-      "rowspan",
-      "scope",
-      ...DIAGRAM_ATTRIBUTES
-    ],
-    a: ["href", "title"],
-    img: ["src", "alt", "title"],
-    // ER 図の列のマーカーの名前（文書に記載した `abbr` の `title` は `dropSyntaxAttributes` が落とす）
-    abbr: ["title"],
-    details: ["open"],
-    input: ["type", "disabled", "checked"],
-    pre: ["tabindex"],
-    table: ["tabindex"],
-    span: ["tabindex"],
-    video: [
-      "src",
-      "controls",
-      "autoplay",
-      "muted",
-      "loop",
-      "playsinline",
-      "preload",
-      "poster"
-    ],
-    audio: ["src", "controls", "autoplay", "muted", "loop", "preload"]
-  },
-  // 図の部品の要素以外から取り除く要素は、マーカーを付けた要素を中身ごと削除する
-  exclusiveFilter: (frame) => frame.attribs[DROP_ATTRIBUTE] !== void 0,
-  // 記法の class は、mdmark が出した要素だけが持つ（生の HTML のものは `transformTags` が先に落とす）
-  allowedClasses: {
-    "*": [
-      "mdmark-*",
-      "markdown-alert*",
-      "has-tip",
-      "has-link",
-      "has-children",
-      "is-virtual",
-      "is-after-ref"
-    ],
-    code: ["language-*"],
-    li: ["task-list-item"]
-  },
-  allowedSchemes: ["http", "https", "mailto"],
-  // 画像の `src` と動画の `poster` は `data:` URL も許す（残す構造は `transformTags` が絞る）
-  allowedSchemesByTag: {
-    img: ["http", "https", "data"],
-    video: ["http", "https", "data"],
-    audio: ["http", "https", "data"]
-  },
-  // postcss を呼ばない。`style` 属性は許可せず、列の配置だけを class に移す
-  parseStyleAttributes: false,
-  // 範囲の `style` は mdmark が根の要素の中に限って出したものだけを残す（文書に記載したものは `transformTags` が落とす）
-  allowVulnerableTags: true,
-  // 値の無い `hidden`（CSV の表の元の CSV）を残す。文書に記載した `hidden` は `dropSyntaxAttributes` が先に落とす
-  nonBooleanAttributes: import_sanitize_html.default.defaults.nonBooleanAttributes.filter(
-    (name) => name !== "hidden"
-  )
-};
-var EMBED_STYLES = (() => {
-  const length = String.raw`-?(?:\d+|\d*\.\d+)(?:px|rem|em|%|ch|pt|fr)?`;
-  const unsigned = String.raw`(?:\d+|\d*\.\d+)(?:px|rem|em|%|ch|pt|fr)?`;
-  const keyword = "[a-z]+(?:-[a-z]+)*";
-  const color = String.raw`#[0-9a-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\(\s*[0-9.%\s,/-]+\)|var\(--mdmark-[a-z0-9-]+\)`;
-  const fn = String.raw`(?:repeat|minmax)\([a-z0-9\s,.%-]*\)`;
-  const words = (tokens) => new RegExp(`^(?:${tokens})(?:\\s+(?:${tokens}))*$`, "i");
-  return [
-    {
-      name: /^display$/,
-      value: /^(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|none)$/i
-    },
-    {
-      name: /^(?:flex(?:-(?:direction|wrap|grow|shrink|basis))?|align-items|justify-content|align-self)$/,
-      value: words(`${keyword}|${length}`)
-    },
-    {
-      name: /^(?:grid-template-columns|grid-template-rows|grid-column|grid-row|gap|row-gap|column-gap)$/,
-      value: words(`${keyword}|${length}|${fn}`)
-    },
-    {
-      name: /^(?:margin|padding)(?:-[a-z-]+)?$/,
-      value: words(`${unsigned}|auto`)
-    },
-    {
-      name: /^border(?:-(?!image)[a-z-]+)?$/,
-      value: words(`${length}|${color}`)
-    },
-    {
-      name: /^(?:width|max-width|min-width|height)$/,
-      value: words(`${length}|${keyword}`)
-    },
-    { name: /^(?:color|background-color)$/, value: words(color) },
-    {
-      name: /^(?:font-size|font-weight|text-align)$/,
-      value: words(`${length}|${keyword}`)
-    }
-  ];
-})();
-var EMBED_STYLE_FORBIDDEN = /\/\*|["'\\]|url\(|expression\(|\d\s*(?:dvw|dvh|svw|svh|lvw|lvh|vmin|vmax|vw|vh)\b/i;
-var filterEmbeddedStyle = (style) => {
-  const kept = [];
-  for (const declaration of style.split(";")) {
-    const colon = declaration.indexOf(":");
-    if (colon < 0) {
-      continue;
-    }
-    const name = declaration.slice(0, colon).trim().toLowerCase();
-    const value = declaration.slice(colon + 1).trim().replace(/\s+/g, " ");
-    if (value !== "" && !EMBED_STYLE_FORBIDDEN.test(value) && EMBED_STYLES.some(
-      (entry) => entry.name.test(name) && entry.value.test(value)
-    )) {
-      kept.push(`${name}:${value}`);
-    }
-  }
-  return kept.join(";");
-};
-var EMBED_PART_TAG = "mdmark-part";
-var EMBED_PART_ATTRIBUTE = "data-part";
-var TEXT_FILTER_SKIP_TAGS = /* @__PURE__ */ new Set([
-  "a",
-  "code",
-  "pre",
-  "button",
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "h5",
-  "h6"
-]);
-var EMBEDDED_NON_TEXT_TAGS = [
-  "script",
-  "style",
-  "textarea",
-  "option",
-  "xmp"
-];
-var EMBEDDED_OPTIONS = {
-  ...SANITIZE_OPTIONS,
-  allowedTags: [...SANITIZE_OPTIONS.allowedTags, "button", EMBED_PART_TAG],
-  allowedAttributes: {
-    "*": ["data-hint", "style", "colspan", DROP_ATTRIBUTE],
-    a: ["href", "title"],
-    img: ["src", "alt", "title"],
-    details: ["open"],
-    input: ["type", "disabled", "checked"],
-    button: ["type"],
-    [EMBED_PART_TAG]: [EMBED_PART_ATTRIBUTE]
-  },
-  allowedClasses: {},
-  nonTextTags: EMBEDDED_NON_TEXT_TAGS
-};
-var sanitizeEmbedded = ({
-  html,
-  onText,
-  keepClasses = false
-}) => {
-  return (0, import_sanitize_html.default)(html, {
-    ...EMBEDDED_OPTIONS,
-    ...keepClasses ? {
-      allowedAttributes: {
-        ...EMBEDDED_OPTIONS.allowedAttributes,
-        "*": [
-          ...EMBEDDED_OPTIONS.allowedAttributes["*"],
-          "class",
-          KEEP_CLASS_ATTRIBUTE
-        ]
-      },
-      allowedClasses: void 0
-    } : {},
-    textFilter: (...[text2, tagName]) => TEXT_FILTER_SKIP_TAGS.has(tagName) ? text2 : onText(text2),
-    transformTags: {
-      "*": (...[tagName, attribs]) => {
-        if (tagName === "input") {
-          return { tagName, attribs: embeddedCheckbox(attribs) };
-        }
-        const next = { ...attribs };
-        const style = filterEmbeddedStyle(attribs["style"] ?? "");
-        if (style === "") {
-          delete next["style"];
-        } else {
-          next["style"] = style;
-        }
-        if (tagName === "button") {
-          next["type"] = "button";
-        }
-        Reflect.deleteProperty(next, KEEP_CLASS_ATTRIBUTE);
-        if (keepClasses) {
-          keepAuthorClasses(next);
-        }
-        dropDataUrls({ tagName, attribs: next });
-        if (DIAGRAM_ONLY_TAGS.has(tagName) && tagName !== "button") {
-          next[DROP_ATTRIBUTE] = "1";
-        }
-        return { tagName, attribs: next };
-      }
-    }
-  });
-};
-var embeddedCheckbox = (attribs) => {
-  const checkbox = { type: "checkbox", disabled: "" };
-  if (attribs["checked"] !== void 0) {
-    checkbox["checked"] = "";
-  }
-  return checkbox;
-};
-var keepAuthorClasses = (next) => {
-  if (next["class"] === void 0) {
-    return;
-  }
-  const classes = next["class"].split(/\s+/).filter((name) => name !== "" && !SYNTAX_CLASS_PATTERN.test(name));
-  if (classes.length > 0) {
-    next["class"] = classes.join(" ");
-    next[KEEP_CLASS_ATTRIBUTE] = "";
-  } else {
-    delete next["class"];
-  }
 };
 
 // src/embedded-html/embedded-html.syntax.ts
@@ -23570,6 +23773,77 @@ var splitFrontmatter = (markdown) => {
   return { body, content, endLine };
 };
 
+// src/knowledge/meaning-markdown.ts
+var BREAK_PATTERN = /^<br\s*\/?>$/i;
+var HARD_BREAK = "\\\n";
+var isAutomaticLink = (token) => token.markup === "linkify";
+var isBreak = (token) => token.type === "html_inline" && BREAK_PATTERN.test(token.content);
+var isKept = (token) => token.type === "strong_open" || token.type === "em_open" || token.type === "code_inline" || token.type === "link_open" && !isAutomaticLink(token) || isBreak(token);
+var escapeSymbols = (text2) => text2.replace(/[\\`*[\]<]/g, "\\$&").replace(/(?<![A-Za-z0-9])_|_(?![A-Za-z0-9])/g, "\\_");
+var codeOf = (content) => {
+  const longest = Math.max(
+    0,
+    ...[...content.matchAll(/`+/g)].map(([run]) => run.length)
+  );
+  const fence2 = "`".repeat(longest + 1);
+  const pad = /^[` ]|[` ]$/.test(content) ? " " : "";
+  return `${fence2}${pad}${content}${pad}${fence2}`;
+};
+var linkEnd = (open) => {
+  const title = open?.attrGet("title");
+  const titleText = title ? ` "${String(title).replace(/["\\]/g, "\\$&")}"` : "";
+  return `](<${String(open?.attrGet("href") ?? "")}>${titleText})`;
+};
+var EMPHASIS_MARKS = {
+  strong_open: "**",
+  strong_close: "**",
+  em_open: "*",
+  em_close: "*"
+};
+var linkMarkdown = ({
+  token,
+  open
+}) => {
+  if (token.type === "link_open") {
+    return isAutomaticLink(token) ? "" : "[";
+  }
+  return open === void 0 || isAutomaticLink(open) ? "" : linkEnd(open);
+};
+var markdownOf = (tokens) => {
+  let markdown = "";
+  let link2;
+  for (const token of tokens) {
+    if (isBreak(token)) {
+      markdown += HARD_BREAK;
+    } else if (token.type === "text") {
+      markdown += escapeSymbols(
+        /\n(?:\*|\[)*$/.test(markdown) ? token.content.trimStart() : token.content
+      );
+    } else if (token.type === "code_inline") {
+      markdown += codeOf(token.content);
+    } else if (token.type === "link_open" || token.type === "link_close") {
+      markdown += linkMarkdown({ token, open: link2 });
+      link2 = token.type === "link_open" ? token : void 0;
+    } else {
+      markdown += EMPHASIS_MARKS[token.type] ?? "";
+    }
+  }
+  return markdown;
+};
+var plainBlocks = (markdown) => markdown.replace(/^(?:\s*\\\n)+/, "").replace(/(?:\\\n\s*)+$/, "").trim().replace(/^([-+]) /gm, "\\$1 ").replace(/^(\d+)([.)]) /gm, "$1\\$2 ").replace(/^>/gm, "\\>");
+var solidText = (html) => html.replace(/<[^>]*>/g, "").replace(/\s+/g, "");
+var meaningMarkdownOf = ({
+  inline: inline2,
+  meaning
+}) => {
+  const tokens = inline2.children ?? [];
+  if (!tokens.some(isKept)) {
+    return void 0;
+  }
+  const markdown = plainBlocks(markdownOf(tokens));
+  return solidText(renderMarkdownValue({ markdown })) === solidText(escapeHtml2(meaning)) ? markdown : void 0;
+};
+
 // src/knowledge/glossary.syntax.ts
 var ALIAS_SEPARATOR = /[、,]/;
 var splitCell = (cell) => {
@@ -23612,7 +23886,7 @@ var readCell = ({
   if (token.type === "th_open") {
     reader.table?.columns.push(text2);
   } else {
-    reader.row?.cells.push(text2);
+    reader.row?.cells.push({ text: text2, inline: inline2 });
   }
 };
 var readTables = (tokens) => {
@@ -23672,24 +23946,28 @@ var tableRows = ({
   positions,
   docId
 }) => {
-  const cellOf2 = ({
+  const cellAt = ({
     cells,
     argName
-  }) => cells[positions[argName] ?? -1] ?? "";
+  }) => cells[positions[argName] ?? -1];
   return table2.rows.flatMap((row) => {
-    const term = cellOf2({ cells: row.cells, argName: "term" });
-    const meaning = cellOf2({ cells: row.cells, argName: "meaning" });
+    const textAt = (argName) => cellAt({ cells: row.cells, argName })?.text ?? "";
+    const term = textAt("term");
+    const meaning = textAt("meaning");
     if (term === "" || meaning === "") {
       return [];
     }
+    const inline2 = cellAt({ cells: row.cells, argName: "meaning" })?.inline;
+    const meaningMarkdown = inline2 === void 0 ? void 0 : meaningMarkdownOf({ inline: inline2, meaning });
     return [
       {
         entry: {
           term,
-          aliases: splitCell(cellOf2({ cells: row.cells, argName: "aliases" })),
+          aliases: splitCell(textAt("aliases")),
           meaning,
+          ...meaningMarkdown === void 0 ? {} : { meaningMarkdown },
           docId,
-          avoid: splitCell(cellOf2({ cells: row.cells, argName: "avoid" }))
+          avoid: splitCell(textAt("avoid"))
         },
         line: row.line
       }
@@ -23996,18 +24274,18 @@ var supplementIndexDocs = ({
 }) => {
   const bodies = new Map(
     Object.entries(documents).map(([path, body]) => [
-      normalizePath2(path),
+      normalizePath(path),
       body
     ])
   );
   const metadata = new Map(
     Object.entries(frontmatter ?? {}).map(([path, value]) => [
-      normalizePath2(path),
+      normalizePath(path),
       readFrontmatterMetadata(value)
     ])
   );
   const docs = index.docs.map((doc) => {
-    const path = normalizePath2(doc.path);
+    const path = normalizePath(doc.path);
     const found = metadata.get(path) ?? {};
     const filled = { ...doc };
     for (const key of FRONTMATTER_KEYS) {
@@ -24021,7 +24299,7 @@ var supplementIndexDocs = ({
     });
     return filled;
   });
-  const indexedPaths = new Set(docs.map((doc) => normalizePath2(doc.path)));
+  const indexedPaths = new Set(docs.map((doc) => normalizePath(doc.path)));
   const ids = new Set(docs.map((doc) => doc.id));
   const added = /* @__PURE__ */ new Set();
   for (const path of bodies.keys()) {
@@ -24034,17 +24312,17 @@ var supplementIndexDocs = ({
   }
   return { docs, added, metadata };
 };
-var parser;
+var parser2;
 var parseDocument3 = ({
   defaults,
   docId,
   body
 }) => {
-  if (!parser) {
-    parser = new MarkdownItCallable({ html: true });
-    parser.core.ruler.push("mdmark_take_marks", takeMarks);
-    parser.core.ruler.push("mdmark_resolve_features", resolveDocumentFeatures);
-    parser.core.ruler.push("mdmark_glossary", glossaryRule);
+  if (!parser2) {
+    parser2 = new MarkdownItCallable({ html: true });
+    parser2.core.ruler.push("mdmark_take_marks", takeMarks);
+    parser2.core.ruler.push("mdmark_resolve_features", resolveDocumentFeatures);
+    parser2.core.ruler.push("mdmark_glossary", glossaryRule);
   }
   const env = {
     libraries: {},
@@ -24058,7 +24336,7 @@ var parseDocument3 = ({
     ownGlossary: [],
     glossaryLines: []
   };
-  const tokens = parser.parse(splitFrontmatter(body).body, env);
+  const tokens = parser2.parse(splitFrontmatter(body).body, env);
   const glossary = env.ownGlossary.map((...[entry, position]) => ({
     entry,
     line: env.glossaryLines?.[position] ?? 0
@@ -24691,12 +24969,12 @@ var collectMatches = ({
   const defaults = resolveConfig({ config: config2 }).features;
   const bodies = new Map(
     Object.entries(documents).map(([path, body]) => [
-      normalizePath2(path),
+      normalizePath(path),
       body
     ])
   );
   const scanned = index.docs.flatMap((doc) => {
-    const body = bodies.get(normalizePath2(doc.path));
+    const body = bodies.get(normalizePath(doc.path));
     return body === void 0 ? [] : [
       {
         doc,
@@ -25459,7 +25737,7 @@ var renderTable = ({
     ...lines
   );
 };
-var renderCode = ({
+var renderCode2 = ({
   block: block2,
   context
 }) => {
@@ -25595,7 +25873,7 @@ var renderCallout = ({
     context
   });
 };
-var renderBlocks = (context) => (blocks) => h(
+var renderBlocks2 = (context) => (blocks) => h(
   context.elements.Box,
   { flexDirection: "column" },
   ...blocks.map((inner) => renderBlock({ block: inner, context }))
@@ -25633,7 +25911,7 @@ var renderBlock = ({
     case "callout":
       return renderCallout({ block: block2, context });
     case "code":
-      return renderCode({ block: block2, context });
+      return renderCode2({ block: block2, context });
     case "fold": {
       const fold = block2.fold;
       if (fold === void 0) {
@@ -25651,11 +25929,11 @@ var renderBlock = ({
       });
     }
     case "steps":
-      return renderSteps({ block: block2, context, renderBody: renderBlocks(context) });
+      return renderSteps({ block: block2, context, renderBody: renderBlocks2(context) });
     case "tree":
       return renderTree2({ block: block2, context });
     case "stack":
-      return renderStack({ block: block2, context, renderBody: renderBlocks(context) });
+      return renderStack({ block: block2, context, renderBody: renderBlocks2(context) });
     case "markdown":
       return renderMarkdown({ block: block2, context });
     default: {

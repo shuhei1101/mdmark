@@ -82,14 +82,14 @@ export type DiagramPart = DiagramBody & {
     /** 用語の下線を付けたノードの文字があるか */
     terms: boolean;
 };
-/** 用語から意味を参照する関数。意味が無い用語は `undefined` */
+/** 用語から描いた意味の HTML を参照する関数。意味が無い用語は `undefined` */
 export type TermLookup = (word: string) => string | undefined;
 /** ツールチップの引数 */
 export type DiagramTip = {
     /** ツールチップの `id` */
     id: string;
-    /** 線の詳細か、文だけか（ノード・グループの説明・埋め込んだ HTML の `data-hint`）か、グラフの項目か */
-    kind: "wire" | "hint" | "item";
+    /** 線の詳細か、文だけか（ノード・グループの説明・埋め込んだ HTML の `data-hint`）か、グラフの項目か、用語か */
+    kind: "wire" | "hint" | "item" | "term";
     /** 持ち主の名前。ツールチップのタイトルに出す */
     label: string;
     /** グラフの項目の値の文（`item` のとき） */
@@ -100,6 +100,8 @@ export type DiagramTip = {
     unlabeled?: boolean | undefined;
     /** ノード・グループの説明か `data-hint` の文 */
     hint?: string | undefined;
+    /** 用語の描いた意味の HTML（`term` のとき）。エスケープしない */
+    meaning?: string | undefined;
     /** 持ち主を参照する名前（線の `id`・`node:{ノードの id}`・`term:{単語}`）。省くとタイトル */
     owner?: string;
     /** 開いているか */

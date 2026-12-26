@@ -15503,6 +15503,30 @@ var mdmark_config_schema_default = {
           description: "`mdmark check` \u304C\u3001\u62E1\u5F35\u5B50\u304C `.md` \u3067 `.mark.md` \u3067\u306A\u3044\u6587\u66F8\u304C mdmark \u306E\u8A18\u6CD5\u3092\u542B\u3080\u3068\u304D\u3001\u62E1\u5F35\u5B50\u3092 `.mark.md` \u306B\u5909\u3048\u308B\u3088\u3046\u63D0\u6848\u3059\u308B\u304B\u3002\u65E2\u5B58\u306E\u6587\u66F8\u306E\u62E1\u5F35\u5B50\u3092\u79FB\u3059\u307E\u3067 `false` \u306B\u3057\u3066\u6B62\u3081\u3089\u308C\u308B\u3002",
           type: "boolean",
           default: true
+        },
+        map: {
+          title: "map \u306E\u7BC4\u56F2\u306E\u70B9\u691C",
+          description: "`map` \u306E\u7BC4\u56F2\u306E\u70B9\u691C\u306E\u8A2D\u5B9A\u3002",
+          type: "object",
+          properties: {
+            idLinks: {
+              title: "\u30CE\u30FC\u30C9\u306E id: \u306E\u30EA\u30F3\u30AF\u5148\u306E\u70B9\u691C",
+              description: "`id:` \u3067\u59CB\u307E\u308B\u30CE\u30FC\u30C9\u306E\u30EA\u30F3\u30AF\u5148\u306E\u70B9\u691C\u306E\u8A2D\u5B9A\u3002",
+              type: "object",
+              properties: {
+                mode: {
+                  title: "id: \u306E\u30EA\u30F3\u30AF\u5148\u306E\u6271\u3044",
+                  description: "`skip` \u306F\u70B9\u691C\u3057\u306A\u3044\u3002`warn` \u306F\u3001`resolveIdLink` \u3092\u6307\u5B9A\u305B\u305A\u306B\u63CF\u3044\u305F\u5834\u5408\u3068\u540C\u3058\u8B66\u544A\u3092 `map_invalid_value` \u306E\u305A\u308C\u306B\u3059\u308B\u3002",
+                  type: "string",
+                  enum: [
+                    "skip",
+                    "warn"
+                  ],
+                  default: "skip"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -16831,6 +16855,33 @@ var isValidMermaid = ({
   }
   return true;
 };
+var findCheckMapProblem = (map) => {
+  const usage = "`idLinks.mode` \u306B `skip` \u304B `warn` \u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
+  if (map === void 0) {
+    return void 0;
+  }
+  if (!isRecord(map)) {
+    return {
+      where: "check.map",
+      message: `\`check.map\` \u306F\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3001${usage}`
+    };
+  }
+  const idLinks = map["idLinks"];
+  if (idLinks === void 0) {
+    return void 0;
+  }
+  if (!isRecord(idLinks)) {
+    return {
+      where: "check.map.idLinks",
+      message: "`check.map.idLinks` \u306F\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3001`mode` \u306B `skip` \u304B `warn` \u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    };
+  }
+  const mode = idLinks["mode"];
+  return mode === void 0 || mode === "skip" || mode === "warn" ? void 0 : {
+    where: "check.map.idLinks.mode",
+    message: "`check.map.idLinks.mode` \u306F `skip` \u304B `warn` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+  };
+};
 var validateCheck = ({
   value,
   file,
@@ -16856,6 +16907,13 @@ var validateCheck = ({
     );
     const rest = { ...value };
     delete rest["suggestMarkExtension"];
+    return validateCheck({ value: rest, file, issues });
+  }
+  const mapProblem = findCheckMapProblem(value["map"]);
+  if (mapProblem) {
+    issues.push(schemaIssue({ file, ...mapProblem }));
+    const rest = { ...value };
+    delete rest["map"];
     return validateCheck({ value: rest, file, issues });
   }
   if (value["ignore"] === void 0) {
@@ -41817,7 +41875,7 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.17.2+develop.b712407"),
+    version: localVersionOf("v0.17.2+develop.877e620"),
     run: runExternal,
     stdout: (line) => {
       console.log(line);

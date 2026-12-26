@@ -1,5 +1,6 @@
 import type { Token } from "markdown-it";
 import { type MdmarkAlias } from "./aliases.ts";
+import type { DescriptionSource } from "./description.ts";
 import type { MdmarkIndex, MdmarkIndexDoc } from "./index-shape.ts";
 import type { MdmarkGlossaryEntry, MdmarkReferences } from "./references.ts";
 /** 照合・点検・検索の前に、単語に NFKC・英字の小文字化・前後の空白の除去をかける */
@@ -12,6 +13,10 @@ export type Dictionary = {
     terms: Map<string, {
         id: string;
         meaning: string;
+        /** 用語集の表の用語の、記法を保った意味 */
+        meaningMarkdown?: string | undefined;
+        /** 意味の出所 */
+        source: DescriptionSource;
         alias?: MdmarkAlias;
     }>;
     /** 正規化した単語から、その単語を `aliases` に持つ文書（索引の `docs` の順） */
@@ -21,6 +26,10 @@ export type Dictionary = {
         id: string;
         term: string;
         meaning?: string;
+        /** 用語集の表の用語の、記法を保った意味 */
+        meaningMarkdown?: string | undefined;
+        /** 代わりの用語の意味の出所 */
+        source: DescriptionSource;
         alias?: MdmarkAlias;
     }>;
     /** 正規化した単語から、索引・用語集の表・文書の `aliases` に記載した表記。`words` と `avoided` の単語を持ち、同じ正規化の単語は `terms`・`avoided` と同じ優先の順で先の表記 */

@@ -1,3 +1,4 @@
+import { type DrawCommentBody } from "./comment.part.ts";
 import type { MdmarkComment, MdmarkCommentStore } from "./spec.ts";
 /** `attachCommentActions` の戻り値 */
 export type CommentActions = {
@@ -11,9 +12,13 @@ export type CommentActions = {
     sync: (comments: MdmarkComment[]) => void;
 };
 /** 開いた吹き出しのコメントごとの「編集」「削除」に、入力欄・削除の確認と `store.update`・`store.remove` の呼び出しを付け、開いている入力欄か削除の確認を扱う関数を返却する */
-export declare const attachCommentActions: ({ bubble, store, docId, isActive, onUpdated, onRemoved, confirmDiscard, onEmpty, closeOnEvent, }: {
+export declare const attachCommentActions: ({ bubble, comments, drawBody, store, docId, isActive, onUpdated, onRemoved, confirmDiscard, onEmpty, closeOnEvent, }: {
     /** `renderCommentBubble` で開いた吹き出し */
     bubble: HTMLElement;
+    /** 吹き出しに出したコメント */
+    comments: MdmarkComment[];
+    /** 本文を描く関数 */
+    drawBody: DrawCommentBody;
     /** 読み込みと保存の関数 */
     store: MdmarkCommentStore;
     /** 対象の ID */

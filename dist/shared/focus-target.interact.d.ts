@@ -14,6 +14,8 @@ export type FocusContent = {
 export declare const focusedElementIn: (root: Element) => FocusableElement | undefined;
 /** どの要素もフォーカスを持たないか（フォーカスを持つ要素をページから取り除いた後を含む） */
 export declare const isFocusLost: () => boolean;
+/** 範囲の中の、Tab キーで移れる要素を文書の順に返却する */
+export declare const contentsOf: (area: HTMLElement) => HTMLElement[];
 /** 範囲の中のフォーカスできる要素の並びと、フォーカスを持つ要素の位置を記録する */
 export declare const captureContent: ({ area, element, }: {
     area: HTMLElement;

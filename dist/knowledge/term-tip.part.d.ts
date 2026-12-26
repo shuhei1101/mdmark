@@ -27,8 +27,13 @@ export type TermTipDoc = {
     /** 索引の `description` */
     description?: string;
 };
+/** 意味か説明の文字から HTML を返却する関数。`slot` は値の場所（`doc` は関連文書の `description`、ほかは `meaning`） */
+export type DrawTipValue = (options: {
+    value: string;
+    slot: "meaning" | "doc";
+}) => string;
 /** 本文の単語に破線の下線を付け、直後に「用語」の意味と「関連文書」のツールチップを配置する HTML を返却する。意味も関連文書も無ければ単語をそのまま返却する。`replacement` を指定すると、単語に波線のマーカーを引き、「代わりの用語」だけのツールチップを配置する（`meaning`・`docs` は使用しない） */
-export declare const renderTermTip: ({ text, id, meaning, docs, replacement, alias, copy, below, }: {
+export declare const renderTermTip: ({ text, id, meaning, docs, replacement, alias, copy, below, drawValue, }: {
     /** 下線を付ける本文の単語 */
     text: string;
     /** ツールチップの要素の `id` */
@@ -48,4 +53,6 @@ export declare const renderTermTip: ({ text, id, meaning, docs, replacement, ali
     copy?: TermTipCopyState | undefined;
     /** 単語の下に開いた外観にするか。ストーリーが下に開いた状態を出すために使用し、`render` は指定しない */
     below?: boolean;
+    /** 意味と説明を描く関数。省くと Markdown の値として描く */
+    drawValue?: DrawTipValue | undefined;
 }) => string;

@@ -36,3 +36,5 @@ export declare const sanitize: ({ html, nonce, }: {
     html: string;
     nonce: string;
 }) => string;
+/** 部品『Markdownの値』が出力する要素・class・属性のみを残す。属性の文字列で受け取った値の HTML を、描く側で配置する前に適用する */
+export declare const sanitizeValueHtml: (html: string) => string;

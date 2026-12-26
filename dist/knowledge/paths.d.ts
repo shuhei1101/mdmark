@@ -16,3 +16,9 @@ export declare const relativeHref: ({ fromPath, toPath, }: {
 }) => string;
 /** パスが mdmark の記法で記載する文書（`MARK_MARKDOWN_SUFFIX` で終わる）か */
 export declare const isMarkMarkdown: (path: string) => boolean;
+/** `basePath` の文書（無ければ索引のファイル）を基準に記載したリンク先を、`ownPath` の文書からのリンク先にする。URL と `/` で始まるパスは変えず、`?`・`#` 以降はそのまま付ける */
+export declare const rebaseHref: ({ href, basePath, ownPath, }: {
+    href: string;
+    basePath: string | undefined;
+    ownPath: string | undefined;
+}) => string;

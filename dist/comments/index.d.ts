@@ -1,3 +1,4 @@
+import { type DrawCommentBody } from "./comment.part.ts";
 import { type CommentFocusRecord } from "./comment-focus.interact.ts";
 import { type MdmarkCommentDraft, type MdmarkCommentStore, type MdmarkSelectionAction } from "./spec.ts";
 /** `attachComments` の Promise の値 */
@@ -20,6 +21,7 @@ export type CommentsPartModule = {
         root: HTMLElement;
         store: MdmarkCommentStore;
         docId: string;
+        drawBody: DrawCommentBody;
         reveal?: (element: HTMLElement) => void;
         margin?: boolean;
         closeOnEvent?: boolean;
@@ -45,13 +47,15 @@ export declare const placePopover: ({ element, rect, }: {
     rect: DOMRect;
 }) => void;
 /** 読み込んだコメントにマーカーを付け、文字の選び・ボタン・入力欄・吹き出しの操作を付け、削除する関数を返却する */
-export declare const attachComments: ({ root, store, docId, reveal, margin, closeOnEvent, onQuote, matchIgnore, selectionActions, onSelectionAction, }: {
+export declare const attachComments: ({ root, store, docId, drawBody, reveal, margin, closeOnEvent, onQuote, matchIgnore, selectionActions, onSelectionAction, }: {
     /** 範囲の要素 */
     root: HTMLElement;
     /** 読み込みと保存の関数 */
     store: MdmarkCommentStore;
     /** 対象の ID */
     docId: string;
+    /** 本文を描く関数 */
+    drawBody: DrawCommentBody;
     /** マーカーを囲む閉じたセクションと行の詳細を開く */
     reveal?: (element: HTMLElement) => void;
     /** 余白のマーカーを配置するか（既定 `false`） */
