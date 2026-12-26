@@ -940,3 +940,44 @@ test("test_render_now_when_footer_focused", async () => {
   );
   expect(clicks).not.toHaveBeenCalled();
 });
+
+// 末尾の要素の中の別のビューの表示を、外側のビューの描き直しで変えず、フォーカスを保つ（正常系）
+test("test_render_now_when_view_in_footer", async () => {
+  // 準備
+  await loadElement();
+  const { footer } = createFooter();
+  const inner = createBoard();
+  footer.append(inner);
+  const element = createBoard();
+  element.viewSwitch = false;
+  element.boardColumns = { 未着手: { footer } };
+  await flush();
+  /** 要素の直下のビューの、切り替えのボタン */
+  const tableButton = () =>
+    inner.querySelector<HTMLButtonElement>(
+      '.mdmark-view-switch-item[data-mode="table"]',
+    );
+  const card = () =>
+    inner.querySelector<HTMLElement>('.mdmark-view-card[data-key="T2"]');
+  // 実行: 中のビューのカードにフォーカスして、外側、中の順に描き直す
+  const before = card();
+  before?.focus();
+  element.items = items();
+  await flush();
+  const keptByOuter = document.activeElement === before;
+  inner.items = items();
+  await flush();
+  // 検証
+  expect(keptByOuter).toBe(true);
+  expect(card()).not.toBe(before);
+  expect(document.activeElement).toBe(card());
+  // 実行: 中のビューを表形式にして、外側を描き直す
+  tableButton()?.click();
+  element.items = items();
+  await flush();
+  // 検証
+  expect(tableButton()?.getAttribute("aria-pressed")).toBe("true");
+  expect(element.querySelector<HTMLElement>(".mdmark-view-board")?.hidden).toBe(
+    false,
+  );
+});

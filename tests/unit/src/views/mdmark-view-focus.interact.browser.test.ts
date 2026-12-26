@@ -399,3 +399,27 @@ test("test_restore_view_focus_when_column_footer", async () => {
     root.remove();
   }
 });
+
+// 末尾の要素の中の別のビューでは、自分のカードとして記録し、外側のビューは中のカードを変えない（正常系）
+test("test_restore_view_focus_when_view_in_footer", async () => {
+  // 準備
+  const { captureViewFocus, restoreViewFocus } = await loadFocus();
+  const inner = await drawItems();
+  const footer = document.createElement("div");
+  footer.append(inner);
+  const outer = await drawItems({ boardColumns: { 左: { footer } } });
+  const card = cardOf({ root: inner, key: "c" });
+  cardOf({ root: inner, key: "a" }).tabIndex = -1;
+  card.tabIndex = 0;
+  card.focus();
+  // 実行
+  const innerRecord = captureViewFocus(inner);
+  const outerRecord = captureViewFocus(outer);
+  restoreViewFocus({ root: outer, record: outerRecord });
+  // 検証
+  expect(innerRecord.place).toMatchObject({ kind: "card", key: "c" });
+  expect(outerRecord.place).toEqual({ kind: "footer", element: card });
+  expect(outerRecord.order).toEqual(["a", "b", "c"]);
+  expect(document.activeElement).toBe(card);
+  expect(stopsOf(inner)).toEqual(["c"]);
+});

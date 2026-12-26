@@ -954,3 +954,68 @@ test("test_fill_column_footers_when_table_in_footer", async () => {
   expect(operated).not.toBe(before.table);
   expect(table.querySelector("[data-mdmark-sticky]")).not.toBeNull();
 });
+
+// 末尾の要素の中の別のビューと、外側のビューの操作と表示を分ける（正常系）
+test("test_draw_view_when_view_in_footer", async () => {
+  // 準備
+  const { drawView, selectViewItem } = await loadViews();
+  const { addStyles } = await import("../../helpers/dom.ts");
+  addStyles();
+  const outer = createHost();
+  const footer = document.createElement("div");
+  const inner = document.createElement("div");
+  inner.style.width = "300px";
+  footer.append(inner);
+  const clicked: string[] = [];
+  /** 押した項目を、ビューの名前を付けて記録する指定 */
+  const hooksOf = (name: string) => ({
+    onItemClick: (key: string) => clicked.push(`${name}:${key}`),
+    dragScroll: true,
+  });
+  detachers.push(
+    drawView({
+      el: inner,
+      opts: { columns: COLUMNS, items: WIDE_ITEMS, group: "状態" },
+      hooks: {
+        ...hooksOf("inner"),
+        keys: ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"],
+        selected: "T1",
+      },
+    }),
+  );
+  // 実行
+  detachers.push(
+    drawView({
+      el: outer,
+      opts: { columns: COLUMNS, items: ITEMS, group: "状態" },
+      hooks: {
+        ...hooksOf("outer"),
+        keys: KEYS,
+        boardColumns: { 完了: { footer } },
+      } satisfies Parameters<typeof drawView>[0]["hooks"],
+    }),
+  );
+  const board = findIn({ root: inner, selector: ".mdmark-view-board" });
+  const card = boardCard({ el: inner, key: "T1" });
+  card.click();
+  card.focus();
+  card.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+  );
+  const pressed = [...clicked];
+  // 実行: 外側のビューの選択と切り替え
+  selectViewItem({ el: outer, key: "T2" });
+  const selected = [...inner.querySelectorAll('[aria-current="true"]')];
+  switchButton({ root: outer, mode: "table" }).click();
+  const innerPressed = switchButton({
+    root: inner,
+    mode: "board",
+  }).getAttribute("aria-pressed");
+  switchButton({ root: outer, mode: "board" }).click();
+  dragLeft({ target: columnBackground(inner), dx: 120 });
+  // 検証
+  expect(pressed).toEqual(["inner:T1", "inner:T1"]);
+  expect(selected).toEqual([card]);
+  expect(innerPressed).toBe("true");
+  expect(board.scrollLeft).toBe(120);
+});
