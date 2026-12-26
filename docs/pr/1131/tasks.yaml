@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-26T11:44:19.777052+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T11:49:04.761297+00:00'
   - process: モック作成
     status: todo
     note: コメントのマーカーの通常時と強調時の色のみ、決定する余地があるためモックを作る（判定フローチャート『モック要否』の Q3 YES）。行へのリンク・見出し・タイトルは、表示の結果が要件で決定しているため作らない
