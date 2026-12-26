@@ -120,7 +120,7 @@ args:
     required: false
     default: なし（`タブ（{タブ名を・で並べたもの}）`）
     enabled_when: '`collapse` が `closed`・`open` のとき'
-    description: 折り畳みの見出し（`collapse.title` の値）。`summary` の文字にする
+    description: 折り畳みの見出し（`collapse.title` の値）。タイトルの文字にする
   - name: wrap
     type: boolean
     required: false
@@ -168,6 +168,7 @@ accessibility:
     - 選んだタブは線で囲んで中身の背景とつなぎ、形状と背景色でも示し、色だけに頼らない
     - 並びが横にスクロールするときも、矢印・Home・End で選んでフォーカスを移したタブは並びの見える範囲に入る
     - 残りのタブへ動かすボタンは `aria-hidden="true"`・`tabindex="-1"` にして読み上げとタブの順に入れない（キーの移動はタブの矢印・Home・End が担う）
+    - タブのボタンの中と、画面に表示しない `mdmark-tab-title` の中には、コメントのマーカーを配置しない
 refs:
   - to: IF-472-34
     item: constraints[タブ]
@@ -182,8 +183,11 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`render` は `<div class="mdmark-tabs"><div class="mdmark-tab-panel"><p class="mdmark-tab-title">{タブ名}</p>{中身}</div>…</div>` を出し、`group` を指定すると外側の `div` に `data-group="{group}"` を付ける。`selected` を指定すると頭に `<div class="mdmark-tablist" role="tablist"><button class="mdmark-tab" type="button" role="tab">{タブ名}</button>…</div>` を配置し、中身を `role="tabpanel"` にして選んだもの以外に `hidden` を付ける。`collapse` が `closed`・`open` のときは `mdmark-tabs` を `<details class="mdmark-collapsible"><summary>{title}</summary>` に入れる（`open` のときは `details` に `open` を付ける）。見出しの外観は表の `mdmark-table-details` と同じ。`mdmark-tablist` は折り返さず（`flex-wrap: nowrap`）、入りきらない分を並びの中で横にスクロールさせる（`overflow-x: auto`。スクロールバーは出さず、選んだタブと中身の間を空けない）。タブのボタンは縮めず、タブ名を折り返さない。横のスクロールで並びの下端のはみ出しが切れるため、並びの下の線は内側の影（`box-shadow: inset`）で引き、選んだタブの背景で線を覆って中身とつなげる。`mount` は並びを `div.mdmark-tablist-wrap` で包み、残りのタブがある側の端にだけ、押すと並びを見える幅の 8 割だけ動かすボタン（`button.mdmark-tablist-scroll`。`data-dir` が `start`・`end`、lucide の `chevron-left`・`chevron-right`、幅 24px 以上）を並びの端に重ね、並びの面の色から透明へのぼかしで下のタブ名と分ける。残りが無い側のボタンは `hidden` にする。`wrap` を指定すると `mdmark-tabs` に `data-wrap` を付け、`mdmark-tablist` を折り返し（`flex-wrap: wrap`）、並びの下の線を罫線で引いて、タブの負の余白で線に重ねる。`data-wrap` のタブのボタンは幅を並びの幅までにし（`max-width: 100%`）、並びの幅より長いタブ名だけボタンの中で折り返す（`white-space: normal`。ページを横にはみ出させず、タブ名を省略しない）。`mount` は `data-wrap` のタブ群に `mdmark-tablist-wrap` と端のボタンを付けない。モックは `docs/mock/components/tabs/`'
+  HTML: '`render` は `<div class="mdmark-tabs"><div class="mdmark-tab-panel"><p class="mdmark-tab-title">{タブ名}</p>{中身}</div>…</div>` を出し、`group` を指定すると外側の `div` に `data-group="{group}"` を付ける。`selected` を指定すると頭に `<div class="mdmark-tablist" role="tablist"><button class="mdmark-tab" type="button" role="tab">{タブ名}</button>…</div>` を配置し、中身を `role="tabpanel"` にして選んだもの以外に `hidden` を付ける。`collapse` が `closed`・`open` のときは `mdmark-tabs` を部品『details の範囲』の折り畳みに入れる。見出しの外観は表の折り畳みと同じ。`mdmark-tablist` は折り返さず（`flex-wrap: nowrap`）、入りきらない分を並びの中で横にスクロールさせる（`overflow-x: auto`。スクロールバーは出さず、選んだタブと中身の間を空けない）。タブのボタンは縮めず、タブ名を折り返さない。横のスクロールで並びの下端のはみ出しが切れるため、並びの下の線は内側の影（`box-shadow: inset`）で引き、選んだタブの背景で線を覆って中身とつなげる。`mount` は並びを `div.mdmark-tablist-wrap` で包み、残りのタブがある側の端にだけ、押すと並びを見える幅の 8 割だけ動かすボタン（`button.mdmark-tablist-scroll`。`data-dir` が `start`・`end`、lucide の `chevron-left`・`chevron-right`、幅 24px 以上）を並びの端に重ね、並びの面の色から透明へのぼかしで下のタブ名と分ける。残りが無い側のボタンは `hidden` にする。`wrap` を指定すると `mdmark-tabs` に `data-wrap` を付け、`mdmark-tablist` を折り返し（`flex-wrap: wrap`）、並びの下の線を罫線で引いて、タブの負の余白で線に重ねる。`data-wrap` のタブのボタンは幅を並びの幅までにし（`max-width: 100%`）、並びの幅より長いタブ名だけボタンの中で折り返す（`white-space: normal`。ページを横にはみ出させず、タブ名を省略しない）。`mount` は `data-wrap` のタブ群に `mdmark-tablist-wrap` と端のボタンを付けない。モックは `docs/mock/components/tabs/`'
 tags:
   - name: topic:タブ
     main: true
   - name: topic:部品
+uses:
+  - component: CMP-472-3#
+    how: '`collapse` が `closed`・`open` の場合の折り畳み。`title` をエスケープして指定し、`html` に `mdmark-tabs` を入れる'

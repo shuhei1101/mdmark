@@ -9,7 +9,7 @@ args:
   - name: title
     type: string
     required: true
-    description: '`summary` に入れるタイトルの行内の HTML'
+    description: タイトルの行内の HTML。文字のみを持つ呼び出し元は、エスケープした文字を指定する
   - name: html
     type: string
     required: true
@@ -19,6 +19,21 @@ args:
     required: false
     default: 'false'
     description: 開いた状態から始めるか。`true` なら `details` に `open` を付ける
+  - name: detailsClass
+    type: string
+    required: false
+    default: mdmark-collapsible
+    description: '`details` の class。表は `mdmark-table-details`、注意書きは `mdmark-alert-details` を指定する'
+  - name: boxClass
+    type: string
+    required: false
+    default: なし（`mdmark-fold` のみ）
+    description: 外側の `div` に加える class。注意書きは `markdown-alert markdown-alert-{種類}` を指定する
+  - name: titleClass
+    type: string
+    required: false
+    default: なし（`mdmark-fold-title` のみ）
+    description: タイトルの `p` に加える class。注意書きは `markdown-alert-title` を指定する
 states:
   - name: Closed
     description: 閉じた状態
@@ -36,9 +51,30 @@ states:
         value: <p>中身の段落</p>
       - name: open
         value: 'true'
+  - name: TitleInlineMarkup
+    description: 太字・行内のコード・リンク・脚注の参照・コメントのマーカーを途中に持つ長いタイトルの、閉じた状態。タイトルの全ての行が見え、装飾の無いタイトルと同じ位置で折り返す
+    viewport: mobile
+    args:
+      - name: title
+        value: 設定を<strong>上書きする</strong>前に<code>theme</code>と<a href="https://example.com/">変更履歴</a><sup class="mdmark-fn-ref"><a class="mdmark-fn-link" href="#mdmark-fn-1">1</a></sup>を確認し、<mark class="mdmark-comment-mark" tabindex="0" role="button">動かない機能</mark>が無いかを調べる手順
+      - name: html
+        value: <p>中身の段落</p>
+  - name: TitleInlineMarkupOpen
+    description: TitleInlineMarkup と同じタイトルの、開いた状態。タイトルの下に中身が並ぶ
+    viewport: mobile
+    args:
+      - name: title
+        value: 設定を<strong>上書きする</strong>前に<code>theme</code>と<a href="https://example.com/">変更履歴</a><sup class="mdmark-fn-ref"><a class="mdmark-fn-link" href="#mdmark-fn-1">1</a></sup>を確認し、<mark class="mdmark-comment-mark" tabindex="0" role="button">動かない機能</mark>が無いかを調べる手順
+      - name: html
+        value: <p>中身の段落</p>
+      - name: open
+        value: 'true'
 accessibility:
   rules:
     - '`details` と `summary` の既定の開閉の操作（Enter・Space）と開閉の状態のスクリーンリーダーを使用する'
+    - '`summary` は子を持たず、`aria-label` にタイトルの文字を持つ。タグと、脚注と注記の参照（番号とツールチップ）は除く'
+    - タイトルの中のリンク・脚注と注記の参照・用語の下線・コメントのマーカーは `summary` の外にあり、`summary` より先にフォーカスを受ける
+    - '`summary` がフォーカスを受けている間は、タイトルの行をリンクの色の輪郭で囲む'
 refs:
   - to: IF-472-34
     item: constraints[details の範囲]
@@ -49,13 +85,27 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<details class="mdmark-collapsible"><summary>{title}</summary>{html}</details>`。タブ・ステップの `collapse` と同じ部品を使用する。モックは `docs/mock/components/details-range/`'
+  HTML: '`<div class="mdmark-fold"><p class="mdmark-fold-title"><span class="mdmark-label-text">{title}</span></p><details class="{detailsClass}"><summary aria-label="{タイトルの文字}"></summary><div class="mdmark-fold-body">{html}</div></details></div>`。注意書き・表・タブ・ステップ・2 つの文を比べる範囲の折り畳みも、この部品で出す。フロントマターの表示と脚注の一覧には使用しない。モックは `docs/mock/components/details-range/`'
+  押下を受ける配置: |-
+    `summary` を外側の `div` の全面に広げ（`position: absolute; inset: 0`）、中身を `position: relative` でその手前に出す。中身が覆わないタイトルの行のみが、押下で開閉する。
+
+    - タイトルは `pointer-events: none` にする。中のリンク・脚注と注記の参照・用語の下線・コメントのマーカーは、`pointer-events: auto` と `z-index: 1` で `summary` より手前に出す
+    - 外側の `div` は余白を持たず、枠の内側の余白と、タイトルと中身の間隔を、タイトルと中身の `padding` で取る。中身の周りを押しても閉じない
+    - 中身に `z-index` を付けない。中のツールチップは、後ろに並ぶ折り畳みより手前に出る
+    - 開閉のマーカーはタイトルが持つ。`details` の既定と同じ三角（`disclosure-closed`・`disclosure-open`）を行の頭に出し、注意書きは末尾の山形のアイコンを使用する
+    - マーカーの向きと輪郭は、`:has()` で `details` の `open` と `summary` のフォーカスから決める
+    - 印刷では開閉のマーカーを出さない
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 折り畳みの HTML を返却する共通の部品 | 折り畳み・collapse・details・summary | `renderCollapsible`（タブ・ステップ・2 つの文を比べる範囲・フロントマター）と、似た HTML を個別に組む details の範囲・注意書き・表 | 既存の `renderCollapsible` を広げる。同じ構造の知識が 4 か所に分かれているため、1 か所にまとめる |
+    | 引数 `detailsClass`・`boxClass`・`titleClass` | className・class | 引数 `className`（`mdmark-collapsible` の後ろに加える class） | 既存を広げ、`className` を置き換える。値は class の文字のみで、処理を切り替える引数ではない |
 tags:
   - name: topic:details
     main: true
   - name: action:開閉
 events:
   - name: 開閉する
-    when: '`summary` を押すか、`summary` にフォーカスして Enter・Space を押す'
+    when: 'タイトルの行（リンク・脚注と注記の参照・用語の下線・コメントのマーカーを除く）を押すか、`summary` にフォーカスして Enter・Space を押す'
     value: '`details` の `open`'
     description: '`documentKey` を指定した `mount` では、開閉した状態を sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）。タブ・ステップの `collapse` の折りたたみも同じ'
