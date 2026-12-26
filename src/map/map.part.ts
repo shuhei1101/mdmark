@@ -1128,10 +1128,12 @@ const flowWireTips = ({
 }): { tips: TipList; tipped: Set<string> } => {
   const tips = createTips(`${mapId}-wire`);
   const tipped = new Set<string>();
+  // ラベルと説明を持つ線は、ラベルのツールチップが説明と注記を出し、押せる帯は持ち主にしない
+  const bands = wires.filter(
+    (wire) => wire.label === undefined || wire.tip === undefined,
+  );
   const shownWires = new Map(args.layout.wires.map((wire) => [wire.id, wire]));
-  for (const wire of wires) {
-    // ラベルと説明を持つ線は、ラベルのツールチップが説明と注記を出し、押せる帯は持ち主にしない
-    if (wire.label !== undefined && wire.tip !== undefined) continue;
+  for (const wire of bands) {
     const annotations = args.annotations?.[wire.id];
     const shown = shownWires.get(wire.id);
     if (!shown) continue;

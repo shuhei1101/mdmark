@@ -24,6 +24,20 @@ const headingContent = ({
   return `<button class="mdmark-section-toggle" type="button" aria-expanded="${String(open)}"${controls}>${title}</button>`;
 };
 
+/** 中身の開閉の属性。開閉のボタンを付けない中身は、閉じていても隠さない */
+const openAttributes = ({
+  open,
+  toggle,
+}: {
+  open: boolean;
+  toggle: boolean;
+}): string => {
+  if (open) {
+    return ' data-section="open"';
+  }
+  return ` data-section="closed"${toggle ? ' hidden="until-found"' : ""}`;
+};
+
 /** 見出しの ID へのアンカー */
 const headingAnchor = ({ id, title }: { id: string; title: string }): string =>
   `<a class="mdmark-anchor" href="#${id}" aria-label="「${plainText(title)}」へのリンク"></a>`;
@@ -86,7 +100,6 @@ export const renderSection = ({
   const heading = headingContent({ title, toggle, open, bodyId: ids.bodyId });
   const anchorHtml =
     anchor && headingIds ? headingAnchor({ id: escapedId, title }) : "";
-  const state = open ? 'data-section="open"' : 'data-section="closed"';
-  const hidden = toggle && !open ? ' hidden="until-found"' : "";
-  return `<h${String(level)} class="mdmark-heading"${ids.heading}>${heading}${anchorHtml}</h${String(level)}><div class="mdmark-section-body"${ids.body} ${state}${hidden}>${body}</div>`;
+  const state = openAttributes({ open, toggle });
+  return `<h${String(level)} class="mdmark-heading"${ids.heading}>${heading}${anchorHtml}</h${String(level)}><div class="mdmark-section-body"${ids.body}${state}>${body}</div>`;
 };
