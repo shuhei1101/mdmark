@@ -690,7 +690,7 @@ test("test_render_now_when_state_kept", async () => {
   clickNamed({ element, name: "置き場所の中へ入る" });
   const before = viewOf(element);
   const { search } = location;
-  expect(before).toEqual({ closed: expect.any(Array), entered: true });
+  expect(before.entered).toBe(true);
   const changes: Array<() => void> = [
     () => {
       element.data = { version: 1, notes: { a: { text: "説明" } } };

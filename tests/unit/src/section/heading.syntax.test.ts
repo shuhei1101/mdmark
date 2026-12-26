@@ -187,7 +187,7 @@ test("test_assign_heading_ids_when_heading_ids_off", async () => {
 test("test_drop_heading_ids", async () => {
   // 準備
   const { assignHeadingIds, dropHeadingIds } = await loadHeadings();
-  const idsAfter = async (headingIds: boolean | undefined) => {
+  const idsAfter = (headingIds: boolean | undefined) => {
     const { state } = headingState({
       markdown: "##### 細目\n\n> ## 引用の見出し\n",
       headingIds,
@@ -199,6 +199,6 @@ test("test_drop_heading_ids", async () => {
       .map((token) => token.attrGet("id"));
   };
   // 実行・検証
-  expect(await idsAfter(false)).toEqual([null, null]);
-  expect(await idsAfter(undefined)).toEqual(["細目", "引用の見出し"]);
+  expect(idsAfter(false)).toEqual([null, null]);
+  expect(idsAfter(undefined)).toEqual(["細目", "引用の見出し"]);
 });
