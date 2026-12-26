@@ -166,8 +166,8 @@ scope_out:
     reason: 要望に含まれず、判断コメントの計測でも、注意書きのタイトルの検出はコメントのマーカーの背景がある箇所のみだった
     plan: none
   - item: 利用側のリポジトリの CSS・テストの変更
-    reason: 開閉のボタンと `details.mdmark-collapsible > summary` の参照は変更が要らない。並べ替えのボタンの文字を参照する ai-monitor の結合テストは変更が要るが、今回の変更を含むバージョンへ更新する際に実施する
-    plan: none
+    reason: 今回の変更を含むバージョンへ更新する際に要る後続の変更。ai-monitor の結合テストは、並べ替えのボタン（`tests/integration/monitor/` の `test_共通の部品.py`・`test_計画の閲覧.py`・`test_計画画面_要素一覧.py`）・開閉のボタン（`tests/integration/pages/` の `test_本文の部品をmdmarkで描く.py`・`test_Pagesの資料画面.py`）・`summary`（`test_本文の部品をmdmarkで描く.py`）を中の文字で探しており、文字がボタンの外へ移ると要素が見つからなくなる。`.mdmark-heading` の直下の `.mdmark-section-toggle` と `aria-expanded` のみを参照する CSS は、変更が要らない
+    plan: to_file
   - item: MCP の常駐サーバー（mdmark-mcp）の再起動
     reason: 終了の条件は配布物で満たし、MCP のツールの動作は変わらない。HTML への書き出しには、次に起動した時点の配布物から反映される
     plan: none

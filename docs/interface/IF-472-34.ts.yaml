@@ -4187,6 +4187,47 @@ flows:
         item: scenarios[正常シナリオ（details の範囲のタイトルの中のリンクとコメントを操作する）]
         type: references
         when: フロー「正常系（折り畳みのタイトルの中のリンク）」を変える際に、シナリオ『セクションと行の詳細を開閉する』の「正常シナリオ（details の範囲のタイトルの中のリンクとコメントを操作する）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（JavaScript が無いページで折り畳みを開閉する）
+    test: test_normal_when_fold_toggled_without_javascript_across_browsers
+    summary: JavaScript を実行しないページでも、タイトルの行を押して折り畳みを開閉できる
+    setup:
+      - name: JavaScript を無効にしたページ
+        description: '`render` の出力をクラス `mdmark` の要素に入れ、`dist/index.css` を読み込んだ HTML。描く先の要素の幅は 390px'
+        notes: Chromium と WebKit で走らせる
+      - name: 折り畳みを持つ Markdown
+        description: '`[!WARNING]-` の注意書き・details の範囲・`collapse` に入れた表を 1 つずつ持つ文書。タイトルはどれも 390px の幅で 2 行以上に折り返す長さで、注意書きと details の範囲はリンクを途中に持つ'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        participant P as JavaScript が無いページ
+        C->>M: render({ markdown })
+        M-->>C: HTML 文字列
+        C->>P: HTML と CSS を配置する
+        C->>P: タイトルの最初の行を押す
+        P-->>C: 中身を表示する
+        C->>P: タイトルの最後の行を押す
+        P-->>C: 中身を隠す
+        C->>P: タイトルの中のリンクを押す
+        P-->>C: 閉じたまま、リンクの先へ移る
+      ```
+
+      <!-- /map -->
+    expected:
+      - 閉じている間も、どの折り畳みもタイトルの全ての行が表示され、中身が表示されない
+      - どの折り畳みも、タイトルの最初の行を押すと開き、最後の行を押すと閉じる
+      - 開いた中身を押しても閉じない
+      - タイトルの中のリンクを押すと、URL の `#` が変わり、`open` が変わらない
+      - '`summary` にフォーカスして Enter か Space を押すと開閉する'
+    refs:
+      - to: SC-472-57
+        type: references
+        when: フロー「正常系（JavaScript が無いページで折り畳みを開閉する）」を変える際に、画面を持たずに文書を HTML にするシナリオの流れと食い違わないかを確認する。
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
@@ -4916,6 +4957,7 @@ constraints:
       - `summary` は子を持たず、`aria-label` に、タイトルからタグを除いた文字（注意書きの `警告: ` などの種類の名前を含む）を持つ
       - タイトルの中のリンク・脚注の参照と、`mount` が後から付けるコメントのマーカーは、`summary` の外に配置する
       - JavaScript が無い場合も、タイトルの行（リンクなどの操作できる要素を除く）を押すと開閉する。閉じている間も、タイトルは表示する
+      - タイトルの文字の上からのドラッグでは、文字を選択できない
       - `data-source-line` は、外側の `div` に付ける
       - 文書の作成者が生の HTML で記載した `details` と `summary`、フロントマターの表示、脚注と注記の一覧は対象にせず、`summary` の中に文字を配置する
     notes: '`summary` は操作できる要素のため、中にリンクかマーカーを配置すると、個別に操作できない（WCAG 2.2 の達成基準 4.1.2、axe の `nested-interactive`）。押下を `summary` で受ける配置は、部品設計『details の範囲』に記載する'
