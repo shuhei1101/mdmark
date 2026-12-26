@@ -14,7 +14,7 @@ functions:
       - name: options
         type: '{ title: string; label?: string; open: boolean; body: string; detailsClass?: string; boxClass?: string; titleClass?: string }'
         required: true
-        description: タイトルの行内の HTML（エスケープ済み）、`summary` の名前の文字（省くと、タイトルからタグを除いた文字）、既定で開くか、中身の HTML（`SLOT_MARKER` を指定できる）、`details` の class（既定 `mdmark-collapsible`）、外側の `div` とタイトルの `p` に加える class（省くと加えない）
+        description: タイトルの行内の HTML（エスケープ済み）、`summary` の名前の文字（省くと、タイトルの `img` を `alt` の文字に置き換えてからタグを除いた文字）、既定で開くか、中身の HTML（`SLOT_MARKER` を指定できる）、`details` の class（既定 `mdmark-collapsible`）、外側の `div` とタイトルの `p` に加える class（省くと加えない）
     returns:
       type: string
       description: '`<div class="mdmark-fold">` で囲んだ、タイトルと `details` の HTML'
@@ -43,6 +43,12 @@ functions:
         condition: '`title: "前の<a href=\"a.md\">リンク</a>"` で、`label` を省く場合と `label: "a\"b"` の場合'
         mock: なし
         expected: 1 つ目の `aria-label` が `前のリンク`、2 つ目が `a&quot;b`。どちらも `a` が `span.mdmark-label-text` の中にある
+      - name: test_render_collapsible_when_image_title
+        case: 正常
+        summary: 画像の `alt` を `summary` の名前に含める
+        condition: '`label` を省き、`title` が `alt` に `重要` を持つ画像のみの場合と、`設定 ` の後ろに同じ画像を持つ場合'
+        mock: なし
+        expected: '`aria-label` が `重要` と `設定 重要`'
     callees:
       - 'MOD-472-313#functions[escapeHtml]'
 lead: '折り畳みの共通の HTML を受け持ち、折り畳みの外観を変えるときに参照する。'
