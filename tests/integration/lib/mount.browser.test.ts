@@ -23787,8 +23787,13 @@ const MAP_PACKET_VARIETY = mapRange({
 const MAP_LONG_LABEL = mapRange({
   args: '{"title": "長いラベル"}',
   mermaid: `flowchart LR
-  a[入力] -->|設定ファイルと索引を読み込んで検査する| b[点検]
-  b -->|結果| c[出力]
+  a[入力] -->|設定ファイルと索引を読み込んで検査してから渡す| b[点検]
+  a -->|結果| c[出力]
+  subgraph g[配置]
+    direction TB
+    d[本文] -->|補足を読み取る| e[図]
+  end
+  a --> d
 `,
 });
 
@@ -25638,9 +25643,21 @@ test("test_normal_when_map_wire_label_and_packets", async () => {
   expect(beside.bottom).toBeLessThanOrEqual(line.top);
   expect(
     (label as HTMLElement).querySelector(
-      '.mdmark-diagram-label[data-wire="b->c"][data-beside]',
+      '.mdmark-diagram-label[data-wire="a->c"][data-beside]',
     ),
   ).toBeNull();
+  // 検証: 縦の線では、線の右に置く
+  const besideDown = find({
+    type: HTMLElement,
+    el: label as HTMLElement,
+    selector: '.mdmark-diagram-label[data-beside][data-wire="d->e"]',
+  }).getBoundingClientRect();
+  const down = find({
+    type: SVGPathElement,
+    el: label as HTMLElement,
+    selector: 'path.mdmark-diagram-wire[data-wire="d->e"]',
+  }).getBoundingClientRect();
+  expect(besideDown.left).toBeGreaterThanOrEqual(down.right);
   const blockLabel = find({
     type: HTMLElement,
     el: block as HTMLElement,
