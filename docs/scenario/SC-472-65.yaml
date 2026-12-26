@@ -529,7 +529,7 @@ scenarios:
       - 単語にフォーカスして Tab を押すと、ツールチップが出たまま、説明の中のリンクへフォーカスが移る。Esc を押すとツールチップが消える
       - 表の並べ替えの順とコピーした文字に、ツールチップの中の文字が含まれない
       - 記号を持たない `マーカー` の意味のツールチップの文字が、索引に記載した文字と同じ
-      - 4 つの単語のどのツールチップの中にも、`script` の要素・`onerror` の属性・`javascript:` で始まる `href` が無く、`window.injected` が無い
+      - 4 つの単語のどのツールチップの中にも、`script` の要素・`onerror` の属性・`javascript:` で始まる `href` が無く、`window.injected` が無い。`<script>` と `<img` は文字のまま出る
     test: test_normal_when_markdown_description
 lead: 利用側が索引に記載した用語の単語・別名か、読み込んで指定したエイリアスの単語が本文に出ると、mdmark が破線の下線を付け、読者がポインターを乗せるかフォーカスすると意味のツールチップが出る。
 primary_actor: 読者
