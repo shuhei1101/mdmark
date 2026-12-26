@@ -4790,7 +4790,7 @@ constraints:
 
       範囲は `<div class="mdmark-map" data-map="{図の番号}" data-map-kind="{図の種類}" data-map-args="{引数}">` にし（`{引数}` は印の JSON のオブジェクトから知っているキーだけを残し、空白なしの JSON にした文字）、中に Mermaid のソースのコードブロック（制約『コードブロック』のとおり。`data-mdmark-mermaid` と色分けの属性を付けない）と、補足の JSON の文字（マーカーの名前の後ろから `-->` の前まで）を持つ `<pre class="mdmark-map-data" hidden>` を配置する。
 
-      機能 `glossary` がオンで、範囲の Mermaid と補足の文字に索引か用語集の表の用語（意味を持つもの。エイリアスと文書の別名は除く）があれば、`div.mdmark-map` に `data-map-terms`（文字に出たままの用語から、記法を保った意味への JSON のオブジェクト）を付ける。
+      機能 `glossary` がオンで、範囲の Mermaid と補足の文字に索引か用語集の表の用語（意味を持つもの。エイリアスと文書の別名は除く）があれば、`div.mdmark-map` に `data-map-terms`（文字に出たままの用語から、制約「説明とコメントの本文の描画」のとおりに描いた意味の HTML への JSON のオブジェクト）を付ける。リンク先は描く文書を基準にした値で、記法を持たない用語集の表の意味は、文字をエスケープした HTML になる。
 
       図の番号は文書の中の map の範囲の順で 1 から。
 

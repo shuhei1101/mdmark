@@ -85,6 +85,24 @@ states:
         value: バージョンを上げる前に
     notes:
       本文: 1 つの段落の後ろに、`kind` が `note` の注意書きを配置する
+  - name: TitleInlineMarkup
+    description: 太字・行内のコード・リンク・コメントのマーカーを途中に持つ長いタイトル。装飾の無いタイトルと同じ位置で折り返し、アイコンの位置も同じ
+    viewport: mobile
+    args:
+      - name: kind
+        value: warning
+      - name: title
+        value: バージョンを<strong>上げる前</strong>に<code>設定</code>と<a href="https://example.com/">変更履歴</a>を確認し、<mark class="mdmark-comment-mark">動かない機能</mark>が無いかを調べる
+  - name: CollapsedTitleInlineMarkup
+    description: 同じタイトルを持つ閉じた注意書き。開閉のマーカーがタイトルの末尾に残る
+    viewport: mobile
+    args:
+      - name: kind
+        value: warning
+      - name: collapsed
+        value: 'true'
+      - name: title
+        value: バージョンを<strong>上げる前</strong>に<code>設定</code>と<a href="https://example.com/">変更履歴</a>を確認し、<mark class="mdmark-comment-mark">動かない機能</mark>が無いかを調べる
 lead: 1 行目が `[!NOTE]` などの引用を、種類ごとのタイトル・色・アイコンを持つ枠にする。種類の後ろに記載した文字はタイトルにする。末尾に `-` を付けた種類はタイトルを押して開閉する折り畳みにし、`+` を付けた種類は開いた状態の折り畳みにする。引用を重ねた注意書きは、外側の本文の中に配置する。
 args:
   - name: kind
@@ -129,7 +147,8 @@ refs:
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「注意書き」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<div class="markdown-alert markdown-alert-{kind}"><p class="markdown-alert-title">{タイトル}</p>{本文}</div>`。`title` を指定するとタイトルを `<span class="mdmark-visually-hidden">{種類の名前}: </span>{title}` にする。`collapsed` のときは `<details class="markdown-alert markdown-alert-{kind}"><summary class="markdown-alert-title">{タイトル}</summary>{本文}</details>`（`open` のときは `details` に `open` を付ける）。タイトルの文言は確認ログの決定（注意書きのタイトルの文言）。モックは `docs/mock/components/callout/`'
+  HTML: '`<div class="markdown-alert markdown-alert-{kind}"><p class="markdown-alert-title"><span class="mdmark-label-text">{タイトル}</span></p>{本文}</div>`。`title` を指定するとタイトルを `<span class="mdmark-visually-hidden">{種類の名前}: </span>{title}` にする。`collapsed` のときは `<details class="markdown-alert markdown-alert-{kind}"><summary class="markdown-alert-title"><span class="mdmark-label-text">{タイトル}</span></summary>{本文}</details>`（`open` のときは `details` に `open` を付ける）。タイトルの文言は確認ログの決定（注意書きのタイトルの文言）。モックは `docs/mock/components/callout/`'
+  タイトルの文字の要素: 'タイトルは `display: flex` のため、アイコンのほかの文字と装飾の要素を `span.mdmark-label-text` の 1 つの項目にまとめる。スクリーンリーダー向けの種類の名前も中に入れる'
 tags:
   - name: topic:注意書き
     main: true

@@ -1,0 +1,158 @@
+id: CMP-1127-1
+visibility: internal
+title: Markdownの値
+implementation: src/markdown/markdown-value.part.ts#renderMarkdownValue
+story: Parts/MarkdownValue
+test_file: tests/integration/lib/markdown-value.story.test.ts
+lead: コメントの本文と、用語の意味・文書の説明・エイリアスの説明を、範囲を絞った Markdown で描く部品。HTML 文字列を返却し、ブラウザと Node で同じ出力になる。吹き出し・一覧・ツールチップの部品が中に配置する。
+args:
+  - name: markdown
+    type: string
+    required: true
+    description: 描く値。使用できる記法と、文字のまま出す記法は、インターフェース定義『文書をHTML文字列にする』の制約「説明とコメントの本文の描画」のとおり
+  - name: breaks
+    type: boolean
+    required: false
+    default: 'false'
+    description: 段落の中の 1 つの改行を改行として出すか。コメントの本文は `true`、説明は `false`（空白にする）
+  - name: interactive
+    type: boolean
+    required: false
+    default: 'true'
+    description: リンクとコードブロックにフォーカスできるか。`false` の場合は、リンクの文字のみを出し、コードブロックに `tabindex` と `role` を付けない
+  - name: resolveHref
+    type: function
+    required: false
+    default: なし（記載した値のまま）
+    description: 記載したリンク先から、出力するリンク先を返却する関数。値の出所ごとの基準と `id:` の解決を、呼ぶ側が指定する。許可しないリンク先の検査は、この関数の後に適用する
+css_properties:
+  - name: --mdmark-color-link
+    syntax: <color>
+    description: リンクの文字と、フォーカスの輪郭の色
+  - name: --mdmark-color-surface
+    syntax: <color>
+    description: 行内のコード・コードブロック・引用の面の色
+  - name: --mdmark-color-muted
+    syntax: <color>
+    description: 引用の文字の色
+  - name: --mdmark-radius
+    syntax: <length>
+    description: コードブロックと引用の角丸。行内のコードは半分にする
+states:
+  - name: Default
+    description: 段落・強調・行内のコード・箇条書き・リンクを持つ値。段落とリストの間を 0.4em 空ける
+    args:
+      - name: markdown
+        value: |-
+          話し合いの**記録**を配置するフォルダ。
+
+          - 設定は `workspace.yaml`
+          - 記録は `threads/`
+
+          作成方法は [ワークスペースの作成](https://example.com/workspace) を参照。
+  - name: Blocks
+    description: 番号付きリスト・引用・コードブロックを持つ値。番号は記載した番号から始まり、枠の幅を超えるコードの行は、コードブロックの中で横にスクロールする
+    args:
+      - name: markdown
+        value: |-
+          次の順で作成する。
+
+          3. フォルダを作る
+          4. 設定を配置する
+
+          > 名前は後から変更できない。
+
+          ```bash
+          npx mdmark init --config docs/mdmark.config.yaml --out dist/handbook
+          ```
+  - name: Nested
+    description: 入れ子の箇条書き。1 階層ごとに字下げし、2 階層目から項目の記号を白丸にする
+    args:
+      - name: markdown
+        value: |-
+          - 色は `--mdmark-color-text`
+          - 角丸は `--mdmark-radius`
+            - 既定は 4px
+  - name: Breaks
+    description: コメントの本文。段落の中の改行の後ろを、次の行に出す
+    args:
+      - name: markdown
+        value: |-
+          **変数の名前**を一覧にしてほしい。
+          ダークの値も同じ表に並べてください。
+      - name: breaks
+        value: 'true'
+  - name: Literal
+    description: 範囲外の記法と HTML を、記載した文字のまま出す。画像を読み込まない
+    args:
+      - name: markdown
+        value: |-
+          ここは <b>太字</b> にしたい &amp;
+
+          # 見出し
+
+          | 項目 | 値 |
+          | --- | --- |
+
+          ![図](a.png)
+      - name: breaks
+        value: 'true'
+  - name: NotInteractive
+    description: リンクが文字のみで、フォーカスを受ける要素が無い
+    args:
+      - name: markdown
+        value: '**JSON** の値。[例](https://example.com/)'
+      - name: interactive
+        value: 'false'
+  - name: Long
+    description: 空白の無い長い URL と行内のコードを、枠の幅で折り返す。横にはみ出さない
+    viewport: mobile
+    args:
+      - name: markdown
+        value: |-
+          - 記録の場所: https://example.com/inquiry/records/2026/10/second-week/all-channels-including-phone-and-chat-with-response-time
+          - `all_channels_including_phone_and_chat_all_channels_including_phone_and_chat`
+accessibility:
+  keyboard: リンクは Enter で開く。コードブロックは、フォーカスして左右の矢印キーで横にスクロールする
+  rules:
+    - 箇条書きと番号付きリストは `role="list"`・`role="listitem"`、引用は `role="blockquote"` で伝える
+    - コードブロックは `tabindex="0"`・`role="group"`・`aria-label="コード"` を持つ（名前は、部品『コードブロック』の言語の無い場合と同じ）
+    - リンクは色のみに頼らず下線で示し、`:focus-visible` で `--mdmark-color-link` の 2px の輪郭を 1px 離して出す
+refs:
+  - to: IF-472-34
+    item: constraints[説明とコメントの本文の描画]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「説明とコメントの本文の描画」を変えるときに、この部品の出力と外観を突き合わせる。
+notes:
+  出力の構造: |-
+    `<span class="mdmark-value">…</span>` の中を、行内の要素のみで組む。ツールチップは段落の中に配置するため、`p`・`ul`・`pre`・`blockquote`・`div` を使用すると、HTML の解析で段落が閉じる。コメントでも同じ構造を使用し、吹き出しの一覧の `li` の規則を中の項目に適用しない。
+
+    | 記法 | 要素 |
+    | --- | --- |
+    | 段落 | `span.mdmark-value-block` |
+    | 箇条書き・番号付きリスト | `span.mdmark-value-list`（`role="list"`） |
+    | 項目 | `span.mdmark-value-item`（`role="listitem"`）。番号付きリストの項目は `data-marker="{番号}."` を持つ |
+    | 引用 | `span.mdmark-value-quote`（`role="blockquote"`） |
+    | コードブロック | `span.mdmark-value-code` の中の `code` |
+    | 強調・行内のコード・リンク・改行 | `strong`・`em`・`code`・`a`・`br` |
+  外観: |-
+    - ブロックの要素は `display: block` にし、ブロックの間を 0.4em、項目の間を 0.15em 空ける。最初と最後のブロックの外側に余白を付けない
+    - 項目は 1.4em 字下げし、記号を `::before` で項目の左に出す（箇条書きは黒丸、2 階層目からは白丸、番号付きリストは `data-marker`）
+    - 値の全体は `white-space: normal`・`overflow-wrap: anywhere` にし、枠の幅で折り返す
+    - コードブロックは `white-space: pre`・`overflow-x: auto`、余白 0.4em 0.6em、行の高さ 1.5 にする。帯・コピーのボタン・色分けは付けない
+    - 行内のコードは文字の大きさ 0.9em・余白 0.1em 0.35em、引用は余白 0.3em 0.6em にする
+    - 1 つの段落のみの値は、文字のみの表示と同じ行の高さと余白になる
+    - モックは `docs/mock/components/comment-markdown/`・`docs/mock/components/term-tooltip-markdown/`（外観のみを合わせ、要素は「出力の構造」に従う）
+  印刷: 'コードブロックは `white-space: pre-wrap` にし、枠の幅で折り返す'
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 部品『Markdownの値』 | Markdown・説明・本文・render | 関数 `render`（文書の描画） | 別に新規作成する。`render` は文書の記法の全てを解釈し、段落の中に配置できないブロックの要素を出力するため、意味と出力が違う |
+    | コードブロックの要素（`span.mdmark-value-code`） | コードブロック・code | 部品『コードブロック』 | 別に新規作成する。帯・コピー・行番号を持たず、行内の要素のみで組む |
+tags:
+  - name: topic:markdown
+    main: true
+  - name: topic:部品
+  - name: topic:コメント
+  - name: topic:ツールチップ
+  - name: topic:用語

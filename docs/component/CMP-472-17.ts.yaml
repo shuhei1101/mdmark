@@ -142,6 +142,28 @@ states:
         value: '0'
       - name: removeState
         value: failed
+  - name: MarkdownBody
+    description: 強調・行内のコード・入れ子の箇条書き・リンクを持つ本文と、番号付きリスト・引用・コードブロックを持つ本文。「編集」「削除」のボタンが本文に重ならない
+    args:
+      - name: quote
+        value: テーマの変数
+      - name: bodies
+        value: '["**変数の名前**を一覧にしてほしい。\nダークの値も同じ表に並べてください。\n\n- 色は `--mdmark-color-text`\n- 角丸は `--mdmark-radius`\n  - 既定は 4px\n\n詳細は [テーマの一覧](https://example.com/theme) を参照。","1. 設定を開く\n2. 値を変える\n\n> 既定の値は変えない。\n\n```css\n.mdmark { --mdmark-radius: 6px; --mdmark-color-link: #0f766e; }\n```"]'
+      - name: canEdit
+        value: 'true'
+      - name: canRemove
+        value: 'true'
+  - name: MarkdownEditing
+    description: Markdown の本文の編集を始めた。入力欄に、記号を含む入力した文字のままの本文が入る
+    args:
+      - name: quote
+        value: テーマの変数
+      - name: bodies
+        value: '["**変数の名前**を一覧にしてほしい。\n\n- 色は `--mdmark-color-text`"]'
+      - name: canEdit
+        value: 'true'
+      - name: editIndex
+        value: '0'
 lead: マーカーの下に開く、その箇所に付いたコメントの本文を並べた `role="dialog"` の枠。HTML 文字列を返却する。開閉と配置場所は `mount` と `mountComments` の操作が付ける。
 args:
   - name: quote
@@ -151,7 +173,7 @@ args:
   - name: bodies
     type: array
     required: true
-    description: 付いたコメントの本文（保存した順）。文字として出し、HTML として解釈しない。改行はそのまま折り返す
+    description: 付いたコメントの本文（保存した順）。入力した文字のまま受け取り、`drawBody` で描く。`draft` の既定にも使用する
   - name: ids
     type: array
     required: false
@@ -195,6 +217,10 @@ args:
     enabled_when: '`confirmIndex` を指定したとき'
     choices: '`idle`（確認している）・`removing`（削除を待っている）・`failed`（削除できなかった）'
     description: '削除の確認の状態。`removing` は確認の「削除」を `disabled` にして `削除しています…` にする。`failed` は `コメントを削除できませんでした。もう一度「削除」を押してください。` を `role="alert"` で確認の上に出す'
+  - name: drawBody
+    type: function
+    required: true
+    description: 本文の文字から、部品『Markdownの値』の HTML を返却する関数。`dist/comments.js` は Markdown の処理を持たないため、呼ぶ側が指定する。ストーリーは、部品の描画のサーバーが指定する
 events:
   - name: 編集を始める
     when: 「編集」を押す
@@ -229,6 +255,7 @@ accessibility:
     - 「編集」「削除」はアイコンだけのボタンで、`aria-label` と `title` に `編集`・`削除` を入れる。押す範囲は 28px 四方
     - 本文の欄は `label` の `コメント` で名前を付け、通知を `aria-describedby` で指す
     - 削除の確認の「削除」は誤りの色で塗り、文字でも削除と分かるようにする
+    - 本文のリンクとコードブロックへは、同じコメントの「編集」「削除」より先に Tab で移れる
 refs:
   - to: IF-472-35
     item: constraints[コメントの操作]
@@ -246,8 +273,12 @@ refs:
     item: constraints[編集中と処理中の再読み込み]
     type: references
     when: インターフェース定義『文書を描く』の制約「編集中と処理中の再読み込み」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-34
+    item: constraints[説明とコメントの本文の描画]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「説明とコメントの本文の描画」を変えるときに、本文の表示を突き合わせる。
 notes:
-  HTML: '`<div class="mdmark-comment-popover mdmark-comment-bubble" role="dialog" aria-label="コメント" tabindex="-1"><div class="mdmark-comment-head"><p class="mdmark-comment-quote">「{quote}」へのコメント</p><button class="mdmark-comment-close" type="button" aria-label="閉じる" title="閉じる">{x のアイコン}</button></div><ul class="mdmark-comment-list"><li><p class="mdmark-comment-body">{本文}</p></li></ul></div>`。`canEdit`・`canRemove` のときの `li` は `<li class="mdmark-comment-item is-icon-actions" data-comment-id="{id}"><p class="mdmark-comment-body">{本文}</p><div class="mdmark-comment-icon-actions"><button class="mdmark-comment-icon-button" type="button" data-action="edit" aria-label="編集" title="編集">{pencil のアイコン}</button><button class="mdmark-comment-icon-button" type="button" data-action="remove" aria-label="削除" title="削除">{trash-2 のアイコン}</button></div></li>`。削除の確認は `div.mdmark-comment-confirm` に `p` と「キャンセル」（`mdmark-comment-button`）・「削除」（`mdmark-comment-button is-danger`）。モックは `docs/mock/components/comment/`（`docs/mock/refs/280/assets/comment-edit.css`）'
+  HTML: '`<div class="mdmark-comment-popover mdmark-comment-bubble" role="dialog" aria-label="コメント" tabindex="-1"><div class="mdmark-comment-head"><p class="mdmark-comment-quote">「{quote}」へのコメント</p><button class="mdmark-comment-close" type="button" aria-label="閉じる" title="閉じる">{x のアイコン}</button></div><ul class="mdmark-comment-list"><li><div class="mdmark-comment-body">{本文}</div></li></ul></div>`。`canEdit`・`canRemove` のときの `li` は `<li class="mdmark-comment-item is-icon-actions" data-comment-id="{id}"><div class="mdmark-comment-body">{本文}</div><div class="mdmark-comment-icon-actions"><button class="mdmark-comment-icon-button" type="button" data-action="edit" aria-label="編集" title="編集">{pencil のアイコン}</button><button class="mdmark-comment-icon-button" type="button" data-action="remove" aria-label="削除" title="削除">{trash-2 のアイコン}</button></div></li>`。削除の確認は `div.mdmark-comment-confirm` に `p` と「キャンセル」（`mdmark-comment-button`）・「削除」（`mdmark-comment-button is-danger`）。`{本文}` は部品『Markdownの値』の出力。モックは `docs/mock/components/comment/`（`docs/mock/refs/280/assets/comment-edit.css`）と `docs/mock/components/comment-markdown/`'
   印刷: 出さない
 test_file: tests/integration/lib/comment-bubble.story.test.ts
 tags:
@@ -256,3 +287,6 @@ tags:
   - name: topic:吹き出し
   - name: action:開閉
   - name: action:編集
+uses:
+  - component: CMP-1127-1#
+    how: コメントの本文ごとに、`breaks` を `true` にして配置する。削除の確認を出している項目の本文も同じ

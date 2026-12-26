@@ -68,10 +68,14 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-26T06:11:34.156083+00:00'
   - process: 部品設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T07:56:22.844331+00:00'
   - process: 画面設計
-    status: todo
+    status: done
     note: 画面設計『文書』のコメントと用語のツールチップ。説明とコメントの中のリンクの操作が増える（判定フローチャート『画面設計要否』の Q2 YES）
+    updated_by: planner
+    updated_at: '2026-12-26T07:56:22.844331+00:00'
   - process: モジュール構成設計
     status: todo
   - process: ドキュメント修正

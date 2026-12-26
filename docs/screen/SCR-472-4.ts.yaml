@@ -512,7 +512,7 @@ elements:
       - name: id
         value: '`render` は描くごとに文書の中で一意な値（`mdmark-term-{通し番号}`）。`mount` はページの中で一意な値（`mdmark-term-{mount の通し番号}-{通し番号}`）にもう一度振り、単語の `aria-describedby`・`aria-details` も合わせて修正する'
       - name: meaning
-        value: 一致した用語の意味（索引の `terms[].meaning`、描く文書の用語集の表の意味の列、参照の表の `glossary[].meaning` の優先の順）。用語に一致しないときと、エイリアスを選んだときは空
+        value: 一致した用語の意味（索引の `terms[].meaning`、描く文書の用語集の表の意味の列、参照の表の `glossary[]` の `meaningMarkdown`（無ければ `meaning` の記号を打ち消した値）の優先の順）。用語に一致しないときと、エイリアスを選んだときは空
       - name: docs
         value: 単語に `aliases` が一致した索引の文書（描く文書自身を除く）の `title`・描く文書の `path` を基準にした相対パス・`description`。`backlinks` がオフのときは空
       - name: alias
@@ -521,10 +521,12 @@ elements:
         value: '`command` のエイリアスのとき `idle`。コピーのボタンを押した後は `mount` が `copied`・`failed` に切り替える'
       - name: replacement
         value: 単語が索引の `terms[].avoid`、`aliases` の `avoid` の種類の `name`・`aliases` と `term` の種類の `avoid`、描く文書の用語集の表のやめた言い方の列、参照の表の `glossary[].avoid` のどれかに一致したとき、その用語の `term` と `meaning`（`avoid` の種類のエイリアスは `replacement` を `term` にし `meaning` を指定しない。`term` の種類の `avoid` はそのエイリアスの `name` と `description`。用語集の表はその行の用語の列と意味の列。同じ言い方を複数の用語が持つときは、索引の `terms`、`aliases` の並び、索引の `docs` の順の文書の表の順で先の用語）。一致しないときは指定しない
+      - name: drawValue
+        value: '`render` の、値の出所ごとの相対パスの基準・`resolveIdLink`・同じ値の再利用を持つ関数'
     position: 描く先の要素 > 本文の文字
     description: 本文に出た用語と文書の別名に破線の下線を付け、ポインターとフォーカスで「用語」「関連文書」のツールチップを出す。エイリアスにも破線の下線を付け、種類ごとの区分のツールチップを出す。用語のやめた言い方には波線の下線を付け、「代わりの用語」のツールチップを出す。描いた直後はツールチップを閉じている
     visible_when: 用語・文書の別名・エイリアス・用語のやめた言い方が本文に出て、`glossary`（文書の別名は `backlinks`）がオンのとき。用語は用語の `id`、文書の別名は文書の `id`、エイリアスはエイリアスの `id`、やめた言い方は言い方ごとに、セクションで最初に出たところだけ。コード・リンク・見出し・用語集の表の中には配置しない
-    action: ポインターを乗せるかフォーカスすると開き、ツールチップの上へ移っても開いたまま。Esc で閉じてフォーカスを単語に戻す。タッチの端末では単語のタップで開閉を切り替え、ツールチップと単語の外のタップで閉じる（中のリンクとボタンのタップでは閉じない）。関連文書・エイリアスの URL のリンク・コマンドのコピーのボタンのあるときは Tab で中のリンクとボタンへ移る。単語の上に開き、上に収まらなければ下に開く（設定の `tooltips.placement` が `bottom` のときは下に開き、下に収まらなければ上に開く）
+    action: ポインターを乗せるかフォーカスすると開き、ツールチップの上へ移っても開いたまま。Esc で閉じてフォーカスを単語に戻す。タッチの端末では単語のタップで開閉を切り替え、ツールチップと単語の外のタップで閉じる（中のリンクとボタンのタップでは閉じない）。関連文書・エイリアスの URL のリンク・意味と説明の中のリンクとコードブロック・コマンドのコピーのボタンのあるときは Tab で中のリンクとボタンへ移る。単語の上に開き、上に収まらなければ下に開く（設定の `tooltips.placement` が `bottom` のときは下に開き、下に収まらなければ上に開く）
     refs:
       - to: IF-472-35
         item: constraints[用語と文書の別名の下線]
@@ -538,6 +540,13 @@ elements:
         item: constraints[エイリアスのツールチップ]
         type: references
         when: インターフェース定義『文書を描く』の制約「エイリアスのツールチップ」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-34
+        item: constraints[説明とコメントの本文の描画]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「説明とコメントの本文の描画」を変えるときに、この要素の外観と挙動を突き合わせる。
+    overflow:
+      type: wrap
+      unbounded: true
   - name: 用語集の表
     id: glossary-table
     kind: table
@@ -1500,7 +1509,7 @@ elements:
       - name: quote
         value: マーカーの文字
       - name: bodies
-        value: そのマーカーにまとめたコメントの `body`（保存した順）
+        value: そのマーカーにまとめたコメントの `body`（保存した順）。入力した文字のまま指定する
       - name: ids
         value: そのマーカーにまとめたコメントの `id`（`bodies` と同じ順）
       - name: canEdit
@@ -1517,8 +1526,10 @@ elements:
         value: 「削除」を押したコメントの位置
       - name: removeState
         value: 確認している間は `idle`、削除を待つ間は `removing`、`remove` が reject したら `failed`
+      - name: drawBody
+        value: 部品『Markdownの値』を、`breaks` を `true`、`id:` のリンク先を `resolveIdLink` で解く指定で描く関数
     position: コメントの吹き出し
-    description: タイトル `「{マーカーの文字}」へのコメント`・閉じるボタン・コメントの本文の並び。読み込みと保存の関数が `update`・`remove` を持つときは、コメントごとの本文の右上に「編集」「削除」のアイコンのボタンを配置する。マーカーの下（収まらなければ上）に開き、スクロールと幅の変化に付いていく
+    description: タイトル `「{マーカーの文字}」へのコメント`・閉じるボタン・コメントの本文の並び。本文は部品『Markdownの値』の表示で出し、中のリンクを開ける。読み込みと保存の関数が `update`・`remove` を持つときは、コメントごとの本文の右上に「編集」「削除」のアイコンのボタンを配置する。マーカーの下（収まらなければ上）に開き、スクロールと幅の変化に付いていく
     io: input
     visible_when: マーカーを押してから閉じるまで
     target: 文書を描く.request.commentStore（「保存」で `update` の `body`、確認の「削除」で `remove`）
@@ -1533,6 +1544,10 @@ elements:
         item: constraints[コメントの修正と削除]
         type: references
         when: インターフェース定義『文書を描く』の制約「コメントの修正と削除」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-34
+        item: constraints[説明とコメントの本文の描画]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「説明とコメントの本文の描画」を変えるときに、この要素の外観と挙動を突き合わせる。
     notes:
       エラーメッセージ: '修正できない: `コメントを保存できませんでした。記載したコメントは残っています。もう一度「保存」を押してください。` / 削除できない: `コメントを削除できませんでした。もう一度「削除」を押してください。`（理由は `console.error` に出す）'
     close:
@@ -1541,6 +1556,9 @@ elements:
     initial_focus: 吹き出しそのもの（`tabindex="-1"`）
     return_focus: 閉じるボタンと Esc ではコメントのマーカー。外側の押下では戻さない
     modal: false
+    overflow:
+      type: wrap
+      unbounded: true
   - name: 箇所が見つからないコメントの一覧
     id: comment-orphans
     kind: list
@@ -1550,8 +1568,10 @@ elements:
         value: コメントを付ける.request.store（`load` が返却したコメントのうち、箇所が見つからないものの `quote`・`body`）
       - name: id
         value: 描くごとに文書の中で一意な値
+      - name: drawBody
+        value: 要素「コメントの吹き出し」と同じ
     position: 描く先の要素 > 本文の後
-    description: 本文が書き換わり、付けた箇所が見つからないコメントを、選んだ文字と本文の組で並べる
+    description: 本文が書き換わり、付けた箇所が見つからないコメントを、選んだ文字と本文の組で並べる。本文は部品『Markdownの値』の表示で出す
     label: 箇所が見つからないコメント / 本文が書き換わり、コメントを付けた文字が見つかりません。
     io: output
     visible_when: 箇所が見つからないコメントが 1 つ以上あるとき
@@ -1560,10 +1580,17 @@ elements:
         item: constraints[コメントの箇所]
         type: references
         when: インターフェース定義『文書を描く』の制約「コメントの箇所」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-34
+        item: constraints[説明とコメントの本文の描画]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「説明とコメントの本文の描画」を変えるときに、この要素の外観と挙動を突き合わせる。
     retained_state:
       - what: 一覧
         store: none
         reason: 読み込みの関数が返却したコメントから描く
+    overflow:
+      type: wrap
+      unbounded: true
   - name: 余白のマーカー
     id: comment-marker
     kind: button
