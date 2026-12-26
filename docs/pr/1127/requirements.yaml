@@ -354,7 +354,7 @@ scope_out:
     plan: none
   - item: MindStella の `mdmark_cli.py` の `CLI_DEPENDENCIES`（依存の固定の処理）の削除と、`id:` のリンク先の点検の設定の追加
     reason: MindStella のリポジトリの変更で、今回の変更を含むバージョンの公開を前提にする後続になる
-    plan: to_file
+    plan: shuhei1101/mindstella#1068
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: タグを打つ際に release の作業で記載する
     plan: none
