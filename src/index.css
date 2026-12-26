@@ -2220,7 +2220,6 @@
     /* 列名: 並べ替えのボタンを重ねるときは、押下をボタンが受け、後ろに向きのアイコンの場所を空ける */
     .mdmark-th-label {
       grid-area: 1 / 1;
-      min-width: 0;
 
       &.is-sortable {
         padding-inline-end: 1.35em;
@@ -5043,6 +5042,12 @@
         display: none;
       }
 
+      /* 見出しの文字と列名: 出さないマーカーの場所を空けない */
+      .mdmark-heading[aria-labelledby] > .mdmark-label-text,
+      .mdmark-th-label.is-sortable {
+        padding-inline-end: 0;
+      }
+
       /* 表: 見出し行・ピン止めした列を留める指定を削除し、全ての行を紙に出す */
       .mdmark-table table {
         /* セル: 留める指定と、描く処理が付けた列の最小の幅（style 属性）を削除し、余白を詰めて列の多い表も紙の幅に収める */
@@ -5215,6 +5220,11 @@
 
     .mdmark-th {
       gap: 0;
+    }
+
+    /* 列名: 出さない並べ替えのマーカーの場所を空けない */
+    .mdmark-th-label.is-sortable {
+      padding-inline-end: 0;
     }
 
     > :is(thead, tbody, tfoot) > tr > :is(th, td) {
