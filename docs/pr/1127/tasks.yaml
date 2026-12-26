@@ -44,8 +44,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-26T07:12:58.693084+00:00'
   - process: データ設計
-    status: todo
+    status: done
     note: map の `id:` のリンク先を警告にする指定を、設定の `check` のキーに配置するかを決定する。用語集の表の記法付きの意味の持ち方も対象にする
+    updated_by: planner
+    updated_at: '2026-12-26T07:15:21.609945+00:00'
   - process: インターフェース定義設計
     status: todo
   - process: エージェント・MCP サーバー設計
