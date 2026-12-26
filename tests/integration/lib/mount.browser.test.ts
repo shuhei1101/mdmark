@@ -45980,6 +45980,8 @@ const togglePartOf = ({
           ":scope > :is(.mdmark-section-toggle, .mdmark-sort)",
         ),
   );
+  // 押下の対象は、開いた脚注のツールチップで変わるスクリーンリーダー向けの名前ではなく、テスト用の ID で探させる
+  toggle.dataset["testid"] = `${name}のボタン`;
   return {
     name,
     mark,
@@ -46178,10 +46180,14 @@ test("test_normal_when_links_and_comments_beside_toggles_across_browsers", async
     config,
     docId: "guide",
   });
+  // 脚注の参照は、mount がページの中で一意な ID にし、開いたツールチップの位置を style に残すため、class のみを比べる
   const attributesOf = (root: Element): string[] =>
     [root, ...root.querySelectorAll("*")].map(
       (item) =>
         `${item.tagName} ${[...item.attributes]
+          .filter(
+            ({ name }) => name === "class" || !item.closest(".mdmark-fn-ref"),
+          )
           .map(({ name, value }) => `${name}=${value}`)
           .sort()
           .join(" ")}`,
@@ -46222,14 +46228,9 @@ test("test_normal_when_comment_matches_button_text", async () => {
     el: source,
     opts: { markdown: BUTTON_TEXT_MARKDOWN, config },
   });
-  const content = find({
-    type: HTMLElement,
-    el: source,
-    selector: ".mdmark-content",
-  });
   const range = document.createRange();
   const text = defined(
-    [...content.querySelectorAll("p")].find(({ textContent }) =>
+    [...source.querySelectorAll("p")].find(({ textContent }) =>
       textContent.startsWith("目印"),
     )?.firstChild,
   );
@@ -46237,7 +46238,7 @@ test("test_normal_when_comment_matches_button_text", async () => {
   range.setEnd(text, 2);
   const afterTabs = {
     id: "after",
-    ...draftFromRange({ root: content, range, body: "タブの後ろ" }),
+    ...draftFromRange({ root: source, range, body: "タブの後ろ" }),
   };
   expect(afterTabs.prefix).toContain("二つ目の中身");
   const el = createElement();
@@ -46466,11 +46467,20 @@ test("test_normal_when_row_link_notice_hidden_until_copied_across_browsers", asy
     await vi.waitFor(() => {
       expect(rowAnchorOpacities(el)).toEqual(["0", "0", "0"]);
     });
-    find({
+    // キーボードのフォーカスにするため、表の外のボタンから Tab キーで移る
+    const thirdAnchor = find({
       type: HTMLElement,
       el: third,
       selector: ".mdmark-row-anchor",
-    }).focus();
+    });
+    for (
+      let left = 10;
+      left > 0 && document.activeElement !== thirdAnchor;
+      left -= 1
+    ) {
+      await userEvent.tab();
+    }
+    expect(document.activeElement).toBe(thirdAnchor);
     await vi.waitFor(() => {
       expect(rowAnchorOpacities(el)).toEqual(["0", "0", "1"]);
     });
