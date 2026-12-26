@@ -464,6 +464,82 @@ scenarios:
       - 右側の目次の見出しの文字が、装飾の無い見出しと同じ
       - '`mount` の `destroy` を呼んだ後、見出しとセルの中の要素の並びが、開閉のボタンを付ける前と同じ'
     test: test_normal_when_inline_markup_in_heading
+  - name: 正常シナリオ（見出しの中のリンクとコメントを操作する）
+    setup:
+      - name: mdmark を読み込むページ
+        description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
+      - name: リンクと脚注を持つ見出しの Markdown
+        description: '`## 設定の [変更履歴](#変更履歴) と確認の手順[^1]` と段落、`## 変更履歴` と段落、脚注の定義を持つ文書'
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、1 つ目の見出しの `確認` に付いたコメントを返却する手元の関数
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M-->>P: 開閉のボタンと、見出しの中のリンク・脚注・コメントのマーカーを別々に描く
+        U->>P: Tab で開閉のボタンへ移り、Enter を押す
+        P-->>U: セクションを閉じる
+        U->>P: Tab でコメントのマーカーへ移り、Enter を押す
+        P-->>U: セクションを閉じたまま、コメントの吹き出しを表示
+        U->>P: 吹き出しを閉じ、見出しの中のリンクを押す
+        P-->>U: 変更履歴 の見出しへ移る
+        U->>P: 1 つ目の見出しのリンクでない文字を押す
+        P-->>U: セクションを開いて表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - Tab を押すたびに、開閉のボタン・リンク・コメントのマーカー・脚注の参照・見出しのアンカーへ、それぞれ別にフォーカスが移る
+      - 開閉のボタンで Enter か Space を押すと、開閉の状態のみが変わる
+      - リンク・コメントのマーカー・脚注の参照を、クリック・Enter のどちらで操作しても、`aria-expanded` が変わらない
+      - コメントのマーカーを押すと吹き出しが開き、リンクを押すと `変更履歴` の見出しが画面に入る
+      - 見出しのリンクとマーカーでない文字を押すと、セクションの開閉が切り替わる
+      - 開閉のボタンのスクリーンリーダー向けの名前が、見出しの文字を含む
+      - axe が `nested-interactive` を検出しない
+      - '`mount` の `destroy` を呼んだ後、見出しの中の要素の並びが、開閉のボタンを付ける前と同じ'
+    test: test_normal_when_link_and_comment_in_heading
+  - name: 正常シナリオ（details の範囲のタイトルの中のリンクとコメントを操作する）
+    setup:
+      - name: mdmark を読み込むページ
+        description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
+      - name: リンクを持つ details の範囲の Markdown
+        description: '`## 変更履歴` と段落と、`<!-- details: {"title": "設定の [変更履歴](#変更履歴) と確認の手順"} -->` 〜 `<!-- /details -->` で段落を囲んだ範囲を持つ文書'
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、タイトルの `確認` に付いたコメントを返却する手元の関数
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M-->>P: 閉じた折りたたみと、タイトルの中のリンク・コメントのマーカーを描く
+        U->>P: タイトルのマーカーを押す
+        P-->>U: 閉じたまま、コメントの吹き出しを表示
+        U->>P: 吹き出しを閉じ、タイトルの中のリンクを押す
+        P-->>U: 閉じたまま、変更履歴 の見出しへ移る
+        U->>P: 開閉の操作へフォーカスし、Enter を押す
+        P-->>U: 開いた折りたたみ
+      ```
+
+      <!-- /map -->
+    expected:
+      - 閉じている間も、タイトルの文字・リンク・マーカーが表示され、それぞれ別にフォーカスを受ける
+      - リンクとマーカーを操作しても、折りたたみの開閉が変わらない
+      - 開閉の操作で Enter か Space を押すと開閉し、タイトルのリンクとマーカーでない文字を押しても開閉する
+      - axe が `nested-interactive` を検出しない
+    test: test_normal_when_link_and_comment_in_details_title
 lead: '読者が、見出し（h1〜h4）のセクションと、表の行の下に出す行の詳細を開閉し、全てのセクションや入れ子のセクションをまとめて開閉する。文書の作成者は見出しの直後の `<!-- section: {"open": false} -->` でセクションを閉じた状態で始め、表の後の `<!-- row-detail: {"at": 行の位置} -->` 〜 `<!-- /row-detail -->` で行の詳細を記載する。'
 primary_actor: 読者
 stakeholders:
@@ -488,3 +564,5 @@ tags:
   - name: topic:見出し
   - name: topic:折り返し
   - name: topic:コメント
+  - name: topic:リンク
+  - name: topic:フォーカス

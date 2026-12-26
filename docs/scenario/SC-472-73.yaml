@@ -3539,6 +3539,84 @@ scenarios:
       - 並べ替えの順とコピーした文字が、セルの文字のとおりで、行へのリンクの名前を含まない
       - コメントを付けた列名が、付けない場合と同じ位置で折り返し、マーカーと前後の文字の間に間隔が空かない
     test: test_normal_when_inline_markup_in_row_link_cell
+  - name: 正常シナリオ（行へのリンクを必要な場合のみ表示する）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: ポインターで行を指せる端末で開く
+      - name: 行へのリンクを持つ表の Markdown
+        description: '`<!-- table: {"kind": "data", "features": {"rowlink": {}}} -->` 〜 `<!-- /table -->` で、名前の列を先頭に持つ 3 行の表を囲んだ文書'
+        notes: 名前は上から `りんご`・`みかん`・`りんご飴`
+      - name: クリップボードの権限
+        description: ページにクリップボードへの書き込みを許可する
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 行へのリンクのマーカーを隠した表を描く
+        U->>P: りんご の行を指す
+        P-->>U: りんご の行のみにマーカーを表示
+        U->>P: 表の外を指し、Tab で りんご飴 の行のマーカーへ移る
+        P-->>U: りんご飴 の行のみにマーカーを表示
+        U->>P: みかん の行のマーカーを押し、表の外を指す
+        P-->>U: みかん の行にマーカーとコピーの通知を表示
+        P-->>U: 2 秒後に通知を削除
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後、どの行にもマーカーと、通知の枠線・背景が表示されていない
+      - 行を指している間と、マーカーにフォーカスがある間は、その行のマーカーのみが表示される
+      - マーカーを押した後、その行のマーカーの横に、コピーの結果の文字を持つ通知が枠線つきで表示され、スクリーンリーダーにも通知される
+      - 2 秒後に通知の枠線・背景・文字が表示されなくなり、リンクの先の `みかん` の行のマーカーは表示されたままになる
+      - 表の列の幅と行の高さが、通知の表示の前後で変わらない
+    test: test_normal_when_row_link_shown_on_demand
+  - name: 正常シナリオ（コメントを付けた列名と折りたたみの見出しを操作する）
+    setup:
+      - name: mdmark を読み込むページ
+        description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
+      - name: 並べ替えの表と閉じた表の Markdown
+        description: 名前と更新日の列を持ち、並べ替えのボタンを持つ 3 行の表と、`collapse` の `open` が `false` で `title` が `リリースの一覧` の表を並べた文書
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、列名の `更新日` の `更新` と、折りたたみの見出しの `一覧` に付いたコメントを返却する手元の関数
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M-->>P: 列名と折りたたみの見出しにコメントのマーカーを付けた表を描く
+        U->>P: 列名のマーカーを押す
+        P-->>U: 並び順を変えずに、コメントの吹き出しを表示
+        U->>P: 吹き出しを閉じ、更新日の並べ替えのボタンにフォーカスして Enter を押す
+        P-->>U: 更新日で並べ替えた表
+        U->>P: 折りたたみの見出しのマーカーを押す
+        P-->>U: 表を閉じたまま、コメントの吹き出しを表示
+        U->>P: 吹き出しを閉じ、見出しのマーカーでない文字を押す
+        P-->>U: 開いた表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 列名のマーカーを押した後、コメントの吹き出しが開き、行の並びと `aria-sort` が変わっていない
+      - 並べ替えのボタンで Enter を押した後、行が更新日の順に並び、吹き出しが開いていない
+      - 列名のマーカーでない文字を押しても並べ替わる
+      - 折りたたみの見出しのマーカーを押した後、コメントの吹き出しが開き、表が閉じたままになっている
+      - 折りたたみの見出しのマーカーでない文字を押すと、表が開く
+      - axe が `nested-interactive` を検出しない
+    test: test_normal_when_comment_in_column_name_and_summary
 lead: '文書の作成者が `<!-- table: {JSON のオブジェクト} -->` 〜 `<!-- /table -->` で表を囲み、読者が描かれた表を見出し行を見ながらページのスクロールで読み込み、列で並べ替え・絞り込み・ピン止めし、閉じた表を開き、表と行の URL をコピーする。'
 primary_actor: 読者
 stakeholders:
@@ -3561,3 +3639,6 @@ tags:
   - name: topic:スクロール
   - name: topic:フォーカス
   - name: action:絞り込み
+  - name: topic:リンク
+  - name: topic:コメント
+  - name: topic:通知

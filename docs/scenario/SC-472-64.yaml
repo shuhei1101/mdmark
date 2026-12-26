@@ -231,6 +231,71 @@ scenarios:
       - 太字・リンク・インラインコード・コメントのマーカーが前後の文字と同じ行に続いて並び、付けた文字の各行の高さが 1 行の高さを超えない
       - 種類のアイコンが、装飾の無いタイトルと同じ位置にある
     test: test_normal_when_inline_markup_in_title
+  - name: 正常シナリオ（折りたたみのタイトルの中のリンクとコメントを操作する）
+    setup:
+      - name: mdmark を読み込むページ
+        description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
+      - name: リンクと脚注を持つタイトルの Markdown
+        description: '`## 変更履歴` と段落、1 行目が `> [!WARNING]- 設定の [変更履歴](#変更履歴) と確認の手順[^1]` で本文の段落を持つ引用、脚注の定義を持つ文書'
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、タイトルの `確認` に付いたコメントを返却する手元の関数
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M-->>P: 閉じた注意書きと、タイトルの中のリンク・脚注・コメントのマーカーを描く
+        U->>P: タイトルのマーカーを押す
+        P-->>U: 閉じたまま、コメントの吹き出しを表示
+        U->>P: 吹き出しを閉じ、タイトルの中のリンクを押す
+        P-->>U: 閉じたまま、変更履歴 の見出しへ移る
+        U->>P: 開閉の操作へフォーカスし、Enter を押す
+        P-->>U: 開いた注意書き
+      ```
+
+      <!-- /map -->
+    expected:
+      - 閉じている間も、タイトルの文字・リンク・脚注の参照・マーカーが表示され、それぞれ別にフォーカスを受ける
+      - リンク・脚注の参照・マーカーを操作しても、注意書きの開閉が変わらない
+      - 開閉の操作で Enter か Space を押すと開閉し、タイトルのリンクとマーカーでない文字を押しても開閉する
+      - 開閉の操作のスクリーンリーダー向けの名前が、種類の名前とタイトルの文字を含む
+      - axe が `nested-interactive` を検出しない
+    test: test_normal_when_link_and_comment_in_collapsed_title
+  - name: 正常シナリオ（全ての種類のタイトルにコメントを付ける）
+    setup:
+      - name: mdmark を読み込むページ
+        description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
+        notes: 選べる全てのテーマを、明るい配色と暗い配色で 1 回ずつ描く
+      - name: 5 種のタイトルを持つ注意書きの Markdown
+        description: '`NOTE`・`TIP`・`IMPORTANT`・`WARNING`・`CAUTION` の注意書きを、種類ごとに違う文字のタイトル付きで、折りたたまないものと折りたたむもので並べた文書'
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、全てのタイトルの途中の文字に付いたコメントを返却する手元の関数
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M-->>P: タイトルにコメントのマーカーを付けた注意書きを描く
+        P-->>U: 種類の色のタイトルとマーカーを表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 全てのテーマの明るい配色と暗い配色で、マーカーの中の文字と背景のコントラスト比が 4.5 以上
+      - axe が `color-contrast` を検出しない
+    test: test_normal_when_comment_in_every_kind_title
 lead: 文書の作成者が GitHub と同じ `> [!NOTE]` などの引用で注意書きを記載すると、mdmark が種類ごとのタイトル・色・アイコンを持つ枠に描く。種類の後ろの文字はタイトルにし、末尾に `-` を付けた注意書きは閉じた、`+` を付けた注意書きは開いた折り畳みにする。注意書きは入れ子にできる。
 primary_actor: 文書の作成者
 stakeholders:
@@ -249,3 +314,5 @@ tags:
   - name: topic:部品
   - name: topic:折り返し
   - name: topic:コメント
+  - name: topic:リンク
+  - name: topic:色
