@@ -928,7 +928,7 @@ const isInside = ({
   rect.x + rect.w <= size.width &&
   rect.y + rect.h <= size.height;
 
-/** 線のラベルの置き場所。区間を長い順に参照し、全ての区間で重なる場合のみ、図の中に収まる範囲で、線の横と、その反対側を同じ順に参照する。どこにも無ければ undefined */
+/** 線のラベルの置き場所。区間を長い順に参照し、図の中に収まる重ならない位置が無ければ、線の横と、その反対側を同じ順に参照する。それも無ければ、図の外へはみ出す位置を参照し、どこにも無ければ undefined */
 const placeWireLabel = ({
   points,
   text,
@@ -946,16 +946,18 @@ const placeWireLabel = ({
     segment,
     ...besidePlaces({ segment, text }),
   }));
+  const usual = segments.map((segment) => ({
+    segment,
+    place: labelPlaceOn({ segment, text }),
+  }));
   const candidates = [
-    ...segments.map((segment) => ({
-      segment,
-      place: labelPlaceOn({ segment, text }),
-      bounded: false,
-    })),
+    ...usual.map((item) => ({ ...item, bounded: true })),
     ...sides.flatMap(({ segment, first, second }) => [
       { segment, place: first, bounded: true },
       { segment, place: second, bounded: true },
     ]),
+    // 図の中に収まる位置が無いときだけ、図の外へはみ出す位置を使用する
+    ...usual.map((item) => ({ ...item, bounded: false })),
   ];
   for (const { segment, place, bounded } of candidates) {
     const rect = slideAlong({
@@ -3471,7 +3473,7 @@ const erLabelOn = ({
   };
 };
 
-/** 関連のラベルを、線の縦の区間なら右、横の区間なら上に離して、`avoid` に重ならない位置に配置する。どの区間にも無ければ、図の中に収まる範囲で反対側を同じ順に参照し、それも無ければ undefined */
+/** 関連のラベルを、線の縦の区間なら右、横の区間なら上に離して、`avoid` に重ならない位置に配置する。図の中に収まる位置がどの区間にも無ければ、反対側を同じ順に参照し、それも無ければ、図の外へはみ出す位置を参照する。どこにも無ければ undefined */
 const placeErLabel = ({
   points,
   label,
@@ -3485,14 +3487,17 @@ const placeErLabel = ({
   size: { width: number; height: number };
 }): ErMark | undefined => {
   const segments = erLabelSegments(points);
-  const candidates = [false, true].flatMap((opposite) =>
-    segments.map((segment) => ({ segment, opposite })),
-  );
-  for (const { segment, opposite } of candidates) {
+  // 図の中に収まる位置を、いつもの側・反対側の順に参照し、無いときだけ図の外へはみ出す位置を使用する
+  const candidates = [
+    { opposite: false, bounded: true },
+    { opposite: true, bounded: true },
+    { opposite: false, bounded: false },
+  ].flatMap((side) => segments.map((segment) => ({ segment, ...side })));
+  for (const { segment, opposite, bounded } of candidates) {
     const mark = erLabelOn({ segment, label, opposite });
     const rect = erMarkRect(mark);
     const found = slideAlong({ segment, rect, avoid });
-    if (found && (!opposite || isInside({ rect: found, size })))
+    if (found && (!bounded || isInside({ rect: found, size })))
       return {
         ...mark,
         at: [mark.at[0] + found.x - rect.x, mark.at[1] + found.y - rect.y],

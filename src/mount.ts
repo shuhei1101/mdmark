@@ -190,6 +190,7 @@ const attachDiffInteractions = ({
     longColumnMin: config.table.longColumnMin,
     columnMaxRatio: config.table.columnMaxRatio,
     mediaAutoplay: opts.mediaAutoplay,
+    followHash: opts.headingIds !== false,
   });
 
 /** 差分のプレビューに出す埋め込んだ HTML の範囲を、文書に描くときと同じ描き方で描く関数を作る: 範囲の HTML を `html` のコードブロックに入れ `<!-- html -->` で囲んだ Markdown を文書を描く処理に経由し、得た枠の中身と、配置した要素にその描画の機能のオン・オフと操作できる部品の定義で記法の操作を付ける関数を返却する。`html` の機能がオフのときは枠が無く、空の文字と何もしない関数を返却する */

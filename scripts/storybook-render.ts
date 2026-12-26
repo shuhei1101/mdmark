@@ -1653,7 +1653,7 @@ const MAP_FLOW_LONG_LABEL = `flowchart LR
   a -->|結果| c[出力]
   subgraph g[配置]
     direction TB
-    d[本文] -->|Markdown の補足を読み取る| e[図]
+    d[本文] -->|補足を読み取る| e[図]
   end
   a --> d`;
 
