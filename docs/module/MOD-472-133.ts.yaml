@@ -216,7 +216,7 @@ data_models:
         description: 図の ID（`map-{図の番号}`）
       - name: terms
         type: Record<string, string> | undefined
-        description: 用語から意味への対応
+        description: 用語から意味の HTML への対応（`termsOf` の返却値）
       - name: arrange
         type: MapMindmapArrange
         description: '`tree` を求めた配置。枝の曲線の `svg.map-mindmap-branches` の `data-arrange` に入れる'
@@ -265,7 +265,7 @@ data_models:
         description: 図の ID（`map-{図の番号}`）
       - name: terms
         type: Record<string, string> | undefined
-        description: 用語から意味への対応
+        description: 用語から意味の HTML への対応（`termsOf` の返却値）
       - name: pair
         type: string | undefined
         description: ブロック図で 2 つ目に選んだブロックか入れ子のブロック。指定すると 2 つと間の線だけを残す（構成図のノードの 2 つの選択と同じ）
@@ -335,6 +335,13 @@ functions:
       | `aria-label` | `「{タイトル}」の説明` |
       | 置き場所 | タイトルのボタンの外 |
 
+      `terms`（用語から意味の HTML への対応）の用語は、出る場所ごとに次のとおり出す。ほかの図の種類も同じにする。
+
+      | 場所 | 出し方 |
+      | --- | --- |
+      | ノードの名前などの文字 | `renderText` に意味の HTML を参照する `lookup` を指定し、下線と `kind: term` のツールチップにする |
+      | 説明のツールチップの文 | フォーカスを持たない下線にし、末尾に「{用語}：{意味}」の行を並べる。意味は `withoutValueFocus` を適用した HTML にする |
+
       ノードと線を押す場所はフォーカスできるボタンにする。
 
       説明（`notes` の `tip`）とラベルを持つ線は、描いたラベル（`span.mdmark-diagram-label.has-tip`）だけをツールチップの持ち主にし、線の押せる帯（`g.map-wire-hit`）には `data-tip-owner` を付けない。ラベルを持たない線と、ラベルの置き場所が無くラベルを描かない線と、注記だけを持つ線は、押せる帯を持ち主にする。
@@ -379,7 +386,7 @@ functions:
 
       データの印は `resolvePacketMark` で線ごとの見た目を決め（線の番号は `layout.wires` の順、出発点のノードの色は種類の色、無ければ `styles` の枠線の色か塗りの色、色を指定したノードの有無はそのどちらかを持つノードが 1 つでもあるか）、`renderPackets` で描く。データの印の層（`svg.map-packets`）に `data-packet-palette` を `packetStyle.palette` の値で付ける。印の SVG は線の SVG の後、ノードと線のラベルの前に置き、重なりを線 → 印 → ノード → 線のラベルの順にする。
 
-      線のラベルの幅が、ラベルを配置する区間（線の最も長い区間）の長さより長いときは、線に重ねず、横の区間は線の上、縦の区間は線の右に 6px 離して置き、`data-beside` を付ける（線より短いラベルは今のまま）。軸と格子の配置の図の線のラベル（`renderMapAxisGrid`）も同じ置き方にする。ラベルの幅は最も広い行の幅、高さは `wireLabelHeight` にする。ラベルの矩形が、2 行以上のタイトルの行（`titleHeight` が `MAP_LAYOUT.groupTitle` より大きい開いたグループの上端から `titleHeight` まで）に重なる場合は、線の区間を長い順に参照し、区間の中でタイトルの行を避ける最も近い位置へずらす。避けられる区間が無ければ位置を変えない。
+      線のラベルの幅が、ラベルを配置する区間（線の最も長い区間）の長さより長いときは、線に重ねず、横の区間は線の上、縦の区間は線の右に 6px 離して置き、`data-beside` を付ける（線より短いラベルは今のまま）。軸と格子の配置の図の線のラベル（`renderMapAxisGrid`）も同じ置き方にする。ラベルの幅は最も広い行の幅、高さは `wireLabelHeight` にする。ラベルの矩形が、タイトルの行（開いたグループの上端から `titleHeight` まで。行の数によらない）に重なる場合は、線の区間を長い順に参照し、区間の中でタイトルの行を避ける最も近い位置へずらす。避けられる区間が無ければ位置を変えない。
 
       改行の文字を持つ名前とタイトルは、次のとおり出す。
 
@@ -388,7 +395,7 @@ functions:
       | ノードの名前・線のラベル・開いたグループのタイトル | 改行の文字のまま出す |
       | 閉じたグループのタイトル・`aria-label`・`title`・ツールチップの見出しとまとめた線の並び | `toSingleLineLabel` で 1 行にする |
 
-      開いたグループの面に、`layout` の `titleHeight` を `--map-group-title-height` として指定する。`titleHeight` が `MAP_LAYOUT.groupTitle` より大きいタイトル（描いて 2 行以上のタイトル）と、そのタイトルの行（`.map-group-head`）に class `is-multiline` を付ける。`nodeParts` の `nameRow` を持つノードには、その高さを `--map-name-row` として指定し、`layout` のノードの `label` が改行の文字を持てば class `map-multiline-name` を付ける
+      開いたグループの面に、`layout` の `titleHeight` を `--map-group-title-height` として指定する。タイトルの折り返し・右端に空ける幅・線より前面に描く指定は、行の数で分けずに `src/index.css` が全ての開いたグループに適用する。`nodeParts` の `nameRow` を持つノードには、その高さを `--map-name-row` として指定し、`layout` のノードの `label` が改行の文字を持てば class `map-multiline-name` を付ける
     scope: public
     callees:
       - MOD-747-1#functions[textColorOn]
@@ -398,6 +405,8 @@ functions:
       - MOD-472-141#functions[wireLabelHeight]
       - MOD-1037-1#functions[toSingleLineLabel]
       - '#functions[placeWireLabels]'
+      - MOD-472-172#functions[renderText]
+      - MOD-1127-2#functions[withoutValueFocus]
     args:
       - name: args
         type: MapFlowArgs
@@ -562,7 +571,7 @@ functions:
         summary: 改行を持つ名前・線のラベル・グループのタイトル
         condition: 全て 2 行の、説明を持つノード・線のラベル・開いたグループ・閉じたグループ
         mock: なし
-        expected: 名前・ラベル・開いたグループのタイトルが改行の文字を持ち、グループの面の `--map-group-title-height` が 48px で、タイトルとタイトルの行が `is-multiline` を持つ。全ての `aria-label`・ツールチップの見出し・閉じたグループのタイトルは空白
+        expected: 名前・ラベル・開いたグループのタイトルが改行の文字を持ち、グループの面の `--map-group-title-height` が 48px。全ての `aria-label`・ツールチップの見出し・閉じたグループのタイトルは空白
       - name: test_render_map_flow_when_beside_label_lines
         case: 正常
         summary: 線の横に置く、改行を持つラベル
@@ -577,10 +586,10 @@ functions:
         expected: 対になるキーの模様・太さ・色で、矢じりの無い線に `marker-end` が無い。`dash` を加えた場合は破線で矢じりが無く、`head` を加えた場合のみ矢じりを持つ。`-->` は矢じりを持ち、`--o` は `-->` の値を使用しない
       - name: test_render_map_flow_when_label_on_title
         case: 正常
-        summary: 線のラベルを、折り返したタイトルの行から離す
+        summary: 線のラベルを、タイトルの行から離す
         condition: 外から中へ入る縦の線の中央が、2 行のタイトルの行に重なる配置と、1 行のタイトルの行に重なる配置
         mock: なし
-        expected: 2 行の場合はラベルの矩形がタイトルの行に重ならず線の上にある。1 行の場合は今の位置
+        expected: どちらの場合も、ラベルの矩形がタイトルの行に重ならず線の上にある
       - name: test_render_map_flow_when_label_unplaced
         case: 正常
         summary: 置き場所が無いラベルを描かず、線の押せる帯のツールチップに出す
@@ -593,6 +602,12 @@ functions:
         condition: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `LR` と `TB` の `flowchart` を配置する
         mock: なし
         expected: ラベルを持つ線の数だけ `span.mdmark-diagram-label` があり、`wireLabelWidth` と `wireLabelHeight` の矩形が、どのノードともほかのラベルとも重ならない
+      - name: test_render_map_flow_when_term_markdown
+        case: 正常
+        summary: 用語の意味の HTML を、ツールチップにはそのまま、説明の末尾の行にはリンクを除いて出す
+        condition: 部品設計『図のツールチップ』の TermMarkdown と HintWithTermMarkdown の定義で、`terms` の値が入れ子の `span`（箇条書き）を含む HTML
+        mock: なし
+        expected: 用語のツールチップが `terms` の値と同じ HTML を持つ。「補足：」の行に `strong` があり、`a`・`tabindex` が無く、開始タグと閉じタグの数が一致する
   - name: renderMapSequence
     title: mapのシーケンス図のHTML
     kind: 関数
@@ -854,7 +869,7 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: 同じ状態への遷移ごとの `renderMapState` を並べた `svg.map-state-loops` と、置き場所が無いラベルのツールチップ。ラベルは、線の上の区間のすぐ上の位置から、ノード・2 行以上のタイトルの行・先に配置した同じ状態への遷移のラベルに重ならない最も近い位置へ、上の区間に沿って左右にずらす。上の区間と左右に重なる範囲に置き場所が無ければ、ラベルを描かず、`renderMapFlow` の置き場所が無いラベルと同じ規則のツールチップ（見出しがラベル、本文が説明、その後ろに注記。`hints` が `false` なら見出しのみ）を作る
+    summary: 同じ状態への遷移ごとの `renderMapState` を並べた `svg.map-state-loops` と、置き場所が無いラベルのツールチップ。ラベルは、線の上の区間のすぐ上の位置から、ノード・開いたグループのタイトルの行・先に配置した同じ状態への遷移のラベルに重ならない最も近い位置へ、上の区間に沿って左右にずらす。上の区間と左右に重なる範囲に置き場所が無ければ、ラベルを描かず、`renderMapFlow` の置き場所が無いラベルと同じ規則のツールチップ（見出しがラベル、本文が説明、その後ろに注記。`hints` が `false` なら見出しのみ）を作る
     scope: public
     args:
       - name: args
@@ -1092,7 +1107,7 @@ functions:
         summary: 2 行以上のタイトルの group のアイコン
         condition: モックの `ARCH` を配置し、group の `titleHeight` を 48 にする
         mock: なし
-        expected: '`cloud`・`app` の `.map-group-head` が `is-multiline` を持ち、タイトルのアイコンが 1 つずつある'
+        expected: '`cloud`・`app` の面の `--map-group-title-height` が 48px で、タイトルのアイコンが 1 つずつある'
   - name: rewireMapArchitecture
     title: アーキテクチャ図の線の再計算
     kind: 関数
@@ -1560,7 +1575,7 @@ functions:
     usecase: Mermaidと補足で図を描く
     role: 処理
     scope: public
-    summary: 線を記載した順に、ノード・先に配置したラベル・2 行以上のタイトルの行に重ならない置き場所を決める
+    summary: 線を記載した順に、ノード・先に配置したラベル・開いたグループのタイトルの行に重ならない置き場所を決める
     args:
       - name: args
         type: '{ layout: MapLayout; reserved?: Rect[] }'
@@ -1570,7 +1585,7 @@ functions:
       type: 'Map<string, { at: [number, number]; beside: boolean; rect: Rect }>'
       description: 線の ID から、ラベルの中心・線の横に離すか・ラベルの矩形。置き場所が無い線と、ラベルを持たない線（閉じたグループへまとめた線を含む）は入れない
     process: |-
-      1. 重ねない矩形を、ノード（閉じたグループと薄く残したノードを含む）・開いたグループの 2 行以上のタイトルの行・`reserved` から作る
+      1. 重ねない矩形を、ノード（閉じたグループと薄く残したノードを含む）・開いたグループのタイトルの行（行の数によらない）・`reserved` から作る
       2. ラベルを持つ線ごとに、区間を長い順に参照し、区間の中ほどに最も近い、重ならない位置を探す。ラベルが区間より長い場合は、横の区間は線の上、縦の区間は線の右に離す。まっすぐ続く区間は 1 つにつないでから参照する。区間の中ほどのラベルが図の端を越える場合は、区間に沿って図の中へずらした位置を参照する。図の中に収まる位置が全ての区間に無い場合のみ、線から離した位置を、横の区間は上・下、縦の区間は右・左の順に探し、図の中に収まる位置を使用する。それも無い場合のみ、図の外へはみ出す位置を初めと同じ順に探す
       3. 見つかった位置の矩形を重ねない矩形に加え、次の線へ進む
     callees:
@@ -1613,6 +1628,12 @@ functions:
         condition: 図の左端の近くの横の線が、線より長いラベルを持つ
         mock: なし
         expected: ラベルの左端が図の左端に接し、線の上にある
+      - name: test_place_wire_labels_when_single_line_title
+        case: 正常
+        summary: 1 行のタイトルの行にも重ねない
+        condition: 最も長い区間の中央が、高さ 36px のタイトルの行に重なる線のラベル
+        mock: なし
+        expected: ラベルの矩形が、グループの上端から 36px までの矩形と重ならない
     refs:
       - to: IF-472-35
         item: constraints[map の線のラベルの置き場所]
@@ -1625,7 +1646,7 @@ functions:
     usecase: Mermaidと補足で図を描く
     role: 処理
     scope: internal
-    summary: 全ての関連の多重度を配置した後に、関連のラベルを、テーブル・多重度・先に配置したラベル・2 行以上のタイトルの行に重ならない位置に配置する。`renderMapErMarks`・`renderMapErFanouts`・`renderMapErDiagram` が同じ結果を使用する
+    summary: 全ての関連の多重度を配置した後に、関連のラベルを、テーブル・多重度・先に配置したラベル・開いたグループのタイトルの行に重ならない位置に配置する。`renderMapErMarks`・`renderMapErFanouts`・`renderMapErDiagram` が同じ結果を使用する
     args:
       - name: args
         type: '{ layout: MapLayout; relations: MapErRelation[] }'

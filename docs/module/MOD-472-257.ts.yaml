@@ -14,17 +14,18 @@ data_models:
         type: string[]
         description: 照合する単語。`normalizeWord` で正規化した単語を、長い単語から並べる
       - name: terms
-        type: 'Map<string, { id: string; meaning: string; alias?: MdmarkAlias }>'
-        description: 正規化した単語から、優先の順（索引の `terms` → エイリアス（指定した並び） → 描く文書の表 → ほかの文書の表）で選んだ用語。エイリアスは `id` を `alias:{エイリアスの id}`、`meaning` を `description`（無ければ空文字）にし、`alias` にそのエイリアスを持つ
+        type: 'Map<string, { id: string; meaning: string; meaningMarkdown?: string; source: DescriptionSource; alias?: MdmarkAlias }>'
+        description: 正規化した単語から、優先の順（索引の `terms` → エイリアス（指定した並び） → 描く文書の表 → ほかの文書の表）で選んだ用語。エイリアスは `id` を `alias:{エイリアスの id}`、`meaning` を `description`（無ければ空文字）にし、`alias` にそのエイリアスを持つ。`source` は意味の出所（索引は `index`、用語集の表は表を持つ文書の `docId` を持つ `glossary`、エイリアスは `alias`）、`meaningMarkdown` は用語集の表の用語が持つ同じ名前の値
       - name: docs
         type: Map<string, MdmarkIndexDoc[]>
         description: 正規化した単語から、その単語を `aliases` に持つ文書（索引の `docs` の順）
       - name: avoided
-        type: 'Map<string, { id: string; term: string; meaning?: string; alias?: MdmarkAlias }>'
+        type: 'Map<string, { id: string; term: string; meaning?: string; meaningMarkdown?: string; source: DescriptionSource; alias?: MdmarkAlias }>'
         description: |-
           正規化したやめた言い方から代わりの用語（`glossary` がオンのとき、索引の `terms[].avoid`、エイリアスの `avoid` の種類の `name`・`aliases` と `term` の種類の `avoid`、用語集の表の用語の `avoid` から。同じ言い方は索引の `terms`、エイリアスの並び、索引の `docs` の順の文書の表の順で先の用語）。
           `avoid` の種類は `term` を `replacement` にして `meaning` を持たず、`term` の種類は `term` を名前、`meaning` を `description` にする。
           エイリアスの代わりの用語は `id` を `alias:{エイリアスの id}` にし、`alias` にそのエイリアスを持つ。
+          `source` と `meaningMarkdown` は `terms` と同じ決まりで、代わりの用語の意味の出所を持つ。
           用語の単語・別名と同じ単語は入れない。
           `words` には入れず、照合でやめた言い方を利用側だけが `words` に追加する
       - name: written
@@ -134,6 +135,12 @@ functions:
         condition: '`aliases` が `env` の `開発サーバー`・`command` が空の `command` の `単体テスト`・`url` の `課題の一覧`。もう 1 つは同じ `aliases` で `features.glossary` が `false`'
         mock: なし
         expected: 前者の `words` が `課題の一覧` だけを持ち、後者の `words` が空
+      - name: test_build_dictionary_when_sources
+        case: 正常
+        summary: 用語とやめた言い方に、意味の出所と記法を保った意味を持たせる
+        condition: 索引の用語 `A`・エイリアスの `term` の `B`・`docId` が `glossary` で `meaningMarkdown` を持つ用語集の表の用語 `C` が、それぞれ `avoid` を 1 つずつ持つ
+        mock: なし
+        expected: '`terms` と `avoided` のどちらも、`source` が順に `{ kind: "index" }`・`{ kind: "alias" }`・`{ kind: "glossary", docId: "glossary" }` で、`C` のみが `meaningMarkdown` を持つ'
   - name: findWords
     title: 単語の区切りで単語を照合する
     container: src/knowledge/dictionary.ts

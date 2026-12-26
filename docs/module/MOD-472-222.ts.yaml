@@ -22,6 +22,8 @@ functions:
       | `sections` がオン | セクションの見出し（h1〜h4）を開閉のボタンにして、`data-section="closed"` の中身を `hidden="until-found"` にする |
       | `row-details` がオン | 詳細を持つ行に開閉のボタンを配置して詳細の行を閉じる |
 
+      開閉のボタンと同じ要素に並べる文字（見出しのアンカーのほかの中身と、詳細を持つ行の先頭のセルの中身）は、1 つの `span.mdmark-label-text` で包む。先頭のセルの直下に `mdmark-label-text` か `mdmark-row-link-cell`（中に `mdmark-label-text` を持つ）があれば、包まない。削除する関数は、包んだ要素を取り除いて元の並びに戻す。
+
       見出しが差分のブロック（`div.mdmark-diff-block`）の中にあるときは、そのブロックの次の兄弟の `mdmark-section-body` をセクションの中身にする。
       セクションの開閉の関数を `sectionSetters` に記録する。
       中身が `id` を持たない場合（`headingIds` が `false` の文書）は、ページで一意な `mdmark-section-{通し番号}` を付けてボタンの `aria-controls` から指し、削除する関数で取り除く。
@@ -160,6 +162,18 @@ functions:
         condition: '`headingIds: false` で描いた `## A` を 2 つの要素に配置し、別々の `states` を指定して付け、1 つ目の `A` を閉じてから削除する。同じ HTML を再描画した要素に同じ `states` でもう一度付ける'
         mock: なし
         expected: '2 つの要素の中身の `id` が違い、それぞれのボタンの `aria-controls` と一致する。削除した後は中身が `id` を持たない。`states` の `section-a` が `open: false` で、もう一度付けた後の `A` が閉じている'
+      - name: test_attach_sections_when_inline_markup
+        case: 正常
+        summary: 装飾を持つ見出しと先頭のセルの文字を 1 つの要素で包み、削除すると元に戻す
+        condition: '`## 前の**太字**と\`code\`の後` と、先頭のセルが同じ文字の詳細を持つ行を `render` で描いて付け、削除する'
+        mock: なし
+        expected: 付けた後は、見出しのボタンの直下が `span.mdmark-label-text` 1 つ、`span.mdmark-row-head` の直下が開閉のボタンと `span.mdmark-label-text` の 2 つ。削除した後は `innerHTML` が付ける前と等しい
+      - name: test_attach_sections_when_row_link_cell
+        case: 正常
+        summary: 行へのリンクを持つセルを二重に包まない
+        condition: '`rowlink` の機能と行の詳細を持つ表'
+        mock: なし
+        expected: 先頭のセルの中の `mdmark-label-text` が 1 つで、`span.mdmark-row-head` の直下が開閉のボタンと `span.mdmark-row-link-cell` の 2 つ
     refs:
       - to: MOD-583-17
         item: functions[rowIdFromHash]

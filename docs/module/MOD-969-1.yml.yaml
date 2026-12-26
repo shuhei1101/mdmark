@@ -6,7 +6,7 @@ constants:
   - name: developDistWorkflow
     title: develop の配布物の再作成のワークフロー
     container: .github/workflows/develop-dist.yml
-    summary: '`ubuntu-latest` で、ref の取得（`fetch-depth: 0`） → Node 24 → `npm ci` →（`test_registry` が `none` でない場合）`node scripts/fake-npm-registry.ts` をバックグラウンドで起動 → `npm run build -- --develop` → 差分があれば生成物の commit と push →（push した場合）jsDelivr のキャッシュの削除 → `node scripts/npm-package.ts prepare --channel develop` →（`published=false` の場合）`node scripts/npm-package.ts publish --dir {out} --tag {dist_tag} --registry {registry}` → `node scripts/npm-package.ts wait-visible --registry {registry} --version {version}` → `node scripts/npm-package.ts site-version --config docs/_config.yml --version {version}` →（`changed=true` の場合）読み込み先の commit と push → 失敗の通知 → 成果物のアップロードを実行する'
+    summary: '`ubuntu-latest` で、ref の取得（`fetch-depth: 0`） → Node 24 → `npm ci` →（`test_registry` が `none` でない場合）`node scripts/fake-npm-registry.ts` をバックグラウンドで起動 → `npm run build -- --develop` → 差分があれば生成物の commit と push →（push した場合）jsDelivr のキャッシュの削除 → `node scripts/npm-package.ts prepare --channel develop --source .`（CLI の起動に要るものが無ければ終了コード 1 で step を失敗にする） →（`published=false` の場合）`node scripts/npm-package.ts publish --dir {out} --tag {dist_tag} --registry {registry}` → `node scripts/npm-package.ts wait-visible --registry {registry} --version {version}` → `node scripts/npm-package.ts site-version --config docs/_config.yml --version {version}` →（`changed=true` の場合）読み込み先の commit と push → 失敗の通知 → 成果物のアップロードを実行する'
     entries:
       - key: on
         value: '`push.branches: [develop]` と `workflow_dispatch.inputs`（`ref`・`failure_label`・`purge_url_prefix`・`test_registry`）'
@@ -20,6 +20,8 @@ constants:
         value: インターフェース定義の全体のフローのノードと同じ（ref を取得する `checkout`・Node を入れる `setup_node`・依存を入れる `install`・テスト用の registry を起動する `test_registry`・配布物をビルドする `build`・差分があれば commit して push する `commit`・キャッシュを削除する `purge`・npm へ公開する `publish`・サイトの読み込み先を書き換える `site_version`・失敗の Issue を起票するかコメントする・テスト用の registry の中身を上げる）。失敗の通知の step は id から step の名前への対応に `site_version` を含める
       - key: サイトの読み込み先を書き換える
         value: "`if: success() && steps.publish.outcome == 'success'`。`wait-visible` が終了コード 1 なら失敗にする。`site-version` が `changed=true` を出した場合のみ `github-actions[bot]` で `公開ドキュメントのサイトの読み込み先を {バージョン} にする` を commit し、`HEAD:{ref}` へ push する"
+      - key: npm へ公開する
+        value: '`prepare` の出力を `tee` につなぐため、`set -o pipefail`（`shell: bash` の指定）で `prepare` の失敗を step の失敗にする'
     refs:
       - to: IF-805-1
         type: requires

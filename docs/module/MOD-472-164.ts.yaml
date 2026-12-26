@@ -13,13 +13,15 @@ functions:
     side_effects: 吹き出しの中の `li` を書き換え、`store.update`・`store.remove` を呼ぶ
     args:
       - name: options
-        type: '{ bubble: HTMLElement; store: MdmarkCommentStore; docId: string; isActive: () => boolean; onUpdated: ({ id, body }: { id: string; body: string }) => void; onRemoved: (id: string) => boolean; confirmDiscard: () => boolean; onEmpty: () => void }'
+        type: '{ bubble: HTMLElement; comments: MdmarkComment[]; drawBody: DrawCommentBody; store: MdmarkCommentStore; docId: string; isActive: () => boolean; onUpdated: ({ id, body }: { id: string; body: string }) => void; onRemoved: (id: string) => boolean; confirmDiscard: () => boolean; onEmpty: () => void }'
         required: true
-        description: '`renderCommentBubble` で開いた吹き出し・読み込みと保存の関数・対象の ID・付けたコメントがまだ削除されていないか・修正できたときと削除できたときに `attachComments` へ通知する関数（`onRemoved` は同じマーカーにコメントが残るかを返却する）・書き換えた本文を破棄してよいかを確認する関数・`sync` の後にコメントが 1 件も残らなくなったことを通知する関数'
+        description: '`renderCommentBubble` で開いた吹き出し・吹き出しに出したコメント・本文を描く関数・読み込みと保存の関数・対象の ID・付けたコメントがまだ削除されていないか・修正できたときと削除できたときに `attachComments` へ通知する関数（`onRemoved` は同じマーカーにコメントが残るかを返却する）・書き換えた本文を破棄してよいかを確認する関数・`sync` の後にコメントが 1 件も残らなくなったことを通知する関数'
     returns:
       type: '{ cancel: () => boolean; canLeave: () => boolean; state: () => "clean" | "dirty" | "busy"; sync: (comments: MdmarkComment[]) => void }'
       description: 開いている入力欄か削除の確認を閉じる関数。閉じたか、修正・削除を待っているなら真、どちらも開いていなければ偽を返却する。`canLeave` は吹き出しを閉じてよいか、`state` は待つ間が `busy`・本文を書き換えていれば `dirty`・ほかは `clean`、`sync` は再読み込みで残した吹き出しに読み込んだコメントを反映する
     process: |-
+      本文は、コメントの `id` ごとに、入力した文字のままの値を `Map` に保持する。初めは `comments`、保存が解決した場合は書き換えた本文、`sync` では読み込んだコメントの値にする。編集の下書き・書き換えたかの比較・`li` の再描画はこの値を使用し、描いた要素の文字からは取得しない（Markdown の記号が失われるため）。
+
       1. 吹き出しの押下を受け、押したボタンの `data-action` と `li` の `data-comment-id` で振り分ける。入力欄と削除の確認は吹き出しの中で同時に 1 つだけ開く（開くときは開いている方を閉じる）
       2. 「編集」は、その `li` を `renderCommentItem` の入力欄（`draft` は今の本文、`state: idle`）に替え、本文の欄へフォーカスを移す
       3. 入力欄の「保存」は、本文の前後の空白を落として空なら `state: empty` にして本文の欄へフォーカスを移す。空でなければ `state: saving` にして `store.update({ docId, id, body })` を待つ。待つ間に `isActive()` が偽になれば何もしない。reject したら `update`・`docId`・`id`・元のエラーを `console.error` に出し、吹き出しが残っていれば `state: failed` にして本文の欄へフォーカスを移す。解決したら `onUpdated(id, body)` を呼び、吹き出しが残っていれば `li` を書き換えた本文の表示に替えて「編集」へフォーカスを移す
@@ -111,6 +113,18 @@ functions:
         condition: 1 件の吹き出しで `remove` を待たせ、空の配列で `sync` を呼んでから解決する
         mock: 合図で解決する `remove`。`onEmpty` は呼ばれたかを記録する
         expected: 待つ間は削除の確認が残り、解決後に `onEmpty` が 1 回呼ばれる
+      - name: test_attach_comment_actions_when_markdown_body
+        case: 正常
+        summary: 編集欄に記号を含む入力した文字を入れ、表示は指定した関数で描く
+        condition: 本文が `**a**\n- b` の 1 件で、「編集」→末尾に ` c` を加えて「保存」→もう一度「編集」→「キャンセル」→「削除」と操作する
+        mock: '`update` は引数を記録して解決する。`drawBody` は `<strong>` で包んだ文字を返却する'
+        expected: 1 回目の編集欄が `**a**\n- b`、`update` の `body` と 2 回目の編集欄が `**a**\n- b c`。キャンセルの後と削除の確認の間の本文が `drawBody` の HTML
+      - name: test_attach_comment_actions_when_link_clicked
+        case: 正常
+        summary: 本文の中のリンクの押下では何も開かない
+        condition: '`drawBody` が `a` を返却する吹き出しで、リンクを押す'
+        mock: リンクの既定の動きは、テストが吹き出しの外側で止める
+        expected: 入力欄と削除の確認が開かず、押下の `defaultPrevented` が吹き出しの中では `false`
     refs:
       - to: IF-472-35
         item: constraints[コメントの修正と削除]

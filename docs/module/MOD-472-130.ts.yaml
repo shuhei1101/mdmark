@@ -431,7 +431,7 @@ functions:
         summary: 改行を持たない長いタイトルの行の数を配置に反映する
         condition: 全角 40 文字のタイトルの `subgraph` と、全角 2 文字のタイトルの `subgraph` を持つ範囲を描く
         mock: なし
-        expected: 長いタイトルの `--map-group-title-height` が、描いた行の数 n の `12 + 18 × n` px で、タイトルの下端が中のノードの上端より上。短いタイトルは 36px で `is-multiline` を持たない
+        expected: 長いタイトルの `--map-group-title-height` が、描いた行の数 n の `12 + 18 × n` px で、タイトルの下端が中のノードの上端より上。短いタイトルは 36px
       - name: test_attach_map_flow_when_title_estimate_differs
         case: 正常
         summary: 見積もりと描いた行の数の違いを、上限の回数の中で解消する
@@ -468,6 +468,12 @@ functions:
         condition: ラベルを持つ線の途中へ、別のノードを Alt + 矢印キーで動かす。続けて線の区間を動かす
         mock: なし
         expected: どちらの後も、描いたラベルの矩形がノードの矩形と 1px を超えて重ならない
+      - name: test_attach_map_flow_when_wire_crosses_title
+        case: 正常
+        summary: 線が通る 1 行のタイトルの行の要素を全て押せるようにする
+        condition: '`index.css` を読み込んだページに、部品設計『mapの構成図』の WireCrossesTitle と GroupTitleWidths の定義を描く'
+        mock: なし（ブラウザ）
+        expected: 開閉のボタン・タイトルのボタン・説明のマーカーの内側の点で `elementFromPoint` がその要素か中の要素を返却し、タイトルのボタンが 24px 四方以上で、全てのタイトルの行の右端がグループの右端から 24px 以上離れる
     notes:
       計画した変更・書き出し・一覧の表示: '補足の `changes`（`parseMapData` と `collectMapProblems` で使用できない値・種類・キーを除いたもの）を `renderMapFlow` の `changes` に指定する。ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図は `extension` を通して同じ経路を通る。`renderDiagramFrame` に `exportable: true`・`listable: true` を指定し、`attachMapList` を `flowListItems`（今の図・`notes`・`changes`・種類の名前）で付け、片付ける関数を `destroy` で呼ぶ。描き直しても一覧の表示の状態は保たない'
   - name: drawnTextLines
@@ -494,6 +500,36 @@ functions:
     returns:
       type: number
       description: 描いた行の数。文字の要素が無いか、要素の高さが 0 なら 0
+  - name: termsOf
+    title: 範囲の用語の意味を読み込む
+    kind: 関数
+    container: src/map/flow-view.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: 範囲の `data-map-terms` を JSON として読み込み、用語ごとの意味の HTML に `sanitizeValueHtml` を適用して返却する。全ての図の種類が使用する
+    args:
+      - name: range
+        type: HTMLElement
+        required: true
+        description: map の範囲の要素
+    returns:
+      type: Record<string, string> | undefined
+      description: 用語から意味の HTML への対応。属性が無ければ `undefined`。文字列でない値は除く
+    callees:
+      - MOD-472-214#functions[sanitizeValueHtml]
+    unit_tests:
+      - name: test_terms_of
+        case: 正常
+        summary: 値の要素を残し、出力しない要素を取り除く
+        condition: '`data-map-terms` が、`renderMarkdownValue` の出力・`<img src=x onerror=alert(1)>`・数値を値に持つ範囲と、属性の無い範囲'
+        mock: なし（ブラウザ）
+        expected: 1 つ目が同じ HTML、2 つ目が空の文字列、3 つ目のキーが無い。属性の無い範囲は `undefined`
+    refs:
+      - to: IF-472-35
+        item: constraints[map の用語の下線]
+        type: requires
+        when: 関数 `termsOf` を変える際に、インターフェース定義『文書を描く』の制約「map の用語の下線」を守っているかを確認する。
 lead: 'map の構成図の描画と、選んだノードの線と経路の強調を受け持ち、構成図の描画と操作を変えるときに参照する。'
 notes:
   再利用と新規作成の判定: |-

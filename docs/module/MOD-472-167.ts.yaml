@@ -35,6 +35,16 @@ constants:
         item: limitations[まとめたときのライセンスの表示]
         type: requires
         when: 定数 `EMBEDDED_LICENSES_DIR` を変えるときに、外部ライブラリ『MCP-SDK』の制限「まとめたときのライセンスの表示」に抵触しないかを確認する。
+  - name: CLI_EXTERNALS
+    title: CLI がまとめずに読み込む依存
+    container: scripts/bundle.ts
+    summary: '`dist/cli.js` に含めず、パッケージの `dependencies` から読み込む依存の名前。`build.ts` の `external` と、`npm-package.ts` の公開用の `dependencies` が使用する'
+    value: '["yaml", "esbuild"]'
+    refs:
+      - to: IF-472-41
+        item: constraints[CLI の配布物]
+        type: requires
+        when: 定数 `CLI_EXTERNALS` を変える際に、インターフェース定義『配布物をビルドする』の制約「CLI の配布物」を守っているかを確認する。
 lead: 'Node とブラウザのまとめの設定・postcss の差し替え・ライセンスの抽出を受け持ち、配布物のまとめ方を変えるときに参照する。'
 tags:
   - name: topic:バンドル
@@ -116,3 +126,8 @@ functions:
         message: 'ライセンスの本文が無い: {名前}（scripts/licenses/{ファイル名} を配置する）'
 notes:
   単体テスト: ライセンスの関数は、呼び出し元の `writeThirdPartyLicenses`（モジュール構成『build.ts』）と `writePluginLicenses`・`listEmbeddedPackages`（モジュール構成『build-plugin.ts』）の単体テストが、名前の取り出し・並び順・本文が無い場合の例外を確認する。
+  依存の無い実行: npm-publish.yml は依存を入れずに `npm-package.ts` を実行するため、このファイルは `node_modules` の値を import しない（esbuild は型のみ）
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `CLI_EXTERNALS`（移す） | external・依存・dependencies・yaml | `build.ts` の内部の定数 `CLI_EXTERNALS` | 既存をこのファイルへ移し、`build.ts` と `npm-package.ts` が import する。公開のスクリプトが `build.ts` を import すると、依存の無い環境で実行できない |

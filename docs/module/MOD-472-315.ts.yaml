@@ -326,7 +326,7 @@ functions:
         summary: 値を選ぶドロワーとボタンを返却する
         condition: '`features: [sort, pin, filter]`、`filter: { kind: select, values: ["りんご", "みかん"] }`、列名 `名前`'
         mock: なし
-        expected: '`header` に `mdmark-sort`・`mdmark-filter`（`aria-label="「名前」で絞り込む"`）・`mdmark-pin`（`hidden`）、`drawer` に `hidden` の `mdmark-filter-drawer`・候補の検索欄・2 つのチェックボックス・`絞り込みを解除`'
+        expected: '`header` に `mdmark-sort`（中身が `<span class="mdmark-label-text">名前</span>`）・`mdmark-filter`（`aria-label="「名前」で絞り込む"`）・`mdmark-pin`（`hidden`）、`drawer` に `hidden` の `mdmark-filter-drawer`・候補の検索欄・2 つのチェックボックス・`絞り込みを解除`'
       - name: test_render_table_tools_when_not_sortable
         case: 正常
         summary: sortable が false の列は並べ替えのボタンにせず、ほかのボタンは付ける
@@ -953,6 +953,31 @@ functions:
         expected: '`li` が 3 つで、`value` と文字が候補の順、`<b>` はエスケープした文字になり、`checked` は `完了` のみが持つ'
     callees:
       - MOD-472-313#functions[escapeHtml]
+  - name: renderRowLink
+    title: 行へのリンクを持つセルの中身を描く
+    container: src/table/table.part.ts
+    kind: 関数
+    scope: public
+    summary: 先頭のセルの中身を 1 つの `span.mdmark-label-text` で包み、行へのリンクと通知の要素を並べた `span.mdmark-row-link-cell` を返却する。`renderTable` と `decorateTables` が使用する
+    args:
+      - name: options
+        type: '{ content: string; id: string; label: string; notice?: "copied" | "failed" }'
+        required: true
+        description: セルの中身の HTML（`SLOT_MARKER` を指定できる）・行の `id`・行の名前・URL をコピーした結果
+    returns:
+      type: string
+      description: セルの中身の HTML
+    unit_tests:
+      - name: test_render_row_link
+        case: 正常
+        summary: 中身を 1 つの要素で包み、リンクと通知を後ろに並べる
+        condition: '`content` が `前の<strong>太字</strong>` の場合と `SLOT_MARKER` の場合'
+        mock: なし
+        expected: '`span.mdmark-row-link-cell` の直下が `span.mdmark-label-text`・`a.mdmark-row-anchor`・`span.mdmark-row-link-notice` の順で、`SLOT_MARKER` で分けると前半が `<span class="mdmark-label-text">` で終わる'
+    refs:
+      - to: IF-472-34
+        type: requires
+        when: 関数 `renderRowLink` を変える際に、インターフェース定義『文書をHTML文字列にする』の行へのリンクの決まりを守っているかを確認する。
 lead: '表・表の上のバー・集計の行・コピーのパネル・畳んだ列の HTML を受け持ち、表の部品の外観を変えるときに参照する。'
 tags:
   - name: topic:テーブル

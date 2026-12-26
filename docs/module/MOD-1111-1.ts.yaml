@@ -154,6 +154,27 @@ functions:
         condition: '`undefined`・`display: none` のボタン・`disabled` のボタン・画面の外のボタン・画面の中のボタンを順に指定する。別の回で始めの 3 つのみを指定する'
         mock: なし（ブラウザ）
         expected: 1 回目は画面の外のボタンがフォーカスを持って返却され、`scrollY` が変わらない。2 回目は `undefined`
+  - name: contentsOf
+    title: 範囲の中のフォーカスできる要素を返却する
+    container: src/shared/focus-target.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 範囲の中の、Tab キーで移れる要素を文書の順に返却する。`captureContent`・`contentIn` と、用語と図のツールチップの操作が使用する
+    args:
+      - name: area
+        type: HTMLElement
+        required: true
+        description: 範囲の要素
+    returns:
+      type: HTMLElement[]
+      description: フォーカスできる要素の並び。条件は `captureContent` の手順 1 と同じ
+    unit_tests:
+      - name: test_contents_of
+        case: 正常
+        summary: Tab キーで移れる要素のみを返却する
+        condition: リンク・`disabled` のボタン・`tabindex="-1"` の `span`・`tabindex="0"` の `span`・文字を持つ範囲
+        mock: なし（ブラウザ）
+        expected: リンクと `tabindex="0"` の `span` の 2 つ
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

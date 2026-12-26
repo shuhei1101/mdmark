@@ -166,7 +166,7 @@ constants:
         description: '閉じたグループの二重の枠線の上下の幅の和（CSS の `.map-closed-group` の `border: 3px double`）'
       - key: groupTitleLine
         value: '18'
-        description: 改行を持つグループのタイトルの 1 行の高さ（`src/index.css` の `.map-group-title.is-multiline` の `line-height`）
+        description: グループのタイトルの 1 行の高さ（`src/index.css` の `.map-group-title` の `line-height`）
       - key: groupTitlePad
         value: '12'
         description: 改行を持つグループのタイトルの、行の外の上下の余白の和
@@ -184,7 +184,7 @@ constants:
         description: 線のラベルの 2 行目からの 1 行の高さ（文字 11px × 行の高さ 1.5）
       - key: groupTitleDragInset
         value: '30'
-        description: 2 行以上のグループのタイトルの右に空ける幅（`src/index.css` の `.map-group-head` の `right` と合わせる。グループを動かす範囲 24px 以上を残す）
+        description: 開いたグループのタイトルの右に空ける幅（`src/index.css` の `.map-group-head` の `right` と合わせる。グループを動かす範囲 24px 以上を残す）
       - key: wireLabelMax
         value: '260'
         description: 左右に並べる図で、段の間を広げる計算に使用する線のラベルの幅の上限（日本語 20 文字のラベルの幅 254px が収まる値）
@@ -769,7 +769,7 @@ functions:
     role: 処理
     scope: public
     summary: 1 行のタイトルは `groupTitle`、2 行以上のタイトルは `max(groupTitle, groupTitlePad + groupTitleLine × 行の数)` を返却する
-    description: 行の数は、`lines` があればその数にする。無ければ、改行の文字を持たないタイトルが、グループの幅から `groupTitleInset` と `aside` を除いた幅に `splitLines` で 1 行に収まれば 1 行にし、ほかは、さらに `groupTitleDragInset` を除いた幅（1 文字分の幅を下限にする）で `splitLines` に指定して求める。1 行に収まるタイトルは右端までの幅を使用し、折り返すタイトルのみ、グループを動かす範囲を右端に残すため。求めた数は描く前の見積もりで、単語の切れ目での折り返しと太字の幅により描いた行の数と違う場合は、`attachMapFlow` が測った数で配置し直す。`measure` の幅は、`groupTitleSize` と `LABEL_METRICS.nameSize` の比で換算する
+    description: 行の数は、`lines` があればその数にする。無ければ、グループの幅から `groupTitleInset`・`aside`・`groupTitleDragInset` を除いた幅（1 文字分の幅を下限にする）を `splitLines` に指定して求める。行の数によらず、グループを動かす範囲を右端に残すため。求めた数は描く前の見積もりで、単語の切れ目での折り返しと太字の幅により描いた行の数と違う場合は、`attachMapFlow` が測った数で配置し直す。`measure` の幅は、`groupTitleSize` と `LABEL_METRICS.nameSize` の比で換算する
     args:
       - name: options
         type: '{ title: string; width: number; aside: number; lines: number | undefined; measure: MeasureText }'
@@ -788,7 +788,7 @@ functions:
       - name: test_group_title_height
         case: 正常
         summary: 行の数ごとの高さ
-        condition: グループの幅 168・`aside` 0 で、全角 10 文字のタイトル・改行の無い全角 20 文字のタイトル・`注文を受け付ける<br>サブシステム` を改行にしたタイトル・3 行の短いタイトル
+        condition: グループの幅 168・`aside` 0 で、全角 8 文字のタイトル・改行の無い全角 20 文字のタイトル・`注文を受け付ける<br>サブシステム` を改行にしたタイトル・3 行の短いタイトル
         mock: なし
         expected: 36・66・48・66
       - name: test_group_title_height_when_aside
@@ -803,6 +803,12 @@ functions:
         condition: 見積もりが 2 行のタイトルに、`lines` の 3 を指定する
         mock: なし
         expected: '66'
+      - name: test_group_title_height_when_drag_inset_short
+        case: 正常
+        summary: グループを動かす範囲に重なる長さのタイトルを 2 行にする
+        condition: '`aside` 0 で、1 行の幅がグループの幅から 72px を引いた幅と等しいタイトルと、42px を引いた幅に収まるが 72px を引いた幅を超えるタイトル'
+        mock: なし
+        expected: 1 つ目が 36、2 つ目が 48
   - name: wireLabelHeight
     title: 線のラベルの高さを決める
     kind: 関数
@@ -866,7 +872,7 @@ notes:
     | --- | --- | --- | --- |
     | `wireLabelWidth` | ラベル・幅・labelWidth・textWidth | `map.part.ts` の内部の関数 `labelWidth` | 既存をこのファイルへ移す。段の間の計算と、ラベルの配置が同じ幅を使用する |
     | `MAP_LAYOUT.wireLabelMax` | ラベル・幅・上限・max | `MAP_LAYOUT.gapRank`（段の間の最小）・`wireLabelHeight`（上下に並べる図の高さ） | 別途新規作成する。幅の上限を持つ既存の値は無い |
-    | `MAP_LAYOUT.groupTitleDragInset` | グループ・タイトル・右の余白・inset | `groupTitleInset`（タイトルの文字の外の幅） | 別途新規作成する。`groupTitleInset` は全てのタイトルに適用し、2 行以上のタイトルのみに適用する幅と意味が違う |
+    | `MAP_LAYOUT.groupTitleDragInset` | グループ・タイトル・右の余白・inset | `groupTitleInset`（タイトルの文字の外の幅） | 別途新規作成する。`groupTitleInset` は枠線とボタンの幅で、グループを動かす範囲の幅と意味が違う |
     | `brokenLineCount` | 行の数・折り返し・lines・splitLines・drawnNameLines | `splitLines`（行に分ける）・`flow-view.ts` の `drawnNameLines`（描いた行を数える） | `splitLines` を使用し、改行を持たない文字を 1 行と数える決まりのみを持つ関数を別途新規作成する。呼ぶ側が複数あるため、決まりを 1 か所にまとめる |
     | `groupTitleHeight` | グループ・タイトル・高さ・groupTitle | `MAP_LAYOUT.groupTitle`（固定の 36px）・`leafHeight`（種類の行を含むノードの高さ） | 別途新規作成する。固定の値は改行を持たないタイトルの高さとして使用する |
     | `wireLabelHeight` | ラベル・高さ・LABEL_BESIDE | `map.part.ts` の `LABEL_BESIDE.height`（1 行の高さ） | 既存を広げる。段の間の計算と、線の横に置くラベルの位置が同じ高さを使用するため、配置の側へ移す |

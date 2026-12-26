@@ -15,7 +15,7 @@ functions:
     description: |-
       設定ファイルは `config` か、`cwd` から上へ `CONFIG_FILE` を探して見つかったものを使用し、見つからなければ既定の設定で点検する（`config` を指定して無いときだけ `CliError`）。
       `file` のときは `readYamlKey` で値と行の置き換えを得る。
-      ずれは `collectWarnings` の警告（設定の `features`・`libraries` を適用する。include の取り込み先が無い警告（`includeTarget` を持つもの）と、種類が `map` の警告は除く）、`checkMaps`（map の範囲の項目ごとのずれ）、`checkUnknownMarks`（`loadExtensionDirectives` の `directive` と `check.ignore` を知っているマーカーに入れる）、を合わせ（図の定義の誤りと廃止した図の範囲は `collectWarnings` が返却するため、`checkDiagrams` は呼ばない）、行の順（同じ行は警告・知らないマーカーと注記・配置のずれの順）に並べる。
+      ずれは `collectWarnings` の警告（設定の `features`・`libraries` を適用する。include の取り込み先が無い警告（`includeTarget` を持つもの）と、種類が `map` の警告は除く）、`checkMaps`（map の範囲の項目ごとのずれ。`id:` のリンク先は `mapIdLinksOf` で設定の `check.map.idLinks.mode` に従う）、`checkUnknownMarks`（`loadExtensionDirectives` の `directive` と `check.ignore` を知っているマーカーに入れる）、を合わせ（図の定義の誤りと廃止した図の範囲は `collectWarnings` が返却するため、`checkDiagrams` は呼ばない）、行の順（同じ行は警告・知らないマーカーと注記・配置のずれの順）に並べる。
       `collectWarnings` の `unknown_mark_arg`・`legacy_mark`・`mark_option_unapplied` はそのままその種類のずれにし、`legacySyntax` を持つ警告（今の書き方のマーカーの記載の警告）はずれにしない（同じマーカーの `legacy_mark` の 1 件にまとめる）。
       `file` は `text` のとき `-`、`file` のとき設定ファイルのフォルダ（無ければ `cwd`）からの相対パス。
       `where` は文字列の行を `file` のとき `readYamlKey` の `lineOf` で YAML のファイルの行に置き換えた番号の文字
@@ -37,6 +37,7 @@ functions:
       - 'MOD-472-110#functions[checkUnknownMarks]'
       - 'MOD-472-110#functions[checkMaps]'
       - MOD-472-212#functions[collectWarnings]
+      - MOD-472-110#functions[mapIdLinksOf]
     refs:
       - to: IF-472-39
         item: constraints[記法の点検]
@@ -85,6 +86,12 @@ functions:
         condition: 「正常系（文字列に今の書き方のマーカーがある）」の文字列を `text` で指定する
         mock: 一時フォルダ
         expected: '`kind` が `legacy_mark` の 2 件で、`where` が `1`・`7`、`syntax_warning` が無い'
+      - name: test_check_markdown_source_when_map_id_links
+        case: 正常
+        summary: 文字列の点検にも map の `id:` のリンク先の設定を適用する
+        condition: ノード `A` に `id:SC-1` のリンク先を持つ map の範囲の `text` を、設定の `check.map.idLinks.mode` が `warn` のフォルダと、設定に `check` が無いフォルダで点検する
+        mock: 一時フォルダ
+        expected: 1 つ目は `map_invalid_value` の 1 件で、内容に `A` と `id:SC-1` がある。2 つ目は空
   - name: readYamlKey
     title: YAML のキーの値を読み込む
     container: src/cli/markdown-check.ts

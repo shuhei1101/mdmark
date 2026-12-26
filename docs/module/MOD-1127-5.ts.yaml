@@ -1,0 +1,83 @@
+id: MOD-1127-5
+visibility: internal
+title: ライブラリ本体 / 索引と用語 / meaning-markdown.ts
+lead: 用語集の表の意味のセルから、記法を保った Markdown を作る変換を受け持ち、参照の表に入れる意味の記法を変える際に参照する。
+functions:
+  - name: meaningMarkdownOf
+    title: 意味のセルの記法を保った Markdown を作る
+    container: src/knowledge/meaning-markdown.ts
+    usecase: 共通
+    kind: 関数
+    scope: internal
+    summary: セルの行内のトークンから、`renderMarkdownValue` で描くと強調・行内のコード・リンク・改行が残り、文字が `meaning` と同じになる Markdown を返却する
+    args:
+      - name: options
+        type: '{ inline: Token; meaning: string }'
+        required: true
+        description: 意味のセルの行内のトークンと、同じセルの文字のみの意味
+    returns:
+      type: string | undefined
+      description: 記法を保った Markdown。保つ記法が無いセルと、手順 5 の照合に合わないセルでは `undefined`
+    process: |-
+      1. 強調（`strong`・`em`）・行内のコード・リンク・`<br>`（`<br/>`・`<br />` を含む）のどれも無ければ `undefined` を返却する。`linkify` が作ったリンク（`markup` が `linkify`）は文字として扱う（参照の表を作る解析器は `linkify` を使用しないため）
+      2. トークンを順に次の表のとおり記載する
+      3. 先頭と末尾の `<br>` を取り除く
+      4. 先頭と改行の直後の `- `・`+ `・`* `・`{数字}. `・`{数字}) `・`> ` は、記号の直前に `\` を付ける
+      5. `renderMarkdownValue` の出力から `br` と全てのタグを除いた文字が、エスケープした `meaning` と同じかを照合し、違えば `undefined` を返却する（記号の打ち消しで表せない組み合わせで、`**` などの記号を表示しないため）
+
+      | トークン | 記載する値 |
+      | --- | --- |
+      | 文字 | `\`・`` ` ``・`*`・`[`・`]`・`<` と、英数字に挟まれていない `_` の直前に `\` を付ける。`_` を英数字の間で打ち消さないのは、URL の自動リンクを途切れさせないため |
+      | 強調 | `**`・`*` で囲む |
+      | 行内のコード | 中の逆引用符の最長の並びより 1 つ長い並びで囲み、端が逆引用符か空白なら 1 つずつ空白を加える |
+      | リンク | `[文字](<URL>)`。タイトルがあれば `"タイトル"` を加える |
+      | `<br>` | `\` と改行 |
+      | 取り消し線の記号・画像・ほかの HTML | 記載しない（中の文字は残す） |
+    callees:
+      - MOD-1127-1#functions[renderMarkdownValue]
+    unit_tests:
+      - name: test_meaning_markdown_of
+        case: 正常
+        summary: 4 種の記法を保ち、範囲外の記法は文字のみにする
+        condition: インターフェース定義『参照の表を作る』の正常系（意味の列に記法を持つ用語集の表）の 3 行のセル
+        mock: なし
+        expected: '`マーカー` と `引数` が同じフローの期待値の Markdown で、`範囲` が `undefined`'
+      - name: test_meaning_markdown_of_when_code_has_backtick
+        case: 正常
+        summary: 逆引用符を含む行内のコードを保つ
+        condition: 中身が `` a`b `` と `` ` `` の行内のコードを持つセル
+        mock: なし
+        expected: 描くと、`code` の文字が元の中身と同じ
+      - name: test_meaning_markdown_of_when_symbols
+        case: 正常
+        summary: 記号として解釈される文字を打ち消す
+        condition: 太字と、文字の `*a*`（元のセルで打ち消したもの）・`a_b`・`_a_`・`[x](y)`（打ち消したもの）を持つセル
+        mock: なし
+        expected: 描くと、太字が 1 つのみで `em` と `a` が無く、文字が `meaning` と同じ
+      - name: test_meaning_markdown_of_when_bare_url
+        case: 正常
+        summary: 自動リンクの URL の扱いを、解析器の設定によらず同じにする
+        condition: 太字と `https://example.com/a_b` を持つセルを、`linkify` が有効な解析器と無効な解析器で解析する
+        mock: なし
+        expected: 2 つの出力が同じで、描くと URL の全体が 1 つのリンクになる
+      - name: test_meaning_markdown_of_when_not_restorable
+        case: 正常
+        summary: 描いた文字が意味と違う場合は記法を保たない
+        condition: '`<b>**「x」**</b>の` のセル（タグを除くと、`**` の直後が文字になり太字として解釈されない）'
+        mock: なし
+        expected: '`undefined`'
+    refs:
+      - to: IF-472-31
+        type: requires
+        when: 関数 `meaningMarkdownOf` を変える際に、インターフェース定義『参照の表を作る』のレスポンスの `glossary[].meaningMarkdown` の決まりを満たすかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `meaningMarkdownOf` | 意味・Markdown・変換・pure・inline・打ち消す | `pure-inline.logic.ts` の `convertPureInline`・`shared/tokens.syntax.ts` の `textOf`・`table.logic.ts` の Markdown の表の出力 | 別に新規作成する。`convertPureInline` は 1 行のソースから mdmark の記法のみを除き、文字参照とタグの中の文字の扱いが違う。`textOf` は記法を全て除く。表の出力はセルの文字のみを扱う |
+tags:
+  - name: topic:用語
+    main: true
+  - name: topic:markdown
+  - name: topic:索引
+  - name: action:変換

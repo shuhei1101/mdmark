@@ -10,34 +10,7 @@ functions:
     kind: 関数
     scope: internal
     summary: mount が描いた用語の下線に、ツールチップを開閉する操作を付ける
-    description: '用語のツールチップと関連文書の一覧のタイトルの `id` をページで一意にもう一度振り、`aria-describedby`・`aria-details`・`aria-labelledby` もそれに合わせる。
-
-      開閉は `mdmark-term-wrap` の class で表す（モック `docs/mock/refs/27/assets/glossary.js` のとおり）: ポインターを乗せたとき・フォーカスしたときにほかのツールチップを閉じて `is-open` を付け、画面に対して配置する。
-
-
-      `mdmark-term-wrap` が表のセル（`th`・`td`）の中にあれば、開いている間そのセルに `is-tip-open` を付け、閉じた後にそのセルの中に開いたツールチップ（`.mdmark-term-wrap.is-open`・`.mdmark-fn-ref.is-open`）が無ければ削除する（ピン止めした列・見出し行の留めたセルの中のツールチップを、見出し行・集計の行・ピン止めした列より手前に描く。重なりの順は `index.css`）。
-
-      配置する側は `chooseTipSide`（単語の最初の行の上端と最後の行の下端、`gap` は 0）で決め、上なら最初の行の上、下なら最後の行の下に配置して `is-below` も付ける。
-
-      ポインターもフォーカスも離れたら 150 ミリ秒待って `is-open`・`is-below`・`is-dismissed` を削除する。
-
-      Esc では `is-open` を削除して `is-dismissed` を付け、ツールチップの中にフォーカスがあれば単語へ戻す。
-
-      `pointerType` が `touch` のときは `pointerenter`・`pointerleave` で開閉せず、単語（`mdmark-term`）の `pointerdown` で開閉を切り替え（ツールチップの中の `pointerdown` では切り替えない。閉じるときは `is-dismissed` を付け、続く `focusin` と、iOS で残る `:hover` の間の `pointerenter` でもう一度開かない。開くときは `is-dismissed` を削除する）、開いている間は `document` のキャプチャーフェーズの `pointerdown` の対象が開いている `mdmark-term-wrap` の外なら閉じて `is-dismissed` を付ける（単語に残る `:hover`・`:focus-within` で CSS がツールチップを出し続けないため。iOS の Safari はタップした単語に `:hover` を残すため、`pointerleave`・`focusout` だけでは閉じない）。
-
-      関連文書・エイリアスのリンク・コマンドのコピーのボタンのあるツールチップは単語の次の Tab で中のリンクとボタンへ移れ、中にフォーカスがある間は出したままにする。
-
-      コピーのボタン（`button.mdmark-term-tip-copy`）を押したら、同じ区分の `code` の文字を `copyText` で記載し、書き込めたらボタンを `copied`（`data-state` と中身を `renderTermTipCopy` で替える）にして `COPIED_NOTICE_MS` 後に `idle` に戻し、書き込めなければ `failed` にして次に押すまで残す。
-
-      `copied`・`failed` にしたときは同じ区分の `role="status"` の要素に `コマンドを{文言}` を入れ、`idle` に戻したときは空にする。
-
-      押した後もツールチップを出したままにし、例外を外へ出さない。
-
-      もう一度押したときは前の戻す待ちを止める。
-
-      印刷の前は開いたツールチップを閉じる（下線とツールチップを削除するのは印刷の CSS）。
-
-      返却する関数で付けた操作と戻す待ちを削除し、付けた class を削除する'
+    description: "用語のツールチップと関連文書の一覧のタイトルの `id` をページで一意にもう一度振り、`aria-describedby`・`aria-details`・`aria-labelledby` もそれに合わせる。\n開閉は `mdmark-term-wrap` の class で表す（モック `docs/mock/refs/27/assets/glossary.js` のとおり）: ポインターを乗せたとき・フォーカスしたときにほかのツールチップを閉じて `is-open` を付け、画面に対して配置する。\n\n`mdmark-term-wrap` が表のセル（`th`・`td`）の中にあれば、開いている間そのセルに `is-tip-open` を付け、閉じた後にそのセルの中に開いたツールチップ（`.mdmark-term-wrap.is-open`・`.mdmark-fn-ref.is-open`）が無ければ削除する（ピン止めした列・見出し行の留めたセルの中のツールチップを、見出し行・集計の行・ピン止めした列より手前に描く。重なりの順は `index.css`）。\n配置する側は `chooseTipSide`（単語の最初の行の上端と最後の行の下端、`gap` は 0）で決め、上なら最初の行の上、下なら最後の行の下に配置して `is-below` も付ける。\nポインターもフォーカスも離れたら 150 ミリ秒待って `is-open`・`is-below`・`is-dismissed` を削除する。\nEsc では `is-open` を削除して `is-dismissed` を付け、ツールチップの中にフォーカスがあれば単語へ戻す。\n`pointerType` が `touch` のときは `pointerenter`・`pointerleave` で開閉せず、単語（`mdmark-term`）の `pointerdown` で開閉を切り替え（ツールチップの中の `pointerdown` では切り替えない。閉じるときは `is-dismissed` を付け、続く `focusin` と、iOS で残る `:hover` の間の `pointerenter` でもう一度開かない。開くときは `is-dismissed` を削除する）、開いている間は `document` のキャプチャーフェーズの `pointerdown` の対象が開いている `mdmark-term-wrap` の外なら閉じて `is-dismissed` を付ける（単語に残る `:hover`・`:focus-within` で CSS がツールチップを出し続けないため。iOS の Safari はタップした単語に `:hover` を残すため、`pointerleave`・`focusout` だけでは閉じない）。\n関連文書・エイリアスのリンク・説明の中のリンクとコードブロック・コマンドのコピーのボタンのあるツールチップは単語の次の Tab で中のリンクとボタンへ移れ、中にフォーカスがある間は出したままにする。\n開いて配置した後に、枠（`mdmark-term-tip-frame`）の `scrollHeight` が `clientHeight` より大きく、`contentsOf` が空なら、枠に `tabindex=\"0\"`・`role=\"group\"`・`aria-label`（`「{単語}」の説明`）を付ける。閉じるときと操作を削除するときに 3 つを取り除く。\nコピーのボタン（`button.mdmark-term-tip-copy`）を押したら、同じ区分の `code` の文字を `copyText` で記載し、書き込めたらボタンを `copied`（`data-state` と中身を `renderTermTipCopy` で替える）にして `COPIED_NOTICE_MS` 後に `idle` に戻し、書き込めなければ `failed` にして次に押すまで残す。\n`copied`・`failed` にしたときは同じ区分の `role=\"status\"` の要素に `コマンドを{文言}` を入れ、`idle` に戻したときは空にする。\n押した後もツールチップを出したままにし、例外を外へ出さない。\nもう一度押したときは前の戻す待ちを止める。\n印刷の前は開いたツールチップを閉じる（下線とツールチップを削除するのは印刷の CSS）。\n返却する関数で付けた操作と戻す待ちを削除し、付けた class を削除する"
     args:
       - name: options
         type: '{ root: HTMLElement; placement: TooltipPlacement }'
@@ -120,9 +93,16 @@ functions:
         condition: 表の本文の 1 つのセルに用語の単語とツールチップの組と脚注の番号を入れ、`attachTermTips` と `attachFootnotes` を付ける。単語に `pointerType` が `mouse` の `pointerenter` を送信して開き、単語に `pointerleave`、脚注の番号に `pointerenter` を送信して 150 ミリ秒進める
         mock: タイマーを `vi.useFakeTimers` で進める
         expected: 用語の `mdmark-term-wrap` が `is-open` を持たず、脚注の `sup.mdmark-fn-ref` が `is-open` を持ち、セルが `is-tip-open` を持つ
+      - name: test_attach_term_tips_when_long_text
+        case: 正常
+        summary: 移れる先の無い長いツールチップの枠を、開いている間のみフォーカスできるようにする
+        condition: '`index.css` を読み込んだページに、記号を持たない 1,000 文字の意味・短い意味・リンクを持つ長い意味の 3 つの用語を配置し、順に単語へフォーカスして Esc で閉じる'
+        mock: なし（ブラウザ）
+        expected: 1 つ目のみ、開いている間に枠が `tabindex="0"` と `aria-label="「{単語}」の説明"` を持つ。枠にフォーカスして Esc を押すと、単語へフォーカスが戻り、枠の `tabindex`・`role`・`aria-label` が無くなる
     callees:
       - MOD-472-232#functions[copyText]
-      - 'MOD-472-261#functions[renderTermTipCopy]'
+      - MOD-472-261#functions[renderTermTipCopy]
+      - MOD-1111-1#functions[contentsOf]
 lead: '用語のツールチップの開閉・配置場所・id の再割り当てを受け持ち、用語のツールチップの操作を変えるときに参照する。'
 tags:
   - name: topic:索引

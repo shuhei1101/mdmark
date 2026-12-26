@@ -97,7 +97,7 @@ functions:
     title: 用語集の表の行を読み込む
     container: src/knowledge/glossary.syntax.ts
     summary: '`glossary` のマーカーの範囲の中の表のトークンから、用語・意味・別名・やめた言い方の列を読み込んで行ごとに返却する'
-    description: マーカーの設定の `term.column`・`meaning.column`・`aliases.column`・`avoid.column` で列の見出しの文字を指す（`aliases`・`avoid` は任意）。別名とやめた言い方のセルは「、」と「,」で区切り、前後の空白を落とし、空のものを除く。必須の `term`・`meaning` が無いときはその表の行を返却せず、表に無い列名のときはその表の行を返却せず、最初の誤りを記載の警告の本文にする。用語か意味が空の行は飛ばす
+    description: マーカーの設定の `term.column`・`meaning.column`・`aliases.column`・`avoid.column` で列の見出しの文字を指す（`aliases`・`avoid` は任意）。別名とやめた言い方のセルは「、」と「,」で区切り、前後の空白を落とし、空のものを除く。必須の `term`・`meaning` が無いときはその表の行を返却せず、表に無い列名のときはその表の行を返却せず、最初の誤りを記載の警告の本文にする。用語か意味が空の行は飛ばす。意味のセルの行内のトークンを `meaningMarkdownOf` に指定し、返却値があれば用語の `meaningMarkdown` に入れる（無ければキーを持たない）
     kind: 関数
     scope: internal
     args:
@@ -127,6 +127,14 @@ functions:
         condition: '`{"term": {"column": "用語"}, "meaning": {"column": "意味"}, "avoid": {"column": "旧称"}}`、列が `用語`・`意味`'
         mock: なし
         expected: '`rows` が空、`warning` に `avoid.column` と `旧称` と列の並び `用語`・`意味`'
+      - name: test_read_glossary_rows_when_meaning_markup
+        case: 正常
+        summary: 記法を持つ意味のみに、記法を保った意味を持たせる
+        condition: 意味が `**HTML** で記載する` の行と、`HTML で記載する` の行
+        mock: なし
+        expected: 1 行目の `meaning` が `HTML で記載する`、`meaningMarkdown` が `**HTML** で記載する`。2 行目は `meaningMarkdown` のキーを持たない
+    callees:
+      - MOD-1127-5#functions[meaningMarkdownOf]
   - name: aliasGlossaryTokens
     title: エイリアスの行から用語集の表のトークンを作る
     container: src/knowledge/glossary.syntax.ts

@@ -1,0 +1,155 @@
+id: MOD-1127-3
+visibility: internal
+title: ライブラリ本体 / 索引と用語 / description.ts
+lead: 用語の意味・文書の説明・エイリアスの説明を、出所ごとの相対パスの基準で描く処理と、1 回の描画の中での再利用を受け持ち、説明のリンク先の決め方を変える際に参照する。
+data_models:
+  - name: DescriptionSource
+    title: 説明の出所
+    container: src/knowledge/description.ts
+    usecase: 共通
+    role: 値
+    summary: 相対パスの基準と、文字の扱いを決める出所
+    description: '`{ kind: "index" } | { kind: "glossary"; docId: string } | { kind: "alias" }`。`index` は索引の `terms[].meaning` と `docs[].description`、`glossary` は用語集の表の意味（`docId` は表を持つ文書の `id`）、`alias` はエイリアスの `description`'
+  - name: DescriptionValue
+    title: 描く説明
+    container: src/knowledge/description.ts
+    usecase: 共通
+    role: 値
+    summary: 説明の文字と出所の組
+    properties:
+      - name: text
+        type: string
+        description: 記載した説明。`glossary` では文字のみの意味（`MdmarkGlossaryEntry` の `meaning`）
+      - name: markdown
+        type: string | undefined
+        description: '`glossary` の、記法を保った意味（`meaningMarkdown`）。ほかの出所では持たない'
+      - name: source
+        type: DescriptionSource
+        description: 出所
+function_types:
+  - name: DrawDescription
+    title: 説明を描く関数
+    container: src/knowledge/description.ts
+    usecase: 共通
+    role: 契約
+    summary: 説明を HTML にする
+    args:
+      - name: value
+        type: DescriptionValue
+        required: true
+        description: 描く説明
+    returns:
+      type: string
+      description: 部品『Markdownの値』の HTML か、エスケープした文字
+    implementations:
+      - target: '#functions[createDescriptionDrawer]'
+functions:
+  - name: createDescriptionDrawer
+    title: 説明を描く関数を作る
+    container: src/knowledge/description.ts
+    usecase: 共通
+    kind: 関数
+    scope: internal
+    summary: 描く文書と索引から、同じ値を 1 回のみ描く `DrawDescription` を返却する
+    args:
+      - name: options
+        type: '{ index?: MdmarkIndex; docId?: string; resolveIdLink?: ResolveIdLink }'
+        required: true
+        description: 索引・描く文書の `id`・`id:` のリンク先を URL に変える利用側の関数
+    returns:
+      type: DrawDescription
+      description: 描いた結果を `Map` に保持する関数
+    process: |-
+      1. 出所と描く文字の組が既にあれば、保持した HTML を返却する
+      2. `glossary` で `markdown` が無ければ、`text` をエスケープして返却する（以前のバージョンの参照の表の意味を文字のまま出す）
+      3. ほかは `renderMarkdownValue` に `markdown`（無ければ `text`）と、次の表の `resolveHref` を指定して描く
+      4. 結果を保持して返却する
+
+      | リンク先 | `index` | `glossary` | `alias` |
+      | --- | --- | --- | --- |
+      | `id:` で始まる | `resolveIdHref` の返却値 | 同じ | 同じ |
+      | 相対パス・`#見出し` | `rebaseHref`（`basePath` は指定しない） | `rebaseHref`（`basePath` は表を持つ文書の `path`）。表が描く文書にある場合と、`docId` の文書が索引に無い場合は記載した値のまま | 記載した値のまま |
+      | ほか | 記載した値のまま | 同じ | 同じ |
+    callees:
+      - MOD-1127-1#functions[renderMarkdownValue]
+      - MOD-472-262#functions[rebaseHref]
+      - MOD-472-214#functions[resolveIdHref]
+    unit_tests:
+      - name: test_create_description_drawer
+        case: 正常
+        summary: 出所ごとの基準で相対パスを描く文書からの値に変換する
+        condition: 描く文書が `docs/guide.md`、表を持つ文書が `ref/glossary.md` の索引で、`[手順](./steps.md)` を `index`・`glossary`（`markdown` に指定）・`alias` の出所で描く
+        mock: なし
+        expected: '`href` が順に `../steps.md`・`../ref/steps.md`・`./steps.md`'
+      - name: test_create_description_drawer_when_hash_only
+        case: 正常
+        summary: 見出しのみのリンク先に、表を持つ文書のパスを補う
+        condition: '`[書式](#書式)` を、`index`・ほかの文書の `glossary`・描く文書の `glossary`・索引に無い `docId` の `glossary` で描く'
+        mock: なし
+        expected: ほかの文書の表のみ、パスに `#` 以降を付けた値。残りは記載した値のまま
+      - name: test_create_description_drawer_when_plain_glossary
+        case: 正常
+        summary: 記法を保った意味が無い用語集の表の意味を文字のまま出す
+        condition: '`glossary` で `text` が `- **a** <b>`、`markdown` が無い値'
+        mock: なし
+        expected: '`- **a** &lt;b&gt;`'
+      - name: test_create_description_drawer_when_repeated
+        case: 正常
+        summary: 同じ出所の同じ値を 1 回のみ描く
+        condition: '`[x](id:A)` を持つ `index` の値を 3 回、同じ文字の `alias` の値を 1 回描く'
+        mock: '`resolveIdLink` は呼ばれた回数を記録して URL を返却する'
+        expected: '`resolveIdLink` の呼び出しが 2 回で、3 回の出力が同じ'
+      - name: test_create_description_drawer_when_id_link
+        case: 正常
+        summary: '`id:` のリンク先を利用側の関数で解き、無い場合はリンクにしない'
+        condition: '`[x](id:A)` を、`resolveIdLink` がある場合と無い場合に、3 つの出所で描く'
+        mock: なし
+        expected: ある場合はどの出所でも関数の URL の `a`、無い場合は `x` の文字のみ
+    refs:
+      - to: IF-472-34
+        item: constraints[説明とコメントの本文の描画]
+        type: requires
+        when: 関数 `createDescriptionDrawer` を変える際に、インターフェース定義『文書をHTML文字列にする』の制約「説明とコメントの本文の描画」を守っているかを確認する。
+      - to: NFR-472-1
+        item: requirements[用語の多い文書で説明を描く時間]
+        type: requires
+        when: 関数 `createDescriptionDrawer` の再利用の単位を変える際に、非機能要件「用語の多い文書で説明を描く時間」の上限を満たすかを確認する。
+  - name: descriptionDrawerOf
+    title: 描画の環境の説明を描く関数を取得する
+    container: src/knowledge/description.ts
+    usecase: 共通
+    kind: 関数
+    scope: internal
+    summary: '`env.drawDescription` を返却し、無ければ `createDescriptionDrawer` で作って `env` に入れる。本文・埋め込んだ HTML・map の範囲が同じ関数を使用し、1 回の描画の中で結果を共有する'
+    side_effects: '`env.drawDescription` に入れる'
+    args:
+      - name: env
+        type: RenderEnv
+        required: true
+        description: 描画の環境（`index`・`docId`・`resolveIdLink` を参照する）
+    returns:
+      type: DrawDescription
+      description: この描画の説明を描く関数
+    callees:
+      - '#functions[createDescriptionDrawer]'
+    unit_tests:
+      - name: test_description_drawer_of
+        case: 正常
+        summary: 同じ環境では同じ関数を返却する
+        condition: 同じ `env` で 2 回、別の `env` で 1 回呼ぶ
+        mock: なし
+        expected: 初めの 2 回が同じ関数で、3 回目は別の関数
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `createDescriptionDrawer` | 説明・description・意味・draw・cache・再利用 | `termSegments`（下線とツールチップを組む）・`libraries.ts` の `cached`（読み込みの Promise の保持） | 別に新規作成する。`termSegments` は埋め込んだ HTML でも使用し、map は下線を組まずに意味の HTML のみを使用する。`cached` は非同期の読み込みを名前ごとに保持する |
+    | `DescriptionSource` | 出所・source・kind・基準 | `MdmarkIndexDoc`・`MdmarkGlossaryEntry` の `docId`・参照先の種類（`matches.ts` の `term`・`glossary`・`doc`・`alias`） | 別に新規作成する。参照先の種類は指す相手の分類で、相対パスの基準が同じ `term` と `doc` を分けている |
+    | `descriptionDrawerOf` | env・lazy・共有 | `RenderEnv` の `termTipCount`（`env` での共有） | 既存の方法（`env` への保持）を使用し、取得する関数のみを新規作成する |
+tags:
+  - name: topic:用語
+    main: true
+  - name: topic:索引
+  - name: topic:markdown
+  - name: topic:パス
+  - name: action:描画

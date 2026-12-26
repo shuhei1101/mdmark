@@ -40,6 +40,17 @@ constants:
         item: endpoints[GET /{package}]
         type: references
         when: 定数 `VISIBLE_TIMEOUT_MS` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
+  - name: CLI_RUNTIME_PATHS
+    title: CLI が実行時に読み込むパス
+    container: scripts/npm-package.ts
+    usecase: 配布物をnpmへ公開する
+    summary: '`dist/cli.js` がパッケージの直下を基準に読み込むフォルダとファイル。公開用のパッケージに同じ相対パスで配置する'
+    value: '["templates", "content/prompts", "docs/guide/変更履歴.mark.md", "migrations"]'
+    refs:
+      - to: IF-950-1
+        item: constraints[CLI が実行時に読み込むファイル]
+        type: requires
+        when: 定数 `CLI_RUNTIME_PATHS` を変える際に、インターフェース定義『配布物をnpmへ公開する』の制約「CLI が実行時に読み込むファイル」と一致するかを確認する。
 functions:
   - name: readDistVersion
     title: 配布物のバージョンを参照する
@@ -196,37 +207,58 @@ functions:
     kind: 関数
     container: scripts/npm-package.ts
     usecase: 配布物をnpmへ公開する
-    summary: '`outDir` に `distDir` を `dist/`、`licensePath` を `LICENSE` としてコピーし、`name`・`version`・`license: MIT`・`repository`・`files: ["dist", "LICENSE"]`・`publishConfig: { access: "public" }` のみを持つ `package.json` を書き出す'
+    summary: '`outDir` に `distDir` を `dist/`、`licensePath` を `LICENSE` としてコピーし、`sourceDir` の `CLI_RUNTIME_PATHS` を同じ相対パスで配置して、`package.json` を書き出す。CLI の起動に要るものがそろわない場合は、`dist/` と `LICENSE` のみのパッケージにする'
     scope: public
     args:
       - name: options
-        type: '{ distDir: string; licensePath: string; version: string; outDir: string }'
+        type: '{ distDir: string; sourceDir: string; licensePath: string; version: string; outDir: string }'
         required: true
-        description: 取り出した `dist/`・既定のブランチの `LICENSE`・公開するバージョン・書き出し先（空のフォルダ）
+        description: 取り出した `dist/`・`CLI_RUNTIME_PATHS` と `package.json` を持つフォルダ（タグの公開では取り出した一時フォルダ、develop では作業ツリー）・既定のブランチの `LICENSE`・公開するバージョン・書き出し先（空のフォルダ）
     returns:
-      type: void
-      description: なし
+      type: '{ cli: boolean; missing: string[] }'
+      description: CLI を起動できるパッケージにしたかと、無いものの名前（`CLI_RUNTIME_PATHS` のパスか、`dependencies.{名前}`）
     unit_tests:
       - name: test_write_publish_package
         case: 正常
-        summary: dist と LICENSE と最小の package.json を配置する
-        condition: 入れ子のフォルダを持つ `dist/` と `LICENSE`
+        summary: dist と CLI が読み込むファイルと LICENSE を配置し、CLI を起動できる package.json を書き出す
+        condition: 入れ子のフォルダを持つ `dist/` と `LICENSE` と、`CLI_RUNTIME_PATHS` の全てと、`yaml`・`esbuild`・`lucide` の依存を持つ `package.json` の `sourceDir`
         mock: 一時フォルダ
-        expected: '`outDir` のファイルが `dist/` の全てのファイル（相対パスは同じ）と `LICENSE`・`package.json` のみで、`package.json` の `name` が `@shuhei_nishikawa/mdmark`、`publishConfig.access` が `public` で、`dependencies`・`bin`・`scripts` を持たない'
+        expected: '`outDir` のファイルが `dist/` の全てのファイル（相対パスは同じ）と、`CLI_RUNTIME_PATHS` のファイル（相対パスは同じ）と、`LICENSE`・`package.json` のみで、`package.json` の `name` が `@shuhei_nishikawa/mdmark`、`publishConfig.access` が `public`、`type` が `module`、`bin.mdmark` が `dist/cli.js`、`dependencies` が `sourceDir` と同じバージョンの `yaml`・`esbuild` のみで、`scripts` を持たない。返却値が `{ cli: true, missing: [] }`'
+      - name: test_write_publish_package_when_runtime_missing
+        case: 正常
+        summary: CLI の起動に要るものが無い場合は、dist と LICENSE のみのパッケージにする
+        condition: '`sourceDir` に `content/prompts` が無い場合・`dependencies.yaml` が無い場合・`package.json` が無い場合'
+        mock: 一時フォルダ
+        expected: どれもファイルが `dist/`・`LICENSE`・`package.json` のみで、`files` が `["dist", "LICENSE"]`、`type`・`bin`・`dependencies` を持たない。`cli` が `false` で、`missing` が順に `["content/prompts"]`・`["dependencies.yaml"]`・`["dependencies.yaml", "dependencies.esbuild"]`
     refs:
       - to: IF-950-1
         item: constraints[公開用のパッケージ]
         type: requires
         when: 関数 `writePublishPackage` を変えるときに、インターフェース定義『配布物をnpmへ公開する』の制約「公開用のパッケージ」を守っているかを確認する。
+    process: |-
+      1. `CLI_RUNTIME_PATHS` のうち `sourceDir` に無いパスと、`sourceDir` の `package.json` の `dependencies` にバージョンが無い `CLI_EXTERNALS` の名前を `missing` に集める（`package.json` が無ければ全ての名前）
+      2. `distDir` と `licensePath` をコピーし、`missing` が空なら `CLI_RUNTIME_PATHS` もコピーする（フォルダは中の全てのファイル）
+      3. 次の表の `package.json` を書き出す
+
+      | キー | `missing` が空 | 空でない |
+      | --- | --- | --- |
+      | `name`・`version`・`license: MIT`・`repository`・`publishConfig: { access: "public" }` | 持つ | 持つ |
+      | `files` | `dist`・`LICENSE`・`CLI_RUNTIME_PATHS` | `dist`・`LICENSE` |
+      | `type: module`・`bin: { mdmark: "dist/cli.js" }` | 持つ | 持たない |
+      | `dependencies`（`CLI_EXTERNALS` の名前と、`sourceDir` のバージョン） | 持つ | 持たない |
+    callees:
+      - '#constants[CLI_RUNTIME_PATHS]'
+      - MOD-472-167#constants[CLI_EXTERNALS]
   - name: main
     title: 公開の準備をコマンドで実行する
     kind: 関数
     container: scripts/npm-package.ts
     usecase: 配布物をnpmへ公開する
-    summary: ファイルの末尾で `import.meta.main` が `true` の場合のみ実行する。`check-target`・`prepare`・`publish`・`wait-visible`・`site-version` のサブコマンドを持つ
+    summary: ファイルの末尾で `import.meta.main` が `true` の場合のみ実行する。`check-target`・`runtime-paths`・`prepare`・`publish`・`wait-visible`・`site-version` のサブコマンドを持つ
     description: |-
       - `check-target --test-registry --tag --version` は `checkPublishTarget` を呼び、失敗なら理由を標準エラーに出して終了コード 1 で終える
-      - `prepare --channel {release|develop} --dist --license --out --registry [--version] [--check-only]` は配布物のバージョンを参照し、`release` は `v{version}` と照合する。`--check-only` は照合のみをし `version=` の行を出す。付けない場合は公開済みかを取得し、公開済みでなければ公開用のパッケージを作り、標準出力に `version=`・`dist_tag=`・`published=` の行を出す（workflow が `GITHUB_OUTPUT` に追記する）
+      - `runtime-paths` は、`CLI_RUNTIME_PATHS` と `package.json` を 1 行に 1 つずつ標準出力に出す（npm-publish.yml がタグから取り出すパスに使用する）
+      - `prepare --channel {release|develop} --dist --source --license --out --registry [--version] [--check-only]` は配布物のバージョンを参照し、`release` は `v{version}` と照合する。`--check-only` は照合のみをし `version=` の行を出す。付けない場合は公開済みかを取得し、公開済みでなければ公開用のパッケージを作り、標準出力に `version=`・`dist_tag=`・`published=` の行を出す（workflow が `GITHUB_OUTPUT` に追記する）。`writePublishPackage` の返却値から `cli=true` か `cli=false` の行と、無いものごとの `missing={名前}` の行も出す。`develop` で `cli` が `false` なら、無いものの名前を標準エラーに出して終了コード 1 で終える（`published=` の行は出さない）。`release` は `dist/` と `LICENSE` のみのパッケージのまま続ける
       - `publish --dir --tag --registry` は `publishPackage` を呼び、標準出力に `result=published` か `result=already_published` を出す。そのほかの失敗は `npm publish` の出力を標準エラーに出して終了コード 1 で終える
       - `wait-visible --registry --version` は `waitForPublishedVersion` を呼び、現れなければ理由を標準エラーに出して終了コード 1 で終える
       - `site-version --config --version` は `writeSiteVersion` を呼び、標準出力に `changed=true` か `changed=false` を出す
@@ -392,6 +424,8 @@ notes:
     | `NPM_PACKAGE_NAME`・`toNpmVersion`（移す） | パッケージ名・npm のバージョン | VS Code 拡張機能の registry の取得先と `mdmark.version` の変換が同じ知識を要する | 既存を広げる（`src/cli/versions.ts` へ移し、このファイルと拡張機能が import する） |
     | `publishPackage`・`RunCommand` | publish・spawn・exec・子プロセス | `src/cli/` の esbuild の呼び出し（ライブラリの API） | 別に新規作成する（npm の公開はライブラリを持たず、コマンドを実行して出力を判定する役割が無い） |
     | `waitForPublishedVersion` | wait・poll・待つ | `fetchPublishedVersions` | 既存を使用する（照会は `fetchPublishedVersions` を呼び、待ちのみを新規作成する） |
+    | `CLI_RUNTIME_PATHS` | パス・templates・prompts・migrations・files | `package.json` の `files`（無い）・`src/cli/main.ts`・`src/cli/migrations.ts` の個々のパス | 別に新規作成する。個々のパスは読み込むコマンドが持ち、公開する一覧を持つものが無い。漏れは、起動して全てのコマンドを呼ぶ E2E で検出する |
+    | 公開用の `dependencies` の名前 | external・依存 | `bundle.ts` の `CLI_EXTERNALS` | 既存を使用する |
     | `writeSiteVersion` | _config.yml・site・yaml の書き換え | `src/config-files.ts` の設定の読み込み | 別に新規作成する（Jekyll の設定の 1 行をコメントを保って書き換える役割で、mdmark の設定と対象も入出力も違う） |
 tags:
   - name: action:配布
