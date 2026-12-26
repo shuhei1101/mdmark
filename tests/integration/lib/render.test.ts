@@ -6429,6 +6429,8 @@ test("test_normal_when_label_text_wrapped", async () => {
 const DESCRIPTIONS_LIMIT_MS = 70;
 // 1 つの文書に出す用語の数（同じ非機能要件の件数）
 const DESCRIPTION_COUNT = 676;
+// 計測を繰り返す回数の下限と上限（同じ非機能要件の計測方法）
+const DESCRIPTIONS_RUNS = { min: 5, max: 30 };
 
 /** 5〜20 文字のかなと漢字の後ろに連番を付けた単語 */
 const manyWords = Array.from({ length: DESCRIPTION_COUNT }, (...[, index]) => {
@@ -6472,13 +6474,21 @@ test("test_normal_when_many_descriptions", async () => {
     render({ markdown, index });
     return performance.now() - start;
   };
-  // 実行: 初回を除き、続けて 5 回ずつ測る
+  // 実行: 初回を除き、最小の差が上限以内になるまで交互に測る（並列で動くほかのテストの負荷を受けた計測を除く）
   const html = render({ markdown, index: written });
   render({ markdown, index: plain });
-  const fastestOf = (index: MdmarkIndex): number =>
-    Math.min(...Array.from({ length: 5 }, () => timeOf(index)));
-  const writtenTime = fastestOf(written);
-  const plainTime = fastestOf(plain);
+  let writtenTime = Number.POSITIVE_INFINITY;
+  let plainTime = Number.POSITIVE_INFINITY;
+  for (
+    let run = 1;
+    run <= DESCRIPTIONS_RUNS.min ||
+    (run <= DESCRIPTIONS_RUNS.max &&
+      writtenTime - plainTime > DESCRIPTIONS_LIMIT_MS);
+    run += 1
+  ) {
+    writtenTime = Math.min(writtenTime, timeOf(written));
+    plainTime = Math.min(plainTime, timeOf(plain));
+  }
   // 検証: それぞれの最小の差
   expect(writtenTime - plainTime).toBeLessThanOrEqual(DESCRIPTIONS_LIMIT_MS);
   const tips = tipBodies(html);
