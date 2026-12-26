@@ -8,7 +8,7 @@ export const nextPaint = (): Promise<void> =>
     });
   });
 
-/** 読んでいる箇所の段落と、スクロールできるだけの余白を、`parent` の最後に配置する */
+/** 読んでいる箇所の段落と、スクロールできるだけの余白を、`parent` の最後に配置する。取り除くまで、ブラウザが表示位置を保つ機能（スクロールアンカー）を切り、機能の無いブラウザと同じ条件にする */
 export const appendReading = ({
   parent,
   room = 3000,
@@ -21,12 +21,16 @@ export const appendReading = ({
   paragraph.textContent = "読んでいる段落";
   const space = document.createElement("div");
   space.style.height = `${String(room)}px`;
+  const style = document.createElement("style");
+  style.textContent = "html, body, body * { overflow-anchor: none; }";
+  document.head.append(style);
   parent.append(paragraph, space);
   return {
     paragraph,
     remove: () => {
       paragraph.remove();
       space.remove();
+      style.remove();
     },
   };
 };

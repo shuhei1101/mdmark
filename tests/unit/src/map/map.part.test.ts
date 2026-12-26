@@ -1204,6 +1204,8 @@ test("test_render_map_state", async () => {
     y: 50,
     width: 120,
     label: "保存する",
+    labelAt: [168, 24],
+    tipId: undefined,
     active: false,
     dim: false,
   });
@@ -3851,6 +3853,8 @@ test("test_render_map_state_when_label_lines", async () => {
       y: 80,
       width: 120,
       label,
+      labelAt: [168, 54],
+      tipId: undefined,
       active: false,
       dim: false,
     });

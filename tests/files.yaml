@@ -836,6 +836,9 @@ files:
   - path: unit/helpers/filled-table.ts
     description: 単体テストで、要素の高さに収めた `mdmark-table` の表を配置して取り除く処理を受け持ち、収めた表のスクロール・留め方・列の幅の単体テストの準備を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:テーブル, topic:スクロール, topic:高さ, topic:フィクスチャ]
+  - path: unit/helpers/reading.ts
+    description: 単体テストで、読んでいる箇所の段落と余白を配置し、画面の上端まで読み進めて段落の位置を測る処理を受け持ち、描き直しの前後の表示位置を確認する単体テストの準備を変える際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:スクロール]
   - path: unit/helpers/env.ts
     description: 単体テストが markdown-it の解析器に指定する env と、機能を全てオフにした機能のオン・オフを受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, tool:markdown-it]
@@ -3021,6 +3024,9 @@ files:
   - path: unit/src/shared/part-states.interact.browser.test.ts
     description: 「部品の開閉の記録と、読者が変えた開閉の復元」を確認するブラウザで実行する単体テストで、part-states.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
+  - path: unit/src/shared/reading-position.interact.browser.test.ts
+    description: 「要素の中身を描き直す間に、読んでいる箇所の画面上の位置を保つ処理」を確認するブラウザで実行する単体テストで、reading-position.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:スクロール]
   - path: unit/src/shared/own-scope.interact.browser.test.ts
     description: 「描いた文書に操作を付ける各関数が対象にする要素の範囲」を確認するブラウザで実行する単体テストで、own-scope.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]

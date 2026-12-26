@@ -61,10 +61,11 @@ const setUp = ({
   });
   const elements = heights.map(block);
   box.append(...elements);
-  const { paragraph } = appendReading({
+  const { paragraph, remove } = appendReading({
     parent: box,
     ...(room === undefined ? {} : { room }),
   });
+  cleanups.push(remove);
   const scroller = place === "box" ? box : document.documentElement;
   const edge = place === "box" ? topOf(box) : 0;
   scroller.scrollBy({

@@ -530,6 +530,7 @@ test("test_attach_map_mindmap_when_reattached", async () => {
     "      課題",
     "    日程",
     "      会議",
+    "",
   ].join("\n");
   const attach = (focus: string) =>
     setUp({
