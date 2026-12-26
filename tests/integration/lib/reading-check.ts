@@ -178,6 +178,14 @@ export const expectElementReadingKept = async ({
         const reading = placeForReading({ elements: [element], place });
         try {
           await drawn();
+          // 前のテストの指定が残っていると、ブラウザの表示位置の調整と重なる場合を確認できない
+          expect(
+            getComputedStyle(reading.target).getPropertyValue(
+              "overflow-anchor",
+            ),
+            "ブラウザの表示位置の調整が有効",
+          ).toBe(CSS.supports("overflow-anchor", "auto") ? "auto" : "");
+          expect(anchorOf(reading.target)).toBe("");
           for (const { label, taller = false, assign } of assigns) {
             const name = `${place}・${display}・${label}`;
             const child = element.firstElementChild;

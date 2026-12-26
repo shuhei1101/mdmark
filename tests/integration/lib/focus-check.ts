@@ -1,4 +1,4 @@
-import { expect, vi } from "vitest";
+import { expect, onTestFinished, vi } from "vitest";
 
 /** フォーカスを受ける要素 */
 type Focusable = HTMLElement | SVGElement;
@@ -32,14 +32,18 @@ export const selectIn =
       label: selector,
     });
 
-/** 要素の後ろに、ボタンと、ページをスクロールできる余白を配置し、ボタンを返却する。要素の高さの変化に合わせてブラウザが位置を調整しないよう、ページのスクロールアンカーを無効にする */
+/** 要素の後ろに、ボタンと、ページをスクロールできる余白を配置し、ボタンを返却する。要素の高さの変化に合わせてブラウザが位置を調整しないよう、ページのスクロールアンカーをテストの終わりまで無効にする */
 export const placeAfter = (element: Element): HTMLButtonElement => {
   const button = document.createElement("button");
   button.textContent = "要素の後ろ";
   const spacer = document.createElement("div");
   spacer.style.height = `${String(SPACER_HEIGHT)}px`;
   element.after(button, spacer);
-  document.documentElement.style.overflowAnchor = "none";
+  const { style } = document.documentElement;
+  style.setProperty("overflow-anchor", "none");
+  onTestFinished(() => {
+    style.removeProperty("overflow-anchor");
+  });
   return button;
 };
 
