@@ -1,0 +1,43 @@
+MCP の常駐サーバーの再起動:
+  説明: 'systemd --user の unit `mdmark-mcp` を再起動し、MCP の `check` へ `id:` のリンク先の点検の設定を有効にする。常駐サーバーはこの端末で `npx -y github:shuhei1101/mdmark#develop serve` を実行しており（`systemctl --user cat mdmark-mcp` で確認）、起動した時点の develop の配布物を使用し続ける。マージの後に develop の配布物の再作成が完了してから実施する'
+  タグ: [再起動, MCP]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  起動し直す対象: mdmark-mcp
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: '`systemctl --user is-active mdmark-mcp` が `active` で、`http://127.0.0.1:8782/mcp` の `check` が、`id:` のリンク先を警告にする設定を持つフォルダの `id:` のリンク先を `map_invalid_value` のずれとして返却する'
+  状態: skipped
+develop の npm の配布物での CLI の確認:
+  説明: 'マージの後に workflow `develop-dist` が dist-tag `develop` で公開したプレリリースを registry から一時フォルダへ取得し、CLI の全てのコマンドが動作することを確認する。一時フォルダのみに書き込むため、切り戻しは無い'
+  タグ: [確認, npm]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: registry への反映の遅れの場合は 1 回再実行し、2 回連続で失敗したら依頼元へ返却する
+  確認方法: '`npm install @shuhei_nishikawa/mdmark@{マージの後の develop のバージョン}` のみを実行した一時フォルダで、`npx mdmark --version` がそのバージョンの配布物の値を返却し、`init`・`check`・`export`・`export-markdown`・`build`・`upgrade --plan`・`serve` が `ERR_MODULE_NOT_FOUND` とファイルの不足なしで動作する'
+  状態: skipped
+公開したバージョンの npm の配布物での CLI の確認:
+  説明: '区切りのタグの push で workflow `npm-publish` が公開したバージョンを registry から一時フォルダへ取得し、CLI の全てのコマンドが動作することを確認する。タグの公開は develop の公開と別の workflow で、追加のファイルと依存のバージョンをタグから取得するため、別に確認する。一時フォルダのみに書き込むため、切り戻しは無い'
+  タグ: [確認, npm]
+  実行者: tester
+  時期: master へ入った後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: registry への反映の遅れの場合は 1 回再実行し、2 回連続で失敗したら依頼元へ返却する
+  確認方法: '`npm install @shuhei_nishikawa/mdmark@{区切りのタグのバージョン}` のみを実行した一時フォルダで、`npx mdmark --version` がそのタグのバージョンを返却し、`init`・`check`・`export`・`export-markdown`・`build`・`upgrade --plan`・`serve` が `ERR_MODULE_NOT_FOUND` とファイルの不足なしで動作する'
+  状態: skipped
