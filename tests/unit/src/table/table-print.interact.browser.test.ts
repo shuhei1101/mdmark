@@ -600,8 +600,16 @@ test("test_measure_print_width_when_print_media", async () => {
   const tables = MEDIA_TABLES.map((markdown) =>
     firstTable(createOperated(markdown)),
   );
-  for (const row of defined(tables.at(-1)).table.rows) {
-    row.cells[1]?.classList.add("is-print-break");
+  // 折り返す列には、印刷の前の処理と同じ判定で class を付ける
+  const { printBreakColumns } = await loadPrint();
+  for (const { table, wrapper } of tables) {
+    const columnCount = defined(table.tHead?.rows[0]).cells.length;
+    const breaks = printBreakColumns({ table, wrapper, columnCount });
+    for (const row of table.rows) {
+      for (const index of breaks) {
+        row.cells[index]?.classList.add("is-print-break");
+      }
+    }
   }
   const size = { width: window.innerWidth, height: window.innerHeight };
   /** 指定した媒体で全ての表を測る */

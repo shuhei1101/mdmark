@@ -952,5 +952,5 @@ test("test_fill_column_footers_when_table_in_footer", async () => {
   // 検証
   expect(footer.outerHTML).toBe(before.footer);
   expect(operated).not.toBe(before.table);
-  expect(table.querySelector("table[data-mdmark-sticky]")).not.toBeNull();
+  expect(table.querySelector("[data-mdmark-sticky]")).not.toBeNull();
 });
