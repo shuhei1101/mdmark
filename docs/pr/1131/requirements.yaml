@@ -160,7 +160,9 @@ docs:
   - page: docs/guide/API.mark.md
     new: false
     change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T14:25:27.367774+00:00'
   - page: docs/design-policy.md
     change: 色の役割の『コメントのマーカー』に、移った箇所の示し方（濃い地・全周の線・本文の色の文字）を記載する
     status: done
