@@ -70,10 +70,14 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-26T17:08:46.157682+00:00'
   - process: 部品設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T17:38:05.077813+00:00'
   - process: 画面設計
-    status: todo
+    status: done
     note: 画面設計『文書』『ClaudeCodeの返答と発言』のファイルツリーの表示条件が変わる（判定フローチャート『画面設計要否』の Q2 YES）
+    updated_by: planner
+    updated_at: '2026-12-26T17:38:05.077813+00:00'
   - process: モジュール構成設計
     status: todo
     note: 測定中の表から印刷の規則を除外する方法を決定する。ER 図『コードブロックの飾りのマーカーの設定』の `tree_warning` の説明も修正する
