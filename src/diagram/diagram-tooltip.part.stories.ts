@@ -77,3 +77,21 @@ export const FullText: Story = {
   parameters: { server: { id: "diagram-tooltip" } },
   args: { kind: "hint", full: true, open: true },
 };
+
+export const WireLabelOnly: Story = {
+  name: "WireLabelOnly",
+  parameters: { server: { id: "diagram-tooltip" } },
+  args: { kind: "wire", unlabeled: true, open: true },
+};
+
+export const WireLabelWithAnnotation: Story = {
+  name: "WireLabelWithAnnotation",
+  parameters: { server: { id: "diagram-tooltip" } },
+  args: {
+    kind: "wire",
+    unlabeled: true,
+    annotations:
+      '[{"number":1,"html":"条件を満たさないときは次の工程へ進む。"}]',
+    open: true,
+  },
+};

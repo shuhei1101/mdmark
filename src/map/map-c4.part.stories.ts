@@ -110,3 +110,19 @@ export const DeploymentLineBreaks: Story = {
   parameters: { server: { id: "map-c4" } },
   args: { kind: "deployment-line-breaks" },
 };
+
+export const WireLabelsClear: Story = {
+  name: "WireLabelsClear",
+  parameters: { server: { id: "map-c4" } },
+  args: { kind: "wire-labels" },
+};
+
+export const DynamicPlayingUnplacedLabel: Story = {
+  name: "DynamicPlayingUnplacedLabel",
+  parameters: { server: { id: "map-c4" } },
+  args: {
+    kind: "unplaced-label",
+    focus: '{"nodes": ["web", "api"], "wires": ["r1"]}',
+    packets: '[{"wire": "r1", "direction": "forward"}]',
+  },
+};

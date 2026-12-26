@@ -207,3 +207,15 @@ export const LongGroupTitle: Story = {
   parameters: { server: { id: "map-flow" } },
   args: { source: "long-title" },
 };
+
+export const WireLabelsClear: Story = {
+  name: "WireLabelsClear",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "wire-labels" },
+};
+
+export const WireLabelInTooltip: Story = {
+  name: "WireLabelInTooltip",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "unplaced-label" },
+};

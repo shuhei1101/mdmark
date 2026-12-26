@@ -147,6 +147,7 @@ import {
   renderMapAxisGridLegend,
   renderMapBand,
   renderMapC4Diagram,
+  renderMapC4PlayingLabel,
   renderMapClassDiagram,
   renderMapErDiagram,
   renderMapFlow,
@@ -267,6 +268,15 @@ import {
   FLOW_LABEL_LINE_BREAKS,
   MAP_LINE_BREAKS,
 } from "../tests/unit/helpers/map-line-breaks.ts";
+import {
+  LABELED_C4,
+  LABELED_ER,
+  LABELED_STATE,
+  labeledFlow,
+  UNPLACED_C4,
+  UNPLACED_ER,
+  UNPLACED_FLOW,
+} from "../tests/unit/helpers/map-wire-labels.ts";
 import { renderMediaError } from "../vscode/src/webview/shared/lib/media-error.ts";
 
 // 描画のインターフェースを外へ出さないための待受アドレス
@@ -1639,9 +1649,13 @@ const MAP_FLOW_PACKET_SOURCE = `flowchart LR
 
 /** 横の線と縦の線に、線より長いラベルを持つ図 */
 const MAP_FLOW_LONG_LABEL = `flowchart LR
-  a[入力] -->|設定ファイルと索引を読み込んで検査する| b[点検]
-  b -->|結果| c[出力]
-  b -->|Markdown の本文と補足を読み取る| d[配置]`;
+  a[入力] -->|設定ファイルと索引を読み込んで検査してから渡す| b[点検]
+  a -->|結果| c[出力]
+  subgraph g[配置]
+    direction TB
+    d[本文] -->|Markdown の補足を読み取る| e[図]
+  end
+  a --> d`;
 
 /** 左下のノードの右の辺から右上のノードの下の辺へ入る L 字の線と、つながらないノードの図 */
 const MAP_FLOW_ROUTE = `flowchart LR
@@ -2032,11 +2046,35 @@ const C4_SAMPLES: Record<string, { mermaid: string; data: string }> = {
   },
   deployment: { mermaid: MAP_C4_DEPLOYMENT, data: MAP_C4_DEPLOYMENT_DATA },
   "line-breaks": { mermaid: MAP_LINE_BREAKS["c4-container"], data: "{}" },
+  "wire-labels": { mermaid: LABELED_C4, data: "{}" },
+  "unplaced-label": UNPLACED_C4,
   "deployment-line-breaks": {
     mermaid: MAP_LINE_BREAKS["c4-deployment"],
     data: "{}",
   },
 };
+
+/** 図の中身の末尾に再生中のラベルを加え、重なる線のラベルに `hidden` 属性を付ける */
+const withPlayingLabel = ({
+  part,
+  playing,
+}: {
+  part: { html: string; tips: string };
+  playing: { html: string; hidden: string[] };
+}): { html: string; tips: string } => ({
+  ...part,
+  html:
+    playing.hidden.reduce(
+      (...[html, wire]) =>
+        html.replace(
+          new RegExp(
+            `(<span class="mdmark-diagram-label[^>]*data-wire="${escapeHtml(wire).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}")`,
+          ),
+          "$1 hidden",
+        ),
+      part.html,
+    ) + playing.html,
+});
 
 /** 案内の帯のストーリーの再生の単位（引数に無いか知らない値なら message） */
 const bandUnitOf = (args: PartArgs): MapBandUnit => {
@@ -2258,6 +2296,8 @@ const mapFlowStorySource = ({
     "packet-variety": MAP_FLOW_PACKET_VARIETY,
     "packet-source": MAP_FLOW_PACKET_SOURCE,
     "long-label": MAP_FLOW_LONG_LABEL,
+    "wire-labels": labeledFlow("LR"),
+    "unplaced-label": UNPLACED_FLOW.mermaid,
     route: MAP_FLOW_ROUTE,
     headless: MAP_HEADLESS_FLOW,
     "long-title": LONG_TEXT_MAPS.flowchart(LONG_NAME),
@@ -2603,6 +2643,25 @@ const chartStoryDefinition = (args: PartArgs): MdmarkChartDefinition => {
   return definition;
 };
 
+/** 線のツールチップのストーリーの持ち主の線 */
+const TIP_STORY_WIRE =
+  '<svg width="160" height="40" aria-hidden="true"><path class="mdmark-diagram-wire" d="M0 20 L160 20" stroke-width="1.5" style="stroke:var(--mdmark-color-diagram-line)"></path></svg>';
+
+/** 置き場所が無く図に描かない線のラベル */
+const UNLABELED_TIP_TEXT = "読み取った記法の結果を配置の計算へ渡す処理";
+
+/** 注記を持つツールチップのストーリーの見出し */
+const annotatedTipLabel = ({
+  hint,
+  unlabeled,
+}: {
+  hint: boolean;
+  unlabeled: boolean;
+}): string => {
+  if (unlabeled) return UNLABELED_TIP_TEXT;
+  return hint ? "判定" : "判定 → 次の工程";
+};
+
 /** 注記の区分を持つツールチップのストーリー */
 const annotatedTipStory = ({
   args,
@@ -2613,10 +2672,12 @@ const annotatedTipStory = ({
 }): string => {
   // 注記の区分を持つツールチップ: ノードのマーカーか、注記だけを持つ線の押せる帯の上に出す
   const hint = args["kind"] === "hint";
+  const unlabeled = args["unlabeled"] === true;
   const tip = renderDiagramTip({
     id: "story-tip",
     kind: hint ? "hint" : "wire",
-    label: hint ? "判定" : "判定 → 次の工程",
+    label: annotatedTipLabel({ hint, unlabeled }),
+    ...(unlabeled ? { unlabeled } : {}),
     ...(typeof args["hint"] === "string" ? { hint: args["hint"] } : {}),
     annotations: storyValue({
       value: args["annotations"],
@@ -2629,7 +2690,7 @@ const annotatedTipStory = ({
   );
   const owner = hint
     ? '<button class="mdmark-diagram-info" type="button" aria-label="「判定」の説明と注記" aria-describedby="story-tip">i</button>'
-    : '<svg width="160" height="40" aria-hidden="true"><path class="mdmark-diagram-wire" d="M0 20 L160 20" stroke-width="1.5" style="stroke:var(--mdmark-color-diagram-line)"></path></svg>';
+    : TIP_STORY_WIRE;
   return `<div style="padding-block-start:${open ? "11rem" : "0"}"><div class="mdmark-diagram-box" style="min-height:11rem;padding:1rem">${owner}${tip}</div></div>`;
 };
 
@@ -2675,9 +2736,38 @@ const mapFlowStoryLines = (
 ): Parameters<typeof renderMapFlow>[0]["lines"] =>
   args["source"] === "headless" ? MAP_FLOW_HEADLESS_LINES : MAP_CONFIG.lines;
 
-/** 構成図のストーリーの補足（入れ子の見本は、見本の構成図と同じ ID のグループを持つため補足を使用しない） */
-const mapFlowStoryData = (args: PartArgs): string =>
-  args["source"] === "nested" ? "{}" : MAP_DATA;
+/** 補足の `layout` の座標を、画面で描くときと同じく、位置の上書きにする */
+const storyPositions = (data: MapData): Record<string, MapOverride> =>
+  Object.fromEntries(
+    Object.entries(data.layout).flatMap(([id, { pos }]) =>
+      pos === undefined ? [] : [[id, { pos }]],
+    ),
+  );
+
+/** 要素の大きさなどの上書きに、補足の座標を重ねる */
+const withStoryPositions = ({
+  overrides,
+  data,
+}: {
+  overrides: Record<string, MapOverride>;
+  data: MapData;
+}): Record<string, MapOverride> => ({
+  ...overrides,
+  ...Object.fromEntries(
+    Object.entries(storyPositions(data)).map(([id, position]) => [
+      id,
+      { ...overrides[id], ...position },
+    ]),
+  ),
+});
+
+/** 構成図のストーリーの補足（入れ子の見本と線のラベルの見本は、見本の構成図の補足を使用しない） */
+const mapFlowStoryData = (args: PartArgs): string => {
+  if (args["source"] === "unplaced-label") return UNPLACED_FLOW.data;
+  return args["source"] === "nested" || args["source"] === "wire-labels"
+    ? "{}"
+    : MAP_DATA;
+};
 
 /** 部品『mapの構成図』の 1 つの図の枠 */
 const mapFlowStory = (args: PartArgs): string => {
@@ -2872,6 +2962,8 @@ const mapFlowStoryPacketStyle = (args: PartArgs) => ({
 /** 構成図のストーリーの配置の上書き（`route` は L 字の線の図の位置と端、`ends` は mount->marker の端、`groupSizes` は角で変えたグループの大きさ） */
 const mapFlowStoryOverrides = (args: PartArgs): Record<string, MapOverride> => {
   if (args["source"] === "route") return MAP_FLOW_ROUTE_OVERRIDES;
+  if (args["source"] === "unplaced-label")
+    return storyPositions(parseMapData(UNPLACED_FLOW.data).data);
   const ends = jsonObject({ value: args["ends"], is: isMapEnds });
   const sizes =
     jsonObject({
@@ -2920,6 +3012,19 @@ const plainTipStory = ({
   open: boolean;
 }): string => {
   const kind = args["kind"] === "hint" ? "hint" : "wire";
+  // 置き場所が無く図に描かない線のラベル: 線の押せる帯の上に、見出しだけを出す
+  if (args["unlabeled"] === true)
+    return tipStoryBox({
+      owner: TIP_STORY_WIRE,
+      tip: renderDiagramTip({
+        id: "story-tip",
+        kind: "wire",
+        label: UNLABELED_TIP_TEXT,
+        unlabeled: true,
+        open,
+      }),
+      open,
+    });
   const tip =
     args["term"] === true
       ? renderDiagramTip({
@@ -2949,8 +3054,7 @@ const plainTipStory = ({
 /** まとめた線のツールチップのストーリー: 閉じたグループへまとめた元の線を 1 行ずつ並べ、線の押せる帯の上に出す */
 const mergedTipStory = (open: boolean): string =>
   tipStoryBox({
-    owner:
-      '<svg width="160" height="40" aria-hidden="true"><path class="mdmark-diagram-wire" d="M0 20 L160 20" stroke-width="1.5" style="stroke:var(--mdmark-color-diagram-line)"></path></svg>',
+    owner: TIP_STORY_WIRE,
     tip: renderDiagramTip({
       id: "story-tip",
       kind: "wire",
@@ -3115,6 +3219,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const samples: Record<string, { mermaid: string; data: string }> = {
       "line-breaks": { mermaid: MAP_LINE_BREAKS.er, data: "{}" },
       subgraph: { mermaid: MAP_ER_SUBGRAPH, data: MAP_ER_SUBGRAPH_DATA },
+      "wire-labels": { mermaid: LABELED_ER, data: "{}" },
+      "unplaced-label": UNPLACED_ER,
     };
     const sample = samples[textArg(args["sample"])] ?? {
       mermaid: MAP_ER,
@@ -3144,7 +3250,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       chart,
       view: { collapsed, entered },
       options: {
-        overrides,
+        overrides: withStoryPositions({ overrides, data }),
         nodeFit: "height",
         measureText: estimateTextWidth,
       },
@@ -3216,6 +3322,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const samples: Record<string, string> = {
       wrapped: MAP_STATE_WRAPPED,
       "line-breaks": MAP_LINE_BREAKS.state,
+      "wire-labels": LABELED_STATE,
     };
     const sample = samples[textArg(args["sample"])];
     const wrapped = sample !== undefined;
@@ -3303,6 +3410,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       options: {
         overrides: inputs.overrides,
         nodeFit: "height",
+        // attachMapClass と同じく、段の間を線のラベルの幅で広げない
+        labelGap: false,
         measureText: estimateTextWidth,
       },
     });
@@ -3428,7 +3537,11 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const placed = layoutMap({
       chart,
       view: { collapsed, entered },
-      options: { overrides, nodeFit: "height", measureText: estimateTextWidth },
+      options: {
+        overrides: withStoryPositions({ overrides, data }),
+        nodeFit: "height",
+        measureText: estimateTextWidth,
+      },
     });
     const layout = { ...placed, wires: spreadWireEnds(placed) };
     // 閉じた境界の中の要素への関係は、境界へまとめた線に付け替える（mount の attachMapFlow と同じ）
@@ -3494,7 +3607,24 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         .map((item) => item.id),
       reversed,
     });
-    return mapFrame({ title: diagram.title ?? "", part, frame: layout });
+    // C4Dynamic の関係を 1 本再生しているときは、描いていないラベルを線の中ほどに出す（mount の attachMapC4 と同じ）
+    const played =
+      diagram.kind === "C4Dynamic" && focus?.wires.length === 1
+        ? chart.edges.find((edge) => edge.id === focus.wires[0])
+        : undefined;
+    const playing =
+      played === undefined
+        ? undefined
+        : renderMapC4PlayingLabel({
+            layout,
+            wire: drawnWire(played.id),
+            label: played.label ?? "",
+          });
+    return mapFrame({
+      title: diagram.title ?? "",
+      part: playing === undefined ? part : withPlayingLabel({ part, playing }),
+      frame: layout,
+    });
   },
   "map-sequence": (args) => mapSequenceStory(args),
   "map-list": (args) =>
@@ -4245,6 +4375,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       title: textArg(args["title"]),
       open: optionalFlag(args["open"]),
       toggle: optionalFlag(args["toggle"]),
+      headingIds: optionalFlag(args["headingIds"]),
+      bodyId: optionalText(args["bodyId"]),
       body: bodyOf({ args, sample: SAMPLE_BODY }),
     }),
   "row-detail": (args) => {

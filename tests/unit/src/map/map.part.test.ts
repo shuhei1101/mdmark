@@ -10,6 +10,7 @@ import {
   plainText,
 } from "../../helpers/html.ts";
 import { CONFIG, FLOW, SEQUENCE } from "../../helpers/map.ts";
+import { labeledFlow } from "../../helpers/map-wire-labels.ts";
 
 /** map の部品の HTML を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadParts = () => import("../../../../src/map/map.part.ts");
@@ -4454,21 +4455,6 @@ test.each([
   },
 );
 
-/** 分岐・グループをまたぐ線・往復する線・改行・2 文字のラベルを持つ構成図 */
-const labeledFlow = (direction: "LR" | "TB"): string =>
-  [
-    `flowchart ${direction}`,
-    "  start[受付] -->|利用者の入力を検査して渡す処理| check[検査]",
-    "  start -->|検査を通らない入力の理由を返す| reject[差し戻し]",
-    "  start -->|急ぎの依頼だけを先に知らせる| urgent[至急]",
-    "  subgraph inner[内側]",
-    "    store[(保存)] -->|合格| done[完了]",
-    "    done -->|保存した結果を検査へ戻す| store",
-    "  end",
-    "  check -->|保存した記録を<br>通知の宛先へ送る| store",
-    "  urgent -->|担当者の予定を確認して知らせる| done",
-  ].join("\n");
-
 // ラベルをノードとほかのラベルに重ねない（正常系）
 test.each(["LR", "TB"] as const)(
   "test_render_map_flow_when_labels_clear (%s)",
@@ -4517,7 +4503,7 @@ test.each(["LR", "TB"] as const)(
         h,
       };
     });
-    expect(labels).toHaveLength(7);
+    expect(labels).toHaveLength(8);
     for (const [index, label] of labels.entries())
       for (const other of [...layout.nodes, ...labels.slice(index + 1)])
         expect(

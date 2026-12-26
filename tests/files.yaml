@@ -836,6 +836,9 @@ files:
   - path: unit/helpers/filled-table.ts
     description: 単体テストで、要素の高さに収めた `mdmark-table` の表を配置して取り除く処理を受け持ち、収めた表のスクロール・留め方・列の幅の単体テストの準備を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:テーブル, topic:スクロール, topic:高さ, topic:フィクスチャ]
+  - path: unit/helpers/map-wire-labels.ts
+    description: 単体テスト・結合テスト・ストーリーが使用する、線のラベルを重ねずに描ける図と、置き場所が無いラベルを持つ図の見本を受け持ち、線のラベルの配置を確認するテストの準備を変える際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:フィクスチャ]
   - path: unit/helpers/reading.ts
     description: 単体テストで、読んでいる箇所の段落と余白を配置し、画面の上端まで読み進めて段落の位置を測る処理を受け持ち、描き直しの前後の表示位置を確認する単体テストの準備を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:スクロール]
