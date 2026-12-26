@@ -263,6 +263,14 @@ docs:
     new: false
     change: 公開用のパッケージを `npm pack` と `npm install` で取得して CLI を起動するテストの実行方法を追加する
     status: todo
+  - page: docs/guide/書き方/索引.mark.md
+    new: false
+    change: 「タイトル・意味・概要は Markdown として解析せず」の記載を、意味と概要は Markdown として表示し、タイトルは今までどおり文字として出す内容に変更する
+    status: todo
+  - page: docs/guide/コアコンセプト/文書を描く仕組み.md
+    new: false
+    change: 「索引のタイトル・意味・概要は Markdown として解析せず」の記載を、意味と概要は Markdown として表示し、タイトルは今までどおり文字として出す内容に変更する
+    status: todo
 scope_out:
   - item: '`<mdmark-comment-list>` の本文の表示'
     reason: 利用側が描画を指定する `renderBody` を既に持つ
