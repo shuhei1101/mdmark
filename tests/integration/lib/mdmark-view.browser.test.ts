@@ -1,5 +1,8 @@
-import { afterEach, expect, inject, test, vi } from "vitest";
-import { cdp, userEvent } from "vitest/browser";
+import { createElement, useState } from "react";
+import { createPortal } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { afterEach, expect, inject, onTestFinished, test, vi } from "vitest";
+import { cdp, commands, userEvent } from "vitest/browser";
 import type { MdmarkViewItem } from "../../../src/index.ts";
 import { preloadParts } from "../part-modules.ts";
 import {
@@ -1339,4 +1342,546 @@ test("test_normal_when_focus_kept_on_items_assigned_across_browsers", async () =
     scroller: () => null,
   });
   expect(clicks).toEqual([]);
+});
+
+/** 状態ごとに指定した件数の項目 */
+const stateItems = (counts: Record<string, number>): MdmarkViewItem[] =>
+  Object.entries(counts).flatMap(([state, count]) =>
+    Array.from({ length: count }, (...[, index]) => ({
+      key: `${state}${String(index + 1)}`,
+      values: {
+        タイトル: `${state}の項目 ${String(index + 1)}`,
+        状態: state,
+        担当: "佐藤",
+      },
+    })),
+  );
+
+/** 状態ごとの列のボードを、`style` の大きさの <mdmark-view> に描き、届いた項目の押下のキーを合わせて返却する */
+const drawStateBoard = async ({
+  style = {},
+  spec,
+}: {
+  style?: Partial<CSSStyleDeclaration>;
+  spec: object;
+}): Promise<{ element: ViewElement; keys: string[] }> => {
+  await loadBuilt();
+  const element: ViewElement = place(document.createElement("mdmark-view"));
+  Object.assign(element.style, style);
+  const keys: string[] = [];
+  element.addEventListener("mdmark-item-click", ({ detail }) => {
+    keys.push(detail.key);
+  });
+  Object.assign(element, {
+    columns: ["タイトル", "状態", "担当"],
+    group: "状態",
+    ...spec,
+  });
+  await vi.waitFor(() => {
+    expect(element.querySelector(".mdmark-view-board")).not.toBeNull();
+  });
+  return { element, keys };
+};
+
+/** 文字 `ページ` とボタンを持つ、アプリの列の末尾の要素 */
+const createFooter = (): {
+  footer: HTMLElement;
+  label: HTMLElement;
+  button: HTMLButtonElement;
+  presses: () => number;
+} => {
+  const footer = document.createElement("div");
+  footer.className = "app-footer";
+  footer.style.padding = "12px";
+  const label = document.createElement("span");
+  label.textContent = "ページ";
+  const button = document.createElement("button");
+  button.textContent = "次へ";
+  const onClick = vi.fn();
+  button.addEventListener("click", onClick);
+  footer.append(label, button);
+  return { footer, label, button, presses: () => onClick.mock.calls.length };
+};
+
+/** 値の列の要素（無ければ `undefined`） */
+const columnOf = ({
+  element,
+  value,
+}: {
+  element: HTMLElement;
+  value: string;
+}): HTMLElement | undefined =>
+  [...element.querySelectorAll<HTMLElement>(".mdmark-view-column")].find(
+    (column) =>
+      column.querySelector(".mdmark-view-column-name")?.textContent === value,
+  );
+
+/** 列ごとの、最後の子の中の要素（末尾の要素の差し込む場所を持たない列は空） */
+const footersIn = (element: HTMLElement): Record<string, Element[]> =>
+  Object.fromEntries(
+    boardColumns(element).map(({ name }) => {
+      const last = columnOf({ element, value: name })?.lastElementChild;
+      return [
+        name,
+        last?.matches(".mdmark-view-column-footer") ? [...last.children] : [],
+      ];
+    }),
+  );
+
+/** 表示されているか */
+const isShown = (element: Element): boolean =>
+  element.getClientRects().length > 0;
+
+// 列ごとに件数と末尾の要素を出し、末尾の要素の中の操作をボードの操作にしない（正常系（ボードの列ごとに件数と末尾の要素を指定する））
+test("test_normal_when_board_columns_specified_across_browsers", async () => {
+  // 準備
+  const [a, b, c, unused] = [
+    createFooter(),
+    createFooter(),
+    createFooter(),
+    createFooter(),
+  ];
+  const spec = {
+    items: stateItems({ 未着手: 3, 完了: 1 }),
+    order: ["未着手", "進行中", "完了"],
+    dragScroll: true,
+    columnEmptyText: { 進行中: "項目はありません。" },
+  };
+  const style = { display: "block", width: "400px" };
+  // 実行
+  const { element, keys } = await drawStateBoard({
+    style,
+    spec: {
+      ...spec,
+      boardColumns: {
+        未着手: { count: 1234, footer: a.footer },
+        進行中: { count: 0, footer: b.footer },
+        完了: { count: undefined, footer: c.footer },
+        保留: { count: 5, footer: unused.footer },
+      },
+    },
+  });
+  const { element: plain } = await drawStateBoard({ style, spec });
+  // 検証: 件数と、カードの一覧か 0 件の表示の後の末尾の要素
+  const counts = () =>
+    boardColumns(element).map(({ name, count }) => [name, count]);
+  expect(counts()).toEqual([
+    ["未着手", "1,234"],
+    ["進行中", "0"],
+    ["完了", "1"],
+  ]);
+  const expectFooters = (expected: Record<string, HTMLElement>): void => {
+    const shown = footersIn(element);
+    expect(Object.keys(shown)).toEqual(Object.keys(expected));
+    for (const [value, footer] of Object.entries(expected)) {
+      expect(shown[value], value).toHaveLength(1);
+      expect(shown[value]?.[0], value).toBe(footer);
+    }
+  };
+  expectFooters({ 未着手: a.footer, 進行中: b.footer, 完了: c.footer });
+  expect(
+    spec.order.map(
+      (value) =>
+        columnOf({ element, value })?.lastElementChild?.previousElementSibling
+          ?.className,
+    ),
+  ).toEqual([
+    "mdmark-view-cards",
+    "mdmark-view-column-empty",
+    "mdmark-view-cards",
+  ]);
+  expect(unused.footer.isConnected).toBe(false);
+  // 実行・検証: 末尾の要素の中のボタンの押下と Enter
+  await userEvent.click(a.button);
+  expect(a.presses()).toBe(1);
+  a.button.focus();
+  await userEvent.keyboard("{Enter}");
+  expect(a.presses()).toBe(2);
+  expect(keys).toEqual([]);
+  // 実行・検証: 末尾の要素の中からのドラッグではスクロールせず、列の背景からはスクロールする
+  const board = partOf({ element, selector: ".mdmark-view-board" });
+  board.scrollLeft = 0;
+  for (const target of [a.label, a.footer]) {
+    dragLeft({ target, dx: 80 });
+    expect(board.scrollLeft).toBe(0);
+  }
+  dragLeft({
+    target: partOf({ element, selector: ".mdmark-view-column" }),
+    dx: 80,
+  });
+  expect(board.scrollLeft).toBe(80);
+  // 実行・検証: 表形式では出さず、ボードに戻すと同じ要素を出す
+  const footers = [a.footer, b.footer, c.footer];
+  showTable(element);
+  expect(footers.map(isShown)).toEqual([false, false, false]);
+  partOf({
+    element,
+    selector: '.mdmark-view-switch button[data-mode="board"]',
+  }).click();
+  expect(footers.map(isShown)).toEqual([true, true, true]);
+  expectFooters({ 未着手: a.footer, 進行中: b.footer, 完了: c.footer });
+  expect(keys).toEqual([]);
+  // 実行・検証: 末尾の要素の列を入れ替える
+  Object.assign(element, {
+    boardColumns: {
+      未着手: { count: 1234, footer: b.footer },
+      進行中: { count: 0, footer: a.footer },
+      完了: { footer: c.footer },
+    },
+  });
+  await vi.waitFor(() => {
+    expectFooters({ 未着手: b.footer, 進行中: a.footer, 完了: c.footer });
+  });
+  // 実行・検証: 省いた値に戻す
+  Object.assign(element, { boardColumns: undefined });
+  await vi.waitFor(() => {
+    expect(counts()).toEqual([
+      ["未着手", "3"],
+      ["進行中", "0"],
+      ["完了", "1"],
+    ]);
+  });
+  expect(footersIn(element)).toEqual({ 未着手: [], 進行中: [], 完了: [] });
+  expect(footers.map((footer) => footer.isConnected)).toEqual([
+    false,
+    false,
+    false,
+  ]);
+  // 検証: boardColumns を持たない要素の列は、見出しと、カードの一覧か 0 件の表示のみを持つ
+  expect(
+    [...plain.querySelectorAll(".mdmark-view-column")].map((column) =>
+      [...column.children].map((child) => child.className),
+    ),
+  ).toEqual([
+    ["mdmark-view-column-head", "mdmark-view-cards"],
+    ["mdmark-view-column-head", "mdmark-view-column-empty"],
+    ["mdmark-view-column-head", "mdmark-view-cards"],
+  ]);
+  expect(plain.innerHTML).not.toContain("mdmark-view-column-footer");
+});
+
+/** 2 つの位置の差が 1px 以内であることを確認する */
+const expectNear = ({
+  actual,
+  expected,
+  label,
+}: {
+  actual: number;
+  expected: number;
+  label: string;
+}): void => {
+  expect(Math.abs(actual - expected), label).toBeLessThanOrEqual(1);
+};
+
+// アプリの CSS の position: sticky で、末尾の要素を要素の高さに収めたボードの下端に留める（正常系（列の末尾の要素を要素の高さに収めたボードの下端に留める））
+test("test_normal_when_board_column_footer_sticky_across_browsers", async () => {
+  // 準備
+  const values = ["未着手", "進行中", "完了"];
+  const footers = values.map(() => {
+    const { footer } = createFooter();
+    Object.assign(footer.style, {
+      boxSizing: "border-box",
+      height: "40px",
+      padding: "0",
+    });
+    return footer;
+  });
+  const appStyle = document.createElement("style");
+  appStyle.textContent =
+    "@media not print { .app-footer { position: sticky; bottom: 0; } }";
+  document.head.append(appStyle);
+  placed.push(appStyle);
+  // 実行
+  const { element } = await drawStateBoard({
+    style: { width: "800px", height: "400px" },
+    spec: {
+      items: stateItems({ 未着手: 40, 完了: 2 }),
+      order: values,
+      fill: true,
+      stackMaxWidth: 767,
+      boardColumns: Object.fromEntries(
+        values.map((...[value, index]) => [value, { footer: footers[index] }]),
+      ),
+    },
+  });
+  const board = () => partOf({ element, selector: ".mdmark-view-board" });
+  const footerOf = (value: string): HTMLElement => {
+    const footer = footers[values.indexOf(value)];
+    if (!footer) {
+      throw new Error(`${value} の末尾の要素が無い`);
+    }
+    return footer;
+  };
+  /** 末尾の要素の上端と、列の最後のカードか 0 件の表示の下端の間隔 */
+  const gapOf = (value: string): number => {
+    const last = [
+      ...(columnOf({ element, value })?.querySelectorAll(
+        ".mdmark-view-card, .mdmark-view-column-empty",
+      ) ?? []),
+    ].at(-1);
+    if (!last) {
+      throw new Error(`${value} の列の中身が無い`);
+    }
+    return edges(footerOf(value)).top - edges(last).bottom;
+  };
+  /** 末尾の要素の下端が、ボードの内側の下端と一致することを確認する */
+  const expectAtBottom = (label: string): void => {
+    const padding = Number.parseFloat(getComputedStyle(board()).paddingBottom);
+    expectNear({
+      actual: edges(footerOf("未着手")).bottom,
+      expected: edges(board()).bottom - padding,
+      label,
+    });
+  };
+  // 検証: 収まらない列では、スクロールの位置によらずボードの下端に留まる
+  expect(board().scrollHeight).toBeGreaterThan(board().clientHeight + 300);
+  expectAtBottom("幅 800px");
+  // 検証: 収まる列では、カードどうしと同じ間隔で中身の直後に出る
+  const [first, second] = element.querySelectorAll(".mdmark-view-card");
+  if (!first || !second) {
+    throw new Error("カードが無い");
+  }
+  const cardGap = edges(second).top - edges(first).bottom;
+  expect(cardGap).toBeGreaterThan(0);
+  for (const value of ["進行中", "完了"]) {
+    expect(gapOf(value), value).toBeGreaterThan(0);
+    expectNear({ actual: gapOf(value), expected: cardGap, label: value });
+  }
+  board().scrollTop = 300;
+  expectAtBottom("幅 800px で 300px スクロール");
+  // 実行・検証: 幅 600px で列を縦に並べる
+  element.style.width = "600px";
+  await vi.waitFor(() => {
+    expect(board().classList.contains("is-stacked")).toBe(true);
+  });
+  board().scrollTop = 300;
+  expectAtBottom("幅 600px");
+  board().scrollTop = board().scrollHeight;
+  expect(gapOf("完了")).toBeGreaterThan(0);
+  expectInside({ inner: footerOf("完了"), outer: board() });
+  // 実行・検証: 印刷では、カードの後に全ての末尾の要素を出す
+  element.style.width = "800px";
+  await vi.waitFor(() => {
+    expect(board().classList.contains("is-stacked")).toBe(false);
+  });
+  onTestFinished(() => commands.emulateMedia(null));
+  await commands.emulateMedia("print");
+  await vi.waitFor(() => {
+    expect(element.offsetHeight).toBeGreaterThan(400);
+  });
+  expect(footers.map(isShown)).toEqual([true, true, true]);
+  for (const value of ["未着手", "完了"]) {
+    expect(gapOf(value), `印刷の ${value}`).toBeGreaterThan(0);
+  }
+});
+
+/** 押した回数を状態に持つ、React のボタン */
+const PressCounter = () => {
+  const [presses, setPresses] = useState(0);
+  return createElement(
+    "button",
+    {
+      type: "button",
+      onClick: () => {
+        setPresses((count) => count + 1);
+      },
+    },
+    `${String(presses)} 回`,
+  );
+};
+
+/** `container` の中に、React の portal でボタンを描き、描いたボタンを返却する */
+const drawPortalButton = async (
+  container: HTMLElement,
+): Promise<HTMLButtonElement> => {
+  const root = createRoot(document.createElement("div"));
+  onTestFinished(() => {
+    root.unmount();
+  });
+  root.render(createPortal(createElement(PressCounter), container));
+  return vi.waitFor(() => {
+    const button = container.querySelector("button");
+    if (!button) {
+      throw new Error("portal のボタンが無い");
+    }
+    return button;
+  });
+};
+
+// 項目や列ごとの指定を代入し直しても、末尾の要素とその中のフォーカス・状態を保つ（正常系（項目を代入し直しても列の末尾の要素とフォーカスを保つ））
+test("test_normal_when_board_column_footer_kept_on_assigned_across_browsers", async () => {
+  // 準備
+  const { footer, button, presses } = createFooter();
+  const input = document.createElement("input");
+  input.value = "abc";
+  const portalArea = document.createElement("div");
+  footer.append(input, portalArea);
+  const portalButton = await drawPortalButton(portalArea);
+  portalButton.click();
+  await vi.waitFor(() => {
+    expect(portalButton.textContent).toBe("1 回");
+  });
+  const done = createFooter();
+  const counts = { 未着手: 40, 完了: 1 };
+  const { element, keys } = await drawStateBoard({
+    style: { width: "300px", height: "400px" },
+    spec: {
+      items: stateItems(counts),
+      fill: true,
+      boardColumns: { 未着手: { footer }, 完了: { footer: done.footer } },
+    },
+  });
+  const outside = placeAfter(element);
+  const at = selectIn(element);
+  const boardArea = () => element.querySelector(".mdmark-view-board");
+  /** 代入の前後で、フォーカスとページ・ボードのスクロールの位置を保つことを確認する */
+  const check = async ({
+    label,
+    from,
+    spec,
+    to,
+  }: {
+    label: string;
+    from?: HTMLElement;
+    spec: object;
+    to: () => Element;
+  }): Promise<void> => {
+    await expectFocusAfter({
+      label,
+      ...(from ? { from: () => from } : {}),
+      assign: () => {
+        // フォーカスでスクロールした位置から、縦の途中の位置へ戻す
+        partOf({ element, selector: ".mdmark-view-board" }).scrollTop = 100;
+        Object.assign(element, spec);
+      },
+      to,
+      replaced: at(".mdmark-view"),
+      scroller: boardArea,
+    });
+    expect(boardArea()?.scrollTop, `${label}（ボードの縦の位置）`).toBe(100);
+  };
+  // 実行・検証: 別の項目を代入する
+  const parts = [footer, button, input, portalButton];
+  const changed = () => ({
+    items: stateItems(counts).map((item) => ({
+      ...item,
+      values: { ...item.values, 担当: "鈴木" },
+    })),
+  });
+  for (const [label, target] of Object.entries({
+    ボタン: button,
+    入力欄: input,
+    "portal のボタン": portalButton,
+  })) {
+    await check({ label, from: target, spec: changed(), to: () => target });
+    expect(footersIn(element)["未着手"]?.[0]).toBe(footer);
+    expect(parts.map((part) => footer.contains(part))).toEqual(
+      parts.map(() => true),
+    );
+    expect(footer.isConnected).toBe(true);
+    expect(input.value).toBe("abc");
+  }
+  expect(element.textContent).toContain("鈴木");
+  // 実行・検証: 代入の後も、登録済みの処理と portal の状態が残る
+  button.click();
+  expect(presses()).toBe(1);
+  portalButton.click();
+  await vi.waitFor(() => {
+    expect(portalButton.textContent).toBe("2 回");
+  });
+  // 実行・検証: 末尾の要素の列を入れ替える
+  await check({
+    label: "列の入れ替え",
+    from: button,
+    spec: {
+      boardColumns: { 未着手: { footer: done.footer }, 完了: { footer } },
+    },
+    to: () => button,
+  });
+  expect(footersIn(element)["完了"]?.[0]).toBe(footer);
+  // 実行・検証: フォーカスを持つ要素を含む末尾の要素を除く
+  await check({
+    label: "末尾の要素を除く",
+    spec: { boardColumns: { 未着手: { footer: done.footer } } },
+    to: at(".mdmark-view-board"),
+  });
+  expect(footer.isConnected).toBe(false);
+  // 実行・検証: 要素の外のフォーカス
+  await check({
+    label: "要素の外",
+    from: outside,
+    spec: {
+      boardColumns: { 未着手: { footer }, 完了: { footer: done.footer } },
+    },
+    to: () => outside,
+  });
+  expect(keys).toEqual([]);
+  // 実行・検証: ページから取り除いて戻す
+  const { parentElement: parent } = element;
+  element.remove();
+  parent?.prepend(element);
+  await vi.waitFor(() => {
+    const shown = footersIn(element);
+    expect(shown["未着手"]?.[0]).toBe(footer);
+    expect(shown["完了"]?.[0]).toBe(done.footer);
+  });
+  expect(isShown(footer)).toBe(true);
+});
+
+// 列ごとの指定の誤りを通知ブロックで示し、正しい指定を代入し直すとボードを描く（異常系（ボードの列ごとの指定の誤り））
+test("test_error_when_board_columns_invalid", async () => {
+  // 準備
+  await loadBuilt();
+  const { footer } = createFooter();
+  const cases: Array<{ boardColumns: unknown; name: string }> = [
+    { boardColumns: [{ count: 3 }], name: "boardColumns" },
+    { boardColumns: { 未着手: 5 }, name: "boardColumns.未着手" },
+    ...[-1, 1.5, "3"].map((count) => ({
+      boardColumns: { 未着手: { count } },
+      name: "boardColumns.未着手.count",
+    })),
+    ...["文字", document.createDocumentFragment()].map((value) => ({
+      boardColumns: { 未着手: { footer: value } },
+      name: "boardColumns.未着手.footer",
+    })),
+    {
+      boardColumns: { 未着手: { counts: 3 } },
+      name: "boardColumns.未着手.counts",
+    },
+    {
+      boardColumns: { 未着手: { footer }, 完了: { footer } },
+      name: "boardColumns.完了.footer",
+    },
+  ];
+  for (const { boardColumns: invalid, name } of cases) {
+    const element: ViewElement = place(document.createElement("mdmark-view"));
+    Object.assign(element, {
+      columns: ["タイトル", "状態", "担当"],
+      items: items(),
+      group: "状態",
+    });
+    // 実行
+    expect(() => {
+      Object.assign(element, { boardColumns: invalid });
+    }).not.toThrow();
+    // 検証
+    await vi.waitFor(() => {
+      expect(element.querySelector(".mdmark-notice")).not.toBeNull();
+    });
+    const notice = partOf({ element, selector: ".mdmark-notice" });
+    expect(notice.textContent).toContain("この箇所を表示できません");
+    expect(
+      [...notice.querySelectorAll("code")].map((code) => code.textContent),
+    ).toContain(name);
+    const after = element.parentElement?.querySelector(".after");
+    expect(after?.textContent).toBe("後ろの段落");
+    expect(after && isShown(after)).toBe(true);
+    // 実行: 正しい指定を代入し直す
+    Object.assign(element, { boardColumns: { 未着手: { count: 3 } } });
+    // 検証
+    await vi.waitFor(() => {
+      expect(element.querySelector(".mdmark-view-board")).not.toBeNull();
+    });
+    expect(element.querySelector(".mdmark-notice")).toBeNull();
+  }
 });

@@ -23,8 +23,10 @@ import { scrollbarWidth } from "../scrollbar.ts";
 import {
   dataRows,
   expectFits,
+  expectRightInside,
   expectStacked,
   labelOf,
+  shortValueTable,
   showPaper,
   showScreen,
   tablesIn,
@@ -8125,3 +8127,58 @@ test(
   },
   PRESS_TIMEOUT_MS,
 );
+
+// 印刷の媒体に切り替えた後に測っても、画面の媒体で測ったときと同じ並びで紙の幅に収める（正常系（印刷の媒体に切り替えた後に列の多い表を印刷する））
+test("test_normal_when_table_printed_after_media_switched_across_browsers", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const element = await placeTable();
+    element.style.width = "";
+    const { columns: titles, rows: values } = shortValueTable(9);
+    await assign({
+      element,
+      spec: {
+        columns: titles.map((...[title, index]) => ({
+          key: `c${String(index)}`,
+          title,
+        })),
+        rows: values.map((...[cells, row]) => ({
+          key: `R${String(row)}`,
+          values: Object.fromEntries(
+            cells.map((...[value, index]) => [`c${String(index)}`, value]),
+          ),
+        })),
+      },
+    });
+    const table = defined(tablesIn(element)[0]);
+    await vi.waitFor(() => {
+      expect(table.hasAttribute("data-auto-width")).toBe(true);
+    });
+    const beforePrint = () => window.dispatchEvent(new Event("beforeprint"));
+    const orders = [
+      async () => {
+        beforePrint();
+        await showPaper(718);
+      },
+      async () => {
+        await showPaper(718);
+        beforePrint();
+      },
+    ];
+    const widths: Array<string | undefined> = [];
+    for (const print of orders) {
+      // 実行
+      await print();
+      // 検証
+      await vi.waitFor(() => {
+        expectRightInside({ table, area: table.parentElement });
+        expectStacked(table);
+      });
+      widths.push(table.dataset["printWidth"]);
+      await showScreen(1280);
+      window.dispatchEvent(new Event("afterprint"));
+    }
+    expect(widths[0]).toBeDefined();
+    expect(widths[1]).toBe(widths[0]);
+  });
+});

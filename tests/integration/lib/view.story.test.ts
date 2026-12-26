@@ -655,3 +655,140 @@ test("test_table_pressable", async () => {
   await row.hover();
   expect(await settledBackground(cell)).toBe(surface);
 });
+
+/** 列ごとの末尾の見本の要素の、前の要素・位置・外観。`cardGap` は、最初の列のカードどうしの間隔 */
+const measureColumnFooters = (
+  page: Page,
+): Promise<{
+  cardGap: number;
+  footers: Array<{
+    text: string;
+    after: string;
+    gap: number;
+    toBottom: number;
+    cursor: string;
+  }>;
+}> =>
+  page.evaluate(() => {
+    const existing = <T>(value: T | null | undefined): T => {
+      if (value === null || value === undefined) {
+        throw new Error("列の末尾の見本の要素が無い");
+      }
+      return value;
+    };
+    const rectOf = (element: Element | null | undefined): DOMRect =>
+      existing(element).getBoundingClientRect();
+    const board = existing(document.querySelector(".mdmark-view-board"));
+    const innerBottom =
+      rectOf(board).bottom -
+      Number.parseFloat(getComputedStyle(board).paddingBottom);
+    const [first, second] = document.querySelectorAll(".mdmark-view-card");
+    return {
+      cardGap: rectOf(second).top - rectOf(first).bottom,
+      footers: [...document.querySelectorAll(".mdmark-view-column-footer")].map(
+        (slot) => {
+          const pager = existing(slot.querySelector(".story-pager"));
+          const body = existing(slot.previousElementSibling);
+          const last = body.matches(".mdmark-view-cards")
+            ? body.lastElementChild
+            : body;
+          return {
+            text: pager.textContent,
+            after: body.className,
+            gap: rectOf(pager).top - rectOf(last).bottom,
+            toBottom: innerBottom - rectOf(pager).bottom,
+            cursor: getComputedStyle(pager).cursor,
+          };
+        },
+      ),
+    };
+  });
+
+/** 差が 1px 以内か */
+const expectClose = ({
+  actual,
+  expected,
+}: {
+  actual: number | undefined;
+  expected: number;
+}): void => {
+  expect(Math.abs((actual ?? Number.NaN) - expected)).toBeLessThanOrEqual(1);
+};
+
+// 指定した件数を桁区切りで出し、指定の無い列はカードの数を出す（BoardColumnCounts）
+test("test_board_column_counts", async () => {
+  // 準備・実行
+  const page = await open("board-column-counts");
+  // 検証
+  await expect(columnNames(page)).resolves.toEqual([
+    "未着手",
+    "進行中",
+    "保留",
+  ]);
+  await expect(columnCounts(page)).resolves.toEqual(["1,234", "1", "0"]);
+  await expect(
+    page.locator(".mdmark-view-column-footer").count(),
+  ).resolves.toBe(0);
+});
+
+// 末尾の要素を、カードの一覧か 0 件の枠線の後に、カードどうしと同じ間隔で出す（BoardColumnFooters）
+test("test_board_column_footers", async () => {
+  // 準備・実行
+  const page = await open("board-column-footers");
+  // 検証
+  const { cardGap, footers } = await measureColumnFooters(page);
+  expect(footers.map(({ after }) => after)).toEqual([
+    "mdmark-view-cards",
+    "mdmark-view-cards",
+    "mdmark-view-column-empty",
+  ]);
+  for (const { text, gap, cursor } of footers) {
+    expect(text).toBe("前へ1 / 25 ページ次へ");
+    expectClose({ actual: gap, expected: cardGap });
+    expect(cursor).not.toBe("grab");
+  }
+  await expect(
+    page
+      .locator(".mdmark-view-column")
+      .first()
+      .evaluate((column) => getComputedStyle(column).cursor),
+  ).resolves.toBe("grab");
+});
+
+// 高さに収まらない列の末尾の要素をボードの下端に留め、収まる列ではカードか枠線の直後に出す（FillBoardColumnFooters）
+test("test_fill_board_column_footers", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-view--fill-board-column-footers",
+    viewport: { width: 800, height: 600 },
+  });
+  // 検証
+  const fill = await measureFill(page);
+  expect(fill.height).toBe(240);
+  expect(fill.hiddenHeight).toBeGreaterThan(0);
+  const { cardGap, footers } = await measureColumnFooters(page);
+  expect(footers).toHaveLength(3);
+  expectClose({ actual: footers[0]?.toBottom, expected: 0 });
+  for (const { gap } of footers.slice(1)) {
+    expectClose({ actual: gap, expected: cardGap });
+  }
+});
+
+// 高さに収めて縦に並べたボードで、表示している列の末尾の要素をボードの下端に留める（FillStackedColumnFooters）
+test("test_fill_stacked_column_footers", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-view--fill-stacked-column-footers",
+    viewport: NARROW_VIEW,
+  });
+  // 検証
+  await expect(
+    page.locator(".mdmark-view-board.is-stacked").count(),
+  ).resolves.toBe(1);
+  const fill = await measureFill(page);
+  expect(fill.height).toBe(240);
+  expect(fill.hiddenHeight).toBeGreaterThan(0);
+  const { footers } = await measureColumnFooters(page);
+  expect(footers).toHaveLength(3);
+  expectClose({ actual: footers[0]?.toBottom, expected: 0 });
+});
