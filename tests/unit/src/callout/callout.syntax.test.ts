@@ -10,10 +10,13 @@ import { renderDoc } from "../../helpers/render.ts";
 const loadCallouts = () => import("../../../../src/callout/callout.syntax.ts");
 
 /** Markdown を解析した状態と、引用の開きのトークンの位置 */
-const quoteStates = (
-  markdown: string,
-  plugins: Parameters<typeof parseWithRules>[0]["plugins"] = [],
-): { state: StateCore; opens: number[] } => {
+const quoteStates = ({
+  markdown,
+  plugins = [],
+}: Pick<Parameters<typeof parseWithRules>[0], "markdown" | "plugins">): {
+  state: StateCore;
+  opens: number[];
+} => {
   let captured: StateCore | undefined;
   parseWithRules({
     markdown,
@@ -128,7 +131,7 @@ test("test_read_callout", async () => {
     "> 本文",
     "",
   ].join("\n");
-  const { state, opens } = quoteStates(markdown);
+  const { state, opens } = quoteStates({ markdown });
   // 実行
   const read = opens.map((openIndex) =>
     readCallout({ state, tokens: state.tokens, openIndex }),
@@ -158,10 +161,11 @@ test("test_read_callout", async () => {
 test("test_read_callout_when_footnote_and_image_in_title", async () => {
   // 準備
   const { readCallout } = await loadCallouts();
-  const { state, opens } = quoteStates(
-    "> [!NOTE]- 前の[リンク](a.md) ![図](x.png)[^1]\n> 本文\n\n[^1]: 中身\n",
-    [useFootnotes],
-  );
+  const { state, opens } = quoteStates({
+    markdown:
+      "> [!NOTE]- 前の[リンク](a.md) ![図](x.png)[^1]\n> 本文\n\n[^1]: 中身\n",
+    plugins: [useFootnotes],
+  });
   const openIndex = defined(opens[0]);
   // 実行
   const read = readCallout({ state, tokens: state.tokens, openIndex });
@@ -174,7 +178,7 @@ test("test_read_callout_when_not_callout", async () => {
   // 準備
   const { readCallout } = await loadCallouts();
   const markdown = "> メモ [!TIP]\n> 本文\n\n> [!TIP]x\n> 本文\n";
-  const { state, opens } = quoteStates(markdown);
+  const { state, opens } = quoteStates({ markdown });
   // 実行
   const read = opens.map((openIndex) =>
     readCallout({ state, tokens: state.tokens, openIndex }),
