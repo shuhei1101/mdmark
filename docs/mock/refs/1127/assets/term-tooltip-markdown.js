@@ -1,5 +1,5 @@
 // #1127 のモック: 用語・関連文書・代わりの用語・エイリアスのツールチップ。HTML は部品設計の構造に合わせる
-import { addSection, escapeHtml, renderValue, scene } from "./scene.js";
+import { addSection, escapeHtml, renderValue, scene, valueClass } from "./scene.js";
 
 const URL_TEXT = "https://example.com/inquiry/records/2026/10/second-week/all-channels-including-phone-and-chat-with-response-time";
 const RICH = `話し合いの**記録**を配置するフォルダ。
@@ -29,7 +29,7 @@ const meaning = { normal: RICH, long: LONG, many: RICH, over: LONG, empty: "" }[
 const description = { normal: "`mount` などの**公開関数**と引数の一覧", long: LONG, many: "`mount` などの**公開関数**と引数の一覧", over: LONG, empty: "" }[scene.data];
 
 const value = ({ markdown, className = "mdmark-term-tip-meaning" }) =>
-  markdown === "" ? "" : `<div class="${className} mock-value">${renderValue({ markdown })}</div>`;
+  markdown === "" ? "" : `<div class="${className}${valueClass}">${renderValue({ markdown })}</div>`;
 const section = ({ heading, body }) => `<div class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading">${heading}</span>${body}</div>`;
 const doc = (_, index) => `<div class="mdmark-term-tip-doc" role="listitem"><a href="#docs">API の一覧 ${index + 1}</a>${value({ markdown: description, className: "mdmark-term-tip-doc-desc" })}</div>`;
 const term = (markdown) => section({ heading: "用語", body: value({ markdown }) });

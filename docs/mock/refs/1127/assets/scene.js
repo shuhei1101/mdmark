@@ -41,6 +41,9 @@ const neutralize = ({ markdown, literalHtml }) =>
     })
     .join("");
 
+/** Markdown の規則を適用するクラス。「今の表示」には適用しない */
+export const valueClass = scene.plan === "now" ? "" : " mock-value";
+
 /** 変更後の表示の HTML を返却する。「今の表示」では、記載した文字のまま返却する */
 export const renderValue = ({ markdown, literalHtml = false, breaks = false }) => {
   if (scene.plan === "now") return escapeHtml(markdown);

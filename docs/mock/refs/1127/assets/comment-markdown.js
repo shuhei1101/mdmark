@@ -1,5 +1,5 @@
 // #1127 のモック: コメントの吹き出しと、箇所が見つからないコメントの一覧。HTML は部品設計の構造に合わせる
-import { addSection, escapeHtml, renderValue, scene } from "./scene.js";
+import { addSection, escapeHtml, renderValue, scene, valueClass } from "./scene.js";
 
 const icon = (paths) => `<svg class="mdmark-icon" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
 const CLOSE = icon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
@@ -50,7 +50,7 @@ const bodies = {
   empty: [""],
 }[scene.data];
 
-const body = (markdown) => `<div class="mdmark-comment-body mock-value">${renderValue({ markdown, literalHtml: true, breaks: true })}</div>`;
+const body = (markdown) => `<div class="mdmark-comment-body${valueClass}">${renderValue({ markdown, literalHtml: true, breaks: true })}</div>`;
 const actions = `<div class="mdmark-comment-icon-actions"><button class="mdmark-comment-icon-button" type="button" aria-label="編集" title="編集">${EDIT}</button><button class="mdmark-comment-icon-button" type="button" aria-label="削除" title="削除">${REMOVE}</button></div>`;
 const view = (markdown) => `<li class="mdmark-comment-item is-icon-actions">${body(markdown)}${actions}</li>`;
 const buttons = (label, kind) => `<div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button">キャンセル</button><button class="mdmark-comment-button ${kind}" type="button">${label}</button></div>`;
