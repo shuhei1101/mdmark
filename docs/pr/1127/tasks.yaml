@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-26T06:11:34.156083+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-26T06:35:42.912874+00:00'
   - process: モック作成
     status: todo
     note: コメントの吹き出しと一覧・用語のツールチップの Markdown の外観と、1 行のグループのタイトルに線が重なる場合の表示を決定する余地があるため、この 3 つのみモックを作る（判定フローチャート『モック要否』の Q3 YES）。見出し・注意書き・先頭セルは、装飾が無い場合と同じ折り返しにすることが要望で決定しているため作らない
