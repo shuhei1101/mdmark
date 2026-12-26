@@ -51,6 +51,10 @@ export type MountOptions = {
     icons?: Record<string, MdmarkIconNode>;
     /** `id:` で始まるリンク先（`id:` を含む値）を開く URL に変える関数。本文のリンクと map のノードのリンクに使用する。省くと、`id:` のリンク先を許可しないリンク先として扱う */
     resolveIdLink?: ResolveIdLink | undefined;
+    /** 1 つの改行を `<br />` として描くか（既定 `false`） */
+    breaks?: boolean | undefined;
+    /** 見出しの `id` とアンカーを出し、URL の `#ID` を追うか（既定 `true`）。`false` のときは本文の目次も出さない。`rendered` の HTML は書き換えない */
+    headingIds?: boolean | undefined;
 };
 /** `onColumnsChange` が受け取る列の表示 */
 export type MdmarkColumnsChange = {
@@ -78,7 +82,7 @@ export type MountHandle = {
 type RenderedDocument = ReturnType<typeof renderDocument>;
 /** 比較元が文字列か `null` か `undefined` かを確認し、違えば `baseMarkdown` を含む `TypeError` を投げる */
 export declare const checkBaseMarkdown: (value: unknown) => asserts value is string | null | undefined;
-/** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay` が合わないときは、何も描かずに `TypeError` を投げる */
+/** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay`・`breaks`・`headingIds` が合わないときは、何も描かずに `TypeError` を投げる */
 export declare const mount: ({ el, ...opts }: MountOptions & {
     el: HTMLElement;
 }) => MountHandle;

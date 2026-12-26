@@ -1,6 +1,13 @@
 import type { DiagramHeightRecord } from "../diagram/diagram.interact.ts";
 import type { MapSide } from "./data.ts";
 export type { MapSide } from "./data.ts";
+/** 図の最初の見せ方の指定 */
+export type MapSpec = {
+    /** 最初に入るグループの指定（省いた場合は持たない） */
+    focus?: string | undefined;
+    /** 最初から閉じる ID */
+    collapsed: string[];
+};
 /** 図ごとに保つ状態 */
 export type MapState = {
     collapsed: string[];
@@ -28,6 +35,10 @@ export type MapState = {
         w: number;
         h: number;
     }>;
+    /** 状態を保った時点の指定。状態の記録のみが持つ */
+    spec?: MapSpec | undefined;
+    /** 読者が外へ戻った状態か。状態の記録のみが持つ */
+    left?: boolean | undefined;
 };
 /** クエリ文字列のキーの頭（`map-{図の番号}`） */
 export declare const MAP_QUERY_PREFIX = "map-";
@@ -35,7 +46,7 @@ export declare const MAP_QUERY_PREFIX = "map-";
 export declare const mapStatesOr: (states: Map<string, Partial<MapState>> | undefined) => Map<string, Partial<MapState>>;
 /** 空の状態 */
 export declare const emptyMapState: () => MapState;
-/** クエリ文字列 → 文書の状態の記録 → マーカーの focus の順に入るグループかブロックを決め、ほかの状態を記録から読む */
+/** クエリ文字列 → 文書の状態の記録 → マーカーの focus の順に入るグループかブロックを決め、ほかの状態を記録から読む。読者が外へ戻った記録では focus を使用しない */
 export declare const readMapState: ({ states, index, ids, urlState, location, focus, collapsed, }: {
     index: number;
     ids: Set<string>;
@@ -53,10 +64,25 @@ export declare const mapHeightRecord: ({ index, states, }: {
     /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
     states: Map<string, Partial<MapState>>;
 }) => DiagramHeightRecord;
-/** 文書の状態の記録に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない。height は記録にある値を保つ */
-export declare const writeMapState: ({ index, scope, states, state, urlState, location, history, }: {
+/** 前の描画から変わった focus と閉じる指定を状態の記録に反映し、focus を適用する描画かを返却する。readMapState の前に呼ぶ */
+export declare const applyMapSpec: ({ index, spec, ids, urlState, states, history, location, }: {
+    index: number;
+    spec: MapSpec;
+    ids: ReadonlySet<string>;
+    urlState: boolean;
+    /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
+    states: Map<string, Partial<MapState>>;
+    history: Pick<History, "replaceState" | "state">;
+    location: Pick<Location, "pathname" | "search" | "hash">;
+}) => {
+    focusChanged: boolean;
+};
+/** 文書の状態の記録に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない。height は記録にある値を保つ。今の指定と、読者が外へ戻った状態かを一緒に入れる */
+export declare const writeMapState: ({ index, scope, states, state, spec, urlState, location, history, }: {
     index: number;
     state: MapState;
+    /** 今の指定（`applyMapSpec` に指定したもの） */
+    spec: MapSpec;
     urlState: boolean;
     /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
     states: Map<string, Partial<MapState>>;

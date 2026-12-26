@@ -1,5 +1,5 @@
 import type { MapGroup } from "./data.ts";
-import type { Direction, Flowchart } from "./flowchart.ts";
+import { type Direction, type Flowchart } from "./flowchart.ts";
 import { type MapOverride, type MeasureText } from "./layout.ts";
 import { type MapErRelation } from "./map.part.ts";
 import { type MermaidStyles } from "./mermaid-style.ts";

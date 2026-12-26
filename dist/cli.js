@@ -62615,6 +62615,7 @@ var entryOf = ({
 }) => Object.hasOwn(table2, key) ? table2[key] : void 0;
 var errorCodeOf = (error2) => isRecord(error2) ? error2["code"] : void 0;
 var isString = (value) => typeof value === "string";
+var isBoolean = (value) => typeof value === "boolean";
 var orUndefined = (is) => (value) => value === void 0 || is(value);
 var objectOf = ({
   required: required2,
@@ -66864,7 +66865,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.2+develop.a486360";
+  return "v0.17.2+develop.b712407";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -79197,7 +79198,7 @@ var assignHeadingIds = (state) => {
     open2.attrSet("id", id);
     open2.attrSet("data-mdmark-own", env.nonce);
     env.headings.push({ level: Number(open2.tag.slice(1)), id, text: text2 });
-    if (featureOn({ state, name: "anchors" })) {
+    if (env.headingIds !== false && featureOn({ state, name: "anchors" })) {
       const anchor2 = new state.Token("html_inline", "", 0);
       anchor2.content = markOwn({
         html: `<a class="mdmark-anchor" href="#${escapeHtml2(id)}" aria-label="\u300C${escapeHtml2(text2)}\u300D\u3078\u306E\u30EA\u30F3\u30AF"></a>`,
@@ -79217,6 +79218,16 @@ var assignHeadingIds = (state) => {
         source: entry.open
       }
     });
+  }
+};
+var dropHeadingIds = (state) => {
+  if (envOf(state).headingIds !== false) {
+    return;
+  }
+  for (const token of state.tokens) {
+    if (token.type === "heading_open") {
+      token.attrs = token.attrs?.filter(([name]) => name !== "id") ?? null;
+    }
   }
 };
 
@@ -89740,6 +89751,18 @@ var renderHintTip = ({
   const described = hint === "" && notes !== "" ? "" : `<span class="mdmark-term-tip-section">${hint}</span>`;
   return `<span class="mdmark-diagram-tip mdmark-hint-tip" id="${escapeHtml2(tip.id)}" role="tooltip" data-tip-for="${owner}"${hidden}>${described}${notes}</span>`;
 };
+var wireTipSection = ({
+  tip,
+  notes
+}) => {
+  const text2 = (tip.kind === "item" ? tip.value : tip.tip) ?? "";
+  const unlabeled = tip.unlabeled === true;
+  if (text2 === "" && notes !== "" && !unlabeled) {
+    return "";
+  }
+  const meaning = text2 === "" && unlabeled ? "" : `<span class="mdmark-term-tip-meaning">${escapeHtml2(text2)}</span>`;
+  return `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading">${escapeHtml2(tip.label)}</span>${meaning}</span>`;
+};
 var renderDiagramTip = (source) => {
   const tip = { ...source, label: toSingleLineLabel(source.label) };
   const owner = escapeHtml2(source.owner ?? source.label);
@@ -89749,8 +89772,7 @@ var renderDiagramTip = (source) => {
   if (tip.kind === "hint") {
     return renderHintTip({ tip, parts });
   }
-  const text2 = (tip.kind === "item" ? tip.value : tip.tip) ?? "";
-  const section = text2 === "" && notes !== "" ? "" : `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading">${escapeHtml2(tip.label)}</span><span class="mdmark-term-tip-meaning">${escapeHtml2(text2)}</span></span>`;
+  const section = wireTipSection({ tip, notes });
   return `<div class="mdmark-diagram-tip" id="${escapeHtml2(tip.id)}" role="tooltip" data-tip-for="${owner}"${hidden}>${section}${notes}</div>`;
 };
 var FILL_LEGEND_TYPES = [
@@ -92599,6 +92621,38 @@ var buildGallery = (state) => {
 var plainText4 = (html) => {
   return html.replace(/<[^>]*>/g, "");
 };
+var headingContent = ({
+  title,
+  toggle,
+  open: open2,
+  bodyId
+}) => {
+  if (!toggle) {
+    return title;
+  }
+  const controls = bodyId === void 0 ? "" : ` aria-controls="${bodyId}"`;
+  return `<button class="mdmark-section-toggle" type="button" aria-expanded="${String(open2)}"${controls}>${title}</button>`;
+};
+var openAttributes = ({
+  open: open2,
+  toggle
+}) => {
+  if (open2) {
+    return ' data-section="open"';
+  }
+  return ` data-section="closed"${toggle ? ' hidden="until-found"' : ""}`;
+};
+var headingAnchor = ({ id, title }) => `<a class="mdmark-anchor" href="#${id}" aria-label="\u300C${plainText4(title)}\u300D\u3078\u306E\u30EA\u30F3\u30AF"></a>`;
+var sectionIds = ({
+  id,
+  headingIds,
+  bodyId: bodyIdOption
+}) => {
+  const key = `section-${id}`;
+  const bodyId = bodyIdOption ?? (headingIds ? key : void 0);
+  const body = bodyId === void 0 ? "" : ` id="${bodyId}"`;
+  return headingIds ? { heading: ` id="${id}"`, body, bodyId } : { heading: "", body: `${body} data-section-key="${key}"`, bodyId };
+};
 var renderSection2 = ({
   level,
   id,
@@ -92606,13 +92660,20 @@ var renderSection2 = ({
   open: open2 = true,
   toggle = true,
   anchor: anchor2 = true,
+  headingIds = true,
+  bodyId,
   body
 }) => {
   const escapedId = escapeHtml2(id);
-  const heading2 = toggle ? `<button class="mdmark-section-toggle" type="button" aria-expanded="${String(open2)}" aria-controls="section-${escapedId}">${title}</button>` : title;
-  const anchorHtml = anchor2 ? `<a class="mdmark-anchor" href="#${escapedId}" aria-label="\u300C${plainText4(title)}\u300D\u3078\u306E\u30EA\u30F3\u30AF"></a>` : "";
-  const hidden = toggle && !open2 ? ' hidden="until-found"' : "";
-  return `<h${String(level)} class="mdmark-heading" id="${escapedId}">${heading2}${anchorHtml}</h${String(level)}><div class="mdmark-section-body" id="section-${escapedId}" data-section="${open2 ? "open" : "closed"}"${hidden}>${body}</div>`;
+  const ids2 = sectionIds({
+    id: escapedId,
+    headingIds,
+    bodyId: bodyId === void 0 ? void 0 : escapeHtml2(bodyId)
+  });
+  const heading2 = headingContent({ title, toggle, open: open2, bodyId: ids2.bodyId });
+  const anchorHtml = anchor2 && headingIds ? headingAnchor({ id: escapedId, title }) : "";
+  const state = openAttributes({ open: open2, toggle });
+  return `<h${String(level)} class="mdmark-heading"${ids2.heading}>${heading2}${anchorHtml}</h${String(level)}><div class="mdmark-section-body"${ids2.body}${state}>${body}</div>`;
 };
 
 // src/section/section.syntax.ts
@@ -92663,6 +92724,7 @@ var openSection = ({
     open: typeof section?.options["open"] === "boolean" ? section.options["open"] : markDefaults("section").open,
     toggle: false,
     anchor: false,
+    headingIds: envOf(writer.state).headingIds !== false,
     body: SLOT_MARKER
   });
   const [head = "", rest2 = ""] = html.split(TITLE_MARKER);
@@ -92755,6 +92817,12 @@ var renderToc = ({
 // src/section/toc.syntax.ts
 var buildToc = (state) => {
   if (!featureOn({ state, name: "toc" })) {
+    return;
+  }
+  if (envOf(state).headingIds === false) {
+    state.tokens = state.tokens.filter(
+      (token) => markOf(token)?.name !== "toc"
+    );
     return;
   }
   const headings = envOf(state).headings.flatMap(
@@ -94488,6 +94556,16 @@ var resolveIdLinks = (state) => {
     }
   }
 };
+var isLineBreak = (token) => token.type === "softbreak" || token.type === "hardbreak" || token.type === "html_inline" && /^<br\s*\/?>$/i.test(token.content.trim());
+var hasInlineContent = (token) => token.nesting === 0 && token.type !== MARK_TOKEN && !((token.type === "text" || token.type === "html_inline") && token.content.trim() === "");
+var isBreakPosition = ({
+  tokens,
+  index
+}) => {
+  const shown = (token) => hasInlineContent(token) && !isLineBreak(token);
+  const previous = tokens.slice(0, index).reverse().find(hasInlineContent);
+  return previous !== void 0 && !isLineBreak(previous) && tokens.slice(index + 1).some(shown);
+};
 var createParser = () => {
   const parser5 = new MarkdownItCallable(PARSER_OPTIONS);
   parser5.linkify.set({ fuzzyLink: true });
@@ -94550,6 +94628,8 @@ var createParser = () => {
     ["mdmark_mark_source_lines", markSourceLines],
     ["mdmark_take_footnote_definitions", takeFootnoteDefinitions],
     ["mdmark_take_annotation_definitions", takeAnnotationDefinitions],
+    // 見出しの ID を使用する記法と、定義の取り出しの後に配置する
+    ["mdmark_drop_heading_ids", dropHeadingIds],
     ["mdmark_collect_warnings", collectWarningsRule]
   ];
   for (const [name, rule2] of rules) {
@@ -94561,6 +94641,11 @@ var createParser = () => {
   parser5.renderer.rules[MARK_TOKEN] = () => "";
   parser5.renderer.rules["s_open"] = () => "<del>";
   parser5.renderer.rules["s_close"] = () => "</del>";
+  parser5.renderer.rules["softbreak"] = (...args) => {
+    const [tokens, index, , env] = args;
+    const { breaks } = renderEnvOf(env);
+    return breaks === true && isBreakPosition({ tokens, index }) ? "<br />\n" : "\n";
+  };
   const renderFence2 = parser5.renderer.rules["fence"];
   parser5.renderer.rules["fence"] = (...args) => {
     const [tokens, index] = args;
@@ -94611,6 +94696,8 @@ var renderDocument = ({
   icons: icons2,
   resolveIdLink,
   path,
+  breaks = false,
+  headingIds = true,
   markdown
 }) => {
   parser2 ??= createParser();
@@ -94628,6 +94715,8 @@ var renderDocument = ({
     featureOptions: [],
     markNotes: [],
     features: {},
+    breaks,
+    headingIds,
     headings: [],
     nonce: createNonce(),
     index,
@@ -94666,10 +94755,21 @@ var collectWarnings = ({
   const resolved = resolveConfig({ config: config3 });
   return renderDocument({ markdown, config: resolved }).warnings;
 };
+var checkRenderFlags = ({
+  breaks,
+  headingIds
+}) => {
+  for (const [name, value] of Object.entries({ breaks, headingIds })) {
+    if (value !== void 0 && !isBoolean(value)) {
+      throw new TypeError(`${name} \u306F\u771F\u507D\u5024\u3067\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044`);
+    }
+  }
+};
 var render2 = ({
   markdown,
   ...opts
 }) => {
+  checkRenderFlags(opts);
   const config3 = resolveConfig({ config: opts.config });
   return renderDocument({
     markdown,
@@ -94681,7 +94781,9 @@ var render2 = ({
     includes: opts.includes,
     icons: opts.icons,
     resolveIdLink: opts.resolveIdLink,
-    path: opts.path
+    path: opts.path,
+    breaks: opts.breaks,
+    headingIds: opts.headingIds
   }).html;
 };
 
@@ -98450,7 +98552,9 @@ var MAP_LAYOUT = {
   groupTitleDragInset: 30,
   /** 1 行の線のラベルの高さと、2 行目からの 1 行の高さ（文字 11px × 行の高さ 1.5） */
   wireLabel: 20,
-  wireLabelLine: 16.5
+  wireLabelLine: 16.5,
+  /** 左右に並べる図の段の間を広げるときの、線のラベルの幅の上限（全角 20 文字のラベルが収まる幅） */
+  wireLabelMax: 260
 };
 
 // src/map/axis-grid-layout.ts
@@ -98920,6 +99024,34 @@ var unreadable2 = ({
     message: `${String(line + 1)} \u884C\u76EE \`${text2}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002${hint}`
   };
 };
+var claimMembers = ({
+  owners,
+  group,
+  members: members2
+}) => {
+  for (const member of members2)
+    if (member !== group && !owners.has(member)) owners.set(member, group);
+};
+var isCircular = ({
+  id,
+  owners
+}) => {
+  const passed = /* @__PURE__ */ new Set();
+  let at = owners.get(id);
+  while (at !== void 0 && !passed.has(at)) {
+    if (at === id) return true;
+    passed.add(at);
+    at = owners.get(at);
+  }
+  return false;
+};
+var nestGroups = ({
+  groups,
+  owners
+}) => {
+  for (const group of groups)
+    group.parent = isCircular({ id: group.id, owners }) ? void 0 : owners.get(group.id);
+};
 var parseFlowchart = (source) => {
   const statements = joinMarkdownStrings(source.split("\n")).flatMap(
     (...[raw, line]) => splitStatements({ text: raw.replace(/%%.*$/, ""), nesting: true }).map(
@@ -98936,18 +99068,18 @@ var parseFlowchart = (source) => {
   const linkLines = {};
   const problems = [];
   const stack = [];
+  const owners = /* @__PURE__ */ new Map();
   const groupIds = /* @__PURE__ */ new Set();
   const edgeIds = /* @__PURE__ */ new Map();
   const collapsed = [];
   const touch = (ref) => {
+    stack.at(-1)?.members.add(ref.id);
     if (groupIds.has(ref.id)) return;
-    const parent = stack.at(-1)?.id;
     const existing = nodes.get(ref.id);
     if (existing) {
       if (ref.label !== void 0) {
         existing.label = ref.label;
         existing.shape = ref.shape ?? existing.shape;
-        existing.parent = parent;
         Object.assign(existing, pictureOf(ref));
       }
       existing.classes.push(
@@ -98960,7 +99092,7 @@ var parseFlowchart = (source) => {
       label: ref.label ?? ref.id,
       shape: ref.shape ?? "rect",
       classes: [...ref.classes],
-      parent,
+      parent: void 0,
       ...pictureOf(ref)
     });
   };
@@ -98981,17 +99113,28 @@ var parseFlowchart = (source) => {
     const group = {
       id: subgraph[1],
       title: decodeEntities(toMultilineLabel(subgraph[2] ?? subgraph[1])),
-      parent: stack.at(-1)?.id,
+      parent: void 0,
       direction: void 0
     };
+    stack.at(-1)?.members.add(group.id);
     groups.push(group);
     groupIds.add(group.id);
-    stack.push(group);
+    stack.push({ group, members: /* @__PURE__ */ new Set() });
+    return true;
+  };
+  const closeGroup = () => {
+    const closed = stack.pop();
+    if (!closed) return false;
+    claimMembers({
+      owners,
+      group: closed.group.id,
+      members: closed.members
+    });
     return true;
   };
   const readEnd = ({ text: text2, line }) => {
     if (text2 !== "end") return false;
-    if (!stack.pop())
+    if (!closeGroup())
       problems.push({
         kind: "map_invalid",
         line,
@@ -99005,7 +99148,7 @@ var parseFlowchart = (source) => {
   }) => {
     const dir = /^direction\s+(\w+)$/.exec(text2);
     if (!dir?.[1]) return false;
-    const current = stack.at(-1);
+    const current = stack.at(-1)?.group;
     const value = toDirection(dir[1]);
     if (current && value) current.direction = value;
     else problems.push(unreadable2({ line: at.line, raw: at.raw }));
@@ -99070,15 +99213,17 @@ var parseFlowchart = (source) => {
     }
     addStatement(statement);
   });
-  for (const group of stack) {
+  for (const { group } of stack) {
     problems.push({
       kind: "map_invalid",
       message: `\`subgraph ${group.id}\` \u306B\u9589\u3058\u306E \`end\` \u304C\u3042\u308A\u307E\u305B\u3093\u3002\u6700\u5F8C\u306E\u884C\u3067\u9589\u3058\u305F\u3082\u306E\u3068\u3057\u3066\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
     });
   }
+  while (stack.length > 0) closeGroup();
+  nestGroups({ groups, owners });
   return {
     direction,
-    nodes: [...nodes.values()],
+    nodes: [...nodes.values()].filter((node2) => !groupIds.has(node2.id)).map((node2) => ({ ...node2, parent: owners.get(node2.id) })),
     groups,
     edges,
     links,
@@ -99750,14 +99895,16 @@ var readElement = ({
   const [id, label] = call.values;
   if (kind === void 0 || id === void 0 || !ALIAS_RE.test(id))
     return false;
-  reading.diagram.elements.push({
+  const { elements } = reading.diagram;
+  const before = elements.findIndex((element) => element.id === id);
+  elements[before === -1 ? elements.length : before] = {
     id,
     label: toMultilineLabel(label ?? id),
     ...detailsOf({ kind, values: call.values }),
     kind,
     external,
     parent: reading.stack.at(-1)?.boundary.id
-  });
+  };
   return true;
 };
 var detailsOf = ({
@@ -99984,6 +100131,12 @@ var readInside = ({
   else current.members.push(parseMember(text2));
 };
 var cardinalityLabel = (text2) => text2 === void 0 ? void 0 : toSingleLineLabel(text2);
+var declareClass = (args) => {
+  const item = ensureClass(args);
+  const space = args.reading.spaces.at(-1);
+  if (space) item.namespace = space.id;
+  return item;
+};
 var readRelation2 = ({
   reading,
   text: text2
@@ -100054,7 +100207,7 @@ var READERS = [
   ({ reading, text: text2, line }) => {
     const match = CLASS_OPEN_RE.exec(text2);
     if (!match?.[1]) return false;
-    const item = ensureClass({ reading, raw: match[1], generic: match[2] });
+    const item = declareClass({ reading, raw: match[1], generic: match[2] });
     applyClassTail({ item, tail: { label: match[3], annotation: match[4] } });
     reading.open = { item, line };
     return true;
@@ -100063,7 +100216,7 @@ var READERS = [
     const match = CLASS_RE2.exec(text2);
     if (!match?.[1]) return false;
     applyClassTail({
-      item: ensureClass({ reading, raw: match[1], generic: match[2] }),
+      item: declareClass({ reading, raw: match[1], generic: match[2] }),
       tail: {
         label: match[3],
         annotation: match[4]
@@ -100941,15 +101094,32 @@ var readInTable = ({
   else at.problems.push(unreadable6({ line: at.line, raw: at.raw }));
   return current;
 };
+var closeSubgraph = (reading) => {
+  const closed = reading.stack.pop();
+  if (!closed) return;
+  claimMembers({
+    owners: reading.owners,
+    group: closed.group.id,
+    members: closed.members
+  });
+};
+var settleSubgraphs = (reading) => {
+  const groupIds = new Set(reading.groups.map((group) => group.id));
+  while (reading.stack.length > 0) closeSubgraph(reading);
+  for (const [name, owner] of reading.owners)
+    if (!groupIds.has(name))
+      reading.groups.find((group) => group.id === owner)?.tables.push(name);
+  return groupIds;
+};
 var tableOf = ({
   reading,
   name
 }) => {
+  reading.stack.at(-1)?.members.add(name);
   const found = reading.tables.get(name);
   if (found) return found;
   const table2 = { name, columns: [] };
   reading.tables.set(name, table2);
-  reading.stack.at(-1)?.tables.push(name);
   return table2;
 };
 var readSubgraph = ({
@@ -100962,12 +101132,12 @@ var readSubgraph = ({
   const group = {
     id,
     title: toMultilineLabel(subgraph[3]?.trim() ?? id),
-    parent: reading.stack.at(-1)?.id,
+    parent: reading.stack.at(-1)?.group.id,
     direction: void 0,
     tables: []
   };
   reading.groups.push(group);
-  reading.stack.push(group);
+  reading.stack.push({ group, members: /* @__PURE__ */ new Set() });
   return true;
 };
 var readEndOrDirection = ({
@@ -100975,13 +101145,13 @@ var readEndOrDirection = ({
   text: text2
 }) => {
   if (text2 === "end" && reading.stack.length > 0) {
-    reading.stack.pop();
+    closeSubgraph(reading);
     return true;
   }
   const dir = DIRECTION_RE.exec(text2);
   if (!dir?.[1]) return false;
   const value = dir[1] === "LR" || dir[1] === "RL" ? "LR" : "TB";
-  const current = reading.stack.at(-1);
+  const current = reading.stack.at(-1)?.group;
   if (current) current.direction = value;
   else reading.direction = value;
   return true;
@@ -101024,6 +101194,7 @@ var parseErDiagram = (source) => {
     problems: [],
     groups: [],
     stack: [],
+    owners: /* @__PURE__ */ new Map(),
     direction: void 0,
     current: void 0
   };
@@ -101051,7 +101222,7 @@ var parseErDiagram = (source) => {
       message: `\u30C6\u30FC\u30D6\u30EB \`${reading.current.table.name}\` \u306E \`{\` \u306B\u5BFE\u5FDC\u3059\u308B \`}\` \u304C\u3042\u308A\u307E\u305B\u3093\u3002\u30C6\u30FC\u30D6\u30EB\u306E\u6700\u5F8C\u306E\u884C\u306E\u5F8C\u306B \`}\` \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     });
   }
-  const groupIds = new Set(reading.groups.map((group) => group.id));
+  const groupIds = settleSubgraphs(reading);
   return {
     tables: [...reading.tables.values()].filter(
       (table2) => !groupIds.has(table2.name)
@@ -101242,7 +101413,10 @@ var parseStateDiagram = (source) => {
   };
   const ensure = (id) => {
     const found = states.get(id);
-    if (found) return found;
+    if (found) {
+      found.parent = scope() ?? found.parent;
+      return found;
+    }
     const state = { id, label: id, kind: "state", parent: scope() };
     states.set(id, state);
     return state;
@@ -101375,7 +101549,7 @@ ${description}`
   const readDeclare = ({ text: text2 }) => {
     const declared = DECLARE_RE.exec(text2);
     if (!declared?.[1]) return false;
-    ensure(declared[1]).parent = scope();
+    ensure(declared[1]);
     return true;
   };
   const readers = [

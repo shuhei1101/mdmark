@@ -18,7 +18,9 @@ export declare const PART_SELECTORS: {
 };
 /** 部品の種類 */
 export type PartKind = keyof typeof PART_SELECTORS;
-/** 部品を囲むセクションの `id` と、そのセクションの中の同じ種類の部品の何番目かで、記録の鍵を作る */
+/** セクションの中身の、開閉の記録の鍵（`data-section-key`。無ければ `id`） */
+export declare const sectionKeyOf: (body: HTMLElement) => string;
+/** 部品を囲むセクションの鍵と、そのセクションの中の同じ種類の部品の何番目かで、記録の鍵を作る */
 export declare const partKey: ({ root, part, kind, inner, }: {
     /** 描いた要素 */
     root: HTMLElement;

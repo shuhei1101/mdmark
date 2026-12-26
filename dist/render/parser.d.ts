@@ -35,6 +35,10 @@ export type RenderEnv = {
     mediaWidth?: string | undefined;
     /** 既定を適用した設定の `media.max-height`（`renderDocument` が入れる。`buildImageFigures` が `page.mediaMaxHeight` が無いときに使用する。既定の `80%` のときは `undefined`） */
     mediaMaxHeight?: string | undefined;
+    /** 1 つの改行を `<br />` にするか（`renderDocument` が入れる） */
+    breaks?: boolean | undefined;
+    /** 見出しの ID とアンカーを出すか（`renderDocument` が入れる。省くと出す） */
+    headingIds?: boolean | undefined;
     /** 見出しの ID と文字 */
     headings: Array<{
         level: number;

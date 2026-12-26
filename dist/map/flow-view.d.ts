@@ -103,6 +103,8 @@ export type MapFlowExtension = {
     selectable?: ((id: string) => boolean) | undefined;
     /** 線ごとのデータの印の向き（undefined なら線の元から先。both の線は両向き） */
     packetDirection?: ((wireId: string) => "forward" | "backward") | undefined;
+    /** 左右に並べる箱の段の間を、線のラベルの幅に合わせて広げるか（省くと広げる） */
+    labelGap?: boolean | undefined;
 };
 /** 全画面のモーダルに複製した図と、元の図で読み取った定義 */
 type ModalFlow = {

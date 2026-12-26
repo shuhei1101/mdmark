@@ -96,6 +96,8 @@ export type DiagramTip = {
     value?: string;
     /** 線の詳細 */
     tip?: string | undefined;
+    /** 図に描いていないラベルを `label` に持つ線か。`tip` が無くても見出しに出す */
+    unlabeled?: boolean | undefined;
     /** ノード・グループの説明か `data-hint` の文 */
     hint?: string | undefined;
     /** 持ち主を参照する名前（線の `id`・`node:{ノードの id}`・`term:{単語}`）。省くとタイトル */

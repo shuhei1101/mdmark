@@ -56,6 +56,8 @@ export declare const MAP_LAYOUT: {
     /** 1 行の線のラベルの高さと、2 行目からの 1 行の高さ（文字 11px × 行の高さ 1.5） */
     wireLabel: number;
     wireLabelLine: number;
+    /** 左右に並べる図の段の間を広げるときの、線のラベルの幅の上限（全角 20 文字のラベルが収まる幅） */
+    wireLabelMax: number;
 };
 /** 見せ方（中へ入る・閉じる） */
 export type MapView = {
@@ -213,6 +215,8 @@ export declare const groupTitleHeight: ({ title, width, aside, lines, measure, }
     lines: number | undefined;
     measure: MeasureText;
 }) => number;
+/** 線のラベルの、最も広い行の幅の見積もり（px）。段の間に使用しても要素の座標が整数のままになるよう、切り上げる */
+export declare const wireLabelWidth: (text: string) => number;
 /** 線のラベルの札の高さ（ラベルは改行の文字の位置のみで改行する） */
 export declare const wireLabelHeight: (text: string) => number;
 /** 種類の行と名前の行の数から見積もるノードの高さ */
@@ -226,6 +230,8 @@ export declare const layoutMap: ({ chart, view, options, }: {
         nodeFit: "height" | "width";
         /** 段の中の間と段の間に足す幅（separateWires の crowded） */
         spread?: number | undefined;
+        /** 左右に並べる箱の段の間を、線のラベルの幅に合わせて広げるか（省くと広げる） */
+        labelGap?: boolean | undefined;
         /** 名前の 1 行の幅を測る関数（ブラウザは描くフォントで測り、DOM を持たない呼び出しは estimateTextWidth） */
         measureText: MeasureText;
     };

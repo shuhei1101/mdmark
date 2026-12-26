@@ -25,7 +25,7 @@ export type RenderedDocument = {
     annotationIds: string[];
 };
 /** Markdown を本文の HTML にし、文書のマーカーで決まった機能のオン・オフと一緒に返却する */
-export declare const renderDocument: ({ index: indexOption, references, docId: docIdOption, config, aliases, includes, icons, resolveIdLink, path, markdown, }: {
+export declare const renderDocument: ({ index: indexOption, references, docId: docIdOption, config, aliases, includes, icons, resolveIdLink, path, breaks, headingIds, markdown, }: {
     /** Markdown */
     markdown: string;
     /** 既定を適用した設定 */
@@ -46,13 +46,22 @@ export declare const renderDocument: ({ index: indexOption, references, docId: d
     resolveIdLink?: ResolveIdLink | undefined;
     /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
     path?: string | undefined;
+    /** 1 つの改行を `<br />` にするか（既定 `false`） */
+    breaks?: boolean | undefined;
+    /** 見出しの ID とアンカーを出すか（既定 `true`） */
+    headingIds?: boolean | undefined;
 }) => RenderedDocument;
 /** `render` と同じ設定の当て方で描き、描いたときに配置する記載の警告を HTML にせずに返却する */
 export declare const collectWarnings: ({ markdown, config, }: {
     markdown: string;
     config?: MdmarkConfig;
 }) => CollectedWarning[];
-/** 画面を持たずに Markdown を本文の HTML 文字列にする */
+/** `breaks`・`headingIds` が指定されて真偽値でないときに、その名前を含む `TypeError` を投げる */
+export declare const checkRenderFlags: ({ breaks, headingIds, }: {
+    breaks?: unknown;
+    headingIds?: unknown;
+}) => void;
+/** 画面を持たずに Markdown を本文の HTML 文字列にする。`breaks`・`headingIds` が真偽値でないときは `TypeError` を投げる */
 export declare const render: ({ markdown, ...opts }: {
     markdown: string;
     config?: MdmarkConfig;
@@ -70,4 +79,8 @@ export declare const render: ({ markdown, ...opts }: {
     resolveIdLink?: ResolveIdLink | undefined;
     /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
     path?: string;
+    /** 1 つの改行を `<br />` にするか（既定 `false`） */
+    breaks?: boolean | undefined;
+    /** 見出しの ID とアンカーを出すか（既定 `true`） */
+    headingIds?: boolean | undefined;
 }) => string;

@@ -89,6 +89,12 @@ export declare const mapLinkProblems: ({ links, idLinks, lines, }: {
 export declare const plainMarkdownLabel: (label: string) => string;
 /** 次の行へ続く Markdown の文字（`"` の後に開き、閉じの `` `" `` が同じ行に無い）を、閉じの行までつないだ 1 行にする。つないだ後の行は空にし、行の番号を保つ */
 export declare const joinMarkdownStrings: (lines: string[]) => string[];
+/** グループを閉じるときに、中に記載した要素のうち、入るグループが未定のものを、そのグループに入れる（先に閉じたグループを優先する。グループ自身の ID は入れない） */
+export declare const claimMembers: ({ owners, group, members, }: {
+    owners: Map<string, string>;
+    group: string;
+    members: Iterable<string>;
+}) => void;
 /** parseFlowchart の戻り値（Mermaid の色と閉じて始めるグループを必ず持つ） */
 export type ParsedFlowchart = Flowchart & {
     styles: MermaidStyles;

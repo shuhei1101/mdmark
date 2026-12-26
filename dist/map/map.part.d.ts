@@ -74,6 +74,10 @@ export type MapFlowArgs = {
     styles?: MapMermaidStyles | undefined;
     /** 設定の map.packets（無いときは `{ fill: "tinted", palette: "accent" }`） */
     packetStyle?: PacketStyle | undefined;
+    /** 線のラベルを重ねない矩形のうち、図の種類が先に配置したもの */
+    reserved?: Rect[] | undefined;
+    /** 図の種類の部品がラベルを描いた線の ID。指定した場合、renderMapFlow はラベルを描かず、この中に無い線のラベルをツールチップに出す */
+    drawnLabels?: ReadonlySet<string> | undefined;
 };
 /** renderMapFlow に渡す Mermaid の色（`readMermaidStyles` の戻り値の、線の番号を線の ID に置き換えたもの） */
 export type MapMermaidStyles = {
@@ -109,12 +113,27 @@ export declare const selectableName: ({ name, selected, }: {
 }) => string;
 /** 図の番号（`map-{図の通し番号}`）から、注記の持ち主の `id` の頭 */
 export declare const noteOwnerPrefix: (id: string | undefined) => string;
+/** 線のラベルの中心と、線の横に配置するか */
+type LabelPlace = {
+    at: [number, number];
+    beside: boolean;
+};
+/** 配置した線のラベル（`rect` はラベルの札の矩形） */
+type PlacedWireLabel = LabelPlace & {
+    rect: Rect;
+};
+/** 線を記載した順に、ノード・先に配置したラベル・2 行以上のタイトルの行に重ならないラベルの置き場所を決める。置き場所が無い線は入れない */
+export declare const placeWireLabels: ({ layout, reserved, }: {
+    layout: MapLayout;
+    /** 図の種類が先に配置した矩形 */
+    reserved?: Rect[] | undefined;
+}) => Map<string, PlacedWireLabel>;
 /** 計画した変更の名前（バッジとスクリーンリーダー向けの名前） */
 export declare const MAP_CHANGE_LABELS: Readonly<Record<MapChange, string>>;
 /** 計画した変更のバッジ（読み上げは押せる要素の名前に足すため `aria-hidden`） */
 export declare const mapChangeBadge: (change: MapChange) => string;
 /** 部品『mapの構成図』の HTML。ノードと線（`notes` の説明を `hint`、`links` のリンク先を `href` にする）を renderFlow で描き、グループの面とタイトルの行・開閉と中へ入るボタン・説明のマーカー・閉じたグループを重ねる */
-export declare const renderMapFlow: ({ layout, id: idArg, hints: hintsArg, annotations: annotationsArg, packetStyle, packets, terms, nodeParts, kinds, lines, wireLines, notes, links, colors, collapsed, entered, selected, focus, dragging, collapsedTag, shapes, keep, changes, styles, }: MapFlowArgs) => MapPart;
+export declare const renderMapFlow: ({ layout, id: idArg, hints: hintsArg, annotations: annotationsArg, packetStyle, packets, terms, nodeParts, kinds, lines, wireLines, notes, links, colors, collapsed, entered, selected, focus, dragging, collapsedTag, shapes, keep, changes, styles, reserved, drawnLabels, }: MapFlowArgs) => MapPart;
 /** 再生で進める単位 */
 export type MapBandUnit = "message" | "transition" | "task" | "period" | "commit" | "relation";
 /** 部品『案内の帯』の引数 */
@@ -313,6 +332,10 @@ export type MapStateLoopArgs = {
     y: number;
     width: number;
     label: string | undefined;
+    /** ラベルの左端と最後の行の位置（描かないラベルは undefined） */
+    labelAt: [number, number] | undefined;
+    /** 描かないラベルを出すツールチップの id（無ければ undefined） */
+    tipId: string | undefined;
     /** 再生でその遷移の手順か */
     active: boolean;
     dim: boolean;
@@ -320,7 +343,7 @@ export type MapStateLoopArgs = {
 /** 同じ状態への遷移の折れ線の点（状態の右の辺から出て上を回り、上の辺へ戻る） */
 export declare const stateLoopPoints: ({ x, width, y, }: Pick<MapStateLoopArgs, "x" | "y" | "width">) => Array<[number, number]>;
 /** 部品『mapの状態遷移図』の同じ状態への遷移の線・押せる帯・ラベル */
-export declare const renderMapState: ({ active, dim, label: labelArg, x: xArg, width, y: yArg, wire, }: MapStateLoopArgs) => string;
+export declare const renderMapState: ({ active, dim, label: labelArg, labelAt, tipId, x: xArg, width, y: yArg, wire, }: MapStateLoopArgs) => string;
 /** 部品『mapの状態遷移図』のノードの寸法（px）。`loopSpace` は同じ状態への遷移を持つ状態の上に空ける高さ */
 export declare const MAP_STATE: {
     readonly point: 32;
@@ -338,13 +361,21 @@ export type MapStateLoop = {
     node: string;
     label: string | undefined;
 };
-/** 同じ状態への遷移の SVG。`active` は再生でその遷移の手順、`dim` は薄くする遷移の ID */
-export declare const renderMapStateLoops: ({ loops: loopsArg, layout, active, dim, }: {
+/** 同じ状態への遷移の SVG と、置き場所が無いラベルのツールチップと、配置したラベルの矩形。`active` は再生でその遷移の手順、`dim` は薄くする遷移の ID */
+export declare const renderMapStateLoops: ({ loops, layout, active, dim, id, notes, annotations, hints, }: {
     layout: MapLayout;
     loops: MapStateLoop[];
     active: ReadonlySet<string>;
     dim: ReadonlySet<string>;
-}) => string;
+    /** ツールチップの id の頭 */
+    id: string;
+    notes?: MapFlowArgs["notes"];
+    annotations?: MapFlowArgs["annotations"];
+    /** 説明と注記をツールチップに出すか */
+    hints?: boolean | undefined;
+}) => MapPart & {
+    labels: Rect[];
+};
 /** 部品『mapの状態遷移図』の引数 */
 export type MapStateArgs = MapFlowArgs & {
     shapes: Record<string, MapStateShape>;
@@ -358,6 +389,16 @@ export declare const mapStateLoopDim: ({ loops, selected, focus, }: {
 }) => Set<string>;
 /** 部品『mapの状態遷移図』の HTML。構成図の部品に開始・終了・分岐の形状とノートの種類の行を付け、同じ状態への遷移を重ねる */
 export declare const renderMapStateDiagram: ({ focus: focusArg, layout, loops: loopsArg, selected, terms, kinds, lines, wireLines, notes, annotations, hints, links, colors, collapsed, entered, packets, dragging, id, collapsedTag, shapes, nodeParts, keep, changes, styles, packetStyle, }: MapStateArgs) => MapPart;
+/** 再生している関係のラベルを描いていない線の、線の中ほどへ出すラベルの HTML と、重なるため隠すラベルの線の ID。線が無いか、ラベルを描いた線では undefined */
+export declare const renderMapC4PlayingLabel: ({ layout, wire: id, label, }: {
+    layout: MapLayout;
+    /** 描いた線の ID（閉じた境界へまとめた線を含む） */
+    wire: string;
+    label: string;
+}) => {
+    html: string;
+    hidden: string[];
+} | undefined;
 /** 部品『mapのクラス図』のクラスのノードの寸法（px）。メンバーの行は、名前の行の下から同じ高さで並ぶ */
 export declare const MAP_CLASS: {
     readonly width: 220;
@@ -475,6 +516,13 @@ export declare const MAP_ARCH: {
     readonly junction: 16;
     /** 線の端の、辺から外へ出す長さ */
     readonly endOut: 16;
+};
+/** 矩形 */
+type Rect = {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
 };
 /** アーキテクチャ図の線を、指定の辺の中ほどから外へ出た 2 点を直角につなぐ経路に引き直す */
 export declare const rewireMapArchitecture: ({ layout, edges, ends, }: {

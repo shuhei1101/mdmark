@@ -1,5 +1,5 @@
 import { type PartStates } from "../shared/part-states.interact.ts";
-/** 読者が開閉したセクションの開閉を、セクションの中身の `id` から引く記録。`marker` は記録したときの中身の `data-section` の値 */
+/** 読者が開閉したセクションの開閉を、セクションの中身の鍵（`sectionKeyOf`）から引く記録。`marker` は記録したときの中身の `data-section` の値 */
 export type SectionStates = Map<string, {
     open: boolean;
     marker: string;

@@ -11,5 +11,7 @@ export declare const splitHeadingName: (text: string) => {
     text: string;
     name?: string;
 };
-/** 脚注の定義の外の全ての見出しに ID（`{#名前}` を記載した見出しは名前）を付け、`anchors` がオンなら見出しの文字の後にアンカーを追加し、見出しを `env.headings` に記録する */
+/** 脚注の定義の外の全ての見出しに ID（`{#名前}` を記載した見出しは名前）を付け、`anchors` がオンで見出しの ID を出す文書なら見出しの文字の後にアンカーを追加し、見出しを `env.headings` に記録する */
 export declare const assignHeadingIds: (state: StateCore) => void;
+/** 見出しの ID を出さない文書なら、残っている全ての見出しから ID を取り除く。タブ・セクション・目次が見出しの ID を使用した後に実行する */
+export declare const dropHeadingIds: (state: StateCore) => void;
