@@ -50,7 +50,7 @@ functions:
       1. 行ごとに、`direction`・`state "{名前}" as {ID}`・`state {ID} <<choice>>`・`state {ID} {`・`}`・`note left of`・`note right of`・入れ子の中の状態の宣言・遷移の行（`{元} --> {先} [: {ラベル}]`）・`%%`・空の行に分けて読み取る。mermaid と同じく、状態の説明（`{ID} : {説明}`・`{ID}: {説明}`。説明を状態の名前にする）・`state {ID} <<fork>>`・`<<join>>`（細い棒のノード）・複数行のノート（`note right of {ID}` から `end note` まで。ノートの文を状態の補足の説明と同じツールチップにする）・1 行のノート（`note left of {ID} : {文}`）・入れ子の状態の中の並行の区切り `--`（区切ったまとまりを名前の無い入れ子のグループにする）・`{ID}:::{クラス}`（遷移の行の中を含む）・`class {ID,…} {クラス}`・`classDef`・`style`（`readMermaidStyles` で `styles` に入れる）も読み取る
       2. 遷移の `[*]` は、元なら今の入れ子の状態の開始、先なら終了にする
       3. 状態の名前・説明・入れ子の状態のタイトル・ノートの文は `toMultilineLabel`、遷移のラベルは `toWireLabel` で改行にする
-      4. 入れ子の中で宣言した状態は、外で先に出ていてもその入れ子の状態の中へ移す
+      4. 入れ子の中の記載（宣言・遷移の端・名前・説明・`<<choice>>` など）に出た状態は、外か別の入れ子で先に出ていても、その入れ子の状態（並行の区切りがあれば今のまとまり）の中へ移す。入れ子の外の記載では移さない
          - 読み取れない行・閉じの無い入れ子の状態は `map_invalid` の項目にする
     unit_tests:
       - name: test_parse_state_diagram
@@ -77,6 +77,12 @@ functions:
         condition: '`state "名前の一<br>名前の二" as s1`・`s2 : 説明の一<br/>説明の二`・`s1 --> s2 : 遷移の一<br>遷移の二`・`note right of s1 : 注の一<br>注の二`・`state "枠の一<br>枠の二" as g {`'
         mock: なし
         expected: 5 つの文字が全て 2 行で、`problems` が空
+      - name: test_parse_state_diagram_when_composite_after_transition
+        case: 正常
+        summary: 遷移で先に出た状態も、後の入れ子の状態に入れ、外の記載では変えない
+        condition: '`a --> b` の後に、`b --> c` を持つ `state s1 {`、その外に `c` のみの行、`b --> d` と `state "名前" as a` を持つ `state s2 {`。並行の区切り `--` の後に `c` を記載した `state s3 {`'
+        mock: なし
+        expected: '`b`・`d`・`a` の親が `s2`、`c` の親が `s3` の 2 つ目のまとまり'
     callees:
       - MOD-1037-1#functions[toMultilineLabel]
       - MOD-1037-1#functions[toWireLabel]

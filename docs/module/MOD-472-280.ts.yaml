@@ -13,6 +13,7 @@ functions:
     description: |-
       `sections` がオンなら h1〜h4 の見出しに class `mdmark-heading` を付け、見出しの後ろから次の同じか上の階層の見出しの前までを部品『セクション』の中身の要素（`toggle: false`）で囲む。
       部品『タブ』の中身の中で開いたセクションは、次の見出しより前にその中身が終わるときは中身の終わりで閉じる（タブの外で開いたセクションはタブをまたいで続く）。
+      `env.headingIds` を `renderSection` の `headingIds` に指定する。
       見出しの直後の `section` のマーカーの `open`（省くと `true`）で `data-section` を `open`・`closed` にする
     args:
       - name: state
@@ -54,6 +55,12 @@ functions:
         condition: '`# 手引き`・段落・`## 導入`・段落・`# 付録`'
         mock: なし
         expected: '`h1` が `mdmark-heading` を持ち、`section-手引き` の中に `section-導入` があり、`section-付録` は `section-手引き` の外'
+      - name: test_wrap_sections_when_heading_ids_off
+        case: 正常
+        summary: 見出しの ID の代わりに、セクションの鍵を出す
+        condition: '`env.headingIds` が `false` で、`## A` と `### B`'
+        mock: なし
+        expected: '`h2`・`h3` が `id` を持たず、`mdmark-section-body` が `id` を持たずに `data-section-key` の `section-a`・`section-b` を持つ'
 lead: 'セクションの囲みを受け持ち、セクションの記法や出力する HTML を変えるときに参照する。'
 tags:
   - name: topic:セクション

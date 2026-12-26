@@ -51,6 +51,14 @@ classes:
         type: MapFocusRecord | undefined
         access: private
         description: mermaid の図を描き終えるのを待つ間に保つ、フォーカスの記録。最後の描画を終えたら、フォーカスを戻したかどうかによらず `undefined` にする。通知ブロックを描いた後と、ページから取り除いた後も `undefined` にする
+      - name: states
+        type: Map<string, Partial<MapState>>
+        access: private
+        description: 図の状態の記録。要素ごとに 1 つ持ち、プロパティの代入と、要素をページから取り除いて戻した後も保つ
+      - name: drawnKind
+        type: MapKindName | undefined
+        access: private
+        description: 最後に描いた map の図の種類。通知ブロックと mermaid の図では変えない
     methods:
       - name: renderNow
         title: 描く
@@ -65,9 +73,10 @@ classes:
           2. `source` が文字列でない、`options` が `title`・`focus`・`before`・`raw`・`wheelZoom`・`fill`・`unsupported` のほかのキーを持つとき、`before` が文字列でない、`raw`・`wheelZoom`・`fill` が真偽値でない、`unsupported` が `notice`・`mermaid` でないときは、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`name` は誤りの指定の名前（`source`・`options.{キー}`）、`reason` は誤りの内容と修正方法）にして終える
           2-2. `options.unsupported` が `mermaid` で `source` の 1 行目の図の種類が map の描く種類でなければ、`source` を言語 `mermaid` のコードブロックにした Markdown を `render` して要素の中の `div.mdmark` に入れ、`mount` の mermaid の図と同じ操作を付けて終える（`mdmark-node-click` は送信しない）。前の中身を置き換える前に `captureMapFocus` の返却値を `focusRecord` に入れ（返却値が無く `isFocusLost` が真なら、待っている前の描画の `focusRecord` を保ち、`isFocusLost` が偽なら `undefined` にする）、`attachMermaid` の `ready` の後に、この描画が最後の描画なら、`isFocusLost` が真の場合に `restoreMapFocus` を呼び、呼んだかどうかと `ready` の成否によらず `focusRecord` を `undefined` にする
           3. `<!-- map: {options の title・focus} -->`・Mermaid のコードブロック・`<!-- map-data: {data} -->`・`<!-- /map -->` の Markdown を `render` し、記載の警告が map の種類や補足の誤りを持つときは、手順 2 と同じ `renderNotice`（`name` は `source` か `data`、`reason` は記載の警告の最初の内容）にして終える。埋める前に、`options` と `data` は `JSON.stringify` の結果の `--` の 2 つ目の `-` を JSON の Unicode エスケープで記載し（`--` は文字列の中にだけ現れ、数値の符号は変えない）（`ER-472-2` の HTML コメントの決まり）、`source` は中の最も長い ``` の連続より 1 つ長い ``` のフェンスで囲む
-          4. 中へ入ったグループと開閉を記録する
-          5. `loadPartModule({ name: "map" })` で読み込み、手順 2-2 と同じくフォーカスの場所を記録してから `detach` を呼び、要素の中の `div.mdmark` に HTML を入れて `attachMap({ root, config, hooks: { onNodeClick, before, raw, wheelZoom, onLocate } })` を呼ぶ。`before`・`raw`・`wheelZoom` は `options` の値。`onNodeClick` は `mdmark-node-click` を `bubbles`・`composed` の `CustomEvent` で送信する
-          6. 記録した状態を同じ ID について戻し、フォーカスの記録があれば、`onLocate` で受けた関数を `locate` に指定して `restoreMapFocus` を呼び、`focusRecord` を `undefined` にする。手順 2・3 と、モジュールを読み込めずに通知ブロックを描く場合も `undefined` にする
+          4. `mapKindOf(source)` が `drawnKind` と違えば、`states` を空の `Map` にして `drawnKind` を今の種類にする
+          5. `loadPartModule({ name: "map" })` で読み込み、手順 2-2 と同じくフォーカスの場所を記録してから `detach` を呼び、要素の中の `div.mdmark` に HTML を入れて `attachMap({ root, config, hooks: { onNodeClick, before, raw, wheelZoom, onLocate, states } })` を呼ぶ。`config` は `map.url_state` を `false` にした設定で、中へ入ったグループを URL から読み取らず、書き込みもしない。`before`・`raw`・`wheelZoom` は `options` の値。`onNodeClick` は `mdmark-node-click` を `bubbles`・`composed` の `CustomEvent` で送信する
+          6. フォーカスの記録があれば、`onLocate` で受けた関数を `locate` に指定して `restoreMapFocus` を呼び、`focusRecord` を `undefined` にする。手順 2・3 と、モジュールを読み込めずに通知ブロックを描く場合も `undefined` にする
+          7. 中身を置き換える処理は、`keepReadingPosition({ element: this, timing: "sync", redraw })` の中で行う。対象は、手順 5・6 の `detach` からフォーカスを戻すまでと、手順 2・2-2・3 とモジュールを読み込めない場合の置き換え。モジュールの読み込みと、mermaid の図を描き終えるのを待つ間は含めない
         unit_tests:
           - name: test_render_now
             case: 正常
@@ -141,6 +150,30 @@ classes:
             condition: '`pie` の図の倍率のボタンにフォーカスして `source` を代入し、描き終える前に要素の外のボタンへ移す。(a) 描き終えた後、(b) 描き終える前にもう一度代入した後に、外のボタンの `blur()` を呼んでどの要素もフォーカスを持たない状態にし、`source` を代入して描き終えるのを待つ。(c) mermaid のモジュールの読み込みに失敗した後に、同じくフォーカスの無い状態で代入する'
             mock: mermaid のモジュールは、決めた svg を返却する代役を指定する。(c) の 1 回目は読み込みを失敗させる
             expected: どれも、描き終えた後の `document.activeElement` が `body`
+          - name: test_render_now_when_state_kept
+            case: 正常
+            summary: 代入と、要素を取り除いて戻した後も図の状態を保つ
+            condition: 入れ子のグループを持つ `flowchart` で、グループを閉じ、別のグループの中へ入り、(a) `data`、(b) `source`、(c) `options` を代入する。(d) 要素をページから取り除いて戻す
+            mock: なし（map の部品のモジュールを `setPartModuleLoader` で指定する）
+            expected: どの後も、閉じたグループと中へ入ったグループが同じ。`location.search` が変わらない
+          - name: test_render_now_when_kind_changed
+            case: 正常
+            summary: 図の種類が変わったら状態を捨て、通知ブロックを経て同じ種類に戻ったら保つ
+            condition: グループを閉じた `flowchart` から、(a) 誤った `options` の通知ブロックを経て同じ `flowchart` に戻す、(b) 同じ ID の `stateDiagram-v2` を描いてから `flowchart` に戻す
+            mock: なし（同上）
+            expected: (a) は閉じたまま、(b) は開いている
+          - name: test_render_now_when_two_elements
+            case: 正常
+            summary: 要素どうしと URL に影響しない
+            condition: 同じ `source` の要素を 2 つ配置し、URL を `?map-1=lib` にして描き、1 つ目で `place` の中へ入ってから、2 つ目に `source` を代入する
+            mock: '`history.replaceState` の呼び出しを記録する'
+            expected: 2 つ目は全体の図のままで、`replaceState` が呼ばれず、URL が変わらない
+          - name: test_render_now_when_reading_below
+            case: 正常
+            summary: 描き直しても、要素より後ろの段落の位置を保つ
+            condition: 要素が画面より上になる位置までスクロールし、(a) 同じ `source`、(b) ノードを加えた `source`、(c) 誤った `options` を代入する。`display` が既定と `block` の 2 通り
+            mock: なし（同上）
+            expected: どれも、描き直した後の段落の画面上の位置の差が 1px 以内で、`html` の `style` の `overflow-anchor` が空
         callees:
           - MOD-472-212#functions[render]
           - MOD-472-159#functions[loadPartModule]
@@ -149,6 +182,7 @@ classes:
           - MOD-1111-3#functions[captureMapFocus]
           - MOD-1111-3#functions[restoreMapFocus]
           - MOD-1111-1#functions[isFocusLost]
+          - MOD-1121-1#functions[keepReadingPosition]
         refs:
           - to: IF-797-5
             item: constraints[描く先]
@@ -166,6 +200,14 @@ classes:
             item: constraints[描き直しの後のフォーカス]
             type: requires
             when: メソッド `renderNow` を変えるときに、インターフェース定義『map の図をカスタム要素で描く』の制約「描き直しの後のフォーカス」を守っているかを確認する。
+          - to: IF-797-5
+            item: constraints[図の状態の保持]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『map の図をカスタム要素で描く』の制約「図の状態の保持」を守っているかを確認する。
+          - to: IF-797-5
+            item: constraints[描き直しの間の表示位置]
+            type: requires
+            when: メソッド `renderNow` を変えるときに、インターフェース定義『map の図をカスタム要素で描く』の制約「描き直しの間の表示位置」を守っているかを確認する。
     refs:
       - to: IF-797-5
         type: requires

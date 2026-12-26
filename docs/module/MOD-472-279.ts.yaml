@@ -47,7 +47,7 @@ functions:
     scope: internal
     summary: コアルール。見出しに ID（`{#名前}` を記載した見出しは名前）とアンカーを付け、`env.headings` に追加する
     description: |-
-      脚注の定義の囲みの外（`outsideFootnoteDefinitions`。定義の中の見出しを目次と右側の目次に記載しないため）の全ての `heading_open` に ID を付け、`anchors` がオンなら見出しの中にアンカーを追加する。
+      脚注の定義の囲みの外（`outsideFootnoteDefinitions`。定義の中の見出しを目次と右側の目次に記載しないため）の全ての `heading_open` に ID を付け、`anchors` がオンで `env.headingIds` が `false` でなければ、見出しの中にアンカーを追加する。
 
       1. 全ての見出しの文字を `splitHeadingName` で文字と名前に分け、名前を持つ見出しの inline の最後の `text` の子と `content` から `{#名前}` を取り除く
       2. 名前を並び順に確認し、同じ名前の 2 つ目からは名前を使用せず、その見出しの直前に `warningBlock` で記載の警告（名前がほかの見出しと重なることと、別の名前にする修正の方法）を差し込む
@@ -90,6 +90,12 @@ functions:
         condition: '`## メモ {#memo-c}` と `## 案 B {#memo-c}`'
         mock: なし
         expected: '`id` が `memo-c`・`案-b` で、2 つ目の見出しの直前に `memo-c` を含む記載の警告が 1 つある。見出しの文字に `{#` が無い'
+      - name: test_assign_heading_ids_when_heading_ids_off
+        case: 正常
+        summary: 見出しの ID を保ったまま、アンカーを付けない
+        condition: '`env.headingIds` が `false`、`anchors` がオンで、`## メモ {#memo}`'
+        mock: なし
+        expected: 見出しのトークンの `id` と `env.headings` の `id` が `memo`、文字が `メモ` で、`mdmark-anchor` が無い
   - name: slugBase
     title: ID の元を作る
     container: src/section/heading.syntax.ts
@@ -138,6 +144,30 @@ functions:
         condition: '`空 {#}`・`A {#a b}`・`A{#a}`'
         mock: なし
         expected: どれも `name` を持たず、`text` が元の文字のまま
+  - name: dropHeadingIds
+    title: 見出しの ID を出力から除く
+    container: src/section/heading.syntax.ts
+    kind: 関数
+    scope: internal
+    summary: コアルール。`env.headingIds` が `false` の場合に、残っている全ての `heading_open` のトークンから `id` を取り除く（タブ・セクション・目次が見出しの ID を使用した後に実行する）
+    args:
+      - name: state
+        type: StateCore
+        required: true
+        description: markdown-it の状態
+    side_effects: '`state.tokens` の属性を書き換える'
+    unit_tests:
+      - name: test_drop_heading_ids
+        case: 正常
+        summary: 指定した場合のみ取り除く
+        condition: '`#####` の見出しと、引用の中の見出しで、`env.headingIds` が `false` と `undefined`'
+        mock: なし
+        expected: '`false` では `id` が無い。`undefined` では `id` が残る'
+    refs:
+      - to: IF-472-34
+        item: constraints[見出しの ID とアンカー]
+        type: requires
+        when: 関数 `dropHeadingIds` を変える際に、インターフェース定義『文書をHTML文字列にする』の制約「見出しの ID とアンカー」を守っているかを確認する。
 lead: '見出しの ID とアンカーの付与を受け持ち、見出しの ID の作り方を変えるときに参照する。'
 tags:
   - name: topic:構文
@@ -152,4 +182,5 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `dropHeadingIds` | 見出し・ID・除く・drop・attrs | `dropDuplicatedNames`（重なる名前を除く）・`dropMarks`（残ったマーカーを取り除く） | 別途新規作成する。出力の前に見出しの属性を除く既存は無い |
     | `splitHeadingName` | `{#`・見出しの名前・heading・slug・anchor | `slugBase`（見出しの文字から ID の元を作る） | 新規作成する。`slugBase` は見出しの文字から ID を作る処理で、末尾の `{#名前}` を切り出す処理は `src` に無い。描画・純粋な Markdown への変換・含める範囲の選びが同じ規則を使用するため 1 か所にまとめる |

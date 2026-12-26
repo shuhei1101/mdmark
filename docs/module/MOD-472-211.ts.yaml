@@ -78,6 +78,12 @@ data_models:
       - description: 既定を適用した設定の `media.max-height`（`renderDocument` が入れる。`buildImageFigures` が `env.page?.mediaMaxHeight` が無いときに使用する。既定の `80%` のときは `undefined`）
         name: mediaMaxHeight
         type: string | undefined
+      - name: breaks
+        type: boolean | undefined
+        description: 1 つの改行を `<br />` にするか（`renderDocument` が入れる）。`createParser` の `softbreak` の出力の規則が読み込む
+      - name: headingIds
+        type: boolean | undefined
+        description: 見出しの `id` とアンカーを出力するか（`renderDocument` が入れる。省くと `true`）。`assignHeadingIds`・`wrapSections`・`buildToc`・`dropHeadingIds` が読み込む
   - name: FoundMark
     title: 取得したマーカー
     container: src/render/parser.ts
@@ -105,11 +111,14 @@ functions:
     kind: 関数
     scope: internal
     summary: '`html: true`・`linkify: true` の markdown-it に、追加するコアルールを登録して返却する'
-    description: 'コアルールは `inline` の後に次の順で登録する: マーカー（`takeMarks`）→ 文書の機能（`resolveDocumentFeatures`）→ 文書のページの設定（`resolvePageSettings`）→ 取り込み（`expandIncludes`）→ フロントマターの表示（`insertFrontmatter`。機能を決めた後、コードブロックの飾りより前）→ 蛍光ペン（`useHighlight` が取り込みの後に追加する）→ 脚注の機能のオン・オフ（`collectFootnotes`）→ 注記の番号と機能のオン・オフ（`collectAnnotations`）→ カードの格子（`buildCardGrid`。項目の `icon:` の行内のコードを読み込むため行内のアイコンより前、範囲の中のリンクをリンクと添付のカードにしないためカードより前）→ 行内のアイコン（`buildInlineIcons`。見出しの ID より前）→ 見出し（`assignHeadingIds`）→ 用語集の表（`glossaryRule`）→ 行の詳細 → ビュー → CSV の表 → 表（`decorateTables`。今の表の属性もここ）→ タブ → 2 つの文を比べる（`buildCompare`）→ ステップ → 注意書き → ファイルツリー → バッジ → キー → 本文の文字の色（`buildTextColors`）→ 図の部品 → 埋め込んだ HTML → map の範囲（`buildMapRanges`）→ 言語が `tree` でない罫線のファイルツリー（`buildPlainFileTrees`。map の範囲より後）→ コードブロック（`buildCodeBlocks`。図の部品・埋め込んだ HTML・言語が `tree` でない罫線のファイルツリーより後）→ 表の見本の移動（`linkTreeExamples`）→ 画像の属性と種類（`readImages`）→ 図表の番号 → ギャラリー（`buildGallery`）→ 画像と動画と音声の図（`buildImageFigures`）→ カード（`buildCards`）→ 段組み → details の範囲 → wide の範囲 → 改ページ → 用語の下線（`termsRule`）→ セクション → 目次 → 脚注の一覧（`buildFootnoteList`）→ 注記の一覧（`buildAnnotationList`）→ 関連文書の一覧（`backlinksRule`）→ タスクリスト → www の自動リンク → 本文の `id:` のリンク先（`resolveIdLinks`）→ 残ったマーカー（`dropMarks`）→ 元の行番号（`markSourceLines`）→ 脚注の定義の取り出し（`takeFootnoteDefinitions`）→ 注記の定義の取り出し（`takeAnnotationDefinitions`）→ 記載の警告を集める（`collectWarningsRule`）。
+    description: 'コアルールは `inline` の後に次の順で登録する: マーカー（`takeMarks`）→ 文書の機能（`resolveDocumentFeatures`）→ 文書のページの設定（`resolvePageSettings`）→ 取り込み（`expandIncludes`）→ フロントマターの表示（`insertFrontmatter`。機能を決めた後、コードブロックの飾りより前）→ 蛍光ペン（`useHighlight` が取り込みの後に追加する）→ 脚注の機能のオン・オフ（`collectFootnotes`）→ 注記の番号と機能のオン・オフ（`collectAnnotations`）→ カードの格子（`buildCardGrid`。項目の `icon:` の行内のコードを読み込むため行内のアイコンより前、範囲の中のリンクをリンクと添付のカードにしないためカードより前）→ 行内のアイコン（`buildInlineIcons`。見出しの ID より前）→ 見出し（`assignHeadingIds`）→ 用語集の表（`glossaryRule`）→ 行の詳細 → ビュー → CSV の表 → 表（`decorateTables`。今の表の属性もここ）→ タブ → 2 つの文を比べる（`buildCompare`）→ ステップ → 注意書き → ファイルツリー → バッジ → キー → 本文の文字の色（`buildTextColors`）→ 図の部品 → 埋め込んだ HTML → map の範囲（`buildMapRanges`）→ 言語が `tree` でない罫線のファイルツリー（`buildPlainFileTrees`。map の範囲より後）→ コードブロック（`buildCodeBlocks`。図の部品・埋め込んだ HTML・言語が `tree` でない罫線のファイルツリーより後）→ 表の見本の移動（`linkTreeExamples`）→ 画像の属性と種類（`readImages`）→ 図表の番号 → ギャラリー（`buildGallery`）→ 画像と動画と音声の図（`buildImageFigures`）→ カード（`buildCards`）→ 段組み → details の範囲 → wide の範囲 → 改ページ → 用語の下線（`termsRule`）→ セクション → 目次 → 脚注の一覧（`buildFootnoteList`）→ 注記の一覧（`buildAnnotationList`）→ 関連文書の一覧（`backlinksRule`）→ タスクリスト → www の自動リンク → 本文の `id:` のリンク先（`resolveIdLinks`）→ 残ったマーカー（`dropMarks`）→ 元の行番号（`markSourceLines`）→ 脚注の定義の取り出し（`takeFootnoteDefinitions`）→ 注記の定義の取り出し（`takeAnnotationDefinitions`）→ 見出しの ID の除外（`dropHeadingIds`。見出しの ID を使用する全てのコアルールより後）→ 記載の警告を集める（`collectWarningsRule`）。
 
       脚注の定義・参照・行内の脚注の block・inline のルールは `useFootnotes`、注記の定義・参照のルールは `useAnnotations` で登録する。
 
       記法のコアルールは機能のフォルダごとの分類（『表』『タブ』など）、用語と関連文書のコアルールは『索引と用語』。
+
+      1 つの改行は `renderer.rules.softbreak` が出力の際に決める（コアルールが先に HTML にする範囲にも適用し、`softbreak` を読み取りに使用する記法を変えないため）。`env.breaks` が `true` で、同じ行内の前と後ろに空白でない中身があり、直前が改行（`softbreak`・`hardbreak`・`<br>` の `html_inline`。間の空白のみの文字は飛ばす）でない場合に、`<br />` と改行の文字を出力する。ほかの場合は改行の文字のみにする。段落の外へ取り出した動画・音声の跡に続く改行も、この規則で 1 つにまとまる。
+
 
       コードブロックの `pre` の属性は `renderer.rules.fence` を包んで付け、スクリーンリーダー向けの名前はエスケープする（部品『HTML の特別な文字をエスケープする』）。
 
@@ -174,6 +183,18 @@ functions:
         condition: '`![図](data:image/svg+xml,<svg/>)` の URL を `%3Csvg/%3E` にしたもの・`![図](data:text/html;base64,PHA+)`・`[押す](javascript:alert(1))`'
         mock: なし
         expected: どれも `img`・`a` にならず、記載した文字のまま残る
+      - name: test_create_parser_when_breaks
+        case: 正常
+        summary: env の指定で、1 つの改行を br にする
+        condition: 2 行の段落・2 行の項目・2 行の引用・本文が 2 行の `[!NOTE]` の注意書き・行内の脚注・`breaks` の無い `env` で、`breaks` が `true`、続けて指定なしで描く
+        mock: なし
+        expected: 1 回目はどの改行も `<br />` が 1 つで、注意書きの種類とタイトルが変わらない。2 回目は `<br` が無い
+      - name: test_create_parser_when_breaks_not_added
+        case: 正常
+        summary: 改行を重ねる位置では br を追加しない
+        condition: '`breaks` が `true` で、行末が `<br>`・`<br/>`・空白 2 つ・`\` の 2 行の段落、文字・動画・音声・文字を 1 行ずつ記載した段落、文字の前か後ろの片方のみに動画を記載した段落、コードブロック'
+        mock: なし
+        expected: 行末の 4 通りと、動画と音声を挟む段落は、文字の間の `<br` が 1 つ。片方のみの段落とコードブロックは `<br` が無い
     callees:
       - MOD-472-274#functions[useFootnotes]
       - MOD-472-274#functions[buildFootnoteList]
@@ -185,6 +206,7 @@ functions:
       - MOD-562-1#functions[takeAnnotationDefinitions]
       - MOD-928-2#functions[buildCompare]
       - MOD-472-214#constants[DATA_IMAGE_PATTERN]
+      - MOD-472-279#functions[dropHeadingIds]
   - name: findMarks
     title: 文書のマーカーを取得する
     container: src/render/parser.ts
@@ -346,6 +368,7 @@ tags:
   - name: tool:markdown-it
   - name: topic:部品
   - name: topic:画像
+  - name: topic:改行
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

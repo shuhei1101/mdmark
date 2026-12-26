@@ -1,0 +1,171 @@
+id: MOD-1121-1
+visibility: internal
+title: ライブラリ本体 / 記法の共通 / reading-position.interact.ts
+lead: 要素の中身を描き直す間に、読んでいる箇所の画面上の位置を保つ処理を受け持ち、描き直しの前後のスクロールの補正を変える際に参照する。
+test_files:
+  - tests/unit/src/shared/reading-position.interact.browser.test.ts
+data_models:
+  - name: ReadingKeep
+    title: 表示位置の補正の記録
+    container: src/shared/reading-position.interact.ts
+    usecase: 共通
+    role: 値
+    summary: スクロールする場所ごとに 1 つ持つ、補正を終えるまでの記録（export しない）
+    properties:
+      - name: anchor
+        type: '{ value: string; priority: string }'
+        description: 最初の描き直しの前の、スクロールする場所の `style` の `overflow-anchor`。補正の後に、この値へ戻す
+      - name: top
+        type: number
+        description: 最初の描き直しの前のスクロールの位置。要素が上端より上にあるかの判定に使用する
+      - name: bottoms
+        type: Map<HTMLElement, number>
+        description: 描き直した要素ごとの、最初の描き直しの前の下端の位置（スクロールする場所の中身の先頭からの px）
+      - name: lost
+        type: number
+        description: 描き直しの処理の中で、スクロールの位置が変わった分の和（px）。中身が一時的に短くなり、ブラウザがスクロールの位置を詰めた分を戻すのに使用する
+      - name: frame
+        type: number | undefined
+        description: 補正を予約した `requestAnimationFrame` の ID。予約していなければ `undefined`
+constants:
+  - name: keeps
+    title: 補正の記録の一覧
+    container: src/shared/reading-position.interact.ts
+    usecase: 共通
+    summary: スクロールする場所の要素から、補正を終えていない `ReadingKeep` を引く。補正を終えたら取り除く
+    value: new Map<HTMLElement, ReadingKeep>()
+functions:
+  - name: keepReadingPosition
+    title: 表示位置を保って描き直す
+    container: src/shared/reading-position.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`redraw` を呼び、要素の下端が動いた分をスクロールの位置に加えて、読んでいる箇所の画面上の位置を保つ'
+    args:
+      - name: params
+        type: '{ element: HTMLElement; timing: "sync" | "frame"; redraw: () => void }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.element
+        type: HTMLElement
+        required: true
+        description: 中身を描き直す要素
+      - name: params.timing
+        type: '"sync" | "frame"'
+        required: true
+        description: 補正を終える時点。`sync` は `redraw` の直後（カスタム要素）、`frame` は次の画面の更新の直前（`mount` の `update`。map の図が後から付くため）
+      - name: params.redraw
+        type: () => void
+        required: true
+        description: 中身を描き直す関数
+    returns:
+      type: void
+      description: なし。`redraw` が投げた例外は、そのまま投げる
+    side_effects: スクロールする場所の `style` の `overflow-anchor` を、補正を終えるまで `none` にする。スクロールの位置を変える
+    process: |-
+      1. `findScrollContainer(element)` でスクロールする場所を決め、`keeps` の記録を参照する。無ければ、`overflow-anchor` の値とスクロールの位置を記録し、`overflow-anchor` を `none` にする
+      2. `element` が `bottoms` に無ければ、今の下端の位置から、それまでに動いた分を引いた値を記録する。動いた分は、記録した要素のうち、今の下端が `element` の今の下端と同じか上にある、最も下の要素の下端が動いた分（該当する要素が無ければ 0）。後から加わる要素も、最初の描き直しの前の位置を基準にするため
+      3. スクロールの位置を記録して `redraw` を呼ぶ。`redraw` の前後でスクロールの位置が変わった分を `lost` に加える（同じ処理の中では、読者のスクロールは起きない）
+      4. `timing` が `frame` なら、予約が無い場合のみ `requestAnimationFrame` で手順 5 を予約する。`sync` なら、予約が無い場合は手順 5 をその場で実行し、予約がある場合は、その予約した補正にまとめる
+      5. `bottoms` から、ページから取り除かれた要素を除く。記録した下端が `top` 以下の要素のうち、最も下の要素の下端が動いた分（該当する要素が無ければ 0）と `lost` を、今のスクロールの位置に加える。スクロールは `scrollTo` の `behavior: "instant"` で適用する。`overflow-anchor` を記録した値へ戻し、`keeps` から取り除く
+    description: |-
+      - `redraw` が例外を投げた場合も、手順 4 を実行してから例外を投げる（`overflow-anchor` を `none` のまま残さない）
+      - 記録する下端は、スクロールする場所の中身の先頭からの位置（`getBoundingClientRect().bottom` − 場所の上端 + スクロールの位置。画面全体では場所の上端を 0 とする）にし、読者が途中でスクロールした分を補正に含めない
+      - スクロールする場所が途中でページから取り除かれた場合も、手順 5 で `overflow-anchor` を戻す
+    callees:
+      - MOD-472-234#functions[findScrollContainer]
+    unit_tests:
+      - name: test_keep_reading_position
+        case: 正常
+        summary: 上にある要素の高さが変わっても、後ろの段落の位置を保つ
+        condition: '高さ 300px の要素の後ろに段落と高さ 3000px の余白を持つページを、要素が画面より上になる位置までスクロールし、`sync` の `redraw` で高さを 500px と 100px にする。ページのスクロールと、`overflow: auto` の `div` の中のスクロールの 2 通り'
+        mock: なし（ブラウザ）
+        expected: 段落の画面上の位置の差が 1px 以内。呼んだ直後に、スクロールする場所の `style` の `overflow-anchor` が空
+      - name: test_keep_reading_position_when_frame
+        case: 正常
+        summary: 次の画面の更新の前に補正を終える
+        condition: '`timing` が `frame` で、`redraw` で要素を空にし、続くマイクロタスクで高さ 500px にする'
+        mock: なし（ブラウザ）
+        expected: 呼んだ直後は `overflow-anchor` が `none`。次の `requestAnimationFrame` の後は空で、段落の画面上の位置の差が 1px 以内
+      - name: test_keep_reading_position_when_overlapped
+        case: 正常
+        summary: 重なる描き直しを 1 回にまとめ、後から加わる要素も最初の位置を基準にする
+        condition: 縦に並ぶ要素 a・b の後ろの段落を読み、`overflow-anchor` に `auto` を指定する。`frame` で a を 200px 高く、続けて b を 100px 高く描き直し、`sync` で a をさらに 50px 高くする。a と b の順を入れ替えた場合も確認する
+        mock: '`scrollTo` の呼び出しを数える'
+        expected: '`scrollTo` が 1 回のみ呼ばれ、段落の画面上の位置の差が 1px 以内。`overflow-anchor` が `auto` に戻る'
+      - name: test_keep_reading_position_when_shrunk
+        case: 正常
+        summary: 描き直しの途中で中身が短くなり、スクロールの位置が詰められた分を戻す
+        condition: ページの末尾の近くを読み、`redraw` で上の要素を空にして `scrollHeight` を参照した後に、元の高さへ戻す
+        mock: なし（ブラウザ）
+        expected: 段落の画面上の位置の差が 1px 以内
+      - name: test_keep_reading_position_when_user_scrolled
+        case: 正常
+        summary: 補正を待つ間に読者がスクロールした分を保つ
+        condition: '`frame` で上の要素を 200px 高くし、次の画面の更新の前に `scrollBy(0, 120)` を呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 段落の画面上の位置が、描き直しの前より 120px 上（差は 1px 以内）
+      - name: test_keep_reading_position_when_inside
+        case: 正常
+        summary: 画面の中にある要素の描き直しではスクロールの位置を変えない
+        condition: 下端が画面の中にある要素の高さを 300px から 500px にする
+        mock: なし（ブラウザ）
+        expected: スクロールの位置が変わらない
+      - name: test_keep_reading_position_when_removed
+        case: 正常
+        summary: 補正を待つ間に取り除かれた要素を計算から外し、元の値へ戻す
+        condition: '`frame` で上の要素を描き直した後、次の画面の更新の前に、(a) 要素、(b) スクロールする場所の `div` をページから取り除く'
+        mock: なし（ブラウザ）
+        expected: どちらも例外を投げず、`overflow-anchor` が元の値に戻る。(a) は `redraw` で変わった高さの分を加えない
+      - name: test_keep_reading_position_when_redraw_throws
+        case: 異常
+        summary: 描き直しが例外を投げても、元の値へ戻す
+        condition: '`redraw` が例外を投げる。`sync` と `frame` の 2 通り'
+        mock: なし（ブラウザ）
+        expected: 同じ例外が投げられる。`sync` は投げられた時点、`frame` は次の画面の更新の後に、`overflow-anchor` が元の値に戻る
+    refs:
+      - to: IF-472-35
+        item: constraints[再描画の間の表示位置]
+        type: requires
+        when: 関数 `keepReadingPosition` を変える際に、インターフェース定義『文書を描く』の制約「再描画の間の表示位置」を守っているかを確認する。
+      - to: IF-797-3
+        item: constraints[描き直しの間の表示位置]
+        type: requires
+        when: 関数 `keepReadingPosition` を変える際に、インターフェース定義『グラフをカスタム要素で描く』の制約「描き直しの間の表示位置」を守っているかを確認する。
+  - name: dropReadingPosition
+    title: 要素を表示位置の補正から外す
+    container: src/shared/reading-position.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 補正を待つ記録から要素を取り除き、片付けで減る高さを補正に含めない。`overflow-anchor` は、予約した補正が元の値へ戻す
+    args:
+      - name: element
+        type: HTMLElement
+        required: true
+        description: 片付ける要素
+    returns:
+      type: void
+      description: なし。記録が無い要素では何もしない
+    side_effects: '`keeps` の記録を書き換える'
+    unit_tests:
+      - name: test_drop_reading_position
+        case: 正常
+        summary: 片付けた要素の高さの分を補正しない
+        condition: '`frame` で上の要素を描き直した後に呼び、要素を空にする'
+        mock: '`scrollTo` の引数を記録する'
+        expected: 次の画面の更新の後に `overflow-anchor` が元の値に戻り、要素の高さの分を加えない
+    refs:
+      - to: IF-472-35
+        item: constraints[再描画の間の表示位置]
+        type: requires
+        when: 関数 `dropReadingPosition` を変える際に、インターフェース定義『文書を描く』の制約「再描画の間の表示位置」を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `keepReadingPosition`・`dropReadingPosition`・`ReadingKeep`・`keeps` | スクロール・表示位置・補正・overflow-anchor・scrollTop・anchor | `findScrollContainer`（スクロールする場所の探索）・`createFollow`（図の枠の中のスクロール）・`attachBackToTop` | スクロールする場所の探索は既存を使用する。描き直しの前後で位置を補正する既存は無いため、新規作成する |
+tags:
+  - name: topic:スクロール
+    main: true
+  - name: topic:dom
+  - name: action:描画

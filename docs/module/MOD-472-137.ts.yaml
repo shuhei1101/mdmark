@@ -66,7 +66,8 @@ functions:
                - `classDef`・`class`・`:::`・`style`・`linkStyle` は `readMermaidStyles` で `styles` に入れる
          - 読み取れない文は `map_invalid` の項目（文を含むソースの行・文の文字・`->` なら `-->` にする修正方法）にして次の文へ進む
       4. ノードのラベル（斜めの辺を持つ形状と `@{ label: … }` を含む）と `subgraph` のタイトルを `toMultilineLabel`、線のラベルを `toWireLabel` で改行にした後、`decodeEntities` で文字の参照から戻す。`id` と `links` のキーは記載した文字のままにする
-      5. 閉じの無い `subgraph` を `map_invalid` の項目にし、最後の行で閉じたものとして扱う
+      5. 閉じの無い `subgraph` を `map_invalid` の項目にし、最後の行で閉じたものとして扱う（内側の `subgraph` から順に閉じる）
+      6. ノードとグループの `parent` を決める。`subgraph` の中のノードと線の文に出た ID と、中で開いた `subgraph` の ID を、出た場所の最も内側の `subgraph` に記録し、`end` で閉じる際に `claimMembers` で入るグループを決める。グループの外での記載は、入るグループを変えない。後からラベル・形状・クラスを記載した場合の上書きは、入るグループと別に適用する。グループの ID と同じ ID のノードは `nodes` から除く。`parent` をたどって自分に戻るグループは、`parent` を持たないものにする
     unit_tests:
       - name: test_parse_flowchart
         case: 正常
@@ -176,10 +177,35 @@ functions:
         condition: '`A --- B`・`A -.- C`・`A === D`・`A ---|線| E`・`A -. 線 .- F`・`A == 線 === G`・`A -..- H`・`A --o I`・`A -.-> J`・`A ==> K`'
         mock: なし
         expected: '`problems` が空。`arrow` が順に `---`・`-.-`・`===`・`---`・`-.-`・`===`・`-.-`・`---`・`-.->`・`==>` で、`A->H` の `length` が 2、`A->I` の `ends` が `{ to: "circle" }`'
+      - name: test_parse_flowchart_when_member_after_edge
+        case: 正常
+        summary: 線の文で先に出たノードも、後の subgraph に入れる
+        condition: '`a --> b` の後に、`b` のみの行を持つ `subgraph g1` と、`c --> a` を持つ `subgraph g2`。その外に `b[名前]`'
+        mock: なし
+        expected: '`b` の `parent` が `g1` で `label` が `名前`、`a`・`c` の `parent` が `g2`'
+      - name: test_parse_flowchart_when_member_in_two_groups
+        case: 正常
+        summary: 先に閉じたグループに入れる
+        condition: (a) `b` を持つ `subgraph g1` の後に、`b` を持つ `subgraph g2`、(b) `b` を持つ `subgraph g1` の中に、`b` を持つ `subgraph g2`
+        mock: なし
+        expected: (a) は `g1`、(b) は内側の `g2`
+      - name: test_parse_flowchart_when_group_id_referred
+        case: 正常
+        summary: グループの ID をノードにせず、記載したグループの中に入れ子にする
+        condition: '`a --> g3` の後に、`g3` のみの行を持つ `subgraph g2` と、`c` を持つ `subgraph g3`'
+        mock: なし
+        expected: '`nodes` に `g3` が無く、`g3` のグループの `parent` が `g2`。線 `a->g3` がある'
+      - name: test_parse_flowchart_when_groups_circular
+        case: 正常
+        summary: 互いを含むグループはどちらも外に置く
+        condition: '`b` の行を持つ `subgraph a` と、`a` の行を持つ `subgraph b`。自分の ID の行を持つ `subgraph c`'
+        mock: なし
+        expected: 3 つのグループの `parent` が無い
     callees:
       - MOD-747-1#functions[readMermaidStyles]
       - MOD-1037-1#functions[toMultilineLabel]
       - MOD-1037-1#functions[toWireLabel]
+      - '#functions[claimMembers]'
   - name: decodeEntities
     title: 文字の参照を文字に戻す
     kind: 関数
@@ -268,14 +294,45 @@ functions:
         condition: '`nesting: true` で `flowchart LR; A["a;b"]-->B;; C-->|c;d| D #59; E`、`nesting: true` で `A --- B; C-->D` と `A -- x --- B; C-->D`、`nesting: false` で `A->>B: x#59; y; B->>A: ok`'
         mock: なし
         expected: '1 つ目は `flowchart LR`・`A["a;b"]-->B`・`C-->|c;d| D #59; E`。線の 2 つはどちらも `;` の前後の 2 文（`A --- B`・`C-->D` と `A -- x --- B`・`C-->D`）。最後は `A->>B: x#59; y`・`B->>A: ok`'
+  - name: claimMembers
+    title: グループに入る要素を決める
+    kind: 関数
+    container: src/map/flowchart.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: グループを閉じる際に、その中に記載した要素のうち、入るグループが未定のものを、そのグループに入れる（先に閉じたグループが優先し、入れ子では内側が先に閉じる）。`parseFlowchart` と `parseErDiagram` が使用する
+    args:
+      - name: args
+        type: '{ owners: Map<string, string>; group: string; members: Iterable<string> }'
+        required: true
+        description: 要素の ID から入るグループの ID・閉じるグループの ID・そのグループの中に直接記載した要素の ID（グループの ID を含む）
+    returns:
+      type: void
+      description: なし
+    side_effects: '`owners` に加える。`group` 自身の ID は加えない'
+    unit_tests:
+      - name: test_claim_members
+        case: 正常
+        summary: 未定の要素のみを入れる
+        condition: '`owners` に `b` → `g1` があり、`group` が `g2`、`members` が `b`・`c`・`g2`'
+        mock: なし
+        expected: '`owners` が `b` → `g1`、`c` → `g2` の 2 つ'
+    refs:
+      - to: IF-472-35
+        item: constraints[map の要素が入るグループ]
+        type: requires
+        when: 関数 `claimMembers` を変える際に、インターフェース定義『文書を描く』の制約「map の要素が入るグループ」を守っているかを確認する。
 lead: 'Mermaid の flowchart の読み取りとノードのリンク先の確認を受け持ち、構成図の記法の読み取りを変えるときに参照する。'
 tags:
   - name: topic:map
     main: true
   - name: topic:図
   - name: action:読み取り
+  - name: topic:グループ
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `claimMembers` | グループ・所属・member・claim・owner・parent | `mindmap.ts` の `parentAt`（字下げから親を決める）・`drag.ts` と `flow-view.ts` の `parentOf`（決まった親を参照する） | 別途新規作成する。閉じた順で所属を決める既存は無い。`erDiagram` の `subgraph` も同じ規則のため、`parseErDiagram` と共通に使用する |
     | `splitStatements`（Mermaid の 1 行を `;` で文に分ける） | 文・区切り・`;`・split・statement・quote・depth | `joinMarkdownStrings`（行をつなぐ）・`class-diagram.ts` の引用符の退避（名前の読み取り用） | 別途新規作成。どちらも行をつなぐ・名前を退避する処理で、1 行を文に分ける処理は無い |

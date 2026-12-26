@@ -9,7 +9,7 @@ functions:
     container: src/section/toc.syntax.ts
     kind: 関数
     scope: internal
-    summary: コアルール。`toc` がオンなら、`toc` のマーカーの場所に `env.headings` の h2・h3 の部品『目次』を配置する
+    summary: コアルール。`toc` がオンなら、`toc` のマーカーの場所に `env.headings` の h2・h3 の部品『目次』を配置する。`env.headingIds` が `false` の場合は、マーカーを取り除き、何も出さない
     args:
       - name: state
         type: StateCore
@@ -25,6 +25,12 @@ functions:
         condition: '`<!-- toc -->` と `## 導入`・`### 前提`・`#### 細目`・`## 使用方法`'
         mock: なし
         expected: マーカーの場所に `mdmark-toc` があり、`前提` が `導入` の入れ子で、`細目` が無い
+      - name: test_build_toc_when_heading_ids_off
+        case: 正常
+        summary: 見出しの ID を出さない文書では目次を出さない
+        condition: '`env.headingIds` が `false` で、`<!-- toc -->` と `## 導入`'
+        mock: なし
+        expected: '`mdmark-toc` が無く、マーカーも残らない'
 lead: '目次のマーカーの位置への目次の配置を受け持ち、目次の記法や出力する HTML を変えるときに参照する。'
 tags:
   - name: topic:目次

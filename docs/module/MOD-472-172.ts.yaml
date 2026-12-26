@@ -258,9 +258,9 @@ functions:
     summary: 部品設計『図のツールチップ』の中身。`role="tooltip"` と `hidden` を持つ
     args:
       - name: tip
-        type: '{ id: string; kind: "wire" | "hint" | "item" | "merged"; label: string; value?: string; tip?: string; hint?: string; annotations?: Array<{ number: number; html: string }> }'
+        type: '{ id: string; kind: "wire" | "hint" | "item" | "merged"; label: string; value?: string; tip?: string; unlabeled?: boolean; hint?: string; annotations?: Array<{ number: number; html: string }> }'
         required: true
-        description: 部品設計の引数。`item` は見出しに `label`、本文に `value` を出す。`annotations` があれば、どの `kind` でも末尾に注記ごとの `span.mdmark-term-tip-section`（見出し `span.mdmark-term-tip-heading.mdmark-note-tip-heading` の `注記 {number}` と本文。`html` は描いた HTML なのでエスケープしない）を追加する
+        description: 部品設計の引数。`item` は見出しに `label`、本文に `value` を出す。`unlabeled` が `true` の `wire` は、`tip` が無くても見出しに `label` を出し、`tip` が無ければ本文の要素を作らない。`annotations` があれば、どの `kind` でも末尾に注記ごとの `span.mdmark-term-tip-section`（見出し `span.mdmark-term-tip-heading.mdmark-note-tip-heading` の `注記 {number}` と本文。`html` は描いた HTML なのでエスケープしない）を追加する
     returns:
       type: string
       description: ツールチップの HTML
@@ -289,6 +289,12 @@ functions:
         condition: '`kind` が `item`、`label` が `担当者`、`value` が `2月: 38`'
         mock: なし
         expected: '見出しが `担当者`、本文が `2月: 38` で `hidden` を持つ'
+      - name: test_render_diagram_tip_when_unlabeled
+        case: 正常
+        summary: 図に描いていないラベルを、説明と注記の有無によらず見出しに出す
+        condition: '`kind` が `wire`、`unlabeled` が `true`、`label` が `補足を渡す` で、(a) `tip` と `annotations` を省く、(b) `annotations` のみを持つ、(c) `tip` のみを持つ'
+        mock: なし
+        expected: どれも見出しが `補足を渡す`。(a) は本文の要素が無い、(b) は 2 つ目の区分が注記、(c) は本文が `tip`
     description: 見出し（`label`）の改行の文字は、`toSingleLineLabel` で空白にする
     callees:
       - MOD-1037-1#functions[toSingleLineLabel]
