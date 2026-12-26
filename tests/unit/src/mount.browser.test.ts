@@ -3164,6 +3164,72 @@ test("test_mount_when_render_flags_inherited", async () => {
   });
 });
 
+// 左右に並べる差分の中でも、headingIds が false なら # を追わない（正常系）
+test.each([
+  { name: "false", headingIds: false, followed: false },
+  { name: "省く", headingIds: undefined, followed: true },
+])(
+  "test_mount_when_side_by_side_hash_with_heading_ids ($name)",
+  async ({ headingIds, followed }) => {
+    // 準備（閉じた行の詳細を持つ 2 つのリビジョン）
+    const document_ = (word: string) =>
+      [
+        "| 名前 | 値 |",
+        "| --- | --- |",
+        "| a | 1 |",
+        "",
+        '<!-- row-detail: {"at": 1} -->',
+        "",
+        "詳細の段落",
+        "",
+        "<!-- /row-detail -->",
+        "",
+        word,
+        "",
+      ].join("\n");
+    const contents: Record<string, string> = {
+      r1: document_("前の本文"),
+      r2: document_("後の本文"),
+    };
+    const el = createElement();
+    el.style.width = "1280px";
+    await mountTracked({
+      el,
+      opts: {
+        markdown: document_("後の本文"),
+        docId: "guide",
+        diffMode: "side-by-side",
+        diffControls: false,
+        diffSource: {
+          revisions: () => Promise.resolve(DIFF_REVISIONS),
+          content: ({ revisionId }) =>
+            Promise.resolve(contents[revisionId] ?? ""),
+        },
+        headingIds,
+      },
+    });
+    await vi.waitFor(() => {
+      expect(
+        el.querySelectorAll(".mdmark-diff-pair-col .mdmark-row-toggle"),
+      ).toHaveLength(2);
+    });
+    const rows = [
+      ...el.querySelectorAll<HTMLElement>(
+        ".mdmark-diff-pair-col tr.mdmark-row-detail",
+      ),
+    ];
+    const isOpen = (row: HTMLElement) => !row.hidden;
+    const target = rows[1]?.id ?? "";
+    expect(target).not.toBe("");
+    expect(rows.some(isOpen)).toBe(false);
+    // 実行
+    history.replaceState(null, "", `${location.pathname}#${target}`);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    // 検証
+    expect(rows.some(isOpen)).toBe(followed);
+  },
+);
+
 // 真偽値でない指定では、前の描画を残して投げる（異常系）
 test.each([
   { name: "breaks", options: { breaks: "true" } },

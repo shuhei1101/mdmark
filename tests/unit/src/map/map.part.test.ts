@@ -4399,6 +4399,40 @@ test("test_place_wire_labels_when_opposite_side", async () => {
   expect(low.has("w2")).toBe(false);
 });
 
+// 図の外へはみ出す側より、図の中に収まる反対側を先に使用する（正常系）
+test.each([
+  { name: "左が空いている", left: false },
+  { name: "左が塞がっている", left: true },
+])("test_place_wire_labels_when_outside_layout ($name)", async ({ left }) => {
+  // 準備（図の右端の近くの縦の線と、線より長い幅 122px のラベル）
+  const { placeWireLabels } = await loadParts();
+  const label = wideLabel(9);
+  // 実行
+  const placed = placeWireLabels({
+    layout: {
+      width: 300,
+      height: 200,
+      nodes: left ? [plainNode({ id: "c", x: 0, y: 40, w: 240, h: 120 })] : [],
+      groups: [],
+      wires: [
+        plainWire({
+          id: "w",
+          points: [
+            [251, 50],
+            [251, 150],
+          ],
+          label,
+        }),
+      ],
+    },
+  });
+  // 検証（左が塞がっていれば、図の外へはみ出す右に配置する）
+  const place = defined(placed.get("w"));
+  expect(place.beside).toBe(true);
+  expect(place.at[0]).toBeCloseTo(left ? 251 + 6 + 61 : 251 - 6 - 61);
+  expect(place.at[1]).toBe(100);
+});
+
 // 置き場所が無い線を入れない（正常系）
 test("test_place_wire_labels_when_unplaced", async () => {
   // 準備
@@ -4729,6 +4763,48 @@ test.each([
   }
   for (const other of boxes.filter((box) => box !== label))
     expect(apart({ a: label, b: other })).toBe(true);
+});
+
+// 図の外へはみ出す右より、図の中に収まる左を先に使用する（正常系）
+test("test_place_er_marks_when_outside_layout", async () => {
+  // 準備（中の区間が、図の右端から 20px の縦の線）
+  const { renderMapErMarks } = await loadParts();
+  // 実行
+  const svg = renderMapErMarks({
+    layout: {
+      width: 420,
+      height: 400,
+      nodes: [
+        erNode({ id: "A", x: 280, y: 80 }),
+        erNode({ id: "B", x: 280, y: 300 }),
+      ],
+      groups: [],
+      wires: [
+        erWire({
+          id: "r1",
+          from: "A",
+          to: "B",
+          points: [
+            [380, 100],
+            [400, 100],
+            [400, 320],
+            [380, 320],
+          ],
+        }),
+      ],
+    },
+    relations: [
+      { ...erRelation({ id: "r1", from: "A", to: "B" }), label: "関連の名前" },
+    ],
+    dim: new Set(),
+  });
+  // 検証
+  const label = defined(
+    (await erTextBoxes(svg)).find((box) => box.name.startsWith("map-er-label")),
+  );
+  expect(svg).toMatch(/class="map-er-label"[^>]*x="392"[^>]*text-anchor="end"/);
+  expect(label.top).toBeGreaterThan(100);
+  expect(label.bottom).toBeLessThan(320);
 });
 
 /** 同じ状態への遷移を 1 つ持つ配置（状態 `s` は (200, 100) の 120×40） */
