@@ -98,3 +98,60 @@ test("test_narrow_viewport", async () => {
     await expect(pageOverflows(page), id).resolves.toBe(false);
   }
 });
+
+// Markdown の本文を描き、「編集」「削除」のボタンに重ねない（MarkdownBody）
+test("test_markdown_body", async () => {
+  // 準備・実行
+  const page = await open("markdown-body");
+  // 検証
+  await expectFrame(page);
+  const [first, second] = [0, 1].map((index) =>
+    page.locator(".mdmark-comment-body").nth(index),
+  );
+  await expect(first?.locator("strong").innerText()).resolves.toBe(
+    "変数の名前",
+  );
+  await expect(
+    first?.locator('[role="list"] [role="list"]').innerText(),
+  ).resolves.toBe("既定は 4px");
+  await expect(first?.locator("a").getAttribute("href")).resolves.toBe(
+    "https://example.com/theme",
+  );
+  await expect(
+    second
+      ?.locator(".mdmark-value-item")
+      .evaluateAll((items) =>
+        items.map((item) => item.getAttribute("data-marker")),
+      ),
+  ).resolves.toEqual(["1.", "2."]);
+  await expect(
+    second?.locator('[role="blockquote"], .mdmark-value-code').count(),
+  ).resolves.toBe(2);
+  const overlaps = await page
+    .locator(".mdmark-comment-list li")
+    .evaluateAll((items) =>
+      items.map((item) => {
+        const body = item
+          .querySelector(".mdmark-comment-body")
+          ?.getBoundingClientRect();
+        return [...item.querySelectorAll("[data-action]")].some((button) => {
+          const box = button.getBoundingClientRect();
+          return body === undefined || box.left < body.right;
+        });
+      }),
+    );
+  expect(overlaps).toEqual([false, false]);
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 編集の入力欄に、記号を含む入力した文字のままの本文を入れる（MarkdownEditing）
+test("test_markdown_editing", async () => {
+  // 準備・実行
+  const page = await open("markdown-editing");
+  // 検証
+  await expect(
+    page.locator(".mdmark-comment-bubble textarea").inputValue(),
+  ).resolves.toBe(
+    "**変数の名前**を一覧にしてほしい。\n\n- 色は `--mdmark-color-text`",
+  );
+});

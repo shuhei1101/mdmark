@@ -858,3 +858,55 @@ test("test_normal_when_focus_kept_on_comments_assigned_across_browsers", async (
   await check({ label: "0 件", comments: [], to: () => paragraph });
   expect(paragraph.getAttribute("tabindex")).toBe("-1");
 });
+
+// 吹き出しに本文を Markdown で出し、編集の入力欄とイベントには入力した文字のまま入れる（正常系（Markdown のコメントの本文））
+test("test_normal_when_comment_markdown_body", async () => {
+  // 準備
+  const body = "**3 つ**にする\n\n- [例](https://example.com/)";
+  const element = await createComments();
+  const saved: MdmarkComment = {
+    id: "c-1",
+    quote: "導入の手順",
+    prefix: "",
+    suffix: "",
+    body,
+  };
+  const edits: MdmarkCommentEditDetail[] = [];
+  element.addEventListener("mdmark-comment-edit", (event) => {
+    edits.push(event.detail);
+  });
+  element.editable = true;
+  element.comments = [saved];
+  const openBubble = async (): Promise<HTMLElement> => {
+    await vi.waitFor(() => {
+      expect(mark(element)).not.toBeNull();
+    });
+    must({ value: mark(element), what: "マーカー" }).click();
+    return bubble();
+  };
+  const fieldOf = (root: HTMLElement): HTMLTextAreaElement =>
+    must({ value: root.querySelector("textarea"), what: "本文の欄" });
+  // 実行・検証: 吹き出しを開く
+  const opened = await openBubble();
+  expect(opened.querySelector("strong")?.textContent).toBe("3 つ");
+  expect(
+    opened.querySelector('[role="listitem"] a')?.getAttribute("href"),
+  ).toBe("https://example.com/");
+  // 実行・検証: 編集して確定する
+  clickIn({ root: opened, selector: '[data-action="edit"]' });
+  expect(fieldOf(opened).value).toBe(body);
+  const changed = `${body}\n- **追加**`;
+  writeAndSave({ root: opened, body: changed });
+  expect(edits).toEqual([{ id: "c-1", body: changed }]);
+  // 実行・検証: 書き換えた本文を指定し直す
+  element.comments = [{ ...saved, body: changed }];
+  await vi.waitFor(() => {
+    expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
+  });
+  const reopened = await openBubble();
+  expect(
+    [...reopened.querySelectorAll("strong")].map((item) => item.textContent),
+  ).toEqual(["3 つ", "追加"]);
+  clickIn({ root: reopened, selector: '[data-action="edit"]' });
+  expect(fieldOf(reopened).value).toBe(changed);
+});

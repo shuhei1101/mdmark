@@ -47,3 +47,22 @@ test("test_empty", async () => {
   );
   await expect(page.locator("#storybook-root").innerText()).resolves.toBe("");
 });
+
+// 本文を、吹き出しと同じ Markdown の表示で出す（MarkdownBody）
+test("test_markdown_body", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-commentorphans--markdown-body",
+  });
+  // 検証
+  const body = page.locator(".mdmark-comment-body");
+  await expect(body.locator("strong").innerText()).resolves.toBe("変数の名前");
+  await expect(body.locator('[role="listitem"]').count()).resolves.toBe(2);
+  await expect(body.locator("code").innerText()).resolves.toBe(
+    "--mdmark-color-text",
+  );
+  await expect(body.locator("a").getAttribute("href")).resolves.toBe(
+    "https://example.com/theme",
+  );
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});

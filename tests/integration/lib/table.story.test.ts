@@ -7,6 +7,7 @@ import {
   contrastRatio,
   countColorPixels,
   createBrowserHolder,
+  inlineMarkupLines,
   pageOverflows,
   resolveColor,
   resolveColorIn,
@@ -4344,4 +4345,34 @@ test("test_fill_add_input_phone", async () => {
   expect(area.inputOver).toBeLessThanOrEqual(1);
   const fill = await measureFill(page);
   expect(fill.height).toBe(FILL_HEIGHT);
+});
+
+// 列名のマーカーの前後に間隔を空けず、装飾を持つ先頭のセルを装飾の無いセルと同じ行の数で折り返す（InlineMarkup）
+test("test_inline_markup", async () => {
+  // 準備・実行
+  const page = await holder.openStory({ id: "parts-table--inline-markup" });
+  // 検証
+  const gaps = await page
+    .locator("thead .mdmark-label-text")
+    .first()
+    .evaluate((label) => {
+      const boxes = [...label.childNodes].map((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect();
+      });
+      return boxes
+        .slice(1)
+        .map((...[box, index]) => box.left - (boxes[index]?.right ?? 0));
+    });
+  expect(gaps).toHaveLength(2);
+  for (const gap of gaps) {
+    expect(Math.abs(gap)).toBeLessThan(1);
+  }
+  const lines = await inlineMarkupLines(
+    page.locator("tbody .mdmark-label-text").first(),
+  );
+  expect(lines.marked).toBe(lines.plain);
+  expect(lines.tallest).toBeLessThanOrEqual(lines.lineHeight + 1);
+  await expect(pageOverflows(page)).resolves.toBe(false);
 });

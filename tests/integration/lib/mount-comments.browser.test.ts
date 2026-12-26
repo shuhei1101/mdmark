@@ -462,3 +462,69 @@ test("test_normal_when_match_ignored", async () => {
     ).toEqual(["手順を整える。", "導入の 手順を「整える」。"]);
   }
 });
+
+/** Markdown のコメントの本文 */
+const MARKDOWN_BODY = "**3 つ**にする <b>x</b>\n\n- [例](https://example.com/)";
+
+// 吹き出しと一覧の本文を、mount で描いた文書のコメントと同じ Markdown の表示で出す（正常系（Markdown のコメントの本文））
+test("test_normal_when_comment_markdown_body", async () => {
+  // 準備
+  const { mount } = await loadBuilt();
+  const store = createStore([
+    { ...comment({ id: "c1" }), body: MARKDOWN_BODY },
+    { ...comment({ id: "c2", quote: "古い手順" }), body: MARKDOWN_BODY },
+  ]);
+  const { el } = createHost();
+  const drawn = document.createElement("div");
+  document.body.append(drawn);
+  elements.push(drawn);
+  /** 吹き出しを開いて、吹き出しと一覧の本文の HTML を読む */
+  const readBodies = async (root: HTMLElement): Promise<string[]> => {
+    const mark = await vi.waitFor(() => {
+      const found = root.querySelector<HTMLElement>("mark.mdmark-comment-mark");
+      if (!found) {
+        throw new Error("マーカーが無い");
+      }
+      return found;
+    });
+    mark.click();
+    const bodies = [".mdmark-comment-bubble", ".mdmark-comment-orphans"].map(
+      (selector) => {
+        const body = document.querySelector(`${selector} .mdmark-comment-body`);
+        return body?.innerHTML ?? "";
+      },
+    );
+    return bodies;
+  };
+  // 実行
+  const handle = await mountCommentsTracked({ el, store });
+  const own = await readBodies(el);
+  // 検証
+  for (const html of own) {
+    const body = document.createElement("div");
+    body.innerHTML = html;
+    expect(body.querySelector("strong")?.textContent).toBe("3 つ");
+    expect(
+      body.querySelector('[role="listitem"] a')?.getAttribute("href"),
+    ).toBe("https://example.com/");
+    expect(body.textContent).toContain("<b>x</b>");
+    expect(body.querySelector("b")).toBeNull();
+  }
+  // 実行・検証: destroy の後は残らない
+  handle.destroy();
+  expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
+  expect(document.querySelector(".mdmark-comment-orphans")).toBeNull();
+  // 実行・検証: mount の同じコメントと同じ HTML
+  const document_ = mount({
+    el: drawn,
+    markdown: "導入の手順を整える。\n",
+    config: { features: { comments: true } },
+    docId: DOC_ID,
+    commentStore: store,
+  });
+  await vi.waitFor(() => {
+    expect(drawn.querySelector(".mdmark-comment-orphans")).not.toBeNull();
+  });
+  expect(await readBodies(drawn)).toEqual(own);
+  document_.destroy();
+});

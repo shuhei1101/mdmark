@@ -1,5 +1,10 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { createBrowserHolder, pageOverflows, resolveColor } from "../story.ts";
+import {
+  createBrowserHolder,
+  inlineMarkupLines,
+  pageOverflows,
+  resolveColor,
+} from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -209,5 +214,48 @@ test("test_nested", async () => {
   await expect(
     inner.locator(".markdown-alert-title").innerText(),
   ).resolves.toBe("補足");
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 装飾とコメントのマーカーを持つ長いタイトルを、装飾の無いタイトルと同じ行の数で折り返す（TitleInlineMarkup）
+test("test_title_inline_markup", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-callout--title-inline-markup",
+  });
+  // 検証
+  const lines = await inlineMarkupLines(
+    page.locator(".markdown-alert-title > .mdmark-label-text").first(),
+  );
+  expect(lines.marked).toBe(lines.plain);
+  expect(lines.tallest).toBeLessThanOrEqual(lines.lineHeight + 1);
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 閉じた注意書きでも同じ行の数で折り返し、開閉のマーカーをタイトルの末尾に残す（CollapsedTitleInlineMarkup）
+test("test_collapsed_title_inline_markup", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-callout--collapsed-title-inline-markup",
+  });
+  // 検証
+  const mark = await page
+    .locator("summary.markdown-alert-title")
+    .evaluate((element) => {
+      const text = element.querySelector(".mdmark-label-text");
+      return {
+        image: getComputedStyle(element, "::after").maskImage,
+        gap:
+          element.getBoundingClientRect().right -
+          (text?.getBoundingClientRect().right ?? 0),
+      };
+    });
+  expect(mark.image).toContain("data:image/svg+xml");
+  expect(mark.gap).toBeGreaterThan(8);
+  const lines = await inlineMarkupLines(
+    page.locator(".markdown-alert-title > .mdmark-label-text").first(),
+  );
+  expect(lines.marked).toBe(lines.plain);
+  expect(lines.tallest).toBeLessThanOrEqual(lines.lineHeight + 1);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });

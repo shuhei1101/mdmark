@@ -45063,3 +45063,1109 @@ test("test_normal_when_redraws_overlap_across_browsers", async () => {
     }
   });
 }, 60_000);
+
+/** 用語・文書・エイリアスの説明に記載する、同じ Markdown の値 */
+const TIP_MARKDOWN = [
+  "**重要**な `docs/` と[例](https://example.com/)",
+  "",
+  "- マーカー",
+  "- 2 件目",
+  "",
+  "<script>window.injected = 1</script>",
+  "",
+  '<img src="x" onerror="window.injected = 1">',
+].join("\n");
+
+/** 単語の文字が `text` の、下線の付いた要素を全て返却する */
+const termsNamed = ({
+  el,
+  text,
+}: {
+  el: Element;
+  text: string;
+}): HTMLElement[] =>
+  [...el.querySelectorAll<HTMLElement>(".mdmark-term")].filter(
+    (term) => term.textContent === text,
+  );
+
+/** 表の本文の行の先頭のセルの、ツールチップを除いた文字 */
+const firstCellTexts = (el: Element): string[] =>
+  [...el.querySelectorAll("tbody tr")].map((row) => {
+    const cell = row.querySelector("td")?.cloneNode(true);
+    if (!(cell instanceof HTMLElement)) return "";
+    for (const tip of cell.querySelectorAll(".mdmark-term-tip")) tip.remove();
+    return cell.textContent.trim();
+  });
+
+// 用語・文書の別名・やめた言い方・エイリアスのツールチップに Markdown の説明を出し、中のリンクへ Tab で移る（正常系（Markdown の説明のツールチップ））
+test("test_normal_when_markdown_description", async () => {
+  // 準備
+  const writeText = vi.fn<(text: string) => Promise<void>>(() =>
+    Promise.resolve(),
+  );
+  stubClipboard(writeText);
+  const words = ["ワークスペース", "作業場", "手引き", "レビュー"];
+  const longMeaning = "長い意味の文字を並べる。".repeat(84).slice(0, 1000);
+  const plainMeaning = "HTML コメントで記載する指定";
+  const el = createElement();
+  // 実行
+  await mountTracked({
+    el,
+    opts: {
+      markdown: [
+        ...words.flatMap((word) => ["## 段落", "", `前の${word}の後ろ。`, ""]),
+        ...words.flatMap((word) => [
+          "## 項目",
+          "",
+          `- 前の${word}の後ろ。`,
+          "",
+        ]),
+        ...words.flatMap((word) => [
+          "## 表",
+          "",
+          '<!-- table: {"features": {"sort": {}, "copy": {}}} -->',
+          "",
+          "| 名前 | 値 |",
+          "| --- | --- |",
+          `| い${word}の後ろ | 1 |`,
+          "| あ | 2 |",
+          "| う | 3 |",
+          "",
+          "<!-- /table -->",
+          "",
+        ]),
+        "## 最後",
+        "",
+        "マーカーと索引を使用する。",
+        "",
+      ].join("\n"),
+      index: {
+        schema: 2,
+        docs: [
+          { id: "guide", path: "guide.md", title: "ガイド" },
+          {
+            id: "api",
+            path: "api.md",
+            title: "API",
+            aliases: ["手引き"],
+            description: TIP_MARKDOWN,
+          },
+        ],
+        terms: [
+          {
+            id: "ws",
+            term: "ワークスペース",
+            avoid: ["作業場"],
+            meaning: TIP_MARKDOWN,
+          },
+          { id: "marker", term: "マーカー", meaning: plainMeaning },
+          { id: "index", term: "索引", meaning: longMeaning },
+        ],
+      },
+      docId: "guide",
+      aliases: [
+        {
+          alias_type: "term",
+          id: "review",
+          name: "レビュー",
+          aliases: [],
+          description: TIP_MARKDOWN,
+        },
+      ],
+    },
+  });
+  // 検証: 段落・項目・セルの中の、4 つの単語のツールチップ
+  for (const word of words) {
+    const terms = termsNamed({ el, text: word });
+    expect(
+      terms.map((term) => term.closest("p, li, td")?.tagName),
+      word,
+    ).toEqual(["P", "LI", "TD"]);
+    for (const term of terms) {
+      const tip = tipInWrap(term);
+      expect(tip.querySelector("strong")?.textContent, word).toBe("重要");
+      expect(tip.querySelector("code")?.textContent, word).toBe("docs/");
+      expect(tip.querySelectorAll(".mdmark-value-item"), word).toHaveLength(2);
+      expect(tip.querySelector("script, img"), word).toBeNull();
+      expect(tip.textContent, word).toContain(
+        "<script>window.injected = 1</script>",
+      );
+      expect(tip.querySelector(".mdmark-term"), word).toBeNull();
+      const place = defined(term.closest("p, li, td"));
+      expect(place.contains(tip), word).toBe(true);
+      expect(
+        term.closest(".mdmark-term-wrap")?.nextSibling?.textContent,
+      ).toMatch(/^の後ろ/);
+    }
+    // 実行・検証: Tab で中のリンクへ移り、Esc で戻る
+    const term = defined(terms[0]);
+    const tip = tipInWrap(term);
+    term.focus();
+    expect(isOpen(tip), word).toBe(true);
+    if (word === "手引き") await userEvent.keyboard("{Tab}");
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement?.getAttribute("href"), word).toBe(
+      "https://example.com/",
+    );
+    expect(isOpen(tip), word).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    expect(isOpen(tip), word).toBe(false);
+    expect(document.activeElement, word).toBe(term);
+  }
+  expect("injected" in window).toBe(false);
+  // 実行・検証: 並べ替えとコピーに、ツールチップの中の文字を使用しない
+  const table = find({ type: HTMLElement, el, selector: ".mdmark-table" });
+  const sort = find({
+    type: HTMLButtonElement,
+    el: table,
+    selector: "button.mdmark-sort",
+  });
+  sort.click();
+  expect(firstCellTexts(table)).toEqual(["う", "いワークスペースの後ろ", "あ"]);
+  chooseCopyFormat({ el: table, format: "tsv" });
+  await vi.waitFor(() => {
+    expect(writeText).toHaveBeenCalled();
+  });
+  expect(firstCopiedText(writeText)).toBe(
+    "名前\t値\nう\t3\nいワークスペースの後ろ\t1\nあ\t2",
+  );
+  // 検証: 記号を持たない意味
+  const marker = defined(termsNamed({ el, text: "マーカー" })[0]);
+  expect(
+    tipInWrap(marker).querySelector(".mdmark-term-tip-meaning")?.textContent,
+  ).toBe(plainMeaning);
+  // 実行・検証: 長い意味は、枠へ移って下矢印キーでスクロールする
+  const long = defined(termsNamed({ el, text: "索引" })[0]);
+  const frame = find({
+    type: HTMLElement,
+    el: tipInWrap(long),
+    selector: ".mdmark-term-tip-frame",
+  });
+  long.scrollIntoView({ block: "center" });
+  long.focus();
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(frame);
+  await userEvent.keyboard("{ArrowDown}");
+  await vi.waitFor(() => {
+    expect(frame.scrollTop).toBeGreaterThan(0);
+  });
+  await userEvent.keyboard("{Escape}");
+  expect(isOpen(tipInWrap(long))).toBe(false);
+  expect(document.activeElement).toBe(long);
+  expect(frame.hasAttribute("tabindex")).toBe(false);
+}, 60_000);
+
+/** 用語集の表の、記法を持つ意味のセル */
+const MEANING_CELL =
+  "**HTML コメント**で記載する `指定`（[例](https://example.com/)・[節](#書式)）<br>2 行目の <b>補足</b>";
+
+/** 用語 1 つとやめた言い方の行を持つ用語集の表 */
+const meaningTable = ({
+  term,
+  avoid = "",
+}: {
+  term: string;
+  avoid?: string;
+}): string =>
+  [
+    '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}, "avoid": {"column": "やめた言い方"}} -->',
+    "",
+    "| 用語 | 意味 | やめた言い方 |",
+    "| --- | --- | --- |",
+    `| ${term} | ${MEANING_CELL} | ${avoid} |`,
+    "",
+    "<!-- /glossary -->",
+    "",
+  ].join("\n");
+
+// 描く文書とほかの文書の用語集の表の意味を、セルの記法を保ってツールチップに出す（正常系（用語集の表の記法を保った意味））
+test("test_normal_when_glossary_meaning_markup", async () => {
+  // 準備
+  const { collectReferences } = await loadBuilt();
+  const index: MdmarkIndex = {
+    schema: 2,
+    docs: [
+      { id: "glossary", path: "用語/glossary.md", title: "用語集" },
+      { id: "guide", path: "docs/guide.md", title: "ガイド" },
+    ],
+  };
+  const words = ["マーカー", "範囲", "目印"];
+  const markdown = [
+    meaningTable({ term: "範囲" }),
+    ...words.flatMap((word) => ["## 節", "", `${word}を使用する。`, ""]),
+  ].join("\n");
+  const references = collectReferences({
+    index,
+    documents: {
+      "用語/glossary.md": meaningTable({ term: "マーカー", avoid: "目印" }),
+      "docs/guide.md": markdown,
+    },
+  });
+  /** 描いた文書の中の、単語の意味の要素 */
+  const meaningsOf = (el: HTMLElement): HTMLElement[] =>
+    words.map((word) => {
+      const term = defined(termsNamed({ el, text: word })[0]);
+      return find({
+        type: HTMLElement,
+        el: tipInWrap(term),
+        selector: ".mdmark-term-tip-meaning",
+      });
+    });
+  const el = createElement();
+  // 実行
+  await mountTracked({
+    el,
+    opts: { markdown, index, docId: "guide", references },
+  });
+  // 検証
+  const other = "../用語/glossary.md#書式";
+  const sections = [other, "#書式", other];
+  for (const [position, meaning] of meaningsOf(el).entries()) {
+    const word = defined(words[position]);
+    expect(meaning.querySelector("strong")?.textContent, word).toBe(
+      "HTML コメント",
+    );
+    expect(meaning.querySelector("code")?.textContent, word).toBe("指定");
+    expect(
+      [...meaning.querySelectorAll("a")].map((link) =>
+        decodeURIComponent(link.getAttribute("href") ?? ""),
+      ),
+      word,
+    ).toEqual(["https://example.com/", sections[position]]);
+    // 閉じたツールチップの innerText は改行を持たないため、開いてから読む
+    defined(termsNamed({ el, text: word })[0]).focus();
+    expect(meaning.innerText.split("\n").at(-1), word).toBe("2 行目の 補足");
+    expect(meaning.querySelector("b"), word).toBeNull();
+    expect(meaning.textContent, word).not.toMatch(/<br>|<b>/);
+  }
+  // 検証: 用語集の表のセルの表示は、記載した HTML のまま
+  const cell = defined(el.querySelectorAll("tbody td")[1]);
+  expect(cell.querySelector("strong")?.textContent).toBe("HTML コメント");
+  expect(cell.querySelector("br")).not.toBeNull();
+  expect(cell.querySelector("b")?.textContent).toBe("補足");
+  // 実行・検証: 記法を保った意味を持たない参照の表では、文字のみの意味を出す
+  const old: MdmarkReferences = {
+    ...references,
+    glossary: references.glossary.map(
+      ({ meaningMarkdown: _removed, ...entry }) => entry,
+    ),
+  };
+  const plain = createElement();
+  await mountTracked({
+    el: plain,
+    opts: { markdown, index, docId: "guide", references: old },
+  });
+  const text = defined(
+    old.glossary.find(({ term }) => term === "マーカー"),
+  ).meaning;
+  const [marker, , avoided] = meaningsOf(plain);
+  for (const meaning of [marker, avoided]) {
+    expect(meaning?.textContent).toBe(text);
+    expect(meaning?.querySelector("strong, code, a")).toBeNull();
+  }
+});
+
+// 吹き出し・削除の確認・箇所が見つからないコメントの一覧に本文を Markdown で出し、編集欄には受け渡した文字のまま入れる（正常系（Markdown のコメントの本文））
+test("test_normal_when_comment_markdown_body", async () => {
+  // 準備
+  const body = [
+    "**重要** `npm test` を実行する",
+    "[手順](https://example.com/) を確認する",
+    "",
+    "- 1 件目",
+    "- 2 件目",
+    "",
+    "<script>window.injected = 1</script>",
+  ].join("\n");
+  const plain = "記号を持たない本文\n2 行目";
+  const store = createEditableStore([]);
+  const comments = [
+    { ...THEME_COMMENT, body },
+    { ...THEME_COMMENT, id: "c2", quote: "無い文字", body },
+    { ...THEME_COMMENT, id: "c3", body: plain },
+  ];
+  store.load.mockImplementation(() => Promise.resolve(comments));
+  const el = createElement();
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: `${COMMENT_TEXT}\n`,
+      config: { features: { comments: true } },
+      docId: "guide",
+      commentStore: store,
+    },
+  });
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-comment-orphans")).not.toBeNull();
+  });
+  const expectDrawn = (root: Element | null | undefined): void => {
+    const shown = find({
+      type: HTMLElement,
+      el: defined(root),
+      selector: ".mdmark-comment-body",
+    });
+    expect(shown.querySelector("strong")?.textContent).toBe("重要");
+    expect(shown.querySelector("code")?.textContent).toBe("npm test");
+    expect(shown.querySelector("a")?.getAttribute("href")).toBe(
+      "https://example.com/",
+    );
+    expect(shown.querySelectorAll('[role="listitem"]')).toHaveLength(2);
+    expect(shown.querySelector("script")).toBeNull();
+    expect(shown.textContent).toContain("<script>window.injected = 1</script>");
+    const paragraph = find({
+      type: HTMLElement,
+      el: shown,
+      selector: ".mdmark-value-block",
+    });
+    expect(paragraph.innerText).toBe(
+      "重要 npm test を実行する\n手順 を確認する",
+    );
+  };
+  // 実行・検証: 吹き出しと一覧
+  openCommentBubble(commentMark({ el, text: "テーマの変数" }));
+  expectDrawn(commentItem("c1"));
+  expectDrawn(el.querySelector(".mdmark-comment-orphans"));
+  expect("injected" in window).toBe(false);
+  expect(
+    defined(commentItem("c3")).querySelector<HTMLElement>(
+      ".mdmark-comment-body",
+    )?.innerText,
+  ).toBe(plain);
+  // 実行・検証: 編集を始めて取り消す
+  commentAction({ id: "c1", action: "edit" }).click();
+  expect(editField().value).toBe(body);
+  commentAction({ id: "c1", action: "cancel-edit" }).click();
+  expectDrawn(commentItem("c1"));
+  expect(document.activeElement).toBe(
+    commentAction({ id: "c1", action: "edit" }),
+  );
+  // 実行・検証: 削除の確認を出す
+  commentAction({ id: "c1", action: "remove" }).click();
+  expectDrawn(commentItem("c1"));
+  const cancel = commentAction({ id: "c1", action: "cancel-remove" });
+  expect(document.activeElement).toBe(cancel);
+  cancel.click();
+  // 実行・検証: 書き換えて保存する
+  const changed = `${body}\n\n**追加**`;
+  commentAction({ id: "c1", action: "edit" }).click();
+  typeBody({ field: editField(), body: changed });
+  find({
+    type: HTMLButtonElement,
+    el: defined(commentItem("c1")),
+    selector: "button.is-primary",
+  }).click();
+  await vi.waitFor(() => {
+    expect(
+      [...(commentItem("c1")?.querySelectorAll("strong") ?? [])].map(
+        (item) => item.textContent,
+      ),
+    ).toEqual(["重要", "追加"]);
+  });
+  expect(store.update).toHaveBeenCalledWith(
+    expect.objectContaining({ id: "c1", body: changed }),
+  );
+  // 実行・検証: 再読み込みの後の編集欄は、読み込んだ本文になる
+  const loaded = `${changed}\n\n読み込み直した行`;
+  store.load.mockImplementation(() =>
+    Promise.resolve([{ ...THEME_COMMENT, body: loaded }]),
+  );
+  await handle.reloadComments();
+  startEdit({ el });
+  expect(editField().value).toBe(loaded);
+});
+
+/** 文書の中の、折り返す文字を配置する場所の数（見出し 4・注意書き 2・先頭のセル 2・列名 1） */
+const LABEL_COUNT = 9;
+
+/** 装飾かコメントを付ける、先頭・途中・末尾の 5 文字（場所ごとに異なる） */
+const labelParts = (place: number): string[] =>
+  ["始", "中", "終"].map((part) => `${part}の${String(place)}番地`);
+
+/** 2 行以上に折り返す、装飾を付ける文字 */
+const labelText = (place: number): string => {
+  const [first, middle, last] = labelParts(place);
+  return `${String(first)}にある長い文字を狭い幅の中で${String(middle)}の文字を含めて折り返し、最後まで読めるようにする${String(last)}`;
+};
+
+/** 装飾ごとの、5 文字の記載 */
+const LABEL_MARKUPS: Record<string, (part: string) => string> = {
+  plain: (part) => part,
+  strong: (part) => `**${part}**`,
+  link: (part) => `[${part}](https://example.com/)`,
+  code: (part) => `\`${part}\``,
+};
+
+/** どの文書にもコメントを付ける段落（コメントを持つ文書は、余白のマーカーの分だけ本文の幅が狭い） */
+const GUTTER_TEXT = "余白を確保する段落";
+
+/** 折り返す文字を、h1〜h4 の見出し・注意書きのタイトル・先頭のセル・列名に持つ文書 */
+const labelMarkdown = (kind: string): string => {
+  const markup = defined(LABEL_MARKUPS[kind]);
+  const textAt = (place: number): string =>
+    labelParts(place).reduce(
+      (...[drawn, part]) => drawn.replace(part, markup(part)),
+      labelText(place),
+    );
+  return [
+    GUTTER_TEXT,
+    "",
+    ...[1, 2, 3, 4].flatMap((level) => [
+      `${"#".repeat(level)} ${textAt(level - 1)}`,
+      "",
+      "本文",
+      "",
+    ]),
+    `> [!NOTE] ${textAt(4)}`,
+    "> 本文",
+    "",
+    `> [!NOTE]- ${textAt(5)}`,
+    "> 本文",
+    "",
+    "| 名前 | 値 |",
+    "| --- | --- |",
+    `| ${textAt(6)} | 1 |`,
+    "",
+    '<!-- row-detail: {"at": 1} -->',
+    "",
+    "詳細",
+    "",
+    "<!-- /row-detail -->",
+    "",
+    '<!-- table: {"features": {"rowlink": {}}} -->',
+    "",
+    "| 名前 | 値 |",
+    "| --- | --- |",
+    `| ${textAt(7)} | 1 |`,
+    "",
+    "<!-- /table -->",
+    "",
+    // 長文の列は、`sort` を指定した場合のみ並べ替えのボタンを持つ
+    `<!-- table: {"columns": {"${labelText(8)}": {"sort": true}}} -->`,
+    "",
+    `| ${labelText(8)} | 値 |`,
+    "| --- | --- |",
+    "| a | 1 |",
+    "| b | 2 |",
+    "",
+    "<!-- /table -->",
+    "",
+  ].join("\n");
+};
+
+/** 文書の中の、折り返す文字を包む要素（場所の順） */
+const labelsOf = (el: Element): HTMLElement[] => {
+  const labels = [
+    ...el.querySelectorAll<HTMLElement>(".mdmark-content .mdmark-label-text"),
+  ];
+  return Array.from({ length: LABEL_COUNT }, (...[, place]) =>
+    defined(
+      labels.find(({ textContent }) => textContent.includes(labelText(place))),
+    ),
+  );
+};
+
+/** 要素の中の文字を、描いた行ごとに分ける（スクリーンリーダー向けの文字を除く） */
+const labelLines = (element: Element): string[] => {
+  const lines: Array<{ bottom: number; text: string }> = [];
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.parentElement?.closest(".mdmark-visually-hidden")) continue;
+    for (const [index, character] of [
+      ...(node.textContent ?? "").matchAll(/./gu),
+    ].map((found) => [found.index, found[0]] as const)) {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + character.length);
+      const box = range.getBoundingClientRect();
+      const last = lines.at(-1);
+      if (last === undefined || (box.top + box.bottom) / 2 > last.bottom) {
+        lines.push({ bottom: box.bottom, text: character });
+      } else {
+        last.text += character;
+      }
+    }
+  }
+  return lines.map(({ text }) => text);
+};
+
+/** 文字を包む要素の親の右端と、開閉のマーカー・アイコン・アンカーの位置（文字の要素の上端と左端からの差） */
+const fixturesOf = (label: HTMLElement): number[] => {
+  const host = defined(
+    label.closest<HTMLElement>("h1, h2, h3, h4, .markdown-alert-title, td, th"),
+  );
+  const box = host.getBoundingClientRect();
+  const parts = [
+    ...host.querySelectorAll(
+      ".mdmark-section-mark, .mdmark-anchor, .mdmark-row-anchor, svg",
+    ),
+  ];
+  return [label, ...parts].flatMap((part) => {
+    const { left, top, height } = part.getBoundingClientRect();
+    // 中央に揃える部品は、行内のコードの高さの差（1px 未満）を丸める
+    return [
+      Math.round(left - box.left),
+      Math.round(top + height / 2 - box.top),
+    ];
+  });
+};
+
+/** 部品の位置の並びから、左端の差のみを取り出す */
+const leftsOf = (positions: number[]): number[] =>
+  positions.filter((...[, index]) => index % 2 === 0);
+
+/** 文字の中の、太字・リンク・行内のコード */
+const markupsOf = (label: HTMLElement): Element[] => [
+  ...label.querySelectorAll("strong, a, code"),
+];
+
+/** 文字の 1 行の高さを超える、装飾の矩形の高さ（1px までの端数を除く） */
+const tallMarkups = (label: HTMLElement): number[] => {
+  const limit = Number.parseFloat(getComputedStyle(label).lineHeight) + 1;
+  return markupsOf(label)
+    .flatMap((part) => [...part.getClientRects()])
+    .map(({ height }) => height)
+    .filter((height) => !(height <= limit));
+};
+
+/** 折り返す文字の文書を、幅 390px の要素に描く */
+const mountLabels = async ({
+  kind,
+  comments,
+}: {
+  kind: string;
+  comments: MdmarkComment[];
+}): Promise<{ el: HTMLElement; handle: MountHandle }> => {
+  const el = createElement();
+  el.style.width = "390px";
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: labelMarkdown(kind),
+      config: { features: { comments: true } },
+      docId: "guide",
+      commentStore: createCommentStore([
+        quoteComment({ id: "gutter", quote: GUTTER_TEXT }),
+        ...comments,
+      ]),
+    },
+  });
+  await vi.waitFor(() => {
+    expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(
+      comments.length + 1,
+    );
+  });
+  return { el, handle };
+};
+
+// 見出し・注意書きのタイトル・先頭のセル・列名の一部に装飾かコメントを付けても、文の中で折り返す（正常系（見出しなどの一部の装飾とコメント））
+test("test_normal_when_inline_markup_in_labels_across_browsers", async () => {
+  // 準備: 場所ごとに、先頭・途中・末尾の 3 か所へコメントを付ける
+  const { render } = await loadBuilt();
+  const plain = await mountLabels({ kind: "plain", comments: [] });
+  const comments = Array.from({ length: LABEL_COUNT }, (...[, place]) =>
+    labelParts(place).map((quote) => quoteComment({ id: quote, quote })),
+  ).flat();
+  const base = labelsOf(plain.el);
+  const lines = base.map(labelLines);
+  const fixtures = base.map(fixturesOf);
+  // 列名は、見出しのセルの幅を列の最小の幅にするため折り返さない
+  expect(lines.map(({ length }) => length > 1)).toEqual(
+    Array.from({ length: LABEL_COUNT }, (...[, place]) => place < 8),
+  );
+  // 実行・検証: 包む要素ごとに、コメントのマーカーを付けた文書と比べる
+  const marked = await mountLabels({ kind: "plain", comments });
+  expect(labelsOf(marked.el).map(labelLines)).toEqual(lines);
+  expect(labelsOf(marked.el).map(fixturesOf)).toEqual(fixtures);
+  // 実行・検証: 装飾の各行の高さが 1 行を超えず、部品の位置と目次の文字が変わらない
+  for (const kind of ["strong", "link", "code"]) {
+    const { el } = await mountLabels({ kind, comments: [] });
+    const labels = labelsOf(el);
+    // 列名は、記法を文字のみで描く
+    expect(labels.map((label) => markupsOf(label).length)).toEqual([
+      3, 3, 3, 3, 3, 3, 3, 3, 0,
+    ]);
+    expect(labels.flatMap(tallMarkups), kind).toEqual([]);
+    expect(
+      labels.map((label) => leftsOf(fixturesOf(label))),
+      kind,
+    ).toEqual(fixtures.map(leftsOf));
+    expect(sideTocTexts(el), kind).toEqual(sideTocTexts(plain.el));
+  }
+  // 実行・検証: 太字とリンクは、装飾の無い文字と同じ位置で折り返す（行内のコードは、余白の分だけ幅が広い）
+  for (const kind of ["strong", "link"]) {
+    const { el } = await mountLabels({ kind, comments: [] });
+    const labels = labelsOf(el);
+    expect(labels.map(labelLines), kind).toEqual(lines);
+    expect(labels.map(fixturesOf), kind).toEqual(fixtures);
+  }
+  // 実行・検証: マーカーを付けた見出しと先頭のセルの開閉と、列名の並べ替え
+  const heading = find({
+    type: HTMLButtonElement,
+    el: marked.el,
+    selector: "h2 .mdmark-section-toggle",
+  });
+  heading.click();
+  expect(heading.getAttribute("aria-expanded")).toBe("false");
+  heading.click();
+  const row = find({
+    type: HTMLButtonElement,
+    el: marked.el,
+    selector: ".mdmark-row-toggle",
+  });
+  row.click();
+  expect(isShown(marked.el.querySelector("tr.mdmark-row-detail"))).toBe(true);
+  const sorted = defined(labelsOf(marked.el)[8]);
+  defined(sorted.closest<HTMLElement>("button.mdmark-sort")).click();
+  expect(sorted.closest("th")?.getAttribute("aria-sort")).toBe("descending");
+  // 実行・検証: destroy の後は、render の出力と同じ並びに戻る
+  const labelHosts = (root: Element): Element[] => [
+    ...root.querySelectorAll("h1, h2, h3, h4, tbody td:first-child"),
+  ];
+  const structure = (hosts: Element[]): string[] =>
+    hosts.map(
+      (host) =>
+        [...host.querySelectorAll("*")]
+          .map((part) => `${part.tagName}.${part.getAttribute("class") ?? ""}`)
+          .join(" ") + host.textContent,
+    );
+  const { el: restored, handle } = await mountLabels({
+    kind: "strong",
+    comments: [],
+  });
+  // destroy は描いた文書を取り除くため、見出しとセルの参照を先に取得する
+  const hosts = labelHosts(restored);
+  handle.destroy();
+  const expected = document.createElement("div");
+  expected.innerHTML = render({
+    markdown: labelMarkdown("strong"),
+    config: { features: { comments: true } },
+    docId: "guide",
+  });
+  expect(structure(hosts)).toEqual(structure(labelHosts(expected)));
+}, 60_000);
+
+/** 線がグループの 1 行のタイトルの行を通る構成図 */
+const crossingFlow = ({
+  direction,
+  nested = false,
+  label = "",
+}: {
+  direction: string;
+  nested?: boolean;
+  label?: string;
+}): string =>
+  [
+    `flowchart ${direction}`,
+    "  start[受付] --> check[検査]",
+    "  start --> reject[差し戻し]",
+    "  start --> urgent[至急]",
+    ...(nested ? ["  subgraph outer[外側]"] : []),
+    "  subgraph inner[内側]",
+    "    store[(保存)] --> done[完了]",
+    "    done --> store",
+    "  end",
+    ...(nested ? ["  end"] : []),
+    `  check -->${label} store`,
+    "  urgent --> done",
+    "  done --> notice[通知先]",
+    "",
+  ].join("\n");
+
+/** 線がグループの 1 行のタイトルの行を通る図（種類と向きごと） */
+const CROSSING_MAPS: Record<string, string> = {
+  LR: crossingFlow({ direction: "LR" }),
+  RL: crossingFlow({ direction: "RL" }),
+  TB: crossingFlow({ direction: "TB" }),
+  BT: crossingFlow({ direction: "BT" }),
+  "nested LR": crossingFlow({ direction: "LR", nested: true }),
+  "nested TB": crossingFlow({ direction: "TB", nested: true }),
+  state: [
+    "stateDiagram-v2",
+    "  direction LR",
+    "  start --> check",
+    "  start --> reject",
+    "  start --> urgent",
+    "  state inner {",
+    "    store --> done",
+    "    done --> store",
+    "  }",
+    "  check --> store",
+    "  urgent --> done",
+    "  done --> notice",
+    "",
+  ].join("\n"),
+  class: [
+    "classDiagram",
+    "  Start --> Check",
+    "  Start --> Reject",
+    "  Start --> Urgent",
+    "  namespace inner {",
+    "    class Store",
+    "    class Done",
+    "  }",
+    "  Store --> Done",
+    "  Check --> Store",
+    "  Urgent --> Done",
+    "  Done --> Notice",
+    "",
+  ].join("\n"),
+  er: [
+    "erDiagram",
+    "  START ||--o{ CHECK : a",
+    "  START ||--o{ REJECT : b",
+    "  START ||--o{ URGENT : c",
+    "  subgraph inner [内側]",
+    "    STORE",
+    "    DONE",
+    "  end",
+    "  STORE ||--o{ DONE : d",
+    "  CHECK ||--o{ STORE : e",
+    "  URGENT ||--o{ DONE : f",
+    "  DONE ||--o{ NOTICE : g",
+    "",
+  ].join("\n"),
+};
+
+/** 1 文字のタイトルのグループと、グループを動かす範囲に重なる長さのタイトルのグループ */
+const TITLE_WIDTHS_MAP = [
+  "flowchart LR",
+  "  subgraph short[短]",
+  "    a[最初の処理]",
+  "  end",
+  "  subgraph long[受付の窓口の各工程]",
+  "    b[次の処理]",
+  "  end",
+  "",
+].join("\n");
+
+/** 要素の中の、丸い角の外側を除く 2px ごとの点のうち、ポインターを要素が受けない点 */
+const uncoveredPoints = (element: Element): string[] => {
+  const box = element.getBoundingClientRect();
+  const radius = 6;
+  const missed: string[] = [];
+  for (let x = box.left + 1; x < box.right - 1; x += 2) {
+    for (let y = box.top + 1; y < box.bottom - 1; y += 2) {
+      const dx = Math.max(box.left + radius - x, x - box.right + radius, 0);
+      const dy = Math.max(box.top + radius - y, y - box.bottom + radius, 0);
+      if (Math.hypot(dx, dy) > radius - 1) continue;
+      if (!element.contains(document.elementFromPoint(x, y))) {
+        missed.push(`${String(x - box.left)},${String(y - box.top)}`);
+      }
+    }
+  }
+  return missed;
+};
+
+/** 開いたグループのタイトルの行 */
+const titleHeadsOf = (figure: Element): HTMLElement[] => [
+  ...figure.querySelectorAll<HTMLElement>(
+    ".map-group:not(.map-closed-group) > .map-group-head",
+  ),
+];
+
+/** タイトルの行の中の要素の全体が、ポインターを受けることを確認する */
+const expectTitleRowsPressable = async ({
+  figure,
+  label,
+}: {
+  figure: HTMLElement;
+  label: string;
+}): Promise<void> => {
+  for (const head of titleHeadsOf(figure)) {
+    head.scrollIntoView({ block: "center", inline: "center" });
+    await nextFrames();
+    for (const part of head.children) {
+      expect(uncoveredPoints(part), `${label} ${part.className}`).toEqual([]);
+    }
+  }
+};
+
+// 線がタイトルの行を通る図で、開閉のボタン・タイトル・説明のマーカーの全体を押せる（正常系（線が map のグループの 1 行のタイトルの行を通る））
+test("test_normal_when_map_wire_crosses_title_across_browsers", async () => {
+  const original = { width: window.innerWidth, height: window.innerHeight };
+  const kinds = Object.keys(CROSSING_MAPS);
+  const markdown = [...Object.values(CROSSING_MAPS), TITLE_WIDTHS_MAP]
+    .map((...[mermaid, index]) =>
+      mapRange({
+        mermaid,
+        ...(index === 0
+          ? {
+              data: '{"version": 1, "notes": {"inner": {"text": "保存と完了の工程"}}}',
+            }
+          : {}),
+      }),
+    )
+    .join("\n");
+  try {
+    for (const width of [1600, 390]) {
+      // 準備・実行
+      await page.viewport(width, 900);
+      const { el, figures } = await mountMap({ markdown });
+      el.style.width = `${String(Math.min(width - 20, 1560))}px`;
+      await vi.waitFor(
+        () => {
+          expect(figures()).toHaveLength(kinds.length + 1);
+        },
+        { timeout: MAP_WAIT_MS },
+      );
+      await document.fonts.ready;
+      await nextFrames();
+      const at = (index: number) => itemAt({ items: figures(), index });
+      // 検証: どの図も、線がタイトルの行を通り、行の中の要素の全体を押せる
+      expect(
+        at(0).querySelectorAll(".map-group-head .mdmark-diagram-info"),
+      ).toHaveLength(1);
+      for (const [index, kind] of kinds.entries()) {
+        const label = `${String(width)} ${kind}`;
+        const figure = at(index);
+        await expectTitleRowsPressable({ figure, label });
+        for (const group of figure.querySelectorAll<HTMLElement>(
+          ".map-group:not(.map-closed-group)",
+        )) {
+          expect(
+            group.style.getPropertyValue("--map-group-title-height"),
+            label,
+          ).toBe("36px");
+        }
+      }
+      await expectTitleRowsPressable({
+        figure: at(kinds.length),
+        label: `${String(width)} 長さ`,
+      });
+      // 検証: 1 文字と、動かす範囲に重なる長さのタイトル
+      const rows = ["短", "受付の窓口"].map((name) =>
+        groupParts({ figure: at(kinds.length), name }),
+      );
+      for (const { group, title } of rows) {
+        const box = rectOf(title);
+        expect(box.width).toBeGreaterThanOrEqual(24);
+        expect(box.height).toBeGreaterThanOrEqual(24);
+        expect(rectOf(group).right - box.right).toBeGreaterThanOrEqual(24);
+      }
+      expect(rows.map(({ lineCount }) => lineCount)).toEqual([1, 2]);
+      expect(rows[1]?.title.textContent).toBe("受付の窓口の各工程");
+      await expect(targetSizeIssues(el)).resolves.toEqual([]);
+      // 実行・検証: タイトルを押すと中へ入り、線は選ばれない
+      const flow = () => at(0);
+      const selected = () => flow().querySelectorAll("[data-selected]").length;
+      const press = async (selector: string): Promise<void> => {
+        const target = find({ type: HTMLElement, el: flow(), selector });
+        target.scrollIntoView({ block: "center", inline: "center" });
+        await userEvent.click(target);
+      };
+      await press('[data-group-enter="inner"]');
+      await vi.waitFor(() => {
+        expect(flow().querySelector(".map-group.is-entered")).not.toBeNull();
+      });
+      expect(selected()).toBe(0);
+      await expect(targetSizeIssues(flow())).resolves.toEqual([]);
+      find({
+        type: HTMLButtonElement,
+        el: flow(),
+        selector: '[data-tool="back"]',
+      }).click();
+      // 実行・検証: タイトルの行の外で線を押すと、線が選ばれる
+      const hit = find({
+        type: SVGElement,
+        el: flow(),
+        selector: '.map-wire-hit[data-wire="start->reject"]',
+      });
+      pressMap({ target: hit });
+      await vi.waitFor(() => {
+        expect(flow().querySelectorAll(".map-dim").length).toBeGreaterThan(0);
+      });
+      pressMap({ target: hit });
+      // 実行・検証: 開閉のボタンを押すとグループが閉じる
+      await press('[data-group-toggle="inner"]');
+      await vi.waitFor(() => {
+        expect(flow().querySelector(".map-closed-group")).not.toBeNull();
+      });
+      handles.pop()?.destroy();
+      el.remove();
+    }
+  } finally {
+    await page.viewport(original.width, original.height);
+  }
+}, 120_000);
+
+// グループの中へ入る線のラベルを、1 行のタイトルの行に重ねずに配置する（正常系（map の線のラベルをグループの 1 行のタイトルに重ねない））
+test("test_normal_when_map_wire_label_near_title_across_browsers", async () => {
+  // 準備・実行
+  const { figures } = await mountMap({
+    markdown: ["LR", "TB"]
+      .map((direction) =>
+        mapRange({
+          mermaid: crossingFlow({ direction, label: "|検査の結果|" }),
+        }),
+      )
+      .join("\n"),
+  });
+  await vi.waitFor(
+    () => {
+      expect(figures()).toHaveLength(2);
+    },
+    { timeout: MAP_WAIT_MS },
+  );
+  const expectApart = ({ index, label }: { index: number; label: string }) => {
+    const figure = itemAt({ items: figures(), index });
+    const drawn = defined(
+      [...figure.querySelectorAll(".mdmark-diagram-label[data-wire]")].find(
+        ({ textContent }) => textContent === "検査の結果",
+      ),
+    );
+    const group = find({
+      type: HTMLElement,
+      el: figure,
+      selector: '.map-group[data-group="inner"]',
+    });
+    const frame = rectOf(group);
+    const row = new DOMRect(
+      frame.left,
+      frame.top,
+      frame.width,
+      36 * mapScale(figure),
+    );
+    const others = [
+      ...figure.querySelectorAll(".mdmark-diagram-stage [data-node]"),
+    ].map(rectOf);
+    for (const other of [row, ...others]) {
+      expect(mapOverlaps({ a: rectOf(drawn), b: other }), label).toBe(false);
+    }
+  };
+  for (const [index, direction] of ["LR", "TB"].entries()) {
+    // 検証
+    expectApart({ index, label: direction });
+    // 実行・検証: グループを動かす
+    const figure = () => itemAt({ items: figures(), index });
+    const before = groupRect({ figure: figure(), id: "inner" });
+    const bar = find({
+      type: HTMLElement,
+      el: figure(),
+      selector: '.map-group[data-group="inner"] > .map-group-bar',
+    });
+    bar.focus();
+    bar.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        altKey: true,
+        bubbles: true,
+      }),
+    );
+    await vi.waitFor(() => {
+      expect(groupRect({ figure: figure(), id: "inner" }).y).toBeGreaterThan(
+        before.y,
+      );
+    });
+    expectApart({ index, label: `${direction} 移動の後` });
+  }
+}, 60_000);
+
+// map の図の用語のツールチップに Markdown の意味を出し、中のリンクへ Tab で移る（正常系（map の用語の Markdown の意味））
+test("test_normal_when_map_terms_markdown", async () => {
+  // 準備
+  sessionStorage.clear();
+  clearMapQuery();
+  const el = createElement();
+  el.style.width = "1200px";
+  const flow = `${MAP_FLOW.trimEnd()}\n  guide[案内]\n`;
+  const data = MAP_DATA.replace(
+    "内側のグループから配置し、グループの大きさを決めてから外側を配置する",
+    "補足の上書きを当てて、内側のグループから配置する",
+  );
+  // 実行
+  await mountTracked({
+    el,
+    opts: {
+      markdown: [
+        '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->',
+        "",
+        "| 用語 | 意味 |",
+        "| --- | --- |",
+        "| 案内 | - 手順を選ぶ |",
+        "",
+        "<!-- /glossary -->",
+        "",
+        mapRange({ mermaid: flow, data }),
+      ].join("\n"),
+      config: { map: MAP_CONFIG } satisfies Omit<
+        Parameters<Built["mount"]>[0],
+        "el"
+      >["config"],
+      index: {
+        schema: 2,
+        docs: [],
+        terms: [
+          {
+            id: "data",
+            term: "補足",
+            meaning: "**JSON** の値。[例](https://example.com/)",
+          },
+        ],
+      },
+    },
+  });
+  const figure = await vi.waitFor(
+    () =>
+      find({
+        type: HTMLElement,
+        el,
+        selector: 'figure.mdmark-diagram[data-diagram="map"]',
+      }),
+    { timeout: MAP_WAIT_MS },
+  );
+  const tipFor = (owner: string): HTMLElement =>
+    defined(
+      [...figure.querySelectorAll<HTMLElement>(".mdmark-diagram-tip")].find(
+        (tip) => tip.dataset["tipFor"] === owner,
+      ),
+    );
+  const termIn = (id: string): HTMLElement =>
+    find({
+      type: HTMLElement,
+      el: mapNode({ figure, id }),
+      selector: ".mdmark-term",
+    });
+  // 実行・検証: 用語から Tab でリンクへ移り、Esc で戻る
+  const term = termIn("data");
+  const tip = tipFor("term:補足");
+  expect(document.getElementById(term.getAttribute("aria-details") ?? "")).toBe(
+    tip,
+  );
+  term.focus();
+  await vi.waitFor(() => {
+    expect(tip.hidden).toBe(false);
+  });
+  expect(tip.querySelector("strong")?.textContent).toBe("JSON");
+  await userEvent.keyboard("{Tab}");
+  const link = find({ type: HTMLAnchorElement, el: tip, selector: "a" });
+  expect(link.textContent).toBe("例");
+  expect(document.activeElement).toBe(link);
+  expect(tip.hidden).toBe(false);
+  await userEvent.keyboard("{Escape}");
+  expect(tip.hidden).toBe(true);
+  expect(document.activeElement).toBe(term);
+  // 実行・検証: 説明の末尾の意味の行
+  find({
+    type: HTMLElement,
+    el: mapNode({ figure, id: "layout" }),
+    selector: ".mdmark-diagram-info",
+  }).focus();
+  const note = tipFor("node:layout");
+  await vi.waitFor(() => {
+    expect(note.hidden).toBe(false);
+  });
+  const line = find({ type: HTMLElement, el: note, selector: ".map-tip-term" });
+  expect(line.textContent).toBe("補足：JSON の値。例");
+  expect(line.querySelector("strong")?.textContent).toBe("JSON");
+  expect(line.querySelector("a")).toBeNull();
+  // 実行・検証: 記法に見える文字のみの意味
+  termIn("guide").focus();
+  const plain = tipFor("term:案内");
+  await vi.waitFor(() => {
+    expect(plain.hidden).toBe(false);
+  });
+  expect(plain.querySelector(".mdmark-term-tip-meaning")?.textContent).toBe(
+    "- 手順を選ぶ",
+  );
+  expect(plain.querySelector('[role="list"]')).toBeNull();
+});

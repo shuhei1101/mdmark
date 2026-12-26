@@ -522,6 +522,14 @@ files:
         type: tests
       - to: IF-797-1
         type: see_also
+  - path: integration/lib/markdown-value.story.test.ts
+    description: 部品設計『Markdownの値』のストーリーを実際のブラウザで開き、状態ごとの描画を確認する結合テストで、部品の引数や状態を変えた際に参照する。
+    tags: [topic:結合テスト, topic:ストーリー, tool:playwright, tool:vitest, topic:markdown]
+    related:
+      - to: src/markdown-value/markdown-value.part.ts
+        type: tests
+      - to: CMP-1127-1
+        type: see_also
   - path: integration/lib/mdmark-comments.browser.test.ts
     description: ビルドした配布物を Chromium で読み込み、`<mdmark-comments>` のコメントの保存・編集・削除のイベントとマーカー・誤りの通知ブロックを確認する結合テストで、コメントのカスタム要素を変えた際に参照する。
     tags: [topic:結合テスト, topic:コメント, topic:カスタム要素, tool:vitest]
