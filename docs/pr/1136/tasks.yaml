@@ -35,8 +35,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-26T17:08:46.157682+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
     note: ファイルツリーにする言語の決め方を決定する
+    updated_by: planner
+    updated_at: '2026-12-26T17:13:14.720905+00:00'
   - process: モック作成
     status: skipped
     reason: 列の末尾の要素の位置と件数の表示は要件で決定し、要素の外観は利用側が決める。コードブロックと印刷の表は既にある外観になるため、外観を決める余地が無い（判定フローチャート『モック要否』の Q3 NO）
@@ -47,7 +49,7 @@ tasks:
     note: データ設計『ビューのカスタム要素の指定』に件数の指定を追加し、『コードブロックの飾り』の `tree_warning` の説明を修正する
   - process: インターフェース定義設計
     status: todo
-    note: 印刷で列の末尾の要素を表示するかを決定する
+    note: '`columnFooters`・`columnCounts`、ファイルツリーにする言語、印刷の媒体での測定を記載する'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: MCP のツール・引数・使用する場面と、説明文の YAML（content/prompts/mcp/mdmark/）を変えない
