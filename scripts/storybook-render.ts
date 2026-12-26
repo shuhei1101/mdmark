@@ -2812,7 +2812,7 @@ const mapFlowStoryData = (args: PartArgs): string => {
     : MAP_DATA;
 };
 
-/** 列名の一部のコメントのマーカーを、並べ替えのボタンの文字に付ける。表の部品は列名を文字のみで描き、マーカーは描いた後にコメントの処理が付けるため */
+/** 列名の一部のコメントのマーカーを、並べ替えできる列名の文字に付ける。表の部品は列名を文字のみで描き、マーカーは描いた後にコメントの処理が付けるため */
 const markStoryColumns = ({
   html,
   columns,
@@ -2825,8 +2825,8 @@ const markStoryColumns = ({
     .reduce(
       (...[drawn, column]) =>
         drawn.replace(
-          `<span class="mdmark-label-text">${column.replace(/<[^>]*>/g, "")}</span>`,
-          `<span class="mdmark-label-text">${column}</span>`,
+          `<span class="mdmark-th-label is-sortable">${column.replace(/<[^>]*>/g, "")}</span>`,
+          `<span class="mdmark-th-label is-sortable">${column}</span>`,
         ),
       html,
     );
