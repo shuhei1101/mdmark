@@ -1,0 +1,104 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: アプリの開発者が、ボードの列の末尾に自分の要素を配置し、列の見出しに指定した件数を表示できる。項目を再指定しても、末尾の要素とその中のフォーカスが残る
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-20.yaml
+    impact: changed
+    detail: 罫線のフォルダ構成を自動でファイルツリーにする対象を、言語なしと文字のみの言語に限定する。コードの言語のコードブロックは、記載した言語のまま描かれる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-100.yaml
+    impact: changed
+    detail: ファイルツリーの見本を中に持つ markdown のコードブロックも、描いた結果と元の Markdown を切り替えて見比べられる。中のツリーのみがファイルツリーになる
+    depends_on:
+      - docs/scenario/SC-472-20.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: changed
+    detail: 印刷の表示に切り替えた後に PDF を作る場合も、表が右端まで表示される
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-97.yaml
+    impact: following
+    detail: Claude Code の返答でも、ファイルツリーにする対象が文書と同じになる
+    depends_on:
+      - docs/scenario/SC-472-20.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-17.yaml
+    impact: run_only
+    detail: コードブロックの飾りは変わらない。ファイルツリーにしない言語が増えるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-20.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-52.yaml
+    impact: run_only
+    detail: 点検の流れは変わらない。ファイルツリーの記載の警告を出す対象が減るため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-20.yaml
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: run_only
+    detail: アプリの画面の表の操作は変わらない。印刷の幅の測定が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-58.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-29.yaml
+    impact: run_only
+    detail: 文書のビューの表示は変わらない。ボードを描く処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-797-2.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-81.yaml
+    impact: run_only
+    detail: JavaScript から描くビューの表示は変わらない。ボードを描く処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-797-2.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: アプリの画面で項目を確認する流れは変わらない。ボードを描く処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-797-2.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-472-90.yaml
+    impact: run_only
+    detail: ビューで探してコメントを付ける流れは変わらない。ボードを描く処理が変わるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-797-2.yaml
+docs:
+  - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
+    new: false
+    change: '`columnFooters`・`columnCounts` の指定方法と、`position: sticky` で列の末尾の要素を下端に留める手順、代入後のフォーカスを記載する'
+    status: todo
+  - page: docs/guide/記載する/本文を部品で組む.mark.md
+    new: false
+    change: '自動でファイルツリーにする言語の記載を動作に合わせ、見本の 4 か所から `tree_warning: false` を削除する'
+    status: todo
+  - page: docs/guide/書き方/記法.mark.md
+    new: false
+    change: '自動でファイルツリーにする言語と `tree_warning` の説明を動作に合わせ、見本の 1 か所から `tree_warning: false` を削除する'
+    status: todo
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: 用語「ファイルツリー」の説明の、対象の言語を動作に合わせる
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
+    status: todo
+scope_out:
+  - item: ページを切り替えた後に、列の先頭へスクロールする動作
+    reason: ページ分けは利用側の機能で、mindstella が実装する
+    plan: none
+  - item: '`mountView` と文書のビューのマーカーへの、列の末尾の要素と件数の指定の追加'
+    reason: 要望は `<mdmark-view>` のみを対象にしている。文書のマーカーは DOM の要素を受け取れない
+    plan: none
+  - item: mdmark-style で `markdown` のコードブロックを Markdown として描く機能
+    reason: 要望に含まれない。Claude Code の画面では、`markdown` のコードブロックを記載した言語のまま描く
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: タグを打つ際に release の作業で記載する
+    plan: none

@@ -1,0 +1,31 @@
+develop の配布物の公開の確認:
+  説明: 'マージの後に workflow `develop-dist` が dist-tag `develop` で npm へ公開したプレリリースを jsDelivr から取得し、`<mdmark-view>` の `columnFooters` と `columnCounts` を含むことを確認する。mindstella の作業 PR（shuhei1101/mindstella#1076）が、この公開を待っている。読み取りのみで、公開は workflow が自動で行う'
+  タグ: [確認, npm]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: registry か CDN への反映の遅れの場合は 1 回再実行し、2 回連続で失敗したら依頼元へ返却する
+  確認方法: '`npm view @shuhei_nishikawa/mdmark dist-tags.develop` がマージの commit 以降の develop のバージョンを返却し、`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{そのバージョン}/dist/` の `index.js` か、それが読み込む配布物が `columnFooters` と `columnCounts` を含む'
+  確認の範囲: 目的の全て
+  状態: skipped
+MCP の常駐サーバーの再起動:
+  説明: 'systemd --user の unit `mdmark-mcp` を再起動し、MCP の `check` と `export_html` へ、ファイルツリーにする言語の変更を有効にする。常駐サーバーはこの端末で `npx -y github:shuhei1101/mdmark#develop serve` を実行しており（`systemctl --user cat mdmark-mcp` で確認）、起動した時点の develop の配布物を使用し続ける。マージの後に develop の配布物の再作成が完了してから実施する'
+  タグ: [再起動, MCP]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  起動し直す対象: mdmark-mcp
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: '`systemctl --user is-active mdmark-mcp` が `active` で、`http://127.0.0.1:8782/mcp` の `check` が、階層を読み込めない罫線の行を中に持つ言語 `markdown` のコードブロックを、外側のブロックのファイルツリーのずれとして返却しない'
+  確認の範囲: 目的の全て
+  状態: skipped

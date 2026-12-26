@@ -1,0 +1,82 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存のリポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 対象の設計書が既にあり、棚卸しは不要
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めを依頼する Issue ではない
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: '未検証の技術機構に依存しない。position: sticky の成立と、印刷の規則を打ち消した場合の測定値は、計画の判断で計測済み'
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: ユースケースの連鎖は変わらず、変わる動作は単一ユースケースに記載する
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: デザイン方針（docs/design-policy.md）があり、外観の方向を変えない（判定フローチャート『モック要否』の Q4 YES）
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の追加・削除と、画面遷移の変更が無い（判定フローチャート『モック要否』の Q2 NO）
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: 単一ユースケース設計
+    status: todo
+    note: ファイルツリーにする言語の決め方を決定する
+  - process: モック作成
+    status: skipped
+    reason: 列の末尾の要素の位置と件数の表示は要件で決定し、要素の外観は利用側が決める。コードブロックと印刷の表は既にある外観になるため、外観を決める余地が無い（判定フローチャート『モック要否』の Q3 NO）
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: データ設計
+    status: todo
+    note: データ設計『ビューのカスタム要素の指定』に件数の指定を追加し、『コードブロックの飾り』の `tree_warning` の説明を修正する
+  - process: インターフェース定義設計
+    status: todo
+    note: 印刷で列の末尾の要素を表示するかを決定する
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: MCP のツール・引数・使用する場面と、説明文の YAML（content/prompts/mcp/mdmark/）を変えない
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM を呼ばない
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM を呼ばない
+    updated_by: planner
+    updated_at: '2026-12-26T17:08:46.157682+00:00'
+  - process: 部品設計
+    status: todo
+  - process: 画面設計
+    status: todo
+    note: 画面設計『文書』『ClaudeCodeの返答と発言』のファイルツリーの表示条件が変わる（判定フローチャート『画面設計要否』の Q2 YES）
+  - process: モジュール構成設計
+    status: todo
+    note: 測定中の表から印刷の規則を除外する方法を決定する。ER 図『コードブロックの飾りのマーカーの設定』の `tree_warning` の説明も修正する
+  - process: ドキュメント修正
+    status: todo
+    note: '`docs/guide/API.mark.md` は、インターフェース定義の変更後に再生成する'
+  - process: 単体テスト作成
+    status: todo
+  - process: 実装
+    status: todo
+  - process: 結合テスト作成
+    status: todo
