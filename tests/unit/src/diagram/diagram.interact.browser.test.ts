@@ -648,7 +648,7 @@ test("test_renumber_ids", async () => {
   scope.innerHTML = [
     '<svg><defs><marker id="map-1-head-0"></marker><marker id="map-1-head-0-from-circle"></marker></defs>',
     '<path marker-start="url(#map-1-head-0-from-circle)" marker-end="url(#map-1-head-0)"></path></svg>',
-    '<span aria-describedby="map-1-tip-0"></span>',
+    '<span aria-describedby="map-1-tip-0" aria-details="map-1-term-tip-1"></span>',
   ].join("");
   // 実行
   renumberIds({ scope, from: "map-1", to: "map-1-modal" });
@@ -663,6 +663,9 @@ test("test_renumber_ids", async () => {
   expect(path?.getAttribute("marker-end")).toBe("url(#map-1-modal-head-0)");
   expect(scope.querySelector("span")?.getAttribute("aria-describedby")).toBe(
     "map-1-modal-tip-0",
+  );
+  expect(scope.querySelector("span")?.getAttribute("aria-details")).toBe(
+    "map-1-modal-term-tip-1",
   );
 });
 

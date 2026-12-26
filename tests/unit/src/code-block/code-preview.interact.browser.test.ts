@@ -235,7 +235,7 @@ test("test_prefix_preview_ids", async () => {
   // 準備
   const { prefixPreviewIds } = await loadPreviews();
   const el = createRootFromHtml(
-    '<h2 id="x">x</h2><a class="inner" href="#x">x</a><button aria-controls="x y">b</button><a class="outer" href="#outer">o</a>',
+    '<h2 id="x">x</h2><a class="inner" href="#x">x</a><button aria-controls="x y" aria-details="x">b</button><a class="outer" href="#outer">o</a>',
   );
   // 実行
   prefixPreviewIds({ el, n: 2 });
@@ -246,6 +246,9 @@ test("test_prefix_preview_ids", async () => {
   );
   expect(el.querySelector("button")?.getAttribute("aria-controls")).toBe(
     "mdmark-preview-2-x y",
+  );
+  expect(el.querySelector("button")?.getAttribute("aria-details")).toBe(
+    "mdmark-preview-2-x",
   );
   expect(el.querySelector("a.outer")?.getAttribute("href")).toBe("#outer");
 });

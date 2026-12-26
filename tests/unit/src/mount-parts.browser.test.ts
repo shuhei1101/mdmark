@@ -231,7 +231,9 @@ const drawnBody = ({
     value: recorder.attachComments[0],
     path: ["drawBody"],
   });
-  return typeof draw === "function" ? String(draw(body)) : "";
+  return typeof draw === "function"
+    ? unchecked<(value: string) => string>(draw)(body)
+    : "";
 };
 
 // モジュールの attachComments を呼んで destroy を返却する（正常系）

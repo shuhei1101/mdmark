@@ -753,11 +753,14 @@ test("test_attach_now_when_markdown_body", async () => {
   marksIn(element)[0]?.click();
   const bubble = document.querySelector(".mdmark-comment-bubble");
   const shown = bubble?.querySelector(".mdmark-comment-body");
-  expect(shown?.querySelector("strong")?.textContent).toBe("a");
-  expect(shown?.querySelector("a")).toBeNull();
+  expect(shown?.innerHTML).toContain("<strong>a</strong>");
+  expect(shown?.innerHTML).not.toContain("<a");
   expect(shown?.textContent).toBe("a b");
-  bubble?.querySelector<HTMLElement>('[data-action="edit"]')?.click();
+  const press = (selector: string): void => {
+    bubble?.querySelector<HTMLElement>(selector)?.click();
+  };
+  press('[data-action="edit"]');
   expect(bubble?.querySelector("textarea")?.value).toBe(body);
-  bubble?.querySelector<HTMLElement>('button[type="submit"]')?.click();
+  press('button[type="submit"]');
   expect(edited).toHaveBeenCalledWith(body);
 });
