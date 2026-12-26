@@ -28266,11 +28266,31 @@ test("test_normal_when_map_c4_dynamic_played", async () => {
   });
   expect(mapDimmed(store)).toBe(false);
   expect(mapDimmed(mapNode({ figure: play, id: "api" }))).toBe(false);
+  // 検証: まとめた線の中ほどに、関係のラベルが出る
+  const playing = () =>
+    play.querySelector<HTMLElement>(".map-c4-playing-label");
+  const merged = defined(playing());
+  expect(isShown(merged)).toBe(true);
+  expect(merged.textContent).toBe("4: 注文を保存する [SQL]");
+  const path = find({
+    type: SVGPathElement,
+    el: play,
+    selector: 'path.mdmark-diagram-wire[data-wire="api->store"]',
+  });
+  const middle = path
+    .getPointAtLength(path.getTotalLength() / 2)
+    .matrixTransform(path.getScreenCTM() ?? undefined);
+  const [labelX, labelY] = mapCenter(merged);
+  // 描く線の端は、矢じりの分だけ短い
+  expect(Math.hypot(middle.x - labelX, middle.y - labelY)).toBeLessThanOrEqual(
+    4,
+  );
   // 実行・検証: 5 本目（BiRel）は ↔ で、データの印が両方へ流れ、ラベルが線の上に出る
   pressSegment({ figure: play, step: 5 });
   expect(band().querySelector(".map-band-title")?.textContent).toBe(
     "5: 注文の画面 ↔ 顧客：結果を確かめる",
   );
+  expect(playing()).toBeNull();
   expect(packets("r5").some(backward)).toBe(true);
   expect(packets("r5").some((packet) => !backward(packet))).toBe(true);
   const label = find({
