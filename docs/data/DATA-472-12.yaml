@@ -25,7 +25,7 @@ fields:
   - key: meaning
     title: 意味
     type: string
-    description: 意味。ツールチップの「用語」に出す
+    description: 意味。ツールチップの「用語」に、強調・箇条書き・インラインコード・リンク・段落・引用・コードブロックを Markdown として表示する。ほかの記法は記載した文字のまま出す
     required: true
     example: 話し合いの記録を配置するフォルダ
   - key: avoid
