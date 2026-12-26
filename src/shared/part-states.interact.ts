@@ -7,7 +7,7 @@ export type PartStates = Map<string, { open: boolean; marker: string }>;
 export const PART_SELECTORS = {
   "row-detail": "table:has(tr.mdmark-row-detail)",
   details: 'details[class="mdmark-collapsible"], details.mdmark-table-details',
-  callout: "details.markdown-alert",
+  callout: "details.mdmark-alert-details",
   frontmatter: "details.mdmark-frontmatter",
   tree: "div.mdmark-tree",
   code: "pre:has([data-fold-lines])",

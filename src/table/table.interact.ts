@@ -1280,12 +1280,14 @@ const measureMenuButton = (
   }
   const headTop = headTopOf({ scroller, table });
   const headHeight = table.tHead?.offsetHeight ?? 0;
+  // 位置を決める基準の要素（折りたたむ表では折り畳みの中身、それ以外は囲む要素）
+  const frameWidth = (button.offsetParent ?? wrapper).clientWidth;
   if (wrapper.hasAttribute(MENU_SPACE_ATTRIBUTE)) {
     const right = scroller.offsetLeft + scroller.offsetWidth + TABLE_MENU_SPACE;
     return {
       // 表の上の枠線から見出し行の下端までに合わせ、枠線と見出し行の下線をボタンへ続ける
       top: headTop,
-      end: Math.max(0, wrapper.clientWidth - right),
+      end: Math.max(0, frameWidth - right),
       height: table.clientTop + headHeight,
     };
   }
@@ -1293,7 +1295,7 @@ const measureMenuButton = (
     scroller.offsetLeft + Math.min(table.offsetWidth, scroller.clientWidth);
   return {
     top: Math.max(0, headTop + (headHeight - button.offsetHeight) / 2),
-    end: Math.max(0, wrapper.clientWidth - right),
+    end: Math.max(0, frameWidth - right),
     height: undefined,
   };
 };
@@ -3449,7 +3451,7 @@ const keyedHeads = (wrapper: HTMLElement): HTMLTableCellElement[] => [
 /** 見出しのセルの列のキー（`data-column-key` が無ければ、前後の空白を除いた見出しの列名） */
 const keyOf = (head: HTMLTableCellElement | undefined): string =>
   head?.dataset["columnKey"] ??
-  head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent.trim() ??
+  head?.querySelector(".mdmark-th-label")?.textContent.trim() ??
   "";
 
 /** 最下段の見出しの、今の並びの位置にある列のキー（位置に見出しが無ければ空） */

@@ -2,6 +2,8 @@ import type { StateCore, Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
 import type { MarkOptions } from "../render/mark-options.ts";
 import { pairRanges } from "../shared/blocks.syntax.ts";
+import { renderCollapsible } from "../shared/collapsible.part.ts";
+import { SLOT_MARKER } from "../shared/own.logic.ts";
 import {
   unclosedWarning,
   warningBlock,
@@ -41,6 +43,12 @@ export const buildDetailsRanges = (state: StateCore): void => {
   const tokens = state.tokens;
   const pairs = pairRanges({ tokens, name: "details" });
   const closes = new Set([...pairs.values()]);
+  // 閉じのタグは、タイトルと開閉によらず同じ
+  const [, tail = ""] = renderCollapsible({
+    title: "",
+    open: false,
+    body: SLOT_MARKER,
+  }).split(SLOT_MARKER);
   const out: Token[] = [];
   for (const [index, token] of tokens.entries()) {
     const mark = markOf(token);
@@ -53,7 +61,7 @@ export const buildDetailsRanges = (state: StateCore): void => {
         out.push(
           tabBoundaryBlock({
             state,
-            html: "</details>",
+            html: tail,
             boundary: "end",
             source: token,
           }),
@@ -66,11 +74,15 @@ export const buildDetailsRanges = (state: StateCore): void => {
       continue;
     }
     const { title, open } = readDetailsOptions(mark.options);
-    const summary = titleParser.renderInline(title);
+    const [head = ""] = renderCollapsible({
+      title: titleParser.renderInline(title),
+      open,
+      body: SLOT_MARKER,
+    }).split(SLOT_MARKER);
     out.push(
       tabBoundaryBlock({
         state,
-        html: `<details class="mdmark-collapsible"${open ? " open" : ""}><summary>${summary}</summary>`,
+        html: head,
         boundary: "start",
         source: token,
       }),

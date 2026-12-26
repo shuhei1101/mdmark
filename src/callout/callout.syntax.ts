@@ -5,6 +5,7 @@ import {
   featureOn,
   findNestedClose,
   ownBlock,
+  textOf,
 } from "../shared/tokens.syntax.ts";
 import {
   CALLOUT_KINDS,
@@ -43,7 +44,13 @@ export const readCallout = ({
   tokens: Token[];
   openIndex: number;
 }):
-  | { kind: CalloutKind; collapsed: boolean; open: boolean; title?: string }
+  | {
+      kind: CalloutKind;
+      collapsed: boolean;
+      open: boolean;
+      title?: string;
+      titleText?: string;
+    }
   | undefined => {
   const [first, ...others] = firstLineOf({ tokens, openIndex });
   const match =
@@ -54,10 +61,25 @@ export const readCallout = ({
   // 種類の後ろの文字と、1 行目の残りの行内のトークンをタイトルにする
   const rest = new state.Token("text", "", 0);
   rest.content = first.content.slice(match[0].length);
+  const line = new state.Token("inline", "", 0);
+  line.children = [rest, ...others];
+  // 開閉の名前には、画像を代わりの文字にして含める
+  const spoken = new state.Token("inline", "", 0);
+  spoken.children = line.children.map((child) => {
+    if (child.type !== "image") {
+      return child;
+    }
+    const alt = new state.Token("text", "", 0);
+    alt.content = child.content;
+    return alt;
+  });
   const title = state.md.renderer
-    .renderInline([rest, ...others], state.md.options, state.env)
+    .renderInline(line.children, state.md.options, state.env)
     .trim();
-  return { ...calloutKindOf(match), ...(title ? { title } : {}) };
+  return {
+    ...calloutKindOf(match),
+    ...(title ? { title, titleText: textOf(spoken).trim() } : {}),
+  };
 };
 
 /** `[!種類]` の種類（知らない種類は `note`）と、末尾の `-`・`+` の開閉 */

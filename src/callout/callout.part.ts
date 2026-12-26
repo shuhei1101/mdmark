@@ -1,3 +1,5 @@
+import { renderCollapsible } from "../shared/collapsible.part.ts";
+
 /** 注意書きの種類 */
 export type CalloutKind = "note" | "tip" | "important" | "warning" | "caution";
 
@@ -26,6 +28,7 @@ export const renderCallout = ({
   open = false,
   body,
   title: titleOption,
+  titleText,
 }: {
   /** 種類 */
   kind: CalloutKind;
@@ -35,6 +38,8 @@ export const renderCallout = ({
   open?: boolean | undefined;
   /** タイトルの行内の HTML（エスケープ済み）。指定すると種類の名前はスクリーンリーダーだけにする */
   title?: string | undefined;
+  /** 折り畳みの開閉の名前に使用する、タイトルの文字（脚注と注記の参照を含まない）。省くと、`title` からタグを除いた文字 */
+  titleText?: string | undefined;
   /** 本文の HTML（`SLOT_MARKER` を指定できる） */
   body: string;
 }): string => {
@@ -42,11 +47,21 @@ export const renderCallout = ({
     titleOption === undefined
       ? CALLOUT_TITLES[kind]
       : `<span class="mdmark-visually-hidden">${CALLOUT_TITLES[kind]}: </span>${titleOption}`;
-  // アイコンと並べても文の中で折り返すよう、文字を 1 つの要素にまとめる
-  const title = `<span class="mdmark-label-text">${label}</span>`;
   const classes = `markdown-alert markdown-alert-${kind}`;
   if (collapsed) {
-    return `<details class="${classes}"${open ? " open" : ""}><summary class="markdown-alert-title">${title}</summary>${body}</details>`;
+    return renderCollapsible({
+      title: label,
+      label:
+        titleOption === undefined || titleText === undefined
+          ? undefined
+          : `${CALLOUT_TITLES[kind]}: ${titleText}`,
+      open,
+      body,
+      detailsClass: "mdmark-alert-details",
+      boxClass: classes,
+      titleClass: "markdown-alert-title",
+    });
   }
-  return `<div class="${classes}"><p class="markdown-alert-title">${title}</p>${body}</div>`;
+  // アイコンと並べても文の中で折り返すよう、文字を 1 つの要素にまとめる
+  return `<div class="${classes}"><p class="markdown-alert-title"><span class="mdmark-label-text">${label}</span></p>${body}</div>`;
 };
