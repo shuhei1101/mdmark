@@ -17165,7 +17165,7 @@ flows:
       - name: 行へのリンクの表を持つ Markdown
         description: '`rowlink` を持つ 3 行の表を持つ文書'
       - name: Mock
-        description: '`navigator.clipboard.writeText` を、成功するものと拒否するものに差し替える。`hover: none` の端末は、タッチの端末の設定のコンテキストで再現する'
+        description: '`navigator.clipboard.writeText` を、成功するものと拒否するものに差し替える'
     flow: |-
       <!-- map -->
 
@@ -17186,7 +17186,6 @@ flows:
       - 描いた直後、`data-target` の無いどの行も、行へのリンクのマーカーの `opacity` が 0。指した行・リンクにフォーカスした行・`data-target` の行のみ 1
       - 押した後、2 行目のみに `リンクをコピーしました`（拒否した場合は `リンクをコピーできませんでした`）の枠が出て、ポインターを離しても、通知が出ている間はマーカーの `opacity` が 1
       - 2 秒後に、通知の要素の幅と高さが 0 に戻る
-      - '`hover: none` の端末では、通知が無い間も、全ての行のマーカーの `opacity` が 0.6'
     refs:
       - to: SC-472-73
         item: scenarios[正常シナリオ（行へのリンクを必要な場合のみ表示する）]
@@ -17229,6 +17228,36 @@ flows:
         item: scenarios[正常シナリオ（表の機能を印刷に出す）]
         type: references
         when: フロー「正常系（見出しと列名を印刷する）」を変える際に、シナリオ『文書を印刷する』の「正常シナリオ（表の機能を印刷に出す）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（タッチの端末で行へのリンクを表示する）
+    summary: ポインターを乗せられないタッチの端末では、通知が無い間も、行へのリンクのマーカーを全ての行に薄く出す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。タッチの端末（`hasTouch`、`(hover: none)`）で描く'
+      - name: 行へのリンクの表を持つ Markdown
+        description: 正常系（行へのリンクとコピーの通知の表示）と同じ文書
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        M->>P: 全ての行に、行へのリンクのマーカーを薄く出す
+      ```
+
+      <!-- /map -->
+    expected:
+      - どの行の通知の要素も、幅と高さが 0
+      - 全ての行の行へのリンクのマーカーの `opacity` の計算値が 0.6
+    test: test_normal_when_row_link_shown_by_touch
+    refs:
+      - to: SC-472-73
+        item: scenarios[正常シナリオ（行へのリンクを必要な場合のみ表示する）]
+        type: references
+        when: フロー「正常系（タッチの端末で行へのリンクを表示する）」を変える際に、シナリオ『表を操作する』の「正常シナリオ（行へのリンクを必要な場合のみ表示する）」の手順と期待値に一致するかを確認する。
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
