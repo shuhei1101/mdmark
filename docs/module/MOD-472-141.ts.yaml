@@ -858,6 +858,8 @@ tags:
     main: true
   - name: topic:図
   - name: action:配置
+  - name: topic:ラベル
+  - name: topic:線
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

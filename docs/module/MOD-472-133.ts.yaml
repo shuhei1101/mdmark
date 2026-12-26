@@ -67,7 +67,7 @@ data_models:
         description: 線のラベルを重ねない矩形のうち、図の種類が先に配置したもの（状態遷移図の、同じ状態への遷移のラベル）
       - name: drawnLabels
         type: ReadonlySet<string> | undefined
-        description: 図の種類の部品がラベルを描いた線の ID（ER 図）。指定した場合、`renderMapFlow` はどのラベルも描かず、ラベルを持つ線のうちこの中に無い線のみ、ツールチップにラベルを出す
+        description: 図の種類の部品がラベルを描いた線の ID（ER 図）。指定した場合、`renderMapFlow` はどのラベルも描かず、ラベルを持つ線のうちこの中に無い線のみ、ツールチップにラベルを出す。この中にある線は、説明か注記を持てば、`renderMapFlow` がラベルを描かない線として押せる帯をツールチップの持ち主にする（ラベルが `aria-hidden` の SVG の文字で、持ち主になれないため）
   - name: MapSequenceArgs
     title: mapのシーケンス図の引数
     container: src/map/map.part.ts
@@ -720,6 +720,12 @@ functions:
         condition: (a) `direction LR` で日本語 10〜20 文字のラベルの関連を持つ `erDiagram`、(b) 16px の間隔で並ぶ 2 つのテーブルの間に日本語 20 文字のラベルの関連を持つ配置
         mock: なし
         expected: (a) は関連の数だけ `map-er-label` があり、どの矩形とも重ならない。(b) は `map-er-label` が無く、押せる帯のツールチップの見出しがラベル
+      - name: test_render_map_er_diagram_when_labeled_relation_has_note
+        case: 正常
+        summary: ラベルを描いた関連の説明と注記を、押せる帯のツールチップに出す
+        condition: 'ラベルの置き場所がある関連が、(a) 説明、(b) 注記のみ、(c) 説明と注記を持つ。(a) は `hints: false` でも描く'
+        mock: なし
+        expected: 'どれも `map-er-label` があり、押せる帯が `data-tip-owner` を持つ。ツールチップに (a) は説明、(b) は注記、(c) は両方が出る。`hints: false` ではツールチップが無い'
     callees:
       - '#functions[placeErMarks]'
   - name: rewireMapEr
@@ -819,7 +825,7 @@ functions:
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: 部品設計『mapの状態遷移図』。`shapes` を指定した `renderMapFlow` に、`renderMapStateLoops` の同じ状態への遷移を重ねる。同じ状態への遷移のラベルの矩形を、`renderMapFlow` の `reserved` に指定する
+    summary: 部品設計『mapの状態遷移図』。`shapes` を指定した `renderMapFlow` に、`renderMapStateLoops` の同じ状態への遷移を重ねる。同じ状態への遷移のラベルの矩形を、`renderMapFlow` の `reserved` に指定する。`notes`・`annotations`・`hints` を `renderMapStateLoops` にも指定する
     scope: public
     args:
       - name: args
@@ -839,22 +845,22 @@ functions:
       - name: test_render_map_state_diagram_when_loop_label
         case: 正常
         summary: 同じ状態への遷移のラベルを先に配置し、ほかのラベルを重ねない
-        condition: (a) 同じ状態への遷移のラベルのすぐ上を通る線がラベルを持つ、(b) 入れ子の状態の 2 行のタイトルのすぐ下の状態が、同じ状態への遷移のラベルを持つ、(c) 左右のどちらにも置き場所が無い
+        condition: '(a) 同じ状態への遷移のラベルのすぐ上を通る線がラベルを持つ、(b) 入れ子の状態の 2 行のタイトルのすぐ下の状態が、同じ状態への遷移のラベルを持つ、(c) 左右のどちらにも置き場所が無い。(c) は、遷移が説明と注記を持たない・説明と注記を持つ・説明と注記を持ち `hints: false` の 3 通り'
         mock: なし
-        expected: (a) は 2 つのラベルが重ならない。(b) はラベルがタイトルの行と重ならない。(c) は `map-state-loop-label` が無く、押せる帯が `aria-describedby` でラベルのツールチップを指す
+        expected: (a) は 2 つのラベルが重ならない。(b) はラベルがタイトルの行と重ならない。(c) は `map-state-loop-label` が無く、押せる帯が `aria-describedby` でラベルのツールチップを指す。説明と注記を持つ場合は本文が説明で注記の区分があり、ほかの 2 通りは見出しのみ
   - name: renderMapStateLoops
     title: 同じ状態への遷移の層のHTML
     kind: 関数
     container: src/map/map.part.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: 同じ状態への遷移ごとの `renderMapState` を並べた `svg.map-state-loops` と、置き場所が無いラベルのツールチップ。ラベルは、線の上の区間のすぐ上の位置から、ノード・2 行以上のタイトルの行・先に配置した同じ状態への遷移のラベルに重ならない最も近い位置へ、上の区間に沿って左右にずらす。上の区間と左右に重なる範囲に置き場所が無ければ、ラベルを描かない
+    summary: 同じ状態への遷移ごとの `renderMapState` を並べた `svg.map-state-loops` と、置き場所が無いラベルのツールチップ。ラベルは、線の上の区間のすぐ上の位置から、ノード・2 行以上のタイトルの行・先に配置した同じ状態への遷移のラベルに重ならない最も近い位置へ、上の区間に沿って左右にずらす。上の区間と左右に重なる範囲に置き場所が無ければ、ラベルを描かず、`renderMapFlow` の置き場所が無いラベルと同じ規則のツールチップ（見出しがラベル、本文が説明、その後ろに注記。`hints` が `false` なら見出しのみ）を作る
     scope: public
     args:
       - name: args
-        type: '{ layout: MapLayout; loops: MapStateLoop[]; active: ReadonlySet<string>; dim: ReadonlySet<string>; id: string }'
+        type: '{ layout: MapLayout; loops: MapStateLoop[]; active: ReadonlySet<string>; dim: ReadonlySet<string>; id: string; notes?: MapFlowArgs["notes"]; annotations?: MapFlowArgs["annotations"]; hints?: boolean }'
         required: true
-        description: 配置の結果・同じ状態への遷移・再生で今の遷移・薄くする遷移・ツールチップの id の頭
+        description: 配置の結果・同じ状態への遷移・再生で今の遷移・薄くする遷移・ツールチップの id の頭・線の ID（`t{番号}`）ごとの説明と注記・ヒントを出すか（省くと `true`）
     returns:
       type: 'MapPart & { labels: Rect[] }'
       description: SVG の HTML と、ツールチップの HTML と、配置したラベルの矩形
@@ -1671,6 +1677,7 @@ tags:
   - name: topic:マインドマップ
   - name: topic:ボタン
   - name: topic:線
+  - name: topic:ラベル
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

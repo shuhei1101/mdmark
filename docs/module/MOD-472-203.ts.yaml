@@ -70,7 +70,7 @@ data_models:
         description: 1 つの改行を `<br />` として描くか。省くと `false`。真偽値でない値は `TypeError`
       - name: headingIds
         type: boolean | undefined
-        description: 見出しの `id` とアンカーを出力し、URL の `#ID` を追うか。省くと `true`。`false` なら本文の目次と右側の目次も出さない。真偽値でない値は `TypeError`
+        description: 見出しの `id` とアンカーを出力し、URL の `#ID` を追うか。省くと `true`。`false` なら本文の目次も出力せず、右側の目次は `id` を持つ見出しが無いため付かない。`rendered` を描く場合は HTML を書き換えず、URL の `#ID` を追わない扱いのみを適用する。真偽値でない値は `TypeError`
   - name: MountHandle
     title: 描いた要素の操作
     container: src/mount.ts
@@ -184,7 +184,7 @@ functions:
          - 世代を 1 進め、前の操作を削除する関数・右側の目次を削除する関数・先頭へ戻るボタンを削除する関数があれば呼ぶ
          - 本文の HTML と機能のオン・オフを得て（文書を描く。`opts` の `index`・`docId`・`references`・`aliases`・`breaks`・`headingIds` を指定する。この手順で文書を描く全ての呼び出しで、`breaks`・`headingIds` に同じ値を指定する）、戻りの `page` を既定を適用した設定に重ねてこの描画の設定にする（ページの設定を重ねる）。本文の HTML を `template` に入れ、動画と音声の読み込みを遅らせてから（動画と音声の読み込みを遅らせる。`rendered` を指定した場合と、下の色分けした本文の中身を配置する場合も同じ）、`el` の中をその中身に置き換え、`el` に `ROOT_CLASS` を付け、`COLOR_THEME_ATTRIBUTE` にこの描画の設定の `colorTheme` を付ける。`COLOR_SCHEME_CLASSES` の 2 つの class を削除してから、この描画の設定の `colorScheme` が `light`・`dark` ならその class を付ける
          - 機能のオン・オフを記録する
-         - 機能の `side-toc` がオンで `headingIds` が `false` でなければ右側の目次を付け（右側の目次を付ける。この描画の設定の `sideToc.mode`・機能の `sections`・手順 3 の状態を指定する。前の描画と `sideToc.mode` が違うときは、指定する前に手順 3 の状態を `{ open: false, pinned: false }` に戻す）、削除する関数を記録する。以降の記法の操作・外部ライブラリ・色分け・部品・差分に描いた要素として指定するのは、戻りの `content`（本文の列。右側の目次を付けないときは `el`）
+         - 機能の `side-toc` がオンなら右側の目次を付け（右側の目次を付ける。この描画の設定の `sideToc.mode`・機能の `sections`・手順 3 の状態を指定する。前の描画と `sideToc.mode` が違うときは、指定する前に手順 3 の状態を `{ open: false, pinned: false }` に戻す）、削除する関数を記録する。以降の記法の操作・外部ライブラリ・色分け・部品・差分に描いた要素として指定するのは、戻りの `content`（本文の列。右側の目次を付けないときは `el`）
          - 比較元があって本文と違うときは、本文の HTML を `el` に配置する前に、本文と比較元の Markdown を、機能 `frontmatter` だけをオンにした同じ引数で描いた `template` の中身を、元の機能 `frontmatter` のオン・オフ（`frontmatter`）と一緒に `colorDiffBlocks` に経由し、本文の中身を `el` に配置する（下の `blocks` の色分けと同じ）。`colorDiffBlocks` に経由する前に、2 つの `template` の中身の操作できる部品へ `tagParams` で定義の番号を付け（比較元の番号を先にし、本文の `offset` は比較元の `paramDefinitions` の数）、記法の操作を付ける際の操作できる部品の定義を、比較元の定義の後に本文の定義をつないだ並びにする（差し込んだ削除したブロックの中の部品も、自分の定義を参照する）
          - 機能の `comments` がオンで `commentStore` と `docId` を指定し、右側の目次が本文の列に包んでいない（戻りの `content` が `el`）ときは、`el` の子を `div.mdmark-content` に包み、以降の描いた要素をその本文の列にする。削除する関数は、包む前の子の並びへ戻す（余白の列を本文の列の右に配置するため。インターフェース定義『文書を描く』の制約「余白のマーカー」）
          - 記法の操作を付け（記法の操作を付ける。ツールチップを出す場所は、既定を適用した設定の `tooltips.placement` と `tooltips.diagramPlacement` を、表のピン止めの動きは `table.pin` を、描いた直後に既定の列を留めるかは `table.pinDefault` を、長文の列の最小の幅は `table.longColumnMin` を、1 列の幅の上限を決める割合は `table.columnMaxRatio` を指定する。`onColumnsChange`・`mediaAutoplay` を指定したときはそれも指定する。手順 3 のセクションの開閉の記録と部品の開閉の記録（`documentKey` で記録を作ったときは、組の無いタブの選択の記録と表の並べ替えと絞り込みの記録も）・図の高さの記録（`diagramHeights`）・動画の幅の記録（`mediaWidths`）を指定し、`revealHash` はこの描画が `update` から始まっていないときだけ `true` にする。`followHash` は `el` が描いた結果の入れ子の `mount` の描く先（公開しない `WeakSet` の `previewTargets` にある要素）か、`headingIds` が `false` なら `false`、それ以外は `true` にする）、削除する関数を記録する
@@ -689,6 +689,12 @@ functions:
         condition: '`test_mount_when_updated_reading_below` の文書で `update` と `destroy` を続けて呼ぶ'
         mock: '`window.scrollTo` の引数を記録する'
         expected: 次の画面の更新の後に、`html` の `style` の `overflow-anchor` が空で、減った高さの分の `scrollTo` が呼ばれない
+      - name: test_mount_when_rendered_with_heading_ids_off
+        case: 正常
+        summary: 描いた結果の HTML は書き換えず、URL の `#` を追わない扱いのみを適用する
+        condition: '`side-toc` がオンの設定で描いた、閉じた `## 詳細` の中に `### 手順` を持つ文書の `rendered` を、`headingIds: false` と、`location.hash` が `#手順` の状態で描き、続けて `hashchange` を発生させる'
+        mock: '`Element.prototype.scrollIntoView` を、呼び出しを記録する関数に差し替える'
+        expected: 見出しが `id` を持ち、右側の目次（`.mdmark-side-toc`）がある。`詳細` は閉じたままで、`scrollIntoView` が呼ばれない
   - name: checkBaseMarkdown
     title: 比較元を検める
     container: src/mount.ts

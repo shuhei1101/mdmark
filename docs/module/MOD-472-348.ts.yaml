@@ -201,6 +201,7 @@ tags:
   - name: action:描画
   - name: action:開閉
   - name: action:復元
+  - name: topic:セクション
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

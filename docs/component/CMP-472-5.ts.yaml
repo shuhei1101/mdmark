@@ -387,6 +387,7 @@ tags:
   - name: topic:図
   - name: topic:線
   - name: topic:折り返し
+  - name: topic:ラベル
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

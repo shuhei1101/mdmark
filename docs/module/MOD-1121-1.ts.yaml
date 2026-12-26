@@ -23,7 +23,7 @@ data_models:
         description: 描き直した要素ごとの、最初の描き直しの前の下端の位置（スクロールする場所の中身の先頭からの px）
       - name: lost
         type: number
-        description: 描き直しの処理の中で、スクロールの位置が変わった分の和（px）。中身が一時的に短くなり、ブラウザがスクロールの位置を詰めた分を戻すのに使用する
+        description: 描き直しの処理ごとの、`redraw` の前のスクロールの位置から後の位置を引いた値の和（px。詰められた分は正の値）。中身が一時的に短くなり、ブラウザがスクロールの位置を詰めた分を戻すのに使用する
       - name: frame
         type: number | undefined
         description: 補正を予約した `requestAnimationFrame` の ID。予約していなければ `undefined`
@@ -65,7 +65,7 @@ functions:
     process: |-
       1. `findScrollContainer(element)` でスクロールする場所を決め、`keeps` の記録を参照する。無ければ、`overflow-anchor` の値とスクロールの位置を記録し、`overflow-anchor` を `none` にする
       2. `element` が `bottoms` に無ければ、今の下端の位置から、それまでに動いた分を引いた値を記録する。動いた分は、記録した要素のうち、今の下端が `element` の今の下端と同じか上にある、最も下の要素の下端が動いた分（該当する要素が無ければ 0）。後から加わる要素も、最初の描き直しの前の位置を基準にするため
-      3. スクロールの位置を記録して `redraw` を呼ぶ。`redraw` の前後でスクロールの位置が変わった分を `lost` に加える（同じ処理の中では、読者のスクロールは起きない）
+      3. スクロールの位置を記録して `redraw` を呼ぶ。`redraw` の前の位置から後の位置を引いた値を `lost` に加える（同じ処理の中では、読者のスクロールは起きない）
       4. `timing` が `frame` なら、予約が無い場合のみ `requestAnimationFrame` で手順 5 を予約する。`sync` なら、予約が無い場合は手順 5 をその場で実行し、予約がある場合は、その予約した補正にまとめる
       5. `bottoms` から、ページから取り除かれた要素を除く。記録した下端が `top` 以下の要素のうち、最も下の要素の下端が動いた分（該当する要素が無ければ 0）と `lost` を、今のスクロールの位置に加える。スクロールは `scrollTo` の `behavior: "instant"` で適用する。`overflow-anchor` を記録した値へ戻し、`keeps` から取り除く
     description: |-
@@ -169,3 +169,5 @@ tags:
     main: true
   - name: topic:dom
   - name: action:描画
+  - name: topic:位置
+  - name: action:補正

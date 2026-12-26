@@ -62,6 +62,13 @@ constants:
     role: 定数
     summary: クエリ文字列のキーの頭（`map-{図の番号}`）
     value: '"map-"'
+  - name: drawnSpecs
+    title: 前の描画の指定の記録
+    container: src/map/state.ts
+    usecase: 図のグループの中へ入る・開閉する
+    role: 定数
+    summary: 状態の記録の `Map` から、図の番号ごとの最後に描いた `MapSpec` を参照する（export しない）。状態の記録の `Map` は `mount` か `<mdmark-map>` の要素ごとに 1 つのため、値があれば同じ `mount` か要素での再描画と分かる。sessionStorage には保存しない
+    value: new WeakMap<Map<string, Partial<MapState>>, Map<string, MapSpec>>()
 functions:
   - name: mapStatesOr
     title: 図の状態の記録を決める
@@ -270,7 +277,7 @@ functions:
     container: src/map/state.ts
     usecase: 図のグループの中へ入る・開閉する
     role: 処理
-    summary: 前の描画から変わった `focus` と閉じる指定を状態の記録に反映し、`focus` を適用する描画かを返却する。`readMapState` の前に呼ぶ
+    summary: 前の描画から変わった `focus` と閉じる指定を状態の記録に反映し、`focus` を適用する描画かを返却する。`readMapState` の前に呼ぶ。読者が図を操作していない場合も、同じ `mount` か要素での前の描画の指定と比べる
     scope: public
     args:
       - name: options
@@ -279,13 +286,14 @@ functions:
         description: 図の番号・今の指定・知っている ID・設定・状態の記録
     returns:
       type: '{ focusChanged: boolean }'
-      description: 状態を保っていない図か、`focus` が前の描画から別の値に変わった図では `true`
-    side_effects: 指定が変わった場合に、状態の記録と `history` の今の項目の URL を書き換える
+      description: 前の指定が無い図か、`focus` が前の描画から別の値に変わった図では `true`
+    side_effects: '`drawnSpecs` に今の指定を入れる。指定が変わった場合に、状態の記録と `history` の今の項目の URL を書き換える'
     process: |-
-      1. 状態の記録に図の番号の値が無いか、値が `spec` を持たなければ、何も書かずに終える（読者が状態を変えていないため、`readMapState` が今の指定で始める）
-      2. `spec.collapsed` を前の値と比べ、片方のみにある知っている ID の開閉を、今の指定に合わせる。両方にある ID と、どちらにも無い ID の開閉は変えない
-      3. `focus` が前の値と違い、知っている ID なら、`entered` をその ID にする。`urlState` が `true` なら、クエリ文字列の `map-{図の番号}` もその ID に書き換える。今の `focus` を省いた場合は、`entered` を変えない
-      4. 変わった指定があれば、今の `spec` と一緒に状態の記録の `set` で入れる
+      1. 前の指定を決め、`drawnSpecs` に今の指定を入れる。前の指定は、`drawnSpecs` に同じ `states` と図の番号の値があればその値（再描画）、無ければ状態の記録の `spec`（同じ `documentKey` で描き始めた場合）。どちらも無ければ、ここで終える（`readMapState` が今の指定で始める）
+      2. 状態の記録が `collapsed` を持つ場合、`spec.collapsed` を前の値と比べ、片方のみにある知っている ID の開閉を、今の指定に合わせる。両方にある ID と、どちらにも無い ID の開閉は変えない
+      3. `focus` が前の値と違い、知っている ID なら、状態の記録の `entered` をその ID にする。再描画で `urlState` が `true` なら、クエリ文字列の `map-{図の番号}` もその ID に書き換える（`readMapState` がクエリ文字列を先に参照するため）。再描画でない場合は、開いた URL を優先するため、クエリ文字列を書き換えない
+      4. 再描画で今の `focus` を省き、前の `focus` が知っている ID で、状態の記録が `entered` と `spec` のどちらも持たない場合（読者が操作せず `focus` の中にいる場合）、状態の記録の `entered` を前の `focus` にする。ほかの場合に `focus` を省いたときは、`entered` を変えない
+      5. 変わった値があれば、状態の記録の `set` で入れる。`spec` は、状態の記録が既に持つ場合のみ今の指定に置き換える（`spec` を持ち `entered` を持たない記録は、読者が外へ戻った状態を表すため、操作していない図の記録には加えない）
     unit_tests:
       - name: test_apply_map_spec_when_unchanged
         case: 正常
@@ -301,20 +309,32 @@ functions:
         expected: '`collapsed` が `lib`・`place`・`added` の 3 つで、`spec.collapsed` が今の指定'
       - name: test_apply_map_spec_when_focus_changed
         case: 正常
-        summary: 変わった focus に入り、クエリ文字列を書き換える
-        condition: '記録が `entered: "lib"`・`spec.focus: "read"`、URL が `?map-1=lib`、今の `focus` が `place`。`urlState` が `true` と `false` の 2 通り'
+        summary: 再描画で変わった focus に入り、クエリ文字列を書き換える
+        condition: '同じ `states` で `focus: "read"` を適用した後、記録が `entered: "lib"`・`spec.focus: "read"`、URL が `?map-1=lib` の状態で、`focus` を `place` にする。`urlState` が `true` と `false` の 2 通り'
         mock: '`history`'
         expected: '`entered` が `place` で `focusChanged` が `true`。`urlState` が `true` の場合のみ URL が `?map-1=place`'
+      - name: test_apply_map_spec_when_not_operated
+        case: 正常
+        summary: 読者が操作していない図でも、再描画で変わった focus をクエリ文字列より優先する
+        condition: '空の記録と URL の `?map-1=lib` で、`focus: "read"`、続けて同じ `states` で (a) 同じ指定、(b) `focus: "place"` を適用し、それぞれの後に `readMapState` を呼ぶ'
+        mock: '`history`'
+        expected: (a) は `entered` が `lib` で URL が変わらない。(b) は `entered` が `place` で URL が `?map-1=place`。どちらの後も記録が `spec` を持たない
+      - name: test_apply_map_spec_when_restored
+        case: 正常
+        summary: 保存した状態で描き始めた場合は、クエリ文字列を書き換えない
+        condition: '別の `states` に、記録の `entered: "lib"`・`spec.focus: "read"` を入れ、`focus: "place"` を適用する。URL が `?map-1=lib` と、クエリ文字列なしの 2 通り'
+        mock: '`history`'
+        expected: 記録の `entered` が `place` で、`replaceState` が呼ばれない。続く `readMapState` の `entered` は、順に `lib`・`place`
       - name: test_apply_map_spec_when_focus_omitted
         case: 正常
         summary: 省いた値に変わった場合は今の状態を保ち、同じ focus をもう一度指定すると入る
-        condition: '記録が `entered` を持たず `spec.focus: "read"` で、今の `focus` が `undefined`、続けて `read`'
+        condition: '(a) 記録が `entered` を持たず `spec.focus: "read"`、(b) 空の記録で `focus: "read"` を適用した後の、それぞれで `focus` を `undefined`、続けて `read` にする'
         mock: '`history`'
-        expected: 1 回目は `entered` が無く `spec` が `focus` を持たない。2 回目は `entered` が `read`
+        expected: (a) の 1 回目は `entered` が無く `spec` が `focus` を持たず、2 回目は `entered` が `read`。(b) はどちらの後も `entered` が `read`
       - name: test_apply_map_spec_when_not_saved
         case: 正常
-        summary: 状態を保っていない図では何も書かない
-        condition: 空の記録と、`height` のみを持つ記録
+        summary: 前の指定が無い図では、記録に何も書かない
+        condition: 初めて使用する `states` で、空の記録と、`height` のみを持つ記録
         mock: 記録の `set` の呼び出しを記録する
         expected: '`set` が呼ばれず、`focusChanged` が `true`'
     refs:
@@ -333,7 +353,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
-    | `MapSpec`・`applyMapSpec` | 指定・変わった・比較・spec・changed・focus・collapsed | `readMapState`（記録と `focus` から最初の状態を決める）・`mdmark-map.element.ts` の `checkSpec`（指定の誤りの確認） | 別途新規作成する。前の描画の指定と比べる既存は無い。`readMapState` は記録を書き換えない関数のため、書き換える処理を分ける |
+    | `MapSpec`・`drawnSpecs`・`applyMapSpec` | 指定・変わった・比較・spec・changed・focus・collapsed | `readMapState`（記録と `focus` から最初の状態を決める）・`mdmark-map.element.ts` の `checkSpec`（指定の誤りの確認） | 別途新規作成する。前の描画の指定と比べる既存は無い。`readMapState` は記録を書き換えない関数のため、書き換える処理を分ける |
     | `mapHeightRecord` | 高さ・保つ・height・heights・save・Record | `writeMapState`（このファイル）・`diagramHeightKey`（`diagram-resize.interact.ts`）と `DocumentStates` の `diagramHeights` | 別に新規作成する。`writeMapState` は図の状態の全体とクエリ文字列を書き、高さのみを書くには分岐用の引数が増える。`diagramHeights` の鍵は通し番号と題名で、後から描かれる map の図は通し番号を持たないため、同じ題名の図を区別できない |
 tags:
   - name: topic:map
