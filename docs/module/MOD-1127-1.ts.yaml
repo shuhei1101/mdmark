@@ -5,7 +5,7 @@ lead: 用語の意味・文書の説明・エイリアスの説明・コメン�
 function_types:
   - name: ResolveValueHref
     title: 値のリンク先を決める関数
-    container: src/markdown/markdown-value.part.ts
+    container: src/markdown-value/markdown-value.part.ts
     usecase: 共通
     role: 契約
     summary: 記載したリンク先から、出力するリンク先を返却する。リンクにしない場合は `undefined` を返却する
@@ -25,7 +25,7 @@ function_types:
 functions:
   - name: renderMarkdownValue
     title: Markdownの値を描く
-    container: src/markdown/markdown-value.part.ts
+    container: src/markdown-value/markdown-value.part.ts
     usecase: 共通
     kind: 関数
     scope: public
@@ -130,3 +130,5 @@ tags:
   - name: topic:用語
   - name: topic:コメント
   - name: action:描画
+test_files:
+  - tests/unit/src/markdown-value/markdown-value.part.test.ts

@@ -46,3 +46,5 @@ tags:
     main: true
   - name: topic:markdown
   - name: action:描画
+test_files:
+  - tests/unit/src/comments/comment-body.test.ts

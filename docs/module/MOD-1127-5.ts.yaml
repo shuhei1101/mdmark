@@ -9,7 +9,7 @@ functions:
     usecase: 共通
     kind: 関数
     scope: internal
-    summary: セルの行内のトークンから、`renderMarkdownValue` で描くと強調・行内のコード・リンク・改行が残り、文字が `meaning` と同じになる Markdown を返却する
+    summary: セルの行内のトークンから、`renderMarkdownValue` で描くと強調・行内のコード・リンク・改行が残り、空白を除いた文字が `meaning` と同じになる Markdown を返却する
     args:
       - name: options
         type: '{ inline: Token; meaning: string }'
@@ -23,7 +23,7 @@ functions:
       2. トークンを順に次の表のとおり記載する
       3. 先頭と末尾の `<br>` を取り除く
       4. 先頭と改行の直後の `- `・`+ `・`* `・`{数字}. `・`{数字}) `・`> ` は、記号の直前に `\` を付ける
-      5. `renderMarkdownValue` の出力から `br` と全てのタグを除いた文字が、エスケープした `meaning` と同じかを照合し、違えば `undefined` を返却する（記号の打ち消しで表せない組み合わせで、`**` などの記号を表示しないため）
+      5. `renderMarkdownValue` の出力から `br` と全てのタグを除いた文字が、エスケープした `meaning` と同じかを照合し、違えば `undefined` を返却する。`<br>` の前後の空白は、`meaning` には残り、描くと取り除かれるため、両方から全ての空白を除いて比べる（記号の打ち消しで表せない組み合わせで、`**` などの記号を表示しないため）
 
       | トークン | 記載する値 |
       | --- | --- |
@@ -31,7 +31,7 @@ functions:
       | 強調 | `**`・`*` で囲む |
       | 行内のコード | 中の逆引用符の最長の並びより 1 つ長い並びで囲み、端が逆引用符か空白なら 1 つずつ空白を加える |
       | リンク | `[文字](<URL>)`。タイトルがあれば `"タイトル"` を加える |
-      | `<br>` | `\` と改行 |
+      | `<br>` | `\` と改行。直後の空白は取り除く（空白の後ろの `- ` などを、手順 4 で打ち消すため） |
       | 取り消し線の記号・画像・ほかの HTML | 記載しない（中の文字は残す） |
     callees:
       - MOD-1127-1#functions[renderMarkdownValue]
@@ -66,6 +66,12 @@ functions:
         condition: '`<b>**「x」**</b>の` のセル（タグを除くと、`**` の直後が文字になり太字として解釈されない）'
         mock: なし
         expected: '`undefined`'
+      - name: test_meaning_markdown_of_when_space_around_br
+        case: 正常
+        summary: '`<br>` の前後に空白があるセルの記法を保つ'
+        condition: '`**太字** の説明 <br> 2 行目`・`**太字**<br>2 行目`・`**太字** <br> - 項目` のセル'
+        mock: なし
+        expected: 3 つとも `undefined` でない。描くと、太字と `br` が 1 つずつあり、3 つ目の `- 項目` が文字のまま出る
     refs:
       - to: IF-472-31
         type: requires
@@ -81,3 +87,5 @@ tags:
   - name: topic:markdown
   - name: topic:索引
   - name: action:変換
+test_files:
+  - tests/unit/src/knowledge/meaning-markdown.test.ts

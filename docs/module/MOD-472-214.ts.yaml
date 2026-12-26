@@ -355,16 +355,16 @@ functions:
         description: 値の HTML
     returns:
       type: string
-      description: 検査した HTML。`renderMarkdownValue` の出力は変わらない
+      description: 検査した HTML。`renderMarkdownValue` の出力は、要素・属性・文字が変わらない。sanitize-html の出力のため、`<br>` は `<br />`、文字の `&quot;`・`&#39;` は `"`・`'` の表記になる
     callees:
       - '#functions[isAllowedUrl]'
     unit_tests:
       - name: test_sanitize_value_html
         case: 正常
         summary: 部品の出力を変えない
-        condition: 部品設計『Markdownの値』の全ての状態の出力
+        condition: 部品設計『Markdownの値』の全ての状態の出力と、`"`・`'` を文字とリンクのタイトルに持つ値の出力
         mock: なし
-        expected: 入力と等しい
+        expected: 入力と出力の両方で `<br />` を `<br>`、`&quot;` を `"`、`&#39;` を `'` にそろえると等しい
       - name: test_sanitize_value_html_when_unsafe
         case: 正常
         summary: 部品が出力しない要素と属性を取り除く

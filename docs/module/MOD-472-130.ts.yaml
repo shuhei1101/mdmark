@@ -524,7 +524,7 @@ functions:
         summary: 値の要素を残し、出力しない要素を取り除く
         condition: '`data-map-terms` が、`renderMarkdownValue` の出力・`<img src=x onerror=alert(1)>`・数値を値に持つ範囲と、属性の無い範囲'
         mock: なし（ブラウザ）
-        expected: 1 つ目が同じ HTML、2 つ目が空の文字列、3 つ目のキーが無い。属性の無い範囲は `undefined`
+        expected: 1 つ目が、要素に配置した後の `innerHTML` で元の HTML と同じ、2 つ目が空の文字列、3 つ目のキーが無い。属性の無い範囲は `undefined`
     refs:
       - to: IF-472-35
         item: constraints[map の用語の下線]

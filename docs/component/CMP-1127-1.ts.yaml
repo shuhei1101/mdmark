@@ -1,7 +1,7 @@
 id: CMP-1127-1
 visibility: internal
 title: Markdownの値
-implementation: src/markdown/markdown-value.part.ts#renderMarkdownValue
+implementation: src/markdown-value/markdown-value.part.ts#renderMarkdownValue
 story: Parts/MarkdownValue
 test_file: tests/integration/lib/markdown-value.story.test.ts
 lead: コメントの本文と、用語の意味・文書の説明・エイリアスの説明を、範囲を絞った Markdown で描く部品。HTML 文字列を返却し、ブラウザと Node で同じ出力になる。吹き出し・一覧・ツールチップの部品が中に配置する。

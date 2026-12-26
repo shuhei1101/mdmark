@@ -153,3 +153,5 @@ tags:
   - name: topic:markdown
   - name: topic:パス
   - name: action:描画
+test_files:
+  - tests/unit/src/knowledge/description.test.ts

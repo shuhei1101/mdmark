@@ -5,14 +5,14 @@ lead: 部品『Markdownの値』の HTML に対する、フォーカスを受け
 constants:
   - name: VALUE_CODE_ATTRIBUTES
     title: コードブロックのフォーカスの属性
-    container: src/markdown/value-html.logic.ts
+    container: src/markdown-value/value-html.logic.ts
     usecase: 共通
     summary: 値のコードブロックを、キーボードで横にスクロールできるようにする属性。`renderMarkdownValue` が付ける
     value: "' tabindex=\"0\" role=\"group\" aria-label=\"コード\"'"
 functions:
   - name: hasValueFocusTarget
     title: 値がフォーカスを受ける要素を持つか
-    container: src/markdown/value-html.logic.ts
+    container: src/markdown-value/value-html.logic.ts
     usecase: 共通
     kind: 関数
     scope: public
@@ -34,7 +34,7 @@ functions:
         expected: 順に `true`・`true`・`false`・`false`
   - name: withoutValueFocus
     title: 値からフォーカスを受ける要素を取り除く
-    container: src/markdown/value-html.logic.ts
+    container: src/markdown-value/value-html.logic.ts
     usecase: 共通
     kind: 関数
     scope: public
@@ -53,7 +53,7 @@ functions:
         summary: '`interactive: false` の出力と同じにする'
         condition: 部品設計『Markdownの値』の Default・Blocks・Long の `markdown` を既定の指定で描いた HTML と、それに `sanitizeValueHtml` を適用した HTML
         mock: なし
-        expected: 'どちらも、同じ値を `interactive: false` で描いた出力と等しい'
+        expected: 'どちらも、同じ値を `interactive: false` で描いた出力と等しい。`sanitizeValueHtml` を適用した HTML は、関数 `sanitizeValueHtml` の単体テストと同じく表記をそろえて比べる'
 refs:
   - to: CMP-1127-1
     type: requires
@@ -72,3 +72,5 @@ tags:
   - name: topic:部品
   - name: topic:フォーカス
   - name: action:判定
+test_files:
+  - tests/unit/src/markdown-value/value-html.logic.test.ts
