@@ -76,6 +76,7 @@ functions:
 tags:
   - name: topic:ビュー
     main: true
+  - name: topic:部品
   - name: topic:dom
   - name: action:操作
 notes:
