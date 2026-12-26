@@ -156,6 +156,8 @@ items:
   summary: 文書の作成者が `mdmark serve` で MCP の常駐サーバーを起動し、接続先を確認し、使用し終えたら止める
 - page: SC-472-5.yaml
   summary: 文書の作成者が `npx github:shuhei1101/mdmark#v{バージョン}` と同じ経路でバージョンのタグから mdmark を入れ、CLI を起動する
+- page: SC-1127-1.yaml
+  summary: 文書の作成者が npm のパッケージを取得するのみで CLI を起動し、全てのコマンドを実行する
 - page: SC-472-26.yaml
   summary: 設定で mdmark に入れたテーマを選び、明暗は今の決め方のままそのテーマの配色で描く
 - page: SC-472-30.yaml

@@ -841,12 +841,39 @@ scenarios:
       - 終了コードが 0 以外
       - 設定・索引・文書が変わっていない
     test: test_normal_when_git_graph_options_and_focus_drift
+  - name: '正常シナリオ（map の id: のリンク先を警告にする）'
+    setup:
+      - name: 'id: のリンク先を警告にするフォルダ'
+        description: 正常シナリオのフォルダの `mdmark.config.yaml` に、map の `id:` のリンク先を警告にする設定を記載し、文書 1 つに flowchart と classDiagram の map の範囲を 1 つずつ記載したもの
+        notes: flowchart は `click A "id:SC-1"`・`click B "https://example.com/"`・`click C "javascript:alert(1)"`、classDiagram は `link D "id:SC-2"` の行を持つ。同じ文書の本文に `[手順](id:SC-3)` のリンクと、map の範囲に入れない flowchart の `click E "id:SC-4"` の行を記載する
+      - name: Mock
+        description: 差し替える依存は無い。点検はブラウザを使用しない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        W->>C: mdmark check
+        C->>C: 設定を読み込み、map の範囲の id: のリンク先も点検する
+        C-->>W: ファイル・場所・種類・内容の一覧・終了コード 0 以外
+      ```
+
+      <!-- /map -->
+    expected:
+      - ノード A・C とクラス D を指す行が 1 つずつあり、種類が `map_invalid_value`
+      - A と D の行の内容が、`resolveIdLink` を指定しない `mount` で同じ文書を描いた場合の警告と同じ
+      - B・本文のリンク・map の範囲に入れない図の E を指す行が無い
+      - 終了コードが 0 以外
+      - 設定・索引・文書が変わっていない
+    test: test_normal_when_map_id_link_warned
 lead: 文書の作成者が `mdmark check` を実行し、設定ファイルと索引の構造・索引と文書のずれ・書き出す対象の有無・文書の本文にある知らないマーカー・図の部品の定義のずれ・廃止した `flow`・`sequence`・`er` の範囲を、ファイル・場所・種類・内容の一覧で受け取る。
 primary_actor: 文書の作成者
 trigger: 文書や索引を書き換えた後、書き出す前にずれを確認する
 preconditions:
   - 文書の作成者の手元に Node 24 以降がある
-success_guarantee: 設定の Schema に合わないところ・索引と文書のずれ（`checkIndex` が返却するもの）・`build` の対象が 0 件であること・文書の本文にある知らないマーカー・今の書き方のマーカー・マーカーの設定の JSON Schema に合わないところ・図の部品の定義の誤り・廃止した `flow`・`sequence`・`er` の範囲・include のマーカーの取り込み先が無いこと・拡張子が純粋な `.md` の文書が mdmark の記法を含むこと（設定で止めたときを除く）が、ファイル・場所・種類・内容の一覧で出る。比べる基準の git の ref を指定したときは、基準から片方の文書だけが変わった `change_together` の組も、修正漏れとして同じ一覧に出る。ずれが無ければ終了コード 0、あれば 0 以外で終わる。
+success_guarantee: 設定の Schema に合わないところ・索引と文書のずれ（`checkIndex` が返却するもの）・`build` の対象が 0 件であること・文書の本文にある知らないマーカー・今の書き方のマーカー・マーカーの設定の JSON Schema に合わないところ・図の部品の定義の誤り・廃止した `flow`・`sequence`・`er` の範囲・include のマーカーの取り込み先が無いこと・拡張子が純粋な `.md` の文書が mdmark の記法を含むこと（設定で止めたときを除く）が、ファイル・場所・種類・内容の一覧で出る。map の `id:` のリンク先は、設定で警告にすると選んだ場合のみ同じ一覧に出る。比べる基準の git の ref を指定したときは、基準から片方の文書だけが変わった `change_together` の組も、修正漏れとして同じ一覧に出る。ずれが無ければ終了コード 0、あれば 0 以外で終わる。
 minimal_guarantee: 点検は設定・索引・文書を書き換えない。設定ファイルを読み込めないときは、原因と修正方法の 1 文を出して 0 以外で終わる。
 refs:
   - to: SC-472-70

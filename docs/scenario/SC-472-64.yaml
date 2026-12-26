@@ -200,6 +200,37 @@ scenarios:
       - 再描画した後、`補足` の書き換えた本文の段落が表示されている
       - 再描画した後、追加した `付録` の本文の段落が表示されていない
     test: test_normal_when_updated_after_toggle
+  - name: 正常シナリオ（タイトルの一部に装飾とコメントを付ける）
+    setup:
+      - name: mdmark を読み込むページ
+        description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
+        notes: 画面と描く先の要素の幅は 390px
+      - name: 折り返すタイトルを持つ注意書きの Markdown
+        description: 390px の幅で 2 行以上に折り返す同じタイトルを持つ、`[!NOTE]` と `[!NOTE]-` の注意書きを、装飾なし・太字・リンク・インラインコードで並べた文書
+        notes: 装飾は、タイトルの先頭・途中・末尾の 5 文字に 1 つずつ付ける
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、装飾なしのタイトルの先頭・途中・末尾の 5 文字に付いたコメントを返却する手元の関数
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定・読み込みと保存の関数・Markdown を指定して描かせる
+        M-->>P: 装飾とコメントのマーカーを文の中に並べたタイトルの注意書きを描く
+        P-->>U: 注意書きを表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 折りたたむ注意書きと折りたたまない注意書きのどちらも、コメントを付けたタイトルの行の数と各行の文字が、コメントを付けない場合と同じ
+      - 太字・リンク・インラインコード・コメントのマーカーが前後の文字と同じ行に続いて並び、付けた文字の各行の高さが 1 行の高さを超えない
+      - 種類のアイコンが、装飾の無いタイトルと同じ位置にある
+    test: test_normal_when_inline_markup_in_title
 lead: 文書の作成者が GitHub と同じ `> [!NOTE]` などの引用で注意書きを記載すると、mdmark が種類ごとのタイトル・色・アイコンを持つ枠に描く。種類の後ろの文字はタイトルにし、末尾に `-` を付けた注意書きは閉じた、`+` を付けた注意書きは開いた折り畳みにする。注意書きは入れ子にできる。
 primary_actor: 文書の作成者
 stakeholders:
@@ -216,3 +247,5 @@ tags:
   - name: topic:注意書き
     main: true
   - name: topic:部品
+  - name: topic:折り返し
+  - name: topic:コメント

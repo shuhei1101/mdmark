@@ -1714,6 +1714,34 @@ scenarios:
       - '`C4Context` の 2 回記載した要素が、境界の中に 1 つだけ描かれる'
       - 記載の警告が出ない
     test: test_normal_when_members_listed_after_wires
+  - name: 正常シナリオ（線のラベルをグループの 1 行のタイトルに重ねずに描く）
+    setup:
+      - name: 図を描くページ
+        description: 正常シナリオと同じ
+      - name: タイトルの行の近くにラベルを持つ map の Markdown
+        description: 外のノードからグループの中のノードへ、ラベルを持つ線を引いた `flowchart LR` と `flowchart TB` を 1 つずつ map の範囲に持つ文書
+        notes: グループのタイトルは 1 行の `内側`。線は `check -->|検査の結果| store` で、ラベルを線の中央に配置するとタイトルの行に重なる
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: グループのタイトルの行に重ならない位置へ、線のラベルを配置する
+        M-->>P: 線のラベルとグループのタイトルを持つ図
+        P-->>U: 文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - どちらの図も、`検査の結果` のラベルが描かれ、ラベルの矩形が、グループのタイトルの行の矩形ともノードの矩形とも重ならない
+      - グループのタイトル `内側` の文字の全体が表示されている
+    test: test_normal_when_wire_label_near_title
 tags:
   - name: topic:map
     main: true

@@ -1,0 +1,108 @@
+id: SC-1127-1
+visibility: internal
+title: npmのパッケージを取得してCLIを起動する
+lead: 文書の作成者が、npm のパッケージ `@shuhei_nishikawa/mdmark` を取得するのみで mdmark の CLI を起動し、全てのコマンドを実行する。
+test_file: tests/e2e/単一ユースケース/npmのパッケージを取得してCLIを起動する.spec.ts
+primary_actor: 文書の作成者
+stakeholders:
+  - name: 文書の作成者
+    interest: 依存を自分で追加せずに、バージョンを固定した CLI を使用できる
+  - name: CLI を呼ぶツール（MindStella など）
+    interest: CLI の依存が増えても、パッケージの取得のみで点検が動き続ける
+trigger: 文書の作成者かツールが、バージョンを指定して npm のパッケージを取得し、CLI を呼ぶ
+preconditions:
+  - 文書の作成者の手元に Node 24 以降がある
+  - npm レジストリへつながる
+success_guarantee: '`npm install` のみで CLI の実行時の依存がそろい、`init`・`check`・`export`・`export-markdown`・`build`・`upgrade`・`serve`・`--version` の全てが、GitHub の参照から入れた同じバージョンの CLI と同じ結果になる。'
+minimal_guarantee: 取得に失敗した場合は、npm が 0 以外の終了コードで終わり、作業のフォルダの文書は変わらない。
+scenarios:
+  - name: 正常シナリオ
+    setup:
+      - name: 公開用のパッケージ
+        description: ビルドした作業ツリーから、公開の workflow と同じ処理で作り、`npm pack` で 1 つのファイルにしたパッケージ
+      - name: 空の npm のキャッシュ
+        description: '`npm_config_cache` を空の一時フォルダにする'
+        notes: 手元のキャッシュに入った前回の中身を使用しない
+      - name: 空の作業のフォルダ
+        description: 上のフォルダにも `node_modules/` を持たない一時フォルダ
+        notes: リポジトリの依存が読み込まれて、宣言の漏れを検出できなくなることを防ぐ
+      - name: 手元のバージョンが `v0.13.0` のフォルダ
+        description: 設定の `version` が `v0.13.0` で、廃止した引数 `play` を持つ map の文書を 1 つ持つ一時フォルダ
+        notes: '`upgrade` に適用する移行の手順がある状態を決定的に発生させる'
+      - name: 空いたポート
+        description: '`MDMARK_PORT` に、待ち受けるプロセスの無いポートを指定する'
+      - name: Mock
+        description: registry からの `@shuhei_nishikawa/mdmark` の取得を、`npm pack` で作ったファイルのパスの指定に差し替える。依存は npm レジストリから実際に取得し、Claude Code の代わりに常駐サーバーへ HTTP でつなぐ MCP のクライアントを使用する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant N as npm
+        participant C as mdmark CLI
+        participant F as 作業のフォルダ
+        W->>N: npm install {パッケージ}
+        N-->>W: パッケージと CLI の依存
+        W->>C: npx mdmark init
+        C->>F: 設定・CSS・索引の雛形を配置する
+        W->>C: npx mdmark check・export・export-markdown・build
+        C->>F: 点検し、HTML と Markdown を書き出す
+        W->>C: npx mdmark upgrade --plan・upgrade --yes（v0.13.0 のフォルダ）
+        C->>F: 移行の手順を適用し、設定のバージョンを書き換える
+        W->>C: npx mdmark serve
+        C-->>W: 接続先の URL
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`npx mdmark --version` の出力が、配布物に埋めたバージョンと同じ'
+      - '`init` が配置した雛形のファイルの一覧と中身が、リポジトリの作業ツリーの CLI で配置したものと同じ'
+      - '`check` が、雛形に文書を 1 つ追加したフォルダで、リポジトリの作業ツリーの CLI と同じずれの一覧を出す'
+      - '`export`・`build` が 1 枚の HTML を、`export-markdown` が Markdown のファイルを書き出し、終了コード 0 で終わる'
+      - '`upgrade --plan` が、適用する移行の手順と変更履歴を出す'
+      - '`upgrade --yes` の後に、文書から `play` が消え、設定の `version` が CLI のバージョンになる'
+      - '`serve` が接続先 `http://127.0.0.1:{ポート}/mcp` を出し、クライアントの `tools/list` が `check`・`export_html`・`build_site` を返却する'
+    test: test_normal
+  - name: 正常シナリオ（パッケージを展開したフォルダから起動する）
+    setup:
+      - name: 公開用のパッケージ
+        description: 正常シナリオと同じ
+      - name: 展開したフォルダ
+        description: パッケージを `node_modules/` を含まないパスへ展開し、そのフォルダで `npm install` を実行したもの
+        notes: '`node_modules/` の中では、`package.json` の `type` の宣言が無くても Node の警告が出ない'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant N as npm
+        participant C as mdmark CLI
+        W->>N: パッケージを展開し、依存を取得する
+        N-->>W: 展開したフォルダ
+        W->>C: node dist/cli.js --version
+        C-->>W: バージョン
+      ```
+
+      <!-- /map -->
+    expected:
+      - 標準出力が、配布物に埋めたバージョンの 1 行
+      - 標準エラーに `MODULE_TYPELESS_PACKAGE_JSON` を含む Node の警告が出ない
+      - 終了コードが 0
+    test: test_normal_when_extracted
+refs:
+  - to: SC-950-1
+    type: requires
+    when: 公開するパッケージの中身を変える場合に、CLI の全てのコマンドが動く前提が変わらないかを確認する。
+  - to: SC-472-5
+    type: references
+    when: CLI の起動方法を変える場合に、シナリオ『GitHubの参照から入れてCLIを起動する』の手順と期待値に矛盾しないかを確認する。
+tags:
+  - name: topic:cli
+    main: true
+  - name: action:インストール
+  - name: tool:npm
+  - name: topic:配布物

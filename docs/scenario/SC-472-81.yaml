@@ -129,6 +129,38 @@ scenarios:
       - マーカーから開いたコメントの `<b>3</b>` は文字のまま出て、HTML として解釈されない
       - 片付けの関数を呼ぶと、マーカーとコメントのボタンが削除され、要素の文字は呼ぶ前のまま残る
     test: test_normal_when_comments_attached
+  - name: 正常シナリオ（Markdown のコメントを読む）
+    setup:
+      - name: 利用側のページ
+        description: 正常シナリオ（コメントを付ける）と同じ
+      - name: コメントの読み込みと保存の関数
+        description: 読み込みで、`導入の手順` に付いたコメントと、要素に無い文字 `古い手順` に付いたコメントを返却する手元の関数
+        notes: 本文はどちらも `**3 つ**にする\n\n- [例](https://example.com/)`
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant S as 読み込みと保存の関数
+        P->>M: 要素と読み込みと保存の関数を指定してコメントを付けられるようにする
+        M->>S: コメントを読み込む
+        S-->>M: コメント 2 件
+        M-->>P: マーカーと、箇所が見つからないコメントの一覧
+        U->>P: マーカーを押す
+        P-->>U: Markdown の表示の本文を持つ吹き出し
+      ```
+
+      <!-- /map -->
+    expected:
+      - 吹き出しと一覧の本文に、太字の `3 つ` と、`href` が `https://example.com/` のリンクを持つ箇条書きが出る
+      - 吹き出しと一覧の本文の要素の構造が、`mount` で描いた文書の同じ本文のコメントと同じ
+      - 片付けの関数を呼ぶと、吹き出しと一覧が削除される
+    test: test_normal_when_comment_markdown_body
 lead: 利用側が、配布物から出したビューを描く関数とコメントを付ける関数を、自分のページの JavaScript・TypeScript と、`registerExtension` の拡張のモジュールから呼び、要素の中にビューを描き、要素の中の選んだ箇所にコメントを付ける。
 primary_actor: 利用側
 stakeholders:
@@ -147,3 +179,5 @@ tags:
     main: true
   - name: topic:api
   - name: tool:javascript
+  - name: topic:コメント
+  - name: topic:markdown
