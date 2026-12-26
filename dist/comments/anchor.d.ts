@@ -5,6 +5,11 @@ export declare const CONTEXT_CHARS = 32;
 export declare const COMMENT_EXCLUDED = "input, textarea, pre, code, .mdmark-view-switch, .mdmark-view-board, .mdmark-filter-drawer, .mdmark-comment-mark, .mdmark-comment-popover, .mdmark-comment-add, .mdmark-comment-orphans";
 /** 選んだ文字の始まりと終わりが同じ 1 つに入っていればコメントを付けられるブロック */
 export declare const COMMENT_BLOCKS = "p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote";
+/** 本文の文字の中の範囲 */
+type TextRange = {
+    start: number;
+    end: number;
+};
 /** 本文の文字と、文字のセクションごとの始まりの位置 */
 export type CommentText = {
     /** 文字のセクションをつないだ本文の文字 */
@@ -14,6 +19,8 @@ export type CommentText = {
         node: Text;
         start: number;
     }>;
+    /** `text` の中の、箇所にしない範囲 */
+    blocked: TextRange[];
 };
 /** `root` の中の、`TEXT_EXCLUDED` に入らない文字のセクションを順に集め、つないだ文字とセクションごとの始まりの位置を返却する */
 export declare const commentText: (root: HTMLElement) => CommentText;
@@ -46,9 +53,11 @@ export declare const stripForMatch: ({ ignore, text: textOption, }: {
     positions: number[];
 };
 /** 本文の文字の中で、コメントごとに箇所を探し、同じ箇所のコメントをまとめ、見つからないものを分ける */
-export declare const locateComments: ({ text, comments, matchIgnore, }: {
+export declare const locateComments: ({ text, comments, matchIgnore, blocked, }: {
     /** 本文の文字 */
     text: string;
+    /** 箇所にしない範囲（`commentText` の `blocked`）。省くと、全ての文字を箇所にできる */
+    blocked?: TextRange[] | undefined;
     /** 読み込んだコメント */
     comments: MdmarkComment[];
     /** 比べる前に、空白のほかに除外する文字。省くと除外しない */
@@ -57,3 +66,4 @@ export declare const locateComments: ({ text, comments, matchIgnore, }: {
     anchors: CommentAnchor[];
     orphans: MdmarkComment[];
 };
+export {};

@@ -66911,7 +66911,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.2+develop.877e620";
+  return "v0.17.2+develop.35302ee";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -80201,12 +80201,17 @@ var isColorName = (value) => {
 // src/shared/collapsible.part.ts
 var renderCollapsible = ({
   title,
+  label,
   open: open2,
   body,
-  className
+  detailsClass = "mdmark-collapsible",
+  boxClass,
+  titleClass
 }) => {
-  const classes = className === void 0 ? "mdmark-collapsible" : `mdmark-collapsible ${className}`;
-  return `<details class="${classes}"${open2 ? " open" : ""}><summary>${escapeHtml2(title)}</summary>${body}</details>`;
+  const name = label === void 0 ? title.replace(/<img\b[^>]*?\balt="([^"]*)"[^>]*>/g, "$1").replace(/<[^>]*>/g, "") : escapeHtml2(label);
+  const box = boxClass === void 0 ? "" : `${boxClass} `;
+  const heading2 = titleClass === void 0 ? "" : `${titleClass} `;
+  return `<div class="${box}mdmark-fold"><p class="${heading2}mdmark-fold-title"><span class="mdmark-label-text">${title}</span></p><details class="${detailsClass}"${open2 ? " open" : ""}><summary aria-label="${name}"></summary><div class="mdmark-fold-body">${body}</div></details></div>`;
 };
 
 // src/tabs/tabs.part.ts
@@ -80241,7 +80246,7 @@ var renderTabs = ({
     return tabs;
   }
   return renderCollapsible({
-    title: title ?? `\u30BF\u30D6\uFF08${titles.map(plainText).join("\u30FB")}\uFF09`,
+    title: escapeHtml2(title ?? `\u30BF\u30D6\uFF08${titles.map(plainText).join("\u30FB")}\uFF09`),
     open: collapse === "open",
     body: tabs
   });
@@ -80598,7 +80603,7 @@ var renderTableTools = ({
 var renderColumnTitle = (parts) => {
   const { options, escapedLabel } = parts;
   const sortable = options.sortable ?? true;
-  return options.features.includes("sort") && sortable ? `<button class="mdmark-sort" type="button"><span class="mdmark-label-text">${escapedLabel}</span></button>` : `<span class="mdmark-th-label">${escapedLabel}</span>`;
+  return options.features.includes("sort") && sortable ? `<span class="mdmark-th-label is-sortable">${escapedLabel}</span><button class="mdmark-sort" type="button" aria-label="${escapedLabel}"></button>` : `<span class="mdmark-th-label">${escapedLabel}</span>`;
 };
 var renderFilterButton = (parts) => {
   const { options, escapedLabel, controls } = parts;
@@ -83375,7 +83380,12 @@ var wrapCollapse = ({
     return content;
   }
   const title = options.title ?? `\u8868\uFF08${String(options.rows?.length ?? options.rowCount ?? 0)} \u884C\uFF09`;
-  return `<details class="mdmark-table-details"${collapse === "open" ? " open" : ""}><summary>${escapeHtml2(title)}</summary>${content}</details>`;
+  return renderCollapsible({
+    title: escapeHtml2(title),
+    open: collapse === "open",
+    body: content,
+    detailsClass: "mdmark-table-details"
+  });
 };
 var renderCsvTable = (parts) => {
   const { options, kind, attributes, inner, rawCsv } = parts;
@@ -86298,15 +86308,23 @@ var renderCallout = ({
   collapsed = false,
   open: open2 = false,
   body,
-  title: titleOption
+  title: titleOption,
+  titleText
 }) => {
   const label = titleOption === void 0 ? CALLOUT_TITLES[kind] : `<span class="mdmark-visually-hidden">${CALLOUT_TITLES[kind]}: </span>${titleOption}`;
-  const title = `<span class="mdmark-label-text">${label}</span>`;
   const classes = `markdown-alert markdown-alert-${kind}`;
   if (collapsed) {
-    return `<details class="${classes}"${open2 ? " open" : ""}><summary class="markdown-alert-title">${title}</summary>${body}</details>`;
+    return renderCollapsible({
+      title: label,
+      label: titleOption === void 0 || titleText === void 0 ? void 0 : `${CALLOUT_TITLES[kind]}: ${titleText}`,
+      open: open2,
+      body,
+      detailsClass: "mdmark-alert-details",
+      boxClass: classes,
+      titleClass: "markdown-alert-title"
+    });
   }
-  return `<div class="${classes}"><p class="markdown-alert-title">${title}</p>${body}</div>`;
+  return `<div class="${classes}"><p class="markdown-alert-title"><span class="mdmark-label-text">${label}</span></p>${body}</div>`;
 };
 
 // src/callout/callout.syntax.ts
@@ -86336,8 +86354,22 @@ var readCallout = ({
   }
   const rest2 = new state.Token("text", "", 0);
   rest2.content = first.content.slice(match[0].length);
-  const title = state.md.renderer.renderInline([rest2, ...others], state.md.options, state.env).trim();
-  return { ...calloutKindOf(match), ...title ? { title } : {} };
+  const line = new state.Token("inline", "", 0);
+  line.children = [rest2, ...others];
+  const spoken = new state.Token("inline", "", 0);
+  spoken.children = line.children.map((child) => {
+    if (child.type !== "image") {
+      return child;
+    }
+    const alt = new state.Token("text", "", 0);
+    alt.content = child.content;
+    return alt;
+  });
+  const title = state.md.renderer.renderInline(line.children, state.md.options, state.env).trim();
+  return {
+    ...calloutKindOf(match),
+    ...title ? { title, titleText: textOf(spoken).trim() } : {}
+  };
 };
 var calloutKindOf = (match) => {
   const name = (match[1] ?? "").toLowerCase();
@@ -88969,7 +89001,7 @@ var renderCompare = ({
     return compare;
   }
   return renderCollapsible({
-    title: title ?? `\u6BD4\u8F03\uFF08${names2.map(plainText3).join("\u30FB")}\uFF09`,
+    title: escapeHtml2(title ?? `\u6BD4\u8F03\uFF08${names2.map(plainText3).join("\u30FB")}\uFF09`),
     open: collapse === "open",
     body: compare
   });
@@ -92135,12 +92167,7 @@ var FRONTMATTER_TITLE = "\u30D5\u30ED\u30F3\u30C8\u30DE\u30BF\u30FC";
 var renderFrontmatter = ({
   open: open2,
   body
-}) => renderCollapsible({
-  title: FRONTMATTER_TITLE,
-  open: open2 ?? false,
-  body,
-  className: "mdmark-frontmatter"
-});
+}) => `<details class="mdmark-collapsible mdmark-frontmatter"${open2 === true ? " open" : ""}><summary>${FRONTMATTER_TITLE}</summary>${body}</details>`;
 
 // src/frontmatter/frontmatter.syntax.ts
 var insertFrontmatter = (state) => {
@@ -92709,6 +92736,11 @@ var buildDetailsRanges = (state) => {
   const tokens = state.tokens;
   const pairs = pairRanges({ tokens, name: "details" });
   const closes = /* @__PURE__ */ new Set([...pairs.values()]);
+  const [, tail = ""] = renderCollapsible({
+    title: "",
+    open: false,
+    body: SLOT_MARKER
+  }).split(SLOT_MARKER);
   const out = [];
   for (const [index, token] of tokens.entries()) {
     const mark = markOf(token);
@@ -92721,7 +92753,7 @@ var buildDetailsRanges = (state) => {
         out.push(
           tabBoundaryBlock({
             state,
-            html: "</details>",
+            html: tail,
             boundary: "end",
             source: token
           })
@@ -92734,11 +92766,15 @@ var buildDetailsRanges = (state) => {
       continue;
     }
     const { title, open: open2 } = readDetailsOptions(mark.options);
-    const summary = titleParser.renderInline(title);
+    const [head = ""] = renderCollapsible({
+      title: titleParser.renderInline(title),
+      open: open2,
+      body: SLOT_MARKER
+    }).split(SLOT_MARKER);
     out.push(
       tabBoundaryBlock({
         state,
-        html: `<details class="mdmark-collapsible"${open2 ? " open" : ""}><summary>${summary}</summary>`,
+        html: head,
         boundary: "start",
         source: token
       })
@@ -93165,13 +93201,14 @@ var headingContent = ({
   title,
   toggle,
   open: open2,
-  bodyId
+  bodyId,
+  labelId
 }) => {
   if (!toggle) {
     return title;
   }
   const controls = bodyId === void 0 ? "" : ` aria-controls="${bodyId}"`;
-  return `<button class="mdmark-section-toggle" type="button" aria-expanded="${String(open2)}"${controls}><span class="mdmark-label-text">${title}</span></button>`;
+  return `<span class="mdmark-label-text" id="${labelId}">${title}</span><button class="mdmark-section-toggle" type="button" aria-labelledby="${labelId}" aria-expanded="${String(open2)}"${controls}></button>`;
 };
 var openAttributes = ({
   open: open2,
@@ -93210,10 +93247,18 @@ var renderSection2 = ({
     headingIds,
     bodyId: bodyId === void 0 ? void 0 : escapeHtml2(bodyId)
   });
-  const heading2 = headingContent({ title, toggle, open: open2, bodyId: ids2.bodyId });
+  const labelId = `${ids2.bodyId ?? `section-${escapedId}`}-label`;
+  const heading2 = headingContent({
+    title,
+    toggle,
+    open: open2,
+    bodyId: ids2.bodyId,
+    labelId
+  });
+  const labelled = toggle ? ` aria-labelledby="${labelId}"` : "";
   const anchorHtml = anchor2 && headingIds ? headingAnchor({ id: escapedId, title }) : "";
   const state = openAttributes({ open: open2, toggle });
-  return `<h${String(level)} class="mdmark-heading"${ids2.heading}>${heading2}${anchorHtml}</h${String(level)}><div class="mdmark-section-body"${ids2.body}${state}>${body}</div>`;
+  return `<h${String(level)} class="mdmark-heading"${ids2.heading}${labelled}>${heading2}${anchorHtml}</h${String(level)}><div class="mdmark-section-body"${ids2.body}${state}>${body}</div>`;
 };
 
 // src/section/section.syntax.ts
@@ -93438,7 +93483,9 @@ var buildStepsAt = ({
     (...[candidate, position]) => position > listStart && candidate.type === "ordered_list_close" && candidate.level === list3.level
   );
   const [head = "", tail = ""] = renderCollapsible({
-    title: title ?? `\u624B\u9806\uFF08${String(itemCount({ tokens, listOpen: listStart }))} \u30B9\u30C6\u30C3\u30D7\uFF09`,
+    title: escapeHtml2(
+      title ?? `\u624B\u9806\uFF08${String(itemCount({ tokens, listOpen: listStart }))} \u30B9\u30C6\u30C3\u30D7\uFF09`
+    ),
     open: collapse === "open",
     body: SLOT_MARKER
   }).split(SLOT_MARKER);
@@ -96291,6 +96338,16 @@ var KEY_STEPS2 = {
   ArrowUp: -MEDIA_RESIZE.step,
   ArrowDown: MEDIA_RESIZE.step
 };
+
+// src/table/csv.interact.ts
+var TABLE_FRAMES = [
+  ":scope",
+  ":scope > .mdmark-fold > details > .mdmark-fold-body"
+];
+var TABLE_SELECTOR = TABLE_FRAMES.flatMap((frame) => [
+  `${frame} > table`,
+  `${frame} > .mdmark-table-scroll > table`
+]).join(", ");
 
 // src/table/table-width.interact.ts
 var LINE_BREAK_SELECTOR = "br, li, p";

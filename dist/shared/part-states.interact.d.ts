@@ -7,7 +7,7 @@ export type PartStates = Map<string, {
 export declare const PART_SELECTORS: {
     readonly "row-detail": "table:has(tr.mdmark-row-detail)";
     readonly details: 'details[class="mdmark-collapsible"], details.mdmark-table-details';
-    readonly callout: "details.markdown-alert";
+    readonly callout: "details.mdmark-alert-details";
     readonly frontmatter: "details.mdmark-frontmatter";
     readonly tree: "div.mdmark-tree";
     readonly code: "pre:has([data-fold-lines])";

@@ -10,6 +10,7 @@ export declare const readCallout: ({ state, tokens, openIndex, }: {
     collapsed: boolean;
     open: boolean;
     title?: string;
+    titleText?: string;
 } | undefined;
 /** `callout` がオンなら、1 行目が `[!種類]` の引用を注意書きの部品にし、1 行目を本文から除外する。知らない種類は `note`。注意書きの本文の中の引用も注意書きにする */
 export declare const buildCallouts: (state: StateCore) => void;
