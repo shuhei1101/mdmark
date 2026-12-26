@@ -1,0 +1,16 @@
+$ python3 docs/pr/1136/反映作業/MCP の常駐サーバーの再起動/疎通確認.py
+systemd の unit: ok（mdmark-mcp は active）
+MCP の応答: ok（v0.17.2+develop.877e620。変更は更新前）
+稼働中の commit: ok（8fd22bb9e48e37605a77de8fe7ae1fb149c5ab33）
+develop の配布物: failed
+develop の dist/cli.js に変更が入っていません。develop-dist の完了を確認してください
+終了コード: 1
+
+$ python3 docs/pr/1136/反映作業/MCP の常駐サーバーの再起動/確認.py
+unit の状態: ok（active）
+罫線を持つコードブロックの描画: failed（更新前）
+終了コード: 1
+
+$ python3 docs/pr/1136/反映作業/MCP の常駐サーバーの再起動/切り戻し-import.py
+終了コード: 0
+
