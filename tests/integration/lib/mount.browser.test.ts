@@ -38641,6 +38641,83 @@ test("test_normal_when_table_controls_hidden_in_print", async () => {
   });
 });
 
+/** 印刷の列名の確認に使用する、3 列目の列名が中身より長い表。`mark` は表のマーカーの引数 */
+const labelTable = (mark: Record<string, unknown>): string =>
+  [
+    `<!-- table: ${JSON.stringify({ kind: "data", ...mark })} -->`,
+    "",
+    "| 名前 | 数 | 説明の列の長い名前 |",
+    "| --- | --- | --- |",
+    "| りんご | 1 | あ |",
+    "| みかん | 2 | い |",
+    "",
+    "<!-- /table -->",
+    "",
+  ].join("\n");
+
+// 印刷では、出さない開閉と並べ替えのマーカーの場所を空けない（正常系（見出しと列名を印刷する））
+test("test_normal_when_heading_and_column_labels_printed", async () => {
+  await withPrintPage(async () => {
+    // 準備
+    const el = createElement();
+    const markdown = [
+      "## 概要",
+      "",
+      labelTable({}),
+      labelTable({ features: { sort: { enabled: false } } }),
+      labelTable({ collapse: { open: true, title: "表の一覧" } }),
+    ].join("\n");
+    await mountTracked({ el, opts: { markdown } });
+    await waitForColumnWidths(el);
+    const labels = [
+      ...el.querySelectorAll(
+        ".mdmark-heading > .mdmark-label-text, .mdmark-th-label.is-sortable",
+      ),
+    ];
+    expect(labels).toHaveLength(7);
+    /** 文字の後ろに空けている場所の幅（px） */
+    const spaces = (): number[] =>
+      labels.map((label) =>
+        Number.parseFloat(getComputedStyle(label).paddingInlineEnd),
+      );
+    for (const space of spaces()) {
+      expect(space).toBeGreaterThan(0);
+    }
+    const [sortable, plain] = [
+      ...el.querySelectorAll<HTMLTableElement>(".mdmark-table table"),
+    ].map((table) => ({
+      printWidth: () => Number(table.dataset["printWidth"]),
+      widths: () =>
+        [...table.querySelectorAll("thead th")].map(
+          (cell) => cell.getBoundingClientRect().width,
+        ),
+    }));
+    // 実行・検証: 印刷に必要な幅の測定
+    sendPrintEvent("beforeprint");
+    const printWidth = defined(sortable).printWidth();
+    expect(printWidth).toBeGreaterThan(0);
+    expect(
+      Math.abs(printWidth - defined(plain).printWidth()),
+    ).toBeLessThanOrEqual(1);
+    // 実行・検証: 紙の幅
+    await showPaper(718);
+    expect(spaces()).toEqual(labels.map(() => 0));
+    const plainWidths = defined(plain).widths();
+    for (const [index, width] of defined(sortable).widths().entries()) {
+      expect(Math.abs(width - defined(plainWidths[index]))).toBeLessThanOrEqual(
+        1,
+      );
+    }
+    for (const label of el.querySelectorAll(".mdmark-th-label")) {
+      const cell = defined(label.closest("th"));
+      expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(
+        cell.getBoundingClientRect().right,
+      );
+    }
+    sendPrintEvent("afterprint");
+  });
+});
+
 /** キーと説明を絞り込める階層の表（説明は `aliases[].id` の行のみが `識別子` を含む）。`extra` の数だけ短い値の列を加える */
 const filterableTreeMarkdown = (extra: number): string => {
   const [mark = ""] = treeMarkdown({
