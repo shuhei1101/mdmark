@@ -468,6 +468,7 @@ notes:
     | `decideSteps`（内部の関数） | 幅・決める・decide・apply | `applySteps`（このファイルの内部の関数） | 既存を分ける。測った値から列の幅を決めて書き込む処理を、スクロールバーの幅を除いて決め直す場合にも使用するため |
     | `decideFillSteps`（内部の関数） | fill・スクロールバー・決め直す | `redistributeWidened`（このファイルの内部の関数） | 別に新規作成する。候補は描かれた幅で分け直す処理で、表が使用できる幅を変えない。`decideSteps` を使用する |
     | `recordFillSteps`・`isFillChanged`（内部の関数） | 記録・変わる・changed・record・高さ | `lastWidth`（このファイルの変数） | 別に新規作成する。候補は内側の幅の変化のみを判定し、スクロールバーの有無と高さを持たない |
+    | `foldOf`（内部の関数） | 折り畳み・fold・details・inset・余白 | `attachAutoColumnWidths` の折り畳みの判定、`paddingOf` | 既存を分ける。折り畳みの `details` と、枠線と中身の余白の幅の求め方を 1 つにまとめ、`attachAutoColumnWidths` の複雑度の上限を超えないようにする。幅は `paddingOf` で求める |
   表のメニューのボタンの場所: |-
     `menuColumn` が列（ボタンの列）を返却する表は、列の幅を決める工程で場所の有無も決める。
     「余白」は、見出しのセルの `mdmark-th-menu-space` の有無による右の余白の差で、付ける際に全ての見出しのセルで取得する。
