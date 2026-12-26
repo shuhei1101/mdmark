@@ -497,7 +497,7 @@ scenarios:
         description: 索引・描く文書の `id`・読み込んだエイリアスを指定して文書を描く。ほかは正常シナリオと同じ
       - name: Markdown の説明を持つ索引とエイリアス
         description: 用語 `ワークスペース`（`avoid` に `作業場`）の意味・別名 `手引き` を持つ文書の説明・`term` のエイリアス `レビュー` の説明に同じ Markdown を記載し、用語 `マーカー` に記号を持たない意味を記載したもの
-        notes: Markdown は `**重要**な \`docs/\` と[例](https://example.com/)\n\n- マーカー\n- 2 件目\n\n<script>window.injected = 1</script>`
+        notes: Markdown は `**重要**な \`docs/\` と[例](https://example.com/)\n\n- マーカー\n- 2 件目\n\n<script>window.injected = 1</script>\n\n<img src="x" onerror="window.injected = 1">\n\n[実行](javascript:window.injected=1)`
       - name: 説明を持つ単語が出る Markdown
         description: '`ワークスペース`・`作業場`・`手引き`・`レビュー` が、段落・箇条書きの項目・表のセルに 1 回ずつ、場所ごとに別のセクションで出て、最後のセクションの段落に `マーカー` が出る文書'
         notes: 表は並べ替えとコピーの機能を持つ
@@ -526,10 +526,10 @@ scenarios:
       - 4 つの単語のどのツールチップも、説明に太字の `重要`・コードの `docs/`・`href` が `https://example.com/` のリンク・2 項目の箇条書きがあり、`**` とバッククォートの記号が出ていない
       - 段落・箇条書きの項目・表のセルのどこでも、箇条書きを含む説明の全体がツールチップの中にあり、単語の後ろの文字が元の段落・項目・セルの中に続いている
       - 説明の中の `マーカー` に下線が付いていない
-      - '`window.injected` が無い'
       - 単語にフォーカスして Tab を押すと、ツールチップが出たまま、説明の中のリンクへフォーカスが移る。Esc を押すとツールチップが消える
       - 表の並べ替えの順とコピーした文字に、ツールチップの中の文字が含まれない
       - 記号を持たない `マーカー` の意味のツールチップの文字が、索引に記載した文字と同じ
+      - 4 つの単語のどのツールチップの中にも、`script` の要素・`onerror` の属性・`javascript:` で始まる `href` が無く、`window.injected` が無い
     test: test_normal_when_markdown_description
 lead: 利用側が索引に記載した用語の単語・別名か、読み込んで指定したエイリアスの単語が本文に出ると、mdmark が破線の下線を付け、読者がポインターを乗せるかフォーカスすると意味のツールチップが出る。
 primary_actor: 読者

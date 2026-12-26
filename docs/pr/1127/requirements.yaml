@@ -101,8 +101,8 @@ use_cases:
       - docs/scenario/SC-950-1.yaml
   - kind: single
     scenario: docs/scenario/SC-472-27.yaml
-    impact: run_only
-    detail: バージョンを上げる流れは変わらない。適用後に実行する点検が変わるため、回帰を確認する
+    impact: changed
+    detail: map の図の ID で始まるリンク先をずれにする設定があるフォルダでも、そのずれのみでは変更を戻さずに、バージョンを上げられる
     depends_on:
       - docs/scenario/SC-472-78.yaml
   - kind: single

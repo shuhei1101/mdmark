@@ -529,7 +529,7 @@ scenarios:
     setup:
       - name: 図を描いたページ
         description: 線がグループの 1 行のタイトルの行を通る map の図を、種類と向きごとに 1 つずつ描いたページ。画面幅は 1600px と 390px
-        notes: '`flowchart` の `LR`・`RL`・`TB`・`BT`、入れ子のグループを持つ `flowchart`、`stateDiagram-v2`、`namespace` を持つ `classDiagram`、`subgraph` を持つ `erDiagram`。どの図も、外のノードからグループの中の 2 つのノードへ線を引く。`flowchart` の `LR` は、補足の `notes` に説明を持つグループを含む'
+        notes: '図のソースは、このシナリオの補足『図のソース』のとおり。どの図も、修正前の配布物で線がボタンに重なることを確認済み。`flowchart` の `LR` は、補足の `notes` の `inner` に説明を記載する'
       - name: タイトルの長さの違うグループ
         description: 1 文字のタイトルのグループと、グループの幅いっぱいの長さの 1 行のタイトルのグループを持つ `flowchart` を描いたページ
       - name: Mock
@@ -563,6 +563,88 @@ scenarios:
       - どの図も、axe の `target-size` の検出が 0 件。グループの中へ入った図でも 0 件
       - タイトルの行の外で線を押すと、線と両端のノードのほかが薄くなる
     test: test_normal_when_wire_crosses_title
+    notes:
+      図のソース: |-
+        `flowchart` は次のソースを使用し、1 行目の向きを `LR`・`RL`・`TB`・`BT` に変える。
+
+        ```text
+        flowchart LR
+          start[受付] --> check[検査]
+          start --> reject[差し戻し]
+          start --> urgent[至急]
+          subgraph inner[内側]
+            store[(保存)] --> done[完了]
+            done --> store
+          end
+          check --> store
+          urgent --> done
+          done --> notice[通知先]
+        ```
+
+        入れ子のグループは、同じソースの `subgraph inner[内側]` 〜 `end` を `subgraph outer[外側]` 〜 `end` で囲み、`LR` と `TB` で描く。
+        `LR` では線が `outer` の開閉のボタンに、`TB` では `inner` の 2 つのボタンに重なる。
+
+        ```text
+        stateDiagram-v2
+          direction LR
+          start --> check
+          start --> reject
+          start --> urgent
+          state inner {
+            store --> done
+            done --> store
+          }
+          check --> store
+          urgent --> done
+          done --> notice
+        ```
+
+        ```text
+        classDiagram
+          Start --> Check
+          Start --> Reject
+          Start --> Urgent
+          namespace inner {
+            class Store
+            class Done
+          }
+          Store --> Done
+          Check --> Store
+          Urgent --> Done
+          Done --> Notice
+        ```
+
+        ```text
+        erDiagram
+          START ||--o{ CHECK : a
+          START ||--o{ REJECT : b
+          START ||--o{ URGENT : c
+          subgraph inner [内側]
+            STORE
+            DONE
+          end
+          STORE ||--o{ DONE : d
+          CHECK ||--o{ STORE : e
+          URGENT ||--o{ DONE : f
+          DONE ||--o{ NOTICE : g
+        ```
+      修正前の計測: |-
+        修正前の配布物の Chromium と WebKit で、画面幅 1600px と 390px のどちらも、次の割合になる。
+        値は、ボタンの中でポインターを受ける面積の割合（Chromium）。
+
+        <!-- table: {"kind": "data"} -->
+
+        | 図 | 開閉のボタン | タイトルのボタン |
+        | --- | --- | --- |
+        | `flowchart` の `LR`・`RL` | 62% | 62% |
+        | `flowchart` の `TB`・`BT` | 45% | 45% |
+        | 入れ子の `LR` の `outer` | 45% | 99% |
+        | 入れ子の `TB` の `inner` | 45% | 45% |
+        | `stateDiagram-v2` | 62% | 62% |
+        | `classDiagram` | 70% | 100% |
+        | `erDiagram` | 46% | 67% |
+
+        <!-- /table -->
 tags:
   - name: topic:map
     main: true

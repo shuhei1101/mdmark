@@ -707,14 +707,48 @@ scenarios:
       - コピーのフォルダに、適用する前の `notes/c.md` がある
       - 終了コードが 0 以外
     test: test_error_when_index_points_outside
+  - name: '正常シナリオ（map の id: のリンク先を警告にする設定がある）'
+    setup:
+      - name: 'id: のリンク先を持つフォルダ'
+        description: 正常シナリオのフォルダの設定に、map の `id:` のリンク先を警告にする設定を記載し、文書 1 つに `click A "id:SC-1"` の行を持つ flowchart の map の範囲を記載したもの
+        notes: '`mdmark check` では、ノード A を指す `map_invalid_value` のずれが 1 件出る状態にする'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        participant F as フォルダ
+        W->>C: mdmark upgrade
+        C->>F: 書き換えうるファイルをコピーのフォルダへ写す
+        C->>F: v0.4.0・v0.5.0 の手順をバージョンの順に適用する
+        C->>C: mdmark check と同じ点検を実行する（id: のリンク先のずれは、点検の失敗に数えない）
+        C->>F: 設定の version を v0.5.0 にする
+        C-->>W: 適用した手順・変更履歴の行・コピーのフォルダの場所・終了コード 0
+      ```
+
+      <!-- /map -->
+    expected:
+      - 設定と文書が v0.4.0・v0.5.0 の手順のとおりに書き換わり、コピーから戻っていない
+      - 設定の `version` が `v0.5.0` で、終了コードが 0
+      - その後に実行した `mdmark check` に、ノード A を指す `map_invalid_value` のずれが 1 件出る
+    test: test_normal_when_map_id_link_warned
+    refs:
+      - to: SC-472-78
+        item: 'scenarios[正常シナリオ（map の id: のリンク先を警告にする）]'
+        type: references
+        when: 'シナリオ「正常シナリオ（map の id: のリンク先を警告にする設定がある）」を変える場合に、警告にする設定の意味がシナリオ『設定と索引を点検する』と一致するかを確認する。'
 lead: 文書の作成者が `mdmark upgrade` を実行し、設定の手元のバージョンから目標のバージョンまでの移行の手順をバージョンの順に適用し、点検に合格してから設定のバージョンを書き換え、その範囲の変更履歴を受け取る。
 primary_actor: 文書の作成者
 trigger: 新しいバージョンが出て、文書の作成者がそのバージョンの CLI と配布物を使用したくなった
 preconditions:
   - 文書の作成者の手元に Node 24 以降がある
   - 手元に `mdmark.config.yaml` がある
-success_guarantee: 手元のバージョンより新しく目標のバージョン以下のバージョンの移行の手順がバージョンの順に該当し、`mdmark check` と同じ点検が通り、設定の `version` が目標のバージョンになる。適用したバージョンの範囲の変更履歴の行と、コピーのフォルダの場所が出る。
-minimal_guarantee: 手順の途中で失敗したとき・適用した後の点検が通らないときは、書き換えた全てのファイルをコピーから戻し、設定の `version` を変えない。次の `upgrade` は同じ手元のバージョンからもう一度適用できる。
+success_guarantee: 手元のバージョンより新しく目標のバージョン以下のバージョンの移行の手順がバージョンの順に該当し、`mdmark check` と同じ点検（設定で警告にした map の `id:` のリンク先は、失敗に数えない）が通り、設定の `version` が目標のバージョンになる。適用したバージョンの範囲の変更履歴の行と、コピーのフォルダの場所が出る。
+minimal_guarantee: 手順の途中で失敗したとき・適用した後の点検が（map の `id:` のリンク先のずれを除いて）通らないときは、書き換えた全てのファイルをコピーから戻し、設定の `version` を変えない。次の `upgrade` は同じ手元のバージョンからもう一度適用できる。
 frequency: バージョンが上がるたびに 1 回
 refs:
   - to: SC-472-78
@@ -726,3 +760,4 @@ tags:
     main: true
   - name: topic:移行
   - name: topic:cli
+  - name: topic:map

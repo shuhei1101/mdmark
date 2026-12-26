@@ -1720,7 +1720,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: タイトルの行の近くにラベルを持つ map の Markdown
         description: 外のノードからグループの中のノードへ、ラベルを持つ線を引いた `flowchart LR` と `flowchart TB` を 1 つずつ map の範囲に持つ文書
-        notes: グループのタイトルは 1 行の `内側`。線は `check -->|検査の結果| store` で、ラベルを線の中央に配置するとタイトルの行に重なる
+        notes: 図のソースは、このシナリオの補足『図のソース』のとおり。どちらの図も、修正前の配布物の Chromium と WebKit で、`検査の結果` のラベルが `内側` のタイトルの行に重なることを確認済み
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1742,6 +1742,23 @@ scenarios:
       - どちらの図も、`検査の結果` のラベルが描かれ、ラベルの矩形が、グループのタイトルの行の矩形ともノードの矩形とも重ならない
       - グループのタイトル `内側` の文字の全体が表示されている
     test: test_normal_when_wire_label_near_title
+    notes:
+      図のソース: |-
+        1 行目の向きを `LR` と `TB` に変えて使用する。
+
+        ```text
+        flowchart LR
+          start[受付] --> check[検査]
+          start --> reject[差し戻し]
+          start --> urgent[至急]
+          subgraph inner[内側]
+            store[(保存)] --> done[完了]
+            done --> store
+          end
+          check -->|検査の結果| store
+          urgent --> done
+          done --> notice[通知先]
+        ```
 tags:
   - name: topic:map
     main: true
