@@ -45134,9 +45134,10 @@ test("test_normal_when_markdown_description", async () => {
           "",
           "| 名前 | 値 |",
           "| --- | --- |",
-          `| い${word}の後ろ | 1 |`,
-          "| あ | 2 |",
-          "| う | 3 |",
+          // ツールチップは 1 行目の単語のみに付き、中の文字が混ざると 1 行目と 2 行目の順が逆になる
+          `| ${word}の後ろ | 1 |`,
+          `| ${word}は | 2 |`,
+          "| あ | 3 |",
           "",
           "<!-- /table -->",
           "",
@@ -45227,13 +45228,17 @@ test("test_normal_when_markdown_description", async () => {
     selector: "button.mdmark-sort",
   });
   sort.click();
-  expect(firstCellTexts(table)).toEqual(["う", "いワークスペースの後ろ", "あ"]);
+  expect(firstCellTexts(table)).toEqual([
+    "ワークスペースは",
+    "ワークスペースの後ろ",
+    "あ",
+  ]);
   chooseCopyFormat({ el: table, format: "tsv" });
   await vi.waitFor(() => {
     expect(writeText).toHaveBeenCalled();
   });
   expect(firstCopiedText(writeText)).toBe(
-    "名前\t値\nう\t3\nいワークスペースの後ろ\t1\nあ\t2",
+    "名前\t値\nワークスペースは\t2\nワークスペースの後ろ\t1\nあ\t3",
   );
   // 検証: 記号を持たない意味
   const marker = defined(termsNamed({ el, text: "マーカー" })[0]);
@@ -45619,9 +45624,9 @@ const fixturesOf = (label: HTMLElement): number[] => {
 const leftsOf = (positions: number[]): number[] =>
   positions.filter((...[, index]) => index % 2 === 0);
 
-/** 文字の中の、太字・リンク・行内のコード */
+/** 文字の中の、太字・リンク・行内のコード・コメントのマーカー */
 const markupsOf = (label: HTMLElement): Element[] => [
-  ...label.querySelectorAll("strong, a, code"),
+  ...label.querySelectorAll("strong, a, code, mark.mdmark-comment-mark"),
 ];
 
 /** 文字の 1 行の高さを超える、装飾の矩形の高さ（1px までの端数を除く） */
@@ -45682,6 +45687,10 @@ test("test_normal_when_inline_markup_in_labels_across_browsers", async () => {
   const marked = await mountLabels({ kind: "plain", comments });
   expect(labelsOf(marked.el).map(labelLines)).toEqual(lines);
   expect(labelsOf(marked.el).map(fixturesOf)).toEqual(fixtures);
+  expect(labelsOf(marked.el).map((label) => markupsOf(label).length)).toEqual(
+    Array.from({ length: LABEL_COUNT }, () => 3),
+  );
+  expect(labelsOf(marked.el).flatMap(tallMarkups)).toEqual([]);
   // 実行・検証: 装飾の各行の高さが 1 行を超えず、部品の位置と目次の文字が変わらない
   for (const kind of ["strong", "link", "code"]) {
     const { el } = await mountLabels({ kind, comments: [] });
@@ -45862,6 +45871,46 @@ const uncoveredPoints = (element: Element): string[] => {
   return missed;
 };
 
+/** 要素の中の 2px ごとの点のうち、線の押せる範囲が重なる点（画面の座標） */
+const wirePointsIn = (element: Element): Array<{ x: number; y: number }> => {
+  const box = element.getBoundingClientRect();
+  const points: Array<{ x: number; y: number }> = [];
+  for (let x = box.left + 1; x < box.right - 1; x += 2) {
+    for (let y = box.top + 1; y < box.bottom - 1; y += 2) {
+      const stacked = document.elementsFromPoint(x, y);
+      if (stacked.some((part) => part.closest(".map-wire-hit") !== null)) {
+        points.push({ x, y });
+      }
+    }
+  }
+  return points;
+};
+
+/** 要素を画面に入れて、線の押せる範囲が重なる点のうち中ほどの点を押す */
+const pressOnWire = async (target: HTMLElement): Promise<void> => {
+  target.scrollIntoView({ block: "center", inline: "center" });
+  await nextFrames();
+  const points = wirePointsIn(target).filter(({ x, y }) =>
+    target.contains(document.elementFromPoint(x, y)),
+  );
+  const { x, y } = defined(points[Math.floor(points.length / 2)]);
+  const box = target.getBoundingClientRect();
+  await userEvent.click(target, {
+    position: { x: x - box.left, y: y - box.top },
+  });
+};
+
+/** 開いたグループのタイトルの行のうち、線の押せる範囲が重なる行の数 */
+const countCrossedTitles = async (figure: Element): Promise<number> => {
+  let count = 0;
+  for (const head of titleHeadsOf(figure)) {
+    head.scrollIntoView({ block: "center", inline: "center" });
+    await nextFrames();
+    if (wirePointsIn(head).length > 0) count += 1;
+  }
+  return count;
+};
+
 /** 開いたグループのタイトルの行 */
 const titleHeadsOf = (figure: Element): HTMLElement[] => [
   ...figure.querySelectorAll<HTMLElement>(
@@ -45924,6 +45973,10 @@ test("test_normal_when_map_wire_crosses_title_across_browsers", async () => {
       for (const [index, kind] of kinds.entries()) {
         const label = `${String(width)} ${kind}`;
         const figure = at(index);
+        await expect(
+          countCrossedTitles(figure),
+          label,
+        ).resolves.toBeGreaterThan(0);
         await expectTitleRowsPressable({ figure, label });
         for (const group of figure.querySelectorAll<HTMLElement>(
           ".map-group:not(.map-closed-group)",
@@ -45951,14 +46004,11 @@ test("test_normal_when_map_wire_crosses_title_across_browsers", async () => {
       expect(rows.map(({ lineCount }) => lineCount)).toEqual([1, 2]);
       expect(rows[1]?.title.textContent).toBe("受付の窓口の各工程");
       await expect(targetSizeIssues(el)).resolves.toEqual([]);
-      // 実行・検証: タイトルを押すと中へ入り、線は選ばれない
+      // 実行・検証: 線が重なる位置でタイトルを押すと中へ入り、線は選ばれない
       const flow = () => at(0);
       const selected = () => flow().querySelectorAll("[data-selected]").length;
-      const press = async (selector: string): Promise<void> => {
-        const target = find({ type: HTMLElement, el: flow(), selector });
-        target.scrollIntoView({ block: "center", inline: "center" });
-        await userEvent.click(target);
-      };
+      const press = (selector: string): Promise<void> =>
+        pressOnWire(find({ type: HTMLElement, el: flow(), selector }));
       await press('[data-group-enter="inner"]');
       await vi.waitFor(() => {
         expect(flow().querySelector(".map-group.is-entered")).not.toBeNull();
@@ -45981,11 +46031,14 @@ test("test_normal_when_map_wire_crosses_title_across_browsers", async () => {
         expect(flow().querySelectorAll(".map-dim").length).toBeGreaterThan(0);
       });
       pressMap({ target: hit });
-      // 実行・検証: 開閉のボタンを押すとグループが閉じる
+      expect(flow().querySelectorAll(".map-dim")).toHaveLength(0);
+      // 実行・検証: 線が重なる位置で開閉のボタンを押すとグループが閉じ、線は選ばれない
       await press('[data-group-toggle="inner"]');
       await vi.waitFor(() => {
         expect(flow().querySelector(".map-closed-group")).not.toBeNull();
       });
+      expect(selected()).toBe(0);
+      expect(flow().querySelectorAll(".map-dim")).toHaveLength(0);
       handles.pop()?.destroy();
       el.remove();
     }

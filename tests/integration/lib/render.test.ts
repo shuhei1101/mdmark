@@ -6474,12 +6474,12 @@ test("test_normal_when_many_descriptions", async () => {
   // 実行: 初回を除き、続けて 5 回ずつ測る
   const html = render({ markdown, index: written });
   render({ markdown, index: plain });
-  const differences = Array.from(
-    { length: 5 },
-    () => timeOf(written) - timeOf(plain),
-  );
-  // 検証
-  expect(Math.min(...differences)).toBeLessThanOrEqual(DESCRIPTIONS_LIMIT_MS);
+  const fastestOf = (index: MdmarkIndex): number =>
+    Math.min(...Array.from({ length: 5 }, () => timeOf(index)));
+  const writtenTime = fastestOf(written);
+  const plainTime = fastestOf(plain);
+  // 検証: それぞれの最小の差
+  expect(writtenTime - plainTime).toBeLessThanOrEqual(DESCRIPTIONS_LIMIT_MS);
   const tips = tipBodies(html);
   expect(tips).toHaveLength(DESCRIPTION_COUNT);
   for (const [index, tip] of tips.entries()) {
