@@ -109,6 +109,8 @@ export declare const revealTableRow: ({ wrapper, row, }: {
     wrapper: HTMLElement;
     row: HTMLTableRowElement;
 }) => boolean;
+/** 狭い幅で隠す列を、通知を待たずに今の幅で判定して適用する。工程に区切った処理で、狭い幅で隠す列を持たない表と、操作を付けていない表では何もしない */
+export declare const hideNarrowColumnsSteps: (wrapper: HTMLElement) => LayoutSteps<void>;
 /** `replaceTableRows` の引数 */
 type ReplaceRowsOptions = {
     /** `attachTables` を付けた `div.mdmark-table` */
@@ -121,6 +123,8 @@ type ReplaceRowsOptions = {
     beforeMeasure?: (() => void) | undefined;
     /** 列の幅を決めた後に呼ぶ（本文のフォーカスを戻す） */
     restoreFocus?: (() => void) | undefined;
+    /** 要素の高さに収めた表の、縦のスクロールの位置を先頭へ戻すか（既定 `false`） */
+    resetScroll?: boolean | undefined;
 };
 /** 表を包む横にスクロールする要素へ、スクロールせずにフォーカスを移す（`tabindex` が無ければ `-1` を付ける） */
 export declare const focusTableScroller: (scroller: HTMLElement) => void;

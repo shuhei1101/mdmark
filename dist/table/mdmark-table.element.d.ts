@@ -1,4 +1,5 @@
 import { type LayoutSteps } from "../shared/layout-steps.logic.ts";
+import type { MdmarkScrollPosition } from "../shared/scroll-position.logic.ts";
 import { type MdmarkTableCellEditDetail } from "./mdmark-table.interact.ts";
 import { type MdmarkTableColumn, type MdmarkTableEditCaret, type MdmarkTableFeatures, type MdmarkTableRow, type MdmarkTableRowProcessing, type MdmarkTableState } from "./mdmark-table.logic.ts";
 export type { MdmarkTableCellEditDetail };
@@ -30,6 +31,9 @@ export declare class MdmarkTableElement extends BaseElement {
     /** 表を要素の高さに収め、表の中で縦と横にスクロールさせるか（既定 `false`） */
     get fill(): boolean | undefined;
     set fill(value: boolean | undefined);
+    /** スクロール位置の扱い（`fill` の表のみ参照する）。`resetKey` が前に描いた値と違うと、縦の位置を先頭へ戻す */
+    get scrollPosition(): MdmarkScrollPosition | undefined;
+    set scrollPosition(value: MdmarkScrollPosition | undefined);
     /** 1 ページの行数。`undefined`・`null` は区切らない */
     get pageSize(): number | null | undefined;
     set pageSize(value: number | null | undefined);

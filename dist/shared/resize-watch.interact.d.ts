@@ -1,6 +1,6 @@
 import { type LayoutSteps } from "./layout-steps.logic.ts";
-/** 再計算の種類の並び。1 回の描画の更新で、この順に進める。`width`（列の幅）・`hide`（狭い幅で隠す列）・`layout`（表のメニューのボタンの位置・ピン止め）・`sticky`（見出し行と集計の行の固定） */
-export declare const RESIZE_PHASES: readonly ["width", "hide", "layout", "sticky"];
+/** 再計算の種類の並び。1 回の描画の更新で、この順に進める。`width`（列の幅）・`hide`（狭い幅で隠す列）・`layout`（表のメニューのボタンの位置・ピン止め）・`sticky`（見出し行と集計の行の固定）・`overscroll`（端に達した後のスクロールを外側へ伝えない要素の判定） */
+export declare const RESIZE_PHASES: readonly ["width", "hide", "layout", "sticky", "overscroll"];
 /** 再計算の種類 */
 export type ResizePhase = (typeof RESIZE_PHASES)[number];
 /** 大きさが変わった要素の通知を受け取り、進める処理の並びを返却する関数。1 つの処理の例外は、ほかの処理を止めない */

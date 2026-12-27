@@ -37,6 +37,7 @@ export type { MdmarkCommentDeleteDetail, MdmarkCommentEditRequestDetail, MdmarkC
 export type { MdmarkCommentEditDetail, MdmarkCommentQuoteDetail, MdmarkCommentRemoveDetail, MdmarkCommentsElement, MdmarkSelectionActionDetail, } from "./comments/mdmark-comments.element.ts";
 export type { MdmarkGraphElement, MdmarkParamChangeDetail, MdmarkParamGraphElement, } from "./diagram/mdmark-graph.element.ts";
 export type { MdmarkMapElement, MdmarkNodeClickDetail, } from "./map/mdmark-map.element.ts";
+export type { MdmarkScrollPosition } from "./shared/scroll-position.logic.ts";
 export type { MdmarkTableCellEditDetail, MdmarkTableElement, MdmarkTableRowAddDetail, MdmarkTableRowClickDetail, } from "./table/mdmark-table.element.ts";
 export type { MdmarkTableAddFeature, MdmarkTableColumn, MdmarkTableEditCaret, MdmarkTableFeatures, MdmarkTableRow, MdmarkTableState, MdmarkTableValidateKey, MdmarkTableValue, } from "./table/mdmark-table.logic.ts";
 export type { MdmarkViewElement, MdmarkViewItem, MdmarkViewItemClickDetail, MdmarkViewRenderCard, } from "./views/mdmark-view.element.ts";

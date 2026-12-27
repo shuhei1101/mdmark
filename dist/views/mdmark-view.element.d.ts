@@ -1,3 +1,4 @@
+import type { MdmarkScrollPosition } from "../shared/scroll-position.logic.ts";
 import type { FilterKind } from "../table/table.logic.ts";
 import { type MdmarkViewBoardColumn, type ViewIconName } from "./spec.ts";
 /** ビューのカスタム要素の項目 */
@@ -72,6 +73,9 @@ export declare class MdmarkViewElement extends BaseElement {
     /** `true` でボードと表形式の表を要素の高さに収め、中でスクロールさせる */
     get fill(): boolean | undefined;
     set fill(value: boolean | undefined);
+    /** スクロール位置の扱い（`fill` のビューのみ参照する）。`resetKey` が前に描いた値と違うと、縦の位置を先頭へ戻す */
+    get scrollPosition(): MdmarkScrollPosition | undefined;
+    set scrollPosition(value: MdmarkScrollPosition | undefined);
     /** 要素の幅が `stackMaxWidth` 以下かで、描き直さずにボードを縦に並べるかを切り替える */
     applyStacked(): void;
     /** 登録する前に代入されていたプロパティを取り出してアクセサーへ設定し、描画を予約する */

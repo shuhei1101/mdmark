@@ -148,6 +148,7 @@ export declare const checkTableSpec: (spec: {
     rowProcessing?: unknown;
     totalRows?: unknown;
     fill?: unknown;
+    scrollPosition?: unknown;
 }) => TableSpecIssue | undefined;
 /** 行の値をセルに出す文字にする（文字列の配列は `, ` でつなぐ） */
 export declare const cellText: (value: MdmarkTableValue | string[] | undefined) => string;

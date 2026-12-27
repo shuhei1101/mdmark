@@ -65,12 +65,13 @@ type ViewElementOptions = {
     stackMaxWidth: unknown;
     dragScroll: unknown;
     fill: unknown;
+    scrollPosition: unknown;
 };
 /** 誤りの指定の名前と内容 */
 type ViewOptionIssue = {
     name: string;
     reason: string;
 };
-/** `order`・`columnEmptyText`・`boardColumns`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll`・`fill` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
-export declare const checkViewElementOptions: ({ order, columnEmptyText, boardColumns, viewSwitch, filterDrawer, dragScroll, fill, stackMaxWidth, }: ViewElementOptions) => ViewOptionIssue | undefined;
+/** `order`・`columnEmptyText`・`boardColumns`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll`・`fill`・`scrollPosition` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
+export declare const checkViewElementOptions: ({ order, columnEmptyText, boardColumns, viewSwitch, filterDrawer, dragScroll, fill, scrollPosition, stackMaxWidth, }: ViewElementOptions) => ViewOptionIssue | undefined;
 export {};
