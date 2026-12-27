@@ -839,6 +839,7 @@ notes:
     | `MdmarkTableColumn` の `sortOrder` | sort・並べ替え・順・order・sortable | `sortable`・表の部品の `sortOrder` | 別に新規作成する。`sortable` は列の並べ替えの可否で、値ごとの番号の組と意味が違う。値の型は表の部品の `sortOrder` の列 1 つ分と同じにし、`toTableOptions` で列の位置をキーにして指定する |
     | `cellHtml` | セル・HTML・チップ | `cellText`・`renderTypeCell`（`table.part.ts`、型の値ごとの `span.mdmark-type-chip`） | `cellText` は既存を使用する（配列でない値）。配列のチップは別に新規作成する。`renderTypeCell` は階層の表の `a \| b` の型名を分ける処理で、入力も class も意味が違う |
     | `withAddedColumns` | 加わる・列・状態・混ぜる・added・merge・missing | `toInternalState`（このファイル）・`withColumnsFeature`（`mdmark-table.element.ts` の内部の関数） | 別に新規作成する。`toInternalState` は公開の状態を受け、省いたキーを全ての列の定義で補う。候補は記録した内部の状態を受け、加わった列のみ補う。`withColumnsFeature` は機能の並びのみを変える |
+    | `scrollPositionIssue`（内部の関数） | 確認・スクロール・issue・scroll | `checkScrollPosition`（`src/shared/scroll-position.logic.ts`）・`fillIssue`（このファイルの内部の関数） | 既存を使用する。確認は `checkScrollPosition` が受け持ち、結果の `name` を `path` に変えるのみ |
     | `fillIssue`（内部の関数） | 確認・真偽値・boolean・issue | `editAndPageIssue`・`rowProcessingIssue`（このファイルの内部の関数） | 別に新規作成する。候補は編集・ページ・行の処理の指定を確認し、`fill` と関わる値を持たない |
 enums:
   - name: MdmarkTableEditCaret

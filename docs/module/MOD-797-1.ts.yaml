@@ -449,6 +449,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `MdmarkViewRenderCard` | render・描き方・関数の型 | `MdmarkTableColumn` の `render`（`(value, row) => Node \| string`） | 別に新規作成する。引数がセルの値と行ではなく項目で、意味が違う。返却する型 `Node \| string` は同じにする |
+    | `takeReset`（非公開のメソッド）・`renderedResetKey`（プロパティ） | 戻す・前の描画・reset・rendered・key | `resetsScroll`・`recordResetKey`・`renderedResetKey`（`mdmark-table.element.ts`） | 別に新規作成する。表は判定と記録の間に描画を終える場合があり、2 つに分ける。ビューは同じ時点で判定と記録をする。同じ見た目のコードは 2 か所目のため、共通化しない |
     | スクロールの位置の記録と復元（`SCROLL_AREAS`） | スクロール・位置・scrollTop・記録・復元 | `captureTableState`・`restoreTableState`（表の並べ替えと絞り込み）、`src/map/list.ts` の一覧の表示のスクロールの位置 | 別に新規作成する。前者は表の操作の状態、後者は 1 つの要素の切り替えの前後の値で、描き直しで作り直す複数の要素を対象にしない |
 constants:
   - name: SCROLL_AREAS
