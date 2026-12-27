@@ -2235,6 +2235,14 @@ test("test_render_now_when_reset_key_only", async () => {
   }
 });
 
+/** セルの中に配置する、別の表を包む要素（`fill` の表が自身で付けた属性を持つ） */
+const nestedScroller = (): HTMLElement => {
+  const scroller = document.createElement("div");
+  scroller.className = "nested mdmark-table-scroll";
+  scroller.dataset["mdmarkOverscroll"] = "contain";
+  return scroller;
+};
+
 // fill の表は、縦にはみ出す要素にのみ、外側へ伝えない属性を付ける（正常系）
 test("test_render_now_when_overscroll_contained", async () => {
   // 準備
@@ -2249,10 +2257,20 @@ test("test_render_now_when_overscroll_contained", async () => {
   const many = await contained();
   await assignRows(1);
   const few = await contained();
+  element.columns = filledColumns().map((...[column, index]) =>
+    index === 0 ? { ...column, render: () => nestedScroller() } : column,
+  );
+  await assignRows(20);
+  const nested = await contained();
+  element.columns = filledColumns();
   element.fill = false;
   await assignRows(20);
   const released = await contained();
   // 検証
+  expect(nested.filter((name) => name.startsWith("nested"))).toHaveLength(20);
+  expect(nested.filter((name) => name === "mdmark-table-scroll")).toHaveLength(
+    1,
+  );
   expect(many).toEqual(["mdmark-table-scroll"]);
   expect(few).toEqual([]);
   expect(released).toEqual([]);

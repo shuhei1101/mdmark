@@ -1466,6 +1466,12 @@ files:
     related:
       - to: src/section/side-toc.interact.ts
         type: tests
+  - path: unit/src/table/table-inset.interact.browser.test.ts
+    description: 「要素の左右の余白と罫線の幅の合計」を確認するブラウザで実行する単体テストで、table-inset.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:テーブル, topic:幅, topic:余白]
+    related:
+      - to: src/table/table-inset.interact.ts
+        type: tests
   - path: unit/src/table/table-fill.interact.browser.test.ts
     description: 「要素の高さに収めた表の、縦のはみ出しの判定・縮めても残す高さ・先頭へ戻す処理」を確認するブラウザで実行する単体テストで、table-fill.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:テーブル, topic:スクロール, topic:高さ]
