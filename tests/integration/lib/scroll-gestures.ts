@@ -28,29 +28,45 @@ const wheel: Gesture = async ({ target, direction }) => {
   await wait(SETTLE_MS);
 };
 
-/** 指を縦に動かし、止めてから離す（CDP で送信するため、Chromium のみ） */
-const swipe: Gesture = async ({ target, direction }) => {
-  const { x, y } = centerOf(target);
-  const send = async (
-    ...[type, distance]: [type: "touchStart" | "touchMove", distance: number]
-  ): Promise<void> => {
+/** 指を `start` から上へ `distances`（px。負の値は下）の順に動かし、慣性のスクロールを付けないように止めてから離す（CDP で送信するため、Chromium のみ） */
+export const dragFinger = async ({
+  start,
+  distances,
+}: {
+  start: { x: number; y: number };
+  distances: number[];
+}): Promise<void> => {
+  const send = async ({
+    type,
+    distance,
+  }: {
+    type: "touchStart" | "touchMove";
+    distance: number;
+  }): Promise<void> => {
     await cdp().send("Input.dispatchTouchEvent", {
       type,
       touchPoints: [
-        { ...toPagePoint({ x, y: y - distance * direction }), id: 0 },
+        { ...toPagePoint({ x: start.x, y: start.y - distance }), id: 0 },
       ],
     });
   };
-  await send("touchStart", 0);
-  for (const distance of SWIPE_DISTANCES) {
-    await send("touchMove", distance);
+  await send({ type: "touchStart", distance: 0 });
+  for (const distance of distances) {
+    await send({ type: "touchMove", distance });
   }
-  // 指を止めてから離し、慣性のスクロールを付けない
   await wait(SETTLE_MS);
-  await send("touchMove", SWIPE_DISTANCES.at(-1) ?? 0);
+  await send({ type: "touchMove", distance: distances.at(-1) ?? 0 });
   await cdp().send("Input.dispatchTouchEvent", {
     type: "touchEnd",
     touchPoints: [],
+  });
+};
+
+/** 要素の中央から指を縦に動かす */
+const swipe: Gesture = async ({ target, direction }) => {
+  await dragFinger({
+    start: centerOf(target),
+    distances: SWIPE_DISTANCES.map((distance) => distance * direction),
   });
   await wait(SETTLE_MS);
 };

@@ -10,7 +10,6 @@ import type {
 } from "../../../src/index.ts";
 import { defined, isRecord } from "../../../src/shared/narrow.logic.ts";
 import { checked, itemsOf } from "../../checked.ts";
-import { toPagePoint } from "../../page-point.ts";
 import { unchecked } from "../../unchecked.ts";
 import {
   hasTouch,
@@ -42,6 +41,7 @@ import {
   tableStateOf,
 } from "./resized-tables.ts";
 import {
+  dragFinger,
   expectHeldAtEnds,
   expectPageScrolled,
   prepareScrollPage,
@@ -6714,7 +6714,7 @@ test("test_normal_when_filled_table_overscrolled_across_browsers", async () => {
     width: 360,
     spec: {
       ...fillSpec(50),
-      features: { add: { keyTitle: "ID" } },
+      features: { add: { keyTitle: "ID" }, count: {} },
       fill: true,
     },
   });
@@ -8377,9 +8377,6 @@ const checkInterruptedPresses = async (table: PressTable): Promise<void> => {
   }
 };
 
-/** 指を離す前に止めておく時間（ms）。慣性が付かない長さ */
-const FINGER_REST_MS = 200;
-
 /** 余白を指で動かしてスクロールしても編集を続け、続けたタップで確定することを確認する（指の動きは CDP で送信するため、Chromium のみ） */
 const checkTouchScroll = async (table: PressTable): Promise<void> => {
   const { element, log, save } = table;
@@ -8387,30 +8384,10 @@ const checkTouchScroll = async (table: PressTable): Promise<void> => {
   save.scrollIntoView({ block: "center" });
   startOwnerEdit({ element, value: "変更後" });
   const top = window.scrollY;
-  const x = window.innerWidth / 2;
-  const from = window.innerHeight - 50;
-  const finger = (y: number) => [{ ...toPagePoint({ x, y }), id: 0 }];
-  // 実行
-  const session = cdp();
-  await session.send("Input.dispatchTouchEvent", {
-    type: "touchStart",
-    touchPoints: finger(from),
-  });
-  for (const distance of [20, 40, 60, 80, 100]) {
-    await session.send("Input.dispatchTouchEvent", {
-      type: "touchMove",
-      touchPoints: finger(from - distance),
-    });
-  }
-  // 指を止めてから離し、慣性のスクロールで `保存` が画面の外へ出ないようにする
-  await new Promise((resolve) => setTimeout(resolve, FINGER_REST_MS));
-  await session.send("Input.dispatchTouchEvent", {
-    type: "touchMove",
-    touchPoints: finger(from - 100),
-  });
-  await session.send("Input.dispatchTouchEvent", {
-    type: "touchEnd",
-    touchPoints: [],
+  // 実行: 慣性のスクロールで `保存` が画面の外へ出ないよう、止めてから離す
+  await dragFinger({
+    start: { x: window.innerWidth / 2, y: window.innerHeight - 50 },
+    distances: [20, 40, 60, 80, 100],
   });
   // 検証
   await vi.waitFor(() => {
