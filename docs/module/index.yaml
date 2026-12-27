@@ -206,6 +206,10 @@ items:
   summary: ライブラリ本体 / 記法の共通 / scroller.interact.ts
 - page: MOD-1121-1.ts.yaml
   summary: ライブラリ本体 / 記法の共通 / reading-position.interact.ts
+- page: MOD-1138-1.ts.yaml
+  summary: ライブラリ本体 / 記法の共通 / overscroll.interact.ts
+- page: MOD-1138-2.ts.yaml
+  summary: ライブラリ本体 / 記法の共通 / scroll-position.logic.ts
 - page: MOD-472-222.ts.yaml
   summary: ライブラリ本体 / 見出しとセクション / section.interact.ts
 - page: MOD-472-219.ts.yaml

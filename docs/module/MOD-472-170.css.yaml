@@ -687,6 +687,10 @@ styles:
       - class_name: .mdmark .mdmark-view-column-footer
         target: ボードの列の末尾の要素の差し込む場所
         value: '`display: contents` にし、中の要素の包含ブロックを列の全体にする（アプリの CSS の `position: sticky` で、ボードのスクロールする範囲の下端に留められる）。`[data-drag-scroll]` のボードでは `cursor: auto` にし、中の要素のカーソルを `grab` にしない。印刷でも同じ規則を適用する'
+      - class_name: '[data-mdmark-overscroll="contain"]'
+        target: 端に達した後のスクロールを外側へ伝えない要素
+        value: '`overscroll-behavior-y: contain`。横の指定は変えない'
+        notes: 属性は `attachOverscrollContain` が、縦にはみ出している要素にのみ付ける。はみ出さない要素に指定すると、要素の上からページをスクロールできなくなる
     refs:
       - to: SCR-472-4
         type: requires
