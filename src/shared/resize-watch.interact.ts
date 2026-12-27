@@ -5,8 +5,14 @@ import {
 } from "./layout-steps.logic.ts";
 import { defined } from "./narrow.logic.ts";
 
-/** 再計算の種類の並び。1 回の描画の更新で、この順に進める。`width`（列の幅）・`hide`（狭い幅で隠す列）・`layout`（表のメニューのボタンの位置・ピン止め）・`sticky`（見出し行と集計の行の固定） */
-export const RESIZE_PHASES = ["width", "hide", "layout", "sticky"] as const;
+/** 再計算の種類の並び。1 回の描画の更新で、この順に進める。`width`（列の幅）・`hide`（狭い幅で隠す列）・`layout`（表のメニューのボタンの位置・ピン止め）・`sticky`（見出し行と集計の行の固定）・`overscroll`（端に達した後のスクロールを外側へ伝えない要素の判定） */
+export const RESIZE_PHASES = [
+  "width",
+  "hide",
+  "layout",
+  "sticky",
+  "overscroll",
+] as const;
 
 /** 再計算の種類 */
 export type ResizePhase = (typeof RESIZE_PHASES)[number];

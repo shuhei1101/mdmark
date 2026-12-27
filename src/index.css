@@ -1996,6 +1996,11 @@
       }
     }
 
+    /* 端に達した後のスクロールを外側へ伝えない要素（縦にはみ出す要素にのみ付く） */
+    [data-mdmark-overscroll="contain"] {
+      overscroll-behavior-y: contain;
+    }
+
     /* 表を包む要素の中で縦にスクロールする表: 見出し行と集計の行を、行のまとまりごとに包む要素の上端と下端に留める */
     [data-mdmark-sticky="self"] > table > :is(thead, tfoot) {
       position: sticky;

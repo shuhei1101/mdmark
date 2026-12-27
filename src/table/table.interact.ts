@@ -295,13 +295,30 @@ const narrowTargetOf = ({
   return narrowTarget ?? root;
 };
 
-/** `narrowTarget` の幅を `watchResize` で確認し、狭い幅で隠す列の集まりが変わったときだけ `apply` の処理を進める。最初の判定は最初の通知で行い、付けた直後に続けて戻す表の状態を、全ての列を表示した状態で適用させる。狭い幅で隠す列が無ければ何もしない。監視を止める関数を返却する */
+/** 余白と枠線を除いた中身の幅（px。`ResizeObserver` の `contentRect.width` と同じ。求められなければ 0） */
+const contentWidthOf = (element: HTMLElement): number => {
+  const style = getComputedStyle(element);
+  const width = Number.parseFloat(style.width) || 0;
+  if (style.boxSizing !== "border-box") {
+    return width;
+  }
+  return [
+    style.paddingLeft,
+    style.paddingRight,
+    style.borderLeftWidth,
+    style.borderRightWidth,
+  ].reduce((...[rest, edge]) => rest - (Number.parseFloat(edge) || 0), width);
+};
+
+/** `narrowTarget` の幅を `watchResize` で確認し、狭い幅で隠す列の集まりが変わったときだけ `apply` の処理を進める。最初の判定は最初の通知で行い、付けた直後に続けて戻す表の状態を、全ての列を表示した状態で適用させる。狭い幅で隠す列が無ければ何もしない。通知を待たずに今の幅で判定する処理を `narrowHiders` に記録し、監視を止める関数を返却する */
 const attachNarrowHide = ({
+  wrapper,
   narrowTarget,
   narrowHide,
   current,
   apply,
 }: {
+  wrapper: HTMLElement;
   narrowTarget: HTMLElement;
   narrowHide: Array<{ column: number; maxWidth: number }>;
   current: Set<number>;
@@ -328,6 +345,12 @@ const attachNarrowHide = ({
       yield* apply(next);
     }
   };
+  narrowHiders.set(wrapper, function* () {
+    yield "read";
+    const width = contentWidthOf(narrowTarget);
+    yield "write";
+    yield* updateSteps(width);
+  });
   return watchResize({
     target: narrowTarget,
     phase: "hide",
@@ -389,6 +412,9 @@ const rowReplacers = new WeakMap<
   HTMLElement,
   (options: Omit<ReplaceRowsOptions, "wrapper">) => LayoutSteps<void>
 >();
+
+/** 狭い幅で隠す列を、通知を待たずに今の幅で判定する処理を返却する関数（狭い幅で隠す列を持つ `div.mdmark-table` ごと） */
+const narrowHiders = new WeakMap<HTMLElement, () => LayoutSteps<void>>();
 
 /** 列の幅を決めた後に 1 回だけ呼ぶ関数を受け取る関数（`div.mdmark-table` ごと。決めた後の表はその場で呼ぶ） */
 const widthDecisions = new WeakMap<
@@ -3007,6 +3033,7 @@ const attachTable = function* ({
   });
   cleanups.push(
     attachNarrowHide({
+      wrapper,
       narrowTarget,
       narrowHide,
       current: narrowHidden,
@@ -3199,12 +3226,27 @@ const attachTable = function* ({
     const values = collectFilters();
     empty.hidden = filterRows(values) > 0 || values.length === 0;
   };
+  /** 縦のスクロールの位置を、`resets` が真なら先頭（収めた表のみ）、`top` があればその位置にする */
+  const writeTop = ({
+    resets,
+    top,
+  }: {
+    resets: boolean;
+    top: number | undefined;
+  }): void => {
+    if (resets) {
+      resetFillScroll(scroller);
+    } else if (top !== undefined) {
+      scroller.scrollTop = top;
+    }
+  };
   /** 本文の行と全体の件数だけを置き換える */
   const replaceRows = function* ({
     rowsHtml,
     totalRows: total,
     beforeMeasure,
     restoreFocus,
+    resetScroll,
   }: Omit<ReplaceRowsOptions, "wrapper">): LayoutSteps<void> {
     yield "read";
     const { scrollLeft, scrollTop } = scroller;
@@ -3230,11 +3272,10 @@ const attachTable = function* ({
     if (moved) {
       scroller.scrollLeft = scrollLeft;
     }
-    if (paging.current() !== page) {
-      resetFillScroll(scroller);
-    } else if (movedTop) {
-      scroller.scrollTop = scrollTop;
-    }
+    writeTop({
+      resets: resetScroll || paging.current() !== page,
+      top: movedTop ? scrollTop : undefined,
+    });
     if (hasPager && paging.current() !== page) {
       notifyState();
     }
@@ -4046,6 +4087,16 @@ export const revealTableRow = ({
   return pageControls.get(wrapper)?.revealRow(row) ?? false;
 };
 
+/** 狭い幅で隠す列を、通知を待たずに今の幅で判定して適用する。工程に区切った処理で、狭い幅で隠す列を持たない表と、操作を付けていない表では何もしない */
+export const hideNarrowColumnsSteps = function* (
+  wrapper: HTMLElement,
+): LayoutSteps<void> {
+  const hide = narrowHiders.get(wrapper);
+  if (hide) {
+    yield* hide();
+  }
+};
+
 /** `replaceTableRows` の引数 */
 type ReplaceRowsOptions = {
   /** `attachTables` を付けた `div.mdmark-table` */
@@ -4058,6 +4109,8 @@ type ReplaceRowsOptions = {
   beforeMeasure?: (() => void) | undefined;
   /** 列の幅を決めた後に呼ぶ（本文のフォーカスを戻す） */
   restoreFocus?: (() => void) | undefined;
+  /** 要素の高さに収めた表の、縦のスクロールの位置を先頭へ戻すか（既定 `false`） */
+  resetScroll?: boolean | undefined;
 };
 
 /** 表を包む横にスクロールする要素へ、スクロールせずにフォーカスを移す（`tabindex` が無ければ `-1` を付ける） */
