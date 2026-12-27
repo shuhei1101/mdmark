@@ -118,6 +118,16 @@ fields:
     type: bool
     description: '`true` の場合、ボードと表形式の表を要素の高さに収め、はみ出した分をその中で縦・横にスクロールさせる。`stackMaxWidth` で列を縦に並べたボードは、中で縦にスクロールさせる。表形式の表は、行が少なく要素の高さに収まる場合は、行の高さに合わせる。要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。印刷では高さを制限しない。省くと `false`（中身の高さまで伸びる）'
     example: 'true'
+  - key: scrollPosition
+    title: スクロールの位置
+    type: object
+    description: 項目か `scrollPosition.resetKey` を指定し直した場合の、ボードと表形式の表の中のスクロールの位置の扱い。`fill` が `true` のビューのみが参照する。キーと意味は、表のカスタム要素の `scrollPosition` と同じ。省くと、縦と横の位置を保つ。オブジェクトでない値と、知らないキーを持つ組は受け付けず、要素の場所に誤りの通知を出す
+    example: '{"resetKey": "owner=佐藤&q=設計"}'
+  - key: scrollPosition.resetKey
+    title: 先頭へ戻す判定のキー
+    type: string
+    description: アプリの絞り込みの条件など、表示する項目の範囲を表す文字列。比べ方・縦と横の位置の扱い・受け付ける値は、表のカスタム要素の `scrollPosition.resetKey` と同じで、ボードと表形式の表の両方に適用する。文字列でない値は受け付けず、要素の場所に誤りの通知を出す
+    example: owner=佐藤&q=設計
 lifecycle:
   - key: （全体）
     growth: ビューのカスタム要素 1 つに 1 件
@@ -147,6 +157,7 @@ usage:
       - dragScroll
       - sortOrder
       - fill
+      - scrollPosition
 refs:
   - to: DATA-793-1
     type: references
@@ -159,3 +170,4 @@ tags:
     main: true
   - name: topic:カスタム要素
   - name: topic:スクロール
+  - name: topic:位置

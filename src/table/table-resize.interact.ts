@@ -1,5 +1,6 @@
 import type { LayoutSteps } from "../shared/layout-steps.logic.ts";
 import { clampColumnWidth } from "./table.logic.ts";
+import { insetOf } from "./table-inset.interact.ts";
 
 /** 列の幅のつまみにフォーカスして ←・→ キーを 1 回押したときに変える幅（px） */
 export const COLUMN_RESIZE_STEP_PX = 16;
@@ -54,17 +55,6 @@ type DragState = {
   startWidth: number;
   /** `pointerdown` からの最も大きな移動（px） */
   distance: number;
-};
-
-/** セルの左右の余白と罫線の幅の合計（px。配置の無い要素で数にならない値は 0 として数える） */
-const insetOf = (cell: HTMLElement): number => {
-  const style = getComputedStyle(cell);
-  return [
-    style.paddingLeft,
-    style.paddingRight,
-    style.borderLeftWidth,
-    style.borderRightWidth,
-  ].reduce((...[sum, value]) => sum + (Number.parseFloat(value) || 0), 0);
 };
 
 /** 見出しのセルのインラインの幅の指定を除いて測った幅（数にならない `max-content` などは 0）と、見出しの中身が収まる幅と、列の中身が収まる幅のうち最も大きい、列の最小幅（外側の幅。px）を、セルごとに測る */

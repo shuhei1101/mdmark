@@ -14,6 +14,7 @@ import {
   fillScrollbarWidth,
   isFillScroller,
 } from "./table-fill.interact.ts";
+import { insetOf } from "./table-inset.interact.ts";
 
 /** 列の幅を決めるときに測る本文の行の数の上限。表の先頭から数える */
 export const MEASURE_ROWS = 200;
@@ -256,17 +257,6 @@ const headOuterWidth = ({
   padding: number;
 }): number => Math.ceil(Math.max(0, ...widths) + padding);
 
-/** セルの左右の余白と罫線の幅（px） */
-const paddingOf = (cell: HTMLElement): number => {
-  const style = getComputedStyle(cell);
-  return (
-    Number.parseFloat(style.paddingLeft) +
-    Number.parseFloat(style.paddingRight) +
-    Number.parseFloat(style.borderLeftWidth) +
-    Number.parseFloat(style.borderRightWidth)
-  );
-};
-
 /** 入力欄・選択欄の値と選択肢の文字の並びと、入力欄の左右の余白と罫線の幅（入力欄が無ければ `undefined`） */
 const controlTextsOf = (
   cell: HTMLElement,
@@ -285,7 +275,7 @@ const controlTextsOf = (
         ? [...control.options].map((option) => option.text)
         : [control.value],
     ),
-    padding: Math.max(...controls.map(paddingOf)),
+    padding: Math.max(...controls.map(insetOf)),
   };
 };
 
@@ -298,7 +288,7 @@ const cellMeasureOf = (
   padding: number;
   input: boolean;
 } => {
-  const padding = paddingOf(cell) + MEASURE_SLACK_PX;
+  const padding = insetOf(cell) + MEASURE_SLACK_PX;
   const controls = controlTextsOf(cell);
   if (controls) {
     return {
@@ -376,7 +366,7 @@ export const measureColumns = function* ({
         column,
         head,
         headPadding:
-          paddingOf(head) +
+          insetOf(head) +
           MEASURE_SLACK_PX -
           (menuPadding?.column === column ? menuPadding.width : 0),
         em: Number.parseFloat(getComputedStyle(head).fontSize),
@@ -462,7 +452,7 @@ const cellMinWidths = function* ({
   yield "read";
   const measured = headCells.map((head) => ({
     minWidth: Number.parseFloat(getComputedStyle(head).minWidth) || 0,
-    padding: paddingOf(head),
+    padding: insetOf(head),
   }));
   yield "write";
   headCells.forEach((...[head, column]) => {
@@ -473,7 +463,7 @@ const cellMinWidths = function* ({
     head.classList.remove(MENU_PADDING_CLASS);
   });
   yield "read";
-  const paddings = headCells.map(paddingOf);
+  const paddings = headCells.map(insetOf);
   return {
     minimums: measured.map(
       (...[{ minWidth }, column]) => minWidth + (paddings[column] ?? 0),
@@ -562,7 +552,7 @@ const foldOf = ({
   return body?.classList.contains("mdmark-fold-body") === true &&
     details instanceof HTMLDetailsElement &&
     box?.parentElement === wrapper
-    ? { details, inset: () => paddingOf(box) + paddingOf(body) }
+    ? { details, inset: () => insetOf(box) + insetOf(body) }
     : undefined;
 };
 
@@ -728,7 +718,7 @@ export const attachAutoColumnWidths = function* ({
   /** つまみで幅を変えた列の外側の幅（px）。インラインの `width`（中身の幅）に余白と罫線を足す */
   const resizedWidth = (head: HTMLTableCellElement): number => {
     const width = Number.parseFloat(head.style.width);
-    return Number.isNaN(width) ? head.offsetWidth : width + paddingOf(head);
+    return Number.isNaN(width) ? head.offsetWidth : width + insetOf(head);
   };
 
   /** 列の見出しの中身が収まる外側の幅（px）。`withPin` が偽のときは、ピン止めのボタンを除く */

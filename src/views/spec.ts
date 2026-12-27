@@ -1,4 +1,5 @@
 import { isRecord, oneOf } from "../shared/narrow.logic.ts";
+import { checkScrollPosition } from "../shared/scroll-position.logic.ts";
 import {
   FILTER_KINDS,
   type FilterKind,
@@ -251,6 +252,7 @@ type ViewElementOptions = {
   stackMaxWidth: unknown;
   dragScroll: unknown;
   fill: unknown;
+  scrollPosition: unknown;
 };
 
 /** 誤りの指定の名前と内容 */
@@ -392,7 +394,7 @@ const stackMaxWidthIssue = (
         reason: "stackMaxWidth は 1 以上の整数（px）で指定してください",
       };
 
-/** `order`・`columnEmptyText`・`boardColumns`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll`・`fill` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
+/** `order`・`columnEmptyText`・`boardColumns`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll`・`fill`・`scrollPosition` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
 export const checkViewElementOptions = ({
   order,
   columnEmptyText,
@@ -401,6 +403,7 @@ export const checkViewElementOptions = ({
   filterDrawer,
   dragScroll,
   fill,
+  scrollPosition,
   stackMaxWidth,
 }: ViewElementOptions): ViewOptionIssue | undefined => {
   const issue =
@@ -421,5 +424,7 @@ export const checkViewElementOptions = ({
       return { name, reason: `${name} は true か false で指定してください` };
     }
   }
-  return stackMaxWidthIssue(stackMaxWidth);
+  return (
+    stackMaxWidthIssue(stackMaxWidth) ?? checkScrollPosition(scrollPosition)
+  );
 };

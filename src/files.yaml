@@ -559,6 +559,18 @@ files:
     related:
       - to: MOD-1121-1
         type: implements
+  - path: shared/overscroll.interact.ts
+    description: 縦にはみ出す要素の端に達した後のスクロールを、外側の要素へ伝えないようにする処理を受け持ち、入れ子のスクロールする要素のどこで止めるかを変える際に参照する。
+    tags: [topic:スクロール, topic:dom]
+    related:
+      - to: MOD-1138-1
+        type: implements
+  - path: shared/scroll-position.logic.ts
+    description: 表とビューのカスタム要素が受け付ける、スクロール位置の扱いの指定の型と確認を受け持ち、`scrollPosition` のキーを変える際に参照する。
+    tags: [topic:スクロール, topic:位置, topic:api]
+    related:
+      - to: MOD-1138-2
+        type: implements
   - path: section/section.interact.ts
     description: 'モジュール構成『ライブラリ本体 / 見出しとセクション』のうち「セクションと行の詳細の開閉、Shift で入れ子をまとめて開閉、すべて開閉、URL の #ID で開く」を受け持ち、描いた文書での読者の操作を変える際に参照する。'
     tags: [topic:dom, topic:イベント, topic:セクション]
@@ -570,6 +582,12 @@ files:
     tags: [topic:dom, topic:イベント, topic:目次]
     related:
       - to: MOD-472-219
+        type: implements
+  - path: table/table-inset.interact.ts
+    description: 要素の左右の余白と罫線の幅の合計を受け持ち、表の列の幅とつまみの計算で使用する内側と外側の幅の差を変える際に参照する。
+    tags: [topic:dom, topic:テーブル, topic:幅, topic:余白]
+    related:
+      - to: MOD-1138-3
         type: implements
   - path: table/table-fill.interact.ts
     description: モジュール構成『ライブラリ本体 / 表』のうち「要素の高さに収めた表の判定・スクロールバーの幅・縮めても残す高さ・縦の位置を先頭へ戻す処理」を受け持ち、`fill` を指定した表のスクロールを変える際に参照する。

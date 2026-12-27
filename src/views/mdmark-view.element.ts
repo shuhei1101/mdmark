@@ -1,6 +1,8 @@
 import { loadPartModule } from "../part-modules.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
+import { attachOverscrollContain } from "../shared/overscroll.interact.ts";
+import type { MdmarkScrollPosition } from "../shared/scroll-position.logic.ts";
 import {
   captureTableState,
   restoreTableState,
@@ -60,6 +62,7 @@ const PROPERTIES = [
   "stackMaxWidth",
   "dragScroll",
   "fill",
+  "scrollPosition",
 ] as const;
 
 /** 描き直しでスクロールの位置を保つ要素: ボード・表の区画・表を包む横のスクロールの要素 */
@@ -156,6 +159,9 @@ export class MdmarkViewElement extends BaseElement {
   #stackMaxWidth: number | undefined;
   #dragScroll: boolean | undefined;
   #fill: boolean | undefined;
+  #scrollPosition: MdmarkScrollPosition | undefined;
+  /** 前の描画で使用した `scrollPosition.resetKey`（縦の位置を先頭へ戻すかを判定する） */
+  #renderedResetKey: string | undefined;
   /** 自身の幅の変化を受け、縦に並べるかを再判定する */
   #resizeObserver: ResizeObserver | undefined;
   #pending = false;
@@ -365,6 +371,17 @@ export class MdmarkViewElement extends BaseElement {
     this.scheduleRender();
   }
 
+  /** スクロール位置の扱い（`fill` のビューのみ参照する）。`resetKey` が前に描いた値と違うと、縦の位置を先頭へ戻す */
+  get scrollPosition(): MdmarkScrollPosition | undefined {
+    return this.#scrollPosition;
+  }
+
+  set scrollPosition(value: MdmarkScrollPosition | undefined) {
+    this.#scrollPosition = value;
+    this.#stale = true;
+    this.scheduleRender();
+  }
+
   /** 要素の幅が `stackMaxWidth` 以下かで、描き直さずにボードを縦に並べるかを切り替える */
   applyStacked(): void {
     if (!this.#module || !this.#detach) {
@@ -453,8 +470,16 @@ export class MdmarkViewElement extends BaseElement {
     this.#module = module;
     this.#stale = false;
     this.#detach = this.#draw({ module, items });
-    this.#restoreState(state);
+    this.#restoreState({ state, resets: this.#takeReset() });
     restoreViewFocus({ root: this, record: focusRecord });
+  }
+
+  /** 縦のスクロールの位置を先頭へ戻すか（`fill` のビューで、`resetKey` が前の描画と違うか）を返却し、今の `resetKey` を描いた値として記録する */
+  #takeReset(): boolean {
+    const resetKey = this.#scrollPosition?.resetKey;
+    const resets = this.#fill === true && resetKey !== this.#renderedResetKey;
+    this.#renderedResetKey = resetKey;
+    return resets;
   }
 
   /** 要素の `data-fill` を `fill` に合わせてから `drawView` で描き、描画を片付ける関数を返却する */
@@ -494,7 +519,14 @@ export class MdmarkViewElement extends BaseElement {
     // 高さに収めた表は、見出し行と集計の行を区画の上端と下端に留める
     const detachSticky =
       this.#fill === true ? attachStickyRows(this) : undefined;
+    const detachOverscroll =
+      this.#fill === true
+        ? attachOverscrollContain(
+            SCROLL_AREAS.flatMap((selector) => this.#find(selector) ?? []),
+          )
+        : undefined;
     return () => {
+      detachOverscroll?.();
       detachSticky?.();
       detachView();
     };
@@ -568,6 +600,7 @@ export class MdmarkViewElement extends BaseElement {
       stackMaxWidth: this.#stackMaxWidth,
       dragScroll: this.#dragScroll,
       fill: this.#fill,
+      scrollPosition: this.#scrollPosition,
     });
     if (elementIssue) {
       return elementIssue;
@@ -635,8 +668,14 @@ export class MdmarkViewElement extends BaseElement {
     });
   }
 
-  /** 記録したビューと並べ替え・絞り込みを同じ列名について戻し、続けてスクロールの位置を戻す */
-  #restoreState(state: ViewState): void {
+  /** 記録したビューと並べ替え・絞り込みを同じ列名について戻し、続けてスクロールの位置を戻す（`resets` が真なら縦は先頭にする） */
+  #restoreState({
+    state,
+    resets,
+  }: {
+    state: ViewState;
+    resets: boolean;
+  }): void {
     if (state.mode !== undefined) {
       this.#find(
         `.mdmark-view-switch-item[data-mode="${CSS.escape(state.mode)}"]:not(:disabled)`,
@@ -648,7 +687,7 @@ export class MdmarkViewElement extends BaseElement {
     }
     for (const { selector, top, left } of state.scrolls ?? []) {
       this.#find(selector)?.scrollTo({
-        top,
+        top: resets ? 0 : top,
         left,
         behavior: "instant",
       });

@@ -4,6 +4,7 @@ import type * as MdmarkViewElementModule from "../../../../src/views/mdmark-view
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
+import { nextFrames } from "../../helpers/long-table.ts";
 import { settlePart } from "../../helpers/part-modules.ts";
 
 /** ビューのカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -790,6 +791,130 @@ test("test_render_now_when_fill_invalid", async () => {
   expect(notice).toContain("この箇所を表示できません");
   expect(notice).toContain("<code>fill</code>");
   expect(element.hasAttribute("data-fill")).toBe(false);
+});
+
+// resetKey が変わった場合のみ、縦の位置を先頭へ戻す（正常系）
+test("test_render_now_when_reset_key_changed", async () => {
+  // 準備
+  await loadElement();
+  const longItems = () =>
+    manyItems().map(({ key, values }) => ({
+      key,
+      values: { ...values, 備考: "x".repeat(120) },
+    }));
+  const createLong = async (fill: boolean) => {
+    const element = createSizedView();
+    Object.assign(element, {
+      columns: [...columns(), "備考"],
+      items: longItems(),
+      group: "状態",
+      fill,
+      scrollPosition: { resetKey: "a" },
+    });
+    await flush();
+    return element;
+  };
+  const changes = [
+    { change: { scrollPosition: { resetKey: "a" } }, items: true, top: 80 },
+    { change: { scrollPosition: { resetKey: "b" } }, items: true, top: 0 },
+    { change: { scrollPosition: { resetKey: "c" } }, items: false, top: 0 },
+  ];
+  const element = await createLong(true);
+  for (const mode of ["board", "table"]) {
+    const selector =
+      mode === "board"
+        ? ".mdmark-view-board"
+        : ".mdmark-view-table .mdmark-table-scroll";
+    if (mode === "table") {
+      switchToTable(element);
+    }
+    Object.assign(element, { scrollPosition: { resetKey: "a" } });
+    await flush();
+    for (const { change, items: assignsItems, top } of changes) {
+      partOf({ element, selector }).scrollTo(40, 80);
+      // 実行
+      Object.assign(
+        element,
+        change,
+        assignsItems ? { items: longItems() } : {},
+      );
+      await flush();
+      // 検証
+      const { scrollTop, scrollLeft } = partOf({ element, selector });
+      expect([mode, change, scrollTop, scrollLeft]).toEqual([
+        mode,
+        change,
+        top,
+        40,
+      ]);
+    }
+  }
+  // 実行・検証: fill を指定しないボードの横の位置は変えない
+  const plain = await createLong(false);
+  const board = () =>
+    partOf({ element: plain, selector: ".mdmark-view-board" });
+  board().scrollTo(60, 0);
+  Object.assign(plain, { scrollPosition: { resetKey: "b" } });
+  await flush();
+  expect(board().scrollLeft).toBe(60);
+});
+
+// fill のビューは、縦にはみ出す要素にのみ、外側へ伝えない属性を付ける（正常系）
+test("test_render_now_when_overscroll_contained", async () => {
+  // 準備
+  await loadElement();
+  const element = createSizedView();
+  Object.assign(element, {
+    columns: columns(),
+    items: manyItems(),
+    group: "状態",
+    fill: true,
+  });
+  await flush();
+  const contained = async () => {
+    await nextFrames();
+    return [
+      ...element.querySelectorAll<HTMLElement>("[data-mdmark-overscroll]"),
+    ].map(({ classList }) => classList[0]);
+  };
+  // 実行
+  const board = await contained();
+  switchToTable(element);
+  const table = await contained();
+  element.items = manyItems().slice(0, 1);
+  await flush();
+  const few = await contained();
+  element.items = manyItems();
+  element.fill = false;
+  await flush();
+  const released = await contained();
+  // 検証
+  expect(board).toEqual(["mdmark-view-board"]);
+  expect(table).toEqual(["mdmark-table-scroll"]);
+  expect(few).toEqual([]);
+  expect(released).toEqual([]);
+});
+
+// 誤った scrollPosition は通知ブロックにする（異常系）
+test("test_render_now_when_scroll_position_invalid", async () => {
+  // 準備
+  await loadElement();
+  const element = createSizedView();
+  element.columns = columns();
+  element.items = items();
+  const assign = (scrollPosition: unknown) => () => {
+    Object.assign(element, { scrollPosition });
+  };
+  // 実行・検証
+  expect(assign({ key: "a" })).not.toThrow();
+  await flush();
+  expect(element.querySelector(".mdmark-notice")?.innerHTML).toContain(
+    "<code>scrollPosition.key</code>",
+  );
+  expect(assign({ resetKey: "a" })).not.toThrow();
+  await flush();
+  expect(element.querySelector(".mdmark-notice")).toBeNull();
+  expect(element.querySelector(".mdmark-view")).not.toBeNull();
 });
 
 // 描き直す直前のフォーカスを、描いた後に戻す（正常系）

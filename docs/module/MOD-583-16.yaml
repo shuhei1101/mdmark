@@ -18,6 +18,7 @@ notes:
     ├── clipboard.interact.ts    # クリップボードへ書き込む（表・行の URL・コードブロック・ファイルツリーが使用する）
     ├── part-states.interact.ts  # 読者が開閉した部品の開閉を再描画をまたいで記録する
     ├── scroller.interact.ts     # 要素をスクロールする一番近い祖先の要素を見つける（先頭へ戻るボタン・差分のミニマップ・タブの位置の保持が使用する）
+    ├── overscroll.interact.ts   # 縦にはみ出す要素の端に達した後のスクロールを、外側の要素へ伝えないようにする（表とビューのカスタム要素が使用する）
     ├── text.interact.ts         # 用語のツールチップと脚注・注記の参照を除いた要素の文字 visibleText と、表のセルの値 cellValue（表・セクション・右側の目次・ビューが使用する）
     ├── zoom.interact.ts         # 図とライトボックスが共有する拡大・縮小・移動
     ├── focus-target.interact.ts # カスタム要素の描き直しの前後の、フォーカスを持つ要素の取得・対応する要素の特定・フォーカスの移動
@@ -30,6 +31,7 @@ notes:
     ├── narrow.logic.ts          # 外部から来た値と型が広い値を型の断定を使用せずに絞る defined・isRecord・oneOf・entryOf・errorCodeOf（MOD-938-1）
     ├── own.logic.ts             # mdmark が出した要素のマーカーを付ける markOwn と SLOT_MARKER
     ├── placement.logic.ts       # ツールチップを持ち主の上と下のどちらに配置するかを決める
+    ├── scroll-position.logic.ts # 表とビューのカスタム要素の、スクロール位置の扱いの指定（scrollPosition）の型と確認
     └── row-hash.logic.ts        # URL の `#` から行の ID を読み込む rowIdFromHash（表・セクション・タブが使用する）
     ```
   ストーリー: '`*.part.stories.ts` は `title`（部品設計の `story`）と、部品設計の `states` ごとの `stories[].name`・`stories[].parameters.server.id`（部品の id。ファイル名の頭）・`stories[].args` を持つ。`embed` の配列の引数は `a,b` の 1 つの文字列で記載する。配列・オブジェクトの引数を持つ部品（`embed` を除く）の配列・オブジェクトの引数は JSON の文字列で記載する（戻し方は『部品の描画』）。中身を持つ部品のストーリーは、中身に部品ごとの見本の HTML を指定する'

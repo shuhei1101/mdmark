@@ -38,8 +38,21 @@ const tapAt: BrowserCommand<[point: PagePoint]> = async (
   await page.touchscreen.tap(x, y);
 };
 
+/** 本物のマウスのホイールを、今の位置で縦に動かす */
+const mouseWheel: BrowserCommand<[deltaY: number]> = async (
+  ...[{ page }, deltaY]
+) => {
+  await page.mouse.wheel(0, deltaY);
+};
+
 /** テストの画面から呼ぶ、本物のポインターの操作（Chromium と WebKit で同じ操作を送信する） */
-export const pointerCommands = { mouseMoveTo, mousePress, mouseRelease, tapAt };
+export const pointerCommands = {
+  mouseMoveTo,
+  mousePress,
+  mouseRelease,
+  tapAt,
+  mouseWheel,
+};
 
 declare module "vitest/browser" {
   interface BrowserCommands {
@@ -47,5 +60,6 @@ declare module "vitest/browser" {
     mousePress: (button: MouseButton) => Promise<void>;
     mouseRelease: (button: MouseButton) => Promise<void>;
     tapAt: (point: PagePoint) => Promise<void>;
+    mouseWheel: (deltaY: number) => Promise<void>;
   }
 }

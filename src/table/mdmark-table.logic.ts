@@ -1,4 +1,5 @@
 import { escapeHtml } from "../shared/escape.logic.ts";
+import { checkScrollPosition } from "../shared/scroll-position.logic.ts";
 import type { TableState } from "./table.interact.ts";
 import {
   type ColumnLines,
@@ -899,6 +900,14 @@ const fillIssue = (fill: unknown): TableSpecIssue | undefined =>
         reason: " に `true` か `false` を指定してください。",
       });
 
+/** スクロール位置の扱いの指定の誤り */
+const scrollPositionIssue = (
+  scrollPosition: unknown,
+): TableSpecIssue | undefined => {
+  const issue = checkScrollPosition(scrollPosition);
+  return issue && issueOf({ path: issue.name, reason: issue.reason });
+};
+
 /** `columns`・`rows`・`features` を確認し、最初に見つけた誤りを返却する（誤りが無ければ `undefined`） */
 export const checkTableSpec = (spec: {
   columns: unknown;
@@ -910,6 +919,7 @@ export const checkTableSpec = (spec: {
   rowProcessing?: unknown;
   totalRows?: unknown;
   fill?: unknown;
+  scrollPosition?: unknown;
 }): TableSpecIssue | undefined =>
   columnsIssue(spec.columns) ??
   rowsIssue(spec.rows) ??
@@ -917,7 +927,8 @@ export const checkTableSpec = (spec: {
   checkTableState(spec.state) ??
   editAndPageIssue(spec) ??
   rowProcessingIssue(spec) ??
-  fillIssue(spec.fill);
+  fillIssue(spec.fill) ??
+  scrollPositionIssue(spec.scrollPosition);
 
 /** 行の値をセルに出す文字にする（文字列の配列は `, ` でつなぐ） */
 export const cellText = (

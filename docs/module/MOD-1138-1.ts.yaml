@@ -1,0 +1,85 @@
+id: MOD-1138-1
+visibility: internal
+title: ライブラリ本体 / 記法の共通 / overscroll.interact.ts
+lead: 縦にはみ出す要素の端に達した後のスクロールを、外側の要素へ伝えないようにする処理を受け持ち、入れ子のスクロールする要素のどこで止めるかを変える際に参照する。
+test_files:
+  - tests/unit/src/shared/overscroll.interact.browser.test.ts
+functions:
+  - name: attachOverscrollContain
+    title: 端に達した後のスクロールを外側へ伝えないようにする
+    container: src/shared/overscroll.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 指定した要素のうち、縦にはみ出している最も外側の要素に `data-mdmark-overscroll="contain"` を付け、大きさが変わるたびに再判定する。解除する関数を返却する
+    description: |-
+      `data-mdmark-overscroll` を持つ要素には、`src/index.css` が `overscroll-behavior-y: contain` を適用する。
+
+      縦にはみ出しているかは、`scrollHeight` が `clientHeight` より大きいかで判定する。
+
+      | 指定した要素の縦のはみ出し | 属性を付ける要素 |
+      | --- | --- |
+      | 内側のみ | 内側 |
+      | 外側のみ、または両方 | 外側（内側から外側へは伝え、外側の端で止める） |
+      | 無し | 付けない（さらに外側の要素とページへ伝える） |
+
+      監視するのは、指定した要素と、その直下の子の大きさ。同じ要素が重なる場合は 1 回のみ監視する。
+      最初の判定は、`watchResize` の最初の通知で実行する。同期では判定しない。
+      判定の処理は、全ての要素のはみ出しを取得する読み取りの工程と、属性を書き換える書き込みの工程に分け、ほかの要素の処理とまとめて進める。
+      `overscroll-behavior` は、はみ出さない要素でも外側への伝播を止めるため、CSS のみで常に指定しない。
+    side_effects: '`ResizeObserver` を付け、指定した要素の `data-mdmark-overscroll` を書き換える'
+    args:
+      - name: scrollers
+        type: HTMLElement[]
+        required: true
+        description: 縦にスクロールする要素。互いに入れ子でも、並んでいてもよい。順は問わない
+    returns:
+      type: () => void
+      description: 監視を止め、付けた属性を取り除く関数
+    callees:
+      - MOD-1081-1#functions[watchResize]
+    unit_tests:
+      - name: test_attach_overscroll_contain
+        case: 正常
+        summary: 縦にはみ出す最も外側の要素にのみ属性を付ける
+        condition: 高さ 200px の外側の要素の中に、高さ 100px の内側の要素を配置する。中身の高さを変え、(a) 内側のみはみ出す、(b) 両方はみ出す、(c) 外側のみはみ出す、(d) どちらもはみ出さない構成で付け、2 フレーム待つ
+        mock: なし（ブラウザ）
+        expected: 属性を持つ要素が、(a) は内側のみ、(b) と (c) は外側のみ、(d) は無し
+      - name: test_attach_overscroll_contain_when_siblings
+        case: 正常
+        summary: 並んだ要素は、それぞれのはみ出しで判定する
+        condition: '並んだ 2 つの要素のうち、1 つ目のみがはみ出す構成で付ける。続けて、2 つ目を `display: none` にする'
+        mock: なし（ブラウザ）
+        expected: どちらの時点でも、1 つ目のみが属性を持つ
+      - name: test_attach_overscroll_contain_when_resized
+        case: 正常
+        summary: 中身か要素の大きさが変わると再判定する
+        condition: はみ出さない要素に付け、中身の高さを増やし、続けて要素の高さを中身より高くする。それぞれ 2 フレーム待つ
+        mock: なし（ブラウザ）
+        expected: 順に、属性が無い・属性がある・属性が無い
+      - name: test_attach_overscroll_contain_when_detached
+        case: 正常
+        summary: 解除すると属性を取り除き、再判定しない
+        condition: はみ出す要素に付けて 2 フレーム待ち、戻り値の関数を呼んでから、中身の高さを変える
+        mock: なし（ブラウザ）
+        expected: 呼んだ直後と、高さを変えて 2 フレーム待った後のどちらも、属性が無い
+    refs:
+      - to: IF-793-1
+        item: constraints[要素の高さに収める]
+        type: requires
+        when: 関数 `attachOverscrollContain` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」の、端に達した後の動作を守っているかを確認する。
+      - to: IF-797-1
+        item: constraints[要素の高さに収める]
+        type: requires
+        when: 関数 `attachOverscrollContain` を変える際に、インターフェース定義『ビューをカスタム要素で描く』の制約「要素の高さに収める」の、端に達した後の動作を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `attachOverscrollContain`・属性 `data-mdmark-overscroll` | overscroll・伝播・端・contain・外側 | `src/index.css` の `overscroll-behavior: contain` の各規則、`attachStickyRows`（`table-sticky.interact.ts`）の `data-mdmark-sticky="self"` | 別に新規作成する。CSS の各規則は、常に止めるパネルとドロワーが対象で、はみ出しの判定を持たない。`data-mdmark-sticky` は見出し行の留め方を表し、ボードと要素の中身全体を対象にしない |
+    | 縦のはみ出しの判定（内部の処理） | はみ出す・overflow・scrollHeight | `overflowsFill`（`table-fill.interact.ts`） | 別に新規作成する。候補は `FILL_SCROLLER_SELECTOR` の要素のみを真にし、ボードと要素の中身全体では常に偽を返却する |
+  判定の限界: 監視する要素の大きさが変わらずに `scrollHeight` のみが変わる場合は、再判定しない。要素の中身がちょうど要素の高さと等しい状態から、直下の子の大きさを変えずに増える場合に限られる。
+tags:
+  - name: topic:スクロール
+    main: true
+  - name: topic:dom
+  - name: topic:css

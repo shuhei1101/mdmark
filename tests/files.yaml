@@ -202,7 +202,7 @@ files:
     description: WebKit とタップの結合テストのプロジェクトで、ブラウザで動作が違う処理を確かめるテストのみを動かす処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ]
   - path: integration/pointer-commands.ts
-    description: 結合テストの画面から呼ぶ、本物のマウスとタップを Playwright で送信する処理を受け持ち、Chromium と WebKit で送信する操作を変える際に参照する。
+    description: 結合テストの画面から呼ぶ、本物のマウス・ホイール・タップを Playwright で送信する処理を受け持ち、Chromium と WebKit で送信する操作を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:イベント]
   - path: integration/media-commands.ts
     description: 結合テストの画面から呼ぶ、印刷の媒体への切り替えを Playwright で送信する処理を受け持ち、Chromium と WebKit で切り替える媒体を変える際に参照する。
@@ -210,6 +210,9 @@ files:
   - path: integration/pointer.ts
     description: 結合テストで、本物のマウスで要素を押す・離す処理と、プロジェクトごとにマウスとタップを切り替える処理を受け持ち、押下を確認する結合テストの準備を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:イベント]
+  - path: integration/lib/scroll-gestures.ts
+    description: 結合テストで、要素の端に達した後にホイールとスワイプで続けてスクロールし、ページが動くかを確認する処理を受け持ち、端でのスクロールの確認方法を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:スクロール]
   - path: integration/part-modules.ts
     description: ブラウザの結合テストが、描くときに読み込む部品のモジュール（map・view・comments）を準備で先に読み込む処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest]
@@ -1465,6 +1468,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:目次]
     related:
       - to: src/section/side-toc.interact.ts
+        type: tests
+  - path: unit/src/table/table-inset.interact.browser.test.ts
+    description: 「要素の左右の余白と罫線の幅の合計」を確認するブラウザで実行する単体テストで、table-inset.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:テーブル, topic:幅, topic:余白]
+    related:
+      - to: src/table/table-inset.interact.ts
         type: tests
   - path: unit/src/table/table-fill.interact.browser.test.ts
     description: 「要素の高さに収めた表の、縦のはみ出しの判定・縮めても残す高さ・先頭へ戻す処理」を確認するブラウザで実行する単体テストで、table-fill.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -3583,6 +3592,18 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:テーブル, topic:dom, topic:レイアウト, topic:幅]
     related:
       - to: src/shared/resize-watch.interact.ts
+        type: tests
+  - path: unit/src/shared/overscroll.interact.browser.test.ts
+    description: 「端に達した後のスクロールを外側へ伝えない要素の判定」を確認するブラウザで実行する単体テストで、overscroll.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:スクロール, topic:dom]
+    related:
+      - to: src/shared/overscroll.interact.ts
+        type: tests
+  - path: unit/src/shared/scroll-position.logic.test.ts
+    description: 「スクロール位置の扱いの指定の確認」を確認する単体テストで、scroll-position.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:スクロール, topic:位置]
+    related:
+      - to: src/shared/scroll-position.logic.ts
         type: tests
   - path: unit/src/shared/sticky-heights.interact.browser.test.ts
     description: 「留めた見出し行と集計の行の高さの計測」を確認するブラウザで実行する単体テストで、sticky-heights.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。

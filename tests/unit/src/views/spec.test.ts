@@ -97,6 +97,7 @@ const NO_ELEMENT_OPTIONS = {
   stackMaxWidth: undefined,
   dragScroll: undefined,
   fill: undefined,
+  scrollPosition: undefined,
 };
 
 // 正しい指定と省いた指定は誤りを返却しない（正常系）
@@ -144,6 +145,25 @@ test("test_check_view_element_options_when_invalid", async () => {
     const issue = checkViewElementOptions({ ...NO_ELEMENT_OPTIONS, ...opts });
     expect(issue?.name).toBe(name);
   }
+});
+
+// スクロール位置の扱いの指定の誤りを返却する（異常系）
+test("test_check_view_element_options_when_scroll_position", async () => {
+  // 準備
+  const { checkViewElementOptions } = await loadSpec();
+  const values = [{ resetKey: "a" }, "top", { key: "a" }, { resetKey: 1 }];
+  // 実行
+  const names = values.map(
+    (scrollPosition) =>
+      checkViewElementOptions({ ...NO_ELEMENT_OPTIONS, scrollPosition })?.name,
+  );
+  // 検証
+  expect(names).toEqual([
+    undefined,
+    "scrollPosition",
+    "scrollPosition.key",
+    "scrollPosition.resetKey",
+  ]);
 });
 
 // 正しい列ごとの指定と、値が undefined の指定は誤りを返却しない（正常系）

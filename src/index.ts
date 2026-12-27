@@ -135,6 +135,7 @@ export type {
   MdmarkMapElement,
   MdmarkNodeClickDetail,
 } from "./map/mdmark-map.element.ts";
+export type { MdmarkScrollPosition } from "./shared/scroll-position.logic.ts";
 export type {
   MdmarkTableCellEditDetail,
   MdmarkTableElement,

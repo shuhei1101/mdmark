@@ -119,8 +119,8 @@ test("test_watch_resize_when_phases", async () => {
   // 実行
   await resizeAll({ targets: [outer], width: 300 });
   // 検証
-  expect(heights.slice(0, 4)).toEqual(
-    ["width", "hide", "layout", "sticky"].map((phase) => ({
+  expect(heights.slice(0, 5)).toEqual(
+    ["width", "hide", "layout", "sticky", "overscroll"].map((phase) => ({
       phase,
       height: 50,
     })),
@@ -178,7 +178,7 @@ test("test_watch_resize_when_added", async () => {
 // 監視を止めた処理のみを取り除き、全て止めたら監視を解除する（正常系）
 test("test_watch_resize_when_released", async () => {
   // 準備
-  const { watchResize } = await loadResizeWatch();
+  const { RESIZE_PHASES, watchResize } = await loadResizeWatch();
   const disconnect = vi.spyOn(ResizeObserver.prototype, "disconnect");
   const targets = createTargets(1);
   const [target] = itemsOf({ list: targets, count: 1 });
@@ -203,8 +203,8 @@ test("test_watch_resize_when_released", async () => {
   await resizeAll({ targets, width: 400 });
   expect(first).not.toHaveBeenCalled();
   expect(second).toHaveBeenCalledTimes(1);
-  expect(disconnect).toHaveBeenCalledTimes(4);
-  expect(new Set(disconnect.mock.contexts).size).toBe(4);
+  expect(disconnect).toHaveBeenCalledTimes(RESIZE_PHASES.length);
+  expect(new Set(disconnect.mock.contexts).size).toBe(RESIZE_PHASES.length);
 });
 
 // 1 つの処理が例外を投げても、ほかの処理を最後まで進めて通知する（異常系）
@@ -253,9 +253,11 @@ test("test_watch_resize_when_failed", async () => {
 // 監視を始められない場合は、記録と `ResizeObserver` を残さずに投げる（異常系）
 test("test_watch_resize_when_observe_failed", async () => {
   // 準備
-  const { watchResize } = await loadResizeWatch();
+  const { RESIZE_PHASES, watchResize } = await loadResizeWatch();
   const [target] = itemsOf({ list: createTargets(1), count: 1 });
   const error = new Error("監視の失敗");
+  /** 全ての種類の `ResizeObserver` の、同じ呼び出しの回数 */
+  const counts = (value: number) => RESIZE_PHASES.map(() => value);
   const observe = vi.fn().mockImplementationOnce(() => {
     throw error;
   });
@@ -273,10 +275,10 @@ test("test_watch_resize_when_observe_failed", async () => {
     disconnects.map((disconnect) => disconnect.mock.calls.length);
   // 実行・検証: 1 回目は失敗する
   expect(watch).toThrow(error);
-  expect(disconnectCounts()).toEqual([1, 1, 1, 1]);
+  expect(disconnectCounts()).toEqual(counts(1));
   // 実行・検証: 2 回目は別の ResizeObserver で監視する
   const release = watch();
-  expect(disconnectCounts()).toEqual([1, 1, 1, 1, 0, 0, 0, 0]);
+  expect(disconnectCounts()).toEqual([...counts(1), ...counts(0)]);
   release();
-  expect(disconnectCounts()).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
+  expect(disconnectCounts()).toEqual([...counts(1), ...counts(1)]);
 });

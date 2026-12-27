@@ -130,6 +130,14 @@ classes:
         type: Record<string, MdmarkViewBoardColumn | undefined> | undefined
         access: public
         description: ボードの列ごとの、見出しの件数と末尾の要素。代入すると `scheduleRender` を呼ぶ
+      - name: scrollPosition
+        type: MdmarkScrollPosition | undefined
+        access: public
+        description: スクロール位置の扱い。代入すると `scheduleRender` を呼ぶ
+      - name: renderedResetKey
+        type: string | undefined
+        access: private
+        description: 前の描画に使用した `scrollPosition.resetKey`。縦の位置を先頭へ戻すかの判定に使用する
     methods:
       - name: connectedCallback
         title: ページに入った
@@ -188,9 +196,10 @@ classes:
           4. 前の描画があれば、`viewElements` で探した自分の要素から、表示しているビュー・並べ替え・絞り込みと、`captureViewFocus` でフォーカスの場所を記録し、`detach` を呼ぶ
              1. `fill` の指定によらず、`SCROLL_AREAS` の要素ごとの縦と横のスクロールの位置も記録する
              2. `fill` が `true` の場合は要素に `data-fill` を付け、それ以外は取り除く（手順 2・3 で通知ブロックにする場合も取り除く）
+             3. `fill` が `true` で、今の `scrollPosition.resetKey` が `renderedResetKey` と違う場合は、縦の位置を先頭へ戻すと決める。続けて `renderedResetKey` を今の値にする
           5. `drawView({ el: this, opts: { columns, items: items の values, group, default, filter, icons, sortOrder }, hooks: { keys: items の key, onItemClick, renderCard, selected, order, columnEmptyText, boardColumns, viewSwitch, filterDrawer, stacked, dragScroll } })` を呼ぶ。`stacked` は `stackMaxWidth` が数で、要素の幅がそれ以下のとき `true` にする。`onItemClick` は `mdmark-item-click` を `bubbles`・`composed` の `CustomEvent` で送信する
-             1. `fill` が `true` の場合は、要素に `attachStickyRows` を呼び、表の見出し行と集計の行を留める（表を包む要素が縦にはみ出す場合は、その上端と下端）。`detach` は、この片付けを `drawView` の戻り値より先に呼ぶ
-          6. 記録した状態を、同じ列名について戻す。スクロールの位置は、ビュー・並べ替え・絞り込みを戻した後に戻し、最後に `restoreViewFocus` を呼ぶ
+             1. `fill` が `true` の場合は、要素に `attachStickyRows` を呼び、表の見出し行と集計の行を留める（表を包む要素が縦にはみ出す場合は、その上端と下端）。続けて、`SCROLL_AREAS` の要素で `attachOverscrollContain` を呼ぶ。`detach` は、これらの片付けを `drawView` の戻り値より先に呼ぶ
+          6. 記録した状態を、同じ列名について戻す。スクロールの位置は、ビュー・並べ替え・絞り込みを戻した後に戻し（手順 4 で縦の位置を先頭へ戻すと決めた場合は、縦を先頭、横を記録した位置にする）、最後に `restoreViewFocus` を呼ぶ
         unit_tests:
           - name: test_render_now
             case: 正常
@@ -306,6 +315,24 @@ classes:
             condition: 切り替えを出さない外側のビューの末尾の要素に、別の `<mdmark-view>` を配置する。中のカードにフォーカスして中の `items` を代入し、続けて中の `default` を `table` にして外側の `items` を代入する
             mock: なし（ブラウザ）
             expected: 中の描き直しの後、中の同じキーのカードがフォーカスを持つ。外側の描き直しの後、外側はボードのまま、中は表形式で描かれる
+          - name: test_render_now_when_reset_key_changed
+            case: 正常
+            summary: resetKey が変わった場合のみ、縦の位置を先頭へ戻す
+            condition: '`fill: true`・`scrollPosition: { resetKey: "a" }` の縦と横にはみ出すボードをスクロールし、(a) 同じキーと `items`、(b) 別のキーと `items`、(c) 別のキーのみを代入する。表形式でも同じ操作をする。`fill` を指定しないボードを横にスクロールし、別のキーを代入する'
+            mock: なし（ブラウザ。`src/index.css` を適用する）
+            expected: '`fill` のボードと表形式は、(a) は縦の位置が同じ、(b)・(c) は縦が 0。全て横の位置が代入の前と同じ'
+          - name: test_render_now_when_overscroll_contained
+            case: 正常
+            summary: fill のビューは、縦にはみ出す要素にのみ、外側へ伝えない属性を付ける
+            condition: '高さ 240px の `fill: true` の要素に 1 つの列に 20 件を持つ項目を代入し、表形式に切り替え、続けて 1 件の項目を代入し、最後に 20 件と `fill: false` を代入する。それぞれ 2 フレーム待つ'
+            mock: なし（ブラウザ。`src/index.css` を適用する）
+            expected: 順に、ボードのみが `data-mdmark-overscroll` を持つ・表を包む要素のみが持つ・どの要素も持たない・どの要素も持たない
+          - name: test_render_now_when_scroll_position_invalid
+            case: 異常
+            summary: 誤った scrollPosition は通知ブロックにする
+            condition: '`scrollPosition` に `{ key: "a" }` を代入し、続けて `{ resetKey: "a" }` を代入する'
+            mock: なし
+            expected: 代入が例外を投げず、1 回目は本文に `<code>scrollPosition.key</code>` を持つ通知ブロック、2 回目はビュー
         callees:
           - MOD-472-154#functions[checkViewOptions]
           - MOD-472-159#functions[loadPartModule]
@@ -316,6 +343,7 @@ classes:
           - MOD-1111-4#functions[captureViewFocus]
           - MOD-1111-4#functions[restoreViewFocus]
           - MOD-1136-1#functions[viewElements]
+          - MOD-1138-1#functions[attachOverscrollContain]
         refs:
           - to: IF-797-1
             item: constraints[描くとき]
@@ -421,6 +449,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `MdmarkViewRenderCard` | render・描き方・関数の型 | `MdmarkTableColumn` の `render`（`(value, row) => Node \| string`） | 別に新規作成する。引数がセルの値と行ではなく項目で、意味が違う。返却する型 `Node \| string` は同じにする |
+    | `takeReset`（非公開のメソッド）・`renderedResetKey`（プロパティ） | 戻す・前の描画・reset・rendered・key | `resetsScroll`・`recordResetKey`・`renderedResetKey`（`mdmark-table.element.ts`） | 別に新規作成する。表は判定と記録の間に描画を終える場合があり、2 つに分ける。ビューは同じ時点で判定と記録をする。同じ見た目のコードは 2 か所目のため、共通化しない |
     | スクロールの位置の記録と復元（`SCROLL_AREAS`） | スクロール・位置・scrollTop・記録・復元 | `captureTableState`・`restoreTableState`（表の並べ替えと絞り込み）、`src/map/list.ts` の一覧の表示のスクロールの位置 | 別に新規作成する。前者は表の操作の状態、後者は 1 つの要素の切り替えの前後の値で、描き直しで作り直す複数の要素を対象にしない |
 constants:
   - name: SCROLL_AREAS

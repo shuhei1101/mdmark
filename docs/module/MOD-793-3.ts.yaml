@@ -158,6 +158,19 @@ classes:
         type: boolean
         access: private
         description: '`rows` を代入して、まだ描いていないか。`rows` の代入で `true`、表を描き直すか行のみを置き換える書き込みの工程の始めに `false` にする。確定した編集の値を、後から代入された行に重ねないために使用する'
+      - name: scrollPosition
+        type: MdmarkScrollPosition | undefined
+        access: public
+        description: スクロール位置の扱い。代入すると `scheduleRender` を呼ぶ（`structureChanged` と `contentChanged` は変えない）
+      - name: renderedResetKey
+        type: string | undefined
+        access: private
+        description: 前の描画に使用した `scrollPosition.resetKey`。縦の位置を先頭へ戻すかの判定に使用する
+      - name: contentChanged
+        type: boolean
+        access: private
+        default: 'true'
+        description: 前の描画の後に `rows`・`totalRows` のどちらかを代入したか。どちらかの代入で `true`、表を作り直すか行のみを置き換える書き込みの工程の始めに `false` にする。`false` の間の `scrollPosition` のみの代入では、行を置き換えない
     methods:
       - name: connectedCallback
         title: ページに入った
@@ -214,12 +227,14 @@ classes:
           2. `assignedState` があれば `toInternalState({ state: assignedState, columns, emPx })` を、無ければ前の表の `captureTableState(wrapper)` を `withAddedColumns` に指定した結果を戻す状態にする（前の表に無かった列のみ、列の定義の `hidden`・`pinned` を加える）。`checkTableSpec` が誤りを返却した場合は、`columns` が配列でないことがあるため、`toInternalState` と `withAddedColumns` を呼ばない。3 の `checkTableSpec` の確認とここまでを、同じ読み取りの工程で実行する。書き込みの工程へ進み、`pending` が `true`（ほかの要素を描く間に代入し直された）か、要素がページに無ければ終える（代入された値は次の描画で使用する）。前の表があり 3 の誤りが無い場合は、`detach` を呼ぶ前に、`cancelTableEdit` で編集中のセルを通知せずに取り消してから `captureTableFocus` を呼ぶ。続けて `detach` を呼ぶ。`emPx` は要素の `font-size` の px。前の表から戻すときはその `page` を前のページとして記録し、`pageSize` が `renderedPageSize` と違えば戻す状態の `page` を `1` にする
              1. 要素が前の描画で `data-fill` を持ち、`fill` が `true` の場合は、要素の直下の `.mdmark` と `.mdmark-table-scroll` のスクロールの位置と、前の表の並べ替え・絞り込み・今のページ（`captureTableState` の `sort`・`filters`・`page`）も、同じ読み取りの工程で記録する
              2. 書き込みの工程で `detach` を呼んだ後に、`fill` が `true` の場合は要素に `data-fill` を付け、それ以外は取り除く（手順 3 で通知ブロックにする場合も取り除く）
-             3. 前の表があれば、`keepsColumnsFeature` が `true` か、前の表の `captureTableState` の `hidden` が 1 列以上かを、同じ読み取りの工程で引き継ぐ値にする（`assignedState` がある場合も同じ）。前の表が無ければ `false` にする
-          2-2. `structureChanged` が `false` で、`assignedState` が無く、`detach` があり（操作を付けたままの表）、`checkTableSpec` が誤りを返却せず、`renderedOptions` と今の `toTableOptions` の結果を指定した `hasSameColumnTools` が `true` の場合に限り（`rows`・`totalRows` のみを代入し直した）、`detach` を呼ばずに部分更新する。`cancelTableEdit` で編集中のセルを通知せずに取り消し、判定に使用した `toTableOptions` の結果で（もう一度呼ばない） `renderPlainTable` を呼び、その `tbody` の中身の HTML と `totalRows` と、`applyCellRenderers` を呼ぶ `beforeMeasure` で `replaceTableRows` の工程を進めて終える。`cancelTableEdit` の後に `captureTableFocus` を呼び、その記録で `restoreTableFocus` を呼ぶ関数を `restoreFocus` に指定する。書き込みの工程へ進んだ際の `pending` とページにあるかの確認は、2 と同じ
-          3. `checkTableSpec`（`editCaret`・`pageSize`・`rowProcessing`・`totalRows`・`fill` も指定する）が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice({ name: issue.path, source: "table-data", reason: issue.reason })` にして終える
+             3. 縦の位置を先頭へ戻すかを、今の `scrollPosition.resetKey` が `renderedResetKey` と違うかで決める。`renderedResetKey` は、書き込みの工程で `pending` とページにあるかを確認した後に、今の値にする（終える場合は変えず、次の描画で判定する）
+             4. 前の表があれば、`keepsColumnsFeature` が `true` か、前の表の `captureTableState` の `hidden` が 1 列以上かを、同じ読み取りの工程で引き継ぐ値にする（`assignedState` がある場合も同じ）。前の表が無ければ `false` にする
+          2-2. `structureChanged` と `contentChanged` がどちらも `false` で、`assignedState` が無く、`detach` があり（操作を付けたままの表）、`checkTableSpec` が誤りを返却しない場合は（`scrollPosition` のみを代入した）、`toTableOptions` と `hasSameColumnTools` を呼ばず、行の置き換えも編集中のセルの取り消しもしない。書き込みの工程で `pending` とページにあるかを確認し、手順 2 で縦の位置を先頭へ戻すと決めた場合のみ `resetFillScroll` を呼んで終える
+          2-3. 手順 2-2 に該当せず、`structureChanged` が `false` で、`assignedState` が無く、`detach` があり（操作を付けたままの表）、`checkTableSpec` が誤りを返却せず、`renderedOptions` と今の `toTableOptions` の結果を指定した `hasSameColumnTools` が `true` の場合に限り（`rows`・`totalRows` のみを代入し直した）、`detach` を呼ばずに部分更新する。`cancelTableEdit` で編集中のセルを通知せずに取り消し、判定に使用した `toTableOptions` の結果で（もう一度呼ばない） `renderPlainTable` を呼び、その `tbody` の中身の HTML と `totalRows` と、`applyCellRenderers` を呼ぶ `beforeMeasure` で `replaceTableRows` の工程を進めて終える。手順 2 で縦の位置を先頭へ戻すと決めた場合は `resetScroll` を `true` にする。`cancelTableEdit` の後に `captureTableFocus` を呼び、その記録で `restoreTableFocus` を呼ぶ関数を `restoreFocus` に指定する。書き込みの工程へ進んだ際の `pending` とページにあるかの確認は、2 と同じ。確認した後、行を置き換える前に、`contentChanged` と `hasUndrawnRows` を `false` にする
+          3. `checkTableSpec`（`editCaret`・`pageSize`・`rowProcessing`・`totalRows`・`fill`・`scrollPosition` も指定する）が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice({ name: issue.path, source: "table-data", reason: issue.reason })` にして終える
           4. `edits` を重ねた行のデータと戻す状態の `pinned`・`hidden`（戻す状態が無ければ指定しない）と `pageSize`（`null` は指定しない）と `rowProcessing`・`totalRows` で `toTableOptions` を呼ぶ。引き継ぐ値（手順 2）が `true` か、戻す状態があり結果の `hide` が 1 列以上の場合は、結果の `features` に `columns` が無ければ加える。`keepsColumnsFeature` は、引き継ぐ値が `true` か、加えた後の結果が `features` の `columns` と 1 列以上の `hide` を持つ場合に `true`、それ以外は `false` にする。続けて、要素の中を `div.mdmark` の中の `renderTable({ ...options, body: renderPlainTable(options) })` にする（記法の表と同じく、操作を付ける前の表を囲みの中に配置する）
-          5. 4 の `toTableOptions` の結果を `renderedOptions` に入れる。4 の前に、`assignedState` を `renderingState` に移して `undefined`、`renderedPageSize` を今の `pageSize`、`structureChanged`・`hasUndrawnRows`・`left` を `false` にする（描く間に代入された値を次の描画で使用するため）。`applyCellRenderers` を呼び、`attachTablesSteps`（`pinMode` は `each`、`narrowTarget` は要素自身、`rowProcessing`・`totalRows` は要素の値。列の幅の自動の計算とつまみも付く）・`attachTableRows`・`attachTablePrint` を付け、戻す状態を `restoreTableStateSteps({ wrapper, state })` で戻した後に `attachStickyRowsSteps` を付ける（状態を戻して変わった表の高さで、留める位置を測る）。状態を戻した場合は、`attachStickyRowsSteps` の前に、`focusableCellsOf` の最初のセルを `setFocusCell` に指定する（前の表がある場合は、後の `restoreTableFocus` が前と同じキーのセルに変える。行を押せない表で、並べ替えと列の並びを戻した後の、表示している最初の編集できるセルを `tabindex="0"` にする。行を押せる表では、`focusableCellsOf` が空のため何もしない）。手順 2 でフォーカスを記録した場合は、`attachStickyRowsSteps` の後の書き込みの工程で `restoreTableFocus` を呼ぶ（5-2 の前）。付けるたびに、解除する関数を `detach` に加える。全て付け終えたら `renderingState` を `undefined` にする。描く間に要素がページから取り除かれていれば（`left` が `true`）、`detach` を呼んで終える。`rowProcessing` が `app` でない表は、前の表から戻したとき、`currentPageOf(wrapper)` が前のページと違えば `mdmark-table-state` を 1 回送信する（`assignedState` で描いたときは送信しない）。`app` の表はこの送信をせず、ページを合わせた通知は `attachTables` の `onStateChange` のみが行う（`assignedState` で描いた場合も含む）。`attachTables` の `onStateChange` は、`toPublicState({ state: captureTableState(wrapper), emPx })` を `detail` にした `mdmark-table-state` を `bubbles`・`composed` で送信する
-          5-2. 手順 2 でスクロールの位置を記録した場合は、`attachStickyRowsSteps` の後の書き込みの工程で、アニメーションを付けずに戻す。記録した並べ替え・絞り込み・今のページのどれかが描いた後の表と違うか、`pageSize` が前の描画と違う場合は、`.mdmark-table-scroll` の縦の位置のみを戻さずに先頭のままにする
+          5. 4 の `toTableOptions` の結果を `renderedOptions` に入れる。4 の前に、`assignedState` を `renderingState` に移して `undefined`、`renderedPageSize` を今の `pageSize`、`structureChanged`・`contentChanged`・`hasUndrawnRows`・`left` を `false` にする（描く間に代入された値を次の描画で使用するため）。`applyCellRenderers` を呼び、`attachTablesSteps`（`pinMode` は `each`、`narrowTarget` は要素自身、`rowProcessing`・`totalRows` は要素の値。列の幅の自動の計算とつまみも付く）・`attachTableRows`・`attachTablePrint` を付け、戻す状態を `restoreTableStateSteps({ wrapper, state })` で戻した後に `attachStickyRowsSteps` を付ける（状態を戻して変わった表の高さで、留める位置を測る）。状態を戻した場合は、`attachStickyRowsSteps` の前に、`focusableCellsOf` の最初のセルを `setFocusCell` に指定する（前の表がある場合は、後の `restoreTableFocus` が前と同じキーのセルに変える。行を押せない表で、並べ替えと列の並びを戻した後の、表示している最初の編集できるセルを `tabindex="0"` にする。行を押せる表では、`focusableCellsOf` が空のため何もしない）。手順 2 でフォーカスを記録した場合は、`attachStickyRowsSteps` の後の書き込みの工程で `restoreTableFocus` を呼ぶ（5-2 の前）。`fill` が `true` の場合は、`attachStickyRowsSteps` の後に、要素の直下の `.mdmark` と、要素自身の表の `.mdmark-table-scroll` で `attachOverscrollContain` を付ける（セルの中に描いた別の表は対象にしない）。付けるたびに、解除する関数を `detach` に加える。全て付け終えたら `renderingState` を `undefined` にする。描く間に要素がページから取り除かれていれば（`left` が `true`）、`detach` を呼んで終える。`rowProcessing` が `app` でない表は、前の表から戻したとき、`currentPageOf(wrapper)` が前のページと違えば `mdmark-table-state` を 1 回送信する（`assignedState` で描いたときは送信しない）。`app` の表はこの送信をせず、ページを合わせた通知は `attachTables` の `onStateChange` のみが行う（`assignedState` で描いた場合も含む）。`attachTables` の `onStateChange` は、`toPublicState({ state: captureTableState(wrapper), emPx })` を `detail` にした `mdmark-table-state` を `bubbles`・`composed` で送信する
+          5-2. 手順 2 でスクロールの位置を記録した場合は、`attachStickyRowsSteps` の後に `hideNarrowColumnsSteps` を進めてから（手順 5 の `restoreTableFocus` より前）、書き込みの工程で、アニメーションを付けずに戻す。記録した並べ替え・絞り込み・今のページのどれかが描いた後の表と違うか、`pageSize` が前の描画と違うか、手順 2 で縦の位置を先頭へ戻すと決めた場合は、`.mdmark-table-scroll` の縦の位置のみを戻さずに先頭のままにする
           6. `attachTableRows` に指定する通知先は、描いた時点の `spec` を閉じ込めず、呼ぶたびに要素の今の `columns`・`rows`（`edits` を重ねた行）と `features` から行・値・`checkNewRowKey` の `rows` を参照する。`features.add.keyTitle` があれば `attachTableRows` に `addInput` を指定する。`addInput.fields` は、呼ばれた時点の `captureTableState(wrapper)` の `hidden` に無く `addInput` が `false` でない列のキーと列名を、`columns` の順に並べて返却する関数にする（幅で隠れている列は `hidden` に含まれないため、欄を配置する）。`onSubmit` は `checkNewRowKey`（`emptyKeyMessage`・`duplicateKeyMessage` は `features.add` の値）が誤りの文言を返却したら `error`、`validateKey` が例外を投げたら `console.error` に出して `kept`、誤りが無ければ `cancelable` の `mdmark-row-add`（`detail` は `{ key, values }`）を送信して取り消されたら `kept`、取り消されなければ `added` を返却する。`attachTableRows` の通知先は、`mdmark-row-click`・`mdmark-row-add`（`keyTitle` を持たないときは `detail` が空のオブジェクト）を `bubbles`・`composed` の `CustomEvent` で送信し、`mdmark-cell-edit` を `cancelable` も付けて送信して `dispatchEvent` の戻り値を返却する。`true` で、`hasUndrawnRows` が `false` のときは `edits` に入れる（描く前の `rows` がある場合は、代入された値を優先する）。`editCaretOf` は表示している列の番号の `columns[].editCaret`、無ければ `editCaret`、無ければ `select` を返却する
         unit_tests:
           - name: test_render_now
@@ -486,6 +501,36 @@ classes:
             condition: 担当のセルを編集して値を変え、表の外のボタンを押したまま、(a) `rows`、(b) `columns` と `rows`、(c) `columns` のみを代入してから離す。その後に `columns` を代入して描き直す
             mock: '`mdmark-cell-edit` を記録する関数'
             expected: どれも `mdmark-cell-edit` が 1 回届く。離した後と描き直した後の担当は、(a) と (b) は代入した値、(c) は確定した値
+          - name: test_render_now_when_fill_redrawn_with_hidden_columns
+            case: 正常
+            summary: 狭い幅で列が隠れている表の描き直しで、縦の位置を保つ
+            condition: '高さ 240px・幅 390px の `fill: true` の表に、`hideMaxWidth: 767` で折り返す長い文字の列を持つ 100 行を代入する。`scrollTop` を 1500 にし、(a) `rows` のみ、(b) `columns` と `rows`、(c) `state` と `rows`、(d) `features` と `rows` に同じ値を代入し直す。要素に左右の余白がある場合も同じ操作をする'
+            mock: なし（ブラウザ。`src/index.css` を適用する）
+            expected: どれも、描いた直後と 2 フレーム待った後の `scrollTop` が 1500 から ±1px
+          - name: test_render_now_when_reset_key_changed
+            case: 正常
+            summary: resetKey が変わった場合のみ、縦の位置を先頭へ戻す
+            condition: '`scrollPosition: { resetKey: "a" }` の `fill: true` の縦と横にはみ出す表で、`scrollTop` を 100、`scrollLeft` を 50 にしてから代入する。(a) 同じキーと `rows`、(b) 別のキーと `rows`、(c) 別のキーと `columns`、(d) 別のキーと、絞り込んだ行の `rows` と `totalRows`（`app` の表）、(e) `scrollPosition` を `undefined`、(f) 空文字列のキー'
+            mock: なし（ブラウザ。`src/index.css` を適用する）
+            expected: (a) は `scrollTop` が 100。(b)〜(f) は `scrollTop` が 0。全て `scrollLeft` が 50
+          - name: test_render_now_when_reset_key_only
+            case: 正常
+            summary: scrollPosition のみの代入では、行を置き換えず、編集中のセルを保つ
+            condition: '`fill: true` の表でセルを編集中にして文字を入力し、`scrollTop` を 100 にしてから、`scrollPosition` に別のキーのみを代入する。(a) 最初に描いた後、(b) `rows` のみを代入し直した後、(c) 短い文字のみの列のセルを、長文の列として扱う長さの文字で確定した後（`hasSameColumnTools` が `false` になる）の 3 通りで、別のセルを編集中にして操作する。`fill` を指定しない表でも代入する'
+            mock: なし（ブラウザ。`src/index.css` を適用する）
+            expected: '`fill` の表は、3 通りとも `scrollTop` が 0。どの場合も、行の要素が代入の前と同じで、編集中の入力欄と文字とフォーカスを保つ'
+          - name: test_render_now_when_overscroll_contained
+            case: 正常
+            summary: fill の表は、縦にはみ出す要素にのみ、外側へ伝えない属性を付ける
+            condition: '高さ 240px の `fill: true` の要素に 20 行を代入し、続けて 1 行を代入し、続けて、属性を持つ別の `.mdmark-table-scroll` をセルの中に描く列と 20 行を代入し、最後に元の列と 20 行と `fill: false` を代入する。それぞれ 2 フレーム待つ'
+            mock: なし（ブラウザ。`src/index.css` を適用する）
+            expected: 順に、`.mdmark-table-scroll` のみが `data-mdmark-overscroll` を持つ・どの要素も持たない・要素自身の表とセルの中の 20 個が持つ（セルの中の属性を変えない）・どの要素も持たない
+          - name: test_render_now_when_scroll_position_invalid
+            case: 異常
+            summary: 誤った scrollPosition は通知ブロックにし、正しい指定で描き直す
+            condition: '`scrollPosition` に `{ resetKey: 1 }` を代入し、続けて `{ resetKey: "a" }` を代入する'
+            mock: なし
+            expected: 代入が例外を投げず、1 回目は本文に `<code>scrollPosition.resetKey</code>` を持つ通知ブロック、2 回目は表
         callees:
           - MOD-793-1#functions[checkTableSpec]
           - MOD-793-1#functions[toTableOptions]
@@ -507,6 +552,9 @@ classes:
           - MOD-1107-2#functions[restoreTableFocus]
           - MOD-793-1#functions[hasSameColumnTools]
           - MOD-793-2#functions[cancelTableEdit]
+          - MOD-472-228#functions[hideNarrowColumnsSteps]
+          - MOD-1088-1#functions[resetFillScroll]
+          - MOD-1138-1#functions[attachOverscrollContain]
         refs:
           - to: IF-793-1
             item: constraints[描くとき]
@@ -745,6 +793,9 @@ notes:
     | `rowProcessing`・`totalRows`（プロパティ） | 行・処理・件数・total・count | `pageSize`・`features.count` | 別に新規作成する。データ設計で要素のプロパティに決定している。`features.count` は件数を出すかのオン・オフで、件数の値を持たない |
     | `structureChanged`（プロパティ）と部分更新 | 部分更新・描き直し・replace・rows | `renderedPageSize`（このファイル）・`replaceTableRows`（`table.interact.ts`） | 別に新規作成し、行の置き換えは `replaceTableRows` を使用する。`renderedPageSize` は 1 つのプロパティの変化の判定で、構造に関わる全てのプロパティの代入をまとめて記録できない |
     | `pageSize`・`renderedPageSize`（プロパティ） | ページ・page・行数・size | `features.count`（件数）・`state` | 別に新規作成する。`features` は機能のオン・オフとその設定で、行数の数を持たない（データ設計で要素のプロパティに決定）。`state` は利用者が変える状態で、アプリが決める 1 ページの行数と意味が違う |
+    | `renderedResetKey`（プロパティ） | 前の描画・rendered・reset・key | `renderedPageSize`（このファイル） | 別に新規作成する。候補と同じ持ち方で、比べる値が違う。ビューのカスタム要素の同じ名前のプロパティは、2 か所目のため共通化しない |
+    | `contentChanged`（プロパティ） | 代入・changed・rows・記録 | `structureChanged`・`hasUndrawnRows`（このファイル） | 別に新規作成する。`structureChanged` は行のほかの代入の記録で、`hasUndrawnRows` は `totalRows` の代入を含まない |
+    | `resetsScroll`・`recordResetKey`・`updateKept`・`keptWrapper`・`resetScroll`・`hideNarrowColumns`・`attachOverscroll`（非公開のメソッド） | 戻す・記録・残す・作り直さない・端・reset・record・kept・update・hide・overscroll | `renderNow`・`replacementOf`・`replaceRows`・`restoreFillScroll`（このファイル）、`resetFillScroll`（`table-fill.interact.ts`）・`hideNarrowColumnsSteps`（`table.interact.ts`）・`attachOverscrollContain`（`src/shared/overscroll.interact.ts`） | 既存を分ける。`renderNow`・`drawTable`・`replacementOf` の手順を分け、複雑度の上限を超えないようにする。先頭へ戻す処理・列を隠す処理・端での伝播を止める処理は、候補の関数を呼ぶ。`restoreFillScroll` は作り直しの前に記録した位置を戻す処理で、作り直さない表には使用できない |
     | `captureFillScroll`・`restoreFillScroll`（メソッド）、`rowsKeyOf`（内部の関数） | スクロール・位置・保つ・capture・restore・scrollTop | `captureScroll`・`SCROLL_AREAS`（`mdmark-view.element.ts`）・`captureTableState`（`table.interact.ts`） | 別に新規作成する。候補の `captureScroll` はビューの区画を対象にし、表示する行が替わった場合に縦を先頭のままにする判定を持たない。表示する行の比較には `captureTableState` を使用する |
   スクロールの位置の記録: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
