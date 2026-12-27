@@ -8,6 +8,7 @@ import { recordAt } from "../../../value-at.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { filledRows, wideColumns } from "../../helpers/filled-table.ts";
 import { countLayouts } from "../../helpers/layout-steps.ts";
+import { nextFrames } from "../../helpers/long-table.ts";
 import { holdMouse, pressMouse, releaseMouse } from "../../helpers/mouse.ts";
 import {
   addOutsideButton,
@@ -2043,6 +2044,237 @@ test("test_render_now_when_fill_invalid", async () => {
     "<code>fill</code>",
   );
   expect(element.hasAttribute("data-fill")).toBe(false);
+});
+
+/** 767px 以下で隠す、折り返す長い文字の列を持つ列の定義 */
+const narrowColumns = () => [
+  { key: "title", title: "タイトル" },
+  { key: "state", title: "状態" },
+  { key: "note", title: "備考", hideMaxWidth: 767 },
+];
+
+/** `narrowColumns` の 100 行の行のデータ */
+const narrowRows = () =>
+  Array.from({ length: 100 }, (...[, index]) => ({
+    key: `R${String(index)}`,
+    values: {
+      title: `作業 ${String(index)}`,
+      state: "進行中",
+      note: "狭い幅で折り返す長い備考の文字。".repeat(8),
+    },
+  }));
+
+// 狭い幅で列が隠れている表の描き直しで、縦の位置を保つ（正常系）
+test("test_render_now_when_fill_redrawn_with_hidden_columns", async () => {
+  await loadElement();
+  const changes: Array<Record<string, unknown>> = [
+    {},
+    { columns: narrowColumns() },
+    { state: {} },
+    { features: {} },
+  ];
+  for (const padding of ["0", "0 20px"]) {
+    for (const change of changes) {
+      // 準備
+      const element: TableElement & { fill?: unknown } = createTable();
+      element.style.cssText = `width: 390px; height: 240px; padding: ${padding}`;
+      element.columns = narrowColumns();
+      element.rows = narrowRows();
+      element.fill = true;
+      await flush();
+      await nextFrames();
+      const scroller = () =>
+        elementOf({
+          value: element.querySelector(".mdmark-table-scroll"),
+          type: HTMLElement,
+        });
+      scroller().scrollTop = 1500;
+      const before = scroller().scrollTop;
+      // 実行
+      Object.assign(element, change, { rows: narrowRows() });
+      await flush();
+      const drawn = scroller().scrollTop;
+      await nextFrames();
+      // 検証
+      expect(element.querySelector(".is-narrow-hidden")).not.toBeNull();
+      expect(before).toBe(1500);
+      expect(Math.abs(drawn - 1500)).toBeLessThanOrEqual(1);
+      expect(Math.abs(scroller().scrollTop - 1500)).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+// resetKey が変わった場合のみ、縦の位置を先頭へ戻す（正常系）
+test("test_render_now_when_reset_key_changed", async () => {
+  const next = { scrollPosition: { resetKey: "b" } };
+  const cases: Array<{
+    name: string;
+    change: () => Record<string, unknown>;
+    top: number;
+    count?: number;
+    app?: boolean;
+  }> = [
+    {
+      name: "同じキー",
+      change: () => ({ scrollPosition: { resetKey: "a" } }),
+      top: 100,
+    },
+    { name: "別のキー", change: () => next, top: 0 },
+    {
+      name: "別のキーと列",
+      change: () => ({ ...next, columns: filledColumns() }),
+      top: 0,
+    },
+    {
+      name: "別のキーと絞り込んだ行",
+      change: () => ({ ...next, totalRows: 12 }),
+      top: 0,
+      count: 12,
+      app: true,
+    },
+    {
+      name: "指定の解除",
+      change: () => ({ scrollPosition: undefined }),
+      top: 0,
+    },
+    {
+      name: "空文字列",
+      change: () => ({ scrollPosition: { resetKey: "" } }),
+      top: 0,
+    },
+  ];
+  for (const { name, change, top, count = 20, app = false } of cases) {
+    // 準備
+    const { element, assignRows, scroller, scrolled } = await createFilled({
+      count: 20,
+    });
+    Object.assign(element, {
+      scrollPosition: { resetKey: "a" },
+      ...(app ? { rowProcessing: "app", totalRows: 20 } : {}),
+    });
+    await flush();
+    scroller().scrollTo(50, 100);
+    // 実行
+    Object.assign(element, change());
+    await assignRows(count);
+    // 検証
+    expect([name, scrolled()]).toEqual([name, [top, 50]]);
+  }
+});
+
+/** 1 列目を編集できる、縦と横にはみ出す表の列の定義 */
+const editableFilledColumns = () =>
+  filledColumns().map((...[column, index]) =>
+    index < 2 ? { ...column, editable: true } : column,
+  );
+
+/** 本文のセルの編集を始め、入力欄を返却する */
+const editCell = ({
+  element,
+  row,
+  column,
+}: {
+  element: HTMLElement;
+  row: number;
+  column: number;
+}): HTMLInputElement => {
+  const cell = defined(bodyRows(element)[row]?.cells[column]);
+  cell.click();
+  return elementOf({
+    value: cell.querySelector("input"),
+    type: HTMLInputElement,
+  });
+};
+
+// scrollPosition のみの代入では、行を置き換えず、編集中のセルを保つ（正常系）
+test("test_render_now_when_reset_key_only", async () => {
+  const preparations: Array<{
+    name: string;
+    prepare: (table: Awaited<ReturnType<typeof createFilled>>) => Promise<void>;
+  }> = [
+    { name: "最初に描いた後", prepare: () => Promise.resolve() },
+    {
+      name: "行のみを代入し直した後",
+      prepare: ({ assignRows }) => assignRows(20),
+    },
+    {
+      name: "長文の列になる値で編集を確定した後",
+      prepare: async ({ element }) => {
+        const input = editCell({ element, row: 0, column: 1 });
+        input.value = "長文の列として扱う長さの、折り返す文字に変更する";
+        input.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+        );
+        await flush();
+      },
+    },
+  ];
+  for (const fill of [true, false]) {
+    for (const { name, prepare } of preparations) {
+      // 準備
+      const table = await createFilled({ count: 20 });
+      const { element, scroller } = table;
+      Object.assign(element, { fill, columns: editableFilledColumns() });
+      await flush();
+      await prepare(table);
+      const input = editCell({ element, row: 2, column: 0 });
+      input.value = "途中";
+      scroller().scrollTop = 100;
+      const before = bodyRows(element);
+      // 実行
+      Object.assign(element, { scrollPosition: { resetKey: "b" } });
+      await flush();
+      // 検証
+      expect([name, scroller().scrollTop]).toEqual([name, 0]);
+      expect(bodyRows(element)).toEqual(before);
+      expect(bodyRows(element)[2]).toBe(before[2]);
+      expect(input.isConnected).toBe(true);
+      expect(input.value).toBe("途中");
+      expect(document.activeElement).toBe(input);
+    }
+  }
+});
+
+// fill の表は、縦にはみ出す要素にのみ、外側へ伝えない属性を付ける（正常系）
+test("test_render_now_when_overscroll_contained", async () => {
+  // 準備
+  const { element, assignRows } = await createFilled({ count: 20 });
+  const contained = async () => {
+    await nextFrames();
+    return [...element.querySelectorAll("[data-mdmark-overscroll]")].map(
+      ({ className }) => className,
+    );
+  };
+  // 実行
+  const many = await contained();
+  await assignRows(1);
+  const few = await contained();
+  element.fill = false;
+  await assignRows(20);
+  const released = await contained();
+  // 検証
+  expect(many).toEqual(["mdmark-table-scroll"]);
+  expect(few).toEqual([]);
+  expect(released).toEqual([]);
+});
+
+// 誤った scrollPosition は通知ブロックにし、正しい指定で描き直す（異常系）
+test("test_render_now_when_scroll_position_invalid", async () => {
+  // 準備
+  const { element } = await createFilled({ count: 2 });
+  const assign = (resetKey: unknown) => () => {
+    Object.assign(element, { scrollPosition: { resetKey } });
+  };
+  // 実行・検証
+  expect(assign(1)).not.toThrow();
+  await flush();
+  expect(element.querySelector(".mdmark-notice")?.innerHTML).toContain(
+    "<code>scrollPosition.resetKey</code>",
+  );
+  expect(assign("a")).not.toThrow();
+  await flush();
+  expect(element.querySelector(".mdmark-notice")).toBeNull();
+  expect(bodyRows(element)).toHaveLength(2);
 });
 
 /** 担当の列を編集でき、操作の列に着手と削除のボタンを描く列の定義 */

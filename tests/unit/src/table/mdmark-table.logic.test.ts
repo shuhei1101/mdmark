@@ -1233,6 +1233,28 @@ test("test_check_table_spec_when_fill_invalid", async () => {
   expect(paths).toEqual(["fill", "fill"]);
 });
 
+// スクロール位置の扱いの指定の誤りを、指定の名前を付けて返却する（異常系）
+test("test_check_table_spec_when_scroll_position", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  // 実行
+  const paths = ["top", { resetKey: 1 }, { resetKey: "a" }].map(
+    (scrollPosition) =>
+      checkTableSpec({
+        columns: columns(),
+        rows: rows(),
+        features: undefined,
+        scrollPosition,
+      })?.path,
+  );
+  // 検証
+  expect(paths).toEqual([
+    "scrollPosition",
+    "scrollPosition.resetKey",
+    undefined,
+  ]);
+});
+
 /** 列の操作の構成を比べる、1 行の行のデータ */
 const toolRows = (values: Record<string, string | string[]> = {}) => [
   {

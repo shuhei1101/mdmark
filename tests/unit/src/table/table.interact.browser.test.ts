@@ -4017,6 +4017,64 @@ const cellsOfColumn = ({
   ];
 };
 
+/** 狭い幅で隠れているセルの数 */
+const narrowHiddenCount = (root: HTMLElement): number =>
+  root.querySelectorAll(".is-narrow-hidden").length;
+
+// 通知を待たずに、今の幅で狭い幅の列を隠す（正常系）
+test.each([
+  { boxSizing: "content-box", width: 390 },
+  // 左右の余白を除いた中身の幅は 740px で、しきい値の 767px 以下
+  { boxSizing: "border-box", width: 780 },
+])("test_hide_narrow_columns_steps ($boxSizing)", async (style) => {
+  // 準備
+  addStyles();
+  const { attachTables, hideNarrowColumnsSteps } = await loadTables();
+  const root = await createNarrowRoot();
+  root.style.cssText = `box-sizing: ${style.boxSizing}; width: ${String(style.width)}px; padding: 0 20px; max-width: none`;
+  detachers.push(attachTables({ root, options: { narrowTarget: root } }));
+  const cells = [2, 3].flatMap((column) => cellsOfColumn({ root, column }));
+  const before = narrowHiddenCount(root);
+  // 実行
+  runSteps(
+    hideNarrowColumnsSteps(
+      defined(root.querySelector<HTMLElement>(".mdmark-table")),
+    ),
+  );
+  const hidden = narrowHiddenCount(root);
+  await nextFrames();
+  // 検証
+  expect(before).toBe(0);
+  expect(hidden).toBe(cells.length);
+  expect(narrowHiddenCount(root)).toBe(cells.length);
+});
+
+// しきい値より広い幅では列を隠さない（正常系）
+test("test_hide_narrow_columns_steps_when_wide", async () => {
+  // 準備
+  addStyles();
+  const { attachTables, hideNarrowColumnsSteps } = await loadTables();
+  const wide = await createNarrowRoot();
+  wide.style.cssText = "width: 900px; padding: 0; max-width: none";
+  const plain = await createNarrowRoot();
+  const unattached = await createNarrowRoot();
+  const wrapperOf = (root: HTMLElement) =>
+    defined(root.querySelector<HTMLElement>(".mdmark-table"));
+  delete wrapperOf(plain).dataset["narrowHide"];
+  for (const root of [plain, unattached]) {
+    root.style.cssText = "width: 390px; padding: 0";
+  }
+  for (const root of [wide, plain]) {
+    detachers.push(attachTables({ root, options: { narrowTarget: root } }));
+  }
+  for (const root of [wide, plain, unattached]) {
+    // 実行
+    runSteps(hideNarrowColumnsSteps(wrapperOf(root)));
+    // 検証
+    expect(narrowHiddenCount(root)).toBe(0);
+  }
+});
+
 // 要素の幅がしきい値以下の間だけ列を隠し、状態の通知をしない（正常系）
 test("test_attach_tables_when_narrow_hidden", async () => {
   // 準備
@@ -7116,6 +7174,28 @@ test("test_replace_table_rows_when_filled", async () => {
   expect(same).toEqual([100, 50]);
   expect(end).toBeGreaterThan(0);
   expect(scrolled()[0]).toBe(Math.min(100, end));
+});
+
+// 収めた表で resetScroll を指定すると、縦の位置のみを先頭へ戻す（正常系）
+test("test_replace_table_rows_when_reset_scroll", async () => {
+  // 準備
+  const { replaceTableRows } = await loadRowReplacer();
+  const { wrapper, onStateChange, setScroll, scrolled } = await filledTable({
+    rows: 20,
+    processing: "app",
+  });
+  setScroll();
+  onStateChange.mockClear();
+  // 実行
+  replaceTableRows({
+    wrapper,
+    rowsHtml: filledRowsHtml(20),
+    totalRows: 40,
+    resetScroll: true,
+  });
+  // 検証
+  expect(scrolled()).toEqual([0, 50]);
+  expect(onStateChange).not.toHaveBeenCalled();
 });
 
 // 収めた表で、最後のページに合わせた場合は縦の位置を先頭へ戻す（正常系）
