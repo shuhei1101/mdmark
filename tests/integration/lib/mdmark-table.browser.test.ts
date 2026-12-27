@@ -41,6 +41,12 @@ import {
   resizeTo,
   tableStateOf,
 } from "./resized-tables.ts";
+import {
+  expectHeldAtEnds,
+  expectPageScrolled,
+  prepareScrollPage,
+  scrollGestures,
+} from "./scroll-gestures.ts";
 
 /** 表のカスタム要素のプロパティ */
 type TableElement = HTMLElement & {
@@ -200,6 +206,7 @@ const assign = async ({
     rowProcessing?: unknown;
     totalRows?: unknown;
     fill?: unknown;
+    scrollPosition?: unknown;
   };
 }): Promise<void> => {
   Object.assign(element, spec);
@@ -776,6 +783,7 @@ test("test_error_when_data_invalid", async () => {
       rows: unknown;
       features?: unknown;
       fill?: unknown;
+      scrollPosition?: unknown;
     };
     name: string;
   }> = [
@@ -807,6 +815,14 @@ test("test_error_when_data_invalid", async () => {
       name: "features.rowpress.enabled",
     },
     { spec: { columns: columns(), rows: rows(), fill: "yes" }, name: "fill" },
+    ...[
+      { scrollPosition: "top", name: "scrollPosition" },
+      { scrollPosition: { key: "a" }, name: "scrollPosition.key" },
+      { scrollPosition: { resetKey: 1 }, name: "scrollPosition.resetKey" },
+    ].map(({ scrollPosition, name }) => ({
+      spec: { columns: columns(), rows: rows(), scrollPosition },
+      name,
+    })),
   ];
   for (const { spec, name } of invalid) {
     const element = await placeTable();
@@ -837,6 +853,7 @@ test("test_error_when_data_invalid", async () => {
         rows: rows(),
         features: {},
         fill: undefined,
+        scrollPosition: undefined,
       },
     });
     expect(element.querySelector(".mdmark-notice")).toBeNull();
@@ -6678,6 +6695,319 @@ test.each(FILL_PROCESSINGS)(
       rectOf(scroller).top + scroller.clientTop + scroller.clientHeight + 1,
     );
   },
+);
+
+// 縦にはみ出す表の端に達した後はページを動かさず、はみ出さない表の上ではページをスクロールさせる（正常系（要素の高さに収めた表の端でスクロールを止める））
+test("test_normal_when_filled_table_overscrolled_across_browsers", async () => {
+  // 準備
+  const fill = { height: FILL_HEIGHT };
+  const many = await placeFilled({
+    ...fill,
+    spec: { ...fillSpec(50), fill: true },
+  });
+  const few = await placeFilled({
+    ...fill,
+    spec: { ...fillSpec(3), fill: true },
+  });
+  const narrow = await placeFilled({
+    ...fill,
+    width: 360,
+    spec: {
+      ...fillSpec(50),
+      features: { add: { keyTitle: "ID" } },
+      fill: true,
+    },
+  });
+  await prepareScrollPage(
+    [many, few, narrow].map(({ element }) => defined(element.parentElement)),
+  );
+  await nextFrames();
+  const setRows = async (count: number): Promise<void> => {
+    await assign({ element: many.element, spec: { rows: fillRows(count) } });
+    await nextFrames();
+  };
+  for (const { name, gesture } of scrollGestures()) {
+    // 実行・検証: 50 行の表の下端と上端・3 行の表
+    await expectHeldAtEnds({
+      scroller: many.scroller,
+      gesture,
+      label: `${name}・50 行`,
+    });
+    await expectPageScrolled({
+      target: few.scroller(),
+      gesture,
+      label: `${name}・3 行`,
+    });
+    // 準備: 入力行を開き、表を下端までスクロールする
+    const { element, part, scroller } = narrow;
+    const root = part(":scope > .mdmark");
+    root.scrollTop = 0;
+    part(".mdmark-table-add-button").click();
+    await nextFrames();
+    element.scrollIntoView({ block: "center", behavior: "instant" });
+    scroller().scrollTop = scroller().scrollHeight;
+    const before = window.scrollY;
+    // 実行・検証: 表の下端に達した後は、要素の中身全体がスクロールする
+    await gesture({ target: scroller(), direction: 1 });
+    expect(root.scrollTop, name).toBeGreaterThan(0);
+    const end = root.scrollHeight - root.clientHeight;
+    for (let count = 0; count < 10 && root.scrollTop < end - 1; count += 1) {
+      await gesture({ target: element, direction: 1 });
+    }
+    expectClose({ actual: root.scrollTop, expected: end, label: name });
+    const submit = rectOf(part(".mdmark-table-add-submit"));
+    expect(submit.top).toBeGreaterThanOrEqual(rectOf(element).top - 1);
+    expect(submit.bottom).toBeLessThanOrEqual(rectOf(element).bottom + 1);
+    // 実行・検証: 中身全体の下端に達した後も、ページは動かない
+    await gesture({ target: element, direction: 1 });
+    await gesture({ target: element, direction: 1 });
+    expect(window.scrollY, name).toBe(before);
+    // 実行・検証: 入力行を閉じる
+    part(".mdmark-table-add-cancel").click();
+    await nextFrames();
+    await expectHeldAtEnds({
+      scroller,
+      gesture,
+      label: `${name}・入力行を閉じた後`,
+    });
+    // 実行・検証: 行の数が変わると、止めるかを再判定する
+    await setRows(3);
+    await expectPageScrolled({
+      target: many.scroller(),
+      gesture,
+      label: `${name}・50 行から 3 行`,
+    });
+    await setRows(50);
+    await expectHeldAtEnds({
+      scroller: many.scroller,
+      gesture,
+      label: `${name}・3 行から 50 行`,
+    });
+  }
+}, 60_000);
+
+/** 767px 以下の幅で隠す備考の列を持つ 5 列の定義 */
+const noteColumns = (): MdmarkTableColumn[] => [
+  ...columns(),
+  { key: "note", title: "備考", hideMaxWidth: 767 },
+];
+
+/** 全角 120 文字の備考を持つ `R1` からの 500 行 */
+const noteRows = (): MdmarkTableRow[] =>
+  Array.from({ length: 500 }, (...[, index]) => ({
+    key: `R${String(index + 1)}`,
+    values: {
+      title: `タスク ${String(index + 1)}`,
+      state: "進行中",
+      owner: "佐藤",
+      updated: "2026-11-20",
+      note: "備".repeat(120),
+    },
+  }));
+
+// 狭い幅で隠れている列がある表で、描き直しの後も縦のスクロールの位置を保つ（正常系（要素の高さに収めた表で列を隠した幅のまま代入し直す））
+test("test_normal_when_filled_table_assigned_with_hidden_columns", async () => {
+  // 準備
+  const table = await placeFilled({
+    height: FILL_HEIGHT,
+    width: 390,
+    spec: {
+      columns: noteColumns(),
+      rows: noteRows(),
+      features: {},
+      fill: true,
+    },
+  });
+  const { element, part, scroller } = table;
+  /** 備考の列の、表示している見出しとセルの数 */
+  const shownNotes = (): number =>
+    [...element.querySelectorAll('[data-col="4"]')].filter(
+      (cell) => cell.getClientRects().length > 0,
+    ).length;
+  /** 見出し行のすぐ下の行のキー */
+  const firstShownKey = (): string | undefined => {
+    const { bottom } = rectOf(part("thead"));
+    return bodyRows(element).find((row) => rectOf(row).bottom > bottom + 1)
+      ?.dataset["key"];
+  };
+  expect(shownNotes()).toBe(0);
+  scroller().scrollTop = 1500;
+  await nextFrames();
+  const key = firstShownKey();
+  const changes: Array<[label: string, spec: () => Record<string, unknown>]> = [
+    ["rows", () => ({})],
+    ["columns", () => ({ columns: noteColumns() })],
+    ["state", () => ({ state: element.state })],
+    ["features", () => ({ features: {} })],
+  ];
+  for (const [label, change] of changes) {
+    for (let count = 1; count <= 3; count += 1) {
+      // 実行
+      await assign({ element, spec: { ...change(), rows: noteRows() } });
+      await nextFrames();
+      // 検証
+      const name = `${label}・${String(count)} 回目`;
+      expectClose({
+        actual: scroller().scrollTop,
+        expected: 1500,
+        label: name,
+      });
+      expect(shownNotes(), name).toBe(0);
+      expect(firstShownKey(), name).toBe(key);
+    }
+  }
+  // 実行・検証: 幅を広げると備考の列が出る
+  element.style.width = "800px";
+  await vi.waitFor(() => {
+    expect(shownNotes()).toBeGreaterThan(0);
+  });
+}, 60_000);
+
+/** 先頭へ戻す確認で、表の中をスクロールする位置（px） */
+const RESET_SCROLL = { left: 300, top: 900 };
+
+/** 先頭へ戻す確認の列の定義（担当を編集でき、更新日を文字で絞り込める） */
+const resetColumns = (): MdmarkTableColumn[] =>
+  fillColumns({
+    owner: { editable: true },
+    updated: { filter: { type: "text" } },
+  });
+
+// scrollPosition.resetKey が変わった場合のみ縦の位置を先頭へ戻し、横の位置とフォーカスを保つ（正常系（先頭へ戻す判定のキーを変える））
+test.each([{ isApp: false }, { isApp: true }])(
+  "test_normal_when_scroll_reset_key_changed (アプリが行を処理する: $isApp)",
+  async ({ isApp }) => {
+    // 準備
+    const rowsOf = (count: number) => ({
+      rows: fillRows(count),
+      ...(isApp ? { totalRows: count } : {}),
+    });
+    const keyOf = (resetKey: string) => ({ scrollPosition: { resetKey } });
+    const spec = {
+      ...fillSpec(60),
+      ...rowsOf(60),
+      ...keyOf("a"),
+      columns: resetColumns(),
+      pageSize: 100,
+      ...(isApp ? { rowProcessing: "app" } : {}),
+    };
+    const table = await placeFilled({
+      height: FILL_HEIGHT,
+      spec: { ...spec, fill: true },
+    });
+    const { element, scroller } = table;
+    const states = recordStates(element);
+    const edits: unknown[] = [];
+    element.addEventListener("mdmark-cell-edit", (event) => {
+      edits.push(event.detail);
+    });
+    /** スクロールしてから代入し、代入の後の位置を確認する */
+    const check = async ({
+      change,
+      top,
+      label,
+    }: {
+      change: Parameters<typeof assign>[0]["spec"];
+      top: number;
+      label: string;
+    }): Promise<void> => {
+      scroller().scrollTo(RESET_SCROLL);
+      await nextFrames();
+      expect(scrollOf(table), `${label}（代入の前）`).toEqual(RESET_SCROLL);
+      await assign({ element, spec: change });
+      await nextFrames();
+      expect(scrollOf(table), label).toEqual({ left: RESET_SCROLL.left, top });
+    };
+    // 実行・検証: resetKey が同じ間は位置を保ち、変わると縦を先頭へ戻す
+    await check({ change: rowsOf(40), top: 900, label: "40 行のみ" });
+    await check({
+      change: { ...rowsOf(60), ...keyOf("b") },
+      top: 0,
+      label: "60 行と b",
+    });
+    await check({ change: keyOf("c"), top: 0, label: "c のみ" });
+    await check({
+      change: { ...rowsOf(61), ...keyOf("c") },
+      top: 900,
+      label: "61 行と、同じ c の別のオブジェクト",
+    });
+    // 実行・検証: 40 行目のフォーカスを保ち、行の位置へスクロールしない
+    element.focusRow("R40");
+    await check({
+      change: { ...rowsOf(60), ...keyOf("d"), columns: resetColumns() },
+      top: 0,
+      label: "列・行と d",
+    });
+    expect(document.activeElement).toBe(
+      bodyRows(element).find(({ dataset }) => dataset["key"] === "R40"),
+    );
+    await check({
+      change: { scrollPosition: undefined },
+      top: 0,
+      label: "指定の解除",
+    });
+    await check({ change: keyOf(""), top: 0, label: "空の文字列" });
+    expect(states).toEqual([]);
+    // 準備: 絞り込みのドロワーで文字を入力する（全ての行に該当する文字）
+    find({
+      type: HTMLButtonElement,
+      root: headOf({ element, key: "updated" }),
+      selector: ".mdmark-filter",
+    }).click();
+    const filter = find({
+      type: HTMLInputElement,
+      root: openedDrawer(element),
+      selector: "input",
+    });
+    await userEvent.fill(filter, "値");
+    await nextFrames();
+    states.length = 0;
+    for (const { label, change } of [
+      { label: "行と e", change: { ...rowsOf(60), ...keyOf("e") } },
+      { label: "f のみ", change: keyOf("f") },
+    ]) {
+      // 実行
+      await assign({ element, spec: change });
+      await nextFrames();
+      // 検証
+      expect(openedDrawer(element).contains(filter), label).toBe(true);
+      expect(filter.value, label).toBe("値");
+      expect(document.activeElement, label).toBe(filter);
+    }
+    // 準備: 担当のセルを編集中にする
+    const cell = cellOf({ element, rowKey: "R3", columnKey: "owner" });
+    cell.click();
+    const input = find({
+      type: HTMLInputElement,
+      root: cell,
+      selector: "input",
+    });
+    input.value = "途中";
+    // 実行
+    await assign({ element, spec: keyOf("g") });
+    await nextFrames();
+    // 検証
+    expect(input.isConnected).toBe(true);
+    expect(input.value).toBe("途中");
+    expect(document.activeElement).toBe(input);
+    expect(edits).toEqual([]);
+    expect(states).toEqual([]);
+    // 準備: fill を省いた表を配置し、ページと表を横にスクロールする
+    const plain = await placeFilled({ spec });
+    await prepareScrollPage([defined(plain.element.parentElement)]);
+    window.scrollTo(0, 600);
+    plain.scroller().scrollLeft = 300;
+    await nextFrames();
+    const place = () => [window.scrollY, plain.scroller().scrollLeft];
+    const before = place();
+    // 実行
+    await assign({ element: plain.element, spec: keyOf("b") });
+    await nextFrames();
+    // 検証
+    expect(before).toEqual([600, 300]);
+    expect(place()).toEqual(before);
+  },
+  60_000,
 );
 
 /** フォーカスの確認の画面の大きさ（px）。表と後ろのボタンの全体が入り、フォーカスを移してもブラウザがスクロールしない */

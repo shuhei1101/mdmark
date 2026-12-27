@@ -11,6 +11,12 @@ import {
   placeAfter,
   selectIn,
 } from "./focus-check.ts";
+import {
+  expectHeldAtEnds,
+  expectPageScrolled,
+  prepareScrollPage,
+  scrollGestures,
+} from "./scroll-gestures.ts";
 
 /** ビューのカスタム要素のプロパティ */
 type ViewElement = HTMLElement & {
@@ -229,6 +235,17 @@ test("test_error_when_data_invalid", async () => {
         },
         name: "fill",
       },
+      ...[
+        { scrollPosition: "top", name: "scrollPosition" },
+        { scrollPosition: { key: "a" }, name: "scrollPosition.key" },
+        { scrollPosition: { resetKey: 1 }, name: "scrollPosition.resetKey" },
+      ].map(({ scrollPosition, name }) => ({
+        assign: (element: ViewElement) => {
+          element.items = items();
+          Object.assign(element, { scrollPosition });
+        },
+        name,
+      })),
     ];
   for (const { assign, name } of cases) {
     const element = place(
@@ -253,7 +270,7 @@ test("test_error_when_data_invalid", async () => {
     // 実行: 正しい指定を代入し直す
     element.items = items();
     element.group = "状態";
-    Object.assign(element, { fill: undefined });
+    Object.assign(element, { fill: undefined, scrollPosition: undefined });
     // 検証
     await vi.waitFor(() => {
       expect(element.querySelector(".mdmark-view")).not.toBeNull();
@@ -697,10 +714,13 @@ const drawSized = async ({
   className,
   css,
   fill,
+  extra = {},
 }: {
   className: string;
   css: string;
   fill: boolean;
+  /** 加える指定・上書きする指定 */
+  extra?: Record<string, unknown>;
 }): Promise<HTMLElement> => {
   await loadBuilt();
   const element = document.createElement("mdmark-view");
@@ -716,6 +736,7 @@ const drawSized = async ({
     dragScroll: true,
     stackMaxWidth: 600,
     ...(fill ? { fill } : {}),
+    ...extra,
   });
   await vi.waitFor(() => {
     expect(element.querySelector(".mdmark-view-board")).not.toBeNull();
@@ -958,6 +979,199 @@ test("test_normal_when_filled_table", async () => {
   await reassign();
   expect(position()).toEqual({ left: 300, top: 0 });
 });
+
+/** 代入して、`area` の要素が置き換わるまで待つ */
+const assignRedrawn = async ({
+  element,
+  area,
+  change,
+}: {
+  element: HTMLElement;
+  area: () => HTMLElement;
+  change: Record<string, unknown>;
+}): Promise<void> => {
+  const drawn = area();
+  Object.assign(element, change);
+  await vi.waitFor(() => {
+    expect(area()).not.toBe(drawn);
+  });
+  await nextFrames();
+};
+
+// 縦にはみ出すボードと表の端に達した後はページを動かさず、はみ出さない表の上ではページをスクロールさせる（正常系（要素の高さに収めたビューの端でスクロールを止める））
+test("test_normal_when_filled_view_overscrolled_across_browsers", async () => {
+  // 準備
+  const css = "width: 800px; height: 400px;";
+  const board = await drawSized({ className: "app-board", css, fill: true });
+  const table = await drawSized({
+    className: "app-table",
+    css,
+    fill: true,
+    extra: { default: "table" },
+  });
+  const few = await drawSized({
+    className: "app-few",
+    css,
+    fill: true,
+    extra: { default: "table", items: fillItems().slice(0, 3) },
+  });
+  await prepareScrollPage(
+    [board, table, few].flatMap(({ parentElement }) => parentElement ?? []),
+  );
+  await nextFrames();
+  const boardArea = () =>
+    partOf({ element: board, selector: ".mdmark-view-board" });
+  const scrollerOf = (element: HTMLElement) => () =>
+    partOf({ element, selector: ".mdmark-table-scroll" });
+  for (const { name, gesture } of scrollGestures()) {
+    // 実行・検証: 列を横に並べたボードと、縦に並べたボード
+    for (const width of [800, 500]) {
+      board.style.width = `${String(width)}px`;
+      await vi.waitFor(() => {
+        expect(boardArea().classList.contains("is-stacked")).toBe(width < 600);
+      });
+      await nextFrames();
+      await expectHeldAtEnds({
+        scroller: boardArea,
+        gesture,
+        label: `${name}・幅 ${String(width)}px のボード`,
+      });
+    }
+    board.style.width = "";
+    // 実行・検証: 表形式の表
+    await expectHeldAtEnds({
+      scroller: scrollerOf(table),
+      gesture,
+      label: `${name}・40 件の表`,
+    });
+    await expectPageScrolled({
+      target: scrollerOf(few)(),
+      gesture,
+      label: `${name}・3 件の表`,
+    });
+    // 実行・検証: ボードの項目を、どの列も収まる 5 件にする
+    await assignRedrawn({
+      element: board,
+      area: boardArea,
+      change: { items: fillItems().slice(19, 24) },
+    });
+    expect(boardArea().scrollHeight).toBeLessThanOrEqual(
+      boardArea().clientHeight,
+    );
+    await expectPageScrolled({
+      target: boardArea(),
+      gesture,
+      label: `${name}・5 件のボード`,
+    });
+    await assignRedrawn({
+      element: board,
+      area: boardArea,
+      change: { items: fillItems() },
+    });
+  }
+}, 60_000);
+
+/** 5 種の状態に同じ件数ずつ分けた、12 列の `count` 件の項目 */
+const evenItems = (count: number): MdmarkViewItem[] =>
+  wideItems(count).map((...[{ key, values }, index]) => ({
+    key,
+    values: {
+      ...values,
+      状態: ["未着手", "進行中", "確認", "保留", "完了"][index % 5] ?? "",
+    },
+  }));
+
+// scrollPosition.resetKey が変わった場合のみ、ボードと表形式の表の縦の位置を先頭へ戻す（正常系（先頭へ戻す判定のキーを変える））
+test.each([
+  { mode: "board", selector: ".mdmark-view-board", item: ".mdmark-view-card" },
+  { mode: "table", selector: ".mdmark-table-scroll", item: "tbody tr" },
+])(
+  "test_normal_when_scroll_reset_key_changed ($mode)",
+  async ({ mode, selector, item }) => {
+    // 準備
+    const keyOf = (resetKey: string) => ({ scrollPosition: { resetKey } });
+    const extra = {
+      columns: WIDE_COLUMNS,
+      items: evenItems(90),
+      default: mode,
+      ...keyOf("a"),
+    };
+    const element = await drawSized({
+      className: "app-reset",
+      css: "width: 800px; height: 400px;",
+      fill: true,
+      extra,
+    });
+    const area = () => partOf({ element, selector });
+    const position = () => ({
+      left: area().scrollLeft,
+      top: area().scrollTop,
+    });
+    const scrolled = { left: 200, top: 500 };
+    /** スクロールしてから代入し、代入の後の位置を確認する */
+    const check = async ({
+      change,
+      top,
+      label,
+    }: {
+      change: Record<string, unknown>;
+      top: number;
+      label: string;
+    }): Promise<void> => {
+      area().scrollTo(scrolled);
+      await nextFrames();
+      expect(position(), `${label}（代入の前）`).toEqual(scrolled);
+      await assignRedrawn({ element, area, change });
+      expect(position(), label).toEqual({ left: scrolled.left, top });
+    };
+    // 実行・検証: resetKey が同じ間は位置を保ち、変わると縦を先頭へ戻す
+    await check({
+      change: { items: evenItems(60) },
+      top: 500,
+      label: "60 件のみ",
+    });
+    await check({
+      change: { items: evenItems(90), ...keyOf("b") },
+      top: 0,
+      label: "90 件と b",
+    });
+    await check({ change: keyOf("c"), top: 0, label: "c のみ" });
+    await check({
+      change: { items: evenItems(91), ...keyOf("c") },
+      top: 500,
+      label: "91 件と、同じ c の別のオブジェクト",
+    });
+    // 実行・検証: 最後の項目のフォーカスを保ち、項目の位置へスクロールしない
+    const last = () => partOf({ element, selector: `${item}[data-key="W91"]` });
+    last().focus();
+    expect(document.activeElement).toBe(last());
+    await check({ change: keyOf("d"), top: 0, label: "d とフォーカス" });
+    expect(document.activeElement).toBe(last());
+    // 準備: fill を省いたビューを配置し、ページとビューをスクロールする
+    const plain = await drawSized({
+      className: "app-reset-plain",
+      css: "display: block; width: 800px;",
+      fill: false,
+      extra,
+    });
+    await prepareScrollPage(plain.parentElement ? [plain.parentElement] : []);
+    const plainArea = () => partOf({ element: plain, selector });
+    window.scrollTo(0, 600);
+    plainArea().scrollLeft = 200;
+    await nextFrames();
+    const place = () => [window.scrollY, plainArea().scrollLeft];
+    expect(place()).toEqual([600, 200]);
+    // 実行
+    await assignRedrawn({
+      element: plain,
+      area: plainArea,
+      change: keyOf("b"),
+    });
+    // 検証
+    expect(place()).toEqual([600, 200]);
+  },
+  60_000,
+);
 
 /** 要素の幅を変えて、描画の更新を 2 回待つ */
 const resizeElement = async ({
