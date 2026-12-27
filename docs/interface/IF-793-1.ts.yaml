@@ -172,7 +172,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。`<mdmark-table>` の後ろに文字 `後ろの段落` の `p` を持つ
       - name: 誤った指定
-        description: '`rows` に文字列を指定するもの、`columns` に `title` が `担当` の列を 2 つ指定するもの、`features` に `total: {}` を指定するもの、`features` に `rowpress: false` を指定するもの、`features` に `rowpress: { enabled: "false" }` を指定するもの、`fill` に文字列 `"yes"` を指定するものの 6 通り'
+        description: '`rows` に文字列を指定するもの、`columns` に `title` が `担当` の列を 2 つ指定するもの、`features` に `total: {}` を指定するもの、`features` に `rowpress: false` を指定するもの、`features` に `rowpress: { enabled: "false" }` を指定するもの、`fill` に文字列 `"yes"` を指定するもの、`scrollPosition` に文字列 `"top"` を指定するもの、`scrollPosition` に `{ key: "a" }` を指定するもの、`scrollPosition` に `{ resetKey: 1 }` を指定するものの 9 通り'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -182,16 +182,16 @@ flows:
       sequenceDiagram
         participant A as アプリの画面
         participant T as mdmark-table
-        A->>T: 誤った columns・rows・features・fill を指定する
+        A->>T: 誤った columns・rows・features・fill・scrollPosition を指定する
         T->>T: 指定を確認する
         T->>A: 要素の中に通知ブロック
       ```
 
       <!-- /map -->
     expected:
-      - 6 通りとも、プロパティの代入が例外を投げない
+      - 9 通りとも、プロパティの代入が例外を投げない
       - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この表を表示できません`
-      - 本文が、誤った指定の名前（`rows`・`columns[1].title`・`features.total`・`features.rowpress`・`features.rowpress.enabled`・`fill`）を `code` 要素で持つ
+      - 本文が、誤った指定の名前（`rows`・`columns[1].title`・`features.total`・`features.rowpress`・`features.rowpress.enabled`・`fill`・`scrollPosition`・`scrollPosition.key`・`scrollPosition.resetKey`）を `code` 要素で持つ
       - 要素の中に `table` が無く、後ろの段落が表示されている
       - 正しい指定を代入し直すと、通知ブロックが消えて表が描かれる
     test: test_error_when_data_invalid
@@ -2542,6 +2542,131 @@ flows:
       - マウスの副ボタンで `保存` を押すと、押した時点で `mdmark-cell-edit` が 1 回届く。`保存` を押したまま、`window` の `blur`・`contextmenu`・`keydown`・次の `mousedown` のどれが発生した場合も、その時点で `mdmark-cell-edit` が 1 回届き、押している間に代入した `rows` が出る。その後に離しても、`mdmark-cell-edit` は届かない
       - Chromium で、余白を指で動かしてページをスクロールすると、入力欄が値とフォーカスを保ち、`mdmark-cell-edit` は届かない。続けて `保存` をタップすると、`mdmark-cell-edit`・`click` の順に 1 回ずつ届く
     test: test_normal_when_press_ends_without_click_across_browsers
+  - name: 正常系（要素の高さに収めた表の端でスクロールを止める）
+    summary: 縦にはみ出す表の端に達した後はページを動かさず、はみ出さない表の上ではページをスクロールさせる
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（要素の高さに収める）の 1 つ目・2 つ目と同じ要素を 1 つずつと、1 つ目と同じ指定で幅を 360px にした 3 つ目の要素を、縦に並べる。上に 300px、下に 2000px の余白を取り、画面は 1280x800 にする
+        notes: Chromium と WebKit で走らせる。タッチのスワイプは Chromium のみで再現する。Firefox は結合テストのブラウザに無く、E2E で確認する
+      - name: 列の定義と行のデータ
+        description: 正常系（要素の高さに収める）と同じ
+        notes: 3 つ目は、行の追加の入力行を開くと、中身が 400px に収まらない
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 1 つ目の表を下端までスクロールし、続けてホイールを下へ 450px 動かす
+        T->>A: 下端のままの表と、動かないページ
+        A->>T: ページを 100px スクロールし、1 つ目の表を上端に戻して、続けてホイールを上へ 450px 動かす
+        T->>A: 上端のままの表と、動かないページ
+        A->>T: 2 つ目の表の上でホイールを下へ 150px 動かす
+        T->>A: 下へ動いたページ
+        A->>T: 3 つ目の入力行を開き、表を下端までスクロールして、続けてホイールを下へ動かす
+        T->>A: 下端までスクロールした要素の中身全体と、動かないページ
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目の表の下端と上端のどちらでも、続けてスクロールした後の `window.scrollY` が変わらない
+      - 2 つ目の表の上でスクロールすると、`window.scrollY` が増える
+      - 3 つ目は、表の下端に達した後に続けてスクロールすると、要素の直下の `.mdmark` の `scrollTop` が増え、下端で「追加」のボタンの全体が要素の中に入る。下端に達した後に続けてスクロールしても、`window.scrollY` が変わらない
+      - 3 つ目の入力行を閉じた後も、表の下端で続けてスクロールした後の `window.scrollY` が変わらない
+      - 1 つ目の `rows` を 3 行にすると、表の上のスクロールで `window.scrollY` が増える。50 行に戻すと、表の下端で続けてスクロールしても変わらない
+      - Chromium では、タッチのスワイプでも 1 つ目から 3 つ目までの結果が同じ
+    test: test_normal_when_filled_table_overscrolled_across_browsers
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（要素の高さに収めた表の端までスクロールする）]
+        type: references
+        when: フロー「正常系（要素の高さに収めた表の端でスクロールを止める）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（要素の高さに収めた表の端までスクロールする）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（要素の高さに収めた表で列を隠した幅のまま代入し直す）
+    summary: 狭い幅で隠れている列がある表で、描き直しの後も縦のスクロールの位置を保つ
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。CSS で高さ 400px・幅 390px にし、`fill` を `true` にする
+      - name: 列の定義と行のデータ
+        description: '正常系と同じ 4 列に備考の列を加えた 500 行。備考は `hideMaxWidth: 767` を持ち、値は全角 120 文字にする'
+        notes: 備考の列を表示した場合の行の高さは、隠した場合の 2 倍以上になる
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 表の中を縦に 1500px スクロールする
+        A->>T: 同じ内容の rows のみの代入を 3 回する
+        T->>A: 縦の位置が同じ表
+        A->>T: 同じ内容の rows と columns の同時の代入を 3 回する
+        T->>A: 縦の位置が同じ表
+        A->>T: rows と state、rows と features の同時の代入を 3 回ずつする
+        T->>A: 縦の位置が同じ表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 4 通りの代入のどれも、3 回の代入のそれぞれの後に、`.mdmark-table-scroll` の `scrollTop` が `1500` と一致する（差は 1px 以内）
+      - 代入の後も備考の列の見出しとセルが出ず、見出し行のすぐ下の行のキーが、代入の前と同じ
+      - 要素の幅を 800px にすると、備考の列が出る
+    test: test_normal_when_filled_table_assigned_with_hidden_columns
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（列を隠した幅で行を指定し直す）]
+        type: references
+        when: フロー「正常系（要素の高さに収めた表で列を隠した幅のまま代入し直す）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（列を隠した幅で行を指定し直す）」の期待値に一致するかを確認する。
+  - name: 正常系（先頭へ戻す判定のキーを変える）
+    summary: '`scrollPosition.resetKey` が変わった場合のみ縦の位置を先頭へ戻し、横の位置とフォーカスを保つ'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系（要素の高さに収める）の 1 つ目の要素と同じ指定で、`pageSize` を `100` にし、`scrollPosition` を `{ resetKey: "a" }` にする'
+        notes: '`rowProcessing` を省いた場合と `app` の場合の 2 通り'
+      - name: 列の定義と行のデータ
+        description: '正常系（要素の高さに収める）と同じ列の定義の 60 行。1 列に文字の絞り込みを付け、1 列を `editable: true` にする。絞り込んだ行は、先頭の 40 行にする'
+        notes: 40 行の表は、縦に 900px を超えてスクロールできる
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 表の中を縦に 900px、横に 300px スクロールし、40 行のみを代入する
+        T->>A: 縦と横の位置が同じ表
+        A->>T: 60 行と、resetKey が b の scrollPosition を代入する
+        T->>A: 縦の位置が先頭の表
+        A->>T: 縦に 900px スクロールし、resetKey が c の scrollPosition のみを代入する
+        T->>A: 縦の位置が先頭の表
+        A->>T: 縦に 900px スクロールし、resetKey が c の別のオブジェクトと、61 行を代入する
+        T->>A: 縦の位置が同じ表
+        A->>T: 40 行目にフォーカスを移し、resetKey が d の scrollPosition と、columns・rows を代入する
+        T->>A: 縦の位置が先頭の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`resetKey` が変わる代入の後は、`rows` と同時の代入・`scrollPosition` のみの代入・`columns` と同時の代入のどれでも、`.mdmark-table-scroll` の `scrollTop` が `0` で、`scrollLeft` は代入の前と同じ'
+      - '`resetKey` が同じ代入の後は、行の数が変わっても、`scrollTop` と `scrollLeft` が代入の前と同じ'
+      - '縦に 900px スクロールしてから `scrollPosition` を `undefined` にした場合と、再び 900px スクロールしてから `{ resetKey: "" }` を代入した場合も、`scrollTop` が `0` になる'
+      - 40 行目にフォーカスを移してからの代入の後は、40 行目の行がフォーカスを持ち、`scrollTop` は `0` のまま
+      - 絞り込みのドロワーで文字を入力している間に、`scrollPosition` と `rows` を代入した後と、`scrollPosition` のみを代入した後も、ドロワーが開いたままで、入力した文字とフォーカスが残る
+      - セルの編集中に `scrollPosition` のみを代入すると、入力欄と入力中の文字が残り、`mdmark-cell-edit` は届かない
+      - '`fill` を省いた表では、`resetKey` を変えても、ページのスクロールの位置と表の横の位置が変わらない'
+      - '`rowProcessing` を省いた場合と `app` の場合の両方で同じ。`scrollPosition` の代入では、`mdmark-table-state` は届かない'
+    test: test_normal_when_scroll_reset_key_changed
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（アプリが絞り込んだ行を先頭から表示する）]
+        type: references
+        when: フロー「正常系（先頭へ戻す判定のキーを変える）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（アプリが絞り込んだ行を先頭から表示する）」の手順と期待値に一致するかを確認する。
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。セルの編集中のみ、入力欄の外の押下を判定するため、ページの `mousedown`・`mouseup`・`click`・`dragend`・`contextmenu`・`keydown` と、`window` の `blur` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -2817,6 +2942,21 @@ request:
     location: argument
     description: '`true` の場合、表を要素の高さに収め、表の中で縦と横にスクロールさせる（要素のプロパティ。制約「要素の高さに収める」）。キーと意味はデータ『表のカスタム要素の指定』の `fill`'
     example: 'true'
+  - name: scrollPosition
+    type: '{ resetKey?: string }'
+    required: false
+    default: なし（縦と横の位置を保つ）
+    location: argument
+    description: 行か `resetKey` を指定し直した場合の、表の中のスクロールの位置の扱い（要素のプロパティ。制約「要素の高さに収める」）。キーと意味はデータ『表のカスタム要素の指定』の `scrollPosition`
+    example: '{ "resetKey": "owner=佐藤&q=設計" }'
+    notes: '`fill` が `true` の場合のみ参照する'
+  - name: scrollPosition.resetKey
+    type: string
+    required: false
+    default: なし（縦の位置を保つ）
+    location: argument
+    description: アプリの絞り込みの条件など、表示する行の範囲を表す文字列。前に描いた値と違う場合に、縦の位置を先頭へ戻す
+    example: owner=佐藤&q=設計
 request_example: |-
   ```json
   {
@@ -2872,7 +3012,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して表を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`columns` が配列でないか空、`fill` が真偽値でない、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、`features` の機能の値がオブジェクトでないか `enabled` が真偽値でない、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
+    condition: '`columns` が配列でないか空、`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、`scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、`features` の機能の値がオブジェクトでないか `enabled` が真偽値でない、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
   - name: 描く処理が投げた例外（`window` の `error` イベント）
     condition: 指定の確認か表を描く処理が例外を投げる（値を読み取ると例外を投げる getter を持つ行など）
@@ -2894,7 +3034,7 @@ constraints:
   - item: 値の出し方
     constraint: 列名と行の値は文字として出し、HTML として解釈しない。数値は `String(value)` で出し、並べ替えでは数値どうしを数の大きさで比べる
   - item: 描き直し
-    constraint: '`columns`・`rows`・`features` を代入し直すと描き直す。並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止め・今のページは、同じ `columns[].key` の列について保つ。保つ列の表示とピン止めには `columns[].hidden`・`columns[].pinned` の値を変えても適用せず、描いていた表に無かった列にのみ適用する。編集中のセルは取り消す（制約「セルの編集中の押下」の場合を除く）。開いている絞り込みのドロワー・表のメニュー・テーブル設定のパネル・行の追加の入力行は閉じる。`rows`・`totalRows` のみの代入は、制約「行を代入し直したときの表示の維持」に従う。描き直した後のフォーカスは、制約「行の代入と描き直しの後のフォーカス」に従う'
+    constraint: '`columns`・`rows`・`features` を代入し直すと描き直す。並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止め・今のページは、同じ `columns[].key` の列について保つ。保つ列の表示とピン止めには `columns[].hidden`・`columns[].pinned` の値を変えても適用せず、描いていた表に無かった列にのみ適用する。編集中のセルは取り消す（制約「セルの編集中の押下」の場合を除く）。開いている絞り込みのドロワー・表のメニュー・テーブル設定のパネル・行の追加の入力行は閉じる。`rows`・`totalRows`・`scrollPosition` のみの代入は、制約「行を代入し直したときの表示の維持」に従う。描き直した後のフォーカスは、制約「行の代入と描き直しの後のフォーカス」に従う'
   - item: 行の押下
     constraint: 編集できない列のセルを押すと `mdmark-row-click` を送信する。表の中のボタン・入力欄・リンクを押したときは送信しない。行は 1 つだけを `tabindex="0"`（ほかは `-1`）にし、↑・↓ で表示している行（`pageSize` を持つ表では今のページの行）の間でフォーカスを移し、Enter で `mdmark-row-click` を送信する。`features.rowpress` の `enabled` が `false` の表は、制約「行を押せない表」に従う
   - item: セルの編集
@@ -2972,6 +3112,8 @@ constraints:
       - 開いている行の追加の入力行と、その入力中の値・誤りの文言
       - 見出し・ドロワー・ページの操作・行の追加の入力行の中のフォーカス
       - 表の横のスクロールの位置。表の幅が縮んで代入の前の位置に届かない場合は、右端に合わせる
+
+      `scrollPosition` を `rows`・`totalRows` と同時に代入した場合も同じにする。`scrollPosition` のみを代入した場合は、表の行を更新せず、編集中のセルも保ち、制約「要素の高さに収める」の縦の位置のみを変える。
 
       編集中のセルは、`mdmark-cell-edit` を送信せずに取り消す（制約「セルの編集中の押下」の場合を除く）。本文の行の中のフォーカスは、制約「行の代入と描き直しの後のフォーカス」に従う。
 
@@ -3058,7 +3200,17 @@ constraints:
 
       列の幅は、縦のスクロールバーの幅を除いた幅で決め、全ての列が収まる表に横のスクロールを出さない。スクロールバーが無い幅で決めた列の幅で、行が要素の高さに収まる場合は、縦のスクロールバーを出さない幅に決める。
 
-      描き直しと行の代入のし直しの後も、縦と横のスクロールの位置を保つ。表が縮んで前の位置に届かない場合は、下端と右端に合わせる。
+      表の上で縦にスクロールし、上端か下端に達した後に続けてスクロールした場合の動作は、次のとおりにする。はみ出しているかは、表と要素の大きさが変わった場合に再判定する。横のスクロールは対象にしない。
+
+      | `.mdmark-table-scroll` の縦のはみ出し | 要素の中身全体の縦のはみ出し | 端に達した後の動作 |
+      | --- | --- | --- |
+      | ある | 無い | 表の端で止め、要素の外側をスクロールさせない |
+      | ある | ある | 要素の中身全体をスクロールさせ、中身全体の端で止める。要素の外側はスクロールさせない |
+      | 無い | ある | 要素の中身全体をスクロールさせ、中身全体の端で止める。要素の外側はスクロールさせない |
+      | 無い | 無い | 要素の外側をスクロールさせる |
+
+      描き直しと行の代入のし直しの後も、縦と横のスクロールの位置を保つ。表が縮んで前の位置に届かない場合は、下端と右端に合わせる。`columns[].hideMaxWidth` で隠れている列がある場合は、列を隠した後の行の高さで、縦の位置を代入の前と同じにする（差は 1px 以内）。
+      `scrollPosition.resetKey` が前に描いた値と違う場合は、縦の位置を先頭へ戻し、横の位置は保つ。`rows` と同時に代入した場合と、`scrollPosition` のみを代入した場合の両方に適用する。値は文字列で比べ、省いた状態と空の文字列も区別する。先頭へ戻した後のフォーカスは、制約「行の代入と描き直しの後のフォーカス」に従い、フォーカスを持つ行の位置まではスクロールしない。
       今のページ・並べ替え・絞り込みのどれかが変わった場合は、`rowProcessing` によらず、変わった時点で縦の位置を先頭へ戻し、横の位置は保つ。利用者の操作で変わった場合と、`state`・`pageSize` の代入で変わった場合の両方に適用する。`focusRow(key)` で別のページの行へ移る場合は、先頭へ戻した後に、その行が見える位置までスクロールする。
       `fill` を代入し直すと描き直す
     notes: 余白にずれを含めるのは、表の上部がページの固定ヘッダーの後ろに入った状態で `focusRow(key)` を呼ぶと、ページもスクロールし、含めないと移った行がヘッダーに隠れるため
@@ -3175,3 +3327,4 @@ tags:
   - name: topic:フォーカス
   - name: topic:スクロール
   - name: topic:幅
+  - name: topic:位置

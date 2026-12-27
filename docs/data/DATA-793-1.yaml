@@ -251,7 +251,7 @@ fields:
   - key: scrollPosition
     title: スクロールの位置
     type: object
-    description: 行のデータを指定し直した場合の、表の中のスクロールの位置の扱い。`fill` が `true` の表のみが参照する。省くと、縦と横の位置を保つ。オブジェクトでない値と、知らないキーを持つ組は受け付けず、表の場所に誤りの通知を出す。位置の扱いの指定を追加する場合は、このオブジェクトのキーにする
+    description: 行のデータか `scrollPosition.resetKey` を指定し直した場合の、表の中のスクロールの位置の扱い。`fill` が `true` の表のみが参照する。省くと、縦と横の位置を保つ。オブジェクトでない値と、知らないキーを持つ組は受け付けず、表の場所に誤りの通知を出す。位置の扱いの指定を追加する場合は、このオブジェクトのキーにする
     example: '{"resetKey": "owner=佐藤&q=設計"}'
   - key: scrollPosition.resetKey
     title: 先頭へ戻す判定のキー

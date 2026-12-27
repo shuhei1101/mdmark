@@ -71,7 +71,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。`<mdmark-view>` の後ろに文字 `後ろの段落` の `p` を持つ
       - name: 誤った指定
-        description: '`items` に文字列を指定するもの、`items[].key` が重なるもの、`group` に列名に無い名前を指定するもの、`fill` に文字列 `"yes"` を指定するものの 4 通り'
+        description: '`items` に文字列を指定するもの、`items[].key` が重なるもの、`group` に列名に無い名前を指定するもの、`fill` に文字列 `"yes"` を指定するもの、`scrollPosition` に文字列 `"top"` を指定するもの、`scrollPosition` に `{ key: "a" }` を指定するもの、`scrollPosition` に `{ resetKey: 1 }` を指定するものの 7 通り'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -88,8 +88,8 @@ flows:
 
       <!-- /map -->
     expected:
-      - 4 通りとも、プロパティの代入が例外を投げない
-      - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この箇所を表示できません`、本文が誤った指定の名前（`items`・`items[1].key`・`group`・`fill`）を `code` 要素で持つ
+      - 7 通りとも、プロパティの代入が例外を投げない
+      - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この箇所を表示できません`、本文が誤った指定の名前（`items`・`items[1].key`・`group`・`fill`・`scrollPosition`・`scrollPosition.key`・`scrollPosition.resetKey`）を `code` 要素で持つ
       - 後ろの段落が表示されている。正しい指定を代入し直すと通知ブロックが消えてビューが描かれる
     test: test_error_when_data_invalid
   - name: 正常系（カードの中身を差し替えて選択中の項目を示す）
@@ -621,6 +621,86 @@ flows:
         item: 'scenarios[異常シナリオ（ボードの列の末尾の要素と件数の誤り）]'
         type: references
         when: 'フロー「異常系（ボードの列ごとの指定の誤り）」を変えるときに、シナリオ『部品をカスタム要素で描く』の「異常シナリオ（ボードの列の末尾の要素と件数の誤り）」の手順と期待値に一致するかを確認する。'
+  - name: 正常系（要素の高さに収めたビューの端でスクロールを止める）
+    summary: 縦にはみ出すボードと表の端に達した後はページを動かさず、はみ出さない表の上ではページをスクロールさせる
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。CSS で高さ 400px・幅 800px にし、`fill` を `true` にした要素を 3 つ、縦に並べる。1 つ目はボードで `stackMaxWidth` を `600` にし、2 つ目と 3 つ目は `default` を `table` にする。上に 300px、下に 2000px の余白を取り、画面は 1280x800 にする
+        notes: Chromium と WebKit で走らせる。タッチのスワイプは Chromium のみで再現する。Firefox は結合テストのブラウザに無く、E2E で確認する
+      - name: 列名と項目
+        description: 1 つ目と 2 つ目は、正常系（要素の高さに収める）と同じ 40 件。3 つ目は、同じ列名の 3 件
+        notes: 1 つ目のボードは、幅 800px と 500px のどちらでも縦にはみ出す
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: 1 つ目のボードを下端までスクロールし、続けてホイールを下へ 450px 動かす
+        V->>A: 下端のままのボードと、動かないページ
+        A->>V: 1 つ目の幅を 500px にし、列を縦に並べたボードで同じ操作をする
+        V->>A: 下端のままのボードと、動かないページ
+        A->>V: 2 つ目の表で同じ操作をする
+        V->>A: 下端のままの表と、動かないページ
+        A->>V: 3 つ目の表の上でホイールを下へ 150px 動かす
+        V->>A: 下へ動いたページ
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目のボード（列を横に並べた場合と縦に並べた場合）と 2 つ目の表は、下端と上端のどちらでも、続けてスクロールした後の `window.scrollY` が変わらない
+      - 3 つ目の表の上でスクロールすると、`window.scrollY` が増える
+      - 1 つ目の `items` を、どの列も 400px に収まる 5 件にすると、ボードの上のスクロールで `window.scrollY` が増える
+      - Chromium では、タッチのスワイプでも結果が同じ
+    test: test_normal_when_filled_view_overscrolled_across_browsers
+    refs:
+      - to: SC-797-2
+        item: scenarios[正常シナリオ（要素の高さに収めたビューの端までスクロールする）]
+        type: references
+        when: フロー「正常系（要素の高さに収めたビューの端でスクロールを止める）」を変える際に、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（要素の高さに収めたビューの端までスクロールする）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（先頭へ戻す判定のキーを変える）
+    summary: '`scrollPosition.resetKey` が変わった場合のみ、ボードと表形式の表の縦の位置を先頭へ戻す'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。CSS で高さ 400px・幅 800px にし、`fill` を `true`、`scrollPosition` を `{ resetKey: "a" }` にする'
+        notes: ボードと、`default` を `table` にした表形式の 2 通り
+      - name: 列名と項目
+        description: 正常系（表形式の表を要素の高さに収める）と同じ 12 列の 90 件を、5 種の状態に同じ件数ずつ分ける。絞り込んだ項目は、状態ごとの件数が同じ 60 件にする
+        notes: 60 件のボードと表は、縦に 500px を、横に 200px を超えてスクロールできる
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: 縦に 500px、横に 200px スクロールし、60 件のみを代入する
+        V->>A: 縦と横の位置が同じビュー
+        A->>V: 90 件と、resetKey が b の scrollPosition を代入する
+        V->>A: 縦の位置が先頭のビュー
+        A->>V: 縦に 500px スクロールし、resetKey が c の scrollPosition のみを代入する
+        V->>A: 縦の位置が先頭のビュー
+        A->>V: 縦に 500px スクロールし、resetKey が c の別のオブジェクトと、91 件を代入する
+        V->>A: 縦の位置が同じビュー
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`resetKey` が変わる代入の後は、`items` と同時の代入と `scrollPosition` のみの代入のどちらでも、ボード（表形式では `.mdmark-table-scroll`）の `scrollTop` が `0` で、`scrollLeft` は代入の前と同じ'
+      - '`resetKey` が同じ代入の後は、項目の数が変わっても、`scrollTop` と `scrollLeft` が代入の前と同じ'
+      - 最後の項目にフォーカスを移してから `resetKey` を変えると、同じ項目がフォーカスを持ち、`scrollTop` は `0` のまま
+      - '`fill` を省いたビューでは、`resetKey` を変えても、ページのスクロールの位置とボードの横の位置が変わらない'
+    test: test_normal_when_scroll_reset_key_changed
+    refs:
+      - to: SC-797-2
+        item: scenarios[正常シナリオ（アプリが絞り込んだ項目を先頭から表示する）]
+        type: references
+        when: フロー「正常系（先頭へ戻す判定のキーを変える）」を変える際に、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（アプリが絞り込んだ項目を先頭から表示する）」の手順と期待値に一致するかを確認する。
 idempotent: true
 side_effects: 要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -768,6 +848,21 @@ request:
     location: argument
     description: '`true` の場合、ボードと表形式の表を要素の高さに収め、中でスクロールさせる（要素のプロパティ）'
     notes: データ『ビューのカスタム要素の指定』の `fill`
+  - name: scrollPosition
+    type: '{ resetKey?: string }'
+    required: false
+    default: なし（縦と横の位置を保つ）
+    location: argument
+    description: 項目か `resetKey` を指定し直した場合の、ボードと表形式の表の中のスクロールの位置の扱い（要素のプロパティ。制約「要素の高さに収める」）
+    example: '{ "resetKey": "owner=佐藤&q=設計" }'
+    notes: データ『ビューのカスタム要素の指定』の `scrollPosition`。`fill` が `true` の場合のみ参照する
+  - name: scrollPosition.resetKey
+    type: string
+    required: false
+    default: なし（縦の位置を保つ）
+    location: argument
+    description: アプリの絞り込みの条件など、表示する項目の範囲を表す文字列。前に描いた値と違う場合に、縦の位置を先頭へ戻す
+    example: owner=佐藤&q=設計
 response:
   - name: mdmark-item-click.detail.key
     type: string
@@ -777,7 +872,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認してビューを描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`boardColumns` か列ごとの指定がオブジェクトでない、列ごとの指定が `count`・`footer` のほかのキーを持つ、`count` が 0 以上の整数でない、`footer` が `HTMLElement` でないかほかの列と同じ要素（列ごとの指定と `count`・`footer` の値が `undefined` の場合は、省いた場合と同じ）、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`stackMaxWidth` が 1 以上の整数でない'
+    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`boardColumns` か列ごとの指定がオブジェクトでない、列ごとの指定が `count`・`footer` のほかのキーを持つ、`count` が 0 以上の整数でない、`footer` が `HTMLElement` でないかほかの列と同じ要素（列ごとの指定と `count`・`footer` の値が `undefined` の場合は、省いた場合と同じ）、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、`scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、`stackMaxWidth` が 1 以上の整数でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
   - name: なし（通知ブロック・モジュールを読み込めない）
     condition: ビューの部品のモジュールを読み込めない
@@ -833,7 +928,9 @@ constraints:
       ボードは中で縦と横にスクロールし、`stackMaxWidth` で縦に並べたボードは中で縦にのみスクロールする。
       表形式の表のスクロール・行が少ない場合の高さ・見出し行と表のメニューのボタンの位置・移った行を隠さない余白・列の幅と、並べ替え・絞り込みを変えた後の縦のスクロールの位置は、インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」と同じにする。
       要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。
+      ボードと表形式の表は、縦にはみ出す場合のみ、上端か下端に達した後に続けて縦にスクロールしても、要素の外側をスクロールさせない。表形式の表を縮めても収まらず、表の区画（`.mdmark-view-table`）もはみ出す場合は、表の端に達した後に区画をスクロールさせ、区画の端で止める。はみ出しているかは、中身と要素の大きさが変わった場合に再判定する。
       描き直しても、表示しているビューの縦と横のスクロールの位置を保つ。
+      `scrollPosition.resetKey` が前に描いた値と違う場合は、表示しているビューの縦の位置を先頭へ戻し、横の位置は保つ。値の比べ方とフォーカスの扱いは、インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」と同じにする。
       `dragScroll` のドラッグは横にのみスクロールし、縦はホイール・タッチ・キーボードでスクロールする
     notes: 表が縦にはみ出さない場合の、見出し行を留める位置の基準は、インターフェース定義『文書を描く』の制約「見出し行と集計の行を留める」のスクロールする場所に従う
   - item: 要素の高さに収めたビューの印刷
@@ -887,3 +984,4 @@ tags:
   - name: topic:スクロール
   - name: topic:印刷
   - name: topic:フォーカス
+  - name: topic:位置
