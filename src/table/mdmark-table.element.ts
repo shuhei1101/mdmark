@@ -688,14 +688,7 @@ export class MdmarkTableElement extends BaseElement {
       }
     }
     detachers.push(yield* attachStickyRowsSteps(root));
-    if (this.#fill === true) {
-      detachers.push(
-        attachOverscrollContain([
-          root,
-          ...wrapper.querySelectorAll<HTMLElement>(FILL_TABLE_SELECTOR),
-        ]),
-      );
-    }
+    detachers.push(this.#attachOverscroll({ root, wrapper }));
     this.#renderingState = undefined;
     if (this.#hasLeft()) {
       detachAll();
@@ -703,6 +696,20 @@ export class MdmarkTableElement extends BaseElement {
       return;
     }
     this.#sendMovedPage({ wrapper, previousPage });
+  }
+
+  /** `fill` の表の端に達した後のスクロールを、外側へ伝えないようにする（セルの中に描いた別の表は対象にしない）。解除する関数を返却する */
+  #attachOverscroll({
+    root,
+    wrapper,
+  }: {
+    root: HTMLElement;
+    wrapper: HTMLElement;
+  }): () => void {
+    const scroller = wrapper.querySelector<HTMLElement>(FILL_TABLE_SELECTOR);
+    return this.#fill === true && scroller
+      ? attachOverscrollContain([root, scroller])
+      : () => {};
   }
 
   /** 今の列の定義・確定した編集を重ねた行・機能 */

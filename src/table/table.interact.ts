@@ -67,6 +67,7 @@ import {
   overflowsFill,
   resetFillScroll,
 } from "./table-fill.interact.ts";
+import { insetOf } from "./table-inset.interact.ts";
 import {
   attachColumnResize,
   COLUMN_RESIZE_STEP_PX,
@@ -299,15 +300,7 @@ const narrowTargetOf = ({
 const contentWidthOf = (element: HTMLElement): number => {
   const style = getComputedStyle(element);
   const width = Number.parseFloat(style.width) || 0;
-  if (style.boxSizing !== "border-box") {
-    return width;
-  }
-  return [
-    style.paddingLeft,
-    style.paddingRight,
-    style.borderLeftWidth,
-    style.borderRightWidth,
-  ].reduce((...[rest, edge]) => rest - (Number.parseFloat(edge) || 0), width);
+  return style.boxSizing === "border-box" ? width - insetOf(element) : width;
 };
 
 /** `narrowTarget` の幅を `watchResize` で確認し、狭い幅で隠す列の集まりが変わったときだけ `apply` の処理を進める。最初の判定は最初の通知で行い、付けた直後に続けて戻す表の状態を、全ての列を表示した状態で適用させる。狭い幅で隠す列が無ければ何もしない。通知を待たずに今の幅で判定する処理を `narrowHiders` に記録し、監視を止める関数を返却する */

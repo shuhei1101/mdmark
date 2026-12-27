@@ -583,6 +583,12 @@ files:
     related:
       - to: MOD-472-219
         type: implements
+  - path: table/table-inset.interact.ts
+    description: 要素の左右の余白と罫線の幅の合計を受け持ち、表の列の幅とつまみの計算で使用する内側と外側の幅の差を変える際に参照する。
+    tags: [topic:dom, topic:テーブル, topic:幅, topic:余白]
+    related:
+      - to: MOD-1138-3
+        type: implements
   - path: table/table-fill.interact.ts
     description: モジュール構成『ライブラリ本体 / 表』のうち「要素の高さに収めた表の判定・スクロールバーの幅・縮めても残す高さ・縦の位置を先頭へ戻す処理」を受け持ち、`fill` を指定した表のスクロールを変える際に参照する。
     tags: [topic:dom, topic:テーブル, topic:スクロール, topic:レイアウト, topic:高さ, topic:幅]
