@@ -202,7 +202,7 @@ files:
     description: WebKit とタップの結合テストのプロジェクトで、ブラウザで動作が違う処理を確かめるテストのみを動かす処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ]
   - path: integration/pointer-commands.ts
-    description: 結合テストの画面から呼ぶ、本物のマウスとタップを Playwright で送信する処理を受け持ち、Chromium と WebKit で送信する操作を変える際に参照する。
+    description: 結合テストの画面から呼ぶ、本物のマウス・ホイール・タップを Playwright で送信する処理を受け持ち、Chromium と WebKit で送信する操作を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:イベント]
   - path: integration/media-commands.ts
     description: 結合テストの画面から呼ぶ、印刷の媒体への切り替えを Playwright で送信する処理を受け持ち、Chromium と WebKit で切り替える媒体を変える際に参照する。
