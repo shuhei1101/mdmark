@@ -26,15 +26,21 @@ docs:
   - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
     new: false
     change: 「要素の高さに収める」に、端に達した後のスクロールの動作と、行のキーか並びが変わった場合の縦の位置の扱いを記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-27T13:21:01.603539+00:00'
   - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
     new: false
     change: ビューの「要素の高さに収める」に、端に達した後のスクロールの動作と、項目のキーか並びが変わった場合の縦の位置の扱いを記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-27T13:21:01.603539+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-27T13:21:01.603539+00:00'
 scope_out:
   - item: ai-monitor の計画画面で、行が変わった場合に縦の位置を先頭へ戻す補いの部品を削除すること
     reason: 利用側のリポジトリの作業で、ai-monitor が修正の入ったバージョンを取り込む際に実施する
