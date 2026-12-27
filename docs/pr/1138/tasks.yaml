@@ -67,14 +67,19 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-27T12:57:59.185427+00:00'
   - process: 部品設計
-    status: todo
+    status: skipped
+    reason: 部品『表』『ビュー』の引数・スロット・イベント・状態は変わらない。変わるのは、カスタム要素が操作を付けた後と描き直した後の処理のみ
+    updated_by: planner
+    updated_at: '2026-12-27T13:35:14.539531+00:00'
   - process: 画面設計
     status: skipped
     reason: UI 項目と操作の種類は増減しない。画面設計は表とビューのカスタム要素を対象に含まない（判定フローチャート『画面設計要否』の Q2 NO）
     updated_by: planner
     updated_at: '2026-12-27T12:57:59.185427+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-27T13:35:14.539531+00:00'
   - process: ドキュメント修正
     status: done
     note: '`requirements.yaml` の `docs` の 3 ページ。`docs/guide/API.mark.md` は `npm run docs:reference` で再生成する'
