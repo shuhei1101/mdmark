@@ -55,6 +55,58 @@
           "pattern": "^[A-Za-z0-9_-]+$",
           "default": "mdmark-mcp",
           "examples": ["mdmark-mcp"]
+        },
+        "timeouts": {
+          "title": "常駐サーバーの待ちの上限",
+          "description": "常駐サーバーの起動と確認で待つ上限の秒数。",
+          "type": "object",
+          "properties": {
+            "startSec": {
+              "title": "常駐サーバーの待ち受けを待つ上限",
+              "description": "`/mdmark:global-setup` が起動した常駐サーバー（`mdmark serve`）の待ち受けを待つ上限の秒数。環境変数 `MDMARK_START_TIMEOUT_SEC` があれば、その値を優先する。",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600,
+              "default": 240
+            },
+            "portReleaseSec": {
+              "title": "停止した常駐サーバーのポートの解放を待つ上限",
+              "description": "起動の方法を移す際に停止した常駐サーバーのポートが、解放されるまで待つ上限の秒数。",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600,
+              "default": 10
+            },
+            "connectSec": {
+              "title": "常駐サーバーのポートへの接続を待つ上限",
+              "description": "ポートが待ち受けているかを確認する TCP の接続 1 回を待つ上限の秒数。",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600,
+              "default": 10
+            },
+            "commandSec": {
+              "title": "systemctl・tmux の完了を待つ上限",
+              "description": "`systemctl`・`journalctl`・`tmux` 1 回の完了を待つ上限の秒数。上限を超えたコマンドは強制終了し、失敗した場合と同じ扱いにする。",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600,
+              "default": 10
+            },
+            "responseSec": {
+              "title": "常駐サーバーの応答を待つ上限",
+              "description": "起動の確認で、常駐サーバーへの接続から `tools/list` の応答までを待つ上限の秒数。",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600,
+              "default": 60
+            }
+          },
+          "examples": [
+            {
+              "startSec": 300
+            }
+          ]
         }
       }
     }

@@ -2,7 +2,8 @@
   "mcpServers": {
     "mdmark": {
       "type": "http",
-      "url": "http://127.0.0.1:${MDMARK_PORT:-8782}/mcp"
+      "url": "http://127.0.0.1:${MDMARK_PORT:-8782}/mcp",
+      "timeout": 3600000
     }
   }
 }

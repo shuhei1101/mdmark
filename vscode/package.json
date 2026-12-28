@@ -2,7 +2,7 @@
   "name": "mdmark-vscode",
   "displayName": "mdmark for VS Code",
   "description": "Markdown を mdmark で描いたプレビューを VS Code に出し、HTML への書き出しと PDF への印刷ができる",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "publisher": "ShuheiNishikawa",
   "icon": "icon.png",
   "license": "MIT",
@@ -284,6 +284,33 @@
           "default": "",
           "scope": "resource",
           "description": "HTML を書き出すフォルダ。空のときは Markdown と同じフォルダ。相対パスは Markdown を含むワークスペースのフォルダから解決する"
+        },
+        "mdmark.timeouts.responseSec": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600,
+          "default": 60,
+          "scope": "resource",
+          "description": "サーバーの応答を待つ上限の秒数。プレビューと書き出しで使用する mdmark の読み込みと、前回読み込んだバージョンを使用できない場合のバージョンの確認に適用する"
+        },
+        "mdmark.timeouts.versionCheckSec": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600,
+          "default": 3,
+          "scope": "resource",
+          "description": "前回読み込んだバージョンがある場合に、最新のバージョンの確認を待つ上限の秒数。超えた場合は前回のバージョンを使用する"
+        },
+        "mdmark.timeouts.printSec": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 3600,
+          "default": null,
+          "scope": "resource",
+          "description": "PDF に印刷する際に、描き終えるまで待つ上限の秒数。超えた場合は、そのまま印刷のダイアログを出す。空の場合は設定ファイルの timeouts.moduleSec の 1.5 倍（既定は 90 秒）"
         }
       }
     }

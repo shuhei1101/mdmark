@@ -12,6 +12,8 @@ allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js *), Bash(node ${CLAU
    `setup.js` の結果は標準出力の JSON の 1 行、誤りは標準エラーの文で返る。
    コマンド: `node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js status`
 2. 端末の設定があり、`settings.version` が `settings.target_version` より前のバージョンのとき: `--plan` で適用する手順を示し、利用者が認めたら `--plan` を削除して実行する。
+   どちらの実行も、Bash の `timeout` に 600000（10 分。環境変数 `BASH_MAX_TIMEOUT_MS` があればその値）を指定する。
+   コマンドがバックグラウンドへ移った場合は、完了の通知を待って結果を示す（再実行しない）。
    コマンド: `npx -y github:shuhei1101/mdmark#{target_version} upgrade --settings --plan`
 3. キーを 1 つずつ、今の値と既定と説明を示して、そのままにするか変えるかを利用者に聞く。
    コマンド: `node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js keys --target settings`
@@ -21,6 +23,7 @@ allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js *), Bash(node ${CLAU
    コマンド: `node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js write-settings --set {キー}={値} ...`
 5. 常駐サーバーを起動する。
    コマンド: `node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js start-server`
+   - 待ちの上限: Bash の `timeout` に 600000（10 分。環境変数 `BASH_MAX_TIMEOUT_MS` があればその値）を指定する
    - 終了コード 2: 使用する起動の方法（systemd --user・tmux）が使えない。標準エラーのコマンドを、端末を開いたまま動かすよう利用者に示す
    - 終了コード 1・3: 標準エラーの理由と修正方法を利用者に示す
 6. 標準出力が空で終了コード 0 なら、フックが動き常駐サーバーが待ち受けていると示す。1 行が出たら、その文を利用者に示す。

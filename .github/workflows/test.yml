@@ -36,6 +36,8 @@ jobs:
   test:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    # 1 ジョブの上限
+    timeout-minutes: 360
     # 入力は環境変数を経由して参照し、run のスクリプトに直接埋めない
     env:
       LAYER: ${{ inputs.layer }}
@@ -151,8 +153,8 @@ jobs:
       - name: 結合テストを回す
         id: integration
         if: env.LAYER == 'integration' && (env.PATHS == '' || steps.paths.outputs.vitest != '')
-        # 手元の全件実行の最長の実測（1,816 秒）の 10 倍
-        timeout-minutes: 305
+        # VS Code 拡張機能の 50 分とその他の step を加えて、1 ジョブの上限（360 分）に収まる値。手元の全件実行の最長の実測（1,816 秒）の約 8 倍
+        timeout-minutes: 240
         shell: bash
         # ランナーが設定する XDG_CONFIG_HOME を空にする。テストの端末は HOME だけを差し替えるため、残ると unit のパスがランナーの ~/.config を指す
         env:
@@ -190,6 +192,8 @@ jobs:
   cache:
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
+    # 取得と導入の step 6 つに、長い処理の下限値 10 分を乗じた値
+    timeout-minutes: 60
     steps:
       - name: ブランチを取得する
         uses: actions/checkout@v4
