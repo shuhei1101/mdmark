@@ -1,0 +1,66 @@
+# VS Code 拡張機能
+
+## 現状
+
+<!-- table: {"kind": "data"} -->
+
+| 分類 | ページ / ファイル | 概要 | 補足 |
+| --- | --- | --- | --- |
+| ドキュメント | [docs/scenario/SC-472-10.yaml](https://docs.shuhdev.com/mdmark/docs/scenario/SC-472-10.yaml?rev=develop) | 単一ユースケース『VSCodeでプレビューを開く』 | 更新対象 |
+| ドキュメント | [docs/interface/IF-472-22.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-22.ts.yaml?rev=develop) | インターフェース定義『プレビューを開く』 | 更新対象。dist-tags の待ち |
+| ドキュメント | [docs/interface/IF-472-16.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-16.ts.yaml?rev=develop) | インターフェース定義『PDFに印刷する』 | 更新対象。印刷の待ち |
+| ドキュメント | [docs/interface/IF-472-15.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-15.ts.yaml?rev=develop) | インターフェース定義『HTMLに書き出す』 | 更新対象。dist-tags と配布物の取得の待ち |
+| ドキュメント | [docs/config/CFG-472-2.yaml](https://docs.shuhdev.com/mdmark/docs/config/CFG-472-2.yaml?rev=develop) | 設定『VS Code 拡張機能』 | 更新対象 |
+| ドキュメント | [docs/nonfunctional/NFR-472-1.yaml](https://docs.shuhdev.com/mdmark/docs/nonfunctional/NFR-472-1.yaml?rev=develop) | 非機能要件 | 更新対象。NFR-8・NFR-10 |
+| ドキュメント | [docs/module/MOD-472-22.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-22.ts.yaml?rev=develop) | モジュール構成『version.ts』 | 更新対象 |
+| ドキュメント | [docs/module/MOD-472-90.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-90.ts.yaml?rev=develop) | モジュール構成『panel.ts』 | 更新対象 |
+| ドキュメント | [docs/module/MOD-472-99.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-99.ts.yaml?rev=develop) | モジュール構成『export.ts』 | 更新対象 |
+| ドキュメント | [docs/module/MOD-472-100.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-100.ts.yaml?rev=develop) | モジュール構成『html.ts』 | 更新対象 |
+| ドキュメント | [docs/module/MOD-472-369.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-369.ts.yaml?rev=develop) | モジュール構成『dist.ts』 | 更新対象 |
+| ドキュメント | [docs/module/MOD-472-103.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-103.ts.yaml?rev=develop) | モジュール構成『settings.ts』 | 更新対象 |
+| ドキュメント | [docs/module/MOD-472-55.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-55.ts.yaml?rev=develop) | モジュール構成『load-mdmark.ts』 | 更新対象 |
+| 実装 | [vscode/src/version.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/version.ts) | dist-tags の取得 | 更新対象 |
+| 実装 | [vscode/src/preview/panel.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/preview/panel.ts) | プレビューのパネル | 更新対象 |
+| 実装 | [vscode/src/export/export.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/export/export.ts) | 書き出し | 更新対象 |
+| 実装 | [vscode/src/export/html.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/export/html.ts) | 書き出す HTML | 更新対象 |
+| 実装 | [vscode/src/export/dist.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/export/dist.ts) | 配布物の取得 | `fetch` に上限が無い |
+| 実装 | [vscode/src/settings.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/settings.ts) | 設定の読み取り | 更新対象 |
+| 実装 | [vscode/src/webview/features/preview/panel/load-mdmark.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/webview/features/preview/panel/load-mdmark.ts) | Webview での配布物の読み込み | `import()` に上限が無い |
+| 実装 | [vscode/package.json](https://github.com/shuhei1101/mdmark/blob/develop/vscode/package.json) | 設定のキーとバージョン | 更新対象 |
+
+<!-- /table -->
+
+## 変更方針
+
+値の「案」は、後の工程で決める論点（[要件](./要件.mark.md)）の推奨の案による。設計の工程で確定した値に書き換える。
+
+<!-- table: {"kind": "data"} -->
+
+| 待機対象 | 箇所 | 変更前 | 変更後の案 | 補足 |
+| --- | --- | --- | --- | --- |
+| dist-tags の取得（切り替え先あり） | `REGISTRY_TIMEOUT_MS` | 3 秒 | 3 秒 | 利用者が画面で待機し、前回のバージョンへ直ちに切り替え可能 |
+| dist-tags の取得（切り替え先なし） | 同上 | 3 秒 | 60 秒 | `未確定`（要件の「下限値より短い値を認める箇所」） |
+| 書き出しに使用する配布物の取得 | `vscode/src/export/dist.ts` の `fetchTextByDefault` | なし | 60 秒 | 本文を読み終えるまでに適用する |
+| Webview での配布物と拡張の読み込み | `load-mdmark.ts` の `importByUrl` | なし | 60 秒 | `未確定`（要件の「動的 `import()` の上限」）。既存の読み込み失敗の表示へ切り替える |
+| 書き出した HTML での拡張の読み込み | `html.ts` の `import(url)` | なし | 変えない | `data:` の URL のみを読み込み、通信しないため |
+| 保存した配布物の読み込み | `vscode/src/export/dist.ts` の `import(specifier)` | なし | 変えない | 手元のファイルのみを読み込み、通信しないため |
+| 動画・音声の再生の確認 | `document-view.ts` の `INSPECT_PLAY_MS` | 1 秒（固定時間の待機） | 設計で決める | テストのみが使用する。再生位置が進んだことの確認に置き換え可能かを判定する |
+| 印刷の前の描画の完了 | `PRINT_WAIT_MS` | 10 秒 | 60 秒 | jsDelivr からの読み込みを待つ。実測 5,045 ms の 10 倍を切り上げた値。描き終えた時点で印刷する動作は変えない |
+| Webview の検査の応答 | `INSPECT_TIMEOUT_MS` | 5 秒 | 10 秒 | テストのみが使用するため、ユーザー設定の対象外 |
+| テスト 1 件 | `vscode/tests/integration/index.ts` の Mocha の `timeout` | 20 秒 | 10 分 | `未確定`（要件の「テスト 1 件の上限」） |
+| .vsix の作成・HTML の描画などのテストの待ち | `vscode/tests/integration` | 5〜180 秒 | 条件の成立は 10 秒以上、長い処理は 10 分 | - |
+
+<!-- /table -->
+
+### 値以外の変更
+
+| 対象 | 方針 | 補足 |
+| --- | --- | --- |
+| 設定 | 応答の上限と印刷の待ちの上限を VS Code の設定で変更できるようにする | キーの名前は設定の設計で決める |
+| 時間切れのエラーとログ | 上限値と設定のキーを含める | `INSPECT_TIMEOUT_MS` のエラーには上限値を含める |
+| 固定時間の待機 | `vscode/tests` の `sleep` を、条件の確認に置き換え可能か 1 件ずつ判定する | 「発生しないこと」を確認する待機は置き換えない |
+| バージョン | `vscode/package.json` の `version` を上げる | 規約『VS Code 拡張機能の配布』 |
+
+## テスト結果
+
+なし（テストは未実行）

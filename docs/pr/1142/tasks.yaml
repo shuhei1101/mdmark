@@ -1,0 +1,87 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存のリポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 対象の設計書が既にあり、棚卸しは不要
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めを依頼する Issue ではない
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 未検証の技術機構に依存しない。値の変更と、既存の API による上限の追加のみ
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: ユースケースの連鎖は変わらず、変わる動作は単一ユースケースに記載する
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: 既存の読み込み失敗の表示を使用し、画面の見た目は変わらない（判定フローチャート『モック要否』の Q1 NO）
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の見た目は変わらない（判定フローチャート『モック要否』の Q1 NO）
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: 単一ユースケース設計
+    status: todo
+    note: 『VSCodeでプレビューを開く』『PDFに印刷する』『端末にmdmarkをセットアップする』『外部ライブラリを使用するときだけ読み込む』など、待ちの上限と時間切れの扱いが変わるシナリオ
+  - process: モック作成
+    status: skipped
+    reason: 画面の見た目は変わらない（判定フローチャート『モック要否』の Q1 NO）
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: データ設計
+    status: skipped
+    reason: データ設計のオブジェクトは変わらない。追加する設定のキーは設定の設計書に記載する
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: インターフェース定義設計
+    status: todo
+    note: インターフェース定義のほか、設定（CFG-472-1〜3）と非機能要件（NFR-472-1）も同時に確定する。要件の未確定の論点のうち、テスト 1 件の上限と計測の記録先を除く 4 件を確定する
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: MCP のツール・引数・使用する場面と、説明文の YAML を変えない
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: todo
+    note: エージェントフロー『global-setup』の起動の工程に、コマンドの待ちの上限を追加する
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM の出力の精度に関わる変更が無い
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: 部品設計
+    status: skipped
+    reason: 部品の引数・イベント・状態は変わらない
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: 画面設計
+    status: skipped
+    reason: UI 項目と操作は変わらない（判定フローチャート『画面設計要否』の Q2 NO）
+    updated_by: planner
+    updated_at: '2026-12-28T10:10:20.244012+00:00'
+  - process: モジュール構成設計
+    status: todo
+    note: テスト 1 件の上限を確定する
+  - process: ドキュメント修正
+    status: todo
+    note: ガイド・開発コマンド・テスト実行方法・外部ライブラリの設計書。リファレンスのガイドは設計書から生成する
+  - process: 単体テスト作成
+    status: todo
+  - process: 実装
+    status: todo
+  - process: 結合テスト作成
+    status: todo
