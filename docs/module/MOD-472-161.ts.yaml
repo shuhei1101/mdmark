@@ -279,7 +279,7 @@ functions:
       type: '{ first: Text; last: Text } | undefined'
       description: 最初と最後の文字を持つセクション。付けられなければ `undefined`
     process: |-
-      1. 範囲を含む最も内側の要素の中の、範囲に入る文字のセクションを、前と後ろから辿り、空白でない文字を持つ最初と最後のセクションを探す（文書の全体は辿らない）
+      1. 範囲を含む最も内側の要素の中の、範囲に入る文字のセクションを、前と後ろから辿り、空白でない文字を持つ最初と最後のセクションを探す（文書の全体は辿らない）。利用者が選んだとみなさない文字（`user-select` が `none` の文字と、選んだ範囲の中に配置されるコメントのボタン・選んだ箇所のボタンの文字）は飛ばす
       2. どちらも、`root` の中にあり、`COMMENT_BLOCKS` の要素の中にあり、`root` の中の `TEXT_EXCLUDED` と `UNMARKABLE` に入らなければ返却する
     unit_tests:
       - name: test_selected_ends
@@ -291,9 +291,9 @@ functions:
       - name: test_selected_ends_when_triple_clicked
         case: 正常
         summary: 範囲の終わりが次のブロックの先頭にある選択で、文字を選んだブロックを返却する
-        condition: 1 つ目の段落の先頭から、2 つ目の段落の先頭（0 文字目）までの範囲
+        condition: '1 つ目の段落の先頭から、2 つ目の段落の先頭（0 文字目）までの範囲（間に `user-select: none` の文字がある場合を含む）。始まりが 1 つ目の段落の末尾で、2 つ目の段落の末尾までの範囲'
         mock: なし
-        expected: '`first`・`last` がどちらも 1 つ目の段落の中'
+        expected: '1 つ目の範囲は `first`・`last` がどちらも 1 つ目の段落の中、2 つ目の範囲はどちらも 2 つ目の段落の中'
       - name: test_selected_ends_when_excluded
         case: 正常
         summary: 始まりか終わりが付けられない場所にある選択を受け付けない
