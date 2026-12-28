@@ -50,7 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-28T05:06:27.866101+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
+    note: 『文書を描く』『コメントを付ける』『コメントをカスタム要素で付ける』の 3 件を修正する。未確定の論点を全て確定する
+    updated_by: planner
+    updated_at: '2026-12-28T05:20:31.270082+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: MCP のツール・引数・使用する場面と、説明文の YAML を変えない
