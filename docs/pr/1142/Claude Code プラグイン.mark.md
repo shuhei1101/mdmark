@@ -51,7 +51,7 @@
 
 | 対象 | 方針 | 補足 |
 | --- | --- | --- |
-| 外側の待ち | スキルの起動の手順に、Bash の待ちの上限を 10 分にする指定を加える | Bash の既定の上限は 2 分で、変更前の 120 秒も収まらない |
+| 外側の待ち | スキルの起動の手順と端末の設定の移行の手順に、Bash の待ちの上限を 10 分（環境変数 `BASH_MAX_TIMEOUT_MS` があればその値）にする指定を加える | Bash の既定の上限は 2 分で、変更前の 120 秒も収まらない。移行の手順も `npx` で GitHub から取得するため、GitHub へつながらない場合の約 2 分半を下回る |
 | 時間切れのエラー | 待ち受けとポートの解放の時間切れの文に、上限値と設定のキーを含める | 終了コードは変えない |
 | 設定 | 端末の設定の `serve.timeouts`（`startSec`・`portReleaseSec`・`connectSec`・`commandSec`・`responseSec`）で変更できるようにし、`MDMARK_START_TIMEOUT_SEC` を `startSec` より優先する | - |
 | 生成物 | `plugin/bin`・`plugin/scripts/session-start.js` は、マージの後に `develop-dist.yml` が再作成する | 手で編集しない |
