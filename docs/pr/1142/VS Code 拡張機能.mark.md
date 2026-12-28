@@ -19,6 +19,8 @@
 | ドキュメント | [docs/module/MOD-472-369.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-369.ts.yaml?rev=develop) | モジュール構成『dist.ts』 | 更新対象 |
 | ドキュメント | [docs/module/MOD-472-103.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-103.ts.yaml?rev=develop) | モジュール構成『settings.ts』 | 更新対象 |
 | ドキュメント | [docs/module/MOD-472-55.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-55.ts.yaml?rev=develop) | モジュール構成『load-mdmark.ts』 | 更新対象 |
+| ドキュメント | [docs/module/MOD-472-59.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-59.ts.yaml?rev=develop) | モジュール構成『document-view.ts』 | 更新対象。`INSPECT_PLAY_MS` |
+| ドキュメント | [docs/module/MOD-472-86.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-86.ts.yaml?rev=develop) | モジュール構成『index.ts（結合テストの起動）』 | 更新対象。Mocha の `timeout` |
 | 実装 | [vscode/src/version.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/version.ts) | dist-tags の取得 | 更新対象 |
 | 実装 | [vscode/src/preview/panel.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/preview/panel.ts) | プレビューのパネル | 更新対象 |
 | 実装 | [vscode/src/export/export.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/export/export.ts) | 書き出し | 更新対象 |
@@ -26,6 +28,9 @@
 | 実装 | [vscode/src/export/dist.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/export/dist.ts) | 配布物の取得 | `fetch` に上限が無い |
 | 実装 | [vscode/src/settings.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/settings.ts) | 設定の読み取り | 更新対象 |
 | 実装 | [vscode/src/webview/features/preview/panel/load-mdmark.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/webview/features/preview/panel/load-mdmark.ts) | Webview での配布物の読み込み | `import()` に上限が無い |
+| 実装 | [vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.ts) | 配布物の読み込みの結果の通知 | 更新対象 |
+| 実装 | [vscode/src/webview/features/preview/panel/document-view.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/webview/features/preview/panel/document-view.ts) | Webview の検査 | `INSPECT_PLAY_MS` |
+| 実装 | [vscode/tests/integration/index.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/index.ts) | 結合テストの起動 | Mocha の `timeout` |
 | 実装 | [vscode/package.json](https://github.com/shuhei1101/mdmark/blob/develop/vscode/package.json) | 設定のキーとバージョン | 更新対象 |
 
 <!-- /table -->
@@ -42,10 +47,11 @@
 | dist-tags の取得（切り替え先なし） | 同上 | 3 秒 | 60 秒 | `未確定`（要件の「下限値より短い値を認める箇所」） |
 | 書き出しに使用する配布物の取得 | `vscode/src/export/dist.ts` の `fetchTextByDefault` | なし | 60 秒 | 本文を読み終えるまでに適用する |
 | Webview での配布物と拡張の読み込み | `load-mdmark.ts` の `importByUrl` | なし | 60 秒 | `未確定`（要件の「動的 `import()` の上限」）。既存の読み込み失敗の表示へ切り替える |
+| 読み込み失敗の理由の照会 | `load-mdmark.ts` の `classifyLoadFailure`（`HEAD`） | なし | 60 秒 | `import()` が時間切れの場合は `HEAD` を送信せず、配布物を読み込めない理由にする。時間切れの後の待ちを加算しないため |
 | 書き出した HTML での拡張の読み込み | `html.ts` の `import(url)` | なし | 変えない | `data:` の URL のみを読み込み、通信しないため |
 | 保存した配布物の読み込み | `vscode/src/export/dist.ts` の `import(specifier)` | なし | 変えない | 手元のファイルのみを読み込み、通信しないため |
 | 動画・音声の再生の確認 | `document-view.ts` の `INSPECT_PLAY_MS` | 1 秒（固定時間の待機） | 設計で決める | テストのみが使用する。再生位置が進んだことの確認に置き換え可能かを判定する |
-| 印刷の前の描画の完了 | `PRINT_WAIT_MS` | 10 秒 | 60 秒 | jsDelivr からの読み込みを待つ。実測 5,045 ms の 10 倍を切り上げた値。描き終えた時点で印刷する動作は変えない |
+| 印刷の前の描画の完了 | `PRINT_WAIT_MS` | 10 秒 | 90 秒 | 内側の待ちは外部ライブラリの `import()` の上限 60 秒。余裕の実測が無いため、規約の仮の値 50% を加えた。実測 5,045 ms の 10 倍（約 50 秒）も上回る。描き終えた時点で印刷する動作は変えない。`未確定`（要件の「印刷の待ちと `import()` の上限の関係」） |
 | Webview の検査の応答 | `INSPECT_TIMEOUT_MS` | 5 秒 | 10 秒 | テストのみが使用するため、ユーザー設定の対象外 |
 | テスト 1 件 | `vscode/tests/integration/index.ts` の Mocha の `timeout` | 20 秒 | 10 分 | `未確定`（要件の「テスト 1 件の上限」） |
 | .vsix の作成・HTML の描画などのテストの待ち | `vscode/tests/integration` | 5〜180 秒 | 条件の成立は 10 秒以上、長い処理は 10 分 | - |
@@ -66,6 +72,7 @@
 | 工程 | 範囲 | 補足 |
 | --- | --- | --- |
 | 単一ユースケース設計 | `20f27257..8b1b0ef4` | SC-472-6・SC-472-9・SC-472-10 |
+| 単一ユースケース設計 | `8b1b0ef4..b52641bc` | レビューの指摘の修正（SC-472-9） |
 
 ## テスト結果
 
