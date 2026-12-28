@@ -56,6 +56,10 @@ catalogs:
             type: string
             required: true
             description: つなぐ URL。`${変数}` と `${変数:-既定}` が Claude Code の環境変数（`~/.claude/settings.json` の `env` を含む）で展開される
+          - name: mcpServers.{名前}.timeout
+            type: number
+            required: false
+            description: ツールの呼び出し全体・要求 1 回・応答の無い時間の上限のミリ秒。1000 以上で有効になり、要求 1 回の上限を延長するのは 60000 より大きい場合のみ
       - name: hooks/hooks.json
         kind: ファイル
         purpose: プラグインのフックの定義
@@ -255,8 +259,8 @@ limitations:
     content: フックが例外を投げると、Claude Code はそのフックを飛ばして元の描画で描くが、`claude plugin test` はテストを失敗にする。例外を投げる振る舞いを結合テストで確認できないため、読み取れない入力はフックの中で `$.ui.log` に理由を記載して `next(e)` を返却する
     notes: 2.1.328 で確認した（`docs/pr/699/テスト結果/20261119224246_2956a6bf_フックの例外.log`）
   - item: MCP のツールの応答の待ち
-    content: HTTP の MCP サーバーへの要求は既定の 60 秒で、応答も進捗の通知も無いツールの呼び出しは既定の 5 分で打ち切る。`.mcp.json` のサーバーごとの `timeout`（ミリ秒）を 60000 より大きくすると、どちらもその値まで延長される
-    notes: '[環境変数](https://code.claude.com/docs/en/env-vars) の `MCP_TOOL_TIMEOUT`・`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`（2026-12-28 に参照）。動作は未確認で、確認にはモデルを呼ぶ対話のセッションが要る'
+    content: HTTP の MCP サーバーへの要求は既定の 60 秒で、応答も進捗の通知も無いツールの呼び出しは既定の 5 分で打ち切る。呼び出し全体の上限は `MCP_TOOL_TIMEOUT` で、既定は約 28 時間。`.mcp.json` のサーバーごとの `timeout`（ミリ秒）を 60000 より大きくすると、要求と無応答の上限はその値まで延長される。同じ値が呼び出し全体の上限にもなり、進捗の通知があっても打ち切り、`MCP_TOOL_TIMEOUT` より優先される
+    notes: '[MCP](https://code.claude.com/docs/en/mcp) の「Time limits on MCP tool calls」と [環境変数](https://code.claude.com/docs/en/env-vars) の `MCP_TOOL_TIMEOUT`・`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`（2026-12-28 に参照）。動作は未確認で、確認にはモデルを呼ぶ対話のセッションが要る'
   - item: Bash のコマンドの待ち
     content: 前面で実行するコマンドの待ちの上限は既定 2 分で、モデルが `timeout` で指定できる最大は 10 分。最大は環境変数 `BASH_MAX_TIMEOUT_MS` で変更できる
     notes: '[環境変数](https://code.claude.com/docs/en/env-vars) の `BASH_DEFAULT_TIMEOUT_MS`・`BASH_MAX_TIMEOUT_MS`（2026-12-28 に参照）'

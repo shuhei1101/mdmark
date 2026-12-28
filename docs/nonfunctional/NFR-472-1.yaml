@@ -123,7 +123,7 @@ requirements:
     value: '90（既定。設定 `mdmark.timeouts.printSec` で変更できる）'
     unit: 秒
     rationale: '書き出した HTML は jsDelivr から配布物と外部ライブラリを読み込むため、描き終えるまで待ってから印刷する。内側の待ちは外部ライブラリの読み込みの上限（設定 `timeouts.moduleSec`。既定 60 秒）で、余裕の実測が無いため、規約『資源値の決め方』の仮の値 50% を加える。`timeouts.moduleSec` を変更した場合は、同じ計算で導いた値を既定にする。[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)の jsDelivr のキャッシュが冷えた初回の読み込み 5,045 ms の 10 倍も上回る。描き終えた時点で印刷するため、上限まで待つのは応答が無い場合のみ'
-    overflow: 上限までに外部ライブラリのマーカーの読み込みが終わらなければ、そのまま印刷のダイアログを出す（読み込み中のマーカーの場所は読み込み中のブロックのまま印刷される）
+    overflow: 描き終えたことを確認できないまま上限を超えた場合は、そのまま印刷のダイアログを出し、上限の秒数と `mdmark.timeouts.printSec` を `console.warn` に出す。`mdmark.timeouts.printSec` を `timeouts.moduleSec` より短くした場合は、読み込み中のマーカーの場所が、読み込み中のブロックのまま印刷される
   - id: NFR-11
     name: 確認した Claude Code のバージョン
     english_name: claude_code_version
@@ -388,7 +388,7 @@ requirements:
     external_constraint: jsDelivr と npm の registry は、応答の時間を保証していない
     source_kind: 外部 API の制限
     source: API-472-2#
-    value: 60（既定。ライブラリ本体は設定 `timeouts.moduleSec`、VS Code 拡張機能は設定 `mdmark.timeouts.responseSec` で変更できる）
+    value: 60（既定。ライブラリ本体は設定 `timeouts.moduleSec` か公開関数 `setDefaultTimeouts`、VS Code 拡張機能は設定 `mdmark.timeouts.responseSec` で変更できる）
     unit: 秒（要求 1 回）
     rationale: 応答の実測が 1,000 回に満たず、公開仕様の値も無いため、規約『資源値の決め方』の外部の応答の下限値を使用する。ブラウザの `import()`・`HEAD`・CLI と拡張機能の `fetch` に適用し、本文を読み終えるまでを含む
     overflow: 読み込めない場合と同じ扱い（通知ブロック・色分けなし・書き出しの警告・描けない理由・書き出せない通知）に切り替える。上限の秒数と、上限を変更する設定のキーを、コンソール・標準エラー・出力チャネル・通知のいずれかに出す。再試行はしない

@@ -8,6 +8,8 @@
 | --- | --- | --- | --- |
 | ドキュメント | [docs/scenario/SC-472-10.yaml](https://docs.shuhdev.com/mdmark/docs/scenario/SC-472-10.yaml?rev=develop) | 単一ユースケース『VSCodeでプレビューを開く』 | 更新対象 |
 | ドキュメント | [docs/interface/IF-472-22.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-22.ts.yaml?rev=develop) | インターフェース定義『プレビューを開く』 | 更新対象。dist-tags の待ち |
+| ドキュメント | [docs/interface/IF-472-20.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-20.ts.yaml?rev=develop) | インターフェース定義『プレビューをリロードする』 | 更新対象。待つ間の表示 |
+| ドキュメント | [docs/interface/IF-472-23.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-23.ts.yaml?rev=develop) | インターフェース定義『拡張機能の配布物を作る』 | 更新対象。ジョブの上限 |
 | ドキュメント | [docs/interface/IF-472-16.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-16.ts.yaml?rev=develop) | インターフェース定義『PDFに印刷する』 | 更新対象。印刷の待ち |
 | ドキュメント | [docs/interface/IF-472-15.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-15.ts.yaml?rev=develop) | インターフェース定義『HTMLに書き出す』 | 更新対象。dist-tags と配布物の取得の待ち |
 | ドキュメント | [docs/screen/SCR-472-2.ts.yaml](https://docs.shuhdev.com/mdmark/docs/screen/SCR-472-2.ts.yaml?rev=develop) | 画面設計『VSCodeのプレビュー』 | 更新対象。読み込み中の表示の表示条件 |
@@ -81,6 +83,7 @@
 | 単一ユースケース設計 | `8b1b0ef4..b52641bc` | レビューの指摘の修正（SC-472-9） |
 | 単一ユースケース設計 | `b52641bc..0dd26b1a` | レビューの指摘の修正（SC-472-6・SC-472-10） |
 | インターフェース定義設計 | `0dd26b1a..134be0e6` | IF-472-15・16・22、CFG-472-2、NFR-472-1。SC-472-6・SC-472-10 の図とセットアップの修正を含む |
+| インターフェース定義設計 | `@S..@E` | レビューの指摘の修正（IF-472-20・23、NFR-472-1） |
 
 ## テスト結果
 

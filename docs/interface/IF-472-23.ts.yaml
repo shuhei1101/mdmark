@@ -86,8 +86,12 @@ constraints:
     constraint: '`vscode/package.json` の devDependencies の `@vscode/vsce`（4.1.0 以上。4.0.0 の OIDC の交換は Marketplace の仕様と合わない）を `npm --prefix vscode ci` で入れて使用する'
   - item: タグの構造
     constraint: '`vscode-v{X}.{Y}.{Z}`。構造に合わないタグはバージョンの比較でバージョンが合わないときと同じく止める'
+  - item: タイムアウト
+    constraint: 'ジョブの `timeout-minutes: 30`'
+    notes: ジョブの実測の最大は 5 回で 56 秒。長い処理の下限値 10 分を、依存の導入と Marketplace への公開の 2 工程に割り当てた合計に、余裕 50% を加えた値。GitHub Actions の既定値（360 分）に頼らず明示する
 tags:
   - name: topic:配布物
     main: true
   - name: action:ビルド
   - name: tool:vscode
+  - name: topic:タイムアウト

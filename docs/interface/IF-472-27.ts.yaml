@@ -377,8 +377,8 @@ exceptions:
     condition: '`update`・`remove` が reject する'
     notes: インターフェース定義『文書を描く』の例外の「なし（コメントを修正・削除できない）」と同じ
   - name: なし（読み込みの失敗）
-    condition: コメントの部品のモジュールを読み込めない
-    notes: '`el` を書き換えず、`load` を呼ばずに、Promise を元のエラーで reject する'
+    condition: コメントの部品のモジュールを読み込めないか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに読み込み終わらない
+    notes: '`el` を書き換えず、`load` を呼ばずに、Promise を元のエラーで reject する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める'
 constraints:
   - item: コメントの操作
     constraint: インターフェース定義『文書を描く』の制約の「コメントの操作」「コメントの箇所」「コメントの本文の文字」「コメントの箇所の探し方」「重なる範囲とマーカーの構造」「色分けの後のマーカー」「コメントの修正と削除」と同じ要素と操作にする。範囲は `el` の中。本文は `mount` のコメントと同じ Markdown の表示にする。`resolveIdLink` を受け取らないため、本文の `id:` のリンク先は許可しないリンク先として扱う
@@ -398,3 +398,4 @@ tags:
   - name: topic:markdown
   - name: topic:コード
   - name: topic:ブロック
+  - name: topic:タイムアウト

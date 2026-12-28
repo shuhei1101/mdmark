@@ -1584,6 +1584,7 @@ settings:
         timeouts:
           commandSec: 1200
         ```
+      補足: MCP のツールの `check` は、`base` を指定した場合に git を 4 回実行し、合計 60 分で Claude Code に打ち切られる（設定『Claude Code プラグイン』の `mcpServers.mdmark.timeout`）。900 秒より長くして合計が 60 分を超える場合は、CLI の `mdmark check --base` を使用する。
     visibility: user
   - key: serve.timeouts.startSec
     title: 常駐サーバーの待ち受けを待つ上限

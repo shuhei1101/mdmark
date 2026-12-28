@@ -200,6 +200,37 @@ scenarios:
         item: scenarios[正常シナリオ（コメント済みの文字にコメントする）]
         type: references
         when: コメントを付けられる範囲を変える際に、シナリオ『選んだ箇所にコメントする』の期待値と矛盾しないかを確認する。
+  - name: 異常シナリオ（部品のモジュールの応答が上限まで返らない）
+    setup:
+      - name: 利用側のページ
+        description: 正常シナリオと同じ。部品を描かせる前に、モジュールの読み込みを待つ上限を短くする
+      - name: 項目の値
+        description: 正常シナリオと同じ
+      - name: Mock
+        description: 正常シナリオと同じ。加えて、ビューの部品のモジュールは、上限を過ぎてから返却する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant CDN as jsDelivr
+        P->>M: モジュールの読み込みを待つ上限を指定する
+        P->>M: ビューを描かせる
+        M->>CDN: ビューの部品のモジュールを要求
+        CDN--xM: 上限まで応答なし
+        M-->>P: 読み込みの失敗を通知し、要素に通知ブロックを配置する
+        P-->>U: 通知ブロックを表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 指定した上限を過ぎると、要素の中に通知ブロックが出て、ビューを描く関数の Promise が拒否される
+      - ブラウザのコンソールに、上限の時間と、上限の変更方法が記録される
+      - モジュールが遅れて届いても、通知ブロックのまま変わらない
+    test: test_error_when_part_module_stalled
 lead: 利用側が、配布物から出したビューを描く関数とコメントを付ける関数を、自分のページの JavaScript・TypeScript と、`registerExtension` の拡張のモジュールから呼び、要素の中にビューを描き、要素の中の選んだ箇所にコメントを付ける。
 primary_actor: 利用側
 stakeholders:
@@ -211,7 +242,7 @@ trigger: 利用側が、自分のページのデータや拡張のマーカー�
 preconditions:
   - 利用側のページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
 success_guarantee: 要素の中に、文書のマーカーで描いたものと同じビューが描かれる。返った片付けの関数で、要素の中とイベントが片付く。
-minimal_guarantee: 引数に誤りがあるときは、要素を書き換えずに `TypeError` を投げる。
+minimal_guarantee: 引数に誤りがあるときは、要素を書き換えずに `TypeError` を投げる。部品のモジュールを読み込めない場合と、応答が上限まで返らない場合は、部品を描かずに、そのことを利用側へ通知する。
 test_file: tests/e2e/単一ユースケース/部品をJavaScriptから使用する.spec.ts
 tags:
   - name: topic:部品
@@ -222,3 +253,4 @@ tags:
   - name: topic:markdown
   - name: topic:コード
   - name: topic:ブロック
+  - name: topic:タイムアウト

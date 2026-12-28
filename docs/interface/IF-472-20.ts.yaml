@@ -23,8 +23,9 @@ flows:
         participant CDN as jsDelivr
         U->>PV: 「リロード」を押す
         PV->>EX: reload
+        EX->>PV: 配布物を読み込まない HTML に入れ替える
         EX->>EX: 設定ファイルとバージョンをもう一度決める
-        EX->>PV: HTML をもう一度入れる
+        EX->>PV: 配布物を読み込む HTML を入れる
         PV-->>CDN: index.js・index.css
         PV->>EX: ready
         EX->>PV: render
@@ -52,8 +53,9 @@ flows:
         participant EX as 拡張機能
         participant PV as Webview
         U->>EX: mdmark.refreshPreview
+        EX->>PV: 配布物を読み込まない HTML に入れ替える
         EX->>EX: v0.11.0 を選ぶ
-        EX->>PV: v0.11.0 で HTML をもう一度入れる
+        EX->>PV: v0.11.0 を読み込む HTML を入れる
         PV->>EX: rendered
       ```
 
@@ -112,8 +114,11 @@ constraints:
     constraint: 設定ファイル、`aliases` の行が指す YAML（プレビューを開く.ts の制約「エイリアス」）、読み込むバージョン（プレビューを開く.ts の制約「バージョンの決め方」）、Webview の HTML（配布物を再読み込みする）。`ready` を受けたら、今の倍率の `zoom`（プレビューを拡大・縮小する.ts の制約「倍率の適用」）を送信してから、その時点の全文と設定で `render` を送信する。差分のパネルは、その時点の変更前の文書の全文を `previous` に入れ、タブのタイトルは `差分プレビュー {ファイル名}` のままにする
   - item: コマンドの表示
     constraint: 'コマンドパレットの表示は「mdmark: プレビューをリロード」で、`when` は `mdmark.previewOpen`（mdmark のプレビューが 1 つ以上開いている場合のみ出す）'
+  - item: 待つ間の表示
+    constraint: プレビューを開く.ts の制約「待つ間の表示」と同じ。registry を照会する場合は、応答を待たずに、直前の描画か描けない理由を取り除いて、配布物を読み込まない HTML に入れ替える。リロードしてから 1 秒を過ぎても描き終えていなければ、読み込み中の表示を出す。`mdmark.version` にバージョンを固定した場合は照会しないため、配布物を読み込む HTML に直接入れ替える
 tags:
   - name: topic:プレビュー
     main: true
   - name: action:リロード
   - name: tool:vscode
+  - name: topic:タイムアウト

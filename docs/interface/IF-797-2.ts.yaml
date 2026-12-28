@@ -560,6 +560,9 @@ exceptions:
   - name: なし（コメントの箇所へ移れない）
     condition: '`focusComment` の `id` のマーカーが無い（`comments` に無い・箇所が見つからない・文字列でない）、`comments` を 1 度も代入していない、`comments` などの指定に誤りがある、コメントの部品のモジュールを読み込めない、要素が文書に無いか、移る前に文書から取り除かれた、移る前に次の `focusComment` を呼んだ'
     notes: 例外を投げずに `false` で解決し、`console.error` も出さない。スクロールの位置・フォーカス・`data-focused` を変えない。次の `focusComment` を呼んだ場合は、前の呼び出しだけが `false` になる
+  - name: なし（通知ブロック・モジュールを読み込めない）
+    condition: コメントの部品のモジュールを読み込めないか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに読み込み終わらない
+    notes: プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に読み込めない旨の通知ブロックを配置し、コメントの操作を付けない。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める
 constraints:
   - item: 要素の登録
     constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-comments` がまだ登録されていなければ登録する'
@@ -645,3 +648,4 @@ tags:
   - name: topic:コード
   - name: topic:ブロック
   - name: action:移動
+  - name: topic:タイムアウト

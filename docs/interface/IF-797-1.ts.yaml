@@ -875,8 +875,8 @@ exceptions:
     condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`boardColumns` か列ごとの指定がオブジェクトでない、列ごとの指定が `count`・`footer` のほかのキーを持つ、`count` が 0 以上の整数でない、`footer` が `HTMLElement` でないかほかの列と同じ要素（列ごとの指定と `count`・`footer` の値が `undefined` の場合は、省いた場合と同じ）、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、`scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、`stackMaxWidth` が 1 以上の整数でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
   - name: なし（通知ブロック・モジュールを読み込めない）
-    condition: ビューの部品のモジュールを読み込めない
-    notes: 文書のビューのマーカーと同じ読み込めない旨の通知ブロックを配置する
+    condition: ビューの部品のモジュールを読み込めないか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに読み込み終わらない
+    notes: 文書のビューのマーカーと同じ読み込めない旨の通知ブロックを配置する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める
 constraints:
   - item: 要素の登録
     constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-view` がまだ登録されていなければ登録する'
@@ -985,3 +985,4 @@ tags:
   - name: topic:印刷
   - name: topic:フォーカス
   - name: topic:位置
+  - name: topic:タイムアウト

@@ -9,6 +9,7 @@
 | ドキュメント | [docs/scenario/SC-472-69.yaml](https://docs.shuhdev.com/mdmark/docs/scenario/SC-472-69.yaml?rev=develop) | 単一ユースケース『端末にmdmarkをセットアップする』 | 更新対象 |
 | ドキュメント | [docs/interface/IF-472-7.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-7.ts.yaml?rev=develop) | インターフェース定義『常駐サーバーを起動する』 | 更新対象。制約「待ち」「移し替え」 |
 | ドキュメント | [docs/interface/IF-472-6.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-6.ts.yaml?rev=develop) | インターフェース定義（SessionStart のフック） | 更新対象。接続の待ち |
+| ドキュメント | [docs/interface/IF-472-10.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-10.ts.yaml?rev=develop) | インターフェース定義『点検する』 | 更新対象。git の時間切れのエラー |
 | ドキュメント | [docs/interface/IF-472-11.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-11.ts.yaml?rev=develop) | インターフェース定義（セットアップの状態の取得） | 更新対象。接続の待ち |
 | ドキュメント | [docs/agent-flow/global-setup.yaml](https://docs.shuhdev.com/mdmark/docs/agent-flow/global-setup.yaml?rev=develop) | エージェントフロー『global-setup』 | 更新対象。起動のコマンドの待ち |
 | ドキュメント | [docs/config/CFG-472-1.yaml](https://docs.shuhdev.com/mdmark/docs/config/CFG-472-1.yaml?rev=develop) | 設定『Claude Code プラグイン』 | 更新対象。`MDMARK_START_TIMEOUT_SEC` |
@@ -42,7 +43,7 @@
 | ポートへの接続 1 回 | `CONNECT_TIMEOUT_MS` | 1 秒 | 10 秒 | 外側の待ちの残り時間を超えない |
 | systemctl・tmux の完了 | `src/plugin/setup/main.ts` の `runExternal` | なし | 10 秒 | 起動・停止・状態の取得という条件の成立を待つ待機の下限値。外側の待ちの中で呼ぶ場合は、残り時間を超えない |
 | `tools/list` の応答 | `src/plugin/setup/server.ts` の MCP のクライアント | SDK の既定値 | 60 秒 | SDK の既定値に頼らず明示する |
-| MCP のツールの応答（Claude Code 側） | `plugin/.mcp.json` | Claude Code の既定値（要求 1 回 60 秒、応答の無い時間 5 分） | 60 分 | 内側の `timeouts.moduleSec`（60 秒）と `timeouts.commandSec`（10 分 × git 4 回）を下回るため、サーバーごとの `timeout` を追加する。動作は公式ドキュメントで確認し、実機では未確認 |
+| MCP のツールの応答（Claude Code 側） | `plugin/.mcp.json` | Claude Code の既定値（要求 1 回 60 秒、応答の無い時間 5 分） | 60 分 | 内側の `timeouts.moduleSec`（60 秒）と `timeouts.commandSec`（10 分 × git 4 回）を下回るため、サーバーごとの `timeout` を追加する。呼び出し全体の上限は、既定の約 28 時間から 60 分に短縮される。`commandSec` を 900 秒より長くして合計が 60 分を超える場合は、CLI の `mdmark check --base` を使用する。動作は公式ドキュメントで確認し、実機では未確認 |
 
 <!-- /table -->
 
@@ -61,6 +62,7 @@
 | --- | --- | --- |
 | 単一ユースケース設計 | `20f27257..8b1b0ef4` | SC-472-69 |
 | インターフェース定義設計 | `0dd26b1a..134be0e6` | IF-472-6・7・11、CFG-472-1・CFG-472-3、NFR-472-1、LIB-472-1 |
+| インターフェース定義設計 | `@S..@E` | レビューの指摘の修正（LIB-472-1、CFG-472-1・3、IF-472-10） |
 
 ## テスト結果
 

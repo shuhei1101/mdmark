@@ -161,7 +161,7 @@ settings:
     file: plugin/.mcp.json
     type: integer
     required: true
-    description: Claude Code が mdmark の MCP のツールの応答を待つ上限のミリ秒。要求 1 回の上限と、応答の無い時間の上限の両方を延長する
+    description: Claude Code が mdmark の MCP のツールの呼び出し 1 回を待つ上限のミリ秒。要求 1 回の上限（既定 60 秒）と、応答の無い時間の上限（既定 5 分）を延長し、呼び出し全体の上限（既定 約 28 時間）を短縮する。利用者が設定した `MCP_TOOL_TIMEOUT` より優先される
     missing: Claude Code の既定（要求 1 回 60 秒、応答の無い時間 5 分）で打ち切られる
     allowed: '`3600000`'
     reload: restart
