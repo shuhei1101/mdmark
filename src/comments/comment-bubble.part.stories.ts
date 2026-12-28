@@ -163,3 +163,58 @@ export const MarkdownEditing: Story = {
     editIndex: 0,
   },
 };
+
+export const Grouped: Story = {
+  name: "Grouped",
+  parameters: { server: { id: "comment-bubble" } },
+  args: {
+    quote: "テーマの変数",
+    bodies:
+      '["変数の名前を一覧にしてほしい","既定の値も並べてください。","変える手順へのリンクが要る"]',
+    groups:
+      '[{"quote":"テーマの変数","count":2},{"quote":"変数で変える","count":1}]',
+    canEdit: "true",
+    canRemove: "true",
+  },
+};
+
+export const GroupedEditing: Story = {
+  name: "GroupedEditing",
+  parameters: { server: { id: "comment-bubble" } },
+  args: {
+    quote: "テーマの変数",
+    bodies: '["変数の名前を一覧にしてほしい","変える手順へのリンクが要る"]',
+    groups:
+      '[{"quote":"テーマの変数","count":1},{"quote":"変数で変える","count":1}]',
+    canEdit: "true",
+    canRemove: "true",
+    editIndex: "1",
+  },
+};
+
+export const GroupedRemoveConfirm: Story = {
+  name: "GroupedRemoveConfirm",
+  parameters: { server: { id: "comment-bubble" } },
+  args: {
+    quote: "テーマの変数",
+    bodies: '["変数の名前を一覧にしてほしい","変える手順へのリンクが要る"]',
+    groups:
+      '[{"quote":"テーマの変数","count":1},{"quote":"変数で変える","count":1}]',
+    canEdit: "true",
+    canRemove: "true",
+    confirmIndex: "1",
+  },
+};
+
+export const Scrolled: Story = {
+  name: "Scrolled",
+  parameters: { server: { id: "comment-bubble" } },
+  args: {
+    quote:
+      "利用側のページが自分の JavaScript からビューを描き、拡張のモジュールからも同じ関数を呼べるようにして、文書のマーカーと同じ外観で出す",
+    bodies:
+      '["1 件目のコメント\\n2 行目の続き\\n3 行目の続き","2 件目のコメント\\n2 行目の続き\\n3 行目の続き","3 件目のコメント\\n2 行目の続き\\n3 行目の続き","4 件目のコメント\\n2 行目の続き\\n3 行目の続き","5 件目のコメント\\n2 行目の続き\\n3 行目の続き","6 件目のコメント\\n2 行目の続き\\n3 行目の続き"]',
+    canEdit: "true",
+    canRemove: "true",
+  },
+};

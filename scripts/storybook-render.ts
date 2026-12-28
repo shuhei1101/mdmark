@@ -3320,6 +3320,50 @@ const COMPARE_SAMPLE_TEXTS = [
   "<ul><li>読み込みは 1 回</li><li>書き込みは 1 回</li><li>通知を出す</li></ul>",
 ];
 
+/** 色分けした 2 行のコードの全体を、単語ごとのマーカーで包んだコードブロック（`focusComment` で移った後の構造と同じ） */
+const focusedCodeBlock = (): string => {
+  const lines = [{ text: "const a = 1;" }, { text: "const b = 2;" }];
+  const html = highlightCodeBlock({
+    html: renderCodeBlock({
+      language: "ts",
+      title: "",
+      lineNumbers: false,
+      lines,
+    }),
+    language: "ts",
+    lines,
+  });
+  let interactive = true;
+  /** 1 行の中の文字ごとにマーカーで包む */
+  const markLine = (line: string): string => {
+    const parts = line.split(/(<[^>]*>)/).filter((part) => part !== "");
+    const isText = (part: string): boolean => !part.startsWith("<");
+    const first = parts.findIndex(isText);
+    const last = parts.map(isText).lastIndexOf(true);
+    return parts
+      .map((...[part, index]) => {
+        if (!isText(part)) {
+          return part;
+        }
+        const mark = renderCommentMark({
+          text: part,
+          focused: true,
+          interactive,
+          joinStart: index !== first,
+          joinEnd: index !== last,
+        });
+        interactive = false;
+        return mark;
+      })
+      .join("");
+  };
+  return html.replace(
+    /(<code[^>]*>)([\s\S]*?)(<\/code>)/,
+    (...[, open = "", body = "", close = ""]: string[]) =>
+      `${open}${body.split("\n").map(markLine).join("\n")}${close}`,
+  );
+};
+
 /** コメントの一覧の差し込みのストーリーで、空の行の頭・本文・本文の下にアプリの見本の中身を入れる */
 const fillStoryCommentRows = ({
   html,
@@ -4118,7 +4162,23 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       text: textArg(args["text"] ?? ""),
       expanded: args["expanded"] === true,
       focused: args["focused"] === true,
+      overlap: args["overlap"] === true,
+      interactive: args["interactive"] !== false,
+      joinStart: args["joinStart"] === true,
+      joinEnd: args["joinEnd"] === true,
     });
+    if (args["placement"] === "strong") {
+      const next = renderCommentMark({
+        text: "変数",
+        interactive: false,
+        expanded: true,
+        joinStart: true,
+      });
+      return `<p>本文の${mark}<strong>${next}</strong>を読み込む。</p>`;
+    }
+    if (args["placement"] === "code") {
+      return focusedCodeBlock();
+    }
     // 注意書きのストーリーは、種類の色の文字を持つタイトルの途中に配置する
     return args["callout"] === undefined
       ? `<p>本文の<span>${mark}</span>を読み込む。</p>`
@@ -4136,6 +4196,12 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     renderCommentBubble({
       quote: textArg(args["quote"] ?? ""),
       bodies: storyValue({ value: args["bodies"], is: arrayOf(isString) }),
+      groups: storyValue({
+        value: args["groups"],
+        is: orUndefined(
+          arrayOf(objectOf({ required: { quote: isString, count: isNumber } })),
+        ),
+      }),
       drawBody: createCommentBodyDrawer(),
       canEdit: args["canEdit"] === true,
       canRemove: args["canRemove"] === true,

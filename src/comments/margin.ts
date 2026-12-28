@@ -111,9 +111,12 @@ const closedKindOf = (hidden: HTMLElement): CommentClosedKind => {
 /** 本文の列の右に余白の列を配置し、マーカーの行の縦の中ほどに余白のマーカーを配置して、押すとマーカーへ移る操作と再配置を付け、削除する関数を返却する */
 export const attachMarginMarkers = ({
   content,
+  describe,
 }: {
   /** 本文の列（`div.mdmark-content`） */
   content: HTMLElement;
+  /** マーカーが持つ最初のコメントの `quote` と、範囲を見分ける値の並びを返却する */
+  describe: (mark: HTMLElement) => { quote: string; ranges: string[] };
 }): (() => void) => {
   const margin = document.createElement("div");
   margin.className = "mdmark-comment-margin";
@@ -121,10 +124,12 @@ export const attachMarginMarkers = ({
   let frame = 0;
   let detached = false;
 
-  /** マーカーごとに、縦の位置を測る要素と閉じた中の種類を求める。開くボタンの無い閉じた中のマーカーは除く */
+  /** Tab で止まるマーカーごとに、縦の位置を測る要素と閉じた中の種類を求める。開くボタンの無い閉じた中のマーカーは除く */
   const collectAnchors = (): Anchor[] =>
     [
-      ...content.querySelectorAll<HTMLElement>("mark.mdmark-comment-mark"),
+      ...content.querySelectorAll<HTMLElement>(
+        "mark.mdmark-comment-mark[tabindex]",
+      ),
     ].flatMap((mark): Anchor[] => {
       const hidden = outermostHidden({ mark, content });
       if (!hidden) {
@@ -193,8 +198,8 @@ export const attachMarginMarkers = ({
       const first = defined(group[0]);
       const template = document.createElement("template");
       template.innerHTML = renderCommentMarker({
-        quote: first.mark.textContent,
-        count: group.length,
+        quote: describe(first.mark).quote,
+        count: new Set(group.flatMap(({ mark }) => describe(mark).ranges)).size,
         current: group.some(
           ({ mark }) => mark.getAttribute("aria-expanded") === "true",
         ),
@@ -235,7 +240,14 @@ export const attachMarginMarkers = ({
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ["hidden", "aria-expanded", "class"],
+    // `tabindex` と `data-overlap` は、削除で持つコメントの組み合わせのみが変わった場合に変わる
+    attributeFilter: [
+      "hidden",
+      "aria-expanded",
+      "class",
+      "tabindex",
+      "data-overlap",
+    ],
   });
   const resizes = new ResizeObserver(schedule);
   if (content.parentElement) {

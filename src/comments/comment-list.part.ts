@@ -1,5 +1,6 @@
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconSvg } from "../shared/icons.part.ts";
+import { shortenText } from "../shared/shorten.logic.ts";
 
 /** `renderCommentList` の `comments` の要素 */
 export type CommentListEntry = {
@@ -47,13 +48,7 @@ const LABEL_LENGTH = 20;
 
 /** 行の名前（`quote`、無ければ本文の先頭 20 文字） */
 const nameOf = (entry: CommentListEntry): string => {
-  if (entry.quote !== undefined) {
-    return entry.quote;
-  }
-  const chars = Array.from(entry.body);
-  return chars.length > LABEL_LENGTH
-    ? `${chars.slice(0, LABEL_LENGTH).join("")}…`
-    : entry.body;
+  return entry.quote ?? shortenText({ text: entry.body, max: LABEL_LENGTH });
 };
 
 /** 引用の `span`（`quote` が無ければ空） */

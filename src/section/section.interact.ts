@@ -197,7 +197,7 @@ const openSectionsAndTabs = (target: HTMLElement): void => {
 
 /** 要素を囲む閉じたセクションを外側から開き、要素がセクションの見出しなら見出し自身のセクションも開き、選ばれていないタブの中ならそのタブも選び、閉じた行の詳細の中ならその行の詳細を開き、表の行（`tr`）でなければ `scrollIntoView` する。URL の `#ID` で移るときと右側の目次の項目で移るときに使用する */
 export const revealTarget = (target: HTMLElement): void => {
-  openEnclosing(target);
+  openMdmarkParts(target);
   const ownBody = headingBodies.get(target);
   if (ownBody) {
     sectionSetters.get(ownBody)?.(true);
@@ -209,8 +209,20 @@ export const revealTarget = (target: HTMLElement): void => {
   }
 };
 
-/** 要素を囲む閉じたセクションとタブを開き、閉じた行の詳細の中なら、その行の開閉のボタンを押した状態にして詳細の行を出す。スクロールしない。コメントのマーカーへ移るときに使用する */
+/** 要素を囲む閉じたセクション・タブ・行の詳細と、全ての閉じた `details` を開く。スクロールしない。コメントのマーカーと脚注へ移るときに使用する */
 export const openEnclosing = (target: HTMLElement): void => {
+  openMdmarkParts(target);
+  for (
+    let details = target.closest("details");
+    details;
+    details = details.parentElement?.closest("details") ?? null
+  ) {
+    details.open = true;
+  }
+};
+
+/** 要素を囲む閉じたセクションとタブを開き、閉じた行の詳細の中なら、その行の開閉のボタンを押した状態にして詳細の行を出す */
+const openMdmarkParts = (target: HTMLElement): void => {
   openSectionsAndTabs(target);
   const detail = target.closest<HTMLTableRowElement>("tr.mdmark-row-detail");
   if (!detail) {

@@ -212,6 +212,14 @@ files:
         type: implements
       - to: CMP-472-33
         type: implements
+  - path: comments/marks.interact.ts
+    description: コメントの箇所を境界で区切ってマーカーで包み、重なり・線・Tab の停止と、マーカーごとのコメントを管理する処理を受け持ち、コメントのマーカーの付け方と状態を変える際に参照する。
+    tags: [topic:コメント, topic:マーカー, topic:dom]
+    related:
+      - to: MOD-1140-1
+        type: implements
+      - to: CMP-472-17
+        type: implements
   - path: comments/spec.ts
     description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「コメントの公開の型と、引数とコメントの構造の検査（本体の配布物）」を受け持ち、ビューやコメントの部品を変える際に参照する。
     tags: [topic:ビュー, topic:コメント]
@@ -570,6 +578,18 @@ files:
     tags: [topic:スクロール, topic:位置, topic:api]
     related:
       - to: MOD-1138-2
+        type: implements
+  - path: shared/shorten.logic.ts
+    description: 上限を超える文字の省略を受け持ち、コメントの一覧と余白のマーカーの、長い文字の省略の仕方を変える際に参照する。
+    tags: [topic:文字]
+    related:
+      - to: MOD-1140-3
+        type: implements
+  - path: shared/syntax-paint.interact.ts
+    description: コードの色分けの前後の通知を受け持ち、色分けで文字が置き換わる前後に、付けた要素を外して付け直す処理を変える際に参照する。
+    tags: [topic:色, topic:コード, topic:イベント]
+    related:
+      - to: MOD-1140-2
         type: implements
   - path: section/section.interact.ts
     description: 'モジュール構成『ライブラリ本体 / 見出しとセクション』のうち「セクションと行の詳細の開閉、Shift で入れ子をまとめて開閉、すべて開閉、URL の #ID で開く」を受け持ち、描いた文書での読者の操作を変える際に参照する。'

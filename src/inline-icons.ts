@@ -49,6 +49,8 @@ const revertToCode = ({
 }): HTMLElement => {
   const code = document.createElement("code");
   code.textContent = `icon:${name}`;
+  // アイコンの読み込みの後に現れる文字を、コメントの箇所を探す本文の文字に数えないための目印
+  code.setAttribute("data-mdmark-icon-fallback", "");
   element.replaceWith(code);
   return code;
 };
