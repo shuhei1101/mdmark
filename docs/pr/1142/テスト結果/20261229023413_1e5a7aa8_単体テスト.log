@@ -1,0 +1,2629 @@
+# 単体テスト（実装の前。Red）
+
+GitHub Actions のジョブが利用制限（2027-01-01 まで）により開始されないため、ランナーで回さず、手元で実行した。
+
+- 1 回目: テストコードの commit c892a812 で全件を実行した。
+- 2 回目: テストコードを修正した後の commit 1e5a7aa8 で、修正したファイルと、1 回目に時間切れになったファイルを実行した。
+
+1 回目の fail のうち、実装が無いこと以外が原因のものは次のとおりで、2 回目と files-yaml.test.ts の再実行（7 件が全て pass）では発生していない。
+
+- ブラウザのクリックの時間切れ（15 秒）: load average 28（8 コア）による。
+- mermaid.browser.test.ts の時間切れ: 時間切れになったテストがフェイクのタイマーを残し、後続のテストが停止した。後始末を修正した。
+- html-scripts・inline-icons・mount-parts の「0 test」: 未作成のモジュールの解決の失敗で、ファイルごと読み込めなかった。テストごとに読み込む構造に修正した。
+- test_files_yaml_description_without_file_path: 追加した行の説明にパスが含まれていた。修正した。
+
+test_skill_md_matches_repository の fail は、エージェントフロー『global-setup』の変更を SKILL.md へ反映していないことによる（実装の工程で再生成する）。
+
+設計書が求める新規・変更のテスト 68 件のうち、次の 3 件は、作業ブランチに既にある振る舞いにより pass した。
+
+- test_build_export_html: 印刷を指定しない場合に window.print を含まない（vscode/src/export/html.ts の buildExportHtml、7fb28e4d）
+- test_run_session_start_when_settings_unreadable: 待ち受けていない場合に案内を返却する（src/plugin/session-start.ts の runSessionStart、ace092e5）。実装の前は、端末の設定を読み込まない
+- test_validate_settings_keys_when_serve_not_map: serve がマップでない場合にずれを返却する（src/config-files.ts の validateServeKeys、e86a6cb0）
+
+==== 1 回目 ====
+$ npm run test:unit
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values
+
+ ❯ |unit| tests/unit/src/config-files.test.ts (54 tests | 3 failed) 1435ms
+   × test_validate_settings_keys_when_serve_timeouts_invalid 13ms
+   × test_validate_settings_keys_when_both_invalid 1ms
+   × test_validate_config_when_timeouts_invalid 34ms
+ ❯ |unit| tests/unit/src/cli/embed.test.ts (26 tests | 3 failed) 1253ms
+   × test_bundle_module 13ms
+   × test_bundle_module_when_unreachable 63ms
+   × test_create_fetch_text_when_stalled 7ms
+ ❯ |unit| tests/unit/scripts/npm-package.test.ts (24 tests | 2 failed) 224ms
+   × test_wait_for_published_version_when_stalled 16ms
+   × test_wait_for_published_version_when_no_time_left 4ms
+ ❯ |unit| tests/unit/src/plugin/setup/server.test.ts (22 tests | 5 failed) 12499ms
+   × test_wait_for_listening_when_remaining_short 1015ms
+   × test_wait_for_listening_when_exit_check_killed 34ms
+   × test_list_tool_names_when_stalled 12ms
+   × test_resolve_start_limit 0ms
+   × test_wait_for_port_released_when_timed_out 9ms
+ ❯ |unit| tests/unit/scripts/build.test.ts (40 tests | 5 failed) 17731ms
+   × test_resolve_version_when_format_invalid 20ms
+   × test_resolve_version_when_git_timed_out 39ms
+   × test_emit_declarations 2023ms
+   × test_emit_declarations_when_type_error 79ms
+   × test_emit_declarations_when_timed_out 3ms
+ ❯ |unit| tests/unit/src/config.test.ts (24 tests | 1 failed) 155ms
+   × test_resolve_config_when_timeouts 27ms
+ ❯ |unit| tests/unit/src/part-modules.test.ts (13 tests | 2 failed) 50ms
+   × test_load_part_module_when_stalled 29ms
+   × test_report_part_failure_once 1ms
+ ❯ |unit| tests/unit/vscode/src/export/html.test.ts (10 tests | 2 failed) 132ms
+   × test_build_export_html_when_print 47ms
+   × test_print_wait_sec 1ms
+ ❯ |unit| tests/unit/scripts/migrations.test.ts (10 tests | 2 failed) 1034ms
+   × test_version_tags 236ms
+   × test_version_tags_when_timed_out 6ms
+ ❯ |unit| tests/unit/files-yaml.test.ts (7 tests | 1 failed) 5498ms
+   × test_files_yaml_description_without_file_path 668ms
+ ❯ |unit| tests/unit/vscode/src/version.test.ts (11 tests | 5 failed) 45ms
+   × test_fetch_dist_tags 24ms
+   × test_fetch_dist_tags_when_not_ok 2ms
+   × test_fetch_dist_tags_when_timeout 2ms
+   × test_fetch_dist_tags_when_invalid_value 2ms
+   × test_registry_limit 1ms
+ ❯ |unit| tests/unit/vscode/src/preview/html.test.ts (8 tests | 1 failed) 37ms
+   × test_build_preview_html_when_pending 13ms
+ ❯ |unit| tests/unit/scripts/skill-md.test.ts (5 tests | 1 failed) 186ms
+   × test_skill_md_matches_repository 61ms
+ ❯ |unit| tests/unit/src/shared/timeout.logic.test.ts (8 tests | 8 failed) 78ms
+   × test_is_timeout_sec 33ms
+   × test_config_limit 12ms
+   × test_timeout_message 5ms
+   × test_with_timeout 3ms
+   × test_with_timeout_when_exceeded 12ms
+   × test_with_timeout_when_sync_throw 1ms
+   × test_with_abort_when_stalled 7ms
+   × test_with_abort_when_rejected 2ms
+ ❯ |unit| tests/unit/src/plugin/setup/paths.test.ts (8 tests | 1 failed) 139ms
+   × test_read_serve_timeouts 2ms
+ ❯ |unit| tests/unit/src/cli/migrations.test.ts (24 tests | 1 failed) 31319ms
+   × test_apply_step_when_script_timed_out 30069ms
+ ❯ |unit| tests/unit/vscode/src/settings.test.ts (4 tests | 1 failed) 38ms
+   × test_read_settings_when_timeouts 2ms
+ ❯ |unit| tests/unit/src/cli/exec-file.test.ts (3 tests | 3 failed) 24ms
+   × test_exec_file_within 18ms
+   × test_exec_file_within_when_timed_out 5ms
+   × test_exec_file_within_when_failed 1ms
+ ❯ |unit| tests/unit/src/module-limit.test.ts (3 tests | 3 failed) 73ms
+   × test_set_default_timeouts_when_out_of_range 10ms
+   × test_mount_module_limit 45ms
+   × test_page_module_limit 10ms
+ ❯ |unit| tests/unit/vscode/src/loading.test.ts (3 tests | 3 failed) 12ms
+   × test_remaining_delay_ms 7ms
+   × test_start_slow_progress_when_fast 2ms
+   × test_start_slow_progress_when_slow 1ms
+ ❯ |unit| tests/unit/src/plugin/setup/main.test.ts (3 tests | 1 failed) 1664ms
+   × test_create_run_external_when_timed_out 5ms
+ ❯ |unit| tests/unit/vscode/src/export/dist.test.ts (9 tests | 1 failed) 34644ms
+   × test_load_dist_renderer_when_stalled 30026ms
+ ❯ |unit| tests/unit/scripts/spawn.test.ts (2 tests | 2 failed) 80ms
+   × test_run_inherited 48ms
+   × test_run_inherited_when_timed_out 32ms
+ ❯ |unit| tests/unit/wait-setup.test.ts (1 test | 1 failed) 46ms
+   × test_with_wait_default 46ms
+ ❯ |unit| tests/unit/src/cli/git.test.ts (5 tests | 1 failed) 30661ms
+   × test_changed_paths_since_when_timed_out 30014ms
+ ❯ |unit| tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts (7 tests | 4 failed) 60153ms
+   × test_classify_load_failure 97ms
+   × test_classify_load_failure_when_network_error 18ms
+   × test_classify_load_failure_when_stalled 30008ms
+   × test_register_extensions_when_stalled 30025ms
+2:11:47 AM [vite] Internal server error: Failed to resolve import "../../../src/module-limit.ts" from "tests/unit/src/mount-parts.browser.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/mount-parts.browser.test.ts:328:46
+  295 |  	await resetParts();
+  296 |  	const { setPartModuleLoader } = await loadPartModules();
+  297 |  	const { setDefaultTimeouts } = await import("../../../src/module-limit.ts");
+      |                                               ^
+  298 |  	const { TimeoutError } = await import("../../../src/shared/timeout.logic.ts");
+  299 |  	setPartModuleLoader({
+      at TransformPluginContext._formatLog (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:8861:39)
+      at TransformPluginContext.error (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:8858:14)
+      at resolveId (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:26533:18)
+      at async file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:26632:23
+      at async Promise.all (index 9)
+      at async TransformPluginContext.transform (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:26605:4)
+      at async EnvironmentPluginContainer.transform (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:8632:14)
+      at async loadAndTransform (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:20108:26)
+      at async viteTransformMiddleware (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:20328:20)
+ ❯ |unit-browser (chromium)| tests/unit/src/mount-parts.browser.test.ts (0 test)
+ ❯ |unit-browser (chromium)| tests/unit/src/knowledge/term.interact.browser.test.ts (13 tests | 1 failed) 16391ms
+   × test_attach_term_tips_when_no_room_above 15477ms
+2:12:07 AM [vite] Internal server error: Failed to resolve import "../../../src/shared/timeout.logic.ts" from "tests/unit/src/html-scripts.browser.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/html-scripts.browser.test.ts:301:40
+  275 |  	// 準備
+  276 |  	const { loadTranspiler } = await loadHtmlScripts();
+  277 |  	const { TimeoutError } = await import("../../../src/shared/timeout.logic.ts");
+      |                                         ^
+  278 |  	vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  279 |  	// 実行
+      at TransformPluginContext._formatLog (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:8861:39)
+      at TransformPluginContext.error (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:8858:14)
+      at resolveId (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:26533:18)
+      at async file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:26632:23
+      at async Promise.all (index 7)
+      at async TransformPluginContext.transform (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:26605:4)
+      at async EnvironmentPluginContainer.transform (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:8632:14)
+      at async loadAndTransform (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:20108:26)
+      at async viteTransformMiddleware (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:20328:20)
+ ❯ |unit-browser (chromium)| tests/unit/src/html-scripts.browser.test.ts (0 test)
+ ❯ |unit-browser (chromium)| tests/unit/src/libraries.browser.test.ts (13 tests | 1 failed) 15635ms
+   × test_load_libraries_when_stalled 15356ms
+2:12:16 AM [vite] Internal server error: Failed to resolve import "../../../src/shared/timeout.logic.ts" from "tests/unit/src/inline-icons.browser.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/inline-icons.browser.test.ts:253:40
+  208 |  	// 準備
+  209 |  	const { findIconNode } = await loadInlineIcons();
+  210 |  	const { TimeoutError } = await import("../../../src/shared/timeout.logic.ts");
+      |                                         ^
+  211 |  	const fetchHead = vi.fn(() => Promise.resolve(new Response(null)));
+  212 |  	vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      at TransformPluginContext._formatLog (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:8861:39)
+      at TransformPluginContext.error (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:8858:14)
+      at resolveId (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:26533:18)
+      at async file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:26632:23
+      at async Promise.all (index 5)
+      at async TransformPluginContext.transform (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:26605:4)
+      at async EnvironmentPluginContainer.transform (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:8632:14)
+      at async loadAndTransform (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:20108:26)
+      at async viteTransformMiddleware (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/node_modules/vite/dist/node/chunks/node.js:20328:20)
+ ❯ |unit-browser (chromium)| tests/unit/src/inline-icons.browser.test.ts (0 test)
+ ❯ |unit-browser (chromium)| tests/unit/src/highlight.browser.test.ts (11 tests | 1 failed) 16061ms
+   × test_highlight_code_blocks_when_stalled 15754ms
+ ❯ |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx (18 tests | 4 failed) 36284ms
+   × test_panel_screen_when_version_pending 1039ms
+   × test_panel_screen_when_load_stalled 1049ms
+   × test_panel_screen_when_reload_clicked 15332ms
+   × test_panel_screen_when_config_error 15413ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/mdmark-table-press.interact.browser.test.ts (7 tests | 1 failed) 1448ms
+   × test_watch_cell_press_when_clicked 688ms
+ ❯ |unit-browser (chromium)| tests/unit/src/media/lightbox.interact.browser.test.ts (8 tests | 1 failed) 16044ms
+   × test_attach_lightbox_when_closed 15229ms
+ ❯ |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx (5 tests | 3 failed) 2539ms
+   × test_use_load_mdmark_when_failed 1448ms
+   × test_use_load_mdmark_when_stalled 260ms
+   × test_use_load_mdmark_when_pending 462ms
+ ❯ |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts (3 tests | 2 failed) 720ms
+   × test_read_boot 390ms
+   × test_read_boot_when_pending 328ms
+ ❯ |unit-browser (chromium)| tests/unit/vscode/src/webview/shared/components/preview-status.browser.test.tsx (5 tests | 1 failed) 15615ms
+   × test_preview_status_when_reload_clicked 15067ms
+ ❯ |unit-browser (chromium)| tests/unit/vscode/src/webview/shared/components/config-band.browser.test.tsx (3 tests | 1 failed) 15495ms
+   × test_config_band_when_clicked 15037ms
+ ❯ |unit-browser (chromium)| tests/unit/vscode/src/webview/app/app.browser.test.tsx (1 test | 1 failed) 15033ms
+   × test_app_when_render_error 15033ms
+ ❯ |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx (3 tests | 3 failed) 44947ms
+   × test_use_link_clicks 15000ms
+   × test_use_link_clicks_when_side_toc 14965ms
+   × test_use_link_clicks_when_open_asset 14982ms
+ ❯ |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts (25 tests | 11 failed) 653740ms
+   × test_attach_mermaid_when_stalled 60171ms
+   × test_attach_mermaid_when_loader_set 60081ms
+   × test_attach_mermaid_when_scheme_changed 45177ms
+   × test_attach_mermaid_when_detached 60241ms
+   × test_draw_mermaid_diagram 60118ms
+   × test_draw_mermaid_diagram_when_dark 60080ms
+   × test_draw_mermaid_diagram_when_theme_configured 60069ms
+   × test_draw_mermaid_diagram_when_invalid 60064ms
+   × test_draw_mermaid_diagram_when_gantt 60094ms
+   × test_draw_mermaid_diagram_when_end_in_name 60092ms
+   × test_attach_mermaid_when_small 60089ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/html-scripts.browser.test.ts [ tests/unit/src/html-scripts.browser.test.ts ]
+Error: Failed to import test file /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/html-scripts.browser.test.ts
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5843:5
+ ❯ collectTests node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5819:3
+ ❯ startTests node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:6503:17
+
+Caused by: TypeError: Failed to fetch dynamically imported module: http://localhost:63319/home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/html-scripts.browser.test.ts?import&browserv=1798477927282
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/inline-icons.browser.test.ts [ tests/unit/src/inline-icons.browser.test.ts ]
+Error: Failed to import test file /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/inline-icons.browser.test.ts
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5843:5
+ ❯ collectTests node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5819:3
+ ❯ startTests node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:6503:17
+
+Caused by: TypeError: Failed to fetch dynamically imported module: http://localhost:63319/home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/inline-icons.browser.test.ts?import&browserv=1798477936363
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mount-parts.browser.test.ts [ tests/unit/src/mount-parts.browser.test.ts ]
+Error: Failed to import test file /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/mount-parts.browser.test.ts
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5843:5
+ ❯ collectTests node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5819:3
+ ❯ startTests node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:6503:17
+
+Caused by: TypeError: Failed to fetch dynamically imported module: http://localhost:63319/home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/mount-parts.browser.test.ts?import&browserv=1798477907067
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/97]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 94 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/files-yaml.test.ts > test_files_yaml_description_without_file_path
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "tests/files.yaml: unit/wait-setup.test.ts（tests/wait-setup.ts）",
++ ]
+
+ ❯ tests/unit/files-yaml.test.ts:268:23
+    266|   );
+    267|   // 検証
+    268|   expect(rows.flat()).toEqual([]);
+       |                       ^
+    269| });
+    270|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/97]⎯
+
+ FAIL  |unit| tests/unit/wait-setup.test.ts > test_with_wait_default
+Error: Cannot find module '/tests/wait-setup.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/wait-setup.test.ts
+ ❯ tests/unit/wait-setup.test.ts:9:3
+      7| test("test_with_wait_default", async () => {
+      8|   // 準備
+      9|   await loadWaitSetup();
+       |   ^
+     10|   const startedAt = Date.now();
+     11|   const waitUntilElapsed = (ms: number) => () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/97]⎯
+
+ FAIL  |unit| tests/unit/scripts/build.test.ts > test_resolve_version_when_format_invalid
+Error: バージョンの書式が違う: 1.2（v{MAJOR}.{MINOR}.{PATCH}）
+ ❯ resolveVersion scripts/build.ts:99:11
+     97|         ).trim();
+     98|   if (!VERSION_PATTERN.test(version)) {
+     99|     throw new VersionFormatError(
+       |           ^
+    100|       `バージョンの書式が違う: ${version}（v{MAJOR}.{MINOR}.{PATCH}）`,
+    101|     );
+ ❯ tests/unit/scripts/build.test.ts:379:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/97]⎯
+
+ FAIL  |unit| tests/unit/scripts/build.test.ts > test_resolve_version_when_git_timed_out
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/scripts/build.test.ts
+ ❯ tests/unit/scripts/build.test.ts:387:28
+    385|   // 準備
+    386|   const { resolveVersion } = await loadBuild();
+    387|   const { TimeoutError } = await loadTimeout();
+       |                            ^
+    388|   const root = await createRoot("v0.0.0\n");
+    389|   await useStubbornGit();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/97]⎯
+
+ FAIL  |unit| tests/unit/scripts/build.test.ts > test_emit_declarations
+Error: tsc が失敗した:
+
+ ❯ emitDeclarations scripts/build.ts:145:11
+    143|     const stdout: unknown = isRecord(error) ? error["stdout"] : undefi…
+    144|     const stderr: unknown = isRecord(error) ? error["stderr"] : undefi…
+    145|     throw new Error(
+       |           ^
+    146|       `tsc が失敗した:\n${typeof stdout === "string" ? stdout : ""}${typeof…
+    147|     );
+ ❯ tests/unit/scripts/build.test.ts:1113:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/97]⎯
+
+ FAIL  |unit| tests/unit/scripts/build.test.ts > test_emit_declarations_when_type_error
+AssertionError: expected [Function] to throw error including 'TS2322' but got 'tsc が失敗した:\n'
+
+- Expected
++ Received
+
+- TS2322
++ tsc が失敗した:
++
+
+ ❯ tests/unit/scripts/build.test.ts:1170:43
+    1168|   );
+    1169|   // 実行・検証
+    1170|   await expect(emitDeclarations({ root })).rejects.toThrow("TS2322");
+       |                                           ^
+    1171| });
+    1172|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/97]⎯
+
+ FAIL  |unit| tests/unit/scripts/build.test.ts > test_emit_declarations_when_timed_out
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/scripts/build.test.ts
+ ❯ tests/unit/scripts/build.test.ts:1177:28
+    1175|   // 準備
+    1176|   const { emitDeclarations } = await loadBuild();
+    1177|   const { TimeoutError } = await loadTimeout();
+       |                            ^
+    1178|   const root = await createRoot("v0.0.0\n");
+    1179|   const command = await placeStubbornCommand({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/97]⎯
+
+ FAIL  |unit| tests/unit/scripts/migrations.test.ts > test_version_tags
+AssertionError: expected [] to deeply equal [ 'v0.10.0', 'v0.9.0' ]
+
+- Expected
++ Received
+
+- [
+-   "v0.10.0",
+-   "v0.9.0",
+- ]
++ []
+
+ ❯ tests/unit/scripts/migrations.test.ts:142:28
+    140|   const tags = await versionTags({ root });
+    141|   // 検証
+    142|   expect([...tags].sort()).toEqual(["v0.10.0", "v0.9.0"]);
+       |                            ^
+    143| });
+    144|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/97]⎯
+
+ FAIL  |unit| tests/unit/scripts/migrations.test.ts > test_version_tags_when_timed_out
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/scripts/migrations.test.ts
+ ❯ tests/unit/scripts/migrations.test.ts:160:28
+    158|   // 準備
+    159|   const { versionTags } = await loadModule();
+    160|   const { TimeoutError } = await import("../../../src/shared/timeout.l…
+       |                            ^
+    161|   const root = await createTempDir();
+    162|   await useStubbornGit();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/97]⎯
+
+ FAIL  |unit| tests/unit/scripts/npm-package.test.ts > test_wait_for_published_version_when_stalled
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/scripts/npm-package.test.ts
+ ❯ createStalledRegistry tests/unit/scripts/npm-package.test.ts:506:28
+    504| /** 照会が受けた上限を記録し、1 回目は時間切れになり、2 回目は公開済みのバージョンを返却する registry と時計の代役を作る …
+    505| const createStalledRegistry = async () => {
+    506|   const { TimeoutError } = await import("../../../src/shared/timeout.l…
+       |                            ^
+    507|   let clock = 0;
+    508|   const timeouts: Array<number | undefined> = [];
+ ❯ tests/unit/scripts/npm-package.test.ts:541:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/97]⎯
+
+ FAIL  |unit| tests/unit/scripts/npm-package.test.ts > test_wait_for_published_version_when_no_time_left
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/scripts/npm-package.test.ts
+ ❯ createStalledRegistry tests/unit/scripts/npm-package.test.ts:506:28
+    504| /** 照会が受けた上限を記録し、1 回目は時間切れになり、2 回目は公開済みのバージョンを返却する registry と時計の代役を作る …
+    505| const createStalledRegistry = async () => {
+    506|   const { TimeoutError } = await import("../../../src/shared/timeout.l…
+       |                            ^
+    507|   let clock = 0;
+    508|   const timeouts: Array<number | undefined> = [];
+ ❯ tests/unit/scripts/npm-package.test.ts:556:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/97]⎯
+
+ FAIL  |unit| tests/unit/scripts/skill-md.test.ts > test_skill_md_matches_repository
+AssertionError: expected '---\nname: global-setup\ndescription:…' to be '---\nname: global-setup\ndescription:…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -10,19 +10,22 @@
+
+  1. 端末の設定のパス・バージョン・起動の方法（`launcher.resolved`）・unit の名前か tmux のセッション名・待ち受けているかを利用者に示す。
+     `setup.js` の結果は標準出力の JSON の 1 行、誤りは標準エラーの文で返る。
+     コマンド: `node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js status`
+  2. 端末の設定があり、`settings.version` が `settings.target_version` より前のバージョンのとき: `--plan` で適用する手順を示し、利用者が認めたら `--plan` を削除して実行する。
++    どちらの実行も、Bash の `timeout` に 600000（10 分。環境変数 `BASH_MAX_TIMEOUT_MS` があればその値）を指定する。
++    コマンドがバックグラウンドへ移った場合は、完了の通知を待って結果を示す（再実行しない）。
+     コマンド: `npx -y github:shuhei1101/mdmark#{target_version} upgrade --settings --plan`
+  3. キーを 1 つずつ、今の値と既定と説明を示して、そのままにするか変えるかを利用者に聞く。
+     コマンド: `node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js keys --target settings`
+  4. 変えるキーと値を示し、書き込んでよいかを利用者に聞く。
+     認めたら実行する（変えるキーが無く、端末の設定が無いときも、認めたら `--set` 無しで実行して雛形から作る）。
+     断ったら書き込まずに次へ進む。端末の設定が無いまま断ったときは、次の工程で `--launcher tmux` を付ける（unit のファイルを作らない）。
+     コマンド: `node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js write-settings --set {キー}={値} ...`
+  5. 常駐サーバーを起動する。
+     コマンド: `node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js start-server`
++    - 待ちの上限: Bash の `timeout` に 600000（10 分。環境変数 `BASH_MAX_TIMEOUT_MS` があればその値）を指定する
+     - 終了コード 2: 使用する起動の方法（systemd --user・tmux）が使えない。標準エラーのコマンドを、端末を開いたまま動かすよう利用者に示す
+     - 終了コード 1・3: 標準エラーの理由と修正方法を利用者に示す
+  6. 標準出力が空で終了コード 0 なら、フックが動き常駐サーバーが待ち受けていると示す。1 行が出たら、その文を利用者に示す。
+     コマンド: `node ${CLAUDE_PLUGIN_ROOT}/scripts/session-start.js`
+  7. 常駐サーバーが待ち受けているとき: `/mcp` で `plugin:mdmark:mdmark` をもう一度接続するよう利用者に示す。
+
+ ❯ tests/unit/scripts/skill-md.test.ts:160:22
+    158|     const markdown = renderSkillMd(flow);
+    159|     // 検証
+    160|     expect(markdown).toBe(await readFile(join(REPOSITORY_ROOT, path), …
+       |                      ^
+    161|   }
+    162| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/97]⎯
+
+ FAIL  |unit| tests/unit/scripts/spawn.test.ts > test_run_inherited
+Error: Cannot find module '/scripts/spawn.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/scripts/spawn.test.ts
+ ❯ tests/unit/scripts/spawn.test.ts:15:28
+     13| test("test_run_inherited", async () => {
+     14|   // 準備
+     15|   const { runInherited } = await loadSpawn();
+       |                            ^
+     16|   // 実行
+     17|   const code = await runInherited({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/97]⎯
+
+ FAIL  |unit| tests/unit/scripts/spawn.test.ts > test_run_inherited_when_timed_out
+Error: Cannot find module '/scripts/spawn.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/scripts/spawn.test.ts
+ ❯ tests/unit/scripts/spawn.test.ts:28:28
+     26| test("test_run_inherited_when_timed_out", async () => {
+     27|   // 準備
+     28|   const { runInherited } = await loadSpawn();
+       |                            ^
+     29|   const command = await placeStubbornCommand();
+     30|   const consoleError = vi.spyOn(console, "error").mockImplementation((…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/97]⎯
+
+ FAIL  |unit| tests/unit/src/config-files.test.ts > test_validate_settings_keys_when_serve_timeouts_invalid
+AssertionError: expected [ [], [] ] to deeply equal [ [ [ …(2) ] ], …(1) ]
+
+- Expected
++ Received
+
+  [
+-   [
+-     [
+-       "serve.timeouts.startSec",
+-       "schema",
+-     ],
+-   ],
+-   [
+-     [
+-       "serve.timeouts",
+-       "schema",
+-     ],
+-   ],
++   [],
++   [],
+  ]
+
+ ❯ tests/unit/src/config-files.test.ts:403:5
+    401|   expect(
+    402|     results.map((issues) => issues.map(({ where, kind }) => [where, ki…
+    403|   ).toEqual([
+       |     ^
+    404|     [["serve.timeouts.startSec", "schema"]],
+    405|     [["serve.timeouts", "schema"]],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/97]⎯
+
+ FAIL  |unit| tests/unit/src/config-files.test.ts > test_validate_settings_keys_when_both_invalid
+AssertionError: expected [ 'config' ] to deeply equal [ 'config', 'serve.timeouts.startSec' ]
+
+- Expected
++ Received
+
+  [
+    "config",
+-   "serve.timeouts.startSec",
+  ]
+
+ ❯ tests/unit/src/config-files.test.ts:434:44
+    432|   });
+    433|   // 検証
+    434|   expect(issues.map(({ where }) => where)).toEqual([
+       |                                            ^
+    435|     "config",
+    436|     "serve.timeouts.startSec",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/97]⎯
+
+ FAIL  |unit| tests/unit/src/config-files.test.ts > test_validate_config_when_timeouts_invalid
+AssertionError: expected [ [], [], [] ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+-   [
+-     [
+-       "timeouts.moduleSec",
+-       "schema",
+-     ],
+-   ],
+-   [
+-     [
+-       "timeouts.commandSec",
+-       "schema",
+-     ],
+-   ],
+-   [
+-     [
+-       "timeouts",
+-       "schema",
+-     ],
+-   ],
++   [],
++   [],
++   [],
+  ]
+
+ ❯ tests/unit/src/config-files.test.ts:504:5
+    502|   expect(
+    503|     results.map(({ issues }) => issues.map(({ where, kind }) => [where…
+    504|   ).toEqual([
+       |     ^
+    505|     [["timeouts.moduleSec", "schema"]],
+    506|     [["timeouts.commandSec", "schema"]],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/97]⎯
+
+ FAIL  |unit| tests/unit/src/config.test.ts > test_resolve_config_when_timeouts
+TypeError: Cannot read properties of undefined (reading 'moduleSec')
+ ❯ tests/unit/src/config.test.ts:546:66
+    544|   const seconds = configs.map(
+    545|     (config) =>
+    546|       resolveConfig({ config: unchecked<MdmarkConfig>(config) }).timeo…
+       |                                                                  ^
+    547|         .moduleSec,
+    548|   );
+ ❯ tests/unit/src/config.test.ts:544:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/97]⎯
+
+ FAIL  |unit| tests/unit/src/module-limit.test.ts > test_set_default_timeouts_when_out_of_range
+Error: Cannot find module '/src/module-limit.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/module-limit.test.ts
+ ❯ tests/unit/src/module-limit.test.ts:18:51
+     16| test("test_set_default_timeouts_when_out_of_range", async () => {
+     17|   // 準備
+     18|   const { setDefaultTimeouts, pageModuleLimit } = await loadModuleLimi…
+       |                                                   ^
+     19|   setDefaultTimeouts({ moduleSec: 1 });
+     20|   for (const value of [0, 3601, 1.5, "1"]) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/97]⎯
+
+ FAIL  |unit| tests/unit/src/module-limit.test.ts > test_mount_module_limit
+Error: Cannot find module '/src/module-limit.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/module-limit.test.ts
+ ❯ tests/unit/src/module-limit.test.ts:34:52
+     32| test("test_mount_module_limit", async () => {
+     33|   // 準備
+     34|   const { mountModuleLimit, setDefaultTimeouts } = await loadModuleLim…
+       |                                                    ^
+     35|   const { resolveConfig } = await loadConfig();
+     36|   const configs = [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/97]⎯
+
+ FAIL  |unit| tests/unit/src/module-limit.test.ts > test_page_module_limit
+Error: Cannot find module '/src/module-limit.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/module-limit.test.ts
+ ❯ tests/unit/src/module-limit.test.ts:55:51
+     53| test("test_page_module_limit", async () => {
+     54|   // 準備
+     55|   const { pageModuleLimit, setDefaultTimeouts } = await loadModuleLimi…
+       |                                                   ^
+     56|   // 実行
+     57|   const before = pageModuleLimit();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/97]⎯
+
+ FAIL  |unit| tests/unit/src/part-modules.test.ts > test_load_part_module_when_stalled
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/part-modules.test.ts
+ ❯ tests/unit/src/part-modules.test.ts:260:28
+    258| test("test_load_part_module_when_stalled", async () => {
+    259|   // 準備
+    260|   const { TimeoutError } = await import("../../../src/shared/timeout.l…
+       |                            ^
+    261|   for (const source of ["url", "loader"] as const) {
+    262|     const { loadPartModule, setPartModuleLoader } = await freshPartMod…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/97]⎯
+
+ FAIL  |unit| tests/unit/src/part-modules.test.ts > test_report_part_failure_once
+TypeError: reportPartFailureOnce is not a function
+ ❯ tests/unit/src/part-modules.test.ts:308:3
+    306|   const error = new Error("読み込めない", { cause: url });
+    307|   // 実行
+    308|   reportPartFailureOnce({ name: "view", error });
+       |   ^
+    309|   reportPartFailureOnce({ name: "view", error });
+    310|   reportPartFailureOnce({ name: "comments", error });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/loading.test.ts > test_remaining_delay_ms
+Error: Cannot find module '/vscode/src/loading.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/vscode/src/loading.test.ts
+ ❯ tests/unit/vscode/src/loading.test.ts:17:32
+     15| test("test_remaining_delay_ms", async () => {
+     16|   // 準備
+     17|   const { remainingDelayMs } = await loadLoading();
+       |                                ^
+     18|   // 実行
+     19|   const delays = [1000, 1400, 2000, 5000, 900].map((now) =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/loading.test.ts > test_start_slow_progress_when_fast
+Error: Cannot find module '/vscode/src/loading.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/vscode/src/loading.test.ts
+ ❯ tests/unit/vscode/src/loading.test.ts:29:33
+     27| test("test_start_slow_progress_when_fast", async () => {
+     28|   // 準備
+     29|   const { startSlowProgress } = await loadLoading();
+       |                                 ^
+     30|   const show = vi.fn((done: Promise<void>) => done);
+     31|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/loading.test.ts > test_start_slow_progress_when_slow
+Error: Cannot find module '/vscode/src/loading.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/vscode/src/loading.test.ts
+ ❯ tests/unit/vscode/src/loading.test.ts:43:33
+     41| test("test_start_slow_progress_when_slow", async () => {
+     42|   // 準備
+     43|   const { startSlowProgress } = await loadLoading();
+       |                                 ^
+     44|   const events: string[] = [];
+     45|   const show = vi.fn(async (done: Promise<void>) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/settings.test.ts > test_read_settings_when_timeouts
+TypeError: Cannot read properties of undefined (reading 'responseSec')
+ ❯ tests/unit/vscode/src/settings.test.ts:75:66
+     73|     values.map(
+     74|       (value) =>
+     75|         readSettings(createGet({ [`timeouts.${name}`]: value })).timeo…
+       |                                                                  ^
+     76|     );
+     77|   // 実行・検証
+ ❯ readAll tests/unit/vscode/src/settings.test.ts:73:12
+ ❯ tests/unit/vscode/src/settings.test.ts:78:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_fetch_dist_tags
+AssertionError: expected undefined to deeply equal { latest: '0.10.0', …(1) }
+
+- Expected:
+{
+  "develop": "0.11.0-develop.gabc1234",
+  "latest": "0.10.0",
+}
+
++ Received:
+undefined
+
+ ❯ tests/unit/vscode/src/version.test.ts:54:20
+     52|   });
+     53|   // 検証
+     54|   expect(distTags).toEqual({
+       |                    ^
+     55|     latest: "0.10.0",
+     56|     develop: "0.11.0-develop.gabc1234",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_fetch_dist_tags_when_not_ok
+AssertionError: expected '["registry の dist-tags を取れない","https:…' to contain '404'
+
+Expected: "404"
+Received: "["registry の dist-tags を取れない","https://registry.example.com/@shuhei_nishikawa/mdmark","TypeError","The \"delay\" argument must be of type number. Received undefined"]"
+
+ ❯ tests/unit/vscode/src/version.test.ts:83:18
+     81|   const logged = JSON.stringify(log.warn.mock.calls[0]);
+     82|   expect(logged).toContain(REGISTRY);
+     83|   expect(logged).toContain("404");
+       |                  ^
+     84| });
+     85|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_fetch_dist_tags_when_timeout
+AssertionError: expected 'registry の dist-tags を取れない https://re…' to contain '1 秒'
+
+Expected: "1 秒"
+Received: "registry の dist-tags を取れない https://registry.example.com/@shuhei_nishikawa/mdmark TypeError The "delay" argument must be of type number. Received undefined"
+
+ ❯ tests/unit/vscode/src/version.test.ts:112:20
+    110|   const logged = log.warn.mock.calls.flat().join(" ");
+    111|   for (const expected of [REGISTRY, "1 秒", SHORT_LIMIT.key]) {
+    112|     expect(logged).toContain(expected);
+       |                    ^
+    113|   }
+    114| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_fetch_dist_tags_when_invalid_value
+AssertionError: expected undefined to deeply equal { latest: '0.10.0' }
+
+- Expected:
+{
+  "latest": "0.10.0",
+}
+
++ Received:
+undefined
+
+ ❯ tests/unit/vscode/src/version.test.ts:134:20
+    132|   });
+    133|   // 検証
+    134|   expect(distTags).toEqual({ latest: "0.10.0" });
+       |                    ^
+    135|   expect(JSON.stringify(log.warn.mock.calls)).toContain("develop");
+    136| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/version.test.ts > test_registry_limit
+TypeError: registryLimit is not a function
+ ❯ tests/unit/vscode/src/version.test.ts:256:5
+    254|   // 実行
+    255|   const limits = cases.map((options) =>
+    256|     registryLimit({ ...options, timeouts }),
+       |     ^
+    257|   );
+    258|   // 検証
+ ❯ tests/unit/vscode/src/version.test.ts:255:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/97]⎯
+
+ FAIL  |unit| tests/unit/src/cli/embed.test.ts > test_bundle_module
+TypeError: createFetchText is not a function
+ ❯ tests/unit/src/cli/embed.test.ts:56:24
+     54|     entry: "lib.ts",
+     55|     baseDir: dir,
+     56|     deps: { fetchText: createFetchText(LONG_LIMIT), build },
+       |                        ^
+     57|   });
+     58|   // 検証
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/97]⎯
+
+ FAIL  |unit| tests/unit/src/cli/embed.test.ts > test_bundle_module_when_unreachable
+TypeError: createFetchText is not a function
+ ❯ tests/unit/src/cli/embed.test.ts:113:24
+    111|     entry: "missing.js",
+    112|     baseDir: dir,
+    113|     deps: { fetchText: createFetchText(LONG_LIMIT), build },
+       |                        ^
+    114|   });
+    115|   // 検証
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/97]⎯
+
+ FAIL  |unit| tests/unit/src/cli/embed.test.ts > test_create_fetch_text_when_stalled
+TypeError: createFetchText is not a function
+ ❯ tests/unit/src/cli/embed.test.ts:295:18
+    293|     baseDir: await createTempDir(),
+    294|     deps: {
+    295|       fetchText: createFetchText({ sec: 1, key: "設定 timeouts.moduleSec…
+       |                  ^
+    296|       build,
+    297|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/97]⎯
+
+ FAIL  |unit| tests/unit/src/cli/exec-file.test.ts > test_exec_file_within
+Error: Cannot find module '/src/cli/exec-file.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/cli/exec-file.test.ts
+ ❯ tests/unit/src/cli/exec-file.test.ts:16:30
+     14| test("test_exec_file_within", async () => {
+     15|   // 準備
+     16|   const { execFileWithin } = await loadExecFile();
+       |                              ^
+     17|   // 実行
+     18|   const { stdout } = await execFileWithin({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/97]⎯
+
+ FAIL  |unit| tests/unit/src/cli/exec-file.test.ts > test_exec_file_within_when_timed_out
+Error: Cannot find module '/src/cli/exec-file.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/cli/exec-file.test.ts
+ ❯ tests/unit/src/cli/exec-file.test.ts:31:30
+     29| test("test_exec_file_within_when_timed_out", async () => {
+     30|   // 準備
+     31|   const { execFileWithin } = await loadExecFile();
+       |                              ^
+     32|   const { TimeoutError } = await loadTimeout();
+     33|   const command = await placeStubbornCommand();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/97]⎯
+
+ FAIL  |unit| tests/unit/src/cli/exec-file.test.ts > test_exec_file_within_when_failed
+Error: Cannot find module '/src/cli/exec-file.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/cli/exec-file.test.ts
+ ❯ tests/unit/src/cli/exec-file.test.ts:51:30
+     49| test("test_exec_file_within_when_failed", async () => {
+     50|   // 準備
+     51|   const { execFileWithin } = await loadExecFile();
+       |                              ^
+     52|   const { TimeoutError } = await loadTimeout();
+     53|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/97]⎯
+
+ FAIL  |unit| tests/unit/src/cli/git.test.ts > test_changed_paths_since_when_timed_out
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/src/cli/git.test.ts:125:1
+    123|
+    124| // 終わらない git を強制終了し、上限と設定のキーを返却する（異常系）
+    125| test("test_changed_paths_since_when_timed_out", async () => {
+       | ^
+    126|   // 準備
+    127|   const { changedPathsSince } = await loadGit();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/97]⎯
+
+ FAIL  |unit| tests/unit/src/cli/migrations.test.ts > test_apply_step_when_script_timed_out
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/src/cli/migrations.test.ts:677:1
+    675|
+    676| // 終わらないスクリプトを強制終了し、上限と設定のキーを返却する（異常系）
+    677| test("test_apply_step_when_script_timed_out", async () => {
+       | ^
+    678|   // 準備
+    679|   const { applyStep } = await loadModule();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/97]⎯
+
+ FAIL  |unit| tests/unit/src/shared/timeout.logic.test.ts > test_is_timeout_sec
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/shared/timeout.logic.test.ts
+ ❯ tests/unit/src/shared/timeout.logic.test.ts:16:28
+     14| test("test_is_timeout_sec", async () => {
+     15|   // 準備
+     16|   const { isTimeoutSec } = await loadTimeout();
+       |                            ^
+     17|   const values = [1, 3600, 0, 3601, 1.5, "60", null, undefined, Number…
+     18|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/97]⎯
+
+ FAIL  |unit| tests/unit/src/shared/timeout.logic.test.ts > test_config_limit
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/shared/timeout.logic.test.ts
+ ❯ tests/unit/src/shared/timeout.logic.test.ts:27:27
+     25| test("test_config_limit", async () => {
+     26|   // 準備
+     27|   const { configLimit } = await loadTimeout();
+       |                           ^
+     28|   const configs = [
+     29|     { timeouts: { moduleSec: 5 } },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/97]⎯
+
+ FAIL  |unit| tests/unit/src/shared/timeout.logic.test.ts > test_timeout_message
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/shared/timeout.logic.test.ts
+ ❯ tests/unit/src/shared/timeout.logic.test.ts:50:30
+     48| test("test_timeout_message", async () => {
+     49|   // 準備
+     50|   const { timeoutMessage } = await loadTimeout();
+       |                              ^
+     51|   const limit = { sec: 60, key: "設定 mdmark.timeouts.responseSec" };
+     52|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/97]⎯
+
+ FAIL  |unit| tests/unit/src/shared/timeout.logic.test.ts > test_with_timeout
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/shared/timeout.logic.test.ts
+ ❯ tests/unit/src/shared/timeout.logic.test.ts:67:27
+     65| test("test_with_timeout", async () => {
+     66|   // 準備
+     67|   const { withTimeout } = await loadTimeout();
+       |                           ^
+     68|   vi.useFakeTimers();
+     69|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/97]⎯
+
+ FAIL  |unit| tests/unit/src/shared/timeout.logic.test.ts > test_with_timeout_when_exceeded
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/shared/timeout.logic.test.ts
+ ❯ tests/unit/src/shared/timeout.logic.test.ts:82:41
+     80| test("test_with_timeout_when_exceeded", async () => {
+     81|   // 準備
+     82|   const { withTimeout, TimeoutError } = await loadTimeout();
+       |                                         ^
+     83|   vi.useFakeTimers();
+     84|   const unhandled = vi.fn();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/97]⎯
+
+ FAIL  |unit| tests/unit/src/shared/timeout.logic.test.ts > test_with_timeout_when_sync_throw
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/shared/timeout.logic.test.ts
+ ❯ tests/unit/src/shared/timeout.logic.test.ts:119:27
+    117| test("test_with_timeout_when_sync_throw", async () => {
+    118|   // 準備
+    119|   const { withTimeout } = await loadTimeout();
+       |                           ^
+    120|   const original = new Error("同期の失敗");
+    121|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/97]⎯
+
+ FAIL  |unit| tests/unit/src/shared/timeout.logic.test.ts > test_with_abort_when_stalled
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/shared/timeout.logic.test.ts
+ ❯ tests/unit/src/shared/timeout.logic.test.ts:135:39
+    133| test("test_with_abort_when_stalled", async () => {
+    134|   // 準備
+    135|   const { withAbort, TimeoutError } = await loadTimeout();
+       |                                       ^
+    136|   const servers = [
+    137|     await startStalledServer(),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/97]⎯
+
+ FAIL  |unit| tests/unit/src/shared/timeout.logic.test.ts > test_with_abort_when_rejected
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/shared/timeout.logic.test.ts
+ ❯ tests/unit/src/shared/timeout.logic.test.ts:155:25
+    153| test("test_with_abort_when_rejected", async () => {
+    154|   // 準備
+    155|   const { withAbort } = await loadTimeout();
+       |                         ^
+    156|   const original = new Error("404");
+    157|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/export/dist.test.ts > test_load_dist_renderer_when_stalled
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/vscode/src/export/dist.test.ts:166:1
+    164|
+    165| // 上限まで応答が無い場合は、上限と設定のキーを理由にする（異常系）
+    166| test("test_load_dist_renderer_when_stalled", async () => {
+       | ^
+    167|   // 準備
+    168|   const { loadDistRenderer } = await loadDist();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/export/html.test.ts > test_build_export_html_when_print
+AssertionError: expected '<!DOCTYPE html>\n<html lang="ja">\n<h…' to contain '90 秒'
+
+- Expected
++ Received
+
+- 90 秒
++ <!DOCTYPE html>
++ <html lang="ja">
++ <head>
++ <meta charset="UTF-8">
++ <meta name="viewport" content="width=device-width, initial-scale=1.0">
++ <title>guide.md</title>
++ <base href="file:///ws/docs/">
++ <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/x/mdmark@v0.10.0/dist/index.css">
++ </head>
++ <body>
++ <main></main>
++ <script type="application/json" id="mdmark-data">{"rendered":{"html":"\u003ch1>タイトル\u003c/h1>","features":{},"page":{},"paramDefinitions":[],"extensionDefinitions":[]},"pureMarkdown":"# タイトル","config":{},"extensions":[]}</script>
++ <script type="module">
++ import { mount } from "https://cdn.jsdelivr.net/gh/x/mdmark@v0.10.0/dist/index.js";
++ const main = document.querySelector("main");
++ const data = JSON.parse(document.getElementById("mdmark-data").textContent);
++ mount({ el: main, rendered: data.rendered, pureMarkdown: data.pureMarkdown, config: data.config });
++ const PRINT_WAIT_MS = 10000;
++ let printed = false;
++ let fontsReady = false;
++ const placeholders = () => main.querySelector('.mdmark-embed[role="status"]') !== null;
++ const print = () => {
++   if (printed) {
++     return;
++   }
++   printed = true;
++   observer.disconnect();
++   window.print();
++ };
++ const check = () => {
++   if (fontsReady && !placeholders()) {
++     print();
++   }
++ };
++ const observer = new MutationObserver(check);
++ observer.observe(main, { childList: true, subtree: true, attributes: true });
++ document.fonts.ready.then(() => {
++   fontsReady = true;
++   check();
++ });
++ setTimeout(print, PRINT_WAIT_MS);
++
++ </script>
++ </body>
++ </html>
++
+
+ ❯ tests/unit/vscode/src/export/html.test.ts:117:16
+    115|   expect(html).toContain("window.print()");
+    116|   expect(html).toContain("document.fonts.ready");
+    117|   expect(html).toContain("90 秒");
+       |                ^
+    118|   expect(html).toContain("mdmark.timeouts.printSec");
+    119| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/export/html.test.ts > test_print_wait_sec
+TypeError: printWaitSec is not a function
+ ❯ tests/unit/vscode/src/export/html.test.ts:260:5
+    258|   // 実行
+    259|   const seconds = [
+    260|     printWaitSec({ printSec: 20, config: { timeouts: { moduleSec: 5 } …
+       |     ^
+    261|     printWaitSec({ printSec: null, config: {} }),
+    262|     printWaitSec({ printSec: null, config: { timeouts: { moduleSec: 5 …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/preview/html.test.ts > test_build_preview_html_when_pending
+AssertionError: expected '<div id="mdmark-preview" data-status=…' to contain 'data-status="versionPending"'
+
+Expected: "data-status="versionPending""
+Received: "<div id="mdmark-preview" data-status="versionUndecidable" data-config-path="mdmark.config.yaml">"
+
+ ❯ tests/unit/vscode/src/preview/html.test.ts:228:16
+    226|   expect(links).toEqual([expect.stringContaining(BASE_OPTIONS.styleUri…
+    227|   const root = findTag({ html, pattern: /<div id="mdmark-preview"[^>]*…
+    228|   expect(root).toContain('data-status="versionPending"');
+       |                ^
+    229|   expect(root).toContain('data-started-at="1000"');
+    230|   expect(root).toContain('data-timeout-sec="60"');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/97]⎯
+
+ FAIL  |unit| tests/unit/src/plugin/setup/main.test.ts > test_create_run_external_when_timed_out
+TypeError: createRunExternal is not a function
+ ❯ tests/unit/src/plugin/setup/main.test.ts:68:15
+     66|   const { createRunExternal } = await loadMain();
+     67|   const command = await placeStubbornCommand();
+     68|   const run = createRunExternal({ commandSec: 60 });
+       |               ^
+     69|   // 実行
+     70|   const { code } = await run({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[56/97]⎯
+
+ FAIL  |unit| tests/unit/src/plugin/setup/paths.test.ts > test_read_serve_timeouts
+TypeError: readServeTimeouts is not a function
+ ❯ tests/unit/src/plugin/setup/paths.test.ts:99:19
+     97|   };
+     98|   // 実行
+     99|   const missing = readServeTimeouts(undefined);
+       |                   ^
+    100|   const partial = readServeTimeouts({
+    101|     serve: { timeouts: { startSec: 2, connectSec: 0, commandSec: "5" }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[57/97]⎯
+
+ FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_wait_for_listening_when_remaining_short
+TypeError: actual value must be number or bigint, received "undefined"
+ ❯ tests/unit/src/plugin/setup/server.test.ts:533:23
+    531|   expect(received.length).toBeGreaterThan(0);
+    532|   for (const timeoutMs of received) {
+    533|     expect(timeoutMs).toBeGreaterThanOrEqual(1);
+       |                       ^
+    534|     expect(timeoutMs).toBeLessThanOrEqual(1000);
+    535|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[58/97]⎯
+
+ FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_wait_for_listening_when_exit_check_killed
+AssertionError: expected 'exited' to be 'timed_out' // Object.is equality
+
+Expected: "timed_out"
+Received: "exited"
+
+ ❯ tests/unit/src/plugin/setup/server.test.ts:562:25
+    560|   await vi.advanceTimersByTimeAsync(1000);
+    561|   // 検証
+    562|   expect(await waiting).toBe("timed_out");
+       |                         ^
+    563| });
+    564|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[59/97]⎯
+
+ FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_list_tool_names_when_stalled
+Error: Cannot find module '/src/shared/timeout.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values/tests/unit/src/plugin/setup/server.test.ts
+ ❯ tests/unit/src/plugin/setup/server.test.ts:605:28
+    603|   // 準備
+    604|   const { listToolNames } = await loadServer();
+    605|   const { TimeoutError } = await import(
+       |                            ^
+    606|     "../../../../../src/shared/timeout.logic.ts"
+    607|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[60/97]⎯
+
+ FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_resolve_start_limit
+TypeError: resolveStartLimit is not a function
+ ❯ tests/unit/src/plugin/setup/server.test.ts:641:5
+    639|   // 実行
+    640|   const limits = envs.map((env) =>
+    641|     resolveStartLimit({ env, timeouts: SERVE_TIMEOUTS }),
+       |     ^
+    642|   );
+    643|   // 検証
+ ❯ tests/unit/src/plugin/setup/server.test.ts:640:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[61/97]⎯
+
+ FAIL  |unit| tests/unit/src/plugin/setup/server.test.ts > test_wait_for_port_released_when_timed_out
+TypeError: waitForPortReleased is not a function
+ ❯ tests/unit/src/plugin/setup/server.test.ts:659:23
+    657|   const { port } = await listenSilently();
+    658|   // 実行
+    659|   const error = await waitForPortReleased({
+       |                       ^
+    660|     port,
+    661|     timeouts: SERVE_TIMEOUTS,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[62/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts > test_classify_load_failure
+AssertionError: expected 'versionMissing' to deeply equal { reason: 'versionMissing', …(1) }
+
+- Expected:
+{
+  "reason": "versionMissing",
+  "timedOut": false,
+}
+
++ Received:
+"versionMissing"
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts:26:19
+     24|   });
+     25|   // 検証
+     26|   expect(failure).toEqual({ reason: "versionMissing", timedOut: false …
+       |                   ^
+     27|   expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "HEAD" …
+     28| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[63/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts > test_classify_load_failure_when_network_error
+AssertionError: expected [ 'offline', 'offline' ] to deeply equal [ { reason: 'offline', …(1) }, …(1) ]
+
+- Expected
++ Received
+
+  [
+-   {
+-     "reason": "offline",
+-     "timedOut": false,
+-   },
+-   {
+-     "reason": "offline",
+-     "timedOut": false,
+-   },
++   "offline",
++   "offline",
+  ]
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts:55:20
+     53|   ];
+     54|   // 検証
+     55|   expect(failures).toEqual([
+       |                    ^
+     56|     { reason: "offline", timedOut: false },
+     57|     { reason: "offline", timedOut: false },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[64/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts > test_classify_load_failure_when_stalled
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts:62:1
+     60|
+     61| // 応答が無ければ上限で打ち切る（異常系）
+     62| test("test_classify_load_failure_when_stalled", async () => {
+       | ^
+     63|   // 準備
+     64|   const { classifyLoadFailure } = await loadLoadMdmark();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[65/97]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts > test_register_extensions_when_stalled
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts:136:1
+    134|
+    135| // 上限を超えた拡張を飛ばして続け、遅れて届いても登録しない（異常系）
+    136| test("test_register_extensions_when_stalled", async () => {
+       | ^
+    137|   // 準備
+    138|   const { registerExtensions } = await loadLoadMdmark();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[66/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/highlight.browser.test.ts > test_highlight_code_blocks_when_stalled
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/highlight.browser.test.ts/test_highlight_code_blocks_when_stalled.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/highlight.browser.test.ts:122:1
+    120|
+    121| // 上限まで読み込みが完了しない言語のみ色分けせずに残す（異常系）
+    122| test("test_highlight_code_blocks_when_stalled", async () => {
+       | ^
+    123|   // 準備
+    124|   const { highlightCodeBlocks } = await loadHighlight();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[67/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/libraries.browser.test.ts > test_load_libraries_when_stalled
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/libraries.browser.test.ts/test_load_libraries_when_stalled.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/libraries.browser.test.ts:429:1
+    427|
+    428| // 上限まで読み込みが完了しない場所を通知ブロックに替え、遅れて届いても描かない（異常系）
+    429| test("test_load_libraries_when_stalled", async () => {
+       | ^
+    430|   // 準備
+    431|   const { loadLibraries: load } = await loadLibraries();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[68/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_attach_mermaid_when_stalled
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mermaid.browser.test.ts/test_attach_mermaid_when_stalled.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/mermaid.browser.test.ts:323:1
+    321|
+    322| // 上限まで読み込みが完了しない場合はコードブロックに戻す（異常系）
+    323| test("test_attach_mermaid_when_stalled", async () => {
+       | ^
+    324|   // 準備
+    325|   const { attachMermaid } = await loadMermaid();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[69/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_attach_mermaid_when_loader_set
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mermaid.browser.test.ts/test_attach_mermaid_when_loader_set.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/mermaid.browser.test.ts:368:1
+    366|
+    367| // 関数で指定した mermaid で描き、URL もまとめたモジュールも読み込まない（正常系）
+    368| test("test_attach_mermaid_when_loader_set", async () => {
+       | ^
+    369|   // 準備
+    370|   const { attachMermaid, setEmbeddedMermaid } = await loadMermaid();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[70/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_attach_mermaid_when_scheme_changed
+Error: Test timed out in 45000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mermaid.browser.test.ts/test_attach_mermaid_when_scheme_changed.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/mermaid.browser.test.ts:451:1
+    449|
+    450| // 祖先の明暗の class が変わったら再描画し、変わらなければ再描画しない（正常系）
+    451| test("test_attach_mermaid_when_scheme_changed", {
+       | ^
+    452|   timeout: RENDER_WAIT_MS * 3,
+    453| }, async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[71/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_attach_mermaid_when_detached
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mermaid.browser.test.ts/test_attach_mermaid_when_detached.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/mermaid.browser.test.ts:494:1
+    492|
+    493| // 削除すると明暗が変わっても再描画しない（正常系）
+    494| test("test_attach_mermaid_when_detached", async () => {
+       | ^
+    495|   // 準備
+    496|   const { attachMermaid } = await loadMermaid();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[72/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_draw_mermaid_diagram
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mermaid.browser.test.ts/test_draw_mermaid_diagram.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/mermaid.browser.test.ts:546:1
+    544|
+    545| // 明るい配色では SVG を 1 つだけ配置し、固定の初期化の設定で描く（正常系）
+    546| test("test_draw_mermaid_diagram", async () => {
+       | ^
+    547|   // 準備
+    548|   const { drawMermaidDiagram } = await loadMermaid();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[73/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_draw_mermaid_diagram_when_dark
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mermaid.browser.test.ts/test_draw_mermaid_diagram_when_dark.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/mermaid.browser.test.ts:579:1
+    577|
+    578| // 暗い配色では明るい配色の図も描いて並べ、描く先の class を戻す（正常系）
+    579| test("test_draw_mermaid_diagram_when_dark", async () => {
+       | ^
+    580|   // 準備
+    581|   const { drawMermaidDiagram } = await loadMermaid();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[74/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_draw_mermaid_diagram_when_theme_configured
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mermaid.browser.test.ts/test_draw_mermaid_diagram_when_theme_configured.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/mermaid.browser.test.ts:616:1
+    614|
+    615| // mermaid のテーマを選び、変数を重ね、固定の値は変えさせない（正常系）
+    616| test("test_draw_mermaid_diagram_when_theme_configured", async () => {
+       | ^
+    617|   // 準備
+    618|   const { drawMermaidDiagram } = await loadMermaid();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[75/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_draw_mermaid_diagram_when_invalid
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mermaid.browser.test.ts/test_draw_mermaid_diagram_when_invalid.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/mermaid.browser.test.ts:645:1
+    643|
+    644| // 解釈できないソースはエラーの 1 行目を返却し、エラーの図を削除する（異常系）
+    645| test("test_draw_mermaid_diagram_when_invalid", async () => {
+       | ^
+    646|   // 準備
+    647|   const { drawMermaidDiagram } = await loadMermaid();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[76/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_draw_mermaid_diagram_when_gantt
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mermaid.browser.test.ts/test_draw_mermaid_diagram_when_gantt.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/mermaid.browser.test.ts:661:1
+    659|
+    660| // ガントチャートは 720px より狭い描く先でも 720px で描く（正常系）
+    661| test("test_draw_mermaid_diagram_when_gantt", async () => {
+       | ^
+    662|   // 準備
+    663|   const { drawMermaidDiagram } = await loadMermaid();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[77/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_draw_mermaid_diagram_when_end_in_name
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mermaid.browser.test.ts/test_draw_mermaid_diagram_when_end_in_name.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/mermaid.browser.test.ts:731:1
+    729|
+    730| // 名前に _end を含むノードと状態は本文の色にせず、状態遷移図の終了のマーカーだけを本文の色にする（正常系）
+    731| test("test_draw_mermaid_diagram_when_end_in_name", async () => {
+       | ^
+    732|   // 準備
+    733|   const { drawMermaidDiagram } = await loadMermaid();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[78/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_attach_mermaid_when_small
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mermaid.browser.test.ts/test_attach_mermaid_when_small.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:4336:14
+ ❯ tests/unit/src/mermaid.browser.test.ts:784:1
+    782|
+    783| // 表示する枠より小さい図を、枠の中で横の中央に配置する（正常系）
+    784| test("test_attach_mermaid_when_small", async () => {
+       | ^
+    785|   // 準備
+    786|   const { attachMermaid } = await loadMermaid();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[79/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/knowledge/term.interact.browser.test.ts > test_attach_term_tips_when_no_room_above
+TimeoutError: locator.hover: Timeout 14846ms exceeded.
+Call log:
+  - waiting for locator('[data-vitest="true"]').contentFrame().locator('div').nth(2)
+    - locator resolved to <div></div>
+  - attempting hover action
+    2 × waiting for element to be visible and stable
+      - element is visible and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying hover action
+    - waiting 20ms
+    2 × waiting for element to be visible and stable
+      - element is visible and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying hover action
+      - waiting 100ms
+    20 × waiting for element to be visible and stable
+       - element is visible and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+     - retrying hover action
+       - waiting 500ms
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/term.interact.browser.test.ts/test_attach_term_tips_when_no_room_above.png
+
+ ❯ movePointerToCorner tests/unit/src/knowledge/term.interact.browser.test.ts:34:19
+     32|     "position: fixed; right: 0; bottom: 0; width: 8px; height: 8px";
+     33|   document.body.append(corner);
+     34|   await userEvent.hover(corner);
+       |                   ^
+     35|   corner.remove();
+     36| };
+ ❯ tests/unit/src/knowledge/term.interact.browser.test.ts:132:9
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[80/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/media/lightbox.interact.browser.test.ts > test_attach_lightbox_when_closed
+TimeoutError: locator.click: Timeout 14833ms exceeded.
+Call log:
+  - waiting for locator('[data-vitest="true"]').contentFrame().getByLabel('拡大した画像。ドラッグか矢印キーで動かす')
+    - locator resolved to <div tabindex="0" data-at-fit="" class="mdmark-lightbox-stage" aria-label="拡大した画像。ドラッグか矢印キーで動かす">…</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    22 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/lightbox.interact.browser.test.ts/test_attach_lightbox_when_closed.png
+
+ ❯ tests/unit/src/media/lightbox.interact.browser.test.ts:224:19
+    222|     throw new Error("画像の場所が無い");
+    223|   }
+    224|   await userEvent.click(stage, { position: { x: 2, y: 2 } });
+       |                   ^
+    225|   // 検証
+    226|   await vi.waitFor(() => {
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[81/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table-press.interact.browser.test.ts > test_watch_cell_press_when_clicked
+AssertionError: expected [ false ] to deeply equal [ true ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table-press.interact.browser.test.ts/test_watch_cell_press_when_clicked.png
+
+- Expected
++ Received
+
+  [
+-   true,
++   false,
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table-press.interact.browser.test.ts:103:20
+    101|   await nextTask();
+    102|   // 検証
+    103|   expect(deferred).toEqual([true]);
+       |                    ^
+    104|   expect(held).toEqual([]);
+    105|   expect(calls).toEqual(["commit", "click"]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[82/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/app/app.browser.test.tsx > test_app_when_render_error
+TimeoutError: locator.click: Timeout 14327ms exceeded.
+Call log:
+  - waiting for locator('[data-vitest="true"]').contentFrame().getByRole('button', { name: 'リロード' })
+    - locator resolved to <button type="button" data-slot="button" data-action="reload" class="inline-flex h-9 min-w-9 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring border-transparent bg-primary text-primary-foreground hover:bg-primary-hover">リロード</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    26 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/app.browser.test.tsx/test_app_when_render_error.png
+
+ ❯ tests/unit/vscode/src/webview/app/app.browser.test.tsx:44:19
+     42|   // 実行
+     43|   render(<App boot={boot} api={api} />);
+     44|   await userEvent.click(screen.getByRole("button", { name: "リロード" }));
+       |                   ^
+     45|   // 検証
+     46|   const status = screen.getByRole("status");
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[83/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/shared/components/config-band.browser.test.tsx > test_config_band_when_clicked
+TimeoutError: locator.click: Timeout 14889ms exceeded.
+Call log:
+  - waiting for locator('[data-vitest="true"]').contentFrame().getByRole('button', { name: '設定ファイルを開く' })
+    - locator resolved to <button type="button" data-slot="button" data-action="openConfig" class="inline-flex h-9 min-w-9 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring border-warning-border bg-background text-foreground hover:bg-secondary">設定ファイルを開く</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    27 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/config-band.browser.test.tsx/test_config_band_when_clicked.png
+
+ ❯ tests/unit/vscode/src/webview/shared/components/config-band.browser.test.tsx:52:19
+     50|   );
+     51|   // 実行
+     52|   await userEvent.click(
+       |                   ^
+     53|     screen.getByRole("button", { name: "設定ファイルを開く" }),
+     54|   );
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[84/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/shared/components/preview-status.browser.test.tsx > test_preview_status_when_reload_clicked
+TimeoutError: locator.click: Timeout 14888ms exceeded.
+Call log:
+  - waiting for locator('[data-vitest="true"]').contentFrame().getByRole('button', { name: 'リロード' })
+    - locator resolved to <button type="button" data-slot="button" data-action="reload" class="inline-flex h-9 min-w-9 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring border-transparent bg-primary text-primary-foreground hover:bg-primary-hover">リロード</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    25 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/preview-status.browser.test.tsx/test_preview_status_when_reload_clicked.png
+
+ ❯ tests/unit/vscode/src/webview/shared/components/preview-status.browser.test.tsx:110:19
+    108|   );
+    109|   // 実行
+    110|   await userEvent.click(screen.getByRole("button", { name: "リロード" }));
+       |                   ^
+    111|   // 検証
+    112|   expect(onReload).toHaveBeenCalledTimes(1);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[85/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts > test_read_boot
+AssertionError: expected { root: <div …(7)></div>, …(6) } to deeply equal { root: <div …(7)></div>, …(8) }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/boot.browser.test.ts/test_read_boot.png
+
+- Expected
++ Received
+
+@@ -11,11 +11,9 @@
+      data-started-at="1000"
+      data-test=""
+      data-timeout-sec="5"
+      data-version="v0.7.0"
+    />,
+-   "startedAt": 1000,
+    "status": undefined,
+    "test": true,
+-   "timeoutSec": 5,
+    "version": "v0.7.0",
+  }
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts:45:17
+     43|   const second = readBoot(other);
+     44|   // 検証
+     45|   expect(first).toEqual({
+       |                 ^
+     46|     root: full,
+     47|     distJs:
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[86/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts > test_read_boot_when_pending
+AssertionError: expected undefined to be 'versionPending' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/boot.browser.test.ts/test_read_boot_when_pending.png
+
+- Expected:
+"versionPending"
+
++ Received:
+undefined
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts:79:24
+     77|   vi.useRealTimers();
+     78|   // 検証
+     79|   expect(first.status).toBe("versionPending");
+       |                        ^
+     80|   expect(first.startedAt).toBe(1000);
+     81|   expect(first.timeoutSec).toBe(5);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[87/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx > test_panel_screen_when_version_pending
+AssertionError: expected <div …(1)><div …(3)>…(4)</div></div> to be null
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/panel-screen.browser.test.tsx/test_panel_screen_when_version_pending.png
+
+- Expected:
+null
+
++ Received:
+<div
+  class="mdmark-panel-part mdmark-preview-status grid justify-items-center px-4 pt-panel-state pb-6"
+>
+  <div
+    class="grid w-full grid-cols-alert items-start gap-x-3 gap-y-1 rounded-lg border px-4 py-3 text-sm border-warning-border bg-background text-foreground mdmark-preview-notice max-w-lg"
+    data-slot="alert"
+    role="status"
+  >
+    <svg
+      aria-hidden="true"
+      class="lucide lucide-triangle-exclamation-point lucide-alert-triangle lucide-triangle-alert mt-1.5 size-4 text-warning-border"
+      fill="none"
+      height="24"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      viewBox="0 0 24 24"
+      width="24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
+      />
+      <path
+        d="M12 9v4"
+      />
+      <path
+        d="M12 17h.01"
+      />
+    </svg>
+    <h1
+      class="col-start-2 m-0 font-bold text-xl/7"
+      data-slot="alert-title"
+    >
+      プレビューを表示できません
+    </h1>
+    <p
+      class="col-start-2 m-0"
+      data-slot="alert-description"
+    >
+      読み込む mdmark のバージョンを決められませんでした。npm からバージョンの情報を取得できませんでした。ネットワークにつながっているかを確認してから、リロードしてください。
+    </p>
+    <div
+      class="col-start-2 mt-2"
+    >
+      <button
+        class="inline-flex h-9 min-w-9 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring border-transparent bg-primary text-primary-foreground hover:bg-primary-hover"
+        data-action="reload"
+        data-slot="button"
+        type="button"
+      >
+        リロード
+      </button>
+    </div>
+  </div>
+</div>
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx:216:18
+    214|   await act(() => vi.advanceTimersByTimeAsync(1));
+    215|   // 検証
+    216|   expect(before).toBeNull();
+       |                  ^
+    217|   expect(boot.root.querySelector("h1")?.textContent).toBe(
+    218|     "mdmark を読み込んでいます",
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[88/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx > test_panel_screen_when_load_stalled
+AssertionError: expected [] to deeply equal [ { type: 'loadFailed', …(2) } ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/panel-screen.browser.test.tsx/test_panel_screen_when_load_stalled.png
+
+- Expected
++ Received
+
+- [
+-   {
+-     "reason": "offline",
+-     "timedOut": true,
+-     "type": "loadFailed",
+-   },
+- ]
++ []
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx:256:29
+    254|   await act(() => vi.advanceTimersByTimeAsync(2000));
+    255|   // 検証
+    256|   expect(stalledApi.posted).toEqual([
+       |                             ^
+    257|     { type: "loadFailed", reason: "offline", timedOut: true },
+    258|   ]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[89/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx > test_panel_screen_when_reload_clicked
+TimeoutError: locator.click: Timeout 14882ms exceeded.
+Call log:
+  - waiting for locator('[data-vitest="true"]').contentFrame().getByRole('button', { name: 'リロード' })
+    - locator resolved to <button type="button" data-slot="button" data-action="reload" class="inline-flex h-9 min-w-9 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring border-transparent bg-primary text-primary-foreground hover:bg-primary-hover">リロード</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    19 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/panel-screen.browser.test.tsx/test_panel_screen_when_reload_clicked.png
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx:344:19
+    342|   const button = await screen.findByRole("button", { name: "リロード" });
+    343|   // 実行
+    344|   await userEvent.click(button);
+       |                   ^
+    345|   // 検証
+    346|   expect(postedOf({ posted: api.posted, type: "reload" })).toEqual([
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[90/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx > test_panel_screen_when_config_error
+TimeoutError: locator.click: Timeout 14772ms exceeded.
+Call log:
+  - waiting for locator('[data-vitest="true"]').contentFrame().getByRole('button', { name: '設定ファイルを開く' })
+    - locator resolved to <button type="button" data-slot="button" data-action="openConfig" class="inline-flex h-9 min-w-9 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring border-warning-border bg-background text-foreground hover:bg-secondary">設定ファイルを開く</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    23 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/panel-screen.browser.test.tsx/test_panel_screen_when_config_error.png
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx:400:19
+    398|       0,
+    399|   };
+    400|   await userEvent.click(
+       |                   ^
+    401|     screen.getByRole("button", { name: "設定ファイルを開く" }),
+    402|   );
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[91/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx > test_use_link_clicks
+TimeoutError: locator.click: Timeout 14758ms exceeded.
+Call log:
+  - waiting for locator('[data-vitest="true"]').contentFrame().getByRole('link', { name: '外部' })
+    - locator resolved to <a href="https://example.com/">外部</a>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    25 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/use-link-clicks.browser.test.tsx/test_use_link_clicks.png
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx:47:23
+     45|     // 実行: 本物のクリック（isTrusted が true）で押す
+     46|     for (const link of holder.querySelectorAll("a")) {
+     47|       await userEvent.click(link);
+       |                       ^
+     48|     }
+     49|   } finally {
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[92/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx > test_use_link_clicks_when_side_toc
+TimeoutError: locator.click: Timeout 14886ms exceeded.
+Call log:
+  - waiting for locator('[data-vitest="true"]').contentFrame().getByRole('link', { name: '注意' })
+    - locator resolved to <a href="#注意" data-heading-id="注意">注意</a>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    28 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/use-link-clicks.browser.test.tsx/test_use_link_clicks_when_side_toc.png
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx:78:21
+     76|   try {
+     77|     // 実行
+     78|     await userEvent.click(holder.querySelector("a") as HTMLElement);
+       |                     ^
+     79|   } finally {
+     80|     window.removeEventListener("click", reachedWindow);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[93/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx > test_use_link_clicks_when_open_asset
+TimeoutError: locator.click: Timeout 14895ms exceeded.
+Call log:
+  - waiting for locator('[data-vitest="true"]').contentFrame().getByRole('link', { name: '既定のアプリで開く' })
+    - locator resolved to <a href="#" data-action="openAsset" data-path="media/a.webm">既定のアプリで開く</a>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    28 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <vite-error-overlay></vite-error-overlay> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/use-link-clicks.browser.test.tsx/test_use_link_clicks_when_open_asset.png
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx:102:19
+    100|   });
+    101|   // 実行
+    102|   await userEvent.click(holder.querySelector("a") as HTMLElement);
+       |                   ^
+    103|   // 検証
+    104|   expect(api.posted).toEqual([{ type: "openAsset", path: "media/a.webm…
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[94/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx > test_use_load_mdmark_when_failed
+AssertionError: expected "vi.fn()" to be called with arguments: [ { reason: 'versionMissing', …(1) } ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   {
+-     "reason": "versionMissing",
+-     "timedOut": false,
+-   },
++   "versionMissing",
+  ]
+
+
+Number of calls: 1
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/use-load-mdmark.browser.test.tsx/test_use_load_mdmark_when_failed.png
+
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=f36949a6:2718:10
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=f36949a6:2435:14
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx:76:33
+     74|   // 検証
+     75|   await vi.waitFor(() => {
+     76|     expect(handlersOf.onFailed).toHaveBeenCalledWith({
+       |                                 ^
+     77|       reason: "versionMissing",
+     78|       timedOut: false,
+ ❯ checkCallback node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=f36949a6:6076:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[95/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx > test_use_load_mdmark_when_stalled
+AssertionError: expected [] to deeply equal [ [ { reason: 'offline', …(1) } ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/use-load-mdmark.browser.test.tsx/test_use_load_mdmark_when_stalled.png
+
+- Expected
++ Received
+
+- [
+-   [
+-     {
+-       "reason": "offline",
+-       "timedOut": true,
+-     },
+-   ],
+- ]
++ []
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx:150:42
+    148|   });
+    149|   // 検証
+    150|   expect(handlersOf.onFailed.mock.calls).toEqual([
+       |                                          ^
+    151|     [{ reason: "offline", timedOut: true }],
+    152|   ]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[96/97]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx > test_use_load_mdmark_when_pending
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/use-load-mdmark.browser.test.tsx/test_use_load_mdmark_when_pending.png
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx:187:18
+    185|   // 検証
+    186|   expect(callsBefore).toBe(0);
+    187|   expect(recent).toHaveBeenCalledTimes(1);
+       |                  ^
+    188|   expect(old).toHaveBeenCalledTimes(1);
+    189|   expect(load).not.toHaveBeenCalled();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=f36949a6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[97/97]⎯
+
+
+ Test Files  42 failed | 364 passed (406)
+      Tests  94 failed | 4264 passed (4358)
+   Start at  02:09:27
+   Duration  780.36s (worker 81%, tests 17%, import 2%)
+
+exit 1
+
+==== 2 回目 ====
+$ npx vitest run --project unit-browser {修正したファイルと、時間切れになったファイル}
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values
+
+ ❯ |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts (3 tests | 2 failed) 1190ms
+   × test_read_boot 939ms
+   × test_read_boot_when_pending 244ms
+ ❯ |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx (18 tests | 2 failed) 8691ms
+   × test_panel_screen_when_version_pending 1011ms
+   × test_panel_screen_when_load_stalled 1002ms
+ ❯ |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx (5 tests | 3 failed) 5923ms
+   × test_use_load_mdmark_when_failed 1617ms
+   × test_use_load_mdmark_when_stalled 3496ms
+   × test_use_load_mdmark_when_pending 548ms
+ ❯ |unit-browser (chromium)| tests/unit/src/mount-parts.browser.test.ts (20 tests | 1 failed) 1622ms
+   × test_mount_comments_when_stalled 497ms
+ ❯ |unit-browser (chromium)| tests/unit/src/html-scripts.browser.test.ts (10 tests | 1 failed) 5448ms
+   × test_load_transpiler_when_stalled 597ms
+ ❯ |unit-browser (chromium)| tests/unit/src/inline-icons.browser.test.ts (10 tests | 2 failed) 1240ms
+   × test_find_icon_node_when_offline 506ms
+   × test_find_icon_node_when_stalled 595ms
+ ❯ |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts (25 tests | 1 failed) 66726ms
+   × test_attach_mermaid_when_stalled 60271ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/html-scripts.browser.test.ts > test_load_transpiler_when_stalled
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/html-scripts.browser.test.ts/test_load_transpiler_when_stalled.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadTimeout tests/unit/src/html-scripts.browser.test.ts:15:3
+ ❯ tests/unit/src/html-scripts.browser.test.ts:311:34
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/inline-icons.browser.test.ts > test_find_icon_node_when_offline
+AssertionError: expected { node: undefined, notFound: false } to deeply equal { node: undefined, …(2) }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/inline-icons.browser.test.ts/test_find_icon_node_when_offline.png
+
+- Expected
++ Received
+
+  {
+-   "error": TypeError {
+-     "message": "Failed to fetch",
+-   },
+    "node": undefined,
+    "notFound": false,
+  }
+
+ ❯ tests/unit/src/inline-icons.browser.test.ts:252:18
+    250|   });
+    251|   // 検証
+    252|   expect(result).toEqual({
+       |                  ^
+    253|     node: undefined,
+    254|     notFound: false,
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/inline-icons.browser.test.ts > test_find_icon_node_when_stalled
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/inline-icons.browser.test.ts/test_find_icon_node_when_stalled.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadTimeout tests/unit/src/inline-icons.browser.test.ts:15:3
+ ❯ tests/unit/src/inline-icons.browser.test.ts:263:34
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mermaid.browser.test.ts > test_attach_mermaid_when_stalled
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mermaid.browser.test.ts/test_attach_mermaid_when_stalled.png
+
+ ❯ task node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:5128:43
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:5145:16
+ ❯ Object.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:4935:28
+ ❯ chain node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:4336:14
+ ❯ tests/unit/src/mermaid.browser.test.ts:325:1
+    323|
+    324| // 上限まで読み込みが完了しない場合はコードブロックに戻す（異常系）
+    325| test("test_attach_mermaid_when_stalled", async () => {
+       | ^
+    326|   // 準備
+    327|   const { attachMermaid } = await loadMermaid();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mount-parts.browser.test.ts > test_mount_comments_when_stalled
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mount-parts.browser.test.ts/test_mount_comments_when_stalled.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadModuleLimit tests/unit/src/mount-parts.browser.test.ts:33:3
+ ❯ tests/unit/src/mount-parts.browser.test.ts:344:40
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts > test_read_boot
+AssertionError: expected { root: <div …(7)></div>, …(6) } to deeply equal { root: <div …(7)></div>, …(8) }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/boot.browser.test.ts/test_read_boot.png
+
+- Expected
++ Received
+
+@@ -11,11 +11,9 @@
+      data-started-at="1000"
+      data-test=""
+      data-timeout-sec="5"
+      data-version="v0.7.0"
+    />,
+-   "startedAt": 1000,
+    "status": undefined,
+    "test": true,
+-   "timeoutSec": 5,
+    "version": "v0.7.0",
+  }
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts:45:17
+     43|   const second = readBoot(other);
+     44|   // 検証
+     45|   expect(first).toEqual({
+       |                 ^
+     46|     root: full,
+     47|     distJs:
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts > test_read_boot_when_pending
+AssertionError: expected undefined to be 'versionPending' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/boot.browser.test.ts/test_read_boot_when_pending.png
+
+- Expected:
+"versionPending"
+
++ Received:
+undefined
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts:79:24
+     77|   vi.useRealTimers();
+     78|   // 検証
+     79|   expect(first.status).toBe("versionPending");
+       |                        ^
+     80|   expect(first.startedAt).toBe(1000);
+     81|   expect(first.timeoutSec).toBe(5);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx > test_panel_screen_when_version_pending
+AssertionError: expected <div …(1)><div …(3)>…(4)</div></div> to be null
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/panel-screen.browser.test.tsx/test_panel_screen_when_version_pending.png
+
+- Expected:
+null
+
++ Received:
+<div
+  class="mdmark-panel-part mdmark-preview-status grid justify-items-center px-4 pt-panel-state pb-6"
+>
+  <div
+    class="grid w-full grid-cols-alert items-start gap-x-3 gap-y-1 rounded-lg border px-4 py-3 text-sm border-warning-border bg-background text-foreground mdmark-preview-notice max-w-lg"
+    data-slot="alert"
+    role="status"
+  >
+    <svg
+      aria-hidden="true"
+      class="lucide lucide-triangle-exclamation-point lucide-alert-triangle lucide-triangle-alert mt-1.5 size-4 text-warning-border"
+      fill="none"
+      height="24"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      viewBox="0 0 24 24"
+      width="24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
+      />
+      <path
+        d="M12 9v4"
+      />
+      <path
+        d="M12 17h.01"
+      />
+    </svg>
+    <h1
+      class="col-start-2 m-0 font-bold text-xl/7"
+      data-slot="alert-title"
+    >
+      プレビューを表示できません
+    </h1>
+    <p
+      class="col-start-2 m-0"
+      data-slot="alert-description"
+    >
+      読み込む mdmark のバージョンを決められませんでした。npm からバージョンの情報を取得できませんでした。ネットワークにつながっているかを確認してから、リロードしてください。
+    </p>
+    <div
+      class="col-start-2 mt-2"
+    >
+      <button
+        class="inline-flex h-9 min-w-9 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring border-transparent bg-primary text-primary-foreground hover:bg-primary-hover"
+        data-action="reload"
+        data-slot="button"
+        type="button"
+      >
+        リロード
+      </button>
+    </div>
+  </div>
+</div>
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx:216:18
+    214|   await act(() => vi.advanceTimersByTimeAsync(1));
+    215|   // 検証
+    216|   expect(before).toBeNull();
+       |                  ^
+    217|   expect(boot.root.querySelector("h1")?.textContent).toBe(
+    218|     "mdmark を読み込んでいます",
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx > test_panel_screen_when_load_stalled
+AssertionError: expected [] to deeply equal [ { type: 'loadFailed', …(2) } ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/panel-screen.browser.test.tsx/test_panel_screen_when_load_stalled.png
+
+- Expected
++ Received
+
+- [
+-   {
+-     "reason": "offline",
+-     "timedOut": true,
+-     "type": "loadFailed",
+-   },
+- ]
++ []
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx:256:29
+    254|   await act(() => vi.advanceTimersByTimeAsync(2000));
+    255|   // 検証
+    256|   expect(stalledApi.posted).toEqual([
+       |                             ^
+    257|     { type: "loadFailed", reason: "offline", timedOut: true },
+    258|   ]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx > test_use_load_mdmark_when_failed
+AssertionError: expected "vi.fn()" to be called with arguments: [ { reason: 'versionMissing', …(1) } ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   {
+-     "reason": "versionMissing",
+-     "timedOut": false,
+-   },
++   "versionMissing",
+  ]
+
+
+Number of calls: 1
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/use-load-mdmark.browser.test.tsx/test_use_load_mdmark_when_failed.png
+
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=b59c3b23:2718:10
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=b59c3b23:2435:14
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx:76:33
+     74|   // 検証
+     75|   await vi.waitFor(() => {
+     76|     expect(handlersOf.onFailed).toHaveBeenCalledWith({
+       |                                 ^
+     77|       reason: "versionMissing",
+     78|       timedOut: false,
+ ❯ checkCallback node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=b59c3b23:6076:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx > test_use_load_mdmark_when_stalled
+AssertionError: expected [] to deeply equal [ [ { reason: 'offline', …(1) } ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/use-load-mdmark.browser.test.tsx/test_use_load_mdmark_when_stalled.png
+
+- Expected
++ Received
+
+- [
+-   [
+-     {
+-       "reason": "offline",
+-       "timedOut": true,
+-     },
+-   ],
+- ]
++ []
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx:150:42
+    148|   });
+    149|   // 検証
+    150|   expect(handlersOf.onFailed.mock.calls).toEqual([
+       |                                          ^
+    151|     [{ reason: "offline", timedOut: true }],
+    152|   ]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx > test_use_load_mdmark_when_pending
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/use-load-mdmark.browser.test.tsx/test_use_load_mdmark_when_pending.png
+
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx:187:18
+    185|   // 検証
+    186|   expect(callsBefore).toBe(0);
+    187|   expect(recent).toHaveBeenCalledTimes(1);
+       |                  ^
+    188|   expect(old).toHaveBeenCalledTimes(1);
+    189|   expect(load).not.toHaveBeenCalled();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b59c3b23:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  7 failed | 14 passed (21)
+      Tests  12 failed | 165 passed (177)
+   Start at  02:32:55
+   Duration  72.21s (worker 54%, tests 39%, import 6%)
+
+exit 1
