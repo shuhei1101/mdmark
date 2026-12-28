@@ -17,6 +17,7 @@
 | ドキュメント | [docs/module/MOD-472-3.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-3.ts.yaml?rev=develop) | モジュール構成『session-start.ts』 | 影響を確認する |
 | ドキュメント | [docs/module/MOD-472-11.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-11.ts.yaml?rev=develop) | モジュール構成『status.ts』 | 影響を確認する |
 | ドキュメント | [docs/module/MOD-472-8.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-8.ts.yaml?rev=develop) | モジュール構成『main.ts』 | 更新対象 |
+| ドキュメント | [docs/module/MOD-472-9.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-9.yaml?rev=develop) | モジュール構成『全体』 | 更新対象。起動のコマンドの待ち |
 | 実装 | [src/plugin/setup/server.ts](https://github.com/shuhei1101/mdmark/blob/develop/src/plugin/setup/server.ts) | 起動と待ち受けの確認 | 更新対象 |
 | 実装 | [src/plugin/port.ts](https://github.com/shuhei1101/mdmark/blob/develop/src/plugin/port.ts) | ポートへの接続 | 更新対象 |
 | 実装 | [src/plugin/setup/main.ts](https://github.com/shuhei1101/mdmark/blob/develop/src/plugin/setup/main.ts) | 外部のコマンドの実行 | 上限が無い |

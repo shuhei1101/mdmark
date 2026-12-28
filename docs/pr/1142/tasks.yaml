@@ -26,12 +26,12 @@ tasks:
     updated_at: '2026-12-28T10:10:20.244012+00:00'
   - process: デザインスタイル選定
     status: skipped
-    reason: 既存の読み込み失敗の表示を使用し、画面の見た目は変わらない（判定フローチャート『モック要否』の Q1 NO）
+    reason: デザイン方針（docs/design-policy.md）があり、見た目の方向を変えない（判定フローチャート『モック要否』の Q4 YES）
     updated_by: planner
     updated_at: '2026-12-28T10:10:20.244012+00:00'
   - process: 画面一覧・画面遷移
     status: skipped
-    reason: 画面の見た目は変わらない（判定フローチャート『モック要否』の Q1 NO）
+    reason: 画面の追加・削除と、画面遷移の変更が無い（判定フローチャート『モック要否』の Q2 NO）
     updated_by: planner
     updated_at: '2026-12-28T10:10:20.244012+00:00'
   - process: 単一ユースケース設計
@@ -41,7 +41,7 @@ tasks:
     updated_at: '2026-12-28T10:16:21.529020+00:00'
   - process: モック作成
     status: skipped
-    reason: 画面の見た目は変わらない（判定フローチャート『モック要否』の Q1 NO）
+    reason: 待つ間の表示は、既存の読み込み中の要素と文言、VS Code の標準の進捗の通知を使用し、外観に決定する余地が無い（判定フローチャート『モック要否』の Q1 YES・Q2 NO・Q3 NO）
     updated_by: planner
     updated_at: '2026-12-28T10:10:20.244012+00:00'
   - process: データ設計
@@ -71,10 +71,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-28T10:10:20.244012+00:00'
   - process: 画面設計
-    status: skipped
-    reason: UI 項目と操作は変わらない（判定フローチャート『画面設計要否』の Q2 NO）
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-28T10:10:20.244012+00:00'
+    updated_at: '2026-12-28T10:28:13.364294+00:00'
+    note: 画面設計『VSCodeのプレビュー』の読み込み中の表示の表示条件と、『VSCodeのコマンドと通知』の書き出しの進捗の通知（判定フローチャート『画面設計要否』の Q2 YES）
   - process: モジュール構成設計
     status: todo
     note: テスト 1 件の上限を確定する

@@ -10,6 +10,8 @@
 | ドキュメント | [docs/interface/IF-472-22.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-22.ts.yaml?rev=develop) | インターフェース定義『プレビューを開く』 | 更新対象。dist-tags の待ち |
 | ドキュメント | [docs/interface/IF-472-16.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-16.ts.yaml?rev=develop) | インターフェース定義『PDFに印刷する』 | 更新対象。印刷の待ち |
 | ドキュメント | [docs/interface/IF-472-15.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-15.ts.yaml?rev=develop) | インターフェース定義『HTMLに書き出す』 | 更新対象。dist-tags と配布物の取得の待ち |
+| ドキュメント | [docs/screen/SCR-472-2.ts.yaml](https://docs.shuhdev.com/mdmark/docs/screen/SCR-472-2.ts.yaml?rev=develop) | 画面設計『VSCodeのプレビュー』 | 更新対象。読み込み中の表示の表示条件 |
+| ドキュメント | [docs/screen/SCR-472-1.ts.yaml](https://docs.shuhdev.com/mdmark/docs/screen/SCR-472-1.ts.yaml?rev=develop) | 画面設計『VSCodeのコマンドと通知』 | 更新対象。書き出しの進捗の通知 |
 | ドキュメント | [docs/config/CFG-472-2.yaml](https://docs.shuhdev.com/mdmark/docs/config/CFG-472-2.yaml?rev=develop) | 設定『VS Code 拡張機能』 | 更新対象 |
 | ドキュメント | [docs/nonfunctional/NFR-472-1.yaml](https://docs.shuhdev.com/mdmark/docs/nonfunctional/NFR-472-1.yaml?rev=develop) | 非機能要件 | 更新対象。NFR-8・NFR-10 |
 | ドキュメント | [docs/module/MOD-472-22.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-22.ts.yaml?rev=develop) | モジュール構成『version.ts』 | 更新対象 |
@@ -19,8 +21,10 @@
 | ドキュメント | [docs/module/MOD-472-369.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-369.ts.yaml?rev=develop) | モジュール構成『dist.ts』 | 更新対象 |
 | ドキュメント | [docs/module/MOD-472-103.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-103.ts.yaml?rev=develop) | モジュール構成『settings.ts』 | 更新対象 |
 | ドキュメント | [docs/module/MOD-472-55.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-55.ts.yaml?rev=develop) | モジュール構成『load-mdmark.ts』 | 更新対象 |
+| ドキュメント | [docs/module/MOD-472-60.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-60.ts.yaml?rev=develop) | モジュール構成『use-load-mdmark.ts』 | 更新対象。時間切れの場合に `HEAD` を送信しない分岐 |
 | ドキュメント | [docs/module/MOD-472-59.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-59.ts.yaml?rev=develop) | モジュール構成『document-view.ts』 | 更新対象。`INSPECT_PLAY_MS` |
 | ドキュメント | [docs/module/MOD-472-86.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-86.ts.yaml?rev=develop) | モジュール構成『index.ts（結合テストの起動）』 | 更新対象。Mocha の `timeout` |
+| ドキュメント | [docs/module/MOD-472-84.json.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-84.json.yaml?rev=develop) | モジュール構成『package.json』 | 更新対象。設定のキーとバージョン |
 | 実装 | [vscode/src/version.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/version.ts) | dist-tags の取得 | 更新対象 |
 | 実装 | [vscode/src/preview/panel.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/preview/panel.ts) | プレビューのパネル | 更新対象 |
 | 実装 | [vscode/src/export/export.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/export/export.ts) | 書き出し | 更新対象 |
@@ -64,6 +68,8 @@
 | --- | --- | --- |
 | 設定 | 応答の上限と印刷の待ちの上限を VS Code の設定で変更できるようにする | キーの名前は設定の設計で決める |
 | 時間切れのエラーとログ | 上限値と設定のキーを含める | `INSPECT_TIMEOUT_MS` のエラーには上限値を含める |
+| プレビューの待つ間の表示 | dist-tags の取得の完了を待たずにパネルを開き、開いてから 1 秒を過ぎたら既存の読み込み中の表示を出す。`mdmark.version` が `develop` の場合も同じにする | 表示する要素と文言は変えない |
+| 書き出しの待つ間の表示 | dist-tags と配布物の取得を待つ間、VS Code の標準の進捗の通知を出す。「HTML に書き出す」「ブラウザで開く」「PDF に印刷」の 3 つのコマンドに適用する | 文言は、プレビューの読み込み中の表示と同じ `mdmark を読み込んでいます` にする |
 | 固定時間の待機 | `vscode/tests` の `sleep` を、条件の確認に置き換え可能か 1 件ずつ判定する | 「発生しないこと」を確認する待機は置き換えない |
 | バージョン | `vscode/package.json` の `version` を上げる | 規約『VS Code 拡張機能の配布』 |
 
@@ -73,6 +79,7 @@
 | --- | --- | --- |
 | 単一ユースケース設計 | `20f27257..8b1b0ef4` | SC-472-6・SC-472-9・SC-472-10 |
 | 単一ユースケース設計 | `8b1b0ef4..b52641bc` | レビューの指摘の修正（SC-472-9） |
+| 単一ユースケース設計 | `b52641bc..0dd26b1a` | レビューの指摘の修正（SC-472-6・SC-472-10） |
 
 ## テスト結果
 
