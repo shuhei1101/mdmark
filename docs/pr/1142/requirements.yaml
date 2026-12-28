@@ -223,3 +223,6 @@ scope_out:
   - item: バージョンのリリースと、変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: Sprint の区切りでタグを打つ際に、release の作業で実施する
     plan: none
+  - item: workflow 4 件のランナーでの確認
+    reason: GitHub Actions の利用制限により、2027-01-01 までジョブが開始されない
+    plan: '#1144'
