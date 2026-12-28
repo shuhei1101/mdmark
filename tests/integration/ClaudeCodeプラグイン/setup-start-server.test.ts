@@ -50,13 +50,24 @@ const writeSettings = async ({
 };
 
 /** systemd --user で起動する端末。unit の名前はテスト専用にし、unit のファイルは user のマネージャーが読む場所に作らせる */
-const createSystemdTerminal = async (extra: Record<string, string> = {}) => {
+const createSystemdTerminal = async ({
+  extra = {},
+  timeouts = "",
+}: {
+  /** 追加する環境変数 */
+  extra?: Record<string, string>;
+  /** 端末の設定の `serve` に追加する行 */
+  timeouts?: string;
+} = {}) => {
   const unit = createUnitName();
   const terminal = await createTerminal({
     XDG_CONFIG_HOME: USER_CONFIG_HOME,
     ...extra,
   });
-  await writeSettings({ terminal, yaml: `serve:\n  systemdUnit: ${unit}\n` });
+  await writeSettings({
+    terminal,
+    yaml: `serve:\n  systemdUnit: ${unit}\n${timeouts}`,
+  });
   return { terminal, unit };
 };
 
@@ -487,7 +498,9 @@ test.skipIf(!HAS_SYSTEMD)("test_error_when_port_in_use", async () => {
 test.skipIf(!HAS_SYSTEMD)("test_error_when_server_exited", async () => {
   // 準備
   const { terminal, unit } = await createSystemdTerminal({
-    MDMARK_SERVE_COMMAND: "echo failed; exit 1",
+    extra: {
+      MDMARK_SERVE_COMMAND: "echo failed; exit 1",
+    },
   });
   const started = Date.now();
   // 実行
@@ -512,8 +525,10 @@ test.skipIf(!HAS_SYSTEMD)("test_error_when_server_exited", async () => {
 test.skipIf(!HAS_SYSTEMD)("test_error_when_start_timed_out", async () => {
   // 準備
   const { terminal, unit } = await createSystemdTerminal({
-    MDMARK_SERVE_COMMAND: "sleep 600",
-    MDMARK_START_TIMEOUT_SEC: "2",
+    extra: {
+      MDMARK_SERVE_COMMAND: "sleep 600",
+      MDMARK_START_TIMEOUT_SEC: "2",
+    },
   });
   // 実行
   const result = await runSetupScript({
@@ -529,5 +544,62 @@ test.skipIf(!HAS_SYSTEMD)("test_error_when_start_timed_out", async () => {
     "active",
   );
   expect(result.stderr).toContain(`journalctl --user -u ${unit}`);
+  expect(result.stderr).toContain("2 秒");
+  expect(result.stderr).toContain("MDMARK_START_TIMEOUT_SEC");
   expect(result.stderr).toContain("/mdmark:global-setup");
+});
+
+// 環境変数が無ければ、端末の設定の上限で打ち切り、設定のキーを返却する（異常系（端末の設定の上限を超えた・終了コード 3））
+test.skipIf(!HAS_SYSTEMD)(
+  "test_error_when_start_timed_out_by_settings",
+  async () => {
+    // 準備
+    const { terminal, unit } = await createSystemdTerminal({
+      extra: { MDMARK_SERVE_COMMAND: "sleep 600" },
+      timeouts: "  timeouts:\n    startSec: 2\n",
+    });
+    // 実行
+    const result = await runSetupScript({
+      args: ["start-server"],
+      env: terminal.env,
+    });
+    // 検証
+    expect(result.code).toBe(3);
+    expect(result.stderr).toContain("2 秒");
+    expect(result.stderr).toContain("serve.timeouts.startSec");
+    expect((await systemctl(["is-enabled", unit])).stdout.trim()).not.toBe(
+      "enabled",
+    );
+    expect((await systemctl(["is-active", unit])).stdout.trim()).not.toBe(
+      "active",
+    );
+  },
+);
+
+/** `MDMARK_PORT` で接続を受け付け、応答を返却しないサーバーのスクリプト */
+const SILENT_SERVER_SOURCE = `import { createServer } from "node:net";
+createServer((socket) => {
+  socket.on("error", () => undefined);
+  socket.resume();
+}).listen(Number(process.env.MDMARK_PORT), "127.0.0.1");
+`;
+
+// 待ち受けているプロセスが tools/list に応答しなければ、上限で打ち切る（異常系（tools/list の応答が無い・終了コード 1））
+test.skipIf(!HAS_SYSTEMD)("test_error_when_tools_list_stalled", async () => {
+  // 準備
+  const { terminal } = await createSystemdTerminal({
+    timeouts: "  timeouts:\n    responseSec: 1\n",
+  });
+  const script = join(terminal.home, "silent-server.mjs");
+  await writeFile(script, SILENT_SERVER_SOURCE);
+  terminal.env["MDMARK_SERVE_COMMAND"] = `${process.execPath} ${script}`;
+  // 実行
+  const result = await runSetupScript({
+    args: ["start-server"],
+    env: terminal.env,
+  });
+  // 検証
+  expect(result.code).toBe(1);
+  expect(result.stderr).toContain("1 秒");
+  expect(result.stderr).toContain("serve.timeouts.responseSec");
 });

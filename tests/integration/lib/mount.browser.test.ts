@@ -724,6 +724,97 @@ test("test_error_when_library_not_found", async () => {
   expect(args.some((arg) => arg instanceof Error)).toBe(true);
 });
 
+/** 外部ライブラリの代役を `delayMs` 遅らせて配る URL の経路。名前ごとに別のモジュールになる */
+const slowLibPath = ({
+  delayMs,
+  name,
+}: {
+  delayMs: number;
+  name: string;
+}): string => `/fixtures/slow-lib/${String(delayMs)}/${name}.js`;
+
+/** 前後に段落を持つ、外部ライブラリのマーカーの Markdown */
+const LIBRARY_MARKDOWN =
+  '前の段落\n\n<!-- test-lib: {"items": ["a", "b"]} -->\n\n後の段落\n';
+
+// 外部ライブラリの応答が設定した上限まで返らないと、マーカーの場所を通知ブロックに替え、遅れて届いたモジュールを使用しない（異常系（外部ライブラリの応答が上限まで返らない・通知ブロック））
+test("test_error_when_library_stalled", async () => {
+  // 準備
+  const el = createElement();
+  await loadBuilt();
+  const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  const path = slowLibPath({ delayMs: 3000, name: "stalled" });
+  // 実行
+  const started = performance.now();
+  await mountTracked({
+    el,
+    opts: {
+      markdown: LIBRARY_MARKDOWN,
+      config: { libraries: { "test-lib": path }, timeouts: { moduleSec: 1 } },
+    },
+  });
+  // 検証: 上限までは読み込み中のブロックがある
+  expect(
+    find({ type: HTMLElement, el, selector: "[data-mdmark-slot]" }).textContent,
+  ).toBe(LOADING_TEXT);
+  await vi.waitFor(() => {
+    expect(el.querySelector(".mdmark-notice")).not.toBeNull();
+  });
+  expect(performance.now() - started).toBeGreaterThanOrEqual(1000);
+  const args = errorSpy.mock.calls.flat();
+  expect(args).toContain("test-lib");
+  expect(args).toContain(`${location.origin}${path}`);
+  const text = args.map(String).join(" ");
+  expect(text).toContain("1 秒");
+  expect(text).toContain("timeouts.moduleSec");
+  // モジュールが届いた後も、描かせない
+  await vi.waitFor(() => {
+    expect(countRequests(path)).toBe(1);
+  });
+  await import(/* @vite-ignore */ `${location.origin}${path}`);
+  expect(el.querySelector(".mdmark-notice")).not.toBeNull();
+  expect(el.textContent).not.toContain("drawn:");
+  expect(paragraphTexts(el)).toEqual(["前の段落", "後の段落"]);
+});
+
+// 読み込みを待つ上限が範囲外の値なら無視し、既定の上限で描く（正常系（読み込みを待つ上限の値の誤り））
+test("test_normal_when_module_timeout_invalid", async () => {
+  // 準備
+  await loadBuilt();
+  const cases = [0, 1.5, "1"].map((moduleSec) => ({
+    moduleSec,
+    el: createElement(),
+  }));
+  // 実行
+  for (const [index, { moduleSec, el }] of cases.entries()) {
+    await mountTracked({
+      el,
+      opts: {
+        markdown: LIBRARY_MARKDOWN,
+        config: {
+          libraries: {
+            "test-lib": slowLibPath({
+              delayMs: 2000,
+              name: `invalid-${String(index)}`,
+            }),
+          },
+          timeouts: { moduleSec: unchecked<number>(moduleSec) },
+        },
+      },
+    });
+  }
+  // 検証
+  for (const { moduleSec, el } of cases) {
+    await vi.waitFor(() => {
+      expect(
+        el.querySelector("[data-mdmark-slot]")?.textContent,
+        String(moduleSec),
+      ).toBe("drawn:a,b");
+    });
+    expect(el.querySelector(".mdmark-notice"), String(moduleSec)).toBeNull();
+  }
+});
+
 /** 名前と値の 3 行を持つ、名前の列を絞り込む表の Markdown */
 const FILTER_TABLE_MARKDOWN = [
   '<!-- table: {"kind": "data", "columns": {"名前": {"filter": {}}}} -->',

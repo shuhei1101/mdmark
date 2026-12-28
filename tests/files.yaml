@@ -3024,6 +3024,12 @@ files:
     related:
       - to: IF-655-1
         type: tests
+  - path: integration/lib/set-default-timeouts.browser.test.ts
+    description: 'インターフェース定義『待ちの上限の既定を指定する』の正常系と異常系のフローを確認する結合テストで、この操作の入出力を変えた際に参照する。'
+    tags: [topic:結合テスト, tool:vitest, topic:api, topic:タイムアウト]
+    related:
+      - to: IF-1142-1
+        type: tests
   - path: integration/terminal.ts
     description: '結合テストが使用する一時の端末（環境変数・端末の設定と状態の配置場所・settings.json のパス）と、tmux・systemd --user が使用できるかの確認を受け持ち、結合テストの準備や確認方法を変える際に参照する。'
     tags: [topic:結合テスト, tool:vitest, tool:claude-code]

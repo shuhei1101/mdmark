@@ -29,10 +29,10 @@ export const DEFAULT_DIST_TAGS = {
 
 /** テストが `PUT /mode` で切り替える代役の振る舞い */
 type Mode = {
-  /** registry: 通常・応答しない・403 */
-  registry: "ok" | "hang" | "forbidden";
-  /** 配布物: 通常・接続を切る（オフライン）・`SLOW_DIST_MS` 遅らせて返却する */
-  dist: "ok" | "drop" | "slow";
+  /** registry: 通常・応答しない・403・`SLOW_REGISTRY_MS` 遅らせて返却する */
+  registry: "ok" | "hang" | "forbidden" | "slow";
+  /** 配布物: 通常・接続を切る（オフライン）・`SLOW_DIST_MS` 遅らせて返却する・応答しない */
+  dist: "ok" | "drop" | "slow" | "hang";
 };
 
 /** registry の要求 1 つの `Accept` と、受けた時刻と、拡張機能に接続を閉じられた時刻（ミリ秒） */
@@ -54,6 +54,8 @@ type Stub = {
   mode: Mode;
   /** 受けた要求の経路（`/registry` と `/mdmark@{バージョン}/dist/{ファイル}`） */
   requests: string[];
+  /** 受けた要求のうち、メソッドが `HEAD` のものの経路（`requests` と一緒に空にする） */
+  headRequests: string[];
   /** `/registry` の要求ごとの `Accept` と時刻（`requests` と一緒に空にする） */
   registryRequests: RegistryRequestTiming[];
 };
@@ -84,6 +86,9 @@ const sendJson = ({
 
 /** 配布物を遅らせて返却するときの遅れ（ミリ秒）。読み込み中の表示を出す 1 秒より長くする */
 const SLOW_DIST_MS = 6000;
+
+/** registry の応答を遅らせるときの遅れ（ミリ秒）。前回のバージョンがある場合の上限 3 秒より長くする */
+const SLOW_REGISTRY_MS = 4000;
 
 /** 配布物が無いバージョン: `@9.9.9` の配布物には 404 を返却する */
 const MISSING_VERSION = "9.9.9";
@@ -163,10 +168,15 @@ const serveRegistry = ({
     response.end();
     return;
   }
-  sendJson({
-    response,
-    body: { name: NPM_PACKAGE_NAME, "dist-tags": stub.distTags },
-  });
+  setTimeout(
+    () => {
+      sendJson({
+        response,
+        body: { name: NPM_PACKAGE_NAME, "dist-tags": stub.distTags },
+      });
+    },
+    stub.mode.registry === "slow" ? SLOW_REGISTRY_MS : 0,
+  );
 };
 
 /** 配布物の要求を記録し、代役の振る舞いに合わせて接続を切る・遅らせてから配布物を返却する */
@@ -183,6 +193,12 @@ const serveDistRequest = async ({
   };
 }): Promise<void> => {
   stub.requests.push(path);
+  if (request.method === "HEAD") {
+    stub.headRequests.push(path);
+  }
+  if (stub.mode.dist === "hang") {
+    return;
+  }
   if (stub.mode.dist === "drop") {
     request.socket.destroy();
     return;
@@ -195,7 +211,21 @@ const serveDistRequest = async ({
   await serveDist({ path, distDir, response });
 };
 
-/** 待ち受けを始めていない代役の配信のサーバーを作る。配布物と registry に加えて、テストが状態を切り替える `PUT /registry`・`PUT /mode` と、受けた要求を読み込む `GET /requests`・`DELETE /requests`・`GET /registry-requests` を持つ */
+/** テストが読み込む記録のうち、`requests` 以外のもの。該当する経路でなければ `undefined` */
+const recordOfPath = ({
+  stub,
+  path,
+}: {
+  stub: Stub;
+  path: string;
+}): unknown[] | undefined => {
+  if (path === "/head-requests") {
+    return stub.headRequests;
+  }
+  return path === "/registry-requests" ? stub.registryRequests : undefined;
+};
+
+/** 待ち受けを始めていない代役の配信のサーバーを作る。配布物と registry に加えて、テストが状態を切り替える `PUT /registry`・`PUT /mode` と、受けた要求を読み込む `GET /requests`・`DELETE /requests`・`GET /head-requests`・`GET /registry-requests` を持つ */
 export const createStubServer = ({
   stub,
   distDir,
@@ -211,13 +241,15 @@ export const createStubServer = ({
       if (path === "/requests") {
         if (request.method === "DELETE") {
           stub.requests.length = 0;
+          stub.headRequests.length = 0;
           stub.registryRequests.length = 0;
         }
         sendJson({ response, body: stub.requests });
         return;
       }
-      if (path === "/registry-requests") {
-        sendJson({ response, body: stub.registryRequests });
+      const record = recordOfPath({ stub, path });
+      if (record !== undefined) {
+        sendJson({ response, body: record });
         return;
       }
       if (path === "/mode" && request.method === "PUT") {
@@ -225,8 +257,8 @@ export const createStubServer = ({
           value: await readJson(request),
           is: objectOf({
             required: {
-              registry: oneOf(["ok", "hang", "forbidden"] as const),
-              dist: oneOf(["ok", "drop", "slow"] as const),
+              registry: oneOf(["ok", "hang", "forbidden", "slow"] as const),
+              dist: oneOf(["ok", "drop", "slow", "hang"] as const),
             },
           }),
         });

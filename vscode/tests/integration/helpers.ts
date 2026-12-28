@@ -676,8 +676,8 @@ export const stub = {
   },
   /** 振る舞いを決める */
   async setMode(mode: {
-    registry: "ok" | "hang" | "forbidden";
-    dist: "ok" | "drop" | "slow";
+    registry: "ok" | "hang" | "forbidden" | "slow";
+    dist: "ok" | "drop" | "slow" | "hang";
   }): Promise<void> {
     await fetch(`${STUB_ORIGIN}/mode`, {
       method: "PUT",
@@ -688,6 +688,13 @@ export const stub = {
   async requests(): Promise<string[]> {
     return checked({
       value: await (await fetch(`${STUB_ORIGIN}/requests`)).json(),
+      is: arrayOf(isString),
+    });
+  },
+  /** 受けた要求のうち、メソッドが `HEAD` のものの経路 */
+  async headRequests(): Promise<string[]> {
+    return checked({
+      value: await (await fetch(`${STUB_ORIGIN}/head-requests`)).json(),
       is: arrayOf(isString),
     });
   },
@@ -759,8 +766,8 @@ export const extensionLogSince = async (offset: number): Promise<string[]> => {
     .filter((line) => line !== "");
 };
 
-/** 拡張機能が書き出しの配布物を保存するフォルダ（`ExtensionContext.globalStorageUri` の `dist/`） */
-const savedDistDir = (): string => {
+/** 拡張機能の保存先（`ExtensionContext.globalStorageUri`）の下の場所 */
+const globalStoragePath = (name: string): string => {
   const userDataDir = process.env["MDMARK_TEST_USER_DATA_DIR"];
   assert.ok(userDataDir, "ユーザーデータの場所が無い");
   return join(
@@ -768,8 +775,19 @@ const savedDistDir = (): string => {
     "User",
     "globalStorage",
     EXTENSION_ID.toLowerCase(),
-    "dist",
+    name,
   );
+};
+
+/** 拡張機能が書き出しの配布物を保存するフォルダ */
+const savedDistDir = (): string => globalStoragePath("dist");
+
+/** まとめた拡張の保存先のフォルダの代わりに、同じ名前のファイルを配置し、書き込めなくする */
+export const blockExtensionStorage = async (): Promise<void> => {
+  const path = globalStoragePath("extensions");
+  await rm(path, { recursive: true, force: true });
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, "");
 };
 
 /** 保存した配布物を、`versions` のフォルダのみがある状態にする */
@@ -871,6 +889,8 @@ export const resetEnvironment = async (): Promise<void> => {
     "preview.theme",
     "colorTheme",
     "export.outputDir",
+    "timeouts.responseSec",
+    "timeouts.printSec",
   ]) {
     await setSetting({ key, value: undefined });
   }
@@ -879,6 +899,7 @@ export const resetEnvironment = async (): Promise<void> => {
   }
   createdFiles.clear();
   await resetSavedDist([]);
+  await rm(globalStoragePath("extensions"), { recursive: true, force: true });
   await writeZoom(undefined);
   await stub.setDistTags({ ...DEFAULT_DIST_TAGS });
   await stub.setMode({ registry: "ok", dist: "ok" });
@@ -926,8 +947,48 @@ export const installMessages = (): void => {
   });
 };
 
+/** 進捗の通知（`window.withProgress`）1 つの記録 */
+type ProgressRecord = {
+  title: string | undefined;
+  /** 通知を閉じた時点で出ていた誤りの通知の数。まだ閉じていなければ `undefined` */
+  errorsAtClose: number | undefined;
+};
+
+/** 進捗の通知の記録 */
+export const progresses: ProgressRecord[] = [];
+
+let progressInstalled = false;
+
+/** `window.withProgress` を、通知を出さずに処理を実行して記録する関数に替える（1 度だけ） */
+export const installProgress = (): void => {
+  if (progressInstalled) {
+    return;
+  }
+  progressInstalled = true;
+  Reflect.set(
+    vscode.window,
+    "withProgress",
+    async (
+      ...[options, task]: [
+        options: vscode.ProgressOptions,
+        task: () => PromiseLike<unknown>,
+      ]
+    ) => {
+      const record: ProgressRecord = {
+        title: options.title,
+        errorsAtClose: undefined,
+      };
+      progresses.push(record);
+      const result = await task();
+      record.errorsAtClose = messages.error.length;
+      return result;
+    },
+  );
+};
+
 /** 通知の記録を空にする */
 export const clearMessages = (): void => {
+  progresses.length = 0;
   messages.info.length = 0;
   messages.error.length = 0;
   messages.infoItems.length = 0;

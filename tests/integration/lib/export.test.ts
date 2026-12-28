@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { textMatching } from "../../matchers.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../../unit/helpers/diagrams.ts";
+import { startStalledServer } from "../../unit/helpers/stalled.ts";
 import { textAt, valueAt } from "../../value-at.ts";
 import {
   copyMermaidVendor,
@@ -170,6 +171,39 @@ test("test_normal", async () => {
     page.locator('article p a[href="api.md"]').count(),
   ).resolves.toBe(1);
   await expect(page.evaluate(() => "__ran" in window)).resolves.toBe(false);
+  await page.close();
+});
+
+// 応答しないモジュールを上限で打ち切って警告に出し、ほかを埋めて書き出す（正常系（モジュールの取得先が応答しない））
+test("test_normal_when_module_stalled", async () => {
+  // 準備
+  const dir = await createTempDir();
+  const { url } = await startStalledServer();
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": `libraries:\n  test-lib: ${url}test-lib.js\ntimeouts:\n  moduleSec: 1\n`,
+      "guide.md":
+        '# ガイド\n\n<!-- test-lib: {"items": ["a"]} -->\n\n本文のほかの部分\n',
+    },
+  });
+  // 実行
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
+  // 検証
+  expect(result.code).toBe(0);
+  const warning = linesOf(result.stderr).find((line) =>
+    line.includes("test-lib"),
+  );
+  expect(warning).toContain("1 秒");
+  expect(warning).toContain("timeouts.moduleSec");
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "guide.html"),
+  });
+  await page.waitForSelector(".zq-notice");
+  await expect(page.locator(".zq-notice").count()).resolves.toBe(1);
+  await expect(page.locator("article").innerText()).resolves.toContain(
+    "本文のほかの部分",
+  );
   await page.close();
 });
 

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import * as vscode from "vscode";
 import {
   clearMessages,
+  distPath,
   distRequests,
   guideMarkdown,
   inspect,
@@ -14,14 +15,20 @@ import {
   messages,
   opened,
   openMarkdown,
+  recordedPanels,
   resetEnvironment,
+  setSetting,
   stub,
   waitFor,
+  waitForRendered,
   workspaceDir,
   writeFixture,
 } from "./helpers.ts";
 
 // 前回のバージョン（globalState）が空の状態で実行する。このファイルより前に、dist-tags から決めたバージョンを記載するテストを実行しない
+
+/** 読み込み中の要素 */
+const LOADING = '[role="status"]';
 
 suite("バージョンを決められない（前回のバージョンが空）", () => {
   suiteSetup(() => {
@@ -38,6 +45,7 @@ suite("バージョンを決められない（前回のバージョンが空）"
       relative: "guide.md",
       content: await guideMarkdown(),
     });
+    await setSetting({ key: "timeouts.responseSec", value: 2 });
     await stub.setMode({ registry: "hang", dist: "ok" });
     await openMarkdown("guide.md");
     // 実行
@@ -72,6 +80,7 @@ suite("バージョンを決められない（前回のバージョンが空）"
       relative: "guide.md",
       content: await guideMarkdown(),
     });
+    await setSetting({ key: "timeouts.responseSec", value: 2 });
     await stub.setMode({ registry: "hang", dist: "ok" });
     await openMarkdown("guide.md");
     clearMessages();
@@ -85,5 +94,39 @@ suite("バージョンを決められない（前回のバージョンが空）"
     );
     assert.deepStrictEqual(opened, []);
     assert.ok(!existsSync(join(workspaceDir(), "guide.html")));
+  });
+
+  // 前回のバージョンが無いときは、registry の遅い応答を長い上限まで待ち、待つ間に読み込み中を出す（前回のバージョンを記録するため、このファイルの最後に配置する）
+  test("test_normal_when_registry_slow_without_last_version", async () => {
+    // 準備
+    await writeFixture({
+      relative: "guide.md",
+      content: await guideMarkdown(),
+    });
+    await stub.setMode({ registry: "slow", dist: "ok" });
+    await openMarkdown("guide.md");
+    // 実行: コマンドは registry の応答を待つため、終わる前にパネルを確認する
+    const command = vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    await waitFor({
+      condition: () => recordedPanels().length === 1,
+      options: { message: "registry の応答の前にパネルが無い" },
+    });
+    const record = lastPanel();
+    // 検証: 応答を待つ間に、読み込み中の要素がある
+    await waitFor({
+      condition: async () =>
+        (await inspect({ selector: LOADING }).catch(() => [])).length === 1,
+      options: { message: "読み込み中の要素が出ない" },
+    });
+    assert.deepStrictEqual(await distRequests(), []);
+    await command;
+    await waitForRendered({ record });
+    assert.ok(
+      (await distRequests()).includes(
+        distPath({ version: "0.10.0", file: "index.js" }),
+      ),
+    );
+    assert.ok(!record.received.some(({ type }) => type === "loadFailed"));
+    assert.deepStrictEqual(await inspect({ selector: LOADING }), []);
   });
 });

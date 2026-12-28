@@ -840,6 +840,7 @@ suite("プレビューを開く", () => {
     await waitForRendered({ record: lastPanel() });
     await closePreviews();
     await setSetting({ key: "version", value: "develop" });
+    await setSetting({ key: "timeouts.responseSec", value: 2 });
     await stub.setMode({ registry: "hang", dist: "ok" });
     await stub.clear();
     await openMarkdown("guide.md");
@@ -871,6 +872,56 @@ suite("プレビューを開く", () => {
         distPath({ version: "0.6.0", file: "index.js" }),
       ),
     );
+  });
+
+  // 配布物の応答が無い場合、設定した上限で描けない理由に切り替え、上限と設定のキーを出力チャネルに出す
+  test("test_error_when_distribution_stalled", async () => {
+    // 準備
+    await setSetting({ key: "timeouts.responseSec", value: 2 });
+    await stub.setMode({ registry: "ok", dist: "hang" });
+    await writeFixture({
+      relative: "guide.md",
+      content: await guideMarkdown(),
+    });
+    await openMarkdown("guide.md");
+    const logOffset = await extensionLogSize();
+    // 実行
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    const record = lastPanel();
+    // 検証
+    await waitFor({
+      condition: () =>
+        record.received.some(({ type }) => type === "loadFailed"),
+      options: { message: "loadFailed が届かない" },
+    });
+    assert.deepStrictEqual(
+      record.received.find(({ type }) => type === "loadFailed"),
+      { type: "loadFailed", reason: "offline", timedOut: true },
+    );
+    await waitFor({
+      condition: async () =>
+        (
+          await inspect({
+            selector: '.mdmark-preview-notice [data-action="reload"]',
+          })
+        ).length === 1,
+      options: { message: "「リロード」のボタンが無い" },
+    });
+    assert.ok(
+      !(await inspect({ selector: '[role="status"]' })).some(({ text }) =>
+        text.includes("読み込んでいます"),
+      ),
+    );
+    await waitFor({
+      condition: async () =>
+        (await extensionLogSince(logOffset)).some(
+          (line) =>
+            line.includes("2 秒") &&
+            line.includes("mdmark.timeouts.responseSec"),
+        ),
+      options: { message: "上限と設定のキーが出力チャネルに出ない" },
+    });
+    assert.deepStrictEqual(await stub.headRequests(), []);
   });
 
   // registry の応答が待ちの上限まで返らない場合、前回のバージョンで描く
