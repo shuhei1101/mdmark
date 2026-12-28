@@ -564,6 +564,10 @@ test("test_selected_ends_when_triple_clicked", async () => {
   expect(selectedEnds({ root, range })).toEqual({ first, last: first });
   range.setEnd(next.parentElement ?? next, 0);
   expect(selectedEnds({ root, range })).toEqual({ first, last: first });
+  // 実行・検証: 始まりが前のブロックの末尾
+  range.setStart(first.parentElement ?? first, 1);
+  range.setEnd(next, next.length);
+  expect(selectedEnds({ root, range })).toEqual({ first: next, last: next });
 });
 
 // 始まりか終わりが付けられない場所にある選択を受け付けない（正常系）
@@ -606,18 +610,33 @@ test("test_span_of_when_boundary_not_counted", async () => {
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  const spanFrom = (container: Node, offset: number) => {
+  const spanFrom = ({
+    container,
+    offset,
+  }: {
+    container: Node;
+    offset: number;
+  }) => {
     const range = document.createRange();
     range.setStart(container, offset);
     range.setEnd(paragraph, paragraph.childNodes.length);
     return spanOf({ collected: commentText({ root }), range });
   };
   // 実行・検証
-  expect(spanFrom(paragraph, 1)).toEqual({ start: 1, end: 2 });
-  expect(spanFrom(label, 1)).toEqual({ start: 1, end: 2 });
+  expect(spanFrom({ container: paragraph, offset: 1 })).toEqual({
+    start: 1,
+    end: 2,
+  });
+  expect(spanFrom({ container: label, offset: 1 })).toEqual({
+    start: 1,
+    end: 2,
+  });
   // 検証: 後ろに数える文字が無い
   paragraph.lastChild?.remove();
-  expect(spanFrom(label, 1)).toEqual({ start: 1, end: 1 });
+  expect(spanFrom({ container: label, offset: 1 })).toEqual({
+    start: 1,
+    end: 1,
+  });
 });
 
 // 文字のセクションが置き換わった後も、同じ文字の範囲を作る（正常系）

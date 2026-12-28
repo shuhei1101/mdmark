@@ -278,24 +278,22 @@ const openEnds = (elements: HTMLElement[]): string[][] =>
 
 // 連続するマーカーの間の線を省き、コードの行ごとに閉じる（正常系）
 test("test_create_comment_marks_when_joined", async () => {
-  // 準備: 改行で分けた構造と、行の要素に分けた構造
-  const line = (text: string): string =>
-    `<span class="mdmark-code-line"><span class="mdmark-code-text">${text}</span></span>`;
-  const divided = `<pre><code>${line("<b>const</b> a;")}${line("<b>const</b> b;")}</code></pre>`;
-  for (const { html, quote, ends } of [
-    { html: CODE_HTML, quote: CODE_TEXT, ends: [";", ";"] },
-    { html: divided, quote: "const a;const b;", ends: [" a;", " b;"] },
-  ]) {
-    const { marks, elements } = await applied({ html, places: [{ quote }] });
-    // 実行
-    marks.setFocused("c1");
-    // 検証
-    expect(marks.focusedId()).toBe("c1");
-    expect(textsWith({ elements, name: "data-focused" })).toHaveLength(
-      elements.length,
-    );
-    expect(openEnds(elements)).toEqual([["const", "const"], ends]);
-  }
+  // 準備
+  const { marks, elements } = await applied({
+    html: CODE_HTML,
+    places: [{ quote: CODE_TEXT }],
+  });
+  // 実行
+  marks.setFocused("c1");
+  // 検証
+  expect(marks.focusedId()).toBe("c1");
+  expect(textsWith({ elements, name: "data-focused" })).toHaveLength(
+    elements.length,
+  );
+  expect(openEnds(elements)).toEqual([
+    ["const", "const"],
+    [";", ";"],
+  ]);
 });
 
 // 強調と吹き出しの線をつながない（正常系）

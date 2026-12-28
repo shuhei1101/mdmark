@@ -611,7 +611,7 @@ const titleOf = (bubble: HTMLElement): string =>
 const headingsOf = (bubble: HTMLElement): Array<[string, boolean]> =>
   [
     ...bubble.querySelectorAll<HTMLElement>("section > .mdmark-comment-quote"),
-  ].map((element) => [element.textContent, element.hidden]);
+  ].map((element) => [element.textContent, element.hidden === true]);
 
 // 削除でまとまりが 1 つになったら、タイトルとまとまりを合わせる（正常系）
 test("test_attach_comment_actions_when_group_removed", async () => {

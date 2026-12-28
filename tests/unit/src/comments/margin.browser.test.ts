@@ -53,15 +53,9 @@ const describeByText = (mark: HTMLElement) => ({
 });
 
 /** 余白のマーカーを付け、後始末のために削除する関数を記録する */
-const attachTracked = async (
-  content: HTMLElement,
-  describe: (mark: HTMLElement) => {
-    quote: string;
-    ranges: string[];
-  } = describeByText,
-): Promise<() => void> => {
+const attachTracked = async (content: HTMLElement): Promise<() => void> => {
   const { attachMarginMarkers } = await loadMargin();
-  const detach = attachMarginMarkers({ content, describe });
+  const detach = attachMarginMarkers({ content, describe: describeByText });
   detachers.push(detach);
   return detach;
 };
@@ -395,12 +389,15 @@ test("test_attach_margin_markers_when_split", async () => {
   const content = createContent(
     `<p style="${PARAGRAPH_STYLE}"><mark class="mdmark-comment-mark" tabindex="0" id="m1">設定の</mark><mark class="mdmark-comment-mark">theme</mark><mark class="mdmark-comment-mark" tabindex="0" id="m2">に記載</mark></p>`,
   );
+  const { attachMarginMarkers } = await loadMargin();
   // 実行
-  await attachTracked(content, (mark) =>
-    mark.id === "m1"
-      ? { quote: "設定の theme", ranges: ["r1"] }
-      : { quote: "設定の theme", ranges: ["r1", "r2"] },
-  );
+  const detach = attachMarginMarkers({
+    content,
+    describe: (mark) => ({
+      quote: "設定の theme",
+      ranges: mark.id === "m1" ? ["r1"] : ["r1", "r2"],
+    }),
+  });
   // 検証
   await vi.waitFor(() => {
     expect(markersOf(content)).toHaveLength(1);
@@ -408,4 +405,5 @@ test("test_attach_margin_markers_when_split", async () => {
   expect(markersOf(content)[0]?.getAttribute("aria-label")).toBe(
     "コメント 2 件、「設定の theme」",
   );
+  detach();
 });
