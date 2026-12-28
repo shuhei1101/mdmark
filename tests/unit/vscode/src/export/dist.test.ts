@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import type { Logger } from "../../../../../vscode/src/log.ts";
+import { LONG_TEST_TIMEOUT_MS } from "../../../../timeouts.ts";
 import { LONG_LIMIT } from "../../../helpers/limits.ts";
 import { startStalledServer } from "../../../helpers/stalled.ts";
 
@@ -36,8 +37,6 @@ const VERSION = "9.9.9";
 const DEVELOP = "9.9.9-develop.g1234567";
 /** `vscode/` の複製から除外する、依存と生成物・取得物（`vscode/` からの相対パス） */
 const EXCLUDED = ["node_modules", ".vscode-test", "out", "dist", "media"];
-/** 拡張機能のビルドの待ち（`tests/unit/vscode/scripts/build.test.ts` の `BUILD_TIMEOUT_MS` と同じ） */
-const BUILD_TIMEOUT_MS = 120_000;
 
 /** `renderForMount` を公開する ES モジュール */
 const SUPPORTED = [
@@ -373,5 +372,5 @@ test(
     expect(body).not.toContain("require(");
     expect(await readdir(join(root, "dist"))).toContain("extension.cjs");
   },
-  BUILD_TIMEOUT_MS,
+  LONG_TEST_TIMEOUT_MS,
 );

@@ -380,9 +380,7 @@ suite("プレビューを開く", () => {
   });
 
   // mermaid の読み込み先の origin を CSP に入れ、違反を出さずに mermaid の図を描く（正常系（mermaid のコードブロック））
-  test("test_normal_when_mermaid", async function () {
-    // 5MB の mermaid の読み込みと描画を最大 60 秒待つ
-    this.timeout(90000);
+  test("test_normal_when_mermaid", async () => {
     // 準備
     const mermaid = await startMermaidServer();
     try {

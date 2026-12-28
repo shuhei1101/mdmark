@@ -341,9 +341,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
   });
 
   // 差分のパネルは変更後の側のエディタと合わせ、削除したブロックを飛ばしてその行のブロックを先頭に配置する
-  test("test_normal_when_diff_preview", async function () {
-    // 長い文書の差分の描画と、先頭の行が止まるまでの待ちに時間がかかる
-    this.timeout(60000);
+  test("test_normal_when_diff_preview", async () => {
     // 準備
     const after = longDocument(true);
     const view = await createDiffRepo({ before: longDocument(false), after });

@@ -129,15 +129,12 @@ const settle = (): Promise<void> =>
 
 /** 動画と音声の読み込みが始まるまで待つ */
 const waitForLoads = (media: HTMLMediaElement[]): Promise<void> =>
-  vi.waitFor(
-    () => {
-      for (const item of media) {
-        expect(item.getAttribute("preload")).toBe("metadata");
-        expect(item.readyState).toBeGreaterThanOrEqual(1);
-      }
-    },
-    { timeout: 5_000 },
-  );
+  vi.waitFor(() => {
+    for (const item of media) {
+      expect(item.getAttribute("preload")).toBe("metadata");
+      expect(item.readyState).toBeGreaterThanOrEqual(1);
+    }
+  });
 
 /** 解放されるまで待つ */
 const waitForRelease = (media: HTMLMediaElement): Promise<void> =>

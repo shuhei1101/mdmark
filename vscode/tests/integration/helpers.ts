@@ -23,6 +23,7 @@ import {
   objectOf,
   oneOf,
 } from "../../../src/shared/narrow.logic.ts";
+import { WAIT_TIMEOUT_MS } from "../../../tests/timeouts.ts";
 import type {
   AxeViolation,
   HostMessage,
@@ -438,7 +439,7 @@ export const waitFor = async ({
     message?: string | (() => string | Promise<string>);
   };
 }): Promise<void> => {
-  const timeout = options.timeout ?? 15000;
+  const timeout = options.timeout ?? WAIT_TIMEOUT_MS;
   const start = Date.now();
   while (!(await condition())) {
     if (Date.now() - start > timeout) {

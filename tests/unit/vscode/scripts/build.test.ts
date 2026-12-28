@@ -3,6 +3,7 @@ import { cp, mkdtemp, readdir, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import { afterEach, expect, test } from "vitest";
+import { LONG_TEST_TIMEOUT_MS } from "../../../timeouts.ts";
 
 /** 拡張機能のビルドを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadBuild = () => import("../../../../vscode/scripts/build.ts");
@@ -11,8 +12,6 @@ const REPO_ROOT = resolve(import.meta.dirname, "../../../..");
 const roots: string[] = [];
 /** `vscode/` の複製から除外する、依存と生成物・取得物（`vscode/` からの相対パス） */
 const EXCLUDED = ["node_modules", ".vscode-test", "out", "dist", "media"];
-/** Vite と React Compiler のビルドを含むテストの待ち（単独で 17〜30 秒かかり、他のテストと並べると延びるため、測った最大の 4 倍にする） */
-const BUILD_TIMEOUT_MS = 120_000;
 
 afterEach(async () => {
   await Promise.all(
@@ -73,7 +72,7 @@ test(
     expect(existsSync(join(root, "out"))).toBe(false);
     expect(existsSync(join(root, "media", "test"))).toBe(false);
   },
-  BUILD_TIMEOUT_MS,
+  LONG_TEST_TIMEOUT_MS,
 );
 
 // 結合テストのビルドでは axe を media/test に複写する（正常系）
@@ -91,5 +90,5 @@ test(
     const preview = await readFile(join(root, "media", "preview.js"), "utf8");
     expect(preview).not.toContain("axe-core");
   },
-  BUILD_TIMEOUT_MS,
+  LONG_TEST_TIMEOUT_MS,
 );

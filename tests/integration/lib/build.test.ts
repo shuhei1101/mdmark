@@ -20,6 +20,7 @@ import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { MAX_DIST_FILE_BYTES, main } from "../../../scripts/build.ts";
 import { failureOf } from "../../checked.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
+import { LONG_TEST_TIMEOUT_MS } from "../../timeouts.ts";
 import { unchecked } from "../../unchecked.ts";
 import { copyPluginInputs, writeRootPackageJson } from "../plugin-inputs.ts";
 
@@ -27,11 +28,6 @@ const execFileAsync = promisify(execFile);
 
 // リポジトリの直下
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
-
-// ビルド（型定義を記載する `tsc` を含む）を子プロセスで実行するテストの待つ上限（ミリ秒）。
-// WSL2 の /mnt/c 上で、このファイル単独 5 回と integration-node 全件 3 回を実行した所要時間の最大は 128.6 秒（削除した test_normal_when_schema_change_listed）。
-// 128.6 秒 × 1.5 = 192.9 秒を 10 秒単位で切り上げて 200 秒にした。残したテストの全件 2 回の最大は 99.2 秒（test_normal_when_version_given）で、この上限に収まる
-const BUILD_TIMEOUT_MS = 200_000;
 
 const createdRoots: string[] = [];
 
@@ -197,7 +193,7 @@ afterEach(async () => {
 });
 
 // version.ini のバージョンを埋めてビルドする（正常系）
-test("test_normal", { timeout: BUILD_TIMEOUT_MS }, async () => {
+test("test_normal", { timeout: LONG_TEST_TIMEOUT_MS }, async () => {
   // 準備
   const root = await createWorkTree("v0.0.0\n");
   // `retired-diagrams.mjs` を持つ移行の手順のフォルダ
@@ -309,7 +305,7 @@ test("test_normal", { timeout: BUILD_TIMEOUT_MS }, async () => {
 
 // --version で指定したバージョンを埋めてビルドする（正常系）
 test("test_normal_when_version_given", {
-  timeout: BUILD_TIMEOUT_MS,
+  timeout: LONG_TEST_TIMEOUT_MS,
 }, async () => {
   // 準備
   const root = await createWorkTree("v0.0.0\n");
@@ -339,7 +335,7 @@ test("test_error_when_version_format_invalid", async () => {
 // 上限を超えた配布ファイルがあると、記載した配布物を削除して終わる（異常系）
 // コマンドに上限を差し替えるインターフェースが無いため、main に maxBytes: 1 を指定する
 test("test_error_when_dist_file_too_large", {
-  timeout: BUILD_TIMEOUT_MS,
+  timeout: LONG_TEST_TIMEOUT_MS,
 }, async () => {
   // 準備
   const root = await createWorkTree("v0.0.0\n");
@@ -368,7 +364,7 @@ const appendToEntry = async ({
 
 // 下限に無い API を確認せずに使用すると、記載した配布物を削除して終わる（異常系）
 test("test_error_when_api_missing_in_baseline_browser", {
-  timeout: BUILD_TIMEOUT_MS,
+  timeout: LONG_TEST_TIMEOUT_MS,
 }, async () => {
   // 準備
   const root = await createWorkTree("v0.0.0\n");
@@ -450,7 +446,7 @@ test("test_error_when_steps_invalid", async () => {
 
 // 出したバージョンのフォルダへ移行の手順の配布物を書き込まず、出していないバージョンのフォルダにだけ書き込む（正常系（出したバージョンの移行の手順を書き換えない））
 test("test_normal_when_released_migrations_kept", {
-  timeout: BUILD_TIMEOUT_MS * 2,
+  timeout: LONG_TEST_TIMEOUT_MS,
 }, async () => {
   // 準備
   const root = await createWorkTree("v0.3.0\n");
@@ -514,7 +510,9 @@ test("test_normal_when_released_migrations_kept", {
 });
 
 // --develop でビルドメタデータを添えたバージョンを埋める（正常系（develop のビルド））
-test("test_normal_when_develop", { timeout: BUILD_TIMEOUT_MS }, async () => {
+test("test_normal_when_develop", {
+  timeout: LONG_TEST_TIMEOUT_MS,
+}, async () => {
   // 準備
   const root = await createWorkTree("v0.0.0\n");
   await git({ root, args: ["init", "--quiet"] });

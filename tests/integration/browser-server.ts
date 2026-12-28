@@ -24,14 +24,17 @@ const browser = await chromium.connect(server.wsEndpoint(), {
 try {
   // 最初のストーリーを開いて、Vite が依存をまとめ終えるまで待つ
   const page = await browser.newPage();
+  // 0 は上限なしになるため、残り時間が無い場合も 1 にする
+  const deadline = Date.now() + WARM_UP_TIMEOUT_MS;
+  const remaining = () => Math.max(1, deadline - Date.now());
   for (const id of WARM_UP_STORIES) {
     await page.goto(`${storybookUrl}/iframe.html?id=${id}&viewMode=story`, {
-      timeout: WARM_UP_TIMEOUT_MS,
+      timeout: remaining(),
     });
     await page.waitForFunction(
       () => document.body.classList.contains("sb-show-main"),
       undefined,
-      { timeout: WARM_UP_TIMEOUT_MS },
+      { timeout: remaining() },
     );
   }
 } catch (error) {

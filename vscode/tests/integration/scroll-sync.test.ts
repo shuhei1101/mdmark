@@ -351,9 +351,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
   });
 
   // 倍率を変えたプレビューでも、両方の向きで同じ箇所に合わせる
-  test("test_normal_when_zoomed", async function () {
-    // 倍率ごとに長い文書を開き直し、スクロールが止まるまで待つ
-    this.timeout(90000);
+  test("test_normal_when_zoomed", async () => {
     for (const level of [1.25, 0.8]) {
       // 準備
       await writeZoom(level);

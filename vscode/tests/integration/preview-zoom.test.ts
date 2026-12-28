@@ -207,9 +207,7 @@ suite("プレビューを拡大・縮小する", () => {
   teardown(resetEnvironment);
 
   // プレビューにフォーカスがあるときのショートカットで拡大・縮小し、既定の倍率に戻す。見えている先頭のブロックは変わらない
-  test("test_normal", async function () {
-    // 長い文書の描画と、スクロールが止まるまでの待ちに時間がかかる
-    this.timeout(60000);
+  test("test_normal", async () => {
     // 準備
     const { editor, record, start } = await openLong();
     const base = await paragraphHeight();
@@ -288,8 +286,7 @@ suite("プレビューを拡大・縮小する", () => {
   });
 
   // エディタにフォーカスがあるまま、コマンドで拡大する
-  test("test_normal_when_command_palette", async function () {
-    this.timeout(60000);
+  test("test_normal_when_command_palette", async () => {
     // 準備
     const { editor, record } = await openLong();
     await vscode.window.showTextDocument(editor.document, editor.viewColumn);
@@ -313,8 +310,7 @@ suite("プレビューを拡大・縮小する", () => {
   });
 
   // 上限で拡大・下限で縮小しても、倍率を変えず zoom を送信しない
-  test("test_normal_when_at_limit", async function () {
-    this.timeout(60000);
+  test("test_normal_when_at_limit", async () => {
     // 準備
     await writeZoom(3);
     const { record } = await openLong();

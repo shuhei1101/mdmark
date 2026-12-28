@@ -19,6 +19,7 @@ import { main as buildMain } from "../../../scripts/build.ts";
 import type * as IndexModule from "../../../src/index.ts";
 import { failureOf } from "../../checked.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
+import { LONG_TEST_TIMEOUT_MS } from "../../timeouts.ts";
 import { unchecked } from "../../unchecked.ts";
 import { shopEr } from "../../unit/helpers/er.ts";
 import {
@@ -50,9 +51,6 @@ const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 
 // 配布ファイル 1 つの上限（jsDelivr の 20MB）
 const MAX_BYTES = 20 * 1024 * 1024;
-
-// バージョンを埋めたパッケージをビルドする待つ上限（ミリ秒）
-const BUILD_TIMEOUT_MS = 180_000;
 
 const createTempDir = useTempDirs();
 
@@ -123,7 +121,7 @@ beforeAll(async () => {
   await buildPackage({ version: "v0.5.0" });
   await buildPackage({ version: "v0.4.0" });
   await buildPackage({ version: "v0.5.0", options: { develop: true } });
-}, BUILD_TIMEOUT_MS * 3);
+}, LONG_TEST_TIMEOUT_MS);
 
 afterAll(async () => {
   await Promise.all(

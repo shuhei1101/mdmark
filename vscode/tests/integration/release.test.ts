@@ -5,6 +5,7 @@ import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { parse } from "yaml";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import { LONG_TEST_TIMEOUT_MS } from "../../../tests/timeouts.ts";
 import { failureOf } from "../checked.ts";
 import { listAt, textAt, valueAt } from "../value-at.ts";
 import { REPO_ROOT } from "./helpers.ts";
@@ -77,7 +78,7 @@ suite("拡張機能の配布物を作る", () => {
 
   // バージョンが合うとき、.vsix を作り、ワークフローが Release に添えた後に Marketplace へ公開する構成になっている
   test("test_normal", async function () {
-    this.timeout(PACKAGE_TIMEOUT_MS + 10000);
+    this.timeout(LONG_TEST_TIMEOUT_MS);
     // 準備
     const manifest: unknown = JSON.parse(
       await readFile(join(EXTENSION_DIR, "package.json"), "utf8"),

@@ -486,41 +486,37 @@ const MERMAID_MARKDOWN = [
 ].join("\n");
 
 // mermaid のコードブロックを図にし、再描画する前と片付けで mermaid の図を削除する（正常系）
-test(
-  "test_mount_when_mermaid",
-  async () => {
-    // 準備
-    addStyles();
-    const el = createElement();
-    const disconnect = vi.spyOn(MutationObserver.prototype, "disconnect");
-    const config = { mermaid: { url: MERMAID_URL } };
-    const handle = await mountTracked({
-      el,
-      opts: {
-        markdown: MERMAID_MARKDOWN,
-        config,
-      },
-    });
-    await vi.waitFor(
-      () => {
-        expect(
-          el.querySelectorAll('figure.mdmark-diagram[data-diagram="mermaid"]'),
-        ).toHaveLength(1);
-      },
-      { timeout: MERMAID_WAIT_MS },
-    );
-    const beforeUpdate = disconnect.mock.calls.length;
-    // 実行
-    handle.update({ markdown: MERMAID_MARKDOWN });
-    const afterUpdate = disconnect.mock.calls.length;
-    handle.destroy();
-    // 検証
-    expect(afterUpdate).toBeGreaterThan(beforeUpdate);
-    expect(disconnect.mock.calls.length).toBeGreaterThan(afterUpdate);
-    expect(el.innerHTML).toBe("");
-  },
-  MERMAID_WAIT_MS + 30_000,
-);
+test("test_mount_when_mermaid", async () => {
+  // 準備
+  addStyles();
+  const el = createElement();
+  const disconnect = vi.spyOn(MutationObserver.prototype, "disconnect");
+  const config = { mermaid: { url: MERMAID_URL } };
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: MERMAID_MARKDOWN,
+      config,
+    },
+  });
+  await vi.waitFor(
+    () => {
+      expect(
+        el.querySelectorAll('figure.mdmark-diagram[data-diagram="mermaid"]'),
+      ).toHaveLength(1);
+    },
+    { timeout: MERMAID_WAIT_MS },
+  );
+  const beforeUpdate = disconnect.mock.calls.length;
+  // 実行
+  handle.update({ markdown: MERMAID_MARKDOWN });
+  const afterUpdate = disconnect.mock.calls.length;
+  handle.destroy();
+  // 検証
+  expect(afterUpdate).toBeGreaterThan(beforeUpdate);
+  expect(disconnect.mock.calls.length).toBeGreaterThan(afterUpdate);
+  expect(el.innerHTML).toBe("");
+});
 
 // 機能 mermaid をオフにした設定では mermaid を読み込まない（正常系）
 test("test_mount_when_mermaid_disabled", async () => {

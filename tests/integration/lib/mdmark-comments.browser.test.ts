@@ -1012,9 +1012,6 @@ test("test_normal_when_comment_range_extended", async () => {
   );
 });
 
-/** iframe に開いたページが、配布物を読み込み終えるまでの待ちの上限（端末の負荷が高いと 1 秒を超える） */
-const FRESH_PAGE_WAIT_MS = 10_000;
-
 /** Vitest が動的な `import()` の書き換えに使用するオブジェクトの、`window` のキー */
 const VITEST_RUNNER_KEY = "__vitest_browser_runner__";
 
@@ -1071,9 +1068,8 @@ const openFreshPage = async ({
     window.mdmarkMount = mdmark.mount;
   `;
   opened.document.head.append(script);
-  const mount = await vi.waitFor(
-    () => must({ value: opened.mdmarkMount, what: "配布物" }),
-    { timeout: FRESH_PAGE_WAIT_MS },
+  const mount = await vi.waitFor(() =>
+    must({ value: opened.mdmarkMount, what: "配布物" }),
   );
   return {
     window: opened,
@@ -1308,14 +1304,11 @@ test("test_normal_when_comment_focused_in_closed_parts", async () => {
   expect(el.querySelector('pre [class^="hljs-"]')).toBeNull();
   await fetch("/fixtures/highlight-send/held-closed-parts");
   // 検証
-  await vi.waitFor(
-    () => {
-      expect(
-        el.querySelector('pre [class^="hljs-"] mark.mdmark-comment-mark'),
-      ).not.toBeNull();
-    },
-    { timeout: 5000 },
-  );
+  await vi.waitFor(() => {
+    expect(
+      el.querySelector('pre [class^="hljs-"] mark.mdmark-comment-mark'),
+    ).not.toBeNull();
+  });
   expect(
     commentMarks(el.querySelector("pre") ?? el)
       .map((found) => found.textContent)

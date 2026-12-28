@@ -127,49 +127,43 @@ test("test_build_tmux_args", async () => {
 });
 
 // 起動して待ち受けを待つ（正常系）
-test.skipIf(!hasTmux)(
-  "test_start_with_tmux",
-  async () => {
-    // 準備
-    const { startServer } = await loadServer();
-    const tmuxDir = await createTempDir();
-    const { env } = await createTerminal({
-      TMUX_TMPDIR: tmuxDir,
-      MDMARK_SERVE_COMMAND: `'${process.execPath}' '${join(REPO, "dist", "cli.js")}' serve`,
+test.skipIf(!hasTmux)("test_start_with_tmux", async () => {
+  // 準備
+  const { startServer } = await loadServer();
+  const tmuxDir = await createTempDir();
+  const { env } = await createTerminal({
+    TMUX_TMPDIR: tmuxDir,
+    MDMARK_SERVE_COMMAND: `'${process.execPath}' '${join(REPO, "dist", "cli.js")}' serve`,
+  });
+  const run = runReal(env);
+  cleanups.push(async () => {
+    await run({
+      command: "tmux",
+      args: ["kill-session", "-t", "=mdmark-mcp"],
     });
-    const run = runReal(env);
-    cleanups.push(async () => {
-      await run({
-        command: "tmux",
-        args: ["kill-session", "-t", "=mdmark-mcp"],
-      });
-    });
-    // 実行
-    const result = await startServer({
-      env,
-      pluginRoot: join(REPO, "plugin"),
-      version: "v0.0.0",
-      launcher: undefined,
-      run,
-      sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-      writeFile: writeText,
-    });
-    // 検証
-    expect(result.result).toBe("started");
-    expect(result.launcher).toBe("tmux");
-    expect(result.changes).toEqual([]);
-    expect(result.session).toBe("mdmark-mcp");
-    expect(result.url).toBe(
-      `http://127.0.0.1:${String(env["MDMARK_PORT"])}/mcp`,
-    );
-    // 起動するのはコミット済みの dist/cli.js で、ビルドした時点のツールを返却するため、3 つを含むことを確認する
-    expect(result.tools).toEqual(
-      expect.arrayContaining(["build_site", "check", "export_html"]),
-    );
-    expect(result.stop).toBe("tmux kill-session -t =mdmark-mcp");
-  },
-  60_000,
-);
+  });
+  // 実行
+  const result = await startServer({
+    env,
+    pluginRoot: join(REPO, "plugin"),
+    version: "v0.0.0",
+    launcher: undefined,
+    run,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    writeFile: writeText,
+  });
+  // 検証
+  expect(result.result).toBe("started");
+  expect(result.launcher).toBe("tmux");
+  expect(result.changes).toEqual([]);
+  expect(result.session).toBe("mdmark-mcp");
+  expect(result.url).toBe(`http://127.0.0.1:${String(env["MDMARK_PORT"])}/mcp`);
+  // 起動するのはコミット済みの dist/cli.js で、ビルドした時点のツールを返却するため、3 つを含むことを確認する
+  expect(result.tools).toEqual(
+    expect.arrayContaining(["build_site", "check", "export_html"]),
+  );
+  expect(result.stop).toBe("tmux kill-session -t =mdmark-mcp");
+});
 
 // systemd も tmux も使えなければ 2（異常系）
 test("test_start_server_when_launcher_missing", async () => {
@@ -740,7 +734,7 @@ test("test_start_with_systemd", async () => {
     "utf8",
   );
   expect(unitFile).toContain(`Environment="MDMARK_PORT=${String(port)}"`);
-}, 60_000);
+});
 
 // 呼んだ側の PATH の関係の無いフォルダが変わっても起動し直さない（正常系）
 test("test_start_with_systemd_when_path_differs", async () => {
@@ -790,7 +784,7 @@ test("test_start_with_systemd_when_path_differs", async () => {
   expect(has({ command: "systemctl", args: ["--user", "restart", unit] })).toBe(
     false,
   );
-}, 60_000);
+});
 
 // unit が active でなくポートが待ち受けていれば記載しない（異常系）
 test("test_start_with_systemd_when_port_taken", async () => {
@@ -981,7 +975,7 @@ test("test_start_with_tmux_when_migrating", async () => {
   const start = indexOf({ command: "tmux", args: ["new-session"] });
   expect(disable).toBeGreaterThanOrEqual(0);
   expect(start).toBeGreaterThan(disable);
-}, 60_000);
+});
 
 // 引数の tmux で unit が動いていれば unit に触れずに already_running（正常系）
 test("test_start_with_tmux_when_unit_running", async () => {
@@ -1018,4 +1012,4 @@ test("test_start_with_tmux_when_unit_running", async () => {
     false,
   );
   expect(has({ command: "tmux", args: ["new-session"] })).toBe(false);
-}, 60_000);
+});

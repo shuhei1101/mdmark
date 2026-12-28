@@ -19,6 +19,7 @@ import { promisify } from "node:util";
 import type { Metafile } from "esbuild";
 import { afterEach, expect, test, vi } from "vitest";
 import { errorOf } from "../../checked.ts";
+import { LONG_TEST_TIMEOUT_MS } from "../../timeouts.ts";
 import { unchecked } from "../../unchecked.ts";
 import { recordAt, valueAt } from "../../value-at.ts";
 import { SHORT_LIMIT } from "../helpers/limits.ts";
@@ -32,11 +33,6 @@ const loadTimeout = () => import("../../../src/shared/timeout.logic.ts");
 
 // 配布ファイル 1 つの上限（jsDelivr の 20MB）
 const MAX_BYTES = 20 * 1024 * 1024;
-
-// ビルドを丸ごと実行するテスト 1 件の待つ上限（ミリ秒）。
-// WSL2 の /mnt/c 上で、このファイル単独 5 回と test:unit 全件 6 回を実行した所要時間の最大は 40.8 秒（test_main）。
-// 40.8 秒 × 1.5 = 61.2 秒を 10 秒単位で切り上げて 70 秒にした
-const MAIN_BUILD_TIMEOUT_MS = 70_000;
 
 const entryScript = [
   "declare const __MDMARK_VERSION__: string;",
@@ -163,7 +159,7 @@ afterEach(async () => {
 });
 
 // version.ini のバージョンでビルドする（正常系）
-test("test_main", { timeout: MAIN_BUILD_TIMEOUT_MS }, async () => {
+test("test_main", { timeout: LONG_TEST_TIMEOUT_MS }, async () => {
   // 準備
   const { main } = await loadBuild();
   const root = await createBuildRoot("v0.0.0\n");
@@ -178,7 +174,7 @@ test("test_main", { timeout: MAIN_BUILD_TIMEOUT_MS }, async () => {
 
 // 指定したバージョンでビルドする（正常系）
 test("test_main_when_version_given", {
-  timeout: MAIN_BUILD_TIMEOUT_MS,
+  timeout: LONG_TEST_TIMEOUT_MS,
 }, async () => {
   // 準備
   const { main } = await loadBuild();
@@ -250,7 +246,7 @@ test("test_main_when_build_fails", async () => {
 
 // 上限を超えると dist/ を削除して終わる（異常系）
 test("test_main_when_dist_file_too_large", {
-  timeout: MAIN_BUILD_TIMEOUT_MS,
+  timeout: LONG_TEST_TIMEOUT_MS,
 }, async () => {
   // 準備
   const { main } = await loadBuild();
@@ -266,7 +262,7 @@ test("test_main_when_dist_file_too_large", {
 
 // 移行の手順の点検に誤りがあれば dist/ を書き込まずに終わる（異常系）
 test("test_main_when_migrations_invalid", {
-  timeout: MAIN_BUILD_TIMEOUT_MS,
+  timeout: LONG_TEST_TIMEOUT_MS,
 }, async () => {
   // 準備
   const { main } = await loadBuild();
@@ -294,7 +290,7 @@ test("test_main_when_migrations_invalid", {
 
 // ガイドの索引が無いページを指すと dist/ とプラグインの生成物を残さずに終わる（異常系）
 test("test_main_when_guide_index_invalid", {
-  timeout: MAIN_BUILD_TIMEOUT_MS,
+  timeout: LONG_TEST_TIMEOUT_MS,
 }, async () => {
   // 準備
   const { main } = await loadBuild();
@@ -328,7 +324,7 @@ test("test_main_when_guide_index_invalid", {
 
 // 対応ブラウザの下限に無い API を確認せずに使用すると dist/ を削除して終わる（異常系）
 test("test_main_when_api_missing_in_baseline_browser", {
-  timeout: MAIN_BUILD_TIMEOUT_MS,
+  timeout: LONG_TEST_TIMEOUT_MS,
 }, async () => {
   // 準備
   const { main } = await loadBuild();

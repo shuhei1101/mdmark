@@ -1072,13 +1072,10 @@ test("test_normal_when_mermaid_embedded", async () => {
   });
   await page.waitForSelector(
     'article figure.zq-diagram[data-diagram="mermaid"] .zq-mermaid > svg',
-    {
-      timeout: 60_000,
-    },
   );
   expect(externalRequests()).toEqual([]);
   await page.close();
-}, 180_000);
+});
 
 // 設定の map を埋める設定にコピーし、開いた HTML の map の図を設定の種類と線で描く（正常系（map の設定））
 test("test_normal_when_map_config", async () => {
@@ -1106,7 +1103,7 @@ test("test_normal_when_map_config", async () => {
   });
   expect(externalRequests()).toEqual([]);
   await page.close();
-}, 180_000);
+});
 
 /** 隠す書き出しの結合テストのフォルダを作り、隠した書き出しと `--keep-traces` の書き出しの両方を書き出す */
 const exportBothTraces = async (): Promise<{
@@ -1133,9 +1130,6 @@ const openTraces = async (file: string) => {
   const opened = await browser.openWithCsp(file);
   await opened.page.waitForSelector(
     'article figure[data-diagram="mermaid"] svg[aria-roledescription]',
-    {
-      timeout: 60_000,
-    },
   );
   await opened.page.waitForFunction(
     () =>
@@ -1199,7 +1193,7 @@ test("test_normal_when_traces_hidden", async () => {
   ).resolves.toContain("<zq-chart>{}</zq-chart>");
   await hiddenPage.close();
   await keptPage.close();
-}, 240_000);
+});
 
 // --keep-traces のとき、名前を置き換えず、コメントとバージョンを残して書き出す（正常系（隠さない書き出しを指定する））
 test("test_normal_when_traces_kept", async () => {
@@ -1225,7 +1219,7 @@ test("test_normal_when_traces_kept", async () => {
   expect(textAt({ value: doc, path: ["rendered", "html"] })).toMatch(
     /class="[^"]*\bmdmark-/,
   );
-}, 240_000);
+});
 
 // 図の文字の `<br>` を、書き出した HTML でも改行として出す（正常系（改行を持つ map の図））
 test("test_normal_when_map_labels_have_line_breaks", async () => {
@@ -1279,4 +1273,4 @@ test("test_normal_when_map_labels_have_line_breaks", async () => {
     ).toEqual([lines]);
   }
   await page.close();
-}, 180_000);
+});

@@ -21,6 +21,7 @@ import {
   objectOf,
   recordOf,
 } from "../../../src/shared/narrow.logic.ts";
+import { LONG_TEST_TIMEOUT_MS } from "../../../tests/timeouts.ts";
 import { checked } from "../checked.ts";
 import { recordAt, valueAt } from "../value-at.ts";
 import {
@@ -526,7 +527,7 @@ suite("HTML に書き出す", () => {
   // 相対パスの mermaid.url を、本体と chunk をまとめた data: の URL で埋め、Chromium で file:// で開いて描く
   test("test_normal_when_relative_mermaid", async function () {
     // 5MB の mermaid を esbuild-wasm でまとめる書き出しを最大 120 秒待つ
-    this.timeout(150000);
+    this.timeout(LONG_TEST_TIMEOUT_MS);
     // 準備
     const dist = join(REPO_ROOT, "node_modules", "mermaid", "dist");
     await cp(
@@ -580,9 +581,7 @@ suite("HTML に書き出す", () => {
   });
 
   // 相対パスの syntax.url の本体と文書が使用する言語のモジュールを data: の URL にして import map で割り当て、Chromium で file:// で開いて色分けし、ツールチップを参照の下に出す（正常系（ツールチップの位置と相対パスの色分けのライブラリ））
-  test("test_normal_when_tooltips_and_relative_syntax", async function () {
-    // 本体と言語のモジュールを esbuild-wasm でまとめる書き出しを最大 60 秒待つ
-    this.timeout(90000);
+  test("test_normal_when_tooltips_and_relative_syntax", async () => {
     // 準備
     await copyHighlight();
     const unused = join(workspaceDir(), "hljs", "languages", "python.min.js");

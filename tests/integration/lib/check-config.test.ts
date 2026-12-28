@@ -2454,7 +2454,7 @@ test("test_normal_when_map_id_link_warned", async () => {
   const { page } = await browser.openHtml({ htmlFile: join(dir, "a.html") });
   // 書き出した HTML では class の名前が変わるため、役割で指す
   const warnings = page.locator('[role="note"]');
-  await expect.poll(() => warnings.count(), { timeout: 20_000 }).toBe(2);
+  await expect.poll(() => warnings.count()).toBe(2);
   const shown = (await warnings.allTextContents()).join("").replace(/\s+/g, "");
   for (const message of messages) {
     expect(shown).toContain(message.replace(/\s+/g, ""));

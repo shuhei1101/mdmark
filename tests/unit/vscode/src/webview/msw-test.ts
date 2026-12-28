@@ -1,5 +1,10 @@
+import { configure } from "@testing-library/react";
 import { setupWorker } from "msw/browser";
 import { afterEach, test as base, beforeEach, expect } from "vitest";
+import { WAIT_TIMEOUT_MS } from "../../../../timeouts.ts";
+
+// Testing Library の `findBy*`・`waitFor` の既定（1 秒）を、ほかの条件の待ちと同じ値にする
+configure({ asyncUtilTimeout: WAIT_TIMEOUT_MS });
 
 /** MSW の Service Worker（ハンドラは各テストが `worker.use` で追加する） */
 const worker = setupWorker();
