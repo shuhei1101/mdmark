@@ -179,6 +179,9 @@ const serveRegistry = ({
   );
 };
 
+/** 応答しない配布物の要求の接続。振る舞いを変えた時点で切り、後のテストの接続の数を減らさない */
+const heldSockets = new Set<IncomingMessage["socket"]>();
+
 /** 配布物の要求を記録し、代役の振る舞いに合わせて接続を切る・遅らせてから配布物を返却する */
 const serveDistRequest = async ({
   stub,
@@ -197,6 +200,7 @@ const serveDistRequest = async ({
     stub.headRequests.push(path);
   }
   if (stub.mode.dist === "hang") {
+    heldSockets.add(request.socket);
     return;
   }
   if (stub.mode.dist === "drop") {
@@ -253,6 +257,10 @@ export const createStubServer = ({
         return;
       }
       if (path === "/mode" && request.method === "PUT") {
+        for (const socket of heldSockets) {
+          socket.destroy();
+        }
+        heldSockets.clear();
         stub.mode = checked({
           value: await readJson(request),
           is: objectOf({

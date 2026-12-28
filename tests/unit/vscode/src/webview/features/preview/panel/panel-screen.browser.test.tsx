@@ -38,6 +38,7 @@ const placed: HTMLElement[] = [];
 const createBoot = (
   overrides: Partial<{
     distJs: string | undefined;
+    distCss: string | undefined;
     version: string | undefined;
     status: "versionUndecidable" | "versionPending" | undefined;
     startedAt: number;
@@ -50,6 +51,7 @@ const createBoot = (
   return {
     root,
     distJs: DIST_JS,
+    distCss: undefined,
     version: "v0.7.0",
     status: undefined,
     configPath: "mdmark.config.yaml",

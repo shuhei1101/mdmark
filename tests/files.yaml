@@ -2498,6 +2498,12 @@ files:
     related:
       - to: vscode/src/webview/features/preview/panel/load-mdmark.ts
         type: tests
+  - path: unit/vscode/src/webview/features/preview/panel/load-mdmark.browser.test.ts
+    description: 「読み込んだ配布物・配布物を読み込む・読み込めない理由を見分ける・差分の色分けに対応するかを確認する」を確認する単体テストで、load-mdmark.ts を変えたときに、合わせて修正するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]
+    related:
+      - to: vscode/src/webview/features/preview/panel/load-mdmark.ts
+        type: tests
   - path: unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx
     description: 「プレビューのパネル」を確認するブラウザで実行する単体テストで、panel-screen.tsx を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:webview]

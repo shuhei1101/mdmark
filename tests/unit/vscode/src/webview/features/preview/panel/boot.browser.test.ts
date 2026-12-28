@@ -30,6 +30,8 @@ test("test_read_boot", async () => {
   const full = element({
     distJs:
       "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.7.0/dist/index.js",
+    distCss:
+      "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.7.0/dist/index.css",
     version: "v0.7.0",
     configPath: "docs/mdmark.config.yaml",
     extensions: '["web:/w/e.js"]',
@@ -46,6 +48,8 @@ test("test_read_boot", async () => {
     root: full,
     distJs:
       "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.7.0/dist/index.js",
+    distCss:
+      "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@v0.7.0/dist/index.css",
     version: "v0.7.0",
     status: undefined,
     configPath: "docs/mdmark.config.yaml",

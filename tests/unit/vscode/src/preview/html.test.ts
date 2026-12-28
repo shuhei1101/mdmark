@@ -107,14 +107,14 @@ test("test_build_preview_html", async () => {
     `content="${BASE_OPTIONS.csp}"`,
   );
   expect(html).toMatch(/<base href="vscode-webview:\/\/x\/docs\/"\s*\/?>/);
-  expect(html).toMatch(
-    new RegExp(`<link rel="stylesheet" href="${distCss}"\\s*/?>`),
-  );
   const boot = findTag({
     html,
     pattern: /<[a-z]+\b[^>]*id="mdmark-preview"[^>]*>/,
   });
   expect(boot).toContain(`data-dist-js="${distJs}"`);
+  // 応答を待つ間に描画とスクリプトの実行を止めないよう、link にしない
+  expect(boot).toContain(`data-dist-css="${distCss}"`);
+  expect(html).not.toContain(`href="${distCss}"`);
   expect(boot).toContain('data-version="v0.10.0"');
   expect(boot).not.toContain("data-test");
   const tags = scriptTags(html);
@@ -163,7 +163,7 @@ test("test_build_preview_html_when_special_chars", async () => {
   }
 });
 
-// theme の CSS を配布物の CSS の後に読み込み、extensions を data-extensions に入れる（正常系）
+// theme の CSS を読み込み、extensions を data-extensions に入れる（正常系）
 test("test_build_preview_html_when_theme_and_extensions", async () => {
   // 準備
   const { buildPreviewHtml } = await loadHtml();
@@ -186,7 +186,6 @@ test("test_build_preview_html_when_theme_and_extensions", async () => {
   });
   expect(theme).toContain('rel="stylesheet"');
   expect(theme).toContain('href="web:/w/t.css"');
-  expect(html.indexOf(distCss)).toBeLessThan(html.indexOf('id="mdmark-theme"'));
   const boot = findTag({
     html,
     pattern: /<[a-z]+\b[^>]*id="mdmark-preview"[^>]*>/,

@@ -801,6 +801,8 @@ export const resetSavedDist = async (versions: string[]): Promise<void> => {
 
 /** 保存した配布物のファイルの、`dist/` からの相対パス */
 export const savedDistFiles = async (): Promise<string[]> => {
+  // 1 つも保存していなければ、フォルダが無い
+  await mkdir(savedDistDir(), { recursive: true });
   const entries = await readdir(savedDistDir(), {
     recursive: true,
     withFileTypes: true,

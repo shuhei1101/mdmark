@@ -19100,6 +19100,7 @@ test("test_normal_when_autoplay_started_in_view", async () => {
   // 検証
   await vi.waitFor(() => {
     expect(auto.paused).toBe(false);
+    expect(playCounts()).toEqual([1, 0, 0]);
   });
   expect(auto.hasAttribute("autoplay")).toBe(true);
   expect(auto.hasAttribute("muted")).toBe(true);
@@ -19122,7 +19123,10 @@ test("test_normal_when_autoplay_started_in_view", async () => {
       expect(media.paused).toBe(false);
     });
   }
-  expect(playCounts()).toEqual([1, 1, 1]);
+  // `play` のイベントは、`paused` が変わった後に発生する
+  await vi.waitFor(() => {
+    expect(playCounts()).toEqual([1, 1, 1]);
+  });
 });
 
 // `destroy` を呼ばずに本文を 24 回作り直しても、取り除いた本文に読み込み済みの動画と音声が残らない（正常系（片付けずに取り除いた本文の動画と音声を解放する））
