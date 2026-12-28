@@ -3026,6 +3026,12 @@ files:
     related:
       - to: src/comments/margin.ts
         type: tests
+  - path: unit/src/comments/marks.interact.browser.test.ts
+    description: 「コメントの箇所を区切ってマーカーで包み、属性・線・付いたコメントを管理する処理」を確認するブラウザで実行する単体テストで、marks.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:コメント, topic:マーカー, topic:dom]
+    related:
+      - to: src/comments/marks.interact.ts
+        type: tests
   - path: unit/src/config-files.test.ts
     description: 「端末の設定と上のフォルダの設定ファイルを探して重ね、設定の構造を検査する処理」を確認する単体テストで、config-files.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:設定]
@@ -3604,6 +3610,18 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:スクロール, topic:位置]
     related:
       - to: src/shared/scroll-position.logic.ts
+        type: tests
+  - path: unit/src/shared/shorten.logic.test.ts
+    description: 「長い文字の省略」を確認する単体テストで、shorten.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:文字]
+    related:
+      - to: src/shared/shorten.logic.ts
+        type: tests
+  - path: unit/src/shared/syntax-paint.interact.browser.test.ts
+    description: 「色分けの前後の通知」を確認するブラウザで実行する単体テストで、syntax-paint.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:色, topic:イベント]
+    related:
+      - to: src/shared/syntax-paint.interact.ts
         type: tests
   - path: unit/src/shared/sticky-heights.interact.browser.test.ts
     description: 「留めた見出し行と集計の行の高さの計測」を確認するブラウザで実行する単体テストで、sticky-heights.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。

@@ -331,3 +331,46 @@ test("test_highlight_code_blocks_when_dockerfile_and_diff", async () => {
   ];
   expect(defined(lines[1]).dataset["kind"]).toBe("add");
 });
+
+// 置き換える場合のみ、前後を 1 回ずつ通知する（正常系）
+test("test_highlight_code_blocks_when_notified", async () => {
+  // 準備
+  const { highlightCodeBlocks } = await loadHighlight();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  /** 要素の祖先で受けた通知の名前と、受けた時点の色分けの有無を返却する */
+  const notificationsOf = async (
+    importModule: SyntaxImport,
+  ): Promise<Array<[string, boolean]>> => {
+    const parent = document.createElement("div");
+    const root = createRoot();
+    parent.append(root);
+    const records: Array<[string, boolean]> = [];
+    for (const name of [
+      "mdmark-syntax-paint-start",
+      "mdmark-syntax-paint-end",
+    ]) {
+      parent.addEventListener(name, () => {
+        records.push([
+          name,
+          root.querySelector("code span[class^=hljs]") !== null,
+        ]);
+      });
+    }
+    await highlightCodeBlocks({
+      root,
+      url: BASE_URL,
+      isCurrent: () => true,
+      modules: new Map(),
+      importModule,
+    });
+    return records;
+  };
+  // 実行・検証
+  expect(await notificationsOf(createImport())).toEqual([
+    ["mdmark-syntax-paint-start", false],
+    ["mdmark-syntax-paint-end", true],
+  ]);
+  expect(await notificationsOf(() => Promise.reject(new Error("404")))).toEqual(
+    [],
+  );
+});

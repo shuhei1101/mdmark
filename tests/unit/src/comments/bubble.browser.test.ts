@@ -1,7 +1,12 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type * as BubbleModule from "../../../../src/comments/bubble.ts";
-import type { MdmarkCommentStore } from "../../../../src/comments/spec.ts";
+import type { CommentGroup } from "../../../../src/comments/marks.interact.ts";
+import type {
+  MdmarkComment,
+  MdmarkCommentStore,
+} from "../../../../src/comments/spec.ts";
 import { escapeHtml } from "../../../../src/shared/escape.logic.ts";
+import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 吹き出しのコメントの修正と削除の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -34,12 +39,23 @@ const createStore = () => {
   };
 };
 
+/** 選んだ文字ごとにコメントをまとめる */
+const groupsOf = (comments: MdmarkComment[]): CommentGroup[] => {
+  const quotes = [...new Set(comments.map(({ quote }) => quote))];
+  return quotes.map((quote) => ({
+    key: quote,
+    quote,
+    comments: comments.filter((comment) => comment.quote === quote),
+  }));
+};
+
 /** `一つ目`・`二つ目` の 2 件の吹き出しをページに配置して操作を付け、吹き出しと記録を返却する */
 const setup = async ({
   store: storeOption,
   isActive,
   discards = true,
   bodies = ["一つ目", "二つ目"],
+  quotes = [],
   drawBody = plainBody,
 }: {
   store?: ReturnType<typeof createStore>;
@@ -47,14 +63,28 @@ const setup = async ({
   /** 破棄の確認で OK を選ぶか */
   discards?: boolean;
   bodies?: string[];
+  /** コメントごとの選んだ文字（省くと `手順`） */
+  quotes?: string[];
   /** 本文を描く関数 */
   drawBody?: (body: string) => string;
 } = {}) => {
   const { attachCommentActions } = await loadBubble();
   const { renderCommentBubble } = await loadParts();
+  const comments = bodies.map((...[body, index]) => ({
+    id: `c${String(index + 1)}`,
+    quote: quotes[index] ?? "手順",
+    prefix: "",
+    suffix: "",
+    body,
+  }));
+  const groups = groupsOf(comments);
   const template = document.createElement("template");
   template.innerHTML = renderCommentBubble({
-    quote: "手順",
+    quote: groups[0]?.quote ?? "",
+    groups: groups.map((group) => ({
+      quote: group.quote,
+      count: group.comments.length,
+    })),
     bodies,
     drawBody,
     ids: bodies.map((...[, index]) => `c${String(index + 1)}`),
@@ -66,18 +96,17 @@ const setup = async ({
   bubbles.push(bubble);
   const store = storeOption ?? createStore();
   const onUpdated = vi.fn();
-  const onRemoved = vi.fn(() => true);
+  let rest = comments;
+  const onRemoved = vi.fn((id: string) => {
+    rest = rest.filter((comment) => comment.id !== id);
+    return groupsOf(rest);
+  });
   const confirmDiscard = vi.fn(() => discards);
   const onEmpty = vi.fn();
+  const onLayout = vi.fn();
   const actions = attachCommentActions({
     bubble,
-    comments: bodies.map((...[body, index]) => ({
-      id: `c${String(index + 1)}`,
-      quote: "手順",
-      prefix: "",
-      suffix: "",
-      body,
-    })),
+    groups,
     drawBody,
     store,
     docId: DOC_ID,
@@ -86,6 +115,7 @@ const setup = async ({
     onRemoved,
     confirmDiscard,
     onEmpty,
+    onLayout,
   });
   return {
     bubble,
@@ -94,6 +124,7 @@ const setup = async ({
     onRemoved,
     confirmDiscard,
     onEmpty,
+    onLayout,
     actions,
   };
 };
@@ -463,10 +494,12 @@ test("test_attach_comment_actions_when_synced", async () => {
   act({ item: items(bubble)[0], action: "edit" });
   type({ item: items(bubble)[0], body: "書き込みかけ" });
   // 実行
-  actions.sync([
-    loaded({ id: "c1", body: "読み込んだ一つ目" }),
-    loaded({ id: "c2", body: "読み込んだ二つ目" }),
-  ]);
+  actions.sync(
+    groupsOf([
+      loaded({ id: "c1", body: "読み込んだ一つ目" }),
+      loaded({ id: "c2", body: "読み込んだ二つ目" }),
+    ]),
+  );
   // 検証
   expect(field(items(bubble)[0]).value).toBe("書き込みかけ");
   expect(document.activeElement).toBe(field(items(bubble)[0]));
@@ -565,4 +598,101 @@ test("test_attach_comment_actions_when_link_clicked", async () => {
   expect(prevented).toBe(false);
   expect(bubble.querySelector("textarea")).toBeNull();
   expect(bubble.querySelector('[data-action="confirm-remove"]')).toBeNull();
+});
+
+/** 吹き出しのタイトルの文字 */
+const titleOf = (bubble: HTMLElement): string =>
+  find({
+    parent: bubble,
+    selector: ".mdmark-comment-head .mdmark-comment-quote",
+  }).textContent;
+
+/** 吹き出しのまとまりの、先頭の文字と隠しているか */
+const headingsOf = (bubble: HTMLElement): Array<[string, boolean]> =>
+  [
+    ...bubble.querySelectorAll<HTMLElement>("section > .mdmark-comment-quote"),
+  ].map((element) => [element.textContent, element.hidden]);
+
+// 削除でまとまりが 1 つになったら、タイトルとまとまりを合わせる（正常系）
+test("test_attach_comment_actions_when_group_removed", async () => {
+  // 準備
+  const { bubble, onLayout } = await setup({ quotes: ["甲", "乙"] });
+  expect(titleOf(bubble)).toBe("コメント 2 件");
+  // 実行
+  act({ item: items(bubble)[0], action: "remove" });
+  onLayout.mockClear();
+  act({ item: items(bubble)[0], action: "confirm-remove" });
+  // 検証
+  await vi.waitFor(() => {
+    expect(items(bubble)).toHaveLength(1);
+  });
+  expect(titleOf(bubble)).toBe("「乙」へのコメント");
+  expect(headingsOf(bubble)).toEqual([["「乙」へのコメント", true]]);
+  expect(document.activeElement).toBe(
+    find({ parent: items(bubble)[0], selector: '[data-action="edit"]' }),
+  );
+  expect(onLayout).toHaveBeenCalled();
+});
+
+// まとまりが増えても、編集中の入力欄を動かさない（正常系）
+test("test_attach_comment_actions_when_synced_groups", async () => {
+  // 準備
+  const { bubble, actions } = await setup({
+    bodies: ["二つ目"],
+    quotes: ["乙"],
+  });
+  act({ item: items(bubble)[0], action: "edit" });
+  type({ item: items(bubble)[0], body: "書き込みかけ" });
+  const editing = field(items(bubble)[0]);
+  const blurred = vi.fn();
+  editing.addEventListener("blur", blurred);
+  // 実行
+  actions.sync(
+    groupsOf([
+      { ...loaded({ id: "c8", body: "一つ目" }), quote: "甲" },
+      { ...loaded({ id: "c1", body: "二つ目" }), quote: "乙" },
+      { ...loaded({ id: "c9", body: "三つ目" }), quote: "丙" },
+    ]),
+  );
+  // 検証
+  expect(headingsOf(bubble)).toEqual([
+    ["「甲」へのコメント", false],
+    ["「乙」へのコメント", false],
+    ["「丙」へのコメント", false],
+  ]);
+  expect(titleOf(bubble)).toBe("コメント 3 件");
+  expect(field(items(bubble)[1])).toBe(editing);
+  expect(document.activeElement).toBe(editing);
+  expect(blurred).not.toHaveBeenCalled();
+});
+
+// 編集と削除の確認の操作を、並びの表示範囲に入れる（正常系）
+test("test_attach_comment_actions_when_scrolled", async () => {
+  // 準備
+  addStyles();
+  const { bubble } = await setup({
+    bodies: ["一つ目", "長い本文\n".repeat(80)],
+    drawBody: (body) => `<p style="white-space: pre">${body}</p>`,
+  });
+  const scroller = find({
+    parent: bubble,
+    selector: ".mdmark-comment-groups",
+  });
+  const scrollY = window.scrollY;
+  /** 操作のボタンが並びの表示範囲に入っているか */
+  const isShown = (selector: string): boolean => {
+    const button = find({ parent: items(bubble)[1], selector });
+    const { top, bottom } = scroller.getBoundingClientRect();
+    const rect = button.getBoundingClientRect();
+    return rect.top >= top - 1 && rect.bottom <= bottom + 1;
+  };
+  // 実行・検証
+  act({ item: items(bubble)[1], action: "remove" });
+  expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+  expect(isShown('[data-action="confirm-remove"]')).toBe(true);
+  act({ item: items(bubble)[1], action: "cancel-remove" });
+  scroller.scrollTop = 0;
+  act({ item: items(bubble)[1], action: "edit" });
+  expect(isShown('button[type="submit"]')).toBe(true);
+  expect(window.scrollY).toBe(scrollY);
 });

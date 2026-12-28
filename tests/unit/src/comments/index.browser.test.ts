@@ -3,6 +3,7 @@ import { page } from "vitest/browser";
 import type * as IndexModule from "../../../../src/comments/index.ts";
 import type { MdmarkCommentStore } from "../../../../src/comments/spec.ts";
 import { escapeHtml } from "../../../../src/shared/escape.logic.ts";
+import type * as SyntaxPaintModule from "../../../../src/shared/syntax-paint.interact.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 import { headBottomOf, nextFrames } from "../../helpers/long-table.ts";
@@ -11,6 +12,14 @@ import { headBottomOf, nextFrames } from "../../helpers/long-table.ts";
 const loadComments = () =>
   loadSource(
     import.meta.glob<typeof IndexModule>("../../../../src/comments/index.ts"),
+  );
+
+/** 色分けの前後の通知を読み込む */
+const loadSyntaxPaint = () =>
+  loadSource(
+    import.meta.glob<typeof SyntaxPaintModule>(
+      "../../../../src/shared/syntax-paint.interact.ts",
+    ),
   );
 
 const DOC_ID = "panel-setup";
@@ -351,7 +360,7 @@ test("test_attach_comments_when_excluded", async () => {
   // 準備
   const { attachComments } = await loadComments();
   const root = createRoot(
-    "<p>導入の手順を整える。</p><pre><code>コードの文字</code></pre>",
+    '<p>導入の手順を整える。</p><div class="mdmark-code"><div class="mdmark-code-bar">コードの帯</div><pre><code>コードの文字</code></pre></div>',
   );
   detachers.push(
     (
@@ -363,10 +372,10 @@ test("test_attach_comments_when_excluded", async () => {
       })
     ).detach,
   );
-  const code = root.querySelector("code");
+  const bar = root.querySelector(".mdmark-code-bar");
   // 実行
-  if (code) {
-    select({ element: code, start: 0, end: 3 });
+  if (bar) {
+    select({ element: bar, start: 0, end: 3 });
   }
   await settle();
   // 検証
@@ -1481,4 +1490,440 @@ test("test_attach_comments_when_body_drawn", async () => {
   expect(bodiesIn(document.querySelector(".mdmark-comment-bubble"))).toEqual([
     "<em>変わった本文</em>",
   ]);
+});
+
+/** 要素の中の最初と最後の文字のセクション */
+const textsOf = (element: Element): [Text, Text] => {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) {
+    nodes.push(walker.currentNode as Text);
+  }
+  const first = nodes[0];
+  const last = nodes.at(-1);
+  if (!first || !last) {
+    throw new Error("選ぶ文字が無い");
+  }
+  return [first, last];
+};
+
+/** 要素の先頭の文字から、もう 1 つの要素の末尾の文字までを選び、ボタンが出るまで待って返却する */
+const selectAcross = async ({
+  from,
+  to,
+}: {
+  from: Element | null;
+  to: Element | null;
+}): Promise<HTMLElement> => {
+  if (!from || !to) {
+    throw new Error("選ぶ要素が無い");
+  }
+  const [first] = textsOf(from);
+  const [, last] = textsOf(to);
+  window.getSelection()?.setBaseAndExtent(first, 0, last, last.length);
+  document.dispatchEvent(new Event("selectionchange"));
+  await nextFrames(2);
+  const button = visibleButton();
+  if (!button) {
+    throw new Error("ボタンが出ない");
+  }
+  return button;
+};
+
+/** 開いている入力欄に本文を記載して保存し、入力欄が閉じるまで待つ */
+const saveForm = async (): Promise<void> => {
+  const form = document.querySelector<HTMLElement>(".mdmark-comment-form");
+  if (!form) {
+    throw new Error("入力欄が開かない");
+  }
+  type({ form, body: "新しいコメント" });
+  submit(form);
+  await vi.waitFor(() => {
+    expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+  });
+};
+
+/** 保存したコメントを `load` が返却する、読み込みと保存の関数 */
+const createKeepingStore = (initial: StoredComment[] = []) => {
+  const saved = [...initial];
+  return {
+    saved,
+    load: vi.fn(() => Promise.resolve([...saved])),
+    save: vi.fn(({ comment }: { comment: Omit<StoredComment, "id"> }) => {
+      const stored = { id: `s${String(saved.length + 1)}`, ...comment };
+      saved.push(stored);
+      return Promise.resolve(stored);
+    }),
+  };
+};
+
+/** 範囲の中のマーカー */
+const marksIn = (root: ParentNode): HTMLElement[] => [
+  ...root.querySelectorAll<HTMLElement>("mark.mdmark-comment-mark"),
+];
+
+/** マーカーの文字をつなぐ */
+const markedText = (root: ParentNode): string =>
+  marksIn(root)
+    .map((mark) => mark.textContent)
+    .join("");
+
+/** 行ごとに分けないコードブロックを持つ文書 */
+const CODE_HTML =
+  '<p>設定の <code>theme</code> に記載する。</p><div class="mdmark-code"><pre><code>const a = 1;\nconst b = 2;</code></pre></div>';
+
+/** コードブロックの文字 */
+const CODE_TEXT = "const a = 1;\nconst b = 2;";
+
+/** コードの中身を、同じ文字の色分けに置き換える */
+const paintCode = async (root: HTMLElement): Promise<void> => {
+  const { paintSyntax } = await loadSyntaxPaint();
+  paintSyntax({
+    root,
+    paint: () => {
+      const code = root.querySelector("pre code");
+      if (code) {
+        code.innerHTML =
+          "<span>const</span> a = <span>1</span>;\n<span>const</span> b = <span>2</span>;";
+      }
+    },
+  });
+};
+
+// 文中のコードとコードブロックの文字に付け、再読み込みしても同じ箇所に付く（正常系）
+test("test_attach_comments_when_code_selected", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  for (const { selector, quote } of [
+    { selector: "p code", quote: "theme" },
+    { selector: "pre", quote: CODE_TEXT },
+  ]) {
+    const root = createRoot(CODE_HTML);
+    const store = createKeepingStore();
+    const controller = await attachComments({
+      root,
+      store,
+      docId: DOC_ID,
+      drawBody,
+    });
+    detachers.push(controller.detach);
+    const target = root.querySelector(selector);
+    // 実行
+    const button = await selectAcross({ from: target, to: target });
+    expect(button.previousElementSibling).toBe(
+      selector === "pre"
+        ? root.querySelector(".mdmark-code")
+        : root.querySelector("p"),
+    );
+    button.click();
+    await saveForm();
+    // 検証
+    expect(store.saved[0]?.quote).toBe(quote);
+    expect(markedText(root)).toBe(quote.replace("\n", ""));
+    await controller.reload();
+    expect(markedText(root)).toBe(quote.replace("\n", ""));
+    expect(root.querySelector("pre")?.textContent).toBe(CODE_TEXT);
+    controller.detach();
+  }
+});
+
+// 複数の段落と複数のセルに付け、表の構造を変えない（正常系）
+test("test_attach_comments_when_across_blocks", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot(
+    "<p>一つ目</p>\n<p>二つ目</p>\n<table>\n<tbody>\n<tr>\n<td>甲</td>\n<td>乙</td>\n</tr>\n<tr>\n<td>丙</td>\n<td>丁</td>\n</tr>\n</tbody>\n</table>",
+  );
+  detachers.push(
+    (
+      await attachComments({
+        root,
+        store: createKeepingStore(),
+        docId: DOC_ID,
+        drawBody,
+      })
+    ).detach,
+  );
+  const [first, second] = [...root.querySelectorAll("p")];
+  const cells = [...root.querySelectorAll("td")];
+  // 実行・検証: 段落
+  const paragraphButton = await selectAcross({
+    from: first ?? null,
+    to: second ?? null,
+  });
+  expect(paragraphButton.previousElementSibling).toBe(second);
+  paragraphButton.click();
+  await saveForm();
+  // 実行・検証: セル
+  const cellButton = await selectAcross({
+    from: cells[1] ?? null,
+    to: cells[2] ?? null,
+  });
+  expect(cellButton.previousElementSibling).toBe(root.querySelector("table"));
+  cellButton.click();
+  await saveForm();
+  // 検証
+  expect(markedText(root)).toBe("一つ目二つ目乙丙");
+  expect(
+    root.querySelector(":is(table, tbody, tr) > mark, div > mark"),
+  ).toBeNull();
+  expect(
+    marksIn(root).filter((mark) => mark.hasAttribute("tabindex")),
+  ).toHaveLength(2);
+});
+
+/** `テーマの変数` に付いたコメント */
+const THEME: StoredComment = {
+  id: "c1",
+  quote: "テーマの変数",
+  prefix: "",
+  suffix: "で変える",
+  body: "一つ目",
+};
+
+// 既にあるマーカーの中で始まる選びに付け、吹き出しに範囲ごとに並べる（正常系）
+test("test_attach_comments_when_overlapped", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot("<p>テーマの変数で変える</p>");
+  const store = createKeepingStore([THEME]);
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, drawBody })).detach,
+  );
+  const [node, last] = textsOf(root);
+  // 実行: `変数で変える` を選んで保存する
+  window.getSelection()?.setBaseAndExtent(node, 4, last, last.length);
+  document.dispatchEvent(new Event("selectionchange"));
+  await nextFrames(2);
+  visibleButton()?.click();
+  await saveForm();
+  // 検証
+  expect(store.saved[1]?.quote).toBe("変数で変える");
+  expect(store.saved[1]?.prefix.endsWith("テーマの")).toBe(true);
+  const marks = marksIn(root);
+  expect(marks.map((mark) => mark.textContent)).toEqual([
+    "テーマの",
+    "変数",
+    "で変える",
+  ]);
+  marks[1]?.click();
+  const bubble = document.querySelector(".mdmark-comment-bubble");
+  expect(
+    bubble?.querySelector(".mdmark-comment-head .mdmark-comment-quote")
+      ?.textContent,
+  ).toBe("コメント 2 件");
+  expect(bubble?.querySelectorAll("section")).toHaveLength(2);
+});
+
+/** 文中のコードを含む一文に付いたコメント */
+const SENTENCE: StoredComment = {
+  id: "c1",
+  quote: "設定の theme に記載する。",
+  prefix: "",
+  suffix: "",
+  body: "一文へのコメント",
+};
+
+// 3 つ目のマーカーの押下で同じ吹き出しを開き、閉じたら最初のマーカーへ戻す（正常系）
+test("test_attach_comments_when_secondary_mark_pressed", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot("<p>設定の <code>theme</code> に記載する。</p>");
+  detachers.push(
+    (
+      await attachComments({
+        root,
+        store: createStore([SENTENCE]),
+        docId: DOC_ID,
+        drawBody,
+      })
+    ).detach,
+  );
+  const marks = marksIn(root);
+  // 実行
+  marks[2]?.click();
+  // 検証
+  const bubble = document.querySelector<HTMLElement>(".mdmark-comment-bubble");
+  expect(Number.parseFloat(bubble?.style.left ?? "")).toBeCloseTo(
+    Math.max(marks[2]?.getBoundingClientRect().left ?? 0, 8),
+    0,
+  );
+  expect(marks[0]?.getAttribute("aria-expanded")).toBe("true");
+  pressKey({ key: "Escape" });
+  expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
+  expect(document.activeElement).toBe(marks[0]);
+});
+
+// 移れたかを返却する（正常系）
+test("test_attach_comments_when_focus_result", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot();
+  const { detach, focus } = await attachComments({
+    root,
+    store: createStore([LOADED, ORPHAN]),
+    docId: DOC_ID,
+    drawBody,
+  });
+  // 実行・検証
+  expect(["c1", "c2", "無い"].map(focus)).toEqual([true, false, false]);
+  detach();
+  expect(focus("c1")).toBe(false);
+});
+
+/** コードブロックの全体に付いたコメント */
+const CODE_COMMENT: StoredComment = {
+  id: "c1",
+  quote: CODE_TEXT,
+  prefix: "",
+  suffix: "",
+  body: "コードへのコメント",
+};
+
+// 色分けの後に load を呼ばずに付け直し、フォーカスと強調を保つ（正常系）
+test("test_attach_comments_when_syntax_painted", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot(`${CODE_HTML}<div style="height: 3000px"></div>`);
+  const store = createStore([CODE_COMMENT]);
+  const { detach, focus } = await attachComments({
+    root,
+    store,
+    docId: DOC_ID,
+    drawBody,
+  });
+  detachers.push(detach);
+  focus("c1");
+  window.scrollTo(0, 40);
+  // 実行
+  await paintCode(root);
+  // 検証
+  expect(store.load).toHaveBeenCalledTimes(1);
+  const marks = marksIn(root);
+  expect(markedText(root)).toBe(CODE_TEXT.replace("\n", ""));
+  expect(root.querySelector("pre span mark")).not.toBeNull();
+  expect(document.activeElement).toBe(marks[0]);
+  expect(marks.every((mark) => mark.hasAttribute("data-focused"))).toBe(true);
+  expect(window.scrollY).toBe(40);
+  window.scrollTo(0, 0);
+});
+
+// 色分けの後も編集欄と新規の入力欄と吹き出しのフォーカスを保つ（正常系）
+test("test_attach_comments_when_syntax_painted_with_edit", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const attach = async () => {
+    const root = createRoot(CODE_HTML);
+    const store = {
+      ...createStore([CODE_COMMENT]),
+      update: vi.fn(() => Promise.resolve()),
+    };
+    const { detach } = await attachComments({
+      root,
+      store,
+      docId: DOC_ID,
+      drawBody,
+    });
+    detachers.push(detach);
+    return { root, store, detach };
+  };
+  // 実行・検証: (a) 書き換えた本文
+  const edited = await attach();
+  const { field } = editFirst(edited.root);
+  await paintCode(edited.root);
+  expect(field()?.value).toBe("書き込みかけ");
+  expect(document.activeElement).toBe(field());
+  expect(marksIn(edited.root)[0]?.getAttribute("aria-expanded")).toBe("true");
+  edited.detach();
+  // 実行・検証: (c) 「編集」のボタンのフォーカス
+  const opened = await attach();
+  const button = openBubble(opened.root).querySelector<HTMLElement>(
+    '[data-action="edit"]',
+  );
+  button?.focus();
+  await paintCode(opened.root);
+  expect(button?.isConnected).toBe(true);
+  expect(document.activeElement).toBe(button);
+  opened.detach();
+  // 実行・検証: (b) 新規の入力欄
+  const { root, store } = await attach();
+  const pre = root.querySelector("pre");
+  (await selectAcross({ from: pre, to: pre })).click();
+  const form = document.querySelector<HTMLElement>(".mdmark-comment-form");
+  if (!form) {
+    throw new Error("入力欄が開かない");
+  }
+  type({ form, body: "記載した本文" });
+  await paintCode(root);
+  expect(form.isConnected).toBe(true);
+  expect(document.activeElement).toBe(form.querySelector("textarea"));
+  submit(form);
+  await vi.waitFor(() => {
+    expect(store.save).toHaveBeenCalledTimes(1);
+  });
+  expect(store.save.mock.calls[0]?.[0].comment).toEqual({
+    quote: CODE_TEXT,
+    prefix: "設定の theme に記載する。",
+    suffix: "",
+    body: "記載した本文",
+  });
+});
+
+// 並びがスクロールし、中に操作できる要素が無い場合のみ、並びを Tab で止める（正常系）
+test("test_attach_comments_when_bubble_scrolled", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  addStyles();
+  const long = "長い本文\n".repeat(80);
+  const edits = {
+    update: () => Promise.resolve(),
+    remove: () => Promise.resolve(),
+  };
+  for (const { body, functions, stops } of [
+    { body: long, functions: {}, stops: true },
+    { body: long, functions: edits, stops: false },
+    { body: "短い本文", functions: {}, stops: false },
+  ]) {
+    const root = createRoot();
+    const { detach } = await attachComments({
+      root,
+      store: { ...createStore([{ ...LOADED, body }]), ...functions },
+      docId: DOC_ID,
+      drawBody: (value) => `<p style="white-space: pre">${value}</p>`,
+    });
+    detachers.push(detach);
+    // 実行
+    const list = openBubble(root).querySelector(".mdmark-comment-groups");
+    // 検証
+    expect(list?.getAttribute("tabindex")).toBe(stops ? "0" : null);
+    expect(list?.getAttribute("role")).toBe(stops ? "group" : null);
+    expect(list?.getAttribute("aria-label")).toBe(
+      stops ? "コメントの一覧" : null,
+    );
+    detach();
+  }
+});
+
+// 付け直しても、箇所が見つからないコメントの一覧を重複させない（正常系）
+test("test_attach_comments_when_orphans_reattached", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot();
+  const { detach, reload } = await attachComments({
+    root,
+    store: createKeepingStore([ORPHAN, LOADED]),
+    docId: DOC_ID,
+    drawBody,
+  });
+  detachers.push(detach);
+  const lists = () => root.querySelectorAll(".mdmark-comment-orphans").length;
+  const paragraph = root.querySelector("p");
+  // 実行・検証
+  (await selectAcross({ from: paragraph, to: paragraph })).click();
+  await saveForm();
+  expect(lists()).toBe(1);
+  await reload();
+  expect(lists()).toBe(1);
+  await paintCode(root);
+  expect(lists()).toBe(1);
 });

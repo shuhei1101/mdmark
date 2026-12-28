@@ -46,10 +46,22 @@ const createContent = (html: string): HTMLElement => {
   return content;
 };
 
+/** マーカーの文字を選んだ文字と範囲にする、マーカーの説明の関数の代役 */
+const describeByText = (mark: HTMLElement) => ({
+  quote: mark.textContent,
+  ranges: [mark.textContent],
+});
+
 /** 余白のマーカーを付け、後始末のために削除する関数を記録する */
-const attachTracked = async (content: HTMLElement): Promise<() => void> => {
+const attachTracked = async (
+  content: HTMLElement,
+  describe: (mark: HTMLElement) => {
+    quote: string;
+    ranges: string[];
+  } = describeByText,
+): Promise<() => void> => {
   const { attachMarginMarkers } = await loadMargin();
-  const detach = attachMarginMarkers({ content });
+  const detach = attachMarginMarkers({ content, describe });
   detachers.push(detach);
   return detach;
 };
@@ -96,8 +108,8 @@ test("test_attach_margin_markers", async () => {
   // 準備
   const content = createContent(
     [
-      `<p style="${PARAGRAPH_STYLE}">導入の<mark class="mdmark-comment-mark">手順</mark>を整える。</p>`,
-      `<p style="${PARAGRAPH_STYLE}">テーマの<mark class="mdmark-comment-mark">変数</mark>を記載する。</p>`,
+      `<p style="${PARAGRAPH_STYLE}">導入の<mark class="mdmark-comment-mark" tabindex="0">手順</mark>を整える。</p>`,
+      `<p style="${PARAGRAPH_STYLE}">テーマの<mark class="mdmark-comment-mark" tabindex="0">変数</mark>を記載する。</p>`,
     ].join(""),
   );
   const marks = [...content.querySelectorAll(".mdmark-comment-mark")];
@@ -131,7 +143,7 @@ test("test_attach_margin_markers_when_closed", async () => {
   const content = createContent(
     [
       `<button type="button" aria-controls="margin-test-section" aria-expanded="false">補足</button>`,
-      `<div id="margin-test-section" hidden><p>閉じた<mark class="mdmark-comment-mark">箇所</mark></p></div>`,
+      `<div id="margin-test-section" hidden><p>閉じた<mark class="mdmark-comment-mark" tabindex="0">箇所</mark></p></div>`,
     ].join(""),
   );
   const opener = content.querySelector("button") as HTMLButtonElement;
@@ -168,7 +180,7 @@ test("test_attach_margin_markers_when_closed", async () => {
 test("test_attach_margin_markers_when_no_opener", async () => {
   // 準備
   const content = createContent(
-    `<div hidden><p>閉じた<mark class="mdmark-comment-mark">箇所</mark></p></div>`,
+    `<div hidden><p>閉じた<mark class="mdmark-comment-mark" tabindex="0">箇所</mark></p></div>`,
   );
   // 実行
   await attachTracked(content);
@@ -182,7 +194,7 @@ test("test_attach_margin_markers_when_no_opener", async () => {
 test("test_attach_margin_markers_when_changed", async () => {
   // 準備
   const content = createContent(
-    `<p style="${PARAGRAPH_STYLE}">導入の<mark class="mdmark-comment-mark">手順</mark>を整える。</p>`,
+    `<p style="${PARAGRAPH_STYLE}">導入の<mark class="mdmark-comment-mark" tabindex="0">手順</mark>を整える。</p>`,
   );
   await attachTracked(content);
   await vi.waitFor(() => {
@@ -191,7 +203,8 @@ test("test_attach_margin_markers_when_changed", async () => {
   // 実行
   const paragraph = document.createElement("p");
   paragraph.setAttribute("style", PARAGRAPH_STYLE);
-  paragraph.innerHTML = 'テーマの<mark class="mdmark-comment-mark">変数</mark>';
+  paragraph.innerHTML =
+    'テーマの<mark class="mdmark-comment-mark" tabindex="0">変数</mark>';
   content.append(paragraph);
   // 検証
   await vi.waitFor(() => {
@@ -213,7 +226,7 @@ test("test_attach_margin_markers_when_changed", async () => {
 test("test_attach_margin_markers_when_detached", async () => {
   // 準備
   const content = createContent(
-    `<p style="${PARAGRAPH_STYLE}">導入の<mark class="mdmark-comment-mark">手順</mark>を整える。</p>`,
+    `<p style="${PARAGRAPH_STYLE}">導入の<mark class="mdmark-comment-mark" tabindex="0">手順</mark>を整える。</p>`,
   );
   const detach = await attachTracked(content);
   await vi.waitFor(() => {
@@ -222,7 +235,8 @@ test("test_attach_margin_markers_when_detached", async () => {
   // 実行
   detach();
   const paragraph = document.createElement("p");
-  paragraph.innerHTML = 'テーマの<mark class="mdmark-comment-mark">変数</mark>';
+  paragraph.innerHTML =
+    'テーマの<mark class="mdmark-comment-mark" tabindex="0">変数</mark>';
   content.append(paragraph);
   await nextFrame();
   await nextFrame();
@@ -288,7 +302,7 @@ test("test_layout_markers_when_overlapping", async () => {
 /** マーカーを 1 つ持つ本文の列を、指定した幅の描く先の要素に入れて返却する */
 const createSizedContent = (width: number): HTMLElement => {
   const content = createContent(
-    `<p style="${PARAGRAPH_STYLE}">導入の<mark class="mdmark-comment-mark">手順</mark>を整える。</p>`,
+    `<p style="${PARAGRAPH_STYLE}">導入の<mark class="mdmark-comment-mark" tabindex="0">手順</mark>を整える。</p>`,
   );
   const root = content.parentElement as HTMLElement;
   root.style.boxSizing = "border-box";
@@ -373,4 +387,25 @@ test("test_attach_margin_markers_when_mark_in_table", async () => {
     expect(window.scrollY).toBeGreaterThan(0);
     expect(centerGap({ root: content, target: mark })).toBeLessThanOrEqual(1);
   });
+});
+
+// 複数に分かれたコメントのマーカーに 1 つのみ配置し、異なる範囲の数を数える（正常系）
+test("test_attach_margin_markers_when_split", async () => {
+  // 準備
+  const content = createContent(
+    `<p style="${PARAGRAPH_STYLE}"><mark class="mdmark-comment-mark" tabindex="0" id="m1">設定の</mark><mark class="mdmark-comment-mark">theme</mark><mark class="mdmark-comment-mark" tabindex="0" id="m2">に記載</mark></p>`,
+  );
+  // 実行
+  await attachTracked(content, (mark) =>
+    mark.id === "m1"
+      ? { quote: "設定の theme", ranges: ["r1"] }
+      : { quote: "設定の theme", ranges: ["r1", "r2"] },
+  );
+  // 検証
+  await vi.waitFor(() => {
+    expect(markersOf(content)).toHaveLength(1);
+  });
+  expect(markersOf(content)[0]?.getAttribute("aria-label")).toBe(
+    "コメント 2 件、「設定の theme」",
+  );
 });
