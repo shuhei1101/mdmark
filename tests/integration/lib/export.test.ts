@@ -843,8 +843,7 @@ test("test_normal_when_includes_and_icons", async () => {
     page.locator(".zq-syntax-warning", { hasText: "missing.md" }).count(),
   ).resolves.toBe(1);
   await page
-    .locator("article code", { hasText: /^icon:no-such-icon$/ })
-    .first()
+    .locator("article h2 code", { hasText: /^icon:no-such-icon$/ })
     .waitFor();
   expect(externalRequests()).toEqual([]);
   const source = await readFile(htmlFile, "utf8");
