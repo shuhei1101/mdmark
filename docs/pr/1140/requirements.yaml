@@ -7,7 +7,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-797-2.yaml
     impact: changed
-    detail: アプリの画面の本文でも、文書と同じ範囲にコメントを付けられる。アプリがコメントを指定すると、同じ文字が複数ある本文でも、そのコメントを付けた箇所へ移る
+    detail: アプリの画面の本文でも、文書と同じ範囲にコメントを付けられる。アプリがコメントを指定すると、同じ文字が複数ある本文でも、そのコメントを付けた箇所へ移る。箇所が閉じたセクション・選択されていないタブ・閉じた行の詳細・閉じた details の中にある場合は、開いてから移る。コメントを代入した直後に指定しても移り、移れたかをアプリが判別できる
     depends_on:
       - docs/scenario/SC-472-80.yaml
   - kind: single
@@ -41,7 +41,7 @@ docs:
     status: todo
   - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
     new: false
-    change: 「コメントを付ける」に、コメントの id を指定してマーカーへ移る操作を追加する
+    change: 「コメントを付ける」に、コメントの id を指定してマーカーへ移る操作、閉じた中の箇所を開く条件、移動の成否の戻り値を追加する
     status: todo
   - page: docs/guide/カスタマイズ/部品をJavaScriptから使用する.mark.md
     new: false
