@@ -77,7 +77,7 @@ functions:
     container: vscode/src/preview/html.ts
     usecase: VSCodeでプレビューを開く
     summary: CSP・`<base>`・配布物の CSS・`theme` の CSS・パネルの CSS・描く先を包む要素（`PreviewBoot` の `data-*`）・nonce 付きのパネルのスクリプトを持つ HTML を組む
-    description: 属性に入れる値は HTML として特別な文字をエスケープする。`themeHref` があれば配布物の CSS の後に `<link id="mdmark-theme" rel="stylesheet">` で読み込み、`extensions` は JSON の配列にして `data-extensions` に入れる（空なら持たない）。バージョンを決められないときは配布物の `link` と `data-dist-js` を持たず `data-status="versionUndecidable"` を持つ。`pending` が `true` の場合は、同じく配布物を持たず `data-status="versionPending"` を持つ。`startedAt` は `data-started-at`、`timeoutSec` は `data-timeout-sec` に入れる。テストのときだけ `data-test` を持つ
+    description: 属性に入れる値は HTML として特別な文字をエスケープする。配布物の CSS は、応答を待つ間に描画とスクリプトの実行を止めないよう、`link` にせず `data-dist-css` に入れる。`themeHref` があれば `<link id="mdmark-theme" rel="stylesheet">` で読み込み、`extensions` は JSON の配列にして `data-extensions` に入れる（空なら持たない）。バージョンを決められないときは配布物の `data-dist-js` と `data-dist-css` を持たず `data-status="versionUndecidable"` を持つ。`pending` が `true` の場合は、同じく配布物を持たず `data-status="versionPending"` を持つ。`startedAt` は `data-started-at`、`timeoutSec` は `data-timeout-sec` に入れる。テストのときだけ `data-test` を持つ
     scope: public
     args:
       - name: options
@@ -93,7 +93,7 @@ functions:
         summary: CSP・base・配布物・スクリプトの nonce を持つ
         condition: '`distJs`・`distCss`・`version` を指定し、`test` が `false`'
         mock: なし
-        expected: '`<meta http-equiv="Content-Security-Policy" content="{csp}">`、`<base href="{baseHref}">`、`<link rel="stylesheet" href="{distCss}">`、`#mdmark-preview` が `data-dist-js` と `data-version` を持ち `data-test` を持たない、全ての `script` が `nonce="{nonce}"` を持つ'
+        expected: '`<meta http-equiv="Content-Security-Policy" content="{csp}">`、`<base href="{baseHref}">`、`#mdmark-preview` が `data-dist-js`・`data-dist-css`・`data-version` を持ち、`distCss` の `link` が無く、`data-test` を持たない、全ての `script` が `nonce="{nonce}"` を持つ'
       - name: test_build_preview_html_when_undecidable
         case: 正常
         summary: バージョンを決められないときは配布物を読み込まない
@@ -111,7 +111,7 @@ functions:
         summary: theme の CSS を配布物の CSS の後に読み込み、extensions を data-extensions に入れる
         condition: '`themeHref` が `web:/w/t.css`、`extensions` が `["web:/w/e.js"]`'
         mock: なし
-        expected: '`<link id="mdmark-theme" rel="stylesheet" href="web:/w/t.css">` が配布物の `link` の後にあり、`#mdmark-preview` の `data-extensions` が `["web:/w/e.js"]` の JSON。`extensions` が空のときは `data-extensions` を持たず、`themeHref` が無いときは `#mdmark-theme` が無い'
+        expected: '`<link id="mdmark-theme" rel="stylesheet" href="web:/w/t.css">` があり、`#mdmark-preview` の `data-extensions` が `["web:/w/e.js"]` の JSON。`extensions` が空のときは `data-extensions` を持たず、`themeHref` が無いときは `#mdmark-theme` が無い'
       - name: test_build_preview_html_when_pending
         case: 正常
         summary: registry の応答を待つ間は、配布物を読み込まずに待ち始めた時刻を持つ

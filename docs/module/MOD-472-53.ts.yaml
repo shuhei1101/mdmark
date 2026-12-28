@@ -37,6 +37,9 @@ data_models:
       - name: timeoutSec
         type: number
         description: '`data-timeout-sec`。配布物と拡張の応答を待つ上限の秒数。`isTimeoutSec` に合わない場合は 60'
+      - name: distCss
+        type: string | undefined
+        description: '`data-dist-css`。読み込む配布物の `index.css` の URL。バージョンを決められない場合は持たない'
 functions:
   - name: readBoot
     title: 始め方を読み込む
@@ -93,6 +96,49 @@ functions:
         item: constraints[描く Markdown を替えたときの位置]
         type: requires
         when: 関数 `savedStateFrom` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「描く Markdown を替えたときの位置」を守っているかを確認する。
+  - name: restartWaiting
+    title: 再作成した Webview の待ちを再計測する
+    kind: 関数
+    container: vscode/src/webview/features/preview/panel/boot.ts
+    usecase: 共通
+    summary: 描き終えた HTML から再作成した Webview では、待ち始めた時刻を今の時刻にする
+    description: パネルを隠すと Webview が破棄され、表に戻すと同じ HTML から再作成される。HTML の `data-started-at` は変わらないため、隠していた時間を待った時間に数えない
+    scope: public
+    args:
+      - name: options
+        type: '{ boot: PreviewBoot; savedState: PreviewState | undefined }'
+        required: true
+        description: 始め方と、保存した状態
+    returns:
+      type: PreviewBoot
+      description: 保存した状態の `startedAt` が `boot.startedAt` と同じ場合は `startedAt` を今の時刻にした始め方、違う場合と保存した状態が無い場合は `boot`
+    unit_tests:
+      - name: test_restart_waiting
+        case: 正常
+        summary: 同じ HTML で描き終えた状態があれば、待ち始めた時刻を今にする
+        condition: '`startedAt` が `1000` の始め方で、`withStartedAt` を経由して保存した状態・`startedAt` が `2000` の始め方と同じ状態・保存した状態なし'
+        mock: 時刻をフェイクにする
+        expected: 1 つ目は今の時刻、2 つ目は `2000`、3 つ目は指定した始め方のまま
+    refs:
+      - to: IF-472-22
+        item: constraints[待つ間の表示]
+        type: requires
+        when: 関数 `restartWaiting` を変える際に、インターフェース定義『プレビューを開く』の制約「待つ間の表示」を守っているかを確認する。
+  - name: withStartedAt
+    title: 保存する状態に待ち始めた時刻を加える
+    kind: 関数
+    container: vscode/src/webview/features/preview/panel/boot.ts
+    usecase: 共通
+    summary: '`setState` に指定された状態へ、HTML が持つ待ち始めた時刻を加えて保存する API を返却する'
+    scope: public
+    args:
+      - name: options
+        type: '{ api: VsCodeApi; startedAt: number }'
+        required: true
+        description: 元の API と、HTML が持つ待ち始めた時刻（`restartWaiting` で変える前の値）
+    returns:
+      type: VsCodeApi
+      description: '`setState` のみを置き換えた API'
 lead: 'パネルの始め方と保存した行の読み込みを受け持ち、プレビューのパネルの開き方を変えるときに参照する。'
 tags:
   - name: topic:webview
@@ -102,3 +148,8 @@ tags:
   - name: action:読み込み
   - name: action:保存
   - name: topic:タイムアウト
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `restartWaiting`・`withStartedAt` | startedAt・再作成・getState | 同じファイルの `savedStateFrom`、`saveState`（`use-scroll-sync.ts`） | 別に新規作成する。`savedStateFrom` は値の構造の確認、`saveState` は行の保存のみを受け持ち、同じ HTML かを見分けない |

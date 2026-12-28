@@ -15,7 +15,7 @@ functions:
     process: |-
       1. `#mdmark-preview` が無ければ終わる
       2. 始め方を読み込み（始め方を読み込む）、`getVsCodeApi()` の `getState?.()` から保存した状態を読み込む（保存した状態を読み込む）
-      3. `createRoot(#mdmark-preview).render(<App boot api savedState />)`
+      3. `createRoot(#mdmark-preview).render(<App boot api savedState />)`。`boot` は再作成した Webview の待ちを再計測した値（`restartWaiting`）、`api` は保存する状態に待ち始めた時刻を加えるもの（`withStartedAt`）
     callees:
       - 'MOD-472-53#functions[readBoot]'
       - 'MOD-472-54#functions[getVsCodeApi]'

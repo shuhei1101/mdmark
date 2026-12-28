@@ -3,6 +3,7 @@ visibility: internal
 title: VS Code 拡張機能 / Webview / load-mdmark.ts
 test_files:
   - tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts
+  - tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.browser.test.ts
 data_models:
   - name: Mdmark
     title: 読み込んだ配布物
@@ -168,6 +169,42 @@ functions:
         when: 関数 `registerExtensions` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「theme と extensions」を守っているかを確認する。
     callees:
       - MOD-1142-1#functions[withTimeout]
+  - name: loadStylesheet
+    title: 配布物の CSS を読み込む
+    kind: 関数
+    container: vscode/src/webview/features/preview/panel/load-mdmark.ts
+    usecase: VSCodeでプレビューを開く
+    summary: 配布物の CSS の `link` を、文書の最初の `link[rel="stylesheet"]` の前（テーマとパネルの CSS に上書きされる位置）に配置し、適用されるまで待つ
+    description: HTML に記載した `link` は、応答を待つ間に描画とスクリプトの実行を止め、待ちの上限が始まらない。読み込めない場合も、CSS の無いまま描けるよう解決する
+    scope: public
+    is_async: true
+    side_effects: '`document.head` に `link` を配置する'
+    args:
+      - name: url
+        type: string
+        required: true
+        description: 配布物の `index.css` の URL
+    returns:
+      type: Promise<void>
+      description: '`load` か `error` で解決する'
+    unit_tests:
+      - name: test_load_stylesheet
+        case: 正常
+        summary: 既にある CSS より前に配置し、適用されてから解決する
+        condition: テーマの `link` を持つページで、色の規則を持つ CSS の URL
+        mock: MSW で CSS を返却する
+        expected: 解決した時点で規則が適用され、`link` がテーマの `link` の直前にある
+      - name: test_load_stylesheet_when_failed
+        case: 正常
+        summary: 読み込めない CSS でも解決する
+        condition: ネットワークのエラーになる URL
+        mock: MSW でエラーを返却する
+        expected: 例外を投げずに解決する
+    refs:
+      - to: IF-472-22
+        item: constraints[配布物の URL]
+        type: requires
+        when: 関数 `loadStylesheet` を変える際に、インターフェース定義『プレビューを開く』の制約「配布物の URL」を守っているかを確認する。
 lead: '配布物の読み込みと、読み込めない理由の見分けを受け持ち、プレビューの配布物の読み込みを変えるときに参照する。'
 tags:
   - name: topic:webview
@@ -177,3 +214,8 @@ tags:
   - name: action:読み込み
   - name: action:配布
   - name: topic:タイムアウト
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `loadStylesheet` | stylesheet・link・CSS の読み込み | 結合テストの `loadStylesheet`（`tests/integration/lib/`） | 別に新規作成する。候補はテストのファイルで、配布する `vscode/src/` から import しない |

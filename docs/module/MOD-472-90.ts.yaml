@@ -297,7 +297,7 @@ classes:
       - name: inspect
         title: 要素を調べさせる
         kind: メソッド
-        summary: 新規の `id` で `inspect` を送信し、`inspected` を受けたら解決する（テストのときだけ呼ばれる）。`INSPECT_TIMEOUT_MS` までに受けなければ、秒数を含むエラーで reject する
+        summary: 新規の `id` で `inspect` を送信し、`inspected` を受けたら解決する（テストのときだけ呼ばれる）。`INSPECT_TIMEOUT_MS`（`play` の場合は `INSPECT_LONG_TIMEOUT_MS`）までに受けなければ、秒数を含むエラーで reject する
         is_async: true
         args:
           - name: params
@@ -342,7 +342,7 @@ classes:
       - name: audit
         title: axe で検査させる
         kind: メソッド
-        summary: '`inspect` と同じ番号の列の新規の `id` で `axe` を送信し、`axed` を受けたら解決する（テストのときだけ呼ばれる。待ちの上限は `inspect` と同じ）'
+        summary: '`inspect` と同じ番号の列の新規の `id` で `axe` を送信し、`axed` を受けたら解決する（テストのときだけ呼ばれる。待ちの上限は `INSPECT_LONG_TIMEOUT_MS`）'
         is_async: true
         returns:
           type: Promise<AxeViolation[]>
@@ -459,5 +459,10 @@ constants:
   - name: INSPECT_TIMEOUT_MS
     title: 調べた結果を待つ上限
     container: vscode/src/preview/panel.ts
-    summary: '`inspect`・`axe` を送信してから結果を受けるまでの上限（ミリ秒。テストの場合のみ使用する）。Webview の中の再生の待ち（10 秒）の 1.5 倍'
+    summary: '再生を伴わない `inspect` を送信してから結果を受けるまでの上限（ミリ秒。テストの場合のみ使用する）。Webview の準備の前に送信した要求には応答が来ないため、再度送信するテストの条件の待ち（10 秒）の半分にする'
+    value: '5000'
+  - name: INSPECT_LONG_TIMEOUT_MS
+    title: 再生と axe の結果を待つ上限
+    container: vscode/src/preview/panel.ts
+    summary: 再生を伴う `inspect` と `axe` を送信してから結果を受けるまでの上限（ミリ秒。テストの場合のみ使用する）。Webview の中の再生の待ち（10 秒）の 1.5 倍
     value: '15000'

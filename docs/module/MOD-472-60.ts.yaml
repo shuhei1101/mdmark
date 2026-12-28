@@ -9,12 +9,12 @@ functions:
     kind: フック
     container: vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.ts
     usecase: VSCodeでプレビューを開く
-    summary: '待ち始めてから `LOADING_DELAY_MS` が経ったら `onSlow` を呼ぶ。`distJs` があれば配布物を読み込み、読み込めたら `onLoaded`、読み込めなければ理由を見分けて `onFailed` を呼ぶ'
+    summary: '待ち始めてから `LOADING_DELAY_MS` が経ったら `onSlow` を呼ぶ。`distJs` があれば配布物と `distCss` の CSS を読み込み、読み込めたら `onLoaded`、読み込めなければ理由を見分けて `onFailed` を呼ぶ'
     scope: public
     is_async: false
     args:
       - name: options
-        type: '{ distJs: string | undefined; pending: boolean; startedAt: number; limit: TimeoutLimit; load: (url: string) => Promise<Mdmark>; onLoaded: (mdmark: Mdmark) => void; onFailed: (failure: { reason: "offline" | "versionMissing"; timedOut: boolean }) => void; onSlow: () => void }'
+        type: '{ distJs: string | undefined; distCss: string | undefined; pending: boolean; startedAt: number; limit: TimeoutLimit; load: (url: string) => Promise<Mdmark>; onLoaded: (mdmark: Mdmark) => void; onFailed: (failure: { reason: "offline" | "versionMissing"; timedOut: boolean }) => void; onSlow: () => void }'
         required: true
         description: 読み込む URL・registry の応答を待つ間か・待ち始めた時刻・読み込みの上限・読み込む関数・結果の処理
     returns:
@@ -23,7 +23,7 @@ functions:
     process: |-
       1. `distJs` が無く、`pending` でもなければ何もしない
       2. 待ち始めた時刻からの残り時間（`remainingDelayMs`）の後に `onSlow` を呼ぶタイマーを配置する（残りが 0 なら直ちに呼ぶ）
-      3. `distJs` があれば `load(distJs)` を呼ぶ（`withTimeout`）
+      3. `distJs` があれば、`load(distJs)` と、`distCss` があれば CSS の読み込み（配布物の CSS を読み込む）を同時に呼び、両方を 1 つの上限で待つ（`withTimeout`）
          - 解決した場合、`onLoaded`
          - 上限を超えた場合、`HEAD` を送信せずに `{ reason: "offline", timedOut: true }` で `onFailed`
          - ほかの理由で reject した場合、理由を見分けて（読み込めない理由を見分ける）`onFailed`
@@ -32,6 +32,7 @@ functions:
       - 'MOD-472-55#functions[classifyLoadFailure]'
       - MOD-1142-1#functions[withTimeout]
       - MOD-1142-5#functions[remainingDelayMs]
+      - MOD-472-55#functions[loadStylesheet]
     unit_tests:
       - name: test_use_load_mdmark_when_loaded
         case: 正常
@@ -63,6 +64,12 @@ functions:
         condition: '`pending` が `true` で `distJs` が無く、`startedAt` が 400 ミリ秒前と 2 秒前の 2 通り'
         mock: '`load` を呼ばれたかを記録する代役にする。タイマーをフェイクにする'
         expected: 1 つ目は 599 ミリ秒では呼ばれず 600 ミリ秒で、2 つ目は直ちに `onSlow` が 1 回呼ばれる。`load` は呼ばれない
+      - name: test_use_load_mdmark_when_css_stalled
+        case: 異常
+        summary: 配布物を読み込めても CSS の応答が上限まで返らなければ、onFailed を呼ぶ
+        condition: 解決する `load`、応答しない `distCss`、`limit` が 1 秒
+        mock: '`load` を代役にする。MSW で CSS の要求に応答しない'
+        expected: '`onFailed` が `{ reason: "offline", timedOut: true }` で 1 回呼ばれ、`onLoaded` が呼ばれない'
     refs:
       - to: SCR-472-2
         item: elements[読み込み中の表示]
