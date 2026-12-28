@@ -18,6 +18,7 @@ const resolvedConfig = (
   libraries: ResolvedConfig["libraries"] = {},
 ): ResolvedConfig => {
   return {
+    timeouts: { moduleSec: undefined },
     features: { print: true },
     libraries,
     tooltips: { placement: "top", diagramPlacement: "bottom" },

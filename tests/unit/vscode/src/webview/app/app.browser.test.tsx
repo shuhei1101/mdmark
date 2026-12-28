@@ -37,6 +37,8 @@ test("test_app_when_render_error", async () => {
     status: undefined,
     configPath: "",
     extensions: [],
+    startedAt: Date.now(),
+    timeoutSec: 60,
     test: false,
   };
   // 実行
