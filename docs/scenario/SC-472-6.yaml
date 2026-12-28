@@ -389,7 +389,7 @@ scenarios:
       - name: 見本のワークスペース
         description: 正常シナリオと同じ。`mdmark.version` は `develop` で、一度書き出した後のもの
       - name: Mock
-        description: 正常シナリオと同じ。npm の registry は応え、配布物を配る手元のサーバーは応えない
+        description: 正常シナリオと同じ。npm の registry は応え、配布物を配る手元のサーバーは応えない。VS Code の設定で、応答を待つ上限を短くする
     flow: |-
       <!-- map -->
 

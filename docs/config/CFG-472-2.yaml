@@ -480,7 +480,79 @@ settings:
         type: requires
         when: 設定 `extensions` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「theme と extensions」に従っているかを確認する。
     visibility: user
+  - key: mdmark.timeouts.responseSec
+    title: サーバーの応答を待つ上限
+    file: settings.json
+    type: integer
+    required: false
+    default: '60'
+    description: npm の registry と配布物の配信元への要求 1 回の応答を待つ上限の秒数。前回のバージョンが無い場合と `develop` の場合の dist-tags、書き出しに使用する配布物、プレビューが読み込む配布物と拡張、読み込めない配布物の確認に使用する
+    allowed: 1〜3600 の整数。ほかの値は既定の値として扱う
+    reload: reload
+    refs:
+      - to: IF-472-22
+        item: constraints[registry の待ち]
+        type: requires
+        when: 設定 `mdmark.timeouts.responseSec` を変える際に、インターフェース定義『プレビューを開く』の制約「registry の待ち」に従っているかを確認する。
+      - to: IF-472-15
+        item: constraints[応答の待ち]
+        type: requires
+        when: 設定 `mdmark.timeouts.responseSec` を変える際に、インターフェース定義『HTMLに書き出す』の制約「応答の待ち」に従っているかを確認する。
+      - to: NFR-472-1
+        item: requirements[モジュールと配布物の応答を待つ上限]
+        type: requires
+        when: 設定 `mdmark.timeouts.responseSec` を変える際に、非機能要件の要件「モジュールと配布物の応答を待つ上限」が定める値と一致するかを確認する。
+    visibility: user
+  - key: mdmark.timeouts.versionCheckSec
+    title: 最新のバージョンの確認を待つ上限
+    file: settings.json
+    type: integer
+    required: false
+    default: '3'
+    description: '`mdmark.version` が `latest` で前回のバージョンがある場合に、npm の registry の応答を待つ上限の秒数。超えた場合は前回のバージョンを使用する'
+    allowed: 1〜3600 の整数。ほかの値は既定の値として扱う
+    reload: reload
+    refs:
+      - to: NFR-472-1
+        item: requirements[registry の dist-tags を取る待ちの上限]
+        type: requires
+        when: 設定 `mdmark.timeouts.versionCheckSec` を変える際に、非機能要件の要件「registry の dist-tags を取る待ちの上限」が定める値と一致するかを確認する。
+    visibility: user
+  - key: mdmark.timeouts.printSec
+    title: 印刷の前の描画の完了を待つ上限
+    file: settings.json
+    type: integer | null
+    required: false
+    default: '`null`（重ねた設定の `timeouts.moduleSec` の 1.5 倍を切り上げた秒数。`timeouts.moduleSec` が既定の場合は 90 秒）'
+    description: '`mdmark.printToPdf` で開いた HTML が、描き終えるまで印刷のダイアログを出さずに待つ上限の秒数。描き終えた場合は、上限を待たずに出す'
+    allowed: 1〜3600 の整数か `null`。ほかの値は `null` として扱う
+    reload: immediate
+    refs:
+      - to: IF-472-16
+        item: constraints[印刷する時]
+        type: requires
+        when: 設定 `mdmark.timeouts.printSec` を変える際に、インターフェース定義『PDFに印刷する』の制約「印刷する時」に従っているかを確認する。
+      - to: NFR-472-1
+        item: requirements[印刷のダイアログを出すまでの待ちの上限]
+        type: requires
+        when: 設定 `mdmark.timeouts.printSec` を変える際に、非機能要件の要件「印刷のダイアログを出すまでの待ちの上限」が定める値と一致するかを確認する。
+    visibility: user
+  - key: timeouts
+    title: 待ちの上限（拡張機能が指定する）
+    file: mdmark.config.yaml
+    type: Record<string, unknown>
+    required: false
+    default: なし（`mount` に指定せず mdmark の既定の上限で描く）
+    description: 拡張機能は値がマップの場合のみ、記載した値をそのまま `mount` の `config.timeouts` に指定する。書き出す HTML にまとめて埋めるモジュールの取得の待ちと、`mdmark.timeouts.printSec` の既定にも `timeouts.moduleSec` を使用する
+    reload: immediate
+    refs:
+      - to: CFG-472-3
+        item: settings[timeouts.moduleSec]
+        type: references
+        when: 設定 `timeouts` を変える際に、設定の設計書『ライブラリ本体』の設定 `timeouts.moduleSec` と、キー・既定・許す値が矛盾しないかを確認する。
+    visibility: user
 tags:
   - name: topic:設定
     main: true
   - name: tool:vscode
+  - name: topic:タイムアウト

@@ -109,6 +109,9 @@ constraints:
 
       `schemas/` は `dist/cli.js` に埋め込まれているため含めない
     notes: フォルダの中を必要なファイルのみに絞り込まないのは、追加したファイルの漏れを防ぐため。圧縮後のパッケージの増加は、`schemas/` を含む計測で 0.34MB（1.86MB → 2.20MB）。一覧と依存の漏れは、シナリオ『npmのパッケージを取得してCLIを起動する』の E2E で検出する
+  - item: タイムアウト
+    constraint: 'ジョブの `timeout-minutes: 30`。registry への照会 1 回は 60 秒、`npm publish` の子プロセスは 10 分。テスト用の registry の起動の待ちは、インターフェース定義『developの配布物を再作成する』の制約「タイムアウト」と同じ'
+    notes: ジョブの実測の最大（31 回で 63 秒）の 10 倍の約 11 分に、内側の `npm publish` と照会の上限を加えた約 22 分を切り上げた値
 overall_flow: |-
   <!-- map -->
 
@@ -321,3 +324,4 @@ tags:
   - name: topic:バージョン
   - name: topic:通知
   - name: topic:cli
+  - name: topic:タイムアウト

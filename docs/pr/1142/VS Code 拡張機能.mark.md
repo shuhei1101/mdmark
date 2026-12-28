@@ -47,15 +47,15 @@
 
 | 待機対象 | 箇所 | 変更前 | 変更後の案 | 補足 |
 | --- | --- | --- | --- | --- |
-| dist-tags の取得（切り替え先あり） | `REGISTRY_TIMEOUT_MS` | 3 秒 | 3 秒 | 利用者が画面で待機し、前回のバージョンへ直ちに切り替え可能 |
-| dist-tags の取得（切り替え先なし） | 同上 | 3 秒 | 60 秒 | `未確定`（要件の「下限値より短い値を認める箇所」） |
-| 書き出しに使用する配布物の取得 | `vscode/src/export/dist.ts` の `fetchTextByDefault` | なし | 60 秒 | 本文を読み終えるまでに適用する |
-| Webview での配布物と拡張の読み込み | `load-mdmark.ts` の `importByUrl` | なし | 60 秒 | `未確定`（要件の「動的 `import()` の上限」）。既存の読み込み失敗の表示へ切り替える |
+| dist-tags の取得（切り替え先あり） | `REGISTRY_TIMEOUT_MS` | 3 秒 | 3 秒 | 設定 `mdmark.timeouts.versionCheckSec`。利用者が画面で待機し、前回のバージョンへ直ちに切り替え可能 |
+| dist-tags の取得（切り替え先なし） | 同上 | 3 秒 | 60 秒 | 設定 `mdmark.timeouts.responseSec` |
+| 書き出しに使用する配布物の取得 | `vscode/src/export/dist.ts` の `fetchTextByDefault` | なし | 60 秒 | 設定 `mdmark.timeouts.responseSec`。本文を読み終えるまでに適用する |
+| Webview での配布物と拡張の読み込み | `load-mdmark.ts` の `importByUrl` | なし | 60 秒 | 設定 `mdmark.timeouts.responseSec`。既存の読み込み失敗の表示へ切り替える |
 | 読み込み失敗の理由の照会 | `load-mdmark.ts` の `classifyLoadFailure`（`HEAD`） | なし | 60 秒 | `import()` が時間切れの場合は `HEAD` を送信せず、配布物を読み込めない理由にする。時間切れの後の待ちを加算しないため |
 | 書き出した HTML での拡張の読み込み | `html.ts` の `import(url)` | なし | 変えない | `data:` の URL のみを読み込み、通信しないため |
 | 保存した配布物の読み込み | `vscode/src/export/dist.ts` の `import(specifier)` | なし | 変えない | 手元のファイルのみを読み込み、通信しないため |
 | 動画・音声の再生の確認 | `document-view.ts` の `INSPECT_PLAY_MS` | 1 秒（固定時間の待機） | 設計で決める | テストのみが使用する。再生位置が進んだことの確認に置き換え可能かを判定する |
-| 印刷の前の描画の完了 | `PRINT_WAIT_MS` | 10 秒 | 90 秒 | 内側の待ちは外部ライブラリの `import()` の上限 60 秒。余裕の実測が無いため、規約の仮の値 50% を加えた。実測 5,045 ms の 10 倍（約 50 秒）も上回る。描き終えた時点で印刷する動作は変えない。`未確定`（要件の「印刷の待ちと `import()` の上限の関係」） |
+| 印刷の前の描画の完了 | `PRINT_WAIT_MS` | 10 秒 | 90 秒 | 内側の待ちは外部ライブラリの `import()` の上限 60 秒。余裕の実測が無いため、規約の仮の値 50% を加えた。実測 5,045 ms の 10 倍（約 50 秒）も上回る。描き終えた時点で印刷する動作は変えない。設定 `mdmark.timeouts.printSec` |
 | Webview の検査の応答 | `INSPECT_TIMEOUT_MS` | 5 秒 | 10 秒 | テストのみが使用するため、ユーザー設定の対象外 |
 | テスト 1 件 | `vscode/tests/integration/index.ts` の Mocha の `timeout` | 20 秒 | 10 分 | `未確定`（要件の「テスト 1 件の上限」） |
 | .vsix の作成・HTML の描画などのテストの待ち | `vscode/tests/integration` | 5〜180 秒 | 条件の成立は 10 秒以上、長い処理は 10 分 | - |
@@ -66,7 +66,7 @@
 
 | 対象 | 方針 | 補足 |
 | --- | --- | --- |
-| 設定 | 応答の上限と印刷の待ちの上限を VS Code の設定で変更できるようにする | キーの名前は設定の設計で決める |
+| 設定 | 応答の上限と印刷の待ちの上限を VS Code の設定で変更できるようにする | `mdmark.timeouts.responseSec`・`versionCheckSec`・`printSec` |
 | 時間切れのエラーとログ | 上限値と設定のキーを含める | `INSPECT_TIMEOUT_MS` のエラーには上限値を含める |
 | プレビューの待つ間の表示 | dist-tags の取得の完了を待たずにパネルを開き、開いてから 1 秒を過ぎたら既存の読み込み中の表示を出す。`mdmark.version` が `develop` の場合も同じにする | 表示する要素と文言は変えない |
 | 書き出しの待つ間の表示 | dist-tags と配布物の取得を待つ間、VS Code の標準の進捗の通知を出す。「HTML に書き出す」「ブラウザで開く」「PDF に印刷」の 3 つのコマンドに適用する | 文言は、プレビューの読み込み中の表示と同じ `mdmark を読み込んでいます` にする |
@@ -80,6 +80,7 @@
 | 単一ユースケース設計 | `20f27257..8b1b0ef4` | SC-472-6・SC-472-9・SC-472-10 |
 | 単一ユースケース設計 | `8b1b0ef4..b52641bc` | レビューの指摘の修正（SC-472-9） |
 | 単一ユースケース設計 | `b52641bc..0dd26b1a` | レビューの指摘の修正（SC-472-6・SC-472-10） |
+| インターフェース定義設計 | `0dd26b1a..@@` | IF-472-15・16・22、CFG-472-2、NFR-472-1。SC-472-6・SC-472-10 の図とセットアップの修正を含む |
 
 ## テスト結果
 

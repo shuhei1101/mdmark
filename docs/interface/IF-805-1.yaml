@@ -53,7 +53,7 @@ constraints:
   - item: キャッシュの削除
     constraint: push した commit で変わった `dist/` のファイル（`git diff --name-only HEAD~1 HEAD -- dist`）ごとに `{purge_url_prefix}{ref}/{ファイル}` を `curl` で GET する。応答が 200 でないか、JSON のそのファイルの `throttled` が `true` のファイルが 1 つでもあれば、全てのファイルを要求した後に失敗にし、削除できなかったファイルを失敗の通知の本文に含める
     decided_by: API-472-2#endpoints[GET /gh/{user}/{repo}@{version}/{file}（キャッシュの削除）]
-    notes: 1 回の要求のタイムアウトは `curl --max-time 30`。再試行はしない（失敗の Issue を受けて手動で起動し直す）。1 回の実行は 1 つのファイルを 1 回だけ削除し、`throttled` は数秒の間に 3 回以上削除したときに出るため（外部 API『jsDelivr』の動作確認）、続けて 2 回マージしても失敗にならない。`throttled` のときは削除していないため失敗にする
+    notes: 1 回の要求のタイムアウトは `curl --max-time 60`（外部の応答の下限値）。再試行はしない（失敗の Issue を受けて手動で起動し直す）。1 回の実行は 1 つのファイルを 1 回だけ削除し、`throttled` は数秒の間に 3 回以上削除したときに出るため（外部 API『jsDelivr』の動作確認）、続けて 2 回マージしても失敗にならない。`throttled` のときは削除していないため失敗にする
   - item: 失敗の通知
     constraint: 'ビルド・push・キャッシュの削除・npm への公開のどれかが失敗したら（`if: failure()`）、`gh issue list --state open --label {failure_label}` でタイトルが `develop の配布物の再作成が失敗した（{ref}）` と一致する Issue を探す。無ければそのタイトルと `failure_label` で起票し、あればその Issue へコメントする。本文は失敗した実行の URL・元の commit の短縮 SHA・失敗した step の名前と、キャッシュの削除が失敗したときは削除できなかったファイルを持つ'
     notes: 同じ失敗の見分け方は、ラベルと固定のタイトルで open の Issue を 1 件にまとめる方法（要件の未確定の推奨案 A）。失敗の種類で分けず、対応する人は open の Issue のコメントで履歴を確認する
@@ -73,9 +73,15 @@ constraints:
     constraint: '`test_registry` が `none` でない実行は、成功・失敗によらず（`if: always()`）、テスト用の registry の `GET /@shuhei_nishikawa/mdmark` の応答と公開されたパッケージのファイルの一覧を成果物 `npm-registry-state` に上げる'
     decided_by: IF-950-1#constraints[テスト用の registry の成果物]
   - item: サイトの読み込み先
-    constraint: npm への公開が成功した場合（公開済みで公開しなかった場合・同じバージョンの 403 を公開済みとした場合を含む）のみ、公開先の `GET /@shuhei_nishikawa/mdmark` の `versions` にそのバージョンが現れるまで 30 秒おきに照会し（上限 8 分。外部 API『npm registry』の `GET /{package}`）、現れたら `docs/_config.yml` の `mdmark.version` をそのバージョンに書き換える（キーが無ければ追加し、他の行は変えない）。差分があれば `github-actions[bot]` で `公開ドキュメントのサイトの読み込み先を {バージョン} にする` を生成物の commit とは別に commit し、`HEAD:{ref}` へ push する。npm への公開が失敗した場合と `skipped` の場合は書き換えない。上限まで反映されなければ書き換えずに失敗にする（失敗の通知へ進む）
+    constraint: npm への公開が成功した場合（公開済みで公開しなかった場合・同じバージョンの 403 を公開済みとした場合を含む）のみ、公開先の `GET /@shuhei_nishikawa/mdmark` の `versions` にそのバージョンが現れるまで 30 秒おきに照会し（上限 15 分。照会 1 回の上限は 60 秒で、残り時間を超えない。外部 API『npm registry』の `GET /{package}`）、現れたら `docs/_config.yml` の `mdmark.version` をそのバージョンに書き換える（キーが無ければ追加し、他の行は変えない）。差分があれば `github-actions[bot]` で `公開ドキュメントのサイトの読み込み先を {バージョン} にする` を生成物の commit とは別に commit し、`HEAD:{ref}` へ push する。npm への公開が失敗した場合と `skipped` の場合は書き換えない。上限まで反映されなければ書き換えずに失敗にする（失敗の通知へ進む）
     decided_by: API-950-1#endpoints[GET /{package}]
     notes: '公開ドキュメントのサイト（GitHub Pages、`build_type: legacy`、develop の `docs/` からビルド）は `site.mdmark.version` の npm の完全なバージョンで配布物を読み込む。公開して照会に反映されたバージョンのみを書くため、公開の失敗と反映の遅れのどちらでもサイトは前回の公開済みのバージョンを読み込む。`GITHUB_TOKEN` で push した commit が Pages のビルドを起動するかは未確認で、テスト用のブランチでは確かめられない（Pages のビルドは develop のみ）ため、マージの後の反映作業で `gh api repos/shuhei1101/mdmark/pages/builds/latest` の `commit` がこの commit になるかを確かめる。起動しない場合、サイトは次の push まで前回の公開済みのバージョンを読み込む'
+  - item: 公開の反映を待つ上限の根拠
+    constraint: 公開から照会に現れるまでの時間の実測の最大（2026-12-28 までの直近 57 回で 454 秒、中央値 212 秒）に余裕 50% を加えた約 11.4 分を、15 分に切り上げた値
+    notes: 実測の 10 倍（約 76 分）では、反映の障害に気づくまでが長いため、規約『資源値の決め方』の「値の妥当性」に従い処理全体の実測から導く
+  - item: タイムアウト
+    constraint: 'ジョブの `timeout-minutes: 90`。配布物のビルドと `npm publish` の子プロセスは、それぞれ 10 分。テスト用の registry の起動は、`curl --max-time 10` の照会を 1 秒おきに繰り返し、全体を 30 秒で打ち切る。待ち受けなかった場合は、上限の秒数を出して失敗にする'
+    notes: ジョブの実測の最大（直近 100 回で 503 秒）の 10 倍の約 84 分を切り上げた値。GitHub Actions の既定値（360 分）に頼らず明示する
 overall_flow: |-
   <!-- map -->
 
@@ -314,3 +320,4 @@ tags:
   - name: action:ビルド
   - name: topic:通知
   - name: topic:cli
+  - name: topic:タイムアウト

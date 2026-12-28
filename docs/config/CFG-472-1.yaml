@@ -143,11 +143,11 @@ settings:
         type: references
         when: 設定 `MDMARK_SERVE_COMMAND` を変えるときに、インターフェース定義『常駐サーバーを起動する』での扱いに矛盾しないかを確認する。
   - key: MDMARK_START_TIMEOUT_SEC
-    title: 常駐サーバーの待ち受けを待つ上限
+    title: 常駐サーバーの待ち受けを待つ上限（上書き）
     file: 環境変数
     type: integer
-    default: '120'
-    description: '`setup.js start-server` が `mdmark serve` の待ち受けを待つ上限の秒数。テストで短くする'
+    default: 'なし（端末の設定の `serve.timeouts.startSec`）'
+    description: '`setup.js start-server` が `mdmark serve` の待ち受けを待つ上限の秒数。端末の設定の `serve.timeouts.startSec` より優先する。テストで短くする'
     env_var: MDMARK_START_TIMEOUT_SEC
     reload: restart
     visibility: developer
@@ -156,8 +156,29 @@ settings:
         item: constraints[待ち]
         type: requires
         when: 設定 `MDMARK_START_TIMEOUT_SEC` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「待ち」に従っているかを確認する。
+  - key: mcpServers.mdmark.timeout
+    title: MCP のツールの応答を待つ上限
+    file: plugin/.mcp.json
+    type: integer
+    required: true
+    description: Claude Code が mdmark の MCP のツールの応答を待つ上限のミリ秒。要求 1 回の上限と、応答の無い時間の上限の両方を延長する
+    missing: Claude Code の既定（要求 1 回 60 秒、応答の無い時間 5 分）で打ち切られる
+    allowed: '`3600000`'
+    reload: restart
+    refs:
+      - to: LIB-472-1
+        item: limitations[MCP のツールの応答の待ち]
+        type: references
+        when: 設定 `mcpServers.mdmark.timeout` を変える際に、外部ライブラリ『ClaudeCode』の制限「MCP のツールの応答の待ち」と、採用しているバージョンの動作を確認する。
+      - to: CFG-472-3
+        item: settings[timeouts.commandSec]
+        type: references
+        when: 設定 `mcpServers.mdmark.timeout` を変える際に、設定の設計書『ライブラリ本体』の設定 `timeouts.commandSec` で待つ時間の合計を下回らないかを確認する。
+    reason: 内側の待ちは、`check` の `base` が呼ぶ git 4 回（1 回 10 分）の合計 40 分。余裕の実測が無いため、規約『資源値の決め方』の仮の値 50% を加えた 60 分にする。Claude Code の既定の 60 秒では、内側の `timeouts.moduleSec` の時間切れと同時に打ち切られ、原因を記載した警告が届かない
+    visibility: developer
 tags:
   - name: topic:設定
     main: true
   - name: tool:claude-code
   - name: topic:プラグイン
+  - name: topic:タイムアウト

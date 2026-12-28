@@ -126,7 +126,7 @@ scenarios:
       - name: 見本のワークスペース
         description: 正常シナリオと同じ
       - name: Mock
-        description: 配布物を配る手元のサーバーが配布物の要求に応えない（オフラインの代わり）。registry は正常シナリオと同じ
+        description: 配布物を配る手元のサーバーが配布物の要求に応えない（オフラインの代わり）。registry は正常シナリオと同じ。VS Code の設定で、応答を待つ上限を短くする
     flow: |-
       <!-- map -->
 
@@ -182,7 +182,7 @@ scenarios:
       - name: 前回のバージョン
         description: 拡張機能の状態に前回のバージョンが無い（初めて開く）
       - name: Mock
-        description: registry の代役は応答しない
+        description: registry の代役は応答しない。VS Code の設定で、応答を待つ上限を短くする
     flow: |-
       <!-- map -->
 
@@ -635,7 +635,7 @@ scenarios:
       - name: 前回のバージョン
         description: 拡張機能の状態に前回のバージョン `v0.6.0` が残っている
       - name: Mock
-        description: registry の代役は応答しない（待ちの上限まで返却しない）
+        description: registry の代役は応答しない（待ちの上限まで返却しない）。VS Code の設定で、応答を待つ上限を短くする
     flow: |-
       <!-- map -->
 
@@ -675,9 +675,11 @@ scenarios:
         participant R as npm の registry
         participant PV as プレビュー（Webview）
         W->>EX: プレビューを横に開く
+        EX->>PV: パネルを開く
         EX->>R: dist-tags を取る
+        PV-->>W: 読み込み中の表示
         R-->>EX: 遅れて latest 0.7.0
-        EX->>PV: v0.7.0 でパネルを開く
+        EX->>PV: v0.7.0 の配布物を読み込ませる
         PV-->>W: 描いた文書を表示
       ```
 
