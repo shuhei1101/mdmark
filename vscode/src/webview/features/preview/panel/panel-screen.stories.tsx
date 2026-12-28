@@ -66,6 +66,7 @@ const PanelStory = ({ distJs, version, load, messages }: PanelStoryArgs) => {
           boot={{
             root,
             distJs,
+            distCss: undefined,
             version,
             status: undefined,
             configPath: "mdmark.config.yaml",

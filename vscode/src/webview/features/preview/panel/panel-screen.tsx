@@ -251,6 +251,7 @@ export const PanelScreen = ({
   const limit = responseLimit({ responseSec: boot.timeoutSec });
   useLoadMdmark({
     distJs: boot.status === undefined ? boot.distJs : undefined,
+    distCss: boot.distCss,
     pending: boot.status === "versionPending",
     startedAt: boot.startedAt,
     limit,

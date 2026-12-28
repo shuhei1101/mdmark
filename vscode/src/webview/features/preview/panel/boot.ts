@@ -10,6 +10,8 @@ export type PreviewBoot = {
   root: HTMLElement;
   /** 読み込む配布物の `index.js` の URL。バージョンを決められないときは持たない */
   distJs: string | undefined;
+  /** 読み込む配布物の `index.css` の URL。バージョンを決められないときは持たない */
+  distCss: string | undefined;
   /** 読み込むバージョン（描けない理由に出す） */
   version: string | undefined;
   /** 配布物を読み込まずに出す状態。`versionPending` は registry の応答を待つ間 */
@@ -33,6 +35,7 @@ const BOOT_STATUSES = ["versionUndecidable", "versionPending"] as const;
 export const readBoot = (root: HTMLElement): PreviewBoot => ({
   root,
   distJs: root.dataset["distJs"],
+  distCss: root.dataset["distCss"],
   version: root.dataset["version"],
   status: BOOT_STATUSES.find((status) => status === root.dataset["status"]),
   startedAt: readStartedAt(root.dataset["startedAt"]),

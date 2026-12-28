@@ -40,6 +40,25 @@ export type Mdmark = {
 export const loadMdmark = (url: string): Promise<Mdmark> =>
   import(/* @vite-ignore */ url);
 
+/** 配布物の CSS を、テーマとパネルの CSS に上書きされる位置に配置し、適用されるまで待つ。読み込めなくても、CSS の無いまま描けるよう解決する */
+export const loadStylesheet = (url: string): Promise<void> =>
+  new Promise((resolve) => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = url;
+    const finish = (): void => {
+      resolve();
+    };
+    link.addEventListener("load", finish, { once: true });
+    link.addEventListener("error", finish, { once: true });
+    const first = document.head.querySelector('link[rel="stylesheet"]');
+    if (first === null) {
+      document.head.append(link);
+    } else {
+      first.before(link);
+    }
+  });
+
 /** 拡張のモジュールを読み込む関数 */
 export type ImportModule = (url: string) => Promise<{ default?: unknown }>;
 

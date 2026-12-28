@@ -8,12 +8,14 @@ import { remainingDelayMs } from "../../../../../loading.ts";
 import {
   classifyLoadFailure,
   type LoadFailure,
+  loadStylesheet,
   type Mdmark,
 } from "../load-mdmark.ts";
 
-/** 待ち始めてから `LOADING_DELAY_MS` が経ったら `onSlow` を呼ぶ。`distJs` があれば配布物を読み込み、読み込めたら `onLoaded`、読み込めなければ理由を見分けて `onFailed` を呼ぶ */
+/** 待ち始めてから `LOADING_DELAY_MS` が経ったら `onSlow` を呼ぶ。`distJs` があれば配布物と `distCss` の CSS を読み込み、読み込めたら `onLoaded`、読み込めなければ理由を見分けて `onFailed` を呼ぶ */
 export const useLoadMdmark = ({
   distJs,
+  distCss,
   pending,
   startedAt,
   limit: limitOption,
@@ -24,11 +26,13 @@ export const useLoadMdmark = ({
 }: {
   /** 読み込む配布物の URL。無ければ読み込まない */
   distJs: string | undefined;
+  /** `distJs` と一緒に読み込む CSS の URL。無ければ読み込まない */
+  distCss: string | undefined;
   /** registry の応答を待つ間か */
   pending: boolean;
   /** 待ち始めた時刻（ミリ秒） */
   startedAt: number;
-  /** 読み込みと、読み込めない理由の確認の、それぞれの上限 */
+  /** 配布物と CSS の読み込みと、読み込めない理由の確認の、それぞれの上限 */
   limit: TimeoutLimit;
   /** 配布物を読み込む関数 */
   load: (url: string) => Promise<Mdmark>;
@@ -40,7 +44,16 @@ export const useLoadMdmark = ({
   onSlow: () => void;
 }): void => {
   const load = useEffectEvent((url: string) =>
-    withTimeout({ run: () => loadOption(url), limit: limitOption }),
+    withTimeout({
+      run: async () => {
+        const [mdmark] = await Promise.all([
+          loadOption(url),
+          distCss === undefined ? undefined : loadStylesheet(distCss),
+        ]);
+        return mdmark;
+      },
+      limit: limitOption,
+    }),
   );
   /** 上限を超えた読み込み先へは、`HEAD` を送信しない */
   const classify = useEffectEvent(

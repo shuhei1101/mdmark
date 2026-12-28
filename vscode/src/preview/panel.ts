@@ -54,8 +54,11 @@ import { readIncludes } from "./includes.ts";
 import { resolveLink } from "./links.ts";
 import { createEditorScrollGuard } from "./scroll-guard.ts";
 
-/** `inspect`・`axe` の結果を待つ上限（ミリ秒。テストの場合のみ使用する）。Webview の中で再生の位置が進むのを待つ 10 秒の 1.5 倍 */
-const INSPECT_TIMEOUT_MS = 15_000;
+/** `inspect` の結果を待つ上限（ミリ秒。テストの場合のみ使用する）。Webview の準備の前に送信した要求には応答が来ないため、送信し直すテストの条件の待ち（10 秒）の半分にする */
+const INSPECT_TIMEOUT_MS = 5000;
+
+/** 再生を伴う `inspect` と、`axe` の結果を待つ上限（ミリ秒。テストの場合のみ使用する）。Webview の中で再生の位置が進むのを待つ 10 秒の 1.5 倍 */
+const INSPECT_LONG_TIMEOUT_MS = 15_000;
 
 /** 重ねた設定ファイル・`theme`・`extensions`・用語のファイル・`mdmark.configPath`・読み込めない設定ファイルの、見張るパスの並び */
 const watchedFiles = ({
@@ -966,15 +969,16 @@ export const createPreviewPanel = ({
   }): Promise<InspectedElement[]> => {
     const id = nextInspectId;
     nextInspectId += 1;
+    const limitMs = play ? INSPECT_LONG_TIMEOUT_MS : INSPECT_TIMEOUT_MS;
     return new Promise((...[resolve, reject]) => {
       const timeout = setTimeout(() => {
         pendingInspects.delete(id);
         reject(
           new Error(
-            `inspect の応答が ${String(INSPECT_TIMEOUT_MS / 1000)} 秒以内に来ない: ${selector}`,
+            `inspect の応答が ${String(limitMs / 1000)} 秒以内に来ない: ${selector}`,
           ),
         );
-      }, INSPECT_TIMEOUT_MS);
+      }, limitMs);
       pendingInspects.set(id, (elements) => {
         clearTimeout(timeout);
         resolve(elements);
@@ -991,10 +995,10 @@ export const createPreviewPanel = ({
         pendingAudits.delete(id);
         reject(
           new Error(
-            `axe の応答が ${String(INSPECT_TIMEOUT_MS / 1000)} 秒以内に来ない`,
+            `axe の応答が ${String(INSPECT_LONG_TIMEOUT_MS / 1000)} 秒以内に来ない`,
           ),
         );
-      }, INSPECT_TIMEOUT_MS);
+      }, INSPECT_LONG_TIMEOUT_MS);
       pendingAudits.set(id, (violations) => {
         clearTimeout(timeout);
         resolve(violations);
