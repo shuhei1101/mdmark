@@ -772,6 +772,8 @@ test("test_error_when_library_stalled", async () => {
     expect(countRequests(path)).toBe(1);
   });
   await import(/* @vite-ignore */ `${location.origin}${path}`);
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
+  await new Promise((resolve) => setTimeout(resolve, 200));
   expect(el.querySelector(".mdmark-notice")).not.toBeNull();
   expect(el.textContent).not.toContain("drawn:");
   expect(paragraphTexts(el)).toEqual(["前の段落", "後の段落"]);

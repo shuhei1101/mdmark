@@ -1026,19 +1026,16 @@ export type LibraryServer = {
   close: () => Promise<void>;
 };
 
-/** `delayMs` 遅らせてモジュールを返却する（`hang` のときは応えない）代役の配信を起動する */
+/** `delayMs` 遅らせてモジュールを返却する代役の配信を起動する */
 export const startLibraryServer = async ({
   delayMs,
 }: {
-  delayMs: number | "hang";
+  delayMs: number;
 }): Promise<LibraryServer> => {
   let count = 0;
   const sockets = new Set<NetModule.Socket>();
   const server: Server = createServer((...[, response]) => {
     count += 1;
-    if (delayMs === "hang") {
-      return;
-    }
     setTimeout(() => {
       response.writeHead(200, {
         "Content-Type": "text/javascript; charset=utf-8",

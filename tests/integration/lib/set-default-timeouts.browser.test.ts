@@ -57,7 +57,7 @@ const STORE = {
   save: () => Promise.reject(new Error("保存しない")),
 };
 
-/** 応答を待たせた部品のモジュールが届くまで待つ */
+/** 応答を待たせた部品のモジュールが届き、描く場合は描き終える時間が過ぎるまで待つ */
 const waitForDelivered = async ({
   name,
   part,
@@ -71,6 +71,8 @@ const waitForDelivered = async ({
       location.href,
     ).href
   );
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
+  await new Promise((resolve) => setTimeout(resolve, 200));
 };
 
 /** `console.error` に、部品の名前と、上限の 1 秒と、変更に使用する関数の名前が出たか */
