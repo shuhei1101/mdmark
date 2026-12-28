@@ -647,6 +647,7 @@ test("test_panel_screen_when_inspect", async () => {
       sendHostMessage({ type: "inspect", id: 7, selector: "#mdmark-preview" });
     });
     await nextFrames();
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await new Promise((resolve) => setTimeout(resolve, 50));
     results[String(testMode)] = postedOf({
       posted: api.posted,

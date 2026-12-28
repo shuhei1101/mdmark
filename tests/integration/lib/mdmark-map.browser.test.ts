@@ -433,6 +433,7 @@ test("test_normal_when_raw_and_wheel_enabled", async () => {
       }),
     ),
   ).toBe(false);
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 100));
   expect(zoomPercent(plainFigure)).toBe(before);
 });

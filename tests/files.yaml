@@ -3548,6 +3548,18 @@ files:
   - path: checked.ts
     description: テストで受けた例外・サーバーのポート・配列の要素の数を、期待した型かを確認して返却する処理を受け持ち、テストの値の確認方法を変える際に参照する。
     tags: [tool:vitest, tool:typescript, topic:検査]
+  - path: timeouts.ts
+    description: テスト 1 件・準備と片付け・条件の成立を待つ上限の値を受け持ち、テストの待ちの上限を変える際に参照する。
+    tags: [topic:タイムアウト, topic:テスト, tool:vitest]
+    related:
+      - to: MOD-1142-6
+        type: implements
+  - path: wait-setup.ts
+    description: 条件の成立を待つ関数の既定の上限の置き換えを受け持ち、テストの待ちの既定を変える際に参照する。
+    tags: [topic:タイムアウト, topic:テスト, tool:vitest]
+    related:
+      - to: MOD-1142-7
+        type: implements
   - path: unchecked.ts
     description: テストで型に合わない値や一部のみの偽物を、受ける側の型として渡す処理を受け持ち、テストで不正な値を渡す方法を変える際に参照する。
     tags: [tool:vitest, tool:typescript, topic:モック]

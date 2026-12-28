@@ -19,6 +19,7 @@ import {
   settledStart,
   sleep,
   waitFor,
+  waitForQuiet,
   waitForRendered,
   writeFixture,
   writeZoom,
@@ -107,7 +108,7 @@ const openLong = async (): Promise<{
   const record = lastPanel();
   await waitForRendered({ record });
   // 開いた直後の位置合わせが落ち着くまで待つ
-  await sleep(500);
+  await waitForQuiet(record);
   return { editor, record };
 };
 
@@ -196,6 +197,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
       },
       options: { message: "ブロックがプレビューの先頭に来ない" },
     });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(300);
     assert.strictEqual(visibleStart(editor), start);
   });
@@ -219,6 +221,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     assert.ok(
       line - visibleStart(editor) >= 0 || visibleStart(editor) - line <= 6,
     );
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(300);
     assert.strictEqual(scrollCount(record), before);
     assert.deepStrictEqual(
@@ -233,6 +236,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     await setSetting({ key: "preview.scrollPreviewWithEditor", value: false });
     await setSetting({ key: "preview.scrollEditorWithPreview", value: false });
     const { editor, record } = await openLong();
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(1000);
     const top = (await inspect({ selector: "h2" })).find((item) =>
       item.text.includes("セクション 1"),
@@ -246,6 +250,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     await waitFor({ condition: () => visibleStart(editor) > 0 });
     const start = await settledStart(editor);
     deliver({ record, message: { type: "revealLine", line: headingLine(3) } });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(700);
     // 検証
     assert.strictEqual(scrollCount(record), 0);
@@ -267,7 +272,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
     await waitForRendered({ record });
-    await sleep(500);
+    await waitForQuiet(record);
     const before = scrollCount(record);
     // 実行: 8 番目のセクションの 3 つ目の段落の行をエディタの先頭にする
     editor.revealRange(
@@ -340,11 +345,13 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
         message: "書き換えた Markdown を描き直さない",
       },
     });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(500);
     // 検証: 描き直した後も同じ位置の関係で、セクションは閉じたまま、エディタは動かない
     assert.ok(await placed(), "描き直した後に見出しの位置がずれた");
     assert.strictEqual(await expanded(), "false");
     const after = visibleStart(editor);
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(200);
     assert.strictEqual(visibleStart(editor), after);
     assert.strictEqual(after, start);
@@ -436,6 +443,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     });
     // 実行
     deliver({ record, message: { type: "revealLine", line: headingLine(4) } });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(700);
     // 検証
     const active = vscode.window.tabGroups.activeTabGroup.activeTab;

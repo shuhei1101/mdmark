@@ -115,6 +115,7 @@ suite("プレビューをリロードする", () => {
     await openMarkdown("guide.md");
     // 実行
     await vscode.commands.executeCommand("mdmark.refreshPreview");
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(500);
     // 検証
     assert.strictEqual(recordedPanels().length, 0);

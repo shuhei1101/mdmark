@@ -473,6 +473,7 @@ test("test_attach_mermaid_when_scheme_changed", async () => {
   const afterDark = render.mock.calls.length;
   // 実行: 明暗に関わらない class を付ける
   document.body.classList.add("x");
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 100));
   // 検証
   expect(render.mock.calls.length).toBe(afterDark);
@@ -497,6 +498,7 @@ test("test_attach_mermaid_when_detached", async () => {
   // 実行
   handle.detach();
   document.body.classList.add("mdmark-theme-dark");
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 100));
   root.querySelector<HTMLButtonElement>('button[aria-label="拡大"]')?.click();
   // 検証

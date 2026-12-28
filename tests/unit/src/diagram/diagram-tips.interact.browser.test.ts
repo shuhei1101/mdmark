@@ -711,6 +711,7 @@ test("test_attach_diagram_tips_when_tabbed_into_term", async () => {
   // 実行・検証
   await userEvent.keyboard("{Tab}");
   expect(document.activeElement).toBe(links[0]);
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 200));
   expect(tip.hidden).toBe(false);
   await userEvent.keyboard("{Tab}");

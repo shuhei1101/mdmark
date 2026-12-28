@@ -246,6 +246,7 @@ test("test_attach_diff_when_stale", async () => {
   for (const call of first) {
     call.resolve(CONTENTS[call.revisionId] ?? "");
   }
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 50));
   // 検証
   expect(lineTexts(root)).toEqual(settled);

@@ -38,8 +38,8 @@ const copyExtension = async (): Promise<string> => {
     ? join(REPO_ROOT, "vscode", "node_modules")
     : join(REPO_ROOT, "node_modules");
   await symlink(dependencies, join(root, "node_modules"), "dir");
-  // 拡張機能はライブラリ本体の設定を重ねて読み込む処理（`src/`）をまとめるため、`src/`・`schemas/` と、その依存を読み込めるようにする
-  for (const name of ["src", "schemas", "node_modules"]) {
+  // 拡張機能はライブラリ本体の設定を重ねて読み込む処理（`src/`）を、結合テストは待ちの上限（`tests/`）をまとめるため、`src/`・`schemas/`・`tests/` と、その依存を読み込めるようにする
+  for (const name of ["src", "schemas", "tests", "node_modules"]) {
     await symlink(join(REPO_ROOT, name), join(temp, name), "dir");
   }
   return root;

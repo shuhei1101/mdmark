@@ -534,6 +534,7 @@ suite("プレビューを開く", () => {
       await waitFor({
         condition: async () => {
           clickInPreview({ record, selector: ".mdmark-html .box" });
+          // クリックが反映されるまで待ち、開いていなければもう一度押す
           await sleep(200);
           const root = (await inspect({ selector: ".mdmark-html" }))[0];
           return root?.className.split(" ").includes("is-open") === true;
@@ -1102,6 +1103,7 @@ suite("プレビューを開く", () => {
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
     await waitForRendered({ record });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(500);
     // 検証
     const [image] = await inspect({ selector: "img" });
@@ -1262,6 +1264,7 @@ suite("プレビューを開く", () => {
     await openMarkdown("notes.txt");
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(500);
     // 検証
     assert.strictEqual(recordedPanels().length, 0);

@@ -44,6 +44,7 @@ test("test_start_slow_progress_when_slow", async () => {
   const events: string[] = [];
   const show = vi.fn(async (done: Promise<void>) => {
     await done;
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await new Promise((resolve) => setTimeout(resolve, 10));
     events.push("closed");
   });

@@ -1054,6 +1054,7 @@ suite("PDF に印刷", () => {
         const prints: unknown = Reflect.get(window, "__prints");
         return Array.isArray(prints) && prints.length > 0;
       });
+      // 発生しないこと・変わらないことの確認のため、固定時間待つ
       await sleep(500);
       const calls = await prints(exported.page);
       assert.strictEqual(calls.length, 1);
@@ -1067,6 +1068,7 @@ suite("PDF に印刷", () => {
     const again = await openExported({ path, setup: recordPrint });
     try {
       await again.page.waitForSelector(".mdmark-embed[data-mdmark-drawn]");
+      // 発生しないこと・変わらないことの確認のため、固定時間待つ
       await sleep(1000);
       assert.deepStrictEqual(await prints(again.page), []);
     } finally {
@@ -1098,6 +1100,7 @@ suite("PDF に印刷", () => {
       });
       // 実行: 待ちの上限の前では呼ばれない
       await exported.page.clock.runFor(9000);
+      // 発生しないこと・変わらないことの確認のため、固定時間待つ
       await sleep(300);
       assert.deepStrictEqual(await prints(exported.page), []);
       // 上限を超えたところで 1 回呼ばれる
@@ -1108,6 +1111,7 @@ suite("PDF に印刷", () => {
           message: "上限を超えても印刷しない",
         },
       });
+      // 発生しないこと・変わらないことの確認のため、固定時間待つ
       await sleep(300);
       assert.strictEqual((await prints(exported.page)).length, 1);
     } finally {

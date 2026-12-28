@@ -454,6 +454,26 @@ export const waitFor = async ({
   }
 };
 
+/** 通知が止まったとみなす、通知の増えない時間（ミリ秒） */
+const QUIET_NOTICE_MS = 500;
+
+/** パネルとの送受信が止まるまで待つ（開いた直後の位置合わせと、スクロールの通知の保存が終わったことの確認） */
+export const waitForQuiet = async (record: RecordedPanel): Promise<void> => {
+  let last = -1;
+  let since = Date.now();
+  await waitFor({
+    condition: () => {
+      const count = record.sent.length + record.received.length;
+      if (count !== last) {
+        last = count;
+        since = Date.now();
+      }
+      return Date.now() - since >= QUIET_NOTICE_MS;
+    },
+    options: { message: "パネルとの送受信が止まらない" },
+  });
+};
+
 /** 指定した時間待つ */
 export const sleep = (ms: number): Promise<void> => {
   return new Promise((resolveSleep) => setTimeout(resolveSleep, ms));

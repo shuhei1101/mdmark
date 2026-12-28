@@ -236,6 +236,7 @@ test("test_attach_map_flow_when_walk_keeps_zoom", async () => {
     const texts: string[] = [];
     for (const index of [0, 2, 0]) {
       root.querySelectorAll<HTMLElement>(".map-band-seg")[index]?.click();
+      // 発生しないこと・変わらないことの確認のため、固定時間待つ
       await new Promise((resolve) => setTimeout(resolve, FOCUS_MS + 100));
       texts.push(zoomText());
     }

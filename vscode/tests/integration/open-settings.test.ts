@@ -60,6 +60,7 @@ suite("設定を開く", () => {
     const sentBefore = record.sent.length;
     // 実行: 歯車のボタンはコマンド mdmark.openSettings を呼ぶ
     await vscode.commands.executeCommand("mdmark.openSettings");
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(500);
     // 検証
     assert.deepStrictEqual(calls, [[`@ext:${EXTENSION_ID}`]]);

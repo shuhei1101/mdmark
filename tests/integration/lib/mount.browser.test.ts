@@ -553,6 +553,7 @@ test("test_normal_when_no_library_mark", async () => {
   const config = { libraries: { "test-lib": TEST_LIB_PATH } };
   // 実行
   await mountTracked({ el, opts: { markdown: "段落\n", config } });
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 200));
   // 検証
   expect(countRequests(TEST_LIB_PATH)).toBe(0);
@@ -601,6 +602,7 @@ test("test_normal_when_legacy_library_args", async () => {
   );
   expect(warning.textContent).toContain("mdmark upgrade");
   expect(el.querySelector("[data-mdmark-slot]")).toBeNull();
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 200));
   expect(countRequests(TEST_LIB_PATH)).toBe(0);
   expect(paragraphTexts(el)).toEqual(["前の段落", "後の段落"]);
@@ -4821,6 +4823,7 @@ test("test_normal_when_diagram_fullscreen", async () => {
   const { el, figure } = await mountChart();
   // ポインターを図から離しておく（前のテストの位置が図の上だと、図のツールチップが開き、閉じるのを待つ）
   await userEvent.unhover(document.body);
+  // 閉じる処理の猶予が過ぎるまで待つ
   await new Promise((resolve) => setTimeout(resolve, 400));
   const added: string[] = [];
   const removed: string[] = [];
@@ -4976,6 +4979,7 @@ test("test_normal_when_diagram_tooltip", async () => {
   expect(wireTip.hidden).toBe(false);
   expect(wireTip.textContent).toContain("件名・本文・送信者のアドレス");
   await userEvent.hover(wireTip);
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 400));
   expect(wireTip.hidden).toBe(false);
   // 説明を持つノードのマーカーにフォーカスすると、ノードの説明を出す。説明を持たないノードにマーカーは無い
@@ -5107,6 +5111,7 @@ test("test_normal_when_diagram_tooltip_touch", async () => {
   expect(hintTip.hidden).toBe(false);
   // ツールチップの中の pointerdown では閉じない
   firePointer({ target: hintTip, type: "pointerdown", pointerType: "touch" });
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 400));
   expect(hintTip.hidden).toBe(false);
   // 図の外の段落の pointerdown だけで閉じる
@@ -6321,6 +6326,7 @@ test("test_normal_when_destroyed_while_waiting", async () => {
   // 実行: 片付けた後に、一覧が返る
   handle.destroy();
   release(DIFF_REVISIONS);
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 100));
   // 検証
   expect(el.innerHTML).toBe("");
@@ -7014,6 +7020,7 @@ test("test_normal_when_diff_blocks_updated", async () => {
           return BLOCKS_BEFORE;
         }
         if (updates === 1) {
+          // 応答を遅らせる
           await new Promise((resolve) => setTimeout(resolve, 500));
           return `${BLOCKS_AFTER}${paragraphF}`;
         }
@@ -12039,6 +12046,7 @@ const snapGif = (el: HTMLElement): Promise<string> => {
 /** 500ms 空けて GIF の範囲を 2 枚撮り、画素が同じかを返却する */
 const gifStill = async (el: HTMLElement): Promise<boolean> => {
   const first = await snapGif(el);
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 500));
   const second = await snapGif(el);
   return first === second;
@@ -16565,6 +16573,7 @@ test("test_normal_when_unbundled_icons", async () => {
       el: other,
       opts: { markdown: "`icon:flag` だけの段落\n" },
     });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await new Promise((resolve) => setTimeout(resolve, 200));
     // 検証
     expect(stub.requests).toHaveLength(0);
@@ -17204,6 +17213,7 @@ test("test_normal_when_glossary_touch", async () => {
   expect(wrap.classList.contains("is-open")).toBe(true);
   // フォーカスがボタンにある状態で開いている単語をタップすると閉じる（単語の focusin が pointerdown の後に発火する）
   tapTerm(term);
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 400));
   expect(wrap.classList.contains("is-open")).toBe(false);
   // 単語のタップでもう一度開き、2 つ目の段落の pointerdown だけで閉じる
@@ -21704,6 +21714,7 @@ test("test_normal_when_no_mermaid_target", async () => {
       config: { mermaid: { url: mermaidUrl(name) } },
     },
   });
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 300));
   // 検証
   expect(countRequests(mermaidUrl(name))).toBe(0);
@@ -24633,6 +24644,7 @@ test("test_normal_when_map_walkthrough_played", async () => {
     const whole = placed();
     for (const step of [1, 2]) {
       pressSegment({ figure: figure(), step });
+      // 発生しないこと・変わらないことの確認のため、固定時間待つ
       await new Promise((resolve) => setTimeout(resolve, MAP_FOCUS_MS + 100));
       expect(placed()).toEqual(whole);
     }
@@ -30356,6 +30368,7 @@ test("test_normal_when_map_hints_off", async () => {
     hit.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
     hit.dispatchEvent(new PointerEvent("pointerenter", { bubbles: true }));
   }
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 400));
   const shown = [
     ...el.querySelectorAll<HTMLElement>('[role="tooltip"]'),
@@ -40922,6 +40935,7 @@ test("test_normal_when_map_truncated_label_shown", async () => {
     branch().click();
     // 検証: 選んだ 1 秒後も、全文が出ている
     expect(branch().getAttribute("aria-pressed")).toBe("true");
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await new Promise((resolve) => setTimeout(resolve, 1000));
     expectFullTextAbove({ owner: branch(), label: "選んだブランチ名" });
     // 実行・検証: Esc で全文が閉じ、フォーカスが文字の要素に残る

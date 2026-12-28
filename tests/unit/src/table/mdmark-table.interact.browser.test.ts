@@ -1563,6 +1563,7 @@ const pressDuringEdit = async ({
   await pressMouse(
     { cell: other, inside, outside, row: defined(rowAt(2).cells[0]) }[target],
   );
+  // 押した操作の後のタスクが終わるまで待つ
   await new Promise((resolve) => setTimeout(resolve, 10));
   const input = other.querySelector("input");
   const isEditing = input !== null && document.activeElement === input;
@@ -1611,6 +1612,7 @@ test("test_attach_table_rows_when_detached_during_press", async () => {
   detach();
   const detached = handlers.onCellEdit.mock.calls.length;
   await releaseMouse(button);
+  // 押した操作の後のタスクが終わるまで待つ
   await new Promise((resolve) => setTimeout(resolve, 10));
   // 検証
   expect(detached).toBe(1);

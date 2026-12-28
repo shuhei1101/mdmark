@@ -528,6 +528,7 @@ test("test_mount_when_mermaid_disabled", async () => {
   };
   // 実行
   await mountTracked({ el, opts: { markdown: MERMAID_MARKDOWN, config } });
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 200));
   // 検証
   const requested = performance
@@ -1178,6 +1179,7 @@ test("test_mount_when_diff_blocks_stale", async () => {
     expect(addedParagraphs(el)).toEqual(["二回目の追加"]);
   });
   answer({ calls: pending.slice(0, 2), afterText: first });
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 50));
   // 検証
   expect(addedParagraphs(el)).toEqual(["二回目の追加"]);
@@ -1317,10 +1319,11 @@ test("test_mount_when_base_with_diff_source", async () => {
     el: buttonEl,
     opts: { ...options, diffMode: "button" },
   });
-  await new Promise((resolve) => setTimeout(resolve, 50));
   // 検証
-  expect(blockParagraphs({ el: blocksEl, kind: "add" })).toEqual(["B"]);
-  expect(blockParagraphs({ el: buttonEl, kind: "add" })).toEqual(["B"]);
+  await vi.waitFor(() => {
+    expect(blockParagraphs({ el: blocksEl, kind: "add" })).toEqual(["B"]);
+    expect(blockParagraphs({ el: buttonEl, kind: "add" })).toEqual(["B"]);
+  });
   expect(buttonEl.querySelector(".mdmark-diff-toggle")).not.toBeNull();
   expect(calls).toEqual([]);
 });

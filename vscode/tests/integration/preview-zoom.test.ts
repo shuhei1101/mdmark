@@ -324,6 +324,7 @@ suite("プレビューを拡大・縮小する", () => {
     // 実行・検証: 上限で拡大する
     let before = zooms(record).length;
     await vscode.commands.executeCommand("mdmark.preview.zoomIn");
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(QUIET_MS);
     assert.strictEqual(zooms(record).length, before);
     assert.strictEqual(await readZoom(), 3);
@@ -341,6 +342,7 @@ suite("プレビューを拡大・縮小する", () => {
     // 実行・検証: 下限で縮小する
     before = zooms(record).length;
     await vscode.commands.executeCommand("mdmark.preview.zoomOut");
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(QUIET_MS);
     assert.strictEqual(zooms(record).length, before);
     assert.strictEqual(await readZoom(), 0.5);
@@ -401,6 +403,7 @@ suite("プレビューを拡大・縮小する", () => {
     await openMarkdown("guide.md");
     // 実行
     await vscode.commands.executeCommand("mdmark.preview.zoomIn");
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(QUIET_MS);
     // 検証
     assert.strictEqual(await readZoom(), undefined);
