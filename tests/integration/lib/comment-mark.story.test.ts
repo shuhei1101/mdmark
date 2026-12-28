@@ -204,12 +204,12 @@ test("test_expanded_joined", async () => {
 /** コードの枠の高さと、最後の文字の右下の位置 */
 const codeLayout = (page: Page) =>
   page.evaluate(() => {
-    const code = document.querySelector("pre code");
+    const code = document.querySelector("#storybook-root pre code");
     const range = document.createRange();
     range.selectNodeContents(code ?? document.body);
     const rects = [...range.getClientRects()];
     return {
-      height: document.querySelector("pre")?.getBoundingClientRect().height,
+      height: code?.closest("pre")?.getBoundingClientRect().height,
       right: Math.max(...rects.map((rect) => rect.right)),
     };
   });

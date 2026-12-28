@@ -844,6 +844,7 @@ test("test_normal_when_includes_and_icons", async () => {
   ).resolves.toBe(1);
   await page
     .locator("article code", { hasText: /^icon:no-such-icon$/ })
+    .first()
     .waitFor();
   expect(externalRequests()).toEqual([]);
   const source = await readFile(htmlFile, "utf8");
