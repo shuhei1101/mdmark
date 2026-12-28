@@ -133,6 +133,22 @@ functions:
         when: 関数 `readSettings` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「再描画するまでの待ち」を守っているかを確認する。
     callees:
       - MOD-1142-1#functions[isTimeoutSec]
+  - name: responseLimit
+    title: 応答を待つ上限を返却する
+    kind: 関数
+    container: vscode/src/settings.ts
+    usecase: 共通
+    summary: 設定 `mdmark.timeouts.responseSec` の秒数と、時間切れの文に入れる設定名の組を返却する
+    scope: public
+    is_async: false
+    args:
+      - name: timeouts
+        type: '{ responseSec: number }'
+        required: true
+        description: 読み込んだ待ちの上限の設定
+    returns:
+      type: TimeoutLimit
+      description: '`sec` は `responseSec`、`key` は「設定 mdmark.timeouts.responseSec」'
 lead: 'settings.json の mdmark の設定の読み取りと、範囲外の値の既定への戻しを受け持ち、拡張機能の設定の読み込み方を変えるときに参照する。'
 tags:
   - name: topic:設定
@@ -141,3 +157,8 @@ tags:
   - name: action:読み取り
   - name: action:読み込み
   - name: topic:タイムアウト
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `responseLimit` | TimeoutLimit・responseSec・上限 | `src/shared/timeout.logic.ts` の `configLimit` | 別に新規作成する。`configLimit` は `mdmark.config.yaml` の `timeouts` のキーを受け、VS Code の設定の名前を持たない。registry・配布物・書き出し・Webview の 4 か所が同じ設定名を使用するため、設定を受け持つこのファイルにまとめる |

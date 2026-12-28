@@ -55,7 +55,7 @@ functions:
     side_effects: タイマーを始める
     args:
       - name: options
-        type: '{ show: (done: Promise<void>) => PromiseLike<unknown> }'
+        type: '{ show: ShowProgress }'
         required: true
         description: 通知を出す関数。`done` が解決したら閉じ、閉じ終えたら解決する
     returns:
@@ -98,3 +98,17 @@ tags:
   - name: topic:待ち時間
     main: true
   - name: action:読み込み
+function_types:
+  - name: ShowProgress
+    title: 進捗の通知を出す
+    container: vscode/src/loading.ts
+    usecase: HTMLに書き出す
+    summary: 進捗の通知を出し、`done` が解決したら閉じる
+    args:
+      - name: done
+        type: Promise<void>
+        required: true
+        description: 解決したら通知を閉じる Promise
+    returns:
+      type: PromiseLike<unknown>
+      description: 通知を閉じ終えたら解決する

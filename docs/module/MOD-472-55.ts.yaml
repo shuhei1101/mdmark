@@ -19,6 +19,18 @@ data_models:
       - name: registerExtension
         type: '(extension: unknown) => void'
         description: 拡張を登録する。配布物を読み込んだ後、`mount` の前に呼ぶ
+  - name: LoadFailure
+    title: 配布物を読み込めなかった結果
+    container: vscode/src/webview/features/preview/panel/load-mdmark.ts
+    usecase: VSCodeでプレビューを開く
+    summary: 配布物を読み込めなかった理由と、待ちの上限を超えたか
+    properties:
+      - name: reason
+        type: '"offline" | "versionMissing"'
+        description: 描けない理由
+      - name: timedOut
+        type: boolean
+        description: 待ちの上限を超えたか
 functions:
   - name: loadMdmark
     title: 配布物を読み込む
@@ -51,7 +63,7 @@ functions:
         required: true
         description: 読み込めなかった URL・`fetch`・`HEAD` の上限
     returns:
-      type: 'Promise<{ reason: "offline" | "versionMissing"; timedOut: boolean }>'
+      type: 'Promise<LoadFailure>'
       description: 描けない理由と、`HEAD` が上限を超えたか（`withAbort`。超えた場合の理由は `offline`）
     unit_tests:
       - name: test_classify_load_failure
