@@ -8,7 +8,7 @@ fields:
     title: コメント
     type: array
     required: true
-    description: 要素の中に付いたコメントの並び。空の配列はコメントの無い状態。要素の中の本文はアプリが子の要素として配置し、このデータには含めない
+    description: 要素の中に付いたコメントの並び。空の配列はコメントの無い状態。同じ文字と、一部が重なる文字に、複数のコメントを付けられる。要素の中の本文はアプリが子の要素として配置し、このデータには含めない
   - key: comments[].id
     title: コメントの ID
     type: string
@@ -20,19 +20,19 @@ fields:
     title: 選んだ文字
     type: string
     required: true
-    description: コメントを付けた本文の文字。コメントの読み込みと保存の関数で扱うコメントの `quote` と同じ
+    description: コメントを付けた本文の文字。コメントの読み込みと保存の関数で扱うコメントの `quote` と同じ。文中のコードとコードブロックの文字も持つ。段落・表のセルなど複数のブロックにまたがる場合は、ブロックの間の空白と改行も本文のまま持つ
     example: 導入の手順
   - key: comments[].prefix
     title: 前の文字
     type: string
     required: true
-    description: 選んだ文字の直前の文字。同じ文字が本文に複数あるときに箇所を見分ける
+    description: 選んだ文字の直前の文字。`quote` と同じく、コードの文字と、前のブロックの文字も持つ。同じ文字が本文に複数あるときに箇所を見分ける
     example: 。
   - key: comments[].suffix
     title: 後ろの文字
     type: string
     required: true
-    description: 選んだ文字の直後の文字
+    description: 選んだ文字の直後の文字。`quote` と同じく、コードの文字と、後ろのブロックの文字も持つ
     example: を整える。
   - key: comments[].body
     title: コメントの本文
@@ -106,3 +106,5 @@ tags:
   - name: topic:コメント
     main: true
   - name: topic:ボタン
+  - name: topic:コード
+  - name: topic:ブロック
