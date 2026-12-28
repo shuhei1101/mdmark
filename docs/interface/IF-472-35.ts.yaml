@@ -17514,10 +17514,10 @@ flows:
       - name: コメントの読み込みと保存の関数
         description: 正常系（コードの文字にコメントを付ける）と同じ
       - name: 元の記法と図を持つ Markdown
-        description: CSV の表、補足を持つ map の図、言語 `mermaid` の `pie` のコードブロック、段落、言語 `ts` のコードブロック、段落を、この順に持つ文書。CSV の 1 つのセル・map の元の記法と補足・mermaid の元の記法・1 つ目の段落に、同じ文字 `確認の手順` を持つ
-        notes: コメントは、セルと 1 つ目の段落の `確認の手順` と、2 つ目の段落の先頭の単語に 1 件ずつ付ける
+        description: CSV の表、補足を持つ map の図、言語 `mermaid` の `pie` のコードブロック、段落、言語 `ts` のコードブロック、段落を、この順に持つ文書。CSV の 1 つのセル・map の元の記法と補足・mermaid の元の記法・1 つ目の段落に、同じ文字 `確認の手順` を持つ。続けて、`collapse` の引数を持つ map の図と段落、構文の誤りを持つ `pie` のコードブロックと段落、Lucide に無い名前の行内のアイコン・用語・脚注の参照を間に含む段落を持ち、この 3 つの段落も `確認の手順` を持つ
+        notes: コメントは、セルと 1 つ目の段落の `確認の手順` と、2 つ目の段落の先頭の単語、折りたたみに入れた map の直後と、構文の誤りを持つコードブロックの直後の段落の `確認の手順`、最後の段落の全体に 1 件ずつ付ける
       - name: Mock
-        description: map の部品（`dist/map.js`）と mermaid のモジュールの応答を、テストの合図まで待たせる場合と、404 を返却する場合に切り替える。クリップボードへの書き込みは成功させる
+        description: map の部品（`dist/map.js`）・mermaid・アイコンのモジュールの応答を、テストの合図まで待たせる場合と、404 を返却する場合に切り替える。Lucide に無い名前のアイコンは、常に `import()` を失敗させ、`HEAD` に 404 を返却する。クリップボードへの書き込みは成功させる
     flow: |-
       <!-- map -->
 
@@ -17526,7 +17526,7 @@ flows:
         participant P as 利用側のページ
         participant M as mdmark
         participant S as 読み込みと保存の関数
-        P->>M: 図を描く前に、セルと 1 つ目の段落のコメントを保存する
+        P->>M: 図とアイコンを描く前に、2 つ目の段落を除く 5 件のコメントを保存する
         M->>S: save
         P->>M: コードのコピーのボタンを押した直後に、2 つ目の段落のコメントを保存する
         M->>S: save（通知の文字を持たない prefix）
@@ -17538,8 +17538,8 @@ flows:
 
       <!-- /map -->
     expected:
-      - '`save` の `prefix` が、コピーの通知・言語名・元の記法・図の文字を持たない'
-      - 図を描く前・描いた後・404 の場合のどれでも、3 件のマーカーが付けた箇所にあり、箇所が見つからないコメントの一覧が無い
+      - '`save` の `prefix` が、コピーの通知・言語名・元の記法・図の文字を持たない。最後の段落の `quote` が、アイコンの名前と、用語と脚注のツールチップの文字を持たない'
+      - 図を描く前・描いた後・404 の場合のどれでも、6 件のマーカーが付けた箇所にあり、折りたたみに入れた map の見出しと記載の警告が現れた後も変わらず、箇所が見つからないコメントの一覧が無い
       - '`pre.mdmark-raw`・`.mdmark-map`・mermaid のコードブロック・図の枠の中にマーカーが無い'
       - 元の CSV を表示して表に戻し、`reloadComments` を呼んでも、マーカーの箇所が変わらない
       - 元の CSV と、404 で残った map と mermaid の元の記法の文字を選んでも、ボタンが出ない
@@ -19013,7 +19013,7 @@ constraints:
   - item: YAML の見本の操作
     constraint: '`mdmark-tree-layout` の表の上に、見本の表示を切り替えるボタン（`aria-expanded`・`aria-controls`。文言は表示中 `見本を隠す`、隠した後 `見本を表示`）を配置し、描いた直後は見本を表示する。表の行を選ぶと、開いているタブの見本の同じ `data-path` の行に class `is-linked` を付け（無ければどの行にも付けない）、タブを切り替えるともう一度付ける。見本の `data-path` の行を押すと、表の同じパスの行を選ぶ'
   - item: まとめていないアイコンの読み込み
-    constraint: '`render` が中を空にした `span.mdmark-inline-icon` の名前ごとに、`https://cdn.jsdelivr.net/npm/lucide@{まとめた lucide のバージョン}/dist/esm/icons/{名前}.mjs` を 1 回だけ `import()` し、`export default` の IconNode から `svg` を作って同じ名前の全ての場所に入れる（要素・属性は `render` の制約「アイコン」の許可するものだけ）。`icons` にある名前は読み込まない。`import()` が失敗した名前だけ同じ URL へ `fetch(url, { method: "HEAD" })` を送信し、404 なら例外「なし（Lucide に無いアイコンの名前）」、それ以外は例外「なし（Lucide のアイコンを読み込めない）」にする。まとめていない名前の `icon:` を持たない文書では読み込まない。`update` は読み込んだ名前を再読み込みしない'
+    constraint: '`render` が中を空にした `span.mdmark-inline-icon` の名前ごとに、`https://cdn.jsdelivr.net/npm/lucide@{まとめた lucide のバージョン}/dist/esm/icons/{名前}.mjs` を 1 回だけ `import()` し、`export default` の IconNode から `svg` を作って同じ名前の全ての場所に入れる（要素・属性は `render` の制約「アイコン」の許可するものだけ）。`icons` にある名前は読み込まない。`import()` が失敗した名前だけ同じ URL へ `fetch(url, { method: "HEAD" })` を送信し、404 なら例外「なし（Lucide に無いアイコンの名前）」、それ以外は例外「なし（Lucide のアイコンを読み込めない）」にする。どちらの場合も、記載した文字に戻す `code` に属性 `data-mdmark-icon-fallback` を付け、文中のコードと区別する（制約「コメントの本文の文字」）。まとめていない名前の `icon:` を持たない文書では読み込まない。`update` は読み込んだ名前を再読み込みしない'
     notes: URL と失敗の見分け方は確認ログとライブラリ選定の決定。動作は外部ライブラリ『lucide』の `verification` で確認した
   - item: wide の幅の切り替え
     constraint: '`div.mdmark-wide-range` ごとに、直前に `<div class="mdmark-wide-bar">` を配置し、本文の幅の右端に `<button class="mdmark-wide-toggle" type="button" aria-label="広げて表示" aria-pressed="{広げていれば true}">` を配置する。
@@ -20029,6 +20029,9 @@ constraints:
       | コードブロックの帯（`.mdmark-code-bar`） | 言語名・タイトル・ボタン・通知を持つ部品である |
       | 図の枠（`figure.mdmark-diagram`）、操作できる部品（`.mdmark-param`）、`svg`、外部ライブラリのマーカーの場所（`[data-mdmark-slot]`） | 描いた後に文字が変わるか、中の文字をマーカーで包めない |
       | map の範囲（`.mdmark-map`）、mermaid の図になるコードブロック（`[data-mdmark-mermaid]`） | 描く前は元の記法、描いた後は図になる。図を描けずにコードブロックのまま表示した場合も除外する |
+      | 折りたたみに入れた map の見出し（`details.map-collapse` の直下の `summary`）、記載の警告（`.mdmark-syntax-warning`）、描けなかった行内のアイコンの `code`（`[data-mdmark-icon-fallback]`） | 図・アイコン・拡張の読み込みの後に現れる |
+      | 閉じているかによらず、用語（`.mdmark-term-tip`）・脚注と注記（`.mdmark-fn-tip`）・キーの階層の表（`.mdmark-tree-tip`）のツールチップと、画面に出さない文字（`.mdmark-visually-hidden`） | 選んでいる間に画面で確認できない |
+      | 右側の目次（`.mdmark-side-toc`） | 本文の見出しと同じ文字を持つ |
       | 元の CSV（`pre.mdmark-raw`）、描いた結果に切り替えられるコードブロック（`[data-mdmark-markdown]`）の直下の `pre` | 描いた結果と同じ文字を持つ |
       | 最初に元の Markdown を表示するコードブロック（`[data-mdmark-raw]`）の描いた結果 | 切り替えた時に初めて描く |
       | 表の件数・ページの操作・表のメニュー・テーブル設定・集計の行・一致する行が無い場合の行、手でコピーさせるパネル | 操作で文字が変わるか、現れる |
@@ -20036,7 +20039,7 @@ constraints:
 
       除外した文字には、コメントを付けられない。
       `el` の外の祖先がこの表の要素に該当する場合は、除外しない
-    notes: '`src/` の、描いた後に文字を書き換える処理を確認して決めた。描いた後に文字を書き換える部品を追加する場合は、この表に該当するかを確認する。アプリが配置した `button` なども同じ規則で除外する'
+    notes: '`src/` の、描いた後に文字を書き換える処理を確認して決めた。描いた後に文字を書き換える部品を追加する場合は、この表に該当するかを確認する。アプリが配置した `button` なども同じ規則で除外する。2 つの文を比べる範囲（`.mdmark-compare`）は、見せ方の切り替え・描く先の幅の変化・印刷で中の文字の並びと数が変わるが、現在付けられるコメントを維持するため除外しない。見せ方が変わると、範囲の中と直後のコメントの箇所が変わるか、見つからなくなる場合がある'
   - item: コメントの箇所の探し方
     constraint: |-
       コメントごとに、次の順で箇所を探し、最初に見つかったものを箇所にする。どれでも見つからない場合は、箇所が見つからないコメントにする。
