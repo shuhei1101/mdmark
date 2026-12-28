@@ -22,6 +22,7 @@
 | [comment-marker-overflow](./comment-marker-overflow/index.html) | 件数を出さず、余白の無い文書でも本文の右へはみ出さない余白のマーカー（変更の前後・広い幅・狭い幅・右側の目次の有無・押せる範囲・データの量の場面） |
 | [comment-mark-color](./comment-mark-color/index.html) | 色の付いた文字に付けたコメントのマーカーの背景と、移った箇所の強調の案 A・B（変更の前・テーマと配色・データの量の場面） |
 | [comment-markdown](./comment-markdown/index.html) | 本文を Markdown で描いたコメントの吹き出し・削除の確認・編集欄と、箇所が見つからないコメントの一覧（変更の前後・文字のまま出す HTML と見出しと表・データの量の場面） |
+| [comment-overlap](./comment-overlap/index.html) | コード・複数のブロックに付けたコメントのマーカーと、範囲が重なる文字のマーカーの案 A・B・C、範囲の異なるコメントを並べる吹き出しの案 A・B（移った箇所・吹き出しを開いた箇所・編集中・削除の確認・テーマと配色・データの量の場面） |
 | [comment-selection-actions](./comment-selection-actions/index.html) | `<mdmark-comments>` の文字を選んだときにコメントのボタンの直後に並べる、利用側が指定したアイコンだけのボタン（指定なし・1 件・3 件・ポインター・フォーカス・長い名前・多い・上限を超える・指定の誤り） |
 | [csv-table](./csv-table/index.html) | 言語 `csv` のコードブロックを描いた表と、右端の RAW のボタンで元の CSV に切り替えた状態・マーカーの無い csv・列の数がそろわない記載の警告 |
 | [details-range](./details-range/index.html) | `details` のマーカーで囲んだ範囲の折りたたみ（閉じた・開いた・長いタイトル）と、閉じのマーカーが無い記載の警告 |

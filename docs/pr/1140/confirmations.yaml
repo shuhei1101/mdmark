@@ -1,0 +1,13 @@
+confirmations:
+  - topic: コメントを付けられる範囲の拡大を、mount と mountComments にも適用するか
+    decision: <mdmark-comments>・mount・mountComments の全てに適用する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: c2754777
+    thread: https://github.com/shuhei1101/mdmark/pull/1140#discussion_r5070181464
+  - topic: id を指定した移動で、マーカーを囲む閉じた details を開くか
+    decision: mdmark が、閉じた details を開いてから移る（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: c2754777
+    thread: https://github.com/shuhei1101/mdmark/pull/1140#discussion_r5070181807

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>comment-overlap（範囲が重なるコメント） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../dist/index.css">
+  <!-- 利用側のページの外観とモック専用の操作列（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/287/assets/scene.css">
+  <!-- カタログの並び（#1074 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/1074/assets/scene.css">
+  <!-- 重なる範囲のマーカーと、範囲ごとにまとめた吹き出し -->
+  <link rel="stylesheet" href="../../refs/1140/assets/comment-overlap.css">
+  <!-- 文書とコメントを場面ごとに描く -->
+  <script type="module" src="../../refs/1140/assets/comment-overlap.js"></script>
+</head>
+<body class="mdmark-theme-light">
+  <!-- モック専用の操作列: 行き先の URL と今の値の aria-current はスクリプトが付ける -->
+  <div class="mock-bar" data-mock-bar>
+    <div class="mock-bar-group" role="group" aria-label="重なる文字のマーカー">
+      <span class="mock-bar-label">重なる文字のマーカー</span>
+      <a class="mock-bar-item" data-scene-key="mark" data-scene-value="a">A 同じ外観</a>
+      <a class="mock-bar-item" data-scene-key="mark" data-scene-value="b">B 二重の下線</a>
+      <a class="mock-bar-item" data-scene-key="mark" data-scene-value="c">C 濃い背景</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="吹き出しの並べ方">
+      <span class="mock-bar-label">吹き出しの並べ方</span>
+      <a class="mock-bar-item" data-scene-key="bubble" data-scene-value="a">A コメントごと</a>
+      <a class="mock-bar-item" data-scene-key="bubble" data-scene-value="b">B 範囲ごと</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="データの量">
+      <span class="mock-bar-label">データの量</span>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="normal">通常</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="long">長い</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="many">多い</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="over">上限を超える</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="empty">空</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="テーマ">
+      <span class="mock-bar-label">テーマ</span>
+      <a class="mock-bar-item" data-scene-key="theme" data-scene-value="dev-swiss">dev-swiss</a>
+      <a class="mock-bar-item" data-scene-key="theme" data-scene-value="theme-paper">theme-paper</a>
+      <a class="mock-bar-item" data-scene-key="theme" data-scene-value="theme-slate">theme-slate</a>
+      <a class="mock-bar-item" data-scene-key="theme" data-scene-value="theme-contrast">theme-contrast</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="配色">
+      <span class="mock-bar-label">配色</span>
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="light">明るい配色</a>
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="dark">ダーク</a>
+    </div>
+  </div>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../index.md">components</a> / comment-overlap
+  </nav>
+  <main class="mock-catalog" id="catalog"></main>
+</body>
+</html>
