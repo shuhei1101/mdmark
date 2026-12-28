@@ -30,7 +30,7 @@ catalogs:
           ```ts
           import Mocha from "mocha";
 
-          const mocha = new Mocha({ ui: "tdd", timeout: 20_000 });
+          const mocha = new Mocha({ ui: "tdd", timeout: 120_000 });
           mocha.addFile(file);
           await mocha.loadFilesAsync();
           const failures = await new Promise<number>((resolve) => mocha.run(resolve));

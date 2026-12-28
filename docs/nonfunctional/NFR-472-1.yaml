@@ -120,8 +120,8 @@ requirements:
     category: 耐障害
     external_constraint: 制限なし
     source_kind: 制限なし
-    value: '90（既定。設定 `mdmark.timeouts.printSec` で変更できる）'
-    unit: 秒
+    value: '90'
+    unit: 秒（既定。設定 `mdmark.timeouts.printSec` で変更できる）
     rationale: '書き出した HTML は jsDelivr から配布物と外部ライブラリを読み込むため、描き終えるまで待ってから印刷する。内側の待ちは外部ライブラリの読み込みの上限（設定 `timeouts.moduleSec`。既定 60 秒）で、余裕の実測が無いため、規約『資源値の決め方』の仮の値 50% を加える。`timeouts.moduleSec` を変更した場合は、同じ計算で導いた値を既定にする。[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)の jsDelivr のキャッシュが冷えた初回の読み込み 5,045 ms の 10 倍も上回る。描き終えた時点で印刷するため、上限まで待つのは応答が無い場合のみ'
     overflow: 描き終えたことを確認できないまま上限を超えた場合は、そのまま印刷のダイアログを出し、上限の秒数と `mdmark.timeouts.printSec` を `console.warn` に出す。`mdmark.timeouts.printSec` を `timeouts.moduleSec` より短くした場合は、読み込み中のマーカーの場所が、読み込み中のブロックのまま印刷される
   - id: NFR-11

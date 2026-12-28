@@ -1584,7 +1584,7 @@ settings:
         timeouts:
           commandSec: 1200
         ```
-      補足: MCP のツールの `check` は、`base` を指定した場合に git を 4 回実行し、合計 60 分で Claude Code に打ち切られる（設定『Claude Code プラグイン』の `mcpServers.mdmark.timeout`）。900 秒より長くして合計が 60 分を超える場合は、CLI の `mdmark check --base` を使用する。
+      補足: MCP のツールの `check` は、`base` を指定した場合に git を 4 回実行し、合計 60 分で Claude Code に打ち切られる（プラグインが指定する、ツールの応答を待つ上限）。900 秒より長くして合計が 60 分を超える場合は、CLI の `mdmark check --base` を使用する。
     visibility: user
   - key: serve.timeouts.startSec
     title: 常駐サーバーの待ち受けを待つ上限
@@ -1605,7 +1605,7 @@ settings:
         type: requires
         when: 設定 `serve.timeouts.startSec` を変える際に、非機能要件の要件「常駐サーバーの待ち受けを待つ上限」が定める値と一致するかを確認する。
     notes:
-      補足: 延長して `serve.timeouts` の合計が 10 分を超える場合は、Claude Code の環境変数 `BASH_MAX_TIMEOUT_MS` も延長する。
+      補足: '`serve.timeouts` のどのキーも、延長して合計が 10 分を超える場合は、Claude Code の環境変数 `BASH_MAX_TIMEOUT_MS` も延長する。'
       記載例: |-
         ```yaml
         serve:
@@ -1620,7 +1620,7 @@ settings:
     required: false
     default: '10'
     description: 起動の方法を移す際に停止した常駐サーバーのポートが、解放されるまで待つ上限の秒数
-    allowed: 1〜600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
+    allowed: 1〜3600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
     reload: restart
     refs:
       - to: IF-472-7
@@ -1636,7 +1636,7 @@ settings:
     required: false
     default: '10'
     description: ポートが待ち受けているかを確認する TCP の接続 1 回を待つ上限の秒数。`global-setup`・`setup`・SessionStart のフックが使用する
-    allowed: 1〜600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
+    allowed: 1〜3600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
     reload: immediate
     refs:
       - to: IF-472-6
@@ -1656,7 +1656,7 @@ settings:
     required: false
     default: '10'
     description: '`setup.js` が呼ぶ `systemctl`・`journalctl`・`tmux` 1 回の完了を待つ上限の秒数。上限を超えたコマンドは強制終了し、失敗した場合と同じ扱いにする'
-    allowed: 1〜600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
+    allowed: 1〜3600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
     reload: immediate
     refs:
       - to: IF-472-7
@@ -1672,7 +1672,7 @@ settings:
     required: false
     default: '60'
     description: 起動の確認で、常駐サーバーへの接続から `tools/list` の応答までを待つ上限の秒数
-    allowed: 1〜600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
+    allowed: 1〜3600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
     reload: immediate
     refs:
       - to: IF-472-7

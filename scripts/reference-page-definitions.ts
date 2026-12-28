@@ -140,6 +140,9 @@ const VSCODE_SETTING_KEYS = [
   "mdmark.preview.theme",
   "mdmark.export.outputDir",
   "mdmark.colorTheme",
+  "mdmark.timeouts.responseSec",
+  "mdmark.timeouts.versionCheckSec",
+  "mdmark.timeouts.printSec",
 ];
 
 /** VS Code 拡張機能が設定ファイルから読み込むキー */
@@ -162,6 +165,7 @@ const VSCODE_CONFIG_KEYS = [
   "media",
   "theme",
   "extensions",
+  "timeouts",
 ];
 
 /** 「文書を描く」に掲載しない制約。記法・図・画面の部品ごとの操作は『記法』と使用方法のページが持つ */
@@ -727,6 +731,25 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
     {
       kind: "settings",
       layout: "each",
+      heading: "モジュールの読み込みを待つ上限",
+      guides: ["カスタマイズ/部品をJavaScriptから使用する.mark.md"],
+      label: "`timeouts.moduleSec`",
+      summary: "モジュール 1 つの読み込みを待つ上限の秒数",
+      source: "CFG-472-3",
+      keys: ["timeouts.moduleSec"],
+    },
+    {
+      kind: "settings",
+      layout: "each",
+      heading: "コマンドの完了を待つ上限",
+      label: "`timeouts.commandSec`",
+      summary: "CLI が起動する子プロセス 1 つの完了を待つ上限の秒数",
+      source: "CFG-472-3",
+      keys: ["timeouts.commandSec"],
+    },
+    {
+      kind: "settings",
+      layout: "each",
       heading: "重ねて読み込むか",
       label: "`config.cascade`",
       summary: "端末の設定だけが持つ。上のフォルダの設定ファイルを全て重ねるか",
@@ -784,6 +807,23 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
         "端末の設定だけが持つ。`/mdmark:global-setup` が常駐サーバーを起動する tmux のセッション名",
       source: "CFG-472-3",
       keys: ["serve.tmuxSession"],
+    },
+    {
+      kind: "settings",
+      layout: "each",
+      heading: "常駐サーバーの待ちの上限",
+      guides: ["ClaudeCodeで使用する/MCPサーバーを起動する.mark.md"],
+      label: "`serve.timeouts`",
+      summary:
+        "端末の設定のみが持つ。常駐サーバーの起動と確認で、それぞれの処理を待つ上限の秒数",
+      source: "CFG-472-3",
+      keys: [
+        "serve.timeouts.startSec",
+        "serve.timeouts.portReleaseSec",
+        "serve.timeouts.connectSec",
+        "serve.timeouts.commandSec",
+        "serve.timeouts.responseSec",
+      ],
     },
     {
       kind: "settings",
@@ -1096,6 +1136,15 @@ const API_PAGE: ReferencePage = {
       source: "IF-655-1",
     },
     {
+      kind: "interface",
+      style: "call",
+      heading: "待ちの上限の既定を指定する",
+      guides: ["カスタマイズ/部品をJavaScriptから使用する.mark.md"],
+      label: "`setDefaultTimeouts({ moduleSec })`",
+      summary: "モジュールの読み込みを待つ上限の既定を、ページ全体に指定する",
+      source: "IF-1142-1",
+    },
+    {
       kind: "css_variables",
       heading: "テーマの CSS 変数",
       guides: ["カスタマイズ/テーマを上書きする.md"],
@@ -1371,6 +1420,7 @@ VS Code の拡張機能 mdmark のコマンドと設定。
         "再生できない動画・音声",
         "取り込む文書",
         "エイリアス",
+        "待つ間の表示",
         "コマンドの表示",
       ],
       intro:
@@ -1402,7 +1452,7 @@ VS Code の拡張機能 mdmark のコマンドと設定。
         "設定ファイルと読み込むバージョンをもう一度決め、配布物を再読み込みして描く",
       source: "IF-472-20",
       omitEffects: ["side_effects", "exclusivity"],
-      omitConstraints: ["再読み込みするもの", "コマンドの表示"],
+      omitConstraints: ["再読み込みするもの", "待つ間の表示", "コマンドの表示"],
       usage:
         "| 呼び方 | 内容 |\n| --- | --- |\n| コマンドパレット | `mdmark: プレビューをリロード` |\n| プレビューのボタン | 描けないときに出る「リロード」 |\n\nコマンドパレットには、mdmark のプレビューが 1 つ以上開いているときだけ出る。\n`mdmark.version` が `latest`・`develop` のときは、npm の registry の `dist-tags` を 1 回もう一度取る。",
     },
@@ -1451,10 +1501,12 @@ VS Code の拡張機能 mdmark のコマンドと設定。
         "エイリアス",
         "ページのタイトル",
         "バージョンと描く処理",
+        "応答の待ち",
+        "待つ間の表示",
         "コマンドの表示",
       ],
       usage:
-        "| 呼び方 | 内容 |\n| --- | --- |\n| コマンドパレット | `mdmark: HTML に書き出す` |\n\n書き出す先は `mdmark.export.outputDir`。\nファイル名は Markdown の拡張子を `.html` に替えたもの。\n保存していない書き換えも書き出す内容に含む。\n書き出すときに、`mdmark.version` で決めたバージョンの配布物で描いた結果と純粋な Markdown を HTML に埋め、元の Markdown は埋めない。開いたときは、埋めた描いた結果から起動する。\n書き出すとき（そのバージョンを初めて書き出し、拡張機能の保存先に配布物が無いとき）と、書き出した HTML を開くときは、jsDelivr へ届く必要がある。\n配布物を取得できないとき、またはそのバージョンが書き出しに対応していないときは、書き出さずに通知を出す。",
+        "| 呼び方 | 内容 |\n| --- | --- |\n| コマンドパレット | `mdmark: HTML に書き出す` |\n\n書き出す先は `mdmark.export.outputDir`。\nファイル名は Markdown の拡張子を `.html` に替えたもの。\n保存していない書き換えも書き出す内容に含む。\n書き出すときに、`mdmark.version` で決めたバージョンの配布物で描いた結果と純粋な Markdown を HTML に埋め、元の Markdown は埋めない。開いたときは、埋めた描いた結果から起動する。\n書き出すとき（そのバージョンを初めて書き出し、拡張機能の保存先に配布物が無いとき）と、書き出した HTML を開くときは、jsDelivr へ届く必要がある。\n配布物を取得できないとき、またはそのバージョンが書き出しに対応していないときは、書き出さずに通知を出す。\n読み込みが 1 秒を過ぎても終わらない場合は、終わるまで進捗の通知を出す。\n応答を待つ上限は `mdmark.timeouts.responseSec` で変更できる。",
     },
     {
       kind: "interface",
@@ -1477,7 +1529,7 @@ VS Code の拡張機能 mdmark のコマンドと設定。
       source: "IF-472-16",
       omitConstraints: ["書き出す HTML", "印刷する時", "コマンドの表示"],
       usage:
-        "| 呼び方 | 内容 |\n| --- | --- |\n| コマンドパレット | `mdmark: PDF に印刷` |\n\n外部ライブラリの描画を待つのは 10 秒まで。\n書き出した HTML は、後から手で開くと、また印刷のダイアログが出る。",
+        "| 呼び方 | 内容 |\n| --- | --- |\n| コマンドパレット | `mdmark: PDF に印刷` |\n\n描き終えるまで待つ上限は `mdmark.timeouts.printSec` で変更でき、超えた場合はそのまま印刷のダイアログを出す。\n書き出した HTML は、後から手で開くと、また印刷のダイアログが出る。",
       limits: [
         {
           name: "印刷のダイアログを出すまでの待ちの上限",
@@ -1609,6 +1661,7 @@ export const UNPUBLISHED_SOURCES: UnpublishedSources = {
     "CFG-472-1#MDMARK_GUIDE_NOTICE_DIR": DEVELOPER_REASON,
     "CFG-472-1#mcpServers.mdmark.type": DEVELOPER_REASON,
     "CFG-472-1#mcpServers.mdmark.url": DEVELOPER_REASON,
+    "CFG-472-1#mcpServers.mdmark.timeout": DEVELOPER_REASON,
     "CFG-472-1#MDMARK_LAUNCHER": DEVELOPER_REASON,
     "CFG-472-1#CLAUDE_CONFIG_DIR": DEVELOPER_REASON,
     "CFG-472-1#MDMARK_SERVE_COMMAND": DEVELOPER_REASON,
