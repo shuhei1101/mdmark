@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-28T16:34:23.907629+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: ガイド・開発コマンド・テスト実行方法・外部ライブラリの設計書。リファレンスのガイドは設計書から生成する
+    updated_by: planner
+    updated_at: '2026-12-28T16:52:48.553206+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装
