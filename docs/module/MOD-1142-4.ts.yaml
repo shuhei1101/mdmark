@@ -51,6 +51,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `SCRIPT_COMMAND_LIMIT` | 上限・timeout・コマンド・600 | `src/shared/timeout.logic.ts` の `DEFAULT_TIMEOUTS_SEC.commandSec`（600 秒） | 別に新規作成する。値は同じだが、候補は利用者が設定 `timeouts.commandSec` で変更できる CLI の既定で、この定数は開発のスクリプトのみが使用し、変更方法も違う。片方のみを変える場合があるため、同じ知識ではない |
     | `runInherited` | spawn・inherit・終了コード・runClaude | `scripts/eslint.ts` の `runInherited`、`scripts/test-mdmark-style.ts` の `runClaude` | 既存を広げる（共通の配置先へ移す）。2 つは同じ処理で、上限の知識を加えるため 1 か所にまとめる。`scripts/npm-package.ts` の `runCommandBySpawn` は出力を集めて返却するため対象にしない |
 tags:
   - name: topic:タイムアウト

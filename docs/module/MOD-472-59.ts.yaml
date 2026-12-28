@@ -469,3 +469,9 @@ tags:
   - name: topic:プレビュー
   - name: action:作成
   - name: topic:タイムアウト
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `INSPECT_PLAYED_SEC` | 再生・currentTime・0.5 | 結合テストの期待値の 0.5 秒 | 別に新規作成する。テストは拡張機能のホストで動き、Webview の定数を import しない。期待値はインターフェース定義の値として保つ |
+    | `INSPECT_PLAY_LIMIT_MS` | 再生・待ち・INSPECT・10000 | 固定時間の待機の定数、`tests/timeouts.ts` の `WAIT_TIMEOUT_MS`（10 秒） | 固定時間の待機の定数を置き換える。`WAIT_TIMEOUT_MS` はテストの既定で、配布する `vscode/src/` からテストのファイルを import しないため使用しない |

@@ -229,6 +229,9 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `withTimeout`・`withAbort`・`TimeoutError`・`timeoutMessage` | タイムアウト・上限・timeout・abort・race・deadline | `vscode/src/version.ts` の `fetchDistTags` の中の `AbortSignal.timeout`、`isPortListening` の `socket.setTimeout` | 別に新規作成する。前者は処理の中の 1 行で、時間切れをほかの失敗と分けない。後者はソケットの待ちで、Promise を打ち切らない。`fetchDistTags` は `withAbort` を使用する構造に替える |
+    | `TimeoutLimit` | 上限・秒数・キー・limit | 上限を秒数とキーの組で持つ型は無い（既存は数値の定数のみ） | 別に新規作成する。時間切れの文に、値と変更方法の両方が要る |
+    | `TIMEOUT_RANGE_SEC` | 範囲・min・max・RANGE | `vscode/src/settings.ts` の `UPDATE_DELAY_RANGE` | 別に新規作成する。候補は再描画の待ちのミリ秒の範囲で、意味と単位が違う |
+    | `DEFAULT_TIMEOUTS_SEC` | 既定・DEFAULT・timeout・600・60 | `src/config.ts` の設定の既定、`src/plugin/setup/paths.ts` の `DEFAULT_SERVE_TIMEOUTS` | 別に新規作成する。`src/config.ts` の既定はブラウザで描く設定のみを扱い、CLI のキーを持たない。`DEFAULT_SERVE_TIMEOUTS` は端末の設定のみのキーの既定で、待つ相手が違う |
     | `configLimit`・`isTimeoutSec` | 範囲・既定・resolveConfig・readSettings | `src/config.ts` の `resolveTable` など、キーごとの既定の適用 | 別に新規作成する。CLI は `resolveConfig` を使用せず、重ねた設定から直接読み取るため、確認と既定を 1 か所に配置する |
 tags:
   - name: topic:タイムアウト

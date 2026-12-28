@@ -533,7 +533,7 @@ functions:
     kind: 関数
     container: src/config-files.ts
     usecase: 共通
-    summary: 端末の設定の `config` がマップで、`config.cascade`・`config.applyToExport` が真偽値か、`serve.timeouts` があればマップで各キーが `isTimeoutSec` に合う整数かを検め、合わないところを `schema` のずれで返却する
+    summary: 端末の設定の `config` がマップで、`config.cascade`・`config.applyToExport` が真偽値か、`serve` があればマップで、`serve.timeouts` があればマップで各キーが `isTimeoutSec` に合う整数かを検め、合わないところを `schema` のずれで返却する
     scope: internal
     args:
       - name: params
@@ -550,11 +550,16 @@ functions:
         description: ずれの `file` に入れる端末の設定の絶対パス
     returns:
       type: CheckIssue[]
-      description: '`config`・`config.cascade`・`config.applyToExport`・`serve.timeouts`・`serve.timeouts.{キー}` のずれ。合うときは空'
+      description: '`config`・`config.cascade`・`config.applyToExport`・`serve`・`serve.timeouts`・`serve.timeouts.{キー}` のずれ。合うときは空'
     process: |-
-      1. `raw.config` が無ければ空を返却する
-      2. `raw.config` がマップでなければ、`config` の `schema` のずれを返却する
-      3. `cascade`・`applyToExport` のうち、あって真偽値でないものごとに `config.{キー}` の `schema` のずれを返却する（知らないキーは拒まない）
+      1. `raw.config` があれば検査する
+         - マップでなければ、`config` の `schema` のずれにする
+         - `cascade`・`applyToExport` のうち、あって真偽値でないものごとに `config.{キー}` の `schema` のずれにする（知らないキーは拒まない）
+      2. `raw.serve` があれば検査する
+         - マップでなければ、`serve` の `schema` のずれにする
+         - `timeouts` があってマップでなければ、`serve.timeouts` の `schema` のずれにする
+         - `ServeTimeouts` のキーのうち、あって `isTimeoutSec` に合わないものごとに `serve.timeouts.{キー}` の `schema` のずれにする（知らないキーは拒まない。`message` に 1〜3600 を含める）
+      3. 手順 1・2 のずれをまとめて返却する。どちらのキーも無ければ空を返却する
     unit_tests:
       - name: test_validate_settings_keys
         case: 正常
@@ -580,6 +585,18 @@ functions:
         condition: '`serve.timeouts` が `{ startSec: 0, connectSec: 10 }` と `5` の 2 通り'
         mock: なし
         expected: '`where` が `serve.timeouts.startSec` と `serve.timeouts` の `schema` のずれ 1 件ずつ'
+      - name: test_validate_settings_keys_when_serve_not_map
+        case: 異常
+        summary: '`serve` がマップでない'
+        condition: '`serve: true`'
+        mock: なし
+        expected: '`where` が `serve` の `schema` のずれ 1 件'
+      - name: test_validate_settings_keys_when_both_invalid
+        case: 異常
+        summary: '`config` と `serve.timeouts` のずれをまとめて返却する'
+        condition: '`config: true` と `serve.timeouts` の `{ startSec: 0 }`'
+        mock: なし
+        expected: '`where` が `config` と `serve.timeouts.startSec` の 2 件'
   - name: relativizeConfigPaths
     title: パスを相対パスに戻す
     kind: 関数

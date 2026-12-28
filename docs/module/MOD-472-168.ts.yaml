@@ -111,15 +111,15 @@ functions:
     title: バージョンのタグの一覧を参照する
     container: scripts/migrations.ts
     summary: '`git tag --list v*` のうち `VERSION_PATTERN` に合うタグを返却する'
-    description: git は `execFile` で引数を配列にして呼ぶ。git の作業ツリーでないときは空の一覧を返却する。`latestVersionTag` と、ビルドの出したバージョンの判定（MOD-472-166 の `unreleasedMigrationFolders`）が使用する
+    description: git は `execFileWithin` で引数を配列にして呼ぶ。git の作業ツリーでないときは空の一覧を返却し、時間切れは `TimeoutError` のまま投げる。`latestVersionTag` と、ビルドの出したバージョンの判定（MOD-472-166 の `unreleasedMigrationFolders`）が使用する
     kind: 関数
     scope: public
     is_async: true
     args:
-      - name: root
-        type: string
+      - name: options
+        type: '{ root: string; limit?: TimeoutLimit }'
         required: true
-        description: 作業ツリーの直下
+        description: 作業ツリーの直下と、git の上限（省くと `SCRIPT_COMMAND_LIMIT`。単体テストで短くする）
     returns:
       type: Promise<string[]>
       description: バージョンの書式に合うタグ（順不同）
@@ -136,6 +136,18 @@ functions:
         condition: git のリポジトリでないフォルダ
         mock: 一時フォルダ
         expected: 空の配列
+      - name: test_version_tags_when_timed_out
+        case: 異常
+        summary: 終わらない git を、git のリポジトリでない場合と同じ扱いにしない
+        condition: '`limit` が 1 秒'
+        mock: '`PATH` の先頭に、動き続ける git の代役を配置する'
+        expected: '`TimeoutError` を投げ、メッセージに `1 秒` と `limit.key` を含む'
+        exception: TimeoutError
+    callees:
+      - MOD-1142-3#functions[execFileWithin]
+    exceptions:
+      - name: TimeoutError
+        condition: git が上限までに終わらない
 lead: 'スキーマを変えたバージョンに移行の手順があるかの点検を受け持ち、移行の手順の点検を変えるときに参照する。'
 tags:
   - name: topic:バンドル

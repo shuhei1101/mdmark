@@ -369,7 +369,11 @@ functions:
     returns:
       type: Promise<"listening" | "exited" | "timed_out">
       description: 待ち受けた・終わった・上限を超えた
-    process: 1. `hasExited`（残り時間を指定する）が真なら `exited`、`isPortListening`（上限は `connectSec` と残り時間の短い方）が真なら `listening`、上限を超えていれば `timed_out` を返却し、ほかは `POLL_INTERVAL_MS` 待って繰り返す
+    process: |-
+      1. 上限までの残り時間が 0 以下なら `timed_out` を返却する
+      2. `hasExited`（残り時間を指定する）が真の場合、その時点で上限に達していれば `timed_out`、達していなければ `exited` を返却する。残り時間で強制終了したコマンドの結果を、サーバーの終了とみなさない
+      3. `isPortListening`（上限は `connectSec` と残り時間の短い方）が真なら `listening` を返却する
+      4. `POLL_INTERVAL_MS` と残り時間の短い方を待ち、手順 1 へ戻る
     callees:
       - MOD-472-15#functions[isPortListening]
     unit_tests:
@@ -385,6 +389,12 @@ functions:
         condition: 上限 1 秒・`connectSec` 10 で、`hasExited` が受けた値を記録して偽を返却し、ポートは待ち受けていない
         mock: '`hasExited` を記録する代役にする'
         expected: '`timed_out` を返却し、記録した値が全て 1〜1000'
+      - name: test_wait_for_listening_when_exit_check_killed
+        case: 異常
+        summary: 残り時間で強制終了した確認の結果を、終了とみなさない
+        condition: 上限 1 秒で、`hasExited` が受けた残り時間が経過してから真を返却し（強制終了された `has-session` と同じ動作）、ポートは待ち受けていない
+        mock: '`hasExited` を代役にする。タイマーをフェイクにする'
+        expected: '`timed_out`'
     refs:
       - to: IF-472-7
         item: constraints[待ち]
