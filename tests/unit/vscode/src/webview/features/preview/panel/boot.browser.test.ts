@@ -101,3 +101,30 @@ test("test_saved_state_from", async () => {
   expect(savedStateFrom(undefined)).toBeUndefined();
   expect(savedStateFrom(null)).toBeUndefined();
 });
+
+// 同じ HTML で描き終えた状態があれば、待ち始めた時刻を今にする（正常系）
+test("test_restart_waiting", async () => {
+  // 準備
+  const { readBoot, restartWaiting, savedStateFrom, withStartedAt } =
+    await loadBoot();
+  const boot = readBoot(element({ startedAt: "1000" }));
+  const setState = vi.fn();
+  withStartedAt({
+    api: { postMessage: vi.fn(), setState },
+    startedAt: boot.startedAt,
+  }).setState?.({ line: 3, uri: "file:///a.md" });
+  const savedState = savedStateFrom(setState.mock.calls[0]?.[0]);
+  vi.useFakeTimers({ toFake: ["Date"], now: 12_345 });
+  // 実行
+  const recreated = restartWaiting({ boot, savedState });
+  const reloaded = restartWaiting({
+    boot: { ...boot, startedAt: 2000 },
+    savedState,
+  });
+  const first = restartWaiting({ boot, savedState: undefined });
+  // 検証
+  expect(savedState?.startedAt).toBe(1000);
+  expect(recreated).toEqual({ ...boot, startedAt: 12_345 });
+  expect(reloaded.startedAt).toBe(2000);
+  expect(first).toBe(boot);
+});
