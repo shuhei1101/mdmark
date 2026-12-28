@@ -86,6 +86,37 @@ flows:
     expected:
       - mdmark のパネルが 0 個のままで、registry の代役が呼ばれない
     test: test_error_when_no_preview
+  - name: 異常系（拡張を保存できない）
+    summary: 応答を待つ間の HTML に入れ替えた後に失敗しても、読み込み中の表示を残さず、直前の描画に戻す
+    setup:
+      - name: プレビューを開いたワークスペース
+        description: プレビューを開く.ts の正常系の後（`v0.10.0` で描いている）。`mdmark.config.yaml` に `extensions` の行を追加してある
+      - name: 拡張の保存先
+        description: '`{globalStorageUri}/extensions` に、フォルダの代わりに同じ名前のファイルを配置する'
+      - name: Mock
+        description: registry の代役が `dist-tags.latest` に `0.10.0` を返却する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: mdmark.refreshPreview
+        EX->>PV: 配布物を読み込まない HTML に入れ替える
+        EX->>EX: まとめた拡張を保存できない
+        EX->>PV: 直前の HTML に戻す
+        PV->>EX: ready
+        EX->>PV: render
+        PV->>EX: rendered
+      ```
+
+      <!-- /map -->
+    expected:
+      - コマンドが例外で終わる
+      - 読み込み中の表示が残らず、直前と同じ見出しが描かれる
+    test: test_error_when_extension_save_failed
 lead: プレビューの設定ファイルと読み込むバージョンをもう一度決め、配布物を再読み込みして描く。
 idempotent: true
 side_effects: Webview の HTML をもう一度入れる。`mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取る。`latest` のときのみ `mdmark.lastVersion` を書き換える
@@ -109,6 +140,9 @@ exceptions:
   - name: なし（プレビューが無い）
     condition: mdmark のパネルが 1 つも開いていない
     notes: 何もしない。コマンドは mdmark のプレビューが 1 つ以上開いているときだけコマンドパレットに出す
+  - name: ファイルの書き込みの例外
+    condition: まとめた拡張か `mdmark.lastVersion` を保存できない（ディスクの空き容量の不足など）
+    notes: 応答を待つ間の HTML に入れ替えていた場合は、直前の HTML に戻してから例外を再送出する。直前の HTML が無ければ（プレビューを開いた時点の失敗）、空の HTML に戻す
 constraints:
   - item: 再読み込みするもの
     constraint: 設定ファイル、`aliases` の行が指す YAML（プレビューを開く.ts の制約「エイリアス」）、読み込むバージョン（プレビューを開く.ts の制約「バージョンの決め方」）、Webview の HTML（配布物を再読み込みする）。`ready` を受けたら、今の倍率の `zoom`（プレビューを拡大・縮小する.ts の制約「倍率の適用」）を送信してから、その時点の全文と設定で `render` を送信する。差分のパネルは、その時点の変更前の文書の全文を `previous` に入れ、タブのタイトルは `差分プレビュー {ファイル名}` のままにする

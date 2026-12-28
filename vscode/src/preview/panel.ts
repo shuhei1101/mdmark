@@ -149,10 +149,27 @@ export const createPreviewPanel = ({
       throw error;
     }
   };
-  /** 読み込むバージョンと設定をもう一度決め、Webview に HTML を入れる（開くときとリロードのとき） */
+  /** 読み込むバージョンと設定をもう一度決め、Webview に HTML を入れる（開くときとリロードのとき）。失敗したら、応答を待つ間の HTML を残さず、最後に描いた HTML に戻してから例外を投げ直す */
   const load = async (): Promise<void> => {
     loadToken += 1;
     const token = loadToken;
+    try {
+      await loadHtml(token);
+    } catch (error) {
+      // 後の呼び出しが始まっていたら、HTML は後の呼び出しに任せる
+      if (
+        token === loadToken &&
+        !disposed &&
+        webviewPanel.webview.html !== settledHtml
+      ) {
+        ready = false;
+        webviewPanel.webview.html = settledHtml;
+      }
+      throw error;
+    }
+  };
+  /** `load` の番号 `token` の処理。番号が今の `loadToken` と違えば、結果を使用せずに終わる */
+  const loadHtml = async (token: number): Promise<void> => {
     const startedAt = Date.now();
     const { log } = deps;
     const configuration = workspace.getConfiguration("mdmark", fileUri);
@@ -222,7 +239,8 @@ export const createPreviewPanel = ({
     const label = VERSION_PATTERN.test(settings.version)
       ? settings.version
       : version;
-    webview.html = previewHtml({ common, version, label });
+    settledHtml = previewHtml({ common, version, label });
+    webview.html = settledHtml;
     switchFailed = false;
   };
   /** バージョンによらない、Webview の HTML を組む値を返却する（nonce は呼ぶたびに再作成する） */
@@ -820,6 +838,8 @@ export const createPreviewPanel = ({
   const zoom: () => number = zoomOption;
   /** 読み込むたびに増やす番号。リロードが重なったとき、後の呼び出しだけが HTML を入れる */
   let loadToken = 0;
+  /** 最後に入れた、応答を待つ間のものでない HTML（まだ無ければ空） */
+  let settledHtml = "";
   /** エディタを動かした直後の通知を捨てる判定 */
   const scrollGuard = createEditorScrollGuard();
   /** `inspect` の `id` → 結果を指定する関数（テストのときだけ使用する） */

@@ -101,6 +101,10 @@ classes:
         type: boolean
         access: private
         description: パネルが閉じられたか。`onDidDispose` で `true` にする
+      - name: settledHtml
+        type: string
+        access: private
+        description: 最後に入れた、応答を待つ間のものでない HTML（まだ無ければ空）。`load` が失敗した場合に、保留の HTML から戻す先に使用する
     methods:
       - name: load
         title: 読み込む
@@ -122,7 +126,8 @@ classes:
           5. `extensions` のパスの並びかそのファイルが `loaded` と違う場合、拡張をまとめ（拡張をまとめる）、まとめたコードを `{globalStorageUri}/extensions/{コードの SHA-256}.mjs` に記載する。まとめられない拡張は飛ばす
              - `[warn]` 拡張をまとめられない（パス・理由）
           6. `webview.options` の `localResourceRoots` を、描いている Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）・拡張機能の `media/`・`assets.root` のフォルダ・`theme` のファイルのフォルダ・`{globalStorageUri}/extensions` にする。設定すると VS Code が今の HTML を読み込み直し、前の HTML から `ready` が届くため、間に待ちを挟まずに手順 7 で HTML を入れる。CSP には `extensions` のための origin を追加しない（URL の import はまとめに取り込む）
-          7. `ready` を `false` にし、HTML を組んで（Webview の HTML を組む。`themeHref` は `theme` の `asWebviewUri`、`extensions` は記載した各ファイルの `asWebviewUri`、`startedAt` は手順 1 の時刻、`timeoutSec` は設定 `mdmark.timeouts.responseSec`。配布物の URL は決めた npm のバージョンで組み、描けない理由に出す `version` は `mdmark.version` が `v{X}.{Y}.{Z}` ならその値、それ以外は決めた npm のバージョン）`webview.html` に入れる。入れたら `switchFailed` を `false` にする。入れた `theme`・`extensions` のパスを記録する。決められないときは配布物を読み込まない HTML（`status: "versionUndecidable"`）
+          7. `ready` を `false` にし、HTML を組んで（Webview の HTML を組む。`themeHref` は `theme` の `asWebviewUri`、`extensions` は記載した各ファイルの `asWebviewUri`、`startedAt` は手順 1 の時刻、`timeoutSec` は設定 `mdmark.timeouts.responseSec`。配布物の URL は決めた npm のバージョンで組み、描けない理由に出す `version` は `mdmark.version` が `v{X}.{Y}.{Z}` ならその値、それ以外は決めた npm のバージョン）`webview.html` に入れる。入れたら `switchFailed` を `false` にする。入れた `theme`・`extensions` のパスを記録する。決められないときは配布物を読み込まない HTML（`status: "versionUndecidable"`）。入れた HTML を `settledHtml` に記録する
+          8. 手順 2〜7 が例外で終わった場合、記録した番号が今の `loadToken` と同じで、パネルが開いていて、今の HTML が `settledHtml` と違えば（保留の HTML が残っていれば）、`ready` を `false` にして `settledHtml` を再度入れる。続けて例外を再送出する
         callees:
           - MOD-472-22#functions[decideVersion]
           - MOD-472-22#functions[fetchDistTags]
