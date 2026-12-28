@@ -70,10 +70,15 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-28T03:35:06.407791+00:00'
   - process: 部品設計
-    status: todo
+    status: done
+    note: 『コメントのボタン』『コメントのマーカー』『コメントの入力欄』『コメントの吹き出し』『余白のマーカー』の 5 件を修正する。部品の新設は無い
+    updated_by: planner
+    updated_at: '2026-12-28T05:35:09.934240+00:00'
   - process: 画面設計
-    status: todo
+    status: done
     note: 画面設計『文書』のコメントの要素。ボタンの表示条件とマーカーの操作が変わる（判定フローチャート『画面設計要否』の Q2 YES）
+    updated_by: planner
+    updated_at: '2026-12-28T05:35:09.934240+00:00'
   - process: モジュール構成設計
     status: todo
   - process: ドキュメント修正
