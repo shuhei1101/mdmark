@@ -35,8 +35,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-28T10:10:20.244012+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
     note: 『VSCodeでプレビューを開く』『PDFに印刷する』『端末にmdmarkをセットアップする』『外部ライブラリを使用するときだけ読み込む』など、待ちの上限と時間切れの扱いが変わるシナリオ
+    updated_by: planner
+    updated_at: '2026-12-28T10:16:21.529020+00:00'
   - process: モック作成
     status: skipped
     reason: 画面の見た目は変わらない（判定フローチャート『モック要否』の Q1 NO）
