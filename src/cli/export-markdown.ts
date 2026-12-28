@@ -1,7 +1,7 @@
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { build } from "esbuild";
-import { bundleModule } from "../bundle-module.ts";
+import { bundleModule, createFetchText } from "../bundle-module.ts";
 import type { MdmarkConfig } from "../config.ts";
 import {
   isMdmarkExtension,
@@ -13,6 +13,7 @@ import {
   toPureMarkdown,
 } from "../markdown/pure-markdown.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
+import { configLimit } from "../shared/timeout.logic.ts";
 import { importBundledCode } from "./check.ts";
 import type { LoadedConfig } from "./config.ts";
 import { requireConfig } from "./config.ts";
@@ -80,7 +81,12 @@ export const registerConfigExtensions = async (
     const bundled = await bundleModule({
       entry: path,
       baseDir: loaded.dir,
-      deps: { build },
+      deps: {
+        fetchText: createFetchText(
+          configLimit({ config: loaded.config, name: "moduleSec" }),
+        ),
+        build,
+      },
     });
     if ("error" in bundled) {
       warnings.push(

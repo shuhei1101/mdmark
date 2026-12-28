@@ -69,6 +69,8 @@ const PanelStory = ({ distJs, version, load, messages }: PanelStoryArgs) => {
             status: undefined,
             configPath: "mdmark.config.yaml",
             extensions: [],
+            startedAt: Date.now(),
+            timeoutSec: 60,
             test: false,
           }}
           api={api}

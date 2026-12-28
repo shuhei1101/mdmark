@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { dirname, extname, isAbsolute, resolve } from "node:path";
 import type { BuildOptions, Plugin } from "esbuild";
+import { isRecord } from "./shared/narrow.logic.ts";
+import { type TimeoutLimit, withAbort } from "./shared/timeout.logic.ts";
 
 /** URL を読み込む関数 */
 export type FetchText = (url: string) => Promise<string>;
@@ -33,14 +35,22 @@ const TS_LOADERS: Readonly<Record<string, "ts" | "tsx">> = {
   ".tsx": "tsx",
 };
 
-/** `fetch` で URL の本文を読み込む。読み込めなければ例外を投げる */
-const fetchByUrl: FetchText = async (url) => {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`${url} は ${String(response.status)} を返却しました`);
-  }
-  return response.text();
-};
+/** `fetch` で URL の本文を読み込む関数を作る。`limit` までに読み終えなければ `TimeoutError`、成功でない応答は `Error` で reject する */
+export const createFetchText =
+  (limit: TimeoutLimit): FetchText =>
+  (url) =>
+    withAbort({
+      limit,
+      run: async (signal) => {
+        const response = await fetch(url, { signal });
+        if (!response.ok) {
+          throw new Error(
+            `${url} は ${String(response.status)} を返却しました`,
+          );
+        }
+        return response.text();
+      },
+    });
 
 /** URL の import を `fetchText` で読み込んでまとめる esbuild のプラグイン。取得したモジュールの中の import は、そのモジュールの URL を基準に解く */
 export const urlPlugin = (fetchText: FetchText): Plugin => {
@@ -91,6 +101,17 @@ const localPlugin: Plugin = {
   },
 };
 
+/** まとめられない理由の 1 行。esbuild の誤りは、文の 1 行目が件数のため、最初の誤りの文を使用する */
+const bundleFailureReason = (error: unknown): string => {
+  const errors: unknown = isRecord(error) ? error["errors"] : undefined;
+  const first: unknown = Array.isArray(errors) ? errors[0] : undefined;
+  if (isRecord(first) && typeof first["text"] === "string") {
+    return first["text"];
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  return message.split("\n")[0] ?? "";
+};
+
 /** URL かファイルのモジュールを、import する先も含めて指定した esbuild の `build` で 1 つの ES モジュールのコードにまとめる。届かない・まとめられないときは例外を投げずに理由を返却する */
 export const bundleModule = async ({
   entry,
@@ -99,7 +120,7 @@ export const bundleModule = async ({
 }: {
   entry: string;
   baseDir: string;
-  deps: { fetchText?: FetchText; build: BuildFunction };
+  deps: { fetchText: FetchText; build: BuildFunction };
 }): Promise<{ code: string } | { error: string }> => {
   const { fetchText, build } = deps;
   try {
@@ -113,7 +134,7 @@ export const bundleModule = async ({
       minify: true,
       write: false,
       outfile: "bundle.js",
-      plugins: [urlPlugin(fetchText ?? fetchByUrl), localPlugin],
+      plugins: [urlPlugin(fetchText), localPlugin],
       logLevel: "silent",
     });
     const code = result.outputFiles?.[0]?.text;
@@ -122,16 +143,12 @@ export const bundleModule = async ({
     }
     return { code };
   } catch (error) {
-    const reason =
-      error instanceof Error ? error.message.split("\n")[0] : String(error);
-    return { error: `${entry}: ${String(reason)}` };
+    return { error: `${entry}: ${bundleFailureReason(error)}` };
   }
 };
 
 /** 同じ URL を 1 回だけ読み込む `FetchText` を返却する。拒否した読み込みも記録し、再読み込みしない */
-export const cacheFetchText = (
-  fetchText: FetchText = fetchByUrl,
-): FetchText => {
+export const cacheFetchText = (fetchText: FetchText): FetchText => {
   const cache = new Map<string, Promise<string>>();
   return (url) => {
     let pending = cache.get(url);

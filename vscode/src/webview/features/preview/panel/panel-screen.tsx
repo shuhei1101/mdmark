@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { HostMessage } from "../../../../messages.ts";
+import { responseLimit } from "../../../../settings.ts";
 import type {
   PreviewState,
   VsCodeApi,
@@ -47,7 +48,8 @@ type ConfigErrorView = { path: string; line?: number; settingKey?: string };
 
 /** 配布物を読み込まずに出す状態が始め方にあるか */
 const isUndecidable = (boot: PreviewBoot): boolean =>
-  boot.status === "versionUndecidable" || boot.distJs === undefined;
+  boot.status === "versionUndecidable" ||
+  (boot.distJs === undefined && boot.status !== "versionPending");
 
 /** 始め方のバージョンを添えた状態の表示 */
 const statusWithVersion = ({
@@ -246,11 +248,23 @@ export const PanelScreen = ({
       onMessage(message);
     });
   });
+  const limit = responseLimit({ responseSec: boot.timeoutSec });
   useLoadMdmark({
-    distJs: isUndecidable(boot) ? undefined : boot.distJs,
+    distJs: boot.status === undefined ? boot.distJs : undefined,
+    pending: boot.status === "versionPending",
+    startedAt: boot.startedAt,
+    limit,
     load,
     onLoaded: (mdmark) => {
-      registerExtensions({ mdmark, urls: boot.extensions, importModule })
+      registerExtensions({
+        mdmark,
+        urls: boot.extensions,
+        limit,
+        onTimeout: (url) => {
+          api.postMessage({ type: "extensionTimedOut", url });
+        },
+        importModule,
+      })
         .then(() => {
           run(() => {
             view.useMdmark(mdmark);
@@ -261,11 +275,15 @@ export const PanelScreen = ({
           setFailure({ error });
         });
     },
-    onFailed: (reason) => {
+    onFailed: ({ reason, timedOut }) => {
       run(() => {
         settled.current = true;
         setStatus(statusWithVersion({ state: reason, version: boot.version }));
-        api.postMessage({ type: "loadFailed", reason });
+        api.postMessage({
+          type: "loadFailed",
+          reason,
+          ...(timedOut ? { timedOut } : {}),
+        });
       });
     },
     onSlow: () => {

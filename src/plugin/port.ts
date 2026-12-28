@@ -1,9 +1,6 @@
 import { connect } from "node:net";
 import { CliError } from "../cli/errors.ts";
 
-/** 1 回の TCP の接続を待つ上限（ミリ秒） */
-export const CONNECT_TIMEOUT_MS = 1000;
-
 /** 待ち受けているかを確認するアドレス */
 const PROBE_HOST = "127.0.0.1";
 
@@ -13,6 +10,7 @@ export const isPortListening = ({
   timeoutMs,
 }: {
   port: number;
+  /** 待ちの上限のミリ秒。1 未満は 1 にする（`socket.setTimeout` の 0 は上限なしになる） */
   timeoutMs: number;
 }): Promise<boolean> =>
   new Promise((resolve) => {
@@ -21,7 +19,7 @@ export const isPortListening = ({
       socket.destroy();
       resolve(listening);
     };
-    socket.setTimeout(timeoutMs, () => {
+    socket.setTimeout(Math.max(1, timeoutMs), () => {
       finish(false);
     });
     socket.once("connect", () => {

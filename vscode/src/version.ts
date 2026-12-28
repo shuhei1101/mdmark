@@ -5,16 +5,18 @@ import {
   VERSION_PATTERN,
 } from "../../src/cli/versions.ts";
 import { isRecord } from "../../src/shared/narrow.logic.ts";
+import {
+  type TimeoutLimit,
+  withAbort,
+} from "../../src/shared/timeout.logic.ts";
 import type { Logger } from "./log.ts";
+import { responseLimit } from "./settings.ts";
 
 /** `mdmark.version` の既定で、registry の `dist-tags.latest` を使用する値 */
 export const LATEST = "latest";
 
 /** テストで差し替えないときの registry のパッケージの取得先 */
 export const REGISTRY_URL = `https://registry.npmjs.org/${NPM_PACKAGE_NAME}`;
-
-/** registry の dist-tags を取る待ちの上限（ミリ秒） */
-export const REGISTRY_TIMEOUT_MS = 3000;
 
 /** dist-tags の値として使用する npm の完全なバージョン（配布物の URL に入れてよい文字のみ） */
 export const NPM_VERSION_PATTERN = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
@@ -62,14 +64,14 @@ const pickDistTags = ({
 /** registry から dist-tags を 1 回取得し、`latest`・`develop` のうち `NPM_VERSION_PATTERN` に合う値を返却する。取れなければ例外を投げず `undefined` */
 export const fetchDistTags = async ({
   url,
-  timeoutMs,
+  limit,
   log,
   fetch: fetchOption,
 }: {
   /** registry のパッケージの URL */
   url: string;
-  /** 応答の本文を読み終えるまでの待ちの上限（ミリ秒） */
-  timeoutMs: number;
+  /** 応答の本文を読み終えるまでの待ちの上限 */
+  limit: TimeoutLimit;
   /** 要求に使用する `fetch` */
   fetch: typeof fetch;
   /** ログの出力先 */
@@ -78,11 +80,17 @@ export const fetchDistTags = async ({
   let response: Response;
   let body: unknown;
   try {
-    response = await fetchOption(url, {
-      headers: { Accept: ABBREVIATED_METADATA },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    body = response.ok ? await response.json() : undefined;
+    ({ response, body } = await withAbort({
+      limit,
+      run: async (signal) => {
+        const received = await fetchOption(url, {
+          headers: { Accept: ABBREVIATED_METADATA },
+          signal,
+        });
+        const json: unknown = received.ok ? await received.json() : undefined;
+        return { response: received, body: json };
+      },
+    }));
   } catch (error) {
     const reason = error instanceof Error ? error : new Error(String(error));
     log.warn(
@@ -100,6 +108,26 @@ export const fetchDistTags = async ({
   }
   return pickDistTags({ distTags, log });
 };
+
+/** registry の応答を待つ上限を決める。`latest` で前回のバージョンがあれば代用できるため `versionCheckSec`、それ以外は `responseSec` */
+export const registryLimit = ({
+  setting,
+  lastVersion,
+  timeouts,
+}: {
+  /** `mdmark.version` の値 */
+  setting: string;
+  /** 前回のバージョン */
+  lastVersion: string | undefined;
+  /** `mdmark.timeouts` の値 */
+  timeouts: { responseSec: number; versionCheckSec: number };
+}): TimeoutLimit =>
+  setting === LATEST && lastVersion !== undefined
+    ? {
+        sec: timeouts.versionCheckSec,
+        key: "設定 mdmark.timeouts.versionCheckSec",
+      }
+    : responseLimit(timeouts);
 
 /** `mdmark.version` が `latest` なら `dist-tags.latest` を、取れなければ前回のバージョンを、`develop` なら `dist-tags.develop` を、`v{X}.{Y}.{Z}` なら記載した値を npm のバージョンにして使用する */
 export const decideVersion = async ({

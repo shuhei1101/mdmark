@@ -1,5 +1,6 @@
 import { defined, isRecord } from "./shared/narrow.logic.ts";
 import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
+import { type TimeoutLimit, withTimeout } from "./shared/timeout.logic.ts";
 
 /** 範囲のコードを CommonJS に変える変換のライブラリ */
 export type Transpiler = {
@@ -55,14 +56,16 @@ export const setEmbeddedHtmlScripts = (
 /** 既定の `importModule`: URL のモジュールを動的 `import()` で読み込む */
 const importByUrl: ImportModule = (url) => import(/* @vite-ignore */ url);
 
-/** `url` を `document.baseURI` を基準に解決して読み込み、`disableScriptTags` を呼んで、`transform` を持つ変換のライブラリを返却する。同じ `cache` では同じ URL を 1 回だけ読み込む */
+/** `url` を `document.baseURI` を基準に解決して読み込み、`disableScriptTags` を呼んで、`transform` を持つ変換のライブラリを返却する。同じ `cache` では同じ URL を 1 回だけ読み込む。`limit` までに読み込みが完了しなければ `TimeoutError` で reject する */
 export const loadTranspiler = ({
   cache,
+  limit,
   importModule,
   url: urlOption,
 }: {
   url: string;
   cache: Map<string, Promise<Transpiler>>;
+  limit: TimeoutLimit;
   importModule: ImportModule;
 }): Promise<Transpiler> => {
   const url = new URL(urlOption, document.baseURI).href;
@@ -70,7 +73,10 @@ export const loadTranspiler = ({
   if (cached) {
     return cached;
   }
-  const loading = importModule(url).then((module) => {
+  const loading = withTimeout({
+    run: () => importModule(url),
+    limit,
+  }).then((module) => {
     const library = isRecord(module)
       ? (module["default"] ?? module)
       : undefined;
@@ -356,6 +362,7 @@ export const runHtmlScripts = async ({
   root,
   isCurrent,
   cache,
+  limit,
   importModule = importByUrl,
   url,
 }: {
@@ -363,6 +370,8 @@ export const runHtmlScripts = async ({
   url: string;
   isCurrent: () => boolean;
   cache: Map<string, Promise<Transpiler>>;
+  /** 変換のライブラリの読み込みの上限 */
+  limit: TimeoutLimit;
   importModule?: ImportModule;
 }): Promise<() => void> => {
   const templates = [
@@ -381,6 +390,7 @@ export const runHtmlScripts = async ({
       transpiler = await loadTranspiler({
         url,
         cache,
+        limit,
         importModule,
       });
     } catch (error) {

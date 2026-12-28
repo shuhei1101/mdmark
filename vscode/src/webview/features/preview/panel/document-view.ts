@@ -24,8 +24,14 @@ import {
   topInset,
 } from "./scroll.ts";
 
-/** `inspect` の `play` で、`play()` を呼んでから調べるまで待つミリ秒 */
-export const INSPECT_PLAY_MS = 1000;
+/** `inspect` の `play` で、再生の位置がこの秒数まで進むのを待つ */
+const INSPECT_PLAYED_SEC = 0.5;
+
+/** `inspect` の `play` で、再生の位置が進むのを待つ上限（ミリ秒） */
+const INSPECT_PLAY_LIMIT_MS = 10_000;
+
+/** `inspect` の `play` で、再生の位置を確認する間隔（ミリ秒） */
+const INSPECT_PLAY_POLL_MS = 50;
 
 /** `render` のメッセージ */
 type RenderMessage = Extract<HostMessage, { type: "render" }>;
@@ -128,17 +134,27 @@ const inspectElement = (element: Element): InspectedElement => {
   return inspected;
 };
 
-/** 該当した動画・音声を `muted` で再生し、`INSPECT_PLAY_MS` 待つ（`play()` が拒まれた要素もそのまま） */
+/** 該当した動画・音声を `muted` で再生し、`play()` を受け付けた要素の再生の位置が `INSPECT_PLAYED_SEC` まで進むのを `INSPECT_PLAY_LIMIT_MS` まで待つ（`play()` が拒まれた要素もそのまま） */
 const playMedia = async (selector: string): Promise<void> => {
   const media = [...document.querySelectorAll(selector)].filter(
     (element): element is HTMLMediaElement =>
       element instanceof HTMLMediaElement,
   );
+  const playing: HTMLMediaElement[] = [];
   for (const element of media) {
     element.muted = true;
-    await element.play().catch(() => undefined);
+    await element.play().then(
+      () => playing.push(element),
+      () => undefined,
+    );
   }
-  await new Promise((resolve) => setTimeout(resolve, INSPECT_PLAY_MS));
+  const deadline = Date.now() + INSPECT_PLAY_LIMIT_MS;
+  while (
+    playing.some((element) => element.currentTime < INSPECT_PLAYED_SEC) &&
+    Date.now() < deadline
+  ) {
+    await new Promise((resolve) => setTimeout(resolve, INSPECT_PLAY_POLL_MS));
+  }
 };
 
 /** `window.axe` が axe-core の `run` を持つか */

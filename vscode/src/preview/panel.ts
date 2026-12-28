@@ -19,6 +19,10 @@ import { VERSION_PATTERN } from "../../../src/cli/versions.ts";
 import type { MdmarkConfig } from "../../../src/config.ts";
 import { displayConfigPath } from "../../../src/config-files.ts";
 import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
+import {
+  configLimit,
+  timeoutMessage,
+} from "../../../src/shared/timeout.logic.ts";
 import type { ConfigProblem, PreviewConfig } from "../config.ts";
 import {
   applyColorTheme,
@@ -41,12 +45,8 @@ import type {
   InspectedElement,
   WebviewMessage,
 } from "../messages.ts";
-import { readSettings } from "../settings.ts";
-import {
-  decideVersion,
-  fetchDistTags,
-  REGISTRY_TIMEOUT_MS,
-} from "../version.ts";
+import { readSettings, responseLimit, SETTING_DEFAULTS } from "../settings.ts";
+import { decideVersion, fetchDistTags, registryLimit } from "../version.ts";
 import { baseDirOf } from "../workspace.ts";
 import { assetCandidates } from "./assets.ts";
 import { buildCsp, buildPreviewHtml, createNonce, distUrl } from "./html.ts";
@@ -54,8 +54,8 @@ import { readIncludes } from "./includes.ts";
 import { resolveLink } from "./links.ts";
 import { createEditorScrollGuard } from "./scroll-guard.ts";
 
-/** `inspect` の結果を待つ上限（ミリ秒） */
-const INSPECT_TIMEOUT_MS = 5000;
+/** `inspect`・`axe` の結果を待つ上限（ミリ秒。テストの場合のみ使用する）。Webview の中で再生の位置が進むのを待つ 10 秒の 1.5 倍 */
+const INSPECT_TIMEOUT_MS = 15_000;
 
 /** 重ねた設定ファイル・`theme`・`extensions`・用語のファイル・`mdmark.configPath`・読み込めない設定ファイルの、見張るパスの並び */
 const watchedFiles = ({
@@ -83,7 +83,14 @@ const watchedFiles = ({
 /** テストの問い合わせの返事と、描いた結果の知らせのメッセージ */
 type ReplyMessage = Extract<
   WebviewMessage,
-  { type: "inspected" | "axed" | "loadFailed" | "rendered" }
+  {
+    type:
+      | "inspected"
+      | "axed"
+      | "loadFailed"
+      | "extensionTimedOut"
+      | "rendered";
+  }
 >;
 
 /** テストの問い合わせの返事か、描いた結果の知らせか */
@@ -91,6 +98,7 @@ const isReplyMessage = (message: WebviewMessage): message is ReplyMessage =>
   message.type === "inspected" ||
   message.type === "axed" ||
   message.type === "loadFailed" ||
+  message.type === "extensionTimedOut" ||
   message.type === "rendered";
 
 /** 1 つのパネル。差分でないパネルは描く Markdown を替えられる。読み込むバージョンと設定を決めて HTML を入れ、Webview とメッセージをやり取りし、再描画の待ちを 1 つだけ持つ */
@@ -145,21 +153,42 @@ export const createPreviewPanel = ({
   const load = async (): Promise<void> => {
     loadToken += 1;
     const token = loadToken;
+    const startedAt = Date.now();
     const { log } = deps;
     const configuration = workspace.getConfiguration("mdmark", fileUri);
     const settings = readSettings((key) => configuration.get(key));
+    distLimit = responseLimit(settings.timeouts);
+    const waiting = { startedAt, timeoutSec: distLimit.sec };
+    // registry を照会する値のときは、応答を待つ間の表示を出せるよう、先に配布物を読み込まない HTML を入れる
+    if (!VERSION_PATTERN.test(settings.version)) {
+      ready = false;
+      webviewPanel.webview.html = buildPreviewHtml({
+        ...htmlOptions({ configPath: settings.configPath, extensions: [] }),
+        ...waiting,
+        pending: true,
+      });
+    }
+    const lastVersion = deps.context.globalState.get<string>(LAST_VERSION_KEY);
     const decision = await decideVersion({
       setting: settings.version,
-      lastVersion: deps.context.globalState.get<string>(LAST_VERSION_KEY),
+      lastVersion,
       fetchDistTags: () =>
         fetchDistTags({
           url: deps.registryUrl,
-          timeoutMs: REGISTRY_TIMEOUT_MS,
+          limit: registryLimit({
+            setting: settings.version,
+            lastVersion,
+            timeouts: settings.timeouts,
+          }),
           fetch: globalThis.fetch,
           log,
         }),
       log,
     });
+    // 待つ間に後の呼び出しが始まったか、パネルが閉じていたら、結果を使用しない
+    if (token !== loadToken || disposed) {
+      return;
+    }
     if (decision.kind === "decided" && decision.lastVersion !== undefined) {
       await deps.context.globalState.update(
         LAST_VERSION_KEY,
@@ -184,24 +213,44 @@ export const createPreviewPanel = ({
     });
     const webview = webviewPanel.webview;
     updateResourceRoots();
+    const common = {
+      ...htmlOptions({ configPath: settings.configPath, extensions }),
+      ...waiting,
+    };
+    const version = decision.kind === "decided" ? decision.version : undefined;
+    // 描けない理由には、利用者が記載した `v{X}.{Y}.{Z}` をそのまま出す
+    const label = VERSION_PATTERN.test(settings.version)
+      ? settings.version
+      : version;
+    webview.html = previewHtml({ common, version, label });
+    switchFailed = false;
+  };
+  /** バージョンによらない、Webview の HTML を組む値を返却する（nonce は呼ぶたびに再作成する） */
+  const htmlOptions = ({
+    configPath,
+    extensions,
+  }: {
+    configPath: string;
+    extensions: string[];
+  }) => {
+    const webview = webviewPanel.webview;
     const nonce = createNonce();
-    const csp = buildCsp({
-      nonce,
-      distOrigin: new URL(deps.distBase).origin,
-      libraryOrigins: cspLibraryOrigins,
-      cspSource: webview.cspSource,
-    });
     const media = (file: string) =>
       webview
         .asWebviewUri(Uri.joinPath(deps.context.extensionUri, "media", file))
         .toString();
-    const common = {
+    return {
       nonce,
-      csp,
+      csp: buildCsp({
+        nonce,
+        distOrigin: new URL(deps.distBase).origin,
+        libraryOrigins: cspLibraryOrigins,
+        cspSource: webview.cspSource,
+      }),
       baseHref: `${webview.asWebviewUri(Uri.file(dirname(document.uri.fsPath))).toString()}/`,
       scriptUri: media("preview.js"),
       styleUri: media("preview.css"),
-      configPath: settings.configPath,
+      configPath,
       themeHref:
         wanted.theme === undefined
           ? undefined
@@ -211,13 +260,6 @@ export const createPreviewPanel = ({
       ),
       test: deps.test,
     };
-    const version = decision.kind === "decided" ? decision.version : undefined;
-    // 描けない理由には、利用者が記載した `v{X}.{Y}.{Z}` をそのまま出す
-    const label = VERSION_PATTERN.test(settings.version)
-      ? settings.version
-      : version;
-    webview.html = previewHtml({ common, version, label });
-    switchFailed = false;
   };
   /** 決めたバージョンの配布物を読み込む HTML を返却する。バージョンが無ければ配布物を読み込まない HTML */
   const previewHtml = ({
@@ -394,6 +436,7 @@ export const createPreviewPanel = ({
       const results = await bundleExtensions({
         paths: hashed.map((entry) => entry.path),
         extensionPath: context.extensionPath,
+        limit: configLimit({ config, name: "moduleSec" }),
       });
       const extensions: Array<{ path: string; hash: string; file?: string }> =
         [];
@@ -520,7 +563,14 @@ export const createPreviewPanel = ({
         pendingAudits.delete(message.id);
         return;
       case "loadFailed":
-        reportLoadFailed(message.reason);
+        reportLoadFailed(message);
+        return;
+      case "extensionTimedOut":
+        deps.log.warn(
+          "拡張を読み込めない",
+          message.url,
+          timeoutMessage({ limit: distLimit }),
+        );
         return;
       case "rendered":
         onRendered(message.uri);
@@ -590,13 +640,22 @@ export const createPreviewPanel = ({
     await env.openExternal(Uri.file(found.file));
   };
   /** 配布物を読み込めなかった理由をログに出す */
-  const reportLoadFailed = (reason: string): void => {
+  const reportLoadFailed = ({
+    reason,
+    timedOut,
+  }: Extract<WebviewMessage, { type: "loadFailed" }>): void => {
     const { log } = deps;
     if (reason === "diffUnsupported") {
       log.warn("差分の色分けに対応しないバージョン", loaded?.version);
       return;
     }
-    log.warn("配布物を読み込めない", reason, loaded?.version, loaded?.distJs);
+    log.warn(
+      "配布物を読み込めない",
+      reason,
+      loaded?.version,
+      loaded?.distJs,
+      ...(timedOut ? [timeoutMessage({ limit: distLimit })] : []),
+    );
   };
   /** `localResourceRoots` を、描いている Markdown の基準のフォルダ・拡張機能の `media/`・`assets.root` のフォルダ・`theme` のファイルのフォルダ・まとめた拡張のフォルダにする。設定すると今の HTML が読み込み直されるため、HTML を入れる直前に呼ぶ */
   const updateResourceRoots = (): void => {
@@ -770,6 +829,8 @@ export const createPreviewPanel = ({
   >();
   /** 最後に HTML へ入れた配布物のバージョンと `index.js` の URL（決められなかったときは `undefined`） */
   let loaded: { version: string; distJs: string } | undefined;
+  /** 今の HTML が配布物と拡張の応答を待つ上限（時間切れのログに出す） */
+  let distLimit = responseLimit(SETTING_DEFAULTS.timeouts);
   /** `axe` の `id` → 結果を指定する関数（テストのときだけ使用する） */
   const pendingAudits = new Map<number, (violations: AxeViolation[]) => void>();
   /** 次の `inspect`・`axe` の `id` */
@@ -888,7 +949,11 @@ export const createPreviewPanel = ({
     return new Promise((...[resolve, reject]) => {
       const timeout = setTimeout(() => {
         pendingInspects.delete(id);
-        reject(new Error(`inspect の応答が来ない: ${selector}`));
+        reject(
+          new Error(
+            `inspect の応答が ${String(INSPECT_TIMEOUT_MS / 1000)} 秒以内に来ない: ${selector}`,
+          ),
+        );
       }, INSPECT_TIMEOUT_MS);
       pendingInspects.set(id, (elements) => {
         clearTimeout(timeout);
@@ -904,7 +969,11 @@ export const createPreviewPanel = ({
     return new Promise((...[resolve, reject]) => {
       const timeout = setTimeout(() => {
         pendingAudits.delete(id);
-        reject(new Error("axe の応答が来ない"));
+        reject(
+          new Error(
+            `axe の応答が ${String(INSPECT_TIMEOUT_MS / 1000)} 秒以内に来ない`,
+          ),
+        );
       }, INSPECT_TIMEOUT_MS);
       pendingAudits.set(id, (violations) => {
         clearTimeout(timeout);

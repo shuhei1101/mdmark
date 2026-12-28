@@ -60,7 +60,7 @@ export type InspectedElement = {
   top: number;
   /** 高さ（px） */
   height: number;
-  /** `video`・`audio` のときだけ。`play` を受けたときは、`play()` から 1 秒後の値 */
+  /** `video`・`audio` のときだけ。`play` を受けたときは、0.5 秒以上進むのを待った後の値 */
   currentTime?: number;
   /** `video`・`audio` のときだけ。要素の `readyState`（4 は再生に足りるデータを読み込めた） */
   readyState?: number;
@@ -96,7 +96,10 @@ export type LoadFailureReason =
 export type WebviewMessage =
   | { type: "ready" }
   | { type: "rendered"; uri: string }
-  | { type: "loadFailed"; reason: LoadFailureReason }
+  /** `timedOut` は待ちの上限を超えたときだけ持つ */
+  | { type: "loadFailed"; reason: LoadFailureReason; timedOut?: true }
+  /** 待ちの上限を超えて読み込めなかった拡張 */
+  | { type: "extensionTimedOut"; url: string }
   | { type: "openLink"; href: string }
   | { type: "revealLine"; line: number }
   | { type: "reload" }

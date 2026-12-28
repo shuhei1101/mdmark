@@ -1,6 +1,7 @@
 import { resolveConfig } from "../config.ts";
 import { attachMermaid } from "../mermaid.ts";
-import { loadPartModule } from "../part-modules.ts";
+import { pageModuleLimit } from "../module-limit.ts";
+import { loadPartModule, reportPartFailureOnce } from "../part-modules.ts";
 import { collectWarnings, render } from "../render/index.ts";
 import { isFocusLost } from "../shared/focus-target.interact.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
@@ -358,8 +359,13 @@ export class MdmarkMapElement extends BaseElement {
     Awaited<ReturnType<typeof loadPartModule<"map">>>["module"] | undefined
   > {
     try {
-      return (await loadPartModule({ name: "map" })).module;
-    } catch {
+      const { module } = await loadPartModule({
+        name: "map",
+        limit: pageModuleLimit(),
+      });
+      return module;
+    } catch (error) {
+      reportPartFailureOnce({ name: "map", error });
       this.#drawNotice(renderNotice({ name: "map", source: "part" }));
       return undefined;
     }
@@ -369,6 +375,7 @@ export class MdmarkMapElement extends BaseElement {
   #mapHooks(onLocate: MapHooks["onLocate"]): MapHooks {
     return {
       onLocate,
+      moduleLimit: pageModuleLimit(),
       states: this.#states,
       before: this.#options?.before,
       raw: this.#options?.raw,
@@ -409,6 +416,7 @@ export class MdmarkMapElement extends BaseElement {
         isCurrent: () => this.#isCurrentRender(renderId),
         modules: new Map(),
         placement: config.tooltips.diagramPlacement,
+        limit: pageModuleLimit(),
       });
       this.#detach = attached.detach;
       void attached.ready.finally(() => {

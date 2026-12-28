@@ -1,7 +1,5 @@
-import { execFile } from "node:child_process";
 import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { promisify } from "node:util";
 import {
   type Document,
   isMap,
@@ -11,7 +9,9 @@ import {
   parseDocument,
 } from "yaml";
 import { isRecord } from "../shared/narrow.logic.ts";
+import { TimeoutError, type TimeoutLimit } from "../shared/timeout.logic.ts";
 import { CliError } from "./errors.ts";
+import { execFileWithin } from "./exec-file.ts";
 import { compareVersions, VERSION_PATTERN } from "./versions.ts";
 
 /** 移行の手順の配置場所と、その中の名前 */
@@ -114,9 +114,9 @@ export type MigrationTarget = {
   documents: string[];
   /** `ask` を持つ `set_default` に回答した値 */
   answers: Map<MigrationStep, string>;
+  /** `call` のスクリプト 1 つの上限 */
+  commandLimit: TimeoutLimit;
 };
-
-const execFileAsync = promisify(execFile);
 
 /** 手順の種類ごとに持てるプロパティ（共通の `op`・`description`・`destructive` のほか） */
 const STEP_KEYS = {
@@ -737,13 +737,17 @@ const runCallStep = async ({
 }): Promise<string[]> => {
   const script = resolve(version.dir, step.script);
   try {
-    const { stdout } = await execFileAsync(
-      process.execPath,
-      [script, "--config", target.configPath],
-      { cwd: dirname(target.configPath) },
-    );
+    const { stdout } = await execFileWithin({
+      file: process.execPath,
+      args: [script, "--config", target.configPath],
+      cwd: dirname(target.configPath),
+      limit: target.commandLimit,
+    });
     return outputLines(stdout);
   } catch (error) {
+    if (error instanceof TimeoutError) {
+      throw new Error(`スクリプト ${step.script} が ${error.message}`);
+    }
     onStderr(isRecord(error) ? outputLines(error["stderr"]) : []);
     const code =
       isRecord(error) && typeof error["code"] === "number"

@@ -11,7 +11,13 @@ import settingsSchema from "../../../schemas/mdmark.settings.schema.json" with {
 import { CliError } from "../../cli/errors.ts";
 import { localVersionOf } from "../../cli/versions.ts";
 import { type JsonSchema, listConfigKeys } from "./keys.ts";
-import { readYamlFile, resolveSetupPaths, SetupError } from "./paths.ts";
+import {
+  DEFAULT_SERVE_TIMEOUTS,
+  readServeTimeouts,
+  readYamlFile,
+  resolveSetupPaths,
+  SetupError,
+} from "./paths.ts";
 import { type RunCommand, startServer } from "./server.ts";
 import { readTerminalStatus } from "./status.ts";
 import { writeConfig, writeSettings } from "./write.ts";
@@ -199,20 +205,45 @@ export const runSetup = async ({
   }
 };
 
-/** 外部のコマンドを実行し、終了コードと標準出力を返却する。見つからないコマンドは 127 */
-const runExternal: RunCommand = ({ command, args }) =>
-  new Promise((resolve) => {
-    execFile(command, args, (...[error, stdout]) => {
-      if (error === null) {
-        resolve({ code: 0, stdout });
-        return;
-      }
-      resolve({
-        code: typeof error.code === "number" ? error.code : 127,
-        stdout,
-      });
+/** 外部のコマンドを実行し、終了コードと標準出力を返却する関数を作る。`commandSec` と、呼ぶ側が指定した `timeoutMs` の短い方を超えたコマンドは強制終了する。見つからないコマンドと強制終了したコマンドは 127 */
+export const createRunExternal =
+  ({ commandSec }: { commandSec: number }): RunCommand =>
+  ({ command, args, timeoutMs }) =>
+    new Promise((resolve) => {
+      const timeout = Math.max(
+        1,
+        Math.min(commandSec * 1000, timeoutMs ?? Number.POSITIVE_INFINITY),
+      );
+      execFile(
+        command,
+        args,
+        // SIGTERM を受け止めて終わらないコマンドも終了させる
+        { timeout, killSignal: "SIGKILL" },
+        (...[error, stdout]) => {
+          if (error === null) {
+            resolve({ code: 0, stdout });
+            return;
+          }
+          resolve({
+            code: typeof error.code === "number" ? error.code : 127,
+            stdout,
+          });
+        },
+      );
     });
-  });
+
+/** 外部のコマンドの実行 1 回の上限の秒数を、端末の設定から読み込む。端末の設定を読み込めない場合は既定を返却する（読み込めない理由はサブコマンドが出す） */
+const readCommandSec = async (env: NodeJS.ProcessEnv): Promise<number> => {
+  try {
+    const settings = await readYamlFile({
+      path: resolveSetupPaths(env).settingsPath,
+      readFile: (path) => readFile(path, "utf8"),
+    });
+    return readServeTimeouts(settings?.raw).commandSec;
+  } catch {
+    return DEFAULT_SERVE_TIMEOUTS.commandSec;
+  }
+};
 
 // まとめた `plugin/bin/setup.js` を入口として実行されたときだけ実行する
 if (import.meta.main) {
@@ -221,7 +252,7 @@ if (import.meta.main) {
     env: process.env,
     pluginRoot: join(import.meta.dirname, ".."),
     version: localVersionOf(__MDMARK_VERSION__),
-    run: runExternal,
+    run: createRunExternal({ commandSec: await readCommandSec(process.env) }),
     stdout: (line) => {
       console.log(line);
     },

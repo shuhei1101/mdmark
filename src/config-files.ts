@@ -8,7 +8,13 @@ import {
   type MdmarkConfig,
   MEDIA_PERCENT_PATTERN,
 } from "./config.ts";
+import type { ServeTimeouts } from "./plugin/setup/paths.ts";
 import { errorCodeOf, isRecord } from "./shared/narrow.logic.ts";
+import {
+  DEFAULT_TIMEOUTS_SEC,
+  isTimeoutSec,
+  TIMEOUT_RANGE_SEC,
+} from "./shared/timeout.logic.ts";
 
 /** `mdmark build` が読み込む設定の `build` */
 export type BuildConfig = {
@@ -929,6 +935,49 @@ const validateCheck = ({
   return { ...value, ignore };
 };
 
+/** 待ちの上限の秒数に記載できる範囲 */
+const TIMEOUT_RANGE_TEXT = `${String(TIMEOUT_RANGE_SEC.min)}〜${String(TIMEOUT_RANGE_SEC.max)}`;
+
+/** 待ちの上限の並び `where` を検め、使用できる秒数のキーと、知らないキーを返却する。キーと値の構造でなければ `undefined` を返却する。合わない値はキーごとに 1 件の `schema` のずれを追加する */
+const validateTimeoutValues = ({
+  value,
+  where,
+  keys,
+  file,
+  issues,
+}: {
+  value: unknown;
+  where: string;
+  keys: readonly string[];
+  file: string;
+  issues: CheckIssue[];
+}): Record<string, unknown> | undefined => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where,
+        message: `\`${where}\` は待ちの上限のキーと秒数で記載してください。`,
+      }),
+    );
+    return undefined;
+  }
+  const valid = { ...value };
+  for (const key of keys) {
+    if (value[key] !== undefined && !isTimeoutSec(value[key])) {
+      issues.push(
+        schemaIssue({
+          file,
+          where: `${where}.${key}`,
+          message: `\`${where}.${key}\` は ${TIMEOUT_RANGE_TEXT} の整数の秒数で記載してください。`,
+        }),
+      );
+      Reflect.deleteProperty(valid, key);
+    }
+  }
+  return valid;
+};
+
 /** 設定のキーと検め方を、検める順に並べた表 */
 const CONFIG_KEY_VALIDATORS: Array<[string, KeyValidator]> = [
   ["features", validateFeatures],
@@ -992,6 +1041,16 @@ const CONFIG_KEY_VALIDATORS: Array<[string, KeyValidator]> = [
   ["code", kept(isValidCode)],
   ["table", kept(isValidTable)],
   ["map", kept(isValidMap)],
+  [
+    "timeouts",
+    replaced((args) =>
+      validateTimeoutValues({
+        ...args,
+        where: "timeouts",
+        keys: Object.keys(DEFAULT_TIMEOUTS_SEC),
+      }),
+    ),
+  ],
   ["aliases", validateAliases],
   ["check", replaced(validateCheck)],
 ];
@@ -1287,7 +1346,16 @@ export const displayConfigPath = ({
 /** 端末の設定の `serve.tmuxSession` に使用できる文字 */
 const TMUX_SESSION_PATTERN = /^[A-Za-z0-9_-]+$/;
 
-/** 端末の設定の `serve` がマップで、`serve.tmuxSession` が英数字・`_`・`-` の文字列かを検める */
+/** 端末の設定の `serve.timeouts` のキー。過不足は `satisfies` の型の検査で止める */
+const SERVE_TIMEOUT_KEYS = {
+  startSec: true,
+  portReleaseSec: true,
+  connectSec: true,
+  commandSec: true,
+  responseSec: true,
+} as const satisfies Record<keyof ServeTimeouts, true>;
+
+/** 端末の設定の `serve` がマップで、`serve.tmuxSession` が英数字・`_`・`-` の文字列か、`serve.timeouts` が待ちの上限のキーと使用できる秒数かを検める */
 const validateServeKeys = ({
   raw,
   file,
@@ -1307,24 +1375,34 @@ const validateServeKeys = ({
       }),
     ];
   }
+  const issues: CheckIssue[] = [];
   const session = raw["serve"]["tmuxSession"];
   if (
     session !== undefined &&
     (typeof session !== "string" || !TMUX_SESSION_PATTERN.test(session))
   ) {
-    return [
+    issues.push(
       schemaIssue({
         file,
         where: "serve.tmuxSession",
         message:
           "`serve.tmuxSession` は英数字・`_`・`-` の文字列で記載してください。",
       }),
-    ];
+    );
   }
-  return [];
+  if (raw["serve"]["timeouts"] !== undefined) {
+    validateTimeoutValues({
+      value: raw["serve"]["timeouts"],
+      where: "serve.timeouts",
+      keys: Object.keys(SERVE_TIMEOUT_KEYS),
+      file,
+      issues,
+    });
+  }
+  return issues;
 };
 
-/** 端末の設定の `config` がマップで、`config.cascade`・`config.applyToExport` が真偽値か、`serve.tmuxSession` が使用できる名前かを検める */
+/** 端末の設定の `config` がマップで、`config.cascade`・`config.applyToExport` が真偽値か、`serve.tmuxSession` が使用できる名前か、`serve.timeouts` が使用できる秒数かを検める */
 export const validateSettingsKeys = ({
   raw,
   file,
@@ -1341,16 +1419,16 @@ export const validateSettingsKeys = ({
   }
   if (!isRecord(raw["config"])) {
     return [
-      ...serveIssues,
       schemaIssue({
         file,
         where: "config",
         message:
           "`config` は `cascade`・`applyToExport` を持つキーと値で記載してください。",
       }),
+      ...serveIssues,
     ];
   }
-  const issues: CheckIssue[] = [...serveIssues];
+  const issues: CheckIssue[] = [];
   for (const key of ["cascade", "applyToExport"] as const) {
     const value = raw["config"][key];
     if (value !== undefined && typeof value !== "boolean") {
@@ -1363,7 +1441,7 @@ export const validateSettingsKeys = ({
       );
     }
   }
-  return issues;
+  return [...issues, ...serveIssues];
 };
 
 /** 読み込んだ 1 つの層 */

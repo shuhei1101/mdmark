@@ -9,6 +9,7 @@ import {
 import { isMarkOptions } from "./render/mark-options.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
+import { type TimeoutLimit, withTimeout } from "./shared/timeout.logic.ts";
 
 /** `import()` で読み込んだモジュールが名前付きで export する構造 */
 export type LibraryModule = {
@@ -45,6 +46,7 @@ export const loadLibraries = async ({
   root,
   libraries,
   isCurrent,
+  limit,
   importModule = importByUrl,
   definitions = [],
 }: {
@@ -54,6 +56,8 @@ export const loadLibraries = async ({
   libraries: Record<string, LibraryEntry>;
   /** 描いた文書がまだ今のものか */
   isCurrent: () => boolean;
+  /** モジュール 1 つの読み込みの上限 */
+  limit: TimeoutLimit;
   /** モジュールを読み込む関数（単体テストで差し替える） */
   importModule?: ImportModule;
   /** 範囲で記載した拡張のマーカーから読み込んだ部品の定義。マーカーの場所の `data-mdmark-definition` の番号で参照する */
@@ -85,7 +89,7 @@ export const loadLibraries = async ({
       const module = await cached({
         cache: extensionModules,
         key: extension.directive,
-        load: () => extension.load(),
+        load: () => withTimeout({ run: () => extension.load(), limit }),
       });
       await callDraw({ module, args: { slot, value } });
       if (isCurrent()) {
@@ -131,7 +135,7 @@ export const loadLibraries = async ({
         const module = await cached({
           cache: modules,
           key: name,
-          load: () => loadLibraryModule({ name, url, importModule }),
+          load: () => loadLibraryModule({ name, url, limit, importModule }),
         });
         await callDraw({ module, args: { slot, options } });
         // 待っている間に再描画された文書のマーカーの場所には手を付けない
@@ -175,15 +179,17 @@ const cached = <T>({
 const loadLibraryModule = ({
   name,
   url,
+  limit,
   importModule,
 }: {
   name: string;
   url: string;
+  limit: TimeoutLimit;
   importModule: ImportModule;
 }): Promise<LibraryModule> => {
   const embedded = embeddedLibraries;
   if (!embedded) {
-    return importModule(url);
+    return withTimeout({ run: () => importModule(url), limit });
   }
   const loader = Object.hasOwn(embedded, name) ? embedded[name] : undefined;
   return loader ? loader() : Promise.reject(new Error(`埋めていない: ${name}`));

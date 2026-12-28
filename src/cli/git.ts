@@ -1,11 +1,9 @@
-import { execFile } from "node:child_process";
 import { realpath } from "node:fs/promises";
 import { relative, resolve, sep } from "node:path";
-import { promisify } from "node:util";
 import { errorCodeOf, isRecord } from "../shared/narrow.logic.ts";
+import { TimeoutError, type TimeoutLimit } from "../shared/timeout.logic.ts";
 import { CliError } from "./errors.ts";
-
-const execFileAsync = promisify(execFile);
+import { execFileWithin } from "./exec-file.ts";
 
 /** 比べる基準を参照できないときの文。ref を修正するか、履歴を取得する修正方法を添える */
 const unresolvableBase = ({
@@ -20,23 +18,27 @@ const unresolvableBase = ({
   );
 };
 
-/** フォルダで git を 1 回呼び、標準出力を返却する。引数は配列で指定し、シェルを経由しない。失敗したら `base` を参照できない誤りにする */
+/** フォルダで git を 1 回呼び、標準出力を返却する。引数は配列で指定し、シェルを経由しない。`limit` までに終わらなければ強制終了した誤り、それ以外の失敗は `base` を参照できない誤りにする */
 const runGit = async ({
   cwd,
   base,
+  limit,
   args,
 }: {
   cwd: string;
   base: string;
+  limit: TimeoutLimit;
   args: string[];
 }): Promise<string> => {
   try {
-    const { stdout } = await execFileAsync("git", args, {
-      cwd,
-      maxBuffer: Number.POSITIVE_INFINITY,
-    });
+    const { stdout } = await execFileWithin({ file: "git", args, cwd, limit });
     return stdout;
   } catch (error) {
+    if (error instanceof TimeoutError) {
+      throw new CliError(
+        `比べる基準 ${base} から変わったファイルを取得できません。${error.message}。`,
+      );
+    }
     if (errorCodeOf(error) === "ENOENT") {
       throw unresolvableBase({ base, reason: "git が見つかりません" });
     }
@@ -59,6 +61,7 @@ export const changedPathsSince = async ({
   cwd,
   base,
   indexDir,
+  limit,
 }: {
   /** git を呼ぶフォルダ（設定ファイルのフォルダ） */
   cwd: string;
@@ -66,21 +69,24 @@ export const changedPathsSince = async ({
   base: string;
   /** 索引のファイルのフォルダの絶対パス */
   indexDir: string;
+  /** git の実行 1 回の上限 */
+  limit: TimeoutLimit;
 }): Promise<string[]> => {
   // `-` で始まる ref は git のオプションと読み込まれるため、参照できないものとして扱う
   if (base.startsWith("-")) {
     throw unresolvableBase({ base, reason: "ref が - で始まっています" });
   }
   const top = (
-    await runGit({ cwd, base, args: ["rev-parse", "--show-toplevel"] })
+    await runGit({ cwd, base, limit, args: ["rev-parse", "--show-toplevel"] })
   ).trim();
   const mergeBase = (
-    await runGit({ cwd: top, base, args: ["merge-base", base, "HEAD"] })
+    await runGit({ cwd: top, base, limit, args: ["merge-base", base, "HEAD"] })
   ).trim();
   const changed = splitPaths(
     await runGit({
       cwd: top,
       base,
+      limit,
       args: ["diff", "--name-only", "-z", mergeBase, "--"],
     }),
   );
@@ -88,6 +94,7 @@ export const changedPathsSince = async ({
     await runGit({
       cwd: top,
       base,
+      limit,
       args: ["ls-files", "--others", "--exclude-standard", "-z"],
     }),
   );

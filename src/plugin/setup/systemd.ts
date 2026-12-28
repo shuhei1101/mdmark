@@ -88,9 +88,12 @@ export const buildUnitPathEnv = ({
 export const readUnitState = async ({
   run,
   unit,
+  timeoutMs,
 }: {
   run: RunCommand;
   unit: string;
+  /** 外側の待ちの残り時間。省くと `run` の上限のみ */
+  timeoutMs?: number;
 }): Promise<UnitState> => {
   const { stdout } = await run({
     command: "systemctl",
@@ -109,6 +112,7 @@ export const readUnitState = async ({
       "UnitFileState",
       `${unit}.service`,
     ],
+    ...(timeoutMs === undefined ? {} : { timeoutMs }),
   });
   const values = new Map(
     stdout

@@ -17,7 +17,13 @@ import {
   VERSION_PATTERN,
 } from "../src/cli/versions.ts";
 import { isRecord } from "../src/shared/narrow.logic.ts";
+import {
+  TimeoutError,
+  timeoutMessage,
+  withAbort,
+} from "../src/shared/timeout.logic.ts";
 import { CLI_EXTERNALS } from "./bundle.ts";
+import { SCRIPT_COMMAND_LIMIT } from "./spawn.ts";
 
 /** 使用する dist-tag */
 export const DIST_TAGS = {
@@ -56,8 +62,11 @@ export const ALREADY_PUBLISHED_PATTERN =
 /** 公開したバージョンが `GET /{package}` に現れるかを照会する間隔（ミリ秒） */
 export const VISIBLE_POLL_INTERVAL_MS = 30_000;
 
-/** 公開したバージョンが `GET /{package}` に現れるまで待つ上限（ミリ秒。実測の約 5 分に余裕 50% を加えた 7.5 分を切り上げた 8 分） */
-export const VISIBLE_TIMEOUT_MS = 480_000;
+/** 公開したバージョンが `GET /{package}` に現れるまで待つ上限（ミリ秒。実測の最大 454 秒に余裕 50% を加えた約 11.4 分を切り上げた 15 分） */
+export const VISIBLE_TIMEOUT_MS = 900_000;
+
+/** registry への照会 1 回の、本文を読み終えるまでの上限（ミリ秒） */
+export const FETCH_TIMEOUT_MS = 60_000;
 
 /** npm のバージョン（semver。プレリリースを含む） */
 const NPM_VERSION_PATTERN = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
@@ -78,6 +87,8 @@ export type RunCommand = (command: {
 export type FetchJson = (request: {
   url: string;
   headers: Record<string, string>;
+  /** 上限のミリ秒。省くと `FETCH_TIMEOUT_MS` */
+  timeoutMs?: number;
 }) => Promise<{ status: number; body: unknown }>;
 
 /** 公開先の種類 */
@@ -127,14 +138,18 @@ export const checkPublishTarget = ({
 export const fetchPublishedVersions = async ({
   registry,
   fetchJson,
+  timeoutMs = FETCH_TIMEOUT_MS,
 }: {
   registry: string;
   fetchJson: FetchJson;
+  /** 照会 1 回の上限のミリ秒 */
+  timeoutMs?: number;
 }): Promise<string[]> => {
   const url = `${registry.replace(/\/+$/, "")}/${NPM_PACKAGE_NAME}`;
   const { status, body } = await fetchJson({
     url,
     headers: { Accept: ABBREVIATED_METADATA },
+    timeoutMs,
   });
   if (status === 404) {
     return [];
@@ -257,7 +272,7 @@ export const publishPackage = async ({
   throw new Error(`npm publish が失敗しました:\n${output}`);
 };
 
-/** 公開したバージョンが照会に現れるまで間隔を空けて照会し、上限までに現れたかを返却する */
+/** 公開したバージョンが照会に現れるまで間隔を空けて照会し、上限までに現れたかを返却する。照会の時間切れは、現れていない場合と同じ扱いにする */
 export const waitForPublishedVersion = async ({
   registry,
   version,
@@ -276,16 +291,28 @@ export const waitForPublishedVersion = async ({
   now: () => number;
 }): Promise<boolean> => {
   const startedAt = now();
-  for (;;) {
-    const publishedVersions = await fetchPublishedVersions({
-      registry,
-      fetchJson,
-    });
-    if (publishedVersions.includes(version)) {
-      return true;
+  /** 1 回照会する。時間切れは空にする */
+  const listVersions = async (remainingMs: number): Promise<string[]> => {
+    try {
+      return await fetchPublishedVersions({
+        registry,
+        fetchJson,
+        timeoutMs: Math.min(FETCH_TIMEOUT_MS, remainingMs),
+      });
+    } catch (error) {
+      if (error instanceof TimeoutError) {
+        return [];
+      }
+      throw error;
     }
-    if (now() - startedAt + intervalMs > timeoutMs) {
+  };
+  for (;;) {
+    const remainingMs = startedAt + timeoutMs - now();
+    if (remainingMs <= 0) {
       return false;
+    }
+    if ((await listVersions(remainingMs)).includes(version)) {
+      return true;
     }
     await sleep(intervalMs);
   }
@@ -360,7 +387,7 @@ export const writeSiteVersion = ({
   return true;
 };
 
-/** `node:child_process` の `spawn` でコマンドを実行する */
+/** `node:child_process` の `spawn` でコマンドを実行する。`SCRIPT_COMMAND_LIMIT` を超えたら強制終了し、時間切れの文を出力に追加した終了コード 1 を返却する */
 const runCommandBySpawn: RunCommand = ({ command, args }) =>
   new Promise((...[resolve, reject]) => {
     const child = spawn(command, [...args], {
@@ -374,19 +401,54 @@ const runCommandBySpawn: RunCommand = ({ command, args }) =>
     };
     child.stdout.on("data", append);
     child.stderr.on("data", append);
-    child.on("error", reject);
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill("SIGKILL");
+    }, SCRIPT_COMMAND_LIMIT.sec * 1000);
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    child.on("exit", () => {
+      clearTimeout(timer);
+      if (timedOut) {
+        // 孫プロセスが出力を保持していると `close` が届かないため、受け取りを閉じる
+        child.stdout.destroy();
+        child.stderr.destroy();
+        const message = timeoutMessage({
+          limit: SCRIPT_COMMAND_LIMIT,
+          event: "終わりません",
+        });
+        resolve({
+          exitCode: 1,
+          output: `${output}\n${command}: ${message}\n`,
+        });
+      }
+    });
     child.on("close", (code) => {
       resolve({ exitCode: code ?? 1, output });
     });
   });
 
 /** `fetch` で registry の JSON を取得する */
-const fetchJsonByFetch: FetchJson = async ({ url, headers }) => {
-  const response = await fetch(url, { headers });
-  const text = await response.text();
-  const body: unknown = text === "" ? undefined : JSON.parse(text);
-  return { status: response.status, body };
-};
+const fetchJsonByFetch: FetchJson = ({
+  url,
+  headers,
+  timeoutMs = FETCH_TIMEOUT_MS,
+}) =>
+  withAbort({
+    limit: {
+      sec: timeoutMs / 1000,
+      key: "scripts/npm-package.ts の FETCH_TIMEOUT_MS",
+    },
+    run: async (signal) => {
+      const response = await fetch(url, { headers, signal });
+      const text = await response.text();
+      const body: unknown = text === "" ? undefined : JSON.parse(text);
+      return { status: response.status, body };
+    },
+  });
 
 /** 公開先の種類を引数から決める */
 const toTestRegistry = (value: string | undefined): TestRegistry => {

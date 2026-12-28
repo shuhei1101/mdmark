@@ -1,4 +1,5 @@
-import { loadPartModule } from "../part-modules.ts";
+import { pageModuleLimit } from "../module-limit.ts";
+import { loadPartModule, reportPartFailureOnce } from "../part-modules.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import { attachOverscrollContain } from "../shared/overscroll.interact.ts";
@@ -564,8 +565,13 @@ export class MdmarkViewElement extends BaseElement {
   /** ビューの部品のモジュールを読み込む。読み込めなければ通知ブロックを描いて `undefined` を返却する */
   async #loadViewModule(): Promise<ViewModule | undefined> {
     try {
-      return (await loadPartModule({ name: "view" })).module;
-    } catch {
+      const { module } = await loadPartModule({
+        name: "view",
+        limit: pageModuleLimit(),
+      });
+      return module;
+    } catch (error) {
+      reportPartFailureOnce({ name: "view", error });
       this.#showNotice(
         renderNotice({ name: "view", figure: false, source: "part" }),
       );

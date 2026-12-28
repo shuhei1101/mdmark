@@ -4,6 +4,10 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { MdmarkRendered } from "../../../src/mount.ts";
 import { isRecord } from "../../../src/shared/narrow.logic.ts";
+import {
+  type TimeoutLimit,
+  withAbort,
+} from "../../../src/shared/timeout.logic.ts";
 import type { Logger } from "../log.ts";
 import { distUrl } from "../preview/html.ts";
 
@@ -22,14 +26,22 @@ export type DistRenderer =
   | { kind: "unavailable"; reason: string }
   | { kind: "unsupported" };
 
-/** 取得した文字列を返却する。応答が成功でなければ誤りを投げる */
-const fetchTextByDefault = async (url: string): Promise<string> => {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`${String(response.status)} ${response.statusText}`.trim());
-  }
-  return response.text();
-};
+/** 取得した文字列を返却する関数を作る。応答が成功でなければ誤りを投げ、本文を読み終えるまでが `limit` を超えたら `TimeoutError` を投げる */
+const createFetchDist =
+  (limit: TimeoutLimit) =>
+  (url: string): Promise<string> =>
+    withAbort({
+      limit,
+      run: async (signal) => {
+        const response = await fetch(url, { signal });
+        if (!response.ok) {
+          throw new Error(
+            `${String(response.status)} ${response.statusText}`.trim(),
+          );
+        }
+        return response.text();
+      },
+    });
 
 /** 保存した配布物を再利用するバージョン（公開した内容が変わらない、プレリリースでない npm のバージョン） */
 const RELEASE_VERSION = /^\d+\.\d+\.\d+$/;
@@ -121,8 +133,9 @@ export const loadDistRenderer = async ({
   version,
   storageDir,
   distBase,
+  limit,
   log,
-  fetchText: fetchTextOption,
+  fetchText = createFetchDist(limit),
 }: {
   /** 読み込む mdmark のバージョン */
   version: string;
@@ -130,12 +143,13 @@ export const loadDistRenderer = async ({
   storageDir: string;
   /** 配布物の配信元（`ExtensionDeps.distBase`） */
   distBase: string;
+  /** 取得の上限 */
+  limit: TimeoutLimit;
   /** ログの出力先（`ExtensionDeps.log`） */
   log: Logger;
   /** 取得する関数。省くと `fetch` で取得する */
   fetchText?: (url: string) => Promise<string>;
 }): Promise<DistRenderer> => {
-  const fetchText = fetchTextOption ?? fetchTextByDefault;
   const url = distUrl({ base: distBase, version, file: "index.js" });
   const distDir = join(storageDir, "dist");
   const isRelease = RELEASE_VERSION.test(version);

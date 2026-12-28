@@ -4,7 +4,7 @@ import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { build } from "esbuild";
 import type { Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
-import { bundleModule } from "../bundle-module.ts";
+import { bundleModule, createFetchText } from "../bundle-module.ts";
 import {
   COMPARE_TEXT_COUNT,
   splitCompareTexts,
@@ -48,6 +48,7 @@ import {
 import { findMarks, findMarkTexts } from "../render/parser.ts";
 import { COLOR_NAMES } from "../shared/colors.logic.ts";
 import { isRecord, oneOf } from "../shared/narrow.logic.ts";
+import { configLimit } from "../shared/timeout.logic.ts";
 import { loadAliases } from "./aliases.ts";
 import { checkMissingFiles } from "./assets.ts";
 import {
@@ -281,6 +282,7 @@ const checkIndexFile = async ({
           cwd: loaded.dir,
           base,
           indexDir: read.indexDir,
+          limit: configLimit({ config: loaded.config, name: "commandSec" }),
         });
   return checkIndex({
     index: read.raw,
@@ -319,7 +321,12 @@ const readExtensionDirective = async ({
   const bundled = await bundleModule({
     entry: path,
     baseDir: loaded.dir,
-    deps: { build },
+    deps: {
+      fetchText: createFetchText(
+        configLimit({ config: loaded.config, name: "moduleSec" }),
+      ),
+      build,
+    },
   });
   if ("error" in bundled) {
     return {

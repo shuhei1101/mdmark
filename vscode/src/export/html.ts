@@ -1,11 +1,28 @@
 import { basename, dirname, extname, resolve } from "node:path";
 import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
 import type { MdmarkRendered } from "../../../src/mount.ts";
+import {
+  configLimit,
+  timeoutMessage,
+} from "../../../src/shared/timeout.logic.ts";
 import type { PreviewConfig } from "../config.ts";
 import { escapeHtml } from "../escape.ts";
 
-/** 印刷のダイアログを出すまでの待ちの上限（ミリ秒）。`mount` の後、外部ライブラリのマーカーの場所が無くなるのとフォントを待つ上限 */
-export const PRINT_WAIT_MS = 10000;
+/** 印刷を待つ上限の既定を決める、モジュール 1 つの読み込みの上限に対する倍率。読み込みの時間切れより先に印刷しないための余裕 */
+const PRINT_WAIT_RATIO = 1.5;
+
+/** 印刷のダイアログを出すまでの待ちの上限の秒数を決める。設定 `mdmark.timeouts.printSec`、無ければモジュールの読み込みの上限の `PRINT_WAIT_RATIO` 倍にする */
+export const printWaitSec = ({
+  printSec,
+  config,
+}: {
+  /** 設定 `mdmark.timeouts.printSec` */
+  printSec: number | null;
+  /** 重ねた設定 */
+  config: PreviewConfig;
+}): number =>
+  printSec ??
+  Math.ceil(configLimit({ config, name: "moduleSec" }).sec * PRINT_WAIT_RATIO);
 
 /** 書き出す HTML のパスを決める。`outputDir` が空なら Markdown と同じフォルダ、相対パスならワークスペースのフォルダから、絶対パスならそのまま。拡張子を `.html` に替えた名前を付ける */
 export const resolveExportPath = ({
@@ -46,9 +63,8 @@ for (const url of data.extensions) {
   }
 }`;
 
-/** 印刷を待つ処理。外部ライブラリのマーカーの場所が無くなり、フォントを読み込み終えたら 1 回だけ `window.print()` を呼ぶ。待ちの上限を超えたらそのまま呼ぶ */
-const PRINT_SCRIPT = `
-const PRINT_WAIT_MS = ${String(PRINT_WAIT_MS)};
+/** 印刷を待つ処理。外部ライブラリのマーカーの場所が無くなり、フォントを読み込み終えたら 1 回だけ `window.print()` を呼ぶ。待ちの上限を超えたら、上限と変更方法を `console.warn` に出してそのまま呼ぶ */
+const printScript = ({ waitSec }: { waitSec: number }): string => `
 let printed = false;
 let fontsReady = false;
 const placeholders = () => main.querySelector('.mdmark-embed[role="status"]') !== null;
@@ -71,7 +87,17 @@ document.fonts.ready.then(() => {
   fontsReady = true;
   check();
 });
-setTimeout(print, PRINT_WAIT_MS);
+setTimeout(() => {
+  if (!printed) {
+    console.warn(${escapeScriptJson(
+      timeoutMessage({
+        limit: { sec: waitSec, key: "設定 mdmark.timeouts.printSec" },
+        event: "図の読み込みが終わりません",
+      }),
+    )});
+  }
+  print();
+}, ${String(waitSec * 1000)});
 `;
 
 /** 書き出す HTML の `mdmark-data` の JSON に埋める値（`aliases`・`documentKey` は持つときだけ） */
@@ -101,7 +127,7 @@ const exportData = ({
   };
 };
 
-/** 書き出す HTML を組む。`<base>`・そのバージョンの `index.css` の `<link>`・描いた結果・純粋な Markdown・設定の JSON の `<script type="application/json">`・`importMap` が空でないときの `<script type="importmap">`・`index.js` を読み込んで `mount` を呼ぶ `<script type="module">` を持つ。`aliases` があるときは JSON に埋めて `mount` の `aliases` に指定する。`documentKey` は JSON に埋めて `mount` の `documentKey` に指定する。`print` が `true` のときだけ印刷を待つ処理を追加する */
+/** 書き出す HTML を組む。`<base>`・そのバージョンの `index.css` の `<link>`・描いた結果・純粋な Markdown・設定の JSON の `<script type="application/json">`・`importMap` が空でないときの `<script type="importmap">`・`index.js` を読み込んで `mount` を呼ぶ `<script type="module">` を持つ。`aliases` があるときは JSON に埋めて `mount` の `aliases` に指定する。`documentKey` は JSON に埋めて `mount` の `documentKey` に指定する。`print` があるときだけ印刷を待つ処理を追加する */
 export const buildExportHtml = ({
   themeCss,
   importMap: importMapOption,
@@ -131,8 +157,8 @@ export const buildExportHtml = ({
   distCss: string;
   /** Markdown のフォルダの `file:` の URL に `/` を付けたもの */
   baseHref: string;
-  /** 印刷を待つか */
-  print: boolean;
+  /** 印刷する場合の、描画の完了を待つ上限の秒数。印刷しない場合は指定しない */
+  print?: { waitSec: number } | undefined;
   /** 重ねた設定の `theme` の CSS の中身 */
   themeCss?: string | undefined;
   /** 拡張をまとめた ES モジュールのコード（設定の順） */
@@ -179,7 +205,7 @@ ${themeStyle}${importMap}</head>
 import { mount${extensions.length === 0 ? "" : ", registerExtension"} } from ${escapeScriptJson(distJs)};
 const main = document.querySelector("main");
 const data = JSON.parse(document.getElementById("mdmark-data").textContent);${register}
-mount({ el: main, rendered: data.rendered, pureMarkdown: data.pureMarkdown, config: data.config${aliases === undefined ? "" : ", aliases: data.aliases"}${documentKey === undefined ? "" : ", documentKey: data.documentKey"} });${print ? PRINT_SCRIPT : ""}
+mount({ el: main, rendered: data.rendered, pureMarkdown: data.pureMarkdown, config: data.config${aliases === undefined ? "" : ", aliases: data.aliases"}${documentKey === undefined ? "" : ", documentKey: data.documentKey"} });${print === undefined ? "" : printScript(print)}
 </script>
 </body>
 </html>

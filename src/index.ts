@@ -49,6 +49,7 @@ export type {
   PureMarkdownResult,
 } from "./markdown/pure-markdown.ts";
 export { toPureMarkdown } from "./markdown/pure-markdown.ts";
+export { setDefaultTimeouts } from "./module-limit.ts";
 export type {
   MdmarkColumnsChange,
   MdmarkRendered,

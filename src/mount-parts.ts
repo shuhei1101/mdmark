@@ -7,7 +7,12 @@ import {
 } from "./comments/spec.ts";
 import type { ResolvedConfig } from "./config.ts";
 import type { MapState } from "./map/state.ts";
-import { loadPartModule, type PartName } from "./part-modules.ts";
+import { mountModuleLimit, pageModuleLimit } from "./module-limit.ts";
+import {
+  loadPartModule,
+  reportPartFailure,
+  reportPartFailureOnce,
+} from "./part-modules.ts";
 import type { ResolveIdLink } from "./render/sanitize.ts";
 import { openEnclosing } from "./section/section.interact.ts";
 import type { MdmarkIconNode } from "./shared/icon-node.logic.ts";
@@ -22,26 +27,6 @@ import {
 /** `mountView` と `mountComments` が呼んだ要素から、まだ片付けていない戻り値を参照する。同じ要素への 2 回目の呼び出しが前を片付けるのに使用する */
 const mountedViews = new WeakMap<HTMLElement, MdmarkViewHandle>();
 const mountedComments = new WeakMap<HTMLElement, MdmarkCommentsHandle>();
-
-/** 部品の読み込みの失敗を `console.error` に出した URL（部品ごとにページの中で 1 回だけ出すのに使用する） */
-const reportedFailures = new Set<string>();
-
-/** 読み込めなかった部品の名前・URL・元のエラーを `console.error` に出す */
-const reportLoadFailure = ({
-  name,
-  error,
-}: {
-  name: PartName;
-  error: unknown;
-}): void => {
-  const url =
-    error instanceof Error
-      ? typeof error.cause === "string"
-        ? error.cause
-        : ""
-      : "";
-  console.error("[mdmark] 部品のモジュールを読み込めません", name, url, error);
-};
 
 /** 呼び出しの戻り値の片付けの関数を、2 回目以降は何もしない関数に包む */
 const once = (detach: () => void): (() => void) => {
@@ -77,7 +62,7 @@ export const mountView = ({
     },
   };
   mountedViews.set(el, handle);
-  return loadPartModule({ name: "view" }).then(
+  return loadPartModule({ name: "view", limit: pageModuleLimit() }).then(
     ({ module }) => {
       // 読み込みを待つ間に片付けたら、描かない
       if (!destroyed) {
@@ -96,7 +81,7 @@ export const mountView = ({
         source: "part",
       });
       el.replaceChildren(notice);
-      reportLoadFailure({ name: "view", error });
+      reportPartFailure({ name: "view", error });
       throw error;
     },
   );
@@ -131,7 +116,7 @@ export const mountComments = ({
     },
   };
   mountedComments.set(el, handle);
-  return loadPartModule({ name: "comments" }).then(
+  return loadPartModule({ name: "comments", limit: pageModuleLimit() }).then(
     async ({ module }) => {
       if (isDestroyed()) {
         return handle;
@@ -157,6 +142,7 @@ export const mountComments = ({
     (error: unknown) => {
       destroyed = true;
       mountedComments.delete(el);
+      reportPartFailure({ name: "comments", error });
       throw error;
     },
   );
@@ -237,23 +223,11 @@ export const attachParts = ({
   let comments: CommentsController | undefined;
   let commentsReady: Promise<CommentsController | undefined> | undefined;
   const active = (): boolean => !detached && isCurrent();
-  /** 読み込めなかった部品を、ページの中で部品と URL ごとに 1 回だけ `console.error` に出す */
-  const report = ({
-    name,
-    error,
-  }: {
-    name: PartName;
-    error: unknown;
-  }): void => {
-    const key = `${name}:${error instanceof Error ? (typeof error.cause === "string" ? error.cause : "") : ""}`;
-    if (!reportedFailures.has(key)) {
-      reportedFailures.add(key);
-      reportLoadFailure({ name, error });
-    }
-  };
+  const limit =
+    config === undefined ? pageModuleLimit() : mountModuleLimit(config);
 
   if (features["views"] === true && root.querySelector("div.mdmark-view")) {
-    loadPartModule({ name: "view" })
+    loadPartModule({ name: "view", limit })
       .then(({ module }) => {
         if (!active()) {
           return;
@@ -270,7 +244,7 @@ export const attachParts = ({
         }
       })
       .catch((error: unknown) => {
-        report({ name: "view", error });
+        reportPartFailureOnce({ name: "view", error });
       });
   }
   if (
@@ -278,7 +252,7 @@ export const attachParts = ({
     config !== undefined &&
     root.querySelector("div.mdmark-map")
   ) {
-    loadPartModule({ name: "map" })
+    loadPartModule({ name: "map", limit })
       .then(({ module }) => {
         if (active())
           detachers.push(
@@ -291,6 +265,7 @@ export const attachParts = ({
                   hooks: {
                     resolveIdLink,
                     icons,
+                    moduleLimit: limit,
                     states: mapStates,
                     onError: (error) => {
                       placeMapNotices(root);
@@ -305,7 +280,7 @@ export const attachParts = ({
         if (active()) {
           placeMapNotices(root);
         }
-        report({ name: "map", error });
+        reportPartFailureOnce({ name: "map", error });
       });
   }
   if (features["comments"] === true) {
@@ -317,7 +292,7 @@ export const attachParts = ({
         );
       }
     } else {
-      commentsReady = loadPartModule({ name: "comments" })
+      commentsReady = loadPartModule({ name: "comments", limit })
         .then(async ({ module }) => {
           if (!active()) {
             return undefined;
@@ -340,7 +315,7 @@ export const attachParts = ({
           return controller;
         })
         .catch((error: unknown) => {
-          report({ name: "comments", error });
+          reportPartFailureOnce({ name: "comments", error });
           return undefined;
         });
     }

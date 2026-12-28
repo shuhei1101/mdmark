@@ -4,6 +4,7 @@ import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { isMap, parse, parseDocument } from "yaml";
 import { resolveSettingsPath, validateSettingsKeys } from "../config-files.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
+import { configLimit, type TimeoutLimit } from "../shared/timeout.logic.ts";
 import { restoreBackup, takeBackup } from "./backup.ts";
 import { CHANGELOG_FILE, changelogRows } from "./changelog.ts";
 import { type CheckIssue, collectCheckIssues } from "./check.ts";
@@ -11,6 +12,7 @@ import {
   findConfigFile,
   type LoadedConfig,
   loadConfig,
+  readLayeredConfig,
   validateConfig,
 } from "./config.ts";
 import { collectBuildDocuments, readIndexWithDocuments } from "./documents.ts";
@@ -253,9 +255,11 @@ const existingIndex = async ({
 const createTarget = async ({
   configPath,
   raw,
+  commandLimit,
 }: {
   configPath: string;
   raw: unknown;
+  commandLimit: TimeoutLimit;
 }): Promise<MigrationTarget> => {
   const dir = dirname(configPath);
   const file = basename(configPath);
@@ -272,7 +276,29 @@ const createTarget = async ({
       ]),
     ],
     answers: new Map(),
+    commandLimit,
   };
+};
+
+/** 手順のスクリプト 1 つの上限を、手順を適用する前の設定から決める（読み込めない・範囲外の場合は既定） */
+const stepCommandLimit = async ({
+  configPath,
+  raw,
+  settings,
+}: {
+  configPath: string;
+  raw: unknown;
+  settings: boolean | undefined;
+}): Promise<TimeoutLimit> => {
+  const { config } = settings
+    ? validateConfig({ raw, file: basename(configPath) })
+    : await readLayeredConfig({
+        cwd: dirname(configPath),
+        explicit: configPath,
+        purpose: "export",
+        keepInvalid: true,
+      });
+  return configLimit({ config, name: "commandSec" });
 };
 
 /** 手順の行と変更履歴の行を標準出力に出す */
@@ -595,9 +621,20 @@ export const runUpgrade = async ({
   const versions = options.settings
     ? settingsVersions(loadedVersions)
     : loadedVersions;
-  const migrationTarget = options.settings
-    ? { configPath, indexPath: undefined, documents: [], answers: new Map() }
-    : await createTarget({ configPath, raw: loaded.raw });
+  const commandLimit = await stepCommandLimit({
+    configPath,
+    raw: loaded.raw,
+    settings: options.settings,
+  });
+  const migrationTarget: MigrationTarget = options.settings
+    ? {
+        configPath,
+        indexPath: undefined,
+        documents: [],
+        answers: new Map(),
+        commandLimit,
+      }
+    : await createTarget({ configPath, raw: loaded.raw, commandLimit });
   await printPlan({
     versions,
     packageDir: options.packageDir,

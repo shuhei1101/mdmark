@@ -3,6 +3,7 @@ import { SYNTAX_ATTRIBUTE } from "./code-block/code-block.part.ts";
 import { highlightLines } from "./highlight-lines.ts";
 import { isRecord } from "./shared/narrow.logic.ts";
 import { paintSyntax } from "./shared/syntax-paint.interact.ts";
+import { type TimeoutLimit, withTimeout } from "./shared/timeout.logic.ts";
 
 /** 読み込んだモジュール。本体の `default` は `HLJSApi`、言語の `default` は `LanguageFn` */
 type SyntaxModule = { default?: unknown };
@@ -182,6 +183,7 @@ export const highlightCodeBlocks = async ({
   url,
   isCurrent,
   modules,
+  limit,
   importModule = importByUrl,
 }: {
   /** 描いた要素 */
@@ -192,6 +194,8 @@ export const highlightCodeBlocks = async ({
   isCurrent: () => boolean;
   /** `mount` ごとに 1 つの、読み込んだモジュールの記録（URL → 読み込みの Promise） */
   modules: Map<string, Promise<SyntaxModule>>;
+  /** モジュール 1 つの読み込みの上限 */
+  limit: TimeoutLimit;
   /** モジュールを読み込む関数 */
   importModule?: SyntaxImport;
 }): Promise<void> => {
@@ -205,7 +209,7 @@ export const highlightCodeBlocks = async ({
   const load = (target: string): Promise<SyntaxModule> => {
     let pending = modules.get(target);
     if (!pending) {
-      pending = importModule(target);
+      pending = withTimeout({ run: () => importModule(target), limit });
       modules.set(target, pending);
     }
     return pending;
