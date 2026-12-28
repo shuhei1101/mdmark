@@ -63,3 +63,19 @@ test("test_read_settings_when_out_of_range", async () => {
   expect(SETTING_DEFAULTS.updateDelayMs).toBe(300);
   expect(edges.map((settings) => settings.updateDelayMs)).toEqual([0, 5000]);
 });
+
+// 範囲の秒数のみを読み込み、ほかの値は既定に戻す（正常系）
+test("test_read_settings_when_timeouts", async () => {
+  // 準備
+  const { readSettings } = await loadSettings();
+  const values = [5, 0, 3601, 1.5, "5", null];
+  const readAll = (name: "responseSec" | "versionCheckSec" | "printSec") =>
+    values.map(
+      (value) =>
+        readSettings(createGet({ [`timeouts.${name}`]: value })).timeouts[name],
+    );
+  // 実行・検証
+  expect(readAll("responseSec")).toEqual([5, 60, 60, 60, 60, 60]);
+  expect(readAll("versionCheckSec")).toEqual([5, 3, 3, 3, 3, 3]);
+  expect(readAll("printSec")).toEqual([5, null, null, null, null, null]);
+});

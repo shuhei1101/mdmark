@@ -39,7 +39,9 @@ const createBoot = (
   overrides: Partial<{
     distJs: string | undefined;
     version: string | undefined;
-    status: "versionUndecidable" | undefined;
+    status: "versionUndecidable" | "versionPending" | undefined;
+    startedAt: number;
+    timeoutSec: number;
     extensions: string[];
     test: boolean;
   }> = {},
@@ -52,6 +54,8 @@ const createBoot = (
     status: undefined,
     configPath: "mdmark.config.yaml",
     extensions: [] satisfies string[],
+    startedAt: Date.now(),
+    timeoutSec: 60,
     test: false,
     ...overrides,
   };
@@ -187,6 +191,78 @@ test("test_panel_screen_when_load_failed", async ({ worker }) => {
   expect(status.textContent).toContain("v0.7.0");
   expect(status.querySelector('button[data-action="reload"]')).not.toBeNull();
   expect(boot.root.textContent).not.toContain("mdmark を読み込んでいます");
+});
+
+// registry の応答を待つ間は、1 秒を過ぎたら読み込み中のみを出す（正常系）
+test("test_panel_screen_when_version_pending", async () => {
+  // 準備
+  const { PanelScreen } = await loadScreen();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  const api = createFakeVsCodeApi();
+  const load = vi.fn();
+  const boot = createBoot({
+    distJs: undefined,
+    version: undefined,
+    status: "versionPending",
+  });
+  render(<PanelScreen boot={boot} api={api} load={load} />, {
+    container: boot.root,
+  });
+  // 実行
+  await act(() => vi.advanceTimersByTimeAsync(LOADING_DELAY_MS - 1));
+  const before = boot.root.querySelector(".mdmark-preview-status");
+  await act(() => vi.advanceTimersByTimeAsync(1));
+  // 検証
+  expect(before).toBeNull();
+  expect(boot.root.querySelector("h1")?.textContent).toBe(
+    "mdmark を読み込んでいます",
+  );
+  expect(load).not.toHaveBeenCalled();
+  expect(api.posted).toEqual([]);
+});
+
+// 配布物と拡張の上限を超えたことを拡張機能へ伝える（異常系）
+test("test_panel_screen_when_load_stalled", async () => {
+  // 準備
+  const { PanelScreen } = await loadScreen();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const stalledApi = createFakeVsCodeApi();
+  const stalledBoot = createBoot({ timeoutSec: 2 });
+  const extensionApi = createFakeVsCodeApi();
+  const extensionBoot = createBoot({ timeoutSec: 2, extensions: ["a.js"] });
+  const { mdmark } = createMdmark();
+  // 実行
+  render(
+    <PanelScreen
+      boot={stalledBoot}
+      api={stalledApi}
+      load={() => new Promise(() => {})}
+    />,
+    { container: stalledBoot.root },
+  );
+  await act(() => vi.advanceTimersByTimeAsync(2000));
+  render(
+    <PanelScreen
+      boot={extensionBoot}
+      api={extensionApi}
+      load={() => Promise.resolve(unchecked<never>(mdmark))}
+      importModule={() => new Promise(() => {})}
+    />,
+    { container: extensionBoot.root },
+  );
+  await act(() => vi.advanceTimersByTimeAsync(2000));
+  // 検証
+  expect(stalledApi.posted).toEqual([
+    { type: "loadFailed", reason: "offline", timedOut: true },
+  ]);
+  expect(
+    stalledBoot.root.querySelector(".mdmark-preview-status")?.textContent,
+  ).toContain("v0.7.0");
+  expect(extensionApi.posted).toEqual([
+    { type: "extensionTimedOut", url: "a.js" },
+    { type: "ready" },
+  ]);
 });
 
 // バージョンを決められないときは配布物を読み込まずに理由を出す（正常系）

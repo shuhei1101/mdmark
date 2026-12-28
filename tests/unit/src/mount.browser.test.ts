@@ -16,6 +16,7 @@ import { INQUIRY_COUNT_TEXT, wrapHtml } from "../helpers/charts.ts";
 import { restoreClipboard, stubClipboard } from "../helpers/clipboard.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../helpers/diagrams.ts";
 import { addStyles } from "../helpers/dom.ts";
+import { LONG_LIMIT } from "../helpers/limits.ts";
 import { enlargeMap, mapViewportOf } from "../helpers/map.ts";
 import {
   countCopies,
@@ -3287,7 +3288,7 @@ const readBelowMap = async () => {
     name: "map",
     loader: () => import("../../../src/map/index.ts"),
   });
-  await loadPartModule({ name: "map" });
+  await loadPartModule({ limit: LONG_LIMIT, name: "map" });
   const el = createElement();
   const handle = await mountTracked({ el, opts: { markdown: mapDocument(2) } });
   await settlePart("map");

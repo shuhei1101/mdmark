@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type * as MermaidModule from "../../../../src/mermaid.ts";
+import { LONG_LIMIT } from "../../helpers/limits.ts";
 
 /** 埋めたモジュールを用意する処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadModules = () => import("../../../../src/viewer/modules.ts");
@@ -56,11 +57,11 @@ test("test_prepare_modules", async () => {
     deps: { register },
   });
   // 検証
-  const view = await loadPartModule({ name: "view" });
+  const view = await loadPartModule({ limit: LONG_LIMIT, name: "view" });
   expect(view.module).toBe(VIEW_MODULE);
-  await expect(loadPartModule({ name: "comments" })).rejects.toBeInstanceOf(
-    Error,
-  );
+  await expect(
+    loadPartModule({ limit: LONG_LIMIT, name: "comments" }),
+  ).rejects.toBeInstanceOf(Error);
   expect(libraries.embeddedLibraries).toBe(embeddedLibraries);
   expect(register).toHaveBeenCalledTimes(1);
   expect(register).toHaveBeenCalledWith(GREET);

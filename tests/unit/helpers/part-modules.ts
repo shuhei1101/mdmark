@@ -1,4 +1,5 @@
 import type { PartName } from "../../../src/part-modules.ts";
+import { LONG_LIMIT } from "./limits.ts";
 
 /**
  * 部品のモジュールの読み込みと、続く描画が終わるまで待つ。
@@ -6,6 +7,6 @@ import type { PartName } from "../../../src/part-modules.ts";
  */
 export const settlePart = async (name: PartName): Promise<void> => {
   const { loadPartModule } = await import("../../../src/part-modules.ts");
-  await loadPartModule({ name }).catch(() => undefined);
+  await loadPartModule({ name, limit: LONG_LIMIT }).catch(() => undefined);
   await new Promise((resolve) => setTimeout(resolve, 0));
 };

@@ -3,6 +3,7 @@ import { dependencies } from "../../../package.json";
 import type { FetchHead, ImportIconModule } from "../../../src/inline-icons.ts";
 import type { MdmarkIconNode } from "../../../src/shared/icon-node.logic.ts";
 import { createRootFromHtml, removeRoots } from "../helpers/dom.ts";
+import { LONG_LIMIT, SHORT_LIMIT } from "../helpers/limits.ts";
 
 /** まとめていないアイコンの読み込みを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadInlineIcons = () => import("../../../src/inline-icons.ts");
@@ -21,6 +22,7 @@ const emptyIcons = (names: string[]): string => {
 const ICON_MODULE = { default: [["path", { d: "M1 1" }]] };
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   removeRoots();
 });
@@ -39,6 +41,7 @@ test("test_load_inline_icons", async () => {
   // 実行
   await load({
     root,
+    limit: LONG_LIMIT,
     icons: {},
     isCurrent: () => true,
     importModule,
@@ -69,6 +72,7 @@ test("test_load_inline_icons_when_not_found", async () => {
   // 実行
   await load({
     root,
+    limit: LONG_LIMIT,
     icons: {},
     isCurrent: () => true,
     importModule,
@@ -100,6 +104,7 @@ test("test_load_inline_icons_when_offline", async () => {
   // 実行
   await load({
     root,
+    limit: LONG_LIMIT,
     icons: {},
     isCurrent: () => true,
     importModule,
@@ -134,6 +139,7 @@ test("test_load_inline_icons_when_stale", async () => {
   // 実行
   await load({
     root,
+    limit: LONG_LIMIT,
     icons: {},
     isCurrent: () => current,
     importModule,
@@ -168,6 +174,7 @@ test("test_find_icon_node", async () => {
   const fetchHead = vi.fn<FetchHead>(() => Promise.resolve(new Response(null)));
   // 実行
   const ownResult = await findIconNode({
+    limit: LONG_LIMIT,
     name: "own",
     icons: { own },
     importModule,
@@ -175,6 +182,7 @@ test("test_find_icon_node", async () => {
   });
   const ownCalls = importModule.mock.calls.length;
   const lucideResult = await findIconNode({
+    limit: LONG_LIMIT,
     name: "sailboat",
     icons: { own },
     importModule,
@@ -201,6 +209,7 @@ test("test_find_icon_node_when_not_found", async () => {
   );
   // 実行
   const result = await findIconNode({
+    limit: LONG_LIMIT,
     name: "no-such-icon",
     icons: {},
     importModule,
@@ -219,18 +228,45 @@ test("test_find_icon_node_when_offline", async () => {
       new TypeError("Failed to fetch dynamically imported module"),
     );
   });
-  const fetchHead = vi.fn<FetchHead>(() => {
-    return Promise.reject(new TypeError("Failed to fetch"));
-  });
+  const headError = new TypeError("Failed to fetch");
+  const fetchHead = vi.fn<FetchHead>(() => Promise.reject(headError));
   // 実行
   const result = await findIconNode({
+    limit: LONG_LIMIT,
     name: "sailboat",
     icons: {},
     importModule,
     fetchHead,
   });
   // 検証
-  expect(result).toEqual({ node: undefined, notFound: false });
+  expect(result).toEqual({
+    node: undefined,
+    notFound: false,
+    error: headError,
+  });
+});
+
+// 読み込みが時間切れの場合は HEAD を送信しない（異常系）
+test("test_find_icon_node_when_stalled", async () => {
+  // 準備
+  const { findIconNode } = await loadInlineIcons();
+  const { TimeoutError } = await import("../../../src/shared/timeout.logic.ts");
+  const fetchHead = vi.fn<FetchHead>(() => Promise.resolve(new Response(null)));
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  // 実行
+  const finding = findIconNode({
+    name: "sailboat",
+    icons: {},
+    limit: SHORT_LIMIT,
+    importModule: () => new Promise(() => {}),
+    fetchHead,
+  });
+  await vi.advanceTimersByTimeAsync(1000);
+  const result = await finding;
+  // 検証
+  expect(result).toMatchObject({ node: undefined, notFound: false });
+  expect("error" in result && result.error).toBeInstanceOf(TimeoutError);
+  expect(fetchHead).not.toHaveBeenCalled();
 });
 
 // 名前を行内のコードにした文を返却する（正常系）

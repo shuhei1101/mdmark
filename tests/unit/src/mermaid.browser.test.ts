@@ -7,6 +7,7 @@ import { defined } from "../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../unchecked.ts";
 import { recordAt, valueAt } from "../../value-at.ts";
 import { addStyles, createRootFromHtml, removeRoots } from "../helpers/dom.ts";
+import { LONG_LIMIT, SHORT_LIMIT } from "../helpers/limits.ts";
 
 /** mermaid の処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
 const loadMermaid = (): Promise<typeof _MermaidModule> =>
@@ -94,7 +95,11 @@ const attachOptions = ({
   overrides = {},
 }: {
   root: HTMLElement;
-  overrides?: { importModule?: SyntaxImport; isCurrent?: () => boolean };
+  overrides?: {
+    importModule?: SyntaxImport;
+    isCurrent?: () => boolean;
+    limit?: { sec: number; key: string };
+  };
 }) => ({
   root,
   scope: root,
@@ -103,6 +108,7 @@ const attachOptions = ({
   isCurrent: overrides.isCurrent ?? (() => true),
   modules: new Map<string, Promise<{ default?: unknown }>>(),
   placement: "bottom" as const,
+  limit: overrides.limit ?? LONG_LIMIT,
   importModule: overrides.importModule ?? vi.fn<SyntaxImport>(importMermaid),
 });
 
@@ -310,6 +316,43 @@ test("test_attach_mermaid_when_embedded_without_module", async () => {
     expect(
       block.previousElementSibling?.classList.contains("mdmark-notice"),
     ).toBe(true);
+  }
+});
+
+// 上限まで読み込みが完了しない場合はコードブロックに戻す（異常系）
+test("test_attach_mermaid_when_stalled", async () => {
+  // 準備
+  const { attachMermaid } = await loadMermaid();
+  const root = createMermaidRoot([FLOWCHART]);
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    // 実行
+    const handle = attachMermaid(
+      attachOptions({
+        root,
+        overrides: {
+          importModule: () => new Promise(() => {}),
+          limit: SHORT_LIMIT,
+        },
+      }),
+    );
+    detachers.push(handle.detach);
+    await vi.advanceTimersByTimeAsync(1000);
+    await handle.ready;
+    // 検証
+    const block = defined(
+      root.querySelector<HTMLElement>("[data-mdmark-mermaid]"),
+    );
+    expect(block.hidden).toBe(false);
+    expect(
+      block.previousElementSibling?.classList.contains("mdmark-notice"),
+    ).toBe(true);
+    const logged = consoleError.mock.calls.flat().map(String).join(" ");
+    expect(logged).toContain("1 秒");
+    expect(logged).toContain(SHORT_LIMIT.key);
+  } finally {
+    vi.useRealTimers();
   }
 });
 

@@ -3,6 +3,8 @@ import { pathToFileURL } from "node:url";
 import { expect, test, vi } from "vitest";
 import { unchecked } from "../../../unchecked.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
+import { LONG_LIMIT } from "../../helpers/limits.ts";
+import { startStalledServer } from "../../helpers/stalled.ts";
 
 /** 埋め込みの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadEmbed = () => import("../../../../src/cli/embed.ts");
@@ -31,7 +33,7 @@ test("test_used_parts", async () => {
 // 手元のファイルとその import を 1 つにまとめる（正常系）
 test("test_bundle_module", async () => {
   // 準備
-  const { bundleModule } = await loadBundleModule();
+  const { bundleModule, createFetchText } = await loadBundleModule();
   const { build } = await import("esbuild");
   const dir = await createTempDir();
   await writeFiles({
@@ -51,7 +53,7 @@ test("test_bundle_module", async () => {
   const result = await bundleModule({
     entry: "lib.ts",
     baseDir: dir,
-    deps: { build },
+    deps: { fetchText: createFetchText(LONG_LIMIT), build },
   });
   // 検証
   if (!("code" in result)) {
@@ -101,14 +103,14 @@ test("test_bundle_module_when_url", async () => {
 // 読み込めないモジュールは理由を返却する（異常系）
 test("test_bundle_module_when_unreachable", async () => {
   // 準備
-  const { bundleModule } = await loadBundleModule();
+  const { bundleModule, createFetchText } = await loadBundleModule();
   const { build } = await import("esbuild");
   const dir = await createTempDir();
   // 実行
   const result = await bundleModule({
     entry: "missing.js",
     baseDir: dir,
-    deps: { build },
+    deps: { fetchText: createFetchText(LONG_LIMIT), build },
   });
   // 検証
   if (!("error" in result)) {
@@ -277,6 +279,30 @@ test("test_cache_fetch_text", async () => {
   expect(fetchText).toHaveBeenCalledTimes(2);
   expect(second).toBe(first);
   expect(other).toBe("本文:https://cdn.example/b.js");
+});
+
+// 応答しない URL を上限で打ち切り、まとめる処理が理由を返却する（異常系）
+test("test_create_fetch_text_when_stalled", async () => {
+  // 準備
+  const { bundleModule, createFetchText } = await loadBundleModule();
+  const { build } = await import("esbuild");
+  const { url } = await startStalledServer();
+  // 実行
+  const result = await bundleModule({
+    entry: url,
+    baseDir: await createTempDir(),
+    deps: {
+      fetchText: createFetchText({ sec: 1, key: "設定 timeouts.moduleSec" }),
+      build,
+    },
+  });
+  // 検証
+  if (!("error" in result)) {
+    throw new Error("まとめられてしまった");
+  }
+  for (const expected of [url, "1 秒", "timeouts.moduleSec"]) {
+    expect(result.error).toContain(expected);
+  }
 });
 
 // 部品と色分けを静的に、外部ライブラリと拡張を関数で取り込む（正常系）

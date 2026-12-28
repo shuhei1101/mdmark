@@ -18,11 +18,17 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import type { Metafile } from "esbuild";
 import { afterEach, expect, test, vi } from "vitest";
+import { errorOf } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
 import { recordAt, valueAt } from "../../value-at.ts";
+import { SHORT_LIMIT } from "../helpers/limits.ts";
+import { placeStubbornCommand, useStubbornGit } from "../helpers/stalled.ts";
 
 /** ビルドのスクリプトを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadBuild = () => import("../../../scripts/build.ts");
+
+/** 時間切れの誤りを読み込む */
+const loadTimeout = () => import("../../../src/shared/timeout.logic.ts");
 
 // 配布ファイル 1 つの上限（jsDelivr の 20MB）
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -348,7 +354,7 @@ test("test_resolve_version", async () => {
   const { resolveVersion } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
   // 実行
-  const version = resolveVersion({ argv: [], root });
+  const version = await resolveVersion({ argv: [], root });
   // 検証
   expect(version).toBe("v0.0.0");
 });
@@ -359,7 +365,7 @@ test("test_resolve_version_when_version_given", async () => {
   const { resolveVersion } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
   // 実行
-  const version = resolveVersion({ argv: ["--version", "v0.0.1"], root });
+  const version = await resolveVersion({ argv: ["--version", "v0.0.1"], root });
   // 検証
   expect(version).toBe("v0.0.1");
 });
@@ -369,9 +375,26 @@ test("test_resolve_version_when_format_invalid", async () => {
   // 準備
   const { resolveVersion, VersionFormatError } = await loadBuild();
   // 実行・検証
-  expect(() =>
+  await expect(
     resolveVersion({ argv: ["--version", "1.2"], root: tmpdir() }),
-  ).toThrow(VersionFormatError);
+  ).rejects.toBeInstanceOf(VersionFormatError);
+});
+
+// 終わらない git の時間切れを、上限の秒数を保って投げる（異常系）
+test("test_resolve_version_when_git_timed_out", async () => {
+  // 準備
+  const { resolveVersion } = await loadBuild();
+  const { TimeoutError } = await loadTimeout();
+  const root = await createRoot("v0.0.0\n");
+  await useStubbornGit();
+  // 実行
+  const error = await Promise.resolve(
+    resolveVersion({ argv: ["--develop"], root, limit: SHORT_LIMIT }),
+  ).catch((caught: unknown) => caught);
+  // 検証
+  expect(error).toBeInstanceOf(TimeoutError);
+  expect(errorOf(error).message).toContain("1 秒");
+  expect(errorOf(error).message).toContain(SHORT_LIMIT.key);
 });
 
 // バージョンを埋めた JS と CSS とライセンスのファイルを 1 つずつ記載する（正常系）
@@ -1087,7 +1110,7 @@ test("test_emit_declarations", async () => {
     recursive: true,
   });
   // 実行
-  await emitDeclarations(root);
+  await emitDeclarations({ root });
   // 検証
   const declarations = await readFile(join(root, "dist", "index.d.ts"), "utf8");
   for (const name of [
@@ -1144,7 +1167,27 @@ test("test_emit_declarations_when_type_error", async () => {
     'export const x: number = "a";\n',
   );
   // 実行・検証
-  await expect(emitDeclarations(root)).rejects.toThrow("TS2322");
+  await expect(emitDeclarations({ root })).rejects.toThrow("TS2322");
+});
+
+// 終わらない tsc の時間切れを、上限の秒数を保って投げる（異常系）
+test("test_emit_declarations_when_timed_out", async () => {
+  // 準備
+  const { emitDeclarations } = await loadBuild();
+  const { TimeoutError } = await loadTimeout();
+  const root = await createRoot("v0.0.0\n");
+  const command = await placeStubbornCommand({
+    path: join(root, "node_modules", ".bin", "tsc"),
+  });
+  // 実行
+  const error = await emitDeclarations({ root, limit: SHORT_LIMIT }).catch(
+    (caught: unknown) => caught,
+  );
+  // 検証
+  expect(error).toBeInstanceOf(TimeoutError);
+  expect(errorOf(error).message).toContain("1 秒");
+  expect(errorOf(error).message).toContain(SHORT_LIMIT.key);
+  await command.waitGone();
 });
 
 // 今の書き方のソースが無ければ、廃止した図の書き換えの処理のライセンスだけを記載する（正常系）

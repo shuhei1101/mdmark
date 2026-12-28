@@ -38,6 +38,8 @@ const BASE_OPTIONS = {
   styleUri: "vscode-webview://x/media/preview.css",
   configPath: "mdmark.config.yaml",
   extensions: [] satisfies string[],
+  startedAt: 1000,
+  timeoutSec: 60,
 };
 
 // バージョン付きの URL を組む（正常系）
@@ -207,4 +209,24 @@ test("test_create_nonce", async () => {
   expect(first).toMatch(/^[A-Za-z0-9_-]{22}$/);
   expect(second).toMatch(/^[A-Za-z0-9_-]{22}$/);
   expect(first).not.toBe(second);
+});
+
+// registry の応答を待つ間は、配布物を読み込まずに待ち始めた時刻を持つ（正常系）
+test("test_build_preview_html_when_pending", async () => {
+  // 準備
+  const { buildPreviewHtml } = await loadHtml();
+  // 実行
+  const html = buildPreviewHtml({
+    ...BASE_OPTIONS,
+    pending: true,
+    test: false,
+  });
+  // 検証
+  const links = html.match(/<link\b[^>]*>/g) ?? [];
+  expect(links).toEqual([expect.stringContaining(BASE_OPTIONS.styleUri)]);
+  const root = findTag({ html, pattern: /<div id="mdmark-preview"[^>]*>/ });
+  expect(root).toContain('data-status="versionPending"');
+  expect(root).toContain('data-started-at="1000"');
+  expect(root).toContain('data-timeout-sec="60"');
+  expect(root).not.toContain("data-dist-js");
 });

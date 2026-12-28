@@ -2,7 +2,10 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { expect, test } from "vitest";
+import { errorOf } from "../../checked.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
+import { SHORT_LIMIT } from "../helpers/limits.ts";
+import { useStubbornGit } from "../helpers/stalled.ts";
 
 /** 移行の手順の点検を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadModule = () => import("../../../scripts/migrations.ts");
@@ -134,7 +137,7 @@ test("test_version_tags", async () => {
   await git({ root, args: ["tag", "vscode-v0.1.0"] });
   await git({ root, args: ["tag", "foo"] });
   // 実行
-  const tags = await versionTags(root);
+  const tags = await versionTags({ root });
   // 検証
   expect([...tags].sort()).toEqual(["v0.10.0", "v0.9.0"]);
 });
@@ -145,9 +148,26 @@ test("test_version_tags_when_not_git", async () => {
   const { versionTags } = await loadModule();
   const notRepo = await createTempDir();
   // 実行
-  const tags = await versionTags(notRepo);
+  const tags = await versionTags({ root: notRepo });
   // 検証
   expect(tags).toEqual([]);
+});
+
+// 終わらない git を、git のリポジトリでない場合と同じ扱いにしない（異常系）
+test("test_version_tags_when_timed_out", async () => {
+  // 準備
+  const { versionTags } = await loadModule();
+  const { TimeoutError } = await import("../../../src/shared/timeout.logic.ts");
+  const root = await createTempDir();
+  await useStubbornGit();
+  // 実行
+  const error = await versionTags({ root, limit: SHORT_LIMIT }).catch(
+    (caught: unknown) => caught,
+  );
+  // 検証
+  expect(error).toBeInstanceOf(TimeoutError);
+  expect(errorOf(error).message).toContain("1 秒");
+  expect(errorOf(error).message).toContain(SHORT_LIMIT.key);
 });
 
 // スキーマを変えて next に手順があれば誤り 0 件（正常系）

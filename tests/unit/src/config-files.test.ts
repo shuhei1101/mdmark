@@ -388,6 +388,55 @@ test("test_validate_settings_keys_when_not_map", async () => {
   expect(issues[0]?.where).toBe("config");
 });
 
+// 範囲外の `serve.timeouts` の値をずれにする（異常系）
+test("test_validate_settings_keys_when_serve_timeouts_invalid", async () => {
+  // 準備
+  const { validateSettingsKeys } = await loadModule();
+  const values = [{ startSec: 0, connectSec: 10 }, 5];
+  // 実行
+  const results = values.map((timeouts) =>
+    validateSettingsKeys({ raw: { serve: { timeouts } }, file: SETTINGS }),
+  );
+  // 検証
+  expect(
+    results.map((issues) => issues.map(({ where, kind }) => [where, kind])),
+  ).toEqual([
+    [["serve.timeouts.startSec", "schema"]],
+    [["serve.timeouts", "schema"]],
+  ]);
+});
+
+// `serve` がマップでない（異常系）
+test("test_validate_settings_keys_when_serve_not_map", async () => {
+  // 準備
+  const { validateSettingsKeys } = await loadModule();
+  // 実行
+  const issues = validateSettingsKeys({
+    raw: { serve: true },
+    file: SETTINGS,
+  });
+  // 検証
+  expect(issues.map(({ where, kind }) => [where, kind])).toEqual([
+    ["serve", "schema"],
+  ]);
+});
+
+// `config` と `serve.timeouts` のずれをまとめて返却する（異常系）
+test("test_validate_settings_keys_when_both_invalid", async () => {
+  // 準備
+  const { validateSettingsKeys } = await loadModule();
+  // 実行
+  const issues = validateSettingsKeys({
+    raw: { config: true, serve: { timeouts: { startSec: 0 } } },
+    file: SETTINGS,
+  });
+  // 検証
+  expect(issues.map(({ where }) => where)).toEqual([
+    "config",
+    "serve.timeouts.startSec",
+  ]);
+});
+
 // 下のパスだけを相対パスに戻し、外のパスと URL は替えない（正常系）
 test("test_relativize_config_paths", async () => {
   // 準備
@@ -438,6 +487,29 @@ test("test_validate_config_when_build_out_missing", async () => {
   expect(issues).toHaveLength(1);
   expect(issues[0]).toMatchObject({ where: "build", kind: "schema" });
   expect(issues[0]?.message).toContain("build.out");
+});
+
+// 範囲外の `timeouts` の値を schema のずれにし、合う値は残す（異常系）
+test("test_validate_config_when_timeouts_invalid", async () => {
+  // 準備
+  const { validateConfig } = await loadModule();
+  const values = [{ moduleSec: 0, commandSec: 5 }, { commandSec: 3601 }, 60];
+  // 実行
+  const results = values.map((timeouts) =>
+    validateConfig({ raw: { timeouts }, file: "mdmark.config.yaml" }),
+  );
+  // 検証
+  expect(
+    results.map(({ issues }) => issues.map(({ where, kind }) => [where, kind])),
+  ).toEqual([
+    [["timeouts.moduleSec", "schema"]],
+    [["timeouts.commandSec", "schema"]],
+    [["timeouts", "schema"]],
+  ]);
+  for (const { issues } of results.slice(0, 2)) {
+    expect(issues[0]?.message).toContain("1〜3600");
+  }
+  expect(results[0]?.config.timeouts).toEqual({ commandSec: 5 });
 });
 
 // 空の設定ファイル（null）を schema のずれにする（正常系）

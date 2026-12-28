@@ -805,6 +805,12 @@ files:
     related:
       - to: migrations/v0.14.0/retired-er.mjs
         type: tests
+  - path: unit/helpers/limits.ts
+    description: 時間切れを確認する短い上限と、時間切れにならない上限の値を持ち、待ちの上限を引数に受ける処理のテストを書く際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
+  - path: unit/helpers/stalled.ts
+    description: 応答を終えないサーバーと、SIGTERM を無視して動き続けるコマンドの代役を作り、待ちの上限で打ち切る処理のテストを書く際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
   - path: unit/helpers/charts.ts
     description: 単体テストが使用する見本のグラフの定義（棒・円）の JSON を受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:フィクスチャ]
@@ -950,6 +956,12 @@ files:
     related:
       - to: scripts/fake-npm-registry.ts
         type: tests
+  - path: unit/scripts/spawn.test.ts
+    description: 「入出力を引き継ぐ子プロセスの実行と上限での強制終了」を確認する単体テストで、spawn.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
+    related:
+      - to: scripts/spawn.ts
+        type: tests
   - path: unit/scripts/eslint.test.ts
     description: 「tools/eslint/ の ESLint が無ければ入れてから起動する」を確認する単体テストで、eslint.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:eslint, topic:lint]
@@ -1076,6 +1088,12 @@ files:
     related:
       - to: src/markdown/pure-inline.logic.ts
         type: tests
+  - path: unit/src/cli/exec-file.test.ts
+    description: 「子プロセスの実行と上限での強制終了」を確認する単体テストで、exec-file.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:cli, topic:タイムアウト]
+    related:
+      - to: src/cli/exec-file.ts
+        type: tests
   - path: unit/src/cli/git.test.ts
     description: 「比べる基準から変わったファイルの引き出し」を確認する単体テストで、git.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:cli]
@@ -1183,6 +1201,18 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/comments/spec.ts
+        type: tests
+  - path: unit/src/module-limit.test.ts
+    description: 「ブラウザでのモジュールの読み込みの上限の決定」を確認する単体テストで、module-limit.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
+    related:
+      - to: src/module-limit.ts
+        type: tests
+  - path: unit/src/shared/timeout.logic.test.ts
+    description: 「待ちの上限の確認・時間切れの文・Promise と要求の打ち切り」を確認する単体テストで、timeout.logic.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
+    related:
+      - to: src/shared/timeout.logic.ts
         type: tests
   - path: unit/src/config.test.ts
     description: 「設定の型・既定・既定を適用する resolveConfig」を確認する単体テストで、config.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -2408,6 +2438,12 @@ files:
     related:
       - to: vscode/src/settings.ts
         type: tests
+  - path: unit/vscode/src/loading.test.ts
+    description: 「待つ間の表示を出すまでの時間と進捗の通知」を確認する単体テストで、loading.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:タイムアウト]
+    related:
+      - to: vscode/src/loading.ts
+        type: tests
   - path: unit/vscode/src/version.test.ts
     description: 「dist-tags の取得・読み込むバージョンの決め方」を確認する単体テストで、version.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:バージョン]
@@ -2540,6 +2576,12 @@ files:
     related:
       - to: MOD-472-253
         type: implements
+  - path: unit/wait-setup.test.ts
+    description: 「条件の成立を待つ関数の既定の上限の置き換え」を確認する単体テストで、tests/wait-setup.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
+    related:
+      - to: tests/wait-setup.ts
+        type: tests
   - path: unit/git-env.test.ts
     description: 「Git のリポジトリの場所を指す環境変数を削除する」を確認する単体テストで、git-env.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:git]

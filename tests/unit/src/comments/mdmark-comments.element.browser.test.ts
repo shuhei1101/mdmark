@@ -7,6 +7,7 @@ import type {
 import { unchecked } from "../../../unchecked.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
+import { LONG_LIMIT } from "../../helpers/limits.ts";
 import { settlePart } from "../../helpers/part-modules.ts";
 
 /** コメントのカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -377,6 +378,7 @@ test("test_resolve_action_icons", async () => {
   const fetchHead = vi.fn<FetchHead>(() => Promise.resolve(new Response(null)));
   // 実行
   const result = await resolveActionIcons({
+    limit: LONG_LIMIT,
     actions: [
       selectionAction({ index: 0, icon: "message-circle-question" }),
       selectionAction({ index: 1, icon: "sailboat" }),
@@ -409,6 +411,7 @@ test("test_resolve_action_icons_when_not_found", async () => {
   );
   // 実行
   const result = await resolveActionIcons({
+    limit: LONG_LIMIT,
     actions: [selectionAction({ index: 2, icon: "no-such-icon" })],
     importModule,
     fetchHead,
@@ -433,6 +436,7 @@ test("test_resolve_action_icons_when_offline", async () => {
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   // 実行
   const result = await resolveActionIcons({
+    limit: LONG_LIMIT,
     actions: [selectionAction({ index: 0, icon: "sailboat" })],
     importModule,
     fetchHead,

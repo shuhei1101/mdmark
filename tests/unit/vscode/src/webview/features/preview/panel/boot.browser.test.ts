@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 
 /** 始め方の読み取りを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadBoot = () =>
@@ -33,6 +33,8 @@ test("test_read_boot", async () => {
     version: "v0.7.0",
     configPath: "docs/mdmark.config.yaml",
     extensions: '["web:/w/e.js"]',
+    startedAt: "1000",
+    timeoutSec: "5",
     test: "",
   });
   const other = element({ status: "other", extensions: "x" });
@@ -48,12 +50,37 @@ test("test_read_boot", async () => {
     status: undefined,
     configPath: "docs/mdmark.config.yaml",
     extensions: ["web:/w/e.js"],
+    startedAt: 1000,
+    timeoutSec: 5,
     test: true,
   });
   expect(second.status).toBeUndefined();
   expect(second.configPath).toBe("");
   expect(second.extensions).toEqual([]);
   expect(second.test).toBe(false);
+});
+
+// 待ち始めた時刻と上限を読み込み、使用できない値は既定にする（正常系）
+test("test_read_boot_when_pending", async () => {
+  // 準備
+  const { readBoot } = await loadBoot();
+  const pending = element({
+    status: "versionPending",
+    startedAt: "1000",
+    timeoutSec: "5",
+  });
+  const invalid = element({ startedAt: "x", timeoutSec: "0" });
+  vi.useFakeTimers({ toFake: ["Date"], now: 12_345 });
+  // 実行
+  const first = readBoot(pending);
+  const second = readBoot(invalid);
+  vi.useRealTimers();
+  // 検証
+  expect(first.status).toBe("versionPending");
+  expect(first.startedAt).toBe(1000);
+  expect(first.timeoutSec).toBe(5);
+  expect(second.startedAt).toBe(12_345);
+  expect(second.timeoutSec).toBe(60);
 });
 
 // line が数で uri が文字列のときだけ返却する（正常系）

@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import { valueAt } from "../../../../value-at.ts";
 import { useTempDirs } from "../../../helpers/cli.ts";
+import { placeStubbornCommand } from "../../../helpers/stalled.ts";
 
 /** setup.js の入口を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMain = () => import("../../../../../src/plugin/setup/main.ts");
@@ -57,4 +58,21 @@ test("test_run_setup_when_unknown_command", async () => {
   // 検証
   expect(code).toBe(1);
   expect(stderr.join("\n")).toContain("status");
+});
+
+// 上限を超えたコマンドを強制終了し、0 以外を返却する（異常系）
+test("test_create_run_external_when_timed_out", async () => {
+  // 準備
+  const { createRunExternal } = await loadMain();
+  const command = await placeStubbornCommand();
+  const run = createRunExternal({ commandSec: 60 });
+  // 実行
+  const { code } = await run({
+    command: command.file,
+    args: [],
+    timeoutMs: 500,
+  });
+  // 検証
+  expect(code).toBe(127);
+  await command.waitGone();
 });

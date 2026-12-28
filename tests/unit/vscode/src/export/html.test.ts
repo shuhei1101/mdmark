@@ -81,7 +81,6 @@ test("test_build_export_html", async () => {
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
     ...payloadOf({ html: "<h1>タイトル</h1></script>" }),
-    print: false,
   });
   // 検証
   expect(html).toMatch(/<base href="file:\/\/\/ws\/docs\/"\s*\/?>/);
@@ -105,18 +104,18 @@ test("test_build_export_html", async () => {
 // 印刷を待つ処理を追加する（正常系）
 test("test_build_export_html_when_print", async () => {
   // 準備
-  const { buildExportHtml, PRINT_WAIT_MS } = await loadHtml();
+  const { buildExportHtml } = await loadHtml();
   // 実行
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
     ...payloadOf({ html: "<h1>タイトル</h1>" }),
-    print: true,
+    print: { waitSec: 90 },
   });
   // 検証
-  expect(PRINT_WAIT_MS).toBe(10000);
   expect(html).toContain("window.print()");
   expect(html).toContain("document.fonts.ready");
-  expect(html).toContain(String(PRINT_WAIT_MS));
+  expect(html).toContain("90 秒");
+  expect(html).toContain("mdmark.timeouts.printSec");
 });
 
 // theme の CSS を配布物の CSS の後に埋め、拡張を mount の前に登録する（正常系）
@@ -127,14 +126,12 @@ test("test_build_export_html_when_theme_and_extensions", async () => {
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
     ...payloadOf({ html: "<h1>タイトル</h1>" }),
-    print: false,
     themeCss: ".a{color:red}</style>",
     extensions: ["export default {name:'x'}"],
   });
   const plain = buildExportHtml({
     ...BUILD_OPTIONS,
     ...payloadOf({ html: "<h1>タイトル</h1>" }),
-    print: false,
   });
   // 検証
   const style = html.match(/<style>([\s\S]*?)<\/style>/);
@@ -166,13 +163,11 @@ test("test_build_export_html_when_import_map", async () => {
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
     ...payloadOf({ html: "<h1>タイトル</h1>" }),
-    print: false,
     importMap,
   });
   const plain = buildExportHtml({
     ...BUILD_OPTIONS,
     ...payloadOf({ html: "<h1>タイトル</h1>" }),
-    print: false,
     importMap: {},
   });
   // 検証
@@ -203,13 +198,11 @@ test("test_build_export_html_when_aliases", async () => {
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
     ...payloadOf({ html: "<p>レンダリング</p>", pureMarkdown: "レンダリング" }),
-    print: false,
     aliases,
   });
   const plain = buildExportHtml({
     ...BUILD_OPTIONS,
     ...payloadOf({ html: "<p>レンダリング</p>", pureMarkdown: "レンダリング" }),
-    print: false,
   });
   // 検証
   const readJson = (text: string): unknown =>
@@ -237,7 +230,6 @@ test("test_build_export_html_when_rendered", async () => {
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
     ...payloadOf({ html: "<p>a</script><b>b</b></p>", pureMarkdown: "a" }),
-    print: false,
   });
   // 検証
   const json =
@@ -257,4 +249,18 @@ test("test_build_export_html_when_rendered", async () => {
   expect(module).toContain("rendered: data.rendered");
   expect(module).toContain("pureMarkdown: data.pureMarkdown");
   expect(module).not.toMatch(/markdown: data\.markdown/);
+});
+
+// 指定した秒数を優先し、無ければモジュールの上限から決める（正常系）
+test("test_print_wait_sec", async () => {
+  // 準備
+  const { printWaitSec } = await loadHtml();
+  // 実行
+  const seconds = [
+    printWaitSec({ printSec: 20, config: { timeouts: { moduleSec: 5 } } }),
+    printWaitSec({ printSec: null, config: {} }),
+    printWaitSec({ printSec: null, config: { timeouts: { moduleSec: 5 } } }),
+  ];
+  // 検証
+  expect(seconds).toEqual([20, 90, 8]);
 });

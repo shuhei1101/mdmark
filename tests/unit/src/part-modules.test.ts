@@ -3,6 +3,7 @@ import type { ImportModule } from "../../../src/part-modules.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
 import { errorOf } from "../../checked.ts";
 import { unchecked } from "../../unchecked.ts";
+import { LONG_LIMIT, SHORT_LIMIT } from "../helpers/limits.ts";
 
 /** 部品のモジュールを読み込む処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPartModules = () => import("../../../src/part-modules.ts");
@@ -24,8 +25,16 @@ test("test_load_part_module", async () => {
   const { loadPartModule } = await freshPartModules();
   const importModule = vi.fn<ImportModule>(() => Promise.resolve(VIEW_MODULE));
   // 実行
-  const first = await loadPartModule({ name: "view", importModule });
-  const second = await loadPartModule({ name: "view", importModule });
+  const first = await loadPartModule({
+    limit: LONG_LIMIT,
+    name: "view",
+    importModule,
+  });
+  const second = await loadPartModule({
+    limit: LONG_LIMIT,
+    name: "view",
+    importModule,
+  });
   // 検証
   expect(importModule).toHaveBeenCalledTimes(1);
   expect(importModule.mock.calls[0]?.[0]).toMatch(/view\.js$/);
@@ -43,7 +52,11 @@ test("test_load_part_module_when_loader", async () => {
     loader: () => Promise.resolve(VIEW_MODULE),
   });
   // 実行
-  const loaded = await loadPartModule({ name: "view", importModule });
+  const loaded = await loadPartModule({
+    limit: LONG_LIMIT,
+    name: "view",
+    importModule,
+  });
   // 検証
   expect(importModule).not.toHaveBeenCalled();
   expect(loaded.module).toBe(VIEW_MODULE);
@@ -56,7 +69,11 @@ test("test_load_part_module_when_shape_mismatch", async () => {
   const { loadPartModule } = await freshPartModules();
   const importModule = vi.fn<ImportModule>(() => Promise.resolve({}));
   // 実行
-  const loading = loadPartModule({ name: "comments", importModule });
+  const loading = loadPartModule({
+    limit: LONG_LIMIT,
+    name: "comments",
+    importModule,
+  });
   // 検証
   const error: unknown = await loading.then(
     () => undefined,
@@ -76,12 +93,12 @@ test("test_load_part_module_when_rejected", async () => {
     return Promise.reject(failure);
   });
   // 実行・検証
-  await expect(loadPartModule({ name: "view", importModule })).rejects.toBe(
-    failure,
-  );
-  await expect(loadPartModule({ name: "view", importModule })).rejects.toBe(
-    failure,
-  );
+  await expect(
+    loadPartModule({ limit: LONG_LIMIT, name: "view", importModule }),
+  ).rejects.toBe(failure);
+  await expect(
+    loadPartModule({ limit: LONG_LIMIT, name: "view", importModule }),
+  ).rejects.toBe(failure);
   expect(importModule).toHaveBeenCalledTimes(1);
 });
 
@@ -97,6 +114,7 @@ test("test_load_part_module_when_url_unresolvable", async () => {
   let loading: Promise<unknown> | undefined;
   expect(() => {
     loading = loadPartModule({
+      limit: LONG_LIMIT,
       name: "map",
       importModule,
       baseUrl: "blob:null/0",
@@ -145,7 +163,7 @@ test("test_set_part_module_loader_when_replaced", async () => {
   setPartModuleLoader({ name: "map", loader: first });
   setPartModuleLoader({ name: "map", loader: second });
   // 実行
-  await loadPartModule({ name: "map" });
+  await loadPartModule({ limit: LONG_LIMIT, name: "map" });
   // 検証
   expect(second).toHaveBeenCalledTimes(1);
   expect(first).not.toHaveBeenCalled();
@@ -181,8 +199,8 @@ test("test_load_mermaid_by_loader", async () => {
   const loader = vi.fn(() => Promise.resolve(MERMAID_MODULE));
   setPartModuleLoader({ name: "mermaid", loader });
   // 実行
-  const first = loadMermaidByLoader();
-  const second = loadMermaidByLoader();
+  const first = loadMermaidByLoader(LONG_LIMIT);
+  const second = loadMermaidByLoader(LONG_LIMIT);
   // 検証
   expect(loader).toHaveBeenCalledTimes(1);
   expect(second).toBe(first);
@@ -195,13 +213,13 @@ test("test_load_mermaid_by_loader_when_not_set", async () => {
   const { loadMermaidByLoader, setPartModuleLoader } =
     await freshMermaidLoader();
   // 実行: 指定せずに呼ぶ
-  const before = loadMermaidByLoader();
+  const before = loadMermaidByLoader(LONG_LIMIT);
   // 実行: 指定してから呼ぶ
   setPartModuleLoader({
     name: "mermaid",
     loader: () => Promise.resolve(MERMAID_MODULE),
   });
-  const after = loadMermaidByLoader();
+  const after = loadMermaidByLoader(LONG_LIMIT);
   // 検証
   expect(before).toBeUndefined();
   expect(after).toBeInstanceOf(Promise);
@@ -226,12 +244,74 @@ test("test_load_mermaid_by_loader_when_rejected", async () => {
     let first: Promise<Record<string, unknown>> | undefined;
     let second: Promise<Record<string, unknown>> | undefined;
     expect(() => {
-      first = loadMermaidByLoader();
-      second = loadMermaidByLoader();
+      first = loadMermaidByLoader(LONG_LIMIT);
+      second = loadMermaidByLoader(LONG_LIMIT);
     }).not.toThrow();
     // 検証
     await expect(first).rejects.toBe(error);
     await expect(second).rejects.toBe(error);
     expect(loader).toHaveBeenCalledTimes(1);
   }
+});
+
+// 上限まで読み込みが完了しない部品を reject し、遅れて届いても変えない（異常系）
+test("test_load_part_module_when_stalled", async () => {
+  // 準備
+  const { TimeoutError } = await import("../../../src/shared/timeout.logic.ts");
+  for (const source of ["url", "loader"] as const) {
+    const { loadPartModule, setPartModuleLoader } = await freshPartModules();
+    let resolveModule: (module: Record<string, unknown>) => void = () =>
+      undefined;
+    const importModule = vi.fn(
+      () =>
+        new Promise<Record<string, unknown>>((resolve) => {
+          resolveModule = resolve;
+        }),
+    );
+    if (source === "loader") {
+      setPartModuleLoader({ name: "view", loader: () => importModule() });
+    }
+    const load = () =>
+      loadPartModule({
+        name: "view",
+        limit: SHORT_LIMIT,
+        ...(source === "url" ? { importModule } : {}),
+      }).catch((error: unknown) => error);
+    vi.useFakeTimers();
+    try {
+      // 実行
+      const loading = load();
+      await vi.advanceTimersByTimeAsync(1000);
+      const first = await loading;
+      resolveModule(VIEW_MODULE);
+      const second = await load();
+      // 検証
+      for (const error of [first, second]) {
+        expect(error).toBeInstanceOf(TimeoutError);
+        expect(errorOf(error).cause).toMatch(/view\.js$/);
+      }
+      expect(importModule).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+});
+
+// 同じ部品と URL は 1 回、違う部品は別に出す（正常系）
+test("test_report_part_failure_once", async () => {
+  // 準備
+  const { reportPartFailureOnce } = await loadPartModules();
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  const url = "https://example.com/once/view.js";
+  const error = new Error("読み込めない", { cause: url });
+  // 実行
+  reportPartFailureOnce({ name: "view", error });
+  reportPartFailureOnce({ name: "view", error });
+  reportPartFailureOnce({ name: "comments", error });
+  // 検証
+  const calls = consoleError.mock.calls;
+  consoleError.mockRestore();
+  expect(calls).toHaveLength(2);
+  expect(calls[0]).toEqual(expect.arrayContaining(["view", url, error]));
+  expect(calls[1]).toEqual(expect.arrayContaining(["comments", url, error]));
 });

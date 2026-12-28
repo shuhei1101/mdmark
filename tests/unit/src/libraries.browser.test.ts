@@ -5,6 +5,7 @@ import type { MdmarkExtension } from "../../../src/extensions.ts";
 import type { ImportModule, LibraryModule } from "../../../src/libraries.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../unchecked.ts";
+import { LONG_LIMIT, SHORT_LIMIT } from "../helpers/limits.ts";
 
 /** 読み込みの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadLibraries = () => import("../../../src/libraries.ts");
@@ -59,6 +60,7 @@ const spyConsoleError = () => {
 };
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   for (const cleanup of cleanups.splice(0)) {
     cleanup();
@@ -79,6 +81,7 @@ test("test_load_libraries", async () => {
   // 実行
   await load({
     root,
+    limit: LONG_LIMIT,
     libraries: TEST_LIB,
     isCurrent: () => true,
     importModule,
@@ -107,6 +110,7 @@ test("test_load_libraries_when_no_slot", async () => {
   // 実行
   await load({
     root,
+    limit: LONG_LIMIT,
     libraries: TEST_LIB,
     isCurrent: () => true,
     importModule,
@@ -127,6 +131,7 @@ test("test_load_libraries_when_unknown_slot", async () => {
   // 実行
   const loaded = load({
     root,
+    limit: LONG_LIMIT,
     libraries: {},
     isCurrent: () => true,
     importModule,
@@ -151,6 +156,7 @@ test("test_load_libraries_when_import_fails", async () => {
   // 実行
   const loaded = load({
     root,
+    limit: LONG_LIMIT,
     libraries: TEST_LIB,
     isCurrent: () => true,
     importModule,
@@ -185,6 +191,7 @@ test("test_load_libraries_when_draw_throws", async () => {
   // 実行
   await load({
     root,
+    limit: LONG_LIMIT,
     libraries: { "test-lib": { url: "/fixtures/test-lib.js", figure: false } },
     isCurrent: () => true,
     importModule,
@@ -209,6 +216,7 @@ test("test_load_libraries_when_draw_missing", async () => {
   // 実行
   await load({
     root,
+    limit: LONG_LIMIT,
     libraries: TEST_LIB,
     isCurrent: () => true,
     importModule,
@@ -233,6 +241,7 @@ test("test_load_libraries_when_stale", async () => {
   // 実行
   await load({
     root,
+    limit: LONG_LIMIT,
     libraries: TEST_LIB,
     isCurrent: () => false,
     importModule,
@@ -260,6 +269,7 @@ test("test_load_libraries_when_draw_removes_slot", async () => {
   // 実行
   const loaded = load({
     root,
+    limit: LONG_LIMIT,
     libraries: TEST_LIB,
     isCurrent: () => true,
     importModule,
@@ -288,7 +298,7 @@ test("test_load_libraries_when_extension", async () => {
       renderEmbed({ name: "greet", options }),
   );
   // 実行
-  await load({ root, libraries: {}, isCurrent: () => true });
+  await load({ limit: LONG_LIMIT, root, libraries: {}, isCurrent: () => true });
   // 検証
   expect(extensionLoad).toHaveBeenCalledTimes(1);
   expect(draw).toHaveBeenCalledTimes(2);
@@ -318,7 +328,7 @@ test("test_load_libraries_when_extension_args_invalid", async () => {
     renderEmbed({ name: "greet", options: { target: "World" } }),
   );
   // 実行
-  await load({ root, libraries: {}, isCurrent: () => true });
+  await load({ limit: LONG_LIMIT, root, libraries: {}, isCurrent: () => true });
   // 検証
   expect(root.querySelector(".mdmark-syntax-warning")).not.toBeNull();
   expect(extensionLoad).not.toHaveBeenCalled();
@@ -354,7 +364,7 @@ test("test_load_libraries_when_extension_fails", async () => {
   );
   const errorSpy = spyConsoleError();
   // 実行
-  await load({ root, libraries: {}, isCurrent: () => true });
+  await load({ limit: LONG_LIMIT, root, libraries: {}, isCurrent: () => true });
   // 検証
   const notices = [...root.querySelectorAll(".mdmark-notice")];
   expect(notices).toHaveLength(2);
@@ -392,6 +402,7 @@ test("test_load_libraries_when_embedded", async () => {
   try {
     // 実行
     await load({
+      limit: LONG_LIMIT,
       root,
       libraries: {
         ...TEST_LIB,
@@ -412,4 +423,52 @@ test("test_load_libraries_when_embedded", async () => {
   expect(root.innerHTML).toContain(
     normalize(renderNotice({ name: "other", figure: true })),
   );
+});
+
+// 上限まで読み込みが完了しない場所を通知ブロックに替え、遅れて届いても描かない（異常系）
+test("test_load_libraries_when_stalled", async () => {
+  // 準備
+  const { loadLibraries: load } = await loadLibraries();
+  const { renderEmbed } = await loadEmbed();
+  const root = createRoot(
+    renderEmbed({ name: "test-lib" }) + renderEmbed({ name: "slow-ext" }),
+  );
+  const draw = vi.fn();
+  const pending: Array<(module: { draw: typeof draw }) => void> = [];
+  const stall = () =>
+    new Promise<{ draw: typeof draw }>((resolve) => {
+      pending.push(resolve);
+    });
+  await registerTracked({
+    name: "遅い拡張",
+    directive: "slow-ext",
+    load: stall,
+  });
+  const consoleError = spyConsoleError();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  // 実行
+  const loading = load({
+    root,
+    libraries: TEST_LIB,
+    isCurrent: () => true,
+    limit: SHORT_LIMIT,
+    importModule: stall,
+  });
+  await vi.advanceTimersByTimeAsync(1000);
+  await loading;
+  for (const resolve of pending) {
+    resolve({ draw });
+  }
+  await vi.advanceTimersByTimeAsync(0);
+  // 検証
+  expect(pending).toHaveLength(2);
+  expect(findSlots(root)).toHaveLength(0);
+  expect(root.querySelectorAll(".mdmark-notice")).toHaveLength(2);
+  expect(draw).not.toHaveBeenCalled();
+  for (const call of consoleError.mock.calls) {
+    const logged = call.map(String).join(" ");
+    expect(logged).toContain("1 秒");
+    expect(logged).toContain(SHORT_LIMIT.key);
+  }
+  expect(consoleError).toHaveBeenCalledTimes(2);
 });
