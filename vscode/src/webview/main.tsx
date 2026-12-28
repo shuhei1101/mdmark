@@ -1,6 +1,11 @@
 import { createRoot } from "react-dom/client";
 import { App } from "./app/app.tsx";
-import { readBoot, savedStateFrom } from "./features/preview/panel/boot.ts";
+import {
+  readBoot,
+  restartWaiting,
+  savedStateFrom,
+  withStartedAt,
+} from "./features/preview/panel/boot.ts";
 import { getVsCodeApi } from "./shared/adapters/vscode-api.ts";
 import "./shared/styles/panel.css";
 
@@ -15,8 +20,8 @@ export const startPreview = (): void => {
   const savedState = savedStateFrom(api.getState?.());
   createRoot(root).render(
     <App
-      boot={boot}
-      api={api}
+      boot={restartWaiting({ boot, savedState })}
+      api={withStartedAt({ api, startedAt: boot.startedAt })}
       {...(savedState === undefined ? {} : { savedState })}
     />,
   );

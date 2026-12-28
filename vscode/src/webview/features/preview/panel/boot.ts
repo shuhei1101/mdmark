@@ -2,7 +2,10 @@ import {
   DEFAULT_TIMEOUTS_SEC,
   isTimeoutSec,
 } from "../../../../../../src/shared/timeout.logic.ts";
-import type { PreviewState } from "../../../shared/adapters/vscode-api.ts";
+import type {
+  PreviewState,
+  VsCodeApi,
+} from "../../../shared/adapters/vscode-api.ts";
 
 /** 描く先を包む要素の `data-*` に配置された、パネルの始め方 */
 export type PreviewBoot = {
@@ -73,7 +76,7 @@ const readExtensions = (value: string | undefined): string[] => {
   }
 };
 
-/** `getState` で読み込んだ値が `PreviewState`（数の `line` と文字列の `uri` を持つ）なら、その値を返却する */
+/** `getState` で読み込んだ値が `PreviewState`（数の `line` と文字列の `uri` を持つ）なら、その値を返却する。`startedAt` は数の場合のみ持つ */
 export const savedStateFrom = (state: unknown): PreviewState | undefined => {
   if (
     typeof state !== "object" ||
@@ -84,7 +87,37 @@ export const savedStateFrom = (state: unknown): PreviewState | undefined => {
     return undefined;
   }
   const { line, uri } = state;
-  return typeof line === "number" && typeof uri === "string"
-    ? { line, uri }
-    : undefined;
+  if (typeof line !== "number" || typeof uri !== "string") {
+    return undefined;
+  }
+  return "startedAt" in state && typeof state.startedAt === "number"
+    ? { line, uri, startedAt: state.startedAt }
+    : { line, uri };
 };
+
+/** 描き終えた HTML から再作成した Webview では、待ち始めた時刻を今の時刻にする（パネルを隠していた時間を、待った時間に数えない） */
+export const restartWaiting = ({
+  boot,
+  savedState,
+}: {
+  boot: PreviewBoot;
+  savedState: PreviewState | undefined;
+}): PreviewBoot =>
+  savedState?.startedAt === boot.startedAt
+    ? { ...boot, startedAt: Date.now() }
+    : boot;
+
+/** 保存する状態に、HTML が持つ待ち始めた時刻を加える API を返却する */
+export const withStartedAt = ({
+  api,
+  startedAt,
+}: {
+  api: VsCodeApi;
+  /** HTML が持つ、待ち始めた時刻 */
+  startedAt: number;
+}): VsCodeApi => ({
+  ...api,
+  setState: (state) => {
+    api.setState?.({ ...state, startedAt });
+  },
+});
