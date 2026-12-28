@@ -11,9 +11,11 @@ body[data-mark="c"] .mdmark-comment-mark[data-overlap] {
   color: var(--mdmark-color-text);
 }
 
-/* 移った箇所の枠: 行の高さと文字の位置を変えない上下の枠線と、負の余白で打ち消した左右の枠線で囲む。
+/* 移った箇所と、案 B で吹き出しを開いた箇所の枠: 行の高さと文字の位置を変えない上下の枠線と、負の余白で打ち消した左右の枠線で囲む。
    複数のマーカーに分かれる場合は、文字が連続する側の枠線を省き、1 つの枠に見せる */
-.mdmark-comment-mark[data-focused] {
+.mdmark-comment-mark:is([data-focused], [data-expanded]) {
+  /* 後ろに続くマーカーの背景より手前に線を描く */
+  position: relative;
   padding: 2px 0;
   border: 2px solid var(--mdmark-color-comment-line);
   border-radius: 4px;
@@ -40,14 +42,19 @@ body[data-mark="c"] .mdmark-comment-mark[data-overlap] {
 }
 
 /* 移った箇所と、吹き出しを開いた箇所: 下線を枠線の内側に収め、二重の下線を見分けられるようにする */
-.mdmark-comment-mark:is([data-focused], [aria-expanded="true"]) {
+.mdmark-comment-mark:is([data-focused], [data-expanded], [aria-expanded="true"]) {
   text-underline-offset: 0.12em;
 
   &[data-overlap] {
     text-decoration-thickness: 1px;
   }
 }
-.mdmark-comment-mark[aria-expanded="true"]:not([data-focused], :focus-visible) {
+
+/* ポインターを乗せた場合: 二重の下線は、太くすると 2 本を見分けられなくなるため、太さを変えない */
+.mdmark-comment-mark[data-overlap]:not([data-focused], [data-expanded], [aria-expanded="true"]):hover {
+  text-decoration-thickness: 2px;
+}
+.mdmark-comment-mark[aria-expanded="true"]:not([data-focused], [data-expanded], :focus-visible) {
   outline-offset: 2px;
 }
 

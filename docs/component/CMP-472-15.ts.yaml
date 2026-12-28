@@ -72,7 +72,7 @@ states:
       - name: joinEnd
         value: 'true'
     notes:
-      配置: 直後に、文中のコードの中の `変数` のマーカー（`interactive` が `false`・`expanded` と `joinStart` が `true`）を配置する
+      配置: 直後に、`strong` の中の `変数` のマーカー（`interactive` が `false`・`expanded` と `joinStart` が `true`）を配置する
   - name: FocusedInCode
     description: 色分けした 2 行のコードの中の、強調しているマーカー。単語ごとに分かれても行ごとに 1 つの線で囲み、文字の位置と行の高さが、マーカーの無いコードと同じ。文字と背景のコントラストが 4.5 以上
     args:
@@ -165,10 +165,11 @@ notes:
   HTML: '`<mark class="mdmark-comment-mark" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" aria-describedby="mdmark-comment-hint">{text}</mark>`。モックは `docs/mock/components/comment/` と、色の `docs/mock/components/comment-mark-color/`（採用は案 B）と、重なる範囲の `docs/mock/components/comment-overlap/`（マーカーの外観は案 B）。`interactive` が `false` の場合は `<mark class="mdmark-comment-mark">{text}</mark>`。`overlap`・`expanded`・`focused`・`joinStart`・`joinEnd` は `data-overlap`・`data-expanded`・`data-focused`・`data-join-start`・`data-join-end` にする'
   印刷: 背景色を削除し、下線だけを残す
   強調の線: |-
-    強調しているマーカーと、吹き出しを開いているマーカーの線は、行の高さと文字の位置を変えない上下の枠線と、負の余白で打ち消した左右の枠線で描き、隣の文字に重ねない。
-    線を 1 つに見せるため、次のマーカーと文字が連続する側の枠線と角丸を省く（`joinEnd` と、次のマーカーの `joinStart`）。連続とみなすのは、同じブロックで文字の位置が連続し、同じ種類の線（強調か吹き出し）を持つ場合で、色分けした単語のように親の要素が異なる場合も含める。強調と吹き出しの両方に該当するマーカーは、強調の線にする。
+    強調しているマーカーと、吹き出しを開いているマーカーの線は、行の高さと文字の位置を変えない上下の枠線と、負の余白で打ち消した左右の枠線で描き、隣の文字に重ねない。直後に続くマーカーの背景より手前に描く。
+    線を 1 つに見せるため、次のマーカーと文字が連続する側の枠線と角丸を省く（`joinEnd` と、次のマーカーの `joinStart`）。連続とみなすのは、同じブロックで文字の位置が連続し、同じ種類の線（強調か吹き出し）を持つ場合で、色分けした単語のように親の要素が異なる場合も含める。文中のコードは余白で前後の文字と離れるため、コードの境界では連続とみなさずに線を閉じる。強調と吹き出しの両方に該当するマーカーは、強調の線にする。
     コードブロックでは改行を包まないため、行ごとに線を閉じる。
     線を持つマーカーの下線は線の内側に収め、二重の下線は太さを 1px にして見分けられるようにする
+  ホバー: ポインターを乗せると下線を 3px にする。二重の下線（`overlap`）は、2 本を見分けられるよう、太さを変えない（線を持つマーカーの 1px も変えない）
 test_file: tests/integration/lib/comment-mark.story.test.ts
 tags:
   - name: topic:コメント

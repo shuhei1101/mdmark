@@ -1,7 +1,7 @@
 // #1140 のモック: コードの文字・複数のブロック・重なる範囲に付けたコメントのマーカーと、範囲の異なるコメントを並べる吹き出し。場面は URL のクエリで選ぶ
 import { mount } from "../../../../../dist/index.js";
 
-const DEFAULTS = { mark: "b", bubble: "b", data: "normal", theme: "dev-swiss", scheme: "light" };
+const DEFAULTS = { mark: "b", bubble: "b", expand: "b", data: "normal", theme: "dev-swiss", scheme: "light" };
 const params = new URLSearchParams(location.search);
 const scene = Object.fromEntries(Object.entries(DEFAULTS).map(([key, value]) => [key, params.get(key) ?? value]));
 
@@ -168,15 +168,34 @@ for (const { node, start } of nodes) {
   }
 }
 
-// 移った箇所が複数のマーカーに分かれる場合: 同じブロックで文字が連続する側の線を省き、1 つの枠に見せる。
-// 親の要素が異なるマーカー（色分けした単語）も連続とみなす。コードブロックの改行は包まないため、行ごとに枠を閉じる
-const focused = [...ranges].filter(([mark]) => mark.dataset.focused !== undefined).sort(([, one], [, other]) => one.start - other.start);
-for (const [index, [mark, range]] of focused.entries()) {
-  const [next, following] = focused[index + 1] ?? [];
-  if (!next || following.start !== range.end || following.block !== range.block) continue;
-  mark.dataset.joinEnd = "";
-  next.dataset.joinStart = "";
-}
+// 線で囲む箇所が複数のマーカーに分かれる場合: 同じブロックで文字が連続する側の線を省き、1 つの枠に見せる。
+// 親の要素が異なるマーカー（色分けした単語）も連続とみなす。コードブロックの改行は包まないため、行ごとに枠を閉じる。
+// 文中のコードは余白で前後の文字と離れるため、線が途切れないよう、コードの境界で枠を閉じる
+const inlineCodeOf = (mark) => (mark.closest("pre") ? null : mark.closest("code"));
+const join = (marks) => {
+  const sorted = marks.map((mark) => [mark, ranges.get(mark)]).sort(([, one], [, other]) => one.start - other.start);
+  for (const [index, [mark, range]] of sorted.entries()) {
+    const [next, following] = sorted[index + 1] ?? [];
+    if (!next || following.start !== range.end || following.block !== range.block || inlineCodeOf(mark) !== inlineCodeOf(next)) continue;
+    mark.dataset.joinEnd = "";
+    next.dataset.joinStart = "";
+  }
+};
+join([...ranges.keys()].filter((mark) => mark.dataset.focused !== undefined));
+
+/** 吹き出しを開いたマーカーを囲む線。案 B は、持つコメントの組み合わせが同じ全てのマーカーを囲む（移った箇所の線を優先する） */
+const setExpanded = (mark, expanded) => {
+  mark.setAttribute("aria-expanded", String(expanded));
+  if (scene.expand !== "b") return;
+  const own = marked.get(mark);
+  const same = [...marked].filter(([other, list]) => other.dataset.focused === undefined && list.length === own.length && list.every((comment) => own.includes(comment))).map(([other]) => other);
+  for (const other of same) {
+    if (expanded) other.dataset.expanded = "";
+    else for (const key of ["expanded", "joinStart", "joinEnd"]) delete other.dataset[key];
+  }
+  if (expanded) join(same);
+};
+for (const mark of marked.keys()) if (mark.getAttribute("aria-expanded") === "true") setExpanded(mark, true);
 
 // ─── 吹き出し ───
 const icon = (paths) => `<svg class="mdmark-icon" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
@@ -234,7 +253,7 @@ let opened;
 const close = (returnFocus) => {
   if (!opened) return;
   opened.bubble.remove();
-  opened.mark.setAttribute("aria-expanded", "false");
+  setExpanded(opened.mark, false);
   if (returnFocus) opened.mark.focus();
   opened = undefined;
 };
@@ -249,7 +268,7 @@ const open = (mark) => {
   const below = rect.bottom + 6;
   bubble.style.left = `${Math.min(Math.max(rect.left, 8), innerWidth - bubble.offsetWidth - 8)}px`;
   bubble.style.top = `${below + bubble.offsetHeight > innerHeight - 8 ? Math.max(8, rect.top - bubble.offsetHeight - 6) : below}px`;
-  mark.setAttribute("aria-expanded", "true");
+  setExpanded(mark, true);
   opened = { bubble, mark };
   bubble.querySelector(".mdmark-comment-close").addEventListener("click", () => close(true));
   bubble.focus();
