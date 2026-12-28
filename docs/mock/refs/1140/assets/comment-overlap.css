@@ -14,10 +14,10 @@ body[data-mark="c"] .mdmark-comment-mark[data-overlap] {
 /* 移った箇所の枠: 行の高さと文字の位置を変えない上下の枠線と、負の余白で打ち消した左右の枠線で囲む。
    複数のマーカーに分かれる場合は、文字が連続する側の枠線を省き、1 つの枠に見せる */
 .mdmark-comment-mark[data-focused] {
-  padding: 2px;
+  padding: 2px 0;
   border: 2px solid var(--mdmark-color-comment-line);
   border-radius: 4px;
-  margin-inline: -4px;
+  margin-inline: -2px;
   background-clip: padding-box;
 
   &:not(:focus-visible) {
@@ -26,7 +26,6 @@ body[data-mark="c"] .mdmark-comment-mark[data-overlap] {
 
   &[data-join-start] {
     margin-inline-start: 0;
-    padding-inline-start: 0;
     border-inline-start: 0;
     border-start-start-radius: 0;
     border-end-start-radius: 0;
@@ -34,7 +33,6 @@ body[data-mark="c"] .mdmark-comment-mark[data-overlap] {
 
   &[data-join-end] {
     margin-inline-end: 0;
-    padding-inline-end: 0;
     border-inline-end: 0;
     border-start-end-radius: 0;
     border-end-end-radius: 0;
