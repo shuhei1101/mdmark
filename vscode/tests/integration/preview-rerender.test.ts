@@ -898,8 +898,9 @@ suite("プレビューを再描画する", () => {
     assert.deepStrictEqual(render.config.features, { callout: false });
     assert.strictEqual(recordedPanels().length, 1);
     assert.strictEqual(record.panel.title, "プレビュー b.md");
-    // フォルダの設定と HTML の入れ替えの間に待ちを挟まない（挟むと、読み込み直された前の HTML に b.md を描く）
-    assert.deepStrictEqual(updates, ["options", "html", "wait"]);
+    // 始めに、registry の応答を待つ間の HTML に入れ替える
+    // 続くフォルダの設定と HTML の入れ替えの間には待ちを挟まない（挟むと、読み込み直された前の HTML に b.md を描く）
+    assert.deepStrictEqual(updates, ["html", "options", "html", "wait"]);
     assert.ok(
       record.received
         .slice(receivedBefore)

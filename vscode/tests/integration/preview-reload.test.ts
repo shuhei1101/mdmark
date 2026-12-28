@@ -138,7 +138,11 @@ suite("プレビューをリロードする", () => {
       await vscode.commands.executeCommand("mdmark.refreshPreview");
     });
     await waitForRendered({ record, count: before + 1 });
-    assert.deepStrictEqual(await inspect({ selector: '[role="status"]' }), []);
+    assert.ok(
+      !(await inspect({ selector: '[role="status"]' })).some(({ text }) =>
+        text.includes("読み込んでいます"),
+      ),
+    );
     assert.ok(
       (await inspect({ selector: "h1" })).some((item) =>
         item.text.includes("見出し"),

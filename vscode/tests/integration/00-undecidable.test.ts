@@ -18,6 +18,7 @@ import {
   recordedPanels,
   resetEnvironment,
   setSetting,
+  sleep,
   stub,
   waitFor,
   waitForRendered,
@@ -27,8 +28,14 @@ import {
 
 // 前回のバージョン（globalState）が空の状態で実行する。このファイルより前に、dist-tags から決めたバージョンを記載するテストを実行しない
 
-/** 読み込み中の要素 */
-const LOADING = '[role="status"]';
+/** 読み込み中の要素があるか。Webview の準備の前に送信した要求には応答が来ないため、短い時間で打ち切る */
+const isLoadingShown = async (): Promise<boolean> => {
+  const elements = await Promise.race([
+    inspect({ selector: '[role="status"]' }).catch(() => []),
+    sleep(300).then(() => []),
+  ]);
+  return elements.some(({ text }) => text.includes("読み込んでいます"));
+};
 
 suite("バージョンを決められない（前回のバージョンが空）", () => {
   suiteSetup(() => {
@@ -114,8 +121,7 @@ suite("バージョンを決められない（前回のバージョンが空）"
     const record = lastPanel();
     // 検証: 応答を待つ間に、読み込み中の要素がある
     await waitFor({
-      condition: async () =>
-        (await inspect({ selector: LOADING }).catch(() => [])).length === 1,
+      condition: isLoadingShown,
       options: { message: "読み込み中の要素が出ない" },
     });
     assert.deepStrictEqual(await distRequests(), []);
@@ -127,6 +133,10 @@ suite("バージョンを決められない（前回のバージョンが空）"
       ),
     );
     assert.ok(!record.received.some(({ type }) => type === "loadFailed"));
-    assert.deepStrictEqual(await inspect({ selector: LOADING }), []);
+    assert.ok(
+      !(await inspect({ selector: '[role="status"]' })).some(({ text }) =>
+        text.includes("読み込んでいます"),
+      ),
+    );
   });
 });
