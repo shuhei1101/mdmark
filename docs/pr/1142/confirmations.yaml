@@ -1,0 +1,13 @@
+confirmations:
+  - topic: VS Code 拡張機能で、サーバーの応答を待つ間に読み込み中の表示を追加してよいか
+    decision: プレビューと書き出しの両方に追加する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 29941723fd29b49c9e58ecf9c40f39f2c8ee8622
+    thread: https://github.com/shuhei1101/mdmark/pull/1142#discussion_r5072860785
+  - topic: 書き出しと印刷の待つ間に出す、進捗の通知の文言
+    decision: '`mdmark を読み込んでいます`（推奨案 A）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/1142#discussion_r5072861326
