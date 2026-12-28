@@ -685,6 +685,7 @@ scenarios:
     expected:
       - 読み込んだ配布物のバージョンが `0.7.0` で、文書が描かれる
       - パネルに描けない理由は出ない
+      - registry の応答を待つ間、パネルに読み込み中の表示が出て、描き終えると消える
     test: test_normal_when_registry_slow_without_last_version
   - name: 異常シナリオ（配布物の応答が上限まで返らない）
     setup:
