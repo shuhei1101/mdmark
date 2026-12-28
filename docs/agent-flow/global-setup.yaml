@@ -28,7 +28,9 @@ steps:
     when: 端末の設定があり、`settings.version` が `settings.target_version` より前のバージョンのとき
     body: '`--plan` で適用する手順を示し、利用者が認めたら `--plan` を削除して実行する。
 
-      どちらの実行も、Bash の `timeout` に 600000（10 分。環境変数 `BASH_MAX_TIMEOUT_MS` があればその値）を指定する。'
+      どちらの実行も、Bash の `timeout` に 600000（10 分。環境変数 `BASH_MAX_TIMEOUT_MS` があればその値）を指定する。
+
+      コマンドがバックグラウンドへ移った場合は、完了の通知を待って結果を示す（再実行しない）。'
     calls:
       - type: command
         command: npx -y github:shuhei1101/mdmark#{target_version} upgrade --settings --plan

@@ -503,6 +503,8 @@ settings:
         type: requires
         when: 設定 `mdmark.timeouts.responseSec` を変える際に、非機能要件の要件「モジュールと配布物の応答を待つ上限」が定める値と一致するかを確認する。
     visibility: user
+    notes:
+      設定画面の説明: サーバーの応答を待つ上限の秒数。最新のバージョンの確認と、プレビューと書き出しで使用する mdmark の読み込みに適用する
   - key: mdmark.timeouts.versionCheckSec
     title: 最新のバージョンの確認を待つ上限
     file: settings.json
@@ -518,6 +520,8 @@ settings:
         type: requires
         when: 設定 `mdmark.timeouts.versionCheckSec` を変える際に、非機能要件の要件「registry の dist-tags を取る待ちの上限」が定める値と一致するかを確認する。
     visibility: user
+    notes:
+      設定画面の説明: 前回読み込んだバージョンがある場合に、最新のバージョンの確認を待つ上限の秒数。超えた場合は前回のバージョンを使用する
   - key: mdmark.timeouts.printSec
     title: 印刷の前の描画の完了を待つ上限
     file: settings.json
@@ -537,6 +541,8 @@ settings:
         type: requires
         when: 設定 `mdmark.timeouts.printSec` を変える際に、非機能要件の要件「印刷のダイアログを出すまでの待ちの上限」が定める値と一致するかを確認する。
     visibility: user
+    notes:
+      設定画面の説明: PDF に印刷する際に、描き終えるまで待つ上限の秒数。超えた場合は、そのまま印刷のダイアログを出す。空の場合は設定ファイルの timeouts.moduleSec の 1.5 倍（既定は 90 秒）
   - key: timeouts
     title: 待ちの上限（拡張機能が指定する）
     file: mdmark.config.yaml

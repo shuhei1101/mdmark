@@ -133,7 +133,7 @@ elements:
     id: notify-dist-unavailable
     kind: toast
     position: VS Code の通知
-    description: 書き出すときに、決めたバージョンの `dist/index.js` を取得できないとき（リリースバージョンは、拡張機能の保存先にも無いときのみ）に `showErrorMessage` で出す（`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf`）
+    description: 書き出すときに、決めたバージョンの `dist/index.js` を取得できないとき（リリースバージョンは、拡張機能の保存先にも無いときのみ）に `showErrorMessage` で出す（`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf`）。応答が待ちの上限を超えた場合の理由は `{秒数} 秒以内に応答がありませんでした。待つ時間は設定 mdmark.timeouts.responseSec で変更できます` にする
     label: '`HTML を書き出せませんでした。mdmark {バージョン} の配布物を取得できません（{理由}）。ネットワークにつながっているかを確認してから、もう一度実行してください。`'
     visible_when: 決めたバージョンがリリースバージョンの場合は、その `dist/index.js` を jsDelivr から取得できず、保存先にも無いとき。`develop` などのプレリリースの場合は、保存先の有無によらず取得できないとき
     action_ref: IF-472-15#constraints[バージョンと描く処理]
@@ -145,6 +145,19 @@ elements:
     label: '`HTML を書き出せませんでした。mdmark {バージョン} はこの書き出しに対応していません。設定 mdmark.version を latest か、より新しいバージョンに修正してください。`'
     visible_when: 決めたバージョンが描いた HTML から起動できないとき
     action_ref: IF-472-15#exceptions[なし（描いた HTML から起動できないバージョン）]
+  - name: 書き出しの進捗の通知
+    id: notify-export-progress
+    kind: progress
+    position: VS Code の通知
+    description: 書き出しの応答を待つ間に `window.withProgress`（`ProgressLocation.Notification`）で出す（`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf`）。取り消しのボタンは持たない
+    label: mdmark を読み込んでいます
+    visible_when: registry の照会（バージョンを固定した場合は配布物の読み込み）を始めてから、配布物を読み込み終えるか書き出しが失敗するまで。失敗した場合は、閉じてから理由の通知を出す
+    refs:
+      - to: IF-472-15
+        item: constraints[待つ間の表示]
+        type: references
+        when: インターフェース定義『HTMLに書き出す』の制約「待つ間の表示」を変える際に、この要素の表示条件と文言を突き合わせる。
+    reason: 表示することと文言は確認ログの決定
 screen: vscode/package.json
 lead: VS Code 拡張機能が VS Code の画面に追加する操作の場所（エディタのタイトルのボタン・コマンドパレットのコマンド）と、VS Code のダイアログ・通知に出す文言。外観は VS Code のままで、モックは作らない。
 refs:
@@ -159,4 +172,5 @@ tags:
     main: true
   - name: topic:コマンド
   - name: topic:通知
+  - name: topic:タイムアウト
 test_file: vscode/tests/integration/commands.test.ts

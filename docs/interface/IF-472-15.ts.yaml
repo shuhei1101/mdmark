@@ -603,7 +603,7 @@ constraints:
     constraint: registry の待ちの上限はプレビューを開く.ts の制約「registry の待ち」と同じ。配布物の `dist/index.js` の取得の待ちの上限は設定 `mdmark.timeouts.responseSec`（既定 60 秒）で、本文を読み終えるまでにかけ、超えたら要求を打ち切って例外「配布物を取得できない」にする。まとめて埋めるモジュールが URL を import する場合の取得の待ちの上限は、重ねた設定の `timeouts.moduleSec`（既定 60 秒）で、超えたモジュールは、まとめられないモジュールと同じく埋めずに、上限の秒数と設定のキーを含む警告を出力チャネルに記録する。再試行しない
     decided_by: NFR-472-1#requirements[モジュールと配布物の応答を待つ上限]
   - item: 待つ間の表示
-    constraint: registry の照会から配布物を読み込み終えるまで、`window.withProgress`（`ProgressLocation.Notification`、取り消しのボタンは持たない）で進捗の通知を出し、成功・失敗のどちらでも閉じる。`mdmark.openInBrowser`・`mdmark.printToPdf` でも同じ通知を出す。文言は画面設計『VSCodeのコマンドと通知』
+    constraint: registry の照会（バージョンを固定した場合は配布物の読み込み）から配布物を読み込み終えるまで、`window.withProgress`（`ProgressLocation.Notification`、取り消しのボタンは持たない）で進捗の通知を出し、成功・失敗のどちらでも閉じる。`mdmark.openInBrowser`・`mdmark.printToPdf` でも同じ通知を出す。文言は画面設計『VSCodeのコマンドと通知』
     notes: 表示することと文言は確認ログの決定
 tags:
   - name: topic:書き出し

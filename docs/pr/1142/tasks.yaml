@@ -75,9 +75,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-28T10:10:20.244012+00:00'
   - process: 画面設計
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-28T10:28:13.364294+00:00'
+    updated_at: '2026-12-28T13:08:24.779422+00:00'
     note: 画面設計『VSCodeのプレビュー』の読み込み中の表示の表示条件と、『VSCodeのコマンドと通知』の書き出しの進捗の通知（判定フローチャート『画面設計要否』の Q2 YES）
   - process: モジュール構成設計
     status: todo
