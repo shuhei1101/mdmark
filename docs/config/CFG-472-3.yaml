@@ -1605,7 +1605,7 @@ settings:
         type: requires
         when: 設定 `serve.timeouts.startSec` を変える際に、非機能要件の要件「常駐サーバーの待ち受けを待つ上限」が定める値と一致するかを確認する。
     notes:
-      補足: '`serve.timeouts` のどのキーも、延長して合計が 10 分を超える場合は、Claude Code の環境変数 `BASH_MAX_TIMEOUT_MS` も延長する。'
+      補足: '起動のコマンドが待つ最大は `startSec` + `portReleaseSec` + `commandSec` × 7 + `responseSec` で、既定は 380 秒（`commandSec` は 1 回の実行の上限で、起動に成功するまでに最大 7 回実行する）。延長してこの値が 600 秒を超える場合は、Claude Code の環境変数 `BASH_MAX_TIMEOUT_MS` も延長する。'
       記載例: |-
         ```yaml
         serve:

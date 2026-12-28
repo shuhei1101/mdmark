@@ -41,7 +41,8 @@ serve:
 ```
 
 起動のコマンドを待つ Claude Code の上限は 10 分です。
-`serve.timeouts` の合計が 10 分を超える場合（ほかの値が既定なら、`startSec` が 460 秒を超える場合）は、`~/.claude/settings.json` の `env` の `BASH_MAX_TIMEOUT_MS` も延長してください。
+起動のコマンドが待つ最大は、`serve.timeouts` の `startSec` + `portReleaseSec` + `commandSec` × 7 + `responseSec` で、既定は 380 秒です。
+この値が 600 秒を超える場合（ほかの値が既定なら、`startSec` が 460 秒を超える場合）は、`~/.claude/settings.json` の `env` の `BASH_MAX_TIMEOUT_MS` も延長してください。
 ほかの処理を待つ上限は、[常駐サーバーの待ちの上限](../設定.mark.md#常駐サーバーの待ちの上限) にあります。
 
 #### 端末で `serve` を起動する
