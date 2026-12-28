@@ -146,6 +146,7 @@ flows:
         participant R as npm の registry
         participant PV as Webview
         U->>EX: mdmark.openPreviewToSide
+        EX->>PV: パネルを開く
         EX-->>R: dist-tags を取る
         R--xEX: 待ちの上限まで応答なし
         EX->>PV: 前回の v0.6.0 で HTML を入れる
@@ -368,6 +369,7 @@ flows:
         participant R as npm の registry
         participant PV as Webview
         U->>EX: mdmark.openPreviewToSide
+        EX->>PV: パネルを開く
         EX-->>R: dist-tags を取る
         R--xEX: 待ちの上限まで応答なし
         EX->>PV: 配布物を読み込まない HTML で理由を出す
@@ -796,6 +798,7 @@ flows:
         participant PV as Webview
         participant CDN as jsDelivr
         U->>EX: mdmark.openPreviewToSide
+        EX->>PV: パネルを開く
         EX-->>R: dist-tags を取る
         R-->>EX: develop 0.11.0-develop.gabc1234
         EX->>PV: 0.11.0-develop.gabc1234 で HTML を入れる
@@ -932,6 +935,7 @@ flows:
         participant R as npm の registry
         participant PV as Webview
         U->>EX: mdmark.openPreviewToSide
+        EX->>PV: パネルを開く
         EX-->>R: dist-tags を取る
         R--xEX: 待ちの上限まで応答なし
         EX->>PV: 配布物を読み込まない HTML で理由を出す

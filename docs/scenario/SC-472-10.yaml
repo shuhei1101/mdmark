@@ -21,10 +21,11 @@ scenarios:
         participant CDN as jsDelivr
         W->>ED: Shift+Alt+D を押す
         ED->>EX: mdmark.openPreviewToSide
+        EX->>PV: 横の列にパネルを開く
         EX->>R: dist-tags を取る
         R-->>EX: latest 0.7.0・develop 0.8.0-develop.gabc1234
         EX->>EX: dist-tags.latest の 0.7.0 を v0.7.0 として選び、前回のバージョンとして残す
-        EX->>PV: 横の列にパネルを開く
+        EX->>PV: v0.7.0 の配布物を読み込ませる
         PV->>CDN: v0.7.0 の配布物を読み込む
         CDN-->>PV: dist/index.js・dist/index.css
         PV-->>EX: ready
@@ -109,10 +110,11 @@ scenarios:
         participant R as npm の registry
         participant PV as プレビュー（Webview）
         W->>EX: プレビューを横に開く
+        EX->>PV: パネルを開く
         EX->>R: dist-tags を取る
         R--xEX: 待ちの上限まで応答なし
         EX->>EX: 前回のバージョン v0.6.0 を使用する
-        EX->>PV: v0.6.0 でパネルを開く
+        EX->>PV: v0.6.0 の配布物を読み込ませる
         PV-->>W: 描いた文書を表示
       ```
 
@@ -193,9 +195,10 @@ scenarios:
         participant R as npm の registry
         participant PV as プレビュー（Webview）
         W->>EX: プレビューを横に開く
+        EX->>PV: パネルを開く
         EX->>R: dist-tags を取る
         R--xEX: 待ちの上限まで応答なし
-        EX->>PV: バージョンを決められないことを通知してパネルを開く
+        EX->>PV: バージョンを決められないことを通知する
         PV-->>W: 描けない理由と「リロード」のボタンを表示
       ```
 
@@ -498,9 +501,10 @@ scenarios:
         participant PV as プレビュー（Webview）
         participant CDN as jsDelivr
         W->>EX: プレビューを横に開く
+        EX->>PV: パネルを開く
         EX->>R: dist-tags を取る
         R-->>EX: develop 0.8.0-develop.gabc1234
-        EX->>PV: 0.8.0-develop.gabc1234 でパネルを開く
+        EX->>PV: 0.8.0-develop.gabc1234 の配布物を読み込ませる
         PV->>CDN: 0.8.0-develop.gabc1234 の配布物を読み込む
         CDN-->>PV: dist/index.js・dist/index.css
         PV-->>W: 描いた文書を表示
@@ -646,9 +650,10 @@ scenarios:
         participant R as npm の registry
         participant PV as プレビュー（Webview）
         W->>EX: プレビューを横に開く
+        EX->>PV: パネルを開く
         EX->>R: dist-tags を取る
         R--xEX: 待ちの上限まで応答なし
-        EX->>PV: バージョンを決められないことを通知してパネルを開く
+        EX->>PV: バージョンを決められないことを通知する
         PV-->>W: 描けない理由と「リロード」のボタンを表示
       ```
 
