@@ -653,6 +653,34 @@ scenarios:
       - 拡張のマーカーの場所に拡張が描いた要素があり、通知ブロックが出ない
       - 外への要求が 0 件
     test: test_normal_when_markdown_not_embedded
+  - name: 正常シナリオ（モジュールの取得先が応答しない）
+    setup:
+      - name: URL のモジュールを使用する文書
+        description: 設定の `libraries` に、手元の代役の URL を記載した外部ライブラリのマーカーを持つ文書。設定で、応答を待つ上限を短くする
+      - name: Mock
+        description: 外部ライブラリの代役は、接続を受け付けて応答を返却しない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        participant X as 外部ライブラリの配信元
+        participant F as 出力の HTML
+        W->>C: mdmark export 文書のパス
+        C->>X: モジュールを要求
+        X--xC: 上限まで応答なし
+        C->>F: 読み込めたもののみを埋めた HTML を書き込む
+        C-->>W: 時間切れになったモジュールの警告・終了コード 0
+      ```
+
+      <!-- /map -->
+    expected:
+      - 設定した上限を過ぎると、終了コード 0 で終わり、HTML が記載されている
+      - 出力の警告に、読み込めなかったモジュールのマーカーの名前と、上限の時間と、上限を変更する設定のキーが出る
+      - file:// で開くと、そのマーカーの場所に通知ブロックが出て、本文のほかの部分は描かれる
+    test: test_normal_when_module_stalled
 lead: 文書の作成者が `mdmark export` で Markdown を 1 つ、配布物・利用側の CSS・外部ライブラリのモジュール・画像を埋めた 1 枚の HTML に書き出し、読者は file:// で開いて外を読み込まずに読み込む。
 primary_actor: 文書の作成者
 stakeholders:
@@ -665,7 +693,7 @@ preconditions:
   - 文書の作成者の手元に Node 24 以降がある
   - 文書の作成者の手元から、設定の `libraries` に記載した URL の先へ届く
 success_guarantee: 指定した出力に 1 枚の HTML ができ、file:// で開くと外への要求 0 件で、`mount` と同じ本文・記法の操作・用語のツールチップ・外部ライブラリの図・画像が描かれる。埋めた拡張・部品・色分け・外部ライブラリは 1 つのスクリプトで動き、`blob:` URL と動的 `import()` を許可しない環境でも同じに描かれる。他の文書へのリンクは記載したままの `href` で残る（文書間のリンクは全て 1 枚に含まれないため、警告には出さない）。隠さない書き出しを指定しなければ、HTML から mdmark を使用していることが読み取れない（mdmark の名前は別名へ置き換わり、HTML のコメント・バージョン・mdmark 自身のライセンスの表記は残らない。利用者が記載した値と第三者のライブラリのライセンスの表記は残る）。
-minimal_guarantee: 読み込めない画像とモジュールは書き出しを止めず警告に出す。出力先へ書き込めないときは、原因と修正方法の 1 文を出して 0 以外で終わる。文書に記載したスクリプトは書き出した HTML でも実行しない。
+minimal_guarantee: 読み込めない画像と、読み込めないモジュール（応答が上限まで返らないものを含む）は書き出しを止めず警告に出す。出力先へ書き込めないときは、原因と修正方法の 1 文を出して 0 以外で終わる。文書に記載したスクリプトは書き出した HTML でも実行しない。
 test_file: tests/e2e/単一ユースケース/文書をHTMLに書き出す.spec.ts
 tags:
   - name: topic:書き出し
@@ -674,3 +702,4 @@ tags:
   - name: topic:cli
   - name: topic:フロントマター
   - name: topic:画像
+  - name: topic:タイムアウト

@@ -657,6 +657,63 @@ scenarios:
       - パネルに、バージョンを決められないことを示す理由と「リロード」のボタンが出る
       - 前回のバージョン `v0.6.0`（latest で決めたバージョン）で代用せず、配布物の要求が 0 件
     test: test_error_when_develop_undecidable
+  - name: 正常シナリオ（前回のバージョンが無く、registry の応答が遅い）
+    setup:
+      - name: 見本のワークスペース
+        description: 正常シナリオと同じ
+      - name: 前回のバージョン
+        description: 拡張機能の状態に前回のバージョンが無い（初めて開く）
+      - name: Mock
+        description: registry の代役は、前回のバージョンがある場合の上限を過ぎてから、無い場合の上限より前に dist-tags を返却する。配布物は正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant R as npm の registry
+        participant PV as プレビュー（Webview）
+        W->>EX: プレビューを横に開く
+        EX->>R: dist-tags を取る
+        R-->>EX: 遅れて latest 0.7.0
+        EX->>PV: v0.7.0 でパネルを開く
+        PV-->>W: 描いた文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 読み込んだ配布物のバージョンが `0.7.0` で、文書が描かれる
+      - パネルに描けない理由は出ない
+    test: test_normal_when_registry_slow_without_last_version
+  - name: 異常シナリオ（配布物の応答が上限まで返らない）
+    setup:
+      - name: 見本のワークスペース
+        description: 正常シナリオと同じ。VS Code の設定で、応答を待つ上限を短くする
+      - name: Mock
+        description: 配布物を配る手元のサーバーは、接続を受け付けて応答を返却しない。registry は正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        participant CDN as jsDelivr
+        W->>EX: プレビューを横に開く
+        EX->>PV: v0.7.0 でパネルを開く
+        PV->>CDN: v0.7.0 の配布物を読み込む
+        CDN--xPV: 上限まで応答なし
+        PV-->>EX: 時間切れになったことを通知する
+        PV-->>W: 描けない理由と「リロード」のボタンを表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 設定した上限を過ぎると、読み込み中の表示が消え、配布物を読み込めないことを示す理由と「リロード」のボタンが出る
+      - 出力チャネルに、上限の時間と、上限を変更する設定のキーが記録される
+    test: test_error_when_distribution_stalled
 lead: 文書の作成者が、VS Code で開いている Markdown の横に、mdmark で描いたプレビューを開く。拡張機能は読み込む mdmark のバージョンを決め、jsDelivr の版付きの URL から配布物を読み込んで描く。
 primary_actor: 文書の作成者
 stakeholders:
@@ -669,10 +726,11 @@ preconditions:
   - VS Code に mdmark の拡張機能を入れている
   - Markdown のファイルをエディタで開いている
 success_guarantee: Markdown の横の列（`mdmark.openPreview` のときは同じ列）にプレビューのパネルが開き（既にパネルがあるときは新規作成せずにそのパネルを表に出し）、決めたバージョンの mdmark で文書が描かれる。設定に `aliases` があるときは、作ったエイリアスに下線とツールチップが付く。プレビューで変えたセクションの開閉や図の状態は、別の Markdown へ切り替えて戻ると戻る。
-minimal_guarantee: 配布物を読み込めないときは、パネルに描けない理由と「リロード」のボタンを出す。Markdown と設定ファイルは書き換えない。
+minimal_guarantee: 配布物を読み込めないとき・応答が上限まで返らないときは、パネルに描けない理由と「リロード」のボタンを出す。Markdown と設定ファイルは書き換えない。
 test_file: tests/e2e/単一ユースケース/VSCodeでプレビューを開く.spec.ts
 tags:
   - name: topic:プレビュー
     main: true
   - name: tool:vscode
   - name: action:表示
+  - name: topic:タイムアウト
