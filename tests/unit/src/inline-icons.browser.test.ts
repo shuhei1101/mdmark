@@ -2,11 +2,21 @@ import { afterEach, expect, test, vi } from "vitest";
 import { dependencies } from "../../../package.json";
 import type { FetchHead, ImportIconModule } from "../../../src/inline-icons.ts";
 import type { MdmarkIconNode } from "../../../src/shared/icon-node.logic.ts";
+import type * as TimeoutModule from "../../../src/shared/timeout.logic.ts";
 import { createRootFromHtml, removeRoots } from "../helpers/dom.ts";
+import { loadSource } from "../helpers/lazy.ts";
 import { LONG_LIMIT, SHORT_LIMIT } from "../helpers/limits.ts";
 
 /** まとめていないアイコンの読み込みを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadInlineIcons = () => import("../../../src/inline-icons.ts");
+
+/** 待ちの上限の処理を読み込む */
+const loadTimeout = () =>
+  loadSource(
+    import.meta.glob<typeof TimeoutModule>(
+      "../../../src/shared/timeout.logic.ts",
+    ),
+  );
 
 /** 中が空の行内のアイコンを段落に入れた HTML */
 const emptyIcons = (names: string[]): string => {
@@ -250,7 +260,7 @@ test("test_find_icon_node_when_offline", async () => {
 test("test_find_icon_node_when_stalled", async () => {
   // 準備
   const { findIconNode } = await loadInlineIcons();
-  const { TimeoutError } = await import("../../../src/shared/timeout.logic.ts");
+  const { TimeoutError } = await loadTimeout();
   const fetchHead = vi.fn<FetchHead>(() => Promise.resolve(new Response(null)));
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   // 実行

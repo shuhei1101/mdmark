@@ -1,12 +1,22 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type { Transpiler } from "../../../src/html-scripts.ts";
+import type * as TimeoutModule from "../../../src/shared/timeout.logic.ts";
 import { checked, errorOf } from "../../checked.ts";
 import { createRootFromHtml, removeRoots } from "../helpers/dom.ts";
+import { loadSource } from "../helpers/lazy.ts";
 import { LONG_LIMIT, SHORT_LIMIT } from "../helpers/limits.ts";
 import { renderDoc } from "../helpers/render.ts";
 
 /** 範囲のスクリプトの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadHtmlScripts = () => import("../../../src/html-scripts.ts");
+
+/** 待ちの上限の処理を読み込む */
+const loadTimeout = () =>
+  loadSource(
+    import.meta.glob<typeof TimeoutModule>(
+      "../../../src/shared/timeout.logic.ts",
+    ),
+  );
 
 /** 手元の @babel/standalone を読み込む `importModule` */
 const importBabel = () => import("@babel/standalone");
@@ -298,7 +308,7 @@ test("test_load_transpiler_when_no_transform", async () => {
 test("test_load_transpiler_when_stalled", async () => {
   // 準備
   const { loadTranspiler } = await loadHtmlScripts();
-  const { TimeoutError } = await import("../../../src/shared/timeout.logic.ts");
+  const { TimeoutError } = await loadTimeout();
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   // 実行
   const loading = loadTranspiler({

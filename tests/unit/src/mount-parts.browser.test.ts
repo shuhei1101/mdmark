@@ -1,6 +1,8 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as ModuleLimitModule from "../../../src/module-limit.ts";
 import type * as MountPartsModule from "../../../src/mount-parts.ts";
 import type * as PartModulesModule from "../../../src/part-modules.ts";
+import type * as TimeoutModule from "../../../src/shared/timeout.logic.ts";
 import { unchecked } from "../../unchecked.ts";
 import { valueAt } from "../../value-at.ts";
 import { loadSource } from "../helpers/lazy.ts";
@@ -16,6 +18,20 @@ const loadMountParts = () =>
 const loadPartModules = () =>
   loadSource(
     import.meta.glob<typeof PartModulesModule>("../../../src/part-modules.ts"),
+  );
+
+/** 待ちの上限の処理を読み込む */
+const loadTimeout = () =>
+  loadSource(
+    import.meta.glob<typeof TimeoutModule>(
+      "../../../src/shared/timeout.logic.ts",
+    ),
+  );
+
+/** 読み込みの上限の処理を読み込む */
+const loadModuleLimit = () =>
+  loadSource(
+    import.meta.glob<typeof ModuleLimitModule>("../../../src/module-limit.ts"),
   );
 
 /** 代役の部品のモジュールが呼ばれたことを記録する場所 */
@@ -325,8 +341,8 @@ test("test_mount_comments_when_stalled", async () => {
   const { mountComments } = await loadMountParts();
   await resetParts();
   const { setPartModuleLoader } = await loadPartModules();
-  const { setDefaultTimeouts } = await import("../../../src/module-limit.ts");
-  const { TimeoutError } = await import("../../../src/shared/timeout.logic.ts");
+  const { setDefaultTimeouts } = await loadModuleLimit();
+  const { TimeoutError } = await loadTimeout();
   setPartModuleLoader({
     name: "comments",
     loader: () => new Promise(() => {}),

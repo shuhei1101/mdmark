@@ -2577,7 +2577,7 @@ files:
       - to: MOD-472-253
         type: implements
   - path: unit/wait-setup.test.ts
-    description: 「条件の成立を待つ関数の既定の上限の置き換え」を確認する単体テストで、tests/wait-setup.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「条件の成立を待つ関数の既定の上限の置き換え」を確認する単体テストで、wait-setup.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
     related:
       - to: tests/wait-setup.ts
