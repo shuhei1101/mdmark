@@ -151,13 +151,13 @@ elements:
     position: VS Code の通知
     description: 書き出しの応答を待つ間に `window.withProgress`（`ProgressLocation.Notification`）で出す（`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf`）。取り消しのボタンは持たない
     label: mdmark を読み込んでいます
-    visible_when: registry の照会（バージョンを固定した場合は配布物の読み込み）を始めてから、配布物を読み込み終えるか書き出しが失敗するまで。失敗した場合は、閉じてから理由の通知を出す
+    visible_when: registry の照会（バージョンを固定した場合は配布物の読み込み）を始めてから 1 秒経っても、配布物を読み込み終えておらず失敗もしていない場合。読み込み終えるか失敗した時点で閉じ、失敗した場合は閉じてから理由の通知を出す
     refs:
       - to: IF-472-15
         item: constraints[待つ間の表示]
         type: references
         when: インターフェース定義『HTMLに書き出す』の制約「待つ間の表示」を変える際に、この要素の表示条件と文言を突き合わせる。
-    reason: 表示することと文言は確認ログの決定
+    reason: 表示することと文言は確認ログの決定。1 秒未満で完了する場合に通知が一瞬のみ出ることを防ぐ
 screen: vscode/package.json
 lead: VS Code 拡張機能が VS Code の画面に追加する操作の場所（エディタのタイトルのボタン・コマンドパレットのコマンド）と、VS Code のダイアログ・通知に出す文言。外観は VS Code のままで、モックは作らない。
 refs:

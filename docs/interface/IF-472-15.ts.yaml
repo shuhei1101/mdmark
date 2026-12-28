@@ -11,7 +11,7 @@ flows:
       - name: 見本のワークスペース
         description: 見出し・表・注意書き・map の構成図と `./images/figure.png` を持つ `docs/guide.md` を開いた状態。`mdmark.export.outputDir` は既定の空。`</script>` を含むコードブロックと、原本だけの目印の HTML コメント `<!-- 原本だけの目印 6 -->` を持つ
       - name: Mock
-        description: プレビューを開く.ts の正常系と同じ配信元と registry の代役。`showInformationMessage` は「ブラウザで開く」を返却する代役、`env.openExternal` は URL を記録する代役。書き出した HTML は Playwright の Chromium で file:// で開く
+        description: プレビューを開く.ts の正常系と同じ配信元と registry の代役。`showInformationMessage` は「ブラウザで開く」を返却する代役、`env.openExternal` は URL を記録する代役、`window.withProgress` は呼び出しを記録する代役。書き出した HTML は Playwright の Chromium で file:// で開く
     flow: |-
       <!-- map -->
 
@@ -35,6 +35,7 @@ flows:
       - '`env.openExternal` の代役に `docs/guide.html` の `file:` の URL が渡る'
       - HTML を開くと、見出し・表・注意書き・map の構成図が描かれ、画像の `naturalWidth` が 0 より大きく、コードブロックの `</script>` が文字のまま出る
       - 書き出した HTML のソースに、目印の文字列（`原本だけの目印 6`）とマーカーの文字（`<!-- map`）が 0 件で、埋めた JSON が `markdown` を持たず `rendered`・`pureMarkdown` を持つ
+      - '`window.withProgress` の代役が呼ばれない（照会から 1 秒未満で配布物を読み込み終える）'
     test: test_normal
   - name: 正常系（書き出す先を指定する）
     summary: '`mdmark.export.outputDir` のフォルダに書き込み、保存していない書き換えも入れる'
@@ -502,8 +503,8 @@ flows:
         participant EX as 拡張機能
         participant N as 配信元
         U->>EX: mdmark.exportHtml
-        EX->>U: 進捗の通知を出す
         EX->>N: dist/index.js を取得する
+        EX->>U: 1 秒を過ぎたら進捗の通知を出す
         N--xEX: 上限まで応答なし
         EX->>U: 進捗の通知を閉じ、理由を通知する
       ```
@@ -603,7 +604,7 @@ constraints:
     constraint: registry の待ちの上限はプレビューを開く.ts の制約「registry の待ち」と同じ。配布物の `dist/index.js` の取得の待ちの上限は設定 `mdmark.timeouts.responseSec`（既定 60 秒）で、本文を読み終えるまでにかけ、超えたら要求を打ち切って例外「配布物を取得できない」にする。まとめて埋めるモジュールが URL を import する場合の取得の待ちの上限は、重ねた設定の `timeouts.moduleSec`（既定 60 秒）で、超えたモジュールは、まとめられないモジュールと同じく埋めずに、上限の秒数と設定のキーを含む警告を出力チャネルに記録する。再試行しない
     decided_by: NFR-472-1#requirements[モジュールと配布物の応答を待つ上限]
   - item: 待つ間の表示
-    constraint: registry の照会（バージョンを固定した場合は配布物の読み込み）から配布物を読み込み終えるまで、`window.withProgress`（`ProgressLocation.Notification`、取り消しのボタンは持たない）で進捗の通知を出し、成功・失敗のどちらでも閉じる。`mdmark.openInBrowser`・`mdmark.printToPdf` でも同じ通知を出す。文言は画面設計『VSCodeのコマンドと通知』
+    constraint: registry の照会（バージョンを固定した場合は配布物の読み込み）を始めてから 1 秒経っても、配布物を読み込み終えておらず失敗もしていない場合に、`window.withProgress`（`ProgressLocation.Notification`、取り消しのボタンは持たない）で進捗の通知を出し、成功・失敗のどちらでも閉じる。1 秒未満で読み込み終えるか失敗した場合は呼ばない。`mdmark.openInBrowser`・`mdmark.printToPdf` でも同じ通知を出す。文言は画面設計『VSCodeのコマンドと通知』
     notes: 表示することと文言は確認ログの決定
 tags:
   - name: topic:書き出し
