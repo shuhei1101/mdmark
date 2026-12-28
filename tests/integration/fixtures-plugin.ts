@@ -25,6 +25,10 @@ const DEFINITION_SOURCE = `export function draw({ slot, value }) {
 
 // 色分けのライブラリ（`@highlightjs/cdn-assets@11.12.0` の `es/`）を配る経路の頭。`/fixtures/highlightjs/{名前}/es/{ファイル}` で参照する。名前ごとに別の URL にして、ページの中のモジュールの読み込み済みを分ける
 const HIGHLIGHT_PREFIX = "/fixtures/highlightjs/";
+// 色分けのライブラリの応答を、`/fixtures/highlight-send/{名前}` を受けるまで待たせる名前の頭
+const HELD_HIGHLIGHT_HEAD = "held-";
+// 待たせている色分けのライブラリの応答を返す経路の頭
+const HIGHLIGHT_SEND_PREFIX = "/fixtures/highlight-send/";
 // 色分けのライブラリを配るとき、言語のモジュール `yaml.min.js` だけを 404 にする名前
 const NO_YAML_NAME = "no-yaml";
 // 色分けのライブラリの `es/` のある場所
@@ -196,16 +200,44 @@ const serveMedia = (server: ViteDevServer): void => {
   });
 };
 
+/** 開発サーバーに、名前が `held-` で始まる色分けのライブラリの応答を、`/fixtures/highlight-send/{名前}` を受けるまで待たせる処理を追加する（受けた後の要求は待たせない） */
+const holdHighlight = (server: ViteDevServer): void => {
+  const held = new Map<string, Array<() => void>>();
+  const sent = new Set<string>();
+  server.middlewares.use(HIGHLIGHT_SEND_PREFIX, (...[request, response]) => {
+    const [, name = ""] = pathSegmentsOf(request.url);
+    sent.add(name);
+    for (const send of held.get(name)?.splice(0) ?? []) {
+      send();
+    }
+    response.end();
+  });
+  server.middlewares.use(HIGHLIGHT_PREFIX, (...[request, , next]) => {
+    const [, name = ""] = pathSegmentsOf(request.url);
+    if (!name.startsWith(HELD_HIGHLIGHT_HEAD) || sent.has(name)) {
+      next();
+      return;
+    }
+    held.set(name, [
+      ...(held.get(name) ?? []),
+      () => {
+        next();
+      },
+    ]);
+  });
+};
+
 /** 要求の URL のパスを `/` で分けた並び（クエリを除く） */
 const pathSegmentsOf = (url: string | undefined): string[] =>
   (url ?? "").split("?")[0]?.split("/") ?? [];
 
-/** 結合テストの開発サーバーに、色分けのライブラリを `/fixtures/highlightjs/{名前}/es/` で配る経路（名前が `no-yaml` のときは `languages/yaml.min.js` を 404 にする）と、404 を返却する `/fixtures/missing/` を追加する。ほかに、外部ライブラリの代役 `/fixtures/test-lib.js`・拡張の代役 `/fixtures/greet.js`・部品の定義を受ける拡張の代役 `/fixtures/definition.js` と、404 を返却する `/fixtures/missing.js` を追加する。mermaid の `dist/` は `/fixtures/mermaid/{名前}/` で配る。範囲の `ts`・`js` の変換のライブラリは `/fixtures/babel.mjs` で配る（クエリが違えば別のモジュールとして読み込ませられる）。ビルドした配布物は `/fixtures/dist/{名前}{絶対パス}` でも配り、名前ごとに別の URL にして、ページの中のモジュールの読み込み済みを分ける（名前が `blocked` のときは部品のモジュール `view.js`・`comments.js` を 404 にする）。動画と音声の見本は `/fixtures/media/{名前}/` で配り、応答した URL を `/fixtures/media-log/{名前}` で返却する */
+/** 結合テストの開発サーバーに、色分けのライブラリを `/fixtures/highlightjs/{名前}/es/` で配る経路（名前が `no-yaml` のときは `languages/yaml.min.js` を 404 にし、`held-` で始まるときは `/fixtures/highlight-send/{名前}` を受けるまで応答を待たせる）と、404 を返却する `/fixtures/missing/` を追加する。ほかに、外部ライブラリの代役 `/fixtures/test-lib.js`・拡張の代役 `/fixtures/greet.js`・部品の定義を受ける拡張の代役 `/fixtures/definition.js` と、404 を返却する `/fixtures/missing.js` を追加する。mermaid の `dist/` は `/fixtures/mermaid/{名前}/` で配る。範囲の `ts`・`js` の変換のライブラリは `/fixtures/babel.mjs` で配る（クエリが違えば別のモジュールとして読み込ませられる）。ビルドした配布物は `/fixtures/dist/{名前}{絶対パス}` でも配り、名前ごとに別の URL にして、ページの中のモジュールの読み込み済みを分ける（名前が `blocked` のときは部品のモジュール `view.js`・`comments.js` を 404 にする）。動画と音声の見本は `/fixtures/media/{名前}/` で配り、応答した URL を `/fixtures/media-log/{名前}` で返却する */
 export const fixturesPlugin = (): Plugin => {
   return {
     name: "mdmark-fixtures",
     configureServer(server) {
       serveMedia(server);
+      holdHighlight(server);
       server.middlewares.use("/fixtures/test-lib.js", (...[, response]) => {
         response.setHeader("Content-Type", "text/javascript; charset=utf-8");
         response.end(TEST_LIB_SOURCE);

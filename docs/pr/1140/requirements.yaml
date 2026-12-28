@@ -1,0 +1,71 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-80.yaml
+    impact: changed
+    detail: 文書の読者が、コード・複数の段落・表の複数のセル・コメント済みの文字を選択してコメントを付け、重なる範囲でも全てのコメントを本文から開ける。保存済みのコメントは、同じ箇所に付いたままになる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: アプリの画面の本文でも、文書と同じ範囲にコメントを付けられる。アプリがコメントを指定すると、同じ文字が複数ある本文でも、そのコメントを付けた箇所へ移る。箇所が閉じたセクション・選択されていないタブ・閉じた行の詳細・閉じた details の中にある場合は、開いてから移る。コメントを代入した直後に指定しても移り、移れたかをアプリが判別できる
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-81.yaml
+    impact: following
+    detail: 利用側が自分で記載した要素でも、文書と同じ範囲にコメントを付けられる
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-17.yaml
+    impact: run_only
+    detail: コードブロックの表示とコピーは変わらない。コードの中にコメントのマーカーが付くため、色分けを含めて回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-472-90.yaml
+    impact: run_only
+    detail: ビューで探してコメントを付ける流れは変わらない。コメントを付けられる範囲が広がるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-472-80.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: 項目を確認してコメントを付ける流れは変わらない。コメントを付けられる範囲が広がるため、回帰を確認する
+    depends_on:
+      - docs/scenario/SC-797-2.yaml
+docs:
+  - page: docs/guide/記載する/ビューとコメントを使用する.mark.md
+    new: false
+    change: コメントを付けられる範囲（コード・複数のブロック・コメント済みの文字）と、重なる範囲のコメントの開き方を記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T06:24:54.569065+00:00'
+  - page: docs/guide/カスタマイズ/部品をカスタム要素で使用する.mark.md
+    new: false
+    change: 「コメントを付ける」に、コメントの id を指定してマーカーへ移る操作、閉じた中の箇所を開く条件、移動の成否の戻り値を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T06:24:54.569065+00:00'
+  - page: docs/guide/カスタマイズ/部品をJavaScriptから使用する.mark.md
+    new: false
+    change: 「コメントを付ける」の、コメントを付けられる範囲の記載を設計書に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T06:24:54.569065+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: コメントの操作・コメントの箇所の制約と、<mdmark-comments> の移動の操作を、設計書から再度生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T06:24:54.569065+00:00'
+scope_out:
+  - item: AI Monitor の資料画面のコメント機能の置き換え
+    reason: 利用側のリポジトリの作業で、この変更を含むバージョンの取り込み後に shuhei1101/ai-monitor#4244 で実施する
+    plan: shuhei1101/ai-monitor#3916
+  - item: バージョンのリリースと、変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: Sprint の区切りでタグを打つ際に、release の作業で実施する
+    plan: none
+  - item: 入力欄・ビューの操作・ボードの中の文字へのコメント
+    reason: 要望に含まれない。操作のための要素のため、今と同じく対象外にする
+    plan: none

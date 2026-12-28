@@ -1,0 +1,63 @@
+id: MOD-1140-2
+visibility: internal
+title: ライブラリ本体 / 記法の共通 / syntax-paint.interact.ts
+lead: コードの中身を色分けに置き換える前後の通知を受け持ち、色分けの後に付け直す処理を追加する際に参照する。
+constants:
+  - name: SYNTAX_PAINT_START
+    title: 色分けの前のイベント
+    container: src/shared/syntax-paint.interact.ts
+    summary: コードの中身を置き換える直前に発火するイベントの名前
+    value: '"mdmark-syntax-paint-start"'
+  - name: SYNTAX_PAINT_END
+    title: 色分けの後のイベント
+    container: src/shared/syntax-paint.interact.ts
+    summary: コードの中身を置き換えた直後に発火するイベントの名前
+    value: '"mdmark-syntax-paint-end"'
+functions:
+  - name: paintSyntax
+    title: 前後を通知して色分けする
+    container: src/shared/syntax-paint.interact.ts
+    summary: 置き換えの処理の前後に、`root` から祖先へ伝わるイベントを発火する
+    kind: 関数
+    scope: internal
+    side_effects: '`root` で `SYNTAX_PAINT_START`・`SYNTAX_PAINT_END` を発火する（`bubbles` は真、`composed` は偽）'
+    args:
+      - name: options
+        type: '{ root: HTMLElement; paint: () => void }'
+        required: true
+        description: 色分けする文書の要素と、コードの中身を置き換える処理
+    returns:
+      type: void
+      description: '-'
+    process: 1. `SYNTAX_PAINT_START` を発火し、`paint` を呼び、`SYNTAX_PAINT_END` を発火する。`paint` が例外を投げた場合も `SYNTAX_PAINT_END` を発火し、例外はそのまま伝える
+    unit_tests:
+      - name: test_paint_syntax
+        case: 正常
+        summary: 置き換えの前後に祖先へ通知する
+        condition: 祖先の要素で 2 つのイベントを受け取り、`paint` が呼ばれたことも記録する
+        mock: なし
+        expected: 開始・`paint`・終了の順に 1 回ずつ記録される
+      - name: test_paint_syntax_when_thrown
+        case: 異常
+        summary: 置き換えが失敗しても終了を通知する
+        condition: '`paint` が例外を投げる'
+        mock: なし
+        expected: 終了のイベントが 1 回発火し、同じ例外が伝わる
+    refs:
+      - to: IF-472-35
+        item: constraints[色分けの後のマーカー]
+        type: requires
+        when: 関数 `paintSyntax` を変える際に、インターフェース定義『文書を描く』の制約「色分けの後のマーカー」を守っているかを確認する。
+notes:
+  イベントにする理由: 色分けは `dist/index.js`、コメントの操作は `dist/comments.js` に分かれ、`mount` の文書を囲む `<mdmark-comments>`・`mountComments` は `mount` から参照できない。祖先へ伝わるイベントにすると、配布ファイルをまたいで、文書を囲む全ての範囲へ届く。内部のイベントで、公開しない
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `paintSyntax`・2 つのイベントの名前 | 色分け・前後・通知・dispatchEvent・CustomEvent | カスタム要素の公開のイベント・`continueReadingPosition`（描き直しの前後で読む位置を保つ） | 別に新規作成する。公開のイベントは利用側へ操作を通知するもので、配布物の内部の通知に使用しない。`continueReadingPosition` は指定した要素の位置のみを扱い、ほかの配布ファイルへ通知しない |
+tags:
+  - name: topic:コードブロック
+  - name: topic:色
+  - name: topic:イベント
+  - name: topic:dom
+test_files:
+  - tests/unit/src/shared/syntax-paint.interact.browser.test.ts

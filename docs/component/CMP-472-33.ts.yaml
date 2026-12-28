@@ -55,12 +55,12 @@ args:
   - name: quote
     type: string
     required: true
-    description: 行の最初の箇所の選んだ文字。スクリーンリーダー向けの名前に入れ、文字として出し、HTML として解釈しない
+    description: 行の最初の箇所の選んだ文字。改行と連続する空白を 1 つの空白にし、50 文字を超える分を `…` で省いてスクリーンリーダー向けの名前に入れ、文字として出し、HTML として解釈しない
   - name: count
     type: integer
     default: '1'
     choices: 1 以上
-    description: 同じ行の箇所の数。2 以上の場合に、スクリーンリーダー向けの名前とツールチップに件数を入れる。画面には数を出さない
+    description: 同じ行の箇所の数（コメントの異なる範囲の数。1 つの範囲が複数のマーカーに分かれても 1 と数える）。2 以上の場合に、スクリーンリーダー向けの名前とツールチップに件数を入れる。画面には数を出さない
   - name: current
     type: boolean
     default: 'false'

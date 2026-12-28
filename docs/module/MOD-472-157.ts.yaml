@@ -26,20 +26,24 @@ data_models:
         type: () => Promise<void>
         description: '`load` をもう一度呼んでマーカーをもう一度付ける'
       - name: focus
-        type: '(id: string) => void'
-        description: その `id` のコメントのマーカーへ移って強調する
+        type: '(id: string) => boolean'
+        description: その `id` のコメントのマーカーへ移って強調し、移れたかを返却する
       - name: captureFocus
         type: () => CommentFocusRecord | undefined
         description: マーカー・吹き出し・入力欄・ボタンのフォーカスの場所を記録する。`detach` より先に呼ぶ
       - name: restoreFocus
         type: '(record: CommentFocusRecord) => void'
         description: 記録に対応するマーカーかブロックへフォーカスを戻す
+    refs:
+      - to: IF-472-35
+        item: constraints[重なる範囲とマーカーの構造]
+        type: requires
+        when: 型 `CommentsController` と関数 `attachComments` を変える際に、インターフェース定義『文書を描く』の制約「重なる範囲とマーカーの構造」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[色分けの後のマーカー]
+        type: requires
+        when: 型 `CommentsController` と関数 `attachComments` を変える際に、インターフェース定義『文書を描く』の制約「色分けの後のマーカー」を守っているかを確認する。
 constants:
-  - name: COMMENT_EXCLUDED
-    title: コメントを付けない場所
-    container: src/comments/index.ts
-    summary: この中の選びにはボタンを出さず、箇所を探す本文の文字にも数えない（マーカー `.mdmark-comment-mark` だけは本文の文字に数える）
-    value: '"input, textarea, pre, code, .mdmark-view-switch, .mdmark-view-board, .mdmark-filter-drawer, .mdmark-comment-mark, .mdmark-comment-popover, .mdmark-comment-add, .mdmark-comment-orphans"'
   - name: PENDING_HIGHLIGHT
     title: 選んだ箇所の色の名前
     container: src/comments/index.ts
@@ -89,26 +93,32 @@ functions:
       description: 削除する関数と、再読み込みする・マーカーへ移る関数
     process: |-
       1. `store.load({ docId })` を待つ。reject するか、配列でないか `isComment` でない要素があれば、`load`・`docId`・元のエラーか合わなかった値を `console.error` に出し、コメントを空にする
-      2. `commentText(root)` と `locateComments`（`matchIgnore` と、`commentText` の `blocked` を指定する）で箇所を探し、箇所ごとに文字のセクションを分けて `renderCommentMark` の構造の `mark` で包み、付いたコメントを記録する。見つからないコメントがあれば `root` の末尾に `renderCommentOrphans` を配置する。スクリーンリーダーの説明 `コメントが付いた箇所` を `document.body` に 1 つ配置する
-      3. `selectionchange` を受け、選びの開始と終了が `root` の中の同じ `COMMENT_BLOCKS` に入り、`COMMENT_EXCLUDED` に入らず、文字が空白だけでないときに、`renderCommentButton` をそのブロックの直後（ブロックが `td`・`th` のときは、そのセルに最も近い `table` の直後。`table` が `root` の外でも同じ）に配置し、選んだ文字の末尾の下（収まらなければ上）に配置する。条件を削除されたらボタンを隠す（ボタンか選んだ箇所のボタンにフォーカスがある間は隠さない）。選びが前回と同じ範囲のまま、ボタンか選んだ箇所のボタンにフォーカスがある間は、もう一度配置しない（配置するとフォーカスが解除される）。`selectionActions` が 1 件以上あるときは、ボタンを出すたびに手順 15 の並びも出し、ボタンを隠すと一緒に隠す。操作を付け終えた直後にも、`selectionchange` を受けたときと同じ判定をその時点の選びで 1 回行う（付け終える前に選んだ文字にもボタンを出す）
-      4. ボタンを押すと、`onQuote` があるときは入力欄を開かずにボタンを隠し、選んだ範囲の `draftFromRange` の `quote`・`prefix`・`suffix` で `onQuote` を 1 回呼ぶ（隠すまでの続けた押下では呼ばない。選択は解除しない。呼んだ範囲を選んでいる間は手順 3 でボタンを出し直さず、選択が解除されるか別の範囲を選ぶと、同じ範囲を選び直したときにまたボタンを出す）。無いときは、`renderCommentForm` の入力欄を `document.body` に配置して選んだ範囲の下に配置し、本文の欄へフォーカスを移し、`CSS.highlights` があれば範囲を `PENDING_HIGHLIGHT` に入れる
-      5. 保存のボタンで、本文が空なら `state: empty` の通知を出す。空でなければ `state: saving` にして `store.save({ docId, comment: draftFromRange(...) })` を待つ。reject するか `isComment` でなければ `save`・`docId`・元のエラーを `console.error` に出して `state: failed` にし、本文を残す。保存できたら入力欄を閉じ、範囲をマーカーで包んでマーカーへフォーカスを移す
+      2. `createCommentMarks(root)` のマーカーを `clear` し、前に配置した `.mdmark-comment-orphans` を取り除いてから、`commentText` で本文の文字と以前の規則の文字（`LEGACY_TEXT_EXCLUDED`）を集め、`locateComments`（`matchIgnore` を指定する）で箇所を探し、`apply` でマーカーを付ける。見つからないコメントがあれば `root` の末尾に `renderCommentOrphans` を配置する。スクリーンリーダーの説明 `コメントが付いた箇所` を `document.body` に 1 つ配置する
+      3. `selectionchange` を受け、`selectedEnds` が最初と最後の文字を返却した場合に、`renderCommentButton` を最後の文字を含むブロックの直後（ブロックが `td`・`th` のときは、そのセルに最も近い `table` の直後。`table` が `root` の外でも同じ。`pre` のときは、囲む `.mdmark-code` があればその直後）に配置し、選んだ文字の末尾の下（収まらなければ上）に配置する。条件を削除されたらボタンを隠す（ボタンか選んだ箇所のボタンにフォーカスがある間は隠さない）。選びが前回と同じ範囲のまま、ボタンか選んだ箇所のボタンにフォーカスがある間は、もう一度配置しない（配置するとフォーカスが解除される）。`selectionActions` が 1 件以上あるときは、ボタンを出すたびに手順 15 の並びも出し、ボタンを隠すと一緒に隠す。操作を付け終えた直後にも、`selectionchange` を受けたときと同じ判定をその時点の選びで 1 回行う（付け終える前に選んだ文字にもボタンを出す）
+      4. ボタンを押すと、`onQuote` があるときは入力欄を開かずにボタンを隠し、選んだ範囲の `draftFromRange` の `quote`・`prefix`・`suffix` で `onQuote` を 1 回呼ぶ（隠すまでの続けた押下では呼ばない。選択は解除しない。呼んだ範囲を選んでいる間は手順 3 でボタンを出し直さず、選択が解除されるか別の範囲を選ぶと、同じ範囲を選び直したときにまたボタンを出す）。無いときは、選んだ範囲の `draftFromRange` の下書きを保持し、その `quote` をタイトルにした `renderCommentForm` の入力欄を `document.body` に配置して選んだ範囲の下に配置し、本文の欄へフォーカスを移し、`CSS.highlights` があれば範囲を `PENDING_HIGHLIGHT` に入れる
+      5. 保存のボタンで、本文が空なら `state: empty` の通知を出す。空でなければ `state: saving` にして `store.save` に `docId` と、手順 4 で保持した下書きに本文を加えた `comment` を指定して待つ。reject するか `isComment` でなければ `save`・`docId`・元のエラーを `console.error` に出して `state: failed` にし、本文を残す。保存できたら入力欄を閉じ、記録したコメントに加えて手順 2 のとおりマーカーを付け直し、`withId` の最初のマーカーへフォーカスを移す（箇所が見つからなければ、選んだ最後の文字を含むブロックに `tabindex="-1"` を付けて移す）
       6. キャンセルと Esc で入力欄を閉じる。本文があれば `window.confirm(DISCARD_MESSAGE)` で確認し、捨てないときは残して本文の欄へフォーカスを移す。閉じたらボタンへフォーカスを戻す。保存を待つ間は閉じず、確認も出さない。外側の押下は手順 16 で扱う
-      7. マーカーの押下・Enter・Space で `renderCommentBubble`（`ids`、`canEdit` は `store.update` が関数か、`canRemove` は `store.remove` が関数か）の吹き出しを開いてマーカーの `aria-expanded` を `true` にし、吹き出しへフォーカスを移す。`canEdit` か `canRemove` なら `attachCommentActions` で修正と削除の操作を付ける。閉じるボタンと Esc で閉じてマーカーへフォーカスを戻し、外側の押下は手順 16 で扱う。閉じるボタンと、マーカーの押下・Enter・Space（開いている吹き出しのマーカーを含む）は、先に `attachCommentActions` の `canLeave()` を呼び、偽なら何もしない。Esc は、`attachCommentActions` の `cancel()` が真を返却したら（入力欄か削除の確認を閉じた・待っている）吹き出しを閉じない
-      8. 修正できたら（`onUpdated`）、記録したコメントとマーカーに付いたコメントの、その `id` の本文を書き換える。削除できたら（`onRemoved`）、記録したコメントとマーカーに付いたコメントからその `id` を除く。そのマーカーのコメントが残らなければ、吹き出しを開いていれば閉じ、マーカーを含む `COMMENT_BLOCKS` のブロックを記録してからマーカーを中の文字のセクションに戻して `normalize` し、吹き出しを開いていたときはそのブロックに `tabindex="-1"` を付けて `focus({ preventScroll: true })` する。残るかを返却する
+      7. マーカーの押下・Enter・Space で、`groupsOf` のまとまりを指定した `renderCommentBubble`（`ids`、`canEdit` は `store.update` が関数か、`canRemove` は `store.remove` が関数か）の吹き出しを、押したマーカーの位置に開いて `setOpened` にそのマーカーを指定し、吹き出しへフォーカスを移す。開く際にボタンを隠し、閉じた後に手順 3 の判定をする。フォーカスの戻し先は `sameAs` の最初のマーカーにする。`canEdit` か `canRemove` なら `attachCommentActions` で修正と削除の操作を付ける。閉じるボタンと Esc で閉じてマーカーへフォーカスを戻し、外側の押下は手順 16 で扱う。閉じるボタンと、マーカーの押下・Enter・Space（開いている吹き出しのマーカーを含む）は、先に `attachCommentActions` の `canLeave()` を呼び、偽なら何もしない。ポインターでマーカーの中の文字を選んだ押下（`detail` が 1 以上で、`selectedEnds` を満たす選択がそのマーカーに重なり、`mousedown` の時点の選択と異なる。選択の中を押すと、ブラウザは `click` の後まで前の選択を残すため）では開かず、開いている `clean` の吹き出しを閉じて手順 3 の判定をする（ダブルクリックでは 1 回目の押下で開くため）。Esc は、`attachCommentActions` の `cancel()` が真を返却したら（入力欄か削除の確認を閉じた・待っている）吹き出しを閉じない
+      8. 修正できたら（`onUpdated`）、記録したコメントの本文を書き換えて `update` を呼ぶ。削除できたら（`onRemoved`）、マーカーを含む `COMMENT_BLOCKS` のブロックを記録してから、記録したコメントからその `id` を除いて `remove` を呼び、吹き出しを開いたマーカーに残るまとまりを返却する。残らず、吹き出しを開いていた場合は、閉じてからそのブロックに `tabindex="-1"` を付けて `focus({ preventScroll: true })` する
       9. `closeOnEvent` が `true` のときは、手順 5 の保存と手順 8 の修正・削除で、関数を呼んだら戻り値を待たずに入力欄・編集欄・削除の確認を閉じ、マーカー・吹き出しの本文・失敗の表示を変えない（表示は `reload` で変える）
       10. `scroll`（捕捉）と `resize` で、開いている枠かボタンを元の箇所に付いていかせる
-      11. `reload` は、再読み込みの番号を 1 進めて記録し、`store.load({ docId })` を待つ。待つ間に削除したか番号が進んだら何もせずに解決する。reject したか配列でないか `isComment` でない要素があれば、`load`・`docId`・元のエラーか合わなかった値を `console.error` に出し、元のエラー（合わない値のときは `TypeError`）で reject する（マーカーは残す）。読み込めたら記録したコメントを置き換え、開いている吹き出しの `attachCommentActions` の `state()` が `clean` なら閉じ（入力欄は残す）、手順 2 のとおりマーカーと一覧をもう一度付けて解決する。`dirty` か `busy` なら確認を出さずに残し、マーカーを付け直した後に手順 17 で対応付ける
-      12. `focus(id)` は、削除した後か、その `id` のコメントを持つマーカーが無ければ何もしない。あれば、全てのマーカーの `data-focused` を削除し、最初のマーカーを `reveal` に指定してから、`focus({ preventScroll: true })` でフォーカスを移し、`updateStickyHeights` でマーカーを囲む表の高さを更新して `scrollIntoView({ block: "nearest" })` し（表の中のマーカーは、留めた見出し行と集計の行に隠れない位置に出る）、その `id` を持つマーカーに `data-focused` を付ける。吹き出しは開かない
+      11. `reload` は、再読み込みの番号を 1 進めて記録し、`store.load({ docId })` を待つ。待つ間に削除したか番号が進んだら何もせずに解決する。reject したか配列でないか `isComment` でない要素があれば、`load`・`docId`・元のエラーか合わなかった値を `console.error` に出し、元のエラー（合わない値のときは `TypeError`）で reject する（マーカーは残す）。読み込めたら記録したコメントを置き換え、開いている吹き出しの `attachCommentActions` の `state()` が `clean` なら閉じ（入力欄は残す）、手順 2 のとおりマーカーと一覧をもう一度付けて解決する。選んだ範囲・入力欄の範囲・`PENDING_HIGHLIGHT`・選択は、手順 20 と同じく付け直しの前に位置を記録して後に戻す（マーカーの中の文字のセクションは、付け直しで一度 DOM から外れるため）。`dirty` か `busy` なら確認を出さずに残し、マーカーを付け直した後に手順 17 で対応付ける
+      12. `focus(id)` は、削除した後か、その `id` のコメントを持つマーカーが無ければ何もせずに偽を返却する。あれば、`withId` の最初のマーカーを `reveal` に指定し、`setFocused` に `id` を指定してから（位置を求める処理より前に属性を変え、レイアウトの計算を 1 回で済ませる）、`focus({ preventScroll: true })` でフォーカスを移し、`updateStickyHeights` でマーカーを囲む表の高さを更新して `scrollIntoView({ block: "nearest" })` し（表の中のマーカーは、留めた見出し行と集計の行に隠れない位置に出る）、真を返却する。吹き出しは開かない
       13. `detach` は、受け取りを解除し、配置した要素と `PENDING_HIGHLIGHT` を削除し、マーカーを中の文字のセクションに戻して `normalize` する。2 回目以降は何もしない
-      14. `margin` が `true` で `root` が `div.mdmark-content` のときは、手順 2 の後に `attachMarginMarkers({ content: root })` を呼び、削除する関数を手順 13 の `detach` で呼ぶ。マーカーの再付与（保存・`reload`）と吹き出しの開閉は、`attachMarginMarkers` が `root` の中の変化から取得する
+      14. `margin` が `true` で `root` が `div.mdmark-content` のときは、手順 2 の後に `attachMarginMarkers` に、`root` と、`groupsOf` から最初の `quote` と範囲の `key` を取り出す `describe` を指定して呼び、削除する関数を手順 13 の `detach` で呼ぶ。マーカーの再付与（保存・`reload`）と吹き出しの開閉は、`attachMarginMarkers` が `root` の中の変化から取得する
       15. `selectionActions` が 1 件以上あるときは、`renderSelectionActions` の並びをボタンの直後に配置する（Tab の順をボタンの直後にする）。ボタンを配置するたびに、ボタンの幅・`SELECTION_ACTIONS_GAP_PX`・並びの 1 行の幅の合計が、画面の左右の端から `POPOVER_GUTTER_PX` の内側に収まるかを比べる。収まるときは並びの `data-wrapped` を削除し、並びをボタンの右に `SELECTION_ACTIONS_GAP_PX` 空けて同じ高さに配置し、並びの右端が画面の右端から `POPOVER_GUTTER_PX` を超える分だけボタンと並びをまとめて左へずらす。収まらないときは `data-wrapped` を付け、並びをボタンの下に `SELECTION_ACTIONS_GAP_PX` 空けて、画面の左端から `POPOVER_GUTTER_PX` の位置に配置する（並びの中のボタンは CSS で折り返す）。並びのボタンを押すと（Enter・Space を含む）、ボタンと並びを隠し、選んだ範囲の `draftFromRange` の `quote`・`prefix`・`suffix` と押したボタンの `data-action-id` で `onSelectionAction` を 1 回呼ぶ。入力欄は開かず、選択は解除しない。隠すまでの続けた押下と、呼んだ範囲を選んでいる間のボタンの再表示は、手順 4 の `onQuote` と同じに扱う
 
-      16. 外側の押下は `attachOutsidePress` で受け取り、手順 13 の `detach` で解除する。`state` は、入力欄では保存を待つ間が `busy`・本文が空白のみでなければ `dirty`・ほかは `clean`、吹き出しでは `attachCommentActions` の `state()` にする。`close` はフォーカスを戻さずに閉じ、`confirmLeave` は破棄の確認を出す
+      16. 外側の押下は `attachOutsidePress` で受け取り、手順 13 の `detach` で解除する。`state` は、入力欄では保存を待つ間が `busy`・本文が空白のみでなければ `dirty`・ほかは `clean`、吹き出しでは `attachCommentActions` の `state()` にする。`close` はフォーカスを戻さずに閉じ、`confirmLeave` は破棄の確認を出す。吹き出しでは、`sameAs` の全てのマーカーを内側とみなす（押すと同じ吹き出しを開くため）
 
-      17. 再読み込みで残した吹き出しは、編集中・処理中のコメントを持つマーカー、無ければ同じ吹き出しのほかのコメントを持つマーカーに対応付け、位置の基準・`aria-expanded`・閉じた後のフォーカスの戻し先をそのマーカーにして、`sync` にそのマーカーのコメントを指定する。対応付けるマーカーが無ければ、吹き出しを今の位置に留め、閉じた後は、マーカーを含んでいたブロック（マーカーを付け直す前に記録する）に `tabindex="-1"` を付けて `focus({ preventScroll: true })` する（外側の押下で閉じた場合を除く）。`onEmpty` を受けたら同じく閉じる
+      17. 再読み込みで残した吹き出しは、編集中・処理中のコメントを持つマーカー、無ければ同じ吹き出しのほかのコメントを持つマーカーに対応付け、位置の基準・`setOpened`・閉じた後のフォーカスの戻し先をそのマーカーにして、`sync` にそのマーカーの `groupsOf` を指定する。対応付けるマーカーが無ければ、吹き出しを今の位置に留め、閉じた後は、マーカーを含んでいたブロック（マーカーを付け直す前に記録する）に `tabindex="-1"` を付けて `focus({ preventScroll: true })` する（外側の押下で閉じた場合を除く）。`onEmpty` を受けたら同じく閉じる
 
       18. `captureFocus` は、記録したマーカーとコメント・開いている入力欄か吹き出し・コメントのボタンと選んだ箇所のボタン・入力欄を開いた範囲を指定して `captureCommentFocus` を呼ぶ。`restoreFocus` は、今のマーカーとコメントを指定して `restoreCommentFocus` を呼ぶ
+
+      19. 吹き出しを開いた際と、`attachCommentActions` の `onLayout`・画面の大きさの変化で、`placePopover` で再配置し、並び（`div.mdmark-comment-groups`）の内容が表示範囲の高さを超え、`contentsOf` が空の場合のみ、並びに `tabindex="0"`・`role="group"`・`aria-label="コメントの一覧"` を付ける。それ以外では 3 つを外す
+
+      20. `root` で `SYNTAX_PAINT_START` と `SYNTAX_PAINT_END` を受け、手順 13 の `detach` で解除する。`store.load` は呼ばない
+          - 開始では、フォーカスを持つマーカーのコメント・強調しているコメント・開いている吹き出しのコメント・選んだ範囲と入力欄の範囲の位置（`spanOf`）・囲むスクロールする要素のスクロールの位置を記録し、`clear` を呼ぶ
+          - 終了では、記録したコメントで手順 2 のとおりマーカーを付け、`setFocused` で強調を、`rangeOf` で入力欄の範囲・`PENDING_HIGHLIGHT`・選択を戻す。開いている吹き出しは、手順 17 と同じ選び方のマーカーに、位置の基準・`setOpened`・閉じた後のフォーカスの戻し先のみを変え、`sync` は呼ばない（コメントの内容は変わらず、`li` を描き直すと中のフォーカスが失われるため）。マーカーがフォーカスを持っていた場合は、同じコメントの組み合わせのマーカーへ `focus({ preventScroll: true })` で戻し、スクロールの位置を戻す。吹き出しは `state()` によらず閉じず、入力欄の下書きは手順 4 で保持した値のままにする
     unit_tests:
       - name: test_attach_comments_when_loaded
         case: 正常
@@ -149,7 +159,7 @@ functions:
       - name: test_attach_comments_when_excluded
         case: 正常
         summary: コードとビューの操作の中の選びにはボタンを出さない
-        condition: '`code` の中の文字を選ぶ'
+        condition: '`.mdmark-code-bar` の中の文字を選ぶ'
         mock: なし
         expected: ボタンが `hidden`
       - name: test_attach_comments_when_detached
@@ -320,6 +330,84 @@ functions:
         condition: 箇所が見つかるコメントと見つからないコメントを 1 件ずつ持ち、マーカーを押して吹き出しを開く。編集中に別のコメントの本文を変えて `reload` を呼ぶ
         mock: '`drawBody` は引数を記録し、`<em>` で包んだ文字を返却する。`store` はメモリーで返却する'
         expected: 吹き出しと一覧の本文が `drawBody` の HTML で、`reload` の後は変わった本文で呼ばれる
+      - name: test_attach_comments_when_code_selected
+        case: 正常
+        summary: 文中のコードとコードブロックの文字に付け、再読み込みしても同じ箇所に付く
+        condition: 文中の `code` の文字・`.mdmark-code` の中の `pre` の 2 行を、それぞれ選んで保存する。保存した値を返却する `load` で `reload` を呼ぶ
+        mock: '`save` は `id` を加えて解決する'
+        expected: '`pre` を選んだ場合のボタンが `.mdmark-code` の直後にある。どちらも選んだ文字がマーカーに包まれ、`reload` の後も同じ文字で、`pre` の `textContent` が元のまま'
+      - name: test_attach_comments_when_across_blocks
+        case: 正常
+        summary: 複数の段落と複数のセルに付け、表の構造を変えない
+        condition: 2 つの段落にまたがる文字と、表の 2 行にまたがるセルの文字を、それぞれ選んで保存する
+        mock: '`save` は `id` を加えて解決する'
+        expected: 段落とセルの選んだ文字の全てがマーカーに包まれ、`table`・`tr` の直下に `mark` が無い。Tab で止まるマーカーは 1 件につき 1 つ
+      - name: test_attach_comments_when_overlapped
+        case: 正常
+        summary: 既にあるマーカーの中で始まる選びに付け、吹き出しに範囲ごとに並べる
+        condition: '`テーマの変数` に 1 件ある段落で、`変数で変える` を選んで保存し、`変数` のマーカーを押す'
+        mock: '`save` は `id` を加えて解決する'
+        expected: ボタンが出て、`save` の `prefix` が `テーマの` で終わる。吹き出しのタイトルが `コメント 2 件` で、`section` が 2 つ
+      - name: test_attach_comments_when_secondary_mark_pressed
+        case: 正常
+        summary: 3 つ目のマーカーの押下で同じ吹き出しを開き、閉じたら最初のマーカーへ戻す
+        condition: 文中のコードを挟む 1 件のコメントの、3 つ目のマーカーを押して Esc を押す
+        mock: なし
+        expected: 吹き出しの位置が 3 つ目のマーカーの下で、最初のマーカーが `aria-expanded="true"`。閉じた後は最初のマーカーにフォーカスがある
+      - name: test_attach_comments_when_focus_result
+        case: 正常
+        summary: 移れたかを返却する
+        condition: '`c1` の 1 件と、箇所が見つからない `c2` を読み込み、`focus` に `c1`・`c2`・`無い` を指定する。`detach` の後にも `c1` を指定する'
+        mock: なし
+        expected: 順に真・偽・偽・偽
+      - name: test_attach_comments_when_syntax_painted
+        case: 正常
+        summary: 色分けの後に load を呼ばずに付け直し、フォーカスと強調を保つ
+        condition: '`pre` の全体の 1 件へ `focus` で移り、`paintSyntax` で `code` の中身を同じ文字の `span` の並びに置き換える'
+        mock: '`load` は呼ばれた回数を記録する'
+        expected: '`load` は 1 回のまま、置き換えた `span` の中の文字がマーカーに包まれ、最初のマーカーがフォーカスと `data-focused` を持ち、スクロールの位置が変わらない'
+      - name: test_attach_comments_when_syntax_painted_with_edit
+        case: 正常
+        summary: 色分けの後も編集欄と新規の入力欄を保つ
+        condition: (a) 吹き出しで本文を書き換えた状態、(b) `pre` の文字を選んで入力欄に本文を記載した状態で、`paintSyntax` を呼ぶ。(b) は続けて保存する。(c) 本文を書き換えていない吹き出しの「編集」のボタンがフォーカスを持つ状態でも呼ぶ
+        mock: '`save` は `id` を加えて解決する'
+        expected: (a) は書き換えた本文とフォーカスが残り、新しいマーカーが `aria-expanded="true"`。(b) は本文とフォーカスが残り、`save` の `quote`・`prefix`・`suffix` が置き換える前に選んだ文字と同じ。(c) は吹き出しが残り、同じボタンの要素がフォーカスを持つ
+      - name: test_attach_comments_when_bubble_scrolled
+        case: 正常
+        summary: 並びがスクロールし、中に操作できる要素が無い場合のみ、並びを Tab で止める
+        condition: '`src/index.css` を適用し、長い本文の 1 件を、`update`・`remove` を持たない `store` と両方を持つ `store` で開く。短い本文の 1 件も開く'
+        mock: なし（ブラウザ）
+        expected: 1 つ目のみ、並びが `tabindex="0"`・`role="group"`・`aria-label="コメントの一覧"` を持つ
+      - name: test_attach_comments_when_orphans_reattached
+        case: 正常
+        summary: 付け直しても、箇所が見つからないコメントの一覧を重複させない
+        condition: 箇所が見つかる 1 件と見つからない 1 件を読み込み、保存・`reload`・`paintSyntax` を順に行う
+        mock: '`save` は `id` を加えて解決する'
+        expected: どの操作の後も `.mdmark-comment-orphans` が 1 つ
+      - name: test_attach_comments_when_selected_in_mark
+        case: 正常
+        summary: マーカーの中の文字を選ぶ操作では吹き出しを開かず、開いた吹き出しを閉じてボタンを出す
+        condition: '`テーマの変数` のマーカーを `detail` が 1 で押し、続けて中の文字を選んで `detail` が 2 で押す。最後に `click()` を呼ぶ'
+        mock: なし
+        expected: 1 回目で吹き出しが開き、2 回目で閉じてボタンが出る。`click()` では選択があっても開く
+      - name: test_attach_comments_when_triple_clicked
+        case: 正常
+        summary: 次のブロックの先頭で終わる選びでは、配置したボタン自体が範囲に入っても、ボタンを出し続ける
+        condition: 1 つ目の段落の先頭から 2 つ目の段落の先頭までを選び、ボタンが出た後に `selectionchange` をもう一度発火する
+        mock: なし
+        expected: どちらの後も、ボタンが 1 つ目の段落の直後に出ている
+      - name: test_attach_comments_when_pressed_with_selection
+        case: 正常
+        summary: 押す前から選択がある場合の 1 回のクリックでは、吹き出しを開いてボタンを隠す
+        condition: マーカーを含む段落の全体を選び、ボタンが出た後に、マーカーへ `mousedown` と `detail` が 1 の `click` を送信する
+        mock: なし
+        expected: 吹き出しが開き、ボタンが隠れる
+      - name: test_attach_comments_when_reloaded_with_selection
+        case: 正常
+        summary: マーカーの中の文字を選んだ状態で再読み込みしても、選択と入力欄の位置を保つ
+        condition: '`テーマの変数` のマーカーの中の `変数` を選んで `reload` を呼ぶ。続けてボタンで入力欄を開き、もう一度 `reload` を呼んで `scroll` を発火する'
+        mock: なし
+        expected: 1 回目の後は `変数` の選択とボタンが残る。2 回目の後は入力欄の位置が変わらない
     refs:
       - to: IF-472-35
         item: constraints[コメントの操作]
@@ -358,6 +446,16 @@ functions:
       - MOD-1079-1#functions[updateStickyHeights]
       - MOD-1111-5#functions[captureCommentFocus]
       - MOD-1111-5#functions[restoreCommentFocus]
+      - MOD-472-161#functions[commentText]
+      - MOD-472-161#functions[locateComments]
+      - MOD-472-161#functions[selectedEnds]
+      - MOD-472-161#functions[draftFromRange]
+      - MOD-472-161#functions[spanOf]
+      - MOD-472-161#functions[rangeOf]
+      - MOD-1140-1#functions[createCommentMarks]
+      - MOD-472-162#functions[attachMarginMarkers]
+      - MOD-1111-1#functions[contentsOf]
+      - '#functions[placePopover]'
   - name: placePopover
     title: 枠を箇所に配置する
     container: src/comments/index.ts
@@ -388,6 +486,9 @@ tags:
     main: true
   - name: topic:コメント
   - name: topic:フォーカス
+  - name: topic:コード
+  - name: topic:マーカー
+  - name: topic:色
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

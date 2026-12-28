@@ -210,6 +210,10 @@ items:
   summary: ライブラリ本体 / 記法の共通 / overscroll.interact.ts
 - page: MOD-1138-2.ts.yaml
   summary: ライブラリ本体 / 記法の共通 / scroll-position.logic.ts
+- page: MOD-1140-2.ts.yaml
+  summary: ライブラリ本体 / 記法の共通 / syntax-paint.interact.ts
+- page: MOD-1140-3.ts.yaml
+  summary: ライブラリ本体 / 記法の共通 / shorten.logic.ts
 - page: MOD-472-222.ts.yaml
   summary: ライブラリ本体 / 見出しとセクション / section.interact.ts
 - page: MOD-472-219.ts.yaml
@@ -252,6 +256,8 @@ items:
   summary: ライブラリ本体 / ビューとコメント / view-scope.interact.ts
 - page: MOD-797-2.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / mdmark-comments.element.ts
+- page: MOD-1140-1.ts.yaml
+  summary: ライブラリ本体 / ビューとコメント / marks.interact.ts
 - page: MOD-1111-5.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / comment-focus.interact.ts
 - page: MOD-834-2.ts.yaml

@@ -965,3 +965,26 @@ test("test_attach_sections_when_row_link_cell", async () => {
     "mdmark-row-link-cell",
   ]);
 });
+
+// 入れ子の閉じた details を外側も開き、URL と目次の移動では開かない（正常系）
+test("test_open_enclosing_when_details", async () => {
+  // 準備
+  const { openEnclosing, revealTarget } = await loadSections();
+  vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => {});
+  const { root } = createRoot("");
+  root.innerHTML =
+    "<details><summary>外</summary><details><summary>中</summary><p>箇所</p></details></details>";
+  const target = root.querySelector<HTMLElement>("p");
+  const details = [...root.querySelectorAll("details")];
+  if (!target) {
+    throw new Error("段落が無い");
+  }
+  // 実行・検証
+  openEnclosing(target);
+  expect(details.map(({ open }) => open)).toEqual([true, true]);
+  for (const element of details) {
+    element.open = false;
+  }
+  revealTarget(target);
+  expect(details.map(({ open }) => open)).toEqual([false, false]);
+});

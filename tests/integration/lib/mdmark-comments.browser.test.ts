@@ -8,7 +8,17 @@ import type {
   MdmarkCommentRemoveDetail,
   MdmarkSelectionActionDetail,
 } from "../../../src/index.ts";
+import { unchecked } from "../../unchecked.ts";
 import { preloadParts } from "../part-modules.ts";
+import {
+  commentMarks,
+  commentOn,
+  expectRangesMarked,
+  RANGE_HTML,
+  rangesIn,
+  selectBetween,
+  waitCommentButton,
+} from "./comment-selection.ts";
 import {
   expectFocusAfter,
   type FocusCase,
@@ -24,6 +34,7 @@ type CommentsElement = HTMLElement & {
   externalForm?: unknown;
   matchIgnore?: unknown;
   selectionActions?: unknown;
+  focusComment?: (id: string) => Promise<boolean>;
 };
 
 /** 要素の中の本文 */
@@ -909,4 +920,491 @@ test("test_normal_when_comment_markdown_body", async () => {
   ).toEqual(["3 つ", "追加"]);
   clickIn({ root: reopened, selector: '[data-action="edit"]' });
   expect(fieldOf(reopened).value).toBe(changed);
+});
+
+/** 選択を解除し、選びの受け取りが動き終わるのを待つ（送信した後の同じ選びでは、ボタンを出し直さないため） */
+const releaseSelection = async (): Promise<void> => {
+  window.getSelection()?.removeAllRanges();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+};
+
+// コード・複数のブロック・マーカーの中から始まる文字を選ぶと、選んだ文字を全て持つイベントを送信し、配置し直しても同じ文字にマーカーを付ける（正常系（コード・複数のブロック・重なる範囲を選ぶ））
+test("test_normal_when_comment_range_extended", async () => {
+  // 準備
+  const element = await createComments();
+  element.innerHTML = RANGE_HTML;
+  const drafts: MdmarkCommentDraft[] = [];
+  const saved: MdmarkComment[] = [];
+  element.addEventListener("mdmark-comment-save", (event) => {
+    drafts.push(event.detail);
+    saved.push({ id: `c-${String(saved.length + 1)}`, ...event.detail });
+    element.comments = [...saved];
+  });
+  element.comments = [];
+  // 実行: 4 通りの文字を選んで保存する（指定し直したコメントのマーカーが付いてから、次を選ぶ）
+  for (const [index, { body }] of rangesIn(element).entries()) {
+    const range = must({ value: rangesIn(element)[index], what: "選ぶ範囲" });
+    await commentOn(range);
+    // 検証
+    expect(drafts, body).toHaveLength(index + 1);
+    const draft = must({ value: drafts[index], what: "下書き" });
+    expect(Object.keys(draft).sort()).toEqual([
+      "body",
+      "prefix",
+      "quote",
+      "suffix",
+    ]);
+    for (const text of range.texts) {
+      expect(draft.quote, body).toContain(text);
+    }
+    // 範囲の組み合わせごとに 1 つ、Tab で止まるマーカーが付く
+    await vi.waitFor(() => {
+      expect(
+        commentMarks(element).filter((found) => found.tabIndex === 0),
+      ).toHaveLength(must({ value: [1, 3, 4, 5][index], what: "件数" }));
+    });
+  }
+  expectRangesMarked(element);
+  // 実行: 同じ本文と comments を持つ要素を配置し直す
+  const again = await createComments();
+  again.innerHTML = RANGE_HTML;
+  again.comments = [...saved];
+  // 検証
+  await vi.waitFor(() => {
+    expect(mark(again)).not.toBeNull();
+  });
+  expectRangesMarked(again);
+  // 実行: 入力欄を開かない指定と、選んだ箇所のボタンの指定で、同じ 4 通りを選ぶ
+  const external = await createComments();
+  external.innerHTML = RANGE_HTML;
+  const quotes: MdmarkCommentQuoteDetail[] = [];
+  const actions: MdmarkSelectionActionDetail[] = [];
+  external.addEventListener("mdmark-comment-quote", (event) => {
+    quotes.push(event.detail);
+  });
+  external.addEventListener("mdmark-selection-action", (event) => {
+    actions.push(event.detail);
+  });
+  external.externalForm = true;
+  external.selectionActions = [ASK_ACTION];
+  external.comments = saved.slice(0, 1);
+  await vi.waitFor(() => {
+    expect(mark(external)).not.toBeNull();
+  });
+  for (const range of rangesIn(external)) {
+    selectBetween(range);
+    (await waitCommentButton()).click();
+    await releaseSelection();
+    selectBetween(range);
+    await waitCommentButton();
+    must({ value: visibleActions()[0], what: "選んだ箇所のボタン" }).click();
+    await releaseSelection();
+  }
+  // 検証
+  const places = drafts.map(({ quote, prefix, suffix }) => ({
+    quote,
+    prefix,
+    suffix,
+  }));
+  expect(quotes).toEqual(places);
+  expect(actions).toEqual(
+    places.map((place) => ({ id: ASK_ACTION.id, ...place })),
+  );
+});
+
+/** iframe に開いたページが、配布物を読み込み終えるまでの待ちの上限（端末の負荷が高いと 1 秒を超える） */
+const FRESH_PAGE_WAIT_MS = 10_000;
+
+/** Vitest が動的な `import()` の書き換えに使用するオブジェクトの、`window` のキー */
+const VITEST_RUNNER_KEY = "__vitest_browser_runner__";
+
+/** コメントの部品のモジュールを読み込んでいない、新しいページ */
+type FreshPage = {
+  window: Window & typeof globalThis;
+  document: Document;
+  /** 配布物の `mount` */
+  mount: (options: {
+    el: HTMLElement;
+    markdown: string;
+    config: unknown;
+  }) => unknown;
+  /** ページで `console.error` が呼ばれた回数 */
+  errors: () => number;
+};
+
+/** 部品のモジュールはページで 1 回だけ読み込むため、iframe に新しいページを開き、コメントの部品のモジュールの応答を `wait` の解決まで待たせる。`file` が配布物に無ければ 404 になる */
+const openFreshPage = async ({
+  wait = Promise.resolve(),
+  file = "comments.js",
+}: {
+  wait?: Promise<void>;
+  file?: string;
+} = {}): Promise<FreshPage> => {
+  const frame = document.createElement("iframe");
+  frame.style.width = "800px";
+  frame.style.height = "400px";
+  frame.srcdoc = `<!doctype html><link rel="stylesheet" href="${distUrl("index.css")}"><body></body>`;
+  await new Promise((resolve) => {
+    frame.addEventListener("load", resolve, { once: true });
+    place(frame);
+  });
+  const opened: FreshPage["window"] & {
+    mdmarkWait?: Promise<void>;
+    mdmarkMount?: FreshPage["mount"];
+  } = unchecked(must({ value: frame.contentWindow, what: "iframe" }));
+  const errors = vi.spyOn(opened.console, "error").mockImplementation(() => {});
+  opened.mdmarkWait = wait;
+  // Vitest は、配る JS の動的な import() を、テストのページの window に入れたオブジェクトの呼び出しに書き換える
+  Reflect.set(
+    opened,
+    VITEST_RUNNER_KEY,
+    Reflect.get(window, VITEST_RUNNER_KEY),
+  );
+  const script = opened.document.createElement("script");
+  script.type = "module";
+  script.textContent = `
+    const mdmark = await import(${JSON.stringify(distUrl("index.js"))});
+    mdmark.setPartModuleLoader({
+      name: "comments",
+      loader: () => window.mdmarkWait.then(() => import(${JSON.stringify(distUrl(file))})),
+    });
+    window.mdmarkMount = mdmark.mount;
+  `;
+  opened.document.head.append(script);
+  const mount = await vi.waitFor(
+    () => must({ value: opened.mdmarkMount, what: "配布物" }),
+    { timeout: FRESH_PAGE_WAIT_MS },
+  );
+  return {
+    window: opened,
+    document: opened.document,
+    mount,
+    errors: () => errors.mock.calls.length,
+  };
+};
+
+/** テストが解決させるまで待つ Promise */
+const createGate = (): { wait: Promise<void>; open: () => void } => {
+  let open = (): void => {};
+  const wait = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return {
+    wait,
+    open: () => {
+      open();
+    },
+  };
+};
+
+/** `focusComment` を呼ぶ */
+const focusComment = ({
+  element,
+  id,
+}: {
+  element: CommentsElement;
+  id: string;
+}): Promise<boolean> =>
+  must({ value: element.focusComment, what: "focusComment" }).call(element, id);
+
+/** 前後の文字を指定したコメント */
+const placedComment = ({
+  id,
+  quote,
+  prefix = "",
+  suffix = "",
+}: {
+  id: string;
+  quote: string;
+  prefix?: string;
+  suffix?: string;
+}): MdmarkComment => ({ id, quote, prefix, suffix, body: `本文 ${id}` });
+
+/** 要素が、開いた文書で画面に入り、フォーカスと強調を持つことを確認する */
+const expectFocused = ({
+  opened,
+  target,
+  label,
+}: {
+  opened: FreshPage;
+  target: HTMLElement | undefined;
+  label: string;
+}): void => {
+  const { top, bottom } = must({
+    value: target,
+    what: label,
+  }).getBoundingClientRect();
+  expect(top, label).toBeGreaterThanOrEqual(0);
+  // 小数の位置の丸めの分だけ許す
+  expect(bottom, label).toBeLessThanOrEqual(opened.window.innerHeight + 1);
+  expect(opened.document.activeElement, label).toBe(target);
+  expect(target?.hasAttribute("data-focused"), label).toBe(true);
+};
+
+// focusComment で、同じ文字が複数ある本文でもそのコメントのマーカーへ移り、付け直しの前に呼んだ場合も終わってから移る（正常系（ID を指定してマーカーへ移る））
+test("test_normal_when_comment_focused", async () => {
+  // 準備
+  const gate = createGate();
+  const opened = await openFreshPage(gate);
+  const element: CommentsElement =
+    opened.document.createElement("mdmark-comments");
+  element.innerHTML =
+    '<p>確認の手順を読む。</p><div style="height: 2000px"></div><details><summary>補足</summary><p>確認の手順を開く。</p></details><p>最後に確認の手順を確認する。</p>';
+  opened.document.body.append(element);
+  const comments = [
+    placedComment({ id: "c-1", quote: "確認の手順", prefix: "最後に" }),
+    placedComment({ id: "c-2", quote: "確認の手順", suffix: "を開く。" }),
+    placedComment({ id: "c-3", quote: "無い文字" }),
+  ];
+  const details = must({
+    value: element.querySelector("details"),
+    what: "details",
+  });
+  /** 文字の並びの `index` 番目の段落のマーカー */
+  const markIn = (index: number): HTMLElement | undefined =>
+    commentMarks([...element.querySelectorAll("p")][index] ?? element)[0];
+  // 実行: 代入の直後に続けて呼ぶ
+  element.comments = comments;
+  const first = focusComment({ element, id: "c-2" });
+  const second = focusComment({ element, id: "c-1" });
+  gate.open();
+  // 検証
+  await expect(first).resolves.toBe(false);
+  await expect(second).resolves.toBe(true);
+  expect(commentMarks(element)).toHaveLength(2);
+  expectFocused({ opened, target: markIn(2), label: "代入の直後の c-1" });
+  expect(details.open).toBe(false);
+  // 実行: 付け直しを待っていない場合は、呼んだ時点で移る
+  const moved = focusComment({ element, id: "c-2" });
+  // 検証
+  expect(details.open).toBe(true);
+  expectFocused({ opened, target: markIn(1), label: "c-2" });
+  expect(markIn(2)?.hasAttribute("data-focused")).toBe(false);
+  await expect(moved).resolves.toBe(true);
+  // 実行・検証: 箇所が見つからないコメント
+  const { scrollY } = opened.window;
+  await expect(focusComment({ element, id: "c-3" })).resolves.toBe(false);
+  expect(opened.window.scrollY).toBe(scrollY);
+  expectFocused({ opened, target: markIn(1), label: "c-3 の後" });
+  // 実行・検証: 代入し直した直後
+  element.comments = [...comments];
+  await expect(focusComment({ element, id: "c-1" })).resolves.toBe(true);
+  expectFocused({ opened, target: markIn(2), label: "代入し直した c-1" });
+  expect(opened.document.querySelector(".mdmark-comment-bubble")).toBeNull();
+  expect(opened.errors()).toBe(0);
+});
+
+/** 閉じたセクション・選択されていないタブ・閉じた行の詳細と、コードブロックを持つ文書 */
+const CLOSED_PARTS_MARKDOWN = [
+  "## 外側",
+  "",
+  '<!-- section: {"open": false} -->',
+  "",
+  "### 内側",
+  "",
+  '<!-- section: {"open": false} -->',
+  "",
+  "セクションの単語を読む。",
+  "",
+  "## 部品",
+  "",
+  "<!-- tabs -->",
+  "",
+  "### 甲",
+  "",
+  "甲の中身。",
+  "",
+  "### 乙",
+  "",
+  "タブの単語を読む。",
+  "",
+  "<!-- /tabs -->",
+  "",
+  "| 名前 | 値 |",
+  "| --- | --- |",
+  "| a | 1 |",
+  "",
+  '<!-- row-detail: {"at": 1} -->',
+  "",
+  "詳細の単語を読む。",
+  "",
+  "<!-- /row-detail -->",
+  "",
+  "```ts",
+  "const target = 1;",
+  "```",
+  "",
+].join("\n");
+
+// 中の要素に mount で描いた文書の、閉じたセクション・タブ・行の詳細を開いてマーカーへ移り、色分けの後もマーカーを残す（正常系（閉じたセクション・タブ・行の詳細の中のマーカーへ移る））
+test("test_normal_when_comment_focused_in_closed_parts", async () => {
+  // 準備
+  const opened = await openFreshPage();
+  const element: CommentsElement =
+    opened.document.createElement("mdmark-comments");
+  const el = opened.document.createElement("div");
+  element.append(el);
+  opened.document.body.append(element);
+  opened.mount({
+    el,
+    markdown: CLOSED_PARTS_MARKDOWN,
+    config: {
+      features: { comments: false },
+      syntax: { url: "/fixtures/highlightjs/held-closed-parts/es/" },
+    },
+  });
+  element.comments = [
+    placedComment({ id: "c-1", quote: "セクションの単語" }),
+    placedComment({ id: "c-2", quote: "タブの単語" }),
+    placedComment({ id: "c-3", quote: "詳細の単語" }),
+    placedComment({ id: "c-4", quote: "const target" }),
+  ];
+  const markOf = (text: string): HTMLElement | undefined =>
+    commentMarks(element).find((found) => found.textContent === text);
+  const attributeOf = ({
+    selector,
+    name,
+  }: {
+    selector: string;
+    name: string;
+  }): string | null =>
+    must({ value: el.querySelector(selector), what: selector }).getAttribute(
+      name,
+    );
+  // 実行・検証: 入れ子のセクション
+  await expect(focusComment({ element, id: "c-1" })).resolves.toBe(true);
+  expectFocused({
+    opened,
+    target: markOf("セクションの単語"),
+    label: "セクション",
+  });
+  for (const id of ["外側", "内側"]) {
+    expect(
+      attributeOf({
+        selector: `[aria-controls="section-${id}"]`,
+        name: "aria-expanded",
+      }),
+      id,
+    ).toBe("true");
+  }
+  // 実行・検証: 選択されていないタブ
+  await expect(focusComment({ element, id: "c-2" })).resolves.toBe(true);
+  expectFocused({ opened, target: markOf("タブの単語"), label: "タブ" });
+  expect(
+    [...el.querySelectorAll('[role="tab"]')].map((tab) =>
+      tab.getAttribute("aria-selected"),
+    ),
+  ).toEqual(["false", "true"]);
+  // 実行・検証: 閉じた行の詳細
+  await expect(focusComment({ element, id: "c-3" })).resolves.toBe(true);
+  expectFocused({ opened, target: markOf("詳細の単語"), label: "行の詳細" });
+  expect(
+    attributeOf({
+      selector: "button.mdmark-row-toggle",
+      name: "aria-expanded",
+    }),
+  ).toBe("true");
+  // 実行: 色分けのモジュールの応答を返却する
+  expect(el.querySelector('pre [class^="hljs-"]')).toBeNull();
+  await fetch("/fixtures/highlight-send/held-closed-parts");
+  // 検証
+  await vi.waitFor(
+    () => {
+      expect(
+        el.querySelector('pre [class^="hljs-"] mark.mdmark-comment-mark'),
+      ).not.toBeNull();
+    },
+    { timeout: 5000 },
+  );
+  expect(
+    commentMarks(el.querySelector("pre") ?? el)
+      .map((found) => found.textContent)
+      .join(""),
+  ).toBe("const target");
+  expectFocused({
+    opened,
+    target: markOf("詳細の単語"),
+    label: "色分けの後の行の詳細",
+  });
+});
+
+// マーカーを付けられない状態で focusComment を呼ぶと、例外を投げずに false で解決する（異常系（コメントの箇所へ移れない））
+test("test_error_when_comment_not_focusable", async () => {
+  // 準備
+  const gate = createGate();
+  const held = await openFreshPage(gate);
+  const blocked = await openFreshPage({ file: "missing.js" });
+  const comments = [placedComment({ id: "c-1", quote: "導入の手順" })];
+  /** 本文を持つ要素を作り、フォーカスを持つボタンとスクロールできる余白とともに配置する */
+  const createIn = (opened: FreshPage): CommentsElement => {
+    const { body } = opened.document;
+    body.innerHTML = '<button>前</button><div style="height: 2000px"></div>';
+    body.querySelector("button")?.focus();
+    opened.window.scrollTo(0, 50);
+    const element: CommentsElement =
+      opened.document.createElement("mdmark-comments");
+    element.innerHTML = `<p>${TEXT}</p>`;
+    return element;
+  };
+  const cases: Array<{
+    label: string;
+    opened: FreshPage;
+    run: (element: CommentsElement) => Promise<boolean>;
+  }> = [
+    {
+      label: "comments を代入していない",
+      opened: held,
+      run: (element) => {
+        held.document.body.append(element);
+        return focusComment({ element, id: "c-1" });
+      },
+    },
+    {
+      label: "文書に配置していない",
+      opened: held,
+      run: (element) => {
+        element.comments = comments;
+        return focusComment({ element, id: "c-1" });
+      },
+    },
+    {
+      label: "comments が文字列",
+      opened: held,
+      run: (element) => {
+        held.document.body.append(element);
+        element.comments = "コメント";
+        return focusComment({ element, id: "c-1" });
+      },
+    },
+    {
+      label: "モジュールを待つ間に取り除いた",
+      opened: held,
+      run: async (element) => {
+        held.document.body.append(element);
+        element.comments = comments;
+        const moved = focusComment({ element, id: "c-1" });
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        element.remove();
+        return moved;
+      },
+    },
+    {
+      label: "モジュールの応答が 404",
+      opened: blocked,
+      run: (element) => {
+        blocked.document.body.append(element);
+        element.comments = comments;
+        return focusComment({ element, id: "c-1" });
+      },
+    },
+  ];
+  for (const { label, opened, run } of cases) {
+    // 実行
+    const element = createIn(opened);
+    // 検証
+    await expect(run(element), label).resolves.toBe(false);
+    expect(opened.window.scrollY, label).toBe(50);
+    expect(opened.document.activeElement?.tagName, label).toBe("BUTTON");
+  }
+  gate.open();
 });

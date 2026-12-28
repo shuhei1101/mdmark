@@ -161,6 +161,45 @@ scenarios:
       - 吹き出しと一覧の本文の要素の構造が、`mount` で描いた文書の同じ本文のコメントと同じ
       - 片付けの関数を呼ぶと、吹き出しと一覧が削除される
     test: test_normal_when_comment_markdown_body
+  - name: 正常シナリオ（コード・複数のブロック・コメント済みの文字にコメントを付ける）
+    setup:
+      - name: 利用側のページ
+        description: 正常シナリオ（コメントを付ける）と同じ配布物を読み込み、文中のコードを含む段落と、もう 1 つの段落を持つ要素 1 つを持つ HTML
+      - name: コメントの読み込みと保存の関数
+        description: 正常シナリオ（コメントを付ける）と同じ。保存したコメントは、次の読み込みで返却する
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant S as 読み込みと保存の関数
+        P->>M: 要素と読み込みと保存の関数を指定してコメントを付けられるようにする
+        U->>P: 文中のコードを含む文字から次の段落までを選び、コメントを保存する
+        M->>S: 選んだ文字・前後の文字・本文を指定して保存する
+        U->>P: 付いたマーカーの中の文字を選び、2 件目のコメントを保存する
+        M->>S: 選んだ文字・前後の文字・本文を指定して保存する
+        M-->>P: 2 件のコメントのマーカー
+        P->>M: 片付けの関数を呼び、もう一度コメントを付けられるようにする
+        M-->>P: 同じ箇所のマーカー
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 件とも、選ぶとコメントのボタンが出て、保存に、コードの文字を含む選んだ文字が渡る
+      - 2 件のどちらのコメントも、本文のマーカーから開ける
+      - もう一度コメントを付けられるようにすると、2 件とも同じ箇所にマーカーが付く
+      - 片付けの関数を呼ぶと、マーカーが全て削除され、要素の文字と HTML の構造は呼ぶ前のまま残る
+    test: test_normal_when_comment_range_extended
+    refs:
+      - to: SC-472-80
+        item: scenarios[正常シナリオ（コメント済みの文字にコメントする）]
+        type: references
+        when: コメントを付けられる範囲を変える際に、シナリオ『選んだ箇所にコメントする』の期待値と矛盾しないかを確認する。
 lead: 利用側が、配布物から出したビューを描く関数とコメントを付ける関数を、自分のページの JavaScript・TypeScript と、`registerExtension` の拡張のモジュールから呼び、要素の中にビューを描き、要素の中の選んだ箇所にコメントを付ける。
 primary_actor: 利用側
 stakeholders:
@@ -181,3 +220,5 @@ tags:
   - name: tool:javascript
   - name: topic:コメント
   - name: topic:markdown
+  - name: topic:コード
+  - name: topic:ブロック

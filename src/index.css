@@ -8454,13 +8454,47 @@
       outline-offset: 2px;
     }
 
-    /* 吹き出しを開いているマーカー: 線で囲み、どの箇所のコメントかを示す */
-    &[aria-expanded="true"] {
-      outline: 2px solid var(--mdmark-color-comment-line);
-      outline-offset: 1px;
+    /* 2 件以上のコメントが付いた文字: 下線を二重にする。太くすると 2 本を見分けられなくなるため、ポインターを乗せても太さを変えない */
+    &[data-overlap] {
+      text-decoration-style: double;
+
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
     }
 
-    /* focusComment で移ったマーカー: 地の色を濃くして線で囲み、開いている吹き出しの線より目立たせる */
+    /* 吹き出しを開いているマーカーと focusComment で移ったマーカー: 行の高さと文字の位置を変えない枠線で囲み、どの範囲のコメントかを示す。複数のマーカーに分かれる場合は、文字が連続する側の枠線を省いて 1 つの枠に見せる */
+    &:is([data-focused], [data-expanded]) {
+      /* 後ろに続くマーカーの地の色より手前に線を描く */
+      position: relative;
+      margin-inline: -2px;
+      padding: 2px 0;
+      border: 2px solid var(--mdmark-color-comment-line);
+      border-radius: 4px;
+      background-clip: padding-box;
+      /* 下線を枠線の内側に収める */
+      text-underline-offset: 0.12em;
+
+      &[data-overlap] {
+        text-decoration-thickness: 1px;
+      }
+
+      &[data-join-start] {
+        margin-inline-start: 0;
+        border-inline-start: 0;
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+      }
+
+      &[data-join-end] {
+        margin-inline-end: 0;
+        border-inline-end: 0;
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+      }
+    }
+
+    /* focusComment で移ったマーカー: 地の色を濃くし、開いている吹き出しの箇所より目立たせる */
     &[data-focused] {
       background: color-mix(
         in oklab,
@@ -8468,8 +8502,6 @@
         var(--mdmark-color-bg)
       );
       color: var(--mdmark-color-text);
-      outline: 2px solid var(--mdmark-color-comment-line);
-      outline-offset: 2px;
 
       /* 中のリンクと色を付けた文字も、濃くした地の上で読めるよう本文の色にする */
       * {
@@ -8632,6 +8664,43 @@
     color: var(--mdmark-color-muted);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: var(--mdmark-comment-quote-lines, 2);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* 吹き出しの高さ: 画面に収め、タイトルと閉じるボタンを残して、コメントの並びを枠の中でスクロールする */
+  .mdmark-comment-bubble {
+    grid-template-rows: auto minmax(0, 1fr);
+    max-height: min(28rem, calc(100dvh - 16px));
+  }
+
+  /* 吹き出しのコメントの並び: 操作のボタンが枠の余白へはみ出すため、余白までをスクロールの範囲に含める */
+  .mdmark-comment-groups {
+    min-height: 0;
+    margin-block-end: -0.75rem;
+    margin-inline-end: -0.75rem;
+    padding-block-end: 0.75rem;
+    padding-inline-end: 0.75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    &:focus-visible {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: 2px;
+    }
+
+    .mdmark-comment-quote {
+      margin-block-end: 0.4rem;
+    }
+  }
+
+  /* 2 つ目からの範囲: 同じ範囲のコメントの間より広い間隔で区切り、範囲ごとのまとまりを示す */
+  .mdmark-comment-group + .mdmark-comment-group {
+    margin-block-start: 1.5rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--mdmark-color-border);
   }
 
   /* 閉じるボタン: アイコンだけの四角のボタン */

@@ -127,6 +127,19 @@ import {
   readPathPoints,
 } from "../map-lines.ts";
 import { preloadParts } from "../part-modules.ts";
+import {
+  commentField,
+  commentMarks,
+  commentOn,
+  createKeepingStore,
+  expectNoCommentButton,
+  markedText,
+  pressMark,
+  selectBetween,
+  submitComment,
+  typeComment,
+  waitCommentButton,
+} from "./comment-selection.ts";
 import { ALIASES, AVOID_DOC_ID, AVOID_INDEX } from "./index-render.ts";
 import {
   cellAt,
@@ -16441,11 +16454,14 @@ type PausedRequest = {
   request: { url: string; method: string };
 };
 
-/** jsDelivr の Lucide のアイコンへの要求に回答する関数（`stubLucide` が差し替える） */
+/** Lucide のアイコンへの要求への回答（`fail` は通信の失敗） */
+type LucideAnswer = { status: number; body?: string } | "fail";
+
+/** jsDelivr の Lucide のアイコンへの要求に回答する関数（`stubLucide` が差し替える。Promise を返却すると、解決するまで応答を待たせる） */
 let lucideResponder:
   | ((
       request: PausedRequest["request"],
-    ) => { status: number; body?: string } | "fail")
+    ) => LucideAnswer | Promise<LucideAnswer>)
   | undefined;
 /** 受けた要求（`stubLucide` ごとに空にする） */
 const lucideRequests: string[] = [];
@@ -16492,23 +16508,23 @@ const stubLucide = async (
         return;
       }
       lucideRequests.push(`${request.method} ${request.url}`);
-      const answer = lucideResponder?.(request) ?? "fail";
-      if (answer === "fail") {
-        void session.send("Fetch.failRequest", {
-          requestId,
-          errorReason: "Failed",
-        });
-        return;
-      }
-      void session.send("Fetch.fulfillRequest", {
-        requestId,
-        responseCode: answer.status,
-        responseHeaders: [
-          { name: "Content-Type", value: "text/javascript" },
-          { name: "Access-Control-Allow-Origin", value: "*" },
-        ],
-        body: btoa(answer.body ?? ""),
-      });
+      void Promise.resolve(lucideResponder?.(request) ?? "fail").then(
+        (answer) =>
+          answer === "fail"
+            ? session.send("Fetch.failRequest", {
+                requestId,
+                errorReason: "Failed",
+              })
+            : session.send("Fetch.fulfillRequest", {
+                requestId,
+                responseCode: answer.status,
+                responseHeaders: [
+                  { name: "Content-Type", value: "text/javascript" },
+                  { name: "Access-Control-Allow-Origin", value: "*" },
+                ],
+                body: btoa(answer.body ?? ""),
+              }),
+      );
     });
   }
   await session.send("Fetch.enable", {
@@ -16537,6 +16553,12 @@ const stubLucide = async (
 
 /** Lucide のアイコンのモジュールの代役（構造を 1 つ持つ） */
 const LUCIDE_MODULE = 'export default [["path",{"d":"M3 12h18"}]];';
+
+/** 描けずに行内のコードに戻したアイコンの文字を、文書の順に並べて返却する */
+const fallbackIconNames = (el: Element): string[] =>
+  [...el.querySelectorAll("code[data-mdmark-icon-fallback]")].map(
+    (code) => code.textContent,
+  );
 
 /** まとめていない名前のアイコンを持つ文書 */
 const UNBUNDLED_ICONS_MARKDOWN = [
@@ -16602,7 +16624,7 @@ test("test_error_when_icon_not_in_lucide", async () => {
     });
     // 検証
     await vi.waitFor(() => {
-      expect(el.innerHTML).toContain("<code>icon:no-such-icon</code>");
+      expect(fallbackIconNames(el)).toEqual(["icon:no-such-icon"]);
     });
     const warning = find({
       type: Element,
@@ -16643,8 +16665,9 @@ test("test_error_when_icons_unreachable", async () => {
     await vi.waitFor(() => {
       expect(el.querySelectorAll(".mdmark-notice")).toHaveLength(1);
     });
-    expect(el.innerHTML).toContain("<code>icon:ship</code>");
-    expect(el.innerHTML).toContain("<code>icon:compass</code>");
+    expect(new Set(fallbackIconNames(el))).toEqual(
+      new Set(["icon:ship", "icon:compass"]),
+    );
     expect(
       find({ type: Element, el, selector: ".mdmark-notice" }).textContent,
     ).toContain("Lucide");
@@ -47234,3 +47257,891 @@ test("test_normal_when_table_printed_after_media_switched_across_browsers", asyn
     }
   });
 });
+
+// ─── コメントを付けられる範囲の拡大と、閉じた中への移動 ───
+
+/** コメントの機能をオンにした `mount` の指定 */
+const commentOptions = ({
+  markdown,
+  store,
+  config = {},
+}: {
+  markdown: string;
+  store: MdmarkCommentStore;
+  config?: { syntax?: { url: string }; features?: Record<string, boolean> };
+}) => ({
+  markdown,
+  config: {
+    ...config,
+    features: { ...config.features, comments: true },
+  },
+  docId: "guide",
+  commentStore: store,
+});
+
+/** コードブロックに付けるコメントの文字 */
+const CODE_QUOTE = 'theme = "paper"';
+
+/** 文中のコードを持つ段落と、言語 `ts` のコードブロックを持つ文書 */
+const COMMENT_CODE_MARKDOWN = `設定の \`theme\` に名前を記載する。\n\n\`\`\`ts\nconst ${CODE_QUOTE};\n\`\`\`\n`;
+
+// 文中のコードとコードブロックの文字にコメントを付け、色分けの後もマーカーと入力欄を残す（正常系（コードの文字にコメントを付ける））
+test("test_normal_when_comment_on_code", async () => {
+  // 準備
+  const name = "held-comment-code";
+  const config = { syntax: { url: highlightUrl(name) } };
+  const writeText = vi.fn<(text: string) => Promise<void>>(() =>
+    Promise.resolve(),
+  );
+  stubClipboard(writeText);
+  const store = createKeepingStore();
+  const el = createElement();
+  await mountTracked({
+    el,
+    opts: commentOptions({ markdown: COMMENT_CODE_MARKDOWN, store, config }),
+  });
+  const plain = createElement();
+  await mountTracked({
+    el: plain,
+    opts: { markdown: COMMENT_CODE_MARKDOWN, config },
+  });
+  await vi.waitFor(() => {
+    expect(store.load).toHaveBeenCalledTimes(1);
+  });
+  const paragraph = find({ type: Element, el, selector: "p" });
+  const pre = find({ type: Element, el, selector: "pre" });
+  const sentence = "設定の theme に名前を記載する。";
+  // 実行: 段落の全体・文中のコード・コードブロックの文字を選んで保存する
+  for (const [element, quote] of [
+    [paragraph, sentence],
+    [find({ type: Element, el: paragraph, selector: "code" }), "theme"],
+    [pre, CODE_QUOTE],
+  ] as const) {
+    const end = { element, text: quote };
+    await commentOn({ from: end, to: end, body: quote });
+  }
+  // 検証
+  expect(store.saved.map(({ quote }) => quote)).toEqual([
+    sentence,
+    "theme",
+    CODE_QUOTE,
+  ]);
+  expect(markedText(paragraph)).toBe(sentence);
+  expect(markedText(pre)).toBe(CODE_QUOTE);
+  // 実行: 入力欄に本文を記載してから、色分けのモジュールの応答を返却する
+  const paper = { element: pre, text: "paper" };
+  selectBetween({ from: paper, to: paper });
+  (await waitCommentButton()).click();
+  typeComment("色分けの前に記載した本文");
+  const field = commentField();
+  await fetch(`/fixtures/highlight-send/${name}`);
+  await vi.waitFor(() => {
+    expect(coloredLanguages(el)).toEqual(["language-ts"]);
+    expect(coloredLanguages(plain)).toEqual(["language-ts"]);
+  });
+  // 検証
+  expect(commentField()).toBe(field);
+  expect(field.value).toBe("色分けの前に記載した本文");
+  expect(document.activeElement).toBe(field);
+  expect(store.load).toHaveBeenCalledTimes(1);
+  expect(markedText(pre)).toBe(CODE_QUOTE);
+  // 実行
+  await submitComment();
+  // 検証
+  expect(store.saved.at(-1)?.quote).toBe("paper");
+  expect(markedText(pre)).toBe(CODE_QUOTE);
+  expect(pressMark(commentMarks(pre)[0])).toEqual({
+    title: `「${CODE_QUOTE}」へのコメント`,
+    bodies: [CODE_QUOTE],
+  });
+  const codeText = (root: Element): string =>
+    find({ type: Element, el: root, selector: "pre code" }).textContent;
+  expect(codeText(el)).toBe(codeText(plain));
+  // 実行・検証: コピーで書き込む文字が、コメントの無い文書と同じ
+  for (const root of [el, plain]) {
+    codeCopyButtons(root)[0]?.click();
+  }
+  await vi.waitFor(() => {
+    expect(writeText).toHaveBeenCalledTimes(2);
+  });
+  expect(writeText.mock.calls[0]).toEqual(writeText.mock.calls[1]);
+  // 実行・検証: 色分けのモジュールが 404
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  const missing = createElement();
+  await mountTracked({
+    el: missing,
+    opts: commentOptions({
+      markdown: COMMENT_CODE_MARKDOWN,
+      store,
+      config: { syntax: { url: MISSING_HIGHLIGHT_URL } },
+    }),
+  });
+  await vi.waitFor(() => {
+    expect(loggedText(spy)).toContain(MISSING_HIGHLIGHT_URL);
+    expect(
+      markedText(find({ type: Element, el: missing, selector: "pre" })),
+    ).toBe(CODE_QUOTE);
+  });
+  expect(coloredLanguages(missing)).toEqual([]);
+});
+
+/** 2 つの段落・2 列 2 行の表・段落・コードブロックを持つ文書 */
+const COMMENT_BLOCKS_MARKDOWN = [
+  "導入の手順を整える。",
+  "",
+  "設定の手順を整える。",
+  "",
+  "| 名前 | 値 |",
+  "| --- | --- |",
+  "| 甲 | 乙 |",
+  "| 丙 | 丁 |",
+  "",
+  "つなぎの段落。",
+  "",
+  "```ts",
+  "const a = 1;",
+  "```",
+  "",
+].join("\n");
+
+/** 表の行ごとのセルの幅と高さ */
+const cellSizes = (el: Element): string[][] =>
+  [...find({ type: HTMLTableElement, el, selector: "table" }).rows].map((row) =>
+    [...row.cells].map((cell) => {
+      const { width, height } = cell.getBoundingClientRect();
+      return `${width.toFixed(1)}x${height.toFixed(1)}`;
+    }),
+  );
+
+// 2 つの段落・表の 2 つのセル・段落とコードブロックにまたがる文字に、表の構造を変えずにコメントを付ける（正常系（複数のブロックにまたがってコメントを付ける））
+test("test_normal_when_comment_across_blocks", async () => {
+  // 準備
+  const store = createKeepingStore();
+  const el = createElement();
+  const outside = createElement();
+  outside.innerHTML = "<p>文書の後ろの段落</p>";
+  const options = commentOptions({
+    markdown: COMMENT_BLOCKS_MARKDOWN,
+    store,
+    config: { features: { syntax: false } },
+  });
+  const handle = await mountTracked({ el, opts: options });
+  await vi.waitFor(() => {
+    expect(store.load).toHaveBeenCalledTimes(1);
+  });
+  const parts = () => {
+    const [first, second, bridge] = itemsOf({
+      list: [...el.querySelectorAll(".mdmark-content > p")],
+      count: 3,
+    });
+    const [, right, left] = itemsOf({
+      list: [...el.querySelectorAll("tbody td")],
+      count: 4,
+    });
+    return {
+      first,
+      second,
+      bridge,
+      right,
+      left,
+      pre: find({ type: Element, el, selector: "pre" }),
+    };
+  };
+  const { first, second, bridge, right, left, pre } = parts();
+  const sizes = cellSizes(el);
+  // 実行: 3 通りの範囲を選んで保存する
+  const hosts = [
+    await commentOn({
+      from: { element: first, text: "導入の" },
+      to: { element: second, text: "設定の手順" },
+      body: "2 つの段落",
+    }),
+    await commentOn({
+      from: { element: right, text: "乙" },
+      to: { element: left, text: "丙" },
+      body: "2 つのセル",
+    }),
+    await commentOn({
+      from: { element: bridge, text: "つなぎ" },
+      to: { element: pre, text: "const a = 1;" },
+      body: "段落とコード",
+    }),
+  ];
+  // 検証: 選んだ文字を全て持ち、帯の言語名とボタンの文字を持たない
+  const quotes = store.saved.map(({ quote }) => quote.split(/\s*\n\s*/));
+  expect(quotes).toEqual([
+    ["導入の手順を整える。", "設定の手順"],
+    ["乙", "丙"],
+    ["つなぎの段落。", "const a = 1;"],
+  ]);
+  // 検証: ボタンは、最後の文字を含むブロックの直後
+  expect(hosts).toEqual([
+    second,
+    find({ type: Element, el, selector: "table" }),
+    find({ type: Element, el, selector: ".mdmark-code" }),
+  ]);
+  /** マーカーの付き方を確認する */
+  const expectMarked = (): void => {
+    const now = parts();
+    expect(
+      [now.first, now.second, now.right, now.left, now.bridge, now.pre].map(
+        markedText,
+      ),
+    ).toEqual([
+      "導入の手順を整える。",
+      "設定の手順",
+      "乙",
+      "丙",
+      "つなぎの段落。",
+      "const a = 1;",
+    ]);
+    expect(
+      el.querySelector(
+        ":is(table, thead, tbody, tr) > mark, button mark, mark mark",
+      ),
+    ).toBeNull();
+    expect(el.querySelector(".mdmark-comment-orphans")).toBeNull();
+  };
+  expectMarked();
+  expect(cellSizes(el)).toEqual(sizes);
+  expect(
+    commentMarks(el)
+      .filter((mark) => mark.tabIndex === 0)
+      .map((mark) => mark.textContent),
+  ).toEqual(["導入の手順を整える。", "乙", "つなぎの段落。"]);
+  await vi.waitFor(() => {
+    expect(marginMarkers(el)).toHaveLength(3);
+  });
+  // 実行・検証: どのマーカーを押しても、同じコメントの吹き出しが開く
+  for (const [element, body] of [
+    [first, "2 つの段落"],
+    [second, "2 つの段落"],
+    [left, "2 つのセル"],
+    [pre, "段落とコード"],
+  ] as const) {
+    expect(pressMark(commentMarks(element).at(-1)).bodies, body).toEqual([
+      body,
+    ]);
+    await userEvent.keyboard("{Escape}");
+  }
+  // 実行・検証: 文書の外まで選ぶ
+  selectBetween({
+    from: { element: first, text: "導入の" },
+    to: { element: outside, text: "文書の後ろ" },
+  });
+  await expectNoCommentButton("文書の外まで");
+  // 実行・検証: 描き直す
+  handle.update({ markdown: COMMENT_BLOCKS_MARKDOWN });
+  await vi.waitFor(() => {
+    expect(store.load).toHaveBeenCalledTimes(2);
+    expect(commentMarks(el)).toHaveLength(6);
+  });
+  expectMarked();
+});
+
+// コメント済みの文字と一部が重なる文字にコメントを付け、重なる文字から全てのコメントを範囲ごとに開く（正常系（重なる範囲にコメントを付ける））
+test("test_normal_when_comments_overlapped", async () => {
+  // 準備
+  const saved = [THEME_COMMENT];
+  const store = {
+    load: () => Promise.resolve([...saved]),
+    save: ({ comment }: { comment: Omit<MdmarkComment, "id"> }) => {
+      const stored = { id: `c${String(saved.length + 1)}`, ...comment };
+      saved.push(stored);
+      return Promise.resolve(stored);
+    },
+    remove: vi.fn(({ id }: { docId: string; id: string }) => {
+      saved.splice(
+        saved.findIndex((comment) => comment.id === id),
+        1,
+      );
+      return Promise.resolve();
+    }),
+  };
+  const el = createElement();
+  await mountTracked({
+    el,
+    opts: commentOptions({ markdown: `${COMMENT_TEXT}\n`, store }),
+  });
+  await vi.waitFor(() => {
+    expect(commentMarks(el)).toHaveLength(1);
+  });
+  const paragraph = find({ type: Element, el, selector: "p" });
+  const textsOf = (): string[] =>
+    commentMarks(el).map((mark) => mark.textContent);
+  // 実行: マーカーの中の文字を選び、c2 と c3 を保存する
+  for (const quote of ["テーマの変数", "変数で変える"]) {
+    const end = { element: paragraph, text: quote };
+    await commentOn({ from: end, to: end, body: `${quote}の本文` });
+  }
+  // 検証
+  expect(saved.map(({ id, quote }) => [id, quote])).toEqual([
+    ["c1", "テーマの変数"],
+    ["c2", "テーマの変数"],
+    ["c3", "変数で変える"],
+  ]);
+  expect(textsOf()).toEqual(["テーマの", "変数", "で変える"]);
+  expect(el.querySelector("mark mark")).toBeNull();
+  expect(
+    [...el.querySelectorAll("mark[data-overlap]")].map(
+      (mark) => mark.textContent,
+    ),
+  ).toEqual(["テーマの", "変数"]);
+  expect(
+    (await axeViolations(el)).filter((line) =>
+      line.startsWith("nested-interactive"),
+    ),
+  ).toEqual([]);
+  /** 吹き出しのまとまりごとの、画面に出ている先頭の文字とコメントの `id` */
+  const groups = (): Array<{ label: string; ids: string[] }> =>
+    [
+      ...document.querySelectorAll(
+        ".mdmark-comment-bubble .mdmark-comment-group",
+      ),
+    ].map((group) => {
+      const label = find({
+        type: HTMLElement,
+        el: group,
+        selector: ":scope > .mdmark-comment-quote",
+      });
+      return {
+        label: isShown(label) ? label.textContent : "",
+        ids: [
+          ...group.querySelectorAll<HTMLElement>("li[data-comment-id]"),
+        ].map((item) => item.dataset["commentId"] ?? ""),
+      };
+    });
+  // 実行・検証: 1 つの範囲のみのマーカー
+  expect(pressMark(commentMark({ el, text: "テーマの" })).title).toBe(
+    "「テーマの変数」へのコメント",
+  );
+  expect(groups()).toEqual([{ label: "", ids: ["c1", "c2"] }]);
+  await userEvent.keyboard("{Escape}");
+  // 実行・検証: 重なる文字のマーカーで Enter を押す
+  commentMark({ el, text: "変数" }).focus();
+  await userEvent.keyboard("{Enter}");
+  const title = find({
+    type: HTMLElement,
+    el: document.body,
+    selector: ".mdmark-comment-bubble .mdmark-comment-head p",
+  });
+  expect(title.textContent).toBe("コメント 3 件");
+  expect(groups()).toEqual([
+    { label: "「テーマの変数」へのコメント", ids: ["c1", "c2"] },
+    { label: "「変数で変える」へのコメント", ids: ["c3"] },
+  ]);
+  // 実行: c3 を削除する
+  for (const action of ["remove", "confirm-remove"]) {
+    find({
+      type: HTMLButtonElement,
+      el: document.body,
+      selector: `li[data-comment-id="c3"] [data-action="${action}"]`,
+    }).click();
+  }
+  // 検証
+  await vi.waitFor(() => {
+    expect(title.textContent).toBe("「テーマの変数」へのコメント");
+  });
+  expect(store.remove).toHaveBeenCalledWith({ docId: "guide", id: "c3" });
+  expect(groups()).toEqual([{ label: "", ids: ["c1", "c2"] }]);
+  expect(textsOf()).toEqual(["テーマの", "変数"]);
+  expect(paragraph.textContent).toBe(COMMENT_TEXT);
+});
+
+// コードの文字を持たないコメントを、以前の規則の文字で探して同じ箇所に付ける（正常系（以前のバージョンで保存したコメントの箇所を探す））
+test("test_normal_when_comments_saved_without_code_text", async () => {
+  // 準備
+  const store = createEditableStore([
+    {
+      id: "c1",
+      quote: "名前",
+      prefix: "設定の  に",
+      suffix: "を記載する。",
+      body: "コードの後ろの文字",
+    },
+    {
+      id: "c2",
+      quote: "設定の  に名前を記載する。",
+      prefix: "",
+      suffix: "",
+      body: "コードを含む一文",
+    },
+  ]);
+  const el = createElement();
+  // 実行
+  await mountTracked({
+    el,
+    opts: commentOptions({
+      markdown: "名前を決める。\n\n設定の `theme` に名前を記載する。\n",
+      store,
+    }),
+  });
+  // 検証
+  await vi.waitFor(() => {
+    expect(commentMarks(el)).not.toHaveLength(0);
+  });
+  const [first, second] = itemsOf({
+    list: [...el.querySelectorAll(".mdmark-content > p")],
+    count: 2,
+  });
+  expect(commentMarks(first)).toEqual([]);
+  expect(markedText(second)).toBe("設定の theme に名前を記載する。");
+  expect(pressMark(commentMark({ el: second, text: "名前" })).bodies).toEqual([
+    "コードを含む一文",
+    "コードの後ろの文字",
+  ]);
+  expect(el.querySelector(".mdmark-comment-orphans")).toBeNull();
+  expect(store.save).not.toHaveBeenCalled();
+  expect(store.update).not.toHaveBeenCalled();
+});
+
+/** 元の記法を持つ文書の、同じ文字 */
+const RAW_WORD = "確認の手順";
+
+/** CSV の表・map の図・mermaid の図・色分けするコードブロックと、同じ文字を持つ段落を持つ文書。描けない図と、描けないアイコンも持つ */
+const RAW_SOURCES_MARKDOWN = [
+  '<!-- table: {"kind": "data"} -->',
+  "",
+  "```csv",
+  "名前,内容",
+  `一つ目,${RAW_WORD}`,
+  "```",
+  "",
+  "<!-- /table -->",
+  "",
+  mapRange({
+    args: '{"title": "流れ"}',
+    mermaid: `flowchart LR\n  a[${RAW_WORD}] --> b[終わり]\n`,
+    data: `{"version": 1, "notes": {"a": {"text": "${RAW_WORD}の補足"}}}`,
+  }),
+  "```mermaid",
+  `pie title ${RAW_WORD}`,
+  '  "受付" : 1',
+  "```",
+  "",
+  `一番の段落で${RAW_WORD}を読む。`,
+  "",
+  "```ts",
+  "const a = 1;",
+  "```",
+  "",
+  "先頭の単語で始まる段落。",
+  "",
+  mapRange({
+    args: '{"title": "閉じた流れ", "collapse": {"open": false}}',
+    mermaid: "flowchart LR\n  c[受付] --> d[回答]\n",
+  }),
+  `折りたたみの後で${RAW_WORD}を読む。`,
+  "",
+  "```mermaid",
+  "pie title 誤りのある図",
+  "  受付 ::: 1",
+  "```",
+  "",
+  `誤りの後で${RAW_WORD}を読む。`,
+  "",
+  `最後の段落は \`icon:no-such-mark\` と索引と脚注[^1]を挟んで${RAW_WORD}を読む。`,
+  "",
+  "[^1]: 脚注の中身",
+  "",
+].join("\n");
+
+/** `RAW_SOURCES_MARKDOWN` の用語 */
+const RAW_SOURCES_INDEX: MdmarkIndex = {
+  schema: 2,
+  docs: [],
+  terms: [{ id: "index", term: "索引", meaning: "文書を並べたファイル" }],
+};
+
+/** map と mermaid の部品のモジュールを、指定した関数で読み込む配布物を読み込む（読み込みの記録を分けるため、`name` ごとに別の URL にする） */
+const loadBuiltWithLoaders = async ({
+  name,
+  load,
+}: {
+  name: string;
+  load: (url: string) => Promise<Record<string, unknown>>;
+}): Promise<Built> => {
+  await loadStylesheet();
+  const loaded: Built = unchecked(
+    await import(/* @vite-ignore */ `${distUrl("index.js")}?case=${name}`),
+  );
+  loaded.setPartModuleLoader({
+    name: "map",
+    loader: () => load(distUrl("map.js")),
+  });
+  loaded.setPartModuleLoader({
+    name: "mermaid",
+    loader: () => load(mermaidUrl(name)),
+  });
+  return loaded;
+};
+
+/** `prefix` で始まる段落 */
+const paragraphOf = ({
+  el,
+  prefix,
+}: {
+  el: Element;
+  prefix: string;
+}): Element =>
+  defined(
+    [...el.querySelectorAll(".mdmark-content > p")].find((paragraph) =>
+      paragraph.textContent.startsWith(prefix),
+    ),
+  );
+
+/** `RAW_SOURCES_MARKDOWN` に付けた 6 件のコメントが、付けた箇所のみにあることを確認する */
+const expectRawSourceMarks = ({
+  el,
+  lastQuote,
+  label,
+}: {
+  el: Element;
+  /** 最後の段落のコメントの `quote` */
+  lastQuote: string;
+  label: string;
+}): void => {
+  const marked = [
+    defined(
+      [...el.querySelectorAll("td")].find((cell) =>
+        cell.textContent.includes(RAW_WORD),
+      ),
+    ),
+    ...["一番", "先頭", "折りたたみ", "誤り", "最後"].map((prefix) =>
+      paragraphOf({ el, prefix }),
+    ),
+  ].map(markedText);
+  expect(marked, label).toEqual([
+    RAW_WORD,
+    RAW_WORD,
+    "先頭の単語",
+    RAW_WORD,
+    RAW_WORD,
+    lastQuote,
+  ]);
+  expect(markedText(el), label).toBe(marked.join(""));
+  expect(el.querySelector(".mdmark-comment-orphans"), label).toBeNull();
+};
+
+// 元の記法・図・状態で変わる文字を除外し、図を描く前後と操作の後で同じ箇所にマーカーを付ける（正常系（元の記法と図を持つ文書のコメントの箇所））
+test(
+  "test_normal_when_comments_with_raw_sources",
+  async () => {
+    // 準備
+    const gate = createGate();
+    const stub = await stubLucide(async () => {
+      await gate.wait;
+      return { status: 404 };
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    stubClipboard(() => Promise.resolve());
+    const store = createKeepingStore();
+    const options = {
+      ...commentOptions({
+        markdown: RAW_SOURCES_MARKDOWN,
+        store,
+        config: { features: { syntax: false } },
+      }),
+      index: RAW_SOURCES_INDEX,
+    };
+    try {
+      const built = await loadBuiltWithLoaders({
+        name: "raw-sources",
+        load: async (url) => {
+          await gate.wait;
+          return unchecked(import(/* @vite-ignore */ url));
+        },
+      });
+      const el = createElement();
+      const handle = built.mount({ el, ...options });
+      handles.push(handle);
+      await vi.waitFor(() => {
+        expect(store.load).toHaveBeenCalledTimes(1);
+      });
+      const cell = defined(
+        [...el.querySelectorAll("td")].find((candidate) =>
+          candidate.textContent.includes(RAW_WORD),
+        ),
+      );
+      // 実行: 図とアイコンを描く前に、2 つ目の段落を除く 5 件を保存する
+      for (const element of [
+        cell,
+        ...["一番", "折りたたみ", "誤り"].map((prefix) =>
+          paragraphOf({ el, prefix }),
+        ),
+      ]) {
+        const end = { element, text: RAW_WORD };
+        await commentOn({ from: end, to: end, body: "同じ文字" });
+      }
+      const last = paragraphOf({ el, prefix: "最後" });
+      await commentOn({
+        from: { element: last, text: "最後の段落は" },
+        to: { element: last, text: "を読む。" },
+        body: "段落の全体",
+      });
+      // 検証: アイコンの名前と、用語と脚注のツールチップの文字を持たない
+      const lastQuote = defined(store.saved.at(-1)).quote;
+      for (const text of ["no-such-mark", "文書を並べた", "脚注の中身"]) {
+        expect(lastQuote).not.toContain(text);
+      }
+      expect(lastQuote).toContain("索引");
+      // 実行: コードのコピーのボタンを押した直後に、2 つ目の段落のコメントを保存する
+      const copied = defined(
+        codeCopyButtons(el).find((button) =>
+          button.closest(".mdmark-code")?.textContent.includes("const a = 1;"),
+        ),
+      );
+      copied.click();
+      await vi.waitFor(() => {
+        expect(copied.getAttribute("aria-label")).toContain("コピーしました");
+      });
+      const head = {
+        element: paragraphOf({ el, prefix: "先頭" }),
+        text: "先頭の単語",
+      };
+      await commentOn({ from: head, to: head, body: "コピーの直後" });
+      // 検証: 直前の文字が、コードと段落の文字のみになる
+      expect(defined(store.saved.at(-1)).prefix).toMatch(
+        /を読む。\s*const a = 1;\s*$/,
+      );
+      // 検証: どのコメントの直前の文字も、通知・言語名・元の記法・図の文字を持たない
+      expect(store.saved).toHaveLength(6);
+      for (const { quote, prefix } of store.saved) {
+        expect(prefix, quote).not.toMatch(
+          /コピー|\bts\b|pie|flowchart|受付|回答|終わり|notes|流れ|誤りのある図/,
+        );
+      }
+      expectRawSourceMarks({ el, lastQuote, label: "図を描く前" });
+      // 実行: 図とアイコンのモジュールの応答を返却する
+      gate.open();
+      await vi.waitFor(
+        () => {
+          expect(
+            el.querySelector(".mdmark-map figure.mdmark-diagram"),
+          ).not.toBeNull();
+          expect(el.querySelector("details.map-collapse")).not.toBeNull();
+          expect(mermaidFigures(el)).toHaveLength(1);
+          expect(fallbackIconNames(el)).toEqual(["icon:no-such-mark"]);
+          expect(
+            el.querySelectorAll(".mdmark-syntax-warning").length,
+          ).toBeGreaterThanOrEqual(2);
+        },
+        { timeout: MERMAID_WAIT_MS },
+      );
+      expectRawSourceMarks({ el, lastQuote, label: "図を描いた後" });
+      await handle.reloadComments();
+      // 検証
+      expectRawSourceMarks({
+        el,
+        lastQuote,
+        label: "図を描いた後の再読み込み",
+      });
+      expect(
+        el.querySelector(
+          ":is(pre.mdmark-raw, .mdmark-map, [data-mdmark-mermaid], figure.mdmark-diagram) mark",
+        ),
+      ).toBeNull();
+      // 実行: 元の CSV を表示する
+      const table = find({
+        type: HTMLElement,
+        el,
+        selector: '.mdmark-table[data-source="csv"]',
+      });
+      chooseTableMenuItem({ table, action: "raw" });
+      const raw = find({
+        type: Element,
+        el: table,
+        selector: "pre.mdmark-raw",
+      });
+      const word = { element: raw, text: RAW_WORD };
+      selectBetween({ from: word, to: word });
+      // 検証
+      await expectNoCommentButton("元の CSV");
+      // 実行: 表に戻して、もう一度読み込む
+      find({
+        type: HTMLButtonElement,
+        el: table,
+        selector: "button.mdmark-raw-toggle",
+      }).click();
+      await handle.reloadComments();
+      // 検証
+      expectRawSourceMarks({ el, lastQuote, label: "表に戻した後" });
+      // 実行: 図のモジュールの応答を 404 に切り替えて描き直す
+      const blocked = await loadBuiltWithLoaders({
+        name: "raw-sources-missing",
+        load: (url) =>
+          unchecked(
+            import(
+              /* @vite-ignore */ `/fixtures/missing/${encodeURIComponent(url)}`
+            ),
+          ),
+      });
+      const missing = createElement();
+      handles.push(blocked.mount({ el: missing, ...options }));
+      await vi.waitFor(() => {
+        expect(missing.querySelectorAll(".mdmark-notice")).toHaveLength(4);
+        expect(commentMarks(missing)).not.toHaveLength(0);
+      });
+      // 検証
+      expectRawSourceMarks({ el: missing, lastQuote, label: "404" });
+      for (const selector of [".mdmark-map pre", "[data-mdmark-mermaid] pre"]) {
+        const element = find({ type: Element, el: missing, selector });
+        const end = { element, text: RAW_WORD };
+        selectBetween({ from: end, to: end });
+        await expectNoCommentButton(selector);
+      }
+    } finally {
+      gate.open();
+      await stub.restore();
+    }
+  },
+  MERMAID_WAIT_MS * 2,
+);
+
+/** 画面の高さを超える段落の後ろに、入れ子の閉じた折りたたみを持つ文書 */
+const NESTED_DETAILS_MARKDOWN = [
+  ...Array.from(
+    { length: 40 },
+    (...[, index]) => `${String(index + 1)} 番目の段落。\n`,
+  ),
+  '<!-- details: {"title": "外側"} -->',
+  "",
+  '<!-- details: {"title": "内側"} -->',
+  "",
+  "内側の単語と脚注の番号[^1]を持つ段落。",
+  "",
+  "<!-- /details -->",
+  "",
+  "<!-- /details -->",
+  "",
+  "[^1]: 脚注の中身",
+  "",
+].join("\n");
+
+// focusComment と脚注の戻るリンクで、移動先を囲む閉じた details を開く（正常系（閉じた details の中へ移る））
+test("test_normal_when_focused_in_closed_details", async () => {
+  // 準備
+  window.scrollTo(0, 0);
+  const store = createCommentStore([
+    quoteComment({ id: "d1", quote: "内側の単語" }),
+  ]);
+  const options = {
+    ...commentOptions({ markdown: NESTED_DETAILS_MARKDOWN, store }),
+    documentKey: "nested-details",
+  };
+  const el = createElement();
+  const handle = await mountTracked({ el, opts: options });
+  await vi.waitFor(() => {
+    expect(commentMarks(el)).toHaveLength(1);
+  });
+  /** 入れ子の折りたたみが開いているか（外側から） */
+  const opened = (): boolean[] =>
+    [
+      ...el.querySelectorAll<HTMLDetailsElement>(
+        "details:not(.mdmark-footnotes)",
+      ),
+    ].map(({ open }) => open);
+  /** 要素が画面に入り、フォーカスを持つことを確認する */
+  const expectReached = (target: Element): void => {
+    const { top, bottom } = target.getBoundingClientRect();
+    expect(top).toBeGreaterThanOrEqual(0);
+    // 小数の位置の丸めの分だけ許す
+    expect(bottom).toBeLessThanOrEqual(window.innerHeight + 1);
+    expect(document.activeElement).toBe(target);
+  };
+  expect(opened()).toEqual([false, false]);
+  // 実行
+  handle.focusComment("d1");
+  // 検証
+  expect(opened()).toEqual([true, true]);
+  const mark = commentMark({ el, text: "内側の単語" });
+  expectReached(mark);
+  expect(mark.hasAttribute("data-focused")).toBe(true);
+  // 実行: 同じ documentKey で描き直す
+  handle.destroy();
+  window.scrollTo(0, 0);
+  await mountTracked({ el, opts: options });
+  await vi.waitFor(() => {
+    expect(commentMarks(el)).toHaveLength(1);
+  });
+  // 検証
+  expect(opened()).toEqual([false, false]);
+  // 実行: 脚注の一覧を開き、戻るリンクを押す
+  find({
+    type: HTMLDetailsElement,
+    el,
+    selector: "details.mdmark-footnotes",
+  }).open = true;
+  find({ type: HTMLElement, el, selector: ".mdmark-fn-back" }).click();
+  // 検証
+  expect(opened()).toEqual([true, true]);
+  expectReached(find({ type: Element, el, selector: ".mdmark-fn-link" }));
+});
+
+/** 多数のマーカーの付け直しと、吹き出しの開閉の時間の上限（非機能要件『多数のマーカーの付け直しと吹き出しの開閉の時間』） */
+const MANY_MARKS_LIMIT_MS = 1500;
+
+/** 色分けで 1 行が 10 個の文字のセクションに分かれる、500 行のコード */
+const LONG_CODE = Array.from(
+  { length: 500 },
+  (...[, index]) =>
+    `const value${String(index + 1)} = compute("item-${String(index + 1)}", ${String(index + 1)}, true);`,
+).join("\n");
+
+/** 処理の時間（ms） */
+const elapsedOf = async (run: () => unknown): Promise<number> => {
+  const start = performance.now();
+  await run();
+  return performance.now() - start;
+};
+
+// 色分けした長いコードブロックの全体に付いたコメントの付け直しと吹き出しの開閉を、非機能要件の上限の中で終える（正常系（長いコードブロックの全体のコメントを開く））
+test("test_normal_when_comment_on_long_code", async () => {
+  await withWidePage(async () => {
+    // 準備
+    const store = createCommentStore([
+      { id: "c1", quote: LONG_CODE, prefix: "", suffix: "", body: "全体" },
+    ]);
+    const el = createElement();
+    const handle = await mountTracked({
+      el,
+      opts: commentOptions({
+        markdown: `\`\`\`ts\n${LONG_CODE}\n\`\`\`\n`,
+        store,
+        config: { syntax: { url: highlightUrl("long-code") } },
+      }),
+    });
+    await vi.waitFor(
+      () => {
+        expect(coloredLanguages(el)).toEqual(["language-ts"]);
+        expect(commentMarks(el).length).toBeGreaterThanOrEqual(5000);
+      },
+      { timeout: 20_000 },
+    );
+    // 検証
+    const text = LONG_CODE.replaceAll("\n", "");
+    expect(markedText(el) === text).toBe(true);
+    // 実行・検証: 付け直し
+    expect(await elapsedOf(() => handle.reloadComments())).toBeLessThanOrEqual(
+      MANY_MARKS_LIMIT_MS,
+    );
+    expect(markedText(el) === text).toBe(true);
+    // 実行・検証: 吹き出しを開く
+    const [first] = commentMarks(el);
+    const opening = await elapsedOf(() => {
+      first?.click();
+      document.body.getBoundingClientRect();
+    });
+    expect(document.querySelector(".mdmark-comment-bubble")).not.toBeNull();
+    expect(opening).toBeLessThanOrEqual(MANY_MARKS_LIMIT_MS);
+    // 実行・検証: Esc で閉じる
+    const closing = await elapsedOf(() => {
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+      document.body.getBoundingClientRect();
+    });
+    expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
+    expect(closing).toBeLessThanOrEqual(MANY_MARKS_LIMIT_MS);
+  });
+}, 60_000);

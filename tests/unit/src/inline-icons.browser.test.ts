@@ -75,7 +75,9 @@ test("test_load_inline_icons_when_not_found", async () => {
     fetchHead,
   });
   // 検証
-  expect(root.innerHTML).toContain("<code>icon:no-such-icon</code>");
+  expect(root.innerHTML).toMatch(
+    /<code data-mdmark-icon-fallback(?:="")?>icon:no-such-icon<\/code>/,
+  );
   const warning = root.querySelector(".mdmark-syntax-warning");
   expect(warning).not.toBeNull();
   expect(warning?.nextElementSibling?.tagName).toBe("P");

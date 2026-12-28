@@ -406,3 +406,114 @@ test("test_render_selection_actions_when_wrapped", async () => {
     /\sdata-wrapped\b/,
   );
 });
+
+// 選んだ文字の全文を title に入れる（正常系）
+test("test_render_comment_form_when_quote_title", async () => {
+  // 準備
+  const { renderCommentForm } = await loadComment();
+  // 実行
+  const html = renderCommentForm({ quote: 'a\n"b"', id: "f1" });
+  // 検証
+  expect(findTag({ html, needle: "mdmark-comment-quote" })).toContain(
+    'title="a\n&quot;b&quot;"',
+  );
+});
+
+// interactive が偽なら操作の属性を持たない（正常系）
+test("test_render_comment_mark_when_secondary", async () => {
+  // 準備
+  const { renderCommentMark } = await loadComment();
+  // 実行
+  const html = renderCommentMark({
+    text: "手順",
+    interactive: false,
+    overlap: true,
+    expanded: true,
+    joinStart: true,
+    joinEnd: true,
+  });
+  // 検証
+  const mark = findTag({ html, needle: "mdmark-comment-mark" });
+  expect(mark).not.toMatch(/\s(?:tabindex|role|aria-[a-z]+)=/);
+  for (const name of ["overlap", "expanded", "join-start", "join-end"]) {
+    expect(mark).toMatch(new RegExp(`\\sdata-${name}(?=[\\s>])`));
+  }
+});
+
+/** 吹き出しのまとまりごとの HTML */
+const groupsIn = (html: string): string[] =>
+  matches({ text: html, pattern: /<section\b[\s\S]*?<\/section>/g });
+
+// 範囲ごとにまとめ、件数のタイトルを出す（正常系）
+test("test_render_comment_bubble_when_grouped", async () => {
+  // 準備
+  const { renderCommentBubble } = await loadComment();
+  // 実行
+  const html = renderCommentBubble({
+    quote: "甲",
+    bodies: ["a", "b", "c"],
+    groups: [
+      { quote: "甲", count: 2 },
+      { quote: "乙", count: 1 },
+    ],
+    drawBody,
+    editIndex: 2,
+  });
+  // 検証
+  const [head = ""] = html.split('class="mdmark-comment-groups"');
+  expect(plainText(head)).toContain("コメント 3 件");
+  const groups = groupsIn(html);
+  expect(
+    groups.map((group) => matches({ text: group, pattern: /<li\b/g }).length),
+  ).toEqual([2, 1]);
+  expect(plainText(groups[0] ?? "")).toContain("「甲」へのコメント");
+  expect(plainText(groups[1] ?? "")).toContain("「乙」へのコメント");
+  for (const group of groups) {
+    const [, label] = /aria-labelledby="([^"]+)"/.exec(group) ?? [];
+    expect(group).toContain(`id="${label ?? "なし"}"`);
+    expect(
+      findTag({ html: group, needle: "mdmark-comment-quote" }),
+    ).not.toMatch(/\shidden\b/);
+  }
+  expect(groups[0]).not.toContain("<textarea");
+  expect(groups[1]).toContain("<textarea");
+});
+
+// まとまりが 1 つなら、まとまりの先頭の文字を隠す（正常系）
+test("test_render_comment_bubble_when_single_group", async () => {
+  // 準備
+  const { renderCommentBubble } = await loadComment();
+  // 実行
+  const html = renderCommentBubble({
+    quote: "甲",
+    bodies: ["a", "b"],
+    drawBody,
+  });
+  // 検証
+  const [head = ""] = html.split('class="mdmark-comment-groups"');
+  expect(plainText(head)).toContain("「甲」へのコメント");
+  expect(findTag({ html: head, needle: "mdmark-comment-quote" })).toContain(
+    'title="甲"',
+  );
+  const groups = groupsIn(html);
+  expect(groups).toHaveLength(1);
+  expect(groups[0]).not.toContain("aria-labelledby");
+  expect(
+    findTag({ html: groups[0] ?? "", needle: "mdmark-comment-quote" }),
+  ).toMatch(/\shidden\b/);
+});
+
+// 長い文字を省き、改行を空白にする（正常系）
+test("test_render_comment_marker_when_long", async () => {
+  // 準備
+  const { renderCommentMarker } = await loadComment();
+  const kept = `${"あ".repeat(20)} ${"い".repeat(28)}😀`;
+  // 実行
+  const html = renderCommentMarker({
+    quote: `${kept.replace(" ", "\n")}${"う".repeat(10)}`,
+  });
+  // 検証
+  expect(findTag({ html, needle: "mdmark-comment-marker" })).toContain(
+    `aria-label="コメント 「${kept}…」"`,
+  );
+});

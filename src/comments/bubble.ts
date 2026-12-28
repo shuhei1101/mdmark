@@ -1,10 +1,13 @@
 import {
   type CommentFormState,
   type CommentRemoveState,
+  commentBubbleTitle,
   type DrawCommentBody,
+  renderCommentGroup,
   renderCommentItem,
 } from "./comment.part.ts";
-import type { MdmarkComment, MdmarkCommentStore } from "./spec.ts";
+import type { CommentGroup } from "./marks.interact.ts";
+import type { MdmarkCommentStore } from "./spec.ts";
 
 /** 入力欄か削除の確認を開いているコメント */
 type OpenItem = {
@@ -22,8 +25,34 @@ type OpenItem = {
   fieldId: string;
 };
 
+/** 吹き出しに出しているまとまり */
+type ShownGroup = Pick<CommentGroup, "key" | "quote"> & {
+  /** まとまりの `section` */
+  section: HTMLElement;
+};
+
 // 入力欄の本文の欄の `id` を文書の中で重ならせないための通し番号
 let fieldCounter = 0;
+
+// 再読み込みで増えたまとまりの先頭の文字の `id` を、文書の中で重ならせないための通し番号
+let groupCounter = 0;
+
+/** コメントの並びの中のスクロールのみで、要素を並びの表示範囲に入れる。収まらなければ下端の操作のボタンを優先する */
+const revealIn = ({
+  scroller,
+  element,
+}: {
+  scroller: HTMLElement;
+  element: HTMLElement;
+}): void => {
+  const area = scroller.getBoundingClientRect();
+  const { top, bottom } = element.getBoundingClientRect();
+  if (bottom > area.bottom) {
+    scroller.scrollTop += bottom - area.bottom;
+  } else if (top < area.top) {
+    scroller.scrollTop -= Math.min(area.top - top, area.bottom - bottom);
+  }
+};
 
 /** HTML の文字から要素 1 つを作る */
 const elementFrom = (html: string): HTMLElement => {
@@ -41,13 +70,13 @@ export type CommentActions = {
   /** 修正・削除を待つ間は `busy`、本文を書き換えていれば `dirty`、ほかは `clean` */
   state: () => "clean" | "dirty" | "busy";
   /** 再読み込みで残した吹き出しに、読み込んだコメントを反映する */
-  sync: (comments: MdmarkComment[]) => void;
+  sync: (groups: CommentGroup[]) => void;
 };
 
 /** 開いた吹き出しのコメントごとの「編集」「削除」に、入力欄・削除の確認と `store.update`・`store.remove` の呼び出しを付け、開いている入力欄か削除の確認を扱う関数を返却する */
 export const attachCommentActions = ({
   bubble,
-  comments,
+  groups,
   drawBody,
   store,
   docId,
@@ -56,12 +85,13 @@ export const attachCommentActions = ({
   onRemoved,
   confirmDiscard,
   onEmpty,
+  onLayout,
   closeOnEvent = false,
 }: {
   /** `renderCommentBubble` で開いた吹き出し */
   bubble: HTMLElement;
-  /** 吹き出しに出したコメント */
-  comments: MdmarkComment[];
+  /** 吹き出しに出したコメントのまとまり */
+  groups: CommentGroup[];
   /** 本文を描く関数 */
   drawBody: DrawCommentBody;
   /** 読み込みと保存の関数 */
@@ -72,17 +102,64 @@ export const attachCommentActions = ({
   isActive: () => boolean;
   /** 修正できたときに通知する */
   onUpdated: (args: { id: string; body: string }) => void;
-  /** 削除できたときに通知し、同じマーカーにコメントが残るかを受け取る */
-  onRemoved: (id: string) => boolean;
+  /** 削除できたときに通知し、同じマーカーに残るコメントのまとまりを受け取る */
+  onRemoved: (id: string) => CommentGroup[];
   /** 書き換えた本文を破棄してよいかを確認する */
   confirmDiscard: () => boolean;
   /** 再読み込みで無くなったコメントを除き、1 件も残らなくなったときに通知する */
   onEmpty: () => void;
+  /** 吹き出しの中を書き換えた後に、位置と並びのスクロールを調整し直させる */
+  onLayout: () => void;
   /** 修正・削除の関数の戻り値を待たずに編集欄・削除の確認を閉じ、本文の表示を変えないか（既定 `false`） */
   closeOnEvent?: boolean;
 }): CommentActions => {
   // 描いた要素の文字からは Markdown の記号が失われるため、入力した文字のままの本文をコメントの `id` ごとに保持する
-  let bodies = new Map(comments.map(({ id, body }) => [id, body]));
+  const bodiesOf = (shownGroups: CommentGroup[]): Map<string, string> =>
+    new Map(
+      shownGroups.flatMap(({ comments }) =>
+        comments.map(({ id, body }): [string, string] => [id, body]),
+      ),
+    );
+  let bodies = bodiesOf(groups);
+  const container = bubble.querySelector<HTMLElement>(".mdmark-comment-groups");
+  const sections = [...(container?.children ?? [])] as HTMLElement[];
+  let shown = groups.flatMap((...[{ key, quote }, index]): ShownGroup[] => {
+    const section = sections[index];
+    return section ? [{ key, quote, section }] : [];
+  });
+  /** コメントの無いまとまりを除き、タイトルとまとまりの先頭の文字を、今のまとまりに合わせる */
+  const relabel = (): void => {
+    shown = shown.filter(({ section }) => {
+      const isFilled = section.querySelector("li") !== null;
+      if (!isFilled) section.remove();
+      return isFilled;
+    });
+    const labelled = shown.length > 1;
+    for (const { section } of shown) {
+      const heading = section.querySelector<HTMLElement>(
+        ":scope > .mdmark-comment-quote",
+      );
+      if (heading) {
+        heading.hidden = !labelled;
+        if (labelled) section.setAttribute("aria-labelledby", heading.id);
+        else section.removeAttribute("aria-labelledby");
+      }
+    }
+    const title = bubble.querySelector<HTMLElement>(
+      ".mdmark-comment-head .mdmark-comment-quote",
+    );
+    const [first] = shown;
+    if (title && first) {
+      title.textContent = commentBubbleTitle(
+        shown.map(({ quote, section }) => ({
+          quote,
+          count: section.querySelectorAll("li").length,
+        })),
+      );
+      if (labelled) title.removeAttribute("title");
+      else title.title = first.quote;
+    }
+  };
   /** 修正の関数の戻り値を待ち、修正できたら本文の表示に戻し、できなければ編集欄に失敗を出す */
   const waitEdit = async ({
     current,
@@ -141,11 +218,21 @@ export const attachCommentActions = ({
   };
   /** そのコメントの `li` を除き、隣のコメントのボタンへフォーカスを移す。1 件も残らなければ通知する */
   const removeItem = (id: string): void => {
+    // まとまりをまたいで、次（無ければ前）のコメントを探す
+    const items = [
+      ...bubble.querySelectorAll<HTMLElement>("li[data-comment-id]"),
+    ];
     const item = itemOf(id);
-    const next = item?.nextElementSibling ?? item?.previousElementSibling;
+    const at = item ? items.indexOf(item) : -1;
+    const next = items[at + 1] ?? items[at - 1];
     item?.remove();
-    if (next) next.querySelector<HTMLElement>("button")?.focus();
-    else onEmpty();
+    if (!next) {
+      onEmpty();
+      return;
+    }
+    relabel();
+    onLayout();
+    next.querySelector<HTMLElement>("button")?.focus();
   };
   /** 閉じてよければ、入力欄を閉じて「編集」へフォーカスを移す */
   const cancelEdit = (): void => {
@@ -212,6 +299,7 @@ export const attachCommentActions = ({
       renderCommentItem({ id, drawBody, canEdit, canRemove, ...props }),
     );
     item.replaceWith(next);
+    onLayout();
     return next;
   };
   /** 待つ間か、本文を書き換えているか */
@@ -247,9 +335,28 @@ export const attachCommentActions = ({
         ?.focus();
     }
   };
+  /** 入力欄か削除の確認の中の要素へフォーカスを移し、入力欄か確認の全体を並びの表示範囲に入れる */
+  const focusIn = ({
+    item,
+    selector,
+  }: {
+    item: HTMLElement | undefined;
+    selector: string;
+  }): void => {
+    if (!item) {
+      return;
+    }
+    item.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+    if (container) {
+      const confirm = item.querySelector<HTMLElement>(
+        ".mdmark-comment-confirm",
+      );
+      revealIn({ scroller: container, element: confirm ?? item });
+    }
+  };
   /** 本文の欄へフォーカスを移す */
   const focusField = (item: HTMLElement | undefined): void => {
-    item?.querySelector("textarea")?.focus();
+    focusIn({ item, selector: "textarea" });
   };
 
   // ─── 修正 ───
@@ -403,9 +510,10 @@ export const attachCommentActions = ({
       missing: false,
       fieldId: "",
     };
-    redraw({ id, props: { body, confirm: { state: "idle" } } })
-      ?.querySelector<HTMLElement>('[data-action="cancel-remove"]')
-      ?.focus();
+    focusIn({
+      item: redraw({ id, props: { body, confirm: { state: "idle" } } }),
+      selector: '[data-action="cancel-remove"]',
+    });
   };
   /** `store.remove` を呼び、削除できたら `li` を除いて隣のコメントへフォーカスを移す */
   const confirmRemove = async (current: OpenItem): Promise<void> => {
@@ -442,49 +550,123 @@ export const attachCommentActions = ({
     }
     busy = false;
     if (!removed) {
-      redraw({
-        id: current.id,
-        props: { body: current.body, confirm: { state: "failed" } },
-      })
-        ?.querySelector<HTMLElement>('[data-action="confirm-remove"]')
-        ?.focus();
+      focusIn({
+        item: redraw({
+          id: current.id,
+          props: { body: current.body, confirm: { state: "failed" } },
+        }),
+        selector: '[data-action="confirm-remove"]',
+      });
       return;
     }
     open = undefined;
-    if (onRemoved(current.id) || current.missing) {
+    if (onRemoved(current.id).length > 0 || current.missing) {
       removeItem(current.id);
     }
   };
 
   // ─── 再読み込み ───
-  /** 開いているコメントの `li` を残して、ほかの `li` を読み込んだコメントに描き直す */
-  const sync = (loaded: MdmarkComment[]): void => {
-    const list = bubble.querySelector(".mdmark-comment-list");
-    if (!list) return;
-    bodies = new Map(loaded.map(({ id, body }) => [id, body]));
-    const kept = open ? itemOf(open.id) : null;
-    const at = loaded.findIndex(({ id }) => id === open?.id);
-    if (open) {
-      open.missing = at < 0;
-      open.body = loaded[at]?.body ?? open.body;
+  /** 文書の中で動かさずに残す要素の前後に、ほかの要素を並べる。残す要素が無ければ全て入れ替える */
+  const arrange = ({
+    parent,
+    items,
+    kept,
+  }: {
+    parent: Element;
+    /** 並べる順の要素（`kept` を含む） */
+    items: HTMLElement[];
+    /** 動かすと入力とフォーカスが失われるため、残す要素 */
+    kept: HTMLElement | undefined;
+  }): void => {
+    for (const child of [...parent.children]) {
+      if (child !== kept) child.remove();
     }
-    // 無くなったコメントは、今の並びの位置に残す
-    const position =
-      at < 0 ? (kept ? [...list.children].indexOf(kept) : 0) : at;
-    const others = loaded.map((...[{ id, body }, index]) =>
-      index === at
-        ? undefined
+    const at = kept ? items.indexOf(kept) : items.length;
+    parent.prepend(...items.slice(0, at));
+    parent.append(...items.slice(at + 1));
+  };
+  /** まとまりの `li` を、残す `li` を除いて読み込んだコメントで描き直す */
+  const fillSection = ({
+    section,
+    comments,
+    kept,
+  }: {
+    section: HTMLElement;
+    comments: CommentGroup["comments"];
+    kept: HTMLElement | undefined;
+  }): void => {
+    const list = section.querySelector(".mdmark-comment-list");
+    if (!list) return;
+    const at = kept ? [...list.children].indexOf(kept) : 0;
+    const keptId = kept?.dataset["commentId"];
+    const items = comments.map(({ id, body }) =>
+      kept && id === keptId
+        ? kept
         : elementFrom(
             renderCommentItem({ id, body, drawBody, canEdit, canRemove }),
           ),
     );
-    for (const item of [...list.children]) if (item !== kept) item.remove();
-    // 編集中の `li` を動かすと入力とフォーカスが失われるため、前後に入れる
-    const isElement = (item: HTMLElement | undefined) => item !== undefined;
-    const before = others.slice(0, position).filter(isElement);
-    const after = others.slice(position).filter(isElement);
-    list.prepend(...before);
-    list.append(...after);
+    // 無くなったコメントは、今の並びの位置に残す
+    if (kept && !items.includes(kept)) items.splice(at, 0, kept);
+    arrange({ parent: list, items, kept });
+  };
+  /** 読み込んだまとまりのうち、編集中・処理中のコメントを出す位置。コメントが無くなっていれば同じ範囲のまとまりにし、それも無ければ負の値 */
+  const keptGroupIndex = ({
+    loaded,
+    key,
+  }: {
+    loaded: CommentGroup[];
+    key: string;
+  }): number => {
+    const at = loaded.findIndex(({ comments }) =>
+      comments.some(({ id }) => id === open?.id),
+    );
+    return at < 0 ? loaded.findIndex((group) => group.key === key) : at;
+  };
+  /** 編集中・処理中のコメントの `li` を残して、まとまりとほかの `li` を読み込んだコメントに描き直す */
+  const sync = (loaded: CommentGroup[]): void => {
+    if (!container) return;
+    bodies = bodiesOf(loaded);
+    const kept = (open && itemOf(open.id)) ?? undefined;
+    const position = shown.findIndex(({ section }) =>
+      section.contains(kept ?? null),
+    );
+    const keptGroup = shown[position];
+    if (open) {
+      open.missing = !bodies.has(open.id);
+      open.body = bodies.get(open.id) ?? open.body;
+    }
+    const at = keptGroup ? keptGroupIndex({ loaded, key: keptGroup.key }) : -1;
+    const next = loaded.map(
+      (...[{ key, quote, comments }, index]): ShownGroup => {
+        const isKept = keptGroup !== undefined && index === at;
+        groupCounter += 1;
+        const section = isKept
+          ? keptGroup.section
+          : elementFrom(
+              renderCommentGroup({
+                quote,
+                items: "",
+                id: `mdmark-comment-group-${String(groupCounter)}`,
+                labelled: true,
+              }),
+            );
+        fillSection({ section, comments, kept: isKept ? kept : undefined });
+        return { key, quote, section };
+      },
+    );
+    if (keptGroup && at < 0) {
+      fillSection({ section: keptGroup.section, comments: [], kept });
+      next.splice(position, 0, keptGroup);
+    }
+    arrange({
+      parent: container,
+      items: next.map(({ section }) => section),
+      kept: keptGroup?.section,
+    });
+    shown = next;
+    relabel();
+    onLayout();
   };
 
   // ─── 受け取り ───

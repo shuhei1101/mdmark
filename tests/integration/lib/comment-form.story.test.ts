@@ -145,6 +145,10 @@ test("test_long_quote", async () => {
   await expect(
     page.locator(".mdmark-comment-quote").innerText(),
   ).resolves.toContain("利用側のページが自分の JavaScript");
+  // 2 行で省いた全文を title に持つ
+  await expect(
+    page.locator(".mdmark-comment-quote").getAttribute("title"),
+  ).resolves.toContain("文書のマーカーと同じ外観で出す");
   await expect(pageOverflows(page)).resolves.toBe(false);
   await expect(
     page.locator(".mdmark-comment-quote").evaluate((quote) => {

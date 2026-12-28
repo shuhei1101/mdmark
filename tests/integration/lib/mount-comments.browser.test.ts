@@ -7,6 +7,15 @@ import type {
 } from "../../../src/index.ts";
 import { unchecked } from "../../unchecked.ts";
 import { preloadParts } from "../part-modules.ts";
+import {
+  commentOn,
+  createKeepingStore,
+  expectNoCommentButton,
+  expectRangesMarked,
+  RANGE_HTML,
+  rangesIn,
+  selectBetween,
+} from "./comment-selection.ts";
 
 type Built = typeof IndexModule;
 
@@ -93,7 +102,7 @@ const mountCommentsTracked = async ({
   store,
 }: {
   el: HTMLElement;
-  store: ReturnType<typeof createStore>;
+  store: MdmarkCommentStore;
 }): Promise<MdmarkCommentsHandle> => {
   const { mountComments } = await loadBuilt();
   const handle = await mountComments({ el, store, docId: DOC_ID });
@@ -527,4 +536,39 @@ test("test_normal_when_comment_markdown_body", async () => {
   });
   expect(await readBodies(drawn)).toEqual(own);
   document_.destroy();
+});
+
+// 利用側の要素でも、コード・複数のブロック・マーカーの中から始まる文字に付け、片付けると元の HTML に戻す（正常系（コード・複数のブロック・重なる範囲にコメントを付ける））
+test("test_normal_when_comment_range_extended", async () => {
+  // 準備
+  const { el } = createHost();
+  el.innerHTML = `${RANGE_HTML}<p>前の文字<button type="button">押す</button></p>`;
+  const before = el.innerHTML;
+  const store = createKeepingStore();
+  const handle = await mountCommentsTracked({ el, store });
+  // 実行: 4 通りの文字を選んで保存する
+  for (const [index, { from, to, body, texts }] of rangesIn(el).entries()) {
+    await commentOn({ from, to, body });
+    // 検証
+    expect(store.save).toHaveBeenCalledTimes(index + 1);
+    const quote = store.saved[index]?.quote ?? "";
+    for (const text of texts) {
+      expect(quote, body).toContain(text);
+    }
+  }
+  expectRangesMarked(el);
+  // 実行・検証: ボタンの文字を選ぶ
+  const button = el.querySelector("p > button") as Element;
+  selectBetween({
+    from: { element: button, text: "押す" },
+    to: { element: button, text: "押す" },
+  });
+  await expectNoCommentButton("button の文字");
+  // 実行・検証: 片付けて、もう一度付ける
+  handle.destroy();
+  expect(el.innerHTML).toBe(before);
+  const again = await mountCommentsTracked({ el, store });
+  expectRangesMarked(el);
+  again.destroy();
+  expect(el.innerHTML).toBe(before);
 });

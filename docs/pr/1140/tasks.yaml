@@ -1,0 +1,103 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存のリポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-28T03:35:06.407791+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 対象の設計書が既にあり、棚卸しは不要
+    updated_by: planner
+    updated_at: '2026-12-28T03:35:06.407791+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めを依頼する Issue ではない
+    updated_by: planner
+    updated_at: '2026-12-28T03:35:06.407791+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 未検証の技術機構に依存しない。既存の Range・文字の分割・マーカーの付け直しの範囲を広げる変更のみ
+    updated_by: planner
+    updated_at: '2026-12-28T03:35:06.407791+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: ユースケースの連鎖は変わらず、変わる動作は単一ユースケースに記載する
+    updated_by: planner
+    updated_at: '2026-12-28T03:35:06.407791+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: デザイン方針（docs/design-policy.md）があり、外観の方向を変えない（判定フローチャート『モック要否』の Q4 YES）
+    updated_by: planner
+    updated_at: '2026-12-28T03:35:06.407791+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の追加・削除と、画面遷移の変更が無い（判定フローチャート『モック要否』の Q2 NO）
+    updated_by: planner
+    updated_at: '2026-12-28T03:35:06.407791+00:00'
+  - process: 単一ユースケース設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T04:29:29.315569+00:00'
+    note: 要望 5・6 の追加により、『部品をカスタム要素で描く』の「正常シナリオ（ID を指定してコメントの箇所へ移る）」に、閉じたセクション・選択されていないタブ・閉じた行の詳細と、移動の成否の期待値を追加する
+  - process: モック作成
+    status: done
+    note: 重なる範囲のマーカーと、範囲の異なる複数のコメントを並べる吹き出し、コードの中のマーカーの外観に、決定する余地がある（判定フローチャート『モック要否』の Q3 YES）。モックは `docs/mock/components/comment-overlap/`
+    updated_by: planner
+    updated_at: '2026-12-28T05:05:16.983979+00:00'
+  - process: データ設計
+    status: done
+    note: データ設計『コメントのカスタム要素の指定』の `quote`・`prefix`・`suffix` に、コードの文字とブロックをまたぐ文字を含める。キーと型は変えない
+    updated_by: planner
+    updated_at: '2026-12-28T05:06:27.866101+00:00'
+  - process: インターフェース定義設計
+    status: done
+    note: 『文書を描く』『コメントを付ける』『コメントをカスタム要素で付ける』の 3 件を修正する。未確定の論点を全て確定する
+    updated_by: planner
+    updated_at: '2026-12-28T05:20:31.270082+00:00'
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: MCP のツール・引数・使用する場面と、説明文の YAML を変えない
+    updated_by: planner
+    updated_at: '2026-12-28T03:35:06.407791+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM を呼ばない
+    updated_by: planner
+    updated_at: '2026-12-28T03:35:06.407791+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM を呼ばない
+    updated_by: planner
+    updated_at: '2026-12-28T03:35:06.407791+00:00'
+  - process: 部品設計
+    status: done
+    note: 『コメントのボタン』『コメントのマーカー』『コメントの入力欄』『コメントの吹き出し』『余白のマーカー』の 5 件を修正する。部品の新設は無い
+    updated_by: planner
+    updated_at: '2026-12-28T05:35:09.934240+00:00'
+  - process: 画面設計
+    status: done
+    note: 画面設計『文書』のコメントの要素。ボタンの表示条件とマーカーの操作が変わる（判定フローチャート『画面設計要否』の Q2 YES）
+    updated_by: planner
+    updated_at: '2026-12-28T05:35:09.934240+00:00'
+  - process: モジュール構成設計
+    status: done
+    note: MOD-1140-1・MOD-1140-2・MOD-1140-3 を新設し、MOD-472-157・161・162・163・164・170・205・207・222・31 と MOD-797-2 を修正
+    updated_by: planner
+    updated_at: '2026-12-28T06:03:01.853095+00:00'
+  - process: ドキュメント修正
+    status: done
+    note: '`docs/guide/API.mark.md` は設計書から生成するため、設計の確定後に再度生成する'
+    updated_by: planner
+    updated_at: '2026-12-28T06:24:55.498038+00:00'
+  - process: 単体テスト作成
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T06:33:54.401875+00:00'
+  - process: 実装
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T07:11:15.340915+00:00'
+  - process: 結合テスト作成
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T09:39:36.064797+00:00'

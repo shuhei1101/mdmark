@@ -2,6 +2,7 @@ import type { HLJSApi, LanguageFn } from "highlight.js";
 import { SYNTAX_ATTRIBUTE } from "./code-block/code-block.part.ts";
 import { highlightLines } from "./highlight-lines.ts";
 import { isRecord } from "./shared/narrow.logic.ts";
+import { paintSyntax } from "./shared/syntax-paint.interact.ts";
 
 /** 読み込んだモジュール。本体の `default` は `HLJSApi`、言語の `default` は `LanguageFn` */
 type SyntaxModule = { default?: unknown };
@@ -227,10 +228,18 @@ export const highlightCodeBlocks = async ({
   if (!isCurrent()) {
     return;
   }
-  for (const code of codes) {
+  const targets = codes.flatMap((code) => {
     const language = code.getAttribute(SYNTAX_ATTRIBUTE) ?? "";
-    if (ready.has(language)) {
-      paintCode({ hljs, code, language });
-    }
+    return ready.has(language) ? [{ hljs, code, language }] : [];
+  });
+  if (targets.length > 0) {
+    paintSyntax({
+      root,
+      paint: () => {
+        for (const target of targets) {
+          paintCode(target);
+        }
+      },
+    });
   }
 };

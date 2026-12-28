@@ -29,16 +29,16 @@ functions:
     side_effects: '`content` の直後に余白の列の要素を配置し、`content` の親を `ResizeObserver`、`content` の中を `MutationObserver` で確認する。`content` の親の `data-comment-margin="overlay"` を付与・解除する'
     args:
       - name: options
-        type: '{ content: HTMLElement }'
+        type: '{ content: HTMLElement; describe: (mark: HTMLElement) => { quote: string; ranges: string[] } }'
         required: true
-        description: 本文の列（`div.mdmark-content`）
+        description: 本文の列（`div.mdmark-content`）と、マーカーが持つ最初のコメントの `quote` と、範囲を見分ける値の並びを返却する関数
     returns:
       type: () => void
       description: 余白の列と受け取りを解除する関数
     process: |-
       1. `renderCommentMarker` を入れる `div.mdmark-comment-margin` を `content` の直後に配置する
-      2. 再配置は、`content` の中の `mark.mdmark-comment-mark` ごとに、祖先のうち `hidden` を持ついちばん外側の要素を探す。無ければマーカー、あれば `aria-controls` でその要素の ID を指す開くボタンを基準の要素にし、閉じた中の種類（`[role="tabpanel"]` は `tab`・`.mdmark-row-detail` は `row`・それ以外は `section`）を記録する。開くボタンが無いマーカーは除く
-      3. 基準の要素の最初の行の矩形（`getClientRects()[0]`）から、余白の列の上端からの上端と高さを測り、`layoutMarkers` で行ごとにまとめた縦の中ほどを得る。まとめた行ごとに、行の最初のマーカーの文字・箇所の数・`aria-expanded="true"` のマーカーを含むか・閉じた中の種類で `renderCommentMarker` を描き、`top` に縦の中ほどを入れて余白の列の中身を置き換える。置き換える前に余白のマーカーにフォーカスがあれば、同じ順番のマーカー（数が減ったときは最後のマーカー）へフォーカスを戻す
+      2. 再配置は、`content` の中の、`tabindex` を持つ `mark.mdmark-comment-mark` ごとに、祖先のうち `hidden` を持ついちばん外側の要素を探す。無ければマーカー、あれば `aria-controls` でその要素の ID を指す開くボタンを基準の要素にし、閉じた中の種類（`[role="tabpanel"]` は `tab`・`.mdmark-row-detail` は `row`・それ以外は `section`）を記録する。開くボタンが無いマーカーは除く
+      3. 基準の要素の最初の行の矩形（`getClientRects()[0]`）から、余白の列の上端からの上端と高さを測り、`layoutMarkers` で行ごとにまとめた縦の中ほどを得る。まとめた行ごとに、行の最初のマーカーの `describe` の `quote`・箇所の数（行のマーカーの `ranges` を重なりなくまとめた数）・`aria-expanded="true"` のマーカーを含むか・閉じた中の種類で `renderCommentMarker` を描き、`top` に縦の中ほどを入れて余白の列の中身を置き換える。置き換える前に余白のマーカーにフォーカスがあれば、同じ順番のマーカー（数が減ったときは最後のマーカー）へフォーカスを戻す
       4. マーカーの押下（Enter・Space を含む）で、行の最初のマーカーについて、祖先の `hidden` のいちばん外側の要素の開くボタンを押すことを `MAX_OPEN_DEPTH` 回まで繰り返し、`updateStickyHeights` でマーカーを囲む表の高さを更新し、マーカーを `scrollIntoView({ block: "center" })` してからマーカーの `click()` を呼ぶ
       5. `content` の中の子の増減と、`hidden`・`aria-expanded`・`class` の属性の変化（余白の列の中を除く）と、`content` の親の大きさの変化で、`requestAnimationFrame` で 1 フレームに 1 回にまとめて手順 7 と手順 2〜3 をする。付けた直後にも 1 回する
       6. 削除する関数は、受け取りと予約したフレームを削除し、余白の列を取り除き、`content` の親の `data-comment-margin` を削除する
@@ -51,7 +51,7 @@ functions:
       - name: test_attach_margin_markers
         case: 正常
         summary: マーカーの行の縦の中ほどにマーカーを配置し、押すと吹き出しを開く
-        condition: '`div.mdmark-content` の 2 つの段落の文字をマーカーで包み、マーカーの `click` を記録する'
+        condition: '`div.mdmark-content` の 2 つの段落の文字を、`tabindex` を持つマーカーで包み、`describe` に範囲を 1 つずつ返却させ、マーカーの `click` を記録する'
         mock: なし
         expected: '`content` の直後に `div.mdmark-comment-margin` があり、マーカーが 2 つで、それぞれの `top` がマーカーの行の縦の中ほど。1 つ目を押すと 1 つ目のマーカーの `click` が 1 回呼ばれる'
       - name: test_attach_margin_markers_when_closed
@@ -96,6 +96,12 @@ functions:
         condition: 集計の行を持たない 60 行の表の 20 行目の、閉じた行の詳細の中の段落にマーカーを付ける。`attachStickyRows` を付け、`src/index.css` を適用し、余白のマーカーを押す
         mock: なし（ブラウザ）
         expected: マーカーの縦の中央が、見出し行の下端と画面の下端の中央と 1px 以内で一致する
+      - name: test_attach_margin_markers_when_split
+        case: 正常
+        summary: 複数に分かれたコメントのマーカーに 1 つのみ配置し、異なる範囲の数を数える
+        condition: 同じ行に、`tabindex` を持つマーカー 2 つと持たないマーカー 1 つを配置する。`describe` は 1 つ目に `r1`、2 つ目に `r1`・`r2` を返却する
+        mock: なし
+        expected: 余白のマーカーが 1 つで、`aria-label` に `2 件` と、1 つ目の `quote` がある
     refs:
       - to: IF-472-35
         item: constraints[余白のマーカー]

@@ -8,6 +8,7 @@ import {
 } from "lucide";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconNodeBody, iconSvgOf } from "../shared/icon-node.logic.ts";
+import { shortenText } from "../shared/shorten.logic.ts";
 import type { MdmarkSelectionAction } from "./spec.ts";
 
 /** 入力欄に出す通知し。`empty` は本文が空のまま保存したとき、`failed` は保存できなかったとき。`updateFailed`・`removeFailed` は吹き出しで修正・削除できなかったとき、`removeConfirm` は削除の確認の文 */
@@ -24,6 +25,9 @@ export const COMMENT_MESSAGES = {
 
 /** コメントのマーカーを指すスクリーンリーダーの説明の `id` */
 export const COMMENT_HINT_ID = "mdmark-comment-hint";
+
+/** 余白のマーカーのスクリーンリーダー向けの名前とツールチップに入れる、選んだ文字の上限 */
+const MARKER_QUOTE_MAX_CHARS = 50;
 
 /** 余白のマーカーのスクリーンリーダー向けの名前に添える、閉じた中の種類ごとの文言 */
 export const CLOSED_LABELS = {
@@ -84,7 +88,7 @@ export const renderCommentForm = ({
   const saving = state === "saving";
   const errorId = `${escapeHtml(id)}-error`;
   const icon = iconSvgOf(iconNodeBody(CircleAlert));
-  return `<div class="mdmark-comment-popover mdmark-comment-form" role="dialog" aria-label="コメント追加"${saving ? ' aria-busy="true"' : ""}><form novalidate><p class="mdmark-comment-quote">「${escapeHtml(quote)}」へのコメント</p><label class="mdmark-comment-field">コメント<textarea name="body" rows="3" aria-describedby="${errorId}"${invalid ? ' aria-invalid="true"' : ""}>${escapeHtml(body)}</textarea></label><p class="mdmark-comment-error" id="${errorId}" role="alert"${invalid ? "" : " hidden"}>${icon}<span>${escapeHtml(message)}</span></p><div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button" data-action="cancel">キャンセル</button><button class="mdmark-comment-button is-primary" type="submit"${saving ? " disabled" : ""}>${saving ? "保存しています…" : "コメントを保存"}</button></div></form></div>`;
+  return `<div class="mdmark-comment-popover mdmark-comment-form" role="dialog" aria-label="コメント追加"${saving ? ' aria-busy="true"' : ""}><form novalidate><p class="mdmark-comment-quote" title="${escapeHtml(quote)}">「${escapeHtml(quote)}」へのコメント</p><label class="mdmark-comment-field">コメント<textarea name="body" rows="3" aria-describedby="${errorId}"${invalid ? ' aria-invalid="true"' : ""}>${escapeHtml(body)}</textarea></label><p class="mdmark-comment-error" id="${errorId}" role="alert"${invalid ? "" : " hidden"}>${icon}<span>${escapeHtml(message)}</span></p><div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button" data-action="cancel">キャンセル</button><button class="mdmark-comment-button is-primary" type="submit"${saving ? " disabled" : ""}>${saving ? "保存しています…" : "コメントを保存"}</button></div></form></div>`;
 };
 
 /** コメントが付いた本文の文字を包むマーカーの HTML を返却する */
@@ -92,6 +96,10 @@ export const renderCommentMark = ({
   text,
   expanded = false,
   focused = false,
+  overlap = false,
+  interactive = true,
+  joinStart = false,
+  joinEnd = false,
 }: {
   /** 包む本文の文字 */
   text: string;
@@ -99,8 +107,29 @@ export const renderCommentMark = ({
   expanded?: boolean;
   /** `focusComment` で移ったマーカーか（既定 `false`） */
   focused?: boolean;
+  /** 2 件以上のコメントを持つか（既定 `false`） */
+  overlap?: boolean;
+  /** 持つコメントの組み合わせが同じマーカーのうち、本文で最初のものか（既定 `true`）。偽なら Tab で止めない */
+  interactive?: boolean;
+  /** 直前のマーカーと線をつなぐか（既定 `false`） */
+  joinStart?: boolean;
+  /** 直後のマーカーと線をつなぐか（既定 `false`） */
+  joinEnd?: boolean;
 }): string => {
-  return `<mark class="mdmark-comment-mark" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="${String(expanded)}" aria-describedby="${COMMENT_HINT_ID}"${focused ? " data-focused" : ""}>${escapeHtml(text)}</mark>`;
+  const operation = interactive
+    ? ` tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="${String(expanded)}" aria-describedby="${COMMENT_HINT_ID}"`
+    : "";
+  const states = Object.entries({
+    "data-focused": focused,
+    "data-expanded": expanded,
+    "data-overlap": overlap,
+    "data-join-start": joinStart,
+    "data-join-end": joinEnd,
+  })
+    .filter(([, on]) => on)
+    .map(([name]) => ` ${name}`)
+    .join("");
+  return `<mark class="mdmark-comment-mark"${operation}${states}>${escapeHtml(text)}</mark>`;
 };
 
 /** 本文の欄の通知の HTML を返却する。`message` が空なら隠す */
@@ -231,12 +260,44 @@ export const renderCommentItem = ({
   return `<li class="mdmark-comment-item is-icon-actions"${idAttribute}>${text}<div class="mdmark-comment-icon-actions">${renderIconButtons({ canEdit, canRemove })}</div></li>`;
 };
 
+/** 吹き出しのタイトル。まとまりが 1 つなら選んだ文字、2 つ以上なら件数を出す（エスケープしない） */
+export const commentBubbleTitle = (
+  groups: Array<{ quote: string; count: number }>,
+): string => {
+  const [first] = groups;
+  return groups.length === 1 && first
+    ? `「${first.quote}」へのコメント`
+    : `コメント ${String(groups.reduce((...[sum, { count }]) => sum + count, 0))} 件`;
+};
+
+/** 吹き出しの、同じ範囲のコメントのまとまりの HTML を返却する */
+export const renderCommentGroup = ({
+  quote,
+  items,
+  id,
+  labelled,
+}: {
+  /** 選んだ文字 */
+  quote: string;
+  /** `li` の HTML */
+  items: string;
+  /** 先頭の文字の `id` */
+  id: string;
+  /** 先頭の文字を出すか（まとまりが 2 つ以上か） */
+  labelled: boolean;
+}): string => {
+  const label = escapeHtml(id);
+  const text = escapeHtml(quote);
+  return `<section class="mdmark-comment-group"${labelled ? ` aria-labelledby="${label}"` : ""}><p class="mdmark-comment-quote" id="${label}" title="${text}"${labelled ? "" : " hidden"}>「${text}」へのコメント</p><ul class="mdmark-comment-list">${items}</ul></section>`;
+};
+
 /** マーカーの下に開く、その箇所に付いたコメントの本文を並べた吹き出しの HTML を返却する */
 export const renderCommentBubble = ({
   quote,
   bodies,
   drawBody,
   ids,
+  groups,
   canEdit,
   canRemove,
   editIndex,
@@ -246,14 +307,16 @@ export const renderCommentBubble = ({
   removeState = "idle",
   id = EDIT_FIELD_ID,
 }: {
-  /** マーカーの文字 */
+  /** 選んだ文字（まとまりが 2 つ以上なら最初のまとまりのもの） */
   quote: string;
-  /** 付いたコメントの本文（保存した順） */
+  /** 付いたコメントの本文（まとまりの順、まとまりの中は保存した順） */
   bodies: string[];
   /** 本文を描く関数 */
   drawBody: DrawCommentBody;
   /** コメントの `id`（`bodies` と同じ順） */
   ids?: string[];
+  /** 同じ範囲のコメントのまとまり。`bodies` を先頭から `count` 件ずつ区切る。省くと 1 つにまとめる */
+  groups?: Array<{ quote: string; count: number }> | undefined;
   /** 「編集」を配置するか */
   canEdit?: boolean;
   /** 「削除」を配置するか */
@@ -272,27 +335,42 @@ export const renderCommentBubble = ({
   id?: string;
 }): string => {
   const close = iconSvgOf(iconNodeBody(X));
-  const items = bodies
-    .map((...[body, index]) =>
-      renderCommentItem({
-        body,
-        drawBody,
-        id: ids?.[index],
-        canEdit,
-        canRemove,
-        edit:
-          index === editIndex
-            ? {
-                draft: draft ?? (editState === "empty" ? "" : body),
-                state: editState,
-                fieldId: id,
-              }
-            : undefined,
-        confirm: index === confirmIndex ? { state: removeState } : undefined,
-      }),
-    )
+  const items = bodies.map((...[body, index]) =>
+    renderCommentItem({
+      body,
+      drawBody,
+      id: ids?.[index],
+      canEdit,
+      canRemove,
+      edit:
+        index === editIndex
+          ? {
+              draft: draft ?? (editState === "empty" ? "" : body),
+              state: editState,
+              fieldId: id,
+            }
+          : undefined,
+      confirm: index === confirmIndex ? { state: removeState } : undefined,
+    }),
+  );
+  const parts =
+    groups && groups.length > 1 ? groups : [{ quote, count: bodies.length }];
+  const labelled = parts.length > 1;
+  let taken = 0;
+  const sections = parts
+    .map((...[part, index]) => {
+      const from = taken;
+      taken += part.count;
+      return renderCommentGroup({
+        quote: part.quote,
+        items: items.slice(from, taken).join(""),
+        id: `${id}-group-${String(index)}`,
+        labelled,
+      });
+    })
     .join("");
-  return `<div class="mdmark-comment-popover mdmark-comment-bubble" role="dialog" aria-label="コメント" tabindex="-1"><div class="mdmark-comment-head"><p class="mdmark-comment-quote">「${escapeHtml(quote)}」へのコメント</p><button class="mdmark-comment-close" type="button" aria-label="閉じる" title="閉じる">${close}</button></div><ul class="mdmark-comment-list">${items}</ul></div>`;
+  const title = labelled ? "" : ` title="${escapeHtml(quote)}"`;
+  return `<div class="mdmark-comment-popover mdmark-comment-bubble" role="dialog" aria-label="コメント" tabindex="-1"><div class="mdmark-comment-head"><p class="mdmark-comment-quote"${title}>${escapeHtml(commentBubbleTitle(parts))}</p><button class="mdmark-comment-close" type="button" aria-label="閉じる" title="閉じる">${close}</button></div><div class="mdmark-comment-groups">${sections}</div></div>`;
 };
 
 /** 箇所が見つからないコメントを、選んだ文字と本文の組で並べた一覧の HTML を返却する。空なら空の文字 */
@@ -330,7 +408,7 @@ export const renderCommentMarker = ({
 }: {
   /** 行の最初の箇所の選んだ文字 */
   quote: string;
-  /** 同じ行の箇所の数（既定 1） */
+  /** 同じ行の箇所の、異なる範囲の数（既定 1） */
   count?: number;
   /** 箇所のうち吹き出しを開いているものがあるか（既定 `false`） */
   current?: boolean;
@@ -339,8 +417,13 @@ export const renderCommentMarker = ({
 }): string => {
   const merged = count > 1;
   const where = closed === undefined ? "" : `（${CLOSED_LABELS[closed]}）`;
+  // 複数のブロックにまたがる文字は、改行と長さで名前が聞き取りにくくなるため、1 行に省略する
+  const shown = shortenText({
+    text: quote.replace(/\s+/gu, " "),
+    max: MARKER_QUOTE_MAX_CHARS,
+  });
   const label = escapeHtml(
-    `コメント ${merged ? `${String(count)} 件、` : ""}「${quote}」${where}`,
+    `コメント ${merged ? `${String(count)} 件、` : ""}「${shown}」${where}`,
   );
   const icon = iconSvgOf(iconNodeBody(MessageSquare));
   const attributes = `${closed === undefined ? "" : ` data-closed="${closed}"`}${current ? " data-current" : ""}`;

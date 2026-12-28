@@ -1,0 +1,12 @@
+手元で実行した理由: GitHub Actions が利用制限中で、ランナーのジョブを開始できないため（結合テストの層の実行場所は runner）
+$ npx vitest run --project integration-node --maxWorkers 1 tests/integration/lib/export.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-comments-selection-range-and-focus
+
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  18:45:32
+   Duration  87.20s (tests 99%, import 1%)
+
+exit 0

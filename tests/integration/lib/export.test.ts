@@ -842,11 +842,9 @@ test("test_normal_when_includes_and_icons", async () => {
   await expect(
     page.locator(".zq-syntax-warning", { hasText: "missing.md" }).count(),
   ).resolves.toBe(1);
-  await page.waitForFunction(() =>
-    document
-      .querySelector("article")
-      ?.innerHTML.includes("<code>icon:no-such-icon</code>"),
-  );
+  await page
+    .locator("article h2 code", { hasText: /^icon:no-such-icon$/ })
+    .waitFor();
   expect(externalRequests()).toEqual([]);
   const source = await readFile(htmlFile, "utf8");
   expect(source).toMatch(/\/\*! lucide /);

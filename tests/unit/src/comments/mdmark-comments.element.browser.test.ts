@@ -89,6 +89,8 @@ type CommentsElement = HTMLElement & {
   externalForm?: unknown;
   matchIgnore?: unknown;
   selectionActions?: unknown;
+  /** その `id` のコメントのマーカーへ移り、移れたかを返却する */
+  focusComment?: (id: string) => Promise<boolean>;
 };
 
 /** `導入の手順を整える。` の `p` を持つ <mdmark-comments> をページに配置する */
@@ -763,4 +765,141 @@ test("test_attach_now_when_markdown_body", async () => {
   expect(bubble?.querySelector("textarea")?.value).toBe(body);
   press('button[type="submit"]');
   expect(edited).toHaveBeenCalledWith(body);
+});
+
+/** `focusComment` を呼ぶ（実装が無い間は各テストが個別に失敗する） */
+const moveTo = ({
+  element,
+  id,
+}: {
+  element: CommentsElement;
+  id: string;
+}): Promise<boolean> => {
+  if (element.focusComment === undefined) {
+    throw new Error("focusComment がありません");
+  }
+  return element.focusComment(id);
+};
+
+// 付け終えた後は、呼んだ時点で移る（正常系）
+test("test_focus_comment", async () => {
+  // 準備
+  await loadElement();
+  const element = createComments();
+  element.comments = [comment()];
+  await waitMarks({ element, count: 1 });
+  // 実行
+  const moved = moveTo({ element, id: "c-1" });
+  // 検証
+  const [mark] = marksIn(element);
+  expect(document.activeElement).toBe(mark);
+  expect(mark?.hasAttribute("data-focused")).toBe(true);
+  expect(await moved).toBe(true);
+});
+
+// 代入の直後に呼ぶと、最後の付け直しの後に移る（正常系）
+test("test_focus_comment_when_assigned", async () => {
+  // 準備
+  await loadElement();
+  const element = createComments();
+  const release = holdIcons();
+  element.selectionActions = [WAITING_ACTION];
+  element.comments = [comment()];
+  // 実行
+  const moved = moveTo({ element, id: "c-2" });
+  await flush();
+  element.comments = twoComments();
+  await flush();
+  focusOutside();
+  release();
+  // 検証
+  expect(await moved).toBe(true);
+  expect(document.activeElement).toBe(marksIn(element)[1]);
+  vi.restoreAllMocks();
+});
+
+// 移れない場合は false で解決する（異常系）
+test("test_focus_comment_when_not_moved", async () => {
+  // 準備
+  await loadElement();
+  const { setPartModuleLoader } = await loadPartModules();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const outside = focusOutside();
+  const attached = createComments();
+  attached.comments = [comment()];
+  await waitMarks({ element: attached, count: 1 });
+  const invalid = createComments();
+  invalid.comments = "コメント";
+  const detached = createComments();
+  detached.comments = [comment()];
+  detached.remove();
+  // 実行・検証
+  expect(await moveTo({ element: attached, id: "無い" })).toBe(false);
+  expect(await moveTo({ element: createComments(), id: "c-1" })).toBe(false);
+  expect(await moveTo({ element: invalid, id: "c-1" })).toBe(false);
+  expect(await moveTo({ element: detached, id: "c-1" })).toBe(false);
+  // 実行・検証: 部品のモジュールを読み込めない
+  const { clearPartModules } = await loadPartModules();
+  clearPartModules();
+  setPartModuleLoader({
+    name: "comments",
+    loader: () => Promise.reject(new Error("読み込めない")),
+  });
+  const failed = createComments();
+  failed.comments = [comment()];
+  expect(await moveTo({ element: failed, id: "c-1" })).toBe(false);
+  expect(document.activeElement).toBe(outside);
+  vi.restoreAllMocks();
+});
+
+// 待つ間の次の呼び出しと取り除きで、前の要求を false で解決する（正常系）
+test("test_focus_comment_when_superseded", async () => {
+  // 準備
+  await loadElement();
+  const element = createComments();
+  element.comments = twoComments();
+  // 実行・検証: 続けて呼ぶ
+  const first = moveTo({ element, id: "c-1" });
+  const second = moveTo({ element, id: "c-2" });
+  expect(await Promise.all([first, second])).toEqual([false, true]);
+  expect(document.activeElement).toBe(marksIn(element)[1]);
+  // 実行・検証: 取り除く
+  const removed = createComments();
+  removed.comments = [comment()];
+  const waiting = moveTo({ element: removed, id: "c-1" });
+  removed.remove();
+  expect(await waiting).toBe(false);
+});
+
+// 閉じた details の中のマーカーへ、開いてから移る（正常系）
+test("test_focus_comment_when_closed", async () => {
+  // 準備
+  await loadElement();
+  const element = createComments();
+  element.innerHTML = `<details><summary>外</summary><details><summary>中</summary><p>${TEXT}</p></details></details>`;
+  element.comments = [comment()];
+  // 実行・検証
+  expect(await moveTo({ element, id: "c-1" })).toBe(true);
+  expect(
+    [...element.querySelectorAll("details")].map(({ open }) => open),
+  ).toEqual([true, true]);
+  expect(document.activeElement).toBe(marksIn(element)[0]);
+});
+
+// 移れない場合は、付け直しの前のフォーカスを戻す（異常系）
+test("test_focus_comment_when_missing_with_focus", async () => {
+  // 準備
+  await loadElement();
+  const element = createComments();
+  element.comments = [comment()];
+  await waitMarks({ element, count: 1 });
+  marksIn(element)[0]?.focus();
+  // 実行
+  element.comments = [comment()];
+  const moved = await moveTo({ element, id: "無い" });
+  // 検証
+  expect(moved).toBe(false);
+  const [mark] = marksIn(element);
+  expect(document.activeElement).toBe(mark);
+  expect(mark?.hasAttribute("data-focused")).toBe(false);
 });

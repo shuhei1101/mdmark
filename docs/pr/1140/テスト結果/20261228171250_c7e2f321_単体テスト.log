@@ -1,0 +1,58 @@
+手元で実行した理由: GitHub Actions が利用制限中で、ランナーのジョブを開始できないため（単体テストの層の実行場所は runner）
+
+$ npx vitest run --project unit
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-comments-selection-range-and-focus
+
+
+ Test Files  280 passed (280)
+      Tests  2644 passed (2644)
+   Start at  17:06:41
+   Duration  108.12s (tests 69%, import 22%, transform 6%, worker 3%)
+
+exit 0
+$ npx vitest run --project unit-browser --project unit-browser-scrollbar --maxWorkers 3 --shard 1/4
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-comments-selection-range-and-focus
+
+
+ Test Files  30 passed (30)
+      Tests  304 passed (304)
+   Start at  17:08:30
+   Duration  51.15s (worker 89%, tests 7%, import 4%)
+
+exit 0
+$ npx vitest run --project unit-browser --project unit-browser-scrollbar --maxWorkers 3 --shard 2/4
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-comments-selection-range-and-focus
+
+
+ Test Files  30 passed (30)
+      Tests  403 passed (403)
+   Start at  17:09:26
+   Duration  50.22s (worker 89%, tests 6%, import 5%)
+
+exit 0
+$ npx vitest run --project unit-browser --project unit-browser-scrollbar --maxWorkers 3 --shard 3/4
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-comments-selection-range-and-focus
+
+
+ Test Files  30 passed (30)
+      Tests  692 passed (692)
+   Start at  17:10:17
+   Duration  79.88s (worker 89%, tests 9%, import 2%)
+
+exit 0
+$ npx vitest run --project unit-browser --project unit-browser-scrollbar --maxWorkers 3 --shard 4/4
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-comments-selection-range-and-focus
+
+
+ Test Files  30 passed (30)
+      Tests  294 passed (294)
+   Start at  17:11:40
+   Duration  56.40s (worker 90%, tests 7%, import 4%)
+
+exit 0
+finished

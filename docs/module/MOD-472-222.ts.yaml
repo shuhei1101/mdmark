@@ -190,10 +190,10 @@ functions:
   - name: openEnclosing
     title: 要素を囲む閉じたものを開く
     container: src/section/section.interact.ts
-    summary: 要素を囲む閉じたセクションを外側から `sectionSetters` の関数で開き、選ばれていないタブの中なら `revealTabTarget` でそのタブを選び、閉じた行の詳細の中なら、その行の `mdmark-row-toggle` を押した状態にして詳細の行を出す。スクロールしない。`focusComment` でマーカーへ移るときに使用する
+    summary: 要素を囲む閉じたセクションを外側から `sectionSetters` の関数で開き、選ばれていないタブの中なら `revealTabTarget` でそのタブを選び、閉じた行の詳細の中なら、その行の `mdmark-row-toggle` を押した状態にして詳細の行を出し、囲む全ての閉じた `details` を開く。スクロールしない。`focusComment` でマーカーへ移るときと、脚注の移動で使用する
     kind: 関数
     scope: internal
-    side_effects: セクションの中身の `hidden`・タブの選択・行の詳細の `hidden` と開閉のボタンの `aria-expanded` を書き換える
+    side_effects: セクションの中身の `hidden`・タブの選択・行の詳細の `hidden` と開閉のボタンの `aria-expanded`・`details` の `open` を書き換える
     args:
       - name: target
         type: HTMLElement
@@ -209,6 +209,12 @@ functions:
         condition: 閉じた `## A` の中の表の、閉じた行の詳細の中の段落を指定する
         mock: '`Element.prototype.scrollIntoView` を記録する関数に差し替える'
         expected: '`A` の中身と詳細の行が `hidden` を持たず、セクションの見出しのボタンと行の開閉のボタンが `aria-expanded="true"`。`scrollIntoView` は呼ばれない'
+      - name: test_open_enclosing_when_details
+        case: 正常
+        summary: 入れ子の閉じた details を外側も開く
+        condition: 閉じた `details` の中の閉じた `details` の中の段落を指定する。同じ段落を `revealTarget` にも指定する
+        mock: '`Element.prototype.scrollIntoView` を記録する関数に差し替える'
+        expected: '`openEnclosing` の後は 2 つとも `open` を持つ。閉じ直してから `revealTarget` を呼んだ後は、どちらも閉じたまま'
     refs:
       - to: IF-472-35
         item: constraints[コメントの箇所へ移る]
@@ -220,7 +226,7 @@ functions:
     summary: '要素を囲む閉じたセクションとタブを開き、要素へスクロールする'
     description: |-
       要素を囲む閉じたセクションを外側から `sectionSetters` の関数で開き、要素がセクションの見出し（`sectionSetters` に記録した見出しの要素）なら、続けて見出し自身の閉じたセクションも開く。
-      選ばれていないタブの中なら `revealTabTarget` でそのタブを選び、閉じた行の詳細の中ならその行の詳細を開く（開く処理は `openEnclosing` を使用する）。
+      選ばれていないタブの中なら `revealTabTarget` でそのタブを選び、閉じた行の詳細の中ならその行の詳細を開く（開く処理は、`openEnclosing` のうち `details` を開く処理を除いた内部の関数を使用する。URL の `#ID` と目次の移動では `details` の開閉を変えない）。
       表の行（`tr`）でなければ、`updateStickyHeights` で要素を囲む表の高さを更新してから `scrollIntoView` する。
       URL の `#ID` で移るときと右側の目次の項目で移るときに使用する
     kind: 関数
@@ -260,7 +266,6 @@ functions:
         mock: なし（ブラウザ）
         expected: 行の詳細が開き、ボタンが `aria-expanded="true"`。見出しの上端が、表の見出し行の下端と 1px 以内で一致する
     callees:
-      - '#functions[openEnclosing]'
       - MOD-1079-1#functions[updateStickyHeights]
   - name: foldAllSections
     title: すべてのセクションを開閉する

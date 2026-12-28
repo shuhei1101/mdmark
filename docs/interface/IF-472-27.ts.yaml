@@ -281,9 +281,50 @@ flows:
         item: scenarios[正常シナリオ（Markdown のコメントを読む）]
         type: references
         when: フロー「正常系（Markdown のコメントの本文）」を変えるときに、シナリオ『部品をJavaScriptから使用する』の「正常シナリオ（Markdown のコメントを読む）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（コード・複数のブロック・重なる範囲にコメントを付ける）
+    summary: 利用側の要素でも、文書と同じ範囲の文字にコメントを付ける
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ配布物を読み込み、文中のコードを含む `p`、`pre > code`、2 列の `table`、`button` を含む `p` を持つ要素を 1 つ配置したページ
+      - name: コメントの読み込みと保存の関数
+        description: 正常系と同じ。保存したコメントは、次の `load` で返却する
+        notes: 文中のコードを含む `p` の全体、`p` から `pre` まで、表の 2 つのセル、1 件目のマーカーの中から始まる文字の 4 件を保存する
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant S as 読み込みと保存の関数
+        P->>M: mountComments({ el, store, docId })
+        P->>M: 4 通りの文字を選び、それぞれコメントを保存する
+        M->>S: save（選んだ文字を全て持つ quote）
+        S-->>M: id を持つコメント
+        M->>P: マーカー
+        P->>M: destroy() の後に、もう一度 mountComments を呼ぶ
+        M->>S: load({ docId })
+        S-->>M: コメント 4 件
+        M->>P: 同じ文字のマーカー
+      ```
+
+      <!-- /map -->
+    expected:
+      - 4 通りとも、選ぶとボタンが 1 つ出て、`save` の `quote` が選んだ文字を全て持つ
+      - マーカーが入れ子にならず、重なる文字のマーカーの吹き出しに両方のコメントが並ぶ
+      - もう一度呼んだ後も、4 件とも同じ文字にマーカーが付き、箇所が見つからないコメントの一覧が無い
+      - '`button` の文字を選んでもボタンが出ない'
+      - '`destroy` の後、`el` の `innerHTML` が呼ぶ前と同じ'
+    test: test_normal_when_comment_range_extended
+    refs:
+      - to: SC-472-81
+        type: references
+        when: フロー「正常系（コード・複数のブロック・重なる範囲にコメントを付ける）」を変える際に、シナリオ『部品をJavaScriptから使用する』のコメントを付けられる範囲の期待値と一致するかを確認する。
 lead: 利用側のページが、自分で記載した要素とコメントの読み込みと保存の関数を指定し、要素の中の選んだ箇所にコメントを付けられるようにする。文書のコメントと同じ外観と操作になる。
 idempotent: false
-side_effects: '`store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーの要素で包む（`el` の文字は変えない）。`document` の `selectionchange` を受け取り、コメントのボタンを選んだ文字のブロックの直後（表のセルのときはセルを含む表の直後）に、入力欄・吹き出しを `document.body` に配置する。保存で `store.save`、`store` が持つときは吹き出しの修正で `store.update`・削除で `store.remove` を呼ぶ'
+side_effects: '`store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーの要素で包む（`el` の文字は変えない）。`document` の `selectionchange` を受け取り、コメントのボタンを選んだ最後の文字を含むブロックの直後（表のセルのときはセルを含む表の直後、コードブロックのときは帯を含むコードブロックの直後）に、入力欄・吹き出しを `document.body` に配置する。保存で `store.save`、`store` が持つときは吹き出しの修正で `store.update`・削除で `store.remove` を呼ぶ'
 callers:
   - SC-472-81#
 exclusivity: 同じ要素へ 2 回目の `mountComments` を呼ぶと、前の `mountComments` の `destroy` を先に行う。保存を待つ間に `destroy` を呼ぶと、保存の結果でマーカーを付けない
@@ -340,7 +381,7 @@ exceptions:
     notes: '`el` を書き換えず、`load` を呼ばずに、Promise を元のエラーで reject する'
 constraints:
   - item: コメントの操作
-    constraint: インターフェース定義『文書を描く』の制約の「コメントの操作」「コメントの箇所」「コメントの修正と削除」と同じ要素と操作にする。範囲は `el` の中。本文は `mount` のコメントと同じ Markdown の表示にする。`resolveIdLink` を受け取らないため、本文の `id:` のリンク先は許可しないリンク先として扱う
+    constraint: インターフェース定義『文書を描く』の制約の「コメントの操作」「コメントの箇所」「コメントの本文の文字」「コメントの箇所の探し方」「重なる範囲とマーカーの構造」「色分けの後のマーカー」「コメントの修正と削除」と同じ要素と操作にする。範囲は `el` の中。本文は `mount` のコメントと同じ Markdown の表示にする。`resolveIdLink` を受け取らないため、本文の `id:` のリンク先は許可しないリンク先として扱う
     notes: docs/interface/IF-472-35.ts
   - item: 部品のモジュールの読み込み
     constraint: コメントの部品のモジュールは、初めて `mountComments` を呼んだときか、`mount` でコメントの機能がオンになったときに 1 回だけ読み込む
@@ -348,10 +389,12 @@ constraints:
   - item: 型の配布
     constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkCommentStore`（省略可能な `update`・`remove` を含む）・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkCommentsHandle`'
   - item: 箇所の比べ方
-    constraint: '`matchIgnore` を指定すると、空白（`\s` に該当する文字。ブロックの間とソフト改行の `\n` を含む）と `matchIgnore` に含む文字を、本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外してから、箇所を探す（前後の文字を含めて一致する最初の位置、無ければ `quote` が 1 か所だけ一致する位置）。見つけた始まりと終わりは除外する前の本文の文字の位置に戻し、その範囲にマーカーを付ける。`matchIgnore` はコードポイントの単位で文字に分ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる'
+    constraint: '`matchIgnore` を指定すると、空白（`\s` に該当する文字。ブロックの間とソフト改行の `\n` を含む）と `matchIgnore` に含む文字を、本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外してから、インターフェース定義『文書を描く』の制約「コメントの箇所の探し方」と同じ順で箇所を探す（以前の規則の文字からも同じ文字を除外する）。見つけた始まりと終わりは除外する前の本文の文字の位置に戻し、その範囲にマーカーを付ける。`matchIgnore` はコードポイントの単位で文字に分ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる'
 test_file: tests/integration/lib/mount-comments.browser.test.ts
 tags:
   - name: topic:コメント
     main: true
   - name: topic:api
   - name: topic:markdown
+  - name: topic:コード
+  - name: topic:ブロック

@@ -16,6 +16,8 @@ functions:
     summary: 行内のアイコンの名前ごとに Lucide のアイコンを読み込んで描き、失敗した名前を戻す
     description: |-
       中が空の `span.mdmark-inline-icon` の名前ごとに、`findIconNode` を 1 回だけ呼び、見つかった形状の `iconNodeSvg` の svg を同じ名前の全ての場所に入れる。
+      行内のコードに戻す `code` には、コメントの本文の文字に数えないための `data-mdmark-icon-fallback` を付ける。
+
       見つからない名前のうち `notFound` が真のものは行内のコードに戻して記載の警告（本文は `missingIconMessage`）を配置し、それ以外は行内のコードに戻して文書の先頭に通知ブロック（`source: "icons"`）を 1 つだけ配置する
     kind: 関数
     scope: internal
@@ -43,7 +45,7 @@ functions:
       - name: test_load_inline_icons_when_not_found
         case: 異常
         condition: '`no-such-icon` の `import` が失敗し、`HEAD` が 404'
-        expected: その場所が `<code>icon:no-such-icon</code>` になり、段落の前に記載の警告があり、通知ブロックが無い
+        expected: その場所が `<code data-mdmark-icon-fallback>icon:no-such-icon</code>` になり、段落の前に記載の警告があり、通知ブロックが無い
         mock: '`importModule` と `fetchHead` を指定する'
         summary: 404 は記載の警告にする
       - name: test_load_inline_icons_when_offline

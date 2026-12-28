@@ -1,0 +1,221 @@
+id: MOD-1140-1
+visibility: internal
+title: ライブラリ本体 / ビューとコメント / marks.interact.ts
+lead: コメントの箇所を区切ってマーカーで包み、マーカーごとの属性・線・付いたコメントを管理する処理を受け持ち、重なるコメントのマーカーの構造を変える際に参照する。
+constants:
+  - name: BLOCK_ELEMENTS
+    title: ブロックの要素
+    container: src/comments/marks.interact.ts
+    summary: このどれかを直下に持つ要素の、直下の空白のみの文字を、ブロックの間の空白とみなす
+    value: '"p, ul, ol, li, pre, table, thead, tbody, tfoot, tr, td, th, blockquote, details, section, div, figure, dl, dt, dd, hr, h1, h2, h3, h4, h5, h6"'
+data_models:
+  - name: CommentGroup
+    title: 同じ範囲のコメント
+    container: src/comments/marks.interact.ts
+    role: 値
+    summary: 1 つの範囲に付いたコメントのまとまり
+    properties:
+      - name: key
+        type: string
+        description: 範囲を見分ける値（`{始まり}:{終わり}`）
+      - name: quote
+        type: string
+        description: 最初のコメントの `quote`
+      - name: comments
+        type: MdmarkComment[]
+        description: 付いたコメント（`load` が返却した順）
+  - name: CommentMarks
+    title: 付けたマーカーの操作
+    container: src/comments/marks.interact.ts
+    role: 値
+    summary: '`createCommentMarks` の戻り値'
+    properties:
+      - name: marked
+        type: ReadonlyMap<HTMLElement, MdmarkComment[]>
+        description: 本文に出る順の、マーカーと、持つコメント（まとまりの順、まとまりの中は `load` の順）
+      - name: apply
+        type: '(args: { anchors: CommentAnchor[]; collected: CommentText }) => void'
+        description: 箇所にマーカーを付ける。先に `clear` を呼んでから集めた本文の文字を指定する
+      - name: clear
+        type: () => void
+        description: マーカーを中の文字に戻して `normalize` し、線の状態も初期に戻す
+      - name: update
+        type: '(comment: { id: string; body: string }) => void'
+        description: その `id` のコメントの本文を書き換える
+      - name: remove
+        type: '(id: string) => void'
+        description: その `id` のコメントを全てのマーカーから除き、コメントが残らないマーカーを中の文字に戻す
+      - name: groupsOf
+        type: '(mark: HTMLElement) => CommentGroup[]'
+        description: マーカーが持つコメントのまとまり。取り除いたマーカーは空の配列
+      - name: sameAs
+        type: '(mark: HTMLElement) => HTMLElement[]'
+        description: 持つコメントの組み合わせが同じマーカー（本文に出る順。先頭が Tab で止まるマーカー）
+      - name: withId
+        type: '(id: string) => HTMLElement[]'
+        description: その `id` のコメントを持つマーカー（本文に出る順。先頭は必ず Tab で止まるマーカー）
+      - name: setOpened
+        type: '(mark: HTMLElement | undefined) => void'
+        description: 吹き出しを開いているマーカーを記録し、線と `aria-expanded` を合わせる
+      - name: setFocused
+        type: '(id: string | undefined) => void'
+        description: 強調するコメントを記録し、線を合わせる
+      - name: focusedId
+        type: () => string | undefined
+        description: 強調しているコメントの `id`
+functions:
+  - name: splitAnchors
+    title: 箇所を区切る
+    container: src/comments/marks.interact.ts
+    summary: 箇所の境界と文字のセクションの境界で文字を区切り、区切りごとに、持つ箇所を返却する
+    kind: 関数
+    scope: internal
+    args:
+      - name: options
+        type: '{ anchors: CommentAnchor[]; collected: CommentText }'
+        required: true
+        description: '`locateComments` の箇所と、`commentText` の本文の文字'
+    returns:
+      type: 'Array<{ node: Text; from: number; to: number; anchors: CommentAnchor[] }>'
+      description: 本文に出る順の、文字のセクションの中の範囲と、その範囲を含む箇所（始まりの順、同じ場合は終わりの順）
+    process: |-
+      1. 文字のセクションごとに、中に入る箇所の始まりと終わりの位置で区切る。`pre` の中のセクションは、改行の前後でも区切る
+      2. 区切りを含む箇所が無いもの、`blocked` に入るもの、`pre` の中の改行のみのものを除く
+      3. 空白のみのセクションは、`pre` の外で、親の要素が `BLOCK_ELEMENTS` の要素を直下に持つ場合に除く（ブロックの間の空白のため）。色分けした単語や文中のコードの間の空白は残す
+    unit_tests:
+      - name: test_split_anchors_when_overlapped
+        case: 正常
+        summary: 重なる箇所を境界で区切る
+        condition: '`テーマの変数で変える` に、`テーマの変数` と `変数で変える` の箇所を指定する'
+        mock: なし
+        expected: '`テーマの`・`変数`・`で変える` の 3 つで、持つ箇所が 1 件・2 件・1 件'
+      - name: test_split_anchors_when_nested
+        case: 正常
+        summary: 中に含まれる箇所と、始まりが同じ箇所を区切る
+        condition: '`abcdef` に、0〜2・0〜6・2〜4 の箇所を指定する'
+        mock: なし
+        expected: '`ab`・`cd`・`ef` の 3 つで、持つ箇所が 2 件・2 件・1 件。`ab` の箇所は 0〜2・0〜6 の順'
+      - name: test_split_anchors_when_across_blocks
+        case: 正常
+        summary: ブロックの間の空白と、箇所にしない範囲を返却しない
+        condition: 表の 2 つの行・`li` の中の 2 つの段落・`summary` を含む要素の全体を 1 つの箇所に指定する。それぞれの間に改行の文字のセクションがある
+        mock: なし
+        expected: セルと段落の文字のみが返り、改行のみのセクションと `summary` の文字が無い
+      - name: test_split_anchors_when_code
+        case: 正常
+        summary: コードブロックを行ごとに区切り、単語の間の空白を残す
+        condition: 色分けした `const a = 1;` と `const b = 2;` の 2 行の `pre` の全体を 1 つの箇所に指定する
+        mock: なし
+        expected: 改行の文字が無く、残りをつなぐと 2 行の文字から改行を除いた文字と同じ
+    refs:
+      - to: IF-472-35
+        item: constraints[重なる範囲とマーカーの構造]
+        type: requires
+        when: 関数 `splitAnchors` を変える際に、インターフェース定義『文書を描く』の制約「重なる範囲とマーカーの構造」を守っているかを確認する。
+  - name: createCommentMarks
+    title: マーカーを管理する
+    container: src/comments/marks.interact.ts
+    summary: '`root` の中のマーカーを付ける・取り除く・書き換える操作を返却する'
+    kind: 関数
+    scope: internal
+    side_effects: 操作を呼ぶと、`root` の中の文字をマーカーで包み、マーカーの属性を書き換える
+    args:
+      - name: root
+        type: HTMLElement
+        required: true
+        description: 範囲の要素
+    returns:
+      type: CommentMarks
+      description: マーカーの操作
+    process: |-
+      1. `apply` は、`splitAnchors` の区切りを後ろから順に、文字のセクションを分けて `mark` で包み、マーカーごとに持つ箇所を記録する。包む際に `Range` を作らず、`splitText` で分けたセクションを `mark` に入れ替える（`Range` は、残っている数だけ DOM の変更のたびに更新され、マーカーの数の 2 乗に比例して遅くなるため）
+      2. 持つ箇所の並びが同じマーカーを、組み合わせが同じマーカーとする。`remove` の後は、残った箇所の並びで比べる
+      3. `apply`・`remove`・`setOpened`・`setFocused` の後に、マーカーごとの次の引数の値を求め、前回と値が変わったマーカーのみ、属性を書き換える。属性は、その引数で `renderCommentMark` が描いた `mark` からコピーする（属性の知識を 2 か所に持たないため）。描いた `mark` は、引数の値の組ごとに 1 つ保持して使い回す
+
+         | 引数 | 値 |
+         | --- | --- |
+         | `interactive` | 組み合わせが同じマーカーの先頭か |
+         | `overlap` | 持つコメントが 2 件以上か |
+         | `focused` | 強調しているコメントを持つか |
+         | `expanded` | 吹き出しを開いているマーカーと組み合わせが同じか |
+         | `joinStart`・`joinEnd` | 前後のマーカーと線をつなぐか（手順 4） |
+
+      4. 本文に出る順で隣り合う 2 つのマーカーが、次の全てに該当する場合に、前の `joinEnd` と後ろの `joinStart` を真にする
+         - 前の終わりと後ろの始まりの、本文の文字の位置が同じ
+         - 最も近い `COMMENT_BLOCKS` の要素が同じ
+         - `pre` の外では、最も近い `code` が同じ（どちらも無い場合を含む）
+         - 線の種類（`focused` が真なら強調、偽で `expanded` が真なら吹き出し）を持ち、種類が同じ
+      5. `remove` は、その `id` のコメントを箇所から除き、コメントが残らない箇所をマーカーから除く。箇所が残らないマーカーは中の文字のセクションに戻し、全て終えてから `root` を `normalize` する。残るマーカーの要素は再作成しない（開いている吹き出しとフォーカスの対応を保つため）
+    callees:
+      - '#functions[splitAnchors]'
+      - MOD-472-163#functions[renderCommentMark]
+    unit_tests:
+      - name: test_create_comment_marks
+        case: 正常
+        summary: 組み合わせごとに最初のマーカーのみを Tab で止め、元の文字へ戻せる
+        condition: '`設定の <code>theme</code> に名前を記載する。` の全体に付いた 1 件を `apply` し、`clear` を呼ぶ'
+        mock: なし
+        expected: '`mark` が 3 つで、`tabindex`・`role`・`aria-expanded` を持つのは 1 つ目のみ。`clear` の後は `innerHTML` が付ける前と同じ'
+      - name: test_create_comment_marks_when_overlapped
+        case: 正常
+        summary: 重なる文字のマーカーが、範囲ごとのまとまりを返却する
+        condition: '`テーマの変数` に `c1`・`c2`、`変数で変える` に `c3` を付ける'
+        mock: なし
+        expected: '`変数` の `groupsOf` が `c1`・`c2` と `c3` の 2 つのまとまり。`data-overlap` は `テーマの` と `変数` の 2 つ。`mark` の中に `mark` が無い'
+      - name: test_create_comment_marks_when_opened
+        case: 正常
+        summary: 開いたマーカーと組み合わせが同じ全てのマーカーを線で囲む
+        condition: 1 件目の条件で、2 つ目のマーカーを `setOpened` に指定し、続けて `undefined` を指定する
+        mock: なし
+        expected: 3 つとも `data-expanded` を持ち、`aria-expanded` は 1 つ目のみ `true`。文中のコードの境界のため、`data-join-start`・`data-join-end` はどれも持たない。`undefined` の後は `data-expanded` が無く、1 つ目の `aria-expanded` が `false`
+      - name: test_create_comment_marks_when_joined
+        case: 正常
+        summary: 連続するマーカーの間の線を省き、コードの行ごとに閉じる
+        condition: 色分けした 2 行の `pre` の全体に付いた 1 件の `id` を `setFocused` に指定する
+        mock: なし
+        expected: 各行の先頭のみ `data-join-start` が無く、各行の末尾のみ `data-join-end` が無い
+      - name: test_create_comment_marks_when_focused_and_opened
+        case: 正常
+        summary: 強調と吹き出しの線をつながない
+        condition: '`テーマの変数` の `c1` を強調し、`変数で変える` の `c2` のみを持つマーカーを開く'
+        mock: なし
+        expected: '`テーマの` と `変数` がつながり、`変数` と `で変える` はつながらない'
+      - name: test_create_comment_marks_when_removed
+        case: 正常
+        summary: コメントを全てのマーカーから除き、残るマーカーの要素を保つ
+        condition: 2 件目の条件で `c3` を `remove` に指定する
+        mock: なし
+        expected: '`で変える` のマーカーが無く、`テーマの` と `変数` は同じ要素のまま。組み合わせが同じになり、`tabindex` を持つのは `テーマの` のみ'
+      - name: test_create_comment_marks_when_unchanged
+        case: 正常
+        summary: 引数の値が変わったマーカーのみ属性を書き換える
+        condition: 離れた 2 つの段落に `c1`・`c2` を付け、`MutationObserver` で属性の変化を記録しながら、`c1` のマーカーを `setOpened` に 2 回続けて指定する
+        mock: なし
+        expected: 1 回目は `c1` のマーカーのみ、2 回目はどのマーカーも属性が書き換わらない
+    refs:
+      - to: IF-472-35
+        item: constraints[重なる範囲とマーカーの構造]
+        type: requires
+        when: 関数 `createCommentMarks` を変える際に、インターフェース定義『文書を描く』の制約「重なる範囲とマーカーの構造」を守っているかを確認する。
+      - to: CMP-472-15
+        type: requires
+        when: 関数 `createCommentMarks` を変える際に、部品設計『コメントのマーカー』の引数と「強調の線」に合うかを確認する。
+      - to: NFR-472-1
+        item: requirements[多数のマーカーの付け直しと吹き出しの開閉の時間]
+        type: requires
+        when: 関数 `createCommentMarks` を変える際に、非機能要件『多数のマーカーの付け直しと吹き出しの開閉の時間』の上限に収まるかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `createCommentMarks`・`CommentMarks` | マーカー・mark・包む・wrap・組み合わせ | `attachComments` の中の `wrap`・`applyMarks`・`clearMarks`・`onRemoved` | 既存を広げる。4 つの処理のうちマーカーを扱う部分をこのファイルへ移し、組み合わせと線の管理を加える。`attachComments` の複雑度を上げないため、ファイルを分ける |
+    | `splitAnchors` | 区切る・分割・split・重なる範囲 | `applyMarks` の中のセクションごとの範囲・`inline-marks.ts` の返答の区切り | 別に新規作成する。`applyMarks` は重ならない箇所のみを扱う。`inline-marks.ts` は文字列を対象にし、DOM の文字のセクションを扱わない |
+    | `CommentGroup` | まとまり・group・範囲 | `CommentAnchor`（`src/comments/anchor.ts`） | 別に新規作成する。`CommentAnchor` は本文の文字の位置を持つ探索の結果で、吹き出しは位置を使用しない |
+tags:
+  - name: topic:コメント
+  - name: topic:マーカー
+  - name: topic:コード
+  - name: topic:フォーカス
+  - name: topic:dom
+test_files:
+  - tests/unit/src/comments/marks.interact.browser.test.ts

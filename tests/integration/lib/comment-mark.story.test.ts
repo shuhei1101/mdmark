@@ -52,13 +52,16 @@ test("test_expanded", async () => {
   await expect(underline(page)).resolves.toContain("underline");
 });
 
-// `focusComment` で移ったマーカーは、下線を保ったまま、地の色を強め、輪郭を出す（Focused）
+// `focusComment` で移ったマーカーは、下線を保ったまま、地の色を強め、線で囲む（Focused）
 test("test_focused", async () => {
   // 準備・実行
   const styleOf = (page: Page) =>
     page.locator("mark.mdmark-comment-mark").evaluate((mark) => {
       const style = getComputedStyle(mark);
-      return { background: style.backgroundColor, outline: style.outlineStyle };
+      return {
+        background: style.backgroundColor,
+        border: style.borderTopStyle,
+      };
     });
   const page = await open("focused");
   const plain = await styleOf(await open("default"));
@@ -67,7 +70,8 @@ test("test_focused", async () => {
     page.locator("mark.mdmark-comment-mark[data-focused]").count(),
   ).resolves.toBe(1);
   const focused = await styleOf(page);
-  expect(focused.outline).toBe("solid");
+  expect(focused.border).toBe("solid");
+  expect(plain.border).toBe("none");
   expect(focused.background).not.toBe(plain.background);
   await expect(underline(page)).resolves.toContain("underline");
 });
@@ -116,4 +120,130 @@ test("test_focused_on_callout_title", async () => {
   expect(colors.mark).toBe(colors.body);
   expect(colors.mark).not.toBe(colors.title);
   await expect(contrastViolations(page)).resolves.toEqual([]);
+});
+
+/** マーカーごとの、下線・背景・線・位置 */
+const markStyles = (page: Page) =>
+  page.locator("mark.mdmark-comment-mark").evaluateAll((marks) =>
+    marks.map((mark) => {
+      const style = getComputedStyle(mark);
+      const { top, bottom, left, right } = mark.getBoundingClientRect();
+      return {
+        line: style.textDecorationStyle,
+        thickness: style.textDecorationThickness,
+        background: style.backgroundColor,
+        color: style.color,
+        borders: [
+          style.borderTopWidth,
+          style.borderRightWidth,
+          style.borderBottomWidth,
+          style.borderLeftWidth,
+        ].join(" "),
+        rect: { top, bottom, left, right },
+      };
+    }),
+  );
+
+// 2 件以上のコメントが重なる文字は、背景と文字の色を変えずに、下線を二重にする（Overlap）
+test("test_overlap", async () => {
+  // 準備・実行
+  const [plain] = await markStyles(await open("default"));
+  const [overlap] = await markStyles(await open("overlap"));
+  // 検証
+  expect(plain?.line).toBe("solid");
+  expect(overlap?.line).toBe("double");
+  expect(overlap?.background).toBe(plain?.background);
+  expect(overlap?.color).toBe(plain?.color);
+});
+
+// 強調している、重なる文字のマーカーは、線で囲み、1px の二重の下線を保つ（FocusedOverlap）
+test("test_focused_overlap", async () => {
+  // 準備・実行
+  const page = await open("focused-overlap");
+  const [focused] = await markStyles(page);
+  // 検証
+  expect(focused?.line).toBe("double");
+  expect(focused?.thickness).toBe("1px");
+  expect(focused?.borders).toBe("2px 2px 2px 2px");
+  // 実行・検証: ポインターを乗せても太さを変えない
+  await page.locator("mark.mdmark-comment-mark").hover();
+  const [hovered] = await markStyles(page);
+  expect(hovered?.thickness).toBe("1px");
+});
+
+// 組み合わせが同じ 2 つ目からのマーカーは、外観が最初のマーカーと同じで、操作の属性を持たない（Secondary）
+test("test_secondary", async () => {
+  // 準備・実行
+  const page = await open("secondary");
+  const [plain] = await markStyles(await open("default"));
+  const [secondary] = await markStyles(page);
+  // 検証
+  expect(secondary).toEqual(plain);
+  const names = await page
+    .locator("mark.mdmark-comment-mark")
+    .evaluate((mark) => mark.getAttributeNames());
+  expect(names).toEqual(["class"]);
+});
+
+// 吹き出しを開いた、連続する 2 つのマーカーは、1 つの線で囲む（ExpandedJoined）
+test("test_expanded_joined", async () => {
+  // 準備・実行
+  const [first, second] = await markStyles(await open("expanded-joined"));
+  // 検証
+  expect(first?.borders).toBe("2px 0px 2px 2px");
+  expect(second?.borders).toBe("2px 2px 2px 0px");
+  const boxes = [first, second].map((mark) => mark?.rect);
+  const joined = boxes[0]?.right ?? Number.NaN;
+  expect(boxes[1]?.left).toBeCloseTo(joined, 0);
+  for (const side of ["top", "bottom"] as const) {
+    const [one = Number.NaN, other] = boxes.map((box) => box?.[side]);
+    expect(other, side).toBeCloseTo(one, 0);
+  }
+});
+
+/** コードの枠の高さと、最後の文字の右下の位置 */
+const codeLayout = (page: Page) =>
+  page.evaluate(() => {
+    const code = document.querySelector("#storybook-root pre code");
+    const range = document.createRange();
+    range.selectNodeContents(code ?? document.body);
+    const rects = [...range.getClientRects()];
+    return {
+      height: code?.closest("pre")?.getBoundingClientRect().height,
+      right: Math.max(...rects.map((rect) => rect.right)),
+    };
+  });
+
+// 色分けしたコードの強調は、行ごとに 1 つの線で囲み、文字の位置と行の高さを変えない（FocusedInCode）
+test("test_focused_in_code", async () => {
+  // 準備・実行
+  const page = await open("focused-in-code");
+  const styles = await markStyles(page);
+  // 検証: 行ごとに、最初のマーカーだけが左の線、最後のマーカーだけが右の線を持つ
+  const tops = [...new Set(styles.map(({ rect }) => Math.round(rect.top)))];
+  expect(tops).toHaveLength(2);
+  for (const top of tops) {
+    const marks = styles.filter(({ rect }) => Math.round(rect.top) === top);
+    expect(marks.length).toBeGreaterThan(1);
+    expect(marks[0]?.borders).toBe("2px 0px 2px 2px");
+    expect(marks.at(-1)?.borders).toBe("2px 2px 2px 0px");
+    for (const mark of marks.slice(1, -1)) {
+      expect(mark.borders).toBe("2px 0px 2px 0px");
+    }
+  }
+  await expect(
+    page.locator("mark.mdmark-comment-mark[tabindex]").count(),
+  ).resolves.toBe(1);
+  await expect(contrastViolations(page)).resolves.toEqual([]);
+  // 実行: マーカーを中の文字に戻す
+  const marked = await codeLayout(page);
+  await page.evaluate(() => {
+    for (const mark of document.querySelectorAll("mark.mdmark-comment-mark")) {
+      mark.replaceWith(...mark.childNodes);
+    }
+  });
+  const plain = await codeLayout(page);
+  // 検証: 右端の線の 2px を除いて、文字の位置と高さが変わらない
+  expect(marked.height).toBeCloseTo(plain.height ?? 0, 0);
+  expect(Math.abs(marked.right - plain.right)).toBeLessThanOrEqual(2);
 });

@@ -6,6 +6,7 @@ import {
   missingIconMessage,
 } from "../inline-icons.ts";
 import { loadPartModule } from "../part-modules.ts";
+import { openEnclosing } from "../section/section.interact.ts";
 import { isFocusLost } from "../shared/focus-target.interact.ts";
 import { iconNodeSvg } from "../shared/icon-node.logic.ts";
 import { bundledIconNode } from "../shared/icons.part.ts";
@@ -207,8 +208,14 @@ export class MdmarkCommentsElement extends BaseElement {
   #notices: HTMLElement[] = [];
   /** 付け直しの番号。部品のモジュールを待つ間に次の付け直しが始まったら、前の付け直しをやめる */
   #attaches = 0;
+  /** 最後に終えたか、取り除きで打ち切った付け直しの番号 */
+  #settled = 0;
   /** 付け直しを待つ間に保つ、フォーカスの記録 */
   #focusRecord: CommentFocusRecord | undefined;
+  /** 付け直しの予約から、最後の付け直しを終えるまでの間か */
+  #attaching = false;
+  /** 付け直しを待つ、ID を指定した移動の要求 */
+  #focusRequest: { id: string; resolve: (moved: boolean) => void } | undefined;
 
   /** 付いたコメント */
   get comments(): MdmarkComment[] | undefined {
@@ -285,9 +292,32 @@ export class MdmarkCommentsElement extends BaseElement {
   /** マーカーを削除して文字を元に戻し、`document` の受け取りを解除する */
   disconnectedCallback(): void {
     this.#attaches += 1;
+    this.#settled = this.#attaches;
+    this.#attaching = this.#pending;
     this.#controller?.detach();
     this.#controller = undefined;
     this.#focusRecord = undefined;
+    this.#finishFocusRequest(false);
+  }
+
+  /** その `id` のコメントの最初のマーカーへ、囲む閉じたセクション・タブ・行の詳細・`details` を開いて移り、移れたかを返却する。付け直しを待つ間は、終わってから移る */
+  focusComment(id: string): Promise<boolean> {
+    this.#finishFocusRequest(false);
+    if (!this.isConnected) {
+      return Promise.resolve(false);
+    }
+    if (!this.#attaching) {
+      return Promise.resolve(this.#controller?.focus(id) ?? false);
+    }
+    return new Promise((resolve) => {
+      this.#focusRequest = { id, resolve };
+    });
+  }
+
+  /** 待っている移動の要求があれば、移れたかで解決する */
+  #finishFocusRequest(moved: boolean): void {
+    this.#focusRequest?.resolve(moved);
+    this.#focusRequest = undefined;
   }
 
   /** 付け直しを次のマイクロタスクに 1 回だけ予約する */
@@ -296,6 +326,7 @@ export class MdmarkCommentsElement extends BaseElement {
       return;
     }
     this.#pending = true;
+    this.#attaching = true;
     queueMicrotask(() => {
       void this.attachNow();
     });
@@ -306,21 +337,51 @@ export class MdmarkCommentsElement extends BaseElement {
     return attach === this.#attaches && this.isConnected;
   }
 
-  /** 指定を確認し、誤りがあれば先頭に通知ブロックを配置し、無ければイベントを送信する読み込みと保存の関数で `attachComments` を呼ぶ */
+  /** 付け直しを終え、続く付け直しが無ければ、待っている移動の要求を解決する */
   async attachNow(): Promise<void> {
     this.#pending = false;
     if (!this.isConnected || this.#comments === undefined) {
+      // 前の付け直しが読み込みを待っていれば、その付け直しに任せる
+      if (this.#settled === this.#attaches) {
+        this.#finishAttaching(false);
+      }
       return;
     }
     this.#attaches += 1;
     const attach = this.#attaches;
+    const moved = await this.#attach({ attach, comments: this.#comments });
+    if (attach === this.#attaches) {
+      this.#settled = attach;
+      this.#finishAttaching(moved);
+    }
+  }
+
+  /** 続く付け直しが予約されていなければ、付け直しを待つ状態を終え、待っている移動の要求を解決する */
+  #finishAttaching(moved: boolean): void {
+    if (this.#pending) {
+      return;
+    }
+    this.#attaching = false;
+    this.#finishFocusRequest(moved);
+  }
+
+  /** 指定を確認し、誤りがあれば先頭に通知ブロックを配置し、無ければイベントを送信する読み込みと保存の関数で `attachComments` を呼ぶ。待っている移動の要求で移れたかを返却する */
+  async #attach({
+    attach,
+    comments,
+  }: {
+    /** 付け直しの番号 */
+    attach: number;
+    /** 指定されたコメント */
+    comments: MdmarkComment[];
+  }): Promise<boolean> {
     for (const notice of this.#notices) {
       notice.remove();
     }
     this.#notices = [];
     this.#detachForAttach();
     const issue = checkComments({
-      comments: this.#comments,
+      comments,
       editable: this.#editable,
       removable: this.#removable,
       externalForm: this.#externalForm,
@@ -339,12 +400,12 @@ export class MdmarkCommentsElement extends BaseElement {
     const actions = this.#checkSelectionActions();
     if (issue) {
       this.#focusRecord = undefined;
-      return;
+      return false;
     }
     const resolved = resolveActionIcons({ actions });
     const [controller] = await Promise.all([
       this.#attachModule({
-        comments: [...this.#comments],
+        comments: [...comments],
         buttonsPromise: resolved.then(({ buttons }) => buttons),
       }),
       resolved.then(({ missing }) => {
@@ -355,14 +416,25 @@ export class MdmarkCommentsElement extends BaseElement {
     ]);
     if (!this.#isCurrentAttach(attach)) {
       controller?.detach();
-      return;
+      return false;
     }
+    this.#controller = controller;
+    return this.#restoreAfterAttach();
+  }
+
+  /** 付け直した後に、待っている移動の要求のコメントへ移り、移れなければ記録したフォーカスを戻す。要求のコメントへ移れたかを返却する */
+  #restoreAfterAttach(): boolean {
     const record = this.#focusRecord;
     this.#focusRecord = undefined;
-    this.#controller = controller;
-    if (record) {
-      controller?.restoreFocus(record);
+    // 続く付け直しが予約されていれば、移動の要求をその付け直しに任せる
+    const request = this.#pending ? undefined : this.#focusRequest;
+    if (request && this.#controller?.focus(request.id) === true) {
+      return true;
     }
+    if (record) {
+      this.#controller?.restoreFocus(record);
+    }
+    return false;
   }
 
   /** フォーカスの場所を記録してから、前に付けた操作を解除する */
@@ -421,6 +493,7 @@ export class MdmarkCommentsElement extends BaseElement {
         store: this.#store(comments),
         docId: ELEMENT_DOC_ID,
         drawBody: createCommentBodyDrawer(),
+        reveal: openEnclosing,
         closeOnEvent: true,
         ...(this.#matchIgnore === undefined
           ? {}

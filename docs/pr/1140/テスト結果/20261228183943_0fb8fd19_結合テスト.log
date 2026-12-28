@@ -1,0 +1,490 @@
+手元で実行した理由: GitHub Actions が利用制限中で、ランナーのジョブを開始できないため（結合テストの層の実行場所は runner）
+並列数 1。1 回目と 2 回目のコマンドは commit 52de243a で実行した。1 回目の fail 2 件はテストのセレクタの誤りで、0fb8fd19 で修正して、その 2 ファイルを再実行した
+
+$ npx vitest run --project integration* --maxWorkers 1 tests/integration/lib/bundle.test.ts tests/integration/lib/export.test.ts tests/integration/lib/highlight.story.test.ts tests/integration/lib/selection-actions.story.test.ts tests/integration/lib/comment-bubble.story.test.ts tests/integration/lib/comment-button.story.test.ts tests/integration/lib/comment-form.story.test.ts tests/integration/lib/comment-list.story.test.ts tests/integration/lib/comment-mark.story.test.ts tests/integration/lib/comment-marker.story.test.ts tests/integration/lib/comment-orphans.story.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-comments-selection-range-and-focus
+
+ ❯ |integration-node| tests/integration/lib/export.test.ts (22 tests | 1 failed) 61132ms
+   × test_normal_when_includes_and_icons 2073ms
+ ❯ |integration-storybook| tests/integration/lib/comment-mark.story.test.ts (10 tests | 1 failed) 31041ms
+   × test_focused_in_code 2967ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |integration-node| tests/integration/lib/export.test.ts > test_normal_when_includes_and_icons
+Error: locator.waitFor: Error: strict mode violation: locator('article code').filter({ hasText: /^icon:no-such-icon$/ }) resolved to 2 elements:
+    1) <code>icon:no-such-icon</code> aka getByText('icon:no-such-icon').first()
+    2) <code data-zq-icon-fallback="">icon:no-such-icon</code> aka getByRole('heading', { name: '航海 icon:no-such-icon' }).getByRole('code')
+
+Call log:
+  - waiting for locator('article code').filter({ hasText: /^icon:no-such-icon$/ }) to be visible
+
+ ❯ tests/integration/lib/export.test.ts:847:6
+    845|   await page
+    846|     .locator("article code", { hasText: /^icon:no-such-icon$/ })
+    847|     .waitFor();
+       |      ^
+    848|   expect(externalRequests()).toEqual([]);
+    849|   const source = await readFile(htmlFile, "utf8");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |integration-storybook| tests/integration/lib/comment-mark.story.test.ts > test_focused_in_code
+AssertionError: expected NaN to be less than or equal to 2
+ ❯ tests/integration/lib/comment-mark.story.test.ts:248:48
+    246|   // 検証: 右端の線の 2px を除いて、文字の位置と高さが変わらない
+    247|   expect(marked.height).toBeCloseTo(plain.height ?? 0, 0);
+    248|   expect(Math.abs(marked.right - plain.right)).toBeLessThanOrEqual(2);
+       |                                                ^
+    249| });
+    250|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 9 passed (11)
+      Tests  2 failed | 106 passed (108)
+   Start at  18:15:21
+   Duration  409.65s (tests 98%, import 2%)
+
+exit 1
+$ npx vitest run --project integration* --maxWorkers 1 tests/integration/lib/mdmark-comments.browser.test.ts tests/integration/lib/mount-comments.browser.test.ts tests/integration/lib/mdmark-comment-list.browser.test.ts tests/integration/lib/mount.browser.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-comments-selection-range-and-focus
+
+6:22:44 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},bL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...=="function",uJ=e=>typeof e=="function",mJ;var fJ=e=>import(e),JL=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+6:22:44 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},bL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...3066\u3044\u307E\u3059\u3002</p></div>',wJ;var TJ=e=>import(e),SJ=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+6:22:44 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+100 |  ${n}
+101 |  });
+102 |  ...l});m&&d.push(m)}return DJ(d)};var HJ="1.59.0",ZL=e=>import(e),QL=e=>fetch(e,{method:"HEAD"}),tc=e=>`https://cdn.j...
+    |                                                                 ^
+103 |  `):t.textContent.replace(/\n$/,"")},Vh=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=Vl({...
+104 |  `)return;let E=document.createElement("span");return E.className="mdmark-code-break",L.replaceWith(E),E.append(L),E})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+6:22:44 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...erse())C()}};var _Q="data-mdmark-drawn",Ob;var DQ=e=>import(e),vR=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+6:22:44 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...].every(n=>typeof t[n]=="function"),AR=new Map,FQ=e=>import(e),$R=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+6:22:44 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...-theme-light",DR;var OR=Promise.resolve(),Bb=0,UQ=e=>import(e),Wb=e=>G(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+6:22:56 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/map.js
+3  |  `||$==="\f"||$==="\r"}function n($){var E,w=$.exec(e.substring(h));if(w)return E=w[0],h+=E.length,E}for(var r=e.lengt...
+4  |  `||re==="\f"||re==="\r"},j=0,ie=function(){for(;j<P.length&&T(P[j]);)j++},ae=function(re){return(P[re]||"").toLowerCa...
+5  |  ...p>${a}${nl(t)}</p>${o}</div>`};var Ah="1.59.0",$h=e=>import(e),Rh=e=>fetch(e,{method:"HEAD"}),Ch=e=>`https://cdn.j...
+   |                                                                 ^
+6  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},cn=({text:e,measure:t})=>Math...
+7  |  `).map(n=>t(n))),Ct=({text:e,width:t,measure:n})=>e.includes(`
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/map.js
+6:29:32 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},bL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...=="function",uJ=e=>typeof e=="function",mJ;var fJ=e=>import(e),JL=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js?case=raw-sources
+6:29:32 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},bL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...3066\u3044\u307E\u3059\u3002</p></div>',wJ;var TJ=e=>import(e),SJ=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js?case=raw-sources
+6:29:32 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+100 |  ${n}
+101 |  });
+102 |  ...l});m&&d.push(m)}return DJ(d)};var HJ="1.59.0",ZL=e=>import(e),QL=e=>fetch(e,{method:"HEAD"}),tc=e=>`https://cdn.j...
+    |                                                                 ^
+103 |  `):t.textContent.replace(/\n$/,"")},Vh=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=Vl({...
+104 |  `)return;let E=document.createElement("span");return E.className="mdmark-code-break",L.replaceWith(E),E.append(L),E})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js?case=raw-sources
+6:29:32 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...erse())C()}};var _Q="data-mdmark-drawn",Ob;var DQ=e=>import(e),vR=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js?case=raw-sources
+6:29:32 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...].every(n=>typeof t[n]=="function"),AR=new Map,FQ=e=>import(e),$R=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js?case=raw-sources
+6:29:32 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...-theme-light",DR;var OR=Promise.resolve(),Bb=0,UQ=e=>import(e),Wb=e=>G(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js?case=raw-sources
+6:29:37 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},bL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...=="function",uJ=e=>typeof e=="function",mJ;var fJ=e=>import(e),JL=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js?case=raw-sources-missing
+6:29:37 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},bL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...3066\u3044\u307E\u3059\u3002</p></div>',wJ;var TJ=e=>import(e),SJ=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js?case=raw-sources-missing
+6:29:37 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+100 |  ${n}
+101 |  });
+102 |  ...l});m&&d.push(m)}return DJ(d)};var HJ="1.59.0",ZL=e=>import(e),QL=e=>fetch(e,{method:"HEAD"}),tc=e=>`https://cdn.j...
+    |                                                                 ^
+103 |  `):t.textContent.replace(/\n$/,"")},Vh=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=Vl({...
+104 |  `)return;let E=document.createElement("span");return E.className="mdmark-code-break",L.replaceWith(E),E.append(L),E})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js?case=raw-sources-missing
+6:29:37 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...erse())C()}};var _Q="data-mdmark-drawn",Ob;var DQ=e=>import(e),vR=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js?case=raw-sources-missing
+6:29:37 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...].every(n=>typeof t[n]=="function"),AR=new Map,FQ=e=>import(e),$R=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js?case=raw-sources-missing
+6:29:37 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-lHNrBl/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...-theme-light",DR;var OR=Promise.resolve(),Bb=0,UQ=e=>import(e),Wb=e=>G(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-lHNrBl/dist/index.js?case=raw-sources-missing
+6:29:56 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-wXQymK/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},bL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...=="function",uJ=e=>typeof e=="function",mJ;var fJ=e=>import(e),JL=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-wXQymK/dist/index.js
+6:29:56 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-wXQymK/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},bL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...3066\u3044\u307E\u3059\u3002</p></div>',wJ;var TJ=e=>import(e),SJ=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-wXQymK/dist/index.js
+6:29:56 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-wXQymK/dist/index.js
+100 |  ${n}
+101 |  });
+102 |  ...l});m&&d.push(m)}return DJ(d)};var HJ="1.59.0",ZL=e=>import(e),QL=e=>fetch(e,{method:"HEAD"}),tc=e=>`https://cdn.j...
+    |                                                                 ^
+103 |  `):t.textContent.replace(/\n$/,"")},Vh=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=Vl({...
+104 |  `)return;let E=document.createElement("span");return E.className="mdmark-code-break",L.replaceWith(E),E.append(L),E})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-wXQymK/dist/index.js
+6:29:56 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-wXQymK/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...erse())C()}};var _Q="data-mdmark-drawn",Ob;var DQ=e=>import(e),vR=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-wXQymK/dist/index.js
+6:29:56 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-wXQymK/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...].every(n=>typeof t[n]=="function"),AR=new Map,FQ=e=>import(e),$R=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-wXQymK/dist/index.js
+6:29:56 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-wXQymK/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...-theme-light",DR;var OR=Promise.resolve(),Bb=0,UQ=e=>import(e),Wb=e=>G(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-wXQymK/dist/index.js
+6:30:07 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-FbVfte/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},bL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...=="function",uJ=e=>typeof e=="function",mJ;var fJ=e=>import(e),JL=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-FbVfte/dist/index.js
+6:30:07 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-FbVfte/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},bL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...3066\u3044\u307E\u3059\u3002</p></div>',wJ;var TJ=e=>import(e),SJ=({cache:e,importModule:t,url:n})=>{let r=new URL...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-FbVfte/dist/index.js
+6:30:07 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-FbVfte/dist/index.js
+100 |  ${n}
+101 |  });
+102 |  ...l});m&&d.push(m)}return DJ(d)};var HJ="1.59.0",ZL=e=>import(e),QL=e=>fetch(e,{method:"HEAD"}),tc=e=>`https://cdn.j...
+    |                                                                 ^
+103 |  `):t.textContent.replace(/\n$/,"")},Vh=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=Vl({...
+104 |  `)return;let E=document.createElement("span");return E.className="mdmark-code-break",L.replaceWith(E),E.append(L),E})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-FbVfte/dist/index.js
+6:30:07 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-FbVfte/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...erse())C()}};var _Q="data-mdmark-drawn",Ob;var DQ=e=>import(e),vR=async({root:e,libraries:t,isCurrent:n,importModu...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-FbVfte/dist/index.js
+6:30:07 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-FbVfte/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...].every(n=>typeof t[n]=="function"),AR=new Map,FQ=e=>import(e),$R=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-FbVfte/dist/index.js
+6:30:07 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-FbVfte/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=EA(e),l=EA(t),d=p=>MA({list:e,item:o[p],number:a+p}),c=p=>MA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...-theme-light",DR;var OR=Promise.resolve(),Bb=0,UQ=e=>import(e),Wb=e=>G(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",nee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-FbVfte/dist/index.js
+6:31:13 PM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-FbVfte/dist/map.js
+3  |  `||$==="\f"||$==="\r"}function n($){var E,w=$.exec(e.substring(h));if(w)return E=w[0],h+=E.length,E}for(var r=e.lengt...
+4  |  `||re==="\f"||re==="\r"},j=0,ie=function(){for(;j<P.length&&T(P[j]);)j++},ae=function(re){return(P[re]||"").toLowerCa...
+5  |  ...p>${a}${nl(t)}</p>${o}</div>`};var Ah="1.59.0",$h=e=>import(e),Rh=e=>fetch(e,{method:"HEAD"}),Ch=e=>`https://cdn.j...
+   |                                                                 ^
+6  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},cn=({text:e,measure:t})=>Math...
+7  |  `).map(n=>t(n))),Ct=({text:e,width:t,measure:n})=>e.includes(`
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-FbVfte/dist/map.js
+
+ Test Files  8 passed (8)
+      Tests  561 passed | 1014 skipped (1575)
+   Start at  18:21:50
+   Duration  662.91s (worker 73%, tests 26%)
+
+exit 0
+（修正した 2 ファイルを再実行。commit 0fb8fd19）
+$ npx vitest run --project integration* --maxWorkers 1 tests/integration/lib/export.test.ts tests/integration/lib/comment-mark.story.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-comments-selection-range-and-focus
+
+
+ Test Files  2 passed (2)
+      Tests  32 passed (32)
+   Start at  18:32:37
+   Duration  134.06s (tests 98%, import 1%)
+
+exit 0

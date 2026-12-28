@@ -2547,6 +2547,22 @@ files:
     visibility: internal
     description: 'コメントのマーカーの背景・線・文字の色を案ごとに持ち、コメントのマーカーのモックの配色を変える際に参照する。'
     tags: [topic:モック, topic:コメント, topic:色, tool:css]
+  - path: components/comment-overlap/index.html
+    visibility: internal
+    description: '部品『コメントのマーカー』『コメントの吹き出し』のモック: コード・複数のブロック・重なる範囲のマーカーと、範囲の異なるコメントの並べ方の案を並べ、重なるコメントの外観を決める際に参照する。'
+    tags: [topic:モック, topic:コメント, topic:マーカー, topic:吹き出し, topic:コード]
+  - path: refs/1140/index.md
+    visibility: internal
+    description: '範囲が重なるコメントのモックへのリンクを案とデータの量ごとに並べ、モックを開く際に参照する。'
+    tags: [topic:モック, topic:コメント]
+  - path: refs/1140/assets/comment-overlap.js
+    visibility: internal
+    description: '配布物の mount で描いた文書に、範囲の境界で区切ったマーカーと吹き出しを場面ごとに付け、範囲が重なるコメントのモックの見本を変える際に参照する。'
+    tags: [topic:モック, topic:コメント, topic:マーカー, topic:吹き出し]
+  - path: refs/1140/assets/comment-overlap.css
+    visibility: internal
+    description: '重なる文字のマーカーの外観と、範囲ごとにまとめた吹き出しの並びを案ごとに持ち、範囲が重なるコメントのモックの外観を変える際に参照する。'
+    tags: [topic:モック, topic:コメント, topic:吹き出し, tool:css]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []
