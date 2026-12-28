@@ -274,7 +274,7 @@ functions:
     container: src/cli/check.ts
     usecase: 設定と索引を点検する
     summary: 設定の `extensions` の拡張を `bundleModule` でまとめて Node で読み込み、既定の書き出しの `directive` を集める
-    description: '`extensions` の位置の順に、ファイルが在る拡張だけをまとめる（無いファイルは `checkReferencedFiles` のずれだけにする）。まとめたコードは `importCode` で読み込む。まとめられない・読み込めない・既定の書き出しの `directive` がマーカーの名前（`MARK_NAME_PATTERN`）の文字列でない拡張は、`extensions[{位置}]` を指す `schema` のずれにし、`directive` に入れない。読み込めないときの内容は、元のエラーの 1 行目と、読み込みの時点でブラウザの API を使用する処理を `load` の中へ移す修正方法'
+    description: '`extensions` の位置の順に、ファイルが在る拡張だけをまとめる（無いファイルは `checkReferencedFiles` のずれだけにする）。URL の import は、重ねた設定の `configLimit` の `moduleSec` を上限にした `createFetchText` で取得する。まとめたコードは `importCode` で読み込む。まとめられない・読み込めない・既定の書き出しの `directive` がマーカーの名前（`MARK_NAME_PATTERN`）の文字列でない拡張は、`extensions[{位置}]` を指す `schema` のずれにし、`directive` に入れない。読み込めないときの内容は、元のエラーの 1 行目と、読み込みの時点でブラウザの API を使用する処理を `load` の中へ移す修正方法'
     kind: 関数
     scope: internal
     is_async: true
@@ -770,6 +770,7 @@ tags:
     main: true
   - name: topic:cli
   - name: action:点検
+  - name: topic:タイムアウト
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

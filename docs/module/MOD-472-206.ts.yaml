@@ -50,9 +50,9 @@ functions:
     side_effects: '`document.head` に `script` 要素を一時的に配置し、`window` の `HTML_SCRIPTS_REGISTRY` の鍵に受け取りの関数を配置する（終えたら削除する）。変換のライブラリを読み込む。失敗した範囲の前に警告か通知ブロックを配置し、`console.error` に出す'
     args:
       - name: options
-        type: '{ root: HTMLElement; url: string; isCurrent: () => boolean; cache: Map<string, Promise<Transpiler>>; importModule?: ImportModule }'
+        type: '{ root: HTMLElement; url: string; isCurrent: () => boolean; cache: Map<string, Promise<Transpiler>>; limit: TimeoutLimit; importModule?: ImportModule }'
         required: true
-        description: '`root` は描いた要素、`url` は既定を適用した `htmlScripts.url`、`cache` は `mount` ごとに 1 つ作る読み込みの記録、`importModule` はモジュールを読み込む関数（既定 `(url) => import(url)`）'
+        description: '`root` は描いた要素、`url` は既定を適用した `htmlScripts.url`、`cache` は `mount` ごとに 1 つ作る読み込みの記録、`limit` は変換のライブラリの読み込みの上限、`importModule` はモジュールを読み込む関数（既定 `(url) => import(url)`）'
     returns:
       type: Promise<() => void>
       description: 範囲の `destroy` を文書の順に 1 回ずつ呼ぶ関数（例外は `console.error` に出して続ける。2 回目からは何もしない）。範囲が無ければ何もしない関数。拒否しない
@@ -116,10 +116,10 @@ functions:
     kind: 関数
     scope: internal
     is_async: true
-    summary: '`url` を `document.baseURI` を基準に解決して `importModule` で読み込み、既定のエクスポート（無ければモジュール）の `disableScriptTags` を呼んで、`transform` を持つものを返却する。同じ `cache` では同じ URL を 1 回だけ読み込む'
+    summary: '`url` を `document.baseURI` を基準に解決して `importModule` で読み込み、既定のエクスポート（無ければモジュール）の `disableScriptTags` を呼んで、`transform` を持つものを返却する。同じ `cache` では同じ URL を 1 回だけ読み込む。`limit` までに読み込みが完了しなければ `TimeoutError` で拒否する（`withTimeout`）'
     args:
       - name: options
-        type: '{ url: string; cache: Map<string, Promise<Transpiler>>; importModule: ImportModule }'
+        type: '{ url: string; cache: Map<string, Promise<Transpiler>>; limit: TimeoutLimit; importModule: ImportModule }'
         required: true
         description: '`Transpiler` は `{ transform: (code: string, options: object) => { code: string } }`'
     returns:
@@ -138,6 +138,12 @@ functions:
         condition: 空のモジュール
         mock: '`importModule` が `{}` を返却する'
         expected: '`Error` で拒否する'
+      - name: test_load_transpiler_when_stalled
+        case: 異常
+        summary: 上限まで読み込みが完了しないライブラリを拒否する
+        condition: '`limit` が 1 秒'
+        mock: 解決しない `importModule`。タイマーをフェイクにする
+        expected: '`TimeoutError` で拒否し、`1 秒` と `limit.key` を含む'
   - name: wrapRangeScript
     title: 範囲のコードを包む
     container: src/html-scripts.ts
@@ -184,3 +190,4 @@ tags:
   - name: topic:文書
   - name: action:変換
   - name: action:実行
+  - name: topic:タイムアウト

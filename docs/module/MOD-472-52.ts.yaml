@@ -44,10 +44,10 @@ data_models:
     usecase: 共通
     role: DTO
     summary: '`type` で見分ける判別付きの型'
-    description: '`{ type: "ready" }`・`{ type: "rendered"; uri: string }`（`uri` は描いた `render` の `uri`）・`{ type: "loadFailed"; reason: "offline" | "versionMissing" | "diffUnsupported" }`・`{ type: "openLink"; href: string }`・`{ type: "revealLine"; line: number }`・`{ type: "reload" }`・`{ type: "openConfig" }`・`{ type: "resolveAssets"; id: number; paths: string[] }`・`{ type: "openAsset"; path: string }`・`{ type: "inspected"; id: number; elements: InspectedElement[] }`・`{ type: "axed"; id: number; violations: AxeViolation[] }`'
+    description: '`{ type: "ready" }`・`{ type: "rendered"; uri: string }`（`uri` は描いた `render` の `uri`）・`{ type: "loadFailed"; reason: "offline" | "versionMissing" | "diffUnsupported"; timedOut?: true }`（`timedOut` は待ちの上限を超えた場合のみ）・`{ type: "extensionTimedOut"; url: string }`・`{ type: "openLink"; href: string }`・`{ type: "revealLine"; line: number }`・`{ type: "reload" }`・`{ type: "openConfig" }`・`{ type: "resolveAssets"; id: number; paths: string[] }`・`{ type: "openAsset"; path: string }`・`{ type: "inspected"; id: number; elements: InspectedElement[] }`・`{ type: "axed"; id: number; violations: AxeViolation[] }`'
     properties:
       - name: type
-        type: '"ready" | "rendered" | "loadFailed" | "openLink" | "revealLine" | "reload" | "openConfig" | "resolveAssets" | "openAsset" | "inspected" | "axed"'
+        type: '"ready" | "rendered" | "loadFailed" | "extensionTimedOut" | "openLink" | "revealLine" | "reload" | "openConfig" | "resolveAssets" | "openAsset" | "inspected" | "axed"'
         description: メッセージの種類
     refs:
       - to: IF-472-22
@@ -96,7 +96,7 @@ data_models:
         description: 高さ（px）
       - name: currentTime
         type: number | undefined
-        description: '`video`・`audio` のときだけ。`play` を受けたときは、`play()` から 1 秒後の値'
+        description: '`video`・`audio` のときだけ。`play` を受けたときは、0.5 秒以上進むのを待った後の値'
       - name: readyState
         type: number | undefined
         description: '`video`・`audio` のときだけ。要素の `readyState`（4 は再生に足りるデータを読み込めた）'
@@ -137,3 +137,4 @@ tags:
     main: true
   - name: tool:vscode
   - name: topic:プレビュー
+  - name: topic:タイムアウト

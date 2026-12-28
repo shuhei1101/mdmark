@@ -18,6 +18,15 @@ catalogs:
       - name: test.browser
         kind: 設定
         purpose: 結合テストを `playwright()` の Chromium で動かす
+      - name: test.testTimeout・test.hookTimeout
+        kind: 設定
+        purpose: テスト 1 件と、準備・片付けの上限を決める
+      - name: test.setupFiles
+        kind: 設定
+        purpose: '`vi.waitFor`・`vi.waitUntil` の上限の既定を、全てのテストの前に置き換える'
+      - name: test.expect.poll.timeout
+        kind: 設定
+        purpose: '`expect.poll` の上限の既定を決める'
   - name: コマンド
     version: 5.0.4
     entries:
@@ -32,7 +41,7 @@ upstream: vitest-dev/vitest
 verification:
   state: 済
   date: '2026-10-13'
-  detail: "`projects` で `unit`（environment: node）と `integration`（browser: Chromium）を分け、`vitest run --project unit` と `--project 'integration*'` でそれぞれ流れた。結合では祖先から継承した CSS 変数の計算値を `getComputedStyle` で読み込めた"
+  detail: "`projects` で `unit`（environment: node）と `integration`（browser: Chromium）を分け、`vitest run --project unit` と `--project 'integration*'` でそれぞれ流れた。結合では祖先から継承した CSS 変数の計算値を `getComputedStyle` で読み込めた。2026-12-29 に、`setupFiles` での `vi.waitFor`・`vi.waitUntil` の置き換えと `expect.poll.timeout` が、Node とブラウザの両方で有効なことを確認した"
 license: MIT（商用利用可）
 docs_url: https://vitest.dev/guide/browser
 selection:

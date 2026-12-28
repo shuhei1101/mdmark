@@ -552,3 +552,6 @@ tags:
   - name: topic:ライセンス
   - name: topic:図
   - name: tool:esbuild
+  - name: topic:タイムアウト
+notes:
+  子プロセスの上限: '`git rev-parse` と `tsc` は `execFileWithin`（`src/cli/exec-file.ts`）で実行し、上限は `SCRIPT_COMMAND_LIMIT`（`scripts/spawn.ts`）にする。`resolveVersion` は非同期の関数になる'

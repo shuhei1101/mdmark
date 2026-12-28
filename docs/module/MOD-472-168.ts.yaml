@@ -144,3 +144,6 @@ tags:
   - name: action:ビルド
   - name: topic:配布物
   - name: action:点検
+  - name: topic:タイムアウト
+notes:
+  子プロセスの上限: git は `execFileWithin`（`src/cli/exec-file.ts`）で実行し、上限は `SCRIPT_COMMAND_LIMIT`（`scripts/spawn.ts`）にする。`versionTags` は、git の作業ツリーでない場合のみ空の一覧にし、時間切れは例外のまま返却する

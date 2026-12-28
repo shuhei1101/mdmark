@@ -14,7 +14,7 @@ functions:
     side_effects: URL の先を読み込む
     args:
       - name: params
-        type: '{ entry: string; baseDir: string; deps: { fetchText?: FetchText; build: BuildFunction } }'
+        type: '{ entry: string; baseDir: string; deps: { fetchText: FetchText; build: BuildFunction } }'
         required: true
         description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
       - name: params.entry
@@ -26,16 +26,15 @@ functions:
         required: true
         description: 相対パスの基準（設定ファイルのフォルダ）
       - name: params.deps
-        type: '{ fetchText?: FetchText; build: BuildFunction }'
+        type: '{ fetchText: FetchText; build: BuildFunction }'
         required: true
         passing: injected
         description: 読み込みとまとめに使用する関数
       - name: params.deps.fetchText
         type: '(url: string) => Promise<string>'
-        required: false
-        default: '`fetch` で本文を読み込む'
+        required: true
         passing: injected
-        description: URL を読み込む関数（テストで差し替える）
+        description: URL を読み込む関数。呼ぶ側が `createFetchText` で作る（上限の指定漏れを防ぐため、既定を持たない。テストで差し替える）
       - name: params.deps.build
         type: BuildFunction
         required: true
@@ -75,10 +74,9 @@ functions:
     args:
       - name: fetchText
         type: FetchText
-        required: false
-        default: '`fetch` で本文を読み込む'
+        required: true
         passing: injected
-        description: URL を読み込む関数（テストで差し替える）
+        description: URL を読み込む関数。呼ぶ側が `createFetchText` で作る（テストで差し替える）
     returns:
       type: FetchText
       description: 記録付きの URL を読み込む関数
@@ -89,9 +87,45 @@ functions:
         condition: 同じ URL で 2 回、別の URL で 1 回呼ぶ
         mock: 呼ばれた URL を記録する `fetchText`
         expected: '`fetchText` が 2 回呼ばれ、同じ URL の 2 回は同じ本文'
+  - name: createFetchText
+    title: URL を読み込む関数を上限つきで作る
+    container: src/bundle-module.ts
+    usecase: 共通
+    summary: '`fetch` で本文を読み込み、`limit` までに読み終えなければ `TimeoutError` で reject する `FetchText` を返却する'
+    kind: 関数
+    scope: public
+    is_async: false
+    args:
+      - name: limit
+        type: TimeoutLimit
+        required: true
+        description: 要求 1 回の上限（CLI と VS Code 拡張機能は、重ねた設定の `configLimit` の `moduleSec`）
+    returns:
+      type: FetchText
+      description: URL を読み込む関数。成功でない応答は、URL とステータスコードを含む `Error` で reject する
+    callees:
+      - MOD-1142-1#functions[withAbort]
+    unit_tests:
+      - name: test_create_fetch_text_when_stalled
+        case: 異常
+        summary: 応答しない URL を上限で打ち切り、まとめる処理が理由を返却する
+        condition: 接続を受け付けて応答を返却しないサーバーの URL を `bundleModule` でまとめる。上限 1 秒
+        mock: '`node:http` のサーバー'
+        expected: '`error` に URL・`1 秒`・`timeouts.moduleSec` を含み、例外を投げない'
+    refs:
+      - to: IF-472-33
+        item: constraints[モジュールの取得を待つ上限]
+        type: requires
+        when: 関数 `createFetchText` を変える際に、インターフェース定義『文書をHTMLに書き出す』の制約「モジュールの取得を待つ上限」を守っているかを確認する。
 lead: 'esbuild でモジュールを 1 つにまとめる処理と、読み込んだ URL の記録を受け持ち、CLI と VS Code 拡張機能のまとめ方を変えるときに参照する。'
 tags:
   - name: tool:esbuild
     main: true
   - name: topic:cli
   - name: action:まとめ
+  - name: topic:タイムアウト
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `createFetchText` | fetch・FetchText・取得 | 同じファイルの上限を持たない取得の関数、`dist.ts` の配布物の取得 | 前者を広げて置き換える。後者は取得の前後の処理が 1 行のみで、共通の打ち切り（`withAbort`）を使用する |

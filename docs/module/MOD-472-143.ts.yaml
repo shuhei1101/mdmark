@@ -49,14 +49,14 @@ functions:
     scope: internal
     usecase: mermaidの図を描く
     summary: '`root` の中の `[data-mdmark-mermaid]` のコードブロックが 1 つ以上あれば、読み込み中のブロックに替えて mermaid を読み込み、ソースを SVG にして図の枠に置き換え、図の操作を付ける。配色の明暗が変わったら再描画する'
-    description: 読み込み先は、`loadMermaidByLoader()` が Promise を返却すればその結果（URL も `embeddedMermaid` も読み込まない。拒否するか `default` に `initialize`・`render` が無ければ読み込めないときと同じ扱いにし、`console.error` に `mermaid` と元のエラーを出す。結果は part-modules.ts がページで 1 回だけ記録する）、次に `embeddedMermaid` があればそのモジュール（URL を読み込まない。`default` に `render` が無ければ読み込めないときと同じ扱いにし、`console.error` に出さない）、無ければ `url` を `document.baseURI` を基準に解決した URL。URL の読み込みの Promise は `modules` に記録し、同じ `mount` の再描画では再読み込みしない。待ちに時間の上限は配置しない
+    description: 読み込み先は、`loadMermaidByLoader()` が Promise を返却すればその結果（URL も `embeddedMermaid` も読み込まない。拒否するか `default` に `initialize`・`render` が無ければ読み込めないときと同じ扱いにし、`console.error` に `mermaid` と元のエラーを出す。結果は part-modules.ts がページで 1 回だけ記録する）、次に `embeddedMermaid` があればそのモジュール（URL を読み込まない。`default` に `render` が無ければ読み込めないときと同じ扱いにし、`console.error` に出さない）、無ければ `url` を `document.baseURI` を基準に解決した URL。URL の読み込みの Promise は `modules` に記録し、同じ `mount` の再描画では再読み込みしない。URL の読み込みと `loadMermaidByLoader` は `limit` で時間切れにし、読み込めない場合と同じ扱いにする（`withTimeout`）。図を描く処理に上限は配置しない
     is_async: false
     side_effects: '`root` の中の mermaid のコードブロックに `hidden` を付けて前後に要素を配置する。mermaid の `initialize` を呼ぶ。読み込めないモジュールを `console.error` に出す。祖先の `class` を `MutationObserver` で、OS の配色を `matchMedia("(prefers-color-scheme: dark)")` の `change` で確認する'
     args:
       - name: options
-        type: '{ root: HTMLElement; scope: HTMLElement; config: ResolvedConfig; mountId: number; isCurrent: () => boolean; modules: Map<string, Promise<{ default?: unknown }>>; placement: TooltipPlacement; heights?: Map<string, number>; importModule?: SyntaxImport }'
+        type: '{ root: HTMLElement; scope: HTMLElement; config: ResolvedConfig; mountId: number; isCurrent: () => boolean; modules: Map<string, Promise<{ default?: unknown }>>; placement: TooltipPlacement; limit: TimeoutLimit; heights?: Map<string, number>; importModule?: SyntaxImport }'
         required: true
-        description: '`root` は描いた要素（本文の列）、`scope` は描く先の要素（`mount` の `el`。明暗の class を持つ）、`config` はこの描画の設定（`mermaid` を使用する）、`mountId` は `mount` の通し番号（`render` の `id` に使用する）、`isCurrent` は描いた文書がまだ今のものか、`modules` は `mount` ごとに 1 つの読み込んだモジュールの記録、`placement` は図のツールチップを先に出す側、`heights` は図の高さの記録（`mount` が渡す `DocumentStates` の `diagramHeights`。`attachDiagrams` の `heights` に指定する）、`importModule` はモジュールを読み込む関数（既定 `(url) => import(url)`）'
+        description: '`root` は描いた要素（本文の列）、`scope` は描く先の要素（`mount` の `el`。明暗の class を持つ）、`config` はこの描画の設定（`mermaid` を使用する）、`mountId` は `mount` の通し番号（`render` の `id` に使用する）、`isCurrent` は描いた文書がまだ今のものか、`modules` は `mount` ごとに 1 つの読み込んだモジュールの記録、`placement` は図のツールチップを先に出す側、`limit` は mermaid の読み込みの上限（`mount` は `mountModuleLimit`、`<mdmark-map>` は `pageModuleLimit` の値）、`heights` は図の高さの記録（`mount` が渡す `DocumentStates` の `diagramHeights`。`attachDiagrams` の `heights` に指定する）、`importModule` はモジュールを読み込む関数（既定 `(url) => import(url)`）'
     returns:
       type: '{ ready: Promise<void>; detach: () => void }'
       description: '`ready` は全ての対象を図か通知ブロックか記載の警告にし終えたら解決する（失敗しても拒否しない）。`detach` は監視と付けた図の操作を削除する'
@@ -78,6 +78,7 @@ functions:
       - MOD-472-314#functions[renderSyntaxWarning]
       - MOD-472-183#functions[attachDiagrams]
       - MOD-472-159#functions[loadMermaidByLoader]
+      - MOD-1142-1#functions[withTimeout]
     refs:
       - to: IF-472-35
         item: constraints[mermaid の対象]
@@ -173,6 +174,12 @@ functions:
         condition: '`setPartModuleLoader({ name: "mermaid", loader: 関数 })` の後に mermaid のコードブロックの要素。関数を拒否するものと `{ default: {} }` を返却するもので 1 回ずつ。それぞれの前と終えた後に `partModuleLoaders`・`mermaidByLoader` を `clear()` する'
         mock: '`importModule` を見張る。`console.error` を記録する関数で包む'
         expected: どちらも各読み込み中のブロックが通知ブロックになり、コードブロックが表示に戻る。`console.error` の引数に `mermaid` を含み、`importModule` は呼ばれない
+      - name: test_attach_mermaid_when_stalled
+        case: 異常
+        summary: 上限まで読み込みが完了しない場合はコードブロックに戻す
+        condition: mermaid のコードブロック 1 つ、`limit` が 1 秒
+        mock: 解決しない `importModule`。タイマーをフェイクにし、`console.error` を記録する
+        expected: '`ready` が解決し、コードブロックの前に `mdmark-notice` があり、`console.error` に `1 秒` と `limit.key` を含む'
   - name: drawMermaidDiagram
     title: mermaid の図を描く
     container: src/mermaid.ts
@@ -406,3 +413,4 @@ tags:
   - name: tool:mermaid
   - name: action:読み込み
   - name: action:描画
+  - name: topic:タイムアウト

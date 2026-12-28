@@ -26,7 +26,7 @@ functions:
       - name: params.options
         type: '{ root: string; run: ({ command, args, cwd }: { command: string; args: string[]; cwd: string }) => Promise<number> }'
         required: false
-        default: リポジトリの直下と、子プロセスを入出力を引き継いで起動し終了コードを返却する関数
+        default: リポジトリの直下と `runInherited`（`scripts/spawn.ts`。上限は `SCRIPT_COMMAND_LIMIT`）
         description: 作業ツリーの場所と子プロセスの起動（テストで差し替える）
     returns:
       type: Promise<number>
@@ -56,6 +56,8 @@ functions:
         expected: 1 を返却し、ESLint を呼ばない
     notes:
       除外の一覧の場所: 除外の一覧の場所は ESLint の既定（作業ディレクトリの `eslint-suppressions.json`）と異なるため、常に `--suppressions-location` で指定する。`--prune-suppressions`・`--suppress-rule` は `argv` で指定する
+    callees:
+      - MOD-1142-4#functions[runInherited]
 lead: 'ESLint の道具が無ければ入れてから起動する処理を受け持ち、Webview の ESLint の起動を変えるときに参照する。'
 tags:
   - name: topic:lint
@@ -63,3 +65,4 @@ tags:
   - name: tool:eslint
   - name: topic:検査
   - name: action:起動
+  - name: topic:タイムアウト

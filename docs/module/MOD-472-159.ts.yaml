@@ -33,6 +33,11 @@ constants:
     container: src/part-modules.ts
     summary: '`mermaid` の名前から、`loader` を呼んだ Promise を参照する。ページの中で 1 回だけ呼ぶ（失敗も記録し、再度呼び出さない）。`mount` ごとに記録する URL の mermaid と分けて持ち、`partModules` と同じく export して単体テストが `clear()` で空にする'
     value: 'new Map<"mermaid", Promise<Record<string, unknown>>>()'
+  - name: reportedFailures
+    title: 出力した読み込みの失敗
+    container: src/part-modules.ts
+    summary: '`reportPartFailureOnce` が `console.error` に出した、部品の名前と URL の組。ページの中で 1 回のみ出すために使用する'
+    value: new Set<string>()
 functions:
   - name: loadPartModule
     title: 部品のモジュールを読み込む
@@ -42,7 +47,7 @@ functions:
     scope: internal
     args:
       - name: params
-        type: '{ name: PartName; importModule?: (url: string) => Promise<Record<string, unknown>>; baseUrl?: string }'
+        type: '{ name: PartName; limit: TimeoutLimit; importModule?: (url: string) => Promise<Record<string, unknown>>; baseUrl?: string }'
         required: true
         description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
       - name: params.name
@@ -61,6 +66,10 @@ functions:
         default: '`import.meta.url`'
         passing: injected
         description: 隣の配布ファイルの URL を解決する基準（単体テストで差し替える）
+      - name: params.limit
+        type: TimeoutLimit
+        required: true
+        description: 読み込みの上限。`mount` は `mountModuleLimit`、`mountView`・`mountComments`・カスタム要素は `pageModuleLimit` の値を指定する
     returns:
       type: 'Promise<{ url: string; module: ViewPartModule | CommentsPartModule | MapPartModule }>'
       description: 読み込んだ URL とモジュール。読み込めない・構造が合わない・隣の URL を作れないときは元のエラーで reject し、エラーの `cause` に URL（作れないときは配布ファイルの名前）を持たせる。同期では投げない
@@ -68,7 +77,7 @@ functions:
       1. `partModules` に名前があればその Promise を返却する
       2. `partModuleLoaders` に名前があれば、URL を `PART_MODULE_FILES[name]` にしてその関数を待つ。無ければ Promise の中で URL を `new URL("./" + PART_MODULE_FILES[name], baseUrl).href` にして `importModule(url)` を待つ。URL を作れないときはそのエラーに `cause` として `PART_MODULE_FILES[name]` を持たせて reject する
       3. 読み込んだモジュールで、`view` は `drawView`・`attachView`、`comments` は `attachComments`、`map` は `attachMap` が関数かを確認する。合わなければ `Error`（モジュールが {名前} を export していない）を投げる
-      4. 手順 2〜3 の Promise を `partModules` に記録して返却する
+      4. 手順 2 の待ちを `limit` で時間切れにし（`withTimeout`）、手順 2〜3 の Promise を `partModules` に記録して返却する。時間切れも記録するため、上限は最初に読み込みを始めた側の値で決定する
     unit_tests:
       - name: test_load_part_module
         case: 正常
@@ -100,6 +109,12 @@ functions:
         condition: '`baseUrl` に `blob:null/0` のように階層を持たない URL を指定して `map` を読み込む'
         mock: '`importModule` を見張る'
         expected: '`loadPartModule` は例外を投げずに Promise を返却し、`TypeError` で reject する。`cause` が `map.js` で、`importModule` は呼ばれない'
+      - name: test_load_part_module_when_stalled
+        case: 異常
+        summary: 上限まで読み込みが完了しない部品を reject し、遅れて届いても変えない
+        condition: '`limit` が 1 秒で `view` を読み込み、上限の後にモジュールを返却してから再度 `view` を読み込む。`setPartModuleLoader` で指定した関数でも同じことを確認する'
+        mock: 後から解決できる `importModule` と関数。タイマーをフェイクにする
+        expected: 2 回とも `TimeoutError` で、`cause` に URL か配布ファイルの名前を持つ。読み込みは 1 回のみ
     refs:
       - to: IF-472-30
         item: constraints[部品のモジュールの読み込み]
@@ -113,6 +128,8 @@ functions:
         item: flows[異常系（指定しない部品の URL を作れない・console.error）]
         type: requires
         when: 関数 `loadPartModule` を変えるときに、インターフェース定義『部品のモジュールを指定する』のフロー「異常系（指定しない部品の URL を作れない・console.error）」の手順と期待値を満たすかを確認する。
+    callees:
+      - MOD-1142-1#functions[withTimeout]
   - name: setPartModuleLoader
     title: 部品のモジュールの読み込みを差し替える
     container: src/part-modules.ts
@@ -170,14 +187,18 @@ functions:
     summary: '`setPartModuleLoader` で `mermaid` に指定した関数をページの中で 1 回だけ呼び、その Promise を返却する。指定が無ければ `undefined` を返却する'
     kind: 関数
     scope: internal
-    args: []
+    args:
+      - name: limit
+        type: TimeoutLimit
+        required: true
+        description: 関数の Promise を待つ上限。1 回目の呼び出しの値を使用する
     returns:
       type: Promise<Record<string, unknown>> | undefined
       description: 関数が返却したモジュールを待つ Promise。関数が拒否するか同期で投げたときは元のエラーで reject する。構造の確認は呼ぶ側（mermaid.ts）がする
     process: |-
       1. `mermaidByLoader` に `mermaid` があればその Promise を返却する
       2. `partModuleLoaders` に `mermaid` が無ければ `undefined` を返却する（記録しない）
-      3. その関数を Promise の中で呼ぶ（同期で投げた例外も reject にする）。その Promise を `mermaidByLoader` に `mermaid` の名前で記録して返却する
+      3. その関数を Promise の中で呼ぶ（同期で投げた例外も reject にする）。`limit` までに解決しなければ時間切れにする（`withTimeout`）。その Promise を `mermaidByLoader` に `mermaid` の名前で記録して返却する
     unit_tests:
       - name: test_load_mermaid_by_loader
         case: 正常
@@ -206,9 +227,57 @@ functions:
         item: flows[異常系（mermaid のモジュールを読み込めない・console.error）]
         type: requires
         when: 関数 `loadMermaidByLoader` を変えるときに、インターフェース定義『部品のモジュールを指定する』のフロー「異常系（mermaid のモジュールを読み込めない・console.error）」の手順と期待値を満たすかを確認する。
+  - name: reportPartFailure
+    title: 部品の読み込みの失敗を出す
+    kind: 関数
+    container: src/part-modules.ts
+    summary: 読み込めなかった部品の名前・URL（`cause`）・元のエラーを `console.error` に出す。`mountView`・`mountComments` が呼び出しごとに使用する
+    scope: internal
+    is_async: false
+    side_effects: '`console.error` に出す'
+    args:
+      - name: options
+        type: '{ name: PartName; error: unknown }'
+        required: true
+        description: 部品の名前と元のエラー
+    returns:
+      type: void
+      description: '-'
+    unit_tests: []
+  - name: reportPartFailureOnce
+    title: 部品の読み込みの失敗を 1 回のみ出す
+    kind: 関数
+    container: src/part-modules.ts
+    summary: 同じ部品と URL の失敗を、ページの中で 1 回のみ `reportPartFailure` で出す。`mount` と 3 つのカスタム要素が使用する（要素はプロパティの代入のたびに記録済みの失敗を受けるため）
+    scope: internal
+    is_async: false
+    side_effects: '`console.error` に出し、`reportedFailures` に記録する'
+    args:
+      - name: options
+        type: '{ name: PartName; error: unknown }'
+        required: true
+        description: 部品の名前と元のエラー
+    returns:
+      type: void
+      description: '-'
+    callees:
+      - '#functions[reportPartFailure]'
+    unit_tests:
+      - name: test_report_part_failure_once
+        case: 正常
+        summary: 同じ部品と URL は 1 回、違う部品は別に出す
+        condition: '`view` の同じエラーで 2 回、`comments` で 1 回呼ぶ'
+        mock: '`console.error` を記録する'
+        expected: 2 回出力され、引数に部品の名前・URL・元のエラーを含む
 lead: '部品のモジュールのファイル名・URL の差し替え・読み込みと、関数で指定した mermaid の読み込みを受け持ち、部品のモジュールの読み込み方を変えるときに参照する。'
 tags:
   - name: topic:ビュー
     main: true
   - name: topic:コメント
   - name: action:読み込み
+  - name: topic:タイムアウト
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `reportPartFailure`・`reportPartFailureOnce`・`reportedFailures` | 読み込めない・失敗・console.error・部品 | `src/mount-parts.ts` の失敗を出す関数と、1 回のみ出す記録 | 既存を広げる（共通の配置先へ移す）。カスタム要素も使用するため、読み込みを受け持つこのファイルに移す |

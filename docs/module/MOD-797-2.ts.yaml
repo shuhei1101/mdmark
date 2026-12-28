@@ -152,7 +152,7 @@ classes:
           2. 前の通知ブロックと記載の警告を取り除き、`controller` があれば、`captureFocus` の返却値を `focusRecord` に入れてから `detach` を呼ぶ（`controller` が無い間は、`isFocusLost` が真なら待っている前の付け直しの `focusRecord` を保ち、偽なら `undefined` にする）
           3. `comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が `undefined` でも文字列でもないときは、要素の先頭に `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）の通知ブロックを配置する
           4. `selectionActions` が `undefined` でなければ `checkSelectionActions` で確認し、`error` があれば手順 3 の通知ブロックの後ろ（無ければ要素の先頭）に `renderNotice({ name: error, source: "selection-actions" })` の通知ブロックを配置する。手順 3 で通知ブロックを配置したときはここで終える
-          5. `loadPartModule({ name: "comments" })` でのモジュールの読み込みと、`checkSelectionActions` の `actions` を指定した `resolveActionIcons` を並べて待つ。`missing` の名前ごとに、通知ブロックの後ろ（無ければ要素の先頭）に `renderSyntaxWarning({ mark: "selectionActions[{位置}].icon", message: missingIconMessage(名前) })` の記載の警告を配置する。続けて `attachComments({ root: this, store, docId: "element", drawBody: createCommentBodyDrawer(), reveal: openEnclosing, closeOnEvent: true, matchIgnore, selectionActions, onSelectionAction })` を呼ぶ。`store.load` は `comments` を返却し、`store.save`・`update`（`editable` のときだけ持つ）・`remove`（`removable` のときだけ持つ）はそれぞれのイベントを `bubbles`・`composed` の `CustomEvent` で送信する。`externalForm` が `true` のときは `onQuote` に、受け取った `{ quote, prefix, suffix }` を `detail` にした `mdmark-comment-quote` を同じく送信する関数を指定する。`selectionActions` には `resolveActionIcons` の `buttons` を指定し（空なら指定しない）、`onSelectionAction` には、受け取った `{ id, quote, prefix, suffix }` を `detail` にした `mdmark-selection-action` を同じく送信する関数を指定する
+          5. `loadPartModule({ name: "comments", limit: pageModuleLimit() })` でのモジュールの読み込み（読み込めない場合は `reportPartFailureOnce` で失敗を出す）と、`checkSelectionActions` の `actions` と `limit: pageModuleLimit()` を指定した `resolveActionIcons` を並べて待つ。`missing` の名前ごとに、通知ブロックの後ろ（無ければ要素の先頭）に `renderSyntaxWarning({ mark: "selectionActions[{位置}].icon", message: missingIconMessage(名前) })` の記載の警告を配置する。続けて `attachComments({ root: this, store, docId: "element", drawBody: createCommentBodyDrawer(), reveal: openEnclosing, closeOnEvent: true, matchIgnore, selectionActions, onSelectionAction })` を呼ぶ。`store.load` は `comments` を返却し、`store.save`・`update`（`editable` のときだけ持つ）・`remove`（`removable` のときだけ持つ）はそれぞれのイベントを `bubbles`・`composed` の `CustomEvent` で送信する。`externalForm` が `true` のときは `onQuote` に、受け取った `{ quote, prefix, suffix }` を `detail` にした `mdmark-comment-quote` を同じく送信する関数を指定する。`selectionActions` には `resolveActionIcons` の `buttons` を指定し（空なら指定しない）、`onSelectionAction` には、受け取った `{ id, quote, prefix, suffix }` を `detail` にした `mdmark-selection-action` を同じく送信する関数を指定する
           6. 付け終えた時点でこの付け直しが最後の付け直しなら、`focusRequest` がある場合は先に `controller` の `focus` を呼ぶ。`focusRequest` が無いか、`focus` が偽を返却した場合に、`focusRecord` があれば、`controller` の `restoreFocus` に指定する。戻したかどうかと、モジュールの読み込みの成否によらず `focusRecord` を `undefined` にする
           7. 終えた時点でこの付け直しが最後の付け直しで、`focusRequest` があれば、手順 6 の `focus` の結果で解決して `undefined` にする。手順 1・3 で終えた場合と、モジュールを読み込めない場合は `false` で解決する。続く付け直しが予約されている場合は解決せずに残す
         unit_tests:
@@ -395,15 +395,15 @@ functions:
     side_effects: まとめていない名前だけ Lucide のモジュールを `import()` し、読み込めない名前は `HEAD` を送信する。404 でなく読み込めなかった名前の URL を `console.error` に出す
     args:
       - name: options
-        type: '{ actions: Array<MdmarkSelectionAction & { index: number }>; importModule?: ImportIconModule; fetchHead?: FetchHead }'
+        type: '{ actions: Array<MdmarkSelectionAction & { index: number }>; limit: TimeoutLimit; importModule?: ImportIconModule; fetchHead?: FetchHead }'
         required: true
-        description: '`checkSelectionActions` の `actions` と、`findIconNode` に指定するモジュールを読み込む関数・`HEAD` を送信する関数（省くと `findIconNode` の既定）'
+        description: '`checkSelectionActions` の `actions` と、`findIconNode` に指定する上限・モジュールを読み込む関数・`HEAD` を送信する関数（省くと `findIconNode` の既定）'
     returns:
       type: 'Promise<{ buttons: Array<MdmarkSelectionAction & { svg?: string }>; missing: Array<{ index: number; name: string }> }>'
       description: 指定の順の、探したアイコンの svg を付けたボタン（見つからなければ `svg` を持たない）と、Lucide に無い名前とその位置
     process: |-
       1. アイコンの名前ごとに 1 回だけ探す。`bundledIconNode` が形状を返却すればその `iconNodeSvg` を svg にする
-      2. まとめていない名前は `findIconNode({ name, icons: {}, importModule, fetchHead })` を呼び、`node` があればその `iconNodeSvg` を svg にする。`notFound` が真なら `missing` にその名前の要素の位置と名前を入れ、偽なら `lucideIconUrl` の URL を `console.error` に出す
+      2. まとめていない名前は `findIconNode({ name, icons: {}, limit, importModule, fetchHead })` を呼び、`node` があればその `iconNodeSvg` を svg にする。`notFound` が真なら `missing` にその名前の要素の位置と名前を入れ、偽なら `lucideIconUrl` の URL と `error` を `console.error` に出す
       3. 指定の順に、`id`・`label`・`icon` と見つかった svg を持つボタンの並びと、`missing` を返却する
     callees:
       - MOD-472-207#functions[findIconNode]

@@ -47,12 +47,15 @@ functions:
       type: Promise<0>
       description: 常に 0
     process: |-
-      1. `readPort` でポートを読み込む。使用できない値なら `PROMPT_PORT_INVALID` を `value` で描いた文を `additionalContext` に記載して 0 を返却する（プロンプトファイルを読み込む・プロンプトを描く）
-      2. `isPortListening`（モジュール構成『ポート』の `CONNECT_TIMEOUT_MS`）が真なら何も書き込まずに 0 を返却する
-      3. `{ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: PROMPT_NOT_LISTENING を port で描いた文 } }` を JSON の 1 行で標準出力に書き込んで 0 を返却する
-      4. プロンプトファイルを読み込めない・描けない場合、何も書き込まずに 0 を返却する
+      1. パスとポートを決める（端末のパスを決める）。ポートが使用できない値なら `PROMPT_PORT_INVALID` を `value` で描いた文を `additionalContext` に記載して 0 を返却する（プロンプトファイルを読み込む・プロンプトを描く）
+      2. 端末の設定を読み込み、接続の上限を決める（YAML のファイルを読み込む・常駐サーバーの待ちの上限を読み込む）。読み込めない場合は既定を使用する
+      3. `isPortListening`（上限は `connectSec`）が真なら何も書き込まずに 0 を返却する
+      4. `{ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: PROMPT_NOT_LISTENING を port で描いた文 } }` を JSON の 1 行で標準出力に書き込んで 0 を返却する
+      5. プロンプトファイルを読み込めない・描けない場合、何も書き込まずに 0 を返却する
     callees:
-      - MOD-472-15#functions[readPort]
+      - MOD-472-7#functions[resolveSetupPaths]
+      - MOD-472-7#functions[readYamlFile]
+      - MOD-472-7#functions[readServeTimeouts]
       - MOD-472-15#functions[isPortListening]
       - MOD-775-1#functions[loadPrompt]
       - MOD-775-1#functions[renderPrompt]
@@ -93,6 +96,12 @@ functions:
         condition: '`root` が空の一時フォルダ'
         mock: 行を配列に貯める `stdout`
         expected: 0 を返却し、`stdout` が空
+      - name: test_run_session_start_when_settings_unreadable
+        case: 正常
+        summary: 端末の設定を読み込めない場合も、既定の上限で確認する
+        condition: '`MDMARK_CONFIG` が YAML として読み込めないファイルで、待ち受けるプロセスの無いポート'
+        mock: 行を配列に貯める `stdout`
+        expected: 0 を返却し、`additionalContext` に `/mdmark:global-setup` を含む
     refs:
       - to: IF-472-6
         type: requires
@@ -104,3 +113,4 @@ tags:
   - name: topic:サーバー
   - name: action:起動
   - name: action:待ち受け
+  - name: topic:タイムアウト

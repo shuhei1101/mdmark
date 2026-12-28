@@ -15,10 +15,12 @@
 | ドキュメント | [docs/config/CFG-472-1.yaml](https://docs.shuhdev.com/mdmark/docs/config/CFG-472-1.yaml?rev=develop) | 設定『Claude Code プラグイン』 | 更新対象。`MDMARK_START_TIMEOUT_SEC` |
 | ドキュメント | [docs/module/MOD-472-12.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-12.ts.yaml?rev=develop) | モジュール構成『server.ts』 | 更新対象 |
 | ドキュメント | [docs/module/MOD-472-15.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-15.ts.yaml?rev=develop) | モジュール構成『port.ts』 | 更新対象 |
-| ドキュメント | [docs/module/MOD-472-3.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-3.ts.yaml?rev=develop) | モジュール構成『session-start.ts』 | 影響を確認する |
-| ドキュメント | [docs/module/MOD-472-11.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-11.ts.yaml?rev=develop) | モジュール構成『status.ts』 | 影響を確認する |
+| ドキュメント | [docs/module/MOD-472-3.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-3.ts.yaml?rev=develop) | モジュール構成『session-start.ts』 | 更新対象。接続の待ち |
+| ドキュメント | [docs/module/MOD-472-11.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-11.ts.yaml?rev=develop) | モジュール構成『status.ts』 | 更新対象。接続の待ち |
 | ドキュメント | [docs/module/MOD-472-8.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-8.ts.yaml?rev=develop) | モジュール構成『main.ts』 | 更新対象 |
-| ドキュメント | [docs/module/MOD-472-9.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-9.yaml?rev=develop) | モジュール構成『全体』 | 更新対象。起動のコマンドの待ち |
+| ドキュメント | [docs/module/MOD-472-7.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-7.ts.yaml?rev=develop) | モジュール構成『paths.ts』 | 更新対象。`serve.timeouts` の読み取り |
+| ドキュメント | [docs/module/MOD-472-5.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-5.ts.yaml?rev=develop) | モジュール構成『systemd.ts』 | 更新対象。上限の読み取り |
+| ドキュメント | [docs/module/MOD-472-9.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-9.yaml?rev=develop) | モジュール構成『全体』 | 変えない。待ちの上限の記載が無い |
 | ドキュメント | [docs/library/LIB-472-1.yaml](https://docs.shuhdev.com/mdmark/docs/library/LIB-472-1.yaml?rev=develop) | 外部ライブラリ『ClaudeCode』 | 更新対象。MCP のツールと Bash の待ちの上限 |
 | 実装 | [plugin/.mcp.json](https://github.com/shuhei1101/mdmark/blob/develop/plugin/.mcp.json) | MCP サーバーの接続先 | 更新対象。`timeout` |
 | 実装 | [src/plugin/setup/server.ts](https://github.com/shuhei1101/mdmark/blob/develop/src/plugin/setup/server.ts) | 起動と待ち受けの確認 | 更新対象 |

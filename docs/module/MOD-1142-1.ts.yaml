@@ -1,0 +1,238 @@
+id: MOD-1142-1
+visibility: internal
+title: ライブラリ本体 / 記法の共通 / timeout.logic.ts
+lead: 待ちの上限の値の確認・時間切れの誤りと文・Promise と要求の打ち切りを受け持ち、待ちの上限を持つ処理を追加・変更する場合に参照する。
+test_files:
+  - tests/unit/src/shared/timeout.logic.test.ts
+data_models:
+  - name: TimeoutLimit
+    title: 待ちの上限
+    container: src/shared/timeout.logic.ts
+    usecase: 共通
+    role: 値
+    summary: 上限の秒数と、上限を変更する方法
+    properties:
+      - name: sec
+        type: number
+        description: 上限の秒数
+      - name: key
+        type: string
+        description: 時間切れの文に入れる、変更する設定か関数の呼び名（`設定 timeouts.moduleSec`・`setDefaultTimeouts` など）
+classes:
+  - name: TimeoutError
+    title: 時間切れの誤り
+    kind: クラス
+    inherits: Error
+    container: src/shared/timeout.logic.ts
+    usecase: 共通
+    summary: 上限まで終わらなかったことを表す誤り。`message` は `timeoutMessage` の文、`limit` は超えた上限（`TimeoutLimit`）。呼ぶ側は `instanceof` でほかの失敗と分ける
+constants:
+  - name: TIMEOUT_RANGE_SEC
+    title: 上限の秒数の範囲
+    container: src/shared/timeout.logic.ts
+    summary: 利用者が変更できる全ての上限に許可する秒数の最小と最大
+    value: '{ min: 1, max: 3600 }'
+    refs:
+      - to: CFG-472-3
+        item: settings[timeouts.moduleSec]
+        type: requires
+        when: 定数 `TIMEOUT_RANGE_SEC` を変える際に、設定の設計書『ライブラリ本体』の設定 `timeouts.moduleSec` の許す値と一致するかを確認する。
+  - name: DEFAULT_TIMEOUTS_SEC
+    title: 設定 timeouts の既定
+    container: src/shared/timeout.logic.ts
+    summary: 設定の `timeouts` のキーが無い場合と、値が範囲外の場合に使用する秒数
+    entries:
+      - key: moduleSec
+        value: '60'
+      - key: commandSec
+        value: '600'
+    refs:
+      - to: NFR-472-1
+        item: requirements[モジュールと配布物の応答を待つ上限]
+        type: requires
+        when: 定数 `DEFAULT_TIMEOUTS_SEC` を変える際に、非機能要件の要件「モジュールと配布物の応答を待つ上限」が定める値と一致するかを確認する。
+      - to: CFG-472-3
+        item: settings[timeouts.commandSec]
+        type: requires
+        when: 定数 `DEFAULT_TIMEOUTS_SEC` を変える際に、設定の設計書『ライブラリ本体』の設定 `timeouts.commandSec` の既定と一致するかを確認する。
+functions:
+  - name: isTimeoutSec
+    title: 上限に使用できる秒数か
+    kind: 関数
+    container: src/shared/timeout.logic.ts
+    usecase: 共通
+    summary: 値が `TIMEOUT_RANGE_SEC` の範囲の整数かを返却する型の述語
+    scope: internal
+    is_async: false
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 確認する値
+    returns:
+      type: value is number
+      description: 使用できるか
+    unit_tests:
+      - name: test_is_timeout_sec
+        case: 正常
+        summary: 範囲の両端の整数を含み、範囲外と整数でない値を除く
+        condition: '`1`・`3600`・`0`・`3601`・`1.5`・`"60"`・`null`・`undefined`・`NaN`'
+        mock: なし
+        expected: '`1` と `3600` のみ `true`'
+  - name: configLimit
+    title: 設定から上限を決める
+    kind: 関数
+    container: src/shared/timeout.logic.ts
+    usecase: 共通
+    summary: 設定の `timeouts` の値から `TimeoutLimit` を作る。値が無い・範囲外の場合は `DEFAULT_TIMEOUTS_SEC` を使用し、`key` は `設定 timeouts.{名前}` にする
+    description: CLI と VS Code 拡張機能が、重ねた設定から上限を決める際に使用する。ブラウザで描く処理の上限は、ページ全体の既定を持つ `src/module-limit.ts` で決める
+    scope: internal
+    is_async: false
+    args:
+      - name: options
+        type: '{ config: { timeouts?: unknown }; name: "moduleSec" | "commandSec" }'
+        required: true
+        description: 重ねた設定とキーの名前
+    returns:
+      type: TimeoutLimit
+      description: 上限
+    unit_tests:
+      - name: test_config_limit
+        case: 正常
+        summary: 記載した値を使用し、無い・範囲外の場合は既定にする
+        condition: '`timeouts` が `{ moduleSec: 5 }`・`{ moduleSec: 0 }`・`60`・無しの 4 通りで `moduleSec`、無しで `commandSec`'
+        mock: なし
+        expected: '`sec` が順に 5・60・60・60・600。`key` が `設定 timeouts.moduleSec` と `設定 timeouts.commandSec`'
+    refs:
+      - to: CFG-472-3
+        item: settings[timeouts.moduleSec]
+        type: requires
+        when: 関数 `configLimit` を変える際に、設定の設計書『ライブラリ本体』の設定 `timeouts.moduleSec` と、キー・既定・許す値が一致するかを確認する。
+  - name: timeoutMessage
+    title: 時間切れの文を作る
+    kind: 関数
+    container: src/shared/timeout.logic.ts
+    usecase: 共通
+    summary: '`{秒数} 秒以内に{事象}でした。待つ時間は{key}で変更できます` を返却する'
+    scope: internal
+    is_async: false
+    args:
+      - name: options
+        type: '{ limit: TimeoutLimit; event?: string }'
+        required: true
+        description: 超えた上限と事象（省くと `応答がありません`。コマンドの完了は `終わりません`）。`key` の英字の側に半角空白を配置する
+    returns:
+      type: string
+      description: 文（末尾の句点は持たない）
+    unit_tests:
+      - name: test_timeout_message
+        case: 正常
+        summary: 秒数と変更方法を含める
+        condition: '`{ sec: 60, key: "設定 mdmark.timeouts.responseSec" }` の場合と、`event` を `終わりません` にした場合'
+        mock: なし
+        expected: '`60 秒以内に応答がありませんでした。待つ時間は設定 mdmark.timeouts.responseSec で変更できます` と、`60 秒以内に終わりませんでした。` で始まる文'
+    refs:
+      - to: SCR-472-1
+        item: elements[配布物を取得できない通知]
+        type: requires
+        when: 関数 `timeoutMessage` を変える際に、画面設計『VSCodeのコマンドと通知』の要素「配布物を取得できない通知」の時間切れの理由の文言と一致するかを確認する。
+  - name: withTimeout
+    title: Promise を上限で打ち切る
+    kind: 関数
+    container: src/shared/timeout.logic.ts
+    usecase: 共通
+    summary: 処理を始め、上限までに解決しなければ `TimeoutError` で reject する
+    description: '`import()` など中断できない処理に使用する。上限の後に処理が解決・拒否しても、結果を使用せず、未処理の拒否も発生させない'
+    scope: internal
+    is_async: true
+    args:
+      - name: options
+        type: '{ run: () => Promise<T>; limit: TimeoutLimit; event?: string }'
+        required: true
+        description: 始める処理・上限・時間切れの文の事象
+    returns:
+      type: Promise<T>
+      description: 処理の結果
+    process: |-
+      1. `run` を Promise の中で呼ぶ（同期で投げた例外も reject にする）
+      2. `limit.sec` の後に `TimeoutError` で reject するタイマーと競わせ、先に確定した結果を返却する
+      3. どちらの場合もタイマーを解除する
+    exceptions:
+      - name: TimeoutError
+        condition: 上限までに解決も拒否もしない
+    callees:
+      - '#functions[timeoutMessage]'
+    unit_tests:
+      - name: test_with_timeout
+        case: 正常
+        summary: 上限の前に解決した値を返却し、タイマーを残さない
+        condition: すぐ解決する `run`、上限 1 秒
+        mock: タイマーをフェイクにする
+        expected: 解決した値を返却し、`vi.getTimerCount()` が 0
+      - name: test_with_timeout_when_exceeded
+        case: 異常
+        summary: 上限で時間切れにし、遅れて届いた結果を使用しない
+        condition: 解決しない `run`、上限 1 秒。999 ミリ秒と 1 ミリ秒の 2 回に分けて時計を進め、その後に `run` を拒否する
+        mock: タイマーをフェイクにする
+        expected: 999 ミリ秒では確定せず、1000 ミリ秒で `TimeoutError` になり、`message` に `1 秒` と `key` を含む。未処理の拒否が発生しない
+      - name: test_with_timeout_when_sync_throw
+        case: 異常
+        summary: 同期で投げた例外を reject にする
+        condition: 例外を投げる `run`
+        mock: なし
+        expected: 呼び出しは例外を投げず、元のエラーで reject する
+  - name: withAbort
+    title: 要求を上限で打ち切る
+    kind: 関数
+    container: src/shared/timeout.logic.ts
+    usecase: 共通
+    summary: '`AbortSignal.timeout` の signal を指定して処理を始め、上限で打ち切った場合は `TimeoutError` で reject する'
+    description: '`fetch` の応答と本文の読み込みを 1 つの `run` に含めると、本文を読み終えるまでが上限になる'
+    scope: internal
+    is_async: true
+    args:
+      - name: options
+        type: '{ run: (signal: AbortSignal) => Promise<T>; limit: TimeoutLimit }'
+        required: true
+        description: signal を受けて始める処理と上限
+    returns:
+      type: Promise<T>
+      description: 処理の結果
+    process: |-
+      1. `AbortSignal.timeout(limit.sec * 1000)` を作り、`run(signal)` を待つ
+      2. 拒否された場合、`signal.aborted` が `true` なら `TimeoutError`、それ以外は元のエラーで reject する
+    exceptions:
+      - name: TimeoutError
+        condition: 上限で打ち切った
+    callees:
+      - '#functions[timeoutMessage]'
+    unit_tests:
+      - name: test_with_abort_when_stalled
+        case: 異常
+        summary: 応答が無い要求と、本文の途中で止まった要求を打ち切る
+        condition: 上限 1 秒で `fetch` と `text()` を呼ぶ `run`
+        mock: '`node:http` のサーバー。1 つ目は接続を受け付けて応答を返却せず、2 つ目はヘッダーと本文の先頭のみを返却する'
+        expected: どちらも `TimeoutError` になり、サーバーの接続が閉じる
+      - name: test_with_abort_when_rejected
+        case: 異常
+        summary: 上限の前の失敗は元のエラーで reject する
+        condition: すぐ `new Error("404")` で拒否する `run`
+        mock: なし
+        expected: '`404` のエラーで reject する'
+    refs:
+      - to: NFR-472-1
+        item: requirements[モジュールと配布物の応答を待つ上限]
+        type: requires
+        when: 関数 `withAbort` を変える際に、非機能要件の要件「モジュールと配布物の応答を待つ上限」の超えた場合の動作に合うかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `withTimeout`・`withAbort`・`TimeoutError`・`timeoutMessage` | タイムアウト・上限・timeout・abort・race・deadline | `vscode/src/version.ts` の `fetchDistTags` の中の `AbortSignal.timeout`、`isPortListening` の `socket.setTimeout` | 別に新規作成する。前者は処理の中の 1 行で、時間切れをほかの失敗と分けない。後者はソケットの待ちで、Promise を打ち切らない。`fetchDistTags` は `withAbort` を使用する構造に替える |
+    | `configLimit`・`isTimeoutSec` | 範囲・既定・resolveConfig・readSettings | `src/config.ts` の `resolveTable` など、キーごとの既定の適用 | 別に新規作成する。CLI は `resolveConfig` を使用せず、重ねた設定から直接読み取るため、確認と既定を 1 か所に配置する |
+tags:
+  - name: topic:タイムアウト
+    main: true
+  - name: topic:エラー
+  - name: topic:設定
+  - name: action:読み込み

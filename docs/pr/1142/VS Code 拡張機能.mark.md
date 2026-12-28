@@ -24,9 +24,15 @@
 | ドキュメント | [docs/module/MOD-472-103.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-103.ts.yaml?rev=develop) | モジュール構成『settings.ts』 | 更新対象 |
 | ドキュメント | [docs/module/MOD-472-55.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-55.ts.yaml?rev=develop) | モジュール構成『load-mdmark.ts』 | 更新対象 |
 | ドキュメント | [docs/module/MOD-472-60.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-60.ts.yaml?rev=develop) | モジュール構成『use-load-mdmark.ts』 | 更新対象。時間切れの場合に `HEAD` を送信しない分岐 |
-| ドキュメント | [docs/module/MOD-472-59.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-59.ts.yaml?rev=develop) | モジュール構成『document-view.ts』 | 更新対象。`INSPECT_PLAY_MS` |
+| ドキュメント | [docs/module/MOD-472-59.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-59.ts.yaml?rev=develop) | モジュール構成『document-view.ts』 | 更新対象。再生の確認の待ち |
 | ドキュメント | [docs/module/MOD-472-86.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-86.ts.yaml?rev=develop) | モジュール構成『index.ts（結合テストの起動）』 | 更新対象。Mocha の `timeout` |
 | ドキュメント | [docs/module/MOD-472-84.json.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-84.json.yaml?rev=develop) | モジュール構成『package.json』 | 更新対象。設定のキーとバージョン |
+| ドキュメント | `docs/module/MOD-1142-5.ts.yaml` | モジュール構成『loading.ts』 | 新規。待つ間の表示を出すまでの時間 |
+| ドキュメント | [docs/module/MOD-472-92.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-92.ts.yaml?rev=develop) | モジュール構成『html.ts（プレビュー）』 | 更新対象。registry の応答を待つ間の HTML |
+| ドキュメント | [docs/module/MOD-472-53.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-53.ts.yaml?rev=develop) | モジュール構成『boot.ts』 | 更新対象。待ち始めた時刻と上限の受け取り |
+| ドキュメント | [docs/module/MOD-472-52.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-52.ts.yaml?rev=develop) | モジュール構成『messages.ts』 | 更新対象。時間切れの通知 |
+| ドキュメント | [docs/module/MOD-472-75.tsx.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-75.tsx.yaml?rev=develop) | モジュール構成『panel-screen.tsx』 | 更新対象。待つ間の表示と時間切れの送信 |
+| ドキュメント | [docs/module/MOD-472-106.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-106.ts.yaml?rev=develop) | モジュール構成『extensions-bundle.ts』 | 更新対象。URL の取得の上限 |
 | 実装 | [vscode/src/version.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/version.ts) | dist-tags の取得 | 更新対象 |
 | 実装 | [vscode/src/preview/panel.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/preview/panel.ts) | プレビューのパネル | 更新対象 |
 | 実装 | [vscode/src/export/export.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/export/export.ts) | 書き出し | 更新対象 |
@@ -56,11 +62,11 @@
 | 読み込み失敗の理由の照会 | `load-mdmark.ts` の `classifyLoadFailure`（`HEAD`） | なし | 60 秒 | `import()` が時間切れの場合は `HEAD` を送信せず、配布物を読み込めない理由にする。時間切れの後の待ちを加算しないため |
 | 書き出した HTML での拡張の読み込み | `html.ts` の `import(url)` | なし | 変えない | `data:` の URL のみを読み込み、通信しないため |
 | 保存した配布物の読み込み | `vscode/src/export/dist.ts` の `import(specifier)` | なし | 変えない | 手元のファイルのみを読み込み、通信しないため |
-| 動画・音声の再生の確認 | `document-view.ts` の `INSPECT_PLAY_MS` | 1 秒（固定時間の待機） | 設計で決める | テストのみが使用する。再生位置が進んだことの確認に置き換え可能かを判定する |
+| 動画・音声の再生の確認 | `document-view.ts` の `INSPECT_PLAY_MS` | 1 秒（固定時間の待機） | 再生位置が 0.5 秒以上進むまで（上限 10 秒） | テストのみが使用する。固定時間の待機を条件の確認に置き換える |
 | 印刷の前の描画の完了 | `PRINT_WAIT_MS` | 10 秒 | 90 秒 | 内側の待ちは外部ライブラリの `import()` の上限 60 秒。余裕の実測が無いため、規約の仮の値 50% を加えた。実測 5,045 ms の 10 倍（約 50 秒）も上回る。描き終えた時点で印刷する動作は変えない。設定 `mdmark.timeouts.printSec` |
-| Webview の検査の応答 | `INSPECT_TIMEOUT_MS` | 5 秒 | 10 秒 | テストのみが使用するため、ユーザー設定の対象外 |
-| テスト 1 件 | `vscode/tests/integration/index.ts` の Mocha の `timeout` | 20 秒 | 10 分 | `未確定`（要件の「テスト 1 件の上限」） |
-| .vsix の作成・HTML の描画などのテストの待ち | `vscode/tests/integration` | 5〜180 秒 | 条件の成立は 10 秒以上、長い処理は 10 分 | - |
+| Webview の検査の応答 | `INSPECT_TIMEOUT_MS` | 5 秒 | 15 秒 | 内側の再生の確認の上限 10 秒に余裕 50% を加えた値。テストのみが使用するため、ユーザー設定の対象外 |
+| テスト 1 件 | `vscode/tests/integration/index.ts` の Mocha の `timeout` | 20 秒 | 120 秒（ビルドや VS Code の取得を実行するテストは 600 秒） | ライブラリ本体のテスト 1 件と同じ値にする |
+| .vsix の作成・HTML の描画などのテストの待ち | `vscode/tests/integration` | 5〜180 秒 | 条件の成立は 10 秒、長い処理は 10 分 | - |
 
 <!-- /table -->
 

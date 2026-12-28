@@ -47,30 +47,38 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ url: string; fetch: typeof fetch }'
+        type: '{ url: string; fetch: typeof fetch; limit: TimeoutLimit }'
         required: true
-        description: 読み込めなかった URL と `fetch`
+        description: 読み込めなかった URL・`fetch`・`HEAD` の上限
     returns:
-      type: Promise<"offline" | "versionMissing">
-      description: 描けない理由
+      type: 'Promise<{ reason: "offline" | "versionMissing"; timedOut: boolean }>'
+      description: 描けない理由と、`HEAD` が上限を超えたか（`withAbort`。超えた場合の理由は `offline`）
     unit_tests:
       - name: test_classify_load_failure
         case: 正常
         summary: 404 は指定したバージョンが無い
         condition: '`fetch` が 404'
         mock: '`fetch` を代役にする'
-        expected: '`versionMissing`。`fetch` に `method: "HEAD"` が渡る'
+        expected: '`reason` が `versionMissing`、`timedOut` が `false`。`fetch` に `method: "HEAD"` が渡る'
       - name: test_classify_load_failure_when_network_error
         case: 正常
         summary: ネットワークのエラーと 404 以外はオフライン
         condition: '`fetch` が `TypeError` で reject、別の回に 503'
         mock: '`fetch` を代役にする'
-        expected: どちらも `offline`
+        expected: どちらも `reason` が `offline`、`timedOut` が `false`
+      - name: test_classify_load_failure_when_stalled
+        case: 異常
+        summary: 応答が無ければ上限で打ち切る
+        condition: '`limit` が 1 秒'
+        mock: '`fetch` を `signal` の中断で reject する代役にする'
+        expected: '`{ reason: "offline", timedOut: true }`'
     refs:
       - to: IF-472-22
         item: constraints[描けない理由の見分け方]
         type: requires
         when: 関数 `classifyLoadFailure` を変えるときに、インターフェース定義『プレビューを開く』の制約「描けない理由の見分け方」を守っているかを確認する。
+    callees:
+      - MOD-1142-1#functions[withAbort]
   - name: supportsDiffBlocks
     title: 差分の色分けに対応するかを確認する
     kind: 関数
@@ -119,15 +127,15 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ mdmark: Mdmark; urls: string[]; importModule?: (url: string) => Promise<{ default?: unknown }> }'
+        type: '{ mdmark: Mdmark; urls: string[]; limit: TimeoutLimit; onTimeout: (url: string) => void; importModule?: (url: string) => Promise<{ default?: unknown }> }'
         required: true
-        description: 読み込んだ配布物・`boot.extensions`・拡張を読み込む関数（既定は `import(/* @vite-ignore */ url)`）
+        description: 読み込んだ配布物・`boot.extensions`・拡張 1 つの読み込みの上限・上限を超えた拡張の URL を受ける関数・拡張を読み込む関数（既定は `import(/* @vite-ignore */ url)`）
     returns:
       type: Promise<void>
       description: 全ての拡張を試したら解決する
     process: |-
-      1. `urls` の順に `importModule(url)` で読み込み、`default` を `mdmark.registerExtension` に指定する
-         - 読み込めない・`registerExtension` が例外を投げた場合、`console.error` に出して次の拡張へ進む（マーカーは知らないマーカーとして取り除かれる）
+      1. `urls` の順に `importModule(url)` で読み込み（`withTimeout`）、`default` を `mdmark.registerExtension` に指定する
+         - 読み込めない・`registerExtension` が例外を投げた場合、`console.error` に出して次の拡張へ進む（マーカーは知らないマーカーとして取り除かれる）。上限を超えた場合は `onTimeout(url)` も呼び、後から読み込めても登録しない
     unit_tests:
       - name: test_register_extensions
         case: 正常
@@ -135,11 +143,19 @@ functions:
         condition: '`urls` が `["a.js", "b.js", "c.js"]`、`b.js` だけ reject する `importModule`'
         mock: '`importModule` と `registerExtension` を記録する代役にする。`console.error` を記録する'
         expected: '`registerExtension` が `a.js`・`c.js` の `default` の順に呼ばれ、`console.error` が 1 回'
+      - name: test_register_extensions_when_stalled
+        case: 異常
+        summary: 上限を超えた拡張を飛ばして続け、遅れて届いても登録しない
+        condition: '`urls` が `["a.js", "b.js"]`、`limit` が 1 秒。`a.js` は上限の後に解決する'
+        mock: '`importModule`・`registerExtension`・`onTimeout` を記録する代役にする。タイマーをフェイクにする'
+        expected: '`registerExtension` が `b.js` の `default` で 1 回のみ、`onTimeout` が `a.js` で 1 回呼ばれる'
     refs:
       - to: IF-472-21
         item: constraints[theme と extensions]
         type: requires
         when: 関数 `registerExtensions` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「theme と extensions」を守っているかを確認する。
+    callees:
+      - MOD-1142-1#functions[withTimeout]
 lead: '配布物の読み込みと、読み込めない理由の見分けを受け持ち、プレビューの配布物の読み込みを変えるときに参照する。'
 tags:
   - name: topic:webview
@@ -148,3 +164,4 @@ tags:
   - name: topic:プレビュー
   - name: action:読み込み
   - name: action:配布
+  - name: topic:タイムアウト

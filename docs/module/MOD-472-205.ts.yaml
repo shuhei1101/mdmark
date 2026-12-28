@@ -29,13 +29,13 @@ functions:
     scope: internal
     is_async: true
     summary: 要素の中の `code[data-mdmark-syntax]` が 1 つ以上あれば、色分けのライブラリの本体と使用する言語のモジュールを読み込み、読み込めた言語の `code` の中身を色分けした HTML に置き換える
-    description: 読み込む先は、`embeddedSyntax` があればそのモジュール（URL を読み込まない。`core` が無ければ色分けせずに終え、`languages` に無い言語は色分けしない。どちらも `console.error` に出さない）、無ければ `url` を `document.baseURI` を基準に解決した `{url}core.min.js` と `{url}languages/{モジュール名}.min.js`。読み込んだモジュールは `modules`（URL → 読み込みの Promise）に記録し、同じ `mount` の再描画では再読み込みしない。色分けの HTML は highlight.js が文字をエスケープしてから `span` を付けたもので、sanitize を経由しない。待ちに時間の上限は配置しない
+    description: 読み込む先は、`embeddedSyntax` があればそのモジュール（URL を読み込まない。`core` が無ければ色分けせずに終え、`languages` に無い言語は色分けしない。どちらも `console.error` に出さない）、無ければ `url` を `document.baseURI` を基準に解決した `{url}core.min.js` と `{url}languages/{モジュール名}.min.js`。読み込んだモジュールは `modules`（URL → 読み込みの Promise）に記録し、同じ `mount` の再描画では再読み込みしない。色分けの HTML は highlight.js が文字をエスケープしてから `span` を付けたもので、sanitize を経由しない。URL の読み込みは `limit` で時間切れにして読み込めない場合と同じ扱いにし（`withTimeout`）、`modules` には時間切れを含む Promise を記録する
     side_effects: '`code` と `mdmark-code-text` の中身を置き換える。本体に言語を登録する。読み込めないモジュールを `console.error` に出す'
     args:
       - name: options
-        type: '{ root: HTMLElement; url: string; isCurrent: () => boolean; modules: Map<string, Promise<{ default?: unknown }>>; importModule?: SyntaxImport }'
+        type: '{ root: HTMLElement; url: string; isCurrent: () => boolean; modules: Map<string, Promise<{ default?: unknown }>>; limit: TimeoutLimit; importModule?: SyntaxImport }'
         required: true
-        description: '`root` は描いた要素、`url` は既定を適用した設定の `syntax.url`、`isCurrent` は描いた文書がまだ今のものか、`modules` は `mount` ごとに 1 つの読み込んだモジュールの記録、`importModule` はモジュールを読み込む関数（既定 `(url) => import(url)`）'
+        description: '`root` は描いた要素、`url` は既定を適用した設定の `syntax.url`、`isCurrent` は描いた文書がまだ今のものか、`modules` は `mount` ごとに 1 つの読み込んだモジュールの記録、`limit` はモジュール 1 つの読み込みの上限、`importModule` はモジュールを読み込む関数（既定 `(url) => import(url)`）'
     returns:
       type: Promise<void>
       description: 色分けし終えるか、読み込めずにやめたら解決する。失敗しても拒否しない
@@ -52,6 +52,7 @@ functions:
     callees:
       - 'MOD-472-209#functions[highlightLines]'
       - MOD-1140-2#functions[paintSyntax]
+      - MOD-1142-1#functions[withTimeout]
     unit_tests:
       - name: test_highlight_code_blocks
         case: 正常
@@ -113,6 +114,12 @@ functions:
         condition: '`test_highlight_code_blocks` と同じ要素で呼ぶ。別の要素では、本体の読み込みを失敗させて呼ぶ'
         mock: 祖先の要素で `SYNTAX_PAINT_START`・`SYNTAX_PAINT_END` を記録し、受け取った時点の `span` の有無も記録する
         expected: 1 つ目は、`span` の無い時点の開始と、`span` のある時点の終了が 1 回ずつ。2 つ目はどちらも発火しない
+      - name: test_highlight_code_blocks_when_stalled
+        case: 異常
+        summary: 上限まで読み込みが完了しない言語のみ色分けせずに残す
+        condition: '`test_highlight_code_blocks` と同じ要素で、`limit` は 1 秒'
+        mock: '`languages/yaml.min.js` のみ解決しない `importModule`。タイマーをフェイクにし、`console.error` を記録する'
+        expected: '`typescript` のみ色分けし、`console.error` に `1 秒` と `limit.key` を含む'
     refs:
       - to: IF-472-35
         item: constraints[色分けの読み込み]
@@ -161,3 +168,4 @@ tags:
   - name: action:描画
   - name: topic:文書
   - name: action:読み込み
+  - name: topic:タイムアウト

@@ -295,3 +295,6 @@ tags:
     main: true
   - name: topic:移行
   - name: topic:cli
+  - name: topic:タイムアウト
+notes:
+  スクリプトの上限: '`runUpgrade` は、手順を適用する前に、設定ファイルを `explicit` に指定した `readLayeredConfig`（`purpose: export`、`keepInvalid: true`）の設定から、`configLimit` で `commandSec` の上限を決めて `MigrationTarget` の `commandLimit` に入れる。`settings` が真の場合は、読み込んだ端末の設定から決める。読み込めない・範囲外の場合は既定を使用する'

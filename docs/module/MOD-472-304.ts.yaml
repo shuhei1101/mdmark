@@ -53,6 +53,9 @@ data_models:
       - name: code
         type: '{ wrap?: unknown } | undefined'
         description: コードブロックとファイルツリーの設定。`wrap` はマーカーの無いブロックを描いた直後に折り返すか。読み込めない値も受けて `resolveConfig` が `false` にするため、型は `unknown`
+      - name: timeouts
+        type: '{ moduleSec?: unknown; commandSec?: unknown } | undefined'
+        description: 待ちの上限。`moduleSec` はモジュール 1 つの読み込みの上限の秒数。範囲外の値も受けて `resolveConfig` が既定にするため、型は `unknown`。`commandSec` は CLI のみが読み込む
   - name: LibraryEntry
     title: 対応表の行
     container: src/config.ts
@@ -113,6 +116,9 @@ data_models:
       - name: code
         type: '{ wrap: boolean }'
         description: '`wrap` は設定の `code.wrap` が `true` のときだけ `true`、それ以外は `false`'
+      - name: timeouts
+        type: '{ moduleSec: number | undefined }'
+        description: 設定の `timeouts.moduleSec` が `isTimeoutSec` に合えばその値、それ以外は `undefined`（`mountModuleLimit` がページ全体の既定か 60 秒にする）
   - name: MermaidTheme
     title: mermaid のテーマ
     container: src/config.ts
@@ -497,6 +503,12 @@ functions:
         condition: '`{ table: { column_max_ratio: 0.5 } }`、`{ table: { column_max_ratio: 1 } }`、`{ table: { column_max_ratio: 0 } }`、`{ table: { column_max_ratio: 1.2 } }`、`{ table: { column_max_ratio: "half" } }`、`{}`'
         mock: なし
         expected: '`table.columnMaxRatio` が順に `0.5`・`1`・`0.8`・`0.8`・`0.8`・`0.8`'
+      - name: test_resolve_config_when_timeouts
+        case: 正常
+        summary: 使用できる秒数のみを残す
+        condition: '`timeouts.moduleSec` が `10`・`0`・`1.5`・`"1"` の設定と、`timeouts` が `60` の設定・無い設定'
+        mock: なし
+        expected: '`timeouts.moduleSec` が 1 つ目のみ 10 で、ほかは `undefined`'
   - name: applyPageSettings
     title: ページの設定を重ねる
     container: src/config.ts
@@ -568,6 +580,7 @@ tags:
   - name: topic:機能フラグ
     main: true
   - name: topic:設定
+  - name: topic:タイムアウト
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

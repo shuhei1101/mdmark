@@ -61,17 +61,6 @@ data_models:
         type: requires
         when: 型 `LauncherChoice` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」を守っているかを確認する。
 constants:
-  - name: START_TIMEOUT_SEC
-    title: 待ち受けを待つ上限の既定
-    container: src/plugin/setup/server.ts
-    usecase: 常駐サーバーを起動する
-    summary: '`MDMARK_START_TIMEOUT_SEC` が無いときの上限の秒数'
-    value: '120'
-    refs:
-      - to: IF-472-7
-        item: constraints[待ち]
-        type: requires
-        when: 定数 `START_TIMEOUT_SEC` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「待ち」を守っているかを確認する。
   - name: POLL_INTERVAL_MS
     title: 待ち受けを確認する間隔
     container: src/plugin/setup/server.ts
@@ -83,17 +72,6 @@ constants:
         item: constraints[待ち]
         type: requires
         when: 定数 `POLL_INTERVAL_MS` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「待ち」を守っているかを確認する。
-  - name: PORT_RELEASE_TIMEOUT_SEC
-    title: ポートの解放を待つ上限
-    container: src/plugin/setup/server.ts
-    usecase: 常駐サーバーを起動する
-    summary: 移し替えで止めた常駐サーバーのポートが解放されるまで待つ上限の秒数
-    value: '10'
-    refs:
-      - to: IF-472-7
-        item: constraints[移し替え]
-        type: requires
-        when: 定数 `PORT_RELEASE_TIMEOUT_SEC` を変えるときに、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」を守っているかを確認する。
 functions:
   - name: resolveLauncher
     title: 起動の方法を決める
@@ -190,7 +168,7 @@ functions:
       type: Promise<StartResult>
       description: インターフェース定義『常駐サーバーを起動する』のレスポンス
     process: |-
-      1. パスを決め、端末の設定を読み込み、`readLauncherSetting`・`readUnitName`・`readSessionName` で値を取る。起動するコマンドは `MDMARK_SERVE_COMMAND`、無ければ `npx -y github:shuhei1101/mdmark#{version} serve`
+      1. パスを決め、端末の設定を読み込み、`readLauncherSetting`・`readUnitName`・`readSessionName`・`readServeTimeouts` で値を取る。起動するコマンドは `MDMARK_SERVE_COMMAND`、無ければ `npx -y github:shuhei1101/mdmark#{version} serve`
       2. `hasSystemd`・`hasTmux` と `resolveLauncher` で起動の方法を決める
       3. `systemd` なら `startWithSystemd`、`tmux` なら `startWithTmux` を呼ぶ
       4. 待ち受けた後に `listToolNames` でツールの名前を取り、結果を返却する。取れなければ `MDMARK_PORT` の修正方法を添えて `SetupError`（1）
@@ -205,6 +183,7 @@ functions:
       - '#functions[startWithSystemd]'
       - '#functions[startWithTmux]'
       - '#functions[listToolNames]'
+      - MOD-472-7#functions[readServeTimeouts]
     unit_tests:
       - name: test_start_server_when_launcher_missing
         case: 異常
@@ -227,20 +206,20 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ paths: SetupPaths; unit: string; session: string; command: string; migrate: boolean; env: NodeJS.ProcessEnv } & { run: RunCommand; sleep: (ms: number) => Promise<void>; writeFile: ({ path, data }: { path: string; data: string }) => Promise<void> }'
+        type: '{ paths: SetupPaths; unit: string; session: string; command: string; migrate: boolean; env: NodeJS.ProcessEnv; timeouts: ServeTimeouts } & { run: RunCommand; sleep: (ms: number) => Promise<void>; writeFile: ({ path, data }: { path: string; data: string }) => Promise<void> }'
         required: true
-        description: パス・unit の名前・セッション名・起動するコマンド・移し替えをするか・環境変数と依存
+        description: パス・unit の名前・セッション名・起動するコマンド・移し替えをするか・環境変数・待ちの上限と依存
     returns:
       type: 'Promise<{ result: StartResult["result"]; changes: StartChange[] }>'
       description: 結果と行った変更
     process: |-
-      1. `migrate` が真で tmux のセッションがあれば `kill-session -t ={session}` し、`changes` に `tmux_session_closed` を追加して、ポートが解放されるまで待つ（`PORT_RELEASE_TIMEOUT_SEC`）
+      1. `migrate` が真で tmux のセッションがあれば `kill-session -t ={session}` し、`changes` に `tmux_session_closed` を追加して、ポートが解放されるまで待つ（`waitForPortReleased`）
       2. `buildUnitFile` で中身を作り（`PATH` は `env.PATH` から `buildUnitPathEnv` で作る）、`resolveUnitPath` のファイルと比べる。`readUnitState` で状態を読み取る
       3. unit が `active` で、中身が同じで、ポートが待ち受けていれば、enabled でなければ `enable` して `already_running`
       4. unit が `active` でなく、ポートが待ち受けていれば、unit のファイルを記載せずに `MDMARK_PORT` の修正方法を添えて `SetupError`（1）
       5. 中身が違えば unit のフォルダを作って記載し、`daemon-reload` して `changes` に `unit_written` を追加する
       6. unit が `active` なら `restart` して `restarted`、ほかは `enable --now` して `started`
-      7. `waitForListening` で待つ。終わったことの判定は `readUnitState` と `hasUnitExited`。終わったら `disable --now` して journal の末尾を添えて `SetupError`（1）、上限を超えたら `disable --now` して journal の末尾を添えて `SetupError`（3）
+      7. `resolveStartLimit` の上限で、`waitForListening` で待つ。終わったことの判定は `readUnitState` と `hasUnitExited`。終わったら `disable --now` して journal の末尾を添えて `SetupError`（1）、上限を超えたら `disable --now` して、上限の秒数・変更方法・journal の末尾を添えて `SetupError`（3）
     side_effects: unit のファイルを記載する。unit を enable・起動・停止する。tmux のセッションを閉じる
     callees:
       - MOD-472-7#functions[resolveUnitPath]
@@ -250,6 +229,8 @@ functions:
       - MOD-472-5#functions[hasUnitExited]
       - MOD-472-11#functions[hasSession]
       - '#functions[waitForListening]'
+      - '#functions[resolveStartLimit]'
+      - '#functions[waitForPortReleased]'
     unit_tests:
       - name: test_start_with_systemd
         case: 正常
@@ -305,24 +286,26 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ paths: SetupPaths; unit: string; session: string; command: string; migrate: boolean; systemdAvailable: boolean; env: NodeJS.ProcessEnv } & { run: RunCommand; sleep: (ms: number) => Promise<void> }'
+        type: '{ paths: SetupPaths; unit: string; session: string; command: string; migrate: boolean; systemdAvailable: boolean; env: NodeJS.ProcessEnv; timeouts: ServeTimeouts } & { run: RunCommand; sleep: (ms: number) => Promise<void> }'
         required: true
-        description: パス・unit の名前・セッション名・起動するコマンド・移し替えをするか・systemd --user が使用できるか・環境変数と依存
+        description: パス・unit の名前・セッション名・起動するコマンド・移し替えをするか・systemd --user が使用できるか・環境変数・待ちの上限と依存
     returns:
       type: 'Promise<{ result: StartResult["result"]; changes: StartChange[]; launcher: Launcher }>'
       description: 結果・行った変更・動かしている方法
     process: |-
-      1. `systemdAvailable` が真なら `readUnitState` で unit の状態を読み取る。`migrate` が真で unit が `active` か enabled なら `disable --now` し、`changes` に `unit_disabled` を追加して、ポートが解放されるまで待つ（`PORT_RELEASE_TIMEOUT_SEC`）
+      1. `systemdAvailable` が真なら `readUnitState` で unit の状態を読み取る。`migrate` が真で unit が `active` か enabled なら `disable --now` し、`changes` に `unit_disabled` を追加して、ポートが解放されるまで待つ（`waitForPortReleased`）
       2. `migrate` が偽で unit が `active` で、ポートが待ち受けていれば、`launcher` を `systemd` にして `already_running` を返却する（端末の設定が無いまま書き込みを断られた端末で既定の unit が動いているとき）
       3. セッションがあり待ち受けていれば `already_running`。セッションがあり待ち受けていなければ `kill-session -t ={名前}` して `restarted` にする。起動する前にポートが待ち受けていれば、`MDMARK_PORT` の修正方法を添えて `SetupError`（1）で起動しない
       4. 状態の配置場所を作り、`buildTmuxArgs` の引数で `run("tmux", …)` する
-      5. `waitForListening` で待つ。終わったことの判定は `has-session` が偽。終わったら `serve.log` の末尾 20 行を添えて `SetupError`（1）、上限を超えたら `kill-session` して `serve.log` の末尾を添えて `SetupError`（3）
+      5. `resolveStartLimit` の上限で、`waitForListening` で待つ。終わったことの判定は `has-session` が偽。終わったら `serve.log` の末尾 20 行を添えて `SetupError`（1）、上限を超えたら `kill-session` して、上限の秒数・変更方法・`serve.log` の末尾を添えて `SetupError`（3）
     side_effects: tmux のセッションを作る・閉じる。状態の配置場所を作る。unit を止める
     callees:
       - MOD-472-5#functions[readUnitState]
       - MOD-472-11#functions[hasSession]
       - '#functions[buildTmuxArgs]'
       - '#functions[waitForListening]'
+      - '#functions[resolveStartLimit]'
+      - '#functions[waitForPortReleased]'
     unit_tests:
       - name: test_start_with_tmux
         case: 正常
@@ -380,13 +363,13 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ port: number; timeoutSec: number; hasExited: () => Promise<boolean>; sleep: (ms: number) => Promise<void> }'
+        type: '{ port: number; timeoutSec: number; connectSec: number; hasExited: (timeoutMs: number) => Promise<boolean>; sleep: (ms: number) => Promise<void> }'
         required: true
-        description: ポート・上限の秒数・終わったかを返却する関数・待つ関数
+        description: ポート・上限の秒数・接続 1 回の上限の秒数・残り時間を受けて終了したかを返却する関数・待つ関数
     returns:
       type: Promise<"listening" | "exited" | "timed_out">
       description: 待ち受けた・終わった・上限を超えた
-    process: 1. `hasExited` が真なら `exited`、`isPortListening` が真なら `listening`、上限を超えていれば `timed_out` を返却し、ほかは `POLL_INTERVAL_MS` 待ってくり返却する
+    process: 1. `hasExited`（残り時間を指定する）が真なら `exited`、`isPortListening`（上限は `connectSec` と残り時間の短い方）が真なら `listening`、上限を超えていれば `timed_out` を返却し、ほかは `POLL_INTERVAL_MS` 待って繰り返す
     callees:
       - MOD-472-15#functions[isPortListening]
     unit_tests:
@@ -396,6 +379,12 @@ functions:
         condition: '`hasExited` が 2 回目に真を返却し、ポートは待ち受けていない'
         mock: すぐ解決する `sleep`
         expected: '`exited`'
+      - name: test_wait_for_listening_when_remaining_short
+        case: 正常
+        summary: 内側の上限が外側の残り時間を超えない
+        condition: 上限 1 秒・`connectSec` 10 で、`hasExited` が受けた値を記録して偽を返却し、ポートは待ち受けていない
+        mock: '`hasExited` を記録する代役にする'
+        expected: '`timed_out` を返却し、記録した値が全て 1〜1000'
     refs:
       - to: IF-472-7
         item: constraints[待ち]
@@ -412,15 +401,16 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ port: number }'
+        type: '{ port: number; limit: TimeoutLimit }'
         required: true
-        description: ポート
+        description: ポートと、接続から応答までの上限（`serve.timeouts.responseSec`。`key` は `端末の設定 serve.timeouts.responseSec`）
     returns:
       type: Promise<string[]>
       description: ツールの名前
-    process: 1. MCP-SDK の `Client` と `StreamableHTTPClientTransport` で `http://127.0.0.1:{port}/mcp` につなぎ、`listTools` の名前を返却して閉じる
+    process: 1. MCP-SDK の `Client` と `StreamableHTTPClientTransport` で `http://127.0.0.1:{port}/mcp` につなぎ、`listTools` の名前を返却する。接続から応答までを `withTimeout` で打ち切り、どの場合も接続を閉じる
     callees:
       - LIB-472-2#
+      - MOD-1142-1#functions[withTimeout]
     unit_tests:
       - name: test_list_tool_names
         case: 正常
@@ -428,11 +418,84 @@ functions:
         condition: '`runServe` を空いたポートで起動する'
         mock: なし
         expected: '`export_html`・`build_site`・`check` を含む'
+      - name: test_list_tool_names_when_stalled
+        case: 異常
+        summary: 応答しないサーバーを上限で打ち切る
+        condition: 接続を受け付けて応答を返却しない `node:net` のサーバー、上限 1 秒
+        mock: なし
+        expected: '`TimeoutError` で `1 秒` と `serve.timeouts.responseSec` を含み、サーバーの接続が閉じる'
     refs:
       - to: IF-472-7
         item: response
         type: requires
         when: 関数 `listToolNames` を変えるときに、インターフェース定義『常駐サーバーを起動する』の出力と、名前・型・必須の指定が一致するかを確認する。
+  - name: resolveStartLimit
+    title: 待ち受けを待つ上限を決める
+    kind: 関数
+    container: src/plugin/setup/server.ts
+    usecase: 常駐サーバーを起動する
+    role: 処理
+    summary: '`MDMARK_START_TIMEOUT_SEC` があればその値と環境変数の名前、無ければ端末の設定の `startSec` と設定のキーから `TimeoutLimit` を作る'
+    scope: internal
+    is_async: false
+    args:
+      - name: options
+        type: '{ env: NodeJS.ProcessEnv; timeouts: ServeTimeouts }'
+        required: true
+        description: 環境変数と待ちの上限
+    returns:
+      type: TimeoutLimit
+      description: 上限。`key` は `環境変数 MDMARK_START_TIMEOUT_SEC` か `端末の設定 serve.timeouts.startSec`
+    exceptions:
+      - name: SetupError
+        condition: '`MDMARK_START_TIMEOUT_SEC` が 0 以上の整数でない（終了コード 1）'
+        message: MDMARK_START_TIMEOUT_SEC の値 {値} は 0 以上の整数で記載してください。
+    unit_tests:
+      - name: test_resolve_start_limit
+        case: 正常
+        summary: 環境変数を端末の設定より優先する
+        condition: '`startSec` が 5 で、`MDMARK_START_TIMEOUT_SEC` が `2` の場合・空の場合・無い場合'
+        mock: なし
+        expected: '`sec` が 2・5・5 で、`key` が 1 つ目のみ環境変数の名前を含む'
+    refs:
+      - to: IF-472-7
+        item: request[MDMARK_START_TIMEOUT_SEC]
+        type: requires
+        when: 関数 `resolveStartLimit` を変える際に、インターフェース定義『常駐サーバーを起動する』の入力 `MDMARK_START_TIMEOUT_SEC` と、名前・型・優先が一致するかを確認する。
+  - name: waitForPortReleased
+    title: ポートの解放を待つ
+    kind: 関数
+    container: src/plugin/setup/server.ts
+    usecase: 常駐サーバーを起動する
+    role: 処理
+    summary: '`POLL_INTERVAL_MS` ごとにポートを確認し、`portReleaseSec` までに解放されなければ `SetupError`（1）を投げる'
+    scope: internal
+    is_async: true
+    args:
+      - name: options
+        type: '{ port: number; timeouts: ServeTimeouts; sleep: (ms: number) => Promise<void> }'
+        required: true
+        description: ポート・待ちの上限・待つ関数
+    returns:
+      type: Promise<void>
+      description: 解放されたら解決する
+    exceptions:
+      - name: SetupError
+        condition: 上限までに解放されない（終了コード 1）。メッセージに上限の秒数・`端末の設定 serve.timeouts.portReleaseSec`・`MDMARK_PORT` の修正方法を含める
+    callees:
+      - MOD-472-15#functions[isPortListening]
+    unit_tests:
+      - name: test_wait_for_port_released_when_timed_out
+        case: 異常
+        summary: 解放されなければ上限と設定のキーを返却する
+        condition: '`node:net` で待ち受け続けるポート、`portReleaseSec` が 1'
+        mock: なし
+        expected: 終了コード 1 の `SetupError` で、`1 秒` と `serve.timeouts.portReleaseSec` を含む
+    refs:
+      - to: IF-472-7
+        item: constraints[移し替え]
+        type: requires
+        when: 関数 `waitForPortReleased` を変える際に、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」を守っているかを確認する。
 function_types:
   - name: RunCommand
     title: 外部のコマンドを実行する
@@ -452,6 +515,10 @@ function_types:
         type: string[]
         required: true
         description: 引数
+      - name: params.timeoutMs
+        type: number
+        required: false
+        description: この実行の上限のミリ秒（外側の待ちの残り時間）。省くと、作る際に指定した上限のみを使用する
     returns:
       type: 'Promise<{ code: number; stdout: string }>'
       description: 終了コードと標準出力
@@ -462,3 +529,10 @@ tags:
   - name: topic:設定
   - name: action:起動
   - name: action:待ち受け
+  - name: topic:タイムアウト
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `resolveStartLimit` | START_TIMEOUT・環境変数・上限 | 同じファイルの `MDMARK_START_TIMEOUT_SEC` の読み取り、`configLimit` | 既存の読み取りを広げる。端末の設定との優先と、時間切れの文に入れるキーの決定を加える。`configLimit` は環境変数を読み取らない |
+    | `waitForPortReleased` | ポート・解放・待つ | 同じファイルのポートの解放を待つ処理 | 既存を広げる（関数に分ける）。上限と時間切れの文を単体テストで確認する |

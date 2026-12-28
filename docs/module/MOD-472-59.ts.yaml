@@ -301,7 +301,7 @@ classes:
       - name: inspect
         title: 要素を調べる
         kind: メソッド
-        summary: '`selector` に該当する要素ごとの `InspectedElement` を返却する（テストのときだけ呼ばれる）。`play` のときは、該当した `video`・`audio` を `muted` にして `play()` を呼び、`INSPECT_PLAY_MS` 待ってから調べる（`play()` が拒まれた要素もそのまま調べる）'
+        summary: '`selector` に該当する要素ごとの `InspectedElement` を返却する（テストのときだけ呼ばれる）。`play` のときは、該当した `video`・`audio` を `muted` にして `play()` を呼び、`play()` が受け付けられた要素の `currentTime` が `INSPECT_PLAYED_SEC` 以上になるのを `INSPECT_PLAY_LIMIT_MS` まで待ってから調べる（`play()` が拒まれた要素と、上限を超えた要素もそのまま調べる）'
         is_async: true
         args:
           - name: params
@@ -435,11 +435,16 @@ classes:
       - target: '#functions[createDocumentView]'
         notes: クロージャに状態を持つオブジェクトを返却する（knowledge の規約『TypeScript のスタイル』の関数ベースで記載する決まりに合わせ、クラスにしない）
 constants:
-  - name: INSPECT_PLAY_MS
-    title: 再生してから調べるまでの待ち
+  - name: INSPECT_PLAYED_SEC
+    title: 再生できたとみなす位置
     container: vscode/src/webview/features/preview/panel/document-view.ts
-    summary: '`inspect` の `play` で、`play()` を呼んでから調べるまで待つミリ秒'
-    value: '1000'
+    summary: '`inspect` の `play` で、再生の位置がこの秒数まで進むのを待つ'
+    value: '0.5'
+  - name: INSPECT_PLAY_LIMIT_MS
+    title: 再生が進むのを待つ上限
+    container: vscode/src/webview/features/preview/panel/document-view.ts
+    summary: '`inspect` の `play` で、再生の位置が進むのを待つ上限のミリ秒（条件の成立待ちの下限値）'
+    value: '10000'
 functions:
   - name: createDocumentView
     title: 描いた文書を作る
@@ -463,3 +468,4 @@ tags:
   - name: tool:vscode
   - name: topic:プレビュー
   - name: action:作成
+  - name: topic:タイムアウト

@@ -46,8 +46,8 @@ functions:
         condition: '`checkViewOptions` が投げる（同期）'
     process: |-
       1. `checkViewOptions(options)` を呼ぶ（投げたらそのまま同期で投げる）
-      2. `loadPartModule({ name: "view" })` を待ち、`module.drawView({ el, opts })`（`opts` は `options` の `el` 以外のプロパティ）の削除する関数を、2 回目以降は何もしない `destroy` に包んで解決する
-      3. 読み込めないときは `el` の中を class `mdmark` の要素 1 つにし、その中に `renderNotice({ name: "view", figure: false, source: "part" })` を配置し、部品の名前・URL・元のエラーを `console.error` に出して、元のエラーで reject する
+      2. `loadPartModule({ name: "view", limit: pageModuleLimit() })` を待ち、`module.drawView({ el, opts })`（`opts` は `options` の `el` 以外のプロパティ）の削除する関数を、2 回目以降は何もしない `destroy` に包んで解決する
+      3. 読み込めないときは `el` の中を class `mdmark` の要素 1 つにし、その中に `renderNotice({ name: "view", figure: false, source: "part" })` を配置し、部品の名前・URL・元のエラーを `console.error` に出して（`reportPartFailure`）、元のエラーで reject する
     unit_tests:
       - name: test_mount_view
         case: 正常
@@ -92,8 +92,8 @@ functions:
         condition: '`checkCommentOptions` が投げる（同期）'
     process: |-
       1. `checkCommentOptions(options)` を呼ぶ（投げたらそのまま同期で投げる）
-      2. `loadPartModule({ name: "comments" })` を待ち、`module.attachComments({ root: el, store, docId, drawBody: createCommentBodyDrawer(), matchIgnore })` が返却した `CommentsController` の `detach` を、2 回目以降は何もしない `destroy` に包んで解決する
-      3. 読み込めないときは `el` を書き換えず、`load` を呼ばずに元のエラーで reject する
+      2. `loadPartModule({ name: "comments", limit: pageModuleLimit() })` を待ち、`module.attachComments({ root: el, store, docId, drawBody: createCommentBodyDrawer(), matchIgnore })` が返却した `CommentsController` の `detach` を、2 回目以降は何もしない `destroy` に包んで解決する
+      3. 読み込めないときは `el` を書き換えず、`load` を呼ばずに、部品の名前・URL・元のエラーを `console.error` に出して（`reportPartFailure`）元のエラーで reject する
     unit_tests:
       - name: test_mount_comments
         case: 正常
@@ -119,6 +119,12 @@ functions:
         condition: '`store`・`docId: "panel-setup"`・`matchIgnore: "「」"`'
         mock: '`importModule` は、引数を記録して削除する関数で解決する `attachComments` を持つモジュールを返却する'
         expected: '`attachComments` の引数の `matchIgnore` が `「」`'
+      - name: test_mount_comments_when_stalled
+        case: 異常
+        summary: 上限まで読み込みが完了しない場合は、上限と変更方法を出して reject する
+        condition: '`setDefaultTimeouts({ moduleSec: 1 })` の後に呼ぶ'
+        mock: 解決しない `loader` を `setPartModuleLoader` で指定する。`console.error` を記録する
+        expected: '`TimeoutError` で reject し、`console.error` に `comments`・`1 秒`・`setDefaultTimeouts` を含む'
     refs:
       - to: IF-472-27
         type: requires
@@ -144,7 +150,7 @@ functions:
       1. `features.views` がオンで `root` に `div.mdmark-view` があれば `loadPartModule({ name: "view" })` を待ち、`isCurrent()` で削除していなければ、`div.mdmark-view` ごとに `continueReadingPosition` の中で `attachView` を呼んで削除する関数を記録する
       2. `features.comments` がオンで `commentStore` と `docId` があれば `loadPartModule({ name: "comments" })` を待ち、`isCurrent()` で削除していなければ `attachComments({ root, store: commentStore, docId, drawBody: createCommentBodyDrawer({ resolveIdLink }), reveal: openEnclosing, margin: true })` を待って `CommentsController` を記録する（待つ間に削除したら、得た `detach` をすぐ呼ぶ）。この待ちの Promise（読み込めない・削除したときは `undefined` で解決する）も記録する。`features.comments` がオンで `commentStore` を指定していなければ、モジュールを読み込まず、コメントの機能に読み込みと保存の関数が要ることを `console.error` に出す（`mount` ごとに 1 回。`mount` が指定する `warned` で記録する）
       3. `features.map` がオンで `root` に `div.mdmark-map` があれば `loadPartModule({ name: "map" })` を待ち、`isCurrent()` で削除していなければ `continueReadingPosition` の中で `attachMap({ root, config, hooks: { resolveIdLink, icons, states: mapStates, onError } })` を呼んで削除する関数を記録する。`onError` は、手順 4 の `map` を読み込めないときと同じ通知ブロックを、コードブロックの残る範囲に配置し、図を描けないことと例外を `console.error` に図ごとに 1 回出す
-      4. 読み込めないときは付けずに、部品の名前（`view`・`comments`・`map`）・URL・元のエラーを `console.error` に 1 回出す（ページの中で部品ごとに 1 回）。ビューのマーカーの場所は `render` の表のまま残す。`map` を読み込めないときは、`isCurrent()` で削除していなければ、`root` の中の `div.mdmark-map` ごとに、中のコードブロック（`div.mdmark-code`。`code` の機能がオフなら `pre`）の前に `renderNotice({ name: "map", figure: true, source: "part" })` の通知ブロックを配置し、コードブロックはそのまま残す
+      4. 読み込めないときは付けずに、部品の名前（`view`・`comments`・`map`）・URL・元のエラーを `console.error` に 1 回出す（`reportPartFailureOnce`）。手順 1〜3 の `loadPartModule` の `limit` と、`attachMap` の `hooks.moduleLimit` は `mountModuleLimit(config)` にする（`config` が無ければ `pageModuleLimit()`）。ビューのマーカーの場所は `render` の表のまま残す。`map` を読み込めないときは、`isCurrent()` で削除していなければ、`root` の中の `div.mdmark-map` ごとに、中のコードブロック（`div.mdmark-code`。`code` の機能がオフなら `pre`）の前に `renderNotice({ name: "map", figure: true, source: "part" })` の通知ブロックを配置し、コードブロックはそのまま残す
       5. `reloadComments` は、コメントの待ちの Promise を記録していなければ解決した Promise を返却する。記録していれば待ち、`CommentsController` を得て削除していなければその `reload()` を返却し、それ以外は解決する。`focusComment(id)` は、`CommentsController` を記録していて削除していなければその `focus(id)` を呼ぶ
       6. `detach` は、削除したマーカーを起動し、記録した削除する関数を逆の順に呼ぶ。続けて `root` の中の要素ごとに、`mountedViews`・`mountedComments` に残っている戻り値の `destroy` を呼ぶ（拡張の `draw` から呼んだ `mountView`・`mountComments` を、`mount` の `update`・`destroy` で片付ける）
     unit_tests:
@@ -242,3 +248,4 @@ tags:
   - name: topic:ビュー
     main: true
   - name: topic:コメント
+  - name: topic:タイムアウト

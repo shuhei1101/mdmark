@@ -20,8 +20,8 @@ data_models:
         type: string | undefined
         description: '`data-version`。読み込むバージョン（描けない理由に出す）'
       - name: status
-        type: '"versionUndecidable" | undefined'
-        description: '`data-status`。配布物を読み込まずに出す状態'
+        type: '"versionUndecidable" | "versionPending" | undefined'
+        description: '`data-status`。配布物を読み込まずに出す状態。`versionPending` は registry の応答を待つ間の HTML'
       - name: configPath
         type: string
         description: '`data-config-path`。`mdmark.configPath` の記載したままの値（帯に出す）'
@@ -31,6 +31,12 @@ data_models:
       - name: extensions
         type: string[]
         description: '`data-extensions`（JSON の配列）。重ねた設定の `extensions` の Webview で読み込める URL。無い・文字列の配列でないときは空'
+      - name: startedAt
+        type: number
+        description: '`data-started-at`。拡張機能が待ち始めた時刻（ミリ秒）。数でない場合は読み込んだ時刻'
+      - name: timeoutSec
+        type: number
+        description: '`data-timeout-sec`。配布物と拡張の応答を待つ上限の秒数。`isTimeoutSec` に合わない場合は 60'
 functions:
   - name: readBoot
     title: 始め方を読み込む
@@ -54,6 +60,12 @@ functions:
         condition: '`data-dist-js`・`data-version`・`data-config-path`・`data-extensions`（`["web:/w/e.js"]`）・`data-test` を持つ要素と、`data-status="other"` と `data-extensions="x"` だけを持つ要素'
         mock: なし
         expected: '1 つ目は全ての値と `extensions: ["web:/w/e.js"]`・`test: true`、2 つ目は `status` が `undefined`・`configPath` が空・`extensions` が空・`test` が `false`'
+      - name: test_read_boot_when_pending
+        case: 正常
+        summary: 待ち始めた時刻と上限を読み込み、使用できない値は既定にする
+        condition: '`data-status="versionPending"`・`data-started-at="1000"`・`data-timeout-sec="5"` を持つ要素と、`data-started-at="x"`・`data-timeout-sec="0"` を持つ要素'
+        mock: 時刻をフェイクにする
+        expected: 1 つ目は `versionPending`・`1000`・`5`、2 つ目は `startedAt` が今の時刻で `timeoutSec` が `60`
   - name: savedStateFrom
     title: 保存した状態を読み込む
     kind: 関数
@@ -89,3 +101,4 @@ tags:
   - name: topic:プレビュー
   - name: action:読み込み
   - name: action:保存
+  - name: topic:タイムアウト

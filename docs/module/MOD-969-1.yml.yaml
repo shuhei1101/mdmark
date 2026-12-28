@@ -22,6 +22,12 @@ constants:
         value: "`if: success() && steps.publish.outcome == 'success'`。`wait-visible` が終了コード 1 なら失敗にする。`site-version` が `changed=true` を出した場合のみ `github-actions[bot]` で `公開ドキュメントのサイトの読み込み先を {バージョン} にする` を commit し、`HEAD:{ref}` へ push する"
       - key: npm へ公開する
         value: '`prepare` の出力を `tee` につなぐため、`set -o pipefail`（`shell: bash` の指定）で `prepare` の失敗を step の失敗にする'
+      - key: timeout-minutes
+        value: '`90`'
+      - key: テスト用の registry を起動する
+        value: 応答するまで `curl --max-time 10` を繰り返し、全体で 30 秒を超えたら、上限の秒数を出して step を失敗にする
+      - key: キャッシュを削除する
+        value: '`curl` に `--max-time 60` を指定する'
     refs:
       - to: IF-805-1
         type: requires
@@ -31,3 +37,4 @@ tags:
   - name: tool:npm
   - name: topic:ci
   - name: tool:jsdelivr
+  - name: topic:タイムアウト

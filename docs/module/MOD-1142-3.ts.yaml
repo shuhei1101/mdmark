@@ -1,0 +1,62 @@
+id: MOD-1142-3
+visibility: internal
+title: ライブラリ本体 / CLI / exec-file.ts
+lead: 子プロセスの実行と上限での強制終了を受け持ち、CLI と開発のスクリプトが呼ぶコマンドの待ちを変える場合に参照する。
+test_files:
+  - tests/unit/src/cli/exec-file.test.ts
+functions:
+  - name: execFileWithin
+    title: コマンドを上限つきで実行する
+    kind: 関数
+    container: src/cli/exec-file.ts
+    usecase: 共通
+    summary: '`node:child_process` の `execFile` でコマンドを実行し、標準出力を返却する。上限を超えたら `SIGKILL` で強制終了し、`TimeoutError` で reject する'
+    description: シェルを経由しない。`SIGTERM` を受け止めて終わらないコマンドも終了させるため、`killSignal` を `SIGKILL` にする
+    scope: public
+    is_async: true
+    side_effects: 子プロセスを実行する
+    args:
+      - name: options
+        type: '{ file: string; args: string[]; cwd: string; limit: TimeoutLimit }'
+        required: true
+        description: コマンド・引数・実行するフォルダ・上限
+    returns:
+      type: 'Promise<{ stdout: string }>'
+      description: 標準出力（大きさの上限は配置しない）
+    process: |-
+      1. `execFile` を `timeout: limit.sec * 1000`・`killSignal: "SIGKILL"`・`maxBuffer: Infinity` で呼ぶ
+      2. 誤りの `killed` が `true` なら `TimeoutError`（事象は `終わりません`）、それ以外は `execFile` の誤り（`code`・`stderr` を持つ）のまま reject する
+    exceptions:
+      - name: TimeoutError
+        condition: 上限までに終わらない
+    callees:
+      - MOD-1142-1#functions[timeoutMessage]
+    unit_tests:
+      - name: test_exec_file_within
+        case: 正常
+        summary: 標準出力を返却する
+        condition: '`process.execPath` で `a` を出力するスクリプト'
+        mock: なし
+        expected: '`stdout` が `a`'
+      - name: test_exec_file_within_when_timed_out
+        case: 異常
+        summary: SIGTERM を無視するコマンドを強制終了する
+        condition: プロセスの ID をファイルに書き込み、`SIGTERM` を無視して動き続けるスクリプト。上限 1 秒
+        mock: 一時フォルダのスクリプト
+        expected: '`TimeoutError` で `message` に `1 秒以内に終わりませんでした` と `key` を含み、ファイルの ID のプロセスが残っていない'
+      - name: test_exec_file_within_when_failed
+        case: 異常
+        summary: 0 以外で終わった誤りをそのまま返却する
+        condition: 標準エラーに `x` を出力して 3 で終わるスクリプト
+        mock: なし
+        expected: '`code` が 3、`stderr` が `x` の誤りで reject し、`TimeoutError` ではない'
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `execFileWithin` | execFile・子プロセス・promisify・spawn | `src/cli/git.ts`・`src/cli/migrations.ts`・`scripts/build.ts`・`scripts/migrations.ts` の `promisify(execFile)` | 既存を広げる（共通の配置先へ移す）。4 か所の同じ呼び出しに、上限と強制終了の判定を加えて 1 つにする。`src/plugin/setup/main.ts` の `runExternal` は、失敗を終了コードで返却するため対象にしない |
+tags:
+  - name: topic:タイムアウト
+    main: true
+  - name: topic:cli
+  - name: action:実行

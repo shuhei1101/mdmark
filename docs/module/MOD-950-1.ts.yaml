@@ -33,8 +33,8 @@ constants:
   - name: VISIBLE_TIMEOUT_MS
     title: 公開の反映を待つ上限
     container: scripts/npm-package.ts
-    summary: 公開したバージョンが `GET /{package}` に現れるまで待つ上限（ミリ秒。実測の約 5 分に余裕 50% を加えた 7.5 分を切り上げた 8 分）
-    value: '480000'
+    summary: 公開したバージョンが `GET /{package}` に現れるまで待つ上限（ミリ秒。実測の最大 454 秒に余裕 50% を加えた約 11.4 分を切り上げた 15 分）
+    value: '900000'
     refs:
       - to: API-950-1
         item: endpoints[GET /{package}]
@@ -51,6 +51,16 @@ constants:
         item: constraints[CLI が実行時に読み込むファイル]
         type: requires
         when: 定数 `CLI_RUNTIME_PATHS` を変える際に、インターフェース定義『配布物をnpmへ公開する』の制約「CLI が実行時に読み込むファイル」と一致するかを確認する。
+  - name: FETCH_TIMEOUT_MS
+    title: registry への照会 1 回の上限
+    container: scripts/npm-package.ts
+    summary: registry への照会 1 回の、本文を読み終えるまでの上限（ミリ秒）
+    value: '60000'
+    refs:
+      - to: IF-950-1
+        item: constraints[タイムアウト]
+        type: requires
+        when: 定数 `FETCH_TIMEOUT_MS` を変える際に、インターフェース定義『配布物をnpmへ公開する』の制約「タイムアウト」を守っているかを確認する。
 functions:
   - name: readDistVersion
     title: 配布物のバージョンを参照する
@@ -285,7 +295,7 @@ functions:
       - name: options
         type: '{ dir: string; distTag: string; registry: string; runCommand: RunCommand }'
         required: true
-        description: '公開用のパッケージのフォルダ・付ける dist-tag・registry の URL・コマンドを実行する関数（`({ command, args }) => Promise<{ exitCode: number; output: string }>`。本番は `node:child_process` の `spawn` を包み、標準出力と標準エラーをまとめて返却する）'
+        description: '公開用のパッケージのフォルダ・付ける dist-tag・registry の URL・コマンドを実行する関数（`({ command, args }) => Promise<{ exitCode: number; output: string }>`。本番は `node:child_process` の `spawn` を包み、標準出力と標準エラーをまとめて返却する。`SCRIPT_COMMAND_LIMIT` を超えたら `SIGKILL` で強制終了し、`exit` を受けた時点で出力の受け取りを閉じて、時間切れの文を出力に追加した終了コード 1 を返却する。孫プロセスが標準出力を保持していると `close` が届かないため、`exit` で判定する）'
     returns:
       type: Promise<"published" | "already_published">
       description: 公開したか、公開済みだったか
@@ -356,6 +366,12 @@ functions:
         condition: '`500`'
         mock: '`fetchJson` を代役にする'
         expected: '`500` を含む `Error` を投げる'
+      - name: test_wait_for_published_version_when_stalled
+        case: 異常
+        summary: 照会 1 回の上限が外側の残り時間を超えず、時間切れの照会の後も上限まで続ける
+        condition: '`timeoutMs` が 90 秒、`intervalMs` が 30 秒で、1 回目の照会が時間切れになる'
+        mock: '`fetchJson` を、受けた `timeoutMs` を記録し、1 回目は `TimeoutError` で reject して時計をその分進め、2 回目は公開済みのバージョンを返却する代役にする。`sleep`・`now` を代役にする'
+        expected: '`true`。記録した `timeoutMs` が 1 回目は 60000、2 回目は残り時間以下'
     callees:
       - '#functions[fetchPublishedVersions]'
     refs:
@@ -434,6 +450,7 @@ tags:
   - name: topic:配布物
   - name: topic:バージョン
   - name: action:照合
+  - name: topic:タイムアウト
 function_types:
   - name: RunCommand
     title: コマンドを実行する関数
@@ -447,3 +464,15 @@ function_types:
         type: '{ command: string; args: readonly string[] }'
         required: true
         description: 実行するコマンドと引数
+  - name: FetchJson
+    title: registry から JSON を取得する関数
+    container: scripts/npm-package.ts
+    summary: URL・ヘッダー・上限を受け、ステータスコードと本文を返却する。本番は `withAbort` で `fetch` を打ち切る
+    args:
+      - name: request
+        type: '{ url: string; headers: Record<string, string>; timeoutMs?: number }'
+        required: true
+        description: '`timeoutMs` は省くと `FETCH_TIMEOUT_MS`。`waitForPublishedVersion` は、残り時間と `FETCH_TIMEOUT_MS` の短い方を指定する'
+    returns:
+      type: 'Promise<{ status: number; body: unknown }>'
+      description: 応答

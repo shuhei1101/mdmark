@@ -37,16 +37,6 @@ constants:
         item: endpoints[GET /{package}]
         type: references
         when: 定数 `REGISTRY_URL` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
-  - name: REGISTRY_TIMEOUT_MS
-    title: registry の dist-tags を取る待ちの上限
-    container: vscode/src/version.ts
-    summary: 応答の本文を読み終えるまでの待ちの上限（ミリ秒）
-    value: '3000'
-    refs:
-      - to: NFR-472-1
-        item: requirements[registry の dist-tags を取る待ちの上限]
-        type: requires
-        when: 定数 `REGISTRY_TIMEOUT_MS` を変えるときに、非機能要件の要件「registry の dist-tags を取る待ちの上限」が定める値と一致するかを確認する。
   - name: NPM_VERSION_PATTERN
     title: npm の完全なバージョンの構造
     container: vscode/src/version.ts
@@ -65,16 +55,16 @@ functions:
     side_effects: npm の registry へ `GET` を送信する
     args:
       - name: options
-        type: '{ url: string; timeoutMs: number; fetch: typeof fetch; log: Logger }'
+        type: '{ url: string; limit: TimeoutLimit; fetch: typeof fetch; log: Logger }'
         required: true
-        description: 取得先（`REGISTRY_URL` か `MDMARK_VSCODE_REGISTRY_URL`）、待ちの上限（`REGISTRY_TIMEOUT_MS`）、要求に使用する `fetch`、ログの出力先
+        description: 取得先（`REGISTRY_URL` か `MDMARK_VSCODE_REGISTRY_URL`）、待ちの上限（`registryLimit` の値）、要求に使用する `fetch`、ログの出力先
     returns:
       type: 'Promise<{ latest?: string; develop?: string } | undefined>'
       description: 合う値のみを持つ dist-tags。取れなければ `undefined`
     process: |-
-      1. `AbortSignal.timeout(timeoutMs)` を指定して `GET`（header `Accept: application/vnd.npm.install-v1+json`）し、本文を JSON として読み込む
+      1. `withAbort` で上限を指定して `GET`（header `Accept: application/vnd.npm.install-v1+json`）し、本文を JSON として読み込む
          - 200 以外の応答・ネットワークのエラー・待ちの上限の打ち切り・JSON でない本文の場合、`undefined` を返却する（再試行しない）
-           - `[warn]` registry の dist-tags を取れない（要求した URL・ステータスコードかエラーの名前とメッセージ）
+           - `[warn]` registry の dist-tags を取れない（要求した URL・ステータスコードかエラーの名前とメッセージ。上限の打ち切りは上限の秒数と設定のキーを含む文）
       2. `dist-tags` の `latest`・`develop` のうち、文字列で `NPM_VERSION_PATTERN` に合うものだけを持つオブジェクトを返却する
          - 合わない値は持たない
            - `[warn]` registry の dist-tag の値が不正（dist-tag の名前と値）
@@ -94,9 +84,9 @@ functions:
       - name: test_fetch_dist_tags_when_timeout
         case: 正常
         summary: 待ちが上限を超えたら打ち切る
-        condition: '`timeoutMs` が 50、`fetch` が `signal` の中断まで応答しない'
+        condition: '`limit` が 1 秒、`fetch` が `signal` の中断まで応答しない'
         mock: '`fetch` を `signal` の `abort` で reject する代役にする'
-        expected: '`undefined`'
+        expected: '`undefined`。`log.warn` が URL・`1 秒`・`limit.key` を含んで 1 回呼ばれる'
       - name: test_fetch_dist_tags_when_invalid_value
         case: 正常
         summary: URL に入れられない値は持たない
@@ -116,6 +106,8 @@ functions:
         item: endpoints[GET /{package}]
         type: references
         when: 関数 `fetchDistTags` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
+    callees:
+      - MOD-1142-1#functions[withAbort]
   - name: decideVersion
     title: 読み込むバージョンを決める
     kind: 関数
@@ -193,6 +185,37 @@ functions:
         item: constraints[前回のバージョン]
         type: requires
         when: 関数 `decideVersion` を変えるときに、インターフェース定義『プレビューを開く』の制約「前回のバージョン」を守っているかを確認する。
+  - name: registryLimit
+    title: registry の応答を待つ上限を決める
+    kind: 関数
+    container: vscode/src/version.ts
+    summary: '`setting` が `latest` で前回のバージョンがあれば `versionCheckSec`、それ以外は `responseSec` の上限を返却する'
+    scope: public
+    is_async: false
+    args:
+      - name: options
+        type: '{ setting: string; lastVersion: string | undefined; timeouts: { responseSec: number; versionCheckSec: number } }'
+        required: true
+        description: '`mdmark.version` の値・前回のバージョン・`readSettings` の `timeouts`'
+    returns:
+      type: TimeoutLimit
+      description: 上限。`key` は `設定 mdmark.timeouts.versionCheckSec` か `設定 mdmark.timeouts.responseSec`
+    unit_tests:
+      - name: test_registry_limit
+        case: 正常
+        summary: 前回のバージョンで代用できる場合のみ短い上限にする
+        condition: '`timeouts` が `{ responseSec: 60, versionCheckSec: 3 }` で、`latest` と前回あり・`latest` と前回なし・`develop` と前回あり'
+        mock: なし
+        expected: '`sec` が 3・60・60 で、`key` が対応する設定の名前'
+    refs:
+      - to: IF-472-22
+        item: constraints[registry の待ち]
+        type: requires
+        when: 関数 `registryLimit` を変える際に、インターフェース定義『プレビューを開く』の制約「registry の待ち」を守っているかを確認する。
+      - to: NFR-472-1
+        item: requirements[registry の dist-tags を取る待ちの上限]
+        type: requires
+        when: 関数 `registryLimit` を変える際に、非機能要件の要件「registry の dist-tags を取る待ちの上限」が定める条件と一致するかを確認する。
 function_types:
   - name: FetchDistTags
     title: dist-tags を取る関数
@@ -214,9 +237,11 @@ notes:
     | --- | --- | --- | --- |
     | `fetchDistTags` | registry・dist-tags・fetch | `scripts/npm-package.ts` の `fetchPublishedVersions` | 別に新規作成する（取得先は同じだが、返却するのは公開済みのバージョンの一覧と dist-tags で値が違い、待ちの上限・取れない場合の扱い（例外か `undefined`）も違う。`scripts/` は Node の `fs` を使用し、拡張機能の束に入れない） |
     | パッケージ名・`v{X.Y.Z}` から npm のバージョンへの変換 | NPM_PACKAGE_NAME・toNpmVersion | `scripts/npm-package.ts` の `NPM_PACKAGE_NAME`・`toNpmVersion` | 既存を使用する（同じ知識。`src/cli/versions.ts` へ移し、`scripts/` と拡張機能の両方から import する） |
+    | `registryLimit` | 上限・timeout・registry | `src/shared/timeout.logic.ts` の `configLimit` | 別に新規作成する（VS Code の設定から、前回のバージョンの有無で上限を選ぶ点が違う） |
     | `NPM_VERSION_PATTERN` | semver・VERSION_PATTERN | `src/cli/versions.ts` の `VERSION_PATTERN`（`v{X.Y.Z}`）・`DEVELOP_BUILD_PATTERN` | 別に新規作成する（registry から受ける値の検査で、`v` を持たずプレリリースを許す点が違う） |
 tags:
   - name: topic:バージョン
     main: true
   - name: tool:vscode
   - name: action:書き出し
+  - name: topic:タイムアウト

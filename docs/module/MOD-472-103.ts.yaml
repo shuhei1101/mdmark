@@ -37,6 +37,9 @@ data_models:
       - name: colorTheme
         type: '"" | "dev-swiss" | "theme-paper" | "theme-slate" | "theme-contrast"'
         description: '`mdmark.colorTheme`。知らない値と文字列でない値は `""`（設定ファイルに従う）'
+      - name: timeouts
+        type: '{ responseSec: number; versionCheckSec: number; printSec: number | null }'
+        description: '`mdmark.timeouts.*`。`isTimeoutSec` に合わない値は既定に戻す'
     refs:
       - to: CFG-472-2
         type: requires
@@ -65,6 +68,8 @@ constants:
         value: '""'
       - key: colorTheme
         value: '""'
+      - key: timeouts
+        value: '`{ responseSec: 60, versionCheckSec: 3, printSec: null }`'
     refs:
       - to: CFG-472-2
         type: requires
@@ -115,11 +120,19 @@ functions:
         condition: '`colorTheme` が `theme-slate`・`sepia`・`1` の 3 通り'
         mock: なし
         expected: 1 つ目の `colorTheme` が `theme-slate`、残りは `""`
+      - name: test_read_settings_when_timeouts
+        case: 正常
+        summary: 範囲の秒数のみを読み込み、ほかの値は既定に戻す
+        condition: '`timeouts.responseSec`・`timeouts.versionCheckSec`・`timeouts.printSec` のそれぞれが `5`・`0`・`3601`・`1.5`・`"5"`・`null`'
+        mock: なし
+        expected: '`5` のみそのまま読み込み、ほかは順に `60`・`3`・`null`'
     refs:
       - to: IF-472-21
         item: constraints[再描画するまでの待ち]
         type: requires
         when: 関数 `readSettings` を変えるときに、インターフェース定義『プレビューを再描画する』の制約「再描画するまでの待ち」を守っているかを確認する。
+    callees:
+      - MOD-1142-1#functions[isTimeoutSec]
 lead: 'settings.json の mdmark の設定の読み取りと、範囲外の値の既定への戻しを受け持ち、拡張機能の設定の読み込み方を変えるときに参照する。'
 tags:
   - name: topic:設定
@@ -127,3 +140,4 @@ tags:
   - name: tool:vscode
   - name: action:読み取り
   - name: action:読み込み
+  - name: topic:タイムアウト

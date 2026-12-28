@@ -77,13 +77,13 @@ functions:
     container: vscode/src/preview/html.ts
     usecase: VSCodeでプレビューを開く
     summary: CSP・`<base>`・配布物の CSS・`theme` の CSS・パネルの CSS・描く先を包む要素（`PreviewBoot` の `data-*`）・nonce 付きのパネルのスクリプトを持つ HTML を組む
-    description: 属性に入れる値は HTML として特別な文字をエスケープする。`themeHref` があれば配布物の CSS の後に `<link id="mdmark-theme" rel="stylesheet">` で読み込み、`extensions` は JSON の配列にして `data-extensions` に入れる（空なら持たない）。バージョンを決められないときは配布物の `link` と `data-dist-js` を持たず `data-status="versionUndecidable"` を持つ。テストのときだけ `data-test` を持つ
+    description: 属性に入れる値は HTML として特別な文字をエスケープする。`themeHref` があれば配布物の CSS の後に `<link id="mdmark-theme" rel="stylesheet">` で読み込み、`extensions` は JSON の配列にして `data-extensions` に入れる（空なら持たない）。バージョンを決められないときは配布物の `link` と `data-dist-js` を持たず `data-status="versionUndecidable"` を持つ。`pending` が `true` の場合は、同じく配布物を持たず `data-status="versionPending"` を持つ。`startedAt` は `data-started-at`、`timeoutSec` は `data-timeout-sec` に入れる。テストのときだけ `data-test` を持つ
     scope: public
     args:
       - name: options
-        type: '{ nonce: string; csp: string; baseHref: string; distJs?: string; distCss?: string; version?: string; scriptUri: string; styleUri: string; configPath: string; themeHref?: string; extensions: string[]; test: boolean }'
+        type: '{ nonce: string; csp: string; baseHref: string; distJs?: string; distCss?: string; version?: string; pending?: boolean; startedAt: number; timeoutSec: number; scriptUri: string; styleUri: string; configPath: string; themeHref?: string; extensions: string[]; test: boolean }'
         required: true
-        description: 組むのに要る値。`baseHref` は Markdown のフォルダの `asWebviewUri` に `/` を付けたもの、`scriptUri`・`styleUri` は `media/preview.js`・`media/preview.css` の `asWebviewUri`、`themeHref`・`extensions` は重ねた設定の `theme`・`extensions` の `asWebviewUri`
+        description: 組むのに要る値。`pending` は registry の応答を待つ間の HTML か、`startedAt` は待ち始めた時刻（ミリ秒）、`timeoutSec` は設定 `mdmark.timeouts.responseSec`、`baseHref` は Markdown のフォルダの `asWebviewUri` に `/` を付けたもの、`scriptUri`・`styleUri` は `media/preview.js`・`media/preview.css` の `asWebviewUri`、`themeHref`・`extensions` は重ねた設定の `theme`・`extensions` の `asWebviewUri`
     returns:
       type: string
       description: HTML 文字列
@@ -112,6 +112,12 @@ functions:
         condition: '`themeHref` が `web:/w/t.css`、`extensions` が `["web:/w/e.js"]`'
         mock: なし
         expected: '`<link id="mdmark-theme" rel="stylesheet" href="web:/w/t.css">` が配布物の `link` の後にあり、`#mdmark-preview` の `data-extensions` が `["web:/w/e.js"]` の JSON。`extensions` が空のときは `data-extensions` を持たず、`themeHref` が無いときは `#mdmark-theme` が無い'
+      - name: test_build_preview_html_when_pending
+        case: 正常
+        summary: registry の応答を待つ間は、配布物を読み込まずに待ち始めた時刻を持つ
+        condition: '`pending` が `true`、`startedAt` が `1000`、`timeoutSec` が `60` で、`distJs`・`distCss`・`version` を指定しない'
+        mock: なし
+        expected: 配布物の `link` が無く、`#mdmark-preview` が `data-status="versionPending"`・`data-started-at="1000"`・`data-timeout-sec="60"` を持つ
     callees:
       - '#functions[buildCsp]'
       - '#functions[distUrl]'
@@ -147,3 +153,4 @@ tags:
     main: true
   - name: tool:vscode
   - name: tool:html
+  - name: topic:タイムアウト
