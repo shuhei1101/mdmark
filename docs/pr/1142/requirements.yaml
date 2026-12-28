@@ -210,7 +210,7 @@ docs:
 scope_out:
   - item: 実測値が不足する値の計測
     reason: 計測の対象と値は、この作業 PR の設計で確定する。確定した後に 1 件の Issue にまとめて起票する
-    plan: to_file
+    plan: '#1145'
   - item: 表示のための時間（コピーの通知・ツールチップを閉じる遅延・読み込み中を出すまでの時間）
     reason: 応答や完了を待たず、タイムアウトに該当しない
     plan: none
@@ -226,3 +226,6 @@ scope_out:
   - item: workflow 4 件のランナーでの確認
     reason: GitHub Actions の利用制限により、2027-01-01 までジョブが開始されない
     plan: '#1144'
+  - item: 書き出した HTML（`vscode/src/export/html.ts`）の、配布物の CSS と `index.js` の応答を待つ上限
+    reason: 印刷の待ちの上限は `mount` を呼んだ後の外部ライブラリとフォントを対象にし（IF-472-16）、配布物の読み込みは含まない。読み込み中であることはブラウザに表示され、利用者が中止・再読み込みできる
+    plan: none
