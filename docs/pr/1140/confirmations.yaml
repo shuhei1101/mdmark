@@ -11,3 +11,27 @@ confirmations:
     approver: shuhei1101
     commit: c2754777
     thread: https://github.com/shuhei1101/mdmark/pull/1140#discussion_r5070181807
+  - topic: 2 件以上のコメントが重なる文字のマーカーの外観
+    decision: 下線を二重にする（推奨案 B）。移った箇所と吹き出しを開いた箇所は、下線を枠線の内側に収める
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 70683b96
+    thread: https://github.com/shuhei1101/mdmark/pull/1140#discussion_r5070500965
+  - topic: 吹き出しで、範囲の異なるコメントを並べる方法
+    decision: 同じ範囲ごとにまとめ、まとまりの先頭に選んだ文字を表示する（推奨案 B）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 70683b96
+    thread: https://github.com/shuhei1101/mdmark/pull/1140#discussion_r5070501423
+  - topic: コメントの吹き出しの高さに上限を設けるか
+    decision: 28rem と画面の高さの小さい方を上限にし、見出しと閉じるボタンを残して、コメントの並びをスクロールする（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 70683b96
+    thread: https://github.com/shuhei1101/mdmark/pull/1140#discussion_r5070501885
+  - topic: 範囲の異なるコメントを並べる吹き出しの見出し
+    decision: 「コメント {件数} 件」とする（推奨案 A）。全て同じ範囲の場合は現在の見出しのままにする
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 70683b96
+    thread: https://github.com/shuhei1101/mdmark/pull/1140#discussion_r5070502333
