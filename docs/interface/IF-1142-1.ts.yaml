@@ -51,7 +51,7 @@ flows:
     setup:
       - name: 配布物を読み込んだページ
         description: '`dist/index.js` と `dist/index.css` を読み込み、空の `div` を 2 つと、`<mdmark-view>`・`<mdmark-comments>`・`<mdmark-map>` を 1 つずつ持つページ。`setDefaultTimeouts({ moduleSec: 1 })` を先に呼ぶ'
-        notes: 5 つの経路（`mountView`・`mountComments`・3 つのカスタム要素）を、1 つごとにページを再読み込みして確認する
+        notes: 5 つの経路（`mountView`・`mountComments`・3 つのカスタム要素）を、対象の部品のモジュールを読み込んでいない状態で 1 つずつ確認する
       - name: Mock
         description: '`dist/view.js`・`dist/comments.js`・`dist/map.js` の要求に、3 秒遅れて応答する'
     flow: |-
