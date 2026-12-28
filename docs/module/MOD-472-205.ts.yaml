@@ -46,11 +46,12 @@ functions:
       3. 取得した `code` の `data-mdmark-syntax` の値を重なりなく並べ、言語ごとに URL を決めて並べて読み込み（`Promise.allSettled`）、読み込めた言語を本体の `registerLanguage` で登録する（登録済みの言語は飛ばす）
          - `[error]` 言語のモジュールを読み込めない（URL と元のエラーを `console.error` に出し、その言語の `code` を色分けせずに残す）
       4. 待った後に `isCurrent()` が `false` なら何もしない
-      5. 登録できた言語の `code` ごとに次の処理をする
+      5. 登録できた言語の `code` があれば、全ての置き換えを 1 回の `paintSyntax` にまとめ、`code` ごとに次の処理をする
          - `mdmark-code-text` を持つときは、各行の `textContent` を色分けした行にし（色分けした行を作る）、各 `mdmark-code-text` の `innerHTML` に入れる
          - 持たないときは、`code` の `textContent` を `highlight`（`ignoreIllegals: true`）に経由した HTML を `code` の `innerHTML` に入れる
     callees:
       - 'MOD-472-209#functions[highlightLines]'
+      - MOD-1140-2#functions[paintSyntax]
     unit_tests:
       - name: test_highlight_code_blocks
         case: 正常
@@ -106,6 +107,12 @@ functions:
         condition: '`render` で描いた `dockerfile` のコードブロック（`FROM node:22`）と、`diff` のコードブロック（`-old`・`+new // [!code ++]`）。`url` は `/hl/`'
         mock: '`importModule` が `test_highlight_code_blocks` と同じく npm の `highlight.js` の本体と言語を返却する'
         expected: '`importModule` が `/hl/languages/dockerfile.min.js` と `/hl/languages/diff.min.js` を読み込む。`dockerfile` の `code` に `hljs-keyword` の `span`、`diff` の行に `hljs-deletion` と `hljs-addition` の `span` があり、`+new` の行は `data-kind="add"` のまま'
+      - name: test_highlight_code_blocks_when_notified
+        case: 正常
+        summary: 置き換える場合のみ、前後を 1 回ずつ通知する
+        condition: '`test_highlight_code_blocks` と同じ要素で呼ぶ。別の要素では、本体の読み込みを失敗させて呼ぶ'
+        mock: 祖先の要素で `SYNTAX_PAINT_START`・`SYNTAX_PAINT_END` を記録し、受け取った時点の `span` の有無も記録する
+        expected: 1 つ目は、`span` の無い時点の開始と、`span` のある時点の終了が 1 回ずつ。2 つ目はどちらも発火しない
     refs:
       - to: IF-472-35
         item: constraints[色分けの読み込み]
@@ -114,6 +121,10 @@ functions:
       - to: LIB-472-14
         type: references
         when: 関数 `highlightCodeBlocks` を変えるときに、外部ライブラリ『highlight.js』の使用方法と、採用しているバージョンの動作を確認する。
+      - to: IF-472-35
+        item: constraints[色分けの後のマーカー]
+        type: requires
+        when: 関数 `highlightCodeBlocks` を変える際に、インターフェース定義『文書を描く』の制約「色分けの後のマーカー」を守っているかを確認する。
   - name: setEmbeddedSyntax
     title: 埋めた色分けのモジュールを入れる
     container: src/highlight.ts

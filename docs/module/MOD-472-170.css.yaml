@@ -691,6 +691,14 @@ styles:
         target: 端に達した後のスクロールを外側へ伝えない要素
         value: '`overscroll-behavior-y: contain`。横の指定は変えない'
         notes: 属性は `attachOverscrollContain` が、縦にはみ出している要素にのみ付ける。はみ出さない要素に指定すると、要素の上からページをスクロールできなくなる
+      - class_name: .mdmark-comment-mark[data-overlap]・[data-focused]・[data-expanded]・[data-join-start]・[data-join-end]
+        target: 重なる文字のマーカーと、強調・吹き出しを開いている間の線
+        value: '`docs/mock/refs/1140/assets/comment-overlap.css` の案 B から取る（マーカーの案 C は取らない）。重なる文字は下線を二重にし、ポインターを乗せても太さを変えない。強調と吹き出しの線は、上下の枠線と、負の余白で打ち消した左右の枠線で描き、文字の位置と行の高さを変えない。`[data-join-start]`・`[data-join-end]` は、つながる側の枠線・角丸・負の余白を省く。`position: relative` で、後ろに続くマーカーの背景より手前に線を描く。印刷では線を出さない'
+        notes: 部品設計『コメントのマーカー』
+      - class_name: .mdmark-comment-bubble・.mdmark-comment-groups・.mdmark-comment-group
+        target: 吹き出しの高さとコメントのまとまり
+        value: '`docs/mock/refs/1140/assets/comment-overlap.css` から取る。吹き出しの高さは `min(28rem, calc(100dvh - 16px))` を上限にし、`.mdmark-comment-groups` のみを縦にスクロールさせ、`overscroll-behavior: contain` でページへ伝えない。2 つ目からのまとまりは線と間隔で区切る'
+        notes: 部品設計『コメントの吹き出し』
     refs:
       - to: SCR-472-4
         type: requires

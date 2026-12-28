@@ -13,33 +13,37 @@ functions:
     side_effects: 吹き出しの中の `li` を書き換え、`store.update`・`store.remove` を呼ぶ
     args:
       - name: options
-        type: '{ bubble: HTMLElement; comments: MdmarkComment[]; drawBody: DrawCommentBody; store: MdmarkCommentStore; docId: string; isActive: () => boolean; onUpdated: ({ id, body }: { id: string; body: string }) => void; onRemoved: (id: string) => boolean; confirmDiscard: () => boolean; onEmpty: () => void }'
+        type: '{ bubble: HTMLElement; groups: CommentGroup[]; drawBody: DrawCommentBody; store: MdmarkCommentStore; docId: string; isActive: () => boolean; onUpdated: ({ id, body }: { id: string; body: string }) => void; onRemoved: (id: string) => CommentGroup[]; confirmDiscard: () => boolean; onEmpty: () => void; onLayout: () => void }'
         required: true
-        description: '`renderCommentBubble` で開いた吹き出し・吹き出しに出したコメント・本文を描く関数・読み込みと保存の関数・対象の ID・付けたコメントがまだ削除されていないか・修正できたときと削除できたときに `attachComments` へ通知する関数（`onRemoved` は同じマーカーにコメントが残るかを返却する）・書き換えた本文を破棄してよいかを確認する関数・`sync` の後にコメントが 1 件も残らなくなったことを通知する関数'
+        description: '`renderCommentBubble` で開いた吹き出し・吹き出しに出したコメントのまとまり・本文を描く関数・読み込みと保存の関数・対象の ID・付けたコメントがまだ削除されていないか・修正できたときと削除できたときに `attachComments` へ通知する関数（`onRemoved` は同じマーカーに残るコメントのまとまりを返却する）・書き換えた本文を破棄してよいかを確認する関数・`sync` の後にコメントが 1 件も残らなくなったことを通知する関数・吹き出しの中を書き換えた後に、`attachComments` に位置と並びのスクロールの再調整をさせる関数'
     returns:
-      type: '{ cancel: () => boolean; canLeave: () => boolean; state: () => "clean" | "dirty" | "busy"; sync: (comments: MdmarkComment[]) => void }'
+      type: '{ cancel: () => boolean; canLeave: () => boolean; state: () => "clean" | "dirty" | "busy"; sync: (groups: CommentGroup[]) => void }'
       description: 開いている入力欄か削除の確認を閉じる関数。閉じたか、修正・削除を待っているなら真、どちらも開いていなければ偽を返却する。`canLeave` は吹き出しを閉じてよいか、`state` は待つ間が `busy`・本文を書き換えていれば `dirty`・ほかは `clean`、`sync` は再読み込みで残した吹き出しに読み込んだコメントを反映する
     process: |-
-      本文は、コメントの `id` ごとに、入力した文字のままの値を `Map` に保持する。初めは `comments`、保存が解決した場合は書き換えた本文、`sync` では読み込んだコメントの値にする。編集の下書き・書き換えたかの比較・`li` の再描画はこの値を使用し、描いた要素の文字からは取得しない（Markdown の記号が失われるため）。
+      本文は、コメントの `id` ごとに、入力した文字のままの値を `Map` に保持する。初めは `groups` のコメント、保存が解決した場合は書き換えた本文、`sync` では読み込んだコメントの値にする。編集の下書き・書き換えたかの比較・`li` の再描画はこの値を使用し、描いた要素の文字からは取得しない（Markdown の記号が失われるため）。
 
       1. 吹き出しの押下を受け、押したボタンの `data-action` と `li` の `data-comment-id` で振り分ける。入力欄と削除の確認は吹き出しの中で同時に 1 つだけ開く（開くときは開いている方を閉じる）
       2. 「編集」は、その `li` を `renderCommentItem` の入力欄（`draft` は今の本文、`state: idle`）に替え、本文の欄へフォーカスを移す
       3. 入力欄の「保存」は、本文の前後の空白を落として空なら `state: empty` にして本文の欄へフォーカスを移す。空でなければ `state: saving` にして `store.update({ docId, id, body })` を待つ。待つ間に `isActive()` が偽になれば何もしない。reject したら `update`・`docId`・`id`・元のエラーを `console.error` に出し、吹き出しが残っていれば `state: failed` にして本文の欄へフォーカスを移す。解決したら `onUpdated(id, body)` を呼び、吹き出しが残っていれば `li` を書き換えた本文の表示に替えて「編集」へフォーカスを移す
       4. 入力欄の「キャンセル」と `cancel()` は、`li` を書き換える前の本文の表示に戻して「編集」へフォーカスを移す
       5. 「削除」は、その `li` を `renderCommentItem` の削除の確認（`state: idle`）に替え、確認の「キャンセル」へフォーカスを移す
-      6. 確認の「削除」は、`state: removing` にして `store.remove({ docId, id })` を待つ。待つ間に `isActive()` が偽になれば何もしない。reject したら `remove`・`docId`・`id`・元のエラーを `console.error` に出し、吹き出しが残っていれば `state: failed` にする（確認は開いたまま）。解決したら `onRemoved(id)` を呼び、真が返って吹き出しが残っていれば `li` を除き、次の `li`（無ければ前の `li`）の最初のボタンへフォーカスを移す
+      6. 確認の「削除」は、`state: removing` にして `store.remove({ docId, id })` を待つ。待つ間に `isActive()` が偽になれば何もしない。reject したら `remove`・`docId`・`id`・元のエラーを `console.error` に出し、吹き出しが残っていれば `state: failed` にする（確認は開いたまま）。解決したら `onRemoved(id)` を呼び、まとまりが 1 つ以上返って吹き出しが残っていれば `li` を除き、手順 11 でまとまりを合わせ、次の `li`（無ければ前の `li`。まとまりをまたいで数える）の最初のボタンへフォーカスを移す
       7. 確認の「キャンセル」と `cancel()` は、`li` を本文の表示に戻して「削除」へフォーカスを移す
       8. `cancel()` は、保存か削除を待っている間は何もせずに真を返却する
 
       9. `canLeave()` は、`busy` なら確認を出さずに偽、`dirty` なら `confirmDiscard()` の結果（偽なら本文の欄へフォーカスを移す）、`clean` なら真を返却する。入力欄を閉じる手順 1 の切り替え・手順 4 の「キャンセル」と `cancel()` は、先に `canLeave()` を呼び、偽なら閉じない（`cancel()` は真を返却する）。書き換えたかは、編集を始めた時の本文と比べる
 
-      10. `sync(comments)` は、編集中・処理中のコメントの `li` を残して、ほかの `li` を `comments` の内容に描き直す。編集中のコメントが `comments` にあれば、破棄した後に出す本文を読み込んだ本文にする。無ければ無いことを記録し、次のとおり扱う
+      10. `sync(groups)` は、編集中・処理中のコメントの `li` を残して、ほかの `li` を `groups` の内容に描き直し、手順 11 でまとまりを合わせる。編集中のコメントが `groups` にあれば、破棄した後に出す本文を読み込んだ本文にする。無ければ無いことを記録し、次のとおり扱う
 
          | 操作 | 扱い |
          | --- | --- |
          | 保存を押す | `store.update` を呼ばずに `state: failed` にする |
          | 破棄して閉じる・待った処理が解決する | `li` を除き、隣のコメントの最初のボタンへフォーカスを移す。残る `li` が無ければ `onEmpty()` を呼ぶ |
          | 待った処理が reject する | ほかの場合と同じ `state: failed` にする |
+
+      11. まとまりを合わせる処理は、`commentBubbleTitle` の文字と、まとまりが 1 つの場合の `title` をタイトルに入れ、`renderCommentGroup` の `section` をまとまりの順に並べ、空になった `section` を除く。編集中・処理中の `li` がある場合は、その `li` を持つ `section` を文書の中で動かさずに、ほかの `section` をその前後に配置する（動かすとフォーカスと入力中の変換が失われるため）。編集中・処理中のコメントが `groups` に無い場合は、その `section` を今の並びの位置に残す
+      12. 入力欄と削除の確認を開いた際は、`focus({ preventScroll: true })` でフォーカスを移し、開いた入力欄か削除の確認の全体を、並び（`div.mdmark-comment-groups`）の中のスクロールのみで表示範囲に入れる。並びの高さを超える場合は、操作のボタンを優先して入れる
+      13. 吹き出しの中を書き換えるたびに `onLayout()` を呼ぶ
     unit_tests:
       - name: test_attach_comment_actions_when_edited
         case: 正常
@@ -69,7 +73,7 @@ functions:
         case: 正常
         summary: 削除を確認してから remove を呼び、残ったコメントのボタンへフォーカスを移す
         condition: 2 件の吹き出しで 1 件目の「削除」を押し、確認の「削除」を押す
-        mock: '`remove` は引数を記録して解決する。`onRemoved` は `true` を返却する'
+        mock: '`remove` は引数を記録して解決する。`onRemoved` は残る 1 件のまとまりを返却する'
         expected: 「削除」の後に `このコメントを削除しますか? 削除すると元に戻せません。` と確認の「キャンセル」へのフォーカスがあり、`remove` はまだ呼ばれない。確認の「削除」の後は `remove` が `{ docId, id }` で呼ばれ、`li` が 1 つで、その「編集」にフォーカスがある
       - name: test_attach_comment_actions_when_remove_cancelled
         case: 正常
@@ -125,6 +129,24 @@ functions:
         condition: '`drawBody` が `a` を返却する吹き出しで、リンクを押す'
         mock: リンクの既定の動きは、テストが吹き出しの外側で止める
         expected: 入力欄と削除の確認が開かず、押下の `defaultPrevented` が吹き出しの中では `false`
+      - name: test_attach_comment_actions_when_group_removed
+        case: 正常
+        summary: 削除でまとまりが 1 つになったら、タイトルとまとまりを合わせる
+        condition: '`甲` の 1 件と `乙` の 1 件の 2 つのまとまりの吹き出しで、`甲` のコメントを削除する'
+        mock: '`remove` は解決する。`onRemoved` は `乙` のまとまりのみを返却する。`onLayout` は呼ばれたかを記録する'
+        expected: タイトルが `コメント 2 件` から `「乙」へのコメント` に変わり、`section` が 1 つで先頭の文字が `hidden`。`乙` のコメントの「編集」にフォーカスがあり、`onLayout` が呼ばれる
+      - name: test_attach_comment_actions_when_synced_groups
+        case: 正常
+        summary: まとまりが増えても、編集中の入力欄を動かさない
+        condition: '`乙` の 1 件の吹き出しで本文を書き換え、前に `甲`、後ろに `丙` のまとまりを加えた配列で `sync` を呼ぶ'
+        mock: なし
+        expected: '`section` が `甲`・`乙`・`丙` の順で、本文の欄が `sync` の前と同じ要素のままフォーカスを持ち、`blur` が発火しない。タイトルが `コメント 3 件`'
+      - name: test_attach_comment_actions_when_scrolled
+        case: 正常
+        summary: 編集と削除の確認の操作を、並びの表示範囲に入れる
+        condition: '`src/index.css` を適用し、上限を超える高さの長い本文の最後のコメントで「削除」を押す。取りやめて「編集」を押す'
+        mock: なし（ブラウザ）
+        expected: どちらも、操作のボタンの下端が `div.mdmark-comment-groups` の表示範囲の中にあり、ページのスクロールの位置が変わらない
     refs:
       - to: IF-472-35
         item: constraints[コメントの修正と削除]
@@ -145,6 +167,14 @@ functions:
         item: constraints[編集中と処理中の再読み込み]
         type: requires
         when: 関数 `attachCommentActions` を変えるときに、インターフェース定義『文書を描く』の制約「編集中と処理中の再読み込み」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[重なる範囲とマーカーの構造]
+        type: requires
+        when: 関数 `attachCommentActions` を変える際に、インターフェース定義『文書を描く』の制約「重なる範囲とマーカーの構造」の吹き出しの並びを守っているかを確認する。
+    callees:
+      - MOD-472-163#functions[renderCommentItem]
+      - MOD-472-163#functions[renderCommentGroup]
+      - MOD-472-163#functions[commentBubbleTitle]
 lead: '吹き出しのコメントの修正と削除の操作を受け持ち、コメントの修正・削除の操作を変えるときに参照する。'
 tags:
   - name: topic:ビュー

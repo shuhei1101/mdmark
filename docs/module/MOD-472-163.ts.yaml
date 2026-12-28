@@ -14,6 +14,11 @@ constants:
     container: src/comments/comment.part.ts
     summary: 部品設計『コメントの入力欄』の `empty`・`failed` の通知と、部品設計『コメントの吹き出し』の修正・削除の通知と削除の確認の文
     value: '{ empty: "コメントを記載してから保存してください。", failed: "コメントを保存できませんでした。記載したコメントは残っています。もう一度「コメントを保存」を押してください。", updateFailed: "コメントを保存できませんでした。記載したコメントは残っています。もう一度「保存」を押してください。", removeFailed: "コメントを削除できませんでした。もう一度「削除」を押してください。", removeConfirm: "このコメントを削除しますか? 削除すると元に戻せません。" }'
+  - name: MARKER_QUOTE_MAX_CHARS
+    title: 余白のマーカーの名前に入れる文字の上限
+    container: src/comments/comment.part.ts
+    summary: 余白のマーカーのスクリーンリーダー向けの名前とツールチップに入れる、選んだ文字の上限
+    value: '50'
 functions:
   - name: renderCommentButton
     title: コメントのボタンの HTML
@@ -50,7 +55,7 @@ functions:
     returns:
       type: string
       description: '`div.mdmark-comment-form` の HTML'
-    process: 1. 選んだ文字と本文をエスケープして部品設計の HTML にし、`state` で保存のボタン・通知し・`aria-busy`・`aria-invalid` を記載する（通知は `COMMENT_MESSAGES`）
+    process: 1. 選んだ文字と本文をエスケープして部品設計の HTML にし（選んだ文字はタイトルの `title` にも入れる）、`state` で保存のボタン・通知し・`aria-busy`・`aria-invalid` を記載する（通知は `COMMENT_MESSAGES`）
     unit_tests:
       - name: test_render_comment_form
         case: 正常
@@ -70,6 +75,12 @@ functions:
         condition: '`state: "failed"`・`body` あり'
         mock: なし
         expected: 通知が `COMMENT_MESSAGES.failed` で `hidden` を持たず、本文の欄が `aria-invalid="true"` で本文を持つ
+      - name: test_render_comment_form_when_quote_title
+        case: 正常
+        summary: 選んだ文字の全文を title に入れる
+        condition: '`quote` が改行を含む `a\n"b"`'
+        mock: なし
+        expected: タイトルの要素の `title` が、エスケープした `a\n"b"`
     refs:
       - to: CMP-472-16
         type: requires
@@ -77,18 +88,18 @@ functions:
   - name: renderCommentMark
     title: コメントのマーカーの HTML
     container: src/comments/comment.part.ts
-    summary: 部品設計『コメントのマーカー』の HTML を返却する（ストーリーと単体テスト用。文書のマーカーは `attachComments` が同じ属性で文字のセクションを包む）
+    summary: 部品設計『コメントのマーカー』の HTML を返却する（文書のマーカーは、`createCommentMarks` がこの HTML の属性をコピーして文字のセクションを包む）
     kind: 関数
     scope: public
     args:
       - name: props
-        type: '{ text: string; expanded?: boolean; focused?: boolean }'
+        type: '{ text: string; expanded?: boolean; focused?: boolean; overlap?: boolean; interactive?: boolean; joinStart?: boolean; joinEnd?: boolean }'
         required: true
         description: 部品設計の引数
     returns:
       type: string
       description: '`mark.mdmark-comment-mark` の HTML'
-    process: 1. 文字をエスケープして部品設計の HTML にする。`focused` なら `data-focused` を付ける
+    process: 1. 文字をエスケープして部品設計の HTML にする。`interactive` が偽でなければ、`tabindex`・`role`・`aria-haspopup`・`aria-expanded`・`aria-describedby` を付ける。`focused`・`expanded`・`overlap`・`joinStart`・`joinEnd` が真なら、`data-focused`・`data-expanded`・`data-overlap`・`data-join-start`・`data-join-end` を付ける
     unit_tests:
       - name: test_render_comment_mark
         case: 正常
@@ -102,6 +113,12 @@ functions:
         condition: '`{ text: "手順", focused: true }`'
         mock: なし
         expected: '`data-focused` を持つ'
+      - name: test_render_comment_mark_when_secondary
+        case: 正常
+        summary: interactive が偽なら操作の属性を持たない
+        condition: '`{ text: "手順", interactive: false, overlap: true, expanded: true, joinStart: true, joinEnd: true }`'
+        mock: なし
+        expected: '`tabindex`・`role`・`aria-` の属性が無く、`data-overlap`・`data-expanded`・`data-join-start`・`data-join-end` を持つ'
     refs:
       - to: CMP-472-15
         type: requires
@@ -114,13 +131,16 @@ functions:
     scope: public
     args:
       - name: props
-        type: '{ quote: string; bodies: string[]; drawBody: DrawCommentBody; ids?: string[]; canEdit?: boolean; canRemove?: boolean; editIndex?: number; draft?: string; editState?: CommentFormState; confirmIndex?: number; removeState?: CommentRemoveState; id?: string }'
+        type: '{ quote: string; bodies: string[]; drawBody: DrawCommentBody; ids?: string[]; groups?: Array<{ quote: string; count: number }>; canEdit?: boolean; canRemove?: boolean; editIndex?: number; draft?: string; editState?: CommentFormState; confirmIndex?: number; removeState?: CommentRemoveState; id?: string }'
         required: true
         description: 部品設計の引数と、本文の欄の通知を指す `id` の頭（既定 `mdmark-comment-edit`）
     returns:
       type: string
       description: '`div.mdmark-comment-bubble` の HTML'
-    process: 1. 選んだ文字をエスケープし、本文ごとに `renderCommentItem` の `li` を配置する（`editIndex` の位置は入力欄、`confirmIndex` の位置は削除の確認）
+    process: |-
+      1. 本文ごとに `renderCommentItem` の `li` を作る（`editIndex` の位置は入力欄、`confirmIndex` の位置は削除の確認）
+      2. `groups` が 2 つ以上なら、`li` を先頭から `count` 件ずつ分け、`renderCommentGroup` のまとまりを並べる。省くか 1 つなら、全ての `li` を 1 つのまとまりに入れる
+      3. タイトルは `commentBubbleTitle` の文字にし、まとまりが 1 つなら選んだ文字を `title` に入れる
     unit_tests:
       - name: test_render_comment_bubble
         case: 正常
@@ -134,6 +154,18 @@ functions:
         condition: '`bodies` が `["a"]`、`ids` が `["c1"]`、`canEdit`・`canRemove` が `true`'
         mock: なし
         expected: '`li` が `mdmark-comment-item is-icon-actions` で `data-comment-id="c1"`。`aria-label`・`title` が `編集` の `data-action="edit"` と `削除` の `data-action="remove"` のボタンがこの順'
+      - name: test_render_comment_bubble_when_grouped
+        case: 正常
+        summary: 範囲ごとにまとめ、件数のタイトルを出す
+        condition: '`bodies` が 3 件、`groups` が `[{ quote: "甲", count: 2 }, { quote: "乙", count: 1 }]`、`editIndex: 2`'
+        mock: なし
+        expected: タイトルが `コメント 3 件`。`section` が 2 つで、`li` が 2 件と 1 件、先頭の文字が `「甲」へのコメント`・`「乙」へのコメント`。2 つ目の `section` の `li` が入力欄
+      - name: test_render_comment_bubble_when_single_group
+        case: 正常
+        summary: まとまりが 1 つなら、まとまりの先頭の文字を隠す
+        condition: '`quote` が `甲`、`bodies` が 2 件で、`groups` を省く'
+        mock: なし
+        expected: タイトルが `「甲」へのコメント`。`section` が 1 つで、先頭の文字が `hidden`、`aria-labelledby` を持たない
     refs:
       - to: CMP-472-17
         type: requires
@@ -228,7 +260,7 @@ functions:
     returns:
       type: string
       description: '`button.mdmark-comment-marker` の HTML'
-    process: 1. 選んだ文字をエスケープし、`count` が 2 以上なら `{count} 件、` を、`closed` があれば `CLOSED_LABELS` の文言を括弧で添えたスクリーンリーダー向けの名前を `aria-label` と `title` に入れ、`data-current`・`data-closed` を記載し、コメントのアイコン（`aria-hidden`）のみを配置する
+    process: 1. 選んだ文字の改行と連続する空白を 1 つの空白にし、`MARKER_QUOTE_MAX_CHARS` を超える分を `…` に替え（コードポイントの単位で数える）、エスケープして、`count` が 2 以上なら `{count} 件、` を、`closed` があれば `CLOSED_LABELS` の文言を括弧で添えたスクリーンリーダー向けの名前を `aria-label` と `title` に入れ、`data-current`・`data-closed` を記載し、コメントのアイコン（`aria-hidden`）のみを配置する
     unit_tests:
       - name: test_render_comment_marker
         case: 正常
@@ -242,6 +274,12 @@ functions:
         condition: '`{ quote: "担当者", count: 2, closed: "tab", current: true }`'
         mock: なし
         expected: '`aria-label` が `コメント 2 件、「担当者」（選ばれていないタブの中）`、`title` も同じ。中身はアイコンの `svg` のみで `span` を持たず、`data-closed="tab"`・`data-current` を持つ'
+      - name: test_render_comment_marker_when_long
+        case: 正常
+        summary: 長い文字を省き、改行を空白にする
+        condition: '`quote` が、50 文字目が絵文字で、途中に改行を持つ 60 文字'
+        mock: なし
+        expected: '`aria-label` の選んだ文字が、改行が空白になった 50 文字と `…` で、絵文字が分割されない'
     refs:
       - to: CMP-472-33
         type: requires
@@ -286,6 +324,39 @@ functions:
       - to: CMP-898-1
         type: requires
         when: 関数 `renderSelectionActions` を変えるときに、部品設計『選んだ箇所のボタン』が定める外観と動作を満たすかを確認する。
+  - name: renderCommentGroup
+    title: 吹き出しのまとまりの HTML
+    container: src/comments/comment.part.ts
+    summary: 同じ範囲のコメントのまとまりの HTML を返却する。`renderCommentBubble` と `attachCommentActions` が使用する
+    kind: 関数
+    scope: internal
+    args:
+      - name: props
+        type: '{ quote: string; items: string; id: string; labelled: boolean }'
+        required: true
+        description: 選んだ文字・`li` の HTML・先頭の文字の `id`・先頭の文字を出すか（まとまりが 2 つ以上か）
+    returns:
+      type: string
+      description: '`section.mdmark-comment-group` の HTML'
+    process: 1. 先頭の文字 `「{quote}」へのコメント`（`title` は選んだ文字）と `ul.mdmark-comment-list` を配置する。`labelled` が真なら `section` の `aria-labelledby` で先頭の文字を指し、偽なら先頭の文字を `hidden` にして `aria-labelledby` を付けない
+    refs:
+      - to: CMP-472-17
+        type: requires
+        when: 関数 `renderCommentGroup` を変える際に、部品設計『コメントの吹き出し』のまとまりの構造に合うかを確認する。
+  - name: commentBubbleTitle
+    title: 吹き出しのタイトル
+    container: src/comments/comment.part.ts
+    summary: まとまりが 1 つなら `「{選んだ文字}」へのコメント`、2 つ以上なら `コメント {件数} 件` を返却する。`renderCommentBubble` と `attachCommentActions` が使用する
+    kind: 関数
+    scope: internal
+    args:
+      - name: groups
+        type: 'Array<{ quote: string; count: number }>'
+        required: true
+        description: 1 つ以上のまとまり
+    returns:
+      type: string
+      description: タイトルの文字（エスケープしない）
 lead: 'コメントのボタン・入力欄・マーカー・吹き出し・箇所が見つからないコメントの一覧の HTML を受け持ち、コメントの部品の HTML を変えるときに参照する。'
 tags:
   - name: topic:ビュー

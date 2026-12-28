@@ -22,6 +22,8 @@ diagrams:
         n11["選んだ範囲から下書きを作る"]
         n12["コメントを修正・削除する"]
         n13["部品のHTML"]
+        n14["マーカーを管理する"]
+        n15["余白のマーカーを付ける"]
         n1 -.->|同期で検める| n2
         n1 -.->|view| n3
         n4 -.->|同期で検める| n5
@@ -33,6 +35,10 @@ diagrams:
         n9 -.->|読み込んだコメント| n10
         n9 -.->|保存するとき| n11
         n9 -.->|吹き出しを開くとき| n12
+        n9 -.->|箇所に付ける| n14
+        n9 -.->|mount のみ| n15
+        n14 -.-> n13
+        n15 -.-> n13
         n12 -.-> n13
         n7 -.-> n13
         n8 -.-> n13
@@ -59,6 +65,7 @@ notes:
         ├── comment-focus.interact.ts # コメントの付け直しの前後のフォーカスの記録と復元（dist/comments.js）
         ├── mdmark-comment-list-focus.interact.ts # `<mdmark-comment-list>` のフォーカスの記録と復元（dist/index.js）
         ├── anchor.ts        # 選んだ範囲から下書きを作る・本文の文字から箇所を探す（dist/comments.js）
+        ├── marks.interact.ts # 箇所を区切ってマーカーで包み、属性・線・付いたコメントを管理する（dist/comments.js）
         ├── bubble.ts        # 吹き出しのコメントの修正と削除の操作（dist/comments.js）
         ├── margin.ts        # 本文の列の右の余白の列に、箇所の行の高さで余白のマーカーを配置する（dist/comments.js）
         ├── index.ts         # dist/comments.js のエントリーポイント。attachComments
