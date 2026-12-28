@@ -24,7 +24,11 @@ afterEach(() => {
 });
 
 /** 配布物を読み込む場合の、待ち始めた時刻と上限 */
-const WAITING = { pending: false, startedAt: Date.now(), limit: LONG_LIMIT };
+const waiting = () => ({
+  pending: false,
+  startedAt: Date.now(),
+  limit: LONG_LIMIT,
+});
 
 /** 結果の処理を記録する代役 */
 const callbacks = () => ({
@@ -43,7 +47,7 @@ test("test_use_load_mdmark_when_loaded", async () => {
   renderHook(() => {
     useLoadMdmark({
       distJs: DIST_JS,
-      ...WAITING,
+      ...waiting(),
       load: () => Promise.resolve(mdmark),
       ...handlersOf,
     });
@@ -66,7 +70,7 @@ test("test_use_load_mdmark_when_failed", async ({ worker }) => {
   renderHook(() => {
     useLoadMdmark({
       distJs: DIST_JS,
-      ...WAITING,
+      ...waiting(),
       load: () => Promise.reject(new TypeError("Failed to fetch")),
       ...handlersOf,
     });
@@ -95,7 +99,7 @@ test("test_use_load_mdmark_when_unmounted", async () => {
   const { unmount } = renderHook(() => {
     useLoadMdmark({
       distJs: DIST_JS,
-      ...WAITING,
+      ...waiting(),
       load: unchecked<never>(load),
       ...handlersOf,
     });

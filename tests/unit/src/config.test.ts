@@ -97,6 +97,7 @@ test("test_resolve_config", async () => {
     colorTheme: "dev-swiss",
     colorScheme: "auto",
     labels: { paramCopy: "今の値をコピーする" },
+    timeouts: { moduleSec: undefined },
     map: {
       node_fit: "height",
       url_state: true,
